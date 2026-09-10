@@ -7,6 +7,7 @@ import { StoreIncomingBidView, StoreUserBidView } from './user.store.types';
 import {
   GameCurrency,
   MarketDeploymentStatus,
+  NetworkQuoteAsset,
   NotificationTopic,
   Prisma,
   StoreItemBidStatus,
@@ -74,6 +75,43 @@ function bidStatusOfOrder(status: MarketDeploymentStatus): StoreItemBidStatus {
   if (status === MarketDeploymentStatus.FILLED) return StoreItemBidStatus.ACCEPTED;
   if (status === MarketDeploymentStatus.CANCELLED) return StoreItemBidStatus.CANCELLED;
   return StoreItemBidStatus.PLACED;
+}
+
+/**
+ * TEKLİFİN PARA BİRİMİ ÇİFTTEN TÜRETİLİR — ETİKET KOŞULSUZDU (2026-09-09)
+ *
+ * ─────────────────────────────────────────────────────────────────────────
+ * 🔴 KUSUR: `listUserStoreBids` ve `cancelStoreItemBid` para birimini
+ * `GameCurrency.GOLD` diye SABİT yazıyordu (4 satır, hiçbiri koşullu).
+ * Oysa bir BUY emrinin neyi kilitlediğini ÇİFT söyler
+ * (`market.deployment.service.ts` → createMarketDeployment):
+ *
+ *   quoteAsset = 'P1X'  → `reserveFunds(... pool:'TERMINAL')` — GERÇEK P1X
+ *   quoteAsset = 'ITEM' → alıcının quote UserItem'ı rezerve edilir (GOLD)
+ *
+ * Yani P1X-kotalı bir çiftte oyuncunun P1X'i kilitleniyor, "Tekliflerim"
+ * ekranı ise GOLD kilitlenmiş gibi gösteriyordu. Bu ekran teklifi İPTAL
+ * ETME yeridir; neyin geri geleceğini yanlış söylemek bir para iddiasının
+ * yanlış olmasıdır.
+ *
+ * ⚠ KAPSAM — ÖLÇÜLDÜ, ABARTILMIYOR: mağaza ilan yolu (`createStoreItem`)
+ * çifti DAİMA `quoteAsset:'ITEM'` + quoteItem=GOLD kuruyor, yani mağaza
+ * teklifleri için GOLD ZATEN DOĞRUYDU ve orada hiçbir şey değişmez.
+ * Kusur, aynı listenin gösterdiği MARKETPLACE BUY emirlerinde ısırıyor:
+ * P1X-kotalı çiftler gerçek (`src/seed/start.ts` → `tradepair-gold-usd`,
+ * `tradepair-item1-usd`) ve `listUserStoreBids` `side:'BUY'` olan HER emri
+ * listeler — çift ayrımı yapmaz.
+ *
+ * ⚠ ITEM → GOLD eşlemesinin sınırı DÜRÜSTÇE yazılıyor: `GameCurrency`
+ * yalnız P1X|GOLD taşır. Sistemin ÜRETTİĞİ her ITEM-kotalı çiftin quote
+ * item'ı GOLD'dur (`createStoreItem` otomatik çifti + `trade.pair.service`
+ * → `backfillTradePairsForOwnedItems`, ikisi de `itemCode:'GOLD'` arar), bu
+ * yüzden eşleme bugün TAMDIR. Yalnız yönetici ucundan elle açılan
+ * GOLD-DIŞI quote item'lı bir çift bu enum'da temsil edilemez; o gün
+ * çözüm etiketi düzeltmek değil `GameCurrency`yi genişletmektir.
+ */
+function bidCurrencyOfPair(quoteAsset: NetworkQuoteAsset): GameCurrency {
+  return quoteAsset === 'P1X' ? GameCurrency.P1X : GameCurrency.GOLD;
 }
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
@@ -171,10 +209,10 @@ export const listUserStoreBids = async (userId: string, req: ListItemRequest) =>
         storeItemDescription: order.techNetwork.baseItem.description,
         storeItemImageUrl: order.techNetwork.baseItem.imageUrl,
         storeItemPrice: (order.price ?? new Prisma.Decimal(0)).toString(),
-        storeItemCurrency: GameCurrency.GOLD,
+        storeItemCurrency: bidCurrencyOfPair(order.techNetwork.quoteAsset),
         storeItemQuantity: order.quantity,
         bid: (order.price ?? new Prisma.Decimal(0)).toString(),
-        currency: GameCurrency.GOLD,
+        currency: bidCurrencyOfPair(order.techNetwork.quoteAsset),
         createdAt: order.createdAt,
         status: bidStatusOfOrder(order.status),
         note: undefined,
@@ -696,10 +734,10 @@ export const cancelStoreItemBid = async (
       storeItemDescription: order.techNetwork.baseItem.description,
       storeItemImageUrl: order.techNetwork.baseItem.imageUrl,
       storeItemPrice: (order.price ?? new Prisma.Decimal(0)).toString(),
-      storeItemCurrency: GameCurrency.GOLD,
+      storeItemCurrency: bidCurrencyOfPair(order.techNetwork.quoteAsset),
       storeItemQuantity: order.quantity,
       bid: (order.price ?? new Prisma.Decimal(0)).toString(),
-      currency: GameCurrency.GOLD,
+      currency: bidCurrencyOfPair(order.techNetwork.quoteAsset),
       createdAt: order.createdAt,
       status: StoreItemBidStatus.CANCELLED,
       note: undefined,

@@ -3506,6 +3506,49 @@ model OrderFeedEvent {
   @@index([order, createdAt])
 }
 
+/// SALUTE — TANIKLIK (2026-09-10). Order Feed'in tek oyuncu FİİLİ.
+///
+/// ═══ NEDEN VAR ═══════════════════════════════════════════════════════════
+/// Ölçüm: `OrderHubView.swift` içinde `reaction|Reaction|SALUTE|onTapGesture`
+/// → **0 isabet**; `/orders` router'ında **tek uç** vardı (GET /standings).
+/// Yani topluluk akışı %100 salt-okurdu: oyunun fiilleri vardı, oyuncunun
+/// SÖZÜ yoktu.
+///
+/// ═══ KAZANILIR, SATILMAZ ═════════════════════════════════════════════════
+/// Tanıklık hakkı LFA'DAN gelir: günlük kota = o gün BİYOLOJİK LFA koşusu
+/// sayısı (`LfaLeaderboard` DAILY `playCount`), tavanla sınırlı. 0 koşu = 0
+/// tanıklık. Altın yolu YOK, IAP yolu YOK — anayasa gereği.
+///
+/// ═══ ÖDÜL TANIK OLUNANA GİDER, VERENE DEĞİL ══════════════════════════════
+/// Ve ödül bir MUSLUK DEĞİLDİR: para/P1X/puan ÜRETMEZ. Tek getiri TANINMADIR
+/// (`toUserId` üstünden sayılır). Sosyal dokunuşa bağlı bir para musluğu,
+/// alt-hesap çiftlikleriyle yapısal bir sessiz kayıp olurdu.
+///
+/// ═══ İKİ YAPISAL KAPI (zamanlamaya bırakılmadı) ══════════════════════════
+/// · `@@unique([feedEventId, fromUserId])` — aynı ana iki kez tanıklık YOK.
+/// · `@@unique([fromUserId, dayKeyUtc, slot])` — `slot` = yazım anındaki
+///   harcanmış kota indeksi. İki eşzamanlı istek AYNI slot'u dener, biri
+///   unique ihlaliyle düşer. Kota aşımı `count`+`create` yarışıyla değil,
+///   ŞEMAYLA imkânsızdır.
+model OrderSalute {
+  id          String   @id @default(cuid())
+  feedEventId String
+  fromUserId  String
+  toUserId    String
+  /// BUSHIDO | TEMPEST | TETSU — tanıklık kendi tarikatının içinde kalır
+  order       String
+  /// UTC gün başlangıcı (kota penceresi) — LfaLeaderboard DAILY periodStart ile aynı ölçek
+  dayKeyUtc   DateTime
+  /// 0..cap-1 — günlük kotanın kaçıncı hakkı harcandı (yarış kapısı)
+  slot        Int
+  createdAt   DateTime @default(now())
+
+  @@unique([feedEventId, fromUserId])
+  @@unique([fromUserId, dayKeyUtc, slot])
+  @@index([feedEventId])
+  @@index([toUserId, createdAt])
+}
+
 /// Order Convergence settlement (Faz 3) — haftalık kazanan kaydı. weekKey @unique
 /// → hafta bir kez settle edilir (idempotent event seviyesi). Kazanan =
 /// PER-CAPITA lideri (azınlık doktrin de kazanır). Katkı yapan üyelere capped

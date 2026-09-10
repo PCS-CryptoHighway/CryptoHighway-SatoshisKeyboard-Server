@@ -70,6 +70,7 @@ import marketplaceRouter from './features/marketplace/marketplace.route';
 
 import refinementRouter from './features/refinement/refinement.route';
 import showcaseRouter from './features/showcase/showcase.route';
+import showcaseWitnessRouter from './features/showcase/seyirci/seyirci.route';
 import pcsRouter from './features/p1xelScore/p1xelScore.route';
 import { bigIntInterceptor } from './core/middlewares/bigint-interceptor';
 
@@ -79,6 +80,7 @@ import v3BadgeRouter from './features/v3-badge/badge.route';
 import v3ExchangeRouter from './features/v3-exchange/exchange.route';
 import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
+import defterRouter from './features/defter/defter.route';
 import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
 import kpiAdminRouter from './features/analytics/kpi.admin.route';
 import { resolveLocale } from './middleware/resolveLocale';
@@ -363,6 +365,10 @@ app.use('/app-info', appInfoProtectedRouter);
 
 app.use('/refinement', refinementRouter);
 app.use('/showcase', showcaseRouter);
+// SEYİRCİ ucu (F21.6) — BAŞKASININ vitrini, `username` çapasıyla. Kimlik
+// ZORUNLU: bu satır global `app.use(authenticator)` sınırının ALTINDADIR ve
+// öyle kalmalıdır. Üstüne taşınırsa PK-güvenlik-28 nöbeti kırmızı yanar.
+app.use('/showcases', showcaseWitnessRouter);
 // Plan §60 PASS 15 — Pro tab AKTİF. PnL stats endpoint always-on.
 app.use('/pcs', pcsRouter);
 app.use('/pnl', pcsRouter); // iOS compatibility alias
@@ -384,6 +390,11 @@ if (!LFA_ONLY_LAUNCH) {
 // Daily LFA Challenge — Plan §16.3. Always-on (LFA-only launch'ta da
 // aktif çünkü read-only modifier endpoint'i, gameplay-additive).
 app.use('/daily-challenge', dailyChallengeRouter);
+
+// WHAT REMAINS — sıfırlanmayan defter (21.6). Always-on, BAYRAK YOK:
+// beslediği zincir (lfa.socket → mission.progress → user-record) uçtan uca
+// bayraksız ölçüldü. Ödeme idempotent (EconomyMutation.idempotencyKey).
+app.use('/ledger', defterRouter);
 
 
 app.use(errorMiddleware);

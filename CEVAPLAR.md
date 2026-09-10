@@ -4,6 +4,60 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-09 (58) · "Kesinlik satılıyor mu?" — cevap: EVET, ama oyunla da kazanılıyor
+
+### Kısa cevap
+İddia şuydu: *"biz kesinliği satıyoruz."* Ölçtüm. **Doğru — ama defterimiz
+bunun için yalan söylemiyordu, EKSİK söylüyordu.** Eksik olan yazıldı; oyunun
+tek bir rakamına dokunulmadı.
+
+### Oyuncu tarafından ne oluyor
+Bir eşyayı en tepeye çıkarırken (Quantum Reforge) başarı ihtimali seviye
+yükseldikçe düşüyor; en yukarıda **%25**'e kadar iniyor. Onu **%100**'e
+çıkarmanın tek yolu var: **aynı seviyeden bir eşyayı feda etmek (+50) ve
+5 Boost Scroll yakmak (+25).** 25 + 50 + 25 = 100.
+
+Ölçtüm: oyunun **11.010** basamağının **10.076'sında (%91,5)** — yani bütün
+Ancient ve bütün Primal boyunca — **5 Boost Scroll olmadan %100 imkânsız.**
+Dört tane yetmiyor (95'te kalıyor). Yani o beşinci parşömen bir süs değil,
+**garantinin kilidi.**
+
+### Peki o parşömen satılıyor mu
+Satılıyor, **dört ayrı yerden**:
+1. **$4.99 Starter Pack** — içinde **3** tane. (Dikkat: 3 < 5. Bir paket tek
+   başına bir tane bile garantili deneme vermiyor.)
+2. **Abonelik** — kademeye göre ilk/aylık 3/2 · 10/5 · 15/8 · 20/15.
+3. **Sezon** — ücretli şeritte sezon başına 11 tane.
+4. 🔴 **Ve kimsenin defterine yazmadığı yer: TEK TEK, kervan tüccarında
+   15 Gold'dan.** Gold da gerçek parayla alınabiliyor. Yani **para → Gold →
+   garanti** diye kısa bir yol var ve bu yazılı değildi. Şimdi yazıldı.
+
+### Ama şu iddia ÖLÇÜMLE DOĞRU ÇIKTI: oynayarak da alınıyor
+Boost Scroll'un **beş ücretsiz kapısı** var ve hepsini kodda gördüm: LFA'nın
+temel düşüş havuzu · üç günlük görev · Daily Return'ün 7./21./28. günleri ·
+sezonun ÜCRETSİZ şeridi · sıralama ödülü. Yani *"her yükseltmeye oynayarak
+ulaşılır, abonelik yalnız hızlandırır"* cümlemiz **ayakta.**
+
+Ve üç etik kapısı da temiz çıktı: **kutu/çekiliş değil** (hedefi sen
+seçiyorsun, oranı taahhütten ÖNCE ekranda yazıyor, ıskalarsan eşyan
+duruyor) · **skor satın alınamıyor** (sıralama ham vuruşu sayıyor, eşya
+seviyesi skora hiç girmiyor) · **garanti gerçekten %100.**
+
+### Ne değişti, ne DEĞİŞMEDİ
+**Değişmedi:** tek bir fiyat, tek bir adet, tek bir ihtimal. Mekanik donuk.
+**Değişti (üç yer):**
+· Deftere (HUKUM-DEFTERI) o dört ayak ve kurulabilen cümle yazıldı:
+  *"kesinlik oynayarak ulaşılabilir; ayrıca satılabilir."*
+· **Bir nöbetçi kondu.** En tehlikeli bulgu buydu: *"%100 garanti"* sözü
+  gizlilik metnimizde ve Apple'a verdiğimiz notta YAZILI, ama o sözü taşıyan
+  üç sayının **hiçbir testi yoktu**. Tek bir karakter (5 → 4) o sözü yalana
+  çevirirdi ve bütün testler yeşil kalırdı. Artık kırmızı yanıyor.
+· Kodun içinde **yanıltıcı bir ölü ayar** vardı: bir tabloda "ıskalarsan
+  eşyanın seviyesi düşer" yazıyor. Oyun bunu okumuyor, **düşürmüyor.** O
+  tabloya bakan biri deftere yanlış satır yazardı; üstüne uyarı yazıldı.
+
+---
+
 ## 2026-09-09 (57) · Sorduğun soru bir para deliği buldu
 
 ### "Oyuncu ne yapar?" — çapraz o eksende yeniden kuruldu

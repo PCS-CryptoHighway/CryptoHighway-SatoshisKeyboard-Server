@@ -60,6 +60,7 @@ HIZLI=(
   tools/plan/kaynak_haritasi_kapisi.py
   tools/plan/inis_maliyeti_kapisi.py
   tools/plan/i1_capraz.py
+  tools/plan/android_park_kapisi.py
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(

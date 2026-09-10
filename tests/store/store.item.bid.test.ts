@@ -1,74 +1,63 @@
 /**
  * ════════════════════════════════════════════════════════════════════════
- * BU PAKET KIRMIZI — BİLEREK AÇIK BIRAKILDI (skip YOK, gizleme YOK)
+ * TEKLİF (BID) = DEFTERDE BUY LIMIT EMRİ — SÖZLEŞME YENİDEN YAZILDI
  * ════════════════════════════════════════════════════════════════════════
+ * (2026-09-09 · önce 5 kırmızı 1 yeşil, hepsi ÖLÇÜLDÜ)
  *
- * NEDEN KIRIK
- *   "Bid" artık teklif/kabul modeli değil. `/store/items/:id/bid`
- *   (store.item.service.ts → bidStoreItem) order-book'a BUY LIMIT emri
- *   yerleştiriyor; eski StoreItemBid tablosu yazılmıyor (FK'sı silinen
- *   StoreItem'a bağlıydı). Sonuç olarak eski sözleşmenin kilitlediği
- *   davranışlar üründe YOK:
- *     - ilan başına kullanıcı-başına tek teklif (ikinci teklif 409) →
- *       order-book birden çok BUY emrine izin veriyor, 201 dönüyor
- *     - satıcının kendi ilanına teklifi 409 → artık 400
- *     - fiyattan yüksek teklif 409 → artık 400
- *     - teklif listeleme (`/users/:id/store/items/bids`) StoreItemBid
- *       okuyor, BUY emirlerini görmüyor → liste boş
- *       ⚠ BU SATIR BAYAT (ölçüldü 2026-08-21): kusur KAPATILMIŞ ve
- *       `tests/store/store.bids-orderbook.test.ts` onu çiviliyor —
- *       o paketin ilk testi birebir "verilen teklif LİSTEDE GÖRÜNÜR
- *       (eski hâlde liste HER ZAMAN boştu)" diyor. Liste artık defterden
- *       okunuyor; başka kullanıcının teklifi de sızmıyor.
- *     - ilan satıldığında açık tekliflerin iptali + rezervasyon iadesi
- *       artık order-book/worker sorumluluğu
+ * ═══ BU PAKET NİYE KIRMIZIYDI ════════════════════════════════════════════
+ * Paket, ürünün TERK ETTİĞİ "StoreItemBid teklif/kabul" modelini sınıyordu.
+ * `/store/items/:id/bid` artık order-book'a **BUY LIMIT** emri yerleştirir
+ * (`store.item.service.ts` → `bidStoreItem` → `createMarketDeployment`).
+ * Eski modelin 409'ları üründe YOK; testleri yeşile boyamak için onları
+ * geri koymak, üç ayrı yerde "ÜRÜN KARARI" diye kayıtlı defter modelini
+ * geri almak olurdu. Doğru hareket: **testi sözleşmeye uydurmak, ürünü
+ * teste değil.**
  *
- * NE GEREKİYOR
- *   Ürün kararı önce: teklif akışı order-book BUY emri OLARAK mı kalacak
- *   (o zaman bu paket "BUY emri yerleştirme + rezervasyon" testine
- *   yeniden yazılır ve teklif-listeleme ucu MarketDeployment'tan okuyacak
- *   şekilde düzeltilmeli), yoksa ayrı bir teklif modeli mi geri gelecek.
- *   Karar verilmeden yazılacak her assertion yanlış davranışı çivilerdi.
+ * ═══ 🔴 TEŞHİSİN BAŞLIĞI ÖLÇÜMLE ÇÜRÜDÜ ══════════════════════════════════
+ * Devralınan teşhis *"rezerve edilen para P1X iken liste GOLD diyor"*
+ * diyordu. ÖLÇÜLDÜ — mağaza yolunda bu YANLIŞ:
  *
- * ═══ BEŞ TESTİN HÜKMÜ ÖLÇÜLDÜ (2026-08-21) ══════════════════════════════
- *   teklif oluşturma        ✅ store.bids-orderbook.test.ts
- *   satıcı kendi ilanına    ✅ store.dead-listing.test.ts:199 — testin kendi
- *                              adı "kırmızı pakette ÇİVİSİZ kalan koruma"
- *                              diyor (kod 409 değil 400 döndürüyor)
- *   satıldığında iptal+iade ✅ matching.reservation.refund.test.ts (6 test)
- *   kullanıcı başına tek    ⚖ ÜRÜN KARARI: order-book çoklu BUY emrine izin
- *                              verir; eski kısıt bilinçli kalktı
- *   fiyattan yüksek teklif  ⚖ ÜRÜN KARARI: LIMIT fiyatı serbesttir, yüksek
- *                              teklif defterde meşru olarak bekler
- * Yani bu beş kırmızının hiçbiri KAPSANMAYAN bir davranış saklamıyor;
- * bekleyen şey teklif akışının ürün kararı ve HTTP sözleşmesinin yeniden
- * yazımı.
+ *   · `createStoreItemCommandSchema`de **`currency` alanı YOK** — testin
+ *     gönderdiği `currency:'P1X'` zod tarafından sessizce ATILIYOR.
+ *   · `createStoreItem` çifti DAİMA `quoteAsset:'ITEM'` + quoteItem=GOLD
+ *     kuruyor (yoksa kendi yaratıyor: `itemCode:'GOLD'` arar).
+ *   · Ölçüm (aynı süitin bıraktığı satırlar):
+ *       MarketDeployment BUY → reservedItemId=`useritem-gold-1`,
+ *       TechNetwork.quoteAsset=`ITEM`, quote_item=`GOLD`
+ *     Yani kilitlenen şey **GOLD item'dır, P1X değil** ve p1xBalance'a
+ *     HİÇ DOKUNULMAZ. Mağaza teklifinde "GOLD" etiketi DOĞRUYDU.
  *
- * ÜRETİM BULGULARI — ✅ İKİSİ DE KAPATILDI (2026-08-17):
+ * ⇒ Eski 1. testin `expect('P1X')` satırı bir ÜRÜN kusurunu değil, kendi
+ *   bayat varsayımını gösteriyordu (TEST kusuru).
  *
- *   (1) ÖLÜ İLANA TEKLİF — `bidStoreItem` ilanın status'una bakmıyordu
- *       (yalnız side !== 'SELL') ve `Math.max(1, remainingQty)` yüzünden
- *       kalan 0 iken bile 1 adetlik emir yerleştiriyordu. Satın alma yolunda
- *       2026-08-11'de kapatılan hatanın DOKUNULMAMIŞ İKİZİYDİ. Çivi:
- *       `tests/store/store.dead-listing.test.ts` (+5 test, mutasyon-kanıtlı).
+ * ═══ ⚖ AMA GERÇEK ÜRÜN KUSURU YİNE DE VARDI — BAŞKA ÇİFTTE ═══════════════
+ * `listUserStoreBids` `side:'BUY'` olan **HER** emri listeler; çift ayrımı
+ * yapmaz. Etiket ise `GameCurrency.GOLD` diye SABİTTİ (4 satır, hiçbiri
+ * koşullu). P1X-kotalı çiftlerde (`src/seed/start.ts` → `tradepair-gold-usd`,
+ * `tradepair-item1-usd`; ayrıca yönetici ucu) emir GERÇEK P1X rezerve eder
+ * (`reserveFunds`) ve liste onu "GOLD" diye gösterirdi. Bu ekran teklifin
+ * İPTAL EDİLDİĞİ yerdir: neyin geri geleceğini yanlış söylemek bir PARA
+ * iddiasının yanlış olmasıdır.
+ * Çivisi aşağıda: **"ETİKET ÇİFTTEN TÜRER"** testleri (liste + iptal ucu).
  *
- *   (2) "TEKLİFLERİM" BOŞ + TEKLİF İPTAL EDİLEMİYOR — `listUserStoreBids` ve
- *       `cancelStoreItemBid` hiç yazılmayan `StoreItemBid` tablosunu okuyordu.
- *       Prod: StoreItemBid **0 satır**, MarketDeployment BUY **91 emir**
- *       (1'i açık, 10 P1X 4 gündür kilitli, 91/91'inde expiresAt yok). Teklif
- *       P1X rezerve ediyor ama oyuncu onu ne görebiliyor ne iptal edebiliyordu.
- *       İkisi de deftere taşındı; çivi: `tests/store/store.bids-orderbook.test.ts`
- *       (5 test, İKİ ayrı mutasyonla kanıtlı: liste kaynağı + iptalin iadesi).
+ * ═══ ÖLÇÜLEN ORTAM GERÇEĞİ (assertion'ları bu belirledi) ═════════════════
+ * · Eşleştirme **senkron DEĞİL**: `createMarketDeployment` içinde
+ *   `matchOrder` çağrısı YORUMA ALINMIŞ ("ASYNC WORKER'a DEVRET").
+ *   Testte worker koşmaz ⇒ hiçbir emir eşleşmez, hiçbir ilan SATILMAZ.
+ *   Eski 6. testin *"when the item is sold"* öncülü bu süitte YAPISAL
+ *   OLARAK ULAŞILAMAZ; onun yerine ulaşılabilir PARA yasası çivilendi.
+ * · `bidStatusOfOrder` yalnız PLACED/ACCEPTED/CANCELLED üretir; `SOLDOUT`
+ *   hiç doğmaz ⇒ o assertion emekliye ayrıldı (gerekçe kodda yazılı).
  *
- * ⚠ HÂLÂ AÇIK (ürün kararı): GELEN teklif ucu (`listUserStoreItemBids` +
- * accept/reject) DOKUNULMADI — order-book'ta "gelen teklifi kabul et" kavramı
- * yok (eşleşme otomatiktir). Bu paketin kırmızıları o karar verilmeden yeşile
- * çevrilmez; karar verilmeden yazılacak assertion yanlış davranışı çivilerdi.
+ * ═══ BURADA ÇİVİLENMEYENLER (bilerek — başka nöbetin işi) ════════════════
+ * · İlanın ACTIVE/ölü statü kapısı → `store.dead-listing.test.ts` (5 test).
+ * · Teklifin listede görünmesi + iptalin iadesi → `store.bids-orderbook.test.ts`.
  */
 import { resetDatabase } from '../utils/resetDatabase';
 import { storeSeed } from './seed/store.start';
 import { seed } from '../seed/seed.start';
 import { signInTestUser } from '../../src/utils/firebaseRestApi';
+import prisma from '../../src/core/config/db';
 import app from '../../src/app';
 import request from 'supertest';
 
@@ -85,10 +74,12 @@ let anotherUser: {
   localId: string;
 };
 
+/** P1X-kotalı çift — ETİKET testleri için. `beforeAll`da kurulur. */
+let p1xPairId: string;
+
 type CreateStoreItem = {
   userItemId: string;
   price: string;
-  currency: string;
   quantity?: number;
   note?: string;
 };
@@ -100,34 +91,87 @@ beforeAll(async () => {
   adminUser = await signInTestUser('adminuser@cryptohighway.com', 'Test1234!');
   user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
   anotherUser = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+
+  // P1X-KOTALI ÇİFT — süit-yerel fixture, PAYLAŞILAN TOHUMA DOKUNULMADAN.
+  //
+  // Neden tohum dosyasına yazılmadı: `tests/store/seed/` bütün mağaza
+  // süitlerince paylaşılıyor; oraya yeni bir çift/ilan eklemek başka
+  // süitlerin liste sayımlarını sessizce kaydırabilirdi. Fixture yalnız
+  // bu paketin ihtiyacı olduğu için burada doğuyor.
+  const pair = await prisma.techNetwork.create({
+    data: {
+      baseItemId: 'item-1',
+      quoteAsset: 'P1X',
+      quoteItemId: null,
+      status: 'ACTIVE',
+      minQuantity: 1,
+      pricePrecision: 2,
+    },
+  });
+  p1xPairId = pair.id;
 }, 60000);
 
 const createStoreItem = async (
-  user: { idToken: string; localId: string },
+  seller: { idToken: string; localId: string },
   body: CreateStoreItem,
 ) => {
   const { quantity = 1, ...rest } = body;
   return await request(app)
     .post('/store/items')
-    .set('Authorization', `Bearer ${user.idToken}`)
+    .set('Authorization', `Bearer ${seller.idToken}`)
     .send({ ...rest, quantity });
 };
 
-describe('POST /store/items/:id/bid', () => {
-  it('should create a bid', async () => {
+const memoryCoreOf = async (who: { idToken: string; localId: string }) => {
+  const res = await request(app)
+    .get(`/users/${who.localId}/memory-core`)
+    .set('Authorization', `Bearer ${who.idToken}`);
+  expect(res.status).toBe(200);
+  return {
+    balance: Number(res.body.data.p1xBalance),
+    reserved: Number(res.body.data.p1xReserved),
+  };
+};
+
+const listBidsOf = async (who: { idToken: string; localId: string }) => {
+  const res = await request(app)
+    .get(`/users/${who.localId}/store/bids`)
+    .set('Authorization', `Bearer ${who.idToken}`);
+  expect(res.status).toBe(200);
+  return (res.body.data ?? []) as Array<{
+    id: string;
+    bid: string;
+    currency: string;
+    storeItemCurrency: string;
+    status: string;
+  }>;
+};
+
+/** Defter emri (BUY LIMIT) — marketplace ucundan, mağaza proxy'sinden değil. */
+const placeOrder = async (
+  who: { idToken: string; localId: string },
+  body: { techNetworkId: string; side: 'BUY' | 'SELL'; type: 'LIMIT'; price: string; quantity: number },
+) =>
+  await request(app)
+    .post('/marketplace/deployments')
+    .set('Authorization', `Bearer ${who.idToken}`)
+    .send(body);
+
+describe('POST /store/items/:id/bid — defter sözleşmesi', () => {
+  /**
+   * YASA: Teklif listesi KİLİTLENEN VARLIĞI doğru adlandırır.
+   * Mağaza ilanının çifti ITEM/GOLD'dur (ölçüldü) ⇒ etiket GOLD ve
+   * oyuncunun P1X'ine DOKUNULMAZ. Eski test burada "P1X" bekliyordu.
+   */
+  it('teklif verilir ve listede GOLD olarak görünür; P1X bakiyesine dokunulmaz', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'P1X',
     });
     expect(response.status).toBe(201);
     const storeItem = response.body.data;
 
-    const getMemoryCoreResponseBefore = await request(app)
-      .get(`/users/${user.localId}/memory-core`)
-      .set('Authorization', `Bearer ${user.idToken}`);
-    expect(getMemoryCoreResponseBefore.status).toBe(200);
-    const usdBalanceBefore = getMemoryCoreResponseBefore.body.data.p1xBalance;
+    const before = await memoryCoreOf(user);
 
     const bidResponse = await request(app)
       .post(`/store/items/${storeItem.id}/bid`)
@@ -135,133 +179,261 @@ describe('POST /store/items/:id/bid', () => {
       .send({ bid: '100' });
     expect(bidResponse.status).toBe(201);
 
-    const getBidResponse = await request(app)
-      .get(`/users/${user.localId}/store/bids`)
-      .set('Authorization', `Bearer ${user.idToken}`);
-    expect(getBidResponse.status).toBe(200);
-    expect(getBidResponse.body.data).toBeDefined();
-    const data = getBidResponse.body.data;
-    console.log(data);
+    const data = await listBidsOf(user);
     expect(data.length).toBe(1);
     expect(data[0].id).toBe(bidResponse.body.data.id);
     expect(data[0].bid).toBe('100');
-    expect(data[0].currency).toBe('P1X');
     expect(data[0].status).toBe('PLACED');
+    // Mağaza çifti ITEM/GOLD ⇒ kilitlenen GOLD item'dır.
+    expect(data[0].currency).toBe('GOLD');
+    expect(data[0].storeItemCurrency).toBe('GOLD');
 
-    const getMemoryCoreResponse = await request(app)
-      .get(`/users/${user.localId}/memory-core`)
-      .set('Authorization', `Bearer ${user.idToken}`);
-    expect(getMemoryCoreResponse.status).toBe(200);
-    const usdBalanceAfter = getMemoryCoreResponse.body.data.p1xBalance;
-    expect(Number(usdBalanceAfter)).toBe(Number(usdBalanceBefore) - 100);
+    // ÖLÇÜLEN PARA GERÇEĞİ: mağaza teklifi P1X'e DOKUNMAZ.
+    const after = await memoryCoreOf(user);
+    expect(after.balance).toBe(before.balance);
+    expect(after.reserved).toBe(before.reserved);
+
+    // …ve GOLD gerçekten kilitlenmiştir (etiket boş bir iddia değil).
+    const reservation = await prisma.marketItemReservation.findUnique({
+      where: { marketOrderId: bidResponse.body.data.id },
+    });
+    expect(reservation).toBeTruthy();
+    expect(reservation!.status).toBe('ACTIVE');
+    expect(reservation!.quantity).toBe(100);
   });
 
-  it('should not create a bid if the user has bid', async () => {
+  /**
+   * 🔴 YASA (ÜRÜN KUSURUNUN ÇİVİSİ): Para birimi etiketi KOŞULSUZ olamaz —
+   * emrin ÇİFTİNDEN türer. P1X-kotalı çiftte gerçek P1X kilitlenir, liste
+   * de "P1X" demek zorundadır. Eskiden 4 satır sabit `GOLD` yazıyordu.
+   */
+  it('ETİKET ÇİFTTEN TÜRER: P1X-kotalı emir listede P1X der ve P1X gerçekten kilitlenir', async () => {
+    const before = await memoryCoreOf(user);
+
+    const orderRes = await placeOrder(user, {
+      techNetworkId: p1xPairId,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '100',
+      quantity: 1,
+    });
+    expect(orderRes.status).toBe(201);
+    const orderId = orderRes.body.data.id;
+
+    const mine = await listBidsOf(user);
+    const row = mine.find(b => b.id === orderId);
+    expect(row).toBeTruthy();
+    expect(row!.currency).toBe('P1X');
+    expect(row!.storeItemCurrency).toBe('P1X');
+
+    // Etiketin doğruluğu PARAYLA doğrulanır: 100 P1X bakiyeden rezerve geçti.
+    const after = await memoryCoreOf(user);
+    expect(after.balance).toBe(before.balance - 100);
+    expect(after.reserved).toBe(before.reserved + 100);
+  });
+
+  /**
+   * YASA: İptal ucu da aynı gerçeği söyler (İKİZ EKRAN KURALI).
+   * `cancelStoreItemBid` kendi dönüşünde para birimini AYRI yazıyor; liste
+   * düzelip iptal dönüşü GOLD kalsaydı kusur ikizinde yaşardı.
+   * Ayrıca iade TAM olmalı — teklif parası mahsur kalmaz.
+   */
+  it('ETİKET ÇİFTTEN TÜRER (iptal ucu): iptal dönüşü P1X der ve rezerv TAM iade edilir', async () => {
+    const before = await memoryCoreOf(adminUser);
+
+    const orderRes = await placeOrder(adminUser, {
+      techNetworkId: p1xPairId,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '250',
+      quantity: 1,
+    });
+    expect(orderRes.status).toBe(201);
+    const orderId = orderRes.body.data.id;
+
+    const locked = await memoryCoreOf(adminUser);
+    expect(locked.balance).toBe(before.balance - 250);
+    expect(locked.reserved).toBe(before.reserved + 250);
+
+    const cancelRes = await request(app)
+      .post(`/users/${adminUser.localId}/store/bids/${orderId}/cancel`)
+      .set('Authorization', `Bearer ${adminUser.idToken}`);
+    expect(cancelRes.status).toBe(200);
+    expect(cancelRes.body.data.currency).toBe('P1X');
+    expect(cancelRes.body.data.storeItemCurrency).toBe('P1X');
+    expect(cancelRes.body.data.status).toBe('CANCELLED');
+
+    // PARA MAHSUR KALMAZ: iptal tam iade eder (çift iade de etmez).
+    const after = await memoryCoreOf(adminUser);
+    expect(after.balance).toBe(before.balance);
+    expect(after.reserved).toBe(before.reserved);
+  });
+
+  /**
+   * ⚖ ÜRÜN KARARI (defter modeli): order-book aynı çifte birden çok BUY
+   * emrine izin verir. Eski "ilan başına tek teklif → 409" kısıtı bilinçli
+   * kalktı. YASA: ikinci teklif reddedilmez ve AYRI bir emir olarak doğar —
+   * yani parası da AYRICA kilitlenir (sessizce birleştirilmez).
+   */
+  it('aynı ilana ikinci teklif serbesttir: 201 ve AYRI emir olarak kilitlenir', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'P1X',
     });
     expect(response.status).toBe(201);
-    const bidResponse = await request(app)
+
+    const first = await request(app)
       .post(`/store/items/${response.body.data.id}/bid`)
       .set('Authorization', `Bearer ${user.idToken}`)
       .send({ bid: '100' });
-    expect(bidResponse.status).toBe(201);
-    const bidResponse2 = await request(app)
+    expect(first.status).toBe(201);
+
+    const second = await request(app)
       .post(`/store/items/${response.body.data.id}/bid`)
       .set('Authorization', `Bearer ${user.idToken}`)
       .send({ bid: '100' });
-    expect(bidResponse2.status).toBe(409);
+    expect(second.status).toBe(201);
+
+    expect(second.body.data.id).not.toBe(first.body.data.id);
+
+    // İki emir de defterde AÇIK ve her biri kendi GOLD rezervini tutuyor.
+    const reservations = await prisma.marketItemReservation.findMany({
+      where: { marketOrderId: { in: [first.body.data.id, second.body.data.id] } },
+    });
+    expect(reservations.length).toBe(2);
+    expect(reservations.every(r => r.status === 'ACTIVE')).toBe(true);
   });
 
-  it('should not create a bid if the user is the seller', async () => {
+  /**
+   * YASA: Satıcı kendi ilanına teklif VEREMEZ (kendi kendine ticaret kapısı).
+   * Koruma üründe VAR, kodu **400** — eski test 409 bekliyordu.
+   * (`store.dead-listing.test.ts` de bunu 400 olarak çiviliyor; burada
+   * sözleşme testin kendi hattında da doğru yazılıyor.)
+   */
+  it('satıcı kendi ilanına teklif veremez → 400', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'P1X',
     });
     expect(response.status).toBe(201);
+
     const bidResponse = await request(app)
       .post(`/store/items/${response.body.data.id}/bid`)
       .set('Authorization', `Bearer ${anotherUser.idToken}`)
       .send({ bid: '100' });
-    expect(bidResponse.status).toBe(409);
+    expect(bidResponse.status).toBe(400);
   });
 
-  it('should not create a bid if the bid is higher than the price', async () => {
+  /**
+   * 🔴 ESKİ TEST SANDIĞI ŞEYİ HİÇ SINAMIYORDU: teklifi `anotherUser`
+   * veriyordu ama ilanı da `anotherUser` açmıştı ⇒ istek fiyat kapısına
+   * VARMADAN yukarıdaki satıcı kapısına takılıp 400 alıyordu. "409 değil
+   * 400" farkı, olmayan bir fiyat kuralının kanıtı sanılmıştı.
+   *
+   * YASA: LIMIT fiyatı SERBESTTİR — ask üstü teklif reddedilmez, defterde
+   * meşru olarak bekler. Bu sefer teklifi GERÇEKTEN satıcı olmayan biri
+   * veriyor, yani istek fiyat yolunu fiilen yürüyor.
+   */
+  it('ask üstü teklif reddedilmez: LIMIT fiyatı serbesttir (satıcı olmayan alıcıyla)', async () => {
     const response = await createStoreItem(anotherUser, {
       userItemId: 'useritem-2',
       price: '5200',
-      currency: 'P1X',
     });
     expect(response.status).toBe(201);
+
     const bidResponse = await request(app)
       .post(`/store/items/${response.body.data.id}/bid`)
-      .set('Authorization', `Bearer ${anotherUser.idToken}`)
+      .set('Authorization', `Bearer ${user.idToken}`)
       .send({ bid: '6000' });
-    expect(bidResponse.status).toBe(409);
+    expect(bidResponse.status).toBe(201);
+
+    // Eşleştirme worker'ın işi (testte koşmaz) ⇒ emir AÇIK bekler.
+    const order = await prisma.marketDeployment.findUnique({
+      where: { id: bidResponse.body.data.id },
+    });
+    expect(order).toBeTruthy();
+    expect(order!.side).toBe('BUY');
+    expect(order!.status).toBe('OPEN');
   });
 
-  it('should not create a bid if the item is not active', async () => {
+  /**
+   * YASA: Var olmayan ilana teklif 404.
+   *
+   * ⚠ ESKİ BAŞLIK KÖRDÜ: *"item is not active"* diyor ve
+   * `sold-store-item-1`e teklif veriyordu — ama o fixture bir StoreItem
+   * satırıdır, ürün ise MarketDeployment okur. Yani 404'ün sebebi "ilan
+   * satılmış" DEĞİL "ilan hiç yok"tu; statü kapısı bu testle HİÇ
+   * ölçülmüyordu (yeşil ama kör). Başlık ölçtüğü şeye çekildi.
+   * Statü kapısının gerçek çivisi: `store.dead-listing.test.ts`.
+   */
+  it('var olmayan ilana teklif → 404 (statü kapısı DEĞİL; o dead-listing nöbetinde)', async () => {
     const bidResponse = await request(app)
       .post(`/store/items/sold-store-item-1/bid`)
       .set('Authorization', `Bearer ${anotherUser.idToken}`)
       .send({ bid: '100' });
     expect(bidResponse.status).toBe(404);
+
+    // Körlüğü kapatan ölçüm: bu id defterde GERÇEKTEN yok.
+    const asOrder = await prisma.marketDeployment.findUnique({
+      where: { id: 'sold-store-item-1' },
+    });
+    expect(asOrder).toBeNull();
   });
 
-  it('should cancel all open bids for an item and release reservations when the item is sold', async () => {
-    // 0) Satın almadan önce cüzdan snapshot
-    const beforeMemoryCoreResAdmin = await request(app)
-      .get(`/users/${adminUser.localId}/memory-core`)
-      .set('Authorization', `Bearer ${adminUser.idToken}`);
-    expect(beforeMemoryCoreResAdmin.status).toBe(200);
-
-    const usdBalanceBefore = Number(beforeMemoryCoreResAdmin.body.data.p1xBalance);
-    const usdReservedBefore = Number(beforeMemoryCoreResAdmin.body.data.p1xReserved);
+  /**
+   * 🔴 ESKİ 6. TESTİN YERİNE — ÖNCÜLÜ ULAŞILAMAZDI, YASASI ULAŞILABİLİR.
+   *
+   * Eski test *"ilan SATILDIĞINDA açık teklifler iptal + rezerv iade"*
+   * diyordu. Ölçüldü: bu süitte hiçbir ilan satılamaz (eşleştirme worker'a
+   * devredilmiş, testte koşmuyor) ve `SOLDOUT` statüsü ürün tarafından hiç
+   * üretilmiyor. Üstelik ilk adımda 404 alıp ölüyordu: `purchase-1`
+   * fixture'ı bir StoreItem satırı, ürün ise MarketDeployment okuyor.
+   *
+   * Yerine geçen YASA — 2026-08-17 "para tuzağı" düzeltmesinin çivisi:
+   * **teklif parası GÖRÜNMEZ ŞEKİLDE MAHSUR KALMAZ.** Teklif verildikten
+   * sonra oyuncu onu listesinde BULABİLİR, İPTAL EDEBİLİR ve rezerv TAM
+   * geri gelir. (Otomatik serbest bırakma bir ÜRÜN KARARIDIR ve burada
+   * çivilenmez — bkz. rapor.)
+   */
+  it('teklif parası mahsur kalmaz: teklif listede bulunur, iptal edilir, GOLD rezervi serbest kalır', async () => {
+    const response = await createStoreItem(anotherUser, {
+      userItemId: 'useritem-2',
+      price: '5200',
+    });
+    expect(response.status).toBe(201);
 
     const bidResponse = await request(app)
-      .post(`/store/items/purchase-1/bid`)
+      .post(`/store/items/${response.body.data.id}/bid`)
       .set('Authorization', `Bearer ${adminUser.idToken}`)
       .send({ bid: '100' });
     expect(bidResponse.status).toBe(201);
+    const bidId = bidResponse.body.data.id;
 
-    const purchaseRes = await request(app)
-      .post(`/store/items/purchase-1/purchase`)
-      .set('Authorization', `Bearer ${user.idToken}`);
+    // 1) GÖRÜNÜR — eski hâlde "tekliflerim" HER ZAMAN boştu.
+    const mine = await listBidsOf(adminUser);
+    const row = mine.find(b => b.id === bidId);
+    expect(row).toBeTruthy();
+    expect(row!.status).toBe('PLACED');
 
-    expect(purchaseRes.status).toBe(204);
+    // 2) Rezerv gerçekten duruyor.
+    const reserved = await prisma.marketItemReservation.findUnique({
+      where: { marketOrderId: bidId },
+    });
+    expect(reserved).toBeTruthy();
+    expect(reserved!.status).toBe('ACTIVE');
 
-    const afterMemoryCoreResAdmin = await request(app)
-      .get(`/users/${adminUser.localId}/memory-core`)
+    // 3) İPTAL EDİLEBİLİR ve rezerv serbest kalır.
+    const cancelRes = await request(app)
+      .post(`/users/${adminUser.localId}/store/bids/${bidId}/cancel`)
       .set('Authorization', `Bearer ${adminUser.idToken}`);
-    expect(afterMemoryCoreResAdmin.status).toBe(200);
+    expect(cancelRes.status).toBe(200);
 
-    const usdBalanceAfter = Number(afterMemoryCoreResAdmin.body.data.p1xBalance);
-    const usdReservedAfter = Number(afterMemoryCoreResAdmin.body.data.p1xReserved);
+    const afterOrder = await prisma.marketDeployment.findUnique({ where: { id: bidId } });
+    expect(afterOrder!.status).toBe('CANCELLED');
 
-    expect(usdReservedAfter).toBe(usdReservedBefore);
-
-    expect(usdBalanceAfter).toBe(usdBalanceBefore);
-
-    const bidsRes = await request(app)
-      .get(`/users/${adminUser.localId}/store/bids?storeItemId=purchase-1`)
-      .set('Authorization', `Bearer ${adminUser.idToken}`);
-    expect(bidsRes.status).toBe(200);
-
-    const bids: Array<{
-      id: string;
-      storeItemId: string;
-      bidderId: string;
-      bid: string;
-      currency: 'P1X' | 'PCS';
-      status: string;
-    }> = bidsRes.body.data.items ?? bidsRes.body.data ?? [];
-
-    const myBid = bids.find(b => b.id === bidResponse.body.data.id);
-    expect(myBid).toBeTruthy();
-    expect(myBid!.storeItemId).toBe('purchase-1');
-    expect(myBid!.status).toBe('SOLDOUT');
+    const afterReservation = await prisma.marketItemReservation.findUnique({
+      where: { marketOrderId: bidId },
+    });
+    expect(afterReservation!.status).not.toBe('ACTIVE');
   });
 });

@@ -102,16 +102,35 @@ async function urun(appleId: string, usd: number, productType: 'NON_CONSUMABLE' 
   });
 }
 
-beforeEach(async () => {
-  await resetDatabase();
-  __setStorefrontAuditForTest(null);
-});
-
+/**
+ * ═══ Y5 · DB'SİZ İDDİA DB'YE BAĞLANMAZ (2026-09-09) ══════════════════════
+ * Bu dosyada 7 iddianın 4'ü veritabanına HİÇ dokunmuyor: "VAKUM" saf bellek,
+ * iki "KAYNAK ÇİVİSİ" ve "ADMIN" saf kaynak-metin taraması. Buna rağmen dosya
+ * düzeyindeki KOŞULSUZ `beforeEach(resetDatabase)` dördünü de DB'ye bağlıyordu.
+ *
+ * Bedeli ölçüldü: kuşakta 6 ajan aynı `chw-test-tmp`e koşarken TRUNCATE
+ * çekişmeye giriyor (bir kardeşin TRUNCATE'i `state=active` hâlde 50 sn
+ * ölçüldü) ve veritabanıyla İLGİSİ OLMAYAN iddialar veritabanı çekişmesi
+ * yüzünden düşüyor. Kalkanın en ucuz ve en dayanıklı 4 nöbeti, gereksiz yere
+ * en kırılgan nöbetleriydi.
+ *
+ * ⚠ İDDİALARIN KENDİSİNE DOKUNULMADI — hepsi doğru ve sessiz DB'de yeşil.
+ * Değişen tek şey: sıfırlama artık bir DOSYA kuralı değil, DB'ye gerçekten
+ * ihtiyaç duyan `describe`ın kuralı. Bir testi yeşile BOYAMAK değil, yanlış
+ * yere bağlanmış bir bağımlılığı SÖKMEK.
+ *
+ * Yapısal (hatırlamaya değil): DB isteyen test, sıfırlayan `describe`ın
+ * İÇİNDE doğar. Dışarıda doğan bir testin DB'si yoktur; unutulamaz.
+ */
 afterEach(() => {
   __setStorefrontAuditForTest(null);
 });
 
-describe('ÖLÜ BUTON — D1 kapısı yüzeylerde okunuyor mu', () => {
+describe("ÖLÜ BUTON — saf iddialar (DB'ye DOKUNMAZ)", () => {
+  beforeEach(() => {
+    __setStorefrontAuditForTest(null);
+  });
+
   it('VAKUM: saf soru üç cevabı da veriyor (boş küme hüküm veremez)', () => {
     __setStorefrontAuditForTest({
       violations: [],
@@ -127,6 +146,46 @@ describe('ÖLÜ BUTON — D1 kapısı yüzeylerde okunuyor mu', () => {
     expect(packYuzeyiCizilebilir({ key: 'temiz', appleProductId: 'com.test.bloklu' })).toBe(false);
     expect(packYuzeyiCizilebilir(null)).toBe(false);
   });
+});
+
+/**
+ * ═══ Y6 · AĞIR KANCA KENDİ TAVANINI SÖYLER ══════════════════════════════
+ * `jest.config.js` → `testTimeout: 15000` bilinçli olarak DÜŞÜKTÜR ve gerekçesi
+ * kendi başlığında yazılı: "en yavaş tek test 431 ms" — yani tavan TESTLER için
+ * ölçülmüş. Aynı başlık istisnayı da yazıyor: *"Ağır seed yapan hook'lar kendi
+ * `}, 60000)` değerini zaten AYRICA verir."* DB sıfırlama tam olarak öyle bir
+ * kancadır ve bunu söylemiyordu.
+ *
+ * ÖLÇÜLDÜ (kuşak canlıyken): 144 tabloyu TRUNCATE etmek çekişme altında
+ * saniyeler sürer — bir kardeş ajanın TRUNCATE'i `state=active` hâlde **50 sn**
+ * koştu. `lock_timeout` TEK bir kilit beklemesini sınırlar, ifadenin TAMAMINI
+ * değil. 15 sn'lik bir tavandan türeyen 12 sn'lik bütçe bu işi KAZANAMAZ:
+ * sıfırlama doğru davranıp bütçesinde duruyor, ama iş bitmiyor.
+ *
+ * Bu yüzden tavan BURADA, ihtiyacı olan kancada yükseltilir — genelde değil.
+ * `TEST_HOOK_TIMEOUT_MS` sıfırlayıcının bütçesini bu tavandan türetmesini
+ * sağlar (bkz. `databaseReset.kancaTavaniMs`); eski değer `afterAll`da geri
+ * konur ki bu dosya aynı jest işçisindeki SONRAKİ dosyalara bulaşmasın.
+ */
+const RESET_KANCA_TAVANI_MS = 60_000;
+
+describe('ÖLÜ BUTON — D1 kapısı yüzeylerde okunuyor mu (DB gerekir)', () => {
+  let oncekiTavan: string | undefined;
+
+  beforeAll(() => {
+    oncekiTavan = process.env.TEST_HOOK_TIMEOUT_MS;
+    process.env.TEST_HOOK_TIMEOUT_MS = String(RESET_KANCA_TAVANI_MS);
+  });
+
+  afterAll(() => {
+    if (oncekiTavan === undefined) delete process.env.TEST_HOOK_TIMEOUT_MS;
+    else process.env.TEST_HOOK_TIMEOUT_MS = oncekiTavan;
+  });
+
+  beforeEach(async () => {
+    await resetDatabase();
+    __setStorefrontAuditForTest(null);
+  }, RESET_KANCA_TAVANI_MS);
 
   it('🔴 MA — ÜRÜNÜ engelli paketin ANAHTARI da engellenir (uzlaştırma)', async () => {
     // Fiyatı 0 olan AKTİF ürün: kalkanın YANLIŞ_SATIŞ ihlali. Bu ihlal ürün
@@ -247,7 +306,9 @@ describe('ÖLÜ BUTON — D1 kapısı yüzeylerde okunuyor mu', () => {
     // Ve pasif ürüne bağlı olan çizilmiyor (kervan yüzeyiyle AYNI kural).
     expect(idler).not.toContain('com.test.ev.pasif');
   }, 60000);
+});
 
+describe("ÖLÜ BUTON — kaynak çivileri (DB'ye DOKUNMAZ)", () => {
   it('KAYNAK ÇİVİSİ: CaravanItem şekilli ÜÇ yüzey de paylaşık parçayı kullanır', () => {
     // Üçü aynı tabloya bakar; biri elle yazarsa bir gün ayrışır.
     for (const rel of [

@@ -1,0 +1,28 @@
+SEFER MUTASYON KOŞUSU · 2026-09-10T00:19:22
+
+M0 (taban)                          : YEŞİL
+M1 · satın alınmış parça sefere girebilsin
+    yasa: S2 (+S7) · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● SEFER HATTI — içerik ve kural nöbeti › S2 · yalnız kazanılmış parça sefere girer › satın alınmış / hediye edilmiş iz GEÇMEZ
+              ● SEFER HATTI — içerik ve kural nöbeti › S2 · yalnız kazanılmış parça sefere girer › bilinmeyen / boş iz FAIL-CLOSED reddedilir
+              ● SEFER HATTI — içerik ve kural nöbeti › S7 · kazanılan ile satın alınan aynı görsel dili paylaşmaz › brandGold YALNIZ kazanılmışa gider
+M2 · tavanı 12'den 24'e büyüt
+    yasa: S4 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● SEFER HATTI — içerik ve kural nöbeti › S4 · tavan büyümez, oran kazanımla yükselir › SEFER_TAVAN_SAAT, tycoon MAX_OFFLINE_HOURS ile AYNI sayıdır
+              ● SEFER HATTI — içerik ve kural nöbeti › S4 · tavan büyümez, oran kazanımla yükselir › en uzun pencere tavanı aşmaz ve pencereler seri ile açılır
+M3 · adım adım yuvarla (tek yuvarlama yasasını kır)
+    yasa: S6 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● SEFER HATTI — içerik ve kural nöbeti › S6 · tek yuvarlama, tam sayı aritmetiği › Math.floor hesap yolunda YALNIZ BİR KEZ geçer
+M4a · bir içerik parçasının kanal kanıtını boşalt
+    yasa: S1 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● SEFER HATTI — içerik ve kural nöbeti › S1 · kanalsız içerik yok › her kanal iddiası koddaki bir sembole çapalıdır (satır numarasına değil)
+M4b · karanlık kanala yaslan (tipi GENİŞLETEREK kaçmayı dene)
+    yasa: S1b · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● SEFER HATTI — içerik ve kural nöbeti › S1 · kanalsız içerik yok › hiçbir parça KARANLIK (bayrak arkası) bir kanala yaslanmaz
+M5 · boş duruma 'son şans' baskısı ekle
+    yasa: S8 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● SEFER HATTI — içerik ve kural nöbeti › S8 · sahte aciliyet yok › görünen metinlerin hiçbiri aciliyet sözlüğünden kelime taşımaz
+KONTROL · lore cümlesini yeniden yaz (yasa kırılmaz)
+    yasa: — (yeşil kalmalı) · sonuç: YEŞİL · beklenen: YEŞİL · ✓
+
+SONUÇ: TÜM MUTASYONLAR KANITLI

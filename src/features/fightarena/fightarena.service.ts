@@ -199,6 +199,13 @@ export async function startFightArenaRun(
   };
 }
 
+/** Bu bout'un AÇTIĞI merdiven düğümü — tören ekranı onu ADIYLA gösterir. */
+export interface FightUnlockedKata {
+  id: string;
+  index: number;
+  title: string;
+}
+
 export interface FightArenaFinishResult {
   scored: boolean;
   alreadyScored?: boolean;
@@ -215,6 +222,22 @@ export interface FightArenaFinishResult {
   firstClear: boolean;
   newBest: boolean;
   bestScore: number;
+  /**
+   * MERDİVEN YASASI — non-null YALNIZ bu bout kapıyı AÇTIYSA:
+   *   temizlendi (D değil) · bu kata'nın İLK temizlenişi (clears 0→1) ·
+   *   katalogda bir SONRAKİ kata var.
+   * Tekrar temizleyiş, yenilgi, replay (alreadyScored) ve merdivenin
+   * tepesi → null. Kazanım BİR KEZ ilan edilir; sahte tören yoktur.
+   * Bedeli YALNIZ beceridir — hiçbir yerde satılmaz.
+   */
+  unlockedKata: FightUnlockedKata | null;
+}
+
+/** Kata N temizlendiğinde açılan düğüm (yoksa merdivenin tepesi). */
+function nextLadderGate(currentIndex: number): FightUnlockedKata | null {
+  const next = KATA_CATALOG.find(k => k.index === currentIndex + 1);
+  if (!next) return null;
+  return { id: next.id, index: next.index, title: next.title };
 }
 
 const BAND_ORDER: Readonly<Record<string, number>> = { D: 0, C: 1, B: 2, A: 3, S: 4 };
@@ -250,6 +273,8 @@ export async function finishFightArenaRun(
       firstClear: false,
       newBest: false,
       bestScore: run.score,
+      // Replay kapıyı YENİDEN açmaz — tören bir kez yapılır.
+      unlockedKata: null,
     };
   }
 
@@ -290,6 +315,8 @@ export async function finishFightArenaRun(
         firstClear: false,
         newBest: false,
         bestScore: already?.score ?? 0,
+        // Yarışı kaybeden finish de kapıyı ilan ETMEZ (çift tören yok).
+        unlockedKata: null,
       };
     }
 
@@ -352,6 +379,10 @@ export async function finishFightArenaRun(
     });
     const newBest = sim.score > (progress?.bestScore ?? 0);
     const firstClear = !defeated && !progress?.firstClearAt;
+    // MERDİVEN YASASI — kapı, kilidin okuduğu ALANDAN türetilir (`clears`);
+    // başka bir alandan türetilse ilan ile gerçek ayrışabilirdi.
+    const ladderWasShut = (progress?.clears ?? 0) === 0;
+    const unlockedKata = !defeated && ladderWasShut ? nextLadderGate(kata.index) : null;
     const bestBand =
       (BAND_ORDER[sim.band] ?? 0) > (BAND_ORDER[progress?.bestBand ?? 'D'] ?? 0)
         ? sim.band
@@ -391,6 +422,7 @@ export async function finishFightArenaRun(
       score: sim.score,
       rewardGold,
       rewardSlot,
+      unlockedKata: unlockedKata?.id ?? null,
     });
 
     return {
@@ -408,6 +440,7 @@ export async function finishFightArenaRun(
       firstClear,
       newBest,
       bestScore: Math.max(sim.score, progress?.bestScore ?? 0),
+      unlockedKata,
     };
   }).then(result => {
     // Quest tick — FIRE-AND-FORGET, tx dışı (oyun yoluna sıfır etki).

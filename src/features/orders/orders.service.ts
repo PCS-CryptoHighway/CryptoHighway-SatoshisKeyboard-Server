@@ -118,6 +118,15 @@ async function resolveUserOrder(userId: string): Promise<OrderKey | null> {
   return (await resolveUserOrderState(userId)).order;
 }
 
+/**
+ * SALUTE hattı için AYNI türetmenin dışa açık ucu (`orders.salute.service`).
+ * Ayrı bir kopya YAZILMAZ: "hangi tarikattansın" sorusunun tek cevabı burasıdır
+ * ve cache'i de burada paylaşılır — ikinci bir türetme, ikinci bir gerçek olurdu.
+ */
+export async function resolveUserOrderForSalute(userId: string): Promise<OrderKey | null> {
+  return resolveUserOrder(userId);
+}
+
 // ── Katkı (fire-and-forget) ──────────────────────────────────────────────────
 
 export async function tickOrderContribution(

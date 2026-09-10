@@ -1,0 +1,83 @@
+[
+  {
+    "mutasyon": "M1 · eşik sunucudan ayrışır (25 → 24)",
+    "kirdigi_yasa": "YASA-K3",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K3 · EŞİK SUNUCU GERÇEĞİDİR › GILD COUNT eşiği = canlı GILD_THRESHOLD",
+    "saniye": 8.1
+  },
+  {
+    "mutasyon": "M2 · rafa 'yenilenir' eklenir (kaçırma korkusu)",
+    "kirdigi_yasa": "YASA-K5",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K5 · SAHTE ACİLİYET YOK › hiçbir oyuncu-görünür metin ACİLİYET dili taşımaz (istisnasız)",
+    "saniye": 6.9
+  },
+  {
+    "mutasyon": "M3 · ölçülmemiş gün sayısı ölçülmüş gibi yazılır",
+    "kirdigi_yasa": "YASA-K7",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K7 · ÖLÇÜLMEMİŞ GÜN SAYISI YAZILMAZ › FORGE MARK ölçülmemiş olarak işaretlidir (P1X musluğu sunucuda yok)",
+    "saniye": 7.2
+  },
+  {
+    "mutasyon": "M4 · bir karonun kazanım kanalı silinir",
+    "kirdigi_yasa": "YASA-K1",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K1 · KANALSIZ İÇERİK YOK › her KARO kendi kanalını ve çapasını taşır",
+    "saniye": 8.6
+  },
+  {
+    "mutasyon": "M5 · mühür PENCERESİ paydaya çevrilir (n/12)",
+    "kirdigi_yasa": "YASA-K6",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K6 · 12 BİR PENCEREDİR › mühür rafının N’i dönem TÜRÜ sayısıdır (3), 12 DEĞİLDİR",
+    "saniye": 7.7
+  },
+  {
+    "mutasyon": "M6 · kanıt kozmetiğine FİYAT alanı eklenir + doldurulur",
+    "kirdigi_yasa": "YASA-K2",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K2 · EŞİK TAŞIR, FİYAT TAŞIMAZ › katalogda HİÇBİR derinlikte fiyat biçimli alan yoktur",
+    "saniye": 7.2
+  },
+  {
+    "mutasyon": "M7 · çapa rolü YALAN söyler (çağrı → yok olan sembol)",
+    "kirdigi_yasa": "YASA-K1",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K1 · KANALSIZ İÇERİK YOK › gild_count · rafın kanalı doludur ve kodda tanım+çağrı rolüyle çapalıdır",
+    "saniye": 6.9
+  },
+  {
+    "mutasyon": "M8 · muafiyet listesine SATIŞ cümlesi sokulur",
+    "kirdigi_yasa": "YASA-K5",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 37 passed, 38 total :: ● KANIT RAFLARI NÖBETİ › YASA-K5 · SAHTE ACİLİYET YOK › kapı 2: inkâr listesindeki her cümle GERÇEKTEN olumsuzlar",
+    "saniye": 7.5
+  },
+  {
+    "mutasyon": "KONTROL · zararsız lore düzeltmesi",
+    "kirdigi_yasa": "(yeşil kalmalı)",
+    "beklenen": "YEŞİL KALMALI",
+    "yesil_kaldi": true,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "YEŞİL — Tests:       38 passed, 38 total",
+    "saniye": 7.0
+  }
+]

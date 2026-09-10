@@ -32,6 +32,60 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-09 · 🔴 **GARANTİ YOLU ÇİVİLENDİ — defter EKSİK söylüyordu**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(bu kalem bir **DEFTER** kalemiydi; ekonomi rakamlarına dokunulmadı)
+
+### ⓿ 🔴 YAYINLANMIŞ BİR TAAHHÜDÜN NÖBETİ YOKTU
+*"Quantum Reforge %100 garantilidir"* cümlesi gizlilik politikasında, Apple
+inceleme notunda ve dört uyum metninde YAZILI. Onu fiilen taşıyan üç sayı
+(`BOOST_CHANCE_PER_SCROLL=5` · `MAX_BOOST_SCROLLS=5` · `EQUAL_LEVEL_BONUS=50`)
+tüm `tests/` ağacında **SIFIR kez** geçiyordu (kapsam: `grep -rln` tüm ağaç).
+`5`→`4` tek karakteri tavanı **95**'te bırakır (25+50+5×4), beyan yalana döner
+ve **bütün süit yeşil kalırdı.**
+**Kapandı:** `tests/refinement/garanti-yolu.test.ts` — 17 test, 4 yasa
+(GARANTİ VAR · BEŞ RAKAMI YÜK TAŞIYOR · TAVAN KIRPILIR · ÇIPLAK YOL GARANTİ
+VERMEZ) + VAKUM bloğu + HTTP BAĞ TANIĞI. Kaynakta **tek izinli dokunuş**: üç
+sabite `export` (emsal STANDARD_MAX/PARAGON_MAX 2026-08-22). **Rakamlar donuk.**
+
+### ⓿b ÖLÇÜM: garantiyi kim taşıyor
+Gerçek `calcBaseChance` ile refine edilebilir **11.010** iç seviyenin tamamı
+tarandı: scroll'suz garanti **667** · 1/2/3/4 scroll **66/67/67/67** ·
+**5 scroll zorunlu 10.076 (%91,5)** · ulaşılamaz **0**. Yani oyun sonunda son
+25 puanı kapatan tek kol Boost Scroll'dur. (Sentezin "10.081"i düzeltildi:
+refine edilemeyen tavan seviyeleri sayılmıştı; merdiven şimdi tam kapanıyor.)
+
+### ⓿c DEFTERİN EKSİK SÖYLEDİĞİ AYAK — à-la-carte
+Scroll yalnız paketlerin içinde değil **TEK TEK de satılıyor**: `caravan_trader`
+15 Gold'dan (3@15 · 4@16 · 5@18 = 12 adet/199 Gold, saat başı dolum) ve Gold
+gerçek-para IAP (1.000/7.500/25.000 · CONSUMABLE). Aktif tek nakit paket
+$4.99 Starter (**3** scroll — 3 < 5, tek paket bir garantili deneme bile
+vermiyor); abonelik 3/2 · 10/5 · 15/8 · 20/15; sezon PREMIUM 11/sezon.
+`HUKUM-DEFTERI` YASAK-4'ün altına **dört ayak** olarak yazıldı. Kurulabilen
+cümle: *"kesinlik oynayarak ulaşılabilir; ayrıca satılabilir."*
+**YASAK-4 İHLAL DEĞİL:** kutu değil (hedef seçili · oran taahhütten önce
+yazılı · ıskada eşya duruyor) · skor satın alınamıyor (`scoreBN += 1n`, eşya
+seviyesi skora girmiyor) · ücretsiz beş kazanım kapısı kod-kanıtlı.
+
+### ⓿d İKİ SESSİZ DELİK — biri kapandı, biri yazıyla kapatıldı
+· **(A) Nöbetsizlik** → kapandı (yukarıdaki süit).
+· **(B) Ölü tablo `RefinementConfig`** → `src/` genelinde **hiç okunmuyor**
+  (`grep`: yalnız seed, 2 isabet; scripts/prisma/tools 0 isabet). İçindeki
+  `paragonCanDrop: true` "ıskada seviye düşer" diyor; **kod bunu okumuyor**,
+  gerçek davranış "eşya durur". Veri DEĞİŞMEDİ (o ayrı bir ölçüm kalemi);
+  tuzak `src/seed/refinement-config.seed.ts` başına yazılan damgayla kapatıldı.
+  **BACKLOG:** ölü tablonun silinmesi/şemadan düşürülmesi — ayrı ekonomi kalemi.
+
+### ⓿e ⚠ ALET NOTU — paylaşılan test DB'sinde YARIŞ
+Bu turda süit üç kez kırmızı yandı, **üçü de miras**: eşzamanlı `TRUNCATE`
+kilidi (`55P03`, aynı anda 5+ jest koşusu), başka bir ajanın yarım tip hatası
+(`NetworkQuoteAsset`), FK ihlali (`Item_gameId_fkey` — Game satırı altımdan
+truncate edildi). Aynı ağaçta çok oturum test koşarken **kırmızı önce
+ÖNCE/SONRA ölçülür**; yoksa gürültü kanıt sanılır.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-09 · 🔴 **SESSİZ SAYAÇ KAPANDI — F21 sürüyor**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
@@ -8244,3 +8298,73 @@ alımı `starter_099` penceresini yakıyordu (§1.6.1, 3 mutasyon).
   her tam süit koşumunda kontrol edilir.
 - Clash eşleştirme sonrası: kart yetenekleri · alan etkileri · iOS istemcisi.
 - Rift/photon: `submit-score` hâlâ istemci-güvenli; `/photon` gate KALIR.
+
+
+---
+
+## 🔴 pasif-birikim-kör — SUNUCU YARISI KAPANDI · iOS YARISI PARKTA (2026-09-09, 23.5x)
+
+**KUSUR (doğrulandı):** Pasif hasadın TÜM sunucu yüzeyi tek uçtu —
+`POST /v3/tycoon/overload`. Yani *"ne birikti?"* sorusunun cevabı ancak
+**parayı bankaya yazdırarak** alınabiliyordu. `claimPassiveHarvest` hesabı ve
+ödemeyi aynı transaction'da yapıyor; kuru-çalıştırma dalı yoktu.
+⚠ **PARA KAYBI YOK, BİLGİ KAYBI VAR:** oran doğrusal olduğu için erken toplamak
+bir şey kaybettirmez; sessiz kayıp yalnız **12 saatlik tavan aşıldığında** doğar
+ve oyuncunun tavana ne kadar kaldığını görecek hiçbir aleti yoktu. Üstelik
+sunucuda özenle kurulan `RATE_META` (oran) ekrana **ancak tıklamadan sonra**
+ulaşıyordu: nöbet yeşil, karar anında ekran boş — **vakum-başarı** sınıfı.
+
+**YAPILAN (sunucu, `.claude/worktrees/kusak-0`):**
+- `src/features/v3-tycoon/tycoon.service.ts` — formül **saf fonksiyona**
+  ayrıldı (`hesaplaBirikim`) ve `previewPassiveHarvest` eklendi (hiçbir yazma
+  yok). ⚠ LFA pasif mekaniği **DONUK kaldı**: `MAX_OFFLINE_HOURS=12` ·
+  `P1X_PER_HOUR=1_500_000` · `Math.floor` · `0.01` eşiği satır satır aynı;
+  claim ve önizleme **AYNI** fonksiyonu çağırıyor (iki kod yolu ayrışamaz).
+- `tycoon.controller.ts` + `tycoon.route.ts` — `GET /v3/tycoon/overload/preview`
+  (+ openapi). Emsal: `GET /active-intel/harvest-profits/preview`.
+- `tests/tycoon/pasif-onizleme.test.ts` — **YENİ NÖBET**, 6 yasa:
+  A salt-okur (pencere · havuz · defter üçü birden) · B tek formül ·
+  C ayrışma kapısı + tavan (`preview.pendingAmount === claim.amount`) ·
+  D aşağı keser (floor) · E oran önizlemede de gelir · F eşik dürüstlüğü.
+
+**MUTASYON KARNESİ (4 mutasyon + 1 kontrol, hepsi derlendi):**
+| # | Mutasyon | Kırdığı yasa | Sonuç |
+|---|---|---|---|
+| M1 | önizleme `lastTycoonClaimAt` yazıyor | A (salt-okur) | 🔴 A + C |
+| M2 | `hesaplaBirikim`de `floor`→`round` | D (aşağı keser) | 🔴 D (1500416↔1500417) |
+| M3 | önizleme kendi formülünü büyütüyor, tavan yok | C (tavan/ayrışma) | 🔴 C (12↔48) |
+| M4 | yalnız önizlemede `round` (vitrin≠banka) | B (tek formül) | 🔴 B (4750425↔4750426) |
+| K | alan sırası + yerel ad değişikliği | — | 🟢 yeşil kaldı |
+
+⚠ **M4 ÖNCE KAÇIYORDU:** `floor`↔`round` farkı tek örnekte YALNIZ %50 görünür
+(tutar = ms/2,4; kesir her 2,4 ms'de tur atar). YASA B **12 örneğe** çıkarıldı —
+kaçırma 0,5^12 ≈ %0,02'ye indi, sahte kırmızı riski **sıfır** (kanonik yol her
+örnekte eşittir). Eski nöbet `pasif-oran-sozlesmesi.test.ts` bu sınıfa **kördü**:
+M2 altında yeşil kaldı (toleransı bir saatlik oran kadar geniş).
+
+🔴 **ÖLÇÜLEN ORTAM KUSURU (benim değil, miras da değil — ORTAK KAYNAK):**
+`tests/tycoon` süiti **aynı ağaçta arka arkaya** 🔴→🟢→🔴→🟢 verdi. Sebep
+mekanizma seviyesinde bulundu: (a) bu worktree'de **başka ajanların jest
+süitleri eşzamanlı koşuyor** (ölçüldü: `tests/refinement/garanti-yolu.test.ts`
+pid 38845 · `tests/purchase/olu-buton-yuzeyleri.test.ts` pid 42451) ve hepsi
+**TEK yerel test DB'sini** (`chw-test-tmp`) paylaşıyor; (b) benim
+`resetDatabase()`imin devrettiği **`tests/utils/databaseReset.ts` şu an başka
+bir ajan tarafından yeniden yazılıyor** (+165 satır; ölçüm anında 42 sn önce
+değişmiş). Kanıt kesin: kırmızı koşuda **hiç DB'ye dokunmayan** YASA D (saf
+fonksiyon, 1 ms) de düştü ⇒ düşüş `beforeAll` kancasındadır, kod altında değil;
+ve hata her seferinde `seed()` → `prisma.rolePermission.upsert` /
+`$transaction`ta. Süre de şişti (35 sn → 90-115 sn).
+⇒ **Bu süit tek başına, sessiz ortamda koşturulmalı** (`npm run test:file --
+tests/tycoon`). Çok-ajanlı koşuda test DB'sinin ajan başına ayrılması ayrı bir
+kalem (BACKLOG).
+
+**iOS YARISI — PARKTA (yapılmadı, gerekçe ÖLÇÜM):** ekranı açan kalemler
+(`TycoonService.fetchPassiveHarvestPreview` · `TycoonViewModel.preview` ·
+`LFALaserView` ön-tık satırı) **iki yeni copy anahtarı** ister; o iki dosya
+(`en.lproj/Localizable.strings` · `tr.lproj/Localizable.strings`) **şu anda
+başka bir ajan tarafından yazılıyor** — ölçüldü: `en.lproj` 23:46:30 ve 23:47:07'de
+iki kez değişti, iOS ağacında son 10 dakikada 19+ Swift dosyası değişti. Aynı
+dosyaya yazmak o ajanın işini **sessizce** ezerdi. Alet engeli YOK
+(`DEVELOPER_DIR=/Applications/Xcode.app/... xcodebuild` çalışıyor, Xcode 26.6).
+⇒ iOS yarısı, o ajan çıktıktan sonra **tek turda** yapılır; reçete ölçümde
+hazır. Oyuncu bu uç iOS'a bağlanana kadar hâlâ tıklamadan sayı GÖRMÜYOR.

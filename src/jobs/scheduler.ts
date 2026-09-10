@@ -16,6 +16,7 @@ import { processMonthlySubscriptionGrants } from './subscription-monthly-grant.j
 import { processSeasonRollover } from './season-rollover.job';
 import { processSubscriptionExpiry } from './subscription-expiry.job';
 import { reconcileEvents } from '../features/events/events.service';
+import { processEventRotation } from './event-rotation.job';
 import { grantMonthlyStipend } from '../features/vip/vip.service';
 import { settleDueConvergences } from '../features/orders/orders.service';
 import { processTmeRoll } from './tme-roll.job';
@@ -468,6 +469,41 @@ export const initializeJobs = () => {
         await reconcileEvents();
       } catch (err) {
         logger.error('cron:events.reconcile.failed', { error: err });
+      }
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // FAZ-4 — ETKİNLİK DEVRİ (hat üretim ritmi), saat başı :50 (2026-09-09).
+  //
+  // Reconciler bir DURUM MAKİNESİDİR; pencereyi kimse yeniden AÇMIYORDU. Tek
+  // üretim yolu elle koşulan bir script'ti, yani "ritim" birinin hatırlaması
+  // demekti — ve prod'da üç etkinlik 15-19 gün ölü kaldı.
+  //
+  // NEDEN SAAT BAŞI: iş haftalık bir kararı uygular, ama pencere ÇALIŞMA
+  // ANINDA hesaplanır ve idempotenttir (deterministik occurrence kodu). Saatlik
+  // ritim, "kimse fark edene kadar" olan boş takvim ömrünü ≤60 dakikaya indirir
+  // ve aktif hat varken tek `count` sorgusuyla döner.
+  // :50 seçimi çakışma içindir — 00/05/15/20/30/45 dakikaları zaten dolu.
+  //
+  // ⚠ İŞ KARANLIK DOĞAR: `EVENT_ROTATION_ENABLED === 'true'` olmadan hiçbir
+  // satır yazılmaz. Kayıt canlıda olmak, canlıda ÇALIŞMAK değildir.
+  cron.schedule(
+    '50 * * * *',
+    olcumlu('events.rotation', async () => {
+      try {
+        // 🔴 DÖNÜŞ DEĞERİ OKUNUR (emsal: `vendor.restock`). `ok:false` ile
+        // "0 satır doğdu" AYNI ŞEKLE sahiptir; ayıran tek şey bu daldır.
+        const r = await processEventRotation();
+        if (!r.ok) {
+          logger.error('cron:events.rotation.vacuum', r);
+        } else if (r.dogan > 0) {
+          logger.info('cron:events.rotation.completed', r);
+        }
+      } catch (err) {
+        logger.error('cron:events.rotation.failed', {
+          error: err instanceof Error ? err.message : String(err),
+        });
       }
     }),
     { timezone: 'UTC' },

@@ -454,6 +454,28 @@ export async function settleEvent(eventId: string, now: Date = new Date()): Prom
 
 // ── RECONCILER (state machine) ───────────────────────────────────────────────
 
+/**
+ * BOŞLUK ALARMI KISMASI — son alarmın zamanı (ms). Modül-yereldir, süreç
+ * ömrü boyunca yaşar.
+ *
+ * NEDEN KISMA VAR: reconciler 5 dakikada bir koşar. Kısmasız bir alarm
+ * karanlık bir takvimde günde 288 `error` satırı basar ve bu deponun kendi
+ * dersi bunu yasaklar: *"Kalıcı `degraded` bir sağlık sinyalini gürültüye
+ * çevirir; gürültülü sinyal göz ardı edilir ve BİR SONRAKİ gerçek ihlal onun
+ * içinde kaybolur"* (`season-rollover.job.ts`).
+ *
+ * NEDEN SUSTURMA DEĞİL: saatte bir satır, 19 günlük sessizliği 456 satıra
+ * çevirir — hangi günün log'una bakılırsa bakılsın görünür. Ve hat sağlıklıya
+ * dönünce sayaç SIFIRLANIR, yani bir sonraki boşluk GECİKMESİZ bağırır.
+ */
+let sonBoslukAlarmiMs = 0;
+const BOSLUK_ALARM_ARALIGI_MS = 60 * 60 * 1000;
+
+/** YALNIZ TEST İÇİNDİR — üretimde çağıran yok (emsal: `cronOlcumleriniSifirla`). */
+export function boslukAlarminiSifirla(): void {
+  sonBoslukAlarmiMs = 0;
+}
+
 export async function reconcileEvents(now: Date = new Date()): Promise<void> {
   try {
     // SCHEDULED → ACTIVE (pencere içinde)
@@ -486,6 +508,50 @@ export async function reconcileEvents(now: Date = new Date()): Promise<void> {
       } catch (err) {
         logger.error('events.settle_failed', { eventId: e.id, err: String(err) });
       }
+    }
+
+    // ═══ 🔴 BOŞLUK ALARMI (F09.4, 2026-09-09) ═══════════════════════════
+    //
+    // KAPATTIĞI SESSİZLİK: prod'da `EVENTS_ENABLED` %100 AÇIKKEN üç tanımın
+    // üçü de 15-19 gün önce ENDED oldu ve **19 gün boyunca hiçbir satır bunu
+    // söylemedi.** Durum makinesi kusursuz çalışıyordu — kusursuz çalışarak
+    // takvimi boşalttı. `getEventDetail`in sattığı etkinlik-etiketli
+    // paketlere giden TEK yol da o gün kapandı.
+    //
+    // EMSAL BİREBİR: `season-rollover.job.ts` → `season.rollover.gap`
+    // ("bir sezon kapandı ama yerine hiçbiri açılmadıysa Highway Pass
+    // KARARIR"). Aynı sınıfın etkinlik rayındaki ikiziydi ve o rayda alarmın
+    // karşılığı YOKTU ([[feedback_ikiz_ekran]]).
+    //
+    // ⚠ `throw` BUNU YAKALAMAZ: boşluk bir HATA DEĞİL, bir DURUMdur — hiçbir
+    // sorgu düşmeden, her adım doğru koşarken oluşur. Denetlenen şey iş değil
+    // SONUÇTUR.
+    //
+    // ⚠ ŞİDDET İKİ DALLI, ANAHTAR TEK: log tarayan araç tek desen bilsin diye
+    // ikisi de `events.rotation.gap` yazar; ayrım `scheduledAhead`tedir.
+    //   · kuyrukta VAR → boşluk SÜRELİ  → `warn`  (plan var, saat işliyor)
+    //   · kuyrukta YOK → boşluk SÜRESİZ → `error` (para yüzeyi plansız kapalı)
+    const acikHat = await prisma.liveEvent.count({
+      where: { status: 'ACTIVE', active: true, startsAt: { lte: now }, endsAt: { gt: now } },
+    });
+    if (acikHat > 0) {
+      // Hat sağlıklı: kısma sayacı sıfırlanır ki bir sonraki boşluk beklemesin.
+      sonBoslukAlarmiMs = 0;
+    } else if (now.getTime() - sonBoslukAlarmiMs >= BOSLUK_ALARM_ARALIGI_MS) {
+      sonBoslukAlarmiMs = now.getTime();
+      const kuyrukta = await prisma.liveEvent.count({
+        where: { status: 'SCHEDULED', active: true, startsAt: { gt: now } },
+      });
+      const govde = {
+        acikHat: 0,
+        scheduledAhead: kuyrukta,
+        why:
+          kuyrukta > 0
+            ? 'kuyrukta etkinlik VAR ama penceresi henüz açılmadı — boşluk SÜRELİ'
+            : 'kuyrukta etkinlik YOK — takvim SÜRESİZ karanlık; etkinlik paket satışına giden tek yol kapalı',
+      };
+      if (kuyrukta > 0) logger.warn('events.rotation.gap', govde);
+      else logger.error('events.rotation.gap', govde);
     }
   } catch (err) {
     logger.error('events.reconcile_failed', { err: String(err) });

@@ -1,0 +1,26 @@
+═══ HAT DERİNLİĞİ YASALARI — MUTASYON KARNESİ ═══
+kaynak sha256 (ÖNCE): hat-ocagi.icerik.ts=e3ef227ef6c806a9
+M0 · YEŞİL — 47/47 test
+
+✅ M1 · satın alınan katkı da ALTIN giyer
+   beklenen §2 · kırmızı=True · kırılan=['§2']
+✅ M2 · tavana ABONELİK TABANI konur (paidTier)
+   beklenen §3 · kırmızı=True · kırılan=['§3']
+✅ M3 · düğüm maliyeti kaynaktan KOPAR (ikiz sayı)
+   beklenen §4 · kırmızı=True · kırılan=['§2', '§3', '§4', '§10', '§12']
+✅ M4 · ödüle EKONOMİK etki + para birimi eklenir
+   beklenen §5 · kırmızı=True · kırılan=['§5']
+✅ M5 · tavan cümlesine SAHTE ACİLİYET konur
+   beklenen §7 · kırmızı=True · kırılan=['§7']
+✅ M6 · kademe adına ESKİ AD sızar (T18 mührü)
+   beklenen §8 · kırmızı=True · kırılan=['§8']
+✅ M7 · ölçülmemiş 2-katmanlı efekt PARK'tan çıkarılır
+   beklenen §9 · kırmızı=True · kırılan=['§9']
+✅ M8 · tavan mandalı kaldırılır (kural var, işlemiyor)
+   beklenen §3 · kırmızı=True · kırılan=['§3']
+✅ KONTROL · reset satırının TR metni değişir (davranış aynı)
+   beklenen: YEŞİL kalır · sonuç=yeşil
+
+kaynak sha256 (SONRA): hat-ocagi.icerik.ts=e3ef227ef6c806a9
+geri alım: ✅ birebir
+KARNE: ✅ TAM

@@ -1,0 +1,33 @@
+M0       Tests:       43 passed, 43 total             bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban
+        kirilan: —
+M1       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E11 sahte aciliyet yok
+        kirilan: YASA-E11 · SAHTE ACİLİYET + SAKİNLEŞTİRME YOK |
+M2       Tests:       3 failed, 40 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E6 kalibrasyon devredilemez
+        kirilan: YASA-E6 · KALİBRASYON DEVREDİLEMEZ |YASA-E7 · PARK DÜRÜSTTÜR |
+M3       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E2 satin alinabilir olcu yasak
+        kirilan: YASA-E2 · SATIN ALINABİLİR ÖLÇÜ YASAK |
+M4       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E9 token CANLI olmali
+        kirilan: YASA-E9 · KAZANILAN ≠ SATIN ALINAN |
+M5       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E9 kazanilan != satin alinan dili
+        kirilan: YASA-E9 · KAZANILAN ≠ SATIN ALINAN |
+M6       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E5 hile kapisinin etrafi odullendirilmez
+        kirilan: YASA-E5 · HİLE TAVANI BAŞARI EŞİĞİ OLAMAZ |
+M7       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E4 sezona sigmayan esik vaat edilemez
+        kirilan: YASA-E4 · DÖNÜŞ MERDİVENİ + SEZON PENCERESİ |
+M8       Tests:       1 failed, 42 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E10 olculmemis maliyet yazilmaz
+        kirilan: YASA-E10 · HAREKET DÜRÜST |
+M9       Tests:       2 failed, 41 passed, 43 total   bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-E3 esik uydurulmaz
+        kirilan: YASA-E3 · EŞİK UYDURULMAZ (GÜNLÜK ZİNCİR) |
+KONTROL  Tests:       43 passed, 43 total             bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: zararsiz TR metin degisikligi kurali kirmaz
+        kirilan: —

@@ -7,6 +7,7 @@ import {
   equipUserItemHandler,
   unequipUserItemHandler,
 } from './user.item.controller';
+import { getEnvanterHaritasiHandler } from './envanter-haritasi.controller';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { validator } from '../../../core/middlewares/validator';
 
@@ -159,6 +160,33 @@ router.post('/equip', equipUserItemHandler);
  *         description: Donanım kaldırıldı
  */
 router.delete('/equip/:gameSlug/:slot', unequipUserItemHandler);
+
+/**
+ * @openapi
+ * /users/{id}/items/harita:
+ *   get:
+ *     summary: Envanter haritası — sahip olunan VE olunmayan her ACTIVE kalem
+ *     description: >
+ *       Her kart, o eşyanın BUGÜN açık kanallarını taşır (kazanım kanalları
+ *       brandGold ve önce; ödeme kanalı nötr ve sonda). Bayrağı kapalı kanal
+ *       listelenmez. Sahip olunan kopyada kart kökeni gösterir.
+ *     tags: [UserItem]
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         schema:
+ *           type: string
+ *     responses:
+ *       200:
+ *         description: Harita kartları
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+// ⚠ SIRA ÖNEMLİ: `/:itemId` her şeyi yakalar; `harita` ONDAN ÖNCE tanımlanır.
+router.get('/harita', getEnvanterHaritasiHandler);
 
 /**
  * @openapi

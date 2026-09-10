@@ -1884,3 +1884,60 @@ kaçırdığım büyük harfli `BE FORGED` — **gerçek kaçırma**; (b) `REFIN
 alarmı** (eşya adının büyük harflisi). İkincisi birincisi kadar önemli: *yanlış alarm veren bir
 nöbet bir hafta içinde kapatılır ve geriye sıfır koruma kalır.* Bu yüzden mutasyon bataryasına
 **korumanın kendisini sınayan** bir mutasyon (MQ5) kondu.
+
+---
+
+### §3.59 — Defterde OLMAYAN bir cümle yalanlanamaz; çerçevem "paketlerin içinde"de dar kaldı (58 · Boost Scroll garanti yolu · 2026-09-09)
+
+Kalem şu iddiayla geldi: *"kesinlik satılıyor — 'kesinlik satılmıyor' cümlesi bugün
+kurulamaz."* Çekirdeği doğruydu, çerçevesi **iki yerde** yanlıştı ve ikisi de benim
+kendi ölçümümde tekrar edebilecek cinsten.
+
+**Ders bir: yalanlanacak cümle önce ARANIR.** *"Kesinlik satılmıyor"* cümlesi bu
+defterde **yoktu ve hiç olmamıştı** — `HUKUM-DEFTERI` · `CLAUDE.md` · oyun metinleri
+tarandı. Oyunun kendi oyuncu metni tersini zaten söylüyor: *"P1X never sold — only
+Gold, scrolls, and items."* Yani kalem, var olmayan bir cümleyi çürütmek üzere
+kurulmuştu. Gerçekte kurulmuş olan iddia başkaydı — *"Every upgrade is reachable via
+gameplay alone"* / *"A 100% guaranteed path is always reachable through gameplay"* —
+ve **o iddia ölçümle DOĞRU çıktı** (beş ücretsiz kazanım kapısı kod-kanıtlı).
+⇒ *Bir iddiayı yalanlamadan önce onun METNİNİ bul. Bulamıyorsan yalanladığın şey
+senin kendi özetindir.* Defter **yalan söylemiyordu; EKSİK söylüyordu** — ve eksik
+söyleyen bir defterin ilacı kaldırma değil **KAYIT**tır.
+
+**Ders iki: "satılıyor mu" sorusunun kapsamı paketle bitmez.** Sentez (ve ilk
+refleksim) parayı **paketlerin içinde** aradı: Starter Pack · abonelik · sezon şeridi.
+Ölçüm dördüncü bir ayak buldu: scroll **TEK TEK de satılıyor** — `caravan_trader`
+vitrini 15 Gold'dan listeliyor, Gold gerçek parayla alınan bir IAP. Yani **nakit →
+Gold → garanti** yolu vardı ve hiçbir yerde yazmıyordu. Bir kaynağın "satılıp
+satılmadığı" sorusu en az **üç** kapıya sorulur: paket · abonelik/geçiş · à-la-carte
+vitrin (+ ikincil para birimi zinciri). Birini atlayan cevap eksiktir.
+
+**Ders üç: ham sayı yine sınıflandırılmadan yanılttı.** "N paket scroll satıyor"
+cümlesi üç kayıt gösteriyordu; ölçünce **aktif olan tek paket** kaldı ($4.99 · 3
+scroll) — ve o paket **3 < 5** olduğu için tek başına bir garantili deneme bile
+vermiyor. Ayrıca sentezin "10.081 seviye" rakamını kendi ölçümüm **10.076**'ya
+düzeltti: fark, refine edilemeyen tavan seviyelerini saymaktan geliyordu
+(667+66+67+67+67+10.076 = 11.010, merdiven tam kapanıyor). *Bir sayıyı devralmadan
+önce paydasını kendin kur.*
+
+**Ders dört: yayınlanmış bir taahhüdün nöbeti yoksa taahhüt değil, dilektir.**
+%100 garanti cümlesi gizlilik politikasında, Apple inceleme notunda ve dört uyum
+metninde yazılıydı; onu taşıyan üç sayı ise tüm `tests/` ağacında **sıfır kez**
+geçiyordu. `5`→`4` tek karakteri tavanı 95'te bırakır, beyan yalana döner, süit
+yeşil kalırdı. ⇒ *Bir cümleyi yayınlıyorsam onu taşıyan sayının kapısını da
+yazmalıyım.* Kapı sayıyı **düzeltmez, DONDURUR** — mekanik donuk.
+
+**Ders beş: ölü konfig bir tuzaktır, veriden daha tehlikelidir.**
+`RefinementConfig` tablosu `src/` genelinde hiç okunmuyor ama içindeki
+`paragonCanDrop: true` "ıskada seviye düşer" diyor. Kod bunu okumuyor; gerçek
+davranış "eşya durur". O tabloya inanan biri deftere **yanlış** satır yazardı — üstelik
+"%100 garanti"nin karşı-örneği sanılabilirdi. Veriyi silmedim (o ayrı bir karar);
+**tuzağı yazıyla kapattım**. *Ölü kod okunmaz ama YANILTIR: okunmadığını söyleyen tek
+şey yorumdur.*
+
+**Ders altı — alet notu:** bu turda süitim üç kez kırmızı yandı ve üçü de benim
+değildi: paylaşılan test DB'sinde eşzamanlı `TRUNCATE` yarışı (`55P03`), bir başka
+ajanın yarım kalmış tip hatası (`NetworkQuoteAsset`), ve bir FK ihlali. **Kırmızıyı
+sahiplenmeden önce ÖNCE/SONRA ölç** — miras mı, benim mi. Aynı ağaçta birden fazla
+oturum test koşarken "kırmızı" bir sinyal değil bir gürültü olabilir; gürültüyü
+kanıt diye rapor etmek, gerçek kırmızıyı ucuzlatır.

@@ -3,6 +3,7 @@
   "_ders": "2026-09-07: sabah addUserItemByCode kapatildi ve 'nakit->Gold rayi kapandi' dendi; UserItem yazan 24 yoldan 23'u o fonksiyondan gecmiyordu. UCU CANLI para yoluydu: PurchaseType.ITEM -> addItemToUser, Quantum Reforge'un yeni stack'i, pazar alicisi. Kapsam olculmeden kapi kapanmaz — feedback_arac_kapsami.",
   "_kapsam": "src/ + scripts/ (scripts/_bayat MUAF: emekli aletler, gerekce nobetin basliginda)",
   "_olcum_2026_09_07": "17 eksik -> 0 (24 kapinin 24'u koken yaziyor)",
+  "_olcum_2026_09_10": "SAHTE KIRMIZI kapatildi. Tarayici tespit regex'ini HAM metinde kosuyordu; src/content/kul-rafi/kul-rafi.icerik.ts:18 bir doc-comment ICINDE prisma.userItem.upsert(...) ALINTILIYOR ve 25. kapi sayiliyordu -> 'KAPI SAYISI ARTTI: 1 > taban 0'. O dosya kendi basliginda 'BU DOSYA BIR SERVIS DEGILDIR, Prisma yazimi yok' diyor. Yorum ARALIKLARI (string-literal farkindaligiyla) cikarildi; satir numaralari korundu. 25 ham -> 24 gercek kapi, eksik 0 DEGISMEDI: taban GEVSETILMEDI. feedback_yorum_kodu_taklit_eder.",
   "eksik": 0,
   "toplam_en_az": 22
 }

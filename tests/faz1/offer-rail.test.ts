@@ -64,6 +64,29 @@ async function createTemplate(
   });
 }
 
+/* AÇIK KANCA TAVANI (2026-09-09) — sayı bir CİLA değil, kapının OKUNABİLİRLİĞİ.
+ *
+ * Bu kanca `resetDatabase()` çağırıyor: PAYLAŞILAN yerel test DB'sinde 144
+ * tabloya ACCESS EXCLUSIVE isteyen bir TRUNCATE. Ölçüldü (bu depo, bu makine):
+ * BOŞ ve REKABETSİZ bir DB'de bile tam TRUNCATE 3,2 – 6,6 sn sürüyor; başka bir
+ * ajan aynı anda sıfırlarsa gözlenen tek TRUNCATE 24,9 sn'ye çıkıyor.
+ *
+ * Tavan İLAN EDİLMEYİNCE jest'in genel `testTimeout: 15000`i devreye giriyordu
+ * ve sıfırlayıcı KENDİ teşhis cümlesini basamadan öldürülüyordu: 22 testin
+ * 22'si de "Exceeded timeout of 15000 ms for a hook" ile kırmızıya dönüyor,
+ * yani "süit koşmadı" ile "22 test kırıldı" AYNI görünüyordu. Ölçüm: kırmızı
+ * koşumda `deneme=1|2|3` damgalarının ÜÇÜ de basıldı ama tasarlanmış
+ * `[reset] YARIŞ: … kilit alamadı` cümlesi 0 kez basıldı — kapı kendi kanıtını
+ * imha ediyordu.
+ *
+ * Bu satır o körlüğü kaldırır: kanca artık sıfırlayıcının kendi bütçesinin
+ * bitmesini BEKLEYEBİLİR, sebep stderr'e düşer. Depoda `resetDatabase` çağıran
+ * 190 süitin 171'i bu tavanı zaten ilan ediyor; bu dosya ilan etmeyen 19'dan
+ * biriydi. Nöbeti: tests/utils/kanca-tavani-nobeti.test.ts (cırcır).
+ *
+ * ⚠ Bu tavan bir ÜRÜN iddiasını gevşetmez — teklif rayının HİÇBİR testine
+ * dokunmaz, yalnız kurulum kancasına ne kadar süre tanındığını söyler.
+ */
 beforeAll(async () => {
   await resetDatabase();
   await createUser(USER_A);
@@ -72,7 +95,7 @@ beforeAll(async () => {
   await prisma.userSegment.create({
     data: { userId: USER_VELOCITY, spendVelocityFlag: true },
   });
-});
+}, 60_000);
 
 afterAll(async () => {
   await prisma.$disconnect();

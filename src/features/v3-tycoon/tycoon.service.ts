@@ -31,6 +31,89 @@ const RATE_META = {
 } as const;
 
 /**
+ * ⚙️ BİRİKİM FORMÜLÜ — **TEK KAYNAK**. Hem `claimPassiveHarvest` (para yazar)
+ * hem `previewPassiveHarvest` (yalnız okur) BURAYI çağırır.
+ *
+ * ⚠ NEDEN SAF FONKSİYON: önizleme ucu açılırken en pahalı risk, aynı formülün
+ * İKİNCİ bir kopyasının doğmasıdır. Tek karakterlik bir kayma (`Math.floor` →
+ * `Math.round`) canlıda "vitrin 18.000.001 yazıyor, banka 18.000.000 ödüyor"
+ * üretir — Gold tier-2'de yaşanan ayrışmanın birebir aynısı. Formül burada
+ * DEĞİŞİRSE iki uç birlikte değişir; ayrı ayrı ASLA değişemez.
+ *
+ * ⚠ LFA PASİF MEKANİĞİ DONUK: `MAX_OFFLINE_HOURS` (12) · `P1X_PER_HOUR`
+ * (1.500.000) · `Math.floor` · `0.01` eşiği bu ayıklamada SATIR SATIR
+ * korundu. Buraya yeni bir kural eklenmez.
+ *
+ * `esikAlti` (offlineHours < 0.01 ≈ 36 sn): claim'in erken-dönüş dalı. Eskiden
+ * `amount` bu dalda HİÇ hesaplanmıyordu; burada 0'a sabitlenerek aynı davranış
+ * korunur — önizleme de bu dalda "0" gösterir, yani ekran claim'in ne yapacağını
+ * BİLEREK söyler.
+ *
+ * `capped`: ham (kırpılmamış) süre tavana ULAŞTI mı. Tavan gerçek olduğu için
+ * göstermek dürüsttür; ⚠ ama bu bayrak bir ACİLİYET KALDIRACI DEĞİLDİR —
+ * "kaybediyorsun" dili, geri sayan sayaç, daima yanan kırmızı nokta üretilmiş
+ * kıtlıktır ve bu depoda yasaktır.
+ */
+export const hesaplaBirikim = (baseline: Date, now: Date) => {
+  const diffMs = now.getTime() - baseline.getTime();
+  const hamSaat = diffMs / (1000 * 60 * 60);
+  const offlineHours = Math.min(hamSaat, MAX_OFFLINE_HOURS);
+  const capped = hamSaat >= MAX_OFFLINE_HOURS;
+  const esikAlti = offlineHours < 0.01;
+  const amount = esikAlti ? 0 : Math.floor(offlineHours * P1X_PER_HOUR);
+
+  return { hamSaat, offlineHours, capped, esikAlti, amount };
+};
+
+/**
+ * 👁 ÖNİZLEME — **HİÇBİR YAZMA YOK**. "Ne birikti" sorusunun parayı bankaya
+ * yazdırmadan cevabı.
+ *
+ * ═══ NEDEN VAR (ölçüm, 2026-09-09) ══════════════════════════════════════════
+ * Pasif hasadın TÜM sunucu yüzeyi tek uçtu: `POST /v3/tycoon/overload`. Yani
+ * oyuncunun "ne birikmiş" sorusuna cevap alması ancak parayı TAHSİL ETMESİYLE
+ * mümkündü. Sonuç: sunucuda özenle kurulan oran bilgisi (`RATE_META`) ekrana
+ * ancak TIKLAMADAN SONRA ulaşıyordu — nöbet yeşil, karar anında ekran boş
+ * (vakum-başarı sınıfı). Soğuk açılışta oyuncunun gördüğü tek cümle
+ * "toplamak için dokun" idi: sayı yok, kaynak yok, tavan doluluğu yok.
+ *
+ * ⚠ PARA KAYBI YOK, BİLGİ KAYBI VARDI: oran doğrusal olduğu için erken toplamak
+ * hiçbir şey kaybettirmez; sessiz kayıp yalnız 12 saatlik TAVAN aşıldığında
+ * doğar — ve oyuncunun tavana ne kadar kaldığını görecek hiçbir aleti yoktu.
+ *
+ * ═══ EMSAL ══════════════════════════════════════════════════════════════════
+ * "Gör-sonra-yap" deseni bu depoda zaten kurulu: `POST /active-intel/
+ * harvest-profits` ile `GET /active-intel/harvest-profits/preview` yan yana
+ * duruyor. Pasif hasat o desenden DIŞARIDA kalmıştı; bu uç onu içeri alır.
+ *
+ * `baselineAt` + `calculatedAt` DENETLENEBİLİRLİK içindir: gösterilen sayının
+ * hangi iki ana ait olduğunu payload'ın kendisi söyler (sayı bir GEÇMİŞ
+ * OLGUSUDUR — "ne biriktin", canlı tıklayan bir sayaç değil).
+ */
+export const previewPassiveHarvest = async (userId: string) => {
+  const now = new Date();
+
+  const memoryCore = await prisma.memoryCore.findUnique({
+    where: { userId },
+    select: { lastTycoonClaimAt: true, createdAt: true },
+  });
+  if (!memoryCore) throw new Error('memoryCore_not_found');
+
+  // Baseline claim ile BİREBİR aynı kural: son claim, hiç yoksa cüzdanın doğumu.
+  const baseline = memoryCore.lastTycoonClaimAt ?? memoryCore.createdAt;
+  const { offlineHours, capped, esikAlti, amount } = hesaplaBirikim(baseline, now);
+
+  return {
+    pendingAmount: amount.toString(),
+    offlineHours: esikAlti ? 0 : Math.round(offlineHours * 100) / 100,
+    capped,
+    baselineAt: baseline.toISOString(),
+    calculatedAt: now.toISOString(),
+    ...RATE_META,
+  };
+};
+
+/**
  * 🔴 M-3 — BU MODÜL CÜZDANI İKİYE BÖLÜYORDU (düzeltildi 2026-08-30).
  *
  * ═══ ÖLÇÜLEN GERÇEK ═══════════════════════════════════════════════════════
@@ -84,14 +167,16 @@ export const claimPassiveHarvest = async (userId: string) => {
     // ÖNCE user.updatedAt'e bakılıyordu; o claim'de DEĞİŞMEDİĞİ için aynı offline periyot
     // tekrar tekrar claim edilip sınırsız P1X basılabiliyordu (audit CRITICAL).
     const baseline = memoryCore.lastTycoonClaimAt ?? memoryCore.createdAt;
-    const diffMs = now.getTime() - baseline.getTime();
-    const offlineHours = Math.min(diffMs / (1000 * 60 * 60), MAX_OFFLINE_HOURS);
 
-    if (offlineHours < 0.01) {
+    // ⚠ FORMÜL BURADA DEĞİL: `hesaplaBirikim` TEK kaynak (bkz. yukarısı).
+    // Önizleme ucu da aynı fonksiyonu çağırır; iki kod yolu asla ayrışamaz.
+    // Ayıklama davranış-nötrdür: eşik (0.01), tavan (Math.min) ve yuvarlama
+    // (Math.floor) satır satır aynı sırayla korundu.
+    const { offlineHours, esikAlti, amount } = hesaplaBirikim(baseline, now);
+
+    if (esikAlti) {
       return { claimed: false, amount: '0', offlineHours: 0, ...RATE_META };
     }
-
-    const amount = Math.floor(offlineHours * P1X_PER_HOUR);
 
     // 1) PENCEREYİ SAHİPLEN — transaction'ın İLK yazısı, para HENÜZ hareket etmez.
     // Optimistic guard: baseline hâlâ okunduğu değerdeyse zaman damgasını ilerlet.

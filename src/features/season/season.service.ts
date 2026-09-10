@@ -26,7 +26,7 @@ import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { isPackBlocked } from '../purchase/storefront-guard';
 import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
 import { toUtcMidnight } from '../../utils/time';
-import { EffortMetric, isEffortMetric } from './effort-metrics.config';
+import { EFFORT_METRICS, EffortMetric, isEffortMetric } from './effort-metrics.config';
 
 const TRACK_FREE = 'FREE';
 const TRACK_PREMIUM = 'PREMIUM';
@@ -238,6 +238,99 @@ export interface SeasonHome {
     claimed: boolean;
     claimable: boolean;
   }>;
+  /**
+   * 🔴 GÜNLÜK KOTA — SESSİZ KAYBIN GÖRÜNEN YÜZÜ (2026-09-10).
+   *
+   * ═══ KAPATILAN KUSUR ═════════════════════════════════════════════════
+   * `tickSeasonXp` içindeki `if (used >= cfg.dailyCap) return;` satırı
+   * BUGÜNE KADAR SESSİZDİ. Oyuncu 50. Omegatsu'dan sonra tamamen aynı emeği
+   * veriyor, **0 HXP** alıyor ve bunu HİÇBİR YERDEN öğrenemiyordu. Kayıp
+   * ödül değil, o ödüle harcanan ZAMANDIR — `rewardEligible`in kapattığı
+   * kusurun birebir ikizi ("emek harcandıktan SONRA söylemek, hiç
+   * söylememenin pahalı biçimidir"), yalnız bu sefer hiç söylenmiyordu.
+   *
+   * ═══ VE KURAL İKİ YERDEYDİ ═══════════════════════════════════════════
+   * `HighwayPassView.hxpSources` aynı tabloyu (100/1 · 20/50 · 30/30 ·
+   * 40/25 · 25/10) ELLE ikinci kez yazıyordu. İki kopya kaçınılmaz olarak
+   * iki gerçeğe ayrışır ve ayrıştığında hangisinin yalan söylediğini
+   * kimse göremez. Artık tek kaynak `XP_CONFIG`; istemci HESAPLAMAZ, OKUR.
+   *
+   * ═══ NEDEN `xp` BURADA "ETKİN" DEĞER ═════════════════════════════════
+   * DOUBLE_YIELD açıkken sunucu `cfg.xp * 2` ödüyor ama istemcinin elle
+   * yazdığı tablo hâlâ "+20" basıyordu — yani tabloyu sunucuya taşırken
+   * ham `XP_CONFIG.xp` göndermek YALANI TAŞIMAK olurdu. `xp` bugün fiilen
+   * ödenen değerdir; `doubleYield` bayrağı istemciye bunu ETİKETLEME
+   * hakkı verir (2× rozeti), hesaplama hakkı değil.
+   *
+   * ⚠ ARŞİV SEZONDA HİÇ GÖNDERİLMEZ: bitmiş sezonda HXP işlemez, kota
+   * kartı çizmek ölü bir vaat olurdu (`season.archived` ile aynı dil).
+   */
+  dailyQuota?: SeasonDailyQuota[];
+  /** Bugün DOUBLE_YIELD açık mı — `dailyQuota[].xp` zaten 2× İÇERİR. */
+  doubleYield?: boolean;
+}
+
+/**
+ * Tek bir HXP kaynağının BUGÜNKÜ durumu. `used`/`remaining` CANLI sayaçtır:
+ * `tickSeasonXp`in tavan kapısında saydığı ile AYNI sorgudan gelir.
+ */
+export interface SeasonDailyQuota {
+  metric: EffortMetric;
+  /** Bugün bu eylemin fiilen ödediği HXP (DOUBLE_YIELD dahil). */
+  xp: number;
+  dailyCap: number;
+  /** Bugün KAÇ KEZ sayıldı (cap'e kırpılır — aşağıdaki nota bak). */
+  used: number;
+  /** `dailyCap - used`. 0 ⇒ bugünün kotası doldu, emek HXP'ye dönmüyor. */
+  remaining: number;
+}
+
+/**
+ * Bugünün kota tablosu — `tickSeasonXp`in tavan kapısıyla AYNI ölçüm.
+ *
+ * Tek `groupBy` ile 5 metrik: metrik başına ayrı `count` atmak aynı gerçeği
+ * beş kez sorgulamak olurdu ve home her ekran açılışında koşar.
+ */
+async function getDailyQuota(
+  userId: string,
+  seasonId: string,
+  now: Date,
+): Promise<{ quota: SeasonDailyQuota[]; doubleYield: boolean }> {
+  const dayKey = toUtcMidnight(now);
+  const [rows, doubleYield] = await Promise.all([
+    prisma.seasonXpEvent.groupBy({
+      by: ['metric'],
+      where: { userId, seasonId, dayKeyUtc: dayKey },
+      _count: { _all: true },
+    }),
+    isDoubleYieldActive(now),
+  ]);
+  const hamSayim = new Map<string, number>(rows.map(r => [r.metric, r._count._all]));
+
+  const carpan = doubleYield ? 2 : 1;
+  const quota = EFFORT_METRICS.map(metric => {
+    const cfg = XP_CONFIG[metric];
+    const ham = hamSayim.get(metric) ?? 0;
+    // ⚠ KIRPMA GÖRÜNTÜ İÇİNDİR, SUSTURMAK İÇİN DEĞİL. `52/50` göstermek
+    // oyuncuya bir şey anlatmaz; ama ham sayı cap'i AŞMIŞSA bu, tavan
+    // kapısının bir yerden delindiği anlamına gelir ve sessizce yutulamaz
+    // (non-fatal her dalı AYRI sayılır). Kırpma `remaining`i asla
+    // gizlemez: ham 52 → gösterilen 50 → remaining 0, yani "doldu" hükmü
+    // her iki hâlde de aynı.
+    if (ham > cfg.dailyCap) {
+      logger.warn('season.quota.cap_asildi', {
+        userId,
+        seasonId,
+        metric,
+        ham,
+        dailyCap: cfg.dailyCap,
+        why: 'gün içinde cap sayısından FAZLA olay yazılmış — tavan kapısı delinmiş olabilir',
+      });
+    }
+    const used = Math.min(ham, cfg.dailyCap);
+    return { metric, xp: cfg.xp * carpan, dailyCap: cfg.dailyCap, used, remaining: cfg.dailyCap - used };
+  });
+  return { quota, doubleYield };
 }
 
 /**
@@ -364,10 +457,15 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
     }
   }
 
+  // 🔴 KOTA YALNIZ AKTİF SEZONDA. Arşiv modunda HXP işlemez — orada kota
+  // kartı çizmek, kazanılamayacak bir şeyi "kalan 50" diye vaat etmek olur.
+  const kota = isArchived ? null : await getDailyQuota(userId, season.id, now);
+
   return {
     available: true,
     rewardEligible,
     ...(pendingArchives.length ? { pendingArchives } : {}),
+    ...(kota ? { dailyQuota: kota.quota, doubleYield: kota.doubleYield } : {}),
     season: {
       code: season.code,
       title: season.title,

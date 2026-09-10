@@ -266,6 +266,55 @@ adlandırma kalemidir ve kanalı bellidir.
 | 13 | **Android/Play işine sıra gelmeden girmek** | Android **kaynak değil**, dönüştürülecek eski RN sürümü — Kuşak 3. Önce iOS + backend tamamlanır (T9) |
 | 14 | **Android işi uğruna sunucu/backend/iOS davranışını değiştirmek** | Reader'ın birebir sınırı: *"sunucuyu backendi ve IOS u bozma"* |
 
+## 🔎 YASAK-4'ÜN ALTINA — BOOST SCROLL'UN DÖRT AYAĞI (2026-09-09 ölçümü)
+
+> ⚠ Bu bir Reader hükmü DEĞİL, **YASAK-4'e düşülen ÖLÇÜM NOTUDUR.** Yasak
+> değişmedi, tek rakam değişmedi. Değişen tek şey: defter bu dört ayağı
+> SÖYLEMİYORDU. *Defter yalan söylemiyordu — EKSİK söylüyordu.*
+
+**Ayak (a) — oyun sonunda son 25 puanı kapatan tek kol Boost Scroll'dur.**
+Ölçüldü (gerçek `calcBaseChance` ile, refine edilebilir 11.010 iç seviyenin
+tamamı): eşit-seviye kurbanla scroll'suz garanti **667** seviyede geliyor;
+1/2/3/4 scroll sırasıyla 66/67/67/67; ve **10.076 seviye (%91,5) — TÜM Ancient
++ TÜM Primal dahil — 5 scroll OLMADAN %100'e ulaşamıyor** (tavan 75'te kalır).
+Ulaşılamaz seviye sayısı **0**: kurban + 5 scroll her yerde 100 veriyor.
+
+**Ayak (b) — nakit paket:** bugün AKTİF tek para paketi `starter_499`
+"Starter Pack" $4.99 ve içinde **3 scroll** var. Dikkat: 3 < 5 — *tek paket
+bir tane bile garantili deneme vermiyor.* `starter_099` (1 scroll) ve
+`genesis_founder` (5 scroll) `active:false`.
+
+**Ayak (c) — abonelik + sezon:** dört kademe ilk/aylık **3/2 · 10/5 · 15/8 ·
+20/15**; sezon PREMIUM şeridi sezon başına **11 scroll**.
+
+**Ayak (d) — SENTEZİN KAÇIRDIĞI AYAK, à-la-carte:** scroll yalnız paketlerin
+İÇİNDE değil, **TEK TEK de satılıyor.** `caravan_trader` vitrini onu **15
+Gold**'dan listeliyor (merdiven 3@15 · 4@16 · 5@18 = 12 adet / 199 Gold, saat
+başı yeniden dolduruluyor) ve Gold **gerçek parayla alınabilen bir IAP**
+(1.000 / 7.500 / 25.000 Gold, `CONSUMABLE`). Yani **nakit → Gold → garanti**
+yolu vardır ve bu defterin hiçbir yerinde yazmıyordu.
+
+**⇒ KURULABİLEN CÜMLE ŞUDUR:** *"Kesinlik OYNAYARAK ulaşılabilir; ayrıca
+SATILABİLİR."* Kurulamayan cümle: *"kesinlik satılmıyor"* — o cümle bu
+defterde zaten YOKTU ve hiç olmadı; oyunun kendi metni tersini açıkça
+söylüyor: *"P1X never sold — only Gold, scrolls, and items."*
+
+**YASAK-4 İHLAL DEĞİL — üç kapı da ölçüldü ve ayakta:**
+· **Kutu değil:** hedef oyuncunun seçtiği eşya, oran taahhütten ÖNCE yazılı
+  (`getRefinementPreview` → `isGuaranteed`), ıskada eşya DURUYOR
+  ("Materials burned. Item preserved.").
+· **Pay-to-win değil:** sıralama ham vuruş biriktiriyor (`scoreBN += 1n`);
+  eşya seviyesi/boost skora HİÇ girmiyor — **skor satın alınamıyor.**
+· **Ücretsiz yol gerçek (beş kapı, hepsi kod-kanıtlı):** LFA temel drop
+  havuzu · 3 günlük görev · Daily Return 7/21/28. günler · sezon FREE şeridi
+  (tier 10 + 50) · sıralama ödül işçisi.
+
+**NÖBET:** `tests/refinement/garanti-yolu.test.ts` — garantiyi taşıyan üç sayı
+(`BOOST_CHANCE_PER_SCROLL=5` · `MAX_BOOST_SCROLLS=5` · `EQUAL_LEVEL_BONUS=50`)
+bugüne dek tüm `tests/` ağacında SIFIR kez geçiyordu; `5`→`4` tek karakteri
+taahhüdü yalana çevirir ve süit yeşil kalırdı. Artık kırıyor (3 mutasyon
+ölçüldü).
+
 # 🛡 DOKUNULMAZLAR — beğenilenler, sonraki hiçbir değişiklik bozamaz
 
 | # | Dokunulmaz | Neden |

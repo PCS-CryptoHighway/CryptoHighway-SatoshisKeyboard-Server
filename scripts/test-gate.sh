@@ -87,6 +87,28 @@ if [ "${BASKA:-0}" -gt 0 ]; then
   echo "⚠ ALLOW_DIRTY_ENV=1 — kirli ortamda ölçülüyor, sonuç GÜVENİLMEZ."
 fi
 
+# ═══ YETİM İŞLEM KONTROLÜ (2026-09-09, "olu-buton-7") ═══
+# Yukarıdaki kontrol CANLI kardeşleri sayar; bu, ÖLMÜŞ olanların ARDINDA
+# bıraktığını sayar. Ölçülen kusur: öldürülen bir jest kancasının Prisma işlemi
+# iptal EDİLMİYOR, `idle in transaction` hâlinde ACCESS EXCLUSIVE kilitlerini
+# tutmaya devam ediyor (canlı yakalandı: xact_age 41 sn) ve o kilit SONRAKİ
+# koşumun `beforeEach`ini deviriyordu. Yani `pgrep jest` = 0 iken bile ortam
+# KİRLİ olabilir — ve tam o hâlde alınan "kırmızı" bir regresyon sanılıyordu.
+# Kaynak artık kesildi (`tests/utils/databaseReset.ts` → Y3), ama bu kapı ESKİ
+# bir süreçten kalan yetimi de görmeli: kapı sebebi SÖYLEMELİ, sessizce düşmemeli.
+YETIM=$( psql "${TEST_DB_URL:-postgresql://localhost:5432/chw-test-tmp}" -At -c \
+  "SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND state='idle in transaction' AND now()-state_change > interval '5 seconds'" \
+  2>/dev/null || echo 0 )
+if [ "${YETIM:-0}" -gt 0 ]; then
+  echo "!! YETİM İŞLEM — $YETIM adet 'idle in transaction' oturum 5 sn'den uzun süredir açık."
+  echo "!! Bunlar kilit tutar ve bu koşunun sıfırlamalarını düşürür; ölçeceğin şey"
+  echo "!! bir REGRESYON değil, ölmüş bir sürecin ARTIĞI olur. Kim olduklarını gör:"
+  echo "!!   psql \"\$DATABASE_URL\" -c \"SELECT pid,state,now()-xact_start,left(query,60) FROM pg_stat_activity WHERE state='idle in transaction'\""
+  echo "   (bilerek yetimli ortamda ölçmek için: ALLOW_DIRTY_ENV=1)"
+  if [ "${ALLOW_DIRTY_ENV:-}" != "1" ]; then exit 1; fi
+  echo "⚠ ALLOW_DIRTY_ENV=1 — yetim işlem varken ölçülüyor, sonuç GÜVENİLMEZ."
+fi
+
 # ═══ YÜK KONTROLÜ (2026-09-05, 20.20) ═══
 # 2026-09-04'te deploy iki kez bu kapıya takıldı ve ikisi de MAKİNE YÜK
 # ALTINDAYKEN oldu (eş zamanlı xcodebuild + simülatör probe): bir kez jest

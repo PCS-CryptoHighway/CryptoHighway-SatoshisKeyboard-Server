@@ -116,6 +116,92 @@ describe('databaseReset — sebep söyler, kilidi ölçer, asılmaz', () => {
     q.mockRestore();
   });
 
+  /**
+   * ═══ BÜTÇE ve YETİM YASALARI (2026-09-09, "olu-buton-7") ═══════════════
+   * Ölçülen kusur: sıfırlayıcının SABRI koşum ortamının izin verdiğinden
+   * FAZLAYDI (16,5 sn bütçe · 15 sn jest kanca tavanı) ve öldürülen kanca
+   * ardında `idle in transaction` bir YETİM bırakıyordu; o yetim sonraki her
+   * testi deviriyordu. Deterministik ölçüm (20 sn'lik tek kilit patlaması):
+   * ÖNCE 7 kırmızı/7, hepsi 15000 ms'de; SONRA 0 kırmızı/7.
+   *
+   * Mutasyon reçetesi (her biri KENDİ yasasını kırar):
+   *   MB1 `BUTCE_PAYI` 0.8 → 1.6                       ⇒ Y1a kırmızı
+   *   MB2 `kancaTavaniMs` sabit 15000 döndürsün        ⇒ Y1b kırmızı
+   *   MB3 `sonTariheKadar` yarışı kaldır (vaati döndür) ⇒ Y2 kırmızı
+   *   MB4 `idle_in_transaction_session_timeout` satırı silinir ⇒ Y3 kırmızı
+   *   MB5 `pg_advisory_xact_lock` satırı silinir       ⇒ Y4 kırmızı
+   */
+  it('🔴 Y1a BÜTÇE TAVANIN ALTINDA: sıfırlama bütçesi jest kanca tavanını AŞAMAZ', () => {
+    delete process.env.TEST_HOOK_TIMEOUT_MS;
+    delete process.env.TEST_RESET_BUDGET_MS;
+    // eslint-disable-next-line @typescript-eslint/no-var-requires
+    const cfg = require('../../jest.config.js') as { testTimeout: number };
+    // Tavan HATIRLANMIYOR, jest'in kendi ayarından okunuyor.
+    expect(reset.kancaTavaniMs()).toBe(cfg.testTimeout);
+    // Ve bütçe daima ondan KÜÇÜK — eski hâlde 16,5 sn > 15 sn idi ve kanca,
+    // sıfırlayıcı kendi hatasını basamadan öldürülüyordu.
+    expect(reset.butceMs()).toBeLessThan(reset.kancaTavaniMs());
+  });
+
+  it('🔴 Y1b TÜRETİLİR, SABİT DEĞİL: kanca tavanı yükselince bütçe de yükselir', () => {
+    delete process.env.TEST_RESET_BUDGET_MS;
+    const onceki = process.env.TEST_HOOK_TIMEOUT_MS;
+    try {
+      delete process.env.TEST_HOOK_TIMEOUT_MS;
+      const dar = reset.butceMs();
+      // Ağır bir kanca kendi tavanını söylerse (bkz. olu-buton-yuzeyleri Y6),
+      // bütçe ONU takip etmeli. Sabit yazılmış bir bütçe burada kıpırdamaz.
+      process.env.TEST_HOOK_TIMEOUT_MS = '60000';
+      const genis = reset.butceMs();
+      expect(genis).toBeGreaterThan(dar);
+      expect(genis).toBeLessThan(60_000);
+    } finally {
+      if (onceki === undefined) delete process.env.TEST_HOOK_TIMEOUT_MS;
+      else process.env.TEST_HOOK_TIMEOUT_MS = onceki;
+    }
+  });
+
+  it('🔴 Y2 BÜTÇE DUVARI: bitmeyen iş SON TARİHTE terk edilir (57014), asılmaz', async () => {
+    // İç içe tavanlar (lock/statement/Prisma) tek tek doğru olsa bile toplam
+    // duvar saati bütçeyi aşabiliyordu — ölçüldü: `kalan=-8001ms`.
+    const bitmeyen = new Promise<void>(() => undefined); // ASLA çözülmez
+    const basla = Date.now();
+    await expect(reset.sonTariheKadar(bitmeyen, 300, 'SINAV')).rejects.toMatchObject({ code: '57014' });
+    expect(Date.now() - basla).toBeLessThan(2_000);
+  }, 15_000);
+
+  it('🔴 Y3+Y4 YETİM YOK · SIRAYA GİRER: işlem boşta tavanı taşır, sıra kilidi TRUNCATE`ten ÖNCE gelir', async () => {
+    const sqlar: string[] = [];
+    let secenek: { timeout?: number; maxWait?: number } | undefined;
+    const tr = jest.spyOn(prisma, '$transaction').mockImplementation((async (fn: unknown, opts: unknown) => {
+      secenek = opts as { timeout?: number; maxWait?: number };
+      return (fn as (tx: unknown) => Promise<unknown>)({
+        $executeRawUnsafe: async (q: string) => {
+          sqlar.push(q);
+          return 0;
+        },
+      });
+    }) as never);
+    try {
+      await reset.truncatePublicTables();
+    } finally {
+      tr.mockRestore();
+    }
+
+    // Y3 — JS zamanlayıcısına GÜVENMEYEN tek kesme noktası: kanca öldürülse
+    // bile kilitleri PostgreSQL bırakır. Ölçülen yetim: xact_age 41 sn.
+    expect(sqlar.some((q) => /idle_in_transaction_session_timeout/i.test(q))).toBe(true);
+    // Y3 — 90 sn'lik eski işlem tavanı GİTTİ: işlem ömrü bütçeye bağlı.
+    expect(secenek?.timeout).toBeLessThanOrEqual(reset.butceMs());
+    // Y4 — sıra kilidi VAR ve TRUNCATE'ten ÖNCE alınır (sonra alınsa çarpışma
+    // çoktan olmuş olurdu); `_xact_` biçimi olduğu için kendisi yetim üretemez.
+    const iSira = sqlar.findIndex((q) => /pg_advisory_xact_lock/i.test(q));
+    const iTrunc = sqlar.findIndex((q) => /TRUNCATE/i.test(q));
+    expect(iSira).toBeGreaterThanOrEqual(0);
+    expect(iTrunc).toBeGreaterThanOrEqual(0);
+    expect(iSira).toBeLessThan(iTrunc);
+  }, 30_000);
+
   it('sınıflandırıcı: SQLSTATE meta.code > Prisma code > mesaj', () => {
     expect(reset.sinifla({ code: 'P2010', meta: { code: '55P03' } })).toBe('YARIŞ');
     expect(reset.sinifla({ code: 'P2010', meta: { code: '40P01' } })).toBe('YARIŞ');

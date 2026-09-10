@@ -1,0 +1,27 @@
+M0     Tests:       30 passed, 30 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban
+        kirilan: —
+M1     Tests:       1 failed, 29 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-3 sink ucretli mala akmaz
+        kirilan: YASA-3 — SİNK ÜCRETLİ MALA AKMAZ |
+M2     Tests:       1 failed, 29 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-4 son kopya yakilmaz
+        kirilan: YASA-4 — SON KOPYA YAKILMAZ |
+M3     Tests:       1 failed, 29 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-7 muafiyet TIPE yazilir
+        kirilan: YASA-7 — MUAFİYET TİPE YAZILIR |
+M4     Tests:       1 failed, 29 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-5 kademe merdiveni kesin artan
+        kirilan: YASA-5 — İLAN EDİLMİŞ SABİT TABLO |
+M5     Tests:       2 failed, 28 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-6 sahte aciliyet yok
+        kirilan: YASA-5 — İLAN EDİLMİŞ SABİT TABLO |YASA-6 — SAHTE ACİLİYET + SAKİNLEŞTİRME YOK |
+M6     Tests:       2 failed, 28 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-1 kanal CANLI olmali (tanim rolu)
+        kirilan: YASA-1 — KANALSIZ İÇERİK YOK |
+M7     Tests:       1 failed, 29 passed, 30 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-2 ucretli kapi altin giyemez
+        kirilan: YASA-2 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+KONTROL Tests:       30 passed, 30 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: zararsiz TR metin degisikligi kurali kirmaz
+        kirilan: —

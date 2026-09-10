@@ -100,6 +100,11 @@ const OYUN = [
   'identity_reveal_dismiss',
   'identity_set_complete',
   'identity_showcase_reveal',
+  // GÖRÜNÜM SLOTU (indeks:21.6, 2026-09-10) — Dōjō'daki "HÂLİNİ KUŞAN"
+  // şeridinde bir hâl seçildiğinde. Kozmetik: skora/çarpana/drop'a sıfır
+  // temas. Defterde OLMASAYDI beyaz liste onu 400'e düşürürdü ve olay hiç
+  // kaydedilmezdi — `olay_taksonomi_guard` (iOS) tam da bunu ölçüyor.
+  'worn_state_pick',
   'fightarena_bout_start',
   'fightarena_bout_finish',
   'fightarena_stance_equipped',

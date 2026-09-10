@@ -82,13 +82,82 @@ function yorumsuz(s: string): string {
     .replace(/\/\*[\s\S]*?\*\//g, '');
 }
 
+/**
+ * 🔴 YORUMUN İÇİNDEKİ ÇAĞRI BİR KAPI DEĞİLDİR (2026-09-10).
+ *
+ * ═══ KUSUR: AYIKLAMA DOĞRU YERDE DEĞİLDİ ═══════════════════════════════════
+ * `yorumsuz()` VARDI ve doğruydu — ama yalnız ARGÜMAN GÖVDESİNE uygulanıyordu.
+ * Tespit regex'i (`CAGRI.exec`) HAM METİNDE koşuyordu. Sonuç: bir doc-comment
+ * içinde ALINTILANAN `prisma.userItem.upsert({...})` cümlesi gerçek bir kapı
+ * sayılıyor, gövdesinde `origin` bulunamıyor ve nöbet KIRMIZI yanıyordu.
+ * Canlı örnek: `src/content/kul-rafi/kul-rafi.icerik.ts:18` — dosyanın kendi
+ * başlığı *"BU DOSYA BİR SERVİS DEĞİLDİR · Prisma yazımı yok"* diyor.
+ *
+ * ⚠ Bedeli bir sayı değil bir MANDALDI: nöbet "1 > taban 0" diye bağırınca en
+ *   kolay hamle `tools/useritem-kapi-tabani.json`daki `eksik`i 1 yapmaktır —
+ *   ve o an mandal GERÇEK bir eksik kapıya karşı kalıcı olarak KÖRLEŞİRDİ.
+ *   Yani sahte kırmızı, sessiz bir affın kapısıydı ([[feedback_yorum_kodu_taklit_eder]]).
+ *
+ * ═══ NİYE ARALIK, NİYE "yorumsuz(metin)" DEĞİL ═════════════════════════════
+ * Tüm dosyayı `yorumsuz()`tan geçirmek SATIR NUMARALARINI kaydırırdı ve rapor
+ * yanlış satırı gösterirdi ([[feedback_satir_referansi_curur]]). Bu yüzden
+ * metin DEĞİŞTİRİLMEZ: yorum ARALIKLARI çıkarılır ve eşleşmenin indeksi bir
+ * aralığın içine düşüyorsa o eşleşme ATILIR. `govde`nin konumları bozulmaz.
+ *
+ * ⚠ STRING FARKINDALIĞI ZORUNLU: `const s = '/*';` gibi bir satır naif bir
+ *   tarayıcıda blok yorum AÇAR ve ondan sonraki GERÇEK kapıları yutar — sahte
+ *   kırmızının tersi, SESSİZ YEŞİL. Bu yüzden tırnak/backtick literalleri
+ *   atlanır. İki yön de kontrol numunesiyle sınanır.
+ */
+function yorumAraliklari(metin: string): Array<[number, number]> {
+  const araliklar: Array<[number, number]> = [];
+  let i = 0;
+  while (i < metin.length) {
+    const c = metin[i];
+    // satır yorumu
+    if (c === '/' && metin[i + 1] === '/') {
+      const bas = i;
+      while (i < metin.length && metin[i] !== '\n') i++;
+      araliklar.push([bas, i]);
+      continue;
+    }
+    // blok yorumu (doc-comment dahil)
+    if (c === '/' && metin[i + 1] === '*') {
+      const bas = i;
+      i += 2;
+      while (i < metin.length && !(metin[i] === '*' && metin[i + 1] === '/')) i++;
+      i = Math.min(i + 2, metin.length);
+      araliklar.push([bas, i]);
+      continue;
+    }
+    // string/template literal — İÇİ yorum DEĞİLDİR, atlanır
+    if (c === '"' || c === "'" || c === '`') {
+      const tirnak = c;
+      i++;
+      while (i < metin.length) {
+        if (metin[i] === '\\') { i += 2; continue; }
+        if (metin[i] === tirnak) { i++; break; }
+        i++;
+      }
+      continue;
+    }
+    i++;
+  }
+  return araliklar;
+}
+
 function kapilariTara(kokDizin: string): Kapi[] {
   const bulunan: Kapi[] = [];
   for (const dosya of tsDosyalari(kokDizin)) {
     const metin = fs.readFileSync(dosya, 'utf-8');
+    const yorumlar = yorumAraliklari(metin);
     CAGRI.lastIndex = 0;
     let m: RegExpExecArray | null;
     while ((m = CAGRI.exec(metin)) !== null) {
+      // Yorumun İÇİNDE alıntılanmış çağrı kapı değildir — anlatılan kod,
+      // çalışan kod değildir.
+      const idx = m.index;
+      if (yorumlar.some(([bas, son]) => idx >= bas && idx < son)) continue;
       const acilis = metin.indexOf('(', m.index + m[0].length - 1);
       const g = yorumsuz(govde(metin, acilis));
       bulunan.push({
@@ -131,6 +200,8 @@ describe('`UserItem` yazma kapıları — kapsam SAYILIR', () => {
       fs.writeFileSync(path.join(dizin, 'iyi.ts'),
         "await tx.userItem.create({ data: { userId, itemId, origin: 'EARNED', acquisition: 'EARNED_DROP' } });");
       // TUZAK — kökeni YALNIZ YORUMDA anan kapı; yorum kodu taklit eder.
+      // ⚠ AYRICA over-suppression KONTROLÜ: yorum ayıklaması fazla yerse bu
+      //   GERÇEK kapı da yutulur ve `bul('tuzak.ts')` undefined döner.
       fs.writeFileSync(path.join(dizin, 'tuzak.ts'),
         '// origin: EARNED yazılmalı, acquisition: EARNED_DROP\n' +
         'await tx.userItem.create({ data: { userId, itemId } });');
@@ -143,6 +214,66 @@ describe('`UserItem` yazma kapıları — kapsam SAYILIR', () => {
       expect(bul('iyi.ts').acquisition).toBe(true);
       expect(bul('tuzak.ts').origin).toBe(false);
       expect(bul('tuzak.ts').acquisition).toBe(false);
+    } finally {
+      fs.rmSync(dizin, { recursive: true, force: true });
+    }
+  });
+
+  /**
+   * 🔴 SAHTE KIRMIZI — yorumun İÇİNDE alıntılanan çağrı kapı SAYILMAZ.
+   *
+   * Bu numune canlıdan geldi: `src/content/kul-rafi/kul-rafi.icerik.ts` bir
+   * ŞARTNAMEDİR ("Prisma yazımı yok" diye kendi başlığında yazıyor) ama bir
+   * doc-comment içinde `prisma.userItem.upsert({...})` cümlesini ALINTILIYOR.
+   * Tarayıcı onu 25. kapı sayıyor, gövdesinde `origin` bulamıyor ve MANDAL
+   * "KAPI SAYISI ARTTI: 1 > taban 0" diye kırılıyordu.
+   *
+   * Sahte kırmızının bedeli gürültü değil AFTIR: en kolay susturma yolu
+   * tabandaki `eksik`i 1 yapmaktır ve o an mandal GERÇEK bir kapıya körleşir.
+   */
+  it('🔴 SAHTE KIRMIZI: yorum İÇİNDE alıntılanan çağrı kapı DEĞİLDİR', () => {
+    const dizin = fs.mkdtempSync(path.join(require('os').tmpdir(), 'kapi-yorum-'));
+    try {
+      // Canlı kusurun birebir şekli: doc-comment içinde alıntılanmış çağrı.
+      fs.writeFileSync(path.join(dizin, 'sartname.ts'),
+        '/**\n'
+        + ' * BU DOSYA BİR SERVİS DEĞİLDİR — Prisma yazımı yok.\n'
+        + ' *   → `prisma.userItem.upsert({ update: { quantity: { increment: 1 } } })`\n'
+        + ' */\n'
+        + 'export const KURAL = 1;\n');
+      // Satır yorumunda alıntılanan çağrı da kapı değildir.
+      fs.writeFileSync(path.join(dizin, 'not.ts'),
+        '// eskiden burada tx.userItem.create({ data: { userId } }) vardı\n'
+        + 'export const X = 2;\n');
+
+      expect(kapilariTara(dizin)).toHaveLength(0);
+    } finally {
+      fs.rmSync(dizin, { recursive: true, force: true });
+    }
+  });
+
+  /**
+   * 🔴 SESSİZ YEŞİL — string içindeki `/*` yorum AÇMAZ.
+   *
+   * Sahte kırmızının TERSİ ve daha pahalısı: naif bir yorum tarayıcısı
+   * `const s = '/*';` satırını blok yorum başlangıcı sanar ve ondan sonraki
+   * GERÇEK kapıları yutar. Nöbet yeşil yanar, eksik kapı görünmez —
+   * [[feedback_vakum_basari]]: aracın başarısızlığı başarısıyla aynı şekle
+   * sahip olur. Bu yüzden tarayıcı string/template literallerini ATLAR.
+   */
+  it('🔴 SESSİZ YEŞİL: string içindeki `/*` gerçek kapıyı YUTMAZ', () => {
+    const dizin = fs.mkdtempSync(path.join(require('os').tmpdir(), 'kapi-string-'));
+    try {
+      fs.writeFileSync(path.join(dizin, 'literal.ts'),
+        "const acilis = '/*';\n"
+        + 'await tx.userItem.create({ data: { userId, itemId } });\n'
+        + "const kapanis = '*/';\n");
+
+      const bulunan = kapilariTara(dizin);
+      // Kapı GÖRÜLMELİ — ve kökensiz olduğu için EKSİK sayılmalı.
+      expect(bulunan).toHaveLength(1);
+      expect(bulunan[0].origin).toBe(false);
+      expect(bulunan[0].acquisition).toBe(false);
     } finally {
       fs.rmSync(dizin, { recursive: true, force: true });
     }

@@ -1,0 +1,30 @@
+PARALEL KULVAR — MUTASYON KARNESİ (2026-09-10 00:47)
+hedef : src/content/paralel-kulvar/paralel-kulvar.icerik.ts
+nöbet : tests/icerik/paralel-kulvar-nobet.test.ts
+─────────────────────────────────────────────────────────────
+M0  TABAN (mutasyonsuz) [hepsi]
+   beklenen=GREEN  ölçülen=GREEN  0 failed / 1 passed   ✓
+M1  market 'USTUNDEKI' iddia ediyor [YASA-4 MESAFE UYDURULMAZ]
+   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   kıran:       [31m✕[39m [2mUSTUNDEKI / RAKIP katmanını YALNIZ LFA iddia edebilir (2 ms)[22m
+M2  başlık 'APS PEAK' → 'PEAK APS' [YASA-5 AD İKİ YERDE AYNI]
+   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   kıran:       [31m✕[39m [2mbasamak BAŞLIKLARI iOS kutlama başlığıyla BİREBİR (1 ms)[22m
+M3  Mind League 'CANLI' ilan edildi [YASA-3 KARANLIK KULVAR SAYILMAZ]
+   beklenen=RED  ölçülen=RED  1 failed / 55 passed   ✓
+   kıran:       [31m✕[39m [2mCANLI kulvarın sebebi OLMAZ (etiket süs değil) (1 ms)[22m
+   kıran:       [31m✕[39m [2mher CANLI kulvarın "tahtaya nasıl girilir" kapısı var (1 ms)[22m
+M4  boş salon metnine 'son şans' [YASA-10 YASAK DİL]
+   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   kıran:       [31m✕[39m [2mgeri sayım / son şans / kota dili yok (4 ms)[22m
+M5  'var olmayan oyuncuyu eklemeyiz' iddiası [YASA-11 YOKLUK ÖLÇÜLDÜĞÜ KADAR]
+   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   kıran:       [31m✕[39m [2mmetin ölçülenden FAZLA yokluk iddia etmez (3 ms)[22m
+M6  park edilen metre 'CANLI' yapıldı [YASA-9 HAREKET DÜRÜST]
+   beklenen=RED  ölçülen=RED  1 failed / 55 passed   ✓
+   kıran:       [31m✕[39m [2mölçüsüz maliyet ya PARK edilir ya "yeni maliyet sınıfı değil" damgası taşır (2 ms)[22m
+   kıran:       [31m✕[39m [2mPARK edilen kalemin bütçesi NULL ve sebebi YAZILI[22m
+KONTROL  TR ifade değişikliği (yasa kırmaz) [—]
+   beklenen=GREEN  ölçülen=GREEN  0 failed / 1 passed   ✓
+─────────────────────────────────────────────────────────────
+kaynak geri kondu: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/paralel-kulvar/paralel-kulvar.icerik.ts

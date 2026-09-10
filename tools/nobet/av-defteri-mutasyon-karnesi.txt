@@ -1,0 +1,36 @@
+M0       Tests:       49 passed, 49 total               bekle=YESIL    sonuc=YESIL    TUTTU
+         kural: mutasyonsuz taban
+         kirilan: —
+M1       Tests:       2 failed, 47 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A2 token kumeleri kesismez
+         kirilan: YASA-A2 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+M2       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A3 hak satilmaz / ikinci kaynak yok
+         kirilan: YASA-A3 — HAK SATILMAZ |
+M3       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A4 daraltma ekseni TIPtir
+         kirilan: YASA-A4 — DARALTMA TEK NOKTADA VE HAK YEMEZ |
+M4       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A4 daraltma hak yemez
+         kirilan: YASA-A4 — DARALTMA TEK NOKTADA VE HAK YEMEZ |
+M5       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A5 esik icat edilmez
+         kirilan: YASA-A5 — EŞİK İCAT EDİLMEZ |
+M6       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A6 satis cumlesi yok
+         kirilan: YASA-A6 — SAHTE ACİLİYET + SATIŞ CÜMLESİ YOK |
+M7       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A7 nakit hedef sayac almaz
+         kirilan: YASA-A7 — NAKİT HEDEF SAYAÇ ALMAZ |
+M8       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A8 merdiven ters donmez
+         kirilan: YASA-A8 — MERDİVEN TERS DÖNMEZ |
+M9       Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A9 repeatForever onDisappear ister
+         kirilan: YASA-A9 — HAREKET RDL’DEN GEÇER · PARK SEBEPSİZ OLMAZ |
+M10      Tests:       1 failed, 48 passed, 49 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+         kural: YASA-A1 kanal CANLI olmali (tanim rolu)
+         kirilan: YASA-A1 — KANALSIZ İÇERİK YOK |
+KONTROL  Tests:       49 passed, 49 total               bekle=YESIL    sonuc=YESIL    TUTTU
+         kural: zararsiz TR metin degisikligi kurali kirmaz
+         kirilan: —
