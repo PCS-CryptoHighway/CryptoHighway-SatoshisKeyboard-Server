@@ -419,6 +419,17 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **17.2/PK-gorsel-27 araç sınırı:** B0 piksel kapısı saat rakamıyla düşüyordu (`status_bar override 9:41` eklendi); canlı
   fiyat/animasyon yine %0,3-0,7 → deterministik sonda modu gerek (`-uiProbeDondur`), F21 sonrası.
 
+### ①x İKİ İÇERİK ÜRETECİ (ajan, 2026-09-10) — kervan rafı ASC'ye takıldı · sinyal korpusu "yaz"a hazır ama canlı sinyali değiştirir
+- **Kervan (6de7b16):** `seed-caravan-rafi.ts` kural motoru (K1-K9); kuru koşu 13 ASC ürününün 13'ünü RET etti — eşya başına ASC ürünü
+  YOK (`com.cryptohighway.item.<code>`), mevcut 2 raf satırı sub.basic/premium'a bağlı → kalkan YANLIŞ_SATIŞ ile gizliyor. PARK-PROD →
+  PARK-READER: READER_RUNBOOK **0n** (ASC'de eşya ürünleri; yalnız kozmetik/kostüm — pay-to-win yok). BACKLOG: C1.1b BOŞ_VİTRİN engelli
+  satırı canlı sayıyor.
+- **Mission korpusu (a461f5f):** `uret-mission-korpusu.ts` piyasa durumundan 6 mercek × 7 sepet = 42 satır (kuru kanıt 20:47Z: 27 SHORT ·
+  15 yönsüz), idempotent, TR ContentTranslation. `--yaz` canlı `getCurrentSignal`ı ANINDA değiştirir → Reader kararı; MISSION TR hydrate yolu
+  yok ve 41 satır oyuncuya görünmüyor (yalnız güncel sinyal) — iki ayrı kalem. Ölçekler beyan, kalibre değil.
+- **17.3 ilişki ölçümü:** fiyat yayını (≈2/s) hitch'i açıklamıyor (r=0,39; en düşük kovada da 12,3 ms/s) → geniş tabanlı takılma; xctrace
+  kablosuz cihazı görmüyor (USB = READER-EL) → sonda içi kare-başı atıf sonraki alet.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası

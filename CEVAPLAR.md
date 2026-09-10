@@ -4,6 +4,23 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (68) · Kervan rafı Apple'a takıldı (sende) · sinyal kütüphanesi hazır ama "yaz" dersen bugünkü sinyal değişir
+
+- **Kervan rafı:** dolduracak betik hazır ama Apple tarafında eşya başına ürün yok; oradaki 13 ürün Gold/paket/abonelik. Bir eşyayı
+  bunlara bağlasak fiş "Gold 1.000 — $0,99" yazar, oyuncuya 1 eşya gelir — sessiz kayıp; o yüzden hiçbir şeyi bağlamadım, raf boş
+  kaldı. Açılışı sende: `READER_RUNBOOK.md` **0n** (App Store Connect'te eşya ürünleri; yalnız kostüm/kozmetik, güç veren eşya
+  gerçek parayla satılmaz). Listeyi yazıp önüne koyacağım; "olmaz" dediğin düşer.
+- **Sinyal kütüphanesi (Mission):** piyasanın o anki durumundan 42 sinyal üreten üreteç hazır (bugün: 27 SHORT, 15 yönsüz),
+  kuru koşu kanıtlı. Ama "yaz" dediğin an oyunda görünen GÜNCEL sinyal de değişir (bugünkü kar: SHORT). Bu görünür bir karar —
+  sen söylersen yazarım. Ayrıca kütüphanenin 41 satırı oyuncuya henüz görünmüyor (yalnız güncel sinyal görünüyor); onu ayrı iş
+  olarak sıraya aldım.
+- **Takılma:** fiyat akışı suçlu değil (ölçtüm); telefona kablosuz Instruments bağlanamıyor — kabloyla bir gün 60 saniyelik iz
+  alırsak takılmanın adresi çıkar (sende, acele değil). Ben bu arada uygulamanın içine kare-başı ölçü koyacağım.
+
+### SENDE bekleyen
+0m YOL'u aç · 0i sunucuyu yayınla · "yaz" (kozmetik sütun · basamak geçmişi · sinyal kütüphanesi — bu sonuncusu sinyali değiştirir) ·
+0n kervan için Apple ürünleri · omurga inişi için "canlıya al".
+
 ## 2026-09-10 (67) · "error yazanları aktifleştir" → hat yeniden koşuyor · park dalgası: ekranda ve sitede ne değişti
 
 **Üretim hattı.** Ayın harcama sınırı hattı yarı yolda durdurmuştu (12 üretim "Error"). Sen kredi açıp "aktifleştir" deyince

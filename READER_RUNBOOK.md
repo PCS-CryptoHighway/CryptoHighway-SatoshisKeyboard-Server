@@ -346,6 +346,37 @@ oynamaz). Kırılma satırı bir kez okununca susar (`brokenNoticeSeenAt`).
 `[0m] = bekle`.
 
 
+## 0n · 🟡 **AÇIK (bugün bloklamıyor) — KERVAN RAFI İÇİN APPLE'DA EŞYA ÜRÜNLERİ** (2026-09-10)
+
+### NE
+Kervan (Caravan) rafı bugün fiilen boş: iki satır var, ikisi de abonelik ürününe
+bağlı olduğu için kalkan "yanlış satış" deyip gizliyor. Rafı dolduracak betik hazır
+(`scripts/seed-caravan-rafi.ts`, kuru koşu 13 ürünün 13'ünü reddetti) — çünkü
+Apple tarafında **eşya başına bir ürün yok**: oradaki 13 ürün Gold/paket/abonelik.
+Bir eşyayı bunlardan birine bağlasak levha "Gold 1.000 — $0,99" yazar, oyuncuya
+1 eşya gelir: sessiz kayıp. Bu yüzden betik hiçbir şeyi bağlamadı.
+
+### NİYE SENDE
+Apple'da ürün açmak App Store Connect hesabının işi (senin elin). Ben ürün adını
+ve kimliğini söylerim, açıp "Ready to Submit"e getirmek sende.
+
+### ADIM ADIM
+1. **Önce karar (benim, senin veto):** rafa YALNIZ kozmetik/kostüm eşyaları girer —
+   güç veren eşya gerçek parayla satılmaz (pay-to-win yasağı). Listeyi
+   `CEVAPLAR.md`'ye yazacağım; "olmaz" dediğin kalem düşer.
+2. App Store Connect → Uygulamam → **Uygulama İçi Satın Alımlar → +** →
+   **Consumable** → kimlik tam olarak `com.cryptohighway.item.<eşya kodu>`
+   (örn. `com.cryptohighway.item.ITM_004`), ad = eşyanın oyun içi adı, fiyat
+   kademesi listedeki gibi.
+3. Her ürün için ekran görüntüsü + inceleme notu (mevcut 13 üründe nasıl
+   yapıldıysa aynı — §4q).
+4. "Ready to Submit" olunca bana yaz: `npm run kapi:asc` ile kimlikleri
+   doğrularım, betik `--yaz` ile rafı doldurur (kod değişmez).
+
+### DOĞRULAMA
+Kuru koşu `npx tsx scripts/seed-caravan-rafi.ts` → "RET" yerine "HAZIR" satırları;
+`--yaz` sonrası raf `GET /caravan/items` içinde görünür ve kalkan susmaz.
+
 ## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
 
 ### NE
