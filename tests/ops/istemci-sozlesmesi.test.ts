@@ -114,7 +114,9 @@ describe('sunucu ↔ istemci · TmeHome sözleşmesi', () => {
    * iOS'ta decode edilir ya buraya GEREKÇESİYLE yazılır. Sessizce düşen alan
    * dönemi biter — `namingLine` iki gün tam olarak öyle yaşadı.
    */
-  const BILINEN_BORC = ['evidence', 'askKind'];
+  // 19.8 (2026-09-10): `evidence` ve `askKind` iOS'ta okunuyor — af listesi BOŞ.
+  // Boş liste bir vakum değil, kapının TAM hâlidir: sunucunun her alanı iOS'ta okunur.
+  const BILINEN_BORC: string[] = [];
 
   (iosVar ? it : it.skip)(
     '🔴 SUNUCUNUN GÖNDERDİĞİ HER ALAN iOS`ta DECODE EDİLİYOR (bilinen borç hariç)',
