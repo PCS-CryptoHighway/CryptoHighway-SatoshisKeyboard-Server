@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **586 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **588 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; F24'te kalan (24.6-24.9) stüdyo/yönetmen kademelerine bağlı → kilit sonraki faza geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
+(motor turu; F14 kapılandı (14.3 motor yok · 14.2 cihaz his tabanı) → kilit F22/F05'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -220,6 +220,12 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Kalan dört (24.6-24.9):** K56 ses-kısma sorusu yönetmence CEVAPSIZ (stüdyo yasası: hükümsüz iş yok) · Island nişanı PBE'de
   inşa edildi, telefona inişi Apple hesabı (READER-EL) · THE GATE yüzü PBE'de indi, tam kapı kademe 3 · leaderboard görsel
   katmanı stüdyoda başlamamış (rol sınırı → PARK-ARAC). **F24 bu oturumun elinden çıkanı bitirdi: 10/14 → 12 hüküm.**
+
+### ①j F14 HAPTİK — 14.3 var olmayan motorun ısıtılması (yorum isabeti düzeltildi) · 14.2 cihaz his tabanına park
+- **14.3:** önceki hüküm 'CHHapticEngine tek yerde' demişti — bir YORUM isabetiydi (yorum dışı 0). SetCompletionHost:109
+  bilerek kullanmıyor (motor uyanma hitch'i; hitch kapısı yeşile dönünce ayrı dalga) → YAPILMAYACAK, yeniden açılma koşulu yazılı.
+- **14.2:** kök (ayar-duyarlılık) 14.1'de kapandı; üç API (288/62/59 çağrı) tek ayar kapısında, doğrudan jeneratör 0 mandal.
+  Tekilleştirme LFA tap bölgesinin his zamanlamasına dokunur → Reader FPS/his tabanı olmadan yapılmaz (PARK-READER).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
