@@ -1,0 +1,15 @@
+THE ROAD BACKFILL — KURU KOŞU · MUTASYON KARNESİ (indeks:4.16 · 2026-09-10 · dal asc-gonderim-kapisi)
+komut: python3 tools/plan/kanit/mutasyon_backfill_kuru.py
+test : npm run test:izole -- tests/mission/backfill-kuru-kosu.test.ts --silent  (her adım taze izole yerel DB; betik DİSKTEN koşar)
+hedef: scripts/backfill-streak-milestones.ts
+
+M0 (temiz)                                       exit=0  fail=0 pass=3 total=3
+✅ MB1 · kuru koşu bayrağı TERS çevrilir              exit=1 (beklenen ≠0) fail=2 pass=1 total=3
+✅ MB2 · `!yaz` kapısı kaldırılır (KURU da yazar)     exit=1 (beklenen ≠0) fail=2 pass=1 total=3
+✅ MB3 · skipDuplicates: true → false                 exit=1 (beklenen ≠0) fail=1 pass=2 total=3
+✅ MB4 · çıktı mod etiketi ters (yalan söyler)        exit=1 (beklenen ≠0) fail=2 pass=1 total=3
+✅ KONTROL · başlık yorumu değişir                    exit=0 (beklenen 0) fail=0 pass=3 total=3
+
+GERİ → M0 exit=0 · dosya bire bir: True
+
+SONUÇ: 4/4 mutasyon KIRMIZI · KONTROL YEŞİL · betik SHA bire bir geri döndü (betiğe kalıcı dokunuş YOK).

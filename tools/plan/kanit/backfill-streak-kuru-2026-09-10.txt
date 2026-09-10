@@ -1,0 +1,41 @@
+THE ROAD BACKFILL — KURU KOŞU KANITI (indeks:4.16 · 2026-09-10 · dal asc-gonderim-kapisi)
+Betik: scripts/backfill-streak-milestones.ts · varsayılan KURU (sayar, yazmaz) · `--yaz` yazar
+PROD'A DOKUNULMADI. Tüm koşular YEREL Postgres (localhost:5432). URL/sır basılmadı.
+Betiğe dokunulmadı; kanıt betiğin DİSKTEKİ hâliyle alındı.
+
+════════════════════════════════════════════════════════════════════════
+A · `.env.test` YEREL DB'si (ad: chw-test-tmp) — paylaşılan yerel test DB'si
+════════════════════════════════════════════════════════════════════════
+komut: npx dotenv -e .env.test -- npx tsx scripts/backfill-streak-milestones.ts
+
+ÖNCE  userStreakMilestone=0 · aday(longest>=7, misafir/bot değil)=0 · defs=[]
+      (bu DB'de StreakMilestoneDef tohumu YOK → betik ilk kapıda durur)
+ÇIKTI [road-backfill] aktif basamak YOK (StreakMilestoneDef.active=false) — hiçbir şey yapılmadı
+SONRA userStreakMilestone=0
+⇒ 0 satır yazıldı. A tek başına yeterli kanıt DEĞİL (yazılacak aday da yoktu) — B'ye bak.
+
+════════════════════════════════════════════════════════════════════════
+B · İZOLE DB (`npm run test:izole -- tests/mission/backfill-kuru-kosu.test.ts`)
+    Betik DİSKTEN çalıştırılır (node + tsx/cli.mjs), DATABASE_URL çocuğa ortamdan geçer.
+    Tohum: 6 basamak seed, 7 ve 30 AKTİF · ADAY longest=40 · MİSAFİR longest=40 · KISA longest=3
+════════════════════════════════════════════════════════════════════════
+== İZOLE TEST · db=chw-test-izole-4189 · pid=4189 (URL basılmadı)
+[backfill-kuru-kosu] args=[]        exit=0 → [road-backfill] mod=KURU · aday kullanıcı=1 · planlanan satır=2 · yazılan=0 · aktif basamak=7,30
+[backfill-kuru-kosu] args=["--yaz"] exit=0 → [road-backfill] mod=YAZ  · aday kullanıcı=1 · planlanan satır=2 · yazılan=2 · aktif basamak=7,30
+[backfill-kuru-kosu] args=["--yaz"] exit=0 → [road-backfill] mod=YAZ  · aday kullanıcı=1 · planlanan satır=2 · yazılan=0 · aktif basamak=7,30
+PASS  tests/mission/backfill-kuru-kosu.test.ts (5.834 s)
+Test Suites: 1 passed, 1 total · Tests: 3 passed, 3 total
+
+Testin çivilediği:
+  K1 KURU  → userStreakMilestone sayısı DEĞİŞMEDİ (önce = sonra) · adayın satırı yok · çıktı mod=KURU, yazılan=0
+  K2 --yaz → sayı +2 · ADAY 7 ve 30: retro=true, ceremonyShownAt DOLU, mutationId null · MİSAFİR 0 · KISA 0
+  K3 --yaz → ikinci koşu yazılan=0, exit 0, sayı sabit (idempotent)
+
+Mutasyon: tools/plan/kanit/backfill-kuru-mutasyon.txt — 4/4 kırmızı (bayrak ters · !yaz kapısı yok ·
+skipDuplicates false · mod etiketi yalan) + KONTROL yeşil.
+
+════════════════════════════════════════════════════════════════════════
+C · CANLIYA YAZIM: YAPILMADI (PARK-PROD, T20). "yaz" onayı gelince:
+    (prod ortamında, deploy sonrası, basamaklar aktifken)  npx tsx scripts/backfill-streak-milestones.ts        ← önce KURU, sayıyı oku
+                                                            npx tsx scripts/backfill-streak-milestones.ts --yaz  ← sonra yaz
+    Not: bugün prod'da basamaklar active:false doğar (seed) — aktif basamak yoksa betik hiçbir şey yapmaz (A'daki gibi).
