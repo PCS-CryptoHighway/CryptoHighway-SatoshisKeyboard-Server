@@ -31,6 +31,10 @@
 - **Gerçek para izi:** tekrar tarandı — sıfır (eşya paketleri GOLD, çekim/nakit-çıkış diye bir yol yok); artık bir test bunu
   her koşuda arıyor. Canlı fiyat akışında iç "side" kelimesinin sızmadığı da artık çağrı yerinde çivili.
 
+- **Ödeme ekranı karanlık desenleri:** üstü çizili sahte eski fiyat, "SOLD OUT", "abone kaldığın sürece fiyatın kilitli" gibi
+  kalıplar oyunda YOK — ölçüldü; artık üç nöbet bunların bir copy turuyla geri gelmesini engelliyor. Zihin puanı P1X'in yanında
+  hiçbir yerde "$" yok; "$" yalnız fiyat gösteren 13 dosyada, gerekçeli listeyle.
+
 ### SENDE bekleyen — değişmedi
 0c telefonu uyandır (361 kurulacak, push bekliyor; üstüne bugünkü iki VoiceOver düzeltmesi de bindi) · 0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner).
 
