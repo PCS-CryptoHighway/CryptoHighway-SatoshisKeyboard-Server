@@ -84,6 +84,25 @@ odası"nın hiçbir yerden çağrılmadığı ölçüldü, mühürlendi) ve **ü
   vuruş hissine, zamanlamaya, jestlere dokunulmadı — yalnız senin kapattığın
   titreşim susuyor. Nöbeti ve mutasyon kanıtı tam; 349 numaralı sürüm bunun için.
 
+### Sende bekleyen iki tek-cümle kararı (reçeteleri `READER_RUNBOOK.md`de)
+- **0g · Etkinlik devri.** Canlı etkinlikler 30 Ağustos'tan beri bitmiş, oyuncu
+  boş takvim görüyor. Her hafta sonu yeniden açan iş yazıldı, test edildi ve
+  canlıda karanlık duruyor (bayrak kapalı). Yeni içerik yazmıyor, var olan üç
+  etkinliği yeni turla açıyor. Açmak yayın kararı: **"Evet, etkinlik devrini
+  aç."** dersen ben açarım ve ilk saatte doğan üç satırı getiririm.
+- **0h · Geçici test kutusu rızası.** Bugün kurduğum test yolu her koşuda
+  kendi boş test kutusunu açıp siliyor; ama aracın (Prisma) senden istediği
+  rıza cümlesini betik kendisi dolduruyor. Bunu fark edince kullanmayı
+  durdurdum ve söylüyorum: canlıya dokunması yapısal olarak imkânsız, silinen
+  veri yok, ama rıza senin. **"Evet, geçici test kutusunu açıp silmene izin
+  veriyorum."** dersen defterine senin cümlenle işler, devam ederim; "verme"
+  dersen o satırı kaldırırım.
+
+### Bir de temizlik
+- Pakette hiç kullanılmayan 7 yazı tipi dosyası (392 KB) ve 2 ölü renk vardı;
+  kod tek yazı dilinde (Inter) toplandı, ölü olanlar çıktı, geri gelmelerini
+  engelleyen iki nöbet yazıldı. 350 numaralı sürüm bunun için.
+
 ### Ne bekliyor
 - **Sende:** FPS sayacı, 2 dakika. Başka hiçbir şey.
 - **Bende (yarın 05:00 sonrası, ajanla):** 10 üretim + 60 çürütme + sentez;

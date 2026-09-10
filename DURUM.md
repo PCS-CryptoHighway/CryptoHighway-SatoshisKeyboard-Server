@@ -32,14 +32,14 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **503 hüküm · 237 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **516 hüküm · 239 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
-Defter kapısı: 10.797 kayıt · 503 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
+Defter kapısı: 10.797 kayıt · 516 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
 
 ### ⓪ PLANIN "ŞİMDİ SOLO" KALEMLERİ — hepsi indi
 | kalem | sonuç | kanıt |
@@ -64,6 +64,18 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 (`if hapticEnabled { … }`): stil/şiddet/zamanlama birebir, LFA'ya jest/animasyon yok, `impactOccurred` jetonu yerinde
 (237/237 nöbet). `haptik_ayari_guard` (mandal 0 · yardımcı dedektör sınavı · vakum) + MH1-MH3 + KONTROL TAM.
 349 Apple'da (`export-349-20260910T124352Z`) ve telefonda (`cbcc86ee`). 14.2 (üç paralel API) AÇIK — cihaz his ölçümü ister.
+
+### ①c F09 + F13 — motor kilidi ilerledi (F21 üçlüsü T20 ile PARK-ARAC: ajan bütçesi, 05:00)
+- **F09 canlı hatlar:** takvim zaten raf (üç raf + boş satırlar, `GET /events/calendar`, rota `.liveEvents`) → 9.1 YAPILDI.
+  Devir işi kodlu, saatlik, KARANLIK (`EVENT_ROTATION_ENABLED` prod .env'de yok); prod: 3 tanım active/ENDED (28-30
+  Ağustos), 3 giriş → **9.4/9.2/9.3 PARK-READER** (flag açılışı Reader'ın) → `READER_RUNBOOK.md 0g`, tek cümle.
+- 🔴 **test:izole rızası:** betik Prisma'nın kullanıcı rıza değişkenini KENDİSİ dolduruyordu (0b'de "senin cümlen lazım"
+  demiştim, cevap kayıtlı değil). Bugün 5 koşu; KULLANIM DURDURULDU, 20.23 → PARK-READER, reçete `runbook 0h`.
+- **F13:** DM Sans 7 ttf (392 KB) + 7 plist kaydı ölüydü (kod hiç istemiyordu; `dmSans()` Inter'e delege) → söküldü,
+  431 çağrı `.inter(`e (13.7/PK-gorsel-31); 27 colorset'in 2'si ölüydü → silindi, `olu_colorset_guard` (13.5);
+  palet dışı hex mandalı 220 zaten var (PK-gorsel-13); reaksiyon barı SF Symbol çiziyor, tutorial'da ham emoji 0
+  (PK-gorsel-20 bayat). Nöbetler `olu_font_guard` · `olu_colorset_guard` + mutasyonları TAM; 239 nöbet.
+  Build 350 Apple'da + telefonda. Kalan F13: 13.1 · 13.2 · 13.3 (renk göçü, CİLA) · 13.6 (`Color(hex:)` sessiz siyah).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

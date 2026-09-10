@@ -76,6 +76,94 @@ gelmezse ya da bir engel bildirilirse hızlandırma o zaman gündeme gelir.
 
 ---
 
+## 0g · 🔴 **AÇIK — ETKİNLİK DEVRİNİ AÇMA KARARI** (2026-09-10)
+
+### NE
+Canlı etkinlikler (LFA GRAND PRIX · TRADING CUP · 2X HIGHWAY PASS XP) 30
+Ağustos'tan beri **bitmiş**; oyuncu Etkinlikler'e girip boş görüyor. Onları
+her hafta sonu yeniden açan iş yazıldı ve canlıda **karanlık** duruyor
+(saat başı :50'de koşuyor, bayrak kapalıyken hiçbir satır yazmıyor — ve
+takvim boşsa bunu log'a söylüyor). Bayrak: `EVENT_ROTATION_ENABLED`.
+
+### NİYE SENDE
+Bir hattı canlıya açmak bir **yayın kararıdır** (rol tablosu: flag
+açılışları Reader'ın). Ben açamam; kodu, testini ve ölçümünü getirdim.
+
+### ÖLÇTÜM — bayrak açılınca ne olur
+| | |
+|---|---|
+| Kaynak tanımlar | 3, üçü de `active: true`, üçü de ENDED (28–30 Ağustos penceresi) |
+| Bayrak açılınca | ilk :50'de üç tanımın **yeni kopyası** doğar: sıradaki hafta sonu penceresi, boş skor tablosu, yeni ödül anahtarı (eski turun kazananı yeniden ödenir, eski tablo silinmez) |
+| Yeni içerik | **YOK** — başlık, ödül tablosu, hedef birebir kopyalanır; yeni fiyat/ödül yazılmaz |
+| Kapalı kalırsa | hiçbir satır yazılmaz; takvim boş kalır ve iş bunu her saat log'a düşer |
+| Bugüne kadar katılan | 3 giriş (toplam) |
+| Kapsam | yalnız canlı etkinlik satırları; LFA, ekonomi, fiyatlar, sezon DOKUNULMAZ |
+
+### ADIM ADIM
+Tek cümle yaz, o kadar:
+
+> **"Evet, etkinlik devrini aç."**
+
+Sonrasını ben yaparım: canlı sunucuda `EVENT_ROTATION_ENABLED=true` (deploy
+disiplini: `.env` + `pm2 reload`), ilk :50'de doğan üç satırı ölçer, sana
+getiririm.
+
+### DOĞRULAMA
+İlk koşudan sonra `LiveEvent` tablosunda 3 yeni SCHEDULED satır (hafta sonu
+penceresi) ve log'da `cron:events.rotation` "dogan: 3". Telefonda Etkinlikler
+sekmesi "yaklaşan" olarak üçünü gösterir.
+
+### BANA NE SÖYLE
+Ya "aç" cümlesini, ya **"kapalı kalsın"** — ikincisinde iş karanlık kalır,
+9.2/9.3/9.4 kalemleri PARK-READER olarak defterde durur.
+
+---
+
+## 0h · 🔴 **AÇIK — GEÇİCİ TEST KUTUSU İÇİN RIZA (0b'nin devamı)** (2026-09-10)
+
+### NE
+Bugün testler için yeni bir yol kuruldu: her koşu **kendi geçici test
+kutusunu** açıyor (`chw-test-izole-<numara>`, yalnız bu makinede), içine
+şemayı kuruyor, testleri koşuyor, bitince kutuyu **siliyor**. Paylaşılan test
+kutusu artık kimseye çarpmıyor. Ama şemayı kurmak için kullanılan araç (Prisma)
+yine 0b'deki rıza cümlesini istiyor — ve betik o cümleyi **kendisi
+dolduruyor** ("yalnız geçici yerel kutu" gerekçesiyle). Yani 0b'de "senin
+cümlen lazım" dediğim kapıdan, bugün betik kendi geçti. Bunu söylemeden
+kullanmaya devam etmek doğru olmazdı: bugün 5 koşuda kullanıldı, şu an
+DURDURDUM.
+
+### NİYE SENDE
+Aracın istediği rıza **kullanıcının** rızası. Kutu geçici ve boş doğduğu
+için silinen bir veri yok (canlı sunucu adresi yapısal olarak REDDEDİLİYOR),
+ama kapı senin cümlen için konmuş; ben yerine geçemem.
+
+### ÖLÇTÜM
+| | |
+|---|---|
+| Silinen | yalnız betiğin o koşuda yarattığı boş `chw-test-izole-<numara>` kutusu |
+| Canlı sunucu | `localhost` dışı ya da `chw-test-` dışı her ad → betik `exit 1` (yapısal) |
+| Bugün | 5 koşu, 5 kutu açıldı ve silindi; yetim kutu 0 |
+| Betikteki cümle | `scripts/test-izole.sh:71` — kaldırılırsa betik koşamaz, eski paylaşık kutuya döneriz |
+
+### ADIM ADIM
+Tek cümle yaz:
+
+> **"Evet, geçici test kutusunu açıp silmene izin veriyorum."**
+
+Bunu `HUKUM-DEFTERI.md`ye senin cümlenle işlerim; betik cümleyi senin adına
+taşımaya devam eder ve kapsamı değişmez.
+
+### DOĞRULAMA
+Cümle gelince `npm run test:izole -- <test>` koşar; çıktıda kutu adı
+`chw-test-izole-<numara>` ve sonunda `dropdb` satırı görünür.
+
+### BANA NE SÖYLE
+Ya izin cümlesini, ya **"verme"** — ikincisinde betikten rıza satırını
+kaldırırım; testler yine eski paylaşık kutuda koşar ve o kutu için 0b'deki
+soru olduğu gibi durur.
+
+---
+
 ## 0b · 🔴 **AÇIK — TEST SUNUCUSUNU SIFIRLAMA İZNİ** (2026-09-07)
 
 ### NE

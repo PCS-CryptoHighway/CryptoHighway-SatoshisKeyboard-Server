@@ -1,0 +1,19 @@
+PROD READ-ONLY ÖLÇÜM — canlı etkinlikler (F09) · 2026-09-10 ~16:00 UTC
+Komut: uygulamanın kendi Prisma istemcisiyle $queryRawUnsafe (ssh, dotenv .env) — secret basılmadı;
+.env'de yalnız anahtar ADI sayıldı (değer okunmadı).
+
+ENV     EVENT_ROTATION_ENABLED satırı .env'de YOK (0) · EVENTS_ENABLED satırı YOK (0)
+COLS    id code title theme type scoreMetric status active startsAt endsAt rewardConfigJson goalTarget settledAt createdAt updatedAt
+ROWS    3 tanım — LFA GRAND PRIX · TRADING CUP · 2X HIGHWAY PASS XP
+        üçü active:true · üçü status:ENDED · pencere 2026-08-28T18:00Z → 2026-08-30T22:00Z · createdAt 2026-07-20
+ENTRIES UserLiveEventEntry toplam 3
+
+Okuma:
+· Etkinlik takvimi (iOS `LiveEventCalendarView`, `MainFlowRouter .liveEvents`; sunucu `GET /events/calendar`
+  {now, soon, past}) üç raflı ve boş rafı SÖYLÜYOR: bugün LIVE NOW boş · SOON boş · RECENT 3 ENDED.
+· Devir işi (`src/jobs/event-rotation.job.ts`, scheduler '50 * * * *') canlıda KARANLIK: bayrak .env'de yok.
+  Bayrak açılınca ilk :50'de üç tanımın yeni kopyası (sıradaki hafta sonu, boş skor, yeni ödül anahtarı)
+  doğar — yeni içerik yazılmaz, kaynak birebir kopyalanır. Test: tests/faz4/event-rotation.test.ts.
+· Karar: bayrak açılışı Reader'ın (rol tablosu: flag açılışları) → READER_RUNBOOK.md 0g.
+  9.2 (ilk canlı hat) ve 9.3 (eş zamanlı 3 hat) AYNI bayrağa bağlı: elle prod satırı yazımı gerekmiyor
+  (önceki PARK-PROD hükmü bu ölçümle PARK-READER'a döner).
