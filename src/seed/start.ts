@@ -4,6 +4,7 @@ import { RewardTaskParams } from '../features/reward/reward.strategy.types';
 import * as fs from 'fs';
 import * as path from 'path';
 import { seedRefinementConfig } from './refinement-config.seed';
+import { seedStreakMilestones } from './streak-milestones.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
 import { seedContentTranslations } from './content-translation.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
@@ -1398,6 +1399,10 @@ export async function startSeed() {
 
   await seedRefinementConfig();
   console.log('[OK] 19. Refinement config added / verified');
+
+  // THE ROAD basamak tanımları (F04 §5.1) — karanlık doğar, `active`a dokunmaz.
+  await seedStreakMilestones(sharedPrisma);
+  console.log('[OK] 19b. Streak milestone defs (THE ROAD) added / verified');
 
   await seedLeaderboardRewards();
   console.log('[OK] 20. Leaderboard Reward configs verified');

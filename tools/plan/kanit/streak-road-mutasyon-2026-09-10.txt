@@ -1,0 +1,9 @@
+M0 (temiz)                                     exit=0  fail=0 pass=8 total=8
+✅ MR1 · skipDuplicates silinir                 exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR2 · anahtar max(longest) → newStreak       exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR3 · bayrak kapısı hep açık                 exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR4 · misafir kapısı kalkar                  exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR5 · tek-atış yazımı kalkar                 exit=1 (beklenen ≠0) fail=2 pass=6 total=8
+✅ KONTROL · yorum değişir                      exit=0 (beklenen 0) fail=0 pass=8 total=8
+
+GERİ → M0 exit=0 · servis bire bir: True

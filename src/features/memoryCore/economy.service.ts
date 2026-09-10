@@ -30,6 +30,12 @@ export type EconomyMutationKind =
   | 'DAILY_RETURN_REWARD'
   /** Günlük streak P1X ödülü — 2026-08-21'de fasada alındı (bkz. mission.progress.service). */
   | 'STREAK_DAILY_REWARD'
+  /**
+   * THE ROAD basamak mührü (F04 §5.2, 2026-09-10) — BUGÜN currency YOK, çağrılmaz.
+   * Anahtar ŞİMDİDEN sabit: `streak-milestone:${userId}:${day}` (`streakMilestoneIdempotencyKey`).
+   * DEFTER B (regalia) doğarsa grant bu kind + source 'GAMEPLAY' ile yazılır.
+   */
+  | 'STREAK_MILESTONE'
   | 'QUEST_REWARD'
   | 'GENERIC_REWARD'
   | 'IAP_GRANT'

@@ -1,6 +1,7 @@
 import prisma from '../../core/config/db';
 import { isRewardEligible } from '../user/account-link.guard';
 import logger from '../../core/config/logger';
+import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { Prisma } from '@prisma/client';
 import { kullanicininAktifAboneligiWhere } from '../subscription/subscription.predicate';
@@ -78,7 +79,27 @@ export interface RecordActivityResult {
   dailyP1xReward: string;
   /// Bu chain o UTC günün ilki miydi?
   isFirstChainOfDay: boolean;
+  /// F04 §3.2 — SUNUCU KIRILMAYI SÖYLER: bu eylem eski seriyi sıfırladı mı?
+  /// (Eskiden tx içinde hesaplanıp DIŞARI ÇIKMIYORDU.)
+  streakBroken: boolean;
+  /// Kaybedilen seri (kırılma yoksa null). Rekor `longestStreak`ta durur.
+  brokenFrom: number | null;
+  /// THE ROAD (§5.3) — bu geçişte ÖMÜRDE BİR KEZ mühürlenen basamak günleri.
+  newlySealed: number[];
 }
+
+/** UTC gün kesimi (00:00). */
+const DAY_MS = 86_400_000;
+const utcMidnight = (d: Date): Date =>
+  new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+
+/**
+ * THE ROAD idempotency anahtarı (F04 §5.2) — BUGÜN currency yok, çağrılmaz;
+ * DEFTER B (regalia) doğduğunda `applyMutationTx` bu anahtar + kind
+ * 'STREAK_MILESTONE' + source 'GAMEPLAY' ile yazar. Şimdiden sabit.
+ */
+export const streakMilestoneIdempotencyKey = (userId: string, day: number): string =>
+  `streak-milestone:${userId}:${day}`;
 
 /**
  * @param peakAps Bu Omegatsu'nun peak APS'i. `bestPeakAps` ile karşılaştırılır,
@@ -201,6 +222,19 @@ export const recordActivity = async (
               longestChainCount: newLongestChain,
               bestPeakAps: newBestPeakAps,
               ...(type === 'EXECUTE' ? { totalExecutions: { increment: 1 } } : {}),
+              // F04 §3.2 — KIRILMA GERÇEĞİ KALICI: kaçırılan ilk gün + kaybedilen seri.
+              // `getProgress` aynı kırılmayı tembel yoldan ÖNCE yazmış olabilir
+              // (uygulama açılışı, eylemden önce); aynı tarihse tek-atış kapısına
+              // dokunulmaz — kart iki kez çıkmaz.
+              ...(streakBroken && lastActive
+                ? (() => {
+                    const brokenAt = new Date(lastActive.getTime() + DAY_MS);
+                    const ayni = progress.lastBrokenAt?.getTime() === brokenAt.getTime();
+                    return ayni
+                      ? {}
+                      : { lastBrokenAt: brokenAt, lastBrokenFrom: progress.currentStreak, brokenNoticeSeenAt: null };
+                  })()
+                : {}),
             },
           });
 
@@ -268,7 +302,39 @@ export const recordActivity = async (
             }
           }
 
-          return { updated, dailyP1xReward, isFirstChainOfDay, newStreak, newChainCount, newXp, newLevel };
+          // THE ROAD (§5.3) — MÜHÜRLEME, aynı Serializable tx içinde.
+          // Anahtar max(longestStreak): kırılma işareti silmez, tekrar da açmaz.
+          // Misafir SESSİZ atlanır (throw etmez — auth middleware'inden çağrılıyor).
+          // Çifte karanlık: bayrak + `def.active`. Retro kaskadı ücretsiz: day <= reach
+          // olan TÜM basamaklar aynı geçişte; @@unique + skipDuplicates = ömürde bir kez.
+          let newlySealed: number[] = [];
+          if (!(claimant?.isGuest ?? false) && (await streakMilestonesEnabled(userId))) {
+            const reach = Math.max(newLongest, newStreak);
+            const defs = await tx.streakMilestoneDef.findMany({
+              where: { active: true, day: { lte: reach } },
+              orderBy: { day: 'asc' },
+            });
+            for (const d of defs) {
+              const r = await tx.userStreakMilestone.createMany({
+                data: [{ userId, day: d.day, retro: false }],
+                skipDuplicates: true,
+              });
+              if (r.count > 0) newlySealed.push(d.day);
+            }
+          }
+
+          return {
+            updated,
+            dailyP1xReward,
+            isFirstChainOfDay,
+            newStreak,
+            newChainCount,
+            newXp,
+            newLevel,
+            streakBroken,
+            brokenFrom: streakBroken ? progress.currentStreak : null,
+            newlySealed,
+          };
         },
         { isolationLevel: Prisma.TransactionIsolationLevel.Serializable },
       );
@@ -293,10 +359,17 @@ export const recordActivity = async (
         attempt,
       });
 
+      if (result.newlySealed.length > 0) {
+        logger.info('streak.road.sealed', { userId, days: result.newlySealed });
+      }
+
       return {
         progress: result.updated,
         dailyP1xReward: result.dailyP1xReward,
         isFirstChainOfDay: result.isFirstChainOfDay,
+        streakBroken: result.streakBroken,
+        brokenFrom: result.brokenFrom,
+        newlySealed: result.newlySealed,
       };
     } catch (err: unknown) {
       lastError = err;
@@ -533,13 +606,97 @@ export function isDailyStreakRewardEligible(claimant: {
   return isRewardEligible(claimant);
 }
 
+/** THE ROAD bayrağı (§5.6) — kullanıcı için değerlendirilmiş. */
+export const streakMilestonesEnabled = async (userId: string): Promise<boolean> => {
+  const flags = await evaluateFlagsForUser(userId);
+  return flags.STREAK_MILESTONES_ENABLED?.enabled === true;
+};
+
+/**
+ * F04 §3.2 — KIRILMA GERÇEĞİ, TEK ATIŞ.
+ *
+ * İki yol aynı gerçeğe çıkar:
+ *  · TEMBEL: seri DB'de hâlâ yaşıyor (`currentStreak > 0`) ama dün kaçırıldı —
+ *    reset eylemle olur; oyuncu uygulamayı açtığında sunucu bunu ZATEN bilir ve
+ *    söyler (kaydı da yazar ki eylem sonrası ikinci kez söylemesin).
+ *  · EYLEMLİ: `recordActivity` sıfırlarken kaydetti.
+ * Bir kez okununca `brokenNoticeSeenAt` yazılır; sonraki okumalar susar
+ * ("kırılma başına tek atış"). Rekor dokunulmaz; kart yalnız gerçeği söyler.
+ */
+const kirilmaGercegi = async (
+  userId: string,
+  progress: Awaited<ReturnType<typeof getOrCreateProgress>>,
+): Promise<{ streakBroken: boolean; brokenFrom: number | null; brokenAt: Date | null }> => {
+  const today = getToday();
+  let brokenAt = progress.lastBrokenAt;
+  let brokenFrom = progress.lastBrokenFrom;
+  let seenAt = progress.brokenNoticeSeenAt;
+  if (progress.currentStreak > 0 && progress.lastActiveDate) {
+    const la = utcMidnight(progress.lastActiveDate);
+    if (la.getTime() < today.getTime() - DAY_MS) {
+      const aday = new Date(la.getTime() + DAY_MS);
+      if (!brokenAt || brokenAt.getTime() < aday.getTime()) {
+        brokenAt = aday;
+        brokenFrom = progress.currentStreak;
+        seenAt = null;
+        await prisma.userMissionProgress.update({
+          where: { userId },
+          data: { lastBrokenAt: aday, lastBrokenFrom: progress.currentStreak, brokenNoticeSeenAt: null },
+        });
+      }
+    }
+  }
+  const streakBroken = brokenAt !== null && seenAt === null;
+  if (streakBroken) {
+    await prisma.userMissionProgress.update({ where: { userId }, data: { brokenNoticeSeenAt: new Date() } });
+  }
+  return { streakBroken, brokenFrom: streakBroken ? brokenFrom : null, brokenAt: streakBroken ? brokenAt : null };
+};
+
+/**
+ * THE ROAD (§5.5) — bekleyen seremoniler SUNUCU-OTORİTER: `ceremonyShownAt IS NULL`.
+ * İstemci merdiveni BİLMEZ, sunucudan alır; tekrar-koruması DB kolonu (`@State` değil).
+ */
+const bekleyenSeremoni = async (userId: string) => {
+  const rows = await prisma.userStreakMilestone.findMany({
+    where: { userId, ceremonyShownAt: null },
+    include: { def: true },
+    orderBy: { day: 'asc' },
+  });
+  return rows.map(r => ({
+    day: r.day,
+    code: r.def.code,
+    markAsset: r.def.markAsset,
+    titleEn: r.def.titleEn,
+    titleTr: r.def.titleTr,
+    retro: r.retro,
+  }));
+};
+
+/** POST /intel/streak/ceremony-ack — seremoni gösterildi (tekrar çıkmaz). Döner: işaretlenen sayı. */
+export const ackStreakCeremony = async (userId: string, days: number[]): Promise<number> => {
+  const r = await prisma.userStreakMilestone.updateMany({
+    where: { userId, day: { in: days }, ceremonyShownAt: null },
+    data: { ceremonyShownAt: new Date() },
+  });
+  return r.count;
+};
+
 export const getProgress = async (userId: string) => {
   const progress = await getOrCreateProgress(userId);
   const claimant = await prisma.user.findUnique({
     where: { id: userId },
     select: { isGuest: true, linkedAt: true, isVerified: true },
   });
+  const kirilma = await kirilmaGercegi(userId, progress);
+  const pendingCeremony = await bekleyenSeremoni(userId);
   return {
+    // F04 §3.2 — sunucu kırılmayı SÖYLER (tek atış). İstemci `old != nil` çıkarımı yapmaz.
+    streakBroken: kirilma.streakBroken,
+    brokenFrom: kirilma.brokenFrom,
+    brokenAt: kirilma.brokenAt,
+    // THE ROAD §5.5 — gösterilmemiş basamak seremonileri (sunucu-otoriter).
+    pendingCeremony,
     currentStreak: progress.currentStreak,
     longestStreak: progress.longestStreak,
     totalExecutions: progress.totalExecutions,

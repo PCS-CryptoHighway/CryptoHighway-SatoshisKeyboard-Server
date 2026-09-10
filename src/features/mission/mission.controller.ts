@@ -17,6 +17,7 @@ import {
 import { getStreakLeaderboard, getExecutionLeaderboard } from './mission.leaderboard.service';
 import { HttpError } from '../../core/types/error';
 import { executeSignalRequestSchema } from './mission.schema';
+import { ackStreakCeremony } from './mission.progress.service';
 import { withSideFields } from '../leverage/sanitize-side';
 
 export const createSignalHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -129,6 +130,26 @@ export const getProgressHandler = async (req: AuthRequest, res: Response, next: 
     if (!req.user) throw new HttpError(401, 'Unauthorized');
     const result = await getSignalProgress(req.user.uid);
     res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * THE ROAD (F04 §5.5) — seremoni gösterildi: `ceremonyShownAt` sunucuda yazılır.
+ * Gövde: `{ days: number[] }` (1..16 basamak günü). Kod gerekmez, kullanıcı kendi
+ * satırlarını işaretler; olmayan gün sessizce 0 sayılır.
+ */
+export const ackStreakCeremonyHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    if (!req.user) throw new HttpError(401, 'Unauthorized');
+    const ham = (req.body as { days?: unknown } | undefined)?.days;
+    const days = Array.isArray(ham)
+      ? ham.filter((d): d is number => Number.isInteger(d) && (d as number) > 0 && (d as number) <= 5000).slice(0, 16)
+      : [];
+    if (days.length === 0) throw new HttpError(400, 'days must be a non-empty integer array', undefined, 'STREAK_ACK_BAD_DAYS');
+    const acked = await ackStreakCeremony(req.user.uid, days);
+    res.status(200).json({ data: { acked } });
   } catch (error) {
     next(error);
   }

@@ -89,6 +89,9 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // erişimini görmez ([[feedback_yokluk_iddiasi]] — "YOK" demek KAPSAM +
   // YÖNTEM kanıtı ister). Nöbet iki biçimi de tarar.
   { key: 'QUESTS_ENABLED', description: 'FAZ-2 Quest board — günlük/haftalık görevler' },
+  // THE ROAD (F04 §5.6, 2026-09-10) — streak merdiveni; İŞARET + KAYIT, HİÇBİR para
+  // birimi vermez. Çifte karanlık: bu bayrak + `StreakMilestoneDef.active` (false doğar).
+  { key: 'STREAK_MILESTONES_ENABLED', description: 'THE ROAD — streak merdiveni; işaret+kayıt, HİÇBİR para birimi vermez' },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

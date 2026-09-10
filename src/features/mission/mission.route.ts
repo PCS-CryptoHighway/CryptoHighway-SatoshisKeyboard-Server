@@ -7,6 +7,7 @@ import {
   getExecutionLeaderboardHandler,
   getCurrentSignalHandler,
   getProgressHandler,
+  ackStreakCeremonyHandler,
   getReactionsHandler,
   getSignalCardsHandler,
   getSignalHistoryHandler,
@@ -135,6 +136,18 @@ router.get('/can-execute', canExecuteHandler);
  *         description: Kullanıcının intel progress bilgisi
  */
 router.get('/progress', getProgressHandler);
+
+/**
+ * @openapi
+ * /intel/streak/ceremony-ack:
+ *   post:
+ *     summary: THE ROAD — basamak seremonisi gösterildi (sunucu-otoriter tekrar koruması)
+ *     tags: [Intel]
+ *     responses:
+ *       200:
+ *         description: İşaretlenen satır sayısı
+ */
+router.post('/streak/ceremony-ack', ackStreakCeremonyHandler);
 
 /**
  * @openapi

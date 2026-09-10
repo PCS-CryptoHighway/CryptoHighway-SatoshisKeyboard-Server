@@ -185,6 +185,8 @@ model User {
   tradingBot              TradingBot?
   missionReactions        MissionReaction[]
   missionProgress         UserMissionProgress?
+  /// THE ROAD — mühürlenen streak basamakları (F04 §5.1).
+  streakMilestones        UserStreakMilestone[]
   badges                  UserBadge[]
   memoryCoreLedger        MemoryCoreLedger[]
   exchangeOrdersSelling   ExchangeOrder[]             @relation("ExchangeSeller")
@@ -1313,6 +1315,13 @@ model UserMissionProgress {
   /// (tarih olmadan sayı bayat mı taze mi ayırt edilemez).
   dailyChainCount   Int       @default(0)
   dailyChainDate    DateTime?
+  /// KIRILMA GERÇEĞİ — sunucu kırılmayı SÖYLER (F04 §3.2, 2026-09-10).
+  /// `lastBrokenAt` = kaçırılan ilk gün (UTC), `lastBrokenFrom` = kaybedilen seri.
+  /// `brokenNoticeSeenAt` = tek-atış kapısı: /intel/progress bir kez söyler, sonra susar.
+  /// Rekor (`longestStreak`) dokunulmaz; kırılma işareti geri almaz.
+  lastBrokenAt       DateTime?
+  lastBrokenFrom     Int?
+  brokenNoticeSeenAt DateTime?
   /// Effort metriği — kullanıcının tüm zamanların en yüksek peak APS değeri.
   /// Her Omegatsu sonunda finalState.peak_aps ile karşılaştırılır, daha yüksekse güncellenir.
   /// Streak page'de "EFFORT" tile'ı bu değeri gösterir.
@@ -4116,4 +4125,58 @@ model ClashRank {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([points(sort: Desc)])
+}
+
+// ─────────────────────────────────────────────────────────────────────────
+// THE ROAD — streak merdiveni (F04 §5.1, 2026-09-10). İŞARET + KAYIT; para YOK.
+// CURRENCY ALANI YOK — deltaGold/deltaP1x/itemsJson ŞEMA SEVİYESİNDE YOKTUR
+// (emsal: DailyReturnSlot). Bu merdiven para vermez; yasak buradadır.
+// Basamaklar seed'li (7·30·90·365·730·1280 — Reader spec 2026-05-05 + iOS
+// `StreakTier.forStreak` + diskteki StreakBadgeT1…T6). `active` false doğar
+// (çifte karanlık: STREAK_MILESTONES_ENABLED bayrağı + satır).
+// ─────────────────────────────────────────────────────────────────────────
+
+model StreakMilestoneDef {
+  id          String   @id @default(uuid())
+  /// 7 | 30 | 90 | 365 | 730 | 1280
+  day         Int      @unique
+  /// ROAD_WEEK | ROAD_MONTH | ROAD_QUARTER | ROAD_YEAR | ROAD_SECOND_YEAR | ROAD_RANK_ONE
+  code        String   @unique
+  /// iOS asset adı — "StreakBadgeT6" (basamağın KENDİ rozeti; "flame.fill" değil)
+  markAsset   String
+  titleEn     String
+  titleTr     String
+  /// MARK = işaret + kayıt (7/30/90) · SEALED = sınıfı henüz adlandırılmadı (365/730/1280)
+  rewardClass String   @default("MARK")
+  /// DEFTER B doğduğunda doldurulur. Item DEĞİL — string kod.
+  regaliaCode String?
+  /// Karanlık doğar.
+  active      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  seals UserStreakMilestone[]
+}
+
+/// Mühürlenen basamak. ÖMÜRDE BİR KEZ — @@unique garantidir; kırılıp yeniden
+/// 7'ye yürüyen ikinci kez mühürlemez. Anahtar max(longestStreak): işaret geri alınmaz.
+model UserStreakMilestone {
+  id     String @id @default(uuid())
+  userId String
+  day    Int
+  /// Gerçekten o gün mühürlendi mi, yoksa geçmişten tanındı mı (backfill)?
+  /// retro=true satırlarda sealedAt = TANIMA tarihidir, KAZANMA tarihi DEĞİL
+  /// ("Recognized" / "Tanındı" — "Earned" değil).
+  retro           Boolean   @default(false)
+  sealedAt        DateTime  @default(now())
+  /// Bir gün currency eklenirse audit köprüsü. Bugün DAİMA null.
+  mutationId      String?
+  /// Seremoni gösterildi mi — SUNUCU-OTORİTER (istemci çıkarımı YASAK).
+  ceremonyShownAt DateTime?
+
+  user User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  def  StreakMilestoneDef @relation(fields: [day], references: [day])
+
+  @@unique([userId, day])
+  @@index([userId, ceremonyShownAt])
 }
