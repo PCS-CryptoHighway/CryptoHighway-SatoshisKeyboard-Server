@@ -4,6 +4,19 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (71) · YOL AÇILDI — seri merdiveni canlıda (sıralı planın 2. kalemi)
+
+**Ne oldu:** Önce saydım: canlıda basamak tablosu boştu (tanımlar hiç yüklenmemişti), bayrak yoktu, rekoru
+7+ olan üç oyuncu vardı. Sonra yazdım: altı basamak (7·30·90·365·730·1280) aktif, bayrak açık (%100),
+üç oyuncuya 7. gün satırı "Tanındı" diye işlendi — tören çıkmaz, kart tanır. İkinci koşu hiçbir şey
+değiştirmez (güvenli tekrar). Para yok, satış yok.
+
+**Oyuncu ne görür:** 361+ telefonda 7. günü tamamlayan oyuncu mührünü alır ve töreni bir kez görür; seri
+kopunca dürüst "yürüyüş bitti" satırı çıkar. Eski üç oyuncu töreni yemeden "Tanındı" görür.
+
+**Şimdi:** planın 3. kalemi — sinyal korpusu (42 satır + 84 Türkçe çeviri) canlıya yazılıyor; güncel
+sinyal değişir (senin "3 kalem için yaz" onayın).
+
 ## 2026-09-11 (70) · YAYIN YAPILDI — canlı sunucu artık yeni sürümde (sıralı planın 1. kalemi)
 
 **Ne oldu:** Yayın kapısı ilk iki denemede "yeni kırmızı testler var" diye durdu (canlıya dokunmadı).

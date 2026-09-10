@@ -143,6 +143,8 @@ mevcut harcayanlar **retroaktif** tier'larını görür.
 sub-expire sonrası lifetime rank korunur; leaderboard puanı VIP'ten ETKİLENMEZ.
 
 ### FAZ-6 — THE ROAD (`STREAK_MILESTONES_ENABLED`) · BAĞ (para YOK — yapısal)
+**🟢 AÇILDI — 2026-09-11 01:30 (T23):** canlıda 6 basamak `active=true` · bayrak `enabled=true rollout=100` ·
+backfill 3 satır (retro, tören yok). Reçete: `tools/prod-yaz/road-oku.js` (sayım) → `road-yaz.js YAZ` (idempotent).
 **Ön-koşullar:** iOS ≥ 361 canlıda (tören `pendingCeremony` + `ceremony-ack` okur; eski
 build sessizce hiçbir şey göstermez — alanlar nil). Migration `20260910170000_streak_road`
 deploy'la inmiş (`prisma migrate deploy`).

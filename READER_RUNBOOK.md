@@ -317,7 +317,16 @@ Lisans belgesi depoda; ses kademesi inmeden `canliya-inis-stratejisi` §3-5 kap�
 `[0l] = lisans var` ya da `[0l] = yok`.
 
 
-## 0m · 🟡 **AÇIK (bugün bloklamıyor) — "YOL" (THE ROAD) MERDİVENİNİ CANLIDA AÇMA** (2026-09-10)
+## 0m · ✅ **KAPANDI — YOL CANLIDA AÇIK (2026-09-11 01:30, T23 "yolu aç" ile)**
+
+> **KAPANDI.** Altı basamak (7·30·90·365·730·1280) canlıda aktif, bayrak açık (%100), geçmiş tanındı:
+> rekoru 7+ olan üç oyuncuya 7. gün satırı "Tanındı" olarak yazıldı (tören yok). Ölçüm önce/sonra
+> `road-oku.js` / `road-yaz.js` çıktısında. Bundan sonra 7. günü tamamlayan her oyuncu mührünü kendisi
+> alır ve 361+ telefonda töreni görür. Para yok, satış yok — şemada para kolonu yok.
+>
+> *(Aşağısı tarihçe — kapanmadan önceki hâl.)*
+
+## ~~0m · 🟡 AÇIK — "YOL" MERDİVENİNİ CANLIDA AÇMA~~ (2026-09-10, tarihçe)
 
 ### NE
 Seri (streak) merdiveni kodda **hazır ve karanlık**: 7 · 30 · 90 · 365 · 730 · 1280. gün
