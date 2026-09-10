@@ -25,7 +25,9 @@ const router = Router();
 // NOT: Şirketin Ticaret Sicil'deki tam tescilli adı kullanıcı tarafından teyit
 // edilecek; teyit gelince yalnızca bu sabit güncellenir.
 const COMPANY_LEGAL_NAME = 'PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ';
-const COMPANY_DISPLAY_NAME = 'PCS Yazılım Organizasyon Limited Şirketi';
+// 2026-09-10 (PK-compliance-14): okunur biçim (`COMPANY_DISPLAY_NAME`) SİLİNDİ —
+// hukuk metninde şirket adı yalnız tescilli unvandır; ikinci sabit, ikinci yazımı
+// yapısal olarak mümkün kılıyordu. Nöbet: tests/app/unvan-kanonik.test.ts
 const SUPPORT_EMAIL = 'support@cryptohighway.app';
 const COMPANY_ADDRESS = 'HALKALI MERKEZ MAH. HALKALI CAD. NO:281/24 İÇ KAPI NO: 53 KÜÇÜKÇEKMECE / İSTANBUL';
 const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev/stdeula/';
@@ -61,7 +63,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-09-05';
+const LAST_UPDATED = '2026-09-10';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -89,7 +91,7 @@ const LAST_UPDATED = '2026-09-05';
 export const POLICY_VERSION = 3;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '119a7b0b7826008f';
+export const POLICY_CONTENT_HASH = 'e2f31be97d27c4b1';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -108,7 +110,7 @@ export const PRIVACY_EN: Section[] = [
     title: 'INTRODUCTION',
     content: `CryptoHighway is a crypto-trading-THEMED mobile game — not a real exchange and not a real-money service. All trading inside the app is simulated using virtual in-game currency only. There is no real money, no real cryptocurrency, no cash-out, and no real-money trading between users. Real coin tickers (such as BTC, ETH, SOL) and live prices may be displayed for an authentic feel, but every transaction in the game is virtual. Nothing in the app is financial advice.
 
-This Privacy Policy explains how ${COMPANY_DISPLAY_NAME} ("Company", "we", "us") collects, uses, shares, and protects information when you use the CryptoHighway mobile app (bundle id com.pcs.cryptohighway, the "App"). By using the App you agree to the practices described here.`,
+This Privacy Policy explains how ${COMPANY_LEGAL_NAME} ("Company", "we", "us") collects, uses, shares, and protects information when you use the CryptoHighway mobile app (bundle id com.pcs.cryptohighway, the "App"). By using the App you agree to the practices described here.`,
   },
   {
     number: '2.',
@@ -251,7 +253,7 @@ export const PRIVACY_TR: Section[] = [
     title: 'GİRİŞ',
     content: `CryptoHighway, kripto-ticaret TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler yalnızca sanal oyun-içi para birimiyle simüle edilir. Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
 
-Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersiniz.`,
+Bu Gizlilik Politikası, ${COMPANY_LEGAL_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersiniz.`,
   },
   {
     number: '2.',

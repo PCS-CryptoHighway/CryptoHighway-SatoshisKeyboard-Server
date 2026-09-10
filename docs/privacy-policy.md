@@ -11,7 +11,7 @@
 
 CryptoHighway (the "App") and the "Laser Focus Again" game are operated by:
 
-**Pcs Yazılım Organizasyon Limited Şirketi**
+**PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ**
 [Registered address — to be inserted]
 [Commercial registry number — to be inserted]
 [VAT / tax ID — to be inserted]
@@ -180,7 +180,7 @@ We may update this policy from time to time. When we do, we will update the "Las
 
 ## 13. Contact
 
-**Data Controller:** Pcs Yazılım Organizasyon Limited Şirketi
+**Data Controller:** PCS YAZILIM ORGANIZASYON LİMİTED ŞİRKETİ
 **Email:** [support email]
 **Postal address:** [registered address]
 
