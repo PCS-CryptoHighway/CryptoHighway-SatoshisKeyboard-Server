@@ -1,0 +1,32 @@
+# KERVAN RAFI — KURU KOŞU KANITI (2026-09-10)
+# Ortam: LOKAL izole DB (chw-test-izole-kanit-35108), src/seed/start.ts dev kataloğu ile dolduruldu (envanter yukarıda koşum logunda).
+# PROD OKUNMADI. Prod StoreProduct kataloğu aynı seed'den doğdu (storeproduct.seed.json + backfill); prod bundan saptıysa bu çıktı prod'u temsil etmez.
+# ASC listesi: iOS CryptoHighway.storekit. Komut: npx tsx scripts/seed-caravan-rafi.ts --simdi 2026-09-10T20:50:00.000Z (kuru; --yaz YOK)
+
+== KERVAN RAFI · KURU KOŞU · 2026-09-10T20:50:00.000Z
+ASC kaynağı: /Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway/CryptoHighway.storekit (13 kimlik) · StoreProduct: 13
+Fiyat tek kaynak: StoreProduct.defaultPrice (ASC ile aynı) — çapa yok, üstü çizili yok, sayaç yok
+Mevcut raf: 2 satır
+  · ITM_004 ← com.cryptohighway.sub.basic (SUBSCRIPTION) · ACTIVE · 2026-01-01T00:00:00.000Z → 2026-12-31T23:59:59.000Z · kalkan: ENGELLİ (YANLIŞ_SATIŞ)
+  · ITM_005 ← com.cryptohighway.sub.premium (SUBSCRIPTION) · ACTIVE · 2026-01-01T00:00:00.000Z → 2026-12-31T23:59:59.000Z · kalkan: ENGELLİ (YANLIŞ_SATIŞ)
+
+appleProductId | tip | status | fiyat | karar | item | sebep(ler)
+com.cryptohighway.gold_tier_1 | CONSUMABLE | ACTIVE | 0.99 USD | RET | - | K3 GOLD_RAYI: ürün bir TopUp — levha Gold miktarı söyler, ITEM yolu 1 adet teslim eder; iOS route haritası çakışır ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.gold_tier2 | CONSUMABLE | ACTIVE | 4.99 USD | RET | - | K3 GOLD_RAYI: ürün bir TopUp — levha Gold miktarı söyler, ITEM yolu 1 adet teslim eder; iOS route haritası çakışır ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.gold_tier3 | CONSUMABLE | ACTIVE | 9.99 USD | RET | - | K3 GOLD_RAYI: ürün bir TopUp — levha Gold miktarı söyler, ITEM yolu 1 adet teslim eder; iOS route haritası çakışır ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.pack.founder | NON_CONSUMABLE | INACTIVE | 4.99 USD | RET | - | K2 TESLIM_EDILEMEZ: status=INACTIVE productType=NON_CONSUMABLE (kalkan sorgusu geçmedi) ; K4 PAKET_YOLU: ürün bir PackDefinition — iOS paket yoluna yönlendirir, tek-alım ; K4 YOL_DISI_ONEK: 'com.cryptohighway.pack.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.pack.hpremium.s1 | NON_CONSUMABLE | ACTIVE | 4.99 USD | RET | - | K4 PAKET_YOLU: ürün bir PackDefinition — iOS paket yoluna yönlendirir, tek-alım ; K4 YOL_DISI_ONEK: 'com.cryptohighway.pack.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.pack.hpremium.s2 | NON_CONSUMABLE | ACTIVE | 4.99 USD | RET | - | K4 PAKET_YOLU: ürün bir PackDefinition — iOS paket yoluna yönlendirir, tek-alım ; K4 YOL_DISI_ONEK: 'com.cryptohighway.pack.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.pack.hpremium.s3 | NON_CONSUMABLE | ACTIVE | 4.99 USD | RET | - | K4 PAKET_YOLU: ürün bir PackDefinition — iOS paket yoluna yönlendirir, tek-alım ; K4 YOL_DISI_ONEK: 'com.cryptohighway.pack.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.pack.starter | NON_CONSUMABLE | ACTIVE | 4.99 USD | RET | - | K4 PAKET_YOLU: ürün bir PackDefinition — iOS paket yoluna yönlendirir, tek-alım ; K4 YOL_DISI_ONEK: 'com.cryptohighway.pack.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.pack.starter099 | NON_CONSUMABLE | ACTIVE | 0.99 USD | RET | - | K4 PAKET_YOLU: ürün bir PackDefinition — iOS paket yoluna yönlendirir, tek-alım ; K4 YOL_DISI_ONEK: 'com.cryptohighway.pack.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.sub.basic | SUBSCRIPTION | ACTIVE | 0.99 USD | RET | - | K2 TESLIM_EDILEMEZ: status=ACTIVE productType=SUBSCRIPTION (kalkan sorgusu geçmedi) ; K4 YOL_DISI_ONEK: 'com.cryptohighway.sub.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.sub.premium | SUBSCRIPTION | ACTIVE | 1.99 USD | RET | - | K2 TESLIM_EDILEMEZ: status=ACTIVE productType=SUBSCRIPTION (kalkan sorgusu geçmedi) ; K4 YOL_DISI_ONEK: 'com.cryptohighway.sub.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.sub.pro | SUBSCRIPTION | ACTIVE | 8.99 USD | RET | - | K2 TESLIM_EDILEMEZ: status=ACTIVE productType=SUBSCRIPTION (kalkan sorgusu geçmedi) ; K4 YOL_DISI_ONEK: 'com.cryptohighway.sub.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+com.cryptohighway.sub.ultimate | SUBSCRIPTION | ACTIVE | 44.99 USD | RET | - | K2 TESLIM_EDILEMEZ: status=ACTIVE productType=SUBSCRIPTION (kalkan sorgusu geçmedi) ; K4 YOL_DISI_ONEK: 'com.cryptohighway.sub.' öneki iOS'ta caravan yoluna hiç girmez ; K5 TESLIM_ITEMI_BILINMIYOR: kimlik 'com.cryptohighway.item.<itemCode>' biçiminde değil — teslim edilecek şey uydurulmaz
+
+🔴 VAKUM: 0 kalem kabul edildi (mevcut 0). Bu bir başarı DEĞİLDİR — raf bugün dolamaz.
+   Sebep özeti: K3 GOLD_RAYI×3 · K5 TESLIM_ITEMI_BILINMIYOR×13 · K2 TESLIM_EDILEMEZ×5 · K4 PAKET_YOLU×6 · K4 YOL_DISI_ONEK×10
+YAZILMADI (kuru koşu). Yazmak için: --yaz
+
+# çıkış kodu: 3  (0 tamam · 2 kullanım · 3 VAKUM = 0 kabul)
