@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **597 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **606 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; F22 Bushidō külliyatı 11/12 ÖLÇÜLDÜ-BAYAT (22.1 PARK-PROD) → kilit F05/F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
+(motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -234,6 +234,16 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   yazıldı) · B8 `ReaderLoadingView` doktrin accent'i + `amb_dojo` ambiyans · 22.10 `playEquip(tier:itemCode:)` (doküman
   adı `playBushidoEquip` kodda yok, davranış var) · 22.9 backlog ölçüldü (5 ✓; 3 kalem S3/karakter hattına bağlı, kayıt).
 - Bu turda KOD YAZILMADI: dokuz kalemin dokuzu da 2026-08'de inmiş; indeks 'ÖLÇÜLMEDİ' diyordu. Hüküm = ölçüm + kanıt.
+
+### ①l F05 TME V5 — dokuz kalem ÖLÇÜLDÜ, hepsi inmiş (31 Ağustos V5 turu); indeks bayattı
+- MOVEMENT birimi (kart 'N TO GO' / 'THE DAY IS OPEN', `TrueMind.showsCount` tek geçit) · PLAN cuma 3 · +1 tavansız
+  (`sessionsForDayKey`, `sessionTarget += 1`) · MIND SCORE taban 1 (`max(1, …)`, `TrueScale.floor1`, 'THIS IS NOT NOTHING.') ·
+  9 LİG (THE WANTING → ETERNITY WITNESS, `resolveLeague`) · 14 MÜHÜR (`tme.want … tme.eternity`) · DEBT yalnız hareketle
+  (ödeme sırası plan→debt→extra; purchase/caravan/store'da 'debt' 0 — satın alınamaz YAPISAL) · THE STANDING + makro ark ·
+  §7b sayı politikası (`TrueScale` 31 dosya, `fact_balance.py`, V5-17 hacim istisnası).
+- **5.9:** T10 satırları var (:1367, :1373); T11 MEKANİZMA olarak var (pencere ilk hareketin saatine çapalı; 'Momentum resets.
+  Wanting does not.'). T11'e ÖZEL adlandırma satırı EKLENMEDİ: `TmeDay`de ilk-hareket damgası yok, adlandırma yasası yalnız
+  gerçek söyler — uydurma koşulla satır yazılmaz (ileride `firstMovementAt` ile; şema işi, kimlik açılmadı).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
