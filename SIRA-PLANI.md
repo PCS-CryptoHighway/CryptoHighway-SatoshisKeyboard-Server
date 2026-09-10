@@ -65,7 +65,7 @@ Bitmiş kalem = DURUM başlığında 🟢 + defterde YAPILDI hükmü. Kuşkuda h
   (01:00 ölçümü: açık 11 · geçen 0 · harvest 0). `pgrep jest` 0 iken
   `bash scripts/deploy.sh` (push HEAD:main · test kapısı · Mac build · rsync · sunucu
   aktivasyonu · sağlık). Log `~/.claude/jobs/a2aea522/tmp/deploy-run2.log`.
-- **Kanıt/kayıt:** hüküm `motor:deploy-2026-09-11` YAPILDI (canlı sha · sağlık) · DURUM
+- **Kanıt/kayıt:** hüküm `indeks:22.1` YAPILDI + `indeks:1.11` ACIK (yayın gerçekleri: canlı sha · sağlık; `motor:` tavanı 58 dolu, yeni motor kalemi AÇILMAZ) · DURUM
   başlığı · READER_RUNBOOK 0i "KAPANDI".
 
 ## 2 · YOL'U AÇ (0m)

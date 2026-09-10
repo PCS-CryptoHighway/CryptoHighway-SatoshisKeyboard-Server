@@ -172,7 +172,16 @@ soru olduğu gibi durur.
 
 ---
 
-## 0i · 🔴 **AÇIK — SUNUCUYU CANLIYA ALMA (Ayarlar satırı ölçümü buna bağlı)** (2026-09-10)
+## 0i · ✅ **KAPANDI — SUNUCU CANLIDA (2026-09-11 01:20, T23 "her şeyi onayladım" ile)**
+
+> **KAPANDI.** Canlı sunucu artık `main` = `4503d3e` (7 Eylül sürümü d3a557d geride kaldı). Yayın
+> kapısı 6 kırmızı/4483 yeşil (taban 11), göçler uygulandı, süreçler yeşil, sağlık 200. Tek uyarı
+> VERİ: kervan rafı boş (0 canlı, 0 planlı) — bu 0n'nin (ASC eşya ürünleri) senin elinde olmasından;
+> raf dolunca uyarı kendiliğinden söner. Telefon artık Ayarlar satırlarını yazabilir (sıra açıldı).
+>
+> *(Aşağısı tarihçe — kapanmadan önceki hâl.)*
+
+## ~~0i · 🔴 AÇIK — SUNUCUYU CANLIYA ALMA~~ (2026-09-10, tarihçe)
 
 ### NE
 Ayarlar ekranındaki 14 satırın hangisine kimsenin dokunmadığını bilmiyoruz;

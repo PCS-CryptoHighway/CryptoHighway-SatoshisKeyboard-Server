@@ -4,6 +4,21 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (70) · YAYIN YAPILDI — canlı sunucu artık yeni sürümde (sıralı planın 1. kalemi)
+
+**Ne oldu:** Yayın kapısı ilk iki denemede "yeni kırmızı testler var" diye durdu (canlıya dokunmadı).
+Kırmızıların 14'ü yeni sürümün kendi nöbetleriydi; ikisi ortam (sertifika bağlantısı geç kuruldu),
+on ikisi gerçek — hepsini kaynağında düzelttim, kapıyı gevşetmedim. Üçüncü koşu geçti: 6 kırmızı
+(hepsi eskiden beri belgeli mağaza borcu), 4483 yeşil. Canlıya alındı, veritabanı göçleri uygulandı,
+süreçler yeşil, sağlık 200. Geri alma gerekmedi.
+
+**Tek uyarı (senin elin):** Sağlık sayfası "vitrin boş" diyor: kervan rafında şu an satılacak hiçbir
+şey yok ve planlı da yok. Bu yeni sürümün BULDUĞU bir şey (eski sürüm rafı boşken susuyordu). Çözümü
+kod değil: Apple'da kervan eşya ürünleri açılınca (0n) raf dolar, uyarı söner.
+
+**Şimdi:** planın 2. kalemi — YOL'u (basamaklar + bayrak + eski oyunculara "Tanındı" satırı) canlıda
+açıyorum. Önce sayım (kuru), sonra yazım.
+
 ## 2026-09-11 (69) · ARA — hiçbir şey yarım kalmadı; limit açılınca "devam" de
 
 **Nasıl durdum:** en çok kredi yakan şey içerik üretim hattıydı; onu durdurdum (78 üretim hazır, kalanlar tek komutla kaldığı
