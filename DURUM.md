@@ -32,14 +32,14 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **500 hüküm · 236 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **501 hüküm · 236 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
-Defter kapısı: 10.797 kayıt · 500 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
+Defter kapısı: 10.797 kayıt · 501 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
 
 ### ⓪ PLANIN "ŞİMDİ SOLO" KALEMLERİ — hepsi indi
 | kalem | sonuç | kanıt |
