@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **588 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **597 hüküm · 249 nöbet · 18/18 kapı — 🟢 F24: canlıya iniş stratejisi YAZILDI (PBE 72 ↔ canlı 230 commit) · K59 reddi bayattı · F06 kapılandı · F19 14/15 (360)**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; F14 kapılandı (14.3 motor yok · 14.2 cihaz his tabanı) → kilit F22/F05'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
+(motor turu; F22 Bushidō külliyatı 11/12 ÖLÇÜLDÜ-BAYAT (22.1 PARK-PROD) → kilit F05/F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -226,6 +226,14 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   bilerek kullanmıyor (motor uyanma hitch'i; hitch kapısı yeşile dönünce ayrı dalga) → YAPILMAYACAK, yeniden açılma koşulu yazılı.
 - **14.2:** kök (ayar-duyarlılık) 14.1'de kapandı; üç API (288/62/59 çağrı) tek ayar kapısında, doğrudan jeneratör 0 mandal.
   Tekilleştirme LFA tap bölgesinin his zamanlamasına dokunur → Reader FPS/his tabanı olmadan yapılmaz (PARK-READER).
+
+### ①k F22 BUSHIDŌ KÜLLİYATI — dokuz kalem ÖLÇÜLDÜ, hepsi inmiş (indeks bayattı)
+- B2 ikonlar 20 imageset (5 relik × 4 tier, `gen-bushido-tiers.py`) · B3 beş sting + leitmotif katmanı (`identitySting`) ·
+  B4 `MantraVault` (milestone açılışları, Omegatsu satırı) · B5 `TierFrameMotif` (statik, hat ön ekinden) · B6 tier
+  merdiveni = B2×4 + equip kaskadı · B7 `RelicLore` tek satır (dokümanın 2-3 satırlık anlatıcı kartı DEĞİL — fark cila,
+  yazıldı) · B8 `ReaderLoadingView` doktrin accent'i + `amb_dojo` ambiyans · 22.10 `playEquip(tier:itemCode:)` (doküman
+  adı `playBushidoEquip` kodda yok, davranış var) · 22.9 backlog ölçüldü (5 ✓; 3 kalem S3/karakter hattına bağlı, kayıt).
+- Bu turda KOD YAZILMADI: dokuz kalemin dokuzu da 2026-08'de inmiş; indeks 'ÖLÇÜLMEDİ' diyordu. Hüküm = ölçüm + kanıt.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
