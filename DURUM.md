@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **525 hüküm · 243 nöbet · 17/17 kapı — 🟢 F10 7/7: 67 sosyal hata kodu cümleye düştü (355 Apple'da · 356 Apple + telefonda) · F13 16/16 · sahipsiz 0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **528 hüküm · 245 nöbet · 17/17 kapı — 🟢 F15 5/5: kör oyuncunun kaçışı + sönük buton okunur (357 Apple + telefonda) · F10 7/7 (356) · F13 16/16**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; F10 kapandı → kilit F15'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın üç tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h)
+(motor turu; F15 kapandı → kilit F19'a geçer (6/15); F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın üç tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -116,6 +116,27 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Kapsam dışı ~146 kod** başka ailelerde (CHAINS · SALUTE · INSUFFICIENT · KALIBRASYON …): nöbette BASILIR; yeni kalem
   ancak yüzeyi ölçülünce açılır (10.7'nin dersi: "yüzey yok" ölçümsüz yazılmaz).
 - Build **355** (52 kod) Apple'da `export-355-20260910T143856Z`; **356** (67 kod) Apple'da `export-356-20260910T145107Z` + telefonda (`cihaz-kurulum 356 c667bbd2`); `build_borcu_guard` yeşil; iOS `2b425262` itildi, rev-list 0.
+
+### ①e F15 KAPANDI (5/5) — 15.2 sönük buton OKUNUR (tek kanon) · 15.4 kör oyuncunun KAÇIŞI · 15.1 kapsam mandallı
+- **15.2 (D-10 canlıydı):** avatar ekranının devre dışı "Devam"ı içi boş gri bardı — %10 mint üstünde koyu mürekkep
+  + ayrıca `.opacity(0.5)`. Kök BİLEŞENDE: `CustomButton` `isEnabled` okumuyordu; 44 çağrı yerinin **29'u** sönük hâli
+  kendi icat etmişti (5 lehçe: brand.opacity(0.1) ailesi · sistem `.gray` ×6 · bütün butona opacity(0.6) ×9 ·
+  colorTextDark.opacity(0.2/0.4) · **hiç fark yok ×3** — kapalıyken etkin görünen buton). Kanon bileşende: zemin
+  `colorSurfaceDark` + etiket `colorTextDark.opacity(0.6)` (≈5:1). 4 sahte-devre-dışı (renkle kapalı, `.disabled`
+  yok) GERÇEK devre dışı oldu; `olu_tap_guard` birini SESSİZ KAPI diye yaktı → etiket durumu söyler ("Önce kodu gir").
+  İlk taramam 22 buldu, **nöbet 29** — yedi ek site aynı turda söküldü. `devre_disi_cta_guard` + MD1-MD3 TAM.
+- **15.4 (U-5/B-2):** 85 `onTapGesture` · **17 sessiz**. 11'i tören/menü ARKA PLANI: gören oyuncu dokunup kapatıyor,
+  kör oyuncuda iki-parmak Z HİÇBİR ŞEY yapmıyordu → `.accessibilityAction(.escape)` konteynere (11 host). 4 gerçek
+  kumanda (MineRift ×3 · limit fiyat alanı) → düğme + etiket. Teminat kaydırıcısı `a11y:[YOK]` mührüyle bırakılmıştı —
+  para yolunda kör oyuncu ayar yapamıyordu → AYARLANABİLİR (%10 adım, değer sesli). LFA tap yüzeyi muaf kaldı (mekanik
+  donuk), muafiyet mandalı taban **1**. `voiceover_kumanda_guard` + MV1-MV3 TAM; mevcut `tools/feel/tap_a11y_guard`
+  adjustable'ı tanır (🔴 yokluk dersi: "a11y nöbeti yok" demiştim, `tools/feel`de VARDI — nobetler ısırdı).
+- **15.1:** anotasyon 56/15 dosya (08-27) → 152/77 dosya; sessiz dokunuş 0; kapsam bir SAYI değil DİSİPLİN olarak
+  kapandı (yeni yüzey duyurusuz doğamaz). **Açık sınır, yazıldı:** `@ScaledMetric` 0 (Dynamic Type ölçek tercihi
+  hiç okunmuyor — 15.3 taşma nöbetiyle kapanmıştı, ölçekle değil) · reduceMotion 11 yer. "%100 a11y" İDDİA EDİLMİYOR.
+- **Dürüst sınır:** VoiceOver cihazda ELLE gezilmedi; kaçış eyleminin konteyner-ata semantiği SwiftUI belgesine
+  dayanıyor. Gerçek kanıt cihazda bir VoiceOver turudur (Reader'a KONTROL LİSTESİ DEĞİL — istenirse ölçüm turudur).
+- Build **357** Apple'da `export-357-20260910T152034Z` + telefonda (`cihaz-kurulum 357 d0a7a5e9`); `build_borcu_guard` yeşil; iOS `e024b470` itildi, rev-list 0.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

@@ -4,6 +4,26 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (61) · Sönük buton artık OKUNUYOR · kör oyuncunun kaçışı var (357)
+
+### Ne değişti (oyuncu diliyle)
+- **Kapalı düğmeler:** avatar seçerken alttaki "Devam" düğmesi içi boş gri bir
+  bar gibiydi, yazısı okunmuyordu (senin ekran görüntün, 27 Ağustos). Sebep tek bir
+  yerdeydi: düğme bileşeni "kapalıyım" hâlini hiç çizmiyordu, 29 ekran kendi
+  kafasına göre soluklaştırıyordu; üçü kapalıyken AÇIK görünüyordu. Artık tek
+  kural: kapalı düğme koyu zemin + okunur soluk yazı. Bazıları ne yapman
+  gerektiğini de söylüyor ("Bir avatar seç", "Önce kodu gir").
+- **Görme engelli oyuncu:** tören ve menü perdelerini gören oyuncu arka plana
+  dokunup kapatıyor; ekran okuyucu kullanan oyuncunun bunu yapacak hareketi
+  (iki parmakla Z çizme) HİÇBİR ŞEY yapmıyordu — 11 perdede. Şimdi yapıyor.
+  Teminat kaydırıcısı (para yolu) ekran okuyucuyla ayarlanamıyordu; şimdi
+  yukarı/aşağı kaydırma %10 adımla ayarlıyor ve değeri okuyor.
+
+### Sınır (dürüstçe)
+- Ekran okuyucu turunu cihazda ELLE yapmadım; kod ölçümü + Apple'ın belgesi.
+  Bu senden bir kontrol isteği DEĞİL; istersen ölçüm turu benim işimdir.
+- Yazı boyutu tercihin (Dynamic Type) hâlâ okunmuyor; yazıldı, kapatılmadı.
+
 ## 2026-09-10 (60) · Arkadaş · hediye · takas · kapışma hataları artık SENİN dilinde (355/356)
 
 ### Ne değişti (oyuncu diliyle)
