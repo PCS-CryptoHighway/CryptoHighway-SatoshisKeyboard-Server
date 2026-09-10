@@ -57,6 +57,26 @@ describe('kullanıcı adı UGC kapısı', () => {
     expect(() => assertUsernameAllowed('Sikorsky')).not.toThrow();
   });
 
+  // MİSAFİR §2.3 madde 5 (2026-09-10) — TÜRKÇE sözlük + AYRAÇ normalizasyonu ÇİVİLİ.
+  // leo-profanity Türkçe taşımaz; liste `src/utils/profane.ts`te elle. Ve
+  // kullanıcı adı TEK token'dır: "xx_amk_xx" yalnız `_`/`.` boşluğa çevrilince
+  // yakalanır — o normalizasyon sökülürse Türkçe küfür ayraç ardına saklanır.
+  // ⚠ SARGI KELİMESİ TEMİZ OLMALI: ilk yazım 'xx_amk_xx' idi ve mutasyon
+  // (Türkçe listeden 'amk' silinir) YEŞİL kaldı — çünkü leo-profanity'nin
+  // İngilizce sözlüğü "xx"in kendisini küfür sayıyor; iddia yanlış parçayı
+  // ölçüyordu ([[feedback_mutasyon_yesil_kalirsa]]). Sargı 'okur' / 'hat'.
+  it('🔴 MC — TÜRKÇE küfür ayraç ardında da yakalanır (okur_amk_01 · hat.siktir)', () => {
+    expect(() => assertUsernameAllowed('okur_amk_01')).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    );
+    expect(() => assertUsernameAllowed('hat.siktir')).toThrow(
+      expect.objectContaining({ statusCode: 400 }),
+    );
+    // VAKUM: Türkçe olmayan, ayraçlı TEMİZ ad geçer — kapı ayraçtan değil
+    // sözlükten ısırır.
+    expect(() => assertUsernameAllowed('still_blade')).not.toThrow();
+  });
+
   it('🔴 MA — KÜFÜRLÜ ad reddedilir (400 USERNAME_NOT_ALLOWED)', () => {
     expect(() => assertUsernameAllowed('orospu')).toThrow(
       expect.objectContaining({ statusCode: 400 }),

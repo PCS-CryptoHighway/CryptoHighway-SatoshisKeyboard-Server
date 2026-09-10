@@ -1,3 +1,5 @@
+import fs from 'fs';
+import path from 'path';
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import {
@@ -81,6 +83,33 @@ describe('buildConsumptionPayload — dürüst alanlar', () => {
     const base = { accountCreatedAt: new Date(), delivered: true };
     expect(buildConsumptionPayload({ ...base, isSuspended: true }).userStatus).toBe(2);
     expect(buildConsumptionPayload({ ...base, isSuspended: false }).userStatus).toBe(1);
+  });
+});
+
+/**
+ * KALKAN §1 çıta 10 + §6 madde 6 (2026-09-10) — "CONSUMPTION_REQUEST cevaplanmalı; loglanıp
+ * geçilemez." Cevaplayıcının kapıları aşağıda sınanıyor; ama webhook'un o
+ * cevaplayıcıyı ÇAĞIRDIĞI tek satır hiçbir testte çivili değildi. `case`
+ * gövdesi bir gün `logger.info(...)` + `break`e dönerse cevaplayıcı yeşil,
+ * webhook sessiz olurdu — kuralın tam olarak yasakladığı şekil.
+ */
+describe('webhook → CONSUMPTION_REQUEST cevaplayıcıya BAĞLI (statik çivi)', () => {
+  const kaynak = fs.readFileSync(
+    path.join(__dirname, '../../src/features/subscription/subscription.service.ts'),
+    'utf8',
+  );
+  const yorumsuz = kaynak.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/.*$/gm, '$1');
+
+  it('case CONSUMPTION_REQUEST gövdesi respondToConsumptionRequest çağırır (log+break DEĞİL)', () => {
+    const i = yorumsuz.indexOf('case NotificationTypeV2.CONSUMPTION_REQUEST:');
+    expect(i).toBeGreaterThan(-1);
+    const govde = yorumsuz.slice(i, yorumsuz.indexOf('break;', i));
+    expect(govde).toContain('respondToConsumptionRequest(');
+    expect(govde).toContain('originalTransactionId');
+  });
+
+  it('VAKUM: dosya cevaplayıcıyı import ediyor', () => {
+    expect(yorumsuz).toMatch(/import \{ respondToConsumptionRequest \} from '\.\/consumption\.service'/);
   });
 });
 

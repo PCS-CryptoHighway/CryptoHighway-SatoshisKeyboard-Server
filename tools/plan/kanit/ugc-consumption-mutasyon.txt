@@ -1,0 +1,7 @@
+M0 (temiz)                                     exit=0  fail=0 pass=13 total=13
+✅ MU1 · ayraç normalizasyonu sökülür             exit=1 fail=1 pass=12 total=13
+✅ MU2 · Türkçe listeden 'amk' silinir            exit=1 fail=1 pass=12 total=13
+✅ MU3 · CONSUMPTION_REQUEST gövdesi log+break    exit=1 fail=1 pass=12 total=13
+✅ KONTROL · profane.ts yorumu                    exit=0 fail=0 pass=13 total=13
+
+GERİ → sunucu dosyaları bire bir: True
