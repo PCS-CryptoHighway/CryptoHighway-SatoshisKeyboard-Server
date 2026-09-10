@@ -13,8 +13,15 @@
  *     "Real prices. Fake money. Real discipline."
  * S3  EYLEM: e-posta bırak (düşük taahhüt). Karşılık GERÇEK ve sayılabilir
  *     kap: ilk 10.000 kurucu, sunucu-sayaçlı (early-user-reward.service)
- *     [KANIT]. Sayı EKRANDA UYDURULMAZ — canlı sayaç ucu yok; "server-
- *     counted" denir, rakam basılmaz.
+ *     [KANIT]. Sayı EKRANDA UYDURULMAZ — 2026-09-10'a (11.2 D5) kadar canlı
+ *     sayaç ucu yoktu, "server-counted" denir rakam basılmazdı. Artık sayı
+ *     SUNUCUDAN gelir: doğrulanmış koltuk sayısı SSR ile basılır
+ *     (`kurucu-sayaci.ts`: 5 dk önbellek · DB hatasında satır HİÇ yok —
+ *     "ölçülemedi" ile "0" aynı şekle sahip olamaz). Kıtlık/aciliyet dili
+ *     YOK: bu yalnız sayılabilir bir gerçektir, "son N koltuk" değildir.
+ * D1  GÖRSEL (2026-09-10): "ONE GAME. THREE ROOMS." her odada bir ekran
+ *     görüntüsü taşır (ASC 6.9" setinden, 540 px JPEG, `/site-assets/{en,tr}`).
+ *     Alt metin iki dilde görüntünün GERÇEK içeriğini söyler — uydurma yok.
  * S4/S5 ZİNCİR: dikkat (1. Kural kancası — çatışma/karşı-pozisyon ailesi)
  *     → ilgi (konum cümlesi) → arzu (kurucu ödülü) → kesinlik (mekanizma
  *     3 adım + canlı fiyat gerçeği) → güven (dürüstlük şeridi: no real
@@ -29,9 +36,10 @@
  * Servis yolu: kök domain nginx'ten AYNI node'a proxy'lenir → form ve
  * /privacy,/terms linkleri relative = aynı origin, CORS'a hiç girmez.
  */
-import { Router, Request, Response } from 'express';
-import { pickLang, renderPage } from './site.shell';
+import { Router, Request, Response, NextFunction } from 'express';
+import { pickLang, renderPage, OG_VARSAYILAN, Lang } from './site.shell';
 import { recordSiteView } from './site-telemetry';
+import { KURUCU_KONTENJANI, okuDogrulanmisKurucuSayisi } from './kurucu-sayaci';
 
 const router = Router();
 
@@ -65,6 +73,18 @@ const COPY = {
       ['FEEL', 'Then you notice the difference the real prices make. That is the whole lesson — and the First Rule above.'],
     ],
     howMore: 'Read the mechanism, step by step →',
+    // D1 (2026-09-10) — oda görselleri; sıra `how` ile AYNI (TRAIN · TEST · FEEL).
+    // Kaynak: CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9/{01-lfa,02-terminal,03-p1x}.png
+    // Alt metin görüntünün GERÇEK içeriğidir (bakıldı 2026-09-10) — çeviri değil betim;
+    // bu yüzden TR alt EN'in kopyası değildir (TR kare LFA'da combo sayacı gösterir).
+    howShots: [
+      ['/site-assets/en/lfa.jpg', 'LFA Core, the tap-chain dōjō: the Begin-the-work ring, the score line and the ULTI / TAP / ONE keys'],
+      ['/site-assets/en/terminal.jpg', 'Terminal: a simulated buy order for an item at market price, paid in Gold, with the SIMULATED chip in frame'],
+      ['/site-assets/en/p1x.jpg', 'The rule sheet Two currencies, one rule: P1X is never sold, Gold is bought or won'],
+    ],
+    // D5 — sayaç satırı: "<seatsLine> N <seatsOf> 10,000". Sayı DAİMA tam, kısaltma yok.
+    seatsLine: 'Seats counted on the server so far:',
+    seatsOf: 'of',
     honestHead: 'THE HONEST PART',
     honest:
       'No real money. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is simulated.',
@@ -103,6 +123,14 @@ const COPY = {
       ['FARK', 'Sonra gerçek fiyatların yarattığı farkı hissedersin. Dersin tamamı bu — ve yukarıdaki 1. Kural.'],
     ],
     howMore: 'Mekanizmayı adım adım oku →',
+    // Kaynak: .../screenshots-6.9-tr/{01-lfa,02-terminal,03-p1x}.png (TR arayüz; bakıldı 2026-09-10).
+    howShots: [
+      ['/site-assets/tr/lfa.jpg', 'LFA Core, tap-chain dōjō: combo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları'],
+      ['/site-assets/tr/terminal.jpg', 'Terminal: piyasa fiyatından, Gold ile ödenen simüle bir eşya alım emri; SIMULATED çipi kadrajda'],
+      ['/site-assets/tr/p1x.jpg', 'Kural kartı İki para, tek kural: P1X asla satılmaz, Gold alınır ya da kazanılır'],
+    ],
+    seatsLine: 'Sunucuda şimdiye dek sayılan koltuk:',
+    seatsOf: '/',
     honestHead: 'DÜRÜST KISIM',
     honest:
       'Gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye simüle.',
@@ -127,16 +155,48 @@ const COPY = {
  * BİLEREK eklenenler (gezinti + iki tetikleyici bağlantı + canonical);
  * SİLİNEN satır SIFIR.
  */
-function render(lang: 'en' | 'tr'): string {
+/**
+ * Oda görsellerinin GERÇEK piksel boyutu (sips --resampleWidth 540, JPEG q80;
+ * 1320×2868 → 540×1173, ölçüldü 2026-09-10). `width`/`height` öznitelikleri
+ * buradan gider: tarayıcı yer ayırır, görsel gelince sayfa ZIPLAMAZ. Dosya
+ * değişirse bu sayı da değişir — nöbet dosyanın SOF başlığıyla karşılaştırır.
+ */
+const ODA_GORSELI = { w: 540, h: 1173 } as const;
+
+const binlik = (n: number, ayrac: string) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ayrac);
+
+/**
+ * D5 — kurucu sayacı satırı. `null` → BOŞ (satır hiç basılmaz); sayı → tam
+ * yazılır, binlik ayraç dile göre (EN "1,234 of 10,000" · TR "1.234 / 10.000").
+ * Kıtlık dili YOK: "kalan/son/hemen" bu satıra giremez — sayılabilir gerçek.
+ */
+export function koltukSatiri(lang: Lang, sayac: number | null): string {
+  if (sayac === null) return '';
+  if (!Number.isInteger(sayac) || sayac < 0) return ''; // ölçülemedi sınıfı — 0 DEĞİL
+  const c = COPY[lang];
+  const ayrac = lang === 'tr' ? '.' : ',';
+  return `<p class="founder-count">${c.seatsLine} ${binlik(sayac, ayrac)} ${c.seatsOf} ${binlik(KURUCU_KONTENJANI, ayrac)}</p>`;
+}
+
+/**
+ * SAF: `sayac` parametredir, DB'ye buradan gidilmez (route okur). Varsayılan
+ * `null` = "ölçülmedi" → satır yok; mevcut nöbetler `renderLanding('en')`
+ * diye çağırmaya devam eder.
+ */
+function render(lang: Lang, sayac: number | null = null): string {
   const c = COPY[lang];
   const how = c.how
-    .map(
-      ([k, v]) => `
+    .map(([k, v], i) => {
+      const [src, alt] = c.howShots[i];
+      return `
       <div class="room">
         <div class="room-key">${k}</div>
-        <p class="room-body">${v}</p>
-      </div>`
-    )
+        <div class="room-row">
+          <p class="room-body">${v}</p>
+          <img class="room-shot" src="${src}" alt="${alt}" width="${ODA_GORSELI.w}" height="${ODA_GORSELI.h}" loading="lazy" decoding="async">
+        </div>
+      </div>`;
+    })
     .join('');
   return renderPage({
     lang,
@@ -144,6 +204,12 @@ function render(lang: 'en' | 'tr'): string {
     title: c.title,
     metaDesc: c.metaDesc,
     ogTitle: c.ogTitle,
+    // og:image — AÇIK karar (2026-09-10): canlı `/og.png` ÖLÇÜLDÜ (HTTP 200,
+    // image/png, 1200×630, "THE FIRST TEN THOUSAND / FOUNDER" kartı). 540 px
+    // DİKEY ekran görüntüsünü paylaşım kartı yapmak onu KÖTÜLEŞTİRİRDİ (X /
+    // Telegram 2:1 kırpar). Kart zaten oyun görselidir; kabuk onu `koku` ile
+    // mutlak URL'ye çevirir. Değiştirmek tek satır: `ogImage: { path: '/site-assets/…', … }`.
+    ogImage: OG_VARSAYILAN,
     body: `
   <h1 class="rule">${c.rule}</h1>
   <div class="position">${c.position}</div>
@@ -152,6 +218,7 @@ function render(lang: 'en' | 'tr'): string {
   <div class="card">
     <div class="eyebrow">◇ ${c.founderHead} ◇</div>
     <p class="founder-line">${c.founderLine}</p>
+    ${koltukSatiri(lang, sayac)}
     <form id="prereg" novalidate>
       <input type="email" name="email" required placeholder="${c.emailPlaceholder}"
              autocomplete="email" inputmode="email" aria-label="email">
@@ -232,16 +299,25 @@ function render(lang: 'en' | 'tr'): string {
   });
 }
 
-router.get('/', (req: Request, res: Response) => {
-  const lang = pickLang(req);
-  // §0 TABAN METRİK 4 — landing en yüksek trafikli yüzey; formun
-  // PAYDASI burası. Ölçülmezse dönüşüm oranı hesaplanamaz.
-  recordSiteView({ path: '/', lang, ref: req.query.ref, userAgent: req.get('user-agent'), ip: req.ip });
-  res.setHeader('Content-Type', 'text/html; charset=utf-8');
-  res.setHeader('Cache-Control', 'public, max-age=300');
-  res.send(render(lang));
+router.get('/', async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const lang = pickLang(req);
+    // §0 TABAN METRİK 4 — landing en yüksek trafikli yüzey; formun
+    // PAYDASI burası. Ölçülmezse dönüşüm oranı hesaplanamaz.
+    recordSiteView({ path: '/', lang, ref: req.query.ref, userAgent: req.get('user-agent'), ip: req.ip });
+    // D5 — sayaç sayfanın ÖNÜNDE okunur (SSR; JS'siz tarayıcı ve crawler da
+    // görür). 5 dk önbellek + 1,5 sn zaman aşımı + hatada `null` → satır yok.
+    // Bu çağrı ASLA atmaz (kurucu-sayaci.ts); try/catch yalnız render/telemetri için.
+    const sayac = await okuDogrulanmisKurucuSayisi();
+    res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.send(render(lang, sayac));
+  } catch (e) {
+    next(e);
+  }
 });
 
 export default router;
-// Nöbet için (tests/app/kurucu-listesi-riza.test.ts): HTML üretimi saf fonksiyondur, dışarı verilir.
+// Nöbet için (tests/app/kurucu-listesi-riza.test.ts · acilis-sayfasi-gorsel-sayac.test.ts):
+// HTML üretimi saf fonksiyondur, dışarı verilir.
 export { render as renderLanding };

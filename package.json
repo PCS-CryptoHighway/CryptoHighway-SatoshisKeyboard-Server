@@ -20,7 +20,7 @@
     "kapi:review": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-review-hazirlik.ts",
     "kapi:dagitim": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-dagitim-durumu.ts",
     "kapi:asc": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-catalog-reconcile.ts",
-    "build": "node --max-old-space-size=6144 ./node_modules/typescript/bin/tsc",
+    "build": "node --max-old-space-size=6144 ./node_modules/typescript/bin/tsc && rm -rf dist/features/app/static && mkdir -p dist/features/app && cp -R src/features/app/static dist/features/app/static",
     "lint": "eslint . --ext .ts",
     "typecheck:scripts": "tsc -p tsconfig.scripts.json",
     "perf:taban": "npx tsx scripts/perf-taban-oku.ts",

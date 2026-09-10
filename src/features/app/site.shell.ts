@@ -26,6 +26,19 @@ import { Request } from 'express';
 
 export type Lang = 'en' | 'tr';
 
+/** Paylaşım görseli: SİTEYE GÖRELİ yol (`/…`); kabuk `koku` ile mutlak URL'ye çevirir. */
+export type OgGorsel = { path: string; width: number; height: number };
+
+/**
+ * Varsayılan paylaşım kartı (2026-09-10 ÖLÇÜLDÜ, salt-okunur HEAD/GET):
+ * https://cryptohighway.app/og.png → HTTP 200 · image/png · 1200×630 —
+ * "THE FIRST TEN THOUSAND / FOUNDER" kartı. Nginx'ten gelir; BU node onu
+ * servis ETMEZ (grep: src'de yalnız bu dosya anar). Sayfa kendi görselini
+ * `ogImage` ile verebilir; vermeyen bu kartı alır. Boyutlar meta'ya BURADAN
+ * gider — görsel değişirse sayı da burada değişir, meta yalan söylemez.
+ */
+export const OG_VARSAYILAN: OgGorsel = { path: '/og.png', width: 1200, height: 630 };
+
 /**
  * 🔴 `?lang=` TEKRARLANIRSA EXPRESS DİZİ VERİR (2026-08-19) — CANLI 500'DÜ.
  *
@@ -156,6 +169,13 @@ const CSS = `
   .room { margin-top:18px; padding-left:16px; border-left:2px solid var(--line); }
   .room-key { font-size:12px; letter-spacing:2px; color:var(--cyan); font-weight:800; }
   .room-body { margin-top:4px; font-size:14px; color:var(--text); }
+  /* ── Oda görselleri + kurucu sayacı (2026-09-10, 11.2 D1/D5) — mevcut sınıflara DOKUNULMADI ── */
+  .room-row { display:flex; gap:18px; align-items:flex-start; }
+  .room-row .room-body { flex:1 1 auto; }
+  .room-shot { flex:0 0 132px; width:132px; height:auto; display:block; border-radius:14px;
+               border:1px solid var(--line); background:#000; }
+  @media (max-width:480px) { .room-shot { flex-basis:104px; width:104px; } }
+  .founder-count { margin-top:8px; font-size:13px; color:var(--cyan); letter-spacing:.5px; }
   .honest { margin-top:14px; font-size:14px; color:var(--muted); max-width:60ch; }
   .status { margin-top:44px; font-size:12px; letter-spacing:2px; color:var(--amber); }
   footer { margin-top:40px; padding-top:18px; border-top:1px solid var(--line);
@@ -198,6 +218,8 @@ export type SayfaGirdi = {
   body: string;
   /** Sayfaya özel `<script>` (yalnız landing'in formu kullanıyor). */
   script?: string;
+  /** Paylaşım görseli (og:image + twitter:image). Verilmezse `OG_VARSAYILAN`. */
+  ogImage?: OgGorsel;
 };
 
 export function renderPage(g: SayfaGirdi): string {
@@ -235,6 +257,10 @@ export function renderPage(g: SayfaGirdi): string {
     `<link rel="alternate" hreflang="tr" href="${koku}${withLang(temiz, 'tr')}">`,
     `<link rel="alternate" hreflang="x-default" href="${koku}${temiz}">`,
   ].join('\n');
+  // og:image MUTLAK URL — canonical ile aynı `koku`dan türetilir; eskiden
+  // sabit literaldi (2026-09-10'a kadar). Boyut meta'ları görselin kendisinden.
+  const og = g.ogImage ?? OG_VARSAYILAN;
+  const ogUrl = `${koku}${og.path}`;
 
   return `<!doctype html>
 <html lang="${lang}">
@@ -251,13 +277,13 @@ ${alternatifler}
 <meta property="og:site_name" content="CryptoHighway">
 <meta property="og:title" content="${g.ogTitle}">
 <meta property="og:description" content="${g.metaDesc}">
-<meta property="og:image" content="https://cryptohighway.app/og.png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
+<meta property="og:image" content="${ogUrl}">
+<meta property="og:image:width" content="${og.width}">
+<meta property="og:image:height" content="${og.height}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="${g.ogTitle}">
 <meta name="twitter:description" content="${g.metaDesc}">
-<meta name="twitter:image" content="https://cryptohighway.app/og.png">
+<meta name="twitter:image" content="${ogUrl}">
 <style>${CSS}</style>
 </head>
 <body>

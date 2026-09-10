@@ -1,0 +1,11 @@
+M0 (temiz)                                         exit=0  fail=0 pass=22 total=22
+✅ MG1 · üçüncü oda + görseli düşer                   exit=1 (beklenen ≠0) fail=3 pass=19 total=22
+✅ MG2 · null'da 0 basılır                            exit=1 (beklenen ≠0) fail=1 pass=21 total=22
+✅ MG3 · TR lfa alt'ı EN kopyası                      exit=1 (beklenen ≠0) fail=1 pass=21 total=22
+✅ MG4 · önbellek TTL 5 dk → 0                        exit=1 (beklenen ≠0) fail=2 pass=20 total=22
+✅ MG5 · hata null yerine 0                           exit=1 (beklenen ≠0) fail=1 pass=21 total=22
+✅ MG6 · Cache-Control max-age 86400 → 0              exit=1 (beklenen ≠0) fail=1 pass=21 total=22
+✅ KONTROL · landing yorumu değişir                   exit=0 (beklenen 0) fail=0 pass=22 total=22
+
+GERİ → M0 exit=0 · üç dosya bire bir: True
+EXIT=0

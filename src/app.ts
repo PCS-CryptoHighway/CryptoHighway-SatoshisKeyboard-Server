@@ -1,6 +1,7 @@
 // src/app.ts
 import './core/config/json';
 import express from 'express';
+import path from 'path';
 import cors from 'cors';
 import helmet from 'helmet';
 import loggerMiddleware from './core/middlewares/logger';
@@ -182,6 +183,26 @@ app.use(networkShieldLimiter);
 app.use('/', wellKnownRouter);
 app.use('/', siteRouter);
 app.use('/', landingRouter);
+// 11.2 D1 (2026-09-10) — SİTE GÖRSELLERİ. Açılış sayfasının üç oda görseli
+// (`src/features/app/static/{en,tr}/*.jpg` · 540 px · <250 KB). YOLA BAĞLI
+// mount (`/site-assets`): başka hiçbir rotayı gölgelemez. `authenticator`dan
+// ÖNCE, çünkü tarayıcı `<img>`i Bearer'sız çeker (AASA ve robots.txt ile
+// aynı sebep — ölçülmüştü: eşleşmeyen yol 401'e düşüyor).
+// `__dirname` src/ (ts-node/jest) ya da dist/ (prod); ikisinde de görseller
+// `features/app/static` altında — dist kopyasını `npm run build` yapar
+// (package.json; tsc .jpg taşımaz). Cache-Control: public, max-age=86400.
+app.use(
+  '/site-assets',
+  express.static(path.join(__dirname, 'features/app/static'), {
+    maxAge: 86_400_000,
+    index: false,
+  }),
+);
+// Olmayan görsel 404 der — aşağıya düşüp `authenticator`ın 401'ini almaz
+// ("yetkisiz" ile "yok" aynı şekle sahip olamaz).
+app.use('/site-assets', (_req, res) => {
+  res.status(404).type('text').send('not found');
+});
 app.use('/health', healthRouter);
 app.use('/market', marketRouter);
 app.use('/auth', authRouter);
