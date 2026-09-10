@@ -21,10 +21,10 @@ export const createFriendRequest = async (cmd: unknown) => {
     const parsed = validate(createFriendRequestCommandSchema, cmd);
     const user = await getUserByUsername(parsed.username);
     if (!user) {
-      throw new HttpError(404, 'User not found');
+      throw new HttpError(404, 'User not found', undefined, 'FRIEND_USER_NOT_FOUND');
     }
     if (user.id === parsed.requesterId) {
-      throw new HttpError(400, 'You cannot add yourself as a friend');
+      throw new HttpError(400, 'You cannot add yourself as a friend', undefined, 'FRIEND_SELF');
     }
 
     /**
@@ -52,7 +52,7 @@ export const createFriendRequest = async (cmd: unknown) => {
       where: { id: parsed.requesterId },
       select: { username: true, name: true },
     });
-    if (!requesterUser) throw new HttpError(404, 'Requester not found');
+    if (!requesterUser) throw new HttpError(404, 'Requester not found', undefined, 'FRIEND_REQUESTER_NOT_FOUND');
     const existingFriendRequest = await prisma.friendRequest.findFirst({
       where: {
         requesterId: parsed.requesterId,
@@ -61,7 +61,7 @@ export const createFriendRequest = async (cmd: unknown) => {
       },
     });
     if (existingFriendRequest) {
-      throw new HttpError(400, 'Friend request already exists');
+      throw new HttpError(400, 'Friend request already exists', undefined, 'FRIEND_REQUEST_EXISTS');
     }
     const addresseeAlreadyHasFriendRequest = await prisma.friendRequest.findFirst({
       where: {
@@ -83,11 +83,11 @@ export const createFriendRequest = async (cmd: unknown) => {
     });
 
     if (existing && existing.status === FriendRequestStatus.PENDING) {
-      throw new HttpError(400, 'Friend request already exists');
+      throw new HttpError(400, 'Friend request already exists', undefined, 'FRIEND_REQUEST_EXISTS');
     }
 
     if (existing && existing.status === FriendRequestStatus.ACCEPTED) {
-      throw new HttpError(400, 'You are already friends');
+      throw new HttpError(400, 'You are already friends', undefined, 'FRIEND_ALREADY');
     }
 
     const friendRequest = await prisma.friendRequest.upsert({
@@ -128,7 +128,7 @@ export const getFriendRequest = async (requestId: string) => {
       where: { id: requestId },
     });
     if (!friendRequest) {
-      throw new HttpError(404, 'Friend request not found');
+      throw new HttpError(404, 'Friend request not found', undefined, 'FRIEND_REQUEST_NOT_FOUND');
     }
     return friendRequest;
   } catch (error) {
@@ -144,11 +144,11 @@ export const acceptFriendRequest = async (requestId: string, addresseeId: string
       where: { id: addresseeId },
       select: { username: true },
     });
-    if (!acceptingUser) throw new HttpError(404, 'Accepting user not found');
+    if (!acceptingUser) throw new HttpError(404, 'Accepting user not found', undefined, 'FRIEND_ACCEPTER_NOT_FOUND');
     const result = await prisma.$transaction(async tx => {
       const friendRequest = await getFriendRequest(requestId);
       if (friendRequest.addresseeId !== addresseeId) {
-        throw new HttpError(403, 'You are not allowed to accept this friend request');
+        throw new HttpError(403, 'You are not allowed to accept this friend request', undefined, 'FRIEND_NOT_RECIPIENT');
       }
       /**
        * 🔴 ENGELLEME KABUL ANINDA DA SORULUR — istek kapısı YETMEZ.
@@ -161,7 +161,7 @@ export const acceptFriendRequest = async (requestId: string, addresseeId: string
         throw new HttpError(403, 'Cannot accept this friend request', undefined, 'FRIEND_BLOCKED');
       }
       if (friendRequest.status !== FriendRequestStatus.PENDING) {
-        throw new HttpError(409, 'Friend request is not pending');
+        throw new HttpError(409, 'Friend request is not pending', undefined, 'FRIEND_REQUEST_NOT_PENDING');
       }
       const updated = await tx.friendRequest.update({
         where: { id: requestId },
@@ -202,10 +202,10 @@ export const rejectFriendRequest = async (requestId: string, addresseeId: string
     const result = await prisma.$transaction(async tx => {
       const friendRequest = await getFriendRequest(requestId);
       if (friendRequest.addresseeId !== addresseeId) {
-        throw new HttpError(403, 'You are not allowed to reject this friend request');
+        throw new HttpError(403, 'You are not allowed to reject this friend request', undefined, 'FRIEND_NOT_RECIPIENT');
       }
       if (friendRequest.status !== FriendRequestStatus.PENDING) {
-        throw new HttpError(409, 'Friend request is not pending');
+        throw new HttpError(409, 'Friend request is not pending', undefined, 'FRIEND_REQUEST_NOT_PENDING');
       }
       const updated = await tx.friendRequest.update({
         where: { id: requestId },
