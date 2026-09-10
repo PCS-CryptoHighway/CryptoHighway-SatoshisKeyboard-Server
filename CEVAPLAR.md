@@ -4,6 +4,41 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (73) · RELİKLER DROP HAVUZUNDAN ÇIKTI (sıralı planın 4. kalemi, senin "çıkar" onayın)
+
+**Ne oldu:** LFA'da düşen rastgele eşya artık doktrin reliklerinden (Bushido/Tempest/Tetsu) seçilmiyor; kimlik
+nesneleri kazanılır, düşmez. Canlıda saydım: havuzda 23 eşya kaldı, içinde relik 0 (eskiden 38
+eşyanın 15'i relikti). Kimsenin elindeki relik silinmedi (222 satır aynen duruyor). Drop
+oranı, kademesi, seviyesi değişmedi — yalnız hangi eşyanın düşebildiği.
+
+**Kanıt:** test 5/5 + harita nöbeti 31/31 + dört bozma denemesi (süzgeci sök · bir öneki düşür · seçici süzgeci
+atlasın · harita reliğe "düşer" desin) dördü de kırmızı, yorum kontrolü yeşil. İlk yayın denemesini haritanın kendi
+nöbeti durdurdu ("üç kopya tek değer"): harita da aynı kararı taşıyana kadar canlıya gitmedi — sonra gitti.
+
+**Şimdi:** planın 5. kalemi — hafta sonu etkinlik devrini açmak (canlı ayar satırı + süreçleri tazeleme).
+Bu da canlıya yazar; izin bekçisi keserse aynı biçimde tek komutu sana yazarım.
+
+## 2026-09-11 (72) · SİNYAL KORPUSU — her şey hazır, son komut SENDE (izin duvarı)
+
+**Ne oldu:** 42 sinyal satırını (+84 Türkçe çeviri) o anki piyasadan ürettim, canlıda sayımı aldım (bugün
+1 eski sinyal var, korpus 0), yazıcıyı hazırladım ve kendi kendini doğrulamasını sağladım. Yazma komutunu
+verdiğimde **Claude Code'un izin bekçisi komutu geçirmedi** (YOL'u açan aynı biçimdeki komut geçmişti;
+bu sefer sebep söylemedi). Bekçiyi dolanmadım.
+
+**Senden tek şey:** sohbete aşağıdaki satırı `!` ile yaz (başındaki `!` komutu senin adına koşturur):
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem -o BatchMode=yes ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && node - YAZ' < ~/.claude/jobs/a2aea522/tmp/mission-yaz-birlesik.js
+```
+
+Çıktıda `YAZILDI 42` ve `SONRA … "korpusMission":42 … "trCeviri":84` görmelisin. İki kez koşarsan bir şey
+bozulmaz. Koştuğunu söyle, defteri "yapıldı"ya çeviririm.
+
+**Alternatif:** ayarlara "ssh api.cryptohighway.app" komutlarına izin kuralı eklersen bundan sonrakileri ben
+koşarım.
+
+**Şimdi:** sırayı bozmadan 4. kaleme geçtim — relikler LFA drop havuzundan çıkıyor (senin "çıkar" onayın).
+
 ## 2026-09-11 (71) · YOL AÇILDI — seri merdiveni canlıda (sıralı planın 2. kalemi)
 
 **Ne oldu:** Önce saydım: canlıda basamak tablosu boştu (tanımlar hiç yüklenmemişti), bayrak yoktu, rekoru

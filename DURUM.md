@@ -34,7 +34,7 @@
 
 ## ⟶ SONRAKİ ADIM (2026-09-10 · **690 hüküm · 261 nöbet · 18/18 kapı — 🟢 F21 ÜRETİM HATTI YENİDEN KOŞUYOR (Reader: "error yazanları aktifleştir"; üret 65 sonuç (hasat+kanal+üretim) ✓ · 12+ hata (yeniden) · 18 koşuyor) · PARK DALGASI 1-2 İNDİ (PK-gorsel-18 · 26.6 · TALEP-56 aleti · 11.2 site D1+D5 · 22.1/4.16/1.11 "yaz"a hazır · GEREK 0076-0084 kapılı) · 🔴 TABAN ALINDI ve KIRMIZI (build 360: min 107 · hitch ORT 14,5 ms/s; kapı 110/5) → sıra BLOK A performans · T22: PARK KUYRUĞU İŞ LİSTESİ (Reader: "park halindeki her şeyi implement et") · TestFlight 362 yüklendi 22:55 (TALEP-57 sırası tam) · 0c KAPANDI (telefon uyandı → 362 kuruldu → iOS push açık, rev-list 0) · 🟢 GEREK gizlilik/SDK beşlisi (0067-0073: SDK beyaz listesi · FirebaseAnalytics linksiz · manifest+cihaz modeli · seri no · ray↔iniş paritesi) 1 iOS nöbeti + 1 sunucu testi · GEREK uyum beşlisi (0056-0062: Binance atfı · grafik uyarısı · giriş kapısı · mağaza cümlesi · vitrin) tek nöbette çivili · GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
-**SONRAKİ ADIM (2026-09-11 · T24 tek tek):** `SIRA-PLANI.md` §3 — sinyal korpusu "yaz" (`tools/prod-yaz/mission-yaz.js`, yerel kuru JSON → canlı Mission 42 + ContentTranslation 84; T23 onaylı). Kalem 1 (yayın) 🟢 ①z · kalem 2 (YOL) 🟢 ①aa. Motor turu (`sirada.py`) kalem 11'de.
+**SONRAKİ ADIM (2026-09-11 · T24 tek tek):** `SIRA-PLANI.md` §5 — 0g etkinlik devri "aç" (canlı `.env` EVENT_ROTATION_ENABLED=true + pm2 reload; ilk :50'de 3 SCHEDULED). Kalem 1 🟢 ①z · 2 🟢 ①aa · 3 🟡 ①ab (YAZ komutu Reader'da) · 4 🟢 ①ac. Motor turu (`sirada.py`) kalem 11'de.
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
@@ -476,6 +476,27 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Kayıt:** hüküm `indeks:4.16` YAPILDI · RUNBOOK 0m KAPANDI · FAZ-6 AÇILDI · CEVAPLAR (71).
 - **⇒ SIRADAKİ (T24):** SIRA-PLANI §3 — sinyal korpusu "yaz" (42 satır + 84 TR; yerel kuru JSON hazır:
   `~/.claude/jobs/a2aea522/tmp/korpus.json`, 42 satır, coingecko 2026-09-10T22:30Z).
+
+### ①ab 🟡 KALEM 3 — SİNYAL KORPUSU: ALET HAZIR, YAZ KOMUTU İZİNDE (2026-09-11 01:45)
+- Yerel kuru üretim 42 satır + 84 TR (`~/.claude/jobs/a2aea522/tmp/korpus.json`, coingecko 22:30Z). Port
+  `tools/prod-yaz/mission-yaz.js` (+ `mission-yaz-birlestir.py` → tek dosya `mission-yaz-birlesik.js`, 83 KB).
+  Kimlik türetmesi 42/42 (uuid v5), canlı KURU okundu: Mission 1 · korpus 0 · TR 0.
+- **YAZ reddedildi:** Claude Code auto-mode sınıflandırıcısı komutu geçirmedi (road-yaz.js aynı biçimde
+  geçmişti). Dolanılmadı. **Reader'ın tek komutu (sohbete `!` ile):**
+  `ssh -i ~/.ssh/cryptohighway-server.pem -o BatchMode=yes ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && node - YAZ' < ~/.claude/jobs/a2aea522/tmp/mission-yaz-birlesik.js`
+  Beklenen çıktı: `YAZILDI 42` · SONRA mission 43 · korpus 42 · tr 84. İkinci koşu güvenli (no-op).
+- Hüküm `motor:mission-sinyal-korpusu` PARK-READER · CEVAPLAR (72). **⇒ T24:** kalem 4'e (0j relik "çıkar").
+
+### ①ac 🟢 KALEM 4 KAPANDI — 0j RELİK "ÇIKAR" CANLIDA (2026-09-11, SIRA-PLANI §4)
+- ÜÇ KOPYA TEK DEĞER (ilk küçük yayını envanter-kanal nöbeti YASA-6 durdurdu, canlıya dokunmadı): önekler saf
+  modül `relik-onekleri.ts`; `lfa.drop.ts` LFA havuzu `NOT: RELIK_DISLAMA` (harita aynası `LFA_DROP_HAVUZ_FILTRE_IMZASI`);
+  sıralama ödülü işçisi DEĞİŞMEDİ (relik kazanılır, düşmez); harita reliğe LFA_DROP satırı basmaz, RANK_SLICE kalır.
+  LFA mekaniğine sıfır temas; sahiplik korunur.
+- Testler relik 5/5 (izole) + envanter-kanal 31/31 · mutasyon (36 test) MR1 3 · MR2 3 · MR3 2 · MR4 1 kırmızı · KONTROL
+  yeşil (`tools/plan/kanit/relik-drop-mutasyon-2026-09-11.txt`). Commit `d551fa8`+`e5e02f5`; canlı `e5e02f5`.
+- Canlı sayım (`relik-havuz-oku.js`): yeni havuz 23 · relik 0 · eski koşul 38 ·
+  sahip olunan relik satırı 222 (dokunulmadı).
+- Hüküm `indeks:6.4` YAPILDI · RUNBOOK 0j KAPANDI · CEVAPLAR (73). **⇒ T24:** kalem 5 (0g etkinlik devri).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

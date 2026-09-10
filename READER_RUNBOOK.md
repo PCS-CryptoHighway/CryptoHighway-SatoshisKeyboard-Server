@@ -219,7 +219,16 @@ sonra iOS `ayar_satiri_olay_guard` 14/14 parite.
 "canlıya çıktı" ya da "bekle" — ikisi de yeter.
 
 
-## 0j · 🔴 **AÇIK — DOKTRİN RELİKLERİ LFA DROP HAVUZUNDAN ÇIKSIN MI? (karakter hattı §8-1)** (2026-09-10)
+## 0j · ✅ **KAPANDI — "ÇIKAR" UYGULANDI (2026-09-11, T23 ile; önerilen seçenek)**
+
+> **KAPANDI.** Doktrin relikleri (BUSHIDO/TEMPEST/TETSU) LFA drop havuzundan çıktı; canlı sayım: havuzda
+> 23 eşya, relik 0 (eski koşulla 38). Sahip olunan 222 relik satırına
+> dokunulmadı. Drop oranı/kademesi değişmedi; yalnız hangi eşyanın düşebildiği. "Yaldız oyunda kazanılır"
+> cümlesi artık doğru. Karakter hattı FAZ 0'a geçebilir.
+>
+> *(Aşağısı tarihçe — kapanmadan önceki hâl.)*
+
+## ~~0j · 🔴 AÇIK — DOKTRİN RELİKLERİ LFA DROP HAVUZUNDAN ÇIKSIN MI?~~ (2026-09-10, tarihçe)
 
 ### NE
 Karakter hattının senin onayladığın sırası (23 Ağustos: `P0 → P1 → R1,R3,R4 →
