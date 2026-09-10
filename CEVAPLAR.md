@@ -4,6 +4,25 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (65) · Kurucu e-posta listesi: rıza artık YAZILI (politika §2.G + form satırı) · sunucu logları "kör" değildi, gürültülüydü · sende: 0c/0m/0i değişmedi
+
+### Ne oldu (oyuncu diliyle)
+- **Kurucu e-posta listesi (KVKK/GDPR):** siteye e-posta bırakan kişi zaten bir doğrulama bağlantısına tıklıyordu (çift onay).
+  Eksik olan iki şeydi: Gizlilik Politikası bu listeden hiç bahsetmiyordu ve formun altında "bunu ne için veriyorum" yazmıyordu.
+  İkisi de yazıldı: politika §2.G (ne toplanır, ne için, rıza nasıl geri çekilir, ne kadar tutulur — **bülten yok**), politika
+  sürümü 4 oldu (oyuncu "politika güncellendi" görür), formun altına tek satır. Canlıda 3 doğrulanmış adres var (adresleri hiçbir
+  yere basmadım): ikisi gerçek, biri senin test kaydın. Karar: o iki adrese yalnız kurucu/lansman haberi gider, başka hiçbir şey;
+  test kaydı sunucu canlıya çıkarken silinir (canlı veriye yazma — o turda tek satır).
+- **Sunucu logları:** dün "sunucu hangi isteğin geldiğini kaydetmiyor" demiştim — yanlış teşhisti. Kaydediyordu; ama WebSocket
+  fiyat tikleri saniyede on satır basıp her şeyi gömüyordu (18 dakikada 11.654 satırın 11.292'si). O beş satır artık sessiz
+  (debug); istek satırları okunur olacak.
+- **Mağaza alt başlığı ("Real prices. Real discipline."):** anayasa kuralı "zihin eğitimi oyunu" demeli diyordu; 9 Ağustos'ta
+  bilerek karşı-konumlama seçilmişti. Ad, tanıtım metni ve kapatılamaz ilk perde zaten "oyun · simülasyon · odak eğitimi" diyor.
+  Harfi değil amacı uyguladım; alt başlığı değiştirmek istersen vetonu kullan, tek cümle yeter.
+
+### SENDE bekleyen — değişmedi
+0c telefonu uyandır (361) · 0m YOL'u aç · 0i sunucuyu canlıya al (bu turun politika v4 + log düzeltmesi de o deploy'la iner).
+
 ## 2026-09-10 (64) · Şirket unvanı: 22 Ağustos'taki kararı bugün çiğnedim, süit yakaladı, geri aldım · relic yazıtları çevrilmiyor (mühür) · Sezon 2 canlıda dolu
 
 ### Ne oldu (oyuncu diliyle)

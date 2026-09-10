@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **642 hüküm · 251 nöbet · 18/18 kapı — 🟢 F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **647 hüküm · 251 nöbet · 18/18 kapı — 🟢 GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -312,6 +312,22 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   (`sealed[]`, 3cca568 prod'da; iOS MÜHÜRLER kartı + tek atış tören) — üçü de kod+test+mutasyon; **kanıt sınırı dürüstçe:** gerçek
   rakip / dönem kapanışı gerektirir, sim'de üretilemez; tahtada bugün tek insan (prod totalUsers 1-2). **F25 FAZ KİLİDİ AÇILDI**
   (25.3/25.10/25.14 önceki turlarda inmişti; 25.1 PARK-READER).
+
+### ①p FAZSIZ BEŞLİ — rıza borcu kapandı · prod log teşhisi düzeltildi · GEREK-0007 harfi değil amacı
+- **e-posta rıza/GDPR (motor):** akış zaten çift onaylıydı; eksik olan AÇIKLAMA ve AMAÇ SATIRIYDI. Gizlilik §2.G (EN+TR: toplanan ·
+  amaç sınırı [bülten YOK] · rıza = doğrulama bağlantısı · geri çekme · saklama), POLICY_VERSION 4 (materyal → istemci bildirimi),
+  landing formun altına "Bir doğrulama e-postası, sonra yalnız kurucu ve lansman haberi. Bülten yok. Bkz. Gizlilik Politikası".
+  Prod (adres basılmadı): 3 doğrulanmış kayıt (08-14 · 08-18 · 08-18 `gmail-testi` = test). KARAR: 2 gerçek kayıt yalnız
+  kurucu/lansman iletisi için; test satırı 0i deploy turunda silinir (prod yazımı). Nöbet R1-R4 · MR2-MR5.
+- **prod logları (motor):** istek yolu LOGLANIYORDU (`loggerMiddleware`, 6 HTTP satırı/18 dk); 6000 satır birkaç saniyelik WS
+  gürültüsüydü (%97, saniyede ~10 `pcs:update`). Beş tik-başı satır info→debug; HTTP logu dokunulmadı (G3). Yan bulgu:
+  `logs/application-*.log` 08-13'ten beri yazmıyor (pm2 out yeterli).
+- **refinement kararsız (motor):** 4. tam koşu YEŞİL (4/1); süitler sıralı, USER_1 yalnız refinement/ → önceki süitin izi hipotezi;
+  kök ölçülmedi, AÇIK.
+- **bütçe turu (motor):** PARK-ARAC — kalan iş yalnız ajan (F21 wf'leri, 05:00 + 0h).
+- **GEREK-0007:** YAPILMAYACAK (harfi) — ad 'Trade Sim Game' + promo '100% simulated' + kapatılamaz ilk perde 'focus-training game…
+  no real-world monetary value' amacı taşıyor; alt başlık 08-09 skill karşı-konumlaması (mühürlü). Reader vetosu açık.
+- Anayasa GEREK-0060 `mevcutKapi` → "YOK — kural 08-22 mührüyle tersine" (kapi_tanimi çelişki 92'de sabit).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
