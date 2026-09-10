@@ -4,6 +4,31 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-10 (60) · Arkadaş · hediye · takas · kapışma hataları artık SENİN dilinde (355/356)
+
+### Ne değişti (oyuncu diliyle)
+Sunucu bir işlemi reddettiğinde telefona kısa bir **kod** yollar; telefon o kodu
+tanıyıp senin dilinde bir cümle gösterir. Sosyal ekranlarda bu çeviri **hiç
+yoktu**: arkadaşlık, hediye, takas ve kapışma reddedilince oyuncu sunucunun
+**İngilizce ham cümlesini** görüyordu ("Cannot invite yourself" gibi). Plan bu
+ekranların "henüz yok" olduğunu sanıyordu; ölçtüm, **beş yerden açılıyorlar**.
+Kapandı: **67 durumun 67'si** Türkçe + İngilizce cümle (ör. takasta adet 0 →
+*"Adet en az 1 olan bir tam sayı olmalı."*; kapışmada enerji yetmezse *"O kart
+için yeterli enerji yok."*).
+
+### Sınır ve veto
+- Cümleleri ben yazdım (copy → SKILL kararı, **veto hakkın var**); hepsi
+  `errors.social.*` anahtarlarıyla EN/TR sözlüğünde, tek yerden değişir.
+- Cihazda "his" doğrulaması yapmadım — kod ölçümü + build var, ekran görüntüsü
+  yok. Bu bir ölçüm sınırı, senden bir kontrol isteği DEĞİL.
+- Sunucudan gelebilen ~146 başka kod (zincir, selam, yetersiz bakiye…) hâlâ
+  cümlesiz; sayı nöbette basılıyor, yüzeyi ölçülünce sıraya girer.
+
+### Bugün öğrenilen (ilke)
+İlk tarayıcı "52 kod, hepsi eşli" diye **yeşil** verdi ve 15 kodu görmüyordu
+(virgülle biten çağrı · motorun değişkenle geçirdiği kod · başka dizinde
+yaşayan aile). Yeşil bir nöbet, kapsamı kadar yeşildir — düzeltme aynı gün.
+
 ## 2026-09-10 (59) · "Planlar ne? Ne yaptın? 4 hat ne oldu? UI/UX'te ne yapacaksın?" — dört soru, tek cevap
 
 ### Kısa cevap

@@ -32,10 +32,10 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **521 hüküm · 242 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **525 hüküm · 243 nöbet · 17/17 kapı — 🟢 F10 7/7: 67 sosyal hata kodu cümleye düştü (355 Apple'da · 356 Apple + telefonda) · F13 16/16 · sahipsiz 0**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
-(motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
+(motor turu; F10 kapandı → kilit F15'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın üç tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
 `cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
@@ -91,6 +91,31 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **13.2 KAPANDI (354):** ham palet kopyası 0 (son 8 tier token'ına). Karar: `.brand` asset colorset UI'da kanon
   (seçilebilir görünüm şeması var, colorset varyant taşıyabilir), `brandCyan` token yalnız Color.swift türetmeleri.
   F13 16/16.
+
+### ①d F10 KAPANDI (7/7) — 10.7 iki uçlu · 10.1/10.2/10.3 BAYAT ("iOS yok" yanlıştı)
+- **10.7 sosyal hata sözleşmesi:** sunucu `friend.service` 12 hatayı ham İngilizce dizeyle atıyordu → `FRIEND_*` kodları
+  (`tests/social/hata-kodu-sozlesmesi.test.ts` 4/4: servis kodsuz 0 · controller'da tek kodsuz biçim `401 Unauthorized`
+  — durum koduyla eşlenir, kasıtlı sınır). iOS `ErrorMapper` sosyal kod tanımıyordu → **67 kod** (friend 10 · gift 9 ·
+  barter 16 · clash 26 · invite 6) kova + `errors.social.*` EN/TR. **İndeks "yüzey yok, oyuncuya ulaşmıyor" diyordu;
+  ölçüldü:** `pushFriends` 5 yerden açılıyor (PushDeepLinkHost · ProfileItem · DmInboxView · Profile · MainTabView),
+  Gift/BarterSheet oradan, ClashMatchView var — hata oyuncuya ULAŞIYORDU.
+- 🔴 **Tarayıcının üç kör noktası aynı gün ölçüldü:** virgülle biten çok satırlı çağrı (`BARTER_BAD_QUANTITY`) · motorun
+  değişkenle geçirdiği kod (8 `CLASH_`, `clash.engine → clash.service:208`) · başka dizinde yaşayan aile (6 `INVITE_`,
+  `photon/room`). "52 kod, hepsi eşli" yeşili 15'i görmüyordu; düzeltme ısırdı (15 ihlal karnesi
+  `sosyal-hata-tarayici-kor-nokta.txt`) → 67. Sunucu testinin deseni de virgülü görmüyordu (`,?`).
+- 🔴 **`hata_sozlesmesi_guard` yeşildi ve yalan söylüyordu:** "kapsam DIŞI ~242 kod — iOS yüzeyi yok (10.7)" bir SANIydı.
+  Söküldü: sosyal dört aile ZORUNLU önek; sayım "cümlesiz" (ham ~260 · cümleli 114 · cümlesiz ~146) ve yüzey iddiası
+  ölçümsüz basılmıyor. `INVITE_` eşli ama zorunlu değil (`RiftService` 9 uç, davet yok — ölçüm). Mutasyon MH1 (girdi
+  silinir→CANLI YÜZEY) · MH2 (önek listesi sosyal dörtlüyü kaybeder→VAKUM, taban 40) · KONTROL · bire bir. Sosyal nöbet
+  MS1/MS2 TAM.
+- 🔴 **Üçüncü ısırış — nöbet keşfi:** mutasyon yedeği `tools/numbers/.mutasyon-*/…guard.py` `sys.exit(main())` deseni
+  taşıdığı için 244. nöbet sanıldı ve YANLIŞ KÖKTEN koşup kırmızı verdi. Kural: `.`-dizinler keşif dışı (`nobetler.sh`)
+  + yedek adı `.orijinal` (kemer+askı). 243 nöbet; tek kırmızı `build_borcu` (356 kapatır).
+- **10.1/10.2/10.3:** yüzeyler VAR (`Friends.swift` · `GiftSheet` · `BarterSheet` + VM + Service) → YAPILDI-BAYAT; gerçek
+  borçları 10.7'de kapandı. **Dürüst sınır:** cihazda his doğrulaması yapılmadı (kod ölçümü + build; ekran görüntüsü yok).
+- **Kapsam dışı ~146 kod** başka ailelerde (CHAINS · SALUTE · INSUFFICIENT · KALIBRASYON …): nöbette BASILIR; yeni kalem
+  ancak yüzeyi ölçülünce açılır (10.7'nin dersi: "yüzey yok" ölçümsüz yazılmaz).
+- Build **355** (52 kod) Apple'da `export-355-20260910T143856Z`; **356** (67 kod) Apple'da `export-356-20260910T145107Z` + telefonda (`cihaz-kurulum 356 c667bbd2`); `build_borcu_guard` yeşil; iOS `2b425262` itildi, rev-list 0.
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
