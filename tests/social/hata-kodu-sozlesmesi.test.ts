@@ -18,13 +18,15 @@
  *  Y3 VAKUM: dört ailede toplam HttpError < 40 → tarama yola çıkmamış.
  *  Y4 Kod adı ailesinin önekini taşır (FRIEND_ · GIFT_ · BARTER_ · CLASH_) —
  *     iOS eşlemesi öneke göre bölünür.
+ *  ⚠ Tarayıcı virgülle biten çağrıyı (`'KOD',\n)`) ilk yazımda görmüyordu —
+ *     `BARTER_BAD_QUANTITY` envanterin dışında kalmıştı (2026-09-10 düzeltildi).
  */
 import fs from 'fs';
 import path from 'path';
 
 const KOK = path.resolve(__dirname, '../../src/features');
 const AILELER = ['friend', 'gift', 'barter', 'clash'];
-const CALL = /new HttpError\(\s*(\d{3})\s*,\s*(`[^`]*`|'[^']*'|"[^"]*")(?:\s*,\s*([^,)]*?))?(?:\s*,\s*'([A-Z_]{3,})')?\s*\)/gs;
+const CALL = /new HttpError\(\s*(\d{3})\s*,\s*(`[^`]*`|'[^']*'|"[^"]*")(?:\s*,\s*([^,)]*?))?(?:\s*,\s*'([A-Z_]{3,})')?\s*,?\s*\)/gs;
 
 function yorumsuz(s: string): string {
   return s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[ \t]*\/\/.*$/gm, '');
