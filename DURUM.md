@@ -430,6 +430,25 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **17.3 ilişki ölçümü:** fiyat yayını (≈2/s) hitch'i açıklamıyor (r=0,39; en düşük kovada da 12,3 ms/s) → geniş tabanlı takılma; xctrace
   kablosuz cihazı görmüyor (USB = READER-EL) → sonda içi kare-başı atıf sonraki alet.
 
+### ①y ⏸ ARA — 2026-09-11 ~01:10 (Reader: limit 2 s 34 dk sonra açılır; bağlam dolmasın) — KESİN DURUM
+- **T23 (Reader, 00:50):** *"bende bekleyen her şeyi yaptım. ilerle yolu aç sunucuyu yayınla 3 kalem için yaz omurga inişi için canlıya al
+  hatta unuttuğum bir şey varsa onları da uygula implement et her şeyi onayladım"* → deploy + main + "yaz" ×3 + omurga inişi ONAYLI.
+- **Sunucu:** `main` ← `ba9b691` PUSH'LANDI (d3a557d→ba9b691, 190 commit). **Canlı HENÜZ ESKİ (d3a557d):** deploy test kapısında
+  durdu — "3 jest süreci koşuyor (ajanların test:izole koşuları), paylaşımlı ortam" → sunucuya DOKUNULMADI (rsync/migrate/pm2 yok).
+  Ön koşul sayıları alındı (salt-okur): açık pozisyon 11, likidasyon eşiğini geçen 0/0, harvest çift ödeme 0. Temiz klon hazır:
+  `~/.claude/jobs/a2aea522/tmp/deploy-wt` (ba9b691, npm ci tamam, `.env.test` symlink). Paylaşık test DB'ye 22.1 göçü uygulandı.
+  ⇒ DEVAM: jest yokken `cd deploy-wt && bash scripts/deploy.sh` → sonra `prod-road-ac.js` (KURU→YAZ: basamak active + bayrak + backfill)
+  → mission korpusu: yerelde `--cikti` ile taze JSON üret, sunucuya taşı, yazıcı portu ile `node -` (uret-mission-korpusu.ts:385-420 aynası).
+- **F21 üretim hattı:** DURDURULDU (kredi). Journal: 78 sonuç · 189 başlatılan · 83 eski hata. Diskte 165 ajan dosyası (iOS) + keep.*/hat-ocagi/
+  tests/icerik (sunucu) — HİÇBİRİ silinmedi, commit'lenmedi. ⇒ DEVAM: `Workflow(scriptPath: f21-…wf_95213b5b-0c5.js, resumeFromRunId: wf_95213b5b-0c5)`.
+  Sonra denetim koşusu `wf_30d73781-aad`.
+- **iOS:** 3 commit yerelde (c38de3ea park dalgası · 27f80993 build 363 · 895e0276 para yüzeyi) — push ve 363 telefon kurulumu ajan WIP'i
+  (dil cırcırı + KanitRafiView derleme) yüzünden bekliyor; telefonda 362 Debug, TestFlight'ta 362. Sim'de iPhone 17 booted (kapatılabilir).
+- **Bekleyen onaylı işler (sırayla):** deploy (0i) → YOL (0m) → "yaz" ×3 (22.1 deploy'la · backfill · sinyal korpusu) → 0j relik kararı
+  (önerilen "çıkar", onaylı) → 0g etkinlik devri → omurga inişi (anatomi 13 kalem; cherry-pick `inis/` dalı, kapılar) → görsel kademe 1-4 →
+  F24 stüdyo kalemleri → 0n kervan ASC ürünleri ÖLÇÜLDÜ: `kapi:asc` 13 ürün, eşya ürünü YOK (Reader "yaptım" dedi ama ASC'de yok — yeniden bak).
+- **Kredi yavaşlatma:** ara boyunca ajan/iş akışı YOK; devamda önce solo işler (deploy · yol · yaz), F21 en son.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası

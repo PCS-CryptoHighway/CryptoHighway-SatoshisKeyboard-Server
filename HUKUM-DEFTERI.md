@@ -600,3 +600,23 @@ KAPI-1 (`min ≥ 110` VE `hitch ≤ 5 ms/s`) **iki yarısıyla KIRMIZI** — Rea
    etiği, LFA donukluğu, Apple kuralı), cevap CEVAPLAR'a yazılır; oyuna
    giriş kararı SKILL/ÖLÇÜM'ün, veto Reader'ın.
 
+## T23 — "HER ŞEYİ ONAYLADIM": YAYIN · YOL · ÜÇ "YAZ" · OMURGA İNİŞİ (2026-09-11 00:50)
+
+> **Reader'ın kendi cümlesi (parafraz yok):**
+> *"bende bekleyen her seyi yaptim. ilerle yolu ac sunucuyu yayinla 3 kalem icin yaz
+> omurga inisi icin canliya al hatta unuttugum bir sey varsa onlari da uygula
+> implement et her seyi onayladim"*
+> ve ~01:05: *"limit dolmadan ara verelim 2 saat 34 dakika sonra limitim acilacak. cunku
+> context de dolsun istemiyorum nasil hicbir seyi buga sokmadan ara verebiliriz? ya da
+> credit kullanimini yavaslatabiliriz?"*
+
+**Hüküm.** (1) `asc-gonderim-kapisi` → `main` fast-forward ve prod deploy ONAYLI
+(yapıldı: main=ba9b691; deploy test kapısında durdu, sunucuya dokunulmadı — devamda
+ilk iş). (2) YOL: basamaklar active + `STREAK_MILESTONES_ENABLED` + backfill `--yaz`
+ONAYLI. (3) "yaz" ×3: 22.1 göçü (deploy'la), 4.16 backfill, sinyal korpusu (canlı
+sinyali değiştirir — onaylı). (4) Omurga inişi (anatomi 13 kalem) "canlıya al" ONAYLI —
+iniş stratejisinin kapılarıyla (`docs/canliya-inis-stratejisi-gorsel-2026-09-10.md`),
+ayrı `inis/` dalında, cherry-pick. (5) "Unuttuğum bir şey varsa": 0g · 0j · 0l · F24
+stüdyo kalemleri önerilen seçenekle uygulanır; Apple/ASC eli isteyen (0n) ölçümle
+yeniden Reader'a gider. (6) ARA: kredi/bağlam için üretim hattı durduruldu, tek komutla
+devam; ara boyunca ajan yok, devamda önce solo işler.

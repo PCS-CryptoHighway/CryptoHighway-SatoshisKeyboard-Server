@@ -4,6 +4,24 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (69) · ARA — hiçbir şey yarım kalmadı; limit açılınca "devam" de
+
+**Nasıl durdum:** en çok kredi yakan şey içerik üretim hattıydı; onu durdurdum (78 üretim hazır, kalanlar tek komutla kaldığı
+yerden koşar, diskteki dosyalara dokunulmadı). Başka koşan iş yok.
+
+**Sunucu:** kodu ana dala aldım (senin onayınla) ama canlıya ALMADIM — yayın adımı "başka testler koşuyor" diye durdu ve sunucuya
+hiç dokunmadı; canlı hâlâ 7 Eylül sürümü, sağlam. Ön ölçümü aldım: yayın hiçbir pozisyonu tasfiye etmiyor (11 açık pozisyon, eşiği
+geçen 0). Devamda ilk iş bu yayın; ardından YOL (basamaklar + bayrak + geçmiş), sonra "yaz" dediğin üç kalem.
+
+**Telefon:** 362 duruyor; 363 kurulumu ve iOS gönderimi üretim hattı bitince (ajanların yarım dosyaları derlemeyi kırıyor).
+
+**Bir düzeltme:** "bende bekleyen her şeyi yaptım" dedin; Apple mağaza kataloğuna baktım — 13 ürün aynı, kervan için eşya ürünü
+(0n) henüz yok. Diğerleri (0g etkinlik devri, 0j relik kararı, 0l ses lisansı) senin cümlenle onaylı sayıp önerilen seçenekle
+uygulayacağım; yalnız 0n Apple'da ürün açılmadan yürümez.
+
+**Devam komutu:** "devam" yeter. Krediyi yavaşlatmak için önce tek başıma yapılacak işleri (yayın · yol · yaz) yaparım, ajanlı
+üretim hattını en sona bırakırım.
+
 ## 2026-09-10 (68) · Kervan rafı Apple'a takıldı (sende) · sinyal kütüphanesi hazır ama "yaz" dersen bugünkü sinyal değişir
 
 - **Kervan rafı:** dolduracak betik hazır ama Apple tarafında eşya başına ürün yok; oradaki 13 ürün Gold/paket/abonelik. Bir eşyayı
