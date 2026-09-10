@@ -549,6 +549,18 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - Hükümler: 24.1 · 24.5 · 24.8 · 24.2 PARK-ARAC · 17.3 ACIK (sıradaki alet) · CEVAPLAR (77). **⇒ T24:** kalem 10 (F21 kalanı, ajanlı, TEK TEK;
   önce iOS stash `1161b12e` geri — anatomi inişi aynı dosyalara dokundu, çakışma beklenir).
 
+### ①ah 🔵 KALEM 10 KOŞUYOR — F21 KALANI, SIRALI (2026-09-11 03:05)
+- **iOS WIP geri:** `git stash apply 1161b12e` (kalem 6 rafı) → 2 çakışma (Localizable.strings EN/TR, iki taraf eklenmişti)
+  iki taraf alınarak çözüldü; 165 dosya diskte, stash girdisi güvenlik için DURUYOR (drop edilmedi).
+- **İş akışı:** `~/.claude/jobs/a2aea522/tmp/f21-icerik-uretim-hatti-SIRALI.js` = orijinal betik, `pipeline(tekil,…)` yerine
+  `for` döngüsü (prompt/opts BİREBİR → önbellek: 6 hasat + 36 kanal + 20 üretim isabet). `resumeFromRunId: wf_95213b5b-0c5`.
+  Günlük ölçümü: üret 20 result + 10 failed (beyan-edilen-ceza · deneme-ve-dusus-defteri · durus-hafizasi · gun-defteri ·
+  kavsak-sinavi · kazanim-dolabi · kilit-anahtar-agi · koken-muhru · paralel-kulvar · sifirlanmayan-defter) · çürüt 60 failed ·
+  sentez failed → koşacak: 10 üretim + 60 çürütme + sentez, TEK TEK.
+- **Kesinti gelirse:** `TaskStop` (iş akışı) → dosyalar diskte kalır (commit'lenmez) → DURUM'a "⏸" → sonra aynı komutla
+  `resumeFromRunId` (tamamlananlar önbellekten). Kalem 6 rafı gerekirse `git stash push -u -m f21-wip-<tarih>` (bare stash YOK).
+- **Bitince:** her üretim için nöbet + build → commit (ContentPacks · guards · strings), sonra denetim akışı `wf_30d73781-aad`.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası
