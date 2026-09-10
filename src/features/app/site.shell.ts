@@ -149,6 +149,8 @@ const CSS = `
            font-size:13px; cursor:pointer; }
   button:disabled { opacity:.6; cursor:default; }
   .msg { margin-top:12px; font-size:13px; min-height:1.4em; }
+  .form-note { margin-top:8px; font-size:12px; opacity:.7; }
+  .form-note a { color:inherit; text-decoration:underline; }
   .msg.ok { color:var(--cyan); } .msg.fail { color:#ff7a6b; }
   h2 { margin-top:52px; font-size:13px; letter-spacing:3px; color:var(--muted); font-weight:700; }
   .room { margin-top:18px; padding-left:16px; border-left:2px solid var(--line); }

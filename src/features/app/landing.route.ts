@@ -54,6 +54,10 @@ const COPY = {
     ok: 'Check your inbox — verify your email to be counted.',
     verified: 'Verified — your seat is counted.',
     fail: 'That did not go through. Check the address and try again.',
+    // RIZA SATIRI (2026-09-10): oyuncu ne için adres verdiğini FORMDA okur —
+    // bir doğrulama, sonra yalnız kurucu/lansman iletisi; bülten yok. Politika §2.G.
+    formNote: 'One confirmation email, then only founder and launch news. No newsletter. See the',
+    formNoteLink: 'Privacy Policy',
     howHead: 'ONE GAME. THREE ROOMS.',
     how: [
       ['TRAIN', 'LFA — a tap-chain dōjō. Combos, drops, rank. Focus is earned, never bought.'],
@@ -90,6 +94,8 @@ const COPY = {
     ok: 'Gelen kutuna bak — sayılmak için e-postanı doğrula.',
     verified: 'Doğrulandı — koltuğun sayıldı.',
     fail: 'Gönderilemedi. Adresi kontrol edip yeniden dene.',
+    formNote: 'Bir doğrulama e-postası, sonra yalnız kurucu ve lansman haberi. Bülten yok. Bkz.',
+    formNoteLink: 'Gizlilik Politikası',
     howHead: 'TEK OYUN. ÜÇ ODA.',
     how: [
       ['ANTRENMAN', 'LFA — bir tap-chain dōjō’su. Combo, drop, sıralama. Odak kazanılır, asla satın alınmaz.'],
@@ -151,6 +157,7 @@ function render(lang: 'en' | 'tr'): string {
              autocomplete="email" inputmode="email" aria-label="email">
       <button type="submit" id="cta">${c.cta}</button>
     </form>
+    <p class="form-note">${c.formNote} <a href="${lang === 'tr' ? '/privacy?lang=tr' : '/privacy'}">${c.formNoteLink}</a>.</p>
     <div class="msg" id="msg" role="status"></div>
   </div>
 
@@ -236,3 +243,5 @@ router.get('/', (req: Request, res: Response) => {
 });
 
 export default router;
+// Nöbet için (tests/app/kurucu-listesi-riza.test.ts): HTML üretimi saf fonksiyondur, dışarı verilir.
+export { render as renderLanding };

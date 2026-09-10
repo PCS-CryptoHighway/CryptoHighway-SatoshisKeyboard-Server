@@ -1,0 +1,9 @@
+M0 (temiz)                                       exit=0  fail=0 pass=8 total=8
+✅ MR1 · WS 'no client for' yeniden info              exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR2 · EN §2.G 'newsletter' silinir                 exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR3 · landing form-note kalkar                     exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR4 · POLICY_VERSION 4 → 3                         exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ MR5 · TR geri çekme cümlesi silinir                exit=1 (beklenen ≠0) fail=1 pass=7 total=8
+✅ KONTROL · wssOnline yorumu değişir                 exit=0 (beklenen 0) fail=0 pass=8 total=8
+
+GERİ → M0 exit=0 · üç dosya bire bir: True

@@ -823,7 +823,11 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
     await subscriber.subscribe(PCS_UPDATE_CHANNEL, message => {
       try {
-        logger.info(`WS Redis pcs:update received, clients=${clients.size}`);
+        // GÜRÜLTÜ (2026-09-10 prod ölçümü): 18 dakikada 11.654 satırın 11.292'si (%97) bu üç
+        // pcs:update satırıydı; 6 HTTP satırı aralarında görünmez oldu ve 'istek yolu
+        // loglanmıyor' diye YANLIŞ okundu. Her fiyat tikinde bir satır bilgi değil yüktür;
+        // seviye DEBUG (prod LOG_LEVEL=info → basılmaz). Nöbet: tests/sockets/ws-log-gurultusu.test.ts
+        logger.debug(`WS Redis pcs:update received, clients=${clients.size}`);
         const evt = JSON.parse(message) as PubSubEvent<{
           positionId: string;
           userId: string;
@@ -833,17 +837,17 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
 
         const clientInfo = clients.get(evt.payload.userId);
         if (!clientInfo) {
-          logger.info(`WS pcs:update - no client for ${evt.payload.userId}`);
+          logger.debug(`WS pcs:update - no client for ${evt.payload.userId}`);
           return;
         }
 
         const { ws } = clientInfo;
         if (ws.readyState !== WebSocket.OPEN) {
-          logger.info(`WS pcs:update - ws not open for ${evt.payload.userId}`);
+          logger.debug(`WS pcs:update - ws not open for ${evt.payload.userId}`);
           return;
         }
         if (!ws.subscriptions?.has('pcs')) {
-          logger.info(`WS pcs:update - no pcs sub for ${evt.payload.userId}, subs=${JSON.stringify([...(ws.subscriptions ?? [])])}`);
+          logger.debug(`WS pcs:update - no pcs sub for ${evt.payload.userId}, subs=${JSON.stringify([...(ws.subscriptions ?? [])])}`);
           return;
         }
         if (
@@ -851,7 +855,7 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
           ws.watchPositions.size > 0 &&
           !ws.watchPositions.has(evt.payload.positionId)
         ) {
-          logger.info(`WS pcs:update - position ${evt.payload.positionId} not watched`);
+          logger.debug(`WS pcs:update - position ${evt.payload.positionId} not watched`);
           return;
         }
 

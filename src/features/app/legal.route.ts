@@ -86,10 +86,13 @@ const LAST_UPDATED = '2026-09-10';
 // v3 (2026-09-05, F20 · 20.17): MetricKit çöküşünde kendi ikilimizin ≤5 sayısal kod
 // ofseti eklendi (sembol/dosya/sistem çerçevesi yok) — yeni bir tanı verisi sınıfı =
 // materyal değişiklik; istemci yeniden-onay perdesini gösterir.
-export const POLICY_VERSION = 3;
+// 2026-09-10 · v4 — §2.G kurucu ön kayıt listesi açıklandı (toplanan veri ·
+// amaç · rıza · saklama). Yeni bir veri kategorisinin açıklanması MATERYAL:
+// istemci bildirimi devreye girer. (motor:eposta-riza-ve-gdpr-borcu)
+export const POLICY_VERSION = 4;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '119a7b0b7826008f';
+export const POLICY_CONTENT_HASH = 'd6acad147093d149';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -142,6 +145,12 @@ F. Anonymous diagnostics, first-session measurement, and app stability
 • None of these records carry an account identifier and none are linked to you. They never contain your email address, password, name, verification code, in-game balance, purchase amount, or any text returned by the server.
 • They include a random installation identifier generated on your device and deleted when you delete the App. It is not an advertising identifier and not a hardware device identifier.
 • Purpose: so that a sign-up which fails on your phone is visible to us and can be fixed, and so we can see where a new player gets stuck in their first session. These records are sent only to our own servers.
+
+G. Founder pre-registration list (website form)
+• If you enter your email address in the founder pre-registration form on our website, we store that address, the time you confirmed it, and the channel the page was opened from (for example "social" or "direct"), so that your founder seat can be counted on the server.
+• The address is used only for this: one confirmation email, and then messages about the founder seat and the launch itself. We do not use it for newsletters, promotions, or any other purpose, and we never sell or share it.
+• Your confirmation of the email (clicking the link we send) is your consent. You may withdraw it at any time by writing to the contact address below; we then delete the record. Records that are never confirmed expire on their own.
+• The list is kept until the founder benefit has been delivered at launch, or until you ask us to delete your record — whichever comes first.
 
 We do not collect precise location, contacts, photos, or health data, and we do not use third-party advertising or tracking SDKs.`,
   },
@@ -285,6 +294,12 @@ F. Anonim Tanı Kayıtları, İlk Oturum Ölçümü ve Uygulama Kararlılığı
 • Bu kayıtların hiçbiri hesap kimliği taşımaz ve hiçbiri size bağlanmaz. E-posta adresinizi, şifrenizi, adınızı, doğrulama kodunuzu, oyun-içi bakiyenizi, satın alma tutarınızı ya da sunucudan gelen metni asla içermez.
 • İçlerinde cihazınızda üretilen ve uygulamayı sildiğinizde kaybolan rastgele bir kurulum kimliği bulunur. Reklam kimliği değildir, donanım cihaz kimliği değildir.
 • Amacı: telefonunuzda başarısız olan bir kaydın bizim tarafımızdan görülebilmesi ve düzeltilebilmesi; ayrıca yeni bir oyuncunun ilk oturumda nerede takıldığını görebilmemiz. Bu kayıtlar yalnızca kendi sunucularımıza gönderilir.
+
+G. Kurucu ön kayıt listesi (web sitesi formu)
+• Web sitemizdeki kurucu ön kayıt formuna e-posta adresinizi yazarsanız, kurucu koltuğunuzun sunucuda sayılabilmesi için o adresi, adresi doğruladığınız anı ve sayfanın hangi kanaldan açıldığını (örneğin "social" ya da "direct") saklarız.
+• Adres yalnızca şunun için kullanılır: bir doğrulama e-postası ve ardından kurucu koltuğu ile lansmanın kendisine ilişkin iletiler. Bülten, tanıtım ya da başka hiçbir amaçla kullanmayız; asla satmayız, paylaşmayız.
+• E-postayı doğrulamanız (gönderdiğimiz bağlantıya tıklamanız) rızanızdır. Rızanızı istediğiniz an aşağıdaki iletişim adresine yazarak geri çekebilirsiniz; kaydı sileriz. Hiç doğrulanmayan kayıtlar kendiliğinden sona erer.
+• Liste, kurucu hakkı lansmanda teslim edilene ya da siz kaydınızın silinmesini isteyene kadar tutulur — hangisi önce gelirse.
 
 Kesin konum, rehber, fotoğraf veya sağlık verisi toplamayız ve üçüncü taraf reklam/izleme SDK'ları kullanmayız.`,
   },
