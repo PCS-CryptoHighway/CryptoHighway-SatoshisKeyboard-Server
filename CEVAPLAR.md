@@ -35,6 +35,10 @@
   kalıplar oyunda YOK — ölçüldü; artık üç nöbet bunların bir copy turuyla geri gelmesini engelliyor. Zihin puanı P1X'in yanında
   hiçbir yerde "$" yok; "$" yalnız fiyat gösteren 13 dosyada, gerekçeli listeyle.
 
+- **Beş uyum kuralı daha kapıya bağlandı:** "Powered by Binance" yazılmıyor (yalnız atıf + "bağlantımız yok" beyanı), grafik
+  ekranlarında SIMULATED filigranı ve alt uyarı duruyor, giriş kapısında borsa logosu/finansal ürün vaadi yok, durdurulan mağaza
+  cümlesi geri gelmedi, Terminal vitrini gün-sayısıyla seçiyor (rastgele/kıtlık yok). Hepsi ölçüldü, hepsi tek nöbette çivili.
+
 ### SENDE bekleyen — değişmedi
 0c telefonu uyandır (361 kurulacak, push bekliyor; üstüne bugünkü iki VoiceOver düzeltmesi de bindi) · 0m YOL'u aç · 0i sunucuyu canlıya al (politika v4 + log düzeltmesi o deploy'la iner).
 

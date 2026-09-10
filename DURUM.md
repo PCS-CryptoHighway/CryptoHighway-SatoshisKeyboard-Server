@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **662 hüküm · 258 nöbet · 18/18 kapı — 🟢 GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **667 hüküm · 259 nöbet · 18/18 kapı — 🟢 GEREK uyum beşlisi (0056-0062: Binance atfı · grafik uyarısı · giriş kapısı · mağaza cümlesi · vitrin) tek nöbette çivili · GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -366,6 +366,13 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Dolar işareti** (`dolar_isareti_guard.py` + `dolar_isareti_allow.txt`, 0055): P1X yanında `$` 0; `"$` taşıyan 12 kod dosyası
   hepsi fiyat/kotasyon (43 literalin çoğu YORUMDU — ham sayı yanılttı); liste yalnız daralır. MD1-MD4.
 - Oyuncu koduna dokunulmadı; iOS commit atölye (build borcu doğurmaz). Anayasa kayıtları "YOK (denetim 08-25) — kapı yazıldı".
+
+### ①t ANAYASA UYUM BEŞLİSİ (GEREK-0056 · 0058 · 0059 · 0061 · 0062) — beşi tutuyordu, beşi yorumla korunuyordu → tek nöbet
+- `uyum_yuzeyleri_guard.py`: Y1 Binance atfı ('Powered by' 0 · `auth.footer.marketData` kanonik · yedek uyarıda bağlantısızlık) ·
+  Y2 CryptoView/ProView/CoinDetailView filigran+footer, Market/PnlAnalysis footer · Y3 View/Auth Image adları markasız, finansal
+  vaat 0 · Y4 'Nothing is bought / isn't earned' üç yüzeyde 0 (hata mesajı anahtarı adıyla muaf) · Y5 vitrin `ordinality(.day)`,
+  random 0. MU1-MU5 kırmızı. Oyuncu koduna dokunulmadı; iOS commit atölye.
+- Anayasa kayıtları "YOK (denetim 08-25) — kapı yazıldı, terfi yeniden denetimle" (kapi_tanimi 92 sabit).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
