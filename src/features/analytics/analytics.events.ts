@@ -108,6 +108,10 @@ const OYUN = [
   'fightarena_bout_start',
   'fightarena_bout_finish',
   'fightarena_stance_equipped',
+  // 2026-09-10 — istemci bu olayı YAZIYORDU, defter onu TANIMIYORDU: beyaz
+  // liste 400'e düşürüyor ve olay hiç kaydedilmiyordu. Sessiz kayıp; iOS'un
+  // `olay_taksonomi_guard`ı yakaladı. Kayıt, kaydın kendisinden sonra geldi.
+  'fightarena_ladder_advance',
 ] as const;
 
 /** İlk oturum · izin istemi (auth SONRASI kanal). */
