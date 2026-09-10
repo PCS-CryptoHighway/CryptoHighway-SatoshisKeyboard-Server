@@ -34,7 +34,7 @@
 
 ## ⟶ SONRAKİ ADIM (2026-09-10 · **690 hüküm · 261 nöbet · 18/18 kapı — 🟢 F21 ÜRETİM HATTI YENİDEN KOŞUYOR (Reader: "error yazanları aktifleştir"; üret 65 sonuç (hasat+kanal+üretim) ✓ · 12+ hata (yeniden) · 18 koşuyor) · PARK DALGASI 1-2 İNDİ (PK-gorsel-18 · 26.6 · TALEP-56 aleti · 11.2 site D1+D5 · 22.1/4.16/1.11 "yaz"a hazır · GEREK 0076-0084 kapılı) · 🔴 TABAN ALINDI ve KIRMIZI (build 360: min 107 · hitch ORT 14,5 ms/s; kapı 110/5) → sıra BLOK A performans · T22: PARK KUYRUĞU İŞ LİSTESİ (Reader: "park halindeki her şeyi implement et") · TestFlight 362 yüklendi 22:55 (TALEP-57 sırası tam) · 0c KAPANDI (telefon uyandı → 362 kuruldu → iOS push açık, rev-list 0) · 🟢 GEREK gizlilik/SDK beşlisi (0067-0073: SDK beyaz listesi · FirebaseAnalytics linksiz · manifest+cihaz modeli · seri no · ray↔iniş paritesi) 1 iOS nöbeti + 1 sunucu testi · GEREK uyum beşlisi (0056-0062: Binance atfı · grafik uyarısı · giriş kapısı · mağaza cümlesi · vitrin) tek nöbette çivili · GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
-**SONRAKİ ADIM (2026-09-11 · T24 tek tek):** `SIRA-PLANI.md` §7 — omurga inişi (`inis/anatomi-1` ← `b315862b..feat/ev-ekrani` 18 cherry-pick, SPEC birebir, çakışmada canlı kurallar; nöbet + sim-probe + telefon + merge --no-ff + push). Kalem 1 🟢 ①z · 2 🟢 ①aa · 3 🟡 ①ab (YAZ komutu Reader'da) · 4 🟢 ①ac · 5 🟡 ①ad (.env komutu Reader'da) · 6 🟢 ①ae. Motor turu (`sirada.py`) kalem 11'de.
+**SONRAKİ ADIM (2026-09-11 · T24 tek tek):** `SIRA-PLANI.md` §8 — görsel kademe 1-4 (K28 v3: Yama 1 PulseKit his kutusu · ONE LANGUAGE dalga 1/2 · THE GATE · Yama 2); ön koşul perf tabanı (KIRMIZI ölçüldü → her kademe önce/sonra HUD kanıtıyla). Kalem 1 🟢 ①z · 2 🟢 ①aa · 3 🟡 ①ab · 4 🟢 ①ac · 5 🟡 ①ad · 6 🟢 ①ae · 7 🟢 ①af. Motor turu (`sirada.py`) kalem 11'de.
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
 
 İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
@@ -517,6 +517,24 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   commit `b3853c61` · push `04d6e658..b3853c61` · rev-list 0. TestFlight 363 yükleme arka planda (teslim-log ayrı commit).
 - Hüküm `motor:ios-push-telefon-borcu-2026-09-09` YAPILDI (yeni motor kalemi AÇILMADI, tavan 58) · CEVAPLAR (75).
   **⇒ T24:** kalem 7 (omurga inişi — `inis/anatomi-1`, 18 cherry-pick).
+
+### ①af 🟢 KALEM 7 KAPANDI — OMURGA İNİŞİ CANLIDA (2026-09-11 02:45, SIRA-PLANI §7)
+- **İniş:** `inis/anatomi-1` ← `feat/ev-ekrani` 18 commit sırayla cherry-pick (14 kod + 1 test-doc indi; 3 salt-doc
+  atlandı: 5c0771cf · 28f78f22 · cf689b2c — canlı defter geri yazılmaz). Çakışma çözümü CANLI lehine: strings iki taraf ·
+  c8 mandalı canlı · pbxproj canlı (anatomi dalının test-uygulaması kimliği 'CH Anatomi' · .anatomi bundle · kişisel takım ·
+  StoreKit sökümü · push/SIWA'sız Anatomi entitlements İNMEDİ) · MainTabView omegatsu ÖNEK kuralı + yuzeyYaz.
+- **Canlı kurallar (7 nöbet kırmızıydı → 0):** Reduce Motion ×4 honest · Dynamic Type `Font.interOlcekli` ×22 (sabit punto
+  2484 = taban) · dmSans 0 · VİTRİN `.tag(.activity)` kayıtlı (L2 nöbeti kapalılığı bayraktan değil KAYITTAN okur; TALEP-50
+  çivisi `showActivityTab=false` durur — çubuk düğmesi yok, çubuk zaten çizilmiyor) · a11y.esc.hint taahhüt dili · gizli jest
+  tabanı 0→1 (SPEC §2.5 tek izinli jest indi) · UITests bundle .uitests · testflight.sh 0d test kimliğini saymaz.
+- **Kanıt:** 260 nöbet KIRMIZI YOK · device-deploy 364 BUILD SUCCEEDED, telefonda 364 (97d15c11) · merge `7248457c` --no-ff,
+  push 0 · `inis/anatomi-1` uzakta · haritaya 3 yüzey halkasıyla girdi (EVView·HalkaBar·EscMedallion; 144 yüzey, 11 halkalı).
+  TestFlight 364: arşiv+yükleme arka planda (0d kapısı düzeltildi; teslim-log ayrı commit).
+- **Ölçülen hükümler (plan '13 YAPILDI' demişti — ölçüm 9 YAPILDI · 7 ACIK):** 7.2 EV ✓ · 7.4 TERMINAL ✓ · 7.6 PRO ✓ ·
+  7.7 TEK TUŞ ✓ · 7.8 ÇEKMECE ✓ · 7.9 BİLDİRİM ✓ · 7.10 VİTRİN ✓ · 7.15 TÖREN ✓ · 7.18 iniş ✓ | 7.3 kart BÜYÜME yok
+  (tuş var) · 7.5 MARKET doğrudan giriş 7 · 7.11 TME şeridi yok · 7.12 streak pili yok · 7.13 Terminal adları · 7.14 ODA
+  segmentleri · 7.21 cihazda parmak testi. Hepsi deftere ölçümle yazıldı; yeniden tasarım yok.
+- **⇒ T24:** kalem 8 (görsel kademe 1-4 — K28 v3; kademe 0 perf tabanı ölçüldü: KIRMIZI, efekt inmez → ölçüm-önce/sonra kapısı).
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

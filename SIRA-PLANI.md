@@ -129,6 +129,10 @@ Bitmiş kalem = DURUM başlığında 🟢 + defterde YAPILDI hükmü. Kuşkuda h
   feat/simulated-framing-compliance && git merge --no-ff inis/anatomi-1` → push. Perf: "sonra" =
   otomatik `perf_sample` (`tools/prod-yaz/perf-ornek-oku.js`), kötüleşme → geri al.
 - **Kayıt:** 13 hüküm YAPILDI (commit + nöbet adıyla) · `yuzeyler.json` halka kayıtları.
+- **🟢 2026-09-11 02:45 — YAPILDI (ölçümle):** merge `7248457c`, 364 telefonda, 260 nöbet yeşil, 3 yüzey halkalı kayıtlı.
+  Hükümler ÖLÇÜLDÜ: 9 YAPILDI (7.2 · 7.4 · 7.6 · 7.7 · 7.8 · 7.9 · 7.10 · 7.15 · 7.18) · 7 ACIK (7.3 kart büyüme · 7.5 doğrudan
+  MARKET 7 · 7.11 TME şeridi · 7.12 streak pili · 7.13/7.14 segment adları · 7.21 cihaz parmak testi). Plan '13 YAPILDI' demişti;
+  18 commit bunları KODLAMAMIŞTI — yeniden tasarım yapılmadı, açık kalanlar ölçümle deftere yazıldı.
 
 ## 8 · GÖRSEL KADEME 1-4 (stüdyo hattı `feat/gorsel-deneyim`)
 - Kademe başına `inis/gorsel-<n>` dalı, cherry-pick, kapılar strateji §3 (K27: JuiceEngine YOK ·

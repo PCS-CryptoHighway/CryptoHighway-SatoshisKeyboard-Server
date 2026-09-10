@@ -4,6 +4,27 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (76) · OMURGA İNDİ — ana ekran anatomisi telefonda (364) (sıralı planın 7. kalemi)
+
+**Ne oldu:** Anatomi dalındaki 18 commit'i canlı dala tek tek taşıdım (yeniden tasarım yok). Çakışan yerlerde canlı
+kazandı: anatomi dalının deneme-uygulaması kimliği (ayrı isim, ayrı paket, kişisel takım, bildirim/Apple girişi
+yetkisi olmayan imza, StoreKit sökümü) İNMEDİ — canlı kimlik ve yetkiler duruyor. İnen kod canlı kurallara çarptı
+(7 nöbet kırmızı): erişilebilirlik hareket kapısı, büyük metin ayarı, ölü font, kapalı sekmeye rota, kilit dili,
+gizli jest bütçesi — hepsini inen kodda düzelttim, kapıları gevşetmedim. 260 nöbet yeşil, 364 telefonunda, TestFlight'a
+yükleme koşuyor.
+
+**Telefonda ne var:** uygulama EV'de açılır (kimlik şeridi: avatar → çekmece, unvan, zil; oda kartı → ENTER THE ROOM);
+altta tek tuş: bas → EV, EV'de bas → VİTRİN, basılı tut → dōjōda kal; ODA/TERMINAL/MARKET'in tepesinde halka barı
+(◂ üst · segment · alt ▸); sekme çubuğu yok. LFA mekaniğine dokunulmadı.
+
+**Dürüst sayım:** planda "13 hüküm yapıldı" yazmıştım; ölçtüm: 9 yapıldı, 7 açık (kart büyüyerek odaya dönüşme yok —
+tuş var; MARKET'e 7 doğrudan giriş hâlâ var; EV'de TME şeridi ve streak pili yok; Terminal/ODA segment adları SPEC'le
+hizasız; oda giriş penceresi cihazda yeniden ölçülmedi). Açık olanlar deftere ölçümle yazıldı; 18 commit onları
+kodlamamıştı, ben de icat etmedim.
+
+**Şimdi:** 8. kalem — görsel kademeler (PulseKit his kutusu vb.). Ön koşul perf tabanı: telefondaki ölçüm KIRMIZI
+(107 fps, hitch 14,5 ms/s) — her efekt önce/sonra HUD kanıtıyla iner, yoksa inmez.
+
 ## 2026-09-11 (75) · TELEFONDA 363 · iOS GÖNDERİMİ AÇILDI (sıralı planın 6. kalemi)
 
 **Ne oldu:** Ajanların yarım bıraktığı 209 dosyayı güvenli bir rafa kaldırdım (silinmedi, tek komutla geri gelir;
