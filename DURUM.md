@@ -32,7 +32,7 @@
 
 ---
 
-## ⟶ SONRAKİ ADIM (2026-09-10 · **628 hüküm · 251 nöbet · 18/18 kapı — 🟢 F02 demeti 5/5 ölçüldü (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
+## ⟶ SONRAKİ ADIM (2026-09-10 · **629 hüküm · 251 nöbet · 18/18 kapı — 🟢 F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
 (motor turu; F05 TME V5 11/11 ÖLÇÜLDÜ-BAYAT (T11 adlandırma satırı: ilk-hareket damgası yok, uydurulmadı) → kilit F04/F02/F25'e geçer; F21 üçlüsü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın DÖRT tek-cümlelik hareketi: FPS sayacı · runbook 0g · runbook 0h · **runbook 0i (sunucuyu canlıya al — ayar satırı ölçümü buna bağlı)** + bir bayrak sorusu: `PHOTON_ENABLED` canlıda KAPALI bulundu, sen mi kapattın?)
@@ -290,7 +290,8 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **2.6 ("Chain" çift-yazım):** nöbet + sözlük. `zincir_yazim_guard.py` (TR'de İngilizce chain 0 · tanım 2 anahtar iki dilde ·
   tap-chain 0 · VAKUM EN<20) MZ1-MZ4 kırmızı; `glossary_lfa.md` "Chain / Zincir" maddesi (birim · `TETSU_CHAIN` · pazarlama
   "tap-chain"). iOS b556e444 (atölye — build borcu doğurmaz).
-- F02 kalanı: 2.4 (Daily Challenge metni) · 2.5 (HXP tablosu sunucudan) — sıradaki demet.
+- **2.4 (Daily Challenge metni):** BAYAT — iki depoda gerçeğe çekilmiş ve KAPILI (sunucu `modifier-durustlugu.test.ts` 08-21 · iOS
+  `daily_metin_durustlugu_guard.py` İÇ-B4 09-04); EN 18 = TR 18, ikisi de yeşil. **F02 FAZ KİLİDİ AÇILDI (8/8).**
 
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple

@@ -20,6 +20,7 @@
 - **Kilitli nesnelerin "nereden gelir" cümlesi:** zaten var ve doğru — her kilitli nesne LFA'da düşebilir, Terminal'de alınabilir
   (sunucu düşüşü tüm katalogdan rastgele seçiyor). Nesne başına 26 kopya yazmak gürültü olurdu.
 - **Sezon 2 ödül rayı:** canlıda dolu — 100 kademenin 32'sinde eşya var (Sezon 1'de 9'du); Sezon 3 hazır (37).
+- **Günlük görev metni:** zaten gerçeğe çekilmiş ve iki depoda kapılı (Ağustos/Eylül) — bugün ekleyecek kod yok.
 - **"Chain" kelimesi:** üç anlamda dolaşıyordu (mekanik zincir · Tetsu'nun zincir reliki · pazarlama "tap-chain"). Oyun-içi
   tanım zaten iki dilde vardı; artık bir nöbet Türkçe metne İngilizce "chain" sızmasını ve pazarlama biçiminin oyuna girmesini
   engelliyor; sözlüğe madde yazıldı.
