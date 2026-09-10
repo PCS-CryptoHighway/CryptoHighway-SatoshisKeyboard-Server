@@ -84,6 +84,9 @@ Bitmiş kalem = DURUM başlığında 🟢 + defterde YAPILDI hükmü. Kuşkuda h
   = `uret-mission-korpusu.ts` 385-420 `yaz()` birebir (mission.upsert · missionAsset upsert +
   deleteMany · contentTranslation upsert; `varlikKimligi` uuid v5 aynı) → `ssh … node - < mission-yaz.js`.
 - **Kanıt/kayıt:** yazılan 42 · hüküm `motor:mission-sinyal-korpusu` YAPILDI.
+- **🟡 2026-09-11 01:45 — DURUM:** alet hazır, canlı KURU okundu (Mission 1 · korpus 0 · TR 0); YAZ komutu Claude Code
+  izin sınıflandırıcısınca reddedildi (dolanılmadı). Reader `!` ile koşar (komut DURUM ①ab / CEVAPLAR 72), sonra
+  hüküm YAPILDI'ya çevrilir. T24 gereği kalem 4'e geçildi; bu kalem Reader'ın komutuyla kapanır.
 
 ## 4 · 0j RELİK = "çıkar"
 - `src/features/lfa/lfa.drop.ts resolveTieredDrop`: havuzdan `BUSHIDO_|TEMPEST_|TETSU_`
@@ -96,6 +99,9 @@ Bitmiş kalem = DURUM başlığında 🟢 + defterde YAPILDI hükmü. Kuşkuda h
   ile önce var mı bak; YAZ: `sed -i` ile ekle/değiştir, değeri ekrana basma) → `pm2 reload all`
   → ilk :50 sonrası salt-okur: `LiveEvent` 3 SCHEDULED satır, log `cron:events.rotation dogan: 3`.
 - Kayıt: hüküm `indeks:9.2/9.3/9.4` + `indeks:0g` YAPILDI · runbook 0g "AÇILDI (T23)".
+- **🟡 2026-09-11 02:10 — DURUM:** kod canlıda, anahtar canlı .env'de YOK (ölçüldü); yazım komutu Claude Code izin
+  sınıflandırıcısınca reddedildi (dolanılmadı). Reader `!` ile koşar (DURUM ①ad / CEVAPLAR 74); ilk :50 sonrası
+  `tools/prod-yaz/etkinlik-oku.js` ile doğrulanır, sonra hükümler YAPILDI. T24 gereği kalem 6'ya geçildi.
 
 ## 6 · iOS AĞACINI TEMİZLE · 363 TELEFON · PUSH
 - **Durum:** 3 yerel commit (c38de3ea · 27f80993 · 895e0276) + F21 WIP (165 dosya).

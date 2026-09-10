@@ -4,6 +4,27 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (74) · ETKİNLİK DEVRİ — kod canlıda, açan tek satır SENDE (izin duvarı, ikinci kez)
+
+**Ne oldu:** Hafta sonu etkinliklerini yeniden açan iş canlıda her saat :50'de koşuyor ve "kapalıyım" diye
+log düşüyor; onu açan şey canlı sunucudaki ayar dosyasına tek satır (`EVENT_ROTATION_ENABLED=true`) + süreçleri
+tazelemek. Bu komutu da Claude Code'un izin bekçisi geçirmedi (korpus yazımı gibi). Dolanmadım.
+
+**Senden tek şey:** sohbete `!` ile şu satırı yaz (yedeği kendi alır, değer basmaz, `1` yazıp süreç tablosunu gösterir):
+
+```
+! ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && cp .env .env.bak-2026-09-11-0g && printf "\nEVENT_ROTATION_ENABLED=true\n" >> .env && grep -c "^EVENT_ROTATION_ENABLED=true$" .env && pm2 reload all --update-env'
+```
+
+Sonraki :50'de üç etkinlik (LFA GRAND PRIX · TRADING CUP · 2X HP XP) hafta sonu penceresine kopyalanır; ben
+salt-okur sayımla doğrular, defteri "yapıldı"ya çeviririm. İki bekleyen komut var artık (korpus 72 + bu); ikisini
+de peş peşe koşabilirsin.
+
+**Kalıcı çözüm:** Claude Code ayarlarına "ssh … api.cryptohighway.app" komutları için izin kuralı eklersen bundan
+sonraki canlı yazımları ben koşarım; kural eklemezsen her seferinde böyle tek komut yazarım.
+
+**Şimdi:** 6. kalem — telefona 363 (park dalgası + para yüzeyleri), iOS gönderimi.
+
 ## 2026-09-11 (73) · RELİKLER DROP HAVUZUNDAN ÇIKTI (sıralı planın 4. kalemi, senin "çıkar" onayın)
 
 **Ne oldu:** LFA'da düşen rastgele eşya artık doktrin reliklerinden (Bushido/Tempest/Tetsu) seçilmiyor; kimlik
