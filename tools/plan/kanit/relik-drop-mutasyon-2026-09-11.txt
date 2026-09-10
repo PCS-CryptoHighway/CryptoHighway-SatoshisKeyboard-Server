@@ -1,0 +1,8 @@
+M0 (temiz)                                       exit=0  fail=0 pass=5 total=5
+✅ MR1 · NOT süzgeci sökülür                          exit=1 (beklenen ≠0) fail=3 pass=2 total=5
+✅ MR2 · önek listesinden TETSU_ düşer                exit=1 (beklenen ≠0) fail=2 pass=3 total=5
+✅ MR3 · resolveTieredDrop havuzu atlar (ham findMany) exit=1 (beklenen ≠0) fail=1 pass=4 total=5
+✅ KONTROL · relik önekini anan YORUM eklenir         exit=0 (beklenen 0) fail=0 pass=5 total=5
+
+GERİ → M0 exit=0 · dosya bire bir: True
+MUT_EXIT=0

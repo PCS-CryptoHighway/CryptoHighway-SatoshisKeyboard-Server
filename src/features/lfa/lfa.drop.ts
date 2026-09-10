@@ -1,3 +1,4 @@
+import { Prisma } from "@prisma/client";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { kazanimIziniYukselt } from "../user/item/kazanim.db";
@@ -16,6 +17,34 @@ const TIER_LEVEL_MAP: Record<string, number> = {
 
 /** Basic tier consumable item codes (Gold & Scrolls) */
 const BASIC_CONSUMABLE_CODES = ['GOLD', 'REFINEMENT_BOOST_SCROLL', 'REFINEMENT_COPY_SCROLL'];
+
+/**
+ * DOKTRİN RELİKLERİ LFA DROP HAVUZUNDA DEĞİLDİR — R2 "çıkar" (T23 · 2026-09-11 · READER_RUNBOOK 0j).
+ *
+ * Ölçüm (prod, 2026-09-10): havuzdaki 39 eşyanın 15'i doktrin reliğiydi (%38). Kimlik nesnesi
+ * drop olarak düşüyor ve düştüğü an Gold'a satılabiliyordu — "yaldız oyunda kazanılır, asla
+ * satın alınmaz" cümlesi yalan kalıyordu. Relik KAZANILIR (etkinlik/rütbe), rastgele düşmez.
+ *
+ * ⚠ LFA MEKANİĞİNE SIFIR TEMAS: tier/oran/level/quantum değişmedi; yalnız havuzun ÜYELİĞİ.
+ * ⚠ SAHİPLİK KORUNUR: bu süzgeç bir sorgu koşuludur; sahip olunan hiçbir eşyaya dokunmaz.
+ * Önekler Order sözlüğüyle birebir (BUSHIDO · TEMPEST · TETSU — bkz. OrderSalute.order).
+ */
+export const DOKTRIN_RELIK_ONEKLERI = ['BUSHIDO_', 'TEMPEST_', 'TETSU_'] as const;
+
+/** Kademeli (Primal/Ancient/Paragon/Normal) drop havuzunun koşulu — TEK KAYNAK (test + canlı sayım). */
+export function kademeliDropHavuzuKosulu(): Prisma.ItemWhereInput {
+    return {
+        status: 'ACTIVE',
+        consumable: false,
+        itemCode: { notIn: BASIC_CONSUMABLE_CODES },
+        NOT: DOKTRIN_RELIK_ONEKLERI.map(onek => ({ itemCode: { startsWith: onek } })),
+    };
+}
+
+/** Havuzun kendisi — `resolveTieredDrop` de buradan seçer, başka sorgu yok. */
+export async function kademeliDropHavuzu() {
+    return prisma.item.findMany({ where: kademeliDropHavuzuKosulu() });
+}
 
 /**
  * Drop awarded → ensure a TradePair (TechNetwork) exists with GOLD as quote.
@@ -141,14 +170,8 @@ async function resolveBasicDrop(userId: string): Promise<DropResult | null> {
  * Random non-consumable item from ALL game items, granted at the tier's base level.
  */
 async function resolveTieredDrop(userId: string, dropTier: string, level: number): Promise<DropResult | null> {
-    // Get all non-consumable, active items from the entire game
-    const items = await prisma.item.findMany({
-        where: { 
-            status: 'ACTIVE', 
-            consumable: false,
-            itemCode: { notIn: BASIC_CONSUMABLE_CODES },
-        },
-    });
+    // Havuz TEK KAYNAKTAN: ACTIVE + non-consumable, temel tüketilebilirler ve doktrin relikleri HARİÇ.
+    const items = await kademeliDropHavuzu();
 
     if (items.length === 0) {
         logger.warn(`No items found for tiered drop resolution (tier: ${dropTier})`);
