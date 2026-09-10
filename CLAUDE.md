@@ -4,8 +4,10 @@
 > 1. **`DURUM.md`** — nerede kaldık, sıradaki adım ne
 > 2. **`THE_NEW_READER.md`** — bu ustayla nasıl çalışılır, kararların içyüzü
 > 3. **`HUKUM-DEFTERI.md`** — YASAKLAR ve DOKUNULMAZLAR; yeni tura girmeden okunur
+> 4. **`SIRA-PLANI.md`** — VARSA sıralı yürütme planı (T23/T24): §0 durum sorgusunu koş,
+>    hangi kalemde olduğunu SAYIYLA bul, o kalemden TEK TEK devam et; yeniden tasarım YOK.
 >
-> Üçü okunmadan iş başlamaz. Sohbet RAM'dir ve silinir; bu dosyalar diskte kalır.
+> Dördü okunmadan iş başlamaz. Sohbet RAM'dir ve silinir; bu dosyalar diskte kalır.
 
 ---
 

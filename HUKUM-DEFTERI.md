@@ -620,3 +620,18 @@ ayrı `inis/` dalında, cherry-pick. (5) "Unuttuğum bir şey varsa": 0g · 0j �
 stüdyo kalemleri önerilen seçenekle uygulanır; Apple/ASC eli isteyen (0n) ölçümle
 yeniden Reader'a gider. (6) ARA: kredi/bağlam için üretim hattı durduruldu, tek komutla
 devam; ara boyunca ajan yok, devamda önce solo işler.
+
+## T24 — TEK TEK: BİRİ BİTMEDEN ÖTEKİNE BAŞLANMAZ (2026-09-11 01:15)
+
+> **Reader'ın kendi cümlesi (parafraz yok):**
+> *"tek tek ilerletsen biri tamamlaninca digerine baslasak boylece sirayla hepsini
+> tamamlasak nasil olur?"*
+
+**Hüküm.** Çalışma biçimi SIRALIDIR: bir kalem açılır, bitiş tanımına
+(kod + nöbet/test + mutasyon kanıtı + commit/push + defter hükmü + DURUM satırı)
+ulaşmadan ikinci kalem AÇILMAZ. Paralel ajan fan-out'u yalnız Reader ayrıca
+isterse. Gerekçe Reader'ın: kredi ve bağlam tasarrufu; hiçbir şeyin yarım
+kalmaması. Sıra (T23'ten): 1 yayın (0i) → 2 YOL (0m: basamak+bayrak+backfill)
+→ 3 sinyal korpusu "yaz" → 4 0j relik kararı → 5 0g etkinlik devri →
+6 iOS: F21 ajan dosyalarını topla+363 telefon+push → 7 omurga inişi (anatomi)
+→ 8 görsel kademe 1-4 → 9 F24 stüdyo kalemleri → 10 üretim hattı kalanı.
