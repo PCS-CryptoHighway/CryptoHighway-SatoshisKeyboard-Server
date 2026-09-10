@@ -413,6 +413,16 @@ model UserItem {
   masteryCount Int       @default(0)
   /// Eşik aşıldığında yaldız kalıcı olarak açılır (asla geri alınmaz).
   gildedAt     DateTime?
+  /// indeks:22.1 / BUSHIDŌ B1 (2026-09-10) — KOZMETİK VARYANT, oyuncu başına.
+  /// "AYNI ITM KODU, backend'de cosmetic-only varyant alanı… BASE GÖRÜNÜME
+  /// DÖNÜŞ SERBEST… mevcut `baseItemCode` eşlemesi üzerine TEK ALAN."
+  /// `Item`a değil `UserItem`a girer: varyant oyuncunun SEÇİMİDİR, eşyanın
+  /// özelliği değil (emsal: masteryCount/gildedAt — kozmetik-only, satın
+  /// alınamaz). NULLABLE ve `null` = base görünüm; varsayılan YOK, backfill
+  /// YOK — "dönüşe serbest" bir özellik değil TİPİN KENDİSİDİR.
+  /// 🔴 STAT YOLU KAPALI: bu alan hiçbir güç/çarpan/skor hesabına GİREMEZ
+  /// (pay-to-win yapısal imkânsız). Nöbet: tests/inventory/kozmetik-varyant-stat-kapisi.test.ts
+  cosmeticVariant String?
   createdAt    DateTime  @default(now())
 
   user                      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)

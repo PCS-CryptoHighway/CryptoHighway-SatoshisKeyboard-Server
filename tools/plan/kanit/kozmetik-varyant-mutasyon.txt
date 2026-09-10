@@ -1,0 +1,16 @@
+KOZMETİK VARYANT — STAT YOLU KAPALI · MUTASYON KARNESİ (indeks:22.1 · 2026-09-10 · dal asc-gonderim-kapisi)
+komut: python3 tools/plan/kanit/mutasyon_kozmetik_varyant.py
+test : npm run test:izole -- tests/inventory/kozmetik-varyant-stat-kapisi.test.ts --silent  (her adım taze izole yerel DB)
+hedef: prisma/schema.prisma · src/features/lfa/lfa.waterfall.ts (stat çapası) · src/features/user/item/identity-mastery.service.ts (izinsiz)
+
+M0 (temiz)                                       exit=0  fail=0 pass=10 total=10
+✅ MK1 · şema: String? → String @default("base")      exit=1 (beklenen ≠0) fail=2 pass=8 total=10
+✅ MK2 · şema: alan satırı silinir (VAKUM)            exit=1 (beklenen ≠0) fail=2 pass=8 total=10
+✅ MK3 · stat dosyası (lfa.waterfall) alanı okur      exit=1 (beklenen ≠0) fail=2 pass=8 total=10
+✅ MK4 · izinsiz dosya (identity-mastery) alanı okur  exit=1 (beklenen ≠0) fail=1 pass=9 total=10
+✅ MK5 · şema: alan Item modeline de eklenir          exit=1 (beklenen ≠0) fail=1 pass=9 total=10
+✅ KONTROL · stat dosyasına YORUM (alan adı anılır)   exit=0 (beklenen 0) fail=0 pass=10 total=10
+
+GERİ → M0 exit=0 · üç dosya bire bir: True
+
+SONUÇ: 5/5 mutasyon KIRMIZI · KONTROL YEŞİL · geri dönüş SHA bire bir.

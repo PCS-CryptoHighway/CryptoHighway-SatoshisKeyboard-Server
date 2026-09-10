@@ -1,0 +1,29 @@
+-- indeks:22.1 / BUSHIDŌ B1 — KOZMETİK VARYANT SÜTUNU (2026-09-10)
+--
+-- "AYNI ITM KODU, backend'de cosmetic-only varyant alanı… BASE GÖRÜNÜME DÖNÜŞ
+-- SERBEST… mevcut `baseItemCode` eşlemesi üzerine TEK ALAN."
+--
+-- NİYE `UserItem` (Item DEĞİL): varyant oyuncu başına bir SEÇİMDİR, eşyanın
+-- özelliği değil. Emsal aynı tabloda: masteryCount / gildedAt ("Kozmetik-only;
+-- SATIN ALINAMAZ").
+--
+-- NULLABLE · VARSAYILAN YOK · BACKFILL YOK: `NULL` = base görünüm. "Dönüşe
+-- serbest" şartı bir özellik değil TİPİN KENDİSİDİR — hiçbir satıra değer
+-- yazılmaz, mevcut oyuncular olduğu gibi base görünümde kalır.
+--
+-- STAT YOLU KAPALI: bu kolon hiçbir güç/çarpan/skor hesabına GİREMEZ
+-- (pay-to-win yapısal imkânsız). Nöbet:
+--   tests/inventory/kozmetik-varyant-stat-kapisi.test.ts (+ iOS kozmetik_stat_kapisi_guard.py)
+--
+-- IF NOT EXISTS: göç iki kez koşarsa düşmez (M-2 dersi, user_item_acquisition emsali).
+--
+-- ⚠ `prisma migrate dev --create-only` bu dosyaya İKİNCİ bir ifade de üretmişti:
+--   CREATE INDEX "idx_useritem_acquisition_earned" ON "UserItem"("userId","acquisition")
+--   O indeks 20260907170000_user_item_acquisition'da KISMİ (WHERE acquisition LIKE
+--   'EARNED%') olarak ZATEN var; Prisma kısmi indeksi modelleyemediği için her
+--   `migrate dev`de yeniden "eksik" görür (şema↔göç sürüklenmesi, bu kalemin dışı).
+--   Canlıda aynı adla ikinci CREATE INDEX "already exists" ile GÖÇÜ DÜŞÜRÜRDÜ —
+--   bu yüzden BURADAN ÇIKARILDI. Bu göç yalnız kolonu ekler.
+
+-- AlterTable
+ALTER TABLE "UserItem" ADD COLUMN IF NOT EXISTS "cosmeticVariant" TEXT;
