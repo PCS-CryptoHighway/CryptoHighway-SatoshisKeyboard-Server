@@ -32,6 +32,41 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-10 · **500 hüküm · 236 nöbet · 17/17 kapı — 🟢 BORU BAĞLANDI (348 telefonda) · ölü temizleyici söküldü · zar karnesi TAM · sahipsiz 23→0**)
+
+**SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`
+(motor turu; kilit F21 — kalan üçü ajan koşusuna bağlı, 05:00 sonrası; Reader'ın tek hareketi FPS sayacı)
+
+İki depo da itildi ve ölçüldü: iOS `1348ca6e` (348 Apple'da `export-348-20260910T122505Z` + telefonda
+`cihaz-kurulum 348`, `build_borcu_guard` yeşil, rev-list 0) · sunucu `65ba289` + bu save point (rev-list 0).
+Defter kapısı: 10.797 kayıt · 500 hüküm · YETİM 0 · motor 58 (tavan, yeni kimlik açılmadı).
+
+### ⓪ PLANIN "ŞİMDİ SOLO" KALEMLERİ — hepsi indi
+| kalem | sonuç | kanıt |
+|---|---|---|
+| zar mutasyon karnesi | **TAM** — `test:izole` ile 5 koşum, M0 24/24, MZ1→YASA-5, MZ2/MZ3→YASA-4, KONTROL yeşil | `tools/plan/kanit/zar-mutasyon-2026-09-10.txt` |
+| store-bid ölü tablo | **KAPANDI** — `cancelAllOpenBidsForItem` + init söküldü (StoreItemBid'e yazan üretici 0, prod 0 satır); Y1-Y3 nöbeti + MU1-MU3 TAM; `withBackoff` kaldı (8/8) | `tests/store/olu-tablo-temizleyici.test.ts` · kanit/olu-temizleyici-… |
+| cuzdan-havuz ① BORU | **KAPANDI** — ApplySignalSheet yüzdeleri `POST /intel/execute` gövdesiyle iner; `uygulaOyuncuDagitimi` (BTC↔BTCUSD ölçeği, 3 hata kodu); gövdesiz = eski davranış; 12 test + MS1-MS4; iOS `sinyal_borusu_guard` (5 yasa, şema çapraz) + MB1-MB4 | sunucu `65ba289` · iOS `8a6c683f` · build 348 |
+| çürütücü ÇÜRÜK-1/2 | **KAPANDI** — Cüzdan "%90/%10" etiketleri şeritle aynı paydan; UserWallet'taki yanlış "sunucu doğruluyor" yorumu ölçülen gerçekle değişti | `UserWallet.swift` · `Wallet.swift` |
+| sezon-otobani kalan | eksik 2 anahtar EN+TR eklendi · 13/13 izole DB (solo çürütme) · cihaz görüntü kanıtı YOK (348 iner, ekran görüntüsü alınmaz) | `Localizable.strings` · `/tmp/sezon.txt` |
+| PK-surec-16 | **YAPILDI** — eski 23 yüzeye kural, sahipsiz 23 → 0, mandal 0 | `tools/plan/kanit/ek_23_kural.py` |
+| 0.7 atıf | **YAPILDI** — 105→86 kırık · 12→8 yetim, taban kilitli | `tools/plan/atif_taban.json` |
+
+### ① PROD ÖLÇÜMLERİ (read-only, Prisma ile — psql URL'yi yanlış ayrıştırıp parola parçası bastı, o yol terk edildi)
+- Teklifler: 207 BUY emrinin 207'si `expiresAt` null; açık 1 (10 P1X, 28,5 gün, 1 oyuncu); 189 FILLED · 17 CANCELLED; StoreItemBid 0.
+  → **BACKLOG (yeni kalem, kimlik tavanı dolu): teklife varsayılan süre** — ekonomi kuralı, ÖLÇÜM kararı sonraki demet.
+- Dağıtım tablosu: 118 çekirdek, 118 BARBELL, 118'i TOHUM (MAIN=100). İstemci tabloyu okur (YASA-2), sunucu sabit 10/90 —
+  ayrışma GİZİL; **hangisi gerçek → ÜRÜN KARARI, defterde AÇIK** (çürütücü haklı: YASA-2 kurgu koruyor olabilir).
+- Execute kuralları: 1 sinyal, OVERRIDE_ASSETS 0 → `computeTargetForUser` override'ı taşımıyor, gizil; ayrı kalem.
+
+### ② DEVRALINAN — dürüst durum
+K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
+limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası
+(90382'de günün sayısını `kota-olcumu.txt`e yazar) → limit ilk düşüşte ölçülür. F09 PARK-PROD · F14 AÇIK (ölçüldü) ·
+GDPR borcu (ÖLÇÜM→READER-EL) · 14 kâğıt üretim (ajan) · dojo-kata-clash · sosyal-tarikat (ajan).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-10 · **497 hüküm · 235 nöbet — 🟢 iOS PUSH AÇILDI (347) · dört hattın hesabı · nöbet keşfi YASA oldu**)
 
 **SONRAKİ ADIM:** `python3 tools/plan/sirada.py --demet 5 --neden`

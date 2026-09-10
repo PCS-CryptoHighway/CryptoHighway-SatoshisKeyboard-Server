@@ -61,7 +61,24 @@ odası"nın hiçbir yerden çağrılmadığı ölçüldü, mühürlendi) ve **ü
   makinede Time Machine yok — plan klasörünün yedeği yalnız bu kayıtlar.
 - İçerik hattının doğurduğu 10 ekranı hiçbir kural anmıyordu; bir kapı bunu
   da yakaladı. 10 kural yazıldı (her biri bir nöbete bağlı), tarihli ayrı
-  dosyada — eski kural külliyatına dokunulmadı.
+  dosyada — eski kural külliyatına dokunulmadı. Sonra eski 23 ekrana da kural
+  yazıldı: sahipsiz ekran 23 → 0, mandal sıfıra kilitli.
+
+### Plan uygulaması, ikinci tur (aynı gün, ajansız)
+- **Sinyal uygularken kaydırdığın yüzdeler artık sunucuya gidiyor.** Eskiden
+  "Toplam %100 olmalı" diye kapı vardı ama kaydırdığın sayılar telefonda
+  ölüyordu; sunucu sinyalin kendi yüzdeleriyle açıyordu. İki uç aynı turda
+  bağlandı; boş gövde = eski davranış. Sunucuda 12 test, iki tarafta mutasyon
+  kanıtı tam. 348 numaralı sürüm bunun için.
+- **Cüzdan'daki "%90 / %10" yazıları** elle yazılmış sabitti, şeritlerle
+  çelişebiliyordu; artık aynı kaynaktan. Sunucu ile ekranın dağıtım tablosunu
+  farklı okuduğu ölçüldü ama bugün kimseye değmiyor (118 hesabın 118'i
+  varsayılanda) — hangi tarafın gerçek olacağı senin kararın, defterde açık.
+- **Ölü bir temizleyici söküldü:** satış olunca "açık teklifleri kapat" diyen
+  kod hiç yazılmayan bir tabloyu okuyordu. Teklif yolu çalışıyor (189 dolmuş,
+  17 iptal); açık tek teklif 10 P1X, 28 gündür rezerve — tekliflere süre
+  koymak ayrı bir karar, defterde açık.
+- Zar karnesi (Quantum Reforge %100 garantisi) izole veritabanıyla tam.
 
 ### Ne bekliyor
 - **Sende:** FPS sayacı, 2 dakika. Başka hiçbir şey.
