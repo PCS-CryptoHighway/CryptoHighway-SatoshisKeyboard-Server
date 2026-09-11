@@ -602,6 +602,32 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①am 🟢 GÖRSEL KADEME 2 — USTA SEANS ODALARINDA YAŞIYOR (2026-09-11 11:35)
+
+**THE READER artık sahnede.** DŌJŌ evinde ve LFA koşusunda usta duruyor: koşu derinleştikçe
+yaklaşıyor, telefonu eğdiğinde gözbebeği seni takip ediyor, zincir uzayınca bir kez başını eğip
+onaylıyor. Sürekli oynayan bir şey değil: nadir onay değerli onaydır.
+
+**Üç şeyi ispat ettim, çünkü sahneye bir KARAKTER giriyor:**
+- **Davetsiz girmiyor.** Usta yalnız iki seans yüzeyinde. Terminal, Activity, Crypto birebir eski
+  görünümde. "Her yere serpiştirme" artık bir yasa ve ölçülüyor.
+- **Boşta iş yapmıyor.** Bakış motoru sayaçlı: usta sahneden çıkınca donanım kapanıyor. Telefonunda
+  "hareketi azalt" açıksa motor hiç başlamıyor. Ambiyansı kapatırsan saat duruyor.
+- **Mekaniğe dokunmuyor.** Katman dokunuş almıyor, ekran okuyucuda görünmüyor. LFA tap zone'una tek
+  parmak değmedi.
+
+**Sabah indirdiğim uyanış töreninin DÖRT kusuru kapandı** — hepsini canlı nöbetler yakaladı:
+perdeyi atlamak sessiz ve hissizdi, VoiceOver'a düğme demiyordu, jest mandalını kırıyordu ve
+simülatör dalı "hareketi azalt" ayarını atlıyordu. Atlama yüzeyi artık görünmez ama tam bir düğme.
+**Ders:** "stüdyoda çalışıyordu" bir kanıt değil; canlı ağacın nöbetleri stüdyoda olmayan yasalar
+taşıyor.
+
+**Build 365 telefonda** (4c7f4df9) ve FPS sayacı açılıştan açık — ölçüm için ayar avlamana gerek yok,
+sadece oyna. Dal: `inis/gorsel-1`.
+
+**Alınmayan:** Dynamic Island nişanı. Ayrı bir uygulama hedefi + App Group + imza profili istiyor;
+o kapı Apple hesabında (24.7).
+
 ### ①al 🟢 GÖRSEL KADEME 1 CANLI DALDA — park KALKTI (2026-09-11 11:30)
 
 Stüdyoda bekleyen görsel katman artık oyunun kendi dalında. Üç şey indi:

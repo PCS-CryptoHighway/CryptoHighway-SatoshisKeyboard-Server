@@ -1,5 +1,19 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 11:35 — üretim sürüyor: usta da indi
+
+**Görsel kademe 2 canlı dalda.** Usta (THE READER) artık DŌJŌ evinde ve LFA koşusunda yaşıyor.
+Telefonu eğ, gözü seni bulur. Zincir uzayınca bir kez başını eğer.
+
+**Sabahki uyanış töreni dört yerden kırmızı verdi ve dördü de gerçekti** — perdeyi atlamak sessizdi,
+kör oyuncuya düğme demiyordu, jest bütçesini kırıyordu, "hareketi azalt" ayarını atlıyordu. Dördü de
+kapandı. Bunu ben fark etmedim, nöbetler yakaladı; alet çalışıyor.
+
+**365 telefonunda ve sayaç açık.** Ayar aramana gerek yok: uygulamayı açıp 1-2 dakika gez, ölçümü
+ben okurum. Şu an hiç kare üretmiyor çünkü ekran kapalı.
+
+**Sende bekleyen:** hâlâ hiçbir şey.
+
 ## 2026-09-11 11:30 — "koşul mosul yok üretsene dostum"
 
 Haklısın, kapı tartışmasını ben uzatıyordum. Üretildi:
