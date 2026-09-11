@@ -1,5 +1,26 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 16:20 — kalan üretim bitti: 10 üretim, 10 çürütme
+
+**"Kalan tüm üretimi tekrar dene" dedin; denendi ve bitti.** On aday, 41 ajan, altı buçuk saat.
+Altısı üretildi. **Onunun da çürütmesi düştü** ve hiçbirine "kapandı" yazmadım.
+
+Bunu kötü haber diye sunmuyorum: kapı çalıştı. Kopyalama tarafı tertemiz çıktı — referansın
+hiçbir özel adı oyuncunun gördüğü bir cümleye sızmamış. Düşüşler içeriden geldi. En sert olanı
+şu: yeni bir sistem kendine "yemin" adını seçmiş, oysa bu oyunda "yemin/sworn" zaten "doktrin
+kuşanmak" demek ve oyuncu bugün ekranda "UNSWORN" görüyor. Aynı kelime, aynı oyuncunun yolunda,
+iki zıt anlam.
+
+**Bir sınıfı aynı turda kapattım.** İçerik on dokuz dosyada var olmayan bir rengin adını
+yazıyormuş — 77 kez. Bugün kimse okumadığı için oyuncuya etkisi yoktu, ama o ekranı yarın kim
+yaparsa hayalet bir rengi arayacaktı. Hepsi canlı karşılığına bağlandı ve bir daha olmasın diye
+kapı kuruldu.
+
+**Dürüst olan:** kalan üç kusur sınıfı (ad çakışması, yanlış sayaç çapası, oyuncuya verilemeyen
+söz) hâlâ açık. Bir sonraki tur bunları tekrar üretmeye değil, kapıya çevirmeye gitmeli.
+
+**Sende bekleyen:** telefonu elime alıp bir-iki dakika oynaman. Görsel ölçüm onu bekliyor.
+
 ## 2026-09-11 11:50 — tek dil indi, iki körlük kapandı
 
 **Oyun altı rengi yirmi dosyada elle tekrarlıyormuş** — 29 kopya. Aynı sarıyı kervanda, kurucu

@@ -602,6 +602,43 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①ap 🟡 F21 KALANI BİTTİ — 10 üretim, 10 çürütme (2026-09-11 16:05)
+
+Kalan on aday koştu: 41 ajan, altı buçuk saat. **Altısı üretildi, dördü ölçüm bekliyor ve
+ONUNUN DA ÇÜRÜTMESİ DÜŞTÜ.** Bunu bir başarısızlık olarak değil, kapının çalıştığı olarak
+yazıyorum: her hattı üç ayrı mercek sınadı ve her birinde kodla kanıtlı gerçek kusur buldu.
+**Hiçbirine "kapandı" yazmadım.**
+
+**Kopyalama tarafı temiz.** Referansın özel adı, ikonografisi, hamle adı oyuncunun gördüğü
+hiçbir cümleye sızmamış. Düşüşler içeriden geldi ve dört sınıfta toplanıyor:
+
+1. **Ad çakışması.** "Yemin/sworn" bu oyunda zaten "doktrin kuşanmak" demek ve aynı ad yedi saat
+   önce başka bir hatta reddedilmişti. Yeni sistem onu tam TERS anlamda seçmiş.
+2. **Hayalet jeton.** İçerik var olmayan bir renk ilan ediyordu. **Bu sınıf bugün kapandı** (aşağıda).
+3. **Yanlış kanal çapası.** Uygulamada iki ayrı "seri" sayacı var; parça yanlış olanı kanal ilan etmiş.
+4. **Sevk edilen ama imkânsız eylem.** "Yarın dön, sıran burada olur" gibi cümleler sunucunun
+   yapısal olarak imkânsız kıldığı ya da misafir oyuncuda yanlış olan şeyleri vaat ediyor.
+
+**Ortak ders:** nöbetlerin hepsi yeşildi çünkü hepsi KENDİ dosyasına bakıyordu. Kusurlar
+komşuyla ilişkide yaşıyor. Bir sonraki tur üretimi tekrarlamamalı, bu dört sınıfı kapıya
+çevirmeli.
+
+### ①aq 🟢 HAYALET JETON SINIFI KAPANDI (2026-09-11 16:20)
+
+Dört sınıftan biri aynı turda mekanizmaya döndü. İçerik `textSecondary` diye bir renk ilan
+ediyordu; uygulamada öyle bir ad **yok** (Swift kullanımı 0, renk defteri 0, varlık kataloğu 0).
+19 dosyada 77 kez. Karşılığı `brandMuted` ve üç bağımsız kaynak aynı adı gösterdi.
+
+Oyuncuya bugün hiçbir etkisi yoktu (kimse okumuyordu) — ama sözleşme yalandı: o ekranı yarın kim
+yaparsa var olmayan bir rengi arayacaktı. **Ağırlaştırıcı:** bir ajan bunu ölçmüş, dosya başlığına
+"iOS'ta YOK" diye not düşmüş ve "sökmek üç süiti kırar" diyerek bilerek bırakmış. Not bir mekanizma
+değil; üç süit de bu turda birlikte taşındı.
+
+**Yeni kapı** doğru soruyu soruyor: "bu bir renk mi" değil "**uygulama bu adı çözebiliyor mu**".
+Kendi körlüğümü iki kez yakaladım: ilk tarayıcı 89 kez kullanılan canlı renkleri hayalet saydı,
+ve bir mutasyon nöbetçi listesinin mandalsız bir muafiyet listesi olduğunu gösterdi. İkisi de
+kapatıldı. Kanıt: 806 içerik testi yeşil, mutasyon 9/9 kırmızı.
+
 ### ①ao ⏳ iOS PUSH'UNUN ÖNÜNDEKİ BORÇ — ölçüldü, sahibi belli (2026-09-11 11:55)
 
 iOS commit'leri **yerelde duruyor, kayıp yok** (`inis/gorsel-1`). Push'u tutan şey benim inişlerim
