@@ -108,7 +108,7 @@ export const KAZANIM_TOKENLARI: readonly string[] = ['brandGold'] as const;
  */
 export const SATIN_ALIM_TOKENLARI: readonly string[] = [
   'brandMuted',
-  'textSecondary',
+  'brandMuted',
 ] as const;
 
 /**

@@ -67,7 +67,7 @@ fs.writeFileSync(p,s.slice(0,acilis)+s.slice(kapanis));"
 
 kos "M4 · sahiplik sayacı altın giydi" "YASA-2" "
 const fs=require('fs');const p='$ICERIK';let s=fs.readFileSync(p,'utf8');
-const o=s;s=s.replace(\"    token: 'textSecondary',\n    sifirDurumu: 'ZeroLaw\",\"    token: 'brandGold',\n    sifirDurumu: 'ZeroLaw\");
+const o=s;s=s.replace(\"    token: 'brandMuted',\n    sifirDurumu: 'ZeroLaw\",\"    token: 'brandGold',\n    sifirDurumu: 'ZeroLaw\");
 if(s===o)process.exit(1);fs.writeFileSync(p,s);"
 
 kos "M5 · stat tarayıcısının sembolleri bozuldu" "YASA-4 (pozitif kontrol)" "

@@ -397,7 +397,7 @@ export const SAYAC_GRAMERI: readonly SayacGrameri[] = [
     bicim: '{owned}/{total}',
     ornek: '4/5',
     gorselDil: 'SATIN_ALIM',
-    token: 'textSecondary',
+    token: 'brandMuted',
     sifirDurumu: 'ZeroLaw.toTarget — hedef basılır, "0/5" basılmaz',
     yuzey: 'Profile › Inventory › CODEX satırı',
   },

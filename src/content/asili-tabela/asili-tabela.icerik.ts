@@ -114,6 +114,36 @@ import type { KazanimKanali, GorselDil } from '../kul-rafi/kul-rafi.icerik';
 export type { KazanimKanali, GorselDil };
 
 // ═══════════════════════════════════════════════════════════════════════════
+// 0. KİMLİK — TEK GERÇEK, İKİ AD (2026-09-11 doğrulama turu)
+// ═══════════════════════════════════════════════════════════════════════════
+
+/**
+ * Üretim hattı bu kalemi `sabit-tabela-tezgahi` adıyla açtı (I1 çaprazı,
+ * "USTANIN TEZGÂHI" hükmü); dosya `asili-tabela` adıyla doğdu (ad gerekçesi
+ * başlıkta). Plan defteri (`selam-vast-kay.md`) ilk adı, ağaç ikincisini
+ * taşıyordu ve ikisini bağlayan makine-okur tek satır YOKTU — aynı gerçeğin
+ * iki adı bir gün ayrışır. Bu sabit o bağdır; nöbet YASA-11 onu sınar
+ * (`grep -r sabit-tabela-tezgahi src/` artık bu dosyayı bulur).
+ *
+ * 2026-09-11 doğrulaması ayrıca brief'in girdi reddini YENİDEN ÖLÇTÜ ve
+ * ayakta buldu: `matching.engine.ts` alıcı satırı `origin: 'EARNED',
+ * acquisition: 'PURCHASED_GOLD'` (kod, yorum değil) · `vendor-liquidity.config.ts`
+ * `GOLD_PRICES` tier havuzunun relic'lerini satıyor (OMEGATSU_MASTER 90 ·
+ * FIRE_MASTER 35 · APS_MASTER 55 …) · Gold IAP (`packdefinition.seed.json`
+ * `gold: 5000`). Nakit → Gold → relic kopyası → `origin === 'EARNED'` kapısı
+ * GEÇER. Relic yığını girdisi bu yüzden bu dosyada YOKTUR (YASA-4) ve
+ * mutasyon M5 tam o girdiyi deneyip nöbetin ısırdığını gösterir.
+ */
+export const KIMLIK = {
+  uretimAdi: 'sabit-tabela-tezgahi',
+  icAd: 'asili-tabela',
+  adEN: 'THE POSTED BOARD',
+  adTR: 'ASILI TABELA',
+  dogum: '2026-09-10',
+  dogrulama: '2026-09-11',
+} as const;
+
+// ═══════════════════════════════════════════════════════════════════════════
 // 1. KANAL KANITI — sembolle çapalı (satır kayar, sembol kalır)
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -280,7 +310,7 @@ export const TABELA: readonly TabelaSatiri[] = [
     tabelaEn: '60 chains past today\'s target → one day\'s streak purse. Three times a day.',
     tabelaTr: 'Günün hedefini aşan 60 zincir → bir günlük seri kesesi. Günde üç kez.',
     kanal: 'ZINCIR',
-    token: 'textSecondary',
+    token: 'brandMuted',
   },
   {
     kod: 'UZUN_SAYIM',
@@ -303,7 +333,7 @@ export const TABELA: readonly TabelaSatiri[] = [
     tabelaEn: '240 chains past today\'s target → five days\' streak purse. Once a day.',
     tabelaTr: 'Günün hedefini aşan 240 zincir → beş günlük seri kesesi. Günde bir kez.',
     kanal: 'ZINCIR',
-    token: 'textSecondary',
+    token: 'brandMuted',
   },
 ];
 
@@ -440,11 +470,19 @@ export const KOPYALANMAYANLAR: readonly Alinmayan[] = [
  * bir hükümdür.
  *
  * Tek aday efekt: take onayında sayacın 0/3 → 1/3 geçişi.
- * 🔴 PARK-OLCUM — kare bütçesi ÖLÇÜLEMEDİ. Bu depoda iOS ana iş parçacığı
- *    izi yok; prod drop/zincir telemetrisi de yok (kardeş ölçüm: `src/logs/`
- *    içindeki `🎁 ... granted to ...` satırı SIFIR). Ölçemediğim maliyeti
- *    "muhtemelen ucuz" diye eklemek bu deponun yasak listesinde.
- *    ⇒ Efekt PARK. İçerik ve UX yine de tam üretildi.
+ * 🔴 PARK-OLCUM — 2026-09-11 DOĞRULAMASINDA SEBEP GÜNCELLENDİ, KARAR DEĞİL.
+ *    İlk yazım (2026-09-10) "kare bütçesi ÖLÇÜLEMEDİ, iOS ana iş parçacığı
+ *    izi yok" diyordu. O cümle ARTIK YANLIŞ: iOS tabanı ÖLÇÜLDÜ ve KIRMIZI
+ *    (`CryptoHighwayIOS/karne/perf-taban-2026-08-22/OLCUM.md`, build 360,
+ *    iPhone Air, 69 örnek: min 107 fps · hitch ORT medyan 14,5 ms/s; kapı
+ *    min ≥110 ∧ hitch ≤5 ms/s → ✗). "Ölçmedim" ile "ölçtüm, kırmızı" aynı
+ *    şekle sahip olamaz; ikincisi SAYISINI yazar (nöbet YASA-11). Kırmızı
+ *    tabana yeni maliyet EKLENMEZ. Açılış yolu planın BLOK B'si: önce/sonra
+ *    HUD, aynı sahne; `min` düşer ya da `H` > 5 ms/s ise geri parka.
+ *    Efekt bir `state` geçişidir (renk/sayı, travel=false, 140 ms, tek atış,
+ *    yeni çizim katmanı 0) — ama "0 yeni katman" bir maliyetin YOKLUĞU değil
+ *    ÖLÇÜLMEMİŞ bir maliyettir.
+ *    ⇒ Efekt PARK. İçerik ve UX tam; sevk edilen hâl Reduce Motion hâlidir.
  */
 export const HAREKET = {
   varsayilanHal: 'STATIK' as const,
@@ -452,11 +490,25 @@ export const HAREKET = {
   /** Park edilen tek efekt. */
   parkEdilenEfekt: 'take onayında kota sayacının artışı (0/3 → 1/3)',
   parkSebebi:
-    'Kare bütçesi ölçülemedi: bu hatta iOS ana iş parçacığı izi yok, prod ' +
-    'zincir/drop telemetrisi yok. Ölçülmemiş maliyet EKLENMEZ.',
+    'iOS taban ölçümü VAR ve KIRMIZI — build 360: min 107 fps · hitch ORT 14,5 ms/s ' +
+    '(kapı min ≥110 ∧ hitch ≤5 ms/s). Kırmızı tabana ölçülmemiş maliyet EKLENMEZ; ' +
+    'BLOK B önce/sonra HUD örneğiyle açılır.',
+  /** Ölçümün yaşadığı yer — sayı bir hikâye değil, dosyadır. */
+  tabanOlcumu:
+    'CryptoHighwayIOS/karne/perf-taban-2026-08-22/OLCUM.md · build 360 · iPhone Air · ' +
+    '69 örnek · min 107 fps · hitch ORT medyan 14,5 ms/s (p90 17,0 · max 19,8)',
+  /** Parktan çıkış şartı — plan BLOK B, tek cümle. */
+  acilisKosulu:
+    'Önce/sonra HUD, aynı sahne (Activity › Daily Challenge); min düşer ya da ' +
+    'H > 5 ms/s ise geri parka. Tek atış · repeatForever yok · ekran başına bir akici.',
 
   /** Efekt bir gün açılırsa TEK izinli yol. Doğrudan `withAnimation` YASAK. */
-  izinliYol: 'RDLMotion.honest(_:travel:)',
+  izinliYol: 'RDLMotion.honest(RDLMotion.state, travel: false)',
+  /** RDL token'ı: `state` = renk/opaklık/sayı durumu, 140 ms (RDLMotion.swift). */
+  rdlToken: 'state' as const,
+  /** ms iddiası YOK — bu efekt için önce/sonra HUD örneği alınmadı. */
+  kareButcesiMs: null as number | null,
+  yeniKatman: 0,
   yasakYol: 'withAnimation(.easeInOut(duration:))',
   yasakYolSebebi: 'Reduce Motion kapısını atlar; bu depoda o kaçak 8 yerde bulundu.',
 
@@ -523,7 +575,7 @@ export const UX = {
    * token yalnız BİLGİ için kullanılır (oran metni), kanıt için değil.
    */
   kanitTokeni: 'brandGold',
-  bilgiTokeni: 'textSecondary',
+  bilgiTokeni: 'brandMuted',
   kanitTasiyanUnsurlar: ['alinan-sayaci', 'bitmis-satir-isareti'],
   bilgiTasiyanUnsurlar: ['tabela-orani', 'kapali-sebebi', 'sifirlanma-cumlesi'],
 
@@ -580,7 +632,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'için de herkes için de aynıdır; ilk gününde de bininci gününde de.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
-    token: 'textSecondary',
+    token: 'brandMuted',
     yuzey: 'Activity › Daily Challenge › The Posted Board › info',
   },
   {
@@ -594,7 +646,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'oyundaki tek prim odur ve harcamaya değil KALMAYA ödenir.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
-    token: 'textSecondary',
+    token: 'brandMuted',
     yuzey: 'Activity › Daily Challenge › The Posted Board › info',
   },
   {
@@ -608,7 +660,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'kısaltmaz.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
-    token: 'textSecondary',
+    token: 'brandMuted',
     yuzey: 'Activity › Daily Challenge › The Posted Board › info',
   },
   {
@@ -647,7 +699,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'sayaç değildir ve onu açan satın alınabilir hiçbir şey yoktur.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
-    token: 'textSecondary',
+    token: 'brandMuted',
     yuzey: 'Activity › Daily Challenge › The Posted Board › Long Count (closed)',
   },
   {
@@ -660,7 +712,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'yaptığını sayar; tabela, o saymayı bıraktıktan sonra yaptığını öder.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
-    token: 'textSecondary',
+    token: 'brandMuted',
     yuzey: 'Activity › Daily Challenge › The Posted Board › info',
   },
   {

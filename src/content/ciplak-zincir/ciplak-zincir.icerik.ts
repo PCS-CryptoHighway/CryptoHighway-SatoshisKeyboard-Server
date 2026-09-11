@@ -365,7 +365,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'BARE CHAIN',
     trMetin: 'ÇIPLAK ZİNCİR',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -374,7 +374,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'Nothing equipped. I close it myself.',
     trMetin: 'Hiçbir şey kuşanmadan. Kendim kapatacağım.',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -386,11 +386,11 @@ export const METINLER: readonly IcerikParcasi[] = [
       'your own count. What comes back is not a reward. It is a record of ' +
       'who did it.',
     trMetin:
-      'Kuşandığın her şey döngünün ortasını kısaltır. Zaten bunun içindir. ' +
+      'Kuşandığın her şey döngünün ortasını kısaltır. Zaten bunun için var. ' +
       'ÇIPLAK ZİNCİR kısaltmayı kaldırır — aynı eşik, kendi sayımınla. Geri ' +
       'gelen şey bir ödül değil. Kimin yaptığının kaydı.',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -420,7 +420,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'The chain closed carried. It does not count as bare.',
     trMetin: 'Zincir kuşanılı kapandı. Çıplak sayılmaz.',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -429,7 +429,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'A vow needs something to give up.',
     trMetin: 'Bir yemin, vazgeçilecek bir şey ister.',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
 ];

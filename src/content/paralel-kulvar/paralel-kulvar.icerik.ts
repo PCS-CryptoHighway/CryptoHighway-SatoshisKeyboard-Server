@@ -111,7 +111,7 @@ export const KAZANIM_TOKENLARI: readonly string[] = ['brandGold', 'brandCyan'] a
 
 /** SATIN_ALIM tarafı NÖTR kalır — altın YOK, cyan YOK. */
 export const SATIN_ALIM_TOKENLARI: readonly string[] = [
-  'textSecondary',
+  'brandMuted',
   'surfaceNeutral',
 ] as const;
 
@@ -300,6 +300,48 @@ export const KULVARLAR: readonly Kulvar[] = [
     kanal: 'SIRALAMA',
   },
 ];
+
+/**
+ * İOS KULVAR AYNASI — kulvar ADI BU HATTA DOĞMAZ, telefondan OKUNUR.
+ *
+ * `KULVARLAR[].ad` için yukarıda bir SÖZ verildi (*"adlar iOS `LBModule`
+ * rawValue'larından birebir alınır"*) ama o sözü tutan bir YASA yoktu: söz
+ * bir yorumdu, yorum bir nöbet değildir. Bir tahtanın adı burada sessizce
+ * kayarsa oyuncu aynı tahtayı iki adla öğrenir — ve kusuru gören taraf
+ * oyuncu olur.
+ *
+ * ⚠ AYNA DAR: yalnız İKİ şey karşılaştırılır — `slug` kümesi ve slug→ad
+ *   eşlemesi. Ekran düzeni, ikon, sıra: hiçbiri bu yasanın işi değil.
+ * ⚠ AD ÇEVRİLMEZ ve bu iOS'ta YAZILI bir karardır (`LeaderBoardFilterBar`:
+ *   tahta adları [K] mühürlü özel isimler; 25.16 yalnız DÖNEM seçicisini
+ *   yerelleştirdi). Bu yüzden ayna ham `rawValue`yu okur — ve `gosterimDeseni`
+ *   ile SEÇİCİNİN GERÇEKTEN o dizeyi bastığı ölçülür. Gösterim bir gün
+ *   yerelleştirilirse bu yasa KIRMIZI düşer ve karşılaştırmanın kendisi
+ *   yenilenir; sessizce ölü bir dizeyi aynalamaya devam etmez
+ *   ([[feedback_nobet_sadakati]]).
+ */
+export const IOS_KULVAR_AYNASI = {
+  varsayilanKok: '/Users/ustareader/Documents/CryptoHighwayIOS',
+  ortamAnahtari: 'CHW_IOS_KOK',
+  goreliYol: 'CryptoHighway/Components/LeaderBoard/LeaderBoardFilterModel.swift',
+  sembol: 'LBModule',
+  /** Seçiciyi çizen dosya — adın oyuncuya GÖRÜNDÜĞÜ yer. */
+  gosterimDosyasi: 'CryptoHighway/Components/LeaderBoard/LeaderBoardFilterBar.swift',
+  /** Seçici bu dizeyi basıyor olmalı; başka bir şey basıyorsa ayna yanlış yere bakıyordur. */
+  gosterimDeseni: 'title: mod.rawValue',
+  /**
+   * CANLI ANAHTARLAR — oyuncunun telefonda SEÇEBİLDİĞİ kulvarların slug'ları.
+   * Bu liste bir dilek değil bir ÖLÇÜM aynasıdır: nöbet onu iOS dosyasından
+   * yeniden türetir ve BİREBİR eşitler. Buraya elle bir slug eklemek
+   * (ya da telefonda açılan bir tahtayı buradan düşürmek) KIRMIZI düşer.
+   *
+   * ⚠ `mindleague` bu listede VAR ama `KULVARLAR` içinde `KARANLIK`: seçici
+   *   onu gösteriyor, bayrağı kapalı. İkisi aynı şey değildir ve bildirim
+   *   ikisini ayrı tutar — "görünüyor" ile "sayılıyor" bir olsaydı karanlık
+   *   bir tahta bir kulvar sanılırdı (YASA-3).
+   */
+  canliAnahtarlar: ['lfa', 'market', 'streak', 'mindleague'],
+} as const;
 
 /**
  * ═══ SİSTEM AKTÖRÜ MÜHRÜ — bu bildirimin en pahalı ÖLÇÜMÜ ═════════════════
@@ -516,29 +558,38 @@ export const MESAFE_GRAMERI: readonly MesafeCumlesi[] = [
   {
     hal: 'ZIRVE',
     gerektirir: 'SIRA',
-    enMetin: 'No one is above you on this board.',
-    trMetin: 'Bu tahtada üstünde kimse yok.',
-    token: 'brandGold',
+    // DEVRALINDI — `lfa.rank.above.top` (F25.6, canlı). Yeniden yazılmadı.
+    enMetin: 'YOU HOLD THE TOP · NO ONE ABOVE',
+    trMetin: 'ZİRVEDESİN · ÜSTÜNDE KİMSE YOK',
+    // ⚠ ALTIN DEĞİL: canlı ekranın kendi yazılı kuralı (`LeaderBoard.swift`:
+    // *"Altın yasası: brandGold bu dosyada kutsanmış iki tintle sınırlı (taç
+    // şeridi); zirve satırı eksen şeridiyle aynı cyan grameri."*). Zirve bir
+    // DURUM satırıdır, bir tören değil — tören rengi salonun TEPE basamağında.
+    token: 'brandCyan',
   },
   {
     hal: 'SIRA_VE_SKOR',
     gerektirir: 'SKOR',
-    enMetin: 'YOU · #%d · %@',
-    trMetin: 'SEN · #%d · %@',
+    // DEVRALINDI — `leaderboard.self.row` (İÇ-A4, canlı).
+    enMetin: 'YOU · #%1$d · %2$@',
+    trMetin: 'SEN · #%1$d · %2$@',
     token: 'brandCyan',
   },
   {
     hal: 'USTUNDEKI_INSAN',
     gerektirir: 'USTUNDEKI',
-    enMetin: '%@ IS %d TICKS AHEAD',
-    trMetin: '%@ %d TIK ÖNDE',
+    // DEVRALINDI — `lfa.rank.above.line` (F25.6, canlı). ⚠ Sözcük "TAPS",
+    // "TICKS" DEĞİL: çiğ tık sayısının oyuncu dilindeki adı ekranda TAPS.
+    enMetin: 'ABOVE YOU · %1$@ · %2$d TAPS AHEAD',
+    trMetin: 'ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE',
     token: 'brandCyan',
   },
   {
     hal: 'RAKIP',
     gerektirir: 'RAKIP',
-    enMetin: '%@ HAS BEEN AHEAD OF YOU %d DAYS THIS WEEK',
-    trMetin: '%@ BU HAFTA %d GÜNDÜR ÖNÜNDE',
+    // DEVRALINDI — `lfa.rank.rival.line` (F25.8, canlı).
+    enMetin: 'RIVAL · %1$@ · AHEAD OF YOU %2$d TIMES THIS WEEK',
+    trMetin: 'RAKİP · %1$@ · BU HAFTA %2$d. KEZ ÖNÜNDE',
     token: 'brandCyan',
   },
   {
@@ -572,11 +623,41 @@ export const MESAFE_GRAMERI: readonly MesafeCumlesi[] = [
   {
     hal: 'KULVAR_KARANLIK',
     gerektirir: null,
-    enMetin: 'This lane is not open yet. It is not counted, and it is not sold.',
-    trMetin: 'Bu kulvar henüz açık değil. Ne sayılıyor, ne satılıyor.',
+    enMetin: 'This board is not open yet. It is not counted, and it is not sold.',
+    trMetin: 'Bu tahta henüz açık değil. Ne sayılıyor, ne satılıyor.',
     token: 'brandCyan',
   },
 ];
+
+/**
+ * DEVRALINAN CÜMLELER — bu hattın YAZMADIĞI, yalnız DEVRALDIĞI satırlar.
+ *
+ * ÖLÇÜM (canlı `Localizable.strings`, 2026-09-11): şeridin dört cümlesi
+ * EKRANDA ZATEN VAR (F25.6 · F25.8 · İÇ-A4). Aday metin dördünü de YENİDEN
+ * yazmıştı ve üçü canlı olandan AYRIŞIYORDU — en pahalısı bir SÖZCÜKTÜ:
+ * aday *"%@ IS %d TICKS AHEAD"* derken ekran *"%2$d TAPS AHEAD"* diyor.
+ * Aynı sayının iki adı, oyuncuya iki ölçü gibi görünür.
+ *
+ * ⇒ Bu hat o cümleleri YENİDEN YAZMAZ; ANAHTARIYLA çağırır ve bildirimdeki
+ *   metin canlı dizenin AYNASIDIR (nöbet YASA-14 bunu iki dilde de
+ *   birebir sınar). Ayrışan iki cümle bir gün iki farklı kural olur
+ *   ([[feedback_ikiz_ekran]]).
+ *
+ * ⚠ Yer tutucular KONUMLU (`%1$@`): TR'de sıra değişebilsin diye. Bildirimde
+ *   de konumlu yazılır — yoksa "aynı cümle" iddiası biçimde yalan olur.
+ */
+export const DEVRALINAN_CUMLELER: readonly { hal: MesafeHali; anahtar: string }[] = [
+  { hal: 'SIRA_VE_SKOR', anahtar: 'leaderboard.self.row' },
+  { hal: 'USTUNDEKI_INSAN', anahtar: 'lfa.rank.above.line' },
+  { hal: 'RAKIP', anahtar: 'lfa.rank.rival.line' },
+  { hal: 'ZIRVE', anahtar: 'lfa.rank.above.top' },
+];
+
+/** Canlı sözlüklerin yolu — iOS kökünden göreli (ayna kökü `IOS_AYNASI`). */
+export const CANLI_SOZLUK = {
+  en: 'CryptoHighway/Localization/en.lproj/Localizable.strings',
+  tr: 'CryptoHighway/Localization/tr.lproj/Localizable.strings',
+} as const;
 
 /** "Tahtada değilsin" cümlesinin kulvara özel KAPISI — kanal adıyla. */
 export interface TahtayaGirisKapisi {
@@ -1031,10 +1112,10 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'karanlik-kulvar-cumlesi',
     enMetin:
-      'One lane is still dark. We are not counting it, we are not selling ' +
+      'One board is still dark. We are not counting it, we are not selling ' +
       'early access to it, and we are not pretending it is full.',
     trMetin:
-      'Bir kulvar hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ' +
+      'Bir tahta hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ' +
       'ne de doluymuş gibi gösteriyoruz.',
     kanal: 'SIRALAMA',
     gorselDil: 'KAZANIM',
@@ -1098,6 +1179,29 @@ export const YASAK_SATIS: readonly string[] = [
   'upgrade to', 'yükselt', 'yukselt',
   'skip ahead', 'sırayı atla', 'sirayi atla', 'öne geç', 'one gec',
   'boost your rank', 'sıranı yükselt', 'sirani yukselt',
+];
+
+/**
+ * SATIN ALINANIN KELİMESİ — bu oyunda "lane/şerit" SATIN ALINAN şeyin adıdır.
+ *
+ * ÖLÇÜM (canlı `Localizable.strings`, 2026-09-11): `lane` EN **9** · TR 4 ·
+ * `şerit` TR **7** isabet ve isabetlerin TAMAMI Highway Pass'in PREMIUM
+ * şeridi — *"The premium lane is yours."* · *"Üst şerit bir kez alınır."* ·
+ * *"Premium şeritte %@ ödülüne 1 tier kaldı."* Karşılığında `board`/`tahta`
+ * zaten sıralama tahtasının adı (TR 16 isabet).
+ *
+ * ⇒ Bu hattın oyuncu metni "lane" DİYEMEZ. Anayasa görsel dili ayırıyor
+ *   (kanıt brandGold · satın alınan nötr); aynı ayrım SÖZCÜKTE de geçerlidir —
+ *   kazanılan bir sırayı satın alınan bir şeridin adıyla çağırmak, ayrımı
+ *   renkte koruyup dilde bozmaktır. Bu yüzden iki cümle DÜZELTİLDİ
+ *   (*"This lane is not open yet"* → *"This board is not open yet"*).
+ *
+ * ⚠ `paralel-kulvar` bu hattın İÇ adıdır ve öyle kalır (TR `kulvar` canlı
+ *   metinde 0 isabet — oyuncu o kelimeyi hiç görmüyor). Yasak, OYUNCUNUN
+ *   GÖRDÜĞÜ metin içindir; dosya adı bir oyuncu metni değildir.
+ */
+export const YASAK_SATIN_ALINAN_KELIME: readonly string[] = [
+  'lane', 'lanes', 'şerit', 'serit', 'şeritte', 'seritte',
 ];
 
 /**

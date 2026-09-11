@@ -439,7 +439,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'THE WEIGHT GATE',
     trMetin: 'AĞIRLIK KAPISI',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -456,7 +456,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'yemin değil, süstür. Bu yüzden her ağırlık sunulmadan önce tartılır; ' +
       'tartıda ağırlığı çıkmayan sana hiç gösterilmez.',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -466,7 +466,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'WEIGH IT BEFORE YOU WEAR IT.',
     trMetin: null,
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
   {
@@ -476,7 +476,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin: 'NOT YET — no weight here is heavy enough for you.',
     trMetin: 'HENÜZ DEĞİL — buradaki hiçbir ağırlık sana ağır gelmiyor.',
     kanal: 'LFA_COMBO',
-    token: 'textSecondary',
+    token: 'brandMuted',
     satilir: false,
   },
 ];
@@ -604,8 +604,8 @@ export const KAPI_UX = {
   bosDurumKaynagi: 'ZeroLaw.notYet',
   /** Kazanılan ile satın alınan AYNI dili konuşmaz. */
   kazanimTokeni: 'brandGold',
-  satinAlimTokeni: 'textSecondary',
-  kapiTokeni: 'textSecondary',
+  satinAlimTokeni: 'brandMuted',
+  kapiTokeni: 'brandMuted',
   kapiTokeniGerekce:
     'Kapı bir KAZANIM DEĞİLDİR — bir karardır. brandGold yalnız kazanılana ' +
     'ait; kapının cümlesi altın giyerse oyuncu kapanmayı bir ödül sanır.',

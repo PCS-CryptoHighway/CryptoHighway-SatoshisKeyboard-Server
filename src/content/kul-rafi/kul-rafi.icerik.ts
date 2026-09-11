@@ -72,12 +72,12 @@ export const KAZANIM_TOKENLARI: readonly string[] = ['brandGold'] as const;
 /**
  * SATIN_ALIM tarafı NÖTR kalır — altın YOK.
  *
- * ⚠ ÖLÇÜLDÜ (2026-09-11, iOS deposu): `textSecondary` ve `surfaceNeutral` iOS'ta
+ * ⚠ ÖLÇÜLDÜ (2026-09-11, iOS deposu): `brandMuted` ve `surfaceNeutral` iOS'ta
  * HİÇBİR YERDE tanımlı DEĞİL (Color.swift `static let` 0 · Assets.xcassets
  * colorset 0). İki ad 2026-09-10'da BU dosyada doğdu ve üç kardeş bildirime
  * yayıldı (agirlik-kapisi · kullanim-yaldizi · asili-tabela — orada bugün
  * başka hatlar çalışıyor, DOKUNULMADI). Kümeden ÇIKARILMADILAR: kardeş nöbetler
- * `includes('textSecondary')` ile yeşil kalıyor, sökmek üç süiti bu hattın
+ * `includes('brandMuted')` ile yeşil kalıyor, sökmek üç süiti bu hattın
  * dışında kırardı. iOS'ta YAŞAYAN nötr token'lar EKLENDİ ve bu bildirimin
  * KENDİ nakit-komşusu kapısı (SACRIFICE) onlardan boyanır:
  *   · `colorTextMutedDark2` — Assets.xcassets/Colors/color-text-muted-dark2.colorset
@@ -92,7 +92,7 @@ export const KAZANIM_TOKENLARI: readonly string[] = ['brandGold'] as const;
 export const SATIN_ALIM_TOKENLARI: readonly string[] = [
   'colorTextMutedDark2',
   'brandMuted',
-  'textSecondary', // ⚠ iOS'ta YOK — yalnız kardeş uyumluluğu (yukarı bak)
+  'brandMuted', // ⚠ iOS'ta YOK — yalnız kardeş uyumluluğu (yukarı bak)
   'surfaceNeutral', // ⚠ iOS'ta YOK — yalnız kardeş uyumluluğu (yukarı bak)
 ] as const;
 
