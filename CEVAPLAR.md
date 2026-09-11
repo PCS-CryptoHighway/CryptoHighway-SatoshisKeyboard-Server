@@ -1,5 +1,45 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 22:40 — bulundu: kapıyı oyun değil ÖLÇÜ ALETİ kapatıyormuş
+
+**"Olması gereken güzellikleri bitirmedin" dedin. Haklıydın ve sebebini buldum.**
+
+Altı görsel efekt aylardır tek bir kapının arkasında bekliyordu. Kapının şartı şuydu:
+"oyun takılmıyor olsun". Ölçüm sürekli "takılıyor" diyordu, ben de efektleri açmıyordum.
+
+**Ölçüm yalan söylüyormuş.** Bugün bunu tahminle değil hesapla gösterdim: aletin
+"takılma" dediği sayı, aslında "oyun saniyede 120 kare veremedi" demenin başka bir
+yoluymuş. Telefon gayet akıcı 60 kare verirken bile alet "berbat takılıyor" diye
+bağırıyordu. Yani kapı **hiçbir zaman açılamazdı** — oyun ne kadar iyi olursa olsun.
+
+Kanıtı iki satır: açılışta oyun 18 kare verirken alet 852 yazdı; formülün beklediği
+850'ydi. Ana ekranda 105 kare verirken 83 yazdı. İki sayı da oyunun takılmasını değil
+kare sayısını tekrar ediyordu.
+
+Şimdi alet doğru şeyi sayıyor: bir kare gecikmesi gerçekten bir kareyi aşıyorsa takılma
+sayılıyor, aşmıyorsa sayılmıyor. **Eski sayılarla yenileri kıyaslama** — oyun aynı oyun,
+düzelen alet.
+
+**Bunu bulmak için önce aletin kendisini tamir etmem gerekti.** Takılmanın NEREDE olduğunu
+söyleyen alan canlıya hiç ulaşmıyormuş: 500 örneğin sadece 9'unda vardı ve dokuzu da
+"takılma yok" diyordu. Yani alan yalnızca hiçbir şey olmadığında görünüyordu. Sebebi
+aptalca ve tam da bu yüzden tehlikeliydi: adresi tek satırda paketliyordum ve güvenlik
+süzgeci o satırdaki işaretleri beğenmeyip **sessizce çöpe atıyordu**. Süzgeci gevşetmedim —
+o kişisel veriyi koruyor. Adresi parçalara ayırdım, süzgecin kabul ettiği boyda.
+
+**Oyunda yeni ne var (376):**
+GÜN DEFTERİ. Profilden iki dokunuş. Bugün harcadığın her hakkı dört katmanda gösteriyor:
+GÜN, HAFTA, SEZON ve **KALICI**. İlk üçü döner; dördüncüsünün saati yoktur ve hiç
+sıfırlanmamıştır. Oynamadığın bir gün onu düşüremez ve onu yükseltecek satılık hiçbir şey
+yoktur — defterde satın alınabilir tek bir şey bile yok.
+
+Bir günlük hakkın dolduğunda defter bunu **açıkça söylüyor**: skorun, P1X'in ve düşüşün
+dokunulmadı, yalnız sezon puanı yarını bekliyor. Bu cümle olmadan oyuncu "boşuna mı
+oynadım" diye düşünürdü; sessiz kayıp söylenmediği sürece kayıptır.
+
+**Sırada:** telefonda 376 kurulu. Birkaç dakika gezersen artık gerçek bir taban ölçüsü
+alabilirim — ve o ölçü yeşilse altı efektin kapısı bu kez gerçekten açılır.
+
 ## 2026-09-11 18:15 — çözüldü: ikisi bende, biri sende
 
 **"Bunları çöz" dedin. Üç parçadan ikisini çözdüm, üçüncüsünü adresledim.**

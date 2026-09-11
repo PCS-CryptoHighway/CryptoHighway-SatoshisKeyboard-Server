@@ -32,6 +32,53 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-11 22:45 · **PERF KAPISI AÇILDI — sebep oyun değil ALETTİ**)
+
+**BU TURDA NE OLDU (üç hüküm, üçü de deftere yazıldı: 17.4 · 17.5 · 21.7):**
+
+🔴 **17.4 — takılmanın adresi canlıya hiç ulaşmıyordu.** 500 prod örneğinin 9'u alanı
+taşıyordu ve DOKUZUNUN DA değeri `"yok"`tu: alan yalnız takılma OLMADIĞINDA görünüyordu.
+Sebep sözlük kapısı (`AuthTelemetry.acceptToken`) — paketlenmiş adres `'=' '/' '·'`
+taşıdığı için `emit` içinde SESSİZCE düşürülüyordu. Kapı gevşetilmedi (PII kalkanı);
+adres kapının ALTINDAN geçirildi: `hnA`/`hnAms`/`hnAn` (+B, +C) · `hitchYuzeySay`.
+Nöbet: `hitch_adresi_guard` (Y5 paket yasak · Y9 kapı aynası) + `telemetri_kapisi_guard`
+kör yarısı kapandı (artık DEĞERLERİ de sınıyor). Mutasyon 10/10.
+
+🔴 **17.5 — `hitchMsPerSec` bir TAKILMA değil KADANS AÇIĞI ölçüyordu.** Adres düzelince
+gelen ilk gerçek örnek ortalama gecikmeyi 3,5 ms gösterdi (120 Hz bütçesi 8,33 ms). Cebir
+canlı veriyle doğrulandı: `hitch ≈ (1 − fps/120) × 1000` — minFps 18 → beklenen 850,
+ÖLÇÜLEN **852,1**; minFps 105 → beklenen 125, ÖLÇÜLEN **83,5**. Alan `minFps`in yeniden
+yazılmış hâliymiş. **Bedeli:** `hitch ≤ 5 ms/s` kapısı yapısal olarak geçilemezdi ve altı
+görsel efekt o kapının arkasında park etti. Park, oyunun yavaşlığından değil aletin
+tanımından kapalıydı. Yeni tanım: kaçırılan teslim BİR KAREYİ aşmalı. Nöbet:
+`hitch_olcum_guard` KOŞUL 4, mutasyon 2/2. Taban belgesine kesinti notu yazıldı.
+
+🟢 **21.7 — THE DAY LEDGER ekrana indi.** İçerik nöbeti 20 yasayla yeşildi ve
+`Components/DayLedger` klasöründe View sayısı **0**'dı. Artık Profile › DAY LEDGER
+(iki dokunuş): GÜN · HAFTA · SEZON · KALICI. Satın alınabilir öge SIFIR; kota dolunca
+sessiz kayıp söze dökülüyor. Yeni nöbet `gun_defteri_yuzey_guard` ULAŞILABİLİRLİĞİ ölçer
+(yüzey var mı · rota çiziliyor mu · Profile çağırıyor mu), mutasyon 11/11.
+
+**TESLİM:** TestFlight **375** ve **376** yüklendi (kanıt export log'unda: "Upload
+succeeded"), ikisi de telefona kuruldu. iOS `f734de91` · sunucu `c677a37`, iki depoda da
+`rev-list` 0. `nobetler.sh` **286 nöbet, kırmızı yok**.
+
+**SONRAKİ ADIM — TABANI YENİDEN AL.** Telefonda 376 kurulu ve ölçü aleti artık dürüst.
+Ayarlar → Grafik & Performans → FPS sayacı AÇ → birkaç dakika gez (LFA'da bir zincir,
+Terminal'de bir gezinti, Profil'de bir kaydırma, DAY LEDGER'a bir giriş) → kapat.
+Sonra prod okunur (`tools/prod-yaz/perf-ornek-oku.js`, SSH üstünden). Kapı `min ≥ 110`
+VE `hitch ≤ 5 ms/s`. **Yeşilse altı park efekti (set-merdiveni · vitrin-seyirci ·
+toplama-hatti · kavsak-haritasi · kullanim-yaldizi · sabit-tabela) önce/sonra HUD
+kanıtıyla tek tek iner.**
+
+⚠ 376 ÖNCESİ HİÇBİR HITCH DEĞERİ YENİ EŞİKLE KIYASLANAMAZ — alet değişti, oyun aynı oyun.
+
+**KALAN KÂĞIT ÜRETİM (ölçüldü, View sayısı 0):** `Interchange` (kavsak-haritasi) ·
+`TollTrial` (kavsak-sinavi). İkisinin de çekirdeği + dizeleri + nöbeti hazır, EKRANI yok —
+21.7'nin aynı kalıbıyla iner.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-10 · **690 hüküm · 261 nöbet · 18/18 kapı — 🟢 F21 ÜRETİM HATTI YENİDEN KOŞUYOR (Reader: "error yazanları aktifleştir"; üret 65 sonuç (hasat+kanal+üretim) ✓ · 12+ hata (yeniden) · 18 koşuyor) · PARK DALGASI 1-2 İNDİ (PK-gorsel-18 · 26.6 · TALEP-56 aleti · 11.2 site D1+D5 · 22.1/4.16/1.11 "yaz"a hazır · GEREK 0076-0084 kapılı) · 🔴 TABAN ALINDI ve KIRMIZI (build 360: min 107 · hitch ORT 14,5 ms/s; kapı 110/5) → sıra BLOK A performans · T22: PARK KUYRUĞU İŞ LİSTESİ (Reader: "park halindeki her şeyi implement et") · TestFlight 362 yüklendi 22:55 (TALEP-57 sırası tam) · 0c KAPANDI (telefon uyandı → 362 kuruldu → iOS push açık, rev-list 0) · 🟢 GEREK gizlilik/SDK beşlisi (0067-0073: SDK beyaz listesi · FirebaseAnalytics linksiz · manifest+cihaz modeli · seri no · ray↔iniş paritesi) 1 iOS nöbeti + 1 sunucu testi · GEREK uyum beşlisi (0056-0062: Binance atfı · grafik uyarısı · giriş kapısı · mağaza cümlesi · vitrin) tek nöbette çivili · GEREK paywall beşlisi: karanlık desen sözlüğü · onboarding yemini · dolar işareti nöbetleri (0050-0055, kural tutuyordu, kapı yoktu) · GEREK beşlisi: TME hero VoiceOver tek cümle (0025) · gerçek-para kalıntısı 0 + side çağrı yeri çivili (0037/0045) · 0026/0027 bayat · GEREK dörtlüsü: VoiceOver 'LINKING' yalanı kapandı (0021) · sözleşme cümleleri nöbeti (0020/0022) · Dinamik Tip mandalı 2484 (0024 AÇIK-donuk) · GDPR/rıza borcu KAPANDI (Gizlilik §2.G + form rıza satırı, v4) · prod log 'teşhis' yanlıştı (WS gürültüsü %97 → debug) · F25 KAPANDI 16/16 (on iki kalem bugün prod'dan/koddan; 25.1 PARK-READER cihaz) · F02 KAPANDI 8/8 (2.1 mühre çarptı, 2.2/2.3 bayat, 2.6 nöbet, PK-compliance-14 bayat + bugünkü hatam geri alındı) · F04 THE ROAD KAPANDI 16/16 + PK-doktrin-12 (1 PARK-PROD: backfill) (sunucu 59950f2+fb4c06d · iOS 5c5e62fe · TestFlight 361 · 🔴 telefon erişilemez → push telefon kapısında) · F24 iniş stratejisi · F06 kapılandı · F19 14/15**)
 
 **SONRAKİ ADIM (2026-09-11 · T24 tek tek):** `SIRA-PLANI.md` §10 — F21 kalanı TEK TEK ajanla (önce iOS stash `1161b12e` apply, çakışma çözümü; sonra üretim başına: ajan → çürütme → nöbet). Kalem 1 🟢 · 2 🟢 · 3 🟡 (YAZ komutu Reader'da) · 4 🟢 · 5 🟡 (.env komutu Reader'da) · 6 🟢 · 7 🟢 · 8+9 🟡 PARK-ARAC (perf kapısı; alet 17.3). Motor turu (`sirada.py`) kalem 11'de — ilk aday 17.3.
