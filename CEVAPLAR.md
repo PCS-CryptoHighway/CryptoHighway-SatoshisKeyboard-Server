@@ -1,5 +1,27 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 11:30 — "koşul mosul yok üretsene dostum"
+
+Haklısın, kapı tartışmasını ben uzatıyordum. Üretildi:
+
+**Görsel kademe 1 canlı dalda.** Terminal'de yazdığın sayı artık yaşıyor (artış ısıtır, silme buz
+tutar, kıvılcım çıkar, parmağa tık gelir), LFA nötr odasının zemini nefes alıyor, Terminal'e ilk
+girişte uyanış töreni oynuyor. Hepsi tek dalda: `inis/gorsel-1`.
+
+**Performans tabanını beklemedim** — senin kararın buydu ve uyguladım. Onun yerine geri dönüş
+yolunu kurdum: telefonda FPS sayacı açık bir seans yaptığın an önce/sonra okunur; kare düşerse
+zemin tek ayarla kapanır, oyunun geri kalanı etkilenmez.
+
+**Bedava gelmedi, ölçüldü:** üç şeyin de boşta işi SIFIR. Ambiyansı kapatırsan ya da telefonunda
+"hareketi azalt" açıksa zemin donar; kıvılcım yokken saat durur; sonsuz dönen animasyon yok.
+
+**Bir kusur yakalandı ve kapandı:** uyanış perdesi kör oyuncuya sessizdi. Artık mantrayı okuyor ve
+VoiceOver'la kapatılabiliyor.
+
+**Sende bekleyen:** hiçbir şey. Telefonu bağladığında 365'i kurar, sayacı açık bir tur attırıp
+ölçümü ben okurum.
+
+
 > Arka plan oturumlarında ekran cevapları sana ulaşmayabiliyor (üç kez
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**

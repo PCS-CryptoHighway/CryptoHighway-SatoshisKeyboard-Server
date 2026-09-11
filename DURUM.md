@@ -602,6 +602,35 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①al 🟢 GÖRSEL KADEME 1 CANLI DALDA — park KALKTI (2026-09-11 11:30)
+
+Stüdyoda bekleyen görsel katman artık oyunun kendi dalında. Üç şey indi:
+
+- **Sayı canlandı (Terminal).** Rakam yazarken artış ISITIR (köz), silme BUZ tutar; sayı yönlü
+  yuvarlanır (artışta yukarı, silmede aşağı), değişen rakamdan kıvılcım kopar, parmağa tık gelir.
+  Ses YOK (kakofoni kararı). Işıma oyuncunun efekt ayarına tabi.
+- **Oda nefes aldı (LFA).** Nötr odanın zemini nefes alan bir doku kazandı; iş ekran kartında.
+  Ambiyans kapalıysa ya da telefonda "hareketi azalt" açıksa **saat durur** — tek kare kalır,
+  pil gitmez. Zemin dokunuş almaz; LFA mekaniğine tek parmak DEĞMEDİ.
+- **Terminal uyanıyor.** Uygulamayı açıp Terminal'e girince bir kez: karanlık → kalp atışı →
+  mantra harf harf yanar → perde kalkar. Dokunursan atlarsın; kutlamaları kapattıysan hiç olmaz.
+
+**Neden 72 kayıtlık stüdyo zinciri alınmadı:** ölçtüm, stüdyo dalı görsel DIŞINDA canlının
+GERİSİNDE — olduğu gibi alsaydım iki düzeltilmiş kusur (P1X ikiz nöbeti, karttan detaya büyüme)
+geri dönecekti. Bu yüzden yalnız görsel dosya kümesi + üç kanca elle taşındı.
+
+**Yakalanan kusur:** uyanış perdesi kör oyuncuya SESSİZDİ. Nöbet yakaladı; perdeye mantra etiketi,
+düğme izi ve VoiceOver kaçışı eklendi.
+
+**Kendi nöbeti var:** `gorsel_kademe1_guard` sekiz yasa (zemin hareketi azalt'ta durur · sonsuz
+animasyon 0 · kıvılcım boşta durur · ham süre 0 · ham hex 0 · efekt kapıları bağlı · perde konuşur
+· vakum). Mutasyon 9/9 kırmızı, kontrol yeşil, dosyalar bire bir geri. Bir yasa ilk yazımında
+KÖRDÜ (varlık sorgusu) — mutasyon onu yakaladı, yasa atamanın kendisine çapalandı.
+
+**ÖLÇÜM BORCU (açık söylüyorum):** bu iniş performans tabanını beklemedi. 365 telefona kurulunca
+FPS sayacı açık bir seansta önce/sonra okunacak; kare hızı düşerse ya da takılma 5 ms/s'yi aşarsa
+zemin ambiyans ayarından kapatılır. Dal: `inis/gorsel-1` · 18d92a97.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası
