@@ -1,5 +1,31 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 17:30 — dönüşüm: giriş kapısı gerçek oyuncuda KAPALI
+
+Dönüşüme geçtim ve deliği buldum. Sıkı dur.
+
+**Oyunu ilk kez açan her üç kişiden biri oyuna hiç varamıyor.** Nerede öldüklerini adım adım
+ölçtüm: giriş sağlayıcılarında. **Google ve Apple ile giriş 129 denemede 0 kez başardı.**
+
+Bunu "oyuncular vazgeçmiştir" diye geçiştirmedim, ayırdım: gelen hata kodları iki SDK'nın da
+"bilinmeyen hata" kodu, iptal kodu değil. Sonra "belki geliştirme gürültüsüdür" dedim, onu da
+ayırdım: 441 satırın 432'si gerçek cihazdan, 36 ayrı telefon, hepsinde sıfır başarı. **Başaran
+tek cihaz senin geliştirme yapın.**
+
+Yani giriş senin telefonunda çalışıyor, oyuncunun telefonunda çalışmıyor. Bu yüzden bugüne
+kadar görünmedi.
+
+Projeyi kontrol ettim, orada bir eksik yok: yetki dosyası her iki yapıya da bağlı, kimlikler
+tutuyor. Fark dağıtımda, yani Apple'ın yeniden imzaladığı yerde.
+
+**Sende bekleyen (ilk kez gerçekten sende):** Apple geliştirici portalında uygulamanın "Sign in
+with Apple" yetkisi ve dağıtım profili, bir de Firebase konsolunda Google istemcisinin paket
+adıyla eşleşmesi. İkisi de hesap işi, bende açılmıyor.
+
+**İyi haber:** misafir girişi çalışıyor, 60 denemede 55. Yani kapı tamamen kapalı değil, ama
+yeni oyuncu kırık iki düğmeyle karşılaşıyor ve çalışan kapı yanında duruyor. Onu öne almak bir
+kadraj kararı; ölçüm artık elde, istersen yaparım.
+
 ## 2026-09-11 16:20 — kalan üretim bitti: 10 üretim, 10 çürütme
 
 **"Kalan tüm üretimi tekrar dene" dedin; denendi ve bitti.** On aday, 41 ajan, altı buçuk saat.

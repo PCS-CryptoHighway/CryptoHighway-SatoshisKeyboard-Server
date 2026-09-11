@@ -602,6 +602,42 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①ar 🔴 GİRİŞ KAPISI GERÇEK OYUNCUDA KAPALI — günün en büyük para bulgusu (2026-09-11 17:30)
+
+Aktivasyon hunisini canlı telemetriden ölçtüm. Sıra şöyle daraldı:
+
+- **Açılış hunisi.** 7 günde 258 açılış, 24'ü oyuna varamadı. Ama **ilk kez açanlarda oran
+  %31,5**: 89 yeni oyuncudan 28'i oyuna hiç varamadı.
+- **Duvarın yeri.** Varamayanların 18'i giriş adımında duruyor. İçlerinde misafir yolu da var,
+  yani "oyuncu vazgeçti" açıklaması orada tutmuyor.
+- **Adım adım.** `oauth` 129 kez başladı, **0 kez başardı**, 121 kez hata yazdı.
+  `firebase_signin` 87 denemede 11 başarı. Buna karşılık `get_auth_user` 806'da 799,
+  misafir girişi 60'ta 55 sağlam. Yani ağ da Firebase de çalışıyor; kırık olan sadece
+  Google ve Apple ile giriş.
+- **Kim denedi.** 441 satırın 432'si **gerçek cihazdan**. 36 ayrı cihaz, her biri iki-beş
+  deneme, hepsinde sıfır başarı. Başaran tek cihaz bir **geliştirme yapısı**.
+
+**Hüküm:** Google ve Apple girişi yalnız geliştirme derlemesinde çalışıyor, dağıtılan
+derlemede gerçek oyuncunun telefonunda çalışmıyor. Hata kodları da bunu söylüyor: gelen
+kodlar iki SDK'nın da "bilinmeyen" kodu, iptal kodu değil. Oyuncu vazgeçmiyor, giriş düşüyor.
+
+**Proje tarafı temiz** (ölçüldü): yetki dosyası iki yapıya da aynı bağlı, takım kimliği aynı,
+Google istemci kimliği ve URL şeması birbirini tutuyor. Fark projede değil dağıtımda.
+
+**Sende bekliyor (READER-EL):** Apple geliştirici portalında uygulama kimliğinin "Sign in with
+Apple" yetkisi ve dağıtım profili, bir de Firebase konsolunda OAuth istemcisinin paket adıyla
+eşleşmesi. Üçüncü kişinin hesabı, benim elimde değil.
+
+**Bu arada çalışan bir kapı var:** misafir girişi 60 denemede 55 başarı. Yeni oyuncu bugün
+%100 kırık iki düğmeyle karşılaşıyor ve çalışan kapı yanlarında duruyor.
+
+### ①as 🟢 AKTİVASYON ÖLÇÜM HATTI KURULDU (2026-09-11 17:30)
+
+Beş salt-okur araç, hepsi vakum kapılı. Kurarken **kendi iki körlüğümü** yakaladım ve ikisi de
+bu deponun kayıtlı ders sınıflarından: ilk okuyucum olmayan bir alandan okudu ve uydurma bir
+"medyan 4,6 sn" üretti (vakum kapısı reddetti), ikincisi başarısızlıkların ayrı bir kanaldan
+gittiğini kaçırdı ve "hiç hata yok" dedi. Üçüncü turda mesaj adına güvenmeyi bıraktım.
+
 ### ①ap 🟡 F21 KALANI BİTTİ — 10 üretim, 10 çürütme (2026-09-11 16:05)
 
 Kalan on aday koştu: 41 ajan, altı buçuk saat. **Altısı üretildi, dördü ölçüm bekliyor ve
