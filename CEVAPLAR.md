@@ -1,5 +1,65 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 02:15 — SEFER oyunda · build 381 · içeriğin TAMAMI ekranda
+
+Durmadım. Sefer'in sunucu yarısı geceyarısı canlıya inmişti; şimdi ekranı da
+var ve telefonunda kurulu.
+
+**THE OUTBOUND** — Profil'den giriliyor. Kazandığın bir parçayı sahadan
+ÇEKİYORSUN: yoldayken kuşanamıyorsun, karşılığında saat başına bir oran
+akıyor. Geri sayım yok — ekran "DÖNÜŞ 21:40" yazıyor, "kalan 03:12" değil.
+Geri sayan sayaç hem uydurma acele üretir hem de bedava değildir.
+
+**Asıl kusuru bağlarken buldum ve o kusur senin sorduğun şeydi.** Sunucu bu
+ekrana ZATEN üç tablo gönderiyordu — yollar, slotlar, kalibrasyon merdiveni —
+ve ekran yalnız yolları basıyordu. Yani içerik üretilmişti, gönderiliyordu, ve
+oyuncu üçte birini görüyordu. 48 cümlelik metin tablosunun 14'ü kullanılıyordu.
+Şimdi 30'u ekranda:
+
+· **üç doktrin damgası** — *"It only pays while it is gone."* ·
+  *"A thing you can spare was never a cost."* ·
+  *"The counter does not answer to gold. It answers to chains."*
+· **slot merdiveni** — üç slot, her birinin şartı yazılı. Kapalı olan da
+  yazılı: okunamayan kilit gürültüdür, okunabilen kilit hedeftir.
+· **yol penceresi** — YAKIN/UZUN/UZAK, süresi, hikâyesi ve hangi seri gününde
+  açıldığı.
+· **kalibrasyon merdiveni** — dört basamak; her birinin adı, cümlesi, saatlik
+  oranı, P1X bedeli ve kaç zincir istediği. Ulaşılmış basamakta kanıt mührü.
+· **PROVEN mührü** — yoldaki her parçanın üstünde. Bu bir süs değil: sunucu
+  kapısı zaten yalnız KAZANILMIŞ parçayı yola alıyor, yani mühür bir iddia
+  değil yapısal bir sonuç.
+
+**Kendi işimde dört kusur buldum, dördünü de telefona bakarak değil kare
+alarak ölçtüm** (simülatörde kendi ekran görüntümü çekiyorum, sana gezin
+demiyorum):
+
+1. **Altın yanlış yerdeydi.** İlk yazımda beş yerde altın kullanmıştım; oysa
+   bu sistemin kendi içerik paketi altının nereye GİRMEYECEĞİNİ adıyla
+   sayıyor — oran, toplam, açık yol, açık slot. Altın artık yalnız kanıt
+   mühründe, ve rengine karar veren tek bir sözlük var.
+2. **Rakamlar okunmuyordu.** "250000 P1X/h" yazıyordu. Artık "250,000 P1X/h" —
+   yedi sayı da oyunun tek sayı geçidinden geçiyor.
+3. **Ekran adsız açılıyordu.** Başlığı koyduğum yer bu tip ekranlarda hiç
+   çizilmiyormuş. Şimdi "THE OUTBOUND" en üstte.
+4. **Son satır alt şeridin altında kalıyordu** — Gün Defteri'nin son paragrafı
+   okunmuyordu. Dört ekranda birden düzelttim.
+
+**Bir nöbet vardı ve hiç koşmuyordu.** Para yüzeylerinde rakamın kısaltılmasını
+yasaklayan bekçi diskte duruyordu ama süit onu "nöbet değil" sanıyordu; tek
+satırlık bir yazım farkı yüzünden hiç sorulmuyordu. Koşar hâle getirdim ve ilk
+turunda gerçek bir ihlal buldu: av defterinde bir kısaltıcı vardı ve **borcu
+EKSİK gösterecek yönde yuvarlıyordu** (2.450.000 → "2.5M"). Oyuncunun lehine
+yuvarlama tam olarak yasak olan şey. Kısaltıcı gruplu tam yazıcıya dönüştü.
+
+**Kanıt:** 289 nöbetin 289'u koştu, kırmızı yok. Build **381** TestFlight'a
+yüklendi ve telefonuna kuruldu. Ekranın kendi karesi:
+`CryptoHighwayIOS/karne/probe/sefer.png`.
+
+**Sıradaki üç engel adıyla duruyor, uydurma değil:** ÇIPLAK ZİNCİR ve AV
+DEFTERİ sunucuda olmayan bir tablo istiyor, KÜL RAFI canlı veri bekliyor
+(bugün sıfır), DÜŞÜŞ DEFTERİ kalıcı bir deneme tablosu istiyor.
+
+
 ## 2026-09-12 00:30 — beş yüzey oyunda · build 380
 
 Durmadım. Üçün üstüne iki tane daha açtım.

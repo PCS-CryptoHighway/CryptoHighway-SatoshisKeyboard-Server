@@ -1,4 +1,4 @@
-# DURUM.md — save point (son güncelleme: 2026-09-10)
+# DURUM.md — save point (son güncelleme: 2026-09-12)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
@@ -29,6 +29,68 @@
 
 ---
 ---
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-12 02:15 · **SEFER OYUNDA · build 381**)
+
+SEFER'in iki yarısı da indi: sunucu (`97ce8cd`) canlıya alındı, iOS yüzeyi
+(`c0295458`) TestFlight 381'de ve telefonda.
+
+| yüzey | yer | kanıt |
+|---|---|---|
+| THE OUTBOUND | Profile › SEFER | `karne/probe/sefer.png` · sefer_icerik_guard 13 yasa |
+
+**ASIL BULGU — içerik gönderiliyordu, ekran üçte birini basıyordu.** Katalog
+`GET /sefer/durum` cevabında ZATEN üç tablo taşıyor (`pencereler` ·
+`basamaklar` · `slotlar`); ilk yazım yalnız `pencereler`i çözüyordu. 48
+dizenin 14'ü kullanılıyordu, şimdi 30'u. Ekrana çıkan: üç doktrin damgası ·
+slot merdiveni (şartıyla, kapalı olan da yazılı) · yol penceresi (ad · lore ·
+saat · açılış günü) · kalibrasyon merdiveni (ad · lore · oran · P1X bedeli ·
+zincir hedefi) · PROVEN mührü.
+
+**BU TURUN NÖBET HASADI — altısı da gerçek kusur:**
+· `.strings` ayrıştırıcısı mühürlü satırı (`/* [K] */`) atlıyordu → üç mantra
+  "yok" sanılıyordu (`ortak/kaynak.py`de çözülen kusurun ikizi)
+· çekirdekte bayat uç-parkı damgası duruyordu (sunucu canlıyken)
+· ALTIN YASASI: beş yerde `brandGold`; paketin kendi `brandGold_nerede_DEGIL`
+  listesi oran/toplam/açık-yolu adıyla sayıyor → altın tek sözlükte
+  (`UnvanMuhruDili`), mekanik sayı `brandCyan`, dosyada literal kalmadı
+· ham rakam (`250000 P1X/h`) → yedi sayı `TrueScale`den
+· `.pageTitle(...)` bu ekran sınıfında HİÇ çizilmiyormuş → başlık gövdeye
+· yüzen sekme şeridi (65) son paragrafı örtüyordu → dört yüzeye 70 açıklık
+  (Sefer · DayLedger · RecordHall · KazanimDolabi), ölçü `HistoryView`den
+
+**NÖBET VARDI VE KOŞMUYORDU (vakum sınıfı):**
+`para_yuzeyi_tam_rakam_guard` kuyruğu `sys.exit(main())` desenine takılmıyordu
+(`_kod = main(); sys.exit(_kod)`), süitin "nöbet DEĞİL" listesindeydi — yazılmış
+bir yasa hiç sorulmuyordu. Keşfe girdiği ilk turda gerçek ihlal buldu: av
+defterinde yerel K/M kısaltıcısı, üstelik HALF-UP (2.450.000 → "2.5M"), yani
+borcu EKSİK gösteren, oyuncunun LEHİNE yuvarlama (§7b.5 tam bunu yasaklıyor).
+Kısaltıcı gruplu tam yazıcıya dönüştü; çekirdek sınavı yuvarlama YÖNÜNÜ de
+sınıyor. **289 nöbet, kırmızı yok** (keşfedilen 289 = koşan 289).
+
+**KARE ROTALARI AÇILDI:** `sefer` · `dayledger` · `recordhall` · `dolap` ·
+`sicil`. Rota yoksa kare alınamaz, kare alınamazsa "yüzey canlandı" bir
+iddiadır. Ölçüm artık telefona bakmadan yapılıyor:
+`CHW_SIM=<udid> bash scripts/sim-probe.sh <rota>`.
+
+**SONRAKİ ADIM — kalan dört kalem, hepsi sunucuda (Reader onayı 2026-09-12 var):**
+1. `ciplak-zincir` — açılış kuşanım görüntüsü depolaması + `vow.bareChain`
+   REKOR_ANAHTARLARI'na + zincir kapanışında çentik yazımı.
+2. `av-defteri` — `UserHunt` modeli + `/hunt` uçları + hak kapısı.
+3. `kavsak-haritasi` — `UserSeasonRoute` + tahsil anında yol çözümü.
+4. `dusus-defteri` — kalıcı Reforge deneme tablosu.
+
+**Engeli ÖLÇÜM olan tek kalem:** `kul-rafi` — prod LFA drop telemetrisi bugün
+SIFIR. Veri geldiği gün yüzeyi iner.
+
+**PERF:** `hitch ≤ 5` yarısı TUTUYOR (Release 3,7). `min ≥ 110` tutmuyor (93).
+
+**SEFER'in kendi park kalemi (uydurulmuş değil, adıyla yazılı):** kalibrasyon
+sayacının canlı satırı (`%d / %d chains`) BASILMIYOR — kümülatif atılmış-zincir
+sayacının kalıcı yazıcısı yok (`dailyChainCount` GÜNLÜKTÜR ve sıfırlanır).
+Hedef sayıları gerçek ve ekranda; nerede olunduğu sayaç doğduğu gün yazılır.
 
 ---
 
