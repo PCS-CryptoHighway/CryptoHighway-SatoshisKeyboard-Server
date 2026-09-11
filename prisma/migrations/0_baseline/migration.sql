@@ -3985,3 +3985,32 @@ ALTER TABLE "UserStreakMilestone" ADD CONSTRAINT "UserStreakMilestone_day_fkey"
 -- Artımlı göç `20260910202309_useritem_cosmetic_variant` IF NOT EXISTS'li; taze
 -- zincirde burada doğar. Stat yolu KAPALI (kozmetik-varyant-stat-kapisi nöbeti).
 ALTER TABLE "UserItem" ADD COLUMN "cosmeticVariant" TEXT;
+
+-- ═══ SEFER (THE OUTBOUND) · 2026-09-12 ════════════════════════════════════
+-- Artımlı göç `20260912010000_sefer_outbound` IF NOT EXISTS'li; taze zincirde
+-- tablo BURADA doğar. `acikAnahtar` bir kontrol değil YAPISAL KİLİTTİR: sefer
+-- açıkken değeri `userItemId`, toplanınca NULL — UNIQUE indeks sayesinde aynı
+-- parça aynı anda iki sefere çıkamaz (Postgres'te NULL'lar çarpışmaz).
+CREATE TABLE "Sefer" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "userItemId" TEXT NOT NULL,
+    "saat" INTEGER NOT NULL,
+    "baslangic" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "donus" TIMESTAMP(3) NOT NULL,
+    "kalibrasyonBasamagi" INTEGER NOT NULL DEFAULT 0,
+    "kirilim" JSONB NOT NULL,
+    "acikAnahtar" TEXT,
+    "claimedAt" TIMESTAMP(3),
+
+    CONSTRAINT "Sefer_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "Sefer_acikAnahtar_key" ON "Sefer"("acikAnahtar");
+CREATE INDEX "Sefer_userId_claimedAt_idx" ON "Sefer"("userId", "claimedAt");
+CREATE INDEX "Sefer_userItemId_idx" ON "Sefer"("userItemId");
+
+ALTER TABLE "Sefer" ADD CONSTRAINT "Sefer_userId_fkey"
+  FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "Sefer" ADD CONSTRAINT "Sefer_userItemId_fkey"
+  FOREIGN KEY ("userItemId") REFERENCES "UserItem"("id") ON DELETE CASCADE ON UPDATE CASCADE;

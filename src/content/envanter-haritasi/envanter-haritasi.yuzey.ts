@@ -210,14 +210,16 @@ export interface TeslimatBildirimi {
 
 export const TESLIMAT: TeslimatBildirimi = {
   diskte: true,
-  iOSHead: false,
-  telefonda: false,
-  olculenHead: '89a04723',
+  iOSHead: true,
+  telefonda: true,
+  olculenHead: '26d7e769',
   sebep:
-    'HaritaKarti/HaritaHesap/HaritaMetin/EnvanterHaritasi/EnvanterHaritasiStore/' +
-    'EnvanterHaritasiService + Harita.strings UNTRACKED; Inventory.swift staged. ' +
-    'HEAD 89a04723 (TestFlight 364) ls-tree → 0 Harita dosyası. Sunucu ucu canlı ' +
-    '(e5e02f5); yüzey bir commit + bir build uzakta. Commit ana oturumun.',
+    'TESLIM EDILDI (2026-09-12). HEAD 26d7e769 ls-tree -> 8 Harita dosyasi ' +
+    '(HaritaKarti/HaritaHesap/HaritaMetin/EnvanterHaritasi/EnvanterHaritasiStore/' +
+    'EnvanterHaritasiService + Harita.strings EN/TR). TestFlight 380 yuklendi ve ' +
+    'ayni derleme telefona kuruldu. Onceki bildirim HEAD 89a04723 (TestFlight 364) ' +
+    'olcumune dayaniyordu ve BAYATLADI; nobetin YASA-20 dali tam bunun icin var: ' +
+    'iddia gitten OKUNUR, elle yazilan bir yokluk cumlesi bir gun sessizce yalan olur.',
 };
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -313,11 +313,24 @@ describe('KAVŞAK HARİTASI NÖBETİ', () => {
         );
         return;
       }
+      // ⚠ ÇIPA 2026-09-12'de TAŞINDI. iOS `HighwayPassView` içindeki
+      //   `tier % 5 == 0` literalini SÖKTÜ ve kararı mühürlü çekirdeğe aldı
+      //   (`InterchangeCore.isInterchange`). Kod iyileşti; nöbet onu
+      //   regresyon sanıyordu. Yasa aynı: aralık HÂLÂ iOS'un KENDİ
+      //   cümlesinden okunur, yalnız cümlenin adresi değişti.
+      const cekirdek = kaynakOku(
+        IOS_KOK,
+        'CryptoHighway/Components/HighwayPass/Interchange/InterchangeCore.swift',
+      );
+      const adim = cekirdek.match(/static let step\s*=\s*(\d+)/);
+      expect(adim).not.toBeNull();
+      expect(Number(adim![1])).toBe(KAVSAK_ARALIGI);
+      expect(cekirdek).toMatch(/tier % step == 0/);
+
+      // Ve GÖRÜNÜM kendi literalini GERİ KOYMAMALI: kararı çekirdeğe sorar.
       const swift = kaynakOku(IOS_KOK, 'CryptoHighway/View/Main/HighwayPassView.swift');
-      expect(swift).toContain('isInterchange');
-      const es = swift.match(/isInterchange\s*=\s*tier\s*%\s*(\d+)\s*==\s*0/);
-      expect(es).not.toBeNull();
-      expect(Number(es![1])).toBe(KAVSAK_ARALIGI);
+      expect(swift).toContain('InterchangeCore.isInterchange(tier:');
+      expect(swift).not.toMatch(/isInterchange\s*=\s*tier\s*%\s*\d+/);
     });
   });
 

@@ -5,6 +5,13 @@ module.exports = {
   preset: 'ts-jest',
   testEnvironment: 'node',
   testMatch: ['**/*.test.ts'],
+  // 🔴 YEDEK KOPYA BİR SÜİT DEĞİLDİR (2026-09-12). `.yedek/` altındaki
+  //    dosyalar bir mutasyon/taşıma turundan kalan KOPYALARDIR; göreli
+  //    import'ları artık var olmayan yollara bakıyor ve süit İMPORT'ta
+  //    çöküyor. Çöken bir süit "kırmızı düştü" bile sayılmaz — iddiaları
+  //    KAYBOLUR. Canlı karşılıkları `tests/kozmetik/` altında duruyor ve
+  //    koşuyor; burada dışlanan şey bir yasa değil bir ARTIKTIR.
+  testPathIgnorePatterns: ['/node_modules/', '/\\.yedek/', '/yedek/'],
   setupFiles: ['<rootDir>/tests/setup/test-env.ts'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup/test-teardown.ts'],
   moduleFileExtensions: ['ts', 'js'],

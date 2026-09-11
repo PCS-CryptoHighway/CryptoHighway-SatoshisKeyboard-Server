@@ -86,14 +86,14 @@ export async function seferGonder(
   saat: number,
 ): Promise<SeferGonderSonucu> {
   if (!Number.isInteger(saat) || saat <= 0 || saat > SEFER_TAVAN_SAAT) {
-    throw new HttpError(422, `saat 1..${SEFER_TAVAN_SAAT} aralığında olmalı`, undefined, 'SEFER_SAAT');
+    throw new HttpError(422, `saat must be between 1 and ${SEFER_TAVAN_SAAT}`, undefined, 'SEFER_SAAT');
   }
 
   const durum = await oyuncuDurumu(userId);
 
   // Pencere seri gününe göre açılır — kapalı pencere SESSİZCE kabul edilmez.
   if (!pencereAcikMi(saat, durum.seriGun)) {
-    throw new HttpError(422, 'Bu pencere bu seri gününde açık değil', undefined, 'SEFER_PENCERE_KAPALI');
+    throw new HttpError(422, 'This window is not open at your streak day', undefined, 'SEFER_PENCERE_KAPALI');
   }
 
   const parca = await prisma.userItem.findFirst({
