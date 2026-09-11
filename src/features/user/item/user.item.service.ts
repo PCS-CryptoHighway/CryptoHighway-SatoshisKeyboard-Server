@@ -1,4 +1,5 @@
 import { ListItemRequest } from '../../../core/types/schema';
+import { seferdeMi } from '../../sefer/sefer.service';
 import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
 import { buildOrderBy } from '../../../utils/deployment-by';
@@ -987,6 +988,20 @@ export async function equipUserItem(
       },
       include: { item: true },
     });
+
+    // 🔴 SEFERDEKİ PARÇA KUŞANILAMAZ (21.12). Sefer'in tezi "aktif güçten
+    //    GERÇEK bir feragat"tır; feragat geri alınabiliyorsa tez yalandır.
+    //    Kilidin birinci yarısı `Sefer.acikAnahtar` üstündeki `@unique`
+    //    (aynı parça iki sefere çıkamaz), ikinci yarısı BURASI: seferdeki
+    //    parça sahaya dönemez. Biri olmadan öteki yarım kalır.
+    if (await seferdeMi(userItemId)) {
+      throw new HttpError(
+        422,
+        'This one is out on the road',
+        undefined,
+        ErrorCode.VALIDATION_ERROR,
+      );
+    }
 
     if (!userItem) {
       throw new HttpError(

@@ -1,0 +1,8 @@
+M0 (temiz)                                   exit=0 (beklenen 0)
+✅ MS1 · kazanım izi kapısı sökülür    exit=1
+✅ MS2 · yapısal kilit düşer              exit=1
+✅ MS3 · erken toplama serbest               exit=1
+✅ MS4 · söz değişir (kırılım yeniden hesaplanır) exit=1
+✅ KONTROL · yalnız YORUM eklenir           exit=0
+
+GERİ → dosya bire bir: evet

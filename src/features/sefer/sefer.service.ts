@@ -1,0 +1,276 @@
+/**
+ * SEFER (THE OUTBOUND) — kalıcılık ve para yolu.
+ *
+ * ═══ NİYE VAR ═══════════════════════════════════════════════════════════════
+ * Saf kural (`sefer.hesap.ts`) ve içerik (`sefer.icerik.ts`) 48b44e5'te inmişti
+ * ve HİÇBİR YERDEN ÇAĞRILMIYORDU: rota yok, tablo yok, equip kilidi yok.
+ * Yani hat yazılmıştı ve oyuncu tek bir parçasını bile yollayamıyordu.
+ *
+ * ═══ ÜÇ YASA ════════════════════════════════════════════════════════════════
+ * ① FERAGAT GERÇEK — seferdeki parça KUŞANILAMAZ. Kilit bir kontrol değil,
+ *    `Sefer.acikAnahtar` üstündeki `@unique`tir; equip yolu da ayrıca reddeder.
+ *    Feragat gerçek değilse "oynanmayan varlık" cümlesi yalandır.
+ * ② SÖZ DEĞİŞMEZ — kırılım GÖNDERİM anında yazılır ve toplarken YENİDEN
+ *    HESAPLANMAZ. Oyuncu gönderirken hangi sayıyı gördüyse onu alır; seri
+ *    kırılsa, sıralama düşse bile. Sonradan hesaplanan bir getiri, verilen
+ *    sözün geri alınabilmesidir.
+ * ③ ERKEN TOPLAMA YOK — `donus` geçmeden toplanamaz ve `donus` ASLA
+ *    uzatılmaz/kısaltılmaz. Kısaltan bir ürün de YOKTUR: bu dosyada Gold ya
+ *    da nakit alan hiçbir dal yoktur (`sayaciIlerletirMi` yalnız ZINCIR).
+ *
+ * ═══ ÖDEME ══════════════════════════════════════════════════════════════════
+ * P1X `applyMutationTx` üstünden, idempotent anahtarla. Aynı sefer iki kez
+ * ödenemez — anahtar seferin kimliğidir.
+ */
+import type { Prisma } from '@prisma/client';
+
+import prisma from '../../core/config/db';
+import { HttpError } from '../../core/types/error';
+import logger from '../../core/config/logger';
+import { applyMutationTx } from '../memoryCore/economy.service';
+
+import {
+  SEFER_TAVAN_SAAT,
+  donusZamani,
+  pencereAcikMi,
+  seferEUygunMu,
+  seferGetirisi,
+  slotSayisi,
+  temelSaatlik,
+  type SeferKirilimi,
+} from './sefer.hesap';
+
+/** Ödeme anahtarı — seferin kimliği. Aynı sefer iki kez ödenemez. */
+export const seferOdemeAnahtari = (seferId: string): string => `sefer:${seferId}`;
+
+// ─── Oyuncunun canlı girdileri ───────────────────────────────────────────────
+
+interface OyuncuDurumu {
+  readonly seriGun: number;
+  readonly enIyiSiralama: number | null;
+  readonly kalibrasyonBasamagi: number;
+}
+
+/**
+ * Oyuncunun sefer girdilerini CANLI kolonlardan okur. Hiçbiri bu hat için
+ * doğmuş yeni bir sayaç değildir — üçü de zaten yazılan alanlardır.
+ *
+ * ⚠ `kalibrasyonBasamagi` bugün SIFIRDA sabittir ve bu bir eksiklik değil bir
+ *   DÜRÜSTLÜKTÜR: basamağı ilerleten tek şey ZİNCİRDİR (`sayaciIlerletirMi`)
+ *   ve o sayacın kalıcı yazıcısı henüz yok. Uydurulmuş bir basamak, taban
+ *   oranı şişirir ve oyuncuya hak etmediği bir sayı öder.
+ */
+async function oyuncuDurumu(userId: string): Promise<OyuncuDurumu> {
+  const ilerleme = await prisma.userMissionProgress.findUnique({
+    where: { userId },
+    select: { currentStreak: true },
+  });
+  return {
+    seriGun: ilerleme?.currentStreak ?? 0,
+    enIyiSiralama: null,
+    kalibrasyonBasamagi: 0,
+  };
+}
+
+// ─── GÖNDER ──────────────────────────────────────────────────────────────────
+
+export interface SeferGonderSonucu {
+  readonly seferId: string;
+  readonly donus: Date;
+  readonly kirilim: SeferKirilimi;
+}
+
+export async function seferGonder(
+  userId: string,
+  userItemId: string,
+  saat: number,
+): Promise<SeferGonderSonucu> {
+  if (!Number.isInteger(saat) || saat <= 0 || saat > SEFER_TAVAN_SAAT) {
+    throw new HttpError(422, `saat 1..${SEFER_TAVAN_SAAT} aralığında olmalı`, undefined, 'SEFER_SAAT');
+  }
+
+  const durum = await oyuncuDurumu(userId);
+
+  // Pencere seri gününe göre açılır — kapalı pencere SESSİZCE kabul edilmez.
+  if (!pencereAcikMi(saat, durum.seriGun)) {
+    throw new HttpError(422, 'Bu pencere bu seri gününde açık değil', undefined, 'SEFER_PENCERE_KAPALI');
+  }
+
+  const parca = await prisma.userItem.findFirst({
+    where: { id: userItemId, userId },
+    select: { id: true, level: true, acquisition: true },
+  });
+  if (!parca) {
+    throw new HttpError(404, 'Item not found', undefined, 'SEFER_ITEM_YOK');
+  }
+
+  // 🔴 YOL YALNIZ KAZANILMIŞI ALIR. Satın alınmış parça sefere ÇIKMAZ:
+  //    ekonomik getiri gerçek parayla alınabilir olurdu (pay-to-win).
+  if (!seferEUygunMu(parca.acquisition)) {
+    throw new HttpError(422, 'The road takes only what you won', undefined, 'SEFER_KAZANILMAMIS');
+  }
+
+  const acikSayisi = await prisma.sefer.count({ where: { userId, claimedAt: null } });
+  const tavan = slotSayisi(durum);
+  if (acikSayisi >= tavan) {
+    throw new HttpError(422, 'No open slot', undefined, 'SEFER_SLOT_YOK');
+  }
+
+  // Kuşanılmış parça sefere çıkamaz — feragat ÖNCE yapılır.
+  const kusanik = await prisma.userItemEquipment.findFirst({ where: { userItemId } });
+  if (kusanik) {
+    throw new HttpError(422, 'Unequip it first', undefined, 'SEFER_KUSANIK');
+  }
+
+  const kirilim = seferGetirisi({
+    saat,
+    itemLevel: parca.level,
+    siralama: durum.enIyiSiralama,
+    seriGun: durum.seriGun,
+    kalibrasyonBasamagi: durum.kalibrasyonBasamagi,
+  });
+
+  const baslangic = new Date();
+  try {
+    const sefer = await prisma.sefer.create({
+      data: {
+        userId,
+        userItemId,
+        saat,
+        baslangic,
+        donus: donusZamani(baslangic, saat),
+        kalibrasyonBasamagi: durum.kalibrasyonBasamagi,
+        kirilim: kirilim as unknown as Prisma.InputJsonValue,
+        // 🔴 YAPISAL KİLİT: açıkken anahtar = parça kimliği (`@unique`).
+        acikAnahtar: userItemId,
+      },
+      select: { id: true, donus: true },
+    });
+    logger.info('sefer.gonderildi', { userId, userItemId, saat, seferId: sefer.id });
+    return { seferId: sefer.id, donus: sefer.donus, kirilim };
+  } catch (e) {
+    // Unique ihlali = parça ZATEN seferde. Yarış da bu dalda kapanır.
+    if ((e as { code?: string }).code === 'P2002') {
+      throw new HttpError(409, 'Already out on the road', undefined, 'SEFER_ZATEN_ACIK');
+    }
+    throw e;
+  }
+}
+
+// ─── DURUM ───────────────────────────────────────────────────────────────────
+
+export interface SeferSatiri {
+  readonly id: string;
+  readonly userItemId: string;
+  readonly saat: number;
+  readonly baslangic: Date;
+  readonly donus: Date;
+  readonly dondu: boolean;
+  readonly kirilim: SeferKirilimi;
+}
+
+export interface SeferDurumu {
+  readonly acik: SeferSatiri[];
+  readonly slotTavani: number;
+  readonly seriGun: number;
+  readonly kalibrasyonBasamagi: number;
+  readonly temelSaatlikP1x: number;
+}
+
+export async function seferDurumu(userId: string, simdi = new Date()): Promise<SeferDurumu> {
+  const durum = await oyuncuDurumu(userId);
+  const satirlar = await prisma.sefer.findMany({
+    where: { userId, claimedAt: null },
+    orderBy: { donus: 'asc' },
+  });
+  return {
+    acik: satirlar.map((s: (typeof satirlar)[number]) => ({
+      id: s.id,
+      userItemId: s.userItemId,
+      saat: s.saat,
+      baslangic: s.baslangic,
+      donus: s.donus,
+      dondu: simdi.getTime() >= s.donus.getTime(),
+      kirilim: s.kirilim as unknown as SeferKirilimi,
+    })),
+    slotTavani: slotSayisi(durum),
+    seriGun: durum.seriGun,
+    kalibrasyonBasamagi: durum.kalibrasyonBasamagi,
+    temelSaatlikP1x: temelSaatlik(durum.kalibrasyonBasamagi),
+  };
+}
+
+// ─── TOPLA ───────────────────────────────────────────────────────────────────
+
+export interface SeferToplamaSonucu {
+  readonly seferId: string;
+  readonly toplandi: boolean;
+  readonly tekrar: boolean;
+  readonly odenenP1x: number;
+}
+
+export async function seferTopla(
+  userId: string,
+  seferId: string,
+  simdi = new Date(),
+): Promise<SeferToplamaSonucu> {
+  const sefer = await prisma.sefer.findFirst({ where: { id: seferId, userId } });
+  if (!sefer) throw new HttpError(404, 'Sefer not found', undefined, 'SEFER_YOK');
+
+  if (sefer.claimedAt) {
+    return { seferId, toplandi: false, tekrar: true, odenenP1x: 0 };
+  }
+  if (simdi.getTime() < sefer.donus.getTime()) {
+    // ERKEN TOPLAMA YOK ve kısaltan bir ürün de yok.
+    throw new HttpError(422, 'Not back yet', undefined, 'SEFER_DONMEDI');
+  }
+
+  // 🔴 SÖZ DEĞİŞMEZ: kırılım gönderim anında yazıldı, burada YENİDEN
+  //    HESAPLANMAZ. Seri kırılmış olsa bile ödenen sayı odur.
+  const kirilim = sefer.kirilim as unknown as SeferKirilimi;
+
+  const sonuc = await prisma.$transaction(async (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => {
+    const { replayed } = await applyMutationTx(tx, {
+      userId,
+      kind: 'GENERIC_REWARD',
+      source: 'GAMEPLAY',
+      deltaP1x: kirilim.toplamP1x,
+      idempotencyKey: seferOdemeAnahtari(seferId),
+      description: `SEFER ${sefer.saat}h · ${kirilim.kademe}`,
+      refId: seferId,
+    });
+
+    // Kapanış: `acikAnahtar` NULL'a düşer → parça yeniden kuşanılabilir.
+    await tx.sefer.updateMany({
+      where: { id: seferId, claimedAt: null },
+      data: { claimedAt: simdi, acikAnahtar: null },
+    });
+
+    return { replayed };
+  });
+
+  logger.info('sefer.toplandi', {
+    userId,
+    seferId,
+    p1x: kirilim.toplamP1x,
+    tekrar: sonuc.replayed,
+  });
+  return {
+    seferId,
+    toplandi: !sonuc.replayed,
+    tekrar: sonuc.replayed,
+    odenenP1x: kirilim.toplamP1x,
+  };
+}
+
+/**
+ * EQUIP KİLİDİ — seferdeki parça kuşanılamaz.
+ *
+ * Kuşanma yolundan çağrılır. `false` dönerse equip reddedilir. Bu, `@unique`
+ * kilidinin İKİNCİ yarısıdır: indeks iki seferi engeller, bu da seferdeki
+ * parçanın sahaya geri dönmesini. İkisi olmadan "feragat" bir söz olur.
+ */
+export async function seferdeMi(userItemId: string): Promise<boolean> {
+  const n = await prisma.sefer.count({ where: { userItemId, claimedAt: null } });
+  return n > 0;
+}

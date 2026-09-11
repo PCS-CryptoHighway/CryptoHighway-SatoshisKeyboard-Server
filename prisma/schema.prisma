@@ -161,50 +161,51 @@ model User {
   /// ihlalin ALANIYLA sınırlıdır.
   chatBannedUntil         DateTime?
 
-  chatReports             ChatReport[]
-  blocksMade              UserBlock[]                 @relation("BlocksMade")
-  blocksTaken             UserBlock[]                 @relation("BlocksTaken")
-  bartersSent             Barter[]                    @relation("BarterFrom")
-  bartersReceived         Barter[]                    @relation("BarterTo")
-  clashesAsA              Clash[]                     @relation("ClashA")
-  clashesAsB              Clash[]                     @relation("ClashB")
-  clashRank               ClashRank?
-  clashPlays              ClashPlay[]
-  barterItems             BarterItem[]
-  clashesWon              Clash[]                     @relation("ClashWinner")
-  userRewardProgresses    UserRewardProgress[]
-  earlyUserReward         EarlyUserReward?
-  subscriptionGrantLogs   SubscriptionGrantLog[]
-  lfaScoreEntries         LFAScoreEntry[]
-  userRecords             UserRecord[]
-  userMissionSessions     UserMissionSession[]
-  refunds                 Refund[]
-  marketOrders            MarketDeployment[]          @relation("MarketOrders")
-  marketItemReservations  MarketItemReservation[]
-  userItemEquipments      UserItemEquipment[]
-  tradingBot              TradingBot?
-  missionReactions        MissionReaction[]
-  missionProgress         UserMissionProgress?
+  chatReports            ChatReport[]
+  blocksMade             UserBlock[]             @relation("BlocksMade")
+  blocksTaken            UserBlock[]             @relation("BlocksTaken")
+  bartersSent            Barter[]                @relation("BarterFrom")
+  bartersReceived        Barter[]                @relation("BarterTo")
+  clashesAsA             Clash[]                 @relation("ClashA")
+  clashesAsB             Clash[]                 @relation("ClashB")
+  clashRank              ClashRank?
+  clashPlays             ClashPlay[]
+  barterItems            BarterItem[]
+  clashesWon             Clash[]                 @relation("ClashWinner")
+  userRewardProgresses   UserRewardProgress[]
+  earlyUserReward        EarlyUserReward?
+  subscriptionGrantLogs  SubscriptionGrantLog[]
+  lfaScoreEntries        LFAScoreEntry[]
+  userRecords            UserRecord[]
+  userMissionSessions    UserMissionSession[]
+  refunds                Refund[]
+  marketOrders           MarketDeployment[]      @relation("MarketOrders")
+  marketItemReservations MarketItemReservation[]
+  userItemEquipments     UserItemEquipment[]
+  tradingBot             TradingBot?
+  missionReactions       MissionReaction[]
+  missionProgress        UserMissionProgress?
   /// THE ROAD — mühürlenen streak basamakları (F04 §5.1).
-  streakMilestones        UserStreakMilestone[]
-  badges                  UserBadge[]
-  memoryCoreLedger        MemoryCoreLedger[]
-  exchangeOrdersSelling   ExchangeOrder[]             @relation("ExchangeSeller")
-  exchangeOrdersBuying    ExchangeOrder[]             @relation("ExchangeBuyer")
-  prompts                 Prompt[]
-  activePrompts           ActivePrompt[]
-  dailyReturnClaims       DailyReturnClaim[]
-  tmeState                TmeState?
-  tmeDays                 TmeDay[]
-  tmeSealGrants           TmeSealGrant[]
-  roomInvitesSent         RoomInvite[]                @relation("RoomInviteFrom")
-  roomInvitesReceived     RoomInvite[]                @relation("RoomInviteTo")
-  riftKeys                RiftKey[]
-  chatReads               ChatRead[]
-  clashQueue              ClashQueue?
-  standAttempts           TmeStandAttempt[]
-  salutesGiven            OrderSalute[]               @relation("SaluteFrom")
-  salutesReceived         OrderSalute[]               @relation("SaluteTo")
+  streakMilestones       UserStreakMilestone[]
+  badges                 UserBadge[]
+  memoryCoreLedger       MemoryCoreLedger[]
+  exchangeOrdersSelling  ExchangeOrder[]         @relation("ExchangeSeller")
+  exchangeOrdersBuying   ExchangeOrder[]         @relation("ExchangeBuyer")
+  prompts                Prompt[]
+  activePrompts          ActivePrompt[]
+  dailyReturnClaims      DailyReturnClaim[]
+  tmeState               TmeState?
+  tmeDays                TmeDay[]
+  tmeSealGrants          TmeSealGrant[]
+  roomInvitesSent        RoomInvite[]            @relation("RoomInviteFrom")
+  roomInvitesReceived    RoomInvite[]            @relation("RoomInviteTo")
+  riftKeys               RiftKey[]
+  chatReads              ChatRead[]
+  clashQueue             ClashQueue?
+  standAttempts          TmeStandAttempt[]
+  salutesGiven           OrderSalute[]           @relation("SaluteFrom")
+  salutesReceived        OrderSalute[]           @relation("SaluteTo")
+  seferler               Sefer[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -388,16 +389,16 @@ model Category {
 }
 
 model UserItem {
-  id           String    @id @default(uuid())
-  userId       String
-  itemId       String
-  quantity     Int       @default(1)
+  id              String    @id @default(uuid())
+  userId          String
+  itemId          String
+  quantity        Int       @default(1)
   /// GEREK-1353 — bu kopya NEREDEN geldi.
   /// `PURCHASE` = gerçek parayla (IAP paketi/topup) · `EARNED` = oyun içinde.
   /// Nakit rayında alınan bir nesne Gold rayında satılamaz; aksi hâlde
   /// nakit→Gold aklama rayı doğar. Varsayılan EARNED: bilinmeyen köken
   /// oyuncunun LEHİNE yorumlanır (hak kısıtlaması kanıt ister).
-  origin       String    @default("EARNED")
+  origin          String    @default("EARNED")
   /// PK-doktrin-09 — bu kopyayı oyuncu KAZANDI mı (mülkiyet kanıtı).
   /// ⚠ `origin` ile AYNI ŞEY DEĞİL, TERS YÖNLÜ İKİNCİ BİR KAFES: `origin`
   /// karışımda EN KISITLAYICI olana kapanır (para güvenliği), `acquisition`
@@ -405,16 +406,16 @@ model UserItem {
   /// kazanım izini ASLA silmez; iz yalnız YUKARI doğru hareket eder.
   /// `UNKNOWN` bir eksiklik değil bir dürüstlüktür — rozet BASMAZ.
   /// Sözlük + çökme kuralı: src/features/user/item/kazanim.ts
-  acquisition  String    @default("UNKNOWN")
+  acquisition     String    @default("UNKNOWN")
   /// Oyuncuya gösterilen köken etiketi ("Sezon 3 · Rütbe 12"). `UNKNOWN`
   /// izde GÖSTERİLMEZ — bilinmeyen kökeni etiketlemek uydurmanın kibar hâli.
-  sourceLabel  String?
-  level        Int       @default(0)
+  sourceLabel     String?
+  level           Int       @default(0)
   /// Veteran yaldızlama (Ryu Etkisi) — item TAKILIYKEN tamamlanan Omegatsu
   /// chain sayısı. Kozmetik-only; SATIN ALINAMAZ, yalnız kullanımla birikir.
-  masteryCount Int       @default(0)
+  masteryCount    Int       @default(0)
   /// Eşik aşıldığında yaldız kalıcı olarak açılır (asla geri alınmaz).
-  gildedAt     DateTime?
+  gildedAt        DateTime?
   /// indeks:22.1 / BUSHIDŌ B1 (2026-09-10) — KOZMETİK VARYANT, oyuncu başına.
   /// "AYNI ITM KODU, backend'de cosmetic-only varyant alanı… BASE GÖRÜNÜME
   /// DÖNÜŞ SERBEST… mevcut `baseItemCode` eşlemesi üzerine TEK ALAN."
@@ -425,7 +426,7 @@ model UserItem {
   /// 🔴 STAT YOLU KAPALI: bu alan hiçbir güç/çarpan/skor hesabına GİREMEZ
   /// (pay-to-win yapısal imkânsız). Nöbet: tests/inventory/kozmetik-varyant-stat-kapisi.test.ts
   cosmeticVariant String?
-  createdAt    DateTime  @default(now())
+  createdAt       DateTime  @default(now())
 
   user                      User                       @relation(fields: [userId], references: [id], onDelete: Cascade)
   item                      Item                       @relation(fields: [itemId], references: [id], onDelete: Cascade)
@@ -435,10 +436,51 @@ model UserItem {
   marketItemReservations    MarketItemReservation[]
   userItemEquipments        UserItemEquipment[]
   barterItems               BarterItem[]
+  seferler                  Sefer[]
 
   @@unique([userId, itemId, level], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
   @@index([userId, acquisition], map: "idx_useritem_acquisition_earned")
+}
+
+/// SEFER (THE OUTBOUND) — oynanmayan varlık, sahadan ÇEKİLEREK getiri üretir.
+///
+/// Her yerleştirme aktif güçten GERÇEK bir feragattır: seferdeki parça
+/// kuşanılamaz (`equipUserItem` reddeder). Karşılığı saat başına akan ve
+/// kademe kademe yükselen bir orandır — ve o oran SATILMAZ: hiçbir paket,
+/// teklif rayı ya da abonelik kademesi bu hatta yazılmaz.
+///
+/// 🔴 `acikAnahtar` bir kontrol değil YAPISAL KİLİTTİR: sefer açıkken değeri
+///    `userItemId`, toplanınca `null`. `@unique` sayesinde aynı parça aynı
+///    anda iki sefere çıkamaz. Postgres'te NULL'lar unique indekste birbirine
+///    çarpmaz, yani kapanmış seferler sınırsızca birikir. Runtime kontrolü
+///    unutulabilir; indeks unutulmaz.
+///
+/// 🔴 `donus` BİR KEZ yazılır, ASLA uzatılmaz (emsal: `UserTrialGrant.endsAt`).
+/// 🔴 `kirilim` GÖNDERİM ANININ anlık görüntüsüdür ve toplarken yeniden
+///    hesaplanmaz: oyuncu gönderirken hangi sayıyı gördüyse onu alır.
+model Sefer {
+  id                  String    @id @default(uuid())
+  userId              String
+  userItemId          String
+  /// 1..SEFER_TAVAN_SAAT (12). Pencere seri gününe göre açılır.
+  saat                Int
+  baslangic           DateTime  @default(now())
+  /// Mutlak dönüş anı. Geri sayım ÜRETİLMEZ — ekran "DÖNÜŞ 21:40" yazar.
+  donus               DateTime
+  kalibrasyonBasamagi Int       @default(0)
+  /// `seferGetirisi()` çıktısının aynen kaydı (temelSaatlikP1x · kademe ·
+  /// kademeYuz · seriYuz · siralamaYuz · toplamP1x). Ekrana AYNEN basılır.
+  kirilim             Json
+  /// Sefer AÇIKKEN `userItemId`, toplanınca `null`. Yapısal tek-sefer kilidi.
+  acikAnahtar         String?   @unique
+  claimedAt           DateTime?
+
+  user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userItem UserItem @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+
+  @@index([userId, claimedAt])
+  @@index([userItemId])
 }
 
 model UserItemEquipment {
@@ -1299,21 +1341,21 @@ model MissionReaction {
 }
 
 model UserMissionProgress {
-  id                String    @id @default(uuid())
-  userId            String    @unique
-  currentStreak     Int       @default(0)
-  longestStreak     Int       @default(0)
-  lastActiveDate    DateTime?
-  totalExecutions   Int       @default(0)
-  signalLevel       Int       @default(1)
-  signalXp          Int       @default(0)
-  paidTier          Int       @default(0)
+  id                 String    @id @default(uuid())
+  userId             String    @unique
+  currentStreak      Int       @default(0)
+  longestStreak      Int       @default(0)
+  lastActiveDate     DateTime?
+  totalExecutions    Int       @default(0)
+  signalLevel        Int       @default(1)
+  signalXp           Int       @default(0)
+  paidTier           Int       @default(0)
   /// Aktif streak boyunca tamamlanan Chain Complete (Omegatsu) sayisi.
   /// Streak bozulduğunda 1'e reset (yeni güne yeniden başlarken).
   /// Aynı gün birden fazla chain olursa hepsi sayılır.
-  currentChainCount Int       @default(0)
+  currentChainCount  Int       @default(0)
   /// Kullanıcının tüm zamanların en yüksek chain serisi (bozulmadan önceki peak).
-  longestChainCount Int       @default(0)
+  longestChainCount  Int       @default(0)
   /// 🔴 BUGÜNÜN zincir sayısı (2026-08-22).
   ///
   /// `currentChainCount` yukarıda BİLİNÇLİ olarak çok-günlüktür ("aynı gün
@@ -1325,8 +1367,8 @@ model UserMissionProgress {
   /// Okunacak bir günlük sayaç YOKTU — bu alan onu inşa eder. UTC gün
   /// değişince 1'e döner; `dailyChainDate` hangi güne ait olduğunu tutar
   /// (tarih olmadan sayı bayat mı taze mi ayırt edilemez).
-  dailyChainCount   Int       @default(0)
-  dailyChainDate    DateTime?
+  dailyChainCount    Int       @default(0)
+  dailyChainDate     DateTime?
   /// KIRILMA GERÇEĞİ — sunucu kırılmayı SÖYLER (F04 §3.2, 2026-09-10).
   /// `lastBrokenAt` = kaçırılan ilk gün (UTC), `lastBrokenFrom` = kaybedilen seri.
   /// `brokenNoticeSeenAt` = tek-atış kapısı: /intel/progress bir kez söyler, sonra susar.
@@ -1337,9 +1379,9 @@ model UserMissionProgress {
   /// Effort metriği — kullanıcının tüm zamanların en yüksek peak APS değeri.
   /// Her Omegatsu sonunda finalState.peak_aps ile karşılaştırılır, daha yüksekse güncellenir.
   /// Streak page'de "EFFORT" tile'ı bu değeri gösterir.
-  bestPeakAps       Float     @default(0)
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
+  bestPeakAps        Float     @default(0)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -4177,9 +4219,9 @@ model StreakMilestoneDef {
 /// Mühürlenen basamak. ÖMÜRDE BİR KEZ — @@unique garantidir; kırılıp yeniden
 /// 7'ye yürüyen ikinci kez mühürlemez. Anahtar max(longestStreak): işaret geri alınmaz.
 model UserStreakMilestone {
-  id     String @id @default(uuid())
-  userId String
-  day    Int
+  id              String    @id @default(uuid())
+  userId          String
+  day             Int
   /// Gerçekten o gün mühürlendi mi, yoksa geçmişten tanındı mı (backfill)?
   /// retro=true satırlarda sealedAt = TANIMA tarihidir, KAZANMA tarihi DEĞİL
   /// ("Recognized" / "Tanındı" — "Earned" değil).
