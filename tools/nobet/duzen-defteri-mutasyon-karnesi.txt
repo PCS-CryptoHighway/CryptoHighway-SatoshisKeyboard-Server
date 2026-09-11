@@ -1,0 +1,51 @@
+DÜZEN DEFTERİ (THE ARRAY) — MUTASYON KARNESİ (2026-09-11 00:15)
+hedef : src/content/duzen-defteri/duzen-defteri.icerik.ts
+nöbet : tests/icerik/duzen-defteri-nobet.test.ts
+yedek : tools/nobet/yedek/duzen-defteri.icerik.ts.YEDEK
+─────────────────────────────────────────────────────────────
+M0  TABAN (mutasyonsuz) [hepsi]
+   beklenen=GREEN  ölçülen=GREEN  0 failed / 1 passed   ✓
+M1  ZINCIR_ESIGI 25 → 7 (GILD_THRESHOLD'dan kopar) [YASA-4 EŞİK REPODAN OKUNUR]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2mbirinci sıra eşiği = deponun kendi veteran eşiği GILD_THRESHOLD (1 ms)[22m
+M2  üçüncü sıra SEASON_TIER (bayrak arkası) ile açıldı [YASA-1 KANALSIZ İÇERİK YOK]
+   beklenen=RED  ölçülen=RED  1 failed / 37 passed   ✓
+   kıran:     [31m✕[39m [2mher içerik parçası ve her sıra kapısı KAPALI sözlükten bir kanal taşır (6 ms)[22m
+   kıran:     [31m✕[39m [2mkullanılan her kanal bugün ACIK, bayraksız, kazanım yolu ve izi tutarlı (3 ms)[22m
+   kıran:     [31m✕[39m [2maçık sıra sayısı YALNIZ iki kanıttan okunur; imzada para yok[22m
+   kıran:     [31m✕[39m [2maçık sıra sayısı kapılardan TÜRER; park edilen üçüncü sıra aynı anda açık olamaz[22m
+M3  giriş yüzeyi brandGold (kanıt dili kroma sızdı) [YASA-2 KAZANILAN ≠ SATIN ALINAN]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2myüzeyde brandGold YALNIZ kanıt satırında; krom nötr (1 ms)[22m
+M4  çözücü seviye kaydını yutup yakın parçayı kuruyor [YASA-3 HATIRLAR, SEÇMEZ]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2moyun senin yerine kurmaz: çözücü EN YAKIN parçayı koymaz (2 ms)[22m
+M5  boş yuva yolu CASH_SKU → STORE [YASA-2 BOŞ YUVA MAĞAZAYA ÇIKMAZ]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2mboş yuva MAĞAZAYA değil kazanım yoluna çıkar (tek kaynak KANAL_DEFTERI) (1 ms)[22m
+M6  boş defter metnine 'Last chance' [YASA-6 YASAK DİL]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2moyuncunun gördüğü/duyduğu hiçbir metin yasak sözlüklere değmez (14 ms)[22m
+M7  satır varışı bütçesi 220 → 90 ms (reveal 0.22 s'den kopar) [YASA-8 HAREKET DÜRÜST]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2mkare bütçesi token süresinden TÜRETİLİR — elle yazılmış milisaniye yok (1 ms)[22m
+M8  yuva hedef alanı 44 → 40 pt [YASA-9 UX ERİŞİLEBİLİR]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2m≥44pt · ≤2 dokunuş · VoiceOver rolünü söyler · boş durum iki dilli (1 ms)[22m
+M9  YASAK_REFERANS_IP 'preset'i kaybetti [YASA-6 SÖZLÜK BOŞALTILARAK YEŞİL KALINAMAZ]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2myedi sözlük; hiçbiri boş; çapaları yerinde (sözlük boşaltılarak yeşil kalınamaz) (1 ms)[22m
+M10 SAYAC_ANAHTARI → lfa.peakCombo (20.46 mührü deliniyor) [YASA-5 SAYAÇ MÜHRÜ DELMEZ]
+   beklenen=RED  ölçülen=RED  1 failed / 40 passed   ✓
+   kıran:     [31m✕[39m [2msayaç KENDİ satırında doğar; mühürlü ve paraya komşu kaynaklar yasak[22m
+KONTROL  TR eylem ifadesi değişti (yasa kırmaz) [—]
+   beklenen=GREEN  ölçülen=GREEN  0 failed / 1 passed   ✓
+─────────────────────────────────────────────────────────────
+kaynak geri kondu: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/duzen-defteri/duzen-defteri.icerik.ts
+bütünlük: kaynak yedekle BİREBİR (cmp)
+─────────────────────────────────────────────────────────────
+⚠ KOŞU DIŞARIDAN DURDURULDU (orkestratör StructuredOutput zorlaması, 2026-09-11 00:17) — M8 koşarken.
+   KOŞAN: M0 + M1..M7 = 8/12, hepsi ✓ (her mutasyon KENDİ yasasını kırdı; taban yeşil).
+   KOŞMAYAN: M8 (YASA-9 44pt) · M9 (YASA-6 sözlük vakumu) · M10 (YASA-5 sayaç mührü) · KONTROL (yeşil kalmalı).
+   Tamamlamak için: bash tools/nobet/duzen-defteri-mutasyon.sh  (tam koşu ≈ 8 dk; çapalar tools/nobet/yedek/duzen-defteri-capa-sayimi.py ile 11/11 tekil)
+kaynak geri kondu: yedekten cp + cmp BİREBİR (elle — runner'ın geri()'si öldürülmüştü)

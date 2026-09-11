@@ -1,0 +1,57 @@
+M0       Tests:       47 passed, 47 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban
+        kirilan: —
+M1       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-4 arma DONUK hash'e dokunmaz
+        kirilan: YASA-4 — ARMA DONUK HASH'E DOKUNMAZ |
+M2       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-3 PENCERE_MS ≡ OMEGATSU_PHASE_MS
+        kirilan: YASA-3 — PENCERE KOPYALANMAZ, OKUNUR |
+M3       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-5 tap yoluna bekleme eklenmez
+        kirilan: YASA-5 — TAP YOLUNA BEKLEME EKLENMEZ |
+M4       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-5 armasiz oyuncu SIFIR oder
+        kirilan: YASA-5 — TAP YOLUNA BEKLEME EKLENMEZ |
+M5       Tests:       2 failed, 45 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-2 kazanilan != satin alinan (altin yalniz kazanima)
+        kirilan: YASA-2 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+M6       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-11 sahte aciliyet dili yok
+        kirilan: YASA-11 — YASAK SÖZLÜKLER |
+M7       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-10 hedef alani >=44pt
+        kirilan: YASA-10 — 44pt + VOICEOVER DÜĞME |
+M8       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-9 hareket RDLMotion.honest kapisindan gecer
+        kirilan: YASA-9 — HAREKET RDL KAPISINDAN GEÇER |
+M9       Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-8 olculmeden ms yazilmaz
+        kirilan: YASA-8 — ÖLÇÜLMEDEN MALİYET EKLENMEZ |
+M10      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-6 sessiz dal yok (her sebep cumle tasir)
+        kirilan: YASA-6 — SESSİZ DAL YOK |
+M11      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-6 saf yasa her dalda sebep dondurur
+        kirilan: YASA-6 — SESSİZ DAL YOK |
+M12      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-1 kanal CANLI olmali (tanim rolu)
+        kirilan: YASA-1 — KANALSIZ İÇERİK YOK |
+M13      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-12 ilan edilen sayi OLCULEN sayidir
+        kirilan: YASA-12 — PARK SEBEPSİZ OLMAZ |
+M14      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-13 kardesi tekrar etmez (tek gercek kaynak)
+        kirilan: YASA-13 — KARDEŞİ TEKRAR ETMEZ |
+M15      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-12 park gerekcesi OLCUM olmali
+        kirilan: YASA-12 — PARK SEBEPSİZ OLMAZ |
+M16      Tests:       1 failed, 46 passed, 47 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-4 arma TTL pencereden genis
+        kirilan: YASA-4 — ARMA DONUK HASH'E DOKUNMAZ |
+KONTROL  Tests:       47 passed, 47 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: zararsiz TR ifade degisikligi kurali kirmaz
+        kirilan: —
+KONTROL-2 Tests:       47 passed, 47 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: gerekceli yeni PARK kalemi kurali kirmaz
+        kirilan: —

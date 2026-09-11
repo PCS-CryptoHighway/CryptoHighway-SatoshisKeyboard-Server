@@ -1,6 +1,6 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * ASILI TABELA NÖBETİ — on yasa (2026-09-10)
+ * ASILI TABELA NÖBETİ — on bir yasa (2026-09-10 · YASA-11: 2026-09-11)
  * ═══════════════════════════════════════════════════════════════════════════
  *
  * Bu nöbet `src/content/asili-tabela/asili-tabela.icerik.ts` bildirimini
@@ -27,6 +27,9 @@
  *                                     (kardeş hat SEFER onu eşik olarak okuyor)
  *  YASA-10  PARK SEBEPSİZ OLMAZ       kapalı satır + park edilen efekt
  *                                     gerekçesini YAZILI taşır
+ *  YASA-11  TEK GERÇEK, İKİ AD +      üretim adı dosyaya BAĞLI; park sebebi
+ *           PARK SAYISINI TAŞIR       ÖLÇÜLMÜŞ sayı taşır ("ölçmedim" ile
+ *                                     "ölçtüm, kırmızı" aynı şekle sahip olamaz)
  *
  * ⚠ VARLIK SORGUSU KÖRDÜR ([[feedback_varlik_sorgusu_kordur]]): YASA-1
  *   "sembol dosyada geçiyor mu" DEMEZ. TANIM rolünü ayrı, ÇAĞRI rolünü ayrı
@@ -56,6 +59,7 @@ import {
   HAREKET,
   UX,
   METINLER,
+  KIMLIK,
   type KazanimKanali,
 } from '../../src/content/asili-tabela/asili-tabela.icerik';
 
@@ -505,6 +509,34 @@ describe('ASILI TABELA NÖBETİ', () => {
         expect(k.kalem.trim().length).toBeGreaterThan(5);
         expect(k.sebep.trim().length).toBeGreaterThan(20);
       }
+    });
+  });
+
+  // ═════════════════════════════════════════════════════════════════════════
+  describe('YASA-11 — TEK GERÇEK, İKİ AD + PARK SAYISINI TAŞIR', () => {
+    it('üretim adı (sabit-tabela-tezgahi) bu dosyaya BAĞLI — plan defteri ile bildirim ayrışamaz', () => {
+      expect(KIMLIK.uretimAdi).toBe('sabit-tabela-tezgahi');
+      expect(KIMLIK.icAd).toBe('asili-tabela');
+      expect(BILDIRIM).toContain(`/${KIMLIK.icAd}/`);
+      expect(METINLER.find((m) => m.kimlik === 'baslik')?.enMetin).toBe(KIMLIK.adEN);
+      expect(METINLER.find((m) => m.kimlik === 'baslik')?.trMetin).toBe(KIMLIK.adTR);
+    });
+
+    it('park sebebi ÖLÇÜLMÜŞ bir sayı taşır — "ölçmedim" ile "ölçtüm, kırmızı" aynı şekle sahip olamaz', () => {
+      expect(HAREKET.parkSebebi).toMatch(/\d+\s*fps/i);
+      expect(HAREKET.parkSebebi).toMatch(/ms\/s/i);
+      expect(HAREKET.tabanOlcumu).toContain('OLCUM.md');
+      // Taban dosyası bu depoda değil (iki repo birbirine BAĞLANMAZ); ama
+      // sayının kaynağı ADIYLA yazılıdır ve bir ms iddiası YOKTUR.
+      expect(HAREKET.kareButcesiMs).toBeNull();
+      expect(HAREKET.yeniKatman).toBe(0);
+    });
+
+    it('izinli yol GERÇEK çağrı biçimi — RDLMotion + travel:false (Reduce Motion kapısı)', () => {
+      expect(HAREKET.izinliYol).toMatch(/^RDLMotion\./);
+      expect(HAREKET.izinliYol).toContain('travel: false');
+      expect(HAREKET.rdlToken).toBe('state');
+      expect(HAREKET.acilisKosulu).toMatch(/HUD/);
     });
   });
 });

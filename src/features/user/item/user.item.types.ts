@@ -63,4 +63,30 @@ export interface UserGameItemView {
 
 export interface EquippedGameItemView extends UserGameItemView {
   equippedSlot: number | null; // null = not equipped
+  /**
+   * 🔴 KUŞANMA KIYASININ ÜÇ EKSENİ (indeks:21.6 · köken mührü, 2026-09-11).
+   *
+   * Bu üç alan buraya bir SESSİZ KAYIP ölçüldüğü için eklendi. `UserItem`
+   * birincil anahtarı `@@unique([userId, itemId, level])` olduğundan AYNI
+   * `itemCode` FARKLI SEVİYELERDE AYRI SATIRLARDIR — ve kuşanma listesi tam
+   * da o satırların yan yana durduğu tek yüzeydir. Eski DTO alanları elle
+   * seçiyordu ve üçü de düşüyordu; iki satır istemcide BİREBİR AYNI
+   * görünüyordu (aynı `name` · `imageUrl` · `itemCode`; ayrışan tek alan `id`).
+   *
+   * Kayıp kozmetik DEĞİLDİ: KEYBOARD'ın `level`i KALDIRAÇTIR
+   * (`resolveKeyboardMultiplier` → `leverage = cappedLevel + 1`). Rütbeyle
+   * kazanılmış `level: 11010` bir KEYBOARD (11011x) ile satın alınmış
+   * `level: 0` kopya (1x) ayırt edilemiyordu; oyuncu yanlış satırı kuşanıp
+   * kazanılmış gücünü SESSİZCE kullanamıyordu.
+   *
+   * ⚠ `acquisition` bir YETKİ alanı değil GÖRÜNÜRLÜK alanıdır: hiçbir güç,
+   *   çarpan, skor ya da drop oranı ona bakmaz (pay-to-win yapısal imkânsız;
+   *   skor çiğ APS). `level` GÜCÜ söyler, `acquisition` GEÇMİŞİ söyler ve
+   *   ikisi karıştırılmaz. Sözlük + çökme kuralı: `./kazanim.ts`.
+   */
+  level: number;
+  /** Kazanım izi — rozet YALNIZ `EARNED_*`te basılır, `UNKNOWN` basmaz. */
+  acquisition: string;
+  /** Rozetin altındaki satır ("Sıralama · Primal"). `UNKNOWN` izde YOK. */
+  sourceLabel: string | null;
 }

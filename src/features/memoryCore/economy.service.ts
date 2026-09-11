@@ -54,6 +54,12 @@ export type EconomyMutationKind =
   /** REFORGE TRIAL başlangıç kaydı — currency YOK (audit + idempotency + KPI). */
   | 'TRIAL_GRANT'
   /**
+   * THE TALLY vuruş izi ve nişan çekimi — currency YOK (audit + idempotency).
+   * `deltaGold: 0`, `deltaP1x` HİÇ geçilmez. İz kalıcıdır çünkü kaynağı
+   * (UserItem satırı) silinebilir ve çetele DÜŞMEMELİDİR.
+   */
+  | 'TALLY_MARK'
+  /**
    * MİSAFİR S4 — bedelli isim değişikliği audit satırı. Gold düşümü
    * `consumeUserItemByCode` ile aynı transaction'da yapılır (trade-fee
    * deseni; applyMutation negatif Gold'u reddettiği için buradan geçmez);

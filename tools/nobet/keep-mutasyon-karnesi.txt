@@ -1,0 +1,42 @@
+THE KEEP — MUTASYON KARNESİ · 2026-09-10 23:27:11
+nöbet: tests/keep/keep-nobeti.test.ts · hedefler: keep.katalogu.ts + keep.hatti.ts · yedek: tools/nobet/yedek/
+
+M0      Tests:       29 passed, 29 total             bekle=YESIL    sonuc=YESIL      TUTTU
+        kural: mutasyonsuz taban
+        kirilan: —
+M1      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K3 geri sayim / son sans dili YOK
+        kirilan: K3 · GERİ SAYIM YOK — hiçbir oyu|
+M2      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K2 kazanilan != satin alinan gorsel dili
+        kirilan: K2 · KAZANILAN ≠ SATIN ALINAN — ka|
+M3      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K13 SAHIPLIK kaynagi EARNED_ONLY (GRANT_SUB yazamaz)
+        kirilan: K13 · SATIN ALINAMAZLIK KAPISI — her SAHİPLİK kay|
+M4      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K8 kendi dedupe anahtari (season/quest tuketilmez)
+        kirilan: K8 · KENDİ DEDUPE ANAHTARI — sezo|
+M5      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K4 esik kesin artan, tavan gorunur
+        kirilan: K4 · TAVAN GÖRÜNÜR, EŞİK ARTAR — sıra ardışık, eşik kesi|
+M6      Tests:       2 failed, 27 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K5 ilk iki basamak SALT ZINCIRLE
+        kirilan: K5 · İLK İKİ BASAMAK SALT ZİNCİRLE — sahiplik yok, relik yok, Gold yok|K5c · 3. BASAMAK = İLK YALDIZ — brief eğrisi 1 · 10 · 25; ö|
+M7      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K7 odul bir Item satiri OLAMAZ
+        kirilan: K7 · ÖDÜL BİR `Item` SATIRI OLAMAZ — yoksa GOLD çifti ke|
+M8      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K14 her sayac ya BAGLI ya YAZILI gerekce
+        kirilan: K14 · 22 SAYAÇ ↔ KASA — her başarım ya BAĞLI ya YAZILI gerekçeyle dışa|
+M9      Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K9 olculmeden maliyet EKLENMEZ
+        kirilan: K9 · ÖLÇÜLMEDEN MALİYET EKLENMEZ — ölçülmemiş efekt PARK edilir|
+M10     Tests:       1 failed, 28 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K13 kapi davranisi: kazanilmisMi TEK kaynak
+        kirilan: K13 · SATIN ALINAMAZLIK KAPISI — her SAHİPLİK kay|
+M11     Tests:       2 failed, 27 passed, 29 total   bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+        kural: K13b kapi sembolu CANLI kodda TANIM+CAGRI
+        kirilan: K13 · SATIN ALINAMAZLIK KAPISI — her SAHİPLİK kay|K13b · kapı sembolleri CANLI kodda TANIM + ÇAĞRI rolüyle yaşar (varlık|
+KONTROL Tests:       29 passed, 29 total             bekle=YESIL    sonuc=YESIL      TUTTU
+        kural: zararsiz lore duzenlemesi kurali kirmaz
+        kirilan: —

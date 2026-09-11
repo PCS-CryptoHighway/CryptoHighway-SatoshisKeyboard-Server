@@ -23,6 +23,25 @@ import {
   type KeepKaynak,
   type KeepKaynakKodu,
 } from './keep.katalogu';
+// Kazanım kafesi TEK KAYNAK: `kazanim.ts` saf (prisma yok). İkinci bir
+// "EARNED_*" listesi burada YAZILMAZ — kural iki yerde durursa mutasyon yeşil
+// kalır ([[feedback_mutasyon_yesil_kalirsa]]).
+import { kazanilmisMi } from '../user/item/kazanim';
+
+/**
+ * 🔴 SATIN ALINAMAZLIK KAPISI (ikinci ölçüm turu ①).
+ * Bir kaynağın bu `acquisition` izli satır için puan YAZIP YAZAMAYACAĞI:
+ *   EARNED_ONLY      → yalnız `kazanilmisMi` (EARNED_DROP/RANK/EVENT);
+ *                      GRANT_SUB · PURCHASED_CASH · PURCHASED_GOLD · UNKNOWN → HAYIR
+ *   KULLANIM_KANITI  → iz sorulmaz; sayaç zaten yalnız Omegatsu ile artar
+ *   ZINCIR_KANITI    → iz sorulmaz; longestChainCount monotonik ve oyunla artar
+ * Sözlük dışı bir iz EARNED_ONLY kapıdan GEÇEMEZ (fail-closed — `kazanilmisMi`
+ * öneke bakar, tanımadığı değere "kazanılmış" demez).
+ */
+export function kazanimKapisiGecerMi(kaynak: KeepKaynak, acquisition: string): boolean {
+  if (kaynak.kazanimKapisi !== 'EARNED_ONLY') return true;
+  return kazanilmisMi(acquisition);
+}
 
 /**
  * Dedupe anahtarının öneki. `SeasonXpEvent`/quest anahtarlarıyla ÇAKIŞAMAZ.
@@ -91,8 +110,13 @@ export function kaynakTanimi(kod: KeepKaynakKodu): KeepKaynak | undefined {
  * Tekrarlı kaynaklar (`enFazla === null`) burada TAVANSIZ sayılmaz: yalnız
  * gerçekten ölçülmüş bir üst sınırla çarpılır, yoksa hesap kendini kandırır.
  *
- * @param yaldizlanabilirItemSayisi Aynı anda takılabilen ve yaldızlanabilen
- *   kimlik item’ı sayısı. Ölçüm: `badge.service.ts → REQUIRED_ITEMS = 3`.
+ * @param yaldizlanabilirItemSayisi Aynı anda takılı olabilen kimlik parçası
+ *   sayısı. Ölçüm (ikinci tur, atıf DÜZELTİLDİ): `user.item.service.ts →
+ *   equipUserItem` "Only slots 1, 2, 3 are valid" — gameSlug başına 3 slot.
+ *   (Eski atıf `badge.service.ts REQUIRED_ITEMS = 3` MASTER setini sayıyordu;
+ *   yaldız yalnız IDENTITY_PREFIXES item'ında işler — yanlış nesne.)
+ *   ⚠ Bu sayı bir ÜST SINIR değil KÖTÜMSER tabandır: daha çok slot varsa
+ *   ulaşılabilirlik yalnız kolaylaşır, ispat bozulmaz.
  */
 export function zincirleUlasilabilirPuan(yaldizlanabilirItemSayisi = 3): number {
   let toplam = 0;
@@ -105,29 +129,47 @@ export function zincirleUlasilabilirPuan(yaldizlanabilirItemSayisi = 3): number 
 }
 
 /**
- * SET_SEALED tek atıştır ve zincir gerektirmez (3 item TAKMAK yeter), ama
- * besleyicisi SAHIPLIK’tir. İlk basamakların ulaşılabilirliğini ölçerken
- * onu ayrıca eklemek gerekir — bu fonksiyon o "erken sahiplik" payını verir.
+ * SALT ZİNCİR puanı — hiçbir SAHİPLİK ön şartı olmayan zincir kaynakları
+ * (`besleyici === 'ZINCIR'` VE `onSart === null`). GILD buraya GİRMEZ: yaldız
+ * zincirle beslenir ama önce bir kimlik parçasına sahip olmayı ister.
+ * İkinci ölçüm turu ②: eski hesap yaldızı "salt zincir" sayıp 3. basamağı
+ * "relik gerekmiyor" diye yazıyordu — yanlıştı.
  */
-export function erkenSahiplikPuani(): number {
-  const set = kaynakTanimi('SET_SEALED');
-  return set ? set.puan * (set.enFazla ?? 1) : 0;
+export function saltZincirPuani(): number {
+  let toplam = 0;
+  for (const k of KEEP_KAYNAKLARI) {
+    if (k.besleyici !== 'ZINCIR' || k.onSart !== null) continue;
+    toplam += k.puan * (k.enFazla ?? 1);
+  }
+  return toplam;
 }
 
 /**
- * 🔴 ULAŞILABİLİRLİK YASASI — ölçümün kodlanmış hâli.
+ * 🔴 ULAŞILABİLİRLİK YASASI — ölçümün kodlanmış hâli (DÜRÜST sürüm).
  *
- * İlk `n` basamak, RELİK BEKLEMEDEN alınabilmelidir. Gerekçe ölçüldü: ilk
- * relik için beklenen ≈ 903 Omegatsu (combo 0’da tüketilebilir-olmayan tier
- * toplamı %0,1108). Ters kurulursa hat DOĞDUĞU AN ÖLÜR.
+ * İlk `n` basamak SALT ZİNCİRLE (hiçbir sahiplik, hiçbir relik, hiçbir Gold
+ * olmadan) alınabilmelidir. Gerekçe ölçüldü: ilk relik için beklenen ≈ 903
+ * Omegatsu (combo 0'da tüketilebilir-olmayan tier toplamı %0,1108). Ters
+ * kurulursa hat DOĞDUĞU AN ÖLÜR.
  */
-export function ilkBasamaklarRelikBeklemedenAcilirMi(n = 3): boolean {
-  const butce = zincirleUlasilabilirPuan() + erkenSahiplikPuani();
+export function ilkBasamaklarSaltZincirleAcilirMi(n = 2): boolean {
   const hedef = KEEP_BASAMAKLARI.filter(b => b.sira <= n).reduce(
     (en, b) => Math.max(en, b.esik),
     0,
   );
-  return butce >= hedef;
+  return saltZincirPuani() >= hedef;
+}
+
+/**
+ * 3. basamak = İLK YALDIZ (brief'in eğrisi: 1 · 10 · 25). Salt zincir puanı
+ * + TEK bir yaldız üçüncü eşiğe yetmeli; yetmiyorsa üçüncü basamak relik
+ * zarına düşer ve eğri kırılır.
+ */
+export function ucuncuBasamakIlkYaldizlaAcilirMi(): boolean {
+  const gild = kaynakTanimi('GILD');
+  const ucuncu = KEEP_BASAMAKLARI.find(b => b.sira === 3);
+  if (!gild || !ucuncu) return false;
+  return saltZincirPuani() + gild.puan >= ucuncu.esik;
 }
 
 /** Yasak ödül birimleri — hat KOZMETİK öder, para ödemez. */

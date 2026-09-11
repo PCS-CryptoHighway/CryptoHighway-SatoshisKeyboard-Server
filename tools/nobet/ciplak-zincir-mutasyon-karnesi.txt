@@ -1,0 +1,95 @@
+ÇIPLAK ZİNCİR mutasyon karnesi — 2026-09-10T21:15:41Z
+nöbetler: tests/icerik/ciplak-zincir-nobet.test.ts tests/icerik/ciplak-zincir-yuzey-nobet.test.ts
+
+M0       Tests:       54 passed, 54 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban
+        dosya: —
+        kirilan: —
+M1       Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-3 çarpan yok (skor etkisi 0→1)
+        dosya: değişti
+        kirilan: YASA-3 · ÇARPAN YOK|
+M2       Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-4 iki uç okunur (açılış ucu kör edildi)
+        dosya: değişti
+        kirilan: YASA-4 · İKİ UÇ OKUNUR (anti-tamper)|
+M3       Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-5 sessiz kayıp yok (bozulma metni boşaltıldı)
+        dosya: değişti
+        kirilan: YASA-5 · SESSİZ KAYIP YOK|
+M4       Tests:       3 failed, 51 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-6 bedava zorluk yok (herkese gösterilir oldu)
+        dosya: değişti
+        kirilan: YASA-13 · BOŞ DURUM SESSİZ DEĞİL + GÜN-0 GERÇEK|YASA-6 · BEDAVA ZORLUK YOK|
+M5       Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-2 kazanılan ≠ satın alınan (mantra altını düştü)
+        dosya: değişti
+        kirilan: YASA-2 · KAZANILAN ≠ SATIN ALINAN|
+M6       Tests:       2 failed, 52 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-7 tutulmuş ad alınmaz (THE STANDING)
+        dosya: değişti
+        kirilan: YASA-10 · 44pt + VOICEOVER DÜĞME|YASA-7 · TUTULMUŞ AD ALINMAZ|
+M7       Tests:       2 failed, 52 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-8 red sebepsiz olmaz (NO ULTI geçti sayıldı)
+        dosya: değişti
+        kirilan: YASA-8 · RED/PARK SEBEPSİZ OLMAZ|
+M8       Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-1 kanal canlı olmalı (uydurma sembol)
+        dosya: değişti
+        kirilan: YASA-1 · KANALSIZ İÇERİK YOK|
+M9       Tests:       2 failed, 52 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-9 yüzey LFA'nın önünde (tap zone'a taşındı)
+        dosya: değişti
+        kirilan: YASA-9 · YÜZEY LFA'NIN ÖNÜNDE|
+M10      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-10 44pt (40'a indi)
+        dosya: değişti
+        kirilan: YASA-10 · 44pt + VOICEOVER DÜĞME|
+M11      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-10 VoiceOver DÜĞME (statik metin oldu)
+        dosya: değişti
+        kirilan: YASA-10 · 44pt + VOICEOVER DÜĞME|
+M12      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-11 hareket RDL kapısından (ham withAnimation)
+        dosya: değişti
+        kirilan: YASA-11 · HAREKET RDL KAPISINDAN|
+M13      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-11 Reduce Motion boşluk değil
+        dosya: değişti
+        kirilan: YASA-11 · HAREKET RDL KAPISINDAN|
+M14      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-12 ölçülmeden maliyet eklenmez (olculdu:false + EKLENDI)
+        dosya: değişti
+        kirilan: YASA-12 · ÖLÇÜLMEDEN MALİYET EKLENMEZ|
+M15      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-12 canlı varsayılan SNAP (crossfade sızdı)
+        dosya: değişti
+        kirilan: YASA-12 · ÖLÇÜLMEDEN MALİYET EKLENMEZ|
+M16      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-13 boş durum sessiz değil (TASIYOR metni boşaldı)
+        dosya: değişti
+        kirilan: YASA-13 · BOŞ DURUM SESSİZ DEĞİL + GÜN-0 GERÇEK|
+M17      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-13 GÜN-0 gerçek (çanta kör edildi)
+        dosya: değişti
+        kirilan: YASA-13 · BOŞ DURUM SESSİZ DEĞİL + GÜN-0 GERÇEK|
+M18      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-14 kazanılan altın giyer (çentik nötrleşti)
+        dosya: değişti
+        kirilan: YASA-14 · KAZANILAN ≠ SATIN ALINAN (yüzey)|
+M19      Tests:       2 failed, 52 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-15 sahte aciliyet yok
+        dosya: değişti
+        kirilan: YASA-13 · BOŞ DURUM SESSİZ DEĞİL + GÜN-0 GERÇEK|YASA-15 · YASAK SÖZLÜKLER|
+M20      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-13 yalnız tap (yeni jest sızdı)
+        dosya: değişti
+        kirilan: YASA-13 · BOŞ DURUM SESSİZ DEĞİL + GÜN-0 GERÇEK|
+M21      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-16 kanalsız içerik yok (karanlık sistem kanal yazıldı)
+        dosya: değişti
+        kirilan: YASA-16 · KANALSIZ İÇERİK YOK|
+M22      Tests:       1 failed, 53 passed, 54 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-17 reçete sıralı (sıra bozuldu)
+        dosya: değişti
+        kirilan: YASA-17 · REÇETE GEREKÇELİ|

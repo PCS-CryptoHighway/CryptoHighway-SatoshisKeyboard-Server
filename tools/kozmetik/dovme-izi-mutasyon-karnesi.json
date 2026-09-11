@@ -1,0 +1,99 @@
+[
+  {
+    "mutasyon": "M0 · dovme-izi-refine-nobeti.test.ts",
+    "kirdigi_yasa": "-",
+    "beklenen": "YEŞİL",
+    "yesil_kaldi": true,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "YEŞİL — Tests:       31 passed, 31 total"
+  },
+  {
+    "mutasyon": "M0 · kanit-raflari.test.ts",
+    "kirdigi_yasa": "-",
+    "beklenen": "YEŞİL",
+    "yesil_kaldi": true,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "YEŞİL — Tests:       38 passed, 38 total"
+  },
+  {
+    "mutasyon": "MF1 · hedef kümesine RELİK yazılır (ölü üye)",
+    "kirdigi_yasa": "YASA-F1 alt küme + YASA-F2",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       5 failed, 26 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_paragon · hedef kümesinde ÖLÜ ÜYE yok — her kod refine edilebilir (alt küme) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_ancient · hedef kümesinde ÖLÜ ÜYE yok — her kod refine edilebilir (alt küme) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mar",
+    "saniye": 6.4
+  },
+  {
+    "mutasyon": "MF2 · hedef kümesi TAMAMEN relik olur (kesişim boş)",
+    "kirdigi_yasa": "YASA-F1 kesişim",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       8 failed, 23 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_paragon · hedef kümesi Object.keys(ITEM_BLUEPRINTS) ile KESİŞİR (boş değil) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_ancient · hedef kümesi Object.keys(ITEM_BLUEPRINTS) ile KESİŞİR (boş değil) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_",
+    "saniye": 6.5
+  },
+  {
+    "mutasyon": "MF3 · ölü yazım GERİ DÖNER: şart bir relik hattını adlandırır",
+    "kirdigi_yasa": "YASA-F3",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F3 · ŞART KANALLA UYUMLU › forge_mark_paragon · ad / şart / mantra / kanal bir relik hattını ADLANDIRMAZ",
+    "saniye": 6.5
+  },
+  {
+    "mutasyon": "MF4 · Ancient eşiği canlı sabitten ayrışır (1010 → 1000)",
+    "kirdigi_yasa": "YASA-F4",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F4 · EŞİK BASAMAKTIR › forge_mark_ancient · eşik canlı sabite EŞİT (katalog kopyalayamaz)",
+    "saniye": 6.6
+  },
+  {
+    "mutasyon": "MF5 · YASAK YÖN: blueprint'e relik eklenir (ocağa giren kostüm)",
+    "kirdigi_yasa": "YASA-F2 + F1 eşitlik",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       2 failed, 29 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › katalogun iddiası canlı anahtar kümesine EŞİT — sessiz eksik iddia da yok | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F2 · RELİK OCAĞA GİRMEZ › ITEM_BLUEPRINTS hiçbir doktrin reliği taşımaz",
+    "saniye": 6.7
+  },
+  {
+    "mutasyon": "MF6 · kazanım kafesi çapası düşer (çip kökensiz kalır)",
+    "kirdigi_yasa": "YASA-F5",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F5 · KANIT KÖKENDEN › forge rafı kazanım kafesini (kazanilmisMi) tanım rolüyle çapalar",
+    "saniye": 6.6
+  },
+  {
+    "mutasyon": "MF7 · ELDE altın giyer (kazanılan ≠ satın alınan dili bozulur)",
+    "kirdigi_yasa": "YASA-F6",
+    "beklenen": "KIRMIZI OLMALI",
+    "yesil_kaldi": false,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F6 · ELDE NÖTRDÜR › elde dili nötr; token brandGold DEĞİL; çip yok; sayaca girmez",
+    "saniye": 6.6
+  },
+  {
+    "mutasyon": "KONTROL-A · zararsız lore düzeltmesi",
+    "kirdigi_yasa": "(yeşil kalmalı)",
+    "beklenen": "YEŞİL KALMALI",
+    "yesil_kaldi": true,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "YEŞİL — Tests:       31 passed, 31 total",
+    "saniye": 6.6
+  },
+  {
+    "mutasyon": "KONTROL-B · blueprint yorumu değişir (kod değil)",
+    "kirdigi_yasa": "(yeşil kalmalı)",
+    "beklenen": "YEŞİL KALMALI",
+    "yesil_kaldi": true,
+    "sonuc": "✅ GEÇTİ",
+    "ayrinti": "YEŞİL — Tests:       31 passed, 31 total",
+    "saniye": 6.4
+  }
+]

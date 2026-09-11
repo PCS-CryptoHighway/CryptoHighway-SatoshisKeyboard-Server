@@ -1,0 +1,26 @@
+═══ SEYİRCİ YASALARI — MUTASYON KARNESİ ═══
+kaynak sha256 (ÖNCE): seyirci.kapi.ts=0a24fbfab151156e · seyirci.icerik.ts=69c494d1e8da6c71 · seyirci.cevap.ts=f02b2fa550a63b51 · seyirci.service.ts=b0b56f2603cc99ec
+M0 · YEŞİL — 51/51 test
+
+✅ M1 · satın alınan da ALTIN yakar
+   beklenen yasa §4 · kırmızı=True · kırılan=['§12', '§4', '§5']
+✅ M2 · satır AYNEN dökülür (envanter/anahtar sızar)
+   beklenen yasa §6 · kırmızı=True · kırılan=['§12', '§5', '§6']
+✅ M3 · kapı dilimin DIŞINI da açar
+   beklenen yasa §2 · kırmızı=True · kırılan=['§12', '§2']
+✅ M4 · kanal çapası uydurma kanıta bağlanır
+   beklenen yasa §1 · kırmızı=True · kırılan=['§1']
+✅ M5 · dilim worker'dan KOPAR (ikiz sayı)
+   beklenen yasa §3 · kırmızı=True · kırılan=['§3', '§12']
+✅ M6 · kapalı vitrin yabancıya AÇILIR
+   beklenen yasa §7 · kırmızı=True · kırılan=['§7']
+✅ M7 · kapalı vitrinin satırları yine de OKUNUR (kapı tersine döner)
+   beklenen yasa §12 · kırmızı=True · kırılan=['§12']
+✅ KONTROL · mühür TR metni değişir (davranış aynı)
+   beklenen: YEŞİL kalır · sonuç=yeşil
+
+kaynak sha256 (SONRA): seyirci.kapi.ts=0a24fbfab151156e · seyirci.icerik.ts=69c494d1e8da6c71 · seyirci.cevap.ts=f02b2fa550a63b51 · seyirci.service.ts=b0b56f2603cc99ec
+geri alım: TAM
+
+KARNE: ✅ TAM
+EXIT=0

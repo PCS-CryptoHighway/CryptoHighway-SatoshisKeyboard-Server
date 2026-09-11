@@ -20,7 +20,17 @@ const GAME_SLOT_MAP: Record<string, number> = Object.fromEntries(
 );
 
 const BADGE_BASE_PARAGON = 1000;
-const REQUIRED_ITEMS = 3;
+/**
+ * Set'in CANLI kuralı: o modülde TAKILI eşya SAYISI (hangi eşya olduğu
+ * sorulmaz). `lfa/badge/badge.blueprint.ts` içindeki `BADGE_SETS` üçlüsü
+ * (FIRE_MASTER + APS_MASTER + OMEGATSU_MASTER) çalışma zamanında HİÇBİR
+ * yerden okunmaz (2026-09-11 ölçümü: src/ · tests/ · scripts/ ağacında
+ * `BADGE_SETS` sıfır isabet, tek anma early-user-reward.service.ts:81'deki
+ * yorumdur). Yani kilidin iki defteri var ve oyuncuya gösterilecek olan
+ * BUDUR. `export` — kilidi ekranda yazan taraf sayıyı KOPYALAMASIN diye:
+ * kopyalanan eşik, iki defterin sessizce ayrıştığı yerdir.
+ */
+export const REQUIRED_ITEMS = 3;
 
 // ============================================================
 // FRAME LEVEL (LoL-tarzı çerçeve evrimleşmesi)

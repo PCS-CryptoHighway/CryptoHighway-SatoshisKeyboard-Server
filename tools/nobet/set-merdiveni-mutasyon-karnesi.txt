@@ -1,0 +1,64 @@
+# SET MERDİVENİ — mutasyon karnesi · 2026-09-11 05:27 · yedek: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/tools/nobet/set-merdiveni.icerik.ts.YEDEK
+M0       Tests:       50 passed, 50 total               bekle=YESIL    sonuc=YESIL    TUTTU [derlendi]
+        kural: mutasyonsuz taban
+        kirilan: —
+M1       Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-1 kanal CANLI olmali (tanim rolu)
+        kirilan: YASA-1 — KANALSIZ İÇERİK YOK |
+M2       Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-1 isci KOSULSUZ baslatilmali (baslatma rolu)
+        kirilan: YASA-1 — KANALSIZ İÇERİK YOK |
+M3       Tests:       2 failed, 48 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-2 olu kanalin dili (fall) oyuncu metnine giremez
+        kirilan: YASA-13 — AYNA (iOS) |YASA-2 — ÖLÜ KANAL VAAT EDİLMEZ |
+M4       Tests:       2 failed, 48 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-2 olu kanal vaat edilmez
+        kirilan: YASA-1 — KANALSIZ İÇERİK YOK |YASA-2 — ÖLÜ KANAL VAAT EDİLMEZ |
+M5       Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-3 kanitsiz 5\/5 altin giyemez
+        kirilan: YASA-3 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+M6       Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-3 kanit sekil kanali (glif) tasir
+        kirilan: YASA-3 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+M7       Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-4 basamak satilmaz
+        kirilan: YASA-4 — BASAMAK SATILMAZ |
+M8       Tests:       2 failed, 48 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-5 esikler kesin artan, ilk 2
+        kirilan: YASA-5 — MERDİVEN GÖRÜNÜR VE ŞARTLI |YASA-6 — EĞRİ ÖLÇÜMDEN |
+M9       Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-6 egri OLCUMDEN (analitik yeniden hesap)
+        kirilan: YASA-6 — EĞRİ ÖLÇÜMDEN |
+M10      Tests:       3 failed, 47 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-7 sahte aciliyet yok
+        kirilan: YASA-13 — AYNA (iOS) |YASA-7 — SAHTE ACİLİYET · ZAR · SAKİNLEŞTİRME YOK |
+M11      Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-8 hareket RDLMotion uzerinden
+        kirilan: YASA-8 — ÖLÇÜLMEMİŞ HAREKET GİRMEZ |
+M12      Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-8 olculmemis hareket girmez
+        kirilan: YASA-8 — ÖLÇÜLMEMİŞ HAREKET GİRMEZ |
+M13      Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-9 LFA donuk
+        kirilan: YASA-9 — LFA DONUK |
+M14      Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-10 dokunma hedefi >=44pt
+        kirilan: YASA-10 — UX SÖZLEŞMESİ |
+M15      Tests:       2 failed, 48 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-11 TR paritesi
+        kirilan: YASA-11 — DİL: EN kanonik · TR paritesi · [K] çevrilmez |YASA-13 — AYNA (iOS) |
+M16      Tests:       2 failed, 48 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-12 referans IP yok
+        kirilan: YASA-12 — REFERANS IP YOK |YASA-13 — AYNA (iOS) |
+M17      Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-13 AYNA — CANLI anahtar tabloyla birebir
+        kirilan: YASA-13 — AYNA (iOS) |
+M18      Tests:       1 failed, 49 passed, 50 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+        kural: YASA-14 sevk borcu mandali
+        kirilan: YASA-14 — SEVK BORCU MANDALI (iki yönlü) |
+K1       Tests:       50 passed, 50 total               bekle=YESIL    sonuc=YESIL    TUTTU [derlendi]
+        kural: zararsiz gerekce metni degisikligi kurali kirmaz
+        kirilan: —
+K2       Tests:       50 passed, 50 total               bekle=YESIL    sonuc=YESIL    TUTTU [derlendi]
+        kural: zararsiz not degisikligi kurali kirmaz
+        kirilan: —

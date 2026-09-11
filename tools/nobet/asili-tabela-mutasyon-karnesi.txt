@@ -1,0 +1,36 @@
+═══ ASILI TABELA (sabit-tabela-tezgahi) YASALARI — MUTASYON KARNESİ ═══
+kaynak sha256 (ÖNCE): asili-tabela.icerik.ts=2567a031730a19d9
+M0 · YEŞİL — 44/44 test
+
+✅ M1 · kanal kanıtı HAYALİ bir tanıma bağlanır (varlık ≠ rol)
+   beklenen YASA-1 · kırmızı=True · kırılan=['YASA-1']
+✅ M2 · oran KESİRLİ olur (tam sayı ilan bozulur)
+   beklenen YASA-2 · kırmızı=True · kırılan=['YASA-2']
+✅ M3 · keseye MUTLAK P1X sayısı yazılır (çıpa kopar)
+   beklenen YASA-2b · kırmızı=True · kırılan=['YASA-2b']
+✅ M4 · kota genişletme KODU doğar (kota satılabilir olur)
+   beklenen YASA-3 · kırmızı=True · kırılan=['YASA-3']
+✅ M5 · girdiye RELIC KODU sokulur (brief'in reddedilen girdisi)
+   beklenen YASA-4 · kırmızı=True · kırılan=['YASA-4']
+✅ M6 · çıktı QUANTUM REFORGE SARFI olur (uyum taahhüdüne dokunur)
+   beklenen YASA-5 · kırmızı=True · kırılan=['YASA-5']
+✅ M7 · tabela metnine SAHTE ACİLİYET girer
+   beklenen YASA-6 · kırmızı=True · kırılan=['YASA-6']
+✅ M8 · tabela SKORA dokunur (sıralama üstte kalmaz)
+   beklenen YASA-7 · kırmızı=True · kırılan=['YASA-7']
+✅ M9 · yüzeye SATIN ALMA çağrısı konur (iki dil karışır)
+   beklenen YASA-8 · kırmızı=True · kırılan=['YASA-8']
+✅ M10 · tabela SAYACI DÜŞÜRÜR (kardeş hat SEFER'in eşiği kırılır)
+   beklenen YASA-9 · kırmızı=True · kırılan=['YASA-9']
+✅ M11 · kapalı satır SEBEPLİYKEN açılır (kapalı raf sessizleşir)
+   beklenen YASA-10 · kırmızı=True · kırılan=['YASA-10']
+✅ M12 · park sebebi ÖLÇÜLMÜŞ SAYIYI kaybeder ("ölçmedim" geri gelir)
+   beklenen YASA-11 · kırmızı=True · kırılan=['YASA-11']
+✅ M13 · üretim adı dosyadan KOPAR (iki ad ayrışır)
+   beklenen YASA-11 · kırmızı=True · kırılan=['YASA-11']
+✅ KONTROL · lore'un TR metni değişir (davranış aynı)
+   beklenen: YEŞİL kalır · sonuç=yeşil
+
+kaynak sha256 (SONRA): asili-tabela.icerik.ts=2567a031730a19d9
+geri alım: ✅ birebir
+KARNE: ✅ TAM

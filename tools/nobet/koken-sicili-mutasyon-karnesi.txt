@@ -1,0 +1,42 @@
+KÖKEN SİCİLİ — SUNUCU ↔ iOS ETİKET SÖZLEŞMESİ · MUTASYON KARNESİ · 2026-09-10 23:58:07
+nöbet: tests/user/koken-sicili-sozlesmesi.test.ts · sahne: tools/nobet/yedek/koken-sicili-sahne/ (canlı ağaca dokunulmadı)
+koşum: KOKEN_SOZLESME_KOK=<sahne>/sunucu KOKEN_SOZLESME_IOS=<sahne>/ios npx jest tests/user/koken-sicili-sozlesmesi.test.ts
+
+M0        Tests:       5 passed, 5 total               bekle=YESIL    sonuc=YESIL      TUTTU
+          kural   : mutasyonsuz taban (sahne kopyası)
+          kirilan : —
+          parse   : —
+M1        Tests:       1 failed, 4 passed, 5 total     bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+          kural   : Y1 on ek birebir — sunucu 'Sıralama' yerine 'Rütbe' yazar; iOS hucresi tier'i kaybeder
+          kirilan : Y1 ÖN EK BİREBİR — su|
+          parse   : transpileModule diag=0
+M2        Tests:       1 failed, 4 passed, 5 total     bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+          kural   : Y1 on ek birebir — iOS ayraci degisir; sunucunun ' · ' cumlesi artik ayrismaz
+          kirilan : Y1 ÖN EK BİREBİR — su|
+          parse   : swiftc -parse rc=0
+M3        Tests:       1 failed, 4 passed, 5 total     bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+          kural   : Y2 kuyruk alfabesi — 'Primal ★' iOS jeton suzgecinden gecmez, kuyruk ekranda DUSER
+          kirilan : Y2 KUYRUK ALFABESİ — su|
+          parse   : transpileModule diag=0
+M4        Tests:       1 failed, 4 passed, 5 total     bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+          kural   : Y3 odeme taninmaz — GRANT_SUB etiketi kazanim on eki giyer (kazanilan = satin alinan dili)
+          kirilan : Y3 ÖDEME TANINMAZ — ödeme etiketi hiçbir iOS ö|
+          parse   : transpileModule diag=0
+M5        Tests:       2 failed, 3 passed, 5 total     bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+          kural   : Y4 kapali kapi sabit — EVENT etiketi kuyruk alir; iOS 'FIRST 10,000' ayrintisini basamaz (Y2 de sozluksuz kuyruga kirmizi)
+          kirilan : Y2 KUYRUK ALFABESİ — su|Y4 KAPALI KAPI SABİT — sabit-ayrı|
+          parse   : transpileModule diag=0
+M6        Tests:       1 failed, 4 passed, 5 total     bekle=KIRMIZI  sonuc=KIRMIZI    TUTTU
+          kural   : Y1 on ek birebir (ters) — iki drop etiketi de degisir; iOS on ekinin canli yazari kalmaz
+          kirilan : Y1 ÖN EK BİREBİR — su|
+          parse   : transpileModule diag=0
+KONTROL-1 Tests:       5 passed, 5 total               bekle=YESIL    sonuc=YESIL      TUTTU
+          kural   : zararsiz: logger metni degisir
+          kirilan : —
+          parse   : transpileModule diag=0
+KONTROL-2 Tests:       5 passed, 5 total               bekle=YESIL    sonuc=YESIL      TUTTU
+          kural   : zararsiz: iOS sicil satiri metni degisir
+          kirilan : —
+          parse   : swiftc -parse rc=0
+
+sahne temizlendi: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/tools/nobet/yedek/koken-sicili-sahne

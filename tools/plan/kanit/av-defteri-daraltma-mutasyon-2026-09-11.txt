@@ -1,0 +1,15 @@
+AV DEFTERİ — havuz daraltma mutasyon sınavı · 2026-09-11
+yedek: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/tools/plan/kanit/av-defteri-yedek
+==========================================================================
+M0  taban → exit 0 · Tests:       25 passed, 25 total  🟢
+MT1  aile yoksa BOŞ döner               iddia=①/②   beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       3 failed, 22 passed, 25 total
+MT2  aile süzgeci ters                  iddia=②     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       6 failed, 19 passed, 25 total
+MT3  paket 'keys' ailesi alır           iddia=④     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       1 failed, 24 passed, 25 total
+MT4  set öneki '_'siz eşleşir           iddia=⑥     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       1 failed, 24 passed, 25 total
+MT5  consumable kademe daraltılır       iddia=⑤     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       1 failed, 24 passed, 25 total
+MT6  lfa.drop.ts modülü içe alır        iddia=⑦     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       1 failed, 24 passed, 25 total
+MT7  sahip olunan elenmez               iddia=③     beklenen=KIRMIZI  gerçek=KIRMIZI  ✅ · Tests:       2 failed, 23 passed, 25 total
+MK1  yerel ad değişir (KONTROL)         iddia=—     beklenen=YESIL    gerçek=YESIL    ✅ · Tests:       25 passed, 25 total
+==========================================================================
+GERİ YÜKLEME sonrası taban → exit 0 · Tests:       25 passed, 25 total  🟢
+SONUÇ: 8/8 adım beklendiği gibi.

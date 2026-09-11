@@ -1,6 +1,6 @@
 /**
  * ═══════════════════════════════════════════════════════════════════════════
- * PARALEL KULVAR NÖBETİ — on bir yasa (2026-09-10)
+ * PARALEL KULVAR NÖBETİ — on dört yasa (2026-09-10 · YASA-12/13/14 2026-09-11)
  * ═══════════════════════════════════════════════════════════════════════════
  *
  * Bu nöbet `src/content/paralel-kulvar/paralel-kulvar.icerik.ts` bildirimini
@@ -30,6 +30,15 @@
  *                                    kalabalık · satış
  *  YASA-11  YOKLUK ÖLÇÜLDÜĞÜ KADAR   metin, ölçülenden fazla yokluk iddia
  *                                    edemez (sistem aktörü kapsamı)
+ *  YASA-12  KULVAR ADI TELEFONDAN    slug kümesi + slug→ad eşlemesi canlı
+ *                                    `LBModule` ile BİREBİR; ad bu hatta
+ *                                    doğmaz, SEÇİCİNİN bastığı dize okunur
+ *  YASA-13  SATIN ALINANIN KELİMESİ  oyuncu metni "lane/şerit" diyemez —
+ *                                    o sözcük bu oyunda SATIN ALINAN Highway
+ *                                    Pass şeridinin adıdır (ölçüldü)
+ *  YASA-14  DEVRALINAN CÜMLE         ekranda ZATEN olan satır yeniden
+ *                                    YAZILMAZ; bildirim canlı dizenin
+ *                                    AYNASIDIR (EN + TR birebir)
  *
  * ⚠ VARLIK SORGUSU KÖRDÜR ([[feedback_varlik_sorgusu_kordur]]): hiçbir yasa
  *   "sembol dosyada geçiyor mu" DEMEZ. TANIM rolü ayrı, ÇAĞRI rolü ayrı
@@ -52,6 +61,7 @@ import {
   YUKSEK_SU_OLCULERI,
   TOPLAM_BASAMAK,
   IOS_AYNASI,
+  IOS_KULVAR_AYNASI,
   MESAFE_GRAMERI,
   TAHTAYA_GIRIS,
   BASAMAK_GRAMERI,
@@ -68,6 +78,9 @@ import {
   YASAK_SAHTE_KALABALIK,
   YASAK_SATIS,
   YASAK_ASIRI_IDDIA,
+  YASAK_SATIN_ALINAN_KELIME,
+  DEVRALINAN_CUMLELER,
+  CANLI_SOZLUK,
   type KazanimKanali,
 } from '../../src/content/paralel-kulvar/paralel-kulvar.icerik';
 
@@ -210,16 +223,16 @@ describe('PARALEL KULVAR NÖBETİ', () => {
 
     it('TÖREN rengi bir MESAFE cümlesine ASLA düşmez', () => {
       // Kazanılmamış bir şeyi altınla boyamak kanıt rengini enflasyona uğratır.
-      const mesafeHalleri = new Set(['SIRA_VE_SKOR', 'USTUNDEKI_INSAN', 'RAKIP',
-        'ODUL_ICINDE', 'ODUL_MESAFESI', 'ODUL_TIK_MESAFESI', 'ODUL_YOK',
-        'TAHTADA_DEGILSIN', 'KULVAR_KARANLIK']);
-      const altinGiyen = MESAFE_GRAMERI.filter(
-        (g) => mesafeHalleri.has(g.hal) && g.token === TOREN_TOKENI,
-      );
+      // 2026-09-11 — ZİRVE de bu kümededir. Canlı ekranın kendi yazılı kuralı:
+      // *"brandGold bu dosyada kutsanmış iki tintle sınırlı (taç şeridi);
+      // zirve satırı eksen şeridiyle aynı cyan grameri"* (LeaderBoard.swift).
+      // Şeridin TAMAMI durum satırıdır; tören rengi yalnız salonun TEPE
+      // basamağında yaşar — kazanılmış tek şey odur.
+      const altinGiyen = MESAFE_GRAMERI.filter((g) => g.token === TOREN_TOKENI);
       expect(altinGiyen.map((g) => g.hal)).toEqual([]);
       // Ve tören rengi GERÇEKTEN kullanılıyor — yasa boşlukta durmuyor.
-      expect(MESAFE_GRAMERI.some((g) => g.token === TOREN_TOKENI)).toBe(true);
       expect(BASAMAK_GRAMERI.some((b) => b.token === TOREN_TOKENI)).toBe(true);
+      expect(METINLER.some((m) => m.token === TOREN_TOKENI)).toBe(true);
     });
 
     it('henüz ölçülmemiş basamak tören rengi giymez', () => {
@@ -407,10 +420,26 @@ describe('PARALEL KULVAR NÖBETİ', () => {
 
   // ─────────────────────────────────────────────────────────────────────────
   describe('YASA-7 — SAYI METNE ÇİVİLENMEZ', () => {
+    /**
+     * Biçim belirteci bir SAYI DEĞİLDİR: `%1$@` içindeki 1 bir eşik değil bir
+     * argüman sırasıdır. Ayıklamadan tarayan bir nöbet, konumlu yer tutucu
+     * kullanan HER cümleyi yasaklardı — ve konumlu yer tutucu TR sırası için
+     * zorunludur. Ayıklama yasayı GEVŞETMEZ: eşik sayısı hâlâ yakalanır
+     * (aşağıdaki kalibrasyon bunu ölçer).
+     */
+    const belirtecsiz = (m: string): string => m.replace(/%\d+\$[@d]|%[@d]/g, '');
+
     it('hiçbir oyuncu metninde ÇIPLAK RAKAM yok', () => {
-      const rakamli = oyuncuMetinleri().filter((m) => /[0-9]/.test(m));
+      const rakamli = oyuncuMetinleri().filter((m) => /[0-9]/.test(belirtecsiz(m)));
       expect(rakamli).toEqual([]);
       expect(oyuncuMetinleri().length).toBeGreaterThan(20); // vakum kapısı
+    });
+
+    it('KALİBRASYON — ayıklama eşik sayısını SAKLAMAZ', () => {
+      // Nöbetin kendi dedektörü sınanır: çivilenmiş bir eşik hâlâ yakalanıyor mu.
+      expect(/[0-9]/.test(belirtecsiz('YOU · #%1$d · %2$@'))).toBe(false);
+      expect(/[0-9]/.test(belirtecsiz('TOP 10 PLAYERS WIN'))).toBe(true);
+      expect(/[0-9]/.test(belirtecsiz('%d COMBO'))).toBe(false);
     });
 
     it('sayı taşıyan her cümle bir YER TUTUCU taşır', () => {
@@ -418,8 +447,10 @@ describe('PARALEL KULVAR NÖBETİ', () => {
         'ODUL_MESAFESI', 'ODUL_TIK_MESAFESI'];
       for (const hal of sayiliHaller) {
         const c = MESAFE_GRAMERI.find((g) => g.hal === hal);
-        expect(`${hal}:${/%[d@]/.test(c?.enMetin ?? '')}`).toBe(`${hal}:true`);
-        expect(`${hal}:${/%[d@]/.test(c?.trMetin ?? '')}`).toBe(`${hal}:true`);
+        // Konumlu (`%1$d`) ve konumsuz (`%d`) biçim: ikisi de yer tutucudur.
+        const yerTutucu = /%(?:\d+\$)?[d@]/;
+        expect(`${hal}:${yerTutucu.test(c?.enMetin ?? '')}`).toBe(`${hal}:true`);
+        expect(`${hal}:${yerTutucu.test(c?.trMetin ?? '')}`).toBe(`${hal}:true`);
       }
     });
 
@@ -616,6 +647,222 @@ describe('PARALEL KULVAR NÖBETİ', () => {
       const bayraklar = oku(KARANLIK_KANITI.dosya);
       expect(bayraklar).toContain(`key: '${SISTEM_AKTORU_MUHRU.bayrak}'`);
       expect(SISTEM_AKTORU_MUHRU.dogrulanmisYokluklar.length).toBe(3);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('YASA-12 — KULVAR ADI TELEFONDAN (canlı LBModule aynası)', () => {
+    const aynaYolu = path.join(iosKoku(), IOS_KULVAR_AYNASI.goreliYol);
+    const gosterimYolu = path.join(iosKoku(), IOS_KULVAR_AYNASI.gosterimDosyasi);
+    const aynaVar = fs.existsSync(aynaYolu);
+    /** Bildirilen canlı anahtarlar — dize kümesi olarak (daraltma yok, GENİŞLETME). */
+    const bildirilenAnahtarlar: string[] = [...IOS_KULVAR_AYNASI.canliAnahtarlar];
+
+    /** Canlı enum'dan slug→ad eşlemesi. Yorumlar ÖNCE ayıklanır. */
+    function iosKulvarlari(): Map<string, string> {
+      const swift = yorumsuz(fs.readFileSync(aynaYolu, 'utf8'));
+      const enumGovdesi = /enum\s+LBModule\s*:[^{]*\{([\s\S]*?)\n\}/.exec(swift)?.[1] ?? '';
+      // case <kimlik> = "<ad>"  →  kimlik başına GÖRÜNEN AD
+      const adlar = new Map<string, string>();
+      for (const m of enumGovdesi.matchAll(/case\s+(\w+)\s*=\s*"([^"]+)"/g)) {
+        adlar.set(m[1], m[2]);
+      }
+      // var slug: String { switch self { case .<kimlik>: return "<slug>" … } }
+      const slugGovdesi =
+        /var\s+slug:\s*String\s*\{([\s\S]*?)\n\s{4}\}/.exec(enumGovdesi)?.[1] ?? '';
+      const eslem = new Map<string, string>();
+      for (const m of slugGovdesi.matchAll(/case\s+\.(\w+):\s*return\s+"([^"]+)"/g)) {
+        const ad = adlar.get(m[1]);
+        if (ad) eslem.set(m[2], ad);
+      }
+      return eslem;
+    }
+
+    it('ayna ERİŞİLEBİLİR — opt-out\'u olan bir yasa yasa değildir', () => {
+      expect(
+        aynaVar
+          ? 'AYNA_ERISILDI'
+          : `AYNA_YOK:${aynaYolu} (${IOS_KULVAR_AYNASI.ortamAnahtari} ile ver)`,
+      ).toBe('AYNA_ERISILDI');
+    });
+
+    it('ölçüm kapsamı dolu — canlı enum gerçekten OKUNDU (vakum kapısı)', () => {
+      const eslem = iosKulvarlari();
+      // Boş bir eşlem "hepsi eşit" der ve YEŞİL verirdi: aracın başarısızlığı
+      // başarısıyla aynı şekle sahip olamaz ([[feedback_vakum_basari]]).
+      expect(eslem.size).toBeGreaterThanOrEqual(KULVARLAR.length);
+      for (const [slug, ad] of eslem) {
+        expect(`${slug}:${ad.length > 0}`).toBe(`${slug}:true`);
+      }
+    });
+
+    it('CANLI ANAHTARLAR telefondan türetilenle BİREBİR', () => {
+      const olculen = [...iosKulvarlari().keys()].sort();
+      expect([...bildirilenAnahtarlar].sort()).toEqual(olculen);
+    });
+
+    it('bildirilen her kulvarın ADI seçicideki dizeyle BİREBİR', () => {
+      const eslem = iosKulvarlari();
+      for (const k of KULVARLAR) {
+        expect(`${k.slug}:${k.ad}`).toBe(`${k.slug}:${eslem.get(k.slug) ?? 'İOS_TA_YOK'}`);
+      }
+    });
+
+    it('telefonda seçilebilen HİÇBİR kulvar bildirimin dışında kalmaz', () => {
+      const bildirilen = new Set(KULVARLAR.map((k) => k.slug));
+      const kacak = [...iosKulvarlari().keys()].filter((s) => !bildirilen.has(s));
+      // Oyuncunun açabildiği ama bu hattın hiç ölçmediği bir tahta, ölçülmemiş
+      // bir vaattir: ne mesafesi bilinir ne ödülü.
+      expect(kacak).toEqual([]);
+    });
+
+    it('SEÇİCİ gerçekten o dizeyi basıyor — ayna doğru yere bakıyor', () => {
+      const gosterim = fs.existsSync(gosterimYolu)
+        ? yorumsuz(fs.readFileSync(gosterimYolu, 'utf8'))
+        : '';
+      // Gösterim bir gün yerelleştirilirse bu satır KIRMIZI düşer ve
+      // karşılaştırma yenilenir; ölü bir dizeyi aynalamaya devam etmez.
+      expect(
+        gosterim.includes(IOS_KULVAR_AYNASI.gosterimDeseni)
+          ? 'GOSTERIM_HAM_AD'
+          : `GOSTERIM_DEGISTI:${IOS_KULVAR_AYNASI.gosterimDosyasi}`,
+      ).toBe('GOSTERIM_HAM_AD');
+    });
+
+    it('KARANLIK kulvar seçicide GÖRÜNÜR ama kulvar olarak SAYILMAZ', () => {
+      const karanlik = KULVARLAR.filter((k) => k.durum === 'KARANLIK').map((k) => k.slug);
+      // "görünüyor" ile "sayılıyor" aynı şey olsaydı YASA-3 anlamsız kalırdı.
+      for (const slug of karanlik) {
+        expect(`${slug}:${bildirilenAnahtarlar.includes(slug)}`).toBe(`${slug}:true`);
+      }
+      const girisKapilari = TAHTAYA_GIRIS.map((t) => t.slug);
+      for (const slug of karanlik) {
+        expect(`${slug}:${girisKapilari.includes(slug)}`).toBe(`${slug}:false`);
+      }
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('YASA-13 — SATIN ALINANIN KELİMESİ', () => {
+    it('sözlük dolu — boş liste yeşil vermez', () => {
+      expect(YASAK_SATIN_ALINAN_KELIME.length).toBeGreaterThanOrEqual(4);
+      expect(YASAK_SATIN_ALINAN_KELIME).toContain('lane');
+      expect(YASAK_SATIN_ALINAN_KELIME).toContain('şerit');
+    });
+
+    it('hiçbir oyuncu metni SATIN ALINAN şeridin sözcüğünü kullanmaz', () => {
+      // Kazanılan ile satın alınan aynı GÖRSEL dili paylaşmıyor; aynı SÖZCÜĞÜ
+      // de paylaşamaz. "lane" bu oyunda Highway Pass'in premium şeridi.
+      const sapan: string[] = [];
+      for (const metin of oyuncuMetinleri()) {
+        const kucuk = metin.toLocaleLowerCase('tr');
+        for (const k of YASAK_SATIN_ALINAN_KELIME) {
+          if (new RegExp(`(^|[^\\p{L}])${k}([^\\p{L}]|$)`, 'u').test(kucuk)) {
+            sapan.push(`${k} → ${metin.slice(0, 48)}`);
+          }
+        }
+      }
+      expect(sapan).toEqual([]);
+    });
+
+    it('yasağın DAYANAĞI canlı: sözcük satın alma yüzeyinde GERÇEKTEN yaşıyor', () => {
+      // [[feedback_yokluk_iddiasi]] tersi: bir sözcüğü yasaklarken de KAPSAM
+      // gösterilir. Ayna yoksa SEBEP basılır, sessiz geçilmez.
+      const enYolu = path.join(iosKoku(), 'CryptoHighway/Localization/en.lproj/Localizable.strings');
+      const trYolu = path.join(iosKoku(), 'CryptoHighway/Localization/tr.lproj/Localizable.strings');
+      expect(
+        fs.existsSync(enYolu) && fs.existsSync(trYolu)
+          ? 'SOZLUK_ERISILDI'
+          : `SOZLUK_YOK:${enYolu}`,
+      ).toBe('SOZLUK_ERISILDI');
+      const en = fs.readFileSync(enYolu, 'utf8');
+      const tr = fs.readFileSync(trYolu, 'utf8');
+      // Satın alma tarafında YAŞIYOR — bu yüzden kazanım tarafında yasak.
+      expect(/pass\.lane\.premium|premium lane/i.test(en)).toBe(true);
+      expect(/şerit/i.test(tr)).toBe(true);
+    });
+
+    it('KALİBRASYON — tahta sözcüğü SERBEST ve gerçekten kullanılıyor', () => {
+      // Yasak bir kelime körlüğü değil bir AYRIMDIR: yerine geçen sözcük var.
+      const tahtali = oyuncuMetinleri().filter((m) =>
+        /\bboard\b|\btahta\b/i.test(m),
+      );
+      expect(tahtali.length).toBeGreaterThanOrEqual(3);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('YASA-14 — DEVRALINAN CÜMLE YENİDEN YAZILMAZ', () => {
+    const yollar = {
+      en: path.join(iosKoku(), CANLI_SOZLUK.en),
+      tr: path.join(iosKoku(), CANLI_SOZLUK.tr),
+    };
+
+    /** `"anahtar" = "değer";` → Map. Yorumlar ayıklanmış hâlden okunur. */
+    function sozluk(yol: string): Map<string, string> {
+      const ham = yorumsuz(fs.readFileSync(yol, 'utf8'));
+      const m = new Map<string, string>();
+      for (const satir of ham.matchAll(/^"([^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;/gm)) {
+        m.set(satir[1], satir[2].replace(/\\"/g, '"').replace(/\\n/g, '\n'));
+      }
+      return m;
+    }
+
+    it('canlı sözlükler ERİŞİLEBİLİR — sessiz atlama yok', () => {
+      expect(
+        fs.existsSync(yollar.en) && fs.existsSync(yollar.tr)
+          ? 'SOZLUK_ERISILDI'
+          : `SOZLUK_YOK:${yollar.en}`,
+      ).toBe('SOZLUK_ERISILDI');
+    });
+
+    it('ölçüm kapsamı dolu — sözlükler gerçekten AYRIŞTIRILDI (vakum kapısı)', () => {
+      // Boş bir sözlük "anahtar yok" der ve aşağıdaki kıyasları anlamsız
+      // kılardı; aracın başarısızlığı başarısıyla aynı şekle sahip olamaz.
+      expect(sozluk(yollar.en).size).toBeGreaterThan(500);
+      expect(sozluk(yollar.tr).size).toBeGreaterThan(500);
+    });
+
+    it('devralınan her cümle canlı EN dizesiyle BİREBİR', () => {
+      const en = sozluk(yollar.en);
+      expect(DEVRALINAN_CUMLELER.length).toBeGreaterThanOrEqual(4);
+      for (const d of DEVRALINAN_CUMLELER) {
+        const bildirim = MESAFE_GRAMERI.find((g) => g.hal === d.hal)?.enMetin;
+        expect(`${d.anahtar}:${bildirim}`).toBe(
+          `${d.anahtar}:${en.get(d.anahtar) ?? 'CANLIDA_YOK'}`,
+        );
+      }
+    });
+
+    it('devralınan her cümle canlı TR dizesiyle BİREBİR', () => {
+      const tr = sozluk(yollar.tr);
+      for (const d of DEVRALINAN_CUMLELER) {
+        const bildirim = MESAFE_GRAMERI.find((g) => g.hal === d.hal)?.trMetin;
+        expect(`${d.anahtar}:${bildirim}`).toBe(
+          `${d.anahtar}:${tr.get(d.anahtar) ?? 'CANLIDA_YOK'}`,
+        );
+      }
+    });
+
+    it('devralınan cümlelerin yer tutucuları KONUMLU (TR sırası için)', () => {
+      for (const d of DEVRALINAN_CUMLELER) {
+        const c = MESAFE_GRAMERI.find((g) => g.hal === d.hal);
+        const sayi = (c?.enMetin.match(/%[@d]/g) ?? []).length;
+        // Konumsuz bir `%@` kalmışsa iki dil aynı sırayı VARSAYIYOR demektir.
+        expect(`${d.anahtar}:${sayi}`).toBe(`${d.anahtar}:0`);
+      }
+    });
+
+    it('YENİ yazılan cümleler canlı sözlükte YOK — ikizi olmayan gerçekten yeni', () => {
+      const en = sozluk(yollar.en);
+      const devralinan = new Set(DEVRALINAN_CUMLELER.map((d) => d.hal));
+      const canliDegerler = new Set([...en.values()]);
+      const ikiz = MESAFE_GRAMERI.filter(
+        (g) => !devralinan.has(g.hal) && canliDegerler.has(g.enMetin),
+      );
+      // Devralınmadığı hâlde canlıda AYNEN duran bir cümle, devralınması
+      // gereken ama beyan edilmemiş bir cümledir.
+      expect(ikiz.map((g) => g.hal)).toEqual([]);
     });
   });
 

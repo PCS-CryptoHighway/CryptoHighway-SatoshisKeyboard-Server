@@ -1,4 +1,4 @@
-import { getBadgeSlot } from '../../v3-badge/badge.service';
+import { getBadgeSlot, REQUIRED_ITEMS } from '../../v3-badge/badge.service';
 import logger from '../../../core/config/logger';
 import { BadgeStatusView } from './badge.types';
 
@@ -13,6 +13,11 @@ export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
 
   return {
     setComplete: slot.setComplete,
+    // KİLİDİN SAYACI + EŞİĞİ — ikisi de yanıtta yazılı olmak ZORUNDA:
+    // istemci kilidi ancak "kaç/kaçtan" bilirse çizebilir, ve eksik anahtar
+    // Swift tarafında TÜM yanıtı düşürür (bkz. badge.types.ts yorumu).
+    equippedCount: slot.equippedItems.length,
+    requiredCount: REQUIRED_ITEMS,
     setItems: slot.equippedItems.map(i => ({
       itemCode: i.itemCode,
       equipped: true,

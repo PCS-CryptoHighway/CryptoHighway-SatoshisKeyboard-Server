@@ -58,13 +58,68 @@
 // TİPLER
 // ─────────────────────────────────────────────────────────────────────────
 
-/** Bir puanın nereden geldiği — hat yalnız bu beş kapıdan beslenir. */
+/**
+ * ═══ 🔴 İKİNCİ ÖLÇÜM TURU (2026-09-10, toplama-hatti ajanı) — ÜÇ DÜZELTME ═══
+ * İlk yazım nöbetiyle 23/23 yeşildi; yeşil, "orada bakmadım"ın da rengidir.
+ * Üç iddia koda karşı ölçüldü ve üçü de düzeltildi:
+ *
+ * ① `SET_SEALED` SATIN ALINABİLİYORDU. Kaynak `v3-badge/badge.service.ts`
+ *    `setComplete = equippedItems.length >= REQUIRED_ITEMS` (3) — kökene
+ *    BAKMAZ. `tier-grant.config.ts` TIER_GRANTS[4].firstGrant.masters =
+ *    APS + FIRE + OMEGATSU (+ULTIMATE), TIER_GRANTS[3] = APS + OMEGATSU; hepsi
+ *    `subscription-grant.service.ts` → `addUserItemByCode(..., 'GRANT_SUB')`.
+ *    Yani Ultimate abone üç master'ı takar, set "mühürlenir", kasa +1 yazardı:
+ *    abonelik → basamak. Anayasa: kazanılan ile satın alınan aynı dili
+ *    paylaşmaz; brandGold karo bir GRANT_SUB satırından doğamaz.
+ *    ⇒ Her SAHİPLİK kaynağı `kazanimKapisi: 'EARNED_ONLY'` taşır ve kapı TEK
+ *    kaynaktan okunur: `kazanim.ts → kazanilmisMi` (GRANT_SUB · PURCHASED_* ·
+ *    UNKNOWN puan YAZMAZ). Nöbet K13 bunu mutasyonla sınar.
+ *
+ * ② "İLK ÜÇ BASAMAK SALT ZİNCİRLE ALINIR — RELİK GEREKMİYOR" YANLIŞTI.
+ *    GILD yalnız `IDENTITY_PREFIXES` (BUSHIDO_/TEMPEST_/TETSU_) item'ı
+ *    TAKILIYKEN sayar (`identity-mastery.service.ts`); o parçaya önce SAHİP
+ *    olmak gerekir (drop · rütbe ödülü · Gold kostüm rayı). SET_SEALED üç
+ *    master ister. Salt zincirle toplanabilen puan FIRST_CHAIN + TEN_CHAINS
+ *    idi = 2 < 3 (2. basamak eşiği) ⇒ 2. basamak için ilk relik beklenirdi
+ *    (combo 0'da ≈ 903 Omegatsu) — hat 2. basamakta ölürdü.
+ *    ⇒ Ağırlık düzeltildi: TEN_CHAINS = 2 (1+2 = 3 → 2. basamak SALT
+ *    ZİNCİRLE), GILD = 3 (3+3 = 6 → 3. basamak = İLK YALDIZ, brief'in kendi
+ *    eğrisi: 1 · 10 · 25). Kullanımın şansın üç katı ödenmesi bir tercih
+ *    değil TME'nin kendisidir: yaldız 25 TAŞINMIŞ zincirdir, relik bir zardır.
+ *    Yaldızın ÖN ŞARTI (parça sahipliği) gizlenmez, `onSart` alanında yazılıdır;
+ *    puan parçaya değil YALDIZA yazılır — Gold kostüm yaldızı KISALTMAZ.
+ *
+ * ③ BRIEF'İN "TAMAMLADIĞI HER HAT" KAYNAĞI YOKTU. Sunucu kimlik hattının
+ *    5/5 tamamlığını ZATEN kökeniyle hesaplıyor: `leaderboard.service.ts →
+ *    unvanHesapla(sahip, kazanilan).earned` — BEŞİN BEŞİ DE kazanılmışsa
+ *    `true` ("dört parçayı satın alıp birini kazanan, hepsini kazanana eşit
+ *    görünürdü"). `LINE_SEALED` o alanı okur; ikinci bir kural yazılmaz.
+ *
+ * 🅿 İLK 10.000 OYUNCU (ölçüldü, gizlenmez): `early-user-reward.service.ts`
+ *    üç relik'i (FIRE_MASTER · KEYBOARD · REFINE_MASTER) `EARNED_EVENT` ile
+ *    verir — mühürlü doktrin (PK-doktrin-09) bunu KAZANIM sayar ⇒ kohort
+ *    kasaya 3 puanla doğar (2. basamak açık) ve ilk zincirle 4'e çıkar.
+ *    Kohort dolunca yeni oyuncu yukarıdaki salt-zincir yolundan yürür.
+ */
+
+/** Bir puanın nereden geldiği — hat yalnız bu ALTI kapıdan beslenir. */
 export type KeepKaynakKodu =
   | 'FIRST_CHAIN'
   | 'TEN_CHAINS'
   | 'GILD'
   | 'FIRST_RELIC'
-  | 'SET_SEALED';
+  | 'SET_SEALED'
+  | 'LINE_SEALED';
+
+/**
+ * Kazanım kapısı — kaynağın SATIN ALINAMAZLIĞI nereden gelir.
+ *   EARNED_ONLY     sahiplik kaynağı; yalnız `kazanilmisMi(acquisition)` satır
+ *                   puan yazar (GRANT_SUB · PURCHASED_* · UNKNOWN yazmaz)
+ *   KULLANIM_KANITI kullanım kaynağı; satın alınacak bir şey yok — sayaç
+ *                   yalnız tamamlanan Omegatsu ile artar (gild)
+ *   ZINCIR_KANITI   zincir kaynağı; sayaç monotonik ve yalnız oyunla artar
+ */
+export type KazanimKapisi = 'EARNED_ONLY' | 'KULLANIM_KANITI' | 'ZINCIR_KANITI';
 
 /**
  * Kaynağın hangi motorla beslendiği. Alt basamaklar ZİNCİR'le, üst basamaklar
@@ -88,6 +143,19 @@ export interface KeepKaynak {
    * (satır sessizce kayar ve kalemi yanlışlıkla "açık" gösterir).
    */
   kanit: string;
+  /**
+   * 🔴 SATIN ALINAMAZLIK KAPISI (ikinci ölçüm turu ①). SAHİPLİK kaynağı
+   * `EARNED_ONLY` dışında bir kapı taşıyamaz; nöbet K13 bunu çiviler.
+   * Tip bilerek birleşim, literal DEĞİL — mutasyonla sınanabilsin diye.
+   */
+  kazanimKapisi: KazanimKapisi;
+  /** Kapının CANLI koddaki sembolü (`kazanilmisMi` · `unvanHesapla` …). */
+  kapiKaniti: string;
+  /**
+   * Ön şart — puanın yazılması için oyuncunun ÖNCE sahip olması gereken şey.
+   * `null` = ön şart yok. Gizlenmez: "zorluk gizlenemez" (T10) bunu ister.
+   */
+  onSart: string | null;
   /** Dedupe öznesi: aynı özne iki kez puan yazamaz. */
   ozneAciklamasi: string;
   /**
@@ -204,32 +272,45 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
     kanit:
       'lfa.socket.ts → handleLFAAction (Omegatsu tamamlama dalı) ; ' +
       'mission.progress.service.ts → longestChainCount (monotonik: kazanılan geri alınmaz)',
+    kazanimKapisi: 'ZINCIR_KANITI',
+    kapiKaniti: 'longestChainCount',
+    onSart: null,
     ozneAciklamasi: 'sabit özne "1" — ömürde bir kez',
     lfayaYazar: false,
   },
   {
     kod: 'TEN_CHAINS',
     ad: 'TEN CHAINS',
-    puan: 1,
+    /** 2 puan: 1 + 2 = 3 ⇒ 2. basamak SALT ZİNCİRLE açılır (ikinci ölçüm turu ②). */
+    puan: 2,
     enFazla: 1,
     besleyici: 'ZINCIR',
     kanal: 'Omegatsu zinciri',
     kanit:
       'mission.progress.service.ts → longestChainCount >= 10 ; ' +
       'iOS karşılığı zaten canlı: AchievementsViewModel id "combat-chains-10"',
+    kazanimKapisi: 'ZINCIR_KANITI',
+    kapiKaniti: 'longestChainCount',
+    onSart: null,
     ozneAciklamasi: 'sabit özne "10" — ömürde bir kez',
     lfayaYazar: false,
   },
   {
     kod: 'GILD',
     ad: 'GILD',
-    puan: 1,
+    /** 3 puan: 3 + 3 = 6 ⇒ 3. basamak = İLK YALDIZ (25 taşınmış zincir). Kullanım, şansın üç katı öder. */
+    puan: 3,
     enFazla: null,
     besleyici: 'ZINCIR',
     kanal: 'Yaldız (gild) — item TAKILIYKEN 25 Omegatsu',
     kanit:
       'identity-mastery.service.ts → GILD_THRESHOLD = 25 + gildedAt yazımı (idempotent, gildedAt null guard) ; ' +
       'lfa.socket.ts → registerIdentityMasteryTick (drop yolu TAMAMLANDIKTAN sonra, fire-and-forget)',
+    kazanimKapisi: 'KULLANIM_KANITI',
+    kapiKaniti: 'registerIdentityMasteryTick',
+    onSart:
+      'Bir kimlik parçasına (BUSHIDO_/TEMPEST_/TETSU_) SAHİP olmak — drop · rütbe ödülü · Gold kostüm rayı. ' +
+      'Puan parçaya değil YALDIZA yazılır: satın alma yaldızı kısaltmaz, 25 zincir 25 zincirdir.',
     ozneAciklamasi: 'yaldızlanan UserItem.id — her item bir kez',
     lfayaYazar: false,
   },
@@ -243,7 +324,10 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
     kanit:
       'lfa.drop.ts → resolveDrop / resolveTieredDrop / resolveBasicDrop ; ' +
       'kazanim.ts → ItemAcquisition "EARNED_DROP" + kazanilmisMi (rozet YALNIZ buna bakar)',
-    ozneAciklamasi: 'itemCode — ilk kez sahip olunan her kod bir kez',
+    kazanimKapisi: 'EARNED_ONLY',
+    kapiKaniti: 'kazanilmisMi',
+    onSart: null,
+    ozneAciklamasi: 'itemCode — ilk kez KAZANILMIŞ olarak sahip olunan her kod bir kez',
     lfayaYazar: false,
   },
   {
@@ -256,8 +340,30 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
     kanit:
       'v3-badge/badge.service.ts → REQUIRED_ITEMS = 3 + setComplete ; ' +
       'İLK KEZ true olduğu an tek atış yazılır — setComplete TAKILIYA bağlı ve GERİ ALINABİLİR, ' +
-      'puan ise geri alınamaz (kazanılan geri alınmaz)',
+      'puan ise geri alınamaz (kazanılan geri alınmaz) ; ' +
+      '🔴 KAPI: takılı üç master\'ın ÜÇÜ DE kazanilmisMi (kazanim.ts) — ' +
+      'tier-grant.config.ts TIER_GRANTS[3|4].firstGrant.masters GRANT_SUB damgalıdır ve YAZMAZ',
+    kazanimKapisi: 'EARNED_ONLY',
+    kapiKaniti: 'kazanilmisMi',
+    onSart: 'Üç çekirdek master (FIRE · APS · OMEGATSU) KAZANILMIŞ ve takılı — abonelik grant\'ı saymaz.',
     ozneAciklamasi: 'gameSlug — her modül seti bir kez',
+    lfayaYazar: false,
+  },
+  {
+    kod: 'LINE_SEALED',
+    ad: 'LINE SEALED',
+    /** 2 puan: beş parçanın beşi de kazanılmış bir hat — tek relik'in iki katı, yaldızdan az. */
+    puan: 2,
+    enFazla: 3,
+    besleyici: 'SAHIPLIK',
+    kanal: 'Hat tamamlığı',
+    kanit:
+      'leaderboard.service.ts → IDENTITY_SETS (3 hat × 5 kod) + unvanHesapla(sahip, kazanilan).earned ; ' +
+      'earned YALNIZ beşin beşi de kazanilmisMi ise true — kural TEK YERDE, burada kopyalanmaz',
+    kazanimKapisi: 'EARNED_ONLY',
+    kapiKaniti: 'unvanHesapla',
+    onSart: 'Hattın 5 parçasının 5\'i de KAZANILMIŞ (drop · rütbe · etkinlik); Gold kostüm satırı hattı mühürlemez.',
+    ozneAciklamasi: 'IDENTITY_SETS.title (STILL HAND · STORMBORN · UNBROKEN) — her hat bir kez',
     lfayaYazar: false,
   },
 ];
@@ -271,12 +377,16 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
  * uydurma değil. Tavan 36'da DURUR ve ekranda GÖRÜNÜR — "zorluk gizlenemez"
  * (T10) doğrudan bunu ister.
  *
- * ULAŞILABİLİRLİK (ölçümden): ilk üç basamak SALT ZİNCİRLE alınır.
- *   1 puan  FIRST_CHAIN                            → basamak 1  (ilk seans)
- *   +1      TEN_CHAINS                             → 2 puan
- *   +1      SET_SEALED (3 item takılı)             → basamak 2  (3 puan)
- *   +3      GILD × 3 (25 zincir, üç item takılı)   → basamak 3  (6 puan)
- * Relik gerekmiyor — ve bu tesadüf değil, ölçümün dayattığı sıra.
+ * ULAŞILABİLİRLİK (ikinci ölçüm turu ② ile DÜZELTİLDİ — eski satır "ilk üç
+ * basamak salt zincirle, relik gerekmiyor" diyordu ve yanlıştı):
+ *   1 puan  FIRST_CHAIN                     → basamak 1  (ilk seans, ilk gün)
+ *   +2      TEN_CHAINS                      → basamak 2  (3 puan) — SALT ZİNCİR
+ *   +3      GILD × 1 (25 TAŞINMIŞ zincir)   → basamak 3  (6 puan) — İLK YALDIZ
+ * İlk iki basamak hiçbir sahiplik istemez. Üçüncüsü bir kimlik parçasına
+ * SAHİP olmayı ister (drop · rütbe · Gold kostüm) ama puanı parça değil
+ * YALDIZ yazar; satın alınan hiçbir şey 25 zinciri kısaltmaz. Dördüncüden
+ * itibaren relik/set/hat tamamlığı devreye girer. Nöbet K5 bunu ÖLÇER,
+ * varsaymaz (`saltZincirPuani` + `ucuncuBasamakIlkYaldizlaAcilirMi`).
  */
 export const KEEP_BASAMAKLARI: KeepBasamak[] = [
   {
@@ -297,7 +407,7 @@ export const KEEP_BASAMAKLARI: KeepBasamak[] = [
     satirTr: 'Burada henüz nadir bir şey yok. Buradaki her şey gerçek.',
     tur: 'KOZMETIK',
     itemSatiri: false,
-    kanal: 'Omegatsu zinciri · Set tamamlığı',
+    kanal: 'Omegatsu zinciri',
   },
   {
     sira: 3,
@@ -347,7 +457,7 @@ export const KEEP_BASAMAKLARI: KeepBasamak[] = [
     satirTr: 'Duvarı aşmadın. Tırmanarak ördün.',
     tur: 'KOZMETIK',
     itemSatiri: false,
-    kanal: 'LFA drop · Set tamamlığı',
+    kanal: 'LFA drop · Set tamamlığı · Hat tamamlığı',
   },
   {
     sira: 8,
@@ -476,9 +586,109 @@ export const KEEP_UX = {
   /** Geri sayım YOK — tek meşru rozet BEKLEYEN ÖDÜL rozetidir. */
   geriSayim: false,
   bekleyenOdulRozeti: true,
+  /**
+   * Bekleyen rozetin YÜZEYİ (ölçüldü, iOS): `SideMenuView` "Achievements"
+   * satırı `CollapsibleMenuSection(title: "Daily")` akordiyonundadır ⇒ rozet
+   * `PulseKey` yeni bir yaprak olarak (kind `.claim`, kategori `.daily`)
+   * o satırda + akordiyon toplamında yanar; `PulseCollectStrip` (Terminal
+   * tepesi, tek çağrı) kazanılmış basamağı 1 dokunuşta kasaya götürür —
+   * 26.42 dersi: kazanılmış ödül 3 adım uzakta olamaz. `.claim` YALNIZ claim'de
+   * söner (kazanılmış ganimet görülmekle ölmez).
+   */
+  bekleyenRozetYuzeyi: 'PulseKey (yeni yaprak · kind .claim · kategori .daily) + PulseCollectStrip',
+  /** Bekleyen ödül varken en kısa yol: şerit → kasa → basamak dokunuşu. */
+  bekleyenkenDokunusSayisi: 2,
   /** Tavan ekranda görünür (T10: zorluk gizlenemez). */
   tavanGorunur: true,
 } as const;
+
+// ─────────────────────────────────────────────────────────────────────────
+// ⑤b — 22 SAYAÇ ↔ KASA BAĞI (her sayaç ya BAĞLI ya YAZILI gerekçeyle DIŞARIDA)
+// ─────────────────────────────────────────────────────────────────────────
+
+/**
+ * `AchievementsViewModel.swift` 22 başarım üretir (ölçüldü: `id: "` 22 isabet).
+ * "Sayaç sayıyor ama kimse dinlemiyor" kusuru (quest-katalogu nöbeti G1) burada
+ * TERSİNDEN kapatılır: kasa hangi sayaçları dinler, hangilerini NİYE dinlemez —
+ * hepsi yazılı. Dinlenmeyen sayaç bir eksik değil bir KARARDIR; gerekçesi
+ * olmayan karar kapıdan geçmez (nöbet K14).
+ *
+ * Kasa YALNIZ sahiplik + kullanım + set/hat tamamlığı + zincir tabanını dinler.
+ * Para, skor-komşusu (APS), satın alınabilir yol taşıyan (Reforge/Gold) ve
+ * ayrı defteri olan (streak) sayaçlar DIŞARIDA kalır.
+ */
+export type SayacBagi =
+  | { id: string; bag: 'BAGLI'; kaynak: KeepKaynakKodu; not: string }
+  | { id: string; bag: 'BAGLANMAZ'; gerekce: string };
+
+export const KEEP_SAYAC_BAGI: SayacBagi[] = [
+  { id: 'combat-first-omegatsu', bag: 'BAGLI', kaynak: 'FIRST_CHAIN', not: 'threshold 1 · progress chains>0 — sunucu longestChainCount' },
+  { id: 'combat-chains-10', bag: 'BAGLI', kaynak: 'TEN_CHAINS', not: 'threshold 10 — sunucu longestChainCount >= 10' },
+  {
+    id: 'combat-chains-100',
+    bag: 'BAGLANMAZ',
+    gerekce:
+      'Zincir sayacı 10\'dan sonra kasaya girmez: hat alt basamağını zincirle, üstünü sahiplik/kullanımla besler; ' +
+      '100/500/1000 zinciri ayrıca puanlamak hattı GRIND merdivenine çevirir (referansın güç merdiveninin zaman ikizi). Kaydı başarım duvarı tutar.',
+  },
+  {
+    id: 'combat-chains-500',
+    bag: 'BAGLANMAZ',
+    gerekce: 'combat-chains-100 ile aynı karar: zincir tabanı 1 ve 10\'da biter; uzun zincir kaydı başarım duvarında ve Kayıt Salonu\'nda durur, kasada değil.',
+  },
+  {
+    id: 'combat-chains-1000',
+    bag: 'BAGLANMAZ',
+    gerekce: 'combat-chains-100 ile aynı karar: zincir tabanı 1 ve 10\'da biter; uzun zincir kaydı başarım duvarında ve Kayıt Salonu\'nda durur, kasada değil.',
+  },
+  {
+    id: 'combat-aps-30',
+    bag: 'BAGLANMAZ',
+    gerekce: 'APS skor komşusudur (sıralama çiğ APS). Kasa skora bakmaz: "skor satın alınamaz" yasasının ikizi "skor puan da üretmez"dir; LFA donuk kalır.',
+  },
+  {
+    id: 'combat-aps-50',
+    bag: 'BAGLANMAZ',
+    gerekce: 'combat-aps-30 ile aynı karar: APS bir skor ölçüsüdür, kasa yalnız sahiplik + kullanım + tamamlık dinler.',
+  },
+  {
+    id: 'streak-3',
+    bag: 'BAGLANMAZ',
+    gerekce: 'Gün disiplininin kendi defteri var (THE ROAD / F04 basamak mühürleri); iki defter aynı günü iki kez ödemez. Ayrıca computeLevel paidTier=4 kapısı streak türevlerini para sızıntısına açık tutar.',
+  },
+  { id: 'streak-7', bag: 'BAGLANMAZ', gerekce: 'streak-3 ile aynı karar: seri THE ROAD defterinde ödenir, kasa aynı günü ikinci kez saymaz.' },
+  { id: 'streak-30', bag: 'BAGLANMAZ', gerekce: 'streak-3 ile aynı karar: seri THE ROAD defterinde ödenir, kasa aynı günü ikinci kez saymaz.' },
+  { id: 'streak-100', bag: 'BAGLANMAZ', gerekce: 'streak-3 ile aynı karar: seri THE ROAD defterinde ödenir, kasa aynı günü ikinci kez saymaz.' },
+  { id: 'streak-365', bag: 'BAGLANMAZ', gerekce: 'streak-3 ile aynı karar: seri THE ROAD defterinde ödenir, kasa aynı günü ikinci kez saymaz.' },
+  {
+    id: 'forge-first',
+    bag: 'BAGLANMAZ',
+    gerekce: 'Quantum Reforge P1X + Boost Scroll ister; scroll nakit→Gold→scroll yoluyla SATILIYOR (HÜKÜM DEFTERİ YASAK-4 ölçüm notu, dört ayak). Satın alınabilir yol taşıyan sayaç kasaya giremez.',
+  },
+  { id: 'forge-paragon', bag: 'BAGLANMAZ', gerekce: 'forge-first ile aynı karar: reforge basamağı satın alınabilir yol taşır (scroll rayı), kasa o sayacı dinlemez.' },
+  { id: 'forge-ancient', bag: 'BAGLANMAZ', gerekce: 'forge-first ile aynı karar: reforge basamağı satın alınabilir yol taşır (scroll rayı), kasa o sayacı dinlemez.' },
+  { id: 'forge-primal', bag: 'BAGLANMAZ', gerekce: 'forge-first ile aynı karar: reforge basamağı satın alınabilir yol taşır (scroll rayı), kasa o sayacı dinlemez.' },
+  { id: 'wealth-p1x-1m', bag: 'BAGLANMAZ', gerekce: 'P1X bakiyesi bir para sayacıdır; hat para saymaz ve para ödemez — koleksiyonun bir gelir/harcama musluğuna dönmesinin ilk adımı bu olurdu.' },
+  { id: 'wealth-p1x-1b', bag: 'BAGLANMAZ', gerekce: 'wealth-p1x-1m ile aynı karar: bakiye sayacı kasaya girmez, hat para saymaz.' },
+  { id: 'wealth-gold-1k', bag: 'BAGLANMAZ', gerekce: 'Gold gerçek parayla alınabilen bir IAP\'tır (1.000 / 7.500 / 25.000 Gold, CONSUMABLE); satın alınabilir sayaç kasaya giremez.' },
+  {
+    id: 'collector-master-1',
+    bag: 'BAGLI',
+    kaynak: 'FIRST_RELIC',
+    not: 'iOS masterCount (sahip olunan *_MASTER) — kasada karşılığı İLK KAZANILMIŞ master relik; GRANT_SUB master yazmaz',
+  },
+  {
+    id: 'collector-master-3',
+    bag: 'BAGLI',
+    kaynak: 'SET_SEALED',
+    not: 'iOS "Hold all 3 core Masters" — kasada karşılığı üçü de kazanılmış + takılı set; abonelik grant\'ı yazmaz',
+  },
+  {
+    id: 'collector-100',
+    bag: 'BAGLANMAZ',
+    gerekce: 'Envanter ADET toplamıdır (quantity); Gold rayı ve paketlerle şişer, kazanım kanıtı değildir. Kasa ADET değil İLK SAHİPLİK sayar (FIRST_RELIC, kod başına bir kez).',
+  },
+];
 
 // ─────────────────────────────────────────────────────────────────────────
 // ⑥ KOPYALANMAYACAKLAR — neyi ALMADIK ve NİYE

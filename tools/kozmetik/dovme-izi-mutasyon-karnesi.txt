@@ -1,0 +1,25 @@
+DÖVME İZİ MUTASYON KARNESİ — 2026-09-11 06:12:30
+nöbet: tests/kozmetik/dovme-izi-refine-nobeti.test.ts · yedek: tools/kozmetik/.yedek/dovme
+
+✅ GEÇTİ  M0 · dovme-izi-refine-nobeti.test.ts  [-]  beklenen=YEŞİL
+      YEŞİL — Tests:       31 passed, 31 total
+✅ GEÇTİ  M0 · kanit-raflari.test.ts  [-]  beklenen=YEŞİL
+      YEŞİL — Tests:       38 passed, 38 total
+✅ GEÇTİ  MF1 · hedef kümesine RELİK yazılır (ölü üye)  [YASA-F1 alt küme + YASA-F2]  beklenen=KIRMIZI OLMALI
+      Tests:       5 failed, 26 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_paragon · hedef kümesinde ÖLÜ ÜYE yok — her kod refine edilebilir (alt küme) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_ancient · hedef kümesinde ÖLÜ ÜYE yok — her kod refine edilebilir (alt küme) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mar
+✅ GEÇTİ  MF2 · hedef kümesi TAMAMEN relik olur (kesişim boş)  [YASA-F1 kesişim]  beklenen=KIRMIZI OLMALI
+      Tests:       8 failed, 23 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_paragon · hedef kümesi Object.keys(ITEM_BLUEPRINTS) ile KESİŞİR (boş değil) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_ancient · hedef kümesi Object.keys(ITEM_BLUEPRINTS) ile KESİŞİR (boş değil) | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › forge_mark_
+✅ GEÇTİ  MF3 · ölü yazım GERİ DÖNER: şart bir relik hattını adlandırır  [YASA-F3]  beklenen=KIRMIZI OLMALI
+      Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F3 · ŞART KANALLA UYUMLU › forge_mark_paragon · ad / şart / mantra / kanal bir relik hattını ADLANDIRMAZ
+✅ GEÇTİ  MF4 · Ancient eşiği canlı sabitten ayrışır (1010 → 1000)  [YASA-F4]  beklenen=KIRMIZI OLMALI
+      Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F4 · EŞİK BASAMAKTIR › forge_mark_ancient · eşik canlı sabite EŞİT (katalog kopyalayamaz)
+✅ GEÇTİ  MF5 · YASAK YÖN: blueprint'e relik eklenir (ocağa giren kostüm)  [YASA-F2 + F1 eşitlik]  beklenen=KIRMIZI OLMALI
+      Tests:       2 failed, 29 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F1 · REFİNE EDİLEBİLİRLİK › katalogun iddiası canlı anahtar kümesine EŞİT — sessiz eksik iddia da yok | ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F2 · RELİK OCAĞA GİRMEZ › ITEM_BLUEPRINTS hiçbir doktrin reliği taşımaz
+✅ GEÇTİ  MF6 · kazanım kafesi çapası düşer (çip kökensiz kalır)  [YASA-F5]  beklenen=KIRMIZI OLMALI
+      Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F5 · KANIT KÖKENDEN › forge rafı kazanım kafesini (kazanilmisMi) tanım rolüyle çapalar
+✅ GEÇTİ  MF7 · ELDE altın giyer (kazanılan ≠ satın alınan dili bozulur)  [YASA-F6]  beklenen=KIRMIZI OLMALI
+      Tests:       1 failed, 30 passed, 31 total :: ● DÖVME İZİ — REFİNE EDİLEBİLİRLİK NÖBETİ › YASA-F6 · ELDE NÖTRDÜR › elde dili nötr; token brandGold DEĞİL; çip yok; sayaca girmez
+✅ GEÇTİ  KONTROL-A · zararsız lore düzeltmesi  [(yeşil kalmalı)]  beklenen=YEŞİL KALMALI
+      YEŞİL — Tests:       31 passed, 31 total
+✅ GEÇTİ  KONTROL-B · blueprint yorumu değişir (kod değil)  [(yeşil kalmalı)]  beklenen=YEŞİL KALMALI
+      YEŞİL — Tests:       31 passed, 31 total

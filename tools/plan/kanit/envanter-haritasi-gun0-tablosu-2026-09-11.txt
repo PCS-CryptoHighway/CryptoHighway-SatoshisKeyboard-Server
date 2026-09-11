@@ -1,0 +1,52 @@
+ENVANTER HARİTASI (THE MAP) — GÜN-0 TABLOSU · TÜRETİLDİ, ELLE YAZILMADI · 2026-09-11
+kaynak: src/seed/item.seed.json + src/seed/start.ts#seedMasterItems → kanallariCoz(item, GUN0_BAGLAMI)
+bağlam: QUESTS/SEASON/EVENTS kapalı · veri üyeliği boş (canlı kervan penceresi ölçülmedi ⇒ CASH_SKU vaat edilmez)
+
+KANAL DEFTERİ (9 kanal — kanal-haritasi.ts KANAL_DEFTERI)
+  LFA_DROP          ACIK           KAZANIM brandGold yüzey=LFA          üyelik=LFA_HAVUZ    karta=ÇIKAR  ← lfa.drop.ts · resolveBasicDrop / resolveTieredDrop
+  RANK_SLICE        ACIK           KAZANIM brandGold yüzey=LEADERBOARD  üyelik=HAVUZ        karta=ÇIKAR  ← lfa-leaderboard-reward.worker.ts · grantRewardItem
+  QUEST_REWARD      BAYRAK         KAZANIM brandGold yüzey=QUESTS       üyelik=VERI         karta=çıkmaz  ← quest.service.ts · rewardItems(def.rewardItemsJson)
+  SEASON_TIER       BAYRAK         KAZANIM brandGold yüzey=SEASON       üyelik=VERI         karta=çıkmaz  ← season.service.ts · rt.itemsJson
+  EVENT_TRACK       BAYRAK         KAZANIM brandGold yüzey=EVENTS       üyelik=VERI         karta=çıkmaz  ← events — LiveOps ödül tablosu (EARNED_EVENT)
+  EARLY_ARRIVAL     KAPALI_KOHORT  KAZANIM brandGold yüzey=YOK          üyelik=VERI         karta=çıkmaz  ← early-user-reward.service.ts · EARLY_USER_REWARD_ITEMS
+  TERMINAL_CARAVAN  ACIK           ODEME   notr      yüzey=TERMINAL     üyelik=VENDOR_FIYAT karta=ÇIKAR  ← matching.engine.ts · PURCHASED_GOLD (kervan ilanı)
+  SUB_DELIVERY      ACIK           ODEME   notr      yüzey=SUBSCRIPTION üyelik=TIER_GRANT   karta=ÇIKAR  ← subscription-grant.service.ts · applyGrantContent
+  CASH_SKU          ACIK           ODEME   notr      yüzey=STORE        üyelik=VERI         karta=ÇIKAR  ← purchase.service.ts · PurchaseType.ITEM
+
+GÜN-0 HARİTASI (26 satır) — kazanım önce (brandGold), ödeme sonda (nötr)
+  ITM_001                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_002                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_003                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_004                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_005                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_006                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_007                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_008                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_009                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_010                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_011                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  REFINE_MASTER            eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_013                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ATACK_MASTER             eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ITM_015                  eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  GOLD                     sarf  item.seed.json           LFA_DROP › RANK_SLICE › SUB_DELIVERY
+  MOMENTUM_LENS            eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  PRISM_REFRACTOR          eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  CRITICAL_OVERDRIVE       eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  KEYBOARD                 eşya  item.seed.json           LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  APS_MASTER               eşya  start.ts#seedMasterItems LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  OMEGATSU_MASTER          eşya  start.ts#seedMasterItems LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  FIRE_MASTER              eşya  start.ts#seedMasterItems LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  ULTIMATE_MASTER          eşya  start.ts#seedMasterItems LFA_DROP › RANK_SLICE › SUB_DELIVERY
+  REFINEMENT_BOOST_SCROLL  sarf  start.ts#seedMasterItems LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+  REFINEMENT_COPY_SCROLL   sarf  start.ts#seedMasterItems LFA_DROP › RANK_SLICE › TERMINAL_CARAVAN › SUB_DELIVERY
+
+yolsuz: 0 · yalnız ödeme: 0 · iki kazanım yolu da açık: 26
+
+KAZANIM EĞRİSİ — calculateDrop aynası (BASE_DROP_RATES yüzde puanı; zar 0–100)
+  harcanan combo       0 → p=%  1.111 · beklenen  90.0 Omegatsu · medyan 63
+  harcanan combo   10000 → p=%  2.222 · beklenen  45.0 Omegatsu · medyan 31
+  harcanan combo  100000 → p=% 12.219 · beklenen   8.2 Omegatsu · medyan 6
+  harcanan combo  500000 → p=% 56.650 · beklenen   1.8 Omegatsu · medyan 1
+  harcanan combo  990000 → p=%100.000 · beklenen   1.0 Omegatsu · medyan 1
+EMİNİM: mekanizma+formül · EMİN DEĞİLİM: combo dağılımı (prod ölçümü Reader kapısı)

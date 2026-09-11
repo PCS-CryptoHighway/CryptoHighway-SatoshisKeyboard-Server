@@ -927,6 +927,29 @@ export async function getEquippedGameItems(
         categoryId: userItem.item.categoryId,
         availableQuantity: userItem.availableQuantity,
         equippedSlot: userItem.userItemEquipments[0]?.slot ?? null,
+        /**
+         * 🔴 KIYAS ÜÇ EKSENİ — buradan DÜŞÜYORLARDI (indeks:21.6, 2026-09-11).
+         *
+         * Bu `.map()` alanları ELLE seçiyor; DB'de duran ve öteki iki uçta
+         * (`getUserItems` listesi, iki detay ucu) GÖNDERİLEN `level` ·
+         * `acquisition` · `sourceLabel` tam da KIYASIN YAPILDIĞI yerde
+         * düşüyordu. Alanın var olması anlamlı olması değildir
+         * ([[feedback_var_olmak_anlamli_degil]]).
+         *
+         * `@@unique([userId, itemId, level])` ⇒ aynı `itemCode` farklı
+         * seviyelerde AYRI SATIRDIR. Üç alan olmadan bu liste rütbeyle
+         * kazanılmış `level: 11010` KEYBOARD (kaldıraç 11011x) ile satın
+         * alınmış `level: 0` kopyayı (1x) AYIRT EDİLEMEZ gösteriyordu —
+         * oyuncu yanlış satırı kuşanınca kazanılmış gücü sessizce kayboluyordu.
+         *
+         * ⚠ Görünürlük alanı, yetki değil: hiçbir güç/çarpan/skor hesabı
+         *   `acquisition`a bakmaz. Rozet kuralı ve çökme: `./kazanim.ts`,
+         *   aile kuralı (mislî yığında mühür gösterilmez):
+         *   `src/content/koken-muhru/koken-muhru.icerik.ts`.
+         */
+        level: userItem.level ?? 0,
+        acquisition: userItem.acquisition,
+        sourceLabel: userItem.sourceLabel,
       }));
 
     logger.info('user.equipped.items.get.success', { userId, gameSlug, count: result.length });

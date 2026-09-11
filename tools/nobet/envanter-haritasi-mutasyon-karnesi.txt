@@ -1,0 +1,92 @@
+ENVANTER HARİTASI (THE MAP) mutasyon karnesi — 2026-09-11T01:29:08Z
+nöbet: tests/icerik/envanter-haritasi-nobet.test.ts · koşum: npm run test:izole (süreç başına ayrı kutu)
+yedek: /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/tools/nobet/yedek/envanter-haritasi.icerik.ts.YEDEK · /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/tools/nobet/yedek/envanter-haritasi.yuzey.ts.YEDEK
+
+M0       Tests:       48 passed, 48 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban
+        dosya: —
+        kirilan: —
+M1       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-12 kanal çağrısı CANLI olmalı (uydurma sembol)
+        dosya: değişti
+        kirilan: YASA-12 · KANALSIZ İÇERİK YOK|
+M2       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-12 kapalı küme (karanlık kanal yüzey kanalı yazıldı)
+        dosya: değişti
+        kirilan: YASA-12 · KANALSIZ İÇERİK YOK|
+M3       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-13 iOS ≡ sunucu (EN değeri iOS tablosundan ayrıştı)
+        dosya: değişti
+        kirilan: YASA-13 · AYNA — iOS ≡ SUNUCU (ikinci gerçek yok)|
+M4       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-14 ödeme altın giydi
+        dosya: değişti
+        kirilan: YASA-14 · KAZANILAN ≠ SATIN ALINAN (token düzeyinde)|
+M5       Tests:       2 failed, 46 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-14 ödeme SONDA (tablo satırı ters çevrildi — ikinci karar)
+        dosya: değişti
+        kirilan: YASA-14 · KAZANILAN ≠ SATIN ALINAN (token düzeyinde)|YASA-15 · TABLO TÜRETİLİR, ELLE YAZILMAZ|
+M6       Tests:       7 failed, 41 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-15 derivasyon kör olunca SESSİZ kalmaz (master bloğu bulunamaz)
+        dosya: değişti
+        kirilan: YASA-14 · KAZANILAN ≠ SATIN ALINAN (token düzeyinde)|YASA-15 · TABLO TÜRETİLİR, ELLE YAZILMAZ|YASA-16 · KARANLIK KANAL YAZILMAZ (gün-0)|
+M7       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-16 gün-0 bağlamında bayrak açıldı
+        dosya: değişti
+        kirilan: YASA-16 · KARANLIK KANAL YAZILMAZ (gün-0)|
+M8       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-17 ham withAnimation (Reduce Motion kapısını atlar)
+        dosya: değişti
+        kirilan: YASA-17 · HAREKET RDL KAPISINDAN|
+M9       Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-17 token süresi RDLMotion.swift'ten ayrıştı
+        dosya: değişti
+        kirilan: YASA-17 · HAREKET RDL KAPISINDAN|
+M10      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-18 ölçülmeden EKLENDI yazıldı
+        dosya: değişti
+        kirilan: YASA-18 · ÖLÇÜLMEDEN MALİYET EKLENMEZ|
+M11      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-18 canlı varsayılan SNAP (crossfade sızdı)
+        dosya: değişti
+        kirilan: YASA-18 · ÖLÇÜLMEDEN MALİYET EKLENMEZ|
+M12      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-19 44pt (40'a indi)
+        dosya: değişti
+        kirilan: YASA-19 · 44pt + VOICEOVER DÜĞME|
+M13      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-19 VoiceOver DÜĞME (statik metin oldu)
+        dosya: değişti
+        kirilan: YASA-19 · 44pt + VOICEOVER DÜĞME|
+M14      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-20 her-mevki-elde kapısız kaldı
+        dosya: değişti
+        kirilan: YASA-20 · BOŞ DURUM SESSİZ DEĞİL + TESLİMAT DÜRÜST|
+M15      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-20 teslimat yalanı (HEAD'de var dendi; git hayır diyor)
+        dosya: değişti
+        kirilan: YASA-20 · BOŞ DURUM SESSİZ DEĞİL + TESLİMAT DÜRÜST|
+M16      Tests:       2 failed, 46 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-21 sahte aciliyet (son şans dili)
+        dosya: değişti
+        kirilan: YASA-13 · AYNA — iOS ≡ SUNUCU (ikinci gerçek yok)|YASA-21 · YASAK SÖZLÜKLER + DÜRTÜ YOK|
+M17      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-21 kırmızı rozet basıldı
+        dosya: değişti
+        kirilan: YASA-21 · YASAK SÖZLÜKLER + DÜRTÜ YOK|
+M18      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-22 gerekçesiz red
+        dosya: değişti
+        kirilan: YASA-22 · KOPYALANMAYACAKLAR GEREKÇELİ + SATIŞ YOK|
+M19      Tests:       1 failed, 47 passed, 48 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: YASA-23 formül sabiti koddan ayrıştı
+        dosya: değişti
+        kirilan: YASA-23 · KAZANIM EĞRİSİ KODLA AYNI (yorumla değil)|
+KONTROL1 Tests:       48 passed, 48 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: zararsız TR lore değişikliği (içerik) kural kırmaz
+        dosya: değişti
+        kirilan: —
+KONTROL2 Tests:       48 passed, 48 total               bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: zararsız konum notu değişikliği (yüzey) kural kırmaz
+        dosya: değişti
+        kirilan: —

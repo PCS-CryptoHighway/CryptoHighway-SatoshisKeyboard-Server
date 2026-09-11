@@ -1,29 +1,45 @@
-PARALEL KULVAR — MUTASYON KARNESİ (2026-09-10 00:47)
+PARALEL KULVAR — MUTASYON KARNESİ (2026-09-11 14:41)
 hedef : src/content/paralel-kulvar/paralel-kulvar.icerik.ts
 nöbet : tests/icerik/paralel-kulvar-nobet.test.ts
 ─────────────────────────────────────────────────────────────
 M0  TABAN (mutasyonsuz) [hepsi]
    beklenen=GREEN  ölçülen=GREEN  0 failed / 1 passed   ✓
 M1  market 'USTUNDEKI' iddia ediyor [YASA-4 MESAFE UYDURULMAZ]
-   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
    kıran:       [31m✕[39m [2mUSTUNDEKI / RAKIP katmanını YALNIZ LFA iddia edebilir (2 ms)[22m
 M2  başlık 'APS PEAK' → 'PEAK APS' [YASA-5 AD İKİ YERDE AYNI]
-   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
-   kıran:       [31m✕[39m [2mbasamak BAŞLIKLARI iOS kutlama başlığıyla BİREBİR (1 ms)[22m
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
+   kıran:       [31m✕[39m [2mbasamak BAŞLIKLARI iOS kutlama başlığıyla BİREBİR (2 ms)[22m
 M3  Mind League 'CANLI' ilan edildi [YASA-3 KARANLIK KULVAR SAYILMAZ]
-   beklenen=RED  ölçülen=RED  1 failed / 55 passed   ✓
+   beklenen=RED  ölçülen=RED  1 failed / 74 passed   ✓
    kıran:       [31m✕[39m [2mCANLI kulvarın sebebi OLMAZ (etiket süs değil) (1 ms)[22m
    kıran:       [31m✕[39m [2mher CANLI kulvarın "tahtaya nasıl girilir" kapısı var (1 ms)[22m
 M4  boş salon metnine 'son şans' [YASA-10 YASAK DİL]
-   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
    kıran:       [31m✕[39m [2mgeri sayım / son şans / kota dili yok (4 ms)[22m
 M5  'var olmayan oyuncuyu eklemeyiz' iddiası [YASA-11 YOKLUK ÖLÇÜLDÜĞÜ KADAR]
-   beklenen=RED  ölçülen=RED  1 failed / 56 passed   ✓
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
    kıran:       [31m✕[39m [2mmetin ölçülenden FAZLA yokluk iddia etmez (3 ms)[22m
 M6  park edilen metre 'CANLI' yapıldı [YASA-9 HAREKET DÜRÜST]
-   beklenen=RED  ölçülen=RED  1 failed / 55 passed   ✓
+   beklenen=RED  ölçülen=RED  1 failed / 74 passed   ✓
    kıran:       [31m✕[39m [2mölçüsüz maliyet ya PARK edilir ya "yeni maliyet sınıfı değil" damgası taşır (2 ms)[22m
-   kıran:       [31m✕[39m [2mPARK edilen kalemin bütçesi NULL ve sebebi YAZILI[22m
+   kıran:       [31m✕[39m [2mPARK edilen kalemin bütçesi NULL ve sebebi YAZILI (1 ms)[22m
+M7  kulvar adı 'Crypto Market' → 'Market' [YASA-12 KULVAR ADI TELEFONDAN]
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
+   kıran:       [31m✕[39m [2mbildirilen her kulvarın ADI seçicideki dizeyle BİREBİR (1 ms)[22m
+M8  seçicideki 'mindleague' anahtarı düşürüldü [YASA-12 KULVAR ADI TELEFONDAN]
+   beklenen=RED  ölçülen=RED  1 failed / 74 passed   ✓
+   kıran:       [31m✕[39m [2mCANLI ANAHTARLAR telefondan türetilenle BİREBİR (2 ms)[22m
+   kıran:       [31m✕[39m [2mKARANLIK kulvar seçicide GÖRÜNÜR ama kulvar olarak SAYILMAZ (1 ms)[22m
+M9  'board' → 'lane' (satın alınanın sözcüğü) [YASA-13 SATIN ALINANIN KELİMESİ]
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
+   kıran:       [31m✕[39m [2mhiçbir oyuncu metni SATIN ALINAN şeridin sözcüğünü kullanmaz (6 ms)[22m
+M10 devralınan cümle yeniden yazıldı (TAPS→TICKS) [YASA-14 DEVRALINAN CÜMLE]
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
+   kıran:       [31m✕[39m [2mdevralınan her cümle canlı EN dizesiyle BİREBİR (2 ms)[22m
+M11 ZİRVE satırı tören rengi giydi [YASA-2 KAZANILAN ≠ SATIN ALINAN]
+   beklenen=RED  ölçülen=RED  1 failed / 75 passed   ✓
+   kıran:       [31m✕[39m [2mTÖREN rengi bir MESAFE cümlesine ASLA düşmez (2 ms)[22m
 KONTROL  TR ifade değişikliği (yasa kırmaz) [—]
    beklenen=GREEN  ölçülen=GREEN  0 failed / 1 passed   ✓
 ─────────────────────────────────────────────────────────────

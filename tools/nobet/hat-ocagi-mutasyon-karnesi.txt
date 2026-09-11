@@ -1,5 +1,5 @@
 ═══ HAT DERİNLİĞİ YASALARI — MUTASYON KARNESİ ═══
-kaynak sha256 (ÖNCE): hat-ocagi.icerik.ts=e3ef227ef6c806a9
+kaynak sha256 (ÖNCE): hat-ocagi.icerik.ts=8bef033405b192fc
 M0 · YEŞİL — 47/47 test
 
 ✅ M1 · satın alınan katkı da ALTIN giyer
@@ -21,6 +21,6 @@ M0 · YEŞİL — 47/47 test
 ✅ KONTROL · reset satırının TR metni değişir (davranış aynı)
    beklenen: YEŞİL kalır · sonuç=yeşil
 
-kaynak sha256 (SONRA): hat-ocagi.icerik.ts=e3ef227ef6c806a9
+kaynak sha256 (SONRA): hat-ocagi.icerik.ts=8bef033405b192fc
 geri alım: ✅ birebir
 KARNE: ✅ TAM

@@ -88,10 +88,10 @@ MUTASYONLAR = [
         ICERIK,
         "    durum: 'PARK-OLCUM',\n"
         "    parkSebebi:\n"
-        "      'İKİ yeni çizim katmanı ekliyor ve ana iş parçacığı taban ölçümü YOK '",
+        "      'İKİ yeni çizim katmanı ekliyor; taban ölçümü VAR ve KIRMIZI '",
         "    durum: 'AKTIF',\n"
         "    parkSebebi:\n"
-        "      'İKİ yeni çizim katmanı ekliyor ve ana iş parçacığı taban ölçümü YOK '",
+        "      'İKİ yeni çizim katmanı ekliyor; taban ölçümü VAR ve KIRMIZI '",
         "§9",
     ),
     (

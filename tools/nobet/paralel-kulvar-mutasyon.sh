@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # ═══════════════════════════════════════════════════════════════════════════
-# PARALEL KULVAR — MUTASYON KOŞUSU
+# PARALEL KULVAR — MUTASYON KOŞUSU (M7/M8: YASA-12 · M9: YASA-13 · M10: YASA-14 · M11: YASA-2, 2026-09-11)
 # ═══════════════════════════════════════════════════════════════════════════
 # Her mutasyon KENDİ yasasını kırar; KONTROL yeşil kalır.
 #
@@ -51,14 +51,23 @@ kos() {  # kos <etiket> <beklenen: RED|GREEN> <yasa>
   echo "$etiket → $sonuc (beklenen $beklenen) $karar"
 }
 
+# ⚠ YAMA TUTMAZSA KOŞU DURUR. 2026-09-11'de KONTROL yaması hedef metni
+# bulamadı ve betik onu SESSİZCE atladı: mutasyonsuz bir koşu "GREEN" diye
+# karneye yazıldı — aracın başarısızlığı başarısıyla aynı şekle sahipti
+# ([[feedback_vakum_basari]]). Artık yama düşerse karneye SEBEP yazılır.
 yama() {  # yama <python-ifade-dosyası-içeriği>
-  python3 - "$HEDEF" <<PY
+  if ! python3 - "$HEDEF" <<PY
 import sys
 p=sys.argv[1]
 s=open(p,encoding='utf-8').read()
 $1
 open(p,'w',encoding='utf-8').write(s)
 PY
+  then
+    echo "🔴 YAMA TUTMADI — mutasyon uygulanamadı, bu adım KANIT DEĞİLDİR" | tee -a "$KARNE"
+    cp "$YEDEK" "$HEDEF"
+    return 1
+  fi
 }
 
 geri() { cp "$YEDEK" "$HEDEF"; }
@@ -122,11 +131,58 @@ s=s.replace(eski,\"    durum: 'CANLI',\")
 kos "M6  park edilen metre 'CANLI' yapıldı" "RED" "YASA-9 HAREKET DÜRÜST"
 geri
 
+# ── M7 — YASA-12: kulvar ADI telefondakinden AYRILIYOR ────────────────────
+yama "
+eski=\"    ad: 'Crypto Market',\"
+assert s.count(eski)==1
+s=s.replace(eski,\"    ad: 'Market',\")
+"
+kos "M7  kulvar adı 'Crypto Market' → 'Market'" "RED" "YASA-12 KULVAR ADI TELEFONDAN"
+geri
+
+# ── M8 — YASA-12: canlı anahtarlardan telefonda AÇIK bir tahta düşürülüyor ─
+yama "
+eski=\"  canliAnahtarlar: ['lfa', 'market', 'streak', 'mindleague'],\"
+assert s.count(eski)==1
+s=s.replace(eski,\"  canliAnahtarlar: ['lfa', 'market', 'streak'],\")
+"
+kos "M8  seçicideki 'mindleague' anahtarı düşürüldü" "RED" "YASA-12 KULVAR ADI TELEFONDAN"
+geri
+
+# ── M9 — YASA-13: kazanılan tahta SATIN ALINAN şeridin adıyla çağrılıyor ──
+yama "
+eski=\"    enMetin: 'This board is not open yet. It is not counted, and it is not sold.',\"
+yeni=\"    enMetin: 'This lane is not open yet. It is not counted, and it is not sold.',\"
+assert s.count(eski)==1
+s=s.replace(eski,yeni)
+"
+kos "M9  'board' → 'lane' (satın alınanın sözcüğü)" "RED" "YASA-13 SATIN ALINANIN KELİMESİ"
+geri
+
+# ── M10 — YASA-14: devralınan cümle YENİDEN yazılıyor (TAPS → TICKS) ──────
+yama "
+eski=\"    enMetin: 'ABOVE YOU · %1\$@ · %2\$d TAPS AHEAD',\"
+yeni=\"    enMetin: 'ABOVE YOU · %1\$@ · %2\$d TICKS AHEAD',\"
+assert s.count(eski)==1
+s=s.replace(eski,yeni)
+"
+kos "M10 devralınan cümle yeniden yazıldı (TAPS→TICKS)" "RED" "YASA-14 DEVRALINAN CÜMLE"
+geri
+
+# ── M11 — YASA-2: tören rengi bir MESAFE satırına düşüyor ─────────────────
+yama "
+eski=\"    trMetin: 'ZİRVEDESİN · ÜSTÜNDE KİMSE YOK',\n    // ⚠ ALTIN DEĞİL\"
+assert s.count(eski)==1
+s=s.replace(\"    token: 'brandCyan',\n  },\n  {\n    hal: 'SIRA_VE_SKOR',\",\"    token: 'brandGold',\n  },\n  {\n    hal: 'SIRA_VE_SKOR',\")
+"
+kos "M11 ZİRVE satırı tören rengi giydi" "RED" "YASA-2 KAZANILAN ≠ SATIN ALINAN"
+geri
+
 # ── KONTROL — hiçbir yasayı kırmayan değişiklik YEŞİL kalmalı ─────────────
 yama "
-eski=\"    trMetin: 'SEN · #%d · %@',\"
+eski=\"    trMetin: 'Bu tahtada henüz yoksun. %@',\"
 assert s.count(eski)==1
-s=s.replace(eski,\"    trMetin: 'SENİN SATIRIN · #%d · %@',\")
+s=s.replace(eski,\"    trMetin: 'Bu tahtada henüz bir satırın yok. %@',\")
 "
 kos "KONTROL  TR ifade değişikliği (yasa kırmaz)" "GREEN" "—"
 geri

@@ -31,7 +31,38 @@
  * Hiçbir raf bir FİYAT taşımaz — bir EŞİK taşır. Bu dosyada `fiyat/price/
  * sku/cost/p1x` biçiminde bir alan bulunması nöbeti (YASA-K2) kırar.
  *
- * NÖBET: tests/kozmetik/kanit-raflari.test.ts (8 yasa, mutasyon-kanıtlı)
+ * ═══ 🔴 DÜZELTME (2026-09-11) — ① FORGE MARK ÖLÜ YAZILMIŞTI ═══════════════
+ * Bu rafın ilk üç karosu "CARRY ONE BUSHIDO/TEMPEST/TETSU RELIC TO PARAGON"
+ * diyordu ve kanal olarak "Quantum Reforge · <hat>" gösteriyordu. ÖLÇÜLDÜ:
+ *   · `item.blueprint.ts` ITEM_BLUEPRINTS anahtarları 8 tanedir (ULTIMATE_MASTER
+ *     · APS_MASTER · OMEGATSU_MASTER · FIRE_MASTER · ATACK_MASTER · REFINE_MASTER
+ *     · KEYBOARD · PRISM_REFRACTOR); `grep -c "BUSHIDO_|TEMPEST_|TETSU_"` = 0.
+ *   · `refinement.service.ts` `if (!ITEM_BLUEPRINTS[itemCode]) throw NOT_REFINEABLE`.
+ *   ⇒ Adı yazılan kanal o karoyu ASLA açamazdı. Bir reliği level 10'a taşıyan
+ *     tek yol tahta ödülüydü (sıra 4–10, 39 eşyadan rastgele; belirli hat ≈ %13)
+ *     — yani "almadık" dediğimiz ÇEKİLİŞİN ta kendisi. Nöbet 38/38 yeşildi,
+ *     çünkü sembolün VARLIĞINI sınıyordu, refine EDİLEBİLİRLİĞİNİ değil
+ *     ("varlık sorgusu kördür").
+ *
+ * KARAR — üç şey, tek yön:
+ *   1. Katalog iOS'a HİZALANDI (`KanitKozmetikleri.forgeBasamaklari` canlı ve
+ *      doğru): karo = BASAMAK çerçevesi (Paragon +0 / Ancient +0 / Primal +0),
+ *      parça-bağımsız. Basamağa ulaşan HER non-consumable çerçeveyi açar; altın
+ *      çip yalnız kazanım izi `EARNED_*` olan parçaya (`kazanilmisMi`). Böylece
+ *      tahta ödülü ve kademeli düşüş de DÜRÜST kanaldır: hangi parçanın düştüğü
+ *      rastgele olsa da ÇERÇEVE basamakla belirlenir — çekiliş çerçeveyi
+ *      seçmez, sıra/tier seçer.
+ *   2. Relikleri blueprint'e eklemek YASAK YÖN: relik = stat'sız kostüm,
+ *      blueprint = stat şeması ⇒ ocağa giren relik pay-to-win kapısıdır.
+ *      Nöbet YASA-F2 bu yönü çiviler.
+ *   3. Yeni yasa: kanalı "Quantum Reforge" olan her karonun `hedefKumesi`
+ *      `Object.keys(ITEM_BLUEPRINTS)` ile kesişir ve ona ALT KÜME'dir
+ *      (YASA-F1). Varlık değil, refine edilebilirlik sınanır.
+ *
+ * İKİ NÖBET:
+ *   · tests/kozmetik/kanit-raflari.test.ts        (K1–K8, 2026-09-10)
+ *   · tests/kozmetik/dovme-izi-refine-nobeti.test.ts (F1–F6, 2026-09-11)
+ * Mutasyon: tools/kozmetik/kanit_raflari_mutasyon.py · dovme_izi_mutasyon.py
  */
 
 /** Rafın görsel dili — kazanılan ile satın alınan ASLA aynı dili paylaşmaz. */
@@ -70,6 +101,17 @@ export interface RafKarosu {
   kanal: string;
   /** Kanalın kod çapası. */
   capalar: KanalCapasi[];
+  /**
+   * Kanalın TAŞIYABİLDİĞİ eşya kodları. Kanal adı "Quantum Reforge" içeriyorsa
+   * ZORUNLU ve her üyesi `ITEM_BLUEPRINTS` anahtarı olmak zorunda (YASA-F1):
+   * ocağın `NOT_REFINEABLE` attığı bir kodu buraya yazmak karoyu ÖLÜ yazmaktır —
+   * adı yazılan kanal onu asla açamaz. Varlık değil, refine edilebilirlik.
+   */
+  hedefKumesi?: readonly string[];
+  /** Karonun kendi eşiği — rafın eşiğinden farklı olabilir (basamak). */
+  esik?: number;
+  /** Eşiğin canlı sabit adı; nöbet kaynaktan okur, katalog kopyalayamaz (YASA-F4). */
+  esikSembolu?: string;
 }
 
 export interface KanitRafi {
@@ -120,98 +162,180 @@ export interface KanitRafi {
 
 /* ═════════════════════════════════════════════════════════════════════════
  * ① FORGE MARK — dövme izi
- * Besleyici: Quantum Reforge. Eşik: level 10 = PARAGON +0.
+ * Besleyici: Quantum Reforge (garantili yol) + iki dürüst yan kanal.
+ * Karo = BASAMAK çerçevesi, parça-bağımsız (iOS `forgeBasamaklari` aynası):
+ *   Paragon +0 = STANDARD_MAX (10) · Ancient +0 = PARAGON_MAX (1010) ·
+ *   Primal +0 = ANCIENT_MAX (11010).
  * Determinizm: level 0..9 arası ON adımın ONU da %100
- * (`calcBaseChance` → `if (level < STANDARD_MAX) return 100`).
- * ⇒ Bu raf bir KUMAR rafı değildir; garantili on adımın izidir.
+ * (`calcBaseChance` → `if (level < STANDARD_MAX) return 100`); üstünde her
+ * seviyede eşit-seviye kurban + 5 scroll = 100 (tests/refinement/garanti-yolu).
+ * ⇒ Bu raf bir KUMAR rafı değildir; her basamağa garantili bir yol vardır.
+ *
+ * ÜÇ YAZAR, TEK ALAN (`UserItem.level`):
+ *   · Quantum Reforge      → refinement.service.ts, yalnız ITEM_BLUEPRINTS (8)
+ *   · LFA kademeli düşüş   → lfa.drop.ts TIER_LEVEL_MAP (Paragon 10 · Ancient
+ *                            1010 · Primal 11010), relik havuz DIŞI, iz EARNED_DROP
+ *   · Tahta ödülü          → lfa-leaderboard-reward.worker.ts REWARD_TABLE
+ *                            (sıra 1 → 11010 · 2–3 → 1010 · 4–10 → 10), iz EARNED_RANK
+ * Çerçeveyi BASAMAK açar; hangi parçanın geldiği rastgele olsa da çerçeve
+ * rastgele değildir. Altın çip: kazanım izi `EARNED_*` (kazanim.ts
+ * `kazanilmisMi`, iOS `KazanimIzi.rozetBasar` aynası). Gold'la alınıp
+ * dövülen parça çerçeveyi AÇAR, çipi ALAMAZ — raf onu ELDE sayar (ELDE_DIL).
  * ═════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * QUANTUM REFORGE'UN TAŞIYABİLDİĞİ KÜME — `ITEM_BLUEPRINTS` anahtarlarının
+ * kataloğa YAZILMIŞ iddiası. Nöbet YASA-F1 bu listeyi canlı kaynakla EŞİTLER:
+ * buraya ocağın tanımadığı bir kod (ör. bir relik) yazmak karoyu ÖLDÜRÜR ve
+ * nöbeti kırar. Kopya değil iddia: iddia yanlışsa ekran yalan söyler.
+ */
+export const DOVME_HEDEF_KUMESI: readonly string[] = [
+  'ULTIMATE_MASTER',
+  'APS_MASTER',
+  'OMEGATSU_MASTER',
+  'FIRE_MASTER',
+  'ATACK_MASTER',
+  'REFINE_MASTER',
+  'KEYBOARD',
+  'PRISM_REFRACTOR',
+] as const;
+
 const FORGE_MARK: KanitRafi = {
   kod: 'forge_mark',
   adEN: 'FORGE MARK',
   adTR: 'DÖVME İZİ',
-  aciklamaEN: 'One relic carried to Paragon marks its whole line.',
-  aciklamaTR: 'Paragon’a taşınan tek bir relic o hattın tamamını işaretler.',
-  mantraEN: 'TEN STEPS. NONE OF THEM A GAMBLE.',
+  aciklamaEN: 'The frame follows where the piece stands. The proof follows where it came from.',
+  aciklamaTR: 'Çerçeve parçanın durduğu yeri izler; kanıt geldiği yeri.',
+  mantraEN: 'THE RUNG IS OPEN TO ANY PIECE. THE PROOF IS NOT.',
   loreEN:
-    'The first ten steps are guaranteed and that is exactly what makes them ' +
-    'a test. Nothing here can be blamed on luck, so nothing here can be ' +
-    'explained away. The mark does not say you were fortunate. It says you ' +
-    'kept feeding the fire after the outcome stopped being interesting.',
+    'A rung is a place, not a prize. Any piece that stands there opens the ' +
+    'frame, even one that was never earned — the shelf does not pretend the ' +
+    'rung is empty. What it will not do is call that piece proof. Proof is a ' +
+    'record of origin: a chain that ended, a board that closed. Carry a piece ' +
+    'like that up the rungs and the frame turns gold. Carry any other piece ' +
+    'and the frame stays quiet. That is not an insult. It is the difference ' +
+    'between standing somewhere and having walked there.',
   loreTR:
-    'İlk on adımın onu da garantilidir — onları bir sınav yapan şey tam ' +
-    'olarak budur. Burada hiçbir şey şansa yıkılamaz, dolayısıyla hiçbir şey ' +
-    'geçiştirilemez. İz, şanslı olduğunu söylemez. Sonuç ilgi çekici olmayı ' +
-    'bıraktıktan sonra da ateşi beslemeye devam ettiğini söyler.',
+    'Basamak bir yerdir, ödül değil. Orada duran her parça çerçeveyi açar — ' +
+    'hiç kazanılmamış olsa bile; raf, basamağın boş olduğunu iddia etmez. ' +
+    'Yapmayacağı tek şey o parçaya kanıt demektir. Kanıt bir köken kaydıdır: ' +
+    'biten bir zincir, kapanan bir tahta. Öyle bir parçayı basamaklara taşı, ' +
+    'çerçeve altına döner. Başka herhangi bir parçayı taşı, çerçeve sessiz ' +
+    'kalır. Bu bir hakaret değildir. Bir yerde durmakla oraya yürümüş olmak ' +
+    'arasındaki farktır.',
   kanal: 'Quantum Reforge',
   capalar: [
     { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'STANDARD_MAX', rol: 'tanim' },
     { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'calcBaseChance', rol: 'tanim' },
     { dosya: 'src/app.ts', sembol: 'refinementRouter', rol: 'cagri' },
+    { dosya: 'src/features/items/item.blueprint.ts', sembol: 'ITEM_BLUEPRINTS', rol: 'tanim' },
+    { dosya: 'src/features/user/item/kazanim.ts', sembol: 'kazanilmisMi', rol: 'tanim' },
   ],
   esik: 10,
   esikSembolu: 'STANDARD_MAX',
   esikDosyasi: 'src/features/refinement/refinement.service.ts',
   hedef: 3,
   hedefGerekce:
-    'Kimlik hattı sayısı — identity-mastery.service.ts IDENTITY_PREFIXES: ' +
-    'BUSHIDO_ · TEMPEST_ · TETSU_. Hat başına BİR iz.',
+    'Basamak sayısı — refinement.service.ts tier sınırları: STANDARD_MAX (10 = ' +
+    'Paragon +0) · PARAGON_MAX (1010 = Ancient +0) · ANCIENT_MAX (11010 = Primal +0); ' +
+    'iOS KanitKozmetikleri.forgeBasamaklari aynası. Çerçeve BASAMAK başınadır, ' +
+    'parça ya da hat başına DEĞİL.',
   gorselDil: 'brandGold',
   satinAlinabilir: false,
   lfaTemasi: 'okur',
   gunSayisi: null,
   gunSayisiGerekce:
-    'ÖLÇÜLEMEDİ: bu rafın hızı P1X akışına bağlı (Σ(1..10) = 55.000.000.000 P1X ' +
-    '+ 55 Gold + on eşit-seviye kurban) ve sunucuda bir "P1X/koşu" sabiti YOK — ' +
-    'birikim LFA skor tarafında oluşuyor. Sunucu-taraflı tek P1X musluğu ' +
-    'DAILY_STREAK_P1X_PER_DAY = 1000 (mission.progress.service.ts) ve o asıl ' +
-    'musluk değil. Ölçülmemiş gün sayısı ekrana YAZILMAZ.',
-  bosDurumEN: 'NO MARK YET. THE FIRST TEN STEPS ARE ALREADY GUARANTEED.',
-  bosDurumTR: 'HENÜZ İZ YOK. İLK ON ADIM ZATEN GARANTİLİ.',
+    'ÖLÇÜLEMEDİ: üç yazarın üçü de gün vermez. (a) Quantum Reforge: Paragon için ' +
+    'Σ(1..10) = 55.000.000.000 P1X + 55 Gold + on eşit-seviye kurban ve sunucuda ' +
+    'bir "P1X/koşu" sabiti YOK — birikim LFA skor tarafında oluşuyor; tek sunucu ' +
+    'musluğu DAILY_STREAK_P1X_PER_DAY = 1000 (mission.progress.service.ts), asıl ' +
+    'musluk değil. (b) Tahta ödülü: sıra 4–10 DAILY ⇒ en erken 2. gün AMA sıra bir ' +
+    'garanti değil, rekabet sonucudur — koşula bağlı sayı ekrana gün diye yazılmaz. ' +
+    '(c) Kademeli düşüş: tier zarı (LFA DONUK) — beklenen değer bu depoda ' +
+    'ölçülmedi. Ölçülmemiş gün sayısı ekrana YAZILMAZ.',
+  bosDurumEN: 'NO RUNG REACHED YET. THE FIRST TEN STEPS ARE ALREADY GUARANTEED.',
+  bosDurumTR: 'HENÜZ BASAMAK YOK. İLK ON ADIM ZATEN GARANTİLİ.',
   karolar: [
     {
-      kod: 'forge_mark_bushido',
+      kod: 'forge_mark_paragon',
       adEN: 'TEMPERED EDGE',
       adTR: 'SU VERİLMİŞ AĞIZ',
-      mantraEN: 'IT HELD AT TEN.',
+      mantraEN: 'TEN STEPS. NONE OF THEM A GAMBLE.',
       sart: {
-        en: 'CARRY ONE BUSHIDO RELIC TO PARAGON.',
-        tr: 'BİR BUSHIDO RELIC’İNİ PARAGON’A TAŞI.',
+        en: 'CARRY ONE EARNED PIECE TO PARAGON.',
+        tr: 'KAZANILMIŞ BİR PARÇAYI PARAGON’A TAŞI.',
       },
-      kanal: 'Quantum Reforge · BUSHIDO hattı',
+      kanal: 'Quantum Reforge · Paragon +0 | LFA kademeli düşüş · Paragon | Tahta ödülü · sıra 4–10',
       capalar: [
-        { dosya: 'src/features/leaderboard/leaderboard.service.ts', sembol: 'BUSHIDO_ZANSHIN_BLADE', rol: 'cagri' },
+        { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'STANDARD_MAX', rol: 'tanim' },
+        { dosya: 'src/features/lfa/lfa.drop.ts', sembol: 'TIER_LEVEL_MAP', rol: 'tanim' },
+        { dosya: 'src/workers/lfa-leaderboard-reward.worker.ts', sembol: 'REWARD_TABLE', rol: 'tanim' },
       ],
+      hedefKumesi: DOVME_HEDEF_KUMESI,
+      esik: 10,
+      esikSembolu: 'STANDARD_MAX',
     },
     {
-      kod: 'forge_mark_tempest',
-      adEN: 'GROUNDED STRIKE',
-      adTR: 'TOPRAKLANMIŞ VURUŞ',
-      mantraEN: 'THE STORM FOUND A FLOOR.',
+      kod: 'forge_mark_ancient',
+      adEN: 'THOUSAND HEATS',
+      adTR: 'BİN TAV',
+      mantraEN: 'A THOUSAND HEATS. THE SAME HAND.',
       sart: {
-        en: 'CARRY ONE TEMPEST RELIC TO PARAGON.',
-        tr: 'BİR TEMPEST RELIC’İNİ PARAGON’A TAŞI.',
+        en: 'CARRY ONE EARNED PIECE TO ANCIENT.',
+        tr: 'KAZANILMIŞ BİR PARÇAYI ANCIENT’A TAŞI.',
       },
-      kanal: 'Quantum Reforge · TEMPEST hattı',
+      kanal: 'Quantum Reforge · Ancient +0 | LFA kademeli düşüş · Ancient | Tahta ödülü · sıra 2–3',
       capalar: [
-        { dosya: 'src/features/leaderboard/leaderboard.service.ts', sembol: 'TEMPEST_RAIKO_FANG', rol: 'cagri' },
+        { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'PARAGON_MAX', rol: 'tanim' },
+        { dosya: 'src/features/lfa/lfa.drop.ts', sembol: 'resolveTieredDrop', rol: 'tanim' },
+        { dosya: 'src/workers/lfa-leaderboard-reward.worker.ts', sembol: 'grantRewardItem', rol: 'tanim' },
       ],
+      hedefKumesi: DOVME_HEDEF_KUMESI,
+      esik: 1010,
+      esikSembolu: 'PARAGON_MAX',
     },
     {
-      kod: 'forge_mark_tetsu',
+      kod: 'forge_mark_primal',
       adEN: 'SETTLED IRON',
       adTR: 'OTURMUŞ DEMİR',
-      mantraEN: 'TEN TIMES. NO LUCK INVOLVED.',
+      mantraEN: 'THERE IS NO NEXT RUNG.',
       sart: {
-        en: 'CARRY ONE TETSU RELIC TO PARAGON.',
-        tr: 'BİR TETSU RELIC’İNİ PARAGON’A TAŞI.',
+        en: 'CARRY ONE EARNED PIECE TO PRIMAL.',
+        tr: 'KAZANILMIŞ BİR PARÇAYI PRIMAL’A TAŞI.',
       },
-      kanal: 'Quantum Reforge · TETSU hattı',
+      kanal: 'Quantum Reforge · Primal +0 | LFA kademeli düşüş · Primal | Tahta ödülü · sıra 1',
       capalar: [
-        { dosya: 'src/features/leaderboard/leaderboard.service.ts', sembol: 'TETSU_ANVIL', rol: 'cagri' },
+        { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'ANCIENT_MAX', rol: 'tanim' },
+        { dosya: 'src/workers/lfa-leaderboard-reward.worker.ts', sembol: 'kazanimIziniYukselt', rol: 'cagri' },
       ],
+      hedefKumesi: DOVME_HEDEF_KUMESI,
+      esik: 11010,
+      esikSembolu: 'ANCIENT_MAX',
     },
   ],
 };
+
+/**
+ * ELDE DİLİ — çerçeve AÇIK ama parça KAZANILMAMIŞ (yalnız forge rafında
+ * mümkün: Gold'la alınmış ya da kökeni UNKNOWN parça basamağa ulaşmış).
+ * Nötr: çip YOK, altın YOK, aşağılayan cümle YOK — satın alınan sessizdir.
+ * iOS aynası: `eldeKaro` (Color.brandMuted) + `eldeSeridi` (kanit.held.rule).
+ * Sayaç ELDE saymaz: n/N KANIT sayar (KanitRafDurumu.kazanilan).
+ */
+export const ELDE_DIL = {
+  gorselDil: 'notr' as GorselDil,
+  token: 'Color.brandMuted',
+  kanitCipi: false,
+  sayacaGirer: false,
+  metinEN: 'Held, not earned.',
+  metinTR: 'Elinde var; kazanılmadı.',
+  voiceOverEN: '%@, held, not earned',
+  voiceOverTR: '%@, elinde, kazanılmadı',
+  kural:
+    'Çerçeve açılır, çip doğmaz, sayaç saymaz. Kazanım izi kazanim.ts kazanilmisMi ' +
+    '(EARNED_*) ile belirlenir; yükseltme izi TAŞIR, üretmez (refinement.service.ts ' +
+    'acquisition: targetItem.acquisition).',
+} as const;
 
 /* ═════════════════════════════════════════════════════════════════════════
  * ② PERIOD SEAL — dönem mührü
@@ -326,8 +450,10 @@ const PERIOD_SEAL: KanitRafi = {
  * ═════════════════════════════════════════════════════════════════════════ */
 const GILD_COUNT: KanitRafi = {
   kod: 'gild_count',
-  adEN: 'GILD COUNT',
-  adTR: 'YALDIZ SAYACI',
+  // Ad iOS'un canlı rafına HİZALANDI (2026-09-11): kanit.shelf.gilt = "GILT GROUND".
+  // Kod (`gild_count`) iç kimliktir, oyuncu görmez — T18 ayrımı.
+  adEN: 'GILT GROUND',
+  adTR: 'YALDIZ ZEMİNİ',
   aciklamaEN: 'Twenty-five chains finished while it was on you.',
   aciklamaTR: 'Üzerindeyken tamamlanmış yirmi beş zincir.',
   mantraEN: 'IT WAS NOT BOUGHT. IT WAS WORN OUT.',
@@ -436,13 +562,37 @@ export const KANIT_RAFLARI: readonly KanitRafi[] = [GILD_COUNT, PERIOD_SEAL, FOR
  * Boş durum TESELLİ ETMEZ — "sakinleştirme" dili bu depoda nöbetlidir.
  */
 export const KANIT_KOLEKSIYONU = {
-  adEN: 'PROOF SHELVES',
-  adTR: 'KANIT RAFLARI',
-  mantraEN: 'NOTHING HERE IS FOR SALE. NOTHING HERE IS FREE.',
-  aciklamaEN: 'Three shelves. Three different feeders. No price on any of them.',
-  aciklamaTR: 'Üç raf. Üç ayrı besleyici. Hiçbirinde fiyat yok.',
+  // Başlık · mantra · alt başlık iOS'un CANLI tablosuyla birebir
+  // (en.lproj/Kanit.strings kanit.title / kanit.mantra / kanit.subtitle,
+  // 2026-09-11 hizası). Aynı yüzeye iki mantra = tek mekaniğe iki ad (T18).
+  adEN: 'PROOF COSMETICS',
+  adTR: 'KANIT KOZMETİKLERİ',
+  mantraEN: 'NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.',
+  aciklamaEN: 'Three shelves. None for sale. Each fed by a different channel.',
+  aciklamaTR: 'Üç raf. Hiçbiri satılık değil. Her birini ayrı bir kanal besler.',
   bosDurumEN: 'THREE EMPTY SHELVES. EACH ONE OPENS SOMEWHERE ELSE.',
   bosDurumTR: 'ÜÇ BOŞ RAF. HER BİRİ BAŞKA BİR YERDEN AÇILIR.',
+} as const;
+
+/**
+ * iOS AYNASI — bu sözleşmenin canlı yüzeydeki adresleri (dosya + anahtar).
+ * Nöbet burada iOS deposunu OKUMAZ (ayrı depo, ayrı nöbet:
+ * CryptoHighwayIOS/tools/numbers/kanit_kozmetikleri_guard.py Y1–Y12); bu
+ * harita insana ve ileride bir çapraz-nöbete adres verir, hüküm vermez.
+ */
+export const IOS_AYNASI = {
+  sayfa: 'CryptoHighway/View/Main/Profile/ProfileSubViews/KanitKozmetikleriView.swift',
+  yuzey: 'CryptoHighway/Components/Kanit/KanitRafiView.swift',
+  kurucu: 'CryptoHighway/Components/Kanit/KanitKozmetikleri.swift',
+  tablo: 'CryptoHighway/Localization/{en,tr}.lproj/Kanit.strings',
+  rota: '.kanitKozmetikleri',
+  rafAnahtarlari: {
+    gild_count: 'kanit.shelf.gilt',
+    period_seal: 'kanit.shelf.seal',
+    forge_mark: 'kanit.shelf.forge',
+  },
+  forgeBasamaklari: 'KanitKozmetikleri.forgeBasamaklari (TierConstants.standardMax / paragonMax / ancientMax)',
+  kanitSecici: 'KazanimIzi.rozetBasar (sunucu kazanilmisMi aynası)',
 } as const;
 
 /**
@@ -472,9 +622,12 @@ export const SATIN_ALINAN_DIL = {
  *   · Kademe aritmetiği RDLMotion’ın kendi yazılı hesabı:
  *     stagger 0.035 × staggerCap 6 = 210 ms, panelin 0.34 s’i İÇİNDE biter
  *     ⇒ iki animasyon değil TEK jest.
- *   · Düğüm bütçesi ÜST SINIRLI ve KÜÇÜK: 3 raf başlığı + 3 + 3 + 15 = 24 düğüm,
- *     en çok 6’sı kademeli (staggerCap), düğüm başına 2 özellik.
+ *   · Düğüm bütçesi ÜST SINIRLI ve KÜÇÜK: canlı iOS üç RAF KARTINI kademeler
+ *     (indeks 0/1/2 ⇒ 0/35/70 ms), karoları tek tek değil; düğüm başına 2 özellik.
+ *     24, karo düzeyine inilse bile aşılmayacak tavandır (3 + 3 + 3 + 15).
  *   · Yeni gölge/blur/gradyan animasyonu YOK, yeni katman YOK, repeatForever YOK.
+ *   · ⚠ ms RAKAMI İDDİA EDİLMİYOR: cihaz izi olmadan bir ms yazmak "muhtemelen
+ *     ucuz" demektir. Bu turda hareket DEĞİŞMEDİ; yeni efekt PARK-OLCUM.
  *
  * PARK-OLCUM (eklenmedi):
  *   · Yaldızlı zeminde nefes/parıltı, mühür plakasında glow.
@@ -500,46 +653,117 @@ export const SATIN_ALINAN_DIL = {
 export const RAF_HAREKETI = {
   varisTokeni: 'RDLMotion.reveal',
   kademeTokeni: 'RDLMotion.staggerDelay',
+  /** Reduce Motion KAPISI — her yol alan animasyon buradan geçer (iOS KanitRafiView canlı). */
+  kapiTokeni: 'RDLMotion.honest',
+  /** Canlı çağrı, iOS KanitRafiView.swift `.animation(_:value:)` — birebir. */
+  canliCagri: 'RDLMotion.honest(RDLMotion.reveal.delay(RDLMotion.staggerDelay(indeks)))',
   kademeTavani: 6,
   kademeAdimiSn: 0.035,
   kademeToplamMs: 210,
+  /** Kademeli gelen DÜĞÜM sayısı: üç RAF KARTI (karolar tek tek değil). */
+  animasyonluDugum: 3,
+  /** Kullanılan kademe: 0 / 35 / 70 ms ⇒ son kart 70 + 220 = 290 ms'de biter (< 340 panel). */
+  kullanilanKademeMs: 70,
+  varisBitisMs: 290,
+  kaymaPt: 6,
   animasyonluOzellikler: ['opacity', 'offset'] as const,
   dugumUstSiniri: 24,
   repeatForever: false,
-  parkEdilen: ['zemin nefesi', 'plaka glow'] as const,
+  /**
+   * KARE BÜTÇESİ — ms RAKAMI İDDİA EDİLMİYOR (2026-09-11).
+   * Bu turda iOS hareketine DOKUNULMADI: sözleşme canlı hâli yansıtır ve yeni
+   * maliyet sınıfı eklemez. Dayanak, sayı değil SINIF: opacity + offset tek
+   * atışlık; 290 ms sonra kare başına iş SIFIR; süregiden animasyon yok.
+   * Taban (DURUM 2026-09-10, build 360): uygulama geneli hitch ORT 14,5 ms/s,
+   * kapı 5 — KIRMIZI. Kırmızı tabana ölçülmemiş efekt EKLENMEZ; bu yüzey için
+   * ayrı cihaz izi (iPhone Air · 120 Hz · 8,33 ms) alınmadan ms yazılmaz.
+   */
+  msIddiasi: null as number | null,
+  msIddiasiGerekce:
+    'Cihaz izi yok; iOS başlığı da aynı hükmü taşır ("ms RAKAMI İDDİA EDİLMİYOR"). ' +
+    'Yeni efekt PARK-OLCUM; içerik ve UX parkta değil.',
+  yasamDongusu:
+    'onAppear: varildi=true + mühür kaydı okunur · onDisappear: varildi=false. ' +
+    'Durdurulacak süregiden animasyon YOK (repeatForever yok).',
+  parkEdilen: [
+    'zemin nefesi',
+    'plaka glow',
+    'yeni kazanım altın süpürme (tek atış)',
+    'kesik çizgili karoda nefes (breathPeriod 4.0 s)',
+    'tier çerçevesinde parıltı',
+  ] as const,
   parkSebebi:
-    'glowShadow() gölge yeniden-çizimidir; 8.33 ms bütçesine karşı taban ölçümü YOK.',
+    'glowShadow() gölge yeniden-çizimidir; kare-başına-iş sınıfı. 8.33 ms bütçesine ' +
+    'karşı bu yüzeyin taban ölçümü YOK; uygulama tabanı zaten KIRMIZI (hitch 14,5 ms/s).',
+  parkKalkarsaZorunlu:
+    '.onDisappear { nefes = false } + .transaction { $0.disablesAnimations = true } snap.',
   reduceMotionHali:
-    'Tam opaklık · y-kayması yok · kademe yok. Sayaç, şart ve mantra aynen okunur.',
+    'Tam opaklık · y-kayması yok (azHareket ⇒ offset 0) · opaklık RDLMotion.honest ' +
+    'kapısında 120 ms çapraz-geçiş. Sayaç, şart ve mantra aynen okunur — hareketin ' +
+    'içinde hiçbir bilgi yoktur.',
+  kutlama:
+    'YOK — bilinçli. Raf bir ödül değil bir SİCİLDİR; yaldız ve mühür törenleri kendi ' +
+    'host\'larında (AchievementCelebrationHost · lfa.seal.*). İzole ses = gürültü.',
   yasakCagri: 'withAnimation(.easeInOut(duration:))',
 } as const;
 
 /* ═════════════════════════════════════════════════════════════════════════
- * UX SÖZLEŞMESİ
- *   YÜZEY   : Profil sekmesi · CODEX’in hemen ALTINDA yeni bölüm.
- *             (Vitrin SLOT satın alma akışına DOKUNULMAZ — o başka hattın elinde.)
- *   DOKUNUŞ : Profil sekmesi = 1 dokunuş ⇒ raflar görünür.
- *             Karo = 2. dokunuş ⇒ şart + mantra + kanal adı.
- *             Üçüncü dokunuş YOK; kazanılmış bir şeye üç adım uzaklık
- *             ulaşılabilirlik kusurudur (26.42 dersi).
- *   HEDEF   : Karo dokunma alanı ≥ 44×44 pt; karonun TAMAMI düğmedir.
- *   VOICEOVER: .accessibilityAddTraits(.isButton) + etiket
- *             "<karo adı>, <kilitli|kazanıldı>, <n>/<N>".
- *   BOŞ     : ZeroLaw.toTarget(N) — sıfır basmaz, HEDEF basar (codexRow emsali).
- *   DİL     : kazanılan → Color.brandGold (#FFD700) dolgu + Color.inkOnAccent yazı.
+ * UX SÖZLEŞMESİ (iOS canlı hâliyle hizalı, 2026-09-11)
+ *   YÜZEY   : Profil → PROOF COSMETICS satırı → kendi sayfası
+ *             (KanitKozmetikleriView, rota .kanitKozmetikleri). Hiçbir kapının
+ *             arkasında değil: boş raf da çizilir — hedefi saklamak zorluğu
+ *             gizlemektir. (Vitrin SLOT satın alma akışına DOKUNULMAZ.)
+ *   DOKUNUŞ : Profil'den 1 ⇒ üç raf + sayaçlar + her karo ŞARTIYLA açık.
+ *             Karo bilgisine ek dokunuş YOK. Kilitli karo = DÜĞME ⇒ kapı
+ *             (LFA / tahta / Quantum Reforge) = Profil'den 2. Üçüncü adım YOK;
+ *             kazanılmış bir şeye üç adım uzaklık ulaşılabilirlik kusurudur (26.42).
+ *   HEDEF   : Karo dokunma alanı ≥ 44×44 pt (minHeight: 44); karonun TAMAMI düğmedir.
+ *   VOICEOVER: kilitli → .isButton + "<ad>, locked, <şart>" + ipucu (kapı nereye);
+ *             kazanıldı → "<ad>, earned"; elde → "<ad>, held, not earned".
+ *   BOŞ     : ZeroLaw.toTarget(N) — sıfır basmaz, HEDEF basar. Mühür kaydı
+ *             okunamadıysa "0" değil "THE RECORD DID NOT ANSWER" (yokluk iddiası pahalı).
+ *   DİL     : kazanılan → Color.brandGold YALNIZ kanıt çipi + açık zemin.
+ *             elde (kazanılmamış ama basamakta) → Color.brandMuted, çip YOK.
  *             satın alınan (vitrin slot adedi) → mono, .white.opacity(0.4), aksan YOK.
+ *   PUNTO   : KanitTip — Dynamic Type ile büyür; sabit punto 0.
  *   YASAK   : geri sayım · "son şans" · "yenilenir" · fiyat · para birimi glifi · CTA.
  * ═════════════════════════════════════════════════════════════════════════ */
 export const RAF_UX = {
-  yuzey: 'Profil · CODEX altı',
+  /**
+   * CANLI YÜZEY (iOS, 2026-09-10 inişi): Profil → PROOF COSMETICS satırı →
+   * kendi sayfası `KanitKozmetikleriView` (rota `.kanitKozmetikleri`,
+   * MainFlowRouter). CODEX altına montaj DÜŞÜNÜLDÜ, ölçüldü, vazgeçildi:
+   * o dosya aynı dakikalarda kardeş hattın elindeydi (sayfa künyesi).
+   */
+  yuzey: 'Profil → PROOF COSMETICS satırı → KanitKozmetikleriView (rota .kanitKozmetikleri)',
+  /** Profil'den 1 dokunuş ⇒ üç raf, üç sayaç, her karo ŞARTIYLA görünür. */
   dokunusRafaKadar: 1,
-  dokunusKaroDetayina: 2,
+  /** Karo bilgisi (ad · basamak/sıra/zincir · şart) sayfada AÇIKTIR; ek dokunuş YOK. */
+  dokunusKaroDetayina: 1,
+  /** Sekme çubuğundan: Profil sekmesi + satır = 2. */
+  dokunusSekmeCubugundan: 2,
+  /** Kilitli karo = DÜĞME (≥44pt): kapıyı açar — LFA / tahta / Quantum Reforge. Profil'den 2. */
+  dokunusKapiya: 2,
   hedefAlaniPt: 44,
   kazanilanDolgu: 'Color.brandGold',
   kazanilanYazi: 'Color.inkOnAccent',
+  /** brandGold YALNIZ kanıt çipi + açık zemin (iOS kanitCipi · acikZemin; nöbet Y3). */
+  brandGoldDogdugYer: ['kanitCipi', 'acikZemin'] as const,
+  /** ELDE (çerçeve açık, kazanılmamış) — nötr, çip yok, cümle "Held, not earned." */
+  eldeYazi: 'Color.brandMuted',
   satinAlinanYazi: 'Color.white.opacity(0.4)',
   bosDurumKaynagi: 'ZeroLaw.toTarget',
+  /** Mühür kaydı okunamadıysa "0" BASILMAZ: kanit.record.silent / kanit.record.reading. */
+  kayitOkunamadi: 'kanit.record.silent (THE RECORD DID NOT ANSWER) — sıfır bir yokluk iddiasıdır',
   voiceOverTrait: '.isButton',
+  voiceOverEtiketleri: {
+    kazanildi: 'kanit.a11y.earned — "%@, earned"',
+    elde: 'kanit.a11y.held — "%@, held, not earned"',
+    kilitli: 'kanit.a11y.locked — "%@, locked, <şart>"',
+  },
+  voiceOverIpucu: 'kanit.a11y.gate.{lfa,board,forge} — kapının nereye açıldığı',
+  dinamikTip: 'KanitTip (UIFontMetrics; sabit punto 0 — nöbet Y12)',
+  yasak: ['geri sayım', '"son şans"', '"yenilenir"', 'fiyat', 'para birimi glifi', 'CTA'] as const,
 } as const;
 
 /**
@@ -558,15 +782,14 @@ export const RAF_UX = {
  * Listeye "SALE TODAY" eklemek (a)'yı geçer, (b)'de düşer.
  */
 export const INKAR_CUMLELERI: readonly string[] = [
-  'NOTHING HERE IS FOR SALE. NOTHING HERE IS FREE.',
-  'Üç raf. Üç ayrı besleyici. Hiçbirinde fiyat yok.',
-  'Three shelves. Three different feeders. No price on any of them.',
+  'NOTHING HERE HAS A PRICE. EVERYTHING HERE HAS A THRESHOLD.',
+  'Three shelves. None for sale. Each fed by a different channel.',
   'IT WAS NOT BOUGHT. IT WAS WORN OUT.',
 ] as const;
 
 /** Olumsuzlama işaretleri — inkâr cümlesinin GERÇEKTEN inkâr olduğunun sınavı. */
 export const INKAR_ISARETLERI: readonly string[] = [
-  'nothing', 'cannot', 'never', 'no price', 'not ',
+  'nothing', 'none', 'cannot', 'never', 'no price', 'not ',
   'yok', 'değil', 'alamaz', 'satılmaz', 'edemez', 'hiçbir',
 ] as const;
 
@@ -590,5 +813,7 @@ export function tumOyuncuMetinleri(): string[] {
       parcalar.push(karo.adEN, karo.adTR, karo.mantraEN, karo.sart.en, karo.sart.tr);
     }
   }
+  // ELDE şeridi de oyuncu görür — aynı nöbetten geçer.
+  parcalar.push(ELDE_DIL.metinEN, ELDE_DIL.metinTR);
   return parcalar;
 }

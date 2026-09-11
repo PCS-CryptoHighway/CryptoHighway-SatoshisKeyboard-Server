@@ -82,6 +82,7 @@ import v3ExchangeRouter from './features/v3-exchange/exchange.route';
 import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
 import defterRouter from './features/defter/defter.route';
+import tallyRouter from './features/tally/tally.route';
 import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
 import kpiAdminRouter from './features/analytics/kpi.admin.route';
 import { resolveLocale } from './middleware/resolveLocale';
@@ -416,6 +417,12 @@ app.use('/daily-challenge', dailyChallengeRouter);
 // beslediği zincir (lfa.socket → mission.progress → user-record) uçtan uca
 // bayraksız ölçüldü. Ödeme idempotent (EconomyMutation.idempotencyKey).
 app.use('/ledger', defterRouter);
+
+// THE TALLY — çetele (21.6). Always-on, BAYRAK YOK: dört besleyen kanal da
+// (longestChainCount · gildedAt · acquisition · kimlik setleri) uçtan uca
+// bayraksız ölçüldü. Vuruş izi ve nişan çekimi idempotent
+// (EconomyMutation.idempotencyKey); YENİ TABLO YOK, migration YOK.
+app.use('/tally', tallyRouter);
 
 
 app.use(errorMiddleware);
