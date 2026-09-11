@@ -32,6 +32,46 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 00:30 · **BEŞ YÜZEY OYUNDA · build 380**)
+
+| yüzey | yer | nöbet | mutasyon |
+|---|---|---|---|
+| GÜN DEFTERİ | Profile › DAY LEDGER | gun_defteri_yuzey_guard (10) | 11/11 |
+| KAYIT SALONU | Profile › THE RECORD HALL | kayit_salonu_yuzey_guard (10) | 13/13 |
+| WHAT REMAINS | Day Ledger › KALICI | (içerik nöbeti 16 yasa) | — |
+| THE WAY IN | Activity + Terminal | kilit_anahtar_agi_yuzey_guard (10) | 13/13 |
+| KAZANIM DOLABI | Profile › THE PROOF LOCKER | (çekirdek nöbeti canlı) | — |
+
+`nobetler.sh`: **288 nöbet, kırmızı yok**. iOS `26d7e769`, rev-list 0.
+TestFlight 376→380 yüklendi, hepsi telefona da kuruldu (Release).
+
+**BU TURUN NÖBET HASADI — beşi de gerçek kusur, beşi de düzeltildi:**
+· dolan kota ALTIN yanıyordu (ödül rozetine dönüşüyordu)
+· basamak cümlesi iOS tablosunda İKİNCİ kez yazılmıştı
+· `.disabled` sebebini söylemiyordu (sessiz kapı)
+· Y13 paritesi `None == None` ile her basamağı kırmızı yakıyordu (vakum)
+· rota adı hedefini söylemiyordu (`.proofLocker` → `.kazanimDolabi`)
+
+**SONRAKİ ADIM — SIRA SUNUCUDA.** Kalan yüzeylerin hepsi sunucu tarafında
+olmayan bir şey istiyor; iOS'ta yapılacak ekran işi bitti:
+1. `sefer` — `Sefer` tablosu + `POST /sefer/gonder` · `GET /sefer/durum` ·
+   `POST /sefer/topla` + equip kilidi.
+2. `ciplak-zincir` — açılış kuşanım görüntüsü depolaması + `vow.bareChain`
+   REKOR_ANAHTARLARI'na + zincir kapanışında çentik yazımı.
+3. `av-defteri` — `UserHunt` modeli + `/hunt` uçları + hak kapısı.
+4. `kavsak-haritasi` — `UserSeasonRoute` + tahsil anında yol çözümü.
+5. `dusus-defteri` — kalıcı Reforge deneme tablosu.
+⚠ Hepsi ŞEMA GÖÇÜ ya da PROD YAZIMI içeriyor — Reader'ın açık onayı olmadan
+  başlatılmaz (güvenlik çiti).
+
+**Engeli OLMAYAN tek kalem:** `kul-rafi` — engeli ölçüm: prod LFA drop
+telemetrisi bugün SIFIR. Veri geldiği gün yüzeyi iner.
+
+**PERF:** `hitch ≤ 5` yarısı TUTUYOR (Release 3,7). `min ≥ 110` tutmuyor (93),
+oyun boşta dururken ölçüldü. Sıradaki perf işi orada.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 00:05 · **İÇERİK EKRANA İNİYOR — 17'nin 3'ü açıldı**)
 
 🔴 **YENİ DEMİR KURAL (Reader, birebir):** *"bir daha telefonda sen gezin dedin

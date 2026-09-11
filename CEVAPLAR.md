@@ -1,5 +1,41 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 00:30 — beş yüzey oyunda · build 380
+
+Durmadım. Üçün üstüne iki tane daha açtım.
+
+**THE WAY IN** — Aktivite ekranında rozet bölümünün altında ve Terminal
+girişinde. İki kapı vardı ve ikisi de sessizdi: üçüncü rozet yuvası neden
+kapalı olduğunu söylemiyordu, Terminal ise sen pozisyon açmayı deneyip duvara
+çarpana kadar hiçbir şey söylemiyordu. Artık kapının üstünde yazıyor: **ne
+gerekiyor, ne açılıyor, kaç/kaç.** Okunamayan kapı zorluk değil gürültüdür.
+
+Burada bir şeyi bilerek YAZMADIM: kanonik cümle klavyenin Kervan fiyatını
+söylüyor ve o fiyatı telefonda doğrulayan bir alan yok. Doğrulanmayan rakamı
+kapının üstüne yazmak, uydurmak olurdu. Anahtar ve açılan yazılı; fiyat
+cümlesi sunucu o alanı gönderdiği gün açılır.
+
+**KAZANIM DOLABI** — Profil'den. Üç ray: kırılmayan gün, sezon kademeleri,
+Order mührü. **Her kapısı camdan:** kilitli karo soluk çizilmiyor, gizlenmiyor,
+"devre dışı" demiyor. Tam çiziliyor, anahtarını yazıyor ve dokununca seni onu
+kazandıracak ekrana götürüyor. Dolap bir mağaza değil bir tabela.
+
+İnce ama önemli bir ayrım: mühür sayacı **yok** ile **sıfır** aynı şey değil.
+"Hiç Order'a katkı vermedin" ile "katkı verdin ama hafta alınmadı" ayrı
+cümleler yazıyor, ve "0 mühür" hiç basılmıyor — kımıldamamış bir sayacı
+kımıldamış göstermek olurdu.
+
+**Nöbet yine beni yakaladı:** rotanın adı hedefini söylemiyordu. Gerekçe yazıp
+geçmek yerine adı düzelttim.
+
+**Şu an oyunda olan beş yüzey:** GÜN DEFTERİ · KAYIT SALONU · WHAT REMAINS ·
+THE WAY IN · KAZANIM DOLABI. Hepsi TestFlight 380'de ve telefonunda kurulu.
+
+**Kalanın engeli adıyla yazılı, uydurma değil:** SEFER ve ÇIPLAK ZİNCİR
+sunucuda olmayan bir tablo/uç istiyor, AV DEFTERİ bir model istiyor, KÜL RAFI
+canlı veri bekliyor (bugün sıfır), DÜŞÜŞ DEFTERİ kalıcı bir deneme tablosu
+istiyor. Bunlara "yaptım" demem yalan olurdu.
+
 ## 2026-09-12 00:05 — içerikler NEREDEYDİ: yazılmıştı, ekranı yoktu
 
 **"İçerik derinliği yok, içerikler nerede, üretmedin mi yoksa?" dedin. Ölçtüm.**
