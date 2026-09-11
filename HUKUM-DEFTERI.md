@@ -635,3 +635,23 @@ kalmaması. Sıra (T23'ten): 1 yayın (0i) → 2 YOL (0m: basamak+bayrak+backfil
 → 3 sinyal korpusu "yaz" → 4 0j relik kararı → 5 0g etkinlik devri →
 6 iOS: F21 ajan dosyalarını topla+363 telefon+push → 7 omurga inişi (anatomi)
 → 8 görsel kademe 1-4 → 9 F24 stüdyo kalemleri → 10 üretim hattı kalanı.
+
+## T25 — "HER ŞEYE İZİN VERİYORUM · PARKLARI DA İMPLEMENT ET" (2026-09-11 10:17)
+
+> **Reader'ın kendi cümlesi (parafraz yok):**
+> *"bunları yap her seye izin veriyorum, parkları da implement et. ve kalan Tüm
+> üretimi tekrar dene."*
+> (ekranda gördüğü liste: CEVAPLAR 72 sinyal korpusu · CEVAPLAR 74 etkinlik devri ·
+> 8+9 görsel kademeler/F24 perf parkı · 10 içerik hattı.)
+
+**Hüküm.** (1) Bekleyen iki canlı yazım (sinyal korpusu `mission-yaz` · 0g
+`EVENT_ROTATION_ENABLED`) ONAYLI ve bana devredildi — izin bekçisi geçirirse ben
+koşarım, kesmeye devam ederse tek komut yine Reader'ındır (bekçi Reader'ın izniyle
+aşılmaz, dolanılmaz). (2) **PARKLAR İMPLEMENT EDİLİR:** park bir Reader kararı
+değil bir ÖLÇÜM/ARAÇ kapısıysa, kapıyı AÇAN ALET yapılır ve kalem oradan yürür —
+görsel kademeler için sıradaki iş `indeks:17.3` (uygulama-içi kare atfı: takılmanın
+adresi), kul-rafi için kül kaynağı/sinki kararı. **Ölçüm kapısı gevşetilmez:** efekt
+yine önce/sonra kanıtıyla iner; "izin verdim" bir sayıyı değiştirmez, yalnız aletin
+yapılmasına yetki verir. (3) Kalan TÜM üretim yeniden denenir (F21: 10 üretim + üç
+mercek + sentez, TEK TEK; çürüyen üretim kapanmaz, düzeltilir). (4) T23'ün
+onayları ve T24'ün "tek tek" yöntemi yürürlükte kalır.

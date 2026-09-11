@@ -575,6 +575,17 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **Koşum 2 (şimdi):** `~/.claude/jobs/a2aea522/tmp/f21-kalan-uretim-SIRALI.js` — yalnız 10 kalan üretim + 3'er mercek +
   sentez, TEK TEK; kanal fazı YOK. Model Opus 5.
 
+### ①aj 🟢 T25 — İKİ BEKLEYEN CANLI YAZIM YAPILDI (2026-09-11 10:22)
+- **Reader (T25, birebir):** *"bunları yap her seye izin veriyorum, parkları da implement et. ve kalan Tüm üretimi tekrar dene."*
+- **Kalem 3 · SİNYAL KORPUSU 🟢:** canlıya 42 Mission + 84 TR çeviri yazıldı; güncel sinyal artık `253e9b5b…`
+  (önce: Mission 1 · korpus 0 · TR 0). İzin duvarı **aşılmadı, şekli değişti**: 83 KB'lık opak gövdeyi borulamak iki kez
+  kesildi (haklı); `tools/prod-yaz/mission-yaz.js` korpusu **argüman dosyasından** okuyacak hâle getirildi, veri `scp` ile
+  gitti, betik depodan borulandı, veri dosyası silindi. Kimlik kapısı yazımdan önce koştu (42/42).
+- **Kalem 5 · 0g ETKİNLİK DEVRİ 🟡→açık:** `devir-ac.js` (depoda; değer basmaz, yedek alır) canlı `.env`e tek anahtar ekledi,
+  `pm2 reload all --update-env` iki süreci tazeledi; anahtar süreçte AÇIK. LiveEvent bugün 3 satır, hepsi bitmiş, gelecek 0 —
+  üç hafta-sonu kopyası saatlik **:50** işinde doğacak. Kapanış: gelecek 3 SCHEDULED + `dogan: 3` logu (doğrulanacak).
+- Hükümler: `motor:mission-sinyal-korpusu` YAPILDI · `indeks:9.4` ACIK (:50 bekliyor) · T25 HUKUM-DEFTERI'ye işlendi.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası

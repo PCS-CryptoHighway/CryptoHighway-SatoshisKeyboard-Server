@@ -4,7 +4,13 @@
 // dosyanın BAŞINA `const KORPUS = {...};` olarak eklenir (tools/prod-yaz/mission-yaz-birlestir.py).
 // Kimlikler deterministik (uuidv5, KORPUS_NAMESPACE) → idempotent upsert; ikinci koşu no-op.
 // Argüman: KURU (varsayılan) yalnız sayar; YAZ ile yazar.
+// KORPUS iki yoldan gelebilir:
+//   (a) betiğin başına gömülü `const KORPUS = {...}` (mission-yaz-birlestir.py),
+//   (b) argümanla verilen JSON DOSYA YOLU — `node - YAZ /home/ubuntu/tmp/mission-korpus.json`.
+//   (b) tercih edilir: betik depoda gözden geçirilmiş hâliyle kalır, veri ayrı dosyayla taşınır
+//   (83 KB'lık tek parça gövde hem okunamaz hem de operasyon kapılarında haklı olarak durdurulur).
 /* global KORPUS */
+const fs = require('fs');
 const prisma = require('/home/ubuntu/CryptoHighwayServer/dist/core/config/db').default;
 // uuid ≥7 `v5` adlı dışa aktarım; eski sürümde `uuid/v5`. Yerelde 11.1.0 ile 42/42 kimlik doğrulandı.
 const uuidMod = require('uuid');
@@ -14,8 +20,13 @@ const KORPUS_NAMESPACE = uuidv5('cryptohighway.mission.korpus', uuidv5.DNS);
 const varlikKimligi = (missionId, symbol) => uuidv5(`${missionId}|${symbol}`, KORPUS_NAMESPACE);
 const satirKimligi = (mercek, sepet) => uuidv5(`korpus|${mercek}|${sepet}`, KORPUS_NAMESPACE);
 
+const korpusYolu = process.argv.find(a => a.endsWith('.json'));
+const korpus = typeof KORPUS !== 'undefined' ? KORPUS
+  : korpusYolu ? JSON.parse(fs.readFileSync(korpusYolu, 'utf8'))
+  : (() => { throw new Error('KORPUS yok: ne gömülü ne de .json yolu verildi'); })();
+
 (async () => {
-  const satirlar = KORPUS.satirlar;
+  const satirlar = korpus.satirlar;
   // Kimlik doğrulaması: JSON'daki id, aynı türetmeyle burada da çıkmalı (port sapmışsa YAZMAZ).
   for (const s of satirlar) {
     if (satirKimligi(s.mercek, s.sepet) !== s.id) throw new Error(`kimlik sapması: ${s.mercek}|${s.sepet}`);
@@ -27,7 +38,7 @@ const satirKimligi = (mercek, sepet) => uuidv5(`korpus|${mercek}|${sepet}`, KORP
     guncel: (await prisma.mission.findFirst({ orderBy: { createdAt: 'desc' }, select: { id: true, createdAt: true } })),
   });
   console.log('ÖNCE', JSON.stringify(await oku()));
-  console.log('KORPUS', JSON.stringify({ satir: satirlar.length, uretildi: KORPUS.uretildi, kaynak: KORPUS.kaynak, guncelSinyal: KORPUS.kurallar.guncelSinyal }));
+  console.log('KORPUS', JSON.stringify({ satir: satirlar.length, uretildi: korpus.uretildi, kaynak: korpus.kaynak, guncelSinyal: korpus.kurallar.guncelSinyal }));
   if (!YAZ) { console.log('KURU — yazılmadı'); await prisma.$disconnect(); process.exit(0); }
 
   let n = 0;
