@@ -1,5 +1,48 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 00:05 — içerikler NEREDEYDİ: yazılmıştı, ekranı yoktu
+
+**"İçerik derinliği yok, içerikler nerede, üretmedin mi yoksa?" dedin. Ölçtüm.**
+
+Üretilmişti. **29 içerik gövdesinin 17'sinin oyunda EKRANI YOKTU.** Yazı diskte
+duruyordu: cümleler, kurallar, eşikler, nöbetler — hepsi tamam, ve oyuncunun
+gireceği kapı hiç açılmamıştı. Bir tanesinin kendi başlığında şu yazıyordu:
+*"çağıranı yok"*. Dışarıdan çağrı sayımı: sıfır.
+
+**Bu turda üçünü açtım. Üçü de artık oyunda:**
+
+**GÜN DEFTERİ** — Profil'den iki dokunuş. Bugün harcadığın her hakkı dört
+katmanda gösteriyor: GÜN, HAFTA, SEZON ve KALICI. İlk üçü döner, dördüncüsünün
+saati yoktur. Kota dolduğunda "skorun, P1X'in, düşüşün dokunulmadı" cümlesini
+açıkça basıyor.
+
+**KAYIT SALONU** — Profil'den iki dokunuş. Düşüşlerinin dosyası. Her
+likidasyon bir dosya: nereye girdin, likidasyon çizgisi neredeydi, **kendi
+çizgini koydun mu**, ve seni alan tick. Yedi dosya bir DESEN yapar — altı bir
+hikâyedir ve hikâye sana zaten inandığın şeyi söyler. Desen bulununca oyun
+sana tek bir ödev yazıyor. Ödevi yaptığında mühür düşüyor ve **geri
+alınmıyor**: mühür bir yere yazılmıyor, kapanmış satırlarından hesaplanıyor.
+Kilitliyken "KİLİTLİ" demiyor, kalan mesafeyi söylüyor: 3/7 dosya.
+
+**WHAT REMAINS** — Gün Defteri'nin KALICI bölümünün içinde. Bu en önemlisi:
+sunucuda **aylardır ödeyen bir kapı vardı ve oyuncu ona ulaşamıyordu.** Ömür
+boyu biriken dört sayacın (zincir, en derin zincir, en uzun nöbet, zirve
+combo) üstünde beş basamak var ve ulaşılan basamak **gerçekten Gold ödüyor**.
+Eşiği de ödülü de sunucu söylüyor, oyun uydurmuyor; ödeme iki kez yapılamıyor.
+Basamak atlatan bir ürün yok, şans yok, kıtlık yok — tek yol oynamak.
+
+**Nöbetler bu turda benim üç hatamı yakaladı ve üçü de düzeltildi:** dolan
+kotayı ödül gibi altın yakmışım; aynı cümleyi iki yere yazmışım (biri bir gün
+diğerinden ayrılırdı); ve bir düğmeyi sebebini söylemeden kapatmışım.
+
+**Neden hepsi bir turda değil:** kalan 14'ten dördü **sunucu tarafında olmayan
+bir şey** istiyor (yeni tablo ya da uç), biri **canlı veri** bekliyor (bugün
+sıfır). Onları "yaptım" diye yazmam yalan olurdu. İkisi (ÇIPLAK ZİNCİR ve
+SEFER) hiçbir şey beklemiyor — sıradaki onlar.
+
+**Telefonda gezmeni bir daha istemeyeceğim.** Ölçümü kendim kuruyorum, kendim
+okuyorum. TestFlight'ta 378 var; telefonuna da kurdum.
+
 ## 2026-09-11 22:40 — bulundu: kapıyı oyun değil ÖLÇÜ ALETİ kapatıyormuş
 
 **"Olması gereken güzellikleri bitirmedin" dedin. Haklıydın ve sebebini buldum.**

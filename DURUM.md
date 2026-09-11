@@ -32,6 +32,54 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 00:05 · **İÇERİK EKRANA İNİYOR — 17'nin 3'ü açıldı**)
+
+🔴 **YENİ DEMİR KURAL (Reader, birebir):** *"bir daha telefonda sen gezin dedin
+diye gezinmicem ona gore kodlamaya programlan"*. Reader'a ölçüm görevi
+VERİLMEZ. Cihaz ölçümü `scripts/device-deploy.sh --release` + SSH telemetri
+ile ASİSTAN tarafından koşulur. Hafızaya yazıldı:
+`feedback_reader_telefon_gorevi_yasak`.
+
+**ÖLÇÜM:** 29 içerik gövdesinin **17'sinin ekranı yoktu** (dış çağrı sayımı 0).
+Üretilen içerik diskte duruyor, oyuncu göremiyordu.
+
+**BU TURDA AÇILAN ÜÇ YÜZEY (hepsi TestFlight 378'de + telefonda):**
+| yüzey | yer | ne getirdi |
+|---|---|---|
+| GÜN DEFTERİ | Profile › DAY LEDGER | dört katman · kota dolunca sessiz kayıp söze döküldü |
+| KAYIT SALONU | Profile › THE RECORD HALL | düşüş dosyası · 7-dosya deseni · geri alınamaz ders mührü |
+| WHAT REMAINS | Day Ledger › KALICI bölümü | ömür boyu 4 sayaç + **gerçekten ödeyen 5 basamak** (`/ledger` aylardır canlıydı, iOS çağırmıyordu) |
+
+**NÖBET HASADI (üçü de gerçek kusur, üçü de düzeltildi):**
+· dolan kota ALTIN yanıyordu → "bugünlük bitti" ödül rozetine dönüşüyordu.
+· basamak cümlesi iOS tablosunda İKİNCİ kez yazılmıştı (sunucu zaten
+  gönderiyor) → kopya söküldü.
+· `.disabled` sebebini söylemiyordu → sessiz kapı söküldü.
+· Ortak `.strings` ayrıştırıcısı `/* [K] */ "key" = …` kaydını ÖLÜ sayıyordu;
+  iki nöbet birbirini çürütüyordu → desen düzeltildi (`//` hâlâ dışarıda).
+· Y13 paritesi `None == None` ile HER basamağı kırmızı yakıyordu → vakum kapandı.
+
+**SONRAKİ ADIM — sırayla kalan yüzeyler:**
+1. **ÇIPLAK ZİNCİR** (`ciplak-zincir`) — `kalan: []`, veri canlı (equipped +
+   badge slot). Ekranı yok.
+2. **SEFER** (`sefer`) — `kalan: []`, çekirdek + dizeler hazır. Ekranı yok.
+3. Sonra: `kazanim-dolabi` · `kilit-anahtar-agi` · `hat-ocagi` ·
+   `koken-sicili` · `envanter-haritasi` · `dusus-defteri` ·
+   `deneme-ve-dusus-defteri` — her biri için önce ÖLÇÜM (çekirdek var mı,
+   veri canlı mı), sonra yüzey + yüzey nöbeti + mutasyon.
+
+**GERÇEKTEN ENGELLİ (uydurma değil, ölçülmüş):**
+· `kul-rafi` — prod LFA drop telemetrisi bugün SIFIR; eşik kalibrasyonu ona bağlı.
+· `av-defteri` — sunucuda `UserHunt` modeli + `/hunt` ucu YOK.
+· `kavsak-haritasi` — `UserSeasonRoute` tablosu + tahsil anında yol çözümü YOK.
+· `kavsak-sinavi` — eşiği sunucu yayımlamıyor; kart sürekli "park" derdi.
+
+**PERF:** `hitch ≤ 5` yarısı artık TUTUYOR (Release 3,7). `min ≥ 110` yarısı
+tutmuyor (93) ve bu, oyun `tab.main`de BOŞTA dururken ölçüldü. Sıradaki perf
+işi orada; adres artık elimizde.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-11 22:45 · **PERF KAPISI AÇILDI — sebep oyun değil ALETTİ**)
 
 **BU TURDA NE OLDU (üç hüküm, üçü de deftere yazıldı: 17.4 · 17.5 · 21.7):**
