@@ -561,6 +561,20 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   `resumeFromRunId` (tamamlananlar önbellekten). Kalem 6 rafı gerekirse `git stash push -u -m f21-wip-<tarih>` (bare stash YOK).
 - **Bitince:** her üretim için nöbet + build → commit (ContentPacks · guards · strings), sonra denetim akışı `wf_30d73781-aad`.
 
+### ①ai 🔵 KALEM 10 — İLK SIRALI KOŞUM: KREDİ BİTTİ, KUL-RAFI ÇÜRÜDÜ, KALAN 10 YENİDEN KOŞUYOR (2026-09-11 06:35)
+- **Koşum 1 (sıralı, `wf_95213b5b-0c5`):** 23 ajan bitti · 33'ü **"You're out of usage credits" (Fable 5.1)** ile düştü ·
+  3,7M ajan tokeni · 3,4 saat. Önbellek dersi: anahtar SIRA-DUYARLI (`v2:…` aynı etiket için pipeline vs sıralı koşumda
+  FARKLI) — betiği yeniden kurgulamak run-1'in 45 ajanını önbellekten düşürdü ve onları canlı koşturdu. Bu yüzden kanal
+  kapısı 36/36 sonucu artık **günlükten okunup betiğe gömülüyor**; aynı soru ikinci kez sorulmuyor.
+- **Ölçüm (günlük):** 36 aday → 6 KANALSIZ (üretilmez: dogustan-derece · dolap-sahiplik-defteri · tek-hedef-ilani ·
+  odul-rotasi · gucten-ayrik-gorunum-eksenleri · omurluk-mertebe) · 20 üretim tamam · **10 üretim eksik**.
+- **kul-rafi (KÜL RAFI) — ÜRETİLDİ, ÜÇ MERCEKTE DE ÇÜRÜDÜ (kapanmadı):** kül kaynağı SPLIT ve SPLIT PARK ⇒ kül üretimi 0,
+  eşikler/tören ulaşılamaz · sink terminal (ASH_MARK), I1:533'ün yakıt yolu reddedildi ama yerine çıkış konmadı ·
+  havuzun 15/22 eşyası NOT_REFINEABLE, "nothing here is dead" o satırlar için yanlış · aynı JSON'da iki çelişen kül modeli.
+  IP taraması temiz. **Dosyalar diskte, commit EDİLMEDİ** (iOS 6 + sunucu 5). Hüküm `indeks:21.6` ACIK.
+- **Koşum 2 (şimdi):** `~/.claude/jobs/a2aea522/tmp/f21-kalan-uretim-SIRALI.js` — yalnız 10 kalan üretim + 3'er mercek +
+  sentez, TEK TEK; kanal fazı YOK. Model Opus 5.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası

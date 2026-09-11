@@ -4,6 +4,22 @@
 > *"cevap vermiyorsun"* yaşandı; hepsi cevaplanmıştı). Bu dosya o yüzden var:
 > **ekran yedek kanal, defter asıl kanal.**
 
+## 2026-09-11 (78) · İÇERİK HATTI — kredi bitti, bir üretim çürüdü, kalan 10 yeniden koşuyor
+
+**Ne oldu:** İçerik hattını senin istediğin gibi tek tek koşturdum. 3,5 saat sonra **Fable 5.1'in kredisi bitti**
+(33 ajan yarıda kaldı, dosyalar diskte duruyor, hiçbir şey silinmedi). Şimdi Opus 5 ile kalan 10 üretimi ayrı bir
+koşuda sürdürüyorum ve bu sefer "hangi içerik hangi kanaldan kazanılır" sorusunu yeniden sormuyorum — cevapları
+ilk koşudan alıp betiğe gömdüm, aynı soru iki kez kredi yakmasın.
+
+**Bir üretim çürüdü (iyi haber):** KÜL RAFI yazıldı, üç bağımsız denetçiye verdim, üçü de düşürdü ve haklılar:
+külü üreten tek yol (fazla eşyayı bölmek) şu an KAPALI, yani rafta hiç kül birikemez; biriken kül de başka bir işe
+yaramıyor (kozmetik bir iz olarak kalıyor, oysa fikrin özü "fazlalık başka hattın yakıtı olur"); ayrıca envanterdeki
+22 eşyanın 15'i bu sistemin hiçbir kapısını kullanamıyor ama metin "burada hiçbir şey ölü değil" diyor. Dosyaları
+**kaydetmedim** — yanlış bir yeşil, dürüst bir kırmızıdan pahalı. Ya bölme yolu açılacak ya kül başka bir şeye
+dönüşecek; karar ölçümle gelecek.
+
+**Şimdi:** kalan 10 üretim sırayla koşuyor. Bitince her birini nöbetlerden geçirip kaydedeceğim.
+
 ## 2026-09-11 (77) · GÖRSEL KADEMELER — ölçtüm, inmiyor: telefon zaten takılıyor (8. ve 9. kalem)
 
 **Ne oldu:** Stüdyo dalını (72 commit) canlıya indirmek için parçalara ayırmaya çalıştım. Ayrılmıyor: PULSE his kutusu,
