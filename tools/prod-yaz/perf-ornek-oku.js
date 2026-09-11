@@ -1,7 +1,12 @@
 // SALT-OKUR prod ölçümü — HUD perf_sample örnekleri (scripts/perf-taban-oku.ts mantığının JS aynası). Hiçbir şey yazmaz.
 const { PrismaClient } = require('@prisma/client');
+const { prodMuYoksaDur } = require('./prod-kapisi');
 const p = new PrismaClient();
 (async () => {
+  // 🔴 ÖNCE KUTUYU SOR. 2026-09-11'de bu araç "TOPLAM perf_sample 0" dedi ve
+  // sayı doğruydu — ama baktığı kutu prod DEĞİLDİ (bu worktree'nin .env'i
+  // yerel bir test veritabanı). "Örnek yok" hükmü o gün YANLIŞTI.
+  await prodMuYoksaDur(p, 'perf-ornek-oku');
   const olaylar = await p.uiErrorLog.findMany({
     where: { message: 'funnel perf_sample' },
     orderBy: { createdAt: 'desc' },
