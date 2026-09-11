@@ -602,6 +602,29 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①an 🟢 TEK DİL — altı renk adını kazandı · iki kör nokta kapandı (2026-09-11 11:50)
+
+**Oyun altı rengi yirmi dosyada farklı farklı yazıyormuş.** Aynı sarı kervan bölümünde, kurucu
+kartında, mağazada ayrı ayrı elle yazılmıştı: 29 kopya. Bir gün biri değişse ötekiler sessizce
+ayrışırdı. Altısı da artık tek yerden konuşuyor; renkler BİREBİR aynı kaldı.
+
+**Kayıt kusurumu düzelttim:** bu kalemi sabah yanlış doldurmuşum — usta katmanını buraya
+yazmışım, oysa bu kalem renk dili kalemiymiş. Deftere düzeltmesiyle birlikte yazıldı.
+
+**Zincirleme etki:** jetonlar doğduğu an üç eski kopya birden "ikiz" oldu ve aynı turda bağlandı.
+Biri derindi: çetelenin saf çekirdeği hiçbir şey import etmiyor, yani renk defterine ulaşamıyor —
+renk taşıdığı sürece ancak ham kopya taşıyabilirdi. Muafiyet yazmadım, **kararın yerini taşıdım**.
+
+**İki kör nokta:**
+- **Çetele şeridi haritada yoktu.** Kod inmişti ama omurga haritasında kaydı olmadığı için nöbet
+  "durum ile harita ayrışıyor mu" sorusunu soramıyordu; o körlük yeşil görünüyordu. Kayıt yazıldı.
+- **Ritüel mührü ölü yüzeydi** — indi ama hiçbir yerden çağrılmıyordu. Deponun kanunu "sil" değil
+  "bağla" der: DŌJŌ'ya bindi. Zincirinin her günü bir çentik, her 7. gün uzun ve parlak. Zincir
+  yoksa mühür hiç doğmaz (boş mühür bir vaat değil bir yalandır) ve usta buz tonuna çekilir.
+  Tören günde bir kez.
+
+**365 telefonda** (95c3969e). Dal: `inis/gorsel-1`.
+
 ### ①am 🟢 GÖRSEL KADEME 2 — USTA SEANS ODALARINDA YAŞIYOR (2026-09-11 11:35)
 
 **THE READER artık sahnede.** DŌJŌ evinde ve LFA koşusunda usta duruyor: koşu derinleştikçe

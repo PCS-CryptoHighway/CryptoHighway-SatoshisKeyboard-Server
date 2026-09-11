@@ -1,5 +1,20 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 11:50 — tek dil indi, iki körlük kapandı
+
+**Oyun altı rengi yirmi dosyada elle tekrarlıyormuş** — 29 kopya. Aynı sarıyı kervanda, kurucu
+kartında, mağazada ayrı ayrı yazmışız. Hepsi tek kaynağa bağlandı; renkler birebir aynı.
+
+**Kendi hatamı da yazdım:** bu kalemi sabah yanlış doldurmuşum, deftere düzeltmesiyle geçti.
+
+**Ritüel mührü artık DŌJŌ'da.** Zincirinin her günü bir çentik, her 7. gün uzun. Zincir yoksa
+mühür hiç görünmez — boş mühür göstermek yalan olurdu.
+
+**365 telefonda ve sayaç açık.** Ölçüm hâlâ tek şeyi bekliyor: ekranın açılmasını. Uygulama
+kapalı ekranda kare üretmiyor, bu yüzden ölçüm de doğmuyor. Bir-iki dakika gezmen yeterli.
+
+**Sende bekleyen:** yok.
+
 ## 2026-09-11 11:35 — üretim sürüyor: usta da indi
 
 **Görsel kademe 2 canlı dalda.** Usta (THE READER) artık DŌJŌ evinde ve LFA koşusunda yaşıyor.
