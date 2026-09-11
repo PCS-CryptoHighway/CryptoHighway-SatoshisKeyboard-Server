@@ -602,6 +602,24 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①ao ⏳ iOS PUSH'UNUN ÖNÜNDEKİ BORÇ — ölçüldü, sahibi belli (2026-09-11 11:55)
+
+iOS commit'leri **yerelde duruyor, kayıp yok** (`inis/gorsel-1`). Push'u tutan şey benim inişlerim
+değil: 280 nöbetten 14'ü kırmızı ve **hepsi hâlâ koşan F21 üretim hattından** geliyor. Kendi
+indirdiğim beş dosyada sabit punto sayısı SIFIR — ölçtüm, uydurmuyorum.
+
+**En somut borç — sabit punto mandalı:** 2537 site, taban 2484, fazla **53**. Bunun 22'si tek bir
+izlenmeyen dosyadan (`LineDepthRail.swift`), kalan 31'i ajanların düzenlediği izlenen dosyalardan.
+Mandal yalnız DÜŞER: hat bitince bu 53'ün semantik punto ya da ölçekli metrikle kapatılması gerek.
+
+**Bu turda kapanan nöbetler** (hepsi benim inişlerimin açtığı ya da bulduğu kusurlardı):
+`voiceover_kumanda` · `tap_a11y` · `tap_jesti` (85/85) · `reduce_motion_kapisi` · `kanon_hex` (0/0)
+· `tally_icerik` (17 yasa) · `olu_yuzey_muhur` · `build_borcu` · yeni `gorsel_kademe1/2`.
+
+**Ölçüm borcu duruyor:** 365 telefonda ve FPS sayacı açılıştan açık, ama ekran kapalıyken uygulama
+kare üretmiyor — örnek 30 saniyelik ÇİZİM ister. Telemetri nabzı uygulamanın oyuna vardığını
+gösteriyor; eksik olan tek şey ekranın açılması.
+
 ### ①an 🟢 TEK DİL — altı renk adını kazandı · iki kör nokta kapandı (2026-09-11 11:50)
 
 **Oyun altı rengi yirmi dosyada farklı farklı yazıyormuş.** Aynı sarı kervan bölümünde, kurucu
