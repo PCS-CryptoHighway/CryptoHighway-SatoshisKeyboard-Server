@@ -37,8 +37,19 @@ Bir günlük hakkın dolduğunda defter bunu **açıkça söylüyor**: skorun, P
 dokunulmadı, yalnız sezon puanı yarını bekliyor. Bu cümle olmadan oyuncu "boşuna mı
 oynadım" diye düşünürdü; sessiz kayıp söylenmediği sürece kayıptır.
 
-**Sırada:** telefonda 376 kurulu. Birkaç dakika gezersen artık gerçek bir taban ölçüsü
-alabilirim — ve o ölçü yeşilse altı efektin kapısı bu kez gerçekten açılır.
+**Ölçtüm bile — ve sonuç şu:** telefona 376'nın gerçek sürümünü kurdum, kendi kendine
+ölçtü. Kapının iki şartı vardı; **takılma şartı artık TUTUYOR** (3,7 — sınır 5). Aynı
+telefonda bir önceki sürüm eski aletle 121 yazıyordu. Yani aylardır efektleri kapatan
+şart, yalan söyleyen şartmış.
+
+**Ama ikinci şart tutmuyor:** kare hızı 93, sınır 110. Üstelik bunu oyun **hiçbir şey
+yapmazken**, ana ekranda boş dururken ölçtüm. Yani gerçek engel artık adıyla ortada:
+ekranda hiçbir şey olmadan bile telefon tam hızda çalışmıyor. Sıradaki iş bu ve bu kez
+nereye bakacağımı biliyorum — alet artık takılmanın hangi ekranda olduğunu da söylüyor.
+
+**Senden tek şey:** telefonda FPS sayacı açıkken birkaç dakika gerçekten OYNA (bir zincir,
+bir gezinti, bir kaydırma, bir de yeni GÜN DEFTERİ'ne gir). Benim ölçtüğüm tek pencere
+boştaydı; oynanan bir seans olmadan "taban" demek dürüst olmaz.
 
 ## 2026-09-11 18:15 — çözüldü: ikisi bende, biri sende
 
