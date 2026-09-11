@@ -1,0 +1,50 @@
+ÇIPLAK ZİNCİR ÇENTİĞİ — mutasyon karnesi 2026-09-11T23:33:24Z
+nöbet: tests/lfa/ciplak-zincir.test.ts  ·  koşum: npm run test:izole (geçici DB, bitince silinir)
+
+M0       Tests:       12 passed, 12 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban yeşil olmalı
+
+M1       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y2 — kuşanılı açılan zincir hak etmemeli
+        dosya: lfa.ciplak-zincir.ts (değişti)
+        kırılan: 🔴 Y2 KUŞANILI açılan zincir, sonunda çıplak kalsa bile ETMEZ
+
+M2       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — ortada kuşanan zincir kirlenmeli
+        dosya: lfa.ciplak-zincir.ts (değişti)
+        kırılan: 🔴 Y3 ORTADA bir kez kuşanan zincir ETMEZ — kirlenen temizlenmez
+
+M3       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y4b — eşitlikte zincir SÜRER, kir silinmez
+        dosya: lfa.ciplak-zincir.ts (değişti)
+        kırılan: 🔴 Y4b COMBO YERİNDE DURUNCA zincir SÜRER — kir silinmez
+
+M4       Tests:       2 failed, 10 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y5 — tanıklık yoksa çentik yok
+        dosya: lfa.ciplak-zincir.ts (değişti)
+        kırılan: 🔴 Y5 TANIKLIK YOKSA çentik YOK — bilmiyorum ≠ evet | 🔴 Y6 OKUNAMAYAN combo tanıklığı DÜŞÜRÜR, uydurmaz
+
+M5       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — kuşanım gerçeği sorgudan doğmalı
+        dosya: lfa.service.ts (değişti)
+        kırılan: 🔴 Y8 KABLOLAMA CANLI: tanık tap yolunda, çentik TEMİZ KOŞU kolunda
+
+M6       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — tanık tap yolunda çağrılmalı
+        dosya: lfa.socket.ts (değişti)
+        kırılan: 🔴 Y8 KABLOLAMA CANLI: tanık tap yolunda, çentik TEMİZ KOŞU kolunda
+
+M7       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — çentik gerçekten yazılmalı
+        dosya: lfa.socket.ts (değişti)
+        kırılan: 🔴 Y8 KABLOLAMA CANLI: tanık tap yolunda, çentik TEMİZ KOŞU kolunda
+
+M8       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y9 — yemin beyan edilemez
+        dosya: user-record.service.ts (değişti)
+        kırılan: 🔴 Y9 YEMİN BEYAN EDİLEMEZ: `client` yazımı REDDEDİLİR
+
+KONTROL  Tests:       12 passed, 12 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonlar geri alındı, ağaç temiz
+
+SONUÇ: 8/8 mutasyon kendi yasasını kırdı.

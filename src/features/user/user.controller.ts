@@ -32,7 +32,12 @@ import {
   showcaseSlotsFor,
 } from './cosmetic-purchase.service';
 import logger from '../../core/config/logger';
-import { rekorlariOku, yuksekSuIsaretiYaz, gecerliRekorAnahtari } from './user-record.service';
+import {
+  rekorlariOku,
+  yuksekSuIsaretiYaz,
+  gecerliRekorAnahtari,
+  sunucuMuhurluMu,
+} from './user-record.service';
 
 /** Kimliği doğrulanmış kullanıcıyı oluşturur. */
 export async function createUserHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -395,14 +400,25 @@ export async function seedMyRecordsHandler(
     if (!tokenUser) throw new HttpError(401, 'Unauthorized');
     const gelen = (req.body ?? {}) as Record<string, unknown>;
     const yazilan: Record<string, string> = {};
+    const reddedilen: string[] = [];
     for (const [anahtar, deger] of Object.entries(gelen)) {
       if (!gecerliRekorAnahtari(anahtar)) continue;      // kapalı küme
       if (typeof deger !== 'string') continue;
+      // 🔴 MÜHÜRLÜ ANAHTAR İSTEMCİDEN GELMEZ. Yazım fonksiyonu da reddediyor
+      //    (asıl kapı orada); burada ÖNCEDEN elenmesinin sebebi tek bir
+      //    mühürlü anahtarın atılan bir hatayla TÜM tohumlamayı düşürmesini
+      //    engellemek — meşru rekorlar bir yemin denemesi yüzünden kaybolmaz.
+      //    Ve deneme SESSİZ kalmaz: reddedilenler cevapta adıyla döner.
+      if (sunucuMuhurluMu(anahtar)) {
+        reddedilen.push(anahtar);
+        logger.warn('rekor.muhurlu_anahtar_istemciden', { userId: tokenUser.uid, anahtar });
+        continue;
+      }
       const sonuc = await yuksekSuIsaretiYaz(tokenUser.uid, anahtar, deger, 'client');
       if (sonuc) yazilan[anahtar] = sonuc;
     }
     const records = await rekorlariOku(tokenUser.uid);
-    res.status(200).json({ records, yazilan });
+    res.status(200).json({ records, yazilan, reddedilen });
   } catch (error) {
     next(error);
   }

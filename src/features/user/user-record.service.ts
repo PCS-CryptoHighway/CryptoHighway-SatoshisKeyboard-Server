@@ -50,11 +50,49 @@ export const REKOR_ANAHTARLARI = [
    */
   'ceremony.firstFall',
   'ceremony.firstEdge',
+  /**
+   * ÇIPLAK ZİNCİR (BARE CHAIN) — Omegatsu eşiğine HİÇBİR ŞEY KUŞANMADAN
+   * ulaşıldı. Değer 0→1 ve geri dönmez; `GREATEST` zaten bunu garanti eder.
+   *
+   * ⚠ Bu bir ÖDÜL DEĞİL BİR KAYITTIR. Çentik hiçbir P1X, Gold, item, sıra ya
+   *   da çarpan üretmez — para etiği gereği zorluk satılamadığı gibi zorluk
+   *   ÖDÜLLENDİRİLMEZ de; yalnız kimin yaptığı yazılır.
+   *
+   * ⚠ KAYNAK DAİMA `server`: koşu boyunca kuşanımın boş kaldığını sunucu
+   *   kendi gördüğünden okur (`lfa.ciplak-zincir.ts` tanığı). İstemci beyanı
+   *   YOKTUR — beyan edilseydi yemin bir onay kutusuna dönerdi.
+   *
+   * ⚠ BAYRAKLI KOŞU YAZAMAZ: çentik `isFlagged` dalının DIŞINDA, temiz koşu
+   *   kolunda yazılır (sıralama yazımıyla aynı kapı).
+   */
+  'vow.bareChain',
 ] as const;
 
 export type RekorAnahtari = (typeof REKOR_ANAHTARLARI)[number];
 
 export type RekorKaynagi = 'server' | 'client';
+
+/**
+ * SUNUCU MÜHÜRLÜ ANAHTARLAR — yalnız `source='server'` yazabilir.
+ *
+ * 🔴 NEDEN VAR: `POST /users/me/records/seed` ucu 20.46'da BİLEREK istemciye
+ *   açıldı; gerekçesi künyede yazılı ve hâlâ geçerli — defter ekonomi üretmez
+ *   ve alternatif mevcut her oyuncunun geçmişini silmekti. Ama o gerekçe
+ *   ÖLÇÜLEN rekorlar (zirve combo, en iyi skor) içindir.
+ *
+ *   `vow.bareChain` bir ölçüm değil bir YEMİNDİR ve yeminin tek kanıtı
+ *   sunucunun koşu boyunca gördüğüdür ("Nothing to declare"). İstemciye açık
+ *   bırakılsaydı çentik bir `UserDefaults` satırı yazarak alınabilirdi: zorluk
+ *   beyanla kazanılmış olurdu, yaşanarak değil.
+ *
+ * ⚠ Kapı BURADA, yazım fonksiyonunun İÇİNDE — uçta değil. Uca konsaydı ikinci
+ *   bir çağrı yeri açıldığı gün sessizce delinirdi.
+ */
+export const SUNUCU_MUHURLU: readonly RekorAnahtari[] = ['vow.bareChain'] as const;
+
+export function sunucuMuhurluMu(k: string): boolean {
+  return (SUNUCU_MUHURLU as readonly string[]).includes(k);
+}
 
 /** Yalnız negatif olmayan TAM SAYI dizesi (combo 51 milyarı aşabilir → BigInt). */
 const TAMSAYI = /^\d{1,38}$/;
@@ -81,6 +119,10 @@ export async function yuksekSuIsaretiYaz(
   }
   if (!TAMSAYI.test(value)) {
     throw new Error('REKOR_DEGERI_GECERSIZ');
+  }
+  // Mühürlü anahtara istemci yazamaz — yemin beyan edilmez, görülür.
+  if (source !== 'server' && sunucuMuhurluMu(key)) {
+    throw new Error(`REKOR_ANAHTARI_SUNUCU_MUHURLU: ${key}`);
   }
   if (value === '0') return null; // sıfır bir rekor değildir
 

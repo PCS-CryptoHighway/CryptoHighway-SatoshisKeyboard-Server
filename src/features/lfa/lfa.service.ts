@@ -80,6 +80,23 @@ interface EquippedItemEffects {
     /// Omegatsu phase multiplier'a eklenir (base 10 → 10+N). Stack'ler
     /// (multi-slot) defensive olarak += ile toplanır.
     phaseMultiplierBonus: number;
+    /**
+     * ÇIPLAK ZİNCİR TANIĞI — üç LFA slotu BOŞ **ve** rozet pasifi YOK.
+     *
+     * ⚠ BU ALAN BİR MEKANİK DEĞİL BİR GÖZLEMDİR. Hiçbir çarpan, hiçbir eşik,
+     *   hiçbir düşüş/kademe/sıralama hesabı onu OKUMAZ — LFA mekaniği DONUK ve
+     *   öyle kalıyor. Tek tüketicisi `lfa.ciplak-zincir.ts` tanığıdır ve o da
+     *   yalnız bir REKOR yazar (ödül değil, kayıt).
+     *
+     * ⚠ NEDEN EFEKT SAYILARINDAN TÜRETİLMİYOR: sıfır efektli bir kuşanım
+     *   (level 0 item) bütün çarpanları 0 bırakır ama kuşanım BOŞ DEĞİLDİR.
+     *   "Etkisi yok" ile "yok" aynı şey değildir; bu yüzden alan sorgunun
+     *   KENDİSİNDEN doğar (satır sayısı + rozet), efektlerden değil.
+     *
+     * ⚠ HATA DALINDA `false` KALIR: sorgu düşerse çentik BASILMAZ. Aracın
+     *   başarısızlığı başarısıyla aynı şekle sahip olamaz.
+     */
+    ciplak: boolean;
     /// ULTIMATE_MASTER — Ultimate ödülüne uygulanan P1X bonusu, YÜZDE olarak.
     /// (Reader kararı 2026-08-22: "işlensin, gösterimden kalkmasın".)
     p1xBonusPercent: number;
@@ -94,6 +111,8 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
         fireStackLimit: 0,
         phaseMultiplierBonus: 0,
         p1xBonusPercent: 0,
+        // Varsayılan KAPALI: aşağıdaki sorgu düşerse (catch) çentik doğmaz.
+        ciplak: false,
     };
 
     try {
@@ -121,6 +140,10 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
                 applyItemEffect(effects, badge.selectedPassive, badge.paragon);
             }
         }
+
+        // ÇIPLAK: hiçbir slot dolu DEĞİL ve rozet pasifi YOK. İki sorgu da
+        // yukarıda zaten koşmuştu — ek DB turu yok, aynı 30 sn önbelleğe biner.
+        effects.ciplak = equipped.length === 0 && !badge?.selectedPassive;
     } catch (err) {
         logger.error(`Failed to fetch equipped item effects for ${userId}`, err);
     }
@@ -168,6 +191,21 @@ async function getEquippedItemEffectsCached(userId: string): Promise<EquippedIte
  */
 export function invalidateEquippedEffectsCache(userId: string) {
     equippedEffectsCache.delete(userId);
+}
+
+/**
+ * Kuşanım şu AN boş mu — ÇIPLAK ZİNCİR tanığının tek girdisi.
+ *
+ * Aynı 30 sn'lik önbellekten okur; önbellek `equip`/`unequip`/rozet
+ * değişiminde ZATEN geçersizleniyor (`user.item.service.ts` ·
+ * `badge.service.ts`), yani "bayat çıplak" okuması yapısal olarak imkânsız:
+ * kuşanan oyuncu bir sonraki tap'te kuşanılı görünür.
+ *
+ * ⚠ Bu fonksiyon hiçbir mekaniği beslemez; yalnız bir kaydın koşulunu söyler.
+ */
+export async function kusanimCiplakMi(userId: string): Promise<boolean> {
+    const effects = await getEquippedItemEffectsCached(userId);
+    return effects.ciplak;
 }
 
 /** Tek bir item'ın efektini effects struct'ına uygular */

@@ -1,4 +1,5 @@
-import { LFAService, formatHugeNumber } from './lfa.service';
+import { LFAService, formatHugeNumber, kusanimCiplakMi } from './lfa.service';
+import { ciplakMiKapandi, tanigiSil, zinciriTanikla } from './lfa.ciplak-zincir';
 import { LFActionPayloadSchema } from './lfa.types';
 import { getLFAState } from './lfa.redis';
 import { FLAG_SEBEP_KEY, sebepKodunuCoz, type FlagSebepKodu } from './lfa.flag-sebep';
@@ -16,6 +17,7 @@ import { tickSeasonXp } from '../season/season.service';
 import { tickEventScore } from '../events/events.service';
 import { tickOrderContribution, recordOrderFeedEvent } from '../orders/orders.service';
 import { tickTme } from '../tme/tme.service';
+import { yuksekSuIsaretiYaz } from '../user/user-record.service';
 
 const PENDING_DROP_KEY = (userId: string) => `lfa:pending_drop:${userId}`;
 
@@ -74,6 +76,24 @@ export const handleLFAAction = async (
             type: 'lfa:state_update',
             payload: response
         });
+        // ÇIPLAK ZİNCİR TANIĞI — yemin zincirin TAMAMI için verilir, o yüzden
+        // her tap görülür. `kusanimCiplakMi` kuşanım önbelleğinden okur (30 sn,
+        // equip/unequip/rozet değişiminde zaten geçersizleniyor) — ek DB turu
+        // yok. Tanık hiçbir çarpanı beslemez; LFA mekaniği DONUK kalır.
+        //
+        // ⚠ DÜŞERSE SESSİZ DEĞİL: tanıklık kurulamazsa kapı KAPALI tarafa
+        //   düşer (çentik yazılmaz) ve sebep loglanır. Bir kayıt kaybetmek,
+        //   olmayan bir kayıt uydurmaktan iyidir.
+        try {
+            zinciriTanikla(userId, response.rawCombo, await kusanimCiplakMi(userId));
+        } catch (err) {
+            tanigiSil(userId);
+            logger.warn('vow.bareChain.tanik_dustu', {
+                userId,
+                error: String((err as Error)?.message ?? err),
+            });
+        }
+
         logger.info('lfa.tap.out', {
             userId,
             action: parsedAction.action,
@@ -208,6 +228,31 @@ export const handleLFAAction = async (
                             // girmez, yani hileli koşu rekor yazamaz.
                             peakCombo: finalState.peak_combo ?? '0',
                         });
+
+                        // ÇIPLAK ZİNCİR ÇENTİĞİ — eşiğe hiçbir şey kuşanmadan
+                        // ulaşıldıysa. Bilerek BU dalda (temiz koşu kolu):
+                        // bayraklı koşu sıralamaya yazamadığı gibi yemine de
+                        // yazamaz. Çentik ödül üretmez, yalnız kaydeder.
+                        if (ciplakMiKapandi(userId)) {
+                            try {
+                                await yuksekSuIsaretiYaz(userId, 'vow.bareChain', '1', 'server');
+                                logger.info('vow.bareChain.centik', {
+                                    userId,
+                                    peakCombo: finalState.peak_combo ?? '0',
+                                });
+                            } catch (err) {
+                                // Çentik düşerse koşu sonu AKIŞI DURMAZ — ama
+                                // düşüş SAYILIR: sessiz yutulan bir yazım,
+                                // yazılmış sanılan bir yazımdır.
+                                logger.error('vow.bareChain.centik_dustu', {
+                                    userId,
+                                    error: String((err as Error)?.message ?? err),
+                                });
+                            }
+                        }
+                        // Zincir kapandı: tanıklık her hâlükârda düşer ki
+                        // sıradaki zincir sıfırdan kurulsun.
+                        tanigiSil(userId);
 
                         // Streak tetikleyicisi: günde en az 1 kez biyolojik LFA leaderboard katkısı
                         // = 1 streak. recordActivity idempotent (aynı gün tekrar çağırılırsa noop),
