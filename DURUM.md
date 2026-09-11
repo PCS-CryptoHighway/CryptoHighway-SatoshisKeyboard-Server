@@ -602,6 +602,29 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
 - **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
   sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
 
+### ①at 🟢 ÇÖZÜLDÜ — sessiz kayıp kapandı · çalışan kapı görünür oldu (2026-09-11 18:15)
+
+Üç parçadan ikisi çözüldü; üçüncüsü adreslendi. Hangisinin hangisi olduğunu karıştırmıyorum.
+
+**1. Sessiz kayıp kapandı.** Giriş adımları yalnız "başladı" ve "başardı" diyebiliyordu; iptal
+ve hata için bir sonuç yoktu, yani başarısız her giriş ölçümden sessizce düşüyordu. Çözümü
+sekiz ayrı yere serpiştirmedim, **boğaz noktasını** kapattım: her gerçek hata zaten tek bir
+fonksiyondan geçiyor, sonuç oraya yazıldı. Serpiştirilen bir çözüm unutulabilir, boğaz
+unutulamaz. Yeni nöbet, yarın açılacak bir giriş yolu sonucunu yazmayı unutursa bağırır.
+
+**2. Çalışan kapı görünür oldu.** Giriş ekranının üç eyleminden ikisi kırıkken, çalışan tek
+kapı ekranın en sönük öğesiydi: yüzde 55 opaklıkta 13 puntoluk altı çizili yazı. Sönüklük
+kasıtlıydı ve bugünkü ölçümde anlamını yitirdi. **Hiyerarşiyi devirmedim:** üçüncü eylem
+butona çevrilmedi, sıra değişmedi, çünkü o karar gerekçeli ve ölçümsüz devrilmez. Değişen
+yalnız okunabilirlik.
+
+**3. Sağlayıcılar hâlâ kırık ve bunu gizlemiyorum.** Bu iki düzeltme kusuru **ölçülebilir**
+yaptı, **onarmadı**. Onarım Apple portalında ve Firebase konsolunda; runbook 0p'ye tıklama
+tıklama yazıldı, doğrulama komutuyla birlikte.
+
+**Kendi körlüğüm:** nöbetin vakum eşiğini yanlış birime koydum. Sekiz giriş fonksiyonu ölçmüştüm
+ama nöbet dosya sayıyordu ve M0 kırmızı yandı. Eşik doğru birime taşındı.
+
 ### ①ar 🔴 GİRİŞ KAPISI GERÇEK OYUNCUDA KAPALI — günün en büyük para bulgusu (2026-09-11 17:30)
 
 Aktivasyon hunisini canlı telemetriden ölçtüm. Sıra şöyle daraldı:

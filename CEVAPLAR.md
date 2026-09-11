@@ -1,5 +1,24 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-11 18:15 — çözüldü: ikisi bende, biri sende
+
+**"Bunları çöz" dedin. Üç parçadan ikisini çözdüm, üçüncüsünü adresledim.**
+
+**Bende olan birinci:** başarısız girişler ölçümden sessizce düşüyordu. Artık düşmüyor. Bunu
+sekiz ayrı yere yama atarak değil, hepsinin geçtiği tek boğazı kapatarak yaptım — yamalar
+unutulur, boğaz unutulmaz. Üstüne bir nöbet koydum: yarın yeni bir giriş yolu açılır ve sonucu
+yazılmazsa bağıracak.
+
+**Bende olan ikinci:** senin ekranında üç kapı var, ikisi kırık, üçüncüsü çalışıyor ve
+çalışan o kapı ekranın en sönük yazısıydı. Artık okunuyor. Yerini ve biçimini değiştirmedim,
+çünkü o düzenin yazılı bir gerekçesi var ve ölçüm olmadan onu devirmem doğru olmazdı. Sadece
+gizli olmaktan çıkardım.
+
+**Sende olan:** sağlayıcıların kendisi. Bu iki iş kusuru görünür yaptı, onarmadı ve bunu
+saklamıyorum. Apple portalında "Sign in with Apple" kutusu ve dağıtım profili, Firebase'de
+Google istemcisinin paket adı. Runbook'ta 0p bölümüne tıklama tıklama yazdım. Yaptıktan sonra
+bana söyle, yeni yapı çıkınca ölçer sayıyı veririm — iddia etmem, ölçerim.
+
 ## 2026-09-11 17:30 — dönüşüm: giriş kapısı gerçek oyuncuda KAPALI
 
 Dönüşüme geçtim ve deliği buldum. Sıkı dur.
