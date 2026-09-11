@@ -1,0 +1,8 @@
+M0 (temiz)                                  exit=0  fail=0 pass=6 total=6
+✅ MK1 · ödeme kümesi TERS türetilir                exit=1 (beklenen ≠0) fail=4 pass=2 total=6
+✅ MK2 · splitKapisi ödeme kontrolünü atlar         exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ MK3 · kanal yoksa FAIL-OPEN                      exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ MK4 · yaldız/kuşanılı sırası ters                exit=1 (beklenen ≠0) fail=1 pass=5 total=6
+✅ KONTROL · ödeme kanallarını anan YORUM           exit=0 (beklenen 0) fail=0 pass=6 total=6
+
+GERİ → M0 exit=0 · dosya bire bir: True
