@@ -76,6 +76,74 @@ gelmezse ya da bir engel bildirilirse hızlandırma o zaman gündeme gelir.
 
 ---
 
+## 0p · 🔴 **AÇIK — GOOGLE/APPLE GİRİŞİ GERÇEK OYUNCUDA ÇALIŞMIYOR** (2026-09-11)
+
+### NE
+Oyunu ilk kez açan her üç kişiden biri oyuna hiç varamıyor ve duvar tek yerde:
+**Google ve Apple ile giriş 30 günde 129 denemede 0 kez başardı.**
+
+### NİYE SENDE
+Kusur kodda değil DAĞITIMDA. Projeyi ölçtüm ve temiz: yetki dosyası hem Debug
+hem Release'e aynı bağlı, takım kimliği aynı, Google istemci kimliği ile ters
+URL şeması Info.plist'te birbirini tutuyor, tek `GoogleService-Info.plist` var.
+Fark Apple'ın yeniden imzaladığı tarafta ve oraya girmek **Apple hesabında el**
+ister. Üç soruluk yetki testinin birincisi: EVET → READER-EL.
+
+### BENDEN NE GEÇTİ — ölçüm zinciri (hepsi canlı telemetriden)
+| Ölçüm | Sonuç |
+|---|---|
+| İlk açılış hunisi | 89 yeni oyuncu · **28'i oyuna varamadı (%31,5)** |
+| Varamayanın son adımı | 18'i giriş adımında asılı; içinde MİSAFİR yolu da var |
+| `oauth` | **129 enter · 0 ok · 121 hata** |
+| `firebase_signin` | 87 enter · 11 ok · 77 hata (hepsi yanlış kimlik) |
+| Kontrol: `get_auth_user` | 806 · 799 ok → **ağ ve Firebase sağlam** |
+| Kontrol: misafir girişi | 60 · 55 ok → **çalışan kapı var** |
+| Gürültü ayrımı | 441 satırın **432'si GERÇEK cihaz** (simülatör 4 · debug 5) |
+| Cihaz yayılımı | **36 ayrı telefon · hepsinde sıfır başarı** |
+| Başaran tek cihaz | `F439BC0A` — ve o **DEBUG yapısı** (4 denemede 3 başarı) |
+| Hata kodları | `gid.-1` ve `apple.1000` → ikisi de SDK'ların **"bilinmeyen"** kodu |
+
+⚠ Gelen kodlar **iptal kodu DEĞİL** (Google iptali -5, Apple iptali 1001 ve
+ikisi de hiç görünmüyor). Yani oyuncu vazgeçmiyor, giriş düşüyor.
+
+### ADIM ADIM
+**A · Apple tarafı (Sign in with Apple)**
+1. **developer.apple.com** → Account → **Certificates, Identifiers & Profiles**
+2. **Identifiers** → `com.pcs.cryptohighway` → **Capabilities** listesinde
+   **Sign in with Apple** kutusu İŞARETLİ mi? Değilse işaretle → Save.
+3. Aynı sayfada **Edit** → "Enable as a primary App ID" seçili olmalı.
+4. **Profiles** → App Store dağıtım profilini bul → **Edit** → **Generate**
+   (yetki değiştiyse profil YENİDEN üretilmeli, eskisi eksik kalır).
+5. Xcode → Settings → Accounts → **Download Manual Profiles**.
+
+**B · Google tarafı**
+1. **console.firebase.google.com** → CryptoHighway → ⚙ **Project settings**
+2. **Your apps** → iOS uygulaması → **Bundle ID** `com.pcs.cryptohighway` mi?
+3. Aynı sayfadan **GoogleService-Info.plist** dosyasını indir ve bana ver —
+   depodaki kopyayla karşılaştırayım (`REVERSED_CLIENT_ID` eşleşmeli).
+4. **Authentication → Sign-in method** → **Google** ve **Apple** sağlayıcıları
+   **Enabled** mı? Apple için Services ID + Team ID + Key ID + `.p8` anahtarı
+   dolu mu?
+
+### DOĞRULAMA
+Yeni bir TestFlight yapısı çıktıktan sonra ben şu komutu koşarım ve sayıyı
+sana söylerim — iddia etmem, ÖLÇERİM:
+```
+tools/prod-yaz/giris-ham-sayim.js   → `oauth` satırında `ok` > 0 görülmeli
+```
+
+### BANA NE SÖYLE
+"Apple'da kutu işaretliydi/değildi", "profil yeniden üretildi", "Firebase'de
+sağlayıcılar açıktı/kapalıydı". Ekran görüntüsü yeter, sayı yazmana gerek yok.
+
+### ⚠ BU ARADA — bugün ölçülebilir oldu, ONARILMADI
+`1a9e76cd` ile giriş adımlarının **sonucu** artık yazılıyor (iptal ve hata için
+sonuç YOKTU, başarısız her giriş huniden sessizce düşüyordu). Bu commit kusuru
+**görünür** yaptı; sağlayıcıların kendisi hâlâ kırık. Bir sonraki TestFlight
+yapısından sonra iptal ile arıza AYRI sayılacak.
+
+---
+
 ## 0g · 🔴 **AÇIK — ETKİNLİK DEVRİNİ AÇMA KARARI** (2026-09-10)
 
 ### NE
