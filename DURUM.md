@@ -586,6 +586,22 @@ Oyuncunun kapattığı titreşim 21 çağrı yerinde yine çalıyordu (9 dosya; 
   üç hafta-sonu kopyası saatlik **:50** işinde doğacak. Kapanış: gelecek 3 SCHEDULED + `dogan: 3` logu (doğrulanacak).
 - Hükümler: `motor:mission-sinyal-korpusu` YAPILDI · `indeks:9.4` ACIK (:50 bekliyor) · T25 HUKUM-DEFTERI'ye işlendi.
 
+### ①ak 🟢 T25 · PARKLAR AÇILDI — ALET + KAPI (2026-09-11 10:45)
+- **17.3 · TAKILMANIN ADRESİ (görsel kademelerin kilidi):** `perf_sample` artık her takılmayı OLDUĞU ANDAKİ yüzeye
+  yazıyor (`hitchNerede: "yüzey=ms/adet·…"`, en ağır üç); sıcak yolda iş yok, pencere sıfırlanıyor, boş pencere "yok"
+  diyor. Nöbet Y1-Y5 + mutasyon MH1-MH5. Sunucu okuyucusu adresleri topluyor ve "alan yok" ile "adres yok"u ayırıyor.
+  **Kapanış:** 365 telefonda + HUD açık bir seans → adres tablosu.
+- **21.6 · KÜLÜN KAYNAĞI (çürüyen üretimin 1. kusuru):** SPLIT artık KAPSAMLI AÇIK — kül yalnız hiçbir ödeme rayının
+  ulaşamadığı parçadan doğar (`kul-kaynagi.ts#splitKapisi`, ödeme kümesi kanal defterinden TÜRETİLİR, fails-closed).
+  Nöbet 6/6 + mutasyon MK1-MK4; içerik iki depoda hizalı (park cümlesi → kapsam cümlesi, üreteçte yeni konvansiyon;
+  "hiçbir şey ölü değil" iddiası NOT_REFINEABLE gerçeğiyle daraltıldı). **Kalan:** sink hâlâ terminal iz — "ara madde"
+  iddiası içerikten çıkarıldı, yakıt kararı ayrı ve ölçümle.
+- **Nöbet keşfi düzeltildi (dördüncü ısırış):** `tools/nobetler.sh` deseni bir YORUMDA gördüğü için iki mutasyon
+  koşusunu "nöbet sandı" ve pre-push'u kırdı; keşif artık `#` öncesini okur. iOS push, F21 ajanlarının yarım
+  üretimleri (16 kırmızı nöbet) bitene kadar BEKLİYOR — commit'ler yerelde, kayıp yok.
+- **0g:** anahtar canlı ve süreçler tazelendi; :50 işi henüz yeni satır doğurmadı (10:44 ölçümü: gelecek 0) — bir
+  sonraki turda yeniden bakılır, `indeks:9.4` ACIK kalır.
+
 ### ② DEVRALINAN — dürüst durum
 K2 PARK jetonu (`build_borcu_guard`): tasarım hazır, git-geçmişli mutasyon kanıtı ister — **AÇIK**. K3 kota okuması: Apple
 limiti hiç ÖLÇÜLMEDİ (teslim-log'da 90382 yok; bugün 3 yükleme) — tahminle kapı yazılmaz; `testflight.sh`e ölçüm kancası
