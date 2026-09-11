@@ -16,7 +16,7 @@
  *  YASA-4  SON KOPYA YAKILMAZ         satır ölürse gildedAt/masteryCount ölür
  *  YASA-5  İLAN EDİLMİŞ SABİT TABLO   tam · toplam · kesin artan · zar dili yok
  *  YASA-6  SAHTE ACİLİYET YOK         geri sayım/son şans/kota + sakinleştirme
- *  YASA-7  MUAFİYET TİPE YAZILIR      kod listesi YASAK
+ *  YASA-7  MUAFİYET TİPE YAZILIR      kod listesi YASAK · havuzda UYGULANIR (rol)
  *  YASA-8  PARK SEBEPSİZ OLMAZ        kapalı kapı gerekçesini YAZILI taşır
  *
  * ⚠ VARLIK SORGUSU KÖRDÜR ([[feedback_varlik_sorgusu_kordur]]): YASA-1
@@ -325,15 +325,36 @@ describe('KÜL RAFI NÖBETİ', () => {
     it('muafiyet yöntemi TİP, kod listesi YOK', () => {
       expect(MUAFIYET.yontem).toBe('TIP');
       expect(MUAFIYET.kodListesi).toBeNull();
-      expect(MUAFIYET.tipAlani).toMatch(/^metadata\./);
+      expect(MUAFIYET.tipAlani).toBe('itemCode.onek');
     });
 
-    it('muafiyetin gerekçesi canlı: kimlik hattı BUGÜN düşüş havuzunda', () => {
-      const seed = yorumsuz(oku('scripts/seed-bushido-line.ts'));
-      // kimlik parçaları consumable:false → resolveTieredDrop filtresine uyuyor
-      expect(seed).toMatch(/consumable:\s*false/);
-      const drop = yorumsuz(oku('src/features/lfa/lfa.drop.ts'));
+    it('tipin kaynağı CANLI: saf modül ≥3 önek verir ve doktrin sözlüğünü kapsar', () => {
+      const mod = yorumsuz(oku(MUAFIYET.tipKaynagi));
+      const m = mod.match(
+        new RegExp(`export const ${MUAFIYET.tipSembolu}\\s*=\\s*\\[([^\\]]*)\\]`),
+      );
+      expect(m).not.toBeNull();
+      const onekler = [...(m as RegExpMatchArray)[1].matchAll(/'([A-Z_]+)'/g)].map((x) => x[1]);
+      expect(onekler.length).toBeGreaterThanOrEqual(3);
+      for (const o of ['BUSHIDO_', 'TEMPEST_', 'TETSU_']) expect(onekler).toContain(o);
+    });
+
+    it('muafiyet havuzda UYGULANIYOR: kademeliDropHavuzu relik DIŞLAR (③ kapandı — 0j R2)', () => {
+      // 2026-09-10'da bu test "kimlik hattı BUGÜN havuzda" diyor ve yalnız
+      // `consumable: false` VARLIĞINA bakıyordu — dışlama indikten sonra da
+      // yeşil kalırdı (varlık sorgusu kördür). Artık ROL sorulur: seçici gövdesi
+      // RELIK_DISLAMA'yı taşıyor mu, RELIK_DISLAMA önek modülünden mi türüyor.
+      const drop = yorumsuz(oku(MUAFIYET.uygulamaDosyasi));
       expect(drop).toMatch(/consumable:\s*false/);
+      const bas = drop.indexOf(`function ${MUAFIYET.uygulamaSembolu}`);
+      expect(bas).toBeGreaterThan(-1);
+      // Gövde = fonksiyonun sütun-0 kapanışına kadar (ilk `}` `notIn: {…}`ü kapatır, seçiciyi değil).
+      const govde = drop.slice(bas, drop.indexOf('\n}', bas) + 2);
+      expect(govde).toMatch(/findMany/);
+      expect(govde).toMatch(/NOT:\s*RELIK_DISLAMA/);
+      expect(drop).toMatch(
+        new RegExp(`RELIK_DISLAMA\\s*=\\s*${MUAFIYET.tipSembolu}\\.map\\([^)]*startsWith`),
+      );
     });
   });
 

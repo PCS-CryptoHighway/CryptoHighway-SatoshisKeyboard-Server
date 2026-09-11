@@ -16,7 +16,8 @@ cp "$HEDEF" "$YEDEK" || exit 1
 
 kos() { # $1=ad $2=beklenen(KIRMIZI|YESIL) $3=kural
   local ham kod cikti
-  ham=$(cd "$KOK" && npx jest "$NOBET" 2>&1)
+  # ⚠ Ajan/paralel koşumda test YALNIZ izole betikle (CLAUDE.md güvenlik çiti).
+  ham=$(cd "$KOK" && bash scripts/test-izole.sh "$NOBET" 2>&1)
   kod=$?
   cikti=$(printf '%s' "$ham" | sed -E 's/'$'\x1b''\[[0-9;]*m//g')
   local sonuc="YESIL"; [ $kod -ne 0 ] && sonuc="KIRMIZI"
@@ -57,8 +58,20 @@ perl -0pi -e "s/tanimSembolu: 'resolveTieredDrop',/tanimSembolu: 'resolveAshDrop
 kos "M6" "KIRMIZI" "YASA-1 kanal CANLI olmali (tanim rolu)"
 
 # ── M7 — YASA-2: nakit komşusu kapı (SACRIFICE, Gold harcar) ALTIN giydi
-perl -0pi -e "s/    ucretliKaynakHarcar: true,\n    token: 'textSecondary',/    ucretliKaynakHarcar: true,\n    token: 'brandGold',/" "$HEDEF"
+perl -0pi -e "s/    ucretliKaynakHarcar: true,\n    token: 'colorTextMutedDark2',/    ucretliKaynakHarcar: true,\n    token: 'brandGold',/" "$HEDEF"
 kos "M7" "KIRMIZI" "YASA-2 ucretli kapi altin giyemez"
+
+# ── M8 — YASA-7: muafiyetin tip kaynağı önek modülü olmayan bir dosyaya çevrildi
+perl -0pi -e "s#tipKaynagi: 'src/features/lfa/relik-onekleri.ts',#tipKaynagi: 'src/features/lfa/lfa.config.ts',#" "$HEDEF"
+kos "M8" "KIRMIZI" "YASA-7 tip kaynagi CANLI (onek modulu)"
+
+# ── M9 — YASA-7: eski ölü alan geri geldi (metadata.line — hiçbir tohum yazmıyor)
+perl -0pi -e "s/tipAlani: 'itemCode.onek',/tipAlani: 'metadata.line',/" "$HEDEF"
+kos "M9" "KIRMIZI" "YASA-7 tip alani olu bildirim olamaz"
+
+# ── M10 — YASA-7: uygulama sembolü havuz seçicisi DEĞİL (rol sorgusu boşa düşer)
+perl -0pi -e "s/uygulamaSembolu: 'kademeliDropHavuzu',/uygulamaSembolu: 'resolveBasicDrop',/" "$HEDEF"
+kos "M10" "KIRMIZI" "YASA-7 muafiyet havuzda UYGULANIR (rol)"
 
 # ── KONTROL — zararsız metin değişikliği: nöbet YEŞİL KALMALI
 # (yoksa nöbet "her düzenleme kırmızı" makinesidir, kural nöbeti değil)

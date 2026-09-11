@@ -14,11 +14,12 @@
  *
  * ═══ KANAL — LFA DROP (CANLI, BAYRAKSIZ) ═══════════════════════════════════
  * Mükerrer kopya TAM OLARAK burada doğuyor:
- *   src/features/lfa/lfa.drop.ts → `resolveTieredDrop` (tanım :143, çağrı :89)
+ *   src/features/lfa/lfa.drop.ts → `resolveTieredDrop` (tanım) · havuz `kademeliDropHavuzu`
+ *   (TEK KAYNAK; 0j R2 ile doktrin reliklerini DIŞLAR — bkz. §8)
  *   → `prisma.userItem.upsert({ update: { quantity: { increment: 1 } } })`
  *   Aynı item + aynı seviye ikinci kez düşerse YENİ SATIR DEĞİL `quantity`
  *   artışı olur. "Fazla kopya" o increment'tir.
- *   Çağrı zinciri: lfa.socket.ts:241 `resolveDrop(userId, dropTier)` —
+ *   Çağrı zinciri: lfa.socket.ts `resolveDrop(userId, dropTier)` —
  *   `isOmegatsuTriggered` bloğunun içinde, ETRAFINDA HİÇBİR FLAG YOK.
  *
  * ═══ BU BİLDİRİM BRIEF'TEN NEREDE AYRILIYOR (ve NİYE) ══════════════════════
@@ -63,15 +64,36 @@ export const KANALLAR: readonly KazanimKanali[] = [
 export type GorselDil = 'KAZANIM' | 'SATIN_ALIM';
 
 /**
- * KAZANIM tarafının token'ları. `brandGold` = Color.swift:77 (`FFD700`),
+ * KAZANIM tarafının token'ları. `brandGold` = Color.swift `static let brandGold` (`FFD700`),
  * QuestStripView'da "kazanılmış → brandGold kanon" olarak zaten yaşıyor.
  */
 export const KAZANIM_TOKENLARI: readonly string[] = ['brandGold'] as const;
 
-/** SATIN_ALIM tarafı NÖTR kalır — altın YOK. */
+/**
+ * SATIN_ALIM tarafı NÖTR kalır — altın YOK.
+ *
+ * ⚠ ÖLÇÜLDÜ (2026-09-11, iOS deposu): `textSecondary` ve `surfaceNeutral` iOS'ta
+ * HİÇBİR YERDE tanımlı DEĞİL (Color.swift `static let` 0 · Assets.xcassets
+ * colorset 0). İki ad 2026-09-10'da BU dosyada doğdu ve üç kardeş bildirime
+ * yayıldı (agirlik-kapisi · kullanim-yaldizi · asili-tabela — orada bugün
+ * başka hatlar çalışıyor, DOKUNULMADI). Kümeden ÇIKARILMADILAR: kardeş nöbetler
+ * `includes('textSecondary')` ile yeşil kalıyor, sökmek üç süiti bu hattın
+ * dışında kırardı. iOS'ta YAŞAYAN nötr token'lar EKLENDİ ve bu bildirimin
+ * KENDİ nakit-komşusu kapısı (SACRIFICE) onlardan boyanır:
+ *   · `colorTextMutedDark2` — Assets.xcassets/Colors/color-text-muted-dark2.colorset
+ *     (Xcode üretilmiş sembol · 336 kullanım · WornStateRail kanonu:
+ *     "nötr → Color.colorTextMutedDark2")
+ *   · `brandMuted` — Color.swift `static let brandMuted = Color(hex: "94A3B8")` (86 kullanım)
+ * Mekanizma (yorum değil): iOS nöbeti tools/numbers/kul_rafi_yuzey_guard.py
+ * Y-TOKEN, bu bildirimin KULLANDIĞI her token adının iOS'ta var olduğunu
+ * sınar — ölü bir ada dönmek orada KIRMIZIDIR. Kardeşler temizlenince son
+ * iki satır silinir.
+ */
 export const SATIN_ALIM_TOKENLARI: readonly string[] = [
-  'textSecondary',
-  'surfaceNeutral',
+  'colorTextMutedDark2',
+  'brandMuted',
+  'textSecondary', // ⚠ iOS'ta YOK — yalnız kardeş uyumluluğu (yukarı bak)
+  'surfaceNeutral', // ⚠ iOS'ta YOK — yalnız kardeş uyumluluğu (yukarı bak)
 ] as const;
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -203,7 +225,7 @@ export interface UcKapi {
   parkSebebi: string | null;
   /**
    * Bu kapı SATIN ALINABİLİR bir kaynak harcıyor mu.
-   * SACRIFICE Gold harcar (refinement.service.ts:472 `burnItem(userGold.id,
+   * SACRIFICE Gold harcar (refinement.service.ts `burnItem(tx, userGold.id,
    * goldCost)`) ve Gold nakit paketlerinde SATILIYOR ⇒ o kapı NAKİT KOMŞUSUDUR.
    */
   ucretliKaynakHarcar: boolean;
@@ -231,12 +253,21 @@ export const UC_KAPI: readonly UcKapi[] = [
     kimlik: 'SPLIT',
     ad: 'SPLIT',
     adTR: 'BÖL',
-    enMetin: 'One duplicate becomes ash of this piece. Never the last copy.',
-    trMetin: 'Bir mükerrer kopya bu parçanın külüne dönüşür. Son kopya asla.',
-    durum: 'PARK',
-    parkSebebi:
-      'ŞEMA: UserItem @@unique([userId,itemId,level]) — kopya başına köken ' +
-      'ayırt edilemiyor. Yakılan kopyanın nakit rayından mı düştüğü BİLİNEMEZ.',
+    enMetin:
+      'One duplicate becomes ash of this piece. Never the last copy. Open only ' +
+      'on pieces no payment rail can reach.',
+    trMetin:
+      'Bir mükerrer kopya bu parçanın külüne dönüşür. Son kopya asla. Yalnız ' +
+      'hiçbir ödeme rayının ulaşamadığı parçalarda açıktır.',
+    // 🔴 PARK KALKTI — ÖLÇÜMLE, ŞEMA DEĞİŞMEDEN (T25, 2026-09-11).
+    // Parkın sebebi gerçekti: yığın kopya başına köken taşımıyor ve karışmış bir
+    // yığında "bu kopya satın alındı mı" CEVAPSIZ. Kapıyı açan ölçüm şu: BAZI
+    // PARÇALAR HİÇBİR ÖDEME RAYINDAN GELEMEZ (Gold vitrini · abonelik kademesi ·
+    // nakit SKU — üçü de `kanal-haritasi.ts` defterinden TÜRETİLİR). Orada karışım
+    // İMKÂNSIZ olduğu için kül dürüsttür. Karar tek yerde: `kul-kaynagi.ts#splitKapisi`
+    // (fails-closed: kanal çözülemezse KAPALI). Nöbet: tests/item/kul-kaynagi-nobeti.test.ts.
+    durum: 'CANLI',
+    parkSebebi: null,
     ucretliKaynakHarcar: false,
     token: 'brandGold',
   },
@@ -249,7 +280,7 @@ export const UC_KAPI: readonly UcKapi[] = [
     durum: 'CANLI',
     parkSebebi: null,
     ucretliKaynakHarcar: true,
-    token: 'textSecondary',
+    token: 'colorTextMutedDark2',
   },
 ];
 
@@ -258,7 +289,7 @@ export const UC_KAPI: readonly UcKapi[] = [
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * `burnItem` (refinement.service.ts:163-175) son kopyada satırı SİLER ve şema
+ * `burnItem` (refinement.service.ts) son kopyada satırı SİLER ve şema
  * `UserItemEquipment.userItem @relation(onDelete: Cascade)` taşır. Satır
  * silinince `gildedAt` ve `masteryCount` de gider — anayasa "asla geri
  * alınmaz" diyor. Bu yüzden RAF SON KOPYAYA ASLA DOKUNMAZ.
@@ -268,7 +299,7 @@ export const YAKMA_KURALI = {
   minKalanKopya: 1,
   /** Yakmaya girebilmek için yığının en az boyu. */
   minYiginBoyutu: 2,
-  /** Kuşanılı parça yakılmaz (refinement.service.ts:390 emsali). */
+  /** Kuşanılı parça yakılmaz (refinement.service.ts `Cannot sacrifice an equipped item` emsali). */
   kusaniliYakilmaz: true,
   /** Yaldızlı yığın (gildedAt != null) yakma listesine HİÇ girmez. */
   yaldizliYakilmaz: true,
@@ -299,19 +330,32 @@ export const KUL_SINKI = {
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * ③ KUSUR: scripts/seed-bushido-line.ts `consumable: false` + resolveTieredDrop
- * filtresi ⇒ BUSHIDO_/TEMPEST_/TETSU_ kimlik kozmetikleri BUGÜN düşüş
- * havuzunda ve mükerrer olabiliyor. Kimlik parçası bozulamaz.
+ * ③ KAPANDI — 0j R2 "çıkar" (T23 · 2026-09-11, bu hattın DIŞINDA, ana hat kapattı):
+ * `kademeliDropHavuzu()` (lfa.drop.ts) `NOT: RELIK_DISLAMA` taşıyor; RELIK_DISLAMA,
+ * `DOKTRIN_RELIK_ONEKLERI` (src/features/lfa/relik-onekleri.ts — saf modül)
+ * üzerinden `itemCode startsWith` yüklemidir. Kimlik relikleri
+ * (BUSHIDO_/TEMPEST_/TETSU_) ARTIK DÜŞMÜYOR ⇒ mükerrer OLAMIYOR ⇒ raf onlara
+ * hiç dokunamaz. Adayın ④ maddesi ("kimlik hattı parçaları bozulamaz")
+ * YAPISAL olarak sağlandı. Ölçüm (prod, 2026-09-10, lfa.drop.ts başlığı):
+ * havuzdaki 39 eşyanın 15'i relikti — dışlamadan sonra havuz N=24.
  *
- * [[feedback_muhur_kapsami_tiptir]]: muafiyet DOSYAYA/KOD LİSTESİNE değil
- * TİPE yazılır. Elle yazılan bir kod listesi, listeye girmeyen canlı kardeş
- * tipi SESSİZCE muaf bırakır.
+ * [[feedback_muhur_kapsami_tiptir]]: muafiyet TİPE yazılır. Bu depoda doktrin
+ * reliğinin TİPİ itemCode ÖNEKİDİR (Order sözlüğüyle birebir: OrderSalute.order)
+ * ve TEK kaynaktan okunur — item başına elle yazılmış bir KOD LİSTESİ değildir.
+ * Önceki taslak `metadata.line = 'IDENTITY'` diyordu; o alanı HİÇBİR tohum
+ * yazmıyordu (scripts/seed-bushido-line.ts `metadata` 0 isabet) — ölü
+ * bildirimdi, 2026-09-11'de ölçüldü ve söküldü. Nöbet YASA-7 artık "havuzda
+ * mı" değil "DIŞLANIYOR mu" diye sorar (varlık sorgusu kördür).
  */
 export const MUAFIYET = {
   yontem: 'TIP' as 'TIP' | 'KOD_LISTESI',
-  /** Item üzerinde okunacak tip alanı (Item.metadata JSON). */
-  tipAlani: 'metadata.line',
-  muafTipDegeri: 'IDENTITY',
+  /** Tip ayırıcı: itemCode öneki — tek kaynak saf modül. */
+  tipAlani: 'itemCode.onek',
+  tipKaynagi: 'src/features/lfa/relik-onekleri.ts',
+  tipSembolu: 'DOKTRIN_RELIK_ONEKLERI',
+  /** Canlı uygulanma noktası: havuz seçicisi (harita da aynı imzayı taşır). */
+  uygulamaDosyasi: 'src/features/lfa/lfa.drop.ts',
+  uygulamaSembolu: 'kademeliDropHavuzu',
   /** Kod listesi YASAK — `null` kalmalı. */
   kodListesi: null as string[] | null,
 } as const;
@@ -345,8 +389,12 @@ export const METINLER: readonly IcerikParcasi[] = [
   },
   {
     kimlik: 'tanim',
-    enMetin: 'Every duplicate you own, counted. Nothing here is dead.',
-    trMetin: 'Sahip olduğun her mükerrer kopya, sayılmış. Burada ölü hiçbir şey yok.',
+    enMetin:
+      'Every duplicate you own, counted. What the altar accepts can become ' +
+      'ash; what it does not, waits — and the shelf says which is which.',
+    trMetin:
+      'Sahip olduğun her mükerrer kopya, sayılmış. Sunağın kabul ettiği küle ' +
+      'dönebilir; etmediği bekler — raf hangisinin hangisi olduğunu söyler.',
     kanal: 'LFA_DROP',
     gorselDil: 'KAZANIM',
     token: 'brandGold',
@@ -423,19 +471,20 @@ export const METINLER: readonly IcerikParcasi[] = [
     yuzey: 'MantraVault.earnable (earnedBy)',
   },
   {
-    kimlik: 'split-park-cumlesi',
+    kimlik: 'split-kapsam-cumlesi',
     enMetin:
-      'SPLIT is not open. We cannot yet tell which copy in a stack came from ' +
-      'a purchase and which one you earned, and we will not burn a copy we ' +
-      'cannot name.',
+      'SPLIT is open only where the piece cannot be bought at all. In a stack ' +
+      'a purchased copy and an earned one look the same, and we will not burn ' +
+      'a copy we cannot name — so ash comes only from pieces no rail sells.',
     trMetin:
-      'BÖL açık değil. Bir yığındaki hangi kopyanın satın alındığını, ' +
-      'hangisini kazandığını henüz ayırt edemiyoruz; adını koyamadığımız bir ' +
-      'kopyayı yakmayız.',
+      'BÖL yalnız parçanın hiçbir şekilde satın alınamadığı yerde açıktır. Bir ' +
+      'yığında satın alınmış kopya ile kazanılmış kopya aynı görünür; adını ' +
+      'koyamadığımız kopyayı yakmayız — kül bu yüzden yalnız hiçbir rayın ' +
+      'satmadığı parçalardan doğar.',
     kanal: 'LFA_DROP',
     gorselDil: 'KAZANIM',
     token: 'brandGold',
-    yuzey: 'Profile › Inventory › Ash Shelf › SPLIT (disabled)',
+    yuzey: 'Profile › Inventory › Ash Shelf › SPLIT (kapsam dışı parçada sönük)',
   },
 ];
 
