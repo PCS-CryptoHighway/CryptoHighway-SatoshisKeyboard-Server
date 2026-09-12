@@ -32,6 +32,49 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 10:20 · **KAVŞAK: TABLO AÇILMADI, EŞİK ÖLÇÜLDÜ**)
+
+Sıradaki kalem `kavsak-haritasi` idi. **Tablo kurulmadı ve sebebi sayıyla
+yazılı.** Beş ölçüm borcunun DÖRDÜ prod'da salt-okur ölçüldü.
+
+| ne | kaç |
+|---|---|
+| kayıtlı hesap | 120 |
+| fiilen zincir atmış · Omegatsu kapatmış | 26 |
+| APS'si ölçülebilir (`bestPeakAps` > 0) | 15 |
+| sezon ödülü talep etmiş KİŞİ | 3 (99 talep) |
+| `currentStreak` p50 / max | 1 / **8** |
+| `longestChainCount` p50 / p75 / max | 3 / 15 / 669 |
+| `bestPeakAps` p50 / p75 / max | 7,00 / 24,50 / 35,00 |
+
+**🔴 HÜKÜM 21.22 — ÖLÇÜM KOŞTU, CEVABI 'NÜFUS YETMİYOR'.** Aletin kendi tabanı
+`MIN_ORNEK = 30` ve gerekçesi künyesinde: *"az örnekten eşik uydurmak,
+ölçmemekten daha tehlikelidir çünkü ölçülmüş gibi görünür."* Üç dağılımın üçü
+de tabanın altında ⇒ dokuz `esik` alanı `null` KALIR, `UserSeasonRoute`
+AÇILMAZ (kurulsaydı kapısı hiç açılmayacak kalıcı bir yapı olurdu).
+**Yeniden ölçüm tetiği TAKVİM DEĞİL SAYI:** APS'si ölçülebilir oyuncu 30'a
+ulaştığında. Karne: `karne/kavsak-esik-olcumu-2026-09-12.md`.
+
+**🔴 HÜKÜM 21.23 — ŞART OKUNABİLİR OLABİLİR VE YİNE DE ULAŞILMAZ OLABİLİR.**
+AV DEFTERİ slot 2'nin seri anahtarı `STREAK_LEVEL_2 = 316` gün; yaşayan en uzun
+seri **8**. Sabit uydurma değil (canlı sabit, doğru aynalandı) ama aynalamak
+ulaşılabilirliği doğrulamaz. Slot ÖLÜ DEĞİL — ikinci anahtar (mühürlü aylık
+tahta) çalışıyor; ölü olan SERİ kolu ve artık adıyla yazılı.
+
+**⚠ SIR SIZDI VE YÖNTEM DEĞİŞTİ.** Ölçümün ilk denemesinde `DATABASE_URL`
+kabuk genişletmesiyle kırpıldı (parola `?` içeriyor) ve **psql'in HATA MESAJI**
+parolanın bir parçasını bastı. Yeni yöntem: URL yalnız süreç belleğinde
+çözülür, node stderr `/dev/null`, psql'e PG* değişkenleriyle verilir. Ders
+karneye yazıldı: bir aracın HATA yolu, başarı yolu kadar sır sızdırabilir.
+
+**SONRAKİ ADIM — eşikten BAĞIMSIZ iki kalem:**
+1. `SEASON_TIER.izYazar` UNKNOWN → EARNED_* (Y16 ön koşulu; eşiğe bağlı değil).
+2. `dusus-defteri` — kalıcı Reforge deneme tablosu.
+**Engeli ÖLÇÜM olan:** `kul-rafi` · kavşak eşikleri (nüfus) · av defterinin
+LFA üst şeridi (kare bütçesi).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 09:10 · **AV DEFTERİ TAM · build 385**)
 
 İkinci DECLARE yolu indi: kervan ilan sayfasının alt şeridinde, teklif ve

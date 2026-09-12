@@ -1,5 +1,48 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 10:20 — kavşak haritasını YAPMADIM, ÖLÇTÜM · ve iki gerçek çıktı
+
+Sıradaki kalem kavşak haritasıydı. Yapmadım ve sebebini sayıyla yazıyorum.
+
+O sistemin dokuz kapısı var ve dokuzunun da eşiği boş — çünkü **dağılım
+ölçülmemişti.** Ölçümü ben koştum. Canlı sunucuda, sadece okuyarak, hiçbir
+şey yazmadan.
+
+**Çıkan tablo:**
+
+| ne | kaç |
+|---|---|
+| kayıtlı hesap | 120 |
+| fiilen zincir atmış | 26 |
+| en uzun seri (yaşayan) | 8 gün |
+| sezon ödülü almış kişi | 3 |
+
+**Hüküm: eşik yazılamaz.** Ölçüm aletinin kendi kuralı "otuzdan az örnekten
+eşik uydurma" diyor ve gerekçesi şu: az örnekten yazılan bir eşik,
+ölçülmemiş olandan daha tehlikelidir çünkü **ölçülmüş gibi görünür.** Elimde
+15 ve 26 var. Tabloyu kursaydım, kapısı hiç açılmayacak kalıcı bir yapı
+kurmuş olurdum.
+
+Bu bir erteleme değil. Ölçüm borcu KAPANDI: "bilmiyoruz" idi, artık
+"biliyoruz, nüfus yetmiyor". Yeniden ölçme tetiği de takvim değil sayı —
+APS'si ölçülebilir oyuncu 30'a ulaştığında aynı sorgu yeniden koşar.
+
+**Ve ikinci bir gerçek çıktı, bu sefer dün yaptığım işle ilgili.** Av
+defterinin ikinci slotu iki anahtarla açılıyor: 316 günlük seri ya da adınla
+kapanmış aylık tahta. Yaşayan en uzun seri **8 gün**. Yani o slot seri
+koluyla bu yıl kimsede açılmaz. Sayıyı uydurmadım, oyunun kendi sabitiydi ve
+doğru aynaladım — ama şartı ekrana yazmak onu ulaşılabilir yapmıyor. Slot ölü
+değil (ikinci anahtar çalışıyor), ölü olan seri kolu. Deftere yazdım.
+
+**Bir de sır sızdırdım ve düzelttim.** Ölçümün ilk denemesinde bağlantı
+dizesini yanlış yerden kırptım ve veritabanı aracının **hata mesajı** parolanın
+bir parçasını ekrana bastı. Yöntemi değiştirdim: artık dize yalnız sürecin
+belleğinde çözülüyor ve hata çıktısı kapalı. Ders karneye yazıldı: bir aracın
+hata yolu, başarı yolu kadar sır sızdırabilir.
+
+**Kanıt:** `CryptoHighwayServer/karne/kavsak-esik-olcumu-2026-09-12.md`.
+
+
 ## 2026-09-12 09:10 — av defteri TAM · build 385
 
 İkinci işaret yolu da açıldı. **Kervan ilanında** artık teklif ve satın
