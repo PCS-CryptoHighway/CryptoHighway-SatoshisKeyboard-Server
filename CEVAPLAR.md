@@ -1,5 +1,34 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 05:30 — telefon indi · bir iç not oyuncunun ekranındaydı
+
+**Telefon döndü ve bekleyen on bir commit tek seferde indi.** Build 389
+telefonda, push tamam, bekleyen iş yok.
+
+**Ödüller ekranında bir iç not vardı.** Kampanyanın açıklaması aynen şöyle
+yazıyordu: "Daily onboarding reward campaign for development environment."
+Yani "geliştirme ortamı için". Bu bir geliştirici notu ve oyuncunun ekranında
+duruyor — üstelik canlıda: bizim kendi göç kayıtlarımız o kampanyada prod'da
+17 katılım ölçmüş.
+
+Metni oyuncu diline çevirdim. Ama bir şey daha buldum: **tohum kodu var olan
+kaydı hiç güncellemiyordu**, yalnız yoksa yaratıyordu. Yani metni düzeltmek
+tek başına canlıyı düzeltmezdi. Artık onarıyor.
+
+🔴 **Ama canlı veri hâlâ eski metni taşıyor.** Onarımın uygulanması için
+tohumun koşması gerekiyor ve bu prod veriye yazmak demek. **Senin bir cümlelik
+onayın olmadan koşturmadım.** İstersen tek komutla düzelir.
+
+**Ve ölçüm aracımda bir yalan buldum.** "rewards" ekranını çekmek istedim,
+araç "TAMAM" dedi ve bir kare yazdı — ama o kare Terminal'di. O rota aracın
+listesinde hiç yokmuş; bilinmeyen rota sessizce hiçbir şey yapıyormuş. Yani
+aracın başarısızlığı başarısıyla aynı şekle sahipti. Artık bağırıyor.
+
+Küçük bir uyarı: nöbet sayısı 297'ye çıktı ve push kapısı 57 saniye sürüyor,
+bütçe 30. Kapının kendi uyarısı şu: yavaş kapı, atlanan kapıya dönüşür.
+Bunu backlog'a yazdım, kapatmadım.
+
+
 ## 2026-09-13 04:15 — bir sayı ve bir rozet yalan söylüyordu
 
 **Ekipman ekranında sahte bir ilerleme vardı.** "FOOTING II, haftalık ilk

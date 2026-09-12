@@ -32,6 +32,59 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 05:30 · 🟢 **TELEFON İNDİ** · ㉓ iç metin CANLIDA)
+
+### 21.69 · 🟢 TELEFON DÖNDÜ — ON BİR COMMIT İNDİ
+
+Cihaz `available` oldu, **build 389** telefonda (`f7199e0b`). `build_borcu_guard`
+yeşil, push tamam (`rev-list` → 0). Bekleyen hiçbir iş kalmadı.
+
+⚠ **Kapı yavaşlıyor:** pre-push 57 sn sürdü (bütçe 30). Kancanın kendi uyarısı:
+  *"yavaş kapı, atlanan kapıya dönüşür."* 297 nöbete çıktık; koşucu bir sonraki
+  turda ele alınmalı. **BACKLOG'a yazıldı, kapatılmadı.**
+
+### 21.70 · ㉓ 🔴 "for development environment" OYUNCUNUN EKRANINDA — CANLIDA
+
+ÖDÜLLER ekranı (`karne/probe/rewards.png`):
+
+```
+New User Daily Starter
+Daily onboarding reward campaign for development environment.
+```
+
+İç not, oyuncuya gösterilen bir cümle olamaz. Ve **canlı**: bu deponun kendi
+göç künyeleri prod'da o kampanyada **17 katılım kaydı** ölçmüş.
+
+⚠ **TOHUM MEVCUT SATIRI GÜNCELLEMİYORDU** — yalnız YOKSA yaratıyordu. Yani
+  metni düzeltmek tek başına canlıyı düzeltmezdi. Tohum artık AÇIKLAMAYI
+  onarıyor (idempotent); süre/ödül/aktiflik LiveOps kararıdır ve EZİLMİYOR.
+
+🔴 **CANLI VERİ HÂLÂ ESKİ METNİ TAŞIYOR.** Onarım ancak tohum KOŞTUĞUNDA
+  uygulanır ve **prod veriye yazmak AÇIK ONAY ister** — Reader'ın sözü olmadan
+  koşturmadım.
+
+⇒ Yasa: `tests/icerik/ic-metin-nobeti.test.ts` — oyuncuya giden alanlarda
+  geliştirici sözlüğü geçemez (vakum: ≥200 dosya, ≥300 alan) · mutasyon 2/2.
+
+### 21.71 · ㉔ 🔴 BİLİNMEYEN PROBE ROTASI SESSİZ KALIYORDU
+
+`-uiProbe rewards` switch'te YOKTU; `default: break` sessizce hiçbir şey
+yapmadı, uygulama Terminal'de kaldı ve `sim-probe.sh` **"PROBE OK"** deyip
+`rewards.png` yazdı. **Kare TERMİNAL'di ama adı REWARDS'tı.**
+
+⇒ Aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahipti. Artık bilinmeyen rota
+  BAĞIRIYOR ve iki eksik rota (`rewards` · `achievements`) eklendi.
+
+### ⟶ SIRADAKİ
+
+1. **READER-EL:** prod'da kampanya açıklaması eski metni taşıyor; tohumu
+   koşturmak prod veriye yazmaktır. Tek cümlelik onay yeter.
+2. Kalan ekranlar: `friends` · `settings` · `streak` · `activity`.
+3. Kapı koşucusu hızı (57 sn > 30 bütçe) — BACKLOG.
+4. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 04:15 · **üç kusur daha — SAYI ve ROZET yalan söylüyordu**)
 
 ### 21.66 · ⑳ 🔴 SAHTE İLERLEME — `0 / 100` HERKESE 0
