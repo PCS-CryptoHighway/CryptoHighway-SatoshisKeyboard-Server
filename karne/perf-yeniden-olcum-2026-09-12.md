@@ -110,6 +110,55 @@ Yani **her dört fiyat yayınından biri, ekranında hiç fiyat olmayan bir
 oyuncuya gidiyor.** Bu, takılmanın sebebi OLMASA BİLE bir israftır ve
 ölçülmüştür. Kapatılması ayrı bir kalemdir ve kendi önce/sonra kanıtıyla iner.
 
+## ✅ ÜÇÜNCÜ EKSEN TUTTU — BELLEK (aynı gün, aynı veri)
+
+| eksen | sonuç |
+|---|---|
+| fiyat yayını | r = 0,243 · bantlar tek yönlü DEĞİL ⇒ elendi |
+| oturum uzunluğu | r = **−0,239** ⇒ sızıntı DEĞİL (açılış 55,5 · orta 30,9 · uzun 16,1) |
+| **bellek** | **r = 0,492 · TEK YÖNLÜ** ⇒ TUTAN EKSEN |
+
+| bellek (MB) | n | takılma ORT |
+|---|---|---|
+| 71-74 | 107 | 12,0 |
+| 74-79 | 107 | 13,1 |
+| 79-111 | 107 | 14,6 |
+| **114-267** | 106 | **50,1** |
+
+⚠ **KENDİ HATAMI DÜZELTTİM:** ilk okumada `uzun` fazın TOPLAMI en büyük diye
+"oyun uzadıkça kötüleşiyor, sızıntı" dedim. O toplam 297 kayıttan geliyordu;
+örnek başına bakınca sıra TERSİNE döndü. Toplam, gerçeği değil KAYIT SAYISINI
+takip eder ([[feedback_ham_sayi_yaniltir]]).
+
+### Bellek geri inmiyor — ekran kırılımı
+
+| ekran | n | min MB | p50 | max | takılma |
+|---|---|---|---|---|---|
+| `tab.main` | 324 | **71** | 75 | 223 | 12,4 |
+| `kok` | 48 | 95 | 142 | 267 | 35,7 |
+| `activity` | 19 | 108 | 134 | 200 | 78,7 |
+| `profile` | 19 | 108 | 132 | 168 | 45,1 |
+| `kazanimDolabi` | 5 | 134 | 138 | 160 | 68,9 |
+
+Terminal'in MİNİMUMU 71 MB — uygulamanın temiz tabanı. Sonraki her ekranın
+MİNİMUMU 95-134 MB. Bir ekranın minimumu yüksekse yük oraya GELMEDEN ÖNCE
+zaten vardı ⇒ **sorun ekran başına maliyet değil, BIRAKMAMA.**
+
+### Mekanizma ve inen iş
+
+iOS deposunda Kingfisher önbellek yapılandırması HİÇBİR YERDE yoktu
+(`totalCostLimit` · `memoryStorage` · `ImageCache.default` → sıfır isabet);
+yapılandırma yokken varsayılan cihaz belleğinin %25'idir. Üstüne dokuz çağrı
+yeri `.cacheMemoryOnly()` diyor (`ItemIcon` dahil).
+
+İnen: `CryptoHighway/Components/Common/GorselBellekKapisi.swift`
+(RAM 48 MB · adet 150 · disk 200 MB / 7 gün · arka planda 5 dk).
+Nöbet Y1-Y6 · mutasyon 6/6 + kontrol · suit 290 nöbet kırmızı yok ·
+TestFlight **386** + telefona kuruldu.
+
+🔴 **KALEM KAPANMADI.** Kanıt sonraki Release örneklerinden gelir: 114 MB üstü
+bandın payı düşmediyse tavan yeniden ayarlanır ya da eksen değişir.
+
 ## Sıradaki ölçüm — yeni eksen
 
 Fiyat ekseni elendi. Sıradaki aday eksenler (hepsi örneklerde ZATEN var,

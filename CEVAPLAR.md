@@ -1,5 +1,41 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 17:15 — TAKILMANIN SEBEBİ BULUNDU: BELLEK · tavan kondu · 386
+
+Üç ekseni sırayla sınadım. İkisi elendi, biri tuttu.
+
+| baktığım şey | çıkan |
+|---|---|
+| fiyat akışı | ilişki zayıf, bantlar tutarsız → **elendi** |
+| oturum uzunluğu | ters yönlü: oyun uzadıkça İYİLEŞİYOR, sızıntı değil → **elendi** |
+| **bellek** | **tek yönlü ve güçlü → TUTTU** |
+
+**Bellek 114 MB'ı geçtiği anda takılma 3,4 katına çıkıyor.** Ve bellek geri
+inmiyor: Terminal'de 75 MB, ama oradan sonra girdiğin her ekran zaten
+95-134 MB ile başlıyor. Yani sorun "şu ekran ağır" değil, **alınan yer
+bırakılmıyor.**
+
+### Sebep: resim önbelleğine hiç tavan konmamış
+
+Oyunun resim önbelleğinde bir sınır ayarı **hiçbir yerde yoktu**. Ayar yoksa
+kütüphanenin varsayılanı geçerli: telefonun belleğinin dörtte biri. Üstüne
+dokuz yerde "diske yazma, sadece RAM'de tut" deniyor — envanterdeki her
+simge dahil. Görseller ne diske iniyor ne RAM'den düşüyor.
+
+**Tavanı koydum** ve TestFlight 386'yı attım, telefona da kurdum.
+
+⚠ Ama bunu "kapandı" saymıyorum. Kanıt bir sonraki ölçümden gelir: 114 MB
+üstü bandın payı düşmezse kalem açık kalır. Telefona inen bugünkü yapı test
+sürümü ve test sürümü ölçüme girmiyor; karşılaştırma 386'nın gerçek
+kullanımını bekliyor.
+
+### Bir düzeltme daha
+
+İlk bakışta "oyun uzadıkça kötüleşiyor" demiştim. O bir TOPLAMDI ve toplam,
+kayıt sayısını takip eder. Örnek başına bakınca sıra tersine döndü: en kötü
+an **açılış**, sonra düzeliyor.
+
+
 ## 2026-09-12 16:40 — "üretim neden durdu · açılmayan var mı · animasyonsuz var mı"
 
 Üçünü de SAYDIM. Tahmin yok.

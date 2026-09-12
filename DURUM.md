@@ -32,6 +32,68 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 17:15 · **SEBEP BULUNDU · TAVAN KONDU · build 386**)
+
+### 21.33 · TAKILMANIN ADRESİ — BELLEK
+
+Fiyat ekseni elendikten sonra sırayla üç eksen tarandı (427 Release örneği):
+
+| eksen | sonuç |
+|---|---|
+| fiyat yayını | r = 0,243 · bantlar tek yönlü DEĞİL ⇒ **ÇÜRÜDÜ** |
+| oturum uzunluğu | r = **−0,239** ⇒ sızıntı DEĞİL; takılma açılışta en kötü (55,5), uzadıkça İYİLEŞİYOR (16,1) |
+| **bellek** | **r = 0,492 · TEK YÖNLÜ** ⇒ tutan eksen |
+
+| bellek | n | takılma |
+|---|---|---|
+| 71-74 MB | 107 | 12,0 |
+| 74-79 MB | 107 | 13,1 |
+| 79-111 MB | 107 | 14,6 |
+| **114-267 MB** | 106 | **50,1** |
+
+⚠ Bir düzeltme daha: ilk okumada `uzun` fazı "en kötü" sanmıştım — o bir
+TOPLAMDI ve toplam kayıt sayısını takip eder. Örnek başına bakınca sıra
+TERSİNE döndü.
+
+**VE BELLEK GERİ İNMİYOR:** Terminal p50 = 75 MB ama sonraki HER ekranın
+MİNİMUMU 95-134 MB. Bir ekranın minimumu yüksekse yük oraya GELMEDEN ÖNCE
+zaten vardı ⇒ sorun "şu ekran pahalı" değil, **alınan yer bırakılmıyor.**
+
+### 21.34 · MEKANİZMA — TAVAN HİÇ KONMAMIŞTI
+
+iOS deposunda Kingfisher önbellek yapılandırması HİÇBİR YERDE yoktu
+(`totalCostLimit` · `memoryStorage` · `ImageCache.default` → sıfır isabet).
+Yapılandırma yoksa varsayılan geçerlidir: **cihaz belleğinin %25'i.** Üstüne
+dokuz çağrı yeri `.cacheMemoryOnly()` diyor (`ItemIcon` dahil — envanterdeki
+HER simge): görseller ne diske iner ne RAM'den düşer.
+
+**İnen:** `GorselBellekKapisi` (RAM 48 MB · adet 150 · disk 200 MB / 7 gün ·
+arka planda 5 dk sonra boşalt), `AppDelegate`de çağrılı.
+Nöbet Y1-Y6 · mutasyon **6/6 + kontrol** · suit **290 nöbet, kırmızı YOK** ·
+`BUILD SUCCEEDED`. **TestFlight 386 + telefona kuruldu.**
+
+⚠ **KAPANDI DEĞİL.** Kanıt sonraki örneklerden gelir: 114 MB üstü bandın payı
+düşmediyse kalem AÇIK kalır. Bugün cihaza inen yapı Debug'dır ve Debug
+örnekleri hükümden düşülür — karşılaştırma 386'nın Release örneklerini bekler.
+
+### 21.35 · AYNA NÖBETİ KENDİ İŞİNİ YAPTI
+
+`kavsak_haritasi_icerik_guard` Y16 kırmızı yandı: *"sunucu artık
+EARNED_SEASON yazıyor ama RELIC ROAD park cümlesi hâlâ UNKNOWN diyor — bayat."*
+Yani bugünkü sunucu işim iOS bildirimini bayatlattı ve ayna onu YAKALADI.
+Park cümlesi gerçeğe çevrildi: iz ön koşulu KAPANDI, kalan tek engel eşikler.
+
+### ⟶ SIRADAKİ
+
+1. **386 Release örnekleri birikince** `scripts/perf-taban-tunel.sh` yeniden
+   koşar → bellek bandı düştü mü. Düşmediyse tavan yeniden ayarlanır ya da
+   eksen değişir.
+2. `.cacheMemoryOnly()` dokuz çağrı yeri — görselleri diske indirmek RAM'i
+   daha da düşürür ama her yüzeyin davranışını değiştirir; ayrı kalem.
+3. Fiyat israfı: yayınların %26,2'si fiyat göstermeyen ekranda; ayrı kalem.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 17:00 · 🔴 **KARE BÜTÇESİ ÖLÇÜLDÜ — SIRA DEĞİŞTİ**)
 
 Reader sordu: *"içerik derinliği üretimleri neden durdu · üretip de açılmayan
