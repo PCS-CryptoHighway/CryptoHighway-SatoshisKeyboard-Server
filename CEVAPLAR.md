@@ -1,5 +1,30 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 09:30 — "ne üretiyorsun, kayıp mı oldun?"
+
+**Haklıydın, kaydım.** "Daha hızlı çalış" dediğinde ben "kapıyı hızlandır"
+diye okudum ve iki saatimi alete verdim. Kapı 62 saniyeden 38'e indi — gerçek
+bir kazanç ama **oyuncuya hiçbir şey vermiyor.** Ekran turuna döndüm.
+
+**Amaç değişmedi:** oyuncunun gördüğü her ekranı tek tek açmak, bozuk olanı
+düzeltmek. Çünkü bu oyun App Store'a gidecek ve oradaki insan ekrana bakacak.
+Bugüne kadar bu yolla **25 kusur** çıktı ve hepsi 297 kontrolden geçmişti.
+
+**Bu turda bulduğum:** seri kartı kendisiyle çelişiyordu.
+
+    1
+    DAY STREAK
+    Streak broken — restart today
+
+Aynı kart hem "bir günlük serin var" hem "serin kırıldı" diyordu. Sebep: büyük
+sayı sunucunun ham sayacını okuyor, alttaki cümle son oynama tarihinden
+hesaplanıyor. Sunucu seriyi bir sonraki oyuna kadar sıfırlamıyor, yani sayı
+bayat kalıyor. Aynı ham okuma **beş yerdeydi**; kuralı tek yere taşıdım.
+
+Sunucunun sayacına dokunmadım — sadece gösterim dürüstleşti. Artık hem büyük
+yazı hem üst şerit "DAY ONE" diyor ve kart tek bir hikâye anlatıyor.
+
+
 ## 2026-09-13 08:00 — kapı 62 saniyeden 38 saniyeye indi
 
 Dün "yavaş kapı" diye anlattığım şeyi ölçtüm. Yavaşlık bir tercih değil

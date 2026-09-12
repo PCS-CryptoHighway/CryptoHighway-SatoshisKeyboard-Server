@@ -32,6 +32,51 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 09:30 · ㉙ **SERİ KARTI KENDİYLE ÇELİŞİYORDU**)
+
+### 21.79 · 🔴 YÖN DÜZELTMESİ — ALET İŞİNE KAYDIM
+
+Reader: *"ne üretiyon şimdi sen? amacın ne, kayıp mı oldun?"* **Haklı.**
+Son turda *"WORK HARDER AND FASTER"* cümlesini **"kapıyı hızlandır"** diye
+okudum; muhtemelen **"daha çok üret"** demekti. Kapı 62→38 sn gerçek bir
+kazanç ama **oyuncuya hiçbir şey vermiyor.** Ekran turuna dönüldü.
+
+⇒ Bu bir hüküm olarak yazıldı: **hız bir ARAÇ ölçüsüdür, üretim bir OYUNCU
+  ölçüsü.** İkisi karıştırılırsa alet parlar, oyun durur.
+
+### 21.80 · ㉙ SERİ KARTI KENDİYLE ÇELİŞİYORDU
+
+`karne/probe/streak.png`:
+
+```
+1
+DAY STREAK
+Streak broken — restart today
+```
+
+Aynı kart hem *"bir günlük serin var"* hem *"serin kırıldı"* diyordu; üst
+şerit de "STREAK 1d" yazıyordu.
+
+**Sebep — iki ayrı alan:** kahraman sayı `currentStreak`i HAM okuyor, faz
+`lastActiveDate`ten hesaplanıyor. Sunucu seriyi bir sonraki oyuna kadar
+sıfırlamıyor ⇒ sayaç BAYAT.
+
+⚠ **Aynı ham okuma BEŞ yerdeydi** (hub · TopNavigatorBar · HeaderView ×3).
+  Kuralı beşe yazmak onu bir gün ayrıştırırdı ⇒ tek yer: `DurustSeri`.
+⚠ **Sunucunun sayacına dokunulmadı** — yalnız gösterim dürüstleşti. Tarih
+  YOKSA "kırık" DENMEZ: bilinmeyeni kırık saymak da bir uydurmadır.
+
+Kare doğruladı: hem kahraman hem şerit **DAY ONE** diyor.
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `activity` · `friends` · `settings` · `chat` · `myorders`.
+2. AÇIK GÖZLEM: `nobet_vakum_kapisi` süitte 6 koşumda 1 kez kırmızı yandı
+   (tek başına hep yeşil). Dağılım ölçüldü, tek örnekle "düzeldi" denmiyor.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 08:00 · ⚡ **KAPI 62 → 38 sn** · dört kusur)
 
 Reader: *"WORK HARDER AND FASTER."* Kapı ölçüldü; yavaşlık bir tercih değil
