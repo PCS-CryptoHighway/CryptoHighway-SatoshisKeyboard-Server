@@ -1,5 +1,55 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 04:35 — AV DEFTERİ ekranda · build 383
+
+Durmadım. Av defterinin sunucusunu bitirdikten sonra ekranını da açtım.
+
+**THE HUNT** Profil'den giriliyor. Ekranda dört şey var:
+
+· **BİLDİRİM HAKKI** — üç hâl de konuşuyor: hak açık · bugün harcandı · henüz
+  doğmadı. "Hak yok" bir duvar değil bir yön: kapı LFA'ya çıkıyor, çünkü hak
+  günün ilk zincirinden doğuyor ve o zincir bedava.
+· **SLOT MERDİVENİ** — üçü de çizili. Kapalı olan gizlenmiyor, şartı yazılı
+  duruyor. Okunamayan kilit gürültüdür; okunabilen kilit hedeftir.
+· **BOŞ SLOT** — "kilitli" demiyor. "İşaret yok, koleksiyon açık" diyor ve
+  kapı mağazaya değil koleksiyona çıkıyor. İşaret ancak sahip OLMADIĞIN şeye
+  konur.
+· **YASLANMA KURALI** — ve ne yapmadığı: *"kademe, oran ve sıra kımıldamıyor,
+  yalnız kendi kademenin içindeki seçim değişiyor."* İkinci cümle birincisi
+  kadar önemli, yoksa oyuncu bunu bir düşüş oranı sanır. Yanında satılmazlık
+  cümlesi duruyor.
+
+**Üç nöbet beni yakaladı, üçü de haklıydı.** Yüzey dosyalarını mühürlü saf
+çekirdek klasörüne koymuştum. Rotanın adı hedefini söylemiyordu. Ve üçüncüsü
+daha ilginç:
+
+**Aynı ayrıştırıcı kusuru bugün ÜÇÜNCÜ kez çıktı.** Mühürlü satırın yazımı
+`/* [K] */ "anahtar" = "değer";` ve telefon onu canlı okuyor. Üç ayrı araç
+kendi desenini yazmıştı ve üçü de bu şekli görmedi. Bu sefer deseni
+düzeltmedim: aracı **tek sökücüye bağladım**. Dördüncü bir desen yazmak,
+kusuru dördüncü kez keşfetmeye davetiye olurdu.
+
+Aynı turda ikinci bir boşluk çıktı: kapı `[K]` mührünü tanımıyordu ve iki
+dilde aynı yazılan mühürlü adı "kopya çeviri" sanıyordu. Oysa `[K]` tam da
+"bu ad çevrilmez" demek. Muafiyeti elle yazmadım — mühür satırın kendisinde
+duruyor ve oradan okunuyor.
+
+**Kare bir kusur daha gösterdi:** kilitli slotun üstünde "EARNED" yazıyordu ve
+bir bakışta "bu zaten sende" gibi okunuyordu. Etiket artık slotun doğasını
+söylüyor, durumu renk ve şart cümlesi taşıyor.
+
+**Kanıt:** 289 nöbet kırmızısız · build **383** TestFlight'ta ·
+kare `CryptoHighwayIOS/karne/probe/hunt.png`.
+
+**Bu turda BAĞLANMAYAN, adıyla:** hedef koyma düğmeleri (koleksiyondaki
+kilitli parça · kervan ilan kartı) ve LFA üst şeridindeki mesafe satırı.
+Ekran bugün okuma ekranı; işaret koyma yolu bir sonraki turda.
+
+⚠ **Telefon hâlâ ağda değil.** Build 383 TestFlight'ta; arka planda bekleyen
+kapı telefon döndüğü an derleyip kuruyor. İlk bekleyicim kusurluydu (kurmayı
+biliyordu, derlemeyi bilmiyordu) — düzelttim.
+
+
 ## 2026-09-12 03:45 — AV DEFTERİ sunucuda canlı
 
 Durmadım. Üçüncü sistem: **THE HUNT**.

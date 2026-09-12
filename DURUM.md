@@ -32,6 +32,54 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 04:35 · **AV DEFTERİ EKRANDA · build 383**)
+
+Yüzey indi: `Components/Hunt/HuntLedgerView.swift`, rota `.huntLedger`, giriş
+Profile. Tablo `Hunt.strings` (kendi tablosu), servis `HuntService` (üç uç),
+durum tutucusu `HuntViewModel`.
+
+| parça | yer | kanıt |
+|---|---|---|
+| THE HUNT ekranı | Profile › THE HUNT | `karne/probe/hunt.png` · 289 nöbet kırmızısız |
+
+**EKRANDA:** bildirim hakkı (üç hâl) · slot merdiveni (kapalı olanın şartı
+YAZILI) · boş slot ZERO LAW (kapı koleksiyona, mağazaya değil) · yaslanma
+kuralı + ne YAPMADIĞI + satılmazlık cümlesi.
+
+**ÜÇ NÖBET HASADI — üçü de haklı:**
+· Y14 — yüzey dosyalarını MÜHÜRLÜ SAF ÇEKİRDEK klasörüne koymuştum
+  (`LFAGame/AvDefteri/`, Foundation-only). Çekirdeğin saflık iddiası çürürse
+  onu koruyan bütün yasalar çürür ⇒ `Components/Hunt/`.
+· `rota_adi_hedefi_guard` — `.avDefteri` → `HuntLedgerView()`; ad hedefini
+  söylemiyordu ⇒ `.huntLedger` (emsal `.proofLocker` → `.kazanimDolabi`).
+· `alert_dili_guard` — aşağıdaki hüküm.
+
+**🔴 HÜKÜM 21.20 — AYNI AYRIŞTIRICI KUSURU ÜÇÜNCÜ KEZ.** `/* [K] */ "a" = "b";`
+mühürlü satırın kanonik yazımı ve NSBundle onu CANLI okuyor. Bugün ÜÇ araç
+aynı satırı "yok" saydı: `ortak/kaynak.py` · `sefer_icerik_guard` ·
+`alert_dili_guard`. Bu sefer desen düzeltilmedi, araç TEK SÖKÜCÜYE BAĞLANDI.
+Aynı turda ikinci boşluk: kapı `[K]` mührünü tanımıyor, iki dilde aynı yazılan
+mühürlü adı "kopya çeviri" sayıyordu. Muafiyet ELLE YAZILMADI — mühür satırın
+kendisinde durur ve oradan okunur (`ortak.kaynak.muhurlu_anahtarlar`).
+
+**KARE BİR KUSUR DAHA GÖSTERDİ:** kilitli slotun üstünde "EARNED" yazıyordu ve
+"bu zaten sende" gibi okunuyordu. Etiket artık slotun DOĞASINI söyler.
+
+**SONRAKİ ADIM — DECLARE giriş noktaları.** Ekran bugün OKUMA ekranı; hedef
+KOYMA yolu bağlanmadı: Codex kilitli relic satırı · kervan ilan kartı. Uçlar
+canlı, çekirdek hazır — kalan iş yalnız iki dokunuş noktası.
+
+**Kalan iki sunucu kalemi:** `kavsak-haritasi` (`UserSeasonRoute`) ·
+`dusus-defteri` (Reforge deneme tablosu). **Engeli ÖLÇÜM:** `kul-rafi`.
+
+⚠ **build 383 telefona kurulamadı** — cihaz ağda değil. Arka plandaki kapı
+telefon döndüğü an DERLEYİP kuruyor. İlk bekleyicim kusurluydu: `cihaza-kur.sh`
+çağırıyordu ve o betik YALNIZ KURAR, DERLEMEZ — diskteki paket 374'te kalmıştı
+ve telefon dönseydi bile "SÜRÜM UYUŞMUYOR" ile reddedilecekti. Doğru çağrı
+`device-deploy.sh` (önce cihazı sorar, sonra derler, kurar, yeniden başlatır).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 03:45 · **AV DEFTERİ SUNUCUDA CANLI**)
 
 `UserHunt` indi, göç prod'a uygulandı, üç uç canlı (`GET /hunt/durum` → 401
