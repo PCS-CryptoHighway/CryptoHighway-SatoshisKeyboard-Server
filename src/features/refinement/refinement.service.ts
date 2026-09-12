@@ -678,7 +678,12 @@ export const getProvingLedger = async (userId: string) => {
     where: { userId },
     orderBy: { createdAt: 'desc' },
     take: PROVING_TAVAN,
-    select: { effectiveChance: true, success: true, createdAt: true },
+    select: {
+      effectiveChance: true, success: true, createdAt: true,
+      // SATIRIN KENDİSİ İÇİN — oyuncu bir ALT TOPLAM değil bir DEFTER ister.
+      // "%25 dendi" cümlesi ancak SATIR görülünce sınanabilir.
+      itemCode: true, level: true, boostItemsUsed: true, equalLevelBonus: true,
+    },
   });
 
   const okuma = defteriOku(
@@ -691,7 +696,29 @@ export const getProvingLedger = async (userId: string) => {
     })),
   );
 
-  return { ...okuma, tavan: PROVING_TAVAN, kirpildi: satirlar.length === PROVING_TAVAN };
+  return {
+    ...okuma,
+    tavan: PROVING_TAVAN,
+    kirpildi: satirlar.length === PROVING_TAVAN,
+    /**
+     * DEFTERİN SATIRLARI — en yeni üstte.
+     *
+     * ⚠ ORAN DİZE OLARAK GİDER. Kolon `Decimal(7,4)`; JSON `number`a çevirmek
+     *   ondalığı KAYBETTİRMEZ ama istemcide yeniden biçimlenirken yuvarlanma
+     *   riski doğar. Defterin tek işi sayıyı DEĞİŞTİRMEDEN taşımak olduğu
+     *   için dize gider ve istemci onu OLDUĞU GİBİ basar
+     *   ([[feedback_olcek_sessiz_yuvarlar]]).
+     */
+    satirlar: satirlar.map(r => ({
+      tarih: r.createdAt,
+      itemCode: r.itemCode,
+      seviye: r.level,
+      gosterilenOran: r.effectiveChance.toString(),
+      parsomen: r.boostItemsUsed,
+      esitSeviyeKurbani: r.equalLevelBonus,
+      tuttu: r.success,
+    })),
+  };
 };
 
 // ═════════════════════════════════════════════════════════════════════════════
