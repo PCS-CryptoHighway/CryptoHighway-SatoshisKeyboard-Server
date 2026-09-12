@@ -206,6 +206,7 @@ model User {
   salutesGiven           OrderSalute[]           @relation("SaluteFrom")
   salutesReceived        OrderSalute[]           @relation("SaluteTo")
   seferler               Sefer[]
+  hunts UserHunt[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -481,6 +482,53 @@ model Sefer {
 
   @@index([userId, claimedAt])
   @@index([userItemId])
+}
+
+/// AV DEFTERİ (THE HUNT) — oyuncunun BEYAN ETTİĞİ hedef.
+///
+/// Rastgeleliğin üstüne oyuncunun iradesi konur ve niyet KAYDEDİLİR. Bu tablo
+/// o niyetin kalıcı hâlidir; ödül değil PUSULA üretir.
+///
+/// ⚠ SATIR SİLİNMEZ, BOŞALIR. Hedef bırakıldığında `hedefTuru`/`hedefKodu`
+///   NULL'a düşer ama satır KALIR: satırın varlığı "bu slot bir kez
+///   kullanıldı" demektir ve ilk-bildirim bedelsizliği bir daha doğmaz.
+///   Silseydik "bırak + bildir" ikilisi değiştirmenin hakkını atlardı.
+///
+/// ⚠ TEK SLOT TEK SATIR (`@@unique`): aynı slota iki hedef yapısal olarak
+///   imkânsız. Kural koduda DEĞİL ŞEMADA çivilidir.
+model UserHunt {
+  id     String @id @default(uuid())
+  userId String
+  /// 1..3 — açılışı `hunt.hesap.ts#slotSayisi` söyler (seri · mühürlü tahta).
+  slot   Int
+
+  /// Hedefin TÜRÜ (kilitli-relic · kervan-ilani · kusanilamayan-klavye …).
+  /// Boşsa slot bırakılmış demektir.
+  hedefTuru  String?
+  /// Hedefin kimliği — itemCode ya da ilan kimliği.
+  hedefKodu  String?
+  /// Daraltmanın EKSENİ. İlan anında sunucudan okunur; elle yazılan bir kod
+  /// listesi, listeye girmeyen canlı kardeş tipi SESSİZCE dışarıda bırakırdı.
+  categoryId String?
+
+  /// BİLDİRİM ANINDAKİ mesafe. Menzil bunun %10'udur; sonradan yeniden
+  /// hesaplanmaz — yoksa hedef yaklaştıkça menzil de kaçar ve haber hiç gelmez.
+  /// Ölçek serbest (P1X milyarları aşar) → numeric.
+  ilkMesafe  Decimal? @db.Decimal(65, 0)
+
+  ilanTarihi DateTime?
+  /// Hakkın HARCANDIĞI UTC gün (`YYYY-AA-GG`). Bedelsiz ilk bildirimde NULL.
+  hakGunu    String?
+  /// Ömür boyu TEK haber — bir kez true olur, geri dönmez.
+  menzilBildirildi Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, slot])
+  @@index([userId])
 }
 
 model UserItemEquipment {

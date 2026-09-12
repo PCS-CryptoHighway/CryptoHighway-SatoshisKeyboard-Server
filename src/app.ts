@@ -83,6 +83,7 @@ import v3PromptRouter from './features/v3-prompt/prompt.route';
 import dailyChallengeRouter from './features/daily-challenge/daily-challenge.route';
 import defterRouter from './features/defter/defter.route';
 import seferRouter from './features/sefer/sefer.route';
+import huntRouter from './features/hunt/hunt.route';
 import tallyRouter from './features/tally/tally.route';
 import dailyChallengeAdminRouter from './features/daily-challenge/daily-challenge.admin.route';
 import kpiAdminRouter from './features/analytics/kpi.admin.route';
@@ -424,6 +425,13 @@ app.use('/ledger', defterRouter);
 // bayraksız. SATIŞ UCU YOK — hızlandırma, paket, slot satın alma yolu
 // yoktur; kalibrasyon sayacını yalnız ZİNCİR ilerletir.
 app.use('/sefer', seferRouter);
+
+// AV DEFTERİ (THE HUNT) — rastgeleliğin üstüne oyuncunun iradesi konur ve
+// NİYET KAYDEDİLİR. Always-on, BAYRAK YOK: üç besleyen kanal da bayraksız
+// (günün ilk zinciri · seri günü · mühürlü tahta). SATIŞ UCU YOK — slot
+// açan, hak üreten, mesafe kısaltan bir ödeme yolu yoktur. Defter ödül
+// ÜRETMEZ; elde edilemeyen şey bile ödül değil PUSULA olur.
+app.use('/hunt', huntRouter);
 
 // THE TALLY — çetele (21.6). Always-on, BAYRAK YOK: dört besleyen kanal da
 // (longestChainCount · gildedAt · acquisition · kimlik setleri) uçtan uca

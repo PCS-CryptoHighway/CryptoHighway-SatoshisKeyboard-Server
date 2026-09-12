@@ -1,0 +1,50 @@
+AV DEFTERİ (THE HUNT) — mutasyon karnesi 2026-09-12T00:17:01Z
+nöbet: tests/hunt/av-defteri.test.ts  ·  koşum: npm run test:izole (geçici DB, bitince silinir)
+
+M0       Tests:       12 passed, 12 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban yeşil olmalı
+
+M1       Tests:       9 failed, 3 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y2 — taban slot 1'dir, boş durum kilitli kapı olamaz
+        dosya: hunt.hesap.ts (değişti)
+        kırılan: 🔴 Y1 VAKUM: tablo var, defter boş, taze oyuncunun tavanı 1 | 🔴 Y11 BIRAKMAK HAKKI GERİ GETİRMEZ | 🔴 Y2 SLOT MERDİVENİ: 1 · (seri YA DA tahta) 2 · (ikisi) 3 | 🔴 Y3 İLK BİLDİRİM BEDELSİZ: zincir kapanmadan da hedef konur | 🔴 Y4 DEĞİŞTİRMEK HAK İSTER: zincir yoksa sebep ADIYLA reddedilir | 🔴 Y5 HAK GÜNDE BİR: biri geçer, ikincisi geçmez | 🔴 Y6 BIRAKMAK HAK İSTEMEZ ve SATIR KALIR | 🔴 Y8 MENZİL %10 ve ÖMÜR BOYU TEK HABER | 🔴 Y9 İLK MESAFE DONAR — bildirim anındaki değer saklanır
+
+M2       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y2 — üçüncü slot İKİSİNİ BİRDEN ister
+        dosya: hunt.hesap.ts (değişti)
+        kırılan: 🔴 Y2 SLOT MERDİVENİ: 1 · (seri YA DA tahta) 2 · (ikisi) 3
+
+M3       Tests:       3 failed, 9 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — bedelsiz dalı hak kapısının ÜSTÜNDE olmalı
+        dosya: hunt.hesap.ts (değişti)
+        kırılan: 🔴 Y3 İLK BİLDİRİM BEDELSİZ: zincir kapanmadan da hedef konur | 🔴 Y4 DEĞİŞTİRMEK HAK İSTER: zincir yoksa sebep ADIYLA reddedilir | 🔴 Y5 HAK GÜNDE BİR: biri geçer, ikincisi geçmez
+
+M4       Tests:       2 failed, 10 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — ilk mesafe sıfırken haber doğmaz
+        dosya: hunt.hesap.ts (değişti)
+        kırılan: 🔴 Y8 MENZİL %10 ve ÖMÜR BOYU TEK HABER | 🔴 Y9 İLK MESAFE DONAR — bildirim anındaki değer saklanır
+
+M5       Tests:       2 failed, 10 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — eşik DAHİLDİR (tam %10 menzildir)
+        dosya: hunt.hesap.ts (değişti)
+        kırılan: 🔴 Y8 MENZİL %10 ve ÖMÜR BOYU TEK HABER | 🔴 Y9 İLK MESAFE DONAR — bildirim anındaki değer saklanır
+
+M6       Tests:       2 failed, 10 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y3 — bedelsiz bildirim günün hakkını YEMEZ
+        dosya: hunt.service.ts (değişti)
+        kırılan: 🔴 Y3 İLK BİLDİRİM BEDELSİZ: zincir kapanmadan da hedef konur | 🔴 Y5 HAK GÜNDE BİR: biri geçer, ikincisi geçmez
+
+M7       Tests:       2 failed, 10 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y6 — bırakılan satır SİLİNMEZ, boşalır
+        dosya: hunt.service.ts (değişti)
+        kırılan: 🔴 Y11 BIRAKMAK HAKKI GERİ GETİRMEZ | 🔴 Y6 BIRAKMAK HAK İSTEMEZ ve SATIR KALIR
+
+M8       Tests:       1 failed, 11 passed, 12 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Y8 — menzil haberi ömür boyu TEKTİR
+        dosya: hunt.service.ts (değişti)
+        kırılan: 🔴 Y8 MENZİL %10 ve ÖMÜR BOYU TEK HABER
+
+KONTROL  Tests:       12 passed, 12 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonlar geri alındı, ağaç temiz
+
+SONUÇ: 8/8 mutasyon kendi yasasını kırdı.
