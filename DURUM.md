@@ -32,6 +32,64 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 18:30 · **DEFTER SATIR GÖSTERİYOR · İKİZ MÜHÜRLENDİ · build 388**)
+
+### 21.38 · SATIRLAR — alt toplam bir ÖZETTİR
+
+*"%25 dendi, kırk denemede yedisi tuttu"* cümlesi ancak SATIR görülünce
+sınanabilir. Uç artık her denemeyi döndürüyor ve ekran çiziyor.
+
+| karar | sebebi |
+|---|---|
+| oran YENİDEN BİÇİMLENMEZ | sunucu `Decimal(7,4)`ü DİZE gönderir, ekran olduğu gibi basar; yalnız kuyruk sıfırı kırpılır. Yuvarlama yok. |
+| sonuç HAM KOD DEĞİL CÜMLE | "ANSWERED / DID NOT ANSWER" — `true/false` bir defter dili değildir |
+| satırda ALTIN YOK | tutan bir deneme bir KAZANIM değil bir SONUÇTUR; altın şansı başarı gibi gösterirdi |
+| tavan 50 ve kırpma SESSİZ DEĞİL | kırpıldıysa ekran söyler |
+
+### 21.39 · 🗄 İKİZ MÜHRÜ — THE RECKONING, THE PROVING TARAFINDAN KAPSANDI
+
+Sıradaki kalemi ararken iki içerik paketinin **bir gün arayla doğup AYNI
+defteri anlattığı** ölçüldü:
+
+| paket | tarih | parçaları |
+|---|---|---|
+| `dusus-defteri` THE RECKONING | 09-10 | FALLS · ROLLS · SHOWN AGAINST YOURS |
+| `deneme-ve-dusus-defteri` THE PROVING | 09-11 | satir.fall · satir.attempt · SHOWN AND YOURS |
+
+Aynı üç parça, aynı sıra, **iki ad** — ve PROVING'in `_ikiz_degil` alanı
+`null`, yani ikiz beyanı HİÇ YAPILMAMIŞ. İkinci bir ekran açmak *"tek yerde
+kapatılan kusur İKİZİNDE yaşar"* kusurunu yeniden üretirdi; üstelik aynı
+olayı farklı sayan iki defter, defterin kendi iddiasını (**sayı değişmedi**)
+yok ederdi.
+
+**PROVING kazandı** çünkü sunucu zemini onun adına indi ve iki ölçeğin
+(ORAN ↔ EŞİK) ayrımını TİPLE taşıyor; RECKONING onu bant adıyla anlatıyordu.
+`ReckoningCore.swift` SİLİNMEDİ, mühürlendi: düşüş yarısının ölçümü
+(LIQUIDATION|STOP_LOSS · MANUAL dışlanır · kayıp marjı aşamaz) GEÇERLİDİR ve
+PROVING düşüş satırlarını aldığında kaynak ORASIDIR.
+
+### 21.40 · KALAN ÜÇ KALEMİN GERÇEK DURUMU — ölçüldü
+
+| kalem | engel | kimde |
+|---|---|---|
+| **KAVŞAK SINAVI** | 🔴 iki engel: (a) sunucu ucu yok, (b) **sezon penceresi** — *"başlamış bir sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR ve geriye dönük daraltılmaz"*; sınav ANCAK yeni bir sezonla doğar (`hedefSezonDurumu = SCHEDULED`) | ölçüm + sezon |
+| **KAVŞAK HARİTASI** | 🔴 dokuz eşik yazılamıyor (nüfus 15/30) | ölçüm |
+| **HAT OCAĞI** | iOS'ta hiç dosya yok | üretim |
+
+⚠ KAVŞAK SINAVI'nı bugün açmak, eşiği olmayan bir sınav ekranı olurdu: her
+koşumda "kalibre edilmedi" diyen bir yüzey. Kalemin kendi çekirdeği bunu
+YAPISAL engelliyor (park dürüstlüğü · fail-closed) — doğru davranış.
+
+### ⟶ SIRADAKİ
+
+1. **HAT OCAĞI** — üç kalemden tek ÜRETİMLE açılabilen. Sunucu tarafı ölçülür,
+   sonra yüzey.
+2. THE PROVING'in DÜŞÜŞ satırları — kaynak `ReckoningCore`, uç `/active-intel`
+   (yeni sunucu işi YOK).
+3. 388 Release örnekleri birikince bellek tavanının önce/sonrası.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 17:50 · **SINANMA DEFTERİ AKTİF · build 387**)
 
 ### 21.36 · "ÜRETİLİP AÇILMAYAN" DÖRTLÜNÜN BİRİNCİSİ KAPANDI

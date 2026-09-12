@@ -1,5 +1,47 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 18:30 — defter artık SATIR gösteriyor · bir İKİZ yakalandı (388)
+
+**Satırlar indi.** Alt toplam bir özet; "%25 dendi, kırk denemede yedisi
+tuttu" cümlesi ancak satır görülünce sınanabilir. Her satır o an gösterilen
+oranı yanında taşıyor, oran hiç yeniden biçimlenmiyor, sonuç ham kod değil
+cümle olarak yazılıyor.
+
+Satırda **altın yok** ve bu bilinçli: tutan bir deneme bir kazanım değil bir
+sonuçtur. Altını oraya koymak şansı başarı gibi göstermek olurdu.
+
+### Sıradakini ararken bir ikiz buldum
+
+İki içerik paketi **bir gün arayla doğmuş ve aynı defteri anlatıyormuş**:
+
+| paket | tarih |
+|---|---|
+| THE RECKONING | 10 Eylül |
+| THE PROVING | 11 Eylül |
+
+Aynı üç parça, aynı sıra, iki ad. İkincisini de ekrana koysaydım aynı olayı
+farklı sayan iki defter olurdu ve oyuncu hangisine inanacağını bilemezdi.
+Üstelik defterin tek iddiası zaten "sayı değişmedi".
+
+THE PROVING kazandı, çünkü sunucu zemini onun adına indi. Ötekinin çekirdeğini
+**silmedim, mühürledim**: düşüş yarısının ölçümü doğru bir iş ve THE PROVING
+düşüş satırlarını aldığında kaynak orası olacak.
+
+### Kalan üç kalem — neden açılmadıkları
+
+| kalem | engel |
+|---|---|
+| KAVŞAK SINAVI | Sınav **ancak yeni bir sezonla** doğabilir: başlamış bir sezonun ekonomisi canlı bir sözleşmedir ve geriye dönük daraltılmaz. Ayrıca eşikleri de yok. |
+| KAVŞAK HARİTASI | Dokuz eşik nüfus yetmediği için yazılamıyor |
+| HAT OCAĞI | iOS'ta hiç dosya yok — **sıradaki iş bu** |
+
+Kavşak sınavını bugün açsaydım, her açılışta "henüz kalibre edilmedi" diyen
+bir ekran olurdu. Kalemin kendi çekirdeği bunu yapısal olarak engelliyor ve
+bu doğru davranış.
+
+TestFlight 388 gitti, telefona kuruldu.
+
+
 ## 2026-09-12 17:50 — SINANMA DEFTERİ artık oyunun içinde (build 387)
 
 "Üretilip aktifleşmeyen" dört kalemden **birincisi kapandı.**
