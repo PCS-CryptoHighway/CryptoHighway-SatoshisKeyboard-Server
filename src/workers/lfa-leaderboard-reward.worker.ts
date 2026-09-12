@@ -1,4 +1,8 @@
 import redisClient from "../core/config/redis";
+import {
+    daraltmaUygulanirMi,
+    kategoriyeDaralt,
+} from '../features/leaderboard/reward/av-defteri-daraltma';
 import prisma from "../core/config/db";
 import logger from "../core/config/logger";
 import { kazanimIziniYukselt } from "../features/user/item/kazanim.db";
@@ -112,7 +116,56 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<Verile
             return null;
         }
 
-        const chosen = items[Math.floor(Math.random() * items.length)];
+        // ═══ AV DEFTERİ · HAVUZ DARALTMA (2026-09-12 · 21.19) ═════════════
+        // Oyuncu ulaşamadığı şeyi HEDEFİM diye işaretledi; KAZANILMIŞ teslim
+        // noktasında havuz o hedefin kategorisi lehine daralır.
+        //
+        // ⚠ KADEME · ORAN · SIRA DEĞİŞMEZ. Daraltma bir düşüş oranı değil
+        //   yalnız KAZANILMIŞ kademenin İÇİNDEKİ seçimi yönlendirir. Rastgele
+        //   seçim yine yapılır — daha dar bir havuzdan.
+        // ⚠ DARALTMA HAK YEMEZ: ilan edilen kategoride bu kademede eşya yoksa
+        //   daraltma DÜŞER ve tam havuz kullanılır (`basamak: 'tam'`).
+        //   Sessiz kayıp ağırlık merdiveninin birinci sırasıdır.
+        // ⚠ CONSUMABLE KADEME DARALTILMAZ (Basic 26-100: GOLD/scroll) — orada
+        //   aile yoktur; kapı `daraltmaUygulanirMi` ile sorulur.
+        // ⚠ EKSEN TİPTİR (`Item.categoryId`), kod listesi DEĞİL: elle yazılan
+        //   bir liste, listeye girmeyen canlı kardeş tipi sessizce dışarıda
+        //   bırakırdı.
+        let havuz = items;
+        let daraltmaBasamagi = 'daraltma-yok';
+        if (daraltmaUygulanirMi(tier.consumableOnly)) {
+            try {
+                const hedefler = await prisma.userHunt.findMany({
+                    where: { userId, hedefKodu: { not: null } },
+                    select: { categoryId: true },
+                });
+                const kategoriler = hedefler
+                    .map((h: { categoryId: string | null }) => h.categoryId)
+                    .filter((k: string | null): k is string => typeof k === 'string' && k.length > 0);
+                if (kategoriler.length > 0) {
+                    const sahipOlunan = await prisma.userItem.findMany({
+                        where: { userId },
+                        select: { item: { select: { itemCode: true } } },
+                    });
+                    const kodlar = new Set(
+                        sahipOlunan.map((u: { item: { itemCode: string } }) => u.item.itemCode),
+                    );
+                    const sonuc = kategoriyeDaralt(items, kategoriler, kodlar);
+                    havuz = sonuc.havuz;
+                    daraltmaBasamagi = sonuc.basamak;
+                }
+            } catch (daraltmaHatasi) {
+                // 🔴 DARALTMA DÜŞERSE ÖDÜL DÜŞMEZ. Bu bir yönlendirmedir, bir
+                //    hak değil; hatası KAZANILMIŞ ödülü yutamaz. Ama düşüş
+                //    SESSİZ de kalmaz — sayılır.
+                logger.warn('[LFA Reward] hunt daraltma düştü, tam havuz kullanıldı', {
+                    userId,
+                    error: String((daraltmaHatasi as Error)?.message ?? daraltmaHatasi),
+                });
+            }
+        }
+
+        const chosen = havuz[Math.floor(Math.random() * havuz.length)];
 
         // KAZANIM İZİ: SIRALAMA ödülü — kanıtın EN GÜÇLÜ biçimi. Bu parça
         // satın alınamaz; oyuncu onu bir dönem boyunca sıralamada durarak
@@ -130,7 +183,7 @@ async function grantRewardItem(userId: string, tier: RewardTier): Promise<Verile
             prisma, odul.id, 'EARNED_RANK', `Sıralama · ${tier.tierName}`,
         );
 
-        logger.info(`🏆 [LFA Reward] ${tier.tierName} item "${chosen.name}" granted to ${userId} (level: ${tier.level})`);
+        logger.info(`🏆 [LFA Reward] ${tier.tierName} item "${chosen.name}" granted to ${userId} (level: ${tier.level}, daraltma: ${daraltmaBasamagi})`);
         return { ad: chosen.name, tier: tier.tierName, level: tier.level };
     } catch (err) {
         // 🔴 HATA ARTIK YUTULMUYOR (2026-08-19). Eskiden bu fonksiyon

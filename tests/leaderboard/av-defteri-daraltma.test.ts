@@ -22,6 +22,7 @@ import {
   aileUyesiMi,
   daraltmaUygulanirMi,
   havuzuDaralt,
+  kategoriyeDaralt,
   klavyeMi,
   setOneki,
 } from '../../src/features/leaderboard/reward/av-defteri-daraltma';
@@ -174,12 +175,61 @@ describe('⑦ LFA DONUK — drop havuzu bu modülü İÇE ALMAZ', () => {
   });
 });
 
-describe('⑧ VAKUM — uygulama noktası tanınıyor', () => {
-  it('worker rastgele seçim satırını taşıyor; kablo gelince bu iddia GÜNCELLENİR', () => {
+describe('⑧ KABLO CANLI — teslim noktası daraltmayı GERÇEKTEN çağırıyor', () => {
+  // 🔴 BU BLOK 2026-09-12'de DEĞİŞTİ ve değişmesi PLANLIYDI: önceki hâli
+  //    "kablo YOK" diyordu (PARK-UC, hedef modeli yoktu) ve kendi künyesinde
+  //    *"kablo gelince bu iddia GÜNCELLENİR"* yazıyordu. `UserHunt` indi,
+  //    worker ilanı okuyabiliyor, iddia güncellendi.
+  it('kategori ekseninde daraltma çağrılıyor ve seçim DARALTILMIŞ havuzdan', () => {
     const kod = kodu_ayikla(oku('src/workers/lfa-leaderboard-reward.worker.ts'));
-    expect(kod).toMatch(/items\[Math\.floor\(Math\.random\(\)\s*\*\s*items\.length\)\]/);
     expect(kod).toMatch(/async function grantRewardItem\(/);
-    // Kablo YOK (PARK-UC) — bu satır yeşilken içerik paketi "bağlandı" DİYEMEZ.
-    expect(kod).not.toMatch(/havuzuDaralt/);
+    // Çağrı GERÇEKTEN var.
+    expect(kod).toMatch(/kategoriyeDaralt\(items, kategoriler, kodlar\)/);
+    // Ve seçim artık DARALTILMIŞ havuzdan yapılıyor — yoksa daraltma süs olurdu.
+    expect(kod).toMatch(/havuz\[Math\.floor\(Math\.random\(\)\s*\*\s*havuz\.length\)\]/);
+    expect(kod).not.toMatch(/items\[Math\.floor\(Math\.random\(\)\s*\*\s*items\.length\)\]/);
+  });
+
+  it('CONSUMABLE kademe DARALTILMAZ — kapı `daraltmaUygulanirMi` ile sorulur', () => {
+    const kod = kodu_ayikla(oku('src/workers/lfa-leaderboard-reward.worker.ts'));
+    expect(kod).toMatch(/if \(daraltmaUygulanirMi\(tier\.consumableOnly\)\)/);
+    // Saf kural da aynı şeyi söylüyor.
+    expect(daraltmaUygulanirMi(true)).toBe(false);
+    expect(daraltmaUygulanirMi(false)).toBe(true);
+  });
+
+  it('🔴 DARALTMA DÜŞERSE ÖDÜL DÜŞMEZ — hata yutulmaz, TAM HAVUZA dönülür', () => {
+    const kod = kodu_ayikla(oku('src/workers/lfa-leaderboard-reward.worker.ts'));
+    // Daraltma KENDİ try/catch'i içinde: hatası kazanılmış ödülü yutamaz.
+    const daraltmaIx = kod.indexOf('daraltmaUygulanirMi(tier.consumableOnly)');
+    const yakalaIx = kod.indexOf('} catch (daraltmaHatasi)');
+    const secimIx = kod.indexOf('havuz[Math.floor');
+    expect(daraltmaIx).toBeGreaterThan(0);
+    expect(yakalaIx).toBeGreaterThan(daraltmaIx);
+    expect(secimIx).toBeGreaterThan(yakalaIx);
+    // Düşüş SESSİZ kalmaz.
+    expect(kod).toMatch(/hunt daraltma düştü/);
+  });
+
+  it('🔴 KATEGORİ EKSENİ: boş kategori daraltmaz, eşyasız kategori TAM havuza düşer', () => {
+    const havuz = [
+      { itemCode: 'A_ONE', categoryId: 'cat-body' },
+      { itemCode: 'B_TWO', categoryId: 'cat-chip' },
+    ];
+    // Kategori yoksa girdi AYNEN döner.
+    expect(kategoriyeDaralt(havuz, []).basamak).toBe('daraltma-yok');
+    expect(kategoriyeDaralt(havuz, []).havuz).toEqual(havuz);
+    // İlan edilen kategoride eşya yoksa TAM havuz — hak yenmez.
+    expect(kategoriyeDaralt(havuz, ['cat-yok']).basamak).toBe('tam');
+    expect(kategoriyeDaralt(havuz, ['cat-yok']).havuz).toHaveLength(2);
+    // Kategori varsa daraltır ve SAHİP OLUNMAYANI öne alır.
+    expect(kategoriyeDaralt(havuz, ['cat-body']).havuz.map(e => e.itemCode)).toEqual(['A_ONE']);
+    expect(kategoriyeDaralt(havuz, ['cat-body'], new Set(['A_ONE'])).basamak).toBe('aile');
+    // Değişmez: çıktı ⊆ girdi, boş olmayan girdi boş çıkmaz.
+    for (const k of [[], ['cat-body'], ['cat-yok'], ['cat-body', 'cat-chip']]) {
+      const { havuz: cikti } = kategoriyeDaralt(havuz, k);
+      expect(cikti.length).toBeGreaterThan(0);
+      expect(cikti.every(e => havuz.includes(e))).toBe(true);
+    }
   });
 });

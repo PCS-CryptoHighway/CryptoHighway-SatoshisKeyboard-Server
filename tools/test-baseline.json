@@ -117,13 +117,13 @@
     "492 testlik pay, yarı koşmuş bir süiti \"yeterince geçti\" diye geçirebilirdi. Geçen tabanı da",
     "cırcırdır: DÜŞEMEZ, artınca aynı commit'te yükseltilir. Hüküm scripts/test-gate-judge.js'e",
     "taşındı (sebep basar; koşamayan/kesilen/kaybolan taban süiti kapıyı kapatır); nöbeti",
-    "scripts/test-gate-selftest.sh. Kanıt reports/test-gate/<zaman>-<HEAD>/ (sürüm kontrolü dışı)."
+    "scripts/test-gate-selftest.sh. Kanıt reports/test-gate/<zaman>-<HEAD>/ (sürüm kontrolü dışı).",
+    "🔴 2026-09-12 (21.19) — CIRCIR SIKILDI, kapı KENDİ raporundan ölçülerek: kirmiziTest 11 → 6 · kirmiziSuit'ten `store.item.bid.test.ts` DÜŞTÜ (o süitte kırmızı kalmadı) · enAzGecen 3100 → 4900. Gerekçe kapının kendi uyarısıdır: *\"tabanı AYNI COMMIT'te düşür, yoksa cırcır gevşer ve bir sonraki regresyon fark edilmez.\"* Ölçüm iddia değil rapor: reports/test-gate/<zaman>-7609551/jest.json — 6 kırmızının 6'sı `store.buy.test.ts`te, 4938 test geçiyor. enAzGecen 4938 DEĞİL 4900 seçildi: 38'lik pay kasıtlı ve dardır (eski 3100'lük pay 1838 testlik bir VAKUMDU — süitin %37'si hiç koşmasa bile kapı 'temiz' derdi). Pay bir gevşeklik değil, tek bir kararsız süitin kapıyı kilitlememesi içindir."
   ],
-  "kirmiziTest": 11,
+  "kirmiziTest": 6,
   "kirmiziSuit": [
-    "tests/store/store.buy.test.ts",
-    "tests/store/store.item.bid.test.ts"
+    "tests/store/store.buy.test.ts"
   ],
-  "enAzGecen": 3100,
-  "guncellendi": "2026-09-05"
+  "enAzGecen": 4900,
+  "guncellendi": "2026-09-12"
 }

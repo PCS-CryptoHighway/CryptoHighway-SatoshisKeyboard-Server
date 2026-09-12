@@ -30,12 +30,20 @@
  *   değişmezler:    çıktı ⊆ girdi · boş olmayan girdi boş çıkmaz · girdi
  *                   sırası korunur · aile yoksa girdi aynen ('tam')
  *
- * 🅿 PARK-UC: sunucuda hedef modeli YOK (`StoreItemBid` P1X rezerve eden bir
- *   teklif, niyet değil). Worker ilanı OKUYAMADIĞI için bu modül HENÜZ
- *   kabloya bağlı değil — sahte kablo çekilmedi ("kod canlıda ≠ çalıştı").
- *   Model gelince `grantRewardItem` içinde tek satır:
- *     const { havuz } = havuzuDaralt(items, aile, sahipOlunanKodlar);
- *     const chosen = havuz[Math.floor(Math.random() * havuz.length)];
+ * ✅ PARK KALKTI (2026-09-12): hedef modeli indi (`UserHunt`) ve worker artık
+ *   ilanı OKUYABİLİYOR. Kablo `grantRewardItem` içinde, tek çağrı:
+ *     `kategoriyeDaralt(items, hedefKategorileri, sahipOlunanKodlar)`.
+ *
+ * ⚠ İKİ EKSEN VAR ve İKİSİ AYNI ŞEY DEĞİL:
+ *   · `havuzuDaralt(...)` — AİLE ANAHTARI ekseni (`set:BUSHIDO` · `keys` ·
+ *     `item:CODE`). Kod ÖNEKİNE bakar ve öneki bir LİSTEDEN okur
+ *     (`SET_ONEKLERI`). Dördüncü bir kimlik hattı doğduğu gün o listeye
+ *     girmediği için SESSİZCE dışarıda kalır — bu, içerik kanonunun
+ *     `kodListesi: null` diye yasakladığı şeklin ta kendisidir.
+ *   · `kategoriyeDaralt(...)` — `Item.categoryId` ekseni. Kanon `yontem:
+ *     'TIP'` ve `eksenAlani: 'Item.categoryId'` diyor; kablo BUNU kullanır.
+ *   Aile anahtarı DURUYOR çünkü tekil hedef (`item:CODE`) ve klavye ailesi
+ *   hâlâ kod şeklinden okunuyor; ama TESLİM NOKTASININ ekseni kategoridir.
  */
 
 export const SET_ONEKLERI = ['BUSHIDO', 'TEMPEST', 'TETSU'] as const;
@@ -100,6 +108,44 @@ export function aileUyesiMi(itemCode: string, aile: string): boolean {
 /** Daraltma yalnız EŞYA kademelerinde: consumable (Basic) havuzuna DOKUNULMAZ. */
 export function daraltmaUygulanirMi(consumableOnly: boolean): boolean {
   return !consumableOnly;
+}
+
+/** Kategori ekseninde daraltılabilir eşya — `Item.categoryId` canlı kolondur. */
+export interface KategoriliEsya extends HavuzEsyasi {
+  categoryId?: string | null;
+}
+
+/**
+ * Havuzu İLAN EDİLEN HEDEFLERİN KATEGORİLERİ lehine daraltır.
+ *
+ * Eksen TİPTİR (`Item.categoryId`), kod listesi DEĞİL: elle yazılan bir kod
+ * listesi, listeye girmeyen canlı kardeş tipi SESSİZCE dışarıda bırakır
+ * ([[feedback_muhur_kapsami_tiptir]]).
+ *
+ * 🔴 DARALTMA HAK YEMEZ. `grantRewardItem` boş havuzda `null` döner ve bu
+ *   KAZANILMIŞ ÖDÜLÜN KAYBI demektir. Bu yüzden ilan edilen kategoride o
+ *   kademede eşya yoksa daraltma DÜŞER ve TAM havuz kullanılır. Sessiz kayıp
+ *   ağırlık merdiveninin birinci sırasıdır.
+ *
+ * Basamaklar: ① kategori ∖ sahip olunan → ② kategori → ③ tam havuz.
+ * Değişmezler: çıktı ⊆ girdi · boş olmayan girdi boş çıkmaz · girdi sırası
+ * korunur · kategori yoksa girdi AYNEN döner.
+ */
+export function kategoriyeDaralt<T extends KategoriliEsya>(
+  havuz: readonly T[],
+  kategoriler: readonly string[],
+  sahipOlunanKodlar: ReadonlySet<string> = new Set(),
+): DaraltmaSonucu<T> {
+  const kume = new Set(kategoriler.filter(k => typeof k === 'string' && k.length > 0));
+  if (kume.size === 0) return { havuz: [...havuz], basamak: 'daraltma-yok' };
+
+  const aileHavuzu = havuz.filter(e => e.categoryId != null && kume.has(e.categoryId));
+  if (aileHavuzu.length === 0) return { havuz: [...havuz], basamak: 'tam' };
+
+  const sahipsiz = aileHavuzu.filter(e => !sahipOlunanKodlar.has(e.itemCode));
+  if (sahipsiz.length > 0) return { havuz: sahipsiz, basamak: 'aile-sahipsiz' };
+
+  return { havuz: aileHavuzu, basamak: 'aile' };
 }
 
 /**
