@@ -1,5 +1,30 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 04:15 — bir sayı ve bir rozet yalan söylüyordu
+
+**Ekipman ekranında sahte bir ilerleme vardı.** "FOOTING II, haftalık ilk
+100'e girince açılır — 0 / 100" yazıyordu. O sıfır ölçülmüş değil, koda ELLE
+yazılmış. Yani dünyanın birincisi de orada 0/100 görürdü. İlerliyormuş gibi
+duran sabit bir sayı, hiç sayı olmamasından kötüdür: insan çabasının
+sayıldığını sanır. Sayıyı kaldırdım, **şartı bıraktım** — hedef gizlenmedi.
+
+Aynı sınıfı tüm kodda taradım: beş yer çıktı, dördü dekoratif bir grafik
+yayı, biri ulaşılamayan bir varsayılan. Yani sınıf temiz. **Nöbet yazmadım**,
+çünkü sinyali olmayan bir nöbet sadece yanlış alarm üretir.
+
+**Av defterinde "KAZANILDI" rozeti kazanılmamış bir slotun üstündeydi.**
+Hemen altında "şu ayı ilk 25'te bitirince açılır" yazıyordu. Kart kendisiyle
+çelişiyordu. İlginç olan şu: dosyanın kendi yorumu bu kusuru yıllar önce
+tarif etmiş ama düzeltme rozetin koşulunu değil gerekçesini değiştirmiş —
+rozet kilitli slotta basılmaya devam etmiş. Çekirdek doğru kuralı zaten
+taşıyordu, ekran onu yok sayıyordu.
+
+**Ve aynı yönerge iki kez basılıyordu** — bu desen bugün üçüncü yerde çıktı.
+Bunun için bir nöbet yazmıştım ama o nöbet metin tablosuna bakıyor; aynı
+cümlenin iki kez ÇİZİLDİĞİNİ ancak ekrana bakınca görüyorsun. Kare turunun
+neden bırakılamaz olduğunun kanıtı bu.
+
+
 ## 2026-09-13 03:00 — para yüzeylerinde üç kusur; ikisi sunucuda, ikisi de canlıda düzeldi
 
 **Mağazada ham veritabanı kodu vardı.** Başlangıç paketinin içeriğinde

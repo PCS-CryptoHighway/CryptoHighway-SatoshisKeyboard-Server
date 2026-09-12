@@ -32,6 +32,64 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 04:15 · **üç kusur daha — SAYI ve ROZET yalan söylüyordu**)
+
+### 21.66 · ⑳ 🔴 SAHTE İLERLEME — `0 / 100` HERKESE 0
+
+Ekipman ekranında (`karne/probe/equip.png`):
+
+```
+🔒 FOOTING II opens in the weekly top 100.
+   0 / 100
+```
+
+Sayı ölçülmüş GÖRÜNÜYOR; kodda `progress: 0` **elle yazılı** ve hiçbir yerden
+okunmuyor. **Dünyanın birincisi de `0 / 100` görürdü.** İlerliyormuş gibi
+duran sabit bir sayı, olmayan bir sayıdan KÖTÜDÜR.
+
+⇒ `FootingGate.progress` **opsiyonel** oldu: `nil` = ölçülemiyor, `0` DEĞİL.
+  Ölçülmeyen ilerleme satırı çizilmez; **kilit şartı yazılı kalır** — hedef
+  gizlenmedi, yalnız uydurma sayı gitti.
+
+⚠ **TARAMA KOŞTU, SINIF TEMİZ:** ilerleme/sayaç alanına sabit sayı geçen 5
+  çağrı yeri bulundu; dördü dekoratif halka (`RingChart` 0.40 yayı), biri
+  ulaşılamayan bir varsayılan. ⇒ **nöbet yazılmadı** — sinyali olmayan bir
+  nöbet yanlış alarm makinesidir.
+
+### 21.67 · ㉑ 🔴 "EARNED" ROZETİ KAZANILMAMIŞ SLOTUN ÜSTÜNDE
+
+`karne/probe/hunt.png`:
+
+```
+BOARD MARK                                        EARNED
+Opens by finishing a month inside the top 25 of the monthly board.
+```
+
+Mühür sözlüğü ihlali: **KAZANILDI ile KAZANILMADI aynı kartta buluşamaz.**
+
+⚠ Dosyanın KENDİ yorumu kusuru tarif etmişti (*"bir bakışta 'bu zaten sende'
+  gibi okunuyordu"*) ama düzeltme rozetin KOŞULUNU değil GEREKÇESİNİ
+  değiştirmiş: etiket "slotun doğası" sayılmış ve kilitli slotta basılmaya
+  DEVAM etmiş. **Çekirdek doğru kuralı zaten taşıyordu**, yüzey onu yok
+  sayıyordu.
+
+### 21.68 · ㉒ AYNI YÖNERGE İKİ KEZ — desen ÜÇÜNCÜ yerde
+
+İki boş av slotu aynı paragrafı ve aynı kapıyı kelimesi kelimesine iki kez
+basıyordu. Yönergenin kapsamı DEFTERDİR, slot değil.
+
+⚠ Bugün üçüncü yer (KANIT RAFI · KAYIT SALONU · AV DEFTERİ). Nöbeti var
+  (`yankili_cumle_guard`) ama o **TABLOYU** ölçer; **TEKRARLI ÇİZİMİ ancak
+  KARE gösterir.** Bu, kare turunun neden vazgeçilmez olduğunun kanıtı.
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce iOS kurulum + push — **on commit** bekliyor.
+2. Kalan ekranlar: `friends` · `achievements` · `rewards` · `settings`.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 03:00 · 🔴 **PARA YÜZEYLERİ — üç kusur, ikisi SUNUCUDA**)
 
 ### 21.62 · ⑰ HAM VERİTABANI KODU ÖDEME EKRANINDA
