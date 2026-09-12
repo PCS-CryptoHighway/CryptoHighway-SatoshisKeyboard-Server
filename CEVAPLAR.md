@@ -1,5 +1,56 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 03:10 — ÇIPLAK ZİNCİR oyunda · build 382
+
+Durmadım. Sefer'den sonra ÇIPLAK ZİNCİR'in iki yarısını da indirdim.
+
+**BARE CHAIN** — LFA ekipman ekranında, PLAY'in hemen üstünde. Zinciri
+**hiçbir şey kuşanmadan** kapatırsan sunucu bunu görüyor ve bir kayıt yazıyor.
+
+Fikir şu: kuşandığın her şey döngünün ortasını KISALTIR — zaten bunun için
+var. Çıplak zincir kısaltmayı kaldırıyor: aynı eşik, kendi sayımınla. Geri
+gelen şey bir **ödül değil**. Ne P1X, ne Gold, ne eşya, ne sıra, ne çarpan.
+Yalnız kimin yaptığının kaydı. Zorluk satılamadığı gibi ödüllendirilmiyor da.
+
+**Yemin zincirin TAMAMI için veriliyor.** Sadece kapanış anına bakan bir kapı,
+ortayı kuşanılı geçip son saniyede çıkaran koşuyu da "çıplak" sayardı — yani
+kaldırdığını iddia ettiği kısaltmayı ödüllendirirdi. Sunucu her vuruşu
+görüyor; bir kez kirlenen temizlenmiyor.
+
+**Beyan yok.** Oyuncu hiçbir şey bildirmiyor, hiçbir kutu işaretlemiyor.
+Sunucu zaten gördüğünden okuyor: üç slot ve rozet pasifi.
+
+**Bir açık buldum ve kapattım.** Rekor defterinin taşıma ucu eski oyuncuların
+telefondaki geçmişini kurtarmak için bilerek istemciye açıktı. Yeni anahtarı o
+listeye eklediğim AN, çentik de o kapıdan girilebilir hâle geldi: telefonda bir
+satır yazarak yemin alınabilirdi. Yemin ölçülen bir rekor değil; **mühürledim**
+— artık yalnız sunucu yazabiliyor ve kapı ucun değil yazımın kendisinin içinde
+(uca koysaydım ikinci bir çağrı yeri açıldığı gün delinirdi).
+
+**Bir mutasyon beni çürüttü ve haklıydı.** Yeni zincirin başladığını combo'nun
+"eşit ya da düşük" olmasından anlıyordum. Combo'nun yerinde durduğu bir vuruşta
+(Omegatsu tüketimi) bu YENİ ZİNCİR sayılıyor ve yemin o anda sıfırlanıyordu —
+kirli bir koşu duraksadığında temiz damgası alabilirdi. Doğrusu yalnız
+DÜŞÜŞ. Kodu düzelttim, yeni bir yasa yazdım, mutasyonun yönünü çevirdim.
+
+**Üç nöbet daha beni yakaladı, üçü de haklıydı:** satırı `.onTapGesture` ile
+yapmıştım (kumanda olduğu için `Button` olmalı) · kumanda sessizdi (ses ve
+dokunuş artık aynı koşuldan) · defterde ikinci bir yazım yeri açmıştım (iki
+yazım yeri iki kural demektir).
+
+**Kanıt:** sunucu nöbeti 12/12, mutasyon 8/8 · iOS 289 nöbet kırmızısız ·
+sunucu prod'a deploy edildi · build **382** TestFlight'ta ·
+kare `CryptoHighwayIOS/karne/probe/equip.png`.
+
+⚠ **Telefona kurulamadı:** build 382 atıldığında telefon ağda değildi
+(uykuda/kapalı). Bu bir kod borcu değil; kurulum kendiliğinden yapılacak —
+arka planda bekleyen bir kapı telefon döndüğü an kuruyor. Senden bir şey
+istemiyorum, TestFlight'tan da alabilirsin.
+
+**Sıradaki üç engel:** AV DEFTERİ bir model istiyor, KAVŞAK HARİTASI bir
+tablo, DÜŞÜŞ DEFTERİ kalıcı bir deneme kaydı. KÜL RAFI hâlâ veri bekliyor.
+
+
 ## 2026-09-12 02:15 — SEFER oyunda · build 381 · içeriğin TAMAMI ekranda
 
 Durmadım. Sefer'in sunucu yarısı geceyarısı canlıya inmişti; şimdi ekranı da

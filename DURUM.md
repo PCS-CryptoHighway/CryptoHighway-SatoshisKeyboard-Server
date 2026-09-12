@@ -32,6 +32,59 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 03:10 · **ÇIPLAK ZİNCİR OYUNDA · build 382**)
+
+İki yarı da indi: sunucu `4b1ac37` (prod'a deploy edildi), iOS `4130f799`
+(TestFlight 382). Satır LFA ekipman ekranında, PLAY'in üstünde.
+
+| yüzey | yer | kanıt |
+|---|---|---|
+| BARE CHAIN | LFA › Equipment (kart altı · köprü üstü) | `karne/probe/equip.png` · tests/lfa/ciplak-zincir.test.ts 12/12 · mutasyon 8/8 |
+
+**TASARIM — yemin zincirin TAMAMI için verilir.** Kapanış anına bakmak yetmez:
+ortayı kuşanılı geçip son anda çıkaran koşu da "çıplak" sayılırdı. Tanık
+(`src/features/lfa/lfa.ciplak-zincir.ts`) HER TAP'i görür; bir kez kirlenen
+temizlenmez. Süreç belleğinde, LFA Redis durumuna DOKUNMADAN — tap yolu 120 Hz
+bütçesiyle ölçülüyor ve tap başına bir Redis turu yazılmamış bir maliyet olurdu
+(emsal `equippedEffectsCache`). Süreç yeniden başlarsa kapı KAPALI tarafa
+düşer: bir kayıt kaybetmek, olmayan bir kayıt uydurmaktan iyidir.
+
+**KUŞANIM GERÇEĞİ SORGUDAN DOĞAR, EFEKTLERDEN DEĞİL:** sıfır efektli bir
+kuşanım (level 0 item) bütün çarpanları 0 bırakır ama kuşanım BOŞ DEĞİLDİR.
+
+**AÇILAN VE KAPATILAN DELİK:** `vow.bareChain` kapalı kümeye eklendiği AN
+`POST /users/me/records/seed` onu kabul eder hâle geldi (o uç 20.46'da bilerek
+istemciye açılmıştı — gerekçesi ÖLÇÜLEN rekorların taşınmasıydı). Yemin ölçüm
+değildir: çentik bir `UserDefaults` satırıyla alınabilirdi. `SUNUCU_MUHURLU`
+kümesi doğdu; kapı YAZIM FONKSİYONUNUN İÇİNDE (uca konsaydı ikinci bir çağrı
+yeri açıldığı gün delinirdi), uç ayrıca önden eler ve denemeyi `reddedilen`
+alanıyla SAYAR.
+
+**MUTASYON BENİ ÇÜRÜTTÜ (M3):** yeni zincir tespitini `combo <= sonCombo`
+yazmıştım. Combo'nun YERİNDE DURDUĞU bir tap (Omegatsu tüketimi) böylece yeni
+zincir sayılıyor ve yemin o anda sıfırlanıyordu. Doğrusu `<`. Kod düzeltildi,
+yasa Y4b doğdu, mutasyonun yönü çevrildi.
+
+**İOS NÖBET HASADI — üçü de haklı:** `.onTapGesture` yerine `Button`
+(tap_jesti) · sessiz kumanda → ses+dokunuş aynı koşuldan (dokunus_hissi;
+kapatma X'i `his:[YOK]` mühürlü, tavan 65 → 66 gerekçeli) · defterde İKİNCİ
+yazım döngüsü (rekor_defteri) → tek dal · `vowBareChain` sınıfsızdı
+(hesap_kapsam) → HESAP.
+
+**KALAN ÜÇ KALEM (Reader onayı var):**
+1. `av-defteri` — `UserHunt` modeli + `/hunt` uçları + hak kapısı.
+2. `kavsak-haritasi` — `UserSeasonRoute` + tahsil anında yol çözümü.
+3. `dusus-defteri` — kalıcı Reforge deneme tablosu.
+
+**Engeli ÖLÇÜM olan:** `kul-rafi` — prod LFA drop telemetrisi SIFIR.
+
+⚠ **build 382 telefona KURULAMADI** — atıldığı anda cihaz ağda değildi
+(`devicectl` state: unavailable). Kod borcu DEĞİL; arka planda bekleyen bir
+kapı (90 sn'de bir, en çok 40 tur) telefon döndüğü an `cihaza-kur.sh` koşuyor.
+Reader'a görev verilmedi.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 02:15 · **SEFER OYUNDA · build 381**)
 
 SEFER'in iki yarısı da indi: sunucu (`97ce8cd`) canlıya alındı, iOS yüzeyi
