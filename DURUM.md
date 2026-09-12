@@ -32,6 +32,47 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 22:00 · **UÇ CANLIDA · iki kusur daha GÖZLE**)
+
+### 21.49 · SUNUCU DEPLOY EDİLDİ — 404 KALKTI
+
+`GET /refinement/proving` canlı. Göç uygulandı, dist takası yapıldı, pm2
+online, health yeşil (storefront uyarısı ayrı ve önceden var olan bir VERİ
+durumu).
+
+⚠ **KAPI İLK KOŞUMDA KAPANDI VE DOĞRU DAVRANDI.** Bir süit
+*"Engine is not yet connected"* ile HİÇ KOŞAMADI. Sınıflandırdım:
+izole koşumda **17/17 GEÇTİ**, ikinci kapı koşumunda **0 koşamayan süit**.
+⇒ ortam kaynaklı (paralel yük altında Prisma bağlantısı), ürün değil.
+**`ALLOW_RED` KULLANILMADI** — kapı ikinci koşumda kendi kendine yeşile döndü.
+
+### 21.50 · UÇ CANLIYA ALININCA İKİ KUSUR DAHA — yine GÖZLE
+
+| # | kusur | niye nöbet görmedi |
+|---|---|---|
+| ⑦ | 🔴 **`100%%` oyuncunun ekranında** — `%%` bir KAÇIŞTIR ve `String(format:)` onu tüketir; ama bu cümle biçimlendirilmeden basılıyordu (`t(...)`), kaçış ham kaldı | hiçbir nöbet "kaçış karakteri oyuncuya sızdı mı" diye sormuyor |
+| ⑧ | 🔴 **KART KENDİ EKRANIYLA ÇELİŞİYORDU**: deneme defteri boşken çizilen blok *"No falls recorded"* diyordu — hemen ALTINDA on dokuz düşüş satırı dururken | "ekran kendiyle çelişiyor mu" ölçülmüyor |
+
+⇒ Bugünün toplamı: **sekiz kusur, sekizi de 291 nöbetten geçmiş, sekizi de
+  yalnız EKRANA BAKINCA bulundu.**
+
+### 21.51 · TELEFON ERİŞİLEMEZ — ölçüldü, devredilmedi
+
+Son commit (`1ac37e1f`) telefona kurulamadı: cihaz `unavailable`. İki deneme,
+ikisi de aynı. **Bu bir Reader görevi DEĞİL** (kural: telefon görevi
+devredilmez) — ölçülmüş bir durum. `build_borcu_guard` bu yüzden kırmızı ve
+iOS push'u BEKLETİYOR; commit yerelde duruyor, kaybolmadı.
+
+⇒ Cihaz döndüğünde tek komut: `bash scripts/device-deploy.sh` + push.
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce kurulum + iOS push.
+2. Kalan ekranlar simülatörde: `sicil` · `recordhall` · `dayledger`.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 21:00 · 🔴 **SİMÜLATÖRDE GÖRDÜM — altı kusur**)
 
 Reader: *"testflighta atmadan devam et yerelde simülatörde gör sorunları.

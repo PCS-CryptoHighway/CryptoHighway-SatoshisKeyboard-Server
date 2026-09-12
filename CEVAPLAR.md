@@ -1,5 +1,30 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 22:00 — sunucu canlıya alındı · iki kusur daha · telefon uykuda
+
+**Yaptım.** Sunucu deploy edildi, `Resource not found` kalktı, defterin deneme
+yarısı artık konuşuyor.
+
+Kapı ilk denemede kapandı: bir test süiti hiç koşamadı. Tek başına koşturdum,
+on yedide on yedi geçti; kapıyı ikinci kez koşturdum, sıfır arıza. Yani sorun
+üründe değil ortamda. **Zorlamadım**, kapı kendi kendine yeşile döndü.
+
+**Uç canlıya alınınca iki kusur daha göründü:**
+
+1. Ekranda `100%%` yazıyordu. Çift yüzde işareti bir kaçış karakteridir ve
+   normalde biçimlendirme onu yer; bu cümle biçimlendirilmeden basıldığı için
+   ham hâliyle oyuncuya düşmüş.
+2. **Bir kart kendi ekranıyla çelişiyordu.** "Hiç düşüş kaydı yok" diyordu,
+   hemen altında on dokuz düşüş satırı dururken.
+
+Günün toplamı: **sekiz kusur. Sekizi de 291 nöbetten geçmişti. Sekizi de
+yalnız ekrana bakınca bulundu.**
+
+**Telefon şu an uykuda/ağ dışında.** Son düzeltmeler telefona kurulamadı; iki
+kez denedim. Bu senin yapacağın bir iş değil, ölçülmüş bir durum. Cihaz
+döndüğünde tek komutla kurulur. Kod kaybolmadı, yerelde duruyor.
+
+
 ## 2026-09-12 21:00 — simülatörde açtım: ALTI kusur, altısı da nöbetlerden geçmişti
 
 Dediğini yaptım: TestFlight'a atmadım, ekranı kendim açtım. Sonuç acıydı ve
