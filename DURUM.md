@@ -32,6 +32,54 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 01:45 · 🔴 **GÜNÜN ANA DÜĞMESİ ŞERİDİN ARKASINDAYDI**)
+
+### 21.59 · ⑯ GÜNLÜK GÖREVİN BİRİNCİL EYLEMİ GÖRÜNMÜYORDU
+
+**"Take Today's Position"** — günlük görevin ana düğmesi — ve altındaki
+*"Or play today's LFA challenge"* bağlantısı, kaydırmanın sonunda yüzen
+sekme şeridinin arkasında kalıyordu.
+
+⇒ Bugünün **DÖRDÜNCÜ** aynı kusuru ve dördü de ELLE yazılmış ayrı bir sayı
+  taşıyordu: **32 · 40 · 70 · 70** — dördü de yetersiz, şerit ~84pt.
+
+| ekran | eski pay | kesilen şey |
+|---|---|---|
+| GÜN DEFTERİ | 70 | kapanış paragrafı |
+| KAYIT SALONU | 70 | kapanış paragrafı |
+| CÜZDAN | 32 | eşya kartı |
+| **GÜNLÜK GÖREV** | 40 | 🔴 **ANA DÜĞME** |
+
+Ölçü artık tek yerde: `AltSeritAcikligi.pay`.
+
+### 21.60 · MEKANİZMA — `scripts/alt-kare.sh`
+
+`sim-probe.sh` ekranın yalnız ÜSTÜNÜ çekiyor; bugünün en sık kusuru DİPTEYDİ.
+⇒ **Üst kare kanıt değil YARIM kanıttır.** Yeni betik ekranın dibini tek
+komutla çeker. Ölçümü ucuzlatmak bir mekanizmadır: *ucuz olmayan ölçüm
+yapılmayan ölçümdür.*
+
+### 21.61 · İKİ YANLIŞ İDDİADAN DAHA DÖNÜLDÜ
+
+| yazacaktım | ölçüm |
+|---|---|
+| *"HAFTA şeridi yedi günü göstermiyor"* | ray zaten YATAY KAYDIRICI; kenardaki kesik onun doğal işareti |
+| *"geri sayım sahte aciliyet"* | cümle *"NEXT ROTATION · UTC 00:00"* — rotasyon beyanı; baskı dili yok |
+
+⇒ Günün toplamı: **on altı kusur** · **beş yanlış iddiadan ölçerek dönüş.**
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce iOS kurulum + push — **yedi commit** bekliyor.
+2. AÇIK GÖZLEM (kanıtlanmadı): mağaza ekranında *"THE READER leads the
+   Vanguard — rise to meet them"* — bu ad oyuncunun KENDİ adı olabilir.
+   İstemci `leader.isMe` dalını taşıyor, sunucu `isMe`yi doğru kuruyor;
+   canlı uçtan ölçüm yapılamadı (token/şekil uyuşmadı). ÖLÇÜLMEDEN
+   DÜZELTİLMEDİ.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 01:00 · **⑮ cüzdan + BİR OKUMA HATASINDAN DÖNÜŞ**)
 
 ### 21.57 · ⑮ CÜZDANIN SON KARTI ŞERİDİN ARKASINDA

@@ -1,5 +1,35 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 01:45 — günün ana düğmesi şeridin arkasındaydı
+
+**Günlük görevin ana düğmesi** ("Take Today's Position") ve altındaki LFA
+bağlantısı, ekranın sonuna kaydırınca alt şeridin arkasında kalıyordu. Yani
+oyuncunun o gün basması gereken düğme görünmüyordu.
+
+Bu bugün **dördüncü kez** aynı kusur ve dördünde de biri oturmuş elle bir
+sayı yazmış: 32, 40, 70, 70. Dördü de yetmiyor, şerit yaklaşık 84 nokta
+yüksekliğinde. Artık tek bir ölçü var ve dört ekran da onu okuyor.
+
+**Ve bir mekanizma kurdum.** Ölçüm aracım ekranın yalnız üstünü çekiyordu;
+bugünün en sık kusuru dipteydi. Yani her seferinde "kanıt aldım" derken elimde
+yarım kanıt vardı. Artık ekranın dibini de tek komutla çekiyorum. Ölçümü
+ucuzlatmak bir mekanizmadır: pahalı ölçüm, yapılmayan ölçümdür.
+
+**İki yanlış iddiadan daha döndüm:** hafta şeridinin yedi günü göstermediğini
+yazacaktım — o şerit zaten yana kayıyor, kenardaki kesik onun işareti. Ve
+geri sayımı "sahte aciliyet" diye yakacaktım — cümle "bir sonraki rotasyon"
+diyor, baskı dili yok.
+
+**Bugünün toplamı: on altı kusur. Beş kez de yanlış yazmaktan ölçerek
+döndüm.**
+
+Bir de kanıtlayamadığım bir gözlem bırakıyorum: mağazada "THE READER leads the
+Vanguard — rise to meet them" yazıyor. O ad senin kendi adın olabilir; yani
+ekran sana kendine yetişmeni söylüyor olabilir. Kod bu durumu ayırt eden bir
+dal taşıyor, sunucu da doğru kuruyor görünüyor. Canlı uçtan ölçemedim, o
+yüzden DÜZELTMEDİM. Ölçmeden dokunmam.
+
+
 ## 2026-09-13 01:00 — cüzdanda bir kusur daha, bir de kendi okuma hatamdan dönüş
 
 **Cüzdanın son kartı** ("16.861 eşya · Eşyaların · Göster") alt şeridin
