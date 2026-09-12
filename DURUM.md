@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 17:50 · **SINANMA DEFTERİ AKTİF · build 387**)
+
+### 21.36 · "ÜRETİLİP AÇILMAYAN" DÖRTLÜNÜN BİRİNCİSİ KAPANDI
+
+Reader: *"üretip de aktifleşmeyenleri aktifleştir."* Ölçtüğüm dört kalemin
+ilki — SINANMA DEFTERİ — bu sabah sunucuya inmişti ama iOS'ta ÇAĞIRAN YOKTU:
+defter yazıyordu, kimse okuyamıyordu.
+
+| parça | yer |
+|---|---|
+| dizeler | `Proving.strings` EN/TR (pending → canlı · 29 anahtar) |
+| metin kapısı | `ProvingMetin` — `.strings`ten ÜRETİLİR, elle yazılmaz |
+| ağ | `ProvingService` → `GET /refinement/proving` |
+| durum | `ProvingViewModel` — 60 sn penceresi, sessiz düşüş YOK |
+| ekran | `ProvingLedgerView` |
+| yol | rota `provingLedger` + Profil girişi |
+
+**Üç karar ekranda görünür:**
+1. **SAYI EKRANDA HESAPLANMAZ** — eşik · bant · kademe sunucudan gelir.
+2. **NULL BİR HÂLDİR** — boş defterde `?? 0` yok; "%0 gösterildi" yalanı olurdu.
+3. **ALTIN YALNIZ KANIT KADEMESİNDE** — 73 deneme YÜRÜNEREK birikir.
+
+Nöbet Y1-Y9 · mutasyon **8/8** · suit **291 nöbet kırmızı yok** ·
+`BUILD SUCCEEDED` · **TestFlight 387 + telefon**.
+
+### 21.37 · ÜÇ NÖBET KENDİ İŞİNİ YAPTI — ÜÇÜ DE BENİM KUSURUMDU
+
+| nöbet | yakaladığı |
+|---|---|
+| `nobet_strings_capasi` | **nöbetim kendi regex'ini yazmış** ve YORUMLANMIŞ kayıtları canlı sayıyordu (EN 8 · TR 8 ölü anahtar) |
+| `altin_yasasi` | yeni `brandGold` çapası izin listesinden geçmeden girdi |
+| `dinamik_tip` | on yeni SABİT punto sitesi (mandal 2484) |
+
+🔴 Birincisi bu oturumda **ÜÇÜNCÜ** kez doğdu. Mekanizma ZATEN VAR
+(`tools/ortak/kaynak.py#strings_kayitlari`) ve onu kullanmamak, aynı kusurun
+dördüncü kez doğmasına davetiyedir. Üçü de düzeltildi.
+
+⚠ `dinamik_tip` ihlali bir erişilebilirlik kusuruydu ve düzeltmesi kozmetik
+değil: **bir SAYI defterinin "Daha Büyük Metin"e cevap vermemesi, tam o
+sayıları okuyamayan oyuncuyu dışarıda bırakır.**
+
+### ⟶ SIRADAKİ — kalan üç kalem
+
+| kalem | durumu |
+|---|---|
+| KAVŞAK SINAVI | çekirdek var, ekran yok → SIRADAKİ |
+| HAT OCAĞI | iOS'ta hiç dosya yok |
+| KAVŞAK HARİTASI | 🔴 **AÇILAMAZ** — dokuz eşik nüfus yetmediği için yazılamıyor (15/30) |
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 17:15 · **SEBEP BULUNDU · TAVAN KONDU · build 386**)
 
 ### 21.33 · TAKILMANIN ADRESİ — BELLEK

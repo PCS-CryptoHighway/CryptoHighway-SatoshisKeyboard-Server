@@ -1,5 +1,46 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 17:50 — SINANMA DEFTERİ artık oyunun içinde (build 387)
+
+"Üretilip aktifleşmeyen" dört kalemden **birincisi kapandı.**
+
+Sabah sunucuya inmişti: her zar atışı, atıldığı anda yazılıyordu. Ama iOS'ta
+o defteri açan bir yol YOKTU. Yani defter yazıyordu, kimse okuyamıyordu.
+
+Şimdi **Profil'den** açılıyor: THE PROVING. Ekranda gösterilen oran ile
+yaşanan oran yan yana duruyor.
+
+Üç kural ekranda görünür:
+- **Sayı ekranda hesaplanmıyor** — eşik de, bant da, kademe de sunucudan
+  geliyor. Aynı sayı iki yerde hesaplanırsa bir gün ayrışır.
+- **Boş defter "%0" demiyor.** Hiç denemen yoksa ekran yüzde basmaz, ham sayı
+  basar ve sebebini yazar.
+- **Altın yalnız kanıt kademesinde.** Yetmiş üç deneme yürünerek birikir,
+  satın alınamaz.
+
+TestFlight 387 gitti, telefona da kuruldu.
+
+### Üç nöbet beni yakaladı, üçü de haklıydı
+
+Yazdığım nöbet **kendi metin desenini yazmış** ve yorum satırlarını canlı
+sayıyordu. Bu kusur bugün üçüncü kez doğdu; ortak alet zaten vardı, onu
+kullanmamak hataydı. Düzelttim.
+
+İkincisi: yeni altın kullanımı izin listesinden geçmeden girmişti.
+
+Üçüncüsü daha önemli: ekranın yazıları **"Daha Büyük Metin" ayarına cevap
+vermiyordu.** Bir sayı defterinin bunu yapmaması, tam da o sayıları
+okuyamayan oyuncuyu dışarıda bırakır. Onu da bağladım.
+
+### Kalan üç kalem
+
+| kalem | durum |
+|---|---|
+| KAVŞAK SINAVI | çekirdeği var, ekranı yok — sıradaki |
+| HAT OCAĞI | iOS tarafında hiç dosya yok |
+| KAVŞAK HARİTASI | **açılamıyor** — dokuz eşik nüfus yetmediği için yazılamıyor |
+
+
 ## 2026-09-12 17:15 — TAKILMANIN SEBEBİ BULUNDU: BELLEK · tavan kondu · 386
 
 Üç ekseni sırayla sınadım. İkisi elendi, biri tuttu.
