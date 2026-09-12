@@ -1,5 +1,42 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 00:30 — PARA TEZGÂHI GÖRÜNMÜYORDU
+
+Bugünün en ağır bulgusu bu. **Kervan ekranı kaydırılmıyordu.** Hiç. Ekrana ne
+sığıyorsa oydu, gerisi yoktu.
+
+Ve sığmayan şey şunlardı:
+
+- **GOLD teklif rayı** ("Top Gold value — fuel the Forge")
+- **Premium / Gold / P1X sekmeleri**
+- **Premium kartı ve "Open plans" bağlantısı** — aboneliğin tek girişi
+- "Sanal içerik, gerçek para değeri yok" beyanı
+- Tezgâhın kendi başlığı, filtresi, araması, sıralaması
+
+Yani satmak için kurduğumuz vitrin oradaydı ve **oyuncu onu göremiyordu.**
+Görebildiği tek şey, saatin altından başlayıp ekranın dibinden taşan bir ürün
+listesiydi. Listenin devamına da ulaşamıyordu.
+
+**Sebep iki dosyanın birbirini beklemesiydi.** Ürün listesi "üst ekran zaten
+kaydırmayı sağlıyor" diye yazmış; üst ekran sağlamıyordu. Kimse ikisini yan
+yana koyup bakmamış.
+
+**Üç ayrı işaret aynı yeri gösteriyordu ve üçü de okunmamıştı:** klavyeyi
+kaydırmayla kapatan bir ayar (kaydırma yoksa anlamsız), "oyuncu sonsuz
+kaydırmayla otuz satıra indiyse" diye başlayan bir not, ve sayfalama
+mekanizması — ki kaydırma olmadan o da hiç çalışmıyordu.
+
+**Bunu bir sınıf olarak kapattım.** Artık bir nöbet var: itilen her ekran ya
+kendi kaydırmasını taşır ya da gerekçesiyle bir deftere yazılır. Defter
+kısalabilir, sessizce uzayamaz. İlk turda bir kusur daha buldu (PnL analizi);
+orada içerik bugün sığıyordu, yani kusur görünmüyordu — kervanda da öyleydi.
+
+Bir yanlış iddiadan da döndüm: tarama sıralama tahtasını da işaretledi, ama
+onun kaydırması alt bileşeninde. Ölçmeden yazmadım.
+
+Kareler: `karne/probe/caravan.png` (önce/sonra) ve `caravan-alt.png`.
+
+
 ## 2026-09-12 23:30 — üç ekran daha açtım: beş kusur, biri ekranın kendi yalanı
 
 **En ağırı bu:** gün defterinde, iki satır arayla, ekran şunu yazıyordu:

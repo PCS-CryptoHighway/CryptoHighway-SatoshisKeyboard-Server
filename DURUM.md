@@ -32,6 +32,65 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 00:30 · 🔴 **PARA TEZGÂHI GÖRÜNMÜYORDU**)
+
+### 21.55 · ⑭ KERVAN EKRANI KAYDIRILMIYORDU — günün en ağır bulgusu
+
+Probe jesti kusuru ADIYLA söyledi:
+
+```
+[probe] scroll 0 → SCROLLVIEW YOK
+```
+
+Kervanda bir kaydırma bağlamı **HİÇ YOKTU.** Karede sonucu: ilk ürün satırı
+saatin altında, liste ekranın dibinden taşmış, sığmayan her ürün ULAŞILAMAZ.
+
+🔴 **VE DAHA AĞIRI — EKRANIN ÜST YARISI HİÇ GÖRÜNMÜYORDU:**
+
+| görünmeyen | ne işe yarıyor |
+|---|---|
+| **OFFERS rayı** — *"GOLD · BEST RATE — Top Gold value, fuel the Forge"* | GOLD satışının vitrini |
+| **Premium / Gold / P1X sekmeleri** | üç para kabının girişi |
+| **Premium kartı + "Open plans"** | ABONELİĞİN TEK GİRİŞİ |
+| *"Virtual content only — no real-world value."* | uyum beyanı |
+| **MERCHANT ZONE** başlığı + filtre + arama + sıralama | tezgâhın kullanımı |
+
+⇒ Para yolunun TEZGÂHI vardı ve oyuncu onu göremiyordu.
+
+**KÖK NEDEN — İKİ DOSYA BİRBİRİNİ BEKLİYORDU.** `MerchantItems` künyesi
+*"Outer ScrollView yok — parent zaten kendi scroll context'ini sağlıyor"*
+diyor; `TerminalCaravanView` sağlamıyordu. İki yorumun ortasındaki boşluk
+oyuncunun ekranıydı.
+
+**ÜÇ KANIT AYNI YERİ GÖSTERİYORDU, ÜÇÜ DE OKUNMAMIŞTI:**
+`.scrollDismissesKeyboard(.immediately)` (kaydırıcısız ağaçta anlamsız) ·
+tazeleme künyesindeki *"SONSUZ KAYDIRMA"* cümlesi · ve kuyruk satırının
+`.onAppear`ıyla çalışan SAYFALAMA — kaydırma yoksa o satır hiç görünmez,
+yani sayfalama da ÖLÜYDÜ.
+
+### 21.56 · SINIF KAPANDI — `kaydirma_baglami_guard`
+
+Tek ekranın hatası değil bir SINIF. Yeni yasa: itilen her hedef ya KENDİ
+kaydırma bağlamını taşır ya da SABİT YÜZEY defterinde GEREKÇESİYLE yazılıdır.
+Defter bir MANDALDIR: kısalabilir, sessizce uzayamaz.
+
+**Ölçüm: 58 hedef · 53 kendi kaydırıcısıyla · 5 defterde** (üçü açıkça
+"ÖLÇÜLMEDİ" der — probe rotası yok, bilmediğimi "tamam" diye yazmadım).
+Mutasyon 4/4. İlk yakaladığı kusur: `PnlAnalysisView` (içerik bugün sığıyor,
+yani kusur GÖRÜNMÜYORDU — kervanda da öyleydi).
+
+⚠ **YANLIŞ İDDİA ÖNLENDİ:** statik tarama `LeaderBoard`u da işaretledi;
+  ölçtüm, kaydırıcısı ÇOCUĞUNDA (`LeaderBoardListView`). Nöbet kapsamını
+  buna göre yazdım.
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce iOS kurulum + push (**dört commit** bekliyor).
+2. Kalan ekranlar: `wallet` · `equip` · `daily` · `forge` henüz bakılmadı.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 23:30 · **ÜÇ EKRAN DAHA · on üçüncü kusur**)
 
 Üç ekran daha açıldı: **THE DAY LEDGER · THE RECORD HALL · KANIT RAFI.**
