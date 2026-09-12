@@ -316,15 +316,29 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
     me = { order: myOrder, points: myPoints, rank: myPoints > 0 ? higher + 1 : null };
 
     // Feed (son 3 gün) + Vanguard (bu hafta top-3) — Order'ının canlılığı.
+    //
+    // 🔴 HAVUZ ASİMETRİSİ KAPANDI (2026-09-12). Bu iki sorgu `haric`
+    //   listesini OKUMUYORDU; totaller ve rank ise okuyordu. Sonuç ORDER HUB
+    //   ekranında GÖRÜLDÜ (`karne/probe/orderhub.png`): aynı kartta
+    //   "YOUR CONTRIBUTION — NOT YET" yazarken Vanguard'da 262 puanlık bir
+    //   satır duruyordu. Üstelik bu dosyanın 25 satır yukarısındaki yorum
+    //   yasayı zaten yazmıştı: *"Ödülde çıkarıp gösterimde bırakmak, oyuncuya
+    //   kazanmadığı bir sıralama göstermek olurdu."* Yorum mekanizma değildir.
+    //   İkinci yüzey aynı kusuru taşıyordu: mağazadaki "X leads the Vanguard —
+    //   rise to meet them" cümlesi, lider hariç tutulan bir hesapsa oyuncuya
+    //   BİR BOTA yetişmesini söyler — sahte sosyal kanıt bu depoda yasaktır.
+    const feedKosulu = haric.length > 0
+      ? { order: myOrder, userId: { notIn: haric }, createdAt: { gte: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000) } }
+      : { order: myOrder, createdAt: { gte: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000) } };
     const [recent, top] = await Promise.all([
       prisma.orderFeedEvent.findMany({
-        where: { order: myOrder, createdAt: { gte: new Date(now.getTime() - 3 * 24 * 60 * 60 * 1000) } },
+        where: feedKosulu,
         orderBy: { createdAt: 'desc' },
         take: 25,
         select: { username: true, kind: true, label: true, createdAt: true },
       }),
       prisma.orderContribution.findMany({
-        where: { order: myOrder, weekKey },
+        where: { ...havuzKosulu(weekKey, haric), order: myOrder },
         orderBy: { points: 'desc' },
         take: 3,
         select: { userId: true, points: true },

@@ -182,4 +182,73 @@ describe('Order Convergence — ödül havuzu', () => {
     expect(bushido?.members).toBe(1);
     expect(st.me?.rank).toBe(1);
   }, 60000);
+
+  // ═══ VANGUARD + CANLI AKIŞ — AYNI HAVUZ (2026-09-12) ═══════════════════
+  //
+  // 🔴 NASIL BULUNDU: ORDER HUB simülatörde AÇILDI ve ekran kendiyle
+  //   çelişiyordu (`karne/probe/orderhub.png`):
+  //
+  //       YOUR CONTRIBUTION      NOT YET      ← me.points = 0
+  //       VANGUARD · THIS WEEK   … 262        ← aynı hafta, aynı Order
+  //
+  //   Sebep: `vanguard` ve `feed` sorguları `haric` listesini OKUMUYORDU.
+  //   Totaller ve rank okuyordu — yani AYNI FONKSİYONDA iki ayrı havuz vardı.
+  //
+  // ⚠ VE BU DOSYANIN KENDİ BAŞLIĞI KUSURU ÖNCEDEN ADIYLA YAZMIŞTI:
+  //   *"Üç dağıtım noktası da bunu kullanır; BİRİ UNUTULURSA misafir ödül
+  //   alır ve GERÇEK oyuncunun rank'ini iter."* Unutulan bu kez ÖDÜL değil
+  //   GÖSTERİMDİ — ve gösterimdeki zarar daha sinsi: oyuncuya bir BOTA
+  //   yetişmesi söylenir (mağaza ekranı: "X leads the Vanguard — rise to
+  //   meet them"). Sahte sosyal kanıt bu depoda yasaktır.
+  it('🔴 MC — VANGUARD ve CANLI AKIŞ misafiri GÖSTERMEZ (ödülle aynı havuz)', async () => {
+    const BEN = 'ohVanGercek';
+    const KONUK = 'ohVanMisafir';
+    await kullanicilar([BEN]);
+    await kullanicilar([KONUK], true);
+
+    const doktrin = await prisma.item.upsert({
+      where: { itemCode: 'BUSHIDO_BLADE' },
+      update: {},
+      create: {
+        id: 'oh-bushido-van',
+        itemCode: 'BUSHIDO_BLADE',
+        name: 'Blade',
+        imageUrl: '',
+        description: 'd',
+        status: 'ACTIVE',
+      },
+    });
+    await prisma.userItem.create({ data: { userId: BEN, itemId: doktrin.id, quantity: 1 } });
+
+    // Misafir ÇOK daha yüksek puanlı: filtresiz sorguda Vanguard'ın TEPESİNE
+    // oturur ve gerçek oyuncuya "ona yetiş" denir.
+    await katki('BUSHIDO', WEEK, BEN, 10);
+    await katki('BUSHIDO', WEEK, KONUK, 999);
+
+    // Akışta da ikisinin izi var.
+    await prisma.orderFeedEvent.createMany({
+      data: [
+        { order: 'BUSHIDO', userId: BEN, username: 'Gercek', kind: 'chain', label: '10-chain' },
+        { order: 'BUSHIDO', userId: KONUK, username: 'Misafir', kind: 'chain', label: '999-chain' },
+      ],
+    });
+
+    const st = await getOrderStandings(BEN, new Date(`${WEEK}T12:00:00Z`));
+
+    // 🔴 VAKUM: bayrak kapalıysa aşağıdaki iddialar boş kümeden çıkardı.
+    expect(st.available).toBe(true);
+
+    // VAKUM-2: gerçek oyuncu Vanguard'da GERÇEKTEN var mı — yoksa "misafir
+    // yok" iddiası, listenin tamamen boş olmasıyla da sağlanırdı.
+    expect(st.vanguard?.length).toBe(1);
+    expect(st.vanguard?.[0]?.isMe).toBe(true);
+    expect(st.vanguard?.[0]?.points).toBe(10);
+
+    // ASIL İDDİA: 999 puanlı misafir Vanguard'da YOK.
+    expect(st.vanguard?.some(v => v.points === 999)).toBe(false);
+
+    // Ve canlı akış da misafiri göstermez.
+    expect(st.feed?.length).toBe(1);
+    expect(st.feed?.some(f => f.username === 'Misafir')).toBe(false);
+  }, 60000);
 });
