@@ -32,6 +32,39 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 01:00 · **⑮ cüzdan + BİR OKUMA HATASINDAN DÖNÜŞ**)
+
+### 21.57 · ⑮ CÜZDANIN SON KARTI ŞERİDİN ARKASINDA
+
+`16,861 Items · Your Items · Show` kartı yüzen sekme şeridinin arkasında
+kesiliyordu: elle yazılmış **32pt** pay şeridin **~84pt**'sini karşılamıyor.
+Ölçü artık tek yerde (`AltSeritAcikligi.pay`); kare doğruladı.
+
+### 21.58 · 🟡 BİR OKUMA HATASINDAN DÖNDÜM — probe satırı KANIT DEĞİL İŞARET
+
+Probe cüzdanda da `SCROLLVIEW YOK` dedi ve bir an *"cüzdan da kaydırılmıyor"*
+diye yazacaktım. Koda baktım: `Wallet.swift:193` **gerçek bir `ScrollView`
+taşıyor.**
+
+O satır şu demek: *"şu anda KAYDIRILABİLİR bir scroll view bulamadım."*
+İçerik ekrandan kısaysa scroll view VARDIR ama kaydırılmaz.
+
+| ekran | probe satırı | GERÇEK kusur |
+|---|---|---|
+| **KERVAN** | `SCROLLVIEW YOK` | kodda gerçekten YOKTU (statik olarak da doğrulandı) |
+| **CÜZDAN** | `SCROLLVIEW YOK` | kod DOĞRU; kusur alt şerit açıklığıydı |
+
+⇒ Tek satırı kanıt saymak iki ayrı kusuru tek ada sıkıştırırdı. Ayrım
+  `ProbeGestures` künyesine yazıldı: **hükmü kod + kare BİRLİKTE verir.**
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce iOS kurulum + push — **beş commit** bekliyor.
+2. Kalan ekranlar: `equip` · `daily` · `forge` · `store` henüz bakılmadı.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 00:30 · 🔴 **PARA TEZGÂHI GÖRÜNMÜYORDU**)
 
 ### 21.55 · ⑭ KERVAN EKRANI KAYDIRILMIYORDU — günün en ağır bulgusu

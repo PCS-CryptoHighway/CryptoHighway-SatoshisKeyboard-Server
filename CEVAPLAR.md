@@ -1,5 +1,26 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 01:00 — cüzdanda bir kusur daha, bir de kendi okuma hatamdan dönüş
+
+**Cüzdanın son kartı** ("16.861 eşya · Eşyaların · Göster") alt şeridin
+arkasında kesiliyordu. Elle yazılmış pay şeridin yüksekliğini karşılamıyordu.
+Ölçü artık tek yerde ve kare doğruladı.
+
+**Ve bir kez daha yanlış yazmaktan döndüm.** Ölçüm aracı cüzdanda da
+"kaydırıcı yok" dedi; "cüzdan da kaydırılmıyor" diye yazacaktım. Koda baktım:
+cüzdanın kaydırıcısı VAR. O satır aslında şunu söylüyor: *"şu anda
+kaydırılabilir bir alan bulamadım."* İçerik ekrandan kısaysa kaydırıcı vardır
+ama kaydırmaz.
+
+Yani aynı satır iki bambaşka kusuru bastırıyordu: kervanda gerçekten kaydırıcı
+yoktu, cüzdanda ise kaydırıcı doğruydu ve sorun alt boşluktu. Bunu aracın
+kendi künyesine yazdım ki bir dahakine — ben de dahil — kimse o satırı tek
+başına kanıt sanmasın.
+
+Bugünün sayımı: **on beş kusur. Hepsi nöbetlerden geçmişti. Hepsi yalnız
+ekrana bakınca bulundu.** Üç yanlış iddiadan da ölçerek döndüm.
+
+
 ## 2026-09-13 00:30 — PARA TEZGÂHI GÖRÜNMÜYORDU
 
 Bugünün en ağır bulgusu bu. **Kervan ekranı kaydırılmıyordu.** Hiç. Ekrana ne
