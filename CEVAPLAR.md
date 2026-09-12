@@ -1,5 +1,26 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 06:50 — işaret koyma yolu açıldı · build 384
+
+Av defteri dün okuma ekranıydı. Artık **işaret koyabiliyorsun.**
+
+Envanterde sahip olmadığın bir parçaya bastığında çıkan menüde üçüncü bir
+satır var: **MARK IT**. Menü zaten oradaydı (LFA'da kazan · pazarda ara);
+üçüncü satır aynı menüye girdi. Yeni bir jest eklenmedi.
+
+**Bir şeyi bilerek sıfır gönderiyorum ve sebebini yazdım.** Kilitli bir parça
+rastgele düşüşle gelir; rastgele düşüşün "şu kadar kaldı"sı yoktur. Bu yüzden
+o hedefe mesafe olarak sıfır gidiyor ve sunucu sıfır mesafede "menzile girdin"
+haberini **hiç** üretmiyor. Bu hedefin dili mesafe değil pusula. Kervan
+ilanında mesafe gerçekten okunur (ilan fiyatı eksi bakiyen) ve orada sıfır
+göndermek yalan olurdu; o yüzden kervan kartı ayrı bir tura kaldı.
+
+**Kanıt:** 289 nöbet kırmızısız · build **384** TestFlight'ta.
+
+⚠ Telefon hâlâ ağda değil (yaklaşık dört saattir). Arka plandaki kapı
+beklemeye devam ediyor; döndüğü an derleyip kuruyor.
+
+
 ## 2026-09-12 04:35 — AV DEFTERİ ekranda · build 383
 
 Durmadım. Av defterinin sunucusunu bitirdikten sonra ekranını da açtım.

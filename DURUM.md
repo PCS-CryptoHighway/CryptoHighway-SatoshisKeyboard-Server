@@ -32,6 +32,34 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 06:50 · **İŞARET KOYMA YOLU AÇIK · build 384**)
+
+Envanterdeki kilitli parçanın menüsünde üçüncü satır: MARK IT →
+`HuntViewModel.bildir(...)` → `POST /hunt/bildir` → `pushHuntLedger()`.
+
+**YENİ JEST YOK:** menü ZATEN vardı (LFA'da kazan · pazarda ara) ve gizli jest
+bütçesi 1 ve DOLU. Üçüncü satır aynı menüye girdi; his kardeş iki satırın
+deseniyle aynı.
+
+**🔴 HÜKÜM 21.21 — SIFIR MESAFE BİR EKSİKLİK DEĞİL BİR HÜKÜM OLABİLİR.**
+Kilitli relic bildiriminde `ilkMesafe: "0"` gönderiliyor. Yer tutucu DEĞİL:
+relic RASTGELE DÜŞÜŞLE gelir ve rastgele düşüşün "şu kadar kaldı"sı yoktur
+(kanon: *"kalan tahmini uydurma sinyaldir"*). Sunucu da buna göre davranıyor —
+`menzildeMi` ilk mesafe 0 iken HER ZAMAN false döner; sahte bir "menzile
+girdin" haberi YAPISAL olarak doğamaz. Kervan ilanında mesafe GERÇEKTEN okunur
+(ilan fiyatı − bakiye) ve orada 0 göndermek yalan olurdu.
+
+**SONRAKİ ADIM — kervan ilan kartı DECLARE.** Mesafe orada iki sunucu sayısının
+farkıdır ve doğru bağlanmalı; kart başka hattın yüzeyinde.
+
+**Kalan iki sunucu kalemi:** `kavsak-haritasi` (`UserSeasonRoute`) ·
+`dusus-defteri` (Reforge deneme tablosu). **Engeli ÖLÇÜM:** `kul-rafi`.
+
+⚠ **Telefon ~4 saattir ağda değil.** İki bekleyici (100 tur) boyunca cihaz
+`unavailable` döndü. Build 384 TestFlight'ta; üçüncü bekleyici koşuyor.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 04:35 · **AV DEFTERİ EKRANDA · build 383**)
 
 Yüzey indi: `Components/Hunt/HuntLedgerView.swift`, rota `.huntLedger`, giriş
