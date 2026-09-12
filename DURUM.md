@@ -32,6 +32,74 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 17:00 · 🔴 **KARE BÜTÇESİ ÖLÇÜLDÜ — SIRA DEĞİŞTİ**)
+
+Reader sordu: *"içerik derinliği üretimleri neden durdu · üretip de açılmayan
+var mı · UIX tarafında animasyonu olmayan var mı."* Üçünü de SAYDIM.
+
+### 21.29 · ENVANTER — 27 kalem, üçe ayrıldı
+
+| ne | kaç | kimler |
+|---|---|---|
+| ekranı YOK | 4 | sınanma defteri (sunucu bugün indi) · kavşak haritası · kavşak sınavı · hat ocağı |
+| ekranda VE ulaşılabilir | 23 | — |
+| **hareketi PARK** | **16** | sebebi aşağıda ve DEĞİŞTİ |
+
+⚠ İki kalem yanlış sayılmıştı ve düzeltildi: `AnteroomShortlist` CANLI
+(`LFAItemEquipSection` çağırıyor), `KokenKapisi` bir EKRAN değil bir TİP
+(`KazanimSiciliView` durumu olarak yaşıyor).
+
+### 21.30 · 🔴 KARE BÜTÇESİ — KAPI HİÇ AÇILMADI, VE KÖTÜLEŞTİ
+
+Efektlerin park sebebi artık *"ölçüm yok"* DEĞİL. Ölçümü bugün kendim
+koştum (prod, ssh tüneli, salt okur, telefona dokunmadan):
+
+| build | gün | n | min fps | takılma 30s ORT |
+|---|---|---|---|---|
+| 356 | 09-10 | 57 | 78 | 13,2 |
+| 360 | 09-10 | 81 | 48 | 15,6 |
+| 371 | 09-11 | 16 | **18** | **91,0** |
+| 380 | 09-11 | 68 | **20** | 20,5 |
+
+**Kapı: min ≥110 · takılma ≤5.** Hiç açılmadı; min fps bir günde YARIYA indi.
+En kötü ekranlar: `kok` 18 · `activity` 22 · `kazanimDolabi` 38 · `profile` 40.
+
+⚠ **ESKİ KARNE YANLIŞ OKUNUYORDU:** "min 107" YALNIZ `tab.main` + uzun oturum
+dilimiydi; bütün ekranlar katılınca aynı gün 48. Dilim ile bütün aynı cümleye
+sığmaz ([[feedback_ham_sayi_yaniltir]]).
+
+### 21.31 · HİPOTEZ SAYIYLA ÇÜRÜDÜ — VE DÜZELTME YAZILMADI
+
+Aletin kendi notu *"kaynak PriceStore"* diyordu. 427 örnekle sınadım:
+**r = 0,243** ve bantlar tek yönlü değil (21-50 bandı 35,0 · 51-80 bandı 19,5).
+⇒ Fiyat yayını tek başına takılmayı AÇIKLAMIYOR.
+
+**Bu yüzden bugün bir düzeltme YAZMADIM.** Doğrulanmamış sebebe yazılan
+düzeltme kareyi geri kazandırmaz ama kalemi kapanmış gösterir.
+
+**AMA kesin bir israf çıktı:** fiyat yayınlarının **%26,2'si** (26.168'in
+6.843'ü) ekranında HİÇ FİYAT OLMAYAN oyuncuya gidiyor (`kazanimDolabi` ·
+`profile` · `activity` · `settings` · `quantumForge` · `gamesHub` …).
+Sebep olmasa da israf; ayrı kalem, kendi önce/sonra kanıtıyla.
+
+### 21.32 · ÖLÇÜM ARTIK BETİK — elde tünel kurma dönemi bitti
+
+`scripts/perf-taban-tunel.sh`. Sır diske yazılmaz, basılmaz; host değişimi
+SON `@`dan sonra yapılır (parola `@`/`:` içerebilir — naif kırpma parolayı
+BÖLER, bu sabah tam o yaşandı).
+
+### ⟶ SIRADAKİ
+
+1. **Kare bütçesi — yeni eksen.** Fiyat ekseni elendi. Örneklerde ZATEN duran
+   eksenler: `hnA/hnB/hnC` (takılma kaynağı sayaçları) · `mem_used` ·
+   `windows` · `faz`. Yöntem aynı: **önce korelasyon, sonra kod.**
+2. Yeni efekt EKLENMEZ; bütçe geri kazanılana kadar 16 kalem parkta kalır.
+3. Sınanma defterinin iOS yüzeyi — bütçe düzeldikten sonra.
+
+Karne: `karne/perf-yeniden-olcum-2026-09-12.md`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 16:10 · **SINANMA DEFTERİ CANLI · NO-OP KAPISI**)
 
 ### 21.27 · SINANMA DEFTERİ (THE PROVING) — SUNUCU YARISI LANDED

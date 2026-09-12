@@ -1,5 +1,82 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 16:40 — "üretim neden durdu · açılmayan var mı · animasyonsuz var mı"
+
+Üçünü de SAYDIM. Tahmin yok.
+
+### 1. Üretim durmadı — bugün üç kalem indi
+
+Kazanım izi · köken mührü ölçümü · sınanma defteri. Üçü de nöbetli,
+mutasyonlu, dağıtım kapısından geçti ve push edildi.
+
+### 2. Ekranı OLMAYAN dört kalem
+
+| kalem | durumu |
+|---|---|
+| **SINANMA DEFTERİ** | sunucu yarısı bugün indi, uç canlı — ekran yok |
+| **KAVŞAK HARİTASI** | yalnız çekirdek var; ayrıca **dokuz eşiği yazılamıyor** (nüfus 15/30) |
+| **KAVŞAK SINAVI** | yalnız çekirdek var |
+| **HAT OCAĞI** | iOS tarafında hiç dosya yok |
+
+Bunların dışında saydığım 27 kalemin geri kalanı ekranda VE oyuncunun
+gidebileceği bir yere bağlı.
+
+### 3. 🔴 ANİMASYONU OLMAYAN: 27 kalemin 16'sı — VE SEBEBİ ARTIK BAŞKA
+
+Eski cevabım "cihaz ölçümü yok, o yüzden efekt eklenmiyor" idi. **O cevap
+bayat.** Ölçümü bugün kendim yeniden koştum (canlı sunucudan, sadece okuyarak,
+telefona dokunmadan). Gerçek şu:
+
+**Kare bütçesi kapısı hiç açılmadı. Ve son iki günde kötüleşti.**
+
+| build | gün | en düşük fps | takılma (30 sn ort.) |
+|---|---|---|---|
+| 360 | 09-10 | 48 | 15,6 |
+| 380 | 09-11 | **20** | 20,5 |
+
+Kapı **110 fps** ve **5 ms** istiyor. Yani oyun bugün kapının çok altında ve
+en düşük fps son bir günde **yarıya** indi.
+
+En kötü ekranlar: kök yığın (18 fps) · Activity (22) · Kazanım Dolabı (38) ·
+Profil (40) · Terminal (49).
+
+**Bunun anlamı net: bugün yeni bir efekt eklemek yanlış olur.** Zaten
+taşıyamadığı bir yüke bir yük daha koymak, oyuncunun elindeki oyunu bozar.
+Efektler "cila" diye beklemiyor — **bütçe yok diye** bekliyor.
+
+⚠ Bir düzeltme daha: eski karnede "min 107 fps" yazıyordu. O sayı yalnız
+**Terminal ekranının uzun oturum dilimi** içindi, uygulamanın tamamı değil.
+Bütün ekranlar katılınca aynı gün 48. Dilim ile bütün aynı cümleye sığmaz.
+
+### 4. Sebebi aradım — ve ilk şüphelim SAYIYLA temize çıktı
+
+Aletin kendi notu "fiyat akışı yüzünden" diyordu. 427 örnekle sınadım:
+ilişki **zayıf** (0,24) ve bantlar tek yönlü bile değil — orta bant, yüksek
+banttan daha kötü. **Yani fiyat akışı tek başına takılmayı açıklamıyor.**
+
+⇒ Bu yüzden bugün bir "düzeltme" YAZMADIM. Doğrulanmamış bir sebebe yazılan
+düzeltme kareyi geri kazandırmaz, ama kalemi kapanmış gösterir. Ölçülmemiş
+bir işi bitmiş göstermek hiç yapmamaktan kötüdür.
+
+### 5. Ama kesin bir israf çıktı
+
+**Her dört fiyat güncellemesinden biri, ekranında hiç fiyat olmayan bir
+oyuncuya gidiyor** (26.168 yayının 6.843'ü). Kazanım Dolabı, Profil,
+Activity, Ayarlar, Quantum Reforge, oyun merkezi... hiçbirinde fiyat yok ama
+akış oraya da basıyor.
+
+Bu takılmanın sebebi olmasa bile bir israftır ve ölçülmüştür. Ayrı bir kalem
+olarak, kendi önce/sonra kanıtıyla kapanır.
+
+### 6. Sıradaki iş
+
+Fiyat ekseni elendi. Örneklerde zaten duran başka eksenler var (takılma
+kaynağı sayaçları · bellek · pencere sayısı · oturum fazı). Sıradaki tur
+aynı yöntemle onları tarar: **önce korelasyon, sonra kod.**
+
+Ölçümün tamamı: `karne/perf-yeniden-olcum-2026-09-12.md`.
+
+
 ## 2026-09-12 16:10 — SINANMA DEFTERİ oyuna girdi (sunucu yarısı)
 
 Quantum Reforge oyuncuya bir sayı söylüyor: *"bu denemede şansın %25."* Sonra
