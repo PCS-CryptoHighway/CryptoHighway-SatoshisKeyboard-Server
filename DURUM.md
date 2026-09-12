@@ -32,6 +32,71 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 03:00 · 🔴 **PARA YÜZEYLERİ — üç kusur, ikisi SUNUCUDA**)
+
+### 21.62 · ⑰ HAM VERİTABANI KODU ÖDEME EKRANINDA
+
+STARTER PACK içeriğinde `Chaos Blade (ITM_001) at +0`; abonelik anlatımında
+daha kötüsü: `1× ITM_001 (Standard)` — orada oyuncunun okuyacağı BİR AD bile
+yok. Oyuncu satın alma kararını o cümleyi okuyarak veriyor.
+
+⇒ Sınıf bugün İKİNCİ kez doğdu (sabah `season_2`) ⇒ **MEKANİZMA:**
+  `ham_kod_guard` (36 tablo · 7.234 kayıt · mutasyon 7/7). İsabet 4, dördü de
+  gerçek; muafiyet listesi **BOŞ doğdu** ve boş olması bir ÖLÇÜMDÜR.
+
+### 21.63 · ⑱ 🔴 VANGUARD VE CANLI AKIŞ BAŞKA HAVUZDAN OKUYORDU
+
+ORDER HUB açıldı, ekran kendiyle çelişiyordu:
+
+```
+YOUR CONTRIBUTION      NOT YET      ← me.points = 0
+VANGUARD · THIS WEEK   … 262        ← aynı hafta, aynı Order
+```
+
+**Aynı fonksiyonda iki ayrı havuz:** totaller ve rank `haric` (bot/misafir)
+listesini okuyor, **vanguard ve feed OKUMUYORDU.**
+
+⚠ Kod bu yasayı **iki satır önce kendisi yazmış:** *"Ödülde çıkarıp
+  gösterimde bırakmak, oyuncuya kazanmadığı bir sıralama göstermek olurdu."*
+⚠ Ve testin künyesi de önceden uyarmış: *"BİRİ UNUTULURSA…"* — unutulan bu
+  kez ödül değil **GÖSTERİMDİ.**
+⚠ İkinci yüzey aynı kusuru taşıyor: mağazadaki *"X leads the Vanguard — rise
+  to meet them"* cümlesi, lider hariç tutulan bir hesapsa oyuncuya **BİR BOTA
+  yetişmesini** söyler. Sahte sosyal kanıt bu depoda YASAK.
+
+⇒ Yasa MC + mutasyon 2/2.
+
+### 21.64 · ⑲ 🔴 EŞZAMANLI DOKUNUŞTA OYUNCU KENDİ HAKKINI KAYBEDİYORDU
+
+Deploy kapısı Y-S10'u kırdı (2 yerine 1 satır); izole koşumda 6/6 geçti.
+**Dağılım ölçüldü, ertelenmedi.**
+
+`slot` bir SAYIMDAN seçiliyordu. Eşzamanlı istekler aynı sayıyı okur, aynı
+slot'a yazmaya çalışır, kısıt birini geçirir — ve kod **orada vazgeçiyordu.**
+Kota 2 iken ikinci hak HİÇ kullanılmıyordu.
+
+🔴 **VE İLK DÜZELTMEM YANLIŞTI, KAPI YAKALADI:** sınırı `cap` (günlük tavan)
+  yapmıştım; kota 2 iken beş istek **DÖRT** satır yazdı — kazanılmamış hak
+  dağıtılıyordu. Sınır `earned` olmalı.
+
+⚠ **DÜRÜSTLÜK:** eşzamanlılık dalı izole süitte ÜRETİLEMEZ (`Promise.all`
+  orada sıralanıyor). Kural saf çekirdeğe çıkarıldı (`ilkBosSlot`), mutasyon
+  ONUN üstünde 3/3. Beş-eşzamanlı senaryo yalnız kapının paralel yükünde
+  gözlendi ve **öyle raporlanıyor** — mutasyonla kanıtlandığı iddia edilmiyor.
+
+### 21.65 · SUNUCU CANLIDA
+
+Kapı AÇIK (geçen 4971 · kırmızı 6 = taban · koşamayan süit 0), deploy OK.
+Vanguard/feed havuzu ve salute yarışı **canlıda düzeldi.**
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce iOS kurulum + push — **sekiz commit** bekliyor.
+2. Kalan ekranlar: `equip` · `gameshub` · `friends` · `achievements` · `rewards`.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 01:45 · 🔴 **GÜNÜN ANA DÜĞMESİ ŞERİDİN ARKASINDAYDI**)
 
 ### 21.59 · ⑯ GÜNLÜK GÖREVİN BİRİNCİL EYLEMİ GÖRÜNMÜYORDU

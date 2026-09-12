@@ -1,5 +1,36 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 03:00 — para yüzeylerinde üç kusur; ikisi sunucuda, ikisi de canlıda düzeldi
+
+**Mağazada ham veritabanı kodu vardı.** Başlangıç paketinin içeriğinde
+"Chaos Blade (ITM_001)" yazıyordu; abonelik anlatımında ise sadece
+"1× ITM_001" — yani oyuncunun okuyabileceği bir ad bile yoktu. İnsan o cümleyi
+okuyup para veriyor. Düzeltildi ve artık bir nöbet bekliyor: oyuncu metninde
+veritabanı kodu geçemez.
+
+**Order ekranı kendiyle çelişiyordu.** Aynı kartta "katkın: HENÜZ YOK"
+yazarken, hemen altında bu haftanın öncüleri listesinde 262 puanlık bir satır
+duruyordu. Sebep şuydu: puan tabloları ve sıralama bot/misafir hesaplarını
+**dışarıda bırakıyor**, ama öncüler listesi ve canlı akış **bırakmıyordu.**
+Aynı fonksiyonda iki ayrı havuz.
+
+Bu önemli, çünkü mağaza ekranında da şu cümle var: "X öncülüğü çekiyor — ona
+yetiş." Eğer o X bir bot ise, oyuncuya **bir bota yetişmesi** söyleniyordu.
+Sahte sosyal kanıt bizde yasak. Düzeltildi, yasası yazıldı, canlıya alındı.
+
+**Üçüncüsü en sinsisi: hızlı dokunan oyuncu kendi hakkını kaybediyordu.**
+Günlük tanıklık hakkı iki ise ve oyuncu hızlıca beş kez dokunuyorsa, sadece
+biri yazılıyordu. Sebep: hangi hakkın kullanılacağı bir SAYIMDAN seçiliyordu;
+eşzamanlı istekler aynı sayıyı okuyup aynı yere yazmaya çalışıyor, biri
+geçiyor, ötekiler **vazgeçiyordu.** Artık boş olan hak bulunuyor.
+
+Bunu kapı yakaladı, ben değil — ve **ilk düzeltmem de yanlıştı, onu da kapı
+yakaladı:** sınırı yanlış koyduğum için bu kez oyuncu kazanmadığı hakkı
+kullanıyordu. İkisini de düzelttim.
+
+Sunucu canlıda. iOS tarafında sekiz commit telefonu bekliyor.
+
+
 ## 2026-09-13 01:45 — günün ana düğmesi şeridin arkasındaydı
 
 **Günlük görevin ana düğmesi** ("Take Today's Position") ve altındaki LFA
