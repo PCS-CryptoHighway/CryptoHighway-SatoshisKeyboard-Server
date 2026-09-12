@@ -1204,7 +1204,11 @@ async function seedRewardCampaigns() {
     isActive: true,
     durationDays: 7,
     totalPotentialRewardUsd: 70,
-    description: 'Daily onboarding reward campaign for development environment.',
+    // 🔴 OYUNCU METNİ — eski hâl 'for development environment' diyordu ve
+    //   CANLIDA oyuncunun ekranındaydı (karne/probe/rewards.png,
+    //   2026-09-12). İç not, oyuncuya gösterilen bir cümle olamaz.
+    description: 'Ten P1X a day for your first seven days. Earned by coming back — '
+      + 'there is nothing to buy here.',
     rewards: [{ currency: 'P1X', amount: 10 }],
   };
 
@@ -1234,6 +1238,18 @@ async function seedRewardCampaigns() {
       campaignId = created.id;
     }
   }
+
+  // 🔴 BAYAT AÇIKLAMA ONARILIR — tohum yalnız YOKSA yaratıyordu, VARSA hiç
+  //   dokunmuyordu. Sonuç: 'for development environment' cümlesi canlıda
+  //   oyuncunun ekranında kaldı. Tohumun işi yalnız DOĞURMAK değil, yazdığı
+  //   şeyin DOĞRU KALMASINI sağlamaktır; yoksa bir kez yanlış yazılan metin
+  //   sonsuza kadar yanlış kalır.
+  //   ⚠ Yalnız AÇIKLAMA hizalanır — süre/ödül/aktiflik gibi ekonomik alanlar
+  //     LiveOps kararıdır ve tohum onları EZMEZ.
+  await prisma.rewardCampaign.update({
+    where: { id: campaignId },
+    data: { description: campaignSeed.description },
+  });
 
   /**
    * 🔴 KAMPANYA 7 GÜN İLAN EDİYORDU, 3 GÖREV TANIMLIYDU (2026-08-25).
