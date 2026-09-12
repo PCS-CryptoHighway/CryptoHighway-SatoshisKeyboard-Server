@@ -24,6 +24,7 @@ import { __resetOrderCache } from '../../src/features/orders/orders.service';
 import {
   SALUTE_DAILY_CAP,
   getSaluteAllowance,
+  ilkBosSlot,
   getSaluteFeed,
   saluteFeedEvent,
 } from '../../src/features/orders/orders.salute.service';
@@ -310,6 +311,86 @@ describe('SALUTE — günlük kota ŞEMAYLA kilitli', () => {
     }
     expect(code).toBe('P2002');
     expect(await prisma.orderSalute.count({ where: { fromUserId: GIVER } })).toBe(1);
+  });
+
+  // ═══ Y-S12 — SLOT SEÇİMİNİN SAF ÇEKİRDEĞİ ════════════════════════════
+  //
+  // ⚠ NİYE SAF ÇEKİRDEK SINANIYOR: eşzamanlılık dalı (çarpışma → tekrar)
+  //   YALNIZ gerçek yarışta koşar ve izole süitte ÜRETİLEMEZ — `Promise.all`
+  //   burada sıralanıyor ve kusuru SAKLIYOR. Kuralı saf bir fonksiyona
+  //   çıkarmak, zamanlamaya bırakılmış bir korumayı ÖLÇÜLEBİLİR yapar
+  //   ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+  describe('Y-S12: ilkBosSlot — kullanılmamış en küçük slot', () => {
+    it('BOŞLUĞU bulur (sayım yanıltır)', () => {
+      // İki satır var ama slot 0 BOŞ: sayımdan seçen kod 2'yi derdi.
+      expect(ilkBosSlot([1, 2], 3)).toBe(0);
+    });
+    it('sırayla dolarken bir sonrakini verir', () => {
+      expect(ilkBosSlot([0], 2)).toBe(1);
+    });
+    it('🔴 SINIR `earned` — kazanılmamış hak DAĞITILMAZ', () => {
+      // Kota 2 doluysa üçüncü slot AÇILMAZ. `cap` (tavan) verilseydi 2
+      // dönerdi ve oyuncu kazanmadığı hakkı kullanırdı — deploy kapısının
+      // yakaladığı tam bu.
+      expect(ilkBosSlot([0, 1], 2)).toBeNull();
+      expect(ilkBosSlot([0, 1], 10)).toBe(2); // tavan verilseydi böyle olurdu
+    });
+    it('boş listede ilk slot', () => {
+      expect(ilkBosSlot([], 2)).toBe(0);
+    });
+  });
+
+  // ═══ Y-S11 — SLOT ÇEKİŞMESİ HAKKI YEMEZ (2026-09-12) ══════════════════
+  //
+  // 🔴 NASIL BULUNDU: deploy kapısında Y-S10 kırıldı (2 yerine 1 satır),
+  //   izole koşumda 6/6 geçti. Dağılım ölçüldü — "bir kez geçti" bir dağılım
+  //   değildir ([[feedback_flaky_test_is_signal]]).
+  //
+  // MEKANİZMA: `slot` bir SAYIMDAN seçiliyordu (`allowance.spent`). Eşzamanlı
+  // istekler aynı sayıyı okur, aynı slot'a yazmaya çalışır, benzersizlik
+  // kısıtı birini geçirir — ve kod ORADA VAZGEÇİYORDU. Kota 2 iken ikinci
+  // hak HİÇ KULLANILMIYORDU: oyuncu hızlı dokunduğu için KENDİ kazandığı
+  // hakkı kaybediyordu. Sessiz kayıp.
+  //
+  // ⚠ EŞZAMANLILIK TESTİ ZAMANLAMAYA BIRAKILMAZ ([[feedback_koruma_
+  //   zamanlamaya_birakilmaz]]): `Promise.all` izole koşumda sıralanabiliyor
+  //   ve kusuru SAKLIYOR. Bu test yarışın SONUCUNU deterministik kurar:
+  //   slot 1 DOLU, slot 0 BOŞ. Sayımdan seçen kod `spent = 1` okur, DOLU
+  //   slot 1'i dener, çarpar ve pes eder. Boş yerden seçen kod slot 0'ı
+  //   bulur ve hakkı kullanır.
+  it('Y-S11: slot BOŞLUĞU varken hak yenmez — boş slot bulunur', async () => {
+    const ev = await makeFeedEvent('BUSHIDO', HERO, 'chain-bosluk');
+    await setLfaRunsToday(GIVER, 2);
+
+    // Slot 1 dolu, slot 0 BOŞ — sayımdan seçen kod dolu slot'u hedefler.
+    const eskiEv = await makeFeedEvent('BUSHIDO', HERO, 'chain-onceki');
+    await prisma.orderSalute.create({
+      data: {
+        feedEventId: eskiEv,
+        fromUserId: GIVER,
+        toUserId: HERO,
+        order: 'BUSHIDO',
+        dayKeyUtc: DAY_UTC,
+        slot: 1,
+      },
+    });
+
+    // 🔴 VAKUM: hak GERÇEKTEN duruyor mu — yoksa "yazıldı" iddiası kotanın
+    //   zaten bitmiş olmasıyla da boşa çıkardı.
+    const hak = await getSaluteAllowance(GIVER, NOW);
+    expect(hak.remaining).toBeGreaterThan(0);
+
+    const sonuc = await saluteFeedEvent(GIVER, ev, NOW);
+
+    expect(sonuc.saluted).toBe(true);
+    expect(sonuc.fresh).toBe(true);
+    const satir = await prisma.orderSalute.findUnique({
+      where: { feedEventId_fromUserId: { feedEventId: ev, fromUserId: GIVER } },
+      select: { slot: true },
+    });
+    // ASIL İDDİA: boş olan slot 0 kullanıldı, hak yenmedi.
+    expect(satir?.slot).toBe(0);
+    expect(await prisma.orderSalute.count({ where: { fromUserId: GIVER } })).toBe(2);
   });
 
   it('Y-S10: eşzamanlı 5 tanıklık, kota 2 → tam olarak 2 satır', async () => {

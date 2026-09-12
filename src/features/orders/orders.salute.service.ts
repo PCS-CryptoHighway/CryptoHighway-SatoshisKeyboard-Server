@@ -199,6 +199,30 @@ export interface SaluteResult {
  * Dallar AYRI AYRI sayılabilir olsun diye her red kendi `code`'unu taşır —
  * "bazen düşer" ile "hiç çalışmaz" aynı görünmesin (non-fatal sayılmalı).
  */
+/**
+ * KULLANILMAMIŞ EN KÜÇÜK SLOT — saf çekirdek, sınanabilir.
+ *
+ * 🔴 NİYE AYRI VE NİYE SAF: bu kuralın iki yarısı var ve ikisi de bir
+ *   KUSURDAN doğdu (2026-09-12):
+ *
+ *   ① Slot bir SAYIMDAN seçiliyordu (`allowance.spent`). Eşzamanlı istekler
+ *      aynı sayıyı okuyup aynı slot'a yazmaya çalışıyor, benzersizlik kısıtı
+ *      birini geçiriyor ve kod ORADA VAZGEÇİYORDU — oyuncu kota 2 iken tek
+ *      hak kullanabiliyordu. Sessiz kayıp.
+ *   ② İlk düzeltmemde sınırı `cap` (günlük TAVAN) yaptım ve DEPLOY KAPISI
+ *      YAKALADI: kota 2 iken beş eşzamanlı istek DÖRT satır yazdı. Sınır
+ *      `earned` olmalı — oyuncunun O AN kazandığı hak.
+ *
+ * ⚠ Eşzamanlılık dalı yalnız GERÇEK yarışta koşar ve izole süitte
+ *   üretilemez; bu yüzden kural buraya SAF olarak çıkarıldı ve doğrudan
+ *   sınanır ([[feedback_koruma_zamanlamaya_birakilmaz]]).
+ */
+export function ilkBosSlot(dolu: number[], sinir: number): number | null {
+  const kume = new Set(dolu);
+  for (let i = 0; i < sinir; i += 1) if (!kume.has(i)) return i;
+  return null;
+}
+
 export async function saluteFeedEvent(
   userId: string,
   feedEventId: string,
@@ -256,35 +280,99 @@ export async function saluteFeedEvent(
     );
   }
 
-  try {
-    await prisma.orderSalute.create({
-      data: {
-        feedEventId,
-        fromUserId: userId,
-        toUserId: event.userId,
-        order: myOrder,
-        dayKeyUtc,
-        slot: allowance.spent, // 0..cap-1 — yarış bu alanda kilitlenir
-      },
+  // ═══ SLOT ÇEKİŞMESİ TEKRAR DENENİR — HAK KAYBOLMAZ (2026-09-12) ═══════
+  //
+  // 🔴 ESKİ HÂL SESSİZ KAYIP ÜRETİYORDU: `slot` bir OKUMADAN seçiliyor ve
+  //   eşzamanlı beş istek de `spent = 0` okuyup `slot: 0` yazmaya
+  //   çalışıyordu. Benzersizlik kısıtı birini geçirir, dördünü P2002 ile
+  //   reddeder — ve kod O NOKTADA VAZGEÇİYORDU. Kota 2 olmasına rağmen
+  //   İKİNCİ HAK HİÇ KULLANILMIYORDU: oyuncu hızlı dokunduğu için KENDİ
+  //   KAZANDIĞI hakkı kaybediyordu.
+  //
+  // ⚠ İKİ P2002 AYNI ŞEY DEĞİLDİR:
+  //   · (feedEventId, fromUserId) → aynı ana ikinci dokunuş = İDEMPOTENS,
+  //     tekrar denenmez, sahip olunan satır döner.
+  //   · (fromUserId, dayKeyUtc, slot) → SLOT ÇEKİŞMESİ; hak duruyor, taze
+  //     okumayla sonraki slot denenir.
+  //
+  // ⚠ NASIL BULUNDU: kapı koşumunda Y-S10 kırıldı, izole koşumda 6/6 geçti.
+  //   Dağılım ölçüldü — "bir kez geçti" bir dağılım değildir
+  //   ([[feedback_flaky_test_is_signal]]).
+  //
+  // ⚠ SLOT SAYIMDAN DEĞİL BOŞ YERDEN SEÇİLİR. İlk düzeltmem `spent`i
+  //   yeniden okuyordu; `spent` de aynı satırları saydığı için sayı
+  //   değişmiyor ve döngü boşa dönüyordu. Ayrıca satırlarda BOŞLUK varsa
+  //   (slot 1 dolu, slot 0 boş) `spent = 1` DOLU slot'u işaret eder ve yazım
+  //   hiç tutmaz. Doğru kural: [0, cap) içinde bu kullanıcının bugün
+  //   KULLANMADIĞI en küçük slot.
+  const bosSlot = async (sinir: number): Promise<number | null> => {
+    const dolu = await prisma.orderSalute.findMany({
+      where: { fromUserId: userId, dayKeyUtc },
+      select: { slot: true },
     });
-  } catch (err) {
-    // İki eşzamanlı istek: biri aynı slot'a ya da aynı (event,from) çiftine
-    // çarpar. İkisi de KAYIP DEĞİL, çifte-yazımın engellenmesidir.
-    const code = (err as { code?: string })?.code;
-    if (code === 'P2002') {
-      logger.info('orders.salute.race_blocked', { userId, feedEventId, slot: allowance.spent });
-      const [salutes, fresh] = await Promise.all([
-        prisma.orderSalute.count({ where: { feedEventId } }),
-        getSaluteAllowance(userId, now),
-      ]);
+    return ilkBosSlot(dolu.map(d => d.slot), sinir);
+  };
+  let yazildi = false;
+  let deneme = 0;
+  let slot = (await bosSlot(allowance.earned)) ?? allowance.spent;
+  let kalanHak = allowance;
+  while (!yazildi && deneme < kalanHak.cap) {
+    deneme += 1;
+    try {
+      await prisma.orderSalute.create({
+        data: {
+          feedEventId,
+          fromUserId: userId,
+          toUserId: event.userId,
+          order: myOrder,
+          dayKeyUtc,
+          slot, // 0..cap-1 — yarış bu alanda kilitlenir
+        },
+      });
+      yazildi = true;
+    } catch (err) {
+      const code = (err as { code?: string })?.code;
+      if (code !== 'P2002') throw err;
+
+      // AYNI ANA ikinci dokunuş mu — o zaman bu bir yarış değil, idempotens.
       const owned = await prisma.orderSalute.findUnique({
         where: { feedEventId_fromUserId: { feedEventId, fromUserId: userId } },
         select: { id: true },
       });
-      if (owned) return { feedEventId, salutes, saluted: true, fresh: false, allowance: fresh };
-      throw new HttpError(409, 'Try again', { code: 'SALUTE_RACE' }, 'SALUTE_RACE');
+      if (owned) {
+        const [salutes, fresh] = await Promise.all([
+          prisma.orderSalute.count({ where: { feedEventId } }),
+          getSaluteAllowance(userId, now),
+        ]);
+        return { feedEventId, salutes, saluted: true, fresh: false, allowance: fresh };
+      }
+
+      // SLOT ÇEKİŞMESİ: hak duruyorsa sonraki slot'u dene.
+      logger.info('orders.salute.slot_race', { userId, feedEventId, slot, deneme });
+      kalanHak = await getSaluteAllowance(userId, now);
+      if (kalanHak.remaining <= 0) {
+        throw new HttpError(
+          403,
+          'Witness is earned in LFA',
+          {
+            code: 'SALUTE_NO_QUOTA',
+            lfaRunsToday: kalanHak.lfaRunsToday,
+            cap: kalanHak.cap,
+            spent: kalanHak.spent,
+          },
+          'SALUTE_NO_QUOTA',
+        );
+      }
+      const sonraki = await bosSlot(kalanHak.earned);
+      if (sonraki === null) break; // kazanılmış hak doldu — dürüst cevap
+      slot = sonraki;
     }
-    throw err;
+  }
+
+  if (!yazildi) {
+    // cap kadar denendi ve hâlâ yer yok — dürüst cevap, sessiz kayıp değil.
+    logger.info('orders.salute.race_exhausted', { userId, feedEventId, deneme });
+    throw new HttpError(409, 'Try again', { code: 'SALUTE_RACE' }, 'SALUTE_RACE');
   }
 
   const [salutes, after] = await Promise.all([
