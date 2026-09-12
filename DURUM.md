@@ -32,6 +32,66 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 23:30 · **ÜÇ EKRAN DAHA · on üçüncü kusur**)
+
+Üç ekran daha açıldı: **THE DAY LEDGER · THE RECORD HALL · KANIT RAFI.**
+Beş kusur daha; en ağırı ekranın KENDİ SAYISINI yalanlaması.
+
+### 21.52 · EKRAN KENDİ SATIRINI YALANLIYORDU (⑨)
+
+Gün defterinde iki satır arayla:
+
+```
+Omegatsu complete             0/50
+OMEGATSU IS FULL FOR TODAY — 50 of 50
+```
+
+Cümle SABİTTİ — metriğin adı ve sayılar metnin İÇİNE elle yazılmıştı — ama
+basılma koşulu *"HERHANGİ bir kota doldu"* idi. Karede dolan satır
+`Daily login 1/1`di.
+
+⇒ Cümle BİÇİMLİ oldu (satırı adıyla anar, kendi sayılarını taşır) ve teselli
+  yarısı AYRILDI: *"yalnız HXP bekler"* yalnız HXP kotaları için doğrudur;
+  `gun.zincir` günlük görev zinciridir.
+⇒ **YENİ YASA (iki depoda):** duyuru cümlesi gövdesinde SABİT SAYI ya da
+  SABİT METRİK taşıyamaz. Mutasyon kanıtı: eski cümle geri konunca kırmızı.
+
+### 21.53 · DÖRT KUSUR DAHA — hepsi yalnız EKRANA BAKINCA
+
+| # | kusur | düzeltme |
+|---|---|---|
+| ⑩ | **İki ekran daha ADSIZ** (`.pageTitle` itilen yüzeylerde çizilmiyor — üçüncü ölçüm) | başlık gövdeye indi |
+| ⑪ | **Aynı cümle üst üste**: kayıt salonunda alt başlık paragrafın İLK cümlesiydi · kanıt rafında doktrin cümlesi ÜÇ boş kaidede üç kez | desen üçüncü kez ⇒ **nöbet** `yankili_cumle_guard` (mutasyon 5/5) |
+| ⑫ | **Yedi düşüş satırı birebir aynı** — ne gün vardı ne "açılır" işareti | gün + chevron indi |
+| ⑬ | **Son kart şeridin altında kalıyordu**; üç dosya 70pt'yi elle yazmıştı, üçü de yetmiyordu | tek sayı tek yer: `AltSeritAcikligi.pay` |
+
+⚠ **İKİ YANLIŞ İDDİA ÖNLENDİ.** (a) *"On dört adsız ekran var"* demedim:
+  `karne/probe/vip.png` ölçüldü, VIP kendi kahraman başlığını çiziyor.
+  (b) `POWER ×11011` kusur sandım — ölçtüm, sunucu tavanı gerçekten 11011.
+
+### 21.54 · 🔴 ARACIN KENDİSİNDE ÜÇ KUSUR
+
+1. **Keşif deseni bir DOCSTRING'i kod sandı** — tuzağın BEŞİNCİ kılığı
+   (önce `#` yorumlarıydı). Süzgeç üç-tırnaklı blokları atıyor.
+2. **Nöbet sayısının TABANI yoktu** (`-lt 8`): 291 nöbetli bir depoda kapalı
+   bir kapı. Keşif bozulup iki yüz nöbet düşse suit *"✅ 91 NÖBET"* derdi.
+   `NOBET_TABANI=294`.
+3. 🔴 **İKİ NÖBET DİSKTE DURUYOR VE HİÇ KOŞMUYORDU.** Elle koşturuldu: biri
+   **KIRMIZI** (`durus_hafizasi` Y13). Y13'ün kendisi de bayattı — varış
+   2026-09-11'de GEREKÇESİYLE sevk edilmişti. Y13 iki dallı oldu ve CANLI
+   dalında gerekçeyi **ÖLÇÜYOR**: emsal dosya açılır, satır ARANIR.
+
+⇒ **Var olmak koşmak değildir.** Bir yasa diskte duruyordu, kırmızıydı ve
+  kimse görmüyordu.
+
+### ⟶ SIRADAKİ
+
+1. Cihaz dönünce iOS kurulum + push (iki commit bekliyor).
+2. TestFlight BEKLEMEDE (Reader kararı).
+3. Kalan ekranlar: `caravan` · `daily` · `pnl` · `equip` henüz açılmadı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 22:00 · **UÇ CANLIDA · iki kusur daha GÖZLE**)
 
 ### 21.49 · SUNUCU DEPLOY EDİLDİ — 404 KALKTI

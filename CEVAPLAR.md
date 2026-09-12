@@ -1,5 +1,41 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 23:30 — üç ekran daha açtım: beş kusur, biri ekranın kendi yalanı
+
+**En ağırı bu:** gün defterinde, iki satır arayla, ekran şunu yazıyordu:
+
+    Omegatsu complete             0/50
+    OMEGATSU IS FULL FOR TODAY — 50 of 50
+
+Yani ekran kendi gösterdiği sayıyı yalanlıyordu. Sebep: o cümle SABİT
+yazılmıştı — metriğin adı da sayılar da metnin içindeydi — ama "doldu" uyarısı
+HANGİ hak dolarsa dolsun aynı cümleyi basıyordu. O karede dolan şey günlük
+girişti (1/1). Artık cümle dolan satırı ADIYLA anıyor ve kendi sayılarını
+taşıyor. Bir de tesellinin kapsamını daralttım: "yalnız HXP bekler" cümlesi
+her hak için doğru değil, sadece sezon puanı hakları için.
+
+**Dört kusur daha:**
+- İki ekranın daha ADI görünmüyordu. (Bu aynı kusurun üçüncü ölçümü.)
+- Aynı cümle üst üste basılıyordu: kayıt salonunda alt başlık, altındaki
+  paragrafın ilk cümlesiydi; kanıt rafında bir doktrin cümlesi üç boş rafta
+  üç kez yazıyordu. Bu desen üçüncü kez doğduğu için artık bir NÖBET var.
+- Kayıt salonunda yedi düşüş satırı birebir aynı görünüyordu: ne tarih vardı
+  ne de dokunulabildiğini söyleyen bir işaret. İkisi de eklendi.
+- Son kart alt şeridin altında kalıyordu ve üç dosya aynı payı elle yazmıştı;
+  üçü de yetmiyordu. Tek sayı, tek yer.
+
+**İki kez yanılmaktan döndüm:** "on dört adsız ekran var" diyecektim, önce
+ölçtüm — VIP ekranı kendi başlığını çiziyor, iddia yanlış olurdu. Ve
+`POWER ×11011` sayısını kusur sandım; ölçtüm, sunucunun kaldıraç tavanı
+gerçekten 11011.
+
+**Ve aracın kendisinde üç kusur buldum.** En ciddisi: iki nöbet diskte
+duruyordu ve hiç koşmuyordu. Elle koşturunca biri KIRMIZI çıktı. Yani bir
+yasa aylardır kırmızıydı ve kimse görmüyordu. Nöbet sayısına da bir taban
+koydum; eskiden "en az 8" diyordu, 294 nöbetli bir depoda bu kapı kapalı
+demekti.
+
+
 ## 2026-09-12 22:00 — sunucu canlıya alındı · iki kusur daha · telefon uykuda
 
 **Yaptım.** Sunucu deploy edildi, `Resource not found` kalktı, defterin deneme
