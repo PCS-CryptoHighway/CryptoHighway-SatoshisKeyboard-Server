@@ -32,6 +32,54 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 06:15 · 🟢 **PROD METNİ ONARILDI** — Reader onaylı)
+
+### 21.72 · 🟢 CANLI KAMPANYA METNİ DÜZELDİ
+
+Reader onayı geldi ⇒ prod'da onarım koştu. **ÖNCE / SONRA ekrana basıldı**
+(değişmeyen bir "onarım" bir iddiadır):
+
+```
+ÖNCE   Daily onboarding reward campaign for development environment.
+SONRA  Ten P1X a day for your first seven days. Earned by coming back —
+       there is nothing to buy here.
+```
+
+`durationDays 7` · `isActive true` DEĞİŞMEDİ · gün görevi sayısı **7**.
+Kare doğruladı: `karne/probe/rewards.png`.
+
+### 21.73 · 🔴 TOHUMUN TAMAMI KOŞULMADI — VE NİYE
+
+Reader *"tohumu koş"* dedi. Tohum ARGÜMANSIZ koşarsa `seedUsers` ·
+`seedUserItems` · `seedStoreItems` da koşar ve **PROD'A TOHUM KULLANICILARI +
+TOHUM ENVANTERİ YAZAR.** Bu, onaylanan işin çok ötesidir — ve tam da bugün
+düzelttiğimiz *"sahte hesap gösterimde"* kusurunu yeniden doğururdu.
+
+⇒ Tohumun **KENDİ tekil komutu** kullanıldı: `reward-campaigns`. O komut
+  yalnız açıklamayı hizalar, eksik gün görevlerini yaratır (`update: {}` —
+  var olanı EZMEZ) ve LiveOps alanlarına dokunmaz. **İstenen sonuç aynen
+  elde edildi, yan etki alınmadı.**
+
+Betik kalıcı: `scripts/kampanya-metni-onar.sh` — tünel + ÖNCE/SONRA okuma,
+`.env` kopyalanmaz, bağlantı dizesi basılmaz, sunucuda `tsx` koşmaz.
+
+### 21.74 · KAPI HIZI — "yavaş kapı, atlanan kapıya dönüşür" NE DEMEK
+
+Push öncesi 297 nöbetin tamamı koşuyor ve **49–57 sn** sürüyor; kancanın
+bütçesi **30 sn**. Kancanın kendi uyarısı şu: bir kapı yavaşladıkça insan onu
+atlamanın yolunu arar (`--no-verify`), ve **atlanan kapı YOK demektir.**
+
+⚠ Yani bu bir "nöbetler fazla" şikâyeti DEĞİL: düzeltilecek olan KOŞUCUDUR
+  (paralellik/önbellek), nöbet sayısı değil. **BACKLOG — kapatılmadı.**
+
+### ⟶ SIRADAKİ
+
+1. Kapı koşucusu hızı (57 sn > 30 bütçe) — koşucu iyileştirmesi.
+2. Kalan ekranlar: `friends` · `settings` · `streak` · `activity`.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 05:30 · 🟢 **TELEFON İNDİ** · ㉓ iç metin CANLIDA)
 
 ### 21.69 · 🟢 TELEFON DÖNDÜ — ON BİR COMMIT İNDİ

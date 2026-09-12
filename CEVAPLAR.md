@@ -1,5 +1,47 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 06:15 — canlı metin düzeldi + "yavaş kapı" ne demek
+
+**Onayını aldım ve canlıda düzelttim.** Ödüller ekranındaki kampanya
+açıklaması artık şöyle:
+
+> Ten P1X a day for your first seven days. Earned by coming back — there is
+> nothing to buy here.
+
+Öncesini ve sonrasını ekrana bastım, sonra ekranı yeniden çektim; kare
+doğruluyor. Süre (7 gün), ödül (70 P1X) ve kampanyanın açık olması
+değişmedi.
+
+**Bir şeyi bilerek yapmadım ve bunu söylemem lazım.** "Tohumu koş" dedin.
+Tohumun tamamını koşturmadım — çünkü o hâliyle prod'a TOHUM KULLANICILARI ve
+TOHUM ENVANTERİ de yazıyor. Yani bugün düzelttiğimiz "sahte hesap gösterimde"
+kusurunu kendi elimle geri getirirdim. Onun yerine tohumun kendi tekil
+komutunu koşturdum: sadece kampanya kısmı. **İstediğin sonuç aynen oldu, yan
+etki olmadı.**
+
+---
+
+### "Yavaş kapı, atlanan kapıya dönüşür" ne demek
+
+Bunu soruyorsun, açıklayayım.
+
+Kodu gönderirken (push) otomatik bir **kontrol kapısı** çalışıyor: 297 kuralın
+hepsi baştan sona koşuyor ve "bir şey bozulmuş mu" diye bakıyor. Bu kapı
+şimdi **49-57 saniye** sürüyor. Kapının kendi tasarım bütçesi ise **30 saniye**.
+
+Neden önemli: bir kapı yavaşladıkça, insan onu atlamanın yolunu arar. Bu
+sistemde o yol var — `--no-verify` diye bir anahtar. Bir kez atlanmaya
+başlandığında kapı artık yok demektir; bozuk kod hiçbir şey sormadan geçer.
+
+⚠ Ve şunu net söyleyeyim: bu bir **"kural sayısı fazla"** şikâyeti değil.
+Kurallar değerli ve hepsi bir kusurdan doğdu. Düzeltilmesi gereken şey
+**koşturucu** — kuralları daha akıllı paralelleştirmek, değişmeyenleri
+yeniden koşmamak. Yani "kuralları azalt" değil, "kapıyı hızlandır".
+
+Backlog'a yazdım, kapatmadım. Bugün acil değil; ama bütçeyi aşmaya devam
+ederse gerçek bir risk olur.
+
+
 ## 2026-09-13 05:30 — telefon indi · bir iç not oyuncunun ekranındaydı
 
 **Telefon döndü ve bekleyen on bir commit tek seferde indi.** Build 389
