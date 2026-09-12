@@ -1,5 +1,33 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 08:00 — kapı 62 saniyeden 38 saniyeye indi
+
+Dün "yavaş kapı" diye anlattığım şeyi ölçtüm. Yavaşlık bir tercih değil
+**dört ayrı kusurmuş** ve ikisi sessizce bozuktu.
+
+**1. Hız sınırı hiç çalışmıyormuş.** Kodda "aynı anda en fazla N iş koşsun"
+diye bir satır var. O satır, bu Mac'in kabuk sürümünde desteklenmeyen bir
+komut kullanıyor; komut düşünce satır sessizce devre dışı kalıyor. Yani
+297 kontrol aynı anda başlıyormuş ve makine boğuluyormuş. Satır oradaydı,
+okuyunca "sınır var" diyordun — ama yoktu.
+
+**2. Deponun içinde 63 GB build çöpü birikmiş.** Kontroller kaynak dosyaları
+ararken bu çöplüğü de yürüyordu: 714 dosya yerine 29.451. Tek bir tarama
+17,5 saniye sürüyordu; şimdi 0,18. Çöplüğü depo dışına taşıdım, depo
+63 GB'dan 559 MB'a indi.
+
+**3 ve 4.** Bir kontrol aynı dosyaları 18 kez okuyordu (22,9 sn → 2,0 sn).
+Ve neredeyse bütün kontroller aynı hazırlık işini baştan yapıyordu; artık bir
+kez yapılıp saklanıyor.
+
+**Ve en önemlisi:** hız uğruna yakalama kaybedilmedi. Bilerek bozuk bir
+kontrol ekledim, kapı adıyla yakaladı. Bilerek çöken bir kontrol ekledim,
+kapı onu da yakaladı. Hiçbir kural zayıflatılmadı, hiçbiri atlanmadı.
+
+Kalan ~8 saniye beş yavaş kontrolde. Onları da profillerim ama artık bütçeye
+yakınız.
+
+
 ## 2026-09-13 06:15 — canlı metin düzeldi + "yavaş kapı" ne demek
 
 **Onayını aldım ve canlıda düzelttim.** Ödüller ekranındaki kampanya

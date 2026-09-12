@@ -32,6 +32,65 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 08:00 · ⚡ **KAPI 62 → 38 sn** · dört kusur)
+
+Reader: *"WORK HARDER AND FASTER."* Kapı ölçüldü; yavaşlık bir tercih değil
+**dört ayrı kusurdu** ve ikisi sessiz arızaydı.
+
+### 21.75 · ㉕ 🔴 KISIT HİÇ ÇALIŞMIYORMUŞ
+
+macOS bash **3.2**'de `wait -n` YOKTUR (ölçüldü). Eski satır:
+
+```
+while [ "$(jobs -rp | wc -l)" -ge "$CEKIRDEK" ]; do wait -n 2>/dev/null || break; done
+```
+
+`wait -n` düşünce **`|| break` ANINDA çıkıyor** ⇒ kısıt hiç uygulanmadı,
+**297 python süreci aynı anda fork edildi.** Kısıt satırı oradaydı ve
+okununca "kısıt var" gibi görünüyordu. **Kod okumak ölçüm değildir.**
+⇒ `xargs -P` (POSIX, bash 3.2'de çalışır, tam N süreç tutar).
+
+### 21.76 · ㉖ 🔴 DEPONUN İÇİNDE 63 GB BUILD ÇÖPLÜĞÜ
+
+124 nöbet `KOK.rglob('*.swift')` yapıyor. Ölçüm:
+
+| tarama | dosya | süre |
+|---|---|---|
+| kökten | **29.451** | **17,48 sn** |
+| kaynaktan | 714 | 0,04 sn |
+
+**422× fark.** Yani kapının maliyeti neredeyse tamamen build çöplüğünü
+yürümekti. 18 DerivedData dizini depo DIŞINA taşındı (arşivler yerinde).
+Kökten tarama **0,18 sn** (97× hızlı) · depo **63 GB → 559 MB.**
+
+### 21.77 · ㉗ N² OKUMA + ㉘ AYNI İŞ ONLARCA KEZ
+
+· `olu_bilesen_muafiyeti_guard` her MÜHÜRLÜ AD için ağacın TAMAMINI yeniden
+  okuyordu (18 × 714). Bir kez okunuyor: **22,93 → 2,01 sn** (11×).
+· `yorumsuz()` tek geçişte 0,96 sn ve nöbetlerin çoğu aynı geçişi tekrar
+  yapıyordu ⇒ **içerik anahtarlı disk önbelleği** (SHA-1; aynı metin aynı
+  çıktı, yani yanlış cevap VEREMEZ). CPU 205 → 170 sn.
+· Sıra rastgeleydi ⇒ **EN UZUN İŞ ÖNCE** + kendi kendini ölçen süre önbelleği.
+
+### 21.78 · HIZ UĞRUNA YAKALAMA KAYBEDİLMEDİ
+
+| sınav | sonuç |
+|---|---|
+| kırmızı nöbet eklendi | 🔴 adıyla yakalandı |
+| anormal çıkan nöbet | 🔴 vakum kapısı yakaladı |
+| temiz ağaç | ✅ 297, keşfedilen = koşan |
+
+⚠ **HİÇBİR NÖBET ZAYIFLAMADI, HİÇBİRİ ATLANMADI.** "Kural sayısını azalt"
+  yapılmadı ve yapılmayacak.
+
+### ⟶ SIRADAKİ
+
+1. Kalan ~8 sn: en yavaş beş nöbet (16–21 sn) tek tek profillenebilir.
+2. Kalan ekranlar: `friends` · `settings` · `streak` · `activity`.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 06:15 · 🟢 **PROD METNİ ONARILDI** — Reader onaylı)
 
 ### 21.72 · 🟢 CANLI KAMPANYA METNİ DÜZELDİ
