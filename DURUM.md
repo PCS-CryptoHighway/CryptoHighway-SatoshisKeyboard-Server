@@ -32,6 +32,47 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 03:45 · **AV DEFTERİ SUNUCUDA CANLI**)
+
+`UserHunt` indi, göç prod'a uygulandı, üç uç canlı (`GET /hunt/durum` → 401
+kimliksiz). Teslim noktası kablosu da çekildi: ilan edilen hedef ödül havuzunu
+DARALTIYOR.
+
+| parça | yer | kanıt |
+|---|---|---|
+| model + uçlar | `src/features/hunt/*` | tests/hunt/av-defteri.test.ts 12/12 · mutasyon 8/8 |
+| teslim kablosu | `lfa-leaderboard-reward.worker.ts#grantRewardItem` | tests/leaderboard/av-defteri-daraltma.test.ts 28/28 |
+
+**ÜÇ YASA:** slot kazanımla açılır (1 herkes · seri YA DA mühürlü tahta 2 ·
+ikisi birden 3) · hak günün ilk zincirinden doğar ama BOŞ slota ilk bildirim
+BEDELSİZDİR · mesafe okunur, ilk mesafe bildirim anında DONAR ve menzil onun
+%10'udur (ömür boyu tek haber).
+
+**EKSEN HATASI BULUNDU VE DÜZELTİLDİ (hüküm 21.19):** daraltma modülü aileyi
+eşya KODUNUN önekinden okuyordu (`SET_ONEKLERI` — elle yazılmış liste) oysa
+kendi kanonu `yontem: 'TIP'`, `eksenAlani: 'Item.categoryId'`, `kodListesi:
+null` diyordu. Dördüncü bir kimlik hattı doğduğu gün sessizce dışarıda
+kalırdı. Kablo canlı şema kolonunu okuyor (`kategoriyeDaralt`).
+
+**DARALTMA HAK YEMEZ:** ilan edilen kategoride o kademede eşya yoksa daraltma
+DÜŞER, tam havuz kullanılır; `grantRewardItem` boş havuzda `null` döner ve o
+KAZANILMIŞ ÖDÜLÜN KAYBI olurdu. Consumable kademe daraltılmaz. Daraltmanın
+hatası kendi try/catch'inde — ödülü yutamaz, ama sessiz de kalmaz.
+
+**CIRCIR SIKILDI (aynı commit):** kirmiziTest 11 → 6 · kirmiziSuit'ten
+`store.item.bid.test.ts` düştü · enAzGecen 3100 → 4900. Eski pay 1838 testlik
+bir VAKUMDU: süitin %37'si hiç koşmasa bile kapı "temiz" derdi.
+
+**SONRAKİ ADIM — AV DEFTERİ'nin EKRANI.** Uçlar canlı, artık ölü varış değil:
+HuntLedgerView (Profile altı) · LFA üst şeridi tek satır · Codex kilitli relic
+DECLARE · kervan ilan kartı DECLARE. Dizeler kendi tablosuna (`Hunt.strings`).
+
+**Kalan iki sunucu kalemi:** `kavsak-haritasi` (`UserSeasonRoute` + tahsil
+anında yol çözümü) · `dusus-defteri` (kalıcı Reforge deneme tablosu).
+**Engeli ÖLÇÜM olan:** `kul-rafi` (prod LFA drop telemetrisi sıfır).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 03:10 · **ÇIPLAK ZİNCİR OYUNDA · build 382**)
 
 İki yarı da indi: sunucu `4b1ac37` (prod'a deploy edildi), iOS `4130f799`

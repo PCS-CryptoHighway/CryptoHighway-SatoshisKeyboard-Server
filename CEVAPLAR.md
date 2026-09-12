@@ -1,5 +1,47 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 03:45 — AV DEFTERİ sunucuda canlı
+
+Durmadım. Üçüncü sistem: **THE HUNT**.
+
+**Fikir:** rastgeleliğin üstüne oyuncunun kendi iradesi konur. Ulaşamadığın
+şeyi **hedefim** diye işaretliyorsun; oyun onu unutmuyor. Ve şunu yapıyor:
+bir sıralama ödülü kazandığında **ödül havuzu senin hedefinin kategorisine
+daralıyor.** Aynı kademe, aynı oran, aynı sıra — değişen tek şey, kazandığın
+şeyin senin istediğin şey olma ihtimali. Daralma bir şans değil, bir
+**beyanın karşılığı.**
+
+**Üç kural, üçü de satılamaz:**
+· **Slot kazanımla açılır.** Tek hedef herkeste var. İkincisi seri ya da
+  adınla kapanmış aylık tahta. Üçüncüsü ikisi birden. Slot satan ürün yok.
+· **Hak günün ilk zincirinden doğar.** Ama boş slota **ilk hedef bedava** —
+  yoksa boş ekran kilitli bir kapı olurdu ve defter kendi boşluğunu satardı.
+  Hedefi DEĞİŞTİRMEK günün hakkını harcar. Bırakmak bedelsiz, ama bırakmak
+  harcanmış hakkı geri getirmez (yoksa bildir-bırak-bildir ile sonsuzlaşırdı).
+· **Mesafe okunur, üretilmez.** "Menzile girdi" haberi, ilan ettiğin andaki
+  mesafenin %10'una inince bir kez gelir. Bir kez — ömür boyu.
+
+**Daraltma senin hakkını YEMEZ.** İlan ettiğin kategoride o kademede eşya
+yoksa daraltma düşer ve tam havuz kullanılır. Kazanılmış bir ödülün sessizce
+kaybolması bu projede en ağır kusur sınıfı.
+
+**Bir eksen hatası buldum.** Daraltma modülü aileyi eşya KODUNUN önekinden
+okuyordu (`BUSHIDO_`, `TEMPEST_`, `TETSU_`) ve o önekler elle yazılmış bir
+listeydi. Dördüncü bir kimlik hattı açtığın gün o hattın eşyaları hiçbir
+hedefle eşleşmezdi ve kimse fark etmezdi — daraltma "çalışıyor" görünürdü.
+Eksen artık canlı şema kolonunda: eşyanın kendi kategorisi.
+
+**Kanıt:** nöbet 12/12, mutasyon 8/8, daraltma nöbeti 28/28, sunucu prod'a
+deploy edildi, `GET /hunt/durum` canlı (kimliksiz 401).
+
+**Ayrıca test kapısının cırcırını sıktım:** bilinen kırmızı borç 11'den 6'ya,
+"en az kaç test geçmeli" tabanı 3100'den 4900'e. O taban 1838 testlik bir
+boşluk taşıyordu — süitin %37'si hiç koşmasa bile kapı "temiz" derdi.
+
+**Sıradaki:** AV DEFTERİ'nin ekranı (hedef koyma yüzeyleri + LFA üst şeridi).
+Uçlar canlı olduğu için artık ölü varış değil.
+
+
 ## 2026-09-12 03:10 — ÇIPLAK ZİNCİR oyunda · build 382
 
 Durmadım. Sefer'den sonra ÇIPLAK ZİNCİR'in iki yarısını da indirdim.
