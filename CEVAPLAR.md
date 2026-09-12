@@ -1,5 +1,58 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 20:00 — defter TAMAMLANDI · bir nöbet yanlış yere bakıyormuş
+
+**Düşüş yarısı da indi.** Defterin adı "deneme ve düşüş" idi; deneme satırları
+dün, düşüş satırları bugün. Yeni sunucu işi gerekmedi, uç zaten vardı.
+
+Kapsam kararı mühürlü çekirdekten geliyor: **kendi elinle kapattığın bir
+pozisyon bir düşüş değildir** ve deftere yazılmaz. Köprü bu kararı tekrar
+etmiyor, ona uyuyor.
+
+### Bir nöbet beni yanlış suçladı — ve düzeltmesi daha önemli çıktı
+
+Nöbet "telefondaki paket eski" dedi. Kazdım: **kurulum doğruydu, nöbet yanlış
+yere bakıyordu.** Kurulum betiği bir klasöre taşınmış, nöbet eski klasöre
+bakmaya devam etmiş; oradaki paket 11 Eylül'den kalmaydı.
+
+Asıl tehlike şu: bugün yanlış alarm verdi, ama **yarın gerçekten eski bir
+paket kurulsa sessiz kalacaktı** — çünkü baktığı yerin kurulumla ilgisi yoktu.
+Yanlış alarm veren nöbet kapatılır; sessiz kalan nöbet kandırır.
+
+Yolu tek kaynağa bağladım: artık kurulum betiğinden okuyor, okuyamazsa hüküm
+vermiyor.
+
+### TestFlight bugünlük doldu
+
+Apple günlük yükleme kotası 8 yüklemeden sonra kapandı. **389 telefonda,
+TestFlight'ta 388.** Kural yazılı: telefon devam eder, TestFlight bir karardır.
+Kota açılınca 389 da gider.
+
+
+## 2026-09-12 19:00 — 🔴 DÜZELTME: "ekranı olmayan dört kalem" listem yanlıştı
+
+Sana dört kalem saymıştım. **Üçü yanlıştı.**
+
+| dediğim | gerçek |
+|---|---|
+| HAT OCAĞI'nın iOS'ta hiç dosyası yok | **Yanlış.** Kalem CANLI ve envanterde monte; nöbeti on iki yasayla yeşil. Yanlış adı aramışım. |
+| KAVŞAK HARİTASI'nın ekranı yok | **Kısmen yanlış.** Kavşak işareti Highway Pass ekranında çiziliyor. Eksik olan çatal, ve onun engeli eşikler. |
+| KAVŞAK SINAVI'nın ekranı yok | Monte değil ama bu bir unutma değil **karar**: kendi künyesinde park sebebi yazılı ve nöbeti bunu ölçüyor. |
+
+Sebebi şu: listeyi **elle yazdığım bir ad eşlemesinden** çıkarmıştım. Eşlemede
+olmayan her ad "yok" diye okundu.
+
+Aracı düzeltmeyi denedim, ikinci deneme **ters yönde** yanıldı: ilgisiz
+dosyaları eşleştirip neredeyse her şeye "canlı" dedi. Yani aletin yanılması,
+doğru çalışmasıyla aynı görünüyordu.
+
+**Bu yüzden bugün güvenilir bir otomatik envanterim yok ve öyle davranıyorum.**
+Yukarıdaki dört satır elle doğrulandı, başka liste yayımlamadım.
+
+Sıradaki gerçek iş: **düşüş satırları**. Defterin deneme yarısı indi, düşüş
+yarısı duruyor. Yeni sunucu işi gerekmiyor.
+
+
 ## 2026-09-12 18:30 — defter artık SATIR gösteriyor · bir İKİZ yakalandı (388)
 
 **Satırlar indi.** Alt toplam bir özet; "%25 dendi, kırk denemede yedisi

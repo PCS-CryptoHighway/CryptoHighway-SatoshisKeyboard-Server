@@ -32,6 +32,94 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 20:00 · **DEFTER TAMAMLANDI — düşüş yarısı da indi**)
+
+### 21.43 · DÜŞÜŞ YARISI EKRANDA
+
+Defterin adı "deneme VE düşüş" idi. Deneme satırları indi, bugün düşüş
+satırları da indi — **yeni sunucu işi GEREKMEDİ** (`/active-intel` kapanmış
+pozisyon ucu zaten vardı).
+
+| parça | karar |
+|---|---|
+| `ProvingDususKopru` | `Position` → `ReckoningRow`. AYRI dosya: çekirdek SAF kalmalı, ekran sınanamaz |
+| VM'de AYRI okuma | deneme = defterin kendi tablosu · düşüş = terminalin ucu. Tek uçta birleştirmek iki ölçeği tek sorumluya bağlardı |
+| kapsam çekirdeğin | `MANUAL` kapanış bir DÜŞÜŞ DEĞİLDİR — köprü bu kararı tekrar etmez, ona uyar |
+| sebep CÜMLE | ham `closeReason` ekrana basılmaz; iki yeni dize (EN/TR) |
+
+**Mühürlü çekirdek ÇAĞRILDI, yeniden yazılmadı.** İkiz mührü "bu iş yanlıştı"
+demez, "ÖTEKİNİN ADI ALTINDA yaşar" der.
+
+### 21.44 · 🔴 NÖBET YANLIŞ YERE BAKIYORDU — yol iki yerdeydi
+
+`build_borcu_guard` "kayıt 389 diyor, paket 374" diye kırmızı yandı. Kazınca
+**kurulumun DOĞRU, nöbetin YANLIŞ** olduğu çıktı:
+
+| kim | nereye bakıyor |
+|---|---|
+| `device-deploy.sh` | `~/Library/Developer/Xcode/DerivedData/chw-device` → **389** ✅ |
+| `build_borcu_guard.py` | `build/DeviceDD/…` → 11 Eylül'den kalma ÖLÜ kopya, **374** |
+
+Yol İKİ YERDE yazılıydı, biri taşındı, öteki kaldı.
+
+⚠ **KUSUR İKİ YÖNLÜ:** bugün YANLIŞ ALARM verdi; yarın gerçek paket bayatlasa
+  SESSİZ KALIRDI — baktığı yer kurulumla zaten ilgisizdi. Yanlış alarm veren
+  nöbet kapatılır; **sessiz kalan nöbet KANDIRIR.**
+
+⇒ Yol artık betikten OKUNUYOR; okunamazsa hüküm VERİLMEZ. Ölü kopya silindi.
+
+### 21.45 · TESTFLIGHT — APPLE KOTASI DOLDU (ölçüldü)
+
+Bugün 8 başarılı yükleme sonrası Apple günlük kotayı kapattı (90382).
+**389 telefonda, TestFlight'ta 388.** T21: telefon devam eder, TestFlight
+KARARDIR — bu bir borç değil ölçülmüş bir durum.
+
+### ⟶ SIRADAKİ
+
+1. Kota açılınca 389 TestFlight'a.
+2. 388/389 Release örnekleri birikince bellek tavanının önce/sonrası.
+3. Envanterin doğru aleti: kalem başına "yüzey canlı mı" yasası
+   (`proving_yuzey_guard.py` Y1 emsali) — merkezî tahmin haritası DEĞİL.
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-12 19:00 · 🔴 **ENVANTER DÜZELTMESİ — LİSTEM YANLIŞTI**)
+
+### 21.41 · "EKRANI OLMAYAN DÖRT KALEM" — ÜÇÜ YANLIŞTI
+
+Listeyi ELLE YAZILMIŞ bir ad haritasından çıkarmıştım. Haritanın tanımadığı
+her ad "ekran yok" diye okundu. Elle yazılan kapsam, kapsamadığını KAPSADIM
+sanmaktır ([[feedback_yokluk_iddiasi]]: "YOK" demek KAPSAM + YÖNTEM kanıtı ister).
+
+| kalem | dediğim | GERÇEK (elle doğrulandı) |
+|---|---|---|
+| SINANMA DEFTERİ | ekran yok | ✅ doğruydu — bugün indi |
+| **HAT OCAĞI** | "iOS'ta hiç dosya yok" | 🔴 **YANLIŞ** — `LineDepthRail` CANLI, `Inventory.swift:575`te monte, nöbeti **12 yasayla yeşil**. Aradığım ad `LineForge/HatOcagi` idi; gerçek ad `LineDepthRail`. |
+| **KAVŞAK HARİTASI** | ekran yok | 🔴 **KISMEN YANLIŞ** — `InterchangeCore.isInterchange(tier:)` `HighwayPassView.swift:501`den ÇAĞRILIYOR; kavşak İŞARETİ ekranda. Eksik olan RELIC ROAD ÇATALI ve onun engeli eşikler. |
+| KAVŞAK SINAVI | ekran yok | ⚠ monte DEĞİL ama bu bir UNUTMA değil KARAR: çekirdeğin künyesi `PARK-UÇ` diyor ve kendi nöbeti (YASA-K7) çağrısızlığı ÖLÇÜYOR. 15 yasa yeşil. |
+
+### 21.42 · İKİNCİ ÖLÇÜM DE GÜVENİLMEZ ÇIKTI — VE BU DA YAZILDI
+
+Ad haritasını atıp "paketin kendi metninden `*.swift` adlarını ayıkla"
+denedim. O da **ters yönde** yanıldı: `Color.swift` · `AchievementsViewModel`
+gibi ilgisiz adları eşleştirip 22 kalemin 20'sine "canlı" dedi. Yani aracın
+BAŞARISIZLIĞI başarısıyla aynı şekle sahip oldu ([[feedback_vakum_basari]]).
+
+⇒ **HÜKÜM: bugün güvenilir bir otomatik envanterim YOK ve öyle davranıyorum.**
+  Elde doğrulanan dört satır yukarıda; onun dışında bir liste yayımlanmadı.
+  Doğru alet, her paketin KENDİ nöbetinin "yüzey canlı mı" yasasıdır —
+  `proving_yuzey_guard.py` Y1'in yaptığı gibi. O yasa kalem başına yazılır,
+  merkezî bir tahmin haritasından değil.
+
+### ⟶ SIRADAKİ — gerçekten açık olan iş
+
+**THE PROVING'in DÜŞÜŞ satırları.** İçerik bildirimi `satir.fall`ı zaten
+tanımlıyor, kaynağı `ReckoningCore` (bugün mühürlendi ve tam bu iş için
+korundu), ucu `/active-intel` — **yeni sunucu işi YOK**. Deneme satırları indi;
+düşüş satırları defterin ikinci yarısı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 18:30 · **DEFTER SATIR GÖSTERİYOR · İKİZ MÜHÜRLENDİ · build 388**)
 
 ### 21.38 · SATIRLAR — alt toplam bir ÖZETTİR
