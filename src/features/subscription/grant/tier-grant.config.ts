@@ -183,7 +183,11 @@ export const TIER_GRANTS: Record<1 | 2 | 3 | 4, TierGrantBundle> = {
     },
     monthly: {
       p1x: '0',
-      // 200 → 1.000: `subs.basic.ok1` = "1,000 Gold + items & scrolls".
+      // 1.500 — canlı kopyayla BİREBİR (`subs.basic.em1`/`ok1` = "1,500 Gold").
+      // ⚠ Bu satırın yorumu bir ara 1.000'de KALMIŞTI; değer 1.500'e çıkmış,
+      //   yorum çürümüştü (2026-09-12'de düzeltildi). Pariteyi ölçen yasa
+      //   `tests/subscription/store-promise-parity.test.ts` — 48/48 yeşil;
+      //   yani ekranla kod ayrışmadı, yalnız yorum ayrışmıştı.
       gold: 1_500,
       boostScrolls: 2,
       copyScrolls: 1,
