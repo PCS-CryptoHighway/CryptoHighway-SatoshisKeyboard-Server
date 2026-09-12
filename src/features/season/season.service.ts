@@ -696,6 +696,19 @@ export async function claimReward(
       source: 'GAMEPLAY',
       deltaGold: rewardTier.deltaGold,
       items,
+      // KAZANIM İZİ — sezon kademesi TIRMANILARAK kazanılır; teslimat artık
+      // rozetsiz gelmiyor. Geçit tahmin etmiyor, BİLEN taraf söylüyor.
+      //
+      // 🔴 YALNIZ ÜCRETSİZ HAT ROZET ALIR. PREMIUM hattı SATIN ALINIR; oradan
+      //    gelen parçaya `EARNED_*` yazmak zorluğu SATMAK olurdu ve bu
+      //    deponun para etiği tam olarak bunu yasaklıyor ("pay-to-win yapısal
+      //    olarak imkânsız" · "zorluk satılamaz"). Tırmanışın kendisi (HXP)
+      //    iki hatta da AYNI — rozeti veren tırmanış değil, tırmanışın
+      //    ÖDEMESİZ karşılığıdır. PREMIUM satırı izsiz (`UNKNOWN`) doğar ve
+      //    `UNKNOWN` rozet basmaz: eşya verilir, KANIT verilmez.
+      acquisition: track === TRACK_FREE ? 'EARNED_SEASON' : undefined,
+      // Oyuncunun okuduğu etiket — mühür defterinin `bugunkuEtiket`i.
+      acquisitionLabel: track === TRACK_FREE ? 'Sezon kademesi' : undefined,
       idempotencyKey: `season:${userId}:${season.id}:${tier}:${track}`,
       refId: season.id,
       description: `Season ${season.code} ${track} tier ${tier}`,

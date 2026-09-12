@@ -2,6 +2,7 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { RefineItemDto } from './refinement.schema';
 import { ItemTier, RefinementPreview, RefinementResult, TierInfo } from './refinement.types';
+import { defteriOku } from './dusus-defteri.hesap';
 import { withDrawFunds } from '../memoryCore/memoryCore.service';
 import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../trial/trial.service';
@@ -502,6 +503,38 @@ export const refineItem = async (
     // 9. Roll
     const success = zarTutar(effectiveChance);
 
+    // ═══ 10. SINANMA DEFTERİ — DENEME YAZILIR (2026-09-12) ═══════════════════
+    //
+    // 🔴 NİYE BURADA: bu satırın ÜSTÜNDE `effectiveChance` hesaplanıp oyuncuya
+    //   gösterildi, ALTINDA zar cevabı bilindi. İkisinin AYNI ANDA doğru
+    //   olduğu tek nokta burasıdır. Bir satır aşağı yazılsaydı başarı/başarısız
+    //   dallarına KOPYALANMAK zorunda kalırdı ve iki kopya bir gün ayrışırdı.
+    //
+    // 🔴 NİYE `tx` İÇİNDE: iş geri sarılırsa defter de geri sarılmalı. Aksi
+    //   hâlde oyuncunun BEDEL ÖDEMEDİĞİ bir deneme defterde görünürdü — ve bu
+    //   defterin tek iddiası tam olarak "burada yazan her satır YAŞANDI"dır.
+    //
+    // 🔴 GERİYE DÖNÜK YAZIM YASAK: defter ilk satırını BUGÜN yazar. Geçmişi
+    //   `MemoryCoreTransaction`tan geri hesaplamak, `boostItemsUsed` ve
+    //   `equalLevelBonus` hiçbir yerde tutulmadığı için GÖSTERİLENDEN DÜŞÜK
+    //   bir oran üretirdi — yani "o an sana şu oran gösterildi" cümlesini
+    //   yalan yapardı. Ekran defterin AÇILIŞ TARİHİNİ söyler.
+    //
+    // ⚠ ORAN OLDUĞU GİBİ YAZILIR: `calcBaseChance` 99'dan 0,0748'lik adımlarla
+    //   iner; tamsayıya yuvarlamak sessiz bir sayı değişimidir
+    //   ([[feedback_olcek_sessiz_yuvarlar]]). Kolon `Decimal(7,4)`.
+    await tx.userReforgeAttempt.create({
+      data: {
+        userId,
+        itemCode: targetItem.item.itemCode,
+        level: currentLevel,
+        effectiveChance,
+        boostItemsUsed,
+        equalLevelBonus,
+        success,
+      },
+    });
+
     if (success) {
       // ═══ SLOT ITEM'LA BİRLİKTE YÜKSELİR (2026-08-18, [203] veri yarısı) ═══
       //
@@ -621,6 +654,44 @@ export const refineItem = async (
       };
     }
   });
+};
+
+// ═════════════════════════════════════════════════════════════════════════════
+// SINANMA DEFTERİ — OKUMA (THE PROVING, 2026-09-12)
+// ═════════════════════════════════════════════════════════════════════════════
+/**
+ * Oyuncunun kendi deneme defterini okur.
+ *
+ * ⚠ HESAP BURADA DEĞİL: sayı iddiası `dusus-defteri.hesap.ts` içinde SAF
+ *   olarak yaşıyor ve orada sınanıyor. Bu fonksiyonun tek işi satırları
+ *   getirmek — bir hesap kopyası burada doğsaydı, iki kopya bir gün ayrışır
+ *   ve ekran ile nöbet FARKLI sayılar söylerdi.
+ *
+ * ⚠ TAVAN VAR VE SÖYLENİYOR: defter en yeni `PROVING_TAVAN` satırı okur.
+ *   Sessiz bir kırpma, "kaç deneme" sayısını YALAN yapardı; okuma `kirpildi`
+ *   alanıyla bunu ilan eder ve ekran onu söyler.
+ */
+export const PROVING_TAVAN = 1000;
+
+export const getProvingLedger = async (userId: string) => {
+  const satirlar = await prisma.userReforgeAttempt.findMany({
+    where: { userId },
+    orderBy: { createdAt: 'desc' },
+    take: PROVING_TAVAN,
+    select: { effectiveChance: true, success: true, createdAt: true },
+  });
+
+  const okuma = defteriOku(
+    satirlar.map(r => ({
+      // `Decimal` → `number`: kolon 7,4 ondalıklı, `Number` onu kayıpsız taşır
+      // (en büyük değer 100,0000). Yuvarlama YOK.
+      effectiveChance: Number(r.effectiveChance),
+      success: r.success,
+      createdAt: r.createdAt,
+    })),
+  );
+
+  return { ...okuma, tavan: PROVING_TAVAN, kirpildi: satirlar.length === PROVING_TAVAN };
 };
 
 // ═════════════════════════════════════════════════════════════════════════════

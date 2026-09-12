@@ -32,6 +32,153 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 16:10 · **SINANMA DEFTERİ CANLI · NO-OP KAPISI**)
+
+### 21.27 · SINANMA DEFTERİ (THE PROVING) — SUNUCU YARISI LANDED
+
+**Kusur:** Quantum Reforge oyuncuya "%25 şansın var" diyor, zar atıyor,
+sonucu döndürüyor ve **sayıyı atıyordu.** Yani "%25 dendi, 40 denemede 7
+tuttu" cümlesini kuracak veri hiçbir yerde YOKTU. Bir oyun oyuncudan sabır
+istiyorsa, istediği şeyin karşılığını GÖSTEREBİLMELİ.
+
+| parça | yer |
+|---|---|
+| tablo | `UserReforgeAttempt` + göç `20260912160000_user_reforge_attempt` |
+| yazıcı | `refinement.service.ts` — zar atışının hemen ardında, AYNI transaction |
+| saf hesap | `dusus-defteri.hesap.ts` — merdiven · bant · ortalama |
+| okuma ucu | `GET /refinement/proving` (token sahibinin KENDİ defteri) |
+
+**Üç karar ve sebepleri:**
+
+1. **ORAN ONDALIK SAKLANIR** (`DECIMAL(7,4)`). `calcBaseChance` 99'dan
+   0,0748'lik adımlarla iner; tamsayıya yuvarlamak sessiz bir sayı
+   değişimidir ve defterin TEK işi sayıyı değiştirmeden saklamaktır.
+2. **GERİYE DÖNÜK YAZIM YASAK.** Bugünkü tek kalıcı iz maliyet işlemi; scroll
+   ve eşit-seviye kurbanı hiçbir yerde tutulmuyor. Geçmişi geri hesaplamak
+   GÖSTERİLENDEN DÜŞÜK bir oran üretir — yani "o an sana şu oran gösterildi"
+   cümlesini YALAN yapardı. Defter ilk satırını bugün yazar ve ekranda söyler.
+3. **KÜÇÜK N YÜZDE BASMAZ.** 4 denemede %25'in hiç tutmama olasılığı %31,64;
+   o sayıda bir yüzde ölçüm değil GÜRÜLTÜDÜR. Merdivenin ilk basamağı ham sayı
+   basar ve sebebini yazar.
+
+**Kanıt:** `tests/refinement/dusus-defteri-nobeti.test.ts` **11/11** ·
+`tools/nobet/dusus_defteri_mutasyon.sh` **8/8 + 2 kontrol · HÜKÜM TEMİZ**.
+
+### 21.28 · 🔴 İKİNCİ ALET KUSURU — NO-OP MUTASYON "KAÇIRDI" DİYE SAYILIYORDU
+
+Yeni alet dört karneyi yeniden ürettirdi ve `av-defteri` M1'de bir KACIRDI
+çıktı. Kazınca mutasyonun **hiç uygulanmadığı** görüldü: çıpa
+`'textSecondary'` arıyordu, içerik o adı `'brandMuted'` olarak taşıyor.
+`perl -0pi -e "s/…/…/"` eşleşme bulamayınca **sessizce hiçbir şey yapmaz ve
+çıkış kodu 0'dır.**
+
+⇒ Nöbet mutasyonsuz ağaçta koştu, yeşil döndü, karne **yasayı suçladı**.
+   İki yalan aynı anda: mutasyon uygulanmadı VE yasa haksız yere kırmızı
+   yazıldı. On iki tur boyunca böyle durmuş.
+
+**Kapı:** üç perl tabanlı koşucuda `kos` artık dosyayı yedekle KARŞILAŞTIRIR;
+değişmediyse hüküm YOKTUR, `NO-OP / ÇIPA GEÇERSİZ` yazılır. Çıpa da gerçek
+ada döndü. Yeniden koşum: **11/11 TUTTU** (M1 artık İKİ iddiayı birden kırıyor).
+
+**Bugünkü alet dersi tek cümlede:** bir mutasyon sınavının üç değil DÖRT hâli
+vardır — geçti · kaldı · hiç koşmadı · **hiç uygulanmadı**. Dördü ayrılmazsa
+karne bir başarı belgesi değil bir HİKÂYEDİR.
+
+### ⟶ SIRADAKİ
+
+1. Sınanma defterinin iOS yüzeyi (THE PROVING ekranı) — sunucu hazır, uç canlı.
+2. KAVŞAK eşikleri: tetik SAYI — ölçülebilir oyuncu 30'a ulaşınca (bugün 15).
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-12 15:40 · **KAZANIM İZİ BAĞLANDI · ÖLÇÜM ALETİ KANADI**)
+
+Eşiğin yazılamaması hattın tamamını durdurmaz — durdurmuştum, yanlıştı. Bu
+turda **eşikten bağımsız** kalem bitti ve peşinde bir ALET kusuru çıktı.
+
+### 21.24 · KAZANIM İZİ ÇAĞIRANDAN TAŞINIR — LANDED
+
+**Kusur:** `applyMutationTx` bir KAVŞAKTIR (IAP · etkinlik · sezon · görev
+hepsi oradan akar) ve kazanımın CİNSİNİ bilemediği için yıllarca `UNKNOWN`
+yazdı. `UNKNOWN` ROZET BASMAZ ⇒ **görev ve sezon ödülleri KAZANILMIŞ oldukları
+hâlde kanıtsız doğuyordu.** `kanal-haritasi.ts` bunu iki kanalda `izKusuru`
+alanıyla ADIYLA itiraf ediyordu.
+
+**Çözüm geçide tahmin ettirmek değil, BİLENİN söylemesi:**
+
+| ne | nerede |
+|---|---|
+| merdivene iki basamak | `kazanim.ts` → `EARNED_QUEST` · `EARNED_SEASON` |
+| geçit izi + etiketi taşır | `economy.service.ts` → `acquisition` · `acquisitionLabel` |
+| iki çağıran söyler | `quest.service.ts` · `season.service.ts` |
+| iki itiraf kapandı | `kanal-haritasi.ts` → `izKusuru` DÜŞTÜ |
+| mühür defteri | `kazanim-muhru.ts` → THE DAY CLOSED · THE LONG CLIMB |
+
+**🔴 PARA ETİĞİ KARARI — PREMIUM HAT ROZET ALMAZ.** Sezonun iki hattı var ve
+biri PARAYLA açılıyor. İkisine de `EARNED_SEASON` yazmak *"zorluk satılamaz"*
+hükmünü çiğnerdi. Tırmanış (HXP) iki hatta da AYNI; rozeti veren tırmanış
+değil tırmanışın **ÖDEMESİZ** karşılığıdır. Premium satır izsiz doğar: eşya
+verilir, KANIT verilmez. Yasa Y9, mutasyon M7.
+
+**Kanıt:** `tests/item/kazanim-izi-tasima.test.ts` **10/10** ·
+`tools/nobet/kazanim_izi_mutasyon.py` **8/8 mutasyon kendi yasasını kırdı** ·
+`tsc` temiz.
+
+### 21.25 · KÖKEN MÜHRÜ — YENİ İKİ KANAL ÖLÇÜLDÜ, GÖRÜNMEZLİĞİ YAZILDI
+
+Yeni kanallar aile defterini kırdı (Y1 "ulaşmayan kanalın sebebi yazılı
+olmalı"). Ölçüm kaynaktan yapıldı, tahmin edilmedi:
+
+| tablo | ne ödüyor |
+|---|---|
+| `quest.katalogu.ts` (9 satır) | Gold + `REFINEMENT_BOOST_SCROLL` + `REFINEMENT_COPY_SCROLL` |
+| `seed-season-3.ts#items` | aynı iki parşömen + Gold |
+
+Üçü de `BASIC_CONSUMABLE_CODES` ⇒ **tek aile: SARF_VE_PARA** — ve o aile
+mührü GÖSTERMEZ (mislî yığında kopya başına kanıt taşınamaz; aynı yığın nakit
+paketinde de satılıyor).
+
+**🔴 DÜRÜSTLÜK NOTU:** iz DB'ye yazılıyor ama **oyuncu bugün YENİ BİR ROZET
+GÖRMÜYOR.** Bunu sessiz bırakmak, doğru bir cümleyi ("iz bağlandı") yanlış bir
+zafere çevirirdi. `GORUNMEZ_KANALLAR` bunu ADIYLA yazıyor ve **Y14** tablo
+değiştiği gün (bir görev ödülü ilk kez kuşanılabilir parça ödediğinde)
+kırmızı yanıyor. Nöbet **38/38**, mutasyon **12/12 + 2 kontrol**.
+
+### 21.26 · 🔴 ALET KUSURU — "DERLENMEYEN MUTASYON KANIT DEĞİLDİR" MEKANİZMAYA
+
+Y14'ün mutasyonu (M11) YEŞİL kaldı. Sebep ürün değil ALETTİ ve **iki ayrı
+körlük** çıktı:
+
+1. **ÇIPA BELİRSİZDİ.** Çıpa `"  EARNED_SEASON:"` idi ve dosyada **dört kez**
+   geçiyordu — 6 boşlukla girintili satırlar 2 boşlukluyu ALT DİZE olarak
+   içerir. `replace(…, 1)` mutasyonu NİYET EDİLEN yere değil BAŞKA bir yere
+   düşürdü; yasanın yanından bile geçmedi.
+2. **KOŞAMAYAN SÜİT "YEŞİL" SAYILDI.** Yanlış yere düşen mutasyon çift anahtar
+   üretti, TypeScript patladı, jest `Tests: 0 total` bastı — ve karar cümlesi
+   `grep "Tests:.*failed"` olduğu için "failed yok ⇒ yeşil" dedi.
+
+**Kapsam ölçüldü: 12 kabuk koşucusundan BEŞİ kör.** İki ayrı yalan şekli var
+ve ikincisi daha tehlikeli:
+
+| koşucu | karar yöntemi | kusur |
+|---|---|---|
+| `koken_muhru` | `grep failed` | koşmayan süit **YEŞİL** ⇒ mutasyon kaçtı sanılır |
+| `av-defteri` · `kavsak_esik` · `kul-rafi` | jest çıkış kodu | derlenmeyen mutasyon **KIRMIZI** ⇒ **sahte kanıt kredisi** |
+| `kullanim_yaldizi` | hüküm YOK | boş `Tests:` satırı sessiz |
+
+**Düzeltme yorumla değil MEKANİZMAYLA:** `tools/nobet/ortak-kos.sh` —
+`nobet_yama` (çıpa TEK olmalı: 0 → exit 3, ≥2 → exit 4) + `nobet_hukum`
+(üçüncü hâl `DERLENMEDI`). Beş koşucu da ona bağlandı.
+Aletin kendi sınavı: `tools/nobet/ortak-kos-sinav.sh` **10/10**.
+
+### ⟶ SIRADAKİ
+
+1. `dusus-defteri` (kalıcı Reforge deneme tablosu) — onaylı son sunucu kalemi.
+2. KAVŞAK eşikleri: tetik TAKVİM DEĞİL SAYI — APS'si ölçülebilir oyuncu 30'a
+   ulaşınca aynı SQL yeniden koşar (bugün 15).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 10:20 · **KAVŞAK: TABLO AÇILMADI, EŞİK ÖLÇÜLDÜ**)
 
 Sıradaki kalem `kavsak-haritasi` idi. **Tablo kurulmadı ve sebebi sayıyla

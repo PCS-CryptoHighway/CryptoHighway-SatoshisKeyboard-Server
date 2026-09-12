@@ -430,14 +430,32 @@ export const KUCUK_N_KANITI = {
 // ═══════════════════════════════════════════════════════════════════════════
 export const GECMIS_KURALI = {
   geriyeDonukYazim: false,
-  /** Bugün kalıcı olan tek iz. */
+  /**
+   * Defter AÇILMADAN önceki tek kalıcı iz. Bugün de duruyor; değişen şey,
+   * yanına bir defterin eklenmiş olması.
+   */
   mevcutIz: 'MemoryCoreTransaction type=REFINEMENT_COST · referenceId=userItem.id · meta={itemCode, level}',
-  /** O izin TAŞIMADIĞI şeyler — geri hesaplanan oranı YALAN yapan iki alan. */
+  /**
+   * 🔴 GERİYE DÖNÜK YAZIMI İMKÂNSIZ KILAN İKİ ALAN.
+   *
+   * ⚠ 2026-09-12'DE ANLAMI DEĞİŞTİ, ADI DEĞİL. Eskiden bu iki alan HİÇBİR
+   *   YERE yazılmıyordu. Sınanma defteri (`UserReforgeAttempt`) inince
+   *   BUGÜNDEN İTİBAREN yazılmaya başladılar — ama DEFTERİN AÇILIŞINDAN
+   *   ÖNCEKİ denemeler için hâlâ hiçbir yerde YOKLAR ve asla olmayacaklar.
+   *   Yasağın sebebi işte o geçmiştir; bugünü değil DÜNÜ anlatır.
+   *
+   * ⇒ Nöbet bu alanların TEK YAZICISININ defterin kendisi olduğunu ölçer.
+   *   İkinci bir yazıcı doğarsa (bir backfill betiği, bir "onarım" işi)
+   *   yasa KIRILIR — çünkü uydurulmuş bir geçmiş GERÇEK gibi görünür.
+   */
   eksikAlanlar: ['boostItemsUsed', 'equalLevelBonus'] as readonly string[],
+  /** O iki alanı yazabilen TEK yer. Başka bir yazıcı = uydurulmuş geçmiş. */
+  tekYazici: 'userReforgeAttempt',
   sebep:
     'Seviyeden calcBaseChance ile geri hesaplanan oran, scroll ya da esit-seviye kurban ' +
     'kullanilmis her denemede gercekten gosterilenden DUSUK cikar. Geriye donuk satir ' +
-    '"o an sana su oran gosterildi" cumlesini yalan yapardi.',
+    '"o an sana su oran gosterildi" cumlesini yalan yapardi. Defter 2026-09-12de acildi; ' +
+    'o tarihten ONCEKI denemeler icin bu iki alan hicbir yerde YOK ve asla olmayacak.',
   /** Defterin kendi açılış tarihini söylemesi ZORUNLU. */
   acilisTarihiniSoyler: true,
 } as const;

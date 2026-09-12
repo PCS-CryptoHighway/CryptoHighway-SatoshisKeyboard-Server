@@ -103,10 +103,22 @@ describe('kazanım kafesi — mülkiyet kanıtı', () => {
   });
 
   it('🔴 SÖZLÜK TİPLE UYUMLU — kaçak değer yok', () => {
-    const beklenen: ItemAcquisition[] = [
-      'UNKNOWN', 'PURCHASED_CASH', 'GRANT_SUB',
-      'PURCHASED_GOLD', 'EARNED_EVENT', 'EARNED_DROP', 'EARNED_RANK',
-    ];
-    expect([...KAZANIM_SIRASI].sort()).toEqual([...beklenen].sort());
+    // 🔴 DONMUŞ KOPYA KIRILDI, YERİNE YASA GELDİ (2026-09-12). Burada
+    //    `KAZANIM_SIRASI`ın İKİNCİ bir kopyası duruyordu; merdivene iki
+    //    basamak eklenince (EARNED_QUEST · EARNED_SEASON) kopya bayatladı ve
+    //    nöbet DOĞRU sebeple ama YANLIŞ iddiayla yandı. İki yerde tutulan bir
+    //    liste bir gün ayrışır ([[feedback_mutasyon_yesil_kalirsa]]).
+    //    Ölçülen şey artık listenin İÇERİĞİ değil YASASI.
+    const izinli = new Set<string>(['UNKNOWN', 'PURCHASED_CASH', 'GRANT_SUB', 'PURCHASED_GOLD']);
+    for (const a of KAZANIM_SIRASI) {
+      // Her değer ya bilinen kazanılmamış biçimlerden biri, ya `EARNED_*`.
+      expect(izinli.has(a) || a.startsWith('EARNED_')).toBe(true);
+    }
+    // Tekrar YOK — aynı iz iki basamakta duramaz (sıra anlamını yitirirdi).
+    expect(new Set(KAZANIM_SIRASI).size).toBe(KAZANIM_SIRASI.length);
+    // VAKUM: liste boşalırsa yukarıdaki döngü sessizce geçerdi.
+    expect(KAZANIM_SIRASI.length).toBeGreaterThanOrEqual(7);
+    // Dört kazanılmamış biçimin DÖRDÜ de yerinde (biri düşerse kafes gevşer).
+    for (const a of izinli) expect(KAZANIM_SIRASI).toContain(a as ItemAcquisition);
   });
 });

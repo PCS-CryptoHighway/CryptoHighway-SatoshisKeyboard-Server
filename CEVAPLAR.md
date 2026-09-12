@@ -1,5 +1,186 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 16:10 — SINANMA DEFTERİ oyuna girdi (sunucu yarısı)
+
+Quantum Reforge oyuncuya bir sayı söylüyor: *"bu denemede şansın %25."* Sonra
+zar atılıyor, sonuç ekrana geliyor ve **o sayı çöpe gidiyordu.** Hiçbir yerde
+saklanmıyordu.
+
+Yani oyuncunun şunu diyebileceği bir yer yoktu:
+
+> "Bana %25 dendi. Kırk deneme yaptım, yedisi tuttu. İşte defterim."
+
+Artık var. Her zar atışı, atıldığı anda yazılıyor: **o an gösterilen oran**,
+kaç parşömen kullanıldı, kurban verildi mi, ve zarın cevabı.
+
+### Üç karar, üçü de dürüstlükle ilgili
+
+**① Sayı yuvarlanmıyor.** Oran tam sayı değil, virgüllü iniyor (98,9252 gibi).
+Tamsayıya yuvarlamak sessiz bir sayı değişimidir ve bu defterin tek işi
+sayıyı **değiştirmeden** saklamak.
+
+**② Geçmiş uydurulmuyor.** Eski denemeleri geriye dönük yazabilirdim — ama
+o denemelerde parşömen kullanılıp kullanılmadığı hiçbir yerde tutulmuyor.
+Geri hesaplanan oran gerçekten gösterilenden **düşük** çıkardı. Yani defter
+"sana %25 dendi" derken yalan söylerdi. Defter bugünden başlıyor ve bunu
+ekranda söyleyecek.
+
+**③ Az denemede yüzde yazılmıyor.** Dört denemede %25'in hiç tutmama
+olasılığı %31,64. O sayıda bir yüzde ölçüm değil **gürültü**. Defter önce ham
+sayı basıyor, yeterli deneme birikince yüzdeye geçiyor, ve daha sonra "bu
+artık izlenim değil kanıt" diyor.
+
+**Kanıt:** 11 yasa yeşil, 8 mutasyonun 8'i kendi yasasını kırdı.
+
+### Bu arada ikinci bir alet kusuru çıktı
+
+Yeni aleti dört eski karneye uygulattım. Biri "mutasyon kaçtı, yasa
+korunmuyor" diyordu. Kazdım: **mutasyon hiç uygulanmamış.** Aradığı metin
+parçasının adı bir zaman değişmiş, alet bulamayınca sessizce hiçbir şey
+yapmış ve "hata yok" demiş. Nöbet de bozulmamış kodda koşup yeşil dönmüş.
+
+İki yalan aynı anda: iş yapılmamış, üstelik suç masum tarafa yazılmış. On iki
+tur boyunca öyle durmuş.
+
+Kapıyı koydum: alet artık dosyanın **gerçekten değiştiğini** ölçüyor;
+değişmediyse hüküm vermiyor. Çıpayı da düzelttim. Yeniden koştu: on birin on
+biri tuttu — yasa aslında baştan beri korunuyormuş.
+
+**Bugünün alet dersi tek cümlede:** bir sınavın üç değil **dört** hâli var —
+geçti, kaldı, hiç koşmadı, hiç uygulanmadı. Dördü ayrılmazsa karne bir başarı
+belgesi değil bir hikâyedir.
+
+
+## 2026-09-12 15:40 — üretirken bir ALET kusuru çıktı, o daha önemli
+
+Kazanım izini bitirdikten sonra sınavın bir mutasyonu **yeşil kaldı**. Yani
+"kodu bilerek bozdum, alarm çalmadı." Kazdım. Sorun kodda değil **ölçüm
+aletindeydi** ve iki ayrı körlük çıktı.
+
+**Birincisi: nişan yanlış yere düşüyordu.** Sınav, kodun içinde bir metin
+parçası arayıp onu bozar. Aradığım parça dosyada **dört kez** geçiyormuş; alet
+sessizce ilkini bozdu. Yani mermi hedefin yanından bile geçmedi ve karne
+"mutasyon uygulandı" yazdı.
+
+**İkincisi ve asıl tehlikelisi: hiç koşmayan sınav "geçti" sayılıyordu.**
+Yanlış yere düşen değişiklik kodu derlenemez hâle getirdi, test motoru
+"0 test" dedi, alet de "başarısız test yok ⇒ yeşil" diye okudu.
+
+Kapsamı ölçtüm: **12 sınav koşucusundan beşi kördü** ve iki ayrı yalan
+üretiyorlardı:
+
+| kaç | ne yapıyordu | sonuç |
+|---|---|---|
+| 1 | "başarısız yok ⇒ yeşil" | koşmayan sınav **geçti** sayılıyordu |
+| 3 | "çıkış kodu sıfır değil ⇒ kırmızı" | **derlenmeyen** değişiklik "alarmı çaldırdı" **KREDİSİ** alıyordu |
+| 1 | hiç hüküm vermiyordu | boş satır sessizce geçiyordu |
+
+Üçüncü satır en kötüsü: orada alet **sahte kanıt** üretiyor. "Bu kapı
+korunuyor" diyorsun ama aslında sadece kod derlenmemiş.
+
+**Düzeltmeyi yoruma değil mekanizmaya yazdım.** Artık tek bir ortak alet var:
+nişan birden fazla yere uyuyorsa **reddediyor**, ve sınavın üç hâli var —
+geçti · kaldı · **hiç koşmadı**. Beşi de ona bağlandı. Aletin kendi sınavı
+10/10 yeşil.
+
+Bu deponun kendi yasası şunu diyordu ve bugün tam bu oldu: *"bir aracın
+BAŞARISIZLIĞI, başarısıyla aynı şekle sahip olamaz."*
+
+
+## 2026-09-12 12:15 — "neyin eşiği, dokuz sayı nedir, üretemedin mi?"
+
+Soru aynen: *"eşik yazılmadı diyorsun neyin eşiği neye yazılmadı dokuz sayı
+nedir bir şeyleri üretemedin mi oyuna mı sokamadın neydi sorun."*
+
+Tek tek.
+
+### 1. Neyin eşiği
+
+Sezon yolunun **geçme notu**.
+
+Sezon düz bir hat değil: içinde **dokuz çatal** var. Her çatalda oyuncuya tek
+bir soru soruluyor ve cevabı ELİNDEN geliyor, cüzdanından değil:
+
+| çatal | soru | oyuncunun ölçüsü |
+|---|---|---|
+| 1 · 4 · 7 | **ZİRVE EL** — elin bir hızı tuttu mu | saniyedeki dokunuş (APS) |
+| 2 · 5 · 8 | **EN UZUN ZİNCİR** — daha önce yaptın mı | en uzun zincir |
+| 3 · 6 · 9 | **GERİ DÖNÜŞ** — dönmek istemediğin gün döndün mü | seri (streak) |
+
+Çatalı geçen oyuncu **RELIC ROAD**'a sapıyor: o kesimin beşinci gişesi Gold
+yerine, henüz sahip OLMADIĞI bir doktrin hattı parçasını ödüyor. Geçemeyen
+**GOLD ROAD**'da düz devam ediyor — kaybetmiyor, sadece o parçayı almıyor.
+
+**Eşik = "bu çatalı geçmek için ölçün kaç olmalı" sayısı.** Dokuz çatal, dokuz
+sayı. "Dokuz sayı" dediğim bu.
+
+### 2. Neye yazılmadı
+
+Sunucudaki çatal tanımlarına. Dokuzunun `esik` alanı bugün **boş**. Alan var,
+içi yok.
+
+### 3. Üretemedim mi, oyuna mı sokamadım — ikisi de değil
+
+Sistem **üretildi ve ayakta**:
+
+| parça | durum |
+|---|---|
+| içerik (üç ölçü, üç yol, dokuz çatal, metinler, lore) | ✅ yazıldı |
+| ekran çekirdeği (`InterchangeCore`) | ✅ yazıldı, derlendi |
+| sunucu yarısı (`UserSeasonRoute`, tahsil anında yol çözümü) | ✅ yazıldı |
+| nöbetler + mutasyon sınavı | ✅ koştu, kanıt diskte |
+| **dokuz eşik sayısı** | ❌ **boş** |
+
+Yani eksik olan bir ekran, bir dosya ya da bir özellik değil. Eksik olan
+**dokuz tane sayı.**
+
+### 4. Sorun neydi — ve iki ayrı sorun var
+
+**Birincisi benim değil, nüfusun.**
+Eşik uydurulan bir sayı değildir; oyuncuların gerçek dağılımından çıkar. O
+dağılımı canlı sunucudan ölçtüm (yalnız okudum, hiçbir şey yazmadım):
+
+| ne | kaç |
+|---|---|
+| kayıtlı hesap | 120 |
+| fiilen zincir atmış | 26 |
+| APS'si ölçülebilir | **15** |
+| ölçüm aletinin taban kuralı | **en az 30 örnek** |
+
+15 kişiden eşik çıkarmak, **ölçülmüş gibi görünen bir tahmin** üretirdi. Yanlış
+eşiğin iki yüzü de kötü: çok düşükse dokuz çatal da bedava geçilir (zorluk
+ölür), çok yüksekse kimse geçemez (ödül ölür). Aleti ben yazdım, tabanını da
+ben koydum ve şimdi kendi kuralımı çiğneyemem.
+
+⇒ **Eşik bir TAKVİME değil bir SAYIYA bağlı: APS'si ölçülebilir oyuncu 30'a
+ulaştığında aynı sorgu yeniden koşar.** Bugün 15, yani yarısı. Bu bir bekleme
+değil, MONEY IN'in kendisi: ölçüm oyuncu sayısını bekliyor.
+
+**İkincisi benim.**
+Dokuz sayının yazılamaz olması, **o hattın tamamının durması demek değildi** —
+ve ben durdurdum. Kendi notumda "eşikten bağımsız" diye iki kalem yazmışım,
+sonra onları da yapmamışım. Yanlıştı, düzelttim, üretim devam ediyor.
+
+### 5. Bu arada ne üretildi
+
+Bugün ekrana ve sunucuya **inen** işler (eşikten bağımsız olanlar):
+
+- **SEFER** — üç doktrin damgası, slot merdiveni, yol pencereleri, kalibrasyon
+  merdiveni, PROVEN mührü. Ekran canlı.
+- **ÇIPLAK ZİNCİR** — kuşanımsız zincir yemini ve çentiği. Sunucu mühürlü:
+  artık istemci o rekoru kendi yazamıyor (bunu yaparken gerçek bir yetki
+  açığı buldum ve kapattım).
+- **AV DEFTERİ** — hedef ilan etme defteri, ekranı ve iki giriş noktası.
+- **KAZANIM İZİ** (bugün · az önce bitti) — görev ve sezon ödülleri yıllardır
+  **kanıtsız** doğuyordu: parça geliyordu, "bunu kazandın" rozeti gelmiyordu.
+  Artık geliyor. 10 yasa yeşil, **8/8 mutasyon** kendi yasasını kırdı.
+
+Bunlardan sonuncusunun içinde para etiğine dokunan bir karar var ve ayrıca
+yazıyorum: **sezonun PARALI hattı rozet ALMIYOR.** Tırmanış iki hatta da aynı,
+ama rozeti veren tırmanış değil, tırmanışın ÖDEMESİZ karşılığı. Premium satır
+eşyayı alır, KANITI almaz. Zorluk satılamaz.
+
+
 ## 2026-09-12 10:20 — kavşak haritasını YAPMADIM, ÖLÇTÜM · ve iki gerçek çıktı
 
 Sıradaki kalem kavşak haritasıydı. Yapmadım ve sebebini sayıyla yazıyorum.

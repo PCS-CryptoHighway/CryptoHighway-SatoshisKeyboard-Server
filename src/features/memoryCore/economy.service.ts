@@ -23,6 +23,7 @@ import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { depositFunds, withDrawFunds, TransactionMeta } from './memoryCore.service';
 import { addUserItemByCode, ItemOrigin } from '../user/item/user.item.service';
+import type { ItemAcquisition } from '../user/item/kazanim';
 
 /** Mutasyonun iş anlamı (audit + KPI kırılımı için). */
 export type EconomyMutationKind =
@@ -111,6 +112,27 @@ export interface ApplyMutationCommand {
   /** Pozitif = Gold grant (item olarak). Negatifi Faz-0'da desteklenmez. */
   deltaGold?: number;
   items?: EconomyItemGrant[];
+  /**
+   * KAZANIM İZİ — ÇAĞIRANDAN TAŞINIR (2026-09-12).
+   *
+   * 🔴 NİYE BURADA: bu geçit bir KAVŞAKTIR — IAP paketi de, etkinlik ödülü de,
+   *   sezon kademesi de buradan akıyor. Geçidin kendisi kazanımın CİNSİNİ
+   *   bilemez, o yüzden yıllarca `UNKNOWN` yazdı ve `UNKNOWN` ROZET BASMAZ:
+   *   kazanılmış parçalar kanıtsız doğuyordu. Çözüm geçide tahmin ettirmek
+   *   değil, BİLENİN söylemesidir.
+   *
+   * ⚠ VERİLMEZSE `UNKNOWN` KALIR ve bu bilinçli: örtük bir `EARNED_*`
+   *   sahip olmadığımız bir kesinliği uydurmak olurdu. Fail-closed.
+   */
+  acquisition?: ItemAcquisition;
+  /**
+   * Oyuncuya gösterilen KÖKEN ETİKETİ ("Günün görevi" · "Sezon kademesi").
+   *
+   * ⚠ İZİN YANINDA DURUR ÇÜNKÜ AYNI SORUNUN İKİ YARISIDIR: iz "hangi
+   *   CİNSTEN kazanıldı", etiket "oyuncu bunu NASIL okuyacak". İkisini ayrı
+   *   yerlerde tutmak, birinin taşınıp ötekinin kalmasına yol açar.
+   */
+  acquisitionLabel?: string;
   /** Replay koruması — çağıran taraf deterministik üretir (örn. `iap:<txId>`). */
   idempotencyKey: string;
   /** MemoryCore pool'u (P1X). Default ACTIVITY (ödül havuzu). */
@@ -272,15 +294,17 @@ export async function applyMutationTx(
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
-    // ⚠ BU KATMAN KAZANIMIN CİNSİNİ BİLMİYOR. `EconomyCommand` bir GEÇİT:
-    // IAP paketi de, etkinlik ödülü de buradan akıyor. Buraya
-    // `EARNED_EVENT` yazmak, sahip olmadığımız bir kesinliği UYDURMAK
-    // olurdu ([[user_zorluk_gece_bekcisi]] "sahte olamaz"). Doğru olan
-    // `UNKNOWN` yazmak ve izi ÇAĞIRANDAN taşımaktır — `cmd.source` alanı
-    // zaten mevcut, kazanım izine bağlanması ayrı bir kalemdir.
+    // ✅ İZ ARTIK ÇAĞIRANDAN TAŞINIYOR (2026-09-12). Bu katman kazanımın
+    // CİNSİNİ hâlâ BİLMİYOR ve bilmeye çalışmıyor — `EconomyCommand` bir
+    // GEÇİT: IAP paketi de, etkinlik ödülü de buradan akıyor. Buraya tahmin
+    // yazmak sahip olmadığımız bir kesinliği UYDURMAK olurdu.
+    //
+    // Değişen tek şey: BİLEN taraf artık söyleyebiliyor. Söylemezse `UNKNOWN`
+    // kalır ve `UNKNOWN` rozet basmaz — fail-closed, örtük bir `EARNED_*` yok.
     await addUserItemByCode(
       tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, 'EARNED',
-      'UNKNOWN',
+      cmd.acquisition ?? 'UNKNOWN',
+      cmd.acquisitionLabel ?? null,
     );
   }
 

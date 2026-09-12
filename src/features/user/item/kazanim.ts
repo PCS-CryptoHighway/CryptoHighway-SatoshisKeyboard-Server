@@ -49,7 +49,9 @@ export type ItemAcquisition =
   | 'PURCHASED_CASH'
   | 'GRANT_SUB'
   | 'PURCHASED_GOLD'
+  | 'EARNED_QUEST'
   | 'EARNED_EVENT'
+  | 'EARNED_SEASON'
   | 'EARNED_DROP'
   | 'EARNED_RANK';
 
@@ -70,7 +72,22 @@ export const KAZANIM_SIRASI: readonly ItemAcquisition[] = [
   'PURCHASED_CASH',
   'GRANT_SUB',
   'PURCHASED_GOLD',
+  // ── KAZANILMIŞ GRUBU ────────────────────────────────────────────────────
+  // 🔴 İKİ BASAMAK EKLENDİ (2026-09-12): `EARNED_QUEST` · `EARNED_SEASON`.
+  //    Sebep: görev ve sezon ödülleri KAZANIMDIR ama teslimat `UNKNOWN`
+  //    yazıyordu ve `UNKNOWN` ROZET BASMAZ — yani kazanılmış bir parça
+  //    kanıtsız doğuyordu (`kanal-haritasi.ts` bunu `izKusuru` diye ADIYLA
+  //    itiraf ediyordu, iki kanalda birden).
+  //
+  //    Yerleşim GRUP İÇİDİR ve grup içi sıra bu dosyanın kendi künyesine göre
+  //    tartışmaya açıktır; TARTIŞMAYA KAPALI olan gruplar arası sıradır ve o
+  //    korundu (her `EARNED_*` her kazanılmamış değerden güçlü).
+  //    Gerekçe: görev GÜNLÜK ve tekrarlanabilir → en zayıf kazanım. Etkinlik
+  //    pencereli. Sezon bir SEZON boyunca tırmanılır → ikisinden de uzun.
+  //    Düşüş şansa, rütbe en zor kanıta bağlı; ikisi üstte KALDI.
+  'EARNED_QUEST',
   'EARNED_EVENT',
+  'EARNED_SEASON',
   'EARNED_DROP',
   'EARNED_RANK',
 ] as const;

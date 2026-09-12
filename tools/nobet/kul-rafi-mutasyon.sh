@@ -14,16 +14,33 @@ NOBET="tests/icerik/kul-rafi-nobet.test.ts"
 cp "$HEDEF" "$YEDEK" || exit 1
 : > "$KARNE"
 
+source "$KOK/tools/nobet/ortak-kos.sh"   # üçüncü hâl: DERLENMEDI
+
 kos() { # $1=ad $2=beklenen(KIRMIZI|YESIL) $3=kural
+  # 🔴 NO-OP KAPISI — `perl -0pi -e "s/…/…/"` eşleşme bulamazsa SESSİZCE
+  #    hiçbir şey yapmaz ve çıkış kodu 0'dır. O hâlde nöbet MUTASYONSUZ ağaçta
+  #    koşar, yeşil döner ve karne yasayı suçlar. Mutasyon uygulanmadıysa
+  #    ortada bir HÜKÜM yoktur ([[feedback_vakum_basari]]).
+  if [ "$1" != "M0" ] && cmp -s "$HEDEF" "$YEDEK"; then
+    printf '%-8s %-46s bekle=%-8s sonuc=%-8s %s\n         kural: %s\n' \
+      "$1" "(dosya DEGISMEDI)" "$2" "NO-OP" "!!! NO-OP / CIPA GECERSIZ !!!" "$3" >> "$KARNE"
+    echo "[$1] NO-OP — çıpa kaymış, mutasyon uygulanmadı"
+    cp "$YEDEK" "$HEDEF"
+    return
+  fi
   local ham kod cikti
   # ⚠ Ajan/paralel koşumda test YALNIZ izole betikle (CLAUDE.md güvenlik çiti).
   ham=$(cd "$KOK" && bash scripts/test-izole.sh "$NOBET" 2>&1)
   kod=$?
   cikti=$(printf '%s' "$ham" | sed -E 's/'$'\x1b''\[[0-9;]*m//g')
   local sonuc="YESIL"; [ $kod -ne 0 ] && sonuc="KIRMIZI"
+  # 🔴 DERLENMEYEN MUTASYON KANIT DEĞİLDİR: jest çıkış kodu, "yasa kırıldı"
+  #    ile "hiç koşmadı"yı AYNI gösterir. Üçüncü hâl onları ayırır.
+  [ "$(nobet_hukum "$cikti")" = "DERLENMEDI" ] && sonuc="DERLENMEDI"
   local kirilan
   kirilan=$(echo "$cikti" | grep -oE '● KÜL RAFI NÖBETİ › [^›]+' | sed 's/● KÜL RAFI NÖBETİ › //' | sort -u | tr '\n' '|')
   local hukum="TUTTU"; [ "$sonuc" != "$2" ] && hukum="!!! KACIRDI !!!"
+  [ "$sonuc" = "DERLENMEDI" ] && hukum="!!! DERLENMEDI - KANIT DEGIL !!!"
   printf '%-6s %-46s bekle=%-8s sonuc=%-8s %s\n        kural: %s\n        kirilan: %s\n' \
     "$1" "$(echo "$cikti" | grep -oE 'Tests:.*' | head -1)" "$2" "$sonuc" "$hukum" "$3" "${kirilan:-—}" >> "$KARNE"
   cp "$YEDEK" "$HEDEF"

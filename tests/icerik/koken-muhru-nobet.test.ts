@@ -14,6 +14,8 @@
  *   Y11 SEVİYE TABLOSU UYUŞUR  — bildirilen rütbe seviyeleri işçinin tablosuyla aynı
  *   Y12 FAIL-CLOSED            — tanınmayan iz mühür BASTIRMAZ
  *   Y13 KAFES TEK YERDE        — bildirim kafes listesini YENİDEN YAZMAZ, ithal eder
+ *   Y14 GÖRÜNMEZ KANAL YAZILI  — iz yazan ama ROZET GÖSTERMEYEN kanal ADIYLA
+ *                                bildirilir; küme değişince nöbet kırmızı yanar
  *
  * ⚠ KAPSAM SINIRI AÇIKÇA (kapsamadığını bilmek kapsadığını sanmaktan iyidir):
  * Y3 · Y10 · Y11 METİN ÇİVİSİDİR — kaynağı okur ve değerin orada GEÇTİĞİNİ
@@ -44,6 +46,8 @@ import {
   aileTanimi,
   kunyeGorunumu,
   aileDefteriAcigi,
+  GORUNMEZ_KANALLAR,
+  gorunmezKanallar,
 } from '../../src/content/koken-muhru/koken-muhru.icerik';
 
 const KOK = path.resolve(__dirname, '..', '..');
@@ -384,6 +388,41 @@ describe('HAREKET + UX sözleşmesi', () => {
     for (const y of UX_SOZLESMESI.yuzeyler) {
       expect(y.dokunus).toBeGreaterThanOrEqual(1);
       expect(y.dokunus).toBeLessThanOrEqual(2);
+    }
+  });
+});
+
+describe('Y14 GÖRÜNMEZ KANAL YAZILI', () => {
+  it('iz yazan ama rozet göstermeyen her kanal ADIYLA bildirilmiştir', () => {
+    // 🔴 NİYE BU YASA VAR: 2026-09-12'de `EARNED_QUEST` ve `EARNED_SEASON`
+    //    doğdu ve "kazanım izi bağlandı" cümlesi yazıldı. Cümle DOĞRU — iz
+    //    gerçekten yazılıyor — ama ölçüm şunu söyledi: iki kanalın ödediği HER
+    //    ŞEY mislî yığına düşüyor ve o aile mührü GÖSTERMİYOR. Yani oyuncu o
+    //    gün yeni bir rozet GÖRMEDİ. Sessiz bırakılsa, doğru bir cümle yanlış
+    //    bir zafere dönüşürdü ([[feedback_var_olmak_anlamli_degil]]).
+    expect(gorunmezKanallar().sort()).toEqual(Object.keys(GORUNMEZ_KANALLAR).sort());
+  });
+
+  it('her görünmez kanalın SEBEBİ yazılı ve kısa değil', () => {
+    for (const [kanal, sebep] of Object.entries(GORUNMEZ_KANALLAR)) {
+      expect({ kanal, uzunluk: sebep.trim().length > 60 }).toEqual({ kanal, uzunluk: true });
+    }
+  });
+
+  it('VAKUM: bildirim boş küme ile kendini doğrulayamaz', () => {
+    // Bugün ölçülen gerçek: EN AZ bir görünmez kanal VAR. Sıfıra düşerse bu
+    // ya gerçek bir iyileşmedir (rozet görünür oldu) ya da hesap bozulmuştur;
+    // ikisi de ELLE karar ister — `every([])` sessizce yeşil dönemez.
+    expect(gorunmezKanallar().length).toBeGreaterThanOrEqual(1);
+    expect(Object.keys(GORUNMEZ_KANALLAR).length).toBeGreaterThanOrEqual(1);
+  });
+
+  it('görünmez kanal, mührü GÖSTEREN bir aileye ulaşıyor olamaz', () => {
+    for (const kanal of gorunmezKanallar()) {
+      const gosteren = AILE_DEFTERI.filter(
+        a => a.muhurGosterilir && (a.kanallar as readonly string[]).includes(kanal),
+      );
+      expect({ kanal, gosterenSayisi: gosteren.length }).toEqual({ kanal, gosterenSayisi: 0 });
     }
   });
 });

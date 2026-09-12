@@ -115,6 +115,12 @@ export const AILE_DEFTERI: readonly AileTanimi[] = [
         'LFA drop havuzu relikleri DIŞLAR (`RELIK_DISLAMA`). Kimlik nesnesi rastgele düşmez.',
       EARNED_EVENT:
         'Erken oyuncu üçlüsü relik içermez (`EARLY_USER_REWARD_ITEMS`).',
+      EARNED_QUEST:
+        'Görev ödül tablosu relik ÖDEMEZ: `quest.katalogu.ts`in tüm satırları Gold + iki ' +
+        'yenileme parşömeni. Kimlik nesnesi günlük bir görevden doğmaz.',
+      EARNED_SEASON:
+        'Sezon ödül tablosu da relik ödemez (`seed-season-3.ts#items` yalnız iki parşömen). ' +
+        'RELIC ROAD tam bu boşluğu kapatmak için tasarlandı ve eşikleri ÖLÇÜM BEKLİYOR.',
     },
     muhurGosterilir: true,
     gizlemeSebebi: null,
@@ -127,7 +133,14 @@ export const AILE_DEFTERI: readonly AileTanimi[] = [
     ad: 'THE FIRST TEN THOUSAND',
     olcut: "itemCode ∈ EARLY_USER_REWARD_ITEMS ['FIRE_MASTER','KEYBOARD','REFINE_MASTER']",
     kanallar: ['EARNED_EVENT', 'EARNED_DROP', 'EARNED_RANK'],
-    ulasmayan: {},
+    ulasmayan: {
+      EARNED_QUEST:
+        'Görev tablosu bu üç kodu (FIRE_MASTER · KEYBOARD · REFINE_MASTER) vermiyor; ' +
+        'ödediği tek şey Gold ve iki yenileme parşömeni.',
+      EARNED_SEASON:
+        'Sezon kademe tablosu da bu üç kodu vermiyor. Üçlü SAYIYA bağlıdır (ilk 10.000) ve ' +
+        'sezon o sayıyı taşımaz.',
+    },
     muhurGosterilir: true,
     gizlemeSebebi: null,
     // Üç kanalın da ulaştığı TEK aile: aynı adın üç ayrı kanıtı olabilir.
@@ -142,6 +155,13 @@ export const AILE_DEFTERI: readonly AileTanimi[] = [
     kanallar: ['EARNED_DROP', 'EARNED_RANK'],
     ulasmayan: {
       EARNED_EVENT: 'Etkinlik yalnız üç kodu verir; bu aile o listede yok.',
+      EARNED_QUEST:
+        'Görev ödülü kuşanılabilir parça ÖDEMİYOR — ölçüldü: `quest.katalogu.ts`in dokuz ' +
+        'satırının tamamı Gold + sarf. Bu bir tasarım kararı değil BUGÜNKÜ TABLO; tablo ' +
+        'değişirse Y14 kırmızı yanar.',
+      EARNED_SEASON:
+        'Sezon kademesi de kuşanılabilir parça ödemiyor (`seed-season-3.ts#items`). RELIC ' +
+        'ROAD bunu değiştirecek yoldur ve eşiği yazılmadan canlıya çıkamaz.',
     },
     muhurGosterilir: true,
     gizlemeSebebi: null,
@@ -155,7 +175,17 @@ export const AILE_DEFTERI: readonly AileTanimi[] = [
     olcut: "itemCode ∈ BASIC_CONSUMABLE_CODES ['GOLD','REFINEMENT_BOOST_SCROLL','REFINEMENT_COPY_SCROLL']",
     // DB'de iz VAR (resolveBasicDrop `EARNED_DROP` yazar, rank Basic kademesi
     // `EARNED_RANK` yazar) — ama künyede GÖSTERİLMEZ. Sebep §4'te.
-    kanallar: ['EARNED_DROP', 'EARNED_RANK'],
+    //
+    // 🔴 2026-09-12 ÖLÇÜMÜ — GÖREV VE SEZON YALNIZ BURAYA DÜŞÜYOR. İz taşıma
+    //    işi bittiğinde (`acquisition` artık çağırandan geliyor) iki yeni kanal
+    //    doğdu; ikisinin de ödediği HER ŞEY bu ailenin üç kodundan biri:
+    //    `quest.katalogu.ts` dokuz satır → Gold + iki parşömen;
+    //    `seed-season-3.ts#items` → aynı iki parşömen + Gold.
+    //    ⇒ İz DB'ye YAZILIYOR ama oyuncu bugün YENİ BİR ROZET GÖRMÜYOR.
+    //      Bunu gizlemek "kazanım kanıtı geldi" diye yanlış bir zafer ilan
+    //      etmek olurdu; `GORUNMEZ_KANALLAR` onu ADIYLA yazıyor ve Y14
+    //      tablo değiştiği gün kırmızı yanar.
+    kanallar: ['EARNED_DROP', 'EARNED_RANK', 'EARNED_QUEST', 'EARNED_SEASON'],
     ulasmayan: {
       EARNED_EVENT: 'Etkinlik üçlüsü sarf içermez.',
     },
@@ -489,6 +519,40 @@ export function kunyeGorunumu(
     kaynak: muhur && kokenEtiketiGosterilir(acquisition, sourceLabel) ? sourceLabel : null,
     gizlemeSebebi: null,
   };
+}
+
+/**
+ * 🔴 GÖRÜNMEZ KANALLAR — iz YAZILIYOR ama oyuncu ROZET GÖRMÜYOR.
+ *
+ * Bir kanalın ulaştığı TEK aile mührü gizliyorsa (`muhurGosterilir: false`),
+ * o kanal veritabanında dürüst bir iz bırakır ama künyede hiçbir şey
+ * göstermez. Bu bir kusur DEĞİLDİR — mislî yığında kopya başına kanıt
+ * taşınamaz — ama SESSİZ kalırsa bir YALANA dönüşür: "kazanım izi bağlandı"
+ * cümlesi, oyuncunun ekranında bir karşılığı varmış gibi okunur.
+ *
+ * ⇒ Burada ADIYLA yazılır. Ve tablo değiştiği gün (bir görev ödülü ilk kez
+ *   kuşanılabilir bir parça ödediğinde) hesaplanan küme küçülür, bildirim
+ *   eskir ve Y14 KIRMIZI yanar — yani rozetin görünür hâle geldiği an
+ *   KARAR İSTEYEN bir ana dönüşür, fark edilmeyen bir ana değil.
+ */
+export const GORUNMEZ_KANALLAR: Readonly<Record<string, string>> = {
+  EARNED_QUEST:
+    'Görev ödülü bugün YALNIZ mislî yığına düşüyor (Gold + iki yenileme parşömeni). İz ' +
+    'DB\'ye yazılır — `kul-kaynagi` ve köken okumaları onu görür — ama künye rozet ' +
+    'BASMAZ, çünkü aynı yığın nakit paketlerinde de satılıyor.',
+  EARNED_SEASON:
+    'Sezon kademesi de yalnız mislî yığına düşüyor (aynı iki parşömen + Gold). Rozetin ' +
+    'görünür olacağı yol RELIC ROAD\'dur ve o yol eşiği yazılmadan açılamaz.',
+} as const;
+
+/** İz yazan ama hiçbir GÖSTEREN aileye ulaşmayan kanallar — HESAPLANIR. */
+export function gorunmezKanallar(): string[] {
+  return MUHUR_KANALLARI.map(k => k.kanal as string).filter(kanal => {
+    const tasiyan = AILE_DEFTERI.filter(a =>
+      (a.kanallar as readonly string[]).includes(kanal),
+    );
+    return tasiyan.length > 0 && tasiyan.every(a => !a.muhurGosterilir);
+  });
 }
 
 /**

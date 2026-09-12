@@ -7,6 +7,7 @@ import {
   getSacrificeCandidates,
   getScrollInventory,
   checkRefineMaster,
+  getProvingLedger,
 } from './refinement.service';
 import { RefineItemDto } from './refinement.schema';
 import { HttpError } from '../../core/types/error';
@@ -58,6 +59,25 @@ export const getPreviewHandler = async (req: AuthRequest, res: Response, next: N
           : undefined;
 
     const result = await getRefinementPreview(userId, userItemId, { boostCount, equalSacrifice });
+
+    res.status(200).json({ data: result });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * SINANMA DEFTERİ — oyuncunun KENDİ denemeleri.
+ *
+ * ⚠ `userId` GÖVDEDEN/QUERY'DEN DEĞİL, TOKEN'DAN. Defter bir kanıt belgesidir;
+ *   başkasının defterini okutan bir parametre, kanıtı kopyalanabilir yapardı.
+ */
+export const getProvingLedgerHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+
+    const result = await getProvingLedger(userId);
 
     res.status(200).json({ data: result });
   } catch (error) {

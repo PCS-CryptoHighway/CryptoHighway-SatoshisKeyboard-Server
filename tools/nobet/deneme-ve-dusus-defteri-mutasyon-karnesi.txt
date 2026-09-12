@@ -1,72 +1,72 @@
-THE PROVING — MUTASYON KARNESİ · 2026-09-11 10:13
+THE PROVING — MUTASYON KARNESİ · 2026-09-12 16:11
 hedef : /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri.icerik.ts
 ayna  : /Users/ustareader/Documents/CryptoHighwayIOS/ContentPacks/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri-icerik.json
 nöbet : tests/icerik/deneme-ve-dusus-defteri-nobet.test.ts  (izole DB, scripts/test-izole.sh)
 ─────────────────────────────────────────────────────────────────────
-M0        Tests:       51 passed, 51 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+M0        Tests:       52 passed, 52 total                 bekle=YESIL    sonuc=YESIL    TUTTU
           kural   : mutasyonsuz taban
           kirilan : —
-M1        Tests:       2 failed, 49 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M1        Tests:       2 failed, 50 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-1 kanalsiz icerik yok
           kirilan : YASA-1 — KANALSIZ İÇERİK YOK |
-M2        Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M2        Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-2 kanal CANLI olmali (tanim rolu)
           kirilan : YASA-2 — KANAL CANLI (VARLIK değil ROL sorgusu) |
-M3        Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M3        Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-2 bayraksizlik OLCUM (iddia degil)
           kirilan : YASA-2 — KANAL CANLI (VARLIK değil ROL sorgusu) |
-M4        Tests:       2 failed, 49 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M4        Tests:       2 failed, 50 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-3 kazanilan != satin alinan (kayit altin giyemez)
           kirilan : YASA-12 — AYNA (iOS aynası bildirimle birebir) |YASA-3 — KAZANILAN ≠ SATIN ALINAN |
-M5        Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M5        Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-3b altin giyen KAZANIM TARIFI tasir
           kirilan : YASA-3 — KAZANILAN ≠ SATIN ALINAN |
-M6        Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M6        Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-4 satilmaz · kilitlenmez · bulaniklastirilmaz
           kirilan : YASA-4 — SATILMAZ · KİLİTLENMEZ |
-M7        Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M7        Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-5 iki olcek tek ortalamaya girmez
           kirilan : YASA-5 — İKİ ÖLÇEK TEK ORTALAMAYA GİRMEZ |
-M8        Tests:       2 failed, 49 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M8        Tests:       2 failed, 50 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-6 bant binom formuluyle yeniden hesaplanir
           kirilan : YASA-12 — AYNA (iOS aynası bildirimle birebir) |YASA-6 — KÜÇÜK N YÜZDE YAZMAZ |
-M9        Tests:       2 failed, 49 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M9        Tests:       2 failed, 50 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-6b kucuk N yuzde yazmaz
           kirilan : YASA-6 — KÜÇÜK N YÜZDE YAZMAZ |
-M10       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M10       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-7 gecmis uydurulmaz
           kirilan : YASA-7 — GEÇMİŞ UYDURULMAZ |
-M11       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M11       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-8 kumar sozlugu yasak
           kirilan : YASA-8 — KUMAR SÖZLÜĞÜ YASAK |
-M12       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M12       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-9 sahte aciliyet yok
           kirilan : YASA-9 — SAHTE ACİLİYET + SAKİNLEŞTİRME YASAK |
-M13       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M13       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-10 olculmemis maliyet eklenmez
           kirilan : YASA-10 — HAREKET KAPISI (ölçülmemiş maliyet eklenmez) |
-M14       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M14       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-10b kutlama uretilmez (ceremony 0)
           kirilan : YASA-10 — HAREKET KAPISI (ölçülmemiş maliyet eklenmez) |
-M15       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M15       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-11 LFA donuk
           kirilan : YASA-11 — LFA DONUK |
-M16       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M16       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-13 bos durum CTA tasimaz
           kirilan : YASA-13 — UX |
-M17       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M17       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-14 IP alinmaz
           kirilan : YASA-14 — IP ALINMAZ |
-M18       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M18       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-12 ayna sunucuyla birebir
           kirilan : YASA-12 — AYNA (iOS aynası bildirimle birebir) |
-M19       Tests:       1 failed, 50 passed, 51 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+M19       Tests:       1 failed, 51 passed, 52 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
           kural   : YASA-12b ayna satir grameri birebir
           kirilan : YASA-12 — AYNA (iOS aynası bildirimle birebir) |
-KONTROL-1 Tests:       51 passed, 51 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+KONTROL-1 Tests:       52 passed, 52 total                 bekle=YESIL    sonuc=YESIL    TUTTU
           kural   : zararsiz gerekce metni kurali kirmaz
           kirilan : —
-KONTROL-2 Tests:       51 passed, 51 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+KONTROL-2 Tests:       52 passed, 52 total                 bekle=YESIL    sonuc=YESIL    TUTTU
           kural   : yorum icindeki yasak anahtar kurali kirmaz
           kirilan : —
 ─────────────────────────────────────────────────────────────────────

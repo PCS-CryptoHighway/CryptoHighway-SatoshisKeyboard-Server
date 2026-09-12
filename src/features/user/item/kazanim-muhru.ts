@@ -124,6 +124,35 @@ export type MuhurKanali = {
 
 export const MUHUR_KANALLARI: readonly MuhurKanali[] = [
   {
+    kanal: 'EARNED_QUEST',
+    ad: 'THE DAY CLOSED',
+    baslik: 'DAILY QUEST',
+    lore: 'The day asked three things. You finished them before it turned.',
+    loreTR: 'Gün üç şey istedi. Gün dönmeden üçünü de bitirdin.',
+    dosya: 'src/features/quest/quest.service.ts',
+    capa: "applyMutationTx(… acquisition: 'EARNED_QUEST' …) — görev ödülü tahsili",
+    bugunkuEtiket: 'Günün görevi',
+    kapi:
+      'Kapı YOK: günün üçü herkese açık ve bedelsiz. Tekrarlanabilir olması ' +
+      'izi ZAYIFLATIR (merdivenin en alt kazanılmış basamağı) ama SAHTE ' +
+      'yapmaz — her `EARNED_*`, her satın alınmış izden güçlüdür.',
+  },
+  {
+    kanal: 'EARNED_SEASON',
+    ad: 'THE LONG CLIMB',
+    baslik: 'SEASON TIER',
+    lore: 'A season is not a day. You were there for its whole length.',
+    loreTR: 'Bir sezon bir gün değildir. Uzunluğu boyunca oradaydın.',
+    dosya: 'src/features/season/season.service.ts',
+    capa: "applyMutationTx(… acquisition: 'EARNED_SEASON' …) — sezon kademesi tahsili",
+    bugunkuEtiket: 'Sezon kademesi',
+    kapi:
+      '🔴 YALNIZ ÜCRETSİZ HAT. PREMIUM hattı SATIN ALINIR ve satın alınmış bir ' +
+      'yoldan gelen parça rozet ALMAZ — yoksa zorluk satılmış olurdu. ' +
+      'Tırmanışın kendisi (HXP) iki hatta da aynıdır; rozeti veren şey ' +
+      'tırmanış değil, tırmanışın ÖDEMESİZ karşılığıdır.',
+  },
+  {
     kanal: 'EARNED_EVENT',
     ad: 'FIRST TEN THOUSAND',
     baslik: 'LIVE EVENT',

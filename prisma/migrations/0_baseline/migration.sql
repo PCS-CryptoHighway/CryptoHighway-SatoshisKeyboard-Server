@@ -4043,3 +4043,31 @@ CREATE INDEX "UserHunt_userId_idx" ON "UserHunt"("userId");
 
 ALTER TABLE "UserHunt" ADD CONSTRAINT "UserHunt_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SINANMA DEFTERİ — Quantum Reforge'un her zar atışı, ATILDIĞI AN.
+-- 🔴 ORAN ONDALIK SAKLANIR: `calcBaseChance` 99'dan 0,0748'lik adımlarla iner;
+--   tamsayıya yuvarlamak sessiz bir sayı değişimidir ve bu defterin TEK işi
+--   sayıyı DEĞİŞTİRMEDEN saklamaktır.
+-- 🔴 GERİYE DÖNÜK YAZIM YASAK: `boostItemsUsed` ve `equalLevelBonus` defter
+--   açılmadan önce hiçbir yerde tutulmuyordu, o yüzden eski denemelerin oranı
+--   geri hesaplanamaz — hesaplansa GÖSTERİLENDEN DÜŞÜK çıkardı. Defter ilk
+--   satırını açıldığı gün yazar ve açılış tarihini ekranda söyler.
+CREATE TABLE "UserReforgeAttempt" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "itemCode" TEXT NOT NULL,
+    "level" INTEGER NOT NULL,
+    "effectiveChance" DECIMAL(7,4) NOT NULL,
+    "boostItemsUsed" INTEGER NOT NULL DEFAULT 0,
+    "equalLevelBonus" BOOLEAN NOT NULL DEFAULT false,
+    "success" BOOLEAN NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "UserReforgeAttempt_pkey" PRIMARY KEY ("id")
+);
+
+CREATE INDEX "UserReforgeAttempt_userId_createdAt_idx"
+    ON "UserReforgeAttempt"("userId", "createdAt");
+
+ALTER TABLE "UserReforgeAttempt" ADD CONSTRAINT "UserReforgeAttempt_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

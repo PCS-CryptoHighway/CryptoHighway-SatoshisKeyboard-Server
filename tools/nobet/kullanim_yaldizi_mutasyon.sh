@@ -25,6 +25,8 @@ geri_al() {
 }
 
 # $1 ad · $2 beklenen yasa · $3 node ifadesi (dosyayı değiştirir)
+source "$KOK/tools/nobet/ortak-kos.sh"   # üçüncü hâl: DERLENMEDI
+
 kos() {
   local ad="$1" yasa="$2" kod="$3"
   geri_al
@@ -33,6 +35,9 @@ kos() {
   cikti="$(cd "$KOK" && npx jest tests/icerik/kullanim-yaldizi-nobet.test.ts --reporters=default 2>&1)"
   local ozet
   ozet="$(echo "$cikti" | grep -E '^Tests:' | sed 's/\x1b\[[0-9;]*m//g')"
+  # 🔴 Boş bir `Tests:` satırı bir SONUÇ değil bir KÖRLÜKTÜR — süit hiç
+  #    koşmadıysa karne onu ADIYLA yazar, sessizce boş bırakmaz.
+  [ "$(nobet_hukum "$cikti")" = "DERLENMEDI" ] && ozet="!!! DERLENMEDI / HIC KOSMADI - KANIT DEGIL !!!"
   local kirilanlar
   kirilanlar="$(echo "$cikti" | sed 's/\x1b\[[0-9;]*m//g' | grep -E '●.*›' | sed 's/.*› //' | sort -u | head -8)"
   {

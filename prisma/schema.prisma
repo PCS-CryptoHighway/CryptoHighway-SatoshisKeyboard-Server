@@ -206,7 +206,8 @@ model User {
   salutesGiven           OrderSalute[]           @relation("SaluteFrom")
   salutesReceived        OrderSalute[]           @relation("SaluteTo")
   seferler               Sefer[]
-  hunts UserHunt[]
+  hunts                  UserHunt[]
+  reforgeAttempts        UserReforgeAttempt[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -514,13 +515,13 @@ model UserHunt {
   /// BİLDİRİM ANINDAKİ mesafe. Menzil bunun %10'udur; sonradan yeniden
   /// hesaplanmaz — yoksa hedef yaklaştıkça menzil de kaçar ve haber hiç gelmez.
   /// Ölçek serbest (P1X milyarları aşar) → numeric.
-  ilkMesafe  Decimal? @db.Decimal(65, 0)
+  ilkMesafe Decimal? @db.Decimal(65, 0)
 
-  ilanTarihi DateTime?
+  ilanTarihi       DateTime?
   /// Hakkın HARCANDIĞI UTC gün (`YYYY-AA-GG`). Bedelsiz ilk bildirimde NULL.
-  hakGunu    String?
+  hakGunu          String?
   /// Ömür boyu TEK haber — bir kez true olur, geri dönmez.
-  menzilBildirildi Boolean @default(false)
+  menzilBildirildi Boolean   @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -529,6 +530,49 @@ model UserHunt {
 
   @@unique([userId, slot])
   @@index([userId])
+}
+
+/// DENEME DEFTERİ — Quantum Reforge'un her zar atışı, ATILDIĞI AN.
+///
+/// 🔴 NİYE VAR: bugüne kadar `effectiveChance` hesaplanıyor, zar atılıyor,
+///   istemciye dönüyor ve ATILIYORDU. Oyuncuya "%25 şansın var" deniyor ama
+///   hiçbir yerde "%25 dendi, 40 denemede 7 tuttu" cümlesini kuracak veri
+///   YOKTU. Bu tablo o cümlenin zeminidir.
+///
+/// 🔴 GERİYE DÖNÜK YAZIM YASAK — ve sebebi teknik değil DÜRÜSTLÜKTÜR.
+///   Bugünkü tek kalıcı iz `MemoryCoreTransaction type=REFINEMENT_COST`;
+///   `boostItemsUsed` ve `equalLevelBonus` HİÇBİR YERE yazılmıyor. Seviyeden
+///   `calcBaseChance` ile geri hesaplanan oran, scroll ya da eşit-seviye
+///   kurban kullanılmış her denemede GERÇEKTEN GÖSTERİLENDEN DÜŞÜK çıkar.
+///   Geriye dönük satır, "o an sana şu oran gösterildi" cümlesini YALAN
+///   yapardı — tam da bu defterin var oluş sebebini. Defter ilk satırını
+///   YAZICI indiği gün yazar ve bunu ekranda SÖYLER.
+model UserReforgeAttempt {
+  id     String @id @default(uuid())
+  userId String
+
+  /// Denenen parçanın kodu ve denemeden ÖNCEKİ seviyesi.
+  itemCode String
+  level    Int
+
+  /// 🔴 O AN OYUNCUYA GÖSTERİLEN SAYININ TA KENDİSİ — sonradan hesaplanmaz.
+  ///   Ondalık: `calcBaseChance` 0,0748'lik adımlarla iner. Int'e yuvarlamak
+  ///   sessiz bir sayı değişimidir ([[feedback_olcek_sessiz_yuvarlar]]) ve
+  ///   defterin tek işi sayıyı DEĞİŞTİRMEDEN saklamaktır.
+  effectiveChance Decimal @db.Decimal(7, 4)
+
+  /// Oranı yükselten iki girdi — geri hesaplamayı imkânsız kılan alanlar.
+  boostItemsUsed  Int     @default(0)
+  equalLevelBonus Boolean @default(false)
+
+  /// Zarın cevabı.
+  success Boolean
+
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
 }
 
 model UserItemEquipment {

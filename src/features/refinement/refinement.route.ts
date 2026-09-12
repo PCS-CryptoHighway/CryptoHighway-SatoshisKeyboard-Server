@@ -7,6 +7,7 @@ import {
   getSacrificeCandidatesHandler,
   getScrollInventoryHandler,
   refineMasterCheckHandler,
+  getProvingLedgerHandler,
 } from './refinement.controller';
 import { validator } from '../../core/middlewares/validator';
 import { RefineItemRequestSchema } from './refinement.schema';
@@ -33,6 +34,24 @@ const router = Router();
  */
 // Get all item blueprints (Scaling stats)
 router.get('/blueprints', getBlueprintsHandler);
+
+/**
+ * @openapi
+ * /refinement/proving:
+ *   get:
+ *     summary: Sınanma defteri — oyuncunun kendi Reforge denemeleri
+ *     tags: [Refinement]
+ *     responses:
+ *       200:
+ *         description: Deneme sayısı · gösterilen oran · yaşanan oran · bant
+ *         content:
+ *           application/json:
+ *             schema:
+ *               $ref: '#/components/schemas/DataResponse'
+ */
+// SINANMA DEFTERİ — rota DOĞUMDA atandı ([[feedback_route_at_birth.md]]).
+// Ad yüzeyin adıdır: THE PROVING.
+router.get('/proving', getProvingLedgerHandler);
 
 /**
  * @openapi

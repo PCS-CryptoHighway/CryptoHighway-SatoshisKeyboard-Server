@@ -295,13 +295,14 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
   },
   QUEST_REWARD: {
     id: 'QUEST_REWARD',
-    izYazar: 'UNKNOWN',
+    // ✅ İZ BAĞLANDI (2026-09-12). Eskiden `UNKNOWN` idi ve `izKusuru` alanı
+    //    sebebini itiraf ediyordu: geçit kazanımın cinsini bilmiyordu. Çözüm
+    //    geçide tahmin ettirmek değil BİLENİN söylemesi oldu —
+    //    `applyMutationTx` artık `acquisition` alanı taşıyor ve quest yolu
+    //    `EARNED_QUEST` geçiyor. Ön koşul kalktı; bayrak iz borcu OLMADAN
+    //    açılabilir.
+    izYazar: 'EARNED_QUEST',
     kazanimYolu: true,
-    izKusuru:
-      'Görev ödülü `applyMutationTx` GEÇİDİNDEN akıyor; o katman kazanımın ' +
-      'CİNSİNİ bilmediği için `UNKNOWN` yazıyor (economy.service.ts kendi ' +
-      'yorumunda itiraf ediyor: iz ÇAĞIRANDAN taşınmalı). Yol kazanımdır ama ' +
-      'teslimat kanıt basmaz ⇒ bayrak açılmadan ÖNCE iz bağlanmalı.',
     talep: 'BAYRAK',
     uyelik: 'VERI',
     bayrak: 'QUESTS_ENABLED',
@@ -313,11 +314,14 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
   },
   SEASON_TIER: {
     id: 'SEASON_TIER',
-    izYazar: 'UNKNOWN',
+    // ✅ İZ BAĞLANDI (2026-09-12). Kademe TIRMANILARAK kazanılır ve teslimat
+    //    artık rozetsiz gelmiyor: `season.service.ts` claim yolunda
+    //    `acquisition: 'EARNED_SEASON'` geçiyor.
+    //    ⚠ KAVŞAK HARİTASI'nın Y16 ön koşulu buydu — RELIC ROAD'un canlıya
+    //      çıkabilmesi için önce bu izin yazılması gerekiyordu. O borç KAPANDI;
+    //      kalan engel eşikler (nüfus ölçümü, karne 2026-09-12).
+    izYazar: 'EARNED_SEASON',
     kazanimYolu: true,
-    izKusuru:
-      'Sezon kademesi ödülü aynı `applyMutationTx` geçidinden akıyor → `UNKNOWN`. ' +
-      'Kademe tırmanılarak kazanılır, teslimat rozetsiz gelir.',
     talep: 'BAYRAK',
     uyelik: 'VERI',
     bayrak: 'SEASON_ENABLED',

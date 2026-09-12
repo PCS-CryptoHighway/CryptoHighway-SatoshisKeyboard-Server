@@ -46,30 +46,28 @@ geri_al() {
   cp "$YEDEK_DIR/user.item.service.ts" "$SERVIS"
 }
 
-# yama <dosya> <eski> <yeni> — birebir dize değişimi (python: regex kaçışı yok)
-yama() {
-  python3 - "$1" "$2" "$3" <<'PY'
-import sys, io
-yol, eski, yeni = sys.argv[1], sys.argv[2], sys.argv[3]
-s = io.open(yol, encoding='utf-8').read()
-if eski not in s:
-    sys.stderr.write("YAMA TUTMADI (dize yok): %s\n" % eski[:70])
-    sys.exit(3)
-io.open(yol, 'w', encoding='utf-8').write(s.replace(eski, yeni, 1))
-PY
-}
+# yama/hüküm ORTAK ALETTEN gelir — ikisi de 2026-09-12'de burada KANADI:
+# belirsiz çıpa mutasyonu yanlış yere düşürdü, koşamayan süit yeşil sayıldı.
+# Gerekçenin tamamı `tools/nobet/ortak-kos.sh` künyesinde.
+source "$KOK/tools/nobet/ortak-kos.sh"
+yama() { nobet_yama "$@"; }
 
 # kos <ad> <yasa> <beklenen RED|GREEN> <dosya> <eski> <yeni>
 kos() {
   local ad="$1" yasa="$2" beklenen="$3" dosya="$4" eski="$5" yeni="$6"
   geri_al
   if ! yama "$dosya" "$eski" "$yeni"; then
-    echo "[$ad] $yasa → YAMA TUTMADI (çapa kaymış olabilir)" | tee -a "$KARNE"
-    geri_al; return
+    echo "[$ad] $yasa → ❌ ÇIPA GEÇERSİZ (yok ya da BİRDEN FAZLA)" | tee -a "$KARNE"
+    KUSUR=$((KUSUR + 1)); geri_al; return
   fi
   local cikti gercek
   cikti="$(npx jest "$TEST" --silent 2>&1)"
-  if grep -qE "Tests:.*failed" <<<"$cikti"; then gercek="RED"; else gercek="GREEN"; fi
+  gercek="$(nobet_hukum "$cikti")"
+  # 🔴 KOŞAMAYAN SÜİT KANIT DEĞİLDİR — ne yeşil ne kırmızı, KÖR.
+  if [[ "$gercek" == "DERLENMEDI" ]]; then
+    echo "[$ad] $yasa → ❌ DERLENMEDİ / HİÇ KOŞMADI (kanıt değil)" | tee -a "$KARNE"
+    KUSUR=$((KUSUR + 1)); geri_al; return
+  fi
 
   local hangi
   hangi="$(grep -oE '● [^›]+› [^ ]+' <<<"$cikti" | head -3 | tr '\n' ';')"
@@ -81,10 +79,13 @@ kos() {
     grep -q "$yasa" <<<"$cikti" || hukum="⚠ KIRDI AMA BAŞKA YASAYI ($hangi)"
   fi
 
+  [[ "$hukum" == "✅" ]] || KUSUR=$((KUSUR + 1))
   printf '[%s] %s → %s %s\n' "$ad" "$yasa" "$gercek" "$hukum" | tee -a "$KARNE"
   [[ -n "$hangi" ]] && echo "      kırılan: $hangi" >> "$KARNE"
   geri_al
 }
+
+KUSUR=0
 
 echo "── M0 taban ──" | tee -a "$KARNE"
 m0="$(npx jest "$TEST" --silent 2>&1)"
@@ -163,6 +164,20 @@ kos "M10" "Y6" RED "$ICERIK" \
   "  loreTR: 'Teçhizat kazanıldığı saati hatırlar. O saat sonradan satın alınmaz.'," \
   "  loreTR: 'Teçhizat kazanıldığı saati hatırlar. Satın alınan kopya sahte kalır.',"
 
+# M11 · Y14 — görünmez kanal bildirimi BAYATLAR (biri sessizce düşer).
+#   Anahtarı başka bir kanala çevirmek TİP-GEÇERLİDİR ve tam da gerçek
+#   çürüme biçimidir: defter yaşar, gerçek kayar.
+kos "M11" "Y14" RED "$ICERIK" \
+  $'= {\n  EARNED_QUEST:' \
+  $'= {\n  EARNED_DROP:'
+
+# M12 · Y14 — "hiçbiri göstermiyor" kapısını "biri göstermiyor"a düşür.
+#   Tek harflik bir gevşeme: mührü GÖSTEREN bir aileye ulaşan kanal da
+#   görünmez sayılır ve hesap sessizce şişer.
+kos "M12" "Y14" RED "$ICERIK" \
+  "    return tasiyan.length > 0 && tasiyan.every(a => !a.muhurGosterilir);" \
+  "    return tasiyan.length > 0 && tasiyan.some(a => !a.muhurGosterilir);"
+
 echo "── KONTROL (yeşil kalmalı) ──" | tee -a "$KARNE"
 
 # K1 — zararsız yorum değişikliği: nöbet her dokunuşa değil, YASAYA bakar
@@ -182,8 +197,14 @@ geri_al
   echo "════════════════════════════════════════════════════════════════"
   echo "SON DURUM: kaynaklar yedekten geri alındı."
   echo "doğrulama: git diff --stat"
+  if [[ "$KUSUR" -eq 0 ]]; then
+    echo "HÜKÜM: TEMİZ — her mutasyon kendi yasasını kırdı, kontroller yeşil."
+  else
+    echo "HÜKÜM: $KUSUR KUSUR — karne bir BAŞARI belgesi değildir, oku."
+  fi
 } >> "$KARNE"
 
 echo
 echo "KARNE: $KARNE"
 cat "$KARNE"
+exit $(( KUSUR > 0 ? 1 : 0 ))

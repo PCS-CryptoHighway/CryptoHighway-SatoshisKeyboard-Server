@@ -179,8 +179,20 @@ describe('YASA-2 — KAZANILAN ve SATIN ALINAN aynı görsel dili PAYLAŞMAZ', (
 
   it('YASA-2A — çelişen kanal SEBEBİNİ yazmak zorundadır (sessiz muafiyet yok)', () => {
     const celisenler = tanimlar.filter(t => !izTutarliMi(t));
-    // Bugün ölçülen çelişki: görev · sezon · etkinlik (`applyMutationTx` → UNKNOWN).
-    expect(celisenler.map(t => t.id).sort()).toEqual(['EVENT_TRACK', 'QUEST_REWARD', 'SEASON_TIER']);
+    // ÖLÇÜLEN ÇELİŞKİ — DONMUŞ LİSTE, VE DONMASI KASITLI: bir kanal bu listeye
+    // GİRDİĞİNDE de ÇIKTIĞINDA da bu test kırılır ve yazan kişi KARAR VERMEK
+    // ZORUNDA kalır. Sessiz üçüncü yol (çelişki doğdu/kapandı, kimse görmedi)
+    // kapalıdır.
+    //
+    // 2026-09-12 · ÜÇTEN BİRE DÜŞTÜ. `QUEST_REWARD` ve `SEASON_TIER` çıktı:
+    // üçünün de sebebi AYNI tek cümleydi — `applyMutationTx` kazanımın CİNSİNİ
+    // bilmiyordu, `UNKNOWN` yazıyordu, `UNKNOWN` da rozet basmıyordu. Geçit
+    // artık `acquisition`ı ÇAĞIRANDAN taşıyor; iki çağıran da izini söylüyor.
+    // `EVENT_TRACK` kaldı çünkü onun musluğu HENÜZ YOK: `EARNED_EVENT` bugün
+    // yalnız erken-varış kohortunda yazılıyor, LiveOps ödül tablosunun kendisi
+    // hiç satır üretmiyor (F09 PARK-PROD). Yani kalan çelişki bir UNUTMA değil,
+    // ÖLÇÜLMÜŞ bir boşluktur — ve kanal bu yüzden `ACIK` değildir.
+    expect(celisenler.map(t => t.id).sort()).toEqual(['EVENT_TRACK']);
     for (const tanim of celisenler) {
       expect(tanim.talep).not.toBe('ACIK');
       expect((tanim.izKusuru ?? '').trim().length).toBeGreaterThan(20);
