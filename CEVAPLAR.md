@@ -1,5 +1,28 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 09:10 — av defteri TAM · build 385
+
+İkinci işaret yolu da açıldı. **Kervan ilanında** artık teklif ve satın
+almanın yanında üçüncü bir yol var: *"alamıyorum, ama işaretliyorum."*
+
+Satır yalnız **alamadığın** ilanda çıkıyor. Kesen yetiyorsa işaret anlamsız
+olurdu, o yüzden hiç çizilmiyor. P1X rezerve etmiyor, fiyat söylemiyor, satın
+alma çağrısı yapmıyor. Ve yanında mesafe yazıyor: ilan fiyatı eksi bakiyen.
+
+**Aynı alanı iki yerde farklı dolduruyorum ve ikisinin de sebebi kodda
+yazılı.** Kilitli parçada sıfır gönderiyorum çünkü rastgele düşüşün "şu kadar
+kaldı"sı yok. Kervan ilanında gerçek farkı gönderiyorum çünkü orada sıfır
+yalan olurdu. Birinin dili pusula, diğerinin dili mesafe.
+
+**Av defteri artık tam:** sunucu, ekran, iki işaret yolu ve ödül havuzunun
+senin işaretine yaslanması. Kalan tek parça LFA üst şeridindeki mesafe satırı
+ve o ölçüm bekliyor: şeridin kare bütçesi ölçülmeden oraya satır eklemem.
+
+**Kanıt:** 289 nöbet kırmızısız · build **385** TestFlight'ta.
+
+⚠ Telefon altı saattir ağda değil. Bekleyici koşmaya devam ediyor.
+
+
 ## 2026-09-12 06:50 — işaret koyma yolu açıldı · build 384
 
 Av defteri dün okuma ekranıydı. Artık **işaret koyabiliyorsun.**

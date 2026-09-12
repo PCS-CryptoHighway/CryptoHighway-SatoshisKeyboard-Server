@@ -32,6 +32,39 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 09:10 · **AV DEFTERİ TAM · build 385**)
+
+İkinci DECLARE yolu indi: kervan ilan sayfasının alt şeridinde, teklif ve
+BUY'un üstünde. Hat artık uçtan uca canlı.
+
+| parça | yer |
+|---|---|
+| model + üç uç | `src/features/hunt/*` (prod'da) |
+| teslim kablosu | `grantRewardItem` → `kategoriyeDaralt` |
+| ekran | Profile › THE HUNT (`.huntLedger`) |
+| DECLARE ① | Envanter › kilitli parça menüsü, ÜÇÜNCÜ satır |
+| DECLARE ② | Kervan ilan sayfası alt şeridi, ÜÇÜNCÜ yol |
+
+**ÜÇ SINIR (kervan satırı):** CTA DEĞİL (BUY tek birincil eylem kalır, satır
+köprü grameriyle) · YALNIZ ULAŞILAMAYANA (kese yetiyorsa çizilmez) · YALNIZ
+P1X (gerçek para hiçbir hedefin ölçüsü olamaz).
+
+**AYNI ALAN İKİ YERDE FARKLI DOLUYOR — hüküm 21.21 gereği ikisi de yazılı:**
+relic'te `ilkMesafe: "0"` (rastgele düşüşün kalanı yok; sunucu 0'da menzil
+haberini YAPISAL olarak üretmez) · kervanda gerçek fark (ilan fiyatı − bakiye;
+orada 0 yalan olurdu).
+
+**SONRAKİ ADIM — kalan iki sunucu kalemi:** `kavsak-haritasi`
+(`UserSeasonRoute` + tahsil anında yol çözümü) · `dusus-defteri` (kalıcı
+Reforge deneme tablosu).
+**Engeli ÖLÇÜM:** `kul-rafi` (prod LFA drop telemetrisi sıfır) · av defterinin
+LFA üst şeridi (şeridin kare bütçesi ölçülmedi).
+
+⚠ **Telefon ~6 saattir ağda değil** (üç bekleyici, 160 tur, hepsinde
+`unavailable`). Build 385 TestFlight'ta; dördüncü bekleyici koşuyor.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 06:50 · **İŞARET KOYMA YOLU AÇIK · build 384**)
 
 Envanterdeki kilitli parçanın menüsünde üçüncü satır: MARK IT →
