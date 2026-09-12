@@ -430,12 +430,16 @@ describe('GÜN DEFTERİ NÖBETİ', () => {
       expect(govde).toContain(SESSIZ_KAYIP.kalip);
     });
 
-    it('defter KAYBOLANI adıyla yazar', () => {
-      expect(metinBul('kota-doldu').enMetin).toContain(SESSIZ_KAYIP.kaybolan);
+    // Cümle 2026-09-12'de İKİYE ayrıldı: DUYURU (hangi satır doldu) ve
+    // TESELLİ (ne kaybolmadı). Sebep: teselli yarısı YALNIZ HXP kotaları
+    // için doğrudur; `gun.zincir` günlük görev zinciridir ve onun dolmasında
+    // "yalnız HXP bekler" demek yalan olurdu.
+    it('defter KAYBOLANI adıyla yazar (teselli cümlesi)', () => {
+      expect(metinBul('kota-doldu-hxp').enMetin).toContain(SESSIZ_KAYIP.kaybolan);
     });
 
     it('defter ETKİLENMEYENLERİN HEPSİNİ adıyla yazar (EN ve TR)', () => {
-      const metin = metinBul('kota-doldu');
+      const metin = metinBul('kota-doldu-hxp');
       expect(metin.trMetin).not.toBeNull();
       const eksik: string[] = [];
       for (const ad of SESSIZ_KAYIP.etkilenmeyenler) {
@@ -444,6 +448,24 @@ describe('GÜN DEFTERİ NÖBETİ', () => {
       }
       expect(eksik).toEqual([]);
       expect(SESSIZ_KAYIP.etkilenmeyenler.length).toBe(3);
+    });
+
+    // 🔴 SABİT SAYI YASAĞI — bu yasa BİR KUSURDAN DOĞDU (2026-09-12).
+    //   Duyuru cümlesi metriğin ADINI ("OMEGATSU") ve sayılarını ("50 of 50")
+    //   GÖVDESİNDE taşıyordu, ama basılma koşulu "HERHANGİ bir kota doldu"
+    //   idi. Simülatör karesinde dolan satır `Daily login 1/1`di ve ekran
+    //   iki satır yukarıdaki KENDİ sayısını (`Omegatsu complete 0/50`)
+    //   yalanlıyordu. Sabit sayı taşıyan bir cümle, koşulu değiştiği an yalan
+    //   olur; bu yüzden satır da sayı da DIŞARIDAN gelir.
+    it('duyuru cümlesi SABİT metrik/sayı taşımaz — satırı ve sayıyı dışarıdan alır', () => {
+      const duyuru = metinBul('kota-doldu');
+      for (const [dil, metin] of [['EN', duyuru.enMetin], ['TR', duyuru.trMetin as string]]) {
+        expect(`${dil}:${metin}`).toContain('%1$@');
+        expect(`${dil}:${metin}`).toContain('%2$d');
+        expect(`${dil}:${metin}`).toContain('%3$d');
+        const govde = metin.replace(/%[123]\$[@d]/g, '');
+        expect(`${dil} gövdesinde rakam: ${govde}`).not.toMatch(/\d/);
+      }
     });
 
     it('tavan OLAY sayar, PUAN değil — ve ×2 tavanı DEĞİŞTİRMEZ (kodla)', () => {

@@ -795,14 +795,33 @@ export const METINLER: readonly IcerikParcasi[] = [
     token: 'brandGold',
     yuzey: 'Profile › Day Ledger › PERMANENT',
   },
+  // 🔴 2026-09-12 — BU CÜMLE SABİTKEN EKRAN KENDİ SAYISINI YALANLIYORDU.
+  //   Metriğin adı ve sayıları ELLE yazılıydı ("OMEGATSU … 50 of 50") ama
+  //   basılma koşulu "HERHANGİ bir kota doldu" idi. Simülatör karesinde
+  //   dolan satır `Daily login 1/1`di ve cümle iki satır yukarıdaki
+  //   `Omegatsu complete 0/50` satırıyla ÇELİŞİYORDU.
+  //   ⇒ Cümle artık BİÇİMLİDİR: dolan satırı ADIYLA anar, KENDİ sayılarını
+  //     taşır. Sabit sayı taşıyan bir cümle, koşulu değiştiği an yalan olur.
   {
     kimlik: 'kota-doldu',
+    enMetin: 'FULL FOR TODAY — %1$@, %2$d of %3$d.',
+    trMetin: 'BUGÜN DOLDU — %1$@, %2$d/%3$d.',
+    kanal: 'HIGHWAY_PASS',
+    gorselDil: 'KAZANIM',
+    token: 'brandGold',
+    yuzey: 'Profile › Day Ledger › DAY',
+  },
+  // TESELLİ AYRI CÜMLEDİR ÇÜNKÜ KAPSAMI DARDIR: "yalnız HXP bekler" yalnız
+  // HXP kotaları için doğrudur. `gun.zincir` (Chain today) bir HXP kotası
+  // değil günlük görev zinciridir; onun dolmasında bu cümle basılmaz.
+  {
+    kimlik: 'kota-doldu-hxp',
     enMetin:
-      'OMEGATSU IS FULL FOR TODAY — 50 of 50. Your taps keep counting: score, P1X and drop are ' +
-      'untouched. Only HXP waits for the next day, which opens at 00:00 UTC.',
+      'Your runs still count: score, P1X and drop are untouched. Only HXP waits for the ' +
+      'next day, which opens at 00:00 UTC.',
     trMetin:
-      'OMEGATSU BUGÜN DOLDU — 50/50. Vuruşların sayılmaya devam ediyor: score, P1X ve drop ' +
-      'etkilenmiyor. Yalnız HXP sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.',
+      'Koşuların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP ' +
+      'sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.',
     kanal: 'HIGHWAY_PASS',
     gorselDil: 'KAZANIM',
     token: 'brandGold',
