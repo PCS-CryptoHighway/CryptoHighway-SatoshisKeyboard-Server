@@ -32,6 +32,57 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-12 21:00 · 🔴 **SİMÜLATÖRDE GÖRDÜM — altı kusur**)
+
+Reader: *"testflighta atmadan devam et yerelde simülatörde gör sorunları.
+acı çek ve güçlen."* Ekranı AÇTIM. **Altı kusur çıktı ve altısı da nöbetlerden
+geçmişti.**
+
+### 21.46 · GÖRMEDEN YAZILAN KOD KENDİ KUSURUNU GÖREMEZ
+
+| # | kusur | nöbet neden görmedi |
+|---|---|---|
+| ① | **BAŞLIK YOK** — `.pageTitle` itilen okuma yüzeylerinde render EDİLMİYOR | ölçüm KARDEŞ DOSYADA yazılıydı; okumadım |
+| ② | ekran kendini anlatmıyordu (gövdenin tamamı `if let okuma` içinde) | nöbet metnin VARLIĞINI ölçer, GÖRÜNÜRLÜĞÜNÜ değil |
+| ③ | düşüş bandı okumaya bağlıydı — bağımsız iki ölçek tek arızada susuyordu | yapısal bağ, metinde görünmez |
+| ④ | aynı mantra İKİ KEZ basılıyordu | tekrar bir "eksik" değil, sayaç yakalamaz |
+| ⑤ | 🔴 **ekran VAR OLUŞ SEBEBİNİ göstermiyordu** — satırda eşik ve kapanış YOK | dize ZATEN doğruydu; ben okumadan kendi satırımı kurmuşum |
+| ⑥ | 🔴 **HAM DB KODU EKRANDA**: `season_2 · Interchange 1` (KAZANIM DOLABI) | hiçbir nöbet OKUNABİLİRLİK ölçmüyor |
+
+⚠ ⑤ düzeltilirken ikinci bir ders çıktı: ilk denememde **dört yuvanın dördü
+  de kaymıştı** (`threshold` kapanışı, `closed at` yüzdeyi gösteriyordu) ve
+  kare **MAKUL görünüyordu** çünkü sayılar birbirine yakındı. En tehlikeli
+  yanlış, doğru duran yanlıştır.
+
+### 21.47 · NÖBETİN KENDİSİ İKİ KEZ YANILDI
+
+| yasa | yanılgı | düzeltme |
+|---|---|---|
+| **Y5 satılmaz** | KOD ADLARINI oyuncu metni sandı (`closePrice` · `fiyat`) ve kendi ekranımı yaktı | yalnız OYUNCU METNİ taranıyor · sözlük TEKLİF ŞEKLİNE indi · `%1$@` belirteçleri sökülüyor · para işareti ancak SAYIYA bitişikse fiyat |
+| **Y1 ulaşılabilir** | DEBUG rotasını oyuncu yolu saydı — probe eklenince M1 mutasyonu kaçtı | `case "…":` satırları çağıran SAYILMIYOR |
+
+🔴 İkincisi özellikle önemli: **probe rotasını eklediğim an yasa körleşmişti.**
+Oyuncu girişi sökülse bile nöbet yeşil kalacaktı. Bir nöbeti kendi kolaylık
+kısayolun kör edebilir.
+
+### 21.48 · SUNUCU UCU CANLIDA YOK — 404
+
+Kare `Resource not found` gösteriyor: `GET /refinement/proving` **prod'a
+deploy edilmedi.** Kod commit'li ve kapı yeşil; canlıda YOK.
+⇒ *Kod canlıda ≠ canlıda çalıştı.* Deneme yarısı bu yüzden boş; düşüş yarısı
+  ÇALIŞIYOR (19 gerçek likidasyon satırı ekranda).
+
+### ⟶ SIRADAKİ
+
+1. Sunucu deploy'u (uç canlıya) — deneme yarısı ancak ondan sonra görünür.
+2. Kalan ekranları tek tek simülatörde aç: `sicil` · `recordhall` · `dayledger`
+   daha görülmedi.
+3. TestFlight BEKLEMEDE (Reader kararı + Apple kotası).
+
+Kanıt kareleri: `karne/probe/proving.png` · `karne/probe/dolap.png`
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-12 20:00 · **DEFTER TAMAMLANDI — düşüş yarısı da indi**)
 
 ### 21.43 · DÜŞÜŞ YARISI EKRANDA

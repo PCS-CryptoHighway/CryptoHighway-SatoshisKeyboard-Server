@@ -1,5 +1,37 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-12 21:00 — simülatörde açtım: ALTI kusur, altısı da nöbetlerden geçmişti
+
+Dediğini yaptım: TestFlight'a atmadım, ekranı kendim açtım. Sonuç acıydı ve
+öğretici.
+
+**Altı kusur:**
+1. **Başlık yoktu.** Ekranın adı hiç görünmüyordu. Üstelik bu ölçüm kardeş
+   dosyada yazılıydı, okumadan aynı hatayı yapmışım.
+2. **Ekran kendini anlatmıyordu.** Veri gelmeyince kapkara bir boşluk.
+3. **Düşüş listesi, deneme listesine bağlıydı.** Biri arızalanınca ikisi de
+   susuyordu, oysa kaynakları ayrı.
+4. Aynı cümle iki kez basılıyordu.
+5. 🔴 **Ekran var oluş sebebini göstermiyordu.** "Sana şu seviye gösterildi,
+   şu oldu" diyecekti; satırda ne gösterilen seviye vardı ne kapanış.
+6. 🔴 **Ham veritabanı kodu oyuncunun ekranındaydı**: Kazanım Dolabı'nda
+   `season_2` yazıyordu. Artık `SEASON 2`.
+
+**Beşincisini düzeltirken ikinci bir ders çıktı:** ilk denememde dört alanın
+dördü de yanlış yere düşmüştü ve ekran **makul görünüyordu**, çünkü sayılar
+birbirine yakındı. En tehlikeli yanlış, doğru duran yanlıştır.
+
+**Nöbetin kendisi de iki kez yanıldı.** Biri kod adlarını oyuncu metni sanıp
+benim ekranımı haksız yaktı. Öteki daha ciddi: test kısayolunu oyuncu yolu
+sayıyordu, yani **kendi kolaylığım nöbeti kör etmişti**. İkisini de düzelttim.
+
+**Ve bir şey daha:** ekran "Resource not found" diyor. Sunucu ucu **canlıya
+deploy edilmemiş**. Kod yazılı, kapı yeşil, ama canlıda yok. Deneme yarısı bu
+yüzden boş; düşüş yarısı çalışıyor ve on dokuz gerçek likidasyonu gösteriyor.
+
+Kareler: `karne/probe/proving.png` ve `karne/probe/dolap.png`.
+
+
 ## 2026-09-12 20:00 — defter TAMAMLANDI · bir nöbet yanlış yere bakıyormuş
 
 **Düşüş yarısı da indi.** Defterin adı "deneme ve düşüş" idi; deneme satırları
