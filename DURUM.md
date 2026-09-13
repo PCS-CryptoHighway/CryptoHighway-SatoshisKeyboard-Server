@@ -469,6 +469,78 @@ aksanı ↔ varlık rengi. Ve muafiyetin genel affa dönüşmediği **mutasyonla
 sınandı** (`muafiyet-genisletildi` → marka tokenlerine yayılınca sayı düşüyor
 ve araç bunu SÖYLÜYOR). **7/7 mutasyon · kontrol yeşil · M0 yeşil.**
 
+### 🔴 21.159 · ÖLÇÜM ARACI ÜÇÜNCÜ KEZ REDDEDİLDİ — VE TAM ZAMANINDA
+
+`highwaypass`e **üç kanon dışı maviyi düzeltmeye** gidiyordum. Kaynağı
+okudum:
+
+```swift
+gradientColors: [Color.tierPremium, Color.brandBlue]
+```
+
+**İkisi de kanon.** O üç mavi elle yazılmış değildi — iki kanon rengi
+arasındaki **gradyanın ara adımlarıydı**. Kanonun açıkladığı bir renk kanon
+dışı sayılamaz. *Ölçmeseydim, doğru olan bir şeyi "düzeltmiş" olacaktım.*
+
+🔴 **VE İLK DÜZELTMEM DE YANLIŞTI — KENDİ YAZDIĞIM KURALLA YAKALANDI.**
+"İki kanon token'ı arasındaki HER segment kabul" yazdım ve **G2 sıfıra
+düştü**. Aritmetik acımasız: 34 token → 561 çift, o segmentlerin ağı renk
+uzayının neredeyse tamamını kaplıyor; `#35E0FF` gibi ELLE yazılmış bir hex
+bile rastgele bir çiftin üstüne düşüyordu. Aracın kendi yorumunda
+*"sıfıra düşerse yasa süs olur ve öyle raporlanır"* yazıyordu — düştü, ve
+süs olmasına izin vermek yerine **kabul yolu kaynağa bağlandı**: artık
+yalnız kodun GERÇEKTEN bildirdiği token çiftleri kabul ediliyor
+(`Color.swift` taranmıyor, 716 Swift dosyasındaki renk listeleri taranıyor).
+
+⚠ Kör noktası da yazılı: yerel değişkenle kurulan gradyanlar
+(`[accent, Color.brandGold]`) çözülemez ve ara renkleri kanon dışı sayılır.
+**Bu taraf hatası kasıtlı** — aracın şüpheci kalması, sessizce aklamasından
+iyidir.
+
+### 🟢 21.160 · SON KANON DIŞI RENK: KUSUR TABLODA DEĞİL, TABLONUN EKSİKLİĞİNDEYDİ
+
+Geriye tek gerçek kanon dışı renk kaldı: `#35E0FF` —
+`SetCompletionHost.accent`, **TEMPEST** kimliğinin rengi. Yanında
+`D9A441` (BUSHIDO) ve `E0562B` (TETSU).
+
+Bunlar sürüklenme DEĞİL: kazanılan kimliğin rengi, kasıtlı ve anlamlı bir
+aile. Kusur tabloda değil **tablonun eksikliğindeydi** — üçü kanona alındı
+(`setBushido` · `setTempest` · `setTetsu`), renkleri DEĞİŞMEDİ.
+
+⚠ **VE AYNI DOSYADA İKİNCİ BİR KUSUR ÇIKTI:** `accent` ve `accentHex` aynı
+üç değeri **elle iki kez** tutuyordu ve dosyanın kendi yorumu itiraf
+ediyordu: *"accent Color'ı ile senkron tutulmalı"*. **Senkronu yorum
+tutmaz.** İkisi de artık aynı sabitten okuyor; ayrışma yapısal olarak
+imkânsız.
+
+### 📉 MANDAL 40 → 6 · MUTASYON 8/8 · KONTROL YEŞİL
+
+| | |
+|---|---|
+| G1 renk ailesi tavanı | **4** ihlal |
+| G2 kanon dışı renk | **0** |
+| G3 yabancı aksan | **2** |
+
+⚠ **KOŞUCUNUN GÖZLENEBİLİRLİK KAPISI BİR ÇÜRÜMÜŞ ÇIPA YAKALADI** — yasayı
+genişletince mutasyonun aradığı metin kayboldu ve mutasyon dosyayı HİÇ
+değiştirmedi. Kapı olmasaydı bu "nöbet kaçırdı" diye değil, sessizce
+"mutasyon geçti" diye okunurdu. *Gözlenemeyen mutasyon kanıt değildir*
+(21.131) artık bir yorum değil bir KOD.
+
+### ⟶ KALAN 6 İHLAL — HEPSİ ADRESLİ
+
+| kare | ne |
+|---|---|
+| `highwaypass` ×2 | **7 renk ailesi** — deponun en kopuk ekranı. İçinde **ÜÇ AYRI SARI**: `brandAmber` + `brandGold` + `kervanAltini`, hepsi aynı ekranda |
+| `achievements` | 6 aile |
+| `vip` | 5 aile |
+
+🔴 **VE ÜÇ SARININ HİKÂYESİ BİR G4 BULGUSU:** oyun bu ayrımı ZATEN kurmuş —
+`KazanimDolabiCekirdegi:134` `kervanAltini` için *"SATIN ALINABİLİR tarafın
+sarısı"* diyor, `brandGold` ise kazanılana ayrılmış. Ama Highway Pass ikisini
+**de** ve üstüne `brandAmber`i basıyor. Yani kural var, uygulaması yok.
+Nöbet muaf etmiyor — çözülene kadar göstermeye devam edecek.
+
 ### ⟶ SIRADAKİ ADIM — G-serisi inşası, en ağırdan
 1. ~~Üst şerit~~ **✅ 21.156** · 2. ~~Ayarlar banner'ı~~ **✅ 21.157**
 3. **`highwaypass`** — kalan en kirli yüzey: 6 renk ailesi + 3 kanon dışı

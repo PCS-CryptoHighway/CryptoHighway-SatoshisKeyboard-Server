@@ -1,5 +1,95 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 — "RENK BİLE TUTMUYOR" — haklıydın, ve gözüm o tarafa hiç bakmamış
+
+Sen equip ekranına bakıp *"burada authenticity görüyor musun"* diye
+sordun. Dürüst cevap: **hayır, görmüyorum.** Ve daha kötüsü, ben o ekrandan
+"temiz" diye geçmiştim.
+
+Sebebini buldum. Bugüne kadar kurduğum yedi ölçünün **yedisi de VERİYİ**
+ölçüyor: sahte satır var mı, bir hata sessizce yutuluyor mu, makine kodu
+ekrana sızmış mı. Hepsi doğru. Ve **hiçbiri** sen ekrana bakınca hissettiğin
+şeyi ölçmüyor. Oyuncu "bu oyun kendini biliyor mu" sorusunun cevabını
+renkten, ritimden, kartların dilinden alır — veriden değil.
+
+Renk bir örnekti, dedin. Aynı mantıkla **on açı** çıkardım: renk sayısı ·
+rengin ANLAMI (sarı hem para hem tuş olamaz) · ekranda tek birincil tuş ·
+kart dili · yazı kuralı · boşluk ritmi · kırpılma · ekranlar arası
+süreklilik...
+
+### Ölçmek için alet yoktu, yazdım
+
+Bilgisayarda görüntü okuyan kütüphane kurulu değil. Kendim yazdım: kareyi
+piksel piksel açıp **hangi renkleri kullandığını** sayıyor ve o renklerin
+oyunun kendi renk tablosundan gelip gelmediğine bakıyor.
+
+**73 kare · başlangıçta 40 ihlal · şimdi 6.**
+
+### En ağırı PARAYDA çıktı
+
+Aynı hesabın aynı iki sayısı **dört ekranda dört ayrı şekilde** çiziliyordu:
+
+- Ayarlar'da P1X bakiyesi **puntosu yarıya düşmüş** ve üstüne kırpılmış
+- Başarımlar'da **başlık** kırpılmış (`ACHIEVEME…`)
+- Kuşanım ve Envanter'de **gün işareti** hiç yok
+
+Yani üst şerit taşıyabileceğinden fazlasını taşıyordu ve **kimin
+öleceğini rastgelelik seçiyordu.** Bir ekranda paran, ötekinde oyunun tezi.
+
+Düzelttim: **para hanesi artık hiçbir koşulda daralmıyor**, ve sığmayan
+parça küçülmüyor — yazılı bir sırayla **düşüyor**. Dört ekranda da sayılar
+tam ve aynı, başlıklar tam.
+
+⚠ İlk düzeltmem eksikti: parayı kurtardım ama "çevrimiçi" göstergesini üç
+ekranda birden sildim. Bir kusuru düzeltirken başka bir sinyali öldürmek de
+kusurdur — araya bir **nokta** koydum, soket durumu duruyor.
+
+### Ayarlar'daki gökkuşağı şerit gitti
+
+O "Upgrade" bandı tek başına **deponun en kirli iki karesini** üretiyordu.
+Ve dosya **üç kez yamalanmış**: yazı okunmuyor → yazıyı koyulaştır; tuş
+sıkışıyor → sabitleştir; tuş **hesapların %92'sinde görünmüyor** → renge dal
+koy. Üçü de belirtiydi. Kök tek satırdı: dört renkli açık bir gradyan,
+koyu bir oyunun ortasında.
+
+Rengi ben seçmedim, **ölçtüm**: turkuaz 73 karenin 33'ünde var ve senin
+mağazanın da birincil rengi. Banner artık oyunun kendi kart dilinde.
+
+⚠ Dürüst takas: gökkuşağı gözü daha çok çekiyordu ve bu bir para yüzeyi.
+Tuş hâlâ ekrandaki en parlak şey — kaybolan sadece zemin.
+
+### Ölçüm beni üç kez durdurdu, ikisi kendi hatam
+
+- Highway Pass'in üç "yanlış" mavisini düzeltmeye gidiyordum: kaynağa
+  baktım, **ikisi de doğru renk**, o üçü aradaki geçişti. Ölçmeseydim doğru
+  olan bir şeyi bozacaktım.
+- Sonra aracı fazla gevşettim ve **sıfır ihlal** verdi. Aracın kendi notunda
+  *"sıfıra düşerse süs olur"* yazıyordu — düştü, ve süs olmasına izin
+  vermek yerine daralttım.
+- Son olarak kendi temizliğim kendi nöbetimi kırdı. Nöbet sessizce
+  geçmedi, bağırdı.
+
+### Bir de beklemediğim bir şey çıktı
+
+Kimlik renklerini (BUSHIDO/TEMPEST/TETSU) tabloya ekleyince, **yıllardır
+orada duran bir nöbet aynı gün 15 tane elle kopyalanmış renk buldu** — sekiz
+dosyada. Göremiyordu çünkü kopya kontrolü tabloya bakıyor ve tablo eksikti.
+Hepsi tek kaynağa bağlandı. **Renkler değişmedi**, sadece bir yerde duruyor.
+
+### Sırada ne var
+
+Kalan 6 ihlalin hepsi adresli. En kötüsü **Highway Pass**: tek ekranda
+**yedi renk ailesi** ve içinde **üç ayrı sarı**. İlginç olan şu — oyun bu
+ayrımı zaten kurmuş: kodda `kervanAltini` için *"satın alınabilir tarafın
+sarısı"*, `brandGold` için *"yalnız kazanılana"* yazıyor. Kural var,
+uygulaması yok. Nöbet onu göstermeye devam edecek.
+
+Ve renkle çözülmeyen bir borç yazdım: Ayarlar'daki hediye kutusu hâlâ
+3B emoji tarzı bir görsel, oyunun düz piksel-art diline yabancı. Bu bir
+renk değil bir **varlık** işi; sanat uydurmadım, borcu yazdım.
+
+---
+
 ## 2026-09-15 15:00 — DÖRT KATMAN DA BİTTİ: yöntem · tespit · plan · inşa
 
 Durmadım. "22 sessiz nokta"yı çözdüm, planı yazdım, inşaya başladım.
