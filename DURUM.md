@@ -92,9 +92,41 @@ verdiği gibi — yüzeyi **gördü** ve dördüncü parçayı istedi.
 | Kanıt Rafı'nda kapalı kapıya LFA düğmesi | **Kasıtlı ve doğru.** Kod yazıyor: *".olay'ın kendi kapısı yok — açık olan hatta yollanır"*; `.olay` için `kayitKapisi = .yok` |
 | Terminal fiyat satırındaki `· sim` | Depo kanonu (`pro.hud.upnlSim` emsali) — kusur değil |
 
+### 21.147 · TURUN İKİNCİ YARISI — cüzdan · av defteri · kanıt rafı TEMİZ
+
+Dört kare daha okundu. **Yeni kusur yok** — ve iki ekranda ölçüm,
+aradığım kusurun **zaten aynı yöntemle bulunup kapatıldığını** gösterdi:
+
+| ekran | şüphem | ölçüm |
+|---|---|---|
+| **Cüzdan** | parçalar bütünü aşıyor mu? | `%90 + %10` **birebir** tutuyor. Ve dosyanın kendi yorumu: aynı kusur **2026-09-13'te `karne/probe/wallet.png` ile bulunmuş** ve `Double` yerine "biri hesaplanır, öteki KALANDIR" yapısıyla kapatılmış |
+| **Cüzdan** | `ReaderSignals + CryptoMarket + Item` üç toplam mı? | Hayır — `Item` bir **koleksiyon sayacı**, para değil; kodda ZERO LAW notuyla yazılı |
+| **Av Defteri** | `STREAK MARK` rozeti `EARNED` ama seri 1 gün | İki AYRI seri: üst bar `signalProgress.currentStreak`, slot ise görev/LFA serisi (`STREAK_LEVEL_2`). Çelişki yok |
+| **Av Defteri** | kilitli slotta `EARNED` rozeti | **Zaten kapatılmış** — `karne/probe/hunt.png` ile bulunmuş; rozet artık yalnız `s.acik` iken basılıyor |
+| **Kanıt Rafı** | kapalı kapıya LFA düğmesi | Kasıtlı: *".olay'ın kendi kapısı yok — açık olan hatta yollanır"* |
+
+🔴 **YÖNTEMİN KENDİ SİCİLİ:** bu turda "bulacağım" sandığım iki kusurun
+İKİSİ DE geçmiş turlarda **aynı probe kareleriyle** bulunup kapatılmış.
+Yani ekran turu bir sefere mahsus bir tarama değil, **işleyen bir hat**.
+
+---
+
+## ⟶ EKRAN TURU KARNESİ (Katman 1 · adım 3)
+
+| | sayı |
+|---|---|
+| okunan kare | **11** (terminal · store · gold · lfa · sicil · rift · wallet · hunt · leaderboard · dolap · packs) |
+| 🔴 bulunan kusur | **3** — hepsi kapatıldı, hepsi kare kanıtlı |
+| ✅ aklanan şüphe | **6** — hepsi ölçüldü, hiçbiri yayınlanmadı |
+| aletlerin görebileceği | **0/3** — üçü de yalnız ÇİZİLMİŞ karede görünür |
+
+**Turun tek cümlelik dersi:** metin nöbetleri *yazılanı* ölçer; kare
+*görüneni* ölçer. Kırpılma, gramer uyumu ve boş kalan bir bölüm
+yazıda kusursuz görünür.
+
 ### ⟶ SIRADAKİ ADIM
-Ekran turu devam (kalan probe rotaları) + 22 sessiz düşüş dalının
-sınıflandırması.
+22 sessiz düşüş dalının sınıflandırması (14 altyapı + 8 okunmayan kanal),
+sonra Katman 2 (plan) ve Katman 3 (inşa).
 
 ---
 
