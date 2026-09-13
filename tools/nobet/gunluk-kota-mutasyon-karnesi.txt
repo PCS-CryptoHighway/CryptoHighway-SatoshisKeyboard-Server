@@ -1,0 +1,38 @@
+GÜNLÜK KOTA GÖRÜNÜRLÜĞÜ — MUTASYON KARNESİ · 2026-09-13 11:12
+hedef : /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/features/season/season.service.ts   (CANLI EKONOMİ KODU)
+nöbet : tests/season/gunluk-kota-gorunurlugu.test.ts  (izole DB, scripts/test-izole.sh)
+─────────────────────────────────────────────────────────────────────
+M0        Tests:       13 passed, 13 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : mutasyonsuz taban
+          kirilan : —
+M1        Tests:       3 failed, 10 passed, 13 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-1 kota tablosu XP_CONFIG'ten TURETILIR
+          kirilan : ● YASA-1 — TEK KAYNAK: kota tablosu XP_CONFIG tablosundan TÜRETİLİR |● YASA-2 — CANLI SAYAÇ: `used` gerçekten bugünü sayar |● YASA-5 — 2× YALANI TAŞINMAZ |
+M2        Tests:       1 failed, 12 passed, 13 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-1b ekonomi degerleri AYNI
+          kirilan : ● YASA-1 — TEK KAYNAK: kota tablosu XP_CONFIG tablosundan TÜRETİLİR |
+M3        Tests:       6 failed, 7 passed, 13 total        bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2 used gercekten BUGUNU sayar
+          kirilan : ● YASA-2 — CANLI SAYAÇ: `used` gerçekten bugünü sayar |● YASA-3 — DOLDU SÖYLENİR: sessiz kayıp artık ÖLÇÜLEBİLİR |● YASA-4 — KIRPMA REMAINING'İ GİZLEMEZ |● YASA-7 — GÜN SINIRI: dünkü emek bugünün kotasını yemez |
+M4        Tests:       1 failed, 12 passed, 13 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-4 kirpma remaining'i gizlemez (negatif ASLA)
+          kirilan : ● YASA-4 — KIRPMA REMAINING'İ GİZLEMEZ |
+M5        Tests:       1 failed, 12 passed, 13 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-3 dolu kotada tick 0 HXP oder
+          kirilan : ● YASA-3 — DOLDU SÖYLENİR: sessiz kayıp artık ÖLÇÜLEBİLİR |
+M6        Tests:       1 failed, 12 passed, 13 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-5 2x yalani tasinmaz (xp fiilen odeneni soyler)
+          kirilan : ● YASA-5 — 2× YALANI TAŞINMAZ |
+M7        Tests:       1 failed, 12 passed, 13 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-4b remaining negatif olamaz
+          kirilan : ● YASA-4 — KIRPMA REMAINING'İ GİZLEMEZ |
+K1        Tests:       13 passed, 13 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: yorum yasayi kirmaz
+          kirilan : —
+K2        Tests:       13 passed, 13 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: bosluk yasayi kirmaz
+          kirilan : —
+─────────────────────────────────────────────────────────────────────
+TUTTU   : 10
+KACIRDI : 0
+ESLESMEDI: 0
