@@ -857,6 +857,35 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+### 🔒 21.174 · TİPOGRAFİ ALFABESİ MANDALA BAĞLANDI — DÖRT YASA
+
+`tipografi_alfabesi_guard` (311. nöbet):
+
+| yasa | ne | taban |
+|---|---|---|
+| T1 | yeni punto doğmaz | **41** |
+| T2 | yeni ağırlık doğmaz | **9** |
+| T3 | ölçeklenmemiş punto artmaz | **99** (101 idi — G7 düzeltmesi ikisini kapattı) |
+| T4 | marka sesi korunur (düz `.system` METİN) | **5** |
+
+🔴 **T4'ÜN AYRIMI TAŞIYICI:** İKON boyutu bu sayıya **girmez** — o bir font
+değil bir ÖLÇÜdür. Ölçüldü: 389'un **381'i ikon**. Ayırmasaydım yasa her
+ikonu "marka sesi ihlali" sayardı ve sayı **48 kat** şişerdi.
+
+✅ **VE HÜKÜM 21.173 ARACIN İÇİNE KOD OLARAK GİRDİ:** `.system(...)` argümanı
+artık **parantez dengesi sayılarak** alınıyor, ve bir mutasyon bunu sınıyor
+(`parantez-dengesi-bozuk`). Yani bugün beni yanıltan hata, yarın nöbeti
+yanıltamaz.
+
+**Mutasyon 7/7 · kontrol yeşil · 311 nöbet yeşil.**
+
+⚠ **KALAN ÖLÇÜLMÜŞ BORÇ — mandala bağlanmadı, aracın ÇIKTISINDA yazılı:**
+20 ayrı `tracking` değeri · büyük-harf/cümle düzeni hiç ölçülmedi ·
+41 puntonun **17'si kuyrukta** (6,5 · 7,5 · 10,5 · 11,5 · 42 · 50 · 56 ·
+72 · 84 · 120 …).
+**Kuyruğu kör kör yuvarlamak YAPILMADI** — kap dilinde tam bu yanlıştı
+(21.172: *nadirlik sürüklenme değildir*).
+
 ### 📉 HAM SAYI DÖRDÜNCÜ KEZ ÇÖKTÜ
 
 | eksen | ham | sınıflandırılmış |
