@@ -1,5 +1,24 @@
 # HÜKÜM DEFTERİ — The Reader'ın kendi cümleleri
 
+## 21.137 · ÖLÜ EKRAN SİLİNMEZ — DİRİLTİLİR (2026-09-15)
+
+> **Reader, birebir:** *"Ölü ekranları dirilt. Silmek şuan yasak."*
+
+Kodda duran ama gezinme grafiğinde olmayan hiçbir ekran **SİLİNMEZ**;
+ya diriltilir ya olduğu yerde bekler. **Silme önerisi bile kapsam dışıdır.**
+
+Bu, mevcut *"Dönüştür, Silme"* yasasının ölü EKRANLARA uzanan hâlidir.
+
+⚠ **DİRİLİŞ BEDELİ DEĞİŞMEDİ:** ekran canlanmadan ÖNCE o ekranın borçları
+kapanır (sahte veri · ölü tuş · sessiz düşüş). Nöbetler ulaşılabilirliği
+ayrıca ölçüyor; borçlu bir ekran diriltilirse KIRMIZI yanar.
+
+**Kapsam (2026-09-15 ölçümü):**
+`CryptoHighwayHome` (15 sahte satır + 2 ölü tuş) · `MineRift` (6 ölü tuş) ·
+`ProView` · `ProSearchView` · `LFAModeSelectionView` (üçü kayıtsız, önce ölçüm).
+
+---
+
 > **Kural:** kullanıcı bir hüküm/geri bildirim verdiği **AN** buraya işlenir.
 > Cümleler **BİREBİR** yazılır — parafraz yasak; parafraz, hükmü benim
 > anladığım hâle çevirir ve bir sonraki tur o çeviriyi kaynak sanar.
