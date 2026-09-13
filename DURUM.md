@@ -766,6 +766,66 @@ Sınır aracın çıktısında, ölçülmüş örneğiyle birlikte yazılı.
 **Kalan 6 ihlalin karnesi:** 1'i ölçüm sınırı (yukarıdaki), 5'i G1 sorusu
 (kademe-zengin ekranlar). **Canlı görsel sürüklenme: 0.**
 
+### 📐 21.171 · KAP DİLİ ÖLÇÜLDÜ — ALFABENİN 21 HARFİ VAR
+
+G-serisinin ikinci ekseni. Ölçüm:
+
+```
+664 `cornerRadius` · 21 AYRI DEĞER
+12(172) 14(109) 16(101) 8(76) 10(70) 4(28) 6(21) 20(17) 18(17)
+24(13) 2(12) 100(7) 1(5) 3(4) 13(2) 32(2) 34(2) 40(2) 9(2) 28(1) 5(1)
+
+kanonik `cardStyle` çağrısı: 44   ·   elle çizilen: 664   (%6)
+206 dosyanın 129'u TEK yarıçap kullanıyor
+```
+
+⇒ **Kopukluk çoğunlukla dosya İÇİNDE değil, dosyalar ARASINDA.** Aynı işi
+yapan kartlar bir ekranda 12, ötekinde 14, üçüncüde 16.
+
+### 🔴 21.172 · KUYRUĞU KÖR KÖR YUVARLAMAK YANLIŞ OLURDU
+
+"Az kullanılan değer = sürüklenme" diye 8 kuyruk değerini (3·5·9·13·28·32·
+34·40, toplam 14 kullanım) en yakın ağır komşuya yuvarlayacaktım. **Tek tek
+okudum ve çoğu DOĞRU çıktı:**
+
+| yer | değer | hüküm |
+|---|---|---|
+| `OrderHubView` per-capita çubuğu | 3 | **DOĞRU** — 6pt çubuğun tam kapsül yarıçapı (h/2) |
+| `LFABadgeSection` boş yuva | 3 | **DOĞRU** — 11pt karenin oranlı yuvarlaması |
+| `LongShortSheet` sayfa kenarı | 32 · 40 | büyük kap büyük yarıçap ister |
+| `DoctrineSegmentedControl` | 13 (×2) | aynı şeklin dolgusu + kenarı |
+
+⚠ **VE 16 KULLANIMIN ÇOĞU ÇİFT:** aynı şeklin dolgusu ve kenarı iki kez
+sayılıyor. Gerçek KARAR sayısı yarısı kadar. *Ham sayı yanıltır* — bu
+oturumda dördüncü kez.
+
+🔴 **AMA BİR GERÇEK KUSUR ÇIKTI:** `Probabilities` çubuğunda **oluk 3,
+dolgu 6**. Dolgu oluğun İÇİNDE oturur; iki farklı yuvarlama, dolgunun
+köşelerinin oluktan taşması demektir. Oluk dolguya eşitlendi.
+**Kap dilinin en küçük birimi bile kendi içinde tutarlı olmalı.**
+
+### 🔧 `kap_dili_guard` — mandal 21 · mutasyon 5/5
+
+K1 yeni değer doğmaz · K2 kuyruk adlandırılır · K3 ölçeklenmemiş yarıçap
+sayılır (48). Vakum: kanonik reçete yoksa · çıpa görünmezse · hiç isabet
+yoksa araç DÜŞER.
+
+⚠ **VE BİR MUTASYON BEKLENTİM YİNE YANLIŞTI, NÖBET DAHA İYİSİNİ YAPTI:**
+deseni kırınca "sayı düşer, mandal gevşer" bekliyordum; gerçekte ÇIPA da
+aynı desenle yazılı olduğu için görünmez oldu ve **V3 ateşlendi**. Mandalın
+sessizce gevşemesinden iyi: körelmiş araç yeşil dönemedi.
+
+⚠ **KÖR NOKTA YAZILI:** bu nöbet YARIÇAPI sayar; **dolgu ve zemin
+ölçülmez**. Kap dilinin üç ayağı var, araç birini tutuyor. Ve bir yarıçapın
+DOĞRU olduğunu söylemez — yalnız alfabenin kaç harfi olduğunu sayar.
+
+### ⟶ READER KARARI BEKLEYEN TEK KALEM
+**21 harf 8'e indirilsin mi?** Baş beşli (12·14·16·8·10 = 528 kullanım)
+aynı işi yapıyor ve bir ÖLÇEK değil bir TORTU. Ama 664 sahaya dokunmak
+görsel bir karardır ve ben yalnız ~20 kareyi doğrulayabilirim; kör bir
+süpürme, doğrulayamadığım tasarımları bozar. **Sayılar yukarıda, karar
+sende.** Mandal bu arada büyümeyi engelliyor.
+
 ### ⟶ SIRADAKİ ADIM
 1. **Performans adresi** — cihazda Release + `YayinIzi` kurulu. Okuma bir
    sonraki oyun oturumunun OTOMATİK örneklerinden gelecek; Reader'a ölçüm
