@@ -857,6 +857,37 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+### ✅ 21.175 · G5 (TEK BİRİNCİL EYLEM) — AKLAMA, VE ÖLÇÜM BEŞİNCİ KEZ KENDİNİ DÜZELTTİ
+
+Dolu-aksan zeminli tuş sayıldı: **54 tuş · 41 dosya**.
+
+| dosya başına birincil tuş | sayı |
+|---|---|
+| **1** | **30 dosya** ✅ |
+| 2 | 9 |
+| 3 | 2 |
+
+🔴 **VE İLK SAYIM 8'Dİ.** Sebep `Button { eylem } label: { görünüm }`
+yazımı: ben yalnız **eylem** bloğunu tarıyordum, tuşun DOLU ZEMİNİ ikinci
+blokta. Yani 54'ün 46'sını görmüyordum.
+**Bu, 21.173'ün süslü-parantez ikizi** — aynı hata, başka parantez.
+
+**11 "çok tuşlu" dosya okundu:**
+
+| yer | hüküm |
+|---|---|
+| `FootingSerit` (3) | **AKLANDI** — bir ŞERİT: her slot kendi kapısını taşır (liste satırı), üstelik biri ayrı bir sayfada |
+| `GradientButton` (2) | bileşenin KENDİ tanımı |
+| `HighwayPassView` (2) | **GERÇEK** — satın alma bandı + "Claim All"; ikisi de tam genişlik dolu |
+
+⇒ **G5'te tek gerçek vaka `highwaypass`** ve o zaten Reader'a bırakılmıştı
+(kazanılanı mı satın almayı mı öne çıkaracağımız bir GELİR kararıdır,
+benim zevkim değil).
+
+⚠ Ve `FootingSerit`in altın kapsülleri için hüküm vermedim: depoda zaten
+`altin_yasasi_guard` var ve **yeşil**. Var olan bir yasayı kendi zevkimle
+ezmem.
+
 ### 🔒 21.174 · TİPOGRAFİ ALFABESİ MANDALA BAĞLANDI — DÖRT YASA
 
 `tipografi_alfabesi_guard` (311. nöbet):
