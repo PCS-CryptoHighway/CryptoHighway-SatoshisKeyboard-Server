@@ -1,5 +1,47 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 11:30 — AÇTIĞIM KAPIYI KAPATTIM: o ekran zaten vardı
+
+Sabah "Pro Grafik ekranını açtım" dedim. **Yanlıştı ve geri aldım.**
+
+Ekran turuna başlarken rota tablosunu okudum ve gördüm ki **Pro sekmesi
+zaten alt çubukta duruyor** — üstelik açtığım ekranın çok daha zengin
+hâliyle: aynı fiyat kartı ve grafik, ARTI işlem paneli, açık pozisyonlar,
+emirler, kimlik şeridi ve daha fazlası.
+
+Yani açtığım kapı seni, zaten sahip olduğun bir ekranın **fakir kopyasına**
+götürüyordu. Kapıyı kapattım.
+
+### Neyi yanlış sordum
+
+"Bu ekrana giden yol var mı?" diye sordum. Cevap hayırdı ve bunu
+"öyleyse diriltilmeli" diye okudum. **Sormam gereken ikinci soru vardı:
+bu işi başka kim yapıyor?**
+
+İlginç olan şu: bu soruyu diğer iki ekran için sormuştum (HighwayStores
+ve MineRift) ve tam da bu yüzden onları diriltmemiştim. Pro'da sormadım,
+çünkü dosya kendi başına eksiksiz ve düzgün görünüyordu.
+**Eksiksizlik, tek olmanın kanıtı değil.**
+
+### Kuralı nöbete çevirmeye çalıştım, ölçüm izin vermedi
+
+Aynı hatayı bir daha yapmamak için bir nöbet yazdım: "ölü ekranın
+parçaları canlı bir ekranın parçalarıyla örtüşüyor mu?" Ölçtüm —
+**her eşikte 60-80 aday** çıkardı ve gerçek vaka onların arasında
+kayboldu. Ayırt etmeyen bir nöbet süstür; sildim.
+
+Onun yerine kuralı, **dirilişin zaten kırmızı yandığı yere** yazdım:
+bir ölü ekran canlandığında nöbet artık üç soruyu ekrana basıyor.
+Sınadım, gerçekten basıyor.
+
+### Yaptığım iyileştirmeler duruyor
+
+O ekranın grafiği artık oyunun kendi motorunu kullanıyor, veri gelmezse
+söylüyor, çift istek atmıyor. Dosya silinmedi — bir gün gerekirse
+borçsuz doğacak.
+
+---
+
 ## 2026-09-15 10:30 — OYUNDA ARTIK HİÇ SAHTE VERİ YOK
 
 Eski bir ekranda oyunun tek uydurma listesi duruyordu: alt alta on beş kez

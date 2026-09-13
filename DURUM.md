@@ -32,6 +32,69 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 11:30 · 🔴 **GERİ ALMA — dirilttiğim şey bir İKİZMİŞ**)
+
+### 21.142 · PRO KAPISI GERİ ALINDI — benim hatam, adıyla
+
+`ProView`i "ölü yüzey" diye diriltip yan menüye kapı açtım (21.138).
+Sonra **ekran turuna başlarken probe rota tablosunu okurken** gördüm ki:
+
+> **PRO SEKMESİ ZATEN CANLI** — `MainTabView` `showProTab = true`,
+> kök görünüm `CryptoView`, **996 satır**.
+
+Ve `ProView` onun **küçük bir kopyası**:
+
+| | içerik |
+|---|---|
+| `ProView` | HeaderView · ProCoinCard · TimeSelect · grafik · footer |
+| `CryptoView` | AYNILARI + ProActionPanel + pozisyon/emir listeleri + ReforgeTrialBridgeLine + KeyNetworkSerit + MarketProvenanceLine + coachmark + odak odası |
+
+⇒ **Açtığım kapı oyuncuyu, zaten sahip olduğu bir ekranın DAHA FAKİR
+hâline götürüyordu.** Kapı kapatıldı: menü satırı · `Screen.pro` ·
+`pushPro()` · görünüm eşlemesi · `menu.pro` (EN+TR) geri alındı;
+`ProView` ölü yüzey kütüğüne geri yazıldı.
+
+🔴 **EKSİK SORU:** *"bu ekran çağrılıyor mu?"* diye sordum ve HAYIR
+cevabını diriliş gerekçesi saydım. Sorulması gereken **İKİNCİ** soru
+şuydu: **BU İŞİ BAŞKA KİM YAPIYOR?**
+`CryptoHighwayHome` ve `MineRift` için bu soruyu sormuştum — orada
+"canlı karşılığı var" diyip diriltmedim. `ProView`de SORMADIM, çünkü
+dosya kendi başına eksiksiz ve dürüst görünüyordu.
+**Eksiksizlik, tekliğin kanıtı değildir.**
+
+🟢 Üç borç ödendi ve ÖYLE KALIYOR (dosya bir gün gerekirse borçsuz doğsun):
+yerli grafik · üç hâlli grafik · tek fetch sahibi. **Silinmiyor** (21.137).
+
+### 21.143 · KURAL NÖBETE DÖNÜŞTÜRÜLMEYE ÇALIŞILDI — ÖLÇÜM REDDETTİ
+
+Hatırlamaya bırakılan kural ikinci kez aynı hatayı üretir; bu yüzden
+"ikiz avcısı" bir nöbet yazdım: ölü yüzeyin bileşen kümesi canlı birinin
+alt kümesi/örtüşümü mü?
+
+**Ölçüm aleti çürüttü:**
+
+| eşik | aday |
+|---|---|
+| ≥4 bileşen, %60–100 örtüşme | 78–83 |
+| ≥6 bileşen | 66–69 |
+| ≥8 bileşen | 60–62 |
+
+Gerçek vaka `ProView ↔ CryptoView` **%62** — onlarca başka çiftin
+ALTINDA, gürültünün içinde. **Ayırt etmeyen alet süstür**; yazılmadı,
+silindi. (Ve bu, bu oturumda ölçümün bir ALETİ reddettiği ilk sefer:
+şimdiye kadar hep bir İDDİAYI reddetmişti.)
+
+⇒ Kural bunun yerine **dirilişin kırmızı yandığı tek yere** kondu:
+`olu_yuzey_muhur_guard`ın `CANLANDI` dalı artık üç soruluk **DİRİLİŞ
+KONTROL LİSTESİ**ni basıyor (① başka kim yapıyor · ② borçlar ödendi mi ·
+③ kimliği gerçek bir değere mi dayanıyor). Canlandırma taklit edilip
+çıktının GERÇEKTEN bastığı sınandı.
+
+### ⟶ SIRADAKİ ADIM
+Ekran turu (probe kareleri) ve 22 sessiz düşüş dalının sınıflandırması.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 09:30 · 🟢 **DİRİLİŞ TURU — PRO CANLI**)
 
 Reader hükmü **21.137**: *"Ölü ekranları dirilt. Silmek şuan yasak."*
@@ -126,7 +189,7 @@ tuşa his eklemek onu CANLI hissettirir. `olu_tus_guard` ikisini sayıyor.
 
 | ekran | durum | engel |
 |---|---|---|
-| `ProView` | ✅ **DİRİLDİ** | — (yan menü → Pro Grafik) |
+| `ProView` | ❌ **GERİ ALINDI** (21.142) | dirilttim, sonra ölçtüm: PRO sekmesi zaten canlı (`CryptoView`), bu onun FAKİR kopyası |
 | `ProSearchView` | 🔶 bekliyor | kimliği `selectedTerminalTab`a bağlı; o alanın **yazıcısı yok**, `TerminalTabs` hiç kullanılmıyor → üç yüzünden ikisi asla görünmez |
 | `LFAModeSelectionView` | 🔶 bekliyor | **tek seçenekli** "mod seçimi"; LFA donuk, ikinci mod yok. Diriltmek LFA'nın önüne fazladan bir dokunuş ve seçeneksiz bir seçim ekranı koyardı |
 | `CryptoHighwayHome` | 🔶 bekliyor | canlı karşılığı VAR (Terminal kervanı + `SelectPairSheet` aynı `PairData`yı çiziyor) → **ikinci bir mağaza yüzeyi** olurdu |
