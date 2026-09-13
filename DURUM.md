@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 13:00 · ㉝-㉟ **PARA ŞERİDİ** — çip "-" diyordu, bakiye kırpılıyordu)
+
+Tur `settings` · `myorders` · `chat` ile sürdü. Üç kusur daha; ilki sessiz
+bir **para yolu** kaybı.
+
+### 21.85 · ㉝ 🔴 GOLD ÇİPİ "-" DİYORDU — OYUNCUNUN BİR MİLYONU VAR
+
+`karne/probe/myorders.png`, tek karede iki sayı:
+
+```
+üst şerit   GOLD   -
+gövde       Gold   1,045,368
+```
+
+**Sebep — SAYFA SINIRI.** İstemci envanterin **ilk sayfasını** (100 satır)
+çekip GOLD'u **içinde arıyordu.** Sayfa `createdAt DESC` sıralı ve GOLD her
+hesabın **en eski** satırlarından biri ⇒ 100'den çok satırı olan **her**
+oyuncuda GOLD ilk sayfada YOK.
+
+⚠ **BU BİR SAYI KUSURU DEĞİL PARA YOLU KUSURU.** Çip aynı zamanda MONEY IN
+  çapası: düşük-Gold kapsülü (`< 10`) ve mağaza yolu ona bağlı. `goldItem`
+  boşken o kapı **DAİMA kapalı** ⇒ envanteri büyük oyuncuda düşük-Gold
+  çapası **hiç ateşlenmiyordu.** "Kimse tıklamadı" ile "kod hiç koşmadı"
+  aynı şekle sahipti.
+
+**Sunucuda DEĞİŞİKLİK YOK:** filtre (`?query=item.itemCode==GOLD`) zaten
+vardı; eksik olan tek şey **sormaktı.**
+Kanıt: `tests/item/gold-cipi-nobeti.test.ts` **5/5** — G1 kusuru kanıtlıyor
+(130 satır → ilk 100'de GOLD yok), G2/G3/G4 çözümü, G5 vakum.
+
+### 21.86 · ㉞ KIRPILAN BAKİYE, KISALTILAN BAKİYEDEN KÖTÜDÜR
+
+Şerit `4,067,990,958…` yazıyordu. **Kırpma yalnız gizlemez, BÜYÜKLÜK
+HAKKINDA YANILTIR:** baştaki haneler durduğu için 4 katrilyon, 4 milyar gibi
+okunur. Kısaltma (`4.07q`) mertebeyi söyler; kırpma siler.
+
+Kısaltma bu depoda **mühürlü olarak yasak** (v5 §7b.2 / BLOKE-7 muafiyeti
+SİLDİ: *"bakiye — stat pill, HEADER ÇİPİ, her yer — daima tam"*). Yani tek
+yasal çözüm hücreyi **sayıya göre büyütmekti**: sabit 40pt → `minWidth`.
+Kısa değerlerde ritim birebir korunur.
+
+### 21.87 · ㉟ SOHBET TEPEYE YAPIŞIYORDU
+
+Üç mesajlık sohbette satırlar en üstte, yazma şeridiyle arasında **yarım
+ekran boşluk** (`karne/probe/chat.png`).
+
+⚠ **Kural o dosyada ZATEN yazılıydı** — "yeni mesaj gelince en alta;
+  sohbetin doğal yönü". Ama kaydırma, içerik ekrandan **kısayken**
+  kaydıracak bir şey bulamaz: kural yalnız **uzun** sohbette uygulanıyordu.
+  Açılış hizası ayrı bir karardır ve ayrıca yazılır.
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `subscriptionStatus` · `showcase` · `userstats` ·
+   `notifications` (+ alt kareler).
+2. AÇIK: terminalde kalem adı kırpılıyor ("Refinement Copy Scro…") ve
+   DŌJŌ rayı alt şeridin altında kalıyor. Ölçülmedi.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 11:15 · ㉚-㉜ **AYNI KUSUR YEDİ YERDE** + araç körlüğü)
 
 Dün "düzeldi" dediğim kusur bir tane değil YEDİ tanesiymiş; ikisi de sadece

@@ -1,5 +1,40 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 13:00 — üst şerit senin paranı göstermiyordu
+
+Terminal ekranını açtım. Tek karede iki sayı vardı:
+
+    üst şerit    GOLD   -
+    ekranın içi  Gold   1,045,368
+
+Bir milyon Gold'un var ve her ekranın tepesinde duran şerit "yok" diyordu.
+
+**Sebebi:** uygulama Gold'u sormuyordu, **arıyordu.** Envanterinin ilk 100
+satırını çekip içinde Gold'a bakıyordu. O liste en yeniden eskiye sıralı ve
+Gold herkesin en eski satırlarından biri. Yani envanteri 100 kalemi geçen
+**herkes** için şerit "-" gösteriyordu.
+
+**Ve bu sadece bir sayı değildi.** O çip aynı zamanda mağaza yoluna bağlı:
+Gold'un azaldığında "Gold al" uyarısı oradan doğuyor. Çip boşken o uyarı
+**hiç** çıkmıyordu — yani en çok oynayan oyuncularda para kapısı sessizce
+kapalıydı. Sunucuda bir şey değiştirmedim; doğru soruyu sormak yetti.
+İzole bir test veritabanında hem kusuru hem çözümü kanıtladım (5/5).
+
+**İkincisi: P1X bakiyen kırpılıyordu.** Şerit `4,067,990,958…` yazıyordu.
+Kırpma en kötü seçenektir çünkü yalnız saklamaz, **büyüklük hakkında
+yanıltır** — baştaki haneler durduğu için 4 katrilyon, 4 milyar gibi okunur.
+Kısaltmak ("4,07q") bu oyunda mühürlü bir kararla yasak. Geriye tek dürüst
+yol kalıyordu: hücreyi sayıya göre büyütmek. Artık 21 hane de tam görünüyor.
+
+**Üçüncüsü: sohbet.** Üç mesaj ekranın tepesine yapışıyor, altında yarım
+ekran boşluk kalıyordu. Şimdi mesajlar yazma şeridinin hemen üstünde —
+sohbetin doğal yönü.
+
+İlginç olan şu: bu üç kusurun **ikisinde kural zaten kodun içinde yazılıydı.**
+Sohbet dosyası "sohbetin doğal yönü aşağıdır" diyor, bakiye dosyası "asla
+gizlenmez" diyor. Yazılı olması uygulandığı anlamına gelmiyor.
+
+
 ## 2026-09-13 11:15 — dün "düzeldi" dediğim şey yedi yerde duruyormuş
 
 Aktivite ekranını açtım. Üstte **DAY ONE** yazıyordu, hemen altındaki büyük
