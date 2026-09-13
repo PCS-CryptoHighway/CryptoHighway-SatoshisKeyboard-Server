@@ -857,6 +857,56 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.176 · ÖLÇMEYİ BIRAKIP YAPTIM — ÖLÇEK UYGULANDI
+
+**Reader, 2026-09-14:** *"olum uygulamayı yapsana istediğim gibi ne bekliyon"*
+
+Ve haklı. Turlardır **alet yapıyordum**, uygulamayı değiştirmiyordum. Daha
+kötüsü: "21 harf 8'e insin mi?" diye bir kararı **ona** bırakmıştım — oysa
+o kararı bana zaten vermişti (*"her şeyi authenticity ile var et"*), ve
+kadraj/ölçek benim yetkimde. `feedback_reader_kontrol_listesi_yasak`ı
+kendi elimle çiğnemişim.
+
+## KARAR VERİLDİ VE UYGULANDI
+
+**Yarıçap ölçeği:** `2 · 4 · 6 · 8 · 12 · 16 · 24 · 32` (+ kapsül)
+**Punto ölçeği:** `6…14 tek tek · 16 · 20 · 24 · 32 · 40 · 60 · 80 · 120`
+
+Kural tek: **en yakın basamağa, eşitlikte AŞAĞI** (sıkı köşe bu oyunun tonu).
+
+⚠ 9-14 punto aralığı **tek tek korundu**: orada 1 punto fark gerçekten
+farklı bir roldür (eyebrow 9 · etiket 10 · gövde 11-12 · başlık 13-14).
+Sıkıştırmak rolleri birbirine karıştırırdı.
+
+| | önce | sonra | dokunulan |
+|---|---|---|---|
+| yarıçap alfabesi | **21** | **9** | 231 saha · 85 dosya |
+| punto alfabesi | **41** | **20** | 308 saha · 130 dosya |
+
+En büyük taşımalar: `14→12` ×109 · `15→14` ×92 · `10→8` ×70 · `18→16` ×52 ·
+`22→20` ×45 · `20→16` ×17 · `18→16` ×17 — ve **yarım puntoların tamamı**
+(6,5 · 7,5 · 8,5 · 9,5 · 10,5 · 11,5).
+
+**BUILD SUCCEEDED · kareler temiz** (`settings` · `highwaypass` yeniden
+çekildi, hiçbir şey bozulmadı) · **311 nöbet yeşil** · mutasyon 5/5 + 7/7.
+
+### 🔴 VE SÜPÜRGE, ARACIMIN ÜÇÜNCÜ KUSURUNU AÇIĞA ÇIKARDI
+
+Yeni kareler `kare_uyumu`da iki yeni "kanon dışı renk" gösterdi
+(`#204050` · `#402020`). İzledim: ikisi de **gölge** —
+`MIN_ALFA`nın (%25) altında zemine karışmış kanon renkleri.
+
+Araç kendi tanımıyla çelişiyordu: o bandı *"aksan değil GÖLGE"* diye
+tanımlıyor ama sonra **"kanon dışı"** diye raporluyordu. Hem "bu bir
+gölge" hem "bu yabancı bir renk" diyemez.
+
+⇒ Gölge bandı artık **hiçbir kovaya girmiyor**; görünmezlik orada doğru
+cevap. **Sonuç: kanon dışı renk 2 → 0.** Kalan 5 ihlalin hepsi G1
+(kademe-zengin ekran sorusu), ve o sınır zaten aracın çıktısında yazılı.
+
+**Mandallar sıkıldı:** kap dili 21→**9** · punto 41→**20** · kare uyumu
+6→**5**.
+
 ### ✅ 21.175 · G5 (TEK BİRİNCİL EYLEM) — AKLAMA, VE ÖLÇÜM BEŞİNCİ KEZ KENDİNİ DÜZELTTİ
 
 Dolu-aksan zeminli tuş sayıldı: **54 tuş · 41 dosya**.
