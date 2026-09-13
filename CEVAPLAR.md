@@ -1,5 +1,50 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 17:00 — sebebi aradım, önce aletin kendisi bozuk çıktı
+
+"Önce ölç, sonra dokun" dedin. Ölçmeye başladım ve ilk gördüğüm şey şu oldu:
+**ölçüm aleti sebebi söylediğini sanıyordu ama söylemiyordu.**
+
+Oyun her 30 saniyede bir telefondan rapor yolluyor ve o raporda "takılma
+nerede oldu" diye bir alan var. Kodun kendi notu şöyle: *"bu alan olmadan
+ölçüm bir alarm olur, adres olmaz."*
+
+Alanı okudum. İçinde **"tab.main"** yazıyordu — yani ekranın adı. Zaten
+bildiğimiz şey. Alan doluydu ama hiçbir bilgi taşımıyordu.
+
+### Üstelik ilk şüphem de zayıfladı
+
+Canlı fiyat akışını suçluyordum. İki pencereyi karşılaştırdım:
+
+- Açılışta: 54 fiyat güncellemesi, takılma **33.6**
+- Ortada: 56 fiyat güncellemesi, takılma **72.6**
+
+Fiyat güncellemesi neredeyse **aynı**, takılma **iki katı**. Yani sayı benim
+tahminimi desteklemiyor. "Suçlu fiyat akışı" şu an bir TAHMİN ve öyle
+yazdım — kanıt değil.
+
+### Ne yaptım
+
+Aleti keskinleştirdim. Artık takılma olduğu **anda** soruyor: *"az önce bir
+fiyat güncellemesi geldi mi?"* Cevap evetse takılmayı "fiyat" kutusuna,
+hayırsa "diğer" kutusuna yazıyor.
+
+İki kutu dolduğunda soru kendiliğinden cevaplanacak: fiyat kutusu ağır
+basıyorsa suçlu belli, basmıyorsa başka yere bakacağız. **Tahminle
+dokunmayacağım.**
+
+Yeni alet telefonda, Release olarak kurulu, ölçüm açık, örnekler birikiyor.
+
+### İkinci isteğin için engel de ölçüldü
+
+"Diğer ekranları da ölç" dedin. Şu an ölçüm yalnız ana ekranı gördü çünkü
+uygulamayı komutla gezdiremiyorum: gezdirme özelliği yalnız geliştirme
+sürümünde var, ölçümün geçerli olması için ise yayın sürümü gerekiyor.
+
+Ama projede bir **UI testi hedefi** var — o, telefondaki yayın sürümünü
+gerçekten gezdirebilir. Sıradaki iş bu.
+
+
 ## 2026-09-14 15:00 — efektler için ölçüm yapıldı ve sonuç "şimdi değil" dedi
 
 Dört harekete onay verdin. Onları eklemeden önce bir kural var:

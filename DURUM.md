@@ -32,6 +32,69 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 17:00 · 🔴 **"ADRES" ALANI BİR TOTOLOJİYDİ**)
+
+Reader iki şey seçti: *"Sebebi bul — önce ölç, sonra dokun"* + *"Diğer
+ekranları da ölç"*. İlkine başladım ve alete baktım.
+
+### 21.120 · ÖLÇÜM ALANI ÖLÇÜYOR GİBİ GÖRÜNÜP BİLİNENİ DÖNDÜRÜYORDU
+
+`FPSCounterHUD`ın kendi iddiası şuydu:
+
+> *"Hitch'in NEREDE olduğunu söyleyen tek alan. Bu olmadan ölçüm bir alarm,
+> ama bir adres değildir."*
+
+**Alan bir adres DEĞİLDİ.** Anahtar yalnız `suAnkiEkran`dı — yani `ekran`
+alanının birebir kopyası. Prod okuması bunu somut gösterdi:
+
+```
+hnA = "tab.main"      ekran = "tab.main"
+```
+
+⇒ Vakum yasasının telemetri kılığı: **ölçüyor gibi görünüp bilineni
+  döndüren bir alan.** Sıfır bulgu değil, sıfır BİLGİ.
+
+### 🔴 VE ELDEKİ VERİ PriceStore HİPOTEZİNİ ZAYIFLATIYOR
+
+| faz | yayın / 30 sn | hitch |
+|---|---|---|
+| acilis | 54 | **33.6** |
+| orta | 56 | **72.6** |
+
+Yayın neredeyse **aynı**, takılma **iki katı**. Pencere toplamı hipotezi ne
+doğrular ne çürütür — çünkü **takılma bir ANDA olur**, pencere toplamı o anı
+gösteremez. *"Kaynak PriceStore"* şimdilik bir TAHMİNDİR ve öyle yazılıyor.
+
+### ⟶ KURULAN: HİPOTEZİ SINAYAN ADRES
+
+· `PriceStore.sonYayinAt` — son yayının ANI (`CACurrentMediaTime`, yayın
+  ÜRETMEZ)
+· HUD takılma **karesinde** sorar: son yayın 20 ms içinde mi geldi?
+  → `tab.main·fiyat` : `tab.main·diger`
+· Eşik bir kare (8.3 ms) değil **iki kare payı** — yayın→çizim aynı kareye
+  düşmeyebilir.
+
+⇒ Soru artık tahminle değil **SAYIYLA** cevaplanacak: iki kova dolduğunda
+  oran kendisi söyleyecek.
+
+⚠ **HENÜZ CEVAP YOK.** Bu tur ALETİ keskinleştirdi, hükmü vermedi. Release
+  cihaza kuruldu, HUD açık, örnekler birikiyor.
+
+### ⟶ YENİ ARAÇ (sunucu)
+
+`scripts/perf-hitch-adresi.{sh,ts}` — prod telemetrisinden takılma
+adreslerini SALT OKUR. Totolojiyi gösteren ölçüm bununla alındı.
+Vakumu var: örnek yoksa *"adres yok"* demez, *"hiç bakamadım"* der (çıkış 1).
+
+### ⟶ HÂLÂ AÇIK: DİĞER EKRANLARI ÖLÇMEK
+
+Reader'ın ikinci seçimi. **Engel ölçüldü:** `-uiProbe` `#if DEBUG` içinde,
+Release'e derlenmiyor — yani Release'i komutla yönlendiremiyorum. Ama
+`CryptoHighwayUITests` hedefi **VAR**: cihazda Release yapılandırmasıyla
+koşan bir UI testi, sekmeleri gezip örnek ürettirebilir. Sıradaki kalem bu.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 15:00 · 🔴 **İLK GERÇEK CİHAZ TABANI ALINDI — KAPI-1 KAPALI**)
 
 Reader: *"görsel animasyon ve efektleri geliştirmeye devam et."*
