@@ -1,5 +1,30 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 22:15 — ekran turu kapandı
+
+Elli rotanın hepsini açtım. Son sekiz ekran temiz çıktı ve üçü bu turda
+yaptığım düzeltmelerin ekranda doğrulanması oldu: kervanın para rafı artık
+görünüyor, gün defteri doğru cümleyi kuruyor, sicil 139 satırı sayıyor.
+
+**Turun toplamı:** 14 kusur düzeldi, 4 yeni kapı kuruldu, 2 iddiamı geri
+çektim. Nöbet 297'den 299'a çıktı, hepsi yeşil, telefonda kurulu.
+
+**Dokunmadığım iki şey var, ikisini de ölçtüm:**
+
+Kervanda yüzen "+" düğmesi kaydırırken bir satırın fiyatını örtüyor. Kaydırınca
+açılıyor ve bu düğme tipi her uygulamada içeriğin üstünde durur. Ama bu oyunun
+kendi kuralı "fiyat asla gizlenmez" diyor. Ekranı yeniden tasarlamadan önce
+ölçmek gerekiyor, o yüzden kalemi açık bıraktım.
+
+Gün defterinde "Season track 3" paydasız. Diğer bütün satırlar "0/70" gibi
+yazarken bu tek sayı. Tavanı yoksa doğru, varsa eksik. Ölçmedim.
+
+**Ve sana bir soru:** sıralama ekranında birinci ödül olarak "APSMaster"
+yazıyor. Eşyanın veritabanındaki adı bu. Kardeşleri "Attack Master" ve
+"Ultimate Master" diye yazılmış, ikisi bitişik yazılmış. Düzeltmek canlı
+veriye yazmak demek. Onay verirsen "APS Master" ve "Omegatsu Master" yaparım.
+
+
 ## 2026-09-13 21:00 — yarım İngilizce ekranlar + kendi hatam
 
 **İki ekran yarı Türkçe yarı İngilizceydi.**

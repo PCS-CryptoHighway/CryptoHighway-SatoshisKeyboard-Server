@@ -32,6 +32,52 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 22:15 · 🟢 **EKRAN TURU KAPANDI** — 50 rotanın hepsi açıldı)
+
+### 21.100 · TUR BİTTİ — kalan sekiz ekran TEMİZ
+
+`caravan` · `gameshub` · `dayledger` · `proving` · `recordhall` · `sicil` ·
+`forge` · `orderhub` açıldı; **hiçbirinde kusur bulunamadı.** Üçü bu turda
+yapılan düzeltmelerin EKRANDA doğrulanması oldu:
+
+| ekran | doğrulanan |
+|---|---|
+| `caravan` | para rafı GÖRÜNÜYOR (teklif rayı · Premium · "Open plans") |
+| `dayledger` | "FULL FOR TODAY — Daily login, 1 of 1." tek satır, doğru ad |
+| `sicil` | "139 held" (envanter sayfalama düzeltmesi buraya da yürüdü) |
+
+⚠ `sicil`de "kapı arkanda" kararına DOKUNULMADI: `.olay` kanalının kendi
+  varışı yok ve bunun gerekçesi kodda yazılı ("açık olan hatta yollanır; bu
+  bir teselli değil, tek dürüst yön"). Mühürlü karara kusur denmedi.
+
+### ⟶ AÇIK GÖZLEMLER (ölçüldü, dokunulmadı)
+
+1. **Kervan: yüzen "+" düğmesi bir satırın FİYATINI örtüyor.** Ölçüldü
+   (`karne/probe/caravan.png`: "8 GOL" + düğme). Kaydırınca açılıyor ve
+   FAB'ın içeriği örtmesi yaygın bir desen — ama `TrueScale` LEDGER LINE
+   "fiyat/kotasyon … ASLA gizlenmez" diyor. **Yeniden tasarım ölçülmeden
+   yapılmaz**; kalem açık.
+2. **Gün defteri: "Season track 3" paydasız.** Her GÜN satırı `n/m`
+   gösterirken sezon satırı tek sayı. Tavan YOKSA doğru; varsa eksik.
+   Ölçülmedi.
+3. `ham_kod_guard` kapsamı: Swift içi interpolasyon taranmıyor (21.93).
+4. Eşya adı tutarsızlığı ("Attack Master" ✓ · "APSMaster" ✗) — **prod
+   verisi**, onay ister.
+5. Ham cümle borcu `strings_doctor` C8 altında: taban 100 → hedef 74,
+   son 2026-10-31.
+6. TestFlight BEKLEMEDE (Reader kararı).
+
+### 🟢 TURUN TOPLAMI
+
+**14 kusur** düzeltildi, **4 yeni kapı** kuruldu, **2 iddia geri çekildi**.
+Nöbet **297 → 299**, hepsi yeşil, telefonda kurulu, iki depo push edildi.
+
+Ortak desen: hiçbiri çökme değil, hepsi *"kazandığın şey görünmüyor"*.
+İkinci desen: dördünde kural KODDA YAZILIYDI ve uygulanmıyordu.
+Üçüncü desen (bana ait): iki kez ARAÇLA DOĞRULAMADAN İDDİA ETTİM.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 21:00 · ㊶㊷ **YARIM İNGİLİZCE EKRANLAR** + kendi kopya kapım)
 
 ### 21.97 · ㊶ ETKİNLİK TAKVİMİ — çevrilmemiş zaman + tarihsiz "Ended"
