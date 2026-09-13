@@ -49,6 +49,22 @@ Terminal ve Pro ekranları yalnız **doğru beşliyi** geçiriyor. Kusur
 yalnız Piyasa ekranındaydı. Bu, bu oturumda ölçümün beni durdurduğu
 **dördüncü** yanlış cümle.
 
+### Aynı yalan bir ekranda daha duruyordu
+
+Düzeltmeyi bitirince aynı şekildeki bütün listeleri taradım. Bir tane
+daha çıktı — eski bir piyasa ekranında, **birebir aynı** yanlış liste.
+O ekran şu an oyunda görünmüyor, yani kimse zarar görmüyor. Ama bugün
+başıma tam bunun geleni geldi: Piyasa ekranını bu turda canlandırdım ve
+yalanını da yanında getirdi. O yüzden şimdi kapattım.
+
+Tarama sonrası: bu türden **sıfır** liste kaldı.
+
+### Bir de beklediğimden iyi bir haber
+
+"İki depoyu karşılaştıran nöbet yok" diye başlamıştım. Saydım:
+**zaten 64 tane var** — para yolu, düşüş oranları, LFA sabitleri hep
+çivili. Yani bu kusur bir delikti, bir yokluk değil. Delik de kapandı.
+
 ### Durum
 
 **307 nöbet, kırmızı yok** · derleme başarılı · dil kapısı temiz ·

@@ -90,9 +90,30 @@ beşi de bilinen. Kusur YALNIZ Piyasa ekranındaydı.
 **DURUM:** 307 nöbet kırmızı yok · BUILD SUCCEEDED · strings_doctor
 --strict exit 0 · telefonda build 389 = son kod.
 
+### 21.135 · İKİZ EKRAN + ZİNCİR KAPSAM ÖLÇÜMÜ
+
+**ⓐ İKİZ.** 4b ölçümü (oyuncuya SUNULAN sabit seçenek listeleri, 716 dosya)
+tek bir aday daha buldu ve o, az önce kapatılan kusurun BİREBİR ikiziydi:
+`CryptoMarket.swift:63` → `["1s","1m","3m","5m","30m","1h"]`.
+
+Sınıflandırma ÖNCE yapıldı: değişkenin iki kullanım yeri de YORUM
+satırında (`:102`, `:332`), `CryptoMarket` gezinme grafiğinde YOK ⇒ 🟡.
+Yine de ŞİMDİ kapatıldı (İKİZ EKRAN KURALI) ve nöbetin tüketici listesine
+eklendi — **Market ekranı bu turda tam öyle diriltildi ve yalanı yanında
+getirdi.** Ölçüm sonrası bu sınıfın adayı **0**.
+
+**ⓑ ZİNCİR KAPSAMI — BEKLEDİĞİMDEN İYİ, ÖLÇÜLDÜ.** "Zincir sınanmamış"
+diye başlamıştım; ölçtüm: **iki depoyu birden okuyan 64 nöbet zaten var**
+(`catalog_parity` para yolunu, `drop_merdiveni_aynasi` düşüş oranlarını,
+`lfa_sabit_aynasi` LFA sabitlerini çiviliyor). Yani pazar aralığı kusuru
+bir BOŞLUKTU, bir yokluk değil. Bu, iddiayı doğru ölçeğe çekiyor:
+zincir büyük ölçüde korunuyor, korunmayan yer **seçenek listeleriydi** —
+ve o boşluk bu turda kapandı.
+
 ### ⟶ SIRADAKİ ADIM
-Zincir sınamasının kalan çiftleri (ödül tablosu · abonelik ürünleri ·
-sezon sayıları · eşya nadirlikleri) ve Katman 1'in **3. adımı (ekran turu)**.
+Zincir sınamasının kalan çiftleri (ödül tablosu · sezon sayıları · eşya
+nadirlikleri — abonelik/fiyat zaten `catalog_parity` ile çivili) ve
+Katman 1'in **3. adımı (ekran turu)**.
 Sonra Katman 2 (plan) ve Katman 3 (inşa).
 
 ---
