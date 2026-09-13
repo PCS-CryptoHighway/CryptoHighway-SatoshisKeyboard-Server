@@ -1,5 +1,35 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 04:00 — iki nöbet daha sınandı, ikisi de temiz çıktı
+
+Kanıtsız kural sayısı 97'den **67'ye** indi. Sınadığım üç nöbetin ikisinde
+**düzeltilecek bir şey çıkmadı** ve bu da bir sonuç.
+
+**Günlük kota görünürlüğü:** sekiz kuralın hepsi kırılabiliyor. Sayacı
+körleştirdim, kırpmayı söktüm, kota kapısını kaldırdım, iki kat yalanını
+kurdum. Hepsi yandı. Bu nöbet işini yapıyor.
+
+**Envanter kanal haritası:** on bir kural, hepsi yakaladı. Altın rengin
+"kazanıldı" demesini sağlayan türetmeyi tersine çevirdim, bir kanalı
+üreticisiz bıraktım, iz yazarını körleştirdim. Hepsi yandı.
+
+**Ama üç kez kendi sınavımı yanlış nişanladım ve üçünü de ölçtüm.**
+
+Birincisinde bir kanalı listenin sonuna attım; o kanal test fikstüründe zaten
+yoktu, yani boşluğu sınamışım. İkincisinde bir sabitin yanına yeni satır
+ekledim, asıl değer değişmedi. Üçüncüsünde bir sıra numarasını değiştirdim
+ama ölçtüm ki sıralama zaten kazanılan ile satın alınanı önce ayırıyor, sıra
+numarası onu kıramaz.
+
+**Buradan bir ders çıktı ve deftere yazdım:** koşucunun "mutasyon dosyaya
+değdi mi" kapısı *değdi* der, *doğru yere değdi* demez. Mutasyon, kuralın
+gerçekten okuduğu yeri vurmalı. Bu bugünkü dördüncü ölçüm hatam ve hepsinin
+kökü aynı: araçla doğrulamadan iddia etmek.
+
+**Bekleyen:** telefon hâlâ ağda değil, iOS tarafında bir commit push
+edilmeyi bekliyor.
+
+
 ## 2026-09-14 02:00 — "%100 garanti" sözü üç yerde kanıtsızmış
 
 Önce ölçtüm: kural taşıyan 24 nöbetin **12'si hiç sınanmamış**, 97 kural

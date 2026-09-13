@@ -32,6 +32,66 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 04:00 · 🟢 **İKİ NÖBET DAHA KANITLANDI** — bulgu yok, ölçüm var)
+
+### 21.106 · GÜNLÜK KOTA GÖRÜNÜRLÜĞÜ — 10/10, düzeltilecek bir şey YOK
+
+Yedi mutasyon + iki kontrol. Sekiz yasanın **hepsi kırılabiliyor**: tek
+kaynak delindi (3 test kırmızı) · ekran/ödenen ayrıştı (1) · sayaç
+körleştirildi (6) · kırpma söküldü (1) · kota kapısı söküldü (1) · 2× yalanı
+(1) · `remaining` negatife açıldı (1).
+
+⚠ **DÜRÜST SONUÇ:** burada bir kusur çıkmadı. Garanti yolundan farklı olarak
+  bu süit KANITLANDI, güçlendirilmedi. **Bir sınavın bulgu üretmemesi de bir
+  ölçümdür.**
+
+### 21.107 · ENVANTER KANAL HARİTASI — 10/10, düzeltilecek bir şey YOK
+
+11 yasa; renk türetmesi · açık kanalın kazanım yolu olma zorunluluğu ·
+üreticisiz kanal · iz yazarı körlüğü · havuz imzası · sıralama — hepsi
+yakalandı.
+
+### 21.108 · 🔴 ÜÇ MUTASYONUM KÖTÜ NİŞANLANDI — üçü de ölçüldü
+
+**①** `LFA_DROP` sona atıldı → o kanal test fikstürünün havuzunda **hiç yok**
+(`uyelik: 'LFA_HAVUZ'`). Boşluk sınanıyordu.
+
+**②** Havuz imzasının **yanına** yeni bir export eklendi → asıl sabitin
+**değeri değişmedi**. `cmp -s` kapısı YEŞİL verdi çünkü dosya gerçekten
+değişmişti.
+⇒ **O kapı "DEĞDİ" der, "DOĞRU YERE DEĞDİ" DEMEZ.**
+
+**③** `CASH_SKU`nun `sira`sı 0'a çekildi → yine kaçtı. `kanallariCoz` **önce**
+`kazanimYolu`a göre ayırıyor:
+`ak !== bk ? ak - bk : a.sira - b.sira`. `sira` **yalnız grup içi**
+sıralayıcı; YASA-4 **yapısal olarak** garantili ve `sira` onu kıramaz. Doğru
+hedef **karşılaştırıcının kendisiydi**.
+
+⇒ **Ders:** mutasyon, yasanın **gerçekten okuduğu girdiyi** vurmalı.
+  *"Dosya değişti"* bunun kanıtı değildir. Bu, bugünkü dördüncü ölçüm
+  hatam ve hepsinin ortak kökü aynı: **araçla doğrulamadan iddia etmek.**
+
+### ⟶ KANITSIZ NÖBET SAYACI
+
+| | başlangıç | şimdi |
+|---|---|---|
+| kanıtsız süit | 12 | **9** |
+| kanıtsız yasa | 97 | **67** |
+
+Sınanan üç süitin **birinde** gerçek boşluk çıktı (garanti yolu, 3 boşluk),
+ikisi temiz kanıtlandı.
+
+### ⟶ SIRADAKİ
+
+1. 🔴 **iOS PUSH HÂLÂ BEKLİYOR** — telefon `unavailable`. Bekleyen commit: 1.
+2. Kalan 9 kanıtsız süit: `kavsak-esik-olcegi` (11) · `agirlik-kapisi` (9) ·
+   `ciplak-zincir-yuzey` (9) · `kullanim-yaldizi` (9) · `kavsak-haritasi` (9) ·
+   `kanit-raflari` (8) · `kullanim-yaldizi-tick` (7) · `dovme-izi-refine` (6) ·
+   `sinyal-borusu` (4).
+3. Ham cümle borcu C8: taban 90 → hedef 74 (31 Ekim).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 02:00 · 🔴 **MÜHÜRLÜ %100 SÖZÜ ÜÇ YERDE KANITSIZDI**)
 
 ### 21.103 · KANITSIZ NÖBET ENVANTERİ — ölçüldü
