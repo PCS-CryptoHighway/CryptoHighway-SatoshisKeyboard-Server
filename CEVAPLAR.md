@@ -1,5 +1,52 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 15:00 — efektler için ölçüm yapıldı ve sonuç "şimdi değil" dedi
+
+Dört harekete onay verdin. Onları eklemeden önce bir kural var:
+**"telefonu ne kadar yavaşlattığını ölçmeden efekt eklenmez."** O ölçüm
+2026-08-22'den beri hiç yapılmamıştı. Telefon ağa döndü, yaptım.
+
+### Sonuç
+
+Telefonun ekranı saniyede **120** kare gösterebiliyor. Oyunun ana ekranı
+(Terminal) **77**'de koşuyor. Kapı **110** istiyor. Takılma ölçüsü de
+sınırın hemen üstünde: 5.7, sınır 5.
+
+Yani ana ekran şu anda zaten yavaş. Oraya hareket eklemek, yavaş bir ekranı
+daha da yavaşlatmak olurdu — kural tam bunu engellemek için var. **Dört
+hareketi eklemedim.**
+
+### Ama bir şeyi ekledim: kapatma düğmesini
+
+Senin üç kuralından ikisi zaten yasaydı (ses+titreşim birlikte gelir ·
+kazanılan ile satın alınan ayrı görünür). Üçüncüsü — kapatma düğmesi —
+gerçek bir boşluktu:
+
+Oyunda sekiz efekt ailesi var ve **hepsinin** kapatma düğmesi mevcut. Ama
+senin onayladığın **varış hareketi** ailesinin düğmesi **yoktu**. Yani
+efekti eklesem, oyuncunun reddedemeyeceği bir efekt eklemiş olurdum.
+
+Düğmeyi **efektten önce** kurdum. Ayarlar → Grafik'te yeni satır:
+*"Varış hareketi"*. Kapatınca her şey anında olur — hiçbir bilgi kaybolmaz,
+yalnız hareket durur. Kapalıyken telefon 120 kare de istemiyor, yani pil de
+yakmıyor.
+
+### Bir de eski bir borç kapandı
+
+Ağustosta fiyat akışında bir düzeltme yapılmış ve kodun kendi notu şunu
+demiş: *"bir sonraki ölçüm bu düzeltmenin işe yarayıp yaramadığını
+gösterecek."* Bugünkü ölçüm o sonraki ölçümdü.
+
+**Düzeltme işe yaramış:** ekran güncellemesi 30 saniyede 186-234'ten **56**'ya
+inmiş — 3.5 kat. Ama hedef 15-30 idi, yani **yarı yolda kalmış**. Bunu
+suçlama olarak değil kapanış olarak yazıyorum: iddia ölçüldü, sonuç belli.
+
+### Sıradaki senin kararın
+
+Efektler kapı açılana kadar bekler. Kapıyı açmanın yolu ana ekranın
+hızlanması. Seçenekleri ayrıca soruyorum.
+
+
 ## 2026-09-14 13:00 — telefon ağa döndü, bekleyen her şey gitti
 
 Oturum boyunca telefon ağda değildi ve bu yüzden iOS tarafındaki düzeltmeler

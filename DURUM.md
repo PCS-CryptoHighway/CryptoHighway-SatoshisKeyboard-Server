@@ -32,6 +32,80 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 15:00 · 🔴 **İLK GERÇEK CİHAZ TABANI ALINDI — KAPI-1 KAPALI**)
+
+Reader: *"görsel animasyon ve efektleri geliştirmeye devam et."*
+Altı efekt 2026-08-22'den beri *"önce cihazda ölç"* diye parkta bekliyordu ve
+o ölçüm **hiç yapılmamıştı**. Telefon ağa döndü; ölçümü koştum.
+
+### 21.118 · 🔴 PROJENİN İLK RELEASE CİHAZ ÖLÇÜMÜ
+
+| ölçü | değer | KAPI-1 eşiği |
+|---|---|---|
+| min fps | **77** | ≥ 110 ❌ |
+| hitch ORT | **5.7 ms/s** | ≤ 5 ❌ |
+| hitch MAX | 72.6 ms/s | (bilgi — eşik değil) |
+| örnek | 6 · iPhone Air · Release | — |
+
+**En kötü ekran: `tab.main` (Terminal)** — n=6, yani ölçüm bu turda YALNIZ
+o ekranı gördü. Diğer ekranlar hâlâ ölçülmedi; bu bir sınırdır, sonuç değil.
+
+⇒ **KAPI-1 KAPALI.** Dört hareket EKLENMEDİ ve eklenmemeliydi: ana ekran
+  zaten eşiğin altında, oraya hareket koymak kuralın **tam olarak engellemek
+  için var olduğu** şeydir. Kural bugün işini yaptı.
+
+### ⟶ NASIL ALINDI (ve niye kimseye telefon görevi verilmedi)
+
+Ölçüm hattı üç parçaydı ve üçü de kuruldu:
+1. `scripts/device-deploy.sh --release` → Release telefonda
+2. **`CHW_FPS=1`** ortam değişkeni → HUD açılır (2026-09-11'de eklenmiş,
+   gerekçesi yazılı: *"ölçüm aleti, ölçtüğü işi zorlaştırıyordu"*)
+3. **`scripts/perf-taban-oku.sh`** (YENİ) → tünel açar, komut MAC'te koşar,
+   `.env` kopyalamaz, bağlantı dizesi basmaz, SALT OKUR
+
+⇒ `[[feedback_reader_telefon_gorevi_yasak]]` korundu: ölçümü ben koştum.
+
+### 21.119 · ⓘ 2026-08-24'ÜN ÖLÇÜM BORCU KAPANDI
+
+`PriceStore`un kendi notu şöyle diyordu: *"sonraki ölçüm turu fix'in etkisini
+otomatik gösterir."* Cevap elimde:
+
+| | yayın / 30 sn |
+|---|---|
+| fix ÖNCESİ (ölçülmüş) | 186–234 (~6-8/sn) |
+| **fix SONRASI (bugün)** | **56 (~1.9/sn)** |
+| tahmin edilen hedef | 15–30 (~0.5-1/sn) |
+
+⇒ Toplu yayın fix'i **çalıştı (3.5 kat)** ama **hedefe ulaşmadı**. Bu bir
+  suçlama değil bir kapanış: iddia ölçüldü, sonuç yazıldı.
+
+⚠ Ve 56/30sn ≈ sunucunun gönderme hızıdır — kalan maliyet *"kaç yayın"*da
+  değil, *"yayın başına ne kadar yeniden çizim"*de olabilir. Bu henüz
+  ÖLÇÜLMEDİ; iddia etmiyorum.
+
+### 21.117 · 🟢 HAREKET DÜĞMESİ KURULDU (efektten ÖNCE)
+
+Reader üç kural seçti; ikisi **zaten yasaydı** (`uc_duyu_guard` ses+titreşim ·
+`altin_yasasi_guard` kazanılan≠satın alınan). Üçüncüsü — *"kapatma düğmesi
+olsun"* — **gerçek bir boşluğa** denk geldi:
+
+Sekiz efekt ailesinin (pops · flashes · shake · glow · slash · ambient ·
+celebrations) **hepsinin** düğmesi vardı; `RDLMotion` varış/oturma ailesinin
+**yoktu**. ⇒ *Düğmesiz efekt, oyuncunun reddedemediği efekttir.*
+
+Kurulan: `fx.motion` anahtarı · `RDLMotion.honest` düğmeyi **sistem ayarından
+ÖNCE** sorar · `akici` kapalıyken **120 Hz pompası istemez** · Graphics
+panelinde satır + EN/TR. Nöbet `hareket_dugmesi_guard` (3 yasa + 3 vakum).
+
+⇒ Efekt gelmeden **önce** düğmesi geldi. Sıra bilerek böyle.
+
+### ⟶ SIRADAKİ — KARAR READER'DA
+
+Efektler KAPI-1 açılana kadar bekler. Açmanın yolu ana ekranın kare hızı.
+Seçenekler Reader'a çoktan seçmeli soruldu.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 13:00 · 🟢 **İKİ DEPO DA TEMİZ — iOS PUSH BORCU KAPANDI**)
 
 Telefon oturum boyunca `unavailable` idi ve `build_borcu_guard` push'u
