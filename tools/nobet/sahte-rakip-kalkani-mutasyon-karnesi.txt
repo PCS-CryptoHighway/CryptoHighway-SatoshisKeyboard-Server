@@ -1,0 +1,44 @@
+SAHTE RAKİP KALKANI — MUTASYON KARNESİ · 2026-09-13 13:04
+hedef : /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/features/leaderboard/leaderboard.service.ts
+nöbet : tests/leaderboard/sahte-rakip-kalkani.test.ts  (izole DB, scripts/test-izole.sh)
+─────────────────────────────────────────────────────────────────────
+M0        Tests:       8 passed, 8 total                   bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : mutasyonsuz taban
+          kirilan : —
+M1        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-1 getBotUserIds sonucu bos diziye dusurulemez
+          kirilan : ● YASA-1 — KALKAN SESSİZCE BOŞ KÜMEYE ÇEVRİLEMEZ|
+M2        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-1b getExcludedRewardUserIds sonucu bos diziye dusurulemez
+          kirilan : ● YASA-1 — KALKAN SESSİZCE BOŞ KÜMEYE ÇEVRİLEMEZ|
+M3        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2/① ustundekiInsan kalkan yoksa SATIR basmaz
+          kirilan : ● YASA-2 — ÜÇ KARAR YÜZEYİ KALKAN YOKSA SATIR/SAYI BASMAZ|
+M4        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2/② lfaSira kalkan yoksa SAYI basmaz
+          kirilan : ● YASA-2 — ÜÇ KARAR YÜZEYİ KALKAN YOKSA SATIR/SAYI BASMAZ|
+M5        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2/③ streakSiram kalkan yoksa SAYI basmaz
+          kirilan : ● YASA-2 — ÜÇ KARAR YÜZEYİ KALKAN YOKSA SATIR/SAYI BASMAZ|
+M6        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-3 kalkan ARGUMANDIR, yan etki degil
+          kirilan : ● YASA-3 — KALKAN ARGÜMANDIR, YAN ETKİ DEĞİL|
+M7        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-3 tip imzasi null'i DISARIDA tutar
+          kirilan : ● YASA-3 — KALKAN ARGÜMANDIR, YAN ETKİ DEĞİL|
+M8        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : VAKUM: capa kaybolursa yasa SUSMAZ (govde cikarici)
+          kirilan : ● YASA-2 — ÜÇ KARAR YÜZEYİ KALKAN YOKSA SATIR/SAYI BASMAZ|
+M9        Tests:       1 failed, 7 passed, 8 total         bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : VAKUM: yorum-ayiklama sinavi canli
+          kirilan : ● YASA-2 — ÜÇ KARAR YÜZEYİ KALKAN YOKSA SATIR/SAYI BASMAZ|
+K1        Tests:       8 passed, 8 total                   bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: yorum yasayi kirmaz
+          kirilan : —
+K2        Tests:       8 passed, 8 total                   bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: bosluk yasayi kirmaz
+          kirilan : —
+─────────────────────────────────────────────────────────────────────
+TUTTU    : 12
+KACIRDI  : 0
+ESLESMEDI: 0

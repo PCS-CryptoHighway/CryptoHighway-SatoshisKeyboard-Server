@@ -653,7 +653,25 @@ export async function ustundekiInsan(
   });
   if (!ben) return null;
 
-  const ustumdekiler = await ustumdekilerWhere(userId, ben, periodType, periodStart);
+  // 🔴 KALKAN ARIZASI AÇIĞA DÜŞEMEZ (2026-09-14).
+  //
+  // Yukarıdaki yasak MUTLAK: "üstündeki kişi bir bot olamaz". Ama kalkan
+  // (`getBotUserIds`) DB okuması düşüp bayat önbellek de yoksa `null` döner
+  // ve eski kod onu sessizce BOŞ KÜMEYE çeviriyordu — yani filtre hiç
+  // uygulanmıyordu. O anda oyuncuya kullanıcı adı, avatarı ve "kaç gündür
+  // rakipsiniz" geçmişiyle UYDURMA bir rakip gösterilebilirdi.
+  //
+  // ⚠ Dürüst bozulma yolu ZATEN yazılı ve istemci onu ZATEN biliyor:
+  //   "oyuncu tahtada değilse `null` döner, istemci satır çizmez."
+  //   Kalkan okunamıyorsa aynı yola düşülür: SATIR ÇİZİLMEZ.
+  //   Bilmediğini söylememek, yanlış söylemekten iyidir.
+  const kalkan = await getBotUserIds();
+  if (kalkan === null) {
+    logger.warn('leaderboard.ustundeki.kalkanYok', { userId, periodType });
+    return null;
+  }
+
+  const ustumdekiler = ustumdekilerWhere(userId, ben, periodType, periodStart, kalkan);
   const [ustSayisi, hemenUst] = await Promise.all([
     prisma.lfaLeaderboard.count({ where: ustumdekiler }),
     // Üsttekilerin EN ALTI = hemen üstümdeki (sıralama anahtarının tersi).
@@ -690,14 +708,18 @@ export async function ustundekiInsan(
  * sırası, 25.9 mühürlü sırası ve istatistik geçmişi HEPSİ buradan geçer — üç
  * yer üç farklı sıra anlatamaz ([[feedback_ikiz_ekran]]).
  */
-async function ustumdekilerWhere(
+function ustumdekilerWhere(
   userId: string,
   ben: { bestScore: number; mr: number; bestScoredAt: Date | null },
   periodType: LeaderboardPeriodType,
   periodStart: Date,
-): Promise<Prisma.LfaLeaderboardWhereInput> {
-  const botIds = await getBotUserIds();
-  const disari = [userId, ...(botIds ? [...botIds] : [])];
+  // 🔴 KALKAN ARTIK ARGÜMAN. Eskiden burada `await getBotUserIds()` vardı ve
+  //    `null` sessizce boş kümeye çevriliyordu — arıza, filtrenin YOKLUĞU
+  //    gibi değil VARLIĞI gibi görünüyordu. Çağıran artık `null`ı GÖRMEK ve
+  //    satırı çizmemek zorunda; bu tip imzasıyla zorunlu kılınıyor.
+  kalkan: ReadonlySet<string>,
+): Prisma.LfaLeaderboardWhereInput {
+  const disari = [userId, ...kalkan];
   return {
     periodType,
     periodStart,
@@ -727,8 +749,18 @@ export async function lfaSira(
     select: { bestScore: true, mr: true, bestScoredAt: true },
   });
   if (!ben) return null;
+
+  // 🔴 KALKAN ARIZASI AÇIĞA DÜŞEMEZ: bu fonksiyonun kendi künyesi "uydurma
+  //    sıra yok" diyor. Kalkan okunamıyorsa sayım bot'u İÇERİR ve sıra
+  //    yanlış olur ⇒ aynı dürüst yola düşülür: `null`.
+  const kalkan = await getBotUserIds();
+  if (kalkan === null) {
+    logger.warn('leaderboard.lfaSira.kalkanYok', { userId, periodType });
+    return null;
+  }
+
   const ustSayisi = await prisma.lfaLeaderboard.count({
-    where: await ustumdekilerWhere(userId, ben, periodType, periodStart),
+    where: ustumdekilerWhere(userId, ben, periodType, periodStart, kalkan),
   });
   return { rank: ustSayisi + 1, score: ben.bestScore };
 }
@@ -813,7 +845,11 @@ async function streakSiram(userId: string): Promise<SiraDurumu | null> {
   // Liste `currentStreak > 0` süzer: serisi olmayan tahtada değildir.
   if (!ben || ben.currentStreak <= 0) return null;
 
-  const disari = excluded ? Array.from(excluded) : [];
+  // 🔴 KALKAN ARIZASI AÇIĞA DÜŞEMEZ: `excluded` null iken eski kod boş küme
+  //    kullanıyordu ⇒ sıra sayımı bot ve misafirleri İÇERİYORDU ve oyuncuya
+  //    YANLIŞ bir sıra basılıyordu. Uydurma sıra yasak; sıra yoksa `null`.
+  if (excluded === null) return null;
+  const disari = Array.from(excluded);
   const ustSayisi = await prisma.userMissionProgress.count({
     where: {
       currentStreak: { gt: 0 },
