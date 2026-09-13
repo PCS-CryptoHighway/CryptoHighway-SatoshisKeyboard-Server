@@ -177,9 +177,56 @@ ekran boş değildi, ÇARK DURUNCA boş kalıyordu). Ve sinyal ekranına ad-hoc
 TEK yükleme dili var (`ReaderLoadingView`). **Hüküm 21.146'nın aynısı:
 elle yazma, REÇETEYİ ÇAĞIR.**
 
+### 🔴 21.150 · ROZET KARTI VERİTABANININ KELİMELERİNİ BASIYORDU
+
+Ekran turu devam etti. **ALT KARE** (`karne/probe/equip-alt.png`) LFA
+Ekipman ekranında iki gerçek **A5** kusuru gösterdi:
+
+```
+OMEGATSU_MASTER               ← sunucunun ENUM değeri
+omegatsuMultiplier: 34031     ← JSON ALAN ADI
+```
+
+Oyuncu, kuşanımın en gururlu satırında veritabanının kendi kelimelerini
+okuyordu.
+
+⚠ **EMSAL ZATEN VARDI:** `AnteroomShortlist` aynı kodları `stat.<KOD>`
+anahtarlarıyla çeviriyor ve başlığında *"ham anahtar basılmaz"* diye
+yazıyor; sözlükte üç anahtar EN+TR **hazır** duruyordu.
+**İKİZ KURALI, bu oturumda DÖRDÜNCÜ kez.**
+
+**ÇÖZÜM:** `pasifAdi(_:)` sözlükten okur; camelCase anahtar önce
+SCREAMING_SNAKE'e çevrilir. Karşılığı yoksa ad **uydurulmaz**.
+⚠ Ve **adlandıramadığımı göstermiyorum**: sunucuda `passives` bir
+`Record<string, number>` — sabit anahtar listesi YOK (ölçüldü), yani
+sözlüğe "hepsini" eklemek mümkün değil. Çözülemeyen anahtarın ADI
+basılmaz, yalnız DEĞERİ yazılır; başlık zaten pasifin adını söylüyor.
+**Kare:** `Omegatsu Multiplier / 34,031` — makine kelimesi kalmadı.
+
+### 🔴 21.151 · A5 NÖBETİNİN ÖLÇÜLMÜŞ KÖR NOKTASI YAZILDI
+
+`ham_kayit_ekranda_guard` bu iki kusuru **göremezdi**: biri
+`Text(yerel)`, öteki dizgeye gömülü anahtar — ikisi de
+`Text(<şey>.<makineAlanı>)` kalıbına uymuyor.
+
+**Kuralı genişletmeyi denedim, ölçüm reddetti:** "anahtar dizgeye gömülü"
+kuralı ağaçta **3 isabet** verdi ve **üçü de masum** (ikisi
+`t("…\(key).desc")` ile SÖZLÜK arıyor, biri iç `id` üretiyor).
+**0 gerçek / 3 yanlış ⇒ süs** (hüküm 21.143). `Text(yerel)` hâli ise
+yerel VERİ AKIŞI ister; metin taramasıyla çözülmez.
+
+⇒ Nöbetin çıktısına şu satır eklendi: *"bu 'A5 ölçüldü' demek değil"*.
+**A5'in ikinci katmanı EKRAN TURUDUR** (hüküm 21.147).
+
+⚠ **ÜST KARE BENİ YANILTACAKTI:** footings kartının altındaki "boş bant"ı
+kusur sandım; **alt kare** onun yalnız kaydırma kıvrımı olduğunu gösterdi
+(STATS + EQUIPMENT + BADGE hepsi aşağıdaymış). `alt-kare.sh` tam bunun
+için var — ve bu, turun **onuncu** aklaması oldu.
+
 ### ⟶ SIRADAKİ ADIM
-K2 (8 ölü tuş — yalnız ekran diriltilirse) ve K3 (4 bekleyen ekran —
-Reader kararı). A7'de canlı borç kalmadı.
+Ekran turu devam (kalan probe rotaları). Sonra K2 (8 ölü tuş — yalnız
+ekran diriltilirse) ve K3 (4 bekleyen ekran — Reader kararı).
+A7'de canlı borç kalmadı.
 
 ---
 
