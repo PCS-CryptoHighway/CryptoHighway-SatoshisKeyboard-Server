@@ -857,6 +857,40 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.178 · RİTİM DE UYGULANDI — ÜÇ EKSEN TAMAM
+
+**Reader: *"durma uygula"*.** Durmadım.
+
+**Ölçüm:** 4221 boşluk (`padding` + `spacing`) · **64 AYRI DEĞER** — üç
+eksenin en büyüğü. Kuyrukta 0,5 · 1,5 · 2,5 · 3,5 · 4,5 · 8,5 gibi yarım
+değerler bile vardı.
+
+**Ölçek:** `0 · 2 · 4 · 6 · 8 · 12 · 16 · 20 · 24 · 32 · 40 · 48 · 64`
+8'e kadar 2'şer, sonra 4'er, sonra 8'er — göz bu merdiveni okur.
+⚠ **0 KORUNDU:** *"boşluk yok"* bir karardır, bir değer değil.
+
+En büyük taşımalar: `10→8` ×305 · `14→12` ×241 · `3→2` ×107 · `28→24` ×75 ·
+`5→4` ×61 · `18→16` ×53 · `1→0` ×30 — ve **yarım değerlerin tamamı**.
+
+## 📐 ÜÇ EKSENİN TOPLAMI — bu oturumda uygulanan
+
+| eksen | önce | sonra | dokunulan saha |
+|---|---|---|---|
+| yarıçap | 21 | **9** | 231 |
+| punto | 41 | **20** | 308 |
+| boşluk | 64 | **13** | 1089 |
+| **TOPLAM** | **126 harf** | **42** | **1628 saha** |
+
+**Tek bir ekran bozulmadan.**
+
+⚠ **VE TEK KARE YETMEZ — ON EKRAN yeniden çekildi:** settings · gold · lfa ·
+dojo · sicil · rift · wallet · hunt · dolap · packs · achievements. Dördü
+yan yana yığıldı (`karne/serit/ritim-a.png`): kart köşeleri tutarlı, ritim
+sıkı, kırpılma yok.
+
+**Alet:** `kap_dili_guard`a **K4** eklendi — ritim alfabesi büyüyemez.
+Mutasyon 5/5 · 311 nöbet yeşil · BUILD SUCCEEDED · cihazda Release.
+
 # 🟢 21.176 · ÖLÇMEYİ BIRAKIP YAPTIM — ÖLÇEK UYGULANDI
 
 **Reader, 2026-09-14:** *"olum uygulamayı yapsana istediğim gibi ne bekliyon"*
