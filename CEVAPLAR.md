@@ -1,5 +1,54 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 15:00 — DÖRT KATMAN DA BİTTİ: yöntem · tespit · plan · inşa
+
+Durmadım. "22 sessiz nokta"yı çözdüm, planı yazdım, inşaya başladım.
+
+### 22 noktanın hepsini tek tek açtım
+
+**16'sı DOĞRU sessiz.** Sebebi kodda yazılı: ses ayarı kurulamazsa oyun
+yine çalışır, bozuk bir ağ paketini yok saymak doğrudur, mağaza fiyatı
+gelmezse ZATEN buton kapanıyor ve sebebi yazıyor...
+
+**Biri gerçek borç ve o da ölü bir fonksiyonda** — kimsenin gitmediği yol.
+
+**Üçünü düzelttim:**
+- **Bildirim ayarların**: yüklenemezse anahtarlar varsayılan konumda
+  çiziliyordu — sen onları kendi ayarın sanıyordun. Şimdi söylüyor.
+  (İlginç: aynı dosya KAYDETME tarafını bir ay önce tam bu gerekçeyle
+  düzeltmiş, OKUMA tarafını atlamış.)
+- **PnL Analiz**: çark dönüyor, duruyor, geriye boşluk kalıyordu.
+- **Sinyal kartı**: veri gelmezse ana kart sessizce kayboluyordu; ekranın
+  gerisi çalıştığı için her şey yolundaymış gibi görünüyordu.
+
+### Sayı üç kez düştü ve üçü de benim aletimin hatasıydı
+
+En ağırı şuydu: aletim, Swift'te `case` kelimesinin iki farklı anlamını
+karıştırıyordu ve **hesap silme** hatasının yarısını hiç görmüyordu.
+Oysa o hata ekranda uyarı olarak çıkıyor. Düzeltildi.
+
+### Planım da ölçümle düzeldi
+
+LFA eşyalarını "oyunun kalbi" diye sıranın 2.'sine koymuştum. Ölçtüm:
+o veri ekranda **liste olarak hiç çizilmiyor**, sadece "tekrar çekeyim mi"
+kararına giriyor ve düşerse kendi kendini onarıyor. Yani düzeltilecek bir
+şey yoktu — üstelik oraya uyarı koysaydım **odak ekranını bozmuş olurdum**.
+
+Ölçüm beni yanlış bir suçlamadan değil, bu sefer **yanlış bir
+düzeltmeden** korudu.
+
+### Nöbetler iki kez daha beni düzeltti
+
+PnL düzeltmem yanlış yere girip derlemeyi kırdı (ekranda zaten bir
+yükleme dalı varmış). Sinyal ekranına kendi çarkımı koydum; nöbet
+reddetti — bu oyunun **tek bir yükleme dili** var. İkisinde de dersim
+aynı: elle yazma, reçeteyi çağır.
+
+**307 nöbet kırmızı yok · derleme başarılı · dil kapısı temiz · telefonda
+son kod · iki depo temiz.**
+
+---
+
 ## 2026-09-15 13:00 — EKRAN TURU: gözle baktım, üç kusur çıktı
 
 Durmamam gerekiyordu, haklısın. Ekran turunu koştum — simülatörde ekranları

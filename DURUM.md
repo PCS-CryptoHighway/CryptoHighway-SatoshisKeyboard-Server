@@ -124,6 +124,65 @@ Yani ekran turu bir sefere mahsus bir tarama değil, **işleyen bir hat**.
 *görüneni* ölçer. Kırpılma, gramer uyumu ve boş kalan bir bölüm
 yazıda kusursuz görünür.
 
+### 21.148 · 22 SESSİZ DAL TEK TEK OKUNDU — sayı KARNE oldu (22 → 17)
+
+Reader'ın sırasındaki üçüncü iş. Yirmi ikisi de açıldı ve okundu.
+
+**ⓐ DOĞRU SESSİZ — 16**, gerekçesi KODDA yazılı: ses oturumu · haptik ·
+ilk açılış signOut · misafir bağ onarımı (işaret kalır) · IAPManager ürün
+yükleme (**yüzey konuşuyor**) · AppStore.sync · 4 WS çözümleme (tek bozuk
+kareyi yok saymak DOĞRU) · WS reauth (LAST KNOWN + RECONNECTING) ·
+2 signOut · kimlik töreni · **LFA eşyaları** · **AppInfo**.
+
+**ⓑ OKUNMAYAN KANAL — 1** ve o da ÖLÜ fonksiyonda (`marketBuyError`).
+⇒ **CANLI okunmayan kanal: 0.**
+
+🔴 **SAYI ÜÇ KEZ DÜŞTÜ VE ÜÇÜ DE NÖBETİN KENDİ KUSURUYDU:**
+
+| | sebep |
+|---|---|
+| 22 → 21 | `handleFailureLocked(` — kalıp yalnız `handleFailure(` arıyordu |
+| 21 → 20 | 🔴 **EN AĞIRI:** gövde tarayıcısı derinlik 0'daki HER `case ` kelimesinde duruyordu. Swift'te `case` bir DESEN eşleştirmede de geçer (`if let api = …, case .server(let s,_) = api`) ⇒ hesap silme dalı 159 karakterde kesiliyor, altındaki `deleteAuthUserError = …` GÖRÜNMÜYORDU — oysa `AccountInfo` onu ALERT olarak basıyor. Ayrım artık mekanik: switch etiketi SATIR BAŞINDADIR |
+| 20 → 17 | üç borç ödendi |
+
+### 🟢 21.149 · KATMAN 2 (PLAN) + KATMAN 3 (İNŞA) — ÜÇ BORÇ ÖDENDİ
+
+`AUTHENTICITY-KATMAN-2-PLAN.md` yazıldı: her kalem ölçülmüş bir bulguya
+bağlı, planın kendi kapısı ve vakumu yazılı.
+
+**İnşa — üçü de aynı şekildeydi ve aynı reçeteyle kapandı:**
+
+| kalem | kusur |
+|---|---|
+| Bildirim tercihleri **OKUMA** yolu | Aynı dosya YAZMA yolunu 2026-08-17'de *"sessizlik arayüzü YALANCI yapıyordu"* diye düzeltmiş, OKUMA'yı atlamıştı. **İKİZ KURALI, oturumda 3. kez.** Ve okuma kusuru DAHA AĞIR: tercihler yüklenemezse anahtarlar VARSAYILAN konumda çizilir, oyuncu ilk kareden itibaren kendi ayarı sanır |
+| PnL Analiz | Zincir İKİ daldı (veri / yükleniyor); "yükleme bitti, veri yok" hâlinin cümlesi yoktu — çark kayboluyor, ekran boş kalıyordu. **Aracın başarısızlığı başarısıyla aynı şekildeydi** |
+| Sinyal kartı | Dal TEKTİ. Ekranın GERİSİ çizilmeye devam ettiği için ekran ÇALIŞIYOR gibi duruyor, yalnız ANA KART yok oluyordu ⇒ başarısızlık "bugün sinyal yok" ile aynı şekilde |
+
+🔴 **VE PLANIN SIRALAMASI ÖLÇÜMLE DÜZELDİ** — tam da Katman 2 §5'in
+dediği gibi (*"bu planın kendisi bir HİPOTEZDİR"*):
+
+· **LFA eşyaları** planda 2. sıradaydı ("oyunun kalbi"). Ölçüm:
+  `lfaStore.items`in TEK tüketicisi `if lfaStore.items.isEmpty { fetch }` —
+  sonuç LİSTE olarak ÇİZİLMİYOR; görünür kuşanma yüzeyleri BAŞKA çağrıyı
+  okuyor. Düşüş kendi kendini onaran döngüye düşer ⇒ **doğru sessiz**.
+  Ve doğru çözüm de buydu: `LFAPlayView` bir ODAK yüzeyi, oraya toast
+  atmak oyunun tezine aykırı olurdu. **Ölçüm beni yanlış bir
+  "düzeltme"den de korudu.**
+· **AppInfo** sürüm kapısı BİLEREK fail-open ⇒ **doğru sessiz**.
+
+⚠ **NÖBET İKİ KEZ DAHA BENİ DÜZELTTİ:** PnL düzeltmem yanlış yere girip
+derlemeyi kırdı (ekranda ZATEN bir yükleme dalı varmış — bulgu da daraldı:
+ekran boş değildi, ÇARK DURUNCA boş kalıyordu). Ve sinyal ekranına ad-hoc
+`ProgressView()` koydum; `tek_yukleme_dili_guard` reddetti — bu deponun
+TEK yükleme dili var (`ReaderLoadingView`). **Hüküm 21.146'nın aynısı:
+elle yazma, REÇETEYİ ÇAĞIR.**
+
+### ⟶ SIRADAKİ ADIM
+K2 (8 ölü tuş — yalnız ekran diriltilirse) ve K3 (4 bekleyen ekran —
+Reader kararı). A7'de canlı borç kalmadı.
+
+---
+
 ### ⟶ SIRADAKİ ADIM
 22 sessiz düşüş dalının sınıflandırması (14 altyapı + 8 okunmayan kanal),
 sonra Katman 2 (plan) ve Katman 3 (inşa).
