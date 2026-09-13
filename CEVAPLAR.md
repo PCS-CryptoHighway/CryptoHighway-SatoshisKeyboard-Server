@@ -1,5 +1,61 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 07:00 — ZİNCİR SINAMASI İLK TURUNDA GERÇEK BİR YALAN BULDU
+
+Bugüne kadarki bütün nöbetler tek bir depoya bakıyordu. Bu turda ilk kez
+**iki depoyu yan yana** koydum — telefon ne diyor, sunucu ne biliyor.
+İlk bakışta çıktı.
+
+### Kusur — Piyasa ekranındaki zaman düğmeleri
+
+Piyasa ekranında grafiğin üstünde zaman düğmeleri var: **Süre · 1m · 5m ·
+30m · 1h**. Oyuncu **"5m"**e basıyor, grafik yeniden çiziliyor, her şey
+çalışmış gibi görünüyor.
+
+**Ama sunucu "5m" diye bir aralık tanımıyor.** Tanımadığı bir aralık
+geldiğinde sessizce **1 GÜNLÜK** grafiği gönderiyor. Yani:
+
+> Düğme "5 dakika" yazıyor, ekran 1 günlük grafiği gösteriyor.
+
+Bu bir hata mesajı bile değil — **sessiz yanlış cevap.** Hata olsaydı
+oyuncu anlardı. Böyle olunca anlamıyor: grafik değişti, demek ki oldu.
+
+Aynı ekranın "daha fazla aralık" listesi daha kötüydü: 12 aralık
+sunuyordu, sunucu **3'ünü** tanıyordu. Üstelik `3m`, `8h`, `3d` seçilse
+bile çubuğa **hiç çıkmıyordu** — "seçtin" diyor, görünmüyor.
+
+### Niye bugüne kadar hiçbir nöbet görmedi
+
+Çünkü **iki taraf da kendi içinde tutarlıydı.** Telefonun listesi kendi
+içinde düzgün, sunucunun listesi kendi içinde düzgün. Yalan tam ortada,
+ikisinin ARASINDA duruyordu. Bunu ancak iki deftere birden bakan bir
+nöbet görebilirdi ve o nöbet bugün yazıldı.
+
+### Ne yaptım
+
+Tek bir doğru liste kurdum (`MarketIntervals`) ve dört ekran artık
+oradan okuyor. Listede yalnız **sunucunun gerçekten bildiği** aralıklar
+var: Süre(1s) · 1m · 1h · 1D · 1W(7D) · 1M · 3M · Tümü.
+
+Bir aralığı bilerek dışarıda bıraktım: **"1Y"**. Sunucu CoinGecko'dan en
+fazla 365 gün çekebiliyor; yani "1 Yıl" ile "Tümü" **birebir aynı**
+grafiği veriyor. İki ayrı düğme aynı sonucu veriyorsa biri yalandır —
+"Tümü" kaldı, "1 Yıl" girmedi.
+
+### Yine bir yanlış iddiadan döndüm
+
+"Terminal'deki 4h düğmesi de yalan söylüyor" diyecektim. Ölçtüm:
+Terminal ve Pro ekranları yalnız **doğru beşliyi** geçiriyor. Kusur
+yalnız Piyasa ekranındaydı. Bu, bu oturumda ölçümün beni durdurduğu
+**dördüncü** yanlış cümle.
+
+### Durum
+
+**307 nöbet, kırmızı yok** · derleme başarılı · dil kapısı temiz ·
+telefonda son kod (build 389).
+
+---
+
 ## 2026-09-15 05:30 — TRUE AUTHENTICITY: on iki ailenin on ikisi de artık ÖLÇÜLÜYOR
 
 Dün "üç aile ölçülmedi" demiştim. Bugün o üçünün de aleti var.

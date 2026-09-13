@@ -176,13 +176,23 @@ bırakılsaydı yerine yeni bir ham bağlama sessizce girebilirdi —
    YOLUDUR**). Ayrım ölçüm ister.
    ⓑ okunmayan kanal 8 — düşüş bir alana yazılıyor, hiçbir görünür dosya
    okumuyor.
-5. 🔶 **3. adım (ekran turu)** ve **4. adım (zincir sınaması)** koşulmadı.
+5. ✅ **4. adım (ZİNCİR SINAMASI) KOŞTU** ve ilk turunda 🔴 **CANLI İHLAL**
+   buldu: Piyasa ekranı sunucunun bilmediği zaman aralıkları sunuyordu
+   (`3m`·`5m`·`30m` + sayfa listesinde 9 tane daha). Bilinmeyen aralık
+   sessizce 1 GÜNLÜK grafiğe düşüyordu — düğme bir şey der, ekran başka
+   bir şey gösterir. Kapatıldı: tek kaynak `MarketIntervals` +
+   `pazar_araligi_aynasi_guard` (iki depoyu birden okur, mutasyon 10/10).
+   **Ders:** iki depo da KENDİ İÇİNDE tutarlıydı; bu yüzden 306 nöbetin
+   hiçbiri göremezdi. Zincir sınaması bir "ekstra" değil, kendi
+   göremediğimiz sınıfın TEK aletidir.
+6. 🔶 Zincir sınamasının kalan çiftleri (ödül tablosu · abonelik ürünleri ·
+   sezon sayıları · eşya nadirlikleri) ve **3. adım (ekran turu)** sırada.
 
 ---
 
 ## ⟶ DURUM
 
-**306 nöbet, kırmızı yok** · BUILD SUCCEEDED · `strings_doctor --strict`
+**307 nöbet, kırmızı yok** · BUILD SUCCEEDED · `strings_doctor --strict`
 temiz (exit 0) · telefonda build 389 = son kod · iki depoda bekleyen 0.
 
 **🔴 Canlı Authenticity ihlali: 0 — on iki ailenin ON İKİSİNDE de bir

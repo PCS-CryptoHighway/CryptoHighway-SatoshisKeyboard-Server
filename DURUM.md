@@ -32,6 +32,71 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 07:00 · 🔴 **ZİNCİR SINAMASI — CANLI İHLAL BULUNDU VE KAPANDI**)
+
+### 21.134 · PAZAR ARALIĞI — ekran, sunucunun BİLMEDİĞİ aralıkları sunuyordu
+
+Katman 1'in **4. adımı (zincir sınaması, iOS ↔ sunucu)** ilk turunda
+🔴 **CANLI İHLAL** buldu. Tek depoya bakan hiçbir nöbet göremezdi.
+
+**ÖLÇÜM**
+```
+SUNUCU  src/features/market/market.service.ts
+        TICK_INTERVALS       = ['1s','1m','1h']
+        KNOWN_LONG_INTERVALS = ['1D','7D','1M','3M','1Y','ALL']
+        bilinmeyen aralık    → default: return 1        (1 GÜN)
+iOS     MarketScreenViewModel = ["1s","1m","3m","5m","30m","1h"]
+        IntervalsSheet        = 12 aralık, 3'ü bilinen
+        TimeButtons.order     = 15 aralık, 7'si bilinen
+        TimeButtons varsayılan= ["1s","1m","1h","4h","1D"]   ← `4h` karşılıksız
+```
+
+⇒ Oyuncu Piyasa ekranında **"5m"** ya da **"30m"**e basıyordu; sunucu o
+aralığı TANIMIYOR ve sessizce **1 GÜNLÜK** grafiği dönüyordu. Grafik
+yeniden çiziliyor — ekran cevap vermiş GİBİ görünüyor ama düğmenin
+yazdığını göstermiyor. **Hata değil, SESSİZ YANLIŞ CEVAP.** Sunucu bunu
+`market.getChart.unknown_interval` diye logluyor; oyuncuda hiçbir iz yok.
+
+`IntervalsSheet` daha ağırdı: `3m` · `8h` · `3d` çubuğun sıra listesinde
+YOK, yani seçilse bile **ekranda hiç görünmüyordu** ("seçtin" der, çıkmaz).
+
+Market ekranı **ULAŞILABİLİR** (yan menü → `router.pushMarket()`; bu
+turda canlandırılmıştı) ⇒ 🟡 borç DEĞİL, 🔴 CANLI İHLAL.
+
+**ÇÖZÜM** — tek kaynak `CryptoHighway/Extensions&Enums/MarketIntervals.swift`.
+Dört tüketici (TimeButtons · IntervalsSheet · MarketScreenViewModel ·
+TimeSelect) artık oradan okuyor.
+
+⚠ **`1Y` BİLEREK DIŞARIDA, ÖLÇÜLMÜŞ GEREKÇEYLE:** `getCoinGeckoChart` gün
+sayısını 365'e kırpıyor; `1Y`→365 ve `ALL`→1825→365 **aynı veriyi** döner.
+İki düğme aynı sonucu veriyorsa biri yalandır.
+
+**NÖBET** `pazar_araligi_aynasi_guard` — iki depoyu birden okur.
+Y1 tick aynası (SIRA dahil) · Y2 uzun küme alt küme · Y3 varsayılan
+bilinen · Y4 aralık listesi elle yazılamaz · Y5 `1Y` ekranda yok.
+Vakum: sunucu defteri yoksa KIRMIZI; **iki kopya AYRIŞIRSA da KIRMIZI**
+(bu makinede iki kopya var — sessizce birini seçmek, yanlış deftere karşı
+"ayna tutuyor" demenin yoludur).
+
+**MUTASYON 10/10.** `vakum-sunucu-yolu` ilk koşumda KAÇTI: mutasyon iki
+kopyadan yalnız birini bozuyordu. Nöbet kör değildi, MUTASYON EKSİKTİ —
+bugün **ÜÇÜNCÜ** kez aynı ders (21.131). Aynı ölçüm nöbete "iki defter
+ayrışırsa kırmızı" yasasını kazandırdı.
+
+⚠ **DÖRDÜNCÜ ÖZ-DÜZELTME:** *"Terminal'deki 4h de yalan söylüyor"*
+diyecektim. `TimeSelect` yalnız `["1s","1m","1D","7D","ALL"]` geçiriyor —
+beşi de bilinen. Kusur YALNIZ Piyasa ekranındaydı.
+
+**DURUM:** 307 nöbet kırmızı yok · BUILD SUCCEEDED · strings_doctor
+--strict exit 0 · telefonda build 389 = son kod.
+
+### ⟶ SIRADAKİ ADIM
+Zincir sınamasının kalan çiftleri (ödül tablosu · abonelik ürünleri ·
+sezon sayıları · eşya nadirlikleri) ve Katman 1'in **3. adımı (ekran turu)**.
+Sonra Katman 2 (plan) ve Katman 3 (inşa).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 05:30 · 🟢 **KATMAN 1 TAM — 12/12 AİLENİN ALETİ VAR**)
 
 ### 21.130 · A6 ALETİ — SAHTE VERİ MAKETİ
