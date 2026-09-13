@@ -32,6 +32,65 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 00:30 · 🔴 **59 YEŞİL YASA, İKİSİ KIRILAMIYORDU**)
+
+Telefon ağdan düştü (`state: unavailable`), iOS push'u kapıda bekliyor —
+`build_borcu_guard` haklı. Telefona bağlı OLMAYAN işe geçildi.
+
+### 21.101 · GÜN DEFTERİ — 59 yasa yeşildi, hiçbiri KIRILABİLDİĞİNİ göstermemişti
+
+On mutasyon + iki kontrol koşuldu (izole DB). **Üç bulgu:**
+
+**① YASA-7 GERÇEKTEN KÖRDÜ.** Yasak afordans listesinden `STREAK_FREEZE`
+silindi, **59/59 YEŞİL kaldı.** Sebep: yasa yalnız `length > 4` bakıyordu;
+liste altı üyeliyken bir-iki üye **sessizce eriyebiliyordu.** Eriyen bir
+yasak listesi, bir gün o afordansın eklenmesine kapı açar ve hiçbir kapı
+yanmaz.
+
+⇒ Ölçü **SAYIDAN ŞEKLE** çevrildi. `TEHLIKELI_SEKILLER` tek kaynak; İKİ yasa
+  da oradan okuyor:
+  · gerçek afordanslar hiçbir şekle **uymayacak**
+  · yasak liste her şekli **ADIYLA kapsayacak**
+  Test içindeki elle kurulu regex kaldırıldı — elle kurulan iki liste bir gün
+  ayrışır. **Yasa sayısı 59 → 60.**
+
+**② M1 BENİM KÖTÜ MUTASYONUMDU.** `VIP` kanalını sözlükten sildim, hiçbir
+yasa kırılmadı. Ölçtüm: o kanalı **hiçbir satır kullanmıyor.** Mutasyon
+yasayı değil BOŞLUĞU sınıyordu. *Kötü seçilmiş bir mutasyon, yasayı zayıf
+göstermez — mutasyonu zayıf gösterir.* Dokuz satırın kullandığı bir kanala
+yeniden nişanlandı.
+
+**③ 🔴 KOŞUCUNUN KENDİ KÖRLÜK KONTROLÜ SAHTE ALARM VERİYORDU.**
+
+```
+case "$sayim" in *"0 total"*) hukum="DERLENMEDI — KANIT DEGIL";; esac
+```
+
+`*"0 total"*` ifadesi **"60 total" ile de eşleşir** ("6" + "0 total") ve doğru
+hükmü EZER. Karne 13 satırın 13'üne "kanıt değil" damgası vurdu; oysa 13'ü de
+doğru davranmıştı.
+
+⚠ **Aynı hata EMSAL koşucuda da var ve UYUYOR** — o süitin test sayısı sıfırla
+  bitmediği için hiç patlamamış. İki koşucu da metin eşleşmesinden **sayı
+  karşılaştırmasına** geçti.
+
+**KARNE: 13/13 TUTTU · 0 KAÇIRDI · 0 EŞLEŞMEDİ.**
+
+Yedekler git dışına alındı: yarıda kesilen bir koşumun `.YEDEK` dosyası
+yanlışlıkla commit'lenirse kaynağın **ESKİ hâli** depoya girerdi.
+
+### ⟶ SIRADAKİ
+
+1. 🔴 **iOS PUSH BEKLİYOR** — telefon dönünce `device-deploy.sh` + push.
+   Bekleyen commit: 1 (para yüzeyi dil düzeltmesi).
+2. Aynı sınav başka nöbetlere de uygulanmalı: 59 yeşil satır 59 ölçüm
+   değildir. Mutasyonsuz süitler: (ölçülecek).
+3. Ham cümle borcu `strings_doctor` C8: taban **90** → hedef 74 (31 Ekim).
+4. AÇIK: kervan FAB fiyat örtmesi · sezon satırı paydasız · APSMaster adı
+   (prod, onay bekliyor) · `ham_kod_guard` kapsamı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 22:15 · 🟢 **EKRAN TURU KAPANDI** — 50 rotanın hepsi açıldı)
 
 ### 21.100 · TUR BİTTİ — kalan sekiz ekran TEMİZ

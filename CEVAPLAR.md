@@ -1,5 +1,39 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 00:30 — 59 yeşil kural, ikisi aslında kırılamıyordu
+
+Telefon ağdan düştü, iOS tarafı push kapısında bekliyor. Kapı haklı: kod
+telefonda değilse push yok. Telefona bağlı olmayan işe geçtim.
+
+Gün defteri ekranının 59 kuralı var ve hepsi yeşildi. Ama hiçbiri
+**kırılabildiğini** göstermemişti. Yeşil bir kural, işini yaptığının kanıtı
+değil. Bilerek bozup her birinin gerçekten yanıp yanmadığına baktım.
+
+**Üç şey çıktı.**
+
+**Bir kural gerçekten kördü.** Yasaklı davranışlar listesinden bir üyeyi
+sildim, 59 kuralın 59'u yeşil kaldı. Sebep: kural yalnız "liste dörtten uzun
+olsun" diyordu. Liste altı üyeliyken bir iki üye sessizce eriyebiliyordu.
+Eriyen bir yasak listesi, bir gün "seri dondurma" gibi bir şeyin eklenmesine
+kapı açar ve hiçbir kapı yanmaz. Ölçüyü sayıdan şekle çevirdim.
+
+**Bir tanesi benim hatamdı.** Bir kanalı sözlükten sildim ve hiçbir şey
+kırılmadı. Ölçtüm: o kanalı zaten hiçbir satır kullanmıyor. Yani yasayı değil
+boşluğu sınamışım. Kötü seçilmiş bir sınav, kuralı zayıf göstermez, sınavı
+zayıf gösterir.
+
+**Üçüncüsü en sinsisi.** Sınavı yapan aracın kendi kontrolü bozuktu. "Hiç test
+koşmadı mı" diye bakan satır metin arıyordu ve "0 total" kalıbı **"60 total"**
+ile de eşleşiyordu. Sonuç: 13 satırın 13'ü doğru davrandığı hâlde karne
+hepsine "kanıt değil" damgası vurdu. Aynı hata kopyaladığım emsalde de var,
+sadece o süitin sayısı sıfırla bitmediği için bugüne kadar patlamamış.
+İkisini de düzelttim.
+
+**Sonuç: 13/13 tuttu.** Kural sayısı 59'dan 60'a çıktı.
+
+**Bekleyen tek şey:** telefon dönünce iOS tarafındaki bir commit push edilecek.
+
+
 ## 2026-09-13 22:15 — ekran turu kapandı
 
 Elli rotanın hepsini açtım. Son sekiz ekran temiz çıktı ve üçü bu turda
