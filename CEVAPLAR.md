@@ -1,5 +1,55 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 13:00 — EKRAN TURU: gözle baktım, üç kusur çıktı
+
+Durmamam gerekiyordu, haklısın. Ekran turunu koştum — simülatörde ekranları
+tek tek açıp **karelerine baktım**. Üçü de metin taramasıyla bulunamayacak
+kusurlardı; ancak çizilmiş ekranda görünüyorlar.
+
+### 1. Terminal'de oyunun TEZİ yarıda kesiliyordu
+
+Üst barda `LFA(TERMI…` yazıyordu. Oysa o satır oyunun ana cümlesi:
+**LFA(ItemTerminal(CryptoMarket))** — nerede olduğunu söyleyen tek yer.
+Yarıda kesilince ne cümle kalıyor ne bilgi; sadece ekranda duran bir iz.
+
+Sebebini ölçtüm: satırdaki üç yazıdan **ortadakinin** garanti genişliği
+var, başlığın yok. Yer daralınca hep başlık kesiliyordu. Düzelttim, kare
+doğruladı: artık `LFA(TERMINAL)` tam okunuyor.
+
+*(Bir kez de fazla iyileştirmeye çalıştım ve kare beni reddetti — geri
+aldım. Kare hakem, benim gerekçem değil.)*
+
+### 2. Para ekranının en ikna edici cümlesi bozuk gramerdi
+
+Abonelik ekranında sosyal kanıt satırı: **"1 STILL HAND stand this week"**
+— İngilizcede yanlış ("stands" olmalı). Türkçesi zaten doğruydu.
+Yani kusur tam da senin para kararı verdiğin yerde ve yalnız İngilizcede
+duruyordu. Cümleyi fiil uyumu gerektirmeyecek şekilde yeniden kurdum.
+
+### 3. Yarık ekranında koca bir BOŞLUK
+
+`ANAHTARLARIN` başlığı ve kuralı yazıyor, **altında hiçbir şey yok**.
+Üç ayrı gerçek aynı boşluğa düşüyordu: "henüz okumadık", "okuyamadık",
+"gerçekten yok". Oyuncu bunları ayırt edemiyordu.
+
+Artık: anahtarın yoksa **NOT YET** + nasıl kazanılacağı + **düğme**;
+okuyamadıysak **UNKNOWN** + **yeniden dene**. (O okuma sessizce düşüyordu
+— artık sesi var.)
+
+**İlk düzeltmem yanlıştı ve dört nöbet sırayla beni düzeltti.** Elle bir
+satır yazmıştım; nöbetler "bu depoda boş durumun tek reçetesi var" dedi,
+sonra "dördüncü parça eksik" dedi. Doğrusunu yaptırdılar.
+
+### Dört kez de ölçüm beni yanlış suçlamadan döndürdü
+
+Altın paketlerindeki **BEST RATE** rozetini, sıradaş adlarının İngilizce
+oluşunu, Kanıt Rafı'ndaki kapalı kapı düğmesini ve fiyat satırındaki
+`· sim` ekini kusur sanacaktım. Dördü de ölçüldü, dördü de **doğru** çıktı.
+
+**307 nöbet kırmızı yok · derleme başarılı · dil kapısı temiz · telefonda son kod.**
+
+---
+
 ## 2026-09-15 11:30 — AÇTIĞIM KAPIYI KAPATTIM: o ekran zaten vardı
 
 Sabah "Pro Grafik ekranını açtım" dedim. **Yanlıştı ve geri aldım.**

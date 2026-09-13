@@ -32,6 +32,72 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 13:00 · 👁 **EKRAN TURU KOŞTU — 3 kusur, 4 aklama**)
+
+Katman 1'in **3. adımı** koştu: probe kareleri + GÖZLE okuma. Aletlerin
+yapısal olarak göremediği sınıf burada yakalandı — çünkü bunlar
+**metin taramasıyla değil, ÇİZİLMİŞ kareyle** görünür.
+
+### 🔴 21.144 · ZİNCİR İDDİASI KIRPILIYORDU (Terminal)
+
+Üst barda `LFA(TERMI…` yazıyordu. `LFA(ItemTerminal(CryptoMarket))` bu
+oyunun **tezidir**; yarıda kesilmiş bir tez ne tezdir ne veridir.
+
+Sebep ölçüldü: satırdaki üç `Text`ten **ortadakinin** `minWidth 92` tabanı
+var, başlığın **yok** → daralınca SwiftUI hep iddiayı kırpıyor.
+⚠ Mevcut koruma bunu **yapısal olarak göremezdi**: `widthBudget = 26`
+**karakter** sayıyor, satır ise **nokta** ile doluyor. `LFA(TERMINAL)` 13
+karakter — eşiğin yarısı — ama sığmıyor. **Yanlış birimde ölçen kapı,
+olmayan kapıdır.**
+Çözüm: iddiaya `.layoutPriority(1)`. Kare doğruladı.
+
+⚠ İkinci bir "iyileştirme" denedim (seriye de öncelik) ve **kare
+reddetti** — ikisi birden öncelikli olunca başlık yine kesildi. Geri
+alındı. **Kare hakemdir, gerekçe değil.**
+
+### 🔴 21.145 · PARA EKRANININ EN İKNA EDİCİ CÜMLESİ BOZUK GRAMERDİ
+
+`"%@ %@ stand this week — you among them."` → sayaç 1'ken
+**"1 STILL HAND stand this week"**. TR **doğruydu** (fiil uyumu
+gerektirmiyor); kusur İngilizceye özgüydü ve tam oyuncunun para kararı
+verdiği yerdeydi. Çoğul altyapısı göremezdi: sayaç `formatToShortNumber`
+ile **dizgi** geliyor ("51.3B"), `%d` yok, CLDR jetonu takılamıyor.
+Çözüm — gizlemek değil yapısal olarak kaldırmak:
+`"Standing this week: %@ %@ — you among them."`
+
+### 🔴 21.146 · `YOUR KEYS` BAŞLIĞIN ALTI BOMBOŞTU (Yarık)
+
+`ForEach(vm.keys?.keys ?? [])` boş dizide hiçbir şey çizmiyor ve **üç ayrı
+gerçek aynı boşluğa** düşüyordu: okunmadı · okuma DÜŞTÜ (`sessiz: true`)
+· gerçekten yok. Oyuncu "anahtarım yok" ile "bilmiyoruz"u ayırt edemiyordu
+— **A1 + A7 birlikte**.
+Çözüm: `[]` → `NOT YET` + sebep + **kapı**; `nil` → `UNKNOWN` + sebep +
+**yeniden dene**. Sessiz düşüş nihayet SES aldı.
+
+🔴 **VE İLK DÜZELTMEM YANLIŞTI — DÖRT NÖBET SIRAYLA KONUŞTU:**
+elle `Text(ZeroLaw.notYet)` yazdım.
+`tek_bos_durum_recete` → "`EmptyListView(` çağır, yoksa dört-parça yasası
+bu yüzeyi HİÇ görmez" · `dinamik_tip` → sabit punto +2 ·
+`strings_doctor C14` → `Text(<üye>)` +2. Kanonik bileşene geçince üçü de
+kapandı; sonra `bos_durum_altin_standart` — tam da reçete nöbetinin haber
+verdiği gibi — yüzeyi **gördü** ve dördüncü parçayı istedi.
+**Elle yazılan "düzeltme" hiçbirini geçemezdi.**
+
+### ✅ DÖRT AKLAMA — ölçüm dört yanlış iddiayı durdurdu
+
+| şüphe | ölçüm |
+|---|---|
+| `BEST RATE` rozeti yanlış pakette | **Doğru.** Oran GERÇEK StoreKit fiyatından (`amount/price`), badge yalnız tüm paketlerin fiyatı varken basılıyor; kayıtlı denetim düzeltmesi de var |
+| `peopleUpper` ham İngilizce = ikiz kusuru | **Kusur değil.** TR tablosu adları AYNEN koruyor ("Still Hand") — bunlar ÖZEL AD |
+| Kanıt Rafı'nda kapalı kapıya LFA düğmesi | **Kasıtlı ve doğru.** Kod yazıyor: *".olay'ın kendi kapısı yok — açık olan hatta yollanır"*; `.olay` için `kayitKapisi = .yok` |
+| Terminal fiyat satırındaki `· sim` | Depo kanonu (`pro.hud.upnlSim` emsali) — kusur değil |
+
+### ⟶ SIRADAKİ ADIM
+Ekran turu devam (kalan probe rotaları) + 22 sessiz düşüş dalının
+sınıflandırması.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 11:30 · 🔴 **GERİ ALMA — dirilttiğim şey bir İKİZMİŞ**)
 
 ### 21.142 · PRO KAPISI GERİ ALINDI — benim hatam, adıyla
