@@ -740,7 +740,40 @@ geldi (21.131) ve ters yöne çevrildi; öteki mandal sayısına bakıyordu ama
 birleştirme kapanınca sayı tesadüfen aynı kalıyordu — artık aracın kendi
 **çözünürlük beyanını** okuyor.
 
-### ⟶ SIRADAKİ ADIM (Reader "ara ver" dedi — sıra bu)
+### ✅ 21.170 · SON KANON DIŞI RENK İZLENDİ — SÜRÜKLENME DEĞİL, ÖLÇÜM SINIRI
+
+`achievements` karesindeki `#204050` (%0,84) — kalan tek G2 — dört adımda
+izlendi ve **hiçbiri sürüklenme çıkmadı**:
+
+| adım | sonuç |
+|---|---|
+| ekranın kendi kodu | `Color(hex: cat.color)` — **veri güdümlü** |
+| kategori paleti (`AchievementCategory.color`) | **beşi de kanon token** (brandRed · tierAncient · brandGold · brandCyan · brandPurple) |
+| asset kataloğu (25 colorset) | en yakını **35,8** uzakta — eşleşme yok |
+| bitmap varlık | **yok** — ekranda yalnız SF Symbol |
+
+⇒ Geriye `StarfieldBackdrop` + `RadialGradient(brandPurple.opacity(0.4))` +
+gölgelerin **katmanlı harmanı** kalıyor.
+
+🔴 **VE BU ARACIN ÜÇÜNCÜ KÖRLÜĞÜ:** izdüşüm **tek bir zemin** varsayıyor
+(sayfanın koyu tabanı). Gerçek ekranlarda zemin katmanlı: sayfa → kart →
+gradyan → gölge. Bir kanon renginin KART üstünde karışmış hâli, sayfa
+zeminine göre izdüşürülünce "kanon dışı" okunuyor.
+
+⚠ Mandalda **bilerek tutuluyor** — kaldırmak sınırın kendisini gizlerdi.
+Sınır aracın çıktısında, ölçülmüş örneğiyle birlikte yazılı.
+
+**Kalan 6 ihlalin karnesi:** 1'i ölçüm sınırı (yukarıdaki), 5'i G1 sorusu
+(kademe-zengin ekranlar). **Canlı görsel sürüklenme: 0.**
+
+### ⟶ SIRADAKİ ADIM
+1. **Performans adresi** — cihazda Release + `YayinIzi` kurulu. Okuma bir
+   sonraki oyun oturumunun OTOMATİK örneklerinden gelecek; Reader'a ölçüm
+   görevi YOK (T22). Adres gelince kaynak adıyla düzeltilir.
+2. G4–G8, G10 için alet YOK (rengin anlamı · tek birincil eylem · kap dili ·
+   tipografi · ritim · ekranlar arası süreklilik). Sırayla yazılacak.
+3. Ekran turunun kalan rotaları (13 kimlik rotası + chat · clash · dropgate ·
+   founder · friends · primer · rewards · sefer · sidemenu).
 1. **BLOK A · `PK-teknik-02`** — `MainTabView` kökünün dört ViewModel
    aboneliği. Piksel değiştirmez, taban kırmızısının adresi bu. **Benim
    işim, kimseyi beklemiyor.**
