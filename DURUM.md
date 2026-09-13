@@ -688,6 +688,58 @@ okur ve "kapsandı" sanılır. Yokluk sıfır gibi görünemez.
 **Cihazda Release build çalışıyor** (Debug örnekleri hükümden düşer).
 Sıradaki okuma yeni oturumun otomatik örneklerinden gelecek.
 
+### 🔴 21.168 · ARACIM YAPAMADIĞI BİR AYRIMI YAPIYORMUŞ GİBİ KONUŞUYORDU
+
+Highway Pass'te *"aynı ekranda ÜÇ AYRI SARI"* diye bir G4 bulgusu
+yazmıştım ve düzeltmeye gidiyordum. **Kaynağa baktım: `kervanAltini` o
+ekranda HİÇ ÇAĞRILMIYOR.**
+
+Sebep aracımdaydı. Ölçülen pikseli "en yakın token"a atıyor ve o adı KESİN
+gibi raporluyordu. Ama kanonun kendi içinde, aracın eşiğinden (26) daha
+yakın **sekiz çift** var:
+
+| çift | mesafe |
+|---|---|
+| `brandRed` ↔ `tierPrimal` | **0,0** — AYNI HEX (#EF4444) |
+| `pulseIceDeep` ↔ `tierParagon` | 10,7 |
+| `brandCyan` ↔ `statusOk` | 16,6 |
+| `brandAmber` ↔ `coinBTC` | 18,7 |
+| `brandAmberBright` ↔ `kervanAltini` | 19,9 |
+| `deepNavy` ↔ `inkOnAccent` | 21,7 |
+| `brandGold` ↔ `kervanAltini` | **24,2** ← bulgumun kaynağı |
+| `pulseEmber` ↔ `tierAncient` | 24,2 |
+
+Yani `brandGold` pikselleri 24 birim ötedeki komşuya düşüyordu.
+**İhlal ekranda değil ARAÇTAYDI.**
+
+✅ **Kanon 37 token → 29 AYIRT EDİLEBİLİR aile.** Araç artık ayıramadıklarını
+birleşik adla raporluyor (`brandGold|kervanAltini`) ve çıktısının başında
+**neyi ayıramadığını listeliyor**. Temsilci renk kümenin ortalaması: tek bir
+üyeyi seçmek, yapılmayan ayrımı arka kapıdan geri getirirdi.
+
+**Sonuç:** G3 (yabancı aksan) **1 → 0** — kalan "yabancı aksan"ların hepsi
+artefaktmış. İhlal 6'da kaldı ama artık **doğru** 6.
+
+⚠ Ve Highway Pass aklandı: dosyanın kendi yorumları üç yerde *"brandGold
+DEĞİL, earned-only"* diyor. Altın **kazanılana**, amber kazanılmayana —
+ayrım zaten kurulmuş ve doğru uygulanmış.
+
+### ⚠ 21.169 · G1'İN BİLİNEN SINIRI ÇIKTIYA YAZILDI
+
+Kalan 5 G1 bayrağı tek tek okundu. `inventory` altı aile taşıyor ama dördü
+**kademe rengi** (Ancient · Ultimate · Primal · kimlik) ve o ekranın İŞİ
+kademeleri göstermek. Tavan, *"karmaşık ekran"* ile *"işi gereği çok
+kademeli ekran"*ı ayırt etmiyor.
+
+⇒ Yasayı gizlice gevşetmek yerine **sınırı aracın çıktısına yazdım**:
+kalan G1 bayrakları birer **SORU**dur, birer hüküm değil.
+
+**Mutasyon 9/9 · kontrol yeşil.** İki mutasyonun beklentisi de bu turda
+düzeltildi: biri (`muafiyet-genisletildi`) G3 sıfırlanınca GÖZLENEMEZ hâle
+geldi (21.131) ve ters yöne çevrildi; öteki mandal sayısına bakıyordu ama
+birleştirme kapanınca sayı tesadüfen aynı kalıyordu — artık aracın kendi
+**çözünürlük beyanını** okuyor.
+
 ### ⟶ SIRADAKİ ADIM (Reader "ara ver" dedi — sıra bu)
 1. **BLOK A · `PK-teknik-02`** — `MainTabView` kökünün dört ViewModel
    aboneliği. Piksel değiştirmez, taban kırmızısının adresi bu. **Benim
