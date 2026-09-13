@@ -1,5 +1,39 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 11:15 — dün "düzeldi" dediğim şey yedi yerde duruyormuş
+
+Aktivite ekranını açtım. Üstte **DAY ONE** yazıyordu, hemen altındaki büyük
+kartta **1 DAY**. Aynı ekran, aynı anda, iki farklı cevap.
+
+Aynı kökü aradım ve **yedi yer** çıktı. İkisi sadece yanlış sayı değil,
+**kazanılmış şeyin geri alınması**ydı:
+
+- Serisi kırılan oyuncunun **3 günlük ve 7 günlük nöbet karoları** dolapta
+  KAZANILMIŞ'tan KİLİTLİ'ye düşüyordu.
+- Aynı şekilde **beş rozeti** (3/7/30/100/365 gün) yeniden kilitli oluyordu.
+
+Yani 30 gün üst üste oynayıp bir gün kaçıran oyuncu, kazandığı beş rozeti
+birden kaybediyordu. Sunucu bunu zaten doğru tutuyor — mührü bir kez atıyor ve
+bir daha silmiyor. Ekran o kaydı okumuyordu.
+
+**En can sıkıcı kısım:** aynı yasa o dosyada BİR ALAN YUKARIDA yazılıydı.
+Ağustosta aynı kusur zincir sayacında bulunmuş, düzeltilmiş ve altına
+"kazanılan geri alınmaz" diye not düşülmüş. Bir sonraki satır aynı hatayı
+yapmaya devam ediyordu. **Not, bir alan ötesine bile gitmiyor.** Bu yüzden
+bu sefer not değil kapı yazdım: artık bu kusur yedinci değil sıfırıncı kez
+olur, kapı yakalar.
+
+**Ve bir araç körlüğü buldum.** Ekran karesi alan betik **derlemiyormuş**.
+Yani bir şeyi düzeltip kare çekiyorsun, kare eski uygulamayı gösteriyor ve sen
+"düzeldi" diye yazıyorsun. Bu turda tam bir kez başıma geldi. Betiğin
+başarısızlığı başarısıyla birebir aynı görünüyordu: yine "tamam" yazıyor, yine
+resim çıkıyor. Artık kurulu uygulama koddan eskiyse betik **durup söylüyor.**
+
+**Bir açık bıraktım, saklamıyorum:** üstteki P1X bakiyen
+`4,067,990,958…` diye kırpılıyor. Kural net — bakiye gizlenmez, kısaltılmaz —
+ama o 40 puntoluk hücreye 21 hane sığmıyor. Ölçmeden dokunmadım; sıradaki tur.
+
+
 ## 2026-09-13 09:30 — "ne üretiyorsun, kayıp mı oldun?"
 
 **Haklıydın, kaydım.** "Daha hızlı çalış" dediğinde ben "kapıyı hızlandır"

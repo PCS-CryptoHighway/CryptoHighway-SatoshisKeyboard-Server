@@ -32,6 +32,89 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 11:15 · ㉚-㉜ **AYNI KUSUR YEDİ YERDE** + araç körlüğü)
+
+Dün "düzeldi" dediğim kusur bir tane değil YEDİ tanesiymiş; ikisi de sadece
+bayat gösterim değil **KAZANILANIN GERİ ALINMASI**.
+
+### 21.81 · ㉚ AYNI EKRAN İKİ ŞEY SÖYLÜYORDU
+
+`karne/probe/activity.png`: üst şerit **DAY ONE**, 60 punto altındaki
+kahraman kartı **1 DAY**. Tek karede, aynı ekranda.
+
+**Beş bayat gösterim** (hepsi `DurustSeri`ye bağlandı):
+`CharacterHeroCard` · `SignalStreakBar` · `StreakHubView` ×3 —
+rekora-kalan karosu kırık seride **"RECORD"** diyordu · rozet vitrini
+oyuncunun artık taşımadığı kademeyi **halolu** çiziyordu · OYNA butonu
+**"CONTINUE STREAK"** diyordu.
+
+⚠ Buton kusuru **2026-08-11'de kapatılmıştı** ve yorumu hâlâ orada duruyor
+  (*"hero DAY ONE derken buton SÜRDÜR diyordu"*). Bayat sayaç onu **başka
+  kapıdan geri getirmiş.** Kapatılan kusur, beslendiği alan düzelmediyse
+  kapanmamıştır.
+
+### 21.82 · ㉛ KAZANILAN GERİ ALINIYORDU — İKİ YERDE
+
+Seri kırılınca:
+
+| yüzey | oyuncu ne kaybediyordu |
+|---|---|
+| `KazanimDolabiView` | 3/7/… gün NÖBET karoları KAZANILMIŞ → **KİLİTLİ** |
+| `AchievementsViewModel` | streak-3/7/30/100/365 rozetleri yeniden **KİLİTLİ** |
+
+**Sunucu bu kuralı ZATEN yazmış:** basamak mührü
+`reach = max(longestStreak, newStreak)` ile atılır ve `@@unique` yüzünden
+**ömürde bir kez** — kendi yorumu: *"kırılma işareti silmez, tekrar da
+açmaz"*. Ekran o ölçüyü kullanmıyordu.
+
+⚠ **YASA ZATEN O DOSYADA YAZILIYDI.** `AchievementsViewModel`de bir alan
+  yukarıda 2026-08-12 notu duruyor: *"KAZANILAN GERİ ALINMAZ"* —
+  `currentChainCount` → `longestChainCount`. Bir sonraki satır aynı hatayı
+  yapmaya devam ediyordu. **Yorum bir alan ötesine bile gitmiyor.**
+
+### 21.83 · MEKANİZMA — `durust_seri_guard.py` (mutasyon 7/7)
+
+| yasa | ne yapar |
+|---|---|
+| Y1 | gösterim `DurustSeri` geçidinden geçmeli |
+| Y2 | sıfırlanan alan kalıcı hâl işaretiyle aynı satırda duramaz |
+| Y2b | **kanıt ÇEKİRDEĞİ** çağrısının parantezine giremez |
+| Y3 | vakum mandalı (715 dosya / 15 çapa / 58 geçiş / 167 çekirdek) |
+
+⚠ **NÖBETİN İLK HÂLİ KÖRDÜ:** yalnız `signalProgress?.currentStreak`
+  arıyordu; iki başlık dosyası alanı önce yerel bir ada bağlıyor
+  (`let p = signalVM.signalProgress`) ve `p?.currentStreak` yazıyor. O biçim
+  nöbetin gözüne HİÇ görünmüyordu — yani nöbet, kapattığını sandığı iki yeri
+  hiç görmemişti. Takma adlar artık dosya başına TÜRETİLİYOR.
+
+⚠ **Y2b'nin ilk hâli de fazla genişti:** dosya düzeyindeydi ve SERİ ekranının
+  tamamını yanlış kırmızı yaptı. Kapsamı dosyaya genişletmek kimsenin
+  vermediği bir af değil, **kimsenin istemediği bir cezaydı.**
+
+### 21.84 · ㉜ 🔴 ARAÇ DERLEMİYORDU — KARE KANIT DEĞİLDİ
+
+`sim-probe.sh` ve `alt-kare.sh` **derlemiyor**; yalnız KURULU uygulamayı
+açıyor. Yani düzeltme derlenmemişse kare **eski ikiliyi** gösteriyor ve o kare
+"düzeldi" diye raporlanıyordu. **Bu turda tam bir kez oldu** — kahraman kartı
+düzeltilmişti, kare yine "1 DAY" gösterdi; fark yalnız GÖZLE anlaşıldı.
+
+Aracın başarısızlığı başarısıyla **aynı şekle** sahipti: yine `4/4`, yine png,
+yine bayt sayısı. `scripts/tazelik-kapisi.sh` — kurulu ikili kaynaktan
+eskiyse RET. İki betikte de kırmızı-mutasyonla doğrulandı.
+
+**nöbet 298/298** · taban 297 → 298 · telefon build 389 (`b2e865f4`)
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `settings` · `chat` · `myorders` (+ `activity` alt kare).
+2. AÇIK: üst şeritte P1X bakiyesi `4,067,990,958…` diye **kırpılıyor**.
+   Yasa açık (*"bakiye ASLA gizlenmez/kısaltılmaz — header çipi dahil"*,
+   BLOKE-7 mührü) ama 40pt hücre 21 haneyi taşımıyor. Ölçülmeden
+   dokunulmadı.
+3. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 09:30 · ㉙ **SERİ KARTI KENDİYLE ÇELİŞİYORDU**)
 
 ### 21.79 · 🔴 YÖN DÜZELTMESİ — ALET İŞİNE KAYDIM
