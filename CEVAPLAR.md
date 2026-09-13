@@ -1,5 +1,89 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 — "?" × 4 · EKRANA YAZDIKLARIM SANA ULAŞMIYOR OLABİLİR
+
+Dört kez tek başına "?" yazdın. Kayıtlı bir belirti bu: arka plan
+oturumlarında ekran cevapları sana ulaşmayabiliyor (2026-08-29'da üç kez
+yaşandı, hepsi cevaplanmıştı). O yüzden bu turda yaptıklarımı buraya
+yazıyorum — bu dosya her zaman diskte.
+
+**Durmadım. Son turda dört eksen kapandı.** Özet:
+
+### 1. Animasyonlar — sana verdiğim ilk cevap YANLIŞTI
+
+"Performans tabanını senin eline verdim, hatam bu" demiştim. Ölçtüm:
+**öyle değil.** Taban 2026-09-10'da alınmış, **69 otomatik örnekle**, ve
+belge açıkça *"Reader'a yeniden okuma yaptırılmaz"* diyor. Kilit AÇIK.
+
+Gerçek engel: **taban kırmızı** — saniyede 77 kare (kapı 110), takılma
+6,6 ms/s (kapı 5). Yani animasyonlar seni değil **beni** bekliyordu.
+
+### 2. Takılmanın adresi okundu — eski baş şüpheli AKLANDI
+
+Telefondan gelen veriyi okudum:
+
+```
+tab.main·diger   3881 ms · 414 takılma
+tab.main          971 ms · 114
+tab.main·fiyat    110 ms ·   9
+```
+
+**Canlı fiyat akışı suçsuz** — takılmanın yalnız %2,2'si orada. Aylardır
+baş şüpheliydi ve sayı onu akladı.
+
+Ama %78'i "diğer" adlı **isimsiz** bir kutuda. İsimsiz kutu adres değil,
+alarmdır. Terminal'in üç gerçek yayıncısına birer damga koydum; **cihazda
+Release kurulu** ve adres bir sonraki oyun oturumundan **kendiliğinden**
+düşecek. Sana bir iş çıkmıyor.
+
+### 3. Kendi bulgumu yayınlamadan çürüttüm
+
+"Highway Pass'te aynı ekranda üç ayrı sarı var" diye bir kusur yazmıştım.
+Kaynağa baktım: o sarılardan biri o ekranda **hiç kullanılmıyor**.
+
+Kusur ekranda değil **aletimdeydi**: renk tablosunda birbirine benim
+ölçüm hassasiyetimden daha yakın **sekiz çift** varmış — biri tıpatıp aynı
+renk. Yani aletim yapamadığı bir ayrımı yapıyormuş gibi konuşuyordu.
+Düzelttim; artık neyi ayıramadığını açıkça yazıyor.
+
+### 4. Kap dili ve yazı dili ölçüldü
+
+- **Kaplar:** 664 köşe yuvarlaması, **21 ayrı değer**. Aynı işi yapan kart
+  bir ekranda 12, ötekinde 14, üçüncüde 16.
+- **Yazı:** 2482 punto, **41 ayrı değer** (yarım puntolar dahil), 9 ağırlık.
+
+İkisini de **mandala bağladım**: artık büyüyemezler.
+
+⚠ Ve iki kez kendimi durdurdum: "az kullanılan değer = hata" diye
+temizliğe gidiyordum, tek tek okudum — **çoğu doğruydu** (küçük kutu küçük
+yuvarlama ister). Kör bir süpürme doğru olan tasarımları bozardı.
+
+**Üç gerçek kusur çıktı ve kapandı:** bir çubuğun oluğu ile dolgusu farklı
+yuvarlanıyordu; giriş tuşunun ve TME kartının yazısı oyunun fontu yerine
+telefonun varsayılan fontuyla ve sabit puntoyla yazılıyordu (küçük ekranda
+oransız kalıyordu).
+
+### Bir desen
+
+| ölçtüğüm şey | ilk sayı | gerçek |
+|---|---|---|
+| kanon dışı renk kodu | 264 | **8** |
+| dip payı sihirli sayısı | 181 | **6** |
+| karede kanon dışı renk | 40 | **6** |
+| yanlış font | 389 | **3** |
+
+Dört kez, ilk sayı 40-60 kat yanılttı. Artık bir kural: **ham sayı,
+sınıflandırılmadan bir bulgu değil.**
+
+### Sende bekleyen tek şey
+
+**21 köşe değeri 8'e insin mi?** Baş beşli (12·14·16·8·10 = 528 kullanım)
+aynı işi yapıyor; bu bir ölçek değil bir tortu. Ama 664 yere dokunmak
+görsel bir karar ve ben yalnız ~20 ekranı gözle doğrulayabilirim. Sayılar
+elinde; mandal bu arada büyümeyi engelliyor.
+
+---
+
 ## 2026-09-13 — "RENK BİLE TUTMUYOR" — haklıydın, ve gözüm o tarafa hiç bakmamış
 
 Sen equip ekranına bakıp *"burada authenticity görüyor musun"* diye
