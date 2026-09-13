@@ -32,6 +32,55 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 17:00 · ㊳ **ENVANTERİN İKİNCİ SAYFASI HİÇ İSTENMİYORDU**)
+
+### 21.91 · ㊳ 🔴 39 SATIR VE 1,05 MİLYON PARÇA ULAŞILAMIYORDU
+
+`karne/probe/inventory.png` — önce/sonra:
+
+| | satır | parça |
+|---|---|---|
+| önce | **100** | 16.861 |
+| sonra | **139** | **1.066.282** |
+
+**Sebep:** envanter ilk sayfayla (`limit=100`) çekiliyor ve cevabın `cursor`
+alanı `.map(\.data)` ile **ATILIYORDU.** 100'den çok satırı olan oyuncu
+koleksiyonunun geri kalanına **hiçbir yoldan** ulaşamıyordu — ve ekran bunu
+söylemiyordu. **Aynı kök GOLD çipini de "-" gösteriyordu** (aynı turda,
+㉝'te kapandı; o zaman "GOLD'u sorarak çöz" demiştim, şimdi kök de kapandı).
+
+⚠ **DURMA ÖLÇÜTÜ `cursor` DEĞİL SAYFA BOYU.** Sunucu (`cursor-helper.ts`)
+  satır varsa **SON sayfada da imleç döndürür**. Güvenilir sinyal *"gelen
+  satır < istenen limit"*. En kötü hâlde tam katlarda bir fazladan boş istek
+  olur; yanlış sayfa kesme olmaz. Tavan 50 sayfa — sonsuz döngüye karşı ÜST
+  sınır, hedef değil.
+
+### 21.92 · İKİ BİRİM TEK CÜMLEDE
+
+Satır *"100 shown · 16,861 total"* diyordu. Soldaki sayı **KART**, sağdaki
+**PARÇA** toplamıydı; "shown/total" kalıbı ikisini bir **ORAN** gibi
+okutuyordu: *"16.861 şeyimin 100'ünü görüyorum."* İki farklı birim bir oranın
+iki yanına konamaz.
+
+Artık birimler söyleniyor: **"139 relics · 1,066,282 items held"** ·
+TR **"139 relic · 1.066.282 parça elde"**. "relic" icat değil — boş durum
+zaten onu kullanıyor.
+
+**nöbet 299/299**
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `showcase` · `userstats` · `notifications` ·
+   `subscriptionStatus` · `leaderboard`.
+2. AÇIK — alt şerit örtmesi (rozet ızgarası · DŌJŌ rayı · envanterin son
+   kartı · cüzdan eşya kartı).
+3. AÇIK: `LFAViewModel` ve `RefinementViewModel` de `limit: 100` ile doğrudan
+   çağırıyor (8 çağrı). LFA DONUK olduğu için dokunulmadı; ölçülmeden
+   genişletilmez.
+4. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 15:45 · ㊲ **CÜZDANDA PARÇALAR BÜTÜNÜ AŞIYORDU**)
 
 ### 21.90 · ㊲ 🔴 ÜÇ SAYI YAN YANA, TOPLAMLARI TUTMUYOR

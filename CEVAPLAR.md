@@ -1,5 +1,34 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 17:00 — envanterinin üçte biri hiç yüklenmiyordu
+
+Envanteri açtım. Tepesinde **"100 shown · 16,861 total"** yazıyordu.
+
+İki ayrı kusur vardı.
+
+**Birincisi: liste gerçekten kırpıktı.** Uygulama envanterin ilk 100 satırını
+çekiyor ve sunucunun "devamı var, şuradan devam et" işaretini **atıyordu.**
+Yani 100'den çok kalemi olan oyuncu koleksiyonunun kalanına hiçbir yoldan
+ulaşamıyordu. Ölçüm:
+
+    önce   100 satır ·    16.861 parça
+    sonra  139 satır · 1.066.282 parça
+
+**39 kalem ve bir milyondan fazla parça görünmüyormuş.** Bu aynı zamanda
+sabahki GOLD kusurunun da kökü: Gold o görünmeyen 39 satırdan biriydi.
+Sabah "Gold'u ayrıca sor" diye çözmüştüm; şimdi kökü de kapandı.
+
+**İkincisi: o cümle iki farklı birimi bir oran gibi gösteriyordu.** Soldaki
+sayı kart adedi, sağdaki ise o kartlardaki toplam parça. Yan yana konunca
+"16.861 şeyimin 100'ünü görüyorum" gibi okunuyor. Artık ne olduğunu söylüyor:
+**"139 relic · 1.066.282 parça elde."**
+
+**Bugün bulunan kusurların ortak yanı:** hiçbiri çökme değil. Hepsi
+*"kazandığın şey görünmüyor"* biçiminde. Rozetler, dolap karoları, envanter
+satırları, Gold bakiyesi. Oyun çalışıyordu — sadece senin olanı sana
+göstermiyordu.
+
+
 ## 2026-09-13 15:45 — cüzdanda parçalar bütünü aşıyordu
 
 Cüzdanı açtım. Üç sayı alt alta duruyor: toplam, sinyal tarafı, piyasa tarafı.
