@@ -32,6 +32,64 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 02:00 · 🔴 **MÜHÜRLÜ %100 SÖZÜ ÜÇ YERDE KANITSIZDI**)
+
+### 21.103 · KANITSIZ NÖBET ENVANTERİ — ölçüldü
+
+| | sayı |
+|---|---|
+| adlandırılmış yasa taşıyan süit | 24 |
+| mutasyon koşucusu OLAN | 12 |
+| **hiç sınanmamış** | **12** |
+| **kanıtsız yasa** | **97** |
+
+Yani kuralların yarısı yeşil görünüyor ama kırılabildiğini hiç göstermemiş.
+Sıra **en yüksek bahisliden** başladı.
+
+### 21.104 · GARANTİ YOLU — 6 yasa yeşildi, 10 mutasyonun 4'ü KAÇTI
+
+Bu süit oyunun **mühürlü para etiğini** koruyor: *"Quantum Reforge %100
+garantili"*. Üç gerçek boşluk çıktı.
+
+**① %99'DA "GARANTİLİ" DENEBİLİYORDU.** `isGuaranteed` eşiği 99'a indirildi,
+hiçbir yasa yanmadı. Sebep: **her tanık ZATEN %100 olan bir vakayı
+soruyordu.** Pozitif tanıkların hepsi vardı, **negatif tanık hiç yoktu.**
+⇒ Bir söz ancak **TUTULMADIĞI** durumda da sınanırsa kanıtlanmış olur.
+
+**② İCRA YOLUNUN KIRPMASI KANITSIZDI.** `Math.min(..., 100)` söküldü, hiçbir
+yasa yanmadı — çünkü **önizleme yolunun AYRI bir kırpması var** ve bütün
+tanıklar onu okuyordu. İki katman aynı sanılıyordu.
+
+**③ 🔴 EN TEHLİKELİSİ — TAVAN SÖKÜLÜNCE OYUNCU SCROLL YAKAR.**
+`burnItem(tx, userBoost.id, boostCount)`: kırpma yoksa **9 scroll isteyen
+oyuncunun 9'u da yakılır**, şans yine 100'de kalır ⇒ **dört scroll sessizce
+kaybolur.** Bunu tek bir `Math.min` engelliyordu ve o satırı **hiçbir test
+okumuyordu.**
+
+**④ M6 BENİM KÖTÜ MUTASYONUMDU.** `<=` → `<`. `rng()` ∈ [0,1) olduğu için
+`rng()*100` hiçbir zaman 100'e ULAŞMAZ; iki ifade de aynı davranır. *Yasa
+değil mutasyon zayıftı.* Ölçeği gerçekten kaydıran biçimle değiştirildi.
+
+**YASA-6 eklendi** (4 yasa): negatif tanık · icra yolunun kendi kırpması ·
+tavanın İKİ katmanda tutması · yorum-ayıklama vakumu. Taban **24 → 28**.
+
+**KARNE: 10/10 TUTTU · 0 KAÇIRDI · 0 EŞLEŞMEDİ.**
+
+⚠ Hedef canlı ekonomi kodu: yedek önce diske, her mutasyondan sonra koşulsuz
+  geri yükleme, testler izole DB. Koşum sonrası `git diff` boş.
+
+### ⟶ SIRADAKİ
+
+1. 🔴 **iOS PUSH HÂLÂ BEKLİYOR** — telefon `unavailable`. Bekleyen commit: 1.
+2. Kalan **11 sınanmamış süit** (86 yasa). Sıradaki en yüksek bahisliler:
+   `gunluk-kota-gorunurlugu` (8) · `envanter-kanal-nobeti` (11) ·
+   `kavsak-esik-olcegi` (11).
+3. Ham cümle borcu C8: taban 90 → hedef 74 (31 Ekim).
+4. AÇIK: kervan FAB fiyat örtmesi · sezon satırı paydasız · APSMaster adı
+   (prod, onay bekliyor) · `ham_kod_guard` kapsamı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 00:30 · 🔴 **59 YEŞİL YASA, İKİSİ KIRILAMIYORDU**)
 
 Telefon ağdan düştü (`state: unavailable`), iOS push'u kapıda bekliyor —

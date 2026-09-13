@@ -1,5 +1,40 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 02:00 — "%100 garanti" sözü üç yerde kanıtsızmış
+
+Önce ölçtüm: kural taşıyan 24 nöbetin **12'si hiç sınanmamış**, 97 kural
+kanıtsız. Yani yarısı yeşil görünüyor ama kırılabildiğini hiç göstermemiş.
+
+En yüksek bahisli olandan başladım: **garanti yolu**. Orası oyunun mühürlü
+sözünü koruyor, yani Quantum Reforge'un yüzde yüz garantisini. Altı kuralı
+var, hepsi yeşildi. Bilerek bozdum: **on denemenin dördü kaçtı.**
+
+**Bir: yüzde 99'da "garantili" denebiliyordu.** Eşiği 99'a indirdim, hiçbir
+kural yanmadı. Sebebi şu: bütün tanıklar zaten yüzde yüz olan bir durumu
+soruyordu. Bir söz, ancak tutulmadığı durumda da sınanırsa kanıtlanmış olur.
+
+**İki: iki ayrı katman aynı sanılıyordu.** Oranı yüzde yüzde kırpan satır
+sökülünce kimse görmedi, çünkü önizleme tarafında ayrı bir kırpma var ve
+bütün testler onu okuyordu.
+
+**Üç, ve en tehlikelisi: oyuncu scroll yakabilirdi.** Scroll tavanını
+uygulayan satırı söktüm, yine hiçbir kural yanmadı. Ama o satır scroll'ları
+gerçekten yakıyor. Kırpma olmasa dokuz scroll isteyen oyuncunun dokuzu da
+yanar, şans yine yüzde yüzde kalır. Dört scroll sessizce kaybolur ve kimse
+söylemez. Bunu tek bir satır engelliyordu ve o satırı hiçbir test okumuyordu.
+
+**Dört: bir tanesi benim hatamdı.** Zar karşılaştırmasını değiştirdim ve
+kaçtı, ama ölçtüm: iki hâli de aynı davranıyor. Yasa değil sınav zayıftı.
+
+Dört yeni kural ekledim, taban 24'ten 28'e çıktı, **on mutasyonun onu da
+tutuyor.** Hedef canlı ekonomi kodu olduğu için yedek önce diske yazıldı,
+her denemeden sonra dosya geri yüklendi ve testler izole veritabanında koştu.
+Koşum sonrası kaynak tertemiz.
+
+**Hâlâ bekleyen:** telefon ağdan düştü, iOS tarafında bir commit push
+edilmeyi bekliyor.
+
+
 ## 2026-09-14 00:30 — 59 yeşil kural, ikisi aslında kırılamıyordu
 
 Telefon ağdan düştü, iOS tarafı push kapısında bekliyor. Kapı haklı: kod
