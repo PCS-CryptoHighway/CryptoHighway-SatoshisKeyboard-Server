@@ -90,7 +90,7 @@ async function main() {
     },
     {
       itemCode: 'APS_MASTER',
-      name: 'APSMaster',
+      name: 'APS Master',
       description: 'Multiplies combo damage by your live APS (taps in last second). Effective at 5+ APS — slow tapping shows minimal effect; rapid bursts compound. Item level caps the bonus.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
       status: 'ACTIVE',
@@ -98,7 +98,7 @@ async function main() {
     },
     {
       itemCode: 'OMEGATSU_MASTER',
-      name: 'OmegatsuMaster',
+      name: 'Omegatsu Master',
       description: 'Multiplies all Omegatsu phase damage by your item level. Stacks multiplicatively with the Prism Refractor base bonus and your daily streak multiplier — final phase damage = (10 + Prism level) × streak days × Omegatsu Master level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       status: 'ACTIVE',

@@ -393,14 +393,14 @@ export async function seedMasterItems() {
   const masterItems = [
     {
       itemCode: 'APS_MASTER',
-      name: 'APSMaster',
+      name: 'APS Master',
       description: 'Amplifies damage based on your current APS. Limit equals item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
       consumable: false,
     },
     {
       itemCode: 'OMEGATSU_MASTER',
-      name: 'OmegatsuMaster',
+      name: 'Omegatsu Master',
       description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       consumable: false,
