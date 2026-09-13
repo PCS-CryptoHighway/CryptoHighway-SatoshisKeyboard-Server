@@ -32,6 +32,67 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 19:30 · ㊵ **PARALI MERDİVEN SUSUYORDU** + bir iddia GERİ ÇEKİLDİ)
+
+### 21.95 · 🔴 GERİ ÇEKME — "ALT ŞERİT İÇERİĞİ ÖRTÜYOR" İDDİASI YANLIŞTI
+
+Bir önceki turda dört ekranda *"alt kısım yüzen menünün altında kalıyor"*
+dedim (rozet ızgarası · terminal DŌJŌ rayı · kayıt salonu · cüzdan eşya
+kartı). **Bu iddia YANLIŞTI ve ölçüm hatasıydı.**
+
+**Sebep:** `sim-probe.sh` ekranı KAYDIRILMAMIŞ hâlde çeker. O karede şeridin
+hemen üstündeki her şey doğal olarak şeridin ARKASINDA görünür — çünkü
+oyuncu henüz oraya kaydırmamıştır. Kırpılma iddiası ancak **alt kareyle**
+(`alt-kare.sh`) sınanabilir.
+
+**Alt kareler ölçüldü ve üçü de TEMİZ:**
+
+| ekran | alt kare |
+|---|---|
+| kayıt salonu | kapanış paragrafı tam görünüyor, şeridi bolca aşıyor |
+| terminal | pazar listesi + dipnot tam, FAB dahil |
+| ayarlar | sürüm satırı tam (daha önce de ölçülmüştü) |
+
+⇒ `alt_serit_borcu_guard` mandalı (8/58) **gerçek bir tarihe** dayanıyor
+  (cüzdan eşya kartı 2026-09-12'de GERÇEKTEN kesiliyordu) ama bugünkü dört
+  iddia ona ait değildi. Açık kalem listesinden **SİLİNDİ**.
+
+### 21.96 · ㊵ PARALI MERDİVEN NE VERDİĞİNİ SÖYLEMİYORDU
+
+`karne/probe/vip.png`: oyuncu 5K · 20K · 60K · 150K puanlık **parayla**
+çıkılan bir merdiven görüyor ve **hiçbir basamağın karşılığını**
+öğrenemiyordu. Satırlar yalnız eşiği yazıyordu.
+
+**Sebep — SESSİZ DÜŞÜRME.** Sunucu merdiven sorgusunda HER kademe için
+`monthlyStipendGold` seçiyor ve yolluyor; `VipTierDTO` o alanı
+**çözümlemiyordu.** Cevap teldeydi, istemci atıyordu. Envanterin `cursor`ı
+ile **aynı şekil** (㊳).
+
+Artık: Bronze +200 · Silver +500 · Gold +1.200 · Primal +3.000 Gold/ay.
+⚠ Yeni vaat üretilmedi (sayı sunucudan, cümle zaten çevrili);
+  ödeneksiz basamak SUSAR.
+
+**İKİ NÖBET BENİ DURDURDU, İKİSİ DE HAKLIYDI:**
+· `altin_yasasi_guard --strict` — `brandGold` "KAZANILDI" der, VIP ödeneği
+  **satın alınır**. Renk basamağın kendi kimlik rengi oldu.
+· `dinamik_tip_guard` — yeni sabit-punto sitesi mandalı kırdı (2484 > 2483);
+  `.caption2` semantik puntoya geçildi, mandal 2483'te.
+
+**nöbet 299/299**
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `caravan` · `gameshub` · `proving` · `hunt` · `forge` ·
+   `dayledger` · `pnl` · `events`.
+2. AÇIK: `ham_kod_guard` kapsamı (Swift içi interpolasyon taranmıyor).
+3. AÇIK: eşya adı tutarsızlığı ("Attack Master" ✓ · "APSMaster" ✗) —
+   **prod verisi**, onay ister.
+4. AÇIK: `LFAViewModel` + `RefinementViewModel` `limit: 100` (8 çağrı);
+   LFA DONUK, ölçülmeden genişletilmez.
+5. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 18:15 · ㊴ **HAM KİMLİK EKRANDA** + tur karnesi)
 
 ### 21.93 · ㊴ "OP-DOUB" — köşede ham veritabanı kimliği

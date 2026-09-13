@@ -1,5 +1,43 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 19:30 — bir iddiamı geri çekiyorum + paralı merdiven susuyordu
+
+**Önce düzeltme.** Bir önceki raporda *"birkaç ekranda alt kısım yüzen menünün
+altında kalıyor"* dedim. **Bu yanlıştı.** Ölçüm hatası yaptım.
+
+Kare alan betik ekranı **kaydırılmamış** hâlde çekiyor. O karede menünün hemen
+üstündeki her şey doğal olarak menünün arkasında görünür, çünkü oyuncu oraya
+daha kaydırmamıştır. Kırpılma ancak **aşağı kaydırılmış** kareyle sınanabilir.
+Üç ekranın alt karesini çektim: kayıt salonu, terminal ve ayarlar. **Üçü de
+temiz**, içerik menüyü bolca aşıyor. İddiayı geri çekiyorum ve açık kalemler
+listesinden sildim.
+
+**Bulduğum yeni kusur: VIP merdiveni ne verdiğini söylemiyordu.**
+
+Ekranda 5.000 · 20.000 · 60.000 · 150.000 puanlık dört basamak var ve bu
+puanlar **parayla** kazanılıyor. Ama hiçbir basamak karşılığında ne verdiğini
+yazmıyordu. Yalnız eşik vardı.
+
+Sunucu o bilgiyi **zaten gönderiyormuş.** Her basamağın aylık Gold ödeneği
+cevabın içindeydi; uygulama o alanı okumadan atıyordu. Envanterdeki kusurla
+birebir aynı şekil: cevap geliyor, istemci düşürüyor.
+
+Şimdi merdiven şunu diyor:
+
+    VIP BRONZE   5K pts    Aylık ödenek: +200 Gold
+    VIP SILVER   20K pts   Aylık ödenek: +500 Gold
+    VIP GOLD     60K pts   Aylık ödenek: +1.200 Gold
+    PRIMAL VIP   150K pts  Aylık ödenek: +3.000 Gold
+
+Oyunun kendi standardı zaten buydu: günlük ödül ekranı *"28 ödülün hepsi
+önden gösterilir, sürpriz yok"* diyor. Para istenen yerde vaat kapalı duramaz.
+
+**İki kendi kapım beni durdurdu ve ikisi de haklıydı.** Önce ödeneği altın
+renkle yazdım; kapı reddetti çünkü altın renk bu oyunda "kazanıldı" demek ve
+VIP ödeneği satın alınıyor. Sonra sabit punto kullandım; ikinci kapı reddetti
+çünkü yazı büyütme ayarıyla büyümeyen metin ekliyordum. İkisini de düzelttim.
+
+
 ## 2026-09-13 18:15 — bugünün karnesi: 11 kusur, hepsi aynı aile
 
 Bugün ekranları tek tek açtım. **On bir kusur** çıktı ve hiçbiri çökme değil.
