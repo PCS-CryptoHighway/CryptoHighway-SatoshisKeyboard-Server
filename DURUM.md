@@ -223,10 +223,266 @@ kusur sandım; **alt kare** onun yalnız kaydırma kıvrımı olduğunu gösterd
 (STATS + EQUIPMENT + BADGE hepsi aşağıdaymış). `alt-kare.sh` tam bunun
 için var — ve bu, turun **onuncu** aklaması oldu.
 
-### ⟶ SIRADAKİ ADIM
-Ekran turu devam (kalan probe rotaları). Sonra K2 (8 ölü tuş — yalnız
-ekran diriltilirse) ve K3 (4 bekleyen ekran — Reader kararı).
-A7'de canlı borç kalmadı.
+### 🔴 21.152 · ZİNCİR İDDİASI BİR HALKA DERİNDE HÂLÂ KIRPILIYORDU
+
+Forge karesi sabahki düzeltmemin **yarım** olduğunu gösterdi:
+`LFA(TERMINAL(FORGE…`. `.layoutPriority(1)` (21.144) 13-14 karaktere
+yetti, 20'ye yetmedi.
+
+🔴 **SEBEP TAM DA 21.144'TE TEŞHİS ETTİĞİM ŞEYDİ ve ben yalnız YARISINI
+düzeltmiştim:** kısa forma düşüş kapısı (`widthBudget = 26`) bir TAHMİNDİ
+ve **hiçbir zaman ateşlenmiyordu** — en uzun gerçek form bile 21 karakter.
+Tasarımın kendi dar-ekran fallback'i **ölü bir daldı**. Yanlış birimi
+teşhis etmek, kapıyı düzeltmek değildir.
+
+**Kare kanıtları (tahmin yok):**
+
+| form | uzunluk | kare |
+|---|---|---|
+| `LFA(TERMINAL)` | 13 | ✓ sığıyor |
+| `LFA(EQUIPMENT)` | 14 | ✓ sığıyor |
+| `LFA(TERMINAL(FORGE))` | 20 | ✗ **kırpıldı** |
+
+⇒ Gerçek sınır **14 ile 20 arasında**. 15–19 ÖLÇÜLMEDİ, bu yüzden eşik
+ölçülmüş en büyük **sığan** değere çekildi: **14**. *Ölçmediğim aralığı
+"sığar" saymak, bu kusuru baştan doğuran varsayımın aynısı olurdu.*
+
+Sonuç üç kareyle doğrulandı: Forge → `LFA(T(FORGE))` tam okunuyor,
+Terminal ve Equipment **bozulmadı**.
+
+⚠ **İKİ AYRI İŞ:** öncelik iddianın KIRPILMAMASINI, eşik satıra
+SIĞMASINI sağlar. Biri olmadan öteki yetmiyor.
+
+### ✅ 21.153 · SIRALAMA ÖDÜLÜ — İKİ FARKLI SİSTEMİ KARŞILAŞTIRIYORDUM
+
+Sıralama karesi *"NE KAZANIRSIN: 1 → APS Master · 2–3 → 300 Gold ·
+4–10 → 100 Gold"* diyordu. Sunucuda
+`workers/lfa-leaderboard-reward.worker.ts#REWARD_TABLE` **başka sayılar**
+taşıyor (1 → Primal 11010 · 2–3 → Ancient 1010 · 4–10 → Paragon 10).
+**Ayrışma iddia etmeye bir adım kalmıştı.** Ölçüm durdurdu:
+
+| | ne |
+|---|---|
+| `REWARD_TABLE` | kazanılan EŞYANIN kademesi/seviyesi (`EARNED_RANK` kanıt izi) |
+| Ekrandaki satır | `LeaderboardRewardConfig.tiers[].rewards` (Gold/ITEM ödül JSON'u) |
+
+**İkisi aynı büyüklüğün iki değeri değil, İKİ AYRI SİSTEM.** Karşılaştırma
+bir kategori hatasıydı.
+
+🔴 **VE ASIL SORU ZATEN YAPISAL OLARAK KAPALIYDI** — "vaat edilen ≠ verilen"
+olabilir mi? Hayır:
+
+```
+önizleme  (controller:212)  summary: odulOzeti(t.rewards, adlar)
+ödeme     (service:541)     grantReward(tx, userId, tier.rewards)
+```
+
+İkisi de **aynı kaydın aynı alanını** okuyor (`config.tiers[].rewards`).
+Vitrin ile banka arasında ayrışacak bir kopya YOK. Üstelik `odulOzeti`
+tanımadığı tipi **yutmuyor**, ham yazıyor; boş listeye `—` değil
+`ÖDÜL TANIMSIZ` diyor. **On ikinci aklama.**
+
+⚠ Aynı karede iki şey daha ölçüldü ve ikisi de temiz çıktı: tahtada
+**tek gerçek satır** var (sahte rakip üretilmemiş — A3 ekranda tutuyor) ve
+pay-to-win karşıtı cümle yerinde (*"bu tahta satın alınamaz"*).
+
+---
+
+## ⟶ EKRAN TURU KARNESİ — GÜNCEL (Katman 1 · adım 3)
+
+| | sayı |
+|---|---|
+| okunan ekran | **18** (+ 1 alt kare · 3 doğrulama tekrarı) |
+| 🔴 kusur | **5** — hepsi kapandı, hepsi kare kanıtlı |
+| ✅ aklama | **12** — hepsi ölçüldü, hiçbiri yayınlanmadı |
+| aletlerin görebileceği | **0/5** |
+
+**Kusurlar:** zincir iddiası kırpılması (İKİ halkada, İKİ ayrı sebep:
+öncelik + eşik) · paywall fiil uyumu · Yarık'ta boş kalan anahtar
+bölümü · rozet kartında ham kayıt.
+
+🔴 **TURUN SİCİLİ — ölçüm beni 12 kez yanlış iddiadan, 2 kez de yanlış
+DÜZELTMEDEN korudu.** Aklamaların oranı (12/17) bir zayıflık değil, hattın
+çalıştığının kanıtı: gözle bakmak şüphe üretir, ölçüm o şüpheleri eler.
+
+---
+
+# 🔴 21.154 · READER AÇIYI AÇTI — AUTHENTICITY'NİN İKİNCİ YARISI: **DENEYİM**
+
+**Reader, 2026-09-13 (kendi cümleleri):**
+
+> *"bro geçip gittiğin mesela equip.png görüyorum ekranda sen orada
+> authenticity görüyor musun o kadar kopuk ki görsel deneyim. renk bile
+> tutmuyor renk dedim diye sadece rengi dönüştürüp geçme ben true
+> authenticity istiyorum pixel pixel her yere gir çık renk diyerek örnek
+> verdim baştan sonra kopuk bir deneyim veriyor. söylediklerimi açı olarak
+> gör ve aynı mantıkta başka açılar bul her şeyi authenticity ile var et."*
+
+🔴 **VE HAKLI.** A1–A7 ailesinin tamamı **VERİYİ** ölçüyor: sahte veri,
+sessiz düşüş, ham kayıt, ayna ayrışması. Yedisi de doğru ve **hiçbiri**
+oyuncunun ekrana bakınca hissettiği şeyi ölçmüyor. Oyuncu "bu oyun kendini
+biliyor mu" sorusunun cevabını renkten, ritimden, kap dilinden alır —
+veriden değil. **Ben 18 kare okudum ve bu ekseni HİÇ görmedim.**
+
+Renk bir örnekti. Aynı mantıkla türetilen açı ailesi — **G-SERİSİ**:
+
+| | yasa |
+|---|---|
+| **G1** | Bir karede baskın renk **ailesi** sayısı tavanı aşamaz |
+| **G2** | Her baskın renk RDL kanonunun bir tonu olmalı |
+| **G3** | Bir karede baskın olup oyunun geri kalanında yok olan renk, o ekranı **koparır** |
+| **G4** | Bir rengin **ANLAMI** tekildir — sarı hem para hem eylem olamaz |
+| **G5** | Ekranda **tek birincil eylem** vardır |
+| **G6** | Kap dili tekildir (yarıçap · dolgu · zemin tek ölçekten) |
+| **G7** | Tipografi kurala bağlıdır (büyük harf ↔ cümle düzeni, tracking) |
+| **G8** | Dikey ritim bir ölçekten gelir |
+| **G9** | Hiçbir şey kenarda kırpılmaz, alt bar içeriği örtmez |
+| **G10** | **Aynı rol her ekranda aynı görünür** (süreklilik) |
+
+Bu turda G1–G3 için **alet yazıldı ve koştu**; G4–G10 henüz ölçülmedi ve
+aracın çıktısı bunu AÇIKÇA YAZIYOR (körlük gizlenmez).
+
+### 🔧 ALET — `tools/numbers/kare_uyumu_guard.py` (saf Python PNG çözücü)
+
+Bu makinede PIL/numpy YOK; araç PNG'yi kendi çözer (IHDR + IDAT + beş satır
+filtresi). Kanon `Color.swift`ten OKUNUR, elle yazılmaz.
+
+🔴 **VE ARACIN İLK HÂLİNİ ÖLÇÜM REDDETTİ.** İlk yazımda her piksel doğrudan
+token'a mesafeyle karşılaştırılıyordu ve onlarca renk "kanon dışı" çıkıyordu.
+Ölçüm gösterdi ki bunlar kanon renginin saydamlıkla zemine karışmış hâli:
+
+```
+ölçülen = α·token + (1−α)·zemin
+```
+
+yani ölçülen renk **zemin ile token arasındaki DOĞRU PARÇASI üstünde** durur.
+Doğrudan mesafe bu yolu göremez ⇒ her yumuşak kenar, her gölge "ihlal"
+sayılırdı. **Ayırt etmeyen alet süstür** (21.143). Sınıflandırma bir
+İZDÜŞÜME çevrildi; hue kovaları da kaldırıldı (bir turkuazın dört kovaya
+dağılması dört aksan değil, bir ailenin kenar yumuşatmasıdır).
+**Sahte alarm 100+ → 40.**
+
+Vakum ÇİFT YÖNLÜ: çıpa kare (`fikstur/kare-uyumu-cipa.png`) hem kanon dışı
+macenta taşır (görülmeli) hem kanon içi turkuaz (ihlal SAYILMAMALI). Biri
+düşerse araç kırmızı.
+
+### 📊 İLK ÖLÇÜM — 73 kare · 40 ihlal (G1 4 · G2 25 · G3 11)
+
+Dağınık değil **kümelenmiş** — yani rastgele bir bozulma değil, birkaç
+belirli yüzey:
+
+| yüzey | bulgu |
+|---|---|
+| **settings / settings-alt** | 7 kanon dışı ton — *Upgrade* banner'ı **dört hue'lu gökkuşağı gradyanı** (mint→yeşil→cyan→mavi) + 3B emoji hediye kutusu + siyah hap tuş. Oyunun geri kalanı düz piksel-art ve tek aksan. **Başka bir uygulamadan gelmiş gibi duruyor — ve bu bir PARA yüzeyi.** |
+| **highwaypass** | 6 renk ailesi + 3 kanon dışı mavi; `kervanAltini` yalnız 2 karede |
+| **achievements** | 5 aile; `coinSOL` **tek** karede — ekranı koparıyor |
+| **activity-SONRA** | `#35E0FF` — `SetCompletionHost.swift:77`'de **elle yazılmış**, kanonda yok |
+
+### 🔴 21.155 · EN AĞIR BULGU PARADA: AYNI İKİ SAYI, ÜÇ EKRAN, ÜÇ ŞEKİL
+
+| ekran | GOLD | P1X |
+|---|---|---|
+| `equip.png` | `1,045,368` | `4,067,990,958,340,273` **tam** |
+| `market.png` | `1,045,368` | komşusuna **yapışık** (ayraç yok, iki sayı tek sayı gibi okunuyor) |
+| `settings.png` | `-` | `4,067,990,958…` **KIRPIK** |
+
+Ve dosyanın **kendi yasası** bunu yasaklıyor (2026-09-13, `HeaderCoin`):
+*"Kırpılan sayı, kısaltılan sayıdan kötüdür… kırpma yalnız gizlemez,
+BÜYÜKLÜK HAKKINDA YANILTIR — baştaki haneler durduğu için 4 katrilyon, 4
+milyar gibi okunur."* Yasa yazıldı, `minWidth` + `fixedSize` eklendi ve
+**bu barda tutmadı**.
+
+⚠ **İKİNCİ KAYIP AYNI SATIRDA:** `equip.png`de seri dilimi (`DAY ONE`)
+**hiç yok**, `settings.png`de var. Yani bar sığmadığında NE düşeceği bir
+karar değil, SwiftUI'ın o anki bölüşümü — bir ekranda para hanesi ölüyor,
+ötekinde gün işareti. **Kaybın kendisi rastgele.**
+
+⚠ **MEKANİZMA HENÜZ İZOLE EDİLMEDİ** ve bu yüzden sebep İDDİA EDİLMİYOR:
+`settings`in para bloğu `equip`inkinden DAR (`GOLD -` vs `GOLD 1,045,368`)
+olduğu hâlde kırpılan O — yani "başlık uzunluğu yer yiyor" açıklaması tek
+başına yetmiyor. Kare bir KUSUR kanıtıdır, bir SEBEP kanıtı değil (21.145).
+
+### 🟢 21.156 · ÜST ŞERİT — KAYIP ARTIK RASTGELE DEĞİL, KARAR
+
+**İnşa edildi, kare doğruladı** (`karne/serit/ustbar-{once,sonra}.png`).
+
+`HeaderCoin`in kendi yasası 2026-09-13'te kırpmayı zaten yasaklamıştı ama
+koruma **hücrenin içinde** kalıyordu: satır bloğa az yer verince hücre yine
+eziliyordu. Koruma satır seviyesine çıktı — para bloğu `layoutPriority(2)`.
+
+Zincir satırı artık bir **merdiven** (`ViewThatFits`): sığmayan dilim
+KÜÇÜLMEZ, **DÜŞER**.
+
+```
+① başlık · canlılık · seri      ② başlık · canlılık
+③ başlık · canlılık NOKTASI     ④ başlık
+```
+
+⚠ **③ BASAMAĞI SONRADAN EKLENDİ VE SEBEBİ ÖNEMLİ:** ilk merdiven para
+hanesini kurtardı ama canlılık dilimini **üç ekranda birden** sildi. Bir
+kusuru düzeltirken başka bir sinyali öldürmek de bir kusurdur — kayıp
+rastgelelikten çıkıp KASITLI olurdu, ama yine kayıp olurdu. Nokta bu
+dosyanın kendi reçetesi (`HeaderOnlineCount` R0 MUTE: *"nokta ve renk
+'dünya açık' demeye yeter"*), icat değil.
+
+**Kare sonucu:** dört ekranda para **TAM ve AYNI**, başlıklar tam
+(`ACHIEVEME…` → `ACHIEVEMENTS`), nokta yerinde.
+
+### 🟢 21.157 · AYARLAR BANNER'I — ÜÇ YAMA, TEK KÖK
+
+`UpgradeBadge` deponun **en kirli iki karesini** tek başına üretiyordu:
+`settings` + `settings-alt`, **7 kanon dışı ton**. Kaynak tek satırdı:
+
+```swift
+LinearGradient([#7EFFD8, #00ED97, #0057FF])   // üç ham hex, dördü hue
+```
+
+🔴 **VE DOSYA ÜÇ KEZ YAMALANMIŞ — ÜÇÜ DE AYNI KÖKÜN BELİRTİSİ:**
+
+| yama | ne dedi |
+|---|---|
+| okunurluk | *"Gökkuşağı gradyanda açık metin okunmuyordu"* → metin koyuya çevrildi |
+| SE turu | CTA metni sıkışıyordu → `fixedSize` |
+| 2026-08-12 | CTA koyu-üstüne-koyu, hesapların **%92'sinde görünmüyordu** → dallı renk |
+
+Dosya kusurun adını **kendisi koymuş** (*"gökkuşağı gradyan"*) ve üç kez
+belirtisini almış. *Kusur ikinci kez olduysa ilk çözüm yorumdu.*
+
+✅ **Renk seçilmedi, ÖLÇÜLDÜ:** `brandCyan` 73 karenin **33'ünde** var ve
+oyunun kendi satın-alma yüzeyi `store`un da birincil rengi. Banner artık
+kanonik `cardStyle` kabuğunda, koyu zeminde, tek turkuaz CTA ile.
+`brandGold` bilerek kullanılmadı — altın YALNIZ kazanılana ayrılmış aksan,
+bu ise bir satın alma çağrısı.
+
+⚠ **DÜRÜST TAKAS (gizlenmiyor):** gökkuşağı şerit gözü daha çok çekiyordu ve
+bu bir PARA yüzeyi. CTA hâlâ ekrandaki en parlak dolu eleman — göz yine
+oraya iniyor; kaybolan dört renkli ZEMİN. Karşılığında üç yamanın kökü
+kapandı ve kontrast **dalsız** oldu.
+
+### 📉 MANDAL: 40 → 21 (G1 4 · G2 11 · G3 6)
+
+⚠ **VE G3'Ü BİR KEZ GEVŞETTİM — GEREKÇESİ VE KANITI YAZILI.** Ayarlar
+temizlenince G3 11→13 ÇIKTI: palet daraldıkça `coinSOL`/`tierUltimate` gibi
+**anlamı gereği nadir** tokenler eşiğe düşüyordu. Yasanın kendi başarısı
+sahte alarm üretiyordu. Muafiyet bir AF değil bir **TİP AYRIMI**: marka
+aksanı ↔ varlık rengi. Ve muafiyetin genel affa dönüşmediği **mutasyonla
+sınandı** (`muafiyet-genisletildi` → marka tokenlerine yayılınca sayı düşüyor
+ve araç bunu SÖYLÜYOR). **7/7 mutasyon · kontrol yeşil · M0 yeşil.**
+
+### ⟶ SIRADAKİ ADIM — G-serisi inşası, en ağırdan
+1. ~~Üst şerit~~ **✅ 21.156** · 2. ~~Ayarlar banner'ı~~ **✅ 21.157**
+3. **`highwaypass`** — kalan en kirli yüzey: 6 renk ailesi + 3 kanon dışı
+   mavi + `kervanAltini` yabancı aksanı. (G1 · G2 · G3 bir arada.)
+4. `#35E0FF` (`SetCompletionHost:77`) · `#204050` (`achievements`) ·
+   `#40C0C0` (`daily-alt`, `forge`) — elle yazılmış tekil hexler.
+5. G4–G10 için alet YOK — sırayla yazılacak; ilki **G9 (kırpılma/örtülme)**,
+   çünkü kareler onu şimdiden gösterdi (alt bar `settings`te "Delete
+   Account"ı, `inventory`de son kartı örtüyor).
+
+⚠ **AÇIK KALAN VE RENKLE ÇÖZÜLMEYEN BORÇ:** Ayarlar banner'ındaki
+`gift-box` hâlâ **3B emoji tarzı** bir render — oyunun düz piksel-art
+diline (bkz. `inventory` karesi) yabancı. Bu bir RENK değil bir VARLIK
+kusuru; sanat icat etmedim, borcu yazdım.
 
 ---
 
