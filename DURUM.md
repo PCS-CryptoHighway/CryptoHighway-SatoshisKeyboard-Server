@@ -32,6 +32,50 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 13:00 · 🟢 **İKİ DEPO DA TEMİZ — iOS PUSH BORCU KAPANDI**)
+
+Telefon oturum boyunca `unavailable` idi ve `build_borcu_guard` push'u
+**doğru şekilde** reddediyordu. Cihaz ağa döndü; `scripts/device-deploy.sh`
+koştu, build 389 telefonda (`fce30b33`), kapı yeşile döndü, **beş commit**
+push edildi.
+
+| depo | dal | bekleyen |
+|---|---|---|
+| sunucu | `asc-gonderim-kapisi` | **0** |
+| iOS | `inis/gorsel-1` | **0** |
+
+Telefona giden dört düzeltme:
+1. **21.111** YOKLUK SIFIR GİBİ GÖRÜNEMEZ — üç yüzeyde uydurma sayı
+2. **21.113** mağaza dipnotu — tek seferlik alım "aylık yenilenir" demiyor
+3. **21.115** aynı düşüş oranı iki ekranda iki sayı basıyordu
+4. (önceki) para yüzeylerinde uygulama içi dil seçimi
+
+### ⟶ BU TURUN KARNESİ
+
+| | sayı |
+|---|---|
+| kapatılan oyuncu-görünür kusur | **5** (1 sunucu · 4 iOS) |
+| yeni/genişletilen adlandırılmış yasa | **14** |
+| mutasyon koşumu | **41/41 TUTTU · 0 KAÇIRDI** |
+| ölçülüp ÇÜRÜTÜLEN şüphe | **4** (uydurma bulgu üretilmedi) |
+| kendi nöbetimde bulunan körlük | **3** (hepsi mutasyonla) |
+| koşan nöbet | 299 → **300** |
+
+### ⟶ SIRADAKİ
+
+1. ⓘ **TestFlight 389 YÜKLENMEDİ** — telefonda var, mağazada 388. T21:
+   *"yükleme SPAM DEĞİL KARARDIR"*; bu bir borç değil bir durum bildirimi.
+2. **Pre-push kancası bütçeyi aştı** (42s > 30s). Kancanın kendi notu:
+   *"düzeltilecek olan nöbetler değil KOŞUCU/KANCADIR — yavaş kapı, atlanan
+   kapıya dönüşür."* Ayrı kalem; 300 nöbet artık 30 sn'ye sığmıyor.
+3. Kalan 9 kanıtsız süit (67 yasa): `kavsak-esik-olcegi` (11) ·
+   `agirlik-kapisi` (9) · `ciplak-zincir-yuzey` (9) · `kullanim-yaldizi` (9) ·
+   `kavsak-haritasi` (9) · `kanit-raflari` (8) · `kullanim-yaldizi-tick` (7) ·
+   `dovme-izi-refine` (6) · `sinyal-borusu` (4).
+4. Ham cümle borcu C8: taban 90 → hedef 74 (31 Ekim, 48 gün).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 12:00 · 🔴 **AYNI ORAN İKİ EKRANDA İKİ SAYI**)
 
 ### 21.115 · DÜŞÜŞ ORANI İKİ YERDE FARKLI BASILIYORDU

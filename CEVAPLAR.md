@@ -1,5 +1,42 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 13:00 — telefon ağa döndü, bekleyen her şey gitti
+
+Oturum boyunca telefon ağda değildi ve bu yüzden iOS tarafındaki düzeltmeler
+yerelde birikiyordu. Kapı bunu **doğru** yapıyordu: telefonda olmayan kodu
+push etmeye izin vermiyor, çünkü o kod hiç çalıştırılmamış demektir.
+
+Telefon döndü. Kurdum, kapı yeşile döndü, hepsi gitti.
+
+**Şu an iki depoda da bekleyen sıfır.** Telefonundaki oyun şu dört düzeltmeyi
+taşıyor:
+
+1. Uydurma sayılar kalktı — DŌJŌ ödül kartı, Clash kart rozeti, Clash kuyruğu
+2. Altın ve paket sekmeleri artık "tek seferlik alım" diyor, "aylık yenilenir"
+   demiyor
+3. Düşüş oranları iki ekranda da aynı sayıyı basıyor
+4. Para ekranlarında uygulama içi dil seçimi
+
+### Bu turun karnesi
+
+**5 kusur kapandı** (1 sunucu, 4 telefon). **14 yeni kural** yazıldı ve
+**41 mutasyonun 41'i tuttu** — yani yazdığım her kuralın gerçekten
+kırılabildiği kanıtlı.
+
+**4 kez şüphelendim ve ölçüm beni çürüttü.** Bunları da yazdım, çünkü uydurma
+bulgu üretmek gerçek bulgu kaçırmaktan daha pahalı.
+
+**3 kez kendi kapımda körlük buldum** — üçünü de mutasyon sınavı yakaladı,
+ben değil. Biri en utandırıcısıydı: yazdığım kapı sınavdan tam not aldı ama
+**hiç koşmuyordu**, çünkü dosyanın son satırını yanlış desende yazmışım.
+
+### Bir şey senin kararını bekliyor
+
+Telefonundaki build **389**; TestFlight'ta duran **388**. Yani bu dört
+düzeltme henüz TestFlight'a yüklenmedi. Kural şu: *"yükleme spam değil
+karardır."* Yüklememi istersen söyle, yüklerim.
+
+
 ## 2026-09-14 12:00 — dördüncü bulgu: aynı oran iki ekranda iki farklı sayı
 
 Bu, oyunun en hassas yerinde çıktı.
