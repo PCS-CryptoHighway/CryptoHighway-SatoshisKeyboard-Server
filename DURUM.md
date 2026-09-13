@@ -110,11 +110,46 @@ bir BOŞLUKTU, bir yokluk değil. Bu, iddiayı doğru ölçeğe çekiyor:
 zincir büyük ölçüde korunuyor, korunmayan yer **seçenek listeleriydi** —
 ve o boşluk bu turda kapandı.
 
+### 21.136 · PARA YOLU AKLANDI — A7 mandalı 26 → 22
+
+A7 raporu `IAPManager`i *"muhtemelen gerçek kusur (PARA YOLU)"* diye
+işaretlemişti. Dört dalın DÖRDÜ DE okundu ve **dördü de aklandı**:
+
+| dal | gerçek |
+|---|---|
+| `loadProducts` catch | sessiz AMA **yüzey konuşuyor**: fiyat gelmezse `SubscriptionTierCard.isPurchaseBlocked` butonu KAPATIYOR + `offer.fault.storeNotReady` satırını basıyor (2026-08-12'de tam bu kusur kapatılmış: "Subscribe — —/mo" basılabilir butondu) |
+| `AppStore.sync` | `syncOK` düşüyor → `RestoreOutcome` ile çağırana gidiyor |
+| `checkVerified` | `return .unverified` — TİPLİ SONUÇ |
+| 409 dalı | kendi mantığı var |
+
+⇒ **Paywall yalan söylemiyor.** Bu, ölçümün beni durdurduğu **beşinci**
+yanlış iddia. Ve tam bu ölçüm nöbete eksik bir yasa kazandırdı:
+
+**④ TİPLİ SONUÇ DÖNDÜRME** — `catch { return .unverified }` düşüşü
+YUTMAZ; çağırana ayırt edilebilir bir sonuç verir. Nöbet bunu saymıyor ve
+sayıyı ŞİŞİRİYORDU. Sınırı da yazıldı: çağıranın o sonuçla ne yaptığını
+ölçmez.
+
+**Yeni ölçüm:** konuşan 49 → **53** · sessiz 26 → **22** (14 altyapı +
+8 okunmayan kanal). **Mandal aynı turda sıkıldı** (26→22, konuşan vakum
+tabanı 30→34).
+
+🔴 **VE NÖBETİN BAŞARI MESAJINA YENİ BİR DÜRÜSTLÜK SATIRI EKLENDİ:**
+*"22" bir KUSUR SAYISI DEĞİLDİR.* Nöbet **DALI** ölçer, **YÜZEYİ** değil;
+bir dal sessizken yüzey yokluğu dürüstçe anlatıyor olabilir — paywall tam
+böyle ölçüldü. Sayı bir **ARAŞTIRMA LİSTESİDİR**, her kalem ayrıca
+sınıflandırılır. Bu satır olmasaydı kendi raporum 22'yi 22 kusur diye
+okuturdu; aracın kendi vakumu (KATMAN-0 §6).
+
 ### ⟶ SIRADAKİ ADIM
 Zincir sınamasının kalan çiftleri (ödül tablosu · sezon sayıları · eşya
 nadirlikleri — abonelik/fiyat zaten `catalog_parity` ile çivili) ve
 Katman 1'in **3. adımı (ekran turu)**.
 Sonra Katman 2 (plan) ve Katman 3 (inşa).
+
+🟡 Açık borçlar: 14 altyapı düşüş dalı (bir kısmı DOĞRU sessiz — bozuk WS
+karesi) · 8 okunmayan kanal · `CryptoHighwayHome` sahte maket + 2 ölü tuş ·
+`MineRift` 6 ölü tuş.
 
 ---
 

@@ -1,5 +1,36 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 08:15 — PARA EKRANI TEMİZ ÇIKTI (kendi suçlamamı çürüttüm)
+
+Sabah yazdığım raporda şöyle bir satır vardı: *"IAPManager ürün yükleme
+düşüşü PARA YOLUDUR — muhtemelen gerçek kusur."* Gidip baktım.
+
+**Kusur yok.** Abonelik ekranında fiyat gelmezse:
+- satın alma butonu **kapanıyor** (basılamıyor),
+- altına *"mağaza şu an hazır değil"* satırı düşüyor.
+
+Yani oyuncu ne yanlış fiyat görüyor ne de boşluğa basıyor. Üstelik bu tam
+olarak 2026-08-12'de kapatılmış bir kusur: o gün buton "Subscribe — —/mo"
+yazıp BASILABİLİYORMUŞ.
+
+### Aletimin kendi körlüğünü buldum
+
+Nöbetim "bu hata dalı sessiz" derken **yalnız hata satırının kendisine**
+bakıyordu. Oysa hatayı bazen ekranın kendisi söylüyor — yukarıdaki gibi.
+Bir de şu vardı: bazı yerler hatayı "şu oldu" diye bir sonuçla yukarı
+gönderiyor; nöbetim bunu da saymıyordu.
+
+İkisini de ekledim. Sessiz sayısı **26'dan 22'ye** düştü ve mandalı aynı
+turda sıktım.
+
+**Ve nöbetin ekranına şu satırı ekledim:** *"22 bir kusur sayısı
+değildir."* Çünkü değil — bir **araştırma listesi**. Bu satır olmasaydı
+kendi raporum yarın 22 kusur varmış gibi okunurdu.
+
+Bugün ölçüm beni **beşinci** kez yanlış bir cümleden döndürdü.
+
+---
+
 ## 2026-09-15 07:00 — ZİNCİR SINAMASI İLK TURUNDA GERÇEK BİR YALAN BULDU
 
 Bugüne kadarki bütün nöbetler tek bir depoya bakıyordu. Bu turda ilk kez

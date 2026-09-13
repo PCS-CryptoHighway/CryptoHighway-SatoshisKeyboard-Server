@@ -88,7 +88,7 @@ bir düğme görüyor"* anlatısı hazırdı; ölçüm onu çürüttü. Bugünk�
 | aile | alet | tarama | aday | 🔴 | 🟡 | mutasyon |
 |---|---|---|---|---|---|---|
 | **A6** sahte veri maketi | `sahte_veri_guard` | 715 dosya | 1 | **0** | 1 | **12/12** |
-| **A7** yutan düşüş | `yutan_dusus_guard` | 715 dosya | 26 | **0** | 26 | **13/13** |
+| **A7** yutan düşüş | `yutan_dusus_guard` | 716 dosya | **22** | **0** | 22 | **13/13** |
 | **A5** ham kayıt ekranda | `ham_kayit_ekranda_guard` | 715 dosya | 6 | **0** | 0 | **7/7** |
 
 ### A6 · sahte veri maketi
@@ -105,7 +105,17 @@ KIRMIZI yanar (diriliş bedeli önce ödenir).
 BÜTÜN `case .failure` / `catch` dallarına sorar. Bir düşüş üç yoldan
 biriyle konuşmak zorunda: ① ses/haptik/toast ② yukarı taşıma (`throw`,
 `onFailure?(`, `Fail(error:`) ③ ekranın OKUDUĞU bir alana yazma.
-Ölçüm: konuşan 49 · **sessiz 26** (18 altyapı/taşıyıcı, 8 okunmayan kanal).
+Ölçüm: konuşan **53** · **sessiz 22** (14 altyapı/taşıyıcı, 8 okunmayan kanal).
+
+⚠ İlk ölçüm 26'ydı. `IAPManager`in dört dalı okunurken **④. konuşma yolu**
+çıktı: `catch { return .unverified }` düşüşü yutmaz, çağırana ayırt
+edilebilir bir sonuç verir. Eklendi, sayı düştü, mandal aynı turda sıkıldı.
+
+🔴 **VE SAYI BİR KUSUR SAYISI DEĞİLDİR** — nöbet DALI ölçer, YÜZEYİ değil.
+Paywall tam bunun kanıtı: `loadProducts` catch'i sessiz ama fiyat gelmezse
+buton KAPANIYOR ve `offer.fault.storeNotReady` satırı düşüyor. Rapor
+`IAPManager`i "muhtemelen gerçek kusur (PARA YOLU)" diye işaretlemişti;
+ölçüm dördünü de AKLADI. Nöbetin başarı mesajına bu sınır YAZILDI.
 
 ### A5 · ham kayıt ekranda — kardeşin ikizi DEĞİL
 `ham_kod_guard` VAR ama kapsamı `.strings` tablolarıdır ve gövdesinde
