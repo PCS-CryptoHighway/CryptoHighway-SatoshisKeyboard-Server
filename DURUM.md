@@ -32,6 +32,70 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 20:00 · 🔴 **GRAFİK: BİR CANLI MOTOR, BİR RAFTA**)
+
+Reader: *"grafikler iyi çalışmıyor, Phantom wallet'taki gibi olsun."*
+Dört davranış seçti (akan çizgi · parmakla gezinme · aralık geçişi ·
+yön rengi) ve yönü: **yerel grafiği canlandır + tek motora in.**
+
+### 21.122 · ÖLÇÜM — VE İKİ KEZ KENDİ İDDİAMI DÜZELTTİM
+
+**① "Parmakla gezinme YOK" — YANLIŞ.** `chartXSelection` (iOS 17 API'si)
+aradım, bulamadım, *"yok"* dedim. Oysa grafik onu **elle** kurmuş:
+`isInspecting` · `hoveredIndex` · `inspectContent` · sürükleme katmanı ·
+`currentPriceIndicator`. ⇒ İstenen dördün **biri zaten vardı**.
+*(Ders: bir API'nin yokluğu, o DAVRANIŞIN yokluğu değildir.)*
+
+**② "Market ekranında yerel grafik var" — YANLIŞ, ve bu daha ağır.**
+Kapsamlı arama: `Market()` **yalnız kendi `#Preview`'ünde** geçiyor.
+Hiçbir gezinme oraya götürmüyor, hiçbir sekme barındırmıyor.
+
+⇒ **YEREL GRAFİK OYUNCUYA HİÇ ULAŞMIYOR.** Oyuncunun gördüğü her grafik
+  (Terminal · Pro · Coin detay) **WKWebView + TradingView**.
+⇒ *"İki motor"* yok: **bir canlı (pahalı), bir rafta (ucuz).**
+
+### ⟶ ÖLÇÜLEN TABLO
+
+| | Terminal · Pro · Detay | rafta duran |
+|---|---|---|
+| motor | WKWebView + TradingView | Apple yerel `Charts` |
+| oyuncu görüyor mu | **EVET** | **HAYIR** |
+| maliyet | web görünümü + JS köprüsü | yerel |
+| bulunduğu ekranın hızı | **77 fps** (eşik 110) | — |
+
+### ⟶ BU TURDA YAPILAN
+
+Raftaki grafik, tek motora inerken kullanılacak hâle getirildi:
+
+**YÖN RENGİ** — çizgi ve gradyan artık yönden türüyor. Renk **icat
+edilmedi**: kanon `Color.swift`te yazılı (`brandGreen` #10B981 ·
+`brandRed` #EF4444). Yön **görünen pencereden** okunur; düzde nötr kalır.
+⚠ Renk mantığı zaten vardı (`LivePriceText.color(for:)`) — grafik onu
+`forcedColor: .colorTextDark` ile **eziyordu**.
+
+**AKAN ÇİZGİ** — `.transaction { $0.animation = nil }` her şeyi
+donduruyordu. O satırın **haklı bir yarısı** vardı: parmakla kaydırırken
+ölçek animasyonlu olursa hareket parmağın ardından gelir. Ama aynı satır
+veri değişimini de donduruyordu.
+⇒ İkisi **ayrıldı**: etki alanı (pan/zoom) animasyonsuz · veri akar.
+⚠ Hareket `RDLMotion.honest` **tek kapısından** geçer — yani oyuncunun yeni
+"Varış hareketi" düğmesi bu grafiği de yönetir. Ayrı anahtar icat edilmedi.
+
+**Kanıt:** BUILD SUCCEEDED · `nobetler.sh` **301/301 KIRMIZI YOK** ·
+`strings_doctor --strict` circir kırılmadı · telefona kuruldu · push edildi.
+
+⚠ **OYUNCU BUNU HENÜZ GÖRMÜYOR** — grafiğin bulunduğu ekran gezinme
+  grafiğinde değil. Görünürlük *"tek motora in"* adımıyla gelir.
+
+### ⟶ SIRADAKİ (Reader'ın seçimi)
+
+**Tek motora in:** Terminal'deki WebView grafiğini yerel grafikle değiştir.
+Kazanç iki katlı — hem *"Phantom gibi"* davranış hem 77 fps'in en büyük
+şüphelisinin kalkması. Yeniden yazılacaklar: zaman ölçeği etiketleri ·
+aralık değiştirme · boş/hata durumu · coin rengi (tint).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 18:00 · 🟢 **FİYAT AKIŞI HİPOTEZİ ÇÜRÜDÜ — ÖLÇÜMLE**)
 
 Keskinleştirilen alet konuştu. Reader'ın *"önce ölç, sonra dokun"* seçimi

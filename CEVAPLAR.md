@@ -1,5 +1,58 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 20:00 — grafikler: neyin ne olduğunu ölçtüm, iki kez kendimi düzelttim
+
+"Grafikler iyi çalışmıyor, Phantom'daki gibi olsun" dedin. Önce ne olduğuna
+baktım ve iki kez yanıldığımı gördüm — ikisini de düzeltiyorum.
+
+**Birinci yanılgım:** "parmakla üzerinde gezinme yok" demiştim. Yanlış. Var —
+sadece Apple'ın hazır yöntemiyle değil, elle yazılmış. Ben hazır yöntemi
+aradım, bulamayınca "yok" sandım. **Bir yöntemin yokluğu, o davranışın
+yokluğu değil.**
+
+**İkinci yanılgım, ve bu daha önemli:** "Market ekranında yerel grafik var"
+demiştim. Aslında **o ekran uygulamada yok.** Kodda duruyor ama hiçbir yol
+oraya çıkmıyor — yalnız geliştirici önizlemesinde görünüyor.
+
+### Gerçek tablo
+
+Senin gördüğün **her grafik** (Terminal, Pro, coin detayı) bir **web sayfası
+içinde** çalışıyor — TradingView'ın kütüphanesi, telefonun içine gömülü
+küçük bir tarayıcıda. Onun yanında, rafta duran ve oyuncuya hiç görünmeyen
+**yerel** bir grafik var: hızlı, ucuz, tamamen bizim kontrolümüzde.
+
+Yani "iki motor" değil: **bir tanesi canlı ve pahalı, bir tanesi rafta ve
+ucuz.**
+
+Ve pahalı olan, tam da 77 kare hızına düşen ekranda duruyor.
+
+### Bu turda ne yaptım
+
+Raftaki grafiği, öne çıkarmaya hazır hâle getirdim:
+
+**Yön rengi geldi.** Çizgi ve altındaki dolgu artık fiyatın yönüne göre
+yeşil ya da kırmızı. Rengi uydurmadım — oyunun kendi renk kanonunda zaten
+yazılıydı. İlginç olan şu: renk mantığı da zaten vardı, ama grafik onu
+"hep beyaz yap" diye **eziyordu**.
+
+**Çizgi akmaya başladı.** Eskiden fiyat gelince çizgi zıplıyordu, çünkü bir
+satır bütün animasyonu kapatıyordu. O satırın haklı bir yarısı vardı: parmakla
+kaydırırken grafik parmağın ardından gelirse kötü hissettirir. İkisini
+ayırdım — **kaydırma anında kalıyor, veri akıyor.**
+
+Ve akış, senin az önce istediğin **kapatma düğmesine** bağlı: hareketi
+kapatırsan grafik de durur. Ayrı bir ayar icat etmedim.
+
+### Dürüst olmam gereken kısım
+
+**Bunu henüz göremezsin.** Çünkü geliştirdiğim grafik, oyuncunun
+gidemediği bir ekranda. Görünür olması için bir sonraki adım gerekiyor:
+**Terminal'deki web grafiğini söküp yerini bununla değiştirmek.**
+
+O adım hem senin istediğin hissi getirir hem de 77 kare hızının en büyük
+şüphelisini kaldırır. Sıradaki iş bu.
+
+
 ## 2026-09-14 18:00 — ölçüm konuştu: suçlu sandığım şey suçlu değilmiş
 
 "Önce ölç, sonra dokun" dedin. Bugün o cümle karşılığını verdi.
