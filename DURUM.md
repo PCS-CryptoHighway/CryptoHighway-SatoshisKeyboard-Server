@@ -32,6 +32,63 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 18:15 · ㊴ **HAM KİMLİK EKRANDA** + tur karnesi)
+
+### 21.93 · ㊴ "OP-DOUB" — köşede ham veritabanı kimliği
+
+`karne/probe/daily.png`: kartın köşe damgası **`OP-DOUB`** yazıyordu —
+`modifier.id`in ilk dört harfi. Kartın içindeki gerçek ad **"Above the
+Line"**; yani damga ne okunabilir ne de o adla ilgili.
+
+Komşu çerçeveler kelime taşıyor (PROGRESS · TIMER · THIS WEEK · RULES); tek
+aykırı buydu. **Yeni kelime icat edilmedi:** `daily.op.short` zaten var,
+zaten çevrili ve kardeş kart onu kullanıyor — "DAILY OP" / "GÜNLÜK OP".
+
+⚠ **KAPSAM BORCU:** bu kusur `ham_kod_guard`ın kapsamı DIŞINDAYDI. O nöbet
+  dize TABLOLARINI tarıyor, Swift içi interpolasyonu değil. Yani kapı vardı
+  ve bu kapıdan geçmedi. ([[feedback_arac_kapsami]])
+
+### 21.94 · TURUN KARNESİ — 11 kusur, hepsi "kazanılan görünmüyor"
+
+| # | ekran | kusur |
+|---|---|---|
+| ㉚ | aktivite | üst şerit DAY ONE, kahraman kartı 1 DAY |
+| ㉛ | dolap + rozet | seri kırılınca kazanılmış karo/rozet KİLİTLİ'ye düşüyordu |
+| ㉜ | seri | rekor karosu "RECORD", vitrin halolu, buton "CONTINUE" |
+| ㉝ | terminal | GOLD çipi "-" diyordu (oyuncunun 1.045.368'i var) |
+| ㉞ | tüm şeritler | bakiye `4,067,990,958…` diye KIRPILIYORDU |
+| ㉟ | sohbet | mesajlar tepeye yapışıyordu |
+| ㊱ | rozetler | 9/22 → **16/22** (yedi kazanılmış rozet kilitli) |
+| ㊲ | cüzdan | parçalar bütünü 0,30 AŞIYORDU (oyuncunun lehine) |
+| ㊳ | envanter | 100 → **139 satır**, 16.861 → **1.066.282 parça** |
+| ㊴ | günlük | köşede ham kimlik `OP-DOUB` |
+| — | araç | probe DERLEMİYORDU; kare eski ikiliyi "kanıt" diye basıyordu |
+
+**Ortak desen:** hiçbiri çökme değil. Hepsi *"kazandığın şey görünmüyor"*.
+**İkinci desen:** dördünde kural KODDA YAZILIYDI ve uygulanmıyordu
+(seri butonu · bakiye kırpması · sohbet hizası · cüzdan paylaştırması).
+
+**Yeni kapılar:** `durust_seri_guard` (7/7) · `tek_atis_hesap_guard` (5/5) ·
+`tazelik-kapisi.sh` (iki betikte kırmızı-mutasyon) · sunucuda
+`gold-cipi-nobeti` (5/5). **Nöbet 297 → 299.**
+
+### ⟶ AÇIK KALEMLER (ölçülmeden dokunulmadı)
+
+1. **Alt şerit örtmesi** — rozet ızgarasının son satırı, DŌJŌ rayı, envanterin
+   son kartı, cüzdanın eşya kartı yüzen şeridin altında. Mandal var
+   (`alt_serit_borcu_guard`, 8/58).
+2. **`ham_kod_guard` kapsamı** — Swift içi interpolasyonu taramıyor.
+3. **Eşya adı tutarsızlığı**: "Ultimate Master" · "Attack Master" ✓ ·
+   "APSMaster" · "OmegatsuMaster" ✗ (aynı ailede iki yazım). Sıralama
+   ekranında ödül olarak `APSMaster` görünüyor. **Prod verisi** — onay ister.
+4. **`LFAViewModel` + `RefinementViewModel`** de `limit: 100` ile doğrudan
+   çağırıyor (8 çağrı). LFA DONUK; ölçülmeden genişletilmez.
+5. Kalan ekranlar: `showcase` · `userstats` · `notifications` · `vip` ·
+   `caravan` · `sicil` · `recordhall`.
+6. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 17:00 · ㊳ **ENVANTERİN İKİNCİ SAYFASI HİÇ İSTENMİYORDU**)
 
 ### 21.91 · ㊳ 🔴 39 SATIR VE 1,05 MİLYON PARÇA ULAŞILAMIYORDU

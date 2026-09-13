@@ -1,5 +1,43 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 18:15 — bugünün karnesi: 11 kusur, hepsi aynı aile
+
+Bugün ekranları tek tek açtım. **On bir kusur** çıktı ve hiçbiri çökme değil.
+Hepsi aynı cümleyi kuruyor: **kazandığın şey sana görünmüyor.**
+
+    aktivite    üstte "DAY ONE" derken kart "1 DAY" diyordu
+    dolap       serin kırılınca kazandığın karolar kilitleniyordu
+    seri        rekor karosu "REKORDASIN" diyordu, seri ölüyken
+    terminal    GOLD "-" diyordu, senin 1.045.368 Gold'un var
+    şeritler    bakiyen "4,067,990,958…" diye kırpılıyordu
+    sohbet      mesajlar tepeye yapışıyordu
+    rozetler    9/22 görünüyordu, gerçek 16/22
+    cüzdan      parçalar bütünü 0,30 aşıyordu — senin lehine
+    envanter    100 satır görünüyordu, gerçek 139 (1,05 milyon parça eksik)
+    günlük      köşede ham veritabanı kimliği: "OP-DOUB"
+    araç        kare alan betik DERLEMİYORDU — eski ekranı kanıt sanıyordum
+
+**En büyüğü envanterdi:** uygulamanın ilk 100 satırdan sonrasını hiç
+istemediğini buldum. 39 kalem ve bir milyondan fazla parça hiçbir yoldan
+görünmüyordu. Aynı kök sabahki GOLD kusurunu da doğuruyormuş.
+
+**İkinci desen daha rahatsız edici:** bu kusurların **dördünde kural zaten
+kodun içinde yazılıydı.** Sohbet dosyası "sohbetin doğal yönü aşağıdır"
+diyor. Bakiye dosyası "asla gizlenmez" diyor. Cüzdan dosyası "iki şerit
+bakiyeyi paylaştırır" diyor. Rozet kartı "veri gelince yeniden hesapla"
+diyor. Dördü de yazılıydı, dördü de uygulanmıyordu. **Yazmak, yapmak
+değil.** Bu yüzden bu tur dört yeni KAPI yazdım — yazı değil kapı, çünkü
+kapı sonraki dosyaya kendiliğinden gelir.
+
+Nöbet sayısı 297'den **299**'a çıktı, hepsi yeşil, telefonda kurulu.
+
+**Açık bıraktıklarım** (saklamıyorum): birkaç ekranda alt kısım yüzen menünün
+altında kalıyor · bir eşya ailesinde iki farklı yazım var ("Attack Master"
+ama "APSMaster") ve bunu düzeltmek canlı veriye yazmak demek, onayını
+bekliyorum · LFA tarafında da aynı 100 satır sınırı var ama LFA donuk,
+dokunmadım.
+
+
 ## 2026-09-13 17:00 — envanterinin üçte biri hiç yüklenmiyordu
 
 Envanteri açtım. Tepesinde **"100 shown · 16,861 total"** yazıyordu.
