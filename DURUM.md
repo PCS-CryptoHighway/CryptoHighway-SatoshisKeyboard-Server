@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 14:30 · ㊱ **YEDİ KAZANILMIŞ ROZET KİLİTLİ GÖRÜNÜYORDU**)
+
+### 21.88 · ㊱ 🔴 ROZET IZGARASI 9/22 DİYORDU, GERÇEK 16/22
+
+`karne/probe/achievements.png`. Hesabın **661 zinciri** ve **23 günlük
+rekoru** var (`karne/probe/streak-alt.png`: LONGEST 23) — ama ZİNCİR ve SERİ
+rozetlerinin **hepsi kilitliydi.**
+
+**İmza temizdi:** açılan dokuz rozetin dokuzu da `userVM`den (cüzdan ·
+envanter), kilitli kalanların hepsi `signalVM`den besleniyordu.
+
+**Sebep:** hesap `recompute` YALNIZ `onAppear`da koşuyordu. Bu ekran doğrudan
+açılabiliyor (bildirim · derin bağlantı · probe) ve o an `signalProgress`
+henüz gelmemiş olabilir. Geç gelen veri için hesap **bir daha koşmuyordu.**
+
+⚠ **AYNI KUSUR PROFİLDEKİ ÖZET KARTINDA build 206'da KAPATILMIŞTI**
+  (`AchievementsTeaserCard`: *"async veri gelince yeniden hesapla — soğuk
+  açılışta sayaç 0 kalmasın"*). Kapatılan kusur **ikizinde** yaşadı ve ikizi,
+  oyuncunun rozetlerine **BAKTIĞI asıl ekrandı.**
+
+· Veri boşsa artık İSTENİYOR (`fetchSignalProgress`).
+· Tetikler TÜKETİLEN alanları izliyor (`longestStreak` · `longestChainCount`),
+  `currentStreak` değil — okunmayan alanı izleyen tetik bir süstür.
+
+**Kare doğruladı: 9/22 → 16/22.** Combat 0→5/7, Streak 0→2/5.
+
+### 21.89 · MEKANİZMA — `tek_atis_hesap_guard.py` (mutasyon 5/5)
+
+Kusur ikinci kez çıktığı için kapı yazıldı:
+
+| yasa | ne yapar |
+|---|---|
+| Y1 | `userVM:` + `signalVM:` birlikte alan hesabı çağıran her dosyada en az bir `.onChange(of:` |
+| Y2 | vakum: çapa hiç bulunmazsa tarama KÖR (sembol yeniden adlandırılırsa) |
+
+Mutasyon üç ayrı dosyanın tetiklerini tek tek söktü, üçünde de yakalandı.
+
+**nöbet 299/299** · taban 298 → 299
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `subscriptionStatus` · `showcase` · `userstats` ·
+   `notifications` · `inventory` · `wallet`.
+2. AÇIK — alt şerit örtmesi: rozet ızgarasının son satırı, terminalin DŌJŌ
+   rayı ve ayarların alt kısmı yüzen şeridin altında kalıyor.
+   `alt_serit_borcu_guard` mandalı bunu sayıyor (8/58); ölçülmeden
+   genişletilmedi.
+3. AÇIK: terminalde kalem adı kırpılıyor ("Refinement Copy Scro…").
+4. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 13:00 · ㉝-㉟ **PARA ŞERİDİ** — çip "-" diyordu, bakiye kırpılıyordu)
 
 Tur `settings` · `myorders` · `chat` ile sürdü. Üç kusur daha; ilki sessiz

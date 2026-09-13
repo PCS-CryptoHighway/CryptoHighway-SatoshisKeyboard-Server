@@ -1,5 +1,33 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 14:30 — yedi rozetin kazanılmış ama kilitli görünüyordu
+
+Rozet ekranını açtım. Tepesinde **9 / 22** yazıyordu. Ama aynı hesabın
+661 zinciri ve 23 günlük bir rekoru var — yani zincir ve seri rozetlerinin
+çoğu çoktan kazanılmış olmalıydı. Hepsi kilitli görünüyordu.
+
+**Sebebi ilginç:** açık görünen dokuz rozetin dokuzu da cüzdan ve envanter
+verisinden besleniyordu. Kilitli kalanların hepsi oyun ilerlemesi verisinden.
+Yani bir kaynak gelmiş, öteki gelmemişti.
+
+Ekran hesabı **yalnız açılırken bir kez** yapıyordu. Veri sonradan gelirse
+bir daha hesaplamıyordu. Rozet ekranına bildirimle ya da doğrudan girilirse
+o veri henüz yolda olabiliyor — ve oyuncu kazandığı rozeti kilitli görüyor.
+
+**Ve bu kusur daha önce bulunmuş.** Profildeki küçük özet kartında aynı şey
+206 numaralı derlemede düzeltilmiş, altına da not düşülmüş. Ama ikizi —
+oyuncunun rozetlerine asıl baktığı ekran — atlanmış. Bu yüzden bu sefer nota
+güvenmedim, kapı yazdım: artık tetiksiz bir hesap kalırsa kapı yakalıyor.
+
+**Sonuç: 9/22 → 16/22.** Yedi rozet geri geldi. Hiçbiri uydurulmadı; hepsi
+zaten senin.
+
+**Açık bıraktığım, saklamıyorum:** birkaç ekranda alttaki içerik yüzen
+menü çubuğunun altında kalıyor (rozet ızgarasının son satırı, terminaldeki
+DŌJŌ rayı). Bunun için zaten bir sayaç var ve 58 ekranın 8'i düzeltilmiş
+durumda; geri kalanı tek tek ölçmek gerekiyor.
+
+
 ## 2026-09-13 13:00 — üst şerit senin paranı göstermiyordu
 
 Terminal ekranını açtım. Tek karede iki sayı vardı:
