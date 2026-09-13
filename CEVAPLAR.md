@@ -1,5 +1,43 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 10:30 — OYUNDA ARTIK HİÇ SAHTE VERİ YOK
+
+Eski bir ekranda oyunun tek uydurma listesi duruyordu: alt alta on beş kez
+aynı `P1X / USDT = 1 USDT` satırı. Kaldırdım. O liste artık **sunucudan
+geliyor** — gerçek takas çiftleri. Liste boşsa uydurma satır basmak yerine
+"veri yok" diyor.
+
+### Aletim kendi temizliğimden öldü — ve bunu bana söyledi
+
+İlginç bir şey oldu. Kusuru düzelttiğim anda nöbetim **kırmızı yandı** ve
+şunu yazdı: *"vakum çıpası düştü."*
+
+Haklıydı. O nöbetin "ben gerçekten görebiliyorum" sınavı, tam da bu
+kusura bakarak yapılıyordu. Kusur bitince sınav da bitti — yani nöbet
+yeşil yansa bile artık **gördüğünü kanıtlayamıyordu**.
+
+Çözüm: sınav örneğini oyunun dışına taşıdım. `tools/` altında, oyuna
+girmeyen, derlenmeyen, **bilerek bozuk** küçük bir örnek dosya var artık.
+Oyun ne kadar temizlenirse temizlensin nöbet her koşuşta o dosyaya bakıp
+"evet, ben bu kusuru görüyorum" diyebiliyor.
+
+**Bu yüzden "sahte veri yok" diyebiliyorum** — temizlik sınavı öldürmedi.
+
+### Diriliş karnesi: 1 açıldı, 4'ü sende
+
+| ekran | durum |
+|---|---|
+| **Pro Grafik** | ✅ **açıldı** — yan menüden giriliyor |
+| Pro Arama | 🔶 bekliyor — ekran kendini üçe bölüyor ama o seçimi yapan değer oyunda hiç ayarlanmıyor |
+| LFA Mod Seçimi | 🔶 bekliyor — tek seçenekli bir "seçim" ekranı; LFA donuk, ikinci mod yok |
+| HighwayStores | 🔶 bekliyor — aynı işi yapan canlı ekran zaten var, ikincisi olurdu |
+| MineRift | 🔶 bekliyor — modülün oyun mekaniği yok; açmak yeni bir yalan olurdu |
+
+**Dördünün de engeli bir ürün kararı, bir kod hatası değil.** Hiçbirini
+silmedim. Dördünün de içindeki kusurları ya kapattım ya adıyla yazdım.
+
+---
+
 ## 2026-09-15 09:30 — PRO EKRANI AÇILDI + gizli bir para yalanı kapandı
 
 "Ölü ekranları dirilt, silmek yasak" dedin. Başladım.

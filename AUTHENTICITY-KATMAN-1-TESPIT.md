@@ -87,7 +87,7 @@ bir düğme görüyor"* anlatısı hazırdı; ölçüm onu çürüttü. Bugünk�
 
 | aile | alet | tarama | aday | 🔴 | 🟡 | mutasyon |
 |---|---|---|---|---|---|---|
-| **A6** sahte veri maketi | `sahte_veri_guard` | 715 dosya | 1 | **0** | 1 | **12/12** |
+| **A6** sahte veri maketi | `sahte_veri_guard` | 716 dosya | **0** | **0** | **0** | **11/11** |
 | **A7** yutan düşüş | `yutan_dusus_guard` | 716 dosya | **22** | **0** | 22 | **13/13** |
 | **A5** ham kayıt ekranda | `ham_kayit_ekranda_guard` | 715 dosya | 6 | **0** | 0 | **7/7** |
 

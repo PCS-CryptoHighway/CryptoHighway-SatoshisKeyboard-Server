@@ -92,12 +92,52 @@ yalan"* diyecektim. Dördü de ölçüldü: `HeaderView` yolu zaten kapalı
 (`showStreakIndicator=false`), diğer üçünün etiketi ("Item-Terminal",
 "BACK TO THE TERMINAL") vardıkları yerle UYUŞUYOR. **Kırık vaat YOK.**
 
+### 21.140 · 🟢 SAHTE VERİ SIFIRA İNDİ — ve nöbet bunu kendi dürüstlüğüyle zorladı
+
+`CryptoHighwayHome` uygulamanın **tek** sahte veri maketini taşıyordu:
+`ForEach(0..<15)` ile birbirinin aynı 15 satır, hepsi
+`"P1X / USDT = 1 USDT"`. Borç ödendi: liste artık `marketplaceVM.pairs`
+(sunucunun GERÇEK çiftleri, canlı `PairRowItem` ile) ve liste boşken
+ZERO LAW cümlesi. **Liste artık uydurulmuyor, SORULUYOR.**
+
+🔴 **ASIL DERS — ALET KENDİ TEMİZLİĞİNDEN ÖLDÜ VE BUNU SÖYLEDİ.**
+Kusuru düzeltir düzeltmez `sahte_veri_guard` *"VAKUM ÇIPASI DÜŞTÜ"* deyip
+KIRMIZI yandı. **Haklıydı:** vakum çıpası o gerçek kusurdu ve alet artık
+gördüğünü KANITLAYAMIYORDU. Ağaç temizlendikçe sınavın ölmesi bir
+tasarım hatasıdır.
+
+⇒ Çıpa uygulama ağacının **DIŞINA** taşındı:
+`tools/numbers/fikstur/SahteVeriFiksturu.swift.ornek` — derlenmeyen,
+Xcode'un görmediği, **bilerek kusurlu** bir fikstür; iki imzayı da taşıyor
+ve vakum ikisini ayrı ayrı arıyor.
+⇒ *"Sahte veri adayı YOK"* cümlesini ancak bu yüzden kurabiliyorum:
+**temizlik sınavı öldürmedi.**
+
+**Mandal aynı turda sıkıldı: 1 → 0.** Mutasyon 11/11.
+`dirilis-bedeli` mutasyonu KALDIRILDI, sebebi yazıldı: maket artık yok,
+mutasyon kırmızı üretemez ⇒ **gözlenemez** hâle geldi (21.131).
+
+⚠ İki boş `Button` (takas oku · yüzen artı) OLDUĞU GİBİ bırakıldı: ölü
+tuşa his eklemek onu CANLI hissettirir. `olu_tus_guard` ikisini sayıyor.
+
+---
+
+### 21.141 · DİRİLİŞ KARNESİ — 1 dirildi, 4'ü ADIYLA bekliyor
+
+| ekran | durum | engel |
+|---|---|---|
+| `ProView` | ✅ **DİRİLDİ** | — (yan menü → Pro Grafik) |
+| `ProSearchView` | 🔶 bekliyor | kimliği `selectedTerminalTab`a bağlı; o alanın **yazıcısı yok**, `TerminalTabs` hiç kullanılmıyor → üç yüzünden ikisi asla görünmez |
+| `LFAModeSelectionView` | 🔶 bekliyor | **tek seçenekli** "mod seçimi"; LFA donuk, ikinci mod yok. Diriltmek LFA'nın önüne fazladan bir dokunuş ve seçeneksiz bir seçim ekranı koyardı |
+| `CryptoHighwayHome` | 🔶 bekliyor | canlı karşılığı VAR (Terminal kervanı + `SelectPairSheet` aynı `PairData`yı çiziyor) → **ikinci bir mağaza yüzeyi** olurdu |
+| `MineRift` | 🔶 bekliyor | mührü *"modül gerçekten açılırsa"* diyor; modülün MEKANİĞİ yok, diriltmek YENİ bir yalan üretirdi |
+
+**Dördünün de engeli ÜRÜN kararı, kod kusuru değil.** Hiçbiri silinmedi
+(21.137). Dördünün de borcu bu turda kapatıldı ya da adıyla kaydedildi.
+
 ### ⟶ SIRADAKİ ADIM
-`LFAModeSelectionView` ve `CryptoHighwayHome` diriliş ölçümü (ikisinin de
-borcu var: biri LFA modlarını, diğeri 15 sahte satır + 2 ölü tuşu taşıyor).
-`MineRift` ayrı: mührü *"modül gerçekten açılırsa"* diyor — modülün
-mekaniği yok, diriltmek YENİ bir yalan üretirdi; ölçüm Reader'a sunulacak.
-Sonra ekran turu ve 22 sessiz düşüş dalı.
+Ekran turu (Katman 1 adım 3) ve 22 sessiz düşüş dalının sınıflandırması.
+Dört bekleyen ekranın diriliş kararı Reader'ın.
 
 ---
 
