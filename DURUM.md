@@ -819,6 +819,57 @@ sessizce gevşemesinden iyi: körelmiş araç yeşil dönemedi.
 ölçülmez**. Kap dilinin üç ayağı var, araç birini tutuyor. Ve bir yarıçapın
 DOĞRU olduğunu söylemez — yalnız alfabenin kaç harfi olduğunu sayar.
 
+### ✍ 21.173 · TİPOGRAFİ ÖLÇÜLDÜ — VE MANŞETİM ÖLÇÜMLE ÇÖKTÜ
+
+G-serisinin üçüncü ekseni. İlk sayım:
+
+```
+2482 punto kullanımı · 41 AYRI DEĞER (yarım puntolar dahil: 8,5 · 9,5 · 10,5 · 11,5)
+9 ağırlık · 20 tracking değeri · ölçeklenmemiş 101
+inter 1367  ·  system 1181   ← "iki font ailesi BAŞA BAŞ"
+```
+
+🔴 **VE O SON SATIR BİR MANŞETTİ, HÜKÜM DEĞİLDİ.** "Oyunun iki ayrı yazı
+sesi var" diye yazacaktım. Ayırdım:
+
+| | sayı | hüküm |
+|---|---|---|
+| `.inter` | 1367 | marka sesi ✅ |
+| `.system` · **monospaced** | 785 | teknik/rakam sesi ✅ (RDL'nin HUD katmanı) |
+| `.system` düz · **İKON boyutu** | **381** | SF Symbol ölçüsü — font değil ✅ |
+| `.system` düz · **METİN** | **8** | ← gerçek soru |
+
+⚠ **VE İLK AYIRMAM DA YANLIŞTI:** regex `.system(size: normalize(12), …)`
+ifadesinde **ilk `)`de duruyordu**, yani `design: .monospaced` kısmını hiç
+görmüyordu — mono 785 yerine **39** çıkmıştı. Parantez dengesi sayılarak
+düzeltildi. *Yayınlasaydım "1139 düz system" diye yanlış bir sayı vermiş
+olacaktım.*
+
+**Sekizi tek tek okundu: BEŞİ MEŞRU** — `HaritaKarti.simge` (glif
+yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
+`Font.swift:48` (kanonun KENDİ tanımı) · `PurchaseScreen` `▸` (glif).
+
+🔴 **ÜÇÜ GERÇEK SÜRÜKLENMEYDİ ve ikisi üstelik ÖLÇEKLENMEMİŞTİ:**
+
+| yer | neydi | ne oldu |
+|---|---|---|
+| `SignInWithButton` | `.system(size: 18)` — giriş tuşunun başlığı, ölçeksiz | `.inter(normalize(18))` |
+| `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
+| `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
+
+### 📉 HAM SAYI DÖRDÜNCÜ KEZ ÇÖKTÜ
+
+| eksen | ham | sınıflandırılmış |
+|---|---|---|
+| kanon dışı hex | 264 | **8** |
+| dip payı sihirli sayısı | 181 | **6** |
+| kanon dışı renk (kare) | 40 | **6** |
+| düz system font | 389 | **8** → gerçek 3 |
+
+⇒ Bu artık bir tesadüf değil bir **DESEN**: her eksende ilk sayı büyüklük
+mertebesi kadar yanıltıyor. *Ham sayı, sınıflandırılmadan bir bulgu
+değildir.*
+
 ### ⟶ READER KARARI BEKLEYEN TEK KALEM
 **21 harf 8'e indirilsin mi?** Baş beşli (12·14·16·8·10 = 528 kullanım)
 aynı işi yapıyor ve bir ÖLÇEK değil bir TORTU. Ama 664 sahaya dokunmak
