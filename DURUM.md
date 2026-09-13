@@ -32,6 +32,75 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 09:30 · 🟢 **DİRİLİŞ TURU — PRO CANLI**)
+
+Reader hükmü **21.137**: *"Ölü ekranları dirilt. Silmek şuan yasak."*
+
+### 21.138 · PRO EKRANI DİRİLDİ — bedel aynı turda ödendi
+
+**Giriş kapısı:** yan menü → **Pro Chart / Pro Grafik** (`router.pushPro()`).
+Ekran kodda duruyordu ama `ProView()` yalnız kendi `#Preview`'ünde
+doğuyordu — oyuncu için YOK demekti.
+
+**Üç borç ÖNCE kapandı:**
+
+| borç | eskisi | yenisi |
+|---|---|---|
+| ① tek motor | WKWebView'li `TradingChart` | yerli `MarketChartSection` |
+| ② hâl makinesi | ÇIPLAK grafik (veri yoksa boş alan = A7) | yükleniyor · veri yok · hata + yeniden dene |
+| ③ tek fetch sahibi | ekran + bileşen ikisi de çekiyordu | yalnız bileşen |
+
+⚠ ①, Reader'ın *"iki motoru tekleştir"* kararının ilk adımıdır ve **ölü bir
+ekranda** yapıldı — canlı Terminal'e dokunulmadı.
+
+**ÖLÇÜLDÜ, VARSAYILMADI:** coin seçici `marketVM.allTickers`ı listeliyor;
+sunucunun `getTickers`i yalnız `SYMBOL_TO_COINGECKO` (BTC/ETH/SOL)
+döndürüyor ⇒ liste uydurma seçenek SUNMUYOR.
+
+🔴 **İKİ NÖBET DİRİLİŞİ GÖRDÜ VE KIRMIZI YANDI — tam tasarlandığı gibi:**
+`olu_yuzey_muhur_guard` (*"KÜTÜK ProView CANLANDI — satır BAYAT, sil"*) ve
+`uyum_yuzeyleri_guard` (*"filigran yok"*). İkincisi ölçümle çözüldü:
+filigran artık YÜZEYDE değil BİLEŞENDE. `ProView` IKILI→TEKLI'ye taşındı —
+**muafiyet değil EMSAL**: `Market.swift` aynı yoldan çizer ve doğduğundan
+beri TEKLI'dir. Ve garanti kaybolmadı, YER DEĞİŞTİRDİ: filigranı
+`CandleStickGraph`ten sökünce `simulated_kapsam_guard` kırmızı yanıyor
+(sınandı, exit 1). Buraya geri konsaydı ekranda İKİ filigran çizilirdi.
+
+---
+
+### 21.139 · ProSearchView — "her hata = paran yetmedi" kapandı, diriliş BEKLİYOR
+
+**Kusur:** ekran buy/bid hatasında `error != nil` görür görmez
+**bakiye** sheet'ini açıyordu — bağlantı kopsa da, ürün satılsa da,
+sunucu 500 dönse de. İçinde "Add Funds" CTA'sı var: oyuncu para hakkında
+YANLIŞ bir cümle duyup harcamaya yönlendiriliyordu.
+
+Canlı ikizi `TerminalCaravanView` bunu İŞLEV #6'da kapatmıştı; ölü ikiz
+eski hâliyle duruyordu. `routePurchaseError` + `notifyLedgerRefusal`
+birebir portlandı. **İKİZ EKRAN KURALI bugün İKİNCİ kez iş gördü.**
+
+🔶 **EKRAN HÂLÂ DİRİLTİLMEDİ — sebebi ölçüldü, kusur DEĞİL tasarım boşluğu:**
+ekranın tamamı `router.selectedTerminalTab` üzerinden üçe ayrılıyor
+(item · store · signal) ama o alan depoda **hiçbir yerde ATANMIYOR** —
+tanımı var, iki okuyucusu var, **yazıcısı yok**. Üstelik `TerminalTabs`
+bileşeni de hiçbir yerde kullanılmıyor: **Terminal'in SEKMESİ YOK.**
+⇒ Diriltilseydi üç yüzünden ikisi ASLA görünmezdi. Silinmiyor (21.137);
+borç adıyla kayıtlı.
+
+⚠ **ALTINCI ÖZ-DÜZELTME:** *"dört gezinme çağrısı sekmeyi yutuyor, dört
+yalan"* diyecektim. Dördü de ölçüldü: `HeaderView` yolu zaten kapalı
+(`showStreakIndicator=false`), diğer üçünün etiketi ("Item-Terminal",
+"BACK TO THE TERMINAL") vardıkları yerle UYUŞUYOR. **Kırık vaat YOK.**
+
+### ⟶ SIRADAKİ ADIM
+`LFAModeSelectionView` ve `CryptoHighwayHome` diriliş ölçümü (ikisinin de
+borcu var: biri LFA modlarını, diğeri 15 sahte satır + 2 ölü tuşu taşıyor).
+`MineRift` ayrı: mührü *"modül gerçekten açılırsa"* diyor — modülün
+mekaniği yok, diriltmek YENİ bir yalan üretirdi; ölçüm Reader'a sunulacak.
+Sonra ekran turu ve 22 sessiz düşüş dalı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 07:00 · 🔴 **ZİNCİR SINAMASI — CANLI İHLAL BULUNDU VE KAPANDI**)
 
 ### 21.134 · PAZAR ARALIĞI — ekran, sunucunun BİLMEDİĞİ aralıkları sunuyordu

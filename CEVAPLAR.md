@@ -1,5 +1,56 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 09:30 — PRO EKRANI AÇILDI + gizli bir para yalanı kapandı
+
+"Ölü ekranları dirilt, silmek yasak" dedin. Başladım.
+
+### ✅ PRO ekranı artık oyunda
+
+**Nereden giriyorsun:** yan menü → **Pro Grafik**.
+İçinde: seçili coin kartı (canlı fiyat) · zaman düğmeleri · büyük grafik ·
+coin seçici (arama kutulu).
+
+Açmadan önce üç şeyi düzelttim:
+1. **Grafik motoru tekleşti.** Eskiden bu ekran ayrı bir grafik motoru
+   (tarayıcı içi) kullanıyordu. Artık oyunun kendi grafiğini kullanıyor —
+   senin istediğin "tek motora in" kararının ilk adımı, üstelik kimsenin
+   göremediği bir ekranda yapıldı, Terminal'e dokunmadım.
+2. **Veri gelmezse artık söylüyor.** Eskiden boş bir alan kalıyordu;
+   şimdi "yükleniyor" / "veri yok" / "hata + yeniden dene" diyor.
+3. **Çift istek kalktı.** Ekran ve grafik ikisi birden veri çekiyordu.
+
+**İki nöbet diriltir diriltmez kırmızı yandı** — tam istediğim gibi.
+Ölü ekran kütüğü "bu satır artık bayat" dedi, uyum nöbeti "SIMULATED
+filigranı nerede?" dedi. İkisi de kapatıldı; filigranın garantisi
+kaybolmadı, yer değiştirdi (sınadım: söküldüğünde başka bir nöbet yanıyor).
+
+### 🔴 İkinci ekranda gizli bir PARA yalanı buldum
+
+`Pro Arama` ekranı bir şey satın alırken hata olursa **her hatada**
+"paran yetmedi" diyordu — internet kopsa da, ürün satılmış olsa da,
+sunucu çökse de. Üstüne "Para Yükle" düğmesi çıkarıyordu.
+
+Yani oyuncu **olmayan bir sebep** duyup para harcamaya yönlendiriliyordu.
+
+Bunu canlı kardeş ekran (Terminal kervanı) daha önce düzeltmiş, ölü
+kardeş eski hâlinde kalmıştı. Aynı düzeltmeyi birebir taşıdım: gerçekten
+bakiye sorunuysa bakiye ekranı, değilse **doğru hatayı** söyleyen bir
+uyarı (ses + titreşim + yazı).
+
+**Bu ekranı henüz açmadım** ve sebebi ilginç: ekran kendini üçe bölüyor
+(eşya / mağaza / seri) ama o seçimi yapan değer **oyunda hiçbir yerde
+ayarlanmıyor**. Açsaydım üç yüzünden ikisi asla görünmeyecekti. Silmiyorum,
+borç olarak yazdım.
+
+### Yine yanlış bir cümleden döndüm
+
+"Dört farklı yerden Terminal'e gidilirken sekme bilgisi çöpe atılıyor,
+demek ki dört yalan var" diyecektim. Ölçtüm: biri zaten kapalı, kalan
+üçünün yazısı ("Item-Terminal", "TERMİNALE DÖN") gittikleri yerle
+uyuşuyor. **Kırık söz yok.** Bugünün altıncı öz-düzeltmesi.
+
+---
+
 ## 2026-09-15 08:15 — PARA EKRANI TEMİZ ÇIKTI (kendi suçlamamı çürüttüm)
 
 Sabah yazdığım raporda şöyle bir satır vardı: *"IAPManager ürün yükleme
