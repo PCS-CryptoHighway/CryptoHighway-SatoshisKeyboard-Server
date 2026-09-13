@@ -32,6 +32,92 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 02:00 · 🟢 **PLANCEPTION — KATMAN 0 + TESPİT**)
+
+Reader: *"True Authenticity inşa et her yerde, önce tespit ve plan yap.
+Tespitten önce de tespit etme ve plan yapma planı yap."*
+
+### 21.126 · KATMAN 0 — ölçümden ÖNCE yöntem sözleşmesi
+
+`AUTHENTICITY-KATMAN-0.md` yazıldı. **Teori değil**: altı başlığın tamamı
+bugün ölçülmüş hatalardan türedi.
+
+🔴 **VE KATMAN 0 DAHA İLK ADIMDA KENDİNİ KANITLADI.** İlk kuralı *"mevcut
+planı okumadan plan yazma"* idi; okudum ve **1,1 MB'lık bir Authenticity
+envanteri** çıktı (`autenticity-envanter-2026-08-16.json`, 2.748 kalem,
+**471 AÇIK**). Ama o envanter **başka bir ekseni** ölçüyor:
+
+| eksen | soru | nerede |
+|---|---|---|
+| **A · İDDİA doğruluğu** | *plan "yaptık" diyor, doğru mu?* | mevcut envanter (471 açık) |
+| **B · OYUNCU doğruluğu** | *oyuncu sahte bir şey görüyor mu?* | **bu plan** |
+
+Ayrımı yapmasaydım **çift sayım** olurdu: aynı kalem iki kez ya da biri
+diğerinin altında kaybolurdu.
+
+**Üç demir kural** (bugünün üç yöntem hatasından):
+① sayarken kendi dosyanı dışlama · ② davranışı API adıyla arama, iziyle ara
+· ③ dosyada olmak ekranda olmak değildir.
+
+### 21.127 · KATMAN 1 — TESPİT
+
+`AUTHENTICITY-KATMAN-1-TESPIT.md`. **12 aile sınıflandırıldı.**
+
+| | sayı |
+|---|---|
+| 🔴 **CANLI İHLAL** | **0** |
+| 🟡 diriliş borcu | 8 ölü tuş (ulaşılamaz yüzeylerde) |
+| ⚪ mühürlü | drop oranı yuvarlaması |
+| ✅ aleti olan ve temiz aile | 9 |
+| 🔶 **aleti OLMAYAN aile** | **3** (A5 · A6 · A7 geniş hâli) |
+
+⚠ **"CANLI İHLAL 0" BİR TEMİZ İLANI DEĞİL.** Üç ailenin aleti yok ve
+**ölçülmeyen yer temiz sayılmaz** (KATMAN-0 §6). Rapor bunu başlıkta yazıyor.
+
+**Mandalların altındaki gerçek borç okundu:** C8 ham cümle 90 (44 ulaşılabilir)
+· C14 çevrilmeyen model metni 168 (66) · C11/C12 10 (0).
+⚠ **DİL BORCU AUTHENTICITY'YE SAYILMADI** — çevrilmemiş metin *yalan* değil
+*okunmaz*; ayrı eksen, kendi tarihli hedefi var (C8: 90→74, 31 Ekim).
+
+### 21.128 · A8 ALETİ — ÖLÜ TUŞ
+
+`tools/numbers/olu_tus_guard.py` (YENİ, 715 dosya). Alet sözleşmesinin beş
+sorusu dosya başlığında yazılı.
+
+**8 ölü tuş** bulundu ve **hepsi ulaşılamaz** (`MineRift` 6 ·
+`CryptoHighwayHome` 2) ⇒ canlı ihlal değil.
+**21 riskli varsayılan**, 4'ü çağrı yerinde boş — dördü de ölçüldü ve
+**dördü de kusur çıkmadı**.
+
+🔴 **BU ÖLÇÜM BENİ YANLIŞ İDDİADAN DÖNDÜRDÜ.** `ProfileItem.onAttach`
+18/18 boştu ve *"oyuncu önce titreşip sonra hiçbir şey yapmayan bir Attach
+düğmesi görüyor"* anlatısı hazırdı. Ölçtüm: düğme `buttonVisible` ile
+çiziliyor, 18 çağrının 18'i `false` geçiyor, ağaçta `true` YOK ⇒ **düğme
+hiç çizilmiyor.** Bugünün **beşinci** öz-düzeltmesi.
+
+🔧 Yine de sertleştirildi: varsayılan `true` → **`false`** (kimsenin
+istemediği bir varsayılandı).
+
+⚠ **ALETİN KENDİ DİL KUSURU DA DÜZELTİLDİ:** mandal 8 iken *"ÖLÜ TUŞ YOK"*
+yazıyordu — aracın kendi vakum yasasını çiğnemesi.
+
+### 21.129 · BUILD BORCU PENCERESİ — vakum haklı, sebep ölçüldü
+
+Nöbet *"son 60 commit'te hiç TestFlight yok — ya desen değişti ya disiplin
+durdu; ikisi de ölçüm ister"* dedi. Ölçüldü: son TestFlight commit'i **61
+geride**, bugün atılan commit **52**. ⇒ Disiplin durmadı, **pencere taştı**.
+Pencere 60 → **200**; yasa gevşemedi, vakum korundu.
+
+### ⟶ SIRADAKİ — KATMAN 1'İN KALANI
+
+1. **A6 aleti** (sahte veri maketi) — en pahalı yanlış
+2. **A7 aleti** (başarısızlık başarı gibi, geniş hâl) — en yaygın
+3. **A5 aleti** (ham kayıt ekranda) — en öznel
+4. 3. adım **ekran turu** · 4. adım **zincir sınaması** (iOS ↔ sunucu)
+5. 🟡 `CryptoHighwayHome` ve `MineRift` — Reader kararı (ölçüm hazır)
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 23:00 · 🟢 **MARKET DİRİLDİ — ÖLÜ EKRAN ENVANTERİ ÇIKTI**)
 
 Reader: *"uygulamada olmayan ama kodda olan ekranları uygulamaya koy ve

@@ -1,5 +1,68 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 02:00 — PLANCEPTION: önce yöntem, sonra ölçüm
+
+"Tespitten önce, tespit etme planı yap" dedin. Doğru istekti ve daha ilk
+adımda kendini kanıtladı.
+
+### Yöntem planının ilk kuralı: mevcut planı okumadan plan yazma
+
+Okudum ve **zaten bir Authenticity envanteri olduğunu** buldum — 1,1 MB,
+2.748 kalem, 471'i açık. Sıfırdan başlasaydım var olan bir ayın emeğini
+görmezden gelirdim.
+
+Ama okuyunca daha önemli bir şey çıktı: **o envanter başka bir şeyi
+ölçüyor.** O, *"planda 'yaptık' yazan şeyler gerçekten yapılmış mı"* diye
+soruyor. Senin istediğin ise *"oyuncu ekranda sahte bir şey görüyor mu"*.
+İkisini karıştırsaydım aynı kalemi iki kez sayardım ya da birini diğerinin
+altında kaybederdim.
+
+### Sonra ölçtüm: 12 aile
+
+Sahteliğin **12 şeklini** tanımladım — hiçbirini uydurmadım, hepsi bugün
+kapattığım altı gerçek kusurdan çıktı. Her birine bir alet ve o aletin
+kendi sınavı.
+
+**Sonuç: oyuncunun bugün gördüğü canlı sahtelik sıfır.**
+
+Ama bunu şu kayıtla söylüyorum ve kayıt raporun başlığında duruyor:
+**üç ailenin aleti henüz yok.** Ölçmediğim yeri temiz sayamam. "Sıfır"
+demek ile "bakmadım" demek aynı şey değil.
+
+### Yeni bir alet yazdım ve beni yanlış iddiadan döndürdü
+
+"Ölü tuş" aleti: düğme var ama eylemi yok. 8 tane buldu — hepsi oyuncunun
+gidemediği ekranlarda, yani canlı kusur değil.
+
+Sonra daha ilginç bir şey: profil ekranında **18 satırın 18'inde** bir
+"Attach" eylemi boş bırakılmış. "Oyuncu dokunuyor, telefon titriyor, hiçbir
+şey olmuyor" diye yazmaya hazırdım — ki bu ciddi bir kusur olurdu.
+
+Ölçtüm: o düğme bir bayrakla çiziliyor ve **18 çağrının 18'i onu kapalı
+geçiyor**; ağacın hiçbir yerinde açık geçen yok. Yani düğme **hiç
+çizilmiyor**. Yanlış alarmdı.
+
+Bugün beşinci kez ölçüm beni yanlış bir cümleden döndürdü.
+
+Yine de küçük bir şeyi sertleştirdim: o bayrağın varsayılanı "açık"tı —
+kimsenin istemediği bir varsayılan. Biri geçmeyi unutsa ölü tuş ekrana
+düşerdi. "Kapalı" yaptım.
+
+### Bir de kendi aletimi yakaladım
+
+Yazdığım alet, 8 ölü tuş sayarken ekrana *"ÖLÜ TUŞ YOK"* yazıyordu. Kendi
+kuralımı çiğniyordu. Düzelttim: artık mandalı söylüyor ve *"bu sıfır değil"*
+diye açıkça uyarıyor.
+
+### Sıradaki
+
+Üç alet daha yazılacak, sırası gerekçeli: önce **sahte veri maketi** (en
+pahalı yanlış), sonra **hata yükleme gibi görünüyor** (en yaygın), sonra
+**ham kayıt ekranda** (en öznel).
+
+**Durum:** 303 nöbet, kırmızı yok · iki depoda bekleyen 0.
+
+
 ## 2026-09-14 20:00 — grafikler: neyin ne olduğunu ölçtüm, iki kez kendimi düzelttim
 
 "Grafikler iyi çalışmıyor, Phantom'daki gibi olsun" dedin. Önce ne olduğuna
