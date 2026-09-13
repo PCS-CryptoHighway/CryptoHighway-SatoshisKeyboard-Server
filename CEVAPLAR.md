@@ -1,5 +1,41 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 21:00 — yarım İngilizce ekranlar + kendi hatam
+
+**İki ekran yarı Türkçe yarı İngilizceydi.**
+
+Etkinlik takviminde başlıklar Türkçe, zaman satırı İngilizceydi: "Ends in
+5d 15h". Kayıt ekranında, yani oyuncunun **ilk** karşılaştığı yerde, yedi
+cümlenin hepsi İngilizceydi: "Enter your verification code", "Didn't get a
+code?". Uygulama Türkçe yayınlanıyor.
+
+Bu bir çeviri eksiği değil **yarım ekran**. Ve kayıt ekranı para yolunun
+ikinci halkası: orada kaybettiğin oyuncu geri gelmiyor.
+
+**Etkinliklerde ikinci bir şey daha vardı.** "RECENT" rafındaki üç satır da
+"Ended" diyordu ve tam üstteki "STARTING SOON" rafında **aynı üç ad**
+duruyordu. Hangisinin hangisi olduğu anlaşılmıyordu. Tarih zaten elimizdeydi,
+söylenmiyordu. Artık "Ended Aug 31" diyor.
+
+**Şimdi iki hatamı yazıyorum.**
+
+**Birincisi:** doğrulama ekranını çevirirken bir kalıbı yer tutucusuyla
+birlikte kullanmayı unuttum. Öyle kalsaydı ekranda "%@" yazacaktı. Kardeş
+ekran (şifremi unuttum akışı) aynı cümleyi doğru kuruyordu; ondan gördüm.
+
+**İkincisi daha önemli:** ham İngilizce cümleler için bir kapı yazdım.
+53 dosyada 98 cümle ölçtüm, kapıyı kurdum, mandalı çaktım. **Sonra aynı işi
+yapan bir kapının zaten var olduğunu gördüm.** Sildiğim kapı bir işe
+yaramıyordu; var olanın hedefi bile yazılıymış: 100'den 74'e, son tarih
+31 Ekim.
+
+Ders şu: *"böyle bir kapı yok"* demek, aramış olmayı gerektiriyor. Aramadan
+yazdım. Bu bugünkü ikinci ölçüm hatam; ilki alt şerit iddiasıydı.
+
+Yine de tur kazançsız değil: doğrulama ekranının cümleleri artık iki dilde ve
+var olan mandallardan biri gerçekten düştü (716'dan 710'a, kilitlendi).
+
+
 ## 2026-09-13 19:30 — bir iddiamı geri çekiyorum + paralı merdiven susuyordu
 
 **Önce düzeltme.** Bir önceki raporda *"birkaç ekranda alt kısım yüzen menünün

@@ -32,6 +32,66 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 21:00 · ㊶㊷ **YARIM İNGİLİZCE EKRANLAR** + kendi kopya kapım)
+
+### 21.97 · ㊶ ETKİNLİK TAKVİMİ — çevrilmemiş zaman + tarihsiz "Ended"
+
+`karne/probe/events.png`, iki kusur:
+
+① **HAM İNGİLİZCE.** Ekranın geri kalanı `AppLocale.t` kullanıyor; yalnız
+  zaman satırı kodun içinde kuruluyordu: `"Ends " + "in 5d 15h"` · `"Ended"`.
+  ⚠ Cümle PARÇA PARÇA birleştirilmiyor: "Ends" + "in …" iki dilde aynı sıraya
+    gelmez (TR "… sonra biter"). Kalıp TEK anahtarda.
+
+② **"ENDED" AYIRT ETMİYORDU.** RECENT rafındaki üç satır da aynı adı ve aynı
+  tek kelimeyi taşıyordu — çünkü etkinlikler haftalık tekrar ediyor ve
+  STARTING SOON rafında **aynı üç ad** duruyor. Tarih elimizdeydi, söylenmiyordu.
+  Artık "Ended Aug 31" / "31 Ağu tarihinde bitti".
+
+### 21.98 · ㊷ KAYIT HUNİSİ YARIM İNGİLİZCEYDİ
+
+`VerifyEmail`in **yedi** cümlesi Swift'in içinde İngilizce kuruluyordu. Huni
+MONEY IN zincirinin ikinci terimidir (*Kurulum × **Aktivasyon** × …*) —
+burada kaybedilen oyuncu geri gelmez.
+
+⚠ **BİR TUZAĞA DÜŞTÜM, İKİZİ ÇIKARDI:** `auth.verify.sentTo` bir KALIP
+  ("…to %@"). Yer tutucu doldurulmadan basılsaydı ekranda **"%@"** görünürdü.
+  `ForgotPasswordVerify` aynı anahtarı ZATEN argümanla kullanıyor; iki kardeş
+  ekran artık aynı cümleyi aynı biçimde kuruyor.
+
+⚠ **YAN ETKİ ÖLÇÜLDÜ VE KAPATILDI:** ham literaller anahtara bağlanınca
+  tablodaki **altı cümle-anahtar YETİM kaldı** ve `strings_doctor` C20 mandalı
+  +6 ile kırıldı. Altısının da Swift'te SIFIR kullanımı ölçüldü; ölü veri
+  silindi. C20 338'e döndü, **C4 mandalı 716 → 710 DÜŞTÜ** (kilitlendi).
+
+### 21.99 · 🔴 KENDİ KOPYA KAPIMI GERİ ALDIM
+
+Ham cümle kapsamını ölçtüm (53 dosya / 98 cümle) ve `ham_cumle_guard.py`
+yazdım. **Sonra `strings_doctor`ın ZATEN `C8 HAM Text("nesir")` mandalını
+taşıdığını gördüm** (taban 100, hedef 74, son 2026-10-31).
+
+Aynı kural için iki mandal bir gün ayrışır ve hangisinin doğru olduğu
+sorulur. Kapıyı **sildim**; ölçüm burada duruyor.
+
+⇒ **Ders:** *"böyle bir kapı YOK"* demek KAPSAM + YÖNTEM kanıtı ister.
+  Aramadan yenisini yazdım. Bu, bugünkü ikinci ölçüm hatam
+  (birincisi: alt şerit iddiası, 21.95).
+
+**nöbet 299/299** (taban 299 — kopya nöbet geri alındı)
+
+### ⟶ SIRADAKİ
+
+1. Ham cümle borcu artık `strings_doctor` C8'in altında: taban 100, hedef 74,
+   son 2026-10-31. En değerli kümeler: TpSl (para) · NotificationsSettings ·
+   UpdatePassword · HistoryView boş durumu.
+2. Kalan ekranlar: `caravan` · `gameshub` · `proving` · `hunt` · `dayledger` ·
+   `pnl` · `clash` · `rift`.
+3. AÇIK: `ham_kod_guard` kapsamı (Swift içi interpolasyon).
+4. AÇIK: eşya adı tutarsızlığı — **prod verisi**, onay ister.
+5. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 19:30 · ㊵ **PARALI MERDİVEN SUSUYORDU** + bir iddia GERİ ÇEKİLDİ)
 
 ### 21.95 · 🔴 GERİ ÇEKME — "ALT ŞERİT İÇERİĞİ ÖRTÜYOR" İDDİASI YANLIŞTI
