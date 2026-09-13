@@ -1,0 +1,38 @@
+ENVANTER KANAL HARİTASI — MUTASYON KARNESİ · 2026-09-13 11:23
+hedef : /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/features/user/item/kanal-haritasi.ts
+nöbet : tests/item/envanter-kanal-nobeti.test.ts  (izole DB, scripts/test-izole.sh)
+─────────────────────────────────────────────────────────────────────
+M0        Tests:       31 passed, 31 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : mutasyonsuz taban
+          kirilan : —
+M1        Tests:       4 failed, 27 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2 kazanilan != satin alinan gorsel dili
+          kirilan : ● YASA-1 — KANALSIZ İÇERİK YOK |● YASA-2 — KAZANILAN ve SATIN ALINAN aynı görsel dili PAYLAŞMAZ |● YASA-4 — SIRA: kazanım önce, ödeme SONDA |
+M2        Tests:       4 failed, 27 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2b renk TURETILIR, elle yazilmaz
+          kirilan : ● YASA-1 — KANALSIZ İÇERİK YOK |● YASA-2 — KAZANILAN ve SATIN ALINAN aynı görsel dili PAYLAŞMAZ |● YASA-4 — SIRA: kazanım önce, ödeme SONDA |
+M3        Tests:       2 failed, 29 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2A acik kanal kazanim yolu OLMAK zorunda
+          kirilan : ● YASA-2 — KAZANILAN ve SATIN ALINAN aynı görsel dili PAYLAŞMAZ |
+M4        Tests:       1 failed, 30 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-8 ureticisiz kanal yoktur
+          kirilan : ● YASA-8 — ÜRETİCİSİZ KANAL YOKTUR |
+M5        Tests:       2 failed, 29 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-11 iki defter ayrisamaz (harita <-> kazanim muhru)
+          kirilan : ● YASA-2 — KAZANILAN ve SATIN ALINAN aynı görsel dili PAYLAŞMAZ |
+M6        Tests:       2 failed, 29 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-4 sira: kazanim once, odeme SONDA
+          kirilan : ● YASA-4 — SIRA: kazanım önce, ödeme SONDA |
+M7        Tests:       1 failed, 30 passed, 31 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-9 uyelik TURETILIR (imza canli sorguyla ayni)
+          kirilan : ● YASA-6 — HAVUZ TEK DEFTERDİR (üç kopya, tek değer) |
+K1        Tests:       31 passed, 31 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: yorum yasayi kirmaz
+          kirilan : —
+K2        Tests:       31 passed, 31 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: bosluk yasayi kirmaz
+          kirilan : —
+─────────────────────────────────────────────────────────────────────
+TUTTU   : 10
+KACIRDI : 0
+ESLESMEDI: 0
