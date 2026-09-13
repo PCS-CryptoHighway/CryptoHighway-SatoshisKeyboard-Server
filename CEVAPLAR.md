@@ -1,5 +1,50 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 10:00 — mağazada üçüncü bulgu: tek seferlik alım "aylık yenilenir" diyordu
+
+Altın sekmesini oyuncunun gözünden açtım. En altta şu yazıyordu:
+**"Aylık otomatik yenilenir. Ayarlar'dan iptal edilir."**
+
+Ama o sekmedeki üç ürün de **tek seferlik**: 1000 altın $0.99, 7500 altın
+$4.99, 25000 altın $9.99. Hiçbiri abonelik değil. Yani oyuncu bir kez altın
+alırken, her ay borçlanacağını okuyordu.
+
+İki zararı vardı. Birincisi **yanlış**: aldığı şey öyle bir şey değil.
+İkincisi **para kaybı**: tam ödeme düğmesinin üstünde *"beni her ay
+borçlandırır mı?"* sorusu doğuruyor. Bu, satın almayı durduran cinsten bir
+cümle ve tam kasanın önünde duruyordu.
+
+Sebep basit: o dipnot sekmeye bakmadan yazılmıştı, üç sekmede de aynıydı.
+Ayırdım. Altın ve paket sekmeleri artık **"Tek seferlik alım — abonelik yok,
+yenileme yok"** diyor; abonelik sekmesi yenileme cümlesini aynen koruyor
+(Apple onu abonelik ekranında şart koşuyor — kural ters okunmuş).
+
+Ekrandan doğruladım: altın sekmesinin dibi düzeldi, abonelik sekmesinin dibi
+dokunulmamış.
+
+### Ayrıca: üç yerde şüphelendim, üçünde de ölçüm beni çürüttü
+
+**Düşüş oranları.** Abonelik sekmesindeki tabloyu topladım ve %100,011 çıktı
+— yayınlanan oran %100'ü aşamaz diye düşündüm. Sonra ölçtüm: bu zaten
+bilinen ve **karara bağlanmış** bir yuvarlama. Gerçek sayı %98,88921 ve
+ekranda %98,9 yazması bilerek seçilmiş, kapısı da var. Üstelik yuvarlama
+oyunun kendi aleyhine — kendini olduğundan cimri gösteriyor. Dokunmadım.
+
+**Cüzdan.** Alt şeridin "Item" satırını kestiğini sandım. Ekranın dibini
+ayrıca çektim: temiz, **1.066.282 Items** tam görünüyor. Bu, aynı yanılgıya
+ikinci düşüşüm ve ikisinde de aynı alet beni durdurdu.
+
+**Clash merdiveni.** Ekranın yarısından fazlası boş; "liste yüklenemedi mi"
+diye şüphelendim. Koda baktım: yükleme düşerse **hata satırı zaten
+çiziliyor**, yani boşluk yalanı söylemiyor.
+
+Üçünü de yazıyorum çünkü **ölçülüp bulgu çıkmaması da bir sonuçtur** — ve
+sonraki tur aynı yerleri yeniden kazmasın.
+
+**Bekleyen:** telefon hâlâ ağda değil; iOS tarafında **üç** commit push
+edilmeyi bekliyor. Sunucu tarafı güncel.
+
+
 ## 2026-09-14 08:00 — "Authenticity olmayan görsel deneyim var mı?" → EVET, iki tane. İkisi de kapandı.
 
 **Önce temiz çıkan yer:** oyunun bütün metinlerini taradım — 3013 İngilizce,

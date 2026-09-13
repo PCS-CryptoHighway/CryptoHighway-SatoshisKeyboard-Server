@@ -32,6 +32,58 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 10:00 · 🔴 **MAĞAZA DİPNOTU YANLIŞ ÜRÜNÜ ANLATIYORDU**)
+
+### 21.113 · TEK SEFERLİK ALIM "AYLIK YENİLENİR" DİYE SATILIYORDU
+
+Simülatör turunun üçüncü bulgusu, ve doğrudan para kapısında.
+`PurchaseScreen`in hukuk dipnotu `switch selectedTab`in **dışında** duruyor;
+üç sekmede de aynı cümleyi basıyordu:
+
+> *"Auto-renew monthly. Cancel in Settings. Virtual items, no real-world value."*
+
+GOLD ve PACKS sekmesindeki ürünler **tüketilir** — tek seferlik. Oyuncu
+$0.99'luk Gold Pouch'u alırken *"aylık otomatik yenilenir"* okuyordu:
+aldığı şey hakkında **yanlış bir cümle** (rank 2) ve tam ödeme anında
+**tereddüt** (rank 3 — MONEY IN yolunda sessiz dönüşüm kaybı).
+
+⚠ **YÖN TERS OKUNMUŞ:** Apple 3.1.2 yenileme ifşasını **abonelik** ödeme
+ekranında ŞART koşar; tüketilir ürün ekranında o cümle bir gerek değil bir
+**hatadır**. Terms/Privacy üç sekmede de kaldı.
+
+**Nöbet ailesine eklendi, 301. kapı AÇILMADI** — yasa
+`deneme_vaadi_kapisi_guard`a girdi (zaten *"para vaadi doğru olmak zorunda"*
+ailesi). Mutasyon **10/10** · BUILD SUCCEEDED · `nobetler.sh` 300/300.
+Ekran kanıtı: `karne/probe/gold-alt.png` + `store-alt.png`.
+
+### 21.114 · ÖLÇÜLDÜ, DOKUNULMADI — düşüş oranlarının toplamı
+
+Abonelik sekmesindeki tabloyu topladım: 98,9 + 1,0 + 0,0999 + 0,0099 +
+0,0009 + 0,00009 = **%100,01079**. Gerçek P(hiçbiri) = 100 − 1,11079 =
+**%98,88921**.
+
+**Bu bir kaçak DEĞİL, mühürlü bir karar.** `drop_merdiveni_aynasi_guard`
+(2026-09-09) sayıyı adıyla ölçmüş ve ekran biçimini gerekçesiyle sabitlemiş:
+`NONE_TOL = 0.05` · *"ekranda 1 ondalıkla basılır (98,88921 → 98,9)"*.
+Yuvarlama **kasanın aleyhine** (oyun kendini olduğundan cimri gösteriyor).
+
+⇒ Kaydı buraya yazıyorum ki **sonraki denetim bunu yeniden açmasın**:
+  ölçüm yapıldı, karar önce verildi, dokunulmadı.
+
+### ⟶ ÖLÇÜLÜP BULGU ÇIKMAYAN ÜÇ YER (aynı sebeple kayda geçiyor)
+
+1. **Cüzdan alt şeridi** — üst kare "Item" satırını kesiyor gibi görünüyordu;
+   `alt-kare.sh` dibi temiz gösterdi (**1.066.282 Items** tam görünür).
+   Bu, aynı yanılgının **ikinci** kez ölçümle çürütülmesi.
+2. **CLASH merdiven boşluğu** — ekranın %60'ı boş; "yükleme düştü mü, yoksa
+   maç mı yok" diye şüphelendim. Hata satırı **zaten çiziliyor**
+   (`if let h = vm.hata`) ve dosyanın kendi yorumu kararı gerekçesiyle yazmış.
+3. **Cüzdan havuz matematiği** — 90/10 ayrımı ekranda kuruşuna kadar kapanıyor
+   (4.067.990.958.340.273,00 = 3.661.191.862.506.245,70 + 406.799.095.834.027,30).
+   Decimal düzeltmesi canlı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 08:00 · 🔴 **AUTHENTICITY AVI — İKİ GERÇEK İHLAL**)
 
 Reader'ın sorusu: *"Authenticity olmayan görsel deneyim var mı?"*
