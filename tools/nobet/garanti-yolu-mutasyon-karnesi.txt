@@ -1,0 +1,38 @@
+GARANTİ YOLU — MUTASYON KARNESİ · 2026-09-13 11:03
+hedef : /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/features/refinement/refinement.service.ts   (CANLI EKONOMİ KODU)
+nöbet : tests/refinement/garanti-yolu.test.ts  (izole DB, scripts/test-izole.sh)
+─────────────────────────────────────────────────────────────────────
+M0        Tests:       28 passed, 28 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : mutasyonsuz taban
+          kirilan : —
+M1        Tests:       1 failed, 27 passed, 28 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : azami taahhut HER seviyede %100 (kirpma sart)
+          kirilan : ● YASA-6 · garanti sözü hem SAYIDA hem KAPIDA durur |
+M2        Tests:       1 failed, 27 passed, 28 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : garanti ancak %100'de soylenir
+          kirilan : ● YASA-6 · garanti sözü hem SAYIDA hem KAPIDA durur |
+M3        Tests:       4 failed, 24 passed, 28 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : MAX_BOOST_SCROLLS tavani kirpar
+          kirilan : ● BAĞ TANIĞI · GET /refinement/preview → isGuaranteed |● YASA-1 · azami taahhüt HER seviyede %100 |● YASA-3 · MAX_BOOST_SCROLLS tavanı kırpar (BAĞ TANIĞI · HTTP) |
+M4        Tests:       1 failed, 27 passed, 28 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : tavan CAGRI YERINDE de uygulanir
+          kirilan : ● YASA-6 · garanti sözü hem SAYIDA hem KAPIDA durur |
+M5        Tests:       2 failed, 26 passed, 28 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : onizleme ile icra AYNI tavani okur
+          kirilan : ● YASA-3 · MAX_BOOST_SCROLLS tavanı kırpar (BAĞ TANIĞI · HTTP) |● YASA-6 · garanti sözü hem SAYIDA hem KAPIDA durur |
+M6        Tests:       2 failed, 26 passed, 28 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : garanti dali zar tutmak ZORUNDA (%100 dusmez)
+          kirilan : ● YASA-4 · icra — garanti dalı zar tutmak ZORUNDA |
+M7        Tests:       14 failed, 14 passed, 28 total      bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : taban oran bir DIP tasir (25)
+          kirilan : ● BAĞ TANIĞI · GET /refinement/preview → isGuaranteed |● VAKUM · kapı gerçekten ayırt ediyor mu |● YASA-1 · azami taahhüt HER seviyede %100 |● YASA-2 · dördüncü scroll garanti VERMEZ |● YASA-3 · MAX_BOOST_SCROLLS tavanı kırpar (BAĞ TANIĞI · HTTP) |● YASA-4 · çıplak yol garanti VERMEZ (BAĞ TANIĞI · HTTP) |
+K1        Tests:       28 passed, 28 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: yorum yasayi kirmaz
+          kirilan : —
+K2        Tests:       28 passed, 28 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: bosluk yasayi kirmaz
+          kirilan : —
+─────────────────────────────────────────────────────────────────────
+TUTTU   : 10
+KACIRDI : 0
+ESLESMEDI: 0

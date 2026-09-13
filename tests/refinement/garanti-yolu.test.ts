@@ -448,6 +448,77 @@ describe('YASA-4 · icra — garanti dalı zar tutmak ZORUNDA', () => {
  * sayar — o yüzden dar ve çapalı: yorumlar AYIKLANIR (yorum kodu taklit
  * eder) ve aranan şey "geçiyor mu" değil, ÇAĞRININ ARGÜMANIDIR.
  */
+/**
+ * ═══ YASA-6 · GARANTİ SÖZÜ HEM SAYIDA HEM KAPIDA DURUR ═══════════════════
+ *
+ * 🔴 BU YASA MUTASYONDAN DOĞDU (2026-09-14). Süit altı yasayla YEŞİLDİ ve
+ * mutasyon koşumunda 10 denemenin 4'ü KAÇTI. Üçü gerçek boşluktu:
+ *
+ *   · `isGuaranteed` eşiği 99'a indirildi → hiçbir yasa yanmadı.
+ *     Sebep: her tanık ZATEN %100 olan bir vakayı soruyordu. Pozitif
+ *     tanıkların hepsi, NEGATİF tanık hiç yoktu. Bir söz ancak
+ *     TUTULMADIĞI durumda da sınanırsa kanıtlanmış olur.
+ *
+ *   · İcra yolundaki `Math.min(..., 100)` söküldü → hiçbir yasa yanmadı.
+ *     Sebep: ÖNİZLEME yolunun AYRI bir kırpması var ve bütün tanıklar onu
+ *     okuyordu. İki katman aynı sanılıyordu.
+ *
+ *   · İcra çağrı yerindeki tavan kırpması söküldü → hiçbir yasa yanmadı.
+ *     ⚠ EN TEHLİKELİSİ BU: `burnItem(tx, userBoost.id, boostCount)`.
+ *       Kırpma yoksa 9 scroll isteyen oyuncunun 9'u da YAKILIR, şans yine
+ *       100'de kalır ⇒ dört scroll SESSİZCE kaybolur ve kimse söylemez.
+ */
+describe('YASA-6 · garanti sözü hem SAYIDA hem KAPIDA durur', () => {
+  const KAYNAK6 = path.join(
+    __dirname, '..', '..', 'src', 'features', 'refinement', 'refinement.service.ts',
+  );
+  const yorumsuz6 = (kod: string): string =>
+    kod.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+
+  it('NEGATİF TANIK · %99 GARANTİ DEĞİLDİR (kurbansız, scroll’suz Paragon)', async () => {
+    const paragon = await prisma.userItem.findFirst({
+      where: { userId: USER_1_ID, item: { itemCode: 'ULTIMATE_MASTER' }, level: STANDARD_MAX },
+    });
+    // VAKUM: fikstür yoksa aşağısı hiç koşmaz ve yasa sessizce geçerdi.
+    expect(paragon).not.toBeNull();
+
+    const res = await request(app)
+      .get(`/refinement/preview/${paragon!.id}?boostCount=0&equalSacrifice=false`)
+      .set('Authorization', auth(user1));
+
+    expect(res.status).toBe(200);
+    // Bu vaka BİLEREK sınıra bir adım uzak: 99 ≠ 100.
+    expect(res.body.data.effectiveChance).toBe(99);
+    // 🔴 SÖZÜN ÇEKİRDEĞİ: 99 garanti DEĞİLDİR.
+    expect(res.body.data.isGuaranteed).toBe(false);
+  });
+
+  it('İCRA yolu da kendi sayısını 100’e KIRPAR (önizlemeye güvenmez)', () => {
+    const kod = yorumsuz6(fs.readFileSync(KAYNAK6, 'utf-8'));
+    // Çapa ARGÜMANDIR, "geçiyor mu" değil: kırpmanın ikinci argümanı 100.
+    const kirpmalar = [...kod.matchAll(/Math\.min\(\s*baseChance \+ equalBonus \+ totalBoostChance\s*,\s*(\d+)\s*\)/g)]
+      .map(m => m[1]);
+    // VAKUM: hiç bulunamazsa bu yasa bir şey ÖLÇMÜYOR demektir.
+    expect(kirpmalar.length).toBe(1);
+    expect(kirpmalar[0]).toBe('100');
+  });
+
+  it('TAVAN İKİ KATMANDA DA TUTAR · icra ve önizleme AYRI AYRI kırpar', () => {
+    const kod = yorumsuz6(fs.readFileSync(KAYNAK6, 'utf-8'));
+    // İki ayrı katman, iki ayrı kırpma — biri sökülürse sayı 1'e düşer.
+    const tavanlar = [...kod.matchAll(/Math\.min\([^)]*MAX_BOOST_SCROLLS\s*\)/g)];
+    expect(tavanlar.length).toBe(2);
+    // Ve ikisi de AYNI sabiti okur (ayrı bir sayı yazılmış olamaz).
+    for (const t of tavanlar) expect(t[0]).toContain('MAX_BOOST_SCROLLS');
+  });
+
+  it('VAKUM · yorum ayıklama çalışıyor (yorum kodu taklit eder)', () => {
+    const ham = fs.readFileSync(KAYNAK6, 'utf-8');
+    expect(yorumsuz6(ham).length).toBeLessThan(ham.length);
+  });
+});
+
+
 describe('YASA-5 · çağrı yeri zara ÖNİZLEMENİN sayısını verir', () => {
   const KAYNAK = path.join(
     __dirname, '..', '..', 'src', 'features', 'refinement', 'refinement.service.ts',
