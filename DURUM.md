@@ -606,6 +606,88 @@ ViewModel'i gözlüyor), **sonra** efektler önce/sonra kanıtıyla iner.
 yok" ile "ölçüm var ama kırmızı" aynı şekle sahip değil — birincisi Reader'ı
 bekler, ikincisi BENİ bekler. Yanlış ad, işi yanlış kişiye park etti.
 
+### 🔴 21.164 · KENDİ "SIRADAKİ ADIM"IM BAYATMIŞ ÇIKTI
+
+Dün gece sıradaki adımı **BLOK A · PK-teknik-02** diye yazdım
+(`MainTabView` kökünün dört ViewModel aboneliği). Bugün kodu açtım:
+
+> `// ═══ ÜÇ ABONELİK DAHA SÖKÜLDÜ (2026-08-22 · PK-teknik-02) ═══`
+
+**O iş üç hafta önce inmiş.** Ve `kok_gozlem_guard` kuralı çiviliyor.
+Taban (build 360, 2026-09-10) zaten o düzeltmeden SONRA ölçülmüş.
+
+⇒ Planı tekrarlamak yerine **taze ölçüm** alındı. *Plan bir hipotezdir,
+ölçüm bir hükümdür* — ve bu kez hipotez benim kendi dünkü cümlemdi.
+
+### 📊 21.165 · TAZE CİHAZ ÖLÇÜMÜ + ADRES — PriceStore AKLANDI
+
+Prod tüneliyle salt-okur (2026-09-13, **29 örnek**, Release, tek cihaz):
+
+| ölçü | bugün | kapı |
+|---|---|---|
+| min fps | **77** | ≥110 ✗ |
+| hitch ORT | **6,6 ms/s** | ≤5 ✗ |
+| hepsi | `tab.main` (Terminal) | |
+
+**Adres okundu** (`perf-hitch-adresi`):
+
+```
+tab.main·diger   ms=3881 · takılma=414 · örnek=23
+tab.main         ms= 971 · takılma=114 · örnek= 6
+tab.main·fiyat   ms= 110 · takılma=  9 · örnek= 8
+```
+
+🟢 **`PriceStore` AKLANDI.** Uzun süredir baş şüpheliydi (16 `@Published`,
+tick başına 20-30 yayın, O(N²) şekli). Takılmanın yalnız **%2,2**'si fiyat
+yayınının 20 ms yakınında. `·fiyat`/`·diger` ayrımı tam bu hipotezi sınamak
+için konmuştu ve cevabı **sayıyla** verdi.
+
+🔴 **AMA %78'İ `·diger` ADLI İSİMSİZ BİR KOVADA.** Ve isimsiz kova bir
+ADRES değil bir ALARMDIR — tıpkı `hnA`nın bir zamanlar `tab.main` deyip
+"zaten bildiğimiz şeyi" söylemesi gibi. Çözünürlük bir ekran genişliğinden
+bir hipotez genişliğine inmiş, orada durmuş.
+
+### 🔴 21.166 · KOLAY HİPOTEZ ÖLÇÜMLE ÇÜRÜDÜ — VE İKİZ KURALI BU KEZ TUTMADI
+
+Elimdeki en cazip hipotez: *"`MainTabView`de boşuna abonelik bulunmuştu;
+ikizi `NewTerminalView`de de vardır."* İkiz kuralı bu oturumda dört kez
+tuttu. **Bu kez TUTMADI ve ölçüm söyledi:**
+
+| nesne | property okuması | metot |
+|---|---|---|
+| `vm` (NewTerminalViewModel) | **65** | 9 |
+| `marketplaceVM` | **26** | 7 |
+| `router` | **10** | 1 |
+| `coachmark` | **4** | 2 |
+| `disclaimerVM` | 2 | 0 |
+| `authVM` · `userVM` | 1 · 1 | 0 · 6 |
+
+**Yedisi de gerçek property okuyor** ⇒ `kok_gozlem_guard` yasası burada
+zaten sağlanıyor, sökülecek boş abonelik YOK.
+
+Ve `coachmark` de ayrıca elendi: *"tur aktifken her scroll karesinde
+yayınlıyor"* sandım — anchor frame'leri **20.43'te `@Published` OLMAYAN**
+ayrı bir kutuya taşınmış. Geriye üç düşük frekanslı yayın kalıyor.
+
+⇒ **Tahminle refaktör yapılmadı.** Önce adres.
+
+### 🔧 21.167 · `YayinIzi` — İSİMSİZ KOVA AÇILDI
+
+`Extensions&Enums/YayinIzi.swift`: Terminal kökünün üç gerçek yayıncısı
+(`UserViewModel` · `MarketPlaceViewModel` · `NewTerminalViewModel`) kendi
+`objectWillChange` anını damgalıyor; HUD takılma anında 20 ms penceresinde
+kim yayın yaptıysa adresi **onun adıyla** yazıyor.
+
+⚠ Hiçbiri pencerede değilse `·diger` **KALIR** — ve o da bir bilgidir:
+kaynak gözlenen yayıncılar değildir.
+⚠ Maliyet tek bir `CFTimeInterval` yazımı: sözlük yok, kilit yok, ayırma
+yok. *Ölçüm aracı ölçtüğü şeyi bozarsa ölçüm değildir.*
+⚠ `coachmark` alanı **yazılmadı** — damgalanmayan bir alan sessizce hep 0
+okur ve "kapsandı" sanılır. Yokluk sıfır gibi görünemez.
+
+**Cihazda Release build çalışıyor** (Debug örnekleri hükümden düşer).
+Sıradaki okuma yeni oturumun otomatik örneklerinden gelecek.
+
 ### ⟶ SIRADAKİ ADIM (Reader "ara ver" dedi — sıra bu)
 1. **BLOK A · `PK-teknik-02`** — `MainTabView` kökünün dört ViewModel
    aboneliği. Piksel değiştirmez, taban kırmızısının adresi bu. **Benim
