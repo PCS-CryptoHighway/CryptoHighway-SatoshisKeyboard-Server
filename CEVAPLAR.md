@@ -1,5 +1,75 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 08:00 — "Authenticity olmayan görsel deneyim var mı?" → EVET, iki tane. İkisi de kapandı.
+
+**Önce temiz çıkan yer:** oyunun bütün metinlerini taradım — 3013 İngilizce,
+3013 Türkçe cümle. Beş şeyi aradım: sahte kıtlık ("son 3 tane"), sahte
+aciliyet ("acele et"), sahte kalabalık ("1.200 kişi şu an alıyor"), şans dili
+("çevir kazan") ve baskı dili ("bunu hak ettin"). **Hiçbiri yok.** Çıkan
+cümleler tam tersini söylüyor: *"yol acele etmez"*, *"Sayaç yok. Dōjō acele
+etmez."* Bu tarafta oyun dürüst.
+
+**Ama sahtelik kelimelerde değil, SAYILARIN YOKLUĞUNDA çıktı. İki yerde.**
+
+### ① Sıralama tahtasında UYDURMA RAKİP mümkündü
+
+Oyunun en büyük iddialarından biri şu: *"bu tahta satın alınamaz."* Kodda da
+büyük harfle yazıyor: **"üstündeki kişi bir bot olamaz."**
+
+Ama botları eleyen süzgeç, sunucu o listeyi okuyamadığında **sessizce
+kapanıyordu.** Yani veritabanı bir an takılsa, oyuncuya kullanıcı adı,
+avatarı ve *"kaç gündür rakipsiniz"* geçmişiyle birlikte **var olmayan bir
+rakip** gösterilebilirdi. Hem de tam o tahtada.
+
+Düzelttim ve tersine çevirdim: **süzgeç çalışmıyorsa satır hiç çizilmez.**
+Bilmediğini söylememek, yanlış söylemekten iyidir — ve oyun bu yolu zaten
+biliyordu, yalnız bu dala bağlamamışlar.
+
+### ② Üç ekranda "bilmiyoruz" ile "sana hiç ödenmez" aynı görünüyordu
+
+**DŌJŌ ödül kartı.** Kartın başlığı *"ÖDÜL TABLOSU — SABİT, ŞANS YOK"*. Yani
+kartın tek işi, dövüşe girmeden önce ne kazanacağını dürüstçe söylemek. Ama
+kuşak listesi telefonun içine elle yazılmıştı ve sunucudaki listeyle
+eşleşmiyordu. Bir kuşak eksik gelse, kart onu **altın renkle "0g"** diye
+basıyordu — yani *"bu kuşak hiç ödemiyor"*. Gerçek ise *"bilmiyoruz"*du.
+
+**CLASH kart rozeti.** Dosyanın kendi notu *"sayılar sunucudan gelir"* diyor.
+Bir kart tanınmazsa rozet **"⚡0 · 0"** basıyordu: bir kart oyununda
+**bedava** ve **güçsüz** iddiası, hem de kartı oynamadan önce bakılan tek
+yerde.
+
+**CLASH kuyruğu.** Üstünde *"ÖLÇÜLEN SAYI, TAHMİN DEĞİL"* yazıyor. Ölçüm
+gelmezse ekran **"0s · ±0"** gösteriyordu — *hiç beklemedin, eşleşme
+penceresi sıfır*. İkisi de yalandı ve yazı tipi yüzünden ikisi de ölçülmüş
+gibi duruyordu.
+
+**Kök sebep, ve düzelttiğim asıl şey:** oyunun "sıfır" için üç kelimesi
+vardı (HENÜZ YOK · İŞARETLENMEDİ · ÖLÇÜLMEDİ) ama **"sunucu bunu söylemedi"
+için hiç kelimesi yoktu.** Kelime olmayınca her ekran aynı şeyi uyduruyordu.
+Kelimeyi ekledim; artık yokluk kendi işaretini taşıyor ya da satır hiç
+çizilmiyor. Gerçekten sıfırsa sıfır yazıyor — **söylenmiş sıfır dürüsttür.**
+
+**Ekrandan kanıt:** DŌJŌ kartını simülatörde açtım, artık
+**S 120g · A 80g · B 50g · C 20g** — dördü de sunucunun kendi verisinden.
+
+### Bu turda üç kez kendi hatamı ölçtüm
+
+Birincisi: yazdığım iki kapının ikisi de **kendi koruduğunu ölçmüyordu**;
+ikisini de mutasyon sınavı yakaladı, ikisini de sıkıştırdım.
+
+İkincisi ve en utandırıcısı: iOS kapısı **hiç koşmuyordu**. Sınavı yeşil,
+mutasyonu 12/12 — ama kapı listeye hiç girmemişti, çünkü dosyanın son
+satırını yanlış desende yazmışım. Yeşil bir karne, koşmuş bir kapı demek
+değil.
+
+Üçüncüsü bir desen ve artık sayıyorum: bu turda bulduğum **beş kusurun
+beşinde de kural zaten dosyada yazılıydı.** Doktrin yorumu bir kapı değil;
+yalnız kapının nerede durması gerektiğini söylüyor.
+
+**Bekleyen:** telefon hâlâ ağda değil, iOS tarafında **iki** commit push
+edilmeyi bekliyor. Sunucu tarafı push edildi.
+
+
 ## 2026-09-14 04:00 — iki nöbet daha sınandı, ikisi de temiz çıktı
 
 Kanıtsız kural sayısı 97'den **67'ye** indi. Sınadığım üç nöbetin ikisinde

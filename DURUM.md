@@ -32,6 +32,110 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 08:00 · 🔴 **AUTHENTICITY AVI — İKİ GERÇEK İHLAL**)
+
+Reader'ın sorusu: *"Authenticity olmayan görsel deneyim var mı?"*
+
+**Sözlük avı TEMİZ çıktı.** 3013 EN + 3013 TR kaydı beş aile için tarandı
+(sahte kıtlık · sahte aciliyet · sahte kanıt · şans dili · baskı dili). Tek
+isabet bile ihlal değildi — çıkanlar tam TERSİ cümlelerdi: *"the road keeps
+no hurry"*, *"Sayaç yok. Dōjō acele etmez."*
+
+⇒ Kusur **kelimelerde değil, YAPIDA** çıktı. İkisi de bulundu, ikisi de
+  kapatıldı, ikisi de mutasyon-kanıtlı.
+
+### 21.110 · 🔴 SAHTE RAKİP — MUTLAK YASAK AÇIĞA DÜŞÜYORDU (sunucu)
+
+`leaderboard.service.ts:640` büyük harfle yazıyor:
+*"⚠ SAHTE RAKİP MUTLAK YASAK (25.8): üstündeki kişi bir bot olamaz."*
+İki satır aşağıda uygulama:
+
+```ts
+const disari = [userId, ...(botIds ? [...botIds] : [])];
+```
+
+`getBotUserIds()` DB okuması düşüp bayat önbellek de yoksa **`null` döner** —
+ve bu KASITLI: `bot.identity.ts` *"boş küme dönmez, çünkü boş küme 'bot yok'
+demektir"* diyor. Çağıran tarafta o niyet **sessizce boş kümeye** çevriliyordu:
+filtre HİÇ uygulanmıyordu.
+
+⇒ Kalkan arızasında oyuncuya kullanıcı adı, avatarı ve `rivalDays` geçmişiyle
+  **UYDURMA bir rakip** gösterilebilirdi — oyunun *"bu tahta satın alınamaz"*
+  dediği TEK yüzeyde.
+
+**Üç KARAR yüzeyi kapalıya çekildi** (dürüst bozulma yolu zaten yazılıydı —
+*"oyuncu tahtada değilse `null` döner, istemci satır çizmez"*): `ustundekiInsan`
+(satır) · `lfaSira` (sayı) · `streakSiram` (sayı). `ustumdekilerWhere` kalkanı
+artık ARGÜMAN olarak alır; tip imzası çağıranı `null`ı görmeye ZORLAR.
+
+⚠ **MÜHÜR SINIRI:** dördüncü okuma (`getStreakBoardLeaderboard`, tahta LİSTESİ)
+  kasıtlı açık kaldı — `bot.identity.ts` mührü *"Bot SIRALAMADA GÖRÜNÜR, ÖDÜL
+  DAĞITIMINDA YOKTUR"* + 2026-08-17 kimlik hükmü. Liste mührün alanı.
+
+**Kanıt:** 8 test (3 yasa + 2 vakum) · mutasyon **12/12 TUTTU** · regresyon
+10 süit / 130 test yeşil · `tsc` temiz · dal push edildi.
+
+### 21.111 · 🔴 YOKLUK SIFIR GİBİ GÖRÜNEMEZ — üç yüzey (iOS)
+
+Aynı hastalığın ekran hâli. **Üçünün de kuralı ZATEN DOSYADA YAZILIYDI:**
+
+| yüzey | dosyadaki kural | oyuncunun gördüğü |
+|---|---|---|
+| DŌJŌ ödül kartı | *"REWARD TABLE — FIXED, NO CHANCE"* | eksik kuşak → **altın renkli "0g"** |
+| CLASH kart rozeti | *"🔴 SAYILAR SUNUCUDAN"* | bilinmeyen kart → **"⚡0 · 0"** (bedava + güçsüz) |
+| CLASH kuyruk | *"⚠ ÖLÇÜLEN SAYI, TAHMİN DEĞİL"* | ölçüm yoksa → **"0s · ±0"** (hiç beklemedin) |
+
+DŌJŌ'da ayrıca **iki liste birbirinden habersizdi**: istemci dört kuşağı elle
+yazıyordu (`ForEach(["S","A","B","C"])`), sunucuda **beş** var (D = yenilgi).
+Kayarlarsa ekran *"kaydık"* demiyor, **"0g"** diyordu.
+
+**SİSTEMLEŞTİRME — sözlükteki gerçek boşluk.** `ZeroLaw`un üç kelimesi
+(`NOT YET` · `UNMARKED` · `UNMEASURED`) **hepsi** *"değer sıfır ve sıfırın
+anlamı var"* der; hiçbiri *"sunucu SÖYLEMEDİ"* demez. Kelime olmayınca her
+yüzey aynı şeyi uyduruyordu. Eklendi: `ZeroLaw.unknown` · `unknownTight` ·
+`reported(_:missing:)` — `nil` → yokluk işareti, 0 → "0" (**söylenmiş sıfır
+dürüsttür**; yasak olan söylenmemişi sıfır diye basmak).
+
+**Kanıt:** `yokluk_sifir_degil_guard.py` 4 yasa + 4 vakum, 715 dosya ·
+mutasyon **12/12** · BUILD SUCCEEDED · `nobetler.sh` **300/300** (taban
+299→300) · `strings_doctor --strict` C14 toplam 169→168, mandal 66 = taban.
+
+**SİMÜLATÖR KARESİ:** `karne/probe/dojo.png` — kart artık
+**S 120g · A 80g · B 50g · C 20g**, dördü de sunucunun anahtarlarından.
+
+### ⟶ BU TURUN DERSLERİ (üçü de deftere yazıldı)
+
+**① Mutasyon KENDİ nöbetimdeki körlüğü buldu — iki kez.**
+  · Sunucu M7 kaçtı: YASA-3'ün çıpası `ReadonlySet<string>` idi ve
+    `ReadonlySet<string> | null` ona DA uyuyordu. Yasa, koruduğunu iddia
+    ettiği şeyi ölçmüyordu.
+  · iOS M8 kaçtı: YASA-4 *"`kusakSirasi` dosyada geçiyor mu"* diye soruyordu;
+    bildirim yeniden adlandırılınca kullanım yerleri metni taşıdığı için
+    yeşil kalıyordu — **defterdeki "VARLIK SORGUSU KÖRDÜR" hükmünün ta
+    kendisi**, kendi elimle tekrarlanmış.
+
+**② KOŞMAYAN NÖBET, NÖBET DEĞİLDİR.** iOS nöbeti M0 yeşil ve mutasyon 12/12
+  olmasına rağmen **hatta hiç bağlanmamıştı**: keşif deseni `sys.exit(main())`
+  ister, ben mutasyon-koşucusu desenini (`_kod = main()`) yazmıştım. Yeşil bir
+  karne, koşulmuş bir kapı DEMEK DEĞİL.
+
+**③ YAZILI KURAL, UYGULANAN KURAL DEĞİLDİR.** Bu turda bulunan **beş**
+  kusurun **beşinde de** kural dosyada, çoğu büyük harfle yazılıydı. Doktrin
+  yorumu bir KAPI DEĞİL; yalnız kapının nerede olması gerektiğini söyler.
+
+### ⟶ SIRADAKİ
+
+1. 🔴 **iOS PUSH HÂLÂ BEKLİYOR** — telefon ağda değil (`xctrace` görmüyor).
+   Bekleyen commit: **2** (dil düzeltmesi + 21.111). `build_borcu_guard`
+   doğru davranıyor: cihaz commit'i taşımadan push açılmaz.
+2. Kalan 9 kanıtsız süit: `kavsak-esik-olcegi` (11) · `agirlik-kapisi` (9) ·
+   `ciplak-zincir-yuzey` (9) · `kullanim-yaldizi` (9) · `kavsak-haritasi` (9) ·
+   `kanit-raflari` (8) · `kullanim-yaldizi-tick` (7) · `dovme-izi-refine` (6) ·
+   `sinyal-borusu` (4).
+3. Ham cümle borcu C8: taban 90 → hedef 74 (31 Ekim).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 04:00 · 🟢 **İKİ NÖBET DAHA KANITLANDI** — bulgu yok, ölçüm var)
 
 ### 21.106 · GÜNLÜK KOTA GÖRÜNÜRLÜĞÜ — 10/10, düzeltilecek bir şey YOK
