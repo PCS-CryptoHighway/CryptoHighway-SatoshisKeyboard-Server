@@ -541,6 +541,80 @@ sarısı"* diyor, `brandGold` ise kazanılana ayrılmış. Ama Highway Pass ikis
 **de** ve üstüne `brandAmber`i basıyor. Yani kural var, uygulaması yok.
 Nöbet muaf etmiyor — çözülene kadar göstermeye devam edecek.
 
+### 🟢 21.161 · G9 KAPANDI — ULAŞILAMAYAN BİR KAPI VARDI
+
+`karne/probe/inventory-alt.png` (sayfanın **DİBİ**): `OPEN QUANTUM REFOR…`
+tuşu yüzen alt barın ALTINDA ve yazısı kesik. Sayfa artık kaydırılamıyor ⇒
+oyuncu boş-durum kapısına **ulaşamıyor**.
+
+Sebep ölçüldü: dip payı `normalizeHeight(60)`, depoda **17 yerde elle**,
+adı yok. Kare ölçümü (414×900, pil üst kenarı y≈818) gerekeni söyledi:
+**82pt**. 60 idi ⇒ **22pt eksik**, ve tam o kadarı kesiliyordu.
+
+⚠ **17'NİN HEPSİ AYNI İŞİ YAPMIYORDU:** 5'i tuş yüksekliği ya da ÜST
+boşluktu, 12'si dip payı. Kör bir arama-değiştirme tuşları da büyütürdü.
+`RDLOlcu.altBarPayi = 92` (ölçüm + nefes) kuruldu, 12 yüzeye uygulandı.
+**Kare doğruladı:** `OPEN QUANTUM REFORGE` tam ve barın üstünde.
+
+### 🔴 21.162 · BİR ALET YAZDIM, ÇALIŞMADI, YAYINLAMADIM
+
+G9'u piksel tabanlı ölçmeye çalıştım. İki yöntem denendi, ikisi de düştü:
+
+| yöntem | neden düştü |
+|---|---|
+| sezgisel pil bulucu ("en uzun koşu ≥150px") | 17 karenin **9'unda** pili bulamadı — yoğun ekranlarda içeriğin kendisi uzun koşular üretiyor |
+| karelerin ORTAK PAYDASI | **bar SAYDAM** — pikselleri ekrandan ekrana aynı değil. Uzlaşan tek şey bildirim rozetiydi (266 piksel) |
+
+⇒ Piksel yolu bu bar için **yapısal olarak kapalı**. Ayırt etmeyen alet
+süstür (21.143) ve süs yayınlanmaz — dosya silindi. Yasa gerçekti, o yüzden
+KAYNAK seviyesine taşındı (`alt_bar_payi_guard`).
+
+⚠ **VE O NÖBETİN İLK HÂLİ DE ÇOK GENİŞTİ:** 181 isabet verdi, çünkü her
+`.padding(.bottom, 12)`i sayıyordu — kendi başlığımda uyardığım tuzak.
+Dağılım ölçüldü: 2-48 arası **179** isabet (sıradan boşluk), ≥50 olan
+**6**. Yasa bar boyutu aralığına çekildi. Ve kalan 6 boş bulgu değil: üçü
+(96 · 92 · 90) **aynı bar için üç ayrı tahmin** taşıyan overlay host'ları.
+
+### 🔴 21.163 · ANİMASYONLAR — READER SORDU, CEVABIM YANLIŞTI, ÖLÇÜM DÜZELTTİ
+
+Reader: *"grafikler yapacaktın, çoktan seçmeli sorular sordun bana, neden
+yapmadın animasyonları?"*
+
+İlk cevabım: *"performans tabanını senin eline verdim, hatam bu."*
+**BU YANLIŞTI.** `karne/perf-taban-2026-08-22/OLCUM.md` okundu:
+
+| | |
+|---|---|
+| taban | **ALINDI** — 2026-09-10, build 360, **69 otomatik örnek** |
+| nasıl | HUD açık oturumda 30 sn'de bir düşen `perf_sample` telemetrisi (prod, salt-okur) |
+| Reader'ın yükü | **YOK** — belge zaten yazıyor: *"Reader'a yeniden okuma yaptırılmaz (T22)"* |
+| GEREK-1878 kilidi | **AÇIK** |
+
+⇒ Animasyonlar bir ÖLÇÜM EKSİKLİĞİNDEN park değil. Gerçek sebep:
+**taban KIRMIZI.**
+
+| ölçü | bugün | kapı |
+|---|---|---|
+| min fps (uzun oturum) | **107** (p10 109 · medyan 111) | ≥110 ✗ |
+| hitch 30 sn ortalaması | **14,5 ms/s** (p90 17,0) | ≤5 ms/s ✗ |
+
+Ve belgenin kendi hükmü sırayı yazmış: **önce piksel değiştirmeyen
+performans işi** (BLOK A · `PK-teknik-02` — `MainTabView` kökü DÖRT
+ViewModel'i gözlüyor), **sonra** efektler önce/sonra kanıtıyla iner.
+
+🔴 **BU BENİM HATAM VE ŞEKLİ ÖNEMLİ:** engeli YANLIŞ ADLANDIRDIM. "Ölçüm
+yok" ile "ölçüm var ama kırmızı" aynı şekle sahip değil — birincisi Reader'ı
+bekler, ikincisi BENİ bekler. Yanlış ad, işi yanlış kişiye park etti.
+
+### ⟶ SIRADAKİ ADIM (Reader "ara ver" dedi — sıra bu)
+1. **BLOK A · `PK-teknik-02`** — `MainTabView` kökünün dört ViewModel
+   aboneliği. Piksel değiştirmez, taban kırmızısının adresi bu. **Benim
+   işim, kimseyi beklemiyor.**
+2. Sonra **BLOK B** — altı park efekti, "sonra" ölçümü bir sonraki oyun
+   oturumunun OTOMATİK örneklerinden gelir.
+3. G-serisi kalan 6 ihlal: `highwaypass` ×2 (7 renk ailesi · ÜÇ AYRI SARI),
+   `achievements`, `vip`.
+
 ### ⟶ SIRADAKİ ADIM — G-serisi inşası, en ağırdan
 1. ~~Üst şerit~~ **✅ 21.156** · 2. ~~Ayarlar banner'ı~~ **✅ 21.157**
 3. **`highwaypass`** — kalan en kirli yüzey: 6 renk ailesi + 3 kanon dışı
