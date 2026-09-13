@@ -1,5 +1,65 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-15 05:30 — TRUE AUTHENTICITY: on iki ailenin on ikisi de artık ÖLÇÜLÜYOR
+
+Dün "üç aile ölçülmedi" demiştim. Bugün o üçünün de aleti var.
+
+### Ne yaptım — üç yeni ölçüm aleti
+
+**① SAHTE VERİ MAKETİ.** Oyuna uydurma satır sızmış mı? Yani ekranda
+gerçek bir sayı duruyormuş gibi görünen ama aslında elle yazılmış,
+hep aynı kalan bir liste var mı? **Bir tane buldum:** eski bir ana
+ekranda alt alta on beş kez aynı "P1X / USDT = 1 USDT" satırı yazıyor.
+İyi haber: o ekrana oyundan HİÇBİR yolla girilemiyor — kodda duruyor
+ama kapısı yok. Yine de sildirmiyorum, işaretledim: o ekran bir gün
+açılırsa nöbet KIRMIZI yanacak ve önce bu düzeltilecek.
+
+**② YUTAN DÜŞÜŞ.** Bir şey başarısız olduğunda oyuncu bunu ANLIYOR mu?
+Bir istek çöktüğünde ya ses çıkmalı, ya bir uyarı görünmeli, ya da hata
+sahibine iletilmeli. Hiçbiri yoksa oyuncu için "olmadı" ile "hiçbir şey
+olmadı" aynı şeye benziyor. Oyunda **49 yer doğru davranıyor, 26 yer
+sessiz.** 26'nın 18'i altyapı (bozuk bir ağ paketini yok saymak gibi —
+bazıları doğru), 8'i ise gerçek: hata bir yere yazılıyor ama hiçbir
+ekran onu okumuyor.
+
+**③ HAM KAYIT EKRANDA.** Ekranda sunucunun kendi kelimesi mi yazıyor,
+oyuncunun dili mi? Altı yer buldum, beşi masum (menü etiketleri),
+biri de eşyanın seri numarası — kasıtlı tasarım. **Bir tanesi gerçek
+kusurdu ve aynı turda düzelttim** (aşağıda).
+
+### Düzelttiğim kusur — sinyal rozeti
+
+Sinyal geçmişinde her kartın üstünde bir rozet var: AÇIK / KAPANDI.
+O rozet sunucunun gönderdiği kelimeyi **olduğu gibi** basıyordu.
+Bugün sorun yok. Ama sunucu yarın başka bir kelime gönderirse
+(mesela "PARTIALLY_FILLED") rozet onu aynen oyuncuya okuturdu.
+
+Artık: tanıdığım iki durum Türkçe/İngilizce sözlükten okunuyor,
+**tanımadığım bir durum gelirse "UNKNOWN"** yazıyor. Yani bilmediğimizi
+söylüyoruz, uydurmuyoruz.
+
+### Üç kez ölçüm beni yanlış cümleden döndürdü
+
+1. Aletimin ilk hâli **bilinen kusuru kaçırdı** ve sınavı yine de
+   geçti — çünkü sınav, aletin kendi kopyasını deniyordu. Artık sınav
+   gerçek dosyadan okuyor.
+2. İki kez "bu mutasyonu yakalayamadım" sandım; ölçünce gördüm ki
+   nöbet kör değildi, **deneyecek örnek yoktu.** Şimdi mutasyon örneği
+   kendi üretiyor.
+3. "Satın alma hatası hiç görünmüyor" diyecektim. Ölçtüm: görünüyor,
+   hem de ses + titreşim + uyarı ile. Yanlış iddia yayınlanmadı.
+
+### Durum
+
+**306 nöbet, kırmızı yok** · derleme başarılı · dil kapısı temiz ·
+telefonda son kod (build 389) · iki depoda bekleyen iş 0.
+
+**Oyuncunun gördüğü canlı sahtelik: 0** — ve bu ilk kez on iki
+ailenin on ikisinin de bir aletle ölçüldüğü hâliyle söyleniyor.
+Yanında duran dürüst gerçek: **27 borç** açık ve sayıları çivili.
+
+---
+
 ## 2026-09-15 02:00 — PLANCEPTION: önce yöntem, sonra ölçüm
 
 "Tespitten önce, tespit etme planı yap" dedin. Doğru istekti ve daha ilk

@@ -3,7 +3,9 @@
 > Katman 0'ın sözleşmesine göre koşuldu. **Her sayı ölçüldü; hiçbiri tahmin.**
 > Sınıflar: 🔴 **CANLI İHLAL** · 🟡 **DİRİLİŞ BORCU** · ⚪ **MÜHÜRLÜ** · ✅ temiz
 >
-> **Tarih:** 2026-09-14 · **Durum:** 1. ve 2. adım koştu, 3-4 sırada
+> **Tarih:** 2026-09-14, **güncelleme 2026-09-15** · **Durum:** 1. ve 2. adım
+> koştu; **üç aletsiz aile (A5·A6·A7) kapandı** — 12/12 ailenin aleti VAR.
+> 3. (ekran turu) ve 4. (zincir sınaması) adımlar sırada.
 
 ---
 
@@ -15,21 +17,24 @@
 | A2 | Aynı gerçek iki sayı | `drop_merdiveni_aynasi_guard` (Y5) | **0** | 0 | ✅ oran ekseni |
 | A3 | Mutlak yasak açığa düşüyor | `sahte-rakip-kalkani` (sunucu) | **0** | 0 | ✅ kapalı |
 | A4 | Cümle ürüne uymuyor | `deneme_vaadi_kapisi_guard` | **0** | 0 | ✅ kapalı |
-| A5 | Ham kayıt ekranda | — | **0** | ? | 🔶 **alet YOK** |
-| A6 | Sahte veri maketi | — | **0** | **1 ekran** | 🔶 **alet YOK** |
-| A7 | Başarısızlık başarı gibi | `grafik_hali_guard` (yalnız grafik) | **0** | 2 | 🔶 **kapsam dar** |
+| A5 | Ham kayıt ekranda | `ham_kayit_ekranda_guard` 🆕 | **0** | **0** | ✅ **bu turda** |
+| A6 | Sahte veri maketi | `sahte_veri_guard` 🆕 | **0** | **1 ekran** | ✅ **bu turda** |
+| A7 | Başarısızlık başarı gibi | `yutan_dusus_guard` 🆕 (geniş) | **0** | **26 dal** | ✅ **bu turda** |
 | A8 | **Ölü tuş** | `olu_tus_guard` 🆕 | **0** | **8** | ✅ **bu turda** |
 | A9 | Görünmeyen zorunlu metin | `compliance_metin_guard` | **0** | 0 | ✅ kapalı |
 | A10 | Kanıt dili yanlış yerde | `altin_yasasi_guard` | **0** | 0 | ✅ kapalı |
 | A11 | Sessiz geri bildirim | `dokunus_hissi_guard` · `uc_duyu_guard` | **0** | 0 | ✅ kapalı |
 | A12 | Sahte kıtlık / aciliyet | sözlük taraması (6.026 kayıt) | **0** | 0 | ✅ **sıfır isabet** |
 
-### 🔴 CANLI İHLAL TOPLAMI: **0**
+### 🔴 CANLI İHLAL TOPLAMI: **0** — artık ON İKİ AİLENİN DE ALETİYLE
 
-Bugün kapatılan altı kusurdan sonra, **aleti olan hiçbir ailede oyuncunun
-gördüğü bir sahtelik kalmadı.** Bu bir "temiz" ilanı DEĞİL — üç ailenin
-aleti henüz yok (A5 · A6 · A7'nin geniş hâli) ve **ölçülmeyen yer temiz
-sayılmaz** (KATMAN-0 §6).
+2026-09-15 turunda son üç alet de yazıldı ve koştu. Bugün cümlenin
+ağırlığı dünkünden BAŞKA: dün "üç aile ölçülmedi" kaydıyla okunuyordu,
+bugün o kayıt kalktı.
+
+⚠ **AMA HÂLÂ "TEMİZ" DEĞİL.** Üç yeni alet 🔴 sıfır buldu ama 🟡 **27
+borç** buldu (1 sahte maket + 26 yutan düşüş) ve mandallar o sayılara
+çakıldı. Yeşil "sıfır" demiyor, "bugünkünden kötü değil" diyor.
 
 ---
 
@@ -78,16 +83,83 @@ bir düğme görüyor"* anlatısı hazırdı; ölçüm onu çürüttü. Bugünk�
 
 ---
 
-## 3 · ALETİ OLMAYAN ÜÇ AİLE — SIRADAKİ İŞ
+## 3 · ÜÇ ALET YAZILDI — ÖLÇÜM VE DERSLER (2026-09-15)
 
-| aile | niye zor | alet taslağı |
-|---|---|---|
-| **A5** ham kayıt ekranda | "kod gibi ad" öznel | `Text(x)` içeriği `[A-Z]{2,}[a-z]+[A-Z]` / `_` / `snake_case` kalıbı taşıyorsa aday; sözlükten türetilmiş adlar muaf |
-| **A6** sahte veri maketi | uydurma veri gerçeğe benzer | sabit dizi literali + `ForEach` + ekran izi; **+ boş eylem** kesişimi (A8 ile birlikte kuvvetli sinyal) |
-| **A7** başarısızlık başarı gibi | her yüzeyin kendi hâl makinesi | `isLoading`/`isEmpty` dallarında **hata dalı YOKSA** aday; emsal `grafik_hali_guard`ın kanal şartı |
+| aile | alet | tarama | aday | 🔴 | 🟡 | mutasyon |
+|---|---|---|---|---|---|---|
+| **A6** sahte veri maketi | `sahte_veri_guard` | 715 dosya | 1 | **0** | 1 | **12/12** |
+| **A7** yutan düşüş | `yutan_dusus_guard` | 715 dosya | 26 | **0** | 26 | **13/13** |
+| **A5** ham kayıt ekranda | `ham_kayit_ekranda_guard` | 715 dosya | 6 | **0** | 0 | **7/7** |
 
-**Sıra gerekçesi:** A6 en pahalı yanlış (sahte veri = doğrudan Authenticity
-ihlali), A7 en yaygın (her liste), A5 en öznel. ⇒ **A6 → A7 → A5.**
+### A6 · sahte veri maketi
+İki imza: ① `ForEach(0..<N)` gövdesi indeksi HİÇ kullanmıyorsa N tane
+BİRBİRİNİN AYNI satır — liste değil liste TAKLİDİ; ② sabit dizi, elemanları
+CANLI DEĞER kılığında. Tek isabet `CryptoHighwayHome` (15 × "P1X / USDT =
+1 USDT") ve ekran **ulaşılamaz** (tek örnekleme kendi `#Preview`ında)
+⇒ GEREK-0065, 🟡. Nöbet mandalın arkasına saklanmıyor: `ulasilabilir_mi()`
+her adayın ekranını ayrıca ölçer — ekran diriltilirse sayı 1 kalsa bile
+KIRMIZI yanar (diriliş bedeli önce ödenir).
+
+### A7 · yutan düşüş — emsalin geniş hâli
+`grafik_hali_guard` yalnız fiyat grafiğini ölçüyordu. Bu nöbet aynı soruyu
+BÜTÜN `case .failure` / `catch` dallarına sorar. Bir düşüş üç yoldan
+biriyle konuşmak zorunda: ① ses/haptik/toast ② yukarı taşıma (`throw`,
+`onFailure?(`, `Fail(error:`) ③ ekranın OKUDUĞU bir alana yazma.
+Ölçüm: konuşan 49 · **sessiz 26** (18 altyapı/taşıyıcı, 8 okunmayan kanal).
+
+### A5 · ham kayıt ekranda — kardeşin ikizi DEĞİL
+`ham_kod_guard` VAR ama kapsamı `.strings` tablolarıdır ve gövdesinde
+sınırını yazıyor ("Swift sembolleri TARANMAZ"). O YAZILMIŞ metni ölçer,
+bu KOŞARKEN BAĞLANAN değeri. Sunucudan gelen `PARTIALLY_FILLED` hiçbir
+tabloda yazmaz. 6 aday: 5 masum `rawValue` + 1 künye damgası; ölçüm
+sırasında bulunan **1 borç aynı turda ödendi** (aşağıda).
+
+---
+
+## 3b · ÜÇ DERS — hepsi ölçümle, hiçbiri tahminle
+
+**① VAKUM SINAVI KENDİ KOPYASINI SINARSA HER ZAMAN YEŞİL YANAR.**
+A6'nın ilk kalıbı `ForEach(0..<15)\)` idi; gerçek satır `, id: \.self)`
+taşıyor — **bilinen kusuru kaçırdı** ve vakum sınavım yeşil yandı, çünkü
+sınav benim kalıbımın kopyasını deniyordu. Düzeltme: vakum artık GERÇEK
+DOSYADAN okur; çıpa düşerse susmak yerine "VAKUM ÇIPASI DÜŞTÜ" der.
+Aynı düzeltme A5 ve A7'ye de kuruldu.
+
+**② GÖZLENEMEYEN MUTASYON KANIT DEĞİLDİR** — bugün İKİ KEZ.
+· A6 `esik-kaldir`: eşiği kaldırdım, yeşil kaldı; sebep nöbetin körlüğü
+  değil ağaçta eşik altında ÖRNEK OLMAMASIydı.
+· A7 `ses-korlugu`: ses kalıbını kör ettim, yeşil kaldı; sesli dalların
+  hemen hepsi AYNI ZAMANDA toast atıyor.
+İkisi de düzeltildi: mutasyon artık örneği KENDİ enjekte ediyor. Bu,
+*"derlenmeyen mutasyon kanıt değildir"* yasasının ikinci yüzü.
+
+**③ HAM SAYI ÖNCE SINIFLANDIRILIR — yoksa yanlış iddia doğar.**
+A7'nin ilk okuyucu kalıbı Combine yayıncısını (`$buyStoreError`) görmedi
+ve *"satın alma hatası hiç okunmuyor"* diyecektim. `TerminalCaravanView`
+onu `.onReceive` ile okuyor ve tam bir hata dili kuruyor. İkinci yanlış:
+`acceptBid`/`rejectBid`/`cancelBid` kanalları gerçekten okunmuyor — ama
+hata `onFailure:` ile üç duyudan söyleniyor. ⇒ ②. yol bu yüzden yasanın
+parçası; olmasaydı ÜÇ YANLIŞ KIRMIZI doğardı.
+(`marketBuy` düşüşü tamamen sessiz — ama fonksiyonun ÇAĞIRANI YOK,
+ölçüldü: 0 çağrı yeri ⇒ 🟡.)
+
+---
+
+## 3c · AYNI TURDA ÖDENEN BORÇ — sinyal rozeti
+
+`SignalHistorySection` rozeti `Text(card.status)` ile sunucudan gelen HAM
+değeri basıyordu; sözleşme yalnız bir yorumda yazılıydı (`// OPEN, CLOSED`).
+Bugün okunabilir bir kelime; sunucu `PARTIALLY_FILLED` ya da küçük harfli
+`open` gönderse rozet onu oyuncuya aynen okuturdu.
+
+`SignalCard.statusLabel` eklendi: tanınan iki durum sözlükten (EN+TR),
+**tanınmayan durumda `ZeroLaw.unknown`**. Bilmediğimizi söylemek
+uydurmaktan dürüsttür — ZERO LAW'ın bu oturumda eklenen `unknown`
+kelimesinin ilk gerçek işi.
+
+⚠ **MANDAL AYNI TURDA SIKILDI: 7 → 6.** Borç ödendiği hâlde taban 7'de
+bırakılsaydı yerine yeni bir ham bağlama sessizce girebilirdi —
+*"cırcır ancak sıkılırsa cırcırdır"*.
 
 ---
 
@@ -97,15 +169,22 @@ ihlali), A7 en yaygın (her liste), A5 en öznel. ⇒ **A6 → A7 → A5.**
    bağlanır ya silinir; **Reader kararı** (ölçüm hazır).
 2. 🟡 **`MineRift`** — 6 ölü tuş; yerine `RiftView` canlı. Muhtemelen
    süperseded ⇒ silme adayı, ama önce ölçüm.
-3. 🔶 **A6 · A7 · A5 aletleri** yazılacak (yukarıdaki taslaklar).
-4. 🔶 **3. adım (ekran turu)** ve **4. adım (zincir sınaması)** koşulmadı.
+3. ✅ **A6 · A7 · A5 aletleri YAZILDI** (2026-09-15) — 306 nöbet, kırmızı yok.
+4. 🟡 **A7'nin 26 sessiz dalı** iki grup hâlinde ayrı kalem:
+   ⓐ altyapı/taşıyıcı 18 — bir kısmı DOĞRU sessizdir (bozuk WS karesi yok
+   sayılır), bir kısmı değildir (**`IAPManager` ürün yükleme düşüşü PARA
+   YOLUDUR**). Ayrım ölçüm ister.
+   ⓑ okunmayan kanal 8 — düşüş bir alana yazılıyor, hiçbir görünür dosya
+   okumuyor.
+5. 🔶 **3. adım (ekran turu)** ve **4. adım (zincir sınaması)** koşulmadı.
 
 ---
 
 ## ⟶ DURUM
 
-**303 nöbet, kırmızı yok** · BUILD SUCCEEDED · `strings_doctor --strict`
-temiz · iki depoda bekleyen 0.
+**306 nöbet, kırmızı yok** · BUILD SUCCEEDED · `strings_doctor --strict`
+temiz (exit 0) · telefonda build 389 = son kod · iki depoda bekleyen 0.
 
-**🔴 Canlı Authenticity ihlali: 0** — ama bu, üç ailenin ölçülmediği
-kaydıyla birlikte okunur.
+**🔴 Canlı Authenticity ihlali: 0 — on iki ailenin ON İKİSİNDE de bir
+aletle ölçülmüş hâliyle.** Yanında duran gerçek: 🟡 **27 borç** açık ve
+mandalları çivili. Bu bir bitiş değil, ilk kez TAMAMI ÖLÇÜLMÜŞ bir başlangıç.

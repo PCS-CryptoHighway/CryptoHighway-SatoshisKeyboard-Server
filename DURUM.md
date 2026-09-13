@@ -32,6 +32,122 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 05:30 · 🟢 **KATMAN 1 TAM — 12/12 AİLENİN ALETİ VAR**)
+
+### 21.130 · A6 ALETİ — SAHTE VERİ MAKETİ
+
+`tools/numbers/sahte_veri_guard.py` · 715 dosya · **1 aday, ULAŞILAN 0** ·
+mutasyon **12/12**. İki imza: ① `ForEach(0..<N)` gövdesi indeksi HİÇ
+kullanmıyorsa N tane BİRBİRİNİN AYNI satır (liste değil, liste TAKLİDİ);
+② sabit dizi, elemanları CANLI DEĞER kılığında.
+
+Tek isabet `CryptoHighwayHome` — 15 × `"P1X / USDT = 1 USDT"`. Ekran
+deponun hiçbir yerinden çağrılmıyor (tek örnekleme kendi `#Preview`ında,
+ölçüldü) ⇒ GEREK-0065, 🟡 diriliş borcu.
+
+⚠ **MANDAL BU BORCU SAKLAMIYOR.** `ulasilabilir_mi()` her adayın ekranını
+AYRICA ölçer; ekran diriltilirse sayı 1 kalsa bile nöbet KIRMIZI yanar.
+Diriliş bedeli ÖNCE ödenir.
+
+🔴 **ALETİN İKİ KUSURU ÖLÇÜMLE BULUNDU:**
+1. Kalıp `ForEach(0..<15)\)` idi, gerçek satır `, id: \.self)` taşıyor —
+   **bilinen kusuru kaçırdı.** Vakum sınavım kendi kalıbımın kopyasını
+   sınadığı için yeşil yanmıştı: alet kendini ölçtü, gerçeği değil.
+   ⇒ Vakum artık GERÇEK DOSYADAN okur; çıpa düşerse "VAKUM ÇIPASI DÜŞTÜ" der.
+2. "USDT geçiyorsa sahte" fazla genişti — `SymbolFormatting.quotes`
+   (ayrıştırma sözlüğü) ve `supportedSymbols` (BTC/ETH/SOL, GERÇEK kapsam)
+   yanlış alarm verdi. AYRIM: sahte veri bir DEĞER taklit eder, bir KİMLİK
+   değil ⇒ kalıp artık RAKAM şartı arıyor.
+
+---
+
+### 21.131 · A7 ALETİ — YUTAN DÜŞÜŞ (emsalin geniş hâli)
+
+`tools/numbers/yutan_dusus_guard.py` · 715 dosya · konuşan **49** ·
+sessiz **26** · mutasyon **13/13**.
+
+`grafik_hali_guard` yalnız fiyat grafiğini ölçüyordu; bu nöbet aynı soruyu
+BÜTÜN `case .failure` / `catch` dallarına sorar. Bir düşüş ÜÇ YOLDAN biriyle
+konuşmak zorunda: ① ses/haptik/toast/alert ② yukarı taşıma (`throw`,
+`onFailure?(`, `Fail(error:`, `handleFailure(`) ③ ekranın OKUDUĞU bir alana
+yazma. Üçü de yoksa oyuncu için "olmadı" ile "hiçbir şey olmadı" aynıdır.
+
+**26 sessiz dal, iki grup:**
+· ⓐ altyapı/taşıyıcı **18** — AppDelegate ×2 · PulseKit · GuestSession ·
+  IAPManager ×4 · RealTimeService ×6 · SessionManager ×2 · SiwaIptal ×2.
+  Bir kısmı DOĞRU sessizdir (bozuk WS karesi yok sayılır), bir kısmı
+  değildir — **`IAPManager` ürün yükleme düşüşü PARA YOLUDUR.**
+· ⓑ okunmayan kanal **8** — AppInfo · IdentityClaim · LFA ·
+  NotificationsPrefs · PnlStats · Signal · StoreItems · User.
+
+🔴 **ÖLÇÜM İKİ YANLIŞ İDDİADAN DÖNDÜRDÜ:**
+1. İlk okuyucu kalıbım Combine yayıncısını (`$buyStoreError`) görmedi;
+   *"satın alma hatası hiç okunmuyor"* diyecektim. `TerminalCaravanView`
+   onu `.onReceive` ile okuyor ve tam bir hata dili kuruyor.
+2. `acceptBid`/`rejectBid`/`cancelBid` kanalları GERÇEKTEN okunmuyor — ama
+   hata `onFailure:` ile üç duyudan söyleniyor. ⇒ ②. yol bu yüzden yasanın
+   parçası; olmasaydı ÜÇ YANLIŞ KIRMIZI doğardı.
+`marketBuy` düşüşü tamamen sessiz — ama fonksiyonun ÇAĞIRANI YOK (0 çağrı
+yeri, ölçüldü) ⇒ 🟡.
+
+---
+
+### 21.132 · A5 ALETİ — HAM KAYIT EKRANDA
+
+`tools/numbers/ham_kayit_ekranda_guard.py` · 715 dosya · **6 aday** ·
+🔴 0 · mutasyon **7/7**.
+
+**İKİZ DEĞİL:** `ham_kod_guard` VAR ama kapsamı `.strings` tablolarıdır ve
+gövdesinde sınırını yazıyor ("Swift sembolleri TARANMAZ"). O YAZILMIŞ metni
+ölçer, bu KOŞARKEN BAĞLANAN değeri — sunucudan gelen `PARTIALLY_FILLED`
+hiçbir tabloda yazmaz.
+
+Altı adayın tamamı başlıkta TEK TEK sınıflı (HAM SAYI YANILTIR): 5 masum
+`rawValue` (`enum … : String` ham değeri ZATEN oyuncu metni) + 1 künye
+damgası (`ItemStageView`, 8pt monospace %25 opaklık — seri numarası,
+niyetin kendisi).
+
+**🟢 AYNI TURDA ÖDENEN BORÇ:** `SignalHistorySection` rozeti
+`Text(card.status)` ile sunucudan gelen HAM değeri basıyordu; sözleşme
+yalnız bir yorumda yazılıydı (`// OPEN, CLOSED`). `SignalCard.statusLabel`
+eklendi — tanınan iki durum sözlükten (EN+TR), **tanınmayan durumda
+`ZeroLaw.unknown`**. Bu, oturumda eklenen `unknown` kelimesinin ilk gerçek işi.
+
+⚠ **MANDAL AYNI TURDA SIKILDI: 7 → 6.** Borç ödendiği hâlde taban 7'de
+bırakılsaydı yerine yeni bir ham bağlama sessizce girebilirdi —
+*"cırcır ancak sıkılırsa cırcırdır"*.
+
+---
+
+### 21.133 · İKİ KEZ AYNI DERS — GÖZLENEMEYEN MUTASYON KANIT DEĞİLDİR
+
+· A6 `esik-kaldir`: eşiği kaldırdım, nöbet yeşil kaldı. Sebep körlük DEĞİL
+  — ağaçta eşiğin ALTINDA örnek YOKTU.
+· A7 `ses-korlugu`: ses kalıbını kör ettim, yeşil kaldı. Sebep: ağaçtaki
+  sesli düşüş dallarının hemen hepsi AYNI ZAMANDA toast atıyor.
+
+İkisi de düzeltildi — mutasyon artık örneği KENDİ enjekte ediyor. Bu,
+*"derlenmeyen mutasyon kanıt değildir"* yasasının ikinci yüzüdür ve
+`HUKUM-DEFTERI`'ne yazıldı.
+
+---
+
+### ⟶ SIRADAKİ ADIM
+
+Katman 1'in **3. adımı (ekran turu)** ve **4. adımı (iOS ↔ sunucu zincir
+sınaması)** koşulmadı. Sıra onlarda. Ardından Katman 2 (plan) ve
+Katman 3 (inşa).
+
+🟡 Açık borçlar (mandalları çivili, her biri ayrı kalem):
+`IAPManager` ürün yükleme düşüşü (PARA YOLU) · 7 diğer altyapı dalı ·
+8 okunmayan kanal · `CryptoHighwayHome` sahte maket · `MineRift` 6 ölü tuş.
+
+**DURUM:** 306 nöbet kırmızı yok · BUILD SUCCEEDED · `strings_doctor
+--strict` exit 0 · telefonda build 389 = son kod (`c81b73ec`) · iki depoda
+bekleyen 0.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 02:00 · 🟢 **PLANCEPTION — KATMAN 0 + TESPİT**)
 
 Reader: *"True Authenticity inşa et her yerde, önce tespit ve plan yap.
