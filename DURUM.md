@@ -32,6 +32,56 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-13 15:45 · ㊲ **CÜZDANDA PARÇALAR BÜTÜNÜ AŞIYORDU**)
+
+### 21.90 · ㊲ 🔴 ÜÇ SAYI YAN YANA, TOPLAMLARI TUTMUYOR
+
+`karne/probe/wallet.png`:
+
+```
+ActivityTerminal  4,067,990,958,340,273.00
+ReaderSignals     3,661,191,862,506,246.00   ← gerçek ...245,70
+CryptoMarket        406,799,095,834,027.30
+─────────────────────────────────────────
+parçalar          4,067,990,958,340,273.30   ← bütünden 0,30 FAZLA
+```
+
+**Sebep — DOUBLE.** Paylaştırma `totalBalanceDouble × pay` ile yapılıyordu.
+`Double`ın çözünürlüğü **4,5 katrilyonun üstünde 0,5'e** çıkar; %90 satırı
+YUKARI yuvarlandı. Hata **oyuncunun lehineydi** ve yasa bunu ayrıca yasaklar
+(*"hiçbir yuvarlama oyuncunun lehine olamaz"* — `TrueScale` §7b.5; üç
+biçimlendiricinin üçü de `floor`).
+
+⚠ **BU DOSYANIN KENDİ YASASI ZATEN YAZILIYDI** (2026-09-10):
+  *"iki şerit bakiyeyi PAYLAŞTIRIR, ondan bağımsız hesaplanmaz."*
+  Yazılıydı — ama **iki çarpmayla** uygulanıyordu ve iki çarpımın toplamı
+  yuvarlama altında bütünü vermez. Aritmetik değil **YAPI** gerekiyordu.
+
+**Çözüm — biri hesaplanır, öteki KALANDIR:**
+· MARKET = `floor2(toplam × yüzde/100)` (Decimal)
+· SIGNAL = `toplam − MARKET` (çıkarma)
+⇒ iki şerit **her ölçekte** toplamı verir; aritmetik tercih değil **yapısal
+  garanti**.
+· `TrueScale.exactMoney(Decimal)` — Double'a hiç uğramayan para yüzü.
+· `dagitimYuzdesi` tek kaynak; `dagitimPayi` onu okuyor.
+
+Kare doğruladı: **245,70 + 027,30 = 273,00 · fark 0,00.**
+
+⚠ **BU TURDA DÖRDÜNCÜ KEZ:** kural KODDA YAZILI, uygulamada yok.
+  (① seri butonu ② bakiye kırpması ③ sohbet hizası ④ cüzdan paylaştırması)
+
+**nöbet 299/299**
+
+### ⟶ SIRADAKİ
+
+1. Kalan ekranlar: `showcase` · `userstats` · `notifications` ·
+   `subscriptionStatus` · `leaderboard` · `caravan` alt kareleri.
+2. AÇIK — alt şerit örtmesi (rozet ızgarası · DŌJŌ rayı · cüzdan eşya kartı).
+3. AÇIK: terminalde kalem adı kırpılıyor.
+4. TestFlight BEKLEMEDE (Reader kararı).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-13 14:30 · ㊱ **YEDİ KAZANILMIŞ ROZET KİLİTLİ GÖRÜNÜYORDU**)
 
 ### 21.88 · ㊱ 🔴 ROZET IZGARASI 9/22 DİYORDU, GERÇEK 16/22

@@ -1,5 +1,34 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-13 15:45 — cüzdanda parçalar bütünü aşıyordu
+
+Cüzdanı açtım. Üç sayı alt alta duruyor: toplam, sinyal tarafı, piyasa tarafı.
+Topladım — **tutmadı.** İki parça, bütünden 0,30 fazlaydı.
+
+Küçük bir sayı ama yönü önemli: fazlalık **senin lehine**ydi, yani ekran sana
+sahip olmadığın parayı gösteriyordu. Bu oyunun kendi kuralı bunu ayrıca
+yasaklıyor: hiçbir yuvarlama oyuncunun lehine olamaz.
+
+**Sebebi:** paylaştırma, bilgisayarların "ondalıklı sayı" dediği türle
+yapılıyordu. O tür, 4,5 katrilyonun üstünde artık virgülden sonrasını
+tutamıyor — en yakın yarıma yuvarlıyor. Senin bakiyen o eşiğin üstünde.
+
+**Ve yine aynı desen:** o dosyanın kendi başında, eylülün onunda yazılmış bir
+kural duruyor — *"iki şerit bakiyeyi paylaştırır, ondan bağımsız
+hesaplanmaz"*. Kural doğruydu ama iki ayrı çarpma ile uygulanıyordu; iki
+çarpımın toplamı yuvarlama altında bütünü vermez.
+
+Bu yüzden aritmetiği değil **yapıyı** değiştirdim: artık piyasa payı
+hesaplanıyor, sinyal payı ise **kalan** olarak çıkarılıyor. İkisi toplandığında
+bakiyeyi vermek zorunda — hangi ölçekte olursa olsun.
+
+Ekranda: **245,70 + 027,30 = 273,00.** Fark sıfır.
+
+**Bugünün deseni:** bu, kuralın kodda yazılı olduğu ama uygulanmadığı
+**dördüncü** kusur. Diğerleri: seri butonu, kırpılan bakiye, sohbet hizası.
+Yazılı olmak, uygulanmak değil.
+
+
 ## 2026-09-13 14:30 — yedi rozetin kazanılmış ama kilitli görünüyordu
 
 Rozet ekranını açtım. Tepesinde **9 / 22** yazıyordu. Ama aynı hesabın
