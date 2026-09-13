@@ -1,5 +1,42 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 18:00 — ölçüm konuştu: suçlu sandığım şey suçlu değilmiş
+
+"Önce ölç, sonra dokun" dedin. Bugün o cümle karşılığını verdi.
+
+Ana ekranın yavaşlığından **canlı fiyat akışını** şüpheleniyordum. Aletin
+kendi notu bile o yöne işaret ediyordu. Keskin ölçümü kurdum, telefona
+kurdum, bekledim ve okudum:
+
+- Fiyat güncellemesi 30 saniyede **54 kez** geliyor — yani akış çalışıyor
+- Takılma **89 kez** olmuş — yani sorun gerçek
+- Ama takılmaların **hiçbiri** bir fiyat güncellemesiyle aynı ana denk
+  gelmemiş: **sıfır**
+
+**Yani fiyat akışı suçlu değil.**
+
+Bunu ayrıca kontrol ettim, çünkü "sıfır" iki şey demek olabilirdi: ya hiç
+fiyat gelmemiştir, ya da gelmiş ama takılmaya denk gelmemiştir. Sayılar
+ikincisini söylüyor — kova boş doğmadı, boş kaldı.
+
+### Bu ne kurtardı
+
+Ölçmeseydim fiyat akışını "hızlandırmaya" girişecektim. Günler
+harcanabilirdi ve ekran yine 77'de kalırdı. Senin koyduğun sıra —
+**önce ölç, sonra dokun** — bugün tam olarak bunu engelledi.
+
+### Şimdi ne biliyorum, ne bilmiyorum
+
+**Biliyorum:** ana ekran yavaş (77, olması gereken 110+), takılmalar gerçek,
+ve fiyat akışıyla ilgisi yok.
+
+**Bilmiyorum:** takılmanın tam sebebi. Aleti bir kez daha keskinleştirmem
+gerekiyor — ama önce diğer ekranları ölçeceğim, çünkü sorun yalnız ana
+ekranda olabilir ve o zaman aranacak yer çok küçülür.
+
+**Hiçbir şeye tahminle dokunmadım.**
+
+
 ## 2026-09-14 17:00 — sebebi aradım, önce aletin kendisi bozuk çıktı
 
 "Önce ölç, sonra dokun" dedin. Ölçmeye başladım ve ilk gördüğüm şey şu oldu:

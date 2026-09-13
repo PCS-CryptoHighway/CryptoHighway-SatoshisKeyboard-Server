@@ -32,6 +32,63 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 18:00 · 🟢 **FİYAT AKIŞI HİPOTEZİ ÇÜRÜDÜ — ÖLÇÜMLE**)
+
+Keskinleştirilen alet konuştu. Reader'ın *"önce ölç, sonra dokun"* seçimi
+bugün somut olarak karşılığını verdi: **yanlış yere dokunmaktan dönüldü.**
+
+### 21.121 · CANLI FİYAT AKIŞI SUÇLU DEĞİL
+
+Yeni ölçüm (Release · iPhone Air · 5 pencere, keskin adres):
+
+| adres | ms | takılma |
+|---|---|---|
+| `tab.main_diger` | **851** | **89** |
+| `tab.main·fiyat` | **—** | **0** |
+
+**VAKUM KONTROLÜ GEÇTİ** — bu, en kritik kısım. `·fiyat` kovası boş olabilir
+çünkü ya (a) hiç fiyat yayını olmamıştır, ya da (b) yayın olmuş ama takılmayla
+çakışmamıştır. Aynı pencerelerde:
+
+```
+PS pub ort 54 · max 59   ← fiyat yayını VAR, 30 sn'de ~54
+takılma 89               ← takılma VAR
+çakışan 0                ← ama HİÇ çakışmadılar
+```
+
+⇒ Kova boş **doğmadı**, boş **kaldı**. Hipotez **çürüdü**.
+
+### ⟶ BU NEYİ KURTARDI
+
+Aletin kendi notu şöyle diyordu: *"Yüksek + hitch yüksek = kaynak
+PriceStore."* Pencere toplamına bakıp bu cümleyi okusaydım — ki ilk turda
+tam bunu yapmaya hazırdım — fiyat akışını "optimize" etmeye girişecektim.
+Ölçüm onu durdurdu.
+
+⚠ **Not: aletin o cümlesi de artık eksik.** Pencere toplamı yüksek + hitch
+  yüksek olabilir ve yine de çakışma sıfır olabilir — bugünkü ölçüm tam bu.
+  Korelasyon pencere düzeyinde kuruluyordu; doğrusu AN düzeyinde.
+
+### ⟶ ŞU AN BİLİNEN VE BİLİNMEYEN
+
+**BİLİNEN:** ana ekran (tab.main) 77 fps · hitch ORT 6.6 · 12 örnek ·
+takılmalar fiyat yayınından BAĞIMSIZ.
+
+**BİLİNMEYEN (ve iddia edilmiyor):**
+· Takılma tam olarak NE yüzünden — adres hâlâ ekran genişliğinde, yalnız
+  bir hipotez ayrımı eklendi. Bir sonraki keskinleştirme başka bir ayrım
+  eklemeli (canlı grafik? WebSocket? zamanlayıcı?).
+· Diğer ekranlar — hâlâ 0 örnek.
+
+### ⟶ SIRADAKİ
+
+1. **UI testiyle diğer ekranları gezdirmek** (`CryptoHighwayUITests` hedefi
+   var; `-uiProbe` Release'e derlenmiyor, tek yol bu).
+2. Takılmanın gerçek adresi için ikinci ayrım — ama önce (1), çünkü sorun
+   yalnız ana ekranda olabilir ve o zaman kapsam küçülür.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 17:00 · 🔴 **"ADRES" ALANI BİR TOTOLOJİYDİ**)
 
 Reader iki şey seçti: *"Sebebi bul — önce ölç, sonra dokun"* + *"Diğer
