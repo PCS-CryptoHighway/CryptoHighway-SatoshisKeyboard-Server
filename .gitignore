@@ -49,3 +49,9 @@ dist/
 
 # mutasyon koşusu yedekleri (nöbet DEĞİL, geçici)
 tools/plan/kanit/.mutasyon-*/
+
+# MUTASYON YEDEKLERİ — koşum sırasında diske yazılan geri-alma kopyaları.
+# Üretilmiş veri depoda durmaz; ayrıca yarıda kesilen bir koşumun yedeği
+# yanlışlıkla commit'lenirse kaynak dosyanın ESKİ hâli depoya girer.
+tools/nobet/*.YEDEK
+tools/nobet/*.YEDEK.json

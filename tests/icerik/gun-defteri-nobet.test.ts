@@ -62,6 +62,7 @@ import {
   YASAK_ERTELEME,
   YASAK_SUCLAMA,
   ALMADIGIMIZ,
+  TEHLIKELI_SEKILLER,
   type KazanimKanali,
 } from '../../src/content/gun-defteri/gun-defteri.icerik';
 
@@ -533,10 +534,23 @@ describe('GÜN DEFTERİ NÖBETİ', () => {
     });
 
     it('yüzeydeki her gerçek afordans OKUMA/GEZİNME — hiçbiri sayaç değiştirmez', () => {
-      const degistiren = SATIS.gercekAfordanslar.filter(a =>
-        /YENILE|BITIR|ATLA|HIZLANDIR|FREEZE|TELAFI/.test(a),
-      );
+      // ŞEKİLLER TEK KAYNAKTAN: regex elle kurulmaz, `TEHLIKELI_SEKILLER`ten
+      // türer. Elle kurulan regex ile liste bir gün AYRIŞIR.
+      const tehlike = new RegExp(TEHLIKELI_SEKILLER.join('|'));
+      const degistiren = SATIS.gercekAfordanslar.filter(a => tehlike.test(a));
       expect(degistiren).toEqual([]);
+    });
+
+    it('yasak liste TEHLİKELİ ŞEKİLLERİ adıyla taşır — ERİMEZ', () => {
+      // 🔴 M10 (2026-09-13): 'STREAK_FREEZE' listeden silindi ve nöbet YEŞİL
+      //    kaldı — `length > 4` altı üyelik bir listede eriyeceği görmüyor.
+      //    Ölçü SAYI değil KAPSAM: her tehlikeli şekil listede ADIYLA
+      //    temsil edilmeli.
+      const kapsanmayan = TEHLIKELI_SEKILLER.filter(
+        sekil => !SATIS.yasakAfordanslar.some(a => a.includes(sekil)),
+      );
+      expect(kapsanmayan).toEqual([]);
+      expect(TEHLIKELI_SEKILLER.length).toBeGreaterThan(4);
     });
   });
 

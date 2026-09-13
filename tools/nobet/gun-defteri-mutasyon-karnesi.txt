@@ -1,0 +1,47 @@
+GÜN DEFTERİ — MUTASYON KARNESİ · 2026-09-13 10:48
+hedef : /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/src/content/gun-defteri/gun-defteri.icerik.ts
+nöbet : tests/icerik/gun-defteri-nobet.test.ts  (izole DB, scripts/test-izole.sh)
+─────────────────────────────────────────────────────────────────────
+M0        Tests:       60 passed, 60 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : mutasyonsuz taban
+          kirilan : —
+M1        Tests:       2 failed, 58 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-1 kanalsiz icerik yok (KULLANILAN kanal silindi)
+          kirilan : YASA-1 — KANALSIZ İÇERİK YOK |
+M2        Tests:       2 failed, 58 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-2 kazanilan != satin alinan gorsel dili
+          kirilan : YASA-2 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+M3        Tests:       2 failed, 58 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-3 her sayac bir saate bagli
+          kirilan : YASA-3 — HER SAYAÇ BİR SAATE BAĞLI |
+M4        Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-5 kota sessiz dusmez (etkilenmeyen ADIYLA yazilir)
+          kirilan : YASA-5 — KOTA SESSİZ DÜŞMEZ |
+M5        Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-5b tavan OLAY sayar, puan degil
+          kirilan : YASA-5 — KOTA SESSİZ DÜŞMEZ |
+M6        Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-5c x2 tavani degistirmez, olayin DEGERINI degistirir
+          kirilan : YASA-5 — KOTA SESSİZ DÜŞMEZ |
+M7        Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-7 erteleme kalici olarak yoktur
+          kirilan : YASA-7 — ERTELEME SATILMAZ |
+M8        Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-7b kota parayla yenilenmez
+          kirilan : YASA-7 — ERTELEME SATILMAZ |
+M9        Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-7c defter satilmaz
+          kirilan : YASA-2 — KAZANILAN ≠ SATIN ALINAN GÖRSEL DİLİ |
+M10       Tests:       1 failed, 59 passed, 60 total       bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+          kural   : YASA-7d yasak afordans listesi erimez
+          kirilan : YASA-7 — ERTELEME SATILMAZ |
+K1        Tests:       60 passed, 60 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: yorum degisikligi yasayi kirmaz
+          kirilan : —
+K2        Tests:       60 passed, 60 total                 bekle=YESIL    sonuc=YESIL    TUTTU
+          kural   : KONTROL: bosluk yasayi kirmaz
+          kirilan : —
+─────────────────────────────────────────────────────────────────────
+TUTTU   : 13
+KACIRDI : 0
+ESLESMEDI: 0

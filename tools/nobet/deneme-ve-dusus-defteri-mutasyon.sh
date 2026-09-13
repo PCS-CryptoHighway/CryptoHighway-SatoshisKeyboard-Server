@@ -61,7 +61,19 @@ kos() { # $1=ad $2=beklenen(KIRMIZI|YESIL) $3=kural
   sayim=$(echo "$cikti" | grep -oE 'Tests:.*' | head -1)
   local hukum="TUTTU"; [ "$sonuc" != "$2" ] && hukum="!!! KACIRDI !!!"
   # "Tests: 0 total" bir başarı değil bir KÖRLÜKTÜR — derlenmeyen mutasyon kanıt değildir.
-  case "$sayim" in *"0 total"*) hukum="!!! DERLENMEDI — KANIT DEGIL !!!";; esac
+  #
+  # 🔴 KALIP EŞLEŞMESİ YANLIŞTI (2026-09-13, gün defteri koşumunda patladı):
+  #    `*"0 total"*` ifadesi "60 total" ile de EŞLEŞİR ("6" + "0 total") ve
+  #    doğru hükmü EZER. Karne 13 satırın 13'üne "DERLENMEDI" damgası vurdu;
+  #    oysa 13'ü de doğru davranmıştı. Aracın kendi körlük kontrolü SAHTE
+  #    ALARM üretiyordu — yani kontrolün başarısızlığı bir bulgu gibi
+  #    görünüyordu ([[feedback_vakum_basari]]).
+  #    ⚠ Bu hata emsalde de vardı ve UYUYORDU: o süitin test sayısı sıfırla
+  #      bitmediği için hiç patlamamıştı. Sayı karşılaştırması metin
+  #      eşleşmesinin yerini aldı.
+  local toplam
+  toplam=$(printf '%s' "$sayim" | grep -oE '[0-9]+ total' | grep -oE '^[0-9]+')
+  [ "${toplam:-0}" -eq 0 ] && hukum="!!! DERLENMEDI — KANIT DEGIL !!!"
   printf '%-9s %-48s bekle=%-8s sonuc=%-8s %s\n          kural   : %s\n          kirilan : %s\n' \
     "$1" "$sayim" "$2" "$sonuc" "$hukum" "$3" "${kirilan:-—}" >> "$KARNE"
   cp "$YEDEK" "$HEDEF"

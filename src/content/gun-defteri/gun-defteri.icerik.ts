@@ -588,6 +588,27 @@ export const ERTELEME = {
   reklamla: false,
 } as const;
 
+/**
+ * ERTELEMEYİ SATAN AFORDANSLARIN ŞEKİLLERİ — tek kaynak.
+ *
+ * 🔴 NİYE VAR (2026-09-13, mutasyon M10): yasak afordans listesinden bir üye
+ * silindi ve nöbet 59/59 YEŞİL kaldı. Yasa yalnız `length > 4` bakıyordu;
+ * liste altı üyeliyken bir-iki üye SESSİZCE eriyebiliyordu. Eriyen bir yasak
+ * listesi, bir gün o afordansın eklenmesine kapı açar ve hiçbir kapı yanmaz.
+ *
+ * Şekiller burada durur; İKİ yasa da buradan okur:
+ *   · gerçek afordanslar hiçbir şekle UYMAYACAK
+ *   · yasak liste her şekli KAPSAYACAK (sayı değil ŞEKİL kapsamı)
+ */
+export const TEHLIKELI_SEKILLER: readonly string[] = [
+  'YENILE',
+  'BITIR',
+  'ATLA',
+  'HIZLANDIR',
+  'FREEZE',
+  'TELAFI',
+] as const;
+
 export const SATIS = {
   satilir: false,
   /** Bu yüzeyde ASLA doğmayacak afordanslar. */
