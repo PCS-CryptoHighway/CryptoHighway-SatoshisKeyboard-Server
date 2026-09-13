@@ -32,6 +32,56 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 12:00 · 🔴 **AYNI ORAN İKİ EKRANDA İKİ SAYI**)
+
+### 21.115 · DÜŞÜŞ ORANI İKİ YERDE FARKLI BASILIYORDU
+
+Simülatör turunun dördüncü bulgusu — ve oyunun **kredibilite iddiasının tam
+merkezinde**. Streak Hub'ın "DROP RATE — BASE" tablosu ile paywall tablosu
+aynı sayıları farklı basıyordu:
+
+| kademe | paywall | streak hub (eski) |
+|---|---|---|
+| PRIMAL | 0.00009% | **<0.0001%** (taban sentinelinin altında gizlendi) |
+| NORMAL | 0.0999% | **0.10%** (YUKARI yuvarlama) |
+
+Sebep `formatTierRate`in **bant sırası**: bantlar yukarıdan aşağı kontrol
+ediliyor; 0,0999 önce `>= 0.01` bandına düşüp `%.2f` ile "0.10%" oluyordu,
+0,00009 ise `>= 0.0001` eşiğinin altında kalıp "<0.0001%" oluyordu.
+
+⚠ **NİYE AĞIR:** oyunun dürüstlük iddiası *"yayınlanmış oran — loot box
+değil"*. O iddianın taşıyıcısı **sayının kendisi**. Aynı oranı iki ekranda
+iki türlü okuyan oyuncu hangisinin doğru olduğunu bilemez. Üstelik "0.10%"
+gerçeği **yukarı** yuvarlayarak oyunu olduğundan **cömert** gösteriyordu.
+
+⇒ %1 ALTINDA oran artık TAM basılır (`tamOran` — 5 ondalığa kadar, sondaki
+  gereksiz sıfırlar atılır). %1 ÜSTÜ bantlar combo ile büyüyen değerler için
+  AYNEN kaldı: orada büyüklük okunur, hassasiyet değil.
+
+### 🔴 NÖBETİN KENDİ KÖR NOKTASI KAPATILDI (Y5)
+
+`drop_merdiveni_aynasi_guard`ın **başlığı bu vakayı adıyla yazıyordu** —
+*"Tolerans YOK (1e-9): '%0,1' gibi bir yuvarlama da ayrışmadır"* — ama aynı
+nöbet bu biçimlendiriciyi **kapsam dışı** bırakıp *"kendi mührü §7b.5'te"*
+diyordu.
+
+**§7b.5 okundu ve devir DÜŞTÜ:** o madde **PARA** sayılarını yönetiyor
+(*"bakiye · fiyat/kotasyon · PnL · maliyet FACT'tir, ASLA kısaltılmaz"*);
+**olasılık** sayısı o listede YOK. Yani kapsam dışılık, vakayı
+**kapsamayan** bir yetkiye dayanıyordu.
+
+⇒ Bu, `[[feedback_muhur_kapsami_tiptir]]`in yeni bir kılığı: muafiyet bu kez
+  bir DOSYAYA değil, **başka bir maddenin adına** genişletilmişti.
+
+**Kanıt:** mutasyon **7/7** · BUILD SUCCEEDED · `nobetler.sh` 300/300 ·
+`strings_doctor --strict` circir kırılmadı · ekran kanıtı
+`karne/probe/streak.png` (PRIMAL 0.00009% · NORMAL 0.0999%).
+
+⚠ Sunucuya DOKUNULMADI — LFA mekaniği donuk; nöbetin kendi kuralı da
+  *"ayrışmada düzeltilecek olan EKRANDAKİ SAYIDIR"* diyor.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 10:00 · 🔴 **MAĞAZA DİPNOTU YANLIŞ ÜRÜNÜ ANLATIYORDU**)
 
 ### 21.113 · TEK SEFERLİK ALIM "AYLIK YENİLENİR" DİYE SATILIYORDU

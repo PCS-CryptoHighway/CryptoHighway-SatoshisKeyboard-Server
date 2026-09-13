@@ -1,5 +1,47 @@
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
+## 2026-09-14 12:00 — dördüncü bulgu: aynı oran iki ekranda iki farklı sayı
+
+Bu, oyunun en hassas yerinde çıktı.
+
+CryptoHighway'in kumar oyunlarından ayrıldığı nokta şu: **oranlar açık
+yazılıyor.** Loot box yok, gizli olasılık yok. Ama o iddianın taşıyıcısı
+sayının kendisi — ve sayı iki ekranda farklı yazıyordu:
+
+| kademe | mağaza ekranı | seri ekranı (eski) |
+|---|---|---|
+| PRIMAL | 0,00009% | **"<0,0001%"** |
+| NORMAL | 0,0999% | **"0,10%"** |
+
+Yani oyuncu iki yere bakıp iki farklı şey okuyordu. Hangisi doğru? Üstelik
+"0,10%" gerçek oranı **yukarı** yuvarlıyordu: oyun kendini olduğundan
+**cömert** gösteriyordu. Bu, bir oyunun yapabileceği en pahalı yanlışlardan
+biri — çünkü yakalandığında yalnız o sayıya değil, **bütün sayılara** olan
+güveni götürür.
+
+Sebep teknikti ve sıkıcı: sayıyı yazan fonksiyonun basamak eşikleri yanlış
+sırada kontrol ediliyordu. Düzelttim — %1'in altındaki oranlar artık tam
+yazılıyor. Ekrandan doğruladım: seri ekranı şimdi **0.00009%** ve **0.0999%**
+diyor, mağaza ekranıyla birebir aynı.
+
+### Ama asıl ders, kapının kendisindeydi
+
+Bu ayrışmayı ölçmesi gereken bir nöbet **zaten vardı** ve başlığında şu
+yazıyordu: *"Tolerans yok: '%0,1' gibi bir yuvarlama da ayrışmadır."* Yani
+kusuru **adıyla** biliyordu.
+
+Sonra aynı nöbet, kusurun gerçekleştiği ekranı **kapsam dışı** bırakmış ve
+"onun kendi mührü başka maddede" demişti. O maddeyi açtım: **para** sayılarını
+yönetiyor — bakiye, fiyat, kâr/zarar, maliyet. Olasılık o listede yok.
+
+Yani kapı, kendi gördüğü kusuru, **o kusuru kapsamayan bir yetkiye** havale
+etmişti. Kapsamı genişletip kapattım; artık biçimlendiriciyi de ölçüyor ve
+dört mutasyonla kırılabildiği kanıtlı.
+
+**Bekleyen:** telefon hâlâ ağda değil; iOS'ta **dört** commit push edilmeyi
+bekliyor. Sunucu güncel.
+
+
 ## 2026-09-14 10:00 — mağazada üçüncü bulgu: tek seferlik alım "aylık yenilenir" diyordu
 
 Altın sekmesini oyuncunun gözünden açtım. En altta şu yazıyordu:
