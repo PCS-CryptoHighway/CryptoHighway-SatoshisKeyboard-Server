@@ -32,6 +32,107 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 23:00 · 🟢 **MARKET DİRİLDİ — ÖLÜ EKRAN ENVANTERİ ÇIKTI**)
+
+Reader: *"uygulamada olmayan ama kodda olan ekranları uygulamaya koy ve
+oralara nasıl girebileceğimi tarif et tek tek."*
+
+### 21.124 · ÖNCE ENVANTER — DESEN Mİ, TEK ÖRNEK Mİ
+
+`tools/numbers/olu_ekran_envanteri.py` (YENİ) yazıldı:
+
+| | sayı |
+|---|---|
+| taranan Swift dosyası | 715 |
+| `View` tipi | 426 |
+| **ÇAĞRISIZ** | **50** |
+| ekran izi taşıyan | 11 · bunların **7'si tam ekran** |
+
+⚠ **ARACIN İLK YAZIMI KUSURLUYDU ve ölçümle yakalandı.** Tanım dosyasını
+hariç tutuyordu; oysa bir yardımcı YALNIZ kendi dosyasında kullanılabilir ve
+o hâliyle CANLIDIR. Hariç tutma **31 "ölü ekran" uydurmuştu**
+(`MenuRowButton` · `HeaderCoin` · `LargeActionButton`…). Düzeltildi.
+
+### ⟶ 7 ULAŞILAMAZ EKRAN — VE DÖRDÜ ZATEN KARARA BAĞLANMIŞ
+
+| ekran | durum |
+|---|---|
+| **Market** | 🗄 mühürlü · **BU TURDA DİRİLTİLDİ** |
+| CryptoMarket | 🗄 mühürlü, kendi şartları ölçülmüş |
+| MineRift | 🗄 mühürlü — yerine `RiftView` CANLI (`router.pushRift`) |
+| **CryptoHighwayHome** | 🔴 **SAHTE VERİ MAKETİ** — monte EDİLMEDİ |
+| ProView · ProSearchView · LFAModeSelectionView | kayıtsız, ayrı kalem |
+
+🔴 **`CryptoHighwayHome` BİLEREK MONTE EDİLMEDİ** ve gerekçesi kendi
+dosyasında yazılı: *"iki `Button`ın eylem gövdesi BOŞ ve liste 15 sahte satır
+basıyor."* Onu açmak, bugün bütün gün temizlediğim Authenticity ihlalini
+geri getirmek olurdu. Reader'ın talimatı "ekranları koy" idi; bu ekranı
+koymamak o talimatın RUHUNA uymaktır — ve kararı açıkça yazıyorum.
+
+### ⟶ MARKET DİRİLTİLDİ — ŞARTLARI MÜHÜR YAZMIŞTI
+
+**(1) 🔴 ŞART ÇÜRÜKTÜ.** *"`onOpenTerminal` zaten ZORUNLU parametre"*
+deniyordu; `init` varsayılanı **`{}`** idi. Diriltilseydi o düğme **hiçbir
+şey yapmayacaktı** — bu deponun yasakladığı ölü tuş. Gerçek eylem router'da
+bağlandı.
+**(2)(3)** ✅ zaten kapalıydı.
+**(4)** ✅ **bu turda**: compliance şeridi `ScrollView` içindeydi, kaydırınca
+kayboluyordu → `.safeAreaInset(edge: .bottom)`.
+
+### 🔴 DİRİLİŞİN BEDELİ — YEDİ NÖBET YANDI, YEDİSİ DE KAPATILDI
+
+Mühür bu dosyaları muaf tutuyordu; ekran canlanınca muafiyet düştü.
+
+1. **`simulated_kapsam_guard`** — Apple 3.1.5(a): canlı fiyat basan **4
+   yaprak** SIMULATED demeden gösterilemez. Dördü de kapatıldı, mandal
+   **14 → 10 SIKILDI**.
+2. **`grafik_hali_guard`** — bekleme dalı mumun KENDİ kanalını test etmeli.
+   Semantik kazanç: mum varken tazelemede çark değil **grafik** kalır.
+3. **`muhur_kapsami_guard`** — canlı tipe *"ölü"* diyen mühür **kırıktır**.
+   Beş dosyanın mühür dili kaldırıldı, tarihçe deftere taşındı.
+4. **`dokunus_hissi_guard`** — **7 sessiz dokunuş**, hepsine his.
+5-7. **`strings_doctor` · `dinamik_tip` · `voiceover_kumanda`** — üçü de
+   BENİM eklediğim SIMULATED metninden doğdu ve **üçü de haklıydı**.
+
+⚠ **VE BİR ŞART TAM BU TURDA KAPANDI:** `LivePriceText`in 2026-08-22 kaydı
+*"Market canlanmadan ÖNCE dört yaprağın her biri KENDİ rozetini taşımalı"*
+diyordu. Dördü de taşıyor.
+
+### ⟶ 🗺 GİRİŞ HARİTASI — HANGİ EKRANA NASIL GİRİLİR
+
+| ekran | oyuncunun yolu | ölçüm rotası |
+|---|---|---|
+| **Market** 🆕 | Yan menü (☰) → **Market** | `-uiProbe market` |
+| Terminal | alt bar orta sekme | `terminal` |
+| Pro | alt bar sağ sekme (bayrak açıksa) | `pro` |
+| Envanter | Yan menü → Inventory | `inventory` |
+| Sıralama | Yan menü → Leaderboards | `leaderboard` |
+| Geçmiş | Yan menü → History | — |
+| Dünya sohbeti | Yan menü → Chat | `chat` |
+| Etkinlik | Yan menü → Activity | `activity` |
+| DŌJŌ | Oyunlar → DŌJŌ kartı | `dojo` |
+| CLASH | Oyunlar → CLASH kartı | `clash` |
+| MINERIFT | Oyunlar → MINERIFT kartı (bayrak) | `rift` |
+| Mağaza · Paket · Altın | Üst bar → mağaza | `store` · `packs` · `gold` |
+| Cüzdan | Üst bar → cüzdan | `wallet` |
+| Seri | alt bar sol sekme | `streak` |
+| Quantum Reforge | Envanter → Reforge | `forge` |
+| Ayarlar · Grafik | Yan menü → Settings → Graphics | `settings` · `graphics` |
+
+**Kanıt:** BUILD SUCCEEDED · `nobetler.sh` **302/302 KIRMIZI YOK**
+(taban 301 → 302) · `strings_doctor --strict` temiz · telefonda kurulu ·
+push edildi · ekran karesi `karne/probe/market.png`.
+
+### ⟶ SIRADAKİ
+
+1. Kalan 3 kayıtsız ekran (ProView · ProSearchView · LFAModeSelectionView) —
+   her biri için ÖNCE ölçüm: yerine geçen canlı bir ikiz var mı?
+2. Terminal'in web grafiğini yerel grafiğe taşımak (tek motor).
+3. `CryptoHighwayHome` — sahte veri maketi. Ya gerçek veriye bağlanır ya
+   silinir; ikisi de Reader kararı.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 20:00 · 🔴 **GRAFİK: BİR CANLI MOTOR, BİR RAFTA**)
 
 Reader: *"grafikler iyi çalışmıyor, Phantom wallet'taki gibi olsun."*
