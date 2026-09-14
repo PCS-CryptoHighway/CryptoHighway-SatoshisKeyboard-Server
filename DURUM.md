@@ -1,4 +1,4 @@
-# DURUM.md — save point (son güncelleme: 2026-09-14)
+# DURUM.md — save point (son güncelleme: 2026-09-15)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
@@ -29,6 +29,71 @@
 
 ---
 ---
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-15 · 🔘 **BUTON GRAMERİ — ve "171" ölçümünün 22 çıkması**)
+
+### 🔴 21.203 · DÜZELTMEYİ GÖRMEYEN ARAÇ, KUSURU GÖRMEYEN ARAÇLA AYNI KÖRDÜR
+
+Bir önceki turda *"483 butonun 171'i üslupsuz"* dedim. **Yanlıştı.** Nasıl
+ortaya çıktı: `Trade.swift`in ALTI butonuna basış üslubu ekledim ve nöbetin
+sayısı **HİÇ DEĞİŞMEDİ.** Gövde yürüyücüsü `Button("Başlık") { … }` biçiminde
+başlık parantezi kapanınca duruyor, arkasına asılı `.buttonStyle` zincirini
+hiç görmüyordu.
+
+⇒ Yeni yasa: her sayaç nöbetinin mutasyon sınavında bir KONTROL şunu sorar —
+**tek bir gerçek düzeltmeyi geri al, sayı tam bir birim artmalı.** Artmıyorsa
+araç kördür ve o ana kadarki bütün sayıları şüphelidir. (K3 kontrolü.)
+
+### 🔴 21.204 · YANLIŞ ALARM, NÖBETİ ÖĞRENİLMİŞ GÜRÜLTÜYE ÇEVİRİR
+
+İlk sürüm `LockedRelicTile`ın üç MENÜ öğesini kusur saydı. `Menu { Button }`
+· `.alert` · `.toolbar` · `Picker` düğmelerini **SİSTEM çizer**; onlara üslup
+vermek yalnız gereksiz değil YANLIŞtır. Yanlış alarm, kaçırılan kusurdan
+pahalıdır: insana kırmızıya bakmamayı öğretir.
+
+### 🔴 21.205 · ADIN VARLIĞINI ALT-DİZEYLE SINAMAK, ADI HİÇ SINAMAMAKTIR
+
+T2 mutasyonu `case ucuncul` → `case ucunculSOKULDU` yaptı ve nöbet YEŞİL
+kaldı: uzatılmış ad, alt-dizeyi İÇERİYOR. **21.190'un aynı oturumda ikinci
+tekrarı** — ders bir kez yazılmakla öğrenilmiyor; mutasyon sınavı olmadan
+her yeni kapıda yeniden doğuyor.
+
+### ÜÇ KÖR NOKTA, ÜÇÜ DE KAPANDI
+
+    paren-denge tuzağı (2 yüzü) → 422 buton + eklenen üslupların görünmemesi
+    başlık-önce kurucu          → 24 buton
+    sistem kabı                 →  7 buton (ve bunlar KUSUR DEĞİLDİ)
+
+    GERÇEK: 483 Button · 344 üsluplu · 22 ÇIPLAK METİN · 1 sınıflanamadı
+            (ilk okuma 171 diyordu — 6,5 KAT yanılma)
+
+### ÜRETİM + KAPI
+
+`Trade` ekranının altı kurtarma butonu basış hissine kavuştu (görünüş
+basamağı DEĞİL — kendi rengi var; eksik olan sessiz onaydı).
+`tools/numbers/tus_grameri_guard.py` — T1 çıplak buton artmaz (mandal 22) ·
+T2 görünüş merdiveni AYAKTA (RDLTus üç basamak + ≥1 çağrı) · T3 aracın
+KÖR NOKTASI büyümez. Vakum V1/V2. **6/6 mutasyon + 4 kontrol.**
+
+### ⚠ DOKUNULMADI, ÖLÇÜLMÜŞ SEBEPLE
+
+`MineRiftGameOptions`ta **dört buton boş eylemle** duruyor (Solo · Party ·
+Create · Join; üçünün yorumu bile yanlış kopyalanmış). Ama o yüzeye giden
+**ROTA YOK** ve durum zaten mühürlü (`ControllersItem.swift` i18n:[ÖLÜ]
+ölçümü + hüküm 21.137 *"ölü ekranları dirilt, silmek şuan yasak"*). Park
+edilmiş bir kararın içine girilmedi.
+
+**iOS `aa911583` telefonda (build 389) ve push edildi · 319 nöbet yeşil.**
+
+### ⏭ SIRADA
+
+1. **22 çıplak buton** — mandallı; kalanı tek tek, ekran ekran.
+2. **LFAPlayView 14 tempo · 4 eğri** — hareket katmanının en yoğun yeri.
+3. **ÇIPLAK ZİNCİR satırı** (%35 opaklık) — kayıtlı karar, açılması
+   Reader'ın onayıyla.
+4. **Ekipman ikizleri TAMAM** (mandal 21 → 12; kalan 12 = tören 9 + çerçevesiz 3).
 
 ---
 

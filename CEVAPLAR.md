@@ -1,3 +1,64 @@
+## 2026-09-15 · BUTONLAR — ve "171" dediğim sayının 22 çıkması
+
+Sana bir önceki turda **"483 butonun 171'i üslupsuz"** demiştim. **O sayı
+yanlıştı.** Aracı sağlamlaştırınca gerçek sayı **22** çıktı — yani %87'si
+ya sistemin kendi işiydi ya da benim aracımın göremediği bir şeydi.
+
+Nasıl yakaladım, çünkü önemli olan bu:
+
+> **Altı butona basış üslubu ekledim ve nöbetin sayısı hiç değişmedi.**
+
+Düzeltme görünmüyordu. Sebep: gövde yürüyücüm `Button("Başlık") { … }`
+biçiminde **başlık parantezi kapanınca duruyor**, arkasına asılı üslup
+zincirini hiç görmüyordu. Aynı tuzağın başka bir yüzü de 422 butonu
+"sınıflanamadı" kovasına atmıştı.
+
+**Buradan bir yasa çıktı:** *düzeltmeyi görmeyen araç, kusuru görmeyen
+araçla aynı kördür.* Artık her sayaç nöbetinin sınavında bir kontrol tam
+bunu soruyor: **bir düzeltmeyi geri al, sayı bir birim artmalı.**
+
+### Üç kör nokta, üçü de kapandı
+
+| kör nokta | ne saklıyordu |
+|---|---|
+| paren-denge tuzağı (2 yüzü) | 422 buton + eklenen üslupların görünmemesi |
+| başlık-önce kurucu | 24 buton |
+| **sistem kabı** | 7 buton — ve bunlar **kusur değildi** |
+
+Üçüncüsü ayrıca bir ders: `Menu` · `.alert` · `.toolbar` içindeki düğmeyi
+**sistem çizer**; onlara üslup vermek yanlıştır. İlk sürümüm üç menü
+öğesini "kusur" saydı. **Yanlış alarm, kaçırılan kusurdan pahalıdır** —
+insana kırmızıya bakmamayı öğretir.
+
+### Gerçek durum
+
+    483 Button · 344 üsluplu · 22 ÇIPLAK METİN · 1 sınıflanamadı
+
+**Ürettim:** `Trade` ekranındaki altı kurtarma butonu basış hissine kavuştu.
+Görünüş basamağı değil — kendi rengi zaten vardı; eksik olan CryptoHighway'in
+sessiz onayıydı, parmak iOS'un gri solmasını alıyordu.
+
+**Kapı:** `tus_grameri_guard` — çıplak buton artamaz (22) · görünüş merdiveni
+ayakta olmalı · **aracın kör noktası büyüyemez** ("sınıflanamadı" bir ölçüm
+değil, ölçemediğimin adıdır). 6/6 mutasyon + 4 kontrol.
+
+⚠ İki mutasyon önce yeşil kaldı ve **sebepleri farklıydı**: biri gerçek
+körlüktü (`case ucunculSOKULDU` metni `case ucuncul`i içeriyor — kendi
+yazdığım 21.190 yasasının aynı oturumda ikinci tekrarı), öteki **zayıf
+mutasyondu** (nöbet doğru davrandı, sınav eksik soruyordu).
+
+### 🔴 Dokunmadığım bir şey — ama bilmen gereken
+
+`MineRift` ekranında **dört buton boş eylemle duruyor**: Solo · Party ·
+Create · Join. Dördünün de içi boş, üçünün yorumu bile yanlış kopyalanmış
+("Solo Game" yazıyor). Ama **o ekrana giden rota yok** ve durum zaten
+mühürlü (ölü yüzey ölçümü + hükmün *"ölü ekranları dirilt, silmek şuan
+yasak"*). Park edilmiş bir kararın içine kendi başıma girmedim.
+
+**319 nöbet yeşil · iOS `aa911583` telefonda ve push edildi.**
+
+---
+
 ## 2026-09-14 · "RENKLER UYMUYOR, GEOMETRİ UYMUYOR, BUTONLAR" — ŞİMDİ GÖRDÜM
 
 Haklıydın ve nedenini de söyleyeyim: **koda bakıyordum, ekrana bakmıyordum.**
