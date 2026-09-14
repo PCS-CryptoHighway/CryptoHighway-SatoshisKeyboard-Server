@@ -1,3 +1,50 @@
+## 2026-09-14 · HİÇ BAKMADIĞIM 5 EKRANI ÇEKTİM — BİRİNDE PARAN TAŞIYORDU
+
+Bu oturumda her turda *"kare doğruladı"* dedim. Sonra kendime sordum:
+**kaç ekranın karesi var, kaçının yok?** Hiç ölçmemiştim.
+
+Ölçtüm: **43 ekranın 38'inin karesi var, 5'inin yok.** Beşini de çektim.
+
+🔴 **VE BİRİNDE GERÇEK BİR KUSUR VARDI.** Profil ekranının para şeridinde:
+
+    [● 1]        [GOLD    |    P1X                        ]
+                 [1,046,368|4,067,990,958,340,273 ← EKRANDAN TAŞIYOR]
+
+Altın bakiyenle P1X bakiyen **birbirine değiyor**, ve P1X sayısı ekranın
+sağ kenarından **dışarı taşıyor**. Yani oyuncu kendi parasını tam
+göremiyor.
+
+**İki sebep birden:**
+· Sayının arkasındaki plaka **sabit 40 punto genişlikte** — ama sayı 95
+  punto. Metin plakanın dışına taşıyor, komşusuna giriyor.
+· Şeridin **solunda boşluk var, sağında yok.** Bir kenarı olan satırın
+  iki kenarı olur.
+
+⚠ **Ve bu şerit 4 ekranda yaşıyor**: Profil · Market · Ana ekran · MineRift.
+
+---
+
+🔴 **AYNI KURAL ÜÇÜNCÜ KEZ KIRILDI.** *"Para hanesi asla kırpılmaz"* daha
+önce üst barda düzeltilmişti. Bu şerit **ayrı bir parça** ve o düzeltmeden
+habersiz aynı hatayı yapıyordu.
+
+⇒ **Bir düzeltme, dokunduğu dosyada kalır. Kurala dönüşmesi için bir nöbet
+ister.** Yazdım.
+
+---
+
+🔴 **VE NÖBETİN KENDİSİNDE ZAYIFLIK BULDUM.** Sınavda iki mutasyon kaçtı:
+nöbet bir şeyin varlığını "metnin içinde geçiyor mu" diye arıyordu. Ama
+bozulmuş bir ad doğru adı **içerir** — o yüzden bozukluk sessiz geçiyordu.
+Sınırlı aramaya çevirdim, 5/5 oldu.
+
+✅ Bir de satır aralığını ölçtüm: **temiz** (25 kullanım, 3 değer).
+Süpürülecek bir şey yok.
+
+**Durum:** 315 nöbet yeşil · 5/5 mutasyon · telefonda build 389.
+
+---
+
 ## 2026-09-14 · BİR MÜHRÜN ÜSTÜNDEN GEÇTİM — NÖBET YAKALADI
 
 Beşinci alfabeyi ölçeğe çekiyordum: **yazının kalınlığı.**

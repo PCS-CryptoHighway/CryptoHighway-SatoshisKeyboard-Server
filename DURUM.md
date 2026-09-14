@@ -857,6 +857,82 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🔴 21.189 · HİÇ BAKMADIĞIM BEŞ EKRANI ÇEKTİM — BİRİNDE PARA TAŞIYORDU
+
+## Önce kapsam: "kare doğruladı" derken neyi doğrulamışım?
+
+Bu oturumda on beş tur iş indi ve her turda *"kare doğruladı"* dedim.
+**Kaç ekranın karesi var, kaçının yok — bunu hiç ölçmemiştim.**
+
+İlk ölçümüm KABA AD EŞLEMESİ yaptı ve yanlış alarm verdi: *"42 ekranın
+karesi yok"*. İçinde `PurchaseScreen` vardı — oysa karesi VAR, adı
+`store.png`. **Ekran adı ile kare adı aynı olmak zorunda değil; ikisini
+bağlayan şey ROTA TABLOSUDUR.**
+
+Rotadan ölçüm:
+
+    `-uiProbe` rotası : 43
+    ✅ çekilmiş        : 38
+    🔴 çekilmemiş      :  5   (graphics · primer · forgetut · riftnow · start)
+
+Beşini de çektim. **Ve birinde gerçek bir kusur vardı.**
+
+## Kusur — para hanesi TAŞIYOR (`primer` karesi)
+
+`ScoreHeading` şeridi — **4 ekranda yaşıyor** (Profile · Market · Home ·
+MineRift) — bakiyeleri şöyle basıyordu:
+
+    [● 1]              [GOLD    |    P1X                      ]
+                       [1,046,368|4,067,990,958,340,273 ← EKRAN DIŞI]
+
+**İki kusur bir arada:**
+
+| kusur | ne |
+|---|---|
+| **plaka sabit** | `WalletCoin`in zemini `Rectangle().frame(width: 40, height: 30)`. Sayı ZStack'in İÇİNDE, plakanın DIŞINA taşıyor: `"1,046,368"` ≈45pt plakayı 5pt aşıyor, `"4,067,990,958,340,273"` ≈95pt **55pt** aşıyor. İki sayı birbirine DEĞİYOR. |
+| **sağ kenar yok** | `ScoreHeading`de solda `.padding(.leading, 16)` var, sağda **hiçbir şey**. P1X ekranın sağ kenarına dayanıp taşıyor. |
+
+⚠ **`minimumScaleFactor(0.5)` bunu KURTARMAZ:** SwiftUI metni ancak ona bir
+GENİŞLİK SINIRI verildiğinde ölçekler. Sabit plakanın ÜSTÜNE konan metne
+sınır verilmez — plaka metni kırpmaz, metin plakayı AŞAR.
+⇒ Doğru kurgu TERSTİR: metin ölçülür, plaka `.background` ile ETRAFINDA
+büyür.
+
+## 🔴 AYNI YASA, ÜÇÜNCÜ KEZ
+
+*"Para hanesi asla kırpılmaz"* bu depoda iki kez hükme bağlandı:
+**21.144** (`HeaderView` — `.layoutPriority(2)` + `ViewThatFits`) ve şimdi
+**21.189** (`WalletCoin`).
+
+**İkinci kusur birinciden BAĞIMSIZ doğdu:** `HeaderView` düzeltilirken
+`WalletCoin` hiç okunmadı. **Bir hüküm, uygulandığı yüzeyde kalır; YASAYA
+dönüşmesi için bir NÖBET ister.**
+
+`bakiye_sigmasi_guard` o dönüşümdür: P1 sabit plaka yasak · P2 bakiye
+ölçeklenir · P3 şeridin iki kenarı var + 2 vakum kapısı.
+
+## 🔴 VE MUTASYON KENDİ NÖBETİMDE ZAYIFLIK BULDU
+
+İlk hâli **alt-dize** arıyordu:
+
+    if "minimumScaleFactor" not in g:   ← `minimumScaleFactor_SOKULDU` BUNU İÇERİR
+    if ".padding(.trailing" not in st:  ← `.padding(.trailing_SOKULDU` BUNU İÇERİR
+
+İki mutasyon KAÇTI (3/5). Depoda kayıtlı ders zaten yazılıydı:
+*"varlık sorgusu kördür"*. Her ara SINIRLI desene çevrildi
+(`\.minimumScaleFactor\s*\(` · `\.padding\(\s*\.trailing\s*,`) → **5/5**.
+
+**315 nöbet kırmızısız · BUILD SUCCEEDED · kare doğruladı.**
+
+## Kalan borç — adıyla
+
+· `bakiye_sigmasi_guard` PİKSEL ölçmez; kaynakta bilinen ÜÇ tuzağı arar.
+  Yeni bir kırpılma biçimi görünmez — kare hâlâ gerekli.
+· İzlenen bakiye bileşeni listesi ELLE tutulur; yeni bir bileşen doğarsa
+  nöbete YAZILMALIDIR (adını bilmediği şeyi arayamaz).
+· `lineSpacing` ölçüldü ve TEMİZ çıktı: 25 kullanım · 3 değer (2·3·4).
+  Süpürülecek bir şey yok.
+
 # 🔴 21.188 · ÖLÇEK BİR MÜHRÜN ÜSTÜNDEN GEÇTİ — NÖBET YAKALADI
 
 ## Beşinci alfabe: AĞIRLIK
