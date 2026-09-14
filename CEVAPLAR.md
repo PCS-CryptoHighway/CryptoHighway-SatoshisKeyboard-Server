@@ -1,3 +1,43 @@
+## 2026-09-14 · DÖRDÜNCÜ ALFABE KAPANDI — ARTIK OYUN TEK DİLLE KONUŞUYOR
+
+Dört tur önce şunu demiştin: *"baştan sonra kopuk bir deneyim veriyor"*.
+O cümleyi ölçüye çevirdim. Bugünkü hesap:
+
+| ne | önce | sonra |
+|---|---|---|
+| köşe yuvarlaklığı | **21 ayrı değer** | 9 |
+| yazı boyu | **41 ayrı değer** | 20 |
+| boşluk/ritim | **64 ayrı değer** | 13 |
+| harf aralığı | **20 ayrı değer** | 6 |
+| **toplam** | **146 harf** | **48 harf** |
+
+**1911 yerde el değdi.** Hiçbiri "güzelleştirme" değildi: 146 harfli bir dil
+dil değildir. Her ekran kendi kafasına göre konuşuyordu; artık aynı ağızdan
+çıkıyor.
+
+**Bugünün turu — harf aralığı.** Oyunun her ekranında aynı satır var:
+`COLLECTION` · `LINE DEPTH` · `YOUR FOOTINGS` · `EARN HXP`. Aynı rol.
+Ölçtüm: **69 ayrı reçeteyle** kuruluyordu. 0.2 ile 0.3 arasındaki fark
+ekranda görünmez bile — ama o farkın VAR olması, kimsenin ortak bir dile
+bakmadığının kanıtıydı. 283 yer ölçeğe çekildi, 69 reçete 49'a indi.
+
+**Gözümle doğruladım, derleyiciye güvenmedim.** Dört ekranın aynı bandını
+üst üste bindirdim (sicil · av defteri · dolap · ayarlar): tek satır
+kırpılmamış, tek başlık kaymamış. Derleyici hizayı görmez — kare görür.
+
+**Bir de kendi nöbetimi yakaladım.** Mandalı yazarken "6 ayrı değerden fazla
+olmasın" demiştim. Sonra fark ettim: o hâliyle biri gidip `3`ü söküp `7`
+koysa sayı yine 6 kalırdı ve nöbet **susardı**. Ölçek bir sayı değil bir
+kümedir — üyelik kontrolü eklendi ve mutasyonla kanıtlandı.
+
+**Kalan borç, adıyla:** o 49 reçete hâlâ elle kuruluyor. Tek bir ortak
+bileşen onu 49 → 1 yapar. Sıradaki tur o.
+
+**Durum:** 311 nöbet yeşil · 11/11 mutasyon · derleme başarılı · telefona
+kuruluyor.
+
+---
+
 # CEVAPLAR.md — The Reader'ın sorularının cevabı (EN YENİ ÜSTTE)
 
 ## 2026-09-14 — "?" × 4 · EKRANA YAZDIKLARIM SANA ULAŞMIYOR OLABİLİR

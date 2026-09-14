@@ -857,6 +857,93 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.180 · DÖRDÜNCÜ ALFABE — HARF ARALIĞI · 283 SAHA · 20 → 6
+
+## Kusur neydi
+
+**Aynı rol 69 ayrı şekilde kuruluyordu.** Bölüm başlığı (eyebrow) oyunun her
+ekranında var — `COLLECTION` · `LINE DEPTH` · `YOUR FOOTINGS` · `EARN HXP` —
+ama her ekran kendi reçetesini yazıyordu. Ölçüm:
+
+    713 `.tracking()` kullanımı · **20 AYRI DEĞER**
+    0.2 · 0.3 · 0.4 · 0.6 · 0.8 · 1.2 · 1.8 · 2.5 · 4 · 5 · 6 …
+
+Bir tasarım dilinin harf-aralığı ÖLÇEĞİ vardır; 20 harf bir ölçek değil bir
+tortudur. 0.2 ile 0.3 arasındaki fark ekranda **görünmez** — ama o farkın
+VAR olması, her ekranın kendi kafasına göre kurulduğunun kanıtıdır.
+
+## Ne yapıldı
+
+    ÖLÇEK = 0 · 0,5 · 1 · 1,5 · 2 · 3      (en yakın basamağa, eşitlikte AŞAĞI)
+    283 saha · 123 dosya · 20 → 6 harf
+    eyebrow imzası 69 → 49
+
+Negatif tracking (sıkıştırma) DOKUNULMADI: o bir ölçek değil bir
+düzeltmedir (uzun bir sayıyı satıra sığdırmak gibi). Ölçüldü: bugün sıfır.
+
+## Kare doğruladı — çünkü "build yeşil" hiç aklamaz
+
+`karne/serit/tracking-sonra.png` · dört ekranın aynı bandı üst üste:
+**sicil · hunt · dolap · settings**. Hiçbir satır kırpılmadı, hiçbir başlık
+kaymadı; eyebrow'lar (LFA DROP · NOTHING EARNED YET · LEADERBOARD · MARK ·
+LOCKED · OPEN THE WATCH) artık aynı nefesle basılıyor.
+⚠ Derleyici hizayı görmez (hüküm 21.178) — geniş bir süpürge KAREYLE
+doğrulanır.
+
+## Mandal: T5 + T6 — ve neden SAYMAK yetmezdi
+
+`tipografi_alfabesi_guard` iki yasa daha taşıyor:
+
+    T5  ÜYELİK — değerler ilan edilmiş `TRACKING_OLCEGI` İÇİNDE kalır
+        (+ ayrı değer sayısı ≤ 6)
+    T6  SIKIŞTIRMA bir ölçek değildir — negatif tracking tabanı 0
+
+🔴 **Yalnız SAYSAYDIM kör kalırdım:** `3`ü söküp `7` koymak sayıyı
+değiştirmez, alfabe yine 6 harf olurdu. `tracking-uyelik-kor` mutasyonu tam
+bunu sınıyor: ölçekten `3` çıkarılınca 54 kullanımlık saha ölçek dışı
+düşüyor ve nöbet **adıyla** bağırıyor.
+
+🔴 **T6'nın nüfusu SIFIR** — ve sıfır nüfuslu bir yasa "hiç bakmıyorum" ile
+aynı şekle sahiptir (vakum yasası). `negatif-taban-eksi` mutasyonu tabanı
+-1'e çekip kapının gerçekten çalıştığını kanıtlıyor.
+
+🔴 **V4 — çıpa da genişledi:** `TipografiFiksturu.swift.ornek` artık ölçek
+DIŞI bir `.tracking(7)` taşıyor. Görülmezse T5 bir SÜSTÜR: "0 ihlal" ile
+"hiç bakmadım" aynı çıktıyı verirdi.
+
+**11/11 mutasyon görüldü · kontrol yeşil · 311 nöbet kırmızısız.**
+
+## Dört alfabe tamam — sayılar
+
+| eksen | önce | sonra | saha |
+|---|---|---|---|
+| yarıçap (kap) | 21 | 9 | 231 saha · 85 dosya |
+| punto (yazı) | 41 | 20 | 308 saha · 130 dosya |
+| boşluk (ritim) | 64 | 13 | 1089 saha · 246 dosya |
+| **harf aralığı** | **20** | **6** | **283 saha · 123 dosya** |
+| **TOPLAM** | **146** | **48** | **1911 saha** |
+
+⚠ Hiçbiri "güzelleştirme" değil: 146 harfli bir dil DİL DEĞİLDİR. Reader'ın
+*"baştan sonra kopuk bir deneyim veriyor"* cümlesinin ölçülebilir hâli buydu.
+
+## ⚠ KENDİ AÇIKLAMAMI DÜZELTTİM — "yarış" değildi
+
+Push ilk denemede reddedildi (`PRE-PUSH REDDETTİ — nöbet kırmızı`). İlk
+açıklamam **"cihaz kurulumu aynı anda koşuyordu, yarış oldu"** idi.
+ÖLÇTÜM: kırmızı olan `build_borcu_guard` ve **haklıydı** — commit
+ağaçtaydı ama telefonda hâlâ eski build vardı. Kapı tam bunun için var.
+Kurulum bitince kapı kendi kendine yeşile döndü, push geçti.
+
+⇒ Bir kapı reddettiğinde ilk refleks "araç bozuk" olmamalı. Bu refleks
+`--no-verify`ın doğduğu yerdir.
+
+## Kalan borç — adıyla
+
+· **49 eyebrow imzası, 47 dosya.** Ölçek kapandı ama reçete hâlâ elle
+  kuruluyor. Kanonik bir `Eyebrow` bileşeni bunu 49 → 1 yapar; **ayrı tur.**
+· `lineSpacing` ve büyük-harf düzeni (case) hâlâ ÖLÇÜLMÜYOR.
+· 5 G1 bayrağı (tier-zengin ekranlar) · `gift-box` görseli 3D-emoji.
+
 # 🟢 21.179 · G4 + G10 — İKİ AKLAMA, BİR GERÇEK DÜZELTME
 
 ## G4 · rengin anlamı — ölçüldü
