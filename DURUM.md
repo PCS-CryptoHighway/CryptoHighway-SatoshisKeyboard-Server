@@ -32,6 +32,94 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-14 · 🎨 **BİÇİM DİLİ — kare ölçüldü, renk kaptan taşmayı bıraktı**)
+
+Reader: *"tamam da renkler uymuyor geometri uymuyor butonlar görsel deneyim
+hâlâ bozuk görmüyor musun?"* — **haklıydı ve sebebi şuydu: koda bakıyordum,
+EKRANA bakmıyordum.** Bu turda kare çekildi ve PİKSEL sayıldı.
+
+    ÖNCE alt kare:  %19,1 KIRMIZI · %6,6 TURUNCU · mor · magenta
+    ÖNCE üst kare:  %25,0 ALTIN (PLAY'in mint'iyle yarışan İKİNCİ dolu kapsül)
+    SONRA alt kare: %14,5 kırmızı — hepsi ÇERÇEVEDEN (kademe kanalı)
+    SONRA üst kare: %97,1 TEK AKSAN · altın %25,0 → %0,1
+
+### 🔴 21.198 · HATA RENGİ BİR KADEME RENGİ OLAMAZ
+
+`ItemTier.primalAncient.nameColor` → **`Color.statusAlarm`**. O token oyunda
+yalnız ÜÇ yerde yaşıyor: FPS bütçe aşımı · satın alma HATA yüzeyi · ve en
+nadir eşyanın adı. Üstelik `Color.swift`in KENDİ yorumu şunu yazıyor:
+*"statusAlarm 'BİR ŞEY ÇALIŞMIYOR' demek ... KARIŞMAMALARI GEREKİR"* —
+**kural yazılmış, komşu dosyada çiğnenmiş.** Merdivenin sonu `brandRed`e
+çekildi; `frameBorderColor` primal için ZATEN `brandRed` döndürüyordu.
+
+### 🔴 21.199 · KADEME KAPTA YAŞAR — RENK TAŞARSA KART ALARMA DÖNÜŞÜR
+
+Kademe rengi kart başına **BEŞ yüzeye** basılıyordu: çerçeve kenarı ·
+parıltı · ikon zemini · AD · DEĞER. Üç kart × beş kırmızı yüzey = oyuncunun
+kazandığı en değerli parçalar bir hata ekranı gibi okunuyordu. Aynı desen
+rozet kartında da vardı.
+⇒ AD okunabilirlik renginde · GÜÇ kazanç renginde (`brandCyan`, PLAY ile
+paylaşılan tek aksan) · KADEME yalnız çerçevede.
+⚠ Kuralı iki tur önce KENDİM yazmıştım ("çerçeve KADEME, yazı AD") ve yalnız
+yazının İÇERİĞİNE uygulayıp RENGİNİ kademede bırakmıştım. **Yarım uygulanan
+kural, uygulanmamış kuraldır.**
+
+### 🔴 21.200 · BUTONUN GÖRÜNÜŞ MERDİVENİ — İKİ DOLU KAPSÜL, İKİ BİRİNCİL
+
+Oyunun BASIŞ merdiveni vardı (`LFAPressStyle`/`ScaleButtonStyle`) ama GÖZÜN
+gördüğü için hiçbir merdiven yoktu. Ölçüm: **483 butonun 171'i (%35)
+üslupsuz** → iOS'un kendi gri solmasıyla, yani BAŞKA BİR OYUNUN sesiyle.
+`RDLTus` üç basamağı adlandırdı: DOLU KAPSÜL birincil (ekran başına EN FAZLA
+BİR) · KENARLIKLI ikincil · ÇIPLAK + › üçüncül.
+İki ALTIN dolu kapsül ikincile indi — `LFAGame`in kendi yorumu *"PLAY bu
+ekranın tek birincil eylemi kalır"* diyordu. Altın PARA rengidir; dizilim
+yazmak ne harcar ne kazandırır.
+
+### 🔴 21.201 · PARAMETRESİNİ KISMEN DİNLEYEN BİLEŞEN MELEZ ÜRETİR
+
+`LFAScoreView` bir `colors` parametresi alıyor ama DÖRT yüzeyinden yalnız
+BİRİNDE kullanıyordu → ekranda **MOR başlık + MAVİ kutu + MAVİ sayı**.
+`lfaFirstPurple` ailesinin oyundaki TEK çağrı yeri o satırdı: kimlik değil
+KAZA. MR ise `tierAncient` (bir EŞYA KADEMESİ rengi) kullanıyordu ve MR eşya
+değil. **SCORE · COMBO · MR artık tek dil konuşuyor.** Ham `Color.yellow`
+süsü kapandı (iki kardeş kutudan yalnız biri parlıyordu; sarı PARA rengidir).
+
+### 🔴 21.202 · YUVALANMA YARIÇAPLA SÖYLENİR — KAP r=12, KABIN İÇİ r=8
+
+Beklediğim kusur ÇIKMADI: yarıçap alfabesi zaten dardı ({8, 12, kapsül}).
+Eksik olan harf SAYISI değil **DİLBİLGİSİYDİ** — kap r=12 ve içine konan
+kutular da r=12'ydi, göz kabı içerikten ayıramıyordu. Bu, "alfabeyi küçült"
+turlarının yapısal olarak göremediği bir sınıftır.
+
+### 🚪 KAPI — `tools/numbers/bicim_dili_guard.py` (nöbet 318)
+
+B1 kademe merdiveninde hata rengi YOK · B2 kademe kapta yaşar (**SAYILI
+tavan**, dosya muafiyeti DEĞİL) · B3 altın dolu buton mandalı · B4 bileşen
+kendi sözleşmesini tutar · B5 kademe rengi yazı yüzeyi mandalı.
+Vakum: V1 tarama daralmaz · V2 merdiven sökülmez.
+**8/8 mutasyon + 4 kontrol** (K3: yoruma yazılan sahte ihlal GÖRÜNMEMELİ).
+
+⚠ **NÖBET BENİM EKSİK İŞİMİ YAKALADI:** B2, aynı kusurun seçicideki ikizini
+ben "bitti" dedikten SONRA buldu ([[feedback_ikiz_ekran]]).
+⚠ **KOMŞU NÖBETLER KONUŞTU, SUSTURULMADI:** `altin_yasasi_guard` rol
+kaymasını gördü (YUZEY 3→1) → beklenti GEREKÇESİYLE güncellendi.
+`olu_colorset_guard` üç mor colorset'i ölü ilan etti → kendi sicilindeki
+emsale uyuldu (`new-primary` → "ÖLÜ, silindi").
+
+**iOS `39e5284b` · 318 nöbet yeşil · BUILD SUCCEEDED.**
+
+### ⏭ SIRADA
+
+1. **171 üslupsuz buton** — `RDLTus` merdiveni artık var; çağrı yerleri yok.
+2. **Ekipman ikizleri** — `CryptoMarketEquipSection` · `CryptoEquipmentView` ·
+   `ItemStageView` aynı kademe-taşması desenini taşıyor olabilir (ölçülmedi).
+3. **ÇIPLAK ZİNCİR satırı** — %35 opaklıkta duruyor. **DOKUNULMADI**: bu
+   KAYITLI bir karar (satır bilerek buton değil, PLAY tek birincil kalsın
+   diye). Açılması Reader'ın onayıyla olur.
+4. **LFAPlayView 14 tempo · 4 eğri** — hareket katmanının en yoğun yeri.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-14 · 🎬 **HAREKET KATMANI ÖLÇÜLDÜ — ilk tören üretildi**)
 
 Reader üç mesajda üst üste yönü düzeltti ve sonuncusu netti:

@@ -1,3 +1,96 @@
+## 2026-09-14 · "RENKLER UYMUYOR, GEOMETRİ UYMUYOR, BUTONLAR" — ŞİMDİ GÖRDÜM
+
+Haklıydın ve nedenini de söyleyeyim: **koda bakıyordum, ekrana bakmıyordum.**
+Bu sefer kareyi çektim ve **pikseli saydım.**
+
+    ÖNCE — alt kare:  %19,1 KIRMIZI · %6,6 TURUNCU · mor · magenta
+    ÖNCE — üst kare:  %25,0 ALTIN (PLAY ile yarışan İKİNCİ dolu kapsül)
+
+Ve tek bir sebep çıktı, dört ayrı yerde tekrarlıyordu:
+
+### ⛔ KADEME RENGİ KAPTAN TAŞIP İÇERİĞE BULAŞIYORDU
+
+Bir ekipman kartı için kademe rengi **beş yüzeye birden** basılıyordu:
+
+    çerçeve kenarı · çerçeve parıltısı · ikon zemini · EŞYANIN ADI · GÜÇ DEĞERİ
+
+Üç kart × beş kırmızı yüzey. Sonuç: **oyuncunun kazandığı en değerli üç
+parça, bir hata ekranı gibi okunuyordu.**
+
+### 🔴 Ve mecaz değil, LİTERALDİ
+
+Kodda aynen şu vardı:
+
+    ItemTier.primalAncient.nameColor  →  Color.statusAlarm
+
+`statusAlarm` bu oyunda **üç** yerde kullanılıyor: FPS bütçe aşımı uyarısı,
+satın alma **hata** yüzeyi — ve **en nadir eşyanın adı.**
+
+Üstelik `Color.swift`in **kendi yorumu** şunu yazıyor:
+
+> *"statusAlarm 'BİR ŞEY ÇALIŞMIYOR' demek ... KARIŞMAMALARI GEREKİR"*
+
+Kural yazılmış, komşu dosyada çiğnenmiş.
+
+---
+
+## Ne yaptım
+
+**① Hata rengi kademe merdiveninden çıktı.** Çerçeve zaten `brandRed`
+döndürüyordu; ad ile çerçeve artık **aynı şeyi söylüyor.**
+
+**② KADEME KAPTA YAŞAR.** Artık eşyanın **adı okunabilir beyaz**, **gücü
+kazanç renginde** (PLAY'in mint'i — ekranın tek aksanı), kademe **yalnız
+çerçevede.** Kırmızı %19,1 → %14,5 ve kalanın tamamı çerçevelerden.
+
+**③ Butonun GÖRÜNÜŞ merdiveni.** Oyunun bir **basış** merdiveni vardı ama
+gözün gördüğü için hiçbir merdiven yoktu. Ölçtüm: **483 butonun 171'i (%35)
+üslupsuz** — yani iOS'un kendi gri solmasıyla, *başka bir oyunun sesiyle*
+konuşuyor.
+
+    DOLU KAPSÜL    birincil — EKRAN BAŞINA EN FAZLA BİR
+    KENARLIKLI     ikincil
+    ÇIPLAK + ›     üçüncül
+
+İki **altın** dolu kapsül ikincile indi. `LFAGame`in kendi yorumu zaten
+*"PLAY bu ekranın tek birincil eylemi kalır"* diyordu — kural vardı, yarım
+uygulanmıştı. Ve altın bu oyunda **para** rengidir; "dizilimini yaz" ne
+harcar ne kazandırır. Üst karede altın **%25,0 → %0,1**, ekran **tek
+aksanlı** hâle geldi.
+
+**④ Bir bileşen parametresini yalanlıyordu.** `LFAScoreView` bir renk
+parametresi alıyor ama **dört yüzeyinden yalnız birinde** kullanıyordu;
+kalanı çakılıydı. Ekranda çıkan şey: **MOR başlık + MAVİ kutu + MAVİ sayı.**
+COMBO'nun moru kalktı (o rengin oyunda **tek** çağrı yeriydi — kimlik değil
+kaza), MR turuncudan çıktı (o bir **eşya kademesi** rengiydi ve MR eşya
+değil). **SCORE · COMBO · MR artık tek dil konuşuyor.** Ve iki kardeş
+kutudan yalnız birinde olan ham sarı parıltı kapandı.
+
+**⑤ GEOMETRİ.** Burada beklediğimi bulamadım: yarıçap alfabesi **zaten
+dardı** ({8, 12, kapsül}). Eksik olan harf sayısı değil **dilbilgisiydi** —
+kap r=12 ve *içine konan* kutular da r=12'ydi, yani göz kabı içerikten
+ayıramıyordu. **KAP r=12 · KABIN İÇİ r=8.** Ekran artık yuvalanmış okunuyor.
+
+---
+
+### ⚠ Üç dürüstlük notu
+
+**Nöbet benim eksik işimi yakaladı.** "Bitti" dedikten sonra yazdığım kapı,
+aynı kusurun **seçicideki ikizini** buldu. Düzelttim.
+
+**Komşu nöbetler konuştu, susturmadım.** `altin_yasasi_guard` altının
+rolünün kaydığını gördü (yüzey 3→1) — beklentiyi **gerekçesiyle**
+güncelledim. `olu_colorset_guard` üç mor rengi ölü ilan etti; kendi
+sicilindeki emsale uydum.
+
+**Çıplak zincir satırına DOKUNMADIM.** %35 opaklıkta duruyor ve bu
+**kayıtlı bir karar**: satır bilerek buton değil, çünkü PLAY tek birincil
+eylem kalsın diye. Kendi başıma bozmadım — istersen açarım.
+
+**318 nöbet yeşil · 8/8 mutasyon + 4 kontrol · iOS `39e5284b`.**
+
+---
+
 ## 2026-09-14 · "ANİMASYONLAR EFEKTLER" — ÖLÇÜM + İLK ÜRETİM
 
 ### Gördüğüm şey: **zamanın da bir alfabesi var ve bizimki 46 harfli.**
