@@ -1,3 +1,48 @@
+## 2026-09-14 · RENGE GERİ DÖNDÜM — SENİN İLK VERDİĞİN ÖRNEK ORASIYDI
+
+G-serisi renkle başlamıştı ve geriye 4 işaretli ekran kalmıştı. Dördünü de
+açtım. **Dördü de aklandı** — ve ikisinde ben yanılmışım:
+
+🔴 **"Başarımlar ekranındaki mor yabancı"** dedim. Kareye bakınca öyle
+duruyor: oyunun geri kalanı camgöbeği/altın, orada mor bir halka.
+**Ölçtüm: mor 76 yerde var, en yoğunu LFA oyun ekranının kendisi (13).**
+Yani mor yabancı değil, oyunun çekirdek rengi.
+⇒ **Bir kareye bakıp "yabancı" demek, o rengin nerede yaşadığını ölçmeden
+verilmiş bir hükümdür.**
+
+🔴 **"Bir madeni para rengi başarım çipinde ne arıyor"** dedim — bu gerçek
+bir anlam kayması olurdu. **Ölçtüm: para renkleri sadece paralara bağlı,
+tek bir yerde.** Rapordaki isim bir sızıntı değil, aracın *"en yakın
+kanon renk"* adını basmasının sonucuymuş.
+
+**Kalan dördü de "işi gereği çok kademeli ekran":** envanter kademe
+gösterir, pass kademe gösterir, VIP kademe gösterir. Araç bu ayrımı
+yapamaz — bu yüzden onları **sayar, yasaklamaz.** Mandalı 5'ten 4'e
+sıktım ve dört hükmü nöbetin içine yazdım ki yeniden açılmasın.
+
+---
+
+**G-SERİSİ TAMAMLANDI.** Senin *"renk dedim diye sadece rengi dönüştürüp
+geçme, söylediklerimi açı olarak gör"* dediğin yerden buraya:
+
+| açı | ne oldu |
+|---|---|
+| renk ailesi | mandal 4 · dört bayrak okundu |
+| kanon dışı renk | 0 |
+| yabancı aksan | 0 |
+| rengin anlamı | ölçüldü, aklandı |
+| tek birincil eylem | mandal + 1 düzeltme |
+| kap dili | 4 mandal |
+| yazı | 6 yasa + 5 rollük dil |
+| ritim (boşluk) | 64 → 13 |
+| kırpılma/örtme | 3 yasa + kare kanıtı |
+| ekranlar arası süreklilik | rol dili + büyük harf |
+| **yabancı cisim** | **yeni açı — 2 stok görsel söküldü** |
+
+**Toplam:** 146 harf → 48 · 1911+466 saha · 314 nöbet · telefonda 389.
+
+---
+
 ## 2026-09-14 · "ÖLÇÜLEMEZ" DEDİĞİM ŞEYİ ÖLÇTÜM — İKİNCİSİ DE ÇIKTI
 
 Bir tur önce deftere şunu yazmıştım: *"oyunda başka 3B/stok görsel var mı

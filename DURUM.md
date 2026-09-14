@@ -857,6 +857,57 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.187 · G1 KAPANDI — DÖRT BAYRAK OKUNDU, DÖRDÜ DE AKLANDI
+
+Reader'ın ilk verdiği örnek RENKTİ. G-serisi oradan başlamıştı ve geriye
+**4 G1 bayrağı** kalmıştı. Dördünü de açtım.
+
+| ekran | aileler | hüküm |
+|---|---|---|
+| `inventory` | 6 (dördü KADEME rengi) | o ekranın İŞİ kademe göstermek — **AKLANDI** |
+| `highwaypass-alt` | 5 (`tierPremium` + altın/amber) | PASS ekranı kademe basar — **AKLANDI** |
+| `vip` | 5 (`tierPro` + mor) | aynı sınıf — **AKLANDI** |
+| `achievements` | 5 | 🔴 iki şüphem de ÇÜRÜDÜ — **AKLANDI** |
+
+## 🔴 İKİ ŞÜPHEM DE ÇÜRÜDÜ — ve ikisi de "ham sayı yanıltır"ın aynı kılığı
+
+**(a) "Mor yabancı bir aksan"** sandım. Kareye baktım: Başarımlar ekranının
+kahramanı mor bir halka, oysa oyunun geri kalanı camgöbeği/altın.
+**ÖLÇTÜM:** `brandPurple` **76 kullanım · ~25 dosya**, en yoğunu
+`LFAPlayView` (**13**) — yani oyunun **çekirdek oyun ekranında** yaşayan
+bir kanon rengi. Bir kareye bakıp "yabancı" demek, o rengin nerede
+yaşadığını ölçmeden verilmiş bir hükümdür.
+
+**(b) "`coinSOL` bir başarım çipinde ne arıyor"** dedim — bir para renginin
+para dışı bir şeyi boyaması gerçek bir anlam kaymasıdır.
+**ÖLÇTÜM:** para renkleri YALNIZ paralara bağlı, tek yerde:
+`MainTabView` → `case "BTC": .coinBTC`. Rapordaki `coinSOL` bir sızıntı
+değil, **aracın EN YAKIN kanon adını basmasının** sonucu — nitekim aynı
+araç zaten "ayırt edilemeyen aileler" diye 7 çift listeliyor
+(`brandAmber|coinBTC`, `brandCyan|statusOk` …).
+
+⇒ Dördü de **"işi gereği çok kademeli ekran"**. G1 tavanı bu ayrımı
+YAPAMAZ ve yapmaya çalışmaz; mandal onları SAYAR, yasaklamaz.
+
+**Mandal 5 → 4 sıkıldı** ve dört hüküm nöbetin İÇİNE yazıldı — yeniden
+açılmasın diye. **9/9 mutasyon · 314 nöbet kırmızısız.**
+
+## G-serisi — kapanış tablosu
+
+| eksen | durum |
+|---|---|
+| G1 renk ailesi sayısı | ✅ mandal 4, dört bayrak aklandı |
+| G2 kanon üyeliği | ✅ 0 ihlal |
+| G3 yabancı aksan | ✅ 0 |
+| G4 rengin ANLAMI | ✅ ölçüldü, aklandı (21.179) |
+| G5 tek birincil eylem | ✅ mandal + düzeltme (21.184) |
+| G6 kap dili | ✅ K1-K4 mandalları |
+| G7 tipografi | ✅ T1-T6 + rol dili (21.180-183) |
+| G8 ritim (boşluk) | ✅ 64 → 13 |
+| G9 kırpılma/örtme | ✅ Y1-Y3 + kare kanıtı |
+| G10 ekranlar arası süreklilik | ✅ rol dili + kasa (21.181-183) |
+| **+ yabancı cisim** | ✅ yeni eksen (21.185-186) |
+
 # 🟢 21.186 · "ÖLÇÜLEMEZ" DEDİĞİM ŞEYİ ÖLÇTÜM — VE İKİNCİ YABANCI CİSMİ BULDU
 
 ## Kendi cümlemi çürüttüm
