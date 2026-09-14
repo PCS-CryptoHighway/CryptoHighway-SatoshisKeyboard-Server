@@ -1,3 +1,83 @@
+## 2026-09-15 · "BİR AÇI OLARAK GÖR" — okuma yasasını buldum, ihlal bendeydi
+
+Haklısın ve kaynağı gösterdiğin için düzeltebildim. `continue-nifty-pnueli.md`
+içinde **OKUMA YASASI** yazıyor:
+
+> *"verdiği her detay bir ÖRNEKTİR, kapsamın kendisi değil … bu sınıftaki
+> yaklaşımı **OYUNUN HER YERİNE** uygularım. Kapsam parça değil
+> **TOPOLOJİDİR**. Bir promptu dar yorumlayıp geçiştirmek bu planın
+> ihlalidir."*
+
+**Ben o ihlali üst üste yaptım.** Her turda işaret ettiğin TEK yüzeyi
+düzelttim — equip slotu, ekipman kartı, footing butonu. Hepsi doğru
+düzeltmelerdi ve **hepsi yanlış okumaydı.**
+
+---
+
+## Bu sefer sınıfı ölçtüm
+
+    679 kap çizimi · 141 AYRI kart malzemesi · 175 kap çizen yüzey
+    kanonik kabuk bunların 15'inde — %9
+    160 yüzey KENDİ kabını kuruyor · 81'inde hiç hareket yok
+     22 TAM YAMA (hareketsiz + efektsiz + sessiz)
+
+### 🔴 Ve FOOTING'in suçu yokmuş
+
+FOOTING **kanonu kullanan 15 yüzeyden biriydi.** Yabancı görünmesinin sebebi
+yama olması değil, **kanonun varsayılanıydı:**
+
+| | dolgu | kullanım |
+|---|---|---|
+| `cardStyle` varsayılanı | opak **gri** | 14 |
+| oyunun fiilî kartı | şeffaf | **28** |
+
+Yani Sefer · Hunt · DayLedger · KeyNetwork · Footing — **eklediğimiz her yeni
+yüzey o griyi miras aldı.** Senin "bir sürü saçma sapan renk uyumsuzluğu"
+dediğin şey tek kart değil, **bizim eklediğimiz her şeydi.**
+
+> **Bir kanonu kimse benimsemiyorsa, kanon yanlıştır — görmezden
+> gelinmiyordur.**
+
+Malzemeyi ölçümle seçtim (28'e 14), **adlandırdım** (`Color.kartZemini`) ve
+kanonun varsayılanı yaptım. `LFAGame` kendi kabuğunu kurmayı bıraktı.
+**Ekipman ekranı artık tek malzeme — gri blok gitti** (`karne/probe/equip.png`).
+
+---
+
+## Vizyon: RDL bir SÖZLÜK değil, bir YERÇEKİMİ olmalı
+
+Bugün token'lar var ama **kullanmak isteğe bağlı** — ve %91 kullanmıyor.
+Vizyon aidiyeti **yapısal** kılmak:
+
+> **Bir yüzey, oyunun kabıyla doğar. Kendi kabını kuran yüzey, oyunun içinde
+> ama oyundan değildir.**
+
+Her yüzeyin dört borcu var:
+
+```
+① KAP       tek malzeme, adlandırılmış, kanondan
+② VARIŞ     ekrana GELİR, PAT diye belirmez
+③ DERİNLİK  tek malzeme — dört ayrı derinlik dili değil
+④ SONUÇ     ne değiştirdiğini SÖYLER; sonucu olmayan yüzey KURULAMAZ
+```
+
+**Yöntem senin planından:** *numune önce, kütüphane sonra.* Numune = LFA
+Equipment ve dördü de indi. Ölçekleme mandallı sırada, kör süpürge yok.
+
+**Tam belge:** `~/.claude/plans/vizyon-her-yuzey-oyuna-ait-dogar.md`
+
+---
+
+⚠ Bir hata yaptım ve geri aldım: yeni nöbeti `kap_dili_guard.py` adıyla yazıp
+**mevcut nöbeti ezdim.** `git checkout` ile geri yüklendi; yenisi doğru adla
+(`kap_zemini_guard`) duruyor — ve o ad tesadüf değil: eski nöbet kendi
+başlığında *"yarıçapı sayarım, DOLGU ve ZEMİN ölçülmez"* diye **kendi kör
+noktasını yazmış.** Yenisi tam o ayağı tutuyor.
+
+**321 nöbet yeşil · iOS `34a7c228` telefonda ve push edildi.**
+
+---
+
 ## 2026-09-15 · "GEÇİŞTİRDİN" — evet, ve kusur biçimde değildi
 
 Haklıydın. Renk, geometri, buton, hareket — **hepsi düzeltmeydi.** Sayfanın
