@@ -1,3 +1,73 @@
+## 2026-09-14 · "AUTHENTICITY DEDİĞİMDE NE ANLIYORSUN?" — CEVAP + KANIT
+
+**Anladığım:**
+
+    YAP          ekranı değiştir — aracı değil, nöbeti değil, defteri değil
+    KODLA        SwiftUI'ı yaz, gerçekten çizilsin
+    ÜRET         orada OLMAYAN bir şeyi var et; çıkarma değil EKLEME
+    AKTİFLEŞTİR  telefonda açtığında GÖRÜNSÜN
+    AUTHENTICITY ekran, iddia ettiği şey OLSUN
+
+**Ve haklısın — bu turda yaptığım authenticity değildi.**
+Yarıçap 21→9, punto 41→20, boşluk 64→13, harf aralığı 20→6, kalınlık 9→6,
+altı nöbet. **Hepsi ÇIKARMA.** Ekranı bugün açsan dünkünün neredeyse
+aynısını görürdün. **Hijyen zemindir, iş değildir.** Bunu bir kez zaten
+söylemiştin, ben yine alete dönmüşüm.
+
+---
+
+🔴 **VE İLK CÜMLEM DE YANLIŞTI.** `equip.png`e bakıp *"tek bir ekipman
+yok"* dedim. Ekipman kartı **katlamanın altındaymış.** İki tur önce kendi
+yazdığım kuralı (bir kareye bakıp hüküm verme) kendi elimle çiğnedim. Alt
+kareyi çektim.
+
+---
+
+## Gerçek kusur ikiymiş
+
+**① Yuvalar okunmuyordu.** Üçü de şöyle yazıyordu:
+`Primal Ancient Ultimate Master` — ve kırpılıyordu. Çünkü *"Primal
+Ancient"* kısmı **kademe** ve kademe **zaten çerçevenin kendisi** (rengi,
+motifi). Yani yuva, genişliğinin yarısını çerçevenin söylediğini tekrar
+etmeye harcayıp eşyanın kendi adını 7 puntoya indiriyordu.
+⇒ Artık: **çerçeve kademeyi söyler, yazı ADI söyler.**
+`Ultimate Master` · `APS Master` · `Prism Refractor` — okunuyor.
+
+**② Asıl kopukluk: aynı eşya iki ekranda iki farklı şey söylüyordu.**
+Sayfanın başlığı *"Earned gear. **Sharper chains.**"* diye söz veriyor ama
+hiçbir yerde ekipmanın ne yaptığı yazmıyordu. Veri **vardı** — ama **iki
+ayrı tabloda**, ve yuva **yanlış olanı** okuyordu:
+
+    eşya sayfası  : "Omegatsu phase multiplier 10 + 15 = ×25."
+    ekipman yuvası: (sessiz)
+
+Üstelik sessizliğin iki sebebi vardı ve ekranda **aynı** görünüyorlardı:
+*"bu parçanın gücü yok"* (doğru) ve *"bu parçayı tanımıyorum"* (kör).
+
+**ÜRETTİM:** tek kaynak, iki sunum — uzun cümle eşya sayfasında, yuvaya
+sığan kısa işaret yuvada, **ikisi de aynı sayıdan**. Yeni sayı
+uydurulmadı; LFA mekaniği donuk, bu yalnız bir okuma.
+
+**Ekranda:**
+
+| eşya | önce | şimdi |
+|---|---|---|
+| Ultimate Master | *sessiz* | **+11,070%** |
+| APS Master | 11,010 | **11,010 APS** |
+| Prism Refractor | *sessiz* | **×11,020** |
+
+**Üç eşya, üç güç.** Ekran ilk kez kendi sözünü tutuyor.
+
+---
+
+⚠ Ve kendi süpürgem (boşluk ölçeği) bambaşka bir aracın sınav çapasını
+çürütmüş — gözlenebilirlik kapısı yakaladı, bu turda altıncı kez.
+
+**Durum:** 316 nöbet yeşil · 21 mutasyon + 4 kontrol tam · **telefonda
+build 389 — aç ve LFA Equipment'a bak.**
+
+---
+
 ## 2026-09-14 · TEK BİR KAPATMA TUŞUNDA ÜÇ KUSUR
 
 Ayarlar'ın tepesindeki kartın (X) kapatma tuşuna baktım:

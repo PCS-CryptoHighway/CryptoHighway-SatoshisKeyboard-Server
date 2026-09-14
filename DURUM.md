@@ -857,6 +857,101 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🔴 21.193 · READER SORDU: "AUTHENTICITY DEDİĞİMDE NE ANLIYORSUN?"
+
+## Önce dürüst hesap — bu oturumda ne yaptım
+
+Yarıçap 21→9 · punto 41→20 · boşluk 64→13 · harf aralığı 20→6 · kalınlık
+9→6 · altı yeni nöbet.
+
+🔴 **BUNLARIN HEPSİ ÇIKARMA. Hiçbiri ÜRETİM değil.** Ekranı bugün açsan
+dünkünün neredeyse aynısını görürsün — sadece sayıları daha düzenli.
+**Yaptığım şey HİJYENDİ. Hijyen zemindir, iş değildir.**
+
+Reader bunu bir kez zaten söylemişti (*"olum uygulamayı yapsana istediğim
+gibi ne bekliyon"*); ben yine alete döndüm.
+
+## Anladığım komut
+
+    YAP          ekranı değiştir — aracı değil, nöbeti değil, defteri değil
+    KODLA        SwiftUI'ı yaz, gerçekten çizilsin
+    ÜRET         orada OLMAYAN bir şeyi var et; çıkarma değil EKLEME
+    AKTİFLEŞTİR  telefonda açtığında GÖRÜNSÜN
+    AUTHENTICITY ekran, iddia ettiği şey OLSUN
+
+## 🔴 VE İLK CÜMLEM YANLIŞTI — KENDİ HÜKMÜMÜ ÇİĞNEDİM
+
+`equip.png`e bakıp *"tek bir ekipman yok"* yazdım. **YANLIŞ.** Ekipman
+kartı katlamanın ALTINDA. İki tur önce yazdığım hükmü (21.187 — *"bir
+kareye bakıp hüküm vermek"*) kendi elimle çiğnedim. Alt kareyi çektim,
+düzelttim.
+
+## Gerçek kusur — iki kareyi BİRLİKTE okuyunca
+
+Üç ekipman yuvası şöyle görünüyordu:
+
+    Primal Ancient Ultimate Master   ← kırpık
+    Primal Ancient APS Master        ← kırpık
+    Primal Ancient Prism Refractor   ← kırpık
+
+`displayName` = `formatItemName` = **"Primal Ancient" + AD**. Yani slot,
+118pt'lik genişliğinin YARISINI **çerçevenin zaten söylediğini** tekrar
+etmeye harcıyor (`TierFrameView` rengi ve motifi kademeden alır), kalan
+yarıda 30 karakteri 7pt'ye indirip YİNE kırpıyordu.
+
+⇒ **İKİ KANAL, İKİ OLGU:** çerçeve → KADEME · yazı → EŞYANIN ADI.
+Şimdi okunuyor: `Ultimate Master` · `APS Master` · `Prism Refractor`.
+
+## 🔴 VE ASIL KOPUKLUK: AYNI EŞYA, İKİ EKRAN, İKİ CEVAP
+
+Sayfanın başlığı aynen şunu vaat ediyor: *"Earned gear. **Sharper
+chains.**"* Ama hiçbir yerde ekipmanın zinciri nasıl keskinleştirdiği
+yazmıyordu.
+
+Veri VARDI — ama **iki ayrı tabloda** ve slot **yanlış olanı** okuyordu:
+
+| tablo | kod | ne |
+|---|---|---|
+| `ItemBlueprint` | **5** | eski; `ULTIMATE_MASTER` burada "motora bağlı değil" işaretli |
+| `KunyeEtkiDali` | **8** | **SUNUCU AYNASI**, nöbetle (Y1) çivili; `PRISM_REFRACTOR` · `KEYBOARD` · `REFINE_MASTER` dahil |
+
+Eşya sayfası kanonik tabloyu okuyor, ekipman slotu eskisini. Sonuç:
+
+    eşya sayfası  : "Omegatsu phase multiplier 10 + 15 = ×25."
+    ekipman slotu : (sessiz)
+
+⚠ **Ve sessizliğin İKİ sebebi vardı, ekranda AYNI görünüyorlardı:**
+① *"bu parçanın gücü yok"* (dürüst) · ② *"bu parçayı tanımıyorum"* (kör).
+Oyuncu ikisini ayırt edemez.
+
+## Üretim: `KunyeEtkiDali.kisaIsaret(level:)`
+
+**TEK KAYNAK, İKİ SUNUM** — uzun cümle eşya sayfasında, yuvaya sığan kısa
+işaret slotta, **ikisi de aynı sayıdan**. Yeni sayı TÜRETİLMEDİ (LFA
+mekaniği DONUK — yalnız okuma). Nötr seviyede `nil`: ZeroLaw.
+
+**Ekranda ne değişti:**
+
+| eşya | önce | şimdi |
+|---|---|---|
+| Ultimate Master | *sessiz* | **+11,070%** |
+| APS Master | 11,010 | **11,010 APS** |
+| Prism Refractor | *sessiz* | **×11,020** |
+
+**Üç eşya, üç güç, hepsi sunucu aynasından.** Ekran artık kendi sözünü
+tutuyor.
+
+## ⚠ VE KENDİ SÜPÜRGEM BİR ÇAPAYI ÇÜRÜTMÜŞ
+
+`kunye_uc_blok_mutasyon` K4 kontrolü *"mutasyon uygulanamadı"* dedi:
+çapa `normalizeHeight(10)` arıyordu, kaynakta `(8)` vardı — çünkü **boşluk
+ölçeği süpürgem** (64→13) o satırı değiştirmişti.
+⇒ Bir tasarım süpürgesi, bambaşka bir aracın mutasyon çapasını çürütebilir.
+Gözlenebilirlik kapısı yakaladı (bu oturumda **altıncı** kez). Tazelendi →
+**21 mutasyon + 4 kontrol tam.**
+
+**316 nöbet kırmızısız · BUILD SUCCEEDED · kare kanıtı: `equip-alt.png`.**
+
 # 🔴 21.191 · BİR NÖBETİN GÖRMEDİĞİ — KANONDA OLMAYAN RENK
 
 ## Tek bir kapatma tuşu, ÜÇ kusur
