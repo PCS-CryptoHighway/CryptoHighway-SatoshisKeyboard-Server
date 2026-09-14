@@ -1,3 +1,42 @@
+## 2026-09-14 · "ÖLÇÜLEMEZ" DEDİĞİM ŞEYİ ÖLÇTÜM — İKİNCİSİ DE ÇIKTI
+
+Bir tur önce deftere şunu yazmıştım: *"oyunda başka 3B/stok görsel var mı
+ölçülmedi — görsel stil koddan sayılamaz, kare kare bakmak gerekir."*
+
+**Yanlıştı.** Koddan sayılamaz ama **pikselden sayılabilir** — üstelik
+gereken araç (görsel çözücü) depoda zaten duruyordu.
+⇒ **"Ölçülemez" bir sonuç değil, bir araç eksikliği itirafıdır.**
+
+**Nasıl ayırt ettim:** 3B bir render ile oyunun düz varlığı üç ölçüde
+ayrılır — renk sayısı (gradyan binlerce ton üretir), yumuşak gölge halkası,
+ve doygunluk.
+
+**84 görsel tarandı. Üç şüpheli çıktı, üçüne de baktım:**
+· **Bakım ekranının alet kutusu** — gradyanlı, parlak, 1272 ton. GERÇEK.
+  Söküldü, yerine oyunun kendi kabı + simgesi.
+· Bir cüzdan görseli — ağaçta duruyor ama hiçbir yerden çağrılmıyor.
+· Bir maden simgesi — **aklandı**: düz koyu bir glif; yüksek "yumuşak
+  kenar" oranı 3B gölge değil, oyunun **kendi nane parıltısıymış.**
+
+⚠ **Araç karar vermez, aday gösterir.** Eşik tek başına hüküm veremiyor.
+
+---
+
+🔴 **VE NÖBETİN ÜÇ KÖRLÜĞÜNÜ DE MUTASYON GÖSTERDİ:**
+
+1. **84 görselin 23'ünü hiç okuyamıyordu** (farklı bir kayıt biçimi).
+   Okunamayan görsel "temiz" sayılıyordu. Desteği yazdım → 84/84.
+2. **Kullanım taraması dardı** — bir görselin adı bir ifade içinde
+   kuruluyorsa göremiyordu; o yüzden mandal **sahte sıfır** gösteriyordu.
+   Sayı ürünün değil ARACIN hâliydi *(bu oturumda üçüncü kez)*.
+3. **Vakum kapısı "sıfır bulunmasın" diyordu** — mutasyon gösterdi ki
+   tarama daralınca nöbet kırmızı yanmıyor, **sessizce yeşil** kalıyor.
+   Yeni kural: *bir mandalın sıfırı, ancak sayım ayaktaysa iyi haberdir.*
+
+**Durum:** 314 nöbet yeşil · 5/5 mutasyon · telefonda build 389.
+
+---
+
 ## 2026-09-14 · AYARLAR'DAKİ HEDİYE KUTUSU BAŞKA BİR OYUNDAN GELMİŞTİ
 
 Ayarlar ekranının tepesindeki yükseltme kartında **parlak, üç boyutlu,

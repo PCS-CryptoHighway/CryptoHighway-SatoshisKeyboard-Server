@@ -857,6 +857,73 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.186 · "ÖLÇÜLEMEZ" DEDİĞİM ŞEYİ ÖLÇTÜM — VE İKİNCİ YABANCI CİSMİ BULDU
+
+## Kendi cümlemi çürüttüm
+
+Bir tur önce (21.185) deftere şunu yazmıştım:
+
+> *"oyunda başka 3B/stok görsel var mı ÖLÇÜLMEDİ — görsel stil kaynaktan
+> sayılamaz, kare kare bakmak gerekir."*
+
+**YANLIŞTI.** Kaynaktan sayılamaz ama **PİKSELDEN sayılabilir** — ve
+saf-Python PNG çözücü `kare_uyumu_guard`da zaten duruyordu.
+⇒ **"Ölçülemez" bir sonuç değil, bir ARAÇ EKSİKLİĞİ beyanıdır.**
+
+## İmza — üç ölçü
+
+| ölçü | 3B/stok render | oyunun düz varlığı |
+|---|---|---|
+| renk sayısı | binlerce ton (gradyan + spekular) | onlarca |
+| yarı saydam piksel | geniş gölge halkası | alfa 0 ya da 255 |
+| doygunluk | yüksek, geniş alan | koyu, kısıtlı |
+
+## Bulgu — ve GÖZLE verilen hüküm
+
+84 PNG tarandı. Üç güçlü şüpheli:
+
+| varlık | puan | hüküm |
+|---|---|---|
+| `equipment.png` (Bakım ekranı) | **5** (1272 ton · %19,5 yarı · %78 doygun) | 🔴 **GERÇEK** — gradyanlı, parlak stok alet kutusu. Söküldü. |
+| `ConnectWallet.png` | 4 | ağaçta duruyor ama **hiçbir yerden referans verilmiyor** |
+| `mineriftcolored.png` | 4 | ✅ **AKLANDI** — bakınca düz koyu bir glif; yüksek yarı-saydamlık bir 3B gölge DEĞİL, oyunun **kendi nane parıltısı** |
+
+⚠ **ARAÇ KARAR VERMEZ, ADAY GÖSTERİR.** Eşik tek başına hüküm veremez;
+üçüne de baktım ve biri aklandı.
+
+`Bakım` ekranı oyuncunun GÖRDÜĞÜ bir yüzeydir: kapı kapalıyken bile oyunun
+kendi sesiyle konuşmalıdır. `gift-box` turundaki AYNI reçete uygulandı —
+oyunun kabı (yarıçap 24) + tek glif + marka aksanı, `glifOlcekli` ile
+metin boyuna duyarlı.
+
+## Mandal: `stok_gorsel_guard` — 1 yasa + 3 vakum
+
+    S1  ekranda referans verilen ≥4 puanlı varlık ≤ 1
+    V1  okunan PNG ≥ 70
+    V2  çıpa (`gift-box.png`) puanı eşiği geçmeli
+    V3  referans taraması ≥ 4000 dize bulmalı
+
+🔴 **ÜÇ KÖRLÜĞÜ DE MUTASYON DOĞURDU:**
+1. **Paletli PNG okunamıyordu** — 84 varlığın **23'ü** `ct=3` diye
+   atlanıyordu. Okunamayan varlık "şüpheli değil" sayılır ve ölçüm
+   OLDUĞUNDAN TEMİZ görünür. Palet desteği yazıldı → 84/84.
+2. **Referans taraması dardı** — `Image("ad")` arıyordu ve
+   `Image(x ?? (k ? "mineriftcolored" : "minerift"))` biçimini GÖRMÜYORDU.
+   Mandal o körlük sayesinde **0** görünüyordu; sayı ürünün değil ARACIN
+   hâliydi *(bu oturumda üçüncü kez)*. Genişletildi → mandal dürüstçe **1**.
+3. **Vakum kapısı sıfır arıyordu** — mutasyon gösterdi ki tarama daralınca
+   nöbet kırmızı yanmıyor, **sessizce yeşil** kalıyor. ⇒ V3 doğdu:
+   *bir mandalın sıfırı, ancak sayım AYAKTAYSA iyi haberdir.*
+
+**5/5 mutasyon görüldü · kontrol yeşil · 314 nöbet kırmızısız.**
+
+## Kalan borç — adıyla
+
+· JPEG/PDF/SVG varlıklar taranmıyor; yalnız PNG.
+· Bir varlığın EKRANDA NE KADAR BÜYÜK göründüğü ölçülmüyor.
+· `ConnectWallet.png` ağaçta ama ölü; 21.137 silmeyi yasakladığı için
+  duruyor.
+
 # 🟢 21.185 · YABANCI CİSİM — 3B STOK GÖRSEL OYUNUN DÜNYASINDAN SÖKÜLDÜ
 
 ## Kusur — kayıtlı bir borçtu, ekranda duruyordu
