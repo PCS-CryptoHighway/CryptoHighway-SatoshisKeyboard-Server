@@ -910,12 +910,28 @@ yakaladı, bu oturumda **beşinci** kez.
 
 **13/13 mutasyon · 314 nöbet kırmızısız · BUILD SUCCEEDED.**
 
+## T7 — Inter'e ROL veremedim, ama KANAMAYI durdurdum
+
+Rol eşlemesi yapılamadı ve sebebi ölçüldü: **1289 kullanımın 1092'sinin
+(%85) rolü kaynaktan okunamıyor.** Rolü bilmeden süpürmek, bu oturumda
+270 satır silen kör kuralın aynısı olurdu.
+
+⇒ **T7 bir ÇÖZÜM DEĞİL, bir KANAMA DURDURUCUDUR:**
+`.inter(punto, ağırlık)` ikililerinin ayrı sayısı **≤ 54**.
+Alfabe KÜÇÜLEBİLİR, BÜYÜYEMEZ.
+
+    1289 kullanım · 54 ayrı imza · 240 dosya · kuyruk 16 imza (<5 kullanım)
+
+**14/14 mutasyon · 314 nöbet kırmızısız.**
+
 ## Kalan borç — adıyla
 
-· **Inter sesinin ROLLERİ hâlâ yönetilmiyor**: 1289 kullanım · 56 imza.
-  Rol eşlemesi için anahtar adları yetmiyor (%85 okunamıyor); bu ayrı bir
-  tur ve muhtemelen ekran ekran okumak ister.
+· **Inter sesinin ROLLERİ**: mandal koyuldu ama rol verilmedi. Ekran ekran
+  okumak ister — tahminle değil.
 · İkon çizgi kalınlığı (8 ağırlık) ölçeğe bağlı değil — ayrı eksen.
+· 853 EN dizesi hâlâ ALL-CAPS yazılı (kasa artık rolde, sadeleştirilebilir).
+· `ConnectWallet.png` ağaçta ama ölü (21.137 silmeyi yasaklıyor).
+· Değişen dosyaların çoğunun probe rotası YOK; kare kanıtı 12 ekranda.
 
 # 🟢 21.187 · G1 KAPANDI — DÖRT BAYRAK OKUNDU, DÖRDÜ DE AKLANDI
 
