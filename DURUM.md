@@ -857,6 +857,79 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🔴 21.191 · BİR NÖBETİN GÖRMEDİĞİ — KANONDA OLMAYAN RENK
+
+## Tek bir kapatma tuşu, ÜÇ kusur
+
+`UpgradeBadge`in kapatma tuşuna baktım (Ayarlar'ın tepesindeki kart):
+
+| kusur | ne |
+|---|---|
+| ham varlık | `Image("X")` bir PNG'ydi. Oyun her chrome glifini SF Symbol basıyor; tek yerde bitmap kullanmak o glifi ölçekten, ağırlıktan ve dinamik tipten KOPARIR. |
+| **kanon dışı renk** | `Color(hex: "35464E")` — ne `Color.swift`'te ne `KimlikRenkleri`'nde. Uydurulmuş bir slate. |
+| dokunma hedefi | 12pt glif + 4pt pay = **20pt**. Kapatma tuşu parmağın en çok ıskaladığı yerdir. |
+
+## 🔴 VE İKİNCİSİNİ HİÇBİR NÖBET GÖRMÜYORDU
+
+`kanon_hex_guard` iyi bir kapı ama **tek bir kusuru** arıyor: kanonda OLAN
+bir rengin ham kopyasını. Aradığı liste kanonun KENDİSİ olduğu için,
+**kanonda hiç olmayan bir renk gözüne hiç görünmüyor.**
+
+    ① kanon rengini HAM yazmak      → mandal 0   ✅
+    ② kanonda OLMAYAN renk UYDURMAK → KAPI YOK   🔴
+
+⚠ İkincisi daha ağırdır: birincisi bir KOPYADIR (renk hâlâ doğru),
+ikincisi paletin DIŞINA çıkmaktır. G2 (kanon üyeliği) **pikselde**
+ölçülüyordu (`kare_uyumu_guard`) ama **kaynakta** ölçülmüyordu.
+
+**ÖLÇÜM: 36 kanon hex'i · 72 ayrı kanon DIŞI hex · 101 kullanım.**
+
+## Mandal, süpürge DEĞİL
+
+`kanon_disi_hex_guard` (K1 + V1 + V2), taban **71**'de dondurulmuş.
+
+⚠ **71'in hepsi kusur DEĞİL:** bazıları meşru — atmosfer gradyanları
+(`DoctrineAtmosphere`), madalya metalleri (`C0C0C0` gümüş · `CD7F32`
+bronz), kademe çerçeveleri. Hangisinin kanona gireceği GÖRSEL bir karardır
+ve 100 sahayı kör dönüştürmek, bu oturumda 270 satır silen kuralın aynısı
+olurdu. Mandal alfabenin BÜYÜMESİNİ engeller; küçültmek serbesttir ve
+nöbet düşen sayıyı kendisi kilitler.
+
+## 🔴 VE MUTASYON NÖBETİMDE BİR ÇÖKME BULDU
+
+`K1` dalında ölü bir satır vardı:
+
+    yeni = [h for h in disari if h not in (taban_oku() and [])]
+
+`taban_oku()` 0 döndüğünde `0 and []` → `0` olur ve `h not in 0` bir
+**TypeError** atar. Yani kapı **tam kırıldığı AN** çöküyordu — hiçbir işe
+yaramayan bir satır, en kötü anı seçip nöbetin sesini kesiyordu.
+⇒ **Ölü kod zararsız değildir.** Söküldü. 4/4.
+
+## Hedef alanı mandalı kendi kazancını istedi
+
+Düzeltme `hedef_alani_guard`ı 21 → 20 düşürdü ve nöbet **"kazanç
+KİLİTLENMEDİ, taban AYNI COMMIT'te 20 yapılmalı"** diye kırmızı yandı.
+Taban gerekçesiyle kilitlendi.
+
+Ve hedef `PriceInfoSheet` **emsaliyle** 44pt'ye çıktı:
+*"görsel ölçü DEĞİŞMEDİ, yalnız dokunulabilir alan büyüdü"* — çember
+görünürde 28pt kalır.
+
+**316 nöbet kırmızısız · 4/4 mutasyon · BUILD SUCCEEDED · kare doğruladı.**
+
+## ⚠ VE BİR ŞEY YAPMADIM — SEBEBİYLE
+
+**Inter sesine ROL veremedim.** Fizibiliteyi ÖLÇTÜM: 1217 sahanın rolü
+metinden %61 okunabiliyor, %39'u okunamıyor. Üstelik sınıflandırıcımın
+kendisi hatalı — bir biçim dizesi (`%d` içeren) "değer" sayıldı, oysa rolü
+gövde. **%61 kapsam + hatalı sınıflandırıcı ile süpürge yapmak, bu
+oturumda 270 satır silen kör kuralın aynısı olurdu.**
+⇒ T7 mandalı (54 imza) duruyor: alfabe büyüyemez. Rol turu ekran ekran
+okumak ister.
+
+✅ `lineSpacing` de ölçüldü: 25 kullanım · 3 değer. **Temiz.**
+
 # 🔴 21.189 · HİÇ BAKMADIĞIM BEŞ EKRANI ÇEKTİM — BİRİNDE PARA TAŞIYORDU
 
 ## Önce kapsam: "kare doğruladı" derken neyi doğrulamışım?

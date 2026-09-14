@@ -1,3 +1,56 @@
+## 2026-09-14 · TEK BİR KAPATMA TUŞUNDA ÜÇ KUSUR
+
+Ayarlar'ın tepesindeki kartın (X) kapatma tuşuna baktım:
+
+· **Ham görsel** — bir PNG'ydi. Oyun bütün chrome simgelerini sistem
+  simgesiyle basıyor; tek yerde resim kullanmak o simgeyi ölçekten,
+  kalınlıktan ve **telefonun yazı boyu ayarından** koparır.
+· **Uydurma renk** — kodda elle yazılmış bir gri-mavi. Oyunun renk
+  listesinde böyle bir renk **yok**.
+· **Dokunma alanı 20 punto** — parmağın en çok ıskaladığı tuş.
+
+🔴 **VE UYDURMA RENGİ HİÇBİR NÖBET GÖRMÜYORDU.** Var olan kapı şunu
+arıyor: *"kanon rengini elle yazmış mısın?"* Aradığı liste kanonun
+kendisi olduğu için, **kanonda hiç olmayan bir renk gözüne hiç
+görünmüyor.**
+
+    ① kanon rengini elle yazmak      → bekçi var   ✅
+    ② kanonda OLMAYAN renk uydurmak  → bekçi YOK   🔴
+
+İkincisi daha ağır: birincisi bir kopya (renk hâlâ doğru), ikincisi
+paletin **dışına** çıkmak.
+
+**Ölçtüm: 36 kanon rengine karşı 72 uydurma renk, 101 kullanım.**
+
+**Ama süpürmedim.** 71'in hepsi kusur değil: bir kısmı meşru (atmosfer
+gradyanları, madalya metalleri — gümüş/bronz, kademe çerçeveleri).
+Hangisinin listeye gireceği görsel bir karar; 100 yeri körlemesine
+dönüştürmek bu oturumda 270 satır silen hatanın aynısı olurdu.
+**Baraj koydum: artamaz, azalabilir.**
+
+---
+
+🔴 **VE MUTASYON NÖBETİMDE BİR ÇÖKME BULDU.** Yazdığım kapının "alarm"
+dalında hiçbir işe yaramayan bir satır vardı — ve tam **alarm çaldığı an**
+programı çökertiyordu. Yani baraj kırıldığında nöbetin sesi kesiliyordu.
+⇒ **Ölü kod zararsız değildir: sessizce en kötü anı seçer.** Söküldü.
+
+✅ Düzeltme bir başka barajı da kendiliğinden düşürdü (dokunma alanı 21→20)
+ve nöbet *"kazancı aynı commit'te kilitle"* diye kırmızı yandı. Kilitledim.
+
+---
+
+⚠ **VE BİR ŞEYİ YAPMADIM — SEBEBİYLE:** oyunun ikinci yazı sesine (başlık
+ve gövde metinleri) rol veremedim. Yapılabilirliği ölçtüm: metinlerin
+%61'inin rolü okunabiliyor, %39'u okunamıyor — üstelik sınıflandırıcım
+hatalıydı. **%61 kapsam + hatalı sınıflandırıcı ile süpürmek, 270 satır
+silen körlüğün aynısı olurdu.** Baraj duruyor: alfabe büyüyemez. O tur
+ekran ekran okumak istiyor.
+
+**Durum:** 316 nöbet yeşil · 4/4 mutasyon · telefonda build 389.
+
+---
+
 ## 2026-09-14 · HİÇ BAKMADIĞIM 5 EKRANI ÇEKTİM — BİRİNDE PARAN TAŞIYORDU
 
 Bu oturumda her turda *"kare doğruladı"* dedim. Sonra kendime sordum:
