@@ -1,3 +1,30 @@
+## 2026-09-14 · AYARLAR'DAKİ HEDİYE KUTUSU BAŞKA BİR OYUNDAN GELMİŞTİ
+
+Ayarlar ekranının tepesindeki yükseltme kartında **parlak, üç boyutlu,
+mor-altın, gölgeli bir hediye kutusu** duruyordu. Stok bir emoji görseli.
+
+Oyun ise düz, koyu, mono. O kutu karede tek başına **başka bir uygulamadan
+kesilip yapıştırılmış** gibi duruyordu — senin *"o kadar kopuk ki görsel
+deneyim"* dediğin şeyin en çıplak hâli. Üstelik renkleri de yabancıydı:
+mor ve altın o kartın rengi değil.
+
+**Yerine oyunun kendi kabını ve kendi simgesini koydum:** düz bir kutu
+(köşe yuvarlaklığı oyunun ölçeğinden), ince bir aksan kenarı, tek bir
+hediye simgesi — rengi kuşandığın doktrinden geliyor.
+
+**Yan kazanç:** eskiden rengi taşımak için "aynı görseli siluet hâlinde
+üstüne bindir" diye bir numara vardı. Artık gereksiz, söküldü.
+
+⚠ Görseli **silmedim**, dosyada duruyor — yalnız ekrandan çıktı.
+
+**Kalan borç (adıyla):** oyunda **başka 3B/stok görsel var mı ölçmedim.**
+Görsel stil koddan sayılamıyor, kare kare bakmak gerekiyor — ayrı bir tur.
+
+**Durum:** 313 nöbet yeşil · telefonda build 389 · Ayarlar'ın hem tepesi
+hem dibi kareyle doğrulandı.
+
+---
+
 ## 2026-09-14 · BİR EKRANIN BİR TANE "ŞİMDİ BUNU YAP"I OLUR
 
 Yeni açı: bir ekranda **iki tane büyük dolu tuş** varsa oyuncu seçmek

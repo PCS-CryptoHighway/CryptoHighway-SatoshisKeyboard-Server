@@ -857,6 +857,57 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.185 · YABANCI CİSİM — 3B STOK GÖRSEL OYUNUN DÜNYASINDAN SÖKÜLDÜ
+
+## Kusur — kayıtlı bir borçtu, ekranda duruyordu
+
+`Ayarlar` ekranının en üstündeki yükseltme kartı bir `gift-box.png`
+basıyordu: **parlak, 3B render edilmiş, mor + altın, yumuşak gölgeli ve
+spekular ışıklı** bir stok emoji görseli.
+
+Oyun ise **düz, koyu, mono/piksel** bir dünya. `karne/probe/settings.png`
+karesinde o kutu tek başına **başka bir uygulamadan gelmiş gibi**
+duruyordu — Reader'ın *"o kadar kopuk ki görsel deneyim"* dediği şeyin en
+saf, en görünür örneği.
+
+⚠ Ve renkleri de yabancıydı: **mor + altın** bu yüzeyin kimlik rengi
+DEĞİL. Kart aksanı `worn?.accent ?? .brandCyan`.
+
+## Düzeltme — oyunun KENDİ kabı, KENDİ glifi
+
+    ZStack {
+        RoundedRectangle(cornerRadius: normalize(16))   ← K1 alfabesinde
+            .fill(aksan.opacity(0.10))
+        RoundedRectangle(cornerRadius: normalize(16))
+            .strokeBorder(aksan.opacity(0.35), lineWidth: 1)
+        Image(systemName: "gift.fill")
+            .font(.glifOlcekli(normalize(32), …))       ← metin boyuna duyarlı
+            .foregroundStyle(aksan)                      ← doktrinden gelir
+    }
+
+· yarıçap **16** — K1 ölçeğinde (2·4·6·8·12·16·24·32)
+· `glifOlcekli` — oyuncunun metin boyu ayarıyla ölçeklenir
+· aksan doktrinden doğal gelir ⇒ eski **"template silüeti üstüne bindir"**
+  numarası artık GEREKMİYOR ve söküldü
+
+⚠ **Görsel SİLİNMEDİ**, ağaçta duruyor (hüküm 21.137: silmek şu an yasak).
+Yalnız ekrandan çıkarıldı.
+
+## Kare kanıtı
+
+`karne/probe/settings.png` — kart artık ekranın geri kalanıyla aynı dilde:
+düz kap, ince aksan kenarı, tek glif.
+`karne/probe/settings-alt.png` — dip de temiz: *"Version 1.2 (389) · dev"*
+alt barın ÜSTÜNDE, kırpılma yok (G9 tutuyor).
+
+**313 nöbet kırmızısız · BUILD SUCCEEDED.**
+
+## Kalan borç — adıyla
+
+· Bu tek bir varlıktı. Oyunda **başka 3B/stok görsel var mı** ölçülmedi —
+  görsel stil kaynaktan sayılamıyor, kare kare bakmak gerekir. Ayrı tur.
+· `Image("X")` (kapatma tuşu) hâlâ ham bir varlık; SF Symbol'e çevrilebilir.
+
 # 🟢 21.184 · G5 — BİR EKRANIN BİR TANE "ŞİMDİ BUNU YAP"I OLUR
 
 ## Kusur
