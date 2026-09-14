@@ -857,6 +857,51 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.179 · G4 + G10 — İKİ AKLAMA, BİR GERÇEK DÜZELTME
+
+## G4 · rengin anlamı — ölçüldü
+
+Her token kaç ROLDE kullanılıyor (eylem zemini · metin rengi · kenar):
+
+| token | roller |
+|---|---|
+| `brandCyan` | DEĞER 79 · EYLEM 36 · KENAR 27 |
+| `brandGold` | DEĞER 58 · KENAR 15 · EYLEM 9 |
+| `brandAmber` | DEĞER 17 · KENAR 12 · EYLEM 5 |
+| `inkOnAccent` · `deepNavy` · `brandPurple` | daha küçük |
+
+🔴 **Yapısal gözlem:** oyunun **ayrılmış bir EYLEM rengi yok** — her aksan
+çift iş yapıyor. Ama biçim ayrımı zaten taşıyor: eylem DOLU ve 44pt, değer
+düz metin. Kareler bunu doğruluyor (CTA'lar tuş gibi okunuyor).
+⇒ 79 sahalık bir renk göçünü **bir sezgiye dayanarak yapmadım.**
+
+✅ **VE ALTIN YARISI ZATEN HÜKME BAĞLIYMIŞ:** `altin_yasasi_guard`
+**89 çapa · 270 isabet · 80 dosya** taşıyor; "satın alındı" sınıfında isabet
+YOK; kalan tek şüpheli bile **kayıtlı bir Reader kararı** taşıyor. Yani
+"altın 9 yerde eylem zemini" şüphem, var olan bir nöbetin zaten
+adjudike ettiği bir kümeymiş. **Aklama.**
+
+## G10 · ekranlar arası süreklilik — bir gerçek kusur
+
+`karne/probe/settings.png`: bölüm başlıkları **cümle düzeninde, 12pt
+regular, %60 soluk** basılıyordu (`General` · `Feedback` · `Visuals`) —
+yani **iOS Ayarlar dili**. Oyunun geri kalanı AYNI ROLÜ bambaşka basıyor:
+`COLLECTION` · `LINE DEPTH` · `YOUR FOOTINGS` · `EARN HXP` — büyük harf,
+mono, harf aralıklı bir **eyebrow**.
+
+**Aynı rol iki dilde konuşamaz.** `SettingsSectionTitle` oyunun diline
+çekildi; kare doğruladı (`karne/serit/ayar-baslik.png`).
+
+⚠ **VE BURADA DA BİR ŞÜPHEM ÇÜRÜDÜ:** başlıklar ham İngilizce sanmıştım
+(`"General"` diye yazılı). Ölçtüm: bileşen `LocalizedStringKey` kullanıyor
+ve **altı başlığın altısı da** `tr.lproj`da karşılığını taşıyor
+(`Account & Security` → `Hesap & Güvenlik`). **Kusur dilde değil
+STİLDEYDİ.**
+
+⚠ Büyük harfe `.textCase(.uppercase)` ile geçildi — SwiftUI bunu **yerele
+duyarlı** yapar. `.uppercased()` ile elle çevirmek Türkçe'de noktasız `I`
+üretirdi.
+
 # 🟢 21.178 · RİTİM DE UYGULANDI — ÜÇ EKSEN TAMAM
 
 **Reader: *"durma uygula"*.** Durmadım.
