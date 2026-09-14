@@ -857,6 +857,109 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🔴 21.182 · SÜPÜRGEM 270 SATIR SİLDİ — VE BUNU NÖBETLER YAKALADI
+
+## Önce kusur: aracın kendisi
+
+Rol dilini bütün oyuna yayarken süpürgem şunu yapıyordu:
+
+    Text(x)
+        .font(.system(size: normalize(10), weight: .black, design: .monospaced))
+        .foregroundStyle(Color.brandGold)     ← ARADAKİ SATIR
+        .tracking(1)
+    ⇓
+    Text(x)
+        .rdlYazi(.bolum)                      ← ARADAKİ SATIR YOK
+
+🔴 **270 `.foregroundStyle(...)` satırı silindi, 0 eklendi.** Yani 270 yerde
+rengin kendisi kayboldu.
+
+**Ve hiçbir şey bağırmadı:**
+· **Derleme YEŞİL** — `.foregroundStyle` isteğe bağlı bir modifier'dır.
+· **Kare "iyi" GÖRÜNDÜ** — dört ekrana baktım, renkler yerinde sandım;
+  çünkü elimde ÖNCESİ/SONRASI karşılaştırması değil, HAFIZAM vardı.
+· Kusuru gören tek şey **KOMŞU NÖBETLER** oldu: `altin_yasasi_guard` TINT
+  sayılarının düştüğünü, `ust_bar_okunabilirlik_guard` mono sayısının
+  7→3 indiğini söyledi.
+
+⇒ **Sessiz silme, bir süpürgenin en tehlikeli kusurudur.** "Hiçbir şey
+kırmızı yanmadı" ile "hiçbir şey bozulmadı" aynı cümle değildir.
+
+**Düzeltildi:** süpürge aradaki satırları geri koyuyor. Ölçüm:
+`silinen .foregroundStyle = 0 · eklenen = 0`.
+
+## İkinci kusur: kendi nöbetimin kapsamı
+
+`yazi_rolu_guard` "elle kurulan mono eyebrow: 6" diyordu. ÜÇ daraltma vardı:
+
+| daraltma | gizlediği saha |
+|---|---|
+| yalnız `monoOlcekli` arandı | **363** (ham `.system(design:.monospaced)` — DAHA YAYGIN yazılış) |
+| `.font` ile `.tracking` BİTİŞİK olmalı | **263** (arada `.foregroundStyle`) |
+| `Text(...)` TEK SATIRDA olmalı | **26** (koşullu/uzun ifade) |
+
+**"6" bir ölçüm değil, ARACIN KAPSAMININ yansımasıydı.** Gerçek büyüklük
+**385 saha · 127 dosya.** İlk süpürgem %20'siydi.
+
+⇒ Üç daraltmanın üçü de mutasyona bağlandı; çıpa artık bilerek HAM
+yazılışta ve arada modifier ile kurulu — kapsam daralırsa çıpa görünmez
+olur ve V3 kırmızı yanar.
+
+## Üçüncü: TÜRKÇE I — gerçek, görünür, oyuncuyu ilgilendiren kusur
+
+`String.uppercased()` **yerele duyarsızdır**: `i → I` (noktasız).
+
+    "Bildirimler".uppercased()  →  "BILDIRIMLER"   (doğrusu BİLDİRİMLER)
+    "Geçmiş"                    →  "GEÇMIŞ"        (doğrusu GEÇMİŞ)
+    "İstatistikler"             →  "İSTATISTIKLER" (doğrusu İSTATİSTİKLER)
+
+Ve `router.pageTitle` **`AppLocale.t(...)`den geliyor** — yani Türkçe
+cihazda oyunun HER ekranının üst başlığı yanlış yazılıyordu.
+
+⚠ **VE KUSUR BİR YERDE ZATEN BİLİNİYORDU:** `StreakTutorialSheet.swift`de
+şu yorum duruyordu — *"`.uppercased()` YOK: Swift 'i'yi 'I' yapar, 'İ'
+yapmaz"*. Tek yerde çözülmüş, hiç genelleştirilmemiş.
+⇒ **Hatırlamak bir mekanizma değildir.** Kural artık ROLDE:
+`.textCase(.uppercase)` yerele duyarlıdır.
+
+**Düzeltilen:** 15 saha süpürgede + `HeaderView` · `TopNavigatorBar` ·
+`DisclaimerModal` elle. 29 → **14**.
+
+⚠ **BİRİNE DOKUNULMADI VE SEBEBİ ÖLÇÜLDÜ:** `HeaderView`de `.uppercased()`
+bir **EŞLEŞME ANAHTARI** üretiyor (`ChainNesting.surface` ASCII tabloya
+vurur: `case "TERMINAL"`). Yerele duyarlı yapsaydım Türkçe'de
+"Terminal" → "TERMİNAL" olur ve zincir notasyonu DÜŞERDİ. Anahtar ile
+gösterilen metin AYRILDI. Aynısı `SideMenuView`de: orada uppercase hâli
+sözlük anahtarıdır ve kodda yazılı bir karardır — dokunulmadı.
+
+**Kalan 14 ölçüldü:** 13'ü ASCII sembol/para kodu ya da sunucudan gelen
+İngilizce ürün adı (Türkçe kuralından etkilenmez), 1'i o anahtar.
+
+## Dördüncü: mandal gevşetmesi değil KÖRLÜK KAPANIŞI
+
+`ham_kayit_ekranda_guard` 6 → 8 kırmızı yandı. Sebep:
+`Text(set.rawValue.uppercased())` ve `Text(line.rawValue.uppercased())`
+sahaları bu nöbetin `Text(<ifade>.rawValue)` desenine **takılmıyordu** —
+sondaki `.uppercased()` zinciri eşleşmeyi kırıyordu. İki ham kimlik
+ekranda **baştan beri** vardı ve sayıma girmiyordu.
+⇒ **Nüfus artmadı, GÖRÜNÜRLÜK arttı.** Mandal 8'e çekildi ve sebebi
+nöbetin içine yazıldı; 6'da tutmak var olan bir borcu "yok" saymak olurdu.
+
+## Sonuç
+
+    466 `.rdlYazi(` çağrısı · 135 dosya · elle kurulan mono eyebrow **0**
+    312 nöbet kırmızısız · 10/10 + 11/11 mutasyon · BUILD SUCCEEDED
+    kare: karne/serit/rol-dogru.png (orderhub · highwaypass · hunt ·
+          recordhall) — altın, sarı, camgöbeği hepsi YERİNDE
+
+## Kalan borç — adıyla
+
+· 853 EN dizesi hâlâ ALL-CAPS YAZILI; kasa artık rolde olduğuna göre
+  sadeleştirilebilir — ayrı tur.
+· Inter ailesi (başlık/CTA) rol dilinin dışında.
+· Değişen 127 dosyanın büyük kısmının probe rotası YOK; kare kanıtı
+  **8 ekranda** alındı.
+
 # 🟢 21.181 · ASIL KUSUR: İMZALAR ROLE KARŞILIK GELMİYORDU — 22 → 5
 
 ## Dört alfabe bitti, kopukluk bitmedi

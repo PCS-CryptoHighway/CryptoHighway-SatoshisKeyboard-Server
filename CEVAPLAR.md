@@ -1,3 +1,62 @@
+## 2026-09-14 · TÜRKÇE'DE OYUNUN HER EKRAN BAŞLIĞI YANLIŞ YAZILIYORMUŞ
+
+Bunu ararken bulmadım — rol dilini bütün oyuna yayarken çarptım.
+
+**Kusur:** kodda metni büyük harfe çeviren komut (`uppercased`) **dilden
+habersiz**. Türkçe'de `i` harfini `I` yapıyor, `İ` yapması gerekirken:
+
+    Bildirimler  →  BILDIRIMLER     olması gereken: BİLDİRİMLER
+    Geçmiş       →  GEÇMIŞ          olması gereken: GEÇMİŞ
+    İstatistikler→  İSTATISTIKLER   olması gereken: İSTATİSTİKLER
+
+Ve bu komut **sayfa başlığını** basıyordu. Yani Türkçe oynayan biri için
+oyunun üst şeridi baştan sona yanlış yazılıyordu. 29 yerde vardı; 15'i
+süpürgede, 3'ü elle düzeltildi → **14** kaldı ve o 14'ü tek tek okudum:
+13'ü BTC/USD gibi kod ya da sunucudan gelen İngilizce ürün adı (Türkçe
+kuralı onları etkilemiyor), 1'i bir arama anahtarı.
+
+⚠ **Birine kasten dokunmadım:** üst başlıktaki o komut aynı zamanda bir
+ARAMA ANAHTARI üretiyor. Dile duyarlı yapsaydım Türkçe'de "Terminal"
+"TERMİNAL" olurdu ve oyunun zincir göstergesi (`LFA(TERMINAL(MARKET))`)
+sessizce kaybolurdu. Anahtarı ve görüneni birbirinden ayırdım.
+
+⚠ **Ve kusur bir yerde ZATEN BİLİNİYORMUŞ.** Bir dosyada şu not duruyordu:
+*"uppercased YOK: Swift 'i'yi 'I' yapar, 'İ' yapmaz"*. Tek yerde
+çözülmüş, hiç genele yayılmamış. **Hatırlamak bir mekanizma değildir** —
+artık kural kodun kendisinde.
+
+---
+
+**ÜÇ KUSURU DA KENDİ ARACIMDA BULDUM, İKİSİNİ NÖBETLER SÖYLEDİ:**
+
+🔴 **Süpürgem 270 satır sildi.** Metin biçimini değiştirirken araya giren
+satırları (çoğu RENK ayarı) yutuyordu. **Derleme yeşil geçti. Kareye
+baktım, "iyi" sandım** — çünkü elimde önce/sonra karşılaştırması değil
+hafızam vardı. Kusuru gören tek şey komşu nöbetler oldu: "altın rengi
+sayısı düştü", "mono yazı sayısı 7'den 3'e indi". Düzelttim; ölçtüm:
+silinen 0.
+
+⇒ **"Hiçbir şey kırmızı yanmadı" ile "hiçbir şey bozulmadı" aynı cümle
+değil.**
+
+🔴 **Kendi nöbetim sadece %20'sini görüyormuş.** "Elle kurulan 6 yer var"
+diyordum. Üç daraltma yapmışım ve üçü birlikte **290 yeri gizliyormuş**.
+Gerçek sayı 385'ti. Artık üç daraltmanın üçü de sınavda.
+
+✅ **ARAMADIĞIM BİR KAZANÇ:** bu turdan sonra **383 yerde** yazı boyutu
+oyuncunun telefon ayarına saygı göstermeye başladı (eskiden sabitti).
+Bunu hedeflemedim — erişilebilirlik nöbeti ölçtü ve kendi barajını
+kilitledi.
+
+---
+
+**Durum:** 312 nöbet yeşil · 21 mutasyon · derleme başarılı · telefonda
+build 389 çalışıyor.
+**Sıradaki:** 853 metin hâlâ dosyada BÜYÜK HARFLE yazılı duruyor; kasa
+artık koda taşındığına göre onlar sadeleştirilebilir.
+
+---
+
 ## 2026-09-14 · ASIL KUSURU BULDUM — HARFLERİ SAYMAK YETMİYORMUŞ
 
 Dört alfabeyi küçülttüm (146 harf → 48). Ekran yine de tam oturmadı ve
