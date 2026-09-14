@@ -1,4 +1,4 @@
-# DURUM.md — save point (son güncelleme: 2026-09-12)
+# DURUM.md — save point (son güncelleme: 2026-09-14)
 
 > **Yeni oturum buradan devam eder.** Bu dosyayı oku, `AKTİF GÖREV`in
 > altındaki `SONRAKİ ADIM`ı al ve yürüt — soru sorma, plan yapma, başla.
@@ -29,6 +29,107 @@
 
 ---
 ---
+
+---
+
+## ⟶ SONRAKİ ADIM (2026-09-14 · 🎬 **HAREKET KATMANI ÖLÇÜLDÜ — ilk tören üretildi**)
+
+Reader üç mesajda üst üste yönü düzeltti ve sonuncusu netti:
+*"anatomik geometriden, tuşların yapısından, renginden, animasyonlardan,
+efectlerden, görsel deneyimden bahsetmek istemiştim... uyuşmuyorlar."*
+Ardından tek satır: **"Animasyonlar efektler"**.
+
+### 🔴 21.195 · ZAMANIN DA BİR ALFABESİ VAR — 46 SÜRE + 69 GECİKME, 6 TOKEN'A KARŞI
+
+    135 kanonik RDLMotion   ·   383 HAM withAnimation(.easeXxx)
+    ⇒ hareketin %74'ü tek hareket sistemini ATLIYOR
+
+    46 ayrı süre · 69 ayrı gecikme · 7 eğri · 16 yay yanıtı
+    LFAPlayView TEK BAŞINA 14 süre + 4 eğri · ItemDropPopup 12 süre
+    4+ tempo taşıyan dosya: 21
+
+Aynı sayının iki yazımı yan yana yaşıyordu — `0.3`/`0.30` · `0.4`/`0.40` ·
+`0.8`/`0.80` · `0.7`/`0.70` · `0.1`/`0.10`. **Kimsenin SEÇMEDİĞİNİN,
+yalnız YAZDIĞININ kanıtı.** 17 yerde tekilleşti → alfabe 46 → **41**.
+
+⚠ Ölçünün doğru sorusu "oyunda kaç süre var" değil: oyuncu 0,25 ile 0,28'i
+tek başına ayırt edemez, ama **AYNI EKRANDA** yan yana duran iki şeyin
+birlikte varmamasını hisseder. "Uyuşmuyorlar" zamanda tam olarak budur.
+
+### 🔴 21.196 · ÜSLUPSUZ BUTON APPLE'IN SESİYLE KONUŞUR — 483'ÜN 171'İ
+
+    168 LFAPressStyle (birincil) · 129 ScaleButtonStyle (ikincil)
+     15 PrimaryCTAStyle          · 171 ÇIPLAK (%35) → iOS'un gri solması
+
+Üslup verilmemiş buton nötr değildir, **başka bir oyunun butonudur.** Göz
+kandırılabilir, dokunuş kandırılamaz. ⚠ Ekipman ekranı merdiveni TERS
+uyguluyor (yuva ikincil, liste satırı birincil) — ayrı kalem.
+
+### 🔴 21.197 · OYUNUN KENDİ ANI SESSİZSE, EKRAN BİR FORMDUR
+
+Ekipman ekranı: **0 withAnimation · 0 transition · 0 RDLMotion.** Ve İKİZ
+kusuru, ölçülmüş hâliyle:
+
+| | ses | titreşim |
+|---|---|---|
+| `equipCryptoItem` | ✅ | ✅ |
+| **`equipItem` (LFA)** | ✅ | ❌ |
+| `unequipCryptoItem` | ✅ | ✅ |
+| **`unequipItem` (LFA)** | ❌ | ❌ |
+
+Oyunun **kalbi** üç duyuda sessizdi. `sfx_unequip` (fermuar) pakette ZATEN
+vardı, yalnız bu odaya bağlanmamıştı.
+
+### 🎬 ÜRETİLDİ — `bfa62fc3`, telefonda build 389
+
+**① `Components/Common/TorenVurusu.swift` — oyunun İLK çok-vuruşlu töreni.**
+Depoda 0 `PhaseAnimator` + 0 `KeyframeAnimator` vardı; 518 hareketin
+tamamı tek A→B geçişiydi ve "ikinci vuruş" 48 yerde `asyncAfter` ile ELLE
+kuruluyordu — ritim kodun değil ZAMANLAYICININ içindeydi (iki vuruş
+birbirini tanımıyor; **Reduce Motion kapısı `asyncAfter`ı GÖRMEZ**).
+Üç vuruş, üçü de ZATEN VAR OLAN harflerden:
+`ÇARPMA 0.08 (tapIn) → TUTUŞ 0.22 (reveal) → OTURUŞ 0.14 (state) = 0.44 ≈ arrive`.
+Tek atış · `repeatForever` yok · parçacık/blur yok → **durağan maliyet sıfır.**
+Reduce Motion kapısı ELDE kuruldu (keyframe `Animation` almaz): yol alan
+vuruş susar, RENK kalır — `honest(travel:)` ile aynı ayrım.
+
+**② `RDLMotion` — süre artık İKİ YERDE yaşamıyor.** Animasyonlar
+adlandırılmış sabitlerden türetiliyor; **hiçbir sayı değişmedi.**
+
+**③ `LFAViewModel`** — LFA kuşanma/çıkarma üç duyuya kavuştu + kuşanma damgası.
+⚠ Tören "yuvadaki eşya değişti"ye BAĞLANMADI: liste her `onAppear`da
+sunucudan gelir, o **VERİ VARIŞIDIR, OLAY DEĞİL.** Öyle bağlansaydı ekran
+her açılışta kutlardı — **her şey kutlanıyorsa hiçbir şey kutlanmıyordur.**
+
+**④ `LFAItemEquipSection`** — üç yuva soldan sağa oturuyor (0/35/70 ms),
+davranan yuva KENDİ kademe renginde tek tören oynuyor (marka rengi değil).
+
+### 🚪 KAPI — `tools/numbers/hareket_dili_guard.py` (nöbet 317)
+
+H1 ham hareket artmaz (mandal 383) · H2 zaman alfabesi büyümez (41) ·
+H3 elle ikinci vuruş artmaz (48) · H4 bir süre TEK yazımla yaşar (sıfır) ·
+H5 kuşanma/çıkarma ÜÇ DUYULUDUR (sıfır) · H6 tören kendi sayısını uydurmaz.
+Vakum: V1 tarama daralmaz (≥400 dosya) · V2 kanon sökülmez (≥120) ·
+V3 desen körleşmez (≥25 süre) — **bir vakum kapısı SIFIR değil TABAN olmalı.**
+
+⚠ **M4 ilk koşuda YEŞİL kaldı ve suç NÖBETTE DEĞİLDİ:** mutasyon sahte
+süreyi YORUM satırına yazıyordu, nöbet yorumları ayıklıyor
+([[feedback_yorum_kodu_taklit_eder]]). **Nöbet doğru davrandı, SINAV yanlış
+soruyordu.** Gerçek koda taşındı → 11/11.
+
+**11/11 mutasyon + 4 kontrol · 317 nöbet yeşil · BUILD SUCCEEDED ·
+cihazda `bfa62fc3` (build 389) · push `1f99f4f3..bfa62fc3`, yerel kalan 0.**
+
+### ⏭ SIRADA (ölçülmüş, adlandırılmış borçlar)
+
+1. **171 üslupsuz buton** — parmağın üç farklı cevap alması; merdiven TERS
+   uygulanan yerler dahil (ekipman yuvası ikincil, liste satırı birincil).
+2. **LFAPlayView 14 tempo · 4 eğri** — oyunun kalbi hâlâ kendi zamanını
+   uyduruyor; 383 ham çağrının en yoğun 31'i orada.
+3. **Ekipman ekranının tutmayan iki sözü:** ÇIPLAK ZİNCİR satırı (oyunun
+   tezi, %35 opaklıkta bir fısıltı) ve BOŞ STATS çizgisi.
+4. **Biçim grameri:** tek ekranda 6 kap geometrisi (sivri dikdörtgen r=0 ile
+   kapsül r=∞ neredeyse eşit sayıda), 3 tuş anatomisi, 4 derinlik malzemesi.
 
 ---
 

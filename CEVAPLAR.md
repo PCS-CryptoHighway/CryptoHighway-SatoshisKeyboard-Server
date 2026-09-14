@@ -1,3 +1,123 @@
+## 2026-09-14 · "ANİMASYONLAR EFEKTLER" — ÖLÇÜM + İLK ÜRETİM
+
+### Gördüğüm şey: **zamanın da bir alfabesi var ve bizimki 46 harfli.**
+
+Yarıçapta 21 harf vardı, puntoda 41 — onları küçülttük. **Zamana hiç
+bakmamıştım.** Baktım:
+
+    135  kanonik hareket (RDLMotion — oyunun TEK hareket sözlüğü)
+    383  HAM `withAnimation` (kendi süresini kendi yazan)
+    ⇒ hareketin **%74'ü** sistemi ATLIYOR. Yani bir hareket dilimiz var
+      ve oyunun dörtte üçü onu konuşmuyor.
+
+**46 ayrı süre · 69 ayrı gecikme · 7 ayrı eğri.**
+
+Oyuncu 0,25 saniye ile 0,28 saniyeyi tek başına ayırt edemez. Ama **yan
+yana duran iki şey farklı sürede varıyorsa, birlikte hareket etmediklerini
+hisseder.** Senin "uyuşmuyorlar" dediğin şey, zamanda tam olarak budur.
+
+En ağır yer **oyunun kalbi**: `LFAPlayView` tek başına **14 ayrı sürede ve
+4 ayrı eğride** hareket ediyor. Drop açılışı 12 sürede. 4'ten fazla tempo
+taşıyan 21 dosya var.
+
+### Ve kimsenin SEÇMEDİĞİNİN kanıtı
+
+Aynı sayı iki yazımla yan yana yaşıyordu:
+
+    0.3 ve 0.30  ·  0.4 ve 0.40  ·  0.8 ve 0.80  ·  0.7 ve 0.70  ·  0.1 ve 0.10
+
+Aynı süre. Farklı yazım. Bu bir tercih değil — **hiç kimse o sayıyı
+seçmemiş, sadece yazmış.** (17 yerde tekilleştirdim, alfabe 46 → 41.)
+
+### Oyunda **hiç tören yok**
+
+    0 adet PhaseAnimator   ·   0 adet KeyframeAnimator
+
+Oyunun **518 hareketinin tamamı tek bir A→B geçişi.** Bir şeyin iki vuruşu
+olması istendiğinde — çarp, tut, otur — bu **48 yerde zamanlayıcıyla elle**
+kuruluyor. Yani ritim kodun içinde değil, kronometrenin içinde: iki vuruş
+birbirini tanımıyor, hızlı tekrarda ilki ikinciyi söndürüyor ve **"Hareketi
+Azalt" ayarı o zamanlayıcıyı GÖRMÜYOR.**
+
+### Tuşlar: **483 butonun 171'i Apple'ın sesiyle konuşuyor**
+
+    168  birincil tık (LFAPressStyle)
+    129  ikincil onay (ScaleButtonStyle)
+     15  para CTA'sı
+    171  **ÜSLUPSUZ** → iOS'un kendi gri solması
+
+Üslup verilmemiş buton sessiz kalmaz; **başka bir oyunun butonu olur.**
+Parmak aynı oyunda üç ayrı cevap alıyor. Göz kandırılabilir, dokunuş
+kandırılamaz.
+
+---
+
+## Ve ekipman ekranında hiçbir şey VARMIYOR
+
+O ekranda **0 animasyon, 0 varış, 0 kanon hareketi** vardı. Daha kötüsü,
+**aynı jest iki odada iki farklı oyun gibi hissediliyordu:**
+
+| | ses | titreşim |
+|---|---|---|
+| CryptoMarket'te kuşan | ✅ | ✅ |
+| **LFA'da kuşan** | ✅ | ❌ |
+| CryptoMarket'te çıkar | ✅ | ✅ |
+| **LFA'da çıkar** | ❌ | ❌ |
+
+Oyunun **kalbi** olan ekran, üç duyunun üçünde de sessizdi. Kazandığın gücü
+söküyorsun ve oyun hiçbir şey söylemiyor. Fermuar sesi (`sfx_unequip`)
+**pakette zaten vardı** — sadece bu odaya bağlanmamış.
+
+---
+
+## ÜRETTİM — telefonda, build 389
+
+**① Oyunun ilk çok-vuruşlu töreni.** Üç vuruş, ve üçü de **zaten var olan**
+harflerden — yeni sayı uydurmadım:
+
+    ÇARPMA  0,08 sn   olayın kendisi, sert giriş
+    TUTUŞ   0,22 sn   gözün yakaladığı an
+    OTURUŞ  0,14 sn   sakinleşme
+    ─────────────────
+    toplam  0,44 sn   → tören UZUN değil, TEK jest
+
+Zamanlayıcı yok, sonsuz döngü yok, parçacık yok, blur yok. **Durağan
+maliyeti sıfır** — tetik gelmedikçe tek kare bile çizilmiyor.
+
+**② Ekipman ekranı artık yaşıyor.**
+- Üç yuva birlikte patlamıyor, **soldan sağa oturuyor** (0 → 35 → 70 ms).
+- Kuşandığın an, **o yuva kendi kademe renginde** tek tören oynuyor —
+  marka rengiyle değil: tören *neyin* olduğunu renkle de söylüyor.
+- Kuşanmada titreşim, çıkarmada ses + titreşim geldi.
+
+**⚠ Töreni "yuvadaki eşya değişti"ye BAĞLAMADIM.** Liste her açılışta
+sunucudan geliyor; o **veri varışıdır, olay değil.** Öyle bağlasaydım
+ekranı her açtığında kutlama görürdün — **her şey kutlanıyorsa hiçbir şey
+kutlanmıyordur.** Tören yalnız gerçek eylemde çalıyor.
+
+**③ Kapı:** `hareket_dili_guard` — ham hareket artamaz (383) · zaman
+alfabesi büyüyemez (41) · elle kurulan ikinci vuruş artamaz (48) · bir süre
+tek yazımla yaşar (sıfır) · kuşanma/çıkarma üç duyuludur (sıfır) · tören
+kendi sayısını uyduramaz (sıfır).
+
+⚠ Kendi sınavımın bir mutasyonu ilk koşuda yeşil kaldı ve **suç nöbette
+değildi**: sahte süreyi yorum satırına yazmışım, nöbet yorumları ayıklıyor.
+Nöbet doğru davrandı, **sınav yanlış soruyordu.** Düzelttim.
+
+**11/11 mutasyon + 4 kontrol · 317 nöbet yeşil · telefonda build 389.**
+
+---
+
+### Açık söylüyorum: bu bir BAŞLANGIÇ
+
+383 ham hareketin hepsi düzelmedi — **mandallandı**, yani büyüyemez.
+171 üslupsuz buton hâlâ Apple'ın sesiyle konuşuyor. LFAPlayView hâlâ 14
+tempolu. Bunlar sıradaki kalemler, ve artık **ölçülmüş** hâlde duruyorlar.
+
+**Aç ve LFA → Equipment'ta bir parça kuşan / çıkar.**
+
+---
+
 ## 2026-09-14 · "AUTHENTICITY DEDİĞİMDE NE ANLIYORSUN?" — CEVAP + KANIT
 
 **Anladığım:**
