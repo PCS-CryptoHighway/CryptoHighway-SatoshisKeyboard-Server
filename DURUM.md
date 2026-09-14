@@ -857,6 +857,66 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🔴 21.188 · ÖLÇEK BİR MÜHRÜN ÜSTÜNDEN GEÇTİ — NÖBET YAKALADI
+
+## Beşinci alfabe: AĞIRLIK
+
+Mono ses role bağlandıktan sonra geriye **Inter sesi** kaldı: 1289 kullanım
+· 56 imza · 240 dosya. Rol eşlemesi YAPILAMADI — sahaların **%85'inin**
+rolü kaynaktan okunamıyor. Kör süpürge yapmadım.
+
+Bunun yerine ölçülebilir olanı ölçtüm: **AĞIRLIK ALFABESİ.**
+
+## 🔴 T2'nin "9 ağırlık"ı KİRLİYDİ — iki ayrı kirlilik
+
+| kirlilik | ne |
+|---|---|
+| `weight: .recommended` (2) | **bir font ağırlığı DEĞİL** — şifre gücü API'sinin etiketi (`UpdatePasswordView` · `CreatePassword`) |
+| **357 İKON çizgi kalınlığı** | bir SF Symbol'ün `.light` olması meşru bir ÇİZGİ tercihidir; bir gövde metninin `.light` olması bir TİPOGRAFİ kararıdır |
+
+⚠ T4 bu ayrımı PUNTO için zaten yapıyordu (*"389'un 381'i ikon"*).
+**T2 ağırlık için YAPMIYORDU.** Aynı dosyada, aynı ders, yarısı eksik.
+
+**Temiz ölçüm:**
+
+    METİN : 1889 kullanım · 7 ağırlık — kuyruk yalnız 20 saha
+            (heavy 18 · light 2)
+    İKON  :  357 kullanım · 8 ağırlık — AYRI EKSEN, dokunulmadı
+
+Ölçek uygulandı: `heavy → black` ×18 · `light → regular` ×1.
+
+## 🔴 VE ÖLÇEK BİR MÜHRÜN ÜSTÜNDEN GEÇTİ
+
+`light → regular` süpürgesi `PnLInfoCard`ın açıklama satırına da dokundu.
+Ama o satır **MÜHÜRLÜ**: mikro-kart sözleşmesinin üçüncü maddesi
+*"açıklama · Inter · light"* (`mikro_kart_sozlesmesi_guard`).
+
+**Derleme yeşil geçti. Kare bir şey söylemedi. KOMŞU NÖBET yakaladı.**
+
+⇒ Geri alındı, satırın başına sebebi yazıldı, ve `light` ölçeğe **mühürlü
+bir harf** olarak girdi (taban 5 → **6**).
+
+**Bir ölçek bir mührün üstünden geçemez; geçerse bu bir sadeleştirme değil
+bir İPTALDİR.**
+
+## Ve T2'ye ÜYELİK eklendi
+
+T5'te öğrenilen ders ağırlığa taşındı: `black`i ölçekten çıkarıp `heavy`
+koymak SAYIYI değiştirmez (yine 6 harf) ama 283 kullanımlık `black` ölçek
+dışına düşer. Artık üyelik de kontrol ediliyor.
+
+⚠ Ve mutasyon çıpası ÇÜRÜDÜ (taban 5→6 oldu) — gözlenebilirlik kapısı
+yakaladı, bu oturumda **beşinci** kez.
+
+**13/13 mutasyon · 314 nöbet kırmızısız · BUILD SUCCEEDED.**
+
+## Kalan borç — adıyla
+
+· **Inter sesinin ROLLERİ hâlâ yönetilmiyor**: 1289 kullanım · 56 imza.
+  Rol eşlemesi için anahtar adları yetmiyor (%85 okunamıyor); bu ayrı bir
+  tur ve muhtemelen ekran ekran okumak ister.
+· İkon çizgi kalınlığı (8 ağırlık) ölçeğe bağlı değil — ayrı eksen.
+
 # 🟢 21.187 · G1 KAPANDI — DÖRT BAYRAK OKUNDU, DÖRDÜ DE AKLANDI
 
 Reader'ın ilk verdiği örnek RENKTİ. G-serisi oradan başlamıştı ve geriye

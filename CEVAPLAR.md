@@ -1,3 +1,45 @@
+## 2026-09-14 · BİR MÜHRÜN ÜSTÜNDEN GEÇTİM — NÖBET YAKALADI
+
+Beşinci alfabeyi ölçeğe çekiyordum: **yazının kalınlığı.**
+
+**Önce kör süpürge YAPMADIM.** Oyunun ikinci sesi (Inter — başlıklar,
+gövde, tuş yazıları) 1289 yerde ve 56 ayrı şekilde konuşuyor. Ama o
+şekillerin **%85'inin hangi rolü oynadığı koddan okunamıyor.** Rolü
+bilmeden süpürmek, geçen sefer 270 satır sildiğim hatanın aynısı olurdu.
+Bu yüzden yalnız ölçülebilir olanı ölçtüm.
+
+🔴 **VE ÖLÇÜMÜN KENDİSİ KİRLİ ÇIKTI.** "9 farklı kalınlık var" diyordum:
+· İçlerinden biri **font kalınlığı bile değilmiş** — şifre gücü göstergesi.
+· 357 tanesi **ikon çizgi kalınlığıydı**, yazı kalınlığı değil. Bir
+  simgenin ince olması ayrı bir karar, bir cümlenin ince olması ayrı.
+  (Aynı dosyadaki komşu yasa bu ayrımı **punto için zaten yapıyormuş** —
+  kalınlık için yapmıyormuş. Aynı ders, yarısı eksik.)
+
+Temiz ölçüm: **yazı kalınlığı 7, kuyruk sadece 20 yer.** Süpürdüm.
+
+---
+
+🔴 **AMA SÜPÜRGE BİR MÜHRÜN ÜSTÜNDEN GEÇTİ.**
+
+Bir kartın açıklama satırı **kasten** ince yazılıyordu — bu bir sözleşme
+maddesiydi, kayıtlıydı. Ölçek onu "kural dışı" sanıp değiştirdi.
+
+**Derleme yeşil geçti. Kare bir şey söylemedi. Komşu nöbet yakaladı.**
+
+Geri aldım, satırın başına sebebini yazdım, ve o inceyi **mühürlü bir harf
+olarak ölçeğe kattım.**
+
+⇒ **Bir ölçek bir mührün üstünden geçemez. Geçerse bu bir sadeleştirme
+değil bir iptaldir.**
+
+---
+
+**Durum:** 314 nöbet yeşil · 13/13 mutasyon · telefonda build 389.
+**Kalan borç (adıyla):** Inter sesinin rolleri hâlâ yönetilmiyor — 1289
+yer, 56 şekil. Onu ekran ekran okumak gerekecek, tahminle değil.
+
+---
+
 ## 2026-09-14 · RENGE GERİ DÖNDÜM — SENİN İLK VERDİĞİN ÖRNEK ORASIYDI
 
 G-serisi renkle başlamıştı ve geriye 4 işaretli ekran kalmıştı. Dördünü de
