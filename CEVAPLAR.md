@@ -1,3 +1,61 @@
+## 2026-09-14 · ASIL KUSURU BULDUM — HARFLERİ SAYMAK YETMİYORMUŞ
+
+Dört alfabeyi küçülttüm (146 harf → 48). Ekran yine de tam oturmadı ve
+sebebi bir sayı değildi:
+
+**Oyunun 5 gerçek yazı rolü var** — bölüm başlığı · satır başlığı/durum ·
+tuş yazısı · bir şeyin adı · vecize. Bu 5 rol ekranlarda **22 ayrı şekille**
+kuruluyordu. İki farklı rol aynı şekli paylaşıyor, bir rol dört şekle
+bölünüyordu.
+
+**Kusur "çok şekil olması" değil, şeklin ANLAMA karşılık gelmemesiydi.**
+Oyuncunun gözü "bu şekil şu demek" diye öğrenemiyor. 25 yıllık bir oyuncu
+bunu kelimeye dökmeden hisseder — senin *"baştan sonra kopuk"* dediğin tam
+buydu.
+
+**Ne yaptım:** artık kodda bir şekil değil bir ROL seçiliyor. 75 yerde,
+15 dosyada. 22 şekil → 5 rol.
+
+---
+
+**ÜÇ KEZ YANLIŞ SAYDIM, ÜÇÜNÜ DE KENDİM YAKALADIM:**
+
+1. "49 imza var" dedim — meğer kaynaktan sayılamıyormuş: büyük harf kararı
+   kodda değil **metin dosyalarında** yaşıyor (853 İngilizce metin zaten
+   BÜYÜK yazılı).
+2. "108 yer düzeltilecek" dedim — metinleri okuyunca 33'ü eyebrow bile
+   değilmiş, **başlık ve tuş yazısıydı**. Hepsini aynı kalıba sokmak gerçek
+   rolleri yok ederdi. 108 → 75.
+3. İki yeri yanlış eşledim (aynı rolün iki hâli iki ayrı kalıba düştü).
+   Sebep: **puntoya bakarak tahmin etmek.** Tahmin tutarlılık üretmiyor;
+   rolü adından okuyacak şekilde düzelttim.
+
+**İKİ ŞÜPHEM DE ÇÜRÜDÜ (iyi haber):** Türkçe ile İngilizce arasında büyük
+harf uyumu 853'te 851 — kırık iki tanesi `OK` → `Tamam`, yani doğru Türkçe.
+Ve elle yazılmış büyük harflerde noktasız-I hatası aradım (`ZINCIR`,
+`KILIT`, `GIRIŞ` gibi 40 yanlış biçim): **sıfır hata.**
+
+---
+
+**KARE BANA İKİNCİ BİR TUR AÇTIRDI.** Dört ekranı üst üste bindirdim:
+şekiller oturmuştu ama tek bir şey kalmıştı —
+
+    WHAT YOU GIVE UP   ↔   No mark yet.
+    OPEN THE WATCH     ↔   Go chain
+
+Aynı rol, iki ayrı kasada konuşuyor. Bunu derleme yakalayamaz, ancak göz
+görür. Büyük harfi de rolün parçası yaptım: artık `GO CHAIN` ve
+`NO MARK YET.`. Ama bir eşyanın ADI ve bir vecize büyütülmüyor — onlar
+cümledir, büyütmek onları bağırtır.
+
+**Durum:** 312 nöbet yeşil · 7/7 mutasyon · derleme başarılı.
+**Kalan borç (adıyla):** 853 metin hâlâ büyük harfle YAZILI duruyor; kasa
+artık rolde olduğuna göre metinler sadeleştirilebilir — sıradaki tur o.
+Ayrıca değişen 15 dosyanın 9'unun kare rotası yok, onları gözle
+doğrulayamadım.
+
+---
+
 ## 2026-09-14 · DÖRDÜNCÜ ALFABE KAPANDI — ARTIK OYUN TEK DİLLE KONUŞUYOR
 
 Dört tur önce şunu demiştin: *"baştan sonra kopuk bir deneyim veriyor"*.

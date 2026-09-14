@@ -857,6 +857,96 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.181 · ASIL KUSUR: İMZALAR ROLE KARŞILIK GELMİYORDU — 22 → 5
+
+## Dört alfabe bitti, kopukluk bitmedi
+
+Yarıçap 21→9 · punto 41→20 · boşluk 64→13 · harf aralığı 20→6. **146 → 48
+harf.** Ama ekran hâlâ tam oturmuyordu ve sebebi bir SAYI değildi:
+
+    ⚠ Oyunun 5 gerçek yazı ROLÜ var — bölüm başlığı · satır başlığı/durum ·
+      eylem etiketi · bir şeyin ADI · vecize.
+      Mono ailesinde bu 5 rol **22 ayrı imzayla** kuruluyordu.
+      İki farklı rol aynı şekli paylaşıyor, bir rol dört şekle bölünüyordu.
+
+**Kopukluk "çok imza" değil, imzanın role KARŞILIK GELMEMESİYDİ.** Oyuncunun
+gözü "bu şekil şu anlama gelir" diye öğrenemiyor.
+
+## RDLYazi — bir şekil değil, bir ROL seçilir
+
+| rol | ne | punto/aralık | KASA |
+|---|---|---|---|
+| `.bolum` | bölüm başlığı | mono 10 black · 1 | BÜYÜK |
+| `.satir` | satır başlığı / durum | mono 9 black · 1 | BÜYÜK |
+| `.eylem` | CTA etiketi | mono 10 black · 1.5 | BÜYÜK |
+| `.ad` | bir şeyin ADI | mono 10 black · 1 | dokunulmaz |
+| `.mantra` | vecize | mono 9 black · 1.5 | dokunulmaz |
+
+**75 saha · 15 dosya · 22 imza → 5 rol.**
+
+## 🔴 HAM SAYI ÜÇ KEZ YANILTTI — üçü de kareyle/metinle çürüdü
+
+1. **"49 eyebrow imzası"** — kaynaktan eyebrow sayılamıyormuş: büyük harf
+   kararı Swift'te değil `.strings` içinde yaşıyor (**853 EN değeri
+   ALL-CAPS**). Kaynak literaline bakan sayım 151'in yalnız 10'unu gördü.
+2. **"108 dönüştürülebilir saha"** — Inter ailesinin metinleri okundu:
+   `barter.sheet.title` · `clash.lobby.title` · `friends.gift.cta` ·
+   `lfa.drop.locked.banner`. Bunlar **BAŞLIK ve CTA**, eyebrow DEĞİL.
+   Mono'ya çevirmek gerçek rolleri yok ederdi. ⇒ 108 → **75**.
+3. **İki eşleme tutarsızlığı** — `whatRemains.state.taking` (10pt) `bolum`a,
+   `…state.taken` (9pt) `satir`a düşmüştü; `sigilAdi(...)` da ikiye
+   bölünmüştü. Sebep: **puntoya düşmek bir TAHMİNDİR ve tahmin tutarlılık
+   üretmez.** Rol adları önce okunacak şekilde düzeltildi
+   (51 adından okundu · 24 puntodan, karnede `[punto]` işaretli).
+
+## ✅ İKİ AKLAMA — şüphelendim, ölçtüm, çürüdü
+
+· **Kasa paritesi:** EN'de 853 ALL-CAPS değerin **851'i** TR'de de büyük.
+  Kırık iki tane ve ikisi de `OK` → `Tamam` — **doğru Türkçe, kusur değil.**
+· **Türkçe I tuzağı:** elle yazılmış büyük harflerde `İ` yerine `I` aradım
+  (`ZINCIR` · `KILIT` · `GIRIŞ` · `SEVIYE` … 40 yanlış biçim). **Sıfır
+  isabet.** ⚠ Kapsam sınırı: taranan 40 kelime biçimi; "hiç hata yok"
+  demiyorum, "bu 40'ın hiçbiri yok" diyorum.
+
+## Kare kanıtı — ve kareden doğan ikinci tur
+
+`karne/serit/rol-sonra.png` (hunt · dolap · recordhall · sefer): şekiller
+oturdu ama **tek bir tutarsızlık kaldı ve ancak KAREDE görüldü** —
+
+    WHAT YOU GIVE UP  ↔  No mark yet.        (aynı rol, iki kasa)
+    OPEN THE WATCH    ↔  Go chain
+
+⇒ Kasa da ROLÜN parçası yapıldı. `karne/serit/rol-kasa-sonra.png`:
+`GO CHAIN` · `NO MARK YET.` — kapandı.
+
+⚠ `.textCase(.uppercase)` ile, `.uppercased()` ile DEĞİL: birincisi yerele
+duyarlıdır (hüküm 21.179). `.ad` ve `.mantra` kasaya dokunmaz — bir ad ve
+bir vecize CÜMLEDİR; büyütmek onları bağırtır.
+
+## Mandal: `yazi_rolu_guard` — 4 yasa + 3 vakum
+
+    R1  rol silinmez (5'i de kaynakta)
+    R2  kasa role bağlıdır (.ad/.mantra dokunulmaz)
+    R3  `.uppercased()` geçmez — yerele duyarlı değil
+    R4  elle kurulan mono eyebrow ≤ 6 (81 idi)
+
+🔴 Mutasyonların **üçü NÖBETİ değil BİLEŞENİ** bozuyor (rol sil · `.ad`ı
+büyüt · `.uppercased()` koy) — R1/R2/R3'ün gerçekten kaynağı okuduğunu
+kanıtlar. Yoksa kendi sabitine bakan süsler olurlardı.
+**7/7 görüldü · kontrol yeşil · 312 nöbet kırmızısız.**
+
+## Kalan borç — adıyla
+
+· **Dizelerdeki hazır büyük harfler sökülmedi.** 853 EN değeri hâlâ
+  ALL-CAPS yazılı; `.uppercase` onlar için etkisiz. Kasa artık ROLDE
+  olduğuna göre dizeler cümle düzenine indirilebilir — **ayrı tur.**
+· Inter ailesi 27 saha (başlık/CTA) rol dilinin dışında.
+· Bitişik olmayan `.font`/`.tracking` sahaları taranmıyor.
+· Kare kanıtı **6 ekranda** alındı (hunt · dolap · recordhall · sefer ·
+  proving · dayledger). Değişen 15 dosyanın 9'u için probe rotası YOK —
+  tally · footing · whatremains · highwater · keynetwork · linedepth ·
+  barechain · sicil-detay · dojo. **Onlar kareyle doğrulanmadı.**
+
 # 🟢 21.180 · DÖRDÜNCÜ ALFABE — HARF ARALIĞI · 283 SAHA · 20 → 6
 
 ## Kusur neydi
