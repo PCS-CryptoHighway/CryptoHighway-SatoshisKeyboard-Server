@@ -1,3 +1,66 @@
+## 2026-09-15 · "GEÇİŞTİRDİN" — evet, ve kusur biçimde değildi
+
+Haklıydın. Renk, geometri, buton, hareket — **hepsi düzeltmeydi.** Sayfanın
+**ne olduğunu** değiştirmediler.
+
+### Kusur şuydu: sayfa kendi başlığındaki sözü tutmuyordu
+
+Başlık aynen şöyle diyor:
+
+> **"Loadout & Stats. Earned gear. SHARPER CHAINS."**
+
+Ama sayfa üç eşyayı **yalıtık birer sayıyla** gösterip zincire ne olduğunu
+**hiçbir yerde** söylemiyordu. Üstteki STATS bloğu da yardım etmiyor: SCORE ·
+COMBO · MR senin **geçmişini** anlatır, kuşandığın şeyin **geleceğe** ne
+yaptığını değil.
+
+**Yan yana üç sayı bir ENVANTERDİR.** Loadout ise *sonucu olan* bir
+yapılandırmadır — ve bu sayfa sonucunu hiç kurmuyordu.
+
+### Ürettim — ekipman kartının altında, kararın hemen yanında
+
+```
+WHAT PLAY LOADS
+TAP CEILING  ─────────  11,010
+OMEGATSU     ─────────  BARE
+FIRE STACK   ─────────  BARE
+Three dials your run starts with. Strip the slots and they fall back here.
+```
+
+**Yeni sayı uydurmadım.** Bu üç değer, PLAY'e bastığında **motorun yüklediği
+üç girdinin ta kendisi** — zinciri taramayla doğruladım:
+`LFAViewModel → LFAButton → configureEquipmentStats`. Bir özet değil, bir
+ayna değil; motorun kendi girdisi.
+
+**Çıplak hâli de gösteriyorum, çünkü tez bu:** bir ekipmanın değeri ancak
+yokluğuna karşı okunur. Ve karenin söylediği ilk gerçek şu — **üç Primal
+Ancient parça takılı ve iOS koşusunun üç kadranından yalnız biri doluyor.**
+Bunu gizleseydim sayfa yine bir form olurdu.
+
+**Kapsam iddia etmiyor:** sunucu sekiz dal taşıyor, iOS bu üçünü okuyor.
+Başlık o yüzden "WHAT PLAY LOADS" — bir **kaynak beyanı**, kapsam değil.
+
+### 🔴 Ve ilk kare kendi kusurumu gösterdi
+
+`FIRE STACK` cyan bir **"0"** bastı. Çıplaklık testim yalnız "yok mu"ydu;
+motor sıfır döndürünce şerit *"sıfırlık bir yığın taşıyorsun"* dedi.
+**Sıfır bir taşıma değil, taşımamanın adıdır.** Derleme yeşildi, nöbetler
+yeşildi, kod doğru görünüyordu — bunu **yalnız kare** gösterdi.
+
+### İddiam çürüdü (ve bu iyi)
+
+"Ultimate Master'ın sayısı sahte olabilir" diye şüphelendim. **Yanlıştı:**
+o tablo sunucu dalını yansıtıyor, iOS'un okuyup okumaması ayrı bir eksen.
+Ölçmeden yazmadım.
+
+**Kapı:** `tasinan_yuk_guard` — zincir ayakta mı · şerit motordan mı okuyor ·
+şerit takılı mı · çıplak sayıyla yazılmış mı · başlık kapsam iddia ediyor mu ·
+EN=TR=yedek. **7/7 mutasyon + 4 kontrol.**
+
+**320 nöbet yeşil · iOS `5798f404` telefonda ve push edildi.**
+
+---
+
 ## 2026-09-15 · BUTONLAR — ve "171" dediğim sayının 22 çıkması
 
 Sana bir önceki turda **"483 butonun 171'i üslupsuz"** demiştim. **O sayı
