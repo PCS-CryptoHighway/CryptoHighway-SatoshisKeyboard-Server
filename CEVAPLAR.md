@@ -1,3 +1,43 @@
+## 2026-09-14 · BİR EKRANIN BİR TANE "ŞİMDİ BUNU YAP"I OLUR
+
+Yeni açı: bir ekranda **iki tane büyük dolu tuş** varsa oyuncu seçmek
+zorunda kalır. Seçim bir maliyettir. Üç tane varsa ekran bağırır ve
+hiçbiri duyulmaz.
+
+**Taradım: 16 ekranda büyük dolu tuş var. 10'u tek, 4'ü iki+.**
+
+**Dördünü tek tek açtım — üçü aklandı:**
+· Biri aslında aynı tuşun iki hâliydi (`ödülü al` / `tamam`).
+· Biri farklı aşamalar: "kazandığını al" ile "bugünün işini yap" aynı şey
+  değil; hem o ekranda zaten bir birincil/ikincil kararı yazılıymış.
+· Biri kart içi satış tuşuydu, ekranın kendi kararı değil.
+
+**Biri gerçekti:** Günlük Dönüş ekranı, gün alınabilirken **altın "CLAIM"**
+ile **camgöbeği "CONTINUE"** tuşunu üst üste, ikisi de dolu basıyordu.
+
+**Düzelttim ama tuşu KALDIRMADIM** — kaldırmak bir çıkışı yok ederdi.
+İkincilleştirdim: ödül alınana kadar CONTINUE sadece kenarlık, dolu değil.
+Böylece ekran **sırayı söylüyor**: önce kazandığını al, sonra devam et.
+
+---
+
+🔴 **VE NÖBETİ YAZARKEN AYNI TUZAĞA ÜÇÜNCÜ KEZ DÜŞTÜM.**
+
+Aracım ekranları tararken 18 tuş yerine **sadece 2** buluyordu — ama
+"her şey temiz" diyordu. Sebep: arama kalıbım iç içe parantezde takılıyor.
+Bu kusurun aynısını iki tur önce başka bir dosyada çözmüştüm; desen bir
+kez düzeltilmekle ölmüyor.
+
+İki şey yaptım: kalıbı parantez sayarak düzelttim **ve nöbetin vakum
+kapısını "sıfır bulunmasın"dan "en az 12 bulunsun"a çevirdim**. Çünkü
+"hiç ihlal yok" ile "aramayı unuttum" aynı çıktıyı veriyordu.
+
+---
+
+**Durum:** 313 nöbet yeşil · 4/4 mutasyon · telefonda build 389.
+
+---
+
 ## 2026-09-14 · TÜRKÇE'DE OYUNUN HER EKRAN BAŞLIĞI YANLIŞ YAZILIYORMUŞ
 
 Bunu ararken bulmadım — rol dilini bütün oyuna yayarken çarptım.

@@ -857,6 +857,67 @@ yardımcısı) · `KanitTip` + `WitnessTip` (Dynamic Type sarmalayıcıları) ·
 | `TrueMindCard` | `.system(size: 10)` — TME gövde metni, ölçeksiz | `.inter(normalize(10))` |
 | `ForgotPasswordVerify` | `.system(size: normalize(14))` | `.inter(...)` |
 
+# 🟢 21.184 · G5 — BİR EKRANIN BİR TANE "ŞİMDİ BUNU YAP"I OLUR
+
+## Kusur
+
+Bir ekranda iki tane tam genişlikte DOLU tuş varsa oyuncu seçmek zorunda
+kalır ve **seçim bir maliyettir**. Üç tane varsa ekran bağırır ve hiçbiri
+duyulmaz.
+
+## Ölçüm — ve dört adayın dördü de OKUNDU
+
+    dolu + tam genişlik tuş taşıyan dosya : 16
+    ekran düzeyinde TEK birincil          : 10
+    ekran düzeyinde İKİ+ birincil         :  4
+
+🔴 **HAM SAYI YİNE YANILTTI — dördünü tek tek açtım:**
+
+| aday | gerçek | hüküm |
+|---|---|---|
+| `PassiveHarvestSheet` | `if sonuç { Done } else { Claim }` | **YANLIŞ ALARM** — aynı slotun iki hâli |
+| `DailyChallengeView` | `claim` (kazandığını al) + `takePosition` (bugünün işi) | **AKLANDI** — farklı aşamalar; dosyada zaten yazılı bir birincil/ikincil kararı var (`playSecondaryLink` düz metin) |
+| `LongShortSheet` | ikisi de KART içi satış CTA'sı | **AKLANDI** — ekranın birincili değil |
+| `DailyReturnSceneHost` | altın `CLAIM DAY N` + camgöbeği `CONTINUE`, **aynı VStack**, ikisi de tam genişlik DOLU | 🔴 **GERÇEK** |
+
+## Düzeltme — tuş KALDIRILMADI, İKİNCİLLEŞTİRİLDİ
+
+Gün tahsil edilebilirken `CONTINUE` artık kenarlıklı ve saydam; tahsil
+bitince (ya da tahsil edilecek bir şey yokken) yine dolu birincil olur.
+
+⚠ **Kaldırmak bir ÇIKIŞI yok ederdi** (tek tuş ESC kuralı).
+**İkincilleştirmek SIRAYI söyler:** önce kazandığını al, sonra devam et.
+
+## Mandal: `birincil_eylem_guard` — 2 yasa + 2 vakum
+
+    B1  aynı VStack gövdesinde en fazla 1 dolu birincil
+        ⚠ koşullu dallar (`if/else`) TEK slot sayılır
+    B2  `DailyReturnSceneHost`ta şartlı dolgu bayrağı korunur
+    V1  taranan tuş sayısı ≥ 12 (TABAN, sıfır DEĞİL)
+    V2  çıpa aynı yığında iki dolu birincil taşır
+
+🔴 **VE NÖBETİ YAZARKEN AYNI TUZAĞA ÜÇÜNCÜ KEZ DÜŞTÜM.** İlk hâli
+`VStack\([^)]*\)` yazıyordu ve `[^)]*` **iç parantezde duruyor**:
+
+    VStack(alignment: .leading, spacing: normalizeHeight(8)) {
+                                          ^^^^^^^^^^^^^^^^ burada biter
+
+Depodaki VStack'lerin çoğu bu biçimde; tarama **18 yerine 2** tuş buldu ve
+**exit 0** verdi. Aracın BAŞARISIZLIĞI başarısıyla aynı şekle sahipti.
+⇒ İki şey yapıldı: argüman parantez dengesiyle atlanıyor **ve V1 artık bir
+TABAN (12), sıfır değil** — çünkü "0 ihlal" kadar "daralmış tarama" da
+temiz görünür. Mutasyon tam bunu sınıyor.
+
+**4/4 mutasyon görüldü · kontrol yeşil · 313 nöbet kırmızısız.**
+
+## Kalan borç — adıyla
+
+· Bir tuşun EKRANIN birincili mi bir KART'ın CTA'sı mı olduğu kaynaktan
+  kesin ayrılamıyor; yasa bu yüzden "ekran başına" değil **aynı VStack
+  gövdesi** üstüne kurulu. `LongShortSheet` tam bu sınırda kaldı ve ELLE
+  okundu.
+· Renk/kontrast ölçülmüyor; yalnız DOLU/DOLGUSUZ ayrımı var.
+
 # 🔴 21.182 · SÜPÜRGEM 270 SATIR SİLDİ — VE BUNU NÖBETLER YAKALADI
 
 ## Önce kusur: aracın kendisi
