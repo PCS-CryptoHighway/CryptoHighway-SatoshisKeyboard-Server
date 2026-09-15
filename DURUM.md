@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-15 · 💳 **İKİ ORTAMLI SATIN ALMA DOĞRULAMASI — kod dalda, canlıda DEĞİL**)
+
+### 🔴 21.267 · ORTAM AYARDAN DEĞİL YÜKTEN ÖĞRENİLİR
+
+Oyun 16:48'de App Store'da; canlı `/health` akşam hâlâ `apple.env=sandbox` (21.266).
+Doğrulama tek ortamlıydı ⇒ mağazadan gelen her gerçek satın alma reddedilirdi;
+yalnız production'a çevirmek de TestFlight + Apple incelemesini kırardı.
+
+**İnen (dal `asc-gonderim-kapisi`):**
+- `apple.jws-verifier.ts § ikiOrtamla` — önce ayardaki ortam; imzası doğrulanmış yük
+  `INVALID_ENVIRONMENT` / `INVALID_APP_IDENTIFIER` ile reddedilirse öteki ortam. İmza
+  hatası öteki ortama GİTMEZ; iki retde hüküm yükün ortamını tutan doğrulayıcının.
+- ⚠ Bulgu (kütüphane kodu okundu): production doğrulayıcı bildirimde `appAppleId`yi
+  ortamdan ÖNCE sorar ⇒ production ayarında sandbox bildirimi KİMLİK hatasıyla düşer.
+  Yalnız `INVALID_ENVIRONMENT`e bakan bir çare TestFlight yenileme/iade bildirimlerini
+  sessizce kaybederdi.
+- `apple.adapter.ts § ikiOrtamdaGetir` — yalnız 404 öteki StoreKit ucuna; consumption
+  cevabı da.
+- `health.servise.ts` — `APPLE_APP_ID` artık her ayarda sorulur (öteki ortamın production
+  doğrulayıcısı onsuz kurulamaz); sandbox notu gerçeği söyler. `READER_RUNBOOK §4g` notu.
+
+**Kanıt:** nöbet `tests/store-provider/apple-iki-ortam.test.ts` (VAKUM + AYNA + 10 yasa)
++ `tests/app/apple-hazirlik.test.ts` → 29/29 · komşu 12 süit 121/121 · mutasyon
+`tools/nobet/apple_iki_ortam_mutasyon.py` → 11/11 kendi yasasında kırmızı, 3/3 kontrol
+yeşil, 3 dosyada sha256 birebir (`tools/nobet/apple-iki-ortam-mutasyon-karnesi.txt`).
+
+**SONRAKİ — PARK-PROD, Reader "yaz":**
+① `.env` `APPLE_IAP=production` + `pm2 restart --update-env` — kod deploy'u yok; incelemede
+   sürüm yok (ASC dökümü); tek bedel ② inene dek TestFlight alım/bildirimlerinin düşmesi.
+② `scripts/deploy.sh` — dal main'in 80 commit önünde (36 dosya; uygulama kodu: leaderboard
+   sahte-rakip kalkanı · gün defteri bildirimi · 3 seed/migrate satırı; migration YOK) + bu
+   iş. Kısmi deploy çitin içinde yok: kiraz toplama main'i daldan ayırır, birleştirmek
+   merge/rebase ister.
+Canlıya çıkınca ölçüm: ilk gerçek satın almanın teslimi (canlı günlük okuması ister).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 · 🔘 **BUTON GRAMERİ — ve "171" ölçümünün 22 çıkması**)
 
 ### 🔴 21.203 · DÜZELTMEYİ GÖRMEYEN ARAÇ, KUSURU GÖRMEYEN ARAÇLA AYNI KÖRDÜR

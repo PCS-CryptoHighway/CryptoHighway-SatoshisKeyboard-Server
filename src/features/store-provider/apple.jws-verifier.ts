@@ -15,6 +15,17 @@
  *   • Doğrulama eksikse gerçek kullanıcıların satın almaları yanlış işlenebilir (iOS client flow OK ama
  *     backend bağımsız bir doğrulama ihtiyacı var).
  *
+ * 🔴 İKİ ORTAM (2026-09-15 · hüküm 21.266–21.267) — bkz. `ikiOrtamla`:
+ *   Doğrulayıcı TEK ortamlıydı ve ortamı `APPLE_IAP` seçiyordu. Oyun
+ *   2026-09-15'te App Store'a çıktı; canlı ayar `sandbox`tı ⇒ mağazadan gelen
+ *   her GERÇEK satın almanın imzalı yükü `INVALID_ENVIRONMENT` ile reddedilir,
+ *   ürün verilmezdi. Ayarı `production`a çevirmek de tek başına çare değildi:
+ *   TestFlight'ın ve Apple incelemesinin satın almaları sandbox'tır ve aynı uca
+ *   gelir. Artık önce ayardaki ortam denenir; imzası DOĞRULANMIŞ bir yük ortamı
+ *   ya da ortama bağlı kimliği yüzünden reddedilirse ÖTEKİ ortamın doğrulayıcısı
+ *   dener. Sandbox yükü sandbox kalır: `environment` alanı imzalıdır ve
+ *   adaptörün `isTest` damgası onu okur (gelir raporları sandbox'ı saymaz).
+ *
  * Apple Root CA sertifikaları:
  *   secrets/apple-root-ca/AppleRootCA-G2.cer  (RSA root)
  *   secrets/apple-root-ca/AppleRootCA-G3.cer  (ECC root — StoreKit 2 için kullanılan)
@@ -29,6 +40,7 @@ import {
   JWSRenewalInfoDecodedPayload,
   ResponseBodyV2DecodedPayload,
   VerificationException,
+  VerificationStatus,
 } from '@apple/app-store-server-library';
 import logger from '../../core/config/logger';
 
@@ -78,8 +90,10 @@ function loadRootCertificates(): Buffer[] {
  * ([[feedback_vakum_basari]]: kontrolün şekli, kontrol ettiğini sandığın
  * şeyle aynı olmayabilir). O yarı da bu turda kapatıldı.
  *
- * ⚠ BUGÜN NO-OP: prod `APPLE_IAP=sandbox` ve değer DOLU (ölçüldü, salt-okur).
- * Bu kapı **açılış günü** için var — bayrak `production`a döndüğü an.
+ * ⚠ ARTIK NO-OP DEĞİL (2026-09-15): doğrulama iki ortamlı. Sandbox ayarında
+ * da App Store (production) satın almasını doğrulamak için production
+ * doğrulayıcısı KURULUR ve bu kapıdan geçer. Prod'da değer DOLU (2026-08-30
+ * salt-okur ölçümü).
  */
 function appAppleIdCoz(environment: Environment): number | undefined {
   const ham = process.env.APPLE_APP_ID;
@@ -115,14 +129,20 @@ function appAppleIdCoz(environment: Environment): number | undefined {
 }
 
 let verifierInstance: SignedDataVerifier | null = null;
+let otekiVerifierInstance: SignedDataVerifier | null = null;
 
-function getVerifier(): SignedDataVerifier {
-  if (verifierInstance) return verifierInstance;
+/** Ayardaki ortam — doğrulama ÖNCE burada denenir. */
+function birincilOrtam(): Environment {
+  return process.env.APPLE_IAP === 'sandbox' ? Environment.SANDBOX : Environment.PRODUCTION;
+}
 
+/** Öteki ortam — yalnız birincil yükü `OTEKI_ORTAMA_DUSEN` gerekçesiyle reddederse. */
+function otekiOrtam(): Environment {
+  return birincilOrtam() === Environment.SANDBOX ? Environment.PRODUCTION : Environment.SANDBOX;
+}
+
+function dogrulayiciKur(environment: Environment): SignedDataVerifier {
   const rootCerts = loadRootCertificates();
-  const environment =
-    process.env.APPLE_IAP === 'sandbox' ? Environment.SANDBOX : Environment.PRODUCTION;
-
   const appAppleId = appAppleIdCoz(environment);
 
   // ─── enableOnlineChecks = false — BİLİNÇLİ TAKAS, YAZIYA GEÇTİ (2026-08-23)
@@ -147,7 +167,7 @@ function getVerifier(): SignedDataVerifier {
   // ⚠ DEĞİŞTİRİLECEKSE: `true` yapmak tek satırlık bir iş DEĞİL — dış çağrı
   // hatası ödeme yolunu kesmesin diye zaman aşımı + geri düşme davranışı
   // birlikte tasarlanmalıdır. Nöbet: tests/store-provider/apple-jws-butunlugu.test.ts
-  verifierInstance = new SignedDataVerifier(
+  const verifier = new SignedDataVerifier(
     rootCerts,
     /* enableOnlineChecks */ false,
     environment,
@@ -159,7 +179,110 @@ function getVerifier(): SignedDataVerifier {
     `[apple-jws] Verifier hazır — env=${environment}, bundleId=${BUNDLE_ID}, appAppleId=${appAppleId ?? 'unset'}, rootCerts=${rootCerts.length}`,
   );
 
+  return verifier;
+}
+
+function getVerifier(): SignedDataVerifier {
+  if (verifierInstance) return verifierInstance;
+  verifierInstance = dogrulayiciKur(birincilOrtam());
   return verifierInstance;
+}
+
+function getOtekiVerifier(): SignedDataVerifier {
+  if (otekiVerifierInstance) return otekiVerifierInstance;
+  otekiVerifierInstance = dogrulayiciKur(otekiOrtam());
+  return otekiVerifierInstance;
+}
+
+/**
+ * 🔴 ÖTEKİ ORTAMA HANGİ RED DÜŞER — İKİ DURUM, İKİSİ DE İMZA DOĞRULANDIKTAN SONRA
+ *
+ * Apple kütüphanesi (`dist/jws_verification.js`) önce imza zincirini doğrular
+ * (`verifyJWT`), SONRA kimliğe, EN SON ortama bakar. Yani bu iki durum yalnız
+ * Apple'ın imzaladığı bir yük için fırlar:
+ *
+ *   • `INVALID_ENVIRONMENT` — yük öteki ortamın.
+ *   • `INVALID_APP_IDENTIFIER` — PRODUCTION doğrulayıcı bildirimde
+ *     `appAppleId`yi de sorar ve bu kontrol ortam kontrolünden ÖNCE gelir.
+ *     Apple belgesine göre sandbox bildiriminde o alan yok ⇒ production
+ *     ayarında sandbox BİLDİRİMİ ortam hatasıyla değil KİMLİK hatasıyla
+ *     reddedilir. Bu dal olmasaydı TestFlight aboneliklerinin yenileme ve iade
+ *     bildirimleri sessizce düşerdi. (Sıra kütüphane kodundan okundu — eminim;
+ *     alanın sandbox'ta olmadığı belgeye dayanıyor. Alan gelse de bu dal
+ *     zararsız: öteki doğrulayıcı `bundleId`yi aynen yeniden sorar.)
+ *
+ * İmza/sertifika/biçim hataları (`VERIFICATION_FAILURE` · `INVALID_CERTIFICATE`
+ * · `INVALID_CHAIN_LENGTH` · `FAILURE`) ortamdan BAĞIMSIZDIR: iki doğrulayıcı
+ * aynı kök sertifikalarla aynı hükmü verir. Onları öteki ortama göndermek
+ * yalnız sahte bir yükü iki kez denemek olurdu.
+ */
+const OTEKI_ORTAMA_DUSEN: ReadonlySet<VerificationStatus> = new Set<VerificationStatus>([
+  VerificationStatus.INVALID_ENVIRONMENT,
+  VerificationStatus.INVALID_APP_IDENTIFIER,
+]);
+
+function otekiOrtamaDuser(hata: unknown): hata is VerificationException {
+  return hata instanceof VerificationException && OTEKI_ORTAMA_DUSEN.has(hata.status);
+}
+
+/**
+ * Önce ayardaki ortamın doğrulayıcısı; yük `OTEKI_ORTAMA_DUSEN` gerekçesiyle
+ * reddedilirse öteki ortamınki.
+ *
+ * HÜKÜM, YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR. Öteki de "yanlış ortam"
+ * diyorsa yük birincilin ortamındadır ⇒ birincilin reddi GERÇEK sebeptir
+ * (örn. production bildiriminde bozuk `APPLE_APP_ID` → `INVALID_APP_IDENTIFIER`
+ * kalır, "yanlış ortam" diye maskelenmez — G-3'ün "hata sebebinden uzakta
+ * çıkmasın" kuralı). Öteki başka bir gerekçeyle reddediyorsa yük onun
+ * ortamındadır ⇒ onun reddi gerçektir.
+ */
+async function ikiOrtamla<T>(
+  tur: 'bildirim' | 'islem' | 'yenileme',
+  dogrula: (verifier: SignedDataVerifier) => Promise<T>,
+): Promise<T> {
+  try {
+    return await dogrula(getVerifier());
+  } catch (birincilHata) {
+    if (!otekiOrtamaDuser(birincilHata)) throw birincilHata;
+
+    let oteki: SignedDataVerifier;
+    try {
+      oteki = getOtekiVerifier();
+    } catch (kurulumHatasi) {
+      // Öteki ortamın doğrulayıcısı kurulamıyorsa (production için
+      // `APPLE_APP_ID` yok ya da bozuk) yükün hükmü birincilin reddidir —
+      // kurulum hatası yükle ilgili değildir. Ama SUSMAZ: bu hâlde öteki
+      // ortamdan gelen her satın alma düşer.
+      logger.error('[apple-jws] öteki ortamın doğrulayıcısı KURULAMADI — imzalı yük reddedildi', {
+        tur,
+        ayardakiOrtam: birincilOrtam(),
+        otekiOrtam: otekiOrtam(),
+        birincilDurum: birincilHata.status,
+        sebep: kurulumHatasi instanceof Error ? kurulumHatasi.message : String(kurulumHatasi),
+      });
+      throw birincilHata;
+    }
+
+    try {
+      const sonuc = await dogrula(oteki);
+      logger.info('[apple-jws] imzalı yük ÖTEKİ ortamda doğrulandı', {
+        tur,
+        ortam: otekiOrtam(),
+        birincilDurum: birincilHata.status,
+      });
+      return sonuc;
+    } catch (otekiHata) {
+      const yukBirincilin =
+        otekiHata instanceof VerificationException &&
+        otekiHata.status === VerificationStatus.INVALID_ENVIRONMENT;
+      logger.warn('[apple-jws] imzalı yük iki ortamda da reddedildi', {
+        tur,
+        birincilDurum: birincilHata.status,
+        otekiDurum: otekiHata instanceof VerificationException ? otekiHata.status : 'hata',
+      });
+      throw yukBirincilin ? birincilHata : otekiHata;
+    }
+  }
 }
 
 /**
@@ -169,7 +292,7 @@ function getVerifier(): SignedDataVerifier {
 export async function verifyAndDecodeNotification(
   signedPayload: string,
 ): Promise<ResponseBodyV2DecodedPayload> {
-  return getVerifier().verifyAndDecodeNotification(signedPayload);
+  return ikiOrtamla('bildirim', v => v.verifyAndDecodeNotification(signedPayload));
 }
 
 /**
@@ -180,7 +303,7 @@ export async function verifyAndDecodeNotification(
 export async function verifyAndDecodeTransaction(
   signedTransactionInfo: string,
 ): Promise<JWSTransactionDecodedPayload> {
-  return getVerifier().verifyAndDecodeTransaction(signedTransactionInfo);
+  return ikiOrtamla('islem', v => v.verifyAndDecodeTransaction(signedTransactionInfo));
 }
 
 /**
@@ -190,7 +313,7 @@ export async function verifyAndDecodeTransaction(
 export async function verifyAndDecodeRenewalInfo(
   signedRenewalInfo: string,
 ): Promise<JWSRenewalInfoDecodedPayload> {
-  return getVerifier().verifyAndDecodeRenewalInfo(signedRenewalInfo);
+  return ikiOrtamla('yenileme', v => v.verifyAndDecodeRenewalInfo(signedRenewalInfo));
 }
 
 export { VerificationException };

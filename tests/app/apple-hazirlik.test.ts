@@ -20,8 +20,11 @@
  *
  * ═══ ÇİVİLENEN SÖZLEŞME ══════════════════════════════════════════════════
  * 1. 🔴 Production'da `APPLE_APP_ID` eksikse bulgu ÜRETİLİR.
- * 2. 🔴 Sandbox'ta eksikliği bulgu DEĞİLDİR (Apple kütüphanesi istemiyor) —
- *    yanlış alarm, gerçek alarmı sağırlaştırır.
+ * 2. 🔴 Sandbox ayarında da eksikliği BULGUDUR (2026-09-15). Eskiden değildi:
+ *    sandbox'ta production doğrulayıcısı kurulmuyordu ve yanlış alarm gerçek
+ *    alarmı sağırlaştırırdı. Doğrulama iki ortamlı olunca sandbox ayarında
+ *    App Store satın almasını production doğrulayıcısı doğruluyor — o da
+ *    `APPLE_APP_ID` olmadan KURULAMAZ.
  * 3. 🔴 Kök sertifika yoksa bulgu üretilir (doğrulayıcı KURULAMAZ).
  * 4. Bulgu ADIYLA basılır: "issues" müdahale ettirmez, NEYİN eksik olduğu ettirir.
  * 5. Kontrol doğrulayıcıyı KURMAZ — sağlık ucu yan etki üretmez.
@@ -59,12 +62,20 @@ describe('Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir', (
     expect(r.eksikler).toContain('APPLE_APP_ID');
   });
 
-  it('🔴 SANDBOX + APPLE_APP_ID YOK → bulgu DEĞİL (yanlış alarm sağırlaştırır)', () => {
+  it('🔴 SANDBOX + APPLE_APP_ID YOK → bulgu ÜRETİLİR (iki ortamlı doğrulama, 2026-09-15)', () => {
+    // Eskiden bulgu DEĞİLDİ: sandbox ayarında production doğrulayıcısı hiç
+    // kurulmazdı ve TestFlight bu değeri istemiyordu. Oyun 2026-09-15'te
+    // mağazaya çıktı ve doğrulama iki ortamlı oldu: sandbox ayarında App Store
+    // satın almasını ÖTEKİ ortam (production) doğrular ve o doğrulayıcı
+    // `APPLE_APP_ID` olmadan KURULAMAZ. Eksiklik artık yanlış alarm değil,
+    // gerçek satın almaların düştüğü hâldir.
     process.env.APPLE_IAP = 'sandbox';
     delete process.env.APPLE_APP_ID;
     const r = checkAppleReadiness();
     expect(r.env).toBe('sandbox');
-    expect(r.eksikler ?? []).not.toContain('APPLE_APP_ID');
+    expect(r.ok).toBe(false);
+    expect(r.status).toBe('issues');
+    expect(r.eksikler).toContain('APPLE_APP_ID');
   });
 
   it('🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır', () => {

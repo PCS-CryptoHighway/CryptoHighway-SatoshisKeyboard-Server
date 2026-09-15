@@ -974,6 +974,23 @@ O satırı **aynen** yapıştır. Yorumlamana gerek yok.
 > Aşağısı tarihçedir; ADIM 2 bölümü yeni iş üretmez.
 
 ### 🔴 ADIM 1 — `APPLE_IAP` → production *(TEK KALAN İŞ)*
+
+> 🔴 **2026-09-15 · BU ADIM ATILMADI VE "TEK ADIM" İDDİASI EKSİKTİ (21.266–21.267).**
+> Oyun 16:48'de yayına çıktı; canlı `/health` akşam hâlâ `apple.env=sandbox`.
+> Doğrulama TEK ortamlıydı ⇒ yalnız production'a çevirmek TestFlight'ın ve Apple
+> incelemesinin (sandbox) satın almalarını ve bildirimlerini kırardı.
+> `asc-gonderim-kapisi` dalında doğrulama artık İKİ ORTAMLI
+> (`apple.jws-verifier.ts § ikiOrtamla` · `apple.adapter.ts § ikiOrtamdaGetir` ·
+> nöbet `tests/store-provider/apple-iki-ortam.test.ts` · mutasyon 11/11).
+>
+> **Yeni sıra — ikisi de canlı yazım, Reader'ın "yaz"ı:**
+> ① `APPLE_IAP=production` (`.env` yedeği + tek satır + `pm2 restart --update-env`,
+>    kod deploy'u YOK). Bugün incelemede sürüm yok; bedeli, ② inene dek
+>    TestFlight satın alma ve bildirimlerinin düşmesi.
+> ② `scripts/deploy.sh` — iki ortamlı kod canlıya çıkar. Bir sonraki sürüm
+>    incelemeye gitmeden ÖNCE şart.
+> Aşağıdaki "BANA NE SÖYLE" tarihçedir.
+
 Sunucu env'inde `APPLE_IAP=sandbox` bugün DOĞRU (TestFlight sandbox'tır).
 App Store'da yayınlandığı gün `production` olur, yoksa **gerçek satın
 almalar doğrulanamaz** — yani gelir yolu açılış günü kapalı kalır.

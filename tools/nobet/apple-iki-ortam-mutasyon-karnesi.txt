@@ -1,0 +1,63 @@
+═══ İKİ ORTAM NÖBETİ — MUTASYON KARNESİ ═══
+nöbetler: tests/store-provider/apple-iki-ortam.test.ts · tests/app/apple-hazirlik.test.ts  (izole DB: scripts/test-izole.sh)
+kaynak sha256 (ÖNCE): src/features/store-provider/apple.jws-verifier.ts=968b18a4183eef02
+kaynak sha256 (ÖNCE): src/features/store-provider/apple.adapter.ts=5017f275523cc535
+kaynak sha256 (ÖNCE): src/features/health/health.servise.ts=b3e29d7df911bcad
+M0 · YEŞİL — Tests:       29 passed, 29 total
+
+✅ M1 · öteki ortam HİÇ denenmez (tek ortamlı eski hâl)
+   beklenen 'YASA-1 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ › ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul e
+     ● İKİ ORTAM NÖBETİ › YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ › ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcı
+     ● İKİ ORTAM NÖBETİ › YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) › ayar production · sandbox işlemi → sandb
+     ● İKİ ORTAM NÖBETİ › YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER › sandbox bildirimi (appAppleId yok) birinc
+     ● İKİ ORTAM NÖBETİ › YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ › ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALI
+     ● İKİ ORTAM NÖBETİ › YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR › ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİ
+     ● İKİ ORTAM NÖBETİ › YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR › ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → tesli
+     ● İKİ ORTAM NÖBETİ › YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR › ayar production · production ucu 404 · sandbox ucu işlemi verir → te
+✅ M2 · KİMLİK hatası öteki ortama düşmez (sandbox bildirimi kaybolur)
+   beklenen 'YASA-3 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER › sandbox bildirimi (appAppleId yok) birinc
+✅ M3 · HER doğrulama hatası öteki ortama düşer (sahte imza iki kez denenir)
+   beklenen 'YASA-4 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ › sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+✅ M4 · KURULUM hatası da öteki ortama kaçar (yapılandırma 'bazen çalışır')
+   beklenen 'YASA-5 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ › sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+     ● İKİ ORTAM NÖBETİ › YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ › ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma
+✅ M5 · öteki kurulamazsa KURULUM hatası fırlar (yükün hükmü kaybolur)
+   beklenen 'YASA-6 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ › ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALI
+✅ M6 · hüküm DAİMA ötekinin (bozuk APPLE_APP_ID 'yanlış ortam' diye maskelenir)
+   beklenen 'YASA-7 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR › ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hata
+✅ M7 · hüküm DAİMA birincilin (ötekinin gerçek sebebi kaybolur)
+   beklenen 'YASA-7 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR › ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİ
+✅ M8 · 404'te öteki uca GİDİLMEZ (canlı satın alma 'bulunamadı')
+   beklenen 'YASA-8 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR › ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → tesli
+     ● İKİ ORTAM NÖBETİ › YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR › ayar production · production ucu 404 · sandbox ucu işlemi verir → te
+     ● İKİ ORTAM NÖBETİ › YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR › iki uçta da yok → "Transaction not found. (404)"; her uç BİR kez sor
+✅ M9 · HER hata öteki uca gider (anahtar sorunu gizlenir)
+   beklenen 'YASA-9 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-9 — 404 DIŞI HATA ÖTEKİ UCA GİTMEZ › ayar sandbox · 401 → öteki uca GİDİLMEZ (iki uçta aynı anahtar)
+     ● İKİ ORTAM NÖBETİ › YASA-9 — 404 DIŞI HATA ÖTEKİ UCA GİTMEZ › ayar sandbox · 403 → öteki uca GİDİLMEZ (iki uçta aynı anahtar)
+✅ M10 · consumption cevabı öteki uca GİTMEZ (iade sorusu cevapsız)
+   beklenen 'YASA-10 —' · hüküm=RED · doğru yasada=True
+     ● İKİ ORTAM NÖBETİ › YASA-10 — CONSUMPTION CEVABI DA 404'TE ÖTEKİ UCA GİDER › ayar sandbox · sandbox ucu 404 → production ucuna gönderilir, true döner
+✅ M11 · sağlık probu sandbox ayarında APPLE_APP_ID'ye BAKMAZ (eski hâl)
+   beklenen 'SANDBOX \+ APPLE_APP_ID YOK' · hüküm=RED · doğru yasada=True
+     ● Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir › 🔴 SANDBOX + APPLE_APP_ID YOK → bulgu ÜRETİLİR (iki ortamlı doğrulama, 2026-09-15)
+
+✅ K1 · doğrulayıcı günlük CÜMLESİ değişir (davranış aynı)
+   beklenen: YEŞİL kalır · hüküm=GREEN
+✅ K2 · adaptör günlük CÜMLESİ değişir (davranış aynı)
+   beklenen: YEŞİL kalır · hüküm=GREEN
+✅ K3 · sağlık notunun CÜMLESİ değişir ('APPLE_IAP production' kalır)
+   beklenen: YEŞİL kalır · hüküm=GREEN
+
+kaynak sha256 (SONRA): src/features/store-provider/apple.jws-verifier.ts=968b18a4183eef02 ✅ birebir
+kaynak sha256 (SONRA): src/features/store-provider/apple.adapter.ts=5017f275523cc535 ✅ birebir
+kaynak sha256 (SONRA): src/features/health/health.servise.ts=b3e29d7df911bcad ✅ birebir
+KARNE: ✅ TAM

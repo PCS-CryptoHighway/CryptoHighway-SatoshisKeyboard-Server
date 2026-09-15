@@ -333,8 +333,16 @@ export function checkAppleReadiness(): AppleDurum {
     );
     if (!certVar) eksikler.push('apple-root-ca (AppleRootCA-G3/G2 .cer)');
 
-    // 2) `APPLE_APP_ID` — YALNIZ production'da zorunlu (sandbox'ta Apple
-    //    kütüphanesi istemiyor). Sandbox'ta eksikliği bulgu DEĞİLDİR.
+    // 2) `APPLE_APP_ID` — production doğrulayıcısı onu ZORUNLU tutar.
+    //
+    // 🔴 ARTIK HER AYARDA SORULUR (2026-09-15 · iki ortamlı doğrulama, 21.267).
+    // Eskiden yalnız production ayarında soruluyordu ve sandbox'ta eksikliği
+    // bulgu değildi — sandbox ayarında production doğrulayıcısı hiç
+    // kurulmuyordu. Artık kuruluyor: sandbox ayarında App Store'dan gelen
+    // (production) satın almayı ÖTEKİ ortam olarak o doğruluyor
+    // (`apple.jws-verifier.ts § ikiOrtamla`). Oyun mağazada; bu değer eksikse
+    // ayar ne olursa olsun gerçek satın almalar düşer. Yanlış alarm değil,
+    // sessiz kaybın kendisi.
     //
     // 🔴 VARLIK YETMEZ, ŞEKİL DE DENETLENİR (G-3, 2026-08-30). Eski satır
     // yalnız `!process.env.APPLE_APP_ID` bakıyordu; **bozuk bir değer
@@ -343,8 +351,8 @@ export function checkAppleReadiness(): AppleDurum {
     // bildirimi `INVALID_APP_IDENTIFIER` ile reddettirir. Yani prob, kontrol
     // ettiğini sandığı şeyi kontrol etmiyordu ([[feedback_vakum_basari]]).
     const appleAppIdHam = (process.env.APPLE_APP_ID ?? '').trim();
-    if (!sandbox && !appleAppIdHam) eksikler.push('APPLE_APP_ID');
-    else if (!sandbox && !/^\d+$/.test(appleAppIdHam)) {
+    if (!appleAppIdHam) eksikler.push('APPLE_APP_ID');
+    else if (!/^\d+$/.test(appleAppIdHam)) {
       eksikler.push('APPLE_APP_ID (sayısal değil — NaN her bildirimi reddettirir)');
     }
 
@@ -360,13 +368,23 @@ export function checkAppleReadiness(): AppleDurum {
     // özetini degraded YAPMAZ (bugün bir kusur yok) ama "ok" diye de
     // OKUNMAZ. Gizlemek ile önceliklendirmek farklı şeylerdir — `season`ın
     // `planned` hâliyle birebir aynı sözleşme.
+    //
+    // ⚠ 2026-09-15 — oyun mağazada ve doğrulama iki ortamlı: sandbox ayarı
+    // gerçek satın almayı artık DÜŞÜRMEZ, yalnız her alımı bir Apple çağrısı
+    // uzatır (önce sandbox ucu 404, sonra production ucu). Hâl yine `sandbox`
+    // basılır, çünkü doğru ayar hâlâ production; `not` bunu söyler.
     const durum = eksikler.length ? ('issues' as const) : sandbox ? ('sandbox' as const) : ('ok' as const);
     return {
       ok: eksikler.length === 0,
       status: durum,
       env,
       ...(sandbox
-        ? { not: 'TestFlight yolu — App Store yayınında APPLE_IAP production olmalı' }
+        ? {
+            not:
+              'Ayar sandbox: App Store satın almaları önce sandbox ucunda aranır, 404 sonrası ' +
+              'production ucunda doğrulanır (her alımda +1 Apple çağrısı) — App Store yayınında ' +
+              'APPLE_IAP production olmalı',
+          }
         : {}),
       ...(eksikler.length ? { eksikler } : {}),
       ranAt: new Date().toISOString(),

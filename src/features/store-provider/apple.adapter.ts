@@ -19,6 +19,8 @@ export class AppleStoreAdapter implements IStoreAdapter {
   private readonly bundleId: string = 'com.pcs.cryptohighway';
   private readonly apiAxiosInstance: AxiosInstance;
   private readonly verifyAxiosInstance: AxiosInstance;
+  /** Öteki ortamın StoreKit ucu — yalnız ayardaki uç `404` dediğinde. Bkz. `ikiOrtamdaGetir`. */
+  private readonly otekiVerifyAxiosInstance: AxiosInstance;
 
   constructor() {
     this.issuerId = process.env.APPLE_ISSUER_ID!;
@@ -26,11 +28,12 @@ export class AppleStoreAdapter implements IStoreAdapter {
     this.keyPath = path.resolve(__dirname, `../../../secrets/AuthKey_${this.keyId}.p8`);
 
     const isSandbox = process.env.APPLE_IAP === 'sandbox';
-    
+
     // StoreKit V2 Base URL (Doğrusu 'inApps/v1' dir)
-    const verifyBaseUrl = isSandbox
-      ? 'https://api.storekit-sandbox.itunes.apple.com/inApps/v1'
-      : 'https://api.storekit.itunes.apple.com/inApps/v1';
+    const sandboxBaseUrl = 'https://api.storekit-sandbox.itunes.apple.com/inApps/v1';
+    const productionBaseUrl = 'https://api.storekit.itunes.apple.com/inApps/v1';
+    const verifyBaseUrl = isSandbox ? sandboxBaseUrl : productionBaseUrl;
+    const otekiVerifyBaseUrl = isSandbox ? productionBaseUrl : sandboxBaseUrl;
 
     logger.info(`Apple Store Adapter initialized in ${isSandbox ? 'SANDBOX' : 'PRODUCTION'} mode`);
 
@@ -40,6 +43,10 @@ export class AppleStoreAdapter implements IStoreAdapter {
 
     this.verifyAxiosInstance = axios.create({
       baseURL: verifyBaseUrl,
+    });
+
+    this.otekiVerifyAxiosInstance = axios.create({
+      baseURL: otekiVerifyBaseUrl,
     });
   }
 
@@ -97,11 +104,12 @@ export class AppleStoreAdapter implements IStoreAdapter {
     path: string,
     token: string,
     opts: { attempts: number; firstDelayMs: number; label: string; transactionId: string },
+    istemci: AxiosInstance = this.verifyAxiosInstance,
   ): Promise<any> {
     let lastError: any;
     for (let attempt = 1; attempt <= opts.attempts; attempt++) {
       try {
-        const res = await this.verifyAxiosInstance.get(path, {
+        const res = await istemci.get(path, {
           headers: { Authorization: `Bearer ${token}` },
         });
         if (attempt > 1) {
@@ -143,6 +151,48 @@ export class AppleStoreAdapter implements IStoreAdapter {
     return false;
   }
 
+  /**
+   * 🔴 İKİ ORTAM — İŞLEM HANGİ UÇTAYSA ORADAN ALINIR (2026-09-15 · 21.266–21.267)
+   *
+   * App Store Server API'nin sandbox ve production uçları AYRI; bir ortamın
+   * işlemi ötekinin ucunda `404` döner. Adaptör tek uca bakıyordu ve ucu
+   * `APPLE_IAP` seçiyordu. 2026-09-15'te oyun App Store'a çıktı, canlı ayar
+   * `sandbox`tı ⇒ mağazadan gelen her GERÇEK satın alma "bulunamadı" ile
+   * düşer, ürün verilmezdi. Ayarı `production`a çevirmek de tek başına çare
+   * değil: bu kez TestFlight'ın ve Apple incelemesinin (sandbox) satın
+   * almaları düşer.
+   *
+   * YALNIZ `404` öteki uca gider:
+   *   · 401/403 anahtar sorunudur ve iki uçta aynı anahtar kullanılır — öteki
+   *     uç aynı cevabı verir, yalnız sebep gizlenir;
+   *   · 5xx/ağ hatası geçicidir ve `getWithRetry` onu zaten tekrarlar — öteki
+   *     uca gitmek geçici bir arızayı "bulunamadı"ya çevirirdi.
+   *
+   * İşlemin ortamı imzalı yükte yazılıdır; doğrulayıcı da iki ortamlıdır
+   * (`apple.jws-verifier.ts § ikiOrtamla`) ve `isTest` damgası o alanı okur.
+   */
+  private async ikiOrtamdaGetir(
+    path: string,
+    token: string,
+    opts: { attempts: number; firstDelayMs: number; label: string; transactionId: string },
+  ): Promise<any> {
+    try {
+      return await this.getWithRetry(path, token, opts);
+    } catch (error: any) {
+      if (error?.response?.status !== 404) throw error;
+      logger.info('[apple-adapter] işlem ayardaki ortamda yok (404) — öteki ortamda aranıyor', {
+        label: opts.label,
+        transactionId: opts.transactionId,
+      });
+      return this.getWithRetry(
+        path,
+        token,
+        { ...opts, label: `${opts.label}·öteki-ortam` },
+        this.otekiVerifyAxiosInstance,
+      );
+    }
+  }
+
   async validatePurchase(transactionId: string): Promise<IValidationResult> {
     logger.debug('Validating Apple transaction', { transactionId });
 
@@ -161,7 +211,10 @@ export class AppleStoreAdapter implements IStoreAdapter {
       // Toplam bütçe bilerek dar: istemcinin isteği 15 sn'de düşüyor, tek
       // çağrı ~200-500 ms. Dört deneme + kısa bekleme en kötü ihtimalle
       // ~2.5 sn eder ve başarı olasılığını %37'den ~%85'e çıkarır.
-      const response = await this.getWithRetry(`/transactions/${transactionId}`, token, {
+      //
+      // İKİ ORTAM (2026-09-15): ayardaki uç `404` derse işlem öteki ortamın
+      // ucunda aranır — bkz. `ikiOrtamdaGetir`.
+      const response = await this.ikiOrtamdaGetir(`/transactions/${transactionId}`, token, {
         attempts: 4,
         firstDelayMs: 150,
         label: 'transactions',
@@ -251,26 +304,38 @@ export class AppleStoreAdapter implements IStoreAdapter {
    * ettin mi, söyle" diye sorar (iade kararına girdi olur; 12 saat pencere).
    * PUT /inApps/v1/transactions/consumption/{transactionId}. Başarı 202.
    * Non-fatal: false döner, webhook akışını asla düşürmez.
+   *
+   * İKİ ORTAM (2026-09-15): işlem ayardaki ortamın ucunda yoksa (`404`) cevap
+   * öteki ortamın ucuna gönderilir — gerekçe `ikiOrtamdaGetir`de.
    */
   async sendConsumptionInfo(
     transactionId: string,
     body: Record<string, unknown>,
   ): Promise<boolean> {
     const token = this.generateJWT('appstoreconnect-v1');
-    try {
-      await this.verifyAxiosInstance.put(`/transactions/consumption/${transactionId}`, body, {
-        headers: { Authorization: `Bearer ${token}` },
-      });
-      logger.info('apple.consumption.sent', { transactionId });
-      return true;
-    } catch (error: any) {
-      logger.warn('apple.consumption.failed', {
-        transactionId,
-        status: error?.response?.status,
-        data: error?.response?.data,
-      });
-      return false;
+    const uclar = [
+      { istemci: this.verifyAxiosInstance, uc: 'ayardaki' },
+      { istemci: this.otekiVerifyAxiosInstance, uc: 'öteki' },
+    ];
+    let sonHata: any;
+    for (const { istemci, uc } of uclar) {
+      try {
+        await istemci.put(`/transactions/consumption/${transactionId}`, body, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        logger.info('apple.consumption.sent', { transactionId, uc });
+        return true;
+      } catch (error: any) {
+        sonHata = error;
+        if (error?.response?.status !== 404) break;
+      }
     }
+    logger.warn('apple.consumption.failed', {
+      transactionId,
+      status: sonHata?.response?.status,
+      data: sonHata?.response?.data,
+    });
+    return false;
   }
 
   private generateJWT(audience: 'appstoreconnect-v1'): string {
