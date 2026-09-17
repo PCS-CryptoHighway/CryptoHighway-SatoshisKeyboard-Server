@@ -89,7 +89,7 @@ const COPY = {
     honest:
       'No real money. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is simulated.',
     honestMore: 'The full honest part →',
-    status: 'Now in App Store review.',
+    status: 'Live on the App Store — <a href="https://apps.apple.com/app/id6758083635">open the listing</a>.',
     links: [
       ['/privacy', 'Privacy Policy'],
       ['/terms', 'Terms of Use'],
@@ -135,7 +135,7 @@ const COPY = {
     honest:
       'Gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye simüle.',
     honestMore: 'Dürüst kısmın tamamı →',
-    status: 'Şu anda App Store incelemesinde.',
+    status: 'App Store\'da yayında — <a href="https://apps.apple.com/app/id6758083635">mağaza sayfası</a>.',
     links: [
       ['/privacy?lang=tr', 'Gizlilik Politikası'],
       ['/terms?lang=tr', 'Kullanım Şartları'],

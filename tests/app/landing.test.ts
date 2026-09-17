@@ -50,9 +50,13 @@ describe('landing — kök sayfa', () => {
     expect(res.text).toContain("rel=\"icon\"");
   });
 
-  it('dürüstlük şeridi: no real money + App Store review durumu', async () => {
+  // 🔴 2026-09-17: oyun 2026-09-15'te App Store'a çıktı; "incelemede" cümlesi
+  // bayatladı ve sayfadaki her paylaşım bağlantısı oraya iniyordu. İddia
+  // yayın durumuna çevrildi (21.269).
+  it('dürüstlük şeridi: no real money + App Store yayın durumu', async () => {
     const res = await request(app).get('/');
     expect(res.text).toContain('No real money');
-    expect(res.text).toContain('App Store review');
+    expect(res.text).toContain('Live on the App Store');
+    expect(res.text).toContain('apps.apple.com/app/id6758083635');
   });
 });

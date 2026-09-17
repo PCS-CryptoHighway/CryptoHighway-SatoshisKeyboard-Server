@@ -207,7 +207,7 @@ const FOUNDERS = {
     notHead: 'WHAT IT IS NOT',
     not: [
       'Not a payment. Nothing is charged, now or later, for a founder seat.',
-      'Not a promise of a date. The app is in App Store review; when the gates open you will hear it by email.',
+      'Not a promise of a date. The app is live on the App Store; leaving an address still counts your seat.',
       'Not a rank. Founders start with gear, not with a place on the board — the board is still raw taps.',
     ],
     ctaNote: 'Leave an address. That is the whole commitment.',
@@ -234,7 +234,7 @@ const FOUNDERS = {
     notHead: 'BU NE DEĞİL',
     not: [
       'Ödeme değil. Kurucu koltuğu için ne şimdi ne sonra bir ücret alınıyor.',
-      'Tarih vaadi değil. Uygulama App Store incelemesinde; kapılar açıldığında e-postayla duyacaksın.',
+      'Tarih vaadi değil. Uygulama App Store\'da yayında; adres bırakmak koltuğunu yine de sayar.',
       'Sıralama değil. Kurucular teçhizatla başlar, tahtada bir yerle değil — tahta hâlâ çiğ dokunuş.',
     ],
     ctaNote: 'Bir adres bırak. Taahhüdün tamamı bu.',
