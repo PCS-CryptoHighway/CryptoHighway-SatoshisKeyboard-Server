@@ -1,0 +1,14 @@
+GÜNLÜK SKOR KARNESİ — MUTASYON KARNESİ (2026-09-17 · hüküm 21.274)
+Hedef: tools/prod-yaz/gunluk-karne.js · Süit: tests/ops/gunluk-karne.test.ts
+Her mutasyon karnenin BİR yasasını bozar ve kendi testini kırmalıdır.
+
+✅ M1 · payda yoksa '%0' yaz (ölçülemeyeni sayı gibi göster) [YASA-1] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ M2 · eşik altında da oranı bas (n=3'ten hüküm çıkar) [YASA-1 · eşik] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ M3 · her sayaç sıfırken ARIZA deme (boş sonucu cevap say) [YASA-2] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ M4 · hediye aboneleri ödeyenden düşme (hediyeyi gelir say) [YASA-3] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ M5 · sayıyı kaynaksız bas (iddiayı ölçüm gibi göster) [KAYNAK] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m17 passed[39m[22m, 19 total
+✅ M6 · payda kirliliği tavanı aşılınca sus [KİRLİLİK] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ M7 · kolondan sonra doğan canlılıksız satırı tarih artığı say [KIRIK YAZMA YOLU] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ M8 · bilinmeyen sayıyı 0 gibi göster [YASA-1 · YOK] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m18 passed[39m[22m, 19 total
+✅ KONTROL · yalnız yorum değişir (hiçbir yasa bozulmaz) → YEŞİL · [1mTests:       [22m[1m[32m19 passed[39m[22m, 19 total
+KARNE: 8/8 mutasyon kendi yasasını kırdı · kontrol ✅
