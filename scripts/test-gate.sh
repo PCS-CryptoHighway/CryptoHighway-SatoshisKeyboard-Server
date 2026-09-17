@@ -192,8 +192,27 @@ if grep -a -q -E "Abort trap|FATAL ERROR|Reached heap limit|Segmentation fault|B
     echo "   ⚠ jest özet satırı VAR → testler koşmuş, süreç TEST SONRASI (raporlayıcı/çıkış) öldü:"
     grep -a -E "^(Test Suites|Tests):" "$KANIT_DIR/jest.log"
   fi
-  IPS=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/node-*.ips 2>/dev/null | head -1)
-  if [ -n "$IPS" ]; then cp -f "$IPS" "$KANIT_DIR/" 2>/dev/null && echo "   çökme raporu kopyalandı: $KANIT_DIR/$(basename "$IPS")"; fi
+  # 🔴 ÇÖKME RAPORU BİR YARIŞTIR (2026-09-17 · hüküm 21.292).
+  #   macOS `.ips` dosyasını çökmeden SANİYELER SONRA yazar. Eski hâl hemen
+  #   bakıyordu ve o gün rapor ÜRETİLDİĞİ HÂLDE (üç dosya, 23:30:38-39)
+  #   kopyalanmadı — kanıt elde vardı ve kaybedildi.
+  #   ⚠ DAHA TEHLİKELİSİ: rapor henüz yokken `ls -t` BAŞKA BİR GÜNÜN raporunu
+  #   döndürür ve onu bu koşumun kanıtı diye kaydederdik. Yanlış kanıt,
+  #   kanıtsızlıktan kötüdür: sonraki okuyucu onu bu çökmeye ait sanar.
+  #   Bu yüzden hem BEKLENİR hem TAZELİK sınanır (`jest.log`dan yeni mi —
+  #   jest.log'un son yazımı ≈ çökme anıdır). Bulunamazsa SESSİZ geçilmez.
+  IPS=""
+  for _bekle in 1 2 3 4 5 6; do
+    _aday=$(ls -t "$HOME"/Library/Logs/DiagnosticReports/node-*.ips 2>/dev/null | head -1)
+    if [ -n "$_aday" ] && [ "$_aday" -nt "$KANIT_DIR/jest.log" ]; then IPS="$_aday"; break; fi
+    sleep 2
+  done
+  if [ -n "$IPS" ]; then
+    cp -f "$IPS" "$KANIT_DIR/" 2>/dev/null && echo "   çökme raporu kopyalandı: $KANIT_DIR/$(basename "$IPS")"
+  else
+    echo "   ⚠ ÇÖKME RAPORU BULUNAMADI (12 sn beklendi, jest.log'dan yeni bir .ips yok)."
+    echo "     Sistem yazmamış olabilir; ESKİ bir rapor BİLEREK kopyalanmadı."
+  fi
   echo "   tam log: $KANIT_DIR/jest.log"
   exit 1
 fi
