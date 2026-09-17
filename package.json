@@ -61,6 +61,7 @@
     "kapi:onkosul": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-yayin-onkosul-denetimi.ts",
     "kapi:gonderim": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-gonderimi-tamamla.ts",
     "kapi:metadata": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-apply-metadata.ts",
+    "kapi:abonelik-tr": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-abonelik-tr-metni.ts",
     "kapi:urun-metni": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-urun-metni-oku.ts",
     "kapi:abonelik-metni": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-fix-subscription-copy.ts",
     "kapi:sapma": "set -a; [ -f secrets/asc-auth.env ] && . ./secrets/asc-auth.env; set +a; npx tsx scripts/asc-metadata-drift.ts",

@@ -1,0 +1,11 @@
+ABONELİK TR METNİ — MUTASYON KARNESİ (2026-09-17 · hüküm 21.277)
+Hedef: scripts/asc-abonelik-tr-metni.ts · Süit: tests/store/abonelik-tr-metni.test.ts
+M3 metne SAYI sokar — o yasak üslup değil, bayatlama kalkanıdır.
+
+✅ M1 · açıklama sınırı 55 → 500 (Apple'ın ÖLÇÜLMÜŞ sınırı gevşesin) [YASA-1 · 55 karakter] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m19 passed[39m[22m, 20 total
+✅ M2 · sayı yasağı kalksın (açıklama sayı taşıyabilsin) [YASA-3 · sayı yazılmaz] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m19 passed[39m[22m, 20 total
+✅ M3 · Ultimate metnine SAYI sok (merdiven değişince yalanlaşsın) [YASA-3 · metnin kendisi] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m19 passed[39m[22m, 20 total
+✅ M4 · Basic'i tablodan çıkar (bir abonelik kapsamsız kalsın) [YASA-4 · dördü de kapsanır] → KIRMIZI · [1mTests:       [22m[1m[31m4 failed[39m[22m, [1m[32m16 passed[39m[22m, 20 total
+✅ M5 · boş metin kontrolü kalksın (vakum 'geçti' sayılsın) [VAKUM] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m19 passed[39m[22m, 20 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · [1mTests:       [22m[1m[32m20 passed[39m[22m, 20 total
+KARNE: 5/5 mutasyon kendi yasasını kırdı · kontrol ✅
