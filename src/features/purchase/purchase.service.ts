@@ -13,6 +13,7 @@ import { grantSeasonPremiumByPackKey } from '../season/season.service';
 import { accrueVipPoints } from '../vip/vip.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { isProductBlocked, isCaravanItemBlocked, isTopupBlocked } from './storefront-guard';
+import { founderPenceresiKapandiMi } from './founder-window';
 import { getCaravanItem } from '../caravan/item/caravan.item.service';
 import { SubscriptionStatus } from '@prisma/client';
 import { assignRole } from '../role/role.service';
@@ -177,6 +178,12 @@ export const purchase = async (data: unknown) => {
     // PACK satılıktan kalkmışsa: restore (mevcut Purchase) geçer, YENİ satış
     // geçmez. Karar idempotency kontrolünden sonra verilir — aşağıya bak.
     let packInactive = false;
+    // FOUNDER PENCERESİ (2026-09-17 · 21.278): pencere DOLMUŞSA yeni satış
+    // geçmez — restore yine geçer. Aynı sıralama disiplini: karar idempotency
+    // kontrolünden SONRA verilir, yoksa ödemiş oyuncunun hakkı buharlaşır
+    // (2026-08-10 dersi). Pencere bugüne dek YALNIZ teklif rayında vardı;
+    // ödeme kapısı sormuyordu.
+    let packWindowClosed = false;
     if (command.type === PurchaseType.ITEM) {
       let item;
       try {
@@ -283,6 +290,17 @@ export const purchase = async (data: unknown) => {
       });
       if (!pack) throw new HttpError(404, 'Pack not found');
       packInactive = !pack.active;
+      // Pencere yalnız pencereli paketlerde sorulur: diğerlerinde tek bir
+      // fazladan sorgu bile doğmaz.
+      if (pack.founderWindowHours != null) {
+        const alici = await prisma.user.findUnique({
+          where: { id: command.userId },
+          select: { createdAt: true },
+        });
+        packWindowClosed = alici
+          ? founderPenceresiKapandiMi(pack.founderWindowHours, alici.createdAt, new Date())
+          : false;
+      }
       providerProductId =
         command.provider === PaymentProvider.APPLE ? pack.appleProductId : pack.googleProductId;
       transactionPayload = {
@@ -531,6 +549,26 @@ export const purchase = async (data: unknown) => {
     // 410 bilinçli — D1 kapısıyla aynı sözleşme: istemci transaction'ı
     // finish etmez, katalog düzelirse aynı kuyruk teslimi tamamlar.
     if (packInactive) {
+      throw new HttpError(
+        410,
+        'Product is not deliverable right now',
+        undefined,
+        'PRODUCT_NOT_DELIVERABLE',
+      );
+    }
+
+    // Pencere kapandıysa YENİ satış kabul edilmez. Buraya da ancak mevcut
+    // Purchase satırı OLMAYAN bir istek düşer (restore yukarıda döndü).
+    //
+    // ⚠ YENİ HATA KODU İCAT EDİLMEDİ: `ErrorCode` birleşimine bir üye eklemek
+    //   ve iOS'un bilmediği bir kodu göndermek, bu turda ölçülmemiş bir risk.
+    //   Sözleşme aynı (410 · PRODUCT_NOT_DELIVERABLE); ayrım LOG'da yaşıyor ve
+    //   ölçülebilir. Kod ayrımı iOS yarısı ölçüldükten sonra açılır.
+    if (packWindowClosed) {
+      logger.warn('purchase.founderWindow.closed', {
+        userId: command.userId,
+        productId: providerProductId,
+      });
       throw new HttpError(
         410,
         'Product is not deliverable right now',

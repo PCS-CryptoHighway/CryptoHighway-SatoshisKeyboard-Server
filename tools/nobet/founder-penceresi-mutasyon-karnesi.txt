@@ -1,0 +1,12 @@
+FOUNDER PENCERESİ SATIN ALMA KAPISINDA — MUTASYON KARNESİ (2026-09-17 · hüküm 21.278)
+Hedefler: src/features/purchase/founder-window.ts · purchase.service.ts
+Süit: tests/purchase/founder-penceresi.test.ts
+M5 kapıyı söker: kırmızı yanmazsa 'pencere satın almada uygulanıyor' bir SÜSTÜR.
+
+✅ M1 · sınır anı AÇILSIN (>= → >): pencerenin son saniyesinde satış geçsin [YASA-4 · sınır kapalı] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m9 passed[39m[22m, 11 total
+✅ M2 · 0/negatif saat satışı KAPATSIN (veri hatası para kaybına dönsün) [YASA-6 · saçma yapılandırma] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m10 passed[39m[22m, 11 total
+✅ M3 · süresiz paketler de ENGELLENSİN (null pencere 'kapalı' sayılsın) [YASA-1 · pencere yoksa karar yok] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m10 passed[39m[22m, 11 total
+✅ M4 · satın alma yolu kararı SORMASIN (hesap sabit false olsun) [ÇAĞRI · karar gerçekten sorulur] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m10 passed[39m[22m, 11 total
+✅ M5 · KAPIYI SÖK: pencere dolsa bile satış geçsin [YASA-3/5 · kapı var ve restore'dan sonra] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m9 passed[39m[22m, 11 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · [1mTests:       [22m[1m[32m11 passed[39m[22m, 11 total
+KARNE: 5/5 mutasyon kendi yasasını kırdı · kontrol ✅
