@@ -1,0 +1,11 @@
+FAZ BAYRAKLARI OKUYUCUSU — MUTASYON KARNESİ (2026-09-17 · hüküm 21.279)
+Hedef: tools/prod-yaz/bayrak-oku.js · Süit: tests/ops/bayrak-oku.test.ts
+M1 'doğmamış'ı 'kapalı' sayar — bu deponun en pahalı sınıf karışıklığı.
+
+✅ M1 · DOĞMAMIŞ bayrağı KAPALI say (unutmayı karar gibi göster) [YASA-1 · doğmamış ≠ kapalı] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m11 passed[39m[22m, 13 total
+✅ M2 · rollout'u yok say (kısmi açılışı 'açık' göster) [YASA-2 · kısmi ≠ açık] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m12 passed[39m[22m, 13 total
+✅ M3 · sözlükte olmayan bayrağı yut [YASA-3 · sözlüksüz görünür] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m12 passed[39m[22m, 13 total
+✅ M4 · vakum kapısını sök (boş seed 'ölçüldü' sayılsın) [YASA-4 · vakum arızadır] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m11 passed[39m[22m, 13 total
+✅ M5 · DOĞMAMIŞ sınıfını 'kapalı' diye adlandır (ad yanlışsa eylem yanlış) [ADLANDIRMA] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m12 passed[39m[22m, 13 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · [1mTests:       [22m[1m[32m13 passed[39m[22m, 13 total
+KARNE: 5/5 mutasyon kendi yasasını kırdı · kontrol ✅
