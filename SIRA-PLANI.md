@@ -1,5 +1,11 @@
 # SIRA PLANI — bağlam dolunca BURADAN devam (T23 + T24, 2026-09-11)
 
+> 🔴 **2026-09-17 · T27 — SIRA DEĞİŞTİ.** Oyun 09-15'te App Store'a çıktı ve Reader
+> *"authenticity ATTACK to money IN"* dedi. Aşağıdaki 11 kalemin kalanları (8 görsel kademe ·
+> 9 F24 · 10 F21 kalanı · 11 motor) **sahicilik saldırısının arkasına** düştü.
+> Yürüyen sıra: `~/.claude/plans/selam-vast-kay.md` (D0 para kapısı → D1 giriş duvarı →
+> D2 skor karnesi → D3 raf/kırıklar → D4 kurulum → D5 tekrar). Yöntem aynı: T24 tek tek.
+
 > **Reader:** *"context dolunca napacagini bilmesi icin plan ver her context doldugunda
 > plani islesin"* · *"tek tek ilerletsen biri tamamlaninca digerine baslasak"* · *"su an
 > senin uretmek istedigin seyi mi yapacaklar peki yeniden mi tasarlicaklar uretilecekleri

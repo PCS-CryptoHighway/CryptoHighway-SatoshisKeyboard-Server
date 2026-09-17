@@ -709,3 +709,32 @@ o gerekçe UYDURMADIR; gerçek gerekçe ya teknik olur ya da iş yapılır.
 **YAPILAN:** Hüküm alındığı an 366 derlendi ve telefona kuruldu; cihaz
 `CFBundleVersion=366` diyerek doğruladı. Bu madde `~/.claude` hafızasına da
 yazıldı ki yeni oturumda yeniden doğmasın.
+
+
+---
+
+## T27 — SAHİCİLİK SALDIRISI: SIRA PARAYA UZAKLIĞA GÖRE (2026-09-15 · koşum 09-17)
+
+> **Reader'ın kendi cümlesi (parafraz yok):**
+> *"Allah'ın rahmeti ve bereketiyle get organized, systemized, optimized with all of these
+> and build an authenticty ATTAACK! to money IN for The Reader."*
+>
+> **Ve plan sorusuna üç cevabı (2026-09-15):**
+> · para kapısı → **"İkisini de yap"** (ayarı çevir + yayını çıkar)
+> · mağaza → **"Düzeltme sürümü 1.2.1"** (272'nin üstüne yalnız düzeltmeler; 389 sonra)
+> · günlük sorgu → **"Çektim"**
+
+**Hüküm.** Dağınık plan gövdesi TEK HATTA toplanır ve sıra **ilk gerçek gelire uzaklıkla**
+dizilir. Yeni plan dosyası açılmaz: iş `fazlar/00-INDEKS.md` F11 satırlarına, `PLAN.md`
+imlecine ve bu dosyaya bağlanır. Saldırı, T24 sırasının kalan kalemlerinin (görsel kademe ·
+F24 · F21 kalanı · motor) ÖNÜNE geçer; **"tek tek" yöntemi (T24) aynen sürer.**
+
+**Dalgalar:** D0 para kapısı → D1 giriş duvarı → D2 skor karnesi → D3 raf + para-yakın
+kırıklar → D4 bedava kurulum → D5 tekrar. Plan: `~/.claude/plans/selam-vast-kay.md`.
+
+**MONEY IN'in tanımı (bu hükümle sabitlenir):** teslim edilmiş bir `isTest=false` satın alma
+**ve** aynı alımın App Store satış raporunda görünmesi. Banka ödemesi haftalar sonra gelir.
+
+**Çitler değişmedi:** para etiği · canlı yazım `yaz` ile · bekçi dolanılmaz · LFA donuk ·
+Reader'a telefon görevi yok · KVKK/İYS: izinsiz ticari mesaj yok · "ilk 14 gün yeni özellik
+yok" ASISTANIN plan kuralıdır, hüküm değildir (Reader değiştirebilir).
