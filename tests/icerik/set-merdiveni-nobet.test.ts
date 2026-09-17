@@ -504,9 +504,14 @@ describe('SET MERDİVENİ NÖBETİ', () => {
       const ios = iosKok();
       if (ios) {
         const rdl = yorumsuz(fs.readFileSync(path.join(ios, 'CryptoHighway/Extensions&Enums/RDLMotion.swift'), 'utf8'));
-        const m = rdl.match(new RegExp(`static let ${HAREKET.token}: Animation = \\.easeOut\\(duration: ([0-9.]+)\\)`));
+        // 🔴 2026-09-17 (21.270) — 21.238'de süreler İSİMLENDİ; ayna adı çözer.
+        const m = rdl.match(new RegExp(`static let ${HAREKET.token}: Animation = \\.easeOut\\(duration: ([\\w.]+)\\)`));
         expect(m).not.toBeNull();
-        expect(Math.round(Number(m![1]) * 1000)).toBe(HAREKET.sureMs);
+        const hamSure = m![1];
+        const cozulen = /^[\d.]+$/.test(hamSure)
+          ? Number(hamSure)
+          : Number(rdl.match(new RegExp(`static let ${hamSure}:\\s*Double\\s*=\\s*([\\d.]+)`))![1]);
+        expect(Math.round(cozulen * 1000)).toBe(HAREKET.sureMs);
         expect(rdl).toMatch(/static func honest\(_ animation: Animation\?, travel: Bool/);
       } else {
         console.warn('YASA-8 iOS dalı atlandı — CryptoHighwayIOS ağacı yan yana değil');

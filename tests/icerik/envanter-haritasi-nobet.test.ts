@@ -417,9 +417,13 @@ describe('YASA-17 · HAREKET RDL KAPISINDAN', () => {
   });
 
   it('token değerleri RDLMotion.swift ile AYNI (sayı elle yazılmaz, aynalanır)', () => {
+    // 🔴 2026-09-17 (21.270) — 21.238'de süreler İSİMLENDİ; ayna adı çözer.
     const okuSure = (ad: string): number | null => {
-      const e = new RegExp(`static let ${ad}: Animation = \\.(?:easeOut|easeInOut)\\(duration: ([0-9.]+)\\)`).exec(rdl);
-      return e ? Number(e[1]) : null;
+      const e = new RegExp(`static let ${ad}: Animation = \\.(?:easeOut|easeInOut)\\(duration: ([\\w.]+)\\)`).exec(rdl);
+      if (!e) return null;
+      if (/^[\d.]+$/.test(e[1])) return Number(e[1]);
+      const s = new RegExp(`static let ${e[1]}:\\s*Double\\s*=\\s*([\\d.]+)`).exec(rdl);
+      return s ? Number(s[1]) : null;
     };
     expect(okuSure('reveal')).toBe(RDL_TOKENLARI.reveal);
     expect(okuSure('state')).toBe(RDL_TOKENLARI.state);
@@ -438,8 +442,31 @@ describe('YASA-17 · HAREKET RDL KAPISINDAN', () => {
 
   it('mevcut basılı-bırak hissi LFAPressStyle\'da AYNEN yaşıyor (yeni maliyet değil)', () => {
     const govde = yorumsuz(okuIOS(HAREKET.mevcutDokunus.kaynakDosya));
-    expect(govde.includes(`.easeOut(duration: ${HAREKET.mevcutDokunus.tapIn})`)).toBe(true);
-    expect(govde.includes(`.spring(response: ${HAREKET.mevcutDokunus.tapOutResponse}, dampingFraction: ${HAREKET.mevcutDokunus.tapOutDamping})`)).toBe(true);
+    // 🔴 2026-09-17 (21.270) — ÇAPA TAZELENDİ, YASA AYNEN: "bu his YENİ bir
+    //    maliyet değil, oyunda ZATEN yaşıyor". 21.238'de LFAPressStyle ham
+    //    sayıyı bıraktı ve kanona bağlandı (`RDLMotion.tapIn` / `.tapOut`) —
+    //    his aynı, yazımı TEK KAYNAĞA taşındı. Nöbet iki yazımı da kabul
+    //    eder ama DEĞERİ bırakmaz: kanondan geliyorsa kanonun sayısı
+    //    bildirilen sayıyla eşit olmak zorunda.
+    const kanondan = govde.includes('RDLMotion.tapIn') && govde.includes('RDLMotion.tapOut');
+    const hamYazim =
+      govde.includes(`.easeOut(duration: ${HAREKET.mevcutDokunus.tapIn})`) &&
+      govde.includes(
+        `.spring(response: ${HAREKET.mevcutDokunus.tapOutResponse}, dampingFraction: ${HAREKET.mevcutDokunus.tapOutDamping})`,
+      );
+    expect({ kanondan, hamYazim, biri: kanondan || hamYazim }).toEqual({ kanondan, hamYazim, biri: true });
+    if (kanondan) {
+      const ham = /static let tapIn: Animation = \.easeOut\(duration: ([\w.]+)\)/.exec(rdl)![1];
+      const tapIn = /^[\d.]+$/.test(ham)
+        ? Number(ham)
+        : Number(rdl.match(new RegExp(`static let ${ham}:\\s*Double\\s*=\\s*([\\d.]+)`))![1]);
+      expect(tapIn).toBe(HAREKET.mevcutDokunus.tapIn);
+      const yay = /static let tapOut: Animation = \.spring\(response: ([0-9.]+), dampingFraction: ([0-9.]+)\)/.exec(rdl)!;
+      expect([Number(yay[1]), Number(yay[2])]).toEqual([
+        HAREKET.mevcutDokunus.tapOutResponse,
+        HAREKET.mevcutDokunus.tapOutDamping,
+      ]);
+    }
     expect(HAREKET.mevcutDokunus.yeniMaliyet).toBe(false);
     const kart = yorumsuz(okuIOS(KART_DOSYASI));
     expect(sayac(kart, '.buttonStyle(LFAPressStyle())')).toBeGreaterThan(0);

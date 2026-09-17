@@ -181,9 +181,15 @@ describe('YASA-11 · HAREKET RDL KAPISINDAN', () => {
 
   it('token süresi RDLMotion.swift ile AYNI (ayna — sayı elle yazılmaz)', () => {
     const rdl = yorumsuz(okuIOS(RDL_MOTION));
-    const m = rdl.match(/static let state: Animation = \.easeInOut\(duration: ([0-9.]+)\)/);
+    // 🔴 2026-09-17 (21.270) — süre 21.238'de İSİMLENDİ (`duration: stateSuresi`).
+    //    Ayna artık adı çözüyor; çapa token ADI, satırın yazımı değil.
+    const m = rdl.match(/static let state: Animation = \.easeInOut\(duration: ([\w.]+)\)/);
     expect(m).not.toBeNull();
-    const swiftMs = Math.round(parseFloat(m![1]) * 1000);
+    const hamSure = m![1];
+    const cozulen = /^[\d.]+$/.test(hamSure)
+      ? Number(hamSure)
+      : Number(rdl.match(new RegExp(`static let ${hamSure}:\\s*Double\\s*=\\s*([\\d.]+)`))![1]);
+    const swiftMs = Math.round(cozulen * 1000);
     expect(HAREKET.token).toBe('state');
     expect(HAREKET.tokenSuresiMs).toBe(swiftMs);
     // Parklı nefes efekti de gerçek bir token'a bağlı.

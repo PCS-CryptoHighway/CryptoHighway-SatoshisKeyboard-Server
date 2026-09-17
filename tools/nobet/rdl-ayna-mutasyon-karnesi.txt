@@ -1,0 +1,9 @@
+RDL AYNA + KALKAN ÇAPASI — MUTASYON KARNESİ (2026-09-17 · hüküm 21.270)
+Sebep: 21.238 süreleri isimlendirdi, 09-14 kalkanı argümana taşıdı; beş nöbetin
+çapası eski METNE bağlıydı ve sessizce null okuyordu. Çapa kimliğe taşındı.
+
+✅ M1 · süre ADI aynı, DEĞERİ kaydı (0.14 → 0.15) → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m114 passed[39m[22m, 117 total
+✅ M2 · sıra süzgeci söküldü (notIn yok) → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m75 passed[39m[22m, 76 total
+✅ M3 · kalkan okunamayınca UYDURMA sıra çiziliyor → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m75 passed[39m[22m, 76 total
+✅ KONTROL · mutasyonsuz ağaç → YEŞİL · [1mTests:       [22m[1m[32m243 passed[39m[22m, 243 total
+KARNE: 3/3 mutasyon kendi yasasını kırdı · kontrol YEŞİL

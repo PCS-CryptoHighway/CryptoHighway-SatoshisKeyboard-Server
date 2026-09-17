@@ -636,11 +636,31 @@ describe('PARALEL KULVAR NÖBETİ', () => {
     });
 
     it('SIRA ve ÜSTÜNDEKİ seçimi sistem aktörünü GERÇEKTEN süzüyor', () => {
+      // 🔴 2026-09-17 (21.270) — ÇAPA TAZELENDİ, YASA GÜÇLENDİ.
+      //    2026-09-14'te kalkan (`getBotUserIds`) fonksiyonun İÇİNDEN
+      //    ARGÜMANA taşındı: okuma düşüp `null` dönerse eski kod onu sessizce
+      //    boş kümeye çeviriyor, yani süzgeci hiç uygulamıyordu. Süzgeç
+      //    kalkmadı, İKİ HALKAYA bölündü — nöbet artık ikisini de ister.
       const kaynak = yorumsuz(oku(SISTEM_AKTORU_MUHRU.siraSuzgeciDosyasi));
-      const g = govde(kaynak, /async function ustumdekilerWhere\s*\(/);
+      // Halka 1: where kurucusu kalkanı GERÇEKTEN dışarı yazıyor.
+      const g = govde(kaynak, /(?:async\s+)?function ustumdekilerWhere\s*\(/);
       expect(g.length).toBeGreaterThan(100);
-      expect(g).toContain(SISTEM_AKTORU_MUHRU.siraSuzgeciSembolu);
       expect(g).toMatch(/notIn/);
+      expect(g).toMatch(/kalkan/);
+      // Halka 2: çağıran kalkanı sistem-aktörü listesinden alıyor ve
+      //          okunamazsa satırı ÇİZMİYOR (uydurma rakip gösterilemez).
+      //          ⚠ VARLIK SORGUSU KÖR: kalkan İKİ yerde okunuyor (üstündeki
+      //          insan ve LFA sırası). "bir yerde var mı" diye sormak, birinin
+      //          bozulmasını gizler — mutasyon 2026-09-17'de tam bunu yaptı.
+      //          Doğru soru KAÇ KEZ: her okumanın kendi arıza yolu olmalı.
+      const kalkanOkumalari = [
+        ...kaynak.matchAll(
+          new RegExp(`kalkan\\s*=\\s*await\\s+${SISTEM_AKTORU_MUHRU.siraSuzgeciSembolu}\\(\\)`, 'g'),
+        ),
+      ].length;
+      expect(kalkanOkumalari).toBeGreaterThanOrEqual(2);
+      const arizaYollari = [...kaynak.matchAll(/if \(kalkan === null\) \{[\s\S]{0,200}?return null;\s*\}/g)].length;
+      expect({ kalkanOkumalari, arizaYollari }).toEqual({ kalkanOkumalari, arizaYollari: kalkanOkumalari });
     });
 
     it('mühür bayrağı gerçekten bir FAZ BAYRAĞI — hayali bir kapı değil', () => {

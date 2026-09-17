@@ -479,13 +479,26 @@ describe('YASA-7 · AD TEK', () => {
 // ═══════════════════════════════════════════════════════════════════════════
 describe('YASA-8 · HAREKET DÜRÜST (ölçülmeden maliyet eklenmez)', () => {
   const swift = yorumsuz(okuIos('CryptoHighway/Extensions&Enums/RDLMotion.swift'));
-  /** `static let X: Animation = .easeOut(duration: 0.22)` → { X: 0.22 } */
-  const sureler = new Map<string, number>(
-    [...swift.matchAll(/static let (\w+): Animation = \.\w+\(duration: ([\d.]+)\)/g)].map((m) => [
+  /**
+   * `static let X: Animation = .easeOut(duration: 0.22)` → { X: 0.22 }
+   *
+   * 🔴 2026-09-17 (21.270) — ÇAPA TAZELENDİ, YASA DEĞİŞMEDİ. 21.238'de
+   *    süreler İSİMLENDİ (`.easeOut(duration: revealSuresi)`) — bir töreni
+   *    vuruşlara bölmek için süreye ADLA erişmek gerekiyordu. Çıplak sayı
+   *    arayan ayna o günden beri sessizce `undefined` okuyordu. Artık ad
+   *    çözülüyor: çapa TOKEN ADI, satırın yazım şekli değil.
+   */
+  const sabitSureler = new Map<string, number>(
+    [...swift.matchAll(/static let (\w+):\s*Double\s*=\s*([\d.]+)/g)].map((m) => [
       m[1],
       Number(m[2]),
     ]),
   );
+  const sureler = new Map<string, number>();
+  for (const m of swift.matchAll(/static let (\w+): Animation = \.\w+\(duration: ([\w.]+)\)/g)) {
+    const deger = /^[\d.]+$/.test(m[2]) ? Number(m[2]) : sabitSureler.get(m[2]);
+    if (deger !== undefined) sureler.set(m[1], deger);
+  }
   const animasyonTokenlari = new Set(
     [...swift.matchAll(/static let (\w+): Animation/g)].map((m) => m[1]),
   );
