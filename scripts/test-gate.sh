@@ -147,6 +147,18 @@ fi
 #     (`grep -oE '[0-9]+ MB heap size' jest.log`); eğri tavana yaklaşınca cırcır eklenir.
 # Jest'in kendi çıkış kodu karar DEĞİLDİR (belgeli kırmızılar yüzünden daima 1);
 # ama SİNYAL ölümü (≥128) ayrı yakalanır — o bir test sonucu değil süreç ölümüdür.
+# 🔴 HEAP TAVANI TEK YERDE (2026-09-17 · hüküm 21.287).
+# 2026-09-17 yayını burada düştü: 272 süit PASS geçti, heap 5815→6026 MB
+# tırmandı, süreç 8192 tavanına yaklaşırken SEGFAULT (exit 139). Testler
+# kırmızı değildi; süreç öldü. Makine 128 GB (ölçüldü, %94 boş) — tavan
+# gereksiz dardı.
+# ⚠ Tavan ESKİDEN İKİ YERDE yazılıydı (jest bayrağı + rapor metni "/ 8192").
+#   Birini değiştirip ötekini unutmak kapının YALAN raporlaması demekti.
+#   Artık tek değişken; rapor onu OKUR, iddia ETMEZ.
+# ⚠ BU BİR ERTELEMEDİR: `--runInBand` paylaşılan test DB'si yüzünden bilerek
+#   seçili ve bellek süit başına birikiyor. Süit sayısı artınca bu tavan da
+#   dolar. Kök çözüm: sızıntıyı bulmak ya da süiti parçalara bölmek (shard).
+HEAP_TAVAN="${TEST_GATE_HEAP_MB:-12288}"
 JEST_EXIT=0
 if [ -n "${TEST_GATE_FAKE_JSON:-}" ]; then
   # SELFTEST KANCASI (scripts/test-gate-selftest.sh): jest koşmaz, verilen JSON hükme
@@ -158,7 +170,7 @@ if [ -n "${TEST_GATE_FAKE_JSON:-}" ]; then
   echo "sahte jest (selftest)" > "$KANIT_DIR/jest.log"
   JEST_EXIT=1
 else
-FORCE_COLOR=0 npx dotenv -e .env.test -- node --max-old-space-size=8192 ./node_modules/jest/bin/jest.js \
+FORCE_COLOR=0 npx dotenv -e .env.test -- node --max-old-space-size="$HEAP_TAVAN" ./node_modules/jest/bin/jest.js \
   --runInBand --verbose=false --reporters=default --logHeapUsage --json --outputFile="$CIKTI" \
   > "$KANIT_DIR/jest.log" 2>&1 || JEST_EXIT=$?
 fi
@@ -167,8 +179,8 @@ TABAN="${TEST_GATE_TABAN:-$TABAN}"
 # hükümden ÖNCE öldürüyordu (selftest 2026-09-05: sahte logda yakalandı — kırmızı
 # vaka "doğru" exit 1 verdi ama yanlış sebeple: vakum). Hata KAYNAĞINDA yutulur.
 HEAP_MAX=$( { grep -a -oE '[0-9]+ MB heap size' "$KANIT_DIR/jest.log" || true; } | awk '{ if ($1+0 > m) m = $1+0 } END { print m+0 }')
-echo "heap tepe (MB): $HEAP_MAX / 8192" >> "$KANIT_DIR/ortam.txt"
-echo "   heap tepe: ${HEAP_MAX} MB / 8192 (süit başına eğri jest.log'da)"
+echo "heap tepe (MB): $HEAP_MAX / $HEAP_TAVAN" >> "$KANIT_DIR/ortam.txt"
+echo "   heap tepe: ${HEAP_MAX} MB / ${HEAP_TAVAN} (süit başına eğri jest.log'da)"
 cp -f "$KANIT_DIR/jest.log" /tmp/test-gate.log 2>/dev/null || true
 echo "jest exit: $JEST_EXIT" >> "$KANIT_DIR/ortam.txt"
 echo "bitiş: $(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$KANIT_DIR/ortam.txt"
