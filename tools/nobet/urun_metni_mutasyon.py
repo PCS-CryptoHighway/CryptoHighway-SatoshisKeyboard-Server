@@ -59,6 +59,12 @@ MUTASYONLAR = [
         "  const sapanlar = buyukler.filter(n => !kendi.includes(n));",
     ),
     (
+        "M6 · TEKİLLEŞTİRME KALKSIN (aynı ürün+yerel iki kez sayılsın)",
+        "YASA-6 · sayım olgudur, sayaç değil",
+        "    if (gorulen.has(anahtar)) continue;",
+        "    if (false) continue;",
+    ),
+    (
         "M5 · TR binlik ayracı okunmasın (7.500 → 7,5)",
         "YASA-5 · iki dil aynı okunur",
         "    .map(x => Number(x.replace(/[.,]/g, '')))",
@@ -112,7 +118,9 @@ def main() -> None:
     (KOK / "tools/nobet/urun-metni-mutasyon-karnesi.txt").write_text(
         "CANLI ÜRÜN METNİ HÜKMÜ — MUTASYON KARNESİ (2026-09-17 · hüküm 21.276)\n"
         "Hedef: scripts/asc-urun-metni-oku.ts (saf çekirdek) · Süit: " + SUIT + "\n"
-        "M4 kapının ilk koşumdaki YALANCI KIRMIZISINI geri getirir.\n\n"
+        "M4 kapının ilk koşumdaki YALANCI KIRMIZISINI geri getirir.\n"
+        "M6 tekilleştirmeyi söker: aynı (ürün, yerel) çifti iki kez sayılır —\n"
+        "2026-09-17'de kapı '18 yerel' derken tekil çift 14'tü.\n\n"
         + "\n".join(karne)
         + ozet
         + "\n",

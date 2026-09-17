@@ -1,11 +1,14 @@
 CANLI ÜRÜN METNİ HÜKMÜ — MUTASYON KARNESİ (2026-09-17 · hüküm 21.276)
 Hedef: scripts/asc-urun-metni-oku.ts (saf çekirdek) · Süit: tests/store/urun-metni-hukmu.test.ts
 M4 kapının ilk koşumdaki YALANCI KIRMIZISINI geri getirir.
+M6 tekilleştirmeyi söker: aynı (ürün, yerel) çifti iki kez sayılır —
+2026-09-17'de kapı '18 yerel' derken tekil çift 14'tü.
 
-✅ M1 · Gold eşiği 1000 → 10 (scroll adedi Gold vaadi sayılır) [YASA-5 · kapsam] → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m7 passed[39m[22m, 10 total
-✅ M2 · SAPMA önceliği kalksın (uydurma sayı ATIF'a gizlensin) [YASA-4 · ağır olan kazanır] → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m7 passed[39m[22m, 10 total
-✅ M3 · ATIF hükmü UYUMLU'ya eritilsin (başka ürünün sayısı görünmez olsun) [YASA-3 · atıf görünür] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m8 passed[39m[22m, 10 total
-✅ M4 · YALANCI KIRMIZIYI GERİ GETİR: sapma ölçütü katalog yerine KENDİ [YASA-3 · doğru cümle kırmızı yanmaz] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m8 passed[39m[22m, 10 total
-✅ M5 · TR binlik ayracı okunmasın (7.500 → 7,5) [YASA-5 · iki dil aynı okunur] → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m7 passed[39m[22m, 10 total
-✅ KONTROL · yalnız yorum değişir → YEŞİL · [1mTests:       [22m[1m[32m10 passed[39m[22m, 10 total
-KARNE: 5/5 mutasyon kendi yasasını kırdı · kontrol ✅
+✅ M1 · Gold eşiği 1000 → 10 (scroll adedi Gold vaadi sayılır) [YASA-5 · kapsam] → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m12 passed[39m[22m, 15 total
+✅ M2 · SAPMA önceliği kalksın (uydurma sayı ATIF'a gizlensin) [YASA-4 · ağır olan kazanır] → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m12 passed[39m[22m, 15 total
+✅ M3 · ATIF hükmü UYUMLU'ya eritilsin (başka ürünün sayısı görünmez olsun) [YASA-3 · atıf görünür] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m13 passed[39m[22m, 15 total
+✅ M4 · YALANCI KIRMIZIYI GERİ GETİR: sapma ölçütü katalog yerine KENDİ [YASA-3 · doğru cümle kırmızı yanmaz] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m13 passed[39m[22m, 15 total
+✅ M6 · TEKİLLEŞTİRME KALKSIN (aynı ürün+yerel iki kez sayılsın) [YASA-6 · sayım olgudur, sayaç değil] → KIRMIZI · [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m13 passed[39m[22m, 15 total
+✅ M5 · TR binlik ayracı okunmasın (7.500 → 7,5) [YASA-5 · iki dil aynı okunur] → KIRMIZI · [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m12 passed[39m[22m, 15 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · [1mTests:       [22m[1m[32m15 passed[39m[22m, 15 total
+KARNE: 6/6 mutasyon kendi yasasını kırdı · kontrol ✅

@@ -132,6 +132,30 @@ export function hukum(
   return { tur: atiflar.length ? 'ATIF' : 'UYUMLU', sapanlar: [], atiflar };
 }
 
+/**
+ * AYNI (ürün, yerel) ÇİFTİ İKİ KEZ SAYILMAZ — ve bu bir ÖLÇÜMÜN kaydıdır
+ * (2026-09-17). Abonelik TR metinleri yazıldıktan sonra kapı "18 yerel ölçüldü"
+ * dedi; oysa TEKİL çift sayısı 14'tü ve tekrar edenler tam olarak dört
+ * aboneliğin `en-US` satırlarıydı. Sebep numaralandırmadadır (aynı abonelik
+ * grup gezintisinde iki kez ziyaret ediliyor) ve o sebep AYRICA ölçülecektir;
+ * ama sayının doğruluğu sebebi beklememeli: bir yerel bir OLGUDUR, kaç kez
+ * ziyaret edildiği o olguyu çoğaltmaz.
+ *
+ * ⚠ Sıra korunur: ilk görülen satır kalır — çünkü çıktı bir rapordur ve
+ *   raporun sırası okunabilirliğin parçasıdır.
+ */
+export function tekille<T extends { pid: string; locale: string }>(satirlar: T[]): T[] {
+  const gorulen = new Set<string>();
+  const cikti: T[] = [];
+  for (const s of satirlar) {
+    const anahtar = `${s.pid}\u0000${s.locale}`;
+    if (gorulen.has(anahtar)) continue;
+    gorulen.add(anahtar);
+    cikti.push(s);
+  }
+  return cikti;
+}
+
 /* ═══ GERÇEĞİN KAYNAĞI ══════════════════════════════════════════════════ */
 
 function sunucununVerdigi(): Map<string, number[]> {
@@ -249,7 +273,13 @@ async function main(): Promise<void> {
   }
 
   // ── Hüküm ─────────────────────────────────────────────────────────────
-  for (const r of satirlar) {
+  // Sayım bir OLGUDUR, sayaç değil: aynı (ürün, yerel) çifti iki kez sayılmaz.
+  const benzersiz = tekille(satirlar);
+  const tekrar = satirlar.length - benzersiz.length;
+  if (tekrar > 0) {
+    console.log(`   ⓘ ${tekrar} satır TEKRARDI (aynı ürün+yerel iki kez ziyaret edildi) — sayımdan düşüldü.\n`);
+  }
+  for (const r of benzersiz) {
     const isaret =
       r.tur === 'SAPMA' ? '🔴' : r.tur === 'UYUMLU' ? '✅' : r.tur === 'ATIF' ? '↗️' : 'ⓘ ';
     console.log(`  ${isaret} ${r.pid} [${r.locale}] — ${r.tur}`);
@@ -263,11 +293,11 @@ async function main(): Promise<void> {
     }
   }
 
-  const sapma = satirlar.filter(r => r.tur === 'SAPMA');
-  const sayisiz = satirlar.filter(r => r.tur === 'SAYISIZ').length;
+  const sapma = benzersiz.filter(r => r.tur === 'SAPMA');
+  const sayisiz = benzersiz.filter(r => r.tur === 'SAYISIZ').length;
   console.log(
-    `\n═══ ÖZET — ölçülen yerel: ${satirlar.length} · uyumlu: ` +
-      `${satirlar.filter(r => r.tur === 'UYUMLU').length} · atıf: ${satirlar.filter(r => r.tur === 'ATIF').length}` +
+    `\n═══ ÖZET — ölçülen yerel: ${benzersiz.length} · uyumlu: ` +
+      `${benzersiz.filter(r => r.tur === 'UYUMLU').length} · atıf: ${benzersiz.filter(r => r.tur === 'ATIF').length}` +
       ` · sayısız: ${sayisiz} · sapma: ${sapma.length}`,
   );
 
@@ -276,7 +306,7 @@ async function main(): Promise<void> {
     for (const o of olculemeyen) console.error('   ·', o);
     process.exit(2);
   }
-  if (satirlar.length === 0) {
+  if (benzersiz.length === 0) {
     console.error('\n🔴 HİÇBİR YEREL OKUNMADI — bu bir bulgu değil ARIZA.');
     process.exit(2);
   }

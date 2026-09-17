@@ -17,7 +17,7 @@
  * kırmızı yaktı ve metin DOĞRUYDU. Doğru cümleyi kırmızı yakan kapı,
  * görmezden gelinen kapıdır.
  */
-import { metindekiSayilar, hukum, GOLD_ESIGI } from '../../scripts/asc-urun-metni-oku';
+import { metindekiSayilar, hukum, GOLD_ESIGI, tekille } from '../../scripts/asc-urun-metni-oku';
 
 /** Kataloğun gerçek değerleri (topup.seed.json + TIER_GRANTS ile aynı sayılar). */
 const KATALOG = [1000, 7500, 25000, 1500, 4000, 22500, 225000];
@@ -64,6 +64,36 @@ describe('ÜRÜN METNİ HÜKMÜ', () => {
       const h = hukum("7.500 Gold — 1.000'liğe göre 1,5× kur.", [7500], KATALOG);
       expect(h.tur).toBe('ATIF');
       expect(h.atiflar).toEqual([1000]);
+    });
+  });
+
+  describe('YASA-6 — aynı (ürün, yerel) çifti İKİ KEZ sayılmaz', () => {
+    /* 🔴 ÖLÇÜMÜN KAYDI (2026-09-17): TR metinleri yazıldıktan sonra kapı
+     * "18 yerel" dedi; tekil çift sayısı 14'tü ve tekrar edenler tam olarak
+     * dört aboneliğin `en-US` satırlarıydı. Bir yerel bir OLGUDUR; kaç kez
+     * ziyaret edildiği onu çoğaltmaz. */
+    const r = (pid: string, locale: string) => ({ pid, locale });
+
+    it('tekrar eden çift bir kez kalır', () => {
+      const x = tekille([r('a', 'en-US'), r('a', 'en-US'), r('a', 'tr')]);
+      expect(x).toEqual([r('a', 'en-US'), r('a', 'tr')]);
+    });
+
+    it('aynı ürünün FARKLI yereli düşmez', () => {
+      expect(tekille([r('a', 'en-US'), r('a', 'tr')])).toHaveLength(2);
+    });
+
+    it('farklı ürünün AYNI yereli düşmez', () => {
+      expect(tekille([r('a', 'tr'), r('b', 'tr')])).toHaveLength(2);
+    });
+
+    it('SIRA korunur — ilk görülen kalır', () => {
+      const x = tekille([r('b', 'tr'), r('a', 'tr'), r('b', 'tr')]);
+      expect(x.map(y => y.pid)).toEqual(['b', 'a']);
+    });
+
+    it('boş liste boş kalır (vakum uydurmaz)', () => {
+      expect(tekille([])).toEqual([]);
     });
   });
 
