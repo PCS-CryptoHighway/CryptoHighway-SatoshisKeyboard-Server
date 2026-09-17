@@ -118,12 +118,14 @@
     "cırcırdır: DÜŞEMEZ, artınca aynı commit'te yükseltilir. Hüküm scripts/test-gate-judge.js'e",
     "taşındı (sebep basar; koşamayan/kesilen/kaybolan taban süiti kapıyı kapatır); nöbeti",
     "scripts/test-gate-selftest.sh. Kanıt reports/test-gate/<zaman>-<HEAD>/ (sürüm kontrolü dışı).",
-    "🔴 2026-09-12 (21.19) — CIRCIR SIKILDI, kapı KENDİ raporundan ölçülerek: kirmiziTest 11 → 6 · kirmiziSuit'ten `store.item.bid.test.ts` DÜŞTÜ (o süitte kırmızı kalmadı) · enAzGecen 3100 → 4900. Gerekçe kapının kendi uyarısıdır: *\"tabanı AYNI COMMIT'te düşür, yoksa cırcır gevşer ve bir sonraki regresyon fark edilmez.\"* Ölçüm iddia değil rapor: reports/test-gate/<zaman>-7609551/jest.json — 6 kırmızının 6'sı `store.buy.test.ts`te, 4938 test geçiyor. enAzGecen 4938 DEĞİL 4900 seçildi: 38'lik pay kasıtlı ve dardır (eski 3100'lük pay 1838 testlik bir VAKUMDU — süitin %37'si hiç koşmasa bile kapı 'temiz' derdi). Pay bir gevşeklik değil, tek bir kararsız süitin kapıyı kilitlememesi içindir."
+    "🔴 2026-09-12 (21.19) — CIRCIR SIKILDI, kapı KENDİ raporundan ölçülerek: kirmiziTest 11 → 6 · kirmiziSuit'ten `store.item.bid.test.ts` DÜŞTÜ (o süitte kırmızı kalmadı) · enAzGecen 3100 → 4900. Gerekçe kapının kendi uyarısıdır: *\"tabanı AYNI COMMIT'te düşür, yoksa cırcır gevşer ve bir sonraki regresyon fark edilmez.\"* Ölçüm iddia değil rapor: reports/test-gate/<zaman>-7609551/jest.json — 6 kırmızının 6'sı `store.buy.test.ts`te, 4938 test geçiyor. enAzGecen 4938 DEĞİL 4900 seçildi: 38'lik pay kasıtlı ve dardır (eski 3100'lük pay 1838 testlik bir VAKUMDU — süitin %37'si hiç koşmasa bile kapı 'temiz' derdi). Pay bir gevşeklik değil, tek bir kararsız süitin kapıyı kilitlememesi içindir.",
+    "",
+    "🟢 2026-09-18 (21.293) — BORÇ KAPANDI, CIRCIR SIFIRA SIKILDI: kirmiziTest 6 → 0 · kirmiziSuit BOŞ · enAzGecen 4900 → 5090. Kapının kendi uyarısı gereği aynı commit'te işlendi. Borç 'yeşile boyanarak' değil DÖNÜŞTÜRÜLEREK kapandı: store.buy.test.ts'teki altı test ÖLÜ bir sözleşmeyi (senkron satış) doğruluyordu ve ikisi bugünkü mimaride YAPISAL OLARAK doğrulanamazdı — emir ilana değil ÇİFTİN DEFTERİNE gidiyor ve rezerv ilanın fiyatından değil calculateQuote ile EN UCUZ ASK'ten hesaplanıyor, yani 'pahalı ilana bakiye yetmez → 409' cümlesi yanlıştı. Paket bugünkü HTTP uç sözleşmesine çevrildi (6/6 yeşil): 204 + emir GERÇEKTEN yerleşir · 204 ≠ SATILDI (settle asenkron) · ikinci alım da 204 (çoklu BUY meşru, koruma rezervasyonda) · kendi ilanı 400 + emir yok · ölü ilan 404 (409 DEĞİL) + para kilitlenmez · vakum nöbeti (sayaç kör değil). Mutasyon 5/5: satıcı kapısını sök · ölü ilan kapısını sök · emri hiç yerleştirme · eski 409'a dön → dördü de kendi testini kırdı, KONTROL yeşil kaldı (tools/nobet/satin-alma-sozlesmesi-mutasyon-karnesi.txt). SOLD görünürlüğü ve iki-alıcı yarışı buraya İKİZLENMEDİ — store.sold-visibility.test.ts (5 test, 4/4) ve marketplace.e2e.test.ts (3/3) zaten çiviliyor.",
+    "enAzGecen NEDEN 5090: ölçüm reports/test-gate/2026-09-17T22-01-01Z-ddb3a9c/ → 5108 geçen · 0 kırmızı · 0 koşamayan süit. 18'lik pay, 21.19'un 38'lik payından DAR: kırmızı borç artık sıfır ve bilinen kararsız süit yok. Sayı aritmetikle değil kapının kendi raporundan alındı; 5103 − 1 + 6 = 5108 eşitliği de başka hiçbir süitin değişmediğini ayrıca doğruluyor (eski pakette 7 testten 1'i geçiyordu).",
+    "⚠ AYNI KOŞUMUN İKİNCİ BULGUSU (21.292'ye sınır): heap tepesi 8211 MB ölçüldü — ESKİ tavan olan 8192'nin ÜSTÜNDE. 21.292'de tavan yükseltmesini 'çözüm değil ÖRTÜ' diye kaydetmiştim (segfault 6026'da, yani tavanın %73'ünde olmuştu ve nedensellik yanlıştı). O hüküm DURUYOR; ama bugün görülüyor ki yükseltme artık TAŞIYICI: eski tavanla bu koşum tavana dayanırdı. Örtü olması gereksiz olduğu anlamına gelmez."
   ],
-  "kirmiziTest": 6,
-  "kirmiziSuit": [
-    "tests/store/store.buy.test.ts"
-  ],
-  "enAzGecen": 4900,
-  "guncellendi": "2026-09-12"
+  "kirmiziTest": 0,
+  "kirmiziSuit": [],
+  "enAzGecen": 5090,
+  "guncellendi": "2026-09-18"
 }

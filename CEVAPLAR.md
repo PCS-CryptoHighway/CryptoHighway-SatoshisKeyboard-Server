@@ -1,3 +1,43 @@
+## 2026-09-18 · 🟢 SON BORÇ DA KAPANDI — ve "yeşile boyayarak" değil
+
+Dün sana "yayın geçti ama testler temiz değil, 6 tanesi kırmızı ve bu kayıtlı bir borç" demiştim.
+**O borç bugün kapandı. Artık kırmızı sıfır.**
+
+Ama nasıl kapandığı önemli, çünkü kolay yolu seçmedim:
+
+- **Silmedim.** Test silmek, o testin koruduğu şeyi de siler.
+- **Yeşile de boyamadım.** O altı test, oyunun ESKİ satın alma şeklini bekliyordu (tıkla → anında
+  satıldı). Oyun artık öyle çalışmıyor: tıklayınca bir **alım emri** giriliyor, satışın kendisi
+  arka planda tamamlanıyor. Testleri "bugün ne oluyorsa ona" göre düzeltseydim, yanlış bir sözü
+  çivilemiş olurdum.
+
+**İkisi zaten doğrulanamazdı bile.** Mesela "parası yetmiyorsa hata versin" testi: alım emri o ilana
+değil **pazarın tamamına** gidiyor ve fiyat en ucuz satıcıdan hesaplanıyor. Yani pahalı bir ilana
+tıklamak "pahalı bir alım" demek değil. Testin cümlesi yanlıştı — düzeltilecek olan kod değil cümleydi.
+
+**Yerine bugünkü sözü yazdım (6 test, hepsi yeşil).** En önemlisi şu: uç "tamam" derken arkada
+gerçekten bir emir bırakıyor mu? Çünkü "tamam" cevabı tek başına hiçbir şey kanıtlamaz.
+
+**Sonra bu testleri sınadım** (koruma gerçekten tutuyor mu diye kodu bilerek bozdum, 5 deneme):
+satıcının kendi ilanını almasını serbest bıraktım → test kırıldı ✓ · iptal edilmiş ilana alım
+yapılmasına izin verdim (oyuncunun parası kilitlenirdi) → kırıldı ✓ · emri hiç yerleştirmedim →
+kırıldı ✓ · eski hata koduna döndüm → kırıldı ✓ · sadece yorum değiştirdim → yeşil kaldı ✓.
+
+**Bir de kendi hatamı sınav yakaladı:** bozacağım yeri tarif ederken iki ayrı yere birden uyan bir
+tarif yazmıştım; araç "burası belirsiz" deyip işlemi YAPMADI ve başarılı numarası çekmedi. Doğru
+davranış buydu.
+
+**Bugünün ölçümü:** 5.108 test geçiyor, **0 kırmızı**, koşmayan süit yok. Ve "borç artmasın"
+sayacını gevşek bırakmadım — aynı anda sıfıra sıktım ki bir sonraki bozulma gözden kaçmasın.
+
+**Küçük bir düzeltme daha:** dün "bellek tavanını yükseltmek sorunu çözmedi, üstünü örttü" demiştim.
+Bugünkü koşumda bellek **eski tavanın üstüne** çıktı — yani örtü olsa da artık gerekli. Dünkü sözümü
+geri almıyorum, sınırını daraltıyorum.
+
+**Hâlâ açık olan tek büyük şey değişmedi:** kasaya ilk gerçek para henüz girmedi.
+
+---
+
 ## 2026-09-15 · "BİR AÇI OLARAK GÖR" — okuma yasasını buldum, ihlal bendeydi
 
 Haklısın ve kaynağı gösterdiğin için düzeltebildim. `continue-nifty-pnueli.md`

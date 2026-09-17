@@ -1,0 +1,20 @@
+SATIN ALMA UÇ SÖZLEŞMESİ · MUTASYON KARNESİ (2026-09-18)
+hedef: src/features/store/item/store.item.service.ts
+süit : tests/store/store.buy.test.ts
+
+M0 · dokunulmamış ağaç           → YEŞİL  ([1mTests:       [22m[1m[32m6 passed[39m[22m, 6 total)
+M1 · SATICI KAPISINI SÖK: oyuncu kendi ilanını alabilsin
+    bozulan yasa: satıcı kendi ilanını alamaz: 400 ve HİÇBİR emir yerleşmez
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m5 passed[39m[22m, 6 total
+M2 · ÖLÜ İLAN KAPISINI SÖK: iptal edilmiş ilana da emir yerleşsin
+    bozulan yasa: iptal edilmiş ilan: 404 ve alıcının parası kilitlenmez
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m5 passed[39m[22m, 6 total
+M3 · EMRİ YERLEŞTİRME: uç 204 desin ama arkada hiçbir şey olmasın
+    bozulan yasa: 204 döner VE alıcı adına BUY emri yerleşir (uç boş dönmüyor)
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m3 failed[39m[22m, [1m[32m3 passed[39m[22m, 6 total
+M4 · ESKİ SÖZLEŞMEYE DÖN: ölü ilana 404 yerine 409
+    bozulan yasa: iptal edilmiş ilan: 404 (409 DEĞİL)
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m5 passed[39m[22m, 6 total
+KONTROL · yalnız yorum (yeşil KALMALI)
+    bozulan yasa: —
+    ✓ YEŞİL (beklenen YEŞİL) — [1mTests:       [22m[1m[32m6 passed[39m[22m, 6 total

@@ -32,6 +32,49 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-18 · 🟢 **TEST BORCU KAPANDI — kırmızı 0; sıradaki kapı MONEY IN**)
+
+### 21.293 · ÖLÜ SÖZLEŞMEYİ DOĞRULAYAN TEST YEŞİLE BOYANMAZ, DÖNÜŞTÜRÜLÜR
+
+`tests/store/store.buy.test.ts` aylardır 6 kırmızı taşıyordu (belgeli borç):
+testler split-brain fix'inden ÖNCEKİ **senkron satış** sözleşmesini doğruluyordu.
+
+**Önce kapsam ölçüldü** — altı davranışın altısı da başka süitlerde çivili
+(worker · marketplace.e2e · store.dead-listing 4 test · store.sold-visibility
+5 test). Yani bu kırmızılar **hiçbir kapsam eklemiyordu**. İkisi ise bugünkü
+mimaride **yapısal olarak doğrulanamazdı**: uç emri ilana değil **çiftin
+defterine** koyuyor, rezerv `calculateQuote` ile **en ucuz ask**'ten
+hesaplanıyor ⇒ *"pahalı ilana bakiye yetmez → 409"* cümlesi yanlıştı.
+Düzeltilecek olan kod değil **cümleydi**.
+
+**İnen (dal `asc-gonderim-kapisi`):**
+- `tests/store/store.buy.test.ts` — bugünkü HTTP uç sözleşmesi, **6/6 yeşil**:
+  204 + emir GERÇEKTEN yerleşir · 204 ≠ SATILDI (settle asenkron) · ikinci alım
+  da 204 (çoklu BUY meşru; koruma rezervasyonda) · kendi ilanı 400 + emir yok ·
+  ölü ilan 404 (409 DEĞİL) + para kilitlenmez · **vakum nöbeti** (sayaç kör değil)
+- `tools/nobet/satin_alma_sozlesmesi_mutasyon.py` + karne — **5/5**: satıcı
+  kapısını sök · ölü ilan kapısını sök · **emri hiç yerleştirme** · eski 409'a
+  dön → dördü de kendi testini kırdı, KONTROL yeşil kaldı
+- `tools/test-baseline.json` — cırcır **aynı commit'te** sıkıldı:
+  kirmiziTest 6 → **0** · kirmiziSuit **boş** · enAzGecen 4900 → **5090**
+
+**Ölçüm (kapının kendi raporu, `reports/test-gate/2026-09-17T22-01-01Z-ddb3a9c/`):**
+geçen **5108** · kırmızı **0** · koşamayan süit **0**. `5103 − 1 + 6 = 5108`
+eşitliği başka hiçbir süitin değişmediğini ayrıca doğruluyor. Nöbetler: **333
+koştu · kırmızı yok · diskte 333** (iki bağımsız sayım eşit).
+
+**⚠ 21.292'ye SINIR (çürütme değil daraltma):** aynı koşumda heap tepesi
+**8211 MB** — eski tavanın (8192) **üstünde**. Tavan yükseltmesi "çözüm değil
+örtü"ydü ve o hüküm duruyor; ama artık **taşıyıcı**.
+
+### ⟶ SIRADAKİ ADIM
+**#109 · MONEY IN** — ilk gerçek `isTest=false` alımın teslimi. Kod tarafında
+bekleyen bir borç kalmadı; bu kalem ölçümle değil **oyuncuyla** kapanır.
+Kod borcu olarak açık kalan tek şey: segfault kök nedeni (tek örnek, sembolize
+olmayan offset'ler — tekrarı beklemek dışında yapılacak dürüst bir şey yok).
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-15 · 💳 **İKİ ORTAMLI SATIN ALMA DOĞRULAMASI — kod dalda, canlıda DEĞİL**)
 
 ### 🔴 21.267 · ORTAM AYARDAN DEĞİL YÜKTEN ÖĞRENİLİR
