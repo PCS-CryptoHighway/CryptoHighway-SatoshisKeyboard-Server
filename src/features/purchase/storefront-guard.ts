@@ -61,6 +61,18 @@ export const TESLIM_SABIT_ITEM_KODLARI = [
 // Bunu yakalayan şey `tests/purchase/teslim-sabitleri.test.ts`in "ölü kod yok"
 // kapısıydı: liste kaynağın İLERİSİNDEYDİ.
 
+/**
+ * KERVAN RAFININ BAĞLAMA ÖNEKİ — rafa yalnız bu önekli bir Apple ürünü girebilir.
+ *
+ * ⚠ İKİNCİ TANIM BİLEREK: asıl sabit `scripts/seed-caravan-rafi.ts`
+ * (`ITEM_URUN_ONEKI`) ve oradaki satır `tools/plan/kanit/mutasyon_kervan_rafi.py`
+ * tarafından BİREBİR METİN olarak mutasyona uğratılıyor — taşımak var olan bir
+ * kanıtı sessizce bozardı. Onun yerine iki tanım arasına PARİTE nöbeti kondu
+ * (`tests/purchase/storefront-guard.test.ts` C1.1e): ayrıştıkları an kırmızı.
+ * Kalkan `scripts/`ten import EDEMEZ (üretim derlemesinde yok + döngü).
+ */
+export const KERVAN_RAFI_URUN_ONEKI = 'com.cryptohighway.item.';
+
 export interface StorefrontViolation {
   kind:
     | 'ÖLÜ_BUTON'
@@ -297,16 +309,62 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
   // "boş vitrin" diye bağırıyordu. Ama sıfır kayıt "raf boşaldı" değil
   // "bu yüzey hiç kurulmadı" demektir — başka bir durum, ve onu burada
   // bağırmak yanlış alarmdır. Yasa yalnız RAF VARDI VE BOŞALDI hâlini sınar.
+  // 🔴 ULAŞILABİLİRLİK DİSİPLİNİ — BU YASA DA O KOVAYA DÜŞTÜ (2026-09-17).
+  //
+  // Aşağıdaki `AYRICALIK_YÜKSELTME` kuralı bu dersi bu dosyada zaten yazdı:
+  // *"kalıcı degraded bir sinyali gürültüye çevirir ve bir sonraki GERÇEK
+  // ihlal onun içinde kaybolur."* Ölçüm (21.283) gösterdi ki BOŞ_VİTRİN tam
+  // olarak o sınıfa düşmüş durumda ve kimse fark etmemişti:
+  //
+  //   · Rafa yalnız `com.cryptohighway.item.<itemCode>` önekli bir ürün
+  //     girebilir (bağlama sözleşmesi; `scripts/seed-caravan-rafi.ts` K5).
+  //   · Bugün katalogda o önekten TEK BİR ÜRÜN YOK — yalnız gold_tier_* ·
+  //     pack.* · sub.* var.
+  //   ⇒ Raf HİÇBİR veri yazımıyla dolmaz. Yeni bir App Store ürünü açılması
+  //     gerekir (READER-EL + Apple incelemesi).
+  //
+  // Yani ihlal "birileri raf koymayı unuttu" demiyordu; kapatılması bu
+  // sunucunun elinde OLMAYAN bir durumu süresiz kırmızı tutuyordu — ve
+  // `/health` her ihlalde `degraded` olduğu için, PARA YOLUNDAKİ bir sonraki
+  // gerçek ihlal bunun içinde kaybolacaktı. Ayrım tek soruda, komşu kuralın
+  // birebir aynısı:
+  //   · rafa girebilecek ürün VAR → bir veri yazımı rafı doldurur → İHLAL
+  //   · rafa girebilecek ürün YOK → bugün kimse dolduramaz → GÖRÜNÜR ama
+  //     kırmızı DEĞİL (WARN; raf tablosunda ve logda durur)
+  // Gizlemek ile önceliklendirmek farklı şeylerdir; ikincisi yapılıyor.
+  //
+  // ⚠ KENDİLİĞİNDEN GERİ DÖNER: ASC'de item başına ürün açıldığı gün
+  // `rafaGirebilirUrunler` > 0 olur ve yasa KOD DEĞİŞMEDEN yeniden kırmızıya
+  // döner. Muafiyet bir tarihe değil, ÖLÇÜLEN bir olguya bağlı.
+  const rafaGirebilirUrunler = products.filter(
+    p => p.status === 'ACTIVE' && p.appleProductId.startsWith(KERVAN_RAFI_URUN_ONEKI),
+  );
   if (caravan.length > 0 && caravanCanli.length === 0 && caravanPlanli.length === 0) {
-    violations.push({
-      kind: 'BOŞ_VİTRİN',
-      surface: 'caravanItem',
-      id: 'caravan',
-      detail:
-        `caravan rafında şu an 0 kalem var ve GELECEĞE planlanmış 0 kalem — ` +
-        `oyuncu vitrine bakıyor, hiçbir şey görmüyor ve bir daha dolacağına ` +
-        `dair kayıt yok (toplam ${caravan.length} kayıt, hepsi bitmiş/iptal).`,
-    });
+    if (rafaGirebilirUrunler.length > 0) {
+      violations.push({
+        kind: 'BOŞ_VİTRİN',
+        surface: 'caravanItem',
+        id: 'caravan',
+        detail:
+          `caravan rafında şu an 0 kalem var ve GELECEĞE planlanmış 0 kalem — ` +
+          `oyuncu vitrine bakıyor, hiçbir şey görmüyor ve bir daha dolacağına ` +
+          `dair kayıt yok (toplam ${caravan.length} kayıt, hepsi bitmiş/iptal). ` +
+          `Rafa girebilecek ${rafaGirebilirUrunler.length} ürün VAR → bir veri ` +
+          `yazımı bunu kapatır (scripts/seed-caravan-rafi.ts --yaz).`,
+      });
+    } else {
+      logger.warn('storefront.caravanShelf.unfillable', {
+        toplamKayit: caravan.length,
+        canli: 0,
+        planli: 0,
+        onek: KERVAN_RAFI_URUN_ONEKI,
+        why:
+          'Kervan rafı boşaldı AMA rafa girebilecek hiçbir ACTIVE ürün yok ' +
+          '(bağlama sözleşmesi: ' + KERVAN_RAFI_URUN_ONEKI + '<itemCode>). ' +
+          'Hiçbir veri yazımı dolduramaz; ASC\'de item başına ürün açılması ' +
+          'gerekir (READER-EL). O gün bu satır kendiliğinden İHLAL olur.',
+      });
+    }
   }
 
   // ── C1.2 packDefinition — ürünü VE içeriği bulunmalı (C2 ile birleşik)

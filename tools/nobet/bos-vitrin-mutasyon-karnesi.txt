@@ -1,0 +1,20 @@
+BOŞ VİTRİN — ULAŞILABİLİRLİK AYRIMI · MUTASYON KARNESİ (2026-09-17)
+hedef: src/features/purchase/storefront-guard.ts
+süit : tests/purchase/storefront-guard.test.ts
+
+M0 · dokunulmamış ağaç           → YEŞİL  ([1mTests:       [22m[1m[32m42 passed[39m[22m, 42 total)
+M1 · AYRIMI SÖK: ulaşılamaz raf da ihlal sayılsın (eski davranış geri gelsin)
+    bozulan yasa: C1.1d · ulaşılamaz ≠ ihlal
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m2 failed[39m[22m, [1m[32m40 passed[39m[22m, 42 total
+M2 · AYRIMI TERSİNE ÇEVİR: doldurulabilir raf boşken SUSSUN
+    bozulan yasa: C1.1c · doldurulabilir raf boşsa bağır
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m4 failed[39m[22m, [1m[32m38 passed[39m[22m, 42 total
+M3 · ÖNEK KAYSIN: kalkanın sabiti seed betiğininkinden ayrılsın
+    bozulan yasa: C1.1e · önek paritesi
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m4 failed[39m[22m, [1m[32m38 passed[39m[22m, 42 total
+M4 · PASİF ÜRÜN DE SAYILSIN: emekli SKU rafı 'doldurulabilir' göstersin
+    bozulan yasa: C1.1d · yalnız ACTIVE ürün rafı doldurabilir
+    ✓ KIRMIZI (beklenen KIRMIZI) — [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m41 passed[39m[22m, 42 total
+KONTROL · yalnız yorum (yeşil KALMALI)
+    bozulan yasa: —
+    ✓ YEŞİL (beklenen YEŞİL) — [1mTests:       [22m[1m[32m42 passed[39m[22m, 42 total

@@ -10,7 +10,12 @@ import {
   __setStorefrontAuditForTest,
   isProductBlocked,
   isPackBlocked,
+  KERVAN_RAFI_URUN_ONEKI,
 } from '../../src/features/purchase/storefront-guard';
+// C1.1e — önek paritesi: asıl sabit seed betiğinde, kalkandaki ikizi onunla
+// karşılaştırılır (kalkandaki nota bakınız: taşımak var olan bir mutasyon
+// kanıtını bozardı).
+import { ITEM_URUN_ONEKI } from '../../scripts/seed-caravan-rafi';
 
 /**
  * PARA YOLU KALKANI (T0-4) — C1/C2 denetimi + D1 kümeleri.
@@ -257,6 +262,20 @@ describe('runStorefrontAudit — C1/C2', () => {
       select: { id: true },
     });
     const anyItem = await prisma.item.findFirst({ where: { status: 'ACTIVE' }, select: { id: true } });
+    // 🔴 2026-09-17 (21.283): yasa artık ULAŞILABİLİRLİĞE bakıyor — raf ancak
+    // DOLDURULABİLİRKEN boş kalırsa ihlaldir. Bu testin dersi (engelli satır
+    // canlı değildir) değişmedi; fikstür rafı doldurulabilir kılmak için önekli
+    // bir ürün kurar, yoksa yasa haklı olarak susardı.
+    const rafUrunu = await prisma.storeProduct.create({
+      data: {
+        appleProductId: `${KERVAN_RAFI_URUN_ONEKI}ghost_dolabilir`,
+        googleProductId: 'ghost.item.google.dolabilir',
+        priceTier: 'tier1',
+        productType: 'NON_CONSUMABLE',
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    });
     const yeni: string[] = [];
     try {
       for (const d of digerleri) {
@@ -288,8 +307,125 @@ describe('runStorefrontAudit — C1/C2', () => {
         await prisma.caravanItem.update({ where: { id: d.id }, data: { status: d.status } });
       }
       await prisma.storeProduct.delete({ where: { id: subProduct.id } });
+      await prisma.storeProduct.delete({ where: { id: rafUrunu.id } });
     }
   }, 30000);
+
+  /**
+   * C1.1c/d — ULAŞILABİLİRLİK AYRIMI (2026-09-17, hüküm 21.283).
+   *
+   * Kalkanın KENDİ doktrini (aynı dosya, `AYRICALIK_YÜKSELTME`): ulaşılamayan
+   * bir yapılandırmayı ihlal kovasına koymak `/health`i süresiz kırmızıda
+   * tutar ve *bir sonraki GERÇEK ihlal onun içinde kaybolur.* BOŞ_VİTRİN tam o
+   * sınıfa düşmüştü ve kimse fark etmemişti: rafa yalnız
+   * `com.cryptohighway.item.*` önekli bir ürün girebilir, canlı katalogda o
+   * önekten HİÇ yok — yani raf hiçbir veri yazımıyla dolmuyordu.
+   *
+   * İki yasa, tek fark: rafa girebilecek ürün var mı.
+   */
+  const bosRafKur = async (rafUrunuDurumu: 'ACTIVE' | 'INACTIVE' | null) => {
+    const digerleri = await prisma.caravanItem.findMany({
+      where: { status: { not: 'CANCELED' } },
+      select: { id: true, status: true },
+    });
+    for (const d of digerleri) {
+      await prisma.caravanItem.update({ where: { id: d.id }, data: { status: 'CANCELED' } });
+    }
+    const anyItem = await prisma.item.findFirst({ where: { status: 'ACTIVE' }, select: { id: true } });
+    const gecmisUrun = await prisma.storeProduct.create({
+      data: {
+        appleProductId: 'com.cryptohighway.ghost_gecmis_raf',
+        googleProductId: 'ghost.gecmis.raf.google',
+        priceTier: 'tier1',
+        productType: 'NON_CONSUMABLE',
+        status: 'ACTIVE',
+      },
+      select: { id: true },
+    });
+    // RAF VARDI VE BOŞALDI: penceresi geçmiş tek satır. (Hiç kayıt olmaması
+    // başka bir hâldir — "bu yüzey hiç kurulmadı" — ve yasa onu sınamaz.)
+    const bitmis = await prisma.caravanItem.create({
+      data: {
+        itemId: anyItem!.id,
+        storeProductId: gecmisUrun.id,
+        status: 'ENDED',
+        startsAt: new Date(Date.now() - 2 * 60 * 60 * 1000),
+        endsAt: new Date(Date.now() - 60 * 60 * 1000),
+      },
+      select: { id: true },
+    });
+    const rafUrunu = rafUrunuDurumu
+      ? await prisma.storeProduct.create({
+          data: {
+            appleProductId: `${KERVAN_RAFI_URUN_ONEKI}ghost_ulasilabilir`,
+            googleProductId: 'ghost.item.google.ulasilabilir',
+            priceTier: 'tier1',
+            productType: 'NON_CONSUMABLE',
+            status: rafUrunuDurumu,
+          },
+          select: { id: true },
+        })
+      : null;
+    return { digerleri, gecmisUrun, bitmis, rafUrunu };
+  };
+
+  const bosRafSok = async (k: Awaited<ReturnType<typeof bosRafKur>>) => {
+    await prisma.caravanItem.delete({ where: { id: k.bitmis.id } });
+    if (k.rafUrunu) await prisma.storeProduct.delete({ where: { id: k.rafUrunu.id } });
+    await prisma.storeProduct.delete({ where: { id: k.gecmisUrun.id } });
+    for (const d of k.digerleri) {
+      await prisma.caravanItem.update({ where: { id: d.id }, data: { status: d.status } });
+    }
+  };
+
+  it('C1.1c: raf DOLDURULABİLİRKEN boşsa BOŞ_VİTRİN doğar (bir veri yazımı kapatır)', async () => {
+    const k = await bosRafKur('ACTIVE');
+    try {
+      const res = await runStorefrontAudit();
+      const bos = res.violations.find(v => v.kind === 'BOŞ_VİTRİN' && v.surface === 'caravanItem');
+      expect(bos).toBeTruthy();
+      // İhlal NE YAPILACAĞINI söylemeli; sayı iddia değil ölçümdür.
+      expect(bos!.detail).toContain('Rafa girebilecek 1 ürün VAR');
+    } finally {
+      await bosRafSok(k);
+    }
+  }, 30000);
+
+  it('C1.1d: raf DOLDURULAMAZKEN boşsa BOŞ_VİTRİN SUSAR (ulaşılamaz ≠ ihlal)', async () => {
+    const k = await bosRafKur(null);
+    try {
+      const res = await runStorefrontAudit();
+      const bos = res.violations.find(v => v.kind === 'BOŞ_VİTRİN' && v.surface === 'caravanItem');
+      // Gizlenmiyor — KIRMIZIYA SAYILMIYOR. Görünürlüğü WARN logu ve raf tablosu taşır.
+      expect(bos).toBeUndefined();
+    } finally {
+      await bosRafSok(k);
+    }
+  }, 30000);
+
+  /**
+   * C1.1f — M4 MUTASYONU YEŞİL KALDI (2026-09-17, hüküm 21.283).
+   *
+   * Yasa "rafı yalnız SATILABİLİR (ACTIVE) bir ürün doldurabilir" diyordu ama
+   * hiçbir fikstürde emekliye ayrılmış önekli ürün yoktu: `p.status === 'ACTIVE'`
+   * koşulunu sökmek TEK BİR testi bile kırmıyordu. Yazılı ama SINANMAYAN yasa
+   * süstür ([[feedback_mutasyon_yesil_kalirsa]] — üçüncü sebep). C0'ın dersi
+   * burada da geçerli: *"satır var" ≠ "satılabilir".*
+   */
+  it('C1.1f: PASİF önekli ürün rafı DOLDURMAZ — BOŞ_VİTRİN yine susar', async () => {
+    const k = await bosRafKur('INACTIVE');
+    try {
+      const res = await runStorefrontAudit();
+      const bos = res.violations.find(v => v.kind === 'BOŞ_VİTRİN' && v.surface === 'caravanItem');
+      expect(bos).toBeUndefined();
+    } finally {
+      await bosRafSok(k);
+    }
+  }, 30000);
+
+  it('C1.1e: önek PARİTESİ — kalkanın sabiti ile seed betiğininki ayrışamaz', () => {
+    expect(KERVAN_RAFI_URUN_ONEKI).toBe(ITEM_URUN_ONEKI);
+  });
 });
 
 describe('D1 bellek kümeleri', () => {
