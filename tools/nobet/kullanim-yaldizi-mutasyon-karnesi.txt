@@ -1,0 +1,43 @@
+KULLANIM YALDIZI — MUTASYON KARNESİ · 2026-09-17 22:33
+hedef : src/content/kullanim-yaldizi/kullanim-yaldizi.icerik.ts
+nöbet : tests/icerik/kullanim-yaldizi-nobet.test.ts  (izole DB, scripts/test-izole.sh)
+─────────────────────────────────────────────────────────────────────
+M0 · dokunulmamış taban                           bekle=GREEN  sonuc=GREEN        TUTTU
+          Tests:       31 passed, 31 total
+M1 · kullanım unvanı = sahiplik unvanı           bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-5 · iki unvan ayrı kalır
+          Tests:       2 failed, 29 passed, 31 total
+          kırılan: kullanım unvanı sahiplik unvanından FARKLIDIR|unvanlar birbirinden farklıdır (hat başına tek ad)|
+M2 · bildirim eşiği 25→30 (sunucudan ayrışır) bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-3 · eşik sunucuyla aynı
+          Tests:       1 failed, 30 passed, 31 total
+          kırılan: bildirimdeki sayı sunucudaki GILD_THRESHOLD ile AYNIDIR|
+M4 · sahiplik sayacı altın giydi                  bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-2 · yaldız rengi yalnız kullanımda
+          Tests:       1 failed, 30 passed, 31 total
+          kırılan: sahiplik ekseni NÖTR, ustalık ekseni brandGold|
+M5 · stat tarayıcısının sembolleri bozuldu      bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-4 · semboller kaynakta bulunur
+          Tests:       1 failed, 30 passed, 31 total
+          kırılan: POZİTİF KONTROL — tarayıcı taşıyıcı dizinde bulmak ZORUNDA|
+M7 · çağrı yeri tanım dosyasına çevrildi      bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-1 · varlık ≠ rol
+          Tests:       1 failed, 30 passed, 31 total
+          kırılan: kanalın ÇAĞRI rolü gerçektir ve Omegatsu faz bloğunun İÇİNDEDİR|
+M3 · bir yazıt silindi (kapsam seed'den ayrışır) bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-9 · kapsam seed ile aynı
+          Tests:       1 failed, 30 passed, 31 total
+          kırılan: yazıt kapsamı seed kapsamıyla TAM ÖRTÜŞÜR|
+M6 · park sebebi silindi                            bekle=RED    sonuc=RED          TUTTU
+          yasa: YASA-8 · park sebebi adıyla yazılır
+          Tests:       1 failed, 30 passed, 31 total
+          kırılan: PARK sebepsiz olmaz|
+KONTROL · zararsız yorum satırı                  bekle=GREEN  sonuc=GREEN        TUTTU
+          yasa: hiçbiri (yeşil kalmalı)
+          Tests:       31 passed, 31 total
+          kırılan: 
+─────────────────────────────────────────────────────────────────────
+TUTTU    : 8
+KACIRDI  : 0
+ESLESMEDI: 0
+GERİ     : bire bir
