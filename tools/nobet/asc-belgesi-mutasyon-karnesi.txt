@@ -1,0 +1,10 @@
+ASC ÜRÜN METİN BELGESİ ↔ SUNUCU — MUTASYON KARNESİ (2026-09-17 · hüküm 21.275)
+Hedef: docs/asc-product-metadata.md · Süit: tests/subscription/store-promise-parity.test.ts
+M1 belgede 2026-08-12'den beri duran GERÇEK kusuru geri koyar (44× yanlış beyan).
+
+✅ M1 · GERÇEK KUSURU GERİ KOY: Ultimate ilk ay 225.000 → 10.000.000 (44×) [EN ilk ay = sunucu] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m57 passed[39m[22m, 58 total
+✅ M2 · TR Basic ilk ay 1.500 → 200 (eski merdiven) [TR ilk ay = sunucu] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m57 passed[39m[22m, 58 total
+✅ M3 · Ultimate AYLIK vaadi 225.000 → 1.000.000 [EN aylık = sunucu] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m57 passed[39m[22m, 58 total
+✅ M4 · belge tek kaynağı ADIYLA söylemesin [TEK KAYNAK] → KIRMIZI · [1mTests:       [22m[1m[31m1 failed[39m[22m, [1m[32m57 passed[39m[22m, 58 total
+✅ KONTROL · sayı iddiası taşımayan metin değişir → YEŞİL · [1mTests:       [22m[1m[32m58 passed[39m[22m, 58 total
+KARNE: 4/4 mutasyon kendi yasasını kırdı · kontrol ✅

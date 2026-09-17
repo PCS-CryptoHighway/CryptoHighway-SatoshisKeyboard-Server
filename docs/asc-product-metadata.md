@@ -13,6 +13,22 @@
 >
 > **Zorunlu compliance notu (her description içinde):** Virtual content + no real-world value + auto-renewal disclosure (sub'lar).
 
+> ---
+>
+> 🔴 **GOLD SAYILARI TEK KAYNAKTAN GELİR — ELLE YAZILMAZ (2026-09-17 · hüküm 21.275).**
+> Bu belge ASC'ye **elle kopyalanan** bir rehberdir; yani buradaki her sayı bir gün
+> mağazada oyuncunun önüne çıkar. 2026-08-17'de Gold merdiveni düz hizmete çevrildi
+> (Basic 1.500 · Premium 4.000 · Pro 22.500 · Ultimate 225.000; **ilk ay = sonraki
+> aylar**) ve iOS metni ile sunucu aynı turda hizalandı — **ama bu belge hizalanmadı
+> ve 2026-08-12'de donmuş kaldı.** Sonuç: buradan kopyalayan biri Ultimate için
+> **10.000.000 Gold** vaat edecekti; sunucu 225.000 veriyor — **44 kat** yanlış beyan.
+> Canlı mağazaya çıkmamış olması iyi şanstı, mekanizma değil.
+>
+> Tek gerçek: `src/features/subscription/grant/tier-grant.config.ts` → `TIER_GRANTS`.
+> Nöbet: `tests/subscription/store-promise-parity.test.ts` → **"ASC BELGESİ"** bloğu
+> bu dosyayı okur ve sunucuyla karşılaştırır; ayrışırlarsa süit kırılır.
+> Merdiven değişirse ÜÇ yüzey aynı turda değişir: sunucu · iOS metni · bu belge.
+
 ---
 
 ## 1. `com.cryptohighway.sub.basic` — Auto-Renewable Subscription
@@ -35,13 +51,13 @@
 Begin your Laser Focus Again (LFA) journey with the Basic tier.
 
 First month:
-• 1,000 Gold (virtual in-game currency)
+• 1,500 Gold (virtual in-game currency)
 • 3 Refinement Boost Scrolls (+5% forge success chance each)
 • 3 Copy Scrolls (sacrifice replacements)
 • Your first equipment item, ready to forge
 
 Every month after:
-• 200 Gold
+• 1,500 Gold
 • 2 Refinement Boost Scrolls + 1 Copy Scroll
 
 All items are virtual and stay inside the game. They have no real-world value and cannot be exchanged for money, cryptocurrency, or any real asset.
@@ -60,13 +76,13 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Laser Focus Again (LFA) yolculuğuna Basic paketi ile başla.
 
 İlk ay:
-• 1.000 Gold (oyun içi sanal para birimi)
+• 1.500 Gold (oyun içi sanal para birimi)
 • 3 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
 • 3 Copy Scroll (kurban yerine kullanılır)
 • Forge'a hazır ilk ekipman eşyan
 
 Sonraki her ay:
-• 200 Gold
+• 1.500 Gold
 • 2 Refinement Boost Scroll + 1 Copy Scroll
 
 Tüm içerikler sanaldır, oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
@@ -96,13 +112,13 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Commander's Legacy — the Premium tier delivers the full LFA base equipment set every month.
 
 First month:
-• 10,000 Gold (virtual in-game currency)
+• 4,000 Gold (virtual in-game currency)
 • 10 Refinement Boost Scrolls + 5 Copy Scrolls
 • One copy of every base equipment item at Standard level
 • One APS Master item at Standard level
 
 Every month after:
-• 2,000 Gold
+• 4,000 Gold
 • 5 Refinement Boost Scrolls + 3 Copy Scrolls
 • One copy of every base equipment item at Standard level
 
@@ -124,13 +140,13 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Commander's Legacy — Premium paketi LFA'nın eksiksiz temel ekipman setini her ay teslim eder.
 
 İlk ay:
-• 10.000 Gold (oyun içi sanal para birimi)
+• 4.000 Gold (oyun içi sanal para birimi)
 • 10 Refinement Boost Scroll + 5 Copy Scroll
 • Her temel ekipman eşyasından 1 adet (Standard seviye)
 • Standard seviyesinde 1 APS Master eşyası
 
 Sonraki her ay:
-• 2.000 Gold
+• 4.000 Gold
 • 5 Refinement Boost Scroll + 3 Copy Scroll
 • Her temel ekipman eşyasından 1 adet (Standard seviye)
 
@@ -163,13 +179,13 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Market Founder — the Pro tier unlocks Paragon-level content for serious operators.
 
 First month:
-• 100,000 Gold (virtual in-game currency)
+• 22,500 Gold (virtual in-game currency)
 • 15 Refinement Boost Scrolls + 8 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Omegatsu Master items at Paragon level
 
 Every month after:
-• 10,000 Gold
+• 22,500 Gold
 • 8 Refinement Boost Scrolls + 5 Copy Scrolls
 • Every base equipment item at Standard level
 • One APS Master item at Standard level
@@ -192,13 +208,13 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Market Founder — Pro paketi ciddi oyuncular için Paragon seviyesi içeriklerin kilidini açar.
 
 İlk ay:
-• 100.000 Gold (oyun içi sanal para birimi)
+• 22.500 Gold (oyun içi sanal para birimi)
 • 15 Refinement Boost Scroll + 8 Copy Scroll
 • Her temel ve fonksiyonel ekipman eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Omegatsu Master eşyaları
 
 Sonraki her ay:
-• 10.000 Gold
+• 22.500 Gold
 • 8 Refinement Boost Scroll + 5 Copy Scroll
 • Her temel ekipman eşyası Standard seviyede
 • Standard seviyede 1 APS Master eşyası
@@ -232,13 +248,13 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Satoshi's Sword — the Ultimate tier is the endgame experience.
 
 First month:
-• 10,000,000 Gold (virtual in-game currency)
+• 225,000 Gold (virtual in-game currency)
 • 20 Refinement Boost Scrolls + 10 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master + Omegatsu Master + Ultimate Master items at Paragon level
 
 Every month after:
-• 1,000,000 Gold
+• 225,000 Gold
 • 15 Refinement Boost Scrolls + 10 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master items at Paragon level
@@ -261,13 +277,13 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 Satoshi's Sword — Ultimate paketi endgame deneyimidir.
 
 İlk ay:
-• 10.000.000 Gold (oyun içi sanal para birimi)
+• 225.000 Gold (oyun içi sanal para birimi)
 • 20 Refinement Boost Scroll + 10 Copy Scroll
 • Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master + Omegatsu Master + Ultimate Master eşyaları
 
 Sonraki her ay:
-• 1.000.000 Gold
+• 225.000 Gold
 • 15 Refinement Boost Scroll + 10 Copy Scroll
 • Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master eşyaları

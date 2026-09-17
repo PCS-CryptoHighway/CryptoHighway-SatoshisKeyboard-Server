@@ -47,6 +47,28 @@ const IOS_STRINGS = path.resolve(
 );
 
 const varMi = fs.existsSync(IOS_STRINGS);
+
+/**
+ * 🔴 ÜÇÜNCÜ YÜZEY — ASC ÜRÜN METİN BELGESİ (2026-09-17 · hüküm 21.275).
+ *
+ * Bu nöbet iki yüzeyi karşılaştırıyordu: iOS metni ↔ sunucu grant'ı. Ama vaadin
+ * ÜÇÜNCÜ bir yüzeyi daha var ve o, oyuncunun PARA ÖDEMEDEN ÖNCE gördüğü yer:
+ * App Store ürün açıklaması. O metin `docs/asc-product-metadata.md`den ASC'ye
+ * ELLE kopyalanıyor — yani belge bir "doküman" değil, mağaza metninin KAYNAĞI.
+ *
+ * ÖLÇÜLDÜ (2026-09-17): belge 2026-08-12'de donmuştu ve 08-17'deki merdiven
+ * değişimini almamıştı. Dört kademenin SEKİZ vaadi de (iki dilde 16 satır)
+ * yanlıştı; en ağırı Ultimate: belge 10.000.000 Gold diyordu, sunucu 225.000
+ * veriyor — 44×. Canlıya çıkmamıştı (08-17'de abonelik açıklamaları sayısız
+ * kısa metinlerle değiştirilmişti) ama bu ŞANSTI: belgeden kopyalayan ilk
+ * insan yanlış beyanı mağazaya taşırdı.
+ *
+ * Kapı bu yüzden belgeyi de okur. Belge yoksa test ATLANMAZ — KIRILIR: bu
+ * dosya bu depoda yaşar, yokluğu bir ortam farkı değil bir kayıptır.
+ */
+const ASC_BELGESI = path.resolve(__dirname, '../../docs/asc-product-metadata.md');
+const ascMetin = fs.readFileSync(ASC_BELGESI, 'utf-8');
+
 const metin = varMi ? fs.readFileSync(IOS_STRINGS, 'utf-8') : '';
 
 /** `"anahtar" = "değer";` satırından değeri okur. */
@@ -615,5 +637,85 @@ describe('Streak vaadi ↔ sunucu sabiti (subs.premium.desc)', () => {
       // başlar. O gün bu kapı kırılsın ve bir insan baksın.
       expect({ dil, cumle, sayilar, sunucuEsigi: esik }).toMatchObject({ sayilar: [esik] });
     });
+  });
+});
+
+/* ═══════════════════════════════════════════════════════════════════════════
+ * ASC BELGESİ ↔ SUNUCU GERÇEĞİ — ÜÇÜNCÜ YÜZEY (2026-09-17 · hüküm 21.275)
+ *
+ * Yasa: belgedeki her Gold vaadi, sunucunun O KADEMEDE gerçekten verdiği
+ * sayıya eşit olmak zorunda. Kademe başına iki vaat var (ilk ay · sonraki
+ * aylar) ve iki dil (EN binlik ',' · TR binlik '.') — dördü de lock-step
+ * okunur, çünkü tek dili çivilemek öbürünün sessizce yalanlaşmasına izin
+ * verir ([[feedback_ikiz_ekran]]).
+ * ═══════════════════════════════════════════════════════════════════════ */
+describe('ASC BELGESİ ↔ sunucu gerçeği (üçüncü yüzey)', () => {
+  /** Bir ürün bloğunun gövdesi: `## N. \`<ürün id>\`` başlığından sonrakine kadar. */
+  function urunGovdesi(urunId: string): string {
+    const bas = ascMetin.indexOf('`' + urunId + '`');
+    expect({ urunId, bulundu: bas >= 0 }).toEqual({ urunId, bulundu: true });
+    const kalan = ascMetin.slice(bas);
+    const son = kalan.indexOf('\n## ', 1);
+    return son === -1 ? kalan : kalan.slice(0, son);
+  }
+
+  /**
+   * Bir dil bölümündeki "ilk ay" ve "sonraki aylar" Gold sayıları.
+   * Çapa BAŞLIK METNİDİR (konum değil): başlık değişirse kapı kırılır ve bir
+   * insan bakar — sessizce yanlış satırı ölçmeye başlamaz.
+   */
+  function goldVaatleri(govde: string, ilkBaslik: string, aylikBaslik: string, ayrac: ',' | '.'): {
+    ilk: number | null;
+    aylik: number | null;
+  } {
+    const oku = (baslik: string): number | null => {
+      const i = govde.indexOf(baslik);
+      if (i < 0) return null;
+      const satirlar = govde.slice(i).split('\n').slice(1, 4);
+      const goldSatiri = satirlar.find(l => l.includes('Gold'));
+      if (!goldSatiri) return null;
+      const s = tumSayilar(goldSatiri, ayrac);
+      return s.length > 0 ? s[0] : null;
+    };
+    return { ilk: oku(ilkBaslik), aylik: oku(aylikBaslik) };
+  }
+
+  const URUNLER = [
+    { seviye: 1 as const, id: 'com.cryptohighway.sub.basic' },
+    { seviye: 2 as const, id: 'com.cryptohighway.sub.premium' },
+    { seviye: 3 as const, id: 'com.cryptohighway.sub.pro' },
+    { seviye: 4 as const, id: 'com.cryptohighway.sub.ultimate' },
+  ];
+
+  it('belge OKUNDU — vakum kapısı (boş dosya "ihlal yok" sayılmaz)', () => {
+    expect(ascMetin.length).toBeGreaterThan(2000);
+    expect(ascMetin).toContain('com.cryptohighway.sub.ultimate');
+  });
+
+  describe.each(URUNLER)('$id', ({ seviye, id }) => {
+    it('EN: belgenin söylediği Gold = sunucunun verdiği Gold (ilk ay + aylık)', () => {
+      const g = urunGovdesi(id);
+      const v = goldVaatleri(g, 'First month:', 'Every month after:', ',');
+      expect({ id, ...v }).toEqual({
+        id,
+        ilk: TIER_GRANTS[seviye].firstGrant.gold,
+        aylik: TIER_GRANTS[seviye].monthly.gold,
+      });
+    });
+
+    it('TR: belgenin söylediği Gold = sunucunun verdiği Gold (ilk ay + aylık)', () => {
+      const g = urunGovdesi(id);
+      const v = goldVaatleri(g, 'İlk ay:', 'Sonraki her ay:', '.');
+      expect({ id, ...v }).toEqual({
+        id,
+        ilk: TIER_GRANTS[seviye].firstGrant.gold,
+        aylik: TIER_GRANTS[seviye].monthly.gold,
+      });
+    });
+  });
+
+  it('belge TEK KAYNAĞI adıyla söyler — buradan kopyalayan nereye bakacağını bilir', () => {
+    expect(ascMetin).toContain('TIER_GRANTS');
+    expect(ascMetin).toContain('store-promise-parity');
   });
 });
