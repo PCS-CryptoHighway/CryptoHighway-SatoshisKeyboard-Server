@@ -1941,3 +1941,63 @@ ajanın yarım kalmış tip hatası (`NetworkQuoteAsset`), ve bir FK ihlali. **K
 sahiplenmeden önce ÖNCE/SONRA ölç** — miras mı, benim mi. Aynı ağaçta birden fazla
 oturum test koşarken "kırmızı" bir sinyal değil bir gürültü olabilir; gürültüyü
 kanıt diye rapor etmek, gerçek kırmızıyı ucuzlatır.
+
+
+---
+
+# KUSUR SINIFLARI — YEDİ AD, YEDİ SORU (2026-09-18)
+
+Reader sordu: *"Hataları bugları içi boş eksikleri nasıl tespit ederim ya da oyun dünyasında
+bunun hakikati nedir — yetersiz tabir etmiş olabilirim."* Tabir yetersiz değildi; **"içi boş"
+bu projenin tezinin tam tersi** ve dolayısıyla doğru ad. Authenticity = içi dolu olmak.
+
+## Sınıflar, kendini ele verme biçimine göre
+
+| # | Ad | Nasıl davranır | Maliyet |
+|---|---|---|---|
+| 1 | KIRIK | bağırır | ucuz — kendini bulur |
+| 2 | KOF | **başarı taklidi yapar** | pahalı — sessiz |
+| 3 | SÜS | kural yazılı, uygulanmıyor | pahalı — koruma sanılır |
+| 4 | ÖLÜ | var, yolu yok | orta — ama güven yer |
+| 5 | BAYAT | bir zamanlar doğruydu | orta — yanlış yöne sevk eder |
+| 6 | KAYAN İKİZ | aynı kural iki yerde, biri kaymış | pahalı — biri hep unutulur |
+| 7 | YOK | şekli yoktur | en pahalı — aranamaz |
+
+**Avlanma soruları:** kof → *"oldu" cevabını, onu söyleyenin DIŞINDAN doğrula* · süs →
+*bilerek boz, kırılıyor mu* · ölü → *çağrı zincirini sonuna kadar say* · bayat → *bu cümle
+ne zaman doğruydu* · ikiz → *kaç yerde yazılı* · yok → *kapsam + yöntem olmadan yokluk iddia
+edilmez*.
+
+## Oyun dünyasındaki hakikat (asıl cevap)
+
+**Kırık bug oyuncuyu kızdırır → oyuncu KALIR.** Kızgınlık geri bildirimdir, yani hediyedir.
+**Kof an oyuncuyu kızdırmaz → oyuncu SESSİZCE GİDER.** Hiçbir sayaç kıpırdamaz; çökme yok,
+hata yok, her şey yeşil. Churn tek bir kırmızı satır bırakmaz.
+
+⇒ Bug **öfkeye**, kofluk **oyuncuya** mal olur. Ve bu doğrudan TME tezidir: zorluk gerçekse
+kazanım gerçektir ([[user_zorluk_gece_bekcisi]]). Sahte zorluk, sahte ödül üretir ve oyuncu
+bunu ölçmeden **hisseder**.
+
+## Alet bölüşümü — ve zayıf yanım
+
+Ölçüm aletlerim **2/3/6**'da güçlü (sayaç · mutasyon · parite). **4/5/7**'de zayıf. Bu iddia
+değil, bu oturumun ölçümü: bugünkü kusurların çoğu bir nöbet ateşlediği için değil **soruyla
+okuma** ile bulundu (ölü Güncelle düğmesi · ölü ReviewPrompt · sahte aciliyet metni · kendi
+yanlış segfault teşhisim). Nöbetler yalnız üçünü yakaladı (boş vitrin · p95 · taban).
+
+🔴 **Ve bu bölümü yazarken kendi tuzağıma düştüm:** "kaç nöbet ölü sınıfını kovalıyor" diye
+grep attım, 280 dosyanın 178'i eşleşti. Sayı **kör**: kelimenin geçmesi nöbetin o işi yaptığı
+anlamına gelmez ([[feedback_varlik_sorgusu_kordur]]). Raporlamadım.
+
+**Reader'ın aleti bende yok ve tek sorudur:** *"Bir şey oldu. Ne hissettim?"* — hiçbir şey
+hissetmediyse o an koftur (mekanizma çalışsa bile). O **yeri** işaretler, ben **mekanizmayı**
+bulurum; ve gösterilen yer tek yüzey değil **sınıf** olarak alınır (okuma yasası: kapsam
+parça değil topolojidir). ⚠ Bu asla bir ölçüm ödevine ya da kontrol listesine çevrilmez
+([[feedback_reader_telefon_gorevi_yasak]], [[feedback_reader_kontrol_listesi_yasak]]).
+
+## En tehlikeli kof: kendi cümlelerim
+
+*"Ölçtüm / kapandı / çalışıyor"* da içi boş olabilir — bu oturumda üç kez oldu. Savunma üç
+katman: **mutasyon** (kural gerçekten koruyor mu) · **vakum nöbeti** (araç boş elle de
+"temiz" diyor mu — [[feedback_vakum_basari]]) · **iki bağımsız sayım** (eşit değilse biri
+yalan söylüyor). "Eminim / emin değilim" ayrımı nezaket değil **kofluk filtresidir**.

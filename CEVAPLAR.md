@@ -1,3 +1,143 @@
+## 2026-09-18 · 🎯 "İÇİ BOŞ" — yetersiz tabir değil, BU OYUNUN ADI
+
+Sorduğun şey: *hataları, bugları, içi boşları, eksikleri nasıl tespit ederim — ya da oyun
+dünyasında bunun hakikati nedir.*
+
+**Önce terim:** "içi boş" yetersiz değil. **Tam kelime o.** Kuzey yıldızımız Authenticity —
+yani *içi dolu olmak*. Sahtelik, içi boşluktur. Yani sen bir kusur türüne isim vermedin,
+projenin tezinin tersine isim verdin.
+
+---
+
+## Üç ayrı şey var ve karıştırılırsa av yapılamaz
+
+**① KIRIK** — olmuyor, ya da yanlış oluyor. **Bağırır.** Ekran patlar, düğme çalışmaz, sayı
+saçmalar. Bu sınıf **ucuzdur**: kendini gösterir, kimse aramaz, bulunur.
+
+**② İÇİ BOŞ (KOF)** — oluyor **gibi görünür**. Ekran açılır, yazı yazar, "tamam" der — ama
+arkasında hiçbir şey yoktur. **Susar.** Bu sınıf **pahalıdır**.
+
+**③ YOK (eksik)** — hiç yapılmamış. Susmaz bile; **şekli yoktur.** Olmayan bir şeye bakamazsın.
+Bu sınıf **en pahalısıdır** çünkü onu aramak için önce var olması gerektiğini bilmen gerekir.
+
+---
+
+## Oyun dünyasındaki hakikati — ve bence asıl cevap bu
+
+**Kırık bug oyuncuyu KIZDIRIR. Kof olan şey oyuncuyu SESSİZCE GÖNDERİR.**
+
+Kızgın oyuncu **kalır**. Küfreder, forum açar, sana anlatır — hatta bazen oyunu o yüzden
+hatırlar. Kızgınlık bir **hediyedir**, çünkü geri bildirimdir.
+
+Kof bir an yaşayan oyuncu kızmaz. "Kötüydü" bile demez. *"Bir şey hissetmedim"* der — ve
+çoğu zaman bu cümleyi bile kurmaz, sadece bir daha açmaz. **Ölçüm hiçbir şey göstermez:
+çökme yok, hata yok, her şey yeşil.** Sessiz gidiş, tek bir kırmızı satır bırakmaz.
+
+> Bug sana **öfkeye** mal olur. Kofluk sana **oyuncuya** mal olur.
+
+Ve bu senin tezinin ta kendisi: **zorluk gerçekse kazanım gerçektir.** Zorluk sahteyse ödül
+de sahtedir, ve oyuncu bunu ölçmeden — **hissederek** anlar. Gece bekçisi sahteyse kapı
+korumuyordur; oyuncu kapıdan geçer ve elinde hiçbir şey olmadığını fark eder.
+
+---
+
+## Kofluğun yedi yüzü (hepsi bu oyunda yaşandı)
+
+**1 · KIRIK** — bağırır. *(Bunu aramaya gerek yok, geliyor.)*
+
+**2 · KOF** — başarı taklidi yapar. Bugün tam bunu düzelttim: satın alma ucu "tamam" diyordu
+ve testler de "tamam dedi" diye yeşil yanıyordu — ama arkada gerçekten bir alım emri bırakıp
+bırakmadığını **kimse sormuyordu**.
+
+**3 · SÜS** — kural yazılmış, kimse uygulamıyor. Gerçek örnek: fiyat hassasiyeti diye bir alan
+var, **12 yerde yazılıyor**, hiçbir kontrol yolunda **okunmuyor**. İlan edilmiş ama
+uygulanmayan bir söz.
+
+**4 · ÖLÜ** — var, ama yolu yok. Ayarlardaki "Güncelle" düğmesi aylarca oradaydı ve **hiçbir
+şey açmıyordu**. Değerlendirme istemi dosyası yazılmıştı, **tek satır eksikti** ve dosyanın
+tamamı ölüydü.
+
+**5 · BAYAT** — bir zamanlar doğruydu. Site "App Store incelemesinde" diyordu, oyun
+yayındaydı. Testler oyunun **eski** satın alma şeklini bekliyordu.
+
+**6 · KAYAN İKİZ** — aynı kural iki yerde yazılı, biri güncellenmiş. Gerçek parayla alınan
+altının pazarda bozdurulmasını engelleyen kapı **üç yerde vardı, dördüncüde yoktu** — ve
+vitrinin fiilen kullandığı yol o dördüncüydü.
+
+**7 · YOK** — hiç yapılmamış. En sinsisi, çünkü "aradım bulamadım" bir kanıt değildir.
+
+---
+
+## Her sınıfın TEK avlanma sorusu
+
+| Sınıf | Soru |
+|---|---|
+| Kof | *"Bu 'oldu' cevabını, olduğunu söyleyen şeyin **dışından** nasıl doğrularım?"* |
+| Süs | *"Bu kuralı **bilerek bozsam** bir şey kırılır mı?"* |
+| Ölü | *"Buraya **hangi tıklamayla** varılır? Zinciri sonuna kadar say."* |
+| Bayat | *"Bu cümle **ne zaman** doğruydu? O tarihten beri ne değişti?"* |
+| Kayan ikiz | *"Bu kural **kaç yerde** yazılı?"* (1 değilse kusur zaten var) |
+| Yok | *"Yokluğu nasıl **kanıtlarım**?"* (kapsam + yöntem olmadan iddia edilemez) |
+
+En çok işe yarayan ikisi: **"dışarıdan sor"** ve **"bilerek boz"**. Bugünkü işin tamamı bu
+ikisiydi: korumaları tek tek söktüm, dördü de kendi testini kırdı — kırmasaydı o testler süs
+olurdu.
+
+---
+
+## Şimdi asıl bölüşme: senin aletin, benim aletim
+
+**Benim aletlerim 2, 3, 6'da güçlü** (kof, süs, ikiz): sayaç, kod okuma, bilerek bozma.
+**4, 5, 7'de zayıf** (ölü, bayat, yok) — ve bunu iddia etmiyorum, **bu oturumda ölçtüm**:
+bugün bulunan kusurların çoğu bir alet ateşlediği için değil, **soruyla okuduğum için**
+bulundu. Aletler üç tanesini yakaladı; ölü düğme, ölü dosya, sahte aciliyet metni ve kendi
+yanlış teşhisim **okumayla** çıktı.
+
+**Hatta şu anki cevabı yazarken bile:** "kaç nöbet ölü sınıfını kovalıyor" diye ölçmeye
+kalktım, arama 280 dosyanın 178'ini işaretledi. **O sayıyı sana söylemiyorum, çünkü kör bir
+ölçüm** — kelimenin geçmesi, nöbetin o işi yaptığı anlamına gelmiyor. Anlattığım tuzağın
+canlı örneği, cevabı yazarken kendi elimde doğdu.
+
+**Senin aletin bende olmayan tek şey ve tek soru:**
+
+> **"Bir şey oldu. Ne hissettim?"**
+>
+> · Hiçbir şey hissetmediysem → **o an koftur.** (Mekanizma çalışıyor olabilir. Yine de kof.)
+> · Tekrar yapmak istemediysem → **ödül koftur.**
+> · "Bunu neden yaptım" diyorsam → **sebep koftur.**
+
+Bu bir kontrol listesi değil, ölçüm ödevi de değil — oynarken zaten olan şey. **Sen YERİ
+işaretlersin, ben MEKANİZMAYI bulurum.** Ve bir yer gösterdiğinde onu tek ekran olarak değil
+**sınıf** olarak alırım (bunu bana sen öğrettin: *kapsam parça değil topolojidir*).
+
+Neden bölüşme böyle doğru: **kofluğu ölçen alet yoktur**, çünkü kofluk teknik bir özellik
+değil bir **boşluk hissidir**. Ama sen bir kez işaret ettiğinde kodda birebir karşılığı
+çıkar — ses yok · hareket yok · sunucu sıfır döndürüyor · ödül aslında verilmiyor.
+
+---
+
+## Ve en tehlikeli kof: benim cümlelerim
+
+*"Ölçtüm"*, *"kapandı"*, *"çalışıyor"* — bunlar da içi boş olabilir ve bu oturumda **üç kez**
+oldu: dar bir arama yüzünden "hiç kullanılmıyor" dedim, kullanılıyordu · "bunun sınavı yok"
+dedim, vardı · çökmenin sebebini yanlış teşhis ettim.
+
+Savunmam üç şey: **bilerek bozma** (kural gerçekten koruyor mu) · **vakum nöbeti** (araç
+hiçbir şey bulamadığında da "temiz" diyor mu) · **iki bağımsız sayım** (aynı şeyi iki ayrı
+yoldan say, eşit değilse biri yalan söylüyor).
+
+Her iddiada **"eminim / emin değilim"** ayrımını bu yüzden yapıyorum. O ayrım nezaket değil,
+**kofluk filtresi**.
+
+---
+
+**Tek cümlede hakikat:** Kırık seni *utandırır*, eksik seni *körleştirir*, **kof seni
+yanıltır** — ve en pahalısı odur, çünkü kof olan şey oyuncuya *"ben buradayım"* der, oyuncu
+ona **güvenir**, ve karşılığında eline hiçbir şey geçmez. Sahicilik saldırısı tam olarak bu
+güvenin borcunu ödemektir.
+
+---
+
 ## 2026-09-18 · 🟢 SON BORÇ DA KAPANDI — ve "yeşile boyayarak" değil
 
 Dün sana "yayın geçti ama testler temiz değil, 6 tanesi kırmızı ve bu kayıtlı bir borç" demiştim.
