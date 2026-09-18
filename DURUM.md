@@ -32,6 +32,27 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-18 · 🧾 **MAĞAZANIN ÜÇ RAFI ÖLÇÜLEBİLİR — 10 düğme · TestFlight 393 VALID**)
+
+- **21.298** — eylem kaydı 1 → **10 düğme** (abonelik BASIC/PREMIUM/PRO/ULTIMATE · Gold ×3 ·
+  paket: season_2 / season_3 premium · starter_099). Nöbet her kayda genişledi + Y6 kayıt
+  tabanı; mutasyon **3/3** + kontrol. Founder ve ayrı starter kartı bilinçli olarak bağlanmadı
+  (eylemleri satır içi ödeme gövdesi — kopya yasak, canlı ödeme kodu ölçüm için taşınmaz).
+- **21.299** — rafta Sezon 2 + Sezon 3 bileti: **kusur yok**. Canlı salt-okur
+  (`tools/prod-yaz/sezon-bilet-oku.js`): season_2 ACTIVE → **2026-09-18T21:13Z** bitiyor,
+  season_3 ön satışta (tasarım). İki alarmım da çürüdü (bayat yorum · kalkanın C1.6b'sini okumadan
+  "ters yön yok" demek).
+- **TestFlight 393** ASC'de **VALID** (API ile doğrulandı).
+
+### ⟶ SIRADAKİ ADIM
+1. **Tahmin doğrulaması (kod ≠ çalıştı):** 21:13Z devrinden sonra aynı okuyucuyu koş —
+   `season_2__premium_pass` **rafta=false**, season_3 **ACTIVE** olmalı:
+   `ssh -i ~/.ssh/cryptohighway-server.pem ubuntu@api.cryptohighway.app 'cd /home/ubuntu/CryptoHighwayServer && node -' < tools/prod-yaz/sezon-bilet-oku.js`
+2. **PARK-READER:** 10 kayıtlı eylemin 10'u satın alma — onay gelirse
+   `bash scripts/kof-avi.sh gold "action:purchase.gold.Gold Pouch"`.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-18 · 🔓 **KOFLUK ÖLÇÜLEBİLİR OLDU — para düğmeleri artık makineyle tetiklenebilir**)
 
 ### T28 · Reader: *"bendeki alet sende var."*
