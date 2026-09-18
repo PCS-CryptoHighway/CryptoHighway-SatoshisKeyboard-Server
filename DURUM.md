@@ -32,6 +32,44 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-18 · 🔓 **KOFLUK ÖLÇÜLEBİLİR OLDU — para düğmeleri artık makineyle tetiklenebilir**)
+
+### T28 · Reader: *"bendeki alet sende var."*
+
+Kofluğu (içi boşluğu) *"ölçülemez, çünkü bir HİStir"* diye ilan edip işaretleme
+görevini Reader'a vermiştim — **kısıt uydurmak + Reader'a görev**, iki yasak birden.
+Üstelik araçlar duruyordu: `xcrun simctl` "yok" sandığım şeydi (`DEVELOPER_DIR`
+yanlış yere bakıyordu), kare hattı depoda, piksel karşılaştırıcı yazılı.
+
+**İnen (dal `inis/gorsel-1`, üç hüküm):**
+- `scripts/kof-avi.sh` (21.295) — bas → ekranın öncesi/sonrası → **taban gürültüye
+  göre** hüküm. Üç hâl ayrı: **DOLU · KOF · ÖLÇÜLEMEDİ**.
+  Mutasyon 3/3: M0 **%99,20 DOLU** · M1 (sunum sökülü) **%1,49 KOF** · olmayan
+  hedef **ÖLÇÜLEMEDİ**. *Kırmızı veremeyen aletin yeşili kanıt değildir.*
+- `CryptoHighway/Utils/ProbeActions.swift` + `-probeAction` (21.297) — eylem kaydı;
+  a11y'ye bakmadan düğmenin **kendi** eylemini adıyla çağırır. `GoldTierRow` bağlandı.
+  Ölçüm: `store` → `actions(0)` · `gold` → **`actions(3)`** (Gold Chest/Pouch/Vault);
+  kayıt sökülünce `actions(0)` ⇒ **mutasyon ısırdı**.
+- `tools/numbers/probe_eylem_kaydi_guard.py` — **5/5**; nöbetler **333 → 334**.
+- **TestFlight 392** — ASC'de **VALID** doğrulandı (betik sözüne değil API cevabına).
+
+**🔴 İKİ KEZ YANILDIM, İKİSİ DE KAYITTA (21.296):** önce *"engel a11y kimliği
+sayısının 1 olması"* (yanlış), sonra *"sebep a11y ağacı, bugün doğrulandı"* (fazla
+kesin). Gerçek: seçtiğim tek kimlik bir **`Text`**ti — düğme değil; o koşum
+`-probeTap`i hiç sınamadı. **Yanlış hedefi mekanizma kanıtı sandım** ve bu yanlış
+öğüt aletin hata mesajına girmişti. Düzeltildi.
+
+### ⟶ SIRADAKİ ADIM
+**PARK-READER · gerçek av:** kayıtlı üç eylemin üçü de **satın alma** akışı.
+Tetiklemek Apple ödeme sayfasını açar ve sunucuya kayıt düşürebilir — **açık onay
+olmadan basılmadı**. Onay gelirse tek komut:
+`bash scripts/kof-avi.sh gold "action:purchase.gold.Gold Pouch"`
+**Açık kalan:** kayıt yalnız Gold satırlarında (abonelik/paket/starter kayıtsız,
+her biri tek satır) · telefona kurulum yapılamadı (cihaz ağda değil) ·
+**#109 MONEY IN** hâlâ oyuncuyla kapanacak.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-18 · 🟢 **TEST BORCU KAPANDI — kırmızı 0; sıradaki kapı MONEY IN**)
 
 ### 21.293 · ÖLÜ SÖZLEŞMEYİ DOĞRULAYAN TEST YEŞİLE BOYANMAZ, DÖNÜŞTÜRÜLÜR
