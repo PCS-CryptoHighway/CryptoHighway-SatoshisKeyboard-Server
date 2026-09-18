@@ -1,3 +1,21 @@
+## 2026-09-18 · ✅ Düzeltme canlıda + TestFlight 396 hazır — aboneliği yeniden dene
+
+- **Sunucu canlıda** (`3c8b7b7`): yayın kapısı 5121 geçen · 0 kırmızı; canlı dosyalarda
+  devir kuralı + jeton kapısı + jeton dosyası doğrulandı; sağlık 200.
+- **TestFlight 396** — Apple **VALID** dedi (ASC'den okundu, betiğe güvenilmedi).
+- Neden bir ara sende bekledi: izin bekçisi canlıya yayını senin açık isteğin olmadan
+  geçirmiyor; "neden yapmıyorsun" demen açık istek sayıldı ve geçti.
+
+**Senin denemen:** 396'yı kur → abonelik al. İki olası sonuç:
+1. Apple ödemeyi alır → abonelik **senin hesabına geçer** (sunucu kaydı `ownershipTransferred` der).
+2. Apple "zaten abonesin" der (o abonelik şu an eski hesapta etkin) → ekran artık dürüstçe
+   "başka hesaba kayıtlı" der. O zaman: (a) tek seferlik elle taşırım — **açık onayını ister**;
+   ya da (b) Ayarlar → App Store → Sandbox hesabı → Abonelikler'den iptal edersin.
+
+Denedikten sonra "denedim" yaz, sunucu kaydından sonucu ben okurum.
+
+---
+
 ## 2026-09-18 · 💳 "Olmadı, satın alamadım" — neden, ve ne zaman olacak
 
 **Senin 12:27 UTC denemen de aynı sebepten reddedildi** (sunucu kaydı: `ownedByOther` 409).
