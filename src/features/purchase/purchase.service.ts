@@ -544,6 +544,60 @@ export const purchase = async (data: unknown) => {
       return { ...existingPurchase, delivered: false };
     }
 
+    // ═══ 🔴 TEK SEFERLİK PAKET TEKRAR İNDİRİLİNCE İKİNCİ KEZ VERİLMEZ ════════
+    //     (2026-09-18 · 21.300 · Reader, TestFlight 393)
+    //
+    // Reader: *"starter pack aldım … owned olmadı … tekrar aldım … sürekli
+    // alabiliyorum."* Canlı ölçüm (salt okur, tools/prod-yaz/tek-seferlik-oku.js):
+    // starter_499 iki kez COMPLETED + teslim edildi — iki satır da AYNI
+    // originalTransactionId'ye bağlı. Tek seferlik (NON_CONSUMABLE) bir ürünü
+    // yeniden "alınca" Apple PARA ALMAZ, eski hakkı YENİ bir transactionId ile
+    // yeniden verir. Yukarıdaki kapı yalnız transactionId'ye bakıyordu ⇒ her
+    // tekrar indirme YENİ SATIŞ sayılıp paket yeniden grant ediliyordu: tek
+    // seferlik paketi bir kez ödeyip sınırsız kez doldurmak.
+    // ([[feedback_idempotency_kapsami]]: anahtar SATIR başınaydı, korunması
+    //  gereken KULLANICI başına hak.)
+    //
+    // KURAL: ilk işlem ≠ bu işlem (yani bu bir tekrar/geri yükleme) VE bu
+    // oyuncu o ilk işlemi ZATEN teslim almış ⇒ hiçbir şey verilmez, mevcut
+    // satır `delivered: false` ile döner (istemci "zaten senin" der ve işlemi
+    // kapatır — Apple sonsuza dek yeniden denemez).
+    //
+    // ⚠ NEDEN YALNIZ PACK: tekrar alınabilir üründe her alımın kendi ilk işlemi
+    //   vardır (ilk = işlem), yani bu dal oraya zaten düşmez. Ama abonelik
+    //   YENİLEMESİ de "ilk ≠ işlem" şeklindedir ve HER ay verilmelidir — kural
+    //   genelleşseydi yenilemeler sessizce kesilirdi. Paketler bu oyunda
+    //   tek seferliktir (ASC: 7/7 paket NON_CONSUMABLE, kapi:asc 2026-09-18).
+    //
+    // ⚠ NEDEN userId FİLTRESİ: aynı Apple ID'nin hakkı BAŞKA bir oyun hesabına
+    //   ilk kez geri yüklenebilir (hesap değiştiren oyuncu) — o hak burada
+    //   KESİLMEZ; hesaplar arası sahiplik yukarıdaki appAccountToken kapısının
+    //   işidir.
+    const ilkIslem = validationResult.originalTransactionId;
+    if (
+      transactionPayload.type === PurchaseType.PACK &&
+      ilkIslem &&
+      ilkIslem !== validationResult.transactionId
+    ) {
+      const oncekiHak = await prisma.purchase.findFirst({
+        where: {
+          provider: command.provider,
+          originalTransactionId: ilkIslem,
+          userId: command.userId,
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      if (oncekiHak) {
+        logger.info('purchase.pack.redownload.noRegrant', {
+          transactionId: validationResult.transactionId,
+          originalTransactionId: ilkIslem,
+          existingPurchaseId: oncekiHak.id,
+          status: oncekiHak.status,
+        });
+        return { ...oncekiHak, delivered: false };
+      }
+    }
+
     // Paket satıştan kalkmışsa YENİ satış kabul edilmez. Buraya ancak mevcut
     // Purchase satırı OLMAYAN bir istek düşer (restore yukarıda döndü).
     // 410 bilinçli — D1 kapısıyla aynı sözleşme: istemci transaction'ı

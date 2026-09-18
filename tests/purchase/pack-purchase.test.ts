@@ -127,6 +127,42 @@ describe('POST /purchases — type: PACK', () => {
     expect(second.body?.data?.delivered).toBe(false);
   }, 30000);
 
+  /**
+   * TEK SEFERLİK PAKET TEKRAR İNDİRME (2026-09-18 · 21.300 · Reader TestFlight 393).
+   * Canlıda starter_499 İKİ KEZ teslim edildi: iki satır AYNI ilk işleme bağlıydı.
+   * Tek seferlik ürünü tekrar "alınca" Apple para almaz, eski hakkı yeni bir
+   * transactionId ile yeniden verir. Kapı yalnız transactionId'ye bakıyordu.
+   */
+  describe('tek seferlik paket tekrar indirilince', () => {
+    it('AYNI ilk işlemin tekrarı İKİNCİ KEZ grant ETMEZ (satır doğmaz, delivered=false)', async () => {
+      const ilk = `rd-${Date.now()}`;
+      const once = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
+
+      const alim = await buyPack({ packProductId: PACK_APPLE_ID, receipt: `redownload:${ilk}:${ilk}` });
+      expect(alim.status).toBe(200);
+      expect(alim.body?.data?.delivered).toBe(true);
+
+      const tekrar = await buyPack({ packProductId: PACK_APPLE_ID, receipt: `redownload:${ilk}:${ilk}-2` });
+      expect(tekrar.status).toBe(200);
+      expect(tekrar.body?.data?.delivered).toBe(false);
+
+      const ucuncu = await buyPack({ packProductId: PACK_APPLE_ID, receipt: `redownload:${ilk}:${ilk}-3` });
+      expect(ucuncu.body?.data?.delivered).toBe(false);
+
+      const sonra = await prisma.purchase.count({ where: { userId: user.localId, type: 'PACK' } });
+      expect(sonra).toBe(once + 1); // üç "alım", TEK teslim
+    }, 30000);
+
+    it('bu hesapta ÖNCESİ OLMAYAN ilk işlemin geri yüklemesi VERİLİR (hak kesilmez)', async () => {
+      // Oyuncu başka bir hesapta/eski bir kurulumda almış, bu hesaba ilk kez
+      // geri yüklüyor: bu hesap o hakkı hiç almamış ⇒ bir kez teslim edilir.
+      const ilk = `rd-yeni-${Date.now()}`;
+      const res = await buyPack({ packProductId: PACK_APPLE_ID, receipt: `redownload:${ilk}:${ilk}-geri` });
+      expect(res.status).toBe(200);
+      expect(res.body?.data?.delivered).toBe(true);
+    }, 30000);
+  });
+
   it('packProductId eksikse 400 — sessizce geçmez', async () => {
     const res = await buyPack({ receipt: nextTx() });
     expect(res.status).toBe(400);

@@ -20,6 +20,7 @@ import logger from '../../core/config/logger';
  * | `tx_…`       | iade ve consumption fixture'ları                      |
  * | `test_…`     | süitin ürettiği DİNAMİK fixture'lar (`test_tx_item_…`) |
  * | `mismatch:…` | sağlayıcının BAŞKA bir ürün döndürmesi (bütünlük kapısı) |
+ * | `redownload:ilk:işlem` | tek seferlik ürünün TEKRAR İNDİRMESİ: yeni işlem, AYNI ilk işlem (21.300) |
  * | `mock…`      | genel, açıkça mock olduğu belli senaryolar            |
  *
  * ⚠ `fail`/`invalid` içeren receipt'ler bu listeden ÖNCE reddedilir — onlar
@@ -31,6 +32,7 @@ export const MOCK_TANINAN_DESENLER: readonly RegExp[] = [
   /^tx_/,
   /^test_/,
   /^mismatch:/,
+  /^redownload:[^:]+:[^:]+$/,
   /^mock/,
 ];
 
@@ -141,6 +143,25 @@ export class MockStoreAdapter implements IStoreAdapter {
         transactionId: `mock_mismatch_${gercekUrun}`,
         productId: gercekUrun, // ← istenenden FARKLI
         originalTransactionId: `orig_mock_mismatch_${gercekUrun}`,
+        isTest: true,
+      };
+    }
+
+    // TEKRAR İNDİRME (2026-09-18 · 21.300): `redownload:<ilk>:<işlem>` — tek
+    // seferlik bir ürün yeniden "alındığında" Apple ESKİ hakkı yeni bir
+    // transactionId ile ama AYNI originalTransactionId ile döndürür (para
+    // almaz). Bu mock o durumu HİÇ üretemiyordu: öneksiz yolda ilk işlem de
+    // yeni doğuyor. Sonuç: tek seferlik paketin sınırsız kez verilmesi test
+    // ortamında görünmezdi ve canlıda TestFlight'ta bulundu.
+    const redownloadPrefix = 'redownload:';
+    if (receiptToken.startsWith(redownloadPrefix)) {
+      const [ilk, islem] = receiptToken.slice(redownloadPrefix.length).split(':');
+      return {
+        success: true,
+        isValid: true,
+        transactionId: `mock_rd_tx_${islem}`,
+        productId: productId || receiptToken,
+        originalTransactionId: `mock_rd_tx_${ilk}`,
         isTest: true,
       };
     }
