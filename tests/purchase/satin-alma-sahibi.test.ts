@@ -120,7 +120,8 @@ describe('G-2 · satın alma sahibi imzalı yükten okunur', () => {
 
     const svc = oku('src/features/purchase/purchase.service.ts');
     // Kapı FİİLEN karşılaştırıyor — yalnız okumuyor.
-    expect(svc).toMatch(/validationResult\.appAccountToken\s*!==\s*command\.userId/);
+    // 21.301: ham `!== command.userId` DEĞİL — jeton uid'den türetilen UUID.
+    expect(svc).toMatch(/!jetonBuHesabinMi\(validationResult\.appAccountToken,\s*command\.userId\)/);
     expect(svc).toMatch(/PURCHASE_OWNER_MISMATCH/);
     // Ve bağsız hâl ÖLÇÜLÜYOR (sessizce geçilmiyor).
     expect(svc).toMatch(/purchase\.integrity\.ownerUnbound/);

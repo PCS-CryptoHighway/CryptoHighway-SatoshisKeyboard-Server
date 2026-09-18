@@ -12,6 +12,7 @@ import {
   ALL_MASTER_CODES,
 } from '../../src/features/subscription/grant/tier-grant.config';
 import storeProviderService from '../../src/features/store-provider';
+import { hesapJetonu } from '../../src/features/store-provider/hesap-jetonu';
 import {
   computeMonthIndex,
   grantAnchorOf,
@@ -627,5 +628,156 @@ describe('D1 — ABONELİK yüzeyinde teslim edilebilirlik kapısı', () => {
   it('küme temizlenince aynı abonelik yeniden alınabilir (kapı kalıcı iz bırakmaz)', async () => {
     const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
     expect(res.status).toBeLessThan(400);
+  }, 30000);
+});
+
+/**
+ * ═══ 21.301 · APPLE KİMLİĞİ BİR, OYUN HESABI İKİ (2026-09-18) ═══════════════
+ *
+ * CANLI OLAY: TestFlight 395'te Reader Premium ve Ultimate için ÖDEDİ. Apple
+ * aboneliği oyun hesabına değil Apple kimliğine bağlar; o kimliğin aboneliği
+ * 6 Ağustos'tan beri BAŞKA bir oyun hesabına kayıtlıydı. Sunucu her denemeyi
+ * `SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT` 409'uyla reddetti, istemci "kuyruğa
+ * alındı" dedi ve Apple'ın SUBSCRIBED bildirimi aboneliği ESKİ hesapta uzattı.
+ * Bu kapının o güne kadar TEK testi yoktu.
+ *
+ * SÖZLEŞME:
+ *   · imzalı jeton ÖDEYEN hesabı gösteriyorsa satır ona DEVREDİLİR;
+ *   · jeton yoksa ya da başkasınınsa 409 KALIR (hırsızlık kilidi);
+ *   · bildirim ödemeden ÖNCE satırı "etkin" yapmış olsa bile AYNI planla
+ *     yapılan yeni ödeme (`transactionReason: PURCHASE`) ödülünü alır;
+ *     yenileme (`RENEWAL`) ise bu yoldan ödül ÜRETMEZ (onu webhook verir).
+ */
+describe('21.301 — abonelik sahipliği ve yeni ödeme', () => {
+  let sahip: { idToken: string; localId: string };
+
+  beforeAll(async () => {
+    sahip = await signInTestUser('anotheruser@cryptohighway.com', 'Test1234!');
+  }, 30000);
+
+  afterEach(async () => {
+    await prisma.userSubscription.deleteMany({
+      where: { userId: { in: [user.localId, sahip.localId] } },
+    });
+  });
+
+  async function goldBalance(uid: string): Promise<number> {
+    const gold = await prisma.item.findUniqueOrThrow({ where: { itemCode: 'GOLD' } });
+    const ui = await prisma.userItem.findFirst({
+      where: { userId: uid, itemId: gold.id },
+      select: { quantity: true },
+    });
+    return ui?.quantity ?? 0;
+  }
+
+  /** Bildirim ödemeden ÖNCE gelmiş hâli: satır ETKİN, bitiş İLERİDE. */
+  async function etkinSatir(uid: string, original: string) {
+    const plan = await prisma.subscriptionPlan.findFirstOrThrow({ where: { storeProductId } });
+    return prisma.userSubscription.create({
+      data: {
+        userId: uid,
+        subscriptionPlanId: plan.id,
+        storeProductId,
+        originalTransactionId: original,
+        latestTransactionId: `${original}_eski`,
+        platform: 'APPLE',
+        status: 'ACTIVE',
+        expiresAt: new Date(Date.now() + 6 * 3600_000),
+      },
+    });
+  }
+
+  function apple(original: string, opts: { jeton?: string; neden?: string }) {
+    jest.spyOn(storeProviderService, 'validate').mockResolvedValue({
+      success: true,
+      isValid: true,
+      transactionId: `${original}_yeni_${++txCounter}`,
+      originalTransactionId: original,
+      productId: APPLE_PRODUCT_ID,
+      appAccountToken: opts.jeton,
+      transactionReason: opts.neden,
+    } as never);
+  }
+
+  it('🔴 VAKUM + KİLİT: jetonsuz talep 409 alır ve satır SAHİBİNDE kalır', async () => {
+    const original = `orig_kilit_${Date.now()}`;
+    await etkinSatir(sahip.localId, original);
+    apple(original, { neden: 'PURCHASE' });
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+
+    expect(res.status).toBe(409);
+    expect(JSON.stringify(res.body)).toContain('SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT');
+    const row = await prisma.userSubscription.findUniqueOrThrow({
+      where: { originalTransactionId: original },
+    });
+    expect(row.userId).toBe(sahip.localId);
+  }, 30000);
+
+  it('🔴 BAŞKASININ jetonuyla talep 409 — ele geçirilmiş işlem devredilmez', async () => {
+    const original = `orig_hirsiz_${Date.now()}`;
+    await etkinSatir(sahip.localId, original);
+    apple(original, { jeton: hesapJetonu(sahip.localId), neden: 'PURCHASE' });
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+
+    expect(res.status).toBe(409);
+    const row = await prisma.userSubscription.findUniqueOrThrow({
+      where: { originalTransactionId: original },
+    });
+    expect(row.userId).toBe(sahip.localId);
+  }, 30000);
+
+  it('🔴 ASIL İDDİA: imzalı jeton ÖDEYENİ gösteriyorsa satır ona geçer ve ödeme ödülsüz kalmaz', async () => {
+    const original = `orig_devir_${Date.now()}`;
+    await etkinSatir(sahip.localId, original);
+    apple(original, { jeton: hesapJetonu(user.localId), neden: 'PURCHASE' });
+    const once = await goldBalance(user.localId);
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+
+    expect(res.status).toBeLessThan(400);
+    const row = await prisma.userSubscription.findUniqueOrThrow({
+      where: { originalTransactionId: original },
+    });
+    expect(row.userId).toBe(user.localId);
+    // Tek satır — kopya doğmadı, eski sahipte satır kalmadı.
+    expect(
+      await prisma.userSubscription.count({ where: { userId: sahip.localId } }),
+    ).toBe(0);
+    // Bildirim satırı önceden ETKİN yapmıştı; yine de bu ödeme ödüllendi.
+    expect(await goldBalance(user.localId)).toBeGreaterThan(once);
+  }, 30000);
+
+  it('🔴 YARIŞ: bildirim önce geldiyse AYNI hesabın dönüş ödemesi de ödülünü alır', async () => {
+    const original = `orig_yaris_${Date.now()}`;
+    const sub = await etkinSatir(user.localId, original);
+    apple(original, { neden: 'PURCHASE' });
+    const once = await goldBalance(user.localId);
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+
+    expect(res.status).toBeLessThan(400);
+    expect(await goldBalance(user.localId)).toBeGreaterThan(once);
+    expect(
+      await prisma.subscriptionGrantLog.count({
+        where: { subscriptionId: sub.id, reason: 'MONTHLY_RENEWAL' },
+      }),
+    ).toBe(1);
+  }, 30000);
+
+  it('KONTROL: YENİLEME işlemi bu yoldan ödül ÜRETMEZ (çift teslim yok)', async () => {
+    const original = `orig_yenileme_${Date.now()}`;
+    const sub = await etkinSatir(user.localId, original);
+    apple(original, { neden: 'RENEWAL' });
+    const once = await goldBalance(user.localId);
+
+    const res = await purchase({ storeProductId: APPLE_PRODUCT_ID, receipt: nextTx() });
+
+    expect(res.status).toBeLessThan(400);
+    expect(await goldBalance(user.localId)).toBe(once);
+    expect(
+      await prisma.subscriptionGrantLog.count({ where: { subscriptionId: sub.id } }),
+    ).toBe(0);
   }, 30000);
 });

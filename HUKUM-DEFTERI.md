@@ -1,5 +1,31 @@
 # HÜKÜM DEFTERİ — The Reader'ın kendi cümleleri
 
+## T28 · "BENDEKİ ALET SENDE VAR" — ölçülemez demeden önce ARA (2026-09-18)
+
+> *"Alakası bile yok yıl olmuş 2026 Opus 5 açık tüm kodları kontrol edebilmelisin
+> üstelik simülatör de var."*
+>
+> *"bendeki alet sende var."*
+
+**Bağlam:** Kusur sınıfları cevabımda "kofluğu ölçen alet yoktur, çünkü kofluk bir
+HİStir — sen yeri işaretlersin, ben mekanizmayı bulurum" yazdım. Reader reddetti.
+
+**Neden haklı — üç kat:**
+1. **Uydurulmuş kısıt.** Kofluğun gözlenebilir karşılıkları var ve hepsi makineyle
+   ölçülür: eylemden sonra **ekran değişmiyor** (kare farkı) · ses/haptik çağrısı yok ·
+   sunucuya istek gitmiyor · ödül yazılmıyor. *"Hiçbir şey hissetmedim"*in mekanik
+   ikizi budur.
+2. **Reader'a görev.** "Sen oynarken işaretle" demek, yasaklanmış ölçüm ödevinin
+   kibar hâlidir.
+3. **Araçlar zaten vardı, ARAMADIM.** `xcrun simctl`i "yok" sandım — aktif geliştirici
+   dizini `CommandLineTools`'a bakıyordu; depodaki betikler `DEVELOPER_DIR`'i zaten
+   kendileri ayarlıyor. Simülatörler kurulu, ve depoda **kare yakalama** aleti bile var.
+
+**Kural:** "Bu ölçülemez" demeden önce üç soru — (1) gözlenebilir karşılığı ne
+(kare · ses · ağ · veri)? (2) o gözlemi alacak araç makinede/depoda var mı, **aradım mı**?
+(3) bunu soran bir nöbet yazılabilir mi? Üçü de HAYIR değilse "ölçülemez" denmez.
+Ve ölçüm **hiçbir koşulda** Reader'a devredilmez.
+
 ## 21.137 · ÖLÜ EKRAN SİLİNMEZ — DİRİLTİLİR (2026-09-15)
 
 > **Reader, birebir:** *"Ölü ekranları dirilt. Silmek şuan yasak."*

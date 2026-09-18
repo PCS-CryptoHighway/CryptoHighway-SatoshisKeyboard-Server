@@ -4,6 +4,7 @@ import logger from '../../core/config/logger';
 import { ErrorCode, HttpError } from '../../core/types/error';
 import { prismaProblems } from '../../utils/problems';
 import storeProviderService from '../store-provider';
+import { jetonBuHesabinMi } from '../store-provider/hesap-jetonu';
 import prisma from '../../core/config/db';
 import { PaymentProvider, Prisma, PurchaseStatus, PurchaseType } from '@prisma/client';
 import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
@@ -437,7 +438,10 @@ export const purchase = async (data: unknown) => {
     // her satın almayı kırardı (T9: iOS bozulmaz). Sayı, iOS yarısı indikten
     // sonra kapının sıkılaştırılabileceği ANI verir — tahminle değil ölçümle.
     if (validationResult.appAccountToken) {
-      if (validationResult.appAccountToken !== command.userId) {
+      // 21.301: jeton Firebase uid'nin KENDİSİ değil, ondan türetilen UUID'dir
+      // (Apple UUID ister). Ham karşılaştırma iOS alanı gönderdiği an HER
+      // satın almayı 403'lerdi.
+      if (!jetonBuHesabinMi(validationResult.appAccountToken, command.userId)) {
         logger.error('purchase.integrity.ownerMismatch', {
           transactionId: validationResult.transactionId,
           claimedBy: command.userId,

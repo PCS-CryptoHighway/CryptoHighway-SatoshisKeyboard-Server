@@ -1,3 +1,34 @@
+## 2026-09-18 · 💳 "Olmadı, satın alamadım" — neden, ve ne zaman olacak
+
+**Senin 12:27 UTC denemen de aynı sebepten reddedildi** (sunucu kaydı: `ownedByOther` 409).
+Beklenen buydu: düzeltme **henüz canlıda değil**, telefonundaki sürüm de eski. Sen yanlış bir
+şey yapmadın.
+
+**Sebep (ölçüldü):** Apple aboneliği oyun hesabına değil **Apple kimliğine** bağlar. Telefonundaki
+Apple kimliğinin aboneliği 6 Ağustos'tan beri **başka bir oyun hesabına** kayıtlı (Haziran'da
+açılmış bir @gmail.com hesabı — büyük ihtimalle senin eski test hesabın; emin değilim). Sen
+ödüyorsun → Apple parayı alıyor → sunucu "bu abonelik başka hesabın" deyip reddediyor → Apple'ın
+bildirimi aboneliği **o eski hesapta** uzatıyor. Ekrandaki "yüklenecek" yazısı da yalandı:
+hiçbir açılışta yüklenmeyecekti.
+
+**Düzeltme (yazıldı, testli — yayın bekliyor):**
+1. Uygulama artık her satın almaya **"bunu bu hesap ödedi"** damgası koyuyor (Apple imzalı).
+2. Sunucu damgayı görünce aboneliği **ödeyen hesaba taşıyor**. Damga yoksa eski kilit kalıyor
+   (başkasının aboneliğini çalmayı engelleyen kilit bu).
+3. Bildirim ödemeden önce gelse bile ödeme **ödülünü alıyor** (ikinci bir sessiz kayıp buydu).
+4. Ekran artık yalan söylemiyor: "başka hesaba kayıtlı, hakkın orada" diyor.
+
+**Sıra:** mutasyon sınavı bitiyor → **önce sunucu** canlıya → **sonra** yeni TestFlight.
+(Ters sıra olursa eski sunucu damgalı her Gold alımını reddederdi.)
+
+⚠ **Emin olmadığım bir nokta:** Apple o aboneliği şu an "etkin" sayıyor. Etkin bir aboneliği
+Apple ikinci kez satmaz, "zaten abonesin" der. Bu durumda yeni sürümde bile ilk denemede taşıma
+olmayabilir. Bunu yeni build'le göreceğiz. Olmazsa iki yol var:
+(a) aboneliği tek seferlik elle senin hesabına taşırım. Bu canlı veriye yazma demek, senin açık
+onayını ister. (b) Ayarlar'daki sandbox aboneliğini iptal edersin, bitince yeniden alırsın.
+
+---
+
 ## 2026-09-18 · 🎯 "İÇİ BOŞ" — yetersiz tabir değil, BU OYUNUN ADI
 
 Sorduğun şey: *hataları, bugları, içi boşları, eksikleri nasıl tespit ederim — ya da oyun

@@ -1,0 +1,31 @@
+ABONELİK SAHİPLİĞİ + YENİ ÖDEME · MUTASYON KARNESİ (21.301)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       28 passed, 28 total)
+M1 · DEVİR YOK: her yabancı talep 409 (21.301 öncesi hâl)
+    ✓ KIRMIZI — Tests:       1 failed, 27 passed, 28 total
+    kendi testi kırıldı mı ('ASIL İDDİA'): EVET
+      ● 21.301 — abonelik sahipliği ve yeni ödeme › 🔴 ASIL İDDİA: imzalı jeton ÖDEYENİ gösteriyorsa satır ona geçer ve ödeme ödülsüz kalmaz
+M2 · JETON DENETİMİ SÖKÜLÜR: kim bildirirse satır onun olur
+    ✓ KIRMIZI — Tests:       2 failed, 26 passed, 28 total
+    kendi testi kırıldı mı ('VAKUM + KİLİT'): EVET
+      ● 21.301 — abonelik sahipliği ve yeni ödeme › 🔴 VAKUM + KİLİT: jetonsuz talep 409 alır ve satır SAHİBİNDE kalır
+      ● 21.301 — abonelik sahipliği ve yeni ödeme › 🔴 BAŞKASININ jetonuyla talep 409 — ele geçirilmiş işlem devredilmez
+M3 · YENİ ÖDEME SİNYALİ SÖKÜLÜR: yalnız satır durumuna bakılır
+    ✓ KIRMIZI — Tests:       2 failed, 26 passed, 28 total
+    kendi testi kırıldı mı ('YARIŞ'): EVET
+      ● 21.301 — abonelik sahipliği ve yeni ödeme › 🔴 ASIL İDDİA: imzalı jeton ÖDEYENİ gösteriyorsa satır ona geçer ve ödeme ödülsüz kalmaz
+      ● 21.301 — abonelik sahipliği ve yeni ödeme › 🔴 YARIŞ: bildirim önce geldiyse AYNI hesabın dönüş ödemesi de ödülünü alır
+M4 · YENİLEME DE YENİ ÖDEME SAYILIR: çift teslim
+    ✓ KIRMIZI — Tests:       1 failed, 27 passed, 28 total
+    kendi testi kırıldı mı ('KONTROL: YENİLEME'): EVET
+      ● 21.301 — abonelik sahipliği ve yeni ödeme › KONTROL: YENİLEME işlemi bu yoldan ödül ÜRETMEZ (çift teslim yok)
+M5 · JETON BİÇİMİ KAYAR: sürüm biti 8 yerine 4
+    ✓ KIRMIZI — Tests:       3 failed, 25 passed, 28 total
+    kendi testi kırıldı mı ('Python ile bağımsız'): EVET
+      ● hesap jetonu — iki taraflı sözleşme › Ab3dEfGhIjKlMnOpQrStUvWxYz12 → 74f8c4f9-485f-85c0-a285-67f6bee5144e (Python ile bağımsız hesaplandı)
+      ● hesap jetonu — iki taraflı sözleşme › ç-ğ-ü → 44e008f2-a020-84da-bbbc-3ca6e7183d3a (Python ile bağımsız hesaplandı)
+      ● hesap jetonu — iki taraflı sözleşme › Apple'ın kabul ettiği UUID biçimi: sürüm 8 + RFC varyantı
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       28 passed, 28 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

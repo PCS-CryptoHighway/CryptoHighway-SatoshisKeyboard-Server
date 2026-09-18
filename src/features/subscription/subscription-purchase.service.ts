@@ -9,6 +9,8 @@ import { getSecureContext } from '../../core/config/context';
 import { ensurePermission } from '../../core/services/permission.service';
 import { grantTierRewards, GrantSummary, TierLevel } from './grant/subscription-grant.service';
 import { addMonthsUTC } from './grant/month-index';
+import { jetonBuHesabinMi } from '../store-provider/hesap-jetonu';
+import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { anchorForIndex } from './grant/month-index';
 
 /**
@@ -154,9 +156,13 @@ export const purchaseSubscription = async (data: {
     // UserSubscription oluştur
     const subscription = await prisma.$transaction(async tx => {
       // Mevcut abonelik var mı kontrol et
-      const existing = await tx.userSubscription.findUnique({
+      let existing = await tx.userSubscription.findUnique({
         where: { originalTransactionId },
       });
+      // 21.301 — satır bu turda ÖDEYEN hesaba devredildiyse `true`. Aşağıdaki
+      // plan-değişimi dalı eski planın rolünü "bu kullanıcının" sanıp
+      // sökmesin diye: o rol DEVRALANA bu abonelikten hiç verilmemişti.
+      let devredildi = false;
 
       if (existing) {
         // Denetim fix (CRITICAL, 2026-07-25) — eski davranış HER durumda 409
@@ -167,18 +173,74 @@ export const purchaseSubscription = async (data: {
 
         // 1) SAHİPLİK — orijinal abonelik başka oyun hesabında (aynı Apple ID,
         //    farklı hesap). Distinct kod: iOS bu 409'u FINISH ETMEMELİ.
+        //
+        // ═══ 🔴 21.301 · ÖDEYEN HESAP İMZAYLA KANITLANIRSA SATIR ONA DEVREDİLİR ═══
+        //
+        // Apple aboneliği oyun hesabına değil APPLE KİMLİĞİNE bağlar. Aynı
+        // telefonda başka bir oyun hesabıyla yeniden abone olunduğunda Apple
+        // AYNI originalTransactionId'yi sürdürür ve PARAYI ALIR. Bu kapı her
+        // durumda 409 veriyordu ⇒ TestFlight 395'te (2026-09-18) Reader
+        // Premium ve Ultimate için ödedi, sunucu reddetti, istemci "kuyruğa
+        // alındı" dedi ve Apple'ın bildirimi aboneliği ESKİ hesapta uzattı:
+        // para bir hesaptan, hak ötekinde.
+        //
+        // Kural: işlem yükündeki `appAccountToken` (Apple İMZALI) bu hesabın
+        // jetonuysa ödeme BU OTURUMDAN başlatılmıştır ⇒ satır bu hesaba geçer.
+        // Jeton yoksa ya da başkasınınsa 409 KALIR: `transactionId`yi ele
+        // geçiren biri başkasının aboneliğini kendine çekemesin diye var olan
+        // kilit budur ve imzasız bir iddiayla açılmaz.
         if (existing.userId !== userId) {
-          logger.warn('subscription.purchase.ownedByOther', {
-            originalTransactionId,
-            ownerId: existing.userId,
-            claimantId: userId,
+          if (!jetonBuHesabinMi(validationResult.appAccountToken, userId)) {
+            logger.warn('subscription.purchase.ownedByOther', {
+              originalTransactionId,
+              ownerId: existing.userId,
+              claimantId: userId,
+              // Kanıt yok mu, yoksa kanıt BAŞKA hesabı mı gösteriyor — ayrı sayılır.
+              jetonVar: Boolean(validationResult.appAccountToken),
+            });
+            throw new HttpError(
+              409,
+              'Subscription belongs to another account',
+              { originalTransactionId },
+              'SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT',
+            );
+          }
+
+          const eskiSahip = existing.userId;
+          const eskiPlanRol = (
+            await tx.subscriptionPlan.findUnique({
+              where: { id: existing.subscriptionPlanId },
+              select: { roleToAssignId: true },
+            })
+          )?.roleToAssignId;
+          existing = await tx.userSubscription.update({
+            where: { id: existing.id },
+            data: { userId },
           });
-          throw new HttpError(
-            409,
-            'Subscription belongs to another account',
-            { originalTransactionId },
-            'SUBSCRIPTION_OWNED_BY_OTHER_ACCOUNT',
-          );
+          devredildi = true;
+          // Eski sahibin bu abonelikten aldığı rol GÜVENLİ sökücüyle: taban
+          // rol ve başka canlı aboneliğin verdiği rol korunur.
+          if (eskiPlanRol) {
+            await removeSubscriptionRoleSafely(tx, eskiSahip, eskiPlanRol, {
+              excludeSubscriptionId: existing.id,
+              reason: 'subscription.ownershipTransferred',
+            });
+          }
+          // Devralan, planı değişmese de rolü BU abonelikten almalı.
+          if (subscriptionPlan.roleToAssignId) {
+            await tx.userRole.upsert({
+              where: { userId_roleId: { userId, roleId: subscriptionPlan.roleToAssignId } },
+              update: {},
+              create: { userId, roleId: subscriptionPlan.roleToAssignId },
+            });
+          }
+          // Sessiz kalmaz: bir hakkın hesap değiştirmesi ölçülebilir olmalı.
+          logger.warn('subscription.purchase.ownershipTransferred', {
+            subscriptionId: existing.id,
+            fromUserId: eskiSahip,
+            toUserId: userId,
+            transactionId: validationResult.transactionId,
+          });
         }
 
         // 2) REPLAY — aynı transaction tekrar bildirildi (retry/restore yarışı).
@@ -207,9 +269,21 @@ export const purchaseSubscription = async (data: {
         // webhook SUBSCRIBED grant vermiyor (yalnız DID_RENEW veriyor) ve cron
         // eski monthIndex'i yeniden üretip "zaten verildi" diye atlıyordu.
         // Sonuç: ÖDEDİ, HİÇBİR ŞEY ALMADI. Aşağıda kapatılıyor.
+        //
+        // 🔴 21.301 · SATIR DURUMU TEK BAŞINA YALAN SÖYLEYEBİLİR: Apple'ın
+        // SUBSCRIBED bildirimi bu istekten ÖNCE gelirse satırı ACTIVE + ileri
+        // bitiş yapar (canlıda ölçüldü: bitiş 17:14Z, istek 11:22Z) ⇒ lapse
+        // görünmez ⇒ dönüş ödemesi ödülsüz kalır. İmzalı `transactionReason
+        // === 'PURCHASE'` + AYNI plan = oyuncu şimdi ÖDEDİ (etkin bir
+        // aboneliği Apple aynı planla ikinci kez satmaz). Bu yüzden yalnız
+        // AYNI plan için genişletildi: düşürmede Apple ödemeyi dönem sonuna
+        // erteler ve orada bu alan "yeni ödeme" demek değildir.
+        const yeniOdemeAyniPlan =
+          !planChanged && validationResult.transactionReason === 'PURCHASE';
         const lapsed =
           existing.status !== SubscriptionStatus.ACTIVE ||
-          (existing.expiresAt != null && existing.expiresAt <= new Date());
+          (existing.expiresAt != null && existing.expiresAt <= new Date()) ||
+          yeniOdemeAyniPlan;
         const oldPlan = planChanged
           ? await tx.subscriptionPlan.findUnique({
               where: { id: existing.subscriptionPlanId },
@@ -247,7 +321,9 @@ export const purchaseSubscription = async (data: {
           // Eski tier rolünü kaldır (farklıysa), yenisini ata.
           const newRoleId = subscriptionPlan.roleToAssignId;
           const oldRoleId = oldPlan?.roleToAssignId;
-          if (oldRoleId && oldRoleId !== newRoleId) {
+          // Devredilen satırda eski planın rolü DEVRALANA bu abonelikten hiç
+          // verilmedi — sökmek başka bir kaynağın (ör. hediye) verdiğini alırdı.
+          if (oldRoleId && oldRoleId !== newRoleId && !devredildi) {
             await tx.userRole.deleteMany({
               where: { userId, roleId: oldRoleId },
             });

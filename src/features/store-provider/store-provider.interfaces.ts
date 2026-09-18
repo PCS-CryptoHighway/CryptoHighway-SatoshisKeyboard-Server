@@ -32,6 +32,15 @@ export interface IValidationResult {
    */
   appAccountToken?: string;
   /**
+   * NEDEN DOĞDU BU İŞLEM — Apple imzalı yükte `PURCHASE` (oyuncu şimdi satın
+   * aldı: ilk alım · yükseltme · lapse sonrası dönüş) ya da `RENEWAL`
+   * (otomatik yenileme). 21.301: "bu bir YENİ ÖDEME mi" sorusu abonelik
+   * satırının durumundan cevaplanıyordu ve Apple bildirimi satırı ödemeden
+   * ÖNCE "etkin" yaptığında dönüş ödemesi ödülsüz kalıyordu. `undefined` =
+   * bilinmiyor (eski yol davranışı korunur).
+   */
+  transactionReason?: string;
+  /**
    * ÖDENEN GERÇEK TUTAR (milliunit) — Apple `JWSTransactionDecodedPayload`ta
    * VERİYOR, bu arayüz onu taşımıyordu ve tutar kayboluyordu. Katalog fiyatı
    * bir TAHMİNDİR: storefront'a göre değişir ve yükseltmede Apple ORANTILI

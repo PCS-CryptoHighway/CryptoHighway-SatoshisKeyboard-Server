@@ -235,6 +235,8 @@ export class AppleStoreAdapter implements IStoreAdapter {
         // G-2: Apple bunu ZATEN imzalı yükte gönderiyor; buraya kadar
         // taşınmıyordu ve sunucu satın almayı kullanıcıya bağlayamıyordu.
         appAccountToken: transactionInfo.appAccountToken,
+        // 21.301: yeni ödeme mi, yenileme mi — Apple imzalı yükte ZATEN var.
+        transactionReason: transactionInfo.transactionReason,
         // Apple bunu ZATEN gönderiyor; buraya kadar taşınmıyordu.
         priceMilliunits: transactionInfo.price,
         priceCurrency: transactionInfo.currency,
