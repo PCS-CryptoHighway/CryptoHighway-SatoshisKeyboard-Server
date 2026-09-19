@@ -32,6 +32,43 @@
 
 ---
 
+## ⟶ SONRAKİ ADIM (2026-09-20 · 🚀 **1.3 APPLE İNCELEMESİNDE — build 397 · ödeme hattı canlı**)
+
+**DURUM (Apple'dan geri okundu):** sürüm **1.3 = WAITING_FOR_REVIEW**, incelemedeki build
+**397**, onaylanınca **kendiliğinden yayına girer** (releaseType AFTER_APPROVAL). Gönderim
+`866114ff`. Araç: `scripts/asc-surum-gonder.ts` (ALLOW_WRITE=1 olmadan yazmaz).
+
+**CANLIDA (bu turda indi):**
+- **21.301** hesap jetonu (uid→UUID; iOS ↔ sunucu bayt eşit) + imzalı devir + bildirim-önce
+  yarışı (aynı plan) · `3c8b7b7`.
+- **21.302** cihaz belgesi (Apple JWS) ile devir — "Ayarlar'dan iptal et" tavsiyesi KALKTI
+  (T29) · `6503c08`. **Canlı kanıt:** 19 Eylül 14:47:49Z `ownershipTransferred kanit=cihazBelgesi`;
+  UN4LPniw artık Ultimate ACTIVE.
+- **21.300** tek seferlik paket çift teslimi — geçmiş sayımı: canlıda **0** gerçek oyuncu
+  (tek çift = Reader sandbox) · `tools/prod-yaz/cift-teslim-sayim.js`.
+
+**🔴 SIRADAKİ ADIM — Apple'ın cevabı beklenir. Ret gelirse ilk şüpheli:**
+`apple.1000` — gerçek cihazda 45 günde **57** hata (6 kurulum · iOS 26.6.1 · build 228–250 ·
+son olay 5 Eylül). Kontrol edildi ve TEMİZ: uygulama yetkisi · gömülü profil · App ID
+ayarı (PRIMARY_APP_CONSENT) · istek/nonce/çapa/temsilci kodu. **Kök sebep ÖLÇÜLMEDİ** ve
+397'de denenmedi (5 Eylül'den beri gerçek cihazda Apple girişi hiç denenmemiş).
+Araçlar: `tools/prod-yaz/apple-giris-olay-oku.js` · `scripts/asc-apple-giris-yetenegi.ts`.
+
+**AÇIK KALEMLER (oturum görev listesinden diske taşındı — liste oturumla birlikte ölür):**
+1. `apple.1000` kök sebep + 397'de doğrulama (yukarıdaki blok).
+2. Düşük planla lapse sonrası bildirim-önce yarışı: ödeme ödülsüz kalabilir (21.302 kapsam notu).
+3. kullanim-yaldizi iOS yarısı: guard (Y0–Y10) · mutasyon koşucusu · içerik paketi.
+4. D0.3 MONEY IN: ilk gerçek `isTest=false` alımın teslimi ölçülecek.
+5. Gerçek App Store alımında "onay ekranı gelmeden iptal" sıklığı (sandbox'ta 7/15 ölçüldü).
+
+**🔴 OTURUM HİJYENİ (2026-09-20 ölçümü):** bu oturum 3 Eylül'den beri açık — **461 MB ·
+167.604 satır · 45 kez sıkıştırıldı**. Uzun oturum bağlam TAŞIMAZ, ÖZETİN ÖZETİNİ taşır ve
+bayat iddiayı da taşır ("giriş 129/0" haftalarca planda kaldı, bugün simülatör gürültüsü
+çıktı). Kural: imleç bu dosyada güncel DEĞİLSE oturum kapatılamaz; kapanınca görev listesi
+ölür, yalnız disk kalır.
+
+---
+
 ## ⟶ SONRAKİ ADIM (2026-09-18 · 🧾 **MAĞAZANIN ÜÇ RAFI ÖLÇÜLEBİLİR — 10 düğme · TestFlight 393 VALID**)
 
 - **21.298** — eylem kaydı 1 → **10 düğme** (abonelik BASIC/PREMIUM/PRO/ULTIMATE · Gold ×3 ·
