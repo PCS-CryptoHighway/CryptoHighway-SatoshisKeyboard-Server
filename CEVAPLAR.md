@@ -1,3 +1,25 @@
+## 2026-09-19 · ⚠ "1 Apple giriş hatası" YANLIŞTI — düzeltme: 45 günde 57 (gerçek telefon)
+
+Sorduğun cümleyi ben yazdım ve **eksikti**: yalnız son 14 güne bakmıştım. 45 güne bakınca
+gerçek telefonda, yayın build'inde **"Apple ile Giriş" 57 kez `apple.1000` ile düşmüş**
+(6 ayrı kurulum; hepsi iOS 26.6.1; build 228–250; son olay **5 Eylül**). 5 Eylül'den beri
+gerçek cihazda Apple girişi hiç denenmemiş — yani 397'de düzelip düzelmediği ÖLÇÜLMEDİ.
+
+`1000` = Apple'ın "bilinmeyen hata"sı (vazgeçme DEĞİL; o 1001). Kontrol ettiklerim — hepsi doğru:
+- uygulama yetkisi (Haziran'dan beri var) · gömülü imza profili izin veriyor ·
+- Apple Developer'da App ID'nin Apple ile Giriş ayarı **birincil** (doğru ayar) ·
+- kod: istek, nonce, pencere çapası, temsilcinin tutulması standart.
+
+**Emin olmadığım:** kök sebep. Altı kurulumun hepsinin aynı iOS sürümünde (26.6.1) olması
+az sayıda telefona (muhtemelen test telefonlarına) işaret ediyor — cihazın Apple kimliği
+durumu gibi cihaz tarafı bir sebep olabilir; kanıtım yok.
+
+**Gönderime etkisi:** incelemeci Apple ile Giriş'e basarsa ve bu hata onda da çıkarsa ret
+(2.1) gelir. O durumda gerekçe Apple'dan gelir ve düzeltip yeniden gönderirim. E-posta
+girişi ve demo hesap çalışıyor.
+
+---
+
 ## 2026-09-19 · 🚀 1.3 APPLE İNCELEMESİNDE — build 397 (WAITING_FOR_REVIEW)
 
 **Gönderildi ve Apple'dan geri okundu:** sürüm 1.3 = `WAITING_FOR_REVIEW` · incelemedeki
