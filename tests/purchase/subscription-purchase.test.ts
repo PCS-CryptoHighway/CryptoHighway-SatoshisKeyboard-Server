@@ -13,6 +13,7 @@ import {
 } from '../../src/features/subscription/grant/tier-grant.config';
 import storeProviderService from '../../src/features/store-provider';
 import { hesapJetonu } from '../../src/features/store-provider/hesap-jetonu';
+import * as jwsDogrulayici from '../../src/features/store-provider/apple.jws-verifier';
 import {
   computeMonthIndex,
   grantAnchorOf,
@@ -77,6 +78,7 @@ async function purchase(body: {
   storeProductId: string;
   receipt: string;
   provider?: 'APPLE' | 'GOOGLE';
+  signedTransaction?: string;
 }) {
   return request(app)
     .post('/subscriptions/purchase')
@@ -779,5 +781,64 @@ describe('21.301 — abonelik sahipliği ve yeni ödeme', () => {
     expect(
       await prisma.subscriptionGrantLog.count({ where: { subscriptionId: sub.id } }),
     ).toBe(0);
+  }, 30000);
+
+  // ═══ 21.302 · CİHAZ BELGESİ ═══════════════════════════════════════════════
+  // Apple kimliğinde abonelik ZATEN etkinse yeni ödeme (jeton) doğmaz. Oyuncu
+  // "satın al / geri yükle" dediğinde cihaz Apple'ın imzalı belgesini sunar.
+  // "Ayarlar'dan iptal et" çözüm DEĞİLDİ (Reader, 2026-09-19).
+
+  it('🔴 CİHAZ BELGESİ: imzalı belge aynı aboneliği gösteriyorsa jeton olmadan da devredilir', async () => {
+    const original = `orig_belge_${Date.now()}`;
+    await etkinSatir(sahip.localId, original);
+    apple(original, { neden: 'RENEWAL' }); // jetonsuz, yeni ödeme değil
+    jest.spyOn(jwsDogrulayici, 'verifyAndDecodeTransaction')
+      .mockResolvedValue({ originalTransactionId: original } as never);
+
+    const res = await purchase({
+      storeProductId: APPLE_PRODUCT_ID, receipt: nextTx(), signedTransaction: 'imzali-belge',
+    });
+
+    expect(res.status).toBeLessThan(400);
+    const row = await prisma.userSubscription.findUniqueOrThrow({
+      where: { originalTransactionId: original },
+    });
+    expect(row.userId).toBe(user.localId);
+  }, 30000);
+
+  it('🔴 BELGE BAŞKA ABONELİĞİN: devir YOK, 409 kalır', async () => {
+    const original = `orig_belgebaska_${Date.now()}`;
+    await etkinSatir(sahip.localId, original);
+    apple(original, { neden: 'RENEWAL' });
+    jest.spyOn(jwsDogrulayici, 'verifyAndDecodeTransaction')
+      .mockResolvedValue({ originalTransactionId: 'baska_abonelik' } as never);
+
+    const res = await purchase({
+      storeProductId: APPLE_PRODUCT_ID, receipt: nextTx(), signedTransaction: 'imzali-belge',
+    });
+
+    expect(res.status).toBe(409);
+    const row = await prisma.userSubscription.findUniqueOrThrow({
+      where: { originalTransactionId: original },
+    });
+    expect(row.userId).toBe(sahip.localId);
+  }, 30000);
+
+  it('🔴 SAHTE İMZA: doğrulanamayan belge devretmez, 409 kalır', async () => {
+    const original = `orig_sahte_${Date.now()}`;
+    await etkinSatir(sahip.localId, original);
+    apple(original, { neden: 'RENEWAL' });
+    jest.spyOn(jwsDogrulayici, 'verifyAndDecodeTransaction')
+      .mockRejectedValue(new Error('imza gecersiz'));
+
+    const res = await purchase({
+      storeProductId: APPLE_PRODUCT_ID, receipt: nextTx(), signedTransaction: 'uydurma',
+    });
+
+    expect(res.status).toBe(409);
+    const row = await prisma.userSubscription.findUniqueOrThrow({
+      where: { originalTransactionId: original },
+    });
+    expect(row.userId).toBe(sahip.localId);
   }, 30000);
 });

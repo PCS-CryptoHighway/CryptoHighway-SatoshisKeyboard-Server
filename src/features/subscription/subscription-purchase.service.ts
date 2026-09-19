@@ -11,6 +11,7 @@ import { grantTierRewards, GrantSummary, TierLevel } from './grant/subscription-
 import { addMonthsUTC } from './grant/month-index';
 import { jetonBuHesabinMi } from '../store-provider/hesap-jetonu';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
+import { verifyAndDecodeTransaction } from '../store-provider/apple.jws-verifier';
 import { anchorForIndex } from './grant/month-index';
 
 /**
@@ -22,6 +23,7 @@ export const purchaseSubscription = async (data: {
   storeProductId: string;
   receipt: string;
   provider: PaymentProvider;
+  signedTransaction?: string;
 }) => {
   try {
     ensurePermission('subscription/PURCHASE', { allowRoles: ['USER'] });
@@ -129,6 +131,40 @@ export const purchaseSubscription = async (data: {
     const originalTransactionId =
       validationResult.originalTransactionId || validationResult.transactionId;
 
+    // ═══ 🔴 21.302 · CİHAZ BELGESİ — Apple kimliği aboneliğin sahibidir ═══
+    //
+    // 21.301 yalnız YENİ ödemeyi (appAccountToken) devredebiliyordu. Apple
+    // kimliğinde abonelik ZATEN etkinse Apple yeni ödeme almaz, jetonlu
+    // işlem de doğmaz ⇒ oyuncu kalıcı çıkmazdaydı ve çözüm olarak ona
+    // "Ayarlar'dan iptal et" denmişti. Reader (2026-09-19): "herkese böyle
+    // mi söylicez iptal et yeniden al … sorun kodlarda olduğu bariz".
+    //
+    // Kural (sektörün varsayılanı): abonelik Apple kimliğinin malıdır. O
+    // kimliği taşıyan cihaz, oyuncunun BİLİNÇLİ eylemiyle (satın al · geri
+    // yükle) Apple'ın İMZALI işlem belgesini sunarsa abonelik o anki oyun
+    // hesabına geçer. İşlem NUMARASI tek başına yetmez (ele geçirilebilir);
+    // belgenin imzası Apple kök sertifikasıyla doğrulanır ve aynı aboneliğe
+    // (originalTransactionId) ait olmalıdır. Arka plan yenilemeleri belge
+    // göndermez — hesaplar arasında kendiliğinden gidip gelme olmaz.
+    let cihazBelgesiDogrulandi = false;
+    if (data.signedTransaction && provider === PaymentProvider.APPLE) {
+      try {
+        const belge = await verifyAndDecodeTransaction(data.signedTransaction);
+        cihazBelgesiDogrulandi = belge.originalTransactionId === originalTransactionId;
+        if (!cihazBelgesiDogrulandi) {
+          logger.warn('subscription.purchase.cihazBelgesi.baskaAbonelik', {
+            beklenen: originalTransactionId,
+            gelen: belge.originalTransactionId,
+          });
+        }
+      } catch (e) {
+        logger.warn('subscription.purchase.cihazBelgesi.dogrulanamadi', {
+          originalTransactionId,
+          hata: String(e).slice(0, 120),
+        });
+      }
+    }
+
     // ═══ ABONELİK BİTİŞİ: TAHMİN DEĞİL, İMZALI GERÇEK (2026-08-22) ═══
     //
     // 🔴 Buradaki iki satır `expiresAt.setMonth(getMonth() + 1)` idi ve JS'te
@@ -190,13 +226,15 @@ export const purchaseSubscription = async (data: {
         // geçiren biri başkasının aboneliğini kendine çekemesin diye var olan
         // kilit budur ve imzasız bir iddiayla açılmaz.
         if (existing.userId !== userId) {
-          if (!jetonBuHesabinMi(validationResult.appAccountToken, userId)) {
+          const odemeJetonu = jetonBuHesabinMi(validationResult.appAccountToken, userId);
+          if (!odemeJetonu && !cihazBelgesiDogrulandi) {
             logger.warn('subscription.purchase.ownedByOther', {
               originalTransactionId,
               ownerId: existing.userId,
               claimantId: userId,
               // Kanıt yok mu, yoksa kanıt BAŞKA hesabı mı gösteriyor — ayrı sayılır.
               jetonVar: Boolean(validationResult.appAccountToken),
+              belgeVar: Boolean(data.signedTransaction),
             });
             throw new HttpError(
               409,
@@ -240,6 +278,8 @@ export const purchaseSubscription = async (data: {
             fromUserId: eskiSahip,
             toUserId: userId,
             transactionId: validationResult.transactionId,
+            // Hangi kanıtla: yeni ödeme jetonu mu, cihazın Apple belgesi mi.
+            kanit: odemeJetonu ? 'odemeJetonu' : 'cihazBelgesi',
           });
         }
 

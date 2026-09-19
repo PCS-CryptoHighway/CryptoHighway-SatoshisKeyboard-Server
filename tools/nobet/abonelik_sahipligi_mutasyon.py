@@ -14,6 +14,8 @@ Her mutasyon GERÇEK bir kusur sınıfını geri getirir ve KENDİ testini kırm
   M3  "yeni ödeme" sinyali sökülür         → bildirim-önce yarışında ödül yok
   M4  yeni ödeme YENİLEMEYİ de sayar       → çift teslim
   M5  jeton biçimi bir bit kayar           → iOS ile sunucu ayrışır (toplu 403)
+  M6  cihaz belgesi yok sayılır (21.302)   → etkin abonelik kalıcı çıkmaz
+  M7  belge aboneliğe bakmadan kabul       → başka abonelik devredilir
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 
@@ -71,17 +73,17 @@ MUTASYONLAR = [
     (
         "M1 · DEVİR YOK: her yabancı talep 409 (21.301 öncesi hâl)",
         SERVIS,
-        "          if (!jetonBuHesabinMi(validationResult.appAccountToken, userId)) {",
         # ⚠ `if (true)` DERLENMEZ (alttaki kod "ulaşılamaz") → Tests: 0 total ve
         #   jest asılı kalır; ilk koşum 69 dk böyle takıldı. Derlenen eşdeğeri:
-        "          if (!jetonBuHesabinMi(validationResult.appAccountToken, userId) || Boolean(1)) {",
+        "          const odemeJetonu = jetonBuHesabinMi(validationResult.appAccountToken, userId);",
+        "          const odemeJetonu = jetonBuHesabinMi(validationResult.appAccountToken, userId) && Boolean(0);",
         "ASIL İDDİA",
     ),
     (
         "M2 · JETON DENETİMİ SÖKÜLÜR: kim bildirirse satır onun olur",
         SERVIS,
-        "          if (!jetonBuHesabinMi(validationResult.appAccountToken, userId)) {",
-        "          if (!jetonBuHesabinMi(validationResult.appAccountToken, userId) && Boolean(0)) {",
+        "          if (!odemeJetonu && !cihazBelgesiDogrulandi) {",
+        "          if (!odemeJetonu && !cihazBelgesiDogrulandi && Boolean(0)) {",
         "VAKUM + KİLİT",
     ),
     (
@@ -104,6 +106,20 @@ MUTASYONLAR = [
         "  b[6] = (b[6] & 0x0f) | 0x80; // sürüm 8",
         "  b[6] = (b[6] & 0x0f) | 0x40; // sürüm 8",
         "Python ile bağımsız",
+    ),
+    (
+        "M6 · CİHAZ BELGESİ YOK SAYILIR (21.302 öncesi): etkin abonelik çıkmazda kalır",
+        SERVIS,
+        "        cihazBelgesiDogrulandi = belge.originalTransactionId === originalTransactionId;",
+        "        cihazBelgesiDogrulandi = belge.originalTransactionId === originalTransactionId && Boolean(0);",
+        "CİHAZ BELGESİ",
+    ),
+    (
+        "M7 · BELGE HANGİ ABONELİĞİN OLURSA OLSUN KABUL: başka abonelik devredilir",
+        SERVIS,
+        "        cihazBelgesiDogrulandi = belge.originalTransactionId === originalTransactionId;",
+        "        cihazBelgesiDogrulandi = Boolean(belge);",
+        "BELGE BAŞKA ABONELİĞİN",
     ),
     (
         "KONTROL · yalnız yorum (yeşil KALMALI)",
@@ -160,7 +176,7 @@ def main() -> int:
             y.unlink()
 
     KARNE.write_text(
-        "ABONELİK SAHİPLİĞİ + YENİ ÖDEME · MUTASYON KARNESİ (21.301)\n\n"
+        "ABONELİK SAHİPLİĞİ + YENİ ÖDEME · MUTASYON KARNESİ (21.301 + 21.302)\n\n"
         + "\n".join(satirlar)
         + f"\n\nSONUÇ: {'✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil' if kotu == 0 else f'🔴 {kotu} sorunlu satır'}\n",
         encoding="utf-8",
