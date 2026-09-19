@@ -1,3 +1,24 @@
+## 2026-09-19 · 🚀 1.3 APPLE İNCELEMESİNDE — build 397 (WAITING_FOR_REVIEW)
+
+**Gönderildi ve Apple'dan geri okundu:** sürüm 1.3 = `WAITING_FOR_REVIEW` · incelemedeki
+build = **397** · onaylanınca **kendiliğinden yayına girer** (elle "yayınla" gerekmez).
+
+**Göndermeden önce ölçülenler (hepsi yeşil):**
+- 13 mağaza ürününün 13'ü Apple onaylı (9 satın alma + 4 abonelik).
+- Demo hesap **gerçekten giriş yapıyor** (incelemeci içeri girebilir).
+- İnceleme notları · ürün notları (13/13 kanonda) · mağaza metni (sapma 0) · Gold sayıları.
+- Şifreleme sorusu uygulamada cevaplı (NO) · Apple ile Giriş yetkisi 397'de var.
+- Sunucu canlıda (abonelik devri dahil).
+
+**"Google/Apple girişi çalışmıyor" alarmı büyük ölçüde YANLIŞ ALARMDI:** 14 günlük
+hataların neredeyse tamamı **simülatör/debug** koşularından (benim ölçüm turlarım dahil);
+simülatörde bu girişler zaten çalışmaz. Gerçek cihaz/yayın: 1 Apple hatası — izleniyor.
+
+**Açık kalan (engel değil, izleme):** düşük planla yeniden abonelik + bildirim-önce yarışı ·
+gerçek cihazdaki tek `apple.1000`. İnceleme sonucu gelince (genelde 24–48 saat) bakarım.
+
+---
+
 ## 2026-09-19 · ✅ "Olmuş gibi" değil — OLDU (sunucu kaydı + veritabanı)
 
 - **14:47:49 UTC:** sunucu "abonelik devredildi" kaydını yazdı; kanıt = **telefonunun Apple
