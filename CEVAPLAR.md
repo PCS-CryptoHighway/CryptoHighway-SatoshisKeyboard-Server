@@ -1,3 +1,31 @@
+## 2026-09-19 · 🛠 "İptal et, yeniden al" çözüm değildi — haklıydın, kod düzeltildi (21.302)
+
+**Hediye Basic hipotezin — ölçtüm, bu 409'un sebebi değil:** sunucu aktif aboneliği en
+yüksek kademeden seçiyor (ödenen Premium hediyeyi geçer) ve hediye satırının "ilk işlem"
+alanı boş — sahiplik kilidine hiç girmiyor. Ekranındaki "Basic aktif" doğruydu, çünkü ödemen
+reddedilmişti.
+
+**Asıl kusur (kodda, bariz):** Apple kimliğinde abonelik ZATEN etkinse Apple yeni ödeme
+almaz; dünkü düzeltme yalnız yeni ödemeyi taşıyabiliyordu → oyuncu çıkmazdaydı. Bunu
+"Ayarlar'dan iptal et" diye örtmüştüm. **Kalktı.**
+
+**Şimdi:** "Satın al" ya da **«Satın alımları geri yükle»** dediğinde telefon Apple'ın imzalı
+belgesini gönderir; sunucu imzayı Apple'ın kök sertifikasıyla doğrular ve abonelik **bu
+hesaba geçer**. Ücret alınmaz. Sahte belge ya da başka aboneliğin belgesi reddedilir.
+Kanıt: 31/31 test · kontrol sınavı 7/7 + kontrol.
+
+- Uygulama: **TestFlight 397** yüklendi (Apple işliyor).
+- Sunucu: kaydedildi (`6503c08`) — **canlıya çıkması senin bir satırına bağlı** (izin
+  bekçisi yine durdurdu):
+
+```
+! cd /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0 && bash scripts/deploy.sh
+```
+
+Sonra 397'de: Mağaza → «Satın alımları geri yükle». Abonelik bu hesaba geçmeli.
+
+---
+
 ## 2026-09-19 · 🔎 İki açık ölçüm kapandı (salt okur)
 
 - **Starter çift teslimi geçmişte kaç kez oldu?** Canlıdaki TÜM tamamlanmış paket satırları

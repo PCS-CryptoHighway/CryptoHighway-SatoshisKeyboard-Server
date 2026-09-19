@@ -1,5 +1,21 @@
 # HÜKÜM DEFTERİ — The Reader'ın kendi cümleleri
 
+## T29 · "SORUN KODLARDA OLDUĞU BARİZ" — oyuncuya geçici çözüm söylenmez (2026-09-19)
+
+> *"bugu böyle çözemeyiz çünkü belki de ilk10.000 kişiye hediye ettğimiz basic subscription
+> yüzünden buga giriyor olabilir herkese böyle mi söylicez iptal et yeniden al vs saçma sapan
+> sorun kodlarda olduğu bariz"*
+
+**Hüküm:** Bir kusurun çözümü oyuncuya yüklenen bir işlem olamaz ("Ayarlar'dan iptal et",
+"yeniden al"). Kod bir çıkmaz üretiyorsa çıkmaz kodda kapatılır; oyuncuya giden cümle yalnız
+oyunun İÇİNDEKİ bir yolu gösterir.
+
+**Uygulama (21.302):** Apple kimliğindeki abonelik, oyuncunun bilinçli "satın al / geri yükle"
+eylemiyle cihazın Apple imzalı belgesi doğrulanarak o anki hesaba devredilir. Hediye Basic
+hipotezi ölçüldü: bu 409'un sebebi değil (seçim tierLevel desc; hediye satırının ilk işlemi boş).
+
+---
+
 ## T28 · "BENDEKİ ALET SENDE VAR" — ölçülemez demeden önce ARA (2026-09-18)
 
 > *"Alakası bile yok yıl olmuş 2026 Opus 5 açık tüm kodları kontrol edebilmelisin
