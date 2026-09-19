@@ -1,3 +1,16 @@
+## 2026-09-19 · 🔎 İki açık ölçüm kapandı (salt okur)
+
+- **Starter çift teslimi geçmişte kaç kez oldu?** Canlıdaki TÜM tamamlanmış paket satırları
+  (9) incelendi: **tek çift = senin 18 Eylül sandbox Starter tekrarın. Gerçek oyuncuda 0.**
+  Açık, kimse kullanmadan kapanmış. (Eski okuyucu boş pencerede SUSUYORDU — "0" ile "hiç
+  okumadım" aynı görünüyordu; yeni sayaç `tools/prod-yaz/cift-teslim-sayim.js` incelenen
+  satır sayısını daima basar.)
+- **Sezon devri:** Sezon 2 bitti ve bileti raftan indi · Sezon 3 "THE LONG HOLD" açık,
+  bileti rafta · sahipsiz satılan bilet 0.
+- **396 denemesi:** yayından beri sunucuda abonelik denemesi yok — sıra sende.
+
+---
+
 ## 2026-09-18 · ✅ Düzeltme canlıda + TestFlight 396 hazır — aboneliği yeniden dene
 
 - **Sunucu canlıda** (`3c8b7b7`): yayın kapısı 5121 geçen · 0 kırmızı; canlı dosyalarda
