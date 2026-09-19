@@ -14,15 +14,12 @@ belgesini gönderir; sunucu imzayı Apple'ın kök sertifikasıyla doğrular ve 
 hesaba geçer**. Ücret alınmaz. Sahte belge ya da başka aboneliğin belgesi reddedilir.
 Kanıt: 31/31 test · kontrol sınavı 7/7 + kontrol.
 
-- Uygulama: **TestFlight 397** yüklendi (Apple işliyor).
-- Sunucu: kaydedildi (`6503c08`) — **canlıya çıkması senin bir satırına bağlı** (izin
-  bekçisi yine durdurdu):
+- ✅ **Sunucu canlıda** (`6503c08`, senin iznine): kapı 5124 geçen · 0 kırmızı; canlı dosyada
+  belge doğrulaması + yeni istek alanı var; sağlık 200.
+- ✅ **TestFlight 397 — Apple VALID.**
 
-```
-! cd /Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0 && bash scripts/deploy.sh
-```
-
-Sonra 397'de: Mağaza → «Satın alımları geri yükle». Abonelik bu hesaba geçmeli.
+**Senin denemen:** 397'yi kur → Mağaza → **«Satın alımları geri yükle»**. Abonelik bu
+hesaba geçmeli. "denedim" yaz, sunucu kaydından ben okurum.
 
 ---
 
