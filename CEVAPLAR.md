@@ -1,3 +1,16 @@
+## 2026-09-19 · ✅ "Olmuş gibi" değil — OLDU (sunucu kaydı + veritabanı)
+
+- **14:47:49 UTC:** sunucu "abonelik devredildi" kaydını yazdı; kanıt = **telefonunun Apple
+  imzalı belgesi**; istek 201 (başarılı).
+- **Hesabın şimdi:** **Ultimate Monthly — ACTIVE** (sandbox, bitiş 20 Eylül 11:19 UTC) +
+  hediye Basic (dokunulmadı). Eski hesapta satır kalmadı.
+- Ekranda Ultimate görünmeli: sunucu en yüksek kademeyi seçer. Basic görünüyorsa söyle —
+  o ayrı bir ekran kusuru olur.
+
+Kimseye "iptal et" denmeyecek; oyunun içindeki **Geri Yükle** yeterli.
+
+---
+
 ## 2026-09-19 · 🛠 "İptal et, yeniden al" çözüm değildi — haklıydın, kod düzeltildi (21.302)
 
 **Hediye Basic hipotezin — ölçtüm, bu 409'un sebebi değil:** sunucu aktif aboneliği en
