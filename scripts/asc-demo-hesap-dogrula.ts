@@ -29,7 +29,13 @@ import { createSign } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 
 function jwt(): string {
-  const key = readFileSync(process.env.ASC_KEY_PATH!, 'utf8');
+  // asc-app-status.ts ile AYNI geri düşüş: ASC_KEY_PATH yoksa secrets/AuthKey_<id>.p8.
+  // (Eski `process.env.ASC_KEY_PATH!` ortam dosyasında o anahtar olmadığı için
+  // "path undefined" ile düşüyordu — araç hiç koşmadan kırmızıydı.)
+  const key = readFileSync(
+    process.env.ASC_KEY_PATH ?? `secrets/AuthKey_${process.env.ASC_KEY_ID}.p8`,
+    'utf8',
+  );
   const now = Math.floor(Date.now() / 1000);
   const b64 = (o: unknown) => Buffer.from(JSON.stringify(o)).toString('base64url');
   const govde =
