@@ -35,7 +35,7 @@
 # Karne:  tools/nobet/kullanim-yaldizi-mutasyon-karnesi.txt
 set -uo pipefail
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 ICERIK="$KOK/src/content/kullanim-yaldizi/kullanim-yaldizi.icerik.ts"
 NOBET_REL="tests/icerik/kullanim-yaldizi-nobet.test.ts"
 YEDEK_DIZIN="$KOK/tools/nobet/yedek"

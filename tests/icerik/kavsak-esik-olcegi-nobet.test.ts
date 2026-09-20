@@ -62,7 +62,7 @@ import {
 } from '../../src/content/kavsak-sinavi/esik-olcegi';
 
 const KOK = path.resolve(__dirname, '../..');
-const IOS_KOK = process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS';
+const IOS_KOK = process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 const KARDES_KATALOG = 'src/features/season/kavsak.katalog.ts';
 
 const kokOf = (depo: Depo): string => (depo === 'ios' ? IOS_KOK : KOK);

@@ -12,12 +12,12 @@ import re
 import shutil
 import subprocess
 
-KOK = "/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/"
+KOK = str(Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0/")
 C = KOK + "src/features/store/item/store.item.consumer.ts"
 B = KOK + "src/core/config/eventBus.ts"
 S = KOK + "src/features/store/item/store.item.service.ts"
 TEST = "tests/store/olu-tablo-temizleyici.test.ts"
-YEDEK = "/Users/ustareader/.claude/jobs/a2aea522/tmp/.olu-yedek/"
+YEDEK = str(Path.home() / ".claude/jobs/a2aea522/tmp/.olu-yedek/")
 os.makedirs(YEDEK, exist_ok=True)
 DOSYALAR = {C: YEDEK + "consumer.ts", B: YEDEK + "eventBus.ts", S: YEDEK + "service.ts"}
 

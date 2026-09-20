@@ -321,7 +321,7 @@ export const KULVARLAR: readonly Kulvar[] = [
  *   ([[feedback_nobet_sadakati]]).
  */
 export const IOS_KULVAR_AYNASI = {
-  varsayilanKok: '/Users/ustareader/Documents/CryptoHighwayIOS',
+  varsayilanKok: (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'),
   ortamAnahtari: 'CHW_IOS_KOK',
   goreliYol: 'CryptoHighway/Components/LeaderBoard/LeaderBoardFilterModel.swift',
   sembol: 'LBModule',
@@ -507,7 +507,7 @@ export const TOPLAM_BASAMAK = YUKSEK_SU_OLCULERI.reduce(
  * Başka makinede kök `CHW_IOS_KOK` ile verilir.
  */
 export const IOS_AYNASI = {
-  varsayilanKok: '/Users/ustareader/Documents/CryptoHighwayIOS',
+  varsayilanKok: (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'),
   ortamAnahtari: 'CHW_IOS_KOK',
   goreliYol: 'CryptoHighway/Model/RecordsLedger.swift',
   sembol: 'metrics',

@@ -13,7 +13,7 @@
 #   olur ve karne bir başarı gibi okunur.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/content/gun-defteri/gun-defteri.icerik.ts"
 YEDEK="$KOK/tools/nobet/gun-defteri.icerik.ts.YEDEK"
 KARNE="$KOK/tools/nobet/gun-defteri-mutasyon-karnesi.txt"

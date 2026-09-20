@@ -71,7 +71,7 @@ import { kazanilmisMi } from '../../src/features/user/item/kazanim';
 
 // Kökler ORTAMDAN ezilebilir — mutasyon koşumu sahne kopyasını gösterir.
 const SUNUCU_KOK = process.env.KOKEN_SOZLESME_KOK ?? process.cwd();
-const IOS_KOK = process.env.KOKEN_SOZLESME_IOS ?? '/Users/ustareader/Documents/CryptoHighwayIOS';
+const IOS_KOK = process.env.KOKEN_SOZLESME_IOS ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 
 const HUCRE = 'CryptoHighway/Components/Inventory/KokenKapisi.swift';
 const SELALE = 'src/features/lfa/lfa.waterfall.ts';

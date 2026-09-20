@@ -63,7 +63,7 @@ PLANLAR = Path.home() / ".claude" / "plans" / "piksel"
 ANAYASA = PLANLAR / "anayasa.json"
 DOGRULAMA = PLANLAR / "kapi-dogrulama.json"
 KOKLER = [
-    Path("/Users/ustareader/Documents/CryptoHighwayIOS"),
+    Path.home() / "Documents/CryptoHighwayIOS",
     Path(__file__).resolve().parents[2],
 ]
 UZANTI = (".py", ".ts", ".tsx", ".js", ".sh", ".swift", ".jq", ".json")

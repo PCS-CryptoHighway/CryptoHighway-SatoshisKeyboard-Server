@@ -5,7 +5,7 @@
 # yedek bellekte tutulursa mutasyon yarıda kesildiğinde depo bozuk kalır).
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/content/kul-rafi/kul-rafi.icerik.ts"
 YEDEK="$KOK/tools/nobet/kul-rafi.icerik.ts.YEDEK"
 KARNE="$KOK/tools/nobet/kul-rafi-mutasyon-karnesi.txt"

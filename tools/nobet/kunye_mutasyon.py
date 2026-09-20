@@ -8,14 +8,10 @@ import shutil
 import subprocess
 import sys
 
-KOK = pathlib.Path(
-    "/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
-)
+KOK = pathlib.Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 KATALOG = KOK / "src/features/items/kunye/kunye.katalog.ts"
 DERLE = KOK / "src/features/items/kunye/kunye.derle.ts"
-KARNE = pathlib.Path(
-    "/Users/ustareader/.claude/plans/piksel/kunye-uc-blok-mutasyon-yedegi.md"
-)
+KARNE = pathlib.Path.home() / ".claude/plans/piksel/kunye-uc-blok-mutasyon-yedegi.md"
 NOBET = "tests/kunye/kunye-uc-blok.test.ts"
 
 MUTASYONLAR = [

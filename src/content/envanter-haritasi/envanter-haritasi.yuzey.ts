@@ -48,7 +48,7 @@ export { KAZANIM_TOKENLARI, ODEME_TOKENLARI, TOKEN_KAYNAKLARI };
  * yanar; "dosya yok → geç" bir vakum başarısı olurdu.
  */
 export const IOS_KOK: string =
-  process.env.CRYPTOHIGHWAY_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS';
+  process.env.CRYPTOHIGHWAY_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 
 /** Bu dosyanın tüm parçaları tek kanaldan gelir; `string` tutulur ki nöbet ÇALIŞMA ZAMANINDA sınasın. */
 const KANAL_YUZEY: string = 'LFA_DROP';

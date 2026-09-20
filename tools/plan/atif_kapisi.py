@@ -56,18 +56,18 @@ KOKLER = [
     Path.home() / ".claude",
     Path.home() / ".claude/projects"
     / "-Users-ustareader-Documents-CryptoH1-CryptoHighwayServer" / "memory",
-    Path("/Users/ustareader/Documents/CryptoHighwayIOS"),
+    Path.home() / "Documents/CryptoHighwayIOS",
     Path(__file__).resolve().parents[2],
-    Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer"),
+    Path.home() / "Documents/CryptoH1/CryptoHighwayServer",
     # 2026-09-10: kapının KENDİ kuralı — "bir atıf, ÇÖZÜLEBİLDİĞİ HER KÖKE karşı
     # denenmeden 'kırık' denemez" — üç kökü eksik uyguluyordu. `kaynak_haritasi_
     # kapisi` altı kökte çözerken bu kapı üçte çözüyor, aynı belgeyi (anatomi
     # SPEC · YERLESIM-TABLOSU · VIZYON-GORSEL · 2026-08-27 raporları) biri
     # "diskte" öteki "kırık" sayıyordu. Mandal +6 bu yüzden kırıldı: 5'i
     # KAYNAK-HARITASI.md'nin DOĞRU çözdüğü yollardı. Kökler eşitlendi.
-    Path("/Users/ustareader/Documents/CryptoHighwayRaporlari"),
-    Path("/Users/ustareader/Documents/CryptoHighwayIOS-gorsel"),
-    Path("/Users/ustareader/Documents/CryptoHighwayIOS-anatomi"),
+    Path.home() / "Documents/CryptoHighwayRaporlari",
+    Path.home() / "Documents/CryptoHighwayIOS-gorsel",
+    Path.home() / "Documents/CryptoHighwayIOS-anatomi",
 ]
 TABAN = Path(__file__).with_name("atif_taban.json")
 CIT = re.compile(r"^\s*```")

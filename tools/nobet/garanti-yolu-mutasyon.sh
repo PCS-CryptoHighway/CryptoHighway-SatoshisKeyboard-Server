@@ -15,7 +15,7 @@
 # ⚠ KURU=1 → testi KOŞMAZ, yalnız mutasyonun dosyaya DEĞDİĞİNİ ölçer.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/features/refinement/refinement.service.ts"
 YEDEK="$KOK/tools/nobet/refinement.service.ts.YEDEK"
 KARNE="$KOK/tools/nobet/garanti-yolu-mutasyon-karnesi.txt"

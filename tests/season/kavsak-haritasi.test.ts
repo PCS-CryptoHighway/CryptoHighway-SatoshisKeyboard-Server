@@ -51,7 +51,7 @@ import {
 } from '../../src/features/season/kavsak.katalog';
 
 const KOK = path.resolve(__dirname, '../..');
-const IOS_KOK = process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS';
+const IOS_KOK = process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 const IOS_ATLA = process.env.CHW_IOS_ATLA === '1';
 const KATALOG_YOLU = 'src/features/season/kavsak.katalog.ts';
 const OLCUM_ALETI = 'scripts/kavsak-esik-olcumu.ts';

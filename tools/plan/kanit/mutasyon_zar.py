@@ -6,10 +6,10 @@ import re
 import shutil
 import subprocess
 
-KOK = "/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK = str(Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0")
 SRC = KOK + "/src/features/refinement/refinement.service.ts"
 TEST = "tests/refinement/garanti-yolu.test.ts"
-YEDEK = "/Users/ustareader/.claude/jobs/a2aea522/tmp/.zar-yedek.ts"
+YEDEK = str(Path.home() / ".claude/jobs/a2aea522/tmp/.zar-yedek.ts")
 
 MUTASYONLAR = [
     ("MZ1 çağrı yeri baseChance'e kaydı (KATMAN BOŞLUĞU)", "YASA-5",

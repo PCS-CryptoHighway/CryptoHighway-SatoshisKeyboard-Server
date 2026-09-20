@@ -13,7 +13,7 @@
 # karne "!!! DERLENMEDI !!!" der — kırmızı ama yanlış sebepten.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 ICERIK="$KOK/src/content/ciplak-zincir/ciplak-zincir.icerik.ts"
 YUZEY="$KOK/src/content/ciplak-zincir/ciplak-zincir.yuzey.ts"
 YEDEK_DIZIN="$KOK/tools/nobet/yedek"

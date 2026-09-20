@@ -7,7 +7,7 @@
 # (yoksa nöbet "her düzenleme kırmızı" makinesidir, kural nöbeti değil).
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/content/set-merdiveni/set-merdiveni.icerik.ts"
 YEDEK="$KOK/tools/nobet/set-merdiveni.icerik.ts.YEDEK"
 KARNE="$KOK/tools/nobet/set-merdiveni-mutasyon-karnesi.txt"

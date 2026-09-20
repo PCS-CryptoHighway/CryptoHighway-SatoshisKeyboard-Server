@@ -39,7 +39,7 @@ const API = 'https://api.appstoreconnect.apple.com';
 const APP_ID = '6758083635';
 const SHOT =
   process.env.SUB_SHOT ??
-  '/Users/ustareader/Documents/CryptoHighwayIOS/AppStoreSubmission/iap-review/subscriptions.png';
+  '$HOME/Documents/CryptoHighwayIOS/AppStoreSubmission/iap-review/subscriptions.png';
 /** Grup adı ÜRÜN ADIDIR → [K], iki dilde de aynı. */
 const GRUP_ADI = 'CryptoHighway Premium';
 const GRUP_DILLERI = ['en-US', 'tr'];

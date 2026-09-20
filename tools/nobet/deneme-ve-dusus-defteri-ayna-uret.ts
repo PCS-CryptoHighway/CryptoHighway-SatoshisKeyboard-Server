@@ -39,7 +39,7 @@ import {
   DURUM,
 } from '../../src/content/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri.icerik';
 
-const IOS = '/Users/ustareader/Documents/CryptoHighwayIOS';
+const IOS = (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 const DIZIN = path.join(IOS, 'ContentPacks/deneme-ve-dusus-defteri');
 fs.mkdirSync(DIZIN, { recursive: true });
 

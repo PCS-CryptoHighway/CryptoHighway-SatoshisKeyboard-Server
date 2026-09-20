@@ -21,7 +21,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-KOK = Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0")
+KOK = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 TANIK = KOK / "src/features/lfa/lfa.ciplak-zincir.ts"
 SERVIS = KOK / "src/features/lfa/lfa.service.ts"
 SOKET = KOK / "src/features/lfa/lfa.socket.ts"

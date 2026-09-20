@@ -35,8 +35,8 @@ const API = 'https://api.appstoreconnect.apple.com';
 const APP_ID = '6758083635';
 const DISPLAY_TYPE = 'APP_IPHONE_67'; // en-US seti bununla yüklendi — birebir aynası
 const KLASOR: Record<string, string> = {
-  'en-US': '/Users/ustareader/Documents/CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9',
-  tr: '/Users/ustareader/Documents/CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9-tr',
+  'en-US': '$HOME/Documents/CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9',
+  tr: '$HOME/Documents/CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9-tr',
 };
 
 function token(): string {

@@ -8,7 +8,7 @@
 # yoksa nöbet bir kural nöbeti değil "her düzenleme kırmızı" makinesidir.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/content/av-defteri/av-defteri.icerik.ts"
 YEDEK="$KOK/tools/nobet/av-defteri.icerik.ts.YEDEK"
 KARNE="$KOK/tools/nobet/av-defteri-mutasyon-karnesi.txt"

@@ -73,7 +73,7 @@ export type { KazanimKanali, KusanimGoruntusu };
  * yanar; "dosya yok → geç" bir vakum başarısı olurdu.
  */
 export const IOS_KOK: string =
-  process.env.CRYPTOHIGHWAY_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS';
+  process.env.CRYPTOHIGHWAY_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 
 /**
  * Bu dosyanın tüm parçaları TEK kanaldan gelir. `string` olarak tutulur ki

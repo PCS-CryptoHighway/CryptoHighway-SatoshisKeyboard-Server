@@ -10,7 +10,7 @@
 #   TUTTU sayılmaz.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 KATALOG="$KOK/src/features/keep/keep.katalogu.ts"
 HATTI="$KOK/src/features/keep/keep.hatti.ts"
 YEDEK_DIR="$KOK/tools/nobet/yedek"

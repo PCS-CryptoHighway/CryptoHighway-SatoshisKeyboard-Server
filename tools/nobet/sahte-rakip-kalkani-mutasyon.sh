@@ -16,7 +16,7 @@
 #   Kaçan mutasyon önce SINIFLANDIRILIR (yasa mı kör, nişan mı kötü).
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/features/leaderboard/leaderboard.service.ts"
 YEDEK="$KOK/tools/nobet/leaderboard.service.ts.YEDEK"
 KARNE="$KOK/tools/nobet/sahte-rakip-kalkani-mutasyon-karnesi.txt"

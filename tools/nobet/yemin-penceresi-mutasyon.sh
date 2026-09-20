@@ -7,7 +7,7 @@
 # Her mutasyon KENDİ yasasını kırar; KONTROL zararsız değişiklikle YEŞİL kalır.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/content/yemin-penceresi/yemin-penceresi.icerik.ts"
 YEDEK="$KOK/tools/nobet/yedek/yemin-penceresi.icerik.ts.YEDEK"
 KARNE="$KOK/tools/nobet/yemin-penceresi-mutasyon-karnesi.txt"

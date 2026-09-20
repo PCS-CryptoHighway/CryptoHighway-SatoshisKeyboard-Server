@@ -25,7 +25,7 @@ import json
 import sys
 from pathlib import Path
 
-IOS = Path("/Users/ustareader/Documents/CryptoHighwayIOS")
+IOS = Path.home() / "Documents/CryptoHighwayIOS"
 SRV = Path(__file__).resolve().parents[2]
 TABAN = Path(__file__).with_name("bes_yasa_taban.json")
 

@@ -9,7 +9,7 @@
 #   (çakışma kuralı) — o dosya bu nöbette yalnız OKUNUR.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/content/kavsak-sinavi/esik-olcegi.ts"
 YEDEK="$KOK/tools/nobet/kavsak-esik-olcegi.ts.YEDEK"
 KARNE="$KOK/tools/nobet/kavsak-esik-mutasyon-karnesi.txt"

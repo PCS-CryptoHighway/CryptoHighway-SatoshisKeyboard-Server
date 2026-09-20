@@ -16,7 +16,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-KOK = Path("/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0")
+KOK = Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HESAP = KOK / "src/features/hunt/hunt.hesap.ts"
 SERVIS = KOK / "src/features/hunt/hunt.service.ts"
 NOBET = "tests/hunt/av-defteri.test.ts"

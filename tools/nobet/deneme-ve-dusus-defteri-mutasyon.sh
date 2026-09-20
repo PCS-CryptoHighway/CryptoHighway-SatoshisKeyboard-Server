@@ -7,8 +7,8 @@
 # İKİ HEDEF: sunucu bildirimi VE iOS aynası (YASA-12 ancak ayna kırılınca sınanır).
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
-IOS="/Users/ustareader/Documents/CryptoHighwayIOS"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+IOS="$HOME/Documents/CryptoHighwayIOS"
 HEDEF="$KOK/src/content/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri.icerik.ts"
 AYNA="$IOS/ContentPacks/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri-icerik.json"
 YEDEK="$KOK/tools/nobet/deneme-ve-dusus-defteri.icerik.ts.YEDEK"

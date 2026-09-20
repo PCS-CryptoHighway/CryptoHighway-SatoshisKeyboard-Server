@@ -66,7 +66,7 @@ import {
 } from '../../src/content/agirlik-kapisi/agirlik-kapisi.icerik';
 
 const KOK = path.resolve(__dirname, '../..');
-const IOS_KOK = process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS';
+const IOS_KOK = process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 const IOS_ATLA = process.env.CHW_IOS_ATLA === '1';
 
 /* ═════════════════════════════════════════════════════════════════════════

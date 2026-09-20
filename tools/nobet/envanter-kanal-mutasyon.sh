@@ -11,7 +11,7 @@
 # ⚠ KURU=1 → testi KOŞMAZ, yalnız mutasyonun dosyaya DEĞDİĞİNİ ölçer.
 set -u
 
-KOK="/Users/ustareader/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
 HEDEF="$KOK/src/features/user/item/kanal-haritasi.ts"
 YEDEK="$KOK/tools/nobet/kanal-haritasi.ts.YEDEK"
 KARNE="$KOK/tools/nobet/envanter-kanal-mutasyon-karnesi.txt"

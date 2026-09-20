@@ -25,7 +25,7 @@
 import fs from 'fs';
 import path from 'path';
 
-const IOS = '/Users/ustareader/Documents/CryptoHighwayIOS/CryptoHighway';
+const IOS = `${(process.env.CHW_IOS_KOK ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS'))}/CryptoHighway`;
 const HOST = path.join(IOS, 'Components/LFAGame/LFAOmegatsuResultHost.swift');
 const VM = path.join(IOS, 'ViewModel/TrueMindViewModel.swift');
 
