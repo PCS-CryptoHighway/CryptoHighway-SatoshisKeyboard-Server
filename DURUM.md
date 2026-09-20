@@ -72,20 +72,17 @@ Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
 | 2 | `build_borcu_guard` | 1.3 treninin kuralı; "398 yap" koruma kuralı 3'ü çiğnetir. 2.0'ın ilk telefon karnesi M1-B5 | Ağaçta `TestFlight N` (N ≥ 2000) commit'i doğduğu an düşer — ilk 2.0 yüklemesi kapıyı geri getirir |
 | 3 | `kare_uyumu_guard` | `karne/` versiyonlanmaz; kareler `-uiProbe` koşusuyla doğar, taze klon tanımı gereği kırmızı | Kareler doğarsa dal hiç çalışmaz; doğmazsa **2026-10-05**'te kırmızı yanar (14 gün, koda yazılı) |
 | 4 | `lfa_only_launch_kapisi` (Server) · yalnız Y2 | Üretim operasyon kapısı; canlı sunucu okuması koruma kuralı 1'e aykırı. Y1 (kod) her koşuda koşar | `--prod`/`--kanit` ile çağrılınca ya da `SK_YAYIN_HAZIRLIGI=1` ortamında düşer. Mutasyonla kanıtlı. |
+| 5 | `kaynak_haritasi_kapisi` (Server) · 2 gönderme | `fazlar/00-INDEKS.md`in andığı `YERLESIM-TABLOSU.md` ve `anatomi-tuvali/SPEC.md` **1.3 arşividir**, 2.0'ın tasarım girdisi değildir (Reader 2026-09-21); eski hesaptan başka hiçbir şey alınmaz | `fazlar/00-INDEKS-2.0.md` doğduğu an (M1-B'de 2.0 kendi kaynak haritasını yazınca) ya da **2026-10-05**. İkisi de mutasyonla kanıtlı. |
 
 **Mandal hareketleri (gerekçeleri commit'lerde):** vakum tabanı 6 → 5 (`bef8b268`) → 6 (`b91bedf3`); android park `rn_src_dosya` 719 → 716 (`d6d970d9`).
 
-## ⏸ Push'u bekleten tek kapı
+## Kaynak haritası — kapandı
 
-`kaynak_haritasi_kapisi.py` — `fazlar/00-INDEKS.md` iki belgeye işaret ediyor
-ve ikisi de bu makinede yok: **`YERLESIM-TABLOSU.md`** ve
-**`anatomi-tuvali/SPEC.md`**. Hiçbir deponun git geçmişinde yoklar; eski
-makinedeki çalışma kopyalarında **izlenmeyen** dosya olarak yaşıyorlardı,
-o yüzden defter kopyasıyla gelmediler. Altı kökün altısı da yerinde
-(iki çalışma kopyası bu turda worktree olarak yeniden kuruldu) — kapı artık
-ÖLÇÜYOR ve eksikliği gösteriyor.
-
-**Reader:** iki dosyayı eski hesaptan kopyalamak yeter.
+`fazlar/00-INDEKS.md`in andığı iki belge (`YERLESIM-TABLOSU.md`,
+`anatomi-tuvali/SPEC.md`) **1.3 arşivi** olarak işaretlendi; aranmadı,
+kopyalanmadı. Reader hükmü 2026-09-21: eski hesaptan başka hiçbir şey
+alınmaz, 2.0'ın anatomisi plan §0.3 + M0 taslaklarıdır. İstisna açık
+listede (5) ve iki koşuldan biriyle ölür.
 
 ## Apple Root CA — kapandı
 `secrets/apple-root-ca/AppleRootCA-G{2,3}.cer` kuruldu (Reader izniyle
