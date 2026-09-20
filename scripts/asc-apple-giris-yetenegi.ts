@@ -17,7 +17,9 @@ const t = jwt.sign(
   fs.readFileSync(process.env.ASC_KEY_PATH ?? `secrets/AuthKey_${process.env.ASC_KEY_ID}.p8`),
   { algorithm: 'ES256', keyid: process.env.ASC_KEY_ID },
 );
-const g = async (u: string) => { const r = await fetch(API + u, { headers: { Authorization: `Bearer ${t}` } }); return { s: r.status, j: await r.json().catch(() => null) }; };
+const g = async (u: string) => { const r = await fetch(API + u, { headers: { Authorization: `Bearer ${t}` } }); return { s: r.status, j: (await r.json().catch(() => null)) as any }; };  // `fetch`in json()'ı bu ağaçtaki @types ile `{}` döner; cherry-pick
+  // edildiği daldaki tiplerle derleniyordu. Alan erişimi ölçüm betiğinin
+  // işi, tip değil — `as any` ile açıldı (tsconfig.scripts.json kapsamı).
 (async () => {
   const b = await g('/v1/bundleIds?filter[identifier]=com.pcs.cryptohighway&include=bundleIdCapabilities&limit=5');
   console.log('bundleIds HTTP', b.s);
