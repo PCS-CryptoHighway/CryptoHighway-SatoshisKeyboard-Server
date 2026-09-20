@@ -62,7 +62,40 @@ yollar portatif yapıldı, `CryptoHighwayIOS-anatomi` ve `-gorsel` çalışma
 kopyaları kendi klonumuzun worktree'leri olarak yeniden kuruldu, android
 park mührü temiz ağaca döndü (719 → 716, gerekçesi `d6d970d9`de).
 
-## ⏸ Bekleyen
+## AÇIK İSTİSNALAR (Reader hükmü 2026-09-21 · kalıcı istisna yok)
+
+Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
+
+| # | Nöbet | Neden | Kendiliğinden kapanma koşulu |
+|---|---|---|---|
+| 1 | `anayasa_kapi_kaydi_guard` · GEREK-0697 | Anayasa kaydı esastır; anma `kapi_iddiasi_kapisi.py`nin DOCSTRING'inde, 2026-09-08 düzeltmesinin örneği olarak | GEREK-0697 bir kapının **KODUNA** yazıldığı an düşer (`_kodda_mi()`; yorum/docstring sayılmaz). Mutasyonla kanıtlı. |
+| 2 | `build_borcu_guard` | 1.3 treninin kuralı; "398 yap" koruma kuralı 3'ü çiğnetir. 2.0'ın ilk telefon karnesi M1-B5 | Ağaçta `TestFlight N` (N ≥ 2000) commit'i doğduğu an düşer — ilk 2.0 yüklemesi kapıyı geri getirir |
+| 3 | `kare_uyumu_guard` | `karne/` versiyonlanmaz; kareler `-uiProbe` koşusuyla doğar, taze klon tanımı gereği kırmızı | Kareler doğarsa dal hiç çalışmaz; doğmazsa **2026-10-05**'te kırmızı yanar (14 gün, koda yazılı) |
+| 4 | `lfa_only_launch_kapisi` (Server) · yalnız Y2 | Üretim operasyon kapısı; canlı sunucu okuması koruma kuralı 1'e aykırı. Y1 (kod) her koşuda koşar | `--prod`/`--kanit` ile çağrılınca ya da `SK_YAYIN_HAZIRLIGI=1` ortamında düşer. Mutasyonla kanıtlı. |
+
+**Mandal hareketleri (gerekçeleri commit'lerde):** vakum tabanı 6 → 5 (`bef8b268`) → 6 (`b91bedf3`); android park `rn_src_dosya` 719 → 716 (`d6d970d9`).
+
+## ⏸ Push'u bekleten tek kapı
+
+`kaynak_haritasi_kapisi.py` — `fazlar/00-INDEKS.md` iki belgeye işaret ediyor
+ve ikisi de bu makinede yok: **`YERLESIM-TABLOSU.md`** ve
+**`anatomi-tuvali/SPEC.md`**. Hiçbir deponun git geçmişinde yoklar; eski
+makinedeki çalışma kopyalarında **izlenmeyen** dosya olarak yaşıyorlardı,
+o yüzden defter kopyasıyla gelmediler. Altı kökün altısı da yerinde
+(iki çalışma kopyası bu turda worktree olarak yeniden kuruldu) — kapı artık
+ÖLÇÜYOR ve eksikliği gösteriyor.
+
+**Reader:** iki dosyayı eski hesaptan kopyalamak yeter.
+
+## Apple Root CA — kapandı
+`secrets/apple-root-ca/AppleRootCA-G{2,3}.cer` kuruldu (Reader izniyle
+apple.com/certificateauthority'den). Doğrulama: Apple'ın PKI sayfası parmak
+izlerini metin olarak yayımlamıyor, bu yüzden daha güçlü çapa kullanıldı —
+**macOS'un kendi kök deposundaki Apple kopyasıyla bayt bayt aynı**
+(G2 `c2b9b042…a050`, G3 `63343abf…9179`). Üç süit yeşile döndü: **37/37**.
+Toplam: **475 süit · 5.127 test, hepsi yeşil.**
+
+## Eski bekleyenler
 - `lfa_only_launch_kapisi.py` — "prod kanıtı BAYAT (> 7 gün), `--prod` ile
   yenile". Yenilemek **üretimi okumak** demek; koruma kuralı gereği Reader
   demeden koşulmadı. Push bunu bekliyor.
