@@ -5,8 +5,11 @@
   "rn_kok": "~/Documents/CryptoH1/CryptoHighwayRN",
   "rn_head": "7314db02be88665ad8b10156ec7fb3a8360ae646",
   "rn_head_tarih": "2026-04-03T19:57:51+03:00",
-  "rn_src_dosya": 719,
-  "rn_uzanti": [".ts", ".tsx"],
+  "rn_src_dosya": 716,
+  "rn_uzanti": [
+    ".ts",
+    ".tsx"
+  ],
   "_kirli_ne": "🔴 ÖLÇÜLDÜ 2026-09-09: park kaydı 'RN donmuş' diyor ama HEAD donuk olsa da ÇALIŞMA AĞACI değil — src altında 37 kayıt kirli (32 izlenen M/D + 5 izlenmeyen). Bunlar BENİM işim değil, MİRAS kirdir. Kapı bu kiri AFFETMEZ, DONDURUR: küme büyürse kırmızı yanar.",
   "rn_kirli_src": [
     " M src/components/LFA/ClaimButton.tsx",
@@ -48,10 +51,21 @@
     "?? src/screens/TerminalScreen/Contents/MerchantContent/components/StoreSection/"
   ],
   "belgeler": [
-    { "yol": "~/.claude/plans/play-listeleme-uyum-paketi.md", "en_az_bayt": 15090 },
-    { "yol": "~/Documents/CryptoHighwayRaporlari/2026-08-27/02-android-bug-ux-analizi.md", "en_az_bayt": 72855 }
+    {
+      "yol": "~/.claude/plans/play-listeleme-uyum-paketi.md",
+      "en_az_bayt": 15090
+    },
+    {
+      "yol": "~/Documents/CryptoHighwayRaporlari/2026-08-27/02-android-bug-ux-analizi.md",
+      "en_az_bayt": 72855
+    }
   ],
-  "devir": ["indeks:18.12", "indeks:18.6"],
+  "devir": [
+    "indeks:18.12",
+    "indeks:18.6"
+  ],
   "en_az_defter_kaydi": 10000,
-  "en_az_altfaz": 300
+  "en_az_altfaz": 300,
+  "_sayi_duzeltmesi_2026_09_21": "719 → 716. Sapma bir değişiklik değil bir ÖLÇÜM ORTAMI farkıydı: 2026-09-09 sayımı eski makinedeki KİRLİ çalışma ağacında yapıldı ve bu dosyanın kendi `rn_kirli_src` listesindeki üç izlenmeyen dosyayı (LFAInfoModal.tsx · OmegatsuResultModal.tsx · useLFAWebSocket.ts) saydı. 2.0 hattı RN'yi KİLİTLİ REFERANSTAN okur (~/Desktop/ch-repos/CryptoHighwayRN, HEAD 7314db02be88 — taban HEAD'iyle birebir, çalışma ağacı temiz): committed sayı 716, 716+3=719. Mühür kırılmadı, ölçüm temizlendi. Kirli-küme çırçırı (`rn_kirli_src`) aynen duruyor.",
+  "_rn_kok_notu": "2.0 hattında bu yol KİLİTLİ REFERANSA symlink'tir (~/Desktop/ch-repos/CryptoHighwayRN; tools/ortak/sunucu_koprusu.sh kurar). Bizim 2.0 RN çatalımıza DEĞİL: park kaydı 1.3'ün ağacı için konuşur, çatala bağlansaydı kendi defter commit'imiz mührü kırardı."
 }
