@@ -33,3 +33,38 @@
 - `~/Documents/CryptoHighwayIOS` **bayat bir kopya** (main @ 36f8aff3); bazı
   plan kapıları hâlâ oraya bakıyor. Karar Reader'ın: yeniden adlandırılsın da
   köprü 2.0 klonunu göstersin mi.
+
+## 2026-09-21 · M1-A5 kapanışı
+
+**Dal:** `sk` @ `d6d970d9` — **uzakta değil** (tek kapı kaldı, aşağıda).
+
+**Testler:** `prisma migrate reset` Reader onayıyla **yalnız**
+`127.0.0.1:5433/cryptohighway_sk_test` üzerinde koştu. Sonuç:
+**475 süit / 5.127 test → 472 süit · 5.110 test yeşil**, 3 süit (17 test)
+kırmızı. Sebep tek ve aynı: `secrets/apple-root-ca/AppleRootCA-G{2,3}.cer`
+bu ağaçta yok (`.gitignore`'da `secrets/`). İlk koşu 4 GB heap ile sonda
+V8 OOM verdi; 12 GB ile temiz bitti (201 sn) — `test:full` betiğindeki
+`--max-old-space-size=4096` bu ağaç için dar.
+
+**Servisler (Reader kararı):** kendi örneğimiz — Postgres `~/sk-data/pg`
+port **5433**, Redis `~/sk-data/redis` port **6380**, ikisi de yalnız bu
+Mac'e bağlı (`bind 127.0.0.1 -::1`; LAN adresinden bağlantı reddediliyor —
+ölçüldü). Eski hattın kümesine dokunulmadı.
+
+**M1-A7 (Reader hükmü):** `asc-gonderim-kapisi`ndan iki commit alındı —
+`9bf4e2d7` (sürüm gönderim aracı) ve `f03a59a8` (Apple ile Giriş arızası
+ölçümü); beş `docs` commit'i alınmadı. Getirilen betiklerden biri bu ağacın
+`@types`ıyla derlenmiyordu, düzeltildi (`fc8c4db4`). ⚠ `tools/prod-yaz/*`
+üretimi OKUYAN betikler getirdi; **hiçbiri koşulmadı**.
+
+**Plan kapıları:** 18 kapıdan 12 kırmızıydı → **1**. Defterler geldi,
+yollar portatif yapıldı, `CryptoHighwayIOS-anatomi` ve `-gorsel` çalışma
+kopyaları kendi klonumuzun worktree'leri olarak yeniden kuruldu, android
+park mührü temiz ağaca döndü (719 → 716, gerekçesi `d6d970d9`de).
+
+## ⏸ Bekleyen
+- `lfa_only_launch_kapisi.py` — "prod kanıtı BAYAT (> 7 gün), `--prod` ile
+  yenile". Yenilemek **üretimi okumak** demek; koruma kuralı gereği Reader
+  demeden koşulmadı. Push bunu bekliyor.
+- Apple Root CA sertifikaları (public, apple.com/certificateauthority):
+  gelince 3 süit daha yeşile döner.
