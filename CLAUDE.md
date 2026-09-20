@@ -55,6 +55,11 @@ Homebrew ustareader'a ait: **çalıştırılır, kurulum yapılmaz**; gerekirse 
   `eski` remote'unun push URL'si `no_push`tur ve öyle kalır. Telefonda test =
   TestFlight, aynı kanal, 2.0 treni, build numaraları **2001'den** başlar.
   Üretime yalnız M9'da, kapalı doğan `SK_*` bayraklarıyla.
+- **Eski ajanın anatomi ve yerleşim belgeleri tasarım girdisi değildir.**
+  2.0'ın anatomisinin tek kaynağı `~/.claude/plans/humming-yawning-moon.md`
+  §0.3 ve M0 taslaklarıdır. 1.3'ün planlama belgeleri (`YERLESIM-TABLOSU.md`,
+  `anatomi-tuvali/SPEC.md` gibi) aranmaz, kopyalanmaz, girdi sayılmaz; eski
+  düzen yalnız **Classic kabuğunda, koddaki hâliyle** yaşar.
 - **Ölçülemeyen şey "ölçülemedi" yazılır.** "İhlal yok" ile "bakamadım" aynı
   şekle sahip olamaz. Yeşil geçmeyen nöbet, veri eksikse de yeşil sayılmaz.
 - **"Ucuz durmayacak."** 120 Hz kapısı (min fps ≥ 110, hitch ≤ 5 ms/s).

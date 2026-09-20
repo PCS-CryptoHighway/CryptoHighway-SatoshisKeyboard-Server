@@ -55,3 +55,10 @@ tools/plan/kanit/.mutasyon-*/
 # yanlışlıkla commit'lenirse kaynak dosyanın ESKİ hâli depoya girer.
 tools/nobet/*.YEDEK
 tools/nobet/*.YEDEK.json
+
+# .claude/ makineye özeldir AMA güvenlik ayarı öyle değil: GEREK-1295'in kapısı
+# (otomatik/yıkıcı komut yasakları) versiyonlanmazsa bir sonraki klonda sessizce
+# KAYBOLUR ve depo korumasız doğar — `tools/hooks/install.sh`in kapattığı kusurun
+# aynısı. Kapı dosya olarak gelir; gerisi makineye özel kalır. (2026-09-21)
+!.claude/
+!.claude/settings.json

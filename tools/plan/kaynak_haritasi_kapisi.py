@@ -89,6 +89,33 @@ def indeksle():
     return tablo
 
 
+# ─────────────────────────────────────────────────────────────────────────────
+# 1.3 ARŞİVİ — 2.0'DA GEÇERSİZ GÖNDERMELER (Reader hükmü 2026-09-21)
+#
+# `fazlar/00-INDEKS.md` iki belgeye işaret ediyor ve ikisi de hiçbir deponun
+# git geçmişinde yok: eski makinede İZLENMEYEN dosyalardı. Reader hükmü:
+#   "YERLESIM-TABLOSU.md ve anatomi-tuvali/SPEC.md 1.3'ün PLANLAMA
+#    belgeleridir, 2.0'ın tasarım girdisi DEĞİLDİR. 2.0'ın anatomisinin tek
+#    kaynağı ~/.claude/plans/humming-yawning-moon.md §0.3 ve M0 taslaklarıdır;
+#    eski düzen yalnız Classic kabuğunda, KODDAKİ hâliyle yaşar."
+# Yani bu iki ad aranacak bir kayıp değil, kapanmış bir dönemin başlığıdır.
+# Eski hesaptan başka hiçbir şey alınmayacak (aynı hüküm).
+#
+# 🔴 KALICI DEĞİL — İKİ YOLDAN ÖLÜR:
+#   (a) 2.0 KENDİ KAYNAK HARİTASINI yazınca: `fazlar/00-INDEKS-2.0.md`
+#       doğduğu an muafiyet düşer ve kapı o haritayı ölçmeye başlar.
+#       2.0'ın kaynağı plan §0 + repo CLAUDE.md/DURUM.md'dir; M1-B'de o
+#       harita yazılacak ve bu istisna onunla birlikte sona erecek.
+#   (b) SON KULLANMA 2026-10-05 (14 gün) — harita yazılmazsa kapı kırmızı
+#       yanar ve hiçbir şey onu susturmaz.
+ARSIV_1_3 = {
+    "YERLESIM-TABLOSU.md": "1.3 yerleşim planı · 2.0 anatomisi plan §0.3 + M0 taslakları",
+    "anatomi-tuvali/SPEC.md": "1.3 anatomi tuvali · 2.0'da geçersiz (Classic kabuğu kodda yaşar)",
+}
+INDEKS_2_0 = PLANS / "fazlar/00-INDEKS-2.0.md"
+ARSIV_SON_KULLANMA = (2026, 10, 5)
+
+
 def main() -> int:
     yaz = "--yaz" in sys.argv
 
@@ -137,6 +164,25 @@ def main() -> int:
             cozulen[a] = p
         else:
             cozulmeyen.append(a)
+
+    # ═══ 1.3 ARŞİVİ — muaf, ama yalnız iki koşul birden dururken ═════════
+    import datetime as _dt
+    _son = _dt.date(*ARSIV_SON_KULLANMA)
+    _harita_var = INDEKS_2_0.exists()
+    _suresi_doldu = _dt.date.today() > _son
+    _muaf = [a for a in cozulmeyen if a in ARSIV_1_3]
+    if _muaf and not _harita_var and not _suresi_doldu:
+        # SESSİZ MUAFİYET YOK: gerekçe ve ölüm koşulu HER KOŞUDA basılır.
+        print("ⓘ 1.3 ARŞİVİ (%d) — indeks göndermesi 2.0'da GEÇERSİZ (Reader 2026-09-21):" % len(_muaf))
+        for a in _muaf:
+            print("   · %s — %s" % (a, ARSIV_1_3[a]))
+        print("   2.0'ın anatomisi: plan §0.3 + M0 taslakları. Eski düzen yalnız Classic kabuğunda, kodda.")
+        print("   Düşme koşulu: %s doğduğu an, ya da %s (kalan %d gün)."
+              % (INDEKS_2_0.name, _son, (_son - _dt.date.today()).days))
+        cozulmeyen = [a for a in cozulmeyen if a not in ARSIV_1_3]
+    elif _muaf and _harita_var:
+        print("ⓘ 1.3 arşivi muafiyeti DÜŞTÜ: %s yazılmış — kapı 2.0'ın kendi haritasını ölçüyor."
+              % INDEKS_2_0.name)
 
     # ═══ Y1 · ÇÖZÜLÜR ════════════════════════════════════════════════════
     if cozulmeyen:
