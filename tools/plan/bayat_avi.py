@@ -44,8 +44,19 @@ from pathlib import Path
 
 PLANS = Path(os.environ.get("PLANS_DIR", Path.home() / ".claude/plans"))
 PP = PLANS / "piksel-plani-2026-08-19.json"
+# 🔴 SUNUCU KÖKÜ WORKTREE'YE ÇİVİLİYDİ (2026-09-21 düzeltmesi).
+#   Eski makinede sunucu deposu `.claude/worktrees/kusak-0` altında açıktı ve
+#   kök doğrudan oraya yazılmıştı. 2.0 klonunda o worktree YOK; kök çözülmeyince
+#   `tools/plan/...` hiçbir köke düşmüyordu ve bir üst basamak (`tools`) yalnız
+#   iOS aynalarında bulunduğu için SUNUCU kalemi iOS AİLESİNE yazılıyordu.
+#   Ölçülen sonuç: `sirada_test` S7 — "sunucu kalemi bloklu DEĞİL" kırık.
+#   ⇒ Kök artık DEPONUN KENDİSİ; worktree varsa o da ayrıca eklenir (eski
+#     makinede davranış aynı kalır, yeni makinede doğru çalışır).
+_SRV = Path.home() / "Documents/CryptoH1/CryptoHighwayServer"
+_SRV_WT = _SRV / ".claude/worktrees/kusak-0"
 KOKLER = [
-    Path.home() / "Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0",
+    *( [_SRV_WT] if _SRV_WT.is_dir() else [] ),
+    _SRV,
     Path.home() / "Documents/CryptoHighwayIOS",
     Path.home() / "Documents/CryptoHighwayIOS-gorsel",
     Path.home() / "Documents/CryptoHighwayIOS-anatomi",

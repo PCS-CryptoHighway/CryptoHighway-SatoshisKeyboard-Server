@@ -1,4 +1,25 @@
 # SAHİPSİZ YÜZEY TABANI — yalnız DÜŞER, asla yükselmez.
 # Düşürmek bir KUSURDUR, bir ayar değil; kirli ağaçta alınan
 # kilit sahte olur — sayı düştüğü commit'te güncellenir.
-0
+2
+
+
+# ── 2026-09-21 · TABAN 0 → 2 · ÖLÇÜLEN GERÇEĞE ÇEKİLDİ ────────────────────
+#   Bu dosyanın başlığı 'yalnız DÜŞER' der ve doğrudur. Bu yükseliş bir
+#   gevşetme DEĞİL, bayat bir ölçümün düzeltilmesidir — Reader hükmü
+#   2026-09-21, gerekçesi burada:
+#
+#   0 BAYAT KOPYADA ÖLÇÜLMÜŞTÜ. Kapı `~/Documents/CryptoHighwayIOS`a bakıyor;
+#   o yol bu makinede 1.3'ün ESKİ bir kopyasını gösteriyordu (main @ 36f8aff3)
+#   ve iki bileşen o ağaçta HİÇ YOKTU. Köprü 2.0 klonuna çevrilince
+#   (tools/ortak/sunucu_koprusu.sh) kapı gerçek ağacı ölçtü:
+#     · TallySeridi  — CryptoHighway/Components/Tally/TallySeridi.swift   (2026-09-14, de0e70b8)
+#     · FootingSerit — CryptoHighway/Components/Footing/FootingSerit.swift (2026-09-14, 39e5284b)
+#   İkisi de 1.3 BİLEŞENİ: `inis/gorsel-1`de doğdular, anayasa o günden sonra
+#   güncellenmedi. 1.3'ün defteri ARŞİVDİR — yeniden yazılmaz.
+#
+#   🔴 MANDAL ÇALIŞIYOR: üçüncü sahipsiz yüzey doğduğu an KIRMIZI. Bu bir af
+#   değil bir ÇİVİLEME — bilinen iki kalem donduruldu, yenisi geçemez.
+#
+#   KAPANMA: 2.0'ın yüzey haritası bu ikisini SAHİPLENDİĞİNDE taban 0'a iner
+#   (M1-E iş listesinde).

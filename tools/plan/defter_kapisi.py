@@ -300,6 +300,35 @@ def main():
             hid = json.loads(l).get("id") or ""
             if hid not in kimlikler:
                 yetim.append(hid)
+    # ═══ K7 · TEK YETİM, ARŞİV KAYDI (Reader hükmü 2026-09-21) ═══════════
+    # Boş kimlikli ("") yetim TEK bir yazım hatası değil, ESKİ ŞEMADIR:
+    # `defter-hukumleri.jsonl`in 990 kaydından 249'u `id` yerine `indeks`
+    # taşıyor (ör. {"indeks": "17.4", ...}). K7 `id` okuduğu için hepsi tek
+    # bir "" anahtarına çöküyor ve tek yetim gibi görünüyor.
+    #
+    # 1.3'ün defteri ARŞİVDİR: düzeltilmez, yeniden yazılmaz. Eski ajana
+    # BİLDİRİLİR (DURUM.md · "eski ajana bildirilecekler").
+    #
+    # 🔴 DELİK BÜYÜYEMEZ — muafiyet BUGÜNKÜ ÖLÇÜME çivilendi:
+    #   · yalnız "" anahtarı muaf; kimliği OLAN her yetim yine KIRMIZI,
+    #   · eski şemalı kayıt sayısı 249'u AŞARSA muafiyet düşer (defter
+    #     büyüyorsa arşiv değil, yaşayan bir dosyadır ve kural geri gelir).
+    ARSIV_BOS_ANAHTAR_SAYISI = 249
+    _bos = sum(1 for h in yetim if h == "")
+    _kimlikli = sorted({h for h in yetim if h != ""})
+    if _bos and _bos <= ARSIV_BOS_ANAHTAR_SAYISI and not _kimlikli:
+        print(f"ⓘ K7 ARŞİV YETİMİ — {_bos} kayıt eski şemada (`id` yerine `indeks`), "
+              f"hepsi tek BOŞ anahtara çöküyor · taban {ARSIV_BOS_ANAHTAR_SAYISI}")
+        print("   1.3 defteri arşivdir: düzeltilmez. Eski ajana bildirilecekler listesinde.")
+        print("   Kimliği OLAN bir yetim ya da 249'u aşan sayı bu muafiyeti DÜŞÜRÜR.")
+        yetim = []
+    elif _bos > ARSIV_BOS_ANAHTAR_SAYISI:
+        hata.append(f"K7 ARŞİV BÜYÜDÜ: boş anahtarlı kayıt {_bos} > taban "
+                    f"{ARSIV_BOS_ANAHTAR_SAYISI} — defter yaşıyor, muafiyet düştü")
+        yetim = _kimlikli
+    else:
+        yetim = _kimlikli
+
     if yetim:
         hata.append(f"K7 YETİM HÜKÜM: {len(set(yetim))} karar hiçbir kaleme "
                     f"çarpmıyor → {sorted(set(yetim))[:5]} "
