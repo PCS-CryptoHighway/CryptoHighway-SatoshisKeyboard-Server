@@ -132,15 +132,46 @@ def main() -> int:
     if "--kanit" in args:
         kanit = args[args.index("--kanit") + 1]
     ihlal = y1_kod()
-    i2, yol = y2_prod(kanit)
+
+    # ═══ ÜRETİM OPERASYON KAPISI — 2.0 İNŞAATINDA GEÇERSİZ ══════════════════
+    # (Reader hükmü 2026-09-21)
+    #
+    # Y2, ÜRETİM sunucusunu okuyarak `LFA_ONLY_LAUNCH`in canlıda hâlâ true
+    # olduğunu ölçer. 2.0 inşaatında bu ölçüm YAPILMAZ: koruma kuralı 1
+    # üretim sunucusuna ve veritabanına dokunmayı yasaklar, ve 7 günde bir
+    # üretime SSH açmak o yasağı bir alışkanlığa çevirirdi. Kapı yanlış
+    # değil — YANLIŞ KİLOMETRE TAŞINDA. Yeri yayın hazırlığıdır (M5/M9).
+    #
+    # Y1 (KOD tarafı) AYNEN KOŞAR: dört router'ın kapı içinde olduğu ve
+    # şeklin `!== 'false'` kaldığı her koşuda ölçülür. Susan tek şey canlı
+    # sunucu okumasıdır.
+    #
+    # 🔴 KALICI DEĞİL — KENDİ KOŞULUYLA ÖLÜR, İKİ YOLDAN:
+    #   (a) `--prod` ya da `--kanit` ile açıkça çağrılırsa muafiyet YOK:
+    #       ölçüm istenmiştir, kapı tam koşar (yayın hazırlığı böyle yapar);
+    #   (b) `SK_YAYIN_HAZIRLIGI=1` ortamında muafiyet YOK — yayın treni
+    #       başladığı an kapı kendiliğinden geri gelir.
+    _acik_cagri = ("--prod" in args) or ("--kanit" in args)
+    _yayin = os.environ.get("SK_YAYIN_HAZIRLIGI") == "1"
+    if not _acik_cagri and not _yayin:
+        i2, yol = [], None
+        print("ⓘ ÜRETİM OPERASYON KAPISI — Y2 (canlı sunucu okuması) 2.0 inşaatında KOŞMADI")
+        print("   Koruma kuralı 1: üretim sunucusu inşaat boyunca okunmaz/yazılmaz.")
+        print("   Y1 (kod tarafı) koştu. Yayın hazırlığında geri gelir:")
+        print("     `python3 tools/plan/lfa_only_launch_kapisi.py --prod`  ya da  SK_YAYIN_HAZIRLIGI=1")
+    else:
+        i2, yol = y2_prod(kanit)
     ihlal += i2
     if ihlal:
         print("🔴 LFA_ONLY_LAUNCH KAPISI: %d ihlal" % len(ihlal))
         for s in ihlal:
             print("   ✕ %s" % s)
         return 1
-    print("✅ LFA_ONLY_LAUNCH — kod: 4 router kapı içinde, şekil `!== 'false'` · prod: env false=0 · pm2 false=0 (%s)"
-          % os.path.relpath(yol, KOK))
+    if yol is None:
+        print("✅ LFA_ONLY_LAUNCH — kod: 4 router kapı içinde, şekil `!== 'false'` · prod: ÖLÇÜLMEDİ (2.0 inşaatı)")
+    else:
+        print("✅ LFA_ONLY_LAUNCH — kod: 4 router kapı içinde, şekil `!== 'false'` · prod: env false=0 · pm2 false=0 (%s)"
+              % os.path.relpath(yol, KOK))
     print("   ⓘ dışarıdan 401 ≠ kapalı (authenticator mount'tan önce) — bu kapı kutunun İÇİNDEN, salt-okur ölçer")
     return 0
 
