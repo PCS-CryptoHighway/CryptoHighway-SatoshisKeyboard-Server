@@ -1,6 +1,32 @@
-# DURUM — Server (2.0 hattı)
+# DURUM — Server
 
-> İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
+## 2026-09-22 · Push'u engelleyen şey bu kapı DEĞİLMİŞ — ve anahtar bu Mac'te yok
+
+Eski DURUM satırı "push `lfa_only_launch_kapisi.py`yi bekliyor" diyordu.
+**Ölçüldü, yanlış:** kapı `--prod` OLMADAN **yeşil** (çıkış 0) — muafiyet
+kodun içine yazılmış: *"Y2 (canlı sunucu okuması) 2.0 inşaatında KOŞMADI —
+koruma kuralı 1"*. Kırmızıyı biz ürettik, kapıyı `--prod` ile **açıkça**
+çağırarak; script'in kendi kuralı "açık çağrı = muafiyet YOK" diyor.
+Push'un tek kapısı `.git/hooks/pre-push` → `check:types`; `tsc --noEmit`
+temiz.
+
+**Reader tek seferlik salt-okuma izni verdi ve izin KULLANILMADI:**
+`ssh_rc=255` — `~/.ssh/cryptohighway-server.pem` **bu Mac'te yok**
+(`~/.ssh` içinde yalnız `agent` ve `known_hosts`; Air→Pro taşınmasında
+gelmemiş ya da öteki kullanıcıda). Üretime **bağlanılmadı, hiçbir şey
+okunmadı**. Uzak komut yine de doğrulanmıştı: `cd` · `echo` · `grep -c` ·
+`cat|grep -c` — yazma yok, `.env`in DEĞERİ değil yalnız SAYILARI.
+
+⚠ **Yanıltıcı satır:** koşu `🔴 PROD'DA LFA_ONLY_LAUNCH=false` bastı ama
+yanında `(env None · pm2 None)` yazıyor — `None` = okuyamadım. Bu satır
+canlıda bir arıza DEĞİL, kapının fail-closed davranışı.
+
+**Kanıt dosyası** `tools/plan/kanit/prod-lfa-only-launch-2026-09-22.txt`
+(91 bayt, `ssh_rc=255`) başarısız ölçümün dürüst kaydı olarak duruyor;
+`--prod`suz yolu etkilemiyor.
+
+**Reader'a kalan:** yayın gününden (M9) önce anahtarın nerede olduğu
+bulunacak — yoksa üretim operasyon kapısı yayın hazırlığında ölçemez.
 
 ## 2026-09-21 · TR katalog (E) — 191/191, durum `pending`
 

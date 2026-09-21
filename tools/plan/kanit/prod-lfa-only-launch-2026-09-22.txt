@@ -1,0 +1,2 @@
+# PROD SALT-OKUR ÖLÇÜM — LFA_ONLY_LAUNCH (yalnız sayaçlar) · 2026-09-22
+ssh_rc=255
