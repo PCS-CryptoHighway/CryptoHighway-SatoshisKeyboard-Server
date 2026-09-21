@@ -69,6 +69,7 @@ HIZLI=(
   #   kapı, olmayan kapıdan beterdir — güven verir. Desen aşağıda genişledi.
   tools/nobet/sk_saf_kural_guard.py      # *.rules.ts saf kalır (ithal çemberi · saat · sahte oyuncu)
   tools/nobet/sk_icerik_guard.py         # katalog taze · canlı dil · ürün satırı dokunulmamış
+  tools/nobet/sk_tr_parite_guard.py      # TR iskelet · özel ad · sığma · kapsam
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(
