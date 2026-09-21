@@ -1,0 +1,77 @@
+{
+ "grup": "strike",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "strike.offer": {
+   "baslik": "First Strike",
+   "nedir": "Kayıt olmadan önce 15 saniyelik bir pozisyon.",
+   "nasil": [
+    "LONG (fiyat çıkar) ya da SHORT (fiyat iner) seç.",
+    "Deneme Paragon +30 onu $1.000 sanal parayla 5.0x'te açar; pozisyon büyüklüğü $5.000 olur.",
+    "15 saniye sonra kapanır, sen kapatırsan daha erken.",
+    "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, yatay dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
+    "gold'u ve deneme klavyesini tutmak için cüzdan bağla."
+   ],
+   "prototip": "Bitcoin fiyatı Binance'ten. Öteki oyuncular oyun içi botlar. Gold miktarları oyun içi değerlerdir."
+  },
+  "strike.trial": {
+   "baslik": "Deneme Paragon",
+   "nedir": "İlk 30 dakikan için ödünç aldığın bir Paragon klavye.",
+   "nasil": [
+    "Paragon: metal kenar ve tuşlar arasında soluk kehribar sızıntısı.",
+    "Paragon +30 kaldıracı 5.0x'te sabitler. Kaldıraç klavyeden gelir, kaydırıcıdan değil.",
+    "Yalnız Fun modüllerinde geçerli. NFT değil; satılamaz, forge edilemez.",
+    "10. dakikada Ancient denemesi, 20. dakikada Legendary denemesi gelir."
+   ],
+   "prototip": "Sayaç bu tarayıcıda oyun saatiyle koşar.",
+   "dengeler": [
+    "Yeni oyuncu Ranked'e yine Standard klavyeyle, en çok 2x ile girer."
+   ]
+  },
+  "strike.pnl": {
+   "baslik": "Canlı PnL",
+   "nedir": "Her Bitcoin işleminde yeniden hesaplanan kâr ya da zararın.",
+   "nasil": [
+    "PnL = pozisyon büyüklüğü × girişten beri yüzde fiyat değişimi; SHORT fiyat düşünce kazanır. Gösterilen yüzde, PnL ÷ $1.000 teminatındır.",
+    "Buradaki büyüklük = $1.000 teminat × 5.0x = $5.000; yani %0,1 hareket $5.",
+    "Klavye kârda kehribara ısınır, zararda buhar salar.",
+    "Üst üste lehine tikler kombo kurar, ×3'ten itibaren gösterilir. Efektler kuralları asla değiştirmez."
+   ],
+   "prototip": "Binance btcusdt@aggTrade akışı, her karede güncellenir."
+  },
+  "strike.costs": {
+   "baslik": "Maliyet bizden",
+   "nedir": "First Strike maliyetleri hediyedir; böylece ilk 15 saniye piyasayla ilgilidir.",
+   "nasil": [
+    "Normal pozisyon açılış ücreti, fiyat etkisi ücreti, kayma, saatlik borçlanma ücreti ve kapanış ücreti öder.",
+    "Kart bu strike'ın neye mal olacağını gösterir.",
+    "Sonraki her pozisyon maliyetini öder, açılmadan gösterilir."
+   ],
+   "prototip": "Jupiter Perps biçiminde oyun içi maliyet parametreleri. First Strike maliyetlerini hediye etmek bir prototip seçimidir.",
+   "dengeler": [
+    "Hediye bir strike gerçek pozisyondan biraz daha iyi görünür."
+   ]
+  },
+  "strike.result": {
+   "baslik": "Nerede bitirdin",
+   "nedir": "First Strike'ının nasıl bittiği ve nasıl karşılaştığı.",
+   "nasil": [
+    "Yüzdelik: bu dakika vuran ve senden kötü yapan oyuncuların payı.",
+    "Burada sıralanan herkes bu dakika aynı deneme Paragon +30 ile vurdu ve onların da maliyeti hediyeydi.",
+    "Sıra, %0 PnL'in yerinden senin sonucunun yerine yürür."
+   ],
+   "prototip": "1.800 oyun içi vurucu (canlı 3.000 oyuncunun %60'ı): dakikanın rastgele bir diliminde aynı Bitcoin hareketi artı gürültü, Web Worker'da hesaplanır."
+  },
+  "strike.leaderboard": {
+   "baslik": "Canlı sıralama",
+   "nedir": "Bu dakika vuran herkes, yüzde PnL'e göre sıralı.",
+   "nasil": [
+    "Her liderlik tablosu canlıdır: kim nerede, ne PnL yaptı, anında.",
+    "Bu First Strike tablosu hiçbir şey ödemez. Günlük tablolar 00:00 UTC kesiminde sıraya göre öder, saniyeler içinde kazananın cüzdanına düşer.",
+    "Fun liderlik tabloları H2O, gold, kozmetik ve prestij NFT'si öder. KEYS yalnız Ranked'in kripto piyasasından gelir."
+   ],
+   "prototip": "Oyun içi alandan Web Worker'da hesaplanır."
+  }
+ }
+}

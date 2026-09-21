@@ -1,0 +1,98 @@
+{
+ "grup": "mf",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "mf.page": {
+   "baslik": "Merge Fall",
+   "nedir": "Düşen tuşlar yedi klavye kademesi boyunca birleşir. Bir Fun modülü.",
+   "nasil": [
+    "Değen iki aynı kademe tuşu bir üst kademeden tek tuş olur: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
+    "Primal Ancient Legendary bir tuşun doğuşu büyük kutlanır.",
+    "Kutu 6 tuş eninde, 9 boyunda. Bir tuş artık sığmayınca kutu taşar ve oyun biter.",
+    "Düşme hızı BTC'nin canlı 1 dakikalık oynaklığını izler: piyasa sakinken yavaş, hareketliyken hızlı.",
+    "← ve → kaydırır, ↓ hızlandırır, Boşluk bir anda düşürür. Telefonda bir sütuna dokun."
+   ],
+   "prototip": "Tarayıcında koşar. Hız Binance fiyatını, akış yanıt vermediğinde oyun içi fiyatı okur.",
+   "dengeler": [
+    "Oynak piyasa oyunu aynı anda herkes için zorlaştırır."
+   ]
+  },
+  "mf.merge": {
+   "baslik": "Birleşme",
+   "nedir": "İki aynı kademe değer, bir üst kademe kalır.",
+   "nasil": [
+    "İnen tuş önce altına, sonra soluna, sağına ve üstüne bakar.",
+    "Birleşen tuş hareket edenin yerinde kalır, altında yer varsa düşer.",
+    "Hareket eden her tuş yeniden denetlenir; bu yüzden tek düşüş zincir başlatabilir.",
+    "Primal Ancient Legendary en üst kademedir: iki tanesi yan yana durur."
+   ],
+   "prototip": "Aynı kurallar tarayıcında koşar."
+  },
+  "mf.next": {
+   "baslik": "Sonraki tuş",
+   "nedir": "Oyundakinden sonra düşecek tuş.",
+   "nasil": [
+    "Yeni tuşlar Standard %46, Paragon %30, Ancient %17 ya da Legendary %7 düşer (oyun içi ihtimaller).",
+    "Ancient Legendary ve üstü birleşmeden gelir.",
+    "Her oyun kendi tohumlu sırasını dağıtır; sonraki tuşu seçemezsin."
+   ],
+   "prototip": "Tarayıcında tohumlu; sunum modu sonraya iki Primal tuş verebilir."
+  },
+  "mf.speed": {
+   "baslik": "Düşme hızı",
+   "nedir": "Tuşların düşme hızını BTC'nin son dakikası belirler.",
+   "nasil": [
+    "Aralık = son 60 saniyede (en yüksek − en düşük) ÷ son fiyat.",
+    "Bir sıra 760 ms ÷ (1 + 10 × yüzde aralık) sürer, 160–760 ms arası.",
+    "Sakin bir %0,02 dakikası: sıra başına ~0,63 saniye. %0,3 dakikası: 0,19 saniye."
+   ],
+   "prototip": "Canlı fiyat, sayfayı açtığın andan itibaren saniyede bir örneklenir; bu yüzden ilk dakika sakin başlar. Sunum modunun sıçraması aralığa 30 saniye boyunca 0,35 puan ekler.",
+   "dengeler": [
+    "Çöküşte kutu en hızlı dolar, tam da işlemcilerin en yoğun olduğu anda."
+   ]
+  },
+  "mf.score": {
+   "baslik": "Puan",
+   "nedir": "Her birleşme yaptığı kademe kadar öder.",
+   "nasil": [
+    "Bir kademe yapmak Paragon için 20 puan öder, üstündeki her kademe için üç katı: Ancient 60, Legendary 180, Ancient Legendary 540, Primal 1.620, Primal Ancient Legendary 4.860.",
+    "Tek düşüşün tetiklediği birleşmeler katlanır: ikincisi 1.5x, üçüncüsü 2x öder ve böyle sürer.",
+    "Sonda gold: 400 puana 1, oyun başına 25'e kadar (oyun içi değerler)."
+   ],
+   "prototip": "Oyun içi değerler."
+  },
+  "mf.drops": {
+   "baslik": "Kozmetik düşüşü",
+   "nedir": "Büyük birleşmeler kozmetik düşürebilir.",
+   "nasil": [
+    "Ancient ya da üstünü yapan birleşme bir tane düşürebilir: Ancient %2, Legendary %5, Ancient Legendary %12, Primal %25, Primal Ancient Legendary %60 (oyun içi).",
+    "Üst kademeler daha nadir kozmetik atar.",
+    "Ancient ya da üstünü yapan ilk birleşmen hep bir tane düşürür (oyun içi kural).",
+    "Düşüşler envanterine oyun içi eşya olarak iner; birini NFT'ye çevirmek H2O ister."
+   ],
+   "prototip": "Tohumlu atışlar; kozmetikler paketlerin kullandığı takımdan."
+  },
+  "mf.pal": {
+   "baslik": "Primal Ancient Legendary",
+   "nedir": "En üst tuş.",
+   "nasil": [
+    "Değen iki Primal tuş bir tane yapar.",
+    "Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşürme şansı taşır.",
+    "Daha ileri birleşemez ve kutuda kalır."
+   ],
+   "prototip": "Sunum modu göstermek için iki Primal tuş verebilir."
+  },
+  "mf.board": {
+   "baslik": "Merge Fall tablosu",
+   "nedir": "Bugünün en iyi Merge Fall puanı.",
+   "nasil": [
+    "Günün en iyi oyunun.",
+    "Günlük kesimde sıfırlanır.",
+    "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok.",
+    "Klavyelerin payı yok."
+   ],
+   "prototip": "Oyun içi havuzlar: günde 400 H2O ve 250 gold; oyun içi oyuncular. Kesim yalnız H2O ve gold öder; tablo kozmetikleri buraya dahil değil."
+  }
+ }
+}

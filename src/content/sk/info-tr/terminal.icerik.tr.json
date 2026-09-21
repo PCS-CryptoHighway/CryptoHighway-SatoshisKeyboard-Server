@@ -1,0 +1,197 @@
+{
+ "grup": "terminal",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "terminal.chart": {
+   "baslik": "Fiyat grafiği",
+   "nedir": "Seçili piyasa için bir dakikalık mumlar.",
+   "nasil": [
+    "Geçmiş Binance kline'larından gelir; sonra her yeni işlem canlı mumu günceller.",
+    "Girişin düz çizgi; likidasyon ve take-profit kesik; stop-loss ve trailing stop noktalıdır.",
+    "Yükselen mumlar soğuk mavi, düşenler köz. Hiçbir yerde yeşil yok."
+   ],
+   "prototip": "Binance açık kline'ları ve aggTrade akışı, TradingView'ın açık kaynaklı Lightweight Charts'ıyla çizilir. Binance'e ulaşılamazsa OFFLINE; geçmiş uydurulmaz.",
+   "dengeler": [
+    "Binance fiyatları zincirde doğrulanamaz."
+   ]
+  },
+  "terminal.markets": {
+   "baslik": "Piyasalar",
+   "nedir": "Fun ve Ranked'de işlem yapabileceğin piyasalar.",
+   "nasil": [
+    "Fun'da likidite tabanı var: belli hacim ve havuz derinliğinin altındaki tokenlar işlem göremez.",
+    "Ranked'in piyasa takımı her hafta oyla değişir; ölçütleri geçen her piyasa adaydır."
+   ],
+   "prototip": "İki modda da Binance'ten BTC, ETH, SOL ve JUP; henüz likidite tabanı ve haftalık oylama yok. OYUN İÇİ etiketi Binance'in ona fiyat vermediği, bu yüzden oyun içi fiyat kullanıldığı anlamına gelir."
+  },
+  "terminal.feed": {
+   "baslik": "LIVE ve OYUN İÇİ fiyatlar",
+   "nedir": "Ekrandaki fiyatın şu an nereden geldiği.",
+   "nasil": [
+    "LIVE: Binance'in ücretsiz açık akışındaki her işlem fiyatı milisaniyeler içinde günceller.",
+    "Sessiz piyasa 5 saniyede bir Binance'in REST fiyatından beslenir.",
+    "OFFLINE: 8 saniyede fiyat gelmezse ya da 15 saniye sessizlik olursa rozet OFFLINE gösterir. Hiçbir şey uydurulmaz; canlı veri 10 saniyede bir yeniden denenir.",
+    "OYUN İÇİ görünürken pozisyonlar, tetikler ve Arcade turları oyun içi fiyatla koşar."
+   ],
+   "prototip": "stream.binance.com, sonra data-stream.binance.vision, sonra OFFLINE; iki akış da düşünce 10 saniyede yeniden denenir. SpaceX, KEYS ve H2O hep oyun içi fiyattır: Jupiter'a çağrı yapılmaz.",
+   "dengeler": [
+    "Binance fiyatları zincirde doğrulanamaz ve Binance'in API'si ABD IP adreslerine kapalıdır.",
+    "Jupiter fiyatları birkaç saniyede bir güncellenir ve trafik büyüdükçe ücretsiz plan yetişemeyebilir."
+   ]
+  },
+  "terminal.leverage": {
+   "baslik": "Kaldıraç ekipmandır",
+   "nedir": "Kaldıracını kuşandığın klavye sabitler. Kaydırıcı yok.",
+   "nasil": [
+    "Standard 1x–2x · 10 seviye",
+    "Paragon 2x–10x · 80 seviye",
+    "Ancient 10x–25x · 150 seviye",
+    "Legendary 25x–50x · 250 seviye",
+    "Ancient Legendary 50x–125x · 750 seviye (50x Hyperliquid'in tavanı)",
+    "Primal 125x–250x · 1.250 seviye (125x Binance, OKX ve Bitget tavanı)",
+    "Primal Ancient Legendary 250x (Jupiter Perps'in tavanı)",
+    "Her + 0.1x ekler: 1x'ten 250x'e 2.490 seviye."
+   ],
+   "prototip": "Bu tarayıcıda oyun içi klavyeler."
+  },
+  "terminal.equip": {
+   "baslik": "Klavyelerin",
+   "nedir": "Hangi klavyeyi kuşanacağını seç. Her klavye kendi karakteridir.",
+   "nasil": [
+    "Her klavye kendi pozisyonunu, kendi pillerini ve kendi kaldıracını taşır.",
+    "Kuşandığın klavye sonraki pozisyonunun kaldıracını ve pillerini belirler.",
+    "Değiştirdiğinde açık pozisyonlar onları açan klavyede kalır.",
+    "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun, ve deneme bitince forge'a döner."
+   ],
+   "prototip": "Klavyeler bu tarayıcıda tutulur. Klavyenin tek pozisyon tavanını yükselten su bloğu henüz yapılmadı."
+  },
+  "terminal.side": {
+   "baslik": "Long ya da short",
+   "nedir": "Pozisyonunun yönü.",
+   "nasil": [
+    "Long fiyat yükselince, short düşünce kazanır: PnL, maliyet öncesi büyüklük × yüzde fiyat hareketidir.",
+    "İkisi de kuşandığın klavyenin kaldıracını kullanır ve her açılış bir pil harcar.",
+    "Take-profit long'da fiyatın üstünde, short'ta altında olmalı; stop-loss tersi.",
+    "Tuşa basmak pozisyonu anında açar; pil takılı değilse onun yerine pil penceresi açılır."
+   ],
+   "prototip": "Bu tarayıcıda canlı Binance fiyatından, oyun içi kayma ve ücretlerle açılır."
+  },
+  "terminal.battery": {
+   "baslik": "Pil · AI Token Credit",
+   "nedir": "Bir pil bir pozisyondur.",
+   "nasil": [
+    "Fun: kaldıraç × 1 gold. Ranked: kaldıraç × 1 gold + kaldıraç × 1 H2O. 250x Ranked pili 250 gold + 250 H2O'dur.",
+    "Pil, pozisyonu açılınca harcanır ve sonuç ne olursa olsun geri gelmez. Likidasyon onu yakar.",
+    "Klavyeyi yükseltmek takılı pilleri korur; yeni kaldıraçta açarlar.",
+    "Forge malzemesi olarak tüketilen klavyedeki piller onunla gider.",
+    "Fiyat token cinsinden sabittir: H2O kaçtan işlem görürse görsün aynı H2O aynı pilleri alır.",
+    "Piller bitince küçük bir pencere onları yerinde doldurur."
+   ],
+   "prototip": "Piller oyun içi bakiyeden ödenir. Yalnız likidasyonda değil her pozisyonda bir tane harcamak bir prototip varsayımıdır."
+  },
+  "terminal.margin": {
+   "baslik": "Teminat",
+   "nedir": "Pozisyona koyduğun sanal dolarlar.",
+   "nasil": [
+    "Pozisyon büyüklüğü = teminat × klavye kaldıracı.",
+    "Maliyetler teminattan çıkar; kapanış kalanı artı ya da eksi PnL ile geri verir."
+   ],
+   "prototip": "Bu tarayıcıdaki oyun içi bakiyen."
+  },
+  "terminal.costs": {
+   "baslik": "Maliyetler",
+   "nedir": "Bu pozisyonun açmadan önceki maliyeti.",
+   "nasil": [
+    "Açılış ücreti büyüklüğün %0,06'sı; kapanış ücreti kapanıştaki pozisyon değerinin %0,06'sı (oyun içi).",
+    "Fiyat etkisi: BTC'de her $2,5M büyüklük başına 1 baz puan ($1,5M ETH'de, $1M SOL'de, $150K JUP'ta), bütün büyüklükten alınır.",
+    "Açılış ve kapanışta aleyhine kayma: BTC ve ETH'de 1 baz puan, SOL'de 2, JUP'ta 6 (oyun içi).",
+    "Borçlanma, Jupiter Perps'in fonlama sürümü, sürekli işler: BTC'de saatte büyüklüğün %0,0012'si, ETH'de %0,0014, SOL'de %0,0018, JUP'ta %0,003 (oyun içi).",
+    "Yeni işlemcileri batıran yön tahmini değil; hiç görmedikleri maliyetlerdir."
+   ],
+   "prototip": "Jupiter Perps biçiminde oyun içi parametreler."
+  },
+  "terminal.liquidation": {
+   "baslik": "Likidasyon fiyatı",
+   "nedir": "Fiyat bu çizgiye ulaşırsa pozisyon likide edilir.",
+   "nasil": [
+    "Özkaynak pozisyon büyüklüğünün %0,2'sine düşünce likidasyon olur (oyun içi sürdürme teminatı).",
+    "Teminat gider, pil yanar ve kayıp liderlik tablosuna sayılır. Kaybı gizlemek imkânsızdır.",
+    "Yüksek kaldıraç çizgiyi fiyata yaklaştırır.",
+    "Pozisyon açık kaldıkça borçlanma çizgiyi fiyata çeker.",
+    "Fiyat girişten likidasyona giden yolun dörtte üçünü aldığında bir bildirim çıkar."
+   ],
+   "prototip": "Bu tarayıcıda her fiyat güncellemesinde, her ekranda denetlenir."
+  },
+  "terminal.orders": {
+   "baslik": "Stop-loss, take-profit, trailing stop",
+   "nedir": "Jupiter'daki sanal emir türlerinin aynısı.",
+   "nasil": [
+    "Stop-loss, fiyat aleyhine seviyene gelince kapatır.",
+    "Take-profit, fiyat hedefine ulaşınca kapatır.",
+    "Trailing stop en iyi fiyatı belirlediğin mesafeyle izler ve fiyat o kadar geri dönerse kapatır."
+   ],
+   "prototip": "Bu tarayıcıda her fiyat güncellemesinde denetlenir.",
+   "dengeler": [
+    "Üst kademelerde AI'ın koşul kurmasıyla örtüşürler.",
+    "Oynak piyasada trailing stop erken satabilir."
+   ]
+  },
+  "terminal.position": {
+   "baslik": "Açık pozisyon",
+   "nedir": "Canlı pozisyonların, klavye başına bir.",
+   "nasil": [
+    "İlk sürümde klavye başına bir pozisyon; su bloğu tavanı sonra yükseltir.",
+    "Net PnL şimdiye dek ödenen her maliyeti ve şimdi kapatmanın maliyetini içerir.",
+    "PnL %, net PnL ÷ teminattır.",
+    "Borçlanma ücreti sayacı pozisyon açıkken işler."
+   ],
+   "prototip": "Bu tarayıcıda saklanır."
+  },
+  "terminal.close": {
+   "baslik": "Kapat",
+   "nedir": "Pozisyonu şimdi, piyasadan kapat.",
+   "nasil": [
+    "Mark fiyatından, aleyhine kayma ve kapanış ücretiyle dolar.",
+    "Teminattan kalanı artı ya da eksi PnL ile geri alırsın; sonuç sanal bakiyene ve imzalı işlem kaydına düşer.",
+    "Pil geri gelmez.",
+    "AI bir kapanış hazırladığında tuş 8 saniye atar; pozisyonu yalnız senin basışın kapatır."
+   ],
+   "prototip": "Bu tarayıcıda canlı fiyattan kapatır ve kaydı oyun içi seans sırrıyla imzalar."
+  },
+  "terminal.history": {
+   "baslik": "İmzalı işlem kaydı",
+   "nedir": "Her kapanmış işlem, fiyatı ve zaman damgasıyla imzalı.",
+   "nasil": [
+    "Her kaydı seans anahtarın imzalar; böylece liderlik tablosunu herkes yeniden hesaplayabilir.",
+    "Kazananların kayıtları her kesimden sonra açılır.",
+    "Doğrula, imzayı tam burada yeniden hesaplar.",
+    "Tablonun üstündeki satır bu ayın şimdiye kadarki maliyet toplamıdır; ürün ayrıca ay sonu özeti yollar."
+   ],
+   "prototip": "Oyun içi seans sırrıyla HMAC-SHA256; id, piyasa, yön, kaldıraç, teminat, büyüklük, giriş ve çıkış fiyatı, açılış ve kapanış zamanı, gerekçe, ödeme ve net PnL üzerinden. Yüzde PnL, Fun ya da Ranked modu, hediye maliyet bayrağı ve maliyet toplamı da imzalanır; bu alanlar eklenmeden önce imzalanan kayıtlar hâlâ doğrulanır."
+  },
+  "terminal.leaderboard": {
+   "baslik": "Fun günlük tablosu",
+   "nedir": "Fun kripto piyasası, günün PnL %'sine göre canlı sıralı: son kesimden beri kapanan Fun işlemlerinin net PnL'i ÷ o kesimdeki sanal bakiyen.",
+   "nasil": [
+    "Ödüller: H2O, gold, kozmetik ve prestij NFT'si. KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
+    "Deneme klavyeleri burada, Fun'da sayılır.",
+    "En az işlem sayısı yok: tek işlem seni sıraya koyabilir."
+   ],
+   "prototip": "Web Worker'da hesaplanan 3.000 oyun içi oyuncu. İlk 100, 1/sıra eğrisiyle günde 1.000 H2O ve 500 gold paylaşır (oyun içi); NFT ödenmez.",
+   "dengeler": [
+    "Şanslı tek bir yüksek kaldıraçlı pozisyon günün tepesini alabilir."
+   ]
+  },
+  "terminal.heat": {
+   "baslik": "Isınan klavye",
+   "nedir": "Klavye pozisyonunun nasıl hissettiğini gösterir.",
+   "nasil": [
+    "Kâr onu kehribara, sonra köze ısıtır.",
+    "Zarar onu karartır ve buhar salar.",
+    "Yalnız görsel: efektler kuralları asla değiştirmez."
+   ],
+   "prototip": "Klavye görselindeki CSS değişkenleri, fiyatla güncellenir."
+  }
+ }
+}

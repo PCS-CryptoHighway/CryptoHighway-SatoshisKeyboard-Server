@@ -32,6 +32,7 @@ Aynı dört yasa, sayfa sayfa. Her parti nöbetle ölçülür ve ayrı commit'le
 |---|---|---|---|---|
 | 1 | agent · arcade · arena · bar · craft · landing | 43 | **82/191 (%42,9)** | 6 / 6 (artmadı) |
 | 2 | forge · hall · launch · legend · lfa | 43 | **125/191 (%65,4)** | 6 / 6 (artmadı) |
+| 3 | manip · mf · strike · terminal | 38 | **163/191 (%85,3)** | 6 / 6 (artmadı) |
 
 **Mandal tutuyor:** 43 yeni sayfanın **hiçbiri** 1,30 oranını aşan dize
 getirmedi — taban 6'da kaldı, yükseltilmedi. Üç mutasyonla kanıtlandı:
