@@ -2,7 +2,7 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
 
-## 2026-09-21 · TR katalog taslağı (E) — sürüyor
+## 2026-09-21 · TR katalog (E) — 191/191, durum `pending`
 
 `src/content/sk/info-tr/*.icerik.tr.json`, **durum `pending`**. Bugün
 **39/191 sayfa · 249 dize** çevrildi (kapsam %20,4); kalanı aynı biçimde
@@ -33,6 +33,7 @@ Aynı dört yasa, sayfa sayfa. Her parti nöbetle ölçülür ve ayrı commit'le
 | 1 | agent · arcade · arena · bar · craft · landing | 43 | **82/191 (%42,9)** | 6 / 6 (artmadı) |
 | 2 | forge · hall · launch · legend · lfa | 43 | **125/191 (%65,4)** | 6 / 6 (artmadı) |
 | 3 | manip · mf · strike · terminal | 38 | **163/191 (%85,3)** | 6 / 6 (artmadı) |
+| 4 | transparency · vote · wallet | 28 | **191/191 (%100)** | 6 / 6 (artmadı) |
 
 **Mandal tutuyor:** 43 yeni sayfanın **hiçbiri** 1,30 oranını aşan dize
 getirmedi — taban 6'da kaldı, yükseltilmedi. Üç mutasyonla kanıtlandı:
@@ -49,6 +50,39 @@ noktada. İçlerinde **gerçek ihlal yok** — bağımsız, depoya dokunmayan s�
 bir koşuyla doğrulandı (iyelik eki serbest bırakılmış aynı yasa). Kör nokta
 sayfa sayısıyla birlikte büyür; nöbetin düzeltilmesi (`(?:'s)?` eklemek) bu
 oturumun kapsamı dışında, çünkü görev "başka hiçbir şeye dokunma".
+
+### Kapsam kapandı — karar kapanmadı
+
+**191/191 sayfa · 1.334 dize · %100.** Sayı EN kataloğun kendi dize sayısına
+birebir eşit. **Durum `pending` KALIR:** kapsam sayacı doldu, bu bir çeviri
+ölçüsüdür, onay değil. `urun` satırları hâlâ **çevrilmedi** — 191/191
+`urunKarari` ile işaretli, Reader'ın kararını bekliyor; `zincir`, `kararRef`
+ve `urunKarari` alanları TR dosyalarına hiç girmedi (ölçüldü: 0 dosya). TR
+alan dağılımı EN'e birebir: `baslik`/`nedir`/`nasil`/`prototip` 191'er,
+`dengeler` 75. Otuz dört dosyanın otuz dördü `pending`.
+
+**Mandal dört partide de yerinde kaldı: 6.** 152 yeni sayfanın hiçbiri 1,30
+oranını aşan dize getirmedi. Bu kendiliğinden olmadı — yedi başlık ilk
+yazımda taştı ve taban yükseltilmek yerine Türkçesi kısaltıldı (`AI scope by
+tier`, `Creator fees`, `Live leaderboard`, `Starter pack`, `Combo window`,
+`In-game timings`, `Two of a tier touch…`).
+
+⚠ **`Starter pack` başlığı ölçüyle karara bağlandı.** İlk 39 sayfada kurulmuş
+terim **"başlangıç paketi"**dir (`trial.icerik.tr.json`); yeni ad uydurulmadı
+ve gövde metinlerinde o terim korundu. Ama başlık olarak 16 karakter, bütçe
+15,6 (`Starter pack` 12 × 1,30) — **ölçüldü: mandalı 6 → 7 yapıyor.** Başlık
+aynı terimin kısaltmasına indi: **"Başlangıç"**.
+
+**Son partide dört yasa da mutasyonla kanıtlandı** (hepsi geri alındı,
+çalışma ağacı temiz): `wallet.sol.nasil`tan bir madde düşürmek P1'i,
+`transparency.stock.prototip`i silmek P1'i, `wallet.value.baslik`ı 17
+karaktere çıkarmak P3'ü, `wallet.keys`te KEYS → "Anahtar" yapmak P2'yi
+kırmızı yaktı.
+
+⏸ **Reader'a kalan iki şey.** (1) `urun` satırlarının kararı — çeviri değil,
+hüküm. (2) **P2'nin kör noktası: 21 geçiş** (191 sayfada; ilk ölçümde 82
+sayfada 8'di). Nöbet düzeltilmedi; içinde gerçek ihlal olmadığı bağımsız sıkı
+koşuyla doğrulandı, ama kapı o dizelerde kuralı hiç uygulamıyor.
 
 ## 2026-09-21 · KARAR (Reader) — kurgusal piyasa yapıcı YOK
 

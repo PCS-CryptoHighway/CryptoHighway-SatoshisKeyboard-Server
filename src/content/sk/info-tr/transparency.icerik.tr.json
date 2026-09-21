@@ -1,0 +1,126 @@
+{
+ "grup": "transparency",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "transparency.page": {
+   "baslik": "Şeffaflık paneli",
+   "nedir": "“Her gün açıklanan bütçeyle $1'den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
+   "nasil": [
+    "Canlı: geri alım rezervi, bugünün geri alımı, satıştaki KEYS, KEYS ve H2O hazineleri, yönlendirme ücreti geliri ve oy için kilitli KEYS.",
+    "Her rakam kendi zincir adresini gösterir.",
+    "Zayıf günler görünür kalır, bütçenin geri alımı karşılamadığı günler dahil."
+   ],
+   "prototip": "Tohumlu bir modelden oyun içi rakamlar ve oyun içi adresler.",
+   "dengeler": [
+    "Şirketin zayıf günleri herkese görünür."
+   ]
+  },
+  "transparency.buyback": {
+   "baslik": "Günlük geri alım",
+   "nedir": "Şirket her gün, o günün açıklanan bütçesine kadar, dağıtılan KEYS sayısı kadarına 1 USDC teklif eder.",
+   "nasil": [
+    "Alış tarafı şirketin KEYS piyasasındaki 1 USDC emridir.",
+    "Satıcılar teklifi koyduğu sırayla doldurur; aynı fiyatta kimse sıra atlamaz, şirket dahil.",
+    "Bütçe her gün açıklanır.",
+    "Cümle “her gün açıklanan bütçeyle $1'den geri alıyoruz”dur, asla “$1 tabanı garantilidir” değil."
+   ],
+   "prototip": "UTC günü boyunca tohumlu bir dolum eğrisi.",
+   "dengeler": [
+    "Gelirin geri alımı karşılamadığı bir günde dağıtılan KEYS'in bir kısmı geri alınamaz ve dolaşımda kalır."
+   ]
+  },
+  "transparency.reserve": {
+   "baslik": "Geri alım rezervi",
+   "nedir": "KEYS geri almayı bekleyen USDC.",
+   "nasil": [
+    "gold ve H2O satışları, USDC pilleri, paketler, yönlendirme ücretleri ve platform ücretiyle dolar.",
+    "KEYS başına 1 USDC ile günlük geri alımda harcanır.",
+    "Hiçbir protokole yatırılmaz."
+   ],
+   "prototip": "Oyun içi rakam: bugünün harcanmamış bütçesi artı bugünkü gelir (yalnız H2O satışları, yönlendirme ve platform ücretleri).",
+   "dengeler": [
+    "Faiz getirmez ve akıllı sözleşme riski taşımaz."
+   ]
+  },
+  "transparency.stock": {
+   "baslik": "Satıştaki KEYS",
+   "nedir": "Oyunun satıştaki kendi KEYS stoğu.",
+   "nasil": [
+    "1 USDC'den geri alınan KEYS, forge'a harcanan KEYS, Satoshi’s Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar yeri komisyonları ve key olarak alınan ücretlerle dolar.",
+    "KEYS paketlerindeki %85 geri satış bu stoktan ödenir; böylece hazineden KEYS çıkmaz.",
+    "Şirket kendi belirlediği fiyattan satar; sabit fiyat yok.",
+    "Şirketin satış emirleri oyuncuların emirleriyle aynı sırada bekler."
+   ],
+   "prototip": "Oyun içi rakam."
+  },
+  "transparency.treasuries": {
+   "baslik": "KEYS ve H2O hazineleri",
+   "nedir": "Ödül arzını tutan programlar.",
+   "nasil": [
+    "KEYS hazinesi 21 milyon KEYS'in dağıtılmamış kısmını tutar ve her kesimde Ranked şeridi başına 625 öder.",
+    "H2O hazinesi H2O satar ve H2O ödülü öder; Ranked pillerine ve paketlere harcanan H2O ona döner, ücret ve basım için alınan H2O şirkete gider."
+   ],
+   "prototip": "Oyun içi rakamlar: oyun içi bir lansmandan beri günde 1.875 KEYS."
+  },
+  "transparency.referral": {
+   "baslik": "Yönlendirme geliri",
+   "nedir": "Oyuncular içeride KEYS ve H2O alıp sattığında oyunun kazandığı.",
+   "nasil": [
+    "İşlemler oyuna gömülü Jupiter Plugin üzerinden, zaten bağladığın cüzdanla koşar.",
+    "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; Jupiter bunun %20'sini tutar.",
+    "Geri alım bütçesi için yeni gelirdir."
+   ],
+   "prototip": "Oyun içi rakam.",
+   "dengeler": [
+    "Oyun ekranında gerçek para hareketi, oyunda gerçek parayla işlem olmadığı hissini bulanıklaştırabilir."
+   ]
+  },
+  "transparency.locked": {
+   "baslik": "Oy için kilitli KEYS",
+   "nedir": "Oyuncuların oy için kilitlediği KEYS.",
+   "nasil": [
+    "Oy birimi KEYS'tir: bir klavye forge'una harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+    "Kilitli KEYS oy bitince döner; erken çıkış yok.",
+    "Şirket oy vermez: kodun zorlayamadığı açık bir taahhüt, ama her transfer ve oy zincirdedir."
+   ],
+   "prototip": "Oyun içi rakam."
+  },
+  "transparency.history": {
+   "baslik": "Son 30 gün",
+   "nedir": "Her çubuk bir günün geri alım bütçesi, gereken 1.875 USDC'ye karşı.",
+   "nasil": [
+    "Bir günün bütçesi önceki günün geliridir.",
+    "Kesik çizgi: ihtiyaç, o gün dağıtılan KEYS'e eşit.",
+    "Köz çubuklar: zayıf günler; bütçe yetişmedi, fark dolaşımda kaldı.",
+    "Dökümü için bir çubuğa dokun."
+   ],
+   "prototip": "Tohumlu oyun içi günler.",
+   "dengeler": [
+    "Zayıf günler asla gizlenmez."
+   ]
+  },
+  "transparency.emission": {
+   "baslik": "Emisyon ve geri alım yükü",
+   "nedir": "Kaç KEYS çıkıyor ve geri almak neye mal oluyor.",
+   "nasil": [
+    "Üç Ranked şeridi (işlem PnL ortalaması, hesap % ve takım) her biri 625 KEYS öder: günde en az 1.875 KEYS.",
+    "Yılda 684.375 KEYS; yani 21 milyon yaklaşık 31 yıl sürer (11.200 gün).",
+    "1 USDC'den geri alım yükü: günde 1.875 USDC, ayda 56.250, yılda 684.375.",
+    "Haftalık, aylık ve sezon ödülleri üstüne gelir."
+   ],
+   "prototip": "Tasarım belgesinin rakamları.",
+   "dengeler": [
+    "Geri alım yükü dağıtımla büyür; gelir de yetişmek zorunda."
+   ]
+  },
+  "transparency.addresses": {
+   "baslik": "Zincir adresleri",
+   "nedir": "Bu sayfadaki her rakam okunduğu hesabı gösterir.",
+   "nasil": [
+    "Adresi bir Solana gezgininde açıp karşılaştırmak herkesin elinde."
+   ],
+   "prototip": "Zincirde var olmayan oyun içi adresler."
+  }
+ }
+}
