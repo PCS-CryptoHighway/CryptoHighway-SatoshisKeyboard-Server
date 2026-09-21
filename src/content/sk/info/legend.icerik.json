@@ -1,0 +1,117 @@
+{
+ "grup": "legend",
+ "dil": "en",
+ "sayfalar": {
+  "legend.page": {
+   "baslik": "Satoshi’s Keyboard",
+   "zincir": "on-chain",
+   "nedir": "The one keyboard Satoshi wrote Bitcoin on. There is exactly one, and it changes hands.",
+   "nasil": [
+    "Any Primal Ancient Legendary keyboard plus 21,000,000 key (0.21 KEYS) takes it.",
+    "The Primal Ancient Legendary transforms into Satoshi’s Keyboard. The next player who pays on a day the keeper has no shield takes it, and the previous keeper loses it completely.",
+    "Even the keeper never counts the goal as finished."
+   ],
+   "prototip": "In-game keepers and an in-game claim; nothing is on chain.",
+   "urun": "A real NFT in the keeper’s wallet. A vault program holds the right to move it to the next payer.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
+   "dengeler": [
+    "Whoever loses it loses both the KEYS they paid and their Primal Ancient Legendary, and starts over."
+   ]
+  },
+  "legend.handoff": {
+   "baslik": "The handoff",
+   "zincir": "on-chain",
+   "nedir": "How the keyboard moves from one keeper to the next.",
+   "nasil": [
+    "Bring a Primal Ancient Legendary and 21,000,000 key on a day the keeper has no shield.",
+    "The Primal Ancient Legendary is burned into Satoshi’s Keyboard; the paid KEYS go to the company’s for-sale stock.",
+    "The KEYS price is symbolic. The real price is the burned Primal Ancient Legendary: every handoff destroys one.",
+    "Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.21 KEYS."
+   ],
+   "prototip": "The claim runs in this browser; the boss fight is a cinematic, the payment decides.",
+   "urun": "Vault program: transfer right to whoever pays.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
+   "dengeler": [
+    "Each handoff destroys a Primal Ancient Legendary."
+   ]
+  },
+  "legend.shield": {
+   "baslik": "The daily shield",
+   "zincir": "both",
+   "nedir": "Keeping the keyboard takes skill, every day.",
+   "nasil": [
+    "The keeper pays a 1 KEYS shield every day, taken from that day’s ranking reward.",
+    "If the keeper earned a reward in any Ranked KEYS lane, the shield is paid and the keyboard is safe until the next cutoff.",
+    "If not, it can pass that day to a Primal Ancient Legendary owner who pays the price.",
+    "KEYS bought on the market can’t pay the shield: on chain a seller can’t choose the buyer, and paying from the wallet would let money hold it forever.",
+    "The shield KEYS go to the for-sale stock."
+   ],
+   "prototip": "Any KEYS reward at a cutoff pays it, after the first reward’s account rent; a reward under 1 KEYS is taken whole (in-game assumption). A new keeper starts unshielded. The in-game keeper is vulnerable unless the presenter panel shields it.",
+   "urun": "Deducted before the cutoff transfer; the rule is written into the code before the KEYS treasury is locked.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"
+  },
+  "legend.keeper": {
+   "baslik": "What the keeper gets",
+   "zincir": "both",
+   "nedir": "Prestige, never power beyond 250x.",
+   "nasil": [
+    "A unique look and animation.",
+    "A permanent title seen on the leaderboards, in chat and in team lists: “Keeper No. 7”.",
+    "A permanent on-chain record of its history.",
+    "Vote weight.",
+    "It gives 250x; nothing above that gives competitive power."
+   ],
+   "prototip": "The title and the record show on this page and in the handoff cinematic.",
+   "urun": "The title on the game server; the record on chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"
+  },
+  "legend.record": {
+   "baslik": "Every keeper, on record",
+   "zincir": "on-chain",
+   "nedir": "The permanent history of Satoshi’s Keyboard: every keeper, in order.",
+   "nasil": [
+    "Each line keeps the keeper’s number and name, how and when they took it, how long they held it, and the serial number of the Primal Ancient Legendary they burned.",
+    "A new keeper adds a line; no line is ever removed.",
+    "The number is the keeper’s permanent title, like “Keeper No. 7”."
+   ],
+   "prototip": "An in-game history before you arrived, fixed to the day you connected a wallet, plus every handoff you take part in.",
+   "urun": "A permanent on-chain record of the keyboard’s history.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"
+  },
+  "legend.vault": {
+   "baslik": "The vault rule",
+   "zincir": "on-chain",
+   "nedir": "Who can move the keyboard, and when that stops being changeable.",
+   "nasil": [
+    "The NFT sits in the keeper’s wallet. The vault program holds the right to move it to whoever pays.",
+    "In the free version the program can be updated. Once there is revenue it is audited and its update authority is removed; after that nobody, the company included, can change the rule or give the keyboard to someone else.",
+    "The program is kept very small."
+   ],
+   "prototip": "Not on chain.",
+   "urun": "Solana vault program.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
+   "dengeler": [
+    "Until the lock the rule rests on the company’s word; a stolen key could move the keyboard."
+   ]
+  },
+  "legend.weight": {
+   "baslik": "Its vote weight",
+   "zincir": "both",
+   "nedir": "How much Satoshi’s Keyboard weighs in the player vote.",
+   "nasil": [
+    "The forge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.",
+    "So the keeper weighs almost exactly what that Primal Ancient Legendary weighed."
+   ],
+   "prototip": "Added to your weight on the vote page.",
+   "urun": "Vote count.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Design council and voting"
+  }
+ }
+}

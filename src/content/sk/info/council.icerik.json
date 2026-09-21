@@ -1,0 +1,51 @@
+{
+ "grup": "council",
+ "dil": "en",
+ "sayfalar": {
+  "council.page": {
+   "baslik": "Design council",
+   "zincir": "both",
+   "nedir": "A 21-seat advisory council, like the 21 of the legend.",
+   "nasil": [
+    "Before anything new ships, the council is consulted and its members test the design-stage versions.",
+    "Testing is part of the design process, not early access: members play released content at the same moment as everyone."
+   ],
+   "prototip": "In-game members and in-game streaks.",
+   "urun": "Game server; approvals of disqualification notes are written on chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Design council and voting",
+   "dengeler": [
+    "Members are competing players too; approving a disqualification can mean judging a rival."
+   ]
+  },
+  "council.seats": {
+   "baslik": "Who sits",
+   "zincir": "off-chain",
+   "nedir": "Seats go to Primal Ancient Legendary owners with the longest unbroken Daily Streak.",
+   "nasil": [
+    "Fixed at 21 seats.",
+    "Break your streak and you lose the seat immediately.",
+    "The seat passes to the Primal Ancient Legendary owner with the next longest streak, so the council is always full.",
+    "A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own."
+   ],
+   "prototip": "47 seeded Primal Ancient Legendary owners whose streaks break on fixed in-game days; your seat uses your own Daily Streak.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Design council and voting"
+  },
+  "council.power": {
+   "baslik": "What the council can do",
+   "zincir": "both",
+   "nedir": "Advise. The final call stays with the company.",
+   "nasil": [
+    "Its only binding power: approving disqualification notes the company proposes.",
+    "Scope: new modes and modules, visuals and sound, the AI agent’s behavior, season themes and events.",
+    "Outside its scope: the economy, new items and tiers, the Ranked market set, the new-player experience."
+   ],
+   "prototip": "In-game consultations.",
+   "urun": "Council approvals are on chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Design council and voting"
+  }
+ }
+}

@@ -1,0 +1,39 @@
+{
+ "grup": "social",
+ "dil": "en",
+ "sayfalar": {
+  "social.chat": {
+   "baslik": "Fun chat",
+   "zincir": "off-chain",
+   "nedir": "One open room for everyone in Fun, with emoji reactions.",
+   "nasil": [
+    "Messages up to 140 characters, at most one every 2 seconds.",
+    "React with 🔥 🚀 😂 💀 👀 🫡; tap your reaction again to take it back.",
+    "The keeper of Satoshi’s Keyboard carries their title in chat.",
+    "Ranked has no chat."
+   ],
+   "prototip": "In-game players talk about the live market, the modules and your trades. Your messages stay in this browser.",
+   "urun": "Off-chain: the game server. Moderation rules are still open in the design.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social; Modes and modules (Play is open, Craft is quiet)"
+  },
+  "social.board": {
+   "baslik": "Positions, follow and copy",
+   "zincir": "off-chain",
+   "nedir": "The live board shows what everyone holds right now. Follow players and copy their side.",
+   "nasil": [
+    "Tap a row: market, side, leverage, entry, how long it has been open and its PnL.",
+    "Follow pins a player under the board, up to 20 players, and the AI tells you when they open a new position.",
+    "Copy fills your order form with their market and side. Your keyboard sets your leverage; you choose the margin and press the key.",
+    "Ranked players can hide their live positions and block copying."
+   ],
+   "prototip": "In-game players hold a position for up to 12 minutes; its entry is fixed the first time you see it.",
+   "urun": "Off-chain: the game server shows positions as the privacy rules allow.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (positions on the live board, follow and copy)",
+   "dengeler": [
+    "Copying chases someone else’s entry, and their leverage is rarely yours."
+   ]
+  }
+ }
+}

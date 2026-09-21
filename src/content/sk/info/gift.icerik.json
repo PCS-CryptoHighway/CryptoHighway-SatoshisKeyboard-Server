@@ -1,0 +1,40 @@
+{
+ "grup": "gift",
+ "dil": "en",
+ "sayfalar": {
+  "gift.page": {
+   "baslik": "Gift H2O",
+   "zincir": "both",
+   "nedir": "Send H2O to a friend who has no wallet yet.",
+   "nasil": [
+    "From your own wallet with Jupiter Send, as a link or a QR code.",
+    "Your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.",
+    "If nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O."
+   ],
+   "prototip": "An in-game link and QR; nothing is sent, and the expiry is an in-game 72 hours.",
+   "urun": "Jupiter Send, on-chain; Kora pays the SOL network fee and takes it in H2O. The invite gold that follows is off-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment",
+   "dengeler": [
+    "Claiming works only in Jupiter Mobile."
+   ]
+  },
+  "gift.code": {
+   "baslik": "The code is the key",
+   "zincir": "on-chain",
+   "nedir": "Whoever holds the invite code holds the H2O.",
+   "nasil": [
+    "The code works like a private key.",
+    "If someone else gets it, the H2O is gone.",
+    "Until it’s claimed you can take it back."
+   ],
+   "prototip": "An in-game code.",
+   "urun": "Jupiter Send invite code; the H2O it unlocks sits on-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment",
+   "dengeler": [
+    "A leaked code can’t be undone once it’s claimed."
+   ]
+  }
+ }
+}

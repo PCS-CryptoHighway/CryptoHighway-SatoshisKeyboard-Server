@@ -1,0 +1,120 @@
+{
+ "grup": "arena",
+ "dil": "en",
+ "sayfalar": {
+  "arena.page": {
+   "baslik": "PvP Arena",
+   "zincir": "both",
+   "nedir": "Head-to-head trading in two formats: a one-on-one duel and a 20-player battle royale. A Fun module.",
+   "nasil": [
+    "Everyone in a match plays the same market with the same virtual balance: $1,000 (in-game).",
+    "Each player uses their own keyboard’s leverage; trial keyboards count, like in every Fun module.",
+    "One battery powers your keyboard for a match: 1 gold per 1x, no H2O.",
+    "Every order uses your whole match balance, with Fun’s costs: fees, price impact, slippage and borrow.",
+    "Rewards: H2O, gold and cosmetics."
+   ],
+   "prototip": "Your opponents are bots whose PnL follows the same live price; Binance where the stream answers.",
+   "urun": "Game server matches real players and settles every match on the live price.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)",
+   "dengeler": [
+    "Leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don’t start equal even with the same balance."
+   ]
+  },
+  "arena.duel": {
+   "baslik": "Duel",
+   "zincir": "off-chain",
+   "nedir": "One on one for 1, 3 or 5 minutes.",
+   "nasil": [
+    "Same market, same $1,000 balance, each with their own keyboard’s leverage.",
+    "The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.",
+    "The opponent’s PnL bar runs live across from yours.",
+    "Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.",
+    "Players can’t stop the clock early. Forfeit (press twice) counts as a loss: your rating drops and it pays no gold and no arena points.",
+    "Your match balance never touches your shared balance."
+   ],
+   "prototip": "A bot opponent near your rating; its PnL follows the live market, its skill and its leverage. The presenter can settle a duel early on the current PnL.",
+   "urun": "Game server matchmaking by ELO.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)",
+   "dengeler": [
+    "In a one-minute duel, costs and luck weigh more than skill."
+   ]
+  },
+  "arena.elo": {
+   "baslik": "ELO league",
+   "zincir": "off-chain",
+   "nedir": "A rating that rises with wins and falls with losses.",
+   "nasil": [
+    "Everyone starts at 1,200.",
+    "Change = 32 × (result − expected result); expected = 1 ÷ (1 + 10^((their rating − yours) ÷ 400)).",
+    "Beating a stronger opponent gains more; losing to a weaker one costs more.",
+    "Leagues: Copper, Iron from 1,100, Steel from 1,300, Titanium from 1,500, Obsidian from 1,700, Genesis from 1,900."
+   ],
+   "prototip": "Start 1,200, K-factor 32, league names and thresholds are in-game values. Only duels move your rating.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)"
+  },
+  "arena.royale": {
+   "baslik": "Battle royale",
+   "zincir": "off-chain",
+   "nedir": "20 players start in the same market; the last one standing wins.",
+   "nasil": [
+    "A royale starts every 10 minutes on the clock; the lobby opens 5 minutes before (in-game schedule).",
+    "The market rotates between BTC, ETH and SOL.",
+    "Every minute the lowest PnL still standing is out, so a full royale takes 19 minutes.",
+    "Out means your position closes; you can keep watching to the end.",
+    "Leaving before the start refunds the battery."
+   ],
+   "prototip": "19 bots on the live price; the presenter can start a royale now and speed eliminations up to every 10 seconds.",
+   "urun": "Game server with real players.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)",
+   "dengeler": [
+    "Sitting flat protects from losses but not from being the lowest when everyone else is up."
+   ]
+  },
+  "arena.elimination": {
+   "baslik": "Elimination",
+   "zincir": "off-chain",
+   "nedir": "Who goes out at each tick.",
+   "nasil": [
+    "At every tick, percent PnL is taken for everyone still standing, open positions marked at the live price.",
+    "The lowest goes out. On an exact tie, the player listed later goes (in-game tie-break).",
+    "The first out finishes 20th; the last one standing is 1st."
+   ],
+   "prototip": "Ticks run on the game clock, even while you are on another screen.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)"
+  },
+  "arena.rewards": {
+   "baslik": "Arena rewards",
+   "zincir": "both",
+   "nedir": "Gold per match, cosmetics for the royale podium, H2O and gold from the daily board.",
+   "nasil": [
+    "Duel gold: 10 for a win, 5 for a draw, none for a loss or a forfeit. Royale gold: 50 for 1st, 30 for 2nd, 20 for 3rd, 5 for 4th to 10th, 1 for the rest (in-game).",
+    "The winner rolls an epic cosmetic; 2nd and 3rd a rare one.",
+    "Arena points: a duel win is 100 × their rating ÷ yours (between 50 and 200), a draw 40, a loss 10, a forfeit 0; royale 600, 400 and 300 for the podium, 120 for 4th to 10th, 30 for the rest."
+   ],
+   "prototip": "In-game amounts; cosmetics from the same set as packs.",
+   "urun": "Game server; H2O from the H2O treasury program.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)"
+  },
+  "arena.board": {
+   "baslik": "PvP Arena board",
+   "zincir": "both",
+   "nedir": "Today’s arena points from duels and royales.",
+   "nasil": [
+    "Resets at the daily cutoff.",
+    "Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS."
+   ],
+   "prototip": "In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.",
+   "urun": "Game server; H2O from the H2O treasury program.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (PvP Arena)"
+  }
+ }
+}

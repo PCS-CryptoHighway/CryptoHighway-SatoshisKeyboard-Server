@@ -1,0 +1,25 @@
+{
+ "grup": "perps",
+ "dil": "en",
+ "sayfalar": {
+  "perps.flow": {
+   "baslik": "Jupiter Perps flow",
+   "zincir": "on-chain",
+   "nedir": "Big positions opening and liquidations on Jupiter Perps, live beside the chart.",
+   "nasil": [
+    "Opens of $100,000 and more on SOL, ETH and BTC, with side, leverage up to 250x and size.",
+    "A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.",
+    "The header adds up the size liquidated on each side over the last 10 minutes.",
+    "Everyone sees the same flow, so it is information, not an edge."
+   ],
+   "prototip": "IN-GAME DATA: positions and wallet addresses are generated; they liquidate against live Binance prices.",
+   "urun": "On-chain: read from the Jupiter Perps position accounts, because the Perps API is still being built. Reading them continuously has a running cost.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Artifact, screen (real Jupiter Perps flow)",
+   "dengeler": [
+    "Continuous on-chain reads cost money every day.",
+    "A liquidation feed can tempt players into chasing moves."
+   ]
+  }
+ }
+}

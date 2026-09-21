@@ -1,0 +1,64 @@
+{
+ "grup": "profile",
+ "dil": "en",
+ "sayfalar": {
+  "profile.page": {
+   "baslik": "Profile",
+   "zincir": "off-chain",
+   "nedir": "Your trading record, built from closed trades only.",
+   "nasil": [
+    "Open positions never appear, so nobody can copy a trade that is still running.",
+    "Every number comes from signed trade records.",
+    "Fun and Ranked can be viewed together or apart."
+   ],
+   "prototip": "Your last 100 closed trades in this browser.",
+   "urun": "Game server, from signed trade records.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (profile and PnL card)"
+  },
+  "profile.stats": {
+   "baslik": "Trading stats",
+   "zincir": "off-chain",
+   "nedir": "Six numbers from your closed trades.",
+   "nasil": [
+    "Win rate: trades that closed with net PnL above zero, out of all closed trades.",
+    "Net PnL: every closed trade added up, after all costs.",
+    "Average trade: the mean percent PnL, each trade measured on its own margin.",
+    "Volume: the sum of position sizes (margin × leverage). Liquidations: trades a liquidation closed."
+   ],
+   "prototip": "Your last 100 closed trades in this browser, filtered by ALL, FUN or RANKED.",
+   "urun": "Game server, from signed trade records.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (profile and PnL card)"
+  },
+  "profile.chart": {
+   "baslik": "PnL history",
+   "zincir": "off-chain",
+   "nedir": "Your cumulative net PnL, one step per closed trade.",
+   "nasil": [
+    "Net means after every cost: fees, price impact, slippage and borrow.",
+    "The dashed line is zero."
+   ],
+   "prototip": "Your last 100 closed trades in this browser.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (profile and PnL card)"
+  },
+  "profile.card": {
+   "baslik": "Verifiable PnL card",
+   "zincir": "off-chain",
+   "nedir": "A card you can share where every number can be checked.",
+   "nasil": [
+    "Each trade is signed with your session key the moment it closes.",
+    "Signed: market, side, leverage, margin, size, entry and exit price, open and close time, close reason, payout and net PnL.",
+    "Verify recomputes every signature right here. Change a signed number and its signature fails. Try it.",
+    "Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are signed as well; records signed before those fields were added still verify against the earlier list.",
+    "Only closed trades are on the card."
+   ],
+   "prototip": "Signed with an in-game session secret in this browser.",
+   "urun": "Session key signatures; winners’ records open to everyone after each cutoff.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (profile and PnL card)"
+  }
+ }
+}

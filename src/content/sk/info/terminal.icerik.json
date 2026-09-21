@@ -1,0 +1,260 @@
+{
+ "grup": "terminal",
+ "dil": "en",
+ "sayfalar": {
+  "terminal.chart": {
+   "baslik": "Price chart",
+   "zincir": "off-chain",
+   "nedir": "One-minute candles for the selected market.",
+   "nasil": [
+    "History comes from Binance klines; each new trade then updates the live candle.",
+    "Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.",
+    "Up candles are cool blue, down candles are ember. No green anywhere."
+   ],
+   "prototip": "Binance public klines and aggTrade stream, drawn with TradingView’s open-source Lightweight Charts. OFFLINE if Binance is unreachable; no history is invented.",
+   "urun": "Binance for every market it lists; Jupiter for KEYS, H2O and long-tail tokens.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Free version, live price",
+   "dengeler": [
+    "Binance prices can’t be verified on-chain."
+   ]
+  },
+  "terminal.markets": {
+   "baslik": "Markets",
+   "zincir": "both",
+   "nedir": "The markets you can trade in Fun and Ranked.",
+   "nasil": [
+    "Fun has a liquidity floor: tokens below a set volume and pool depth can’t be traded.",
+    "Ranked’s market set changes every week by vote; every market that passes the criteria is a candidate."
+   ],
+   "prototip": "BTC, ETH, SOL and JUP from Binance in both modes; no liquidity floor or weekly vote yet. An IN-GAME tag means Binance gives no price for it, so an in-game price is used.",
+   "urun": "Binance stream for BTC, ETH, SOL, JUP, PAXG and bStocks; Jupiter for the rest. The weekly Craft set follows an on-chain KEYS vote lock.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (market list)"
+  },
+  "terminal.feed": {
+   "baslik": "LIVE and IN-GAME prices",
+   "zincir": "off-chain",
+   "nedir": "Where the price on screen comes from right now.",
+   "nasil": [
+    "LIVE: each trade on Binance’s free public stream updates the price within milliseconds.",
+    "A quiet market is topped up from Binance’s REST price every 5 seconds.",
+    "OFFLINE: with no price within 8 seconds, or 15 seconds of silence, the badge shows OFFLINE. Nothing is invented; live data is retried every 10 seconds.",
+    "While IN-GAME shows, positions, triggers and Arcade rounds run on the in-game price."
+   ],
+   "prototip": "stream.binance.com, then data-stream.binance.vision, then OFFLINE; after both streams fail it retries in 10 seconds. SpaceX, KEYS and H2O are always in-game prices: no Jupiter calls are made.",
+   "urun": "Binance’s free websocket for everything Binance lists; Jupiter’s free plan for KEYS, H2O and long-tail tokens. If the Binance stream drops, prices fall back to Jupiter.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Free version (live price: Binance + Jupiter)",
+   "dengeler": [
+    "Binance prices can’t be verified on-chain, and Binance’s API is closed to US IP addresses.",
+    "Jupiter prices update every few seconds, and the free plan may not keep up as traffic grows."
+   ]
+  },
+  "terminal.leverage": {
+   "baslik": "Leverage is equipment",
+   "zincir": "both",
+   "nedir": "The equipped keyboard fixes your leverage. There is no slider.",
+   "nasil": [
+    "Standard 1x–2x · 10 levels",
+    "Paragon 2x–10x · 80 levels",
+    "Ancient 10x–25x · 150 levels",
+    "Legendary 25x–50x · 250 levels",
+    "Ancient Legendary 50x–125x · 750 levels (50x is Hyperliquid’s cap)",
+    "Primal 125x–250x · 1,250 levels (125x is the Binance, OKX and Bitget cap)",
+    "Primal Ancient Legendary 250x (Jupiter Perps’ cap)",
+    "Each + adds 0.1x: 2,490 levels from 1x to 250x."
+   ],
+   "prototip": "In-game keyboards in this browser.",
+   "urun": "Keyboards start as in-game items; at the Paragon transformation they become Metaplex Core NFTs.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Keyboard and forge"
+  },
+  "terminal.equip": {
+   "baslik": "Your keyboards",
+   "zincir": "both",
+   "nedir": "Pick which keyboard to equip. Each keyboard is its own character.",
+   "nasil": [
+    "Each keyboard carries its own position, its own batteries and its own leverage.",
+    "The equipped keyboard sets the leverage and the batteries of your next position.",
+    "Open positions stay on the keyboard that opened them when you switch.",
+    "Trial keyboards are marked trial: Fun only, and they go back to the forge when the trial ends."
+   ],
+   "prototip": "Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.",
+   "urun": "The game server tracks what is equipped; from the Paragon transformation a keyboard is a Metaplex Core NFT in your wallet.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Keyboard and forge (the keyboard is a character)"
+  },
+  "terminal.side": {
+   "baslik": "Long or short",
+   "zincir": "off-chain",
+   "nedir": "The direction of your position.",
+   "nasil": [
+    "Long gains when the price rises, short gains when it falls: PnL is size × the price move in percent, before costs.",
+    "Both use the equipped keyboard’s leverage, and each opening spends one battery.",
+    "A take-profit must sit above the price for a long and below it for a short; a stop-loss the other way round.",
+    "Pressing the key opens the position at once; with no battery loaded, the battery window opens instead."
+   ],
+   "prototip": "Opens in this browser at the live Binance price with in-game slippage and fees.",
+   "urun": "A virtual perpetual position on the game server, priced like Jupiter Perps.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (positions and costs: long and short, liquidation)"
+  },
+  "terminal.battery": {
+   "baslik": "Battery · AI Token Credit",
+   "zincir": "both",
+   "nedir": "One battery is one position.",
+   "nasil": [
+    "Fun: leverage × 1 gold. Ranked: leverage × 1 gold + leverage × 1 H2O. A 250x Ranked battery is 250 gold + 250 H2O.",
+    "A battery is spent when its position opens and never comes back, whatever the result. Liquidation burns it.",
+    "Upgrading a keyboard keeps loaded batteries; they open at the new leverage.",
+    "Batteries on a keyboard used up as forge material are lost with it.",
+    "The price is fixed in tokens: the same H2O buys the same batteries whatever H2O trades at.",
+    "When batteries run out, a small window refills them on the spot."
+   ],
+   "prototip": "Batteries are paid from in-game balances. Spending one on every position, not only on liquidation, is a prototype assumption.",
+   "urun": "Play batteries are gold and stay off-chain. A Craft battery’s H2O returns to the treasury in one on-chain transaction; opening the position is then instant.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Battery"
+  },
+  "terminal.margin": {
+   "baslik": "Margin",
+   "zincir": "off-chain",
+   "nedir": "The virtual dollars you put into the position.",
+   "nasil": [
+    "Position size = margin × keyboard leverage.",
+    "Costs come out of the margin; closing returns what is left plus or minus PnL."
+   ],
+   "prototip": "Your in-game balance in this browser.",
+   "urun": "Off-chain virtual balance.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (positions and costs)"
+  },
+  "terminal.costs": {
+   "baslik": "Costs",
+   "zincir": "both",
+   "nedir": "What this position costs, before you open it.",
+   "nasil": [
+    "Open fee 0.06% of size; close fee 0.06% of the position’s value at close (in-game).",
+    "Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.",
+    "Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).",
+    "Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).",
+    "What sinks new traders isn’t guessing direction; it’s the costs they never see."
+   ],
+   "prototip": "In-game parameters shaped like Jupiter Perps.",
+   "urun": "Fee, price impact and borrow from Jupiter Perps’ on-chain custody accounts; slippage from Jupiter Swap’s real-time estimate. “This position would cost this much on Jupiter Perps.”",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (positions and costs)"
+  },
+  "terminal.liquidation": {
+   "baslik": "Liquidation price",
+   "zincir": "off-chain",
+   "nedir": "If the price reaches this line, the position is liquidated.",
+   "nasil": [
+    "Liquidation happens when equity falls to 0.2% of position size (in-game maintenance margin).",
+    "The margin is lost, the battery burns and the loss counts on the leaderboard. Hiding losses is impossible.",
+    "Higher leverage puts the line closer to the price.",
+    "Borrow pulls the line toward the price the longer the position stays open.",
+    "A notification fires once the price has covered three quarters of the way from entry to liquidation."
+   ],
+   "prototip": "Checked on every price update in this browser, on every screen.",
+   "urun": "Game server risk engine.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Battery; Architecture"
+  },
+  "terminal.orders": {
+   "baslik": "Stop-loss, take-profit, trailing stop",
+   "zincir": "off-chain",
+   "nedir": "The same virtual order types as Jupiter.",
+   "nasil": [
+    "Stop-loss closes when the price moves against you to your level.",
+    "Take-profit closes when the price reaches your target.",
+    "Trailing stop follows the best price by the distance you set and closes if the price turns back that far."
+   ],
+   "prototip": "Checked on every price update in this browser.",
+   "urun": "Game server, virtual orders.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (order types)",
+   "dengeler": [
+    "They overlap with the AI’s condition setting on higher tiers.",
+    "A trailing stop can sell early in a volatile market."
+   ]
+  },
+  "terminal.position": {
+   "baslik": "Open position",
+   "zincir": "off-chain",
+   "nedir": "Your live positions, one per keyboard.",
+   "nasil": [
+    "One position per keyboard in the first release; the waterblock raises the cap later.",
+    "Net PnL includes every cost paid so far and the cost of closing right now.",
+    "PnL % is net PnL ÷ margin.",
+    "The borrow fee counter runs while the position is open."
+   ],
+   "prototip": "Stored in this browser.",
+   "urun": "Off-chain positions, signed trade records.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Keyboard and forge; Architecture"
+  },
+  "terminal.close": {
+   "baslik": "Close",
+   "zincir": "off-chain",
+   "nedir": "Close the position now, at the market.",
+   "nasil": [
+    "It fills at the mark price with slippage against you and the close fee.",
+    "You get back what is left of the margin plus or minus PnL; the result lands in your virtual balance and your signed trade record.",
+    "The battery doesn’t come back.",
+    "When the AI prepares a close, the key pulses for 8 seconds; only your press closes the position."
+   ],
+   "prototip": "Closes in this browser at the live price and signs the record with the in-game session secret.",
+   "urun": "The game server closes the virtual position and signs the record.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (positions and costs; trade record); AI agent (the player pulls the trigger)"
+  },
+  "terminal.history": {
+   "baslik": "Signed trade record",
+   "zincir": "off-chain",
+   "nedir": "Every closed trade, signed with its price and timestamp.",
+   "nasil": [
+    "Your session key signs each record, so anyone can recompute the leaderboard.",
+    "Winners’ records are opened after each cutoff.",
+    "Verify recomputes the signature right here.",
+    "The line above the table is this month’s cost total so far; the product also sends a month-end summary."
+   ],
+   "prototip": "HMAC-SHA256 with an in-game session secret over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout and net PnL. Percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total are signed too, and records signed before those fields were added still verify.",
+   "urun": "Session-key signatures on off-chain records.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (trade record)"
+  },
+  "terminal.leaderboard": {
+   "baslik": "Fun daily leaderboard",
+   "zincir": "both",
+   "nedir": "Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ your virtual balance at that cutoff.",
+   "nasil": [
+    "Rewards: H2O, gold and cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.",
+    "Trial keyboards count here, in Fun.",
+    "No minimum trade count: a single trade can place you."
+   ],
+   "prototip": "3,000 in-game players computed in a Web Worker. The top 100 share 1,000 H2O and 500 gold a day on the 1/rank curve (in-game); no NFTs are paid.",
+   "urun": "Redis sorted set on the game server, pushed over a websocket; H2O paid by the H2O treasury program.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Leaderboards and rewards",
+   "dengeler": [
+    "One lucky high-leverage position can take the top of the day."
+   ]
+  },
+  "terminal.heat": {
+   "baslik": "Heating keyboard",
+   "zincir": "off-chain",
+   "nedir": "The keyboard shows how your position feels.",
+   "nasil": [
+    "Profit warms it amber, then ember.",
+    "Loss dims it and lets off steam.",
+    "Visual only: effects never change the rules."
+   ],
+   "prototip": "CSS variables on the keyboard art, updated with the price.",
+   "urun": "Client-side effect.",
+   "urunKarari": true,
+   "kararRef": "Presentation prototype · fun on every screen"
+  }
+ }
+}

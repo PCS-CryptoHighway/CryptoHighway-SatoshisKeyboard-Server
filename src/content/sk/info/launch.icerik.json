@@ -1,0 +1,175 @@
+{
+ "grup": "launch",
+ "dil": "en",
+ "sayfalar": {
+  "launch.page": {
+   "baslik": "Virtual token launch",
+   "zincir": "off-chain",
+   "nedir": "Launch a virtual token on Jupiter Studio’s bonding-curve rules, inside manipulation mode.",
+   "nasil": [
+    "Pick a name and a ticker, an optional dev buy, anti-sniper protection and vesting.",
+    "Buys push the price up the curve; at a set size the token graduates to a pool.",
+    "The creator earns half of the trading fees, before and after graduation.",
+    "Pump, sniper and rug dynamics, learned without minting a real token.",
+    "Launch fee: 20 gold (in-game value). Tickers of real tokens and of the game’s tokens are taken."
+   ],
+   "prototip": "The in-game crowd launches a token every six minutes; snipers, whales, graduations and rugs are in-game.",
+   "urun": "Game server, off-chain, with virtual dollars, following Studio’s rules; Studio itself isn’t called and nothing is minted.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode; Jupiter license",
+   "dengeler": [
+    "Launching a token and trading against the players who buy it moves profit very easily.",
+    "Before the closed beta, Jupiter is asked for written approval of the virtual token launch (license items 3.2 and 3.3)."
+   ]
+  },
+  "launch.feed": {
+   "baslik": "Live launches",
+   "zincir": "off-chain",
+   "nedir": "The virtual tokens launched in the last 90 minutes, newest first. Your own launches stay on the list.",
+   "nasil": [
+    "Each card shows the market cap, holders, the 5-minute change and how much of the curve is filled.",
+    "ANTI-SNIPER and VESTED tags show what the creator chose at launch.",
+    "Pick a card to see its chart and trade it."
+   ],
+   "prototip": "The in-game crowd launches a token every six minutes from the world seed; your own launches are added on top.",
+   "urun": "Every player’s launches, from the game server, off-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode"
+  },
+  "launch.status": {
+   "baslik": "Status and holders",
+   "zincir": "off-chain",
+   "nedir": "A one-word read on where a launch stands, and how many accounts hold it.",
+   "nasil": [
+    "NEW: launched less than 2 minutes ago.",
+    "PUMPING or DUMPING: up or down more than 15% over the last 5 minutes.",
+    "ON THE CURVE: still selling on the bonding curve without a big move.",
+    "GRADUATED: filled its curve and trades on the pool. RUGGED: the creator sold the launch bag into the crowd; it overrides every other status.",
+    "Holders count the accounts that bought and still hold."
+   ],
+   "prototip": "Status comes from the token’s candles. Holders is a in-game count: most crowd buys add one, bigger crowd sales remove one.",
+   "urun": "Game server, off-chain; holders are real players’ accounts.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode"
+  },
+  "launch.bags": {
+   "baslik": "Your tokens",
+   "zincir": "off-chain",
+   "nedir": "The virtual tokens you launched or bought, and what they would bring if you sold them now.",
+   "nasil": [
+    "Value if sold now: selling the whole bag at once walks down the curve (or the pool) and pays the trading fee.",
+    "Next to it, the profit or loss against what you paid.",
+    "Your launch bag, bought with your dev buy, is kept apart from tokens you bought later.",
+    "Only a sale counts on today’s manipulation board."
+   ],
+   "prototip": "Kept in this browser; each token replays from its launch to price your bag.",
+   "urun": "Game server, off-chain, with virtual dollars.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode"
+  },
+  "launch.curve": {
+   "baslik": "Bonding curve",
+   "zincir": "off-chain",
+   "nedir": "A price that rises with every buy and falls with every sell, until the token graduates.",
+   "nasil": [
+    "Constant product on virtual reserves: $30,000 and 1.125 billion tokens to start.",
+    "Price = dollar reserve ÷ token reserve. Market cap = price × the 1 billion supply.",
+    "750 million tokens sell on the curve; it graduates once it has raised $60,000.",
+    "At graduation the $60,000 and 250 million tokens seed a pool at the same price: a market cap of about $240,000.",
+    "Vesting shrinks both parts in proportion. Numbers are in-game values."
+   ],
+   "prototip": "The same math in your browser.",
+   "urun": "Game server, off-chain: Studio’s dynamic bonding curve math with virtual dollars.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode",
+   "dengeler": [
+    "The first buyers get the cheapest tokens, which is what snipers are for."
+   ]
+  },
+  "launch.graduation": {
+   "baslik": "Graduation",
+   "zincir": "off-chain",
+   "nedir": "A token that fills its curve moves to a pool.",
+   "nasil": [
+    "It happens the moment the curve has raised $60,000.",
+    "The price doesn’t jump: the pool opens at the curve’s last price.",
+    "After graduation trades run on the pool. Most launches never get there."
+   ],
+   "prototip": "In-game pool.",
+   "urun": "Game server, off-chain: Studio’s migration to a pool, simulated with virtual dollars.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode"
+  },
+  "launch.fees": {
+   "baslik": "Creator fees",
+   "zincir": "off-chain",
+   "nedir": "Half of every trading fee goes to the token’s creator.",
+   "nasil": [
+    "Trading fee: 1% of each trade (in-game value), more in the anti-sniper minute.",
+    "Half to the creator, before and after graduation.",
+    "Fees are claimed into the virtual dollar balance and count on the manipulation board."
+   ],
+   "prototip": "Accrued on every in-game trade.",
+   "urun": "Game server, off-chain: Studio’s creator share of the fee, paid in virtual dollars.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode",
+   "dengeler": [
+    "Creators earn on volume even when their buyers lose."
+   ]
+  },
+  "launch.sniper": {
+   "baslik": "Anti-sniper fee",
+   "zincir": "off-chain",
+   "nedir": "Snipers buy in the first seconds of a launch. An optional fee makes that expensive.",
+   "nasil": [
+    "With protection on, the fee starts at 50% and falls to 1% over the first minute (in-game schedule).",
+    "Without it, bots buy in the first 15 seconds at the lowest prices.",
+    "The extra fee is a trading fee like any other, so half of it goes to the creator."
+   ],
+   "prototip": "Without protection 1 to 3 snipers buy every 5 seconds for the first 15 seconds; with it, each of those 5-second steps has a 30% chance of one.",
+   "urun": "Game server, off-chain: modeled on Studio’s anti-sniper fee.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode",
+   "dengeler": [
+    "Honest early buyers pay the high fee too.",
+    "Snipers who pay it make the creator money."
+   ]
+  },
+  "launch.vesting": {
+   "baslik": "Vesting",
+   "zincir": "off-chain",
+   "nedir": "Part of the supply, from 0 to 80%, locked for the creator.",
+   "nasil": [
+    "Locked tokens can’t be sold until they unlock: a 7-day cliff, then 30 days linear (in-game schedule).",
+    "The curve and the pool share the rest, so each token costs more and the market cap is higher for the same raise.",
+    "The crowd trusts a vested launch a little more."
+   ],
+   "prototip": "Nothing unlocks during an in-game session.",
+   "urun": "Game server, off-chain: modeled on Studio’s vesting option; nothing is locked on-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode",
+   "dengeler": [
+    "Vesting doesn’t stop a rug: the dev buy is never locked."
+   ]
+  },
+  "launch.rug": {
+   "baslik": "Rugs",
+   "zincir": "off-chain",
+   "nedir": "The creator sells the launch bag at once and the price collapses.",
+   "nasil": [
+    "Your launch bag is what your dev buy got at launch.",
+    "A sale that knocks at least a fifth off the price is a rug: the holders panic and sell 35% of their bags into it (in-game rule).",
+    "A small bag sold at once is just a sale; the bigger the dev buy, the harder the rug.",
+    "It pays you and costs everyone who bought.",
+    "The sale is in the records everyone can read after the cutoff."
+   ],
+   "prototip": "About a quarter of the in-game crowd’s unvested launches are rugs, and about one in seven vested ones. A rug shows as RUG on the token’s trade list.",
+   "urun": "Game server, off-chain, with virtual dollars.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Manipulation mode",
+   "dengeler": [
+    "A rug is profitable here, as on real launchpads; the open records are the deterrent."
+   ]
+  }
+ }
+}

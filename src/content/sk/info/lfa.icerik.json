@@ -1,0 +1,191 @@
+{
+ "grup": "lfa",
+ "dil": "en",
+ "sayfalar": {
+  "lfa.page": {
+   "baslik": "Laser Focus Again",
+   "zincir": "both",
+   "nedir": "A Fun module in two parts: a reflex game on the keycaps and a focus session on one coin.",
+   "nasil": [
+    "Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
+    "Focus: a timed, intense trading session locked onto one coin.",
+    "The better the combo, the higher the drop chance: gold and LFA items fall.",
+    "LFA items have passive and active powers that work only inside LFA; they are reforged, get + levels and convert to NFTs with H2O.",
+    "Its own board pays H2O, gold and cosmetics. Fun only; trial keyboards count."
+   ],
+   "prototip": "Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.",
+   "urun": "Game server: it checks the inputs, decides the drops and ranks the board. Items stay in the game until you convert them.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (LFA)",
+   "dengeler": [
+    "A script presses keys faster than any hand: reflex rewards invite bots, so drops and the board need anti-bot checks.",
+    "Better items score more, inside LFA only."
+   ]
+  },
+  "lfa.reflex": {
+   "baslik": "Reflex run",
+   "zincir": "off-chain",
+   "nedir": "Press the lit keycaps before the laser fades.",
+   "nasil": [
+    "A run lasts 45 seconds.",
+    "A target burns 1.5 seconds at the start and 0.7 at the end; one at a time at first, then two, then three.",
+    "Press the lit key, or tap it. A wrong key breaks the combo.",
+    "A hit scores 100 × the combo multiplier × speed: up to 1.5 when pressed the moment it lights.",
+    "Keys 1, 2 and 3 fire the active power of the item in that slot, once per run."
+   ],
+   "prototip": "Letters A to Z on your keyboard or on the screen; in-game timings.",
+   "urun": "Game server checks the timing of every input.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (LFA)",
+   "dengeler": [
+    "On a phone the keycaps are small targets."
+   ]
+  },
+  "lfa.combo": {
+   "baslik": "Combo window",
+   "zincir": "off-chain",
+   "nedir": "Hits in a row keep the combo alive and stretch its window.",
+   "nasil": [
+    "The window starts at 1.7 seconds; every hit in a row adds 0.04, up to 2.8.",
+    "Each hit refills it. A target that fades unhit takes 0.45 seconds off.",
+    "If the window runs out, or you press a wrong key, the combo drops to zero.",
+    "The combo multiplier is 1 + 0.1 per combo, up to 5x at 40."
+   ],
+   "prototip": "In-game timings.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (LFA)"
+  },
+  "lfa.drops": {
+   "baslik": "Drops",
+   "zincir": "off-chain",
+   "nedir": "Gold pouches and LFA items, better with a better combo.",
+   "nasil": [
+    "Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.",
+    "Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.",
+    "Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.",
+    "Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
+   ],
+   "prototip": "Seeded rolls you can’t choose; the presenter can force a relic.",
+   "urun": "Game server rolls the drops.",
+   "urunKarari": true,
+   "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)",
+   "dengeler": [
+    "Drops that grow with skill also grow with bots."
+   ]
+  },
+  "lfa.grade": {
+   "baslik": "Run grade",
+   "zincir": "off-chain",
+   "nedir": "Combo quality, turned into a grade and gold.",
+   "nasil": [
+    "Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.",
+    "Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).",
+    "S from 85%, A from 70%, B from 50%, C below.",
+    "Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing."
+   ],
+   "prototip": "In-game weights and amounts.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Three currencies (gold from LFA combo quality)"
+  },
+  "lfa.focus": {
+   "baslik": "Focus session",
+   "zincir": "off-chain",
+   "nedir": "A timed session locked onto one coin.",
+   "nasil": [
+    "Pick a coin and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.",
+    "One battery powers it: 1 gold per 1x of your keyboard’s leverage, no H2O.",
+    "Every order uses the whole session balance at your leverage, with Fun’s costs: fees, price impact, slippage and borrow.",
+    "Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.",
+    "At the end the balance comes back and profit adds 1,000 points per 1%. A liquidation ends the session."
+   ],
+   "prototip": "Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.",
+   "urun": "Live prices on the game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (LFA)",
+   "dengeler": [
+    "High leverage can burn a session in seconds."
+   ]
+  },
+  "lfa.items": {
+   "baslik": "LFA items",
+   "zincir": "both",
+   "nedir": "Items with powers that work only inside LFA.",
+   "nasil": [
+    "Five kinds: Focus Lens, Laser Diode, Keycap Sigil, Heat Sink and Steady Scope.",
+    "Each has a passive power, an active power and a secondary power.",
+    "Rarity multiplies the passive: common 1x, rare 1.25x, epic 1.5x, relic 2x. Each + makes the passive and secondary powers 4% stronger; the active doesn’t change.",
+    "Three slots. A new item goes into the first free slot.",
+    "Season and serial number are set when the item drops and carry into the NFT."
+   ],
+   "prototip": "In-game item kinds and values.",
+   "urun": "In-game items; converted to Metaplex Core NFTs with H2O when you want to sell or hold them in your wallet.",
+   "urunKarari": true,
+   "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)",
+   "dengeler": [
+    "An unconverted item can’t be sold."
+   ]
+  },
+  "lfa.powers": {
+   "baslik": "Active powers",
+   "zincir": "off-chain",
+   "nedir": "Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in reflex runs, Lock-on in focus sessions, Lucky Strike in both.",
+   "nasil": [
+    "Slow Glow (Focus Lens): for 6 seconds new targets burn twice as long.",
+    "Overcharge (Laser Diode): the next 8 hits add 2 to the combo.",
+    "Lucky Strike (Keycap Sigil): the next drop roll has double the chance. Works in focus sessions too.",
+    "Cool Head (Heat Sink): the next broken combo is saved.",
+    "Lock-on (Steady Scope): in a focus session, profitable closes add 2 to the combo for 30 seconds."
+   ],
+   "prototip": "Keys 1, 2 and 3, or the slot buttons.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
+  },
+  "lfa.reforge": {
+   "baslik": "Reforge",
+   "zincir": "off-chain",
+   "nedir": "Rerolls an item’s secondary power.",
+   "nasil": [
+    "Two rolls of the forge’s verifiable dice pick the power and how strong it is.",
+    "Costs 25 gold × the rarity multiplier (in-game).",
+    "The item never burns."
+   ],
+   "prototip": "The same dice as the forge.",
+   "urun": "Game server with the committed server seed.",
+   "urunKarari": true,
+   "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
+  },
+  "lfa.plus": {
+   "baslik": "+ levels",
+   "zincir": "off-chain",
+   "nedir": "Each + makes the passive and secondary powers 4% stronger.",
+   "nasil": [
+    "Up to +10. The chance falls from 90% at +0 to 22% at +9.",
+    "Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).",
+    "A failed attempt keeps the item as it was: nothing burns.",
+    "One roll of the forge’s verifiable dice."
+   ],
+   "prototip": "The same dice as the forge.",
+   "urun": "Game server with the committed server seed.",
+   "urunKarari": true,
+   "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
+  },
+  "lfa.board": {
+   "baslik": "LFA board",
+   "zincir": "both",
+   "nedir": "Today’s best LFA score.",
+   "nasil": [
+    "Your best reflex run or focus session of the day.",
+    "Resets at the daily cutoff.",
+    "Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
+    "Keyboards don’t change a reflex score; items do. A focus score rides your keyboard’s leverage."
+   ],
+   "prototip": "In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.",
+   "urun": "Game server; H2O from the H2O treasury program.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules (LFA)"
+  }
+ }
+}

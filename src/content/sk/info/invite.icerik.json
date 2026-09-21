@@ -1,0 +1,19 @@
+{
+ "grup": "invite",
+ "dil": "en",
+ "sayfalar": {
+  "invite.page": {
+   "baslik": "Invites",
+   "zincir": "off-chain",
+   "nedir": "Bring a friend; you both earn gold.",
+   "nasil": [
+    "The reward is born when the invited player actually starts playing, not when they sign up.",
+    "A bot that never plays earns nothing."
+   ],
+   "prototip": "In-game friends sign up after 6 seconds and start playing after 14; then you both get 100 gold (in-game amount).",
+   "urun": "Game server, off-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment"
+  }
+ }
+}

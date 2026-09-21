@@ -2,6 +2,46 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
 
+## 2026-09-21 · İçerik çıkarımı (C) — 191 bilgi sayfası tek kaynakta
+
+**`src/content/sk/info/*.icerik.json` — 34 grup · 191 sayfa · 1.334 dize**
+(prototipteki 21 dosyanın anahtar önekleriyle gruplandı; gruplanmamış 0).
+Çıkarıcı: `tools/sk-icerik/cikar.mjs` — prototipin **kendi kaynağını**
+koşturur, elle kopya yok. TR: `strings/tr.pending.json` — boş bir çeviri
+değil, **yazılmamış** bir çeviri; dosya bunu kendi içinde söylüyor.
+
+⚠ **Plan "192" diyordu; ölçüm 191.** Sayı rapordan değil kaynaktan geliyor.
+
+**Canlı dil süpürmesi uygulandı** (KARAR 2026-09-19; kurallar M0'ın
+`build/parts/livedata.js` dosyasından taşındı — sunucu M0'a bağımlı olamaz):
+SIMULATED/demo → in-game · para çipleri → VIRTUAL $ · veri kaynağı → IN-GAME ·
+**Play/Craft → Fun/Ranked**. 191 sayfanın **163'ü** süpürmeden etkilendi,
+kalıntı **0**.
+
+⚠ **İki satır süpürmeden sağ çıkmıştı ve ölçümle görüldü:** ikisi de fiyat
+gelmeyince "etiketli rastgele yürüyüşe geçilir" diyordu. 2.0'da uydurma yok:
+bağlantı yoksa **OFFLINE**. Kural M0'ın aynı hükmünü izleyecek biçimde
+eklendi. (İlk yazımda desen SÜPÜRÜLMÜŞ metne göre yazılmıştı ve hiç tutmadı;
+kurallar sırayla koşuyor, desen HAM metne bakmalı.)
+
+⚠ **`urun` satırları YENİDEN YAZILMADI, İŞARETLENDİ** (`urunKarari: true`,
+191/191). O satırlar ürünün ve zincirin ne yapacağını anlatıyor ("Spent KEYS
+go to the company's for-sale stock, not burned"); onları düzeltmek bir KARAR
+vermektir. M0'ın kendi süpürücüsü bu alana da dokunuyordu — burada bilerek
+dokunulmadı.
+
+**Nöbet: `tools/nobet/sk_icerik_guard.py` — dört yasa.** İ1 tazelik (katalog
+bugünkü prototiple aynı mı), İ2 canlı dil, İ3 ürün satırı dokunulmamış,
+İ4 TR `pending`. **Mutasyonla kanıtlı:** kataloğa "demo" sokulunca İ1+İ2
+kırmızı, `urunKarari` kaldırılınca İ3 kırmızı.
+
+⏸ **Arayüz metinleri (~2.500) bu turda ÇIKARILMADI — ölçüldü, sebebi yazılı:**
+prototipin 81 `.tsx` dosyasında **≈805 JSX metin düğümü** var ve bunlar
+bileşenlerin içine gömülü; mekanik çıkarım JSX ağacını yeniden yazmak
+demek. Metin, ekran ekran göçerken dil katmanına girer (M1-E) — bugün
+çıkarılsaydı iki kez yazılmış olurdu. Bilgi sayfaları yapılı veri olduğu
+için güvenle çıktı; arayüz metni değil.
+
 ## 2026-09-21 · Saf kurallar prototipten taşındı (A)
 
 **25 kural dosyası + `sk.config.ts`**, altı klasörde: `sk-cekirdek` (rng ·

@@ -1,0 +1,114 @@
+{
+ "grup": "agent",
+ "dil": "en",
+ "sayfalar": {
+  "agent.panel": {
+   "baslik": "SK·AI",
+   "zincir": "off-chain",
+   "nedir": "The AI inside your keyboard. Type or tap: it fills orders, answers, reads markets and runs the game.",
+   "nasil": [
+    "Orders: \"long sol 250\", \"short btc\", \"tp 210\", \"sl 180\", \"trail 1%\", \"close\". It fills the order form or arms CLOSE; you press the key.",
+    "Game: \"gold\", \"quests\", \"my position\", \"trial\", \"craft\" or \"play\" to switch modes, \"open forge\" or any other screen.",
+    "Market: \"brief sol\" reads the last hour; \"watch eth\" and \"alert sol above 100 then long\" keep an eye out for you, within your keyboard’s scope.",
+    "Real money: \"buy 10 H2O on Jupiter\" prepares an unsigned swap on a separate red screen; only your wallet can sign it.",
+    "It never opens, closes or signs anything on its own. The leaderboards stay a human race.",
+    "The panel starts open in Fun and closed in Ranked; open or close it any time."
+   ],
+   "prototip": "A scripted command parser stands in for the model. Market readings use Binance one-minute candles. Nothing is downloaded and nothing is sent.",
+   "urun": "Off-chain, on your device: a small open model runs in your browser with WebLLM (about 0.4 to 2 GB on first open). No server and no cloud; your messages go nowhere. Real swaps are prepared with Jupiter’s hosted Trading MCP.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social; Free version (AI agent in the browser)",
+   "dengeler": [
+    "On a browser without WebGPU, or on a weak device, the in-browser AI does not run.",
+    "A small model can be weak at market analysis; readings describe, they don’t promise."
+   ]
+  },
+  "agent.scope": {
+   "baslik": "AI scope by tier",
+   "zincir": "off-chain",
+   "nedir": "Every keyboard’s AI has the same quality. Higher tiers open more of it at once.",
+   "nasil": [
+    "Every tier: commands, answers, running the game, a brief market reading and real swaps through Jupiter.",
+    "Watched markets at once: Standard 1, Paragon 2, Ancient 3, Legendary and above every market (4 in this terminal).",
+    "Waiting conditions at once: Standard none, Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12.",
+    "Deep readings (momentum, volatility, levels, liquidation distance) from Ancient; a comparison with BTC from Ancient Legendary.",
+    "A trial keyboard brings its tier’s scope while it lasts."
+   ],
+   "prototip": "Every limit is an in-game number.",
+   "urun": "Off-chain: scope rules ship with the game client; the model is the same for everyone.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (scope grows with the tier, not quality)",
+   "dengeler": [
+    "A new player’s Standard AI trades and answers in full, but watches one market and waits on no conditions."
+   ]
+  },
+  "agent.reading": {
+   "baslik": "Market reading",
+   "zincir": "off-chain",
+   "nedir": "What the last hour of a market looks like, in a few lines.",
+   "nasil": [
+    "Brief, every tier: price, change over 1 hour and over 15 minutes, the hour’s range, and a lean: up, down or sideways.",
+    "Sideways when the hour moved less than 0.25% and EMA 20 and EMA 50 sit within 0.04% of each other.",
+    "Deep, from Ancient: EMA 20 against EMA 50 on one-minute closes, one-minute volatility (the standard deviation of the last 60 returns), the average true range of the last 14 minutes, the hour’s low and high as support and resistance, and the liquidation distance at your leverage (100 ÷ leverage − 0.2%).",
+    "A reading describes. It never recommends a trade and never opens one."
+   ],
+   "prototip": "Binance one-minute klines from data-api.binance.vision; if Binance doesn’t answer, the chart shows OFFLINE; nothing is invented.",
+   "urun": "Off-chain: computed in your browser from the live price feed.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (market advice)",
+   "dengeler": [
+    "An hour of one-minute candles says little about tomorrow."
+   ]
+  },
+  "agent.watch": {
+   "baslik": "Watched markets",
+   "zincir": "off-chain",
+   "nedir": "Markets the AI keeps an eye on while you do something else.",
+   "nasil": [
+    "It speaks up when a watched market moves fast within 5 minutes: BTC 0.4%, ETH 0.6%, SOL 0.8%, JUP 1.2% (in-game thresholds).",
+    "At most once every 5 minutes per market. On another screen a toast appears too.",
+    "How many markets it watches at once depends on your keyboard’s tier."
+   ],
+   "prototip": "Live Binance prices, checked every second.",
+   "urun": "Off-chain: runs in your browser on the live price feed; nothing leaves the device.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (watching more markets at higher tiers)"
+  },
+  "agent.conditions": {
+   "baslik": "Conditions",
+   "zincir": "off-chain",
+   "nedir": "A price the AI waits for: \"alert sol above 100\", optionally \"then long\".",
+   "nasil": [
+    "Above fires when the price is at or over the level; below when it is at or under.",
+    "With \"then long\" or \"then short\" it fills the order form with that market and side when the level is hit. It never opens the position.",
+    "Each condition fires once and is removed. \"alerts\" lists them; \"clear alerts\" removes them all.",
+    "Conditions at once by tier: Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12. Standard has none."
+   ],
+   "prototip": "Stored in this browser and checked every second against live prices.",
+   "urun": "Off-chain: waits in your browser while the game is open. Unlike a stop order on an exchange, nothing happens while the game is closed.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (setting a condition and waiting)",
+   "dengeler": [
+    "A condition is an alert, not an order: if you are away, nothing happens at the price."
+   ]
+  },
+  "agent.realtx": {
+   "baslik": "Real transaction",
+   "zincir": "on-chain",
+   "nedir": "A swap with real tokens from your own wallet, prepared by the AI and signed only by you.",
+   "nasil": [
+    "Say it with Jupiter in the sentence: \"buy 10 H2O on Jupiter\", \"sell 5 KEYS on Jupiter\", \"swap 0.5 SOL to KEYS on Jupiter\". Without it, the AI asks whether you mean the game.",
+    "The AI prepares the swap unsigned with Jupiter’s hosted Trading MCP (mcp.jup.ag). It holds no keys and cannot send it.",
+    "Every real transaction gets its own red screen, apart from game orders: what you pay, what you get, the minimum after 0.5% slippage, the route, the price impact and the network fee.",
+    "Hold the sign button for 1.2 seconds; then your wallet shows the transaction and you sign there."
+   ],
+   "prototip": "No chain and no real tokens. KEYS and H2O prices are in-game (IN-GAME), SOL and JUP are live, and nothing is sent after the in-game signature.",
+   "urun": "On-chain: a Jupiter swap signed by your wallet and confirmed on Solana, prepared through mcp.jup.ag. No separate MCP server is run.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (real transactions with official Jupiter tools)",
+   "dengeler": [
+    "A misunderstood command could spend real money. That is why the red screen and the hold exist."
+   ]
+  }
+ }
+}

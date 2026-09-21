@@ -1,0 +1,48 @@
+{
+ "grup": "streak",
+ "dil": "en",
+ "sayfalar": {
+  "streak.page": {
+   "baslik": "Daily Streak",
+   "zincir": "off-chain",
+   "nedir": "One streak across the whole game.",
+   "nasil": [
+    "Opening one position a day keeps it. Winning isn’t required.",
+    "The daily gold grows with the streak.",
+    "Milestones such as day 7, 30 and 100 add a streak cosmetic and a badge.",
+    "The same streak decides the council seats.",
+    "Days roll over at 00:00 UTC."
+   ],
+   "prototip": "Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.",
+   "urun": "Game server. gold is off-chain, so the streak touches neither KEYS emission nor the H2O treasury.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment"
+  },
+  "streak.gold": {
+   "baslik": "Daily streak gold",
+   "zincir": "off-chain",
+   "nedir": "gold paid the first time you open a position each day.",
+   "nasil": [
+    "Day 1: 10 gold, then 2 more each day, up to 60 gold a day (in-game amounts).",
+    "Breaking the streak starts again at day 1."
+   ],
+   "prototip": "In-game amounts; the design leaves them open.",
+   "urun": "Game server, off-chain; the amounts can always be tuned.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment"
+  },
+  "streak.milestones": {
+   "baslik": "Streak milestones",
+   "zincir": "both",
+   "nedir": "Cosmetics and badges you can only get by showing up.",
+   "nasil": [
+    "Milestones such as day 7, 30 and 100 each give a streak cosmetic and a badge.",
+    "They start as in-game items; you can turn them into NFTs for H2O."
+   ],
+   "prototip": "Days 7, 30 and 100 and the item names are in-game values.",
+   "urun": "Game server, then Core NFTs on request.",
+   "urunKarari": true,
+   "kararRef": "Design doc · NFTs, items and cosmetics"
+  }
+ }
+}

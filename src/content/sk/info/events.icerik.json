@@ -1,0 +1,39 @@
+{
+ "grup": "events",
+ "dil": "en",
+ "sayfalar": {
+  "events.page": {
+   "baslik": "Event markets",
+   "zincir": "off-chain",
+   "nedir": "Jupiter Predict’s sports, economics and crypto events inside the Arcade.",
+   "nasil": [
+    "Buy YES or NO with virtual dollars.",
+    "The price is the chance: a YES at 40¢ pays $1 if the event happens.",
+    "The market closes with the real result from Jupiter, not with a price.",
+    "In the design this comes in the update after the first release."
+   ],
+   "prototip": "Crypto events resolve with the Binance price at the close; sports and economics events are in-game events with in-game results.",
+   "urun": "Jupiter Predict (Prediction API).",
+   "urunKarari": true,
+   "kararRef": "Design doc · Event markets",
+   "dengeler": [
+    "A 5¢ YES that hits pays 20 times the stake.",
+    "The Prediction API is closed to US and South Korean IP addresses."
+   ]
+  },
+  "events.contract": {
+   "baslik": "YES and NO contracts",
+   "zincir": "off-chain",
+   "nedir": "A share that pays $1 if its side is right, and nothing if not.",
+   "nasil": [
+    "YES price + NO price = $1.",
+    "Shares = what you spend ÷ the price.",
+    "Your profit if right: shares × $1 − what you spent."
+   ],
+   "prototip": "Fills at the price on screen, shares rounded down to 0.01. Crypto lines price the chance from the live Binance price and the time left; in-game events drift toward a result drawn when they were listed.",
+   "urun": "Jupiter Predict order book.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Event markets"
+  }
+ }
+}

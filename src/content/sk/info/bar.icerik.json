@@ -1,0 +1,116 @@
+{
+ "grup": "bar",
+ "dil": "en",
+ "sayfalar": {
+  "bar.usd": {
+   "baslik": "Virtual dollars",
+   "zincir": "off-chain",
+   "nedir": "Your virtual balance, shared by Fun, Ranked, Arcade, LFA focus sessions and the manipulation mode. PvP Arena matches use their own equal $1,000.",
+   "nasil": [
+    "It accumulates. There is no daily reset.",
+    "If it reaches zero you refill it with gold, and modules can farm it too.",
+    "Idle virtual dollars earn no interest."
+   ],
+   "prototip": "Stored in this browser. Starter pack: $10,000 (in-game value). Refilling it with gold is not built yet.",
+   "urun": "Off-chain on the game server: balances change many times a second.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Leaderboards and rewards",
+   "dengeler": [
+    "The lesson of opportunity cost is missing from the game."
+   ]
+  },
+  "bar.gold": {
+   "baslik": "gold",
+   "zincir": "off-chain",
+   "nedir": "The universal fuel. Off-chain and not transferable.",
+   "nasil": [
+    "Fun battery: 1 gold per 1x of leverage. Ranked battery: 1 gold + 1 H2O per 1x.",
+    "Sources: the one-time starter pack, leaderboard rewards, quests, the Daily Streak, invites once the friend plays, forge milestones, LFA combo quality, session time (daily cap per account), events and purchases.",
+    "No daily login gold, because that is what feeds bot farms."
+   ],
+   "prototip": "In-game balance. Starter pack 300 gold; +50 or +25 for your first strike (in-game values).",
+   "urun": "Off-chain on the game server. Players don’t trade it, so a chain adds nothing.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Three currencies"
+  },
+  "bar.h2o": {
+   "baslik": "H2O · Water",
+   "zincir": "on-chain",
+   "nedir": "The water that cools the AI inside your keyboard. An SPL token on Solana with a fixed supply.",
+   "nasil": [
+    "Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.",
+    "Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.",
+    "Earned from Fun module leaderboards, purchases, the starter pack and the launch Rewards Hub campaign."
+   ],
+   "prototip": "In-game balance. Starter pack 40 H2O (in-game value). No token exists here.",
+   "urun": "On-chain SPL token with mint and freeze authority removed. The treasury program can be updated now and is locked once revenue arrives.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Three currencies",
+   "dengeler": [
+    "Until the lock, the treasury rules rest on the company’s word."
+   ]
+  },
+  "bar.trial": {
+   "baslik": "Trial keyboards",
+   "zincir": "off-chain",
+   "nedir": "Keyboards you borrow during your first 30 minutes.",
+   "nasil": [
+    "Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.",
+    "Valid only in Fun modules. Not NFTs; they can’t be traded or forged.",
+    "They don’t count in Ranked’s KEYS lanes, because the forge cost is the sybil defense.",
+    "At minute 30 they turn to embers and flow back to the forge: “Want them back? Forge them.”",
+    "Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too."
+   ],
+   "prototip": "Timer runs on the game clock in this browser; the presenter panel can speed it up.",
+   "urun": "Granted and expired by the game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · First release (trial keyboards)",
+   "dengeler": [
+    "A new player still enters Ranked with a Standard keyboard, at most 2x."
+   ]
+  },
+  "bar.streak": {
+   "baslik": "Daily Streak",
+   "zincir": "off-chain",
+   "nedir": "A streak across the whole game.",
+   "nasil": [
+    "Opening one position a day keeps it. Winning isn’t required.",
+    "Longer streaks earn more daily gold: 10 on day 1, +2 a day, up to 60 (in-game values). Days 7, 30 and 100 add a streak cosmetic and a badge.",
+    "The same streak decides the 21 council seats among Primal Ancient Legendary owners.",
+    "Days roll over at 00:00 UTC (in-game value)."
+   ],
+   "prototip": "Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.",
+   "urun": "Game server. gold is off-chain, so streak rewards don’t touch KEYS emission or the H2O treasury.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment"
+  },
+  "bar.wallet": {
+   "baslik": "Your wallet",
+   "zincir": "on-chain",
+   "nedir": "Your wallet, shown inside the game like a profile.",
+   "nasil": [
+    "KEYS, H2O and NFTs are read from the chain and shown here.",
+    "Daily rewards go straight to your wallet at the cutoff and appear within seconds, in Phantom too."
+   ],
+   "prototip": "In-game wallet. The address belongs to no one and nothing is signed on-chain.",
+   "urun": "Phantom, Jupiter Wallet and MetaMask through Jupiter Wallet Kit; Jupiter Mobile by QR; passkey smart wallet; Google, X or Apple social login.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social; Architecture"
+  },
+  "bar.standard": {
+   "baslik": "Your own keyboard",
+   "zincir": "off-chain",
+   "nedir": "Satoshi's Keyboard Standard +0: faded plastic, no light. Yours to keep.",
+   "nasil": [
+    "Standard runs from 1.0x to 2.0x in 10 + levels.",
+    "After +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.",
+    "Forge: gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success. Without a Boost Scroll the chance drops (here 90% for a Standard level and 50% for a transformation, in-game values); on failure the item never burns.",
+    "Forge your Quantum Reforge Master first: no keyboard goes above its Master’s level. Standard’s 10 levels cost no KEYS; every step from the Paragon transformation on does."
+   ],
+   "prototip": "In-game item in this browser.",
+   "urun": "Standard items stay in the game and can’t be sold. At the Paragon transformation the keyboard becomes a Metaplex Core NFT, minted with H2O.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Keyboard and forge"
+  }
+ }
+}

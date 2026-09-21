@@ -1,0 +1,61 @@
+{
+ "grup": "boards",
+ "dil": "en",
+ "sayfalar": {
+  "boards.periods": {
+   "baslik": "Daily, weekly, monthly, all time",
+   "zincir": "both",
+   "nedir": "Every board runs on four clocks.",
+   "nasil": [
+    "Daily resets every day at the cutoff.",
+    "Weekly and monthly build up until the period ends.",
+    "All time never resets: permanent reputation.",
+    "Weekly, monthly and season KEYS come on top of the daily 625 per lane, not out of it."
+   ],
+   "prototip": "Only trade PnL average and account % have weekly, monthly and all time tabs. Weekly 1,250 and monthly 2,500 KEYS per lane are in-game values, paid at scheduled cutoffs (Monday 00:00 UTC and the 1st); all time pays nothing.",
+   "urun": "Game server; the KEYS treasury program pays the weekly, monthly and season rewards.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Leaderboards and rewards"
+  },
+  "boards.unrewarded": {
+   "baslik": "Volume and win rate",
+   "zincir": "off-chain",
+   "nedir": "Tabs without rewards, kept clearly apart from the rewarded lanes.",
+   "nasil": [
+    "Volume: total size of Ranked trades closed since the last cutoff.",
+    "Win rate: share of those trades closed with a net profit; a single winning trade is 100%."
+   ],
+   "prototip": "In-game players; Ranked trades only.",
+   "urun": "Game server.",
+   "urunKarari": true,
+   "kararRef": "Design doc · AI agent and social (profile and PnL card)"
+  },
+  "boards.play": {
+   "baslik": "Fun leaderboards",
+   "zincir": "both",
+   "nedir": "Every Fun module has its own board.",
+   "nasil": [
+    "Rewards: H2O, gold and cosmetic and prestige NFTs such as badges, profile pictures and frames.",
+    "No KEYS: KEYS come only from Ranked’s cryptomarket.",
+    "Trial keyboards count here."
+   ],
+   "prototip": "Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.",
+   "urun": "Game server; H2O paid by the H2O treasury program.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules"
+  },
+  "boards.records": {
+   "baslik": "Records open after cutoff",
+   "zincir": "off-chain",
+   "nedir": "The signed trade records of reward winners open to everyone right after each cutoff.",
+   "nasil": [
+    "Anyone can recompute the ranking.",
+    "Cheating can be proven straight away, and the records become daily study material."
+   ],
+   "prototip": "Other winners’ records aren’t browsable yet; your own are signed and verifiable in the terminal and on your profile.",
+   "urun": "Signed records published after the cutoff.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (who decides the winners)"
+  }
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "grup": "quests",
+ "dil": "en",
+ "sayfalar": {
+  "quests.page": {
+   "baslik": "Quests",
+   "zincir": "off-chain",
+   "nedir": "The gold faucet, and a tutorial hidden in progress.",
+   "nasil": [
+    "Examples from the design: close your first 10 positions, three profitable days in a row, do your first forge.",
+    "Claim the gold when the bar fills."
+   ],
+   "prototip": "In-game gold amounts, 30 to 120 gold; three in-game quests join the design’s three: open a pack, close a Ranked trade, keep a 3-day streak.",
+   "urun": "Game server, off-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · First release"
+  }
+ }
+}

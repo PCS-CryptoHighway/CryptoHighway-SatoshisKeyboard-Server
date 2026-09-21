@@ -1,0 +1,21 @@
+{
+ "grup": "notify",
+ "dil": "en",
+ "sayfalar": {
+  "notify.page": {
+   "baslik": "Notifications",
+   "zincir": "off-chain",
+   "nedir": "Three moments only.",
+   "nasil": [
+    "When liquidation is getting close.",
+    "When the daily rewards land.",
+    "When you drop out of the top 100.",
+    "Web push, on mobile too."
+   ],
+   "prototip": "Shown in the bell whatever the switch says; the switch asks nothing of your browser. The liquidation warning comes once the price has covered three quarters of the way, for terminal positions only (in-game rule); the top-100 alert watches Ranked’s two individual lanes.",
+   "urun": "Web push from the game server, off-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Seasons, invites and the purchase moment"
+  }
+ }
+}

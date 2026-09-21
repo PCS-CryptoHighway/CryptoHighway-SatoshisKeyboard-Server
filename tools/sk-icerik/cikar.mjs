@@ -1,0 +1,257 @@
+/**
+ * SK İÇERİK ÇIKARICISI — 191 bilgi sayfası → tek kaynak EN katalog
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Prototipin bilgi sayfaları (`src/content/info/*.ts`) İngilizce ve KOD İÇİNE
+ * gömülü. 2.0'da metin tek kaynaktan gelir (plan arşivi G): sunucuda EN
+ * katalog, TR sonra. Bu betik o kataloğu prototipin KENDİ kaynağından üretir.
+ *
+ * Kullanım:
+ *   node tools/sk-icerik/cikar.mjs            # kataloğu yazar
+ *   node tools/sk-icerik/cikar.mjs --denetle  # yazmaz, farkı söyler (nöbet)
+ *
+ * ═══ CANLI DİL SÜPÜRMESİ ═════════════════════════════════════════════════
+ * KARAR (Reader 2026-09-19): SIMULATED ailesi bitti; oyun "live data ·
+ * virtual $" konuşur. Kurallar M0'ın `build/parts/livedata.js` dosyasında
+ * yaşıyor ve oradan BURAYA taşındı (M0 bir depo değil, araç klasörü; sunucu
+ * ona bağımlı olamaz). Süpürme: SIMULATED/demo → in-game · para çipleri →
+ * VIRTUAL $ · veri kaynağı → IN-GAME · Play/Craft → Fun/Ranked.
+ *
+ * ⚠ `connects.product` SÜPÜRÜLMEZ. O satırlar ürünün ve zincirin NE YAPACAĞINI
+ *   anlatıyor ("Spent KEYS go to the company's for-sale stock, not burned")
+ *   ve onları yeniden yazmak bir KARAR vermektir — benim değil. Bu yüzden
+ *   olduğu gibi taşınır ve `urunKarari: true` ile İŞARETLENİR. M0'ın kendi
+ *   süpürücüsü bu alana da dokunuyordu; burada bilerek dokunulmuyor.
+ *
+ * ⚠ TR ŞİMDİLİK YOK: `strings/tr.pending.json` boş bir iskelet olarak doğar
+ *   ve ne olduğunu kendi içinde yazar. "Çeviri yok" ile "çeviri boş" aynı
+ *   şekle sahip olmasın.
+ *
+ * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
+ */
+import { register } from 'node:module';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { homedir } from 'node:os';
+import { dirname, join, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const BURASI = dirname(fileURLToPath(import.meta.url));
+register('./ts-cozucu.mjs', import.meta.url);
+const SUNUCU_KOK = resolve(BURASI, '../..');
+const CIKTI = join(SUNUCU_KOK, 'src/content/sk');
+
+const ADAYLAR = [
+  resolve(SUNUCU_KOK, '../SatoshisKeyboardApp'),
+  resolve(SUNUCU_KOK, '../CryptoHighwayApp'),
+  join(homedir(), 'Desktop/sk-prototype'),
+];
+const KOK = ADAYLAR.find((k) => existsSync(join(k, 'src/content/info/index.ts')));
+if (!KOK) {
+  console.error('🔴 ÖLÇÜLEMEDİ: prototip içeriği bulunamadı:\n  ' + ADAYLAR.join('\n  '));
+  process.exit(2);
+}
+
+// ── Canlı dil kuralları (kaynak: M0/build/parts/livedata.js · FRAG) ───────
+const R = (re, to) => [new RegExp(re.source, re.flags.includes('g') ? re.flags : re.flags + 'g'), to];
+const KURALLAR = [
+  R(/LIVE · SIMULATED/, 'LIVE DATA · VIRTUAL $'),
+  R(/SIMULATED EVENT, SIMULATED RESULT/, 'PRACTICE EVENT · SETTLED IN-GAME'),
+  R(/SIMULATED EVENTS/, 'PRACTICE EVENTS · VIRTUAL $'),
+  R(/YOUR POSITIONS · SIMULATED MARKET/, 'YOUR POSITIONS · IN-GAME MARKET'),
+  R(/SIMULATED MARKET/, 'IN-GAME MARKET'),
+  R(/The simulated market →/, 'The in-game market →'),
+  R(/One shared simulated market/, 'One shared in-game market'),
+  R(/A demo match with a simulated result\./, 'A practice match, settled in-game.'),
+  R(/A demo central bank meeting with a simulated result\./, 'A practice central bank call, settled in-game.'),
+  R(/Demo rate decision: rates held\?/, 'Rate decision: rates held?'),
+  R(/Try it with a demo friend/, 'Try it with an in-game friend'),
+  R(/This demo wallet exists only in this browser\./, 'This wallet exists only in this browser.'),
+  R(/Demo parameters\./, 'In-game parameters.'),
+  R(/on the sim market/, 'on the in-game market'),
+  R(/Sim KEYS/, 'Virtual KEYS'),
+  R(/SIM RELIC COSMETIC/, 'VIRTUAL RELIC COSMETIC'),
+  R(/sim relic cosmetic/, 'virtual relic cosmetic'),
+  R(/\(sim\)/, '(in-game)'),
+  R(/YOUR LINK · SIMULATED/, 'YOUR LINK · IN-GAME'),
+  R(/\bsimulated candles, labeled SIM, if Binance doesn’t answer\./,
+    'if Binance doesn’t answer, the chart shows OFFLINE; nothing is invented.'),
+  R(/Nothing is simulated;/, 'Nothing is invented;'),
+  R(/aren’t simulated\b/, 'aren’t included here'),
+  R(/\bare simulated in your browser from the demo world seed/, 'are generated in-game from the world seed'),
+  R(/\bSimulated prices, labeled SIM\./, 'In-game prices, labeled IN-GAME.'),
+  R(/labeled simulations for/, 'labeled in-game prices for'),
+  R(/run on a labeled simulation/, 'run on a labeled in-game price'),
+  R(/or its simulation when the stream doesn’t answer/, 'or the in-game price when the stream doesn’t answer'),
+  R(/A SIM tag means Binance gave no price, so a labeled simulation took over\./,
+    'An IN-GAME tag means Binance gives no price for it, so an in-game price is used.'),
+  R(/then the labeled simulation; after both streams fail it retries in 30 seconds/,
+    'then OFFLINE; after both streams fail it retries in 10 seconds'),
+  R(/are always simulated: the prototype makes no Jupiter calls/,
+    'are always in-game prices: no Jupiter calls are made'),
+  R(/\(SIM\)/, '(IN-GAME)'),
+  R(/labeled SIM\b/, 'labeled IN-GAME'),
+  R(/While SIM shows,/, 'While IN-GAME shows,'),
+  R(/SIM history if Binance is unreachable\./, 'OFFLINE if Binance is unreachable; no history is invented.'),
+  R(/LIVE and SIM prices/, 'LIVE and IN-GAME prices'),
+  R(/DEMO DATA:/, 'IN-GAME DATA:'),
+  // ⚠ İKİ SATIR SÜPÜRMEDEN SAĞ ÇIKTI ve ölçümle görüldü (2026-09-21):
+  //   ikisi de OFFLINE kararının kendisini anlatıyor ("fiyat gelmezse
+  //   uydurulmuş bir yürüyüşe geçilir"). 2.0'da uydurma yok: bağlantı yoksa
+  //   OFFLINE yazar. Kural M0'ın aynı hükmünü izler; metin ona göre.
+  R(/^SIM: with no price within 8 seconds, or 15 seconds of silence, a labeled random walk takes over from the last price \(±0\.03% every 250 ms\)\.$/,
+    'OFFLINE: with no price within 8 seconds, or 15 seconds of silence, the badge shows OFFLINE. Nothing is invented; live data is retried every 10 seconds.'),
+  //   ⚠ Desen HAM metne bakar ("a simulated walk"), süpürülmüş hâline değil:
+  //     kurallar sırayla koşuyor ve `demo/simulated` kuralları AŞAĞIDA.
+  //     İlk yazımda süpürülmüş hâle göre yazılmıştı ve hiç tutmadı.
+  R(/switches to a simulated walk \(badge shows SIM\)\. Once both streams fail, live data is retried every 30 s\./,
+    'switches to OFFLINE (nothing is invented). Once both streams fail, live data is retried every 10 s.'),
+  R(/\bsim gold\b/, 'virtual gold'),
+  R(/\bA sim price\b/, 'An in-game price'),
+  R(/\bsim price\b/, 'in-game price'),
+  R(/\bSim (H2O|PARAGON|PAL|KEYS|RELIC|gold)\b/, 'Virtual $1'),
+  R(/\bSim\b/, 'Virtual'),
+  // Mod adları: prototip Play/Craft, oyun Fun/Ranked (KARAR v19).
+  // ⚠ Yalnız BÜYÜK HARFLE başlayan ad biçimleri; fiiller ("play a round") kalır.
+  R(/\bPlay or Craft\b/, 'Fun or Ranked'),
+  R(/\bPlay and Craft\b/, 'Fun and Ranked'),
+  R(/\bPLAY\b/, 'FUN'),
+  R(/\bCRAFT\b/, 'RANKED'),
+  R(/\bPlay\b/, 'Fun'),
+  R(/\bCraft\b/, 'Ranked'),
+  R(/\bSimulated\b/, 'In-game'),
+  R(/\bsimulated\b/, 'in-game'),
+  R(/\bsimulations\b/, 'in-game prices'),
+  R(/\bsimulation\b/, 'in-game price'),
+  R(/\bA demo\b/, 'An in-game'),
+  R(/\ba demo\b/, 'an in-game'),
+  R(/\bDemo\b/, 'In-game'),
+  R(/\bdemo\b/, 'in-game'),
+  R(/\bsim market\b/, 'in-game market'),
+  R(/\bsim copy\b/, 'virtual copy'),
+  R(/\bsim KEYS\b/, 'virtual KEYS'),
+  R(/\bsim key\b/, 'virtual key'),
+];
+
+export function supur(s) {
+  let out = s;
+  for (const [re, to] of KURALLAR) out = out.replace(re, to);
+  return out;
+}
+
+/** Süpürme SONRASI hâlâ eski dili taşıyan satırlar (nöbetin ölçtüğü şey). */
+export const ESKI_DIL = /\b(simulated|simulation|SIMULATED|SIM\b|demo|Demo|DEMO)\b/;
+
+// Hangi sayfa hangi dosyadan geldi: prototipin kendi gruplaması korunur.
+// ⚠ LİSTE ÖLÇÜLDÜ, TAHMİN EDİLMEDİ: ilk yazımda 21 ad vardı ve 191 sayfanın
+//   70'i "genel"e düştü — yani üçte biri gruplanmamıştı. Anahtarların gerçek
+//   önekleri sayıldı ve liste ona göre büyüdü. Yeni bir önek çıkarsa yine
+//   "genel"e düşer ve sayısı raporda görünür; sessizce kaybolmaz.
+const GRUPLAR = [
+  'landing', 'strike', 'wallet', 'bar', 'arcade', 'terminal', 'forge', 'packs',
+  'inventory', 'craft', 'boards', 'account', 'legend', 'community', 'social',
+  'growth', 'manipulation', 'merge-fall', 'lfa', 'arena', 'agent',
+  'council', 'events', 'gift', 'hall', 'invite', 'launch', 'manip', 'mf',
+  'notify', 'perps', 'profile', 'quests', 'streak', 'token', 'transparency',
+  'trial', 'vote', 'week',
+];
+
+async function main() {
+  const denetle = process.argv.includes('--denetle');
+  const mod = await import(pathToFileURL(join(KOK, 'src/content/info/index.ts')).href);
+  const INFO = mod.INFO;
+  const anahtarlar = Object.keys(INFO);
+  if (anahtarlar.length < 150) {
+    console.error(`🔴 ÖLÇÜLEMEDİ: yalnız ${anahtarlar.length} bilgi sayfası okundu`);
+    process.exit(2);
+  }
+
+  // Grup ataması: anahtarın önekinden ve kaynak dosyadan.
+  const grupOf = (k) => {
+    const on = k.split('.')[0];
+    return GRUPLAR.includes(on) ? on : 'genel';
+  };
+
+  const katalog = {};
+  let urunSatiri = 0;
+  let supurulen = 0;
+  for (const k of anahtarlar) {
+    const e = INFO[k];
+    const grup = grupOf(k);
+    katalog[grup] ??= {};
+    const once = JSON.stringify([e.title, e.what, e.how, e.tradeoffs ?? [], e.connects.prototype]);
+    const kayit = {
+      baslik: supur(e.title),
+      zincir: e.chain,
+      nedir: supur(e.what),
+      nasil: e.how.map(supur),
+      prototip: supur(e.connects.prototype),
+      // ⚠ SÜPÜRÜLMEDİ — ürün/zincir kararı (dosya başlığı).
+      urun: e.connects.product,
+      urunKarari: true,
+      kararRef: e.decisionRef,
+    };
+    if (e.tradeoffs?.length) kayit.dengeler = e.tradeoffs.map(supur);
+    const sonra = JSON.stringify([kayit.baslik, kayit.nedir, kayit.nasil, kayit.dengeler ?? [], kayit.prototip]);
+    if (once !== sonra) supurulen++;
+    urunSatiri++;
+    katalog[grup][k] = kayit;
+  }
+
+  const ozet = {
+    uretim: 'tools/sk-icerik/cikar.mjs',
+    kaynak: KOK.replace(homedir(), '~'),
+    sayfa: anahtarlar.length,
+    grup: Object.keys(katalog).length,
+    supurulenSayfa: supurulen,
+    gruplanmamis: Object.keys(katalog.genel ?? {}).length,
+    urunSatiri,
+    dil: 'en',
+    tr: 'pending',
+  };
+
+  if (denetle) {
+    // Nöbet kipi: diskteki katalog bugünkü çıkarımla aynı mı?
+    let fark = 0;
+    for (const [grup, kayitlar] of Object.entries(katalog)) {
+      const yol = join(CIKTI, 'info', `${grup}.icerik.json`);
+      if (!existsSync(yol)) { console.error(`  ✕ eksik: info/${grup}.icerik.json`); fark++; continue; }
+      const diskte = JSON.parse(readFileSync(yol, 'utf8'));
+      if (JSON.stringify(diskte.sayfalar) !== JSON.stringify(kayitlar)) {
+        console.error(`  ✕ bayat: info/${grup}.icerik.json`);
+        fark++;
+      }
+    }
+    process.stdout.write(JSON.stringify({ ...ozet, fark }));
+    process.exit(fark === 0 ? 0 : 1);
+  }
+
+  mkdirSync(join(CIKTI, 'info'), { recursive: true });
+  mkdirSync(join(CIKTI, 'strings'), { recursive: true });
+  for (const [grup, kayitlar] of Object.entries(katalog)) {
+    writeFileSync(
+      join(CIKTI, 'info', `${grup}.icerik.json`),
+      JSON.stringify({ grup, dil: 'en', sayfalar: kayitlar }, null, 1) + '\n',
+    );
+  }
+  writeFileSync(join(CIKTI, 'info', 'index.json'), JSON.stringify(ozet, null, 1) + '\n');
+
+  // TR: boş değil, BEKLEYEN. Ne olduğu dosyanın içinde yazıyor.
+  writeFileSync(
+    join(CIKTI, 'strings', 'tr.pending.json'),
+    JSON.stringify({
+      dil: 'tr',
+      durum: 'pending',
+      not: 'TR metni henüz yazılmadı. Bu dosya BOŞ bir çeviri değil, YAZILMAMIŞ bir çeviridir; ' +
+        'sunucu TR isteyince EN döner ve bunu söyler. Çeviri turu plan arşivi G (W2) altında.',
+      sayfa: anahtarlar.length,
+      ceviri: {},
+    }, null, 1) + '\n',
+  );
+
+  console.log(JSON.stringify(ozet, null, 1));
+}
+
+main().catch((e) => {
+  console.error('🔴 ÖLÇÜLEMEDİ:', e.message);
+  process.exit(2);
+});

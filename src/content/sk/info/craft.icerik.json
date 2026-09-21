@@ -1,0 +1,144 @@
+{
+ "grup": "craft",
+ "dil": "en",
+ "sayfalar": {
+  "craft.mode": {
+   "baslik": "Fun or Ranked",
+   "zincir": "both",
+   "nedir": "The same gameplay in two modes. The difference is cost, reward and audience.",
+   "nasil": [
+    "Fun: 1 gold per 1x of leverage. Rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.",
+    "Ranked: 1 gold + 1 H2O per 1x. The reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.",
+    "Moving into Ranked darkens the screen, simplifies the interface and cuts the social noise."
+   ],
+   "prototip": "In-game balances; the virtual $ balance is shared by both modes.",
+   "urun": "Game server; Craft batteries are an on-chain H2O transaction.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules"
+  },
+  "craft.battery": {
+   "baslik": "Ranked battery",
+   "zincir": "both",
+   "nedir": "One Ranked battery opens one Ranked position.",
+   "nasil": [
+    "Cost: leverage × 1 gold + leverage × 1 H2O.",
+    "Each Ranked battery also pays the network fee in H2O, on its own line; that H2O goes to the company.",
+    "The H2O goes back to the treasury in one on-chain transaction; opening the position afterwards is instant.",
+    "Fun batteries and Ranked batteries are kept apart."
+   ],
+   "prototip": "In-game balances.",
+   "urun": "Treasury program receives the H2O on-chain.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Battery"
+  },
+  "craft.fee": {
+   "baslik": "Network fee in H2O",
+   "zincir": "both",
+   "nedir": "You never need SOL. The company pays the Solana fee through Kora and takes the same value from the transaction’s own currency.",
+   "nasil": [
+    "Ranked battery and gift H2O: the fee comes out in H2O.",
+    "Forge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only forge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.",
+    "The amount is the live price plus a small margin. Each confirmation screen shows it on its own line."
+   ],
+   "prototip": "0.000015 SOL at the live SOL price ($150 if there is none), charged in H2O at an in-game $0.10 plus 5%, rounded up to 0.01 H2O.",
+   "urun": "Kora fee payer; KEYS and H2O prices from Jupiter. The fee and its deduction settle in the same on-chain transaction.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Architecture (network fee)",
+   "dengeler": [
+    "H2O taken as fees goes to the company, not the treasury, and selling it for SOL adds sell pressure."
+   ]
+  },
+  "craft.trial": {
+   "baslik": "Trial keyboards stay in Fun",
+   "zincir": "off-chain",
+   "nedir": "Trial keyboards can’t open Ranked positions and don’t count in the KEYS lanes.",
+   "nasil": [
+    "The forge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.",
+    "Thousands of fake accounts would mean thousands of forges."
+   ],
+   "prototip": "Blocked in the order panel.",
+   "urun": "Game server rule.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Keyboard and forge; First release"
+  },
+  "craft.lanes": {
+   "baslik": "Ranked KEYS lanes",
+   "zincir": "both",
+   "nedir": "Three daily KEYS lanes, 625 KEYS each: the two individual lanes pay their top 100 players, the team lane pays the top 100 teams.",
+   "nasil": [
+    "Trade PnL average: the average percent of your Ranked trades.",
+    "Account %: net PnL of the day’s closed Ranked trades ÷ your virtual balance at the last cutoff.",
+    "Team: the average of your team’s best five members at the end of the day.",
+    "Reward = 625 ÷ (5.187 × rank), where 5.187 = 1 + 1/2 + … + 1/100: #1 ~120.5, #10 ~12.05, #100 ~1.2 KEYS.",
+    "No minimum trade count. Only Ranked cryptomarket trades count; Arcade, manipulation mode and events don’t."
+   ],
+   "prototip": "1,500 in-game players computed in a Web Worker. Closed trades count.",
+   "urun": "Game server computes the winners; the KEYS treasury program pays what the code allows.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Leaderboards and rewards; KEYS distribution",
+   "dengeler": [
+    "One lucky high-leverage position can take the day and its KEYS."
+   ]
+  },
+  "craft.team": {
+   "baslik": "Team lane",
+   "zincir": "both",
+   "nedir": "The team’s score is the average of its best five members, chosen at the end of the day.",
+   "nasil": [
+    "The team’s KEYS are split among those five by contribution.",
+    "A member with a negative contribution gets nothing."
+   ],
+   "prototip": "You are placed in one of 180 in-game teams; members are in-game players. A member’s performance is their Ranked account % for the day (prototype assumption). Fewer than five active members count the rest as zero, and if none of the five is positive, the team’s KEYS aren’t paid.",
+   "urun": "Game server computes the teams; the KEYS treasury program pays.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Leaderboards and rewards",
+   "dengeler": [
+    "Because the five are chosen after the day ends, crowded teams can count the day’s luckiest players and win more often."
+   ]
+  },
+  "craft.ghost": {
+   "baslik": "The rival just above you",
+   "zincir": "off-chain",
+   "nedir": "The player one rank above you, shown as a ghost.",
+   "nasil": [
+    "The gap tells you what it takes to pass them.",
+    "A pulse beats when the gap gets thin. Effects never change the rules."
+   ],
+   "prototip": "In-game players.",
+   "urun": "Live leaderboard.",
+   "urunKarari": true,
+   "kararRef": "Presentation prototype · Craft has no noise, only tension"
+  },
+  "craft.privacy": {
+   "baslik": "Ranked privacy",
+   "zincir": "off-chain",
+   "nedir": "You can hide your live positions and turn off copying.",
+   "nasil": [
+    "Privacy only lasts while a position is open.",
+    "Reward winners’ signed trade records open to everyone right after each cutoff.",
+    "Your profile shows closed trades only."
+   ],
+   "prototip": "Both switches start off and are saved in this browser. Only in-game players are around, so nothing reads them yet.",
+   "urun": "Game server visibility rules.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Modes and modules; Leaderboards"
+  },
+  "craft.cutoff": {
+   "baslik": "Cutoff",
+   "zincir": "both",
+   "nedir": "Every 24 hours the boards freeze and rewards go out; this prototype cuts off at 00:00 UTC (in-game value).",
+   "nasil": [
+    "Rewards follow the rank at the cutoff. KEYS and H2O land in the winner’s wallet within seconds (Solana confirms in 400 ms to a few seconds); gold is credited in the game.",
+    "Weekly and monthly rewards are paid at their cutoffs; season KEYS wait 7 days for disputes.",
+    "The first KEYS reward opens a token account; its ~0.002 SOL rent comes out of that reward."
+   ],
+   "prototip": "In-game transfers; the presenter can run a cutoff now. Weekly boards pay at Monday 00:00 UTC and monthly boards on the 1st, only at scheduled cutoffs; season KEYS aren’t paid here; the rent never takes more than the reward.",
+   "urun": "Server signs the winner list; the treasury program sends the transfers.",
+   "urunKarari": true,
+   "kararRef": "Design doc · Free version (rewards straight to wallets)",
+   "dengeler": [
+    "Hundreds of transfers a day. The rent can eat most of a symbolic reward at the bottom ranks."
+   ]
+  }
+ }
+}
