@@ -1,0 +1,16 @@
+{
+ "grup": "quests",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "quests.page": {
+   "baslik": "Görevler",
+   "nedir": "Gold musluğu ve ilerlemenin içine gizlenmiş bir öğretici.",
+   "nasil": [
+    "Tasarımdan örnekler: ilk 10 pozisyonunu kapat, üst üste üç kârlı gün, ilk forge'unu yap.",
+    "Çubuk dolunca gold'u al."
+   ],
+   "prototip": "Oyun içi gold miktarları, 30 ile 120 gold arası; tasarımın üç görevine üç oyun içi görev katılır: bir paket aç, bir Ranked işlemi kapat, 3 günlük seri tut."
+  }
+ }
+}

@@ -1,0 +1,4 @@
+# SK TR SIĞMA MANDALI — TR/EN uzunluk oranı 1,30'u aşan dize sayısı.
+# Yalnız DÜŞER. Metin sığma sözleşmesi (hüküm 39) ekranda kırılmadan
+# önce burada görünür.
+6

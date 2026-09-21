@@ -2,6 +2,28 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
 
+## 2026-09-21 · TR katalog taslağı (E) — sürüyor
+
+`src/content/sk/info-tr/*.icerik.tr.json`, **durum `pending`**. Bugün
+**39/191 sayfa · 249 dize** çevrildi (kapsam %20,4); kalanı aynı biçimde
+sürüyor. Çeviri EN'in İSKELETİNİ taşır: aynı alanlar, aynı dizi uzunlukları.
+
+**Nöbet: `tools/nobet/sk_tr_parite_guard.py` — dört yasa.** P1 iskelet
+(alan ve dizi uzunluğu birebir, boş dize yok), P2 **özel ad** (Reader'ın
+listesi: `Satoshi's Keyboard` · KEYS · H2O · Gold · LFK/LFA · FUN/RANKED ·
+Arcade · Merge Fall · BTC Fall · MineRift · kademe adları · ticker'lar —
+EN'de geçiyorsa TR'de de aynen geçmeli), P3 **sığma** (TR/EN uzunluk oranı
+1,30'u aşan dizeler listelenir ve sayısı mandallı), P4 kapsam sayacı.
+
+⚠ **P2 ilk koşuda iki yanlış alarm verdi ve sebebi ölçüldü:** EN katalog
+tipografik kesme (`’`) kullanıyor, çeviri düz kesme (`'`) yazmıştı. İkisi
+aynı addır; nöbet artık glifi normalleştiriyor (glif tutarlılığı ayrı bir
+tipografi işidir, bu kapının işi değil). Çevirideki iki dize de kaynakla
+aynı glife çevrildi.
+
+⏸ **`urun` satırları çevrilmedi** — onlar karar bekliyor (yukarıdaki KARAR),
+çeviri değil.
+
 ## 2026-09-21 · KARAR (Reader) — kurgusal piyasa yapıcı YOK
 
 Plan arşivinin C bölümündeki **"Simüle piyasa yapıcılar kalır"** satırı

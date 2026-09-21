@@ -1,0 +1,67 @@
+{
+ "grup": "inventory",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "inventory.serial": {
+   "baslik": "Sezon ve seri numarası",
+   "nedir": "“Sezon 1, No. 7”: eşya ilk düştüğünde verilir ve NFT'sine taşınır.",
+   "nasil": [
+    "Erken ve küçük numaralar prim taşır.",
+    "Eşya el değiştirdiğinde numara hiç değişmez."
+   ],
+   "prototip": "Bu tarayıcıda oyun içi numaralandırma."
+  },
+  "inventory.history": {
+   "baslik": "Eşya geçmişi",
+   "nedir": "Kazanılan sezonlar, en iyi sıra ve toplam pozisyon, eşya satıldığında yeni sahibine geçer.",
+   "nasil": [
+    "StatTrak dersi: prim, sayacın büyük bir sayı göstermesinden değil, VAR OLMASINDAN gelir.",
+    "Şişirilebilen istatistikler fiyatı zar zor oynatır; “Sezon 3'ü kazandı” gibi yığılamayan, doğrulanabilir başarılar oynatır.",
+    "Kayıt o başarıları öne koyar."
+   ],
+   "prototip": "Pozisyonlar, bu klavyeyle açılan her pozisyonu sayar. En iyi sıra ve kazanılan sezonlar henüz izlenmiyor."
+  },
+  "inventory.weight": {
+   "baslik": "Yönetişim ağırlığı",
+   "nedir": "Bir klavyenin oy ağırlığı, forge'una harcanan KEYS'e eşittir.",
+   "nasil": [
+    "Kademeyle birlikte üssel büyür; forge etmek için bir sebep daha.",
+    "Bir oy için kilitlenen KEYS bire bir eklenir ve oy bitince geri gelir."
+   ],
+   "prototip": "Oyun içi forge harcamasından sayılır, başarısız vuruşlar dâhil. Oylama yalnız klavyeleri sayar; Master'ın KEYS'i sayılmaz (oyun içi varsayım)."
+  },
+  "inventory.nft": {
+   "baslik": "Oyun içi eşya mı, Core NFT mi",
+   "nedir": "Eşyalar oyunda doğar. Bazıları Metaplex Core NFT'sine dönüşür.",
+   "nasil": [
+    "Klavyeler ve Master'lar Paragon dönüşümlerinde çevrilir.",
+    "Kozmetikler, rozetler, çerçeveler, profil resimleri, scroll'lar, sezon NFT'leri ve LFA eşyaları istediğin zaman, H2O ödeyerek çevrilir.",
+    "Standard ve çevrilmemiş eşyalar cüzdanında görünmez, bir piyasada satılamaz ve teminat olamaz."
+   ],
+   "prototip": "H2O bedeli: canlı SOL fiyatından 0,003 SOL, oyun içi 0,10 $'lık H2O fiyatıyla çevrilir, üstüne %5 eklenir ve 0,1 H2O'ya yukarı yuvarlanır. Mint adresi yerelde üretilir.",
+   "dengeler": [
+    "Ucuz bir rozeti çevirmek, göründüğü değerden pahalıya gelebilir."
+   ]
+  },
+  "inventory.slots": {
+   "baslik": "Ekipman yuvaları",
+   "nedir": "Sistem istediğin kadar yuvayı destekler; yalnız dolu olanlar gösterilir.",
+   "nasil": [
+    "Kilitli, boş bir yuva eksik bir şey gibi okunur; o yüzden çizilmez.",
+    "Waterblock ilk ekipman parçasıdır ve ilk içerik güncellemesiyle gelir."
+   ],
+   "prototip": "Klavyeler ve Master gösterilir; boş hiçbir şey çizilmez."
+  },
+  "inventory.cosmetics": {
+   "baslik": "Kozmetikler",
+   "nedir": "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.",
+   "nasil": [
+    "Fun modül tablolarından, paketlerden, KEYS'ten, kozmetik oylamasından ve Günlük Seri kilometre taşlarından gelir.",
+    "Sezon şampiyonu bir sonraki sezon için bir kozmetik tasarlar; kozmetik onun adını taşır.",
+    "Kozmetikler rekabet gücü vermez."
+   ],
+   "prototip": "Dört nadirlikte 20 paket kozmetiği (Common, Rare, Epic, Relic) ve 6 Günlük Seri kozmetiği. Burada paketlerden, hediye paketten, Günlük Seri kilometre taşlarından, Merge Fall'dan ve battle royale derecelerinden gelirler; tablo kesimleri henüz kozmetik vermiyor."
+  }
+ }
+}

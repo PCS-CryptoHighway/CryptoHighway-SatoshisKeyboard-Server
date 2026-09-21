@@ -1,0 +1,33 @@
+{
+ "grup": "gift",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "gift.page": {
+   "baslik": "H2O hediye et",
+   "nedir": "Henüz cüzdanı olmayan bir arkadaşına H2O gönder.",
+   "nasil": [
+    "Kendi cüzdanından Jupiter Send ile, bağlantı ya da QR kodu olarak.",
+    "Arkadaşın Jupiter Mobile'da talep eder, cüzdanı orada oluşur ve oyuna onunla girer. Oynamaya başlayınca davet gold'u yine gelir.",
+    "Kimse talep etmezse süresi dolunca sana döner. Ağ ücreti dışında ücret yok, o da H2O'dan alınır."
+   ],
+   "prototip": "Oyun içi bir bağlantı ve QR; hiçbir şey gönderilmez, süre de oyun içi 72 saattir.",
+   "dengeler": [
+    "Talep etmek yalnız Jupiter Mobile'da çalışır."
+   ]
+  },
+  "gift.code": {
+   "baslik": "Kod anahtardır",
+   "nedir": "Davet kodunu kim tutuyorsa H2O'yu o tutar.",
+   "nasil": [
+    "Kod bir özel anahtar gibi çalışır.",
+    "Başkasının eline geçerse H2O gitmiştir.",
+    "Talep edilene kadar geri alabilirsin."
+   ],
+   "prototip": "Oyun içi bir kod.",
+   "dengeler": [
+    "Sızan bir kod, talep edildikten sonra geri alınamaz."
+   ]
+  }
+ }
+}

@@ -1,0 +1,40 @@
+{
+ "grup": "council",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "council.page": {
+   "baslik": "Tasarım konseyi",
+   "nedir": "Efsanedeki 21 gibi, 21 koltuklu bir danışma konseyi.",
+   "nasil": [
+    "Yeni bir şey çıkmadan önce konseye danışılır ve üyeleri tasarım aşamasındaki sürümleri dener.",
+    "Denemek tasarım sürecinin parçasıdır, erken erişim değil: üyeler yayımlanan içeriği herkesle aynı anda oynar."
+   ],
+   "prototip": "Oyun içi üyeler ve oyun içi seriler.",
+   "dengeler": [
+    "Üyeler de yarışan oyunculardır; bir diskalifiyeyi onaylamak bir rakibi yargılamak anlamına gelebilir."
+   ]
+  },
+  "council.seats": {
+   "baslik": "Kim oturur",
+   "nedir": "Koltuklar, en uzun kesintisiz Günlük Seri'ye sahip Primal Ancient Legendary sahiplerine gider.",
+   "nasil": [
+    "21 koltuk sabittir.",
+    "Serini bozarsan koltuğu anında kaybedersin.",
+    "Koltuk, sırada en uzun seriye sahip Primal Ancient Legendary sahibine geçer; böylece konsey hep doludur.",
+    "Bir Primal Ancient Legendary satın alınabilir ama bir seri satın alınamaz; bu yüzden koltuk tek başına satın alınamaz."
+   ],
+   "prototip": "Serileri sabit oyun içi günlerde bozulan 47 tohumlu Primal Ancient Legendary sahibi; senin koltuğun kendi Günlük Seri'ni kullanır."
+  },
+  "council.power": {
+   "baslik": "Konsey ne yapabilir",
+   "nedir": "Danışmanlık. Son söz şirkette kalır.",
+   "nasil": [
+    "Tek bağlayıcı yetkisi: şirketin önerdiği diskalifiye notlarını onaylamak.",
+    "Kapsamı: yeni modlar ve modüller, görseller ve ses, AI ajanının davranışı, sezon temaları ve olaylar.",
+    "Kapsamı dışında: ekonomi, yeni eşyalar ve kademeler, Ranked piyasa kümesi, yeni oyuncu deneyimi."
+   ],
+   "prototip": "Oyun içi danışmalar."
+  }
+ }
+}

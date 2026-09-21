@@ -1,0 +1,37 @@
+{
+ "grup": "streak",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "streak.page": {
+   "baslik": "Günlük Seri",
+   "nedir": "Oyunun tamamında tek bir seri.",
+   "nasil": [
+    "Günde bir pozisyon açmak seriyi sürdürür. Kazanmak gerekmez.",
+    "Günlük gold seriyle birlikte büyür.",
+    "7, 30 ve 100. gün gibi kilometre taşları bir seri kozmetiği ve bir rozet ekler.",
+    "Konsey koltuklarını da aynı seri belirler.",
+    "Günler 00:00 UTC'de döner."
+   ],
+   "prototip": "Bu tarayıcıda saklanır. Bir terminal pozisyonu, bir Arcade girişi, bir manipülasyon pozisyonu, bir LFA odak seansı, bir düello ya da bir royale koltuğu; hepsi seriyi sürdürür."
+  },
+  "streak.gold": {
+   "baslik": "Günlük seri gold'u",
+   "nedir": "Her gün ilk pozisyonunu açtığında ödenen gold.",
+   "nasil": [
+    "1. gün: 10 gold, sonra her gün 2 fazla, günde 60 gold'a kadar (oyun içi miktarlar).",
+    "Seriyi bozmak yeniden 1. günden başlatır."
+   ],
+   "prototip": "Oyun içi miktarlar; tasarım bunları açık bırakıyor."
+  },
+  "streak.milestones": {
+   "baslik": "Seri kilometre taşları",
+   "nedir": "Yalnızca gelmeye devam ederek alabileceğin kozmetikler ve rozetler.",
+   "nasil": [
+    "7, 30 ve 100. gün gibi kilometre taşlarının her biri bir seri kozmetiği ve bir rozet verir.",
+    "Oyun içi eşya olarak doğarlar; H2O ile NFT'ye çevirebilirsin."
+   ],
+   "prototip": "7, 30 ve 100. günler ile eşya adları oyun içi değerlerdir."
+  }
+ }
+}

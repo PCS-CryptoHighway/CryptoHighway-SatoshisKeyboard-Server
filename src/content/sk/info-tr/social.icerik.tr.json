@@ -1,0 +1,32 @@
+{
+ "grup": "social",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "social.chat": {
+   "baslik": "Fun sohbeti",
+   "nedir": "Fun'daki herkese açık tek oda, emoji tepkileriyle.",
+   "nasil": [
+    "Mesajlar en çok 140 karakter, en sık 2 saniyede bir.",
+    "🔥 🚀 😂 💀 👀 🫡 ile tepki ver; geri almak için tepkine yeniden dokun.",
+    "Satoshi’s Keyboard'un sahibi unvanını sohbette taşır.",
+    "Ranked'de sohbet yok."
+   ],
+   "prototip": "Oyun içi oyuncular canlı piyasadan, modüllerden ve senin işlemlerinden konuşur. Mesajların bu tarayıcıda kalır."
+  },
+  "social.board": {
+   "baslik": "Pozisyonlar, takip ve kopyalama",
+   "nedir": "Canlı tablo herkesin şu an ne tuttuğunu gösterir. Oyuncuları takip et, taraflarını kopyala.",
+   "nasil": [
+    "Bir satıra dokun: piyasa, yön, kaldıraç, giriş, ne kadar süredir açık ve PnL'i.",
+    "Takip, oyuncuyu tablonun altına iğneler (en çok 20 oyuncu) ve yeni bir pozisyon açtığında AI sana söyler.",
+    "Kopyala, emir formunu onun piyasası ve yönüyle doldurur. Kaldıracını klavyen belirler; marjı sen seçer, tuşa sen basarsın.",
+    "Ranked oyuncuları canlı pozisyonlarını gizleyebilir ve kopyalamayı kapatabilir."
+   ],
+   "prototip": "Oyun içi oyuncular bir pozisyonu en çok 12 dakika tutar; girişi onu ilk gördüğün anda sabitlenir.",
+   "dengeler": [
+    "Kopyalamak başkasının girişinin peşinden koşmaktır ve onun kaldıracı nadiren seninkidir."
+   ]
+  }
+ }
+}

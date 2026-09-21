@@ -1,0 +1,16 @@
+{
+ "grup": "invite",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "invite.page": {
+   "baslik": "Davetler",
+   "nedir": "Bir arkadaşını getir; ikiniz de gold kazanın.",
+   "nasil": [
+    "Ödül, davet edilen oyuncu gerçekten oynamaya başlayınca doğar; kaydolduğunda değil.",
+    "Hiç oynamayan bir bot hiçbir şey kazanmaz."
+   ],
+   "prototip": "Oyun içi arkadaşlar 6 saniye sonra kaydolur ve 14 saniye sonra oynamaya başlar; sonra ikiniz de 100 gold alırsınız (oyun içi miktar)."
+  }
+ }
+}

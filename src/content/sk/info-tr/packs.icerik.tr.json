@@ -1,0 +1,52 @@
+{
+ "grup": "packs",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "packs.odds": {
+   "baslik": "Açık ihtimaller",
+   "nedir": "Her paket, tam olarak neyi taşıyabileceğini ve her sonucun ihtimalini yazar.",
+   "nasil": [
+    "İhtimaller satın almadan önce gösterilir ve toplamı %100'dür.",
+    "Scroll paketleri ve kozmetik paketleri doğrulanabilir rastgelelikle açılır: sonucu kimse seçemez.",
+    "Her açılışın bir zincir ücreti vardır ve paketin para biriminden alınır."
+   ],
+   "prototip": "Bu tarayıcıda commit-reveal zarı; forge ile ortak. Bir kozmetik paketi, kendi nadirliğindeki beş kozmetikten birini seçmek için ikinci bir atış yapar. Sunum zorlaması sonucu sabitler ve işaretler. Fiyatlar, ihtimaller ve ücretler oyun içi değerlerdir."
+  },
+  "packs.buyback": {
+   "baslik": "%85 geri satış",
+   "nedir": "Paketten çıkan bir eşya, paket fiyatının %85'ine oyuna geri satılabilir.",
+   "nasil": [
+    "Yalnız açılış anında: eşyayı tuttuğun an teklif kalkar.",
+    "Yalnız paket eşyaları için. Drop'lar paraya çevrilemez.",
+    "Böylece kötü şans en çok paket fiyatının %15'ine mal olur."
+   ],
+   "prototip": "Oyun içi bakiyeler.",
+   "dengeler": [
+    "Geri satışlarla bir paketin net geliri fiyatının %15'ine kadar düşebilir.",
+    "Bedavaya gold biriktiren oyuncular gold paketlerini bedavaya açar."
+   ]
+  },
+  "packs.currency": {
+   "baslik": "Paket para birimleri",
+   "nedir": "Paketler gold, H2O ya da KEYS ile alınır.",
+   "nasil": [
+    "Her para biriminin kendi fiyatı, geri satışı ve zincir ücreti vardır.",
+    "KEYS paketleri key cinsinden fiyatlanır; 1 KEYS 100 milyon key eder."
+   ],
+   "prototip": "Oyun içi fiyatlar.",
+   "dengeler": [
+    "Bir KEYS paketinin dolar değeri KEYS fiyatıyla oynar.",
+    "KEYS'i olmayan yeni bir oyuncu KEYS paketi açamaz."
+   ]
+  },
+  "packs.gift": {
+   "baslik": "Hediye paket",
+   "nedir": "Bir Kozmetik Paket bir kereye mahsus bedava.",
+   "nasil": [
+    "Her paket gibi açılır; fiyatı ve zincir ücreti yoktur, 200 gold'luk bir paket gibi geri satılır: 170 gold."
+   ],
+   "prototip": "Oyun içi 200 gold değerinde bedava bir hediye paket."
+  }
+ }
+}

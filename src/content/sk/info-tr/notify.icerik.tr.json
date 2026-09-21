@@ -1,0 +1,18 @@
+{
+ "grup": "notify",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "notify.page": {
+   "baslik": "Bildirimler",
+   "nedir": "Yalnızca üç an.",
+   "nasil": [
+    "Likidasyon yaklaşırken.",
+    "Günlük ödüller düştüğünde.",
+    "İlk 100'ün dışına düştüğünde.",
+    "Web push, mobilde de."
+   ],
+   "prototip": "Anahtar ne derse desin zilde gösterilir; anahtar tarayıcından hiçbir şey istemez. Likidasyon uyarısı, fiyat yolun dörtte üçünü kat ettiğinde gelir ve yalnız terminal pozisyonları için geçerlidir (oyun içi kural); ilk 100 uyarısı Ranked'in iki bireysel şeridini izler."
+  }
+ }
+}
