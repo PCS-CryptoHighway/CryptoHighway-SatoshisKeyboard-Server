@@ -1,0 +1,136 @@
+{
+ "grup": "launch",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "launch.page": {
+   "baslik": "Sanal token lansmanı",
+   "nedir": "Manipülasyon modunun içinde, Jupiter Studio'nun bonding-curve kurallarıyla sanal token çıkar.",
+   "nasil": [
+    "Bir ad ve bir ticker seç, istersen dev alımı, anti-sniper koruması ve vesting.",
+    "Alımlar fiyatı eğride yukarı iter; belli bir büyüklükte token havuza mezun olur.",
+    "Yaratıcı, mezuniyetten önce ve sonra işlem ücretlerinin yarısını kazanır.",
+    "Pump, sniper ve rug dinamikleri, gerçek token basmadan öğrenilir.",
+    "Lansman ücreti: 20 gold (oyun içi değer). Gerçek tokenların ve oyunun tokenlarının ticker'ları alınmıştır."
+   ],
+   "prototip": "Oyun içi kalabalık altı dakikada bir token çıkarır; sniper'lar, balinalar, mezuniyetler ve rug'lar oyun içidir.",
+   "dengeler": [
+    "Token çıkarıp onu alan oyunculara karşı işlem yapmak kârı çok kolay taşır.",
+    "Kapalı beta öncesi Jupiter'dan sanal token lansmanı için yazılı onay istenir (lisans maddeleri 3.2 ve 3.3)."
+   ]
+  },
+  "launch.feed": {
+   "baslik": "Canlı lansmanlar",
+   "nedir": "Son 90 dakikada çıkan sanal tokenlar, en yenisi başta. Kendi lansmanların listede kalır.",
+   "nasil": [
+    "Her kart piyasa değerini, sahipleri, 5 dakikalık değişimi ve eğrinin ne kadarının dolduğunu gösterir.",
+    "ANTI-SNIPER ve VESTED etiketleri yaratıcının lansmanda seçtiğini gösterir.",
+    "Grafiğini görmek ve işlem yapmak için bir kart seç."
+   ],
+   "prototip": "Oyun içi kalabalık dünya tohumundan altı dakikada bir token çıkarır; kendi lansmanların üstüne eklenir."
+  },
+  "launch.status": {
+   "baslik": "Durum ve sahipler",
+   "nedir": "Bir lansmanın nerede durduğunun tek sözcüklük okuması ve kaç hesabın tuttuğu.",
+   "nasil": [
+    "NEW: 2 dakikadan kısa süre önce çıktı.",
+    "PUMPING ya da DUMPING: son 5 dakikada %15'ten çok yukarı ya da aşağı.",
+    "ON THE CURVE: büyük hareket olmadan hâlâ bonding curve'de satıyor.",
+    "GRADUATED: eğrisini doldurdu ve havuzda işlem görüyor. RUGGED: yaratıcı lansman çantasını kalabalığa sattı; öteki her durumu ezer.",
+    "Sahipler, alıp hâlâ tutan hesapları sayar."
+   ],
+   "prototip": "Durum tokenın mumlarından gelir. Sahipler oyun içi bir sayımdır: çoğu kalabalık alımı bir ekler, büyük kalabalık satışı bir çıkarır."
+  },
+  "launch.bags": {
+   "baslik": "Tokenların",
+   "nedir": "Çıkardığın ya da aldığın sanal tokenlar ve şimdi satsan ne getirecekleri.",
+   "nasil": [
+    "Şimdi satılsa değeri: bütün çantayı tek seferde satmak eğriyi (ya da havuzu) aşağı yürütür ve işlem ücretini öder.",
+    "Yanında, ödediğine göre kâr ya da zarar.",
+    "Dev alımınla aldığın lansman çantan, sonradan aldığın tokenlardan ayrı tutulur.",
+    "Bugünün manipülasyon tablosunda yalnız satış sayılır."
+   ],
+   "prototip": "Bu tarayıcıda tutulur; her token çantanı fiyatlamak için lansmanından yeniden oynatılır."
+  },
+  "launch.curve": {
+   "baslik": "Bonding curve",
+   "nedir": "Her alımla yükselen, her satışla düşen fiyat; token mezun olana dek.",
+   "nasil": [
+    "Sanal rezervlerde sabit çarpım: başlangıçta $30.000 ve 1,125 milyar token.",
+    "Fiyat = dolar rezervi ÷ token rezervi. Piyasa değeri = fiyat × 1 milyar arz.",
+    "Eğride 750 milyon token satılır; $60.000 toplayınca mezun olur.",
+    "Mezuniyette $60.000 ve 250 milyon token aynı fiyattan bir havuz kurar: yaklaşık $240.000 piyasa değeri.",
+    "Vesting iki parçayı da orantılı küçültür. Sayılar oyun içi değerlerdir."
+   ],
+   "prototip": "Tarayıcında aynı matematik.",
+   "dengeler": [
+    "İlk alıcılar en ucuz tokenları alır; sniper'lar tam bunun içindir."
+   ]
+  },
+  "launch.graduation": {
+   "baslik": "Mezuniyet",
+   "nedir": "Eğrisini dolduran token havuza geçer.",
+   "nasil": [
+    "Eğri $60.000 topladığı an olur.",
+    "Fiyat sıçramaz: havuz eğrinin son fiyatından açılır.",
+    "Mezuniyetten sonra işlemler havuzda koşar. Çoğu lansman oraya varamaz."
+   ],
+   "prototip": "Oyun içi havuz."
+  },
+  "launch.fees": {
+   "baslik": "Yaratıcı ücreti",
+   "nedir": "Her işlem ücretinin yarısı tokenın yaratıcısına gider.",
+   "nasil": [
+    "İşlem ücreti: her işlemin %1'i (oyun içi değer), anti-sniper dakikasında daha çok.",
+    "Yarısı yaratıcıya, mezuniyetten önce ve sonra.",
+    "Ücretler sanal dolar bakiyesine alınır ve manipülasyon tablosunda sayılır."
+   ],
+   "prototip": "Her oyun içi işlemde birikir.",
+   "dengeler": [
+    "Alıcıları kaybederken bile yaratıcılar hacimden kazanır."
+   ]
+  },
+  "launch.sniper": {
+   "baslik": "Anti-sniper ücreti",
+   "nedir": "Sniper'lar lansmanın ilk saniyelerinde alır. İsteğe bağlı bir ücret bunu pahalı yapar.",
+   "nasil": [
+    "Koruma açıkken ücret %50'den başlar ve ilk dakikada %1'e iner (oyun içi takvim).",
+    "Olmadan botlar ilk 15 saniyede en ucuz fiyatlardan alır.",
+    "Ek ücret de öteki gibi bir işlem ücretidir; yarısı yaratıcıya gider."
+   ],
+   "prototip": "Koruma yokken ilk 15 saniye boyunca 5 saniyede bir 1–3 sniper alır; varken o 5 saniyelik adımların her birinde bir tane olma şansı %30.",
+   "dengeler": [
+    "Dürüst erken alıcılar da yüksek ücreti öder.",
+    "Onu ödeyen sniper'lar yaratıcıya para kazandırır."
+   ]
+  },
+  "launch.vesting": {
+   "baslik": "Vesting",
+   "nedir": "Arzın bir kısmı, %0 ile %80 arası, yaratıcı için kilitli.",
+   "nasil": [
+    "Kilitli tokenlar açılana dek satılamaz: 7 günlük uçurum, sonra 30 gün doğrusal (oyun içi takvim).",
+    "Kalanı eğri ve havuz paylaşır; böylece her token daha pahalıya gelir ve aynı toplamada piyasa değeri yükselir.",
+    "Kalabalık vesting'li bir lansmana biraz daha güvenir."
+   ],
+   "prototip": "Oyun içi bir seans boyunca hiçbir şey açılmaz.",
+   "dengeler": [
+    "Vesting rug'ı durdurmaz: dev alımı asla kilitli değildir."
+   ]
+  },
+  "launch.rug": {
+   "baslik": "Rug'lar",
+   "nedir": "Yaratıcı lansman çantasını tek seferde satar ve fiyat çöker.",
+   "nasil": [
+    "Lansman çantan, dev alımının lansmanda aldığıdır.",
+    "Fiyattan en az beşte bir götüren satış rug'dır: sahipler panikler ve çantalarının %35'ini içine satar (oyun içi kural).",
+    "Tek seferde satılan küçük çanta sadece bir satıştır; dev alımı büyüdükçe rug sertleşir.",
+    "Sana kazandırır, alan herkese kaybettirir.",
+    "Satış, kesimden sonra herkesin okuyabildiği kayıtlardadır."
+   ],
+   "prototip": "Oyun içi kalabalığın vesting'siz lansmanlarının yaklaşık dörtte biri rug'dır, vesting'lilerin yaklaşık yedide biri. Rug, tokenın işlem listesinde RUG görünür.",
+   "dengeler": [
+    "Rug burada da gerçek launchpad'lerdeki gibi kârlıdır; caydırıcı olan açık kayıtlardır."
+   ]
+  }
+ }
+}

@@ -1,0 +1,90 @@
+{
+ "grup": "legend",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "legend.page": {
+   "baslik": "Satoshi’s Keyboard",
+   "nedir": "Satoshi'nin Bitcoin'i yazdığı tek klavye. Tam bir tane var ve el değiştirir.",
+   "nasil": [
+    "Herhangi bir Primal Ancient Legendary klavye artı 21.000.000 key (0,21 KEYS) onu alır.",
+    "Primal Ancient Legendary, Satoshi’s Keyboard'a dönüşür. Koruyucunun kalkanı olmadığı bir günde ödeyen sonraki oyuncu onu alır, önceki koruyucu tamamen kaybeder.",
+    "Koruyucu bile hedefi bitmiş saymaz."
+   ],
+   "prototip": "Oyun içi koruyucular ve oyun içi bir talep; zincirde hiçbir şey yok.",
+   "dengeler": [
+    "Kaybeden hem ödediği KEYS'i hem Primal Ancient Legendary'sini kaybeder ve baştan başlar."
+   ]
+  },
+  "legend.handoff": {
+   "baslik": "Devir",
+   "nedir": "Klavyenin bir koruyucudan ötekine nasıl geçtiği.",
+   "nasil": [
+    "Koruyucunun kalkanı olmadığı bir günde Primal Ancient Legendary ve 21.000.000 key getir.",
+    "Primal Ancient Legendary, Satoshi’s Keyboard'a yakılır; ödenen KEYS şirketin satıştaki stoğuna gider.",
+    "KEYS fiyatı simgeseldir. Gerçek fiyat yakılan Primal Ancient Legendary'dir: her devir bir tane yok eder.",
+    "Neden key: 21 milyon KEYS bütün arz olurdu; bu yüzden fiyat 21 milyon key, 0,21 KEYS."
+   ],
+   "prototip": "Talep bu tarayıcıda koşar; boss dövüşü sinematiktir, kararı ödeme verir.",
+   "dengeler": [
+    "Her devir bir Primal Ancient Legendary yok eder."
+   ]
+  },
+  "legend.shield": {
+   "baslik": "Günlük kalkan",
+   "nedir": "Klavyeyi tutmak her gün beceri ister.",
+   "nasil": [
+    "Koruyucu her gün 1 KEYS kalkan öder, o günün sıralama ödülünden alınır.",
+    "Koruyucu herhangi bir Ranked KEYS şeridinde ödül kazandıysa kalkan ödenir ve klavye sonraki kesime dek güvendedir.",
+    "Kazanmadıysa o gün fiyatı ödeyen bir Primal Ancient Legendary sahibine geçebilir.",
+    "Piyasadan alınan KEYS kalkanı ödeyemez: zincirde satıcı alıcıyı seçemez ve cüzdandan ödemek, paranın onu sonsuza dek tutmasına izin verirdi.",
+    "Kalkan KEYS'i satıştaki stoğa gider."
+   ],
+   "prototip": "Kesimdeki herhangi bir KEYS ödülü onu öder, ilk ödülün hesap kirasından sonra; 1 KEYS'in altındaki ödül bütün alınır (oyun içi varsayım). Yeni koruyucu kalkansız başlar. Oyun içi koruyucu, sunum paneli kalkan vermedikçe savunmasızdır."
+  },
+  "legend.keeper": {
+   "baslik": "Koruyucu ne alır",
+   "nedir": "Prestij; asla 250x'in ötesinde güç değil.",
+   "nasil": [
+    "Benzersiz bir görünüm ve animasyon.",
+    "Liderlik tablolarında, sohbette ve takım listelerinde görünen kalıcı bir unvan: “Koruyucu No. 7”.",
+    "Geçmişinin zincirde kalıcı kaydı.",
+    "Oy ağırlığı.",
+    "250x verir; bunun üstünde rekabet gücü veren yok."
+   ],
+   "prototip": "Unvan ve kayıt bu sayfada ve devir sinematiğinde görünür."
+  },
+  "legend.record": {
+   "baslik": "Her koruyucu, kayıtta",
+   "nedir": "Satoshi’s Keyboard'ın kalıcı tarihi: her koruyucu, sırayla.",
+   "nasil": [
+    "Her satır koruyucunun numarasını ve adını, onu nasıl ve ne zaman aldığını, ne kadar tuttuğunu ve yaktığı Primal Ancient Legendary'nin seri numarasını tutar.",
+    "Yeni koruyucu bir satır ekler; hiçbir satır silinmez.",
+    "Numara koruyucunun kalıcı unvanıdır, “Koruyucu No. 7” gibi."
+   ],
+   "prototip": "Sen gelmeden önceki oyun içi tarih, cüzdan bağladığın güne sabitli, artı katıldığın her devir."
+  },
+  "legend.vault": {
+   "baslik": "Kasa kuralı",
+   "nedir": "Klavyeyi kim taşıyabilir ve bunun ne zaman değiştirilemez olduğu.",
+   "nasil": [
+    "NFT koruyucunun cüzdanında durur. Kasa programı onu ödeyene taşıma hakkını tutar.",
+    "Ücretsiz sürümde program güncellenebilir. Gelir olduğunda denetlenir ve güncelleme yetkisi kaldırılır; ondan sonra şirket dahil kimse kuralı değiştiremez ya da klavyeyi başkasına veremez.",
+    "Program çok küçük tutulur."
+   ],
+   "prototip": "Zincirde değil.",
+   "dengeler": [
+    "Kilide kadar kural şirketin sözüne dayanır; çalınan bir anahtar klavyeyi taşıyabilir."
+   ]
+  },
+  "legend.weight": {
+   "baslik": "Oy ağırlığı",
+   "nedir": "Satoshi’s Keyboard'ın oyuncu oylamasında ne ağırlık taşıdığı.",
+   "nasil": [
+    "Yakılan Primal Ancient Legendary'nin forge KEYS'i, artı 0,21 KEYS devir fiyatı.",
+    "Yani koruyucu, o Primal Ancient Legendary'nin ağırlığının neredeyse aynısını taşır."
+   ],
+   "prototip": "Oylama sayfasında ağırlığına eklenir."
+  }
+ }
+}

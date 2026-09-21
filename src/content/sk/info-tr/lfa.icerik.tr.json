@@ -1,0 +1,148 @@
+{
+ "grup": "lfa",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "lfa.page": {
+   "baslik": "Laser Focus Again",
+   "nedir": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin'de odak seansı.",
+   "nasil": [
+    "Refleks: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
+    "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
+    "Kombo iyileştikçe düşüş şansı artar: gold ve LFA eşyaları düşer.",
+    "LFA eşyalarının yalnız LFA içinde çalışan pasif ve aktif güçleri var; reforge edilir, + seviye alır ve H2O ile NFT'ye çevrilir.",
+    "Kendi tablosu H2O, gold ve kozmetik öder. Yalnız Fun; deneme klavyeleri sayılır."
+   ],
+   "prototip": "Tarayıcında koşar. Düşüşler tohumlu atışlardır; + ve reforge forge'un doğrulanabilir zarını kullanır.",
+   "dengeler": [
+    "Bir betik tuşlara her elden hızlı basar: refleks ödülleri bot çağırır, bu yüzden düşüşler ve tablo bot denetimi ister.",
+    "İyi eşya daha çok puan getirir, yalnız LFA içinde."
+   ]
+  },
+  "lfa.reflex": {
+   "baslik": "Refleks koşusu",
+   "nedir": "Lazer sönmeden yanan tuşlara bas.",
+   "nasil": [
+    "Bir koşu 45 saniye sürer.",
+    "Hedef başta 1,5 saniye, sonda 0,7 saniye yanar; önce birer birer, sonra ikişer, sonra üçer.",
+    "Yanan tuşa bas ya da dokun. Yanlış tuş komboyu kırar.",
+    "İsabet 100 × kombo çarpanı × hız puan verir: yandığı an basılırsa 1,5'e kadar.",
+    "1, 2 ve 3 tuşları o yuvadaki eşyanın aktif gücünü koşuda bir kez ateşler."
+   ],
+   "prototip": "Klavyendeki ya da ekrandaki A–Z harfleri; oyun içi süreler.",
+   "dengeler": [
+    "Telefonda tuşlar küçük hedeflerdir."
+   ]
+  },
+  "lfa.combo": {
+   "baslik": "Kombo penceresi",
+   "nedir": "Üst üste isabet komboyu yaşatır ve penceresini genişletir.",
+   "nasil": [
+    "Pencere 1,7 saniyeden başlar; üst üste her isabet 0,04 ekler, 2,8'e kadar.",
+    "Her isabet onu doldurur. Vurulmadan sönen hedef 0,45 saniye götürür.",
+    "Pencere biterse ya da yanlış tuşa basarsan kombo sıfıra düşer.",
+    "Kombo çarpanı kombo başına 1 + 0,1'dir, 40'ta 5x'e kadar."
+   ],
+   "prototip": "Oyun içi süreler."
+  },
+  "lfa.drops": {
+   "baslik": "Düşüşler",
+   "nedir": "Gold keseleri ve LFA eşyaları; kombo iyileştikçe iyileşir.",
+   "nasil": [
+    "Refleks: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
+    "Şans: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
+    "Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya ihtimallerini nadire, epiğe ve kalıntıya kaydırır.",
+    "İlk LFA eşyanı alana dek sonraki refleks düşüş atışın kesin eşyadır (oyun içi kural). Odak seansları normal atar."
+   ],
+   "prototip": "Seçemediğin tohumlu atışlar; sunum modu kalıntı zorlayabilir.",
+   "dengeler": [
+    "Beceriyle büyüyen düşüşler botlarla da büyür."
+   ]
+  },
+  "lfa.grade": {
+   "baslik": "Koşu notu",
+   "nedir": "Kombo niteliğinin nota ve gold'a çevrilmiş hâli.",
+   "nasil": [
+    "Refleks: en iyi kombonun yarısı (40'ta tam), onda üç isabet, beşte bir hız.",
+    "Odak: en iyi odak kombonun yarısı (6'da tam), onda üç kazanma oranı, beşte bir kâr (+%2'de tam).",
+    "%85'ten S, %70'ten A, %50'den B, altı C.",
+    "Sonda gold: S 20, A 10, B 5, C 2, artı koşu-gold güçleri. İsabetsiz ya da işlemsiz koşu hiçbir şey ödemez."
+   ],
+   "prototip": "Oyun içi ağırlık ve miktarlar."
+  },
+  "lfa.focus": {
+   "baslik": "Odak seansı",
+   "nedir": "Tek bir coin'e kilitli süreli seans.",
+   "nasil": [
+    "Bir coin ve 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 pay alır.",
+    "Tek pil besler: klavyenin kaldıracının 1x'i başına 1 gold, H2O yok.",
+    "Her emir bütün seans bakiyesini kendi kaldıracınla kullanır, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
+    "Her kârlı kapanış 250 × kombo çarpanı puan verir ve odak kombosunu kurar; bir Steady Scope küçüğünü karşılamazsa kayıp onu kırar.",
+    "Sonda bakiye geri gelir ve kâr her %1 için 1.000 puan ekler. Likidasyon seansı bitirir."
+   ],
+   "prototip": "Akış yanıt verdiğinde Binance fiyatları. Odak işlemleri kripto piyasası tablosunda sayılmaz.",
+   "dengeler": [
+    "Yüksek kaldıraç bir seansı saniyelerde yakar."
+   ]
+  },
+  "lfa.items": {
+   "baslik": "LFA eşyaları",
+   "nedir": "Yalnız LFA içinde çalışan güçleri olan eşyalar.",
+   "nasil": [
+    "Beş tür: Focus Lens, Laser Diode, Keycap Sigil, Heat Sink ve Steady Scope.",
+    "Her birinin bir pasif, bir aktif ve bir ikincil gücü var.",
+    "Nadirlik pasifi çarpar: yaygın 1x, nadir 1.25x, epik 1.5x, kalıntı 2x. Her + pasif ve ikincil güçleri %4 güçlendirir; aktif değişmez.",
+    "Üç yuva. Yeni eşya ilk boş yuvaya girer.",
+    "Sezon ve seri numarası eşya düştüğünde belirlenir ve NFT'ye taşınır."
+   ],
+   "prototip": "Oyun içi eşya türleri ve değerleri.",
+   "dengeler": [
+    "Çevrilmemiş eşya satılamaz."
+   ]
+  },
+  "lfa.powers": {
+   "baslik": "Aktif güçler",
+   "nedir": "Koşu ya da seans başına bir kez, yuvanın tuşundan. Slow Glow, Overcharge ve Cool Head refleks koşularında, Lock-on odak seanslarında, Lucky Strike ikisinde de çalışır.",
+   "nasil": [
+    "Slow Glow (Focus Lens): 6 saniye boyunca yeni hedefler iki kat uzun yanar.",
+    "Overcharge (Laser Diode): sonraki 8 isabet komboya 2 ekler.",
+    "Lucky Strike (Keycap Sigil): sonraki düşüş atışının şansı iki katıdır. Odak seanslarında da çalışır.",
+    "Cool Head (Heat Sink): kırılan sonraki kombo kurtarılır.",
+    "Lock-on (Steady Scope): odak seansında kârlı kapanışlar 30 saniye boyunca komboya 2 ekler."
+   ],
+   "prototip": "1, 2 ve 3 tuşları ya da yuva düğmeleri."
+  },
+  "lfa.reforge": {
+   "baslik": "Reforge",
+   "nedir": "Eşyanın ikincil gücünü yeniden atar.",
+   "nasil": [
+    "Forge'un doğrulanabilir zarının iki atışı gücü ve ne kadar güçlü olduğunu seçer.",
+    "25 gold × nadirlik çarpanı tutar (oyun içi).",
+    "Eşya asla yanmaz."
+   ],
+   "prototip": "Forge'un zarının aynısı."
+  },
+  "lfa.plus": {
+   "baslik": "+ seviyeler",
+   "nedir": "Her + pasif ve ikincil güçleri %4 güçlendirir.",
+   "nasil": [
+    "+10'a kadar. Şans +0'da %90'dan +9'da %22'ye iner.",
+    "Maliyet: 15 gold, ulaşılan her seviye için 1,5 kat: +0'da 15, +1'de 23, +9'da 577 (oyun içi).",
+    "Başarısız deneme eşyayı olduğu gibi bırakır: hiçbir şey yanmaz.",
+    "Forge'un doğrulanabilir zarının bir atışı."
+   ],
+   "prototip": "Forge'un zarının aynısı."
+  },
+  "lfa.board": {
+   "baslik": "LFA tablosu",
+   "nedir": "Bugünün en iyi LFA puanı.",
+   "nasil": [
+    "Günün en iyi refleks koşun ya da odak seansın.",
+    "Günlük kesimde sıfırlanır.",
+    "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok.",
+    "Klavyeler refleks puanını değiştirmez, eşyalar değiştirir. Odak puanı klavyenin kaldıracına biner."
+   ],
+   "prototip": "Oyun içi havuzlar: günde 400 H2O ve 250 gold; oyun içi oyuncular. Kesim yalnız H2O ve gold öder; tablo kozmetikleri buraya dahil değil."
+  }
+ }
+}

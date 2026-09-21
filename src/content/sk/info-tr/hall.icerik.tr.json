@@ -1,0 +1,59 @@
+{
+ "grup": "hall",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "hall.page": {
+   "baslik": "Şampiyonlar Salonu",
+   "nedir": "İki bireysel şeridin sezon kazananları, kalıcı olarak yazılır.",
+   "nasil": [
+    "İşlem PnL ortalaması ve hesap %: her sezonun birincisi zincire yazılır.",
+    "Takım şampiyonu giremez; salon bireysel beceriyi onurlandırır.",
+    "Güç ya da erişim vermez, yalnız tanınma."
+   ],
+   "prototip": "60 günlük oyun içi sezonlar."
+  },
+  "hall.season": {
+   "baslik": "Sezonlar",
+   "nedir": "Sezonlar günlük, haftalık, aylık ve tüm zamanlar şeritlerinin üstünde koşar.",
+   "nasil": [
+    "Bir sezon iki ya da üç ay sürer.",
+    "Sonunda: günlük dağıtımın üstüne büyük bir KEYS ödülü, özel bir NFT ve kalıcı bir rozet.",
+    "Sezon KEYS ödülü itirazlar için yedi gün bekler; günlük, haftalık ve aylık ödüller kesimde ödenir.",
+    "İki bireysel şeridin kazananları Şampiyonlar Salonu'na girer."
+   ],
+   "prototip": "60 günlük oyun içi sezonlar, Sezon 3 canlı. Sezon ödülü oyun içi 5.000 KEYS."
+  },
+  "hall.record": {
+   "baslik": "Kayıtlar asla silinmez",
+   "nedir": "Bir şampiyonun hilesi sonradan çıkarsa ne olur.",
+   "nasil": [
+    "Kayıt yerinde kalır ve yanına bir diskalifiye notu eklenir.",
+    "Şirket notu açık kayıtlardan kanıtla önerir; konsey zincirde onaylar. Hiçbiri tek başına ekleyemez.",
+    "İkinci, o sezonun şampiyonu olarak eklenir."
+   ],
+   "prototip": "Sezon 1'de oyun içi bir diskalifiye. 21'de 17 onayı oyun içidir; tasarım eşik koymuyor."
+  },
+  "hall.dispute": {
+   "baslik": "Yedi günlük itiraz penceresi",
+   "nedir": "Sezon KEYS ödülü yedi gün bekler.",
+   "nasil": [
+    "Hile kanıtlanır ve konsey zamanında onaylarsa ödül onu hak eden oyuncuya gider.",
+    "Onay gelmezse şampiyona gider.",
+    "Günlük, haftalık ve aylık ödüller kesimde, hemen ödenir."
+   ],
+   "prototip": "Oyun içi: Sezon 2'nin penceresi açıkken 5.000 KEYS'lik sezon ödülü bekliyor görünür; burada hiçbir şey ödenmez."
+  },
+  "hall.design": {
+   "baslik": "Şampiyonun kozmetiği",
+   "nedir": "İki bireysel sezon şampiyonunun her biri sonraki sezon için bir kozmetik tasarlar.",
+   "nasil": [
+    "Konsept, renk, ad ve hikâye onlarındır; oyunun tasarımcıları kehribar fosforla çizer.",
+    "Konseyin seçeneklerinin yanında aday olarak bağlayıcı kozmetik oylamasına girer.",
+    "Seçilirse o sezon herkes onu kazanabilir, üstünde şampiyonun adıyla.",
+    "Şampiyon satışlardan pay almaz."
+   ],
+   "prototip": "Bu haftanın kozmetik oylamasında oyun içi tasarımlar."
+  }
+ }
+}
