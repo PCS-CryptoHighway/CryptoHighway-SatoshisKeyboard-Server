@@ -22,7 +22,8 @@ TR katalog EN'in ÇEVİRİSİdir, YENİ BİR METİN DEĞİL. Üç şey sessizce 
      P4'te sayılır.)
   P2 ÖZEL AD — EN'de geçen korunmuş ad TR'de de AYNEN geçmeli. Liste
      Reader'ın (2026-09-21): ürün adı, jetonlar, mod adları, oyun adları,
-     kademe adları, ticker'lar.
+     kademe adları, ticker'lar. Ad, İngilizce iyelik ekiyle geçse de sayılır
+     (`Ranked's`, `Arcade's`) — 2026-09-22'ye dek saymıyordu, aşağıya bak.
   P3 SIĞMA — TR/EN uzunluk oranı 1,30'u aşan dizeler LİSTELENİR ve sayıları
      MANDALLIDIR (`sk_tr_uzunluk_taban.txt`): yalnız düşer.
   P4 KAPSAM — kaç sayfa çevrildi, yüzde kaç. Bu bir kapı değil bir SAYAÇ:
@@ -153,7 +154,17 @@ def main() -> int:
             s_n = s.replace("\u2019", "'")
             for ham_ad in KORUNAN:
                 ad = ham_ad.replace("\u2019", "'")
-                if re.search(rf"(?<![\w']){re.escape(ad)}(?![\w'])", kaynak_n) and ad not in s_n:
+                # ⚠ İNGİLİZCE İYELİK EKİ (2026-09-22): arka bakış `(?![\w'])`
+                #   adın hemen ardındaki kesmeyi de eliyordu; `Ranked's`,
+                #   `Arcade's`, `Jupiter's` gibi geçişlerde nöbet adı KAYNAKTA
+                #   HİÇ GÖRMÜYOR, yani kuralı o dizede hiç uygulamıyordu.
+                #   Kural geçmiyordu — kural koşmuyordu. Mutasyonla bulundu:
+                #   `Ranked'in` → `Sıralı'nın` yeşil kalmıştı (191 sayfada 21
+                #   geçiş bu kör noktadaydı, içlerinde gerçek ihlal yoktu).
+                #   `(?:'s)?` iyelik ekini adın PARÇASI sayar, ardını yine
+                #   kelime sınırıyla kapatır: `Arcade's` görünür, `Arcaded`
+                #   ve `KEYSTONE` yine görünmez.
+                if re.search(rf"(?<![\w']){re.escape(ad)}(?:'s)?(?![\w'])", kaynak_n) and ad not in s_n:
                     # "gold" küçük harfli geçişte TR'de de küçük geçebilir;
                     # büyük/küçük ayrımı yapmadan ikinci bir şans verilir.
                     if ad.lower() not in s_n.lower():

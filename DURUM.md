@@ -84,6 +84,63 @@ hüküm. (2) **P2'nin kör noktası: 21 geçiş** (191 sayfada; ilk ölçümde 8
 sayfada 8'di). Nöbet düzeltilmedi; içinde gerçek ihlal olmadığı bağımsız sıkı
 koşuyla doğrulandı, ama kapı o dizelerde kuralı hiç uygulamıyor.
 
+## 2026-09-22 · KARAR (Reader) — `urun` satırları ÇEVRİLMEYECEK
+
+**Gerekçe:** `urun` satırları **ürün kararı notudur, oyuncu metni değildir.**
+Oyuncunun gördüğü yüzey `baslik` · `nedir` · `nasil` · `prototip` ·
+`dengeler`; `urun` bunların yanında, o sayfanın ürün hâlinde ne olacağını
+yazan bir defter satırıdır. Çevrilmesi onu oyuncu metni gibi gösterirdi.
+
+Böylece 191/191 `urunKarari` işareti **kapanmadı, yerinde kaldı** — bir
+eksik değil, bir sınır: TR katalog o sınıra kadar çevrilidir. `zincir`,
+`kararRef` ve `urunKarari` de aynı sebeple TR dosyalarına girmez.
+Nöbetin P1 yasası zaten yalnız beş oyuncu alanını ölçüyor; bu karar o
+tasarımı doğruluyor.
+
+Kalan tek Reader maddesi: **`durum: pending`** — kapsam doldu, onay değil.
+
+## 2026-09-22 · P2'nin kör noktası KAPANDI
+
+`sk_tr_parite_guard.py`, P2'nin arka bakışı: `(?<![\w'])AD(?![\w'])` →
+**`(?<![\w'])AD(?:'s)?(?![\w'])`**. İngilizce iyelik eki artık adın parçası
+sayılıyor; ardı yine kelime sınırıyla kapalı, yani `Arcade's` görünür,
+`Arcaded` ve `KEYSTONE` görünmez. Gerekçe nöbetin içine, bulunuş biçimiyle
+birlikte yazıldı (docstring + kuralın başındaki blok).
+
+**Kurtarılan geçişler ada göre (191 sayfa, ölçüm):** `Ranked` 12 · `Fun` 2 ·
+`Standard` 2 · `BTC` 2 · `Satoshi's Keyboard` 2 · `Arcade` 1 = **21.**
+Hiçbirinde gerçek ihlal yoktu (dün bağımsız koşuyla doğrulanmıştı), yani
+katalog değişmedi — **değişen, kapının artık o 21 dizede kuralı KOŞUYOR
+olması.**
+
+**Mutasyonla kanıtlı, hepsi geri alındı, ağaç temiz:**
+
+| mutasyon | EN kaynak | sonuç |
+|---|---|---|
+| `arcade.board.nasil[2]`: `Ranked'in` → `Sıralı'nın` | "…toward **Ranked's** KEYS lanes" | 🔴 `P2 ÖZEL AD: … → \`Ranked\` TR'de yok` |
+| `arcade.page.dengeler[1]`: `Arcade'in` → `Atari salonunun` | "…farm the **Arcade's** H2O" | 🔴 `P2 ÖZEL AD: … → \`Arcade\` TR'de yok` |
+| ikisi de geri alınınca | — | ✅ 191/191, tam kapsam |
+
+Birinci mutasyon **dün aynı yerde yeşil kalmıştı**; kırmızıya dönmesi
+düzeltmenin kanıtı.
+
+⏸ **`Jupiter's` KIRMIZI YANMIYOR — ve sebebi regex değil, LİSTE.** Ölçüldü:
+EN'de dört dizede `Jupiter's` geçiyor (`agent.realtx`, `arcade.page`,
+`landing.ai`, `vote.markets`), ama **`Jupiter` Reader'ın KORUNAN listesinde
+yok** (2026-09-21 listesi: ürün adı, jetonlar, mod adları, oyun adları,
+kademe adları, ticker'lar). `agent.realtx.nasil[1]`de TR'den Jupiter
+söküldüğünde nöbet yeşil kaldı; **aynı mutasyon, listeye `Jupiter` geçici
+eklenince kırmızı yandı** (ikisi de geri alındı). Yani genişletilmiş yasa
+Jupiter'ı da tutuyor; tutmadığı şey adın korunmuş sayılması. Liste Reader'ın,
+ajan kendi başına ad eklemez — **hüküm Reader'da.**
+
+⚠ **Ayrı bir şey, bu değişiklikle ilgisiz:** kapı filosunda
+`anayasa_bant_kapisi.py` bu oturumda kırmızı — `.env.test` dosyasını
+`stat` etmeye çalışıyor ve oturumun kum havuzu o dosyayı okumaya kapalı
+(`PermissionError: Operation not permitted`). **Değişikliğim olmadan da
+aynı hatayı veriyor** (`git stash` ile ölçüldü), yani gerileme değil, ortam.
+Öteki 20 kapı yeşil.
+
 ## 2026-09-21 · KARAR (Reader) — kurgusal piyasa yapıcı YOK
 
 Plan arşivinin C bölümündeki **"Simüle piyasa yapıcılar kalır"** satırı
