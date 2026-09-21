@@ -49,12 +49,17 @@ desen `kapalı` (noktasız ı) arar. Kural gereğini yerine getiren bir metin
 SIRF BÜYÜK HARFLE yazıldığı için düşüyordu. Nöbet `toLocaleLowerCase('tr')`
 ile düzeltildi. Aynı tuzak Swift tarafında da kayıtlı (hüküm 21.179).
 
-⚠ **`npm test`in `test:prepare` adımı koşulamadı:** `prisma migrate reset`
-Prisma'nın kendi AI koruması tarafından açık kullanıcı onayı istiyor
-(`PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`). Hedef bizim **yerel test
-veritabanımız** (`cryptohighway_sk_test`, port 5433) — üretim değil — ama
-onay Reader'ındır; sıfırlama yapılmadı. Süit `test:full` ile, var olan şema
-üzerinde koşuldu ve yeşil. Sıfırlamalı koşu Reader onayıyla yapılır.
+**Sıfırlamalı süit koşuldu (Reader onayı 2026-09-21).** `prisma migrate
+reset` Prisma'nın kendi AI koruması yüzünden açık onay istiyordu; onay
+geldi ve **yalnız `127.0.0.1:5433/cryptohighway_sk_test`** üzerinde
+koşuldu (çıktı bunu yazıyor: *Datasource "db": PostgreSQL database
+"cryptohighway_sk_test" … at "127.0.0.1:5433"* · *Database reset
+successful*). Üretime ve eski hattın 5432 kümesine dokunulmadı.
+⚠ `npm test`in ikinci yarısı (`test:full`) **4 GB heap'le V8 OOM verdi**
+(`Abort trap: 6`) — bu ağaç için 4 GB dar, DURUM'da kayıtlıydı. Süit
+12 GB ile yeniden koşuldu: **476 süit · 5.132 test yeşil** (195 sn).
+`package.json`ın `test:full` satırı hâlâ 4 GB yazıyor; değiştirmek ayrı
+bir karar (1.3 hattının koşusunu da etkiler) ve yapılmadı.
 
 ## 2026-09-20 · M1-A5
 
