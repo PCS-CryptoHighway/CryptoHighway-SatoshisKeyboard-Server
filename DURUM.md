@@ -15,8 +15,10 @@ yazılmadı** (EL-KITABI: gizli değerlerin yalnız adı geçer).
    (`lfa_only_launch_kapisi.py:39`). Yol bir ortam değişkeninden okunmalı;
    böylece anahtar nerede durursa dursun kapı çalışır ve yer koda girmez.
 3. Anahtarın içeriği bir oturum kaydına girdi (Reader dosyayı ajana
-   gösterdi). Aynı makine, aynı kullanıcı — dışarı çıkmadı; yine de 1.
-   maddedeki döndürme bunu da kapatır.
+   gösterdi). **Reader hükmü (2026-09-22): kapsam dışı** — oturum yerel,
+   dosya yerel, makine kilitli kasada; dışarı çıkma yolu yok. Madde
+   kapandı; döndürme (1) yine de yayın günü hijyeni olarak duruyor.
+   Kural aynen sürer: ajana gizli dosya AÇTIRILMAZ, yalnız yolu söylenir.
 
 ## 2026-09-22 · Push'u engelleyen şey bu kapı DEĞİLMİŞ — ve anahtar bu Mac'te yok
 
