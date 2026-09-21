@@ -1,5 +1,23 @@
 # DURUM — Server
 
+## 2026-09-22 · Üretim anahtarı bulundu (yalnız yeri yazıldı, değeri değil)
+
+`cryptohighway-server.pem` **bu Mac'te var** — Reader'ın `~/Documents`
+altındaki AWS klasöründe; `~/.ssh/` altında DEĞİL, kapı orayı aradığı için
+`ssh_rc=255` çıkmıştı. **Değeri okunmadı, kopyalanmadı, hiçbir yere
+yazılmadı** (EL-KITABI: gizli değerlerin yalnız adı geçer).
+
+**Üç kalem, üçü de M9'a (yayın günü) yazıldı — bugün acil değil, çünkü
+üretim operasyon kapısı 2.0 inşaatında zaten koşmuyor:**
+1. Anahtarın **parolası yok** (`Proc-Type: 4,ENCRYPTED` başlığı taşımıyor).
+   Yayın gününde döndürülsün; yeni anahtar parolalı olsun.
+2. Kapı `~/.ssh/cryptohighway-server.pem` yolunu **koda çivilemiş**
+   (`lfa_only_launch_kapisi.py:39`). Yol bir ortam değişkeninden okunmalı;
+   böylece anahtar nerede durursa dursun kapı çalışır ve yer koda girmez.
+3. Anahtarın içeriği bir oturum kaydına girdi (Reader dosyayı ajana
+   gösterdi). Aynı makine, aynı kullanıcı — dışarı çıkmadı; yine de 1.
+   maddedeki döndürme bunu da kapatır.
+
 ## 2026-09-22 · Push'u engelleyen şey bu kapı DEĞİLMİŞ — ve anahtar bu Mac'te yok
 
 Eski DURUM satırı "push `lfa_only_launch_kapisi.py`yi bekliyor" diyordu.
