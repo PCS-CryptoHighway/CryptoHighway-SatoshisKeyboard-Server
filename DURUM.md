@@ -24,6 +24,30 @@ aynı glife çevrildi.
 ⏸ **`urun` satırları çevrilmedi** — onlar karar bekliyor (yukarıdaki KARAR),
 çeviri değil.
 
+### Kalan 152 sayfa — nöbet dosyası (2026-09-21, ikinci oturum)
+
+Aynı dört yasa, sayfa sayfa. Her parti nöbetle ölçülür ve ayrı commit'lenir.
+
+| parti | gruplar | sayfa | toplam | sığma aşan / mandal |
+|---|---|---|---|---|
+| 1 | agent · arcade · arena · bar · craft · landing | 43 | **82/191 (%42,9)** | 6 / 6 (artmadı) |
+
+**Mandal tutuyor:** 43 yeni sayfanın **hiçbiri** 1,30 oranını aşan dize
+getirmedi — taban 6'da kaldı, yükseltilmedi. Üç mutasyonla kanıtlandı:
+`nasil` dizisinden bir madde silmek P1'i, bir başlığı şişirmek P3'ü kırmızı
+yaktı.
+
+🔴 **P2'nin KÖR NOKTASI ÖLÇÜLDÜ (nöbet düzeltilmedi — Reader hükmü gerekir).**
+İkinci mutasyon (`Ranked'in` → `Sıralı'nın`, `arcade.board`) **yeşil kaldı.**
+Sebep: P2'nin bakışı `(?<![\w'])AD(?![\w'])`, ve İngilizce iyelik eki
+(`Ranked's`, `Arcade's`, `Jupiter's`) adın hemen ardına bir kesme koyuyor;
+kesme dışlanan kümede olduğu için nöbet **adı kaynakta hiç görmüyor** ve o
+dizede kuralı hiç uygulamıyor. Ölçü: çevrilmiş 82 sayfada **8 geçiş** bu kör
+noktada. İçlerinde **gerçek ihlal yok** — bağımsız, depoya dokunmayan sıkı
+bir koşuyla doğrulandı (iyelik eki serbest bırakılmış aynı yasa). Kör nokta
+sayfa sayısıyla birlikte büyür; nöbetin düzeltilmesi (`(?:'s)?` eklemek) bu
+oturumun kapsamı dışında, çünkü görev "başka hiçbir şeye dokunma".
+
 ## 2026-09-21 · KARAR (Reader) — kurgusal piyasa yapıcı YOK
 
 Plan arşivinin C bölümündeki **"Simüle piyasa yapıcılar kalır"** satırı

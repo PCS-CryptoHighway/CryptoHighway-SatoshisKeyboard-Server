@@ -1,0 +1,91 @@
+{
+ "grup": "agent",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "agent.panel": {
+   "baslik": "SK·AI",
+   "nedir": "Klavyenin içindeki AI. Yaz ya da dokun: emir doldurur, yanıtlar, piyasa okur, oyunu sürer.",
+   "nasil": [
+    "Emirler: \"long sol 250\", \"short btc\", \"tp 210\", \"sl 180\", \"trail %1\", \"close\". Emir formunu doldurur ya da CLOSE'u kurar; tuşa sen basarsın.",
+    "Oyun: \"gold\", \"quests\", \"my position\", \"trial\", mod değiştirmek için \"craft\" ya da \"play\", \"open forge\" ya da başka bir ekran.",
+    "Piyasa: \"brief sol\" son bir saati okur; \"watch eth\" ve \"alert sol above 100 then long\" klavyenin kapsamı içinde senin için gözler.",
+    "Gerçek para: \"buy 10 H2O on Jupiter\" ayrı bir kırmızı ekranda imzasız bir swap hazırlar; yalnız cüzdanın imzalayabilir.",
+    "Kendi başına hiçbir şeyi açmaz, kapatmaz, imzalamaz. Liderlik tabloları insan yarışı kalır.",
+    "Panel Fun'da açık, Ranked'de kapalı doğar; istediğin an açıp kapatırsın."
+   ],
+   "prototip": "Modelin yerine betiklenmiş bir komut çözümleyici duruyor. Piyasa okumaları Binance bir dakikalık mumlarını kullanır. Hiçbir şey indirilmez, hiçbir şey gönderilmez.",
+   "dengeler": [
+    "WebGPU'su olmayan bir tarayıcıda ya da zayıf bir cihazda tarayıcı içi AI çalışmaz.",
+    "Küçük bir model piyasa analizinde zayıf kalabilir; okuma betimler, söz vermez."
+   ]
+  },
+  "agent.scope": {
+   "baslik": "Kademe ve AI kapsamı",
+   "nedir": "Her klavyenin AI'ı aynı nitelikte. Üst kademeler aynı anda daha çoğunu açar.",
+   "nasil": [
+    "Her kademe: komutlar, yanıtlar, oyunu sürmek, kısa piyasa okuması ve Jupiter üzerinden gerçek swap.",
+    "Aynı anda izlenen piyasa: Standard 1, Paragon 2, Ancient 3, Legendary ve üstü her piyasa (bu terminalde 4).",
+    "Aynı anda bekleyen koşul: Standard yok, Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12.",
+    "Derin okuma (momentum, oynaklık, seviyeler, likidasyon mesafesi) Ancient'tan; BTC ile karşılaştırma Ancient Legendary'den.",
+    "Deneme klavyesi süresi boyunca kendi kademesinin kapsamını getirir."
+   ],
+   "prototip": "Her sınır bir oyun içi sayıdır.",
+   "dengeler": [
+    "Yeni oyuncunun Standard AI'ı eksiksiz işlem yapar ve yanıtlar, ama tek piyasa izler, hiçbir koşulu beklemez."
+   ]
+  },
+  "agent.reading": {
+   "baslik": "Piyasa okuması",
+   "nedir": "Bir piyasanın son bir saatinin birkaç satırdaki hâli.",
+   "nasil": [
+    "Kısa, her kademede: fiyat, 1 saatlik ve 15 dakikalık değişim, saatin aralığı ve bir eğilim: yukarı, aşağı ya da yatay.",
+    "Saat %0,25'ten az hareket ettiyse ve EMA 20 ile EMA 50 birbirine %0,04 yakınsa yatay.",
+    "Derin, Ancient'tan: bir dakikalık kapanışlarda EMA 20 ile EMA 50, bir dakikalık oynaklık (son 60 getirinin standart sapması), son 14 dakikanın ortalama gerçek aralığı, destek ve direnç olarak saatin dibi ve tepesi ve kaldıracındaki likidasyon mesafesi (100 ÷ kaldıraç − %0,2).",
+    "Okuma betimler. Asla işlem önermez, asla işlem açmaz."
+   ],
+   "prototip": "data-api.binance.vision'dan Binance bir dakikalık kline'ları; Binance yanıt vermezse grafik OFFLINE gösterir; hiçbir şey uydurulmaz.",
+   "dengeler": [
+    "Bir saatlik dakikalık mumlar yarın hakkında az şey söyler."
+   ]
+  },
+  "agent.watch": {
+   "baslik": "İzlenen piyasalar",
+   "nedir": "Sen başka bir şey yaparken AI'ın gözlediği piyasalar.",
+   "nasil": [
+    "İzlenen bir piyasa 5 dakika içinde hızlı hareket ederse söz alır: BTC %0,4, ETH %0,6, SOL %0,8, JUP %1,2 (oyun içi eşikler).",
+    "Piyasa başına 5 dakikada en çok bir kez. Başka ekrandaysan bir de bildirim çıkar.",
+    "Aynı anda kaç piyasa izlediği klavyenin kademesine bağlıdır."
+   ],
+   "prototip": "Canlı Binance fiyatları, saniyede bir denetlenir."
+  },
+  "agent.conditions": {
+   "baslik": "Koşullar",
+   "nedir": "AI'ın beklediği bir fiyat: \"alert sol above 100\", istersen \"then long\".",
+   "nasil": [
+    "Above, fiyat seviyeye değince ya da geçince atar; below ise değince ya da altına inince.",
+    "\"then long\" ya da \"then short\" ile, seviye görülünce emir formunu o piyasa ve yönle doldurur. Pozisyonu asla açmaz.",
+    "Her koşul bir kez atar ve silinir. \"alerts\" onları listeler; \"clear alerts\" hepsini siler.",
+    "Kademeye göre aynı anda koşul: Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12. Standard'da yok."
+   ],
+   "prototip": "Bu tarayıcıda saklanır, saniyede bir canlı fiyatlara karşı denetlenir.",
+   "dengeler": [
+    "Koşul bir uyarıdır, emir değil: başında değilsen o fiyatta hiçbir şey olmaz."
+   ]
+  },
+  "agent.realtx": {
+   "baslik": "Gerçek işlem",
+   "nedir": "Kendi cüzdanından gerçek tokenlarla bir swap; AI hazırlar, yalnız sen imzalarsın.",
+   "nasil": [
+    "Cümlede Jupiter geçsin: \"buy 10 H2O on Jupiter\", \"sell 5 KEYS on Jupiter\", \"swap 0.5 SOL to KEYS on Jupiter\". Geçmezse AI oyunu mu kastettiğini sorar.",
+    "AI swap'ı Jupiter'ın barındırdığı Trading MCP ile (mcp.jup.ag) imzasız hazırlar. Anahtar tutmaz, gönderemez.",
+    "Her gerçek işlemin oyun emirlerinden ayrı, kendi kırmızı ekranı olur: ne ödediğin, ne aldığın, %0,5 kayma sonrası en az miktar, rota, fiyat etkisi ve ağ ücreti.",
+    "İmza tuşunu 1,2 saniye basılı tut; sonra cüzdanın işlemi gösterir, imzayı orada atarsın."
+   ],
+   "prototip": "Zincir yok, gerçek token yok. KEYS ve H2O fiyatları oyun içi (OYUN İÇİ), SOL ve JUP canlı; oyun içi imzadan sonra hiçbir şey gönderilmez.",
+   "dengeler": [
+    "Yanlış anlaşılan bir komut gerçek para harcayabilir. Kırmızı ekran ve basılı tutma bunun için var."
+   ]
+  }
+ }
+}

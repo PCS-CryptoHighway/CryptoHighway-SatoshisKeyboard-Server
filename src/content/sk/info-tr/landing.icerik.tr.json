@@ -1,0 +1,61 @@
+{
+ "grup": "landing",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "landing.prototype": {
+   "baslik": "Prototip",
+   "nedir": "Satoshi's Keyboard'ın tıklanabilir sunum prototipi.",
+   "nasil": [
+    "Bu prototipte blokzincir yok, gerçek para yok.",
+    "Fiyatlar Binance'in ücretsiz açık akışından gelir. Gerisi gerçekçi oyun içi veridir.",
+    "İlerlemen yalnız bu tarayıcıda saklanır. Sıfırlama siler."
+   ],
+   "prototip": "Binance'e giden açık fiyat istekleri dışında tarayıcından hiçbir şey çıkmaz.",
+   "dengeler": [
+    "Tasarım bir sayıyı açık bıraktığında prototip oyun içi bir değer kullanır ve bunu söyler."
+   ]
+  },
+  "landing.keyboard": {
+   "baslik": "Satoshi's Keyboard",
+   "nedir": "Klavye senin karakterin.",
+   "nasil": [
+    "Efsane: Satoshi Bitcoin'i bu klavyede yazdı. Klavye karardı ve gücünü yitirdi.",
+    "Forge o gücü 7 kademede geri verir: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
+    "Kaldıraç bir kaydırıcı değil, ekipmandır: Standard 1x–2x'ten Primal Ancient Legendary 250x'e.",
+    "Her + seviye 0.1x ekler. 1x'ten 250x'e 2.490 seviye var."
+   ],
+   "prototip": "Klavyeler tarayıcında saklanan oyun içi eşyalardır."
+  },
+  "landing.price": {
+   "baslik": "Canlı BTC fiyatı",
+   "nedir": "Gerçek Bitcoin fiyatı, işlem işlem.",
+   "nasil": [
+    "Kaynak: Binance toplu işlem akışı btcusdt@aggTrade.",
+    "Bu prototipte: stream.binance.com, sonra data-stream.binance.vision; sessiz piyasalar data-api.binance.vision'dan 5 sn'de bir beslenir.",
+    "8 sn'de fiyat gelmezse ya da 15 sn akış ve REST fiyatı yoksa OFFLINE'a geçer (hiçbir şey uydurulmaz). İki akış da düşünce canlı veri 10 sn'de bir yeniden denenir."
+   ],
+   "prototip": "Tarayıcın doğrudan Binance'in açık akışına bağlanır. API anahtarı yok.",
+   "dengeler": [
+    "Binance fiyatları zincirde doğrulanamaz.",
+    "Binance'in API'si ABD IP adreslerine kapalı."
+   ]
+  },
+  "landing.ai": {
+   "baslik": "Klavyenin AI'ı",
+   "nedir": "Klavyenin içinde yaşayan bir AI.",
+   "nasil": [
+    "Komutları emre çevirir, soruları yanıtlar ve oyun işlerini görür: gold, modlar ve görevler.",
+    "Piyasa okur: son bir saate kısa bir bakış, asla bir söz değil.",
+    "Jupiter'dan H2O almak gibi gerçek swap'lar, ayrı bir kırmızı ekranda Jupiter'ın barındırdığı Trading MCP ile imzasız hazırlanır ve yalnız cüzdanında imzalanır.",
+    "Kendi başına hiçbir şeyi açmaz, kapatmaz, imzalamaz. Tetiği hep sen çekersin.",
+    "Kapsamı klavyenin kademesiyle büyür. Niteliği herkes için aynı kalır."
+   ],
+   "prototip": "Modelin yerine betiklenmiş bir komut çözümleyici duruyor. Hiçbir şey indirilmez, hiçbir şey gönderilmez.",
+   "dengeler": [
+    "WebGPU'su olmayan bir tarayıcıda ya da zayıf bir cihazda tarayıcı içi AI çalışmaz.",
+    "Küçük bir model piyasa analizinde zayıf kalabilir; okuma betimler, söz vermez."
+   ]
+  }
+ }
+}

@@ -1,0 +1,126 @@
+{
+ "grup": "arcade",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "arcade.page": {
+   "baslik": "Arcade",
+   "nedir": "Canlı fiyatlarda yukarı-aşağı turları; Jupiter Prediction Arcade biçiminde bir Fun modülü.",
+   "nasil": [
+    "22 havuz: BTC ve SOL'de 1 dakikalık turlar, on piyasanın hepsinde 5 ve 15 dakikalık turlar; altı hisse havuzu ABD borsası kapalıyken durur.",
+    "Fun, Ranked ve manipülasyon modundaki sanal dolar bakiyesinin aynısı.",
+    "Kendi liderlik tablosu her Fun modülü gibi H2O, gold, kozmetik ve prestij NFT'si öder. KEYS yok.",
+    "Şans eğlencenin parçası."
+   ],
+   "prototip": "Oyun içi kalabalık bahisleri ve oyun içi liderlik tablosu (günde 400 H2O ve 250 gold, NFT yok); yedi piyasada canlı Binance fiyatları, SpaceX, KEYS ve H2O için etiketli oyun içi fiyatlar.",
+   "dengeler": [
+    "Aynı anda yirmiden çok havuz açık; ilk sürümün az oyuncusuyla çoğu sığ kalır.",
+    "Para engeli yokken çok hesapla Arcade'in H2O'su çiftlenebilir.",
+    "Jupiter'ın lisansı kumar tanıtımını yasaklar; kapalı beta öncesi yazılı onay istenir."
+   ]
+  },
+  "arcade.round": {
+   "baslik": "Arcade turu",
+   "nedir": "Tur kapanırken fiyat kilit anındakinden yüksek mi olacak, düşük mü?",
+   "nasil": [
+    "Yalnız sıradaki tura girersin; girişten sonra iptal yok.",
+    "Giriş kilitte kapanır. Kilit fiyatı o andaki fiyattır; tur, bir tur uzunluğu sonra kapanır.",
+    "Süreler Jupiter'daki gibi: 1 dakikalık turlar yalnız BTC ve SOL'de, 5 ve 15 dakikalık turlar her piyasada.",
+    "Giriş: 1 gold (oyun içi değer). Bahis: ortak bakiyenden sanal dolar.",
+    "Geri sayım, salınan oranlar ve küçük tarafın ~10x'i heyecanı verir."
+   ],
+   "prototip": "Akış yanıt verdiğinde Binance fiyatları; SpaceX, KEYS ve H2O ile yanıt vermeyen her akış etiketli oyun içi fiyatla yürür.",
+   "dengeler": [
+    "Dengesiz bir havuzda küçük taraf bir dakikada ~10x alabilir.",
+    "Alt hesaplar dengesiz turlarda ana hesaba sanal dolar aktarabilir."
+   ]
+  },
+  "arcade.running": {
+   "baslik": "Koşan tur",
+   "nedir": "Kilitlenmiş ve kapanışa giden tur.",
+   "nasil": [
+    "Hareket eden çizgi canlı fiyat, düz çizgi kilit fiyatıdır.",
+    "“UP önde” demek fiyat şu an kilidin üstünde demektir; sonuç yalnız kapanışta kesinleşir.",
+    "Koşan bir tura girilmez, çıkılmaz: bahisler kilitten önce girdi.",
+    "Kilit fiyatı bu sayfa kilidi gördüyse ya da turun içindeysen görünür."
+   ],
+   "prototip": "Kilit ve kapanış fiyatları bu tarayıcının fiyat akışından gelir; grafik son 90 saniyeyi tutar."
+  },
+  "arcade.pool": {
+   "baslik": "Ortak havuz",
+   "nedir": "Turdaki her bahis tek potta durur.",
+   "nasil": [
+    "Kaybedenlerin bahisleri kazananlara koydukları oranda gider.",
+    "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, bahis dahil.",
+    "Küçük taraf kazanınca ikramiye olur.",
+    "Kapanış kilit fiyatına eşitse herkes bahsini geri alır.",
+    "Kazançtan ücret kesilmez (Jupiter %1 alır; tasarım henüz koymuyor)."
+   ],
+   "prototip": "Oyun içi kalabalık bahisleri kilide kadar büyür ve salınır, sonra donar. Derin piyasalar ve uzun turlar daha büyük kalabalık çeker."
+  },
+  "arcade.feed": {
+   "baslik": "Canlı girişler",
+   "nedir": "Sıradaki tura giren öteki oyuncular, o anda.",
+   "nasil": [
+    "Her satır bir oyuncu, bir taraf ve bir bahis.",
+    "Gerçek toplamlar üstteki havuz çubuğunda; akış yalnız kalabalığın hareketini gösterir."
+   ],
+   "prototip": "Oyun içi girişler, 1,4 saniyede bir yeni satır; havuz toplamlarına bağlı değiller."
+  },
+  "arcade.history": {
+   "baslik": "Turların",
+   "nedir": "Son Arcade girişlerin ve sonuçları.",
+   "nasil": [
+    "Her satır havuzu, tarafını ve bahsini, sonra “kilit bekliyor”, “koşuyor” ya da kârı gösterir.",
+    "Kâr, ödemeden bahsin düşülmüş hâlidir; 1 gold giriş içinde değildir, iade $0,00 görünür.",
+    "“Üst üste galibiyet”, son kapanmış turlarını ilk kayba ya da iadeye kadar sayar.",
+    "Havuzunu açmak için satıra dokun."
+   ],
+   "prototip": "Bu tarayıcıda tutulan en çok 50 girişin son 12'si."
+  },
+  "arcade.stocks": {
+   "baslik": "Hisse turları",
+   "nedir": "Apple, NVIDIA ve SpaceX turları yalnız ABD borsası açıkken koşar.",
+   "nasil": [
+    "Hafta içi New York saatiyle 9:30–16:00: ABD yaz saatinde 13:30–20:00 UTC, kışın 14:30–21:00 UTC.",
+    "Bir tur, yalnız kilidinden kapanışına borsa açıksa açılır.",
+    "O saatler dışında ve hafta sonu hisse turu yok."
+   ],
+   "prototip": "New York saati zaman dilimi veritabanından; borsa tatilleri modellenmiyor; sunum modu borsayı açabilir.",
+   "dengeler": [
+    "gold ve hisse tokenlarının fiyatı gerçek varlıktan sapabilir."
+   ]
+  },
+  "arcade.thin": {
+   "baslik": "Sığ piyasalar",
+   "nedir": "KEYS, H2O ve SpaceX sığ havuzlarda işlem görür.",
+   "nasil": [
+    "Tek büyük alım fiyatı bir tura karar verecek kadar oynatabilir.",
+    "Şirketin satıştaki KEYS stoğu da KEYS fiyatını oynatır."
+   ],
+   "prototip": "Oyun içi fiyatlar, OYUN İÇİ etiketli.",
+   "dengeler": [
+    "Sığ bir piyasadaki tur satın alınabilir."
+   ]
+  },
+  "arcade.streak": {
+   "baslik": "Tur serileri",
+   "nedir": "Her havuzun son sonuçları ve üst üste kaçının aynı yöne gittiği.",
+   "nasil": [
+    "“UP x3”, son üç turun da kilitlendiğinden yüksek kapandığı demektir.",
+    "Geçmiş turlar sıradakinin oranını değiştirmez; kalabalık çoğu zaman öyle sanır."
+   ],
+   "prototip": "Binance'in sunduğu piyasalarda Binance mumları; yoksa oyun içi geçmiş."
+  },
+  "arcade.board": {
+   "baslik": "Arcade liderlik tablosu",
+   "nedir": "Bugünün Arcade kârı, sıralı.",
+   "nasil": [
+    "Günlük kesimde sıfırlanır.",
+    "H2O ve gold'u aynı dik 1/sıra eğrisiyle öder; ürün, her Fun modülü gibi kozmetik ve prestij NFT'si ekler.",
+    "Arcade kârı asla Ranked'in KEYS şeritlerine sayılmaz."
+   ],
+   "prototip": "Oyun içi havuzlar: ilk 100'e günde 400 H2O ve 250 gold; gün ilerledikçe 1.400 oyun içi oyuncu katılır."
+  }
+ }
+}

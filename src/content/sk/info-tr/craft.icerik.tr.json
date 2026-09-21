@@ -1,0 +1,109 @@
+{
+ "grup": "craft",
+ "dil": "tr",
+ "durum": "pending",
+ "sayfalar": {
+  "craft.mode": {
+   "baslik": "Fun ya da Ranked",
+   "nedir": "Aynı oynanış, iki mod. Fark maliyet, ödül ve izleyicidir.",
+   "nasil": [
+    "Fun: 1x kaldıraç başına 1 gold. Ödüller H2O, gold ve kozmetik NFT'ler, asla KEYS değil. Açık, sosyal, eğlenceli.",
+    "Ranked: 1x başına 1 gold + 1 H2O. Ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
+    "Ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
+   ],
+   "prototip": "Oyun içi bakiyeler; sanal $ bakiyesini iki mod paylaşır."
+  },
+  "craft.battery": {
+   "baslik": "Ranked pili",
+   "nedir": "Bir Ranked pili bir Ranked pozisyonu açar.",
+   "nasil": [
+    "Maliyet: kaldıraç × 1 gold + kaldıraç × 1 H2O.",
+    "Her Ranked pili ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
+    "H2O tek bir zincir işlemiyle hazineye döner; sonrasında pozisyon açmak anlıktır.",
+    "Fun pilleri ile Ranked pilleri ayrı tutulur."
+   ],
+   "prototip": "Oyun içi bakiyeler."
+  },
+  "craft.fee": {
+   "baslik": "H2O ile ağ ücreti",
+   "nedir": "SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini Kora üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
+   "nasil": [
+    "Ranked pili ve hediye H2O: ücret H2O ile çıkar.",
+    "Paragon sonrası forge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu forge: gold ile. USDC ile alınan pil: USDC ile. Jupiter swap'ları: swap'ın içinde.",
+    "Tutar canlı fiyat artı küçük bir paydır. Her onay ekranı onu kendi satırında gösterir."
+   ],
+   "prototip": "Canlı SOL fiyatından 0,000015 SOL (yoksa $150), oyun içi $0,10 artı %5 ile H2O olarak alınır, 0,01 H2O'ya yukarı yuvarlanır.",
+   "dengeler": [
+    "Ücret olarak alınan H2O hazineye değil şirkete gider; SOL'e satılması satış baskısı ekler."
+   ]
+  },
+  "craft.trial": {
+   "baslik": "Deneme klavyeleri Fun'da kalır",
+   "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS şeritlerine sayılmaz.",
+   "nasil": [
+    "Sybil savunması forge maliyetidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+    "Binlerce sahte hesap binlerce forge demek olurdu."
+   ],
+   "prototip": "Emir panelinde engellidir."
+  },
+  "craft.lanes": {
+   "baslik": "Ranked KEYS şeritleri",
+   "nedir": "Her biri 625 KEYS olan üç günlük KEYS şeridi: iki bireysel şerit ilk 100 oyuncuya, takım şeridi ilk 100 takıma öder.",
+   "nasil": [
+    "İşlem PnL ortalaması: Ranked işlemlerinin yüzde ortalaması.",
+    "Hesap %: günün kapanmış Ranked işlemlerinin net PnL'i ÷ son kesimdeki sanal bakiyen.",
+    "Takım: gün sonunda takımının en iyi beş üyesinin ortalaması.",
+    "Ödül = 625 ÷ (5,187 × sıra); 5,187 = 1 + 1/2 + … + 1/100: 1. ~120,5, 10. ~12,05, 100. ~1,2 KEYS.",
+    "En az işlem sayısı yok. Yalnız Ranked kripto piyasası işlemleri sayılır; Arcade, manipülasyon modu ve etkinlikler sayılmaz."
+   ],
+   "prototip": "Web Worker'da hesaplanan 1.500 oyun içi oyuncu. Kapanmış işlemler sayılır.",
+   "dengeler": [
+    "Şanslı tek bir yüksek kaldıraçlı pozisyon günü ve KEYS'ini alabilir."
+   ]
+  },
+  "craft.team": {
+   "baslik": "Takım şeridi",
+   "nedir": "Takımın puanı, gün sonunda seçilen en iyi beş üyesinin ortalamasıdır.",
+   "nasil": [
+    "Takımın KEYS'i o beş kişiye katkıya göre bölünür.",
+    "Katkısı eksi olan üye hiçbir şey almaz."
+   ],
+   "prototip": "180 oyun içi takımdan birine yerleştirilirsin; üyeler oyun içi oyunculardır. Bir üyenin başarımı o günkü Ranked hesap yüzdesidir (prototip varsayımı). Beşten az etkin üye varsa kalanlar sıfır sayılır; beşin hiçbiri artı değilse takımın KEYS'i ödenmez.",
+   "dengeler": [
+    "Beşli gün bittikten sonra seçildiği için kalabalık takımlar günün en şanslılarını sayabilir ve daha sık kazanır."
+   ]
+  },
+  "craft.ghost": {
+   "baslik": "Bir üstündeki rakip",
+   "nedir": "Bir sıra üstündeki oyuncu, hayalet olarak gösterilir.",
+   "nasil": [
+    "Fark, onu geçmek için ne gerektiğini söyler.",
+    "Fark incelince bir nabız atar. Efektler kuralları asla değiştirmez."
+   ],
+   "prototip": "Oyun içi oyuncular."
+  },
+  "craft.privacy": {
+   "baslik": "Ranked gizliliği",
+   "nedir": "Canlı pozisyonlarını gizleyebilir, kopyalamayı kapatabilirsin.",
+   "nasil": [
+    "Gizlilik yalnız pozisyon açıkken sürer.",
+    "Ödül kazananların imzalı işlem kayıtları her kesimden hemen sonra herkese açılır.",
+    "Profilin yalnız kapanmış işlemleri gösterir."
+   ],
+   "prototip": "İki anahtar da kapalı başlar ve bu tarayıcıda saklanır. Çevrede yalnız oyun içi oyuncular var, bu yüzden onları henüz kimse okumuyor."
+  },
+  "craft.cutoff": {
+   "baslik": "Kesim",
+   "nedir": "Her 24 saatte tablolar donar ve ödüller çıkar; bu prototip 00:00 UTC'de keser (oyun içi değer).",
+   "nasil": [
+    "Ödüller kesimdeki sıralamayı izler. KEYS ve H2O saniyeler içinde kazananın cüzdanına düşer (Solana 400 ms ile birkaç saniyede onaylar); gold oyunun içinde işlenir.",
+    "Haftalık ve aylık ödüller kendi kesimlerinde ödenir; sezon KEYS'i itirazlar için 7 gün bekler.",
+    "İlk KEYS ödülü bir token hesabı açar; ~0,002 SOL kirası o ödülden çıkar."
+   ],
+   "prototip": "Oyun içi aktarımlar; sunum modu kesimi hemen koşturabilir. Haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde, yalnız takvimli kesimlerde öder; sezon KEYS'i burada ödenmez; kira asla ödülden fazlasını almaz.",
+   "dengeler": [
+    "Günde yüzlerce aktarım. Alt sıralarda kira, simgesel bir ödülün çoğunu yiyebilir."
+   ]
+  }
+ }
+}
