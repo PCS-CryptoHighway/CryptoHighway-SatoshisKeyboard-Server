@@ -2,6 +2,23 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
 
+## 2026-09-21 · KARAR (Reader) — kurgusal piyasa yapıcı YOK
+
+Plan arşivinin C bölümündeki **"Simüle piyasa yapıcılar kalır"** satırı
+**DÜŞTÜ** ve arşivde adıyla işaretlendi. Geçerli olan, o bölümün üstündeki
+**"Reader turu düzeltmeleri (2026-09-18)"** maddesidir:
+
+- **Kurgusal piyasa yapıcı yok.**
+- **Manipülasyon ve launchpad gerçek oyuncular arasında.**
+- **Perps akışı gerçek büyük pozisyonlardan** kurulur (anonim).
+- **Boş piyasada dürüst boş hâl** gösterilir — doldurulmaz.
+- **`demoAddress` taşıyan hiçbir şey girmez.**
+
+⇒ M1-B'de açık bırakılan sınır kapandı: `perps-flow` üreticisi ve launchpad
+kalabalığı (`botLaunch` · `recentLaunches` · `advanceToken` · `pushHandle`)
+**taşınmaz**. Bugünkü hâl zaten buydu; artık bir eksik değil bir KARAR.
+`sk_saf_kural_guard` K4 bu adların geri gelmesini kapıda tutuyor.
+
 ## 2026-09-21 · İçerik çıkarımı (C) — 191 bilgi sayfası tek kaynakta
 
 **`src/content/sk/info/*.icerik.json` — 34 grup · 191 sayfa · 1.334 dize**

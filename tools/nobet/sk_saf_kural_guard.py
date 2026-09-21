@@ -40,8 +40,14 @@ FEATURES = KOK / "src/features"
 EN_AZ_DOSYA = 20
 
 YASAKLI_AD = ("prisma", "PrismaClient", "express", "@prisma/client")
+# ⚠ LİSTE BİR KARARIN GÖVDESİDİR (Reader 2026-09-21): kurgusal piyasa yapıcı
+#   yok; manipülasyon ve launchpad gerçek oyuncular arasında; perps akışı
+#   gerçek büyük pozisyonlardan kurulur. Bu adlar geri gelirse karar sessizce
+#   geri alınmış olur — kapı onu görünür yapar.
 SAHTE_OYUNCU = ("makeHandle", "botPlays", "demoMintAddress", "demoAddress",
-                "royaleBots", "duelOpponent", "palOwners", "worldKeepers", "contenders")
+                "royaleBots", "duelOpponent", "palOwners", "worldKeepers", "contenders",
+                "botLaunch", "recentLaunches", "advanceToken", "pushHandle",
+                "drawPosition", "seedBook", "startFlow", "whaleLiquidation")
 
 
 def yorumsuz(metin: str) -> str:
