@@ -65,6 +65,7 @@ import statisticsRouter from './features/statistics/statistics.route';
 import statsPublicRouter from './features/statistics/statistics.public.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import disclaimerRouter from './features/app/disclaimer.route';
+import skRouter from './features/sk/sk.route';
 import legalRouter from './features/app/legal.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
@@ -214,6 +215,12 @@ app.use('/avatars', avatarRouter);
 app.use('/logs', uiLogRouter);
 app.use('/app-info', appInfoPublicRouter);
 app.use('/app-disclaimer', disclaimerRouter);
+// SK (2.0) — kimlik ÖNCESİ iki uç. `authenticator`ın ÜSTÜNDE, çünkü uyanış
+// oturum açılmadan önce saat ve bayrak durumu ister. Yüzeyin TAMAMI
+// `SK_BOOTSTRAP_ENABLED` bayrağının arkasında ve bayrak KAPALI DOĞAR;
+// kapalıyken uçlar 404 döner (gerekçe `features/sk/sk.service.ts`).
+// 1.3 istemcisinin çağırdığı hiçbir yol değişmedi.
+app.use('/sk', skRouter);
 // Public legal pages — Apple App Store Connect form'una verilecek URL'ler.
 // Auth gerektirmez (Apple Review reviewer'lar token olmadan erişebilmeli).
 //   https://api.cryptohighway.app/privacy        → EN

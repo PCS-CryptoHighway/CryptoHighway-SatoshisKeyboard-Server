@@ -48,10 +48,15 @@ describe('SK bayrak kapısı', () => {
   it('Y3 · SK_ önekli her bayrak kapalı doğduğunu açıklamasında söyler', () => {
     const sk = PHASE_FLAG_SEED.filter((f) => f.key.startsWith('SK_'));
     for (const f of sk) {
-      expect(f.description.toLowerCase()).toMatch(/kapalı doğar|closed by default/);
+      // ⚠ `toLowerCase()` DEĞİL: 'KAPALI' → 'kapali' (noktalı i) verir ve
+      //   desendeki 'kapalı' (noktasız ı) ile eşleşmez. Bu, ilk SK_ bayrağı
+      //   eklendiğinde ÖLÇÜLDÜ (2026-09-21): kural gereğini yerine getiren
+      //   bir açıklama SIRF BÜYÜK HARFLE yazıldığı için reddedildi.
+      //   Aynı tuzak Swift tarafında da kayıtlı (RDLYazi, hüküm 21.179).
+      expect(f.description.toLocaleLowerCase('tr')).toMatch(/kapalı doğar|closed by default/);
     }
-    // Bugün 0 tane var; sayı M1-B'den itibaren büyür. Kapı şimdiden duruyor
-    // ki ilk SK_ bayrağı kuralsız doğmasın.
-    expect(sk.length).toBeGreaterThanOrEqual(0);
+    // 2026-09-21: ilk SK_ bayrağı doğdu (`SK_BOOTSTRAP_ENABLED`, M1-B1).
+    // Sayı M1-B/C modülleriyle büyür; kapı adlardan ÖNCE kurulmuştu.
+    expect(sk.length).toBeGreaterThanOrEqual(1);
   });
 });

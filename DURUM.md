@@ -2,6 +2,60 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
 
+## 2026-09-21 · M1-B1 · `/sk` uçları (kapalı doğdu)
+
+**Yapıldı**
+- **`GET /sk/time`** ve **`GET /sk/bootstrap`** doğdu
+  (`src/features/sk/`: service · controller · route). İkisi de **kimlik
+  ÖNCESİ**: `app.ts`te `app.use(authenticator)` satırının ÜSTÜNDE kayıtlı,
+  çünkü uyanış (M1-C) oturum açılmadan önce saat ve bayrak durumu ister.
+- **İlk `SK_*` bayrağı seed'e girdi: `SK_BOOTSTRAP_ENABLED`, kapalı.** Ad
+  uydurulmadı — bugün gerçekten OKUNAN tek bayrak bu (yüzeyin kapısı).
+  Kapı ROUTER düzeyinde (`router.use(skKapisi)`): yeni bir `/sk` ucu
+  eklendiğinde bayrağın arkasına koymayı hatırlamak gerekmez.
+- **Kapalıyken 404** (403/503 değil). Gerekçe yazılı: kapalı bir 2.0 yüzeyi
+  1.3 istemcisi ve dışarıdan bakan herkes için **var olmamalıdır**; 403
+  "burada bir şey var", 503 "vardı, bozuldu" der. Bayrak okunamazsa da
+  KAPALI sayılır (belirsizlikte oynamaz).
+- **Sahte veri yok:** `bootstrap` yalnız sunucunun kendi saatini, `SK_`
+  önekli bayrakların **global** durumunu ve varsa iOS `AppInfo` satırını
+  döner; kayıt yoksa `ios: null` — uydurma sürüm numarası yazılmaz.
+
+**Kanıt**
+- `tests/sk/sk-uclari.test.ts` — 5 yasa: kayıt yokken 404 · kapalıyken 404
+  (gövde `SK_` sızdırmaz) · açıkken saat (ISO ≡ epoch) · açıkken bootstrap
+  (gerçek veri, `ios` kayda birebir) · **Y5 VAKUM** aynı koşuda 200 ↔ 404
+  gidip geliyor.
+- **Mutasyonla kanıtlı:** `router.use(skKapisi)` sökülünce Y1 · Y2 · Y5
+  kırmızı (3 failed / 2 passed), geri konunca 5/5 yeşil.
+- `npx tsc --noEmit` temiz. **Tam süit: 476 süit · 5.132 test yeşil.**
+
+**İki nöbet kırmızıya döndü, ikisi de düzeltildi**
+1. `tests/icerik/envanter-haritasi-nobet.test.ts` — iOS `Color.swift`i
+   okuyup `brandCyan` var mı diye bakıyordu ve yalnız `static let` şeklini
+   tanıyordu. iOS'ta token'lar **temaya bağlanınca** (M1-B1) şekil
+   `static var X: Color { … }` oldu ve nöbet token'ı "yok" saydı. Desen
+   `let|var` yapıldı. *(Aynı körlük iOS tarafında altı nöbette birden çıktı;
+   oradaki çözüm `IOS/tools/ortak/rdl_tokenlari.py`.)*
+2. `tests/utils/kanca-tavani-nobeti.test.ts` — yeni süitin `beforeAll`u
+   `resetDatabase()` çağırıp kendi tavanını İLAN ETMİYORDU (tavansız kanca
+   16 → 17). Tavan yazıldı (`}, 60_000`). Nöbet haklıydı: tavansız bir
+   sıfırlayıcı rekabet anında teşhisini basamadan ölür.
+
+**Bir tuzak ölçümle yakalandı (Türkçe kasası):** `SK_` bayrağının açıklaması
+"KAPALI DOĞAR" diye büyük harfle yazılmıştı; `sk-bayrak-kapisi` Y3 onu
+reddetti, çünkü `'KAPALI'.toLowerCase()` → `kapali` (noktalı i) verir ve
+desen `kapalı` (noktasız ı) arar. Kural gereğini yerine getiren bir metin
+SIRF BÜYÜK HARFLE yazıldığı için düşüyordu. Nöbet `toLocaleLowerCase('tr')`
+ile düzeltildi. Aynı tuzak Swift tarafında da kayıtlı (hüküm 21.179).
+
+⚠ **`npm test`in `test:prepare` adımı koşulamadı:** `prisma migrate reset`
+Prisma'nın kendi AI koruması tarafından açık kullanıcı onayı istiyor
+(`PRISMA_USER_CONSENT_FOR_DANGEROUS_AI_ACTION`). Hedef bizim **yerel test
+veritabanımız** (`cryptohighway_sk_test`, port 5433) — üretim değil — ama
+onay Reader'ındır; sıfırlama yapılmadı. Süit `test:full` ile, var olan şema
+üzerinde koşuldu ve yeşil. Sıfırlamalı koşu Reader onayıyla yapılır.
+
 ## 2026-09-20 · M1-A5
 
 **Yapıldı**

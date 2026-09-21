@@ -29,6 +29,17 @@ export interface FlagRow {
 
 /** FAZ-1..5 flag'leri — migrate sonrası seed (hepsi kapalı doğar). */
 export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }> = [
+  // ── SK (2.0) ─────────────────────────────────────────────────────────────
+  // `SK_` öneki 2.0'a ayrıldı ve `tests/sk/sk-bayrak-kapisi.test.ts` Y3 bu
+  // önekli her bayrağın açıklamasında "kapalı doğar" demesini ŞART koşar.
+  // ⚠ Ad UYDURULMADI: bugün gerçekten okunan tek bayrak budur (`/sk`
+  //   yüzeyinin kapısı). Sonraki bayraklar kendi modülleriyle doğar.
+  {
+    key: 'SK_BOOTSTRAP_ENABLED',
+    description:
+      "Satoshi's Keyboard sunucu yüzeyi (/sk/bootstrap · /sk/time) — KAPALI DOĞAR. " +
+      'Kapalıyken uçlar 404 döner: kapalı bir 2.0 yüzeyi dışarıdan VAR OLMAMALIDIR.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

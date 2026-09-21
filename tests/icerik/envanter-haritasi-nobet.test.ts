@@ -277,7 +277,13 @@ describe('YASA-14 · KAZANILAN ≠ SATIN ALINAN (token düzeyinde)', () => {
     const color = okuIOS(COLOR_SWIFT);
     for (const k of TOKEN_KAYNAKLARI) {
       let var_ = false;
-      if (k.kaynak === 'colorSwift') var_ = color.includes(`static let ${k.token} `) || color.includes(`static let ${k.token}=`);
+      // M1-B1 (2026-09-21): iOS token'larının bir kısmı TEMAYA BAĞLANDI ve
+      // şekli `static let X = Color(hex:…)`ten `static var X: Color { … }`e
+      // döndü. Tek şekli tanıyan bu satır `brandCyan`ı "yok" saydı — token
+      // yerindeydi, ölçü eskiydi. (Aynı körlük iOS tarafında altı nöbette
+      // birden çıktı; oradaki çözüm `tools/ortak/rdl_tokenlari.py`.)
+      if (k.kaynak === 'colorSwift')
+        var_ = new RegExp(`static (?:let|var) ${k.token}\\b`).test(color);
       if (k.kaynak === 'fonksiyon') var_ = color.includes(`func ${k.token}(`);
       if (k.kaynak === 'colorset') var_ = fs.existsSync(path.join(IOS_KOK, COLORSET_DIZINI, `${kebab(k.token)}.colorset`));
       expect({ token: k.token, kaynak: k.kaynak, var: var_ }).toEqual({ token: k.token, kaynak: k.kaynak, var: true });

@@ -1,0 +1,134 @@
+/**
+ * SK — Satoshi's Keyboard yüzeyinin sunucu tarafı (M1-B1, 2026-09-21)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Bugün iki şey verir: **sunucu saati** ve **bootstrap**. İkisi de uyanışın
+ * (M1-C) ilk milisaniyesinde gereken şeylerdir: istemci daha oturum
+ * açmadan, ekranın zamanlamasını ve hangi yüzeylerin açık olduğunu bilmek
+ * zorundadır.
+ *
+ * ═══ KAPALI DOĞAR — VE BU BİR CÜMLE DEĞİL, BİR KAPI ═══════════════════════
+ * Koruma kuralı 4: 2.0 üretime ancak M9'da, kapalı doğan `SK_*` bayraklarıyla
+ * iner. Bu yüzden `/sk` yüzeyinin TAMAMI tek bir bayrağın arkasındadır:
+ * `SK_BOOTSTRAP_ENABLED`. Bayrak kapalıyken uçlar **404** döner.
+ *
+ * ⚠ NEDEN 404, NEDEN 403 YA DA 503 DEĞİL: kapalı bir 2.0 yüzeyi, 1.3
+ *   istemcisi ve dışarıdan bakan herkes için **var olmamalıdır**. 403 "burada
+ *   bir şey var ama giremezsin", 503 "vardı, bozuldu" der; ikisi de 2.0'ın
+ *   varlığını ilan eder. 404 "böyle bir uç yok" der ve bayrak açılana kadar
+ *   doğrudur.
+ *
+ * ⚠ BELİRSİZLİKTE KAPALI: bayrak okunamazsa (DB/Redis erişilemez) uç AÇIK
+ *   sayılmaz. `bot.runner.botsEnabled`ın kayıtlı kuralı: "belirsizlikte
+ *   oynamaz". Burada da öyle — bir arıza 2.0'ı sessizce yayına sokmaz.
+ *
+ * ═══ SAHTE VERİ YOK ═══════════════════════════════════════════════════════
+ * `bootstrap` yalnız GERÇEKTEN VAR OLAN şeyi döner: sunucunun kendi saati,
+ * `SK_` önekli bayrakların **global** durumu ve (varsa) iOS `AppInfo`
+ * satırı. Uydurma sürüm numarası, sahte bakiye, örnek oyuncu yoktur; kayıt
+ * yoksa alan `null` gelir ve istemci bunu OFFLINE/bilinmiyor diye gösterir.
+ *
+ * ⚠ GLOBAL okuma, kullanıcı-bazlı DEĞİL: bu uçlar kimlik ÖNCESİdir
+ *   (`app.use(authenticator)` satırının üstünde kayıtlıdır). Rollout yüzdesi
+ *   ve allowlist kullanıcı gerektirir; burada kullanıcı yok. Bu yüzden
+ *   dönen şey "dünya için açık mı"dır ve alan adı bunu söyler.
+ */
+import { Platform } from '@prisma/client';
+
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+
+/** 2.0'a ayrılmış bayrak öneki (`tests/sk/sk-bayrak-kapisi.test.ts` Y3). */
+export const SK_BAYRAK_ONEKI = 'SK_';
+
+/** `/sk` yüzeyinin tamamını açan/kapayan bayrak. Kapalı doğar. */
+export const SK_KAPI_BAYRAGI = 'SK_BOOTSTRAP_ENABLED';
+
+/** Tek bayrağın GLOBAL durumu. Okunamazsa `false` (belirsizlikte kapalı). */
+export async function bayrakAcikMi(key: string): Promise<boolean> {
+  try {
+    const row = await prisma.featureFlag.findUnique({
+      where: { key },
+      select: { enabled: true },
+    });
+    return row?.enabled === true;
+  } catch (error) {
+    logger.warn('sk.flag.unreadable', {
+      key,
+      error: String((error as Error)?.message ?? error),
+    });
+    return false;
+  }
+}
+
+/** `/sk` açık mı. */
+export async function skAcikMi(): Promise<boolean> {
+  return bayrakAcikMi(SK_KAPI_BAYRAGI);
+}
+
+/**
+ * `SK_` önekli bayrakların global durumu. Kullanıcı-bazlı değerlendirme
+ * DEĞİL (bkz. dosya başlığı); rollout ve allowlist oturum ister.
+ */
+export async function skBayraklari(): Promise<Record<string, boolean>> {
+  try {
+    const rows = await prisma.featureFlag.findMany({
+      where: { key: { startsWith: SK_BAYRAK_ONEKI } },
+      select: { key: true, enabled: true },
+    });
+    return Object.fromEntries(rows.map((r) => [r.key, r.enabled === true]));
+  } catch (error) {
+    logger.warn('sk.flags.unreadable', {
+      error: String((error as Error)?.message ?? error),
+    });
+    return {};
+  }
+}
+
+export interface SunucuZamani {
+  /** ISO-8601, UTC. */
+  iso: string;
+  /** Unix epoch, milisaniye — uyanış beat'lerinin saydığı sayı. */
+  epochMs: number;
+}
+
+/**
+ * Sunucu saati. İstemcinin kendi saati YANLIŞ olabilir (kullanıcı değiştirir,
+ * cihaz sürüklenir) ve uyanışın 13 beat'i ile seri/gün sınırı aynı saate
+ * bakmak zorundadır.
+ */
+export function sunucuZamani(): SunucuZamani {
+  const now = new Date();
+  return { iso: now.toISOString(), epochMs: now.getTime() };
+}
+
+export interface SkBootstrap {
+  time: SunucuZamani;
+  /** `SK_` önekli bayrakların DÜNYA için açık olup olmadığı. */
+  globalFlags: Record<string, boolean>;
+  /** iOS `AppInfo` satırı — YOKSA `null`, uydurulmaz. */
+  ios: { minVersion: string; currentVersion: string } | null;
+}
+
+/** Uyanışın ilk isteği. Yalnız gerçekten var olan veriyi taşır. */
+export async function bootstrap(): Promise<SkBootstrap> {
+  const [globalFlags, ios] = await Promise.all([skBayraklari(), iosSurumu()]);
+  return { time: sunucuZamani(), globalFlags, ios };
+}
+
+async function iosSurumu(): Promise<SkBootstrap['ios']> {
+  try {
+    const row = await prisma.appInfo.findFirst({
+      where: { platform: Platform.IOS },
+      select: { minVersion: true, currentVersion: true },
+    });
+    return row ? { minVersion: row.minVersion, currentVersion: row.currentVersion } : null;
+  } catch (error) {
+    // Okunamadı ≠ yok. İstemciye `null` gider ama kayıt burada durur —
+    // "ölçülemeyen şey ölçülemedi yazılır".
+    logger.warn('sk.appInfo.unreadable', {
+      error: String((error as Error)?.message ?? error),
+    });
+    return null;
+  }
+}
