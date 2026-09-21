@@ -35,6 +35,16 @@ bugünkü prototiple aynı mı), İ2 canlı dil, İ3 ürün satırı dokunulmam�
 İ4 TR `pending`. **Mutasyonla kanıtlı:** kataloğa "demo" sokulunca İ1+İ2
 kırmızı, `urunKarari` kaldırılınca İ3 kırmızı.
 
+🔴 **İki yeni SK kapısı neredeyse hiç koşmayacaktı.** `tools/plan/kapilar.sh`
+kapsam sınavı yalnız `tools/plan/*_kapisi.py` desenini arıyordu; benim iki
+kapım `tools/nobet/*_guard.py` adıyla başka klasörde yaşıyor ve pre-push
+onları hiç görmüyordu (18 kapı koşuyordu, ikisi listede yoktu). Desen
+`tools/nobet/sk_*_guard.py`yi de kapsayacak şekilde genişletildi ve ikisi
+listeye yazıldı: **20 kapı, kırmızı yok**. **Mutasyonla kanıtlı:** listeye
+yazılmamış yeni bir `sk_*_guard.py` konunca kapsam sınavı kırmızı yanıyor.
+*(Aynı sınıf kusur bugün iOS tarafında da çıktı: orada sonuç dosyaları
+basename ile adlandırıldığı için bir kapı bir kapıyı gizliyordu.)*
+
 ⏸ **Arayüz metinleri (~2.500) bu turda ÇIKARILMADI — ölçüldü, sebebi yazılı:**
 prototipin 81 `.tsx` dosyasında **≈805 JSX metin düğümü** var ve bunlar
 bileşenlerin içine gömülü; mekanik çıkarım JSX ağacını yeniden yazmak

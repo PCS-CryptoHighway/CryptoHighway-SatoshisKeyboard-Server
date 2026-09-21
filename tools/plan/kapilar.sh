@@ -62,6 +62,13 @@ HIZLI=(
   tools/plan/i1_capraz.py
   tools/plan/android_park_kapisi.py
   tools/plan/lfa_only_launch_kapisi.py   # kod statik + prod kanıtı ≤7 gün (--prod ile SSH salt-okur yeniler)
+  # ── SK (2.0) kapıları ────────────────────────────────────────────────────
+  # ⚠ BAŞKA KLASÖRDE YAŞIYORLAR ve bu yüzden neredeyse sessizce dışarıda
+  #   kalıyorlardı: kapsam sınavı yalnız `tools/plan/*_kapisi.py` deseni
+  #   arıyordu, ikisi de `tools/nobet/*_guard.py`. Yazılıp hiç koşmayan bir
+  #   kapı, olmayan kapıdan beterdir — güven verir. Desen aşağıda genişledi.
+  tools/nobet/sk_saf_kural_guard.py      # *.rules.ts saf kalır (ithal çemberi · saat · sahte oyuncu)
+  tools/nobet/sk_icerik_guard.py         # katalog taze · canlı dil · ürün satırı dokunulmamış
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(
@@ -74,7 +81,7 @@ YAVAS=(
 # ── KAPSAM SINAVI — yeni bir kapı sessizce dışarıda kalamaz ────────────────
 kapsam_sinavi() {
   local eksik=0
-  for f in tools/plan/*_kapisi.py tools/plan/*_test.py; do
+  for f in tools/plan/*_kapisi.py tools/plan/*_test.py tools/nobet/sk_*_guard.py; do
     [ -e "$f" ] || continue
     local bulundu=0
     for k in "${HIZLI[@]}" "${YAVAS[@]}"; do
