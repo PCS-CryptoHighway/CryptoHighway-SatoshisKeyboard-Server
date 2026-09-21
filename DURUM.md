@@ -2,6 +2,58 @@
 
 > İmleç. 1.3 tarihçesi `Arsiv/DURUM-1.3.md`de (14.872 satır) duruyor.
 
+## 2026-09-21 · Saf kurallar prototipten taşındı (A)
+
+**25 kural dosyası + `sk.config.ts`**, altı klasörde: `sk-cekirdek` (rng ·
+sha256 · hash · config) · `sk-klavye` (keyboard · forge · cosmetics · packs ·
+dice) · `sk-piyasa` (perps · trade-log · us-market · bonding-curve ·
+launchpad · manip-market) · `sk-arena` (arcade · arena · lfa · merge-fall) ·
+`sk-topluluk` (community · legend · competition) · `sk-ilerleme` (rewards ·
+trial · growth · events). Matematik ve sayılar **değiştirilmedi**; değişen
+yalnız ithal yolları. `sk.config.ts` prototipin dört config dosyasının
+(`demo-params` · `markets` · `arcade-markets` · `modules` + `KEY_PER_KEYS`)
+bire bir birleşimi.
+
+**Nöbet: `tools/nobet/sk_saf_kural_guard.py` — 25 dosya · 44 ithal, dört yasa**
+K1 ithal çemberi (bir kural dosyası YALNIZ `sk-*` altından ithal eder; paket
+ithali de yasak — bu, "prisma/express import etmez" kuralını kapsar ve ondan
+güçlüdür), K2 yasaklı ad, K3 **saat dışarıdan** (`Date.now()` ve argümansız
+`new Date()` yasak; `new Date(ms)` serbest — o saati okumaz, verilen anı
+biçimlendirir), K4 sahte oyuncu üreticisi geri gelemez.
+**Mutasyonla kanıtlı:** bir kural dosyasına `prisma` sokulunca K1 + K2 kırmızı.
+
+**Testler: `tests/sk/` 10 süit · 50 test yeşil** (42'si prototipten 1:1
+taşınan vektör: core 5 · keyboard 5 · forge 9 · dice 3 · perps 5 · arcade 4 ·
+trade-log 1 · m5 10). Beklenen değerler değiştirilmedi; değişen koşucu
+(vitest → jest) ve ithal yolları. **Tam süit: 484 süit · 5.174 test yeşil.**
+**Mutasyonla kanıtlı:** Primal bandı 1250 → 1249 yapılınca merdiven vektörleri
+kırmızı (2490 ve 2486 dâhil).
+
+**Taşınmayanlar — hepsi ADIYLA yazılı, hiçbiri sessizce düşmedi**
+- **17 dışa açık fonksiyon çıkarıldı:** sahte oyuncu üretenler
+  (`palOwners` · `hallOfChampions` · `worldKeepers` · `contenders` ·
+  `rivalHandle` · `royaleBots` · `duelOpponent` · `seatChanges` ·
+  `pushHandle` · `botLaunch`) ve **onlara bağımlı** olanlar
+  (`arcadeBoard` · `arenaBoard` · `lfaBoard` · `mergeFallBoard` ·
+  `leagueLadder` · `recentLaunches` · `advanceToken`). Boardlar plan
+  arşivinde zaten "uyarlanan" sınıfında: sıralama/ödül matematiği gerçek
+  oyuncu satırları üzerinden yeniden kurulacak (mimari işi, Perşembe sonrası).
+- **`perps-flow.rules.ts` taşınmadı ve dosya silindi.** Sebep bir SINIR:
+  plan arşivi "simüle piyasa yapıcılar KALIR (… perps flow)" diyor, ama
+  akışın her pozisyonu `demoAddress` ile sahte bir cüzdan kimliği taşıyor.
+  "Kurgusal piyasa" ile "sahte oyuncu" arasındaki çizgi burada geçiyor ve
+  çizgiyi çekmek benim kararım değil. Aynı sınır `launchpad`ın kalabalık
+  fonksiyonları için de geçerli (çıkarıldılar).
+  **⏸ Reader kararı:** kurgusal piyasa akışı sahte cüzdan kimliğiyle mi
+  doğsun, kimliksiz mi, yoksa hiç mi?
+- **`store/cutoff.ts::buildCutoffRecord` taşınmadı.** Ölçüldü: 12 saf
+  olmayan modüle bağlı (`store`, `prices`, `bridge`, dört board). Saf
+  değil; saf olan kısmı (`competition`: `DAY_MS`, hafta/ay anahtarları,
+  kapanış günleri) taşındı.
+- **Ertelenen test vakaları** (konusu taşınmadığı için, her biri kendi
+  dosyasının başlığında adıyla yazılı): biçimlendirme 2 · saat 1 · sahte
+  mint adresi 2 · arcade board 2 · mum toplama 1.
+
 ## 2026-09-21 · M1-B1 · `/sk` uçları (kapalı doğdu)
 
 **Yapıldı**

@@ -1,0 +1,112 @@
+/**
+ * forge — prototipin test vektörleri, 1:1 (M1-B, 2026-09-21).
+ *
+ * Kaynak: `sk-prototype/tests/forge.test.ts`. Beklenen değerler
+ * DEĞİŞTİRİLMEDİ; değişen yalnız ithal yolları ve koşucu (vitest → jest;
+ * ikisinde de `describe/it/expect` globaldir).
+ *
+ * ⚠ Bu süit VERİTABANI İSTEMEZ. Kural dosyaları saftır; testleri de saf
+ *   kalmalı — bir gün bu dosya `prisma` isterse, ölçtüğü şey kural değil
+ *   servis olmuş demektir.
+ *
+ * ⚠ TAŞINMAYAN VAKA(LAR) — konusu taşınmadığı için:
+ *   · prices the mint in H2O from the SOL price
+ *   · derives a stable demo mint address
+ *   Bunlar silinmedi, ERTELENDİ: konuları taşındığı gün vektörleri de
+ *   gelir. "Test azaldı" ile "kapsam daraldı" aynı şey değildir; hangisi
+ *   olduğu burada YAZILI.
+ */
+
+import { DEMO } from '../../src/features/sk-cekirdek/sk.config'
+import { KEY_PER_KEYS } from '../../src/features/sk-cekirdek/sk.config'
+import {
+  STANDARD_STEPS,
+  TOTAL_STEPS,
+  calibrateKeysFirst,
+  capProblem,
+  chanceBps,
+  globalLevel,
+  keysForFullCurve,
+  nextStep,
+  stepCost,
+  type ForgeParams,
+} from '../../src/features/sk-klavye/forge.rules'
+import { BUYBACK_RATE, PACKS, buybackAmount, pickCosmetic, pickOdds } from '../../src/features/sk-klavye/packs.rules'
+
+const f = DEMO.forge
+const params: ForgeParams = {
+  keysFirst: calibrateKeysFirst(f.targetDaysToPal, f.topTwoDailyKeys, f.keysRatio),
+  keysRatio: f.keysRatio,
+  goldBase: f.goldBase,
+  usdBase: f.usdBase,
+  growth: f.growth,
+  chanceBps: f.chanceBps,
+  transformChanceBps: f.transformChanceBps,
+}
+
+describe('forge ladder', () => {
+  it('has 2,496 steps: 10 Standard levels and 2,486 KEYS steps', () => {
+    expect(TOTAL_STEPS).toBe(2_496)
+    expect(TOTAL_STEPS - STANDARD_STEPS).toBe(2_486)
+  })
+
+  it('levels up inside a band and transforms at its end', () => {
+    expect(nextStep({ tier: 'standard', plus: 0 })).toMatchObject({ type: 'level', to: { tier: 'standard', plus: 1 }, index: 0 })
+    expect(nextStep({ tier: 'standard', plus: 10 })).toMatchObject({ type: 'transform', to: { tier: 'paragon', plus: 0 }, index: 10 })
+    expect(nextStep({ tier: 'paragon', plus: 0 })).toMatchObject({ type: 'level', index: 11 })
+    expect(nextStep({ tier: 'primal', plus: 1_250 })).toMatchObject({ type: 'transform', to: { tier: 'pal' }, index: 2_495 })
+    expect(nextStep({ tier: 'pal', plus: 0 })).toEqual({ type: 'max' })
+    expect(globalLevel({ tier: 'paragon', plus: 0 })).toBe(10)
+  })
+
+  it('charges KEYS from the Paragon transformation on, rising every step', () => {
+    expect(stepCost(nextStep({ tier: 'standard', plus: 9 }), params).key).toBe(0)
+    const first = stepCost(nextStep({ tier: 'standard', plus: 10 }), params).key
+    const second = stepCost(nextStep({ tier: 'paragon', plus: 0 }), params).key
+    expect(first).toBeGreaterThan(0)
+    expect(second).toBeGreaterThan(first)
+  })
+
+  it('reaches Primal Ancient Legendary in about 317 days for a player always in the top two', () => {
+    const keyboardAndMaster = 2 * keysForFullCurve(params)
+    expect(keyboardAndMaster / f.topTwoDailyKeys).toBeCloseTo(317, 5)
+    expect(params.keysFirst * KEY_PER_KEYS).toBeGreaterThan(0)
+  })
+
+  it('makes a Boost Scroll certain and keeps the odds otherwise', () => {
+    const step = nextStep({ tier: 'paragon', plus: 4 })
+    expect(chanceBps(step, params, true)).toBe(10_000)
+    expect(chanceBps(step, params, false)).toBe(7_500)
+  })
+
+  it('caps items by the Master: one to that, one to this', () => {
+    const lvl = nextStep({ tier: 'standard', plus: 0 })
+    expect(capProblem('keyboard', lvl, { tier: 'standard', plus: 0 })).toContain('Forge the Master first')
+    expect(capProblem('keyboard', lvl, { tier: 'standard', plus: 1 })).toBeNull()
+    const transform = nextStep({ tier: 'standard', plus: 10 })
+    expect(capProblem('keyboard', transform, { tier: 'standard', plus: 10 })).toContain('Paragon Master first')
+    expect(capProblem('keyboard', transform, { tier: 'paragon', plus: 0 })).toBeNull()
+    expect(capProblem('master', lvl, null)).toBeNull()
+  })
+})
+
+describe('NFT conversion', () => {
+})
+
+describe('packs', () => {
+  it('publishes odds that add up to 100%', () => {
+    for (const pack of PACKS) expect(pack.odds.reduce((n, r) => n + r.weightBps, 0)).toBe(10_000)
+  })
+
+  it('maps rolls onto the odds table', () => {
+    const pack = PACKS[1]
+    expect(pickOdds(pack, 0).id).toBe('common')
+    expect(pickOdds(pack, 9_999).id).toBe('relic')
+    expect(pickCosmetic('relic', 9_999).rarity).toBe('relic')
+  })
+
+  it('buys items back at 85% of the pack price', () => {
+    expect(BUYBACK_RATE).toBe(0.85)
+    expect(buybackAmount(PACKS[0], 'gold')).toBe(102)
+  })
+})

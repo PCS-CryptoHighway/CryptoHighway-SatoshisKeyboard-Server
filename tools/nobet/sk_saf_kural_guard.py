@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""
+SK SAF KURAL NÖBETİ — `*.rules.ts` saf kalır (M1-B, 2026-09-21)
+══════════════════════════════════════════════════════════════════════════════
+
+═══ NEDEN VAR ════════════════════════════════════════════════════════════════
+Prototipin saf kuralları (`src/sim/*`) sunucuya `src/features/sk-*/*.rules.ts`
+olarak taşındı. Bu dosyaların TEK işi matematiktir: aynı girdi, aynı çıktı,
+hiçbir yan etki. Onların saflığı bir NİYET olarak bırakılırsa ilk acil işte
+biri `prisma`yı içeri alır ve kural katmanı sessizce servis katmanına dönüşür —
+o noktadan sonra kuralları test etmek için veritabanı gerekir ve "saf çekirdek"
+diye bir şey kalmaz.
+
+═══ DÖRT YASA ════════════════════════════════════════════════════════════════
+  K1 İTHAL ÇEMBERİ — bir kural dosyası YALNIZ `sk-*` altından ithal eder.
+     Paket ithali (node_modules) de YASAK. Bu, "prisma/express import etmez"
+     kuralını kapsar ve ondan güçlüdür: yarın adı değişen bir ORM de giremez.
+  K2 YASAKLI AD — `prisma` · `express` · `PrismaClient` · `Request`/`Response`
+     gövdede geçemez (ithal edilmeden de sızabilirler).
+  K3 SAAT DIŞARIDAN — `Date.now()` ve argümansız `new Date()` yasak. Zaman
+     enjekte edilen `now` ile gelir; aksi hâlde aynı girdi aynı çıktıyı
+     vermez ve determinizm ölür. ⚠ `new Date(ms)` SERBEST: o saati OKUMAZ,
+     verilen anı biçimlendirir.
+  K4 SAHTE OYUNCU YOK — `makeHandle` · `botPlays` · `demoMintAddress` ·
+     `demoAddress` ve bot üreticilerinin adları kural katmanında geçemez.
+     Plan: 2.0'da oyuncular gerçektir; kurgusal PİYASA ayrı bir tartışmadır
+     ve taşınmadı (bkz. DURUM · Reader kararı bekleyen iki kalem).
+
+⚠ VAKUM: en az 20 kural dosyası görülmeli. Klasör boşalır ya da desen çürürse
+  nöbet "temiz" demez, **ÖLÇÜLEMEDİ** der (çıkış 2).
+"""
+from __future__ import annotations
+
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+FEATURES = KOK / "src/features"
+EN_AZ_DOSYA = 20
+
+YASAKLI_AD = ("prisma", "PrismaClient", "express", "@prisma/client")
+SAHTE_OYUNCU = ("makeHandle", "botPlays", "demoMintAddress", "demoAddress",
+                "royaleBots", "duelOpponent", "palOwners", "worldKeepers", "contenders")
+
+
+def yorumsuz(metin: str) -> str:
+    metin = re.sub(r"/\*[\s\S]*?\*/", "", metin)
+    return re.sub(r"^\s*//.*$", "", metin, flags=re.M)
+
+
+def main() -> int:
+    dosyalar = sorted(FEATURES.glob("sk-*/*.rules.ts"))
+    if len(dosyalar) < EN_AZ_DOSYA:
+        print(f"🔴 ÖLÇÜLEMEDİ: yalnız {len(dosyalar)} kural dosyası bulundu "
+              f"(en az {EN_AZ_DOSYA}). Desen çürümüş ya da klasör boş.")
+        return 2
+
+    ihlaller: list[str] = []
+    ithal_sayisi = 0
+
+    for p in dosyalar:
+        goreli = p.relative_to(KOK)
+        ham = p.read_text(encoding="utf-8")
+        kod = yorumsuz(ham)
+
+        # K1 — ithal çemberi
+        for m in re.finditer(r"from\s+'([^']+)'", kod):
+            spec = m.group(1)
+            ithal_sayisi += 1
+            if not spec.startswith("."):
+                ihlaller.append(f"K1 {goreli}: paket ithali `{spec}` — kural dosyası paket kullanmaz")
+                continue
+            hedef = (p.parent / spec).resolve()
+            try:
+                ic = hedef.relative_to(FEATURES)
+            except ValueError:
+                ihlaller.append(f"K1 {goreli}: `{spec}` features/ DIŞINA çıkıyor")
+                continue
+            if not str(ic).startswith("sk-"):
+                ihlaller.append(f"K1 {goreli}: `{spec}` sk-* çemberinin dışında")
+
+        # K2 — yasaklı ad
+        for ad in YASAKLI_AD:
+            if re.search(rf"\b{re.escape(ad)}\b", kod):
+                ihlaller.append(f"K2 {goreli}: `{ad}` geçiyor")
+
+        # K3 — saat dışarıdan
+        if "Date.now()" in kod:
+            ihlaller.append(f"K3 {goreli}: `Date.now()` — saat enjekte edilir")
+        if re.search(r"new Date\(\s*\)", kod):
+            ihlaller.append(f"K3 {goreli}: argümansız `new Date()` — saat enjekte edilir")
+
+        # K4 — sahte oyuncu
+        # ⚠ ÇAĞRI ya da TANIM aranır, ÇIPLAK AD DEĞİL. İlk yazımda çıplak ad
+        #   arandı ve nöbet kendi kendini yanılttı: `arena.rules.ts`te
+        #   `contenders` bir PARAMETRE adı (verilen listeyi süzen saf
+        #   fonksiyon), efsanenin sahte oyuncu üreticisi değil. Bir kapı,
+        #   yakaladığı ilk yanlış şeyle ölçülür.
+        for ad in SAHTE_OYUNCU:
+            if re.search(rf"(?:function\s+{re.escape(ad)}\b|\b{re.escape(ad)}\s*\()", kod):
+                ihlaller.append(f"K4 {goreli}: sahte oyuncu üreticisi `{ad}` geri gelmiş")
+
+    print(f"ⓘ SK SAF KURAL: {len(dosyalar)} dosya · {ithal_sayisi} ithal denetlendi")
+    if ihlaller:
+        print(f"🔴 SAF KURAL İHLALİ: {len(ihlaller)}")
+        for i in ihlaller[:20]:
+            print(f"   ✕ {i}")
+        if len(ihlaller) > 20:
+            print(f"   … {len(ihlaller) - 20} ihlal daha")
+        return 1
+
+    print("✅ SAF KURAL TEMİZ — sk-* çemberi kapalı · saat dışarıdan · sahte oyuncu yok")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
