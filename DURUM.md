@@ -1,5 +1,15 @@
 # DURUM — Server
 
+## 2026-09-23 · Yerel DB tohumu (2.0 TestFlight'ın bağlandığı `cryptohighway_sk` @ 127.0.0.1:5433)
+
+**Adım 1 · statik tohum koştu.** `npx ts-node src/seed/start.ts static` —
+`start.ts`e yeni mod: `startSeed()`in yalnız oyun verisi adımları. Her
+yazmadan önce `prisma migrate status` hedefi ölçtü: `127.0.0.1:5433`.
+Bilerek DIŞARIDA: 12 test hesabı + rolleri + bildirim tercihleri, onların
+66 eşyası, 26 pazar ilanı, 26 rezervasyonu, 12 MemoryCore bakiyesi, uydurma
+değerli geliştirme sinyali, geliştirme kervan eşlemesi (gerekçe fonksiyon
+başlığında). Tohum tablosu ve uç tablosu aşağıdaki adımlarda.
+
 ## 2026-09-22 · Üretim anahtarı bulundu (yalnız yeri yazıldı, değeri değil)
 
 `cryptohighway-server.pem` **bu Mac'te var** — Reader'ın `~/Documents`

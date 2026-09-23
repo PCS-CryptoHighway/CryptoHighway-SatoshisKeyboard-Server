@@ -1454,6 +1454,48 @@ export async function startSeed() {
   await seedAppInfo();
 }
 
+/**
+ * YALNIZ OYUNUN STATİK VERİSİ (2.0 · 2026-09-23) — `start.ts static`.
+ *
+ * "Her şey gerçek" kuralı (plan §0.3): sahte oyuncu, uydurma sayı yazılmaz.
+ * `startSeed()`in şu adımları BİLEREK DIŞARIDA:
+ *   · seedUsers / seedUserRoles / seedUserNotificationPreferences — 12 test
+ *     hesabı (`user1@…`, `getuser@…`); oyuncu değiller.
+ *   · seedUserItems / seedStoreItems / seedUserItemReservations — o hesapların
+ *     envanteri ve pazar ilanları (placehold.co görselli satıcılar).
+ *   · seedMemoryCores — o hesapların P1X bakiyeleri.
+ *   · seedSignals — "Development signal snapshot for integration tests":
+ *     uydurma trend/olasılık değerleri taşıyan bir sinyal.
+ *   · seedCaravanItems — Basic abonelik ürününe Demolition Ram bağlayan
+ *     geliştirme eşlemesi; kervan rafının gerçek üreticisi
+ *     `scripts/seed-caravan-rafi.ts`.
+ *   · seedAppInfo — 1.0.0 literalleri; 2.0 satırı ayrı ve bilinçli yazılır.
+ */
+export async function startStaticSeed() {
+  await seedRoles();
+  await seedPermissions();
+  await seedRolePermissions();
+  await seedConfigurations();
+  await seedRefinementConfig();
+  await seedStreakMilestones(sharedPrisma);
+  await seedLeaderboardRewards();
+
+  await seedGames();
+  await seedCategories();
+  await seedItems();
+  await seedContentTranslations();
+  await seedMasterItems();
+  await seedTradePairs();
+
+  await seedStoreProducts();
+  await seedPackDefinitions();
+  await seedTopUps();
+  await seedSubscriptionPlans();
+
+  await seedNotificationTemplates(prisma);
+  await seedRewardCampaigns();
+}
+
 async function main() {
   const args = process.argv.slice(2);
   
@@ -1481,10 +1523,14 @@ async function main() {
         await seedRefinementConfig();
         console.log('[OK] Refinement config seeded.');
         break;
+      case 'static':
+        await startStaticSeed();
+        console.log('[OK] Static game data seeded (no test users, no fixtures).');
+        break;
       // Add more specific seeds here as needed
       default:
         console.log(`[ERROR] Unknown seed type: ${seedType}`);
-        console.log('Available specific seeds: notifications, leaderboard, campaigns, refinement');
+        console.log('Available specific seeds: notifications, leaderboard, campaigns, refinement, static');
         process.exit(1);
     }
   } else {
