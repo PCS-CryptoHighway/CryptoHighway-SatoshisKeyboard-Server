@@ -10,6 +10,33 @@ Bilerek DIŞARIDA: 12 test hesabı + rolleri + bildirim tercihleri, onların
 değerli geliştirme sinyali, geliştirme kervan eşlemesi (gerekçe fonksiyon
 başlığında). Tohum tablosu ve uç tablosu aşağıdaki adımlarda.
 
+**Adım 2 · betikler + app-info + bayrak (her biri `migrate status` ölçümüyle).**
+
+| kaynak | yazılan | satır |
+|---|---|---|
+| `start.ts static` | rol/izin 3+3+3 · configuration 3 · refinementConfig 1 · streak basamağı 6 · leaderboard ödülü 15 · game 5 · category 3 · item 26 (20 JSON + 6 master) · contentTranslation 25 · trade pair 2 · storeProduct 13 · packDefinition 6 · topUp 3 · subscriptionPlan 5 · notificationTemplate 38 · rewardCampaign 1 + günlük görev 7 | 159 |
+| `seed-faz0-flags` | featureFlag 19, **hepsi kapalı** | 19 |
+| `seed-daily-rewards` | dailyReturnSlot 28 | 28 |
+| `seed-quests` · `seed-events` · `seed-offer-templates` · `seed-vip-tiers` | 9 · 3 · 4 · 5, hepsi `active=false` | 21 |
+| `seed-season` · `-2` · `-3` (`ALLOW_WRITE=1`) | 3 sezon `SCHEDULED/active=false` + 300 kademe; tarihler betiğin kendi zinciri (S1 = bugün) | 303 |
+| elle (`prisma`, bağlantı `127.0.0.1:5433` ölçüldü) | `app-info IOS` **min 1.0.0 · current 2.0** · `SK_BOOTSTRAP_ENABLED=true` (yalnız bu DB) | 1 + 1 |
+
+**Bilerek YAZILMADI:** `seed-bots` (sahte oyuncu) · `seed-vendor-liquidity`
+(sistem hesabı P2P defterine satış emri = kurgusal piyasa yapıcı, §0.3) ·
+`seed-bushido/tempest/tetsu-line` (eşyayı vendor satış emriyle birlikte
+kurar; aynı gerekçe — ⏸ Reader hükmü) · `seed-caravan-rafi` kuru koştu:
+**0/13 kabul** ("VAKUM"), yazacak satır yok · `seed-starter-pack*` /
+`seed-founder-pack` / `seed-marketplace-notification-templates` (kanonik
+kaynakları `start.ts static` içinde zaten koştu; ikinci doğum noktası
+açılmadı). Sayım: `user 0 · mission 0 · memoryCore 0 · userItem 0 ·
+storeItem 0 · marketDeployment 0 · caravanItem 0`.
+
+**app-info gerekçesi:** iOS `currentVersion`ı hiç okumuyor; yalnız
+`minVersion` zorla-güncelleme tabanı (`AppInfoViewModel.isBelowMinVersion`,
+fail-open). 1.3 mantığı: taban yalnız sahada bozuk build varken yükseltilir
+→ tohum tabanı `1.0.0` kaldı; `currentVersion` = trenin `MARKETING_VERSION`ı
+`2.0`. Canlının değeri **ölçülemedi** (üretim okunmaz).
+
 ## 2026-09-22 · Üretim anahtarı bulundu (yalnız yeri yazıldı, değeri değil)
 
 `cryptohighway-server.pem` **bu Mac'te var** — Reader'ın `~/Documents`
