@@ -37,6 +37,38 @@ fail-open). 1.3 mantığı: taban yalnız sahada bozuk build varken yükseltilir
 → tohum tabanı `1.0.0` kaldı; `currentVersion` = trenin `MARKETING_VERSION`ı
 `2.0`. Canlının değeri **ölçülemedi** (üretim okunmaz).
 
+**Adım 3 · açılış uçları yerel sunucuya karşı (`127.0.0.1:3000`, LAN
+`10.206.67.108:3000` → `/app-info/IOS` 200).** Liste iOS kodundan çıkarıldı
+(`AppCoordinator.start` → `SessionManager` → prefetch → `startMainFlow` →
+`MainTabView`/`SKKokKatmani`). Token'lı uçlar **token'sız** sınandı: 401 =
+rota var, kapı çalışıyor; gövde **ölçülemedi** (Firebase anonim hesap açmak
+üretim Firebase projesine yazmak olur). "Veri" sütunu o uçlarda DB sayımından
+çıkarımdır, ölçüm değil.
+
+| uç | kod | veri |
+|---|---|---|
+| GET `/app-disclaimer` | 200 | dolu |
+| GET `/app-info/IOS` | 200 | dolu (1.0.0 / 2.0) |
+| GET `/sk/time` · `/sk/bootstrap` | 200 · 200 | dolu (iOS henüz çağırmıyor) |
+| GET `/market/tickers` | 200 | dolu, canlı BTC/ETH/SOL |
+| POST `/logs/error` | 400 (boş gövde) | public; sahte kayıt yazılmadı |
+| WS `/?token=` | 101 | upgrade kabul |
+| GET `/users/me/records` · `/users/{uid}` | 401 | yeni oyuncuda boş |
+| POST `/users/guest` | 401 | **token'la 403 GUEST_DISABLED** (bayrak kapalı, `guest.service.ts:54`) |
+| GET `/caravan/items/current` | 401 | boş (caravanItem 0 — rafi VAKUM) |
+| GET `/caravan/topups` | 401 | dolu (3) |
+| GET `/store/items` · `/marketplace/deployments` | 401 | boş (ilan 0 — P2P, dürüst boş) |
+| GET `/intel/current` | 401 | boş (mission 0 — sinyal yok) |
+| GET `/config/flags` · `/experiments/assignments` | 401 | 19 bayrak, 1 açık |
+| GET `/daily-return/home` · `/quests/home` · `/season/home` · `/events/calendar` | 401 | tanım dolu, bayraklar kapalı |
+| GET `/daily-challenge/today` · `/trial/reforge/status` · `/orders/standings` | 401 | ölçülemedi |
+| POST `/analytics/events` · `/notifications/devices/register` | 401 | yazma ucu |
+
+`/health` → `degraded`: DB/Redis/Firebase ok; worker'lar (`activeMission`,
+`liquidationWatcher`) yok — yalnız ana süreç ayakta; mail ESOCKET (yerel SMTP
+yok); sezon 7 uyarı (bayrak kapalı, beklenen); storefront 62 ihlal —
+**açıklanmadı**, boot'taki boş DB ölçümü olabilir, 15 dk turunda yeniden bak.
+
 ## 2026-09-22 · Üretim anahtarı bulundu (yalnız yeri yazıldı, değeri değil)
 
 `cryptohighway-server.pem` **bu Mac'te var** — Reader'ın `~/Documents`
