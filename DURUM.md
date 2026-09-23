@@ -69,6 +69,20 @@ rota var, kapı çalışıyor; gövde **ölçülemedi** (Firebase anonim hesap a
 yok); sezon 7 uyarı (bayrak kapalı, beklenen); storefront 62 ihlal —
 **açıklanmadı**, boot'taki boş DB ölçümü olabilir, 15 dk turunda yeniden bak.
 
+**Adım 4 · Reader hükümleri (orkestra iletti, 2026-09-23 07:00).**
+(1) `GUEST_ENABLED` **yalnız bu yerel DB'de açıldı**. Hedef iki kez ölçüldü:
+`migrate status` → `127.0.0.1:5433` ve bağlantının kendi sorgusu. Tohum
+kuralı değişmedi, bayrak kapalı doğar. Kanıt: sunucunun kod yolu
+(`evaluateFlagsForUser`) yazmadan önce `false` okudu. Sunucunun kendi
+doldurduğu Redis önbelleği (`feature-flags:all`, TTL 60 sn) şimdi
+`GUEST_ENABLED=true` taşıyor. `POST /users/guest` token'sız hâlâ 401, çünkü
+giriş kapısı bayraktan önce geliyor. Anonim token'la 403 `GUEST_DISABLED`
+dalı artık tetiklenmez; bu uçtan uca **ölçülemedi** (token üretimi üretim
+Firebase'ine yazmak olur), telefondaki "SET OUT" denemesi ölçecek.
+(2) app-info `1.0.0 / 2.0` kalıyor. (3) Bushido/Tempest/Tetsu ve vendor
+vitrini yazılmadı. Eşyalar silinmedi; 2.0'daki satış biçimi açık hüküm
+olarak orkestrada.
+
 ## 2026-09-22 · Üretim anahtarı bulundu (yalnız yeri yazıldı, değeri değil)
 
 `cryptohighway-server.pem` **bu Mac'te var** — Reader'ın `~/Documents`
