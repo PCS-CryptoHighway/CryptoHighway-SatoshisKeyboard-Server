@@ -50,6 +50,19 @@ ff508e86). 398'e bakılmadı (§6.7 HAYIR).
   `.env`de `ADMIN_API_SECRET` var mı okunmadı — gizli değer kuralı); tam süit
   (476+) koşulmadı. Üretime hiçbir şey yazılmadı.
 
+**⚠ YEREL SUNUCU DÜŞTÜ — bu oturumun yan etkisi (orkestra ölçümü 23:10, bu oturum 23:21–23:28).**
+Dev sunucu (`npm run dev` → `ts-node-dev --respawn`) bu çalışma ağacından
+koşuyor; cherry-pick'ler ve iki mutasyon sınavı (kaynak dosyayı ~18 kez
+değiştirip geri yükler) sunucuyu tekrar tekrar yeniden başlattı. Ölçüm:
+`curl 127.0.0.1:3000/sk/time` → **000** (23:21:35 → 23:27:51, 40 deneme;
+LAN `192.168.1.104:3000` de 000). API çocuğu PID 53114 ~23:14'te doğdu,
+%66–99 CPU, 3000'i dinlemiyor. TestFlight 2002 telefonu bu sürede OFFLINE.
+Süreç öldürülmedi/yeniden başlatılmadı (orkestra kuralı; süreç Reader'ın).
+Testler canlı dev DB'ye (`cryptohighway_sk`) değil, 5433'te izole
+`chw-test-izole-<pid>` veritabanlarına koştu. **Kural (orkestra):** bu
+ağaçta sunucu koşarken iş ayrı git worktree'de yapılır, buraya yalnız yeşil
+commit fast-forward ile gelir.
+
 **AÇIK KALEMLER (Reader KARARI §6)**
 - ⏸ **Bayat sinyal kartı — tek kalem, iOS yarısı ayrı adım.** Sunucu yarısı
   artık `sk`te (`3b1d01ef`: kare `{type:'signal:update', payload:{kind,signalId,ts}}`).
