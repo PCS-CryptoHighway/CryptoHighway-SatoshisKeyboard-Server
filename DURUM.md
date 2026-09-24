@@ -1,5 +1,67 @@
 # DURUM — Server
 
+## 2026-09-24 · Drift kararı §6 (1–5) uygulandı — sinyal paneli + canlı kanal + panel kapısı
+
+**Yapıldı** (dal `sk`, taban `83345d36`; Reader KARARI `DRIFT-RAPORU.md` §6).
+
+| commit | ne | kaynak (eski/) |
+|---|---|---|
+| `c3f5f7c2` | sinyal paneli `/admin/intel/panel` (form + `GET/PATCH /admin/intel/current` + `POST /admin/intel`) | 484f267e, olduğu gibi |
+| `42266e89` | panel gerekçe yorumu düzeltmesi | be64920a, **yalnız `src/`** (CEVAPLAR.md alınmadı) |
+| `3b1d01ef` | ölü `signal:update` kanalı `wssOnline`a bağlandı (sunucu yarısı) | f308f8dc, olduğu gibi |
+| `eb418a29` | 2.0 uyarlaması: ayar yoksa genel 401 + sunucu günlüğüne uyarı (panel **ve KPI panosu**) · kapısız sayfa `X-Admin-Secret` adını göstermez (anahtarı `Authorization: Bearer` ile yollar; kapı ikisini de okur) · `app.ts:257` yorumu · güvenlik testi genişledi | a26bd895/932ae161'in yerine (503 alınmadı) |
+
+Üçü `--reset-author` ile nötr yazar (`sk-proto`); mesajlar İngilizce, kaynak sha'yı anar.
+
+**Cherry-pick temizliği bugünkü `sk` @ `83345d36`te yeniden ölçüldü** (scratch
+klon, sonra gerçek dal): 484f267e temiz (`app.ts` otomatik birleşti) ·
+be64920a bütün hâlde **CEVAPLAR.md çakışır**, `src/` kısmı temiz uygulanır ·
+f308f8dc temiz.
+
+**Sayım tabloyla eşit (16 = eski/main 14 + asc-gonderim-kapisi 2):** alınan 5
+(484f267e · be64920a kod · f308f8dc · a26bd895 + 932ae161 niyeti uyarlanarak)
+· bekle 1 (9d8eacc7) · zaten sk'de 2 (465ade8b · 17a9ea34) · alınmayan 8
+(b3803cd0 · 7deca064 · 47875a8f · 3ce43e92 · d6fdbc2f · e283ef98 · 9e31cb87 ·
+ff508e86). 398'e bakılmadı (§6.7 HAYIR).
+
+**Kanıt**
+- `tsc --noEmit` src 0 · tests 0.
+- İzole DB (`scripts/test-izole.sh`; her koşudan önce `prisma migrate status`
+  → `cryptohighway_sk_test` @ `127.0.0.1:5433`, izole DB aynı sunucuda
+  `chw-test-izole-<pid>`, koşu sonunda düşürüldü): **48 süit · 338 test yeşil**
+  = `tests/sk` (12) + `tests/mission` (12) + `tests/core` + kpi-endpoint +
+  source-encoding + lfa-only-mount + rol-sozlugu + coin-kapsami-yonetim +
+  season-orphan-incident + yetki-oran-matrisi + `tests/daily-challenge`.
+- Yeni `tests/core/admin-kapisi.test.ts`: yol listesini **elle tutmaz** —
+  `app.ts`in `/admin`e bağladığı her router'ın her rotası (bugün 5 kapılı:
+  daily-market-offer · kpi · intel/current GET+PATCH · intel POST) ayar
+  yokken 401 (5xx değil) + gövdede ayar adı yok + günlükte uyarı; panel
+  sayfası başlık adını göstermez ama anahtarı gönderir (kontrol).
+- `guvenlik-sozlesmesi` GEREK-1264: liste koddaki her `process.env.ADMIN_API_SECRET`
+  okuyucusuyla eşitlenir · regex 4xx **ve 5xx** · uyarı **her kapının**
+  `if (!anahtar) {…}` bloğunda aranır.
+- **Mutasyon:** panel `tools/nobet/intel_panel_mutasyon.py` **11/11 kırmızı**
+  (M1–M6 1.3'ten, çapa yeni kapıya göre; M7 uyarı sökülür · M8 503+ayar adı ·
+  M9 sayfa başlık adını basar · M10 Bearer okuması sökülür · M11 KPI uyarısı
+  sökülür), kontrol yeşil. Sinyal kanalı `sinyal_canli_haber_mutasyon.py`
+  **6/6 kırmızı**, kontrol yeşil. Karneler `tools/nobet/*-karnesi.txt`.
+- Ad taraması (diff + commit yazar/mesaj): 0.
+- **Ölçülemedi / yapılmadı:** panel yerel sunucuda elle açılmadı (yerel
+  `.env`de `ADMIN_API_SECRET` var mı okunmadı — gizli değer kuralı); tam süit
+  (476+) koşulmadı. Üretime hiçbir şey yazılmadı.
+
+**AÇIK KALEMLER (Reader KARARI §6)**
+- ⏸ **Bayat sinyal kartı — tek kalem, iOS yarısı ayrı adım.** Sunucu yarısı
+  artık `sk`te (`3b1d01ef`: kare `{type:'signal:update', payload:{kind,signalId,ts}}`).
+  2.0 iOS dinlemiyor: `RealTimeService.swift` tanımadığı kareyi sessizce
+  atıyor, `SignalRepository.swift` önbellek süresi 24 saat. Kalem kapanması =
+  iOS dinleyici + önceki kartı tazeleme + önbellek süresi, aynı adımda;
+  yalnız sunucu yarısı oyuncuya görünür bir şey değiştirmez.
+- ⏸ **apple.1000 (Apple ile Giriş) — DOĞRULANMAMIŞ açık kalem.** Giriş
+  dosyaları sk ile 1.3/397 arasında bayt bayt aynı; 1.3 kaydı arızayı çapa
+  düzeltmesinden sonra da sayıyor. Kök sebep ölçülmedi; **gerçek cihazda**
+  (TestFlight 2.0) ölçülecek.
+
 ## 2026-09-24 · M1-C sunucu yarısı — cüzdan sheet'i + uyanış ilerlemesi (kapalı doğdu)
 
 **Yapıldı** (commit `e5bd06cc`, dal `sk`). Plan "S1 paralel: sk-cuzdan,
