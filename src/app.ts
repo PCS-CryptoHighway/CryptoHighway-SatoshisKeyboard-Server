@@ -66,6 +66,7 @@ import statsPublicRouter from './features/statistics/statistics.public.route';
 import { appInfoPublicRouter, appInfoProtectedRouter } from './features/app/app.route';
 import disclaimerRouter from './features/app/disclaimer.route';
 import skRouter from './features/sk/sk.route';
+import skKimlikliRouter from './features/sk/sk.kimlikli.route';
 import legalRouter from './features/app/legal.route';
 import { refundRouter } from './features/refund';
 import marketplaceRouter from './features/marketplace/marketplace.route';
@@ -259,6 +260,10 @@ app.use(authenticator);
 app.use(authenticatedUserLimiter);
 app.use('/logs', uiLogPrivateRouter);
 app.use('/users', userRouter);
+// SK (2.0) — kimlik SONRASI uçlar (M1-C: cüzdan sheet'i + uyanış ilerlemesi).
+// Şemsiye `SK_BOOTSTRAP_ENABLED` + modül bayrağı, ikisi de KAPALI DOĞAR;
+// kapalıyken 404. 1.3 istemcisinin çağırdığı hiçbir yol değişmedi.
+app.use('/sk', skKimlikliRouter);
 app.use('/memory-cores', memoryCoreRouter);
 app.use('/categories', categoryRouter);
 app.use('/games', gameRouter);

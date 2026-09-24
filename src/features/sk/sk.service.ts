@@ -37,6 +37,7 @@ import { Platform } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
+import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 
 /** 2.0'a ayrılmış bayrak öneki (`tests/sk/sk-bayrak-kapisi.test.ts` Y3). */
 export const SK_BAYRAK_ONEKI = 'SK_';
@@ -64,6 +65,26 @@ export async function bayrakAcikMi(key: string): Promise<boolean> {
 /** `/sk` açık mı. */
 export async function skAcikMi(): Promise<boolean> {
   return bayrakAcikMi(SK_KAPI_BAYRAGI);
+}
+
+/**
+ * Kimlikli bir SK modülünün bayrağı BU KULLANICI için açık mı (M1-C · S1).
+ *
+ * Şemsiye (`SK_BOOTSTRAP_ENABLED`) global okunur; modül bayrağı ise
+ * kullanıcı-bazlı: rollout yüzdesi ve `payload.allowUserIds` (testçiler)
+ * burada anlam taşır, çünkü oturum vardır. Okunamazsa `false`.
+ */
+export async function skModulAcikMi(userId: string, key: string): Promise<boolean> {
+  try {
+    const flags = await evaluateFlagsForUser(userId);
+    return flags[key]?.enabled === true;
+  } catch (error) {
+    logger.warn('sk.moduleFlag.unreadable', {
+      key,
+      error: String((error as Error)?.message ?? error),
+    });
+    return false;
+  }
 }
 
 /**

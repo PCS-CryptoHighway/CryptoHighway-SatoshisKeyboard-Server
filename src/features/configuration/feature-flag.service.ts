@@ -40,6 +40,20 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       "Satoshi's Keyboard sunucu yüzeyi (/sk/bootstrap · /sk/time) — KAPALI DOĞAR. " +
       'Kapalıyken uçlar 404 döner: kapalı bir 2.0 yüzeyi dışarıdan VAR OLMAMALIDIR.',
   },
+  // M1-C · S1 (2026-09-24): uyanışın iki kimlikli modülü. İkisi de
+  // `SK_BOOTSTRAP_ENABLED` ŞEMSİYESİNİN ALTINDADIR (o kapalıysa bunlar
+  // okunmaz bile) ve kullanıcı-bazlı değerlendirilir: testçi `allowUserIds`.
+  {
+    key: 'SK_WALLET_ENABLED',
+    description:
+      "SK cüzdan sheet'i (/sk/wallet · Apple/Google bağlama · Not now) — KAPALI DOĞAR. " +
+      'Kapalıyken 404. SK başlangıç paketi VERİLMEZ: h.34 kararını bekler.',
+  },
+  {
+    key: 'SK_ONBOARDING_ENABLED',
+    description:
+      'SK uyanış ilerlemesi (/sk/onboarding · 13 beat · tamamlandı) — KAPALI DOĞAR. Kapalıyken 404.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

@@ -1,0 +1,218 @@
+/**
+ * `/sk/wallet` — cüzdan sheet'i: Apple/Google bağlama + "Not now" (M1-C · S1)
+ *
+ * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
+ *  C1 — KAPALI DOĞAR: şemsiye kapalıyken token'sız da 404; şemsiye açık,
+ *       modül kapalıyken token'la 404; modül kapalı ama kullanıcı
+ *       `allowUserIds`teyse 200 (testçi yolu). VAKUM: aynı koşuda 404 ↔ 200.
+ *  C2 — Taze misafir: bağlı değil, ertelenmemiş, hesap misafir.
+ *  C3 — "Not now" sayılır ve anı yazılır.
+ *  C4 — KANIT: token sağlayıcıyı taşımıyorsa 403 PROVIDER_PROOF_REQUIRED
+ *       ve HİÇBİR ŞEY yazılmaz.
+ *  C5 — B2 aynı yoldan: Apple token'ı ama e-posta doğrulanmamış → 403
+ *       EMAIL_PROOF_REQUIRED, misafir misafir kalır.
+ *  C6 — İlk bağlama: 201, CH hesabı kalıcıya geçer (`linkGuestAccount`),
+ *       cüzdan APPLE, erteleme sayısı korunur.
+ *  C7 — İLK YAZAN KAZANIR: ikinci bağlama (Google) 200, APPLE ve an değişmez;
+ *       bağlıyken "Not now" sayılmaz.
+ *  C8 — Kalıcı (misafir olmayan) hesap da bağlanabilir; hesabı olmayan 409.
+ *  C9 — Gövde doğrulaması: bilinmeyen sağlayıcı 400.
+ */
+import request from 'supertest';
+
+import app from '../../src/app';
+import prisma from '../../src/core/config/db';
+import redisClient from '../../src/core/config/redis';
+import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
+import { SK_CUZDAN_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
+import { createMockAnonToken, createMockIdToken } from '../../src/test-support/firebase-auth.mock';
+import { seedCategories, seedGames, seedItems, seedMasterItems } from '../../src/seed/start';
+import { seed } from '../seed/seed.start';
+import { resetDatabase } from '../utils/resetDatabase';
+
+const MISAFIR = 'sk_cuzdan_guest_0000000000001';
+const MISAFIR_EPOSTA = 'sk.wallet.apple@privaterelay.appleid.com';
+const KALICI = 'sk_cuzdan_perm_00000000000001';
+const KALICI_EPOSTA = 'sk.wallet.perm@cryptohighway.com';
+const HESAPSIZ = 'sk_cuzdan_none_00000000000001';
+
+async function bayrak(key: string, enabled: boolean, payload?: unknown) {
+  await prisma.featureFlag.upsert({
+    where: { key },
+    update: { enabled, rolloutPercent: 100, payload: (payload ?? null) as never },
+    create: { key, enabled, rolloutPercent: 100, description: 'test', payload: (payload ?? null) as never },
+  });
+  try { await redisClient.del('feature-flags:all'); } catch { /* cache soft-dep */ }
+}
+
+const anon = (uid: string) => `Bearer ${createMockAnonToken(uid)}`;
+
+beforeAll(async () => {
+  if (!redisClient.isOpen) await redisClient.connect();
+  await redisClient.del('feature-flags:all');
+  await resetDatabase();
+  // Misafir yaratılışı USER rolünü, bağlama kancası kanonik eşyaları ister
+  // (guest-entry.test.ts ile aynı taban).
+  await seed();
+  await seedGames();
+  await seedCategories();
+  await seedItems();
+  await seedMasterItems();
+  await bayrak('GUEST_ENABLED', true);
+  const g = await request(app)
+    .post('/users/guest')
+    .set('Authorization', anon(MISAFIR))
+    .send({ platform: 'IOS', birthDate: '2000-01-01' });
+  expect(g.status).toBe(201);
+  await prisma.user.create({
+    data: {
+      id: KALICI,
+      username: 'skwalletperm',
+      email: KALICI_EPOSTA,
+      identities: { email: [KALICI_EPOSTA] },
+      provider: 'password',
+      platform: 'IOS',
+      isVerified: true,
+      status: 'ACTIVE',
+      birthDate: new Date('1990-01-01'),
+    },
+  });
+}, 120_000);
+
+afterAll(async () => {
+  if (redisClient.isOpen) await redisClient.close();
+  await prisma.$disconnect();
+});
+
+describe('/sk/wallet', () => {
+  it('C1 · kapalı doğar: şemsiye → modül → allowUserIds, 404 ↔ 200', async () => {
+    await bayrak(SK_KAPI_BAYRAGI, false);
+    await bayrak(SK_CUZDAN_BAYRAGI, false);
+    const r1 = await request(app).get('/sk/wallet');
+    expect(r1.status).toBe(404);
+    expect(JSON.stringify(r1.body)).not.toContain('SK_');
+
+    await bayrak(SK_KAPI_BAYRAGI, true);
+    expect((await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR))).status).toBe(404);
+
+    await bayrak(SK_CUZDAN_BAYRAGI, false, { allowUserIds: [MISAFIR] });
+    expect((await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR))).status).toBe(200);
+    expect((await request(app).get('/sk/wallet').set('Authorization', anon(HESAPSIZ))).status).toBe(404);
+
+    await bayrak(SK_CUZDAN_BAYRAGI, true);
+    await bayrak(SK_KAPI_BAYRAGI, false);
+    expect((await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR))).status).toBe(404);
+    await bayrak(SK_KAPI_BAYRAGI, true);
+  });
+
+  it('C2 · taze misafir: bağlı değil, ertelenmemiş', async () => {
+    const r = await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR));
+    expect(r.status).toBe(200);
+    expect(r.body).toEqual({
+      connected: false,
+      provider: null,
+      connectedAt: null,
+      deferCount: 0,
+      lastDeferredAt: null,
+      account: { guest: true, linked: false },
+    });
+  });
+
+  it('C3 · "Not now" sayılır', async () => {
+    const r1 = await request(app).post('/sk/wallet/defer').set('Authorization', anon(MISAFIR));
+    const r2 = await request(app).post('/sk/wallet/defer').set('Authorization', anon(MISAFIR));
+    expect(r1.body.deferCount).toBe(1);
+    expect(r2.body.deferCount).toBe(2);
+    expect(r2.body.connected).toBe(false);
+    expect(Date.parse(r2.body.lastDeferredAt)).toBeGreaterThanOrEqual(Date.parse(r1.body.lastDeferredAt));
+  });
+
+  it('C4 · sağlayıcı kanıtı yok → 403, hiçbir şey yazılmaz', async () => {
+    const anonRes = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', anon(MISAFIR))
+      .send({ provider: 'APPLE' });
+    expect(anonRes.status).toBe(403);
+    expect(JSON.stringify(anonRes.body)).toContain('PROVIDER_PROOF_REQUIRED');
+
+    // Google'a bağlı token'la "Apple" iddiası da kanıt değildir.
+    const yanlis = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(MISAFIR, MISAFIR_EPOSTA, true, 'google.com')}`)
+      .send({ provider: 'APPLE' });
+    expect(yanlis.status).toBe(403);
+
+    const u = await prisma.user.findUnique({ where: { id: MISAFIR } });
+    expect(u!.isGuest).toBe(true);
+    const w = await prisma.skWallet.findUnique({ where: { userId: MISAFIR } });
+    expect(w!.connectedAt).toBeNull();
+  });
+
+  it('C5 · B2 aynı yoldan: doğrulanmamış e-posta → 403 EMAIL_PROOF_REQUIRED', async () => {
+    const r = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(MISAFIR, MISAFIR_EPOSTA, false, 'apple.com')}`)
+      .send({ provider: 'APPLE' });
+    expect(r.status).toBe(403);
+    expect(JSON.stringify(r.body)).toContain('EMAIL_PROOF_REQUIRED');
+    expect((await prisma.user.findUnique({ where: { id: MISAFIR } }))!.isGuest).toBe(true);
+  });
+
+  it('C6 · ilk bağlama: 201, misafir kalıcıya geçer, APPLE yazılır', async () => {
+    const r = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(MISAFIR, MISAFIR_EPOSTA, true, 'apple.com')}`)
+      .send({ provider: 'APPLE' });
+    expect(r.status).toBe(201);
+    expect(r.body.created).toBe(true);
+    expect(r.body.connected).toBe(true);
+    expect(r.body.provider).toBe('APPLE');
+    expect(r.body.deferCount).toBe(2);
+    expect(r.body.account).toEqual({ guest: false, linked: true });
+
+    const u = await prisma.user.findUnique({ where: { id: MISAFIR } });
+    expect(u!.isGuest).toBe(false);
+    expect(u!.linkedAt).not.toBeNull();
+    expect(u!.isVerified).toBe(true);
+    expect(u!.email).toBe(MISAFIR_EPOSTA);
+    expect(u!.provider).toBe('apple.com');
+  }, 30_000);
+
+  it('C7 · ilk yazan kazanır; bağlıyken "Not now" sayılmaz', async () => {
+    const once = await prisma.skWallet.findUnique({ where: { userId: MISAFIR } });
+    const r = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(MISAFIR, MISAFIR_EPOSTA, true, 'google.com')}`)
+      .send({ provider: 'GOOGLE' });
+    expect(r.status).toBe(200);
+    expect(r.body.created).toBe(false);
+    expect(r.body.provider).toBe('APPLE');
+    expect(r.body.connectedAt).toBe(once!.connectedAt!.toISOString());
+
+    const d = await request(app).post('/sk/wallet/defer').set('Authorization', anon(MISAFIR));
+    expect(d.body.deferCount).toBe(2);
+  });
+
+  it('C8 · kalıcı hesap Google bağlar; hesabı olmayan 409', async () => {
+    const r = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(KALICI, KALICI_EPOSTA, true, 'google.com')}`)
+      .send({ provider: 'GOOGLE' });
+    expect(r.status).toBe(201);
+    expect(r.body.provider).toBe('GOOGLE');
+    expect(r.body.account).toEqual({ guest: false, linked: true });
+
+    const yok = await request(app).get('/sk/wallet').set('Authorization', anon(HESAPSIZ));
+    // HESAPSIZ'e modül AÇIK (rollout 100) — 404 değil, dürüst 409.
+    expect(yok.status).toBe(409);
+    expect(JSON.stringify(yok.body)).toContain('ACCOUNT_REQUIRED');
+  });
+
+  it('C9 · bilinmeyen sağlayıcı 400', async () => {
+    const r = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(KALICI, KALICI_EPOSTA, true, 'google.com')}`)
+      .send({ provider: 'PHANTOM' });
+    expect(r.status).toBe(400);
+  });
+});

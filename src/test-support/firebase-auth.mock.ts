@@ -148,15 +148,25 @@ export function createMockAnonToken(uid: string): string {
   return `${MOCK_TOKEN_PREFIX}${payload}`;
 }
 
-export function createMockIdToken(uid: string, email: string, emailVerified = false): string {
+export function createMockIdToken(
+  uid: string,
+  email: string,
+  emailVerified = false,
+  provider?: 'apple.com' | 'google.com',
+): string {
   // emailVerified default FALSE: bugüne kadar alan hiç taşınmıyordu ve
   // okuyanlar `email_verified ?? false` diyordu — davranış birebir korunur.
   // B2 testleri (link kanıtı) true'yu AÇIKÇA geçirir.
+  // `provider` (SK M1-C, 2026-09-24): anonim hesabın Apple/Google'a
+  // `linkWithCredential` ile bağlandıktan SONRAKİ token'ı — gerçek Firebase
+  // o kimliği `firebase.identities[provider]` altında taşır. Verilmezse
+  // token eskisiyle BİREBİR aynıdır.
   const payload = Buffer.from(
     JSON.stringify({
       uid,
       email: normalizeEmail(email),
       ev: emailVerified === true ? true : undefined,
+      prov: provider,
     }),
   ).toString('base64url');
   return `${MOCK_TOKEN_PREFIX}${payload}`;
@@ -184,13 +194,14 @@ export async function verifyMockIdToken(token: string) {
   }
 
   const encodedPayload = token.slice(MOCK_TOKEN_PREFIX.length);
-  let payload: { uid: string; email?: string; anon?: boolean; ev?: boolean };
+  let payload: { uid: string; email?: string; anon?: boolean; ev?: boolean; prov?: string };
   try {
     payload = JSON.parse(Buffer.from(encodedPayload, 'base64url').toString('utf-8')) as {
       uid: string;
       email?: string;
       anon?: boolean;
       ev?: boolean;
+      prov?: string;
     };
   } catch {
     throw new FirebaseMockError('auth/invalid-id-token', 'Invalid token payload');
@@ -212,9 +223,17 @@ export async function verifyMockIdToken(token: string) {
     auth_time: nowSeconds,
     aud: 'firebase-auth-mock',
     iss: 'https://firebase-auth-mock.local',
-    firebase: {
-      sign_in_provider: payload.anon === true ? 'anonymous' : 'password',
-    },
+    firebase: payload.prov
+      ? {
+          sign_in_provider: payload.prov,
+          identities: {
+            [payload.prov]: [`${payload.prov}:${payload.uid}`],
+            ...(payload.email ? { email: [normalizeEmail(payload.email)] } : {}),
+          },
+        }
+      : {
+          sign_in_provider: payload.anon === true ? 'anonymous' : 'password',
+        },
   };
 }
 
