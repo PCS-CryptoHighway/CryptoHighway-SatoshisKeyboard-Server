@@ -1,5 +1,72 @@
 # DURUM — Server
 
+## 2026-09-24 · M1-C sunucu yarısı — cüzdan sheet'i + uyanış ilerlemesi (kapalı doğdu)
+
+**Yapıldı** (commit `e5bd06cc`, dal `sk`). Plan "S1 paralel: sk-cuzdan,
+sk-onboarding"; `/sk/time` + `/sk/bootstrap` zaten vardı.
+- **Göç yalnız ekleme:** `20260924100000_sk_wallet_onboarding` — enum
+  `SkWalletProvider {APPLE, GOOGLE}` + `SkWallet` + `SkOnboarding` (ikisi de
+  `userId` PK, `User`a CASCADE). Mevcut tabloya kolon YOK. `IF NOT EXISTS`
+  + `duplicate_object` kalıbı. Yerel `cryptohighway_sk`e `migrate deploy`
+  ile uygulandı; önce ve sonra `migrate status` → `127.0.0.1:5433`.
+- **İki bayrak, kapalı doğdu** (`seed-faz0-flags` → "2 yeni flag, hepsi
+  kapalı"): `SK_WALLET_ENABLED`, `SK_ONBOARDING_ENABLED`. Şemsiye
+  `SK_BOOTSTRAP_ENABLED`in ALTINDA; modül bayrağı **kullanıcı-bazlı**
+  (`evaluateFlagsForUser` → testçi `allowUserIds`). Kapalı = 404.
+- **Kimlikli router** `src/features/sk/sk.kimlikli.route.ts`, `app.ts`te
+  `authenticator`ın ALTINDA. Şemsiyeyi yeniden sınar (savunma) + modül kapısı.
+
+| uç | ne yapar |
+|---|---|
+| GET `/sk/wallet` | bağlı mı · APPLE/GOOGLE · an · "Not now" sayısı · hesap misafir mi |
+| POST `/sk/wallet/link` `{provider}` | token `firebase.identities`te sağlayıcıyı taşımalı (yoksa 403 `PROVIDER_PROOF_REQUIRED`); misafir CH'nin KENDİ `linkGuestAccount`ıyla kalıcıya geçer (aynı B2 kanıtı, aynı `handleGuestLinked`); ilk yazan kazanır (201 / 200) |
+| POST `/sk/wallet/defer` | "Not now" sayılır; bağlıyken sayılmaz |
+| GET `/sk/onboarding` | 13 beat sırası · ulaşılan en ileri beat · başlangıç · bitti mi |
+| POST `/sk/onboarding/beat` `{beat}` | monoton; geri beat düşürmez; ileri atlama serbest ("Not now" `connect`→`arcade-call`) |
+| POST `/sk/onboarding/complete` | "Open the terminal"; bir kez (201 / 200); başlamamışsa 409 |
+
+**Bilerek YAPILMADI (karar/tablo bekliyor):** SK başlangıç paketi (sanal $ ·
+gold · H2O — **h.34**), Standard klavye + Master (klavye tabloları yok),
+first-strike ödülü ve trial klavyesi (ekonomi yazar; sonucu sunucu canlı
+fiyatla hesaplamalı — istemcinin "kazandım"ıyla gold verilmez), session key,
+cüzdan adresi/handle (prototipte `demoAddress`/`makeHandle` — sahte).
+Hesabı olmayan token → 409 `ACCOUNT_REQUIRED` (404 kapalı yüzeyle karışırdı).
+
+**Kanıt**
+- `tests/sk` (izole DB, `scripts/test-izole.sh`): **12 süit · 66 test yeşil**;
+  yeni `sk-cuzdan.test.ts` (C1–C9) + `sk-onboarding.test.ts` (O1–O7).
+  O1 sözleşme: sunucu `SK_BEATS` ≡ iOS `SKVurus` (13, sıra ve ad birebir);
+  iOS dosyası yoksa test DÜŞER.
+- **Mutasyon:** iki modül kapısı sökülünce tam **C1 ve O3** kırmızı
+  (2 failed / 14 passed), geri konunca yeşil.
+- Komşu sözleşme süitleri (bayrak seed kapsamı, güvenlik, route-param,
+  yetki matrisi, FK'sız tablo, silme, veri taşınabilirliği, okunmayan alan,
+  guest-entry, databaseReset, kanca tavanı…): **16 süit · 111 test yeşil**.
+  `tsc --noEmit` temiz · `sk_saf_kural_guard` temiz (26 dosya) · OpenAPI
+  `swagger-jsdoc failOnErrors` ile 8 `/sk` yolu.
+- Test mock'u: `createMockIdToken(…, provider?)` — verilmezse token eskisiyle
+  birebir; verilirse `firebase.identities[apple.com|google.com]` taşır.
+- **Tam süit (476+) bu turda KOŞULMADI** (4 GB heap OOM kaydı duruyor).
+
+**Uç tablosu — yerel sunucu `127.0.0.1:3000`** (sunucu kapalıydı; Reader'ın
+Terminal panelinde `HOST=0.0.0.0 npm run dev` ile başlatıldı, sekme "sk
+server"; LAN `192.168.1.104:3000/sk/time` → 200).
+
+| uç | token'sız | bozuk token |
+|---|---|---|
+| GET `/sk/time` · `/sk/bootstrap` | 200 · 200 | 200 · 200 |
+| GET `/sk/wallet` · POST `/link` · `/defer` | 401 · 401 · 401 | 401 · 401 · 401 |
+| GET `/sk/onboarding` · POST `/beat` · `/complete` | 401 · 401 · 401 | 401 · 401 · 401 |
+| GET `/sk/yok-boyle-uc` (kontrol) | 401 | 401 |
+| POST `/users/me/link` (1.3, değişmedi) · GET `/app-info/IOS` | 401 · 200 | 401 · 200 |
+
+`/sk/bootstrap` artık `SK_WALLET_ENABLED:false · SK_ONBOARDING_ENABLED:false`
+taşıyor. ⚠ 401 **rotanın varlığını kanıtlamaz** (kontrol satırı da 401):
+kimlik kapısı modül kapısından önce gelir. Modül kapısı ve gövdeler yerel
+sunucuda **ölçülemedi** — gerçek token = üretim Firebase'ine anonim hesap
+yazmak; davranışı mock kimlikli testler ölçüyor. Yazma olmadı: `skWallet 0 ·
+skOnboarding 0 · user 0`.
+
 ## 2026-09-23 · Yerel DB tohumu (2.0 TestFlight'ın bağlandığı `cryptohighway_sk` @ 127.0.0.1:5433)
 
 **Adım 1 · statik tohum koştu.** `npx ts-node src/seed/start.ts static` —
