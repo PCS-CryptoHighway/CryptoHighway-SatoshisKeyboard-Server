@@ -1,43 +1,70 @@
 SİNYAL PANELİ · MUTASYON KARNESİ (21.304)
 
-M0 · dokunulmamış ağaç → YEŞİL  (Tests:       13 passed, 13 total)
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       32 passed, 32 total)
 M1 · YÖNETİM KAPISI SÖKÜLÜR: anahtarsız yazım
-    ✓ KIRMIZI — Tests:       2 failed, 11 passed, 13 total
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
     kendi testi kırıldı mı ('anahtarsız istek 401'): EVET
-      ✕ 🔴 anahtarsız istek 401 — ve HİÇBİR satır doğmaz (31 ms)
-      ✕ 🔴 yanlış anahtar 401 (5 ms)
+      ✕ 🔴 anahtarsız istek 401 — ve HİÇBİR satır doğmaz (26 ms)
       ● /admin/intel — kapı › 🔴 anahtarsız istek 401 — ve HİÇBİR satır doğmaz
-      ● /admin/intel — kapı › 🔴 yanlış anahtar 401
 M2 · TOPLAM-100 KAPISI SÖKÜLÜR
-    ✓ KIRMIZI — Tests:       1 failed, 12 passed, 13 total
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
     kendi testi kırıldı mı ('toplam 100 değilse'): EVET
       ✕ 🔴 toplam 100 değilse yazılmaz (4 ms)
       ● /admin/intel — ekranın görünmez kuralları › 🔴 toplam 100 değilse yazılmaz
 M3 · ÖLÇEK KAPISI SÖKÜLÜR: [-1,+1] dışına izin
-    ✓ KIRMIZI — Tests:       1 failed, 12 passed, 13 total
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
     kendi testi kırıldı mı ('ölçek dışı MTPI'): EVET
-      ✕ 🔴 ölçek dışı MTPI reddedilir (halka dolu ama yazı "3.70" derdi) (5 ms)
+      ✕ 🔴 ölçek dışı MTPI reddedilir (halka dolu ama yazı "3.70" derdi) (4 ms)
       ● /admin/intel — ekranın görünmez kuralları › 🔴 ölçek dışı MTPI reddedilir (halka dolu ama yazı "3.70" derdi)
 M4 · GÖRÜNMEZ ZORUNLU ALAN KAPISI SÖKÜLÜR
-    ✓ KIRMIZI — Tests:       1 failed, 12 passed, 13 total
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
     kendi testi kırıldı mı ('GÖRÜNMEYEN zorunlu alan'): EVET
-      ✕ 🔴 ekranda GÖRÜNMEYEN zorunlu alan boşsa yazılmaz (iOS kartı "UNKNOWN"a düşerdi) (5 ms)
+      ✕ 🔴 ekranda GÖRÜNMEYEN zorunlu alan boşsa yazılmaz (iOS kartı "UNKNOWN"a düşerdi) (4 ms)
       ● /admin/intel — ekranın görünmez kuralları › 🔴 ekranda GÖRÜNMEYEN zorunlu alan boşsa yazılmaz (iOS kartı "UNKNOWN"a düşerdi)
 M5 · YASAK DİL TARAMASI SÖKÜLÜR
-    ✓ KIRMIZI — Tests:       2 failed, 11 passed, 13 total
+    ✓ KIRMIZI — Tests:       2 failed, 13 passed, 15 total
     kendi testi kırıldı mı ('yasak dil yazılamaz'): EVET
-      ✕ 🔴 yasak dil yazılamaz (para vaadi) (4 ms)
-      ✕ 🔴 yasak dil TÜRKÇE alanda da yakalanır (4 ms)
+      ✕ 🔴 yasak dil yazılamaz (para vaadi) (8 ms)
+      ✕ 🔴 yasak dil TÜRKÇE alanda da yakalanır (11 ms)
       ● /admin/intel — para etiği › 🔴 yasak dil yazılamaz (para vaadi)
       ● /admin/intel — para etiği › 🔴 yasak dil TÜRKÇE alanda da yakalanır
 M6 · TR YAZIMI SÖKÜLÜR: panelde yazılan Türkçe hiçbir yere düşmez
-    ✓ KIRMIZI — Tests:       2 failed, 11 passed, 13 total
+    ✓ KIRMIZI — Tests:       2 failed, 13 passed, 15 total
     kendi testi kırıldı mı ('TR metin GERÇEKTEN yazılır'): EVET
-      ✕ 🔴 ASIL İDDİA: TR metin GERÇEKTEN yazılır ve okuma ucundan geri gelir (5 ms)
-      ✕ 🔴 güncelleme SAYAÇLARI KORUR ve yeni satır açmaz (42 ms)
+      ✕ 🔴 ASIL İDDİA: TR metin GERÇEKTEN yazılır ve okuma ucundan geri gelir (11 ms)
+      ✕ 🔴 güncelleme SAYAÇLARI KORUR ve yeni satır açmaz (62 ms)
       ● /admin/intel — TR metin ve okuma › 🔴 ASIL İDDİA: TR metin GERÇEKTEN yazılır ve okuma ucundan geri gelir
       ● /admin/intel/current — güncelleme › 🔴 güncelleme SAYAÇLARI KORUR ve yeni satır açmaz
+M7 · AYAR-YOK DALINDA UYARI SÖKÜLÜR: kapı sessizce kapalı
+    ✓ KIRMIZI — Tests:       4 failed, 13 passed, 17 total
+    kendi testi kırıldı mı ('sunucu günlüğüne uyarı düşer'): EVET
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 GET /admin/intel/current → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 POST /admin/intel → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 PATCH /admin/intel/current → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GÜVENLİK SÖZLEŞMESİ — anayasa kapısız kuralları › GEREK-1264 — admin secret unset iken iç konfig ifşa edilmez › unset dalı HER KAPIDA sessiz DEĞİL — uyarı bırakır ve genel 401 atar
+M8 · AYAR YOKKEN 503 + AYAR ADI (1.3 a26bd895 geri gelir)
+    ✓ KIRMIZI — Tests:       5 failed, 12 passed, 17 total
+    kendi testi kırıldı mı ('genel 401 (5xx değil)'): EVET
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 GET /admin/intel/current → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 POST /admin/intel → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 PATCH /admin/intel/current → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GÜVENLİK SÖZLEŞMESİ — anayasa kapısız kuralları › GEREK-1264 — admin secret unset iken iç konfig ifşa edilmez › 4xx VE 5xx gövdesi ENV ADINI ya da konfig detayını SÖYLEMEZ
+M9 · KAPISIZ SAYFA İÇ BAŞLIĞIN ADINI BASAR
+    ✓ KIRMIZI — Tests:       1 failed, 7 passed, 8 total
+    kendi testi kırıldı mı ('iç yönetim başlığının ADINI göstermez'): EVET
+      ✕ 🔴 iç yönetim başlığının ADINI göstermez (2 ms)
+      ● GET /admin/intel/panel — kapısız form sayfası › 🔴 iç yönetim başlığının ADINI göstermez
+M10 · BEARER OKUMASI SÖKÜLÜR: sayfa gönderir, kapı duymaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('Bearer + doğru anahtar YAZAR'): EVET
+      ✕ 🔴 sayfanın yolu: Bearer + doğru anahtar YAZAR (8 ms)
+      ● /admin/intel — kapı › 🔴 sayfanın yolu: Bearer + doğru anahtar YAZAR
+M11 · KPI PANOSUNUN AYAR-YOK UYARISI SÖKÜLÜR
+    ✓ KIRMIZI — Tests:       2 failed, 15 passed, 17 total
+    kendi testi kırıldı mı ('GET /admin/kpi'): EVET
+      ● GEREK-1264 davranışı — ADMIN_API_SECRET tanımsızken › 🔴 GET /admin/kpi → genel 401 (5xx değil), gövde ayar adını söylemez, sunucu günlüğüne uyarı düşer
+      ● GÜVENLİK SÖZLEŞMESİ — anayasa kapısız kuralları › GEREK-1264 — admin secret unset iken iç konfig ifşa edilmez › unset dalı HER KAPIDA sessiz DEĞİL — uyarı bırakır ve genel 401 atar
 KONTROL · yalnız yorum (yeşil KALMALI)
-    ✓ YEŞİL — Tests:       13 passed, 13 total
+    ✓ YEŞİL — Tests:       15 passed, 15 total
 
 SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

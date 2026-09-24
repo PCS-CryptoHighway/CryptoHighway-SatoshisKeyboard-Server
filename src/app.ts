@@ -254,8 +254,9 @@ app.use('/caravan', caravanPublicRouter);
 app.use('/admin', dailyChallengeAdminRouter);
 app.use('/admin', kpiAdminRouter); // Ö-5 — X-Admin-Secret kapılı KPI panosu
 // 21.304 — sinyal paneli: Reader'ın her gün elle doldurduğu form. Aynı
-// X-Admin-Secret kapısı; `authenticator`dan ÖNCE, çünkü Firebase+ADMIN rolü
-// taşıyan kullanıcı prod'da YOK (ölçüldü).
+// ADMIN_API_SECRET kapısı; `authenticator`dan ÖNCE, çünkü tarayıcıdan Firebase
+// oturumu taşıyacak akış bugün yok ve panel tek kişilik iç yüzey (1.3 be64920a
+// düzeltmesi: "prod'da ADMIN rolü yok" gerekçesi seed ölçümüydü, yanlıştı).
 app.use('/admin', intelPanelRouter);
 
 app.use(authenticator);

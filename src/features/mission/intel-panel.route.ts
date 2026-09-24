@@ -43,9 +43,33 @@ const router = Router();
 /** Panelin kimliğiyle yazılan satırların denetim izi. */
 const PANEL_KULLANICI = process.env.ADMIN_PANEL_USER_ID ?? 'intel-panel';
 
+/**
+ * Anahtarın geldiği iki yer: panel sayfası `Authorization: Bearer <anahtar>`
+ * gönderir (kapısız sayfa iç yönetim başlığının ADINI göstermesin — orkestra
+ * denetimi 2026-09-24); curl ve öteki yönetim uçlarıyla aynı alışkanlık için
+ * `X-Admin-Secret` de kabul edilir. Bearer önce okunur.
+ */
+function verilenAnahtar(req: { headers: Record<string, unknown> }): unknown {
+  const yetki = req.headers['authorization'];
+  if (typeof yetki === 'string' && yetki.startsWith('Bearer ')) return yetki.slice(7).trim();
+  return req.headers['x-admin-secret'];
+}
+
+/**
+ * ⚠ 2.0 UYARLAMASI (1.3 a26bd895/932ae161 yerine). 1.3 anahtar tanımsızken 503
+ * + ayar adını söyleyen mesaj döndürdü; bu deponun güvenlik sözleşmesi
+ * (GEREK-1264, `tests/core/guvenlik-sozlesmesi.test.ts`) GENEL 401 ister.
+ * 1.3'ün haklı kaygısı ("kapı hiç kurulmamış" ile "anahtarın yanlış"
+ * dışarıdan ayırt edilemiyor) istemciye değil SUNUCU GÜNLÜĞÜNE söylenir:
+ * anahtar tanımsızsa her istekte uyarı düşer, yanıt yine düz 401'dir.
+ */
 function kapi(req: { headers: Record<string, unknown> }): void {
   const beklenen = process.env.ADMIN_API_SECRET;
-  if (!beklenen || req.headers['x-admin-secret'] !== beklenen) {
+  if (!beklenen) {
+    logger.warn('[admin] ADMIN_API_SECRET env var unset — intel panel disabled');
+    throw new HttpError(401, 'Unauthorized');
+  }
+  if (verilenAnahtar(req) !== beklenen) {
     throw new HttpError(401, 'Unauthorized');
   }
 }

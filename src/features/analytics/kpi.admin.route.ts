@@ -8,6 +8,7 @@
  */
 import { Router } from 'express';
 import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { computeSubscriptionRevenue } from './subscription-revenue.service';
 import { computeFunnel, canliligaGoreAyir } from './funnel.service';
@@ -24,7 +25,14 @@ const ACIK_BORC_LISTE_TAVANI = 50;
 router.get('/kpi', async (req, res, next) => {
   try {
     const expected = process.env.ADMIN_API_SECRET;
-    if (!expected || req.headers['x-admin-secret'] !== expected) {
+    if (!expected) {
+      // GEREK-1264: istemciye genel 401, sebep yalnız sunucu günlüğüne
+      // (daily-challenge ve sinyal paneliyle aynı sözleşme; 2026-09-24'e dek
+      // bu dal sessizdi — uç kapalıydı ve kimse sebebini bilmezdi).
+      logger.warn('[admin] ADMIN_API_SECRET env var unset — kpi panel disabled');
+      throw new HttpError(401, 'Unauthorized');
+    }
+    if (req.headers['x-admin-secret'] !== expected) {
       throw new HttpError(401, 'Unauthorized');
     }
     const days = Math.min(Math.max(parseInt(String(req.query.days ?? '14'), 10) || 14, 1), 60);

@@ -82,6 +82,21 @@ describe('/admin/intel — kapı', () => {
     expect(res.status).toBe(401);
     expect(await prisma.mission.count()).toBe(0);
   }, 30000);
+
+  // 2.0 (2026-09-24): panel sayfası anahtarı `Authorization: Bearer` ile
+  // gönderir — kapısız sayfa iç yönetim başlığının adını göstermesin diye.
+  // Sayfanın GERÇEK yolu bu; çalışmıyorsa panel kullanılamaz.
+  it('🔴 sayfanın yolu: Bearer + doğru anahtar YAZAR', async () => {
+    const res = await request(app).post('/admin/intel').set('Authorization', `Bearer ${ANAHTAR}`).send(govde());
+    expect(res.status).toBe(201);
+    expect(await prisma.mission.count()).toBe(1);
+  }, 30000);
+
+  it('🔴 Bearer + yanlış anahtar 401', async () => {
+    const res = await request(app).post('/admin/intel').set('Authorization', 'Bearer yanlis').send(govde());
+    expect(res.status).toBe(401);
+    expect(await prisma.mission.count()).toBe(0);
+  }, 30000);
 });
 
 describe('/admin/intel — ekranın görünmez kuralları', () => {

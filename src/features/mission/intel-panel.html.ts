@@ -6,8 +6,10 @@
  * uzaklaşmak olurdu; panel bir formdur, uygulama değil.
  *
  * ⚠ Sayfa SIRSIZDIR: `ADMIN_API_SECRET` buraya GÖMÜLMEZ. Reader anahtarı
- * tarayıcıya girer, `sessionStorage`da durur, her istekte `X-Admin-Secret`
- * başlığıyla gider. Sekme kapanınca silinir.
+ * tarayıcıya girer, `sessionStorage`da durur, her istekte `Authorization:
+ * Bearer` başlığıyla gider. Sekme kapanınca silinir. Sayfa kapısızdır; bu
+ * yüzden iç yönetim başlığının ADINI taşımaz (orkestra denetimi 2026-09-24,
+ * `tests/mission/intel-panel.test.ts` çiviler).
  *
  * Önizleme, oyuncunun GÖRECEĞİ biçimi taklit eder — iOS'un ölçülmüş
  * davranışıyla birebir: yüzde `Double` olarak ham basılır ("%22.0"),
@@ -398,7 +400,7 @@ export const panelHtml = (): string => `<!doctype html>
     try { sessionStorage.setItem(AD, anahtar()); } catch (e) { /* yok sayılır */ }
     return fetch(yol, {
       method: yontem,
-      headers: { 'Content-Type': 'application/json', 'X-Admin-Secret': anahtar() },
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + anahtar() },
       body: veri ? JSON.stringify(veri) : undefined,
     }).then(function (r) {
       return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, kod: r.status, j: j }; });

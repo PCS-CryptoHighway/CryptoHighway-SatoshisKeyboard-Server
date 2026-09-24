@@ -62,7 +62,28 @@ describe('GÜVENLİK SÖZLEŞMESİ — anayasa kapısız kuralları', () => {
     const YOLLAR = [
       'src/features/daily-challenge/daily-challenge.controller.ts',
       'src/features/analytics/kpi.admin.route.ts',
+      'src/features/mission/intel-panel.route.ts',
     ];
+
+    /** `src/` altında KODUNDA (yorum değil) ADMIN_API_SECRET okuyan her dosya. */
+    function anahtarOkuyanlar(): string[] {
+      const bulunan: string[] = [];
+      const gez = (dizin: string) => {
+        for (const ad of fs.readdirSync(path.join(KOK, dizin), { withFileTypes: true })) {
+          const rel = path.posix.join(dizin, ad.name);
+          if (ad.isDirectory()) gez(rel);
+          else if (rel.endsWith('.ts') && oku(rel).includes('process.env.ADMIN_API_SECRET')) bulunan.push(rel);
+        }
+      };
+      gez('src');
+      return bulunan.sort();
+    }
+
+    it('liste EKSİKSİZ: anahtarı okuyan her dosya bu nöbetin kapsamında', () => {
+      // 2026-09-24 orkestra denetimi: sinyal paneli (1.3 484f267e) girince
+      // elle yazılı liste onu görmedi. Liste artık kodla karşılaştırılır.
+      expect(anahtarOkuyanlar()).toEqual([...YOLLAR].sort());
+    });
 
     it('her admin kapısı ADMIN_API_SECRET yokluğunda 401 döner', () => {
       for (const rel of YOLLAR) {
@@ -72,23 +93,34 @@ describe('GÜVENLİK SÖZLEŞMESİ — anayasa kapısız kuralları', () => {
       }
     });
 
-    it('401 gövdesi ENV ADINI ya da konfig detayını SÖYLEMEZ', () => {
+    it('4xx VE 5xx gövdesi ENV ADINI ya da konfig detayını SÖYLEMEZ', () => {
       // Saldırgan, ucun "admin secret beklediğini" cevaptan anlamamalı.
       // İç uyarı `logger`/`console.warn`a bırakılır — o istemciye gitmez.
+      // 5xx de sorulur: 1.3 a26bd895 ayar yokken 503 + ayar adı döndürüyordu
+      // ve eski regex yalnız 4xx'e baktığı için onu görmüyordu.
       for (const rel of YOLLAR) {
         const kod = oku(rel);
-        for (const m of kod.matchAll(/HttpError\(\s*4\d\d\s*,\s*(['"`])([\s\S]*?)\1/g)) {
+        for (const m of kod.matchAll(/HttpError\(\s*[45]\d\d\s*,\s*(['"`])([\s\S]*?)\1/g)) {
           const mesaj = m[2];
-          expect(mesaj).not.toMatch(/ADMIN_API_SECRET|env\b|environment|unset|secret/i);
+          expect(mesaj).not.toMatch(/ADMIN_API_SECRET|env\b|environment|unset|secret|configur/i);
         }
       }
     });
 
-    it('unset dalı sessiz DEĞİL — sunucu tarafına uyarı bırakır', () => {
-      const kod = oku(YOLLAR[0]);
+    it('unset dalı HER KAPIDA sessiz DEĞİL — uyarı bırakır ve genel 401 atar', () => {
       // Sessiz bir kapanma, yanlış yapılandırmayı görünmez kılardı: uç
-      // kapalıdır ve kimse sebebini bilmez.
-      expect(kod).toMatch(/console\.warn|logger\.(warn|error)/);
+      // kapalıdır ve kimse sebebini bilmez. Eskiden yalnız YOLLAR[0]
+      // sorulurdu; KPI panosunun bu dalı 2026-09-24'e dek sessizdi.
+      // Uyarının DOSYADA bir yerde olması yetmez: `if (!anahtar) { … }`
+      // bloğunun İÇİNDE olmalı (birleşik `!a || yanlış` dalı burada düşer).
+      for (const rel of YOLLAR) {
+        const kod = oku(rel);
+        const degisken = kod.match(/const\s+(\w+)\s*=\s*process\.env\.ADMIN_API_SECRET/)?.[1];
+        expect({ rel, degisken }).toEqual({ rel, degisken: expect.any(String) });
+        const blok = kod.match(new RegExp(`if\\s*\\(\\s*!${degisken}\\s*\\)\\s*\\{([\\s\\S]*?)\\}`))?.[1] ?? '';
+        expect({ rel, uyari: /console\.warn|logger\.(warn|error)/.test(blok) }).toEqual({ rel, uyari: true });
+        expect({ rel, genel401: /HttpError\(\s*401\s*,/.test(blok) }).toEqual({ rel, genel401: true });
+      }
     });
   });
 
