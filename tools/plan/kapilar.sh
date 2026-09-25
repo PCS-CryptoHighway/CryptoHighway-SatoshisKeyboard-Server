@@ -43,6 +43,16 @@
 set -uo pipefail
 cd "$(dirname "$0")/../.."
 
+# 🔴 GİT KANCASININ ORTAMI MİRAS GELMEZ (2026-09-25, `sk-kaynak` worktree'sinde
+# ölçüldü). `git push` pre-push kancasını GIT_DIR set edilmiş hâlde çağırır;
+# bir git WORKTREE'sinde bu değer MUTLAK yoldur ve `git -C <başka depo>`
+# komutlarını EZER. Sonuç: `android_park_kapisi` RN deposu yerine BU deponun
+# HEAD'ini okudu ("mühür kırık", 797 sahte kirli kayıt), `inis_maliyeti_kapisi`
+# eski deponun dalını çözemedi — ikisi de sahte kırmızı. Ana ağaçta GIT_DIR
+# göreli (`.git`) geldiği için görünmüyordu. Kapılar depoları KENDİLERİ bulur;
+# kancanın git değişkenleri burada düşürülür.
+unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE GIT_PREFIX GIT_COMMON_DIR
+
 HIZLI=(
   tools/plan/defter_kapisi.py
   tools/plan/erteleme_kapisi.py

@@ -9,7 +9,15 @@
  */
 import { Router } from 'express';
 
-import { bootstrapHandler, skKapisi, timeHandler } from './sk.controller';
+import {
+  bootstrapHandler,
+  kaynakIziCanliHandler,
+  kaynakIziHandler,
+  skGlobalModulKapisi,
+  skKapisi,
+  timeHandler,
+} from './sk.controller';
+import { SK_KAYNAK_IZI_BAYRAGI } from './sk.service';
 
 const router = Router();
 
@@ -72,5 +80,48 @@ router.get('/time', timeHandler);
  *         description: SK yüzeyi kapalı (bayrak kapalı doğar)
  */
 router.get('/bootstrap', bootstrapHandler);
+
+// KAYNAK İZİ (DERSLER KARAR 13) — şemsiyenin ALTINDA kendi bayrağı, kapalı
+// doğar. Kimlik ÖNCESİ: içerik kullanıcıya göre değişmez, bayrak global okunur.
+const kaynakIziKapisi = skGlobalModulKapisi(SK_KAYNAK_IZI_BAYRAGI);
+
+/**
+ * @openapi
+ * /sk/kaynak-izi:
+ *   get:
+ *     summary: KAYNAK İZİ kaydı — oyundaki her sayının kaynağı (oyuncu yükü)
+ *     tags: [SK]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: "{ surum, kayitlar[] } — iç alanlar (kullanim, kanit, karar_satiri, anahtar, olgu, gercek_deger) yok"
+ *       404:
+ *         description: SK yüzeyi ya da SK_KAYNAK_IZI_ENABLED kapalı (kapalı doğar)
+ */
+router.get('/kaynak-izi', kaynakIziKapisi, kaynakIziHandler);
+
+/**
+ * @openapi
+ * /sk/kaynak-izi/{kod}/canli:
+ *   get:
+ *     summary: KAYNAK İZİ canlı ölçüm — kayıttaki kamu uca şimdi gider
+ *     tags: [SK]
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: kod
+ *         required: true
+ *         schema: { type: string }
+ *     responses:
+ *       200:
+ *         description: "{ kod, saat_utc, sonuc {en,tr}, kayitla_ayni }"
+ *       400:
+ *         description: Kayıtta canlı ölçer yok
+ *       404:
+ *         description: Bilinmeyen kod ya da yüzey kapalı
+ *       503:
+ *         description: "Dış uç 5 sn içinde cevap vermedi ya da hata — { durum: OFFLINE }"
+ */
+router.get('/kaynak-izi/:kod/canli', kaynakIziKapisi, kaynakIziCanliHandler);
 
 export default router;
