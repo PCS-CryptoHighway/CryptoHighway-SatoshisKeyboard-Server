@@ -275,10 +275,10 @@ def git_son_commit(path, yollar=None):
     try:
         komut = ["git", "-C", str(path), "log", "-1", "--format=%cI %h %s"]
         if yollar:
-            out = subprocess.run(komut + ["--"] + list(yollar), capture_output=True, text=True, timeout=20).stdout.strip()
+            out = subprocess.run(komut + ["--"] + list(yollar), capture_output=True, text=True, timeout=20, env={k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}).stdout.strip()
             if out:
                 return out
-        out = subprocess.run(komut, capture_output=True, text=True, timeout=20).stdout.strip()
+        out = subprocess.run(komut, capture_output=True, text=True, timeout=20, env={k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}).stdout.strip()
         return out or None
     except Exception:
         return None

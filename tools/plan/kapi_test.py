@@ -47,7 +47,7 @@ def sahte_repo(tmp, t0):
     (r / "DURUM.md").write_text("# durum\n")
     g = lambda *a, tarih=None: subprocess.run(
         ["git", "-C", str(r), *a], capture_output=True, text=True, check=True,
-        env=dict(os.environ, GIT_AUTHOR_DATE=tarih or "", GIT_COMMITTER_DATE=tarih or "",
+        env=dict({k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}, GIT_AUTHOR_DATE=tarih or "", GIT_COMMITTER_DATE=tarih or "",
                  GIT_AUTHOR_NAME="kapi", GIT_AUTHOR_EMAIL="kapi@test", GIT_COMMITTER_NAME="kapi", GIT_COMMITTER_EMAIL="kapi@test"))
     g("init", "-q")
     g("add", "-A")

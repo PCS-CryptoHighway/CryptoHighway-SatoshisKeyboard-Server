@@ -36,6 +36,7 @@ dalı, ortak atasından ne kadar uzaklaştı.**
 Kullanım:  python3 tools/plan/inis_maliyeti_kapisi.py [--bugun YYYY-MM-DD]
            `--bugun` YALNIZ mutasyon sınavı içindir (yaş kuralını sınamak).
 """
+import os
 import subprocess
 import sys
 from datetime import date, datetime
@@ -45,14 +46,16 @@ ANATOMI_DEPO = Path.home() / "Documents/CryptoHighwayIOS-anatomi"
 CANLI = "feat/simulated-framing-compliance"
 DAL = "feat/ev-ekrani"
 ESIK_GUN = 30
+YABANCI_GIT_ORTAMI = {k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")}
 # Motor/defter dosyaları çakışma sayılır ama KOD değildir — ayrı raporlanır.
 DEFTER = ("DURUM.md", "CEVAPLAR.md", "CLAUDE.md", "HUKUM-DEFTERI.md",
           "THE_NEW_READER.md")
 
 
 def git(*a):
+    # Başka depoya bakan git: kancanın dışa verdiği GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE o depoyu ezmesin (pre-push 2026-09-25).
     r = subprocess.run(["git", "-C", str(ANATOMI_DEPO), *a],
-                       capture_output=True, text=True)
+                       capture_output=True, text=True, env=YABANCI_GIT_ORTAMI)
     return r.stdout.strip() if r.returncode == 0 else None
 
 

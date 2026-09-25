@@ -83,8 +83,10 @@ def _git(rn: Path, *arg):
     """RN deposuna salt-okunur git sorgusu. Çıkışı ve başarısını AYRI döner —
     `exit 0` yalan söyleyebilir, hata dalı ayrı yazılır."""
     try:
+        # Başka depoya bakan git: kancanın dışa verdiği GIT_DIR/GIT_WORK_TREE/GIT_INDEX_FILE o depoyu ezmesin (pre-push 2026-09-25).
         r = subprocess.run(["git", "-C", str(rn), *arg],
-                           capture_output=True, text=True, timeout=20)
+                           capture_output=True, text=True, timeout=20,
+                           env={k: v for k, v in os.environ.items() if k not in ("GIT_DIR", "GIT_WORK_TREE", "GIT_INDEX_FILE")})
     except (OSError, subprocess.SubprocessError) as e:
         return None, "%s: %s" % (type(e).__name__, e)
     if r.returncode != 0:
