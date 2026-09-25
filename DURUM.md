@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-09-25 · ORKESTRA GİRDİLERİ — sonraki Server oturumu / taşlar (kod yok, yalnız defter)
+Kaynak: `../DERSLER.md` › "KAYNAK İZİ · karara aykırı kod". Kapanan satır `[x]` + commit.
+- **Sonraki Server oturumu (ilk iş)** · [ ] **storefrontGuard `[ÖLÜ_BUTON]`:** `season_launch_1` ACTIVE ve pencere açık ama `active=false` → Highway Pass yerel DB'de görünmüyor (alt navigatör oturumunun sunucu günlüğü, 2026-09-25 01:3x). Önce ölç (tohum mu, kural mı), sonra düzelt; nöbet ya da test ile kanıtla.
+- **M1-D** · [ ] `UCGHJ635` CH kaldıraçlı açma/kapama ücreti kodda 0 → h.30 (%0,1, tek kural seti) · `activeMission.service.ts:52`, `deployment.service.ts:33` (mimari notu M1-D başında Max). · [ ] `FK6JTC1W` feed yokken sabit fiyat (BTC 50000, SOL 150) → OFFLINE · `grid-feed.service.ts:23`.
+- **M1-E** · [ ] `EKAM5E4B` "simulation/simulated" oyuncu metni → canlı dil · `tp-sl.band.ts:228,238`. · [ ] `EOHH573Y` vendor likiditesi sistem derinliği → h.50 · `vendor-liquidity.config.ts:75` (+ `caravan_trader` botu ve saatlik stok işi sökülür, M1-E/M3).
+- **M3** · [ ] `EP9TJWWG` `launchpad.rules.ts:64,72`, `arena.rules.ts:86` üretilmiş kalabalık → gerçek oyuncular / dürüst boş hâl · [ ] `EKT800A0` `manip-market.rules.ts:41,200`, `manip.icerik.json:37` sKEYS çapası + 12 kademeli sentetik defter → h.42.
+
 ## 2026-09-24 · Drift kararı §6 (1–5) uygulandı — sinyal paneli + canlı kanal + panel kapısı
 
 **Yapıldı** (dal `sk`, taban `83345d36`; Reader KARARI `DRIFT-RAPORU.md` §6).
