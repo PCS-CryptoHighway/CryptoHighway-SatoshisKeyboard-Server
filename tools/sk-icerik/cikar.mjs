@@ -23,6 +23,13 @@
  *   olduğu gibi taşınır ve `urunKarari: true` ile İŞARETLENİR. M0'ın kendi
  *   süpürücüsü bu alana da dokunuyordu; burada bilerek dokunulmuyor.
  *
+ * ═══ DOĞRULUK DÜZELTMELERİ (2026-09-26) ═══════════════════════════════════
+ * Süpürme KELİME değiştirir, DAVRANIŞI değil. 2.0'da kurulan bir modülün
+ * kodu prototipten ayrıldıysa (strike: hediye maliyet yok, bot yok, pencere
+ * 24 saat), o sayfaların metni `dogruluk.mjs`teki düzeltmelerle koda uyar.
+ * Her düzeltme beklenen prototip metnini (`once`) taşır; tutmazsa UYGULANMAZ
+ * ve "bayat" sayılır — `--denetle` bunu fark olarak döner (nöbet İ1).
+ *
  * ⚠ TR ŞİMDİLİK YOK: `strings/tr.pending.json` boş bir iskelet olarak doğar
  *   ve ne olduğunu kendi içinde yazar. "Çeviri yok" ile "çeviri boş" aynı
  *   şekle sahip olmasın.
@@ -34,6 +41,8 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+
+import { duzeltmeleriUygula } from './dogruluk.mjs';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
 register('./ts-cozucu.mjs', import.meta.url);
@@ -197,6 +206,10 @@ async function main() {
     katalog[grup][k] = kayit;
   }
 
+  // Doğruluk düzeltmeleri süpürmeden SONRA: `once` süpürülmüş metne bakar.
+  const { uygulanan, bayat } = duzeltmeleriUygula(katalog);
+  for (const b of bayat) console.error(`  ✕ bayat düzeltme: ${b} (dogruluk.mjs \`once\` prototiple tutmuyor)`);
+
   const ozet = {
     uretim: 'tools/sk-icerik/cikar.mjs',
     kaynak: KOK.replace(homedir(), '~'),
@@ -205,13 +218,14 @@ async function main() {
     supurulenSayfa: supurulen,
     gruplanmamis: Object.keys(katalog.genel ?? {}).length,
     urunSatiri,
+    duzeltilenAlan: uygulanan,
     dil: 'en',
     tr: 'pending',
   };
 
   if (denetle) {
     // Nöbet kipi: diskteki katalog bugünkü çıkarımla aynı mı?
-    let fark = 0;
+    let fark = bayat.length;
     for (const [grup, kayitlar] of Object.entries(katalog)) {
       const yol = join(CIKTI, 'info', `${grup}.icerik.json`);
       if (!existsSync(yol)) { console.error(`  ✕ eksik: info/${grup}.icerik.json`); fark++; continue; }
@@ -221,8 +235,13 @@ async function main() {
         fark++;
       }
     }
-    process.stdout.write(JSON.stringify({ ...ozet, fark }));
+    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, fark }));
     process.exit(fark === 0 ? 0 : 1);
+  }
+
+  if (bayat.length) {
+    console.error(`🔴 ${bayat.length} bayat düzeltme — katalog YAZILMADI (dogruluk.mjs'i prototiple yeniden karşılaştır)`);
+    process.exit(1);
   }
 
   mkdirSync(join(CIKTI, 'info'), { recursive: true });

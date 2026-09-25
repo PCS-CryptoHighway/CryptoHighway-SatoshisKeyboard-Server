@@ -13,7 +13,7 @@
     "Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.",
     "Connect a wallet to keep the gold and the trial keyboard."
    ],
-   "prototip": "Bitcoin price from Binance. The other players are in-game bots. Gold amounts are in-game values.",
+   "prototip": "Bitcoin price from Binance’s live trade stream; with no fresh price the keys wait. Everyone on the board is a real player; none are invented. Gold amounts are in-game values.",
    "urun": "Live price, virtual money; the result lands on the live leaderboard.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (first 60 seconds)"
@@ -28,7 +28,7 @@
     "Valid only in Fun modules. Not an NFT; it can’t be traded or forged.",
     "An Ancient trial follows at minute 10 and a Legendary trial at minute 20."
    ],
-   "prototip": "Timer runs on the game clock in this browser.",
+   "prototip": "The game server opens First Strike at Paragon +30’s fixed 5.0x. The 30-minute trial clock and the Ancient and Legendary trials aren’t built yet.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
@@ -39,33 +39,33 @@
   "strike.pnl": {
    "baslik": "Live PnL",
    "zincir": "off-chain",
-   "nedir": "Your profit or loss, recalculated on every Bitcoin trade.",
+   "nedir": "Your profit or loss after costs, recalculated by the game server from the live Bitcoin price.",
    "nasil": [
-    "PnL = position size × percent price change since entry; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.",
+    "PnL = position size × percent price change since entry, minus costs; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.",
     "Size here = $1,000 margin × 5.0x = $5,000, so a 0.1% move is $5.",
     "The keyboard warms amber in profit and vents steam in loss.",
     "Price ticks in your favor in a row build a combo, shown from ×3. Effects never change the rules."
    ],
-   "prototip": "Binance btcusdt@aggTrade stream, updated every frame.",
+   "prototip": "Binance BTC trade stream, sampled every 500 ms by the game server, which computes your PnL. With no fresh price the card shows OFFLINE, not a number.",
    "urun": "Off-chain: prices change many times a second and every tick can’t be written on-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture; Presentation prototype"
   },
   "strike.costs": {
-   "baslik": "Costs on us",
+   "baslik": "Real costs",
    "zincir": "both",
-   "nedir": "First Strike costs are gifted, so the first 15 seconds are about the market.",
+   "nedir": "First Strike pays real costs, like every position: 0.1% of each fill, plus price impact, slippage and borrow.",
    "nasil": [
-    "A normal position pays an open fee, a price impact fee, slippage, an hourly borrow fee and a close fee.",
-    "The card shows what this strike would have cost.",
-    "Every later position pays its costs, shown before it opens."
+    "Every position, this one included, pays an open fee, a price impact fee, slippage, an hourly borrow fee and a close fee.",
+    "The open fee is 0.1% of the $5,000 fill, $5; the close fee is 0.1% again. The live card shows what you paid to open.",
+    "The result card breaks it down: what the market gave, the costs, the net, and the move BTC needed to break even."
    ],
-   "prototip": "In-game cost parameters shaped like Jupiter Perps. Gifting First Strike costs is a prototype choice.",
+   "prototip": "First Strike’s fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like Jupiter Perps.",
    "urun": "Fee, price impact and borrow parameters come from Jupiter Perps’ on-chain custody accounts; slippage from Jupiter Swap’s real-time estimate.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs)",
    "dengeler": [
-    "A gifted strike looks slightly better than a real position would."
+    "With real costs, a small move in your favor can still end as a loss: BTC has to pass the break-even move first."
    ]
   },
   "strike.result": {
@@ -73,11 +73,11 @@
    "zincir": "off-chain",
    "nedir": "How your First Strike ended and how it compares.",
    "nasil": [
-    "Percentile: the share of players who struck this minute and did worse than you.",
-    "Everyone ranked here struck this minute with the same trial Paragon +30, and their costs were gifted too.",
+    "Percentile: the share of other players who struck in the last 24 hours and did worse than you, each counted by their best strike.",
+    "Everyone ranked here struck with the same trial Paragon +30 and $1,000, and paid costs by the same rule.",
     "Rank moves from where 0% PnL sits to where your result sits."
    ],
-   "prototip": "1,800 in-game strikers (60% of the 3,000 players live): the same Bitcoin move over a random slice of the minute plus noise, computed in a Web Worker.",
+   "prototip": "Computed on the game server from other real players’ settled strikes in the last 24 hours. If nobody else struck, it says so; no players are invented.",
    "urun": "Live leaderboard on the game server.",
    "urunKarari": true,
    "kararRef": "Presentation prototype · demo player field"
@@ -85,13 +85,13 @@
   "strike.leaderboard": {
    "baslik": "Live leaderboard",
    "zincir": "off-chain",
-   "nedir": "Everyone who struck this minute, ranked by percent PnL.",
+   "nedir": "Players who struck in the last 24 hours, ranked by net percent PnL.",
    "nasil": [
-    "Every leaderboard is live: who is where and what PnL they made, as it happens.",
+    "Only real players, each by their best strike, measured up to the moment your strike closed. If no one else struck, the board says so.",
     "This First Strike board pays nothing. Daily boards pay by rank at the 00:00 UTC cutoff, landing in the winner’s wallet within seconds.",
     "Fun leaderboards pay H2O, gold and cosmetic and prestige NFTs. KEYS come only from Ranked’s cryptomarket."
    ],
-   "prototip": "Computed in a Web Worker from the in-game field.",
+   "prototip": "Computed on the game server from real players’ settled strikes. The players-live count is players connected right now; it is hidden when it can’t be read.",
    "urun": "Redis sorted set on the game server, pushed to screens over a websocket.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"

@@ -18,7 +18,9 @@ SK İÇERİK NÖBETİ — katalog taze, dil canlı, ürün satırı dokunulmamı
 
 ═══ DÖRT YASA ════════════════════════════════════════════════════════════════
   İ1 TAZELİK — Diskteki katalog, bugünkü prototipten çıkarılanla AYNI.
-     (`cikar.mjs --denetle` iki tarafı da üretip karşılaştırır.)
+     (`cikar.mjs --denetle` iki tarafı da üretip karşılaştırır.) Çıkarım
+     `tools/sk-icerik/dogruluk.mjs` düzeltmelerini de içerir; `once`ı
+     prototiple tutmayan (bayat) bir düzeltme de İ1 ihlalidir (2026-09-26).
   İ2 CANLI DİL — Süpürülen alanlarda (`baslik` · `nedir` · `nasil` ·
      `prototip` · `dengeler`) `simulated|demo|SIM|Play|Craft` YOK.
   İ3 ÜRÜN SATIRI DOKUNULMAMIŞ — her sayfanın `urun` alanı prototipteki
@@ -72,9 +74,13 @@ def main() -> int:
         ozet = json.loads(p.stdout)
     except json.JSONDecodeError:
         return olculemedi("çıkarıcının özeti okunamadı")
-    if ozet.get("fark", 0) > 0:
+    if ozet.get("bayatDuzeltme", 0) > 0:
         ihlaller.append(
-            f"İ1 TAZELİK: {ozet['fark']} grup prototiple aynı değil "
+            f"İ1 TAZELİK: {ozet['bayatDuzeltme']} doğruluk düzeltmesi bayat "
+            "→ prototip metni değişmiş; `tools/sk-icerik/dogruluk.mjs` yeniden karşılaştırılmalı")
+    if ozet.get("fark", 0) - ozet.get("bayatDuzeltme", 0) > 0:
+        ihlaller.append(
+            f"İ1 TAZELİK: {ozet['fark'] - ozet.get('bayatDuzeltme', 0)} grup prototiple aynı değil "
             "→ `node tools/sk-icerik/cikar.mjs` ile yenile")
     if ozet.get("sayfa", 0) < EN_AZ_SAYFA:
         return olculemedi(f"yalnız {ozet.get('sayfa')} sayfa okundu (en az {EN_AZ_SAYFA})")
