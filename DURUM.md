@@ -3,9 +3,38 @@
 ## 2026-09-25 · ORKESTRA GİRDİLERİ — sonraki Server oturumu / taşlar (kod yok, yalnız defter)
 Kaynak: `../DERSLER.md` › "KAYNAK İZİ · karara aykırı kod". Kapanan satır `[x]` + commit.
 - **Sonraki Server oturumu (ilk iş)** · [ ] **storefrontGuard `[ÖLÜ_BUTON]`:** `season_launch_1` ACTIVE ve pencere açık ama `active=false` → Highway Pass yerel DB'de görünmüyor (alt navigatör oturumunun sunucu günlüğü, 2026-09-25 01:3x). Önce ölç (tohum mu, kural mı), sonra düzelt; nöbet ya da test ile kanıtla.
+  **⏸ Ölçüldü, düzeltme izin bekliyor (2026-09-25, strike oturumu).** Yerel `cryptohighway_sk` (salt okuma, Prisma): `season_launch_1` status ACTIVE · `active=false` · pencere 2026-09-23 03:00 → 10-23 03:00 · `premiumPackKey` `season_launch_1__premium_pass` (paket `active=false`); `season_2`/`season_3` SCHEDULED, `active=false`, paketleri pasif. **Teşhis: ne tohum hatası ne kural hatası** — `scripts/seed-season.ts` sezonu bilerek KARANLIK doğurur (`active:false`, açılış ayrı karar), rollover job pencere gelince yalnız `status`u ACTIVE yapar; kalkanın C1.7-B kuralı tam bu hâl için yazıldı ve doğru yanıyor. Eksik adım = **açılış runbook'u** (`scripts/open-season-2.ts`, kalkanın çifti; `SEASON_CODE=season_launch_1`). Bu oturumda ön kontrol (yazmayan hâli) bile izin sınıflandırıcısınca durduruldu ("Modify Shared Resources") → koşulmadı, sonuç ÖLÇÜLEMEDİ. Premium paketin de açılması gerekip gerekmediği ön kontrolün çıktısına bağlı.
 - **M1-D** · [ ] `UCGHJ635` CH kaldıraçlı açma/kapama ücreti kodda 0 → h.30 (%0,1, tek kural seti) · `activeMission.service.ts:52`, `deployment.service.ts:33` (mimari notu M1-D başında Max). · [ ] `FK6JTC1W` feed yokken sabit fiyat (BTC 50000, SOL 150) → OFFLINE · `grid-feed.service.ts:23`.
 - **M1-E** · [ ] `EKAM5E4B` "simulation/simulated" oyuncu metni → canlı dil · `tp-sl.band.ts:228,238`. · [ ] `EOHH573Y` vendor likiditesi sistem derinliği → h.50 · `vendor-liquidity.config.ts:75` (+ `caravan_trader` botu ve saatlik stok işi sökülür, M1-E/M3).
 - **M3** · [ ] `EP9TJWWG` `launchpad.rules.ts:64,72`, `arena.rules.ts:86` üretilmiş kalabalık → gerçek oyuncular / dürüst boş hâl · [ ] `EKT800A0` `manip-market.rules.ts:41,200`, `manip.icerik.json:37` sKEYS çapası + 12 kademeli sentetik defter → h.42.
+
+## 2026-09-25 · M1-C strike ucu — canlı BTC, ücret affı YOK, gerçek alan (kapalı doğdu)
+
+**Yapıldı** (commit `65e64b6b`, dal `sk-strike` → `sk` fast-forward; iş ayrı worktree `../Server-strike`te, dev sunucu bu ağaçtan koştuğu için). Sözleşme: `IOS-m1c/DURUM.md` › C4c.
+
+| uç | ne yapar |
+|---|---|
+| POST `/sk/onboarding/strike` `{side: long\|short}` | canlı BTC tikinden (`market:ticks:BTC:1s`, ≤ 5 sn taze) 5× · 1.000 sanal $ · 15 sn pozisyon; cevap `{strikeId, openedAt, endsAt, entryPrice, markAtOpen, margin, leverage, size, openFee, feeBps:10, waived:false}` · fiyat yok/bayat → **409 `PRICE_OFFLINE`** · açık strike varken → 409 `STRIKE_OPEN` · "revenge" = aynı uç |
+| GET `/sk/onboarding/strike/:id` | OPEN: `{live, price, pnlNet, pnlPct, remainingMs}` — tik bayatsa `live:false`, sayılar `null` · süre dolduysa **`endsAt` anının fiyatıyla** kapatır, sonucu döner |
+| POST `/sk/onboarding/strike/:id/close` | `{pnlNet, pnlPct, won, gold, gross, costs, movePct, breakEvenMovePct, field}`; tekrar çağrı aynı sonuç · fiyatsız → 409, strike açık kalır |
+
+- **Ücret affı YOK** (orkestra KARARI; `DERSLER.md` KARAR 3 + 10, plan h.30): %0,1 **her dolumda**; prototipin `waived:true`su kalktı. KARAR 10 gereği sonuç brüt → maliyet → net + başa baş hareketi + BTC'nin gerçek hareketiyle döner. Ölçü: 5.000 $ pozisyonda düz fiyatta net ≈ −10,5 $ (ücret 2 × 5 $ + kayma); başa baş ≈ %0,21 hareket.
+- ⚠ `MARKETS` (sk.config) hâlâ 6 bps (prototipin Jupiter Perps değeri). Strike kendi pazarını `SK_UCRET_BPS=10` ile kurar (`strike.rules.ts` başlığı); genel tablo h.30'a M1-D'de (`UCGHJ635`) geçer, o gün strike tabloya döner.
+- **Gold:** yalnız hesabın İLK sonuçlanan strike'ı, CH ekonomi geçidi `applyMutationTx` (`MINIGAME_REWARD`/`GAMEPLAY`, anahtar `sk-first-strike:<uid>`). Sayılar prototip önerisi 50 kazanç / 25 kayıp — **KARAR 4** tablosu gelince oradan.
+- **Alan:** öteki GERÇEK hesapların son 24 saatteki sonuçlanmış strike'ları (oyuncu başına en iyisi, ilk 3 `username` ile); kimse yoksa `strikers:0, percentile:null, top:[]`. Prototipin tohumdan üretilen kalabalığı taşınmadı.
+- **VOID:** `endsAt` anında fiyat ölçülemediyse sonuç uydurulmaz, gold yok; sonraki strike ilk gold'u alır. **Tek açık strike** veritabanının kısmi tekil indeksiyle (`SkStrike_one_open_per_user`).
+- Süre dolumu: süreç içi zamanlayıcı (`unref`, testte kurulmaz) + ilk okumada tembel kapanış — ikisi de aynı `endsAt` fiyatını kullanır.
+- **Göç yalnız ekleme** `20260925120000_sk_strike` (enum `SkStrikeDurum` + `SkStrike`, `User`a CASCADE). Yerel `cryptohighway_sk`e `migrate deploy`; önce/sonra `migrate status` → `127.0.0.1:5433`.
+- **`0_baseline`a SkWallet + SkOnboarding + SkStrike eklendi:** `tests/ops/kurulum-tabani.test.ts` `e5bd06cc`'den beri KIRMIZIYDI (cüzdan tabloları tabana yazılmamıştı; önceki oturumun komşu listesinde yoktu). Nöbetin ad okuyucusu `IF NOT EXISTS`li indeks adını düşürüyordu → düzeltildi.
+
+**Kanıt**
+- `tests/sk/sk-strike.test.ts` **7/7** (S1–S11). HTTP testleri canlı `market:ticks:BTC:1s`e YAZMAZ (yerel sunucu aynı Redis'i okur): `jest.mock` okuyucuyu süreç başına test anahtarına yönlendirir, anahtar 120 sn TTL'li ve silinir.
+- **Mutasyon** `tools/nobet/sk_strike_mutasyon.py` **10/10 kırmızı, her biri kendi testini** (M1 af geri · M2 6 bps · M3 50.000 yer tutucu · M4 dolum okuma anında · M5 gold her strike'a · M6 alan kendini sayar · M7 modül bayrağı sökülür · M8 tazelik sınırı · M9 VOID yerine açılış fiyatı · M10 fiyatsız manuel kapanış), kontrol yeşil. Karne `tools/nobet/sk-strike-mutasyon-karnesi.txt`. Bilinçli dışarıda: servisteki "açık strike" ön denetimi sökülse de yeşil kalır — asıl kapı DB indeksi.
+- İzole DB, 37 süit (`tests/sk` 13 + `tests/core` 13 + FK'sız tablo · veri taşınabilirliği ×2 · okunmayan alan · kurulum tabanı · nakit-gold rayı · köken ×3 · streak fasadı · saklama metni): **244/244 yeşil** (kurulum tabanı düzeltmeden sonra 7/7).
+- `tsc --noEmit` src 0 · tests 0 · `sk_saf_kural_guard` temiz (27 dosya) · OpenAPI `failOnErrors` 11 `/sk` yolu · ad taraması 0.
+- **Ölçülemedi / yapılmadı:** tam süit (476+) koşulmadı (4 GB heap OOM kaydı) · uçlar gerçek token'la yerel sunucuda denenmedi (gerçek token = üretim Firebase'ine anonim hesap) · bayrak KAPALI kaldı.
+
+**iOS'a (IOS-m1c › C4c'nin devamı):** `servisVar` → `/sk/bootstrap` `SK_ONBOARDING_ENABLED`; `strike-live` GET'i 250–500 ms'de yoklar (sunucu tik aralığı 500 ms); `live:false` → OFFLINE; `strike-result` KARAR 10 dökümünü (gross · costs · net · breakEvenMovePct · movePct) çizer; `field.strikers == 0` → dürüst boş hâl.
 
 ## 2026-09-24 · Drift kararı §6 (1–5) uygulandı — sinyal paneli + canlı kanal + panel kapısı
 
