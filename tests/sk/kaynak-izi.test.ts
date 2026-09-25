@@ -13,6 +13,8 @@
  *       karar satırı · UYUSMUYOR → (url ya da karar satırı) ve balonda
  *       oyunda + gercekte iki dilde.
  *  K5 — balon.kisa en/tr ≤ 140 karakter, "simulat" yok.
+ *  K5b — kayıtlı ölçümün oyuncu metni (`canli_olcum.sonuc_dil`) iki dilde
+ *       dolu, EN'de Türkçe harf yok, EN/TR/araştırma `sonuc`unda sayı kümesi aynı.
  *  K6 — oyuncu yükü (`GET /sk/kaynak-izi`) sözleşmedeki alanları taşır,
  *       iç alanları (kullanim, kanit, karar_satiri, anahtar, olgu,
  *       gercek_deger, tur) HİÇBİR derinlikte taşımaz.
@@ -40,7 +42,12 @@ type Ham = {
   anahtar: string;
   kategori: string;
   durum: string;
-  kaynak: { url: string | null; erisim_tarihi: string | null; karar_satiri: string | null };
+  kaynak: {
+    url: string | null;
+    erisim_tarihi: string | null;
+    karar_satiri: string | null;
+    canli_olcum: { saat_utc: string; sonuc: string; sonuc_dil?: Dil } | null;
+  };
   balon: { kisa: Dil; kaynak: Dil; oyunda: Dil | null; gercekte: Dil | null };
   canli?: { olcer: string; sembol: string; uc: string };
 };
@@ -194,6 +201,36 @@ describe('KAYNAK İZİ — kayıt', () => {
   });
 });
 
+describe('KAYNAK İZİ — kayıtlı ölçüm iki dilde', () => {
+  const SAYI = /\d+(?:\.\d+)?/g;
+  const sayilar = (s: string) => [...new Set(s.match(SAYI) ?? [])].sort();
+  const olculen = KAYITLAR.filter((k) => k.kaynak.canli_olcum);
+
+  it('K5b · her canli_olcum iki dilde; EN Türkçe harf taşımaz; sayılar aynı küme', () => {
+    // VAKUM: ölçümlü kayıt gerçekten var (bugün 31).
+    expect(olculen.length).toBeGreaterThanOrEqual(31);
+    const ihlal: string[] = [];
+    for (const k of olculen) {
+      const c = k.kaynak.canli_olcum!;
+      const d = c.sonuc_dil;
+      if (!ikiDilDolu(d)) {
+        ihlal.push(`${k.kod} sonuc_dil eksik`);
+        continue;
+      }
+      if (/[çğıöşüÇĞÖŞÜİ]/.test(d!.en)) ihlal.push(`${k.kod} EN Türkçe harf: ${d!.en}`);
+      const kayitli = sayilar(c.sonuc);
+      if (JSON.stringify(sayilar(d!.en)) !== JSON.stringify(kayitli)) ihlal.push(`${k.kod} EN sayı ≠ kayıt`);
+      if (JSON.stringify(sayilar(d!.tr)) !== JSON.stringify(kayitli)) ihlal.push(`${k.kod} TR sayı ≠ kayıt`);
+    }
+    expect(ihlal).toEqual([]);
+  });
+
+  it('K5c · VAKUM: sayı kümesi denetimi gerçekten ayırt ediyor', () => {
+    expect(sayilar('bid 0.5–1.2')).not.toEqual(sayilar('bid 0.5–1.3'));
+    expect(/[çğıöşüÇĞÖŞÜİ]/.test('anahtarsız 200')).toBe(true);
+  });
+});
+
 describe('KAYNAK İZİ — uçlar', () => {
   beforeAll(async () => {
     await resetDatabase();
@@ -225,6 +262,8 @@ describe('KAYNAK İZİ — uçlar', () => {
 
     const anahtarlar = tumAnahtarlar(res.body);
     for (const ic of IC_ALANLAR) expect(anahtarlar.has(ic)).toBe(false);
+    // Ölçüm kaydının iç adları da çıkmaz: `sonuc_dil` → `olcum.sonuc` olarak gider.
+    for (const ic of ['sonuc_dil', 'endpoint', 'canli_olcum']) expect(anahtarlar.has(ic)).toBe(false);
     // Değer olarak da sızmaz: karar satırı ve kullanım listesi defter yolları taşır.
     const metin = JSON.stringify(res.body);
     expect(metin).not.toContain('~/');
@@ -236,7 +275,10 @@ describe('KAYNAK İZİ — uçlar', () => {
       expect(Object.keys(r.balon).sort()).toEqual(['gercekte', 'kaynak', 'kisa', 'oyunda']);
       expect(typeof r.canli).toBe('boolean');
       if (r.belge) expect(Object.keys(r.belge).sort()).toEqual(['erisim_tarihi', 'url']);
-      if (r.olcum) expect(Object.keys(r.olcum).sort()).toEqual(['saat_utc', 'sonuc']);
+      if (r.olcum) {
+        expect(Object.keys(r.olcum).sort()).toEqual(['saat_utc', 'sonuc']);
+        expect(Object.keys(r.olcum.sonuc).sort()).toEqual(['en', 'tr']);
+      }
       if (r.gercek_karsilik) {
         expect(Object.keys(r.gercek_karsilik).sort()).toEqual(['erisim_tarihi', 'metin', 'url']);
       }
@@ -249,7 +291,9 @@ describe('KAYNAK İZİ — uçlar', () => {
       expect(r.balon).toEqual(k.balon);
       expect(r.belge).toEqual(k.kaynak.url ? { url: k.kaynak.url, erisim_tarihi: k.kaynak.erisim_tarihi } : null);
       expect(r.olcum).toEqual(
-        k.kaynak.canli_olcum ? { saat_utc: k.kaynak.canli_olcum.saat_utc, sonuc: k.kaynak.canli_olcum.sonuc } : null,
+        k.kaynak.canli_olcum
+          ? { saat_utc: k.kaynak.canli_olcum.saat_utc, sonuc: k.kaynak.canli_olcum.sonuc_dil }
+          : null,
       );
       expect(r.canli).toBe(Boolean(k.canli?.olcer));
     });

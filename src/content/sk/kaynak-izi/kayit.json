@@ -59,7 +59,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=15m (2026-09-24 ~01:09-17:09 UTC, kapanmış 80 mum)",
      "saat_utc": "2026-09-25 02:33:40",
-     "sonuc": "SMA14 469.0179; Wilder (80 mumla tohumlandı) 368.0883"
+     "sonuc": "SMA14 469.0179; Wilder (80 mumla tohumlandı) 368.0883",
+     "sonuc_dil": {
+      "en": "SMA14 469.0179; Wilder (seeded with 80 candles) 368.0883",
+      "tr": "SMA14 469.0179; Wilder (80 mumla tohumlandı) 368.0883"
+     }
     },
     "karar_satiri": null
    },
@@ -163,7 +167,11 @@
     "canli_olcum": {
      "endpoint": "GET /api/v3/klines?symbol=BTCUSDT&interval=15m 2026-08-24..09-24",
      "saat_utc": "2026-09-25 02:38",
-     "sonuc": "median 0.2316"
+     "sonuc": "median 0.2316",
+     "sonuc_dil": {
+      "en": "median 0.2316",
+      "tr": "medyan 0.2316"
+     }
     },
     "karar_satiri": null
    },
@@ -216,7 +224,11 @@
     "canli_olcum": {
      "endpoint": "GET /api/v3/klines BTCUSDT 15m ve 1m, 2026-09-24",
      "saat_utc": "2026-09-25 02:40",
-     "sonuc": "15m 0.2066; 1m@20:09 0.0733; max high 84924.01"
+     "sonuc": "15m 0.2066; 1m@20:09 0.0733; max high 84924.01",
+     "sonuc_dil": {
+      "en": "15m 0.2066; 1m at 20:09 0.0733; highest high 84924.01",
+      "tr": "15m 0.2066; 1m, 20:09'da 0.0733; en yüksek tepe 84924.01"
+     }
     },
     "karar_satiri": null
    },
@@ -260,7 +272,11 @@
     "canli_olcum": {
      "endpoint": "GET /api/v3/klines?symbol=BTCUSDT&interval=1m",
      "saat_utc": "2026-09-25 02:40",
-     "sonuc": "30g 0.0411; son1000@17:09 0.0544; son1000@20:09 0.0575"
+     "sonuc": "30g 0.0411; son1000@17:09 0.0544; son1000@20:09 0.0575",
+     "sonuc_dil": {
+      "en": "30 days 0.0411; last 1000 at 17:09 0.0544; last 1000 at 20:09 0.0575",
+      "tr": "30 gün 0.0411; 17:09'da son 1000 0.0544; 20:09'da son 1000 0.0575"
+     }
     },
     "karar_satiri": null
    },
@@ -389,7 +405,11 @@
     "canli_olcum": {
      "endpoint": "GET /api/v3/klines?symbol=ETHUSDT&interval=15m",
      "saat_utc": "2026-09-25 02:33:40",
-     "sonuc": "median 8.6757"
+     "sonuc": "median 8.6757",
+     "sonuc_dil": {
+      "en": "median 8.6757",
+      "tr": "medyan 8.6757"
+     }
     },
     "karar_satiri": null
    },
@@ -433,7 +453,11 @@
     "canli_olcum": {
      "endpoint": "GET /api/v3/klines 15m, 24 saat penceresi 16:45-18:00 UTC bitişli, 2026-09-24",
      "saat_utc": "2026-09-25 02:36",
-     "sonuc": "BTC 0.253, ETH 0.325, SOL 0.4299"
+     "sonuc": "BTC 0.253, ETH 0.325, SOL 0.4299",
+     "sonuc_dil": {
+      "en": "BTC 0.253, ETH 0.325, SOL 0.4299",
+      "tr": "BTC 0.253, ETH 0.325, SOL 0.4299"
+     }
     },
     "karar_satiri": null
    },
@@ -1190,7 +1214,11 @@
     "canli_olcum": {
      "endpoint": "https://data-api.binance.vision/api/v3/exchangeInfo?symbol=BTCUSDT",
      "saat_utc": "2026-09-25 02:57:57",
-     "sonuc": "bid 0.5–1.2, ask 0.8–2, avgPriceMins 5 (karar ile aynı)"
+     "sonuc": "bid 0.5–1.2, ask 0.8–2, avgPriceMins 5 (karar ile aynı)",
+     "sonuc_dil": {
+      "en": "bid 0.5–1.2, ask 0.8–2, avgPriceMins 5 (same as the decision)",
+      "tr": "alış 0.5–1.2, satış 0.8–2, avgPriceMins 5 (kararla aynı)"
+     }
     },
     "karar_satiri": "~/.claude/plans/humming-yawning-moon.md:56 §0.4 h.31 KARAR"
    },
@@ -4405,7 +4433,11 @@
     "canli_olcum": {
      "endpoint": "wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@kline_1h",
      "saat_utc": "2026-09-25 02:33:07-02:33:15",
-     "sonuc": "5 adet 24hrMiniTicker"
+     "sonuc": "5 adet 24hrMiniTicker",
+     "sonuc_dil": {
+      "en": "5 × 24hrMiniTicker",
+      "tr": "5 adet 24hrMiniTicker"
+     }
     },
     "karar_satiri": null
    },
@@ -4614,7 +4646,11 @@
     "canli_olcum": {
      "endpoint": "wss://data-stream.binance.vision/stream?streams=btcusdt@kline_15m/btcusdt@aggTrade",
      "saat_utc": "2026-09-25 02:32:55-02:33:07",
-     "sonuc": "kline arası 1967, 1996, 2005, 2014 ms"
+     "sonuc": "kline arası 1967, 1996, 2005, 2014 ms",
+     "sonuc_dil": {
+      "en": "gap between kline updates: 1967, 1996, 2005, 2014 ms",
+      "tr": "kline güncellemeleri arası 1967, 1996, 2005, 2014 ms"
+     }
     },
     "karar_satiri": null
    },
@@ -4722,7 +4758,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1001 (ve limit=5000)",
      "saat_utc": "2026-09-25 02:32:06",
-     "sonuc": "her ikisinde len=1000"
+     "sonuc": "her ikisinde len=1000",
+     "sonuc_dil": {
+      "en": "len=1000 in both",
+      "tr": "ikisinde de len=1000"
+     }
     },
     "karar_satiri": null
    },
@@ -4775,7 +4815,11 @@
     "canli_olcum": {
      "endpoint": "GET https://api.jup.ag/price/v3?ids=So11111111111111111111111111111111111111112 (~2,6 sn arayla 10 kez)",
      "saat_utc": "2026-09-25 02:47:06-02:47:32",
-     "sonuc": "10 örnekte 6 farklı değer; değişim aralığı ~3-6 sn"
+     "sonuc": "10 örnekte 6 farklı değer; değişim aralığı ~3-6 sn",
+     "sonuc_dil": {
+      "en": "6 distinct values in 10 samples; change interval ~3-6 s",
+      "tr": "10 örnekte 6 farklı değer; değişim aralığı ~3-6 sn"
+     }
     },
     "karar_satiri": null
    },
@@ -4819,7 +4863,11 @@
     "canli_olcum": {
      "endpoint": "GET /api/v3/klines BTCUSDT/ETHUSDT/SOLUSDT 15m ve 1m, 2026-09-24 17:09 UTC öncesi",
      "saat_utc": "2026-09-25 02:33:40",
-     "sonuc": "BTC 469.0179 / 1m 73.845; ETH 17.9393; SOL 0.8893; BTC 17:09 mum L 84473.57 H 84498.01"
+     "sonuc": "BTC 469.0179 / 1m 73.845; ETH 17.9393; SOL 0.8893; BTC 17:09 mum L 84473.57 H 84498.01",
+     "sonuc_dil": {
+      "en": "BTC 469.0179 / 1m 73.845; ETH 17.9393; SOL 0.8893; BTC 17:09 candle L 84473.57 H 84498.01",
+      "tr": "BTC 469.0179 / 1m 73.845; ETH 17.9393; SOL 0.8893; BTC 17:09 mumu L 84473.57 H 84498.01"
+     }
     },
     "karar_satiri": null
    },
@@ -4872,7 +4920,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT",
      "saat_utc": "2026-09-25 02:31:35",
-     "sonuc": "anahtarsız 200, price 84727.64"
+     "sonuc": "anahtarsız 200, price 84727.64",
+     "sonuc_dil": {
+      "en": "HTTP 200 without an API key, price 84727.64",
+      "tr": "anahtarsız HTTP 200, fiyat 84727.64"
+     }
     },
     "karar_satiri": null
    },
@@ -5006,7 +5058,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/depth?symbol={BTCUSDT,ATOMUSDT,QUICKUSDT}&limit=500",
      "saat_utc": "2026-09-25 02:50:18",
-     "sonuc": "$10k satış kayması BTC 0.0003%, ATOM 0.1258%, QUICK 1.4467%"
+     "sonuc": "$10k satış kayması BTC 0.0003%, ATOM 0.1258%, QUICK 1.4467%",
+     "sonuc_dil": {
+      "en": "slippage on a $10k sell: BTC 0.0003%, ATOM 0.1258%, QUICK 1.4467%",
+      "tr": "$10k satışta kayma: BTC 0.0003%, ATOM 0.1258%, QUICK 1.4467%"
+     }
     },
     "karar_satiri": null
    },
@@ -5059,7 +5115,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/exchangeInfo?symbols=[...]",
      "saat_utc": "2026-09-25 02:31:50",
-     "sonuc": "12/12 TRADING"
+     "sonuc": "12/12 TRADING",
+     "sonuc_dil": {
+      "en": "12/12 TRADING",
+      "tr": "12/12 TRADING"
+     }
     },
     "karar_satiri": null
    },
@@ -5148,7 +5208,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&limit=1",
      "saat_utc": "2026-09-25 02:31:35",
-     "sonuc": "[1790303460000,\"84686.00\",\"84727.65\",\"84686.00\",\"84727.65\",\"8.57893\",1790303519999,...] 12 alan"
+     "sonuc": "[1790303460000,\"84686.00\",\"84727.65\",\"84686.00\",\"84727.65\",\"8.57893\",1790303519999,...] 12 alan",
+     "sonuc_dil": {
+      "en": "[1790303460000,\"84686.00\",\"84727.65\",\"84686.00\",\"84727.65\",\"8.57893\",1790303519999,...] 12 fields",
+      "tr": "[1790303460000,\"84686.00\",\"84727.65\",\"84686.00\",\"84727.65\",\"8.57893\",1790303519999,...] 12 alan"
+     }
     },
     "karar_satiri": null
    },
@@ -5219,7 +5283,11 @@
     "canli_olcum": {
      "endpoint": "wss://data-stream.binance.vision/stream?streams=btcusdt@kline_15m/btcusdt@aggTrade ; wss://stream.binance.com:9443/stream?streams=btcusdt@miniTicker/ethusdt@kline_1h",
      "saat_utc": "2026-09-25 02:32:55-02:33:15",
-     "sonuc": "12 sn'de 17 aggTrade + 5 kline; 8 sn'de 5 miniTicker + 3 kline"
+     "sonuc": "12 sn'de 17 aggTrade + 5 kline; 8 sn'de 5 miniTicker + 3 kline",
+     "sonuc_dil": {
+      "en": "17 aggTrade + 5 kline in 12 s; 5 miniTicker + 3 kline in 8 s",
+      "tr": "12 sn'de 17 aggTrade + 5 kline; 8 sn'de 5 miniTicker + 3 kline"
+     }
     },
     "karar_satiri": null
    },
@@ -5330,7 +5398,11 @@
     "canli_olcum": {
      "endpoint": "wss://data-stream.binance.vision/stream?streams=btcusdt@kline_15m/btcusdt@aggTrade ; https://api.github.com/repos/tradingview/lightweight-charts",
      "saat_utc": "2026-09-25 02:32:55 / 02:47:44",
-     "sonuc": "aggTrade ve kline mesajları geldi; lisans Apache-2.0"
+     "sonuc": "aggTrade ve kline mesajları geldi; lisans Apache-2.0",
+     "sonuc_dil": {
+      "en": "aggTrade and kline messages arrived; license Apache-2.0",
+      "tr": "aggTrade ve kline mesajları geldi; lisans Apache-2.0"
+     }
     },
     "karar_satiri": null
    },
@@ -5464,7 +5536,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/depth?symbol=BTCUSDT&limit=500",
      "saat_utc": "2026-09-25 02:31:35",
-     "sonuc": "bids=500 kademe"
+     "sonuc": "bids=500 kademe",
+     "sonuc_dil": {
+      "en": "bids=500 levels",
+      "tr": "bids=500 kademe"
+     }
     },
     "karar_satiri": null
    },
@@ -5526,7 +5602,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/ticker/price?symbol=BTCUSDT ; /ticker/24hr?symbol=BTCUSDT",
      "saat_utc": "2026-09-25 02:31:35",
-     "sonuc": "price 84727.64; lastPrice 84721.14, priceChangePercent 0.672, quoteVolume 1560585684.59"
+     "sonuc": "price 84727.64; lastPrice 84721.14, priceChangePercent 0.672, quoteVolume 1560585684.59",
+     "sonuc_dil": {
+      "en": "price 84727.64; lastPrice 84721.14, priceChangePercent 0.672, quoteVolume 1560585684.59",
+      "tr": "fiyat 84727.64; lastPrice 84721.14, priceChangePercent 0.672, quoteVolume 1560585684.59"
+     }
     },
     "karar_satiri": null
    },
@@ -5588,7 +5668,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/exchangeInfo?symbol=AAPLBUSDT (ve NVDABUSDT, PAXGUSDT)",
      "saat_utc": "2026-09-25 02:31:50",
-     "sonuc": "üçü de TRADING"
+     "sonuc": "üçü de TRADING",
+     "sonuc_dil": {
+      "en": "all three TRADING",
+      "tr": "üçü de TRADING"
+     }
     },
     "karar_satiri": null
    },
@@ -5650,7 +5734,11 @@
     "canli_olcum": {
      "endpoint": "wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade",
      "saat_utc": "2026-09-25 02:32:50-02:32:55",
-     "sonuc": "5 sn'de BTCUSDT 6, ETHUSDT 48, SOLUSDT 1 trade mesajı"
+     "sonuc": "5 sn'de BTCUSDT 6, ETHUSDT 48, SOLUSDT 1 trade mesajı",
+     "sonuc_dil": {
+      "en": "trade messages in 5 s: BTCUSDT 6, ETHUSDT 48, SOLUSDT 1",
+      "tr": "5 sn'de trade mesajı: BTCUSDT 6, ETHUSDT 48, SOLUSDT 1"
+     }
     },
     "karar_satiri": null
    },
@@ -5694,7 +5782,11 @@
     "canli_olcum": {
      "endpoint": "GET https://data-api.binance.vision/api/v3/ping ve https://api.binance.com/api/v3/ping",
      "saat_utc": "2026-09-25 02:31:35",
-     "sonuc": "ikisi de HTTP 200"
+     "sonuc": "ikisi de HTTP 200",
+     "sonuc_dil": {
+      "en": "both HTTP 200",
+      "tr": "ikisi de HTTP 200"
+     }
     },
     "karar_satiri": null
    },
@@ -5756,7 +5848,11 @@
     "canli_olcum": {
      "endpoint": "GET api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum,solana ; /coins/markets?ids=bitcoin ; /coins/bitcoin/market_chart?days=1",
      "saat_utc": "2026-09-25 02:45:22 / 02:51:18",
-     "sonuc": "bitcoin 84437, ethereum 2683.86, solana 117.48; high_24h 84843, low_24h 82941; prices[0]=[1790218500000, 84352.2]"
+     "sonuc": "bitcoin 84437, ethereum 2683.86, solana 117.48; high_24h 84843, low_24h 82941; prices[0]=[1790218500000, 84352.2]",
+     "sonuc_dil": {
+      "en": "bitcoin 84437, ethereum 2683.86, solana 117.48; high_24h 84843, low_24h 82941; prices[0]=[1790218500000, 84352.2]",
+      "tr": "bitcoin 84437, ethereum 2683.86, solana 117.48; high_24h 84843, low_24h 82941; prices[0]=[1790218500000, 84352.2]"
+     }
     },
     "karar_satiri": null
    },
@@ -5925,7 +6021,11 @@
     "canli_olcum": {
      "endpoint": "GET https://api.github.com/repos/openbook-dex/openbook-v2",
      "saat_utc": "2026-09-25 02:47:44",
-     "sonuc": "archived false"
+     "sonuc": "archived false",
+     "sonuc_dil": {
+      "en": "archived false (not archived)",
+      "tr": "archived false (arşivlenmemiş)"
+     }
     },
     "karar_satiri": null
    },
@@ -6286,7 +6386,11 @@
     "canli_olcum": {
      "endpoint": "POST binance.com/bapi/futures/v1/friendly/future/common/brackets; GET okx.com/api/v5/public/position-tiers; GET api.bitget.com/api/v2/mix/market/query-position-lever?symbol=BTCUSDT&productType=USDT-FUTURES",
      "saat_utc": "2026-09-25 02:42:18-02:42:29",
-     "sonuc": "Binance max 150 (BTCUSDT, ETHUSDT); OKX tier1 maxLever 100; Bitget level1 leverage 150"
+     "sonuc": "Binance max 150 (BTCUSDT, ETHUSDT); OKX tier1 maxLever 100; Bitget level1 leverage 150",
+     "sonuc_dil": {
+      "en": "Binance max 150 (BTCUSDT, ETHUSDT); OKX tier1 maxLever 100; Bitget level1 leverage 150",
+      "tr": "Binance en çok 150 (BTCUSDT, ETHUSDT); OKX tier1 maxLever 100; Bitget level1 leverage 150"
+     }
     },
     "karar_satiri": null
    },
@@ -6511,7 +6615,11 @@
     "canli_olcum": {
      "endpoint": "POST https://api.hyperliquid.xyz/info {\"type\":\"meta\"} (salt okur)",
      "saat_utc": "2026-09-25 02:39:58",
-     "sonuc": "max 40; BTC 40, ETH 25, SOL 20"
+     "sonuc": "max 40; BTC 40, ETH 25, SOL 20",
+     "sonuc_dil": {
+      "en": "max 40; BTC 40, ETH 25, SOL 20",
+      "tr": "en çok 40; BTC 40, ETH 25, SOL 20"
+     }
     },
     "karar_satiri": null
    },
@@ -7118,7 +7226,11 @@
     "canli_olcum": {
      "endpoint": "POST https://www.binance.com/bapi/futures/v1/friendly/future/common/brackets (salt okur, gövde {})",
      "saat_utc": "2026-09-25 02:42:18",
-     "sonuc": "BTCUSDT tier1 cap 300000, MMR 0.004, maxOpenPosLeverage 150; tier2 MMR 0.005"
+     "sonuc": "BTCUSDT tier1 cap 300000, MMR 0.004, maxOpenPosLeverage 150; tier2 MMR 0.005",
+     "sonuc_dil": {
+      "en": "BTCUSDT tier 1 cap 300000, MMR 0.004, maxOpenPosLeverage 150; tier 2 MMR 0.005",
+      "tr": "BTCUSDT kademe 1 tavanı 300000, MMR 0.004, maxOpenPosLeverage 150; kademe 2 MMR 0.005"
+     }
     },
     "karar_satiri": null
    },
@@ -7360,7 +7472,11 @@
     "canli_olcum": {
      "endpoint": "GET https://api.coingecko.com/api/v3/coins/bitcoin/market_chart?vs_currency=usd&days=max (ve days=365)",
      "saat_utc": "2026-09-25 02:45:23",
-     "sonuc": "max: error_code 10012 (365 gün sınırı); 365: 366 nokta"
+     "sonuc": "max: error_code 10012 (365 gün sınırı); 365: 366 nokta",
+     "sonuc_dil": {
+      "en": "days=max: error_code 10012 (365-day limit); days=365: 366 points",
+      "tr": "days=max: error_code 10012 (365 gün sınırı); days=365: 366 nokta"
+     }
     },
     "karar_satiri": null
    },
@@ -8271,7 +8387,11 @@
     "canli_olcum": {
      "endpoint": "POST https://api.mainnet-beta.solana.com getRecentPerformanceSamples [10]",
      "saat_utc": "2026-09-25 02:46:17",
-     "sonuc": "263-272 ms/slot, ortalama 268.2"
+     "sonuc": "263-272 ms/slot, ortalama 268.2",
+     "sonuc_dil": {
+      "en": "263-272 ms per slot, average 268.2",
+      "tr": "slot başına 263-272 ms, ortalama 268.2"
+     }
     },
     "karar_satiri": null
    },
@@ -8559,7 +8679,11 @@
     "canli_olcum": {
      "endpoint": "POST https://api.mainnet-beta.solana.com getMinimumBalanceForRentExemption [165] ve [0] (salt okur)",
      "saat_utc": "2026-09-25 02:45:32",
-     "sonuc": "165 bayt 1488440; 0 bayt 650240 (=128 x 5080)"
+     "sonuc": "165 bayt 1488440; 0 bayt 650240 (=128 x 5080)",
+     "sonuc_dil": {
+      "en": "165 bytes 1488440; 0 bytes 650240 (=128 x 5080)",
+      "tr": "165 bayt 1488440; 0 bayt 650240 (=128 x 5080)"
+     }
     },
     "karar_satiri": null
    },

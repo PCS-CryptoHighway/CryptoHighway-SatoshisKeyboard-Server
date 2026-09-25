@@ -43,7 +43,8 @@ export interface HamKayit {
     ad: string;
     url: string | null;
     erisim_tarihi: string | null;
-    canli_olcum: { endpoint: string; saat_utc: string; sonuc: string } | null;
+    /** `sonuc` araştırma kaydıdır (dokunulmaz); oyuncuya `sonuc_dil` gider. */
+    canli_olcum: { endpoint: string; saat_utc: string; sonuc: string; sonuc_dil: IkiDil } | null;
     karar_satiri: string | null;
   };
   kanit: string;
@@ -72,7 +73,7 @@ export interface OyuncuKaydi {
   durum: KaynakDurumu;
   balon: { kisa: IkiDil; kaynak: IkiDil; oyunda: IkiDil | null; gercekte: IkiDil | null };
   belge: { url: string; erisim_tarihi: string | null } | null;
-  olcum: { saat_utc: string; sonuc: string } | null;
+  olcum: { saat_utc: string; sonuc: IkiDil } | null;
   gercek_karsilik: { url: string | null; erisim_tarihi: string | null; metin: IkiDil } | null;
   canli: boolean;
 }
@@ -101,7 +102,7 @@ export function oyuncuKaydi(k: HamKayit): OyuncuKaydi {
     },
     belge: kaynak.url ? { url: kaynak.url, erisim_tarihi: kaynak.erisim_tarihi } : null,
     olcum: kaynak.canli_olcum
-      ? { saat_utc: kaynak.canli_olcum.saat_utc, sonuc: kaynak.canli_olcum.sonuc }
+      ? { saat_utc: kaynak.canli_olcum.saat_utc, sonuc: iki(kaynak.canli_olcum.sonuc_dil) }
       : null,
     gercek_karsilik: gk ? { url: gk.url, erisim_tarihi: gk.erisim_tarihi, metin: iki(gk.metin) } : null,
     canli: Boolean(k.canli?.olcer),

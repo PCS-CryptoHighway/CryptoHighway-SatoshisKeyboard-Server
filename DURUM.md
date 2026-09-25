@@ -51,6 +51,13 @@ sonra yalnız bu anahtar `featureFlag.update({where:{key:'SK_KAYNAK_IZI_ENABLED'
   `GIT_DIR` verilince 2 kırmızı yeniden üretildi. `tools/plan/kapilar.sh` kancanın
   git değişkenlerini düşürür → `GIT_DIR` ile 21/21 yeşil. `--no-verify` kullanılmadı.
 
+- **Ek (orkestra): kayıtlı ölçüm iki dilde.** 31 kayıtta `kaynak.canli_olcum.sonuc_dil {en,tr}`
+  eklendi (araştırma dizesi `sonuc` dokunulmadı; aynı alan `icerik/kaynak-izi/kayit.json`a da
+  yazıldı, iki kopya `cmp` ile aynı). Yükte `olcum.sonuc` artık `{en,tr}` (önce tek dize,
+  EN arayüzde "anahtarsız 200" gibi Türkçe çıkıyordu). Yeni K5b: iki dil dolu · EN'de
+  Türkçe harf 0 · EN/TR/`sonuc` sayı kümesi aynı; K5c vakum. Nöbet **15/15**, `tests/sk` +
+  `tests/configuration` **16 süit · 103 test** yeşil, tsc src/tests 0.
+
 **Ölçülemedi / yapılmadı:** gerçek Binance ucu testte çağrılmadı (kural);
 canlı çağrı yalnız 3100 dev örneğinde, aşağıda. `/canli` için ayrı hız sınırı
 yok — 1. katman IP kalkanı geçerli.
