@@ -1,5 +1,57 @@
 # DURUM — Server
 
+## 2026-09-25 · KAYNAK İZİ sunucu yarısı — kayıt + iki uç + nöbet (kapalı doğdu)
+
+**Yapıldı** (dal `sk-kaynak`, taban `sk` @ `6aa3e639`, ayrı worktree; `sk`e
+birleştirilmedi — birleştirme Reader'ın). Orkestra "ilerle": DERSLER KARAR 13.
+Sözleşme: iOS ajanının kodladığı `API.md` (kaynak-izi, Server ↔ iOS).
+
+| ne | nerede |
+|---|---|
+| Kayıt (sürüm 2, 152 satır) araştırma kopyasından **bayt bayt** (`cmp` aynı) | `src/content/sk/kaynak-izi/kayit.json` |
+| Servis: oyuncu yükü **alan alan kurulur** (iç alan sızamaz) · canlı ölçer izin listesi (tek: `binance_percent_price_by_side`) · 5 sn zaman aşımı · önbellek/varsayılan YOK | `src/features/sk/kaynak-izi.service.ts` |
+| GET `/sk/kaynak-izi` → `{surum, kayitlar[]}`; `kullanim, kanit, karar_satiri, anahtar, olgu, gercek_deger, tur` yok | `sk.route.ts` · `sk.controller.ts` |
+| GET `/sk/kaynak-izi/:kod/canli` → 200 `{kod, saat_utc, sonuc{en,tr}, kayitla_ayni}` · 503 `{durum:"OFFLINE"}` · 404 bilinmeyen kod · 400 canlı ölçüm yok | aynı |
+| Bayrak `SK_KAYNAK_IZI_ENABLED` — **kapalı doğar**, şemsiye `SK_BOOTSTRAP_ENABLED`in ALTINDA, kimlik öncesi → GLOBAL okunur (`skGlobalModulKapisi`); kapalıyken 404 | `feature-flag.service.ts` seed · `sk.service.ts` |
+
+**Bayrak kararı:** `/sk/*` okuma uçları kapısız değil — hepsi şemsiyenin
+(kapalı doğan `SK_BOOTSTRAP_ENABLED`) arkasında ve her modül kendi `SK_*`
+bayrağıyla doğuyor (cüzdan, uyanış). Kaynak izi de öyle doğdu.
+**Yerelde açmak** (yalnız `cryptohighway_sk`, önce `prisma migrate status` →
+`127.0.0.1:5433`): `npx tsx scripts/seed-faz0-flags.ts` (satır kapalı doğar),
+sonra yalnız bu anahtar `featureFlag.update({where:{key:'SK_KAYNAK_IZI_ENABLED'},data:{enabled:true}})`.
+
+**Kanıt**
+- Yeni nöbet `tests/sk/kaynak-izi.test.ts` **13/13 yeşil**: K1 JSON + sayım ·
+  K2 152/152 kod kuraldan türer (kural testte bağımsız yazılı) · K3 kod/anahtar/gövde
+  çakışması 0 · K4 durum ↔ kanıt · K5 kısa ≤ 140, "simulat" 0 · K6 yük
+  sözleşme alanları, iç alan hiçbir derinlikte yok · K7 canlı: OK (aynı /
+  farklı), OFFLINE (ağ hatası · HTTP 502 · süzgeç yok · **gerçek 5 sn zaman
+  aşımı**), 404, 400 · K8 vakum (iki bayrak da kapı). **Gerçek ağ yok:** `fetch`
+  her testte "çağrılırsa patla" sahtesiyle değişir.
+- **Mutasyon 3/3 kırmızı**, geri konunca yeşil: yüke `anahtar` eklenir → tip
+  denetimi süiti düşürür · zaman aşımı sinyali sökülür → K7d · `kayitla_ayni`
+  hep true → K7b.
+- İzole DB (`scripts/test-izole.sh`, 5433'te `chw-test-izole-<pid>`, koşu
+  sonunda düşürüldü): `tests/sk` + `tests/configuration` **16 süit · 101 test
+  yeşil**. **Tam süit (490 süit)** iki parça: 1. koşu 374 süit (370 PASS · 4
+  FAIL) sonra 4 GB heap OOM (`Abort trap: 6`, kayıtlı eski sorun); kalan 116
+  süit ayrı koşu **116/116 · 548 test yeşil**.
+- 4 FAIL bu işten değil: 3'ü (`apple-iki-ortam`, `apple-jws-butunlugu`,
+  `apple-hazirlik`) worktree'de gitignore'daki `secrets/apple-root-ca` yok
+  (kopyalanmadı — izin yalnız `.env`); 1'i `ops/kurulum-tabani` — `SkWallet` ve
+  `SkOnboarding` kurulum tabanında yok, `sk`te `e5bd06cc`ten beri açık borç.
+- `tsc --noEmit` src 0 · tests 0 · eslint değişen dosyalar 0 hata (1 eski uyarı,
+  satır 182). Build denemesi: `kayit.json` `dist/content/sk/kaynak-izi/`e iniyor.
+- Ad taraması (değişen dosyalar + commit): 0.
+
+**Ölçülemedi / yapılmadı:** gerçek Binance ucu testte çağrılmadı (kural);
+canlı çağrı yalnız 3100 dev örneğinde, aşağıda. `/canli` için ayrı hız sınırı
+yok — 1. katman IP kalkanı geçerli.
+
+**Sıradaki:** iOS KAYNAK İZİ ekranı bu uçlara bağlanır; `sk-kaynak` → `sk`
+birleştirmesi Reader onayıyla; kurulum tabanı borcu (SkWallet/SkOnboarding) ayrı iş.
+
 ## 2026-09-24 · Drift kararı §6 (1–5) uygulandı — sinyal paneli + canlı kanal + panel kapısı
 
 **Yapıldı** (dal `sk`, taban `83345d36`; Reader KARARI `DRIFT-RAPORU.md` §6).

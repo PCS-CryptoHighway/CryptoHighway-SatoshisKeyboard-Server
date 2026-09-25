@@ -45,6 +45,9 @@ export const SK_BAYRAK_ONEKI = 'SK_';
 /** `/sk` yüzeyinin tamamını açan/kapayan bayrak. Kapalı doğar. */
 export const SK_KAPI_BAYRAGI = 'SK_BOOTSTRAP_ENABLED';
 
+/** KAYNAK İZİ uçları (`/sk/kaynak-izi*`) — şemsiyenin altında, kapalı doğar. */
+export const SK_KAYNAK_IZI_BAYRAGI = 'SK_KAYNAK_IZI_ENABLED';
+
 /** Tek bayrağın GLOBAL durumu. Okunamazsa `false` (belirsizlikte kapalı). */
 export async function bayrakAcikMi(key: string): Promise<boolean> {
   try {

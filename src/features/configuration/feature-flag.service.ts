@@ -54,6 +54,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
     description:
       'SK uyanış ilerlemesi (/sk/onboarding · 13 beat · tamamlandı) — KAPALI DOĞAR. Kapalıyken 404.',
   },
+  // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
+  // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
+  {
+    key: 'SK_KAYNAK_IZI_ENABLED',
+    description:
+      'SK KAYNAK İZİ (/sk/kaynak-izi · /sk/kaynak-izi/:kod/canli) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Canlı ölçüm dış uca gider; ölçülemezse 503 OFFLINE, değer uydurulmaz.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
