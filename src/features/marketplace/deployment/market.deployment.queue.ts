@@ -1,10 +1,10 @@
 import { Queue } from 'bullmq';
-import { redisOptions } from '../../../core/config/redis';
+import { bullmqUrlConnection } from '../../../core/config/bullmq';
 
 export const MARKET_ORDER_QUEUE_NAME = 'market-order-queue';
 
 export const marketOrderQueue = new Queue(MARKET_ORDER_QUEUE_NAME, {
-  connection: redisOptions,
+  connection: bullmqUrlConnection,
 });
 
 export interface MarketOrderJobData {

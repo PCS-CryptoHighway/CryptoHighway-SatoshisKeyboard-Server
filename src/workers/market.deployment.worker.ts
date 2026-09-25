@@ -1,5 +1,5 @@
 import { Worker, Job } from 'bullmq';
-import { redisOptions } from '../core/config/redis';
+import { bullmqUrlConnection } from '../core/config/bullmq';
 import logger from '../core/config/logger';
 import prisma from '../core/config/db';
 import {
@@ -26,7 +26,7 @@ export class MarketDeploymentWorker {
         await this.processJob(job);
       },
       {
-        connection: redisOptions,
+        connection: bullmqUrlConnection,
         concurrency: 5, // Process 5 orders concurrently
         limiter: {
           max: 100,

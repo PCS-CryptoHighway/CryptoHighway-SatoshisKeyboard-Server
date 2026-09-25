@@ -5,7 +5,7 @@
 
 import { Worker, Job } from 'bullmq';
 import { Prisma } from '@prisma/client';
-import { redisOptions } from '../core/config/redis';
+import { bullmqUrlConnection } from '../core/config/bullmq';
 import logger from '../core/config/logger';
 import prisma from '../core/config/db';
 import {
@@ -54,7 +54,7 @@ export class AnalyticsWorker {
         await this.processJob(job);
       },
       {
-        connection: redisOptions,
+        connection: bullmqUrlConnection,
         concurrency: 2,
       },
     );
