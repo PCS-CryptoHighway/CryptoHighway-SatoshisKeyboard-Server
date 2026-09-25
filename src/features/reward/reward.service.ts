@@ -1,4 +1,5 @@
 import { Prisma, RewardTaskType, UserRewardStatus, NotificationTopic, MemoryCoreTransactionType } from '@prisma/client';
+import { UnrecoverableError } from 'bullmq';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { prismaProblems } from '../../utils/problems';
@@ -266,7 +267,9 @@ export const handleRewardEvent = async (payload: RewardEventPayload) => {
 
     logger.debug('reward.event.handle.success', { payload });
   } catch (error) {
-    if (error instanceof HttpError) throw error;
+    // `UnrecoverableError` BullMQ'ya "yeniden deneme" der; sarmalanırsa o
+    // anlam kaybolur ve iş boşuna beş kez koşar.
+    if (error instanceof HttpError || error instanceof UnrecoverableError) throw error;
     throw prismaProblems(error, 'RewardEvent');
   }
 };
@@ -287,7 +290,19 @@ const handleUserCreated = async (userId: string) => {
     where: { id: userId },
     select: { isGuest: true },
   });
-  if (user?.isGuest === true) {
+  // 🔴 KULLANICI YOKSA "MİSAFİR DEĞİL" DEĞİLDİR (2026-09-26).
+  // `user?.isGuest === true` null'da false döner ve var olmayan bir hesap
+  // için kampanya satırı (UserRewardCampaign_userId_fkey), first-N slotu ve
+  // erken kullanıcı ödülü yolları açılıyordu. Olay kullanıcı COMMIT
+  // edildikten SONRA atılır: satır yoksa ya silinmiştir ya da olay başka bir
+  // ortamın veritabanına aittir (yerelde ölçüldü: test fikstürleri ortak
+  // kuyruktan dev worker'a düşüyordu). Yeniden deneme bunu düzeltmez ⇒
+  // hiçbir şey yazılmaz, iş sebebiyle BAŞARISIZ olur ve yeniden denenmez.
+  // Test: `tests/reward/olmayan-kullanici-olayi.test.ts`.
+  if (!user) {
+    throw new UnrecoverableError(`USER_NOT_FOUND: USER_CREATED for ${userId} has no user row; nothing granted`);
+  }
+  if (user.isGuest === true) {
     // Karşılama bildirimi misafire AYNEN gider (tam oyuncu muamelesi);
     // parasal musluklar bağlanma anını bekler (handleGuestLinked).
     logger.info('reward.userCreated.guest_quota_paths_skipped', { userId });
