@@ -1,0 +1,69 @@
+SK İLK STRIKE · MUTASYON KARNESİ (M1-C, 2026-09-25)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       7 passed, 7 total)
+M1 · ücret affı geri gelir
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('S2'): EVET
+      ✕ S2 · 5× · 1.000 · 15 sn · %0,1 her dolumda, af yok (2 ms)
+      ✕ S8 · süre dolumu endsAt ANININ fiyatıyla kapanır, geç okunsa bile (7 ms)
+      ● strike kuralı (saf) › S2 · 5× · 1.000 · 15 sn · %0,1 her dolumda, af yok
+      ● strike süresi ve alan (servis, saat enjekte) › S8 · süre dolumu endsAt ANININ fiyatıyla kapanır, geç okunsa bile
+M2 · ücret 6 bps'e döner
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('S2'): EVET
+      ✕ S2 · 5× · 1.000 · 15 sn · %0,1 her dolumda, af yok (1 ms)
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (11 ms)
+      ● strike kuralı (saf) › S2 · 5× · 1.000 · 15 sn · %0,1 her dolumda, af yok
+      ● /sk/onboarding/strike (HTTP) › S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş
+M3 · fiyatsız açılış yer tutucuyla
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('S3'): EVET
+      ✕ S3 · fiyat yok ya da bayat → 409 PRICE_OFFLINE, satır yok (7 ms)
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (11 ms)
+      ● /sk/onboarding/strike (HTTP) › S3 · fiyat yok ya da bayat → 409 PRICE_OFFLINE, satır yok
+      ● /sk/onboarding/strike (HTTP) › S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş
+M4 · süre dolumu okuma anının fiyatıyla
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('S8'): EVET
+      ✕ S8 · süre dolumu endsAt ANININ fiyatıyla kapanır, geç okunsa bile (7 ms)
+      ● strike süresi ve alan (servis, saat enjekte) › S8 · süre dolumu endsAt ANININ fiyatıyla kapanır, geç okunsa bile
+M5 · gold her strike'a
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('S4'): EVET
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (52 ms)
+      ● /sk/onboarding/strike (HTTP) › S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş
+M6 · alan oyuncunun kendisini sayar
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('S10'): EVET
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (37 ms)
+      ✕ S10 · alan gerçek oyunculardan; kendi sonucu sayılmaz (5 ms)
+      ● /sk/onboarding/strike (HTTP) › S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş
+      ● strike süresi ve alan (servis, saat enjekte) › S10 · alan gerçek oyunculardan; kendi sonucu sayılmaz
+M7 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       3 failed, 4 passed, 7 total
+    kendi testi kırıldı mı ('S1'): EVET
+      ✕ S1 · kapalı doğar: üç uç 404, satır yok (19 ms)
+      ✕ S3 · fiyat yok ya da bayat → 409 PRICE_OFFLINE, satır yok (8 ms)
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (8 ms)
+      ● /sk/onboarding/strike (HTTP) › S1 · kapalı doğar: üç uç 404, satır yok
+M8 · tazelik sınırı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('S3'): EVET
+      ✕ S3 · fiyat yok ya da bayat → 409 PRICE_OFFLINE, satır yok (12 ms)
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (8 ms)
+      ● /sk/onboarding/strike (HTTP) › S3 · fiyat yok ya da bayat → 409 PRICE_OFFLINE, satır yok
+      ● /sk/onboarding/strike (HTTP) › S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş
+M9 · ölçülemeyen kapanış açılış fiyatıyla
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('S9'): EVET
+      ✕ S9 · o an fiyat yoksa VOID: sonuç yok, gold yok; sonraki strike ilk gold’u alır (6 ms)
+      ● strike süresi ve alan (servis, saat enjekte) › S9 · o an fiyat yoksa VOID: sonuç yok, gold yok; sonraki strike ilk gold’u alır
+M10 · fiyatsız manuel kapanış uydurur
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('S4'): EVET
+      ✕ S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş (30 ms)
+      ● /sk/onboarding/strike (HTTP) › S4 · S5 · S6 · aç (201) → ikinci 409 → canlı PnL → kapat → gold bir kez, alan boş
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       7 passed, 7 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

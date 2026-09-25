@@ -4071,3 +4071,77 @@ CREATE INDEX "UserReforgeAttempt_userId_createdAt_idx"
 
 ALTER TABLE "UserReforgeAttempt" ADD CONSTRAINT "UserReforgeAttempt_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · M1-C — cüzdan sheet'i + uyanış ilerlemesi (göç
+-- `20260924100000_sk_wallet_onboarding`, idempotent) + ilk strike (göç
+-- `20260925120000_sk_strike`). Taban sıfırdan kurulumda şemanın tamamını
+-- yaratır (`tests/ops/kurulum-tabani.test.ts`); göçler burada no-op olur.
+CREATE TYPE "SkWalletProvider" AS ENUM ('APPLE', 'GOOGLE');
+
+CREATE TABLE "SkWallet" (
+    "userId" TEXT NOT NULL,
+    "provider" "SkWalletProvider",
+    "connectedAt" TIMESTAMP(3),
+    "deferCount" INTEGER NOT NULL DEFAULT 0,
+    "lastDeferredAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkWallet_pkey" PRIMARY KEY ("userId")
+);
+
+CREATE TABLE "SkOnboarding" (
+    "userId" TEXT NOT NULL,
+    "lastBeat" TEXT NOT NULL,
+    "startedAt" TIMESTAMP(3) NOT NULL,
+    "completedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkOnboarding_pkey" PRIMARY KEY ("userId")
+);
+
+ALTER TABLE "SkWallet" ADD CONSTRAINT "SkWallet_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkOnboarding" ADD CONSTRAINT "SkOnboarding_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- İLK STRIKE — ücret affı YOK (DERSLER KARAR 3 · plan h.30 · KARAR 10).
+-- 🔴 TEK AÇIK STRIKE: kısmi tekil indeks şemada ifade edilemez; tabanda da
+--   durmalı, yoksa sıfırdan kurulan DB çift açık strike'a izin verir.
+CREATE TYPE "SkStrikeDurum" AS ENUM ('OPEN', 'SETTLED', 'VOID');
+
+CREATE TABLE "SkStrike" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "side" TEXT NOT NULL,
+    "marketId" TEXT NOT NULL,
+    "status" "SkStrikeDurum" NOT NULL DEFAULT 'OPEN',
+    "position" JSONB NOT NULL,
+    "entryPrice" DOUBLE PRECISION NOT NULL,
+    "markAtOpen" DOUBLE PRECISION NOT NULL,
+    "margin" DOUBLE PRECISION NOT NULL,
+    "leverage" DOUBLE PRECISION NOT NULL,
+    "openedAt" TIMESTAMP(3) NOT NULL,
+    "endsAt" TIMESTAMP(3) NOT NULL,
+    "closedAt" TIMESTAMP(3),
+    "closeReason" TEXT,
+    "exitPrice" DOUBLE PRECISION,
+    "pnlNet" DOUBLE PRECISION,
+    "pnlPct" DOUBLE PRECISION,
+    "won" BOOLEAN,
+    "gold" INTEGER NOT NULL DEFAULT 0,
+    "result" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkStrike_pkey" PRIMARY KEY ("id")
+);
+
+CREATE INDEX "SkStrike_userId_openedAt_idx" ON "SkStrike"("userId", "openedAt");
+CREATE INDEX "SkStrike_status_closedAt_idx" ON "SkStrike"("status", "closedAt");
+CREATE UNIQUE INDEX "SkStrike_one_open_per_user" ON "SkStrike"("userId") WHERE "status" = 'OPEN';
+
+ALTER TABLE "SkStrike" ADD CONSTRAINT "SkStrike_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

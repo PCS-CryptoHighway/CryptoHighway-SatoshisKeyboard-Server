@@ -211,6 +211,7 @@ model User {
   /// SK (2.0) — uyanışın cüzdan sheet'i ve ilerlemesi (M1-C · S1).
   skWallet               SkWallet?
   skOnboarding           SkOnboarding?
+  skStrikes              SkStrike[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -4386,4 +4387,52 @@ model SkOnboarding {
   updatedAt    DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// İlk strike'ın yaşam döngüsü. `OPEN` → süre dolunca ya da manuel kapanışta
+/// `SETTLED`; kapanış anında canlı fiyat ÖLÇÜLEMEDİYSE `VOID` (sonuç
+/// uydurulmaz, gold verilmez).
+enum SkStrikeDurum {
+  OPEN
+  SETTLED
+  VOID
+}
+
+/// Uyanışın ilk strike'ı (ve "revenge" tekrarları). Canlı BTC işaret
+/// fiyatından SUNUCU açar ve kapatır; istemci yalnız çizer. Ücret affı YOK
+/// (`strike.rules.ts` başlığı: KARAR 3 · h.30 · KARAR 10). Marj sanal $'dır
+/// ve hesap bakiyesinden DÜŞÜLMEZ (başlangıç paketi h.34'le ayrı gelir).
+/// Oyuncu başına aynı anda tek `OPEN` satır: göçteki kısmi tekil indeks.
+model SkStrike {
+  id          String         @id @default(cuid())
+  userId      String
+  side        String
+  marketId    String
+  status      SkStrikeDurum  @default(OPEN)
+  /// `perps.rules` Position'ının tamamı — işaretleme ve kapanış onu okur.
+  position    Json
+  entryPrice  Float
+  markAtOpen  Float
+  margin      Float
+  leverage    Float
+  openedAt    DateTime
+  endsAt      DateTime
+  closedAt    DateTime?
+  /// `manual` · `strike-timer` · (VOID'de) `price-offline`.
+  closeReason String?
+  exitPrice   Float?
+  pnlNet      Float?
+  pnlPct      Float?
+  won         Boolean?
+  /// Bu strike'ın ödediği gold (hesabın yalnız ilk sonuçlanan strike'ı öder).
+  gold        Int            @default(0)
+  /// KARAR 10 dökümü: brüt · maliyetler · başa baş · piyasa hareketi.
+  result      Json?
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, openedAt])
+  @@index([status, closedAt])
 }

@@ -169,7 +169,9 @@ describe('M-2 · sıfırdan kurulum tabanı', () => {
 
     /** Adlandırılmış artefaktın ADINI çeker (index adı vb.). */
     const adCek = (ifade: string): string | null => {
-      const m = ifade.match(/CREATE\s+(?:UNIQUE\s+)?INDEX\s+"([^"]+)"/i);
+      // `IF NOT EXISTS` idempotent göç kalıbıdır (2.0 göçleri onunla yazılır);
+      // onu tanımayan desen adı düşürür ve artefakt SESSİZCE sayım dışı kalır.
+      const m = ifade.match(/CREATE\s+(?:UNIQUE\s+)?INDEX\s+(?:IF\s+NOT\s+EXISTS\s+)?"([^"]+)"/i);
       return m ? m[1] : null;
     };
 
