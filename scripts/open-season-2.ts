@@ -1,9 +1,12 @@
 /**
- * SEZON AÇILIŞI — `SeasonDefinition.active` bayrağını kaldırır.
+ * SEZON AÇILIŞI — `SeasonDefinition.active` bayrağını ve sezonun premium
+ * paketini (`PackDefinition.active`) BİRLİKTE kaldırır. Yalnız yerel DB.
  *
  *   ön kontrol (HİÇBİR ŞEY YAZMAZ):  npx tsx scripts/open-season-2.ts
  *   gerçek koşum:                    ALLOW_WRITE=1 npx tsx scripts/open-season-2.ts
  *   başka sezon:                     SEASON_CODE=season_3 ... (varsayılan season_2)
+ *
+ * Mantık ve gerekçe: `open-season-2.core.ts` (paket adımı + yerel kapı, 2026-09-25).
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * NEDEN AYRI BİR SCRIPT
@@ -24,10 +27,9 @@
  */
 
 import prisma from '../src/core/config/db';
+import { sezonAcilisi } from './open-season-2.core';
 
 const SEASON_CODE = process.env.SEASON_CODE ?? 'season_2';
-
-type Kontrol = { ad: string; gecti: boolean; detay: string };
 
 async function main(): Promise<void> {
   const write = process.env.ALLOW_WRITE === '1';
@@ -36,108 +38,52 @@ async function main(): Promise<void> {
       ? '== GERÇEK KOŞUM (ALLOW_WRITE=1) =='
       : '== ÖN KONTROL — hiçbir şey yazılmaz (yazmak için ALLOW_WRITE=1) ==',
   );
-  console.log(`== hedef sezon: ${SEASON_CODE}\n`);
+  console.log(`== hedef sezon: ${SEASON_CODE}`);
 
-  const sezon = await prisma.seasonDefinition.findUnique({ where: { code: SEASON_CODE } });
-  if (!sezon) {
+  const s = await sezonAcilisi({ seasonCode: SEASON_CODE, write, log: l => console.log(l) });
+  console.log('');
+
+  if (s.kod === 'YEREL_DEGIL') {
+    console.error('HATA: bağlantı yerel geliştirme DB\'si değil — sezon verisi okunmadı, hiçbir şey yazılmadı.');
+    process.exitCode = 3;
+    return;
+  }
+  if (s.kod === 'SEZON_YOK') {
     console.error(`HATA: '${SEASON_CODE}' kodlu sezon YOK. Önce seed edilmeli.`);
     process.exitCode = 1;
     return;
   }
 
-  const kontroller: Kontrol[] = [];
+  for (const k of s.kontroller) {
+    console.log(`  ${k.durum.padEnd(8)} ${k.ad.padEnd(18)} ${k.detay}`);
+  }
+  console.log(`\n== vitrin kalkanı · bu sezonun ihlalleri: ${s.sezonIhlalleri.length}`);
+  for (const v of s.sezonIhlalleri) console.log(`   [${v.kind}] ${v.surface}/${v.id}: ${v.detail}`);
 
-  // 1 — şerit gerçekten dolu mu (boş sezon açmak, kapalı sezondan kötüdür)
-  const tiers = await prisma.seasonRewardTier.findMany({ where: { seasonId: sezon.id } });
-  const free = tiers.filter(t => t.track === 'FREE');
-  const prem = tiers.filter(t => t.track === 'PREMIUM');
-  const freeGold = free.reduce((a, t) => a + t.deltaGold, 0);
-  const premGold = prem.reduce((a, t) => a + t.deltaGold, 0);
-  kontroller.push({
-    ad: 'ödül şeridi',
-    gecti: free.length === sezon.maxTier && prem.length === sezon.maxTier,
-    detay: `FREE ${free.length}/${sezon.maxTier} (${freeGold} Gold) · PREMIUM ${prem.length}/${sezon.maxTier} (${premGold} Gold)`,
-  });
-
-  // 2 — premium satılabilir mi (pack + SKU zinciri)
-  let packDetay = 'premiumPackKey YOK';
-  let packOk = false;
-  if (sezon.premiumPackKey) {
-    const pack = await prisma.packDefinition.findUnique({ where: { key: sezon.premiumPackKey } });
-    if (!pack) packDetay = `PackDefinition '${sezon.premiumPackKey}' YOK`;
-    else if (!pack.active) packDetay = `PackDefinition '${pack.key}' active=false`;
-    else {
-      const sku = await prisma.storeProduct.findFirst({
-        where: { appleProductId: pack.appleProductId },
-      });
-      if (!sku) packDetay = `SKU '${pack.appleProductId}' YOK`;
-      else if (sku.status !== 'ACTIVE') packDetay = `SKU '${sku.appleProductId}' status=${sku.status}`;
-      else if (sku.productType !== 'NON_CONSUMABLE')
-        packDetay = `SKU tipi ${sku.productType} — NON_CONSUMABLE ZORUNLU (grant idempotent; Consumable ikinci kez satar)`;
-      else {
-        packOk = true;
-        packDetay = `${pack.key} → ${sku.appleProductId} ${sku.status} $${sku.defaultPrice} ${sku.productType}`;
-      }
+  switch (s.kod) {
+    case 'ENGEL': {
+      const eksik = s.kontroller.filter(k => k.durum === 'EKSİK').map(k => k.ad);
+      console.error(`\n== AÇILMADI — ${eksik.length} ön koşul eksik: ${eksik.join(', ')}`);
+      console.error('   Bunlar kapanmadan açmak vitrine ölü buton koyar. Hiçbir şey yazılmadı.');
+      process.exitCode = 1;
+      return;
     }
+    case 'ZATEN_ACIK':
+      console.log('\n== SEZON VE PAKETİ ZATEN AÇIK — yapılacak bir şey yok. ==');
+      return;
+    case 'ON_KONTROL_TEMIZ':
+      console.log('\n== ÖN KONTROL TEMİZ. Açmak için:');
+      console.log(`   ${SEASON_CODE !== 'season_2' ? `SEASON_CODE=${SEASON_CODE} ` : ''}ALLOW_WRITE=1 npx tsx scripts/open-season-2.ts`);
+      return;
+    case 'ACILDI':
+      console.log(`\n== AÇILDI (tek işlem): ${s.yazilan.join(' · ')}`);
+      if (s.sezonIhlalleri.length > 0) {
+        console.error('   ⚠ Kalkan bu sezon için hâlâ ihlal görüyor — yukarıdaki satırlar.');
+        process.exitCode = 1;
+      } else {
+        console.log('   Kalkan bu sezon için 0 ihlal görüyor.');
+      }
   }
-  kontroller.push({ ad: 'premium satılabilir', gecti: packOk, detay: packDetay });
-
-  // 3 — takvim zinciri: önceki sezonla arada boşluk var mı
-  const oncekiler = await prisma.seasonDefinition.findMany({
-    where: { endsAt: { lte: sezon.startsAt } },
-    orderBy: { endsAt: 'desc' },
-    take: 1,
-  });
-  const onceki = oncekiler[0];
-  const boslukMs = onceki ? sezon.startsAt.getTime() - onceki.endsAt.getTime() : 0;
-  kontroller.push({
-    ad: 'takvim zinciri',
-    gecti: !onceki || boslukMs <= 60_000,
-    detay: onceki
-      ? `${onceki.code} bitişi → ${SEASON_CODE} başlangıcı arası ${(boslukMs / 3_600_000).toFixed(2)} saat`
-      : 'önceki sezon yok (ilk sezon)',
-  });
-
-  // 4 — bayrağın kendisi
-  kontroller.push({
-    ad: 'açılış bayrağı',
-    gecti: sezon.active,
-    detay: `status=${sezon.status} active=${sezon.active} · pencere ${sezon.startsAt.toISOString()} → ${sezon.endsAt.toISOString()}`,
-  });
-
-  for (const k of kontroller) {
-    console.log(`  ${k.gecti ? 'OK  ' : 'EKSİK'} ${k.ad.padEnd(20)} ${k.detay}`);
-  }
-
-  if (sezon.active) {
-    console.log('\n== SEZON ZATEN AÇIK — yapılacak bir şey yok. ==');
-    return;
-  }
-
-  // Bayrak dışındaki her kontrol geçmeden açılmaz: boş/satılamaz bir sezonu
-  // açmak, kapalı bırakmaktan DAHA kötüdür (vitrinde ölü buton doğurur).
-  const engeller = kontroller.filter(k => k.ad !== 'açılış bayrağı' && !k.gecti);
-  if (engeller.length > 0) {
-    console.error(`\n== AÇILMADI — ${engeller.length} ön koşul eksik: ${engeller.map(e => e.ad).join(', ')}`);
-    console.error('   Bunlar kapanmadan açmak vitrine ölü buton koyar.');
-    process.exitCode = 1;
-    return;
-  }
-
-  if (!write) {
-    console.log('\n== ÖN KONTROL TEMİZ. Açmak için:');
-    console.log(`   ALLOW_WRITE=1 npx tsx scripts/open-season-2.ts${SEASON_CODE !== 'season_2' ? `   (SEASON_CODE=${SEASON_CODE})` : ''}`);
-    return;
-  }
-
-  await prisma.seasonDefinition.update({
-    where: { code: SEASON_CODE },
-    data: { active: true },
-  });
-  const son = await prisma.seasonDefinition.findUnique({ where: { code: SEASON_CODE } });
-  console.log(`\n== AÇILDI: ${SEASON_CODE}.active = ${son?.active}`);
-  console.log('   Sezon penceresi geldiğinde (status ACTIVE) oyuncuya görünür.');
-  console.log('   Doğrulama: curl -s https://api.cryptohighway.app/health  → storefront clean olmalı.');
 }
 
 main()
