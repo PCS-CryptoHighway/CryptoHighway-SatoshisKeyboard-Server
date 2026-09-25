@@ -53,3 +53,25 @@ async function sonTik(r: ZRangeIstemcisi, anahtar: string, t: number): Promise<O
 export function redisFiyatKaynagi(r: ZRangeIstemcisi = redisClient, anahtar = BTC_TIK_ANAHTARI): StrikeFiyatKaynagi {
   return { olc: (t) => sonTik(r, anahtar, t) };
 }
+
+/**
+ * "players live" — sıralama sahnesinin sayısı. Prototip sabit bir demo
+ * değeri basıyordu (`DEMO.field.playersLive`); burada gerçek sayı:
+ * WS sunucusunun kimliği doğrulanmış çevrimiçi oyuncu kümesi
+ * (`wssOnline.ts` › `REDIS_ONLINE_SET`, açılışta sıfırlanır). Anahtar o
+ * dosyadan İTHAL edilmez (soket modülünün bütün bağımlılık ağacı gelirdi);
+ * eşitliği `tests/sk/sk-strike.test.ts` kaynak metinden ölçer.
+ * Okunamazsa `null` — sayı uydurulmaz.
+ */
+export const CEVRIMICI_KUME = 'ws:online_users';
+
+export async function canliOyuncuSayisi(
+  r: Pick<typeof redisClient, 'sCard'> = redisClient,
+  anahtar = CEVRIMICI_KUME,
+): Promise<number | null> {
+  try {
+    return await r.sCard(anahtar);
+  } catch {
+    return null;
+  }
+}

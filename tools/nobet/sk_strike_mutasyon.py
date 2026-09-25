@@ -14,6 +14,7 @@ SÖYLEMELİ. Her mutasyon bir kararı bozar ve KENDİ testini kırmalıdır
   M8  tazelik sınırı sökülür                  → bayat fiyatla açılır   → S3
   M9  ölçülemeyen kapanış açılış fiyatıyla    → VOID yerine uydurma    → S9
   M10 fiyatsız manuel kapanış uydurur         → OFFLINE'da sonuç       → S4
+  M11 "players live" sabit sayıya döner       → uydurma kalabalık      → S4
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 Bilinçli dışarıda: "tek açık strike" servisteki ön denetimden sökülse de
@@ -94,6 +95,8 @@ MUTASYONLAR = [
     ("M10 · fiyatsız manuel kapanış uydurur", SERVIS,
      "    if (!f) throw fiyatYok(); // strike açık kalır; süre dolunca sunucu kapatır",
      "    if (!f) return sonucGovdesi(await sonuclandir(s, 'manual', s.markAtOpen, now));", "S4"),
+    ("M11 · players live uydurma sayı", SERVIS,
+     "playersLive: await canliOyuncuSayisi() }", "playersLive: 1_000 + 0 * Number(Boolean(canliOyuncuSayisi)) }", "S4"),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", KURAL,
      "/** DERSLER KARAR 3: her dolumda dolum tutarının %0,1'i. */",
      "/** DERSLER KARAR 3: her dolumda %0,1 [kontrol mutasyonu]. */", None),

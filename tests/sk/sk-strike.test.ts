@@ -17,6 +17,8 @@
  *  S9 — O an fiyat yoksa VOID: sonuç null, gold 0; sonraki strike ilk gold'u alır.
  *  S10 — Alan gerçek oyuncudan: öteki hesabın sonucu sayılır, kendi sayılmaz.
  *  S11 — Başkasının strike'ı 404.
+ *  S12 — "players live" gerçek çevrimiçi kümeden (SCARD); anahtar
+ *        `wssOnline.ts` ile aynı; okunamazsa null.
  *
  * ⚠ CANLI ANAHTARA YAZILMAZ: yerel sunucu aynı Redis'teki
  *   `market:ticks:BTC:1s`i okuyor. HTTP testleri okuyucuyu süreç başına bir
@@ -29,7 +31,10 @@ import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_ONBOARDING_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
-import { TAZE_MS, type StrikeFiyatKaynagi } from '../../src/features/sk-onboarding/strike.fiyat';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+
+import { CEVRIMICI_KUME, TAZE_MS, type StrikeFiyatKaynagi } from '../../src/features/sk-onboarding/strike.fiyat';
 import {
   SK_UCRET_BPS,
   STRIKE_GOLD,
@@ -49,9 +54,11 @@ jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
   return {
     ...gercek,
     redisFiyatKaynagi: (r?: unknown) => gercek.redisFiyatKaynagi(r, `test:sk-strike:${process.pid}`),
+    canliOyuncuSayisi: () => gercek.canliOyuncuSayisi(undefined, `test:sk-online:${process.pid}`),
   };
 });
 const TIK = `test:sk-strike:${process.pid}`;
+const CEVRIMICI = `test:sk-online:${process.pid}`;
 
 const A = 'sk_strike_player_a_0000000001';
 const B = 'sk_strike_player_b_0000000001';
@@ -112,6 +119,9 @@ beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
   await redisClient.del('feature-flags:all');
   await redisClient.del(TIK);
+  await redisClient.del(CEVRIMICI);
+  await redisClient.sAdd(CEVRIMICI, ['u1', 'u2', 'u3']);
+  await redisClient.pExpire(CEVRIMICI, 120_000);
   await resetDatabase();
   for (const id of [A, B, C]) await hesapAc(id);
   const game = await prisma.game.create({
@@ -125,6 +135,7 @@ beforeAll(async () => {
 afterAll(async () => {
   if (redisClient.isOpen) {
     await redisClient.del(TIK);
+    await redisClient.del(CEVRIMICI);
     await redisClient.close();
   }
   await prisma.$disconnect();
@@ -220,7 +231,7 @@ describe('/sk/onboarding/strike (HTTP)', () => {
     const odul = kapat.body.won ? STRIKE_GOLD.win : STRIKE_GOLD.loss;
     expect(kapat.body.gold).toBe(odul);
     expect(await gold(A)).toBe(odul);
-    expect(kapat.body.field).toEqual({ strikers: 0, windowHours: 24, percentile: null, rankAfter: 1, rankAtZero: 1, top: [] });
+    expect(kapat.body.field).toEqual({ strikers: 0, windowHours: 24, percentile: null, rankAfter: 1, rankAtZero: 1, top: [], playersLive: 3 });
 
     const tekrar = await request(app).post(`/sk/onboarding/strike/${id}/close`).set('Authorization', tok(A));
     expect(tekrar.status).toBe(200);
@@ -287,5 +298,15 @@ describe('strike süresi ve alan (servis, saat enjekte)', () => {
     expect(s.field.strikers).toBe(2);
     expect(s.field.top.map((r) => r.handle).sort()).toEqual([B.slice(0, 20), C.slice(0, 20)].sort());
     expect(s.field.top.some((r) => r.handle === A.slice(0, 20))).toBe(false);
+  });
+});
+
+describe('players live (S12)', () => {
+  it('S12 · anahtar wssOnline ile aynı; okunamazsa null', async () => {
+    const ws = readFileSync(join(__dirname, '../../src/sockets/wssOnline.ts'), 'utf8');
+    expect(ws).toContain(`const REDIS_ONLINE_SET = '${CEVRIMICI_KUME}';`);
+    const { canliOyuncuSayisi } = jest.requireActual('../../src/features/sk-onboarding/strike.fiyat');
+    expect(await canliOyuncuSayisi({ sCard: async () => { throw new Error('down'); } })).toBeNull();
+    expect(await canliOyuncuSayisi(redisClient, CEVRIMICI)).toBe(3);
   });
 });

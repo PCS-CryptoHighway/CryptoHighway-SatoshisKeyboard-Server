@@ -28,7 +28,7 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import type { Position, Side } from '../sk-piyasa/perps.rules';
-import type { StrikeFiyatKaynagi } from './strike.fiyat';
+import { canliOyuncuSayisi, type StrikeFiyatKaynagi } from './strike.fiyat';
 import {
   ALAN_PENCERE_MS,
   SK_UCRET_BPS,
@@ -91,7 +91,8 @@ export interface StrikeSonucu {
   costs: SonucDokumu['costs'] | null;
   movePct: number | null;
   breakEvenMovePct: number | null;
-  field: Alan | null;
+  /** `strikers` = pencerede strike yapan öteki oyuncular; `playersLive` = şu an bağlı oyuncular (ölçülemezse null). */
+  field: (Alan & { playersLive: number | null }) | null;
 }
 
 const ALTIN_ANAHTARI = (uid: string) => `sk-first-strike:${uid}`;
@@ -160,7 +161,9 @@ async function sonucGovdesi(s: Satir): Promise<StrikeSonucu> {
     costs: settled ? d.costs : null,
     movePct: settled ? d.movePct : null,
     breakEvenMovePct: settled ? d.breakEvenMovePct : null,
-    field: settled ? await alanOlc(s.userId, s.pnlPct as number, s.closedAt as Date) : null,
+    field: settled
+      ? { ...(await alanOlc(s.userId, s.pnlPct as number, s.closedAt as Date)), playersLive: await canliOyuncuSayisi() }
+      : null,
   };
 }
 
