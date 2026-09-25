@@ -185,13 +185,15 @@ type Hukum = {
 
 const HUKUMLER: Hukum[] = [
   {
-    ad: 'P1X asla satılmaz',
-    yasa: { en: [/P1X is NEVER sold/i], tr: [/P1X asla satılmaz/i] },
-    sayfa: { en: [/P1X/, /never sold/i], tr: [/P1X/, /satılmaz/i] },
+    // 2.0 (2026-09-25): P1X adı görünmez, oyuncunun gördüğü ad "virtual $"
+    // (plan h.34: 100 P1X = 1 $). Kural aynı: TIER_GRANTS p1x '0' (aşağıda).
+    ad: 'Sanal $ asla satılmaz',
+    yasa: { en: [/Virtual \$ is earned only in play and is never sold/i], tr: [/Sanal \$ yalnızca oynayarak kazanılır ve asla satılmaz/i] },
+    sayfa: { en: [/virtual \$/i, /never sold/i], tr: [/sanal \$/i, /satılmaz/i] },
   },
   {
     ad: 'para yatırma/çekme yok',
-    yasa: { en: [/no deposits or withdrawals/i], tr: [/para yatırma veya çekme yoktur/i] },
+    yasa: { en: [/no deposits, withdrawals or real orders/i], tr: [/Para yatırma, çekme ya da gerçek emir yoktur/i] },
     sayfa: { en: [/no deposits/i, /no withdrawals/i], tr: [/yatırma yok/i, /çekme yok/i] },
   },
   {
@@ -206,15 +208,16 @@ const HUKUMLER: Hukum[] = [
     // oyuncuyu şaşırtır.
     ad: 'Gold satın alınabilir (ters yön)',
     yasa: {
-      en: [/Gold is a secondary in-game currency that can be earned through gameplay or purchased/i],
-      tr: [/Gold ikincil bir oyun-içi para birimidir/i, /satın alınabilir/i],
+      en: [/Gold can be earned in play or bought as virtual content/i],
+      tr: [/Gold oynayarak kazanılabilir/i, /satın alınabilir/i],
     },
     sayfa: { en: [/money buys Gold/i], tr: [/Para Gold ve abonelik alır/i] },
   },
   {
-    ad: 'simülasyon çerçevesi',
-    yasa: { en: [/no real trading, transfer, custody, or mining/i], tr: [/GERÇEKLEŞMEZ/] },
-    sayfa: { en: [/simulated balances/i], tr: [/simüle bakiyeler/i] },
+    // 2.0: "simülasyon" dili bitti (plan §0.3 canlı dil) — canlı fiyat, sanal bakiye.
+    ad: 'sanal bakiye çerçevesi',
+    yasa: { en: [/No real trading, transfer, custody or mining/i], tr: [/Gerçek ticaret, transfer, saklama ya da madencilik yapılmaz/] },
+    sayfa: { en: [/virtual balances/i], tr: [/sanal bakiyeler/i] },
   },
 ];
 
@@ -344,7 +347,7 @@ describe('/honest — dürüstlük sayfasının doğruluk kapısı', () => {
   it('🔴 MUTASYON — bir hüküm sayfadan düşerse kapı ATEŞLER', () => {
     const enSahte = enMetin.replace(/never sold/i, 'sometimes sold');
     expect(enSahte).not.toEqual(enMetin);
-    expect(hukumBulgulari('en', enSahte)).toContain('P1X asla satılmaz');
+    expect(hukumBulgulari('en', enSahte)).toContain('Sanal $ asla satılmaz');
 
     // TERS YÖN de ateşlemeli: Gold'un satın alınabildiğini gizlemek.
     const trSahte = trMetin.replace('Para Gold ve abonelik alır', 'Para hiçbir şey almaz');
@@ -381,7 +384,7 @@ describe('/honest — dürüstlük sayfasının doğruluk kapısı', () => {
   });
 
   // ── 4. İDDİALAR KOD-KANITLI ───────────────────────────────────────────────
-  it('🔴 "P1X satılmaz" iddiası KODDAN doğrulanıyor (TIER_GRANTS)', () => {
+  it('🔴 "Sanal $ (P1X) satılmaz" iddiası KODDAN doğrulanıyor (TIER_GRANTS)', () => {
     // `tests/subscription/p1x-never-sold.test.ts` bu kuralı ZATEN koruyor;
     // buradaki iddia onun tekrarı değil, sayfayla arasındaki BAĞ: kural bir
     // gün gevşerse, gevşediğini SAYFANIN yalana dönüştüğü yerde de görelim.

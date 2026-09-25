@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-09-10';
+const LAST_UPDATED = '2026-09-25';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -89,7 +89,12 @@ const LAST_UPDATED = '2026-09-10';
 // 2026-09-10 · v4 — §2.G kurucu ön kayıt listesi açıklandı (toplanan veri ·
 // amaç · rıza · saklama). Yeni bir veri kategorisinin açıklanması MATERYAL:
 // istemci bildirimi devreye girer. (motor:eposta-riza-ve-gdpr-borcu)
-export const POLICY_VERSION = 4;
+// 2026-09-25 · v5 — ilk açılış uyarısı 2.0 diliyle yeniden yazıldı (Reader
+// "olur"; `disclaimer.config.ts`): P1X → sanal $, "simülasyon" → canlı veri +
+// sanal para, işlem kuralları "oyunun yayımlanmış kuralları + Kaynak İzi".
+// Oyuncunun kabul ettiği metin değişti ⇒ MATERYAL: modal yeniden açılır.
+// Gizlilik/şartlar bölümleri DEĞİŞMEDİ (içerik hash'i aynı).
+export const POLICY_VERSION = 5;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
 export const POLICY_CONTENT_HASH = 'd6acad147093d149';

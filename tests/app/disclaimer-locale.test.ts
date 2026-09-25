@@ -91,16 +91,16 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
     expect(k.kod).toBe(200);
     const d = k.govde!.data as { firstLaunch: { title: string }; locale: string };
     expect(d.locale).toBe('tr');
-    expect(d.firstLaunch.title).toBe("CryptoHighway'e Hoş Geldin");
+    expect(d.firstLaunch.title).toBe('Canlı Veri · Sanal $');
     // Türkçe diakritikler KAYBOLMAMIŞ olmalı (kayıp = yarım yerelleştirme).
-    expect(d.firstLaunch.title).toMatch(/ş/);
+    expect(d.firstLaunch.title).toMatch(/ı/);
   });
 
   it('locale=en → İNGİLİZCE gövde + locale alanı "en"', async () => {
     const k = await cagir('en');
     const d = k.govde!.data as { firstLaunch: { title: string }; locale: string };
     expect(d.locale).toBe('en');
-    expect(d.firstLaunch.title).toBe('Welcome to CryptoHighway');
+    expect(d.firstLaunch.title).toBe('Live Data · Virtual $');
   });
 
   it('locale hiç yok (eski istemci) → İNGİLİZCE, çökme yok', async () => {
@@ -108,7 +108,7 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
     const d = k.govde!.data as { firstLaunch: { title: string }; locale: string };
     expect(k.kod).toBe(200);
     expect(d.locale).toBe('en');
-    expect(d.firstLaunch.title).toBe('Welcome to CryptoHighway');
+    expect(d.firstLaunch.title).toBe('Live Data · Virtual $');
   });
 
   it('🔴 `locale` alanı YANITTA ZORUNLU — istemcinin TR dalı buna bağlı', async () => {
@@ -118,6 +118,23 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
       const k = await cagir(l);
       expect(Object.keys(k.govde!.data)).toContain('locale');
     }
+  });
+
+  it('🔴 2.0 METNİ (Reader "olur" 2026-09-25): iki düzeltme + canlı dil, iki dilde', () => {
+    const en = DEFAULT_DISCLAIMERS.firstLaunch.body;
+    const tr = DEFAULT_DISCLAIMERS_TR.firstLaunch.body;
+    // Düzeltme 1: aynı şeye tek ad — "sahte" değil "sanal".
+    expect(en).toContain('Real prices. Virtual money. The decisions are yours.');
+    expect(tr).toContain('Gerçek fiyatlar. Sanal para. Kararlar senin.');
+    expect(`${en}\n${tr}`).not.toMatch(/fake money|sahte para/i);
+    // Düzeltme 2: iddia kanıttan uzun olamaz — kurallar oyunun, kaynak izi var.
+    expect(en).toContain("follow the game's published rules, modeled on real exchange rules; each real-world number carries its source code (Source Trace)");
+    expect(tr).toContain('oyunun yayımlanmış kurallarını izler; kurallar gerçek borsa kurallarından alınmıştır ve gerçek dünyadan gelen her sayı kaynak kodunu taşır (Kaynak İzi)');
+    expect(en).not.toMatch(/follow real exchange rules/i);
+    // Canlı dil: P1X adı görünmez (h.34); "simülasyon" yalnız OLUMSUZ cümlede.
+    expect(`${en}\n${tr}`).not.toMatch(/P1X/);
+    expect(en.match(/simulat/gi)).toEqual(['simulat']); // "never a simulated or replayed price"
+    expect(tr.match(/simüle/gi)).toEqual(['simüle']); // "asla simüle ya da tekrar oynatılmış"
   });
 
   it('İKİ DİL AYNI MADDE SAYISI — bir hüküm tek dilde düşemez', () => {
@@ -160,6 +177,6 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
   it('bozuk/eksik override → STATİK varsayılana düşer, çökmez', async () => {
     await prisma.configuration.create({ data: { key: KEY, data: { sacma: true } as never } });
     const d = (await cagir('tr')).govde!.data as { firstLaunch: { title: string } };
-    expect(d.firstLaunch.title).toBe("CryptoHighway'e Hoş Geldin");
+    expect(d.firstLaunch.title).toBe('Canlı Veri · Sanal $');
   });
 });

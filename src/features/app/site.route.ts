@@ -120,7 +120,7 @@ const HONEST = {
   en: {
     title: 'The honest part — CryptoHighway',
     metaDesc:
-      'No deposits, no withdrawals, no cash-out. Live prices, simulated balances. What money does and does not buy in CryptoHighway.',
+      'No deposits, no withdrawals, no cash-out. Live prices, virtual balances. What money does and does not buy in CryptoHighway.',
     ogTitle: 'CryptoHighway — what money cannot buy here.',
     h1: 'The honest part.',
     lede:
@@ -139,7 +139,7 @@ const HONEST = {
     ],
     moneyHead: 'WHAT MONEY BUYS — AND WHAT IT DOES NOT',
     money:
-      'Money buys <b>Gold</b> and subscriptions: convenience, cosmetics, faster paths. Money does not buy <b>P1X</b> — it is earned in play and never sold, in any pack, in any tier. And money does not buy <b>rank</b>: the leaderboard counts raw taps, so the board cannot be purchased.',
+      'Money buys <b>Gold</b> and subscriptions: convenience, cosmetics, faster paths. Money does not buy <b>virtual $</b> — it is earned in play and never sold, in any pack, in any tier. And money does not buy <b>rank</b>: the leaderboard counts raw taps, so the board cannot be purchased.',
     lastHead: 'IF THAT SOUNDS LIKE A BAD DEAL',
     last:
       'It might be. The whole product is a bet that training attention is worth more than a fake balance going up. If you wanted the balance, there are sixteen other games and all of them will let you win.',
@@ -150,7 +150,7 @@ const HONEST = {
   tr: {
     title: 'Dürüst kısım — CryptoHighway',
     metaDesc:
-      'Yatırma yok, çekme yok, nakde çevirme yok. Canlı fiyatlar, simüle bakiyeler. CryptoHighway’de paranın aldığı ve alamadığı şeyler.',
+      'Yatırma yok, çekme yok, nakde çevirme yok. Canlı fiyatlar, sanal bakiyeler. CryptoHighway’de paranın aldığı ve alamadığı şeyler.',
     ogTitle: 'CryptoHighway — paranın burada alamadığı şeyler.',
     h1: 'Dürüst kısım.',
     lede:
@@ -169,7 +169,7 @@ const HONEST = {
     ],
     moneyHead: 'PARA NEYİ ALIR — NEYİ ALMAZ',
     money:
-      'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>P1X</b> ALMAZ — o yalnız oynayarak kazanılır ve hiçbir pakette, hiçbir kademede satılmaz. Ve para <b>sıralama</b> almaz: lider tablosu çiğ dokunuş sayar, yani tahta satın alınamaz.',
+      'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>sanal $</b> ALMAZ — o yalnız oynayarak kazanılır ve hiçbir pakette, hiçbir kademede satılmaz. Ve para <b>sıralama</b> almaz: lider tablosu çiğ dokunuş sayar, yani tahta satın alınamaz.',
     lastHead: 'BU KÖTÜ BİR TEKLİF GİBİ GELDİYSE',
     last:
       'Olabilir. Bu ürünün tamamı şu bahse dayanıyor: dikkati antrene etmek, yükselen sahte bir bakiyeden daha değerlidir. Bakiyeyi istiyorsan on altı başka oyun var ve hepsi kazanmana izin verir.',

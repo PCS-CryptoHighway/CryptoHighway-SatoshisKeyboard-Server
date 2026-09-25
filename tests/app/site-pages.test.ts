@@ -111,7 +111,7 @@ describe('site — derin sayfalar', () => {
   it('/honest üç savunma iddiasını da taşıyor (compliance yüzeyi)', async () => {
     const res = await request(app).get('/honest');
     expect(res.text).toMatch(/no deposits/i);
-    expect(res.text).toMatch(/P1X/);
+    expect(res.text).toMatch(/virtual \$/); // 2.0: P1X adı görünmez (h.34)
     expect(res.text).toMatch(/rank/i);
   });
 
