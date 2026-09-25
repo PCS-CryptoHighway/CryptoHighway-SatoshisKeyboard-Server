@@ -44,6 +44,12 @@ sonra yalnız bu anahtar `featureFlag.update({where:{key:'SK_KAYNAK_IZI_ENABLED'
 - `tsc --noEmit` src 0 · tests 0 · eslint değişen dosyalar 0 hata (1 eski uyarı,
   satır 182). Build denemesi: `kayit.json` `dist/content/sk/kaynak-izi/`e iniyor.
 - Ad taraması (değişen dosyalar + commit): 0.
+- **Push kapısı düzeltmesi (ikinci commit):** ilk `git push` reddedildi —
+  `android_park_kapisi` + `inis_maliyeti_kapisi` kırmızı. Sebep kod değil:
+  worktree'de git kancaya MUTLAK `GIT_DIR` verir, `git -C <başka depo>`yu ezer
+  (park kapısı RN yerine bu deponun HEAD'ini okudu). Elle koşu 21/21 yeşil;
+  `GIT_DIR` verilince 2 kırmızı yeniden üretildi. `tools/plan/kapilar.sh` kancanın
+  git değişkenlerini düşürür → `GIT_DIR` ile 21/21 yeşil. `--no-verify` kullanılmadı.
 
 **Ölçülemedi / yapılmadı:** gerçek Binance ucu testte çağrılmadı (kural);
 canlı çağrı yalnız 3100 dev örneğinde, aşağıda. `/canli` için ayrı hız sınırı
