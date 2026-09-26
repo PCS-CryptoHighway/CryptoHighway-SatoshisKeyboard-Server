@@ -4,16 +4,16 @@
  "durum": "pending",
  "sayfalar": {
   "landing.prototype": {
-   "baslik": "Prototip",
-   "nedir": "Satoshi's Keyboard'ın tıklanabilir sunum prototipi.",
+   "baslik": "Canlı veri · Sanal $",
+   "nedir": "Gerçek piyasa verisi, sanal para: üstteki şeridin anlamı.",
    "nasil": [
-    "Bu prototipte blokzincir yok, gerçek para yok.",
-    "Fiyatlar Binance'in ücretsiz açık akışından gelir. Gerisi gerçekçi oyun içi veridir.",
-    "İlerlemen yalnız bu tarayıcıda saklanır. Sıfırlama siler."
+    "Bu oyunda gerçek para hareket etmez. Bakiyeler, gold ve pozisyonlar sanaldır.",
+    "Bitcoin fiyatı gerçektir: oyun sunucusu Binance’in canlı işlem akışını okur ve ekranına iter.",
+    "İlerlemen bu cihazda değil, oyun sunucusundaki hesabında durur."
    ],
-   "prototip": "Binance'e giden açık fiyat istekleri dışında tarayıcından hiçbir şey çıkmaz.",
+   "prototip": "Beslemede taze fiyat yoksa şerit OFFLINE der ve tuşlar bekler; hiçbir şey uydurulmaz.",
    "dengeler": [
-    "Tasarım bir sayıyı açık bıraktığında prototip oyun içi bir değer kullanır ve bunu söyler."
+    "Tasarım bir sayıyı açık bıraktığında oyun oyun içi bir değer kullanır ve bunu söyler."
    ]
   },
   "landing.keyboard": {
@@ -21,21 +21,21 @@
    "nedir": "Klavye senin karakterin.",
    "nasil": [
     "Efsane: Satoshi Bitcoin'i bu klavyede yazdı. Klavye karardı ve gücünü yitirdi.",
-    "Forge o gücü 7 kademede geri verir: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
-    "Kaldıraç bir kaydırıcı değil, ekipmandır: Standard 1x–2x'ten Primal Ancient Legendary 250x'e.",
-    "Her + seviye 0.1x ekler. 1x'ten 250x'e 2.490 seviye var."
+    "Tasarım, henüz oyunda değil: forge o gücü 7 kademede geri verir: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
+    "Kaldıraç bir kaydırıcı değil, ekipmandır. Bugün: Standard 1x ve First Strike için 5.0x’lik deneme Paragon +30.",
+    "Tasarım, henüz oyunda değil: her + seviye 0.1x ekler, 1x’ten 250x’e 2.490 seviye."
    ],
-   "prototip": "Klavyeler tarayıcında saklanan oyun içi eşyalardır."
+   "prototip": "Klavyen Standard +0 olarak gösterilir; klavye eşyaları, seviyeler, kademeler ve forge henüz oyun sunucusunda değil."
   },
   "landing.price": {
    "baslik": "Canlı BTC fiyatı",
    "nedir": "Gerçek Bitcoin fiyatı, işlem işlem.",
    "nasil": [
     "Kaynak: Binance toplu işlem akışı btcusdt@aggTrade.",
-    "Bu prototipte: stream.binance.com, sonra data-stream.binance.vision; sessiz piyasalar data-api.binance.vision'dan 5 sn'de bir beslenir.",
-    "8 sn'de fiyat gelmezse ya da 15 sn akış ve REST fiyatı yoksa OFFLINE'a geçer (hiçbir şey uydurulmaz). İki akış da düşünce canlı veri 10 sn'de bir yeniden denenir."
+    "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı kendi websocket’iyle uygulamaya gönderir; API anahtarı yok, cihazındaki hiçbir şey Binance ile konuşmaz.",
+    "15 sn BTC fiyatı gelmezse ya da bağlantı koparsa ekran OFFLINE’a geçer; hiçbir şey uydurulmaz. First Strike tuşları taze fiyat dönene kadar bekler."
    ],
-   "prototip": "Tarayıcın doğrudan Binance'in açık akışına bağlanır. API anahtarı yok.",
+   "prototip": "Binance toplu işlemleri; oyun sunucusu okur ve strike PnL’in için 500 ms’de bir örnekler.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz.",
     "Binance'in API'si ABD IP adreslerine kapalı."
@@ -43,17 +43,17 @@
   },
   "landing.ai": {
    "baslik": "Klavyenin AI'ı",
-   "nedir": "Klavyenin içinde yaşayan bir AI.",
+   "nedir": "Klavyenin içindeki ses. Bugün yazılı satırlar söyler; model henüz oyunda değil.",
    "nasil": [
-    "Komutları emre çevirir, soruları yanıtlar ve oyun işlerini görür: gold, modlar ve görevler.",
-    "Piyasa okur: son bir saate kısa bir bakış, asla bir söz değil.",
-    "Jupiter'dan H2O almak gibi gerçek swap'lar, ayrı bir kırmızı ekranda Jupiter'ın barındırdığı Trading MCP ile imzasız hazırlanır ve yalnız cüzdanında imzalanır.",
+    "Bugün: gördüğün her SK·AI satırı üretilmiş değil yazılmıştır ve yalnız gerçekten olanı söyler (canlı ya da çevrimdışı).",
+    "Tasarım, henüz oyunda değil: piyasa okur, son bir saate kısa bir bakış, asla bir söz değil.",
+    "Tasarım, henüz oyunda değil: gerçek swap’lar ayrı bir kırmızı ekranda imzasız hazırlanır ve yalnız cüzdanında imzalanır.",
     "Kendi başına hiçbir şeyi açmaz, kapatmaz, imzalamaz. Tetiği hep sen çekersin.",
-    "Kapsamı klavyenin kademesiyle büyür. Niteliği herkes için aynı kalır."
+    "Tasarım, henüz oyunda değil: kapsamı klavyenin kademesiyle büyür; niteliği herkes için aynı kalır."
    ],
-   "prototip": "Modelin yerine betiklenmiş bir komut çözümleyici duruyor. Hiçbir şey indirilmez, hiçbir şey gönderilmez.",
+   "prototip": "Model çalışmaz, hiçbir yere bir şey gönderilmez: satırlar oyunun metninin parçasıdır.",
    "dengeler": [
-    "WebGPU'su olmayan bir tarayıcıda ya da zayıf bir cihazda tarayıcı içi AI çalışmaz.",
+    "Tasarım, henüz oyunda değil: zayıf bir cihazda cihaz içi model çalışmayabilir.",
     "Küçük bir model piyasa analizinde zayıf kalabilir; okuma betimler, söz vermez."
    ]
   }

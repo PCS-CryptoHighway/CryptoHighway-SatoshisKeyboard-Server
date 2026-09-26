@@ -4,15 +4,15 @@
  "durum": "pending",
  "sayfalar": {
   "wallet.connect": {
-   "baslik": "Cüzdan bağla",
-   "nedir": "Cüzdanla kaydol ve giriş yap. Oynamak SOL gerektirmez.",
+   "baslik": "Hesabını bağla",
+   "nedir": "Bu hesaba bir Apple ya da Google kimliği bağla; gold’un, klavyen ve sonuçların her cihazda seninle gelsin. Oynamak cüzdan da SOL da gerektirmez.",
    "nasil": [
-    "Cüzdanın varsa: Phantom, Jupiter Wallet ya da MetaMask; ya da Jupiter Mobile ile QR okut.",
-    "Kriptoya yeniysen: passkey akıllı cüzdan ya da Google, X veya Apple ile sosyal giriş.",
-    "Bağlanmak gold'unu ve deneme klavyeni korur, başlangıç paketini ekler.",
-    "Fun, Arcade ve manipülasyon modu zincir dışıdır, bu yüzden SOL gerektirmez."
+    "Apple ile giriş yap ya da Google ile devam et: sistem penceresi açılır; oyun şifreni hiç görmez.",
+    "Misafir hesabın aynı hesap kalır: kimlik ona eklenir, hiçbir şey kopyalanmaz, sıfırlanmaz.",
+    "Şimdi değil: misafir olarak oynamaya devam edersin. First Strike’ın gold’u her hâlde bu hesapta kalır.",
+    "Bir kimlik, bir hesap: başka bir hesaba bağlıysa oyun bunu söyler ve hiçbir şey değişmez."
    ],
-   "prototip": "Oyun içi cüzdan: hiçbir şey oluşturulmaz, zincirde imzalanmaz, tarayıcından veri çıkmaz."
+   "prototip": "Firebase üzerinden Apple ve Google girişi; bağ oyun sunucusuna yazılır. Kripto cüzdanı yok, passkey yok, başlangıç paketi yok."
   },
   "wallet.passkey": {
    "baslik": "Passkey ya da sosyal giriş",
@@ -42,10 +42,10 @@
    "baslik": "Kullanıcı adı",
    "nedir": "Liderlik tablolarında, sohbette ve takım listelerinde açık adın.",
    "nasil": [
-    "Bağlandığında üretilir.",
-    "Fun liderlik tabloları her adın yanında pozisyonları gösterir; Ranked'de oyuncu açıkken kendininkini gizleyebilir."
+    "Hesabın oluşurken, misafir olsun olmasın, oyun sunucusu üretir.",
+    "Tasarım, henüz oyunda değil: her adın yanında pozisyonları gösteren Fun tabloları ve Ranked’de açıkken kendininkini gizlemek."
    ],
-   "prototip": "Bu tarayıcının dünya tohumundan üretilir."
+   "prototip": "CryptoHighway kullanıcı adın; liderlik tablosu onu strike’ının yanında gösterir."
   },
   "wallet.starter": {
    "baslik": "Başlangıç",

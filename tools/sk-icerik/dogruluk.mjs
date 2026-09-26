@@ -31,8 +31,24 @@
 
 export const DUZELTMELER = {
   'strike.offer': {
-    kod: 'strike.fiyat.ts (Binance tik, TAZE_MS, PRICE_OFFLINE) · strike.rules.ts (strikeAlani: yalnız gerçek hesaplar)',
+    kod: 'strike.fiyat.ts (Binance tik, TAZE_MS, PRICE_OFFLINE) · strike.rules.ts (strikeAlani: yalnız gerçek hesaplar) · cuzdan.service.ts (Apple/Google bağlama; paket YOK)',
     alanlar: {
+      nasil: {
+        once: [
+          'Pick LONG (price goes up) or SHORT (price goes down).',
+          'A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.',
+          'It closes after 15 seconds, or earlier if you close it.',
+          'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
+          'Connect a wallet to keep the gold and the trial keyboard.',
+        ],
+        sonra: [
+          'Pick LONG (price goes up) or SHORT (price goes down).',
+          'A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.',
+          'It closes after 15 seconds, or earlier if you close it.',
+          'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
+          'Connect your account with Apple or Google to keep the gold on every device.',
+        ],
+      },
       prototip: {
         once: 'Bitcoin price from Binance. The other players are in-game bots. Gold amounts are in-game values.',
         sonra:
@@ -45,6 +61,32 @@ export const DUZELTMELER = {
   'strike.trial': {
     kod: 'strike.rules.ts (STRIKE_KALDIRAC = leverageOf(paragon, 30)) · sk-ilerleme/trial.rules.ts hiçbir uca bağlı değil',
     alanlar: {
+      nedir: {
+        once: 'A Paragon keyboard you borrow for your first 30 minutes.',
+        sonra: 'A Paragon keyboard on loan for your First Strike.',
+      },
+      nasil: {
+        once: [
+          'Paragon: metal edge and a faint amber leak between the keys.',
+          'Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.',
+          'Valid only in Fun modules. Not an NFT; it can’t be traded or forged.',
+          'An Ancient trial follows at minute 10 and a Legendary trial at minute 20.',
+        ],
+        sonra: [
+          'Paragon: metal edge and a faint amber leak between the keys.',
+          'Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.',
+          'On loan for this strike only: not yours to keep, trade or forge.',
+          'Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20.',
+        ],
+      },
+      dengeler: {
+        once: [
+          'A new player still enters Ranked with a Standard keyboard, at most 2x.',
+        ],
+        sonra: [
+          'Design, not in the game yet: a new player still enters Ranked with a Standard keyboard, at most 2x.',
+        ],
+      },
       prototip: {
         once: 'Timer runs on the game clock in this browser.',
         sonra:
@@ -154,8 +196,8 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Only real players, each by their best strike, measured up to the moment your strike closed. If no one else struck, the board says so.',
-          'This First Strike board pays nothing. Daily boards pay by rank at the 00:00 UTC cutoff, landing in the winner’s wallet within seconds.',
-          'Fun leaderboards pay H2O, gold and cosmetic and prestige NFTs. KEYS come only from Ranked’s cryptomarket.',
+          'This First Strike board pays nothing. Design, not in the game yet: daily boards paying by rank at the 00:00 UTC cutoff.',
+          'Design, not in the game yet: Fun leaderboards paying H2O, gold and cosmetic and prestige NFTs; KEYS only from Ranked’s cryptomarket.',
         ],
       },
       prototip: {
@@ -163,6 +205,338 @@ export const DUZELTMELER = {
         sonra:
           'Computed on the game server from real players’ settled strikes. ' +
           'The players-live count is players connected right now; it is hidden when it can’t be read.',
+      },
+    },
+  },
+
+  // ── UYANIŞA BAĞLI SAYFALAR (orkestra denetimi 2 · 4, 2026-09-26) ─────────────
+  // Kural (AI Automation S9 L238 · L244): oyuncuya yalnız BUGÜN gerçek olan yazılır;
+  // kurulmamış tasarım cümlesi 'Design, not in the game yet:' ile işaretlenir, silinmez
+  // (dizi boyu korunur). Verilmeyen başlangıç paketi, tarayıcı, kripto cüzdan markası,
+  // passkey ve 30 dk deneme iddiaları düştü.
+
+  'landing.prototype': {
+    kod: 'SKUyanisSeridi (SKUyanisRoot.swift: LIVE/OFFLINE/CONNECTING üçlüsü, SKBeslemeTazeligi 15 s) · binance.service.ts (WS market:price_update) · strike.fiyat.ts (TAZE_MS)',
+    alanlar: {
+      baslik: {
+        once: 'Prototype',
+        sonra: 'Live data · Virtual $',
+      },
+      nedir: {
+        once: 'A clickable presentation prototype of Satoshi\'s Keyboard.',
+        sonra: 'Real market data, virtual money: what the strip at the top means.',
+      },
+      nasil: {
+        once: [
+          'No blockchain and no real money in this prototype.',
+          'Prices come from Binance\'s free public stream. Everything else is realistic in-game data.',
+          'Your progress is stored only in this browser. Reset clears it.',
+        ],
+        sonra: [
+          'No real money moves in this game. Balances, gold and positions are virtual.',
+          'The Bitcoin price is real: the game server reads Binance’s live trade stream and pushes it to your screen.',
+          'Your progress lives on your account on the game server, not on this device.',
+        ],
+      },
+      prototip: {
+        once: 'Nothing leaves your browser except public price requests to Binance.',
+        sonra: 'When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.',
+      },
+      dengeler: {
+        once: [
+          'Where the design leaves a number open, the prototype uses an in-game value and says so.',
+        ],
+        sonra: [
+          'Where the design leaves a number open, the game uses an in-game value and says so.',
+        ],
+      },
+    },
+  },
+
+  'landing.keyboard': {
+    kod: 'strike.rules.ts (STRIKE_KALDIRAC = leverageOf(paragon, 30)); klavye envanteri/forge ucu YOK (SKUyanisKimlikSahnesi sabit "Standard +0")',
+    alanlar: {
+      nasil: {
+        once: [
+          'Legend: Satoshi wrote Bitcoin on this keyboard. It went dark and lost its power.',
+          'The forge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.',
+          'Leverage is equipment, not a slider: Standard 1x–2x up to Primal Ancient Legendary 250x.',
+          'Every + level adds 0.1x. There are 2,490 levels from 1x to 250x.',
+        ],
+        sonra: [
+          'Legend: Satoshi wrote Bitcoin on this keyboard. It went dark and lost its power.',
+          'Design, not in the game yet: the forge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.',
+          'Leverage is equipment, not a slider. Today: Standard 1x, and the trial Paragon +30 at 5.0x for your First Strike.',
+          'Design, not in the game yet: every + level adds 0.1x, 2,490 levels from 1x to 250x.',
+        ],
+      },
+      prototip: {
+        once: 'Keyboards are in-game items stored in your browser.',
+        sonra: 'Your keyboard is shown as Standard +0; keyboard items, levels, tiers and the forge aren’t on the game server yet.',
+      },
+    },
+  },
+
+  'landing.price': {
+    kod: 'binance.service.ts (aggTrade, 500 ms flush, WS market:price_update) · SKBeslemeTazeligi.bayatlikMs = 15 s · strike.fiyat.ts (TAZE_MS: taze fiyat yoksa tuşlar bekler)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Source: Binance aggregated trade stream btcusdt@aggTrade.',
+          'In this prototype: stream.binance.com, then data-stream.binance.vision; quiet markets are topped up every 5 s from data-api.binance.vision.',
+          'No price within 8 s, or no stream or REST price for 15 s, switches to OFFLINE (nothing is invented). Once both streams fail, live data is retried every 10 s.',
+        ],
+        sonra: [
+          'Source: Binance aggregated trade stream btcusdt@aggTrade.',
+          'The game server holds the Binance connection and sends every fresh price to the app over its own websocket; no API key, nothing on your device talks to Binance.',
+          'No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back.',
+        ],
+      },
+      prototip: {
+        once: 'Your browser connects directly to Binance\'s public stream. No API key.',
+        sonra: 'Binance aggregated trades, read by the game server and sampled every 500 ms for your strike’s PnL.',
+      },
+    },
+  },
+
+  'landing.ai': {
+    kod: 'SKUyanis.strings (uyanis.ai · uyanis.ai.cevrimdisi · uyanis.ai.baglaniyor · uyanis.kimlik.ai — yazılı satırlar; model ucu YOK)',
+    alanlar: {
+      nedir: {
+        once: 'An AI that lives inside the keyboard.',
+        sonra: 'The voice inside the keyboard. Today it speaks written lines; the model isn’t in the game yet.',
+      },
+      nasil: {
+        once: [
+          'It turns commands into orders, answers questions and handles game chores: gold, modes and quests.',
+          'It reads markets: a short take on the last hour, never a promise.',
+          'Real swaps, such as buying H2O on Jupiter, are prepared unsigned through Jupiter’s hosted Trading MCP on a separate red screen and signed only in your wallet.',
+          'It never opens, closes or signs anything on its own. You always pull the trigger.',
+          'Its scope grows with the keyboard’s tier. Its quality stays the same for everyone.',
+        ],
+        sonra: [
+          'Today: every SK·AI line you see is written, not generated, and says only what is really happening (live or offline).',
+          'Design, not in the game yet: it reads markets, a short take on the last hour, never a promise.',
+          'Design, not in the game yet: real swaps prepared unsigned on a separate red screen and signed only in your wallet.',
+          'It never opens, closes or signs anything on its own. You always pull the trigger.',
+          'Design, not in the game yet: its scope grows with the keyboard’s tier; its quality stays the same for everyone.',
+        ],
+      },
+      prototip: {
+        once: 'A scripted command parser stands in for the model. Nothing is downloaded and nothing is sent.',
+        sonra: 'No model runs and nothing is sent anywhere: the lines are part of the game’s text.',
+      },
+      dengeler: {
+        once: [
+          'On a browser without WebGPU, or on a weak device, the in-browser AI does not run.',
+          'A small model can be weak at market analysis; readings describe, they don’t promise.',
+        ],
+        sonra: [
+          'Design, not in the game yet: on a weak device an on-device model may not run.',
+          'A small model can be weak at market analysis; readings describe, they don’t promise.',
+        ],
+      },
+    },
+  },
+
+  'bar.usd': {
+    kod: 'wallet (p1xBalance, oyun sunucusu); starterPack hiçbir uçta verilmiyor (sk.config.ts DEMO yalnız sabit)',
+    alanlar: {
+      nedir: {
+        once: 'Your virtual balance, shared by Fun, Ranked, Arcade, LFA focus sessions and the manipulation mode. PvP Arena matches use their own equal $1,000.',
+        sonra: 'Your virtual balance, shared by every mode that trades: Fun, Ranked and LFA focus sessions today. Design, not in the game yet: Arcade, the manipulation mode and PvP Arena’s own equal $1,000.',
+      },
+      nasil: {
+        once: [
+          'It accumulates. There is no daily reset.',
+          'If it reaches zero you refill it with gold, and modules can farm it too.',
+          'Idle virtual dollars earn no interest.',
+        ],
+        sonra: [
+          'It accumulates. There is no daily reset.',
+          'If it reaches zero, refilling it with gold isn’t built yet.',
+          'Idle virtual dollars earn no interest.',
+        ],
+      },
+      prototip: {
+        once: 'Stored in this browser. Starter pack: $10,000 (in-game value). Refilling it with gold is not built yet.',
+        sonra: 'Balance on the game server. No starter pack is granted; refilling it with gold is not built yet.',
+      },
+    },
+  },
+
+  'bar.gold': {
+    kod: 'strike.rules.ts (STRIKE_GOLD win 50 / loss 25) · UserRepository.fetchUserItemByCode(GOLD); starterPack hiçbir uçta verilmiyor; pil/kaldıraç gold ücreti YOK (activeMission fee GOLD: 0)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Fun battery: 1 gold per 1x of leverage. Ranked battery: 1 gold + 1 H2O per 1x.',
+          'Sources: the one-time starter pack, leaderboard rewards, quests, the Daily Streak, invites once the friend plays, forge milestones, LFA combo quality, session time (daily cap per account), events and purchases.',
+          'No daily login gold, because that is what feeds bot farms.',
+        ],
+        sonra: [
+          'Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.',
+          'Sources today: your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.',
+          'No daily login gold, because that is what feeds bot farms.',
+        ],
+      },
+      prototip: {
+        once: 'In-game balance. Starter pack 300 gold; +50 or +25 for your first strike (in-game values).',
+        sonra: 'Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values). No starter pack is granted.',
+      },
+    },
+  },
+
+  'bar.h2o': {
+    kod: 'SKUstBar (h2o "-"); sunucuda H2O bakiyesi/ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'The water that cools the AI inside your keyboard. An SPL token on Solana with a fixed supply.',
+        sonra: 'Design, not in the game yet: the water that cools the AI inside your keyboard, an SPL token on Solana with a fixed supply.',
+      },
+      nasil: {
+        once: [
+          'Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.',
+          'Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.',
+          'Earned from Fun module leaderboards, purchases, the starter pack and the launch Rewards Hub campaign.',
+        ],
+        sonra: [
+          'Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.',
+          'Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.',
+          'Earned from Fun module leaderboards, purchases and the launch Rewards Hub campaign.',
+        ],
+      },
+      prototip: {
+        once: 'In-game balance. Starter pack 40 H2O (in-game value). No token exists here.',
+        sonra: 'Not in the game yet: no H2O balance or token exists on the game server today; the chip shows a dash.',
+      },
+    },
+  },
+
+  'bar.standard': {
+    kod: 'SKUyanisKimlikSahnesi (sabit "Standard +0"); klavye envanteri/forge ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Standard runs from 1.0x to 2.0x in 10 + levels.',
+          'After +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.',
+          'Forge: gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success. Without a Boost Scroll the chance drops (here 90% for a Standard level and 50% for a transformation, in-game values); on failure the item never burns.',
+          'Forge your Quantum Reforge Master first: no keyboard goes above its Master’s level. Standard’s 10 levels cost no KEYS; every step from the Paragon transformation on does.',
+        ],
+        sonra: [
+          'Design, not in the game yet: Standard runs from 1.0x to 2.0x in 10 + levels.',
+          'Design, not in the game yet: after +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.',
+          'Design, not in the game yet: forge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.',
+          'Design, not in the game yet: forge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does.',
+        ],
+      },
+      prototip: {
+        once: 'In-game item in this browser.',
+        sonra: 'Shown as Standard +0 on your account; keyboard levels and the forge aren’t on the game server yet.',
+      },
+    },
+  },
+
+  'bar.streak': {
+    kod: 'CH Daily Streak (signalProgress.currentStreak); SK seri gold eğrisi/konsey ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Opening one position a day keeps it. Winning isn’t required.',
+          'Longer streaks earn more daily gold: 10 on day 1, +2 a day, up to 60 (in-game values). Days 7, 30 and 100 add a streak cosmetic and a badge.',
+          'The same streak decides the 21 council seats among Primal Ancient Legendary owners.',
+          'Days roll over at 00:00 UTC (in-game value).',
+        ],
+        sonra: [
+          'Opening one position a day keeps it. Winning isn’t required.',
+          'Design, not in the game yet: longer streaks earning more daily gold, 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 adding a streak cosmetic and a badge.',
+          'Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.',
+          'Days roll over at 00:00 UTC (in-game value).',
+        ],
+      },
+      prototip: {
+        once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
+        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak. Design, not in the game yet: Arcade entries, manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
+      },
+    },
+  },
+
+  'wallet.connect': {
+    kod: 'cuzdan.service.ts (Firebase link → POST /sk/wallet/link · defer; paket YOK) · SKCuzdanBaglayici (Apple · Google; kripto cüzdan/passkey YOK)',
+    alanlar: {
+      baslik: {
+        once: 'Connect a wallet',
+        sonra: 'Connect your account',
+      },
+      nedir: {
+        once: 'Sign up and log in with a wallet. Playing needs no SOL.',
+        sonra: 'Attach an Apple or Google identity to this account so your gold, keyboard and results follow you to every device. Playing needs no wallet and no SOL.',
+      },
+      nasil: {
+        once: [
+          'Have a wallet: Phantom, Jupiter Wallet or MetaMask, or scan a QR code with Jupiter Mobile.',
+          'New to crypto: a passkey smart wallet, or social login with Google, X or Apple.',
+          'Connecting keeps your gold and your trial keyboard and adds the starter pack.',
+          'Fun, Arcade and the manipulation mode are off-chain, so they need no SOL.',
+        ],
+        sonra: [
+          'Sign in with Apple or Continue with Google: the system window opens; the game never sees your password.',
+          'Your guest account stays the same account: the identity is attached to it, nothing is copied or reset.',
+          'Not now: you keep playing as a guest. The gold from your First Strike stays on this account either way.',
+          'One identity, one account: if it is already attached elsewhere, the game says so and nothing changes.',
+        ],
+      },
+      prototip: {
+        once: 'In-game wallet: nothing is created, nothing is signed on-chain, no data leaves your browser.',
+        sonra: 'Apple and Google sign-in through Firebase; the link is written on the game server. No crypto wallet, no passkey, no starter pack.',
+      },
+    },
+  },
+
+  'wallet.handle': {
+    kod: '/users/me (username; misafirde de üretilir) · strike.service.ts (alan satırı handle)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Generated when you connect.',
+          'Fun leaderboards show positions next to each handle; in Ranked a player can hide theirs while it is open.',
+        ],
+        sonra: [
+          'Generated by the game server when your account is created, guest or not.',
+          'Design, not in the game yet: Fun leaderboards showing positions next to each handle, and hiding yours in Ranked while it is open.',
+        ],
+      },
+      prototip: {
+        once: 'Generated from this browser’s world seed.',
+        sonra: 'Your CryptoHighway username; the leaderboard shows it next to your strike.',
+      },
+    },
+  },
+
+  'arcade.round': {
+    kod: 'arcade uçları YOK (DURUM.md C5d sözleşmesi; SKArcadeServisi.acik == false)',
+    alanlar: {
+      nedir: {
+        once: 'Will the price be higher or lower when the round closes than at its lock?',
+        sonra: 'Design, not in the game yet: will the price be higher or lower when the round closes than at its lock?',
+      },
+      prototip: {
+        once: 'Binance prices where the stream answers; SpaceX, KEYS and H2O, and any stream that doesn’t answer, run on a labeled in-game price.',
+        sonra: 'Arcade rounds aren’t on the game server yet; this page describes the design.',
+      },
+    },
+  },
+
+  'arcade.pool': {
+    kod: 'arcade uçları YOK (DURUM.md C5d sözleşmesi)',
+    alanlar: {
+      nedir: {
+        once: 'Every stake in the round sits in one pot.',
+        sonra: 'Design, not in the game yet: every stake in the round sits in one pot.',
+      },
+      prototip: {
+        once: 'In-game crowd stakes grow and swing until the lock, then freeze. Deeper markets and longer rounds draw bigger crowds.',
+        sonra: 'Arcade rounds aren’t on the game server yet; this page describes the design.',
       },
     },
   },

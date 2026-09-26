@@ -11,22 +11,22 @@
     "Deneme Paragon +30 onu $1.000 sanal parayla 5.0x'te açar; pozisyon büyüklüğü $5.000 olur.",
     "15 saniye sonra kapanır, sen kapatırsan daha erken.",
     "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, yatay dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
-    "gold'u ve deneme klavyesini tutmak için cüzdan bağla."
+    "gold’u her cihazda tutmak için hesabını Apple ya da Google ile bağla."
    ],
    "prototip": "Bitcoin fiyatı Binance'in canlı işlem akışından; taze fiyat yoksa tuşlar bekler. Tablodaki herkes gerçek oyuncu; uydurma oyuncu yok. Gold miktarları oyun içi değerlerdir."
   },
   "strike.trial": {
    "baslik": "Deneme Paragon",
-   "nedir": "İlk 30 dakikan için ödünç aldığın bir Paragon klavye.",
+   "nedir": "First Strike’ın için ödünç bir Paragon klavye.",
    "nasil": [
     "Paragon: metal kenar ve tuşlar arasında soluk kehribar sızıntısı.",
     "Paragon +30 kaldıracı 5.0x'te sabitler. Kaldıraç klavyeden gelir, kaydırıcıdan değil.",
-    "Yalnız Fun modüllerinde geçerli. NFT değil; satılamaz, forge edilemez.",
-    "10. dakikada Ancient denemesi, 20. dakikada Legendary denemesi gelir."
+    "Yalnız bu strike için ödünç: senin değil; satılamaz, forge edilemez.",
+    "Tasarım, henüz oyunda değil: 10. dakikada Ancient, 20. dakikada Legendary’li 30 dakikalık deneme."
    ],
    "prototip": "Oyun sunucusu First Strike'ı Paragon +30'un sabit 5.0x'iyle açar. 30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz yapılmadı.",
    "dengeler": [
-    "Yeni oyuncu Ranked'e yine Standard klavyeyle, en çok 2x ile girer."
+    "Tasarım, henüz oyunda değil: yeni oyuncu Ranked’e yine Standard klavyeyle, en çok 2x ile girer."
    ]
   },
   "strike.pnl": {
@@ -68,8 +68,8 @@
    "nedir": "Son 24 saatte vuran oyuncular, net yüzde PnL'e göre sıralı.",
    "nasil": [
     "Yalnız gerçek oyuncular, her biri en iyi strike'ıyla; senin strike'ın kapandığı ana kadar ölçülür. Senden başka vuran yoksa tablo bunu söyler.",
-    "Bu First Strike tablosu hiçbir şey ödemez. Günlük tablolar 00:00 UTC kesiminde sıraya göre öder, saniyeler içinde kazananın cüzdanına düşer.",
-    "Fun liderlik tabloları H2O, gold, kozmetik ve prestij NFT'si öder. KEYS yalnız Ranked'in kripto piyasasından gelir."
+    "Bu First Strike tablosu hiçbir şey ödemez. Tasarım, henüz oyunda değil: 00:00 UTC kesiminde sıraya göre ödeyen günlük tablolar.",
+    "Tasarım, henüz oyunda değil: H2O, gold, kozmetik ve prestij NFT’si ödeyen Fun liderlik tabloları; KEYS yalnız Ranked’in kripto piyasasından."
    ],
    "prototip": "Oyun sunucusunda gerçek oyuncuların sonuçlanan strike'larından hesaplanır. Canlı oyuncu sayısı şu an bağlı oyunculardır; okunamazsa gösterilmez."
   }

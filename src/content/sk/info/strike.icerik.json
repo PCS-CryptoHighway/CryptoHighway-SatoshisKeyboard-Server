@@ -11,7 +11,7 @@
     "A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.",
     "It closes after 15 seconds, or earlier if you close it.",
     "Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.",
-    "Connect a wallet to keep the gold and the trial keyboard."
+    "Connect your account with Apple or Google to keep the gold on every device."
    ],
    "prototip": "Bitcoin price from Binance’s live trade stream; with no fresh price the keys wait. Everyone on the board is a real player; none are invented. Gold amounts are in-game values.",
    "urun": "Live price, virtual money; the result lands on the live leaderboard.",
@@ -21,19 +21,19 @@
   "strike.trial": {
    "baslik": "Trial Paragon",
    "zincir": "off-chain",
-   "nedir": "A Paragon keyboard you borrow for your first 30 minutes.",
+   "nedir": "A Paragon keyboard on loan for your First Strike.",
    "nasil": [
     "Paragon: metal edge and a faint amber leak between the keys.",
     "Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.",
-    "Valid only in Fun modules. Not an NFT; it can’t be traded or forged.",
-    "An Ancient trial follows at minute 10 and a Legendary trial at minute 20."
+    "On loan for this strike only: not yours to keep, trade or forge.",
+    "Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20."
    ],
    "prototip": "The game server opens First Strike at Paragon +30’s fixed 5.0x. The 30-minute trial clock and the Ancient and Legendary trials aren’t built yet.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
    "dengeler": [
-    "A new player still enters Ranked with a Standard keyboard, at most 2x."
+    "Design, not in the game yet: a new player still enters Ranked with a Standard keyboard, at most 2x."
    ]
   },
   "strike.pnl": {
@@ -88,8 +88,8 @@
    "nedir": "Players who struck in the last 24 hours, ranked by net percent PnL.",
    "nasil": [
     "Only real players, each by their best strike, measured up to the moment your strike closed. If no one else struck, the board says so.",
-    "This First Strike board pays nothing. Daily boards pay by rank at the 00:00 UTC cutoff, landing in the winner’s wallet within seconds.",
-    "Fun leaderboards pay H2O, gold and cosmetic and prestige NFTs. KEYS come only from Ranked’s cryptomarket."
+    "This First Strike board pays nothing. Design, not in the game yet: daily boards paying by rank at the 00:00 UTC cutoff.",
+    "Design, not in the game yet: Fun leaderboards paying H2O, gold and cosmetic and prestige NFTs; KEYS only from Ranked’s cryptomarket."
    ],
    "prototip": "Computed on the game server from real players’ settled strikes. The players-live count is players connected right now; it is hidden when it can’t be read.",
    "urun": "Redis sorted set on the game server, pushed to screens over a websocket.",
