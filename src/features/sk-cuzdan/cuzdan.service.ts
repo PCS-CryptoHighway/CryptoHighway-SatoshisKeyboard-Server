@@ -26,11 +26,17 @@
  * (`handleGuestLinked`). İkinci bir geçiş yolu açılmadı; açılsaydı bir gün
  * biri sertleşir, öteki eski kuralla çalışmaya devam ederdi.
  *
- * ═══ SK PAKETİ VERİLMEZ (bugün) ══════════════════════════════════════════
- * Prototipte `connectWallet` başlangıç paketi (sanal $ · gold · H2O) +
- * Standard klavye + Master veriyordu. Sanal $ başlangıç bakiyesi **h.34**
- * (açık hüküm) ve klavye tabloları henüz yok. Karar gelmeden sayı yazmak
- * uydurmak olurdu → bu uç SK adına yalnız kimliği ve anı kaydeder.
+ * ═══ h.34 BAŞLANGIÇ PAKETİ (KARAR, Reader 2026-09-24) ═══════════════════
+ * Hesap bağlanınca **10.000 sanal $ = 1.000.000 P1X** (100 P1X = 1 $), bir
+ * hesaba ÖMÜR BOYU bir kez, ekonomi geçidinden (`applyMutation`, anahtar
+ * `sk-starter-pack:<uid>`, kind `SK_STARTER_PACK`, source `SYSTEM`, havuz
+ * MAIN — **aktarım serbest**, havuz kilidi yok). "Not now" ve misafir hâli
+ * paket VERMEZ (bağlama şartı durur: para basmayı kapatan kesik). Sayılar
+ * `sk-cekirdek/para.rules.ts`. Prototipin paketindeki gold · H2O · klavye ·
+ * Master KARAR'da yok → verilmez (uydurma yok).
+ * Paket bağlama yazımından AYRI bir transaction'dır (bağlama yazımı bilerek
+ * transaction dışı, aşağıda): bağlama yazıldı ama paket düştüyse bir sonraki
+ * bağlama/okuma çağrısı paketi tamamlar — anahtar idempotent, iki kez inmez.
  * ⚠ Ayrım: misafir geçişinde CH'nin KENDİ bağlama kancası
  *   (`handleGuestLinked` — kontenjan/kampanya) `/users/me/link`teki gibi
  *   AYNEN koşar; o 1.3'ün kuralıdır, SK'nin paketi değildir.
@@ -43,8 +49,13 @@ import { Prisma, SkWalletProvider } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
+import { applyMutation } from '../memoryCore/economy.service';
+import { createMemoryCore } from '../memoryCore/memoryCore.service';
+import { BASLANGIC_PAKETI_DOLAR, dolardanP1x } from '../sk-cekirdek/para.rules';
 import { isRewardEligible } from '../user/account-link.guard';
 import { linkGuestAccount } from '../user/guest.service';
+
+export const PAKET_ANAHTARI = (uid: string) => `sk-starter-pack:${uid}`;
 
 /** Sheet seçeneği → Firebase sağlayıcı kimliği. */
 export const FIREBASE_SAGLAYICI: Record<SkWalletProvider, string> = {
@@ -69,6 +80,8 @@ export interface CuzdanDurumu {
   lastDeferredAt: string | null;
   /** CH hesabının gerçeği — sheet'in "zaten bağlı" dalı buna bakar. */
   account: { guest: boolean; linked: boolean };
+  /** h.34 başlangıç paketi: sanal $ ve verildiği an (henüz verilmediyse null). */
+  starterPack: { usd: number; grantedAt: string | null };
 }
 
 type CuzdanSatiri = {
@@ -80,7 +93,7 @@ type CuzdanSatiri = {
 
 type HesapSatiri = { isGuest: boolean; linkedAt: Date | null; isVerified: boolean };
 
-function durum(satir: CuzdanSatiri, hesap: HesapSatiri): CuzdanDurumu {
+function durum(satir: CuzdanSatiri, hesap: HesapSatiri, paketAni: Date | null): CuzdanDurumu {
   return {
     connected: satir?.connectedAt != null,
     provider: satir?.provider ?? null,
@@ -88,7 +101,32 @@ function durum(satir: CuzdanSatiri, hesap: HesapSatiri): CuzdanDurumu {
     deferCount: satir?.deferCount ?? 0,
     lastDeferredAt: satir?.lastDeferredAt?.toISOString() ?? null,
     account: { guest: hesap.isGuest, linked: isRewardEligible(hesap) },
+    starterPack: { usd: BASLANGIC_PAKETI_DOLAR, grantedAt: paketAni?.toISOString() ?? null },
   };
+}
+
+/** Paketin verildiği an — ekonomi geçidinin kaydından okunur, ayrı bayrak tutulmaz. */
+async function paketAni(uid: string): Promise<Date | null> {
+  const m = await prisma.economyMutation.findUnique({ where: { idempotencyKey: PAKET_ANAHTARI(uid) }, select: { createdAt: true } });
+  return m?.createdAt ?? null;
+}
+
+/**
+ * h.34 paketi — yalnız BAĞLI (ödül-yeterli) hesaba, bir kez. MemoryCore yoksa
+ * açılır (kalıcı hesaplarda eksik olabilir; `createMemoryCore` varsa dokunmaz).
+ */
+async function paketVer(uid: string): Promise<void> {
+  await createMemoryCore(uid);
+  const { replayed } = await applyMutation({
+    userId: uid,
+    kind: 'SK_STARTER_PACK',
+    source: 'SYSTEM',
+    deltaP1x: dolardanP1x(BASLANGIC_PAKETI_DOLAR),
+    idempotencyKey: PAKET_ANAHTARI(uid),
+    pool: 'MAIN',
+    description: `SK starter pack $${BASLANGIC_PAKETI_DOLAR} (h.34)`,
+  });
+  if (!replayed) logger.info('sk.wallet.starter_pack_granted', { userId: uid, usd: BASLANGIC_PAKETI_DOLAR });
 }
 
 const HESAP_SECIMI = { isGuest: true, linkedAt: true, isVerified: true } as const;
@@ -110,7 +148,7 @@ async function hesabiOku(uid: string): Promise<HesapSatiri> {
 export async function cuzdanDurumu(uid: string): Promise<CuzdanDurumu> {
   const hesap = await hesabiOku(uid);
   const satir = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
-  return durum(satir, hesap);
+  return durum(satir, hesap, await paketAni(uid));
 }
 
 /** Token, iddia edilen sağlayıcıyı GERÇEKTEN taşıyor mu. */
@@ -159,7 +197,8 @@ export async function cuzdanBagla(
   // İLK YAZAN KAZANIR: `connectedAt` doluysa satıra dokunulmaz.
   const once = await prisma.skWallet.findUnique({ where: { userId: token.uid }, select: CUZDAN_SECIMI });
   if (once?.connectedAt) {
-    return { ...durum(once, hesap), created: false };
+    await paketVer(token.uid); // idempotent: daha önce düşmüş paket burada tamamlanır
+    return { ...durum(once, hesap, await paketAni(token.uid)), created: false };
   }
 
   // Yarış: satır yoksa `create`, varsa (yalnız "Not now" satırı) koşullu
@@ -181,7 +220,8 @@ export async function cuzdanBagla(
 
   const satir = await prisma.skWallet.findUnique({ where: { userId: token.uid }, select: CUZDAN_SECIMI });
   if (yazilan) logger.info('sk.wallet.connected', { userId: token.uid, provider });
-  return { ...durum(satir, hesap), created: yazilan };
+  await paketVer(token.uid); // h.34: bağlanınca, bir kez
+  return { ...durum(satir, hesap, await paketAni(token.uid)), created: yazilan };
 }
 
 /**
@@ -192,7 +232,7 @@ export async function cuzdanBagla(
 export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise<CuzdanDurumu> {
   const hesap = await hesabiOku(uid);
   const once = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
-  if (once?.connectedAt) return durum(once, hesap);
+  if (once?.connectedAt) return durum(once, hesap, await paketAni(uid));
 
   const satir = await prisma.skWallet.upsert({
     where: { userId: uid },
@@ -200,5 +240,5 @@ export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise
     update: { deferCount: { increment: 1 }, lastDeferredAt: now },
     select: CUZDAN_SECIMI,
   });
-  return durum(satir, hesap);
+  return durum(satir, hesap, null); // "Not now" paket vermez (h.34: bağlama şartı durur)
 }

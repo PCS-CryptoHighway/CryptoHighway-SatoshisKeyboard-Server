@@ -1,0 +1,109 @@
+SK ARCADE TURU + h.34 PAKETİ · MUTASYON KARNESİ (M1-C · C5d, 2026-09-26)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-arcade.test.ts → YEŞİL  (Tests:       10 passed, 10 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-cuzdan.test.ts → YEŞİL  (Tests:       9 passed, 9 total)
+M1 · kilit fiyatı okuma anının
+    ✓ KIRMIZI — Tests:       4 failed, 6 passed, 10 total
+    kendi testi kırıldı mı ('A7'): EVET
+      ✕ A7 · kilit lockAt ANININ fiyatıyla (geç işlense bile); havuz donar; multiple son havuzdan; seri CH kapısından (75 ms)
+      ✕ A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu (34 ms)
+      ✕ A8b · jackpot (kazanan küçük havuzda) ve beraberlikte iade (70 ms)
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (136 ms)
+M2 · kapanış fiyatı okuma anının
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A8'): EVET
+      ✕ A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu (14 ms)
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu
+M3 · havuza tohum kalabalığı
+    ✓ KIRMIZI — Tests:       6 failed, 4 passed, 10 total
+    kendi testi kırıldı mı ('A2'): EVET
+      ✕ A2 · GET round: sözleşme anahtarları, saat hizalı BTC turu, en az callLeadMs ilerde, dürüst boş havuz (13 ms)
+      ✕ A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi (44 ms)
+      ✕ A7 · kilit lockAt ANININ fiyatıyla (geç işlense bile); havuz donar; multiple son havuzdan; seri CH kapısından (33 ms)
+      ✕ A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu (13 ms)
+M4 · crowdPools servise girer
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A10'): EVET
+      ✕ A10 · kalabalık YOK: tohum havuzu ve sunum zorlaması servise girmez (2 ms)
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A10 · kalabalık YOK: tohum havuzu ve sunum zorlaması servise girmez
+M5 · kilitte fiyatsızken yer tutucu
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A9'): EVET
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (36 ms)
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz
+M6 · kapanışta fiyatsızken yer tutucu
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A9'): EVET
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (85 ms)
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz
+M7 · VOID iadesinde gold yok
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A9'): EVET
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (24 ms)
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz
+M8 · stake düşülmez
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('A3'): EVET
+      ✕ A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi (36 ms)
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (9 ms)
+      ● /sk/onboarding/arcade (HTTP) › A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz
+M9 · giriş gold'u düşülmez
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('A3'): EVET
+      ✕ A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi (38 ms)
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (9 ms)
+      ● /sk/onboarding/arcade (HTTP) › A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz
+M10 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A1'): EVET
+      ✕ A1 · kapalı doğar: modül kapalı → 404; onboarding şemsiyesi kapalı → 404; satır yok (23 ms)
+      ● /sk/onboarding/arcade (HTTP) › A1 · kapalı doğar: modül kapalı → 404; onboarding şemsiyesi kapalı → 404; satır yok
+M11 · fiyatsız giriş alınır
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('A5'): EVET
+      ✕ A5 · fiyat yok ya da bayat → giriş 409 PRICE_OFFLINE, satır yok (29 ms)
+      ✕ A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi (29 ms)
+      ● /sk/onboarding/arcade (HTTP) › A5 · fiyat yok ya da bayat → giriş 409 PRICE_OFFLINE, satır yok
+      ● /sk/onboarding/arcade (HTTP) › A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi
+M12 · çağrı eşiği sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A2b'): EVET
+      ✕ A2b · kilide callLeadMs (12 sn) kalmamış tur çağrılmaz, sonraki çağrılır; saat hizalı (1 ms)
+      ● çağrı kuralı (saf) › A2b · kilide callLeadMs (12 sn) kalmamış tur çağrılmaz, sonraki çağrılır; saat hizalı
+M13 · 1 P1X = 1 $
+    ✓ KIRMIZI — Tests:       4 failed, 6 passed, 10 total
+    kendi testi kırıldı mı ('A3'): EVET
+      ✕ A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi (44 ms)
+      ✕ A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu (13 ms)
+      ✕ A8b · jackpot (kazanan küçük havuzda) ve beraberlikte iade (32 ms)
+      ✕ A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz (8 ms)
+M14 · seri uydurulur
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('A7'): EVET
+      ✕ A7 · kilit lockAt ANININ fiyatıyla (geç işlense bile); havuz donar; multiple son havuzdan; seri CH kapısından (66 ms)
+      ● kilit · uzlaşma · VOID (servis, saat enjekte) › A7 · kilit lockAt ANININ fiyatıyla (geç işlense bile); havuz donar; multiple son havuzdan; seri CH kapısından
+W1 · Not now paket verir
+    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    kendi testi kırıldı mı ('C3'): EVET
+      ✕ C3 · "Not now" sayılır (22 ms)
+      ● /sk/wallet › C3 · "Not now" sayılır
+W2 · paket her bağlamada
+    ✓ KIRMIZI — Tests:       2 failed, 7 passed, 9 total
+    kendi testi kırıldı mı ('C7'): EVET
+      ✕ C6 · ilk bağlama: 201, misafir kalıcıya geçer, APPLE yazılır (99 ms)
+      ✕ C7 · ilk yazan kazanır; bağlıyken "Not now" sayılmaz (49 ms)
+      ● /sk/wallet › C6 · ilk bağlama: 201, misafir kalıcıya geçer, APPLE yazılır
+      ● /sk/wallet › C7 · ilk yazan kazanır; bağlıyken "Not now" sayılmaz
+W3 · paket 1.000 $
+    ✓ KIRMIZI — Tests:       5 failed, 4 passed, 9 total
+    kendi testi kırıldı mı ('C6'): EVET
+      ✕ C2 · taze misafir: bağlı değil, ertelenmemiş (11 ms)
+      ✕ C3 · "Not now" sayılır (19 ms)
+      ✕ C6 · ilk bağlama: 201, misafir kalıcıya geçer, APPLE yazılır (118 ms)
+      ✕ C7 · ilk yazan kazanır; bağlıyken "Not now" sayılmaz (31 ms)
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       10 passed, 10 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

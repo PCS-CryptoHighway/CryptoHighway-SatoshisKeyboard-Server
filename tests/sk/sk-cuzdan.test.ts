@@ -17,6 +17,12 @@
  *       bağlıyken "Not now" sayılmaz.
  *  C8 — Kalıcı (misafir olmayan) hesap da bağlanabilir; hesabı olmayan 409.
  *  C9 — Gövde doğrulaması: bilinmeyen sağlayıcı 400.
+ *  C10 — h.34 BAŞLANGIÇ PAKETİ (Reader KARAR 2026-09-24): hesap bağlanınca
+ *        10.000 sanal $ = 1.000.000 P1X (100 P1X = 1 $), TEK KEZ; "Not now"
+ *        ve misafir hâli paket VERMEZ; ikinci bağlama İKİNCİ paket vermez;
+ *        kalıcı hesap da ilk bağlanmada alır. Ekonomi geçidinden
+ *        (`EconomyMutation` `sk-starter-pack:<uid>`, kind SK_STARTER_PACK,
+ *        source SYSTEM, havuz MAIN — aktarım serbest, kilit yok).
  */
 import request from 'supertest';
 
@@ -46,6 +52,19 @@ async function bayrak(key: string, enabled: boolean, payload?: unknown) {
 }
 
 const anon = (uid: string) => `Bearer ${createMockAnonToken(uid)}`;
+
+const P1X_PER_DOLAR = 100; // h.34
+const PAKET_DOLAR = 10_000; // h.34
+
+/** Toplam P1X (`MemoryCore.p1xBalance`); MemoryCore yoksa null. */
+async function p1x(uid: string): Promise<number | null> {
+  const m = await prisma.memoryCore.findUnique({ where: { userId: uid }, select: { p1xBalance: true } });
+  return m ? Number(m.p1xBalance) : null;
+}
+
+async function paketKaydi(uid: string) {
+  return prisma.economyMutation.findMany({ where: { userId: uid, kind: 'SK_STARTER_PACK' } });
+}
 
 beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
@@ -115,6 +134,7 @@ describe('/sk/wallet', () => {
       deferCount: 0,
       lastDeferredAt: null,
       account: { guest: true, linked: false },
+      starterPack: { usd: PAKET_DOLAR, grantedAt: null },
     });
   });
 
@@ -125,6 +145,10 @@ describe('/sk/wallet', () => {
     expect(r2.body.deferCount).toBe(2);
     expect(r2.body.connected).toBe(false);
     expect(Date.parse(r2.body.lastDeferredAt)).toBeGreaterThanOrEqual(Date.parse(r1.body.lastDeferredAt));
+    // C10 · "Not now" paket VERMEZ
+    expect(r2.body.starterPack).toEqual({ usd: PAKET_DOLAR, grantedAt: null });
+    expect(await p1x(MISAFIR)).toBe(3_000);
+    expect(await paketKaydi(MISAFIR)).toHaveLength(0);
   });
 
   it('C4 · sağlayıcı kanıtı yok → 403, hiçbir şey yazılmaz', async () => {
@@ -176,6 +200,19 @@ describe('/sk/wallet', () => {
     expect(u!.isVerified).toBe(true);
     expect(u!.email).toBe(MISAFIR_EPOSTA);
     expect(u!.provider).toBe('apple.com');
+
+    // C10 · h.34: bağlanınca 10.000 $ = 1.000.000 P1X, geçitten, bir kez
+    expect(r.body.starterPack.usd).toBe(PAKET_DOLAR);
+    expect(typeof r.body.starterPack.grantedAt).toBe('string');
+    expect(await p1x(MISAFIR)).toBe(3_000 + PAKET_DOLAR * P1X_PER_DOLAR);
+    const kayit = await paketKaydi(MISAFIR);
+    expect(kayit).toHaveLength(1);
+    expect(kayit[0]).toMatchObject({ idempotencyKey: `sk-starter-pack:${MISAFIR}`, source: 'SYSTEM' });
+    expect(Number(kayit[0].deltaP1x)).toBe(PAKET_DOLAR * P1X_PER_DOLAR);
+    expect(r.body.starterPack.grantedAt).toBe(kayit[0].createdAt.toISOString());
+    // GET de aynı gerçeği söyler
+    const g = await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR));
+    expect(g.body.starterPack).toEqual(r.body.starterPack);
   }, 30_000);
 
   it('C7 · ilk yazan kazanır; bağlıyken "Not now" sayılmaz', async () => {
@@ -191,6 +228,10 @@ describe('/sk/wallet', () => {
 
     const d = await request(app).post('/sk/wallet/defer').set('Authorization', anon(MISAFIR));
     expect(d.body.deferCount).toBe(2);
+
+    // C10 · ikinci bağlama İKİNCİ paket vermez
+    expect(await p1x(MISAFIR)).toBe(3_000 + PAKET_DOLAR * P1X_PER_DOLAR);
+    expect(await paketKaydi(MISAFIR)).toHaveLength(1);
   });
 
   it('C8 · kalıcı hesap Google bağlar; hesabı olmayan 409', async () => {
@@ -201,6 +242,9 @@ describe('/sk/wallet', () => {
     expect(r.status).toBe(201);
     expect(r.body.provider).toBe('GOOGLE');
     expect(r.body.account).toEqual({ guest: false, linked: true });
+    // C10 · kalıcı hesap da ilk bağlanmada paketi alır (MemoryCore yoksa açılır)
+    expect(await p1x(KALICI)).toBe(PAKET_DOLAR * P1X_PER_DOLAR + 3_000);
+    expect(await paketKaydi(KALICI)).toHaveLength(1);
 
     const yok = await request(app).get('/sk/wallet').set('Authorization', anon(HESAPSIZ));
     // HESAPSIZ'e modül AÇIK (rollout 100) — 404 değil, dürüst 409.

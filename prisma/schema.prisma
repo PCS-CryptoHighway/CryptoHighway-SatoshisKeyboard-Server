@@ -212,6 +212,7 @@ model User {
   skWallet               SkWallet?
   skOnboarding           SkOnboarding?
   skStrikes              SkStrike[]
+  skArcadeEntries        SkArcadeEntry[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -4435,4 +4436,83 @@ model SkStrike {
 
   @@index([userId, openedAt])
   @@index([status, closedAt])
+}
+
+/// Arcade turunun (BTC · 1 dk · UP/DOWN) yaşam döngüsü. `OPEN` (çağrı, giriş
+/// açık) → `lockAt` anında `LOCKED` (kilit fiyatı ölçüldü, havuz dondu) →
+/// `closeAt` anında `SETTLED` (kapanış fiyatı ölçüldü, uzlaşma yazıldı).
+/// Kilit ya da kapanış anında canlı fiyat ÖLÇÜLEMEDİYSE `VOID`: sonuç
+/// uydurulmaz, stake ve giriş gold'u iade edilir.
+enum SkArcadeTurDurumu {
+  OPEN
+  LOCKED
+  SETTLED
+  VOID
+}
+
+/// Uyanışın arcade turu (M1-C · C5d). Turlar SAAT HİZALIDIR
+/// (`arcade.rules.ts` › `nextRound`: 1 dakikalık tur dakikanın başında
+/// kilitlenir) ve bütün gerçek oyuncular arasında PAYLAŞILIR: havuz yalnız
+/// gerçek girişlerin toplamıdır (`crowdPools` — prototipin tohumdan
+/// ürettiği kalabalık — servise GİRMEZ; plan §0.3 "kurgusal piyasa yapıcı
+/// YOK"). Satır ilk girişte doğar; girişsiz tur satır bırakmaz.
+model SkArcadeRound {
+  /// `BTC-60s-<lockAt ms>` — `arcade.rules.ts` › `makeRound` kimliği.
+  id         String            @id
+  market     String
+  roundMs    Int
+  openAt     DateTime
+  lockAt     DateTime
+  closeAt    DateTime
+  status     SkArcadeTurDurumu @default(OPEN)
+  /// `lockAt` ANININ canlı fiyatı (`market:ticks:BTC:1s`); geç işlense bile.
+  lockPrice  Float?
+  /// `closeAt` ANININ canlı fiyatı.
+  closePrice Float?
+  /// Kilitte dondurulan havuz — yalnız gerçek girişler.
+  poolUp     Float?
+  poolDown   Float?
+  lockedAt   DateTime?
+  settledAt  DateTime?
+  createdAt  DateTime          @default(now())
+  updatedAt  DateTime          @updatedAt
+
+  entries SkArcadeEntry[]
+
+  @@index([status, lockAt])
+  @@index([status, closeAt])
+}
+
+/// Bir oyuncunun bir turdaki girişi. Giriş anında stake (sanal $ → P1X,
+/// 100 P1X = 1 $, h.34) ve `entryGold` ekonomi geçidinden düşülür;
+/// uzlaşmada ödeme aynı geçitten yatar (`sk-arcade-payout:<id>`), VOID'de
+/// iade (`sk-arcade-refund:<id>`). Oyuncu başına turda TEK giriş: tekil
+/// indeks (`ALREADY_IN`).
+model SkArcadeEntry {
+  id          String    @id @default(cuid())
+  roundId     String
+  userId      String
+  /// `up` · `down`
+  side        String
+  stake       Float
+  entryGold   Int
+  /// Kilitte son havuzdan: kazanırsa 1 $ ne döner (kendi stake'i dâhil).
+  multiple    Float?
+  /// `win` · `loss` · `refund` (beraberlik ya da VOID iadesi)
+  outcome     String?
+  winningSide String?
+  payout      Float?
+  profit      Float?
+  jackpot     Boolean?
+  /// Kilit anında CH seri kapısından (`recordActivity`) dönen gün; ölçülemezse null.
+  streakDays  Int?
+  settledAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  round SkArcadeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
+  user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roundId, userId])
+  @@index([userId, createdAt])
 }

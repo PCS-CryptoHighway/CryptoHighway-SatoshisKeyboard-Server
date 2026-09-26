@@ -4145,3 +4145,58 @@ CREATE UNIQUE INDEX "SkStrike_one_open_per_user" ON "SkStrike"("userId") WHERE "
 
 ALTER TABLE "SkStrike" ADD CONSTRAINT "SkStrike_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · M1-C · arcade turu (2026-09-26) — taban aynası
+CREATE TYPE "SkArcadeTurDurumu" AS ENUM ('OPEN', 'LOCKED', 'SETTLED', 'VOID');
+
+CREATE TABLE "SkArcadeRound" (
+    "id" TEXT NOT NULL,
+    "market" TEXT NOT NULL,
+    "roundMs" INTEGER NOT NULL,
+    "openAt" TIMESTAMP(3) NOT NULL,
+    "lockAt" TIMESTAMP(3) NOT NULL,
+    "closeAt" TIMESTAMP(3) NOT NULL,
+    "status" "SkArcadeTurDurumu" NOT NULL DEFAULT 'OPEN',
+    "lockPrice" DOUBLE PRECISION,
+    "closePrice" DOUBLE PRECISION,
+    "poolUp" DOUBLE PRECISION,
+    "poolDown" DOUBLE PRECISION,
+    "lockedAt" TIMESTAMP(3),
+    "settledAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkArcadeRound_pkey" PRIMARY KEY ("id")
+);
+
+CREATE INDEX "SkArcadeRound_status_lockAt_idx" ON "SkArcadeRound"("status", "lockAt");
+CREATE INDEX "SkArcadeRound_status_closeAt_idx" ON "SkArcadeRound"("status", "closeAt");
+
+CREATE TABLE "SkArcadeEntry" (
+    "id" TEXT NOT NULL,
+    "roundId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "side" TEXT NOT NULL,
+    "stake" DOUBLE PRECISION NOT NULL,
+    "entryGold" INTEGER NOT NULL,
+    "multiple" DOUBLE PRECISION,
+    "outcome" TEXT,
+    "winningSide" TEXT,
+    "payout" DOUBLE PRECISION,
+    "profit" DOUBLE PRECISION,
+    "jackpot" BOOLEAN,
+    "streakDays" INTEGER,
+    "settledAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkArcadeEntry_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "SkArcadeEntry_roundId_userId_key" ON "SkArcadeEntry"("roundId", "userId");
+CREATE INDEX "SkArcadeEntry_userId_createdAt_idx" ON "SkArcadeEntry"("userId", "createdAt");
+
+ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_roundId_fkey"
+    FOREIGN KEY ("roundId") REFERENCES "SkArcadeRound"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

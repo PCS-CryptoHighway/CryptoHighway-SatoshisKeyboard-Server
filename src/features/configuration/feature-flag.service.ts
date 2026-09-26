@@ -47,12 +47,20 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
     key: 'SK_WALLET_ENABLED',
     description:
       "SK cüzdan sheet'i (/sk/wallet · Apple/Google bağlama · Not now) — KAPALI DOĞAR. " +
-      'Kapalıyken 404. SK başlangıç paketi VERİLMEZ: h.34 kararını bekler.',
+      'Kapalıyken 404. h.34: ilk bağlanmada 10.000 sanal $ başlangıç paketi bir kez verilir.',
   },
   {
     key: 'SK_ONBOARDING_ENABLED',
     description:
       'SK uyanış ilerlemesi (/sk/onboarding · 13 beat · tamamlandı) — KAPALI DOĞAR. Kapalıyken 404.',
+  },
+  // M1-C · C5d (2026-09-26): uyanışın arcade turu. `SK_ONBOARDING_ENABLED`
+  // şemsiyesinin ALTINDA, kendi bayrağıyla; kullanıcı-bazlı (`allowUserIds`).
+  {
+    key: 'SK_ARCADE_ENABLED',
+    description:
+      'SK uyanış arcade turu (/sk/onboarding/arcade/round · entry · entry/:id) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Havuz yalnız gerçek girişlerden; kilit/kapanış canlı BTC, ölçülemezse VOID + iade.',
   },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.

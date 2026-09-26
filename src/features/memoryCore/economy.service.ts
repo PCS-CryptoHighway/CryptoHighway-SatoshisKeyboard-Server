@@ -78,7 +78,21 @@ export type EconomyMutationKind =
    * çünkü para BU fasaddan geçmez, izi buraya düşer.
    */
   | 'SHOWCASE_SLOT_PURCHASE'
-  | 'NAME_COLOR_PURCHASE';
+  | 'NAME_COLOR_PURCHASE'
+  /**
+   * SK (2.0) · M1-C — h.34 başlangıç paketi (hesap bağlanınca 10.000 sanal $
+   * = 1.000.000 P1X, `source: 'SYSTEM'`, anahtar `sk-starter-pack:<uid>`,
+   * havuz MAIN; aktarım serbest). Bir hesaba ÖMÜR BOYU bir kez.
+   */
+  | 'SK_STARTER_PACK'
+  /**
+   * SK (2.0) · M1-C — arcade turu. Stake düşümü (negatif P1X, giriş gold'u
+   * aynı transaction'da `consumeUserItemByCode`), uzlaşma ödemesi ve VOID
+   * iadesi; anahtarlar `sk-arcade-{stake,payout,refund}:<entryId>`.
+   */
+  | 'SK_ARCADE_STAKE'
+  | 'SK_ARCADE_PAYOUT'
+  | 'SK_ARCADE_REFUND';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
