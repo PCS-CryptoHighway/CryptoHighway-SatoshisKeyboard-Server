@@ -48,7 +48,8 @@ if [ -z "$TABAN_URL" ]; then
   echo "🔴 .env.test içinde DATABASE_URL yok." >&2
   exit 1
 fi
-DB_ADI="chw-test-izole-$$"
+# `_test` soneki: test DB kilidi (tests/utils/test-db-kilidi.ts) yalnız *_test kabul eder.
+DB_ADI="chw-test-izole-$$_test"
 # yol kısmındaki son bileşeni (db adı) değiştir; sorgu dizesi korunur
 IZOLE_URL=$(printf '%s' "$TABAN_URL" | sed -E "s#/[A-Za-z0-9_-]+(\?|\$)#/${DB_ADI}\1#")
 

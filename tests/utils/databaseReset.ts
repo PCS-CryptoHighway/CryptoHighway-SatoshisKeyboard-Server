@@ -90,6 +90,7 @@
  * ŞEMA kurtarma dalları `spawnSync` ile 180 s'ye kadar sürebilir — onlar
  * nadir ve KENDİLERİNİ damgayla ilan eder; bütçe onları KAPSAMAZ.
  */
+import { testDbKilidi } from './test-db-kilidi';
 import { spawnSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
@@ -283,6 +284,7 @@ const FULL_RESET_ARGS = ['migrate', 'reset', '--force', '--skip-seed'];
 
 const runFullReset = async () => {
   await prisma.$disconnect().catch(() => undefined);
+  testDbKilidi(); // TEST DB KİLİDİ: tam sıfırlama (DROP SCHEMA) yalnız *_test
   alt.prismaKomutu(FULL_RESET_ARGS, 'prisma migrate reset');
 };
 
@@ -317,6 +319,7 @@ export const semaKapisi = async (): Promise<'TAMAM' | 'GÖÇ UYGULANDI'> => {
 };
 
 export const truncatePublicTables = async (sonTarih?: number) => {
+  testDbKilidi(); // TEST DB KİLİDİ: hedef `_test` değilse TRUNCATE hiç koşmaz
   const tableRows = await prisma.$queryRaw<Array<{ tablename: string }>>`
     SELECT tablename
     FROM pg_tables
@@ -405,6 +408,7 @@ const getResetMode = (): 'full' | 'light' => {
 };
 
 export const resetTestDatabase = async () => {
+  testDbKilidi(); // TEST DB KİLİDİ: hedef `_test` değilse sıfırlama hiç koşmaz
   if (getResetMode() === 'full') {
     await runFullReset();
     return;

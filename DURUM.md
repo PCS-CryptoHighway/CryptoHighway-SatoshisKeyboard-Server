@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-09-27 · TEST DB KİLİDİ (orkestra isteği; dev `cryptohighway_sk` 09-26 22:06–23:10 tohumsuz boşaldı, sebep ölçülemedi)
+- `tests/utils/test-db-kilidi.ts`: `DATABASE_URL`nin veritabanı ADI `_test` ile bitmiyorsa test DURUR (kırmızı, mesajda yalnız host + db adı, kimlik bilgisi yok — `dbHedefi`). Dört kapı: jest `globalSetup` (`tests/setup/test-db-kilidi.global.ts`) · her worker `setupFiles` (`test-env.ts`) · `test:prepare` / `test:prepare:light` ilk adımı `npm run test:db-kilidi` (`scripts/test-db-kilidi.ts`, migrate reset / truncate ÖNCE) · `databaseReset.ts` (TRUNCATE · tam sıfırlama · resetTestDatabase). İzole koşu adı `chw-test-izole-<pid>_test` oldu. `.env*` içeriği okunmadı/basılmadı.
+- **Kanıt:** `tests/ops/test-db-kilidi.test.ts` K1–K7 **4 kırmızı → 7/7 yeşil** · sahte dev URL ile `scripts/test-db-kilidi.ts` çıkış 1, mesaj `'cryptohighway_sk' @ 127.0.0.1 … Test durduruldu` · `.env.test` ile çıkış 0 (`cryptohighway_sk_test @ 127.0.0.1`) · izole koşuda globalSetup satırı görünür · `db-hedefi` süiti yeşil.
+- **Ölçülemedi:** boşalmanın sebebi bu oturumda da ölçülemedi; kilit yalnız test/truncate/migrate yolunu kapatır, elle çalıştırılan `prisma migrate reset`i ya da başka bir süreci değil.
+
 ## 2026-09-27 · M1-C arcade uçları + h.34 başlangıç paketi (dal `sk-arcade`, worktree `../Server-arcade`; `sk`ye BİRLEŞMEDİ)
 
 **Yapıldı.** Sözleşme `IOS-m1c/DURUM.md` › C5d tablosu birebir; iş ayrı worktree'de (`../Server-arcade`, `node_modules` + `.env.test` sembolik bağ, kardeş worktree deseni). Önce kırmızı (arcade 4/4 · cüzdan 5/9) → yeşil. Bayraklar kapalı doğdu.

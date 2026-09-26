@@ -12,6 +12,10 @@ module.exports = {
   //    KAYBOLUR. Canlı karşılıkları `tests/kozmetik/` altında duruyor ve
   //    koşuyor; burada dışlanan şey bir yasa değil bir ARTIKTIR.
   testPathIgnorePatterns: ['/node_modules/', '/\\.yedek/', '/yedek/'],
+  /* TEST DB KİLİDİ (2026-09-27): hedef veritabanı adı `_test` ile bitmiyorsa koşu
+   * hiç başlamaz (tests/utils/test-db-kilidi.ts). DEV `cryptohighway_sk` 09-26 gecesi
+   * tohumsuz boşaldı; testler yalnız *_test üstünde koşar. */
+  globalSetup: '<rootDir>/tests/setup/test-db-kilidi.global.ts',
   setupFiles: ['<rootDir>/tests/setup/test-env.ts'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup/test-teardown.ts'],
   moduleFileExtensions: ['ts', 'js'],
