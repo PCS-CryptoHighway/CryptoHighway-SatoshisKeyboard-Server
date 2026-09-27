@@ -854,6 +854,65 @@ describe('D1 bellek kümeleri', () => {
     expect(res.violations.filter(x => x.surface === 'seasonPremium')).toEqual([]);
     expect(res.blockedPackKeys.has('gtest_s2__premium_pass')).toBe(false);
   }, 30000);
+  // ── C1.12 · YETİM PREMIUM PACK — pack→sezon yönü (2026-09-27) ──────────
+  //
+  // Kapı-doğrulama (2026-08-25) GEREK-1378 için "KAPISIZ KALAN DİLİM" diyordu:
+  // kalkanın sezon kuralları hep sezon→pack yönünde; anahtarı `__premium_pass`
+  // ile biten AKTİF bir paketi hiçbir sezon göstermiyorsa hiçbir kural yanmıyor,
+  // paket satılıyor, `grantSeasonPremiumByPackKey` yetim dalına düşüyordu
+  // (ödeme SONRASI borç defteri — `season-orphan-incident.test.ts`). Bu üçlü
+  // ödeme ÖNCESİ kapıyı çiviler: yetim paket YANLIŞ_SATIŞ + D1 kümesi (410).
+  it('🔴 C1.12: `__premium_pass` paketi AKTİF ama hiçbir sezon göstermiyor → YANLIŞ_SATIŞ + D1 kümesi', async () => {
+    await packSil(); await urunSil();
+    await paketYarat({ key: 'gtest_yetim__premium_pass', apple: 'com.test.gtest.yetim', active: true, urunAktif: true });
+
+    const res = await runStorefrontAudit();
+
+    const v = res.violations.find(
+      x => x.surface === 'packDefinition' && x.id === 'gtest_yetim__premium_pass' && x.kind === 'YANLIŞ_SATIŞ',
+    );
+    expect(v).toBeDefined();
+    // 🔴 ASIL ÇİVİ: görmek yetmez, ÖDEME ÖNCESİ kapatmak gerekir.
+    expect(res.blockedPackKeys.has('gtest_yetim__premium_pass')).toBe(true);
+    expect(res.blockedProductIds.has('com.test.gtest.yetim')).toBe(true);
+    __setStorefrontAuditForTest(res);
+    expect(isPackBlocked('gtest_yetim__premium_pass')).toBe(true);
+    expect(isProductBlocked('com.test.gtest.yetim')).toBe(true);
+  }, 30000);
+
+  it('C1.12: bir sezon paketi gösteriyorsa (statüsü ne olursa olsun) yetim DEĞİL — yanlış alarm yok', async () => {
+    await packSil(); await urunSil();
+    await paketYarat({ key: 'gtest_s2__premium_pass', apple: 'com.test.gtest.s2', active: true, urunAktif: true });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_s2', title: 'gtest_s2', status: 'SCHEDULED', active: false,
+        startsAt: new Date(Date.now() + 10 * GUN),
+        endsAt: new Date(Date.now() + 40 * GUN),
+        premiumPackKey: 'gtest_s2__premium_pass',
+      },
+    });
+
+    const res = await runStorefrontAudit();
+
+    expect(
+      res.violations.filter(
+        x => x.surface === 'packDefinition' && x.id === 'gtest_s2__premium_pass' && x.kind === 'YANLIŞ_SATIŞ',
+      ),
+    ).toEqual([]);
+  }, 30000);
+
+  it('C1.12: PASİF yetim paket kuralı tetiklemez — satışta değil (sorgu active:true)', async () => {
+    await packSil(); await urunSil();
+    await paketYarat({ key: 'gtest_yetim_pasif__premium_pass', apple: 'com.test.gtest.yetimpasif', active: false, urunAktif: true });
+
+    const res = await runStorefrontAudit();
+
+    expect(
+      res.violations.filter(x => x.surface === 'packDefinition' && x.id === 'gtest_yetim_pasif__premium_pass'),
+    ).toEqual([]);
+    expect(res.blockedPackKeys.has('gtest_yetim_pasif__premium_pass')).toBe(false);
+  }, 30000);
+
   // ── "SATIR VAR" ≠ "SATILABİLİR" (2026-08-19) ─────────────────────────────
   //
   // Kalkanın üç kuralı `productByAppleId.has(...)` ile soruyordu — yani

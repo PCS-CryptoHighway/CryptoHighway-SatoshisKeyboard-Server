@@ -22,6 +22,7 @@ import { settleDueConvergences } from '../features/orders/orders.service';
 import { processTmeRoll } from './tme-roll.job';
 import { processExpiredBarters } from './barter-expiry.job';
 import { processVendorRestock } from './vendor-restock.job';
+import { processBekleyenTeslimler } from './bekleyen-teslim.job';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -379,6 +380,21 @@ export const initializeJobs = () => {
   } else {
     logger.info('CoinGecko Proxy disabled because Binance WS is enabled.');
   }
+
+  // Bekleyen teslim — geçici doğrulama hatasında düşen satın almalar (KARAR 19b).
+  // 10 dakikada bir; işin kendi bekleme merdiveni (5 dk · 2^n, tavan 6 sa) var.
+  cron.schedule(
+    '*/10 * * * *',
+    olcumlu('purchase.pending', async () => {
+      try {
+        const r = await processBekleyenTeslimler();
+        if (r.bakilan > 0) logger.info('cron:purchase.pending.completed', r);
+      } catch (err) {
+        logger.error('cron:purchase.pending.failed', { error: err });
+      }
+    }),
+    { timezone: 'UTC' },
+  );
 
   // Refund grace period scan — günde bir, 03:15 UTC
   // 7 günden eski refund'larda kullanıcı hâlâ negatif bakiyedeyse suspend eder.

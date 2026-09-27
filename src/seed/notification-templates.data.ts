@@ -65,6 +65,17 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       { locale: 'en-US', title: 'Deployment executed', body: 'Your deployment for {{symbol}} has been executed for {{quantity}} units.' }
     ]
   },
+  // 2b. Satın alma teslimi bekliyor — DERSLER KARAR 19b (2026-09-27). Geçici
+  //     doğrulama hatasında ayrı hata yolu SESSİZ değildir: ilk kayıtta bir
+  //     kez gönderilir (`bekleyen-teslim.ts`). Sayı yok, vaat yok: "kaydın bizde".
+  {
+    key: 'purchase_delivery_pending',
+    deepLink: '/store',
+    variants: [
+      { locale: 'tr-TR', title: 'Satın alman bekliyor', body: 'Ödemen alındı ama mağaza doğrulaması şu an yapılamadı. Kaydın bizde; teslim kendiliğinden yeniden denenecek. Uygulamayı açman yeter.' },
+      { locale: 'en-US', title: 'Your purchase is pending', body: 'Your payment went through, but the store check could not be completed right now. We kept the record; delivery will be retried automatically — just open the app.' }
+    ]
+  },
   // 3. Mağaza (Store) İşlemleri
   {
     key: 'store_bid_accepted',

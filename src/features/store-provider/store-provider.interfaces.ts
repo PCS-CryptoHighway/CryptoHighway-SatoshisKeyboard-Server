@@ -16,6 +16,22 @@ export interface IValidationResult {
   isTest?: boolean;
   error?: string;
   /**
+   * 🔴 DOĞRULAMA SONUÇSUZ KALDI — İŞLEM GEÇERSİZ DEMEK DEĞİL (DERSLER KARAR 19b, 2026-09-27).
+   *
+   * `success:false` iki AYRI şeyi tek şekilde söylüyordu: "Apple bu işlemi
+   * tanımıyor / imza geçmedi" (KALICI hüküm — para yolu haklı olarak kapanır)
+   * ve "Apple'a ulaşılamadı / 5xx / 429 / bizim anahtar okunamadı" (GEÇİCİ —
+   * işlem hâlâ geçerli olabilir, yalnız SORULAMADI). İkisi de 400 dönüyordu,
+   * istemci ikisini de "doğrulama hatası" okuyordu ve ödenmiş teslimin hiçbir
+   * kaydı kalmıyordu (teşhis `wf_6217c4df-57c`: `generateJWT` try dışındaydı,
+   * ENOENT 500'e düşüyordu).
+   *
+   * `transient: true` ⇒ çağıran 400 DEĞİL 503 döner, `PurchaseIncident`e
+   * bekleyen teslim kaydı yazar ve sonra Apple'a yeniden sorar
+   * (`bekleyen-teslim.ts`). Alan yoksa ya da false ⇒ kalıcı hüküm.
+   */
+  transient?: boolean;
+  /**
    * 🔴 SATIN ALMANIN SAHİBİ — Apple'ın İMZALADIĞI kullanıcı bağı (G-2).
    *
    * İstemci StoreKit'te `appAccountToken`u satın alma anında kendi kullanıcı

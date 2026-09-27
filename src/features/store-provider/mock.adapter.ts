@@ -34,6 +34,11 @@ export const MOCK_TANINAN_DESENLER: readonly RegExp[] = [
   /^mismatch:/,
   /^redownload:[^:]+:[^:]+$/,
   /^mock/,
+  // KARAR 19b — "sağlayıcıya ulaşılamadı" simülasyonu: `transient:<kimlik>`
+  // → success:false + transient:true; transactionId `mock_tx:<kimlik>` ile
+  // AYNI kimliği taşır, yani sonra `tx:<kimlik>` ile gelen başarılı deneme
+  // gerçekte olduğu gibi aynı işlemdir (Apple'ın işlemi değişmez, erişimi değişir).
+  /^transient:/,
 ];
 
 export class MockStoreAdapter implements IStoreAdapter {
@@ -111,6 +116,20 @@ export class MockStoreAdapter implements IStoreAdapter {
         error:
           'Mock Error: receipt tanınan bir simülasyon desenine uymuyor. ' +
           'Mock sağlayıcı FAIL-CLOSED çalışır — bilinmeyen makbuz geçerli sayılmaz.',
+      };
+    }
+
+    const transientPrefix = 'transient:';
+    if (receiptToken.startsWith(transientPrefix)) {
+      const kimlik = receiptToken.slice(transientPrefix.length) || 'gecici';
+      logger.warn('MOCK ADAPTER: GEÇİCİ sağlayıcı hatası simülasyonu (doğrulama sonuçsuz).', { kimlik });
+      return {
+        success: false,
+        isValid: false,
+        transient: true,
+        transactionId: `mock_tx:${kimlik}`,
+        productId: productId || 'unknown',
+        error: 'Mock: sağlayıcıya ulaşılamadı (5xx/ağ) — işlem geçersiz DEĞİL, sorulamadı.',
       };
     }
 
