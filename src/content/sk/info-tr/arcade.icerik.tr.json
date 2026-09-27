@@ -1,7 +1,7 @@
 {
  "grup": "arcade",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "arcade.page": {
    "baslik": "Arcade",
@@ -80,7 +80,7 @@
   },
   "arcade.stocks": {
    "baslik": "Hisse turları",
-   "nedir": "Tasarım, henüz oyunda değil: apple, NVIDIA ve SpaceX turları yalnız ABD borsası açıkken koşar.",
+   "nedir": "Tasarım, henüz oyunda değil: Apple, NVIDIA ve SpaceX turları yalnız ABD borsası açıkken koşar.",
    "nasil": [
     "Hafta içi New York saatiyle 9:30–16:00: ABD yaz saatinde 13:30–20:00 UTC, kışın 14:30–21:00 UTC.",
     "Bir tur, yalnız kilidinden kapanışına borsa açıksa açılır.",
@@ -88,7 +88,7 @@
    ],
    "prototip": "Hisse turları henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
-    "gold ve hisse tokenlarının fiyatı gerçek varlıktan sapabilir."
+    "Altın (gold) ve hisse tokenlarının fiyatı gerçek varlıktan sapabilir."
    ]
   },
   "arcade.thin": {

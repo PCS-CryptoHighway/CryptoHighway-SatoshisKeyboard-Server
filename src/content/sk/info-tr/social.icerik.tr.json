@@ -1,7 +1,7 @@
 {
  "grup": "social",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "social.chat": {
    "baslik": "Fun sohbeti",
@@ -9,7 +9,7 @@
    "nasil": [
     "Mesajlar en çok 140 karakter, en sık 2 saniyede bir.",
     "🔥 🚀 😂 💀 👀 🫡 ile tepki ver; geri almak için tepkine yeniden dokun.",
-    "Satoshi’s Keyboard'un sahibi unvanını sohbette taşır.",
+    "Satoshi’s Keyboard'un koruyucusu unvanını sohbette taşır.",
     "Ranked'de sohbet yok."
    ],
    "prototip": "Oyun içi oyuncular canlı piyasadan, modüllerden ve senin işlemlerinden konuşur. Mesajların bu tarayıcıda kalır."
@@ -20,7 +20,7 @@
    "nasil": [
     "Bir satıra dokun: piyasa, yön, kaldıraç, giriş, ne kadar süredir açık ve PnL'i.",
     "Takip, oyuncuyu tablonun altına iğneler (en çok 20 oyuncu) ve yeni bir pozisyon açtığında AI sana söyler.",
-    "Kopyala, emir formunu onun piyasası ve yönüyle doldurur. Kaldıracını klavyen belirler; marjı sen seçer, tuşa sen basarsın.",
+    "Kopyala, emir formunu onun piyasası ve yönüyle doldurur. Kaldıracını klavyen belirler; teminatı sen seçer, tuşa sen basarsın.",
     "Ranked oyuncuları canlı pozisyonlarını gizleyebilir ve kopyalamayı kapatabilir."
    ],
    "prototip": "Oyun içi oyuncular bir pozisyonu en çok 12 dakika tutar; girişi onu ilk gördüğün anda sabitlenir.",

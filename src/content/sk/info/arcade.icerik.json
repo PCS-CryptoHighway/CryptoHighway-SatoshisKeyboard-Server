@@ -104,7 +104,7 @@
   "arcade.stocks": {
    "baslik": "Stock rounds",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: apple, NVIDIA and SpaceX rounds run only while the US exchange is open.",
+   "nedir": "Design, not in the game yet: Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.",
    "nasil": [
     "Weekdays 9:30 to 16:00 New York time: 13:30 to 20:00 UTC in US summer time, 14:30 to 21:00 UTC in winter.",
     "A round opens only if the exchange is open from its lock to its close.",

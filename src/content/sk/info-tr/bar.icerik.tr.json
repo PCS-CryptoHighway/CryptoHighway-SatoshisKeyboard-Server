@@ -1,7 +1,7 @@
 {
  "grup": "bar",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "bar.usd": {
    "baslik": "Sanal dolar",
@@ -30,7 +30,7 @@
    "baslik": "H2O · Su",
    "nedir": "Tasarım, henüz oyunda değil: klavyendeki AI’ı soğutan su, Solana’da sabit arzlı bir SPL token.",
    "nasil": [
-    "Ranked pillerine, parşömen ve kozmetik paketlerine, eşyaları NFT basmaya harcanır.",
+    "Ranked pillerine, Scroll ve kozmetik paketlerine, eşyaları NFT basmaya harcanır.",
     "Harcanan H2O yakılmaz: hazineye döner, yeniden satılır ya da Fun ödülü olarak ödenir. Ağ ücretleri ve NFT basım maliyeti şirkete gider.",
     "Fun modülü liderlik tablolarından, satın almalardan ve lansmanın Rewards Hub kampanyasından kazanılır."
    ],

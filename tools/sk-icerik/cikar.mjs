@@ -139,6 +139,9 @@ const KURALLAR = [
   R(/\bsim copy\b/, 'virtual copy'),
   R(/\bsim KEYS\b/, 'virtual KEYS'),
   R(/\bsim key\b/, 'virtual key'),
+  // Dilbilgisi (TR denetimi 2026-09-28): "a simulated" → "a in-game" oluyordu
+  // (manip.copies · launch.status). Süpürmenin kendi ürettiği hatayı süpürme düzeltir.
+  R(/\ba in-game\b/, 'an in-game'),
 ];
 
 export function supur(s) {

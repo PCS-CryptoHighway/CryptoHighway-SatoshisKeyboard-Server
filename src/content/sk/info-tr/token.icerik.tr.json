@@ -1,7 +1,7 @@
 {
  "grup": "token",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "token.card": {
    "baslik": "Token karnesi",

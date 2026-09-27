@@ -47,7 +47,7 @@
     "GRADUATED: filled its curve and trades on the pool. RUGGED: the creator sold the launch bag into the crowd; it overrides every other status.",
     "Holders count the accounts that bought and still hold."
    ],
-   "prototip": "Status comes from the token’s candles. Holders is a in-game count: most crowd buys add one, bigger crowd sales remove one.",
+   "prototip": "Status comes from the token’s candles. Holders is an in-game count: most crowd buys add one, bigger crowd sales remove one.",
    "urun": "Game server, off-chain; holders are real players’ accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"

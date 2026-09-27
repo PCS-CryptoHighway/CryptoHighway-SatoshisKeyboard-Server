@@ -1,30 +1,30 @@
 {
  "grup": "events",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "events.page": {
    "baslik": "Olay piyasaları",
    "nedir": "Jupiter Predict'in spor, ekonomi ve kripto olayları Arcade'in içinde.",
    "nasil": [
     "Sanal dolarla YES ya da NO al.",
-    "Fiyat ihtimalin kendisidir: 40¢'lik bir YES, olay gerçekleşirse 1 $ öder.",
+    "Fiyat ihtimalin kendisidir: 40¢'lik bir YES, olay gerçekleşirse $1 öder.",
     "Piyasa bir fiyatla değil, Jupiter'dan gelen gerçek sonuçla kapanır.",
     "Tasarımda bu, ilk yayından sonraki güncellemede geliyor."
    ],
    "prototip": "Kripto olayları kapanıştaki Binance fiyatıyla sonuçlanır; spor ve ekonomi olayları oyun içi olaylardır ve oyun içi sonuçla kapanır.",
    "dengeler": [
     "Tutan 5¢'lik bir YES, koyduğunun 20 katını öder.",
-    "Predict API'si ABD ve Güney Kore IP adreslerine kapalı."
+    "Prediction API'si ABD ve Güney Kore IP adreslerine kapalı."
    ]
   },
   "events.contract": {
    "baslik": "YES ve NO sözleşmeleri",
-   "nedir": "Tasarım, henüz oyunda değil: tarafı doğruysa 1 $ ödeyen, değilse hiçbir şey ödemeyen bir pay.",
+   "nedir": "Tasarım, henüz oyunda değil: tarafı doğruysa $1 ödeyen, değilse hiçbir şey ödemeyen bir pay.",
    "nasil": [
-    "YES fiyatı + NO fiyatı = 1 $.",
+    "YES fiyatı + NO fiyatı = $1.",
     "Pay = harcadığın ÷ fiyat.",
-    "Haklıysan kârın: pay × 1 $ − harcadığın."
+    "Haklıysan kârın: pay × $1 − harcadığın."
    ],
    "prototip": "Olay sözleşmeleri henüz oyunda değil; bu sayfa tasarımı anlatır."
   }

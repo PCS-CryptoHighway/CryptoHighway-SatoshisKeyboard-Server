@@ -1,7 +1,7 @@
 {
  "grup": "landing",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "landing.prototype": {
    "baslik": "Canlı veri · Sanal $",

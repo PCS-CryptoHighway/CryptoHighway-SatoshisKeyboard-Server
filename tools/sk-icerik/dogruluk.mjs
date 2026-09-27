@@ -73,8 +73,8 @@ export const DUZELTMELER = {
           'Moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
         ],
         sonra: [
-          'Design, not in the game yet: fun: 1 gold per 1x of leverage. Rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
-          'Design, not in the game yet: ranked: 1 gold + 1 H2O per 1x. The reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
+          'Design, not in the game yet: Fun costs 1 gold per 1x of leverage; rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
+          'Design, not in the game yet: Ranked costs 1 gold + 1 H2O per 1x; the reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
           'Design, not in the game yet: moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
         ],
       },
@@ -146,7 +146,7 @@ export const DUZELTMELER = {
     alanlar: {
       nedir: {
         once: 'Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
-        sonra: 'Design, not in the game yet: apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
+        sonra: 'Design, not in the game yet: Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
       },
       prototip: {
         once: 'New York time from the time zone database; exchange holidays aren’t modeled; the presenter can open the exchange.',
@@ -217,6 +217,18 @@ export const DUZELTMELER = {
       nedir: {
         once: 'One signature at the start of a session.',
         sonra: 'Design, not in the game yet: one signature at the start of a session.',
+      },
+      nasil: {
+        once: [
+          'Narrow scope and a time limit: trading only, 24 hours in this in-game.',
+          'No pop-ups while you play.',
+          'It signs every trade with its price and timestamp, so anyone can recompute the record.',
+        ],
+        sonra: [
+          'Narrow scope and a time limit: trading only, 24 hours (in-game value).',
+          'No pop-ups while you play.',
+          'It signs every trade with its price and timestamp, so anyone can recompute the record.',
+        ],
       },
       prototip: {
         once: 'An HMAC-SHA256 with an in-game secret stands in for the signature. The 24-hour limit is shown but not enforced.',

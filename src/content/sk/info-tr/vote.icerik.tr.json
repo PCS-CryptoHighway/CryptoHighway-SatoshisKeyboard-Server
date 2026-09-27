@@ -1,7 +1,7 @@
 {
  "grup": "vote",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "vote.page": {
    "baslik": "Oyuncu oylaması",

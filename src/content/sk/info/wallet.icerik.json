@@ -40,7 +40,7 @@
    "zincir": "off-chain",
    "nedir": "Design, not in the game yet: one signature at the start of a session.",
    "nasil": [
-    "Narrow scope and a time limit: trading only, 24 hours in this in-game.",
+    "Narrow scope and a time limit: trading only, 24 hours (in-game value).",
     "No pop-ups while you play.",
     "It signs every trade with its price and timestamp, so anyone can recompute the record."
    ],

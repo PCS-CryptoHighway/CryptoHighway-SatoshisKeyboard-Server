@@ -1,7 +1,7 @@
 {
  "grup": "wallet",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "wallet.connect": {
    "baslik": "Hesabını bağla",
@@ -32,7 +32,7 @@
    "baslik": "Seans anahtarı",
    "nedir": "Tasarım, henüz oyunda değil: seansın başında tek imza.",
    "nasil": [
-    "Dar kapsam ve süre sınırı: yalnız işlem, bu oyun içinde 24 saat.",
+    "Dar kapsam ve süre sınırı: yalnız işlem, 24 saat (oyun içi değer).",
     "Oynarken açılır pencere yok.",
     "Her işlemi fiyatı ve zaman damgasıyla imzalar; böylece kaydı herkes yeniden hesaplayabilir."
    ],
@@ -61,7 +61,7 @@
    "baslik": "Cüzdanın",
    "nedir": "Adresinin zincirde tuttukları ve ona dokunan her işlem.",
    "nasil": [
-    "Zincirde: KEYS, H2O ve NFT'ler: Paragon dönüşümünden sonra klavyeler, Master'lar ve su blokları, artı çevirdiğin her eşya (kozmetikler, rozetler, çerçeveler, profil resimleri, Scroll'lar, sezon NFT'leri, LFA eşyaları).",
+    "Zincirde: KEYS, H2O ve NFT'ler: Paragon dönüşümünden sonra klavyeler, Master'lar ve su blokları, artı çevirdiğin her eşya (kozmetikler, rozetler, çerçeveler, profil resimleri, scroll'lar, sezon NFT'leri, LFA eşyaları).",
     "gold ve sanal dolar oyun sunucusundaki oyun bakiyeleridir, cüzdanda değil.",
     "Günlük kesimin ödülleri saniyeler içinde buraya düşer."
    ],
@@ -130,7 +130,7 @@
     "NFT basımları ve çevirmeler mal oldukları H2O'yu gösterir.",
     "Onay süresi, işlemin düşmesinin ne kadar sürdüğüdür."
    ],
-   "prototip": "Oyun içi imzalar ve 0,4 ile 2 sn arası onay süreleri. Yalnız kesim ödülleri ve eşya basımları listelenir; Scroll çevirmeleri, Ranked pilleri ve hediye H2O listelenmez."
+   "prototip": "Oyun içi imzalar ve 0,4 ile 2 sn arası onay süreleri. Yalnız kesim ödülleri ve eşya basımları listelenir; scroll çevirmeleri, Ranked pilleri ve hediye H2O listelenmez."
   }
  }
 }

@@ -1,7 +1,7 @@
 {
  "grup": "boards",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "boards.periods": {
    "baslik": "Günlük, haftalık, aylık, tüm zamanlar",
@@ -10,7 +10,7 @@
     "Günlük her gün kesimde sıfırlanır.",
     "Haftalık ve aylık, dönem bitene kadar birikir.",
     "Tüm zamanlar hiç sıfırlanmaz: kalıcı itibar.",
-    "Haftalık, aylık ve sezon KEYS'i şerit başına günlük 625'in ÜSTÜNE gelir, içinden değil."
+    "Haftalık, aylık ve sezon KEYS'i şerit başına günlük 625'in üstüne gelir, içinden değil."
    ],
    "prototip": "Yalnız işlem PnL ortalaması ve hesap %'sinde haftalık, aylık ve tüm zamanlar sekmesi var. Şerit başına haftalık 1.250 ve aylık 2.500 KEYS oyun içi değerlerdir ve planlı kesimlerde ödenir (Pazartesi 00:00 UTC ve ayın 1'i); tüm zamanlar hiçbir şey ödemez."
   },

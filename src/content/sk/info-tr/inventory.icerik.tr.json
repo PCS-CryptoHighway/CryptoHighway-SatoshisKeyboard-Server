@@ -1,7 +1,7 @@
 {
  "grup": "inventory",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "inventory.serial": {
    "baslik": "Sezon ve seri numarası",
@@ -16,7 +16,7 @@
    "baslik": "Eşya geçmişi",
    "nedir": "Kazanılan sezonlar, en iyi sıra ve toplam pozisyon, eşya satıldığında yeni sahibine geçer.",
    "nasil": [
-    "StatTrak dersi: prim, sayacın büyük bir sayı göstermesinden değil, VAR OLMASINDAN gelir.",
+    "StatTrak dersi: prim, sayacın büyük bir sayı göstermesinden değil, var olmasından gelir.",
     "Şişirilebilen istatistikler fiyatı zar zor oynatır; “Sezon 3'ü kazandı” gibi yığılamayan, doğrulanabilir başarılar oynatır.",
     "Kayıt o başarıları öne koyar."
    ],
@@ -39,7 +39,7 @@
     "Kozmetikler, rozetler, çerçeveler, profil resimleri, scroll'lar, sezon NFT'leri ve LFA eşyaları istediğin zaman, H2O ödeyerek çevrilir.",
     "Standard ve çevrilmemiş eşyalar cüzdanında görünmez, bir piyasada satılamaz ve teminat olamaz."
    ],
-   "prototip": "H2O bedeli: canlı SOL fiyatından 0,003 SOL, oyun içi 0,10 $'lık H2O fiyatıyla çevrilir, üstüne %5 eklenir ve 0,1 H2O'ya yukarı yuvarlanır. Mint adresi yerelde üretilir.",
+   "prototip": "H2O bedeli: canlı SOL fiyatından 0,003 SOL, oyun içi $0,10'lık H2O fiyatıyla çevrilir, üstüne %5 eklenir ve 0,1 H2O'ya yukarı yuvarlanır. Mint adresi yerelde üretilir.",
    "dengeler": [
     "Ucuz bir rozeti çevirmek, göründüğü değerden pahalıya gelebilir."
    ]
@@ -49,7 +49,7 @@
    "nedir": "Sistem istediğin kadar yuvayı destekler; yalnız dolu olanlar gösterilir.",
    "nasil": [
     "Kilitli, boş bir yuva eksik bir şey gibi okunur; o yüzden çizilmez.",
-    "Waterblock ilk ekipman parçasıdır ve ilk içerik güncellemesiyle gelir."
+    "Su bloğu ilk ekipman parçasıdır ve ilk içerik güncellemesiyle gelir."
    ],
    "prototip": "Klavyeler ve Master gösterilir; boş hiçbir şey çizilmez."
   },
@@ -61,7 +61,7 @@
     "Sezon şampiyonu bir sonraki sezon için bir kozmetik tasarlar; kozmetik onun adını taşır.",
     "Kozmetikler rekabet gücü vermez."
    ],
-   "prototip": "Dört nadirlikte 20 paket kozmetiği (Common, Rare, Epic, Relic) ve 6 Günlük Seri kozmetiği. Burada paketlerden, hediye paketten, Günlük Seri kilometre taşlarından, Merge Fall'dan ve battle royale derecelerinden gelirler; tablo kesimleri henüz kozmetik vermiyor."
+   "prototip": "Dört nadirlikte 20 paket kozmetiği (yaygın, nadir, epik, kalıntı) ve 6 Günlük Seri kozmetiği. Burada paketlerden, hediye paketten, Günlük Seri kilometre taşlarından, Merge Fall'dan ve battle royale derecelerinden gelirler; tablo kesimleri henüz kozmetik vermiyor."
   }
  }
 }

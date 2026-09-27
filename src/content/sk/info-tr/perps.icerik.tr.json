@@ -1,13 +1,13 @@
 {
  "grup": "perps",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "perps.flow": {
    "baslik": "Jupiter Perps akışı",
    "nedir": "Jupiter Perps'te açılan büyük pozisyonlar ve likidasyonlar, grafiğin yanında canlı.",
    "nasil": [
-    "SOL, ETH ve BTC'de 100.000 $ ve üzeri açılışlar; yön, 250x'e kadar kaldıraç ve büyüklükle birlikte.",
+    "SOL, ETH ve BTC'de $100.000 ve üzeri açılışlar; yön, 250x'e kadar kaldıraç ve büyüklükle birlikte.",
     "Fiyat likidasyon fiyatını geçince pozisyon likide edilir: long için giriş × (1 − (1 ÷ kaldıraç − %0,2)), short için giriş × (1 + (1 ÷ kaldıraç − %0,2)).",
     "Başlık, son 10 dakikada her iki tarafta likide edilen büyüklüğü toplar.",
     "Akışı herkes aynı görür; bu yüzden bir bilgidir, bir üstünlük değil."

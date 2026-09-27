@@ -1,15 +1,15 @@
 {
  "grup": "craft",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "craft.mode": {
    "baslik": "Fun ya da Ranked",
    "nedir": "Aynı oynanış, iki mod. Fark maliyet, ödül ve izleyicidir.",
    "nasil": [
-    "Tasarım, henüz oyunda değil: fun: 1x kaldıraç başına 1 gold. Ödüller H2O, gold ve kozmetik NFT'ler, asla KEYS değil. Açık, sosyal, eğlenceli.",
-    "Tasarım, henüz oyunda değil: ranked: 1x başına 1 gold + 1 H2O. Ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
-    "Tasarım, henüz oyunda değil: ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
+    "Tasarım, henüz oyunda değil: Fun 1x kaldıraç başına 1 gold ister; ödüller H2O, gold ve kozmetik NFT'ler, asla KEYS değil. Açık, sosyal, eğlenceli.",
+    "Tasarım, henüz oyunda değil: Ranked 1x başına 1 gold + 1 H2O ister; ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
+    "Tasarım, henüz oyunda değil: Ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
    ],
    "prototip": "Bugün FUN | RANKED pili rayı değiştirir; piller, ödüller ve Ranked’in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
   },

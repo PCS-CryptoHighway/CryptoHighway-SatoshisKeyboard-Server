@@ -1,7 +1,7 @@
 {
  "grup": "agent",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "agent.panel": {
    "baslik": "SK·AI",

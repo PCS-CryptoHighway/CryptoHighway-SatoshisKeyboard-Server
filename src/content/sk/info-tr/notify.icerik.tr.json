@@ -1,7 +1,7 @@
 {
  "grup": "notify",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "notify.page": {
    "baslik": "Bildirimler",

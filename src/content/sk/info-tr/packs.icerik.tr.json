@@ -1,7 +1,7 @@
 {
  "grup": "packs",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "packs.odds": {
    "baslik": "Açık ihtimaller",
@@ -18,7 +18,7 @@
    "nedir": "Paketten çıkan bir eşya, paket fiyatının %85'ine oyuna geri satılabilir.",
    "nasil": [
     "Yalnız açılış anında: eşyayı tuttuğun an teklif kalkar.",
-    "Yalnız paket eşyaları için. Drop'lar paraya çevrilemez.",
+    "Yalnız paket eşyaları için. Düşüşler paraya çevrilemez.",
     "Böylece kötü şans en çok paket fiyatının %15'ine mal olur."
    ],
    "prototip": "Oyun içi bakiyeler.",

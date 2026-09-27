@@ -1,7 +1,7 @@
 {
  "grup": "lfa",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "lfa.page": {
    "baslik": "Laser Focus Again",
@@ -74,7 +74,7 @@
    "baslik": "Odak seansı",
    "nedir": "Tasarım, henüz oyunda değil: tek bir coin'e kilitli süreli seans.",
    "nasil": [
-    "Bir coin ve 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 pay alır.",
+    "Bir coin ve 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 ayırır.",
     "Tek pil besler: klavyenin kaldıracının 1x'i başına 1 gold, H2O yok.",
     "Her emir bütün seans bakiyesini kendi kaldıracınla kullanır, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Her kârlı kapanış 250 × kombo çarpanı puan verir ve odak kombosunu kurar; bir Steady Scope küçüğünü karşılamazsa kayıp onu kırar.",

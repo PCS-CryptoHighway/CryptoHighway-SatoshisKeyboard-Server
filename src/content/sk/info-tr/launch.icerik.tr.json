@@ -1,7 +1,7 @@
 {
  "grup": "launch",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "launch.page": {
    "baslik": "Sanal token lansmanı",

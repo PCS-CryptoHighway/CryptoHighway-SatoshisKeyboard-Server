@@ -1,7 +1,7 @@
 {
  "grup": "trial",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "trial.path": {
    "baslik": "İlk adımların",
@@ -12,7 +12,7 @@
     "30. dakikada deneme klavyeleri köze dönüşür ve forge'a akar.",
     "Liste onlarla gitmez: seri ve görevler sayfasında ilk adımların olarak kalır, ilerledikçe işaretlenir; bir saat sonra da dönsen bir ay sonra da.",
     "AI'a \"guide\" ya da \"what next\" diye sor; sıradaki adımı söyler ve o ekranı açar.",
-    "Üç deneme klavyesi satırı bir TRY 5 MIN tuşu taşır: her biri günde bir kez beş dakikalığına geri gelir. Kazandığı gerçekten senindir; bataryalar yine gold'a mal olur ve Ranked ona kapalı kalır."
+    "Üç deneme klavyesi satırı bir TRY 5 MIN tuşu taşır: her biri günde bir kez beş dakikalığına geri gelir. Kazandığı gerçekten senindir; piller yine gold'a mal olur ve Ranked ona kapalı kalır."
    ],
    "prototip": "Oyun saatiyle çalışır; sunum paneli 0:00 ile 29:30 arasındaki 15 sabit ana atlar ve 1 dakika, 10 dakika ya da bir saat ileri sarar.",
    "dengeler": [
