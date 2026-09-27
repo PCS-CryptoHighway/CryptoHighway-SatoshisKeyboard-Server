@@ -513,6 +513,58 @@ export const DUZELTMELER = {
     },
   },
 
+  // ── M1-D S1-c (2026-09-27): terminal sunucuda KURULDU → metin koda uyar ──
+  'terminal.feed': {
+    kod: 'binance.service.ts (trade akışı, 500 ms flush, kopunca 5 s sonra yeniden bağlanır) · terminal.fiyat.ts + terminal.gozcu.ts (TAZE_MS 5 s: OFFLINE’da tetik yok, açılış/kapanış 409 PRICE_OFFLINE; geri gelince o anki tik) · not §4.5 (istemci 5 s tek sayı, CONNECTING ≤ 8 s; IN-GAME fiyat YOK)',
+    alanlar: {
+      baslik: { once: 'LIVE and IN-GAME prices', sonra: 'LIVE and OFFLINE prices' },
+      nasil: {
+        once: [
+          'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
+          'A quiet market is topped up from Binance’s REST price every 5 seconds.',
+          'OFFLINE: with no price within 8 seconds, or 15 seconds of silence, the badge shows OFFLINE. Nothing is invented; live data is retried every 10 seconds.',
+          'While IN-GAME shows, positions, triggers and Arcade rounds run on the in-game price.',
+        ],
+        sonra: [
+          'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
+          'The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.',
+          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects every 5 seconds.',
+          'While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment’s price; the gap isn’t replayed.',
+        ],
+      },
+      prototip: {
+        once: 'stream.binance.com, then data-stream.binance.vision, then OFFLINE; after both streams fail it retries in 10 seconds. SpaceX, KEYS and H2O are always in-game prices: no Jupiter calls are made.',
+        sonra: 'Binance’s live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.',
+      },
+    },
+  },
+
+  'terminal.costs': {
+    kod: 'sk.config.ts (SK_UCRET_BPS = 10, MARKETS: impact · slippage · borrow) · perps.rules.ts closePosition (likidasyonda payout 0, costs.close görünür; KARAR 3 dipnotu, LKQGRXRH)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Open fee 0.06% of size; close fee 0.06% of the position’s value at close (in-game).',
+          'Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.',
+          'Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).',
+          'Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).',
+          'What sinks new traders isn’t guessing direction; it’s the costs they never see.',
+        ],
+        sonra: [
+          'Open fee 0.1% of size; close fee 0.1% of the position’s value at close. On liquidation the close fee comes out of the lost collateral.',
+          'Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.',
+          'Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).',
+          'Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).',
+          'What sinks new traders isn’t guessing direction; it’s the costs they never see.',
+        ],
+      },
+      prototip: {
+        once: 'In-game parameters shaped like Jupiter Perps.',
+        sonra: 'The open and close fee is 0.1%, the game’s own fee. Price impact, slippage and borrow are in-game parameters shaped like Jupiter Perps.',
+      },
+    },
+  },
+
   'arcade.round': {
     kod: 'arcade uçları YOK (DURUM.md C5d sözleşmesi; SKArcadeServisi.acik == false)',
     alanlar: {
