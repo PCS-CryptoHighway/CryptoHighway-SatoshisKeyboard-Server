@@ -7,7 +7,11 @@
  * (+ `core/format.ts`ten yalnız `KEY_PER_KEYS`; biçimlendirme yardımcıları
  *  arayüz metnidir ve TAŞINMADI.)
  *
- * ⚠ SAYILAR DEĞİŞTİRİLMEDİ. `DEMO` bloğu prototipin demo değerleridir ve
+ * ⚠ SAYILAR DEĞİŞTİRİLMEDİ — TEK İSTİSNA: `MARKETS` açılış/kapanış ücreti
+ *   6 → 10 bps (M1-D S1-a, 2026-09-27; DERSLER KARAR 3 + plan §0.4 h.30,
+ *   kaynak izi `UCGHJ635`). Tablonun geri kalanı prototipin değeridir.
+ *
+ *   `DEMO` bloğu prototipin demo değerleridir ve
  *   ADIYLA demo'dur: 2.0'ın ürün eğrisi ayrı bir karardır (M2). Buradaki
  *   hiçbir sayı "yeni ekonomi" diye okunmamalı.
  *
@@ -84,8 +88,8 @@ export type Market = {
   id: MarketId
   symbol: string
   name: string
-  // Demo cost parameters shaped like Jupiter Perps: open and close fee, price impact, hourly borrow,
-  // plus a swap-style slippage estimate.
+  // Cost parameters shaped like Jupiter Perps: open and close fee (the game's rule, 10 bps),
+  // price impact, hourly borrow, plus a swap-style slippage estimate.
   openFeeBps: number
   closeFeeBps: number
   impactUsdPerBps: number
@@ -93,11 +97,23 @@ export type Market = {
   slippageBps: number
 }
 
+/**
+ * DERSLER KARAR 3 + plan §0.4 h.30 (tek kural seti): her dolumda dolum
+ * tutarının %0,1'i — giriş ve çıkış ayrı ayrı. Prototip Jupiter Perps'in
+ * 6 bps'ini taşıyordu (`UCTTGB56`, gerçek dünya değeri doğru); oyunun kuralı
+ * 10 bps'tir (`UCGHJ635`). Strike, terminal ve Classic aynı sayıyı okur.
+ */
+export const SK_UCRET_BPS = 10
+
+// Kaynak izi (değerler prototipten, M1-D'de değişmedi):
+//   impactUsdPerBps  `UC7ST2CV` (DOGRULANAMADI) · JUP satırı `UC280WX8`
+//   borrowPctPerHour `FNZ6PKMD` yapı DOGRULANDI · `FNJD63KB` oranlar DOGRULANAMADI
+//   slippageBps      `UCNYBEXR` (DOGRULANAMADI)
 export const MARKETS: readonly Market[] = [
-  { id: 'BTC', symbol: 'BTCUSDT', name: 'Bitcoin', openFeeBps: 6, closeFeeBps: 6, impactUsdPerBps: 2_500_000, borrowPctPerHour: 0.0012, slippageBps: 1 },
-  { id: 'ETH', symbol: 'ETHUSDT', name: 'Ethereum', openFeeBps: 6, closeFeeBps: 6, impactUsdPerBps: 1_500_000, borrowPctPerHour: 0.0014, slippageBps: 1 },
-  { id: 'SOL', symbol: 'SOLUSDT', name: 'Solana', openFeeBps: 6, closeFeeBps: 6, impactUsdPerBps: 1_000_000, borrowPctPerHour: 0.0018, slippageBps: 2 },
-  { id: 'JUP', symbol: 'JUPUSDT', name: 'Jupiter', openFeeBps: 6, closeFeeBps: 6, impactUsdPerBps: 150_000, borrowPctPerHour: 0.003, slippageBps: 6 },
+  { id: 'BTC', symbol: 'BTCUSDT', name: 'Bitcoin', openFeeBps: SK_UCRET_BPS, closeFeeBps: SK_UCRET_BPS, impactUsdPerBps: 2_500_000, borrowPctPerHour: 0.0012, slippageBps: 1 },
+  { id: 'ETH', symbol: 'ETHUSDT', name: 'Ethereum', openFeeBps: SK_UCRET_BPS, closeFeeBps: SK_UCRET_BPS, impactUsdPerBps: 1_500_000, borrowPctPerHour: 0.0014, slippageBps: 1 },
+  { id: 'SOL', symbol: 'SOLUSDT', name: 'Solana', openFeeBps: SK_UCRET_BPS, closeFeeBps: SK_UCRET_BPS, impactUsdPerBps: 1_000_000, borrowPctPerHour: 0.0018, slippageBps: 2 },
+  { id: 'JUP', symbol: 'JUPUSDT', name: 'Jupiter', openFeeBps: SK_UCRET_BPS, closeFeeBps: SK_UCRET_BPS, impactUsdPerBps: 150_000, borrowPctPerHour: 0.003, slippageBps: 6 },
 ]
 
 export const MARKET_BY_ID = Object.fromEntries(MARKETS.map((m) => [m.id, m])) as Record<MarketId, Market>

@@ -1,0 +1,178 @@
+/**
+ * `ActiveMission` satırı ↔ `perps.rules` › `Position` — PositionRules adapter
+ * (M1-D S1-a, 2026-09-27; `M1D-MIMARI-NOTU.md` §3.1–3.3)
+ *
+ * h.30 tek defter: SK terminali YENİ tablo açmaz, 1.3'ün `ActiveMission`
+ * satırlarını büyütür. Satırın hangi kural setiyle yaşadığını `rulesVersion`
+ * söyler (`CH_13` = 1.3 formülü, `SK_1` = tek kural seti). Bu dosya YALNIZ
+ * SK_1 satırını kurala çevirir; CH_13 satırı buraya girerse hata (iki formül
+ * aynı satırda buluşmaz).
+ *
+ * Sütun eşlemesi (SK_1):
+ *   side            long ↔ REINFORCE · short ↔ ATTACK (şema yorumu)
+ *   energyP1x       size ×100          baseEnergy   margin ×100
+ *   deploymentIndex giriş fiyatı       collateralP1x teminat ×100
+ *   costOpenP1x · costImpactP1x · costSlipEntryP1x  açılış maliyetleri ×100
+ *   feeSnapshot     açılışta dondurulan pazar parametreleri
+ *   powerMultiplier kaldıracın TAMSAYI izdüşümü (1.3 istemcisi okur);
+ *                   gerçek kaldıraç `size / margin` (tek ondalık, `leverageOf`)
+ *   qty · deploymentIndex  ikisi de Dec(36,6): MUTLAK 6 ondalık. Kural
+ *                   `qty = size / entryPrice` ister; hangisi büyükse onun
+ *                   GÖRELİ hatası küçüktür ⇒ büyük olan okunur, öbürü
+ *                   `size`tan türer (JUP 0,33 $'da fiyat 1,5e-6 göreli hata
+ *                   taşırdı, 30.000 adetlik qty 1,7e-11 taşır)
+ *   markAtOpen      sütun yok; `entryPrice / (1 ± slip)`ten türer
+ *   fee (Int)       KULLANILMAZ, 0 kalır
+ *
+ * ⚠ SAF: `prisma`/`express` ithal etmez (tipler yapısal). Saat dışarıdan.
+ */
+import type { Market, MarketId } from '../sk-cekirdek/sk.config'
+import type { Mode } from '../sk-klavye/keyboard.rules'
+import type { Position, Side } from '../sk-piyasa/perps.rules'
+import { pozisyonP1x, sayi } from './p1x'
+
+export type KuralSurumu = 'CH_13' | 'SK_1'
+export type SkMod = 'FUN' | 'RANKED'
+export type DbYon = 'ATTACK' | 'REINFORCE'
+
+/** Açılışta dondurulan pazar parametreleri (kural değişse pozisyon değişmez). */
+export type UcretAnlik = {
+  openFeeBps: number
+  closeFeeBps: number
+  borrowPctPerHour: number
+  slippageBps: number
+  impactUsdPerBps: number
+}
+
+type Ondalik = { toString(): string } | number | string
+
+/** Adapter'ın okuduğu `ActiveMission` alanları (yapısal; Prisma satırı uyar). */
+export type TerminalSatiri = {
+  id: string
+  symbol: string
+  side: DbYon
+  rulesVersion: KuralSurumu
+  skMode: SkMod | null
+  keyboardRef: string | null
+  deploymentIndex: Ondalik
+  qty: Ondalik | null
+  energyP1x: Ondalik
+  baseEnergy: Ondalik
+  collateralP1x: Ondalik | null
+  costOpenP1x: Ondalik | null
+  costImpactP1x: Ondalik | null
+  costSlipEntryP1x: Ondalik | null
+  takeProfit: Ondalik | null
+  stopLoss: Ondalik | null
+  trailPct: Ondalik | null
+  trailAnchor: Ondalik | null
+  feeSnapshot: unknown
+  openedAt: Date
+}
+
+export const yondenDb = (side: Side): DbYon => (side === 'long' ? 'REINFORCE' : 'ATTACK')
+export const dbdenYon = (side: DbYon): Side => (side === 'REINFORCE' ? 'long' : 'short')
+
+/** Fun = prototipin Play'i (kaldıraç × 1 gold) · Ranked = Craft (+ H2O). */
+export const moddanSk = (mode: Mode): SkMod => (mode === 'craft' ? 'RANKED' : 'FUN')
+export const skdenMod = (m: SkMod | null): Mode => (m === 'RANKED' ? 'craft' : 'play')
+
+export function ucretAnligi(m: Market): UcretAnlik {
+  return {
+    openFeeBps: m.openFeeBps,
+    closeFeeBps: m.closeFeeBps,
+    borrowPctPerHour: m.borrowPctPerHour,
+    slippageBps: m.slippageBps,
+    impactUsdPerBps: m.impactUsdPerBps,
+  }
+}
+
+function anlikOku(x: unknown): UcretAnlik {
+  const o = (x ?? {}) as Record<string, unknown>
+  const al = (k: keyof UcretAnlik): number => {
+    const v = o[k]
+    if (typeof v !== 'number' || !Number.isFinite(v)) throw new Error(`feeSnapshot.${k} missing`)
+    return v
+  }
+  return {
+    openFeeBps: al('openFeeBps'),
+    closeFeeBps: al('closeFeeBps'),
+    borrowPctPerHour: al('borrowPctPerHour'),
+    slippageBps: al('slippageBps'),
+    impactUsdPerBps: al('impactUsdPerBps'),
+  }
+}
+
+function zorunlu(x: Ondalik | null, ad: string): number {
+  const n = sayi(x)
+  if (n == null) throw new Error(`ActiveMission.${ad} missing on SK_1 row`)
+  return n
+}
+
+/** SK_1 satırı → kuralın `Position`ı. */
+export function satirdanPozisyon(r: TerminalSatiri): Position {
+  if (r.rulesVersion !== 'SK_1') throw new Error(`rulesVersion ${r.rulesVersion} is not SK_1`)
+  const f = anlikOku(r.feeSnapshot)
+  const side = dbdenYon(r.side)
+  const size = zorunlu(r.energyP1x, 'energyP1x') / 100
+  const margin = zorunlu(r.baseEnergy, 'baseEnergy') / 100
+  const fiyat = zorunlu(r.deploymentIndex, 'deploymentIndex')
+  const adet = zorunlu(r.qty, 'qty')
+  const entryPrice = fiyat >= adet ? fiyat : size / adet
+  const slip = f.slippageBps / 10_000
+  return {
+    id: r.id,
+    marketId: r.symbol as MarketId,
+    side,
+    leverage: Math.round((size / margin) * 10) / 10,
+    margin,
+    collateral: zorunlu(r.collateralP1x, 'collateralP1x') / 100,
+    size,
+    qty: size / entryPrice,
+    entryPrice,
+    markAtOpen: entryPrice / (1 + (side === 'long' ? 1 : -1) * slip),
+    openedAt: r.openedAt.getTime(),
+    keyboardId: r.keyboardRef ?? '',
+    mode: skdenMod(r.skMode),
+    waived: false,
+    openFee: zorunlu(r.costOpenP1x, 'costOpenP1x') / 100,
+    impactFee: zorunlu(r.costImpactP1x, 'costImpactP1x') / 100,
+    entrySlippageUsd: zorunlu(r.costSlipEntryP1x, 'costSlipEntryP1x') / 100,
+    closeFeeBps: f.closeFeeBps,
+    borrowPctPerHour: f.borrowPctPerHour,
+    slippageBps: f.slippageBps,
+    tp: sayi(r.takeProfit),
+    sl: sayi(r.stopLoss),
+    trailPct: sayi(r.trailPct),
+    trailAnchor: sayi(r.trailAnchor) ?? entryPrice,
+  }
+}
+
+/** Açılış satırının SK_1 alanları (kimlik, kullanıcı, kaynak çağıranın). */
+export function pozisyondanSatir(p: Position, market: Market, clientKey: string) {
+  if (p.waived) throw new Error('SK_1 has no waived positions')
+  return {
+    symbol: p.marketId,
+    side: yondenDb(p.side),
+    rulesVersion: 'SK_1' as const,
+    skMode: moddanSk(p.mode),
+    keyboardRef: p.keyboardId || null,
+    powerMultiplier: Math.max(1, Math.round(p.leverage)),
+    fee: 0,
+    deploymentIndex: p.entryPrice.toFixed(6),
+    energyP1x: pozisyonP1x(p.size),
+    baseEnergy: pozisyonP1x(p.margin),
+    collateralP1x: pozisyonP1x(p.collateral),
+    qty: p.qty.toFixed(6),
+    costOpenP1x: pozisyonP1x(p.openFee),
+    costImpactP1x: pozisyonP1x(p.impactFee),
+    costSlipEntryP1x: pozisyonP1x(p.entrySlippageUsd),
+    takeProfit: p.tp == null ? null : p.tp.toFixed(6),
+    stopLoss: p.sl == null ? null : p.sl.toFixed(6),
+    trailPct: p.trailPct == null ? null : p.trailPct.toFixed(6),
+    trailAnchor: p.trailPct == null ? null : p.trailAnchor.toFixed(6),
+    feeSnapshot: ucretAnligi(market),
+    openedAt: new Date(p.openedAt),
+    clientKey,
+  }
+}

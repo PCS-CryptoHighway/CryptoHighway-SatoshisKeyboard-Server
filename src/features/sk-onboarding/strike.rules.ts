@@ -16,28 +16,24 @@
  *     yiyorsa oyuncu bunu ilk dakikada YAŞAR. Öğretmenin yolu ayarı değil
  *     geri bildirimi derinleştirmek ⇒ sonuç brüt → ücret → net + başa baş
  *     hareketi + piyasanın gerçek hareketiyle döner (`sonucDokumu`).
- * ⚠ `MARKETS` (sk.config) hâlâ prototipin Jupiter Perps ücretini (6 bps)
- *   taşır; genel piyasa tablosunun h.30'a geçişi M1-D'nin mimari notudur
- *   (`UCGHJ635`). Strike o güne dek kendi pazarını KARAR 3'le kurar
- *   (`STRIKE_PAZARI`); M1-D tabloyu değiştirdiğinde bu satır tabloya döner.
+ * Ücret tablosu (`sk.config` › `MARKETS`) M1-D S1-a'da (2026-09-27) KARAR 3'e
+ *   geçti (`UCGHJ635`); strike'ın ayrı pazarı kalktı, `STRIKE_PAZARI` artık
+ *   tablonun BTC satırıdır. `SK_UCRET_BPS` tablonun yanında yaşar, buradan
+ *   yeniden ihraç edilir (ithal yolları kırılmasın).
  *
  * ⚠ SAF KURAL DOSYASI: `prisma`/`express` yok, saat dışarıdan
  *   (`tools/nobet/sk_saf_kural_guard.py`).
  */
 
-import { DEMO, MARKET_BY_ID, type Market } from '../sk-cekirdek/sk.config'
+import { DEMO, MARKET_BY_ID, SK_UCRET_BPS, type Market } from '../sk-cekirdek/sk.config'
 import { leverageOf } from '../sk-klavye/keyboard.rules'
 import { closePosition, markPosition, openPosition, type CloseReason, type ClosedTrade, type Position, type Side } from '../sk-piyasa/perps.rules'
 
-/** DERSLER KARAR 3: her dolumda dolum tutarının %0,1'i. */
-export const SK_UCRET_BPS = 10
+/** DERSLER KARAR 3: her dolumda dolum tutarının %0,1'i (tablo: `sk.config`). */
+export { SK_UCRET_BPS }
 
-/** Strike'ın pazarı: canlı BTC, KARAR 3 ücretiyle (kayma, etki, borç tablodan). */
-export const STRIKE_PAZARI: Market = {
-  ...MARKET_BY_ID[DEMO.firstStrike.market as 'BTC'],
-  openFeeBps: SK_UCRET_BPS,
-  closeFeeBps: SK_UCRET_BPS,
-}
+/** Strike'ın pazarı: canlı BTC, tablonun kendi satırı (ücret KARAR 3). */
+export const STRIKE_PAZARI: Market = MARKET_BY_ID[DEMO.firstStrike.market as 'BTC']
 
 export const STRIKE_MARJ = DEMO.firstStrike.margin
 export const STRIKE_SURE_MS = DEMO.firstStrike.durationMs

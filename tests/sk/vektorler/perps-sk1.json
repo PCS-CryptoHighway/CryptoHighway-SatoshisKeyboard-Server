@@ -1,0 +1,271 @@
+{
+  "ad": "perps · SK_1 kural vektörleri (10 bps)",
+  "surum": 1,
+  "tarih": "2026-09-27",
+  "kaynak": "sk.config MARKETS (KARAR 3 · h.30 · UCGHJ635) + perps.rules (prototipten aynen). M1D-MIMARI-NOTU §7.1.",
+  "not": "Sayılar bir kez hesaplanıp YAZILDI; test yeniden hesaplar ve bu dosyayla karşılaştırır. Ücret ya da formül değişirse dosya bilerek yeniden yazılır. iOS saf çekirdeğinin vektörleri bu sayılara eşitlenir (sk_kural_esitligi, not §7 iOS-1 — henüz bağlı değil).",
+  "onceki_6bps": {
+    "BTC long liq": 90.3323,
+    "BTC short liq": 109.6522,
+    "BTC long 1 saat düz net": -14.1226
+  },
+  "tolerans": 0.000001,
+  "vakalar": [
+    {
+      "girdi": {
+        "market": "BTC",
+        "side": "long",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.004,
+        "slippageUsd": 0.99990001,
+        "closeFee": 10,
+        "collateral": 989.996,
+        "entryPrice": 100.01,
+        "liqPrice": 90.4085103245,
+        "kapanis": {
+          "payout": 977.87819978,
+          "pnlNet": -22.12180022,
+          "costs": {
+            "open": 10,
+            "impact": 0.004,
+            "slippage": 1.99980002,
+            "borrow": 0.12,
+            "close": 9.9980002,
+            "total": 22.12180022
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "BTC",
+        "side": "short",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.004,
+        "slippageUsd": 1.00010001,
+        "closeFee": 10,
+        "collateral": 989.996,
+        "entryPrice": 99.99,
+        "liqPrice": 109.568453748,
+        "kapanis": {
+          "payout": 977.87379978,
+          "pnlNet": -22.12620022,
+          "costs": {
+            "open": 10,
+            "impact": 0.004,
+            "slippage": 2.00020002,
+            "borrow": 0.12,
+            "close": 10.0020002,
+            "total": 22.12620022
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "ETH",
+        "side": "long",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.0066666667,
+        "slippageUsd": 0.99990001,
+        "closeFee": 10,
+        "collateral": 989.9933333333,
+        "entryPrice": 100.01,
+        "liqPrice": 90.4085370232,
+        "kapanis": {
+          "payout": 977.8555331134,
+          "pnlNet": -22.1444668866,
+          "costs": {
+            "open": 10,
+            "impact": 0.0066666667,
+            "slippage": 1.99980002,
+            "borrow": 0.14,
+            "close": 9.9980002,
+            "total": 22.1444668866
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "ETH",
+        "side": "short",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.0066666667,
+        "slippageUsd": 1.00010001,
+        "closeFee": 10,
+        "collateral": 989.9933333333,
+        "entryPrice": 99.99,
+        "liqPrice": 109.5684271133,
+        "kapanis": {
+          "payout": 977.8511331133,
+          "pnlNet": -22.1488668867,
+          "costs": {
+            "open": 10,
+            "impact": 0.0066666667,
+            "slippage": 2.00020002,
+            "borrow": 0.14,
+            "close": 10.0020002,
+            "total": 22.1488668867
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "SOL",
+        "side": "long",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.01,
+        "slippageUsd": 1.99960008,
+        "closeFee": 10,
+        "collateral": 989.99,
+        "entryPrice": 100.02,
+        "liqPrice": 90.4266539194,
+        "kapanis": {
+          "payout": 975.8147990402,
+          "pnlNet": -24.1852009598,
+          "costs": {
+            "open": 10,
+            "impact": 0.01,
+            "slippage": 3.99920016,
+            "borrow": 0.18,
+            "close": 9.9960007998,
+            "total": 24.1852009598
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "SOL",
+        "side": "short",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.01,
+        "slippageUsd": 2.00040008,
+        "closeFee": 10,
+        "collateral": 989.99,
+        "entryPrice": 99.98,
+        "liqPrice": 109.5464823319,
+        "kapanis": {
+          "payout": 975.8051990398,
+          "pnlNet": -24.1948009602,
+          "costs": {
+            "open": 10,
+            "impact": 0.01,
+            "slippage": 4.00080016,
+            "borrow": 0.18,
+            "close": 10.0040008002,
+            "total": 24.1948009602
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "JUP",
+        "side": "long",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.0666666667,
+        "slippageUsd": 5.9964021587,
+        "closeFee": 10,
+        "collateral": 989.9333333333,
+        "entryPrice": 100.06,
+        "liqPrice": 90.4995921143,
+        "kapanis": {
+          "payout": 967.6525218202,
+          "pnlNet": -32.3474781798,
+          "costs": {
+            "open": 10,
+            "impact": 0.0666666667,
+            "slippage": 11.9928043174,
+            "borrow": 0.3,
+            "close": 9.9880071957,
+            "total": 32.3474781798
+          }
+        }
+      }
+    },
+    {
+      "girdi": {
+        "market": "JUP",
+        "side": "short",
+        "margin": 1000,
+        "leverage": 10,
+        "markPrice": 100,
+        "closePrice": 100,
+        "heldMs": 3600000
+      },
+      "beklenen": {
+        "openFee": 10,
+        "impactFee": 0.0666666667,
+        "slippageUsd": 6.0036021613,
+        "closeFee": 10,
+        "collateral": 989.9333333333,
+        "entryPrice": 99.94,
+        "liqPrice": 109.4583147547,
+        "kapanis": {
+          "payout": 967.6141218064,
+          "pnlNet": -32.3858781936,
+          "costs": {
+            "open": 10,
+            "impact": 0.0666666667,
+            "slippage": 12.0072043226,
+            "borrow": 0.3,
+            "close": 10.0120072043,
+            "total": 32.3858781936
+          }
+        }
+      }
+    }
+  ]
+}
