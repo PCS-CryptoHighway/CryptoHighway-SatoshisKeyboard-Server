@@ -1,0 +1,70 @@
+/**
+ * TR ⓘ kataloğu — onay durumu ve dil anahtarı (plan §0.6 ⏸ M1-B4 · 1, 2026-09-28)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * 34 TR dosyası 2026-09-21'den beri `durum: pending` idi: kapsam %100, onay
+ * yok. Orkestra 09-25 (KARAR 13) onayı Reader'dan aldı: her sayfa ölçülür,
+ * onaylanır ya da düzeltilir. Denetim `DURUM.md` › 2026-09-28'de.
+ *
+ * DİL ANAHTARI: `src/content/sk/info/index.json` › `tr` — hangi grubun TR'si
+ * onaylı, hangisi bekliyor. Onu `cikar.mjs` TR dosyalarının kendi `durum`
+ * alanından ÜRETİR (elle yazılmaz); iOS aynası birleşimde yalnız `onayli`
+ * grupları TR'de açar, bekleyen grup EN kalır (sayfa hiçbir dilde kaybolmaz).
+ *
+ *  D1 — her TR dosyasının durumu `onayli` ya da `pending` (üçüncü hâl yok).
+ *  D2 — `onayli` dosya kendi EN grubunun BÜTÜN sayfalarını taşır.
+ *  D3 — `index.json` › `tr` dosyalardan türeyenle birebir.
+ *  D4 — bekleyen yalnız `terminal`: metnini `sk-terminal` dalı değiştiriyor
+ *       (S1-c); o dal birleşince denetlenir. Başka bir grup sessizce
+ *       `pending`e dönerse ya da terminal sessizce onaylanırsa kırmızı.
+ *
+ * Saf test: veritabanı ve Redis yok.
+ */
+import { readdirSync, readFileSync } from 'fs';
+import { join } from 'path';
+
+const KOK = join(__dirname, '../../src/content/sk');
+type Dosya = { grup: string; durum?: string; sayfalar: Record<string, unknown> };
+const oku = (yol: string): Dosya => JSON.parse(readFileSync(join(KOK, yol), 'utf8')) as Dosya;
+
+const TR = readdirSync(join(KOK, 'info-tr'))
+  .filter((f) => f.endsWith('.icerik.tr.json'))
+  .map((f) => oku(`info-tr/${f}`));
+const EN = new Map(
+  readdirSync(join(KOK, 'info'))
+    .filter((f) => f.endsWith('.icerik.json'))
+    .map((f) => oku(`info/${f}`))
+    .map((d) => [d.grup, d] as const),
+);
+
+describe('TR dil anahtarı', () => {
+  it('34 grup, EN ile aynı küme', () => {
+    expect(TR.map((d) => d.grup).sort()).toEqual([...EN.keys()].sort());
+    expect(TR).toHaveLength(34);
+  });
+
+  it('D1 — durum yalnız onayli | pending', () => {
+    expect(TR.filter((d) => !['onayli', 'pending'].includes(d.durum ?? '')).map((d) => `${d.grup}:${d.durum}`)).toEqual([]);
+  });
+
+  it('D2 — onaylı grup tam kapsam', () => {
+    const eksik = TR.filter((d) => d.durum === 'onayli').flatMap((d) =>
+      Object.keys(EN.get(d.grup)!.sayfalar)
+        .filter((k) => !(k in d.sayfalar))
+        .map((k) => `${d.grup}/${k}`),
+    );
+    expect(eksik).toEqual([]);
+  });
+
+  it('D3 — index.json › tr dosyalardan türer', () => {
+    const onayli = TR.filter((d) => d.durum === 'onayli').map((d) => d.grup).sort();
+    const bekleyen = TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort();
+    const durum = bekleyen.length === 0 ? 'onayli' : onayli.length === 0 ? 'pending' : 'kismi';
+    const index = JSON.parse(readFileSync(join(KOK, 'info/index.json'), 'utf8')) as { tr: unknown };
+    expect(index.tr).toEqual({ durum, onayli, bekleyen });
+  });
+
+  it('D4 — bekleyen yalnız terminal (sk-terminal dalı metni değiştiriyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup)).toEqual(['terminal']);
+  });
+});

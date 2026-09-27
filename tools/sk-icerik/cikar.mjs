@@ -37,7 +37,7 @@
  * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
  */
 import { register } from 'node:module';
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -144,6 +144,27 @@ const KURALLAR = [
   R(/\ba in-game\b/, 'an in-game'),
 ];
 
+/**
+ * DİL ANAHTARI (2026-09-28, plan §0.6 ⏸ M1-B4 · 1) — `index.json` › `tr`.
+ * TR dosyalarının KENDİ `durum` alanından türer; elle yazılmaz. Onay bir
+ * dosyada durur (`info-tr/<grup>.icerik.tr.json` › `durum: onayli`), anahtar
+ * yalnız onu toplar: iOS aynası `onayli` grupları TR'de açar, bekleyen grup
+ * EN kalır. Nöbet: `sk_tr_parite_guard` P5 · test `tr-dil-anahtari`.
+ */
+function trAnahtari() {
+  const klasor = join(CIKTI, 'info-tr');
+  const onayli = [];
+  const bekleyen = [];
+  if (existsSync(klasor)) {
+    for (const f of readdirSync(klasor).filter((f) => f.endsWith('.icerik.tr.json')).sort()) {
+      const d = JSON.parse(readFileSync(join(klasor, f), 'utf8'));
+      (d.durum === 'onayli' ? onayli : bekleyen).push(d.grup);
+    }
+  }
+  const durum = bekleyen.length === 0 && onayli.length ? 'onayli' : onayli.length === 0 ? 'pending' : 'kismi';
+  return { durum, onayli, bekleyen };
+}
+
 export function supur(s) {
   let out = s;
   for (const [re, to] of KURALLAR) out = out.replace(re, to);
@@ -223,7 +244,7 @@ async function main() {
     urunSatiri,
     duzeltilenAlan: uygulanan,
     dil: 'en',
-    tr: 'pending',
+    tr: trAnahtari(),
   };
 
   if (denetle) {

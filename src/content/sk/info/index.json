@@ -8,5 +8,45 @@
  "urunSatiri": 191,
  "duzeltilenAlan": 82,
  "dil": "en",
- "tr": "pending"
+ "tr": {
+  "durum": "kismi",
+  "onayli": [
+   "agent",
+   "arcade",
+   "arena",
+   "bar",
+   "boards",
+   "council",
+   "craft",
+   "events",
+   "forge",
+   "gift",
+   "hall",
+   "inventory",
+   "invite",
+   "landing",
+   "launch",
+   "legend",
+   "lfa",
+   "manip",
+   "mf",
+   "notify",
+   "packs",
+   "perps",
+   "profile",
+   "quests",
+   "social",
+   "streak",
+   "strike",
+   "token",
+   "transparency",
+   "trial",
+   "vote",
+   "wallet",
+   "week"
+  ],
+  "bekleyen": [
+   "terminal"
+  ]
+ }
 }

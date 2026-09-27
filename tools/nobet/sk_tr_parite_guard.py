@@ -28,6 +28,11 @@ TR katalog EN'in ÇEVİRİSİdir, YENİ BİR METİN DEĞİL. Üç şey sessizce 
      MANDALLIDIR (`sk_tr_uzunluk_taban.txt`): yalnız düşer.
   P4 KAPSAM — kaç sayfa çevrildi, yüzde kaç. Bu bir kapı değil bir SAYAÇ:
      `pending` bir durumdur, kusur değil — ama ölçülmeden "bitti" denemez.
+  P5 ONAY + DİL ANAHTARI (2026-09-28) — dosya durumu yalnız `pending` ya da
+     `onayli`; `onayli` dosya kendi EN grubunun BÜTÜN sayfalarını taşır
+     (yarım grup onaylanamaz); `info/index.json` › `tr` dosyalardan türeyenle
+     birebir (`cikar.mjs` üretir; elle yazılmış anahtar dosyalarla ayrışırsa
+     kırmızı).
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: EN katalog yoksa nöbet 2 döner.
 """
@@ -102,15 +107,42 @@ def main() -> int:
     if len(en_sayfa) < 150:
         return olculemedi(f"EN katalogda yalnız {len(en_sayfa)} sayfa var")
 
+    en_grup: dict[str, set[str]] = {}
+    for p in sorted(EN.glob("*.icerik.json")):
+        d = json.loads(p.read_text(encoding="utf-8"))
+        en_grup[d.get("grup", p.name)] = set(d.get("sayfalar", {}))
+
+    ihlaller: list[str] = []
     tr_sayfa: dict[str, dict] = {}
+    onayli: list[str] = []
+    bekleyen: list[str] = []
     for p in sorted(TR.glob("*.icerik.tr.json")):
         d = json.loads(p.read_text(encoding="utf-8"))
-        if d.get("durum") != "pending":
-            print(f"   ⓘ {p.name}: durum `{d.get('durum')}` (beklenen `pending`)")
+        grup, durum = d.get("grup"), d.get("durum")
+        # P5 — onay durumu
+        if durum not in ("pending", "onayli"):
+            ihlaller.append(f"P5 ONAY: {p.name} durum `{durum}` (yalnız `pending` | `onayli`)")
+        if durum == "onayli":
+            eksik_s = sorted(en_grup.get(grup, set()) - set(d.get("sayfalar", {})))
+            if eksik_s:
+                ihlaller.append(f"P5 ONAY: {p.name} onaylı ama {len(eksik_s)} sayfa eksik ({eksik_s[0]}…)")
+            onayli.append(grup)
+        else:
+            bekleyen.append(grup)
         for k, e in d.get("sayfalar", {}).items():
             tr_sayfa[k] = e
 
-    ihlaller: list[str] = []
+    # P5 — dil anahtarı dosyalardan türer
+    beklenen = {
+        "durum": "onayli" if not bekleyen and onayli else ("pending" if not onayli else "kismi"),
+        "onayli": sorted(onayli),
+        "bekleyen": sorted(bekleyen),
+    }
+    index = EN / "index.json"
+    anahtar = json.loads(index.read_text(encoding="utf-8")).get("tr") if index.is_file() else None
+    if anahtar != beklenen:
+        ihlaller.append(f"P5 DİL ANAHTARI: index.json › tr {json.dumps(anahtar, ensure_ascii=False)[:80]} "
+                        f"≠ dosyalardan türeyen (node tools/sk-icerik/cikar.mjs yeniden üretir)")
     uzun: list[tuple[float, str, str, str]] = []
     cevrilen_dize = 0
 
@@ -177,7 +209,9 @@ def main() -> int:
 
     kapsam = len(tr_sayfa) / len(en_sayfa) * 100 if en_sayfa else 0
     print(f"ⓘ SK TR PARİTE: {len(tr_sayfa)}/{len(en_sayfa)} sayfa (%{kapsam:.1f}) · "
-          f"{cevrilen_dize} dize çevrildi · sığma aşan {len(uzun)}")
+          f"{cevrilen_dize} dize çevrildi · sığma aşan {len(uzun)} · "
+          f"onaylı grup {len(onayli)}/{len(onayli) + len(bekleyen)}"
+          + (f" (bekleyen: {', '.join(sorted(bekleyen))})" if bekleyen else ""))
 
     # ── P3 raporu ─────────────────────────────────────────────────────────
     if uzun:
