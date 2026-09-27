@@ -92,7 +92,16 @@ export type EconomyMutationKind =
    */
   | 'SK_ARCADE_STAKE'
   | 'SK_ARCADE_PAYOUT'
-  | 'SK_ARCADE_REFUND';
+  | 'SK_ARCADE_REFUND'
+  /**
+   * SK (2.0) · M1-D — terminal pozisyonu (h.30 tek defter, havuz MAIN).
+   * Açılış: teminat düşümü (negatif P1X; Fun bataryası gold'u aynı
+   * transaction'da `consumeUserItemByCode`), anahtar `sk-pos-open:<id>`.
+   * Kapanış: ödeme (likidasyonda 0 — iz yine yazılır), anahtar
+   * `sk-pos-close:<id>`; manuel kapanış ile gözcü yarışırsa BİR KEZ öder.
+   */
+  | 'SK_POSITION_OPEN'
+  | 'SK_POSITION_CLOSE';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

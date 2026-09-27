@@ -30,6 +30,7 @@ import type { Market, MarketId } from '../sk-cekirdek/sk.config'
 import type { Mode } from '../sk-klavye/keyboard.rules'
 import type { Position, Side } from '../sk-piyasa/perps.rules'
 import { pozisyonP1x, sayi } from './p1x'
+import type { DefterKapanisi } from './terminal.rules'
 
 export type KuralSurumu = 'CH_13' | 'SK_1'
 export type SkMod = 'FUN' | 'RANKED'
@@ -174,5 +175,76 @@ export function pozisyondanSatir(p: Position, market: Market, clientKey: string)
     feeSnapshot: ucretAnligi(market),
     openedAt: new Date(p.openedAt),
     clientKey,
+  }
+}
+
+/** DB kapanış sebebi ↔ kural sebebi (SK_1'de yalnız bu beşi yazılır). */
+export type DbKapanisSebebi = 'MANUAL' | 'TAKE_PROFIT' | 'STOP_LOSS' | 'TRAILING_STOP' | 'LIQUIDATION'
+export type TerminalKapanisSebebi = 'manual' | 'take-profit' | 'stop-loss' | 'trailing-stop' | 'liquidation'
+
+const SEBEP_DB: Record<TerminalKapanisSebebi, DbKapanisSebebi> = {
+  manual: 'MANUAL',
+  'take-profit': 'TAKE_PROFIT',
+  'stop-loss': 'STOP_LOSS',
+  'trailing-stop': 'TRAILING_STOP',
+  liquidation: 'LIQUIDATION',
+}
+
+export const sebeptenDb = (r: TerminalKapanisSebebi): DbKapanisSebebi => SEBEP_DB[r]
+
+export function dbdenSebep(r: string | null): TerminalKapanisSebebi {
+  const bulunan = (Object.keys(SEBEP_DB) as TerminalKapanisSebebi[]).find((k) => SEBEP_DB[k] === r)
+  if (!bulunan) throw new Error(`closeReason ${r} is not an SK_1 reason`)
+  return bulunan
+}
+
+/** Kapanmış SK_1 satırı (adapter'ın okuduğu ek alanlar). */
+export type KapanmisSatir = TerminalSatiri & {
+  closedAt: Date | null
+  closePrice: Ondalik | null
+  closeReason: string | null
+  payoutP1x: Ondalik | null
+  costBorrowP1x: Ondalik | null
+  costCloseP1x: Ondalik | null
+  costSlipExitP1x: Ondalik | null
+}
+
+/**
+ * Kapanmış satır → defterdeki kapanış değerleri ($). Çıkış fiyatı
+ * `closePrice` (kapanış tikinin kendisi) ve donmuş kaymadan türer — kuralın
+ * `markPosition` formülüyle aynı. Kayıt, imza ve DTO bu TEK fonksiyondan
+ * beslenir; üçü aynı sayıyı görür.
+ */
+export function satirdanKapanis(r: KapanmisSatir): { pos: Position; closeMark: number; d: DefterKapanisi } {
+  const pos = satirdanPozisyon(r)
+  if (!r.closedAt) throw new Error('ActiveMission.closedAt missing on closed SK_1 row')
+  const closeMark = zorunlu(r.closePrice, 'closePrice')
+  const slip = pos.slippageBps / 10_000
+  const yon = pos.side === 'long' ? 1 : -1
+  return {
+    pos,
+    closeMark,
+    d: {
+      id: pos.id,
+      marketId: pos.marketId,
+      side: pos.side,
+      leverage: pos.leverage,
+      margin: pos.margin,
+      size: pos.size,
+      entryPrice: pos.entryPrice,
+      exitPrice: closeMark * (1 - yon * slip),
+      openedAt: pos.openedAt,
+      closedAt: r.closedAt.getTime(),
+      reason: dbdenSebep(r.closeReason),
+      mode: pos.mode,
+      payout: zorunlu(r.payoutP1x, 'payoutP1x') / 100,
+      costs: {
+        open: pos.openFee,
+        impact: pos.impactFee,
+        slippage: pos.entrySlippageUsd + zorunlu(r.costSlipExitP1x, 'costSlipExitP1x') / 100,
+        borrow: zorunlu(r.costBorrowP1x, 'costBorrowP1x') / 100,
+        close: zorunlu(r.costCloseP1x, 'costCloseP1x') / 100,
+      },
+    },
   }
 }

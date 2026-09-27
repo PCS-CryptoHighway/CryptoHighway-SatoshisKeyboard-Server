@@ -97,6 +97,17 @@ export function kaydiImzala(t: ClosedTrade): KayitImzasi {
   return { signature: imza.toString('base64'), signatureKeyId: k.keyId, signatureVersion: IMZA_SURUMU };
 }
 
+/**
+ * K4 (DURUM › "K1–K4 KARARLARI"): anahtar yokken kapanış ve iade YİNE olur,
+ * kayıt imzasız kalır — üç alan birlikte null. Anahtar sonradan gelse de bu
+ * kayıt geriye dönük imzalanmaz (o anda olmayan anahtarla atılan imza sahte
+ * kanıttır). Anahtar varken imza hatası YUTULMAZ.
+ */
+export function kaydiImzalaVarsa(t: ClosedTrade): KayitImzasi | null {
+  if (!imzaAnahtari()) return null;
+  return kaydiImzala(t);
+}
+
 /** İstemcinin yaptığı doğrulamanın sunucu karşılığı (testler ve denetim için). */
 export function kaydiDogrula(t: ClosedTrade, signatureB64: string, acikHamB64: string): boolean {
   const ham = Buffer.from(acikHamB64, 'base64');
