@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## DEVİR — 2026-09-27 · IAP oturumu (dal `sk-iap`, Fable 5.1 · High; bağlam %40, oturum KAPANIYOR)
+**Bitti:** d2 (transient → 503 + `validation_transient` defteri + bildirim + yeniden sorma işi) + GEREK-1378 kapısı (C1.12) — tek commit `81901d31`, `origin/sk-iap` itildi (pre-push kapıları geçti), ağaç temiz (0 dosya). **Kanıt:** 23 yeni test yeşil · komşu 72 suite/652 test yeşil · `tsc` 0; kırmızı 2 suite yalnız worktree CA eksiği (ana `Server/`de var). **Yarım kalan: YOK.** **Ölçülemedi:** gerçek sandbox'ta 503 yolu (ana sunucu eski kodla koşuyor). **Sıradaki oturumun ilk adımı:** orkestra `sk-iap → sk` (taban `2eb6c354`; `sk-arcade` ile çakışma kontrolü) → yerel sunucu yeniden başlar → TF sandbox denemesinde `Server/src/logs/`'ta `purchase.validation.transient` / `purchase.pending.*` satırları okunur. Worktree kurulumu: `node_modules` → `../Server/node_modules` symlink, `.env.test` ana klasörden kopya (okunmadı), `secrets/apple-root-ca` kopyası izin kuralıyla engellendi. Yeni alt adım YOK.
+
 ## 2026-09-27 · IAP d2 + GEREK-1378 kapısı (dal `sk-iap`, worktree `../Server-iap`, taban `2eb6c354` = sk; Fable 5.1 · High; DERSLER KARAR 19b; teşhis `wf_6217c4df-57c`)
 **Kusur:** Apple 5xx/ağ hatasında adaptör 4 kez deniyor (doğru), sonra `success:false` ve `purchase.service` bunu "geçersiz makbuz" ile AYNI **400**'e çeviriyordu; anahtar dosyası okunamayınca (`generateJWT` try dışında, apple.adapter.ts:199) genel 500. İki hâlde de ödenmiş işlemin sunucuda tek satırı yoktu.
 **Yapılan:**
