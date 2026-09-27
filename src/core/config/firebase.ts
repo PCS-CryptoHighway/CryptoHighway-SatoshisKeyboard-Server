@@ -1,4 +1,5 @@
 import logger from './logger';
+import { firebaseAnahtarYolu } from './firebase-anahtar-yolu';
 import { firebaseAdminMock, isFirebaseAuthMockEnabled } from '../../test-support/firebase-auth.mock';
 
 /**
@@ -13,8 +14,9 @@ if (isFirebaseAuthMockEnabled()) {
 } else {
   // eslint-disable-next-line @typescript-eslint/no-require-imports
   const firebaseAdmin = require('firebase-admin');
+  // Yol `FIREBASE_ADMIN_KEY_FILE` ile değişebilir; varsayılan `secrets/firebase-admin-key.json`.
   // eslint-disable-next-line @typescript-eslint/no-require-imports
-  const serviceAccount = require('../../../secrets/firebase-admin-key.json');
+  const serviceAccount = require(firebaseAnahtarYolu());
 
   try {
     if (!firebaseAdmin.apps.length) {
