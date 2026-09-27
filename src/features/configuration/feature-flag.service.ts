@@ -62,12 +62,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK uyanış arcade turu (/sk/onboarding/arcade/round · entry · entry/:id) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Havuz yalnız gerçek girişlerden; kilit/kapanış canlı BTC, ölçülemezse VOID + iade.',
   },
-  // M1-D (2026-09-27): CryptoTerminal — `/sk/terminal/*`. Kullanıcı-bazlı
+  // M1-D (2026-09-27): CryptoTerminal — `/sk/terminal` uçları. Kullanıcı-bazlı
+  // ⚠ Metinde eğik çizgi + yıldız YAZILMAZ: içerik nöbetlerinin yorum ayıklayıcısı
+  // onu blok yorum başı sanar ve sonraki bayrakları yutar (S1-b.2'de ölçüldü).
   // (`allowUserIds`). Gözcü açık SK_1 pozisyonlarını bayraktan BAĞIMSIZ işler.
   {
     key: 'SK_TERMINAL_ENABLED',
     description:
-      'SK CryptoTerminal (/sk/terminal/* · markets · quote · positions · trades · signing-key) — KAPALI DOĞAR. ' +
+      'SK CryptoTerminal (/sk/terminal: markets · quote · positions · trades · flow · board · lanes · signing-key) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Fiyat yalnız canlı (tik ≤ 5 sn), yoksa PRICE_OFFLINE; ücret 10 bps her dolumda.',
   },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
