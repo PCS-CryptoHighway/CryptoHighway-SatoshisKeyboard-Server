@@ -37,27 +37,27 @@
   },
   "agent.reading": {
    "baslik": "Piyasa okuması",
-   "nedir": "Bir piyasanın son bir saatinin birkaç satırdaki hâli.",
+   "nedir": "Tasarım, henüz oyunda değil: bir piyasanın son bir saatinin birkaç satırdaki hâli.",
    "nasil": [
     "Kısa, her kademede: fiyat, 1 saatlik ve 15 dakikalık değişim, saatin aralığı ve bir eğilim: yukarı, aşağı ya da yatay.",
     "Saat %0,25'ten az hareket ettiyse ve EMA 20 ile EMA 50 birbirine %0,04 yakınsa yatay.",
     "Derin, Ancient'tan: bir dakikalık kapanışlarda EMA 20 ile EMA 50, bir dakikalık oynaklık (son 60 getirinin standart sapması), son 14 dakikanın ortalama gerçek aralığı, destek ve direnç olarak saatin dibi ve tepesi ve kaldıracındaki likidasyon mesafesi (100 ÷ kaldıraç − %0,2).",
     "Okuma betimler. Asla işlem önermez, asla işlem açmaz."
    ],
-   "prototip": "data-api.binance.vision'dan Binance bir dakikalık kline'ları; Binance yanıt vermezse grafik OFFLINE gösterir; hiçbir şey uydurulmaz.",
+   "prototip": "SK·AI piyasa okuması henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Bir saatlik dakikalık mumlar yarın hakkında az şey söyler."
    ]
   },
   "agent.watch": {
    "baslik": "İzlenen piyasalar",
-   "nedir": "Sen başka bir şey yaparken AI'ın gözlediği piyasalar.",
+   "nedir": "Tasarım, henüz oyunda değil: sen başka bir şey yaparken AI'ın gözlediği piyasalar.",
    "nasil": [
     "İzlenen bir piyasa 5 dakika içinde hızlı hareket ederse söz alır: BTC %0,4, ETH %0,6, SOL %0,8, JUP %1,2 (oyun içi eşikler).",
     "Piyasa başına 5 dakikada en çok bir kez. Başka ekrandaysan bir de bildirim çıkar.",
     "Aynı anda kaç piyasa izlediği klavyenin kademesine bağlıdır."
    ],
-   "prototip": "Canlı Binance fiyatları, saniyede bir denetlenir."
+   "prototip": "İzlenen piyasalar henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "agent.conditions": {
    "baslik": "Koşullar",
@@ -75,14 +75,14 @@
   },
   "agent.realtx": {
    "baslik": "Gerçek işlem",
-   "nedir": "Kendi cüzdanından gerçek tokenlarla bir swap; AI hazırlar, yalnız sen imzalarsın.",
+   "nedir": "Tasarım, henüz oyunda değil: kendi cüzdanından gerçek tokenlarla bir swap; AI hazırlar, yalnız sen imzalarsın.",
    "nasil": [
     "Cümlede Jupiter geçsin: \"buy 10 H2O on Jupiter\", \"sell 5 KEYS on Jupiter\", \"swap 0.5 SOL to KEYS on Jupiter\". Geçmezse AI oyunu mu kastettiğini sorar.",
     "AI swap'ı Jupiter'ın barındırdığı Trading MCP ile (mcp.jup.ag) imzasız hazırlar. Anahtar tutmaz, gönderemez.",
     "Her gerçek işlemin oyun emirlerinden ayrı, kendi kırmızı ekranı olur: ne ödediğin, ne aldığın, %0,5 kayma sonrası en az miktar, rota, fiyat etkisi ve ağ ücreti.",
     "İmza tuşunu 1,2 saniye basılı tut; sonra cüzdanın işlemi gösterir, imzayı orada atarsın."
    ],
-   "prototip": "Zincir yok, gerçek token yok. KEYS ve H2O fiyatları oyun içi (OYUN İÇİ), SOL ve JUP canlı; oyun içi imzadan sonra hiçbir şey gönderilmez.",
+   "prototip": "Gerçek işlemler henüz oyunda değil: hiçbir şey hazırlanmaz, imzalanmaz, gönderilmez. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Yanlış anlaşılan bir komut gerçek para harcayabilir. Kırmızı ekran ve basılı tutma bunun için var."
    ]

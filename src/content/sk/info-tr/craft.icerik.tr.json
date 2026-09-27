@@ -7,11 +7,11 @@
    "baslik": "Fun ya da Ranked",
    "nedir": "Aynı oynanış, iki mod. Fark maliyet, ödül ve izleyicidir.",
    "nasil": [
-    "Fun: 1x kaldıraç başına 1 gold. Ödüller H2O, gold ve kozmetik NFT'ler, asla KEYS değil. Açık, sosyal, eğlenceli.",
-    "Ranked: 1x başına 1 gold + 1 H2O. Ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
-    "Ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
+    "Tasarım, henüz oyunda değil: fun: 1x kaldıraç başına 1 gold. Ödüller H2O, gold ve kozmetik NFT'ler, asla KEYS değil. Açık, sosyal, eğlenceli.",
+    "Tasarım, henüz oyunda değil: ranked: 1x başına 1 gold + 1 H2O. Ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
+    "Tasarım, henüz oyunda değil: ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
    ],
-   "prototip": "Oyun içi bakiyeler; sanal $ bakiyesini iki mod paylaşır."
+   "prototip": "Bugün FUN | RANKED pili rayı değiştirir; piller, ödüller ve Ranked’in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
   },
   "craft.battery": {
    "baslik": "Ranked pili",

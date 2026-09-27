@@ -24,13 +24,13 @@
   "events.contract": {
    "baslik": "YES and NO contracts",
    "zincir": "off-chain",
-   "nedir": "A share that pays $1 if its side is right, and nothing if not.",
+   "nedir": "Design, not in the game yet: a share that pays $1 if its side is right, and nothing if not.",
    "nasil": [
     "YES price + NO price = $1.",
     "Shares = what you spend ÷ the price.",
     "Your profit if right: shares × $1 − what you spent."
    ],
-   "prototip": "Fills at the price on screen, shares rounded down to 0.01. Crypto lines price the chance from the live Binance price and the time left; in-game events drift toward a result drawn when they were listed.",
+   "prototip": "Event contracts aren’t in the game yet; this page describes the design.",
    "urun": "Jupiter Predict order book.",
    "urunKarari": true,
    "kararRef": "Design doc · Event markets"

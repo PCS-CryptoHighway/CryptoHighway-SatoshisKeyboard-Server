@@ -45,14 +45,14 @@
   "agent.reading": {
    "baslik": "Market reading",
    "zincir": "off-chain",
-   "nedir": "What the last hour of a market looks like, in a few lines.",
+   "nedir": "Design, not in the game yet: what the last hour of a market looks like, in a few lines.",
    "nasil": [
     "Brief, every tier: price, change over 1 hour and over 15 minutes, the hour’s range, and a lean: up, down or sideways.",
     "Sideways when the hour moved less than 0.25% and EMA 20 and EMA 50 sit within 0.04% of each other.",
     "Deep, from Ancient: EMA 20 against EMA 50 on one-minute closes, one-minute volatility (the standard deviation of the last 60 returns), the average true range of the last 14 minutes, the hour’s low and high as support and resistance, and the liquidation distance at your leverage (100 ÷ leverage − 0.2%).",
     "A reading describes. It never recommends a trade and never opens one."
    ],
-   "prototip": "Binance one-minute klines from data-api.binance.vision; if Binance doesn’t answer, the chart shows OFFLINE; nothing is invented.",
+   "prototip": "The SK·AI market reading isn’t in the game yet; this page describes the design.",
    "urun": "Off-chain: computed in your browser from the live price feed.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (market advice)",
@@ -63,13 +63,13 @@
   "agent.watch": {
    "baslik": "Watched markets",
    "zincir": "off-chain",
-   "nedir": "Markets the AI keeps an eye on while you do something else.",
+   "nedir": "Design, not in the game yet: markets the AI keeps an eye on while you do something else.",
    "nasil": [
     "It speaks up when a watched market moves fast within 5 minutes: BTC 0.4%, ETH 0.6%, SOL 0.8%, JUP 1.2% (in-game thresholds).",
     "At most once every 5 minutes per market. On another screen a toast appears too.",
     "How many markets it watches at once depends on your keyboard’s tier."
    ],
-   "prototip": "Live Binance prices, checked every second.",
+   "prototip": "Watched markets aren’t in the game yet; this page describes the design.",
    "urun": "Off-chain: runs in your browser on the live price feed; nothing leaves the device.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (watching more markets at higher tiers)"
@@ -95,14 +95,14 @@
   "agent.realtx": {
    "baslik": "Real transaction",
    "zincir": "on-chain",
-   "nedir": "A swap with real tokens from your own wallet, prepared by the AI and signed only by you.",
+   "nedir": "Design, not in the game yet: a swap with real tokens from your own wallet, prepared by the AI and signed only by you.",
    "nasil": [
     "Say it with Jupiter in the sentence: \"buy 10 H2O on Jupiter\", \"sell 5 KEYS on Jupiter\", \"swap 0.5 SOL to KEYS on Jupiter\". Without it, the AI asks whether you mean the game.",
     "The AI prepares the swap unsigned with Jupiter’s hosted Trading MCP (mcp.jup.ag). It holds no keys and cannot send it.",
     "Every real transaction gets its own red screen, apart from game orders: what you pay, what you get, the minimum after 0.5% slippage, the route, the price impact and the network fee.",
     "Hold the sign button for 1.2 seconds; then your wallet shows the transaction and you sign there."
    ],
-   "prototip": "No chain and no real tokens. KEYS and H2O prices are in-game (IN-GAME), SOL and JUP are live, and nothing is sent after the in-game signature.",
+   "prototip": "Real transactions aren’t in the game yet: nothing is prepared, signed or sent. This page describes the design.",
    "urun": "On-chain: a Jupiter swap signed by your wallet and confirmed on Solana, prepared through mcp.jup.ag. No separate MCP server is run.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (real transactions with official Jupiter tools)",

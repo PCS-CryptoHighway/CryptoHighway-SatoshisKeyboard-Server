@@ -5,13 +5,13 @@
   "bar.usd": {
    "baslik": "Virtual dollars",
    "zincir": "off-chain",
-   "nedir": "Your virtual balance, shared by every mode that trades: Fun, Ranked and LFA focus sessions today. Design, not in the game yet: Arcade, the manipulation mode and PvP Arena’s own equal $1,000.",
+   "nedir": "Your virtual balance, shared by every mode that trades: Fun, Ranked, LFA focus sessions and Arcade rounds today. Design, not in the game yet: the manipulation mode and PvP Arena’s own equal $1,000.",
    "nasil": [
     "It accumulates. There is no daily reset.",
     "If it reaches zero, refilling it with gold isn’t built yet.",
     "Idle virtual dollars earn no interest."
    ],
-   "prototip": "Balance on the game server. No starter pack is granted; refilling it with gold is not built yet.",
+   "prototip": "Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold is not built yet.",
    "urun": "Off-chain on the game server: balances change many times a second.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards",
@@ -28,7 +28,7 @@
     "Sources today: your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.",
     "No daily login gold, because that is what feeds bot farms."
    ],
-   "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values). No starter pack is granted.",
+   "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds no gold.",
    "urun": "Off-chain on the game server. Players don’t trade it, so a chain adds nothing.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies"
@@ -79,7 +79,7 @@
     "Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.",
     "Days roll over at 00:00 UTC (in-game value)."
    ],
-   "prototip": "Kept on the game server by CryptoHighway’s Daily Streak. Design, not in the game yet: Arcade entries, manipulation positions, LFA focus sessions, duels and royale seats keeping it too.",
+   "prototip": "Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.",
    "urun": "Game server. gold is off-chain, so streak rewards don’t touch KEYS emission or the H2O treasury.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"

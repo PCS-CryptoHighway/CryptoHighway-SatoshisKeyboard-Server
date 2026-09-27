@@ -5,14 +5,14 @@
   "arcade.page": {
    "baslik": "Arcade",
    "zincir": "both",
-   "nedir": "Up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.",
+   "nedir": "Design, not in the game yet: up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.",
    "nasil": [
     "22 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets; the six stock pools pause while the US exchange is closed.",
     "The same virtual dollar balance as Fun, Ranked and manipulation mode.",
     "Its own leaderboard pays H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS.",
     "Chance is part of the fun."
    ],
-   "prototip": "In-game crowd stakes and an in-game leaderboard (400 H2O and 250 gold a day, no NFTs); live Binance prices for seven markets, labeled in-game prices for SpaceX, KEYS and H2O.",
+   "prototip": "Today only the one-minute BTC round is in the game; the 22 pools, the Arcade leaderboard and its rewards aren’t in the game yet.",
    "urun": "Game server; the reward rule is written into the H2O program before it is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -25,15 +25,15 @@
   "arcade.round": {
    "baslik": "Arcade round",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: will the price be higher or lower when the round closes than at its lock?",
+   "nedir": "Will BTC be higher or lower when the round closes than at its lock?",
    "nasil": [
-    "You enter the next round only, and there is no cancel after entry.",
+    "You enter the round that is called, at least 12 seconds before its lock, and there is no cancel after entry.",
     "Entry closes at the lock. The lock price is the price at that moment; the round closes one round length later.",
-    "Durations as on Jupiter: 1-minute rounds only on BTC and SOL, 5- and 15-minute rounds on every market.",
-    "Entry: 1 gold (in-game value). Stake: virtual dollars from your shared balance.",
-    "The countdown, the swinging odds and the smaller side’s ~10x are the thrill."
+    "Today: one-minute BTC rounds on the clock, shared by every player. Design, not in the game yet: SOL rounds and 5- and 15-minute rounds on every market, as on Jupiter.",
+    "Entry: 1 gold. Stake: $10, $50, $100 or $500 of virtual dollars from your shared balance; if either one is short, nothing is taken.",
+    "The countdown and the odds moving as real players enter are the thrill."
    ],
-   "prototip": "Arcade rounds aren’t on the game server yet; this page describes the design.",
+   "prototip": "Rounds run on the game server with Binance’s live BTC price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.",
    "urun": "Settled with the live price: Binance for BTC, ETH, SOL, JUP, gold (PAXG), Apple and NVIDIA (bStocks); Jupiter for SpaceX (SPCX) until Binance lists it, and for KEYS and H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -60,15 +60,15 @@
   "arcade.pool": {
    "baslik": "Shared pool",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: every stake in the round sits in one pot.",
+   "nedir": "Every real stake in the round sits in one pot.",
    "nasil": [
-    "The losers’ stakes go to the winners in proportion to what they put in.",
+    "The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, the losing stakes are paid to no one.",
     "Payout multiple = whole pool ÷ your side’s pool, stake included.",
     "When the smaller side wins, it’s a jackpot.",
     "If the close equals the lock price, everyone gets their stake back.",
-    "No fee comes out of winnings (Jupiter takes 1%; the design sets none yet)."
+    "No fee comes out of winnings (Jupiter takes 1%; this game takes none)."
    ],
-   "prototip": "Arcade rounds aren’t on the game server yet; this page describes the design.",
+   "prototip": "Only real players’ stakes, pooled on the game server: no crowd is added, and a side no one picked shows 0. The pool freezes at the lock and every multiple is written from it.",
    "urun": "Game server, virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"
@@ -104,13 +104,13 @@
   "arcade.stocks": {
    "baslik": "Stock rounds",
    "zincir": "off-chain",
-   "nedir": "Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.",
+   "nedir": "Design, not in the game yet: apple, NVIDIA and SpaceX rounds run only while the US exchange is open.",
    "nasil": [
     "Weekdays 9:30 to 16:00 New York time: 13:30 to 20:00 UTC in US summer time, 14:30 to 21:00 UTC in winter.",
     "A round opens only if the exchange is open from its lock to its close.",
     "No stock rounds outside those hours or on weekends."
    ],
-   "prototip": "New York time from the time zone database; exchange holidays aren’t modeled; the presenter can open the exchange.",
+   "prototip": "Stock rounds aren’t in the game yet; this page describes the design.",
    "urun": "Binance bStocks for Apple and NVIDIA, Jupiter’s SPCX for SpaceX; the game server schedules the rounds.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",

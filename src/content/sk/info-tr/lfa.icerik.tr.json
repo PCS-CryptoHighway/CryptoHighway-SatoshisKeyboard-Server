@@ -72,7 +72,7 @@
   },
   "lfa.focus": {
    "baslik": "Odak seansı",
-   "nedir": "Tek bir coin'e kilitli süreli seans.",
+   "nedir": "Tasarım, henüz oyunda değil: tek bir coin'e kilitli süreli seans.",
    "nasil": [
     "Bir coin ve 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 pay alır.",
     "Tek pil besler: klavyenin kaldıracının 1x'i başına 1 gold, H2O yok.",
@@ -80,7 +80,7 @@
     "Her kârlı kapanış 250 × kombo çarpanı puan verir ve odak kombosunu kurar; bir Steady Scope küçüğünü karşılamazsa kayıp onu kırar.",
     "Sonda bakiye geri gelir ve kâr her %1 için 1.000 puan ekler. Likidasyon seansı bitirir."
    ],
-   "prototip": "Akış yanıt verdiğinde Binance fiyatları. Odak işlemleri kripto piyasası tablosunda sayılmaz.",
+   "prototip": "Satoshi’s Keyboard odak seansları henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Yüksek kaldıraç bir seansı saniyelerde yakar."
    ]

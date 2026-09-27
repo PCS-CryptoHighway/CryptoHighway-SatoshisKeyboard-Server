@@ -5,13 +5,13 @@
  "sayfalar": {
   "bar.usd": {
    "baslik": "Sanal dolar",
-   "nedir": "Sanal bakiyen; işlem yapan her modun ortak bakiyesi: bugün Fun, Ranked ve LFA odak seansları. Tasarım, henüz oyunda değil: Arcade, manipülasyon modu ve PvP Arena’nın kendi eşit $1.000’ı.",
+   "nedir": "Sanal bakiyen; işlem yapan her modun ortak bakiyesi: bugün Fun, Ranked, LFA odak seansları ve Arcade turları. Tasarım, henüz oyunda değil: manipülasyon modu ve PvP Arena’nın kendi eşit $1.000’ı.",
    "nasil": [
     "Birikir. Günlük sıfırlama yok.",
     "Sıfıra inerse gold ile doldurma henüz yapılmadı.",
     "Boş duran sanal dolar faiz getirmez."
    ],
-   "prototip": "Oyun sunucusundaki bakiye. Başlangıç paketi verilmez; gold ile doldurma henüz yapılmadı.",
+   "prototip": "Oyun sunucusundaki bakiye. Hesabını Apple ya da Google’a bağlamak bir kerelik $10.000 ekler; gold ile doldurma henüz yapılmadı.",
    "dengeler": [
     "Fırsat maliyeti dersi oyunda yok."
    ]
@@ -24,7 +24,7 @@
     "Bugünkü kaynaklar: First Strike’ın, arkadaş oynayınca davetler, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Günlük Seri gold’u, forge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
     "Günlük giriş gold'u yok, çünkü bot çiftliklerini o besler."
    ],
-   "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler). Başlangıç paketi verilmez."
+   "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler); bir Arcade girişi 1 gold alır. Başlangıç paketi gold vermez."
   },
   "bar.h2o": {
    "baslik": "H2O · Su",
@@ -63,7 +63,7 @@
     "Tasarım, henüz oyunda değil: aynı seri Primal Ancient Legendary sahipleri arasındaki 21 konsey koltuğunu belirler.",
     "Günler 00:00 UTC'de döner (oyun içi değer)."
    ],
-   "prototip": "Oyun sunucusunda CryptoHighway’in Günlük Seri’si tutar. Tasarım, henüz oyunda değil: Arcade girişleri, manipülasyon pozisyonları, LFA odak seansları, düellolar ve royale koltukları da sürdürür."
+   "prototip": "Oyun sunucusunda CryptoHighway’in Günlük Seri’si tutar; bir Arcade girişi, turu kilitlenince sürdürür. Tasarım, henüz oyunda değil: manipülasyon pozisyonları, LFA odak seansları, düellolar ve royale koltukları da sürdürür."
   },
   "bar.wallet": {
    "baslik": "Cüzdanın",

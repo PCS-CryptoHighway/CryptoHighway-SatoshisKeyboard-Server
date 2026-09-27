@@ -30,6 +30,201 @@
  */
 
 export const DUZELTMELER = {
+  // ── ULAŞILAN SAYFALAR (plan §0.6 ⏸ M1-B4 · 1, 2026-09-28) ───────────────────────
+  // sk-arcade birleşince (arcade uçları + h.34 paketi) bazı 09-26 cümleleri bayatladı —
+  // o girdiler aşağıda yerinde güncellendi. Burada: bugün kurulu olan başlangıç paketi
+  // ve KAYNAK İZİ balonuyla açılan, modülü kurulmamış sayfalar (AI Automation S9 L084 ·
+  // L244: kurulmamış şey kurulmuş gibi gösterilmez, "henüz oyunda değil" diye yazılır).
+  // Test: tests/sk/erisilen-bilgi-dogrulugu.test.ts.
+
+  'wallet.starter': {
+    kod: 'cuzdan.service.ts paketVer (h.34: BASLANGIC_PAKETI_DOLAR 10.000 $ = 1.000.000 P1X, applyMutation ekler, anahtar sk-starter-pack:<uid> ömür boyu bir kez; gold · H2O · klavye · Master VERİLMEZ)',
+    alanlar: {
+      nedir: {
+        once: 'A one-time pack when you connect, so every mode is open on day one.',
+        sonra: 'A one-time pack when you connect your account with Apple or Google.',
+      },
+      nasil: {
+        once: [
+          'Virtual dollars to trade with and gold for batteries.',
+          'Some H2O too, so a new player can try a few Ranked positions on the first day.',
+          'Once per account. The design makes it generous early on and shrinks it gradually over time.',
+        ],
+        sonra: [
+          'Virtual dollars to trade with: $10,000, added once.',
+          'Design, not in the game yet: gold for batteries and some H2O, so a new player can try a few Ranked positions on the first day.',
+          'Once per account; Not now and guest play get none. Design, not in the game yet: generous early on, shrinking gradually over time.',
+        ],
+      },
+      prototip: {
+        once: '$10,000, 300 gold and 40 H2O (in-game values; the design leaves the amounts open). Connecting sets your virtual dollars to $10,000 and adds your own Satoshi’s Keyboard Standard +0 and a Quantum Reforge Master Standard +0.',
+        sonra: '$10,000 in virtual dollars on the game server, added to your balance, not replacing it. No gold, no H2O and no keyboards come with it.',
+      },
+    },
+  },
+
+  'craft.mode': {
+    kod: 'SKDunya.pil (.terminal → FUN | RANKED, rayı değiştirir) · pil gold/H2O ücreti YOK (activeMission fee GOLD: 0) · KEYS ödülü ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Fun: 1 gold per 1x of leverage. Rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
+          'Ranked: 1 gold + 1 H2O per 1x. The reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
+          'Moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
+        ],
+        sonra: [
+          'Design, not in the game yet: fun: 1 gold per 1x of leverage. Rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
+          'Design, not in the game yet: ranked: 1 gold + 1 H2O per 1x. The reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
+          'Design, not in the game yet: moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
+        ],
+      },
+      prototip: {
+        once: 'In-game balances; the virtual $ balance is shared by both modes.',
+        sonra: 'Today the FUN | RANKED pill switches the rail; batteries, rewards and Ranked’s quieter screen aren’t in the game yet. The virtual $ balance is shared by both.',
+      },
+    },
+  },
+
+  'agent.reading': {
+    kod: 'SK·AI modeli ve piyasa okuması YOK (landing.ai: yazılı satırlar)',
+    alanlar: {
+      nedir: {
+        once: 'What the last hour of a market looks like, in a few lines.',
+        sonra: 'Design, not in the game yet: what the last hour of a market looks like, in a few lines.',
+      },
+      prototip: {
+        once: 'Binance one-minute klines from data-api.binance.vision; if Binance doesn’t answer, the chart shows OFFLINE; nothing is invented.',
+        sonra: 'The SK·AI market reading isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'agent.realtx': {
+    kod: 'SK·AI / Jupiter swap ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'A swap with real tokens from your own wallet, prepared by the AI and signed only by you.',
+        sonra: 'Design, not in the game yet: a swap with real tokens from your own wallet, prepared by the AI and signed only by you.',
+      },
+      prototip: {
+        once: 'No chain and no real tokens. KEYS and H2O prices are in-game (IN-GAME), SOL and JUP are live, and nothing is sent after the in-game signature.',
+        sonra: 'Real transactions aren’t in the game yet: nothing is prepared, signed or sent. This page describes the design.',
+      },
+    },
+  },
+
+  'agent.watch': {
+    kod: 'SK·AI izleme ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'Markets the AI keeps an eye on while you do something else.',
+        sonra: 'Design, not in the game yet: markets the AI keeps an eye on while you do something else.',
+      },
+      prototip: {
+        once: 'Live Binance prices, checked every second.',
+        sonra: 'Watched markets aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'arcade.page': {
+    kod: 'yalnız uyanış turu (BTC 1 dk) kurulu; 22 havuz · Arcade tablosu · ödül YOK',
+    alanlar: {
+      nedir: {
+        once: 'Up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.',
+        sonra: 'Design, not in the game yet: up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.',
+      },
+      prototip: {
+        once: 'In-game crowd stakes and an in-game leaderboard (400 H2O and 250 gold a day, no NFTs); live Binance prices for seven markets, labeled in-game prices for SpaceX, KEYS and H2O.',
+        sonra: 'Today only the one-minute BTC round is in the game; the 22 pools, the Arcade leaderboard and its rewards aren’t in the game yet.',
+      },
+    },
+  },
+
+  'arcade.stocks': {
+    kod: 'us-market.rules.ts saf kural; hisse turu ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
+        sonra: 'Design, not in the game yet: apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
+      },
+      prototip: {
+        once: 'New York time from the time zone database; exchange holidays aren’t modeled; the presenter can open the exchange.',
+        sonra: 'Stock rounds aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'arena.duel': {
+    kod: 'arena.rules.ts saf kural; düello/eşleştirme ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'One on one for 1, 3 or 5 minutes.',
+        sonra: 'Design, not in the game yet: one on one for 1, 3 or 5 minutes.',
+      },
+      prototip: {
+        once: 'A bot opponent near your rating; its PnL follows the live market, its skill and its leverage. The presenter can settle a duel early on the current PnL.',
+        sonra: 'Duels aren’t in the game yet: no opponent is matched. This page describes the design.',
+      },
+    },
+  },
+
+  'events.contract': {
+    kod: 'events.rules.ts saf kural; olay sözleşmesi ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'A share that pays $1 if its side is right, and nothing if not.',
+        sonra: 'Design, not in the game yet: a share that pays $1 if its side is right, and nothing if not.',
+      },
+      prototip: {
+        once: 'Fills at the price on screen, shares rounded down to 0.01. Crypto lines price the chance from the live Binance price and the time left; in-game events drift toward a result drawn when they were listed.',
+        sonra: 'Event contracts aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'lfa.focus': {
+    kod: 'sk-arena/lfa.rules.ts saf kural; SK odak seansı ucu YOK (CH LFA ayrı oyun: lfa.config.ts)',
+    alanlar: {
+      nedir: {
+        once: 'A timed session locked onto one coin.',
+        sonra: 'Design, not in the game yet: a timed session locked onto one coin.',
+      },
+      prototip: {
+        once: 'Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.',
+        sonra: 'Satoshi’s Keyboard focus sessions aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'token.card': {
+    kod: 'token karnesi ucu YOK (M1-D kapsamı)',
+    alanlar: {
+      nedir: {
+        once: 'Facts about the token behind the market, next to every market.',
+        sonra: 'Design, not in the game yet: facts about the token behind the market, next to every market.',
+      },
+      prototip: {
+        once: 'In-game values for the selected terminal market, colored by in-game thresholds (top 10 holders under 30%, organic score 70 or more). The Arcade doesn’t show the card yet.',
+        sonra: 'The token report card isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'wallet.session': {
+    kod: 'seans anahtarı YOK',
+    alanlar: {
+      nedir: {
+        once: 'One signature at the start of a session.',
+        sonra: 'Design, not in the game yet: one signature at the start of a session.',
+      },
+      prototip: {
+        once: 'An HMAC-SHA256 with an in-game secret stands in for the signature. The 24-hour limit is shown but not enforced.',
+        sonra: 'Session keys aren’t in the game yet: nothing is signed with one. This page describes the design.',
+      },
+    },
+  },
+
   'strike.offer': {
     kod: 'strike.fiyat.ts (Binance tik, TAZE_MS, PRICE_OFFLINE) · strike.rules.ts (strikeAlani: yalnız gerçek hesaplar) · cuzdan.service.ts (Apple/Google bağlama; paket YOK)',
     alanlar: {
@@ -340,11 +535,11 @@ export const DUZELTMELER = {
   },
 
   'bar.usd': {
-    kod: 'wallet (p1xBalance, oyun sunucusu); starterPack hiçbir uçta verilmiyor (sk.config.ts DEMO yalnız sabit)',
+    kod: 'wallet (p1xBalance, oyun sunucusu) · cuzdan.service.ts paketVer (h.34: bağlanınca bir kez BASLANGIC_PAKETI_DOLAR, para.rules.ts) · arcade.service.ts (stake aynı bakiyeden, MAIN havuz)',
     alanlar: {
       nedir: {
         once: 'Your virtual balance, shared by Fun, Ranked, Arcade, LFA focus sessions and the manipulation mode. PvP Arena matches use their own equal $1,000.',
-        sonra: 'Your virtual balance, shared by every mode that trades: Fun, Ranked and LFA focus sessions today. Design, not in the game yet: Arcade, the manipulation mode and PvP Arena’s own equal $1,000.',
+        sonra: 'Your virtual balance, shared by every mode that trades: Fun, Ranked, LFA focus sessions and Arcade rounds today. Design, not in the game yet: the manipulation mode and PvP Arena’s own equal $1,000.',
       },
       nasil: {
         once: [
@@ -360,13 +555,13 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Stored in this browser. Starter pack: $10,000 (in-game value). Refilling it with gold is not built yet.',
-        sonra: 'Balance on the game server. No starter pack is granted; refilling it with gold is not built yet.',
+        sonra: 'Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold is not built yet.',
       },
     },
   },
 
   'bar.gold': {
-    kod: 'strike.rules.ts (STRIKE_GOLD win 50 / loss 25) · UserRepository.fetchUserItemByCode(GOLD); starterPack hiçbir uçta verilmiyor; pil/kaldıraç gold ücreti YOK (activeMission fee GOLD: 0)',
+    kod: 'strike.rules.ts (STRIKE_GOLD win 50 / loss 25) · arcade-tur.rules.ts ARCADE_GIRIS_GOLD · UserRepository.fetchUserItemByCode(GOLD); h.34 paketi gold VERMEZ (cuzdan.service.ts); pil/kaldıraç gold ücreti YOK (activeMission fee GOLD: 0)',
     alanlar: {
       nasil: {
         once: [
@@ -382,7 +577,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game balance. Starter pack 300 gold; +50 or +25 for your first strike (in-game values).',
-        sonra: 'Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values). No starter pack is granted.',
+        sonra: 'Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds no gold.',
       },
     },
   },
@@ -438,7 +633,7 @@ export const DUZELTMELER = {
   },
 
   'bar.streak': {
-    kod: 'CH Daily Streak (signalProgress.currentStreak); SK seri gold eğrisi/konsey ucu YOK',
+    kod: 'CH Daily Streak (signalProgress.currentStreak) · arcade.service.ts turuKilitle → recordActivity(EXECUTE); SK seri gold eğrisi/konsey ucu YOK',
     alanlar: {
       nasil: {
         once: [
@@ -456,13 +651,13 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
-        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak. Design, not in the game yet: Arcade entries, manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
+        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
       },
     },
   },
 
   'wallet.connect': {
-    kod: 'cuzdan.service.ts (Firebase link → POST /sk/wallet/link · defer; paket YOK) · SKCuzdanBaglayici (Apple · Google; kripto cüzdan/passkey YOK)',
+    kod: 'cuzdan.service.ts (Firebase link → POST /sk/wallet/link · defer; h.34 paketi yalnız bağlanınca, bir kez; Not now/misafir VERMEZ) · SKCuzdanBaglayici (Apple · Google; kripto cüzdan/passkey YOK)',
     alanlar: {
       baslik: {
         once: 'Connect a wallet',
@@ -488,7 +683,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game wallet: nothing is created, nothing is signed on-chain, no data leaves your browser.',
-        sonra: 'Apple and Google sign-in through Firebase; the link is written on the game server. No crypto wallet, no passkey, no starter pack.',
+        sonra: 'Apple and Google sign-in through Firebase; the link is written on the game server. The first time you connect, a one-time $10,000 in virtual dollars is added; Not now and guest play add nothing. No crypto wallet, no passkey.',
       },
     },
   },
@@ -514,29 +709,61 @@ export const DUZELTMELER = {
   },
 
   'arcade.round': {
-    kod: 'arcade uçları YOK (DURUM.md C5d sözleşmesi; SKArcadeServisi.acik == false)',
+    kod: 'arcade-tur.rules.ts (BTC · ARCADE_TUR_MS 60 s saat hizalı · ARCADE_CAGRI_MS 12 s · ARCADE_GIRIS_GOLD 1 · ARCADE_MIKTARLAR 10/50/100/500) · arcade.service.ts (paylaşılan tur, yalnız gerçek girişler, lockAt/closeAt anının fiyatı, VOID → stake + gold iade, kilitte recordActivity EXECUTE) · sk-arcade (2026-09-27)',
     alanlar: {
       nedir: {
         once: 'Will the price be higher or lower when the round closes than at its lock?',
-        sonra: 'Design, not in the game yet: will the price be higher or lower when the round closes than at its lock?',
+        sonra: 'Will BTC be higher or lower when the round closes than at its lock?',
+      },
+      nasil: {
+        once: [
+          'You enter the next round only, and there is no cancel after entry.',
+          'Entry closes at the lock. The lock price is the price at that moment; the round closes one round length later.',
+          'Durations as on Jupiter: 1-minute rounds only on BTC and SOL, 5- and 15-minute rounds on every market.',
+          'Entry: 1 gold (in-game value). Stake: virtual dollars from your shared balance.',
+          'The countdown, the swinging odds and the smaller side’s ~10x are the thrill.',
+        ],
+        sonra: [
+          'You enter the round that is called, at least 12 seconds before its lock, and there is no cancel after entry.',
+          'Entry closes at the lock. The lock price is the price at that moment; the round closes one round length later.',
+          'Today: one-minute BTC rounds on the clock, shared by every player. Design, not in the game yet: SOL rounds and 5- and 15-minute rounds on every market, as on Jupiter.',
+          'Entry: 1 gold. Stake: $10, $50, $100 or $500 of virtual dollars from your shared balance; if either one is short, nothing is taken.',
+          'The countdown and the odds moving as real players enter are the thrill.',
+        ],
       },
       prototip: {
         once: 'Binance prices where the stream answers; SpaceX, KEYS and H2O, and any stream that doesn’t answer, run on a labeled in-game price.',
-        sonra: 'Arcade rounds aren’t on the game server yet; this page describes the design.',
+        sonra: 'Rounds run on the game server with Binance’s live BTC price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.',
       },
     },
   },
 
   'arcade.pool': {
-    kod: 'arcade uçları YOK (DURUM.md C5d sözleşmesi)',
+    kod: 'arcade-tur.rules.ts havuzlar (yalnız gerçek girişler) · arcade.rules.ts settle/payoutMultiple (ücret yok; eşit fiyat → iade; kazanan havuz boşsa kaybeden stake kimseye ödenmez) · arcade.service.ts turuKilitle (havuz kilitte donar, multiple son havuzdan)',
     alanlar: {
       nedir: {
         once: 'Every stake in the round sits in one pot.',
-        sonra: 'Design, not in the game yet: every stake in the round sits in one pot.',
+        sonra: 'Every real stake in the round sits in one pot.',
+      },
+      nasil: {
+        once: [
+          'The losers’ stakes go to the winners in proportion to what they put in.',
+          'Payout multiple = whole pool ÷ your side’s pool, stake included.',
+          'When the smaller side wins, it’s a jackpot.',
+          'If the close equals the lock price, everyone gets their stake back.',
+          'No fee comes out of winnings (Jupiter takes 1%; the design sets none yet).',
+        ],
+        sonra: [
+          'The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, the losing stakes are paid to no one.',
+          'Payout multiple = whole pool ÷ your side’s pool, stake included.',
+          'When the smaller side wins, it’s a jackpot.',
+          'If the close equals the lock price, everyone gets their stake back.',
+          'No fee comes out of winnings (Jupiter takes 1%; this game takes none).',
+        ],
       },
       prototip: {
         once: 'In-game crowd stakes grow and swing until the lock, then freeze. Deeper markets and longer rounds draw bigger crowds.',
-        sonra: 'Arcade rounds aren’t on the game server yet; this page describes the design.',
+        sonra: 'Only real players’ stakes, pooled on the game server: no crowd is added, and a side no one picked shows 0. The pool freezes at the lock and every multiple is written from it.',
       },
     },
   },

@@ -92,7 +92,7 @@
   "lfa.focus": {
    "baslik": "Focus session",
    "zincir": "off-chain",
-   "nedir": "A timed session locked onto one coin.",
+   "nedir": "Design, not in the game yet: a timed session locked onto one coin.",
    "nasil": [
     "Pick a coin and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.",
     "One battery powers it: 1 gold per 1x of your keyboard’s leverage, no H2O.",
@@ -100,7 +100,7 @@
     "Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.",
     "At the end the balance comes back and profit adds 1,000 points per 1%. A liquidation ends the session."
    ],
-   "prototip": "Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.",
+   "prototip": "Satoshi’s Keyboard focus sessions aren’t in the game yet; this page describes the design.",
    "urun": "Live prices on the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",

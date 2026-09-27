@@ -24,7 +24,7 @@
   "arena.duel": {
    "baslik": "Duel",
    "zincir": "off-chain",
-   "nedir": "One on one for 1, 3 or 5 minutes.",
+   "nedir": "Design, not in the game yet: one on one for 1, 3 or 5 minutes.",
    "nasil": [
     "Same market, same $1,000 balance, each with their own keyboard’s leverage.",
     "The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.",
@@ -33,7 +33,7 @@
     "Players can’t stop the clock early. Forfeit (press twice) counts as a loss: your rating drops and it pays no gold and no arena points.",
     "Your match balance never touches your shared balance."
    ],
-   "prototip": "A bot opponent near your rating; its PnL follows the live market, its skill and its leverage. The presenter can settle a duel early on the current PnL.",
+   "prototip": "Duels aren’t in the game yet: no opponent is matched. This page describes the design.",
    "urun": "Game server matchmaking by ELO.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",

@@ -5,13 +5,13 @@
  "sayfalar": {
   "token.card": {
    "baslik": "Token karnesi",
-   "nedir": "Piyasanın arkasındaki token hakkındaki olgular, her piyasanın yanında.",
+   "nedir": "Tasarım, henüz oyunda değil: piyasanın arkasındaki token hakkındaki olgular, her piyasanın yanında.",
    "nasil": [
     "Mint ve freeze yetkisi: kapalı ya da açık.",
     "En büyük sahiplerin payı, organik alıcılar, organik skor (0–100, bot işlemleri süzülür) ve Jupiter doğrulaması.",
     "Yalnızca bilgi: piyasaları süzmez. Oynarken dolandırıcı tokenları tanımayı öğrenirsin."
    ],
-   "prototip": "Seçili terminal piyasası için oyun içi değerler; oyun içi eşiklere göre renklenir (ilk 10 sahip %30'un altında, organik skor 70 ve üstü). Arcade karneyi henüz göstermiyor."
+   "prototip": "Token karnesi henüz oyunda değil; bu sayfa tasarımı anlatır."
   }
  }
 }

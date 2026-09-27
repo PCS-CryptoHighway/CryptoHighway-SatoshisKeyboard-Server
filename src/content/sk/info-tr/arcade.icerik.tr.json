@@ -5,14 +5,14 @@
  "sayfalar": {
   "arcade.page": {
    "baslik": "Arcade",
-   "nedir": "Canlı fiyatlarda yukarı-aşağı turları; Jupiter Prediction Arcade biçiminde bir Fun modülü.",
+   "nedir": "Tasarım, henüz oyunda değil: canlı fiyatlarda yukarı-aşağı turları; Jupiter Prediction Arcade biçiminde bir Fun modülü.",
    "nasil": [
     "22 havuz: BTC ve SOL'de 1 dakikalık turlar, on piyasanın hepsinde 5 ve 15 dakikalık turlar; altı hisse havuzu ABD borsası kapalıyken durur.",
     "Fun, Ranked ve manipülasyon modundaki sanal dolar bakiyesinin aynısı.",
     "Kendi liderlik tablosu her Fun modülü gibi H2O, gold, kozmetik ve prestij NFT'si öder. KEYS yok.",
     "Şans eğlencenin parçası."
    ],
-   "prototip": "Oyun içi kalabalık bahisleri ve oyun içi liderlik tablosu (günde 400 H2O ve 250 gold, NFT yok); yedi piyasada canlı Binance fiyatları, SpaceX, KEYS ve H2O için etiketli oyun içi fiyatlar.",
+   "prototip": "Bugün oyunda yalnız bir dakikalık BTC turu var; 22 havuz, Arcade tablosu ve ödülleri henüz oyunda değil.",
    "dengeler": [
     "Aynı anda yirmiden çok havuz açık; ilk sürümün az oyuncusuyla çoğu sığ kalır.",
     "Para engeli yokken çok hesapla Arcade'in H2O'su çiftlenebilir.",
@@ -21,15 +21,15 @@
   },
   "arcade.round": {
    "baslik": "Arcade turu",
-   "nedir": "Tasarım, henüz oyunda değil: tur kapanırken fiyat kilit anındakinden yüksek mi olacak, düşük mü?",
+   "nedir": "Tur kapanırken BTC kilit anındakinden yüksek mi olacak, düşük mü?",
    "nasil": [
-    "Yalnız sıradaki tura girersin; girişten sonra iptal yok.",
+    "Kilide en az 12 saniye kala çağrılan tura girersin; girişten sonra iptal yok.",
     "Giriş kilitte kapanır. Kilit fiyatı o andaki fiyattır; tur, bir tur uzunluğu sonra kapanır.",
-    "Süreler Jupiter'daki gibi: 1 dakikalık turlar yalnız BTC ve SOL'de, 5 ve 15 dakikalık turlar her piyasada.",
-    "Giriş: 1 gold (oyun içi değer). Bahis: ortak bakiyenden sanal dolar.",
-    "Geri sayım, salınan oranlar ve küçük tarafın ~10x'i heyecanı verir."
+    "Bugün: saate hizalı, bütün oyuncuların paylaştığı bir dakikalık BTC turları. Tasarım, henüz oyunda değil: SOL turları ve her piyasada 5 ve 15 dakikalık turlar, Jupiter'daki gibi.",
+    "Giriş: 1 gold. Bahis: ortak bakiyenden $10, $50, $100 ya da $500 sanal dolar; biri yetmezse hiçbiri alınmaz.",
+    "Geri sayım ve gerçek oyuncular girdikçe oynayan oranlar heyecanı verir."
    ],
-   "prototip": "Arcade turları henüz oyun sunucusunda değil; bu sayfa tasarımı anlatır.",
+   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta Binance’in canlı BTC fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold’un geri gelir. Giriş, turu kilitlenince Günlük Seri’ni sürdürür.",
    "dengeler": [
     "Dengesiz bir havuzda küçük taraf bir dakikada ~10x alabilir.",
     "Alt hesaplar dengesiz turlarda ana hesaba sanal dolar aktarabilir."
@@ -48,15 +48,15 @@
   },
   "arcade.pool": {
    "baslik": "Ortak havuz",
-   "nedir": "Tasarım, henüz oyunda değil: turdaki her bahis tek potta durur.",
+   "nedir": "Turdaki her gerçek bahis tek potta durur.",
    "nasil": [
-    "Kaybedenlerin bahisleri kazananlara koydukları oranda gider.",
+    "Kaybedenlerin bahisleri kazananlara koydukları oranda gider. Kazanan tarafı kimse seçmediyse kaybeden bahisler kimseye ödenmez.",
     "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, bahis dahil.",
     "Küçük taraf kazanınca ikramiye olur.",
     "Kapanış kilit fiyatına eşitse herkes bahsini geri alır.",
-    "Kazançtan ücret kesilmez (Jupiter %1 alır; tasarım henüz koymuyor)."
+    "Kazançtan ücret kesilmez (Jupiter %1 alır; bu oyun almaz)."
    ],
-   "prototip": "Arcade turları henüz oyun sunucusunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusunda yalnız gerçek oyuncuların bahisleri: kalabalık eklenmez, kimsenin seçmediği taraf 0 gösterir. Havuz kilitte donar, her katsayı ondan yazılır."
   },
   "arcade.feed": {
    "baslik": "Canlı girişler",
@@ -80,13 +80,13 @@
   },
   "arcade.stocks": {
    "baslik": "Hisse turları",
-   "nedir": "Apple, NVIDIA ve SpaceX turları yalnız ABD borsası açıkken koşar.",
+   "nedir": "Tasarım, henüz oyunda değil: apple, NVIDIA ve SpaceX turları yalnız ABD borsası açıkken koşar.",
    "nasil": [
     "Hafta içi New York saatiyle 9:30–16:00: ABD yaz saatinde 13:30–20:00 UTC, kışın 14:30–21:00 UTC.",
     "Bir tur, yalnız kilidinden kapanışına borsa açıksa açılır.",
     "O saatler dışında ve hafta sonu hisse turu yok."
    ],
-   "prototip": "New York saati zaman dilimi veritabanından; borsa tatilleri modellenmiyor; sunum modu borsayı açabilir.",
+   "prototip": "Hisse turları henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "gold ve hisse tokenlarının fiyatı gerçek varlıktan sapabilir."
    ]

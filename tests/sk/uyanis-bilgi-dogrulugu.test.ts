@@ -16,7 +16,7 @@
  *       markası, passkey, "prototype" sözcüğü, 30 dk deneme, Web Worker.
  *  U2 — `bar.gold` ve `strike.offer` gold sayıları KODDAN (`STRIKE_GOLD`).
  *  U3 — Kurulmamış tasarım cümleleri işaretli: `landing.ai` · `bar.h2o` ·
- *       `arcade.round` · `arcade.pool` "IN THIS GAME" satırı bugünkü hâli
+ *       `bar.standard` · `landing.keyboard` "IN THIS GAME" satırı bugünkü hâli
  *       söyler ("not in the game yet" / "henüz oyunda değil" ya da "no model").
  *  U4 — `wallet.connect` yalnız bugünkü iki kapıyı anlatır (Apple · Google)
  *       ve ⓘ'nin başlığı iOS sheet başlığıyla aynı ("Connect your account").
@@ -58,7 +58,9 @@ const metin = (s: Sayfa) => cizilen(s).join('\n');
 
 // ── U1 ────────────────────────────────────────────────────────────────────
 const EN_YASAK: [RegExp, string][] = [
-  [/(?<!\bno )\bstarter pack\b(?! is granted)/i, 'verilmeyen başlangıç paketi'],
+  // h.34 (sk-arcade, 2026-09-27): paket VERİLİYOR ama yalnız sanal $; prototipin
+  // gold/H2O'lu paketi verilmez (erisilen-bilgi-dogrulugu E4).
+  [/\b300 gold\b|\b40 H2O\b/i, 'verilmeyen başlangıç paketi (gold/H2O)'],
   [/\bthis browser\b/i, 'tarayıcı prototipi'],
   [/\byour browser\b/i, 'tarayıcı prototipi'],
   [/\bprototype\b/i, '"prototype" sözcüğü (oyun, prototip değil)'],
@@ -68,7 +70,7 @@ const EN_YASAK: [RegExp, string][] = [
   [/\bfirst 30 minutes\b/i, 'kurulmamış 30 dk deneme'],
 ];
 const TR_YASAK: [RegExp, string][] = [
-  [/başlangıç paketi(?!\s+(yok|verilmez))/i, 'verilmeyen başlangıç paketi'],
+  [/\b300 gold\b|\b40 H2O\b/i, 'verilmeyen başlangıç paketi (gold/H2O)'],
   [/tarayıcı/i, 'tarayıcı prototipi'],
   [/prototip/i, '"prototip" sözcüğü (oyun, prototip değil)'],
   [/\b(Phantom|MetaMask|Jupiter Wallet|Jupiter Mobile)\b/, 'kripto cüzdan markası'],
@@ -108,7 +110,8 @@ describe('U2 — gold sayıları koddan', () => {
 describe('U3 — kurulmamış modülün "IN THIS GAME" satırı bugünü söyler', () => {
   const EN_ISARET = /not in the game yet|no model runs|aren’t on the game server yet|isn’t in the game yet/i;
   const TR_ISARET = /henüz oyunda değil|model çalışmaz|henüz oyun sunucusunda değil/i;
-  it.each(['landing.ai', 'bar.h2o', 'arcade.round', 'arcade.pool', 'bar.standard', 'landing.keyboard'])('%s', (k) => {
+  // arcade.round · arcade.pool 2026-09-27'de KURULDU (sk-arcade) → erisilen-bilgi-dogrulugu E3.
+  it.each(['landing.ai', 'bar.h2o', 'bar.standard', 'landing.keyboard'])('%s', (k) => {
     expect(EN[k].prototip ?? '').toMatch(EN_ISARET);
     expect(TR[k].prototip ?? '').toMatch(TR_ISARET);
   });
