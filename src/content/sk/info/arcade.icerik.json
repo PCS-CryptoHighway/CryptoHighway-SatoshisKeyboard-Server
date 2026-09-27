@@ -25,7 +25,7 @@
   "arcade.round": {
    "baslik": "Arcade round",
    "zincir": "off-chain",
-   "nedir": "Will the price be higher or lower when the round closes than at its lock?",
+   "nedir": "Design, not in the game yet: will the price be higher or lower when the round closes than at its lock?",
    "nasil": [
     "You enter the next round only, and there is no cancel after entry.",
     "Entry closes at the lock. The lock price is the price at that moment; the round closes one round length later.",
@@ -33,7 +33,7 @@
     "Entry: 1 gold (in-game value). Stake: virtual dollars from your shared balance.",
     "The countdown, the swinging odds and the smaller side’s ~10x are the thrill."
    ],
-   "prototip": "Binance prices where the stream answers; SpaceX, KEYS and H2O, and any stream that doesn’t answer, run on a labeled in-game price.",
+   "prototip": "Arcade rounds aren’t on the game server yet; this page describes the design.",
    "urun": "Settled with the live price: Binance for BTC, ETH, SOL, JUP, gold (PAXG), Apple and NVIDIA (bStocks); Jupiter for SpaceX (SPCX) until Binance lists it, and for KEYS and H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -60,7 +60,7 @@
   "arcade.pool": {
    "baslik": "Shared pool",
    "zincir": "off-chain",
-   "nedir": "Every stake in the round sits in one pot.",
+   "nedir": "Design, not in the game yet: every stake in the round sits in one pot.",
    "nasil": [
     "The losers’ stakes go to the winners in proportion to what they put in.",
     "Payout multiple = whole pool ÷ your side’s pool, stake included.",
@@ -68,7 +68,7 @@
     "If the close equals the lock price, everyone gets their stake back.",
     "No fee comes out of winnings (Jupiter takes 1%; the design sets none yet)."
    ],
-   "prototip": "In-game crowd stakes grow and swing until the lock, then freeze. Deeper markets and longer rounds draw bigger crowds.",
+   "prototip": "Arcade rounds aren’t on the game server yet; this page describes the design.",
    "urun": "Game server, virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"

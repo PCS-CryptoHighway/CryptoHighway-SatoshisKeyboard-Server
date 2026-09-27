@@ -21,7 +21,7 @@
   },
   "arcade.round": {
    "baslik": "Arcade turu",
-   "nedir": "Tur kapanırken fiyat kilit anındakinden yüksek mi olacak, düşük mü?",
+   "nedir": "Tasarım, henüz oyunda değil: tur kapanırken fiyat kilit anındakinden yüksek mi olacak, düşük mü?",
    "nasil": [
     "Yalnız sıradaki tura girersin; girişten sonra iptal yok.",
     "Giriş kilitte kapanır. Kilit fiyatı o andaki fiyattır; tur, bir tur uzunluğu sonra kapanır.",
@@ -29,7 +29,7 @@
     "Giriş: 1 gold (oyun içi değer). Bahis: ortak bakiyenden sanal dolar.",
     "Geri sayım, salınan oranlar ve küçük tarafın ~10x'i heyecanı verir."
    ],
-   "prototip": "Akış yanıt verdiğinde Binance fiyatları; SpaceX, KEYS ve H2O ile yanıt vermeyen her akış etiketli oyun içi fiyatla yürür.",
+   "prototip": "Arcade turları henüz oyun sunucusunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Dengesiz bir havuzda küçük taraf bir dakikada ~10x alabilir.",
     "Alt hesaplar dengesiz turlarda ana hesaba sanal dolar aktarabilir."
@@ -48,7 +48,7 @@
   },
   "arcade.pool": {
    "baslik": "Ortak havuz",
-   "nedir": "Turdaki her bahis tek potta durur.",
+   "nedir": "Tasarım, henüz oyunda değil: turdaki her bahis tek potta durur.",
    "nasil": [
     "Kaybedenlerin bahisleri kazananlara koydukları oranda gider.",
     "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, bahis dahil.",
@@ -56,7 +56,7 @@
     "Kapanış kilit fiyatına eşitse herkes bahsini geri alır.",
     "Kazançtan ücret kesilmez (Jupiter %1 alır; tasarım henüz koymuyor)."
    ],
-   "prototip": "Oyun içi kalabalık bahisleri kilide kadar büyür ve salınır, sonra donar. Derin piyasalar ve uzun turlar daha büyük kalabalık çeker."
+   "prototip": "Arcade turları henüz oyun sunucusunda değil; bu sayfa tasarımı anlatır."
   },
   "arcade.feed": {
    "baslik": "Canlı girişler",

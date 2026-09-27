@@ -5,13 +5,13 @@
  "sayfalar": {
   "bar.usd": {
    "baslik": "Sanal dolar",
-   "nedir": "Fun, Ranked, Arcade, LFA odak seansları ve manipülasyon modunun paylaştığı sanal bakiyen. PvP Arena maçları kendi eşit $1.000'ını kullanır.",
+   "nedir": "Sanal bakiyen; işlem yapan her modun ortak bakiyesi: bugün Fun, Ranked ve LFA odak seansları. Tasarım, henüz oyunda değil: Arcade, manipülasyon modu ve PvP Arena’nın kendi eşit $1.000’ı.",
    "nasil": [
     "Birikir. Günlük sıfırlama yok.",
-    "Sıfırlanırsa gold ile doldurursun; modüller de kazandırabilir.",
+    "Sıfıra inerse gold ile doldurma henüz yapılmadı.",
     "Boş duran sanal dolar faiz getirmez."
    ],
-   "prototip": "Bu tarayıcıda saklanır. Başlangıç paketi: $10.000 (oyun içi değer). Gold ile doldurma henüz yapılmadı.",
+   "prototip": "Oyun sunucusundaki bakiye. Başlangıç paketi verilmez; gold ile doldurma henüz yapılmadı.",
    "dengeler": [
     "Fırsat maliyeti dersi oyunda yok."
    ]
@@ -20,21 +20,21 @@
    "baslik": "gold",
    "nedir": "Evrensel yakıt. Zincir dışı ve devredilemez.",
    "nasil": [
-    "Fun pili: 1x kaldıraç başına 1 gold. Ranked pili: 1x başına 1 gold + 1 H2O.",
-    "Kaynaklar: bir kerelik başlangıç paketi, liderlik tablosu ödülleri, görevler, Günlük Seri, arkadaş oynayınca davetler, forge kilometre taşları, LFA kombo niteliği, seans süresi (hesap başına günlük tavan), etkinlikler ve satın almalar.",
+    "Tasarım, henüz oyunda değil: Fun pili 1x kaldıraç başına 1 gold; Ranked pili 1x başına 1 gold + 1 H2O.",
+    "Bugünkü kaynaklar: First Strike’ın, arkadaş oynayınca davetler, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Günlük Seri gold’u, forge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
     "Günlük giriş gold'u yok, çünkü bot çiftliklerini o besler."
    ],
-   "prototip": "Oyun içi bakiye. Başlangıç paketi 300 gold; ilk strike'ına +50 ya da +25 (oyun içi değerler)."
+   "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler). Başlangıç paketi verilmez."
   },
   "bar.h2o": {
    "baslik": "H2O · Su",
-   "nedir": "Klavyendeki AI'ı soğutan su. Solana'da sabit arzlı bir SPL token.",
+   "nedir": "Tasarım, henüz oyunda değil: klavyendeki AI’ı soğutan su, Solana’da sabit arzlı bir SPL token.",
    "nasil": [
     "Ranked pillerine, parşömen ve kozmetik paketlerine, eşyaları NFT basmaya harcanır.",
     "Harcanan H2O yakılmaz: hazineye döner, yeniden satılır ya da Fun ödülü olarak ödenir. Ağ ücretleri ve NFT basım maliyeti şirkete gider.",
-    "Fun modülü liderlik tablolarından, satın almalardan, başlangıç paketinden ve lansmanın Rewards Hub kampanyasından kazanılır."
+    "Fun modülü liderlik tablolarından, satın almalardan ve lansmanın Rewards Hub kampanyasından kazanılır."
    ],
-   "prototip": "Oyun içi bakiye. Başlangıç paketi 40 H2O (oyun içi değer). Burada token yok.",
+   "prototip": "Henüz oyunda değil: bugün oyun sunucusunda H2O bakiyesi ya da token yok; çip tire gösterir.",
    "dengeler": [
     "Kilide kadar hazine kuralları şirketin sözüne dayanır."
    ]
@@ -59,11 +59,11 @@
    "nedir": "Oyunun tamamına yayılan bir seri.",
    "nasil": [
     "Günde bir pozisyon açmak sürdürür. Kazanmak gerekmez.",
-    "Uzun seri günlük gold'u artırır: 1. gün 10, günde +2, 60'a kadar (oyun içi değerler). 7, 30 ve 100. günler bir seri kozmetiği ve bir rozet ekler.",
-    "Aynı seri, Primal Ancient Legendary sahipleri arasındaki 21 konsey koltuğunu belirler.",
+    "Tasarım, henüz oyunda değil: uzun seri günlük gold’u artırır, 1. gün 10, günde +2, 60’a kadar (oyun içi değerler); 7, 30 ve 100. günler bir seri kozmetiği ve bir rozet ekler.",
+    "Tasarım, henüz oyunda değil: aynı seri Primal Ancient Legendary sahipleri arasındaki 21 konsey koltuğunu belirler.",
     "Günler 00:00 UTC'de döner (oyun içi değer)."
    ],
-   "prototip": "Bu tarayıcıda saklanır. Bir terminal pozisyonu, bir Arcade girişi, bir manipülasyon pozisyonu, bir LFA odak seansı, bir düello ya da bir royale koltuğu seriyi sürdürür."
+   "prototip": "Oyun sunucusunda CryptoHighway’in Günlük Seri’si tutar. Tasarım, henüz oyunda değil: Arcade girişleri, manipülasyon pozisyonları, LFA odak seansları, düellolar ve royale koltukları da sürdürür."
   },
   "bar.wallet": {
    "baslik": "Cüzdanın",
@@ -78,12 +78,12 @@
    "baslik": "Kendi klavyen",
    "nedir": "Satoshi's Keyboard Standard +0: solmuş plastik, ışık yok. Senin kalır.",
    "nasil": [
-    "Standard, 10 + seviyede 1.0x'ten 2.0x'e çıkar.",
-    "+10'dan sonra klavye Paragon'a dönüşür; dönüşüm kaldıraç eklemez ve sayaç sıfırlanır.",
-    "Forge: gold + sanal dolar + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı. Boost Scroll yoksa şans düşer (burada Standard seviyesi için %90, dönüşüm için %50, oyun içi değerler); başarısızlıkta eşya asla yanmaz.",
-    "Önce Quantum Reforge Master'ını forge et: hiçbir klavye Master'ının seviyesini aşamaz. Standard'ın 10 seviyesi KEYS istemez; Paragon dönüşümünden sonraki her adım ister."
+    "Tasarım, henüz oyunda değil: Standard, 10 + seviyede 1.0x’ten 2.0x’e çıkar.",
+    "Tasarım, henüz oyunda değil: +10’dan sonra klavye Paragon’a dönüşür; dönüşüm kaldıraç eklemez ve sayaç sıfırlanır.",
+    "Tasarım, henüz oyunda değil: forge = gold + sanal dolar + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı; Boost Scroll yoksa şans düşer (Standard seviyesi için %90, dönüşüm için %50, oyun içi değerler); başarısızlıkta eşya asla yanmaz.",
+    "Tasarım, henüz oyunda değil: önce Quantum Reforge Master’ını forge et, hiçbir klavye Master’ının seviyesini aşamaz; Standard’ın 10 seviyesi KEYS istemez, Paragon dönüşümünden sonraki her adım ister."
    ],
-   "prototip": "Bu tarayıcıda oyun içi eşya."
+   "prototip": "Hesabında Standard +0 olarak gösterilir; klavye seviyeleri ve forge henüz oyun sunucusunda değil."
   }
  }
 }
