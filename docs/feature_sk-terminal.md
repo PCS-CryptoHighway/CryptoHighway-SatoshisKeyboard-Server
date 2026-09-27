@@ -12,6 +12,15 @@ sözleşme değişiklikleri: `DURUM.md`.
 - **Bayrak `SK_TERMINAL_ENABLED`** (`PHASE_FLAG_SEED`, KAPALI doğar): `/sk/terminal/*`
   uçlarını açar. **Gözcü bayraktan bağımsızdır** — bayrak kapansa da açık pozisyonun
   tetikleri çalışır, pozisyon kapanabilir.
+  - **Ortam değişkeni DEĞİLDİR.** Kapı DB'deki `FeatureFlag` satırıdır (`enabled`,
+    `rolloutPercent`, `payload.allowUserIds`); `SK_TERMINAL_ENABLED=…` öneki hiçbir şey
+    açmaz (kodda `process.env.SK_TERMINAL_ENABLED` okuyan yer yok).
+  - **Satır açılışta doğar:** `server.ts` her açılışta `acilistaBayraklariTohumla`
+    çağırır → eksik faz bayrakları `enabled: false`; var olan satıra dokunulmaz.
+    Log: `featureFlag.seed.boot {created, total}`.
+  - **Testçiye açmak** (yalnız kopya/dev DB; üretimde Reader onayı): satırın
+    `payload.allowUserIds`ine kullanıcı `id`leri; `enabled` kapalı kalır. Bayraklar
+    Redis'te 60 sn önbellekli (`feature-flags:all`) — yazdıktan sonra sil ya da bekle.
 - **İmza anahtarı `SK_TRADE_SIGNING_KEY`**: Ed25519, PKCS#8 PEM, `secrets/SK_TRADE_SIGNING_KEY.pem`
   (git dışı; başka yol için `SK_TRADE_SIGNING_KEY_FILE`). Yoksa kapanış YİNE olur,
   imza alanları üçü birlikte null (K4); `GET /signing-key` 503.

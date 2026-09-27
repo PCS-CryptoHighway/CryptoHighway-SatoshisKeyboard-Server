@@ -263,7 +263,7 @@ export async function listFlags() {
   return prisma.featureFlag.findMany({ orderBy: { key: 'asc' } });
 }
 
-/** Idempotent faz-flag seed'i (deploy sonrası bir kez çağrılır). */
+/** Idempotent faz-flag seed'i — her açılışta `acilistaBayraklariTohumla` çağırır; elle: `scripts/seed-faz0-flags.ts`. */
 export async function seedPhaseFlags(): Promise<number> {
   let created = 0;
   for (const seed of PHASE_FLAG_SEED) {
@@ -276,4 +276,30 @@ export async function seedPhaseFlags(): Promise<number> {
   }
   if (created > 0) await invalidateCache();
   return created;
+}
+
+/**
+ * AÇILIŞ TETİĞİ — `seedPhaseFlags` her sunucu açılışında bir kez (2026-09-28).
+ *
+ * ÖLÇÜLEN (DENETIM-M1D-E2E-2026-09-28 §B4): tohumun tek çağıranı elle koşan
+ * `scripts/seed-faz0-flags.ts` idi; yeni bir DB'de (kopya, test, üretim ilk
+ * kurulum) `SK_TERMINAL_ENABLED` satırı hiç doğmadı ve kapıyı açmak için
+ * önce "satır neden yok" sorusu çözülmek zorunda kaldı. Fonksiyon vardı,
+ * onu çağıran tetik yoktu (KARAR: AI Automation L290 — `DURUM.md` 09-28 B4).
+ *
+ * DAVRANIŞ DEĞİŞMEZ: yalnız EKSİK satırı `enabled: false` yaratır; var olan
+ * satıra (açık ya da kapalı, `payload.allowUserIds` dâhil) DOKUNMAZ. Satırın
+ * yokluğu her okuyucuda zaten "kapalı" (evaluateFlagsForUser anahtarı hiç
+ * üretmez; doğrudan okuyanlar `?.enabled === true`).
+ * ASLA FIRLATMAZ: DB yoksa açılış durmaz, tek `error` log'u düşer (sessiz değil).
+ */
+export async function acilistaBayraklariTohumla(): Promise<number | null> {
+  try {
+    const created = await seedPhaseFlags();
+    logger.info('featureFlag.seed.boot', { created, total: PHASE_FLAG_SEED.length });
+    return created;
+  } catch (err) {
+    logger.error('featureFlag.seed.boot_failed', { err: String((err as Error)?.message ?? err) });
+    return null;
+  }
 }

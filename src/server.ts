@@ -70,6 +70,12 @@ async function bootstrap() {
     .then(m => m.startStorefrontGuard())
     .catch(err => logger.error('❌ Failed to start StorefrontGuard', { err }));
 
+  // BAYRAK TOHUMU (2026-09-28, DENETIM-M1D-E2E §B4) — eksik faz bayrakları
+  // KAPALI doğar; var olan satıra dokunulmaz. Açılışı durdurmaz.
+  void import('./features/configuration/feature-flag.service')
+    .then(m => m.acilistaBayraklariTohumla())
+    .catch(err => logger.error('❌ Failed to seed feature flags', { err }));
+
   if (process.env.BINANCE_WS_ENABLED === 'true') {
     startBinancePriceStream();
   }
