@@ -58,6 +58,13 @@ describe('0.14 — yönetim ucu kapsam dışını REDDEDER (davranışsal)', () 
     expect(await prisma.dailyMarketOffer.count()).toBe(once);
   });
 
+  it('🔴 JUP ilan edildi ama Classic fiyatlamaz → günlük teklif reddedilir', async () => {
+    const once = await prisma.dailyMarketOffer.count();
+    const r = await gonder({ ...GECERLI, coin: 'JUP' });
+    expect(r.status).toBe(400);
+    expect(await prisma.dailyMarketOffer.count()).toBe(once);
+  });
+
   it('🔴 İKİZ: kapsam dışı `side` de reddedilir', async () => {
     const once = await prisma.dailyMarketOffer.count();
     const r = await gonder({ ...GECERLI, side: 'SELL' });

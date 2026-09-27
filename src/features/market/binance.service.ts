@@ -2,7 +2,7 @@ import WebSocket from 'ws';
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
 
-const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade';
+const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade';
 
 const TICK_RETENTION = {
   '1s': 10 * 60,       // 10 dakika
@@ -14,6 +14,7 @@ const SYMBOL_MAP: Record<string, { coin: string; symbol: string }> = {
   BTCUSDT: { coin: 'bitcoin', symbol: 'BTC' },
   ETHUSDT: { coin: 'ethereum', symbol: 'ETH' },
   SOLUSDT: { coin: 'solana', symbol: 'SOL' },
+  JUPUSDT: { coin: 'jupiter', symbol: 'JUP' },
 };
 
 let ws: WebSocket | null = null;

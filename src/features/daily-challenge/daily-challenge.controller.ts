@@ -3,8 +3,9 @@ import { AuthRequest } from '../../core/types/request';
 import { HttpError } from '../../core/types/error';
 import {
   coinKapsamda,
+  classicKapsamda,
   teklifYonuGecerli,
-  ILAN_EDILEN_COINLER,
+  CLASSIC_COINLER,
   GECERLI_TEKLIF_YONLERI,
 } from '../market/coin-kapsami';
 import {
@@ -66,10 +67,12 @@ export const setDailyMarketOfferHandler = async (
     // `/daily-challenge/today` ile HER oyuncuya giderdi — o an feragat,
     // açılış sayfası, site ve App Store açıklamasının hepsi yalan olurdu.
     // Kapsamın tek kaynağı: `features/market/coin-kapsami.ts`.
-    if (!coinKapsamda(coin)) {
+    // 2026-09-27 — JUP ilan edildi ama Classic fiyat yolu onu fiyatlamaz;
+    // günlük teklif Classic'te işlem görür ⇒ ikinci kapı Classic alt kümesi.
+    if (!coinKapsamda(coin) || !classicKapsamda(coin)) {
       throw new HttpError(
         400,
-        `coin must be one of: ${ILAN_EDILEN_COINLER.join(', ')}`,
+        `coin must be one of: ${CLASSIC_COINLER.join(', ')}`,
       );
     }
     // İKİZ: `side` de aynı deliği taşıyordu (şema "ATTACK|REINFORCE" diyor,

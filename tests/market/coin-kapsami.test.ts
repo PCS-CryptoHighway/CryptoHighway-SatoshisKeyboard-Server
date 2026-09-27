@@ -2,15 +2,18 @@ import { readFileSync } from 'fs';
 import { resolve } from 'path';
 import {
   ILAN_EDILEN_COINLER,
+  CLASSIC_COINLER,
   GECERLI_TEKLIF_YONLERI,
   coinKapsamda,
+  classicKapsamda,
   teklifYonuGecerli,
 } from '../../src/features/market/coin-kapsami';
 
 /**
- * 🔴 3-COIN KAPSAM NÖBETİ — DÖRDÜNCÜ COIN KAPIDA KIRMIZI (0.14 · TALEP-10).
+ * 🔴 KAPSAM NÖBETİ — İLAN EDİLMEMİŞ COIN KAPIDA KIRMIZI (0.14 · TALEP-10;
+ * 2026-09-27 h.55: küme BTC·ETH·SOL·JUP, Classic fiyat yolu BTC·ETH·SOL alt kümesi).
  *
- * Oyunun uyum metinleri kapsamı SAYIYLA ilan ediyor ("BTC, ETH, SOL").
+ * Oyunun uyum metinleri kapsamı SAYIYLA ilan ediyor ("BTC, ETH, SOL and JUP").
  * Bu bir pazarlama cümlesi değil bir UYUM İDDİASI: inceleme açıkken oyunun
  * hangi varlıkları gösterdiğini söyler.
  *
@@ -43,13 +46,16 @@ const yorumsuz = (metin: string): string =>
     .filter(l => !l.trim().startsWith('//'))
     .join('\n');
 
-describe('0.14 — ilan edilen coin kapsamı TEK ve DÖRDÜNCÜ coin kapıda kırmızı', () => {
-  it('🔴 VAKUM: kapsam gerçekten üç coin ve boş değil', () => {
+describe('0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda kırmızı', () => {
+  it('🔴 VAKUM: kapsam gerçekten dört coin ve boş değil; Classic alt kümesi', () => {
     // Tarayıcının BAŞARISIZLIĞI başarısıyla aynı şekle sahiptir: küme boş
     // olsaydı aşağıdaki "her coin şurada geçiyor" iddiaları BOŞ KÜME üstünde
     // dolaşıp yeşil kalırdı ([[feedback_vakum_basari]]).
-    expect(ILAN_EDILEN_COINLER.length).toBe(3);
-    expect([...ILAN_EDILEN_COINLER]).toEqual(['BTC', 'ETH', 'SOL']);
+    expect(ILAN_EDILEN_COINLER.length).toBe(4);
+    expect([...ILAN_EDILEN_COINLER]).toEqual(['BTC', 'ETH', 'SOL', 'JUP']);
+    // Classic fiyat yolu: ilan edilenin ALT kümesi (JUP yalnız canlı Binance tikiyle).
+    expect([...CLASSIC_COINLER]).toEqual(['BTC', 'ETH', 'SOL']);
+    for (const c of CLASSIC_COINLER) expect(ILAN_EDILEN_COINLER as readonly string[]).toContain(c);
     expect(GECERLI_TEKLIF_YONLERI.length).toBe(2);
   });
 
@@ -60,6 +66,9 @@ describe('0.14 — ilan edilen coin kapsamı TEK ve DÖRDÜNCÜ coin kapıda kı
     expect(coinKapsamda('')).toBe(false);
     expect(coinKapsamda(null)).toBe(false);
     expect(coinKapsamda(42)).toBe(false);
+    expect(coinKapsamda('jup')).toBe(true);
+    expect(classicKapsamda('JUP')).toBe(false); // ilan edildi ama Classic fiyatlamaz
+    expect(classicKapsamda(' sol ')).toBe(true);
     expect(teklifYonuGecerli('ATTACK')).toBe(true);
     expect(teklifYonuGecerli('reinforce')).toBe(true);
     expect(teklifYonuGecerli('SELL')).toBe(false);
@@ -70,13 +79,14 @@ describe('0.14 — ilan edilen coin kapsamı TEK ve DÖRDÜNCÜ coin kapıda kı
     // gevşekliği geri gelmiş mi.
     const kod = yorumsuz(oku('src/features/daily-challenge/daily-challenge.controller.ts'));
     expect(kod).toMatch(/coinKapsamda\s*\(\s*coin\s*\)/);
+    expect(kod).toMatch(/classicKapsamda\s*\(\s*coin\s*\)/);
     expect(kod).toMatch(/teklifYonuGecerli\s*\(\s*side\s*\)/);
     // Eski gevşek kapı GERİ GELMEMELİ.
     expect(kod).not.toMatch(/typeof\s+coin\s*!==\s*'string'/);
     expect(kod).not.toMatch(/typeof\s+side\s*!==\s*'string'/);
   });
 
-  it('🔴 CANLI FİYAT AKIŞI tam olarak bu üç coini dinler', () => {
+  it('🔴 CANLI FİYAT AKIŞI tam olarak ilan edilen coinleri dinler', () => {
     const kod = yorumsuz(oku('src/features/market/binance.service.ts'));
 
     // (a) WS adresi — düz string, elle yazılı. Her coin GEÇMELİ...
@@ -95,21 +105,22 @@ describe('0.14 — ilan edilen coin kapsamı TEK ve DÖRDÜNCÜ coin kapıda kı
     expect(anahtarlar.sort()).toEqual(ILAN_EDILEN_COINLER.map(c => `${c}USDT`).sort());
   });
 
-  it('🔴 FİYAT SAĞLAYICI (grid-feed) tam olarak bu üç coini tanır', () => {
+  it('🔴 FİYAT SAĞLAYICI (grid-feed) tam olarak Classic alt kümesini tanır', () => {
     const kod = yorumsuz(oku('src/features/leverage/data-provider/grid-feed.service.ts'));
 
-    // SYMBOL_MAP: 3 coin × 3 sonek (USD · USDT · P1X) — fazlası da eksiği de kırmızı.
+    // SYMBOL_MAP: Classic coin × 3 sonek (USD · USDT · P1X) — fazlası da eksiği de kırmızı.
+    // JUP burada OLMAMALI: grid-feed yedek fiyata düşer, JUP için yedek fiyat uydurma olurdu.
     const semboller = (kod.match(/^\s*([A-Z]+(?:USD|USDT|P1X)):/gm) ?? []).map(l =>
       l.trim().replace(':', ''),
     );
-    const beklenen = ILAN_EDILEN_COINLER.flatMap(c => [`${c}USD`, `${c}USDT`, `${c}P1X`]);
+    const beklenen = CLASSIC_COINLER.flatMap(c => [`${c}USD`, `${c}USDT`, `${c}P1X`]);
     expect(semboller.sort()).toEqual(beklenen.sort());
 
     // FALLBACK_PRICES: coin kimlikleri — sayısı kapsamla aynı olmalı.
     const yedek = kod.slice(kod.indexOf('FALLBACK_PRICES'));
     const govde = yedek.slice(yedek.indexOf('{'), yedek.indexOf('}') + 1);
     const kimlikler = (govde.match(/^\s*([a-z]+):/gm) ?? []).map(l => l.trim().replace(':', ''));
-    expect(kimlikler.length).toBe(ILAN_EDILEN_COINLER.length);
+    expect(kimlikler.length).toBe(CLASSIC_COINLER.length);
   });
 
   /**

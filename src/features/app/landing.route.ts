@@ -52,7 +52,7 @@ const COPY = {
     ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
     position: 'Real prices. Fake money. Real discipline.',
-    sub: 'CryptoHighway is a focus-training game set in a simulated crypto world. Live BTC, ETH and SOL prices — and not a single real dollar.',
+    sub: 'CryptoHighway is a focus-training game set in a simulated crypto world. Live BTC, ETH, SOL and JUP prices — and not a single real dollar.',
     founderHead: 'THE FIRST TEN THOUSAND',
     founderLine:
       'First 10,000 founders arrive with 3,000 Gold + full gear. Your seat is counted — on the server, not on a banner.',
@@ -69,7 +69,7 @@ const COPY = {
     howHead: 'ONE GAME. THREE ROOMS.',
     how: [
       ['TRAIN', 'LFA — a tap-chain dōjō. Combos, drops, rank. Focus is earned, never bought.'],
-      ['TEST', 'Terminal — trade simulated positions on live BTC / ETH / SOL prices. The mechanics are real; the money never is.'],
+      ['TEST', 'Terminal — trade simulated positions on live BTC / ETH / SOL / JUP prices. The mechanics are real; the money never is.'],
       ['FEEL', 'Then you notice the difference the real prices make. That is the whole lesson — and the First Rule above.'],
     ],
     howMore: 'Read the mechanism, step by step →',
@@ -104,7 +104,7 @@ const COPY = {
     ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
     position: 'Gerçek fiyatlar. Sahte para. Gerçek disiplin.',
-    sub: 'CryptoHighway, simüle bir kripto dünyasında geçen bir odak antrenmanı oyunu. Canlı BTC, ETH ve SOL fiyatları — ve tek bir gerçek dolar bile yok.',
+    sub: 'CryptoHighway, simüle bir kripto dünyasında geçen bir odak antrenmanı oyunu. Canlı BTC, ETH, SOL ve JUP fiyatları — ve tek bir gerçek dolar bile yok.',
     founderHead: 'THE FIRST TEN THOUSAND',
     founderLine:
       'İlk 10.000 kurucu 3.000 Gold + tam teçhizatla gelir. Koltuğun sayılıyor — bir afişte değil, sunucuda.',
@@ -119,7 +119,7 @@ const COPY = {
     howHead: 'TEK OYUN. ÜÇ ODA.',
     how: [
       ['ANTRENMAN', 'LFA — bir tap-chain dōjō’su. Combo, drop, sıralama. Odak kazanılır, asla satın alınmaz.'],
-      ['TEST', 'Terminal — canlı BTC / ETH / SOL fiyatlarında simüle pozisyonlar. Mekanik gerçek; para asla.'],
+      ['TEST', 'Terminal — canlı BTC / ETH / SOL / JUP fiyatlarında simüle pozisyonlar. Mekanik gerçek; para asla.'],
       ['FARK', 'Sonra gerçek fiyatların yarattığı farkı hissedersin. Dersin tamamı bu — ve yukarıdaki 1. Kural.'],
     ],
     howMore: 'Mekanizmayı adım adım oku →',
