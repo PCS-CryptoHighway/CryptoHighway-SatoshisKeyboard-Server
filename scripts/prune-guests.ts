@@ -8,6 +8,7 @@
  * Kriter + üç tuzağın cevabı guest-prune.service.ts'te (tek kaynak).
  * Asgari bekleme 14 gün — daha agresif budama parametreyle bile açılamaz.
  */
+import '../src/core/config/env'; // ORTAM İLK — redis.ts REDIS_URL'i .env'den görsün (2026-09-27)
 import prisma from '../src/core/config/db';
 import redisClient from '../src/core/config/redis';
 import { findPrunableGuests, pruneGuestUser } from '../src/features/user/guest-prune.service';

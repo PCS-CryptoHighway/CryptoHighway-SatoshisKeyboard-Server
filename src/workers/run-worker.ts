@@ -1,3 +1,4 @@
+import '../core/config/env'; // ORTAM İLK — .env yüklenmeden hiçbir modül process.env okumasın (DENETIM-WORKER-ENV 2026-09-27)
 import { ActiveMissionWorker } from './activeMission.worker';
 import prisma from '../core/config/db';
 import logger from '../core/config/logger';

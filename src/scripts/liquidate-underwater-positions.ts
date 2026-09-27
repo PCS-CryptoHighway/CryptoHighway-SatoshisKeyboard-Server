@@ -59,6 +59,7 @@
  * `refund = max(0, baseEnergy + finalPnl)` uygular; kullanıcı bakiyesi negatife
  * düşmez.
  */
+import '../core/config/env'; // ORTAM İLK — redis.ts REDIS_URL'i .env'den görsün (2026-09-27)
 import prisma from '../core/config/db';
 import { ActiveMissionStatus, ActiveMissionCloseReason } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';

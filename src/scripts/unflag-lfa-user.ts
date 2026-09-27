@@ -19,6 +19,7 @@
  *   temizler.
  */
 
+import '../core/config/env'; // ORTAM İLK — redis.ts REDIS_URL'i .env'den görsün (2026-09-27)
 import redisClient from '../core/config/redis';
 
 async function main() {
