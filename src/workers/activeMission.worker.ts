@@ -177,7 +177,11 @@ export class ActiveMissionWorker {
   // --- DB bootstrap ---
   private async loadOpenMissions(): Promise<string[]> {
     this.logger.info('[ActiveMissionWorker] loading open positions...');
-    const rows: ActiveMission[] = await this.prisma.activeMission.findMany({ where: { status: 'OPEN' } });
+    // SK_1 satırları bu worker'ın DEĞİL (M1-D S1-c, not §4.1): CH_13 formülü
+    // ve grid-feed fiyatı onlara uygulanmaz; tetikleri `terminal.gozcu`da.
+    const rows: ActiveMission[] = await this.prisma.activeMission.findMany({
+      where: { status: 'OPEN', rulesVersion: 'CH_13' },
+    });
     this.openMissions.clear();
     for (const pos of rows) {
       const sym = pos.symbol.toUpperCase();
@@ -262,6 +266,11 @@ export class ActiveMissionWorker {
     const position = hydratePubSubMission(
       pos as unknown as Record<string, unknown>,
     ) as unknown as ActiveMission;
+    // SK_1 atlanır (boot yüklemesiyle aynı kural; bkz. loadOpenMissions).
+    if ((position as { rulesVersion?: string }).rulesVersion === 'SK_1') {
+      this.removeFromCache(position);
+      return;
+    }
     const sym = position.symbol.toUpperCase();
     const list = (this.openMissions.get(sym) ?? []).filter(p => p.id !== position.id);
     if (position.status === 'OPEN') list.push(position as any);

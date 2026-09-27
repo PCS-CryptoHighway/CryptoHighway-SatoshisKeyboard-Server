@@ -1,0 +1,269 @@
+/**
+ * SK terminali gözcüsü — SK_1 satırlarının tetikleri (M1-D S1-c, 2026-09-27; not §4.4 · §4.5)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Tek makine: `liquidation.watcher` (API süreci, `instances: 1`) her
+ * `market:price_update`'te satırları `rulesVersion`'a göre dağıtır — CH_13
+ * bugünkü yolda kalır, SK_1 buraya gelir. Bu dosya para yazmaz: kapanış
+ * `terminal.service` › `pozisyonuKapat` (manuel uçla AYNI yol, aynı imza).
+ *
+ *  · OFFLINE (§4.5, tek sayı): olayın `meta.ts`'i yoksa ya da `TAZE_MS`
+ *    (5 s) eskiyse HİÇBİR tetik değerlendirilmez, çapa yazılmaz. Olay hiç
+ *    gelmezse nabız zamanlayıcısı OFFLINE'ı kendisi görür. Geçişte tek log:
+ *    `sk-terminal:feed.offline` / `sk-terminal:feed.online`. Geri gelince o
+ *    anki tikle değerlendirilir; kaçırılan uç uydurulmaz.
+ *  · Sıra (canlı tikte): `nextTrailAnchor` → `checkTriggers` (likidasyon →
+ *    SL → TP → trailing) → tetik varsa kapanış.
+ *  · Çapa bellekte her tikte ilerler; DB'ye pozisyon başına ≤ 1 yazma/s,
+ *    KOŞULLU (long: yalnız daha yükseğe, short: yalnız daha aşağıya) — geç
+ *    kalan yazma yeni çapayı geri almaz. Yeniden başlatmada çapa DB'den gelir
+ *    (≤ 1 s ratchet kaybı, `docs/feature_sk-terminal.md`).
+ *  · Boot gözlem penceresi (`liquidation.safety`) SK_1'de de geçerli: pencere
+ *    içinde tetik KAPATMAZ, yalnız bir kez loglanır; çapa gerçek tikle ilerler.
+ *  · Bayraktan BAĞIMSIZ: `SK_TERMINAL_ENABLED` kapansa da açık pozisyon kapanır.
+ *  · Payload'a güvenilmez: değişim olayında satır DB'den yeniden okunur
+ *    (pub/sub `side` sözlüğü ve Decimal dizeleri bu yolu bozmaz).
+ */
+import { NotificationTopic } from '@prisma/client';
+
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { publisher } from '../../core/config/redis';
+import { sendNotificationEvent } from '../notification/notification.queue';
+import { checkTriggers, nextTrailAnchor, type Position } from '../sk-piyasa/perps.rules';
+import { satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
+import { TAZE_MS } from './terminal.fiyat';
+import { pozisyonuKapat } from './terminal.service';
+
+export const SK_TERMINAL_HEARTBEAT_KEY = 'health:heartbeat:skTerminal';
+const HEARTBEAT_TTL_SEC = 10;
+const NABIZ_MS = 2_000;
+/** Çapa yazma sınırı: pozisyon başına saniyede en fazla bir (not §4.4). */
+export const CIPA_YAZMA_ARALIGI_MS = 1_000;
+
+export type BeslemeDurumu = 'live' | 'offline';
+
+type Izlenen = {
+  pos: Position;
+  userId: string;
+  sonCipaYazimi: number;
+  /** Bellekteki çapa DB'nin önünde mi (yazılmayı bekliyor). */
+  cipaBekliyor: boolean;
+};
+
+type Kapatici = typeof pozisyonuKapat;
+type Pencere = { startedAt: number; windowMs: number };
+
+export class TerminalGozcusu {
+  private izlenen = new Map<string, Izlenen>();
+  private kapaniyor = new Set<string>();
+  private gozlenen = new Set<string>();
+  private sonCanliTik = 0;
+  private durum: BeslemeDurumu | null = null;
+  private nabizZamanlayici: NodeJS.Timeout | null = null;
+  private pencere: Pencere = { startedAt: 0, windowMs: 0 };
+
+  constructor(private readonly kapat: Kapatici = pozisyonuKapat) {}
+
+  /** Watcher `start()`'ında: pencereyi paylaşır, nabzı başlatır. */
+  baslat(pencere: Pencere): void {
+    this.pencere = pencere;
+    this.nabiz(Date.now());
+    if (this.nabizZamanlayici) return;
+    this.nabizZamanlayici = setInterval(() => this.nabiz(Date.now()), NABIZ_MS);
+    this.nabizZamanlayici.unref?.();
+  }
+
+  durdur(): void {
+    if (this.nabizZamanlayici) clearInterval(this.nabizZamanlayici);
+    this.nabizZamanlayici = null;
+  }
+
+  /** Test yardımcısı: bellek sıfırlanır (pencere dahil). */
+  sifirla(): void {
+    this.izlenen.clear();
+    this.kapaniyor.clear();
+    this.gozlenen.clear();
+    this.sonCanliTik = 0;
+    this.durum = null;
+    this.pencere = { startedAt: 0, windowMs: 0 };
+  }
+
+  get izlenenSayisi(): number {
+    return this.izlenen.size;
+  }
+
+  izlenenPozisyon(id: string): Position | undefined {
+    return this.izlenen.get(id)?.pos;
+  }
+
+  /** Açık SK_1 satırı haritaya girer (boot yüklemesi ve değişim olayı). */
+  ekle(r: TerminalSatiri & { userId: string; status: string }): void {
+    if (r.rulesVersion !== 'SK_1') return;
+    if (r.status !== 'OPEN') {
+      this.izlenen.delete(r.id);
+      return;
+    }
+    let pos: Position;
+    try {
+      pos = satirdanPozisyon(r);
+    } catch (e) {
+      // Sessiz düşüm yasak: izlenmeyen pozisyonun tetiği ÇALIŞMAZ.
+      logger.error('sk-terminal:watch.row_unreadable — tetikleri İZLENMİYOR', { positionId: r.id, err: String(e) });
+      return;
+    }
+    const onceki = this.izlenen.get(r.id);
+    // Trail aynıysa bellekteki çapa DB'nin önünde olabilir: ileri olan kalır.
+    if (onceki && onceki.pos.trailPct != null && onceki.pos.trailPct === pos.trailPct) {
+      pos.trailAnchor = nextTrailAnchor(pos, onceki.pos.trailAnchor);
+    }
+    this.izlenen.set(r.id, {
+      pos,
+      userId: r.userId,
+      sonCipaYazimi: onceki?.sonCipaYazimi ?? 0,
+      cipaBekliyor: onceki?.cipaBekliyor ?? false,
+    });
+  }
+
+  cikar(id: string): void {
+    this.izlenen.delete(id);
+  }
+
+  /** `activeMissions:change` SK_1 olayı: CLOSED çıkarır, öteki satırı DB'den yeniden okur. */
+  async olay(type: string, id: string): Promise<void> {
+    if (type === 'CLOSED') {
+      this.cikar(id);
+      return;
+    }
+    const r = await prisma.activeMission.findUnique({ where: { id } });
+    if (!r) {
+      this.cikar(id);
+      return;
+    }
+    this.ekle(r);
+  }
+
+  /** Olayın yaşı: `meta.ts` yok ya da > 5 s ⇒ OFFLINE. */
+  static canliMi(metaTs: number | null, now: number): boolean {
+    return metaTs != null && Number.isFinite(metaTs) && now - metaTs <= TAZE_MS && metaTs <= now + TAZE_MS;
+  }
+
+  /**
+   * `market:price_update` işleyicisi. `prices` anahtarları pazar sembolüdür
+   * (BTC/ETH/SOL/JUP). Döndürdüğü söz tüm yazma ve kapanışlar bitince çözülür.
+   */
+  async tik(prices: Record<string, number>, metaTs: number | null, now: number = Date.now()): Promise<void> {
+    if (!TerminalGozcusu.canliMi(metaTs, now)) {
+      this.durumuYaz('offline', now);
+      return;
+    }
+    this.sonCanliTik = metaTs as number;
+    this.durumuYaz('live', now);
+    if (this.izlenen.size === 0) return;
+
+    const pencereAcik = this.pencere.windowMs > 0 && now - this.pencere.startedAt < this.pencere.windowMs;
+    const isler: Promise<unknown>[] = [];
+
+    for (const [id, iz] of this.izlenen) {
+      if (this.kapaniyor.has(id)) continue;
+      const price = prices[iz.pos.marketId];
+      if (typeof price !== 'number' || !Number.isFinite(price) || price <= 0) continue;
+
+      if (iz.pos.trailPct != null) {
+        const yeni = nextTrailAnchor(iz.pos, price);
+        if (yeni !== iz.pos.trailAnchor) {
+          iz.pos.trailAnchor = yeni;
+          iz.cipaBekliyor = true;
+        }
+        if (iz.cipaBekliyor && now - iz.sonCipaYazimi >= CIPA_YAZMA_ARALIGI_MS) {
+          iz.sonCipaYazimi = now;
+          iz.cipaBekliyor = false;
+          isler.push(this.cipaYaz(id, iz.pos));
+        }
+      }
+
+      const sebep = checkTriggers(iz.pos, price, now);
+      if (!sebep) continue;
+      if (pencereAcik) {
+        if (!this.gozlenen.has(id)) {
+          this.gozlenen.add(id);
+          logger.warn('sk-terminal:would_trigger (safety window)', { positionId: id, reason: sebep, price });
+        }
+        continue;
+      }
+      this.kapaniyor.add(id);
+      isler.push(this.tetikle(id, iz, price, now, sebep));
+    }
+    await Promise.all(isler);
+  }
+
+  /** Koşullu: yalnız çapa gerçekten ilerliyorsa yazar (geç kalan yazma geri almaz). */
+  private async cipaYaz(id: string, pos: Position): Promise<void> {
+    const deger = pos.trailAnchor.toFixed(6);
+    try {
+      await prisma.activeMission.updateMany({
+        where: {
+          id,
+          status: 'OPEN',
+          trailPct: { not: null },
+          OR: [{ trailAnchor: null }, { trailAnchor: pos.side === 'long' ? { lt: deger } : { gt: deger } }],
+        },
+        data: { trailAnchor: deger },
+      });
+    } catch (e) {
+      logger.error('sk-terminal:anchor.write_failed', { positionId: id, err: String(e) });
+      const iz = this.izlenen.get(id);
+      if (iz) iz.cipaBekliyor = true;
+    }
+  }
+
+  private async tetikle(id: string, iz: Izlenen, price: number, now: number, sebep: TerminalKapanisSebebi): Promise<void> {
+    try {
+      const kapanmis = await this.kapat(id, price, new Date(now), sebep);
+      this.izlenen.delete(id);
+      if (!kapanmis) {
+        // Yarışı kaybetmek sağlıklıdır: manuel uç ya da "hepsini kapat" önce yazdı.
+        logger.info('sk-terminal:close.lost_race', { positionId: id, reason: sebep });
+        return;
+      }
+      logger.warn(`sk-terminal:close ${sebep} ${id.slice(0, 8)} ${iz.pos.marketId} @ ${price}`);
+      if (sebep === 'liquidation') {
+        void sendNotificationEvent({
+          userId: iz.userId,
+          topic: NotificationTopic.TRADE,
+          templateKey: 'mission_failed',
+          data: { symbol: iz.pos.marketId, path: 'terminal' },
+        });
+      }
+    } catch (e) {
+      logger.error('sk-terminal:close.failed', { positionId: id, reason: sebep, err: String(e) });
+    } finally {
+      const t = setTimeout(() => this.kapaniyor.delete(id), 5_000);
+      t.unref?.();
+    }
+  }
+
+  /** Nabız: `{ts, feed, open}` — olay gelmese de OFFLINE'ı görür. */
+  nabiz(now: number): void {
+    const feed: BeslemeDurumu = this.sonCanliTik > 0 && now - this.sonCanliTik <= TAZE_MS ? 'live' : 'offline';
+    this.durumuYaz(feed, now);
+  }
+
+  get besleme(): BeslemeDurumu {
+    return this.durum ?? 'offline';
+  }
+
+  private durumuYaz(feed: BeslemeDurumu, now: number): void {
+    if (this.durum !== feed) {
+      // İlk durum da loglanır; sonrası yalnız geçişte (tik başına log yok).
+      if (feed === 'offline') logger.warn('sk-terminal:feed.offline', { lastLiveTickAt: this.sonCanliTik || null });
+      else logger.info('sk-terminal:feed.online');
+      this.durum = feed;
+    }
+    publisher
+      .setEx(SK_TERMINAL_HEARTBEAT_KEY, HEARTBEAT_TTL_SEC, JSON.stringify({ ts: now, feed, open: this.izlenen.size }))
+      .catch((e: unknown) => logger.error('sk-terminal:heartbeat.failed', { err: String(e) }));
+  }
+}
+
+export const terminalGozcusu = new TerminalGozcusu();

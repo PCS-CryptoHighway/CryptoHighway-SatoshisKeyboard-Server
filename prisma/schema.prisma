@@ -1306,6 +1306,8 @@ model ActiveMission {
   signatureKeyId   String?
   signatureVersion String?
   clientKey        String?
+  /// S1-c: manuel kapanışın idempotent anahtarı (close-all/gözcü null yazar).
+  closeClientKey   String?
 
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   order          Deployment?         @relation(fields: [orderId], references: [id])

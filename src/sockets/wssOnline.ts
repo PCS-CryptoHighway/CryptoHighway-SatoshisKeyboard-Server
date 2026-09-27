@@ -771,6 +771,10 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
           // event throttle'sız, instant tetikleyecek PnLCelebrationOverlay.
           // Backward compat: eski iOS clientlar bu type'ı default'ta ignore.
           if (evt.payload.status === 'CLOSED' && evt.payload.craftedP1x != null) {
+            // M1-D S1-c (not §4.7): SK_1 kapanışı imzalı karneyi (`skTrade` =
+            // `ClosedTradeDTO`) taşır — terminal karnesi anında, ek istek yok.
+            // Eski alanlar AYNEN kalır (1.3 istemcisi okumaya devam eder).
+            const sk = (evt.payload as unknown as { skTrade?: Record<string, unknown> }).skTrade;
             sendToClient(uid, {
               type: 'positionClosedDetail',
               payload: {
@@ -780,6 +784,19 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
                 baseEnergy: evt.payload.baseEnergy.toString(),
                 symbol: evt.payload.symbol,
                 side: evt.payload.side,
+                ...(sk
+                  ? {
+                      rulesVersion: 'SK_1',
+                      reason: sk.reason,
+                      costs: sk.costs,
+                      pnlNetUsd: sk.pnlNetUsd,
+                      payoutUsd: sk.payoutUsd,
+                      signature: sk.signature ?? null,
+                      signatureKeyId: sk.signatureKeyId ?? null,
+                      signatureVersion: sk.signatureVersion ?? null,
+                      trade: sk,
+                    }
+                  : {}),
               },
             });
           }

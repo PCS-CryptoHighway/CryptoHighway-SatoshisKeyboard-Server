@@ -24,7 +24,10 @@ import { randomUUID } from 'crypto';
 import { ActiveMission, Prisma } from '@prisma/client';
 
 import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
+import { remapSideForClient } from '../leverage/sanitize-side';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { consumeUserItemByCode } from '../user/item/user.item.service';
 import { MARKET_BY_ID, MARKETS, type MarketId } from '../sk-cekirdek/sk.config';
@@ -76,6 +79,34 @@ const bulunamadi = () => new HttpError(404, 'Position not found', undefined, 'PO
 async function hesapVarMi(uid: string): Promise<void> {
   const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });
   if (!u) throw new HttpError(409, 'Create the account before trading', undefined, 'ACCOUNT_REQUIRED');
+}
+
+// ── Olay yayını (not §4.4 · §4.7) ─────────────────────────────────────────
+/**
+ * `activeMissions:change` — mevcut kanal, yeni kanal yok. Üç tüketici:
+ * `liquidation.watcher` (SK_1 → gözcü; satırı DB'den yeniden okur, payload'a
+ * güvenmez), `activeMission.worker` (SK_1'i atlar) ve `wssOnline` (CLOSED →
+ * `positionClosedDetail` + `positionsDirty`). CLOSED yükü `skTrade` taşır:
+ * imzalı karnenin kendisi (`ClosedTradeDTO`), WS onu olduğu gibi iletir.
+ * Transaction DIŞINDA ve SONRA çağrılır: geri sarılan yazmanın olayı çıkmaz.
+ */
+export type TerminalOlayi = 'CREATED' | 'UPDATED' | 'CLOSED';
+
+export function terminalOlayiYayinla(type: TerminalOlayi, r: Satir): void {
+  let payload: Record<string, unknown>;
+  try {
+    payload = { ...remapSideForClient(r as unknown as Record<string, unknown>) };
+    if (type === 'CLOSED') payload.skTrade = kapanisDto(r);
+  } catch (e) {
+    logger.error('sk-terminal:event.build_failed', { positionId: r.id, type, err: String(e) });
+    return;
+  }
+  publisher
+    .publish(
+      'activeMissions:change',
+      JSON.stringify({ version: 'v1', type, payload, meta: { ts: new Date().toISOString(), source: 'sk-terminal' } }),
+    )
+    .catch((e) => logger.error('sk-terminal:event.publish_failed', { positionId: r.id, type, err: String(e) }));
 }
 
 // ── DTO'lar (not §4.2 `PositionDTO` · §4.3 `ClosedTradeDTO`) ─────────────────
@@ -335,6 +366,7 @@ export async function pozisyonAc(
     throw e;
   }
   const s = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+  terminalOlayiYayinla('CREATED', s);
   return { yeni: true, dto: pozisyonDto(s, now.getTime()) };
 }
 
@@ -383,6 +415,9 @@ export async function tetikleriGuncelle(
   if (sorun) throw tetikGecersiz(sorun);
 
   // Trail ilk kez konunca çapa = şimdiki tik; kaldırılınca çapa da gider.
+  // Trail AYNI kalıyorsa çapa YAZILMAZ: gözcü onu okumamızla yazmamız
+  // arasında ileri taşımış olabilir (ratchet geri gitmez).
+  const trailDegisti = b.trailPct !== undefined && trailPct !== p.trailPct;
   const cipa = trailPct == null ? null : p.trailPct == null ? f.price : p.trailAnchor;
   const u = await prisma.activeMission.updateMany({
     where: { id, status: 'OPEN' },
@@ -390,27 +425,47 @@ export async function tetikleriGuncelle(
       takeProfit: tp == null ? null : tp.toFixed(6),
       stopLoss: sl == null ? null : sl.toFixed(6),
       trailPct: trailPct == null ? null : trailPct.toFixed(6),
-      trailAnchor: cipa == null ? null : cipa.toFixed(6),
+      ...(trailDegisti ? { trailAnchor: cipa == null ? null : cipa.toFixed(6) } : {}),
     },
   });
   if (u.count === 0) {
     throw new HttpError(409, 'The position closed before the change', { positionId: id }, 'POSITION_STATE_CHANGED');
   }
-  return pozisyonDto(await prisma.activeMission.findUniqueOrThrow({ where: { id } }), now.getTime());
+  const guncel = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+  terminalOlayiYayinla('UPDATED', guncel);
+  return pozisyonDto(guncel, now.getTime());
 }
 
-// ── Kapanış (manuel uç + S1-c gözcüsü aynı yol) ─────────────────────────────
+// ── Kapanış (manuel uç · gözcü · "hepsini kapat" · Classic tekli kapanış: TEK yol) ──
 /**
  * OPEN → CLOSED koşullu yazma sahiplenmedir: gözcü ile manuel kapanış
  * yarışırsa yalnız biri yazar (öteki `null` alır). Ödeme aynı transaction'da,
  * `sk-pos-close:<id>` anahtarıyla — ikinci kez ödenmez. Kayıt defterden
- * kurulur ve (anahtar varsa) aynı transaction'da imzalanır.
+ * kurulur ve (anahtar varsa) aynı transaction'da imzalanır. Commit'ten SONRA
+ * `activeMissions:change` CLOSED yayını (WS karnesi + gözcü/worker haritası).
+ *
+ * `craftedP1x` = net (ödeme − teminat), P1X: 1.3 okuyucuları (Activity,
+ * True Position, `positionClosedDetail.pnl`) aynı satırdan aynı neti görür.
+ * `closeKey` yalnız terminalin manuel ucundan gelir; öteki yollar null yazar.
  */
 export async function pozisyonuKapat(
   id: string,
   price: number,
   now: Date,
   reason: TerminalKapanisSebebi,
+  closeKey: string | null = null,
+): Promise<Satir | null> {
+  const kapanmis = await kapanisTransaction(id, price, now, reason, closeKey);
+  if (kapanmis) terminalOlayiYayinla('CLOSED', kapanmis);
+  return kapanmis;
+}
+
+function kapanisTransaction(
+  id: string,
+  price: number,
+  now: Date,
+  reason: TerminalKapanisSebebi,
+  closeKey: string | null,
 ): Promise<Satir | null> {
   return prisma.$transaction(async (tx) => {
     const r = await tx.activeMission.findUnique({ where: { id } });
@@ -429,6 +484,8 @@ export async function pozisyonuKapat(
         costCloseP1x: pozisyonP1x(t.costs.close),
         costSlipExitP1x: pozisyonP1x(pos.qty * Math.abs(price - t.exitPrice)),
         payoutP1x: String(odemeP1x),
+        craftedP1x: new Prisma.Decimal(odemeP1x).minus(r.baseEnergy),
+        closeClientKey: closeKey,
       },
     });
     if (w.count === 0) return null;
@@ -453,16 +510,24 @@ export async function pozisyonuKapat(
 
 // ── POST /positions/:id/close ───────────────────────────────────────────────
 /**
- * Pozisyon zaten kapalıysa: MANUEL kapanmışsa aynı karne 200 (istemcinin
- * tekrarı); başka bir yol (gözcü) kapattıysa 409 `POSITION_STATE_CHANGED` —
- * istemci aynı kaydı `GET /trades`ten alır.
+ * Pozisyon zaten kapalıysa: AYNI `clientKey` ile kapanmışsa aynı karne 200
+ * (istemcinin tekrarı); başka bir yol (gözcü, "hepsini kapat", Classic)
+ * kapattıysa 409 `POSITION_STATE_CHANGED {reason}` — istemci aynı kaydı
+ * `GET /trades`ten alır. (S1-b.2 sapma iii kapandı: ayrım artık sebep değil
+ * anahtar; "hepsini kapat" da MANUAL yazar ama anahtarsızdır.)
  */
-export async function pozisyonuKapatUc(uid: string, id: string, kaynak: TerminalFiyatKaynagi, now: Date = new Date()) {
+export async function pozisyonuKapatUc(
+  uid: string,
+  id: string,
+  clientKey: string,
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+) {
   await hesapVarMi(uid);
   const r = await acikSk1(uid, id);
   const kapaliyken = (s: Satir) => {
-    if (s.closeReason === 'MANUAL') return kapanisDto(s);
-    throw new HttpError(409, 'The position was closed by its trigger', { positionId: id, reason: s.closeReason }, 'POSITION_STATE_CHANGED');
+    if (s.closeClientKey != null && s.closeClientKey === clientKey) return kapanisDto(s);
+    throw new HttpError(409, 'The position was closed elsewhere', { positionId: id, reason: s.closeReason }, 'POSITION_STATE_CHANGED');
   };
   if (r.status !== 'OPEN') return kapaliyken(r);
 
@@ -470,9 +535,37 @@ export async function pozisyonuKapatUc(uid: string, id: string, kaynak: Terminal
   const f = await kaynak.olc(p.marketId, now.getTime());
   if (!f) throw fiyatYok(p.marketId); // pozisyon açık kalır
 
-  const kapanmis = await pozisyonuKapat(id, f.price, now, 'manual');
+  const kapanmis = await pozisyonuKapat(id, f.price, now, 'manual', clientKey);
   if (kapanmis) return kapanisDto(kapanmis);
   return kapaliyken(await prisma.activeMission.findUniqueOrThrow({ where: { id } }));
+}
+
+// ── 1.3 yollarından SK_1 kapanışı ("hepsini kapat" · Classic tekli kapanış) ──
+/**
+ * Tek liste gereği Classic'in "hepsini kapat"ı ve tekli kapanışı SK_1
+ * satırını da görür; formül SK'nindir (not §4.4). Fiyat yalnız canlı tik:
+ * tik yoksa o satır AÇIK kalır (`atlanan`), yedek fiyat okunmaz (FK6JTC1W).
+ */
+export async function sk1SatirlariniKapat(
+  satirlar: Satir[],
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+): Promise<{ kapanan: Satir[]; atlanan: Array<{ id: string; sebep: 'PRICE_OFFLINE' | 'ALREADY_CLOSED' }> }> {
+  const kapanan: Satir[] = [];
+  const atlanan: Array<{ id: string; sebep: 'PRICE_OFFLINE' | 'ALREADY_CLOSED' }> = [];
+  for (const r of satirlar) {
+    if (r.rulesVersion !== 'SK_1') continue;
+    const f = await kaynak.olc(r.symbol as MarketId, now.getTime());
+    if (!f) {
+      atlanan.push({ id: r.id, sebep: 'PRICE_OFFLINE' });
+      continue;
+    }
+    const k = await pozisyonuKapat(r.id, f.price, now, 'manual');
+    if (k) kapanan.push(k);
+    else atlanan.push({ id: r.id, sebep: 'ALREADY_CLOSED' });
+  }
+  if (atlanan.length) logger.warn('sk-terminal:bulk_close.skipped', { atlanan });
+  return { kapanan, atlanan };
 }
 
 // ── GET /trades ─────────────────────────────────────────────────────────────

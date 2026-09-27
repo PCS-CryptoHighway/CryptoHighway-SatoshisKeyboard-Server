@@ -147,6 +147,9 @@ router.patch('/positions/:id/triggers', validator(tetikSchema), tetikHandler);
  *     description: >
  *       Sayılar imzalanan kaydın sayılarıdır; signature/signatureKeyId/signatureVersion
  *       üçü birlikte null olabilir (sunucuda anahtar yokken kapanış; K4).
+ *       Aynı clientKey ile tekrar → 200 aynı karne. Pozisyonu başka yol kapattıysa
+ *       (gözcü tetiği, "hepsini kapat", Classic kapanışı) → 409 POSITION_STATE_CHANGED
+ *       {positionId, reason}; karne GET /trades'te.
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string, format: uuid } }
@@ -158,7 +161,7 @@ router.patch('/positions/:id/triggers', validator(tetikSchema), tetikHandler);
  *     responses:
  *       200: { description: "ClosedTradeDTO { id, marketId, side, mode, leverage, marginUsd, sizeUsd, entryPrice, exitPrice, openedAt, closedAt, reason, payoutUsd, pnlNetUsd, pnlPct, gross, costs{open,impact,slippage,borrow,close,total}, breakEvenMovePct, movePct, atr15m, signature, signatureKeyId, signatureVersion }" }
  *       404: { description: "POSITION_NOT_FOUND" }
- *       409: { description: "PRICE_OFFLINE (pozisyon açık kalır) · POSITION_STATE_CHANGED (tetik önce kapattı)" }
+ *       409: { description: "PRICE_OFFLINE (pozisyon açık kalır) · POSITION_STATE_CHANGED (başka yol önce kapattı; details.reason)" }
  */
 router.post('/positions/:id/close', validator(kapanisSchema), kapanisHandler);
 

@@ -88,7 +88,7 @@ export const tetikHandler = sar(async (req, res) => {
 });
 
 export const kapanisHandler = sar(async (req, res) => {
-  res.json(await pozisyonuKapatUc(uidOf(req), req.params.id, kaynak));
+  res.json(await pozisyonuKapatUc(uidOf(req), req.params.id, req.body.clientKey, kaynak));
 });
 
 export const islemlerHandler = sar(async (req, res) => {

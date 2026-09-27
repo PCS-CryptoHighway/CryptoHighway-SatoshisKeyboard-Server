@@ -47,6 +47,9 @@ import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map'
 import { remapSideForClient } from '../sanitize-side';
 import { isMovementCloseReason, tickTme } from '../../tme/tme.service';
 import { yuksekSuIsaretiYaz } from '../../user/user-record.service';
+import type { MarketId } from '../../sk-cekirdek/sk.config';
+import { terminalFiyatKaynagi } from '../../sk-terminal/terminal.fiyat';
+import { pozisyonuKapat, sk1SatirlariniKapat } from '../../sk-terminal/terminal.service';
 
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
@@ -161,6 +164,8 @@ export const harvestOpenProfits = async (userId: string) => {
         userId,
         status: ActiveMissionStatus.OPEN,
         actioned: false,
+        // SK kurallarında harvest yok (not §4.4): SK_1 satırı hasat edilmez.
+        rulesVersion: 'CH_13',
       },
     });
 
@@ -285,6 +290,8 @@ export const previewHarvestOpenProfits = async (userId: string) => {
         userId,
         status: ActiveMissionStatus.OPEN,
         actioned: false,
+        // SK kurallarında harvest yok (not §4.4): SK_1 satırı hasat edilmez.
+        rulesVersion: 'CH_13',
       },
     });
 
@@ -354,11 +361,54 @@ export const previewHarvestOpenProfits = async (userId: string) => {
   }
 };
 
+/**
+ * Classic tekli kapanış (HTTP `/:id/close`, WS `manualCloseRequest`) bir SK_1
+ * satırına geldiğinde: terminalin kapanış yolu, canlı tik (≤ 5 s). Tik yoksa
+ * Classic'in bugünkü sözleşmesi — 503 `PRICE_FEED_UNAVAILABLE`, pozisyon
+ * dokunulmamış. Tetik sebepleri (TP/SL/likidasyon) SK_1'de yalnız gözcünündür.
+ */
+async function sk1TekliKapanis(positionId: string, userId: string, closeReason: ActiveMissionCloseReason) {
+  if (closeReason !== ActiveMissionCloseReason.MANUAL) {
+    throw new HttpError(
+      409,
+      'SK terminal positions are closed by the terminal watcher',
+      { positionId, closeReason },
+      'RULES_VERSION_MISMATCH',
+    );
+  }
+  const r = await prisma.activeMission.findFirst({
+    where: { id: positionId, userId, status: ActiveMissionStatus.OPEN },
+  });
+  if (!r) return null;
+  const f = await terminalFiyatKaynagi().olc(r.symbol as MarketId, Date.now());
+  if (!f) {
+    throw new HttpError(
+      503,
+      'Price feed is unavailable right now — your position is untouched. Try again in a moment.',
+      { symbol: r.symbol },
+      'PRICE_FEED_UNAVAILABLE',
+    );
+  }
+  const kapanmis = await pozisyonuKapat(positionId, f.price, new Date(), 'manual');
+  if (!kapanmis) {
+    throw new HttpError(409, 'Position state changed; cannot close', undefined, 'POSITION_STATE_CHANGED');
+  }
+  return kapanmis;
+}
+
 export const closeActiveMission = async (data: unknown) => {
   try {
     const parsed = validate(closePositionCommandSchema, data);
     const { positionId, closePrice, closeReason, userId } = parsed;
     let currentPrice: Decimal | undefined = closePrice;
+
+    // SK_1 satırı (tek liste gereği Classic'te de görünür) SK formülüyle
+    // kapanır — CH_13 hesabı ona uygulanmaz (M1-D S1-c, not §4.4).
+    const kural = await prisma.activeMission.findFirst({
+      where: { id: positionId, userId },
+      select: { rulesVersion: true },
+    });
+    if (kural?.rulesVersion === 'SK_1') return sk1TekliKapanis(positionId, userId, closeReason);
 
     logger.debug('closePosition.start', { data });
 
@@ -789,12 +839,21 @@ export const closeAllActiveMissions = async (
   try {
     // When source is SIGNAL, close all signal positions (called by signal service).
     // Otherwise, skip missionLocked positions to prevent manual bulk close of signal positions.
+    //
+    // M1-D S1-c (not §4.4): "hepsini kapat" TEK LİSTE gereği SK terminalinin
+    // pozisyonlarını da kapatır — MARKETPLACE istenince SK_TERMINAL de dahil.
+    const kaynaklar =
+      source === DeploymentSource.MARKETPLACE
+        ? { source: { in: [DeploymentSource.MARKETPLACE, DeploymentSource.SK_TERMINAL] } }
+        : source
+          ? { source }
+          : {};
     const positions = await prisma.activeMission.findMany({
       where: {
         userId,
         status: ActiveMissionStatus.OPEN,
         ...(side && { side }),
-        ...(source && { source }),
+        ...kaynaklar,
         ...(source !== DeploymentSource.MISSION && { missionLocked: false }),
       },
     });
@@ -803,7 +862,15 @@ export const closeAllActiveMissions = async (
 
     const reason = side ? `CLOSE_ALL_${side}` : 'CLOSE_ALL';
 
-    return await processBulkClose(userId, positions, reason, source);
+    // Kural sürümüne göre kapatma formülü: SK_1 terminalin tek kapanış
+    // yolundan (canlı tik; yoksa AÇIK kalır), CH_13 bugünkü toplu yoldan.
+    const sk1 = positions.filter(p => p.rulesVersion === 'SK_1');
+    const ch13 = positions.filter(p => p.rulesVersion !== 'SK_1');
+    const skKapanan = sk1.length
+      ? (await sk1SatirlariniKapat(sk1, terminalFiyatKaynagi())).kapanan
+      : [];
+    const ch13Kapanan = ch13.length ? await processBulkClose(userId, ch13, reason, source) : [];
+    return [...ch13Kapanan, ...skKapanan];
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Position');
@@ -820,7 +887,16 @@ export const closeAllActiveMissions = async (
  * okudu" durumunun TAM karşılığıdır ve kilit zamanlamasına bağlı değildir.
  * Üretim yolu bu export'u kullanmaz — tek çağıranı `closeAllActiveMissions`.
  */
-export const processBulkClose = async (userId: string, positions: ActiveMission[], reasonCode: string, source?: DeploymentSource) => {
+export const processBulkClose = async (userId: string, allPositions: ActiveMission[], reasonCode: string, source?: DeploymentSource) => {
+  // SAVUNMA: CH_13 formülü SK_1 satırına ASLA uygulanmaz (ücretsiz iade olurdu).
+  const positions = allPositions.filter(p => p.rulesVersion !== 'SK_1');
+  if (positions.length !== allPositions.length) {
+    logger.error('bulkClose.sk1_rejected — SK_1 satırı CH_13 toplu yoluna geldi, atlandı', {
+      userId,
+      atlanan: allPositions.length - positions.length,
+    });
+  }
+  if (!positions.length) return [];
   const symbols = Array.from(new Set(positions.map(p => p.symbol)));
   const priceMap = await measuredPriceMap(symbols, 'bulkClose');
 

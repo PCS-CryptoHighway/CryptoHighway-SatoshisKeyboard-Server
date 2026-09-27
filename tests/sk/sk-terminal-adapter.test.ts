@@ -2,7 +2,8 @@
  * SK terminali · S1-a — PositionRules adapter + add-only göç (M1-D, 2026-09-27)
  *
  * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
- *  T1 — göç YALNIZ EKLER: `20260927120000_sk_terminal` içinde DROP / RENAME /
+ *  T1 — göç YALNIZ EKLER: `20260927120000_sk_terminal` ve S1-c'nin
+ *       `20260927180000_sk_terminal_close_key` göçünde DROP / RENAME /
  *       TYPE daraltma / SET NOT NULL yok (not §7.4 `schema_add_only`).
  *  T2 — saf gidiş-dönüş: `openPosition` → satır (Dec(36,6) dizeleri) →
  *       `satirdanPozisyon` → mark ve kapanış sayıları bellekteki pozisyonla
@@ -26,6 +27,7 @@ import { pozisyondanSatir, satirdanPozisyon, type TerminalSatiri } from '../../s
 import { resetDatabase } from '../utils/resetDatabase';
 
 const GOC = join(process.cwd(), 'prisma/migrations/20260927120000_sk_terminal/migration.sql');
+const GOC_KAPANIS = join(process.cwd(), 'prisma/migrations/20260927180000_sk_terminal_close_key/migration.sql');
 
 function yorumsuz(sql: string): string {
   return sql
@@ -99,6 +101,12 @@ describe('SK terminal · S1-a · add-only göç', () => {
     expect(sql).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b/i);
     // NOT NULL yalnız DEFAULT'lu sütunda (mevcut satırlar CH_13 olur)
     for (const satir of sql.split('\n').filter((l) => /NOT NULL/.test(l))) expect(satir).toMatch(/DEFAULT/);
+  });
+  it('T1b S1-c göçü yalnız ekler (closeClientKey, boş olabilir)', () => {
+    const sql = yorumsuz(readFileSync(GOC_KAPANIS, 'utf-8'));
+    expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS "closeClientKey" TEXT;/); // vakum
+    expect(sql).not.toMatch(/\bDROP\b|\bRENAME\b|\bALTER\s+COLUMN\b|\bSET\s+NOT\s+NULL\b|\bNOT\s+NULL\b/i);
+    expect(sql).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b/i);
   });
 });
 
