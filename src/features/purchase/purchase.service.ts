@@ -11,6 +11,11 @@ import { addItemToUser, addItemToUserWithQuantity } from '../item/item.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { depositFunds } from '../memoryCore/memoryCore.service';
 import { grantSeasonPremiumByPackKey } from '../season/season.service';
+import {
+  bekleyenTeslimiDefterle,
+  bekleyenTeslimiKapat,
+  geciciDogrulamaHatasi,
+} from './bekleyen-teslim';
 import { accrueVipPoints } from '../vip/vip.service';
 import { getTopUp } from '../caravan/topup/caravan.topup.service';
 import { isProductBlocked, isCaravanItemBlocked, isTopupBlocked } from './storefront-guard';
@@ -384,6 +389,34 @@ export const purchase = async (data: unknown) => {
       productId: providerProductId,
     });
     if (!validationResult.success || !validationResult.isValid) {
+      // 🔴 GEÇİCİ ≠ GEÇERSİZ (DERSLER KARAR 19b, 2026-09-27). Sağlayıcıya
+      // ulaşılamadı / 5xx / anahtar okunamadı ⇒ hüküm YOK. 400 "makbuzun
+      // geçersiz" derdi — yalan. Ayrı yol: bekleyen teslim kaydı + 503 + ilk
+      // seferde bildirim; iş (`bekleyen-teslim.job`) Apple'a yeniden sorar,
+      // istemci de kuyruğundan yeniden gönderir. Ödenmiş teslim kaybolmaz.
+      if (validationResult.transient) {
+        const kayit = await bekleyenTeslimiDefterle({
+          userId: command.userId,
+          provider: command.provider,
+          transactionId: validationResult.transactionId,
+          productRef: providerProductId,
+          komut: { kind: 'PURCHASE', body: command as unknown as Record<string, unknown> },
+          hata: validationResult.error ?? null,
+        });
+        logger.warn('purchase.validation.transient', {
+          provider: command.provider,
+          transactionId: validationResult.transactionId,
+          attempts: kayit.denemeler,
+          newLedgerRow: kayit.yeni,
+          validationError: validationResult.error,
+        });
+        throw geciciDogrulamaHatasi(
+          'PURCHASE_VALIDATION_UNAVAILABLE',
+          command.provider,
+          validationResult.transactionId,
+          kayit.denemeler,
+        );
+      }
       // Server-side full detay log, client'a sadece kısa mesaj.
       logger.warn('purchase.validation.failed', {
         provider: command.provider,
@@ -528,6 +561,13 @@ export const purchase = async (data: unknown) => {
       }
 
       // Önceki seansta consume başarısız olmuş olabilir — tekrar dener (provider'lar idempotent).
+      // Teslim ZATEN yazılıymış: bu işlem için açık bekleyen teslim kaydı kapanır.
+      await bekleyenTeslimiKapat(
+        command.provider,
+        validationResult.transactionId,
+        `idempotent:${existingPurchase.id}`,
+      );
+
       try {
         await storeProviderService.consume(command.provider, command.receipt, providerProductId);
         logger.info('purchase.consume.retry.success', {
@@ -732,6 +772,11 @@ export const purchase = async (data: unknown) => {
           );
           // Yarışı KARŞI istek kazandı ve grant'ı O uyguladı — bu istek
           // hiçbir şey teslim etmedi. İki tören oynamaz.
+          await bekleyenTeslimiKapat(
+            command.provider,
+            validationResult.transactionId,
+            `race_winner:${winner.id}`,
+          );
           return { ...winner, delivered: false };
         }
       }
@@ -784,6 +829,15 @@ export const purchase = async (data: unknown) => {
 
       throw createError;
     }
+
+    // 🔴 TESLİM YAZILDI ⇒ bekleyen teslim kaydı (varsa) KAPANIR (KARAR 19b).
+    // Geçici hatadan sonra gelen başarılı deneme aynı `transactionId`yi taşır;
+    // açık satır burada `resolvedAt` alır. Defter kapanışı asıl akışı düşürmez.
+    await bekleyenTeslimiKapat(
+      command.provider,
+      validationResult.transactionId,
+      `delivered:${purchase.id}`,
+    );
 
     try {
       await storeProviderService.consume(command.provider, command.receipt, providerProductId);

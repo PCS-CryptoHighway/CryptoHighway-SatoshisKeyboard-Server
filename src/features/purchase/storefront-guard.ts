@@ -476,6 +476,34 @@ export async function runStorefrontAudit(now: Date = new Date()): Promise<Storef
     }
   }
 
+  // ── C1.12 YETİM PREMIUM PACK — pack→sezon yönü (2026-09-27, DERSLER KARAR 19 turu)
+  //
+  // 🔴 KAPISIZ KALAN DİLİM (kapı-doğrulama 2026-08-25, kritik): kalkanın sezon
+  // kuralları hep SEZON→PACK yönündeydi (C1.5 · C1.6b · C1.7 · C1.8). Ters yön
+  // — anahtarı `__premium_pass` ile biten AKTİF bir paketi HİÇBİR sezonun
+  // `premiumPackKey`i göstermiyorsa — hiçbir kuralın görüş alanında değildi.
+  // O paket satılır, `grantSeasonPremiumByPackKey` yetim dalına düşer:
+  // Gold/item kısmı verilir (varsa), premium şerit AÇILMAZ, borç deftere
+  // düşer (`season_orphan_packkey`). Yani "para alınır, asıl ürün verilmez"
+  // ÖDEME SONRASI yakalanıyordu; kalkanın işi ise ÖDEME ÖNCESİ kapatmaktır.
+  // C1.11 yalnız `gold 0 · item 0` yetimi yakalar; Gold taşıyan yetim geçer.
+  // `sezonPremiumAnahtarlari` (C1.11) her statüdeki sezonu içerir: ENDED
+  // sezonun paketi burada yetim DEĞİLDİR — onu C1.6b kapatır.
+  for (const k of packs) {
+    if (!k.key.endsWith(SEZON_PREMIUM_PACK_SONEKI)) continue;
+    if (sezonPremiumAnahtarlari.has(k.key)) continue;
+    violations.push({
+      kind: 'YANLIŞ_SATIŞ',
+      surface: 'packDefinition',
+      id: k.key,
+      detail:
+        `AKTİF premium paket ama hiçbir SeasonDefinition.premiumPackKey onu göstermiyor → ` +
+        'satın alma premium şeridi AÇAMAZ (yetim dal); ödeme öncesi kapatıldı',
+    });
+    blockedPackKeys.add(k.key);
+    blockedProductIds.add(k.appleProductId);
+  }
+
   // ── C1.3 subscriptionPlan — LIFETIME (verilen plan) BİLEREK denetim dışı
   const plans = await prisma.subscriptionPlan.findMany({
     include: { storeProduct: { select: { appleProductId: true, productType: true, status: true } } },

@@ -144,10 +144,38 @@ export class AppleStoreAdapter implements IStoreAdapter {
     const code = error?.response?.data?.errorCode;
     if (code === 5000001) return true;
     if (typeof status === 'number' && status >= 500) return true;
-    // Ağ katmanı (bağlantı sıfırlandı / zaman aşımı) — cevap yok.
-    if (!error?.response && (error?.code === 'ECONNRESET' || error?.code === 'ETIMEDOUT')) {
+    // 429: Apple hız sınırı — "biraz sonra" demektir, "geçersiz" değil.
+    if (status === 429) return true;
+    // Ağ katmanı (bağlantı sıfırlandı / zaman aşımı / DNS) — cevap yok.
+    if (
+      !error?.response &&
+      ['ECONNRESET', 'ETIMEDOUT', 'ECONNABORTED', 'ENOTFOUND', 'EAI_AGAIN'].includes(error?.code)
+    ) {
       return true;
     }
+    return false;
+  }
+
+  /**
+   * 🔴 SONUÇSUZ mu, HÜKÜM mü? (DERSLER KARAR 19b, 2026-09-27)
+   *
+   * `validatePurchase` catch'inde: bu hata "işlem geçersiz" HÜKMÜ mü, yoksa
+   * doğrulama SORULAMADI mı? Hüküm ⇒ `transient:false` ⇒ 400 (haklı ret).
+   * Sonuçsuz ⇒ `transient:true` ⇒ 503 + bekleyen teslim kaydı + yeniden sorma.
+   *   · imza doğrulaması düştü (`VerificationException`) → HÜKÜM
+   *   · 404 (iki ortamda da yok) → HÜKÜM
+   *   · 5xx / 5000001 / 429 / ağ (yeniden denenebilir, ama denemeler bitti) → SONUÇSUZ
+   *   · 401 / 403 → SONUÇSUZ: bizim anahtar ya da yetki; işlemin suçu değil
+   *   · cevap yok (anahtar dosyası, DNS, kod) → SONUÇSUZ: Apple'a hiç sorulamadı
+   */
+  static dogrulamaSonucsuzMu(hata: unknown): boolean {
+    const error = hata as { response?: { status?: number }; code?: string } | undefined;
+    if (error instanceof VerificationException) return false;
+    const status = error?.response?.status;
+    if (status === 404) return false;
+    if (AppleStoreAdapter.isRetryableAppleError(error)) return true;
+    if (status === 401 || status === 403) return true;
+    if (!error?.response) return true;
     return false;
   }
 
@@ -196,9 +224,14 @@ export class AppleStoreAdapter implements IStoreAdapter {
   async validatePurchase(transactionId: string): Promise<IValidationResult> {
     logger.debug('Validating Apple transaction', { transactionId });
 
-    const token = this.generateJWT('appstoreconnect-v1');
-
     try {
+      // 🔴 JWT try İÇİNDE (KARAR 19b; teşhis `wf_6217c4df-57c`: apple.adapter.ts:199).
+      // Anahtar dosyası okunamadığında (ENOENT — 2026-09-26'da canlı görüldü:
+      // `AuthKey_undefined`) eskiden buradan fırlayan hata catch'e uğramıyor,
+      // genel 500 oluyor ve ödenmiş işlemin hiçbir kaydı kalmıyordu. Şimdi
+      // aynı catch'e düşer ve SONUÇSUZ diye damgalanır: işlem geçersiz değil,
+      // bizim kapımız kapalı.
+      const token = this.generateJWT('appstoreconnect-v1');
       // TEK DENEME YETMİYOR — CANLI ÖLÇÜLDÜ (2026-08-06).
       //
       // TestFlight'ta abonelik satın alınamıyordu. Sebep bizim kodumuz ya da
@@ -257,12 +290,35 @@ export class AppleStoreAdapter implements IStoreAdapter {
           isValid: false,
           transactionId,
           productId: '',
+          transient: false,
           error: `Apple signed payload doğrulaması başarısız (status=${error.status})`,
         };
       }
 
-      logger.error('Error validating Apple purchase', {
+      // Anahtar dosyası / imzalama — Apple'a HİÇ SORULAMADI. Bu bizim
+      // yapılandırma arızamızdır; oyuncunun işlemi geçerli olabilir.
+      if (error?.code === 'ENOENT' || error?.syscall === 'open' || /PEM|secretOrPrivateKey|asymmetric key/i.test(String(error?.message))) {
+        logger.error('[apple-adapter] APPLE_KEY_UNREADABLE — Apple anahtarı okunamadı/imzalanamadı; doğrulama SORULAMADI', {
+          transactionId,
+          keyId: this.keyId,
+          code: error?.code,
+          message: error?.message,
+        });
+        return {
+          success: false,
+          isValid: false,
+          transactionId,
+          productId: '',
+          transient: true,
+          error: 'APPLE_KEY_UNREADABLE',
+        };
+      }
+
+      const sonucsuz = AppleStoreAdapter.dogrulamaSonucsuzMu(error);
+      logger.error(sonucsuz ? 'Apple validation INCONCLUSIVE (transient)' : 'Error validating Apple purchase', {
         transactionId,
+        transient: sonucsuz,
+        status: error.response?.status,
         error: error.response?.data || error.message,
       });
 
@@ -272,6 +328,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
           isValid: false,
           transactionId,
           productId: '',
+          transient: false,
           error: 'Transaction not found. (404)',
         };
       }
@@ -281,6 +338,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
         isValid: false,
         transactionId,
         productId: '',
+        transient: sonucsuz,
         error: error.response?.data?.errorMessage || error.message || 'Apple validation failed',
       };
     }

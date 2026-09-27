@@ -13,6 +13,11 @@ import { jetonBuHesabinMi } from '../store-provider/hesap-jetonu';
 import { removeSubscriptionRoleSafely } from './subscription-role.guard';
 import { verifyAndDecodeTransaction } from '../store-provider/apple.jws-verifier';
 import { anchorForIndex } from './grant/month-index';
+import {
+  bekleyenTeslimiDefterle,
+  bekleyenTeslimiKapat,
+  geciciDogrulamaHatasi,
+} from '../purchase/bekleyen-teslim';
 
 /**
  * Kullanıcı abonelik satın alır (İlk satın alma)
@@ -94,6 +99,31 @@ export const purchaseSubscription = async (data: {
     });
 
     if (!validationResult.success || !validationResult.isValid) {
+      // 🔴 GEÇİCİ ≠ GEÇERSİZ (DERSLER KARAR 19b) — `purchase.service`in ikizi.
+      // Sağlayıcı sonuçsuz kaldıysa 400 değil 503 + bekleyen teslim kaydı.
+      if (validationResult.transient) {
+        const kayit = await bekleyenTeslimiDefterle({
+          userId,
+          provider,
+          transactionId: validationResult.transactionId,
+          productRef: providerProductId,
+          komut: { kind: 'SUBSCRIPTION', body: { storeProductId, receipt, provider } },
+          hata: validationResult.error ?? null,
+        });
+        logger.warn('subscription.purchase.validation.transient', {
+          userId,
+          provider,
+          transactionId: validationResult.transactionId,
+          attempts: kayit.denemeler,
+          newLedgerRow: kayit.yeni,
+        });
+        throw geciciDogrulamaHatasi(
+          'SUBSCRIPTION_PURCHASE_VALIDATION_UNAVAILABLE',
+          provider,
+          validationResult.transactionId,
+          kayit.denemeler,
+        );
+      }
       throw new HttpError(
         400,
         'Subscription purchase validation failed',
@@ -627,6 +657,9 @@ export const purchaseSubscription = async (data: {
     // Grant özeti abonelik satırının YANINDA döner (ayrı uç değil — teslim
     // töreni satın alma yanıtının aynı karesinde tetiklenmeli). Bilinmeyen
     // anahtar iOS Decodable'ı kırmaz; eski istemciler etkilenmez.
+    // Teslim yazıldı ⇒ açık bekleyen teslim kaydı kapanır (KARAR 19b).
+    await bekleyenTeslimiKapat(provider, validationResult.transactionId, `delivered:${subscription.id}`);
+
     return { ...subscription, grant: grantSummary };
   } catch (error) {
     if (error instanceof HttpError) throw error;
