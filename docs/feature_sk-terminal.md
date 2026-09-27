@@ -86,6 +86,42 @@ anahtarlar `sk-pos-open:<id>` / `sk-pos-close:<id>`. Kapanışta `craftedP1x` = 
 Fiyat: SK yolunda yalnız `market:ticks:<SYM>:1s` ≤ 5 s. `proxy:price` ve
 `FALLBACK_PRICES` (grid-feed) **okunmaz** (FK6JTC1W).
 
+## İkinci sunucu (worktree) — runbook (2026-09-28, DENETIM-M1D-E2E §B)
+Ana `Server/` 3000'de canlı çalışır; ikinci süreç ona, dev DB'ye ve ana Redis'e
+dokunmadan kalkar. Port şimi ve `secrets/` symlink'i artık GEREKMEZ (B2 · B3).
+
+1. **Redis: ayrı SÜREÇ, ayrı PORT (B1).** `REDIS_URL=redis://…:6380/2` YETMEZ —
+   Redis pub/sub DB numarasından bağımsızdır: `activeMissions:change`,
+   `market:price_update`, `notifications:new` ana sunucuyla ortak olur; ana
+   sunucunun `liquidation.watcher`ı olay yükünü DB'ye bakmadan belleğe alır ve
+   kopyanın SK_1 pozisyonlarını CH_13 kuralıyla izleyip kapatmaya kalkar.
+   ```
+   /opt/homebrew/bin/redis-server --port 6390 --save "" --appendonly no --daemonize yes --logfile /tmp/redis6390.log
+   ```
+   Bitişte: `/opt/homebrew/bin/redis-cli -p 6390 shutdown nosave`.
+   - `bullmq.ts` `REDIS_HOST` doluysa `REDIS_URL`i yok sayar. Ana `.env`de
+     `REDIS_HOST` anahtarı yok (yalnız anahtar adı ölçüldü, 2026-09-28); eklenirse
+     önekte `REDIS_HOST=127.0.0.1 REDIS_PORT=6390` (ve `REDIS_PASSWORD=`) da verilir.
+2. **DB: dev DB değil.** Kopya (`createdb` + `pg_dump | psql`, ardından
+   `prisma migrate deploy` YALNIZ kopya URL'iyle) ya da test DB
+   (`cryptohighway_sk_test`, `.env.test`). Silme Reader'ın.
+3. **Önek** (dotenv var olan değişkeni EZMEZ — ölçüldü; önek `.env`i yener):
+   ```
+   PORT=3001 REDIS_URL=redis://127.0.0.1:6390 DATABASE_URL=<kopya-url> \
+   FIREBASE_ADMIN_KEY_FILE=../Server/secrets/firebase-admin-key.json \
+   SK_TRADE_SIGNING_KEY_FILE=../Server/secrets/SK_TRADE_SIGNING_KEY.pem \
+   npx dotenv -e ../Server/.env -- npx ts-node-dev --transpile-only src/server.ts
+   ```
+   Canlı fiyat gerekiyorsa `BINANCE_WS_ENABLED=true` de öneklenir.
+4. **Bayrak (B4):** `SK_TERMINAL_ENABLED` ortam değişkeni DEĞİL. Satır açılışta
+   kapalı doğar (log `featureFlag.seed.boot`). Testçiye açmak: kopya DB'de
+   `payload.allowUserIds` + `redis-cli -p 6390 del feature-flags:all`.
+5. **Doğrula:** log `Server is running on http://127.0.0.1:3001` ·
+   `curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:3001/sk/time` → `200` ·
+   ana 3000'in pid'i değişmedi (`lsof -nP -iTCP:3000 -sTCP:LISTEN`).
+6. **Worker** (`src/workers/run-worker.ts`) aynı önekle ayrıca koşar; koşmazsa push
+   bildirimi gitmez (terminal kapanışı API sürecindeki gözcüdedir, etkilenmez).
+
 ## Tests & nöbet
 - `tests/sk/sk-terminal.test.ts` — uçlar (T1–T11)
 - `tests/sk/sk-terminal-gozcu.test.ts` — gözcü (G1–G9)
