@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-09-28 · M1-D Server onarımı — DENETIM-M1D-E2E §B (B1–B4) + Jupiter feragati (dal `sk-terminal`, Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
+- **B2 ✅** `src/server.ts` sabit `3000` → `portOku(process.env.PORT)` (`src/core/config/port.ts`); yok/boş → 3000; geçersiz (sayı değil, 1–65535 dışı) → 3000 + `warn` (sessizce başka porta düşmez). Ölçüldü: ana `../Server/.env` `PORT=3000` (değer yalnız eşitlik sorgusuyla, içerik okunmadı) → ana sunucu yeniden başlarsa port değişmez. **Üretim `.env`'inin `PORT`u ölçülemedi** (sunucuda); `.env.example` 3000 yazıyor, nginx 3000 bekliyorsa deploy'dan önce bakılır. Test `tests/core/port-ortamdan.test.ts` 4/4.
+
 ## DEVİR — 2026-09-27 · M1-D S1-c Server oturumu (dal `sk-terminal`, Opus 5.5 · High; S1 SERVER TARAFI BİTTİ)
 **Bitti (commit'li, İTİLMEDİ — dal `origin`'in 3 önünde):** `de2023b8` gözcü + dağıtım + üç yol + göç + testler + mutasyon · `5539a83d` ⓘ `terminal.feed`/`terminal.costs` + doğruluk testi · bu DURUM commit'i. **Yarım kalan: YOK.**
 **Sıradaki:** S1 (Server) tamam → iOS I-c (pozisyon kartı, tetik, karne, Verify) bu satırdaki **SÖZLEŞME DEĞİŞİKLİĞİ 6–10**'u okur. Birleşme (`sk-terminal` → `sk`) ve yerel sunucuda gerçek Binance ile uçtan uca deneme (not §7 iOS-4) orkestranın.
