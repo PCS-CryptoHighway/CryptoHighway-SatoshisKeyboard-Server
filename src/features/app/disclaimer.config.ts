@@ -31,6 +31,8 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
   // uzun olamaz: kaynak izi kaydında UYUŞMUYOR kalemler var). Üstte M0'ın kısa
   // kartı, altında 1.3'ün yasal maddelerinin HEPSİ yeni dille (eksiltme yok).
   // P1X adı görünmez (h.34: sanal $); "simulated" dili bitti (plan §0.3).
+  // Jupiter maddesi (2026-09-28): MAGAZA-2.0 §12.4 cümlesi BİREBİR, Binance
+  // maddesinin ardında; KARAR Reader 2026-09-28 (§12.8 bulgu 1). TR bloğu aynı.
   firstLaunch: {
     title: 'Live Data · Virtual $',
     body: [
@@ -43,6 +45,7 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
       '• Gold can be earned in play or bought as virtual content. It is used only inside the game (Quantum Reforge upgrades and the player marketplace).',
       "• BTC, ETH, SOL and JUP prices come from Binance's public market data stream, relayed live by our servers. If the connection drops, the app shows OFFLINE — never a simulated or replayed price. No real trading, transfer, custody or mining takes place.",
       '• Binance is a trademark of its owner. CryptoHighway is not affiliated with, endorsed by, sponsored by or licensed by Binance. We only read its public market data.',
+      '• CryptoHighway is not affiliated with Jupiter or any other crypto project, and it does not sell, hold or transfer any crypto asset.',
       "• Trades, PnL, fees and liquidations follow the game's published rules, modeled on real exchange rules; each real-world number carries its source code (Source Trace). The discipline you practice is real; the money is not. There are no deposits, withdrawals or real orders.",
       '• The Quantum Reforge upgrade system shows the exact success probability before every attempt. Committing maximum resources (equal-level sacrifice + 5 Boost Scrolls) yields a deterministic 100% guaranteed upgrade — there is always a non-random path forward.',
       '• Subscriptions unlock in-game content — Gold, equipment and items — some of which carry ongoing in-game effects. Virtual $ is never included. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple Account → Subscriptions.',
@@ -96,6 +99,7 @@ export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {
       '• Gold oynayarak kazanılabilir ya da sanal içerik olarak satın alınabilir. Yalnızca oyunun içinde kullanılır (Quantum Reforge yükseltmeleri ve oyuncu pazarı).',
       "• BTC, ETH, SOL ve JUP fiyatları Binance'in herkese açık piyasa veri akışından gelir ve sunucularımızca canlı iletilir. Bağlantı koparsa uygulama OFFLINE gösterir — asla simüle ya da tekrar oynatılmış fiyat göstermez. Gerçek ticaret, transfer, saklama ya da madencilik yapılmaz.",
       '• Binance, sahibinin ticari markasıdır. CryptoHighway, Binance ile bağlantılı değildir; Binance tarafından onaylanmamış, desteklenmemiş ya da lisanslanmamıştır. Yalnızca herkese açık piyasa verisini okuruz.',
+      "• CryptoHighway'in Jupiter ya da başka bir kripto projesiyle bağı yoktur; hiçbir kripto varlığı satmaz, tutmaz ya da aktarmaz.",
       '• İşlemler, PnL, ücretler ve likidasyonlar oyunun yayımlanmış kurallarını izler; kurallar gerçek borsa kurallarından alınmıştır ve gerçek dünyadan gelen her sayı kaynak kodunu taşır (Kaynak İzi). Çalıştığın disiplin gerçektir; para değildir. Para yatırma, çekme ya da gerçek emir yoktur.',
       '• Quantum Reforge yükseltme sistemi her denemeden önce kesin başarı olasılığını gösterir. Maksimum kaynak (eşit seviye kurban + 5 Boost Scroll) deterministik %100 garantili yükseltme verir — her zaman rastlantısal olmayan bir yol vardır.',
       "• Abonelikler oyun içi içeriğin kilidini açar — Gold, ekipman ve eşyalar; bir kısmı süregelen oyun içi etkiler taşır. Sanal $ asla dahil değildir. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Hesabı → Abonelikler'den iptal edebilirsin.",
