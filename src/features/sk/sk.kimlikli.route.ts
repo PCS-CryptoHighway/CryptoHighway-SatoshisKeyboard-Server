@@ -37,6 +37,7 @@ import {
   strikeDurumuHandler,
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
+import skPiyasaRouter from '../sk-piyasa/piyasa.route';
 import { skKapisi, skModulKapisi } from './sk.controller';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
@@ -50,6 +51,8 @@ router.use(skKapisi);
 router.use('/wallet', skModulKapisi(SK_CUZDAN_BAYRAGI));
 router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
+// M3-C · sk-piyasa: /launch + /manip, her biri kendi bayrağının arkasında (piyasa.route.ts).
+router.use(skPiyasaRouter);
 
 /**
  * @openapi
