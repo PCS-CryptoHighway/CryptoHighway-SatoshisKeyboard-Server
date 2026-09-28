@@ -29,7 +29,7 @@
     "Leverage is equipment, not a slider. Today: Standard 1x, and the trial Paragon +30 at 5.0x for your First Strike.",
     "Design, not in the game yet: every + level adds 0.1x, 2,490 levels from 1x to 250x."
    ],
-   "prototip": "Your keyboard is shown as Standard +0; keyboard items, levels, tiers and the forge aren’t on the game server yet.",
+   "prototip": "Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the forge aren’t on the game server yet.",
    "urun": "Keyboards start as in-game items and become Metaplex Core NFTs at the Paragon transformation. The player pays the mint in H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge, Satoshi's Keyboard"

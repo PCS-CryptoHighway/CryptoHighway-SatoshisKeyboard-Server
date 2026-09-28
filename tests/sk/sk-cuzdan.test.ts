@@ -23,6 +23,14 @@
  *        kalıcı hesap da ilk bağlanmada alır. Ekonomi geçidinden
  *        (`EconomyMutation` `sk-starter-pack:<uid>`, kind SK_STARTER_PACK,
  *        source SYSTEM, havuz MAIN — aktarım serbest, kilit yok).
+ *  C11 — G4 BAŞLANGIÇ KİTİ (M2 · S2-a): bağlanınca gold 300 · H2O 40 (4.000
+ *        centi) · Standard klavye +0 kuşanılı · Master Standard +0 · 3 Copy +
+ *        1 Boost (CH kodları), `sk-starter-kit:<uid>` TEK kez; misafir ve
+ *        "Not now" almaz; ikinci bağlama ikinci kit vermez.
+ *  C12 — Geriye dönük bir kez: M2'den önce bağlanmış hesap (kitsiz) kiti ilk
+ *        okumada alır; ikinci okuma ikinci kit vermez.
+ *  C13 — §4.5 gövdesi: balances (P1X = cent) · keyboard.equipped DTO ·
+ *        starterKit · activity (yalnız SK_* kayıtları, yeniden eskiye).
  */
 import request from 'supertest';
 
@@ -65,6 +73,19 @@ async function p1x(uid: string): Promise<number | null> {
 async function paketKaydi(uid: string) {
   return prisma.economyMutation.findMany({ where: { userId: uid, kind: 'SK_STARTER_PACK' } });
 }
+
+async function kitKaydi(uid: string) {
+  return prisma.economyMutation.findMany({ where: { userId: uid, kind: 'SK_STARTER_KIT' } });
+}
+
+/** Kod başına toplam yığın (örnekli eşyalarda satır sayısı = örnek sayısı). */
+async function esya(uid: string, itemCode: string) {
+  const satirlar = await prisma.userItem.findMany({ where: { userId: uid, item: { itemCode } } });
+  return { toplam: satirlar.reduce((n, x) => n + x.quantity, 0), satirlar };
+}
+
+const KIT = { gold: 300, h2oCenti: 4_000, copy: 3, boost: 1 }; // sk.config starterPack + forge.kit (M0)
+const RETRO = 'sk_cuzdan_retro_0000000000001';
 
 beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
@@ -135,7 +156,13 @@ describe('/sk/wallet', () => {
       lastDeferredAt: null,
       account: { guest: true, linked: false },
       starterPack: { usd: PAKET_DOLAR, grantedAt: null },
+      // §4.5 (M2): misafirde kit yok, klavye yok, SK etkinliği yok
+      balances: { usdCents: 3_000, gold: r.body.balances.gold, h2oCenti: 0 },
+      keyboard: { equipped: null },
+      starterKit: { grantedAt: null },
+      activity: [],
     });
+    expect(Number.isInteger(r.body.balances.gold)).toBe(true);
   });
 
   it('C3 · "Not now" sayılır', async () => {
@@ -149,6 +176,10 @@ describe('/sk/wallet', () => {
     expect(r2.body.starterPack).toEqual({ usd: PAKET_DOLAR, grantedAt: null });
     expect(await p1x(MISAFIR)).toBe(3_000);
     expect(await paketKaydi(MISAFIR)).toHaveLength(0);
+    // C11 · "Not now" kit VERMEZ
+    expect(r2.body.starterKit).toEqual({ grantedAt: null });
+    expect(await kitKaydi(MISAFIR)).toHaveLength(0);
+    expect(await prisma.skKeyboard.count({ where: { userId: MISAFIR } })).toBe(0);
   });
 
   it('C4 · sağlayıcı kanıtı yok → 403, hiçbir şey yazılmaz', async () => {
@@ -258,5 +289,112 @@ describe('/sk/wallet', () => {
       .set('Authorization', `Bearer ${createMockIdToken(KALICI, KALICI_EPOSTA, true, 'google.com')}`)
       .send({ provider: 'PHANTOM' });
     expect(r.status).toBe(400);
+  });
+
+  it('C11 · G4 kiti: bağlanan hesap bir kez alır', async () => {
+    // MISAFIR C6'da Apple ile bağlandı (C7'de ikinci bağlama)
+    const k = await kitKaydi(MISAFIR);
+    expect(k).toHaveLength(1);
+    expect(k[0]).toMatchObject({ idempotencyKey: `sk-starter-kit:${MISAFIR}`, source: 'SYSTEM', deltaGold: KIT.gold });
+    expect(Number(k[0].deltaP1x)).toBe(0); // kit $ vermez; $ h.34 paketinde
+    expect((await esya(MISAFIR, 'H2O')).toplam).toBe(KIT.h2oCenti);
+    expect((await esya(MISAFIR, 'REFINEMENT_COPY_SCROLL')).toplam).toBe(KIT.copy);
+    expect((await esya(MISAFIR, 'REFINEMENT_BOOST_SCROLL')).toplam).toBe(KIT.boost);
+    expect(await prisma.userItem.count({ where: { userId: MISAFIR, item: { itemCode: { startsWith: 'SK_' } }, NOT: { item: { itemCode: { in: ['SK_KEYBOARD', 'SK_MASTER'] } } } } })).toBe(0);
+
+    const klavyeler = await prisma.skKeyboard.findMany({ where: { userId: MISAFIR }, include: { userItem: { include: { item: true } } }, orderBy: { serial: 'asc' } });
+    expect(klavyeler.map((x) => [x.kind, x.tier, x.plus, x.serial, x.equipped, x.userItem.item.itemCode, x.userItem.level, x.userItem.quantity])).toEqual([
+      ['KEYBOARD', 'STANDARD', 0, 1, true, 'SK_KEYBOARD', 1, 1],
+      ['MASTER', 'STANDARD', 0, 2, false, 'SK_MASTER', 2, 1],
+    ]);
+    const c = await prisma.skWallet.findUniqueOrThrow({ where: { userId: MISAFIR } });
+    expect(c.kitGrantedAt).not.toBeNull();
+    expect(c.serialCounter).toBe(2);
+
+    // tekrar bağlama ve okuma ikinci kit VERMEZ
+    await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(MISAFIR, MISAFIR_EPOSTA, true, 'apple.com')}`)
+      .send({ provider: 'APPLE' });
+    await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR));
+    expect(await kitKaydi(MISAFIR)).toHaveLength(1);
+    expect(await prisma.skKeyboard.count({ where: { userId: MISAFIR } })).toBe(2);
+    expect((await esya(MISAFIR, 'H2O')).toplam).toBe(KIT.h2oCenti);
+
+    // kalıcı hesap (C8) da ilk bağlanmada aldı
+    expect(await kitKaydi(KALICI)).toHaveLength(1);
+    expect(await prisma.skKeyboard.count({ where: { userId: KALICI, equipped: true } })).toBe(1);
+  }, 30_000);
+
+  it('C12 · M2 öncesi bağlanmış hesap kiti geriye dönük BİR kez alır', async () => {
+    await prisma.user.create({
+      data: {
+        id: RETRO,
+        username: 'skwalletretro',
+        email: 'sk.wallet.retro@cryptohighway.com',
+        identities: { email: ['sk.wallet.retro@cryptohighway.com'] },
+        provider: 'password',
+        platform: 'IOS',
+        isVerified: true,
+        status: 'ACTIVE',
+        birthDate: new Date('1990-01-01'),
+      },
+    });
+    // M1-C'de bağlanmış hâl: cüzdan bağlı, kit alanı boş
+    await prisma.skWallet.create({ data: { userId: RETRO, provider: 'GOOGLE', connectedAt: new Date('2026-09-27T10:00:00Z') } });
+    expect(await kitKaydi(RETRO)).toHaveLength(0);
+
+    const [a, b] = await Promise.all([
+      request(app).get('/sk/wallet').set('Authorization', anon(RETRO)),
+      request(app).get('/sk/wallet').set('Authorization', anon(RETRO)),
+    ]);
+    expect([a.status, b.status]).toEqual([200, 200]);
+    expect(typeof a.body.starterKit.grantedAt).toBe('string');
+    expect(a.body.starterKit).toEqual(b.body.starterKit);
+    expect(await kitKaydi(RETRO)).toHaveLength(1);
+    expect(await prisma.skKeyboard.count({ where: { userId: RETRO } })).toBe(2);
+    await request(app).get('/sk/wallet').set('Authorization', anon(RETRO));
+    expect(await kitKaydi(RETRO)).toHaveLength(1);
+    expect(await prisma.skKeyboard.count({ where: { userId: RETRO } })).toBe(2);
+    // geriye dönük yol $ paketi VERMEZ (h.34 paketi yalnız bağlama yolunda)
+    expect(await paketKaydi(RETRO)).toHaveLength(0);
+  }, 30_000);
+
+  it('C13 · §4.5 gövdesi: bakiye, kuşanılmış klavye, kit, SK etkinliği', async () => {
+    const r = await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR));
+    expect(r.status).toBe(200);
+    const altin = (await esya(MISAFIR, 'GOLD')).toplam;
+    expect(r.body.balances).toEqual({ usdCents: 3_000 + PAKET_DOLAR * P1X_PER_DOLAR, gold: altin, h2oCenti: KIT.h2oCenti });
+    expect(altin).toBeGreaterThanOrEqual(KIT.gold);
+    expect(r.body.keyboard.equipped).toMatchObject({
+      kind: 'KEYBOARD',
+      tier: 'standard',
+      plus: 0,
+      leverage: 1,
+      name: "Satoshi's Keyboard Standard +0",
+      serial: 1,
+      season: 1,
+      batteryPlay: 3,
+      batteryRanked: 3,
+      equipped: true,
+      trialEndsAt: null,
+      status: 'ACTIVE',
+    });
+    expect(Object.keys(r.body.keyboard.equipped).sort()).toEqual(
+      ['batteryPlay', 'batteryRanked', 'equipped', 'id', 'kind', 'leverage', 'name', 'plus', 'season', 'serial', 'status', 'tier', 'trialEndsAt', 'userItemId'],
+    );
+    expect(r.body.starterKit.grantedAt).toBe((await prisma.skWallet.findUniqueOrThrow({ where: { userId: MISAFIR } })).kitGrantedAt!.toISOString());
+    // etkinlik: yalnız SK_* kayıtları, yeniden eskiye — kit paketten sonra
+    expect(r.body.activity.map((x: { kind: string }) => x.kind)).toEqual(['SK_STARTER_KIT', 'SK_STARTER_PACK']);
+    expect(r.body.activity[0]).toMatchObject({ usdCents: 0, gold: KIT.gold });
+    expect(r.body.activity[0].items).toEqual([
+      { itemCode: 'H2O', quantity: KIT.h2oCenti },
+      { itemCode: 'REFINEMENT_COPY_SCROLL', quantity: KIT.copy },
+      { itemCode: 'REFINEMENT_BOOST_SCROLL', quantity: KIT.boost },
+    ]);
+    expect(r.body.activity[1]).toMatchObject({ usdCents: PAKET_DOLAR * P1X_PER_DOLAR, gold: 0, items: [] });
+    // "Not now" ve link aynı gövdeyi taşır
+    const d = await request(app).post('/sk/wallet/defer').set('Authorization', anon(MISAFIR));
+    expect(Object.keys(d.body).sort()).toEqual(Object.keys(r.body).sort());
   });
 });

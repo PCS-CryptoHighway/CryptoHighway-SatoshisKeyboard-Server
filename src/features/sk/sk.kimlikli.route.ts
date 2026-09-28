@@ -58,10 +58,16 @@ router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
  * @openapi
  * /sk/wallet:
  *   get:
- *     summary: Cüzdan sheet'inin durumu (bağlı mı, hangi kimlik, kaç kez ertelendi)
+ *     summary: Cüzdan sheet'inin durumu (bağlı mı, hangi kimlik, kaç kez ertelendi) + M2 gövdesi
+ *     description: >
+ *       M2 (§4.5) — üç cüzdan ucunun gövdesi aynı: `balances {usdCents, gold, h2oCenti}`
+ *       (100 P1X = 1 $ ⇒ P1X = cent; H2O centi) · `keyboard {equipped: SkKeyboardDTO|null}` ·
+ *       `starterKit {grantedAt}` (G4: gold 300 · H2O 40 · Standard klavye · Master · 3 Copy/1 Boost,
+ *       hesap başına bir kez; M2 öncesi bağlanmış hesap ilk okumada alır) · `activity` (son 30 `SK_*`
+ *       geçit kaydı). Adres yok; KEYS alanı M3'te.
  *     tags: [SK]
  *     responses:
- *       200: { description: Sunucu-otoriter sheet durumu; bakiye/adres TAŞIMAZ }
+ *       200: { description: Sunucu-otoriter sheet durumu + bakiye/klavye/kit/etkinlik; adres TAŞIMAZ }
  *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_WALLET_ENABLED kapalı }
  *       409: { description: ACCOUNT_REQUIRED — CH hesabı yok (önce POST /users/guest) }
  */
