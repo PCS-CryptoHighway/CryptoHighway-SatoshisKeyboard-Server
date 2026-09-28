@@ -1,5 +1,14 @@
 # DURUM — Server
 
+## 2026-09-28 · BONJOUR YAYINI (dal `sk-bonjour`, worktree `../Server-bonjour`, taban `sk` @ `13a91769`; kardeş iOS `../IOS-bonjour`; Opus 5.5 · High; `sk`ye birleştirme Reader'ın)
+**Kusur:** TF build'leri Mac'in Wi-Fi IP'sini gömüyordu; IP değişince OFFLINE. iOS artık sunucuyu Bonjour servis türüyle arıyor (iOS DURUM aynı gün).
+**Yapılan:**
+- **YENİ `src/core/process/bonjour-yayini.ts`**: `_skgame._tcp` · ad **"SK Dev Server"** (nötr; `….local` makine adı hiçbir argümanda yok) · macOS'un kendi `dns-sd -R`si (bağımlılık eklenmedi). **Üç kilit:** `SK_BONJOUR_ENABLED=true` değilse yok (ORTAM bayrağı, **kapalı doğar**; DB bayrağı değil — süreç açılışında okunur) · `NODE_ENV=production` bayrağı ezer · yalnız `darwin`. HOST loopback ise (varsayılan `127.0.0.1`) yayın YAPILMAZ ve bayrak açıksa uyarı loglanır (telefon ulaşamaz). **Yetim yayın yok:** nöbetçi kabuk ebeveyn PID'ini 2 sn'de bir yoklar; Node ölünce (`ts-node-dev` yeniden başlatması, SIGKILL) yayın düşer; `exit`te de söker.
+- `src/server.ts`: `listen` geri çağrısında `bonjourYayiniBaslat({ port: PORT, host: HOST })`. Worker sürecinde yok.
+- Test **YENİ** `tests/core/bonjour-yayini.test.ts` B1–B7 (DB istemez): kapalı doğar · üretimde asla (+ `ecosystem.config.js`/deploy betikleri bayrağı anmaz) · macOS/loopback · argümanlar (makine adı yok) · yetim yok · `server.ts` bağlantısı · GERÇEK KOŞU (sahte `dns-sd` ile nöbetçi ebeveyn ölünce söker).
+**Açma yolu (Reader, TF denemesi için):** `cd ~/Desktop/CryptoHighway-SatoshisKeyboard/Server && SK_BONJOUR_ENABLED=true HOST=0.0.0.0 npm run dev` (dal `sk`ye birleştikten sonra). Doğrulama: `dns-sd -B _skgame._tcp` → "SK Dev Server".
+**Kanıt:** (koşuyor — aşağıdaki satır bitince dolar)
+
 ## 2026-09-28 · ⓘ doğruluk + TR onayı + dil anahtarı (dal `sk-tr-bilgi`, worktree `../Server-trbilgi`, taban `sk` @ `17ffde24`; **`sk`ye BİRLEŞTİ** — Reader "olur, birleştir", fast-forward, `origin/sk`ye itildi; ana `Server/` klasörü güncellenmedi: yerel `sk` ve canlı sunucu `git pull`/yeniden başlatmayla alır)
 Plan §0.6 ⏸ M1-B4 · 1 (orkestra 09-25 KARAR 13: Reader'dan çıktı). Kural KARAR 16 · AI Automation S9 (`../icerik/ders-kararlari/ai-automation.md` › S9: L084 "kurulmamış şey kurulmuş gibi gösterilmez" · L244 "henüz çalışmıyor" işareti · L086 "kapsam ve sınırlar yazılır" · L287 "maliyet en başta").
 - **(a) ⓘ doğruluk — EN+TR birlikte.** Önce ULAŞILAN sayfa kümesi ölçüldü (iOS `sk` @ `589d92b8`): `SKBilgiDugmesi(kimlik:)`/`bilgiKimligi:` ile **18 doğrudan** + KAYNAK İZİ balonunun aynı iz kodlu sayfaları (`SKKaynakIziSayfalari`) ile **17 zincir** = 35 aynalı sayfa (6'sı `terminal.*` → terminal oturumunun, dokunulmadı).
