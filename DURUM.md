@@ -2,7 +2,7 @@
 
 ## 2026-09-28 · M3-S4-B events parimutuel (dal `sk-m3-events`, worktree `../Server-m3-events`, taban `origin/sk` @ `13a91769`; `sk`ye BİRLEŞMEDİ)
 
-Kaynak: `M3-MIMARI-NOTU.md` §3 (S4-B) · §4.1 sk-etkinlik · §5.3 · §7 · §8 · §9 D3; çip "S4-B · Local" (Reader tıkı = "ilerle"). Ortam: kendi `node_modules` (APFS klon; paylaşılan `../Server/node_modules`e prisma üretilmez) · test DB `cryptohighway_sk_m3_events_test` (`createdb -T cryptohighway_sk_test`; göç `psql -f` ile, `test:prepare*` yok) · canlı kopya `cryptohighway_sk_m3_events` (henüz göç uygulanmadı) · Redis db 6 (boş ölçüldü) · env dosyası kopyalanmadı (izin kuralı), `dotenv -e ../Server/.env.test` önde ortamla.
+Kaynak: `M3-MIMARI-NOTU.md` §3 (S4-B) · §4.1 sk-etkinlik · §5.3 · §7 · §8 · §9 D3; çip "S4-B · Local" (Reader tıkı = "ilerle"). Ortam: kendi `node_modules` (APFS klon; paylaşılan `../Server/node_modules`e prisma üretilmez) · test DB `cryptohighway_sk_m3_events_test` (`createdb -T cryptohighway_sk_test`; göç `psql -f` ile, `test:prepare*` yok) · canlı kopya `cryptohighway_sk_m3_events` (göç uygulandı, satır 0) · Redis db 6 (boş ölçüldü) · env dosyası kopyalanmadı (izin kuralı), `dotenv -e ../Server/.env.test` önde ortamla.
 
 | # | Alt adım | Durum |
 |---|---|---|
@@ -11,7 +11,10 @@ Kaynak: `M3-MIMARI-NOTU.md` §3 (S4-B) · §4.1 sk-etkinlik · §5.3 · §7 · �
 | B3 | worker `sk-etkinlik.worker.ts` (10 s) + günlük piyasa cron + `run-worker.ts`/`scheduler.ts` +1 | ✅ cron `sk.events.list` `1 * * * *` `olcumlu()` (bayrak kimseye açık değilse satır yazmaz) · worker `setInterval` 10 s, üst üste binmez · `tsc` 0 · jest `tests/jobs` + `sk-bayrak-kapisi` 8 suite/58 test yeşil |
 | B4 | `tests/sk/sk-etkinlik.test.ts` E1–E8 + mutasyon ≥ 8/8 + K4 (`demoMarkets`/`demoYesCents`/`lineYesCents` servise girmez) | ✅ E1–E9 **9/9** · `tools/nobet/sk_etkinlik_mutasyon.py` **15/15 kırmızı, her biri kendi testini kırdı, kontrol yeşil** (karne `sk-etkinlik-mutasyon-karnesi.txt`; koşucu `SK_MUTASYON_KOSUCU` ile izole DB) · `sk_saf_kural_guard` K4b (14 servis dosyası; vakum: servise `lineYesCents` ekleyince kırmızı, çıkış 1) |
 | B5 | ⓘ `events.page` bugüne (EN+TR), `events.contract` "Design, not in the game yet" kalır | ✅ `dogruluk.mjs` `events.page` (nedir · nasil · prototip · dengeler; dizi boyları korundu) · TR elle aynı anlam · `cikar.mjs --denetle` fark 0, bayat 0, `duzeltilenAlan` 82 → 86 · `sk_icerik_guard` ✅ · `sk_tr_parite_guard` ✅ 191/191 · E9 + ⓘ süitleri 7 suite/186 test yeşil |
-| B6 | tsc · pre-push · ad taraması · push · orkestraya rapor | ⏳ |
+| B6 | tsc · pre-push · ad taraması · push · orkestraya rapor | ✅ `tsc` 0 · pre-push ✅ (21 kapı, kırmızı yok; 67 s > 40 s bütçe uyarısı, kapının kendi sorunu) · OpenAPI `failOnErrors` temiz, `/sk/events` 5 yol · komşu jest `tests/sk` + `tests/jobs` + `tests/memoryCore` **31 suite / 348 test yeşil** · ad taraması: eklenen satırlarda 0 (tabanda `DURUM.md` ve `schema.prisma`da 1'er eski isabet var, dokunulmadı) · `origin/sk-m3-events` itildi |
+
+**Canlı deneme (kopya DB, Redis yalnız okundu, `app` açılmadı):** ölçülemedi. İki sebep: (a) bugünün penceresi 12:00 UTC'de kapandı, `piyasalariKur` üç sembolde de `locked` döndü, satır yazılmadı (kural doğru); (b) ana sunucunun Binance akışı **yazmıyor**: `market:ticks:{BTC,ETH,SOL}:1s` son tik 13:14 UTC, ölçüm anında ~90 dk bayat. Okuyucu bunu doğru biçimde `null` saydı (Binance REST aynı anda BTC 82.902,25 veriyordu). İlk gerçek piyasa: birleşim + bayrak + akış ayaktayken 00:01 UTC.
+**Sıradaki:** orkestra `sk-m3-events → sk` birleşimi (göç damgası `20261004…`, sıra A → B → arcade → events; `run-worker.ts`/`scheduler.ts` +1'er satır) → dev DB göçü (Reader) → bayrak testçiye (`allowUserIds`) → I4-A `SKEventServisi` bu tabloyu okur.
 
 **Sözleşme (I4-A `SKEventServisi` bunu okur; bayrak `SK_EVENTS_ENABLED` kapalı → 404; para alanları sanal $, 100 P1X = 1 $):**
 
