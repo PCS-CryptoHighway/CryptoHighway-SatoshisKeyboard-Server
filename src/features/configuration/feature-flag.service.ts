@@ -89,6 +89,20 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK olay piyasaları (/sk/events · :id · :id/position · positions · results) — KAPALI DOĞAR. ' +
       'Kapalıyken 404 ve günlük piyasa kurulmaz. Yalnız crypto-line, havuz yalnız gerçek stake; fiyat ölçülemezse VOID + iade.',
   },
+  // M3-C · sk-piyasa (2026-09-28): gerçek oyuncu token piyasası. Şemsiyenin
+  // ALTINDA, kullanıcı-bazlı (`allowUserIds`). Kurgusal piyasa yapıcı yok.
+  {
+    key: 'SK_LAUNCH_ENABLED',
+    description:
+      'SK launchpad (/sk/launch · feed · :id · trade · claim-fees) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Gerçek oyuncu lansmanları, Studio bonding-curve matematiği sanal $ ile; kalabalık yok, boş feed dürüst boş.',
+  },
+  {
+    key: 'SK_MANIP_ENABLED',
+    description:
+      'SK manipulation (/sk/manip · instruments · book · order · position · tape · whales · board) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Enstrüman = gerçek lansmanlar; defter yalnız gerçek limit emirleri; short yok (SHORT_NOT_AVAILABLE).',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {

@@ -1242,6 +1242,433 @@ export const DUZELTMELER = {
       },
     },
   },
+  // ── M3-C · sk-piyasa (2026-09-28): manipülasyon + launchpad KURULDU — gerçek oyuncu piyasası.
+  // Kurgusal piyasa yapıcı, sKEYS kopyaları, kalabalık, sniper botu ve rug paniği metinden çıkar (plan §0.3
+  // 2026-09-21 KARAR · h.42 · M3-MIMARI-NOTU §9 D4–D5; kaynak izi EKT800A0 · EP9TJWWG). Test:
+  // tests/sk/piyasa-bilgi-dogrulugu.test.ts. TR eşi info-tr/{manip,launch}.icerik.tr.json elle, aynı anlam.
+  "manip.page": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "A Fun module with the game’s own in-game order book, where orders really move the price and manipulation is done with game money.",
+            "sonra": "A Fun module where real players trade the virtual tokens other real players launched: a real limit order book and a bonding curve, and only real orders move the price."
+      },
+      "nasil": {
+            "once": [
+                  "Virtual copies of gold, H2O, KEYS, key, keyboard NFTs and cosmetics trade here with virtual dollars.",
+                  "No real token or NFT changes hands, and the live-data modes aren’t touched.",
+                  "Everyone trades in one in-game market. Prices never reset: each day continues from the last close, so a long-running virtual economy forms.",
+                  "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
+                  "Virtual token launches on Jupiter Studio’s bonding-curve rules are part of the mode."
+            ],
+            "sonra": [
+                  "Instruments are the virtual tokens launched by real players in this game; nothing else trades here.",
+                  "No real token or NFT changes hands, and the live-data modes aren’t touched.",
+                  "Everyone trades in the same market. There is no house market maker: if nobody has placed an order, the book is empty and says so.",
+                  "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
+                  "Virtual token launches on Jupiter Studio’s bonding-curve rules are part of the mode."
+            ]
+      },
+      "prototip": {
+            "once": "The crowd, its market makers and its whales are generated in-game from the world seed.",
+            "sonra": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No generated crowd, market maker or whale."
+      }
+},
+  },
+  "manip.copies": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "baslik": {
+            "once": "Virtual copies",
+            "sonra": "Instruments"
+      },
+      "nedir": {
+            "once": "In-game instruments named after the game’s items. A virtual copy is never the item itself.",
+            "sonra": "What trades in manipulation mode: the virtual tokens real players launched. There are no virtual copies of gold, H2O, KEYS or keyboards."
+      },
+      "nasil": {
+            "once": [
+                  "Tickers start with s: sKEYS is not KEYS, and sPAL is not a Primal Ancient Legendary keyboard.",
+                  "Buying sKEYS doesn’t touch your KEYS balance, and selling sPAL doesn’t touch your keyboards.",
+                  "Keyboard and cosmetic instruments trade an in-game floor price.",
+                  "1 virtual KEYS = 100,000,000 virtual key, like the real unit."
+            ],
+            "sonra": [
+                  "sKEYS, sH2O, sGOLD, sPAL and the other virtual copies are not in the game: the decision is real players’ markets only, no house-priced instruments.",
+                  "Buying a launch token never touches your KEYS, gold, H2O or keyboards.",
+                  "A token’s price comes from its bonding curve and from real players’ limit orders, nothing else.",
+                  "Expired tokens (6 hours without a trade) leave the instrument list; rugged and graduated ones stay."
+            ]
+      },
+      "prototip": {
+            "once": "In-game start prices: sKEYS $1.04, sH2O $0.10, 100 virtual gold $1, sPARAGON $120, sPAL $14,000, sRELIC $45. The crowd’s valuation swings in a band around them (sKEYS about −15% to +17%, sRELIC about −32% to +46%), with fading pushes on top.",
+            "sonra": "Game server: the instrument list is exactly the launches that are ACTIVE, GRADUATED or RUGGED. Empty when nobody has launched anything."
+      },
+      "dengeler": {
+            "once": [
+                  "An in-game price can say an item is worth far more or far less than it is."
+            ],
+            "sonra": [
+                  "A thin token’s price can move far on one real order."
+            ]
+      }
+},
+  },
+  "manip.market": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "Every player trades against the same in-game prices, day after day.",
+            "sonra": "Every player trades the same real books and curves, day after day."
+      },
+      "nasil": {
+            "once": [
+                  "No daily reopen and no reset to a real price: every moment continues the last.",
+                  "The cutoff resets nothing: a push is still in the price after midnight until market makers pull it back.",
+                  "Market makers slowly pull a pushed price back toward the crowd’s own valuation.",
+                  "Candles are one minute long; the chart covers the last two hours."
+            ],
+            "sonra": [
+                  "No daily reopen and no reset: a token’s curve and book carry on from the last real trade.",
+                  "The cutoff resets nothing: open orders stay on the book until filled or cancelled.",
+                  "No market maker pulls a price back. Only another real trade moves it.",
+                  "Candles are one minute long, built from real trades; the chart covers the last 240 minutes of trading."
+            ]
+      },
+      "prototip": {
+            "once": "A slow crowd valuation plus every push. Yours, the whales’ and the crowd’s answers fade with a half-life of 4 to 20 minutes by instrument, the crowd’s own pumps and dumps with 6 to 30; all are gone within 4 hours.",
+            "sonra": "Game server: prices are recomputed from every real trade in order (the replay), so a restart shows the same curve. No push fades on a timer; nothing moves while nobody trades."
+      }
+},
+  },
+  "manip.book": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "Resting orders on both sides of the price. A market order eats them level by level.",
+            "sonra": "Real players’ resting limit orders on both sides. A new order fills against them at their prices, best first."
+      },
+      "nasil": {
+            "once": [
+                  "The deeper your order goes, the worse your average fill.",
+                  "The price moves to the last level you touched: that is your impact.",
+                  "Past the book’s 12 levels (8 are shown) it keeps thinning; past a 50x move up or a 98% move down it runs out.",
+                  "Thin instruments such as relics and Paragon floors move with small orders; sKEYS needs deep pockets.",
+                  "No trading fee (in-game rule): the spread and your own impact are the cost."
+            ],
+            "sonra": [
+                  "A BUY order reserves price × size in virtual dollars; a SELL order sets the tokens aside from your bag.",
+                  "Fills happen at the resting order’s price, first by price, then by time. Your order never fills against your own.",
+                  "What isn’t filled rests on the book until you cancel it; cancelling returns the reserve or the tokens.",
+                  "No depth is invented: if nobody has placed an order, both sides are empty. Eight levels are shown.",
+                  "No trading fee on the book (in-game rule): the spread and your own impact are the cost."
+            ]
+      },
+      "prototip": {
+            "once": "In-game market-maker depth per instrument; level sizes breathe every second.",
+            "sonra": "Game server matching engine on real orders only; every order and fill is recorded with the price before and after (the impact record)."
+      },
+      "dengeler": {
+            "once": [
+                  "Whoever brings the most leverage moves the price the most."
+            ],
+            "sonra": [
+                  "Whoever brings the most virtual dollars moves a thin book the most."
+            ]
+      }
+},
+  },
+  "manip.position": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "Long or short a virtual copy with your equipped keyboard’s leverage.",
+            "sonra": "A long position on a launch token: your margin buys tokens on the curve, held apart from your bag until you close."
+      },
+      "nasil": {
+            "once": [
+                  "Cost: 1 gold per 1x of leverage and no H2O. A 5.0x keyboard pays 5 gold a position.",
+                  "Margin comes from the shared virtual dollar balance; size = margin × leverage.",
+                  "Opening and closing both walk the book, so a big position moves the price twice.",
+                  "Liquidation when the loss reaches 90% of the margin (in-game value): the margin is lost and the forced close hits the book.",
+                  "Trial keyboards count here, like in every Fun module; their positions close when the trial ends."
+            ],
+            "sonra": [
+                  "Cost: 1 gold per 1x of leverage and no H2O. Today every position is 1.0x (Standard) until keyboards arrive, so 1 gold.",
+                  "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage.",
+                  "Opening buys on the curve and closing sells on it, so a big position moves the price twice — and pays the curve fee both ways.",
+                  "Liquidation when the curve price crosses the point where 90% of the margin is lost: the forced sale hits the curve in the same transaction as the trade that pushed it there.",
+                  "Short needs a lender of tokens; there is none in the game yet, so short is refused (SHORT_NOT_AVAILABLE). One open position per token."
+            ]
+      },
+      "prototip": {
+            "once": "Liquidations checked four times a second against the in-game price.",
+            "sonra": "Game server: liquidations are checked on every real trade in that token, not on a timer; nothing moves while nobody trades."
+      },
+      "dengeler": {
+            "once": [
+                  "A 50x keyboard can push a thin book far enough to liquidate everyone on the other side."
+            ],
+            "sonra": [
+                  "A creator dumping a big launch bag can crash the curve far enough to liquidate every long on it."
+            ]
+      }
+},
+  },
+  "manip.whale": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "Big players in the in-game crowd push prices hard.",
+            "sonra": "The biggest real trades of the last 30 minutes on a token."
+      },
+      "nasil": {
+            "once": [
+                  "A whale hits the book at once; a crowd pump or dump builds over one to three minutes, and the crowd’s answer to your push over 20 to 60 seconds.",
+                  "Every push fades as market makers step back in.",
+                  "When you push hard, the crowd may chase you, or sell into you.",
+                  "The alarm shows up to five whales, pumps and dumps from the last 30 seconds, never your own orders. A whale in an instrument you hold also sounds on other screens."
+            ],
+            "sonra": [
+                  "Every real trade that moves the price is recorded with its size and the price before and after.",
+                  "The alarm lists up to five of the largest, newest first on ties, without names.",
+                  "No pump, dump or whale is generated: if nobody traded big, the list is empty.",
+                  "Your own big trades appear too — the record is the same for everyone."
+            ]
+      },
+      "prototip": {
+            "once": "In-game crowd: at most one big push per instrument every five minutes, decided by the world seed.",
+            "sonra": "Game server: ranked from the real impact records; no threshold is invented."
+      }
+},
+  },
+  "manip.records": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "Every order and every match in the in-game market becomes public after each daily cutoff.",
+            "sonra": "Design, not in the game yet: every order and fill opening with names after each daily cutoff. Today the tape is anonymous, always."
+      },
+      "nasil": {
+            "once": [
+                  "During the day the tape shows prices and sizes, not names.",
+                  "After the cutoff anyone can see who pushed what, and recompute the board.",
+                  "Coordinated pumps, rugs and profit transfers leave a trail."
+            ],
+            "sonra": [
+                  "During the day the tape shows prices and sizes, not names.",
+                  "Design, not in the game yet: after the cutoff anyone can see who pushed what, and recompute the board.",
+                  "Design, not in the game yet: coordinated pumps, rugs and profit transfers leave a public trail. Today every impact is recorded on the server, unpublished."
+            ]
+      },
+      "prototip": {
+            "once": "Your own orders, plus the in-game crowd’s five biggest pushes of the previous day with names. Token trades name only you and the creator; other names and launch-bag sales don’t open in this prototype.",
+            "sonra": "Game server records every order, fill and impact with the account behind it; only the anonymous tape is served. Opening names after the cutoff isn’t in the game yet."
+      }
+},
+  },
+  "manip.board": {
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    alanlar: {
+      "nedir": {
+            "once": "Today’s in-game profit as a percent of your account at the start of the day.",
+            "sonra": "Today’s realized profit or loss in virtual dollars, from real trades only."
+      },
+      "nasil": {
+            "once": [
+                  "Counts closed positions, sold tokens, sold launch bags and claimed creator fees.",
+                  "Resets at the daily cutoff.",
+                  "Pays H2O and gold on the 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module. No KEYS.",
+                  "It never counts toward Ranked’s KEYS lanes."
+            ],
+            "sonra": [
+                  "Counts closed positions, liquidations, tokens sold on the curve or the book, and claimed creator fees.",
+                  "Resets at midnight UTC; the day’s rows are ranked by realized virtual dollars.",
+                  "Design, not in the game yet: paying H2O and gold on the 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module. No KEYS.",
+                  "It never counts toward Ranked’s KEYS lanes."
+            ]
+      },
+      "prototip": {
+            "once": "In-game pools: 400 H2O and 250 gold a day to the top 100, as pool ÷ (H100 × rank); no cosmetics or prestige NFTs yet; in-game players.",
+            "sonra": "Game server: the board is the sum of each account’s realized entries for the day; empty when nobody realized anything. Rewards aren’t paid from it yet (the cutoff lane arrives with the boards module)."
+      }
+},
+  },
+  "launch.page": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "nasil": {
+            "once": [
+                  "Pick a name and a ticker, an optional dev buy, anti-sniper protection and vesting.",
+                  "Buys push the price up the curve; at a set size the token graduates to a pool.",
+                  "The creator earns half of the trading fees, before and after graduation.",
+                  "Pump, sniper and rug dynamics, learned without minting a real token.",
+                  "Launch fee: 20 gold (in-game value). Tickers of real tokens and of the game’s tokens are taken."
+            ],
+            "sonra": [
+                  "Pick a name (up to 24 characters) and a ticker (2–8 letters and digits), an optional dev buy ($0, $250, $1,000 or $5,000), anti-sniper protection and vesting (0–80%).",
+                  "Buys push the price up the curve; at a set size the token graduates to a pool.",
+                  "The creator earns half of the trading fees, before and after graduation.",
+                  "Pump, sniper and rug dynamics, learned without minting a real token — against real players only.",
+                  "Launch fee: 20 gold (in-game value). Tickers of real tokens and of the game’s tokens are taken."
+            ]
+      },
+      "prototip": {
+            "once": "The in-game crowd launches a token every six minutes; snipers, whales, graduations and rugs are in-game.",
+            "sonra": "Game server, real players only: nobody launches for you, nobody buys for you. A token with no trade for 6 hours expires: no new buys, selling back stays open."
+      }
+},
+  },
+  "launch.feed": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "prototip": {
+            "once": "The in-game crowd launches a token every six minutes from the world seed; your own launches are added on top.",
+            "sonra": "Game server: exactly the launches of the last 90 minutes plus your own; empty when nobody launched."
+      }
+},
+  },
+  "launch.status": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "nasil": {
+            "once": [
+                  "NEW: launched less than 2 minutes ago.",
+                  "PUMPING or DUMPING: up or down more than 15% over the last 5 minutes.",
+                  "ON THE CURVE: still selling on the bonding curve without a big move.",
+                  "GRADUATED: filled its curve and trades on the pool. RUGGED: the creator sold the launch bag into the crowd; it overrides every other status.",
+                  "Holders count the accounts that bought and still hold."
+            ],
+            "sonra": [
+                  "NEW: launched less than 2 minutes ago.",
+                  "PUMPING or DUMPING: up or down more than 15% over the last 5 minutes.",
+                  "ON THE CURVE: still selling on the bonding curve without a big move. EXPIRED: no trade for 6 hours; buying closed, selling back open.",
+                  "GRADUATED: filled its curve and trades on the pool. RUGGED: the creator sold the launch bag into the crowd; it overrides every other status.",
+                  "Holders count the accounts that bought and still hold."
+            ]
+      },
+      "prototip": {
+            "once": "Status comes from the token’s candles. Holders is an in-game count: most crowd buys add one, bigger crowd sales remove one.",
+            "sonra": "Status comes from the real candles; holders are real accounts with tokens in their bag."
+      }
+},
+  },
+  "launch.bags": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "prototip": {
+            "once": "Kept in this browser; each token replays from its launch to price your bag.",
+            "sonra": "Game server: your bag is a record per token; its value if sold now is priced by replaying the real trades onto the curve."
+      }
+},
+  },
+  "launch.curve": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "prototip": {
+            "once": "The same math in your browser.",
+            "sonra": "Game server: the same math, replayed from every real trade in order."
+      }
+},
+  },
+  "launch.graduation": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "prototip": {
+            "once": "In-game pool.",
+            "sonra": "Game server: after graduation the same constant-product math continues on the pool’s reserves; no separate pool exists."
+      }
+},
+  },
+  "launch.fees": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "nasil": {
+            "once": [
+                  "Trading fee: 1% of each trade (in-game value), more in the anti-sniper minute.",
+                  "Half to the creator, before and after graduation.",
+                  "Fees are claimed into the virtual dollar balance and count on the manipulation board."
+            ],
+            "sonra": [
+                  "Trading fee: 1% of each trade (in-game value), more in the anti-sniper minute.",
+                  "Half to the creator, before and after graduation.",
+                  "Fees are claimed into the virtual dollar balance once a day per token, and count on the manipulation board."
+            ]
+      },
+      "prototip": {
+            "once": "Accrued on every in-game trade.",
+            "sonra": "Game server: accrued on every real trade; the other half of the fee leaves the game."
+      }
+},
+  },
+  "launch.sniper": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "nasil": {
+            "once": [
+                  "With protection on, the fee starts at 50% and falls to 1% over the first minute (in-game schedule).",
+                  "Without it, bots buy in the first 15 seconds at the lowest prices.",
+                  "The extra fee is a trading fee like any other, so half of it goes to the creator."
+            ],
+            "sonra": [
+                  "With protection on, the fee starts at 50% and falls to 1% over the first minute (in-game schedule).",
+                  "Without it, whoever is fastest buys the first seconds at the lowest prices — there is no automated buyer here.",
+                  "The extra fee is a trading fee like any other, so half of it goes to the creator."
+            ]
+      },
+      "prototip": {
+            "once": "Without protection 1 to 3 snipers buy every 5 seconds for the first 15 seconds; with it, each of those 5-second steps has a 30% chance of one.",
+            "sonra": "Game server: the fee schedule is the same; no sniper is generated."
+      }
+},
+  },
+  "launch.vesting": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "nasil": {
+            "once": [
+                  "Locked tokens can’t be sold until they unlock: a 7-day cliff, then 30 days linear (in-game schedule).",
+                  "The curve and the pool share the rest, so each token costs more and the market cap is higher for the same raise.",
+                  "The crowd trusts a vested launch a little more."
+            ],
+            "sonra": [
+                  "The vested share never enters the curve or the pool. Design, not in the game yet: unlocking on a 7-day cliff, then 30 days linear.",
+                  "The curve and the pool share the rest, so each token costs more and the market cap is higher for the same raise.",
+                  "Real buyers see the VESTED tag; whether they trust it is up to them."
+            ]
+      },
+      "prototip": {
+            "once": "Nothing unlocks during an in-game session.",
+            "sonra": "Game server: nothing unlocks yet; the vested share simply isn’t for sale."
+      }
+},
+  },
+  "launch.rug": {
+    kod: "piyasa.service.ts (M3-C): lansmanYap (20 gold, devBuys, vestPcts, AD_EN_COK 24, tickerGecerli), egriIslemi (feeBpsAt, kurucu payı creatorShare), ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık), RUG_DROP 0.8 gerçek olay, ucretTalepEt günde bir; kalabalık/sniper/panik yok",
+    alanlar: {
+      "nasil": {
+            "once": [
+                  "Your launch bag is what your dev buy got at launch.",
+                  "A sale that knocks at least a fifth off the price is a rug: the holders panic and sell 35% of their bags into it (in-game rule).",
+                  "A small bag sold at once is just a sale; the bigger the dev buy, the harder the rug.",
+                  "It pays you and costs everyone who bought.",
+                  "The sale is in the records everyone can read after the cutoff."
+            ],
+            "sonra": [
+                  "Your launch bag is what your dev buy got at launch.",
+                  "A launch-bag sale that knocks at least a fifth off the price is a rug (in-game rule). Nobody sells for you: other holders keep their bags until they act.",
+                  "A small bag sold at once is just a sale; the bigger the dev buy, the harder the rug.",
+                  "It pays you and costs everyone who bought.",
+                  "The sale is on the tape as RUG, and the token is marked RUGGED for good."
+            ]
+      },
+      "prototip": {
+            "once": "About a quarter of the in-game crowd’s unvested launches are rugs, and about one in seven vested ones. A rug shows as RUG on the token’s trade list.",
+            "sonra": "Game server: a rug is a real event by a real creator; nothing about it is assumed. The RUG label is on the trade and the token."
+      }
+},
+  },
+
 };
 
 const ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b);

@@ -117,7 +117,21 @@ export type EconomyMutationKind =
   // (`sk-event-refund:<positionId>`). Havuz MAIN.
   | 'SK_EVENT_BUY'
   | 'SK_EVENT_PAYOUT'
-  | 'SK_EVENT_REFUND';
+  | 'SK_EVENT_REFUND'
+  // M3-C · sk-piyasa (2026-09-28) — gerçek oyuncu token piyasası.
+  //   SK_LAUNCH_FEE: lansman ücreti izi (20 gold `consumeUserItemByCode` ile
+  //     aynı transaction'da düşer; `deltaGold: 0`, anahtar `sk-launch:<id>`).
+  //   SK_TOKEN_TRADE: eğri alımı (negatif P1X) / satışı (pozitif, aşağı
+  //     yuvarlı), anahtar `sk-token-trade:<tradeId>`; ücretin kurucu yarısı
+  //     satırda birikir, SK_CREATOR_FEES ile günde bir alınır
+  //     (`sk-launch-fee:<launchId>:<gün>`).
+  //   SK_MANIP_OPEN: limit BUY rezervi / pozisyon teminatı (negatif);
+  //   SK_MANIP_CLOSE: dolum geliri, rezerv iadesi, pozisyon kapanışı (pozitif).
+  | 'SK_LAUNCH_FEE'
+  | 'SK_TOKEN_TRADE'
+  | 'SK_CREATOR_FEES'
+  | 'SK_MANIP_OPEN'
+  | 'SK_MANIP_CLOSE';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

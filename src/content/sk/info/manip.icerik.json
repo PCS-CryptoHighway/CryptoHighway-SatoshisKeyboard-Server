@@ -5,15 +5,15 @@
   "manip.page": {
    "baslik": "Manipulation mode",
    "zincir": "both",
-   "nedir": "A Fun module with the game’s own in-game order book, where orders really move the price and manipulation is done with game money.",
+   "nedir": "A Fun module where real players trade the virtual tokens other real players launched: a real limit order book and a bonding curve, and only real orders move the price.",
    "nasil": [
-    "Virtual copies of gold, H2O, KEYS, key, keyboard NFTs and cosmetics trade here with virtual dollars.",
+    "Instruments are the virtual tokens launched by real players in this game; nothing else trades here.",
     "No real token or NFT changes hands, and the live-data modes aren’t touched.",
-    "Everyone trades in one in-game market. Prices never reset: each day continues from the last close, so a long-running virtual economy forms.",
+    "Everyone trades in the same market. There is no house market maker: if nobody has placed an order, the book is empty and says so.",
     "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
     "Virtual token launches on Jupiter Studio’s bonding-curve rules are part of the mode."
    ],
-   "prototip": "The crowd, its market makers and its whales are generated in-game from the world seed.",
+   "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No generated crowd, market maker or whale.",
    "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -25,34 +25,34 @@
    ]
   },
   "manip.copies": {
-   "baslik": "Virtual copies",
+   "baslik": "Instruments",
    "zincir": "off-chain",
-   "nedir": "In-game instruments named after the game’s items. A virtual copy is never the item itself.",
+   "nedir": "What trades in manipulation mode: the virtual tokens real players launched. There are no virtual copies of gold, H2O, KEYS or keyboards.",
    "nasil": [
-    "Tickers start with s: sKEYS is not KEYS, and sPAL is not a Primal Ancient Legendary keyboard.",
-    "Buying sKEYS doesn’t touch your KEYS balance, and selling sPAL doesn’t touch your keyboards.",
-    "Keyboard and cosmetic instruments trade an in-game floor price.",
-    "1 virtual KEYS = 100,000,000 virtual key, like the real unit."
+    "sKEYS, sH2O, sGOLD, sPAL and the other virtual copies are not in the game: the decision is real players’ markets only, no house-priced instruments.",
+    "Buying a launch token never touches your KEYS, gold, H2O or keyboards.",
+    "A token’s price comes from its bonding curve and from real players’ limit orders, nothing else.",
+    "Expired tokens (6 hours without a trade) leave the instrument list; rugged and graduated ones stay."
    ],
-   "prototip": "In-game start prices: sKEYS $1.04, sH2O $0.10, 100 virtual gold $1, sPARAGON $120, sPAL $14,000, sRELIC $45. The crowd’s valuation swings in a band around them (sKEYS about −15% to +17%, sRELIC about −32% to +46%), with fading pushes on top.",
+   "prototip": "Game server: the instrument list is exactly the launches that are ACTIVE, GRADUATED or RUGGED. Empty when nobody has launched anything.",
    "urun": "Game server, off-chain; no Solana transaction and no SOL needed.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
-    "An in-game price can say an item is worth far more or far less than it is."
+    "A thin token’s price can move far on one real order."
    ]
   },
   "manip.market": {
    "baslik": "One market that never resets",
    "zincir": "off-chain",
-   "nedir": "Every player trades against the same in-game prices, day after day.",
+   "nedir": "Every player trades the same real books and curves, day after day.",
    "nasil": [
-    "No daily reopen and no reset to a real price: every moment continues the last.",
-    "The cutoff resets nothing: a push is still in the price after midnight until market makers pull it back.",
-    "Market makers slowly pull a pushed price back toward the crowd’s own valuation.",
-    "Candles are one minute long; the chart covers the last two hours."
+    "No daily reopen and no reset: a token’s curve and book carry on from the last real trade.",
+    "The cutoff resets nothing: open orders stay on the book until filled or cancelled.",
+    "No market maker pulls a price back. Only another real trade moves it.",
+    "Candles are one minute long, built from real trades; the chart covers the last 240 minutes of trading."
    ],
-   "prototip": "A slow crowd valuation plus every push. Yours, the whales’ and the crowd’s answers fade with a half-life of 4 to 20 minutes by instrument, the crowd’s own pumps and dumps with 6 to 30; all are gone within 4 hours.",
+   "prototip": "Game server: prices are recomputed from every real trade in order (the replay), so a restart shows the same curve. No push fades on a timer; nothing moves while nobody trades.",
    "urun": "One shared order book on the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -63,52 +63,52 @@
   "manip.book": {
    "baslik": "In-game order book",
    "zincir": "off-chain",
-   "nedir": "Resting orders on both sides of the price. A market order eats them level by level.",
+   "nedir": "Real players’ resting limit orders on both sides. A new order fills against them at their prices, best first.",
    "nasil": [
-    "The deeper your order goes, the worse your average fill.",
-    "The price moves to the last level you touched: that is your impact.",
-    "Past the book’s 12 levels (8 are shown) it keeps thinning; past a 50x move up or a 98% move down it runs out.",
-    "Thin instruments such as relics and Paragon floors move with small orders; sKEYS needs deep pockets.",
-    "No trading fee (in-game rule): the spread and your own impact are the cost."
+    "A BUY order reserves price × size in virtual dollars; a SELL order sets the tokens aside from your bag.",
+    "Fills happen at the resting order’s price, first by price, then by time. Your order never fills against your own.",
+    "What isn’t filled rests on the book until you cancel it; cancelling returns the reserve or the tokens.",
+    "No depth is invented: if nobody has placed an order, both sides are empty. Eight levels are shown.",
+    "No trading fee on the book (in-game rule): the spread and your own impact are the cost."
    ],
-   "prototip": "In-game market-maker depth per instrument; level sizes breathe every second.",
+   "prototip": "Game server matching engine on real orders only; every order and fill is recorded with the price before and after (the impact record).",
    "urun": "Game server matching engine, off-chain; every order and match is recorded.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
-    "Whoever brings the most leverage moves the price the most."
+    "Whoever brings the most virtual dollars moves a thin book the most."
    ]
   },
   "manip.position": {
    "baslik": "Positions in manipulation mode",
    "zincir": "off-chain",
-   "nedir": "Long or short a virtual copy with your equipped keyboard’s leverage.",
+   "nedir": "A long position on a launch token: your margin buys tokens on the curve, held apart from your bag until you close.",
    "nasil": [
-    "Cost: 1 gold per 1x of leverage and no H2O. A 5.0x keyboard pays 5 gold a position.",
-    "Margin comes from the shared virtual dollar balance; size = margin × leverage.",
-    "Opening and closing both walk the book, so a big position moves the price twice.",
-    "Liquidation when the loss reaches 90% of the margin (in-game value): the margin is lost and the forced close hits the book.",
-    "Trial keyboards count here, like in every Fun module; their positions close when the trial ends."
+    "Cost: 1 gold per 1x of leverage and no H2O. Today every position is 1.0x (Standard) until keyboards arrive, so 1 gold.",
+    "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage.",
+    "Opening buys on the curve and closing sells on it, so a big position moves the price twice — and pays the curve fee both ways.",
+    "Liquidation when the curve price crosses the point where 90% of the margin is lost: the forced sale hits the curve in the same transaction as the trade that pushed it there.",
+    "Short needs a lender of tokens; there is none in the game yet, so short is refused (SHORT_NOT_AVAILABLE). One open position per token."
    ],
-   "prototip": "Liquidations checked four times a second against the in-game price.",
+   "prototip": "Game server: liquidations are checked on every real trade in that token, not on a timer; nothing moves while nobody trades.",
    "urun": "Game server, off-chain, with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
-    "A 50x keyboard can push a thin book far enough to liquidate everyone on the other side."
+    "A creator dumping a big launch bag can crash the curve far enough to liquidate every long on it."
    ]
   },
   "manip.whale": {
    "baslik": "Whale alarm, pumps and dumps",
    "zincir": "off-chain",
-   "nedir": "Big players in the in-game crowd push prices hard.",
+   "nedir": "The biggest real trades of the last 30 minutes on a token.",
    "nasil": [
-    "A whale hits the book at once; a crowd pump or dump builds over one to three minutes, and the crowd’s answer to your push over 20 to 60 seconds.",
-    "Every push fades as market makers step back in.",
-    "When you push hard, the crowd may chase you, or sell into you.",
-    "The alarm shows up to five whales, pumps and dumps from the last 30 seconds, never your own orders. A whale in an instrument you hold also sounds on other screens."
+    "Every real trade that moves the price is recorded with its size and the price before and after.",
+    "The alarm lists up to five of the largest, newest first on ties, without names.",
+    "No pump, dump or whale is generated: if nobody traded big, the list is empty.",
+    "Your own big trades appear too — the record is the same for everyone."
    ],
-   "prototip": "In-game crowd: at most one big push per instrument every five minutes, decided by the world seed.",
+   "prototip": "Game server: ranked from the real impact records; no threshold is invented.",
    "urun": "Real players’ orders on the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
@@ -116,13 +116,13 @@
   "manip.records": {
    "baslik": "Records open after the cutoff",
    "zincir": "off-chain",
-   "nedir": "Every order and every match in the in-game market becomes public after each daily cutoff.",
+   "nedir": "Design, not in the game yet: every order and fill opening with names after each daily cutoff. Today the tape is anonymous, always.",
    "nasil": [
     "During the day the tape shows prices and sizes, not names.",
-    "After the cutoff anyone can see who pushed what, and recompute the board.",
-    "Coordinated pumps, rugs and profit transfers leave a trail."
+    "Design, not in the game yet: after the cutoff anyone can see who pushed what, and recompute the board.",
+    "Design, not in the game yet: coordinated pumps, rugs and profit transfers leave a public trail. Today every impact is recorded on the server, unpublished."
    ],
-   "prototip": "Your own orders, plus the in-game crowd’s five biggest pushes of the previous day with names. Token trades name only you and the creator; other names and launch-bag sales don’t open in this prototype.",
+   "prototip": "Game server records every order, fill and impact with the account behind it; only the anonymous tape is served. Opening names after the cutoff isn’t in the game yet.",
    "urun": "Order and match log published by the game server after the cutoff; off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (price data)",
@@ -133,14 +133,14 @@
   "manip.board": {
    "baslik": "Manipulation board",
    "zincir": "both",
-   "nedir": "Today’s in-game profit as a percent of your account at the start of the day.",
+   "nedir": "Today’s realized profit or loss in virtual dollars, from real trades only.",
    "nasil": [
-    "Counts closed positions, sold tokens, sold launch bags and claimed creator fees.",
-    "Resets at the daily cutoff.",
-    "Pays H2O and gold on the 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module. No KEYS.",
+    "Counts closed positions, liquidations, tokens sold on the curve or the book, and claimed creator fees.",
+    "Resets at midnight UTC; the day’s rows are ranked by realized virtual dollars.",
+    "Design, not in the game yet: paying H2O and gold on the 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module. No KEYS.",
     "It never counts toward Ranked’s KEYS lanes."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day to the top 100, as pool ÷ (H100 × rank); no cosmetics or prestige NFTs yet; in-game players.",
+   "prototip": "Game server: the board is the sum of each account’s realized entries for the day; empty when nobody realized anything. Rewards aren’t paid from it yet (the cutoff lane arrives with the boards module).",
    "urun": "Game server, off-chain; the H2O comes on-chain from the H2O treasury program, with the rule added before its lock. gold stays off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode; Leaderboards and rewards",

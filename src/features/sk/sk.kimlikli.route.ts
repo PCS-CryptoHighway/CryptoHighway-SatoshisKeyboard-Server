@@ -39,6 +39,7 @@ import {
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
 import terminalRouter, { SK_TERMINAL_BAYRAGI } from '../sk-terminal/terminal.route';
+import skPiyasaRouter from '../sk-piyasa/piyasa.route';
 import { skKapisi, skModulKapisi } from './sk.controller';
 // M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
 import efsaneRouter from '../sk-efsane/efsane.route';
@@ -62,6 +63,8 @@ router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
 router.use('/arcade', skModulKapisi(SK_ARCADE_BAYRAGI), arcadeRouter);
 router.use(efsaneRouter); // M3-B
 router.use('/events', skModulKapisi(SK_EVENTS_BAYRAGI), etkinlikRouter); // M3-S4-B
+// M3-C · sk-piyasa: /launch + /manip, her biri kendi bayrağının arkasında (piyasa.route.ts).
+router.use(skPiyasaRouter);
 
 /**
  * @openapi

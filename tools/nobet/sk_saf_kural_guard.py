@@ -56,9 +56,21 @@ SAHTE_OYUNCU = ("makeHandle", "botPlays", "demoMintAddress", "demoAddress",
                 # M3 · S3-B (2026-09-28): tohumdan öneri, uydurma oy ağırlığı,
                 # uydurma şampiyon/koltuk tarihi — D8 (`M3-MIMARI-NOTU.md` §9).
                 "proposals", "pastResults", "hallOfChampions", "seatChanges",
-                "rivalHandle")
+                "rivalHandle",
+                # M3-C (2026-09-28, `M3-MIMARI-NOTU.md` §9 D4–D5; kaynak izi
+                # EKT800A0 · EP9TJWWG): manipülasyonun sentetik defteri ve
+                # tohumdan üretilen kalabalığı, launchpad'in kaderi önceden
+                # yazan lansmanı. Defter gerçek limit emirleridir, enstrüman
+                # gerçek lansmanlardır; geri gelirse karar sessizce geri alınmış olur.
+                "botImpacts", "bookAt", "walkBook", "crowdReaction", "tapeAt",
+                "recentAlarms", "pushesBetween", "basePrice", "playerLaunch")
 # K4b — kural dosyasında vektör olarak yaşar, servise girmez (M3-S4-B).
 SERVISE_GIRMEZ = ("demoMarkets", "demoYesCents", "lineYesCents", "normCdf")
+# K4b — sahte KALABALIK SABİTİ: fonksiyon değil sabit olarak yaşayan kalabalık
+#   kuralları (rug'da "sahiplerin %35'i satar", kalabalığın 6 dakikada bir
+#   lansmanı, 15 saniyelik sniper penceresi). Çıplak ad aranır; bunlar
+#   kural dosyasında başka anlamda geçmez.
+SAHTE_KALABALIK_SABITI = ("PANIC_SHARE", "LAUNCH_EVERY_MS", "SNIPE_MS")
 
 
 def yorumsuz(metin: str) -> str:
@@ -117,6 +129,9 @@ def main() -> int:
         for ad in SAHTE_OYUNCU:
             if re.search(rf"(?:function\s+{re.escape(ad)}\b|\b{re.escape(ad)}\s*\()", kod):
                 ihlaller.append(f"K4 {goreli}: sahte oyuncu üreticisi `{ad}` geri gelmiş")
+        for ad in SAHTE_KALABALIK_SABITI:
+            if re.search(rf"\b{re.escape(ad)}\b", kod):
+                ihlaller.append(f"K4 {goreli}: sahte kalabalık sabiti `{ad}` geri gelmiş")
 
     # K4b — kurgusal piyasa servise girmez: sk-* altındaki kural DIŞI her .ts
     #   dosyası + sk worker/iş dosyaları; ithal satırı da çağrı da sayılır.
