@@ -80,6 +80,7 @@ HIZLI=(
   tools/nobet/sk_saf_kural_guard.py      # *.rules.ts saf kalır (ithal çemberi · saat · sahte oyuncu)
   tools/nobet/sk_icerik_guard.py         # katalog taze · canlı dil · ürün satırı dokunulmamış
   tools/nobet/sk_tr_parite_guard.py      # TR iskelet · özel ad · sığma · kapsam
+  tools/nobet/sk_i18n_parite_guard.py    # SK arayüz metni EN=TR · boş 0 · yer tutucu · manifest (S-A2)
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(

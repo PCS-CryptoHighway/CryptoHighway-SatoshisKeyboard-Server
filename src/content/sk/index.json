@@ -1,0 +1,59 @@
+{
+ "i18n": {
+  "uretim": "tools/sk-icerik/i18n-tohum.mjs",
+  "nobet": "tools/nobet/sk_i18n_parite_guard.py",
+  "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
+  "kaynakIzi": {
+   "commit": "1da020d769ffce018374d4cfe16493ed5f48d6ba",
+   "dal": "sk",
+   "kirli": false,
+   "tarih": "2026-09-28"
+  },
+  "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
+  "bicim": {
+   "kutuphane": "i18next",
+   "compatibilityJSON": "v4",
+   "yol": "src/content/sk/i18n/<dil>/<grup>.json",
+   "namespace": "grup = iOS anahtarının 2. parçası",
+   "anahtar": "düz; `sk.<grup>.` ön eki atılır; keySeparator: false (iç içe olamaz: önek çakışması)",
+   "yerTutucu": "{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)"
+  },
+  "diller": [
+   "en",
+   "tr"
+  ],
+  "anahtar": 244,
+  "grup": {
+   "bar": 6,
+   "birim": 2,
+   "cekmece": 97,
+   "pending": 1,
+   "rail": 2,
+   "sekme": 7,
+   "bilgi": 11,
+   "iz": 26,
+   "kabuk": 9,
+   "pil": 11,
+   "cip": 56,
+   "bolum": 16
+  },
+  "yerTutucu": {
+   "iz:sonOlcum": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "iz:a11y.kod": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   }
+  }
+ }
+}
