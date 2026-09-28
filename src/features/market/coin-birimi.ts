@@ -1,21 +1,20 @@
 /**
  * COIN EŞYASI BİRİMİ — TEK SABİT, TEK BİÇİM (M1E-MIMARI-NOTU §9 D6, KARAR 16;
- * plan §0.4 h.31 "kesirli adet inşaatçıda").
+ * plan §0.4 h.31 "kesirli adet inşaatçıda"; depolama KARAR 25).
  *
  * KURAL: bütün coinlerde adet = tamsayı × 10⁻⁸ (sat tabanı). Depoda TAMSAYI
- * taban birimi durur (`Item.quantity` tamsayı kalır, şema değişmez); ekranda
- * 8 haneye kadar, sondaki sıfırlar kırpılır; $ karşılığı istemcide
- * `SKSanalDolar`. Aynı şeye tek birim: coin başına ayrı ölçek YOK.
+ * taban birimi durur: coin eşyasının adedi `UserItem.quantityE8` ve kardeş
+ * `…E8` sütunlarında (`BIGINT`, göç `20260928224700_coin_qty_e8`); eski `Int`
+ * sütunlar coin satırında 0'a kilitlidir (DB CHECK + trigger). Ekranda 8
+ * haneye kadar, sondaki sıfırlar kırpılır; JSON'da miktar METİNDİR
+ * ("83.59107247"). Aynı şeye tek birim: coin başına ayrı ölçek YOK.
  *
- * ⚠ ÖLÇÜLDÜ (2026-09-28 18:45 UTC, Binance spot): `UserItem.quantity` ve
- * `MarketDeployment.quantity/remainingQty` Postgres `Int` (int4, tavan
- * 2.147.483.647). 1e8 tabanında bir satıra en çok 21,47483647 coin sığar:
- * BTC ≈ $1,80 M · ETH ≈ $57.760 · PAXG ≈ $89.080 · SOL ≈ $2.569 · JUP ≈ $7,05.
- * Başlangıç sanal bakiyesi $10.000 olduğundan SOL ve JUP'ta tavan GERÇEKTEN
- * aşılır. Bu dosya o sınırı SESSİZCE KESMEZ: sığmayan miktar 409
- * `COIN_AMOUNT_EXCEEDS_ROW` ile reddedilir (taşma/yuvarlama ile eksik teslim
- * yok). Kalıcı çözüm (BigInt sütun ailesi ya da başka biçim) bir şema/mimari
- * kararıdır — DURUM'da açık madde.
+ * TAVAN (ölçüldü, varsayılmadı): `BIGINT` = 9.223.372.036.854.775.807 taban
+ * birim = 92.233.720.368,54775807 coin/satır. $10.000'la bu tavanı aşmak için
+ * coin fiyatı $0,000000109'un altında olmalı. Bu dosya o sınırı SESSİZCE
+ * KESMEZ: sığmayan miktar 409 `COIN_AMOUNT_EXCEEDS_ROW` ile reddedilir.
+ * (Önceki tavan `int4` 21,47483647 coin idi; SOL ve JUP'ta $10.000 sığmıyordu —
+ * `M1E-D6-COINS-DEPOLAMA.md` §1.)
  *
  * Kesir aritmetiği ASLA `number` ile yapılmaz: metin → BigInt, fiyat → Decimal.
  */
@@ -26,8 +25,8 @@ import { HttpError } from '../../core/types/error';
 export const COIN_UNIT_SCALE = 100_000_000n;
 export const COIN_ONDALIK = 8;
 
-/** Bugünkü depolama tavanı (Postgres int4) — ölçüldü, varsayılmadı. */
-export const SATIR_TAVANI = 2_147_483_647n;
+/** Depolama tavanı: Postgres `BIGINT` (`…E8` sütunları) — ölçüldü, varsayılmadı. */
+export const SATIR_TAVANI = 9_223_372_036_854_775_807n;
 
 const ONDALIK_DESEN = /^(\d+)(?:\.(\d+))?$/;
 
@@ -64,6 +63,19 @@ export function tabanUsdDegeri(taban: bigint, fiyatUsd: Decimal | string | numbe
 }
 
 /**
+ * DOLUM TUTARI (KARAR 25(d)): taban birim × fiyat → sanal $, KURUŞA YUKARI.
+ * Alıcı değerin altında ödemez; satıcı aynı tutarı alır; toplam sıfır (korunum
+ * T4). 0,5 SOL @ $119,63 = $59,815 → $59,82 · 0,12345679 SOL = $14,769… → $14,77.
+ * Yukarı yuvarlama kuruşun altındaki kesri alıcıya yükler, sistemde para basmaz.
+ */
+export function coinTutari(taban: bigint, fiyatUsd: Decimal | string | number): Decimal {
+  if (taban <= 0n) throw new HttpError(400, 'Coin amount must be positive', undefined, 'COIN_AMOUNT_INVALID');
+  const fiyat = new Decimal(fiyatUsd);
+  if (!fiyat.gt(0)) throw new HttpError(409, 'Price is not live', undefined, 'PRICE_OFFLINE');
+  return tabanUsdDegeri(taban, fiyat).toDecimalPlaces(2, Decimal.ROUND_UP);
+}
+
+/**
  * $ tutarıyla alınabilecek taban birim — AŞAĞI yuvarlanır: oyuncuya ödediğinden
  * fazla coin verilmez (kalan kesir $ tarafında kalır).
  */
@@ -75,10 +87,11 @@ export function usdIleAlinanTaban(usd: Decimal | string | number, fiyatUsd: Deci
 }
 
 /**
- * Taban birimi bugünkü `Int` sütununa yazılabilir sayıya çevirir. Sığmıyorsa
- * 409 — asla kesilmez, sarılmaz (int4 taşması sessiz veri kaybıdır).
+ * Taban birimi `…E8` sütununa yazılabilir değere çevirir (bigint, `Number()`
+ * YOK — 2^53 üstü sessiz hassasiyet kaybıdır). Sığmıyorsa 409 — asla kesilmez,
+ * sarılmaz (int8 taşması sessiz veri kaybıdır).
  */
-export function satirMiktari(taban: bigint): number {
+export function satirMiktari(taban: bigint): bigint {
   if (taban <= 0n) throw new HttpError(400, 'Coin amount must be positive', undefined, 'COIN_AMOUNT_INVALID');
   if (taban > SATIR_TAVANI) {
     throw new HttpError(
@@ -88,5 +101,5 @@ export function satirMiktari(taban: bigint): number {
       'COIN_AMOUNT_EXCEEDS_ROW',
     );
   }
-  return Number(taban);
+  return taban;
 }

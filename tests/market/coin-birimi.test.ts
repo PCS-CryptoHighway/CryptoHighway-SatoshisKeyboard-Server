@@ -1,13 +1,17 @@
 /**
- * COIN EŞYASI BİRİMİ — D6 vektörleri (M1E-MIMARI-NOTU §9 D6).
+ * COIN EŞYASI BİRİMİ — D6 vektörleri (M1E-MIMARI-NOTU §9 D6; depolama KARAR 25).
  * Tek sabit 1e8 · metin ↔ taban birebir · 8 haneden fazla REDDEDİLİR ·
- * $ → coin AŞAĞI · int4 tavanı sessizce kesilmez.
+ * $ → coin AŞAĞI · dolum tutarı kuruşa YUKARI · BIGINT tavanı sessizce kesilmez.
+ * Sayısal vektörler `vektorler/coin-e8.json` (T3) — sabit test fiyatı, ürün verisi değil.
  */
+import { readFileSync } from 'fs';
+import { join } from 'path';
 import { Decimal } from '@prisma/client/runtime/library';
 import {
   COIN_UNIT_SCALE,
   SATIR_TAVANI,
   coinTabaninaCevir,
+  coinTutari,
   satirMiktari,
   tabanUsdDegeri,
   tabandanCoinMetni,
@@ -15,10 +19,22 @@ import {
 } from '../../src/features/market/coin-birimi';
 import { ILAN_EDILEN_COINLER } from '../../src/features/market/coin-kapsami';
 
+type Vektor = {
+  fiyat: Record<string, string>;
+  metinTaban: Array<{ metin: string; taban: string }>;
+  usdIleAlinan: Array<{ usd: string; coin: string; taban: string; metin: string }>;
+  reddedilen: Array<{ taban?: string; metin?: string; kod: string; http: number }>;
+  dolumTutari: Array<{ metin: string; coin: string; kesin: string; kurus: string }>;
+  kismiDolum: { emir: string; dolumlar: string[]; adimlar: Array<{ filledE8: string; remainingE8: string }> };
+};
+const V: Vektor = JSON.parse(readFileSync(join(__dirname, 'vektorler/coin-e8.json'), 'utf-8'));
+
 describe('D6 — tek sabit', () => {
-  it('ölçek 1e8, int4 tavanı 2.147.483.647', () => {
+  it('ölçek 1e8, BIGINT tavanı 9.223.372.036.854.775.807 (92,2 milyar coin)', () => {
     expect(COIN_UNIT_SCALE).toBe(100_000_000n);
-    expect(SATIR_TAVANI).toBe(2_147_483_647n);
+    expect(SATIR_TAVANI).toBe(9_223_372_036_854_775_807n);
+    expect(SATIR_TAVANI).toBe(2n ** 63n - 1n); // int8 — tavan sütunla aynı biçimde
+    expect(tabandanCoinMetni(SATIR_TAVANI)).toBe('92233720368.54775807');
   });
 });
 
@@ -87,24 +103,68 @@ describe('D6 — $ dönüşümü', () => {
   });
 });
 
-describe('D6 — bugünkü Int sütunu: tavan sessizce kesilmez', () => {
-  it('tavana kadar yazılır, bir sat fazlası 409', () => {
-    expect(satirMiktari(2_147_483_647n)).toBe(2_147_483_647);
-    expect(() => satirMiktari(2_147_483_648n)).toThrow(expect.objectContaining({ code: 'COIN_AMOUNT_EXCEEDS_ROW' }));
+describe('D6 — BIGINT sütunu: tavan sessizce kesilmez (KARAR 25)', () => {
+  it('tavana kadar bigint döner (Number() yok), bir sat fazlası 409', () => {
+    expect(satirMiktari(SATIR_TAVANI)).toBe(SATIR_TAVANI);
+    expect(typeof satirMiktari(1n)).toBe('bigint');
+    expect(satirMiktari(2_147_483_648n)).toBe(2_147_483_648n); // eski int4 tavanı + 1 artık sığar
+    expect(() => satirMiktari(SATIR_TAVANI + 1n)).toThrow(expect.objectContaining({ code: 'COIN_AMOUNT_EXCEEDS_ROW' }));
     expect(() => satirMiktari(0n)).toThrow(expect.objectContaining({ code: 'COIN_AMOUNT_INVALID' }));
   });
 
-  it('ölçülen sonuç: $10.000 sanal bakiye SOL ve JUP\'ta tek satıra SIĞMAZ (açık madde)', () => {
-    // Fiyatlar 2026-09-28 18:45 UTC Binance spot ölçümü (coin-birimi.ts başlığı).
-    const olcum = { SOL: '119.62', JUP: '0.3281', BTC: '83831.27' };
-    expect(() => satirMiktari(usdIleAlinanTaban('10000', olcum.SOL))).toThrow(
-      expect.objectContaining({ code: 'COIN_AMOUNT_EXCEEDS_ROW' }),
-    );
-    expect(() => satirMiktari(usdIleAlinanTaban('10000', olcum.JUP))).toThrow(
-      expect.objectContaining({ code: 'COIN_AMOUNT_EXCEEDS_ROW' }),
-    );
-    expect(satirMiktari(usdIleAlinanTaban('10000', olcum.BTC))).toBeGreaterThan(0);
-    // Birim kuralı bütün ilan edilmiş coinlere aynı: coin başına ölçek yok.
+  it('$10.000 sanal bakiye SOL ve JUP\'ta artık tek satıra SIĞAR', () => {
+    for (const v of V.usdIleAlinan) {
+      const taban = usdIleAlinanTaban(v.usd, V.fiyat[v.coin]);
+      expect(taban).toBe(BigInt(v.taban));
+      expect(satirMiktari(taban)).toBe(taban);
+      expect(tabandanCoinMetni(taban)).toBe(v.metin);
+    }
     expect(ILAN_EDILEN_COINLER.length).toBeGreaterThan(0);
+  });
+});
+
+describe('T3 — vektör dosyası (coin-e8.json)', () => {
+  it('metin ↔ taban birebir', () => {
+    expect(V.metinTaban.length).toBeGreaterThan(0);
+    for (const v of V.metinTaban) {
+      expect(coinTabaninaCevir(v.metin)).toBe(BigInt(v.taban));
+      expect(tabandanCoinMetni(BigInt(v.taban))).toBe(v.metin);
+      expect(satirMiktari(BigInt(v.taban))).toBe(BigInt(v.taban));
+    }
+  });
+
+  it('reddedilenler: 409 tavan · 400 hassasiyet', () => {
+    for (const v of V.reddedilen) {
+      const at = () => (v.taban ? satirMiktari(BigInt(v.taban)) : coinTabaninaCevir(v.metin!));
+      expect(at).toThrow(expect.objectContaining({ code: v.kod, statusCode: v.http }));
+    }
+  });
+
+  it('dolum tutarı kuruşa YUKARI (alıcı değerin altında ödemez; satıcı aynısını alır)', () => {
+    for (const v of V.dolumTutari) {
+      const taban = coinTabaninaCevir(v.metin);
+      expect(tabanUsdDegeri(taban, V.fiyat[v.coin]).toString()).toBe(v.kesin);
+      const tutar = coinTutari(taban, V.fiyat[v.coin]);
+      expect(tutar.toString()).toBe(v.kurus);
+      expect(tutar.decimalPlaces()).toBeLessThanOrEqual(2);
+      expect(tutar.gte(new Decimal(v.kesin))).toBe(true);
+      // korunum: alıcı −tutar, satıcı +tutar
+      expect(tutar.neg().add(tutar).isZero()).toBe(true);
+    }
+    // tam kuruş yuvarlanmaz
+    expect(coinTutari(100_000_000n, '119.63').toString()).toBe('119.63');
+    expect(() => coinTutari(1n, '0')).toThrow(expect.objectContaining({ code: 'PRICE_OFFLINE' }));
+  });
+
+  it('kısmi dolum: her adımda filled + remaining = quantity (saf hesap)', () => {
+    const emir = coinTabaninaCevir(V.kismiDolum.emir);
+    let filled = 0n;
+    V.kismiDolum.dolumlar.forEach((d, i) => {
+      filled += coinTabaninaCevir(d);
+      const remaining = emir - filled;
+      expect(filled + remaining).toBe(emir);
+      expect(filled.toString()).toBe(V.kismiDolum.adimlar[i].filledE8);
+      expect(remaining.toString()).toBe(V.kismiDolum.adimlar[i].remainingE8);
+    });
   });
 });

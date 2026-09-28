@@ -1,0 +1,31 @@
+{
+  "_": "M1-E D6 · KARAR 25 · COINS E8 vektörleri (M1E-D6-COINS-DEPOLAMA.md §4.3 T3). Fiyatlar SABİT TEST FİYATIDIR, ürün verisi değil. Miktarlar metin; taban birim 1 coin = 1e8.",
+  "fiyat": { "SOL": "119.63", "JUP": "0.3283", "BTC": "83800" },
+  "metinTaban": [
+    { "metin": "0.00000001", "taban": "1" },
+    { "metin": "21.47483648", "taban": "2147483648", "not": "eski int4 tavanı + 1; bugün yazılır/okunur" },
+    { "metin": "92233720368.54775807", "taban": "9223372036854775807", "not": "BIGINT tavanı; yazılır" }
+  ],
+  "usdIleAlinan": [
+    { "usd": "10000", "coin": "SOL", "taban": "8359107247", "metin": "83.59107247" },
+    { "usd": "10000", "coin": "JUP", "taban": "3045994517209", "metin": "30459.94517209" },
+    { "usd": "10000", "coin": "BTC", "taban": "11933174", "metin": "0.11933174" }
+  ],
+  "reddedilen": [
+    { "taban": "9223372036854775808", "kod": "COIN_AMOUNT_EXCEEDS_ROW", "http": 409 },
+    { "metin": "0.123456789", "kod": "COIN_PRECISION", "http": 400 }
+  ],
+  "dolumTutari": [
+    { "metin": "0.5", "coin": "SOL", "kesin": "59.815", "kurus": "59.82", "not": "alıcı −59,82 · satıcı +59,82 · toplam 0" },
+    { "metin": "0.12345679", "coin": "SOL", "kesin": "14.7691357877", "kurus": "14.77" }
+  ],
+  "kismiDolum": {
+    "emir": "1",
+    "dolumlar": ["0.3", "0.25"],
+    "kural": "her adımda filledQuantityE8 + remainingQtyE8 = quantityE8 = 100000000",
+    "adimlar": [
+      { "filledE8": "30000000", "remainingE8": "70000000" },
+      { "filledE8": "55000000", "remainingE8": "45000000" }
+    ]
+  }
+}
