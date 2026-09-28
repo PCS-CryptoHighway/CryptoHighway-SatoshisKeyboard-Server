@@ -544,8 +544,48 @@ export const DUZELTMELER = {
     },
   },
 
+  // M3-S4-B (2026-09-28): olay piyasası PARIMUTUEL kuruldu (`sk-etkinlik`,
+  // yalnız crypto-line); $1'lık YES/NO sözleşmesi kurulmadı — contract tasarım kalır.
+  'events.page': {
+    kod: 'sk-etkinlik/etkinlik.rules.ts (ETKINLIK_MIKTARLARI 10/50/100/250 · ETKINLIK_PENCERE_MS 12 s · cizgi = cryptoMarket · bolustur = arcade settle + D1 iade) · etkinlik.service.ts (canlı fiyat yoksa kurulmaz / PRICE_OFFLINE / VOID + iade) · semboller CRYPTO_LINES (BTC, ETH, SOL)',
+    alanlar: {
+      nedir: {
+        once: 'Jupiter Predict’s sports, economics and crypto events inside the Arcade.',
+        sonra: 'Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Jupiter Predict’s sports and economics events are a design, not in the game yet.',
+      },
+      nasil: {
+        once: [
+          'Buy YES or NO with virtual dollars.',
+          'The price is the chance: a YES at 40¢ pays $1 if the event happens.',
+          'The market closes with the real result from Jupiter, not with a price.',
+          'In the design this comes in the update after the first release.',
+        ],
+        sonra: [
+          'Back YES or NO with virtual dollars: $10, $50, $100 or $250.',
+          'There is no price: every stake joins one pool, and the winning side splits the whole pool in proportion to what each put in, the same rule as Arcade rounds.',
+          'Each line resolves with the live Binance price at its close, not with a trade.',
+          'If the winning side has no stakes, the price lands exactly on the line, or the price can’t be measured, every stake comes back.',
+        ],
+      },
+      prototip: {
+        once: 'Crypto events resolve with the Binance price at the close; sports and economics events are in-game events with in-game results.',
+        sonra: 'Lines for BTC, ETH and SOL are listed at 00:00 UTC, one step above the live Binance price; entries close at 12:00 UTC and each line resolves at 00:00 UTC the next day. A symbol without a live price gets no line. Sports and economics events aren’t in the game yet: they need a real result source.',
+      },
+      dengeler: {
+        once: [
+          'A 5¢ YES that hits pays 20 times the stake.',
+          'The Prediction API is closed to US and South Korean IP addresses.',
+        ],
+        sonra: [
+          'A side with few stakes pays many times the stake if it wins: $10 alone against $190 returns $200.',
+          'The Prediction API is closed to US and South Korean IP addresses.',
+        ],
+      },
+    },
+  },
+
   'events.contract': {
-    kod: 'events.rules.ts saf kural; olay sözleşmesi ucu YOK',
+    kod: 'sk-etkinlik parimutuel havuz kurulu (M3-S4-B); $1 ödeyen YES/NO sözleşmesi (events.rules.ts eventPayout) ucu YOK',
     alanlar: {
       nedir: {
         once: 'A share that pays $1 if its side is right, and nothing if not.',

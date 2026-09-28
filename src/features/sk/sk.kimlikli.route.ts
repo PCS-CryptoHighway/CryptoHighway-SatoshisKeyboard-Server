@@ -42,6 +42,8 @@ import terminalRouter, { SK_TERMINAL_BAYRAGI } from '../sk-terminal/terminal.rou
 import { skKapisi, skModulKapisi } from './sk.controller';
 // M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
 import efsaneRouter from '../sk-efsane/efsane.route';
+import etkinlikRouter from '../sk-etkinlik/etkinlik.route'; // M3-S4-B
+import { SK_EVENTS_BAYRAGI } from '../sk-etkinlik/etkinlik.service'; // M3-S4-B
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -59,6 +61,7 @@ router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
 // M3 · S4-A: Arcade modülü kendi kökünde; eski `/onboarding/arcade/*` uçları aşağıda takma ad.
 router.use('/arcade', skModulKapisi(SK_ARCADE_BAYRAGI), arcadeRouter);
 router.use(efsaneRouter); // M3-B
+router.use('/events', skModulKapisi(SK_EVENTS_BAYRAGI), etkinlikRouter); // M3-S4-B
 
 /**
  * @openapi

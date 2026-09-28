@@ -1,0 +1,104 @@
+SK EVENTS PARIMUTUEL · MUTASYON KARNESİ (M3-S4-B, 2026-09-28)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-etkinlik.test.ts → YEŞİL  (Tests:       8 passed, 8 total)
+M1 · çözüm fiyatı okuma anının
+    ✓ KIRMIZI — Tests:       3 failed, 5 passed, 8 total
+    kendi testi kırıldı mı ('E6'): EVET
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (139 ms)
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (166 ms)
+      ✕ E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez (66 ms)
+      ● E6–E8 · çözüm (saat enjekte) › E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir
+M2 · çözümde fiyatsızken yer tutucu
+    ✓ KIRMIZI — Tests:       1 failed, 7 passed, 8 total
+    kendi testi kırıldı mı ('E8'): EVET
+      ✕ E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez (653 ms)
+      ● E6–E8 · çözüm (saat enjekte) › E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez
+M3 · D1 sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 7 passed, 8 total
+    kendi testi kırıldı mı ('E7'): EVET
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (67 ms)
+      ● E6–E8 · çözüm (saat enjekte) › E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire
+M4 · kalan P1X dağıtılmaz
+    ✓ KIRMIZI — Tests:       2 failed, 6 passed, 8 total
+    kendi testi kırıldı mı ('E6'): EVET
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (202 ms)
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (364 ms)
+      ● E6–E8 · çözüm (saat enjekte) › E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir
+      ● E6–E8 · çözüm (saat enjekte) › E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire
+M5 · alım stake'i düşülmez
+    ✓ KIRMIZI — Tests:       2 failed, 6 passed, 8 total
+    kendi testi kırıldı mı ('E4'): EVET
+      ✕ E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404 (105 ms)
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (15 ms)
+      ● E3–E5 · HTTP (duvar saati) › E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404
+      ● E3–E5 · HTTP (duvar saati) › E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır
+M6 · fiyatsız alım alınır
+    ✓ KIRMIZI — Tests:       2 failed, 6 passed, 8 total
+    kendi testi kırıldı mı ('E4'): EVET
+      ✕ E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404 (327 ms)
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (13 ms)
+      ● E3–E5 · HTTP (duvar saati) › E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404
+      ● E3–E5 · HTTP (duvar saati) › E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır
+M7 · kilit durumu yazılmaz
+    ✓ KIRMIZI — Tests:       4 failed, 4 passed, 8 total
+    kendi testi kırıldı mı ('E5'): EVET
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (35 ms)
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (275 ms)
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (95 ms)
+      ✕ E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez (108 ms)
+M8 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 7 passed, 8 total
+    kendi testi kırıldı mı ('E1'): EVET
+      ✕ E1 · bayrak kapalı → beş uç 404, cron kapısı kapalı, satır yok; testçi listesi açar (48 ms)
+      ● E1 · kapalı doğar › E1 · bayrak kapalı → beş uç 404, cron kapısı kapalı, satır yok; testçi listesi açar
+M9 · cron kapısı şemsiyeyi okumaz
+    ✓ KIRMIZI — Tests:       5 failed, 3 passed, 8 total
+    kendi testi kırıldı mı ('E1'): EVET
+      ✕ E1 · bayrak kapalı → beş uç 404, cron kapısı kapalı, satır yok; testçi listesi açar (123 ms)
+      ✕ E3 · GET /sk/events: piyasa yoksa dürüst boş liste; sonra sözleşme anahtarları, havuz 0/0, oran null, canlı fiyat (8 ms)
+      ✕ E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404 (60 ms)
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (4 ms)
+M10 · tiksiz sembole yer tutucu fiyat
+    ✓ KIRMIZI — Tests:       3 failed, 5 passed, 8 total
+    kendi testi kırıldı mı ('E2'): EVET
+      ✕ E2 · yalnız canlı tiki olan sembol, çizgi bir adım üstü, 00:00 → 12:00 → 24:00, idempotent, kaynak izli (45 ms)
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (324 ms)
+      ✕ E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez (301 ms)
+      ● E2 · günlük crypto-line kurulumu (saat enjekte) › E2 · yalnız canlı tiki olan sembol, çizgi bir adım üstü, 00:00 → 12:00 → 24:00, idempotent, kaynak izli
+M11 · demoMarkets servise girer
+    ✓ KIRMIZI — Tests:       1 failed, 7 passed, 8 total
+    kendi testi kırıldı mı ('E8'): EVET
+      ✕ E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez (238 ms)
+      ● E6–E8 · çözüm (saat enjekte) › E8 · VOID: çözüm anında fiyat yok → VOID + iade bir kez; results/positions uçları; demo üreticiler servise girmez
+M12 · çizgi = fiyatın kendisi
+    ✓ KIRMIZI — Tests:       2 failed, 6 passed, 8 total
+    kendi testi kırıldı mı ('E2'): EVET
+      ✕ E2 · yalnız canlı tiki olan sembol, çizgi bir adım üstü, 00:00 → 12:00 → 24:00, idempotent, kaynak izli (20 ms)
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (252 ms)
+      ● E2 · günlük crypto-line kurulumu (saat enjekte) › E2 · yalnız canlı tiki olan sembol, çizgi bir adım üstü, 00:00 → 12:00 → 24:00, idempotent, kaynak izli
+      ● E6–E8 · çözüm (saat enjekte) › E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire
+M13 · havuza tohum kalabalığı
+    ✓ KIRMIZI — Tests:       6 failed, 2 passed, 8 total
+    kendi testi kırıldı mı ('E3'): EVET
+      ✕ E3 · GET /sk/events: piyasa yoksa dürüst boş liste; sonra sözleşme anahtarları, havuz 0/0, oran null, canlı fiyat (33 ms)
+      ✕ E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404 (130 ms)
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (23 ms)
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (209 ms)
+M14 · YES ↔ NO ters
+    ✓ KIRMIZI — Tests:       4 failed, 4 passed, 8 total
+    kendi testi kırıldı mı ('E6'): EVET
+      ✕ E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404 (39 ms)
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (6 ms)
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (53 ms)
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (79 ms)
+M15 · 1 P1X = 1 $
+    ✓ KIRMIZI — Tests:       5 failed, 3 passed, 8 total
+    kendi testi kırıldı mı ('E4'): EVET
+      ✕ E4 · alım: 201, $ −stake, havuz gerçek, aynı taraf tek satır, 400/409/404 (95 ms)
+      ✕ E5 · kilit: lockAt sonrası giriş 409 ROUND_LOCKED, havuz donar, multiple yazılır (14 ms)
+      ✕ E6 · resolvesAt ANININ fiyatı, settle() bölüşümü, Σ ödeme = havuz, bir kez ödenir (148 ms)
+      ✕ E7 · D1: kazanan tarafta stake yoksa herkes iade; tam çizgide herkes iade; kalan P1X en büyük kesire (86 ms)
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       8 passed, 8 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

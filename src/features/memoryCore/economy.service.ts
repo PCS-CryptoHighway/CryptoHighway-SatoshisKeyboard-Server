@@ -110,7 +110,14 @@ export type EconomyMutationKind =
   | 'SK_LEGEND_CLAIM'
   | 'SK_LEGEND_SHIELD'
   | 'SK_VOTE_LOCK'
-  | 'SK_VOTE_RETURN';
+  | 'SK_VOTE_RETURN'
+  // M3-B4 · events parimutuel (M3-S4-B): alım (negatif P1X,
+  // `sk-event-buy:<buyId>`), çözüm ödemesi (`sk-event-payout:<positionId>`),
+  // iade — tam çizgi, kazanan tarafta stake yok ya da VOID
+  // (`sk-event-refund:<positionId>`). Havuz MAIN.
+  | 'SK_EVENT_BUY'
+  | 'SK_EVENT_PAYOUT'
+  | 'SK_EVENT_REFUND';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

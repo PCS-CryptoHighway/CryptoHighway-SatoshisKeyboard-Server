@@ -81,6 +81,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK efsane · konsey · oy · hall (/sk/legend · /sk/council · /sk/vote · /sk/hall) — KAPALI DOĞAR. ' +
       'Kapalıyken 404 ve üç cron boşa döner. Bekçi yoksa boş taht; PAL sahibi yoksa 21 boş koltuk; öneri yoksa boş hafta.',
   },
+  // M3-S4-B (2026-09-28): events parimutuel. Şemsiyenin ALTINDA, kendi
+  // bayrağıyla; kullanıcı-bazlı (`allowUserIds`). CH `EVENTS_ENABLED` ayrı kalır.
+  {
+    key: 'SK_EVENTS_ENABLED',
+    description:
+      'SK olay piyasaları (/sk/events · :id · :id/position · positions · results) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404 ve günlük piyasa kurulmaz. Yalnız crypto-line, havuz yalnız gerçek stake; fiyat ölçülemezse VOID + iade.',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {

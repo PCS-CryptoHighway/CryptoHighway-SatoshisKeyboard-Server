@@ -25,6 +25,11 @@ diye bir şey kalmaz.
      `demoAddress` ve bot üreticilerinin adları kural katmanında geçemez.
      Plan: 2.0'da oyuncular gerçektir; kurgusal PİYASA ayrı bir tartışmadır
      ve taşınmadı (bkz. DURUM · Reader kararı bekleyen iki kalem).
+  K4b KURGUSAL PİYASA SERVİSE GİRMEZ (M3-S4-B, 2026-09-28) — prototipin
+     olay fiyatlaması ve tohum olayları (`demoMarkets` · `demoYesCents` ·
+     `lineYesCents` · `normCdf`) saf kural dosyasında VEKTÖR olarak kalır
+     (m5; eksiltme yasak) ama `sk-*` servis/uç/worker/iş dosyalarında ne
+     ithal ne çağrı olarak geçemez (`M3-MIMARI-NOTU.md` §5.3 · §9 D3).
 
 ⚠ VAKUM: en az 20 kural dosyası görülmeli. Klasör boşalır ya da desen çürürse
   nöbet "temiz" demez, **ÖLÇÜLEMEDİ** der (çıkış 2).
@@ -52,6 +57,8 @@ SAHTE_OYUNCU = ("makeHandle", "botPlays", "demoMintAddress", "demoAddress",
                 # uydurma şampiyon/koltuk tarihi — D8 (`M3-MIMARI-NOTU.md` §9).
                 "proposals", "pastResults", "hallOfChampions", "seatChanges",
                 "rivalHandle")
+# K4b — kural dosyasında vektör olarak yaşar, servise girmez (M3-S4-B).
+SERVISE_GIRMEZ = ("demoMarkets", "demoYesCents", "lineYesCents", "normCdf")
 
 
 def yorumsuz(metin: str) -> str:
@@ -111,7 +118,23 @@ def main() -> int:
             if re.search(rf"(?:function\s+{re.escape(ad)}\b|\b{re.escape(ad)}\s*\()", kod):
                 ihlaller.append(f"K4 {goreli}: sahte oyuncu üreticisi `{ad}` geri gelmiş")
 
-    print(f"ⓘ SK SAF KURAL: {len(dosyalar)} dosya · {ithal_sayisi} ithal denetlendi")
+    # K4b — kurgusal piyasa servise girmez: sk-* altındaki kural DIŞI her .ts
+    #   dosyası + sk worker/iş dosyaları; ithal satırı da çağrı da sayılır.
+    servisler = sorted(
+        [q for q in FEATURES.glob("sk-*/**/*.ts") if not q.name.endswith(".rules.ts")]
+        + list((KOK / "src/workers").glob("sk-*.ts"))
+        + list((KOK / "src/jobs").glob("sk-*.ts"))
+    )
+    if not servisler:
+        print("🔴 ÖLÇÜLEMEDİ: K4b için sk-* servis dosyası bulunamadı.")
+        return 2
+    for q in servisler:
+        kod = yorumsuz(q.read_text(encoding="utf-8"))
+        for ad in SERVISE_GIRMEZ:
+            if re.search(rf"\b{re.escape(ad)}\b", kod):
+                ihlaller.append(f"K4b {q.relative_to(KOK)}: kurgusal piyasa `{ad}` servise girmiş")
+
+    print(f"ⓘ SK SAF KURAL: {len(dosyalar)} dosya · {ithal_sayisi} ithal denetlendi · K4b {len(servisler)} servis dosyası")
     if ihlaller:
         print(f"🔴 SAF KURAL İHLALİ: {len(ihlaller)}")
         for i in ihlaller[:20]:
