@@ -172,6 +172,34 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       { locale: 'en-US', title: 'New message', body: 'A friend sent you a message.' }
     ]
   },
+  // 5b. SK davet + hediye (M3-E, 2026-09-28, dal `sk-m3-buyume`) — deep link
+  // `/invite` (iOS `PushDeepLinkHost` + `DeepLinkRouter` üç yer: M3 I4-K).
+  // ⚠ Gövde gönderen adını TAŞIMAZ (dm_received kuralı): kilit ekranı olayın
+  // VARLIĞINI söyler, kimin olduğunu uygulama içinde görür.
+  {
+    key: 'sk_invite_playing',
+    deepLink: '/invite',
+    variants: [
+      { locale: 'tr-TR', title: 'Davet ettiğin arkadaşın oynuyor', body: 'İlk oyununu oynadı: ikinize de {{gold}} gold.' },
+      { locale: 'en-US', title: 'Your friend is playing', body: 'They played their first game: {{gold}} gold for each of you.' }
+    ]
+  },
+  {
+    key: 'sk_gift_received',
+    deepLink: '/invite',
+    variants: [
+      { locale: 'tr-TR', title: 'Sana bir hediye var', body: 'Bir arkadaşın sana eşya gönderdi. 7 gün içinde al, yoksa ona geri döner.' },
+      { locale: 'en-US', title: 'You have a gift', body: 'A friend sent you an item. Claim it within 7 days or it goes back to them.' }
+    ]
+  },
+  {
+    key: 'sk_gift_returned',
+    deepLink: '/invite',
+    variants: [
+      { locale: 'tr-TR', title: 'Hediyen geri döndü', body: '7 gün içinde alınmadı; eşya envanterine geri döndü.' },
+      { locale: 'en-US', title: 'Your gift came back', body: 'It was not claimed within 7 days; the item is back in your inventory.' }
+    ]
+  },
   {
     key: 'friend_request_accepted',
     deepLink: '/friends',

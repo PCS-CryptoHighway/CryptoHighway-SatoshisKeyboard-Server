@@ -38,11 +38,16 @@ import {
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
+import davetRouter from '../sk-buyume/davet.route';
+import hediyeRouter from '../sk-buyume/hediye.route';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
 /** Arcade turu: onboarding ŞEMSİYESİNİN altında, kendi bayrağıyla (kapalı doğar). */
 export const SK_ARCADE_BAYRAGI = 'SK_ARCADE_ENABLED';
+/** M3-E · davet ve hediye — ikisi de kendi bayrağıyla (kapalı doğar). */
+export const SK_DAVET_BAYRAGI = 'SK_INVITES_ENABLED';
+export const SK_HEDIYE_BAYRAGI = 'SK_GIFTS_ENABLED';
 
 const router = Router();
 
@@ -50,6 +55,10 @@ router.use(skKapisi);
 router.use('/wallet', skModulKapisi(SK_CUZDAN_BAYRAGI));
 router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
+// M3-E · davet + hediye (sk-m3-buyume): kapı + kendi router'ı.
+router.use('/invite', skModulKapisi(SK_DAVET_BAYRAGI), davetRouter);
+router.use(['/gift', '/gifts'], skModulKapisi(SK_HEDIYE_BAYRAGI));
+router.use(hediyeRouter);
 
 /**
  * @openapi
