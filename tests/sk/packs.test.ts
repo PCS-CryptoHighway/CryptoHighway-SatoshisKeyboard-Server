@@ -10,8 +10,11 @@
  *  P4 — Katalog + pencere: `GET /sk/packs` gövdesi prototip tablosunun
  *       aynası (oran yalnız sunucudan); geri alım son açılışta 60 sn, daha
  *       yeni açılış gelince onun anında kapanır.
+ *  P5 — Ad kuralı (T18 · M2 §9 D1): paket ve kozmetik OYUNCU METNİ
+ *       (`name` · `blurb` · `label`) "Forge" kelimesini taşımaz; mekaniğin
+ *       adı Quantum Reforge. Kimlikler (`frame-forge-iron`) iç anahtar, serbest.
  */
-import { COSMETICS, type Rarity } from '../../src/features/sk-klavye/cosmetics.rules'
+import { COSMETICS, STREAK_COSMETICS, type Rarity } from '../../src/features/sk-klavye/cosmetics.rules'
 import { BUYBACK_RATE, PACKS, PACK_BY_ID, pickCosmetic, pickOdds } from '../../src/features/sk-klavye/packs.rules'
 import {
   GERI_ALIM_PENCERESI_MS,
@@ -87,5 +90,15 @@ describe('SK paketleri (saf)', () => {
     expect(geriAlimSonu(t, t + 90_000)).toBe(t + 60_000)
     expect(geriAlimAcik(t + 59_999, t + 60_000)).toBe(true)
     expect(geriAlimAcik(t + 60_000, t + 60_000)).toBe(false)
+  })
+
+  it('P5 · oyuncu metninde "Forge" yok (Quantum Reforge tek ad)', () => {
+    const metinler = [
+      ...paketKatalogu().flatMap((p) => [p.name, p.blurb, ...p.odds.map((o) => o.label)]),
+      ...[...COSMETICS, ...STREAK_COSMETICS].flatMap((c) => [c.name, c.blurb]),
+    ]
+    expect(metinler.length).toBeGreaterThan(50) // vakum: katalog boşalırsa yeşil sayılmaz
+    expect(metinler.filter((m) => /\bforge\b/i.test(m))).toEqual([])
+    expect(PACK_BY_ID.scroll.blurb).toContain('Quantum Reforge')
   })
 })
