@@ -74,6 +74,7 @@ import { BASLANGIC_PAKETI_DOLAR, dolardanP1x, h2odanCenti } from '../sk-cekirdek
 import { DEMO } from '../sk-cekirdek/sk.config';
 import { klavyeDTO, klavyeYarat, kusanilmisKlavye, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import { skCuzdanDurt } from './cuzdan.socket';
+import { trialBaslat } from '../sk-ilerleme/deneme.service';
 import { isRewardEligible } from '../user/account-link.guard';
 import { linkGuestAccount } from '../user/guest.service';
 
@@ -182,7 +183,7 @@ async function paketVer(uid: string): Promise<void> {
  * replay ise hiçbir şey yazılmaz. Klavye ancak kuşanılmış klavye yoksa
  * kuşanılır (trial klavyesi önce geldiyse ona dokunulmaz).
  */
-async function kitVer(uid: string, now: Date = new Date()): Promise<void> {
+export async function kitVer(uid: string, now: Date = new Date()): Promise<void> {
   const verildi = await prisma.$transaction(async (tx) => {
     const { replayed } = await applyMutationTx(tx, {
       userId: uid,
@@ -329,6 +330,7 @@ export async function cuzdanBagla(
   if (once?.connectedAt) {
     await paketVer(token.uid); // idempotent: daha önce düşmüş paket burada tamamlanır
     await kitVer(token.uid); // G4: aynı olay, ikinci mutasyon (idempotent)
+    await trialBaslat(token.uid, now); // S2-d: uyanış bittiyse trial bağlanınca başlar
     return { ...(await govde(token.uid, durum(once, hesap, await paketAni(token.uid)))), created: false };
   }
 
@@ -353,6 +355,7 @@ export async function cuzdanBagla(
   if (yazilan) logger.info('sk.wallet.connected', { userId: token.uid, provider });
   await paketVer(token.uid); // h.34: bağlanınca, bir kez
   await kitVer(token.uid); // G4: aynı olay, ikinci mutasyon, bir kez
+  await trialBaslat(token.uid, now); // S2-d: uyanış bittiyse trial bağlanınca başlar
   if (yazilan) skCuzdanDurt(token.uid, 'starterPack');
   return { ...(await govde(token.uid, durum(satir, hesap, await paketAni(token.uid)))), created: yazilan };
 }

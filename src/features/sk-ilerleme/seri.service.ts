@@ -33,6 +33,7 @@ import { applyMutationTx } from '../memoryCore/economy.service';
 import { cuzdanDurumu } from '../sk-cuzdan/cuzdan.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
 import { utcGun, utcGunAnahtari } from './deneme.rules';
+import { bagliMi, hesapGerekli } from './hesap';
 import { STREAK_MILESTONES, nextMilestone, streakGold, type Milestone } from './growth.rules';
 
 export const SERI_ANAHTARI = (uid: string, gun: number) => `sk-streak:${uid}:${gun}`;
@@ -114,15 +115,6 @@ export async function seriDurumu(uid: string, now: Date = new Date()): Promise<S
       : null,
     serverNow: now.toISOString(),
   };
-}
-
-export async function bagliMi(uid: string): Promise<boolean> {
-  const w = await prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true } });
-  return w?.connectedAt != null;
-}
-
-export function hesapGerekli(): HttpError {
-  return new HttpError(409, 'Connect your account first', undefined, 'ACCOUNT_REQUIRED');
 }
 
 export interface SeriTalebi {

@@ -7,6 +7,7 @@ import { z } from 'zod';
 
 import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
+import { denemeReplay } from './deneme.service';
 import { seriDurumu, seriTalep } from './seri.service';
 
 export const seriTalepSchema = z.object({
@@ -32,6 +33,18 @@ export async function seriDurumuHandler(req: AuthRequest, res: Response, next: N
 export async function seriTalepHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     res.status(201).json(await seriTalep(uidOf(req), req.body.claimDay as string));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export const replaySchema = z.object({
+  body: z.object({ tier: z.string({ required_error: 'tier is required' }) }),
+});
+
+export async function replayHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.status(201).json(await denemeReplay(uidOf(req), req.body.tier as string));
   } catch (error) {
     next(error);
   }

@@ -17,6 +17,19 @@
  *  S6 — Taş 7'de kozmetik (SK_COSMETIC, varyant `caps-pilot-light`, seri no'lu)
  *       + rozet anı; ertesi gün ikinci taş yok; 30'da yalnız 30 iner.
  *  S7 — Kırık seri okunurken 0 (satır yazılmaz).
+ *  T1 — Trial kapalı doğar: bayrak kapalıyken uyanış bitse de başlamaz.
+ *  T2 — Bağlı hesap uyanışı bitirince başlar: deneme Paragon +30 kuşanılı
+ *       (kit Standard'ı düşer), bitiş +30 dk, `sk-trial:<uid>` bir kez; ikinci
+ *       complete ikinci trial/kit vermez; seri o gün sayılır.
+ *  T3 — "Not now" ile bitiren sonra bağlanınca başlar; bağlı ama uyanışı
+ *       bitmemiş hesapta başlamaz.
+ *  T4 — Açılımlar sunucu saatiyle: 10. dk Ancient +150, 20. dk Legendary
+ *       +250 (eşzamanlı iki okuma tek satır); 30. dk üçü EMBER, satırlar
+ *       kalır, kendi Standard'ı yeniden kuşanılır.
+ *  T5 — Replay: canlı deneme varken 409 TRIAL_BUSY; bitince 5 dk kuşanılı;
+ *       aynı gün ikinci (başka kademe) 409 REPLAY_USED; ertesi gün yine;
+ *       eşzamanlı iki replay tek klavye. Misafir 409 ACCOUNT_REQUIRED,
+ *       başlamamış 409 TRIAL_NOT_STARTED, bilinmeyen kademe 400.
  */
 import request from 'supertest';
 
@@ -28,6 +41,7 @@ import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_CUZDAN_BAYRAGI, SK_ONBOARDING_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
 import { SK_DENEME_BAYRAGI, SK_REHBER_BAYRAGI, SK_SERI_BAYRAGI } from '../../src/features/sk-ilerleme/ilerleme.route';
 import { seriTalep } from '../../src/features/sk-ilerleme/seri.service';
+import { denemeReplay, trialIsle } from '../../src/features/sk-ilerleme/deneme.service';
 import { createMockAnonToken, createMockIdToken } from '../../src/test-support/firebase-auth.mock';
 import { seedCategories, seedGames, seedItems, seedMasterItems } from '../../src/seed/start';
 import { seed } from '../seed/seed.start';
@@ -80,6 +94,11 @@ const MISAFIR = 'sk_ilerleme_guest_00000000001';
 const A = 'sk_ilerleme_a_000000000000001';
 const B = 'sk_ilerleme_b_000000000000001';
 const C = 'sk_ilerleme_c_000000000000001';
+const D_ = 'sk_ilerleme_d_000000000000001';
+const E = 'sk_ilerleme_e_000000000000001';
+const F = 'sk_ilerleme_f_000000000000001';
+const G = 'sk_ilerleme_g_000000000000001';
+const H = 'sk_ilerleme_h_000000000000001';
 
 beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
@@ -98,6 +117,10 @@ beforeAll(async () => {
   await bagliYarat(A);
   await bagliYarat(B);
   await bagliYarat(C);
+  await bagliYarat(D_);
+  await misafirYarat(E);
+  await bagliYarat(F);
+  await bagliYarat(G);
 }, 180_000);
 
 afterAll(async () => {
@@ -220,5 +243,144 @@ describe('/sk/streak', () => {
     const r = await request(app).get('/sk/streak').set('Authorization', anon(C));
     expect(r.body).toMatchObject({ currentStreak: 0, todayCounted: false, goldToday: 10 });
     expect((await prisma.userMissionProgress.findUnique({ where: { userId: C } }))!.currentStreak).toBe(9);
+  });
+});
+
+const MIN = 60_000;
+
+async function uyanisiBitir(uid: string) {
+  expect((await request(app).post('/sk/onboarding/beat').set('Authorization', anon(uid)).send({ beat: 'intro' })).status).toBeLessThan(300);
+  const r = await request(app).post('/sk/onboarding/complete').set('Authorization', anon(uid));
+  expect(r.status).toBeLessThan(300);
+}
+
+async function klavyeler(uid: string) {
+  return prisma.skKeyboard.findMany({ where: { userId: uid, kind: 'KEYBOARD' }, orderBy: { serial: 'asc' } });
+}
+
+const ozet = (k: { tier: string; plus: number; equipped: boolean; status: string; trialEndsAt: Date | null }) =>
+  [k.tier, k.plus, k.equipped, k.status, k.trialEndsAt ? 'trial' : 'own'];
+
+describe('trial', () => {
+  it('T1 · kapalı doğar: bayrak kapalıyken uyanış bitse de başlamaz', async () => {
+    await bayrak(SK_DENEME_BAYRAGI, false);
+    await uyanisiBitir(G);
+    const w = await prisma.skWallet.findUnique({ where: { userId: G } });
+    expect(w!.trialStartedAt).toBeNull();
+    expect((await klavyeler(G)).map(ozet)).toEqual([['STANDARD', 0, true, 'ACTIVE', 'own']]);
+    await bayrak(SK_DENEME_BAYRAGI, true);
+  });
+
+  it('T2 · bağlı hesap uyanışı bitirince: deneme Paragon +30 kuşanılı, bir kez, seri sayılır', async () => {
+    const once = Date.now();
+    await uyanisiBitir(D_);
+    const w = await prisma.skWallet.findUnique({ where: { userId: D_ } });
+    expect(w!.trialStartedAt).not.toBeNull();
+    const start = w!.trialStartedAt!.getTime();
+    expect(start).toBeGreaterThanOrEqual(once - 1_000);
+    const k = await klavyeler(D_);
+    expect(k.map(ozet)).toEqual([
+      ['STANDARD', 0, false, 'ACTIVE', 'own'],
+      ['PARAGON', 30, true, 'ACTIVE', 'trial'],
+    ]);
+    expect(k[1]!.trialEndsAt!.getTime()).toBe(start + 30 * MIN);
+    const ui = await prisma.userItem.findUnique({ where: { id: k[1]!.userItemId } });
+    expect(ui).toMatchObject({ sourceLabel: 'Trial keyboard', origin: 'EARNED' });
+    expect(await prisma.economyMutation.count({ where: { userId: D_, kind: 'SK_TRIAL', idempotencyKey: `sk-trial:${D_}` } })).toBe(1);
+
+    const r2 = await request(app).post('/sk/onboarding/complete').set('Authorization', anon(D_));
+    expect(r2.status).toBe(200);
+    expect(await prisma.skKeyboard.count({ where: { userId: D_ } })).toBe(3); // Standard + Master + Paragon
+    expect(await prisma.economyMutation.count({ where: { userId: D_, kind: { in: ['SK_TRIAL', 'SK_STARTER_KIT'] } } })).toBe(2);
+
+    // §2.4: trial başlangıcı seriyi sürdürür (ateşle-unut → kısa bekleme).
+    let p = null;
+    for (let i = 0; i < 20 && !(p?.lastActiveDate); i++) {
+      p = await prisma.userMissionProgress.findUnique({ where: { userId: D_ } });
+      if (!p?.lastActiveDate) await new Promise((r) => setTimeout(r, 50));
+    }
+    expect(p!.currentStreak).toBe(1);
+  });
+
+  it('T3 · "Not now" ile bitiren bağlanınca başlar; bağlı ama uyanışı bitmemiş başlamaz', async () => {
+    await uyanisiBitir(E);
+    expect((await prisma.skWallet.findUnique({ where: { userId: E } }))?.trialStartedAt ?? null).toBeNull();
+    const r = await request(app)
+      .post('/sk/wallet/link')
+      .set('Authorization', `Bearer ${createMockIdToken(E, `${E}@privaterelay.appleid.com`, true, 'apple.com')}`)
+      .send({ provider: 'APPLE' });
+    expect(r.status).toBe(201);
+    expect((await prisma.skWallet.findUnique({ where: { userId: E } }))!.trialStartedAt).not.toBeNull();
+    expect((await klavyeler(E)).map(ozet)).toEqual([
+      ['STANDARD', 0, false, 'ACTIVE', 'own'],
+      ['PARAGON', 30, true, 'ACTIVE', 'trial'],
+    ]);
+    expect(await prisma.economyMutation.count({ where: { userId: E, kind: 'SK_STARTER_KIT' } })).toBe(1);
+
+    // Bayrak AÇIKKEN bağlanan ama uyanışı bitirmemiş hesap: trial yok.
+    await bagliYarat(H);
+    expect((await prisma.skWallet.findUnique({ where: { userId: H } }))!.trialStartedAt).toBeNull();
+    expect(await prisma.skKeyboard.count({ where: { userId: H, trialEndsAt: { not: null } } })).toBe(0);
+    expect(await prisma.economyMutation.count({ where: { userId: H, kind: 'SK_TRIAL' } })).toBe(0);
+  });
+
+  it('T4 · açılımlar sunucu saatiyle; 30. dk EMBER, satırlar kalır, Standard geri kuşanılır', async () => {
+    const start = (await prisma.skWallet.findUnique({ where: { userId: D_ } }))!.trialStartedAt!.getTime();
+    await trialIsle(D_, new Date(start + 9 * MIN));
+    expect((await klavyeler(D_)).length).toBe(2);
+
+    await Promise.all([trialIsle(D_, new Date(start + 10 * MIN)), trialIsle(D_, new Date(start + 10 * MIN))]);
+    expect((await klavyeler(D_)).map(ozet)).toEqual([
+      ['STANDARD', 0, false, 'ACTIVE', 'own'],
+      ['PARAGON', 30, true, 'ACTIVE', 'trial'],
+      ['ANCIENT', 150, false, 'ACTIVE', 'trial'],
+    ]);
+    await trialIsle(D_, new Date(start + 20 * MIN));
+    const k20 = await klavyeler(D_);
+    expect(k20.map((k) => [k.tier, k.plus])).toEqual([['STANDARD', 0], ['PARAGON', 30], ['ANCIENT', 150], ['LEGENDARY', 250]]);
+    expect(k20.slice(1).every((k) => k.trialEndsAt!.getTime() === start + 30 * MIN)).toBe(true);
+
+    await trialIsle(D_, new Date(start + 30 * MIN));
+    expect((await klavyeler(D_)).map(ozet)).toEqual([
+      ['STANDARD', 0, true, 'ACTIVE', 'own'],
+      ['PARAGON', 30, false, 'EMBER', 'trial'],
+      ['ANCIENT', 150, false, 'EMBER', 'trial'],
+      ['LEGENDARY', 250, false, 'EMBER', 'trial'],
+    ]);
+    expect(await prisma.userItem.count({ where: { userId: D_, item: { itemCode: 'SK_KEYBOARD' } } })).toBe(4);
+  });
+
+  it('T5 · replay: busy · 5 dk kuşanılı · günde bir · ertesi gün yine · eşzamanlı tek', async () => {
+    // E'nin ilk 30 dakikası sürüyor → TRIAL_BUSY (HTTP, sunucu saati).
+    const busy = await request(app).post('/sk/trial/replay').set('Authorization', anon(E)).send({ tier: 'ancient' });
+    expect(busy.status).toBe(409);
+    expect(JSON.stringify(busy.body)).toContain('TRIAL_BUSY');
+    expect((await prisma.skWallet.findUnique({ where: { userId: E } }))!.trialReplayDay).toBeNull();
+
+    const hata = async (uid: string, body: unknown) => {
+      const r = await request(app).post('/sk/trial/replay').set('Authorization', anon(uid)).send(body as object);
+      return [r.status, (JSON.stringify(r.body).match(/[A-Z]+_[A-Z_]+/) ?? [''])[0]];
+    };
+    expect(await hata(MISAFIR, { tier: 'ancient' })).toEqual([409, 'ACCOUNT_REQUIRED']);
+    expect(await hata(F, { tier: 'ancient' })).toEqual([409, 'TRIAL_NOT_STARTED']);
+    expect((await hata(D_, { tier: 'standard' }))[0]).toBe(400);
+
+    // D'nin ilk 30 dakikası (T4'te) bitti: saat enjekte edilerek.
+    const start = (await prisma.skWallet.findUnique({ where: { userId: D_ } }))!.trialStartedAt!.getTime();
+    const t1 = start + 31 * MIN;
+    const r = await denemeReplay(D_, 'ancient', new Date(t1));
+    expect(r.keyboard).toMatchObject({ tier: 'ancient', plus: 150, equipped: true, status: 'ACTIVE', trialEndsAt: new Date(t1 + 5 * MIN).toISOString() });
+    expect(r.replayDay).toBe(new Date(t1).toISOString().slice(0, 10));
+    await expect(denemeReplay(D_, 'legendary', new Date(t1 + MIN))).rejects.toMatchObject({ code: 'TRIAL_BUSY' });
+    await expect(denemeReplay(D_, 'legendary', new Date(t1 + 5 * MIN))).rejects.toMatchObject({ code: 'REPLAY_USED' });
+    const sonra = await klavyeler(D_);
+    expect(sonra.filter((k) => k.status === 'ACTIVE').map((k) => [k.tier, k.equipped])).toEqual([['STANDARD', true]]);
+
+    const yarin = (Math.floor(t1 / DAY) + 1) * DAY + 3 * MIN;
+    const ikili = await Promise.allSettled([denemeReplay(D_, 'legendary', new Date(yarin)), denemeReplay(D_, 'paragon', new Date(yarin))]);
+    expect(ikili.filter((x) => x.status === 'fulfilled')).toHaveLength(1);
+    expect(ikili.filter((x) => x.status === 'rejected').map((x) => (x as PromiseRejectedResult).reason.code)).toEqual([expect.stringMatching(/REPLAY_USED|TRIAL_BUSY/)]);
+    expect(await prisma.skKeyboard.count({ where: { userId: D_, status: 'ACTIVE', trialEndsAt: { gt: new Date(yarin) } } })).toBe(1);
+    expect(await prisma.economyMutation.count({ where: { userId: D_, kind: 'SK_TRIAL' } })).toBe(3); // başlangıç + 2 replay
   });
 });

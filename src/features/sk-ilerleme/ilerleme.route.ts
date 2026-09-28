@@ -10,15 +10,17 @@ import { Router } from 'express';
 
 import { validator } from '../../core/middlewares/validator';
 import { skModulKapisi } from '../sk/sk.controller';
-import { seriDurumuHandler, seriTalepHandler, seriTalepSchema } from './ilerleme.controller';
+import { SK_DENEME_BAYRAGI } from './deneme.service';
+import { replayHandler, replaySchema, seriDurumuHandler, seriTalepHandler, seriTalepSchema } from './ilerleme.controller';
 
 export const SK_SERI_BAYRAGI = 'SK_STREAK_ENABLED';
-export const SK_DENEME_BAYRAGI = 'SK_TRIAL_ENABLED';
+export { SK_DENEME_BAYRAGI } from './deneme.service';
 export const SK_REHBER_BAYRAGI = 'SK_GUIDE_ENABLED';
 
 const router = Router();
 
 router.use('/streak', skModulKapisi(SK_SERI_BAYRAGI));
+router.use('/trial', skModulKapisi(SK_DENEME_BAYRAGI));
 
 /**
  * @openapi
@@ -53,5 +55,24 @@ router.get('/streak', seriDurumuHandler);
  *       409: { description: 'ACCOUNT_REQUIRED · CLAIM_DAY_CLOSED · NOT_PLAYED_TODAY · ALREADY_CLAIMED' }
  */
 router.post('/streak/claim', validator(seriTalepSchema), seriTalepHandler);
+
+/**
+ * @openapi
+ * /sk/trial/replay:
+ *   post:
+ *     summary: Rehberden deneme klavyesi — günde bir kez, 5 dakika, kuşanılı
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema: { type: object, required: [tier], properties: { tier: { type: string, enum: [paragon, ancient, legendary] } } }
+ *     tags: [SK]
+ *     responses:
+ *       201: { description: '{keyboard: SkKeyboardDTO (trialEndsAt = şimdi + 5 dk), replayDay}' }
+ *       400: { description: UNKNOWN_TIER }
+ *       404: { description: SK_TRIAL_ENABLED kapalı }
+ *       409: { description: 'ACCOUNT_REQUIRED · TRIAL_NOT_STARTED · TRIAL_BUSY (deneme klavyesi hâlâ elde) · REPLAY_USED' }
+ */
+router.post('/trial/replay', validator(replaySchema), replayHandler);
 
 export default router;
