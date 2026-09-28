@@ -30,7 +30,8 @@ import {
   arcadeGirisHandler,
   arcadeGirisSchema,
   arcadeTurHandler,
-} from '../sk-onboarding/arcade.controller';
+} from '../sk-arcade/arcade.controller';
+import arcadeRouter from '../sk-arcade/arcade.route';
 import {
   strikeAcHandler,
   strikeAcSchema,
@@ -53,6 +54,8 @@ router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
 // M1-D (2026-09-27): CryptoTerminal — kendi bayrağı, KAPALI DOĞAR.
 router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
+// M3 · S4-A: Arcade modülü kendi kökünde; eski `/onboarding/arcade/*` uçları aşağıda takma ad.
+router.use('/arcade', skModulKapisi(SK_ARCADE_BAYRAGI), arcadeRouter);
 
 /**
  * @openapi
@@ -214,7 +217,7 @@ router.post('/onboarding/strike/:id/close', strikeKapatHandler);
  * @openapi
  * /sk/onboarding/arcade/round:
  *   get:
- *     summary: Çağrılan arcade turu (BTC · 1 dk · UP/DOWN) — havuz yalnız gerçek girişlerden
+ *     summary: "TAKMA AD (M3): = GET /sk/arcade/round?pool=BTC-1m — uyanış beat'inin turu"
  *     description: >
  *       Saat hizalı tur; kilide en az callLeadMs kalan ilk tur çağrılır. Oyuncunun
  *       henüz kilitlenmemiş bir girişi varsa o tur döner (myEntryId dolu).
@@ -231,7 +234,7 @@ router.get('/onboarding/arcade/round', arcadeTurHandler);
  * @openapi
  * /sk/onboarding/arcade/entry:
  *   post:
- *     summary: Tura gir — stake sanal $ (100 P1X = 1 $) + entryGold gold, tek transaction
+ *     summary: "TAKMA AD (M3): = POST /sk/arcade/entry (roundId zorunlu) — uyanış beat'inin girişi"
  *     description: >
  *       Kilitte ve kapanışta fiyat canlı BTC tikinden (strike ile aynı kaynak);
  *       taze tik yoksa giriş alınmaz (PRICE_OFFLINE). Turda oyuncu başına tek giriş.
@@ -244,7 +247,7 @@ router.get('/onboarding/arcade/round', arcadeTurHandler);
  *             type: object
  *             required: [roundId, side, stake]
  *             properties:
- *               roundId: { type: string, example: BTC-60s-1790460000000 }
+ *               roundId: { type: string, example: BTC-1m-1790460000000 }
  *               side: { type: string, enum: [up, down] }
  *               stake: { type: number, enum: [10, 50, 100, 500] }
  *     responses:
@@ -259,7 +262,7 @@ router.post('/onboarding/arcade/entry', validator(arcadeGirisSchema), arcadeGiri
  * @openapi
  * /sk/onboarding/arcade/entry/{id}:
  *   get:
- *     summary: Girişin canlı hâli — kilit ve kapanış vadesi gelmişse sunucu işler ve sonucu döner
+ *     summary: "TAKMA AD (M3): = GET /sk/arcade/entry/{id}"
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string } }

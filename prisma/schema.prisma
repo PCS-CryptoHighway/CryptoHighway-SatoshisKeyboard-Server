@@ -4504,8 +4504,11 @@ enum SkArcadeTurDurumu {
 /// ürettiği kalabalık — servise GİRMEZ; plan §0.3 "kurgusal piyasa yapıcı
 /// YOK"). Satır ilk girişte doğar; girişsiz tur satır bırakmaz.
 model SkArcadeRound {
-  /// `BTC-60s-<lockAt ms>` — `arcade.rules.ts` › `makeRound` kimliği.
+  /// M3 · S4-A: `<poolId>-<lockAt ms>` (`sk-arcade/arcade-tur.rules.ts` › `turKimligi`);
+  /// eski `BTC-60s-<lockAt ms>` satırları okunur, yeni yazılmaz.
   id         String            @id
+  /// M3-A (add-only): `sk.config.ts` › `ARCADE_POOLS` kimliği; eski satırlar `BTC-1m`.
+  poolId     String            @default("BTC-1m")
   market     String
   roundMs    Int
   openAt     DateTime
@@ -4528,6 +4531,8 @@ model SkArcadeRound {
 
   @@index([status, lockAt])
   @@index([status, closeAt])
+  /// M3-A: havuz başına sonuç şeridi (`GET /sk/arcade/results?pool=`).
+  @@index([poolId, status, lockAt])
 }
 
 /// Bir oyuncunun bir turdaki girişi. Giriş anında stake (sanal $ → P1X,
@@ -4551,6 +4556,9 @@ model SkArcadeEntry {
   payout      Float?
   profit      Float?
   jackpot     Boolean?
+  /// M3-A (add-only): giriş gold'u geri verildi mi. Yalnız VOID (tur koşmadı) true;
+  /// beraberlik ve tek taraflı tur (D1 `refund`) stake'i iade eder, gold KALIR.
+  refundedGold Boolean  @default(false)
   /// Kilit anında CH seri kapısından (`recordActivity`) dönen gün; ölçülemezse null.
   streakDays  Int?
   settledAt   DateTime?

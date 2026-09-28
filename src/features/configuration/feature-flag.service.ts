@@ -59,8 +59,9 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   {
     key: 'SK_ARCADE_ENABLED',
     description:
-      'SK uyanış arcade turu (/sk/onboarding/arcade/round · entry · entry/:id) — KAPALI DOĞAR. ' +
-      'Kapalıyken 404. Havuz yalnız gerçek girişlerden; kilit/kapanış canlı BTC, ölçülemezse VOID + iade.',
+      'SK Arcade (/sk/arcade/pools · round · entry · entries · results · board; takma ad /sk/onboarding/arcade/*) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. 22 havuz config\'ten (SIM listelenmez), havuz yalnız gerçek girişlerden; kilit/kapanış canlı tik, ölçülemezse VOID + iade; ' +
+      'kazanan tarafta giriş yoksa ve beraberlikte stake iade, gold kalır (M3 D1).',
   },
   // M1-D (2026-09-27): CryptoTerminal — `/sk/terminal` uçları. Kullanıcı-bazlı
   // ⚠ Metinde eğik çizgi + yıldız YAZILMAZ: içerik nöbetlerinin yorum ayıklayıcısı

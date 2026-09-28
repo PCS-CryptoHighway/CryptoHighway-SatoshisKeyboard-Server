@@ -1,4 +1,4 @@
-"""SK ARCADE TURU + h.34 PAKETİ · MUTASYON SINAVI (M1-C · C5d, 2026-09-26)
+"""SK ARCADE + h.34 PAKETİ · MUTASYON SINAVI (M1-C · C5d, 2026-09-26 → M3 · S4-A, 2026-09-28)
 
 Arcade ucunun ve başlangıç paketinin kararları geri alınırsa
 `tests/sk/sk-arcade.test.ts` / `tests/sk/sk-cuzdan.test.ts` bunu SÖYLEMELİ.
@@ -19,6 +19,11 @@ adı denetlenir; "bir şey kırıldı" yetmez).
   M12 çağrı eşiği (callLeadMs) sökülür          → kilide 12 sn kalmışa çağrı → A2b
   M13 1 P1X = 1 $                               → h.34: 100 P1X = 1 $       → A3
   M14 seri uydurulur (sabit 7)                  → CH kapısından             → A7
+  M15 D1 sökülür: tek taraflı turda iade yok    → refund + winningSide      → A11
+  M16 beraberlik/D1'de gold da iade edilir      → gold KALIR (VOID değil)   → A12
+  M17 SIM: sembolleri listelenir                → 16 havuz, SIM yok         → A13a
+  M18 hisse havuzu borsa kapalıyken açılır      → seans dışı live:false     → A14
+  M19 süreç içi setTimeout geri gelir           → tek yol worker            → A10
   W1  "Not now" paket verir                     → bağlama şartı durur       → C3
   W2  paket her bağlamada (anahtar değişir)     → ömür boyu bir kez         → C7
   W3  paket 1.000 $                             → 10.000 $                  → C6
@@ -40,8 +45,9 @@ import subprocess
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-SERVIS = KOK / "src/features/sk-onboarding/arcade.service.ts"
-KURAL = KOK / "src/features/sk-onboarding/arcade-tur.rules.ts"
+SERVIS = KOK / "src/features/sk-arcade/arcade.service.ts"
+KURAL = KOK / "src/features/sk-arcade/arcade-tur.rules.ts"
+DENETLEYICI = KOK / "src/features/sk-arcade/arcade.controller.ts"
 PARA = KOK / "src/features/sk-cekirdek/para.rules.ts"
 ROTA = KOK / "src/features/sk/sk.kimlikli.route.ts"
 CUZDAN = KOK / "src/features/sk-cuzdan/cuzdan.service.ts"
@@ -81,23 +87,23 @@ def kos(suit: str) -> tuple[str, str, list[str]]:
 # (ad, dosya, eski, yeni, kırılması beklenen testin adından bir parça, süit)
 MUTASYONLAR = [
     ("M1 · kilit fiyatı okuma anının", SERVIS,
-     "  const f = await kaynak.olc(on.lockAt.getTime());",
-     "  const f = await kaynak.olc(now.getTime());", "A7", SUIT_ARCADE),
+     "  const f = await kaynak.olc(on.market as ArcadeMarketId, on.lockAt.getTime());",
+     "  const f = await kaynak.olc(on.market as ArcadeMarketId, now.getTime());", "A7", SUIT_ARCADE),
     ("M2 · kapanış fiyatı okuma anının", SERVIS,
-     "  const f = await kaynak.olc(on.closeAt.getTime());",
-     "  const f = await kaynak.olc(now.getTime());", "A8", SUIT_ARCADE),
+     "  const f = await kaynak.olc(on.market as ArcadeMarketId, on.closeAt.getTime());",
+     "  const f = await kaynak.olc(on.market as ArcadeMarketId, now.getTime());", "A8", SUIT_ARCADE),
     ("M3 · havuza tohum kalabalığı", KURAL,
      "  return girisler.reduce<Pools>((p, g) => withStake(p, g.side, g.stake), { up: 0, down: 0 })",
      "  return girisler.reduce<Pools>((p, g) => withStake(p, g.side, g.stake), { up: 6_000, down: 6_000 })", "A2", SUIT_ARCADE),
     ("M4 · crowdPools servise girer", SERVIS,
-     "import { dolardanP1x } from '../sk-cekirdek/para.rules';",
-     "import { dolardanP1x } from '../sk-cekirdek/para.rules';\nimport { crowdPools } from '../sk-arena/arcade.rules';\nvoid crowdPools;", "A10", SUIT_ARCADE),
+     "import { streakOf } from '../sk-arena/arcade.rules';",
+     "import { crowdPools, streakOf } from '../sk-arena/arcade.rules';\nvoid crowdPools;", "A10", SUIT_ARCADE),
     ("M5 · kilitte fiyatsızken yer tutucu", SERVIS,
-     "  const f = await kaynak.olc(on.lockAt.getTime());",
-     "  const f = (await kaynak.olc(on.lockAt.getTime())) ?? { price: 50_000, at: 0 };", "A9", SUIT_ARCADE),
+     "  const f = await kaynak.olc(on.market as ArcadeMarketId, on.lockAt.getTime());",
+     "  const f = (await kaynak.olc(on.market as ArcadeMarketId, on.lockAt.getTime())) ?? { price: 50_000, at: 0 };", "A9", SUIT_ARCADE),
     ("M6 · kapanışta fiyatsızken yer tutucu", SERVIS,
-     "  const f = await kaynak.olc(on.closeAt.getTime());",
-     "  const f = (await kaynak.olc(on.closeAt.getTime())) ?? { price: 50_000, at: 0 };", "A9", SUIT_ARCADE),
+     "  const f = await kaynak.olc(on.market as ArcadeMarketId, on.closeAt.getTime());",
+     "  const f = (await kaynak.olc(on.market as ArcadeMarketId, on.closeAt.getTime())) ?? { price: 50_000, at: 0 };", "A9", SUIT_ARCADE),
     ("M7 · VOID iadesinde gold yok", SERVIS,
      "        deltaGold: g.entryGold,", "        deltaGold: 0,", "A9", SUIT_ARCADE),
     ("M8 · stake düşülmez", SERVIS,
@@ -106,16 +112,30 @@ MUTASYONLAR = [
      "        await consumeUserItemByCode(tx, uid, 'GOLD', ARCADE_GIRIS_GOLD);",
      "        void consumeUserItemByCode;", "A3", SUIT_ARCADE),
     ("M10 · modül bayrağı sökülür", ROTA,
-     "router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));\n", "void SK_ARCADE_BAYRAGI;\n", "A1", SUIT_ARCADE),
+     "router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));\n// M3 · S4-A: Arcade modülü kendi kökünde; eski `/onboarding/arcade/*` uçları aşağıda takma ad.\nrouter.use('/arcade', skModulKapisi(SK_ARCADE_BAYRAGI), arcadeRouter);\n",
+     "void SK_ARCADE_BAYRAGI;\nrouter.use('/arcade', arcadeRouter);\n", "A1", SUIT_ARCADE),
     ("M11 · fiyatsız giriş alınır", SERVIS,
-     "  const f = await kaynak.olc(now.getTime());\n  if (!f) throw fiyatYok();\n\n  const id = randomUUID();",
-     "  void (await kaynak.olc(now.getTime()));\n\n  const id = randomUUID();", "A5", SUIT_ARCADE),
+     "  if (!(await canliMi(kaynak, pool, tur, now.getTime()))) throw fiyatYok(pool.market);\n",
+     "  void (await canliMi(kaynak, pool, tur, now.getTime()));\n", "A5", SUIT_ARCADE),
     ("M12 · çağrı eşiği sökülür", KURAL,
-     "  if (r.lockAt - now >= ARCADE_CAGRI_MS) return r\n", "  return r\n", "A2b", SUIT_ARCADE),
+     "  if (r.lockAt - now >= ARCADE_CAGRI_MS) return havuzTuru(pool, r.lockAt)\n", "  return havuzTuru(pool, r.lockAt)\n", "A2b", SUIT_ARCADE),
     ("M13 · 1 P1X = 1 $", PARA,
      "export const P1X_PER_DOLAR = 100", "export const P1X_PER_DOLAR = 1", "A3", SUIT_ARCADE),
     ("M14 · seri uydurulur", SERVIS,
      "data: { streakDays: s.progress.currentStreak }", "data: { streakDays: 7 + 0 * s.progress.currentStreak }", "A7", SUIT_ARCADE),
+    ("M15 · D1 sökülür (tek taraflı turda iade yok)", KURAL,
+     "    if (winPool === 0) return { outcome: 'refund', winningSide: s.winningSide, payout: stake, profit: 0, jackpot: false }",
+     "    void winPool", "A11", SUIT_ARCADE),
+    ("M16 · beraberlik/D1'de gold da iade", SERVIS,
+     "        data: { outcome: s.outcome, winningSide: s.winningSide, payout: s.payout, profit: s.profit, jackpot: s.jackpot, refundedGold: false, settledAt: now },\n      });\n      if (s.payout > 0) {",
+     "        data: { outcome: s.outcome, winningSide: s.winningSide, payout: s.payout, profit: s.profit, jackpot: s.jackpot, refundedGold: s.outcome === 'refund', settledAt: now },\n      });\n      if (s.outcome === 'refund') await applyMutationTx(tx, { userId: g.userId, kind: 'SK_ARCADE_REFUND', source: 'GAMEPLAY', deltaGold: g.entryGold, idempotencyKey: IADE_ANAHTARI(g.id), refId: g.id, pool: 'MAIN', description: 'mutasyon' });\n      if (s.payout > 0) {", "A12", SUIT_ARCADE),
+    ("M17 · SIM: sembolleri listelenir", KURAL,
+     "  .filter((p) => !pazarSimMi(p.market))\n", "", "A13a", SUIT_ARCADE),
+    ("M18 · hisse havuzu borsa kapalıyken açılır", KURAL,
+     "  if (!ARCADE_MARKET_BY_ID[pool.market].stock) return true\n", "  return true\n", "A14", SUIT_ARCADE),
+    ("M19 · süreç içi setTimeout geri gelir", DENETLEYICI,
+     "    const g = await girisYap(uidOf(req), { roundId: req.body.roundId, poolId: req.body.poolId }, req.body.side, req.body.stake, kaynak);\n",
+     "    const g = await girisYap(uidOf(req), { roundId: req.body.roundId, poolId: req.body.poolId }, req.body.side, req.body.stake, kaynak);\n    setTimeout(() => void 0, 0).unref();\n", "A10", SUIT_ARCADE),
     ("W1 · Not now paket verir", CUZDAN,
      "  return durum(satir, hesap, null); // \"Not now\" paket vermez (h.34: bağlama şartı durur)",
      "  await paketVer(uid);\n  return durum(satir, hesap, await paketAni(uid));", "C3", SUIT_CUZDAN),
@@ -132,7 +152,7 @@ MUTASYONLAR = [
 
 def main() -> int:
     yedekler = {}
-    for d in (SERVIS, KURAL, PARA, ROTA, CUZDAN):
+    for d in (SERVIS, KURAL, DENETLEYICI, PARA, ROTA, CUZDAN):
         y = d.with_suffix(d.suffix + ".MUTASYON_YEDEK")
         shutil.copy2(d, y)
         yedekler[d] = y
@@ -173,7 +193,7 @@ def main() -> int:
             y.unlink()
 
     KARNE.write_text(
-        "SK ARCADE TURU + h.34 PAKETİ · MUTASYON KARNESİ (M1-C · C5d, 2026-09-26)\n\n" + "\n".join(satirlar)
+        "SK ARCADE + h.34 PAKETİ · MUTASYON KARNESİ (M1-C · C5d → M3 · S4-A, 2026-09-28)\n\n" + "\n".join(satirlar)
         + f"\n\nSONUÇ: {'✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil' if kotu == 0 else f'🔴 {kotu} sorunlu satır'}\n",
         encoding="utf-8",
     )

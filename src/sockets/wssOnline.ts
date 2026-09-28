@@ -66,6 +66,7 @@ const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
 // SESSİZCE hiçbir yere gitmez.
 import { LEADERBOARD_UPDATE_CHANNEL, LEADERBOARD_WS_TOPIC } from '../features/leaderboard/leaderboard.channel';
 import { SIGNAL_UPDATE_CHANNEL, sinyalKaresi } from '../features/mission/signal.channel';
+import { SK_WS_KONUSU, SK_YAYIN_KANALI } from '../features/sk/sk.yayin'; // M3 · S4-A
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard'; // FAZ-4 canlı fanout
 
 interface ClientInfo {
@@ -85,7 +86,7 @@ interface AuthedSocket extends WebSocket {
   // union'a yazmadan yayın gönderemedim. Tam da bu kümenin var oluş sebebi
   // (aşağıdaki yorum: "beş sistem kanalının yazım hatası derleme zamanında
   // yakalanır"). Sıralama artık altıncı sistem kanalı.
-  subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents' | 'leaderboard'>;
+  subscriptions?: Set<'presence' | 'pcs' | 'activeMissions' | 'notifications' | 'liveEvents' | 'leaderboard' | typeof SK_WS_KONUSU>; // M3 · S4-A: + 'sk'
   /**
    * SOHBET KANALLARI — `subscriptions`tan AYRI ve bu kasıtlı.
    *
@@ -529,7 +530,10 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
             // allowlist ise anahtarı hiç KABUL ETMİYORDU. Hata yok, log yok,
             // yalnız hiç ulaşmayan kareler — sessiz ölüm
             // ([[feedback_vakum_basari]]).
-            t === 'leaderboard'
+            t === 'leaderboard' ||
+            // M3 · S4-A (2026-09-28): SK canlı konusu — arcade/event/token/manip/
+            // flow/cutoff/legend/vote alt türleri tek konuda (`sk.yayin.ts`).
+            t === SK_WS_KONUSU
           ) {
             ws.subscriptions!.add(t);
           }
@@ -604,7 +608,8 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
             t === 'pcs' ||
             t === 'activeMissions' ||
             t === 'notifications' ||
-            t === 'leaderboard'
+            t === 'leaderboard' ||
+            t === SK_WS_KONUSU // M3 · S4-A
           ) {
             ws.subscriptions!.delete(t);
           }
@@ -1084,6 +1089,26 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${LEADERBOARD_UPDATE_CHANNEL}`);
+
+    // M3 · S4-A (2026-09-28) — SK canlı yayını. Servisler `sk.yayin.ts` ›
+    // `yayinla()` ile `sk:update` kanalına yazar; burası kareyi OLDUĞU GİBİ,
+    // yalnız `sk` konusuna abone olanlara iletir. Kare gizli veri taşımaz;
+    // istemci REST'ten yeniden okur. Öteki M3 dilimleri bu dosyaya dokunmaz.
+    await subscriber.subscribe(SK_YAYIN_KANALI, message => {
+      if (clients.size === 0) return;
+      try {
+        const kare = JSON.parse(message) as { type?: string; payload?: { tur?: string } };
+        if (!kare?.payload?.tur) return;
+        clients.forEach(({ ws }) => {
+          if (ws.readyState === WebSocket.OPEN && ws.subscriptions?.has(SK_WS_KONUSU)) {
+            try { ws.send(message); } catch {}
+          }
+        });
+      } catch (e) {
+        logger.error(`Redis ${SK_YAYIN_KANALI} parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${SK_YAYIN_KANALI}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }

@@ -5,14 +5,14 @@
   "arcade.page": {
    "baslik": "Arcade",
    "zincir": "both",
-   "nedir": "Design, not in the game yet: up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.",
+   "nedir": "Up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.",
    "nasil": [
-    "22 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets; the six stock pools pause while the US exchange is closed.",
+    "22 pools in the design: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets. Today 16 are listed: the SpaceX, KEYS and H2O pools wait for a real price feed, and the four stock pools take entries only while the US exchange is open.",
     "The same virtual dollar balance as Fun, Ranked and manipulation mode.",
-    "Its own leaderboard pays H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS.",
+    "Design, not in the game yet: its own leaderboard paying H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS. Today the board ranks the day’s profit and pays nothing.",
     "Chance is part of the fun."
    ],
-   "prototip": "Today only the one-minute BTC round is in the game; the 22 pools, the Arcade leaderboard and its rewards aren’t in the game yet.",
+   "prototip": "On the game server: 16 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.",
    "urun": "Game server; the reward rule is written into the H2O program before it is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -25,15 +25,15 @@
   "arcade.round": {
    "baslik": "Arcade round",
    "zincir": "off-chain",
-   "nedir": "Will BTC be higher or lower when the round closes than at its lock?",
+   "nedir": "Will the price be higher or lower when the round closes than at its lock?",
    "nasil": [
     "You enter the round that is called, at least 12 seconds before its lock, and there is no cancel after entry.",
     "Entry closes at the lock. The lock price is the price at that moment; the round closes one round length later.",
-    "Today: one-minute BTC rounds on the clock, shared by every player. Design, not in the game yet: SOL rounds and 5- and 15-minute rounds on every market, as on Jupiter.",
+    "Rounds run on the clock, shared by every player: one-minute rounds on BTC and SOL, 5- and 15-minute rounds on every listed market, as on Jupiter.",
     "Entry: 1 gold. Stake: $10, $50, $100 or $500 of virtual dollars from your shared balance; if either one is short, nothing is taken.",
     "The countdown and the odds moving as real players enter are the thrill."
    ],
-   "prototip": "Rounds run on the game server with Binance’s live BTC price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.",
+   "prototip": "Rounds run on the game server with the market’s live price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.",
    "urun": "Settled with the live price: Binance for BTC, ETH, SOL, JUP, gold (PAXG), Apple and NVIDIA (bStocks); Jupiter for SpaceX (SPCX) until Binance lists it, and for KEYS and H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -50,9 +50,9 @@
     "The moving line is the live price; the flat line is the lock price.",
     "“UP is ahead” means the price is above the lock right now; the result is fixed only at the close.",
     "You can’t enter or leave a running round: stakes went in before the lock.",
-    "The lock price shows once this page has seen the lock, or when you are in the round."
+    "The lock price shows once the game server has locked the round."
    ],
-   "prototip": "Lock and close prices come from this browser’s price feed; the chart keeps the last 90 seconds.",
+   "prototip": "Lock and close prices are read on the game server at the lock and the close; while the round runs, your entry shows the lock price and the live price.",
    "urun": "The game server locks and settles every round with the live price.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"
@@ -62,7 +62,7 @@
    "zincir": "off-chain",
    "nedir": "Every real stake in the round sits in one pot.",
    "nasil": [
-    "The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, the losing stakes are paid to no one.",
+    "The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, no bet was made: every stake comes back, and the gold entry stays spent.",
     "Payout multiple = whole pool ÷ your side’s pool, stake included.",
     "When the smaller side wins, it’s a jackpot.",
     "If the close equals the lock price, everyone gets their stake back.",
@@ -76,12 +76,12 @@
   "arcade.feed": {
    "baslik": "Live entries",
    "zincir": "off-chain",
-   "nedir": "Other players entering the next round, as it happens.",
+   "nedir": "Design, not in the game yet: other players entering the next round, as it happens.",
    "nasil": [
     "Each line is a player, a side and a stake.",
     "The pool bar above holds the actual totals; the feed only shows the crowd moving."
    ],
-   "prototip": "In-game entries, a new line every 1.4 seconds; they aren’t tied to the pool totals.",
+   "prototip": "The live entry feed isn’t in the game yet; the pool bar shows the real totals from the game server.",
    "urun": "The game server streams entries, like the live trade feed on Jupiter’s Prediction Arcade.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module; Jupiter Prediction Arcade (live trade feed)"
@@ -96,7 +96,7 @@
     "“Wins in a row” counts your latest settled rounds back to the first loss or refund.",
     "Tap a line to open its pool."
    ],
-   "prototip": "The last 12 of up to 50 entries kept in this browser.",
+   "prototip": "Your entries from the game server, newest first, 20 a page; “wins in a row” counts back from your latest settled round.",
    "urun": "The game server’s round history.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module; Presentation prototype (streaks and jackpot)"
@@ -104,13 +104,13 @@
   "arcade.stocks": {
    "baslik": "Stock rounds",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.",
+   "nedir": "Apple and NVIDIA pools take entries only while the US exchange is open; SpaceX waits for a real price feed.",
    "nasil": [
     "Weekdays 9:30 to 16:00 New York time: 13:30 to 20:00 UTC in US summer time, 14:30 to 21:00 UTC in winter.",
     "A round opens only if the exchange is open from its lock to its close.",
     "No stock rounds outside those hours or on weekends."
    ],
-   "prototip": "Stock rounds aren’t in the game yet; this page describes the design.",
+   "prototip": "The Apple and NVIDIA pools are listed on the game server and take entries only in session hours, and only while a live bStocks price is flowing. Today no such feed reaches the server, so they show OFFLINE. Exchange holidays aren’t modeled.",
    "urun": "Binance bStocks for Apple and NVIDIA, Jupiter’s SPCX for SpaceX; the game server schedules the rounds.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -121,12 +121,12 @@
   "arcade.thin": {
    "baslik": "Thin markets",
    "zincir": "both",
-   "nedir": "KEYS, H2O and SpaceX trade in thin pools.",
+   "nedir": "Design, not in the game yet: KEYS, H2O and SpaceX trade in thin pools.",
    "nasil": [
     "One big buy can move the price enough to decide a round.",
     "The company’s for-sale KEYS stock also moves the KEYS price."
    ],
-   "prototip": "In-game prices, labeled IN-GAME.",
+   "prototip": "These pools aren’t in the game yet: the markets have no real price feed, so they aren’t listed. They appear the day a real feed exists.",
    "urun": "Jupiter prices from thin on-chain pools.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -142,7 +142,7 @@
     "“UP x3” means the last three rounds all closed higher than they locked.",
     "Past rounds don’t change the next one’s odds; the crowd often thinks they do."
    ],
-   "prototip": "Binance candles for markets Binance serves; in-game history otherwise.",
+   "prototip": "The game server’s own settled rounds: only rounds real players entered count, and a void round counts for nothing.",
    "urun": "Game server round history.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"
@@ -152,11 +152,11 @@
    "zincir": "both",
    "nedir": "Today’s Arcade profit, ranked.",
    "nasil": [
-    "Resets at the daily cutoff.",
-    "Pays H2O and gold on the same steep 1/rank curve; the product adds cosmetics and prestige NFTs, like every Fun module.",
+    "Today’s window is the UTC day. Design, not in the game yet: resetting at the daily cutoff.",
+    "Design, not in the game yet: H2O and gold on the same steep 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module.",
     "Arcade profit never counts toward Ranked’s KEYS lanes."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day to the top 100; 1,400 in-game players join as the day goes on.",
+   "prototip": "On the game server: real players ranked by today’s settled profit, top 100. No rewards are paid yet.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"

@@ -128,29 +128,133 @@ export const DUZELTMELER = {
   },
 
   'arcade.page': {
-    kod: 'yalnız uyanış turu (BTC 1 dk) kurulu; 22 havuz · Arcade tablosu · ödül YOK',
+    kod: 'M3 · S4-A (2026-09-28): sk-arcade/arcade-tur.rules.ts YAYIN_HAVUZLARI (22 config, 16 yayında; SIM: listelenmez — D2) · arcade.service.ts havuzlariOku (live = taze tik + hisse seansı) · board (bugünün kârı, ödül YOK — S3-A)',
     alanlar: {
-      nedir: {
-        once: 'Up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.',
-        sonra: 'Design, not in the game yet: up or down rounds on live prices, a Fun module in Jupiter Prediction Arcade format.',
+      nasil: {
+        once: [
+          '22 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets; the six stock pools pause while the US exchange is closed.',
+          'The same virtual dollar balance as Fun, Ranked and manipulation mode.',
+          'Its own leaderboard pays H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS.',
+          'Chance is part of the fun.',
+        ],
+        sonra: [
+          '22 pools in the design: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets. Today 16 are listed: the SpaceX, KEYS and H2O pools wait for a real price feed, and the four stock pools take entries only while the US exchange is open.',
+          'The same virtual dollar balance as Fun, Ranked and manipulation mode.',
+          'Design, not in the game yet: its own leaderboard paying H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS. Today the board ranks the day’s profit and pays nothing.',
+          'Chance is part of the fun.',
+        ],
       },
       prototip: {
         once: 'In-game crowd stakes and an in-game leaderboard (400 H2O and 250 gold a day, no NFTs); live Binance prices for seven markets, labeled in-game prices for SpaceX, KEYS and H2O.',
-        sonra: 'Today only the one-minute BTC round is in the game; the 22 pools, the Arcade leaderboard and its rewards aren’t in the game yet.',
+        sonra: 'On the game server: 16 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.',
       },
     },
   },
 
   'arcade.stocks': {
-    kod: 'us-market.rules.ts saf kural; hisse turu ucu YOK',
+    kod: 'M3 · S4-A: arcade-tur.rules.ts turAcilabilirMi (us-market.rules.ts usMarketOpen kilit→kapanış) · arcade.fiyat.ts market:ticks:AAPL/NVDA (akış sunucuda YOK → OFFLINE) · SPCX SIM: listelenmez',
     alanlar: {
       nedir: {
         once: 'Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
-        sonra: 'Design, not in the game yet: Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
+        sonra: 'Apple and NVIDIA pools take entries only while the US exchange is open; SpaceX waits for a real price feed.',
       },
       prototip: {
         once: 'New York time from the time zone database; exchange holidays aren’t modeled; the presenter can open the exchange.',
-        sonra: 'Stock rounds aren’t in the game yet; this page describes the design.',
+        sonra: 'The Apple and NVIDIA pools are listed on the game server and take entries only in session hours, and only while a live bStocks price is flowing. Today no such feed reaches the server, so they show OFFLINE. Exchange holidays aren’t modeled.',
+      },
+    },
+  },
+
+  'arcade.running': {
+    kod: 'M3 · S4-A: arcade.service.ts girisDurumu LOCKED (lockPrice + price okuma anının) · sk:arcade WS yayını',
+    alanlar: {
+      nasil: {
+        once: [
+          'The moving line is the live price; the flat line is the lock price.',
+          '“UP is ahead” means the price is above the lock right now; the result is fixed only at the close.',
+          'You can’t enter or leave a running round: stakes went in before the lock.',
+          'The lock price shows once this page has seen the lock, or when you are in the round.',
+        ],
+        sonra: [
+          'The moving line is the live price; the flat line is the lock price.',
+          '“UP is ahead” means the price is above the lock right now; the result is fixed only at the close.',
+          'You can’t enter or leave a running round: stakes went in before the lock.',
+          'The lock price shows once the game server has locked the round.',
+        ],
+      },
+      prototip: {
+        once: 'Lock and close prices come from this browser’s price feed; the chart keeps the last 90 seconds.',
+        sonra: 'Lock and close prices are read on the game server at the lock and the close; while the round runs, your entry shows the lock price and the live price.',
+      },
+    },
+  },
+
+  'arcade.feed': {
+    kod: 'canlı giriş akışı ucu YOK (S4-A: pools kartı gerçek toplamları verir)',
+    alanlar: {
+      nedir: {
+        once: 'Other players entering the next round, as it happens.',
+        sonra: 'Design, not in the game yet: other players entering the next round, as it happens.',
+      },
+      prototip: {
+        once: 'In-game entries, a new line every 1.4 seconds; they aren’t tied to the pool totals.',
+        sonra: 'The live entry feed isn’t in the game yet; the pool bar shows the real totals from the game server.',
+      },
+    },
+  },
+
+  'arcade.history': {
+    kod: 'M3 · S4-A: GET /sk/arcade/entries (keyset, 20/sayfa, en çok 50) · girislerim winsInARow (son uzlaşmış girişlerden geriye)',
+    alanlar: {
+      prototip: {
+        once: 'The last 12 of up to 50 entries kept in this browser.',
+        sonra: 'Your entries from the game server, newest first, 20 a page; “wins in a row” counts back from your latest settled round.',
+      },
+    },
+  },
+
+  'arcade.thin': {
+    kod: 'SIM: SPCX/KEYS/H2O yayında değil (arcade-tur.rules.ts pazarSimMi — D2; h.42)',
+    alanlar: {
+      nedir: {
+        once: 'KEYS, H2O and SpaceX trade in thin pools.',
+        sonra: 'Design, not in the game yet: KEYS, H2O and SpaceX trade in thin pools.',
+      },
+      prototip: {
+        once: 'In-game prices, labeled IN-GAME.',
+        sonra: 'These pools aren’t in the game yet: the markets have no real price feed, so they aren’t listed. They appear the day a real feed exists.',
+      },
+    },
+  },
+
+  'arcade.streak': {
+    kod: 'M3 · S4-A: GET /sk/arcade/results?pool= (yalnız gerçek uzlaşmış/VOID turlar) · arcade.rules.ts streakOf (VOID sayılmaz)',
+    alanlar: {
+      prototip: {
+        once: 'Binance candles for markets Binance serves; in-game history otherwise.',
+        sonra: 'The game server’s own settled rounds: only rounds real players entered count, and a void round counts for nothing.',
+      },
+    },
+  },
+
+  'arcade.board': {
+    kod: 'M3 · S4-A: GET /sk/arcade/board?window=today (UTC günü, SkArcadeEntry.profit toplamı, ilk 100, yalnız hesaplar) · ödül ve kesim penceresi S3-A',
+    alanlar: {
+      nasil: {
+        once: [
+          'Resets at the daily cutoff.',
+          'Pays H2O and gold on the same steep 1/rank curve; the product adds cosmetics and prestige NFTs, like every Fun module.',
+          'Arcade profit never counts toward Ranked’s KEYS lanes.',
+        ],
+        sonra: [
+          'Today’s window is the UTC day. Design, not in the game yet: resetting at the daily cutoff.',
+          'Design, not in the game yet: H2O and gold on the same steep 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module.',
+          'Arcade profit never counts toward Ranked’s KEYS lanes.',
+        ],
+      },
+      prototip: {
+        once: 'In-game pools: 400 H2O and 250 gold a day to the top 100; 1,400 in-game players join as the day goes on.',
+        sonra: 'On the game server: real players ranked by today’s settled profit, top 100. No rewards are paid yet.',
       },
     },
   },
@@ -773,12 +877,8 @@ export const DUZELTMELER = {
   },
 
   'arcade.round': {
-    kod: 'arcade-tur.rules.ts (BTC · ARCADE_TUR_MS 60 s saat hizalı · ARCADE_CAGRI_MS 12 s · ARCADE_GIRIS_GOLD 1 · ARCADE_MIKTARLAR 10/50/100/500) · arcade.service.ts (paylaşılan tur, yalnız gerçek girişler, lockAt/closeAt anının fiyatı, VOID → stake + gold iade, kilitte recordActivity EXECUTE) · sk-arcade (2026-09-27)',
+    kod: 'sk-arcade/arcade-tur.rules.ts (YAYIN_HAVUZLARI · cagriTuru havuz başına saat hizalı · ARCADE_CAGRI_MS 12 s · ARCADE_GIRIS_GOLD 1 · ARCADE_MIKTARLAR 10/50/100/500) · arcade.service.ts (paylaşılan tur, yalnız gerçek girişler, lockAt/closeAt anının fiyatı piyasanın tikinden, VOID → stake + gold iade, kilitte recordActivity EXECUTE) · M3 · S4-A (2026-09-28)',
     alanlar: {
-      nedir: {
-        once: 'Will the price be higher or lower when the round closes than at its lock?',
-        sonra: 'Will BTC be higher or lower when the round closes than at its lock?',
-      },
       nasil: {
         once: [
           'You enter the next round only, and there is no cancel after entry.',
@@ -790,20 +890,20 @@ export const DUZELTMELER = {
         sonra: [
           'You enter the round that is called, at least 12 seconds before its lock, and there is no cancel after entry.',
           'Entry closes at the lock. The lock price is the price at that moment; the round closes one round length later.',
-          'Today: one-minute BTC rounds on the clock, shared by every player. Design, not in the game yet: SOL rounds and 5- and 15-minute rounds on every market, as on Jupiter.',
+          'Rounds run on the clock, shared by every player: one-minute rounds on BTC and SOL, 5- and 15-minute rounds on every listed market, as on Jupiter.',
           'Entry: 1 gold. Stake: $10, $50, $100 or $500 of virtual dollars from your shared balance; if either one is short, nothing is taken.',
           'The countdown and the odds moving as real players enter are the thrill.',
         ],
       },
       prototip: {
         once: 'Binance prices where the stream answers; SpaceX, KEYS and H2O, and any stream that doesn’t answer, run on a labeled in-game price.',
-        sonra: 'Rounds run on the game server with Binance’s live BTC price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.',
+        sonra: 'Rounds run on the game server with the market’s live price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.',
       },
     },
   },
 
   'arcade.pool': {
-    kod: 'arcade-tur.rules.ts havuzlar (yalnız gerçek girişler) · arcade.rules.ts settle/payoutMultiple (ücret yok; eşit fiyat → iade; kazanan havuz boşsa kaybeden stake kimseye ödenmez) · arcade.service.ts turuKilitle (havuz kilitte donar, multiple son havuzdan)',
+    kod: 'sk-arcade/arcade-tur.rules.ts havuzlar (yalnız gerçek girişler) · uzlas = arcade.rules.ts settle + D1 (kazanan havuz boşsa bahis kurulmamıştır: stake iade, gold kalır — M3 §9 D1) · payoutMultiple (ücret yok; eşit fiyat → iade) · arcade.service.ts turuKilitle (havuz kilitte donar, multiple son havuzdan)',
     alanlar: {
       nedir: {
         once: 'Every stake in the round sits in one pot.',
@@ -818,7 +918,7 @@ export const DUZELTMELER = {
           'No fee comes out of winnings (Jupiter takes 1%; the design sets none yet).',
         ],
         sonra: [
-          'The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, the losing stakes are paid to no one.',
+          'The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, no bet was made: every stake comes back, and the gold entry stays spent.',
           'Payout multiple = whole pool ÷ your side’s pool, stake included.',
           'When the smaller side wins, it’s a jackpot.',
           'If the close equals the lock price, everyone gets their stake back.',

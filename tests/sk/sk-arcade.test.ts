@@ -1,39 +1,56 @@
 /**
- * `/sk/onboarding/arcade/*` — uyanışın arcade turu (M1-C · C5d, 2026-09-26)
+ * `/sk/arcade/*` (+ takma ad `/sk/onboarding/arcade/*`) — arcade
+ * (M1-C · C5d, 2026-09-26 → M3 · S4-A, 2026-09-28)
  *
- * Sözleşme: `IOS-m1c/DURUM.md` › "C5d · arcade ×3" tablosu. Bu süit o
- * tabloyu ALAN ALAN ölçer: uç çıktısının anahtar kümesi tablodaki kümeyle
- * BİREBİR eşit olmalı (fazla alan da eksik alan da kırmızı).
+ * Sözleşme: `Server-m3-arcade/DURUM.md` › "S4-A sözleşme" (I4-A birebir).
+ * Bu süit o tabloyu ALAN ALAN ölçer: uç çıktısının anahtar kümesi tablodaki
+ * kümeyle BİREBİR eşit olmalı (fazla alan da eksik alan da kırmızı).
  *
  * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
- *  A1 — KAPALI DOĞAR: `SK_ARCADE_ENABLED` kapalıyken üç uç 404; onboarding
- *       şemsiyesi kapalıyken de 404 (iki kapı üst üste). Satır yazılmaz.
- *  A2 — GET round: sözleşme anahtarları · BTC · 60 sn · kilit en az
- *       `callLeadMs` ilerde · saat hizalı kimlik · havuz 0/0, giriş 0,
- *       `myEntryId` null · fiyat yoksa `live:false`.
+ *  A1 — KAPALI DOĞAR: `SK_ARCADE_ENABLED` kapalıyken uçlar 404 (yeni kök ve
+ *       takma ad); onboarding şemsiyesi yalnız takma adı kapatır. Satır yazılmaz.
+ *  A2 — GET round: sözleşme anahtarları · BTC-1m · 60 sn · kilit en az
+ *       `callLeadMs` ilerde · saat hizalı M3 kimliği `BTC-1m-<lockAt>` ·
+ *       havuz 0/0, giriş 0, `myEntryId` null · fiyat yoksa `live:false` ·
+ *       takma ad aynı gövdeyi döner.
  *  A3 — POST entry: 201 gövdesi · gold −1 · sanal $ −stake (100 P1X = 1 $,
  *       h.34) · havuz YALNIZ gerçek girişten · `myEntryId` dolar ·
- *       ikinci giriş 409 ALREADY_IN · başka turun kimliği 409 ROUND_LOCKED ·
- *       stake listede değilse 400 · side geçersiz 400.
+ *       ikinci giriş 409 ALREADY_IN · başka turun kimliği (eski biçim dâhil)
+ *       409 ROUND_LOCKED · stake listede değilse 400 · side geçersiz 400 ·
+ *       `poolId` ile giriş = çağrılan tur.
  *  A4 — NO_GOLD: gold'suz hesap 409, para oynamaz, satır yok.
  *       NO_FUNDS: gold var ama $ yetmez → 409, gold DÜŞMEZ (tek transaction).
- *  A5 — PRICE_OFFLINE: taze tik yoksa giriş 409 (kilit fiyatı ölçülemeyecek
- *       tura giriş alınmaz), round `live:false`.
+ *  A5 — PRICE_OFFLINE: taze tik yoksa giriş 409, round `live:false`.
  *  A6 — GET entry/:id OPEN gövdesi: sözleşme anahtarları, `multiple` kendi
  *       stake'i dâhil havuzdan; başkasının girişi 404.
  *  A7 — Kilit `lockAt` ANININ fiyatıyla (geç işlense bile) → LOCKED,
  *       `lockPrice`; seri CH kapısından (`UserMissionProgress.currentStreak`).
  *  A8 — Kapanış `closeAt` anının fiyatıyla → SETTLED: kural `settle`
- *       birebir (win/loss/refund), ödeme bir kez (tekrar okuma ödemez),
- *       `finalPools` iki gerçek oyuncunun toplamı, kazanan küçük havuzdaysa
- *       `jackpot`.
- *  A9 — VOID: kilit anında fiyat ölçülemezse tur VOID, stake ve gold İADE;
- *       kapanış anında ölçülemezse de VOID + iade. Sonuç uydurulmaz.
- *  A10 — Kalabalık YOK: `crowdPools` servise girmez (kaynak metin).
+ *       birebir (win/loss), ödeme bir kez, `finalPools` iki gerçek oyuncu,
+ *       kazanan küçük havuzdaysa `jackpot`.
+ *  A9 — VOID: kilit/kapanış anında fiyat ölçülemezse tur VOID, stake ve
+ *       gold İADE (`refundedGold:true`). Sonuç uydurulmaz.
+ *  A10 — Kalabalık YOK: `crowdPools`/`poolScale`… servise girmez; süreç içi
+ *       `setTimeout` yok (kaynak metin).
+ *  A11 — D1 TEK TARAFLI TUR: kazanan tarafta giriş yoksa her giriş `refund`,
+ *       `winningSide` dolu, stake geri (`SK_ARCADE_PAYOUT`), gold KALIR,
+ *       `refundedGold:false`; yön ne olursa olsun.
+ *  A12 — BERABERLİK: stake iade, gold KALIR, `refundedGold:false` (D1 ile
+ *       aynı kural; VOID'den farkı).
+ *  A13 — 22 HAVUZ: config'te 22 durur; yayında 16 (SIM: SPCX/KEYS/H2O
+ *       listelenmez); BTC-1m ilk, piyasaya göre gruplu; her havuz kendi
+ *       saat hizasında; `?pool=` ile tur; SIM havuzu 404; eski kimlik okunur.
+ *  A14 — OFFLINE PİYASA: tiki olmayan piyasa `live:false`, giriş
+ *       PRICE_OFFLINE, satır yok; hisse havuzu borsa kapalıyken de kapalı,
+ *       seans içinde açık.
+ *  A15 — WORKER: `tikle()` vadesi gelen turu kilitler ve uzlaştırır;
+ *       `run-worker.ts` worker'ı kurar; WS `sk:arcade` yayını LOCKED/SETTLED.
+ *  A16 — entries · results · board: yalnız gerçek satırlar; keyset; seri
+ *       gerçek sonuçlardan (VOID sayılmaz); board bugünün kârı, `you`.
  *
  * ⚠ CANLI ANAHTARA YAZILMAZ: fiyat okuyucu strike'ınkiyle AYNI modüldür
  *   (`strike.fiyat`) ve `jest.mock` onu süreç başına bir TEST anahtarına
- *   yönlendirir; tikler oraya yazılır ve silinir.
+ *   yönlendirir (bütün piyasalar aynı anahtara); tikler oraya yazılır ve silinir.
  */
 import request from 'supertest';
 
@@ -45,10 +62,23 @@ import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.servi
 import { addUserItemByCode } from '../../src/features/user/item/user.item.service';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_ONBOARDING_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
-import { girisDurumu, girisYap, turleriIsle, turuOku } from '../../src/features/sk-onboarding/arcade.service';
-import { cagriTuru } from '../../src/features/sk-onboarding/arcade-tur.rules';
+import { SK_YAYIN_KANALI } from '../../src/features/sk/sk.yayin';
+import { board, girisDurumu, girislerim, girisYap, havuzlariOku, sonuclar, turleriIsle, turuOku } from '../../src/features/sk-arcade/arcade.service';
+import {
+  ARCADE_CAGRI_MS,
+  YAYIN_HAVUZLARI,
+  cagriTuru,
+  havuzBul,
+  turKimligiCoz,
+  uzlas,
+  type ArcadeMarketId,
+  type ArcadePool,
+} from '../../src/features/sk-arcade/arcade-tur.rules';
+import type { ArcadeFiyatKaynagi } from '../../src/features/sk-arcade/arcade.fiyat';
 import { settle } from '../../src/features/sk-arena/arcade.rules';
-import { TAZE_MS, type StrikeFiyatKaynagi } from '../../src/features/sk-onboarding/strike.fiyat';
+import { ARCADE_POOLS } from '../../src/features/sk-cekirdek/sk.config';
+import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
+import { tikle } from '../../src/workers/sk-arcade.worker';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
@@ -63,14 +93,22 @@ jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
 });
 const TIK = `test:sk-arcade:${process.pid}`;
 
-/** Sözleşme tablosu (IOS-m1c/DURUM.md › C5d) — anahtar kümeleri, birebir. */
+/** Sözleşme tablosu (Server-m3-arcade/DURUM.md › S4-A) — anahtar kümeleri, birebir. */
 const SOZLESME = {
-  round: ['id', 'market', 'openAt', 'lockAt', 'closeAt', 'roundMs', 'callLeadMs', 'entryGold', 'stakes', 'defaultStake', 'pools', 'entries', 'live', 'myEntryId'],
-  entry201: ['id', 'round', 'side', 'stake', 'lockAt', 'closeAt'],
-  durumOrtak: ['status', 'side', 'stake', 'lockAt', 'closeAt', 'remainingMs', 'live'],
+  round: ['id', 'poolId', 'market', 'openAt', 'lockAt', 'closeAt', 'roundMs', 'callLeadMs', 'entryGold', 'stakes', 'defaultStake', 'pools', 'entries', 'live', 'myEntryId'],
+  entry201: ['id', 'round', 'poolId', 'side', 'stake', 'lockAt', 'closeAt'],
+  durumOrtak: ['status', 'poolId', 'market', 'side', 'stake', 'lockAt', 'closeAt', 'remainingMs', 'live'],
   durumOpen: ['multiple'],
   durumLocked: ['lockPrice', 'price', 'multiple', 'streakDays'],
-  durumSettled: ['lockPrice', 'finalPools', 'multiple', 'outcome', 'winningSide', 'payout', 'profit', 'jackpot', 'closePrice', 'streakDays'],
+  durumSettled: ['lockPrice', 'finalPools', 'multiple', 'outcome', 'winningSide', 'payout', 'profit', 'jackpot', 'closePrice', 'refundedGold', 'streakDays'],
+  pools: ['pools', 'entryGold', 'stakes', 'defaultStake', 'callLeadMs'],
+  havuzKarti: ['id', 'market', 'name', 'symbol', 'source', 'roundMs', 'stock', 'live', 'round', 'pools', 'entries', 'myEntryId'],
+  girisler: ['entries', 'nextCursor', 'winsInARow'],
+  girisOzeti: ['id', 'roundId', 'poolId', 'market', 'side', 'stake', 'status', 'lockAt', 'closeAt', 'outcome', 'payout', 'profit', 'jackpot', 'createdAt'],
+  sonuclar: ['poolId', 'results', 'streak'],
+  sonucSatiri: ['roundId', 'lockAt', 'closeAt', 'lockPrice', 'closePrice', 'result', 'pools', 'entries'],
+  board: ['window', 'windowStart', 'rows', 'me', 'players'],
+  boardSatiri: ['rank', 'userId', 'handle', 'profit', 'rounds', 'you'],
 } as const;
 
 const ARCADE_BAYRAGI = 'SK_ARCADE_ENABLED';
@@ -79,6 +117,10 @@ const P1X_PER_DOLAR = 100; // h.34 KARAR: 100 P1X = 1 $
 const A = 'sk_arcade_player_a_0000000001';
 const B = 'sk_arcade_player_b_0000000001';
 const C = 'sk_arcade_player_c_0000000001'; // gold'suz
+
+const BTC_1M = havuzBul('BTC-1m') as ArcadePool;
+const SOL_1M = havuzBul('SOL-1m') as ArcadePool;
+const AAPL_5M = havuzBul('AAPL-5m') as ArcadePool;
 
 async function bayrak(key: string, enabled: boolean) {
   await prisma.featureFlag.upsert({
@@ -142,22 +184,22 @@ async function p1x(uid: string): Promise<number> {
 
 const anahtarlar = (o: object) => Object.keys(o).sort();
 
-/** Servis testleri için: ana göre fiyat; `null` = o an ölçüm yok. */
-function kaynak(fiyat: (t: number) => number | null): StrikeFiyatKaynagi & { sorulan: number[] } {
+/** Servis testleri için: ana (ve piyasaya) göre fiyat; `null` = o an ölçüm yok. */
+function kaynak(fiyat: (t: number, market: ArcadeMarketId) => number | null): ArcadeFiyatKaynagi & { sorulan: number[] } {
   const sorulan: number[] = [];
   return {
     sorulan,
-    olc: async (t) => {
+    olc: async (market, t) => {
       sorulan.push(t);
-      const p = fiyat(t);
+      const p = fiyat(t, market);
       return p == null ? null : { price: p, at: t };
     },
   };
 }
 
 /** Sabit bir andan çağrılan tur ve o turun anları. */
-function turAnlari(t0: Date) {
-  const r = cagriTuru(t0.getTime());
+function turAnlari(t0: Date, pool: ArcadePool = BTC_1M) {
+  const r = cagriTuru(t0.getTime(), pool);
   return { r, t0, lockAt: r.lockAt, closeAt: r.closeAt, kilitSonrasi: new Date(r.lockAt + 40_000), kapanisSonrasi: new Date(r.closeAt + 5 * 60_000) };
 }
 
@@ -167,10 +209,18 @@ async function sayim(tablo: 'SkArcadeEntry' | 'SkArcadeRound', kosul = ''): Prom
   return Number(r[0].n);
 }
 
+/** WS yayını: gerçek kanala abone bir ikinci istemci. */
+const kareler: { type: string; payload: { tur: string; poolId?: string; roundId?: string; status?: string } }[] = [];
+let abone: ReturnType<typeof redisClient.duplicate> | null = null;
+const yayinBekle = async (ms = 150) => new Promise((r) => setTimeout(r, ms));
+
 beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
   await redisClient.del('feature-flags:all');
   await redisClient.del(TIK);
+  abone = redisClient.duplicate();
+  await abone.connect();
+  await abone.subscribe(SK_YAYIN_KANALI, (m) => kareler.push(JSON.parse(m)));
   await resetDatabase();
   for (const id of [A, B, C]) await hesapAc(id);
   const game = await prisma.game.create({
@@ -179,8 +229,8 @@ beforeAll(async () => {
   await prisma.item.create({
     data: { name: 'Gold', itemCode: 'GOLD', gameId: game.id, description: 'arcade test', imageUrl: '', status: 'ACTIVE' },
   });
-  await goldVer(A, 5);
-  await goldVer(B, 5);
+  await goldVer(A, 12);
+  await goldVer(B, 12);
   await dolarVer(A, 1_000, 'a'); // 30 + 1.000 $
   await dolarVer(B, 1_000, 'b');
   await bayrak(SK_KAPI_BAYRAGI, true);
@@ -188,6 +238,10 @@ beforeAll(async () => {
 }, 60_000);
 
 afterAll(async () => {
+  if (abone?.isOpen) {
+    await abone.unsubscribe(SK_YAYIN_KANALI);
+    await abone.close();
+  }
   if (redisClient.isOpen) {
     await redisClient.del(TIK);
     await redisClient.close();
@@ -195,30 +249,34 @@ afterAll(async () => {
   await prisma.$disconnect();
 });
 
-describe('/sk/onboarding/arcade (HTTP)', () => {
-  it('A1 · kapalı doğar: modül kapalı → 404; onboarding şemsiyesi kapalı → 404; satır yok', async () => {
+describe('/sk/arcade (HTTP)', () => {
+  it('A1 · kapalı doğar: modül kapalı → yeni kök ve takma ad 404; onboarding şemsiyesi yalnız takma adı kapatır; satır yok', async () => {
     await tikYaz(100_000);
     await bayrak(ARCADE_BAYRAGI, false);
-    expect((await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A))).status).toBe(404);
+    for (const yol of ['/sk/arcade/pools', '/sk/arcade/round', '/sk/arcade/entries', '/sk/arcade/results?pool=BTC-1m', '/sk/arcade/board', '/sk/arcade/entry/x', '/sk/onboarding/arcade/round', '/sk/onboarding/arcade/entry/x']) {
+      expect({ yol, status: (await request(app).get(yol).set('Authorization', tok(A))).status }).toEqual({ yol, status: 404 });
+    }
+    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ poolId: 'BTC-1m', side: 'up', stake: 10 })).status).toBe(404);
     expect((await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: 'x', side: 'up', stake: 10 })).status).toBe(404);
-    expect((await request(app).get('/sk/onboarding/arcade/entry/x').set('Authorization', tok(A))).status).toBe(404);
 
     await bayrak(ARCADE_BAYRAGI, true);
     await bayrak(SK_ONBOARDING_BAYRAGI, false);
     expect((await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A))).status).toBe(404);
+    expect((await request(app).get('/sk/arcade/round').set('Authorization', tok(A))).status).toBe(200); // kendi kökü şemsiyeye bağlı değil
     await bayrak(SK_ONBOARDING_BAYRAGI, true);
 
     expect(await sayim('SkArcadeEntry')).toBe(0);
     expect(await sayim('SkArcadeRound')).toBe(0);
   });
 
-  it('A2 · GET round: sözleşme anahtarları, saat hizalı BTC turu, en az callLeadMs ilerde, dürüst boş havuz', async () => {
+  it('A2 · GET round: sözleşme anahtarları, saat hizalı BTC-1m turu, en az callLeadMs ilerde, dürüst boş havuz; takma ad aynı gövde', async () => {
     await tikYaz(100_000);
     const once = Date.now();
-    const r = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A));
+    const r = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
     expect(r.status).toBe(200);
     expect(anahtarlar(r.body)).toEqual([...SOZLESME.round].sort());
     expect(r.body).toMatchObject({
+      poolId: 'BTC-1m',
       market: 'BTC',
       roundMs: 60_000,
       callLeadMs: 12_000,
@@ -238,76 +296,83 @@ describe('/sk/onboarding/arcade (HTTP)', () => {
     expect(lockAt - once).toBeLessThanOrEqual(72_000 + 2_000);
     expect(closeAt - lockAt).toBe(60_000);
     expect(lockAt - openAt).toBe(60_000);
-    expect(r.body.id).toBe(`BTC-60s-${lockAt}`);
+    expect(r.body.id).toBe(`BTC-1m-${lockAt}`); // M3 kimliği; eski `BTC-60s-…` yazılmaz
+
+    // Takma ad: uyanış beat'i aynı turu görür
+    const eski = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A));
+    expect(eski.status).toBe(200);
+    expect(anahtarlar(eski.body)).toEqual([...SOZLESME.round].sort());
+    expect(eski.body.id).toBe(r.body.id);
 
     // Fiyat yoksa tur var ama canlı değil — tuşlar bekler (iOS `tur.live`).
     await redisClient.del(TIK);
-    const kapali = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A));
+    const kapali = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
     expect(kapali.status).toBe(200);
     expect(kapali.body.live).toBe(false);
   });
 
   it('A5 · fiyat yok ya da bayat → giriş 409 PRICE_OFFLINE, satır yok', async () => {
     await redisClient.del(TIK);
-    const t = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A));
-    let r = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 10 });
+    const t = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
+    let r = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 10 });
     expect(r.status).toBe(409);
     expect(JSON.stringify(r.body)).toContain('PRICE_OFFLINE');
     await tikYaz(100_000, Date.now() - TAZE_MS - 1_000);
-    r = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 10 });
+    r = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 10 });
     expect(r.status).toBe(409);
     expect(await sayim('SkArcadeEntry')).toBe(0);
   });
 
   it('A3 · A4 · A6 · giriş 201 → gold −1, $ −stake → havuz gerçek → ALREADY_IN → NO_GOLD/NO_FUNDS → OPEN gövdesi', async () => {
     await tikYaz(100_000);
-    const t = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A));
+    const t = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
     expect(t.status).toBe(200);
     const goldOnce = await gold(A);
     const p1xOnce = await p1x(A);
 
     // Gövde doğrulaması
-    expect((await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'long', stake: 10 })).status).toBe(400);
-    expect((await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 33 })).status).toBe(400);
+    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'long', stake: 10 })).status).toBe(400);
+    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 33 })).status).toBe(400);
+    expect((await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ side: 'up', stake: 10 })).status).toBe(400); // roundId ya da poolId
+    expect((await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ poolId: 'BTC-1m', side: 'up', stake: 10 })).status).toBe(400); // takma ad roundId ister
 
-    const g = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 100 });
+    const g = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'up', stake: 100 });
     expect(g.status).toBe(201);
     expect(anahtarlar(g.body)).toEqual([...SOZLESME.entry201].sort());
-    expect(g.body).toMatchObject({ round: t.body.id, side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt });
+    expect(g.body).toMatchObject({ round: t.body.id, poolId: 'BTC-1m', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt });
     expect(await gold(A)).toBe(goldOnce - 1);
     expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
 
-    // Havuz YALNIZ gerçek girişten; kendi girişin görünür
-    const t2 = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(A));
+    // Havuz YALNIZ gerçek girişten; kendi girişin görünür (iki yoldan)
+    const t2 = await request(app).get('/sk/arcade/round').set('Authorization', tok(A));
     expect(t2.body).toMatchObject({ id: t.body.id, pools: { up: 100, down: 0 }, entries: 1, myEntryId: g.body.id });
     const tb = await request(app).get('/sk/onboarding/arcade/round').set('Authorization', tok(B));
     expect(tb.body).toMatchObject({ id: t.body.id, pools: { up: 100, down: 0 }, entries: 1, myEntryId: null });
 
     // ALREADY_IN — para oynamaz
-    const iki = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'down', stake: 10 });
+    const iki = await request(app).post('/sk/arcade/entry').set('Authorization', tok(A)).send({ roundId: t.body.id, side: 'down', stake: 10 });
     expect(iki.status).toBe(409);
     expect(JSON.stringify(iki.body)).toContain('ALREADY_IN');
     expect(await gold(A)).toBe(goldOnce - 1);
     expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
 
-    // Başka (geçmiş) turun kimliği → ROUND_LOCKED
-    const eski = `BTC-60s-${new Date(t.body.lockAt).getTime() - 60_000}`;
-    const kilitli = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(B)).send({ roundId: eski, side: 'up', stake: 10 });
-    expect(kilitli.status).toBe(409);
-    expect(JSON.stringify(kilitli.body)).toContain('ROUND_LOCKED');
+    // Başka (geçmiş) turun kimliği → ROUND_LOCKED; eski biçim de okunur ve aynı kapıya düşer
+    const lockAt = new Date(t.body.lockAt).getTime();
+    for (const eski of [`BTC-1m-${lockAt - 60_000}`, `BTC-60s-${lockAt - 60_000}`, 'BTC-1m-123', 'bilinmeyen']) {
+      const kilitli = await request(app).post('/sk/arcade/entry').set('Authorization', tok(B)).send({ roundId: eski, side: 'up', stake: 10 });
+      expect({ eski, status: kilitli.status, kod: JSON.stringify(kilitli.body).includes('ROUND_LOCKED') }).toEqual({ eski, status: 409, kod: true });
+    }
 
     // NO_GOLD — C'nin gold'u yok; $ ve satır dokunulmaz
     const cP1x = await p1x(C);
-    const goldsuz = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 10 });
+    const goldsuz = await request(app).post('/sk/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 10 });
     expect(goldsuz.status).toBe(409);
     expect(JSON.stringify(goldsuz.body)).toContain('NO_GOLD');
     expect(await p1x(C)).toBe(cP1x);
 
-    // NO_FUNDS — B'nin gold'u var, 1.030 $ var, 500 $ ister ama önce hepsini harcamış olsun: 1.030 < 1.500?
-    // B: 1.030 $ → 500 girişi mümkün; NO_FUNDS'ı ölçmek için B'nin bakiyesini düşürmüyoruz,
-    // gold'suz-olmayan ama $'sız hesap C'ye gold veriyoruz: 30 $ ile 50 $ ister → NO_FUNDS, gold DÜŞMEZ.
+    // NO_FUNDS — C'ye gold veriyoruz: 30 $ ile 50 $ ister → NO_FUNDS, gold DÜŞMEZ.
     await goldVer(C, 1);
-    const yetmez = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 50 });
+    const yetmez = await request(app).post('/sk/arcade/entry').set('Authorization', tok(C)).send({ roundId: t.body.id, side: 'down', stake: 50 });
     expect(yetmez.status).toBe(409);
     expect(JSON.stringify(yetmez.body)).toContain('NO_FUNDS');
     expect(await gold(C)).toBe(1); // tek transaction: gold geri
@@ -315,40 +380,86 @@ describe('/sk/onboarding/arcade (HTTP)', () => {
     expect(await sayim('SkArcadeEntry', `WHERE "userId" = '${C}'`)).toBe(0);
 
     // A6 · OPEN gövdesi
-    const d = await request(app).get(`/sk/onboarding/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
+    const d = await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
     expect(d.status).toBe(200);
     expect(anahtarlar(d.body)).toEqual([...SOZLESME.durumOrtak, ...SOZLESME.durumOpen].sort());
-    expect(d.body).toMatchObject({ status: 'OPEN', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt, live: true, multiple: 1 });
+    expect(d.body).toMatchObject({ status: 'OPEN', poolId: 'BTC-1m', market: 'BTC', side: 'up', stake: 100, lockAt: t.body.lockAt, closeAt: t.body.closeAt, live: true, multiple: 1 });
     expect(d.body.remainingMs).toBeGreaterThan(0);
     expect(d.body.remainingMs).toBeLessThanOrEqual(new Date(t.body.lockAt).getTime() - Date.now() + 1_000);
+    // Takma ad aynı gövde
+    expect((await request(app).get(`/sk/onboarding/arcade/entry/${g.body.id}`).set('Authorization', tok(A))).body).toEqual(expect.objectContaining({ status: 'OPEN', poolId: 'BTC-1m' }));
 
     // Başkasının girişi 404
-    expect((await request(app).get(`/sk/onboarding/arcade/entry/${g.body.id}`).set('Authorization', tok(B))).status).toBe(404);
+    expect((await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(B))).status).toBe(404);
 
-    // B karşı tarafa girer: multiple kendi stake'i dâhil havuzdan (up 100 / down 50 → up ×1,5 · down ×3)
-    const gb = await request(app).post('/sk/onboarding/arcade/entry').set('Authorization', tok(B)).send({ roundId: t.body.id, side: 'down', stake: 50 });
+    // B karşı tarafa `poolId` ile girer (= çağrılan tur): multiple kendi stake'i dâhil havuzdan (up 100 / down 50 → up ×1,5 · down ×3)
+    const gb = await request(app).post('/sk/arcade/entry').set('Authorization', tok(B)).send({ poolId: 'BTC-1m', side: 'down', stake: 50 });
     expect(gb.status).toBe(201);
-    const da = await request(app).get(`/sk/onboarding/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
+    expect(gb.body.round).toBe(t.body.id);
+    const da = await request(app).get(`/sk/arcade/entry/${g.body.id}`).set('Authorization', tok(A));
     expect(da.body.multiple).toBeCloseTo(1.5, 9);
-    const db = await request(app).get(`/sk/onboarding/arcade/entry/${gb.body.id}`).set('Authorization', tok(B));
+    const db = await request(app).get(`/sk/arcade/entry/${gb.body.id}`).set('Authorization', tok(B));
     expect(db.body.multiple).toBeCloseTo(3, 9);
+
+    // `pools` kartında da aynı tur ve aynı havuz
+    const hv = await request(app).get('/sk/arcade/pools').set('Authorization', tok(A));
+    expect(hv.status).toBe(200);
+    expect(anahtarlar(hv.body)).toEqual([...SOZLESME.pools].sort());
+    const btc = hv.body.pools.find((p: { id: string }) => p.id === 'BTC-1m');
+    expect(anahtarlar(btc)).toEqual([...SOZLESME.havuzKarti].sort());
+    expect(btc).toMatchObject({ round: { id: t.body.id }, pools: { up: 100, down: 50 }, entries: 2, myEntryId: g.body.id, live: true });
   });
 });
 
-describe('çağrı kuralı (saf)', () => {
-  it('A2b · kilide callLeadMs (12 sn) kalmamış tur çağrılmaz, sonraki çağrılır; saat hizalı', () => {
+describe('çağrı kuralı ve kimlik (saf)', () => {
+  it('A2b · kilide callLeadMs (12 sn) kalmamış tur çağrılmaz, sonraki çağrılır; saat hizalı; kimlik M3 biçimi', () => {
     const kilit = 1_790_460_000_000; // dakika başı
     expect(cagriTuru(kilit - 12_000).lockAt).toBe(kilit);
     expect(cagriTuru(kilit - 59_000).lockAt).toBe(kilit);
     expect(cagriTuru(kilit - 11_999).lockAt).toBe(kilit + 60_000);
     expect(cagriTuru(kilit - 1).lockAt).toBe(kilit + 60_000);
     const r = cagriTuru(kilit - 30_000);
-    expect(r).toEqual({ id: `BTC-60s-${kilit}`, market: 'BTC', openAt: kilit - 60_000, lockAt: kilit, closeAt: kilit + 60_000 });
+    expect(r).toEqual({ id: `BTC-1m-${kilit}`, market: 'BTC', openAt: kilit - 60_000, lockAt: kilit, closeAt: kilit + 60_000 });
+    expect(ARCADE_CAGRI_MS).toBe(12_000);
+  });
+
+  it('A13a · 22 havuz config\'te durur; yayında 16: SIM (SPCX · KEYS · H2O) listelenmez, BTC-1m ilk, piyasaya göre gruplu, kendi saat hizası', () => {
+    expect(ARCADE_POOLS).toHaveLength(22); // eksiltme yok
+    expect(YAYIN_HAVUZLARI).toHaveLength(16);
+    expect(YAYIN_HAVUZLARI.map((p) => p.id)).toEqual([
+      'BTC-1m', 'BTC-5m', 'BTC-15m', 'SOL-1m', 'SOL-5m', 'SOL-15m', 'ETH-5m', 'ETH-15m', 'JUP-5m', 'JUP-15m',
+      'GOLD-5m', 'GOLD-15m', 'AAPL-5m', 'AAPL-15m', 'NVDA-5m', 'NVDA-15m',
+    ]);
+    for (const sim of ['SPCX-5m', 'SPCX-15m', 'KEYS-5m', 'KEYS-15m', 'H2O-5m', 'H2O-15m']) expect(havuzBul(sim)).toBeNull();
+    const t = 1_790_460_000_000 + 61_000; // :01:01
+    const sol = cagriTuru(t, SOL_1M);
+    expect(sol.id).toBe(`SOL-1m-${1_790_460_000_000 + 120_000}`);
+    const eth15 = cagriTuru(t, havuzBul('ETH-15m') as ArcadePool);
+    expect(eth15.lockAt % (15 * 60_000)).toBe(0);
+    expect(eth15.closeAt - eth15.lockAt).toBe(15 * 60_000);
+    // Eski kimlik okunur → BTC-1m; SIM ya da hizasız kimlik null
+    expect(turKimligiCoz(`BTC-60s-${1_790_460_000_000}`)).toMatchObject({ pool: { id: 'BTC-1m' }, round: { id: `BTC-1m-${1_790_460_000_000}` } });
+    expect(turKimligiCoz(`SOL-5m-${1_790_460_000_000}`)).toMatchObject({ pool: { id: 'SOL-5m' } });
+    expect(turKimligiCoz(`KEYS-5m-${1_790_460_000_000}`)).toBeNull();
+    expect(turKimligiCoz('BTC-1m-1790460001000')).toBeNull();
+  });
+
+  it('A11a · D1 saf: kazanan tarafta havuz boşsa `refund` + winningSide; öteki hâller `settle` birebir', () => {
+    expect(uzlas({ up: 150, down: 0 }, 'up', 100, 100_000, 99_000)).toEqual({ outcome: 'refund', winningSide: 'down', payout: 100, profit: 0, jackpot: false });
+    expect(uzlas({ up: 0, down: 60 }, 'down', 60, 100_000, 100_100)).toEqual({ outcome: 'refund', winningSide: 'up', payout: 60, profit: 0, jackpot: false });
+    for (const [pools, side, stake, l, c] of [
+      [{ up: 100, down: 50 }, 'up', 100, 100_000, 100_500],
+      [{ up: 100, down: 50 }, 'down', 50, 100_000, 100_500],
+      [{ up: 10, down: 100 }, 'up', 10, 1, 2],
+      [{ up: 50, down: 10 }, 'up', 50, 5, 5],
+    ] as const) {
+      expect(uzlas(pools, side, stake, l, c)).toEqual(settle(pools, side, stake, l, c));
+    }
   });
 });
 
 describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
-  it('A7 · kilit lockAt ANININ fiyatıyla (geç işlense bile); havuz donar; multiple son havuzdan; seri CH kapısından', async () => {
+  it('A7 · kilit lockAt ANININ fiyatıyla (geç işlense bile); havuz donar; multiple son havuzdan; seri CH kapısından; WS LOCKED', async () => {
     const { r, t0, lockAt, kilitSonrasi } = turAnlari(new Date('2026-09-26T10:00:05.000Z'));
     // lockAt anındaki fiyat 100.000; sonrası 90.000 — geç okuma 90.000'i ASLA kullanmamalı
     const k = kaynak((t) => (t <= lockAt ? 100_000 : 90_000));
@@ -356,6 +467,7 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     const gb = await girisYap(B, r.id, 'down', 50, k, new Date(t0.getTime() + 1_000));
     expect((await turuOku(A, k, t0)).myEntryId).toBe(ga.id);
 
+    kareler.length = 0;
     const da = await girisDurumu(A, ga.id, k, kilitSonrasi);
     expect(da.status).toBe('LOCKED');
     expect(anahtarlar(da)).toEqual([...SOZLESME.durumOrtak, ...SOZLESME.durumLocked].sort());
@@ -370,7 +482,7 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     expect(db.multiple).toBeCloseTo(3, 9);
 
     const tur = await prisma.skArcadeRound.findUniqueOrThrow({ where: { id: r.id } });
-    expect(tur).toMatchObject({ status: 'LOCKED', lockPrice: 100_000, poolUp: 100, poolDown: 50 });
+    expect(tur).toMatchObject({ status: 'LOCKED', poolId: 'BTC-1m', lockPrice: 100_000, poolUp: 100, poolDown: 50 });
 
     // Seri: gerçek CH kaydı (UserMissionProgress) ile aynı sayı; misafire P1X ödenmez
     const ilerleme = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: A } });
@@ -379,9 +491,16 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
 
     // Kilitten sonra giriş yok
     await expect(girisYap(C, r.id, 'up', 10, k, kilitSonrasi)).rejects.toMatchObject({ code: 'ROUND_LOCKED' });
+
+    // WS: `sk:arcade` LOCKED karesi gerçek kanaldan geldi; gizli alan yok
+    await yayinBekle();
+    const kilit = kareler.find((x) => x.payload.tur === 'sk:arcade' && x.payload.roundId === r.id && x.payload.status === 'LOCKED');
+    expect(kilit).toBeDefined();
+    expect(kilit!.type).toBe('sk:update');
+    expect(anahtarlar(kilit!.payload)).toEqual(['at', 'poolId', 'roundId', 'status', 'tur']);
   });
 
-  it('A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu', async () => {
+  it('A8 · uzlaşma closeAt ANININ fiyatıyla: kural `settle` birebir, ödeme BİR KEZ, finalPools iki gerçek oyuncu; WS SETTLED', async () => {
     const { r, t0, lockAt, closeAt, kilitSonrasi, kapanisSonrasi } = turAnlari(new Date('2026-09-26T10:00:05.000Z'));
     const k = kaynak((t) => (t <= lockAt ? 100_000 : t <= closeAt ? 100_500 : 80_000));
     const ga = (await prisma.skArcadeEntry.findFirstOrThrow({ where: { roundId: r.id, userId: A } })).id;
@@ -390,6 +509,7 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     const bOnce = await p1x(B);
     void kilitSonrasi;
 
+    kareler.length = 0;
     const da = await girisDurumu(A, ga, k, kapanisSonrasi);
     expect(da.status).toBe('SETTLED');
     expect(anahtarlar(da)).toEqual([...SOZLESME.durumOrtak, ...SOZLESME.durumSettled].sort());
@@ -405,6 +525,7 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
       payout: beklenen.payout,
       profit: beklenen.profit,
       jackpot: false,
+      refundedGold: false,
       remainingMs: 0,
     });
     expect(beklenen.payout).toBe(150);
@@ -420,11 +541,13 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     expect(tekrar).toMatchObject({ status: 'SETTLED', payout: 150 });
     expect(await p1x(A)).toBe(aOnce + 150 * P1X_PER_DOLAR);
     expect(await prisma.economyMutation.count({ where: { userId: A, kind: 'SK_ARCADE_PAYOUT' } })).toBe(1);
+
+    await yayinBekle();
+    expect(kareler.filter((x) => x.payload.roundId === r.id && x.payload.status === 'SETTLED')).toHaveLength(1);
     void t0;
   });
 
-  it('A8b · jackpot (kazanan küçük havuzda) ve beraberlikte iade', async () => {
-    // Jackpot turu
+  it('A8b · jackpot (kazanan küçük havuzda)', async () => {
     const j = turAnlari(new Date('2026-09-26T10:03:05.000Z'));
     const kj = kaynak((t) => (t <= j.lockAt ? 100_000 : 100_001));
     const ga = await girisYap(A, j.r.id, 'up', 10, kj, j.t0);
@@ -433,23 +556,31 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     const da = await girisDurumu(A, ga.id, kj, j.kapanisSonrasi);
     expect(da).toMatchObject({ status: 'SETTLED', outcome: 'win', jackpot: true, payout: 110, profit: 100, finalPools: { up: 10, down: 100 } });
     expect(await p1x(A)).toBe(aOnce + 110 * P1X_PER_DOLAR);
+  });
 
-    // Beraberlik turu: kapanış = kilit → iki tarafa da stake iadesi, kâr 0
+  it('A12 · beraberlik: kapanış = kilit → iki tarafa stake iadesi, kâr 0, gold KALIR, refundedGold false', async () => {
     const b = turAnlari(new Date('2026-09-26T10:06:05.000Z'));
     const kb = kaynak(() => 100_000);
+    const goldA = await gold(A);
+    const goldB = await gold(B);
     const ea = await girisYap(A, b.r.id, 'up', 50, kb, b.t0);
     const eb = await girisYap(B, b.r.id, 'down', 10, kb, b.t0);
+    expect(await gold(A)).toBe(goldA - 1);
     const a2 = await p1x(A);
     const b2 = await p1x(B);
     const ra = await girisDurumu(A, ea.id, kb, b.kapanisSonrasi);
     const rb = await girisDurumu(B, eb.id, kb, b.kapanisSonrasi);
-    expect(ra).toMatchObject({ status: 'SETTLED', outcome: 'refund', winningSide: null, payout: 50, profit: 0, jackpot: false });
-    expect(rb).toMatchObject({ status: 'SETTLED', outcome: 'refund', payout: 10, profit: 0 });
+    expect(ra).toMatchObject({ status: 'SETTLED', outcome: 'refund', winningSide: null, payout: 50, profit: 0, jackpot: false, refundedGold: false });
+    expect(rb).toMatchObject({ status: 'SETTLED', outcome: 'refund', payout: 10, profit: 0, refundedGold: false });
     expect(await p1x(A)).toBe(a2 + 50 * P1X_PER_DOLAR);
     expect(await p1x(B)).toBe(b2 + 10 * P1X_PER_DOLAR);
+    expect(await gold(A)).toBe(goldA - 1); // tur koştu: giriş ücreti kalır
+    expect(await gold(B)).toBe(goldB - 1);
+    expect(await prisma.economyMutation.count({ where: { refId: ea.id, kind: 'SK_ARCADE_REFUND' } })).toBe(0); // VOID iadesi DEĞİL
+    expect(await prisma.economyMutation.count({ where: { refId: ea.id, kind: 'SK_ARCADE_PAYOUT' } })).toBe(1);
   });
 
-  it('A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade; kapanış anında yoksa da VOID + iade; sonuç uydurulmaz', async () => {
+  it('A9 · VOID: kilit anında fiyat yoksa tur VOID, stake + gold iade (refundedGold true); kapanışta yoksa da VOID + iade; WS VOID', async () => {
     // Kilitte fiyat yok
     const v = turAnlari(new Date('2026-09-26T10:09:05.000Z'));
     const kv = kaynak((t) => (t < v.lockAt ? 100_000 : null));
@@ -458,10 +589,11 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     const ga = await girisYap(A, v.r.id, 'up', 100, kv, v.t0);
     expect(await gold(A)).toBe(goldOnce - 1);
     expect(await p1x(A)).toBe(p1xOnce - 100 * P1X_PER_DOLAR);
+    kareler.length = 0;
     const da = await girisDurumu(A, ga.id, kv, v.kilitSonrasi);
     expect(da.status).toBe('VOID');
     expect(anahtarlar(da)).toEqual([...SOZLESME.durumOrtak, ...SOZLESME.durumSettled].sort());
-    expect(da).toMatchObject({ outcome: 'refund', winningSide: null, payout: 100, profit: 0, jackpot: false, lockPrice: null, closePrice: null, finalPools: { up: 100, down: 0 } });
+    expect(da).toMatchObject({ outcome: 'refund', winningSide: null, payout: 100, profit: 0, jackpot: false, refundedGold: true, lockPrice: null, closePrice: null, finalPools: { up: 100, down: 0 } });
     expect(await gold(A)).toBe(goldOnce);
     expect(await p1x(A)).toBe(p1xOnce);
     expect((await prisma.skArcadeRound.findUniqueOrThrow({ where: { id: v.r.id } })).status).toBe('VOID');
@@ -469,6 +601,8 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     await turleriIsle(kv, v.kapanisSonrasi);
     expect(await gold(A)).toBe(goldOnce);
     expect(await p1x(A)).toBe(p1xOnce);
+    await yayinBekle();
+    expect(kareler.filter((x) => x.payload.roundId === v.r.id && x.payload.status === 'VOID')).toHaveLength(1);
 
     // Kapanışta fiyat yok
     const w = turAnlari(new Date('2026-09-26T10:12:05.000Z'));
@@ -479,17 +613,161 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     const kilitli = await girisDurumu(B, gb.id, kw, w.kilitSonrasi);
     expect(kilitli.status).toBe('LOCKED');
     const son = await girisDurumu(B, gb.id, kw, w.kapanisSonrasi);
-    expect(son).toMatchObject({ status: 'VOID', outcome: 'refund', payout: 50, profit: 0, lockPrice: 100_000, closePrice: null, finalPools: { up: 0, down: 50 } });
+    expect(son).toMatchObject({ status: 'VOID', outcome: 'refund', payout: 50, profit: 0, refundedGold: true, lockPrice: 100_000, closePrice: null, finalPools: { up: 0, down: 50 } });
     expect(await gold(B)).toBe(bGold + 1);
     expect(await p1x(B)).toBe(bP1x + 50 * P1X_PER_DOLAR);
     expect(await prisma.economyMutation.count({ where: { userId: B, kind: 'SK_ARCADE_REFUND' } })).toBe(1);
   });
 
-  it('A10 · kalabalık YOK: tohum havuzu ve sunum zorlaması servise girmez', () => {
-    const kok = join(__dirname, '../../src/features/sk-onboarding');
-    for (const dosya of ['arcade.service.ts', 'arcade-tur.rules.ts', 'arcade.controller.ts']) {
+  it('A11 · D1 tek taraflı tur: kazanan tarafta giriş yoksa her giriş refund + winningSide, stake geri, gold KALIR; yön fark etmez', async () => {
+    // Herkes UP, fiyat DÜŞER → kazanan taraf (down) boş
+    const u = turAnlari(new Date('2026-09-26T10:15:05.000Z'));
+    const ku = kaynak((t) => (t <= u.lockAt ? 100_000 : 99_000));
+    const goldA = await gold(A);
+    const goldB = await gold(B);
+    const ea = await girisYap(A, u.r.id, 'up', 100, ku, u.t0);
+    const eb = await girisYap(B, u.r.id, 'up', 50, ku, u.t0);
+    const a1 = await p1x(A);
+    const b1 = await p1x(B);
+    const ra = await girisDurumu(A, ea.id, ku, u.kapanisSonrasi);
+    const rb = await girisDurumu(B, eb.id, ku, u.kapanisSonrasi);
+    expect(ra).toMatchObject({ status: 'SETTLED', outcome: 'refund', winningSide: 'down', payout: 100, profit: 0, jackpot: false, refundedGold: false, finalPools: { up: 150, down: 0 }, lockPrice: 100_000, closePrice: 99_000 });
+    expect(rb).toMatchObject({ status: 'SETTLED', outcome: 'refund', winningSide: 'down', payout: 50, profit: 0, refundedGold: false });
+    expect(await p1x(A)).toBe(a1 + 100 * P1X_PER_DOLAR); // stake geri
+    expect(await p1x(B)).toBe(b1 + 50 * P1X_PER_DOLAR);
+    expect(await gold(A)).toBe(goldA - 1); // gold KALIR
+    expect(await gold(B)).toBe(goldB - 1);
+    expect(await prisma.economyMutation.count({ where: { refId: ea.id, kind: 'SK_ARCADE_PAYOUT' } })).toBe(1);
+    expect(await prisma.economyMutation.count({ where: { refId: ea.id, kind: 'SK_ARCADE_REFUND' } })).toBe(0);
+    // Tekrar işleme ikinci ödeme yapmaz
+    await turleriIsle(ku, new Date(u.kapanisSonrasi.getTime() + 60_000));
+    expect(await p1x(A)).toBe(a1 + 100 * P1X_PER_DOLAR);
+
+    // Herkes UP, fiyat YÜKSELİR → kazanan taraf (up) dolu, kaybeden yok: settle → herkes win ×1 (havuz kendisidir)
+    const y = turAnlari(new Date('2026-09-26T10:18:05.000Z'));
+    const ky = kaynak((t) => (t <= y.lockAt ? 100_000 : 101_000));
+    const fa = await girisYap(A, y.r.id, 'up', 100, ky, y.t0);
+    const a2 = await p1x(A);
+    const fr = await girisDurumu(A, fa.id, ky, y.kapanisSonrasi);
+    expect(fr).toMatchObject({ status: 'SETTLED', outcome: 'win', winningSide: 'up', payout: 100, profit: 0, jackpot: false, refundedGold: false });
+    expect(await p1x(A)).toBe(a2 + 100 * P1X_PER_DOLAR);
+  });
+
+  it('A14 · OFFLINE piyasa: tiki olmayan piyasa live:false ve giriş PRICE_OFFLINE (satır yok); hisse havuzu borsa kapalıyken kapalı, seansta açık', async () => {
+    // Yalnız BTC'nin tiki var
+    const t0 = new Date('2026-09-26T10:27:05.000Z'); // Cumartesi
+    const k = kaynak((_t, m) => (m === 'BTC' ? 100_000 : null));
+    const hv = await havuzlariOku(A, k, t0);
+    const canli = Object.fromEntries(hv.pools.map((p) => [p.id, p.live]));
+    expect(canli['BTC-1m']).toBe(true);
+    expect(canli['BTC-15m']).toBe(true);
+    expect(canli['SOL-1m']).toBe(false);
+    expect(canli['ETH-5m']).toBe(false);
+    expect(canli['AAPL-5m']).toBe(false);
+    expect(hv.pools.map((p) => p.id)).toEqual(YAYIN_HAVUZLARI.map((p) => p.id));
+    expect(hv.pools.some((p) => p.symbol.startsWith('SIM:'))).toBe(false);
+    const sol = cagriTuru(t0.getTime(), SOL_1M);
+    await expect(girisYap(A, sol.id, 'up', 10, k, t0)).rejects.toMatchObject({ code: 'PRICE_OFFLINE' });
+    await expect(girisYap(A, { poolId: 'SOL-1m' }, 'up', 10, k, t0)).rejects.toMatchObject({ code: 'PRICE_OFFLINE' });
+    await expect(girisYap(A, { poolId: 'KEYS-5m' }, 'up', 10, k, t0)).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
+    expect(await sayim('SkArcadeRound', `WHERE "poolId" = 'SOL-1m'`)).toBe(0);
+    expect((await turuOku(A, k, t0, 'SOL-1m')).live).toBe(false);
+    await expect(turuOku(A, k, t0, 'H2O-15m')).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
+
+    // Hisse: fiyat olsa bile Cumartesi borsa kapalı → live false, giriş yok
+    const kh = kaynak(() => 200);
+    expect((await turuOku(A, kh, t0, 'AAPL-5m')).live).toBe(false);
+    const aaplCmt = cagriTuru(t0.getTime(), AAPL_5M);
+    await expect(girisYap(A, aaplCmt.id, 'up', 10, kh, t0)).rejects.toMatchObject({ code: 'PRICE_OFFLINE' });
+    // Salı 15:00Z = New York 11:00, seans içinde → live true, giriş alınır (C; geçmiş bir Salı —
+    // ileri tarihli bir `now` gerçek zamanlı HTTP turunu da işlerdi). Tur aynı testte kapanır.
+    const sali = new Date('2026-09-22T15:00:05.000Z');
+    expect((await turuOku(C, kh, sali, 'AAPL-5m')).live).toBe(true);
+    const aaplSali = cagriTuru(sali.getTime(), AAPL_5M);
+    const g = await girisYap(C, aaplSali.id, 'up', 10, kh, sali);
+    expect(g.poolId).toBe('AAPL-5m');
+    expect((await prisma.skArcadeRound.findUniqueOrThrow({ where: { id: aaplSali.id } })).poolId).toBe('AAPL-5m');
+    const kapanis = await girisDurumu(C, g.id, kaynak((t) => (t <= aaplSali.lockAt ? 200 : 201)), new Date(aaplSali.closeAt + 60_000));
+    expect(kapanis).toMatchObject({ status: 'SETTLED', outcome: 'win', payout: 10, profit: 0 }); // tek başına: havuz kendisi
+  });
+
+  it('A15 · worker: `tikle()` vadesi gelen turu kilitler, sonra uzlaştırır (ödeme bir kez); run-worker kurar; süreç içi setTimeout yok', async () => {
+    const w = turAnlari(new Date('2026-09-26T10:24:05.000Z'), SOL_1M);
+    const k = kaynak((t) => (t <= w.lockAt ? 200 : 201));
+    const ga = await girisYap(A, w.r.id, 'up', 10, k, w.t0);
+    const gb = await girisYap(B, w.r.id, 'down', 10, k, w.t0);
+    expect(await tikle(k, new Date(w.lockAt - 1))).toBe(0); // vade gelmedi
+    expect(await tikle(k, w.kilitSonrasi)).toBe(1);
+    expect((await prisma.skArcadeRound.findUniqueOrThrow({ where: { id: w.r.id } })).status).toBe('LOCKED');
+    const aOnce = await p1x(A);
+    expect(await tikle(k, w.kapanisSonrasi)).toBe(1);
+    expect((await prisma.skArcadeRound.findUniqueOrThrow({ where: { id: w.r.id } })).status).toBe('SETTLED');
+    expect(await p1x(A)).toBe(aOnce + 20 * P1X_PER_DOLAR);
+    expect(await tikle(k, new Date(w.kapanisSonrasi.getTime() + 1_000))).toBe(0);
+    expect(await p1x(A)).toBe(aOnce + 20 * P1X_PER_DOLAR);
+    expect((await girisDurumu(B, gb.id, k, w.kapanisSonrasi))).toMatchObject({ status: 'SETTLED', outcome: 'loss' });
+    void ga;
+
+    const runner = readFileSync(join(__dirname, '../../src/workers/run-worker.ts'), 'utf8');
+    expect(runner).toMatch(/startSkArcadeWorker\(\)/);
+    const ctrl = readFileSync(join(__dirname, '../../src/features/sk-arcade/arcade.controller.ts'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
+    expect(ctrl).not.toMatch(/setTimeout|setInterval/);
+  });
+
+  it('A16 · entries · results · board: yalnız gerçek satırlar; keyset; seri gerçek sonuçlardan (VOID sayılmaz); board bugünün kârı', async () => {
+    const now = new Date('2026-09-26T23:00:00.000Z');
+    const k = kaynak(() => null);
+
+    // entries: A'nın girişleri yeni → eski, sayfa 3 + imleç
+    const s1 = await girislerim(A, k, { limit: 3 }, now);
+    expect(anahtarlar(s1)).toEqual([...SOZLESME.girisler].sort());
+    expect(s1.entries).toHaveLength(3);
+    expect(anahtarlar(s1.entries[0])).toEqual([...SOZLESME.girisOzeti].sort());
+    expect(s1.nextCursor).not.toBeNull();
+    const s2 = await girislerim(A, k, { limit: 50, cursor: s1.nextCursor }, now);
+    const hepsi = [...s1.entries, ...s2.entries];
+    expect(new Set(hepsi.map((e) => e.id)).size).toBe(hepsi.length);
+    expect(hepsi.length).toBe(await prisma.skArcadeEntry.count({ where: { userId: A } }));
+    for (let i = 1; i < hepsi.length; i++) expect(hepsi[i - 1].createdAt >= hepsi[i].createdAt).toBe(true);
+    // A'nın son uzlaşmış girişleri: SOL win → 10:18 win → 10:15 refund ⇒ 2 (gerçek zamanlı HTTP turu OPEN, sayılmaz)
+    expect(s1.winsInARow).toBe(2);
+    expect(hepsi.some((e) => e.status === 'OPEN' && e.outcome === null && e.poolId === 'BTC-1m')).toBe(true);
+    expect(hepsi.some((e) => e.poolId === 'AAPL-5m')).toBe(false); // C'nin girişi A'ya görünmez
+
+    // results: BTC-1m'nin gerçek turları (10:00 win-up · 10:03 up · 10:06 flat · 10:09 void · 10:12 void · 10:15 down · 10:18 up) + HTTP turu (OPEN, listelenmez)
+    const r = await sonuclar(A, k, 'BTC-1m', 50, now);
+    expect(anahtarlar(r)).toEqual([...SOZLESME.sonuclar].sort());
+    expect(anahtarlar(r.results[0])).toEqual([...SOZLESME.sonucSatiri].sort());
+    const sonuc = Object.fromEntries(r.results.map((x) => [new Date(x.lockAt).toISOString().slice(11, 16), x.result]));
+    expect(sonuc).toEqual({ '10:01': 'up', '10:04': 'up', '10:07': 'flat', '10:10': 'void', '10:13': 'void', '10:16': 'down', '10:19': 'up' });
+    expect(r.results.every((x) => x.entries > 0)).toBe(true); // girişsiz tur satır bırakmaz
+    expect(r.streak).toEqual({ side: 'up', count: 1 });
+    expect((await sonuclar(A, k, 'BTC-1m', 2, now)).results).toHaveLength(2);
+    expect((await sonuclar(A, k, 'SOL-1m', 10, now)).streak).toEqual({ side: 'up', count: 1 });
+    expect((await sonuclar(A, k, 'ETH-5m', 10, now))).toEqual({ poolId: 'ETH-5m', results: [], streak: null });
+    await expect(sonuclar(A, k, 'SPCX-5m', 10, now)).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
+
+    // board: 2026-09-26 UTC gününün kârı. A: +50 (10:00) +100 (jackpot) +0 +0 +0 +0 +10 (SOL) = 160 · B: −50 −100 +0 +0 −10 = −160
+    const bA = await board(A, k, now);
+    expect(anahtarlar(bA)).toEqual([...SOZLESME.board].sort());
+    expect(anahtarlar(bA.rows[0])).toEqual([...SOZLESME.boardSatiri].sort());
+    expect(bA.window).toBe('today');
+    expect(bA.windowStart).toBe('2026-09-26T00:00:00.000Z');
+    expect(bA.players).toBe(2);
+    expect(bA.rows.map((x) => [x.rank, x.userId, x.profit, x.you])).toEqual([[1, A, 160, true], [2, B, -160, false]]);
+    expect(bA.me).toMatchObject({ rank: 1, you: true, handle: A.slice(0, 20) });
+    const bC = await board(C, k, now);
+    expect(bC.me).toBeNull();
+    expect(bC.rows.every((x) => !x.you)).toBe(true);
+    // Başka gün: boş, dürüst
+    expect(await board(A, k, new Date('2026-09-27T12:00:00.000Z'))).toMatchObject({ rows: [], me: null, players: 0 });
+  });
+
+  it('A10 · kalabalık YOK: tohum havuzu, sunum zorlaması, derinlik ve süreç içi zamanlayıcı servise girmez', () => {
+    const kok = join(__dirname, '../../src/features/sk-arcade');
+    for (const dosya of ['arcade.service.ts', 'arcade-tur.rules.ts', 'arcade.controller.ts', 'arcade.fiyat.ts', 'arcade.route.ts']) {
       const metin = readFileSync(join(kok, dosya), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-      for (const yasak of ['crowdPools', 'jackpotPools', 'simulatedResults', 'createRng', 'DEMO.field']) {
+      for (const yasak of ['crowdPools', 'jackpotPools', 'simulatedResults', 'poolScale', 'createRng', 'DEMO.field', 'setTimeout(']) {
         expect({ dosya, yasak, var: metin.includes(yasak) }).toEqual({ dosya, yasak, var: false });
       }
     }
