@@ -78,6 +78,13 @@ MUTASYONLAR = [
     ("D4 ölçek coin başına değişir (1e6)", F("src/features/market/coin-birimi.ts"),
      "export const COIN_UNIT_SCALE = 100_000_000n;", "export const COIN_UNIT_SCALE = 1_000_000n;",
      ["tests/market/coin-birimi.test.ts"], r"tek sabit|→"),
+    ("S1 yayın kapısı her piyasayı canlı sayar", F("src/features/market/arcade-yayini.ts"),
+     "  !m.symbol.startsWith('SIM:') && CANLI_SEMBOLLER.has(m.symbol);", "  m.symbol.length > 0;",
+     ["tests/sk/sim-yayin-disi.test.ts"], r"S1|S2"),
+    ("S2 bir uç tasarım tablosunu doğrudan okur", F("src/features/sk-onboarding/arcade-tur.rules.ts"),
+     "import { DEMO, type ArcadeMarketId } from '../sk-cekirdek/sk.config'",
+     "import { DEMO, ARCADE_MARKETS, type ArcadeMarketId } from '../sk-cekirdek/sk.config'\nexport const _TUM_PIYASALAR = ARCADE_MARKETS",
+     ["tests/sk/sim-yayin-disi.test.ts"], r"S3"),
 ]
 KONTROL = ("K0 kontrol: yalnız yorum", F("src/features/market/coin-kapsami.ts"),
            "PRO (ActiveMission) PİYASA LİSTESİ", "PRO (ActiveMission) PİYASA LİSTESİ ·",
