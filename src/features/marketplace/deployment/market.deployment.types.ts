@@ -43,9 +43,14 @@ export type MarketOrderView = {
   type: MarketDeploymentType;
   status: MarketDeploymentStatus;
   price: string | null;
-  quantity: number;
-  filledQuantity: number;
-  remainingQty: number;
+  /**
+   * KARAR 25 (G4) — coin emrinde üçü de METİNDİR ("0.5", "83.59107247"; en çok
+   * 8 ondalık, sondaki sıfırsız; `coin-birimi.ts`). Genel emirde SAYI, bayt bayt
+   * eski. iOS: coin miktarını `Decimal`/`Int64` ile okur, `Double` ile değil.
+   */
+  quantity: number | string;
+  filledQuantity: number | string;
+  remainingQty: number | string;
   expiresAt: Date | null;
   createdAt: Date;
   filledAt: Date | null;
@@ -77,6 +82,10 @@ export type TradePairView = {
   quoteItemCode: string | null;
   status: string;
   minQuantity: number;
+  /** KARAR 25 — coin ağında asgari emir, coin METNİ ("0.00000001"); genel ağda null. */
+  minQuantityCoin: string | null;
+  /** Coin ağının sembolü ('BTC' … 'PAXG'); genel ağda null. Coin ağı yalnız P1X quote. */
+  coinSymbol: string | null;
   lastPrice: string | null;
   volume24h: string;
   priceChange24h: string;
@@ -105,20 +114,22 @@ export type TradePairView = {
 export type MarketQuoteResult = {
   techNetworkId: string;
   side: MarketDeploymentSide;
-  quantity: number;
+  /** Coin ağında METİN (istenen coin adedi), genel ağda sayı. */
+  quantity: number | string;
   estimatedPrice: string;
   estimatedTotal: string;
-  availableQuantity: number;
+  availableQuantity: number | string;
   fills: Array<{
     price: string;
-    quantity: number;
+    quantity: number | string;
     total: string;
   }>;
 };
 
 export type OrderBookEntry = {
   price: string;
-  quantity: number;
+  /** Coin ağında METİN (E8 toplamı coin metni), genel ağda sayı. */
+  quantity: number | string;
   orderCount: number;
 };
 
@@ -138,6 +149,8 @@ export type MarketSnapshotView = {
   bestAsk: string | null;
   bids: OrderBookEntry[];
   asks: OrderBookEntry[];
-  availableForSale: number;
-  availableForBuy: number;
+  availableForSale: number | string;
+  availableForBuy: number | string;
+  /** Coin ağının sembolü; genel ağda null. Doluysa yukarıdaki adetler METİNDİR. */
+  coinSymbol: string | null;
 };

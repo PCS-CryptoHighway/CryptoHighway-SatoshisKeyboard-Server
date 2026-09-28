@@ -4,6 +4,7 @@ import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { TradePairView } from '../deployment/market.deployment.types';
+import { tabandanCoinMetni } from '../coin-emri';
 
 /**
  * Aktif trade pair'leri listeler
@@ -19,7 +20,7 @@ export async function listTradePairs(): Promise<{ data: TradePairView[] }> {
     const pairs = await prisma.techNetwork.findMany({
       where: { status: TechNetworkStatus.ACTIVE },
       include: {
-        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
         quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
       orderBy: { volume24h: 'desc' },
@@ -49,7 +50,7 @@ export async function listPairsForItem(baseItemId: string): Promise<{ data: Trad
         status: TechNetworkStatus.ACTIVE,
       },
       include: {
-        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
         quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
       orderBy: { volume24h: 'desc' },
@@ -78,7 +79,7 @@ export async function listTradeableItems(): Promise<{
     const pairs = await prisma.techNetwork.findMany({
       where: { status: TechNetworkStatus.ACTIVE },
       select: {
-        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
       },
       distinct: ['baseItemId'],
     });
@@ -103,7 +104,7 @@ export async function getTradePair(id: string): Promise<TradePairView> {
     const pair = await prisma.techNetwork.findUnique({
       where: { id },
       include: {
-        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
+        baseItem: { select: { id: true, name: true, imageUrl: true, itemCode: true, coinSymbol: true } },
         quoteItem: { select: { id: true, name: true, imageUrl: true, itemCode: true } },
       },
     });
@@ -188,6 +189,10 @@ export async function createTradePair(cmd: {
       quoteItemCode: isUSD ? null : (quoteItem?.itemCode ?? null),
       status: pair.status,
       minQuantity: pair.minQuantity,
+      // Yönetim ucu yalnız genel ağ açar; coin ağı tohumdan doğar (G3) ve DB
+      // trigger'ı `minQuantityE8`siz coin ağını zaten reddeder.
+      minQuantityCoin: null,
+      coinSymbol: null,
       lastPrice: null,
       volume24h: '0',
       priceChange24h: '0',
@@ -401,6 +406,9 @@ function mapToTradePairView(pair: any): TradePairView {
     quoteItemCode: isUSD ? null : (pair.quoteItem?.itemCode ?? null),
     status: pair.status,
     minQuantity: pair.minQuantity,
+    // KARAR 25 — coin ağında asgari emir E8 (metin); sembol coin kimliği.
+    minQuantityCoin: pair.minQuantityE8 != null ? tabandanCoinMetni(pair.minQuantityE8) : null,
+    coinSymbol: pair.baseItem?.coinSymbol ?? null,
     lastPrice: pair.lastPrice?.toString() ?? null,
     volume24h: pair.volume24h.toString(),
     priceChange24h: pair.priceChange24h.toString(),

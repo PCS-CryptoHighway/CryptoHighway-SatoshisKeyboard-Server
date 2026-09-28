@@ -250,7 +250,8 @@ export const marketBuyItem = async (
     // MARKET BUY order'ı yerleştir (queue → worker fill).
     await marketBuy({ userId: buyerId, techNetworkId: tradePair.id, quantity: requestedQuantity });
 
-    const filled = Math.min(quote.availableQuantity, requestedQuantity);
+    // ITEM quote'lu ağ coin olamaz (DB trigger) → tahmin adedi burada daima sayıdır.
+    const filled = Math.min(Number(quote.availableQuantity), requestedQuantity);
     const result: MarketBuyResult = {
       filledQuantity: filled,
       totalGoldSpent: quote.estimatedTotal,

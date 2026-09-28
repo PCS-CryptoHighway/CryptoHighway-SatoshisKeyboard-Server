@@ -76,6 +76,21 @@ export function coinTutari(taban: bigint, fiyatUsd: Decimal | string | number): 
 }
 
 /**
+ * DOLUM TUTARI, DEFTER BİRİMİNDE: taban birim × P1X fiyatı (P1X/coin) → TAMSAYI
+ * P1X, YUKARI. 100 P1X = 1 $ (h.34) ⇒ 1 P1X = 1 kuruş ⇒ "kuruşa yukarı" =
+ * "tam P1X'e yukarı": `coinTutariP1x(t, f×100) = coinTutari(t, f) × 100`.
+ * Pazar yeri fiyatı P1X/coin tutar (`MarketDeployment.price`, ≤ 6 ondalık);
+ * coin ağında birim fiyat tamsayı P1X olmak ZORUNDA DEĞİLDİR (JUP $0,3283 =
+ * 32,83 P1X) — bütünlük toplamda: rezerv ve dolum daima tamsayı P1X.
+ */
+export function coinTutariP1x(taban: bigint, fiyatP1x: Decimal | string | number): Decimal {
+  if (taban <= 0n) throw new HttpError(400, 'Coin amount must be positive', undefined, 'COIN_AMOUNT_INVALID');
+  const fiyat = new Decimal(fiyatP1x);
+  if (!fiyat.gt(0)) throw new HttpError(409, 'Price is not live', undefined, 'PRICE_OFFLINE');
+  return tabanUsdDegeri(taban, fiyat).toDecimalPlaces(0, Decimal.ROUND_UP);
+}
+
+/**
  * $ tutarıyla alınabilecek taban birim — AŞAĞI yuvarlanır: oyuncuya ödediğinden
  * fazla coin verilmez (kalan kesir $ tarafında kalır).
  */
