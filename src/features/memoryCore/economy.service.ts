@@ -92,7 +92,16 @@ export type EconomyMutationKind =
    */
   | 'SK_ARCADE_STAKE'
   | 'SK_ARCADE_PAYOUT'
-  | 'SK_ARCADE_REFUND';
+  | 'SK_ARCADE_REFUND'
+  // M3-B · efsane · oy (S3-B, 2026-09-28). KEYS (keyUnits) taşırlar; KEYS
+  // façade'ı (`deltaKeyUnits`) M3-A'nındır — o birleşene dek bu türleri
+  // yazan yol yoktur (devir `NO_KEYS` ile kapalı doğar). Anahtarlar:
+  // `sk-legend-claim:<keeperNo>` · `sk-legend-shield:<keeperId>:<pencere>` ·
+  // `sk-vote-lock:<voteId>` · `sk-vote-return:<voteId>`.
+  | 'SK_LEGEND_CLAIM'
+  | 'SK_LEGEND_SHIELD'
+  | 'SK_VOTE_LOCK'
+  | 'SK_VOTE_RETURN';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

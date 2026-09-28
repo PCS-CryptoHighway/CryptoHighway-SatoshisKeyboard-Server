@@ -206,6 +206,11 @@ model User {
   salutesGiven           OrderSalute[]           @relation("SaluteFrom")
   salutesReceived        OrderSalute[]           @relation("SaluteTo")
   seferler               Sefer[]
+  // M3-B · efsane · konsey · oy · hall (S3-B)
+  skKeepers              SkKeeper[]
+  skCouncilSeats         SkCouncilSeat[]
+  skVotes                SkVote[]
+  skChampions            SkChampion[]
   hunts                  UserHunt[]
   reforgeAttempts        UserReforgeAttempt[]
   /// SK (2.0) — uyanışın cüzdan sheet'i ve ilerlemesi (M1-C · S1).
@@ -4515,4 +4520,201 @@ model SkArcadeEntry {
 
   @@unique([roundId, userId])
   @@index([userId, createdAt])
+}
+
+// ═════════════════════════════════════════════════════════════════════════════
+// M3-B · efsane · konsey · oy · hall (S3-B, 2026-09-28) — `M3-MIMARI-NOTU.md`
+// §3 · §5.8 · §9 D6–D8. YALNIZ EKLEME; göç `20261002120000_sk_m3_efsane`.
+// Kalabalık üreticileri (`worldKeepers` · `contenders` · `palOwners` ·
+// `proposals(seed)` · `pastResults` · `hallOfChampions`) buraya GİRMEZ: her
+// satır gerçek bir oyuncunun gerçek bir eyleminden doğar; yoksa tablo boştur.
+// ═════════════════════════════════════════════════════════════════════════════
+
+/// Satoshi's Keyboard'un bekçisi. Tek ACTIVE satır (kısmi tekil indeks
+/// `SkKeeper_one_active`); devirde eskisi HANDED olur, satır SİLİNMEZ.
+enum SkKeeperDurumu {
+  ACTIVE
+  HANDED
+}
+
+/// Satoshi's Keyboard'un kalıcı kaydı (legend.record): her bekçi bir satır,
+/// hiçbir satır silinmez. `no` bekçinin kalıcı unvanıdır ("Keeper No. 7").
+/// Bedel `LEGEND_PRICE_KEY` (0,21 KEYS) gerçek KEYS bakiyesinden, kalkan
+/// `protectionFor` ile yalnız kesimin Craft ödülünden (D6). Hesap silinirse
+/// satır kalır, `userId` boşalır ("silinmiş hesap").
+model SkKeeper {
+  id               String         @id @default(cuid())
+  no               Int            @unique
+  userId           String?
+  since            DateTime
+  until            DateTime?
+  /// Nasıl aldı — sunucunun yazdığı düz cümle (uydurma tarih yok).
+  how              String
+  /// Yakılan Primal Ancient Legendary'nin seri numarası (M2 klavyesi).
+  palSerial        Int?
+  /// Devirde ödenen KEYS, keyUnits (1 KEYS = 1e8).
+  paidKeyUnits     BigInt
+  /// Bekçiliği boyunca kesimlerde ödenen kalkan toplamı, keyUnits.
+  shieldKeyUnits   BigInt         @default(0)
+  /// Son kalkanın koruduğu an (bir sonraki kesim); yoksa korumasız.
+  protectedUntil   DateTime?
+  /// Kalkanın en son ödendiği kesim penceresi — aynı kesim iki kez ödemez.
+  lastShieldWindow DateTime?
+  status           SkKeeperDurumu @default(ACTIVE)
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([status])
+}
+
+/// Konseyin günlük fotoğrafı (`sk.council.snapshot`, 00:05 UTC): o gün hangi
+/// gerçek PAL sahibinin hangi koltukta, kaç günlük seriyle oturduğu. Canlı
+/// konsey her okumada yeniden hesaplanır ("seri kırılınca koltuk hemen
+/// gider"); bu tablo yalnız koltuk DEĞİŞİMLERİNİN tarihidir. PAL sahibi
+/// yoksa satır yazılmaz (21 boş koltuk dürüst hâldir).
+model SkCouncilSeat {
+  id        String   @id @default(cuid())
+  /// UTC gün başı.
+  day       DateTime
+  seat      Int
+  userId    String
+  streak    Int
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([day, seat])
+  @@unique([day, userId])
+  @@index([userId, day])
+}
+
+enum SkOneriDurumu {
+  OPEN
+  SETTLED
+}
+
+/// Haftalık oy önerisi (Pazartesi 00:00 UTC → Pazartesi). Öneriler YALNIZ
+/// Reader kararıyla yazılmış listeden gelir (`authoredBy = 'reader'`,
+/// `kararRef` kaynak izi — D8); tohumdan öneri üretilmez. Hafta boşsa ekran
+/// "no proposal this week" der. Sonuç TAVSİYEDİR: topluluk oylar, uygulamak
+/// karar sahibinindir.
+model SkProposal {
+  id                  String        @id @default(cuid())
+  /// theme · cosmetic · module · markets
+  topic               String
+  title               String
+  body                String?
+  weekStart           DateTime
+  endsAt              DateTime
+  /// Tasarımın uygulama biçimi: `code` · `promise` (bilgi; bugün hepsi tavsiye).
+  appliedBy           String
+  authoredBy          String        @default("reader")
+  /// Kaynak izi: hangi Reader kararı bu öneriyi yazdı.
+  kararRef            String
+  status              SkOneriDurumu @default(OPEN)
+  /// Kapanışta: en ağır seçenek; beraberlikte null + `tie`.
+  winnerOptionId      String?
+  tie                 Boolean       @default(false)
+  totalWeightKeyUnits BigInt?
+  voters              Int?
+  settledAt           DateTime?
+  createdAt           DateTime      @default(now())
+  updatedAt           DateTime      @updatedAt
+
+  options SkProposalOption[]
+  votes   SkVote[]
+
+  @@unique([weekStart, topic])
+  @@index([status, endsAt])
+}
+
+/// Önerinin seçeneği. Kapanışta toplam ağırlık ve oy veren sayısı buraya
+/// dondurulur (hesap silinse de sonuç değişmez).
+model SkProposalOption {
+  id             String   @id @default(cuid())
+  proposalId     String
+  key            String
+  label          String
+  detail         String
+  /// Tasarımı bir şampiyonunsa onun görünen adı (Reader'ın metni).
+  by             String?
+  order          Int
+  weightKeyUnits BigInt?
+  voters         Int?
+  createdAt      DateTime @default(now())
+
+  proposal SkProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  votes    SkVote[]
+
+  @@unique([proposalId, key])
+}
+
+/// Bir oyuncunun bir öneriye oyu: ağırlık KEYS (`voteWeightKey`: klavye
+/// forge KEYS'i + kilitlenen KEYS, bire bir). Kilitlenen KEYS
+/// `SK_VOTE_LOCK` ile bakiyeden çıkar, oy bitince `SK_VOTE_RETURN` ile döner
+/// (`returnedAt`). Öneri başına tek oy.
+model SkVote {
+  id             String    @id @default(cuid())
+  proposalId     String
+  optionId       String
+  userId         String
+  forgeKeyUnits  BigInt
+  lockedKeyUnits BigInt
+  weightKeyUnits BigInt
+  lockedUntil    DateTime
+  returnedAt     DateTime?
+  createdAt      DateTime  @default(now())
+
+  proposal SkProposal       @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  option   SkProposalOption @relation(fields: [optionId], references: [id], onDelete: Cascade)
+  user     User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([proposalId, userId])
+  @@index([optionId])
+  @@index([lockedUntil, returnedAt])
+}
+
+enum SkSezonDurumu {
+  LIVE
+  CLOSED
+}
+
+/// Sezon (`SK_CONFIG.seasons.lengthDays` = 60 gün; `sk.season.roll`).
+/// İlk sezon, modül ilk açıldığı günün UTC başında doğar; tarih uydurulmaz.
+model SkSeason {
+  id            String        @id @default(cuid())
+  no            Int           @unique
+  from          DateTime
+  to            DateTime
+  status        SkSezonDurumu @default(LIVE)
+  closedAt      DateTime?
+  /// Kapanışta şampiyon yazılamadıysa nedeni (ör. kulvar kaynağı kurulu değil).
+  championsNote String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+
+  champions SkChampion[]
+
+  @@index([status, to])
+}
+
+/// Hall of Champions satırı: sezonun bireysel kulvar birincileri (tradeAvg ·
+/// account), kesim kulvarlarının GERÇEK skorundan. Kayıt silinmez; hesap
+/// silinirse `userId` boşalır.
+model SkChampion {
+  id        String   @id @default(cuid())
+  seasonId  String
+  lane      String
+  userId    String?
+  score     Float
+  rank      Int
+  createdAt DateTime @default(now())
+
+  season SkSeason @relation(fields: [seasonId], references: [id], onDelete: Cascade)
+  user   User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@unique([seasonId, lane, rank])
 }

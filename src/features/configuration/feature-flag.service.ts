@@ -62,6 +62,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK uyanış arcade turu (/sk/onboarding/arcade/round · entry · entry/:id) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Havuz yalnız gerçek girişlerden; kilit/kapanış canlı BTC, ölçülemezse VOID + iade.',
   },
+  // M3-B · S3-B (2026-09-28): efsane · konsey · oy · hall tek modül, tek
+  // bayrak; `SK_BOOTSTRAP_ENABLED` şemsiyesinin ALTINDA, kullanıcı-bazlı.
+  {
+    key: 'SK_LEGEND_ENABLED',
+    description:
+      'SK efsane · konsey · oy · hall (/sk/legend · /sk/council · /sk/vote · /sk/hall) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404 ve üç cron boşa döner. Bekçi yoksa boş taht; PAL sahibi yoksa 21 boş koltuk; öneri yoksa boş hafta.',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {
