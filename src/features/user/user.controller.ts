@@ -12,6 +12,7 @@ import {
 import { exportUserData } from './data-export.service';
 import { listItemRequestSchema } from '../../core/types/schema';
 import { toCreateCommand, toUpdateCommand, assertAdult } from './user.mapper';
+import { guestBirthDateOptional } from './user.schema';
 import {
   getUserActiveSubscription,
   getUserSubscriptions,
@@ -121,7 +122,8 @@ export async function createGuestUserHandler(req: AuthRequest, res: Response, ne
     const tokenUser = req.user;
     if (!tokenUser) throw new HttpError(401, 'Unauthorized');
     const { platform, birthDate } = req.body;
-    const parsedBirthDate = assertAdult(birthDate);
+    // M6 · S-web-1: WEB misafiri doğum tarihsiz doğabilir; kapı bağlamada.
+    const parsedBirthDate = guestBirthDateOptional(platform, birthDate) ? null : assertAdult(birthDate);
     const { data, created } = await createGuestUser({
       uid: tokenUser.uid,
       tokenEmail: tokenUser.email ?? null,
@@ -150,6 +152,8 @@ export async function linkGuestAccountHandler(req: AuthRequest, res: Response, n
       emailVerified: tokenUser.email_verified === true,
       provider: tokenUser.firebase?.sign_in_provider ?? 'password',
       identities: (tokenUser.firebase?.identities as Record<string, string[]> | undefined) ?? null,
+      // M6 · S-web-1: yalnız doğum tarihsiz (WEB) misafirde okunur.
+      birthDate: req.body?.birthDate,
     });
     res.status(200).json({ data: result });
   } catch (error) {

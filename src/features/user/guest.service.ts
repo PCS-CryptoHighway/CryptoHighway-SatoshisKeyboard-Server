@@ -38,6 +38,7 @@ import { getPreVerifiedKey } from '../../utils/redisKey';
 import admin from '../../core/config/firebase';
 import { existsByEmail } from './user.service';
 import { generateGuestCodename } from './guest-codename';
+import { assertAdult } from './user.mapper';
 
 const MAX_CODENAME_ATTEMPTS = 5;
 
@@ -46,13 +47,28 @@ export interface GuestCreateInput {
   tokenEmail?: string | null;
   provider?: string | null;
   platform: 'IOS' | 'ANDROID' | 'WEB';
-  birthDate: Date;
+  /** `null` YALNIZ WEB'de (M6 · S-web-1): yaş kapısı bağlama adımına geçer. */
+  birthDate: Date | null;
 }
 
 export async function createGuestUser(input: GuestCreateInput) {
   const flags = await evaluateFlagsForUser(input.uid);
   if (!flags.GUEST_ENABLED?.enabled) {
     throw new HttpError(403, 'Guest entry is not available', undefined, 'GUEST_DISABLED');
+  }
+  // M6 · S-web-1 — WEB KAPSAMI: GUEST_ENABLED tek başına web'i açmaz; web
+  // misafiri SK şemsiyesi + `SK_WEB_ENABLED` ister (ikisi de kapalı doğar).
+  // IOS/ANDROID yolu DEĞİŞMEZ.
+  if (
+    input.platform === 'WEB' &&
+    !(flags.SK_BOOTSTRAP_ENABLED?.enabled && flags.SK_WEB_ENABLED?.enabled)
+  ) {
+    throw new HttpError(403, 'Guest entry is not available', undefined, 'GUEST_DISABLED');
+  }
+  // Doğum tarihsiz misafir yalnız WEB'de doğar (şema da aynı kuralı taşır;
+  // burası servis çağıranlarına karşı ikinci kat).
+  if (input.birthDate === null && input.platform !== 'WEB') {
+    throw new HttpError(400, 'birthDate is required', undefined, 'VALIDATION_ERROR');
   }
 
   // Bu uç yalnız anonim oturum içindir — e-postalı token kayıt hunisine ait.
@@ -122,6 +138,11 @@ export interface GuestLinkInput {
   emailVerified: boolean;
   provider?: string | null;
   identities?: Record<string, string[]> | null;
+  /**
+   * Ham doğum tarihi (M6 · S-web-1). Yalnız doğum tarihi olmadan doğmuş
+   * (WEB) misafirin bağlanmasında okunur ve ZORUNLUDUR; 17+ kapısı burada.
+   */
+  birthDate?: unknown;
 }
 
 export async function linkGuestAccount(input: GuestLinkInput) {
@@ -129,6 +150,26 @@ export async function linkGuestAccount(input: GuestLinkInput) {
     throw new HttpError(400, 'Linking requires an authenticated e-mail session');
   }
   const email = input.tokenEmail.trim().toLowerCase();
+
+  // M6 · S-web-1 (WEB-MIMARI-NOTU §9 D8) — doğum tarihsiz doğan misafir
+  // kalıcı hesaba YAŞ KAPISINDAN geçmeden bağlanamaz. Doğum tarihi olan
+  // misafir (IOS/ANDROID, bugünkü herkes) için bu blok hiçbir şey yapmaz.
+  let linkBirthDate: Date | undefined;
+  const guestRow = await prisma.user.findUnique({
+    where: { id: input.uid },
+    select: { isGuest: true, birthDate: true },
+  });
+  if (guestRow?.isGuest && guestRow.birthDate === null) {
+    if (input.birthDate === undefined || input.birthDate === null) {
+      throw new HttpError(
+        400,
+        'Birth date is required to link this account',
+        undefined,
+        'BIRTH_DATE_REQUIRED',
+      );
+    }
+    linkBirthDate = assertAdult(input.birthDate);
+  }
 
   // B2 — KANIT ŞARTI: bağlama posta kutusuna ERİŞİM kanıtı ister. Firebase
   // linkWithCredential email_verified=false token üretir; yalnız "token'da
@@ -184,6 +225,7 @@ export async function linkGuestAccount(input: GuestLinkInput) {
       isVerified: true,
       isGuest: false,
       linkedAt: new Date(),
+      ...(linkBirthDate ? { birthDate: linkBirthDate } : {}),
     },
   });
 

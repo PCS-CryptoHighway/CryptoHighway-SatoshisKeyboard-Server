@@ -74,14 +74,27 @@ export const createUserSchema = z.object({
  * username YOK — kod adını sunucu üretir (K4). Yaş kapısı assertAdult'ta.
  */
 export const createGuestUserSchema = z.object({
-  body: z.object({
-    platform: z.enum(['IOS', 'ANDROID', 'WEB'], {
-      required_error: 'platform is required',
-      invalid_type_error: 'Invalid platform value',
+  body: z
+    .object({
+      platform: z.enum(['IOS', 'ANDROID', 'WEB'], {
+        required_error: 'platform is required',
+        invalid_type_error: 'Invalid platform value',
+      }),
+      birthDate: birthDateSchema.optional(),
+    })
+    // M6 · S-web-1 (WEB-MIMARI-NOTU §9 D8): WEB misafirinde doğum tarihi
+    // yaratılışta İSTEĞE BAĞLI, bağlamada zorunlu (guest.service). IOS ve
+    // ANDROID sözleşmesi DEĞİŞMEZ: alan yoksa aynı 400 mesajı.
+    .superRefine((body, ctx) => {
+      if (body.platform !== 'WEB' && body.birthDate === undefined) {
+        ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['birthDate'], message: BIRTH_DATE_MESSAGE });
+      }
     }),
-    birthDate: birthDateSchema,
-  }),
 });
+
+/** WEB misafirinin doğum tarihi taşımadığı hâl — yalnız bu platformda. */
+export const guestBirthDateOptional = (platform: unknown, rawBirthDate: unknown): boolean =>
+  platform === 'WEB' && rawBirthDate === undefined;
 
 export const createUserCommandSchema = z.object({
   id: z.string().min(1),

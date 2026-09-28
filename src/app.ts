@@ -41,6 +41,7 @@ import { initEventConsumers } from './core/config/eventBus';
 import memoryCoreRouter from './features/memoryCore/memoryCore.route';
 import photonRouter from './features/photon/photon.route';
 import marketRouter from './features/market/market.route';
+import marketKlinesRouter from './features/market/klines.route';
 import friendRouter from './features/friend/friend.route';
 import chatRouter from './features/chat/chat.route';
 import giftRouter from './features/gift/gift.route';
@@ -92,6 +93,7 @@ import kpiAdminRouter from './features/analytics/kpi.admin.route';
 import intelPanelRouter from './features/mission/intel-panel.route';
 import { resolveLocale } from './middleware/resolveLocale';
 import landingRouter from './features/app/landing.route';
+import skWebRouter from './features/sk-web/sk-web.route';
 
 const app = express();
 app.set('trust proxy', 1);
@@ -209,8 +211,12 @@ app.use(
 app.use('/site-assets', (_req, res) => {
   res.status(404).type('text').send('not found');
 });
+// SK web ikizi (M6 · S-web-4) — `/fun` `/ranked` `/game`, YOLA BAĞLI, kimlik
+// ÖNCESİ; bayrak kapalı 404 · build yok 503 · asla 401 (`features/sk-web`).
+app.use(skWebRouter);
 app.use('/health', healthRouter);
 app.use('/market', marketRouter);
+app.use('/market', marketKlinesRouter); // M6 · S-web-2 — SK şemsiyesi arkasında
 app.use('/auth', authRouter);
 app.use('/pre-registrations', preRegistrationRouter);
 app.use('/avatars', avatarRouter);

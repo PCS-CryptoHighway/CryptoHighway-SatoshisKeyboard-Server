@@ -70,6 +70,15 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK KAYNAK İZİ (/sk/kaynak-izi · /sk/kaynak-izi/:kod/canli) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Canlı ölçüm dış uca gider; ölçülemezse 503 OFFLINE, değer uydurulmaz.',
   },
+  // M6 · S-web-4 (2026-09-28): web ikizi (`/fun` · `/ranked` · `/game`),
+  // kimlik ÖNCESİ, GLOBAL okunur. Şemsiyenin ALTINDA. WEB misafiri de bu
+  // bayrağa bağlıdır (guest.service: GUEST_ENABLED tek başına web'i açmaz).
+  {
+    key: 'SK_WEB_ENABLED',
+    description:
+      'SK web ikizi (/fun · /ranked · /game statik) ve WEB misafir girişi — KAPALI DOĞAR. ' +
+      'Kapalıyken 404; açık ama build yoksa 503; hiçbir hâlde 401 değil.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
