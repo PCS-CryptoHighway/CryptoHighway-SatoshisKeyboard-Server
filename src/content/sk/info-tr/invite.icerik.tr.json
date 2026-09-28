@@ -7,10 +7,10 @@
    "baslik": "Davetler",
    "nedir": "Bir arkadaşını getir; ikiniz de gold kazanın.",
    "nasil": [
-    "Ödül, davet edilen oyuncu gerçekten oynamaya başlayınca doğar; kaydolduğunda değil.",
-    "Hiç oynamayan bir bot hiçbir şey kazanmaz."
+    "Ödül, davet edilen oyuncu gerçekten oynamaya başlayınca doğar; kaydolduğunda değil: hesabı bağlanır ve kodunu kabul ettikten sonra ilk gerçek oyununu oynar.",
+    "Hiç oynamayan bir bot hiçbir şey kazanmaz; misafir hesap da bağlanana kadar kendi kodunu almaz."
    ],
-   "prototip": "Oyun içi arkadaşlar 6 saniye sonra kaydolur ve 14 saniye sonra oynamaya başlar; sonra ikiniz de 100 gold alırsınız (oyun içi miktar)."
+   "prototip": "Oyun sunucusunda: kodun, hesabın bağlanınca gelir. Arkadaşın onu bir kez girer. Hesabı bağlanınca katılmış, ilk arcade turu, strike'ı ya da pozisyonundan sonra oynuyor sayılır. Sonra ikiniz de bir kez 100 gold alırsınız. Hiçbir zaman satın alma şartı yoktur."
   }
  }
 }
