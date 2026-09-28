@@ -38,6 +38,7 @@ import {
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
+import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -271,5 +272,8 @@ router.post('/onboarding/arcade/entry', validator(arcadeGirisSchema), arcadeGiri
  *       404: { description: ENTRY_NOT_FOUND · bayrak kapalı }
  */
 router.get('/onboarding/arcade/entry/:id', arcadeDurumHandler);
+
+// M2 · S2-d ilerleme: /streak · /trial · /path (bayrak kapıları kendi router'ında).
+router.use(skIlerlemeRouter);
 
 export default router;

@@ -1,0 +1,38 @@
+/**
+ * `/sk/streak` · `/sk/trial` · `/sk/path` denetleyicileri (M2 · S2-d).
+ * Kural `*.rules.ts`, yazma `*.service.ts`te; burası yalnız HTTP'ye çevirir.
+ */
+import { NextFunction, Response } from 'express';
+import { z } from 'zod';
+
+import { HttpError } from '../../core/types/error';
+import { AuthRequest } from '../../core/types/request';
+import { seriDurumu, seriTalep } from './seri.service';
+
+export const seriTalepSchema = z.object({
+  body: z.object({
+    claimDay: z.string({ required_error: 'claimDay is required' }).regex(/^\d{4}-\d{2}-\d{2}$/, 'claimDay is YYYY-MM-DD (UTC)'),
+  }),
+});
+
+export function uidOf(req: AuthRequest): string {
+  const uid = req.user?.uid;
+  if (!uid) throw new HttpError(401, 'Unauthorized');
+  return uid;
+}
+
+export async function seriDurumuHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.json(await seriDurumu(uidOf(req)));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function seriTalepHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.status(201).json(await seriTalep(uidOf(req), req.body.claimDay as string));
+  } catch (error) {
+    next(error);
+  }
+}
