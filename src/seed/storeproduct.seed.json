@@ -103,5 +103,32 @@
     "managementName": "Genesis Pack",
     "priceTier": "2",
     "status": "INACTIVE"
+  },
+  {
+    "id": "store-product-h2o-1",
+    "googleProductId": "com.cryptohighway.h2o_tier_1",
+    "appleProductId": "com.cryptohighway.h2o_tier_1",
+    "productType": "CONSUMABLE",
+    "managementName": "H2O Tier 1",
+    "priceTier": "READER",
+    "status": "INACTIVE"
+  },
+  {
+    "id": "store-product-h2o-2",
+    "googleProductId": "com.cryptohighway.h2o_tier_2",
+    "appleProductId": "com.cryptohighway.h2o_tier_2",
+    "productType": "CONSUMABLE",
+    "managementName": "H2O Tier 2",
+    "priceTier": "READER",
+    "status": "INACTIVE"
+  },
+  {
+    "id": "store-product-h2o-3",
+    "googleProductId": "com.cryptohighway.h2o_tier_3",
+    "appleProductId": "com.cryptohighway.h2o_tier_3",
+    "productType": "CONSUMABLE",
+    "managementName": "H2O Tier 3",
+    "priceTier": "READER",
+    "status": "INACTIVE"
   }
 ]

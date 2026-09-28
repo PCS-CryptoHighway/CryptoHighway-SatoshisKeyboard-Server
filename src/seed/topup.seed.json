@@ -16,5 +16,23 @@
     "currency": "GOLD",
     "amount": 25000,
     "storeProductId": "store-product-003"
+  },
+  {
+    "id": "topup-h2o-1",
+    "currency": "H2O",
+    "amount": null,
+    "storeProductId": "store-product-h2o-1"
+  },
+  {
+    "id": "topup-h2o-2",
+    "currency": "H2O",
+    "amount": null,
+    "storeProductId": "store-product-h2o-2"
+  },
+  {
+    "id": "topup-h2o-3",
+    "currency": "H2O",
+    "amount": null,
+    "storeProductId": "store-product-h2o-3"
   }
 ]
