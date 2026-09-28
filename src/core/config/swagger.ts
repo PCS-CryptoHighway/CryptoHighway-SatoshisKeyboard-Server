@@ -7,7 +7,7 @@ import { Express, NextFunction, Request, Response } from 'express';
  * OpenAPI (Swagger) konfigürasyonu ve Express entegrasyonu.
  * `./src/features/**'/*.ts` altındaki route/controller açıklamalarını toplar.
  */
-const options = {
+export const options = {
   definition: {
     openapi: '3.0.0',
     info: {
