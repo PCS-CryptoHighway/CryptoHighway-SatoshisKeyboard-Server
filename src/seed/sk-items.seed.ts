@@ -27,8 +27,8 @@ export const SK_ITEMS = [
   },
   {
     itemCode: 'SK_MASTER',
-    name: 'Keyboard Master',
-    description: 'The master piece used by Quantum Reforge on the keyboard ladder.',
+    name: 'Quantum Reforge Master',
+    description: 'The Master of your keyboard ladder. Quantum Reforge raises it like a keyboard.',
     consumable: false,
     metadata: { sk: true, kind: 'MASTER', stack: false },
   },

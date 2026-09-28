@@ -33,13 +33,32 @@
  * MAIN — **aktarım serbest**, havuz kilidi yok). "Not now" ve misafir hâli
  * paket VERMEZ (bağlama şartı durur: para basmayı kapatan kesik). Sayılar
  * `sk-cekirdek/para.rules.ts`. Prototipin paketindeki gold · H2O · klavye ·
- * Master KARAR'da yok → verilmez (uydurma yok).
+ * Master KARAR'da yok → verilmez (uydurma yok). ⇒ M2'de KARAR geldi (G4,
+ * aşağıda): kalan kalemler AYRI bir mutasyonla, aynı bağlanma olayında.
  * Paket bağlama yazımından AYRI bir transaction'dır (bağlama yazımı bilerek
  * transaction dışı, aşağıda): bağlama yazıldı ama paket düştüyse bir sonraki
  * bağlama/okuma çağrısı paketi tamamlar — anahtar idempotent, iki kez inmez.
  * ⚠ Ayrım: misafir geçişinde CH'nin KENDİ bağlama kancası
  *   (`handleGuestLinked` — kontenjan/kampanya) `/users/me/link`teki gibi
  *   AYNEN koşar; o 1.3'ün kuralıdır, SK'nin paketi değildir.
+ *
+ * ═══ G4 BAŞLANGIÇ KİTİ (M2 · `M2-MIMARI-NOTU.md` §1.4 G4) ═══════════════
+ * Prototip paketinin kalan kalemleri — **gold 300 · H2O 40 · Standard
+ * klavye +0 (kuşanılı) · Master Standard +0 · 3 Copy + 1 Boost scroll**
+ * (sayılar `sk.config` `starterPack` / `forge.kit`, M0 KARARI) — aynı
+ * bağlanma olayına İKİNCİ idempotent mutasyon: `sk-starter-kit:<uid>`, kind
+ * `SK_STARTER_KIT`, source `SYSTEM`; hesap başına TEK anahtar ⇒ ikinci kit
+ * doğmaz (h.34 "ikinci paket doğmasın" korunur). Scroll'lar CH'nin kodları
+ * (Scroll KARAR: `SK_*_SCROLL` yok). H2O centi (`para.rules`). Klavye ve
+ * Master `klavyeYarat` ile örnek başına satır; bir transaction.
+ * **Geriye dönük bir kez:** M2'den önce bağlanmış hesap (`connectedAt` dolu,
+ * `kitGrantedAt` boş) kiti ilk `/sk/wallet` okumasında alır — aynı anahtar.
+ * "Not now" ve misafir kit ALMAZ (bağlama şartı durur).
+ *
+ * ═══ DTO (§4.5) ══════════════════════════════════════════════════════════
+ * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti}` (100 P1X =
+ * 1 $ ⇒ P1X = cent) · `keyboard {equipped}` · `starterKit {grantedAt}` ·
+ * `activity` (son 30 `SK_*` geçit kaydı). KEYS alanı M3'te.
  *
  * ⚠ SAHTE ADRES YOK: prototipin `demoAddress`/`makeHandle` üretimi taşınmadı
  *   (`sk_saf_kural_guard` K4). Oyuncunun görünen adı CH kullanıcı adıdır.
@@ -49,13 +68,28 @@ import { Prisma, SkWalletProvider } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
-import { applyMutation } from '../memoryCore/economy.service';
+import { applyMutation, applyMutationTx } from '../memoryCore/economy.service';
 import { createMemoryCore } from '../memoryCore/memoryCore.service';
-import { BASLANGIC_PAKETI_DOLAR, dolardanP1x } from '../sk-cekirdek/para.rules';
+import { BASLANGIC_PAKETI_DOLAR, dolardanP1x, h2odanCenti } from '../sk-cekirdek/para.rules';
+import { DEMO } from '../sk-cekirdek/sk.config';
+import { klavyeDTO, klavyeYarat, kusanilmisKlavye, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
+import { skCuzdanDurt } from './cuzdan.socket';
 import { isRewardEligible } from '../user/account-link.guard';
 import { linkGuestAccount } from '../user/guest.service';
 
 export const PAKET_ANAHTARI = (uid: string) => `sk-starter-pack:${uid}`;
+export const KIT_ANAHTARI = (uid: string) => `sk-starter-kit:${uid}`;
+
+/** G4 kiti — sayılar `sk.config`ten (M0 KARARI), burada yalnız okunur. */
+export const BASLANGIC_KITI = {
+  gold: DEMO.starterPack.gold,
+  h2oCenti: h2odanCenti(DEMO.starterPack.h2o),
+  copy: DEMO.forge.kit.copy,
+  boost: DEMO.forge.kit.boost,
+} as const;
+
+/** Cüzdanın etkinlik listesi kaç kayıt taşır (§4.5). */
+export const ETKINLIK_SAYISI = 30;
 
 /** Sheet seçeneği → Firebase sağlayıcı kimliği. */
 export const FIREBASE_SAGLAYICI: Record<SkWalletProvider, string> = {
@@ -82,6 +116,20 @@ export interface CuzdanDurumu {
   account: { guest: boolean; linked: boolean };
   /** h.34 başlangıç paketi: sanal $ ve verildiği an (henüz verilmediyse null). */
   starterPack: { usd: number; grantedAt: string | null };
+}
+
+/** §4.5 genişlemesi — bakiye, kuşanılmış klavye, kit, SK etkinliği. */
+export interface CuzdanGovdesi extends CuzdanDurumu {
+  balances: { usdCents: number; gold: number; h2oCenti: number };
+  keyboard: { equipped: SkKeyboardDTO | null };
+  starterKit: { grantedAt: string | null };
+  activity: Array<{
+    kind: string;
+    usdCents: number;
+    gold: number;
+    items: Array<{ itemCode: string; quantity: number }>;
+    createdAt: string;
+  }>;
 }
 
 type CuzdanSatiri = {
@@ -129,8 +177,88 @@ async function paketVer(uid: string): Promise<void> {
   if (!replayed) logger.info('sk.wallet.starter_pack_granted', { userId: uid, usd: BASLANGIC_PAKETI_DOLAR });
 }
 
+/**
+ * G4 kiti — yalnız BAĞLI hesaba, bir kez. Anahtar geçitte sahiplenilir;
+ * replay ise hiçbir şey yazılmaz. Klavye ancak kuşanılmış klavye yoksa
+ * kuşanılır (trial klavyesi önce geldiyse ona dokunulmaz).
+ */
+async function kitVer(uid: string, now: Date = new Date()): Promise<void> {
+  const verildi = await prisma.$transaction(async (tx) => {
+    const { replayed } = await applyMutationTx(tx, {
+      userId: uid,
+      kind: 'SK_STARTER_KIT',
+      source: 'SYSTEM',
+      deltaGold: BASLANGIC_KITI.gold,
+      items: [
+        { itemCode: 'H2O', quantity: BASLANGIC_KITI.h2oCenti },
+        { itemCode: 'REFINEMENT_COPY_SCROLL', quantity: BASLANGIC_KITI.copy },
+        { itemCode: 'REFINEMENT_BOOST_SCROLL', quantity: BASLANGIC_KITI.boost },
+      ],
+      acquisition: 'UNKNOWN',
+      acquisitionLabel: 'Starter kit',
+      idempotencyKey: KIT_ANAHTARI(uid),
+      description: 'SK starter kit (G4): gold, H2O, Standard keyboard, Master, scrolls',
+    });
+    if (replayed) return false;
+    const kusanili = await kusanilmisKlavye(tx, uid);
+    const ortak = { origin: 'EARNED', acquisition: 'UNKNOWN', sourceLabel: 'Starter kit' } as const;
+    await klavyeYarat(tx, uid, { kind: 'KEYBOARD', equipped: !kusanili, ...ortak });
+    await klavyeYarat(tx, uid, { kind: 'MASTER', ...ortak });
+    await tx.skWallet.update({ where: { userId: uid }, data: { kitGrantedAt: now } });
+    return true;
+  });
+  if (verildi) {
+    logger.info('sk.wallet.starter_kit_granted', { userId: uid });
+    skCuzdanDurt(uid, 'starterKit');
+  }
+}
+
+async function esyaMiktari(uid: string, itemCode: string): Promise<number> {
+  const r = await prisma.userItem.aggregate({ where: { userId: uid, item: { itemCode } }, _sum: { quantity: true } });
+  return r._sum.quantity ?? 0;
+}
+
+function kalemler(json: Prisma.JsonValue | null): Array<{ itemCode: string; quantity: number }> {
+  if (!Array.isArray(json)) return [];
+  return json
+    .filter((x): x is { itemCode: string; quantity: number } =>
+      typeof x === 'object' && x != null && typeof (x as { itemCode?: unknown }).itemCode === 'string')
+    .map((x) => ({ itemCode: x.itemCode, quantity: Number(x.quantity) }));
+}
+
+/** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
+async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
+  const [core, gold, h2oCenti, klavye, cuzdan, etkinlik] = await Promise.all([
+    prisma.memoryCore.findUnique({ where: { userId: uid }, select: { p1xBalance: true } }),
+    esyaMiktari(uid, 'GOLD'),
+    esyaMiktari(uid, 'H2O'),
+    prisma.skKeyboard.findFirst({ where: { userId: uid, equipped: true } }),
+    prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
+    prisma.economyMutation.findMany({
+      where: { userId: uid, kind: { startsWith: 'SK_' } },
+      // aynı milisaniyede iki kayıt (paket + kit) olabilir: cuid zaman sıralıdır, eşitliği o çözer
+      orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+      take: ETKINLIK_SAYISI,
+      select: { kind: true, deltaP1x: true, deltaGold: true, itemsJson: true, createdAt: true },
+    }),
+  ]);
+  return {
+    ...taban,
+    balances: { usdCents: core ? Math.round(Number(core.p1xBalance)) : 0, gold, h2oCenti },
+    keyboard: { equipped: klavye ? klavyeDTO(klavye) : null },
+    starterKit: { grantedAt: cuzdan?.kitGrantedAt?.toISOString() ?? null },
+    activity: etkinlik.map((m) => ({
+      kind: m.kind,
+      usdCents: Math.round(Number(m.deltaP1x)), // 100 P1X = 1 $ ⇒ P1X = cent
+      gold: m.deltaGold,
+      items: kalemler(m.itemsJson),
+      createdAt: m.createdAt.toISOString(),
+    })),
+  };
+}
+
 const HESAP_SECIMI = { isGuest: true, linkedAt: true, isVerified: true } as const;
-const CUZDAN_SECIMI = { provider: true, connectedAt: true, deferCount: true, lastDeferredAt: true } as const;
+const CUZDAN_SECIMI = { provider: true, connectedAt: true, deferCount: true, lastDeferredAt: true, kitGrantedAt: true } as const;
 
 /**
  * CH hesabı yoksa 409 `ACCOUNT_REQUIRED`. 404 DEĞİL: kapalı yüzeyin 404'üyle
@@ -145,10 +273,12 @@ async function hesabiOku(uid: string): Promise<HesapSatiri> {
   return hesap;
 }
 
-export async function cuzdanDurumu(uid: string): Promise<CuzdanDurumu> {
+export async function cuzdanDurumu(uid: string): Promise<CuzdanGovdesi> {
   const hesap = await hesabiOku(uid);
   const satir = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
-  return durum(satir, hesap, await paketAni(uid));
+  // G4 geriye dönük bir kez: M2'den önce bağlanmış hesap kiti burada alır.
+  if (satir?.connectedAt && !satir.kitGrantedAt) await kitVer(uid);
+  return govde(uid, durum(satir, hesap, await paketAni(uid)));
 }
 
 /** Token, iddia edilen sağlayıcıyı GERÇEKTEN taşıyor mu. */
@@ -164,7 +294,7 @@ export async function cuzdanBagla(
   token: BaglamaTokeni,
   provider: SkWalletProvider,
   now: Date = new Date(),
-): Promise<CuzdanDurumu & { created: boolean }> {
+): Promise<CuzdanGovdesi & { created: boolean }> {
   if (!saglayiciKanitli(token, provider)) {
     throw new HttpError(
       403,
@@ -198,7 +328,8 @@ export async function cuzdanBagla(
   const once = await prisma.skWallet.findUnique({ where: { userId: token.uid }, select: CUZDAN_SECIMI });
   if (once?.connectedAt) {
     await paketVer(token.uid); // idempotent: daha önce düşmüş paket burada tamamlanır
-    return { ...durum(once, hesap, await paketAni(token.uid)), created: false };
+    await kitVer(token.uid); // G4: aynı olay, ikinci mutasyon (idempotent)
+    return { ...(await govde(token.uid, durum(once, hesap, await paketAni(token.uid)))), created: false };
   }
 
   // Yarış: satır yoksa `create`, varsa (yalnız "Not now" satırı) koşullu
@@ -221,7 +352,9 @@ export async function cuzdanBagla(
   const satir = await prisma.skWallet.findUnique({ where: { userId: token.uid }, select: CUZDAN_SECIMI });
   if (yazilan) logger.info('sk.wallet.connected', { userId: token.uid, provider });
   await paketVer(token.uid); // h.34: bağlanınca, bir kez
-  return { ...durum(satir, hesap, await paketAni(token.uid)), created: yazilan };
+  await kitVer(token.uid); // G4: aynı olay, ikinci mutasyon, bir kez
+  if (yazilan) skCuzdanDurt(token.uid, 'starterPack');
+  return { ...(await govde(token.uid, durum(satir, hesap, await paketAni(token.uid)))), created: yazilan };
 }
 
 /**
@@ -229,10 +362,10 @@ export async function cuzdanBagla(
  * karar verir (plan §0.3 önerisi: trial biterken bir kez daha). Bağlanmış
  * cüzdanda sayılmaz — "bağlıyken ertelemek" diye bir hâl yok.
  */
-export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise<CuzdanDurumu> {
+export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise<CuzdanGovdesi> {
   const hesap = await hesabiOku(uid);
   const once = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
-  if (once?.connectedAt) return durum(once, hesap, await paketAni(uid));
+  if (once?.connectedAt) return govde(uid, durum(once, hesap, await paketAni(uid)));
 
   const satir = await prisma.skWallet.upsert({
     where: { userId: uid },
@@ -240,5 +373,5 @@ export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise
     update: { deferCount: { increment: 1 }, lastDeferredAt: now },
     select: CUZDAN_SECIMI,
   });
-  return durum(satir, hesap, null); // "Not now" paket vermez (h.34: bağlama şartı durur)
+  return govde(uid, durum(satir, hesap, null)); // "Not now" paket/kit vermez (h.34: bağlama şartı durur)
 }

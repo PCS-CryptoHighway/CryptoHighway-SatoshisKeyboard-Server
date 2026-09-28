@@ -4,6 +4,7 @@ import { parse } from 'url';
 import admin from '../core/config/firebase';
 import { publisher, PubSubEvent, subscriber } from '../core/config/redis';
 import { CLASH_CHANNEL, type ClashDurtu } from '../features/clash/clash.socket';
+import { SK_WALLET_CHANNEL, type SkCuzdanDurtusu } from '../features/sk-cuzdan/cuzdan.socket';
 import { handleChatSend, handleChatHistory, chatKovaTemizle } from '../features/chat/chat.socket';
 import { ActiveMission, ActiveMissionCloseReason } from '@prisma/client';
 import { closeActiveMission } from '../features/leverage/activeMission/activeMission.service';
@@ -819,6 +820,16 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${CLASH_CHANNEL}`);
+    // SK (2.0) · M2 — `sk:wallet` dürtüsü (Clash kalıbı: bakiye taşımaz, istemci
+    // `GET /sk/wallet`i yeniden okur; hedefleme yayın noktasında).
+    await subscriber.subscribe(SK_WALLET_CHANNEL, message => {
+      try {
+        const evt = JSON.parse(message) as PubSubEvent<SkCuzdanDurtusu>;
+        if (evt?.payload?.userId) sendToClient(evt.payload.userId, { type: 'sk:wallet', payload: { reason: evt.payload.reason } });
+      } catch (e) {
+        logger.error(`WS sk:wallet durtu parse: ${String(e)}`);
+      }
+    });
 
     logger.info(`WS: subscribed ${POSITION_CHANGE_CHANNEL}`);
 
