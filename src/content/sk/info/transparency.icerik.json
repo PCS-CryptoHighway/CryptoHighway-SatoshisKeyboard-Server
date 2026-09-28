@@ -4,14 +4,14 @@
  "sayfalar": {
   "transparency.page": {
    "baslik": "Transparency panel",
-   "zincir": "on-chain",
-   "nedir": "A public page that turns “every day we buy back at $1 with the announced budget” into something anyone can check.",
+   "zincir": "off-chain",
+   "nedir": "Today: the game’s own ledger, added up day by day: virtual dollars created and taken, Arcade stakes and payouts, positions, gold and H2O paid. Design, not in the game yet: a public page that turns “every day we buy back at $1 with the announced budget” into something anyone can check.",
    "nasil": [
-    "Live: the buyback reserve, today’s buyback, KEYS for sale, the KEYS and H2O treasuries, referral fee revenue and KEYS locked for voting.",
-    "Every figure points to its on-chain address.",
-    "Weak days stay visible, including the days the budget did not cover the buyback."
+    "Today’s figures and the last 30 days, each added up from the ledger rows behind it: every line names the kind of entry and how many rows it counts. Design, not in the game yet: the buyback reserve, today’s buyback, KEYS for sale, the KEYS and H2O treasuries, referral fee revenue and KEYS locked for voting.",
+    "Each closed day is signed with the game server’s key, the same key that signs your trade log. Design, not in the game yet: every figure pointing to its on-chain address.",
+    "Weak days stay visible: a quiet day shows zero, and an Arcade day shows the share of the pool paid back, below 100% when no one picked the winning side."
    ],
-   "prototip": "In-game figures from a seeded model and in-game addresses.",
+   "prototip": "Figures come only from the game server’s ledger; nothing is seeded and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.",
    "urun": "Read directly from Solana accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",
@@ -22,14 +22,14 @@
   "transparency.buyback": {
    "baslik": "Daily buyback",
    "zincir": "on-chain",
-   "nedir": "Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.",
+   "nedir": "Design, not in the game yet: Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.",
    "nasil": [
     "The buy side is the company’s 1 USDC order on the KEYS market.",
     "Sellers fill the bid in the order they placed; at the same price nobody jumps the queue, the company included.",
     "The budget is announced every day.",
     "The sentence is “every day we buy back at $1 with the announced budget”, never “the $1 floor is guaranteed”."
    ],
-   "prototip": "A seeded fill curve across the UTC day.",
+   "prototip": "Not in this game yet: there is no KEYS market and no buyback, so nothing is drawn.",
    "urun": "The KEYS/USDC order book on OpenBook v2.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback",
@@ -40,13 +40,13 @@
   "transparency.reserve": {
    "baslik": "Buyback reserve",
    "zincir": "on-chain",
-   "nedir": "USDC waiting to buy back KEYS.",
+   "nedir": "Design, not in the game yet: USDC waiting to buy back KEYS.",
    "nasil": [
     "Filled by gold and H2O sales, USDC batteries, packs, referral fees and the platform fee.",
     "Spent on the daily buyback at 1 USDC per KEYS.",
     "It is not deposited in any protocol."
    ],
-   "prototip": "In-game figure: today’s unspent budget plus today’s revenue so far (H2O sales, referral and platform fees only).",
+   "prototip": "Not in this game yet: no reserve wallet exists, so no figure is shown.",
    "urun": "A company wallet on Solana, shown by address.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback",
@@ -57,14 +57,14 @@
   "transparency.stock": {
    "baslik": "KEYS for sale",
    "zincir": "on-chain",
-   "nedir": "The game’s own stock of KEYS for sale.",
+   "nedir": "Design, not in the game yet: The game’s own stock of KEYS for sale.",
    "nasil": [
     "Filled by KEYS bought back at 1 USDC, KEYS spent on forging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.",
     "The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.",
     "The company sells at a price it sets; there is no fixed price.",
     "The company’s sell orders wait in the same queue as players’ orders."
    ],
-   "prototip": "In-game figure.",
+   "prototip": "Not in this game yet: no figure is shown.",
    "urun": "The KEYS market order book.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs and the KEYS market"
@@ -72,12 +72,12 @@
   "transparency.treasuries": {
    "baslik": "KEYS and H2O treasuries",
    "zincir": "on-chain",
-   "nedir": "The programs that hold the reward supply.",
+   "nedir": "Design, not in the game yet: The programs that hold the reward supply.",
    "nasil": [
     "The KEYS treasury holds the undistributed part of the 21 million KEYS and pays 625 per Ranked lane at every cutoff.",
     "The H2O treasury sells H2O and pays H2O rewards; H2O spent on Ranked batteries and packs returns to it, and H2O taken for fees and mints goes to the company."
    ],
-   "prototip": "In-game figures: 1,875 KEYS a day since an in-game launch.",
+   "prototip": "Not in this game yet: the treasury programs don’t exist, so no figure is shown.",
    "urun": "Treasury programs: updatable now, audited and locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback"
@@ -85,13 +85,13 @@
   "transparency.referral": {
    "baslik": "Referral fee revenue",
    "zincir": "on-chain",
-   "nedir": "What the game earns when players trade KEYS and H2O inside it.",
+   "nedir": "Design, not in the game yet: What the game earns when players trade KEYS and H2O inside it.",
    "nasil": [
     "Trades run through the Jupiter Plugin embedded in the game, with the wallet you already connected.",
     "The game’s referral fee is between 50 and 255 basis points; Jupiter keeps 20% of it.",
     "It is new revenue for the buyback budget."
    ],
-   "prototip": "In-game figure.",
+   "prototip": "Not in this game yet: no figure is shown.",
    "urun": "Jupiter Plugin referral account.",
    "urunKarari": true,
    "kararRef": "Design doc · Jupiter in the game",
@@ -102,28 +102,28 @@
   "transparency.locked": {
    "baslik": "KEYS locked for voting",
    "zincir": "on-chain",
-   "nedir": "KEYS that players locked to vote.",
+   "nedir": "Design, not in the game yet: KEYS that players locked to vote.",
    "nasil": [
     "The vote unit is KEYS: a keyboard weighs the KEYS spent forging it, plus locked KEYS one to one.",
     "Locked KEYS return when the vote ends; no early exit.",
     "The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain."
    ],
-   "prototip": "In-game figure.",
+   "prototip": "Not in this game yet: no figure is shown.",
    "urun": "Jupiter Lock: open source, audited twice by OtterSec and Sec3.",
    "urunKarari": true,
    "kararRef": "Design doc · Community (council and voting)"
   },
   "transparency.history": {
    "baslik": "Last 30 days",
-   "zincir": "on-chain",
-   "nedir": "Each bar is one day’s buyback budget against the 1,875 USDC it needed.",
+   "zincir": "off-chain",
+   "nedir": "Each bar is one closed day of the game’s ledger. Design, not in the game yet: each bar as one day’s buyback budget against the 1,875 USDC it needed.",
    "nasil": [
-    "A day’s budget is the previous day’s revenue.",
-    "Dashed line: the need, equal to the KEYS distributed that day.",
-    "Ember bars: weak days, when the budget fell short and the difference stayed in circulation.",
-    "Tap a bar for its breakdown."
+    "A day runs from 00:00 to 00:00 UTC and is written once it closes; the day in progress is shown apart and marked as still filling in.",
+    "Design, not in the game yet: a dashed line for the need, equal to the KEYS distributed that day.",
+    "A day with no activity shows zero; days before the game’s first ledger entry have no bar. Design, not in the game yet: ember bars for weak buyback days.",
+    "Tap a bar for its breakdown: each kind of ledger entry with its row count, and the day’s signature."
    ],
-   "prototip": "Seeded in-game days.",
+   "prototip": "Real days from the game server’s ledger, 30 at most.",
    "urun": "Daily records from the reserve wallet and the KEYS market.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",
@@ -134,7 +134,7 @@
   "transparency.emission": {
    "baslik": "Emission and buyback load",
    "zincir": "on-chain",
-   "nedir": "How many KEYS go out, and what buying them back costs.",
+   "nedir": "Design, not in the game yet: How many KEYS go out, and what buying them back costs.",
    "nasil": [
     "Three Ranked lanes (trade PnL average, account % and team) pay 625 KEYS each: at least 1,875 KEYS a day.",
     "684,375 KEYS a year, so the 21 million last about 31 years (11,200 days).",
@@ -152,11 +152,11 @@
   "transparency.addresses": {
    "baslik": "On-chain addresses",
    "zincir": "on-chain",
-   "nedir": "Every figure on this page points to the account it is read from.",
+   "nedir": "Design, not in the game yet: Every figure on this page points to the account it is read from.",
    "nasil": [
     "Anyone can open the address in a Solana explorer and compare."
    ],
-   "prototip": "In-game addresses that do not exist on chain.",
+   "prototip": "Not in this game yet: no address is shown.",
    "urun": "Solana accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)"

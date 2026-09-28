@@ -746,6 +746,209 @@ export const DUZELTMELER = {
     },
   },
 
+  // ── M3 · S4-D (2026-09-28): perps akışı + şeffaflık sunucuda KURULDU → metin koda uyar ──
+  'perps.flow': {
+    kod: 'sk-akis/akis.rules.ts (AKIS_ESIK_USD = BASLANGIC_PAKETI_DOLAR × FUN_KALDIRACI × 1/10 = 1.000 $, `≥`, kaynak izi EPMAMFDP · boyutBandi · anonimKimlik) · akis.service.ts (yalnız SK_1 Fun/Ranked, liq10m her likidasyon, büyük likidasyon kare chat:world) · M3 S4-D (2026-09-28)',
+    alanlar: {
+      baslik: {
+        once: 'Jupiter Perps flow',
+        sonra: 'Perps flow',
+      },
+      nedir: {
+        once: 'Big positions opening and liquidations on Jupiter Perps, live beside the chart.',
+        sonra: 'Big positions opening and liquidations among this game’s players, beside the chart. Design, not in the game yet: the same flow read from Jupiter Perps.',
+      },
+      nasil: {
+        once: [
+          'Opens of $100,000 and more on SOL, ETH and BTC, with side, leverage up to 250x and size.',
+          'A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.',
+          'The header adds up the size liquidated on each side over the last 10 minutes.',
+          'Everyone sees the same flow, so it is information, not an edge.',
+        ],
+        sonra: [
+          'Positions of $1,000 or more on BTC, ETH, SOL and JUP: a tenth of the biggest position a new player can open today (the $10,000 starter pack at 1x). Each row shows market, side, leverage and a size band, never a name or an account.',
+          'A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.',
+          'The header adds up the size of every position liquidated on each side over the last 10 minutes, big or small.',
+          'Everyone sees the same flow, so it is information, not an edge. A big liquidation also appears in world chat as a system line.',
+        ],
+      },
+      prototip: {
+        once: 'IN-GAME DATA: positions and wallet addresses are generated; they liquidate against live Binance prices.',
+        sonra: 'Only real players’ positions, from the game server; nothing is generated and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.',
+      },
+    },
+  },
+
+  'transparency.page': {
+    kod: 'sk-seffaflik/seffaflik.service.ts (EconomyMutation `sk-` önekli satırların UTC gün toplamı, tür başına iz, SkTreasuryDaily Ed25519 imzası terminal anahtarıyla, bugün partial) · seffaflik.rules.ts havuzOdemeYuzdesi · §9 D9: buyback/rezerv/adres Faz 3',
+    alanlar: {
+      zincir: {
+        once: 'on-chain',
+        sonra: 'off-chain',
+      },
+      nedir: {
+        once: 'A public page that turns “every day we buy back at $1 with the announced budget” into something anyone can check.',
+        sonra: 'Today: the game’s own ledger, added up day by day: virtual dollars created and taken, Arcade stakes and payouts, positions, gold and H2O paid. Design, not in the game yet: a public page that turns “every day we buy back at $1 with the announced budget” into something anyone can check.',
+      },
+      nasil: {
+        once: [
+          'Live: the buyback reserve, today’s buyback, KEYS for sale, the KEYS and H2O treasuries, referral fee revenue and KEYS locked for voting.',
+          'Every figure points to its on-chain address.',
+          'Weak days stay visible, including the days the budget did not cover the buyback.',
+        ],
+        sonra: [
+          'Today’s figures and the last 30 days, each added up from the ledger rows behind it: every line names the kind of entry and how many rows it counts. Design, not in the game yet: the buyback reserve, today’s buyback, KEYS for sale, the KEYS and H2O treasuries, referral fee revenue and KEYS locked for voting.',
+          'Each closed day is signed with the game server’s key, the same key that signs your trade log. Design, not in the game yet: every figure pointing to its on-chain address.',
+          'Weak days stay visible: a quiet day shows zero, and an Arcade day shows the share of the pool paid back, below 100% when no one picked the winning side.',
+        ],
+      },
+      prototip: {
+        once: 'In-game figures from a seeded model and in-game addresses.',
+        sonra: 'Figures come only from the game server’s ledger; nothing is seeded and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.',
+      },
+    },
+  },
+
+  'transparency.buyback': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
+        sonra: 'Design, not in the game yet: Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
+      },
+      prototip: {
+        once: 'A seeded fill curve across the UTC day.',
+        sonra: 'Not in this game yet: there is no KEYS market and no buyback, so nothing is drawn.',
+      },
+    },
+  },
+
+  'transparency.reserve': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'USDC waiting to buy back KEYS.',
+        sonra: 'Design, not in the game yet: USDC waiting to buy back KEYS.',
+      },
+      prototip: {
+        once: 'In-game figure: today’s unspent budget plus today’s revenue so far (H2O sales, referral and platform fees only).',
+        sonra: 'Not in this game yet: no reserve wallet exists, so no figure is shown.',
+      },
+    },
+  },
+
+  'transparency.stock': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'The game’s own stock of KEYS for sale.',
+        sonra: 'Design, not in the game yet: The game’s own stock of KEYS for sale.',
+      },
+      prototip: {
+        once: 'In-game figure.',
+        sonra: 'Not in this game yet: no figure is shown.',
+      },
+    },
+  },
+
+  'transparency.treasuries': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'The programs that hold the reward supply.',
+        sonra: 'Design, not in the game yet: The programs that hold the reward supply.',
+      },
+      prototip: {
+        once: 'In-game figures: 1,875 KEYS a day since an in-game launch.',
+        sonra: 'Not in this game yet: the treasury programs don’t exist, so no figure is shown.',
+      },
+    },
+  },
+
+  'transparency.referral': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'What the game earns when players trade KEYS and H2O inside it.',
+        sonra: 'Design, not in the game yet: What the game earns when players trade KEYS and H2O inside it.',
+      },
+      prototip: {
+        once: 'In-game figure.',
+        sonra: 'Not in this game yet: no figure is shown.',
+      },
+    },
+  },
+
+  'transparency.locked': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'KEYS that players locked to vote.',
+        sonra: 'Design, not in the game yet: KEYS that players locked to vote.',
+      },
+      prototip: {
+        once: 'In-game figure.',
+        sonra: 'Not in this game yet: no figure is shown.',
+      },
+    },
+  },
+
+  'transparency.emission': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'How many KEYS go out, and what buying them back costs.',
+        sonra: 'Design, not in the game yet: How many KEYS go out, and what buying them back costs.',
+      },
+    },
+  },
+
+  'transparency.addresses': {
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    alanlar: {
+      nedir: {
+        once: 'Every figure on this page points to the account it is read from.',
+        sonra: 'Design, not in the game yet: Every figure on this page points to the account it is read from.',
+      },
+      prototip: {
+        once: 'In-game addresses that do not exist on chain.',
+        sonra: 'Not in this game yet: no address is shown.',
+      },
+    },
+  },
+
+  'transparency.history': {
+    kod: 'sk-seffaflik (SEFFAFLIK_GUN_SAYISI 30, rollup 00:10 UTC yalnız kapanmış günü yazar, ilk SK kaydından önce satır yok, sessiz gün rows 0, gün ucu tür başına iz + imza) · §9 D9',
+    alanlar: {
+      zincir: {
+        once: 'on-chain',
+        sonra: 'off-chain',
+      },
+      nedir: {
+        once: 'Each bar is one day’s buyback budget against the 1,875 USDC it needed.',
+        sonra: 'Each bar is one closed day of the game’s ledger. Design, not in the game yet: each bar as one day’s buyback budget against the 1,875 USDC it needed.',
+      },
+      nasil: {
+        once: [
+          'A day’s budget is the previous day’s revenue.',
+          'Dashed line: the need, equal to the KEYS distributed that day.',
+          'Ember bars: weak days, when the budget fell short and the difference stayed in circulation.',
+          'Tap a bar for its breakdown.',
+        ],
+        sonra: [
+          'A day runs from 00:00 to 00:00 UTC and is written once it closes; the day in progress is shown apart and marked as still filling in.',
+          'Design, not in the game yet: a dashed line for the need, equal to the KEYS distributed that day.',
+          'A day with no activity shows zero; days before the game’s first ledger entry have no bar. Design, not in the game yet: ember bars for weak buyback days.',
+          'Tap a bar for its breakdown: each kind of ledger entry with its row count, and the day’s signature.',
+        ],
+      },
+      prototip: {
+        once: 'Seeded in-game days.',
+        sonra: 'Real days from the game server’s ledger, 30 at most.',
+      },
+    },
+  },
+
   'terminal.costs': {
     kod: 'sk.config.ts (SK_UCRET_BPS = 10, MARKETS: impact · slippage · borrow) · perps.rules.ts closePosition (likidasyonda payout 0, costs.close görünür; KARAR 3 dipnotu, LKQGRXRH)',
     alanlar: {

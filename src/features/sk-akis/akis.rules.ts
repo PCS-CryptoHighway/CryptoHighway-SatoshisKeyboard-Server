@@ -34,11 +34,10 @@
  *     bugün hepsi eşiğin altında → dürüst boş hâl. Gerçek dağılım birikince
  *     eşik veriyle yeniden ölçülür (AI S2-c "ölç, sonra ayarla").
  *
- * ⚠ SAF: `prisma`/`express`/saat yok.
+ * ⚠ SAF: veritabanı, HTTP ve saat yok; paket ithali yok (`sk_saf_kural_guard`).
  */
-import { createHash } from 'crypto'
-
 import { BASLANGIC_PAKETI_DOLAR } from '../sk-cekirdek/para.rules'
+import { sha256Hex } from '../sk-cekirdek/sha256.rules'
 import { FUN_KALDIRACI } from '../sk-terminal/terminal.rules'
 
 /** Kaynak izi kodu — ⓘ ve DTO bu kodu taşır. */
@@ -84,5 +83,5 @@ export function boyutBandi(sizeUsd: number): BoyutBandi | null {
 
 /** Pozisyon kimliğinin tek yönlü özeti — geri çözülmez, kararlıdır. */
 export function anonimKimlik(positionId: string): string {
-  return createHash('sha256').update(`sk-akis/v1|${positionId}`).digest('hex').slice(0, 16)
+  return sha256Hex(`sk-akis/v1|${positionId}`).slice(0, 16)
 }

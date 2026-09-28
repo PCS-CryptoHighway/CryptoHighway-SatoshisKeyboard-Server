@@ -4,15 +4,15 @@
  "durum": "onayli",
  "sayfalar": {
   "perps.flow": {
-   "baslik": "Jupiter Perps akışı",
-   "nedir": "Jupiter Perps'te açılan büyük pozisyonlar ve likidasyonlar, grafiğin yanında canlı.",
+   "baslik": "Perps akışı",
+   "nedir": "Bu oyunun oyuncularının açtığı büyük pozisyonlar ve likidasyonlar, grafiğin yanında. Tasarım, henüz oyunda değil: aynı akışın Jupiter Perps’ten okunması.",
    "nasil": [
-    "SOL, ETH ve BTC'de $100.000 ve üzeri açılışlar; yön, 250x'e kadar kaldıraç ve büyüklükle birlikte.",
+    "BTC, ETH, SOL ve JUP’ta $1.000 ve üzeri pozisyonlar: yeni bir oyuncunun bugün açabileceği en büyük pozisyonun onda biri (1x’te $10.000’lık başlangıç paketi). Her satır pazar, yön, kaldıraç ve bir büyüklük aralığı gösterir; asla bir ad ya da hesap göstermez.",
     "Fiyat likidasyon fiyatını geçince pozisyon likide edilir: long için giriş × (1 − (1 ÷ kaldıraç − %0,2)), short için giriş × (1 + (1 ÷ kaldıraç − %0,2)).",
-    "Başlık, son 10 dakikada her iki tarafta likide edilen büyüklüğü toplar.",
-    "Akışı herkes aynı görür; bu yüzden bir bilgidir, bir üstünlük değil."
+    "Başlık, son 10 dakikada her iki tarafta likide edilen her pozisyonun büyüklüğünü toplar, büyük ya da küçük.",
+    "Akışı herkes aynı görür; bu yüzden bir bilgidir, bir üstünlük değil. Büyük bir likidasyon dünya sohbetinde de sistem satırı olarak görünür."
    ],
-   "prototip": "OYUN İÇİ VERİ: pozisyonlar ve cüzdan adresleri üretilir; canlı Binance fiyatlarına karşı likide olurlar.",
+   "prototip": "Yalnız gerçek oyuncuların pozisyonları, oyun sunucusundan; hiçbir şey üretilmez ve cüzdan adresi gösterilmez. Kimse büyük pozisyon tutmuyorsa panel bunu söyler ve rakam göstermez.",
    "dengeler": [
     "Sürekli zincir okuması her gün para götürür.",
     "Bir likidasyon akışı, oyuncuları hareketin peşinden koşmaya kışkırtabilir."

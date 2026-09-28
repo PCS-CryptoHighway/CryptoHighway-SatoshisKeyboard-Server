@@ -24,7 +24,7 @@ import { imzaAnahtari } from '../sk-terminal/terminal.imza';
 import {
   GUN_MS,
   KEYS_BASIM_TURU,
-  SATIRLAR,
+  SATIR_ADLARI,
   SEFFAFLIK_GUN_SAYISI,
   SEFFAFLIK_IMZA_SURUMU,
   SEFFAFLIK_ONEKI,
@@ -34,6 +34,8 @@ import {
   gunKanonu,
   gunuKur,
   havuzOdemeYuzdesi,
+  mikro,
+  mikrodanDize,
   type GunToplami,
   type SatirAdi,
   type TurHaritasi,
@@ -74,7 +76,7 @@ async function turHaritasi(bas: Date, son: Date): Promise<TurHaritasi> {
 }
 
 /** Günün kapanan SK pozisyonlarının maliyetleri (kapanış mutasyonunun `refId`'si). */
-async function yananP1x(bas: Date, son: Date): Promise<Prisma.Decimal> {
+async function yananP1x(bas: Date, son: Date): Promise<bigint> {
   const r = await prisma.$queryRaw<{ burned: Prisma.Decimal | null }[]>`
     SELECT SUM(COALESCE(am."costOpenP1x", 0) + COALESCE(am."costImpactP1x", 0) + COALESCE(am."costSlipEntryP1x", 0)
              + COALESCE(am."costBorrowP1x", 0) + COALESCE(am."costCloseP1x", 0) + COALESCE(am."costSlipExitP1x", 0)) AS "burned"
@@ -82,7 +84,7 @@ async function yananP1x(bas: Date, son: Date): Promise<Prisma.Decimal> {
     JOIN "ActiveMission" am ON am."id" = em."refId"
     WHERE em."kind" = 'SK_POSITION_CLOSE' AND em."idempotencyKey" LIKE ${ONEK}
       AND (em."createdAt" AT TIME ZONE 'UTC') >= ${bas} AND (em."createdAt" AT TIME ZONE 'UTC') < ${son}`;
-  return new Prisma.Decimal(r[0]?.burned ?? 0);
+  return mikro(new Prisma.Decimal(r[0]?.burned ?? 0).toFixed(6));
 }
 
 let keysSutunuVar: boolean | undefined;
@@ -168,15 +170,15 @@ export async function rollup(now: Date = new Date()): Promise<{ yazilan: string[
 }
 
 function satirVerisi(g: GunToplami, imza: GunImzasi | null): Prisma.SkTreasuryDailyCreateInput {
-  const satirlar = {} as Record<SatirAdi, Prisma.Decimal>;
-  for (const a of Object.keys(SATIRLAR) as SatirAdi[]) satirlar[a] = g[a];
+  const satirlar = {} as Record<SatirAdi, string>;
+  for (const a of SATIR_ADLARI) satirlar[a] = mikrodanDize(g[a]);
   return {
     day: g.day,
     rows: g.rows,
-    netP1x: g.netP1x,
-    burnedP1x: g.burnedP1x,
+    netP1x: mikrodanDize(g.netP1x),
+    burnedP1x: mikrodanDize(g.burnedP1x),
     keysMintedUnits: g.keysMintedUnits,
-    h2oPaid: g.h2oPaid,
+    h2oPaid: mikrodanDize(g.h2oPaid),
     goldPaid: g.goldPaid,
     byKind: g.byKind as unknown as Prisma.InputJsonValue,
     signature: imza?.signature ?? null,
@@ -190,15 +192,16 @@ type Satir = Awaited<ReturnType<typeof prisma.skTreasuryDaily.findFirstOrThrow>>
 
 /** Tablo satırı → saf gün toplamı (imza doğrulaması aynı kanonu kurar). */
 export function satirdanGun(r: Satir): GunToplami {
-  const satirlar = {} as Record<SatirAdi, Prisma.Decimal>;
-  for (const a of Object.keys(SATIRLAR) as SatirAdi[]) satirlar[a] = new Prisma.Decimal(r[a]);
+  const m = (x: Prisma.Decimal) => mikro(new Prisma.Decimal(x).toFixed(6));
+  const satirlar = {} as Record<SatirAdi, bigint>;
+  for (const a of SATIR_ADLARI) satirlar[a] = m(r[a]);
   return {
     day: r.day,
     rows: r.rows,
-    netP1x: new Prisma.Decimal(r.netP1x),
-    burnedP1x: new Prisma.Decimal(r.burnedP1x),
+    netP1x: m(r.netP1x),
+    burnedP1x: m(r.burnedP1x),
     keysMintedUnits: r.keysMintedUnits,
-    h2oPaid: new Prisma.Decimal(r.h2oPaid),
+    h2oPaid: m(r.h2oPaid),
     goldPaid: r.goldPaid,
     byKind: r.byKind as unknown as TurHaritasi,
     ...satirlar,
@@ -209,7 +212,7 @@ export function satirdanGun(r: Satir): GunToplami {
 export function gunDto(g: GunToplami, imza: GunImzasi | null, partial: boolean) {
   const trace = Object.keys(g.byKind)
     .sort()
-    .map((kind) => ({ kind, rows: g.byKind[kind].rows, usd: dolar(g.byKind[kind].p1x), gold: g.byKind[kind].gold, h2o: new Prisma.Decimal(g.byKind[kind].h2o).toNumber() }));
+    .map((kind) => ({ kind, rows: g.byKind[kind].rows, usd: dolar(mikro(g.byKind[kind].p1x)), gold: g.byKind[kind].gold, h2o: Number(g.byKind[kind].h2o) }));
   return {
     day: gunAdi(g.day),
     partial,
@@ -228,7 +231,7 @@ export function gunDto(g: GunToplami, imza: GunImzasi | null, partial: boolean) 
     launch: { feesUsd: dolar(g.launchFeesP1x) },
     /** KEYS (1 KEYS = 1e8 birim); null = ölçülmedi (defter sütunu bu yapıda yok). */
     keysMinted: g.keysMintedUnits === null ? null : Number(g.keysMintedUnits) / 1e8,
-    h2oPaid: g.h2oPaid.toNumber(),
+    h2oPaid: Number(mikrodanDize(g.h2oPaid)),
     goldPaid: g.goldPaid,
     trace,
     signature: imza?.signature ?? null,

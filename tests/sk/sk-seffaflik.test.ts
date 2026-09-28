@@ -27,7 +27,7 @@ import { applyMutation } from '../../src/features/memoryCore/economy.service';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_TRANSPARENCY_BAYRAGI } from '../../src/features/sk-seffaflik/seffaflik.route';
-import { GUN_MS, SATIRLAR, gunBasi, gunAdi, type SatirAdi } from '../../src/features/sk-seffaflik/seffaflik.rules';
+import { GUN_MS, SATIRLAR, dolar, gunBasi, gunAdi, havuzOdemeYuzdesi, mikro, mikrodanDize, type SatirAdi } from '../../src/features/sk-seffaflik/seffaflik.rules';
 import { gunImzasiDogrula, gunuTopla, rollup, satirdanGun } from '../../src/features/sk-seffaflik/seffaflik.service';
 import { imzaAnahtari, imzaAnahtariniKur } from '../../src/features/sk-terminal/terminal.imza';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
@@ -40,6 +40,8 @@ const DTO = {
   arcade: ['stakedUsd', 'paidUsd', 'refundedUsd', 'paidPct'],
   iz: ['kind', 'rows', 'usd', 'gold', 'h2o'],
 } as const;
+/** Mikro-P1X → P1X sayısı (fikstür karşılaştırması). */
+const P = (b: bigint) => Number(mikrodanDize(b));
 const anahtarlar = (o: object) => Object.keys(o).sort();
 const kume = (a: readonly string[]) => [...a].sort();
 
@@ -168,23 +170,23 @@ describe('T2 · toplam = mutasyon toplamı', () => {
     const hepsi = await olc(DUN);
     expect(g.rows).toBe(hepsi.rows);
     expect(g.rows).toBe(14); // 15 fikstür satırından SK dışı 1 düşer
-    expect(g.netP1x.equals(hepsi.p1x)).toBe(true);
+    expect(mikrodanDize(g.netP1x)).toBe(hepsi.p1x.toFixed(6));
     for (const [ad, { kinds, isaret }] of Object.entries(SATIRLAR) as [SatirAdi, (typeof SATIRLAR)[SatirAdi]][]) {
       const o = await olc(DUN, kinds);
-      expect({ ad, deger: g[ad].toFixed(6) }).toEqual({ ad, deger: o.p1x.times(isaret).toFixed(6) });
+      expect({ ad, deger: mikrodanDize(g[ad]) }).toEqual({ ad, deger: o.p1x.times(Number(isaret)).toFixed(6) });
     }
-    expect(g.mintedP1x.toNumber()).toBe(1_000_000);
-    expect(g.arcadeStakedP1x.toNumber()).toBe(275_000);
-    expect(g.arcadePaidP1x.toNumber()).toBe(200_000);
-    expect(g.arcadeRefundedP1x.toNumber()).toBe(25_000);
-    expect(g.positionMarginP1x.toNumber()).toBe(200_000);
-    expect(g.positionPaidP1x.toNumber()).toBe(209_539.5);
-    expect(g.eventStakedP1x.toNumber()).toBe(30_000);
-    expect(g.eventPaidP1x.toNumber()).toBe(45_000);
-    expect(g.launchFeesP1x.toNumber()).toBe(10_000);
+    expect(P(g.mintedP1x)).toBe(1_000_000);
+    expect(P(g.arcadeStakedP1x)).toBe(275_000);
+    expect(P(g.arcadePaidP1x)).toBe(200_000);
+    expect(P(g.arcadeRefundedP1x)).toBe(25_000);
+    expect(P(g.positionMarginP1x)).toBe(200_000);
+    expect(P(g.positionPaidP1x)).toBe(209_539.5);
+    expect(P(g.eventStakedP1x)).toBe(30_000);
+    expect(P(g.eventPaidP1x)).toBe(45_000);
+    expect(P(g.launchFeesP1x)).toBe(10_000);
     // İz: tür başına satırların toplamı = gün toplamı.
-    const izToplami = Object.values(g.byKind).reduce((n, i) => n.plus(i.p1x), new Prisma.Decimal(0));
-    expect(izToplami.equals(g.netP1x)).toBe(true);
+    const izToplami = Object.values(g.byKind).reduce((n, i) => n + mikro(i.p1x), 0n);
+    expect(izToplami).toBe(g.netP1x);
     expect(Object.values(g.byKind).reduce((n, i) => n + i.rows, 0)).toBe(g.rows);
     expect(g.byKind.GENERIC_REWARD).toBeUndefined();
   });
@@ -194,20 +196,30 @@ describe('T2 · toplam = mutasyon toplamı', () => {
     const p = await prisma.activeMission.findUniqueOrThrow({ where: { id: pozisyonId } });
     const maliyet = ['costOpenP1x', 'costImpactP1x', 'costSlipEntryP1x', 'costBorrowP1x', 'costCloseP1x', 'costSlipExitP1x']
       .reduce((n, k) => n.plus((p as any)[k] ?? 0), new Prisma.Decimal(0));
-    expect(g.burnedP1x.equals(maliyet)).toBe(true);
-    expect(g.burnedP1x.toNumber()).toBe(460.5);
+    expect(mikrodanDize(g.burnedP1x)).toBe(maliyet.toFixed(6));
+    expect(P(g.burnedP1x)).toBe(460.5);
     expect(g.goldPaid).toBe(6); // arcade iadesi 1 + ilk strike 5; SK dışı 9 sayılmaz
-    expect(g.h2oPaid.toNumber()).toBe(250);
+    expect(P(g.h2oPaid)).toBe(250);
     expect(g.keysMintedUnits).toBeNull();
   });
 
   it('komşu gün ayrı: önceki günde yalnız bir paket, bugün yalnız canlı', async () => {
     const o = await gunuTopla(ONCEKI);
     expect(o.rows).toBe(1);
-    expect(o.mintedP1x.toNumber()).toBe(1_000_000);
+    expect(P(o.mintedP1x)).toBe(1_000_000);
     const b = await gunuTopla(BUGUN);
     expect(b.rows).toBe(1);
-    expect(b.arcadeStakedP1x.toNumber()).toBe(10_000);
+    expect(P(b.arcadeStakedP1x)).toBe(10_000);
+  });
+  it('saf tutar kuralları: mikro ↔ dize kayıpsız; dolar ve yüzde yarım yukarı; 0/0 yok', () => {
+    for (const x of ['0.000000', '1.000001', '-209539.500000', '123456789012.345678']) expect(mikrodanDize(mikro(x))).toBe(x);
+    expect(mikro('-5')).toBe(-5_000_000n);
+    expect(() => mikro('1.1234567')).toThrow();
+    expect(dolar(mikro('460.5'))).toBe(4.61); // 460,5 cent → 4,61 $
+    expect(dolar(mikro('460.49'))).toBe(4.6);
+    expect(dolar(mikro('-250.5'))).toBe(-2.51);
+    expect(havuzOdemeYuzdesi(mikro('275000'), mikro('200000'), mikro('25000'))).toBe(81.82);
+    expect(havuzOdemeYuzdesi(0n, 0n, 0n)).toBeNull();
   });
 });
 
@@ -249,7 +261,7 @@ describe('T4 · imza + DTO', () => {
     expect(r.signatureKeyId).toBe(imzaAnahtari()!.keyId);
     const g = satirdanGun(r);
     expect(gunImzasiDogrula(g, r.signature!, acik)).toBe(true);
-    expect(gunImzasiDogrula({ ...g, netP1x: g.netP1x.plus(1) }, r.signature!, acik)).toBe(false);
+    expect(gunImzasiDogrula({ ...g, netP1x: g.netP1x + 1n }, r.signature!, acik)).toBe(false);
     expect(gunImzasiDogrula({ ...g, byKind: { ...g.byKind, SK_STARTER_PACK: { ...g.byKind.SK_STARTER_PACK, rows: 2 } } }, r.signature!, acik)).toBe(false);
 
     imzaAnahtariniKur(null);

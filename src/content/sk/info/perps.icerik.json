@@ -3,16 +3,16 @@
  "dil": "en",
  "sayfalar": {
   "perps.flow": {
-   "baslik": "Jupiter Perps flow",
+   "baslik": "Perps flow",
    "zincir": "on-chain",
-   "nedir": "Big positions opening and liquidations on Jupiter Perps, live beside the chart.",
+   "nedir": "Big positions opening and liquidations among this game’s players, beside the chart. Design, not in the game yet: the same flow read from Jupiter Perps.",
    "nasil": [
-    "Opens of $100,000 and more on SOL, ETH and BTC, with side, leverage up to 250x and size.",
+    "Positions of $1,000 or more on BTC, ETH, SOL and JUP: a tenth of the biggest position a new player can open today (the $10,000 starter pack at 1x). Each row shows market, side, leverage and a size band, never a name or an account.",
     "A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.",
-    "The header adds up the size liquidated on each side over the last 10 minutes.",
-    "Everyone sees the same flow, so it is information, not an edge."
+    "The header adds up the size of every position liquidated on each side over the last 10 minutes, big or small.",
+    "Everyone sees the same flow, so it is information, not an edge. A big liquidation also appears in world chat as a system line."
    ],
-   "prototip": "IN-GAME DATA: positions and wallet addresses are generated; they liquidate against live Binance prices.",
+   "prototip": "Only real players’ positions, from the game server; nothing is generated and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.",
    "urun": "On-chain: read from the Jupiter Perps position accounts, because the Perps API is still being built. Reading them continuously has a running cost.",
    "urunKarari": true,
    "kararRef": "Design doc · Artifact, screen (real Jupiter Perps flow)",
