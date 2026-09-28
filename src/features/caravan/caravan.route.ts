@@ -2,6 +2,7 @@ import { Router } from 'express';
 import itemRouter from './item/caravan.item.route';
 import topUpRouter from './topup/caravan.topup.route';
 import { adRewardStatusHandler } from './ad-reward/caravan.ad-reward.controller';
+import officialRouter from './official/caravan-official.route';
 
 const router = Router();
 
@@ -15,6 +16,9 @@ const router = Router();
  */
 router.use('/items', itemRouter);
 router.use('/topups', topUpRouter);
+// CARAVAN · OFFICIAL — sistemin resmi mağazası (h.50): sabit Gold fiyatı,
+// eşleşme motoruna girmez. `caravan_trader` + saatlik stok işi söküldü.
+router.use('/official', officialRouter);
 
 /**
  * GET /caravan/ad-reward/status — reklam rayının kart sözleşmesi (BLOKER-3).

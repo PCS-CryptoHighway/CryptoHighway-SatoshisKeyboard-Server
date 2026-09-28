@@ -101,7 +101,13 @@ export type EconomyMutationKind =
    * `sk-pos-close:<id>`; manuel kapanış ile gözcü yarışırsa BİR KEZ öder.
    */
   | 'SK_POSITION_OPEN'
-  | 'SK_POSITION_CLOSE';
+  | 'SK_POSITION_CLOSE'
+  /**
+   * CARAVAN · OFFICIAL (h.50) — resmi mağazadan Gold'la alım. Gold düşümü
+   * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +
+   * tekrar korumasıdır (`caravan-official:<uid>:<clientKey>`), `deltaGold: 0`.
+   */
+  | 'CARAVAN_OFFICIAL_PURCHASE';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

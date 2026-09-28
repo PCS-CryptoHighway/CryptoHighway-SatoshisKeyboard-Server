@@ -192,7 +192,7 @@ describe('SET MERDİVENİ NÖBETİ', () => {
         OLU_KANAL.kanit.dosya,
         OLU_KANAL.kanit.onekModulu,
         ...ODEME_KANALI.kanit.tohumlar,
-        ODEME_KANALI.kanit.yenidenStok,
+        ODEME_KANALI.kanit.satis,
         RENK_KURALI.kanitKaynagi.sunucuDosya,
       ]) {
         expect(`${d}:${fs.existsSync(path.join(KOK, d))}`).toBe(`${d}:true`);

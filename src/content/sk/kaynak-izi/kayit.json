@@ -38,10 +38,10 @@
   "anahtar_cakismasi": 0
  },
  "sayim": {
-  "UYUSMUYOR": 26,
+  "UYUSMUYOR": 25,
   "DOGRULANDI": 55,
   "DOGRULANAMADI": 53,
-  "READER_KARARI": 18
+  "READER_KARARI": 19
  },
  "kayitlar": [
   {
@@ -2186,8 +2186,8 @@
    "anahtar": "vendor-hazine-derinligi",
    "kategori": "ekonomi_oyun",
    "tur": "OYUN_KURALI",
-   "durum": "UYUSMUYOR",
-   "olgu": "Vendor (Hazine) emir defterine sistem derinliği [[3,1.0],[4,1.06],[5,1.15]] ve sabit gold fiyatları veriyor",
+   "durum": "READER_KARARI",
+   "olgu": "Sistem eşyaları sabit Gold fiyatıyla ayrı resmi mağazada (CARAVAN · OFFICIAL) satılır; emir defterine sistem derinliği verilmez",
    "gercek_deger": "Sistemin sattığı 24 eşya Item Terminal'den çıkar, ayrı 'CARAVAN · OFFICIAL' mağazasında sabit fiyatla satılır, eşleşme motoruna girmez; caravan_trader botu ve saatlik stok işi sökülür",
    "kaynak": {
     "ad": "Reader KARARI",
@@ -2196,35 +2196,29 @@
     "canli_olcum": null,
     "karar_satiri": "humming-yawning-moon.md:62 h.50 KARAR"
    },
-   "kanit": "h.50 sistemin emir defterine likidite vermesini kaldırıyor; vendor-liquidity.config.ts hâlâ defter derinliği tanımlıyor. Uygulama M1-E/M3'e bırakılmış, yani bilinen birikmiş iş. Gold fiyatlarının kendisi karar değil.",
+   "kanit": "h.50 uygulandı (M1-E E-S, 2026-09-28): caravan_trader emirleri, DEPTH merdiveni ve saatlik stok işi (vendor-restock.job.ts) söküldü; satış caravan-official.service.ts (eşleşme motoruna girmez). Gold fiyatlarının kendisi karar değil (GOLD_PRICES + DOKTRIN_FIYATLARI).",
    "kullanim": [
     {
      "no": 340,
-     "kalem": "Vendor (Hazine) defter derinliği ve gold fiyatları",
-     "deger": "DEPTH [[3,1.0],[4,1.06],[5,1.15]]; GOLD_PRICES örn. FIRE_MASTER 35, OMEGATSU_MASTER 90, KEYBOARD 30",
-     "dosya": "Server/src/features/marketplace/vendor/vendor-liquidity.config.ts",
-     "satir": 75,
-     "oyuncu_gordugu_yer": "CH item pazarı 'caravan_trader' satış ilanları",
+     "kalem": "CARAVAN · OFFICIAL sabit Gold fiyatları",
+     "deger": "GOLD_PRICES örn. FIRE_MASTER 35, OMEGATSU_MASTER 90, KEYBOARD 30; DOKTRIN_FIYATLARI 25.000–120.000; defter derinliği yok",
+     "dosya": "Server/src/features/caravan/official/caravan-official.katalog.ts",
+     "satir": 1,
+     "oyuncu_gordugu_yer": "CARAVAN · OFFICIAL mağaza satırları (GET /caravan/official)",
      "not": null
     }
    ],
    "balon": {
     "kisa": {
-     "en": "The Treasury vendor sells items at fixed gold prices and adds its own depth to the order book.",
-     "tr": "Hazine satıcısı eşyaları sabit gold fiyatıyla satar ve emir defterine kendi derinliğini ekler."
+     "en": "CARAVAN · OFFICIAL sells system items at fixed Gold prices; it places no orders in the player order book.",
+     "tr": "CARAVAN · OFFICIAL sistem eşyalarını sabit Gold fiyatıyla satar; oyuncuların emir defterine emir koymaz."
     },
     "kaynak": {
      "en": "Game rule",
      "tr": "Oyun kuralı"
     },
-    "oyunda": {
-     "en": "In game: vendor adds book depth",
-     "tr": "Oyunda: satıcı deftere derinlik ekler"
-    },
-    "gercekte": {
-     "en": "Game rule: separate shop, no book depth",
-     "tr": "Oyun kuralı: ayrı mağaza, deftere derinlik yok"
-    }
+    "oyunda": null,
+    "gercekte": null
    }
   },
   {
