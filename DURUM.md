@@ -1,5 +1,18 @@
 # DURUM — Server
 
+## 2026-09-28 · M3-S4-B events parimutuel (dal `sk-m3-events`, worktree `../Server-m3-events`, taban `origin/sk` @ `13a91769`; `sk`ye BİRLEŞMEDİ)
+
+Kaynak: `M3-MIMARI-NOTU.md` §3 (S4-B) · §4.1 sk-etkinlik · §5.3 · §7 · §8 · §9 D3; çip "S4-B · Local" (Reader tıkı = "ilerle"). Ortam: kendi `node_modules` (APFS klon; paylaşılan `../Server/node_modules`e prisma üretilmez) · test DB `cryptohighway_sk_m3_events_test` (`createdb -T cryptohighway_sk_test`; göç `psql -f` ile, `test:prepare*` yok) · canlı kopya `cryptohighway_sk_m3_events` (henüz göç uygulanmadı) · Redis db 6 (boş ölçüldü) · env dosyası kopyalanmadı (izin kuralı), `dotenv -e ../Server/.env.test` önde ortamla.
+
+| # | Alt adım | Durum |
+|---|---|---|
+| B1 | Şema `// M3-S4-B` bloğu (`SkEventMarket`, `SkEventPosition`, enum `SkEventDurumu`) + göç `20261004120000_sk_m3_events` + `0_baseline` aynası; `User` modeline tek ilişki satırı | ✅ göç test DB'de 2× (ikincisi "already exists, skipping") · `migrate status` up to date · `migrate diff` DB→şema S4-B nesnesi 0 · `prisma validate` ✓ |
+| B2 | `sk-etkinlik` saf kural (`etkinlik.rules.ts`) + servis + uçlar + bayrak `SK_EVENTS_ENABLED` | ⏳ |
+| B3 | worker `sk-etkinlik.worker.ts` (10 s) + günlük piyasa cron + `run-worker.ts`/`scheduler.ts` +1 | ⏳ |
+| B4 | `tests/sk/sk-etkinlik.test.ts` E1–E8 + mutasyon ≥ 8/8 + K4 (`demoMarkets`/`demoYesCents`/`lineYesCents` servise girmez) | ⏳ |
+| B5 | ⓘ `events.page` bugüne (EN+TR), `events.contract` "Design, not in the game yet" kalır | ⏳ |
+| B6 | tsc · pre-push · ad taraması · push · orkestraya rapor | ⏳ |
+
 ## 2026-09-28 · ⓘ doğruluk + TR onayı + dil anahtarı (dal `sk-tr-bilgi`, worktree `../Server-trbilgi`, taban `sk` @ `17ffde24`; **`sk`ye BİRLEŞTİ** — Reader "olur, birleştir", fast-forward, `origin/sk`ye itildi; ana `Server/` klasörü güncellenmedi: yerel `sk` ve canlı sunucu `git pull`/yeniden başlatmayla alır)
 Plan §0.6 ⏸ M1-B4 · 1 (orkestra 09-25 KARAR 13: Reader'dan çıktı). Kural KARAR 16 · AI Automation S9 (`../icerik/ders-kararlari/ai-automation.md` › S9: L084 "kurulmamış şey kurulmuş gibi gösterilmez" · L244 "henüz çalışmıyor" işareti · L086 "kapsam ve sınırlar yazılır" · L287 "maliyet en başta").
 - **(a) ⓘ doğruluk — EN+TR birlikte.** Önce ULAŞILAN sayfa kümesi ölçüldü (iOS `sk` @ `589d92b8`): `SKBilgiDugmesi(kimlik:)`/`bilgiKimligi:` ile **18 doğrudan** + KAYNAK İZİ balonunun aynı iz kodlu sayfaları (`SKKaynakIziSayfalari`) ile **17 zincir** = 35 aynalı sayfa (6'sı `terminal.*` → terminal oturumunun, dokunulmadı).

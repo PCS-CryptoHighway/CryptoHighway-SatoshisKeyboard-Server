@@ -213,6 +213,7 @@ model User {
   skOnboarding           SkOnboarding?
   skStrikes              SkStrike[]
   skArcadeEntries        SkArcadeEntry[]
+  skEventPositions       SkEventPosition[] // M3-S4-B
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -4514,5 +4515,98 @@ model SkArcadeEntry {
   user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([roundId, userId])
+  @@index([userId, createdAt])
+}
+
+// ═══ M3-S4-B · Events parimutuel (2026-09-28) ═══════════════════════════════
+// `M3-MIMARI-NOTU.md` §3 (S4-B) · §5.3 · §9 D3. Prototipin `normCdf` fiyatlı
+// YES/NO hisseleri (kurgusal piyasa yapıcı) YOK: her piyasa gerçek stake'lerin
+// havuzudur, çözümde kazanan taraf havuzu arcade `settle()` kuralıyla bölüşür.
+
+/// Bir olay piyasasının yaşam döngüsü: `OPEN` (giriş açık) → `lockAt` anında
+/// `LOCKED` (havuz dondu, giriş yok) → `resolvesAt` anında `RESOLVED` (çözüm
+/// fiyatı ölçüldü, bölüşüm yazıldı). Çözüm anında canlı fiyat
+/// ÖLÇÜLEMEDİYSE `VOID`: sonuç uydurulmaz, her stake iade edilir.
+enum SkEventDurumu {
+  OPEN
+  LOCKED
+  RESOLVED
+  VOID
+}
+
+/// Olay piyasası (M3 yalnız `crypto-line`): "BTC `resolvesAt`ta `line`ın
+/// üstünde mi?". Satırı günlük cron kurar (`createdBy: system`); çizgi
+/// listeleme anındaki CANLI Binance fiyatından kuralla türer
+/// (`etkinlik.rules.ts` › `cizgi`), fiyat yoksa piyasa KURULMAZ. Spor/ekonomi
+/// olayları gerçek çözüm kaynağı bağlanmadan bu tabloya girmez.
+model SkEventMarket {
+  /// `crypto-line-<SYMBOL>-<resolvesAt ms>` — `etkinlik.rules.ts` › `piyasaKimligi`.
+  id           String        @id
+  /// M3'te yalnız `crypto-line`.
+  kind         String
+  /// `BTC` · `ETH` · `SOL` (canlı akış `market:ticks:<SYMBOL>:1s`).
+  symbol       String
+  /// Binance çifti (`BTCUSDT`) — çözüm kaynağının adı.
+  pair         String
+  /// Çizgi: YES = `resolvesAt` fiyatı çizginin ÜSTÜNDE.
+  line         Float
+  /// Çizginin türediği canlı fiyat ve ölçüldüğü an (kaynak izi).
+  listPrice    Float
+  listPriceAt  DateTime
+  openAt       DateTime
+  lockAt       DateTime
+  resolvesAt   DateTime
+  status       SkEventDurumu @default(OPEN)
+  /// `resolvesAt` ANININ canlı fiyatı (geç işlense bile) ve ölçüm anı.
+  resolvePrice   Float?
+  resolvePriceAt DateTime?
+  /// `yes` · `no` · `refund` (fiyat tam çizgide ya da kazanan tarafta stake yok).
+  outcome      String?
+  /// Havuzlar P1X (100 P1X = 1 $, h.34): açıkken gerçek stake toplamı,
+  /// kilitte DONAR.
+  poolYes      Int           @default(0)
+  poolNo       Int           @default(0)
+  /// Kaynak izi: kuran (`system`) ve dayandığı kayıt kodları.
+  createdBy    String        @default("system")
+  sourceCodes  String[]
+  lockedAt     DateTime?
+  resolvedAt   DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+
+  positions SkEventPosition[]
+
+  @@index([status, resolvesAt])
+  @@index([status, lockAt])
+  @@index([resolvedAt])
+}
+
+/// Bir oyuncunun bir piyasadaki bir tarafı. Her alım stake'i ekonomi
+/// geçidinden düşer (`sk-event-buy:<buyId>`) ve aynı taraf satırına eklenir;
+/// çözümde ödeme `sk-event-payout:<id>`, VOID/iade `sk-event-refund:<id>`.
+model SkEventPosition {
+  id        String    @id @default(cuid())
+  marketId  String
+  userId    String
+  /// `yes` · `no`
+  side      String
+  /// P1X; aynı tarafa her alım eklenir.
+  stake     Int
+  buys      Int       @default(1)
+  /// Kilitte son havuzdan: kazanırsa 1 $ ne döner (kendi stake'i dâhil).
+  multiple  Float?
+  /// `win` · `loss` · `refund`
+  outcome   String?
+  /// P1X — havuz tam bölüşülür (artık P1X en büyük kesire, bkz. `bolustur`).
+  payout    Int?
+  profit    Int?
+  settledAt DateTime?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+
+  market SkEventMarket @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([marketId, userId, side])
   @@index([userId, createdAt])
 }
