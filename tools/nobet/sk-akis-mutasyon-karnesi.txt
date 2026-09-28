@@ -1,0 +1,160 @@
+SK PERPS AKIŞI + ŞEFFAFLIK · MUTASYON KARNESİ (M3-S4-D, 2026-09-28)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-akis.test.ts → YEŞİL  (Tests:       10 passed, 10 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-seffaflik.test.ts → YEŞİL  (Tests:       11 passed, 11 total)
+A1 · eşik kapasitenin yüzde biri
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('F1'): EVET
+      ✕ eşik = başlangıç paketi × Fun kaldıracı ÷ 10 = 1.000 $, kaynak izi EPMAMFDP (4 ms)
+      ✕ ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur (38 ms)
+      ✕ bantlar onluk: eşik altı null, 1M ve üstü açık uç (2 ms)
+      ● F1 · kapalı doğar + eşik › eşik = başlangıç paketi × Fun kaldıracı ÷ 10 = 1.000 $, kaynak izi EPMAMFDP
+A2 · bant ≥ yerine >
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('F1'): EVET
+      ✕ ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur (61 ms)
+      ✕ bantlar onluk: eşik altı null, 1M ve üstü açık uç (2 ms)
+      ● F1 · kapalı doğar + eşik › ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur
+      ● F2 · anonim › bantlar onluk: eşik altı null, 1M ve üstü açık uç
+A3 · sorgu gte yerine gt
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('F1'): EVET
+      ✕ ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur (63 ms)
+      ● F1 · kapalı doğar + eşik › ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur
+A4 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('F1'): EVET
+      ✕ SK_FLOW_ENABLED kapalı → üç uç 404 (22 ms)
+      ● F1 · kapalı doğar + eşik › SK_FLOW_ENABLED kapalı → üç uç 404
+A5 · terminal eski eşiği tutar
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('F1'): EVET
+      ✕ ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur (70 ms)
+      ● F1 · kapalı doğar + eşik › ≥: 999,99 $ girmez, 1.000 $ girer — terminalin eski ucu aynı eşiği okur
+A6 · satır kimliği pozisyon kimliği
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('F2'): EVET
+      ✕ satır anahtar kümesi birebir; kimlik alanı yok; id pozisyon kimliği değil; boyut bant (26 ms)
+      ✕ büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar (24 ms)
+      ● F2 · anonim › satır anahtar kümesi birebir; kimlik alanı yok; id pozisyon kimliği değil; boyut bant
+      ● F4 · gözcü likidasyonu → sk:flow + dünya sohbeti › büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar
+A7 · satıra tam boyut
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('F2'): EVET
+      ✕ satır anahtar kümesi birebir; kimlik alanı yok; id pozisyon kimliği değil; boyut bant (35 ms)
+      ● F2 · anonim › satır anahtar kümesi birebir; kimlik alanı yok; id pozisyon kimliği değil; boyut bant
+A8 · Classic/SK ayrımı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('F3'): EVET
+      ✕ Classic CH_13 büyük satır, küçük SK satırı, manuel kapanış akışa girmez; totals yalnız sayı (53 ms)
+      ✕ büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar (21 ms)
+      ● F3 · dürüst boş hâl + kapsam › Classic CH_13 büyük satır, küçük SK satırı, manuel kapanış akışa girmez; totals yalnız sayı
+      ● F4 · gözcü likidasyonu → sk:flow + dünya sohbeti › büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar
+A9 · kapanmış pozisyon akışta kalır
+    ✓ KIRMIZI — Tests:       4 failed, 6 passed, 10 total
+    kendi testi kırıldı mı ('F3'): EVET
+      ✕ satır anahtar kümesi birebir; kimlik alanı yok; id pozisyon kimliği değil; boyut bant (21 ms)
+      ✕ kimse yokken: items boş, liq10m 0, totals 0 — sayı uydurulmaz (7 ms)
+      ✕ Classic CH_13 büyük satır, küçük SK satırı, manuel kapanış akışa girmez; totals yalnız sayı (49 ms)
+      ✕ büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar (20 ms)
+A10 · liq10m yalnız büyük
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('F4'): EVET
+      ✕ küçük likidasyon: kare var (liq10m değişti) ama sohbet yok, listeye girmez; küçük açılış kare atmaz (21 ms)
+      ● F4 · gözcü likidasyonu → sk:flow + dünya sohbeti › küçük likidasyon: kare var (liq10m değişti) ama sohbet yok, listeye girmez; küçük açılış kare atmaz
+A11 · her likidasyon sohbete
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('F4'): EVET
+      ✕ küçük likidasyon: kare var (liq10m değişti) ama sohbet yok, listeye girmez; küçük açılış kare atmaz (15 ms)
+      ● F4 · gözcü likidasyonu → sk:flow + dünya sohbeti › küçük likidasyon: kare var (liq10m değişti) ama sohbet yok, listeye girmez; küçük açılış kare atmaz
+A12 · terminal kancası sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('F4'): EVET
+      ✕ büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar (17 ms)
+      ✕ küçük likidasyon: kare var (liq10m değişti) ama sohbet yok, listeye girmez; küçük açılış kare atmaz (13 ms)
+      ● F4 · gözcü likidasyonu → sk:flow + dünya sohbeti › büyük likidasyon: kare chat=world, liquidations listeler, liq10m sayar
+      ● F4 · gözcü likidasyonu → sk:flow + dünya sohbeti › küçük likidasyon: kare var (liq10m değişti) ama sohbet yok, listeye girmez; küçük açılış kare atmaz
+S1 · kapsam öneki sökülür
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('T2'): EVET
+      ✕ her sütun bağımsız ölçüme eşit; net = Σ; SK dışı ve komşu gün sayılmaz (6 ms)
+      ✕ burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi) (3 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (9 ms)
+      ● T2 · toplam = mutasyon toplamı › her sütun bağımsız ölçüme eşit; net = Σ; SK dışı ve komşu gün sayılmaz
+S2 · saat dilimi düzeltmesi sökülür
+    ✓ KIRMIZI — Tests:       6 failed, 5 passed, 11 total
+    kendi testi kırıldı mı ('T2'): EVET
+      ✕ her sütun bağımsız ölçüme eşit; net = Σ; SK dışı ve komşu gün sayılmaz (5 ms)
+      ✕ burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi) (4 ms)
+      ✕ komşu gün ayrı: önceki günde yalnız bir paket, bugün yalnız canlı (2 ms)
+      ✕ ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz (10 ms)
+S3 · stake işareti ters
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('T2'): EVET
+      ✕ her sütun bağımsız ölçüme eşit; net = Σ; SK dışı ve komşu gün sayılmaz (10 ms)
+      ✕ komşu gün ayrı: önceki günde yalnız bir paket, bugün yalnız canlı (3 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (9 ms)
+      ● T2 · toplam = mutasyon toplamı › her sütun bağımsız ölçüme eşit; net = Σ; SK dışı ve komşu gün sayılmaz
+S4 · yanan okunmaz
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('T2'): EVET
+      ✕ burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi) (5 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (9 ms)
+      ● T2 · toplam = mutasyon toplamı › burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi)
+      ● T4 · imza + DTO › GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi
+S5 · KEYS 0 uydurulur
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('T2'): EVET
+      ✕ burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi) (4 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (8 ms)
+      ● T2 · toplam = mutasyon toplamı › burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi)
+      ● T4 · imza + DTO › GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi
+S6 · havuz yüzdesine iade girmez
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('T2'): EVET
+      ✕ saf tutar kuralları: mikro ↔ dize kayıpsız; dolar ve yüzde yarım yukarı; 0/0 yok (4 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (12 ms)
+      ● T2 · toplam = mutasyon toplamı › saf tutar kuralları: mikro ↔ dize kayıpsız; dolar ve yüzde yarım yukarı; 0/0 yok
+      ● T4 · imza + DTO › GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi
+S7 · bugün de yazılır
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('T3'): EVET
+      ✕ ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz (148 ms)
+      ✕ silinen gün aynı sayılarla geri gelir (mutasyonlar değişmez → toplam değişmez) (62 ms)
+      ● T3 · rollup › ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz
+      ● T3 · rollup › silinen gün aynı sayılarla geri gelir (mutasyonlar değişmez → toplam değişmez)
+S8 · ilk günden önce yazılır
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('T3'): EVET
+      ✕ ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz (226 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (115 ms)
+      ● T3 · rollup › ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz
+      ● T4 · imza + DTO › GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi
+S9 · yazılmış gün yeniden hesaplanır
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('T3'): EVET
+      ✕ ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz (33 ms)
+      ✕ silinen gün aynı sayılarla geri gelir (mutasyonlar değişmez → toplam değişmez) (20 ms)
+      ● T3 · rollup › ilk SK gününden düne: eksik günler yazılır, sessiz gün rows 0, bugün yazılmaz; ikinci koşu hiçbir şey yazmaz
+      ● T3 · rollup › silinen gün aynı sayılarla geri gelir (mutasyonlar değişmez → toplam değişmez)
+S10 · kanon tür izini atlar
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('T4'): EVET
+      ✕ satır terminal anahtarıyla doğrulanır; bir sayı bozulunca düşer; anahtar yoksa imza null (6 ms)
+      ● T4 · imza + DTO › satır terminal anahtarıyla doğrulanır; bir sayı bozulunca düşer; anahtar yoksa imza null
+S11 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('T1'): EVET
+      ✕ SK_TRANSPARENCY_ENABLED kapalı → iki uç 404 (20 ms)
+      ● T1 · kapalı doğar › SK_TRANSPARENCY_ENABLED kapalı → iki uç 404
+S12 · 1 P1X = 1 $
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('T4'): EVET
+      ✕ saf tutar kuralları: mikro ↔ dize kayıpsız; dolar ve yüzde yarım yukarı; 0/0 yok (3 ms)
+      ✕ GET /sk/transparency: sözleşme birebir; bugün partial + imzasız; havuzun yüzde 81,82 ödendi (9 ms)
+      ✕ gün ucu: geçmiş gün imzalı; bugün partial; gelecek 404; biçim 400; yazılmamış gün 404 (5 ms)
+      ● T2 · toplam = mutasyon toplamı › saf tutar kuralları: mikro ↔ dize kayıpsız; dolar ve yüzde yarım yukarı; 0/0 yok
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       10 passed, 10 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
