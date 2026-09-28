@@ -7,31 +7,31 @@
    "baslik": "Günlük Seri",
    "nedir": "Oyunun tamamında tek bir seri.",
    "nasil": [
-    "Günde bir pozisyon açmak seriyi sürdürür. Kazanmak gerekmez.",
-    "Günlük gold seriyle birlikte büyür.",
-    "7, 30 ve 100. gün gibi kilometre taşları bir seri kozmetiği ve bir rozet ekler.",
-    "Konsey koltuklarını da aynı seri belirler.",
+    "Her gerçek oyun onu sürdürür: bir pozisyon, bir Arcade girişi, bir LFA zinciri, bir reforge vuruşu ya da bir paket açılışı. Kazanmak şart değil; uygulamayı açmak sayılmaz.",
+    "Günlük gold seriyle büyür.",
+    "7, 30 ve 100. günler bir seri kozmetiği ve bir rozet ekler; 7 ve 30. günler yolun ilk işaretleridir de: hafta ve ay.",
+    "Aynı merdiven sürer: 90 günde çeyrek, yıl, ikinci yıl ve 1.280 günde Birinci Rütbe.",
     "Günler 00:00 UTC'de döner."
    ],
-   "prototip": "Bu tarayıcıda saklanır. Bir terminal pozisyonu, bir Arcade girişi, bir manipülasyon pozisyonu, bir LFA odak seansı, bir düello ya da bir royale koltuğu; hepsi seriyi sürdürür."
+   "prototip": "Oyun sunucusunda günde bir kez sayılır, ne oynarsan oyna. Mevcut günlük seri ödülü kalır, günlük gold üstüne eklenir."
   },
   "streak.gold": {
    "baslik": "Günlük seri gold'u",
-   "nedir": "Her gün ilk pozisyonunu açtığında ödenen gold.",
+   "nedir": "Serin sürdükçe günde bir kez aldığın gold.",
    "nasil": [
-    "1. gün: 10 gold, sonra her gün 2 fazla, günde 60 gold'a kadar (oyun içi miktarlar).",
-    "Seriyi bozmak yeniden 1. günden başlatır."
+    "1. gün 10 gold, sonra her gün 2 fazlası, günde en çok 60 gold.",
+    "Seri koparsa 1. günden yeniden başlar."
    ],
-   "prototip": "Oyun içi miktarlar; tasarım bunları açık bırakıyor."
+   "prototip": "Onu kendin alırsın; kendiliğinden ödenmez ve UTC günü başına bir alış vardır."
   },
   "streak.milestones": {
    "baslik": "Seri kilometre taşları",
    "nedir": "Yalnızca gelmeye devam ederek alabileceğin kozmetikler ve rozetler.",
    "nasil": [
-    "7, 30 ve 100. gün gibi kilometre taşlarının her biri bir seri kozmetiği ve bir rozet verir.",
-    "Oyun içi eşya olarak doğarlar; H2O ile NFT'ye çevirebilirsin."
+    "7, 30 ve 100. günlerin her biri bir seri kozmetiği ve bir rozet verir.",
+    "Envanterine eşya olarak iner; kutlama yalnız bu günlerde gelir."
    ],
-   "prototip": "7, 30 ve 100. günler ile eşya adları oyun içi değerlerdir."
+   "prototip": "Serin o güne varınca oyun sunucusu verir, hesap başına bir kez."
   }
  }
 }

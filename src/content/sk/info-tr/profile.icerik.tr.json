@@ -7,22 +7,22 @@
    "baslik": "Profil",
    "nedir": "Yalnız kapanmış işlemlerden kurulan işlem karnen.",
    "nasil": [
-    "Açık pozisyonlar hiç görünmez; böylece kimse hâlâ süren bir işlemi kopyalayamaz.",
+    "Açık pozisyonlar asla görünmez; sürmekte olan bir işlemi kimse kopyalayamaz.",
     "Her sayı imzalı işlem kayıtlarından gelir.",
-    "Fun ve Ranked birlikte ya da ayrı görülebilir."
+    "Henüz kapanmış işlem yoksa sayfa bunu söyler ve hiçbir şey çizmez."
    ],
-   "prototip": "Bu tarayıcıdaki son 100 kapanmış işlemin."
+   "prototip": "Kapanmış işlemlerin, oyun sunucusundan okunur."
   },
   "profile.stats": {
    "baslik": "İşlem istatistikleri",
-   "nedir": "Kapanmış işlemlerinden çıkan altı sayı.",
+   "nedir": "Tasarım, henüz oyunda değil: kapanmış işlemlerinden altı sayı.",
    "nasil": [
     "Kazanma oranı: net PnL'i sıfırın üstünde kapanan işlemlerin, tüm kapanmış işlemlere oranı.",
     "Net PnL: her kapanmış işlemin, tüm maliyetlerden sonra toplamı.",
     "Ortalama işlem: yüzde PnL'in ortalaması; her işlem kendi teminatı üzerinden ölçülür.",
     "Hacim: pozisyon büyüklüklerinin toplamı (teminat × kaldıraç). Likidasyonlar: likidasyonun kapattığı işlemler."
    ],
-   "prototip": "Bu tarayıcıdaki son 100 kapanmış işlemin; ALL, FUN ya da RANKED ile süzülür."
+   "prototip": "İşlem istatistikleri henüz oyunda yok; bu sayfa tasarımı anlatır."
   },
   "profile.chart": {
    "baslik": "PnL geçmişi",
@@ -31,19 +31,19 @@
     "Net, her maliyetten sonra demektir: ücretler, fiyat etkisi, kayma ve borçlanma.",
     "Kesikli çizgi sıfırdır."
    ],
-   "prototip": "Bu tarayıcıdaki son 100 kapanmış işlemin."
+   "prototip": "Oyun sunucusundaki imzalı kapanmış işlemlerinden çizilir; henüz yoksa eğri boş kalır ve onu neyin çizeceğini söyler."
   },
   "profile.card": {
-   "baslik": "Doğrulanabilir PnL kartı",
-   "nedir": "Paylaşabileceğin, her sayısı denetlenebilir bir kart.",
+   "baslik": "İmzalı işlemler",
+   "nedir": "Kapanmış işlemlerin; her sayı denetlenebilir.",
    "nasil": [
-    "Her işlem, kapandığı anda seans anahtarınla imzalanır.",
-    "İmzalananlar: piyasa, yön, kaldıraç, teminat, büyüklük, giriş ve çıkış fiyatı, açılış ve kapanış zamanı, kapanış sebebi, ödeme ve net PnL.",
-    "Doğrula, her imzayı tam burada yeniden hesaplar. İmzalı bir sayıyı değiştir, imzası tutmaz. Dene.",
-    "Yüzde PnL, Fun ya da Ranked etiketi, hediye maliyet bayrağı ve maliyet toplamı da imzalanır; bu alanlar eklenmeden önce imzalanmış kayıtlar eski listeye karşı yine doğrulanır.",
-    "Kartta yalnız kapanmış işlemler bulunur."
+    "Her işlem kapandığı anda oyun sunucusu tarafından imzalanır.",
+    "İmzalanan: piyasa, yön, kaldıraç, teminat, büyüklük, giriş ve çıkış fiyatı, açılış ve kapanış zamanı, kapanış nedeni, ödeme ve net PnL.",
+    "Verify her imzayı telefonunda yeniden hesaplar. İmzalı bir sayıyı değiştirirsen imzası tutmaz.",
+    "Yüzde PnL, Fun ya da Ranked etiketi, hediye maliyet işareti ve maliyet toplamı da imzalıdır.",
+    "Yalnız kapanmış işlemler listelenir."
    ],
-   "prototip": "Bu tarayıcıda oyun içi bir seans sırrıyla imzalanır."
+   "prototip": "Oyun sunucusunda Ed25519 ile imzalanır; telefonun her imzayı sunucunun açık anahtarıyla kendisi denetler."
   }
  }
 }
