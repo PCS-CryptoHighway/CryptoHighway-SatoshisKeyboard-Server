@@ -213,6 +213,15 @@ model User {
   skOnboarding           SkOnboarding?
   skStrikes              SkStrike[]
   skArcadeEntries        SkArcadeEntry[]
+  /// SK (2.0) · M3-C — manipülasyon + launchpad (gerçek oyuncu piyasası).
+  skTokenLaunches        SkTokenLaunch[]         @relation("SkTokenLaunchCreator")
+  skTokenTrades          SkTokenTrade[]
+  skTokenBags            SkTokenBag[]
+  skFeeClaims            SkFeeClaim[]            @relation("SkFeeClaimCreator")
+  skManipOrders          SkManipOrder[]
+  skManipPositions       SkManipPosition[]
+  skManipRealized        SkManipRealized[]
+  skManipImpacts         SkManipImpact[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -4515,4 +4524,255 @@ model SkArcadeEntry {
 
   @@unique([roundId, userId])
   @@index([userId, createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// M3-C · sk-piyasa — manipülasyon + launchpad, GERÇEK OYUNCU PİYASASI
+// (S4-C, 2026-09-28; `M3-MIMARI-NOTU.md` §3 S4-C · §5.4–5.5 · §9 D4–D5)
+//
+// Kurgusal piyasa yapıcı YOK (plan §0.3, 2026-09-21 KARAR): enstrüman =
+// gerçek oyuncuların çıkardığı sanal tokenlar; fiyatı yalnız gerçek işlemler
+// (eğri + gerçek limit emirleri) oynatır. Boş defter dürüstçe boştur.
+// Para: sanal $ → P1X (100 P1X = 1 $, h.34); token adedi Float (eğri
+// matematiği ondalıklı, `bonding-curve.rules.ts`). Yalnız EKLEME.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Bir lansmanın yaşam döngüsü. `ACTIVE` eğride; `GRADUATED` eğri doldu,
+/// havuzda; `RUGGED` kurucunun satışı fiyatı en az beşte bir düşürdü
+/// (`RUG_DROP`, gerçek olay etiketi — işlem sürer); `EXPIRED` 6 saat
+/// işlemsiz kaldı (`ACTIVE_MS`): yeni alım yok, eğriye satış (paranı geri
+/// alma) açık kalır.
+enum SkTokenLaunchDurumu {
+  ACTIVE
+  GRADUATED
+  RUGGED
+  EXPIRED
+}
+
+enum SkTokenIslemYonu {
+  BUY
+  SELL
+}
+
+enum SkManipEmirDurumu {
+  OPEN
+  FILLED
+  CANCELLED
+}
+
+enum SkManipPozisyonDurumu {
+  OPEN
+  CLOSED
+  LIQUIDATED
+}
+
+/// Gerçek bir oyuncunun çıkardığı sanal token. Eğri durumu satırda
+/// (hızlı okuma); doğrusu `SkTokenTrade.seq` sırasıyla YENİDEN OYNATILIR
+/// (`piyasa.service.ts` › `egriyiOynat`) ve ikisi eşit olmak zorundadır.
+model SkTokenLaunch {
+  id                  String              @id @default(cuid())
+  creatorId           String
+  name                String
+  ticker              String              @unique
+  antiSniper          Boolean             @default(false)
+  vestPct             Int                 @default(0)
+  /// Kurucunun lansman alımı (sanal $ → P1X). 0 olabilir.
+  devBuyP1x           Int                 @default(0)
+  glyph               Int                 @default(0)
+  /// Eğri durumu (`bonding-curve.rules.ts` › `Curve`).
+  curveQuote          Float
+  curveTokens         Float
+  curveRaised         Float               @default(0)
+  curveSold           Float               @default(0)
+  curveScale          Float               @default(1)
+  volumeUsd           Float               @default(0)
+  status              SkTokenLaunchDurumu @default(ACTIVE)
+  graduatedAt         DateTime?
+  ruggedAt            DateTime?
+  expiredAt           DateTime?
+  feeBps              Int                 @default(100)
+  /// Kurucunun henüz almadığı ücret payı (P1X); `claim-fees` sıfırlar.
+  creatorFeeUnpaidP1x Int                 @default(0)
+  creatorFeeTotalP1x  Int                 @default(0)
+  /// Son yazılan `SkTokenTrade.seq` (kilit altında artar).
+  lastSeq             Int                 @default(0)
+  lastTradeAt         DateTime
+  peakCapUsd          Float
+  launchedAt          DateTime
+  createdAt           DateTime            @default(now())
+  updatedAt           DateTime            @updatedAt
+
+  creator   User              @relation("SkTokenLaunchCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+  trades    SkTokenTrade[]
+  bags      SkTokenBag[]
+  feeClaims SkFeeClaim[]
+  orders    SkManipOrder[]
+  positions SkManipPosition[]
+  realized  SkManipRealized[]
+  impacts   SkManipImpact[]
+
+  @@index([status, launchedAt])
+  @@index([creatorId, launchedAt])
+}
+
+/// Bir tokendaki her gerçek işlem, yeniden oynatma sırasıyla (`seq`).
+/// `kind`: `dev` (lansman alımı) · `trade` (eğri/havuz) · `rug` (kurucunun
+/// fiyatı ≥ beşte bir düşüren satışı) · `book` (limit emir eşleşmesi —
+/// eğriye DOKUNMAZ, oynatmada atlanır; alıcı ve satıcı için ikişer satır)
+/// · `position-open` · `position-close` · `liquidation`.
+model SkTokenTrade {
+  id         String           @id @default(cuid())
+  launchId   String
+  userId     String
+  seq        Int
+  side       SkTokenIslemYonu
+  kind       String
+  /// Alımda ödenen, satışta alınan sanal $ (P1X, ücret dâhil/hariç `feeP1x`).
+  quoteP1x   Int
+  tokens     Float
+  feeP1x     Int              @default(0)
+  priceAfter Float
+  dev        Boolean          @default(false)
+  refId      String?
+  at         DateTime
+  createdAt  DateTime         @default(now())
+
+  launch SkTokenLaunch @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([launchId, seq])
+  @@index([launchId, at])
+  @@index([userId, at])
+}
+
+/// Oyuncunun bir tokendaki çantası. `devAmount` lansman çantası (dev alımı),
+/// ayrı tutulur (ⓘ launch.bags); `costBasisP1x` ödenen toplam (satışta
+/// orantılı düşer).
+model SkTokenBag {
+  id           String   @id @default(cuid())
+  launchId     String
+  userId       String
+  amount       Float    @default(0)
+  devAmount    Float    @default(0)
+  costBasisP1x Int      @default(0)
+  realizedP1x  Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  launch SkTokenLaunch @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([launchId, userId])
+  @@index([userId, updatedAt])
+}
+
+/// Kurucu ücret talebi — lansman başına günde BİR (idempotency
+/// `sk-launch-fee:<launchId>:<gün>`).
+model SkFeeClaim {
+  id        String   @id @default(cuid())
+  launchId  String
+  creatorId String
+  day       String
+  amountP1x Int
+  claimedAt DateTime
+
+  launch  SkTokenLaunch @relation(fields: [launchId], references: [id], onDelete: Cascade)
+  creator User          @relation("SkFeeClaimCreator", fields: [creatorId], references: [id], onDelete: Cascade)
+
+  @@unique([launchId, day])
+  @@index([creatorId, claimedAt])
+}
+
+/// Gerçek limit emri. `instrument` = `SkTokenLaunch.id`. BUY emri
+/// `price × size` sanal $'ı rezerve eder (`reservedP1x`), SELL emri tokenı
+/// çantadan ayırır; eşleşme fiyat-zaman önceliğiyle, maker fiyatından.
+model SkManipOrder {
+  id          String            @id @default(cuid())
+  instrument  String
+  userId      String
+  side        SkTokenIslemYonu
+  price       Float
+  size        Float
+  filled      Float             @default(0)
+  reservedP1x Int               @default(0)
+  status      SkManipEmirDurumu @default(OPEN)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  launch SkTokenLaunch @relation(fields: [instrument], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([instrument, status, price])
+  @@index([userId, createdAt])
+}
+
+/// Kaldıraçlı pozisyon (M1-D K3: Fun = Standard 1,0×; klavye M2 —
+/// `leverage` alanı hazır). Oyuncu + enstrüman başına TEK açık pozisyon:
+/// `openKey` = `<userId>:<instrument>` açıkken, kapanınca null (Prisma'nın
+/// kendi tekilliği; kısmi indeks gerekmez).
+model SkManipPosition {
+  id         String                @id @default(cuid())
+  instrument String
+  userId     String
+  /// `long` · `short`
+  side       String
+  marginP1x  Int
+  leverage   Float
+  qty        Float
+  entry      Float
+  liq        Float
+  gold       Int
+  status     SkManipPozisyonDurumu @default(OPEN)
+  openKey    String?               @unique
+  openedAt   DateTime
+  closedAt   DateTime?
+  closePrice Float?
+  pnlP1x     Int?
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  launch SkTokenLaunch @relation(fields: [instrument], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([instrument, status])
+  @@index([userId, status, openedAt])
+}
+
+/// Gerçekleşen kâr/zarar (P1X): kapanan pozisyon, likidasyon, eğriye satış,
+/// alınan kurucu ücreti. Günlük manip board'u bunun toplamıdır (`day` UTC).
+model SkManipRealized {
+  id         String   @id @default(cuid())
+  instrument String
+  userId     String
+  kind       String
+  refId      String?
+  pnlP1x     Int
+  day        String
+  at         DateTime
+
+  launch SkTokenLaunch @relation(fields: [instrument], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([day, userId])
+  @@index([instrument, at])
+}
+
+/// GERÇEK etki kaydı: kimin hangi işlemi fiyatı nereden nereye oynattı.
+/// API'de kimlik YOK (anonim); `userId` kesim sonrası kayıtlar içindir.
+model SkManipImpact {
+  id          String   @id @default(cuid())
+  instrument  String
+  userId      String
+  kind        String
+  refId       String?
+  sizeUsd     Float
+  priceBefore Float
+  priceAfter  Float
+  at          DateTime
+
+  launch SkTokenLaunch @relation(fields: [instrument], references: [id], onDelete: Cascade)
+  user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([instrument, at])
+  @@index([instrument, sizeUsd])
 }
