@@ -9,8 +9,7 @@
  * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
  */
 
-import { createRng } from '../sk-cekirdek/rng.rules'
-import { DAY_MS, utcMidnight } from './competition.rules'
+import { DAY_MS } from './competition.rules'
 
 // The one Satoshi's Keyboard: any Primal Ancient Legendary plus 21,000,000 key (0.21 KEYS) takes it.
 export const LEGEND_PRICE_KEY = 21_000_000

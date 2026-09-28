@@ -47,7 +47,11 @@ YASAKLI_AD = ("prisma", "PrismaClient", "express", "@prisma/client")
 SAHTE_OYUNCU = ("makeHandle", "botPlays", "demoMintAddress", "demoAddress",
                 "royaleBots", "duelOpponent", "palOwners", "worldKeepers", "contenders",
                 "botLaunch", "recentLaunches", "advanceToken", "pushHandle",
-                "drawPosition", "seedBook", "startFlow", "whaleLiquidation")
+                "drawPosition", "seedBook", "startFlow", "whaleLiquidation",
+                # M3 · S3-B (2026-09-28): tohumdan öneri, uydurma oy ağırlığı,
+                # uydurma şampiyon/koltuk tarihi — D8 (`M3-MIMARI-NOTU.md` §9).
+                "proposals", "pastResults", "hallOfChampions", "seatChanges",
+                "rivalHandle")
 
 
 def yorumsuz(metin: str) -> str:
