@@ -23,6 +23,8 @@ import { processTmeRoll } from './tme-roll.job';
 import { processExpiredBarters } from './barter-expiry.job';
 import { processVendorRestock } from './vendor-restock.job';
 import { processBekleyenTeslimler } from './bekleyen-teslim.job';
+import { davetleriIlerlet } from '../features/sk-buyume/davet.service';
+import { hediyeleriIadeEt } from '../features/sk-buyume/hediye.service';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -619,6 +621,34 @@ export const initializeJobs = () => {
         }
       } catch (err) {
         logger.error('cron:vendor.restock.failed', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // M3-E · SK DAVET + HEDİYE — yarım saatte bir, :07 ve :37 (2026-09-28).
+  //
+  // İki adım, ikisi de idempotent ve koşullu güncellemeyle tek kazanan bırakır:
+  //  (1) 7 günü dolan hediyeler gönderene döner (not §4.2 `sk.gift.expiry`);
+  //  (2) bekleyen davetler olgulara göre ilerler, PLAYING'de ödül bir kez.
+  // ⚠ Bu bir DOĞRULUK kapısı DEĞİL (barter.expiry emsali): alma ucu süreyi
+  // OKUMADA denetler, iki tarafın okuması da ilerletir. İş yalnız kimsenin
+  // açmadığı satırları zamanında kapatır. Bayrak kapalıyken satır yoktur →
+  // iki sorgu, boş döner. :07/:37 — 00/05/15/20/30/45 dolu.
+  cron.schedule(
+    '7,37 * * * *',
+    olcumlu('sk.buyume.tick', async () => {
+      const simdi = new Date();
+      try {
+        const hediye = await hediyeleriIadeEt(simdi);
+        const davet = await davetleriIlerlet(simdi);
+        if (hediye.donen > 0 || davet.odenen > 0) {
+          logger.info('cron:sk.buyume.tick.completed', { hediye, davet });
+        }
+      } catch (err) {
+        logger.error('cron:sk.buyume.tick.failed', {
           error: err instanceof Error ? err.message : String(err),
         });
       }
