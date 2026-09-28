@@ -27,7 +27,8 @@ Koşum:  python3 tools/nobet/sk_piyasa_mutasyon.py            # hepsi
 Karne:  tools/nobet/sk-piyasa-mutasyon-karnesi.txt
 Ortam: kökte `.env.test` yoksa `../Server/.env.test` okunur; DATABASE_URL
 yalnız `SK_PIYASA_TEST_DB` (vars. cryptohighway_sk_m3_piyasa_test) adına,
-REDIS_URL db 7'ye çevrilir. Hiçbir değer basılmaz, dosya kopyalanmaz.
+REDIS_URL db `SK_PIYASA_TEST_REDIS_DB`e (vars. 10; birleşimde 7 S4-A ile çakıştı) çevrilir.
+Hiçbir değer basılmaz, dosya kopyalanmaz.
 """
 import os
 import re
@@ -70,7 +71,10 @@ def ortam() -> dict:
     env["DATABASE_URL"] = urlunsplit((u.scheme, u.netloc, yol, u.query, u.fragment))
     r = re.search(r'^REDIS_URL="?([^"\n]+)"?$', metin, re.M)
     ru = urlsplit(r.group(1) if r else "redis://127.0.0.1:6380")
-    env["REDIS_URL"] = urlunsplit((ru.scheme, ru.netloc, "/7", "", ""))
+    rdb = os.environ.get("SK_PIYASA_TEST_REDIS_DB", "10")
+    if not rdb.isdigit():
+        raise SystemExit("SK_PIYASA_TEST_REDIS_DB sayı olmalı")
+    env["REDIS_URL"] = urlunsplit((ru.scheme, ru.netloc, "/" + rdb, "", ""))
     return env
 
 
