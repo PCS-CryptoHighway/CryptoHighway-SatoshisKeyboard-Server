@@ -343,6 +343,38 @@ describe('T4 · açılış', () => {
     expect(await p1x(A)).toBe(p0 - 500);
     expect(await prisma.activeMission.count({ where: { userId: A, status: 'OPEN', rulesVersion: 'SK_1' } })).toBe(1);
   });
+
+  it('M2 geçişi: M2 öncesi açılmış `std-default` satırı varsayılan yuvayı tutar → ikinci açılış 409 POSITION_OPEN', async () => {
+    // Dalga sırası: `sk-terminal` göçü dev DB'ye M2'den ÖNCE girer; arada açılan SK_1 satırları
+    // `keyboardRef = 'std-default'` taşır (veri göçü yok). O satır, FK'yi atlayan eski yazma gibi kurulur.
+    await tikYaz('BTC', 100_000);
+    const eski = await ac(A, { marketId: 'BTC', side: 'long', margin: 5, mode: 'fun', clientKey: 'gecis-a-00001' });
+    expect(eski.status).toBe(201);
+    await prisma.$transaction(async (tx) => {
+      await tx.$executeRawUnsafe('SET LOCAL session_replication_role = replica');
+      await tx.$executeRaw`UPDATE "ActiveMission" SET "keyboardRef" = 'std-default' WHERE id = ${eski.body.id}`;
+    });
+    expect((await prisma.activeMission.findUniqueOrThrow({ where: { id: eski.body.id } })).keyboardRef).toBe('std-default');
+
+    const p0 = await p1x(A);
+    const g0 = await gold(A);
+    const ikinci = await ac(A, { marketId: 'BTC', side: 'long', margin: 5, mode: 'fun', clientKey: 'gecis-a-00002' });
+    expect([ikinci.status, ikinci.body.code]).toEqual([409, 'POSITION_OPEN']);
+    expect(ikinci.body.details.positionId).toBe(eski.body.id);
+    expect(await p1x(A)).toBe(p0);
+    expect(await gold(A)).toBe(g0);
+    expect(await prisma.activeMission.count({ where: { userId: A, status: 'OPEN', rulesVersion: 'SK_1' } })).toBe(1);
+
+    // Eski satır kapanabilir (imza yazması aynı transaction'da ikinci güncelleme): ödeme olur,
+    // `'std-default'` null'a yazılır — ikisi de varsayılan yuva; sonra yuva boşalır.
+    const k = await kapat(A, eski.body.id);
+    expect(k.status).toBe(200);
+    expect(await p1x(A)).toBeGreaterThan(p0);
+    const kapali = await prisma.activeMission.findUniqueOrThrow({ where: { id: eski.body.id } });
+    expect([kapali.status, kapali.keyboardRef]).toEqual(['CLOSED', null]);
+    const yeni = await ac(A, { marketId: 'BTC', side: 'long', margin: 5, mode: 'fun', clientKey: 'gecis-a-00003' });
+    expect(yeni.status).toBe(201);
+  });
 });
 
 describe('T5 · reddedilen açılışlar', () => {

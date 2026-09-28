@@ -160,6 +160,19 @@ export function klavyeRefi(keyboardId: string): string | null {
   return keyboardId && keyboardId !== VARSAYILAN_KLAVYE ? keyboardId : null
 }
 
+/**
+ * "Klavye başına tek açık" sorgusunun yuva koşulu. Varsayılan yuva DB'de iki
+ * biçimde yaşar: bugün null, M2'den önce açılmış SK_1 satırlarında (`sk-terminal`
+ * göçü dev DB'ye M2'den önce girer) `'std-default'` — veri göçü yok (yalnız
+ * ekleme), o yüzden ikisi de AYNI yuvadır. Gerçek klavye kendi id'siyle eşlenir.
+ */
+export function klavyeYuvasiKosulu(
+  keyboardId: string,
+): { OR: [{ keyboardRef: null }, { keyboardRef: string }] } | { keyboardRef: string } {
+  const ref = klavyeRefi(keyboardId)
+  return ref === null ? { OR: [{ keyboardRef: null }, { keyboardRef: VARSAYILAN_KLAVYE }] } : { keyboardRef: ref }
+}
+
 /** Açılış satırının SK_1 alanları (kimlik, kullanıcı, kaynak çağıranın). */
 export function pozisyondanSatir(p: Position, market: Market, clientKey: string) {
   if (p.waived) throw new Error('SK_1 has no waived positions')

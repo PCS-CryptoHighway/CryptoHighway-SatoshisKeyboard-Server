@@ -23,7 +23,7 @@ import prisma from '../../src/core/config/db';
 import { MARKETS } from '../../src/features/sk-cekirdek/sk.config';
 import { closePosition, markPosition, openPosition, type Position } from '../../src/features/sk-piyasa/perps.rules';
 import { istemciDolari, pozisyonP1x, usdToP1x } from '../../src/features/sk-terminal/p1x';
-import { klavyeRefi, pozisyondanSatir, satirdanPozisyon, type TerminalSatiri } from '../../src/features/sk-terminal/terminal.adapter';
+import { klavyeRefi, klavyeYuvasiKosulu, pozisyondanSatir, satirdanPozisyon, type TerminalSatiri } from '../../src/features/sk-terminal/terminal.adapter';
 import { VARSAYILAN_KLAVYE } from '../../src/features/sk-terminal/terminal.rules';
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
 import { seedSkItems } from '../../src/seed/sk-items.seed';
@@ -208,6 +208,9 @@ describe('SK terminal · S1-a · gerçek test DB', () => {
     expect(klavyeRefi(VARSAYILAN_KLAVYE)).toBeNull();
     expect(klavyeRefi('')).toBeNull();
     expect(klavyeRefi('kb-1')).toBe('kb-1');
+    // Tek-açık sorgusu: varsayılan yuva = null YA DA M2 öncesi 'std-default'; gerçek klavye kendi id'si.
+    expect(klavyeYuvasiKosulu(VARSAYILAN_KLAVYE)).toEqual({ OR: [{ keyboardRef: null }, { keyboardRef: 'std-default' }] });
+    expect(klavyeYuvasiKosulu('kb-1')).toEqual({ keyboardRef: 'kb-1' });
 
     const btc = MARKETS.find((m) => m.id === 'BTC')!;
     const v = openPosition({
