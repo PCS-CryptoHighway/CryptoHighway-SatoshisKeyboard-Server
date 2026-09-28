@@ -157,7 +157,7 @@ beforeEach(() => {
   // Giriş fiyatı = kapanış fiyatı ⇒ PnL 0 ⇒ iade tam olarak teminat kadar.
   // Tek değişken kuralı: bu suitin konusu KAÇ KEZ iade edildiği, ne kadar
   // iade edildiği değil.
-  mockedQuoted.mockResolvedValue({ price: new Decimal(100), source: 'MEASURED' });
+  mockedQuoted.mockResolvedValue({ price: new Decimal(100), source: 'PROXY' });
 });
 
 afterAll(async () => {
@@ -198,9 +198,11 @@ describe('Toplu kapanış — teminat bir kez iade edilir', () => {
     expect(await bakiye(u)).toBe(9_900);
     const acik = await prisma.activeMission.count({ where: { userId: u, status: 'OPEN' } });
     expect(acik).toBe(1);
-    // Ve fiyat mock'u gerçekten ÖLÇÜLMÜŞ dönüyor (FALLBACK olsaydı pozisyon
+    // Ve fiyat mock'u gerçekten ÖLÇÜLMÜŞ dönüyor: künye `PROXY` (2026-09-28'e dek
+    // uydurma bir 'MEASURED' künyesiydi; para yolu artık yalnız PROXY'de iş yapar).
+    // (FALLBACK/OFFLINE olsaydı pozisyon
     // hiç işlenmez, test yanlışlıkla "çift ödeme yok" derdi).
-    await expect(getQuotedPrice('BTCUSDT')).resolves.toMatchObject({ source: 'MEASURED' });
+    await expect(getQuotedPrice('BTCUSDT')).resolves.toMatchObject({ source: 'PROXY' });
   }, 30000);
 
   it('TEK kapanış teminatı iade eder — normal yol bozulmadı', async () => {
@@ -289,7 +291,7 @@ describe('Toplu kapanış — teminat bir kez iade edilir', () => {
   describe('Harvest — aynı kâr iki kez ödenmez', () => {
     it('🔴 VAKUM: kârlı pozisyon gerçekten harvest edilebiliyor', async () => {
       const u = await kur(100, 1);
-      mockedQuoted.mockResolvedValue({ price: new Decimal(110), source: 'MEASURED' });
+      mockedQuoted.mockResolvedValue({ price: new Decimal(110), source: 'PROXY' });
       const r = await harvestOpenProfits(u);
       expect(r.harvested).toBe(1);
       expect(Number(r.totalUsd)).toBeGreaterThan(0);
@@ -297,7 +299,7 @@ describe('Toplu kapanış — teminat bir kez iade edilir', () => {
 
     it('🔴 İKİ EŞZAMANLI HARVEST aynı kârı İKİ KEZ ÖDEMEZ', async () => {
       const u = await kur(100, 1);
-      mockedQuoted.mockResolvedValue({ price: new Decimal(110), source: 'MEASURED' });
+      mockedQuoted.mockResolvedValue({ price: new Decimal(110), source: 'PROXY' });
 
       const oncesi = await bakiye(u);
       // İki akış da `actioned:false` kümesini görmüş olur (kapı tx dışında).
