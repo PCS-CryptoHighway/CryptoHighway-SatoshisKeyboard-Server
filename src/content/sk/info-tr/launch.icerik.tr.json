@@ -7,13 +7,13 @@
    "baslik": "Sanal token lansmanı",
    "nedir": "Manipülasyon modunun içinde, Jupiter Studio'nun bonding-curve kurallarıyla sanal token çıkar.",
    "nasil": [
-    "Bir ad ve bir ticker seç, istersen dev alımı, anti-sniper koruması ve vesting.",
+    "Bir ad (en çok 24 karakter) ve bir ticker (2–8 harf ve rakam) seç, istersen dev alımı ($0, $250, $1.000 ya da $5.000), anti-sniper koruması ve vesting (%0–80).",
     "Alımlar fiyatı eğride yukarı iter; belli bir büyüklükte token havuza mezun olur.",
     "Yaratıcı, mezuniyetten önce ve sonra işlem ücretlerinin yarısını kazanır.",
-    "Pump, sniper ve rug dinamikleri, gerçek token basmadan öğrenilir.",
+    "Pump, sniper ve rug dinamikleri, gerçek token basmadan öğrenilir; yalnız gerçek oyunculara karşı.",
     "Lansman ücreti: 20 gold (oyun içi değer). Gerçek tokenların ve oyunun tokenlarının ticker'ları alınmıştır."
    ],
-   "prototip": "Oyun içi kalabalık altı dakikada bir token çıkarır; sniper'lar, balinalar, mezuniyetler ve rug'lar oyun içidir.",
+   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse çıkarmaz, kimse almaz. 6 saat işlem görmeyen tokenın süresi dolar: yeni alım yok, geri satış açık.",
    "dengeler": [
     "Token çıkarıp onu alan oyunculara karşı işlem yapmak kârı çok kolay taşır.",
     "Kapalı beta öncesi Jupiter'dan sanal token lansmanı için yazılı onay istenir (lisans maddeleri 3.2 ve 3.3)."
@@ -27,7 +27,7 @@
     "ANTI-SNIPER ve VESTED etiketleri yaratıcının lansmanda seçtiğini gösterir.",
     "Grafiğini görmek ve işlem yapmak için bir kart seç."
    ],
-   "prototip": "Oyun içi kalabalık dünya tohumundan altı dakikada bir token çıkarır; kendi lansmanların üstüne eklenir."
+   "prototip": "Oyun sunucusu: tam olarak son 90 dakikanın lansmanları ve kendi lansmanların; kimse çıkarmadıysa boş."
   },
   "launch.status": {
    "baslik": "Durum ve sahipler",
@@ -35,11 +35,11 @@
    "nasil": [
     "NEW: 2 dakikadan kısa süre önce çıktı.",
     "PUMPING ya da DUMPING: son 5 dakikada %15'ten çok yukarı ya da aşağı.",
-    "ON THE CURVE: büyük hareket olmadan hâlâ bonding curve'de satıyor.",
+    "ON THE CURVE: büyük hareket olmadan hâlâ bonding curve'de satıyor. EXPIRED: 6 saat işlem yok; alım kapalı, geri satış açık.",
     "GRADUATED: eğrisini doldurdu ve havuzda işlem görüyor. RUGGED: yaratıcı lansman çantasını kalabalığa sattı; öteki her durumu ezer.",
     "Sahipler, alıp hâlâ tutan hesapları sayar."
    ],
-   "prototip": "Durum tokenın mumlarından gelir. Sahipler oyun içi bir sayımdır: çoğu kalabalık alımı bir ekler, büyük kalabalık satışı bir çıkarır."
+   "prototip": "Durum gerçek mumlardan gelir; sahipler çantasında token olan gerçek hesaplardır."
   },
   "launch.bags": {
    "baslik": "Tokenların",
@@ -50,7 +50,7 @@
     "Dev alımınla aldığın lansman çantan, sonradan aldığın tokenlardan ayrı tutulur.",
     "Bugünün manipülasyon tablosunda yalnız satış sayılır."
    ],
-   "prototip": "Bu tarayıcıda tutulur; her token çantanı fiyatlamak için lansmanından yeniden oynatılır."
+   "prototip": "Oyun sunucusu: çantan token başına bir kayıttır; şimdi satılsa değeri, gerçek işlemleri eğriye yeniden oynatarak fiyatlanır."
   },
   "launch.curve": {
    "baslik": "Bonding curve",
@@ -62,7 +62,7 @@
     "Mezuniyette $60.000 ve 250 milyon token aynı fiyattan bir havuz kurar: yaklaşık $240.000 piyasa değeri.",
     "Vesting iki parçayı da orantılı küçültür. Sayılar oyun içi değerlerdir."
    ],
-   "prototip": "Tarayıcında aynı matematik.",
+   "prototip": "Oyun sunucusu: aynı matematik, her gerçek işlemden sırayla yeniden oynatılır.",
    "dengeler": [
     "İlk alıcılar en ucuz tokenları alır; sniper'lar tam bunun içindir."
    ]
@@ -75,7 +75,7 @@
     "Fiyat sıçramaz: havuz eğrinin son fiyatından açılır.",
     "Mezuniyetten sonra işlemler havuzda koşar. Çoğu lansman oraya varamaz."
    ],
-   "prototip": "Oyun içi havuz."
+   "prototip": "Oyun sunucusu: mezuniyetten sonra aynı sabit çarpım matematiği havuz rezervlerinde sürer; ayrı bir havuz yoktur."
   },
   "launch.fees": {
    "baslik": "Yaratıcı ücreti",
@@ -83,9 +83,9 @@
    "nasil": [
     "İşlem ücreti: her işlemin %1'i (oyun içi değer), anti-sniper dakikasında daha çok.",
     "Yarısı yaratıcıya, mezuniyetten önce ve sonra.",
-    "Ücretler sanal dolar bakiyesine alınır ve manipülasyon tablosunda sayılır."
+    "Ücretler token başına günde bir kez sanal dolar bakiyesine alınır ve manipülasyon tablosunda sayılır."
    ],
-   "prototip": "Her oyun içi işlemde birikir.",
+   "prototip": "Oyun sunucusu: her gerçek işlemde birikir; ücretin öteki yarısı oyundan çıkar.",
    "dengeler": [
     "Alıcıları kaybederken bile yaratıcılar hacimden kazanır."
    ]
@@ -95,10 +95,10 @@
    "nedir": "Sniper'lar lansmanın ilk saniyelerinde alır. İsteğe bağlı bir ücret bunu pahalı yapar.",
    "nasil": [
     "Koruma açıkken ücret %50'den başlar ve ilk dakikada %1'e iner (oyun içi takvim).",
-    "Olmadan botlar ilk 15 saniyede en ucuz fiyatlardan alır.",
+    "Olmadan en hızlı olan ilk saniyeleri en ucuz fiyatlardan alır; burada otomatik alıcı yok.",
     "Ek ücret de öteki gibi bir işlem ücretidir; yarısı yaratıcıya gider."
    ],
-   "prototip": "Koruma yokken ilk 15 saniye boyunca 5 saniyede bir 1–3 sniper alır; varken o 5 saniyelik adımların her birinde bir tane olma şansı %30.",
+   "prototip": "Oyun sunucusu: ücret takvimi aynı; sniper üretilmez.",
    "dengeler": [
     "Dürüst erken alıcılar da yüksek ücreti öder.",
     "Onu ödeyen sniper'lar yaratıcıya para kazandırır."
@@ -108,11 +108,11 @@
    "baslik": "Vesting",
    "nedir": "Arzın bir kısmı, %0 ile %80 arası, yaratıcı için kilitli.",
    "nasil": [
-    "Kilitli tokenlar açılana dek satılamaz: 7 günlük uçurum, sonra 30 gün doğrusal (oyun içi takvim).",
+    "Vesting'li pay eğriye de havuza da hiç girmez. Tasarım, henüz oyunda değil: 7 günlük uçurum, sonra 30 gün doğrusal açılma.",
     "Kalanı eğri ve havuz paylaşır; böylece her token daha pahalıya gelir ve aynı toplamada piyasa değeri yükselir.",
-    "Kalabalık vesting'li bir lansmana biraz daha güvenir."
+    "Gerçek alıcılar VESTED etiketini görür; ona güvenmek onlara kalmış."
    ],
-   "prototip": "Oyun içi bir seans boyunca hiçbir şey açılmaz.",
+   "prototip": "Oyun sunucusu: henüz hiçbir şey açılmaz; vesting'li pay basitçe satışta değildir.",
    "dengeler": [
     "Vesting rug'ı durdurmaz: dev alımı asla kilitli değildir."
    ]
@@ -122,12 +122,12 @@
    "nedir": "Yaratıcı lansman çantasını tek seferde satar ve fiyat çöker.",
    "nasil": [
     "Lansman çantan, dev alımının lansmanda aldığıdır.",
-    "Fiyattan en az beşte bir götüren satış rug'dır: sahipler panikler ve çantalarının %35'ini içine satar (oyun içi kural).",
+    "Fiyattan en az beşte bir götüren lansman çantası satışı rug'dır (oyun içi kural). Kimse senin yerine satmaz: öteki sahipler kendileri harekete geçene dek çantalarını tutar.",
     "Tek seferde satılan küçük çanta sadece bir satıştır; dev alımı büyüdükçe rug sertleşir.",
     "Sana kazandırır, alan herkese kaybettirir.",
-    "Satış, kesimden sonra herkesin okuyabildiği kayıtlardadır."
+    "Satış şeritte RUG olarak durur ve token kalıcı olarak RUGGED işaretlenir."
    ],
-   "prototip": "Oyun içi kalabalığın vesting'siz lansmanlarının yaklaşık dörtte biri rug'dır, vesting'lilerin yaklaşık yedide biri. Rug, tokenın işlem listesinde RUG görünür.",
+   "prototip": "Oyun sunucusu: rug, gerçek bir yaratıcının gerçek bir olayıdır; hakkında hiçbir şey varsayılmaz. RUG etiketi işlemde ve tokendadır.",
    "dengeler": [
     "Rug burada da gerçek launchpad'lerdeki gibi kârlıdır; caydırıcı olan açık kayıtlardır."
    ]

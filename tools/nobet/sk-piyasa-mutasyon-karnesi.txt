@@ -1,0 +1,14 @@
+SK PİYASA MUTASYON KARNESİ — 12/12 kırmızı · 13/13 doğru testi kırdı (+kontrol)
+P1 eşleşme taker fiyatından            KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P2 self-trade serbest                  KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P3 boş deftere kademe uydurulur        KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P4 rug eşiği sökülür                   KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P5 EXPIRED'da alım serbest             KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P6 kurucu payı iki kat                 KIRMIZI  ✓ doğru test  Tests:       2 failed, 16 passed, 18 total
+P7 short serbest                       KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P8 BUY rezervi düşülmez                KIRMIZI  ✓ doğru test  Tests:       3 failed, 15 passed, 18 total
+P9 likidasyon denetlenmez              KIRMIZI  ✓ doğru test  Tests:       1 failed, 17 passed, 18 total
+P10 /manip kapısı sökülür              KIRMIZI  ✓ doğru test  Tests:       17 failed, 1 passed, 18 total
+P11 replay satışları atlar             KIRMIZI  ✓ doğru test  Tests:       3 failed, 15 passed, 18 total
+P12 ACTIVE_MS 60 gün                   KIRMIZI  ✓ doğru test  Tests:       2 failed, 16 passed, 18 total
+KONTROL yorum                          YEŞİL    ✓ yeşil kaldı  Tests:       18 passed, 18 total

@@ -5,15 +5,15 @@
  "sayfalar": {
   "manip.page": {
    "baslik": "Manipülasyon modu",
-   "nedir": "Oyunun kendi oyun içi emir defterini taşıyan bir Fun modülü; emirler fiyatı gerçekten oynatır, manipülasyon oyun parasıyla yapılır.",
+   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların çıkardığı sanal tokenları alıp sattığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
    "nasil": [
-    "gold, H2O, KEYS, key, klavye NFT'leri ve kozmetiklerin sanal kopyaları burada sanal dolarla işlem görür.",
+    "Enstrümanlar bu oyunda gerçek oyuncuların çıkardığı sanal tokenlardır; burada başka hiçbir şey işlem görmez.",
     "Gerçek token ya da NFT el değiştirmez, canlı veri modlarına dokunulmaz.",
-    "Herkes tek bir oyun içi piyasada işlem yapar. Fiyatlar asla sıfırlanmaz: her gün son kapanıştan devam eder, böylece uzun soluklu sanal bir ekonomi oluşur.",
+    "Herkes aynı piyasada işlem yapar. Kurgusal piyasa yapıcı yok: kimse emir vermediyse defter boştur ve bunu söyler.",
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
     "Jupiter Studio'nun bonding-curve kurallarıyla sanal token lansmanları modun parçasıdır."
    ],
-   "prototip": "Kalabalık, piyasa yapıcıları ve balinaları dünya tohumundan oyun içi üretilir.",
+   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemlerdir. Üretilmiş kalabalık, piyasa yapıcı ya da balina yok.",
    "dengeler": [
     "Örgütlü gruplar oyun içi fiyatı yönlendirip kârı birbirine taşıyabilir; token çıkarıp onu alan oyunculara karşı işlem yapmak bunu çok kolaylaştırır ve o kâr modülün H2O tablosuna ulaşabilir.",
     "Yeni oyuncu Primal Ancient Legendary sahipleri arasında ezilebilir.",
@@ -22,97 +22,97 @@
    ]
   },
   "manip.copies": {
-   "baslik": "Sanal kopyalar",
-   "nedir": "Oyunun eşyalarının adını taşıyan oyun içi enstrümanlar. Sanal kopya asla eşyanın kendisi değildir.",
+   "baslik": "Enstrümanlar",
+   "nedir": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların çıkardığı sanal tokenlar. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
    "nasil": [
-    "Ticker'lar s ile başlar: sKEYS, KEYS değildir; sPAL da Primal Ancient Legendary klavye değildir.",
-    "sKEYS almak KEYS bakiyene dokunmaz, sPAL satmak klavyelerine dokunmaz.",
-    "Klavye ve kozmetik enstrümanları oyun içi taban fiyatıyla işlem görür.",
-    "1 sanal KEYS = 100.000.000 sanal key, gerçek birim gibi."
+    "sKEYS, sH2O, sGOLD, sPAL ve öteki sanal kopyalar oyunda yok: karar yalnız gerçek oyuncu piyasaları, kasa fiyatlı enstrüman yok.",
+    "Lansman tokenı almak KEYS'ine, gold'una, H2O'na ya da klavyelerine dokunmaz.",
+    "Bir tokenın fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
+    "Süresi dolan tokenlar (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olanlar kalır."
    ],
-   "prototip": "Oyun içi başlangıç fiyatları: sKEYS $1,04, sH2O $0,10, 100 sanal gold $1, sPARAGON $120, sPAL $14.000, sRELIC $45. Kalabalığın değerlemesi bunların çevresinde bir bantta salınır (sKEYS yaklaşık −%15 ile +%17, sRELIC yaklaşık −%32 ile +%46), üstüne sönen itmeler biner.",
+   "prototip": "Oyun sunucusu: enstrüman listesi tam olarak ACTIVE, GRADUATED ya da RUGGED lansmanlardır. Kimse token çıkarmadıysa boştur.",
    "dengeler": [
-    "Oyun içi fiyat bir eşyayı olduğundan çok daha değerli ya da değersiz gösterebilir."
+    "Sığ bir tokenın fiyatı tek gerçek emirle çok oynayabilir."
    ]
   },
   "manip.market": {
    "baslik": "Asla sıfırlanmayan tek piyasa",
-   "nedir": "Her oyuncu gün be gün aynı oyun içi fiyatlara karşı işlem yapar.",
+   "nedir": "Her oyuncu gün be gün aynı gerçek defterlerde ve eğrilerde işlem yapar.",
    "nasil": [
-    "Günlük yeniden açılış ve gerçek fiyata sıfırlama yok: her an bir öncekini sürdürür.",
-    "Kesim hiçbir şeyi sıfırlamaz: piyasa yapıcılar geri çekene dek bir itme gece yarısından sonra da fiyattadır.",
-    "Piyasa yapıcılar itilmiş fiyatı yavaşça kalabalığın kendi değerlemesine çeker.",
-    "Mumlar bir dakikalıktır; grafik son iki saati kapsar."
+    "Günlük yeniden açılış ve sıfırlama yok: bir tokenın eğrisi ve defteri son gerçek işlemden devam eder.",
+    "Kesim hiçbir şeyi sıfırlamaz: açık emirler dolana ya da iptal edilene dek defterde kalır.",
+    "Hiçbir piyasa yapıcı fiyatı geri çekmez. Onu yalnız başka bir gerçek işlem oynatır.",
+    "Mumlar bir dakikalıktır ve gerçek işlemlerden kurulur; grafik son 240 işlem dakikasını kapsar."
    ],
-   "prototip": "Yavaş bir kalabalık değerlemesi artı her itme. Seninkiler, balinalarınkiler ve kalabalığın yanıtları enstrümana göre 4–20 dakikalık yarı ömürle söner, kalabalığın kendi pump ve dump'ları 6–30 ile; hepsi 4 saat içinde biter.",
+   "prototip": "Oyun sunucusu: fiyatlar her gerçek işlemden sırayla yeniden hesaplanır (yeniden oynatma); yeniden başlatma aynı eğriyi gösterir. Zamanlayıcıyla sönen itme yok; kimse işlem yapmazken hiçbir şey oynamaz.",
    "dengeler": [
     "Fiyatlar zamanla gerçeklikten sapabilir."
    ]
   },
   "manip.book": {
    "baslik": "Oyun içi emir defteri",
-   "nedir": "Fiyatın iki yanında bekleyen emirler. Piyasa emri onları kademe kademe yer.",
+   "nedir": "Gerçek oyuncuların fiyatın iki yanında bekleyen limit emirleri. Yeni emir onlara karşı, kendi fiyatlarından, en iyisinden başlayarak dolar.",
    "nasil": [
-    "Emrin ne kadar derine inerse ortalama dolumun o kadar kötüleşir.",
-    "Fiyat dokunduğun son kademeye gider: senin etkin budur.",
-    "Defterin 12 kademesinden (8'i gösterilir) sonra incelmeyi sürdürür; 50x yukarı ya da %98 aşağı hareketten sonra tükenir.",
-    "Kalıntılar ve Paragon tabanları gibi sığ enstrümanlar küçük emirle oynar; sKEYS derin cep ister.",
-    "İşlem ücreti yok (oyun içi kural): maliyet makas ve kendi etkindir."
+    "BUY emri fiyat × büyüklük sanal doları rezerve eder; SELL emri tokenları çantandan ayırır.",
+    "Dolum bekleyen emrin fiyatından olur; önce fiyata, sonra zamana göre. Emrin asla kendi emrine karşı dolmaz.",
+    "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da tokenları geri verir.",
+    "Derinlik uydurulmaz: kimse emir vermediyse iki taraf da boştur. Sekiz kademe gösterilir.",
+    "Defterde işlem ücreti yok (oyun içi kural): maliyet makas ve kendi etkindir."
    ],
-   "prototip": "Enstrüman başına oyun içi piyasa yapıcı derinliği; kademe boyları saniyede bir nefes alır.",
+   "prototip": "Oyun sunucusu eşleştirme motoru, yalnız gerçek emirlerle; her emir ve dolum öncesi ve sonrası fiyatıyla kaydedilir (etki kaydı).",
    "dengeler": [
-    "En çok kaldıracı getiren fiyatı en çok oynatır."
+    "En çok sanal doları getiren sığ bir defteri en çok oynatır."
    ]
   },
   "manip.position": {
    "baslik": "Manipülasyon modunda pozisyon",
-   "nedir": "Kuşandığın klavyenin kaldıracıyla sanal kopyada long ya da short.",
+   "nedir": "Bir lansman tokenında long pozisyon: teminatın eğriden token alır, kapatana dek çantandan ayrı tutulur.",
    "nasil": [
-    "Maliyet: 1x kaldıraç başına 1 gold, H2O yok. 5.0x klavye pozisyon başına 5 gold öder.",
-    "Teminat ortak sanal dolar bakiyesinden gelir; büyüklük = teminat × kaldıraç.",
-    "Açış da kapanış da defteri yürütür; bu yüzden büyük pozisyon fiyatı iki kez oynatır.",
-    "Kayıp teminatın %90'ına ulaşınca likidasyon (oyun içi değer): teminat gider ve zorunlu kapanış deftere vurur.",
-    "Deneme klavyeleri burada da her Fun modülündeki gibi sayılır; deneme bitince pozisyonları kapanır."
+    "Maliyet: 1x kaldıraç başına 1 gold, H2O yok. Klavyeler gelene dek bugün her pozisyon 1.0x (Standard), yani 1 gold.",
+    "Teminat ortak sanal dolar bakiyesinden gelir: $100, $500, $1.000 ya da $5.000; büyüklük = teminat × kaldıraç.",
+    "Açış eğriden alır, kapanış eğriye satar; bu yüzden büyük pozisyon fiyatı iki kez oynatır ve eğri ücretini iki yönde öder.",
+    "Eğri fiyatı teminatın %90'ının kaybedildiği noktayı geçince likidasyon: zorunlu satış, fiyatı oraya iten işlemle aynı transaction'da eğriye vurur.",
+    "Short, token ödünç veren birini gerektirir; oyunda henüz yok, bu yüzden short reddedilir (SHORT_NOT_AVAILABLE). Token başına tek açık pozisyon."
    ],
-   "prototip": "Likidasyonlar oyun içi fiyata karşı saniyede dört kez denetlenir.",
+   "prototip": "Oyun sunucusu: likidasyon o tokendaki her gerçek işlemde denetlenir, zamanlayıcıyla değil; kimse işlem yapmazken hiçbir şey oynamaz.",
    "dengeler": [
-    "50x bir klavye sığ bir defteri karşı taraftaki herkesi likide edecek kadar itebilir."
+    "Büyük bir lansman çantasını boşaltan kurucu eğriyi, üstündeki her long'u likide edecek kadar çökertebilir."
    ]
   },
   "manip.whale": {
    "baslik": "Balina alarmı, pump ve dump",
-   "nedir": "Oyun içi kalabalığın büyük oyuncuları fiyatı sert iter.",
+   "nedir": "Bir tokendaki son 30 dakikanın en büyük gerçek işlemleri.",
    "nasil": [
-    "Balina deftere bir anda vurur; kalabalık pump ya da dump'ı bir ile üç dakikada kurulur, kalabalığın itmene yanıtı 20–60 saniyede.",
-    "Piyasa yapıcılar geri girdikçe her itme söner.",
-    "Sert ittiğinde kalabalık peşine düşebilir ya da sana satabilir.",
-    "Alarm son 30 saniyeden en çok beş balina, pump ve dump gösterir, asla kendi emirlerini değil. Elinde tuttuğun bir enstrümandaki balina öteki ekranlarda da öter."
+    "Fiyatı oynatan her gerçek işlem, büyüklüğü ve öncesi/sonrası fiyatıyla kaydedilir.",
+    "Alarm en büyük beşe kadarını listeler, eşitlikte en yenisi önce, adsız.",
+    "Pump, dump ya da balina üretilmez: kimse büyük işlem yapmadıysa liste boştur.",
+    "Kendi büyük işlemlerin de görünür; kayıt herkes için aynıdır."
    ],
-   "prototip": "Oyun içi kalabalık: dünya tohumunun belirlediği, enstrüman başına beş dakikada en çok bir büyük itme."
+   "prototip": "Oyun sunucusu: gerçek etki kayıtlarından sıralanır; eşik uydurulmaz."
   },
   "manip.records": {
    "baslik": "Kayıtlar kesimden sonra açılır",
-   "nedir": "Oyun içi piyasadaki her emir ve her eşleşme günlük kesimden sonra herkese açılır.",
+   "nedir": "Tasarım, henüz oyunda değil: her emir ve dolumun günlük kesimden sonra adlarıyla açılması. Bugün şerit her zaman adsızdır.",
    "nasil": [
     "Gün içinde şerit fiyat ve büyüklük gösterir, ad değil.",
-    "Kesimden sonra kimin neyi ittiğini herkes görebilir ve tabloyu yeniden hesaplayabilir.",
-    "Eşgüdümlü pump'lar, rug'lar ve kâr aktarımları iz bırakır."
+    "Tasarım, henüz oyunda değil: kesimden sonra kimin neyi ittiğini herkes görebilir ve tabloyu yeniden hesaplayabilir.",
+    "Tasarım, henüz oyunda değil: eşgüdümlü pump'lar, rug'lar ve kâr aktarımları herkese açık iz bırakır. Bugün her etki sunucuda kayıtlıdır, yayımlanmaz."
    ],
-   "prototip": "Kendi emirlerin, artı oyun içi kalabalığın bir önceki günün en büyük beş itmesi adlarıyla. Token işlemleri yalnız seni ve yaratıcıyı adlandırır; öteki adlar ve lansman çantası satışları bu prototipte açılmaz.",
+   "prototip": "Oyun sunucusu her emri, dolumu ve etkiyi arkasındaki hesapla kaydeder; yalnız adsız şerit sunulur. Kesimden sonra adların açılması henüz oyunda değil.",
    "dengeler": [
     "Kayıtlar bir stratejiyi ancak işe yaradığı günün ertesi açar."
    ]
   },
   "manip.board": {
    "baslik": "Manipülasyon tablosu",
-   "nedir": "Bugünün oyun içi kârı, gün başındaki hesabının yüzdesi olarak.",
+   "nedir": "Bugünün gerçekleşen kâr ya da zararı sanal dolarla, yalnız gerçek işlemlerden.",
    "nasil": [
-    "Kapanan pozisyon, satılan token, satılan lansman çantası ve alınan yaratıcı ücretini sayar.",
-    "Günlük kesimde sıfırlanır.",
-    "1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik ve prestij NFT'si öder. KEYS yok.",
+    "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan tokenları ve alınan yaratıcı ücretlerini sayar.",
+    "UTC gece yarısı sıfırlanır; günün satırları gerçekleşen sanal dolara göre sıralanır.",
+    "Tasarım, henüz oyunda değil: 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik ve prestij NFT'si ödemek. KEYS yok.",
     "Ranked'in KEYS şeritlerine asla sayılmaz."
    ],
-   "prototip": "Oyun içi havuzlar: ilk 100'e günde 400 H2O ve 250 gold, havuz ÷ (H100 × sıra) olarak; henüz kozmetik ve prestij NFT'si yok; oyun içi oyuncular.",
+   "prototip": "Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimse bir şey gerçekleştirmediyse boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).",
    "dengeler": [
     "Eşgüdümlü hesaplar arasında taşınan kâr bu tabloya düşebilir."
    ]

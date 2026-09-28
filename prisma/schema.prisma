@@ -4695,6 +4695,8 @@ model SkManipOrder {
   size        Float
   filled      Float             @default(0)
   reservedP1x Int               @default(0)
+  /// SELL emrinde çantadan emre taşınan orantılı maliyet (gerçekleşen kâr için; iptalde çantaya döner).
+  costBasisP1x Int              @default(0)
   status      SkManipEmirDurumu @default(OPEN)
   createdAt   DateTime          @default(now())
   updatedAt   DateTime          @updatedAt

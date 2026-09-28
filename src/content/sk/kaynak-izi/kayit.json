@@ -38,10 +38,10 @@
   "anahtar_cakismasi": 0
  },
  "sayim": {
-  "UYUSMUYOR": 26,
+  "UYUSMUYOR": 25,
   "DOGRULANDI": 55,
   "DOGRULANAMADI": 53,
-  "READER_KARARI": 18
+  "READER_KARARI": 19
  },
  "kayitlar": [
   {
@@ -2900,44 +2900,44 @@
    "anahtar": "manipulasyon-kurgusal-defter-ve-skeys",
    "kategori": "emir_kurali",
    "tur": "OYUN_KURALI",
-   "durum": "UYUSMUYOR",
-   "olgu": "Manipülasyon modu: sKEYS 1,04 çapası ve 'market makers pull it back', sabit başlangıç fiyatları, 12 kademeli sentetik emir defteri (tick×1,6, boyut ×0,92, 50× yukarı/%98 aşağı tükenir)",
-   "gercek_deger": "'Sim KEYS' ve 1,04 çapası hiçbir ekrana bağlanmaz; manipülasyon gerçek oyuncular arasında, kurgusal piyasa yapıcı yok",
+   "durum": "READER_KARARI",
+   "olgu": "Manipülasyon modu (M3-C, 2026-09-28): enstrüman = gerçek oyuncuların çıkardığı tokenlar; defter yalnız gerçek OPEN limit emirleri (boşsa boş), eşleşme maker fiyatından; pozisyon 1,0x (Fun = Standard, M1-D K3), likidasyon %90 teminat; short yok (SHORT_NOT_AVAILABLE). sKEYS/sH2O/sGOLD/sPAL kopyaları, 1,04 çapası ve 12 kademeli sentetik defter KODDAN ve METİNDEN çıktı.",
+   "gercek_deger": "Gerçek oyuncular arasında gerçek defter; kurgusal piyasa yapıcı yok. 'Sim KEYS' ve 1,04 çapası hiçbir ekrana bağlanmaz (h.42).",
    "kaynak": {
     "ad": "Reader KARARI",
     "url": null,
-    "erisim_tarihi": "2026-09-25",
+    "erisim_tarihi": "2026-09-28",
     "canli_olcum": null,
     "karar_satiri": "humming-yawning-moon.md:59 h.42 KARAR ('Sim KEYS'/$1.0420 bağlanmaz) + humming-yawning-moon.md:50 Kurgusal piyasa yapıcı YOK"
    },
-   "kanit": "h.42 kararı manip-market.rules.ts'deki Sim KEYS'i ve $1.0420'yi açıkça ekran dışı bırakıyor; HUKUMLER:241 bu kaynağı kurgusal piyasa yapıcı kararına aykırı diye işaretliyor. Oyuncu metni (manip.icerik.json) hâlâ sKEYS $1,04'ü ve sentetik derinliği anlatıyor.",
+   "kanit": "2026-09-28 M3-C (Server sk-m3-piyasa): manip-market.rules.ts'ten MANIP_INSTRUMENTS/basePrice/botImpacts/bookAt/walkBook/crowdReaction/tapeAt çıktı (sk_saf_kural_guard K4 adları tutar); manip-defter.rules.ts gerçek limit defteri; manip.icerik.json 8 sayfa bugüne uyduruldu (tests/sk/piyasa-bilgi-dogrulugu.test.ts). Eski uyuşmazlık: h.42 kararı Sim KEYS'i ekran dışı bırakıyordu, oyuncu metni hâlâ sKEYS $1,04'ü ve sentetik derinliği anlatıyordu.",
    "kullanim": [
     {
      "no": 247,
-     "kalem": "Manipülasyon piyasası enstrüman çapaları",
-     "deger": "sKEYS 1.04; sH2O 0.1; sGOLD 1; sPARAGON 120; sPAL 14_000; sRELIC 45 (vol, depth, tick, halfLife ile)",
-     "dosya": "Server/src/features/sk-piyasa/manip-market.rules.ts",
-     "satir": 41,
+     "kalem": "Manipülasyon enstrümanları",
+     "deger": "SkTokenLaunch ACTIVE/GRADUATED/RUGGED (gerçek lansmanlar); sentetik çapa yok",
+     "dosya": "Server/src/features/sk-piyasa/manip.service.ts",
+     "satir": null,
      "oyuncu_gordugu_yer": "Manipülasyon modu enstrüman listesi ve fiyatları",
-     "not": "sKEYS birimi '1 sim KEYS = 100,000,000 sim key' (8 ondalık, BTC/sat benzeri) — bu gerçek KEYS token ondalığını mı yansıtıyor, grupta belirtilmemiş."
+     "not": "M3-C kapandı (2026-09-28): 'Sim …' listesi ve 1,04 çapası koddan çıktı."
     },
     {
      "no": 249,
-     "kalem": "Manipülasyon piyasası defter derinliği sınırı",
-     "deger": "market emir fiyat 50x yukarı ya da %98 aşağı gidince defter tükenir; seviye adımı tick×1.6, boyut ×0.92",
-     "dosya": "Server/src/features/sk-piyasa/manip-market.rules.ts",
-     "satir": 200,
+     "kalem": "Emir defteri derinliği",
+     "deger": "yalnız gerçek OPEN limit emirleri, 8 kademe gösterilir; boşsa boş; eşleşme maker fiyatından (eslestir)",
+     "dosya": "Server/src/features/sk-piyasa/manip-defter.rules.ts",
+     "satir": null,
      "oyuncu_gordugu_yer": "büyük market emrinde ortalama dolum fiyatı / fiyat etkisi",
-     "not": null
+     "not": "M3-C kapandı (2026-09-28): 50x/%98 sentetik tükenme kuralı yok."
     },
     {
      "no": 323,
      "kalem": "Manipülasyon modu başlangıç fiyatları / gold çevrimi",
-     "deger": "sKEYS $1,04 · sH2O $0,10 · 100 sanal gold = $1 · sPARAGON $120 · sPAL $14.000 · sRELIC $45; bant sKEYS ≈ −%15/+%17, sRELIC ≈ −%32/+%46",
+     "deger": "manip.copies → 'Instruments': sKEYS/sH2O/sGOLD/sPAL oyunda yok; fiyat eğri + gerçek limit emirleri",
      "dosya": "Server/src/content/sk/info/manip.icerik.json",
-     "satir": 37,
+     "satir": null,
      "oyuncu_gordugu_yer": "manip.copies bilgi sayfası",
-     "not": "Görev notundaki '100 P1X = 1 $' bu grupta yok; buradaki çevrim '100 sanal gold = $1'. TR manip.tr:33 aynı."
+     "not": "M3-C kapandı (2026-09-28): metin bugüne uyduruldu (dogruluk.mjs)."
     },
     {
      "no": 474,
@@ -2946,7 +2946,7 @@
      "dosya": "IOS/CryptoHighway/SK/Bilgi/icerik/manip.icerik.json",
      "satir": 37,
      "oyuncu_gordugu_yer": "ⓘ manip.copies · IN THIS GAME",
-     "not": "sKEYS $1.04 ↔ wallet.value KEYS $1 farklı (farklı enstrüman, bilinçli olabilir)."
+     "not": "Server aynası M3-C'de düzeldi (2026-09-28); iOS kopyası ayna.py ile gelir (I4-B/kabul)."
     },
     {
      "no": 476,
@@ -2955,21 +2955,21 @@
      "dosya": "IOS/CryptoHighway/SK/Bilgi/icerik/manip.icerik.json",
      "satir": 70,
      "oyuncu_gordugu_yer": "ⓘ manip.book · HOW IT WORKS",
-     "not": null
+     "not": "Server aynası M3-C'de düzeldi (2026-09-28): 'Eight levels are shown', sentetik sınır yok; iOS kopyası ayna.py ile gelir."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "Manipulation mode prices a practice KEYS near 1.04 and uses a built 12-level order book instead of real players.",
-     "tr": "Manipülasyon modu 1,04 civarında bir alıştırma KEYS'i ve gerçek oyuncu yerine kurulmuş 12 kademeli defter kullanıyor."
+     "en": "Manipulation mode trades only tokens real players launched, on a book of real orders; no house market maker and no practice KEYS.",
+     "tr": "Manipülasyon modu yalnız gerçek oyuncuların çıkardığı tokenları, gerçek emirlerden kurulu bir defterde işletir; kasa piyasa yapıcısı yok."
     },
     "kaynak": {
      "en": "Game rule",
      "tr": "Oyun kuralı"
     },
     "oyunda": {
-     "en": "In game: 1.04 anchor, built book",
-     "tr": "Oyunda: 1,04 çapası, kurulmuş defter"
+     "en": "In game: real launches, real order book",
+     "tr": "Oyunda: gerçek lansmanlar, gerçek emir defteri"
     },
     "gercekte": {
      "en": "Game rule: real players, no house market maker",
@@ -3779,25 +3779,25 @@
    "kategori": "esik_parametre",
    "tur": "OYUN_KURALI",
    "durum": "UYUSMUYOR",
-   "olgu": "Üretilmiş oyuncu/pozisyon: launchpad simüle kalabalık (6 dk'da bir), rug sonrası sahiplerin %35 satışı, arena bot maliyeti, First Strike 1.800 oyun içi oyuncu, Fun tahtasında 3.000 oyun içi oyuncu, perps akışında üretilmiş pozisyon ve cüzdanlar",
+   "olgu": "Üretilmiş oyuncu/pozisyon: arena bot maliyeti, First Strike 1.800 oyun içi oyuncu, Fun tahtasında 3.000 oyun içi oyuncu, perps akışında üretilmiş pozisyon ve cüzdanlar. (Launchpad kalabalığı ve rug paniği M3-C'de kapandı: gerçek oyuncular, kimse senin yerine satmaz.)",
    "gercek_deger": "Sahte oyuncu yok; manipülasyon ve launchpad gerçek oyuncular arasında; perps akışı gerçek büyük pozisyonlardan; boş piyasada dürüst boş hâl; perps-flow üreticisi ve launchpad kalabalığı taşınmaz",
    "kaynak": {
     "ad": "Reader KARARI",
     "url": null,
-    "erisim_tarihi": "2026-09-25",
+    "erisim_tarihi": "2026-09-28",
     "canli_olcum": null,
     "karar_satiri": "humming-yawning-moon.md:50 Kurgusal piyasa yapıcı YOK + humming-yawning-moon.md:28 Her şey gerçek"
    },
-   "kanit": "Plan:50 kurgusal piyasa yapıcıyı, üretilmiş perps akışını ve launchpad kalabalığını açıkça dışarıda bırakıyor; plan:28 sahte oyuncuyu yasaklıyor. Bu kalemler üretilmiş nüfus ve bot davranışı taşıyor (#243/#322/#472'de yalnız PANIC_SHARE %35 kısmı bu kayda girer, rug eşiği ayrı kayıtta). Arena bot rakibi arşiv:243 (7)'de de 'bot yok' hükmüyle çatışıyor.",
+   "kanit": "Plan:50 kurgusal piyasa yapıcıyı, üretilmiş perps akışını ve launchpad kalabalığını açıkça dışarıda bırakıyor; plan:28 sahte oyuncuyu yasaklıyor. Bu kalemler üretilmiş nüfus ve bot davranışı taşıyor (#243/#322/#472'de yalnız PANIC_SHARE %35 kısmı bu kayda girer, rug eşiği ayrı kayıtta). Arena bot rakibi arşiv:243 (7)'de de 'bot yok' hükmüyle çatışıyor. — M3-C (2026-09-28): launchpad satırları KAPANDI: launchpad.rules.ts'ten PANIC_SHARE/LAUNCH_EVERY_MS/SNIPE_MS/bot adları/tohumdan kader çıktı, launch.icerik.json 10 sayfa bugüne uyduruldu; arena (M4), strike/terminal kalabalık sayıları ve perps akışı (S4-D) AÇIK.",
    "kullanim": [
     {
      "no": 242,
-     "kalem": "Launchpad kalabalık başlatma sıklığı ve adım",
-     "deger": "LAUNCH_EVERY_MS 6 dk; STEP_MS 5 sn; ACTIVE 6 saat; SNIPE 15 sn",
+     "kalem": "Launchpad: kalabalık yok",
+     "deger": "ACTIVE_MS 6 sa → EXPIRED (alım yok, satış açık); LAUNCH_EVERY_MS/STEP_MS/SNIPE_MS çıktı",
      "dosya": "Server/src/features/sk-piyasa/launchpad.rules.ts",
-     "satir": 64,
+     "satir": null,
      "oyuncu_gordugu_yer": "launchpad yeni token akışı",
-     "not": null
+     "not": "M3-C kapandı (2026-09-28)."
     },
     {
      "no": 254,
@@ -3838,20 +3838,20 @@
     {
      "no": 243,
      "kalem": "Rug tanımı eşiği",
-     "deger": "RUG_DROP 0.8 (fiyat öncekinin %80'inin altına düşerse rug); PANIC_SHARE 0.35",
+     "deger": "RUG_DROP 0.8 gerçek olay etiketi (kurucunun satışı fiyatı ≥ 1/5 düşürdü); PANIC_SHARE çıktı",
      "dosya": "Server/src/features/sk-piyasa/launchpad.rules.ts",
-     "satir": 72,
+     "satir": null,
      "oyuncu_gordugu_yer": "token durumunda 'rugged' etiketi",
-     "not": null
+     "not": "M3-C kapandı (2026-09-28): rug gerçek olay, panik yok."
     },
     {
      "no": 322,
      "kalem": "PUMPING/DUMPING ve rug eşiği",
-     "deger": "5 dk'da %15'ten fazla; fiyatı en az beşte bir düşüren satış = rug, sahipler %35 satar",
+     "deger": "5 dk'da %15'ten fazla; fiyatı en az beşte bir düşüren lansman çantası satışı = rug; kimse senin yerine satmaz",
      "dosya": "Server/src/content/sk/info/launch.icerik.json",
-     "satir": 45,
+     "satir": null,
      "oyuncu_gordugu_yer": "launch.status ve launch.rug (satır 161)",
-     "not": null
+     "not": "M3-C kapandı (2026-09-28): metin bugüne uyduruldu."
     },
     {
      "no": 472,
@@ -3860,7 +3860,7 @@
      "dosya": "IOS/CryptoHighway/SK/Bilgi/icerik/launch.icerik.json",
      "satir": 161,
      "oyuncu_gordugu_yer": "ⓘ launch.rug · HOW IT WORKS",
-     "not": null
+     "not": "Server aynası M3-C'de düzeldi (2026-09-28); iOS kopyası ayna.py ile gelir."
     }
    ],
    "balon": {

@@ -217,6 +217,11 @@ describe('L · launchpad', () => {
     expect(al.body.tokens).toBeGreaterThan(0);
     expect(al.body.priceAfter).toBeGreaterThan(al.body.priceBefore);
     expect(await p1x(B)).toBe(once - 500 * P1X);
+    // kurucu payı: ücretin YARISI (Studio creatorShare 0,5) — %1 × $500 = $5 → $2,50 = 250 P1X birikir
+    const satir = await prisma.skTokenLaunch.findUniqueOrThrow({ where: { id } });
+    const devPayi = Math.floor(((1000 * CURVE.feeBps) / 10_000) * CURVE.creatorShare * P1X);
+    expect(satir.creatorFeeUnpaidP1x).toBe(devPayi + Math.floor(((500 * CURVE.feeBps) / 10_000) * 0.5 * P1X));
+    expect(Math.round(al.body.feeUsd * P1X)).toBe(500 * P1X * CURVE.feeBps / 10_000);
     const d = await request(app).get(`/sk/launch/${id}`).set('Authorization', tok(B));
     expect(d.body.holders).toBe(2);
     expect(d.body.bag.amount).toBeCloseTo(al.body.tokens);
@@ -310,7 +315,8 @@ describe('L · launchpad', () => {
     const t0 = new Date('2026-09-15T10:00:00Z');
     const l = await lansmanYap(A, { name: 'Expiry', ticker: 'EXP1', devBuy: 250, antiSniper: false, vestPct: 0 }, t0);
     lansmanlar.push(l.id);
-    const gec = new Date(t0.getTime() + ACTIVE_MS);
+    expect(ACTIVE_MS).toBe(6 * 3_600_000); // ⓘ launch.status / launch.page: 6 saat
+    const gec = new Date(t0.getTime() + 6 * 3_600_000);
     await expect(islemYap(B, l.id, { side: 'buy', amount: 10 }, gec)).rejects.toMatchObject({ code: 'LAUNCH_EXPIRED' });
     const f = await feed(A, gec); // 90 dk penceresi dışında; kurucunun kendi lansmanı listede kalır
     expect(f.launches.find((x) => x.id === l.id)?.status).toBe('expired');
