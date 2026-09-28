@@ -782,11 +782,11 @@ async function seedTopUps() {
       storeProductId: string;
       currency: string;
       /**
-       * `null` = miktar HENÜZ KARARLAŞMADI (M2 · S2-e, H2O kademeleri): sayı
-       * Reader'ın ASC'de açacağı üründen gelir (`Server/DURUM.md`), koddan
-       * değil. Yer tutucu miktar YAZILMAZ — 0 ya da uydurma bir sayı, fiyatı
-       * 0 olan aktif ürün sınıfının ikizi olurdu (`catalog-prices.config.ts`).
-       * Satır yaratılmaz; ürün satırı zaten `INACTIVE` doğar.
+       * `null` = miktar HENÜZ KARARLAŞMADI (M2 · S2-e'de H2O kademeleri böyle
+       * doğdu; miktarları `DERSLER.md` KARAR 20 ile yazıldı). Yer tutucu
+       * miktar YAZILMAZ — 0 ya da uydurma bir sayı, fiyatı 0 olan aktif ürün
+       * sınıfının ikizi olurdu (`catalog-prices.config.ts`). Satır yaratılmaz;
+       * ürün satırı zaten `INACTIVE` doğar.
        */
       amount: string | number | null;
     }>[number]

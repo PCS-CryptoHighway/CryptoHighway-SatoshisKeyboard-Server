@@ -102,28 +102,38 @@ export const USD_BY_APPLE_PRODUCT_ID: Record<string, number> = {
   // BİLEREK `status: INACTIVE` doğar — karanlığı AÇILIŞ KARARI belirler,
   // eksik altyapı değil.
   'com.cryptohighway.pack.founder': 4.99,
+
+  // ── M2 · H2O kademeleri (2026-09-28, `DERSLER.md` KARAR 20).
+  //
+  // Fiyatlar Gold merdiveninin AYNI üç basamağı; miktar (`topup.seed.json`)
+  // o basamaktaki Gold'un dörtte biri: 250 · 1.875 · 6.250 H2O. Dört, SK'nin
+  // kendi takas oranı — Scroll Pack 120 Gold ya da 30 H2O (`sk-klavye/
+  // packs.rules.ts`). Böylece aynı sekmede yan yana duran iki bölümden biri
+  // ötekinin tuzağı olmaz ve kur her basamakta yükselir (ölü basamak yok).
+  // Seed satırları yine `status: INACTIVE` doğar (Genesis emsali): ürün ASC'de
+  // açılıp `SK_IAP_H2O_ENABLED` açılana dek satılmaz.
+  'com.cryptohighway.h2o_tier_1': 0.99,
+  'com.cryptohighway.h2o_tier_2': 4.99,
+  'com.cryptohighway.h2o_tier_3': 9.99,
 };
 
 /**
  * FİYATI READER'DA OLAN SKU'LAR (M2 · S2-e, 2026-09-28; `M2-MIMARI-NOTU.md`
  * §3.5 · §9 D9).
  *
- * H2O kademeleri kodda DOĞAR ama fiyatı ve miktarı Reader'ın ASC'de açacağı
- * üründen gelir. Haritaya yer tutucu bir sayı yazmak, bu dosyanın öldürmek
- * için yazıldığı sınıfın ikizi olurdu (uydurma fiyatla doğan ürün). O yüzden
- * bu SKU'lar `USD_BY_APPLE_PRODUCT_ID`ye GİRMEZ: `catalogUsdPrice` `null`
- * döner → `seedStatusFor` `INACTIVE` → satılamaz, gelir hesabına girmez.
+ * Fiyatı henüz kararlaşmamış bir SKU kodda doğacaksa buraya girer; haritaya
+ * yer tutucu bir sayı yazmak, bu dosyanın öldürmek için yazıldığı sınıfın
+ * ikizi olurdu (uydurma fiyatla doğan ürün). Buradaki SKU `catalogUsdPrice`
+ * `null` döner → `seedStatusFor` `INACTIVE` → satılamaz, gelir hesabına girmez.
  *
  * Kapsam nöbeti (`tests/store-product/catalog-prices-coverage.test.ts`) bu
  * kümeyi haritanın açık bir istisnası sayar: seed'de satırı olup fiyatı ne
- * haritada ne burada olan SKU yine kırmızıdır. Reader fiyatı verince SKU
- * buradan ÇIKAR, haritaya GİRER — ikisinde birden olamaz.
+ * haritada ne burada olan SKU yine kırmızıdır. Fiyat gelince SKU buradan
+ * ÇIKAR, haritaya GİRER — ikisinde birden olamaz.
+ *
+ * BUGÜN BOŞ: üç H2O kademesi KARAR 20 ile haritaya geçti.
  */
-export const FIYATI_READERDA_SKULAR: ReadonlySet<string> = new Set([
-  'com.cryptohighway.h2o_tier_1',
-  'com.cryptohighway.h2o_tier_2',
-  'com.cryptohighway.h2o_tier_3',
-]);
+export const FIYATI_READERDA_SKULAR: ReadonlySet<string> = new Set<string>([]);
 
 /**
  * Bir SKU'nun katalog USD fiyatı — bilinmiyorsa `null`.
