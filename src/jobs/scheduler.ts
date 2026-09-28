@@ -23,6 +23,7 @@ import { processTmeRoll } from './tme-roll.job';
 import { processExpiredBarters } from './barter-expiry.job';
 import { processVendorRestock } from './vendor-restock.job';
 import { processBekleyenTeslimler } from './bekleyen-teslim.job';
+import { processSkCouncilSnapshot, processSkSeasonRoll, processSkVoteSettle } from './sk-efsane.job'; // M3-B
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -625,6 +626,14 @@ export const initializeJobs = () => {
     }),
     { timezone: 'UTC' },
   );
+
+  // M3-B · SK efsane (2026-09-28): oy sayımı + kilit iadesi (Pazartesi 00:00),
+  // konsey fotoğrafı (00:05), sezon devri (00:15). Modül kapalıyken üçü de
+  // hiçbir şey yazmaz (`sk-efsane.job.ts`). Okuma uçları aynı işi tembel de
+  // yapar — cron gecikse de sonuç ve iade kaybolmaz.
+  cron.schedule('0 0 * * 1', olcumlu('sk.vote.settle', () => processSkVoteSettle()), { timezone: 'UTC' });
+  cron.schedule('5 0 * * *', olcumlu('sk.council.snapshot', () => processSkCouncilSnapshot()), { timezone: 'UTC' });
+  cron.schedule('15 0 * * *', olcumlu('sk.season.roll', () => processSkSeasonRoll()), { timezone: 'UTC' });
 
   // 🔴 SAYI SAYILIR, İDDİA EDİLMEZ (2026-08-19).
   //

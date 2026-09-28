@@ -10,7 +10,7 @@
     "Yeni bir şey çıkmadan önce konseye danışılır ve üyeleri tasarım aşamasındaki sürümleri dener.",
     "Denemek tasarım sürecinin parçasıdır, erken erişim değil: üyeler yayımlanan içeriği herkesle aynı anda oynar."
    ],
-   "prototip": "Oyun içi üyeler ve oyun içi seriler.",
+   "prototip": "Koltuklar oyun sunucusunda gerçek Primal Ancient Legendary sahiplerinden ve gerçek Günlük Seri'lerinden gelir. O klavyeler oyuna girene dek 21 koltuğun hepsi boştur ve koşul görünür.",
    "dengeler": [
     "Üyeler de yarışan oyunculardır; bir diskalifiyeyi onaylamak bir rakibi yargılamak anlamına gelebilir."
    ]
@@ -21,10 +21,10 @@
    "nasil": [
     "21 koltuk sabittir.",
     "Serini bozarsan koltuğu anında kaybedersin.",
-    "Koltuk, sırada en uzun seriye sahip Primal Ancient Legendary sahibine geçer; böylece konsey hep doludur.",
+    "Koltuk, sırada en uzun seriye sahip Primal Ancient Legendary sahibine geçer; koltuk yalnız dolduracak sahip kalmadığında boş kalır.",
     "Bir Primal Ancient Legendary satın alınabilir ama bir seri satın alınamaz; bu yüzden koltuk tek başına satın alınamaz."
    ],
-   "prototip": "Serileri sabit oyun içi günlerde bozulan 47 tohumlu Primal Ancient Legendary sahibi; senin koltuğun kendi Günlük Seri'ni kullanır."
+   "prototip": "Tohumlu sahip yok: en uzun canlı Günlük Seri'ye sahip gerçek sahipler oturur; son eylemi dünden önce olan seri kırılmış sayılır. Konsey her gün 00:05 UTC'de kaydedilir; koltuk değişimi olduğu gün görünür."
   },
   "council.power": {
    "baslik": "Konsey ne yapabilir",
@@ -34,7 +34,7 @@
     "Kapsamı: yeni modlar ve modüller, görseller ve ses, AI ajanının davranışı, sezon temaları ve olaylar.",
     "Kapsamı dışında: ekonomi, yeni eşyalar ve kademeler, Ranked piyasa kümesi, yeni oyuncu deneyimi."
    ],
-   "prototip": "Oyun içi danışmalar."
+   "prototip": "Tasarım, henüz oyunda değil: danışmalar ve zincirde onaylar; oyun sunucusu yalnız kimin oturduğunu gösterir."
   }
  }
 }

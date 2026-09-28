@@ -10,9 +10,9 @@
     "Sezon teması ve etkinlikler: seçenekler konseyden, şirketin açık sözüyle uygulanır.",
     "Kozmetik tasarımlar: seçenekler konseyden, artı iki bireysel sezon şampiyonunun tasarımları; şirketin açık sözüyle uygulanır.",
     "Sonraki modül önceliği: seçenekler konseyden, şirketin açık sözüyle uygulanır.",
-    "Ranked'in haftalık piyasa takımı: çıtayı geçen her piyasa adaydır ve sonucu kod kendiliğinden uygular."
+    "Tasarım, henüz oyunda değil: Ranked'in haftalık piyasa takımı: çıtayı geçen her piyasa adaydır ve sonucu kod kendiliğinden uygular."
    ],
-   "prototip": "Oyun içi öneriler ve oyun içi ağırlıklar; oylamalar Pazartesiden Pazartesiye, 00:00 UTC koşar. En çok ağırlıklı dört piyasa sonraki haftanın Ranked takımına girer (oyun içi sayı).",
+   "prototip": "Öneriler yalnız sahibinin kararıyla yazılmış listeden gelir, her biri kaynağını söyler; önerisiz hafta bunu yazar. Oylamalar Pazartesiden Pazartesiye, 00:00 UTC koşar; sonuçlar gerçek sayımdır. Her sonuç şimdilik tavsiyedir: şirket karar verir ve açıkça söyler.",
    "dengeler": [
     "Kodla bağlayıcı olan yalnız piyasa takımıdır. Tema, kozmetik ve modül sırası şirketin sözüne dayanır, çünkü modülleri kod değil insanlar yapar."
    ]
@@ -25,7 +25,7 @@
     "Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, Jupiter'da stake edilen JUP gibi.",
     "Tek birim, ayarlanacak oran yok demektir; KEYS'i klavyelere bölmek bir şey kazandırmaz."
    ],
-   "prototip": "Klavyelerinin forge KEYS'i, başarısız vuruşlar ve Satoshi’s Keyboard'ın 0,21 KEYS'i dahil, artı burada kilitlediğin. Master sayılmaz (oyun içi varsayım).",
+   "prototip": "Klavyelerinin forge KEYS'i artı burada kilitlediğin; koruyucu Satoshi’s Keyboard'ın 0,21 KEYS'ini ekler. Master sayılmaz. Ağırlık yoksa oy yok. Tasarım, henüz oyunda değil: KEYS ve forge edilmiş klavyeler; bugün kimsenin ağırlığı yok.",
    "dengeler": [
     "Standard klavyeye KEYS harcanmaz; bu yüzden KEYS'i olmayan yeni oyuncunun oyu yoktur."
    ]
@@ -38,7 +38,7 @@
     "Erken çıkış yok.",
     "Kilidin ağ ücreti key'den çıkar."
    ],
-   "prototip": "Kilit oyun içidir: KEYS bakiyenden çıkar, oy bitince döner ve ağ ücreti alınmaz.",
+   "prototip": "Kilit oyun sunucusundadır: KEYS bakiyenden çıkar, oy Pazartesi 00:00 UTC'de bitince bir kez döner ve ağ ücreti alınmaz. Tasarım, henüz oyunda değil: KEYS; bugün hiçbir şey kilitlenemez.",
    "dengeler": [
     "Sayım dışarıdaki bir programa bağlıdır; değişirse güncelleme gerekebilir."
    ]
@@ -50,7 +50,7 @@
     "Jupiter'da takım cüzdanlarının oy gücü güveni kırdı ve oylamayı durdurdu.",
     "Söz kodla zorlanamaz, çünkü KEYS taşınabilir; ama transferler ve oylar zincirde, herkesin izlemesine açık."
    ],
-   "prototip": "Şirketin ağırlığı 0 görünür."
+   "prototip": "Şirketin oyun sunucusunda ağırlığı yok: yalnız oyuncuların klavyeleri ve kilitleri sayılır."
   },
   "vote.markets": {
    "baslik": "Piyasa takımı adayları",
@@ -60,7 +60,7 @@
     "Organik skor, Jupiter'ın bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.",
     "Listeyi kimse elle kurmaz."
    ],
-   "prototip": "Oyun içi skorlar.",
+   "prototip": "Tasarım, henüz oyunda değil: skorlu adaylar. Piyasa önerisi yalnız sahibinin yazılı listesinden gelir; sonucu tavsiyedir.",
    "dengeler": [
     "Çıtanın bir parçası dışarıdan bir skordur."
    ]
@@ -70,10 +70,10 @@
    "nedir": "Geçen haftanın oyu neye karar verdi.",
    "nasil": [
     "Tema, kozmetik ve modül sonuçları şirketin açık sözüyle uygulanır.",
-    "Piyasa takımı sonucunu kod, sonraki hafta için kendiliğinden uygular.",
+    "Tasarım, henüz oyunda değil: piyasa takımı sonucunu kod, sonraki hafta için kendiliğinden uygular.",
     "O oylar için kilitlenen KEYS bitince geri döndü."
    ],
-   "prototip": "Oyun içi ağırlıklardan oyun içi sonuçlar. En çok ağırlıklı dört piyasa sonraki haftanın Ranked takımına girer (oyun içi sayı)."
+   "prototip": "Gerçek ağırlıklardan gerçek sonuçlar, oy kapanınca dondurulur; en üstteki ikisi eşitse kazanan yoktur. Sonuçlar tavsiyedir: henüz kodla hiçbir şey uygulanmaz."
   }
  }
 }

@@ -10,7 +10,7 @@
     "Before anything new ships, the council is consulted and its members test the design-stage versions.",
     "Testing is part of the design process, not early access: members play released content at the same moment as everyone."
    ],
-   "prototip": "In-game members and in-game streaks.",
+   "prototip": "Seats come from real Primal Ancient Legendary owners and their real Daily Streak on the game server. Until those keyboards are in the game, all 21 seats are empty and the condition shows.",
    "urun": "Game server; approvals of disqualification notes are written on chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
@@ -25,10 +25,10 @@
    "nasil": [
     "Fixed at 21 seats.",
     "Break your streak and you lose the seat immediately.",
-    "The seat passes to the Primal Ancient Legendary owner with the next longest streak, so the council is always full.",
+    "The seat passes to the Primal Ancient Legendary owner with the next longest streak; a seat stays empty only when no owner is left to fill it.",
     "A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own."
    ],
-   "prototip": "47 seeded Primal Ancient Legendary owners whose streaks break on fixed in-game days; your seat uses your own Daily Streak.",
+   "prototip": "No seeded owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"
@@ -42,7 +42,7 @@
     "Scope: new modes and modules, visuals and sound, the AI agent’s behavior, season themes and events.",
     "Outside its scope: the economy, new items and tiers, the Ranked market set, the new-player experience."
    ],
-   "prototip": "In-game consultations.",
+   "prototip": "Design, not in the game yet: consultations and on-chain approvals; the game server only shows who sits.",
    "urun": "Council approvals are on chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

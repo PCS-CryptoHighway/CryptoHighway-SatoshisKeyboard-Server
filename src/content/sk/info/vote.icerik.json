@@ -10,9 +10,9 @@
     "Season theme and events: options by the council, applied on the company’s public word.",
     "Cosmetic designs: options by the council, plus the designs of the two individual season champions; applied on the company’s public word.",
     "Next module priority: options by the council, applied on the company’s public word.",
-    "Ranked’s weekly market set: every market that passes the bar is a candidate, and code applies the result automatically."
+    "Design, not in the game yet: Ranked’s weekly market set: every market that passes the bar is a candidate, and code applies the result automatically."
    ],
-   "prototip": "In-game proposals and in-game weights; votes run Monday to Monday, 00:00 UTC. The four markets with the most weight enter next week’s Ranked set (in-game count).",
+   "prototip": "Proposals come only from a list written by the owner’s decision, each naming its source; a week without one says so. Votes run Monday to Monday, 00:00 UTC, and results are real counts. Every result is advice for now: the company decides and says so publicly.",
    "urun": "Vote count on chain; locks in Jupiter Lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
@@ -29,7 +29,7 @@
     "KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.",
     "One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing."
    ],
-   "prototip": "Your keyboards’ forge KEYS, failed strikes and Satoshi’s Keyboard’s 0.21 KEYS included, plus what you lock here. The Master doesn’t count (in-game assumption).",
+   "prototip": "Your keyboards’ forge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and forged keyboards, so no one has weight today.",
    "urun": "Forge records and Jupiter Lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
@@ -46,7 +46,7 @@
     "No early exit.",
     "The network fee for the lock comes out of key."
    ],
-   "prototip": "The lock is in-game: KEYS leave your balance, come back when the vote ends, and no network fee is charged.",
+   "prototip": "The lock is on the game server: KEYS leave your balance, come back once when the vote ends on Monday 00:00 UTC, and no network fee is charged. Design, not in the game yet: KEYS, so nothing can be locked today.",
    "urun": "Jupiter Lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
@@ -62,7 +62,7 @@
     "On Jupiter, team wallets’ voting power broke trust and paused voting.",
     "The promise can’t be enforced by code, because KEYS can move, but transfers and votes are on chain for anyone to watch."
    ],
-   "prototip": "The company’s weight shows as 0.",
+   "prototip": "The company has no weight on the game server: only players’ keyboards and locks count.",
    "urun": "On-chain transfers and votes.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"
@@ -76,7 +76,7 @@
     "Organic score is Jupiter’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.",
     "Nobody builds the list by hand."
    ],
-   "prototip": "In-game scores.",
+   "prototip": "Design, not in the game yet: scored candidates. A market proposal can only come from the owner’s written list, and its result is advice.",
    "urun": "Jupiter Tokens API and on-chain pools.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
@@ -90,10 +90,10 @@
    "nedir": "What last week’s vote decided.",
    "nasil": [
     "Theme, cosmetic and module results are applied on the company’s public word.",
-    "The market set result is applied by code, automatically, for the next week.",
+    "Design, not in the game yet: the market set result is applied by code, automatically, for the next week.",
     "KEYS locked for those votes came back when they ended."
    ],
-   "prototip": "In-game results from in-game weights. The four markets with the most weight enter next week’s Ranked set (in-game count).",
+   "prototip": "Real results from real weights, frozen when the vote closes; if the top two tie, there is no winner. Results are advice: nothing is applied by code yet.",
    "urun": "Votes counted on chain; the market set applied by code.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

@@ -73,6 +73,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK CryptoTerminal (/sk/terminal: markets · quote · positions · trades · flow · board · lanes · signing-key) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Fiyat yalnız canlı (tik ≤ 5 sn), yoksa PRICE_OFFLINE; ücret 10 bps her dolumda.',
   },
+  // M3-B · S3-B (2026-09-28): efsane · konsey · oy · hall tek modül, tek
+  // bayrak; `SK_BOOTSTRAP_ENABLED` şemsiyesinin ALTINDA, kullanıcı-bazlı.
+  {
+    key: 'SK_LEGEND_ENABLED',
+    description:
+      'SK efsane · konsey · oy · hall (/sk/legend · /sk/council · /sk/vote · /sk/hall) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404 ve üç cron boşa döner. Bekçi yoksa boş taht; PAL sahibi yoksa 21 boş koltuk; öneri yoksa boş hafta.',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {

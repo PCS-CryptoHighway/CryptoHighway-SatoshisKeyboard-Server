@@ -11,7 +11,7 @@
     "The Primal Ancient Legendary transforms into Satoshi’s Keyboard. The next player who pays on a day the keeper has no shield takes it, and the previous keeper loses it completely.",
     "Even the keeper never counts the goal as finished."
    ],
-   "prototip": "In-game keepers and an in-game claim; nothing is on chain.",
+   "prototip": "The keeper and every handoff live on the game server; nothing is on chain. Until KEYS and Primal Ancient Legendary keyboards are in the game, the throne stays empty and can’t be claimed, but its price and rules show.",
    "urun": "A real NFT in the keeper’s wallet. A vault program holds the right to move it to the next payer.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
@@ -29,7 +29,7 @@
     "The KEYS price is symbolic. The real price is the burned Primal Ancient Legendary: every handoff destroys one.",
     "Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.21 KEYS."
    ],
-   "prototip": "The claim runs in this browser; the boss fight is a cinematic, the payment decides.",
+   "prototip": "The claim runs on the game server in one step: the Primal Ancient Legendary burns, 0.21 KEYS is paid and the old keeper’s line closes. It stays closed until KEYS and Primal Ancient Legendary keyboards are in the game.",
    "urun": "Vault program: transfer right to whoever pays.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
@@ -48,7 +48,7 @@
     "KEYS bought on the market can’t pay the shield: on chain a seller can’t choose the buyer, and paying from the wallet would let money hold it forever.",
     "The shield KEYS go to the for-sale stock."
    ],
-   "prototip": "Any KEYS reward at a cutoff pays it, after the first reward’s account rent; a reward under 1 KEYS is taken whole (in-game assumption). A new keeper starts unshielded. The in-game keeper is vulnerable unless the presenter panel shields it.",
+   "prototip": "At the cutoff, before the keeper’s Ranked reward is sent: 1 KEYS, or the whole reward if it is smaller. It protects until the next cutoff, and one cutoff takes it only once. A new keeper starts unshielded, and a wallet can’t buy it. Design, not in the game yet: the Ranked KEYS reward, so no shield is paid today.",
    "urun": "Deducted before the cutoff transfer; the rule is written into the code before the KEYS treasury is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"
@@ -64,7 +64,7 @@
     "Vote weight.",
     "It gives 250x; nothing above that gives competitive power."
    ],
-   "prototip": "The title and the record show on this page and in the handoff cinematic.",
+   "prototip": "The keeper number and the permanent record come from the game server, and the keeper’s vote weight counts. Design, not in the game yet: the look, the animation and the title on leaderboards, in chat and in team lists.",
    "urun": "The title on the game server; the record on chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"
@@ -78,7 +78,7 @@
     "A new keeper adds a line; no line is ever removed.",
     "The number is the keeper’s permanent title, like “Keeper No. 7”."
    ],
-   "prototip": "An in-game history before you arrived, fixed to the day you connected a wallet, plus every handoff you take part in.",
+   "prototip": "Only real handoffs on the game server, newest first; no history is invented before you arrived. Until the first handoff the record is empty.",
    "urun": "A permanent on-chain record of the keyboard’s history.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"
@@ -108,7 +108,7 @@
     "The forge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.",
     "So the keeper weighs almost exactly what that Primal Ancient Legendary weighed."
    ],
-   "prototip": "Added to your weight on the vote page.",
+   "prototip": "On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ forge KEYS.",
    "urun": "Vote count.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

@@ -7,11 +7,11 @@
    "zincir": "on-chain",
    "nedir": "The season winners of the two individual lanes, written permanently.",
    "nasil": [
-    "Trade PnL average and account %: each season’s first place is written on chain.",
+    "Trade PnL average and account %: each season’s first place is written in the hall. Design, not in the game yet: the on-chain record.",
     "The team champion doesn’t enter; the hall honors individual skill.",
     "It gives no power or access, only recognition."
    ],
-   "prototip": "In-game seasons of 60 days.",
+   "prototip": "Seasons of 60 days on the game server; Season 1 starts on the first day the hall runs. Champions come only from the real ranked lanes; until those lanes run, a season closes without a champion and says why.",
    "urun": "On-chain record.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -22,11 +22,11 @@
    "nedir": "Seasons run on top of the daily, weekly, monthly and all-time lanes.",
    "nasil": [
     "A season lasts two or three months.",
-    "At its end: a large KEYS reward on top of the daily distribution, a special NFT and a permanent badge.",
+    "Design, not in the game yet: at its end, a large KEYS reward on top of the daily distribution, a special NFT and a permanent badge.",
     "The season KEYS reward waits seven days for disputes; daily, weekly and monthly rewards are paid at the cutoff.",
     "The winners of the two individual lanes enter the Hall of Champions."
    ],
-   "prototip": "In-game seasons of 60 days, with Season 3 live. The season reward is an in-game 5,000 KEYS.",
+   "prototip": "Seasons of 60 days on the game server, starting with Season 1; the first places of the two individual lanes enter the hall.",
    "urun": "Rankings on the game server; the reward from the KEYS treasury program and the hall record on chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -40,7 +40,7 @@
     "The company proposes the note with evidence from the open records; the council approves it on chain. Neither can add it alone.",
     "The runner-up is added as that season’s champion."
    ],
-   "prototip": "An in-game disqualification in Season 1. The 17-of-21 approval is in-game; the design sets no threshold.",
+   "prototip": "Hall lines on the game server are never deleted; a champion’s line stays even if the account is deleted. Design, not in the game yet: disqualification notes and council approval.",
    "urun": "On-chain note and approval.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -54,7 +54,7 @@
     "If no approval comes, it goes to the champion.",
     "Daily, weekly and monthly rewards are paid at the cutoff, straight away."
    ],
-   "prototip": "In-game: a 5,000 KEYS season reward shows as waiting while Season 2’s window is open; nothing is paid out here.",
+   "prototip": "Design, not in the game yet: the season KEYS reward and its dispute window; nothing is paid or held today.",
    "urun": "Treasury program, written before the treasury is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -69,7 +69,7 @@
     "If chosen, everyone can earn it that season, with the champion’s name on it.",
     "The champion gets no share of sales."
    ],
-   "prototip": "In-game designs in this week’s cosmetic vote.",
+   "prototip": "Design, not in the game yet: champions’ designs. A champion’s design can enter a cosmetic vote only through the owner’s written proposal list.",
    "urun": "Player vote and the season’s cosmetics.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
