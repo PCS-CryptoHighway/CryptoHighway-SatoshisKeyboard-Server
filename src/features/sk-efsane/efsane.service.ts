@@ -48,6 +48,7 @@ import {
   type SeatRow,
 } from './efsane.rules';
 import { URETIM_KAYNAKLARI, type EfsaneKaynaklari } from './efsane.kaynaklar';
+import { yayinla } from '../sk/sk.yayin'; // M3 birleşim: S4-A yayın yardımcısı
 
 type Tx = Prisma.TransactionClient;
 
@@ -215,7 +216,7 @@ export async function tahtiAl(
   k: EfsaneKaynaklari = URETIM_KAYNAKLARI,
 ): Promise<DevirSonucu> {
   await hesapVarMi(uid);
-  return prisma.$transaction(async (tx) => {
+  const sonuc = await prisma.$transaction(async (tx) => {
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('sk-legend-throne'))`;
     const d = await devirDurumu(tx, uid, k, now, keyboardId);
     if (d.block) {
@@ -253,6 +254,8 @@ export async function tahtiAl(
     logger.info('sk.legend.claimed', { no, fromNo: d.aktif?.no ?? null });
     return { no, since: now.toISOString(), paidKeyUnits: LEGEND_PRICE_KEY, palSerial: yanan.serial, fromNo: d.aktif?.no ?? null };
   });
+  await yayinla('sk:legend', { no: sonuc.no }, now); // M3 birleşim: S4-A `sk` konusu
+  return sonuc;
 }
 
 /** Kalkan oyuncunun eylemi DEĞİLDİR: yalnız kesim Craft ödülünden keser. */
@@ -509,7 +512,7 @@ export async function oyVer(
   }
   const kilit = BigInt(Math.max(0, Math.floor(lockKeyUnits)));
   try {
-    return await prisma.$transaction(async (tx) => {
+    const oy = await prisma.$transaction(async (tx) => {
       const zaten = await tx.skVote.findUnique({ where: { proposalId_userId: { proposalId: p.id, userId: uid } }, select: { id: true } });
       if (zaten) throw ret(409, 'ALREADY_VOTED', 'You already voted on this proposal', { voteId: zaten.id });
       if (kilit > 0n) {
@@ -535,6 +538,8 @@ export async function oyVer(
       }
       return { id: v.id, proposalId: p.id, optionId, weightKeyUnits: Number(agirlik), lockedKeyUnits: Number(kilit), lockedUntil: p.endsAt.toISOString() };
     });
+    await yayinla('sk:vote', { proposalId: p.id }, now); // M3 birleşim: S4-A `sk` konusu
+    return oy;
   } catch (e) {
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
       throw ret(409, 'ALREADY_VOTED', 'You already voted on this proposal');
