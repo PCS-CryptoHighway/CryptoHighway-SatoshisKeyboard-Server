@@ -1,0 +1,10 @@
+✅ P1 akıştan paxgusdt düşer → YAKALANDI  [● Console | ● A1 — Binance PAXG tiki yayına ve Pro önbelleğine gider › paxgusdt@trade tiki → market:price_update.prices.PAXG + ticks + proxy:price:pax-gold | ● 0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda kırmızı › 🔴 CANLI FİYAT AKIŞI tam olarak ilan edilen coinleri dinler]
+✅ P2 PAXG'ye yedek fiyat yazılır → YAKALANDI  [● Console | ● A2 — Pro fiyat künyesi: PAXG canlıysa PROXY, değilse OFFLINE (uydurma yok) › PAXG akışı yokken OFFLINE ve fiyat null — yer tutucu sayı YOK | ● 0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda kırmızı › 🔴 FİYAT SAĞLAYICI (grid-feed) tam olarak Pro listesini tanır; yedek]
+✅ P3 MARKET dolumu yalnız FALLBACK'i reddeder → YAKALANDI  [✕ OFFLINE künyesinde (PAXG — yedek fiyatı yok, akış yok) reddedilir; para hareketi yok (11 ms) | ● MARKET emri — besleme karanlıkken para hareketi YOK › OFFLINE künyesinde (PAXG — yedek fiyatı yok, akış yok) reddedilir; para hareketi yok]
+✅ P4 Binance haritasından PAXGUSDT düşer → YAKALANDI  [✕ paxgusdt@trade tiki → market:price_update.prices.PAXG + ticks + proxy:price:pax-gold (4 ms) | ● A1 — Binance PAXG tiki yayına ve Pro önbelleğine gider › paxgusdt@trade tiki → market:price_update.prices.PAXG + ticks + proxy:price:pax-gold]
+✅ P5 işçi OFFLINE'ı fiyat sanır → YAKALANDI  [src/workers/activeMission.worker.ts(252,73): error TS18047: 'mid' is possibly 'null'. | src/workers/activeMission.worker.ts(253,40): error TS2345: Argument of type 'Decimal | null' is not assignable to parameter of type 'Decimal'.]
+✅ P6 feragat PAXG'yi saymaz → YAKALANDI  [✕ 🔴 UYUM METİNLERİ aynı kapsamı ilan eder (dördüncü coin metni yalanlar) (3 ms) | ● 0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda kırmızı › 🔴 UYUM METİNLERİ aynı kapsamı ilan eder (dördüncü coin metni yalanlar)]
+✅ P7 Pro listesi Classic'i düşürür (add-only) → YAKALANDI  [✕ Classic üçlü aynı sırayla başta, PAXG sonda; hepsi ilan edilmiş (1 ms) | ● A3 — Pro piyasa listesi add-only › Classic üçlü aynı sırayla başta, PAXG sonda; hepsi ilan edilmiş]
+✅ K0 kontrol: yalnız yorum → GEÇTİ
+
+7/7 mutasyon yakalandı · kontrol yeşil

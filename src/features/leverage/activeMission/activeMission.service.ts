@@ -71,8 +71,8 @@ const measuredPriceMap = async (symbols: string[], scope: string) => {
     symbols.map(async symbol => {
       try {
         const quoted = await getQuotedPrice(symbol);
-        if (quoted.source === 'FALLBACK') {
-          logger.warn(`${scope}.price_placeholder_skipped`, { symbol });
+        if (quoted.source !== 'PROXY') {
+          logger.warn(`${scope}.price_placeholder_skipped`, { symbol, source: quoted.source });
           return;
         }
         priceMap.set(symbol, quoted.price);
@@ -438,7 +438,7 @@ export const closeActiveMission = async (data: unknown) => {
         // zarar. Kapanışı reddetmek dürüst olan taraftır: pozisyon AÇIK ve
         // dokunulmamış kalır.
         const quoted = await getQuotedPrice(currentPos.symbol);
-        if (quoted.source === 'FALLBACK') {
+        if (quoted.source !== 'PROXY') {
           throw new HttpError(
             503,
             'Price feed is unavailable right now — your position is untouched. Try again in a moment.',

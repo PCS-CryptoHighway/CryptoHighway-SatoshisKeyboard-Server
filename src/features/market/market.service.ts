@@ -10,12 +10,15 @@ const SYMBOL_TO_COINGECKO: Record<string, string> = {
   BTC: 'bitcoin',
   ETH: 'ethereum',
   SOL: 'solana',
+  // Pro ETH pili [ETH · PAXG] — uzun aralık grafiği ve 24 s ticker CoinGecko'dan.
+  PAXG: 'pax-gold',
 };
 
 const COINGECKO_TO_SYMBOL: Record<string, string> = {
   bitcoin: 'BTC',
   ethereum: 'ETH',
   solana: 'SOL',
+  'pax-gold': 'PAXG',
 };
 
 // Kısa interval'ler için tick resolution mapping

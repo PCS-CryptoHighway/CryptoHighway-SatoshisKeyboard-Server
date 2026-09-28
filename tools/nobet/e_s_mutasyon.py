@@ -1,0 +1,126 @@
+"""M1-E · E-S · MUTASYON SINAVI (Server `sk-e`, 2026-09-28)
+
+Her mutasyon bir E-S kararını bozar ve KENDİ testini (ya da tsc'yi) kırmalıdır;
+kırılan testin adı denetlenir ("bir şey kırıldı" yetmez). KONTROL: yalnız yorum
+değişir — yeşil KALMALI.
+
+Koşum:  SK_TEST_DB=<dilim_test_db> REDIS_DB=<n> python3 tools/nobet/e_s_mutasyon.py [önek]
+        (önek verilirse yalnız adı onunla başlayan mutasyonlar koşar: ör. "P")
+Karne:  tools/nobet/e-s-mutasyon-karnesi.txt
+Ortam:  `.env.test` depoda yoksa (worktree) `../Server/.env.test`; değer OKUNMAZ,
+        `dotenv -e` ile sürece verilir. `SK_TEST_DB` verilirse DATABASE_URL'de
+        YALNIZ veritabanı adı, `REDIS_DB` verilirse REDIS_URL'de yalnız db no
+        değiştirilir (ORKESTRA.md › "Dilim test DB'sinde jest").
+"""
+import os
+import re
+import signal
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+KARNE = Path(__file__).resolve().parent / "e-s-mutasyon-karnesi.txt"
+SURE_SINIRI_SN = 420
+ENV = KOK / ".env.test" if (KOK / ".env.test").exists() else KOK.parent / "Server/.env.test"
+
+F = lambda yol: KOK / yol  # noqa: E731
+
+# (ad, dosya, eski, yeni, koşulacak ["tsc"] ya da suite listesi, kırılması beklenen test adı deseni)
+MUTASYONLAR = [
+    ("P1 akıştan paxgusdt düşer", F("src/features/market/binance.service.ts"),
+     "/paxgusdt@trade'", "'", ["tests/market/coin-kapsami.test.ts", "tests/market/paxg-akisi.test.ts"],
+     r"CANLI FİYAT AKIŞI|A1"),
+    ("P2 PAXG'ye yedek fiyat yazılır", F("src/features/leverage/data-provider/grid-feed.service.ts"),
+     "  solana: 140,\n", "  solana: 140,\n  'pax-gold': 2000,\n",
+     ["tests/market/coin-kapsami.test.ts", "tests/market/paxg-akisi.test.ts"], r"yedek fiyat|OFFLINE"),
+    ("P3 MARKET dolumu yalnız FALLBACK'i reddeder", F("src/features/leverage/deployment/deployment.service.ts"),
+     "quoted.source !== 'PROXY'", "quoted.source === 'FALLBACK'",
+     ["tests/leverage/fallback-price-guard.test.ts"], r"OFFLINE künyesinde"),
+    ("P4 Binance haritasından PAXGUSDT düşer", F("src/features/market/binance.service.ts"),
+     "  PAXGUSDT: { coin: 'pax-gold', symbol: 'PAXG' },\n", "",
+     ["tests/market/paxg-akisi.test.ts"], r"A1"),
+    ("P5 işçi OFFLINE'ı fiyat sanır", F("src/workers/activeMission.worker.ts"),
+     "quoted.source !== 'PROXY'", "quoted.source === 'FALLBACK'", ["tsc"], r"activeMission\.worker\.ts"),
+    ("P6 feragat PAXG'yi saymaz", F("src/features/app/disclaimer.config.ts"),
+     "BTC, ETH, SOL, JUP and PAXG", "BTC, ETH, SOL and JUP",
+     ["tests/market/coin-kapsami.test.ts"], r"UYUM METİNLERİ"),
+    ("P7 Pro listesi Classic'i düşürür (add-only)", F("src/features/market/coin-kapsami.ts"),
+     "[...CLASSIC_COINLER, 'PAXG']", "['BTC', 'ETH', 'PAXG']",
+     ["tests/market/paxg-akisi.test.ts"], r"A3|add-only"),
+]
+KONTROL = ("K0 kontrol: yalnız yorum", F("src/features/market/coin-kapsami.ts"),
+           "PRO (ActiveMission) PİYASA LİSTESİ", "PRO (ActiveMission) PİYASA LİSTESİ ·",
+           ["tests/market/paxg-akisi.test.ts", "tests/market/coin-kapsami.test.ts"], None)
+
+
+def ortam() -> dict:
+    e = dict(os.environ)
+    return e
+
+
+def kabuk_onu() -> str:
+    parca = []
+    if os.environ.get("SK_TEST_DB"):
+        parca.append('export DATABASE_URL=$(printf %s "$DATABASE_URL" | sed -E "s#/[^/?]+(\\?|$)#/$SK_TEST_DB\\1#");')
+    if os.environ.get("REDIS_DB"):
+        parca.append('export REDIS_URL=$(printf %s "$REDIS_URL" | sed -E "s#(redis://[^/]+)(/[0-9]+)?$#\\1/$REDIS_DB#");')
+    parca.append("export SECRETS_DIR=${SECRETS_DIR:-../Server/secrets};")
+    return " ".join(parca)
+
+
+def kos(hedef: list[str]) -> tuple[str, str]:
+    if hedef == ["tsc"]:
+        p = subprocess.run(["npx", "tsc", "--noEmit", "-p", "tsconfig.json"], cwd=KOK,
+                           capture_output=True, text=True, timeout=SURE_SINIRI_SN)
+        return ("YESIL" if p.returncode == 0 else "KIRMIZI"), p.stdout + p.stderr
+    komut = f'{kabuk_onu()} node ./node_modules/jest/bin/jest.js {" ".join(hedef)} --forceExit --runInBand'
+    p = subprocess.Popen(["npx", "dotenv", "-e", str(ENV), "--", "sh", "-c", komut], cwd=KOK,
+                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                         start_new_session=True, env=ortam())
+    try:
+        cikti, _ = p.communicate(timeout=SURE_SINIRI_SN)
+    except subprocess.TimeoutExpired:
+        os.killpg(p.pid, signal.SIGKILL)
+        return "ZAMAN_ASIMI", ""
+    return ("YESIL" if p.returncode == 0 else "KIRMIZI"), cikti
+
+
+def uygula(m) -> tuple[str, str]:
+    ad, dosya, eski, yeni, hedef, desen = m
+    asil = dosya.read_text(encoding="utf-8")
+    if eski not in asil:
+        return "UYGULANAMADI", f"{ad}: aranan metin yok"
+    dosya.write_text(asil.replace(eski, yeni, 1), encoding="utf-8")
+    try:
+        durum, cikti = kos(hedef)
+    finally:
+        dosya.write_text(asil, encoding="utf-8")
+    if desen is None:
+        return ("GEÇTİ" if durum == "YESIL" else "KONTROL KIRMIZI"), ""
+    if durum != "KIRMIZI":
+        return "KAÇTI", durum
+    kirilan = [l.strip() for l in cikti.splitlines() if l.strip().startswith("✕") or "error TS" in l or l.strip().startswith("●")]
+    tuttu = any(re.search(desen, l) for l in kirilan)
+    return ("YAKALANDI" if tuttu else "YANLIŞ TEST KIRILDI"), " | ".join(kirilan[:4])
+
+
+def main() -> int:
+    onek = sys.argv[1] if len(sys.argv) > 1 else ""
+    secim = [m for m in MUTASYONLAR if m[0].startswith(onek)] + [KONTROL]
+    satirlar, kotu = [], 0
+    for m in secim:
+        sonuc, ayrinti = uygula(m)
+        iyi = sonuc in ("YAKALANDI", "GEÇTİ")
+        kotu += 0 if iyi else 1
+        satir = f"{'✅' if iyi else '🔴'} {m[0]} → {sonuc}" + (f"  [{ayrinti[:300]}]" if ayrinti else "")
+        print(satir, flush=True)
+        satirlar.append(satir)
+    ozet = f"{len(secim) - 1 - (kotu if kotu else 0)}/{len(secim) - 1} mutasyon yakalandı · kontrol {'yeşil' if not kotu or satirlar[-1].startswith('✅') else 'KIRMIZI'}"
+    KARNE.write_text("\n".join(satirlar + ["", ozet, ""]), encoding="utf-8")
+    print(ozet)
+    return 1 if kotu else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

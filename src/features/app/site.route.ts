@@ -40,7 +40,7 @@ const HOW = {
   en: {
     title: 'How it works — CryptoHighway',
     metaDesc:
-      'Focus is trained in LFA, tested on live BTC/ETH/SOL/JUP prices, and turned into gear you actually wear. The mechanism, step by step.',
+      'Focus is trained in LFA, tested on live BTC/ETH/SOL/JUP/PAXG prices, and turned into gear you actually wear. The mechanism, step by step.',
     ogTitle: 'CryptoHighway — one loop, four turns.',
     h1: 'One loop. Four turns.',
     lede:
@@ -54,7 +54,7 @@ const HOW = {
       [
         '02',
         'TEST — the market',
-        'Now take that attention to live BTC, ETH, SOL and JUP prices. The chart is real and it does not care about your plan. The positions are simulated, so the only thing at risk is the belief that you were disciplined.',
+        'Now take that attention to live BTC, ETH, SOL, JUP and PAXG prices. The chart is real and it does not care about your plan. The positions are simulated, so the only thing at risk is the belief that you were disciplined.',
       ],
       [
         '03',
@@ -77,7 +77,7 @@ const HOW = {
   tr: {
     title: 'Nasıl çalışır — CryptoHighway',
     metaDesc:
-      'Odak LFA’da antrene edilir, canlı BTC/ETH/SOL/JUP fiyatlarında test edilir ve gerçekten kuşandığın teçhizata dönüşür. Mekanizma, adım adım.',
+      'Odak LFA’da antrene edilir, canlı BTC/ETH/SOL/JUP/PAXG fiyatlarında test edilir ve gerçekten kuşandığın teçhizata dönüşür. Mekanizma, adım adım.',
     ogTitle: 'CryptoHighway — tek döngü, dört dönüş.',
     h1: 'Tek döngü. Dört dönüş.',
     lede:
@@ -91,7 +91,7 @@ const HOW = {
       [
         '02',
         'TEST — piyasa',
-        'Şimdi o dikkati canlı BTC, ETH, SOL ve JUP fiyatlarına götür. Grafik gerçek ve senin planını umursamıyor. Pozisyonlar simüle, yani risk altındaki tek şey disiplinli olduğuna dair inancın.',
+        'Şimdi o dikkati canlı BTC, ETH, SOL, JUP ve PAXG fiyatlarına götür. Grafik gerçek ve senin planını umursamıyor. Pozisyonlar simüle, yani risk altındaki tek şey disiplinli olduğuna dair inancın.',
       ],
       [
         '03',
@@ -133,7 +133,7 @@ const HONEST = {
     ],
     yesHead: 'WHAT IS ACTUALLY REAL',
     yes: [
-      'The prices. Live BTC, ETH, SOL and JUP — the same numbers the market is printing right now.',
+      'The prices. Live BTC, ETH, SOL, JUP and PAXG — the same numbers the market is printing right now.',
       'The consequences. Your position closes, your streak breaks, your record keeps it.',
       'The counting. Your seat, your rank and your rewards are counted on the server, not on a banner.',
     ],
@@ -163,7 +163,7 @@ const HONEST = {
     ],
     yesHead: 'GERÇEKTEN GERÇEK OLAN',
     yes: [
-      'Fiyatlar. Canlı BTC, ETH, SOL ve JUP — piyasanın şu an bastığı sayıların aynısı.',
+      'Fiyatlar. Canlı BTC, ETH, SOL, JUP ve PAXG — piyasanın şu an bastığı sayıların aynısı.',
       'Sonuçlar. Pozisyonun kapanır, zincirin kırılır, kaydın bunu tutar.',
       'Sayım. Koltuğun, sıralaman ve ödüllerin bir afişte değil, sunucuda sayılıyor.',
     ],

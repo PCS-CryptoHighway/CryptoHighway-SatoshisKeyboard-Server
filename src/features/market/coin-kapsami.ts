@@ -43,8 +43,13 @@
  * 2026-09-27 (plan §0.4 h.55, Reader "olur") — JUP kümeye girdi: SK
  * terminali JUP'u Binance `jupusdt@trade` akışından canlı gösterir. Feragat,
  * açılış sayfası ve site aynı turda güncellendi; App Store açıklaması Reader'da.
+ *
+ * 2026-09-28 (plan §0.3 Pro KARAR "ETH'de [ETH · PAXG]", M1-E E-S) — PAXG
+ * kümeye girdi: Pro'nun ETH pilindeki PAXG bölmesi Binance `paxgusdt@trade`
+ * akışından canlı. Feragat, açılış sayfası ve site aynı turda; App Store
+ * açıklaması ve metnin onayı Reader'da (birleştirmede).
  */
-export const ILAN_EDILEN_COINLER = ['BTC', 'ETH', 'SOL', 'JUP'] as const;
+export const ILAN_EDILEN_COINLER = ['BTC', 'ETH', 'SOL', 'JUP', 'PAXG'] as const;
 
 export type IlanEdilenCoin = (typeof ILAN_EDILEN_COINLER)[number];
 
@@ -58,6 +63,27 @@ export type IlanEdilenCoin = (typeof ILAN_EDILEN_COINLER)[number];
 export const CLASSIC_COINLER = ['BTC', 'ETH', 'SOL'] as const satisfies readonly IlanEdilenCoin[];
 
 export type ClassicCoin = (typeof CLASSIC_COINLER)[number];
+
+/**
+ * PRO (ActiveMission) PİYASA LİSTESİ — Classic fiyat yolunun (`grid-feed`)
+ * pozisyon açabildiği coinler. YALNIZ EKLENİR (add-only): Classic kümesinin
+ * tamamı aynı sırayla başta durur, yeni piyasa sona eklenir; 1.3 istemcisinin
+ * bildiği hiçbir sembol düşmez.
+ *
+ * PAXG buraya girer ama `CLASSIC_COINLER`e GİRMEZ: grid-feed'in yedek fiyatı
+ * (FALLBACK_PRICES) yalnız Classic üçlüsünde vardır ve PAXG için yedek fiyat
+ * yazmak uydurma sayı olurdu. Akış yoksa PAXG'nin künyesi `OFFLINE`dır ve
+ * para hareketi yapan her yol işlem yapmaz (grid-feed `getQuotedPrice`).
+ * JUP buraya GİRMEZ: JUP yalnız SK terminalinde (`sk-terminal`) yaşar.
+ */
+export const PRO_COINLER = [...CLASSIC_COINLER, 'PAXG'] as const satisfies readonly IlanEdilenCoin[];
+
+export type ProCoin = (typeof PRO_COINLER)[number];
+
+/** Pro (ActiveMission) bu coinde pozisyon açabilir mi. */
+export const proKapsamda = (deger: unknown): deger is ProCoin =>
+  typeof deger === 'string' &&
+  (PRO_COINLER as readonly string[]).includes(deger.trim().toUpperCase());
 
 /** Günlük piyasa teklifinin yönü — şema yorumundaki küme, artık zorlanıyor. */
 export const GECERLI_TEKLIF_YONLERI = ['ATTACK', 'REINFORCE'] as const;

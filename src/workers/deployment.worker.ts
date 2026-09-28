@@ -189,7 +189,7 @@ export class DeploymentWorker {
         // FALLBACK'te o sembol ATLANIR — `activeMission.worker.ts:234-243`
         // ile birebir aynı davranış (kimse yer tutucu fiyattan dolmaz).
         const quoted = await getQuotedPrice(symbol);
-        if (quoted.source === 'FALLBACK') continue;
+        if (quoted.source !== 'PROXY') continue;
         const mid = quoted.price;
         const list = this.pendingBySymbol.get(symbol);
         if (!list?.length) continue;
