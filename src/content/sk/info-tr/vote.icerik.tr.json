@@ -21,11 +21,11 @@
    "baslik": "Oy ağırlığı",
    "nedir": "Tek birim: KEYS.",
    "nasil": [
-    "Bir klavye forge'una harcanan KEYS kadar ağırlık taşır.",
+    "Bir klavye reforge'una harcanan KEYS kadar ağırlık taşır.",
     "Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, Jupiter'da stake edilen JUP gibi.",
     "Tek birim, ayarlanacak oran yok demektir; KEYS'i klavyelere bölmek bir şey kazandırmaz."
    ],
-   "prototip": "Klavyelerinin forge KEYS'i, başarısız vuruşlar ve Satoshi’s Keyboard'ın 0,21 KEYS'i dahil, artı burada kilitlediğin. Master sayılmaz (oyun içi varsayım).",
+   "prototip": "Klavyelerinin reforge KEYS'i, başarısız vuruşlar ve Satoshi’s Keyboard'ın 0,21 KEYS'i dahil, artı burada kilitlediğin. Master sayılmaz (oyun içi varsayım).",
    "dengeler": [
     "Standard klavyeye KEYS harcanmaz; bu yüzden KEYS'i olmayan yeni oyuncunun oyu yoktur."
    ]

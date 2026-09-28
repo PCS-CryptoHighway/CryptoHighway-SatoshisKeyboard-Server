@@ -29,7 +29,7 @@
    "nedir": "SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini Kora üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
    "nasil": [
     "Ranked pili ve hediye H2O: ücret H2O ile çıkar.",
-    "Paragon sonrası forge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu forge: gold ile. USDC ile alınan pil: USDC ile. Jupiter swap'ları: swap'ın içinde.",
+    "Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan pil: USDC ile. Jupiter swap'ları: swap'ın içinde.",
     "Tutar canlı fiyat artı küçük bir paydır. Her onay ekranı onu kendi satırında gösterir."
    ],
    "prototip": "Canlı SOL fiyatından 0,000015 SOL (yoksa $150), oyun içi $0,10 artı %5 ile H2O olarak alınır, 0,01 H2O'ya yukarı yuvarlanır.",
@@ -41,8 +41,8 @@
    "baslik": "Deneme klavyeleri Fun'da kalır",
    "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS şeritlerine sayılmaz.",
    "nasil": [
-    "Sybil savunması forge maliyetidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
-    "Binlerce sahte hesap binlerce forge demek olurdu."
+    "Sybil savunması reforge maliyetidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+    "Binlerce sahte hesap binlerce reforge demek olurdu."
    ],
    "prototip": "Emir panelinde engellidir."
   },

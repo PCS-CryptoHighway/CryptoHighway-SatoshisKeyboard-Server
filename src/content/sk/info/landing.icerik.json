@@ -25,11 +25,11 @@
    "nedir": "The keyboard is your character.",
    "nasil": [
     "Legend: Satoshi wrote Bitcoin on this keyboard. It went dark and lost its power.",
-    "Design, not in the game yet: the forge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
+    "Design, not in the game yet: Quantum Reforge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
     "Leverage is equipment, not a slider. Today: Standard 1x, and the trial Paragon +30 at 5.0x for your First Strike.",
     "Design, not in the game yet: every + level adds 0.1x, 2,490 levels from 1x to 250x."
    ],
-   "prototip": "Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the forge aren’t on the game server yet.",
+   "prototip": "Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the keyboard reforge aren’t on the game server yet.",
    "urun": "Keyboards start as in-game items and become Metaplex Core NFTs at the Paragon transformation. The player pays the mint in H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge, Satoshi's Keyboard"

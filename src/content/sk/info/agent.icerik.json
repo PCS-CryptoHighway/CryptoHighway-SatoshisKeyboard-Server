@@ -8,7 +8,7 @@
    "nedir": "The AI inside your keyboard. Type or tap: it fills orders, answers, reads markets and runs the game.",
    "nasil": [
     "Orders: \"long sol 250\", \"short btc\", \"tp 210\", \"sl 180\", \"trail 1%\", \"close\". It fills the order form or arms CLOSE; you press the key.",
-    "Game: \"gold\", \"quests\", \"my position\", \"trial\", \"craft\" or \"play\" to switch modes, \"open forge\" or any other screen.",
+    "Game: \"gold\", \"quests\", \"my position\", \"trial\", \"craft\" or \"play\" to switch modes, \"open quantum reforge\" or any other screen.",
     "Market: \"brief sol\" reads the last hour; \"watch eth\" and \"alert sol above 100 then long\" keep an eye out for you, within your keyboard’s scope.",
     "Real money: \"buy 10 H2O on Jupiter\" prepares an unsigned swap on a separate red screen; only your wallet can sign it.",
     "It never opens, closes or signs anything on its own. The leaderboards stay a human race.",

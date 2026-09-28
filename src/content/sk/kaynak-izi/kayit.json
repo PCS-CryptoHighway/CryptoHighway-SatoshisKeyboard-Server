@@ -40,8 +40,8 @@
  "sayim": {
   "UYUSMUYOR": 26,
   "DOGRULANDI": 55,
-  "DOGRULANAMADI": 53,
-  "READER_KARARI": 18
+  "DOGRULANAMADI": 51,
+  "READER_KARARI": 20
  },
  "kayitlar": [
   {
@@ -2061,17 +2061,17 @@
    "anahtar": "paket-geri-satis-85",
    "kategori": "ekonomi_oyun",
    "tur": "OYUN_KURALI",
-   "durum": "DOGRULANAMADI",
+   "durum": "READER_KARARI",
    "olgu": "Paket %85 geri satış; paket fiyatları ve zincir ücreti",
    "gercek_deger": null,
    "kaynak": {
-    "ad": null,
+    "ad": "Reader KARARI",
     "url": null,
-    "erisim_tarihi": null,
+    "erisim_tarihi": "2026-09-28",
     "canli_olcum": null,
-    "karar_satiri": null
+    "karar_satiri": "M2-MIMARI-NOTU.md:454 §9 D4 (KARAR 16: %85 geri alım izinli, yalnız o açılışta, yalnız oyun içi para) + M2-MIMARI-NOTU.md:39 (packs.rules prototipten aynen) · :113 (fiyat gold/H2O + chainFee; KEYS sütunu M3, D8)"
    },
-   "kanit": "oyun ayarı · karar kaydı yok. %85 geri satış arşiv:243 ve arşiv:297'de Reader hükmüne bırakılmış açık soru (izin / yalnız kazanılmış parayla / kapalı); kapanmış karar yok. Paket fiyatları ve zincir ücreti arşiv:808'de demo değeri.",
+   "kanit": "Arşiv:243 ve :297'deki açık soru (%85 geri satış: izin / yalnız kazanılmış parayla / kapalı) M2 notu §9 D4 ile kapandı (KARAR 16, dersler): izinli ve sınırlı — oranlar açılıştan önce hep görünür, geri alım yalnız o açılışta, yalnız oyun içi para; 'yalnız kazanılmış gold' seçeneği reddedildi. Kod BUYBACK_RATE = 0.85 (packs.rules.ts) ve ⓘ packs.buyback aynı, m2-sabitler.tsv packs.buybackRate satırı ölçüyor. Paket fiyatları ve chainFee M2 notu :39 · :113'te prototipten aynen; KEYS fiyat sütunu M3 (h.42 · D8), oyuncuya çizilmiyor. Eski kanıt (09-25): 'kapanmış karar yok; paket fiyatları ve zincir ücreti arşiv:808'de demo değeri'.",
    "kullanim": [
     {
      "no": 314,
@@ -2103,12 +2103,12 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Packs sell back at 85% of their price; pack prices and the chain fee are game settings.",
-     "tr": "Paketler fiyatının %85'inden geri satılır; paket fiyatları ve zincir ücreti oyun ayarı."
+     "en": "Right after opening, a pack item sells back for 85% of the price paid; pack prices and the chain fee are rules of this game.",
+     "tr": "Açılıştan hemen sonra paketten çıkan eşya ödenen fiyatın %85'ine geri satılır; paket fiyatları ve zincir ücreti oyunun kuralı."
     },
     "kaynak": {
-     "en": "Game setting · no decision record",
-     "tr": "Oyun ayarı · karar kaydı yok"
+     "en": "Game rule",
+     "tr": "Oyun kuralı"
     },
     "oyunda": null,
     "gercekte": null
@@ -8750,17 +8750,17 @@
    "anahtar": "forge-oran-ve-maliyet",
    "kategori": "ucret",
    "tur": "OYUN_KURALI",
-   "durum": "DOGRULANAMADI",
+   "durum": "READER_KARARI",
    "olgu": "Forge başarı oranları (Standard %90 … Primal %30, dönüşüm %50), ilk adım 10 gold + 100 $, her adımda %0,25 artış; H2O mint 0,003 SOL, 0,10 $ H2O, +%5",
    "gercek_deger": null,
    "kaynak": {
-    "ad": null,
+    "ad": "Reader KARARI",
     "url": null,
-    "erisim_tarihi": null,
+    "erisim_tarihi": "2026-09-28",
     "canli_olcum": null,
-    "karar_satiri": null
+    "karar_satiri": "humming-yawning-moon-arsiv.md:193 'Kural sayıları aynen taşınır' (forge chanceBps 9000…3000, transform 5000, nft mintSol 0.003) + M2-MIMARI-NOTU.md:40 (sk.config goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps) · §9 D1 (ad: Quantum Reforge, T18)"
    },
-   "kanit": "oyun ayarı · karar kaydı yok. Forge oranları, ilk adım maliyeti, %0,25 büyüme ve H2O mint maliyeti için satır yok; arşiv:808 forge maliyetlerini demo değeri sayıyor, tek forge hükmü h.29 açık (plan:54). Oranlar yalnız envanterde (arşiv:193).",
+   "kanit": "Oranlar ve ilk adım bedeli prototipten aynen taşındı: arşiv:193 kural sayıları listesi (chanceBps, transform, mintSol) ve M2 notu :40 sk.config satırı (goldBase, usdBase, growth) aynı değerleri söylüyor; kod (sk.config.ts DEMO.forge) ve ⓘ forge.recipe/forge.chance aynı sayılar, tools/kaynak-izi/m2-sabitler.tsv satır satır ölçüyor (m2-bilgi-dogrulugu M6). Ad T18 + M2 notu §9 D1: oyuncuya 'Forge' denmez, balon 'Quantum Reforge' der (2026-09-28 sk-forge-ad). H2O mint kısmı (0,003 SOL · 0,10 $ H2O · +%5) oyuncuya artık çizilmiyor: S2-f D8 ile forge.nft/inventory.nft metninden çıktı (M3'te geri gelir); mintSol 0.003 arşiv:193'te, 0,10 $ ve +%5 için satır yok. Eski kanıt (09-25): 'arşiv:808 forge maliyetlerini demo değeri sayıyor, tek forge hükmü h.29 açık' — h.29 artık KARAR (M2 notu :15).",
    "kullanim": [
     {
      "no": 271,
@@ -8796,17 +8796,17 @@
      "dosya": "IOS/CryptoHighway/SK/Bilgi/icerik/forge.icerik.json",
      "satir": 130,
      "oyuncu_gordugu_yer": "ⓘ forge (Core NFT) · IN THIS GAME",
-     "not": "inventory.icerik.json:54 aynı formül."
+     "not": "inventory.icerik.json:54 aynı formül. 2026-09-28: bu metin S2-f'te (D8) forge.nft'den çıktı; oyuncuya çizilmiyor, dogruluk.mjs `once` alanında duruyor."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "Forge odds: Standard 90% down to Primal 30%, conversion 50%; first step 10 gold + VIRTUAL $100, then +0.25% each step.",
-     "tr": "Forge şansı: Standard %90'dan Primal %30'a, dönüşüm %50; ilk adım 10 gold + 100 VIRTUAL $, sonra her adımda +%0,25."
+     "en": "Quantum Reforge odds: Standard 90% down to Primal 30%, transformation 50%; first step 10 gold + VIRTUAL $100, then +0.25% each step.",
+     "tr": "Quantum Reforge şansı: Standard %90'dan Primal %30'a, dönüşüm %50; ilk adım 10 gold + 100 VIRTUAL $, sonra her adımda +%0,25."
     },
     "kaynak": {
-     "en": "Game setting · no decision record",
-     "tr": "Oyun ayarı · karar kaydı yok"
+     "en": "Game rule",
+     "tr": "Oyun kuralı"
     },
     "oyunda": null,
     "gercekte": null

@@ -30,6 +30,240 @@
  */
 
 export const DUZELTMELER = {
+  // ── M2 · Quantum Reforge adı (sk-forge-ad, 2026-09-28): S2-f'in kapsam dışı bıraktığı "Forge" ──
+  // Kaynak: M2-MIMARI-NOTU.md §9 D1 + T18 (Reader 2026-09-07 "Onun ismi Quantum Reforge"; KARAR 16).
+  // Mekaniğin oyuncuya okunan adı Quantum Reforge, fiil "reforge". YALNIZ AD değişti: anlam, sayı,
+  // "Design, not in the game yet" işareti aynen (D8 anlatımı bu dilimin değil). Hariç: terminal.*
+  // (sk-terminal) · landing.* (landing.keyboard dışı, E-S). Test: tests/sk/quantum-reforge-adi.test.ts.
+
+  'agent.panel': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Orders: "long sol 250", "short btc", "tp 210", "sl 180", "trail 1%", "close". It fills the order form or arms CLOSE; you press the key.',
+          'Game: "gold", "quests", "my position", "trial", "craft" or "play" to switch modes, "open forge" or any other screen.',
+          'Market: "brief sol" reads the last hour; "watch eth" and "alert sol above 100 then long" keep an eye out for you, within your keyboard’s scope.',
+          'Real money: "buy 10 H2O on Jupiter" prepares an unsigned swap on a separate red screen; only your wallet can sign it.',
+          'It never opens, closes or signs anything on its own. The leaderboards stay a human race.',
+          'The panel starts open in Fun and closed in Ranked; open or close it any time.',
+        ],
+        sonra: [
+          'Orders: "long sol 250", "short btc", "tp 210", "sl 180", "trail 1%", "close". It fills the order form or arms CLOSE; you press the key.',
+          'Game: "gold", "quests", "my position", "trial", "craft" or "play" to switch modes, "open quantum reforge" or any other screen.',
+          'Market: "brief sol" reads the last hour; "watch eth" and "alert sol above 100 then long" keep an eye out for you, within your keyboard’s scope.',
+          'Real money: "buy 10 H2O on Jupiter" prepares an unsigned swap on a separate red screen; only your wallet can sign it.',
+          'It never opens, closes or signs anything on its own. The leaderboards stay a human race.',
+          'The panel starts open in Fun and closed in Ranked; open or close it any time.',
+        ],
+      },
+    },
+  },
+
+  'bar.trial': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.',
+          'Valid only in Fun modules. Not NFTs; they can’t be traded or forged.',
+          'They don’t count in Ranked’s KEYS lanes, because the forge cost is the sybil defense.',
+          'At minute 30 they turn to embers and flow back to the forge: “Want them back? Forge them.”',
+          'Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too.',
+        ],
+        sonra: [
+          'Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.',
+          'Valid only in Fun modules. Not NFTs; they can’t be traded or reforged.',
+          'They don’t count in Ranked’s KEYS lanes, because the reforge cost is the sybil defense.',
+          'At minute 30 they turn to embers and flow back to Quantum Reforge: “Want them back? Reforge them.”',
+          'Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too.',
+        ],
+      },
+    },
+  },
+
+  'craft.fee': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Ranked battery and gift H2O: the fee comes out in H2O.',
+          'Forge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only forge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
+          'The amount is the live price plus a small margin. Each confirmation screen shows it on its own line.',
+        ],
+        sonra: [
+          'Ranked battery and gift H2O: the fee comes out in H2O.',
+          'Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
+          'The amount is the live price plus a small margin. Each confirmation screen shows it on its own line.',
+        ],
+      },
+    },
+  },
+
+  'craft.trial': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'The forge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.',
+          'Thousands of fake accounts would mean thousands of forges.',
+        ],
+        sonra: [
+          'The reforge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.',
+          'Thousands of fake accounts would mean thousands of reforges.',
+        ],
+      },
+    },
+  },
+
+  'legend.weight': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'The forge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.',
+          'So the keeper weighs almost exactly what that Primal Ancient Legendary weighed.',
+        ],
+        sonra: [
+          'The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.',
+          'So the keeper weighs almost exactly what that Primal Ancient Legendary weighed.',
+        ],
+      },
+    },
+  },
+
+  'lfa.page': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      prototip: {
+        once: 'Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.',
+        sonra: 'Runs in your browser. Drops are seeded rolls; + and reforge use Quantum Reforge’s verifiable dice.',
+      },
+    },
+  },
+
+  'lfa.reforge': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Two rolls of the forge’s verifiable dice pick the power and how strong it is.',
+          'Costs 25 gold × the rarity multiplier (in-game).',
+          'The item never burns.',
+        ],
+        sonra: [
+          'Two rolls of Quantum Reforge’s verifiable dice pick the power and how strong it is.',
+          'Costs 25 gold × the rarity multiplier (in-game).',
+          'The item never burns.',
+        ],
+      },
+      prototip: {
+        once: 'The same dice as the forge.',
+        sonra: 'The same dice as Quantum Reforge.',
+      },
+    },
+  },
+
+  'lfa.plus': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Up to +10. The chance falls from 90% at +0 to 22% at +9.',
+          'Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).',
+          'A failed attempt keeps the item as it was: nothing burns.',
+          'One roll of the forge’s verifiable dice.',
+        ],
+        sonra: [
+          'Up to +10. The chance falls from 90% at +0 to 22% at +9.',
+          'Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).',
+          'A failed attempt keeps the item as it was: nothing burns.',
+          'One roll of Quantum Reforge’s verifiable dice.',
+        ],
+      },
+      prototip: {
+        once: 'The same dice as the forge.',
+        sonra: 'The same dice as Quantum Reforge.',
+      },
+    },
+  },
+
+  'transparency.stock': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Filled by KEYS bought back at 1 USDC, KEYS spent on forging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.',
+          'The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.',
+          'The company sells at a price it sets; there is no fixed price.',
+          'The company’s sell orders wait in the same queue as players’ orders.',
+        ],
+        sonra: [
+          'Filled by KEYS bought back at 1 USDC, KEYS spent on reforging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.',
+          'The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.',
+          'The company sells at a price it sets; there is no fixed price.',
+          'The company’s sell orders wait in the same queue as players’ orders.',
+        ],
+      },
+    },
+  },
+
+  'transparency.locked': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'The vote unit is KEYS: a keyboard weighs the KEYS spent forging it, plus locked KEYS one to one.',
+          'Locked KEYS return when the vote ends; no early exit.',
+          'The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain.',
+        ],
+        sonra: [
+          'The vote unit is KEYS: a keyboard weighs the KEYS spent reforging it, plus locked KEYS one to one.',
+          'Locked KEYS return when the vote ends; no early exit.',
+          'The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain.',
+        ],
+      },
+    },
+  },
+
+  'vote.weight': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'A keyboard weighs as much as the KEYS spent on its forge.',
+          'KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.',
+          'One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing.',
+        ],
+        sonra: [
+          'A keyboard weighs as much as the KEYS spent reforging it.',
+          'KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.',
+          'One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing.',
+        ],
+      },
+      prototip: {
+        once: 'Your keyboards’ forge KEYS, failed strikes and Satoshi’s Keyboard’s 0.21 KEYS included, plus what you lock here. The Master doesn’t count (in-game assumption).',
+        sonra: 'Your keyboards’ reforge KEYS, failed strikes and Satoshi’s Keyboard’s 0.21 KEYS included, plus what you lock here. The Master doesn’t count (in-game assumption).',
+      },
+    },
+  },
+
+  'week.page': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'The design’s example order: day 1 first position, day 2 forge, day 3 Ranked, day 4 a leaderboard reward.',
+          'Everything stays open; the order only guides.',
+        ],
+        sonra: [
+          'The design’s example order: day 1 first position, day 2 reforge, day 3 Ranked, day 4 a leaderboard reward.',
+          'Everything stays open; the order only guides.',
+        ],
+      },
+    },
+  },
+
   // ── M2 · S2-f (2026-09-28): M2 yüzeylerinin ⓘ sayfaları bugünkü KARARA ──────────────
   // Kaynak: M2-MIMARI-NOTU.md §2 · §3 · §4 · §9 (KARAR 16). Mekaniğin adı QUANTUM REFORGE
   // (T18 · D1): oyuncuya "Forge" denmez, fiil "reforge". D8: KEYS · NFT · SOL/kira · kulvar ·
@@ -1399,7 +1633,7 @@ export const DUZELTMELER = {
         sonra: [
           'Paragon: metal edge and a faint amber leak between the keys.',
           'Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.',
-          'On loan for this strike only: not yours to keep, trade or forge.',
+          'On loan for this strike only: not yours to keep, trade or reforge.',
           'Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20.',
         ],
       },
@@ -1589,14 +1823,14 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Legend: Satoshi wrote Bitcoin on this keyboard. It went dark and lost its power.',
-          'Design, not in the game yet: the forge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.',
+          'Design, not in the game yet: Quantum Reforge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.',
           'Leverage is equipment, not a slider. Today: Standard 1x, and the trial Paragon +30 at 5.0x for your First Strike.',
           'Design, not in the game yet: every + level adds 0.1x, 2,490 levels from 1x to 250x.',
         ],
       },
       prototip: {
         once: 'Keyboards are in-game items stored in your browser.',
-        sonra: 'Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the forge aren’t on the game server yet.',
+        sonra: 'Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the keyboard reforge aren’t on the game server yet.',
       },
     },
   },
@@ -1700,7 +1934,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.',
-          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.',
+          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, Quantum Reforge milestones, LFA combo quality, session time and events.',
           'No daily login gold, because that is what feeds bot farms.',
         ],
       },
@@ -1750,13 +1984,13 @@ export const DUZELTMELER = {
         sonra: [
           'Design, not in the game yet: Standard runs from 1.0x to 2.0x in 10 + levels.',
           'Design, not in the game yet: after +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.',
-          'Design, not in the game yet: forge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.',
-          'Design, not in the game yet: forge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does.',
+          'Design, not in the game yet: reforge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.',
+          'Design, not in the game yet: reforge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does.',
         ],
       },
       prototip: {
         once: 'In-game item in this browser.',
-        sonra: 'Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the forge aren’t on the game server yet.',
+        sonra: 'Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the keyboard reforge aren’t on the game server yet.',
       },
     },
   },
