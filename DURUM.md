@@ -1,5 +1,42 @@
 # DURUM — Server
 
+## 2026-09-28 · M3 · S4-A · Arcade genişleme — 22 havuz · D1 iade · worker · WS `sk` · results/board (dal `sk-m3-arcade`, worktree `../Server-m3-arcade`, taban `sk` @ `13a91769`; `sk`ye BİRLEŞMEDİ — orkestra)
+
+**Yapıldı.** `M3-MIMARI-NOTU.md` §8 "S4-A" bloğu birebir. Reader'ın tıkı = "ilerle". Fable 5.1 · High.
+
+- **Modül taşındı:** `sk-onboarding/arcade*` → **`src/features/sk-arcade/`** (`arcade-tur.rules.ts` · `arcade.service.ts` · `arcade.controller.ts` · `arcade.route.ts` · `arcade.fiyat.ts`). Eski üç dosya **takma ad** (`export *`); `/sk/onboarding/arcade/*` uçları aynı handler'lara gider, uyanış beat'i (`SKUyanisArcadeServisi`) kırılmaz; `sk-onboarding.test.ts` yeşil.
+- **22 havuz config'ten (D2):** `ARCADE_POOLS` 22 satır DURUR (eksiltme yok); yayına `YAYIN_HAVUZLARI` çıkar = **16** (SIM: SPCX · KEYS · H2O 6 havuz **hiç listelenmez**; gerçek akış geldiği gün kendiliğinden görünür). Sıra piyasa → süre, BTC-1m ilk. Her havuz kendi saat hizasında; `callLeadMs` 12 s aynen. Tur kimliği **`<poolId>-<lockAt>`** (`BTC-1m-1790460000000`); eski `BTC-60s-<lockAt>` okunur, yeni yazılmaz.
+- **Canlı/OFFLINE:** fiyat `arcade.fiyat.ts` → strike okuyucusu piyasa başına (`market:ticks:<MARKET>:1s`, ≤ 5 s taze). Tiki akmayan piyasa `live:false`, giriş 409 `PRICE_OFFLINE`. **Bugün sunucuda tik yazılan piyasalar BTC · ETH · SOL** (`binance.service` SYMBOL_MAP + CoinGecko cron); JUP · GOLD(PAXG) · AAPL · NVDA havuzları listede ama **OFFLINE doğar** (PAXG E-S ile, bStocks akışı yok). Hisse havuzları ek olarak yalnız ABD seansı kilit→kapanış açıkken tur açar (`us-market.rules.ts`).
+- **D1 (KARAR 16, §9):** kazanan tarafta giriş yoksa **bahis kurulmamıştır** → her giriş `outcome:'refund'`, `winningSide` dolu, stake iade (`SK_ARCADE_PAYOUT`, payout = stake), **gold KALIR** (`refundedGold:false`); beraberlik aynı kural. VOID (tur koşmadı) stake + gold (`SK_ARCADE_REFUND`, `refundedGold:true`). `settle()` bayt bayt aynı (S4-B okur); D1 `arcade-tur.rules.ts › uzlas` sarmalar. Kasa/hazine/devir yok.
+- **Worker:** `src/workers/sk-arcade.worker.ts` (1 s, `tikle()`; iş yapan tik `sk.arcade.tick.duration` loglar), `run-worker.ts` +1 satır. Denetleyicideki süreç içi `setTimeout` **kalktı** (tek kanonik yol); okuma yolu tembel `turleriIsle` YEDEK.
+- **WS:** `src/features/sk/sk.yayin.ts` (`SK_YAYIN_KANALI = 'sk:update'`, konu `sk`, `yayinla(tur, alanlar)`); `wssOnline.ts` `'sk'` konusu allowlist + kanal aboneliği (S4-A'nın tek dokunuşu; öteki dilimler yalnız `yayinla()` çağırır). Kare: `{type:'sk:update', payload:{tur:'sk:arcade', poolId, roundId, status: OPEN|LOCKED|SETTLED|VOID, at}}` — gizli veri yok.
+- **Göç (add-only, `// M3-A`):** `20261001000000_sk_m3_arcade` — `SkArcadeRound.poolId TEXT DEFAULT 'BTC-1m'` + `@@index([poolId,status,lockAt])` · `SkArcadeEntry.refundedGold BOOLEAN DEFAULT false`; `0_baseline`a ayna. **Yalnız** `cryptohighway_sk_m3_arcade_test` ve dilim kopyası `cryptohighway_sk_m3_arcade`ye uygulandı; dev DB'ye birleşmeden sonra (Reader).
+- **Bayrak:** `SK_ARCADE_ENABLED` (mevcut, kapalı doğar) `/sk/arcade/*` kökünü kapatır; takma ad ayrıca `SK_ONBOARDING_ENABLED` şemsiyesi altında. Yeni mount `sk.kimlikli.route.ts`'de **tek satır**.
+- **ⓘ arcade (10 sayfa):** `tools/sk-icerik/dogruluk.mjs` (EN) + `info-tr/arcade.icerik.tr.json` (TR elle, aynı anlam): `arcade.page` ve `arcade.stocks` "Design, not in the game yet" işareti **düştü** (bugün: 16 havuz, OFFLINE kuralı, board ödülsüz); `arcade.round` (her piyasa, 1/5/15 dk) · `arcade.pool` (D1 cümlesi) · `arcade.running` · `arcade.history` (entries ucu) · `arcade.streak` (gerçek sonuçlar) · `arcade.board` (UTC günü, ödül tasarım) bugüne uydu; `arcade.feed` ve `arcade.thin` **tasarım işaretli** (canlı giriş akışı ucu yok; SIM listelenmez). `cikar.mjs` yeniden üretti: bayat 0 · fark 0 · `duzeltilenAlan` 82 → 91. `tests/sk/erisilen-bilgi-dogrulugu.test.ts` listesi buna göre (arcade.page/stocks → `ZINCIR_KURULMUS`; D1 cümlesi).
+
+### S4-A sözleşme (I4-A `SKArcadeServisi` birebir; `tests/sk/sk-arcade.test.ts` anahtar kümelerini alan alan ölçer)
+
+| Uç | Gövde |
+|---|---|
+| GET `/sk/arcade/pools` | `{ pools:[HavuzKarti], entryGold:1, stakes:[10,50,100,500], defaultStake:100, callLeadMs:12000 }` · 404 bayrak · 409 ACCOUNT_REQUIRED |
+| HavuzKarti | `{ id, market, name, symbol, source, roundMs, stock, live, round:{id,openAt,lockAt,closeAt}, pools:{up,down}, entries, myEntryId }` — 16 kart, BTC-1m ilk |
+| GET `/sk/arcade/round?pool=` | `{ id, poolId, market, openAt, lockAt, closeAt, roundMs, callLeadMs, entryGold, stakes, defaultStake, pools:{up,down}, entries, live, myEntryId }` · pool yoksa BTC-1m · 404 POOL_NOT_FOUND (SIM dâhil) |
+| POST `/sk/arcade/entry` `{roundId? \| poolId?, side:up\|down, stake}` | 201 `{ id, round, poolId, side, stake, lockAt, closeAt }` · `roundId` = görülen tur (kaydıysa 409 ROUND_LOCKED) · yalnız `poolId` = havuzun şu an çağrılan turu · 400 side/stake/ikisi de yok · 409 `ROUND_LOCKED · ALREADY_IN · NO_GOLD · NO_FUNDS · PRICE_OFFLINE` |
+| GET `/sk/arcade/entry/:id` | ortak `{ status, poolId, market, side, stake, lockAt, closeAt, remainingMs, live }` + OPEN `multiple` · LOCKED `lockPrice, price, multiple, streakDays` · SETTLED/VOID `lockPrice, finalPools, multiple, outcome, winningSide, payout, profit, jackpot, closePrice, refundedGold, streakDays` · 404 ENTRY_NOT_FOUND |
+| GET `/sk/arcade/entries?cursor=&limit=` | `{ entries:[{ id, roundId, poolId, market, side, stake, status, lockAt, closeAt, outcome, payout, profit, jackpot, createdAt }], nextCursor, winsInARow }` · yeni → eski, 20/sayfa (≤ 50), imleç `<createdAtMs>_<id>` |
+| GET `/sk/arcade/results?pool=&limit=` | `{ poolId, results:[{ roundId, lockAt, closeAt, lockPrice, closePrice, result: up\|down\|flat\|void, pools, entries }], streak:{side,count}\|null }` · yalnız gerçek uzlaşmış/VOID turlar (girişsiz tur satır bırakmaz) · 20 (≤ 100) |
+| GET `/sk/arcade/board?window=today` | `{ window:'today', windowStart, rows:[{ rank, userId, handle, profit, rounds, you }], me, players }` · UTC günü · ilk 100 · yalnız hesaplar, yazmaz; ödül YOK (S3-A) |
+| Takma ad `/sk/onboarding/arcade/{round,entry,entry/:id}` | aynı gövdeler (+`poolId`); `entry` gövdesi `roundId` zorunlu (C5d sözleşmesi) |
+| WS konu `sk` | `{ type:'sk:update', payload:{ tur:'sk:arcade', poolId, roundId, status, at } }` — istemci REST'ten yeniden okur |
+
+Sonuç okuma kuralı (iOS): `outcome:'refund'` + `winningSide:null` = beraberlik · `refund` + `winningSide` dolu = **tek taraflı tur (D1)** · `status:'VOID'` = fiyat ölçülemedi (`refundedGold:true`). Gold yalnız VOID'de döner.
+
+**Kanıt (bu oturum, dilim test DB'si `cryptohighway_sk_m3_arcade_test` · Redis db 7):** KANIT_YERI
+
+- **Ölçülemedi / yapılmadı:** ÖLÇÜLEMEDİ_YERİ
+
+**Sıradaki:** orkestra `sk-m3-arcade → sk` (çakışma: `schema.prisma` + `0_baseline` + `run-worker.ts` + `wssOnline.ts` + `sk.kimlikli.route.ts` + `economy.service.ts` dokunulmadı + `dogruluk.mjs`/`index.json` yeniden üretim) → dev DB'ye `migrate deploy` (Reader) → I4-A bu tabloyla `SKArcadeServisi` yazar (uyanıştaki servis taşınmaz) → S4-B `arcade.rules.ts settle`ı okur, `uzlas`a dokunmaz.
+
 ## 2026-09-28 · ⓘ doğruluk + TR onayı + dil anahtarı (dal `sk-tr-bilgi`, worktree `../Server-trbilgi`, taban `sk` @ `17ffde24`; **`sk`ye BİRLEŞTİ** — Reader "olur, birleştir", fast-forward, `origin/sk`ye itildi; ana `Server/` klasörü güncellenmedi: yerel `sk` ve canlı sunucu `git pull`/yeniden başlatmayla alır)
 Plan §0.6 ⏸ M1-B4 · 1 (orkestra 09-25 KARAR 13: Reader'dan çıktı). Kural KARAR 16 · AI Automation S9 (`../icerik/ders-kararlari/ai-automation.md` › S9: L084 "kurulmamış şey kurulmuş gibi gösterilmez" · L244 "henüz çalışmıyor" işareti · L086 "kapsam ve sınırlar yazılır" · L287 "maliyet en başta").
 - **(a) ⓘ doğruluk — EN+TR birlikte.** Önce ULAŞILAN sayfa kümesi ölçüldü (iOS `sk` @ `589d92b8`): `SKBilgiDugmesi(kimlik:)`/`bilgiKimligi:` ile **18 doğrudan** + KAYNAK İZİ balonunun aynı iz kodlu sayfaları (`SKKaynakIziSayfalari`) ile **17 zincir** = 35 aynalı sayfa (6'sı `terminal.*` → terminal oturumunun, dokunulmadı).

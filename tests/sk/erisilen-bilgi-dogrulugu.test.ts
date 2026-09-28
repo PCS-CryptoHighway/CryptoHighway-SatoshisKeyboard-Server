@@ -59,10 +59,12 @@ const DOGRUDAN = [
 ];
 /** Kurulmamış modülün sayfası, iz zinciriyle açılıyor. */
 const ZINCIR_KURULMAMIS = [
-  'agent.reading', 'agent.realtx', 'agent.watch', 'arcade.page', 'arcade.stocks', 'arena.duel',
+  'agent.reading', 'agent.realtx', 'agent.watch', 'arena.duel',
   'events.contract', 'lfa.focus', 'token.card', 'wallet.session',
 ];
-const ULASILAN = [...DOGRUDAN, ...ZINCIR_KURULMAMIS, 'bar.usd'];
+/** M3 · S4-A (2026-09-28): Arcade modülü kuruldu — `arcade.page` ve `arcade.stocks` zincirden çıktı, bugünü anlatır. */
+const ZINCIR_KURULMUS = ['arcade.page', 'arcade.stocks'];
+const ULASILAN = [...DOGRUDAN, ...ZINCIR_KURULMAMIS, ...ZINCIR_KURULMUS, 'bar.usd'];
 
 const EN_TASARIM = 'Design, not in the game yet:';
 const TR_TASARIM = 'Tasarım, henüz oyunda değil:';
@@ -124,7 +126,7 @@ describe('E3 — arcade turu kuruldu: sayılar koddan', () => {
   it('tur 1 dakika, BTC; sabitler değişirse bu test metni yeniden ölçtürür', () => {
     expect(dakika).toBe(1);
   });
-  it.each(['arcade.round', 'arcade.pool'])('%s kurulmuş anlatılır (EN+TR)', (k) => {
+  it.each(['arcade.round', 'arcade.pool', ...ZINCIR_KURULMUS])('%s kurulmuş anlatılır (EN+TR)', (k) => {
     expect(EN[k].nedir.startsWith(EN_TASARIM)).toBe(false);
     expect(TR[k].nedir.startsWith(TR_TASARIM)).toBe(false);
     expect(EN[k].prototip).toMatch(/game server/);
@@ -135,7 +137,7 @@ describe('E3 — arcade turu kuruldu: sayılar koddan', () => {
     expect(m).toContain(`Entry: ${ARCADE_GIRIS_GOLD} gold`);
     for (const x of ARCADE_MIKTARLAR) expect(m).toContain(`$${x}`);
     expect(m).toContain(`${ARCADE_CAGRI_MS / 1000} seconds`);
-    expect(m).toMatch(/one-minute BTC rounds/);
+    expect(m).toMatch(/one-minute rounds on BTC and SOL/); // M3 · S4-A: 22 havuz tek servisten
     expect(m).toMatch(/void/i);
   });
   it('arcade.round TR: aynı sayılar', () => {
@@ -143,12 +145,13 @@ describe('E3 — arcade turu kuruldu: sayılar koddan', () => {
     expect(m).toContain(`Giriş: ${ARCADE_GIRIS_GOLD} gold`);
     for (const x of ARCADE_MIKTARLAR) expect(m).toContain(`$${x}`);
     expect(m).toContain(`${ARCADE_CAGRI_MS / 1000} saniye`);
-    expect(m).toMatch(/bir dakikalık BTC turları/);
+    expect(m).toMatch(/BTC ve SOL'de bir dakikalık turlar/);
     expect(m).toMatch(/geçersiz/i);
   });
-  it('arcade.pool: kazanan tarafta kimse yoksa kaybedenin bahsi kimseye ödenmez (sınır yazılı)', () => {
-    expect(metin(EN['arcade.pool'])).toMatch(/no one picked the winning side/);
-    expect(metin(TR['arcade.pool'])).toMatch(/kazanan tarafı kimse seçmediyse/i);
+  it('arcade.pool: kazanan tarafta kimse yoksa bahis kurulmamıştır — stake iade, gold kalır (M3 D1, sınır yazılı)', () => {
+    expect(metin(EN['arcade.pool'])).toMatch(/no one picked the winning side, no bet was made: every stake comes back/);
+    expect(metin(EN['arcade.pool'])).not.toMatch(/paid to no one/);
+    expect(metin(TR['arcade.pool'])).toMatch(/kazanan tarafı kimse seçmediyse bahis kurulmamıştır/i);
   });
 });
 

@@ -4151,6 +4151,7 @@ CREATE TYPE "SkArcadeTurDurumu" AS ENUM ('OPEN', 'LOCKED', 'SETTLED', 'VOID');
 
 CREATE TABLE "SkArcadeRound" (
     "id" TEXT NOT NULL,
+    "poolId" TEXT NOT NULL DEFAULT 'BTC-1m',
     "market" TEXT NOT NULL,
     "roundMs" INTEGER NOT NULL,
     "openAt" TIMESTAMP(3) NOT NULL,
@@ -4171,6 +4172,7 @@ CREATE TABLE "SkArcadeRound" (
 
 CREATE INDEX "SkArcadeRound_status_lockAt_idx" ON "SkArcadeRound"("status", "lockAt");
 CREATE INDEX "SkArcadeRound_status_closeAt_idx" ON "SkArcadeRound"("status", "closeAt");
+CREATE INDEX "SkArcadeRound_poolId_status_lockAt_idx" ON "SkArcadeRound"("poolId", "status", "lockAt");
 
 CREATE TABLE "SkArcadeEntry" (
     "id" TEXT NOT NULL,
@@ -4185,6 +4187,7 @@ CREATE TABLE "SkArcadeEntry" (
     "payout" DOUBLE PRECISION,
     "profit" DOUBLE PRECISION,
     "jackpot" BOOLEAN,
+    "refundedGold" BOOLEAN NOT NULL DEFAULT false,
     "streakDays" INTEGER,
     "settledAt" TIMESTAMP(3),
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
