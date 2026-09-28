@@ -166,7 +166,7 @@ describe('catalog (M2 §7)', () => {
   })
 
   it('first week: one new system a day', () => {
-    expect(FIRST_WEEK.map((d) => [d.day, d.title])).toEqual([[1, 'First position'], [2, 'Forge'], [3, 'Craft'], [4, 'Leaderboard reward']])
+    expect(FIRST_WEEK.map((d) => [d.day, d.title])).toEqual([[1, 'First position'], [2, 'Quantum Reforge'], [3, 'Ranked'], [4, 'Leaderboard reward']])
     expect(FIRST_WEEK.every((d) => !d.done(bos))).toBe(true)
     expect(FIRST_WEEK.map((d) => d.done({ ...bos, closedTrades: 1, forges: 1 }))).toEqual([true, true, false, false])
   })
@@ -175,13 +175,14 @@ describe('catalog (M2 §7)', () => {
 // ── Oyuncu dizeleri (S2-f bulgusu): T18 · D8 · S2-f adı, EN + TR ────────────
 const EN_GOREV = QUESTS.map((q) => ({ id: q.id, title: q.title, body: q.body }))
 const EN_YOL = TRIAL_PATH.map((s) => ({ id: s.id, title: s.title, body: s.body }))
+const EN_HAFTA = FIRST_WEEK.map((d) => ({ id: `week-${d.day}`, title: d.title, body: '' }))
 const sayilar = (s: string) => (s.match(/\d+/g) ?? []).join(',')
 /** Yasak: mekaniğin adı olarak "forge" (Quantum Reforge serbest), KEYS, AI komutu, ücretsiz paket, Craft adı. */
 const YASAK = [/(?<!Re)forge/i, /\bKEYS\b/, /\bAI\b/, /\bfree\b/i, /ücretsiz/i, /\bCraft\b/]
 
 describe('oyuncu dizeleri (T18 · D8)', () => {
   it('EN: görev ve yol metinlerinde yasak kelime 0', () => {
-    const bulunan = [...EN_GOREV, ...EN_YOL].flatMap((m) =>
+    const bulunan = [...EN_GOREV, ...EN_YOL, ...EN_HAFTA].flatMap((m) =>
       YASAK.filter((re) => re.test(`${m.title} ${m.body}`)).map((re) => `${m.id}: ${re}`),
     )
     expect(bulunan).toEqual([])

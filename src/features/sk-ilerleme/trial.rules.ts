@@ -32,7 +32,7 @@ export type TrialPhase = {
   remaining: number
   unlocked: TrialUnlock[]
   next: TrialUnlock | null
-  // The last seconds before the trial keyboards go back to the forge.
+  // The last seconds before the trial keyboards go back to Quantum Reforge.
   ending: boolean
   ended: boolean
 }

@@ -85,8 +85,8 @@ export function profitableDayRun(trades: ReadonlyArray<{ closedAt: number; pnlNe
 // The design's example order: one new system a day, so nothing piles up.
 export const FIRST_WEEK: ReadonlyArray<{ day: number; title: string; done: (s: QuestSnapshot) => boolean }> = [
   { day: 1, title: 'First position', done: (s) => s.closedTrades > 0 },
-  { day: 2, title: 'Forge', done: (s) => s.forges > 0 },
-  { day: 3, title: 'Craft', done: (s) => s.craftTrades > 0 },
+  { day: 2, title: 'Quantum Reforge', done: (s) => s.forges > 0 },
+  { day: 3, title: 'Ranked', done: (s) => s.craftTrades > 0 },
   { day: 4, title: 'Leaderboard reward', done: (s) => s.rewards > 0 },
 ]
 
