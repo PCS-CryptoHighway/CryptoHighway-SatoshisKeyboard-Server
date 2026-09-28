@@ -27,13 +27,14 @@ import {
   CocukSurec,
   DNS_SD,
   NOBETCI_BETIK,
-  SK_BONJOUR_BAYRAGI,
   SK_BONJOUR_SERVIS_ADI,
   SK_BONJOUR_SERVIS_TURU,
+  surecOrtami,
 } from '../../src/core/process/bonjour-yayini';
 
 const KOK = join(__dirname, '../..');
-const ACIK = { [SK_BONJOUR_BAYRAGI]: 'true', NODE_ENV: 'development' };
+const BAYRAK = 'SK_BONJOUR_ENABLED';
+const ACIK = { bayrak: 'true', nodeEnv: 'development' };
 
 function sahteAc() {
   const cagrilar: { komut: string; argumanlar: string[] }[] = [];
@@ -61,30 +62,59 @@ function sahteAc() {
 function sessizLog() {
   const uyarilar: string[] = [];
   const bilgiler: string[] = [];
-  return { uyarilar, bilgiler, log: { warn: (m: string) => uyarilar.push(m), info: (m: string) => bilgiler.push(m) } };
+  return {
+    uyarilar,
+    bilgiler,
+    log: { warn: (m: string) => uyarilar.push(m), info: (m: string) => bilgiler.push(m) },
+  };
 }
 
 describe('Bonjour yayını kapısı', () => {
   it('B1 · kapalı doğar: bayrak yoksa ya da "true" değilse yayın yok, süreç açılmaz', () => {
-    for (const env of [{}, { [SK_BONJOUR_BAYRAGI]: 'false' }, { [SK_BONJOUR_BAYRAGI]: '1' }, { [SK_BONJOUR_BAYRAGI]: 'TRUE' }]) {
+    for (const bayrak of [undefined, 'false', '1', 'TRUE', '']) {
+      const env = { bayrak, nodeEnv: 'development' };
       expect(bonjourKarari({ env, host: '0.0.0.0', platform: 'darwin' }).yayinla).toBe(false);
       const s = sahteAc();
       const l = sessizLog();
-      expect(bonjourYayiniBaslat({ port: 3000, host: '0.0.0.0', env, platform: 'darwin', ac: s.ac, log: l.log, cikistaDurdur: () => undefined })).toBeNull();
+      expect(
+        bonjourYayiniBaslat({
+          port: 3000,
+          host: '0.0.0.0',
+          env,
+          platform: 'darwin',
+          ac: s.ac,
+          log: l.log,
+          cikistaDurdur: () => undefined,
+        }),
+      ).toBeNull();
       expect(s.cagrilar).toHaveLength(0);
     }
   });
 
   it('B2 · üretimde asla: NODE_ENV=production bayrağı ezer; üretim ayarları bayrağı anmaz', () => {
-    const k = bonjourKarari({ env: { ...ACIK, NODE_ENV: 'production' }, host: '0.0.0.0', platform: 'darwin' });
+    const k = bonjourKarari({
+      env: { ...ACIK, nodeEnv: 'production' },
+      host: '0.0.0.0',
+      platform: 'darwin',
+    });
     expect(k.yayinla).toBe(false);
     const s = sahteAc();
-    expect(bonjourYayiniBaslat({ port: 3000, host: '0.0.0.0', env: { ...ACIK, NODE_ENV: 'production' }, platform: 'darwin', ac: s.ac, log: sessizLog().log, cikistaDurdur: () => undefined })).toBeNull();
+    expect(
+      bonjourYayiniBaslat({
+        port: 3000,
+        host: '0.0.0.0',
+        env: { ...ACIK, nodeEnv: 'production' },
+        platform: 'darwin',
+        ac: s.ac,
+        log: sessizLog().log,
+        cikistaDurdur: () => undefined,
+      }),
+    ).toBeNull();
     expect(s.cagrilar).toHaveLength(0);
     for (const f of ['ecosystem.config.js', 'scripts/deploy.sh', 'scripts/deploy-prod.sh']) {
       const yol = join(KOK, f);
       expect(existsSync(yol)).toBe(true);
-      expect(readFileSync(yol, 'utf8')).not.toContain(SK_BONJOUR_BAYRAGI);
+      expect(readFileSync(yol, 'utf8')).not.toContain(BAYRAK);
     }
   });
 
@@ -95,7 +125,17 @@ describe('Bonjour yayını kapısı', () => {
     }
     const l = sessizLog();
     const s = sahteAc();
-    expect(bonjourYayiniBaslat({ port: 3000, host: '127.0.0.1', env: ACIK, platform: 'darwin', ac: s.ac, log: l.log, cikistaDurdur: () => undefined })).toBeNull();
+    expect(
+      bonjourYayiniBaslat({
+        port: 3000,
+        host: '127.0.0.1',
+        env: ACIK,
+        platform: 'darwin',
+        ac: s.ac,
+        log: l.log,
+        cikistaDurdur: () => undefined,
+      }),
+    ).toBeNull();
     expect(s.cagrilar).toHaveLength(0);
     expect(l.uyarilar.join('\n')).toMatch(/loopback/);
     for (const host of ['0.0.0.0', '192.168.1.101', '10.0.0.5']) {
@@ -108,12 +148,27 @@ describe('Bonjour yayını kapısı', () => {
     expect(SK_BONJOUR_SERVIS_ADI).toBe('SK Dev Server');
     const s = sahteAc();
     const l = sessizLog();
-    const y = bonjourYayiniBaslat({ port: 3300, host: '0.0.0.0', env: ACIK, platform: 'darwin', ebeveynPid: 777, ac: s.ac, log: l.log, cikistaDurdur: () => undefined });
+    const y = bonjourYayiniBaslat({
+      port: 3300,
+      host: '0.0.0.0',
+      env: ACIK,
+      platform: 'darwin',
+      ebeveynPid: 777,
+      ac: s.ac,
+      log: l.log,
+      cikistaDurdur: () => undefined,
+    });
     expect(y).not.toBeNull();
     expect(s.cagrilar).toHaveLength(1);
     const { komut, argumanlar } = s.cagrilar[0];
     expect(komut).toBe('/bin/sh');
-    expect(argumanlar.slice(2)).toEqual(['sk-bonjour', '777', SK_BONJOUR_SERVIS_ADI, SK_BONJOUR_SERVIS_TURU, '3300']);
+    expect(argumanlar.slice(2)).toEqual([
+      'sk-bonjour',
+      '777',
+      SK_BONJOUR_SERVIS_ADI,
+      SK_BONJOUR_SERVIS_TURU,
+      '3300',
+    ]);
     expect(NOBETCI_BETIK).toContain(`${DNS_SD} -R "$2" "$3" local "$4"`);
     const hepsi = argumanlar.join(' ');
     expect(hepsi).not.toMatch(/[a-z0-9-]+\.local\b/i);
@@ -122,7 +177,17 @@ describe('Bonjour yayını kapısı', () => {
     expect(l.bilgiler.join('\n')).toContain(SK_BONJOUR_SERVIS_TURU);
     for (const port of [0, -1, 70000, 3.5]) {
       const s2 = sahteAc();
-      expect(bonjourYayiniBaslat({ port, host: '0.0.0.0', env: ACIK, platform: 'darwin', ac: s2.ac, log: sessizLog().log, cikistaDurdur: () => undefined })).toBeNull();
+      expect(
+        bonjourYayiniBaslat({
+          port,
+          host: '0.0.0.0',
+          env: ACIK,
+          platform: 'darwin',
+          ac: s2.ac,
+          log: sessizLog().log,
+          cikistaDurdur: () => undefined,
+        }),
+      ).toBeNull();
       expect(s2.cagrilar).toHaveLength(0);
     }
   });
@@ -132,12 +197,35 @@ describe('Bonjour yayını kapısı', () => {
     expect(NOBETCI_BETIK).toMatch(/trap 'kill \$d/);
     const s = sahteAc();
     let cikis: (() => void) | undefined;
-    const y = bonjourYayiniBaslat({ port: 3000, host: '0.0.0.0', env: ACIK, platform: 'darwin', ac: s.ac, log: sessizLog().log, cikistaDurdur: (d) => { cikis = d; } });
+    const y = bonjourYayiniBaslat({
+      port: 3000,
+      host: '0.0.0.0',
+      env: ACIK,
+      platform: 'darwin',
+      ac: s.ac,
+      log: sessizLog().log,
+      cikistaDurdur: d => {
+        cikis = d;
+      },
+    });
     expect(cikis).toBeDefined();
     cikis!();
     expect(s.sinyaller).toEqual(['SIGTERM']);
     y!.durdur();
     expect(s.sinyaller).toEqual(['SIGTERM']);
+  });
+
+  it('B1b · süreç ortamı yalnız process.env.SK_BONJOUR_ENABLED ve NODE_ENV okur', () => {
+    const eski = { b: process.env[BAYRAK], n: process.env.NODE_ENV };
+    try {
+      delete process.env[BAYRAK];
+      expect(surecOrtami().bayrak).toBeUndefined();
+      process.env[BAYRAK] = 'true';
+      expect(surecOrtami()).toEqual({ bayrak: 'true', nodeEnv: process.env.NODE_ENV });
+    } finally {
+      if (eski.b === undefined) delete process.env[BAYRAK];
+      else process.env[BAYRAK] = eski.b;
+    }
   });
 
   it('B6 · server.ts yayını listen geri çağrısında gerçek PORT ve HOST ile kurar', () => {
@@ -153,25 +241,54 @@ describe('Bonjour yayını kapısı', () => {
     }
   });
 
-  (process.platform === 'darwin' ? it : it.skip)('B7 · gerçek koşu: nöbetçi dns-sd açar, ebeveyn ölünce söker', async () => {
-    const d = mkdtempSync(join(tmpdir(), 'sk-bonjour-'));
-    const iz = join(d, 'iz.txt');
-    const sahte = join(d, 'dns-sd');
-    writeFileSync(sahte, `#!/bin/sh\necho "BASLADI $*" >> "${iz}"\ntrap 'echo DURDU >> "${iz}"; exit 0' TERM\nwhile :; do sleep 0.2; done\n`);
-    chmodSync(sahte, 0o755);
-    const betik = NOBETCI_BETIK.split(DNS_SD).join(sahte).replace(/sleep \d+/, 'sleep 0.2');
-    const ebeveyn = spawn('/bin/sleep', ['30']);
-    const nobetci = spawn('/bin/sh', ['-c', betik, 'sk-bonjour', String(ebeveyn.pid), SK_BONJOUR_SERVIS_ADI, SK_BONJOUR_SERVIS_TURU, '3300'], { stdio: 'ignore' });
-    const bekle = (ms: number) => new Promise((r) => setTimeout(r, ms));
-    await bekle(600);
-    expect(readFileSync(iz, 'utf8')).toContain(`BASLADI -R ${SK_BONJOUR_SERVIS_ADI} ${SK_BONJOUR_SERVIS_TURU} local 3300 sk=1`);
-    ebeveyn.kill('SIGKILL');
-    const bitti = new Promise((r) => nobetci.on('exit', r));
-    await Promise.race([bitti, bekle(3000)]);
-    expect(nobetci.exitCode).not.toBeNull();
-    await bekle(300);
-    expect(readFileSync(iz, 'utf8')).toContain('DURDU');
-    const kalan = spawnSync('/usr/bin/pgrep', ['-f', sahte]).stdout.toString().trim();
-    expect(kalan).toBe('');
-  });
+  (process.platform === 'darwin' ? it : it.skip)(
+    'B7 · gerçek koşu: nöbetçi dns-sd açar, ebeveyn ölünce söker',
+    async () => {
+      const d = mkdtempSync(join(tmpdir(), 'sk-bonjour-'));
+      const iz = join(d, 'iz.txt');
+      const sahte = join(d, 'dns-sd');
+      writeFileSync(
+        sahte,
+        `#!/bin/sh\necho "BASLADI $*" >> "${iz}"\ntrap 'echo DURDU >> "${iz}"; exit 0' TERM\nwhile :; do sleep 0.2; done\n`,
+      );
+      chmodSync(sahte, 0o755);
+      const betik = NOBETCI_BETIK.split(DNS_SD)
+        .join(sahte)
+        .replace(/sleep \d+/, 'sleep 0.2');
+      const ebeveyn = spawn('/bin/sleep', ['30']);
+      const nobetci = spawn(
+        '/bin/sh',
+        [
+          '-c',
+          betik,
+          'sk-bonjour',
+          String(ebeveyn.pid),
+          SK_BONJOUR_SERVIS_ADI,
+          SK_BONJOUR_SERVIS_TURU,
+          '3300',
+        ],
+        { stdio: 'ignore' },
+      );
+      const bekle = (ms: number) => new Promise(r => setTimeout(r, ms));
+      try {
+        await bekle(600);
+        expect(readFileSync(iz, 'utf8')).toContain(
+          `BASLADI -R ${SK_BONJOUR_SERVIS_ADI} ${SK_BONJOUR_SERVIS_TURU} local 3300 sk=1`,
+        );
+        ebeveyn.kill('SIGKILL');
+        const bitti = new Promise(r => nobetci.on('exit', r));
+        await Promise.race([bitti, bekle(3000)]);
+        expect(nobetci.exitCode).not.toBeNull();
+        await bekle(300);
+        expect(readFileSync(iz, 'utf8')).toContain('DURDU');
+        const kalan = spawnSync('/usr/bin/pgrep', ['-f', sahte]).stdout.toString().trim();
+        expect(kalan).toBe('');
+      } finally {
+        // Kod bozulsa da (mutasyon M5) test yetim süreç BIRAKMAZ.
+        nobetci.kill('SIGKILL');
+        ebeveyn.kill('SIGKILL');
+        spawnSync('/usr/bin/pkill', ['-f', sahte]);
+      }
+    },
+  );
 });

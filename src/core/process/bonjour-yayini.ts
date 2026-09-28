@@ -34,7 +34,6 @@
  */
 import { spawn as cocukSureciAc } from 'child_process';
 
-export const SK_BONJOUR_BAYRAGI = 'SK_BONJOUR_ENABLED';
 export const SK_BONJOUR_SERVIS_TURU = '_skgame._tcp';
 export const SK_BONJOUR_SERVIS_ADI = 'SK Dev Server';
 export const DNS_SD = '/usr/bin/dns-sd';
@@ -43,20 +42,34 @@ export const NOBET_ARALIGI_SN = 2;
 
 export type BonjourKarari = { yayinla: true } | { yayinla: false; sebep: string };
 
-type Ortam = Record<string, string | undefined>;
+/** Karar girdisi: bayrak ve NODE_ENV ayrı ayrı. Ortam değişkeni YALNIZ
+ *  `process.env.X` biçiminde okunur — `tests/configuration/bayrak-seed-kapsami`
+ *  env ile DB bayrağını erişim yolundan ayırır (bu bir DB bayrağı değil). */
+export interface OrtamGirdisi {
+  bayrak: string | undefined;
+  nodeEnv: string | undefined;
+}
+
+export function surecOrtami(): OrtamGirdisi {
+  return { bayrak: process.env.SK_BONJOUR_ENABLED, nodeEnv: process.env.NODE_ENV };
+}
 
 export function loopbackMi(host: string): boolean {
   const h = host.trim().toLowerCase();
   return h === 'localhost' || h === '::1' || h === '[::1]' || /^127\.\d+\.\d+\.\d+$/.test(h);
 }
 
-export function bonjourKarari(girdi: { env: Ortam; host: string; platform: string }): BonjourKarari {
+export function bonjourKarari(girdi: {
+  env: OrtamGirdisi;
+  host: string;
+  platform: string;
+}): BonjourKarari {
   const { env, host, platform } = girdi;
-  if (env.NODE_ENV === 'production') {
+  if (env.nodeEnv === 'production') {
     return { yayinla: false, sebep: 'NODE_ENV=production — üretimde yayın asla' };
   }
-  if (env[SK_BONJOUR_BAYRAGI] !== 'true') {
-    return { yayinla: false, sebep: `${SK_BONJOUR_BAYRAGI} kapalı (kapalı doğar)` };
+  if (env.bayrak !== 'true') {
+    return { yayinla: false, sebep: 'bayrak SK_BONJOUR_ENABLED kapalı (kapalı doğar)' };
   }
   if (platform !== 'darwin') {
     return { yayinla: false, sebep: `platform ${platform} — dns-sd yalnız macOS'ta` };
@@ -90,7 +103,7 @@ export interface CocukSurec {
 export interface BonjourSecenek {
   port: number;
   host: string;
-  env?: Ortam;
+  env?: OrtamGirdisi;
   platform?: string;
   ebeveynPid?: number;
   ac?: (komut: string, argumanlar: string[]) => CocukSurec;
@@ -108,11 +121,11 @@ export interface BonjourYayini {
  * yayın yapılmıyorsa sebep UYARI olarak loglanır (sessiz "açtım ama yok" yok).
  */
 export function bonjourYayiniBaslat(s: BonjourSecenek): BonjourYayini | null {
-  const env = s.env ?? process.env;
+  const env = s.env ?? surecOrtami();
   const log = s.log ?? { info: () => undefined, warn: () => undefined };
   const karar = bonjourKarari({ env, host: s.host, platform: s.platform ?? process.platform });
   if (!karar.yayinla) {
-    if (env[SK_BONJOUR_BAYRAGI] === 'true') log.warn(`📡 Bonjour yayını YOK: ${karar.sebep}`);
+    if (env.bayrak === 'true') log.warn(`📡 Bonjour yayını YOK: ${karar.sebep}`);
     return null;
   }
   if (!Number.isInteger(s.port) || s.port < 1 || s.port > 65535) {
@@ -130,11 +143,11 @@ export function bonjourYayiniBaslat(s: BonjourSecenek): BonjourYayini | null {
   ];
   const ac = s.ac ?? ((k: string, a: string[]) => cocukSureciAc(k, a, { stdio: 'ignore' }));
   const cocuk = ac('/bin/sh', argumanlar);
-  cocuk.on('error', (hata) => log.warn(`📡 Bonjour yayını başlatılamadı: ${hata.message}`));
+  cocuk.on('error', hata => log.warn(`📡 Bonjour yayını başlatılamadı: ${hata.message}`));
   const durdur = () => {
     if (!cocuk.killed) cocuk.kill('SIGTERM');
   };
-  (s.cikistaDurdur ?? ((d) => process.once('exit', d)))(durdur);
+  (s.cikistaDurdur ?? (d => process.once('exit', d)))(durdur);
   log.info(
     `📡 Bonjour: "${SK_BONJOUR_SERVIS_ADI}" ${SK_BONJOUR_SERVIS_TURU} :${s.port} yayında (yalnız dev)`,
   );
