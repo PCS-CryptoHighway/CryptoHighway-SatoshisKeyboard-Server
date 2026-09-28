@@ -1,6 +1,7 @@
 # DURUM — Server
 
 ## 2026-09-28 · M2 · S2-f ⓘ içerik — M2 sayfaları bugünkü KARARA (dal `sk-m2-icerik`, worktree `../Server-m2-icerik`, taban `origin/sk` @ `13a91769`; `sk`ye BİRLEŞMEDİ)
+- **REBOOT öncesi (09-28 03:4x):** yapılan — S2-f tamam, commit `49fde52b` (içerik + test + TSV + bu DURUM), rapor orkestraya gitti. Sıradaki adım — bu dilimde iş yok; orkestranın 4 açık madde kararını ve birleşimi bekler.
 Kaynak: `M2-MIMARI-NOTU.md` §2 · §3 · §4 · §9 D1 D3 D4 D5 D6 D7 D8 D9 D10 D11 (KARAR 16; Reader'a soru yok). Kod yok, migration yok, DB yok.
 - **Kapsam: 9 grup, 47 sayfa, EN + TR** (forge 10 · packs 4 · inventory 6 · wallet 12 · profile 4 · streak 3 · boards 4 · trial 3 · quests 1). `tools/sk-icerik/dogruluk.mjs` başına **43 yeni düzeltme** (M2 bloğu; `sk-terminal` sona ekliyor, çakışmaz) + 2 yerinde (`wallet.connect.nedir` "no SOL" → "no crypto wallet" · `wallet.session.nasil[0]` "(in-game value)" etiketi). Yeni sayfa id'si **yok** (yeni sayfa S2-b/c/d'nin). `duzeltilenAlan` 82 → **212**.
 - **Ad (T18 · D1):** 47 sayfada oyuncuya "Forge" **0** — başlıklar Reforge recipe · Reforge step costs · Verifiable reforge dice · Hot anvil; fiil "reforge". Anahtar adları (`forge.*`) iç kimlik, dokunulmadı.
