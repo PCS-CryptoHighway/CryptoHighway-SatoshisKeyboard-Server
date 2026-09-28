@@ -13,9 +13,10 @@ import { coinKilidiIhlali } from '../../src/utils/problems';
 
 jest.setTimeout(120000);
 
+// Sıfırlayan kanca kendi tavanını İLAN EDER (`tests/utils/kanca-tavani-nobeti`).
 beforeAll(async () => {
   await resetDatabase();
-});
+}, 120000);
 
 afterAll(async () => {
   await prisma.$disconnect();
