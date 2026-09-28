@@ -60,6 +60,7 @@ import {
   paketListesiHandler,
 } from '../sk-paket/paket.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
+import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -502,5 +503,7 @@ router.get('/packs/openings', acilisDefteriHandler);
  *       409: { description: BUYBACK_CLOSED }
  */
 router.post('/packs/:openingId/sell-back', paketGeriSatHandler);
+// M2 · S2-d ilerleme: /streak · /trial · /path (bayrak kapıları kendi router'ında).
+router.use(skIlerlemeRouter);
 
 export default router;
