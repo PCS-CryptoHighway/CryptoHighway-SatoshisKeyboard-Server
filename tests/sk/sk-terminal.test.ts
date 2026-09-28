@@ -307,7 +307,8 @@ describe('T4 · açılış', () => {
     expect(await p1x(A)).toBe(p0 - 2_000);
 
     const s = await prisma.activeMission.findUniqueOrThrow({ where: { id: r.body.id } });
-    expect(s).toMatchObject({ rulesVersion: 'SK_1', source: 'SK_TERMINAL', skMode: 'FUN', keyboardRef: 'std-default', side: 'REINFORCE', fee: 0, status: 'OPEN' });
+    // M2 G3: `keyboardRef` → `SkKeyboard.id` FK; varsayılan yuva (`std-default`) klavye değildir → null.
+    expect(s).toMatchObject({ rulesVersion: 'SK_1', source: 'SK_TERMINAL', skMode: 'FUN', keyboardRef: null, side: 'REINFORCE', fee: 0, status: 'OPEN' });
     const m = await prisma.economyMutation.findUniqueOrThrow({ where: { idempotencyKey: `sk-pos-open:${r.body.id}` } });
     expect(m.kind).toBe('SK_POSITION_OPEN');
     expect(Number(m.deltaP1x)).toBe(-2_000);

@@ -3,7 +3,8 @@
  * ══════════════════════════════════════════════════════════════════════════
  *
  * Kapsam: M2 yüzeylerinin ⓘ grupları — forge · packs · inventory · wallet ·
- * profile · streak · boards · trial · quests (47 sayfa, EN + TR). Metin
+ * profile · streak · boards · trial · quests (48 sayfa, EN + TR; S2-f'nin 47'si +
+ * S2-b'nin `forge.trial`ı, M2 birleşimi 2026-09-29). Metin
  * `tools/sk-icerik/dogruluk.mjs`teki düzeltmelerle koda ve M2 notuna
  * (`M2-MIMARI-NOTU.md` §2 · §3 · §4 · §9) uyar.
  *
@@ -62,8 +63,10 @@ const metin = (s: Sayfa) => cizilen(s).join('\n');
 
 // ── M1 ────────────────────────────────────────────────────────────────────
 describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
-  it('kapsam: 9 grup, 47 sayfa, TR iskeleti aynı', () => {
-    expect(SAYFALAR).toHaveLength(47);
+  it('kapsam: 9 grup, 48 sayfa, TR iskeleti aynı', () => {
+    // 47 (S2-f) + `forge.trial` (S2-b, ayrı dalda doğdu; birleşimde bu kapsama girdi)
+    expect(SAYFALAR).toHaveLength(48);
+    expect(SAYFALAR).toContain('forge.trial');
     expect(Object.keys(TR).sort()).toEqual(SAYFALAR);
   });
   const EN_YASAK: [RegExp, string][] = [

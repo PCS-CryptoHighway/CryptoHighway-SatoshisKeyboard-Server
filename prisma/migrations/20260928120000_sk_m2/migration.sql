@@ -181,9 +181,15 @@ CREATE INDEX IF NOT EXISTS "SkPackOpening_userId_createdAt_idx" ON "SkPackOpenin
 
 CREATE UNIQUE INDEX IF NOT EXISTS "SkPackOpening_userId_openingId_key" ON "SkPackOpening"("userId", "openingId");
 
+-- ⚠ NOT VALID (M2 birleşimi, 2026-09-29): M1-D terminali bu göçten önce
+--   varsayılan yuvayı `keyboardRef = 'std-default'` yazıyordu (SkKeyboard değil).
+--   `sk-terminal` göçü bir veritabanına bu göçten önce girmişse o satırlar FK
+--   eklemesini düşürürdü. NOT VALID eski satırları denetlemez, her YENİ yazmayı
+--   denetler; bugünkü kod varsayılan yuvayı null yazar (`terminal.adapter` ›
+--   `klavyeRefi`). Hiçbir satır değişmez.
 DO $$ BEGIN
     ALTER TABLE "ActiveMission" ADD CONSTRAINT "ActiveMission_keyboardRef_fkey"
-        FOREIGN KEY ("keyboardRef") REFERENCES "SkKeyboard"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+        FOREIGN KEY ("keyboardRef") REFERENCES "SkKeyboard"("id") ON DELETE SET NULL ON UPDATE CASCADE NOT VALID;
 EXCEPTION WHEN duplicate_object THEN NULL;
 END $$;
 

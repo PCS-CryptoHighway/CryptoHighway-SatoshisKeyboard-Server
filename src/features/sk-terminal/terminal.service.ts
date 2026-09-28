@@ -41,6 +41,7 @@ import {
 import { istemciDolari, pozisyonP1x, sayi, usdToP1x } from './p1x';
 import {
   dbdenYon,
+  klavyeRefi,
   satirdanKapanis,
   satirdanPozisyon,
   sebeptenDb,
@@ -314,7 +315,7 @@ export async function pozisyonAc(
       // Para yolunun kilidi: aynı oyuncunun açılışları burada sıraya girer.
       await tx.$queryRaw`SELECT 1 FROM "MemoryCore" WHERE "userId" = ${uid} FOR UPDATE`;
       const acik = await tx.activeMission.findFirst({
-        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', keyboardRef: VARSAYILAN_KLAVYE },
+        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', keyboardRef: klavyeRefi(VARSAYILAN_KLAVYE) },
         select: { id: true },
       });
       if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
