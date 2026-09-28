@@ -66,7 +66,8 @@ const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
 // SESSİZCE hiçbir yere gitmez.
 import { LEADERBOARD_UPDATE_CHANNEL, LEADERBOARD_WS_TOPIC } from '../features/leaderboard/leaderboard.channel';
 import { SIGNAL_UPDATE_CHANNEL, sinyalKaresi } from '../features/mission/signal.channel';
-import { SK_WS_KONUSU, SK_YAYIN_KANALI } from '../features/sk/sk.yayin'; // M3 · S4-A
+import { SK_WS_KARE_TURU, SK_WS_KONUSU, SK_YAYIN_KANALI } from '../features/sk/sk.yayin'; // M3 · S4-A
+import { SK_PIYASA_KANALI } from '../features/sk-piyasa/piyasa.channel'; // M3 · S4-C (birleşim)
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard'; // FAZ-4 canlı fanout
 
 interface ClientInfo {
@@ -1109,6 +1110,25 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
       }
     });
     logger.info(`WS: subscribed ${SK_YAYIN_KANALI}`);
+
+    // M3 birleşim (S4-C): `sk:piyasa` kanalının `{tur:'sk:token'|'sk:manip', …}`
+    // mesajı aynı `sk:update` karesine sarılır, yalnız `sk` abonelerine gider.
+    await subscriber.subscribe(SK_PIYASA_KANALI, message => {
+      if (clients.size === 0) return;
+      try {
+        const m = JSON.parse(message) as { tur?: string };
+        if (m?.tur !== 'sk:token' && m?.tur !== 'sk:manip') return;
+        const kare = JSON.stringify({ type: SK_WS_KARE_TURU, payload: { ...m, at: new Date().toISOString() } });
+        clients.forEach(({ ws }) => {
+          if (ws.readyState === WebSocket.OPEN && ws.subscriptions?.has(SK_WS_KONUSU)) {
+            try { ws.send(kare); } catch {}
+          }
+        });
+      } catch (e) {
+        logger.error(`Redis ${SK_PIYASA_KANALI} parse error: ${String(e)}`);
+      }
+    });
+    logger.info(`WS: subscribed ${SK_PIYASA_KANALI}`);
   } catch (err) {
     logger.error(`WS: Redis subscribe fail: ${String(err)}`);
   }
