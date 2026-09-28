@@ -20,6 +20,8 @@ export type SkCuzdanDurtuSebebi =
   | 'forge' //       S2-b
   | 'pack' //        S2-c
   | 'streak' //      S2-d
+  | 'trial' //       S2-d (kuşanılmış klavye değişti)
+  | 'quest' //       S2-d
   | 'topup'; //      S2-e
 
 export type SkCuzdanDurtusu = { userId: string; reason: SkCuzdanDurtuSebebi };

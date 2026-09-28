@@ -30,6 +30,14 @@
  *       aynı gün ikinci (başka kademe) 409 REPLAY_USED; ertesi gün yine;
  *       eşzamanlı iki replay tek klavye. Misafir 409 ACCOUNT_REQUIRED,
  *       başlamamış 409 TRIAL_NOT_STARTED, bilinmeyen kademe 400.
+ *  Q1 — SK görevleri kapalı doğar: SK_STREAK_ENABLED kapalıyken listede yok.
+ *  Q2 — Görünürlük (D8): forge/paket görevi kendi bayrağıyla, Ranked görevi
+ *       hiç (sayacı yok); TR isteğe TR metin; `cadence ONCE` + `route`.
+ *  Q3 — İlerleme GERÇEK satırlardan (kapanmış ActiveMission, UTC günlük net
+ *       PnL): close-10 claim → 60 gold, `sk-quest:<uid>:<code>`
+ *       SK_QUEST_REWARD; ikinci claim ödemez; eşzamanlı iki claim tek ödeme.
+ *  Q4 — Tek liste: CH günün seti + SK satırları; SK satırı günlük rotasyona girmez.
+ *  Q5 — Ret: bitmemiş 400 · misafir 409 ACCOUNT_REQUIRED · görünmeyen 404.
  */
 import request from 'supertest';
 
@@ -382,5 +390,107 @@ describe('trial', () => {
     expect(ikili.filter((x) => x.status === 'rejected').map((x) => (x as PromiseRejectedResult).reason.code)).toEqual([expect.stringMatching(/REPLAY_USED|TRIAL_BUSY/)]);
     expect(await prisma.skKeyboard.count({ where: { userId: D_, status: 'ACTIVE', trialEndsAt: { gt: new Date(yarin) } } })).toBe(1);
     expect(await prisma.economyMutation.count({ where: { userId: D_, kind: 'SK_TRIAL' } })).toBe(3); // başlangıç + 2 replay
+  });
+});
+
+async function kapanmisPozisyon(uid: string, closedAt: string, pnl: number) {
+  await prisma.activeMission.create({
+    data: {
+      userId: uid, symbol: 'BTCUSDT', side: 'ATTACK', deploymentIndex: 1, energyP1x: 1_000, baseEnergy: 1_000,
+      status: 'CLOSED', closedAt: new Date(closedAt), craftedP1x: pnl, closeReason: 'MANUAL',
+    },
+  });
+}
+
+const kodlar = (r: request.Response) => (r.body.data.quests ?? []).map((q: { code: string }) => q.code);
+const skSatiri = (r: request.Response, code: string) => r.body.data.quests.find((q: { code: string }) => q.code === code);
+
+describe('SK görevleri (/quests/home tek liste)', () => {
+  it('Q1 · kapalı doğar: SK_STREAK_ENABLED kapalıyken SK satırı yok', async () => {
+    await bayrak('QUESTS_ENABLED', false);
+    await bayrak(SK_SERI_BAYRAGI, false);
+    const r = await request(app).get('/quests/home').set('Authorization', anon(A));
+    expect(r.body.data.available).toBe(false);
+    expect(kodlar(r)).toEqual([]);
+    expect(await prisma.questDefinition.count({ where: { code: { startsWith: 'sk.' }, cadence: 'ONCE' } })).toBe(6);
+    await bayrak(SK_SERI_BAYRAGI, true);
+  });
+
+  it('Q2 · görünürlük bayrakla; Ranked görevi yok; TR metin; ONCE + route', async () => {
+    await bayrak('SK_FORGE_ENABLED', false);
+    await bayrak('SK_PACKS_ENABLED', false);
+    const r = await request(app).get('/quests/home').set('Authorization', anon(A));
+    expect(r.body.data.available).toBe(true);
+    expect(kodlar(r)).toEqual(['sk.close-10', 'sk.three-green-days', 'sk.streak-3']);
+    expect(skSatiri(r, 'sk.close-10')).toMatchObject({ cadence: 'ONCE', route: '/terminal', target: 10, rewardGold: 60, metric: 'SK_CLOSED_TRADES' });
+
+    await bayrak('SK_FORGE_ENABLED', true);
+    await bayrak('SK_PACKS_ENABLED', true);
+    const tr = await request(app).get('/quests/home').set('Authorization', anon(A)).set('Accept-Language', 'tr-TR');
+    expect(kodlar(tr)).toEqual(['sk.close-10', 'sk.three-green-days', 'sk.first-forge', 'sk.first-pack', 'sk.streak-3']);
+    expect(skSatiri(tr, 'sk.first-forge')).toMatchObject({ title: 'İlk Quantum Reforge’un', route: '/forge', progress: 0, completed: false });
+    const en = await request(app).get('/quests/home').set('Authorization', anon(A));
+    expect(skSatiri(en, 'sk.first-forge').title).toBe('Your first Quantum Reforge');
+    const metinler = (en.body.data.quests as Array<{ title: string; line: string }>).map((q) => `${q.title} ${q.line}`).join(' | ');
+    expect(metinler).not.toMatch(/(?<!Re)forge|KEYS|Craft/i);
+    expect(kodlar(en)).not.toContain('sk.craft-taste');
+  });
+
+  it('Q3 · ilerleme gerçek satırlardan; close-10 claim 60 gold bir kez', async () => {
+    // Üç ardışık UTC günü kârlı (biri aynı gün eksi ama toplam artı), önceki gün zararlı.
+    await kapanmisPozisyon(A, '2026-05-01T10:00:00Z', -50);
+    for (const [gun, pnl] of [['02', 20], ['02', -5], ['03', 7], ['03', 1], ['04', 3]] as const) {
+      await kapanmisPozisyon(A, `2026-05-${gun}T12:00:00Z`, pnl);
+    }
+    const r0 = await request(app).get('/quests/home').set('Authorization', anon(A));
+    expect(skSatiri(r0, 'sk.close-10')).toMatchObject({ progress: 6, completed: false });
+    expect(skSatiri(r0, 'sk.three-green-days')).toMatchObject({ progress: 3, completed: true });
+    const erken = await request(app).post('/quests/claim').set('Authorization', anon(A)).send({ code: 'sk.close-10' });
+    expect(erken.status).toBe(400);
+
+    for (let i = 0; i < 4; i++) await kapanmisPozisyon(A, '2026-05-06T09:00:00Z', -1);
+    const once = await gold(A);
+    const ikili = await Promise.all([0, 1].map(() => request(app).post('/quests/claim').set('Authorization', anon(A)).send({ code: 'sk.close-10' })));
+    expect(ikili.map((x) => x.status)).toEqual([200, 200]);
+    expect(ikili.map((x) => x.body.data.claimed).sort()).toEqual([false, true]);
+    expect(await gold(A)).toBe(once + 60);
+    const k = await prisma.economyMutation.findMany({ where: { userId: A, kind: 'SK_QUEST_REWARD' } });
+    expect(k.map((m) => [m.idempotencyKey, m.deltaGold, m.source])).toEqual([[`sk-quest:${A}:sk.close-10`, 60, 'GAMEPLAY']]);
+    const r1 = await request(app).get('/quests/home').set('Authorization', anon(A));
+    expect(skSatiri(r1, 'sk.close-10')).toMatchObject({ progress: 10, completed: true, claimed: true });
+    const tekrar = await request(app).post('/quests/claim').set('Authorization', anon(A)).send({ code: 'sk.close-10' });
+    expect(tekrar.body.data).toMatchObject({ claimed: false, alreadyClaimed: true });
+    expect(await gold(A)).toBe(once + 60);
+  });
+
+  it('Q4 · tek liste: CH günlük set + SK; SK satırı günlük rotasyona girmez', async () => {
+    await prisma.questDefinition.create({
+      data: { code: 'daily_test_1', title: 'T', line: 'l', metric: 'TRADE_COMPLETE', target: 1, rewardGold: 1, cadence: 'DAILY', active: true },
+    });
+    await bayrak('QUESTS_ENABLED', true);
+    const r = await request(app).get('/quests/home').set('Authorization', anon(A));
+    const q = r.body.data.quests as Array<{ code: string; cadence: string }>;
+    expect(q.map((x) => [x.code, x.cadence])).toEqual([
+      ['daily_test_1', 'DAILY'],
+      ['sk.close-10', 'ONCE'], ['sk.three-green-days', 'ONCE'], ['sk.first-forge', 'ONCE'], ['sk.first-pack', 'ONCE'], ['sk.streak-3', 'ONCE'],
+    ]);
+    const bugun = await prisma.userQuestAssignment.findMany({ where: { userId: A, dayKeyUtc: { not: new Date(0) } }, include: { quest: true } });
+    expect(bugun.map((a) => a.quest.code)).toEqual(['daily_test_1']);
+    await bayrak('QUESTS_ENABLED', false);
+  });
+
+  it('Q5 · ret: bitmemiş 400 · misafir 409 · görünmeyen 404', async () => {
+    const claim = (uid: string, code: string) => request(app).post('/quests/claim').set('Authorization', anon(uid)).send({ code });
+    expect((await claim(A, 'sk.streak-3')).status).toBe(400);
+    const m = await claim(MISAFIR, 'sk.streak-3');
+    expect(m.status).toBe(409);
+    expect(JSON.stringify(m.body)).toContain('ACCOUNT_REQUIRED');
+    expect((await claim(A, 'sk.craft-taste')).status).toBe(404);
+    await bayrak('SK_FORGE_ENABLED', false);
+    expect((await claim(A, 'sk.first-forge')).status).toBe(404);
+    await bayrak(SK_SERI_BAYRAGI, false);
+    expect((await claim(A, 'sk.three-green-days')).status).toBe(404);
+    await bayrak(SK_SERI_BAYRAGI, true);
+    expect(await prisma.economyMutation.count({ where: { kind: 'SK_QUEST_REWARD' } })).toBe(1);
   });
 });

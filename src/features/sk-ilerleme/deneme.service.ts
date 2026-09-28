@@ -40,6 +40,7 @@ import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
 import { skModulAcikMi } from '../sk/sk.service';
+import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
 import { DEMO } from '../sk-cekirdek/sk.config';
 import type { Tier } from '../sk-klavye/keyboard.rules';
 import { ENUM_TIER, TIER_ENUM, klavyeDTO, klavyeYarat, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
@@ -105,6 +106,7 @@ export async function trialBaslat(uid: string, now: Date = new Date()): Promise<
   });
   if (basladi) {
     logger.info('sk.trial.started', { userId: uid });
+    skCuzdanDurt(uid, 'trial');
     // §2.4: trial başlangıcı seriyi sürdüren eylemlerden biri. Ateşle-unut:
     // seri hatası trial'ı bozmaz.
     recordActivity(uid, 'EXECUTE').catch((e) => logger.warn('sk.trial.streak_failed', { userId: uid, err: String(e) }));
@@ -128,7 +130,7 @@ export async function trialIsle(uid: string, now: Date = new Date()): Promise<vo
   ]);
   if (bekleyen === 0 && dogan >= gereken.length) return;
 
-  await prisma.$transaction(async (tx) => {
+  const emberOldu = await prisma.$transaction(async (tx) => {
     await kilitle(tx, uid);
     const bitis = new Date(baslangic + DEMO.trial.durationMs);
     const ilkOtuz = await tx.skKeyboard.findMany({ where: { userId: uid, trialEndsAt: bitis }, select: { tier: true } });
@@ -141,7 +143,7 @@ export async function trialIsle(uid: string, now: Date = new Date()): Promise<vo
       where: { userId: uid, status: 'ACTIVE', trialEndsAt: { lte: now } },
       select: { id: true, equipped: true },
     });
-    if (bitenler.length === 0) return;
+    if (bitenler.length === 0) return false;
     await tx.skKeyboard.updateMany({
       where: { id: { in: bitenler.map((k) => k.id) } },
       data: { status: 'EMBER', equipped: false },
@@ -155,7 +157,9 @@ export async function trialIsle(uid: string, now: Date = new Date()): Promise<vo
       if (kendi) await tx.skKeyboard.update({ where: { id: kendi.id }, data: { equipped: true } });
     }
     logger.info('sk.trial.embers', { userId: uid, count: bitenler.length });
+    return true;
   });
+  if (emberOldu) skCuzdanDurt(uid, 'trial');
 }
 
 export interface DenemeDurumu {
@@ -261,6 +265,7 @@ export async function denemeReplay(uid: string, tier: string, now: Date = new Da
     return denemeKlavyesi(tx, uid, t, u.plus, new Date(replayBitisi(now.getTime())), true);
   });
   logger.info('sk.trial.replay', { userId: uid, tier: t });
+  skCuzdanDurt(uid, 'trial');
   return { keyboard: klavyeDTO(kb), replayDay: utcGunAnahtari(now.getTime()) };
 }
 
