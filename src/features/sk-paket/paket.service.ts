@@ -187,7 +187,8 @@ async function ucretAl(tx: TxOnly, uid: string, para: PaketParasi, miktar: numbe
   try {
     await consumeUserItemByCode(tx, uid, PARA_ESYASI[para], miktar);
   } catch (e) {
-    if (e instanceof HttpError && (e.code?.startsWith('INSUFFICIENT_') || e.statusCode === 404)) {
+    // 404 (eşya tohumlanmamış) bakiye eksiği DEĞİLDİR — olduğu gibi yükselir.
+    if (e instanceof HttpError && e.code?.startsWith('INSUFFICIENT_')) {
       const kod = para === 'gold' ? 'INSUFFICIENT_GOLD' : 'INSUFFICIENT_H2O';
       throw new HttpError(409, `Not enough ${para === 'gold' ? 'gold' : 'H2O'} for this pack`, { need: miktar }, kod);
     }
@@ -308,7 +309,7 @@ async function odulGeriAl(tx: TxOnly, uid: string, k: OdulKaydi): Promise<void> 
     try {
       await consumeUserItemByCode(tx, uid, kod, miktar, level);
     } catch (e) {
-      if (e instanceof HttpError && (e.code?.startsWith('INSUFFICIENT_') || e.statusCode === 404)) throw geriAlimKapali('reward_used');
+      if (e instanceof HttpError && e.code?.startsWith('INSUFFICIENT_')) throw geriAlimKapali('reward_used');
       throw e;
     }
   };
