@@ -1,6 +1,7 @@
 # DURUM — Server
 
 ## 2026-09-28 · BONJOUR YAYINI (dal `sk-bonjour`, worktree `../Server-bonjour`, taban `sk` @ `13a91769`; kardeş iOS `../IOS-bonjour`; Opus 5.5 · High; `sk`ye birleştirme Reader'ın)
+**REBOOT öncesi (09-28 03:4x):** son commit `7a12d426`, commit'siz dosya 0, iş BİTTİ (dal push'lu); sıradaki adım: Reader `sk`ye birleştirme (iOS+Server birlikte) → TF 2009. Simülatör `SK-bonjour` kapalı, `:3300` örneği kapalı. Reboot sonrası derleme gerekirse scratchpad `dd` (disk kuralı).
 **Kusur:** TF build'leri Mac'in Wi-Fi IP'sini gömüyordu; IP değişince OFFLINE. iOS artık sunucuyu Bonjour servis türüyle arıyor (iOS DURUM aynı gün).
 **Yapılan:**
 - **YENİ `src/core/process/bonjour-yayini.ts`**: `_skgame._tcp` · ad **"SK Dev Server"** (nötr; `….local` makine adı hiçbir argümanda yok) · macOS'un kendi `dns-sd -R`si (bağımlılık eklenmedi). **Üç kilit:** `SK_BONJOUR_ENABLED=true` değilse yok (ORTAM bayrağı, **kapalı doğar**; DB bayrağı değil — süreç açılışında okunur) · `NODE_ENV=production` bayrağı ezer · yalnız `darwin`. HOST loopback ise (varsayılan `127.0.0.1`) yayın YAPILMAZ ve bayrak açıksa uyarı loglanır (telefon ulaşamaz). **Yetim yayın yok:** nöbetçi kabuk ebeveyn PID'ini 2 sn'de bir yoklar; Node ölünce (`ts-node-dev` yeniden başlatması, SIGKILL) yayın düşer; `exit`te de söker.
