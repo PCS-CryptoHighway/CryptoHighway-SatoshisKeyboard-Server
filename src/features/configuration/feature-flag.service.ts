@@ -62,6 +62,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK uyanış arcade turu (/sk/onboarding/arcade/round · entry · entry/:id) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Havuz yalnız gerçek girişlerden; kilit/kapanış canlı BTC, ölçülemezse VOID + iade.',
   },
+  // M3-S4-B (2026-09-28): events parimutuel. Şemsiyenin ALTINDA, kendi
+  // bayrağıyla; kullanıcı-bazlı (`allowUserIds`). CH `EVENTS_ENABLED` ayrı kalır.
+  {
+    key: 'SK_EVENTS_ENABLED',
+    description:
+      'SK olay piyasaları (/sk/events · :id · :id/position · positions · results) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404 ve günlük piyasa kurulmaz. Yalnız crypto-line, havuz yalnız gerçek stake; fiyat ölçülemezse VOID + iade.',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {

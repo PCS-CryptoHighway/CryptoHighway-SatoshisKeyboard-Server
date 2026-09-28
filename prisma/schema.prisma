@@ -4560,7 +4560,8 @@ model SkEventMarket {
   /// `resolvesAt` ANININ canlı fiyatı (geç işlense bile) ve ölçüm anı.
   resolvePrice   Float?
   resolvePriceAt DateTime?
-  /// `yes` · `no` · `refund` (fiyat tam çizgide ya da kazanan tarafta stake yok).
+  /// Olayın sonucu: `yes` (çizginin üstü) · `no` (altı) · `flat` (tam çizgi).
+  /// Pozisyonların iadesi (tam çizgi ya da kazanan tarafta stake yok) pozisyonda.
   outcome      String?
   /// Havuzlar P1X (100 P1X = 1 $, h.34): açıkken gerçek stake toplamı,
   /// kilitte DONAR.

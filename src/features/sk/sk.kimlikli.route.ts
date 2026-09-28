@@ -38,6 +38,8 @@ import {
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
+import etkinlikRouter from '../sk-etkinlik/etkinlik.route'; // M3-S4-B
+import { SK_EVENTS_BAYRAGI } from '../sk-etkinlik/etkinlik.service'; // M3-S4-B
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -50,6 +52,7 @@ router.use(skKapisi);
 router.use('/wallet', skModulKapisi(SK_CUZDAN_BAYRAGI));
 router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
+router.use('/events', skModulKapisi(SK_EVENTS_BAYRAGI), etkinlikRouter); // M3-S4-B
 
 /**
  * @openapi
