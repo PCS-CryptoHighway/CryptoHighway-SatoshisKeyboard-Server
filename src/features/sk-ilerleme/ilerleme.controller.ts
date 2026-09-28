@@ -8,7 +8,9 @@ import { z } from 'zod';
 import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import { denemeReplay } from './deneme.service';
+import { dilOf } from './ilerleme.metin.tr';
 import { seriDurumu, seriTalep } from './seri.service';
+import { yolDurumu } from './yol.service';
 
 export const seriTalepSchema = z.object({
   body: z.object({
@@ -45,6 +47,14 @@ export const replaySchema = z.object({
 export async function replayHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     res.status(201).json(await denemeReplay(uidOf(req), req.body.tier as string));
+  } catch (error) {
+    next(error);
+  }
+}
+
+export async function yolHandler(req: AuthRequest, res: Response, next: NextFunction) {
+  try {
+    res.json(await yolDurumu(uidOf(req), new Date(), dilOf(req.locale)));
   } catch (error) {
     next(error);
   }

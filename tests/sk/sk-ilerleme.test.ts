@@ -38,6 +38,12 @@
  *       SK_QUEST_REWARD; ikinci claim ödemez; eşzamanlı iki claim tek ödeme.
  *  Q4 — Tek liste: CH günün seti + SK satırları; SK satırı günlük rotasyona girmez.
  *  Q5 — Ret: bitmemiş 400 · misafir 409 ACCOUNT_REQUIRED · görünmeyen 404.
+ *  P1 — Rehber: modül bayrağı yoksa adım yok (prototipin MODULE_BUILT'ı her
+ *       şeyi true sayar; bu sunucuda olmayan modül görünmez); tutorials 5.
+ *  P2 — En çok 3 adım, tek "sıradaki"; gerçek satır bitirince sonraki açılır
+ *       (GUIDE n/N); TR metin.
+ *  P3 — Trial bölümü sunucu saatiyle: kalan süre, açılan/sıradaki kademe,
+ *       eldeki deneme klavyesi, replay hakkı.
  */
 import request from 'supertest';
 
@@ -107,6 +113,7 @@ const E = 'sk_ilerleme_e_000000000000001';
 const F = 'sk_ilerleme_f_000000000000001';
 const G = 'sk_ilerleme_g_000000000000001';
 const H = 'sk_ilerleme_h_000000000000001';
+const I = 'sk_ilerleme_i_000000000000001';
 
 beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
@@ -492,5 +499,56 @@ describe('SK görevleri (/quests/home tek liste)', () => {
     expect((await claim(A, 'sk.three-green-days')).status).toBe(404);
     await bayrak(SK_SERI_BAYRAGI, true);
     expect(await prisma.economyMutation.count({ where: { kind: 'SK_QUEST_REWARD' } })).toBe(1);
+  });
+});
+
+describe('/sk/path (tek rehber)', () => {
+  const yol = (uid: string, tr = false) => {
+    const q = request(app).get('/sk/path').set('Authorization', anon(uid));
+    return tr ? q.set('Accept-Language', 'tr') : q;
+  };
+
+  it('P1 · modül bayrağı yoksa adım yok; tutorials 5', async () => {
+    await bayrak(SK_REHBER_BAYRAGI, true);
+    for (const b of ['SK_ARCADE_ENABLED', 'SK_FORGE_ENABLED', 'SK_PACKS_ENABLED', 'SK_TERMINAL_ENABLED']) await bayrak(b, false);
+    await bagliYarat(I);
+    const r = await yol(I);
+    expect(r.status).toBe(200);
+    expect(r.body).toMatchObject({ steps: [], progress: { done: 0, total: 0 }, trial: null });
+    expect(r.body.tutorials).toEqual([{ id: 'lfa' }, { id: 'streak' }, { id: 'forge' }, { id: 'tier' }, { id: 'subscription' }]);
+  });
+
+  it('P2 · en çok 3 adım, tek sıradaki; gerçek satır bitirince sonraki açılır; TR', async () => {
+    for (const b of ['SK_ARCADE_ENABLED', 'SK_FORGE_ENABLED', 'SK_PACKS_ENABLED', 'SK_TERMINAL_ENABLED']) await bayrak(b, true);
+    const r = await yol(I);
+    expect(r.body.steps.map((x: { id: string; current: boolean }) => [x.id, x.current])).toEqual([['arcade', true], ['forge', false], ['pack', false]]);
+    expect(r.body.progress).toEqual({ done: 0, total: 7 }); // arcade · forge · pack · terminal · ancient · legendary · end
+    expect(r.body.steps[1]).toMatchObject({ title: 'Your first Quantum Reforge', route: '/forge', done: false, replay: null });
+
+    const t0 = new Date(Date.now() - 5 * MIN);
+    await prisma.skArcadeRound.create({ data: { id: 'sk-ilerleme-tur-1', market: 'BTC', roundMs: 60_000, openAt: t0, lockAt: t0, closeAt: t0, status: 'SETTLED', settledAt: t0 } });
+    await prisma.skArcadeEntry.create({ data: { roundId: 'sk-ilerleme-tur-1', userId: I, side: 'up', stake: 10, entryGold: 1, settledAt: t0 } });
+    const tr = await yol(I, true);
+    expect(tr.body.steps.map((x: { id: string; current: boolean }) => [x.id, x.current])).toEqual([['forge', true], ['pack', false], ['terminal', false]]);
+    expect(tr.body.progress).toEqual({ done: 1, total: 7 });
+    expect(tr.body.steps.map((x: { title: string }) => x.title)).toEqual(['İlk Quantum Reforge’un', 'Bir paket aç', 'Deneme Paragon ile işlem yap']);
+    expect(tr.body.steps[2].replay).toBe('paragon');
+  });
+
+  it('P3 · trial bölümü sunucu saatiyle', async () => {
+    await bayrak(SK_DENEME_BAYRAGI, true);
+    const r = await yol(E);
+    const t = r.body.trial;
+    expect(Date.parse(t.endsAt) - Date.parse(t.startedAt)).toBe(30 * MIN);
+    expect(t.remainingMs).toBeGreaterThan(20 * MIN);
+    expect(t.remainingMs).toBeLessThanOrEqual(30 * MIN);
+    expect(t).toMatchObject({
+      ended: false,
+      unlocked: [{ tier: 'paragon', plus: 30, atMs: 0 }],
+      next: { tier: 'ancient', plus: 150, atMs: 10 * MIN },
+      replay: { allowedToday: false, tier: null, tiers: ['paragon', 'ancient', 'legendary'] },
+    });
+    expect(t.keyboards.map((k: { tier: string; plus: number; equipped: boolean }) => [k.tier, k.plus, k.equipped])).toEqual([['paragon', 30, true]]);
+    expect((await yol(I)).body.trial).toBeNull(); // uyanışı bitmemiş: başlamadı
   });
 });

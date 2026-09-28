@@ -11,7 +11,7 @@ import { Router } from 'express';
 import { validator } from '../../core/middlewares/validator';
 import { skModulKapisi } from '../sk/sk.controller';
 import { SK_DENEME_BAYRAGI } from './deneme.service';
-import { replayHandler, replaySchema, seriDurumuHandler, seriTalepHandler, seriTalepSchema } from './ilerleme.controller';
+import { replayHandler, replaySchema, seriDurumuHandler, seriTalepHandler, seriTalepSchema, yolHandler } from './ilerleme.controller';
 
 export const SK_SERI_BAYRAGI = 'SK_STREAK_ENABLED';
 export { SK_DENEME_BAYRAGI } from './deneme.service';
@@ -21,6 +21,7 @@ const router = Router();
 
 router.use('/streak', skModulKapisi(SK_SERI_BAYRAGI));
 router.use('/trial', skModulKapisi(SK_DENEME_BAYRAGI));
+router.use('/path', skModulKapisi(SK_REHBER_BAYRAGI));
 
 /**
  * @openapi
@@ -74,5 +75,23 @@ router.post('/streak/claim', validator(seriTalepSchema), seriTalepHandler);
  *       409: { description: 'ACCOUNT_REQUIRED · TRIAL_NOT_STARTED · TRIAL_BUSY (deneme klavyesi hâlâ elde) · REPLAY_USED' }
  */
 router.post('/trial/replay', validator(replaySchema), replayHandler);
+
+/**
+ * @openapi
+ * /sk/path:
+ *   get:
+ *     summary: Tek rehber — ilk adımlar (en çok 3, tek "sıradaki"), tutorials, trial durumu
+ *     description: >
+ *       `steps` = TRIAL_PATH × MODULE_BUILT × bu sunucudaki modül bayrağı, bitmemişlerden ilk üçü
+ *       (`current` yalnız ilki); `progress {done, total}` (GUIDE n/N). `trial` (SK_TRIAL_ENABLED açıksa;
+ *       başlamadıysa null): `{startedAt, endsAt, remainingMs, ending, ended, unlocked, next, keyboards,
+ *       replay {allowedToday, tier, tiers}}` — sunucu saati. `tutorials [{id}]` (iOS TutorialHub kimlikleri).
+ *       Accept-Language tr → TR metin.
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: Rehber }
+ *       404: { description: SK_GUIDE_ENABLED kapalı }
+ */
+router.get('/path', yolHandler);
 
 export default router;
