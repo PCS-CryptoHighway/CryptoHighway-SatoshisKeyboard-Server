@@ -99,6 +99,22 @@ describe('katalog fiyat aynası — kapsam nöbeti (repo tabanlı)', () => {
     expect(eksik).toEqual([]);
   });
 
+  it('H2O kademeleri (KARAR 20): haritada fiyatlı, Reader kümesi BOŞ, seed satırı yine INACTIVE', () => {
+    // Küme boşaldı, harita doldu — ikisinde birden olamaz. Karanlık ise fiyat
+    // yokluğundan değil, seed'de AÇIKÇA yazılan status'tan gelir (ASC ürünü
+    // ve `SK_IAP_H2O_ENABLED` açılana dek).
+    expect(FIYATI_READERDA_SKULAR.size).toBe(0);
+    for (const [sku, usd] of [
+      ['com.cryptohighway.h2o_tier_1', 0.99],
+      ['com.cryptohighway.h2o_tier_2', 4.99],
+      ['com.cryptohighway.h2o_tier_3', 9.99],
+    ] as const) {
+      expect(catalogUsdPrice(sku)).toBe(usd);
+      const satir = seedUrunler.find(x => x.appleProductId === sku) as { status?: string } | undefined;
+      expect(satir?.status).toBe('INACTIVE');
+    }
+  });
+
   it('fiyatı READER\'DA bekleyen SKU: haritada YOK, seed\'de VAR ve INACTIVE doğar', () => {
     // İkisinde birden olamaz: fiyat gelince küme boşalır, harita dolar.
     for (const sku of FIYATI_READERDA_SKULAR) {

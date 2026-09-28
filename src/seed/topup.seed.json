@@ -20,19 +20,19 @@
   {
     "id": "topup-h2o-1",
     "currency": "H2O",
-    "amount": null,
+    "amount": 250,
     "storeProductId": "store-product-h2o-1"
   },
   {
     "id": "topup-h2o-2",
     "currency": "H2O",
-    "amount": null,
+    "amount": 1875,
     "storeProductId": "store-product-h2o-2"
   },
   {
     "id": "topup-h2o-3",
     "currency": "H2O",
-    "amount": null,
+    "amount": 6250,
     "storeProductId": "store-product-h2o-3"
   }
 ]

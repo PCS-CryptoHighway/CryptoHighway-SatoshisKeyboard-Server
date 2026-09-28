@@ -110,7 +110,7 @@
     "appleProductId": "com.cryptohighway.h2o_tier_1",
     "productType": "CONSUMABLE",
     "managementName": "H2O Tier 1",
-    "priceTier": "READER",
+    "priceTier": "tier_1",
     "status": "INACTIVE"
   },
   {
@@ -119,7 +119,7 @@
     "appleProductId": "com.cryptohighway.h2o_tier_2",
     "productType": "CONSUMABLE",
     "managementName": "H2O Tier 2",
-    "priceTier": "READER",
+    "priceTier": "tier_2",
     "status": "INACTIVE"
   },
   {
@@ -128,7 +128,7 @@
     "appleProductId": "com.cryptohighway.h2o_tier_3",
     "productType": "CONSUMABLE",
     "managementName": "H2O Tier 3",
-    "priceTier": "READER",
+    "priceTier": "tier_3",
     "status": "INACTIVE"
   }
 ]

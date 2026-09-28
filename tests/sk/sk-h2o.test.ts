@@ -18,13 +18,16 @@
  *       Hediye ve takas aynı kapıyı sorar (kaynak çivisi).
  *  H6 — İADE: Apple iadesi H2O defterinden centi düşer, P1X'e dokunmaz; geri
  *       alma centi olarak geri yazar.
- *  H7 — SEED: üç H2O ürünü `INACTIVE` doğar, TopUp miktarı `null` (Reader'da),
- *       seeder null miktarlı satırı YARATMAZ; fiyat haritasında YOK.
+ *  H7 — SEED (KARAR 20): üç H2O ürünü `INACTIVE` doğar (ASC ürünü + bayrak
+ *       açılana dek), fiyat haritasında 0,99 · 4,99 · 9,99; TopUp miktarı
+ *       250 · 1.875 · 6.250 = aynı basamaktaki Gold ÷ 4 (Scroll Pack takas
+ *       oranı); kur her basamakta yükselir, ölü basamak yok; seeder null
+ *       miktarlı satırı hâlâ YARATMAZ (gelecekteki kararsız satır için).
  *  H8 — MİKTAR KODDA DEĞİL: purchase.service H2O adedini yalnız DB'deki
  *       `TopUp.amount`tan çevirir (`h2odanCenti(payload.amount…)`), sabit sayı yok.
  *
- * Miktarlar (40 H2O) TEST FIXTURE'ıdır — gerçek kademe miktarı Reader'ın
- * ASC'de açacağı üründen gelir (`Server/DURUM.md` sorusu).
+ * H1–H6'daki miktar (40 H2O) TEST FIXTURE'ıdır; gerçek kademe miktarları
+ * `topup.seed.json`dadır (H7, `DERSLER.md` KARAR 20).
  */
 import fs from 'fs';
 import path from 'path';
@@ -41,7 +44,6 @@ import { addUserItemByCode } from '../../src/features/user/item/user.item.servic
 import {
   FIYATI_READERDA_SKULAR,
   USD_BY_APPLE_PRODUCT_ID,
-  seedStatusFor,
 } from '../../src/features/store-product/catalog-prices.config';
 import { H2O_UNIT_SCALE, PARA_BIRIMI_ITEM_KODLARI, h2odanCenti } from '../../src/features/sk-cekirdek/para.rules';
 import { seedCategories, seedGames, seedItems, seedMasterItems } from '../../src/seed/start';
@@ -50,7 +52,7 @@ import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const KOK = path.resolve(__dirname, '..', '..');
-const H2O_ADET = 40; // fixture — gerçek miktar Reader'da
+const H2O_ADET = 40; // fixture — gerçek kademe miktarları seed'de (H7)
 const H2O_CENTI = H2O_ADET * H2O_UNIT_SCALE;
 const SKU = 'com.test.h2o.tier1'; // fixture öneki (katalog nöbeti `com.cryptohighway.*` bakar)
 
@@ -252,38 +254,71 @@ describe('H6 · iade — H2O defterinden düşer, P1X\'e dokunmaz, geri alma cen
   }, 30_000);
 });
 
-describe('H7 · seed — karanlık doğar, miktar Reader\'da', () => {
+describe('H7 · seed — KARAR 20 merdiveni, karanlık doğar', () => {
   const urunler = JSON.parse(fs.readFileSync(path.join(KOK, 'src/seed/storeproduct.seed.json'), 'utf8')) as Array<{
     id: string; appleProductId: string; status?: string; productType?: string;
   }>;
   const topuplar = JSON.parse(fs.readFileSync(path.join(KOK, 'src/seed/topup.seed.json'), 'utf8')) as Array<{
     id: string; currency: string; amount: number | null; storeProductId: string;
   }>;
+  const pidById = new Map(urunler.map((u) => [u.id, u.appleProductId]));
+  const basamak = (currency: string) =>
+    topuplar
+      .filter((t) => t.currency === currency)
+      .map((t) => {
+        const pid = pidById.get(t.storeProductId) as string;
+        return { pid, amount: t.amount as number, usd: USD_BY_APPLE_PRODUCT_ID[pid] };
+      })
+      .sort((x, y) => x.usd - y.usd);
 
-  it('üç H2O ürünü: CONSUMABLE · INACTIVE · fiyat haritasında YOK · Reader kümesinde VAR', () => {
+  it('üç H2O ürünü: CONSUMABLE · INACTIVE (açıkça) · fiyat haritasında 0,99 · 4,99 · 9,99', () => {
     const h2oUrunler = urunler.filter((u) => /h2o_tier_[123]$/.test(u.appleProductId));
     expect(h2oUrunler.map((u) => u.appleProductId)).toEqual([
       'com.cryptohighway.h2o_tier_1', 'com.cryptohighway.h2o_tier_2', 'com.cryptohighway.h2o_tier_3',
     ]);
+    expect(h2oUrunler.map((u) => USD_BY_APPLE_PRODUCT_ID[u.appleProductId])).toEqual([0.99, 4.99, 9.99]);
     for (const u of h2oUrunler) {
       expect(u.status).toBe('INACTIVE');
       expect(u.productType).toBe('CONSUMABLE');
-      expect(u.appleProductId in USD_BY_APPLE_PRODUCT_ID).toBe(false);
-      expect(FIYATI_READERDA_SKULAR.has(u.appleProductId)).toBe(true);
-      expect(seedStatusFor(u.appleProductId)).toBe('INACTIVE');
+      expect(FIYATI_READERDA_SKULAR.has(u.appleProductId)).toBe(false);
+    }
+    expect(FIYATI_READERDA_SKULAR.size).toBe(0);
+  });
+
+  it('üç H2O TopUp satırı: 250 · 1.875 · 6.250 H2O', () => {
+    const h2o = basamak('H2O');
+    expect(h2o.map((b) => [b.pid, b.amount])).toEqual([
+      ['com.cryptohighway.h2o_tier_1', 250],
+      ['com.cryptohighway.h2o_tier_2', 1875],
+      ['com.cryptohighway.h2o_tier_3', 6250],
+    ]);
+    // centi tamsayı kalır (H2O_UNIT_SCALE)
+    for (const b of h2o) expect(Number.isInteger(h2odanCenti(b.amount))).toBe(true);
+  });
+
+  it('KARAR 20 kuralı: her basamakta H2O = aynı fiyattaki Gold ÷ 4 (Scroll Pack 120 Gold = 30 H2O)', () => {
+    const gold = basamak('GOLD');
+    const h2o = basamak('H2O');
+    expect(gold.map((g) => g.usd)).toEqual(h2o.map((h) => h.usd));
+    // Oran seed'e değil paket kuralına bağlı: iki yer ayrışırsa bu kırılır.
+    const paketKod = fs.readFileSync(path.join(KOK, 'src/features/sk-klavye/packs.rules.ts'), 'utf8');
+    const m = paketKod.match(/name: 'Scroll Pack'[\s\S]*?price: \{ gold: (\d+), h2o: (\d+)/);
+    expect(m).not.toBeNull(); // vakum koruması: kural okunamadıysa kırmızı
+    expect(Number(m?.[1]) / Number(m?.[2])).toBe(4);
+    gold.forEach((g, i) => expect(h2o[i].amount * 4).toBe(g.amount));
+  });
+
+  it('merdiven: kur her basamakta yükselir, ölü basamak yok (Gold merdiveniyle aynı nöbet)', () => {
+    const h2o = basamak('H2O');
+    for (let i = 1; i < h2o.length; i += 1) {
+      expect(h2o[i].amount / h2o[i].usd).toBeGreaterThan(h2o[i - 1].amount / h2o[i - 1].usd);
+      const tekrar = Math.floor(h2o[i].usd / h2o[0].usd);
+      expect(h2o[0].amount * tekrar).toBeLessThan(h2o[i].amount);
     }
   });
 
-  it('üç H2O TopUp satırı: currency H2O, amount null (yer tutucu sayı YOK)', () => {
-    const h2oTopup = topuplar.filter((t) => t.currency === 'H2O');
-    expect(h2oTopup).toHaveLength(3);
-    const urunIdleri = new Set(urunler.map((u) => u.id));
-    for (const t of h2oTopup) {
-      expect(t.amount).toBeNull();
-      expect(urunIdleri.has(t.storeProductId)).toBe(true);
-    }
-    // GOLD satırları eskisi gibi sayı taşır — kural onları değiştirmedi.
-    expect(topuplar.filter((t) => t.currency === 'GOLD').every((t) => typeof t.amount === 'number')).toBe(true);
+  it('GOLD satırları eskisi gibi sayı taşır — kural onları değiştirmedi', () => {
+    expect(basamak('GOLD').map((g) => g.amount)).toEqual([1000, 7500, 25000]);
   });
 
   it('seeder null miktarlı satırı YARATMAZ (kaynak çivisi)', () => {
