@@ -23,6 +23,8 @@ import { processTmeRoll } from './tme-roll.job';
 import { processExpiredBarters } from './barter-expiry.job';
 import { processVendorRestock } from './vendor-restock.job';
 import { processBekleyenTeslimler } from './bekleyen-teslim.job';
+import { etkinlikCanliMi, piyasalariKur } from '../features/sk-etkinlik/etkinlik.service'; // M3-S4-B
+import { etkinlikFiyatKaynagi } from '../features/sk-etkinlik/etkinlik.fiyat'; // M3-S4-B
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -622,6 +624,25 @@ export const initializeJobs = () => {
           error: err instanceof Error ? err.message : String(err),
         });
       }
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // M3-S4-B · SK OLAY PİYASALARI — günün `crypto-line` piyasaları, saat başı :01.
+  //
+  // Piyasa günlüktür (UTC 00:00 açılır, 12:00 kilit, ertesi 00:00 çözüm);
+  // saat başı koşu yalnız EKSİĞİ kurar: gece yarısı sunucu kapalıysa ya da
+  // canlı fiyat yoksa (çizgi uydurulmaz, piyasa kurulmaz) akış gelince ilk saat
+  // başı kurar. Kimlik günden türer → iki koşu tek satır. Bayrak kimseye açık
+  // değilse satır yazılmaz. Kilit/çözüm worker'dadır (`sk-etkinlik.worker.ts`).
+  // :01 seçimi çakışma içindir (00/05/15/20/30/45 dolu).
+  cron.schedule(
+    '1 * * * *',
+    olcumlu('sk.events.list', async () => {
+      if (!(await etkinlikCanliMi())) return;
+      const r = await piyasalariKur(etkinlikFiyatKaynagi(), new Date());
+      const offline = r.atlanan.filter((a) => a.sebep === 'price-offline');
+      if (offline.length > 0) logger.warn('cron:sk.events.list.price_offline', { atlanan: offline });
     }),
     { timezone: 'UTC' },
   );

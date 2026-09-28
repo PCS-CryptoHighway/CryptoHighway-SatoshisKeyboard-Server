@@ -8,7 +8,7 @@ Kaynak: `M3-MIMARI-NOTU.md` §3 (S4-B) · §4.1 sk-etkinlik · §5.3 · §7 · �
 |---|---|---|
 | B1 | Şema `// M3-S4-B` bloğu (`SkEventMarket`, `SkEventPosition`, enum `SkEventDurumu`) + göç `20261004120000_sk_m3_events` + `0_baseline` aynası; `User` modeline tek ilişki satırı | ✅ göç test DB'de 2× (ikincisi "already exists, skipping") · `migrate status` up to date · `migrate diff` DB→şema S4-B nesnesi 0 · `prisma validate` ✓ |
 | B2 | `sk-etkinlik` saf kural (`etkinlik.rules.ts`) + servis + uçlar + bayrak `SK_EVENTS_ENABLED` | ✅ kod · `tsc` 0 · `sk_saf_kural_guard` temiz (30 dosya); testler B4'te |
-| B3 | worker `sk-etkinlik.worker.ts` (10 s) + günlük piyasa cron + `run-worker.ts`/`scheduler.ts` +1 | ⏳ |
+| B3 | worker `sk-etkinlik.worker.ts` (10 s) + günlük piyasa cron + `run-worker.ts`/`scheduler.ts` +1 | ✅ cron `sk.events.list` `1 * * * *` `olcumlu()` (bayrak kimseye açık değilse satır yazmaz) · worker `setInterval` 10 s, üst üste binmez · `tsc` 0 · jest `tests/jobs` + `sk-bayrak-kapisi` 8 suite/58 test yeşil |
 | B4 | `tests/sk/sk-etkinlik.test.ts` E1–E8 + mutasyon ≥ 8/8 + K4 (`demoMarkets`/`demoYesCents`/`lineYesCents` servise girmez) | ⏳ |
 | B5 | ⓘ `events.page` bugüne (EN+TR), `events.contract` "Design, not in the game yet" kalır | ⏳ |
 | B6 | tsc · pre-push · ad taraması · push · orkestraya rapor | ⏳ |

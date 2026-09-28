@@ -23,6 +23,7 @@ import { startLFADecayWorker } from './lfa-decay.worker';
 import { startLFAFireWorker } from './lfa-fire.worker';
 import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
 import { startBotPlayerWorker } from './bot-player.worker';
+import { startSkEtkinlikWorker } from './sk-etkinlik.worker'; // M3-S4-B
 // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron'ları kaldırıldı.
 // startLFALeaderboardRewardWorker (line 79) ZATEN aynı 3 cron'u kurar
 // (daily 0 0 * * * / weekly 0 0 * * 1 / monthly 0 0 1 * * UTC). Eski
@@ -86,6 +87,8 @@ import { startBotPlayerWorker } from './bot-player.worker';
   startLFALeaderboardRewardWorker();
   // Bot oyuncular — BOTS_ENABLED kapalıyken boş döner (kapalı doğar).
   startBotPlayerWorker();
+  // M3-S4-B: SK olay piyasalarının kilidi + çözümü (10 sn).
+  startSkEtkinlikWorker();
   // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron schedule'ları kaldırıldı.
   // startLFALeaderboardRewardWorker zaten aynı 3 cron'u (daily/weekly/monthly)
   // kuruyor; duplicate schedule reward distribution race riski yaratıyordu.
