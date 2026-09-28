@@ -370,6 +370,13 @@ model Item {
   circulatingSupply  BigInt    @default(0)
   lastSupplyUpdateAt DateTime?
 
+  /// KARAR 25 (M1-E D6, 2026-09-29) — coin eşyasının TEK kimliği ('BTC' … 'PAXG';
+  /// küme `market/coin-kapsami.ts` ILAN_EDILEN_COINLER ile birebir). Dolu ise
+  /// bu eşyanın adedi YALNIZ `…E8` kardeş sütunlarda durur (1 coin = 10^8 taban
+  /// birim) ve eski `Int` sütunlar 0'a kilitlidir; veritabanı bunu CHECK +
+  /// trigger ile zorlar (göç `20260928224700_coin_qty_e8`, 409 COIN_RAIL_NOT_OPEN).
+  coinSymbol String? @unique
+
   parent                 Item?                   @relation("ItemToItem", fields: [parentId], references: [id], onDelete: SetNull)
   children               Item[]                  @relation("ItemToItem")
   users                  UserItem[]
@@ -400,6 +407,10 @@ model UserItem {
   userId          String
   itemId          String
   quantity        Int       @default(1)
+  /// KARAR 25 — coin adedi, taban birim (1 coin = 10^8). Coin satırında DOLU ve
+  /// `quantity = 0`; coin olmayan satırda NULL (DB kilidi). Genel envanter
+  /// yolları `quantity > 0` süzer ⇒ coin'i görmez; COINS rayı yalnız bunu okur.
+  quantityE8      BigInt?
   /// GEREK-1353 — bu kopya NEREDEN geldi.
   /// `PURCHASE` = gerçek parayla (IAP paketi/topup) · `EARNED` = oyun içinde.
   /// Nakit rayında alınan bir nesne Gold rayında satılamaz; aksi hâlde
@@ -2710,6 +2721,9 @@ model TechNetwork {
   quoteItemId    String? // quoteAsset = ITEM ise
   status         TechNetworkStatus @default(ACTIVE)
   minQuantity    Int               @default(1)
+  /// KARAR 25 — coin ağında asgari emir, taban birim. Coin ağı yalnız P1X quote
+  /// (DB trigger). Coin olmayan ağda NULL; `minQuantity` orada okunmaya devam eder.
+  minQuantityE8  BigInt?
   pricePrecision Int               @default(2)
 
   // UI İstatistikleri (Cron veya işlem sonrası güncellenir)
@@ -2740,11 +2754,16 @@ model MarketDeployment {
   type          MarketDeploymentType // LIMIT veya MARKET
   status        MarketDeploymentStatus @default(OPEN)
 
-  price          Decimal?  @db.Decimal(36, 6) // LIMIT için zorunlu
-  quantity       Int // Kaç adet item
-  filledQuantity Int       @default(0)
-  remainingQty   Int // quantity - filledQuantity
-  expiresAt      DateTime? // LIMIT order expiry; null => never
+  price            Decimal?  @db.Decimal(36, 6) // LIMIT için zorunlu
+  quantity         Int // Kaç adet item
+  filledQuantity   Int       @default(0)
+  remainingQty     Int // quantity - filledQuantity
+  /// KARAR 25 — coin emri, taban birim: üçü birlikte dolu (int4 üçlüsü 0) ya da
+  /// birlikte NULL; `filledQuantityE8 + remainingQtyE8 = quantityE8` (DB CHECK).
+  quantityE8       BigInt?
+  filledQuantityE8 BigInt?
+  remainingQtyE8   BigInt?
+  expiresAt        DateTime? // LIMIT order expiry; null => never
 
   // Rezervasyonlar
   reservedItemId String? // SELL için UserItem reservation ID
@@ -2784,6 +2803,8 @@ model MarketExchange {
 
   price       Decimal @db.Decimal(36, 6)
   quantity    Int
+  /// KARAR 25 — coin dolumu, taban birim (coin ağında dolu, `quantity = 0`).
+  quantityE8  BigInt?
   totalAmount Decimal @db.Decimal(36, 2) // price * quantity
 
   executedAt DateTime @default(now())
@@ -2830,16 +2851,20 @@ enum MarketDeploymentStatus {
 // SELL emirleri için Item Rezervasyonu
 // UserItemReservation'dan bağımsız, Marketplace V2'ye özel
 model MarketItemReservation {
-  id               String                      @id @default(uuid())
-  userId           String
-  itemId           String
-  userItemId       String
-  marketOrderId    String                      @unique // Her order için 1 rezervasyon
-  quantity         Int
-  consumedQuantity Int                         @default(0) // Eşleşen miktar
-  status           MarketItemReservationStatus @default(ACTIVE)
-  createdAt        DateTime                    @default(now())
-  updatedAt        DateTime                    @updatedAt
+  id                 String                      @id @default(uuid())
+  userId             String
+  itemId             String
+  userItemId         String
+  marketOrderId      String                      @unique // Her order için 1 rezervasyon
+  quantity           Int
+  consumedQuantity   Int                         @default(0) // Eşleşen miktar
+  /// KARAR 25 — coin SELL rezervasyonu, taban birim; ikisi birlikte dolu
+  /// (int4 ikilisi 0) ya da birlikte NULL; `0 <= consumedE8 <= quantityE8`.
+  quantityE8         BigInt?
+  consumedQuantityE8 BigInt?
+  status             MarketItemReservationStatus @default(ACTIVE)
+  createdAt          DateTime                    @default(now())
+  updatedAt          DateTime                    @updatedAt
 
   user        User             @relation(fields: [userId], references: [id], onDelete: Cascade)
   item        Item             @relation(fields: [itemId], references: [id], onDelete: Cascade)
@@ -4404,18 +4429,18 @@ enum SkWalletProvider {
 ///   (sanal $ · gold · H2O) h.34 kararına bağlı — karar gelene kadar bu
 ///   tablo para taşımaz, SK bağlaması paket VERMEZ.
 model SkWallet {
-  userId          String            @id
+  userId         String            @id
   /// Bağlanan kimlik. `null` = henüz bağlanmadı.
-  provider        SkWalletProvider?
+  provider       SkWalletProvider?
   /// İlk bağlanma anı (sunucu saati). İLK YAZAN KAZANIR — ikinci bağlama
   /// bu satırı değiştirmez.
-  connectedAt     DateTime?
+  connectedAt    DateTime?
   /// "Not now" kaç kez seçildi — plan §0.3 önerisi: trial biterken bir kez
   /// daha sor. Kararı istemci verir; sayıyı sunucu tutar.
-  deferCount      Int               @default(0)
-  lastDeferredAt  DateTime?
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  deferCount     Int               @default(0)
+  lastDeferredAt DateTime?
+  createdAt      DateTime          @default(now())
+  updatedAt      DateTime          @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -4424,15 +4449,15 @@ model SkWallet {
 /// `SKUyanisVuruslari.swift` ile BİREBİR (`tests/sk/sk-onboarding.test.ts`
 /// sözleşme yasası). İlerleme MONOTONDUR: geri beat kaydı düşürmez.
 model SkOnboarding {
-  userId       String    @id
+  userId      String    @id
   /// Ulaşılan en ileri beat'in kimliği (`intro` … `arcade-result`).
-  lastBeat     String
+  lastBeat    String
   /// İlk beat kaydının anı (sunucu saati).
-  startedAt    DateTime
+  startedAt   DateTime
   /// "Open the terminal" — uyanış bitti. Bir kez yazılır.
-  completedAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
+  completedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -4452,11 +4477,11 @@ enum SkStrikeDurum {
 /// ve hesap bakiyesinden DÜŞÜLMEZ (başlangıç paketi h.34'le ayrı gelir).
 /// Oyuncu başına aynı anda tek `OPEN` satır: göçteki kısmi tekil indeks.
 model SkStrike {
-  id          String         @id @default(cuid())
+  id          String        @id @default(cuid())
   userId      String
   side        String
   marketId    String
-  status      SkStrikeDurum  @default(OPEN)
+  status      SkStrikeDurum @default(OPEN)
   /// `perps.rules` Position'ının tamamı — işaretleme ve kapanış onu okur.
   position    Json
   entryPrice  Float
@@ -4473,11 +4498,11 @@ model SkStrike {
   pnlPct      Float?
   won         Boolean?
   /// Bu strike'ın ödediği gold (hesabın yalnız ilk sonuçlanan strike'ı öder).
-  gold        Int            @default(0)
+  gold        Int           @default(0)
   /// KARAR 10 dökümü: brüt · maliyetler · başa baş · piyasa hareketi.
   result      Json?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

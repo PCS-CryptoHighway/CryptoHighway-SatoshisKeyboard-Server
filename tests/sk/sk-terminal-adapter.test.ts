@@ -16,7 +16,7 @@
  *       `(userId, clientKey)` tekil — ikinci açılış veritabanında düşer.
  *  T6 — p1x: bakiye tamsayı cent, pozisyon 6 ondalık, istemciye cent.
  */
-import { readFileSync } from 'fs';
+import { readFileSync, readdirSync } from 'fs';
 import { join } from 'path';
 
 import prisma from '../../src/core/config/db';
@@ -107,6 +107,46 @@ describe('SK terminal · S1-a · add-only göç', () => {
     expect(sql).toMatch(/ADD COLUMN IF NOT EXISTS "closeClientKey" TEXT;/); // vakum
     expect(sql).not.toMatch(/\bDROP\b|\bRENAME\b|\bALTER\s+COLUMN\b|\bSET\s+NOT\s+NULL\b|\bNOT\s+NULL\b/i);
     expect(sql).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b/i);
+  });
+
+  /**
+   * T1c — KARAR 25 (M1-E D6): `20260927180000` SONRASI HER göç okunur. Bugüne
+   * dek yalnız iki dosya okunuyordu; `ALTER COLUMN "quantity" TYPE BIGINT`
+   * yazan yeni bir göç hiçbir nöbeti kırmazdı (`M1E-D6-COINS-DEPOLAMA.md` §4.3).
+   * Yasak: DROP · RENAME · ALTER COLUMN · SET NOT NULL · TRUNCATE · DELETE ·
+   * UPDATE · veri INSERT'i · NOT NULL sütun tanımı (DEFAULT'suz).
+   * `CREATE TRIGGER … BEFORE INSERT OR UPDATE OF …` bir veri yazımı değildir:
+   * o ifade ayrı tanınır, gövdesi yazım sözcükleri için taranmaz.
+   */
+  it('T1c 20260927180000 sonrası HER göç yalnız ekler (coin_qty_e8 dahil)', () => {
+    const dizin = join(process.cwd(), 'prisma/migrations');
+    const sonrakiler = readdirSync(dizin)
+      .filter((d) => /^\d{14}_/.test(d) && d > '20260927180000_sk_terminal_close_key')
+      .sort();
+    expect(sonrakiler).toContain('20260928224700_coin_qty_e8'); // vakum: liste gerçekten dolu
+    for (const d of sonrakiler) {
+      const sql = yorumsuz(readFileSync(join(dizin, d, 'migration.sql'), 'utf-8'));
+      for (const ifade of sql.split(';')) {
+        const tetik = /CREATE\s+(?:OR\s+REPLACE\s+)?TRIGGER\b/i.test(ifade);
+        if (tetik) {
+          // tetik yalnız `FOR EACH ROW EXECUTE FUNCTION`; DROP/RENAME burada da yok
+          expect(ifade).toMatch(/FOR\s+EACH\s+ROW\s+EXECUTE\s+FUNCTION/i);
+          expect(ifade).not.toMatch(/\bDROP\b|\bRENAME\b/i);
+          continue;
+        }
+        expect(ifade).not.toMatch(/\bDROP\b/i);
+        expect(ifade).not.toMatch(/\bRENAME\b/i);
+        expect(ifade).not.toMatch(/\bALTER\s+COLUMN\b/i);
+        expect(ifade).not.toMatch(/\bSET\s+NOT\s+NULL\b/i);
+        expect(ifade).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b|\bINSERT\b/i);
+        // NOT NULL yalnız `IS NOT NULL` (kural ifadesi) ya da DEFAULT'lu sütunda
+        for (const satir of ifade.split('\n')) {
+          if (!/NOT\s+NULL/i.test(satir)) continue;
+          if (/IS\s+NOT\s+NULL/i.test(satir)) continue;
+          expect(satir).toMatch(/DEFAULT/);
+        }
+      }
+    }
   });
 });
 

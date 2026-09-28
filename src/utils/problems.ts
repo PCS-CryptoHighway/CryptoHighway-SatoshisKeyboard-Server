@@ -40,6 +40,19 @@ export function internalError(details?: Record<string, unknown>) {
  * @returns HttpError
  */
 export function prismaProblems(error: any, entity = 'Entity') {
+  // KARAR 25 (M1-E D6) — coin kilidi VERİTABANINDA durur (göç
+  // `20260928224700_coin_qty_e8`: CHECK `*_coin_e8_kilidi` + trigger
+  // `coin_satiri_denetle`, P0001 `COIN_RAIL_NOT_OPEN`). Prisma bu ikisini
+  // bilinen koda eşlemez (raw yolda P2010, ORM yolda Unknown); metinden tanınır
+  // ve 409 olur — genel eşya yollarından coin'e giren her yazım buraya düşer.
+  if (coinKilidiIhlali(error)) {
+    return new HttpError(
+      409,
+      'This item is a coin: it moves only on the COINS rail',
+      { entity },
+      'COIN_RAIL_NOT_OPEN',
+    );
+  }
   if (error instanceof PrismaClientKnownRequestError) {
     // Log full Prisma error for debugging
     logger.error('prisma.error', {
@@ -66,4 +79,25 @@ export function prismaProblems(error: any, entity = 'Entity') {
     }
   }
   return internalError({ error });
+}
+
+/** DB coin kilidinin izi (trigger mesajı ya da CHECK adı) hatanın herhangi bir katmanında mı. */
+export function coinKilidiIhlali(error: unknown): boolean {
+  const seen = new Set<unknown>();
+  const metin = (e: unknown): string => {
+    if (!e || typeof e !== 'object' || seen.has(e)) return '';
+    seen.add(e);
+    const o = e as { message?: unknown; meta?: unknown; cause?: unknown };
+    let s = typeof o.message === 'string' ? o.message : '';
+    if (o.meta) {
+      try {
+        s += JSON.stringify(o.meta);
+      } catch {
+        /* meta serileştirilemezse yalnız mesaj */
+      }
+    }
+    return s + metin(o.cause);
+  };
+  const m = metin(error);
+  return m.includes('COIN_RAIL_NOT_OPEN') || m.includes('_coin_e8_kilidi');
 }
