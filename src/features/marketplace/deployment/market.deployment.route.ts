@@ -51,7 +51,7 @@ const router = Router();
  *                   - type: integer
  *                     minimum: 1
  *                   - type: string
- *                     pattern: '^\\d+(\\.\\d{1,8})?$'
+ *                     pattern: '^\d+(\.\d{1,8})?$'
  *     responses:
  *       201:
  *         description: Deployment oluşturuldu
@@ -122,7 +122,7 @@ router.delete('/deployments/:id', validator(cancelMarketOrderRequestSchema), can
  *                   - type: integer
  *                     minimum: 1
  *                   - type: string
- *                     pattern: '^\\d+(\\.\\d{1,8})?$'
+ *                     pattern: '^\d+(\.\d{1,8})?$'
  *     responses:
  *       200:
  *         description: Alım işlemi tamamlandı
@@ -158,7 +158,7 @@ router.post('/market/buy', validator(marketBuyRequestSchema), marketBuyHandler);
  *                   - type: integer
  *                     minimum: 1
  *                   - type: string
- *                     pattern: '^\\d+(\\.\\d{1,8})?$'
+ *                     pattern: '^\d+(\.\d{1,8})?$'
  *     responses:
  *       200:
  *         description: Satış işlemi tamamlandı
