@@ -4200,3 +4200,56 @@ ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_roundId_fkey"
     FOREIGN KEY ("roundId") REFERENCES "SkArcadeRound"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · M3-E · davet + hediye (2026-09-28) — taban aynası (göç `20261007120000_sk_m3_buyume`)
+CREATE TYPE "SkDavetAsamasi" AS ENUM ('SENT', 'JOINED', 'PLAYING');
+CREATE TYPE "SkHediyeDurumu" AS ENUM ('WAITING', 'CLAIMED', 'RETURNED');
+CREATE TABLE "SkInviteCode" (
+    "userId" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "SkInviteCode_pkey" PRIMARY KEY ("userId")
+);
+CREATE TABLE "SkInvite" (
+    "id" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "inviterId" TEXT NOT NULL,
+    "inviteeId" TEXT NOT NULL,
+    "stage" "SkDavetAsamasi" NOT NULL DEFAULT 'SENT',
+    "acceptedAt" TIMESTAMP(3) NOT NULL,
+    "joinedAt" TIMESTAMP(3),
+    "playedAt" TIMESTAMP(3),
+    "rewardedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "SkInvite_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE "SkGift" (
+    "id" TEXT NOT NULL,
+    "code" TEXT NOT NULL,
+    "fromId" TEXT NOT NULL,
+    "toId" TEXT NOT NULL,
+    "itemCode" TEXT NOT NULL,
+    "level" INTEGER NOT NULL DEFAULT 0,
+    "qty" INTEGER NOT NULL,
+    "status" "SkHediyeDurumu" NOT NULL DEFAULT 'WAITING',
+    "expiresAt" TIMESTAMP(3) NOT NULL,
+    "claimedAt" TIMESTAMP(3),
+    "returnedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+    CONSTRAINT "SkGift_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "SkInviteCode_code_key" ON "SkInviteCode"("code");
+CREATE UNIQUE INDEX "SkInvite_inviteeId_key" ON "SkInvite"("inviteeId");
+CREATE INDEX "SkInvite_inviterId_acceptedAt_idx" ON "SkInvite"("inviterId", "acceptedAt");
+CREATE INDEX "SkInvite_stage_idx" ON "SkInvite"("stage");
+CREATE UNIQUE INDEX "SkGift_code_key" ON "SkGift"("code");
+CREATE INDEX "SkGift_status_expiresAt_idx" ON "SkGift"("status", "expiresAt");
+CREATE INDEX "SkGift_fromId_createdAt_idx" ON "SkGift"("fromId", "createdAt");
+CREATE INDEX "SkGift_toId_status_idx" ON "SkGift"("toId", "status");
+ALTER TABLE "SkInviteCode" ADD CONSTRAINT "SkInviteCode_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkInvite" ADD CONSTRAINT "SkInvite_inviterId_fkey" FOREIGN KEY ("inviterId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkInvite" ADD CONSTRAINT "SkInvite_inviteeId_fkey" FOREIGN KEY ("inviteeId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkGift" ADD CONSTRAINT "SkGift_fromId_fkey" FOREIGN KEY ("fromId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkGift" ADD CONSTRAINT "SkGift_toId_fkey" FOREIGN KEY ("toId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

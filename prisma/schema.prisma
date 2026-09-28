@@ -213,6 +213,12 @@ model User {
   skOnboarding           SkOnboarding?
   skStrikes              SkStrike[]
   skArcadeEntries        SkArcadeEntry[]
+  // M3-E · davet + hediye (sk-m3-buyume).
+  skInviteCode           SkInviteCode?
+  skInvitesSent          SkInvite[]              @relation("SkInviteInviter")
+  skInviteReceived       SkInvite?               @relation("SkInviteInvitee")
+  skGiftsSent            SkGift[]                @relation("SkGiftFrom")
+  skGiftsReceived        SkGift[]                @relation("SkGiftTo")
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -4515,4 +4521,86 @@ model SkArcadeEntry {
 
   @@unique([roundId, userId])
   @@index([userId, createdAt])
+}
+
+// M3-E · DAVET + HEDİYE (dal `sk-m3-buyume`, 2026-09-28) — M3-MIMARI-NOTU §3 · §5.9 · §9 D10.
+// Göç `20261007120000_sk_m3_buyume` (yalnız ekleme). Uçlar kapalı doğan
+// `SK_INVITES_ENABLED` / `SK_GIFTS_ENABLED` arkasında.
+
+/// Davetin aşaması. SENT = davetli kodu kabul etti · JOINED = davetlinin hesabı
+/// gerçekten bağlandı (misafir değil) · PLAYING = davetli kabulden sonra gerçek
+/// ilk oyununu oynadı (arcade girişi · strike · pozisyon). Ödül YALNIZ PLAYING'de.
+enum SkDavetAsamasi {
+  SENT
+  JOINED
+  PLAYING
+}
+
+/// Hediyenin durumu. WAITING = gönderenden düştü, alıcı henüz almadı ·
+/// CLAIMED = alıcıya geçti · RETURNED = 7 gün alınmadı, gönderene döndü.
+enum SkHediyeDurumu {
+  WAITING
+  CLAIMED
+  RETURNED
+}
+
+/// Oyuncunun davet kodu — `inviteCode(uid)` (sha256 → base58, 8 hane). Kod
+/// özetten türediği için GERİ ÇÖZÜLEMEZ; kabul ucu kodu sahibine buradan bağlar.
+model SkInviteCode {
+  userId    String   @id
+  code      String   @unique
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+/// Bir davet = bir davetli. Bir hesap ömründe BİR kez davet kabul eder
+/// (`inviteeId` tekil). Ödül 100/100 gold, idempotent anahtarlarla bir kez.
+model SkInvite {
+  id         String         @id @default(cuid())
+  /// Kabul edilen kod (davet edenin `SkInviteCode.code`u).
+  code       String
+  inviterId  String
+  inviteeId  String         @unique
+  stage      SkDavetAsamasi @default(SENT)
+  acceptedAt DateTime
+  joinedAt   DateTime?
+  /// Davetlinin kabulden sonraki gerçek ilk oyununun anı.
+  playedAt   DateTime?
+  rewardedAt DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  inviter User @relation("SkInviteInviter", fields: [inviterId], references: [id], onDelete: Cascade)
+  invitee User @relation("SkInviteInvitee", fields: [inviteeId], references: [id], onDelete: Cascade)
+
+  @@index([inviterId, acceptedAt])
+  @@index([stage])
+}
+
+/// Arkadaşa eşya hediyesi. Gönderende DÜŞER (emanet), alıcı alınca ona geçer,
+/// 7 gün alınmazsa gönderene DÖNER. Para (gold/P1X) hediye edilemez.
+model SkGift {
+  id         String         @id @default(cuid())
+  /// `giftCode(seed)` — 16 hane; alıcı bu kodla alır (kod tek başına yetmez,
+  /// alan alıcının kendisi olmalı).
+  code       String         @unique
+  fromId     String
+  toId       String
+  itemCode   String
+  level      Int            @default(0)
+  qty        Int
+  status     SkHediyeDurumu @default(WAITING)
+  expiresAt  DateTime
+  claimedAt  DateTime?
+  returnedAt DateTime?
+  createdAt  DateTime       @default(now())
+  updatedAt  DateTime       @updatedAt
+
+  from User @relation("SkGiftFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  to   User @relation("SkGiftTo", fields: [toId], references: [id], onDelete: Cascade)
+
+  @@index([status, expiresAt])
+  @@index([fromId, createdAt])
+  @@index([toId, status])
 }

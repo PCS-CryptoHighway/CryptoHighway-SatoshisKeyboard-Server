@@ -92,7 +92,22 @@ export type EconomyMutationKind =
    */
   | 'SK_ARCADE_STAKE'
   | 'SK_ARCADE_PAYOUT'
-  | 'SK_ARCADE_REFUND';
+  | 'SK_ARCADE_REFUND'
+  // M3-E · davet + hediye (sk-m3-buyume, 2026-09-28) — M3-MIMARI-NOTU §3 · §9 D10.
+  /**
+   * Davet ödülü: davetli GERÇEK ilk oyununu oynayınca (PLAYING) iki tarafa
+   * 100'er gold; anahtarlar `sk-invite-reward:<inviteId>:{inviter,invitee}`.
+   */
+  | 'SK_INVITE_REWARD'
+  /**
+   * Arkadaşa eşya hediyesi. SEND = gönderenden emanete düşüşün İZİ (düşüm
+   * aynı transaction'da, `deltaGold: 0` — IDENTITY_RENAME deseni) · CLAIM =
+   * alıcıya geçiş (`items`) · RETURN = 7 gün alınmayan hediyenin gönderene
+   * dönüşü (`items`). Anahtarlar `sk-gift-{send,claim,return}:<giftId>`.
+   */
+  | 'SK_GIFT_SEND'
+  | 'SK_GIFT_CLAIM'
+  | 'SK_GIFT_RETURN';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
