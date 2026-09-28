@@ -47,7 +47,19 @@ YASAKLI_AD = ("prisma", "PrismaClient", "express", "@prisma/client")
 SAHTE_OYUNCU = ("makeHandle", "botPlays", "demoMintAddress", "demoAddress",
                 "royaleBots", "duelOpponent", "palOwners", "worldKeepers", "contenders",
                 "botLaunch", "recentLaunches", "advanceToken", "pushHandle",
-                "drawPosition", "seedBook", "startFlow", "whaleLiquidation")
+                "drawPosition", "seedBook", "startFlow", "whaleLiquidation",
+                # M3-C (2026-09-28, `M3-MIMARI-NOTU.md` §9 D4–D5; kaynak izi
+                # EKT800A0 · EP9TJWWG): manipülasyonun sentetik defteri ve
+                # tohumdan üretilen kalabalığı, launchpad'in kaderi önceden
+                # yazan lansmanı. Defter gerçek limit emirleridir, enstrüman
+                # gerçek lansmanlardır; geri gelirse karar sessizce geri alınmış olur.
+                "botImpacts", "bookAt", "walkBook", "crowdReaction", "tapeAt",
+                "recentAlarms", "pushesBetween", "basePrice", "playerLaunch")
+# K4b — sahte KALABALIK SABİTİ: fonksiyon değil sabit olarak yaşayan kalabalık
+#   kuralları (rug'da "sahiplerin %35'i satar", kalabalığın 6 dakikada bir
+#   lansmanı, 15 saniyelik sniper penceresi). Çıplak ad aranır; bunlar
+#   kural dosyasında başka anlamda geçmez.
+SAHTE_KALABALIK_SABITI = ("PANIC_SHARE", "LAUNCH_EVERY_MS", "SNIPE_MS")
 
 
 def yorumsuz(metin: str) -> str:
@@ -106,6 +118,9 @@ def main() -> int:
         for ad in SAHTE_OYUNCU:
             if re.search(rf"(?:function\s+{re.escape(ad)}\b|\b{re.escape(ad)}\s*\()", kod):
                 ihlaller.append(f"K4 {goreli}: sahte oyuncu üreticisi `{ad}` geri gelmiş")
+        for ad in SAHTE_KALABALIK_SABITI:
+            if re.search(rf"\b{re.escape(ad)}\b", kod):
+                ihlaller.append(f"K4 {goreli}: sahte kalabalık sabiti `{ad}` geri gelmiş")
 
     print(f"ⓘ SK SAF KURAL: {len(dosyalar)} dosya · {ithal_sayisi} ithal denetlendi")
     if ihlaller:

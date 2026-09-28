@@ -1,98 +1,85 @@
 /**
- * launchpad — prototipten AYNEN taşındı (M1-B, 2026-09-21).
+ * launchpad — gerçek oyuncu lansmanları (M3-C, 2026-09-28).
  *
- * Kaynak: `sk-prototype/src/sim/launchpad.ts` (dondurulmuş klon `SatoshisKeyboardApp/`;
- * `v1.0-prototype-frozen`). Matematik ve sayılar DEĞİŞTİRİLMEDİ; değişen
- * yalnız ithal yolları.
+ * Kaynak: `sk-prototype/src/sim/launchpad.ts` (M1-B'de aynen taşındı). M3-C'de
+ * dosyadan ÇIKANLAR — plan §0.3 "Kurgusal piyasa yapıcı YOK" (2026-09-21
+ * KARAR) + `M3-MIMARI-NOTU.md` §9 D5, kaynak izi `EP9TJWWG` (launchpad
+ * satırları):
+ *   · `PANIC_SHARE` (rug'da "sahiplerin %35'i satar" — kalabalık yok, kimse
+ *     senin yerine satmaz), `botTokens`/`holders` sayaçları (sahipler artık
+ *     `SkTokenBag`ten SAYILIR).
+ *   · `LAUNCH_EVERY_MS` · `STEP_MS` · `SNIPE_MS` · `FIRST`/`SECOND` ad
+ *     listeleri · `Fate`/`hype`/`rugAt` — tohumdan yazılan hikâye. Bir gerçek
+ *     lansmanın kaderi önceden yazılmaz.
+ * KALANLAR prototiple aynı matematik: `initialToken` (dev alımı), eğri işlemi
+ * (`applyTrade` ← `applyPlayerTrade`), `RUG_DROP 0.8` (artık GERÇEK OLAY
+ * ETİKETİ: kurucunun satışı fiyatı en az beşte bir düşürdüyse "rug"),
+ * `recentChange`, `rugDrop`, `tokenStatus`, `RESERVED_TICKERS`. Yeni:
+ * `ACTIVE_MS` 6 saat işlemsiz → EXPIRED (kural ⓘ launch.status'ta yazılı).
  *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ
- * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
+ * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, saat dışarıdan.
  */
 
-import { createRng } from '../sk-cekirdek/rng.rules'
 import { CURVE, buyCurve, curvePrice, feeBpsAt, marketCap, newCurve, sellCurve, type Curve } from './bonding-curve.rules'
 import type { Candle } from '../sk-cekirdek/sk.config'
 import { seedHash, unitHash } from '../sk-cekirdek/hash.rules'
 
-// The launchpad: the crowd launches a virtual token every few minutes, snipers pile in, some tokens
-// graduate, most fade, some are rugged. The same seed always tells the same story; the player's own
-// trades and the presenter's pushes are replayed at their moments on top of it.
-
-export type Fate = 'moon' | 'fade' | 'rug'
-
+// A real player's launch. Nothing about its future is written here.
 export type TokenDef = {
   id: string
   ticker: string
   name: string
-  creator: string
-  you: boolean
+  creatorId: string
   launchedAt: number
-  fate: Fate
-  hype: number
   antiSniper: boolean
   // Percent of the supply locked for the creator.
   vestPct: number
+  // Creator's launch buy in virtual dollars (0 allowed).
   devBuy: number
-  rugAt: number | null
+  // Cosmetic icon index (0–2), derived from the id — not data.
   glyph: number
 }
 
-export type TradeKind = 'dev' | 'sniper' | 'crowd' | 'whale' | 'rug' | 'you'
+// dev = creator's launch bag (buy at launch, or selling it); rug = a dev sale that knocked ≥ 1/5 off the price;
+// trade = any other curve/pool trade; position-* and liquidation = manipulation-mode positions routed through the curve;
+// book = a limit-order fill between two players (does NOT touch the curve; skipped on replay).
+export type TradeKind = 'dev' | 'trade' | 'rug' | 'position-open' | 'position-close' | 'liquidation' | 'book'
 
-export type TokenTrade = { at: number; side: 'buy' | 'sell'; handle: string; quote: number; tokens: number; price: number; kind: TradeKind }
+export type TokenTrade = { at: number; userId: string; side: 'buy' | 'sell'; quote: number; tokens: number; price: number; kind: TradeKind; dev: boolean }
 
 // Buys spend quote dollars; sells give up tokens. dev = the creator selling their own launch bag.
-export type PlayerTokenTrade = { tokenId: string; at: number; side: 'buy' | 'sell'; quote: number; tokens: number; dev: boolean }
-
-// Presenter pushes, replayed like everything else: the creator rugs, or a whale fills the curve.
-export type ForcedFlow = { tokenId: string; at: number; kind: 'rug' | 'whale' }
+export type CurveTradeInput = { at: number; userId: string; side: 'buy' | 'sell'; quote: number; tokens: number; dev: boolean; kind?: TradeKind }
 
 export type TokenState = {
   curve: Curve
-  step: number
   trades: TokenTrade[]
   candles: Candle[]
   devTokens: number
-  botTokens: number
-  holders: number
   graduatedAt: number | null
   ruggedAt: number | null
   peakCap: number
-  lastWhaleAt: number | null
+  lastTradeAt: number
 }
 
-export const STEP_MS = 5_000
-export const LAUNCH_EVERY_MS = 6 * 60_000
-const ACTIVE_MS = 6 * 3_600_000
-const SNIPE_MS = 15_000
+// A token with no trade for this long is EXPIRED: no new buys; selling back to the curve stays open.
+export const ACTIVE_MS = 6 * 3_600_000
 
-export const stepOf = (ms: number) => Math.floor(ms / STEP_MS)
-
-// A launch-bag sale that leaves the price below this share of where it was is a rug (demo rule).
+// A launch-bag sale that leaves the price below this share of where it was is a rug (real-event label).
 export const RUG_DROP = 0.8
-// Share of their bags the crowd's holders dump into a rug.
-const PANIC_SHARE = 0.35
 
 // Tickers of real tokens and of the game's own tokens can't be launched.
 export const RESERVED_TICKERS: ReadonlySet<string> = new Set(['BTC', 'ETH', 'SOL', 'JUP', 'USDC', 'USDT', 'BONK', 'PAXG', 'KEYS', 'KEY', 'H2O', 'GOLD', 'PAL', 'SPCX', 'AAPL', 'NVDA'])
 
-const FIRST = ['Hash', 'Nonce', 'Block', 'Genesis', 'Keycap', 'Ember', 'Merkle', 'Halving', 'Mempool', 'Amber', 'Ledger', 'Cold', 'Signal', 'Anvil', 'Phosphor'] as const
-const SECOND = ['Cat', 'Frog', 'Dog', 'Bunny', 'Duck', 'Kong', 'Ape', 'Moth', 'Hound', 'Whale', 'Mouse', 'Owl', 'Goat', 'Crab', 'Otter'] as const
-const VESTS = [10, 20, 50] as const
+export const TICKER_BICIMI = /^[A-Z][A-Z0-9]{1,7}$/
 
-function trim<K, V>(map: Map<K, V>, max: number) {
-  if (map.size > max) map.delete(map.keys().next().value as K)
+export function tickerGecerli(t: string): boolean {
+  return TICKER_BICIMI.test(t) && !RESERVED_TICKERS.has(t)
 }
 
-// The player's own launch: the crowd decides how much it cares; a rug, if any, is the player's call.
-export function playerLaunch(args: { seed: string; id: string; ticker: string; name: string; creator: string; launchedAt: number; antiSniper: boolean; vestPct: number; devBuy: number }): TokenDef {
-  const { seed, ...rest } = args
-  const s = seedHash(`${seed}:player-launch:${args.id}`)
-  const moonChance = 0.35 + Math.min(0.2, args.devBuy / 25_000) + (args.antiSniper ? 0.05 : 0) + (args.vestPct > 0 ? 0.05 : 0)
-  return { ...rest, you: true, fate: unitHash(s, 1) < moonChance ? 'moon' : 'fade', hype: 0.5 + unitHash(s, 2) * 0.5, rugAt: null, glyph: Math.floor(unitHash(s, 3) * 3) }
+export function glyphOf(id: string): number {
+  return Math.floor(unitHash(seedHash(`launch:${id}`), 1) * 3)
 }
-
-const tokenHashes = new Map<string, { flow: number; holders: number; handles: string[] }>()
 
 function touchCandle(candles: Candle[], at: number, price: number) {
   const time = Math.floor(at / 60_000) * 60
@@ -114,6 +101,7 @@ function record(state: TokenState, trade: TokenTrade) {
   if (state.trades.length > 60) state.trades.splice(0, state.trades.length - 60)
   touchCandle(state.candles, trade.at, trade.price)
   state.peakCap = Math.max(state.peakCap, marketCap(state.curve))
+  state.lastTradeAt = Math.max(state.lastTradeAt, trade.at)
 }
 
 export function initialToken(def: TokenDef): TokenState {
@@ -121,53 +109,40 @@ export function initialToken(def: TokenDef): TokenState {
   const price = curvePrice(r.curve)
   return {
     curve: r.curve,
-    step: stepOf(def.launchedAt),
-    trades: def.devBuy > 0 ? [{ at: def.launchedAt, side: 'buy', handle: def.creator, quote: def.devBuy, tokens: r.out, price, kind: 'dev' }] : [],
+    trades: def.devBuy > 0 ? [{ at: def.launchedAt, userId: def.creatorId, side: 'buy', quote: def.devBuy, tokens: r.out, price, kind: 'dev', dev: true }] : [],
     candles: [{ time: Math.floor(def.launchedAt / 60_000) * 60, open: price, high: price, low: price, close: price }],
     devTokens: r.out,
-    botTokens: 0,
-    holders: def.devBuy > 0 ? 1 : 0,
     graduatedAt: null,
     ruggedAt: null,
     peakCap: marketCap(r.curve),
-    lastWhaleAt: null,
+    lastTradeAt: def.launchedAt,
   }
 }
 
-type Flow = { side: 'buy' | 'sell'; quote: number; fraction: number; kind: TradeKind }
+export type AppliedTrade = { quote: number; tokens: number; fee: number; crashed: boolean; priceBefore: number; priceAfter: number }
 
-// Apply one of the player's trades. Returns what it filled.
-export function applyPlayerTrade(def: TokenDef, state: TokenState, trade: PlayerTokenTrade, handle: string): { quote: number; tokens: number; fee: number } {
+// Apply one real trade to the curve. Returns what it filled. Same inputs in the same order → the same curve (replay).
+export function applyTrade(def: TokenDef, state: TokenState, trade: CurveTradeInput): AppliedTrade {
   const feeBps = feeBpsAt(def.launchedAt, def.antiSniper, trade.at)
+  const before = curvePrice(state.curve)
   if (trade.side === 'buy') {
     const r = buyCurve(state.curve, trade.quote, feeBps)
     state.curve = r.curve
     if (r.graduatedNow && state.graduatedAt == null) state.graduatedAt = trade.at
-    record(state, { at: trade.at, side: 'buy', handle, quote: trade.quote, tokens: r.out, price: curvePrice(state.curve), kind: 'you' })
-    return { quote: trade.quote, tokens: r.out, fee: r.fee }
+    const after = curvePrice(state.curve)
+    record(state, { at: trade.at, userId: trade.userId, side: 'buy', quote: trade.quote, tokens: r.out, price: after, kind: trade.kind ?? 'trade', dev: false })
+    return { quote: trade.quote, tokens: r.out, fee: r.fee, crashed: false, priceBefore: before, priceAfter: after }
   }
   const amount = trade.dev ? Math.min(trade.tokens, state.devTokens) : trade.tokens
-  if (amount <= 0) return { quote: 0, tokens: 0, fee: 0 }
-  const before = curvePrice(state.curve)
+  if (amount <= 0) return { quote: 0, tokens: 0, fee: 0, crashed: false, priceBefore: before, priceAfter: before }
   const r = sellCurve(state.curve, amount, feeBps)
   state.curve = r.curve
   if (trade.dev) state.devTokens -= amount
   const after = curvePrice(state.curve)
   const crashed = trade.dev && after < before * RUG_DROP
-  record(state, { at: trade.at, side: 'sell', handle, quote: r.out, tokens: amount, price: after, kind: crashed ? 'rug' : trade.dev ? 'dev' : 'you' })
-  if (crashed) {
-    if (state.ruggedAt == null) state.ruggedAt = trade.at
-    // The holders panic and sell into it.
-    const panic = state.botTokens * PANIC_SHARE
-    if (panic > 0) {
-      const p = sellCurve(state.curve, panic, feeBps)
-      state.curve = p.curve
-      state.botTokens -= panic
-      state.holders = Math.max(1, state.holders - 3)
-      record(state, { at: trade.at, side: 'sell', handle: 'crowd', quote: p.out, tokens: panic, price: curvePrice(state.curve), kind: 'crowd' })
-    }
-  }
-  return { quote: r.out, tokens: amount, fee: r.fee }
+  record(state, { at: trade.at, userId: trade.userId, side: 'sell', quote: r.out, tokens: amount, price: after, kind: crashed ? 'rug' : trade.dev ? 'dev' : (trade.kind ?? 'trade'), dev: trade.dev })
+  if (crashed && state.ruggedAt == null) state.ruggedAt = trade.at
+  return { quote: r.out, tokens: amount, fee: r.fee, crashed, priceBefore: before, priceAfter: after }
 }
 
 // Price change over a recent window, from the candles.
@@ -185,11 +160,16 @@ export function rugDrop(state: TokenState): number {
   return curvePrice(state.curve) / state.trades[i - 1]!.price - 1
 }
 
-export type TokenStatus = 'new' | 'pumping' | 'dumping' | 'bonding' | 'graduated' | 'rugged'
+export function expiredMi(state: Pick<TokenState, 'lastTradeAt'>, now: number): boolean {
+  return now - state.lastTradeAt >= ACTIVE_MS
+}
+
+export type TokenStatus = 'new' | 'pumping' | 'dumping' | 'bonding' | 'graduated' | 'rugged' | 'expired'
 
 export function tokenStatus(def: TokenDef, state: TokenState, now: number): TokenStatus {
   if (state.ruggedAt != null) return 'rugged'
   if (state.graduatedAt != null) return 'graduated'
+  if (expiredMi(state, now)) return 'expired'
   if (now - def.launchedAt < 2 * 60_000) return 'new'
   const change = recentChange(state, now, 5 * 60_000)
   if (change > 0.15) return 'pumping'
