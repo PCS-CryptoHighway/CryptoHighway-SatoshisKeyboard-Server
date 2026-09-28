@@ -70,6 +70,48 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK KAYNAK İZİ (/sk/kaynak-izi · /sk/kaynak-izi/:kod/canli) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Canlı ölçüm dış uca gider; ölçülemezse 503 OFFLINE, değer uydurulmaz.',
   },
+  // M2 (2026-09-28, `M2-MIMARI-NOTU.md` §3.6): yedi modül bayrağı TEK commit'te
+  // doğar, hepsi `SK_BOOTSTRAP_ENABLED` şemsiyesinin ALTINDA ve kullanıcı-bazlı
+  // (`allowUserIds`). Uçlarını kendi dilimleri bağlar (S2-b…e); bayrak önce doğar
+  // ki kapalı yüzey ilk günden VAR OLMASIN.
+  {
+    key: 'SK_FORGE_ENABLED',
+    description:
+      'SK Quantum Reforge klavye motoru (/sk/forge/*: items · preview · strike · log · seeds · client-seed · kit) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Zar commit-reveal (SkSeed/SkRoll); başarısızlıkta eşya yanmaz.',
+  },
+  {
+    key: 'SK_PACKS_ENABLED',
+    description:
+      'SK açık oranlı paketler (/sk/packs · open · sell-back · openings) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Yalnız oyun içi para (gold/H2O); geri alım yalnız son açılışta, süre içinde %85.',
+  },
+  {
+    key: 'SK_TRIAL_ENABLED',
+    description:
+      'SK trial klavyeleri (30 dk · günde bir 5 dk replay · bitince EMBER) — KAPALI DOĞAR. Kapalıyken 404. Saat sunucunun.',
+  },
+  {
+    key: 'SK_STREAK_ENABLED',
+    description:
+      'SK seri gold claim ve 7/30/100 taşları (/sk/streak) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Seri sayacı CH\'nin tek sayacıdır (UserMissionProgress.currentStreak); CH serisi bayraksız sürer.',
+  },
+  {
+    key: 'SK_IAP_H2O_ENABLED',
+    description:
+      'SK H2O satın alma (TOPUP h2o_tier_1/2/3, centi H2O, köken PURCHASE) — KAPALI DOĞAR. Kapalıyken H2O ürünü satılmaz.',
+  },
+  {
+    key: 'SK_ADS_ENABLED',
+    description:
+      'SK ödüllü reklam yerleşimi (sk_h2o_daily → H2O) — KAPALI DOĞAR. ADS_ENABLED de açık olmalı; kapalıyken yüzey çizilmez.',
+  },
+  {
+    key: 'SK_GUIDE_ENABLED',
+    description:
+      'SK tek rehber (/sk/path: en çok 3 görünür adım + tutorials) — KAPALI DOĞAR. Kapalıyken 404.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
