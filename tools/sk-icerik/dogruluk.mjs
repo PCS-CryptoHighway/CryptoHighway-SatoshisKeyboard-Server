@@ -831,6 +831,91 @@ export const DUZELTMELER = {
       },
     },
   },
+
+  // ── BOARDS / KESİM (M3 · S3-A, 2026-09-28; `M3-MIMARI-NOTU.md` §5.1 · §9 D7) ──
+  // Kesim motoru kuruldu: günlük pencere 00:00 UTC, kaynağı kurulu kulvar (play ·
+  // arcade) ödenir, kurulmamış kulvar LİSTELENMEZ (AI Automation S9 L238), ödenmeyen
+  // havuz basılmaz, kayıt Ed25519 imzalı. Haftalık/aylık KEYS kulvarları ve öteki
+  // Fun board'ları kaynağı takılınca gelir — "Design, not in the game yet".
+  // Test: tests/sk/sk-kesim-vektorler.test.ts › "boards ⓘ".
+  'boards.periods': {
+    kod: 'kesim.service.ts kesimTik (pencere = UTC günü, competition.rules nextCutoffAt; kaçan pencereler sırayla) · kesim.kaynak.ts kuruluKaynaklar (weekly*/monthly* kaynağı yok → listelenmez, ödenmez) · sk.config.ts rewards weeklyPool 1_250 / monthlyPool 2_500',
+    alanlar: {
+      nedir: {
+        once: 'Every board runs on four clocks.',
+        sonra: 'Every board runs on four clocks; today the daily one is on the game server.',
+      },
+      nasil: {
+        once: [
+          'Daily resets every day at the cutoff.',
+          'Weekly and monthly build up until the period ends.',
+          'All time never resets: permanent reputation.',
+          'Weekly, monthly and season KEYS come on top of the daily 625 per lane, not out of it.',
+        ],
+        sonra: [
+          'Daily resets every day at the 00:00 UTC cutoff; a missed cutoff is caught up in order, never skipped.',
+          'Design, not in the game yet: weekly and monthly lanes building up until the period ends.',
+          'Design, not in the game yet: all time, which never resets.',
+          'Design, not in the game yet: weekly, monthly and season KEYS on top of the daily 625 per lane.',
+        ],
+      },
+      prototip: {
+        once: 'Only trade PnL average and account % have weekly, monthly and all time tabs. Weekly 1,250 and monthly 2,500 KEYS per lane are in-game values, paid at scheduled cutoffs (Monday 00:00 UTC and the 1st); all time pays nothing.',
+        sonra: 'The daily cutoff runs on the game server every minute after 00:00 UTC and pays each finished day once. Design, not in the game yet: weekly (1,250 KEYS per lane) and monthly (2,500) lanes, which need the Ranked lanes’ source; all time pays nothing.',
+      },
+    },
+  },
+  'boards.unrewarded': {
+    kod: 'kesim.kaynak.ts (kurulu kaynaklar yalnız play · arcade; hacim ve kazanma oranı kulvarı yok) · kesim.service.ts board (kaynaksız kulvar 404 LANE_NOT_INSTALLED)',
+    alanlar: {
+      nedir: {
+        once: 'Tabs without rewards, kept clearly apart from the rewarded lanes.',
+        sonra: 'Design, not in the game yet: tabs without rewards, kept clearly apart from the rewarded lanes.',
+      },
+      prototip: {
+        once: 'In-game players; Ranked trades only.',
+        sonra: 'Not in the game yet: Ranked trades are recorded on the game server, but no board reads their volume or win rate until the Ranked lanes are installed.',
+      },
+    },
+  },
+  'boards.play': {
+    kod: 'kesim.kaynak.ts PLAY_KAYNAGI (ActiveMission SK_1 FUN CLOSED, Σ net / Σ teminat) · ARCADE_KAYNAGI (SkArcadeEntry.profit) · kesim.rules.ts buildCutoffRecord + laneReward (1/sıra, ilk 100) · sk.config.ts rewards 1_000/500 · 400/250 · kesim.service.ts oyuncuyaOde (H2O centi + gold tam sayı; ödenmeyen havuz basılmaz)',
+    alanlar: {
+      nedir: {
+        once: 'Every Fun module has its own board.',
+        sonra: 'Every Fun module has its own board; today two are on the game server.',
+      },
+      nasil: {
+        once: [
+          'Rewards: H2O, gold and cosmetic and prestige NFTs such as badges, profile pictures and frames.',
+          'No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Trial keyboards count here.',
+        ],
+        sonra: [
+          'Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs such as badges, profile pictures and frames.',
+          'No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Trial keyboards count here.',
+        ],
+      },
+      prototip: {
+        once: 'Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.',
+        sonra: 'On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit). Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. Design, not in the game yet: manipulation mode, LFA, Merge Fall and PvP Arena boards. No NFTs are paid at the cutoff.',
+      },
+    },
+  },
+  'boards.records': {
+    kod: 'kesim.service.ts kesimKaydiniImzalaVarsa (Ed25519, kanon sk-cutoff:<digest>) · kesimKaydi (yalnız kendi kaydı: /sk/cutoff/:windowStart) · başkasının kaydını açan uç yok',
+    alanlar: {
+      nedir: {
+        once: 'The signed trade records of reward winners open to everyone right after each cutoff.',
+        sonra: 'Design, not in the game yet: the signed trade records of reward winners open to everyone right after each cutoff.',
+      },
+      prototip: {
+        once: 'Other winners’ records aren’t browsable yet; your own are signed and verifiable in the terminal and on your profile.',
+        sonra: 'Other winners’ records aren’t browsable yet. Your own cutoff record is signed by the game server (Ed25519) and readable through the cutoff endpoints; the screen that shows it is not in the game yet.',
+      },
+    },
+  },
 };
 
 const ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b);
