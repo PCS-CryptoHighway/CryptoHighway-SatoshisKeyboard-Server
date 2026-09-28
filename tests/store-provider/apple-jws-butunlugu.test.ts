@@ -36,9 +36,12 @@
 import fs from 'fs';
 import path from 'path';
 
+import { sirYolu } from '../../src/core/config/sir-klasoru';
+
 const KOK = path.resolve(__dirname, '..', '..');
 const VERIFIER = path.join(KOK, 'src/features/store-provider/apple.jws-verifier.ts');
-const ROOT_CA_DIR = path.join(KOK, 'secrets/apple-root-ca');
+// Kök sertifikalar `SECRETS_DIR` altında (varsayılan `<repo>/secrets`) — sunucuyla aynı çözüm.
+const ROOT_CA_DIR = sirYolu('apple-root-ca');
 
 /** Yorumları düşür — kusuru ANLATAN yorum onu ÇÖZMÜŞ sayılmasın. */
 function kodu_ayikla(src: string): string {

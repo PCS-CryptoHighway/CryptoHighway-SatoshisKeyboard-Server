@@ -43,9 +43,11 @@ import {
   VerificationStatus,
 } from '@apple/app-store-server-library';
 import logger from '../../core/config/logger';
+import { sirYolu } from '../../core/config/sir-klasoru';
 
 const BUNDLE_ID = 'com.pcs.cryptohighway';
-const ROOT_CA_DIR = path.resolve(__dirname, '../../../secrets/apple-root-ca');
+/** `<SECRETS_DIR>/apple-root-ca` (varsayılan `<repo>/secrets/apple-root-ca`). */
+const ROOT_CA_DIR = sirYolu('apple-root-ca');
 const ROOT_CA_FILES = ['AppleRootCA-G3.cer', 'AppleRootCA-G2.cer'] as const;
 
 function loadRootCertificates(): Buffer[] {

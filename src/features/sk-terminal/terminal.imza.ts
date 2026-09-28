@@ -22,12 +22,14 @@ import { existsSync, readFileSync } from 'fs';
 import path from 'path';
 
 import logger from '../../core/config/logger';
+import { sirYolu } from '../../core/config/sir-klasoru';
 import { HttpError } from '../../core/types/error';
 import type { ClosedTrade } from '../sk-piyasa/perps.rules';
 import { canonicalTrade } from '../sk-piyasa/trade-log.rules';
 
 export const IMZA_SURUMU = 'v2-ed25519';
-export const ANAHTAR_DOSYASI_VARSAYILAN = path.resolve(__dirname, '../../../secrets/SK_TRADE_SIGNING_KEY.pem');
+/** Varsayılan anahtar dosyası: `<SECRETS_DIR>/SK_TRADE_SIGNING_KEY.pem` (çağrı anında). */
+export const anahtarDosyasiVarsayilan = (): string => sirYolu('SK_TRADE_SIGNING_KEY.pem');
 
 /** SPKI DER'de Ed25519 açık anahtarının öneki (12 bayt) — ardından ham 32 bayt. */
 const ED25519_SPKI_ONEKI = Buffer.from('302a300506032b6570032100', 'hex');
@@ -46,7 +48,7 @@ function anahtarKur(ozel: KeyObject): ImzaAnahtari {
 }
 
 function diskten(): ImzaAnahtari | null {
-  const dosya = process.env.SK_TRADE_SIGNING_KEY_FILE || ANAHTAR_DOSYASI_VARSAYILAN;
+  const dosya = process.env.SK_TRADE_SIGNING_KEY_FILE || anahtarDosyasiVarsayilan();
   try {
     if (!existsSync(dosya)) throw new Error('file not found');
     return anahtarKur(createPrivateKey(readFileSync(dosya)));

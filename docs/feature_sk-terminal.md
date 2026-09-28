@@ -108,10 +108,14 @@ dokunmadan kalkar. Port şimi ve `secrets/` symlink'i artık GEREKMEZ (B2 · B3)
 3. **Önek** (dotenv var olan değişkeni EZMEZ — ölçüldü; önek `.env`i yener):
    ```
    PORT=3001 REDIS_URL=redis://127.0.0.1:6390 DATABASE_URL=<kopya-url> \
-   FIREBASE_ADMIN_KEY_FILE=../Server/secrets/firebase-admin-key.json \
-   SK_TRADE_SIGNING_KEY_FILE=../Server/secrets/SK_TRADE_SIGNING_KEY.pem \
+   SECRETS_DIR=../Server/secrets \
    npx dotenv -e ../Server/.env -- npx ts-node-dev --transpile-only src/server.ts
    ```
+   `SECRETS_DIR` altı gizli dosyanın hepsini taşır (Firebase Admin, Apple Root CA,
+   Apple AuthKey, Google hizmet hesabı, SK imza anahtarı). Tek dosya başka yerdeyse
+   `FIREBASE_ADMIN_KEY_FILE` / `SK_TRADE_SIGNING_KEY_FILE` öncelikli.
+   Worktree'de jest de aynı önekle koşar: `SECRETS_DIR=../Server/secrets npx dotenv -e ../Server/.env.test -- …`
+   (yoksa Apple süitleri `secrets/` bulamaz — worktree'nin kendi kusuru, kod değil).
    Canlı fiyat gerekiyorsa `BINANCE_WS_ENABLED=true` de öneklenir.
 4. **Bayrak (B4):** `SK_TERMINAL_ENABLED` ortam değişkeni DEĞİL. Satır açılışta
    kapalı doğar (log `featureFlag.seed.boot`). Testçiye açmak: kopya DB'de

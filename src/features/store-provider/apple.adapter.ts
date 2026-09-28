@@ -1,9 +1,9 @@
 import axios, { AxiosInstance } from 'axios';
 import jwt from 'jsonwebtoken';
 import fs from 'fs';
-import path from 'path';
 import { Environment } from '@apple/app-store-server-library';
 import logger from '../../core/config/logger';
+import { sirYolu } from '../../core/config/sir-klasoru';
 import {
   IStoreAdapter,
   IStoreProduct,
@@ -25,7 +25,7 @@ export class AppleStoreAdapter implements IStoreAdapter {
   constructor() {
     this.issuerId = process.env.APPLE_ISSUER_ID!;
     this.keyId = process.env.APPLE_KEY_ID!;
-    this.keyPath = path.resolve(__dirname, `../../../secrets/AuthKey_${this.keyId}.p8`);
+    this.keyPath = sirYolu(`AuthKey_${this.keyId}.p8`);
 
     const isSandbox = process.env.APPLE_IAP === 'sandbox';
 
