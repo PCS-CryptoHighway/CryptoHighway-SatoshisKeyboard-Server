@@ -1,0 +1,2781 @@
+{
+  "surum": 1,
+  "dosya": "arena.json",
+  "sema": "sema.json",
+  "aciklama": "PvP Arena (düello + royale). sk-prototype/tests/m9.test.ts (12) + m9-store.test.ts (5) birebir + 2 yeni iskelet (S5-c).",
+  "sayim": {
+    "m9": 12,
+    "m9-store": 5,
+    "yeni": 2,
+    "toplam": 19
+  },
+  "vektorler": [
+    {
+      "id": "arena.m9.01",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:29-35",
+      "grup": "duel and ELO",
+      "ad": "rates a win against an equal opponent at +16 and pays more against a stronger one",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "expectedScore",
+              "args": [
+                1200,
+                1200
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": 0.5
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:30"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "eloDelta",
+              "args": [
+                1200,
+                1200,
+                1
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 16
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:31"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "eloDelta",
+              "args": [
+                1200,
+                1200,
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": -16
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:32"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "eloDelta",
+              "args": [
+                1200,
+                1300,
+                1
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": 16
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:33"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "eloDelta",
+              "args": [
+                1200,
+                1200,
+                0.5
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:34"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.02",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:37-43",
+      "grup": "duel and ELO",
+      "ad": "declares the higher percent PnL the winner, with a thin draw band",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "duelOutcome",
+              "args": [
+                1.2,
+                0.8
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:38"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "duelOutcome",
+              "args": [
+                -0.5,
+                0.1
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:39"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "duelOutcome",
+              "args": [
+                0.303,
+                0.3
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0.5
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:40"
+        },
+        {
+          "iddia": {
+            "gercek": [
+              {
+                "$cagir": "duelGold",
+                "args": [
+                  1
+                ]
+              },
+              {
+                "$cagir": "duelGold",
+                "args": [
+                  0.5
+                ]
+              },
+              {
+                "$cagir": "duelGold",
+                "args": [
+                  0
+                ]
+              }
+            ],
+            "esle": "toEqual",
+            "beklenen": [
+              10,
+              5,
+              0
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:41"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "duelPoints",
+              "args": [
+                1,
+                1200,
+                1320
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 110
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:42"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.03",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:45-52",
+      "grup": "duel and ELO",
+      "ad": "places ratings in leagues",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "leagueOf",
+                "args": [
+                  1000
+                ]
+              },
+              "yol": [
+                "name"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "Copper"
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:46"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "leagueOf",
+                "args": [
+                  1200
+                ]
+              },
+              "yol": [
+                "name"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "Iron"
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:47"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "leagueOf",
+                "args": [
+                  1950
+                ]
+              },
+              "yol": [
+                "name"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "Genesis"
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:48"
+        },
+        {
+          "ad": "ladder",
+          "ifade": {
+            "$cagir": "leagueLadder",
+            "args": [
+              "s",
+              1234
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:49"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$filtre": {
+                "dizi": {
+                  "$d": "ladder"
+                },
+                "ad": "r",
+                "kosul": {
+                  "$al": {
+                    "$d": "r"
+                  },
+                  "yol": [
+                    "you"
+                  ]
+                }
+              }
+            },
+            "esle": "toHaveLength",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:50"
+        },
+        {
+          "her": {
+            "ad": "i",
+            "bas": 1,
+            "son": {
+              "$al": {
+                "$d": "ladder"
+              },
+              "yol": [
+                "length"
+              ]
+            }
+          },
+          "govde": [
+            {
+              "iddia": {
+                "gercek": {
+                  "$al": {
+                    "$d": "ladder"
+                  },
+                  "yol": [
+                    {
+                      "$islem": "-",
+                      "a": {
+                        "$d": "i"
+                      },
+                      "b": 1
+                    },
+                    "elo"
+                  ]
+                },
+                "esle": "toBeGreaterThanOrEqual",
+                "beklenen": {
+                  "$al": {
+                    "$d": "ladder"
+                  },
+                  "yol": [
+                    {
+                      "$d": "i"
+                    },
+                    "elo"
+                  ]
+                }
+              },
+              "kaynak": "sk-prototype/tests/m9.test.ts:51"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m9.test.ts:51"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.04",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:54-59",
+      "grup": "duel and ELO",
+      "ad": "finds the same opponent for the same duel, near your rating",
+      "adimlar": [
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "duelOpponent",
+            "args": [
+              "s",
+              "d1",
+              1250
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:55"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "a"
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "$cagir": "duelOpponent",
+              "args": [
+                "s",
+                "d1",
+                1250
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:56"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "elo"
+              ]
+            },
+            "esle": "toBeGreaterThanOrEqual",
+            "beklenen": {
+              "$islem": "-",
+              "a": 1250,
+              "b": 120
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:57"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "elo"
+              ]
+            },
+            "esle": "toBeLessThanOrEqual",
+            "beklenen": {
+              "$islem": "+",
+              "a": 1250,
+              "b": 140
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:58"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.05",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:61-68",
+      "grup": "duel and ELO",
+      "ad": "swings a bot’s PnL with its leverage and the side it rides",
+      "adimlar": [
+        {
+          "ad": "bot",
+          "ifade": {
+            "$birlestir": [
+              {
+                "$cagir": "duelOpponent",
+                "args": [
+                  "s",
+                  "d2",
+                  1200
+                ]
+              },
+              {
+                "leverage": 10,
+                "bias": 1,
+                "skill": 0.5
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:62"
+        },
+        {
+          "ad": "up",
+          "ifade": {
+            "$cagir": "botPnlPct",
+            "args": [
+              {
+                "$d": "bot"
+              },
+              60000,
+              0.01
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:63"
+        },
+        {
+          "ad": "down",
+          "ifade": {
+            "$cagir": "botPnlPct",
+            "args": [
+              {
+                "$birlestir": [
+                  {
+                    "$d": "bot"
+                  },
+                  {
+                    "bias": -1
+                  }
+                ]
+              },
+              60000,
+              0.01
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:64"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "up"
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$d": "down"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:65"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@abs",
+              "args": [
+                {
+                  "$cagir": "botPnlPct",
+                  "args": [
+                    {
+                      "$birlestir": [
+                        {
+                          "$d": "bot"
+                        },
+                        {
+                          "leverage": 20
+                        }
+                      ]
+                    },
+                    60000,
+                    0.01
+                  ]
+                }
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$islem": "*",
+              "a": {
+                "$cagir": "@abs",
+                "args": [
+                  {
+                    "$d": "up"
+                  }
+                ]
+              },
+              "b": 1.5
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:66"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "botPnlPct",
+              "args": [
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "bot"
+                    },
+                    {
+                      "leverage": 250,
+                      "bias": -1
+                    }
+                  ]
+                },
+                60000,
+                0.2
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": -100
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:67"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.06",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:72-78",
+      "grup": "battle royale",
+      "ad": "starts on the clock every ten minutes, with a lobby five minutes before",
+      "adimlar": [
+        {
+          "ad": "now",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:03:20Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:73"
+        },
+        {
+          "ad": "s",
+          "ifade": {
+            "$cagir": "royaleSchedule",
+            "args": [
+              {
+                "$d": "now"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:74"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "startsAt"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$cagir": "@tarih",
+              "args": [
+                "2026-09-15T12:10:00Z"
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:75"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "lobbyOpensAt"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$cagir": "@tarih",
+              "args": [
+                "2026-09-15T12:05:00Z"
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:76"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$sabit": "ARENA.royaleMarkets"
+            },
+            "esle": "toContain",
+            "beklenen": {
+              "$cagir": "royaleMarket",
+              "args": [
+                {
+                  "$al": {
+                    "$d": "s"
+                  },
+                  "yol": [
+                    "startsAt"
+                  ]
+                }
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:77"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.07",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:80-90",
+      "grup": "battle royale",
+      "ad": "fills the lobby with 19 different players who join before the start",
+      "adimlar": [
+        {
+          "ad": "startsAt",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:10:00Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:81"
+        },
+        {
+          "ad": "bots",
+          "ifade": {
+            "$cagir": "royaleBots",
+            "args": [
+              "s",
+              {
+                "$d": "startsAt"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:82"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "bots"
+            },
+            "esle": "toHaveLength",
+            "beklenen": 19
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:83"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@benzersiz",
+              "args": [
+                {
+                  "$esle": {
+                    "dizi": {
+                      "$d": "bots"
+                    },
+                    "ad": "b",
+                    "ifade": {
+                      "$al": {
+                        "$d": "b"
+                      },
+                      "yol": [
+                        "handle"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 19
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:84"
+        },
+        {
+          "her": {
+            "ad": "b",
+            "ustunde": {
+              "$d": "bots"
+            }
+          },
+          "govde": [
+            {
+              "iddia": {
+                "gercek": {
+                  "$al": {
+                    "$d": "b"
+                  },
+                  "yol": [
+                    "joinsAt"
+                  ]
+                },
+                "esle": "toBeGreaterThanOrEqual",
+                "beklenen": {
+                  "$islem": "-",
+                  "a": {
+                    "$d": "startsAt"
+                  },
+                  "b": {
+                    "$sabit": "ARENA.royaleLobbyMs"
+                  }
+                }
+              },
+              "kaynak": "sk-prototype/tests/m9.test.ts:86"
+            },
+            {
+              "iddia": {
+                "gercek": {
+                  "$al": {
+                    "$d": "b"
+                  },
+                  "yol": [
+                    "joinsAt"
+                  ]
+                },
+                "esle": "toBeLessThan",
+                "beklenen": {
+                  "$d": "startsAt"
+                }
+              },
+              "kaynak": "sk-prototype/tests/m9.test.ts:87"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m9.test.ts:85"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "royaleBots",
+              "args": [
+                "s",
+                {
+                  "$d": "startsAt"
+                }
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "$d": "bots"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:89"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.08",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:92-107",
+      "grup": "battle royale",
+      "ad": "knocks out the lowest PnL each minute until one stands",
+      "adimlar": [
+        {
+          "ad": "field",
+          "ifade": [
+            {
+              "id": "a",
+              "pnlPct": 1.5,
+              "out": false
+            },
+            {
+              "id": "b",
+              "pnlPct": -2,
+              "out": false
+            },
+            {
+              "id": "c",
+              "pnlPct": 0.4,
+              "out": false
+            },
+            {
+              "id": "d",
+              "pnlPct": 0.4,
+              "out": false
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m9.test.ts:93-98"
+        },
+        {
+          "ad": "order",
+          "ifade": [],
+          "kaynak": "sk-prototype/tests/m9.test.ts:99"
+        },
+        {
+          "surece": {
+            "ad": "id",
+            "ifade": {
+              "$cagir": "nextOut",
+              "args": [
+                {
+                  "$d": "field"
+                }
+              ]
+            }
+          },
+          "govde": [
+            {
+              "ekle": {
+                "hedef": "order",
+                "deger": {
+                  "$d": "id"
+                }
+              },
+              "kaynak": "sk-prototype/tests/m9.test.ts:101"
+            },
+            {
+              "koy": {
+                "hedef": "field",
+                "yol": [
+                  {
+                    "$bulIndeks": {
+                      "dizi": {
+                        "$d": "field"
+                      },
+                      "ad": "x",
+                      "kosul": {
+                        "$islem": "===",
+                        "a": {
+                          "$al": {
+                            "$d": "x"
+                          },
+                          "yol": [
+                            "id"
+                          ]
+                        },
+                        "b": {
+                          "$d": "id"
+                        }
+                      }
+                    }
+                  },
+                  "out"
+                ],
+                "deger": true
+              },
+              "kaynak": "sk-prototype/tests/m9.test.ts:102"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m9.test.ts:100"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "order"
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              "b",
+              "d",
+              "c"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:104"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "placeForOut",
+              "args": [
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 20
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:105"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "placeForOut",
+              "args": [
+                19
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:106"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.09",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:109-113",
+      "grup": "battle royale",
+      "ad": "pays the podium most, and the winner an epic cosmetic",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": [
+              {
+                "$cagir": "royaleGold",
+                "args": [
+                  1
+                ]
+              },
+              {
+                "$cagir": "royaleGold",
+                "args": [
+                  2
+                ]
+              },
+              {
+                "$cagir": "royaleGold",
+                "args": [
+                  3
+                ]
+              },
+              {
+                "$cagir": "royaleGold",
+                "args": [
+                  7
+                ]
+              },
+              {
+                "$cagir": "royaleGold",
+                "args": [
+                  15
+                ]
+              }
+            ],
+            "esle": "toEqual",
+            "beklenen": [
+              50,
+              30,
+              20,
+              5,
+              1
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:110"
+        },
+        {
+          "iddia": {
+            "gercek": [
+              {
+                "$cagir": "royaleCosmetic",
+                "args": [
+                  1
+                ]
+              },
+              {
+                "$cagir": "royaleCosmetic",
+                "args": [
+                  3
+                ]
+              },
+              {
+                "$cagir": "royaleCosmetic",
+                "args": [
+                  4
+                ]
+              }
+            ],
+            "esle": "toEqual",
+            "beklenen": [
+              "epic",
+              "rare",
+              null
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:111"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "royalePoints",
+              "args": [
+                1
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$cagir": "royalePoints",
+              "args": [
+                2
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:112"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.10",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:115-117",
+      "grup": "battle royale",
+      "ad": "names places the way the standings show them",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$esle": {
+                "dizi": [
+                  1,
+                  2,
+                  3,
+                  4,
+                  11,
+                  12,
+                  13,
+                  20,
+                  21,
+                  22
+                ],
+                "ad": "n",
+                "ifade": {
+                  "$cagir": "fmtOrdinal",
+                  "args": [
+                    {
+                      "$d": "n"
+                    }
+                  ]
+                }
+              }
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              "1st",
+              "2nd",
+              "3rd",
+              "4th",
+              "11th",
+              "12th",
+              "13th",
+              "20th",
+              "21st",
+              "22nd"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:116"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.11",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:121-142",
+      "grup": "Arena board and cutoff",
+      "ad": "ranks today’s arena points and pays H2O and gold, never KEYS",
+      "adimlar": [
+        {
+          "ad": "dayStart",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T00:00:00Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:122"
+        },
+        {
+          "ad": "board",
+          "ifade": {
+            "$cagir": "arenaBoard",
+            "args": [
+              {
+                "seed": "s",
+                "dayKey": "2026-09-15",
+                "dayStart": {
+                  "$d": "dayStart"
+                },
+                "now": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "dayStart"
+                  },
+                  "b": {
+                    "$islem": "*",
+                    "a": 12,
+                    "b": 3600000
+                  }
+                },
+                "you": {
+                  "handle": "@me",
+                  "tier": "standard",
+                  "plus": 0,
+                  "points": 50000,
+                  "matches": 3
+                },
+                "top": 3
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:123"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "board"
+              },
+              "yol": [
+                "you",
+                "rank"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:124"
+        },
+        {
+          "ad": "record",
+          "ifade": {
+            "$cagir": "buildCutoffRecord",
+            "args": [
+              {
+                "id": "c",
+                "cutoffAt": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "dayStart"
+                  },
+                  "b": 86400000
+                },
+                "windowStart": {
+                  "$d": "dayStart"
+                },
+                "scheduled": true,
+                "craft": null,
+                "play": {
+                  "rank": null,
+                  "value": null
+                },
+                "arena": {
+                  "rank": 2
+                },
+                "weekly": null,
+                "monthly": null,
+                "firstKeysPaid": true,
+                "solUsd": 150,
+                "craftTrades": 0
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:125-138"
+        },
+        {
+          "ad": "line",
+          "ifade": {
+            "$bul": {
+              "dizi": {
+                "$al": {
+                  "$d": "record"
+                },
+                "yol": [
+                  "lines"
+                ]
+              },
+              "ad": "l",
+              "kosul": {
+                "$islem": "===",
+                "a": {
+                  "$al": {
+                    "$d": "l"
+                  },
+                  "yol": [
+                    "lane"
+                  ]
+                },
+                "b": "arena"
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:139"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "line"
+              },
+              "yol": [
+                "key"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:140"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "line"
+              },
+              "yol": [
+                "h2o"
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": 30
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:141"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9.12",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m9.test.ts:144-148",
+      "grup": "Arena board and cutoff",
+      "ad": "shows the duel and the royale in the first 30 minutes",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$bul": {
+                  "dizi": {
+                    "$cagir": "visiblePath",
+                    "args": []
+                  },
+                  "ad": "s",
+                  "kosul": {
+                    "$islem": "===",
+                    "a": {
+                      "$al": {
+                        "$d": "s"
+                      },
+                      "yol": [
+                        "id"
+                      ]
+                    },
+                    "b": "duel"
+                  }
+                }
+              },
+              "yol": [
+                "route"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "/arena/duel"
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:146"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$bul": {
+                  "dizi": {
+                    "$cagir": "visiblePath",
+                    "args": []
+                  },
+                  "ad": "s",
+                  "kosul": {
+                    "$islem": "===",
+                    "a": {
+                      "$al": {
+                        "$d": "s"
+                      },
+                      "yol": [
+                        "id"
+                      ]
+                    },
+                    "b": "royale"
+                  }
+                }
+              },
+              "yol": [
+                "route"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "/arena/royale"
+          },
+          "kaynak": "sk-prototype/tests/m9.test.ts:147"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9-store.01",
+      "tur": "senaryo",
+      "kaynak": "sk-prototype/tests/m9-store.test.ts:29-54",
+      "grup": "battle royale in the store",
+      "ad": "runs a whole royale: 19 knockouts, a frozen winner and one reward",
+      "adimlar": [
+        {
+          "ad": "T0",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:03:20Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:17"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.reset",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:20-21"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setState",
+            "args": [
+              {
+                "worldSeed": "royale-test"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:22"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.connectWallet",
+            "args": [
+              "passkey",
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:23"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.markStreak",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:25"
+        },
+        {
+          "ad": "goldBefore",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "balances",
+              "gold"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:30"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "store.joinRoyale",
+              "args": [
+                {
+                  "$d": "T0"
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "ok"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:31"
+        },
+        {
+          "ad": "seat",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "royale"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:32"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "seat"
+              },
+              "yol": [
+                "startsAt"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$al": {
+                "$cagir": "royaleSchedule",
+                "args": [
+                  {
+                    "$d": "T0"
+                  }
+                ]
+              },
+              "yol": [
+                "startsAt"
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:33"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "balances",
+                "gold"
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$islem": "-",
+              "a": {
+                "$d": "goldBefore"
+              },
+              "b": {
+                "$al": {
+                  "$d": "seat"
+                },
+                "yol": [
+                  "gold"
+                ]
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:34"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.royaleTick",
+            "args": [
+              100000,
+              {
+                "$al": {
+                  "$d": "seat"
+                },
+                "yol": [
+                  "startsAt"
+                ]
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:36"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "royale",
+                "startPrice"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 100000
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:37"
+        },
+        {
+          "her": {
+            "ad": "i",
+            "bas": 1,
+            "son": 20
+          },
+          "govde": [
+            {
+              "cagir": {
+                "$cagir": "store.royaleTick",
+                "args": [
+                  100000,
+                  {
+                    "$islem": "+",
+                    "a": {
+                      "$al": {
+                        "$d": "seat"
+                      },
+                      "yol": [
+                        "startsAt"
+                      ]
+                    },
+                    "b": {
+                      "$islem": "*",
+                      "a": {
+                        "$d": "i"
+                      },
+                      "b": {
+                        "$sabit": "ARENA.eliminationMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "kaynak": "sk-prototype/tests/m9-store.test.ts:38"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:38"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "royale"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:40"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$esle": {
+                "dizi": {
+                  "$al": {
+                    "$d": "r"
+                  },
+                  "yol": [
+                    "outs"
+                  ]
+                },
+                "ad": "o",
+                "ifade": {
+                  "$al": {
+                    "$d": "o"
+                  },
+                  "yol": [
+                    "place"
+                  ]
+                }
+              }
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "$dizi": {
+                "ad": "i",
+                "bas": 0,
+                "son": 19,
+                "ifade": {
+                  "$islem": "-",
+                  "a": 20,
+                  "b": {
+                    "$d": "i"
+                  }
+                }
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:41"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "finished"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:42"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@benzersiz",
+              "args": [
+                {
+                  "$cagir": "@bitistir",
+                  "args": [
+                    {
+                      "$esle": {
+                        "dizi": {
+                          "$al": {
+                            "$d": "r"
+                          },
+                          "yol": [
+                            "outs"
+                          ]
+                        },
+                        "ad": "o",
+                        "ifade": {
+                          "$al": {
+                            "$d": "o"
+                          },
+                          "yol": [
+                            "id"
+                          ]
+                        }
+                      }
+                    },
+                    [
+                      {
+                        "$al": {
+                          "$d": "r"
+                        },
+                        "yol": [
+                          "winner",
+                          "id"
+                        ]
+                      }
+                    ]
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 20
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:43"
+        },
+        {
+          "ad": "place",
+          "ifade": {
+            "$al": {
+              "$d": "r"
+            },
+            "yol": [
+              "yourPlace"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:44"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "place"
+            },
+            "esle": "toBeGreaterThanOrEqual",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:45"
+        },
+        {
+          "ad": "records",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "royales"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:46"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "records"
+            },
+            "esle": "toHaveLength",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:47"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "records"
+              },
+              "yol": [
+                0,
+                "place"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$d": "place"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:48"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "balances",
+                "gold"
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$islem": "+",
+              "a": {
+                "$islem": "-",
+                "a": {
+                  "$d": "goldBefore"
+                },
+                "b": {
+                  "$al": {
+                    "$d": "seat"
+                  },
+                  "yol": [
+                    "gold"
+                  ]
+                }
+              },
+              "b": {
+                "$cagir": "royaleGold",
+                "args": [
+                  {
+                    "$d": "place"
+                  }
+                ]
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:49"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$filtre": {
+                "dizi": {
+                  "$al": {
+                    "$cagir": "store.getState",
+                    "args": []
+                  },
+                  "yol": [
+                    "cosmetics"
+                  ]
+                },
+                "ad": "x",
+                "kosul": {
+                  "$islem": "===",
+                  "a": {
+                    "$al": {
+                      "$d": "x"
+                    },
+                    "yol": [
+                      "source"
+                    ]
+                  },
+                  "b": "arena"
+                }
+              }
+            },
+            "esle": "toHaveLength",
+            "beklenen": {
+              "$kosul": {
+                "eger": {
+                  "$cagir": "royaleCosmetic",
+                  "args": [
+                    {
+                      "$d": "place"
+                    }
+                  ]
+                },
+                "ise": 1,
+                "degilse": 0
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:50"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.royaleTick",
+            "args": [
+              100000,
+              {
+                "$islem": "+",
+                "a": {
+                  "$al": {
+                    "$d": "seat"
+                  },
+                  "yol": [
+                    "startsAt"
+                  ]
+                },
+                "b": {
+                  "$islem": "*",
+                  "a": 30,
+                  "b": {
+                    "$sabit": "ARENA.eliminationMs"
+                  }
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:52"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "royales"
+              ]
+            },
+            "esle": "toHaveLength",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:53"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9-store.02",
+      "tur": "senaryo",
+      "kaynak": "sk-prototype/tests/m9-store.test.ts:56-68",
+      "grup": "battle royale in the store",
+      "ad": "refunds the battery before the start and keeps you seated once it runs",
+      "adimlar": [
+        {
+          "ad": "T0",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:03:20Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:17"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.reset",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:20-21"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setState",
+            "args": [
+              {
+                "worldSeed": "royale-test"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:22"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.connectWallet",
+            "args": [
+              "passkey",
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:23"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.markStreak",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:25"
+        },
+        {
+          "ad": "gold",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "balances",
+              "gold"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:57"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.joinRoyale",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:58"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "store.joinRoyale",
+              "args": [
+                {
+                  "$d": "T0"
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "busy"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:59"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.leaveRoyale",
+            "args": [
+              {
+                "$islem": "+",
+                "a": {
+                  "$d": "T0"
+                },
+                "b": 1000
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:60"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "royale"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:61"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "balances",
+                "gold"
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$d": "gold"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:62"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.joinRoyale",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:64"
+        },
+        {
+          "ad": "seat",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "royale"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:65"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.leaveRoyale",
+            "args": [
+              {
+                "$islem": "+",
+                "a": {
+                  "$al": {
+                    "$d": "seat"
+                  },
+                  "yol": [
+                    "startsAt"
+                  ]
+                },
+                "b": 5000
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:66"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "royale"
+              ]
+            },
+            "esle": "toBeNull",
+            "degil": true
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:67"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9-store.03",
+      "tur": "senaryo",
+      "kaynak": "sk-prototype/tests/m9-store.test.ts:70-87",
+      "grup": "battle royale in the store",
+      "ad": "starts now and speeds up for the presenter, and never leaves a position open at the end",
+      "adimlar": [
+        {
+          "ad": "T0",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:03:20Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:17"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.reset",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:20-21"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setState",
+            "args": [
+              {
+                "worldSeed": "royale-test"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:22"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.connectWallet",
+            "args": [
+              "passkey",
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:23"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.markStreak",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:25"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.joinRoyale",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:71"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.startRoyaleNow",
+            "args": [
+              {
+                "$islem": "+",
+                "a": {
+                  "$d": "T0"
+                },
+                "b": 2000
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:72"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setRoyaleFast",
+            "args": [
+              true,
+              {
+                "$islem": "+",
+                "a": {
+                  "$d": "T0"
+                },
+                "b": 2000
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:73"
+        },
+        {
+          "ad": "seat",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "royale"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:74"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "seat"
+              },
+              "yol": [
+                "startsAt"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$islem": "+",
+              "a": {
+                "$d": "T0"
+              },
+              "b": 2000
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:75"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "seat"
+              },
+              "yol": [
+                "intervalMs"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "ARENA.fastEliminationMs"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:76"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.royaleTick",
+            "args": [
+              100000,
+              {
+                "$al": {
+                  "$d": "seat"
+                },
+                "yol": [
+                  "startsAt"
+                ]
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:78"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.royaleTrade",
+            "args": [
+              {
+                "action": "long",
+                "price": 100000,
+                "now": {
+                  "$islem": "+",
+                  "a": {
+                    "$al": {
+                      "$d": "seat"
+                    },
+                    "yol": [
+                      "startsAt"
+                    ]
+                  },
+                  "b": 500
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:79"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "royale",
+                "position",
+                "side"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "long"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:80"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.royaleTick",
+            "args": [
+              100400,
+              {
+                "$islem": "+",
+                "a": {
+                  "$al": {
+                    "$d": "seat"
+                  },
+                  "yol": [
+                    "startsAt"
+                  ]
+                },
+                "b": {
+                  "$islem": "*",
+                  "a": 19,
+                  "b": {
+                    "$sabit": "ARENA.fastEliminationMs"
+                  }
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:82"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "royale"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:83"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "finished"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:84"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "outs"
+              ]
+            },
+            "esle": "toHaveLength",
+            "beklenen": 19
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:85"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "position"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:86"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9-store.04",
+      "tur": "senaryo",
+      "kaynak": "sk-prototype/tests/m9-store.test.ts:89-93",
+      "grup": "battle royale in the store",
+      "ad": "counts a royale seat as the day’s position for the Daily Streak",
+      "adimlar": [
+        {
+          "ad": "T0",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:03:20Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:17"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.reset",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:20-21"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setState",
+            "args": [
+              {
+                "worldSeed": "royale-test"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:22"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.connectWallet",
+            "args": [
+              "passkey",
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:23"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.markStreak",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:25"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setState",
+            "args": [
+              {
+                "streak": {
+                  "days": 0,
+                  "lastDay": null
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:90"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "store.joinRoyale",
+              "args": [
+                {
+                  "$d": "T0"
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "ok"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:91"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "streak",
+                "days"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:92"
+        }
+      ]
+    },
+    {
+      "id": "arena.m9-store.05",
+      "tur": "senaryo",
+      "kaynak": "sk-prototype/tests/m9-store.test.ts:97-111",
+      "grup": "duel in the store",
+      "ad": "counts a forfeit as a loss that pays nothing, whatever the PnL",
+      "adimlar": [
+        {
+          "ad": "T0",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T12:03:20Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:17"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.reset",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:20-21"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.setState",
+            "args": [
+              {
+                "worldSeed": "royale-test"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:22"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.connectWallet",
+            "args": [
+              "passkey",
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:23"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.markStreak",
+            "args": [
+              {
+                "$d": "T0"
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:25"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "store.startDuel",
+              "args": [
+                {
+                  "market": "BTC",
+                  "durationMs": 60000,
+                  "price": 100000,
+                  "now": {
+                    "$d": "T0"
+                  }
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "ok"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:98"
+        },
+        {
+          "ad": "elo",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "arena",
+              "elo"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:99"
+        },
+        {
+          "ad": "gold",
+          "ifade": {
+            "$al": {
+              "$cagir": "store.getState",
+              "args": []
+            },
+            "yol": [
+              "balances",
+              "gold"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:100"
+        },
+        {
+          "cagir": {
+            "$cagir": "store.duelTrade",
+            "args": [
+              {
+                "action": "long",
+                "price": 100000,
+                "now": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "T0"
+                  },
+                  "b": 1000
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:101"
+        },
+        {
+          "ad": "record",
+          "ifade": {
+            "$cagir": "store.finishDuel",
+            "args": [
+              103000,
+              {
+                "$islem": "+",
+                "a": {
+                  "$d": "T0"
+                },
+                "b": 5000
+              },
+              true
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:102"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "record"
+              },
+              "yol": [
+                "outcome"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:103"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "record"
+              },
+              "yol": [
+                "forfeit"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:104"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "record"
+              },
+              "yol": [
+                "gold"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:105"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "record"
+              },
+              "yol": [
+                "points"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:106"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "record"
+              },
+              "yol": [
+                "youPct"
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:107"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "elo"
+              ]
+            },
+            "esle": "toBeLessThan",
+            "beklenen": {
+              "$d": "elo"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:108"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "balances",
+                "gold"
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$d": "gold"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:109"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "store.getState",
+                "args": []
+              },
+              "yol": [
+                "arena",
+                "duel"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "sk-prototype/tests/m9-store.test.ts:110"
+        }
+      ]
+    },
+    {
+      "id": "arena.yeni.royale-iptal-01",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "battle royale (server)",
+      "ad": "a royale with fewer than two seats is cancelled and every seat refunded",
+      "niyet": "Başlangıçta < 2 gerçek koltuk: royale CANCELLED, her koltuğa batarya iadesi (SK_ARENA_REFUND), bot doldurmaz (§9 D6).",
+      "sahip": "S5-c",
+      "adimlar": []
+    },
+    {
+      "id": "arena.yeni.offline-409-01",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "OFFLINE",
+      "ad": "a match does not start without a live price",
+      "niyet": "market:price yaşı eşiği aşınca start → 409 MARKET_OFFLINE; sessiz sabit fiyat yok (§4.5, D5).",
+      "sahip": "S5-c",
+      "adimlar": []
+    }
+  ]
+}

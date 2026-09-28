@@ -1,0 +1,1460 @@
+{
+  "surum": 1,
+  "dosya": "lfk.json",
+  "sema": "sema.json",
+  "aciklama": "LASER / Laser Focus Again kuralları. sk-prototype/tests/m7.test.ts (13) birebir + 3 yeni LASER replay iskeleti (S5-a).",
+  "sayim": {
+    "m7": 13,
+    "yeni": 3,
+    "toplam": 16
+  },
+  "vektorler": [
+    {
+      "id": "lfk.m7.01",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:36-41",
+      "grup": "reflex game",
+      "ad": "burns targets shorter and lights more at once as the run goes on",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "targetLifeMs",
+              "args": [
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "REFLEX.lifeStartMs"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:37"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "targetLifeMs",
+              "args": [
+                {
+                  "$sabit": "REFLEX.runMs"
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "REFLEX.lifeEndMs"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:38"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "targetLifeMs",
+              "args": [
+                0,
+                10
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$islem": "*",
+              "a": {
+                "$sabit": "REFLEX.lifeStartMs"
+              },
+              "b": 1.1
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:39"
+        },
+        {
+          "iddia": {
+            "gercek": [
+              {
+                "$cagir": "maxTargetsAt",
+                "args": [
+                  0
+                ]
+              },
+              {
+                "$cagir": "maxTargetsAt",
+                "args": [
+                  20000
+                ]
+              },
+              {
+                "$cagir": "maxTargetsAt",
+                "args": [
+                  40000
+                ]
+              }
+            ],
+            "esle": "toEqual",
+            "beklenen": [
+              1,
+              2,
+              3
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:40"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.02",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:43-49",
+      "grup": "reflex game",
+      "ad": "stretches the combo window with every hit in a row, up to a cap",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "comboWindowMs",
+              "args": [
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "REFLEX.windowStartMs"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:44"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "comboWindowMs",
+              "args": [
+                10
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$islem": "+",
+              "a": {
+                "$sabit": "REFLEX.windowStartMs"
+              },
+              "b": 400
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:45"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "comboWindowMs",
+              "args": [
+                1000
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "REFLEX.windowMaxMs"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:46"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "comboMultiplier",
+              "args": [
+                40
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 5
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:47"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "comboMultiplier",
+              "args": [
+                90
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 5
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:48"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.03",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:51-55",
+      "grup": "reflex game",
+      "ad": "scores faster hits and bigger combos higher",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "hitPoints",
+              "args": [
+                0,
+                0,
+                1000
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 150
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:52"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "hitPoints",
+              "args": [
+                0,
+                1000,
+                1000
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 100
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:53"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "hitPoints",
+              "args": [
+                10,
+                500,
+                1000
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 250
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:54"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.04",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:57-63",
+      "grup": "reflex game",
+      "ad": "never lights a key that is already lit",
+      "adimlar": [
+        {
+          "ad": "s",
+          "ifade": {
+            "$cagir": "seedHash",
+            "args": [
+              "m7"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:58"
+        },
+        {
+          "her": {
+            "ad": "i",
+            "bas": 0,
+            "son": 50
+          },
+          "govde": [
+            {
+              "ad": "a",
+              "ifade": {
+                "$cagir": "targetCode",
+                "args": [
+                  {
+                    "$d": "s"
+                  },
+                  {
+                    "$d": "i"
+                  },
+                  []
+                ]
+              },
+              "kaynak": "sk-prototype/tests/m7.test.ts:60"
+            },
+            {
+              "iddia": {
+                "gercek": {
+                  "$cagir": "targetCode",
+                  "args": [
+                    {
+                      "$d": "s"
+                    },
+                    {
+                      "$d": "i"
+                    },
+                    [
+                      {
+                        "$d": "a"
+                      }
+                    ]
+                  ]
+                },
+                "esle": "toBe",
+                "beklenen": {
+                  "$d": "a"
+                },
+                "degil": true
+              },
+              "kaynak": "sk-prototype/tests/m7.test.ts:61"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m7.test.ts:59"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.05",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:67-75",
+      "grup": "drops",
+      "ad": "rise with the combo and shift toward rarer items",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "dropChance",
+              "args": [
+                10
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": 0.2
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:68"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "dropChance",
+              "args": [
+                40
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$cagir": "dropChance",
+              "args": [
+                10
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:69"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "dropChance",
+              "args": [
+                200,
+                100
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0.75
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:70"
+        },
+        {
+          "her": {
+            "ad": "w",
+            "ustunde": [
+              {
+                "$cagir": "rarityWeights",
+                "args": [
+                  0
+                ]
+              },
+              {
+                "$cagir": "rarityWeights",
+                "args": [
+                  40
+                ]
+              }
+            ]
+          },
+          "govde": [
+            {
+              "iddia": {
+                "gercek": {
+                  "$cagir": "@topla",
+                  "args": [
+                    {
+                      "$d": "w"
+                    }
+                  ]
+                },
+                "esle": "toBe",
+                "beklenen": 10000
+              },
+              "kaynak": "sk-prototype/tests/m7.test.ts:71"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m7.test.ts:71"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "rarityWeights",
+                "args": [
+                  40
+                ]
+              },
+              "yol": [
+                3
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$al": {
+                "$cagir": "rarityWeights",
+                "args": [
+                  0
+                ]
+              },
+              "yol": [
+                3
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:72"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "pickRarity",
+              "args": [
+                0,
+                0.99
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "relic"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:73"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "pickRarity",
+              "args": [
+                0,
+                0.1
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "common"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:74"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.06",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:77-86",
+      "grup": "drops",
+      "ad": "give the same drop for the same roll and honor the presenter’s relic",
+      "adimlar": [
+        {
+          "ad": "args",
+          "ifade": {
+            "seed": "s",
+            "runId": "r1",
+            "index": 3,
+            "combo": 30,
+            "bonusPct": 0
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:78"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "rollDrop",
+              "args": [
+                {
+                  "$d": "args"
+                }
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "$cagir": "rollDrop",
+              "args": [
+                {
+                  "$d": "args"
+                }
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:79"
+        },
+        {
+          "ad": "forced",
+          "ifade": {
+            "$cagir": "rollDrop",
+            "args": [
+              {
+                "$birlestir": [
+                  {
+                    "$d": "args"
+                  },
+                  {
+                    "force": "relic"
+                  }
+                ]
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:80"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "forced"
+              },
+              "yol": [
+                "kind"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "item"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:81"
+        },
+        {
+          "eger": {
+            "$islem": "===",
+            "a": {
+              "$al": {
+                "$d": "forced"
+              },
+              "yol": [
+                "kind"
+              ]
+            },
+            "b": "item"
+          },
+          "govde": [
+            {
+              "iddia": {
+                "gercek": {
+                  "$al": {
+                    "$d": "forced"
+                  },
+                  "yol": [
+                    "rarity"
+                  ]
+                },
+                "esle": "toBe",
+                "beklenen": "relic"
+              },
+              "kaynak": "sk-prototype/tests/m7.test.ts:82"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m7.test.ts:82"
+        },
+        {
+          "ad": "dropped",
+          "ifade": {
+            "$cagir": "@uzunluk",
+            "args": [
+              {
+                "$filtre": {
+                  "dizi": {
+                    "$dizi": {
+                      "ad": "i",
+                      "bas": 0,
+                      "son": 2000,
+                      "ifade": {
+                        "$cagir": "rollDrop",
+                        "args": [
+                          {
+                            "$birlestir": [
+                              {
+                                "$d": "args"
+                              },
+                              {
+                                "index": {
+                                  "$d": "i"
+                                }
+                              }
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  },
+                  "ad": "x",
+                  "kosul": {
+                    "$islem": "!==",
+                    "a": {
+                      "$al": {
+                        "$d": "x"
+                      },
+                      "yol": [
+                        "kind"
+                      ]
+                    },
+                    "b": "none"
+                  }
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:83-84"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$islem": "/",
+              "a": {
+                "$d": "dropped"
+              },
+              "b": 2000
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$cagir": "dropChance",
+              "args": [
+                30
+              ]
+            },
+            "basamak": 1
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:85"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.07",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:90-95",
+      "grup": "LFA items",
+      "ad": "scale with rarity and + level",
+      "adimlar": [
+        {
+          "ad": "item_taban",
+          "ifade": {
+            "baseId": "lens",
+            "rarity": "common",
+            "plus": 0,
+            "roll": 0.5,
+            "affix": "gold",
+            "affixRoll": 0.5
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:33"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "passiveValue",
+              "args": [
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {}
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 6
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:91"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "passiveValue",
+              "args": [
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {
+                      "rarity": "relic"
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 12
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:92"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "passiveValue",
+              "args": [
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {
+                      "plus": 10
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 8.4
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:93"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "affixValue",
+              "args": [
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {
+                      "affix": "window",
+                      "affixRoll": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 80
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:94"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.08",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:97-104",
+      "grup": "LFA items",
+      "ad": "get harder and dearer to + as they climb, and reforge into any secondary power",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "plusChanceBps",
+              "args": [
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 9000
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:98"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "plusChanceBps",
+              "args": [
+                9
+              ]
+            },
+            "esle": "toBeLessThan",
+            "beklenen": {
+              "$cagir": "plusChanceBps",
+              "args": [
+                3
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:99"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "plusChanceBps",
+              "args": [
+                10
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:100"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "plusCostGold",
+              "args": [
+                4
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$cagir": "plusCostGold",
+              "args": [
+                1
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:101"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "reforgeAffix",
+              "args": [
+                0,
+                9999
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "affix": "gold",
+              "affixRoll": 1
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:102"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "reforgeAffix",
+                "args": [
+                  9999,
+                  0
+                ]
+              },
+              "yol": [
+                "affix"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "window"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:103"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.09",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:106-112",
+      "grup": "LFA items",
+      "ad": "add up in a loadout",
+      "adimlar": [
+        {
+          "ad": "item_taban",
+          "ifade": {
+            "baseId": "lens",
+            "rarity": "common",
+            "plus": 0,
+            "roll": 0.5,
+            "affix": "gold",
+            "affixRoll": 0.5
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:33"
+        },
+        {
+          "ad": "e",
+          "ifade": {
+            "$cagir": "loadoutEffects",
+            "args": [
+              [
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {}
+                  ]
+                },
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {
+                      "baseId": "diode",
+                      "affix": "window",
+                      "affixRoll": 0
+                    }
+                  ]
+                },
+                {
+                  "$birlestir": [
+                    {
+                      "$d": "item_taban"
+                    },
+                    {
+                      "baseId": "scope",
+                      "roll": 1
+                    }
+                  ]
+                }
+              ]
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:107"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "lifePct"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 6
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:108"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "windowMs"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 120
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:109"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "keepLossPct"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:110"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "goldPct"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 20
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:111"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.10",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:116-121",
+      "grup": "grades and the focus session",
+      "ad": "grades combo quality",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "gradeOf",
+              "args": [
+                {
+                  "$cagir": "reflexQuality",
+                  "args": [
+                    {
+                      "maxCombo": 40,
+                      "hits": 50,
+                      "misses": 0,
+                      "wrong": 0,
+                      "avgReactionRatio": 0.1
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "S"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:117"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "gradeOf",
+              "args": [
+                {
+                  "$cagir": "reflexQuality",
+                  "args": [
+                    {
+                      "maxCombo": 5,
+                      "hits": 10,
+                      "misses": 10,
+                      "wrong": 5,
+                      "avgReactionRatio": 0.8
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "C"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:118"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "runGold",
+              "args": [
+                "S",
+                10
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 22
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:119"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "gradeOf",
+              "args": [
+                {
+                  "$cagir": "focusQuality",
+                  "args": [
+                    {
+                      "maxCombo": 6,
+                      "wins": 8,
+                      "trades": 10,
+                      "pnlPct": 2
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "S"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:120"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.11",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:123-130",
+      "grup": "grades and the focus session",
+      "ad": "grows the focus combo on profit and keeps it on a loss the scope covers",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "focusClose",
+              "args": [
+                {
+                  "combo": 2,
+                  "pnlNet": 5,
+                  "balanceBefore": 1000,
+                  "keepLossPct": 0,
+                  "lockOn": false,
+                  "pointsPct": 0
+                }
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "win": true,
+              "broke": false,
+              "comboAfter": 3,
+              "points": 325
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:124"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "focusClose",
+                "args": [
+                  {
+                    "combo": 2,
+                    "pnlNet": 5,
+                    "balanceBefore": 1000,
+                    "keepLossPct": 0,
+                    "lockOn": true,
+                    "pointsPct": 0
+                  }
+                ]
+              },
+              "yol": [
+                "comboAfter"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 4
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:125"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "focusClose",
+              "args": [
+                {
+                  "combo": 4,
+                  "pnlNet": -5,
+                  "balanceBefore": 1000,
+                  "keepLossPct": 1,
+                  "lockOn": false,
+                  "pointsPct": 0
+                }
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "win": false,
+              "broke": false,
+              "comboAfter": 4,
+              "points": 0
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:126"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "focusClose",
+                "args": [
+                  {
+                    "combo": 4,
+                    "pnlNet": -50,
+                    "balanceBefore": 1000,
+                    "keepLossPct": 1,
+                    "lockOn": false,
+                    "pointsPct": 0
+                  }
+                ]
+              },
+              "yol": [
+                "broke"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:127"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "focusEndPoints",
+              "args": [
+                1.5,
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1500
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:128"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "focusEndPoints",
+              "args": [
+                -3,
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:129"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.12",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:134-156",
+      "grup": "LFA board and cutoff",
+      "ad": "ranks today’s best score and pays H2O and gold, never KEYS",
+      "adimlar": [
+        {
+          "ad": "dayStart",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T00:00:00Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:135"
+        },
+        {
+          "ad": "board",
+          "ifade": {
+            "$cagir": "lfaBoard",
+            "args": [
+              {
+                "seed": "s",
+                "dayKey": "2026-09-15",
+                "dayStart": {
+                  "$d": "dayStart"
+                },
+                "now": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "dayStart"
+                  },
+                  "b": {
+                    "$islem": "*",
+                    "a": 12,
+                    "b": 3600000
+                  }
+                },
+                "you": {
+                  "handle": "@me",
+                  "tier": "standard",
+                  "plus": 0,
+                  "score": 99000,
+                  "runs": 1
+                },
+                "top": 3
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:136"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "board"
+              },
+              "yol": [
+                "you",
+                "rank"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:137"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "board"
+              },
+              "yol": [
+                "rows"
+              ]
+            },
+            "esle": "toHaveLength",
+            "beklenen": 3
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:138"
+        },
+        {
+          "ad": "record",
+          "ifade": {
+            "$cagir": "buildCutoffRecord",
+            "args": [
+              {
+                "id": "c",
+                "cutoffAt": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "dayStart"
+                  },
+                  "b": 86400000
+                },
+                "windowStart": {
+                  "$d": "dayStart"
+                },
+                "scheduled": true,
+                "craft": null,
+                "play": {
+                  "rank": null,
+                  "value": null
+                },
+                "lfa": {
+                  "rank": 2
+                },
+                "weekly": null,
+                "monthly": null,
+                "firstKeysPaid": true,
+                "solUsd": 150,
+                "craftTrades": 0
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:139-152"
+        },
+        {
+          "ad": "line",
+          "ifade": {
+            "$bul": {
+              "dizi": {
+                "$al": {
+                  "$d": "record"
+                },
+                "yol": [
+                  "lines"
+                ]
+              },
+              "ad": "l",
+              "kosul": {
+                "$islem": "===",
+                "a": {
+                  "$al": {
+                    "$d": "l"
+                  },
+                  "yol": [
+                    "lane"
+                  ]
+                },
+                "b": "lfa"
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:153"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "line"
+              },
+              "yol": [
+                "key"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:154"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "line"
+              },
+              "yol": [
+                "h2o"
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": 30
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:155"
+        }
+      ]
+    },
+    {
+      "id": "lfk.m7.13",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m7.test.ts:158-160",
+      "grup": "LFA board and cutoff",
+      "ad": "shows the LFA step in the first 30 minutes",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$bul": {
+                  "dizi": {
+                    "$cagir": "visiblePath",
+                    "args": []
+                  },
+                  "ad": "s",
+                  "kosul": {
+                    "$islem": "===",
+                    "a": {
+                      "$al": {
+                        "$d": "s"
+                      },
+                      "yol": [
+                        "id"
+                      ]
+                    },
+                    "b": "lfa"
+                  }
+                }
+              },
+              "yol": [
+                "route"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "/lfa"
+          },
+          "kaynak": "sk-prototype/tests/m7.test.ts:159"
+        }
+      ]
+    },
+    {
+      "id": "lfk.yeni.laser-replay-01",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "LASER replay",
+      "ad": "a clean hit ledger replays to the same score",
+      "niyet": "Doğru vuruş defteri sunucu replay'inde aynı skoru verir (✓).",
+      "sahip": "S5-a",
+      "adimlar": []
+    },
+    {
+      "id": "lfk.yeni.laser-replay-02",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "LASER replay",
+      "ad": "a hit on a target that already faded voids the run",
+      "niyet": "Sönmüş hedefe vuruş: replay VOID (✗).",
+      "sahip": "S5-a",
+      "adimlar": []
+    },
+    {
+      "id": "lfk.yeni.laser-replay-03",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "LASER replay",
+      "ad": "a ledger that runs past the clock voids the run",
+      "niyet": "Zaman taşması (45 s sonrası vuruş): replay VOID (✗).",
+      "sahip": "S5-a",
+      "adimlar": []
+    }
+  ]
+}

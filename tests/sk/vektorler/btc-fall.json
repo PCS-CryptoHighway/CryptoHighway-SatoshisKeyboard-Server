@@ -1,0 +1,52 @@
+{
+  "surum": 1,
+  "dosya": "btc-fall.json",
+  "sema": "sema.json",
+  "aciklama": "BTC Fall v2 korunum denetimi. Prototipte BTC Fall yok (kaynak Unity); 4 yeni iskelet (S5-d).",
+  "sayim": {
+    "yeni": 4,
+    "toplam": 4
+  },
+  "vektorler": [
+    {
+      "id": "btc-fall.yeni.korunum-01",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "BTC Fall conservation",
+      "ad": "a clean event ledger passes the consistency check",
+      "niyet": "Temiz olay defteri (düşüş/birleşme/güç) tutarlılık denetiminden geçer (✓).",
+      "sahip": "S5-d",
+      "adimlar": []
+    },
+    {
+      "id": "btc-fall.yeni.korunum-02",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "BTC Fall conservation",
+      "ad": "more merges than the drops allow are rejected",
+      "niyet": "Düşen kutulardan fazla birleşme iddia eden defter reddedilir (✗).",
+      "sahip": "S5-d",
+      "adimlar": []
+    },
+    {
+      "id": "btc-fall.yeni.korunum-03",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "BTC Fall conservation",
+      "ad": "a tier outside its spawn range is rejected",
+      "niyet": "Kademe/ağırlık tablosunun dışında doğan kutu: aralık ihlali (✗).",
+      "sahip": "S5-d",
+      "adimlar": []
+    },
+    {
+      "id": "btc-fall.yeni.korunum-04",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "BTC Fall conservation",
+      "ad": "using more powers than stocked is rejected",
+      "niyet": "Stoktan fazla güç kullanımı reddedilir (✗).",
+      "sahip": "S5-d",
+      "adimlar": []
+    }
+  ]
+}
