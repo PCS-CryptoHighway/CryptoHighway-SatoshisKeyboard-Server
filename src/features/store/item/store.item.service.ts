@@ -23,6 +23,7 @@ import { emitPurchaseCompleted } from './store.item.event';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { hydrateRows } from '../../../core/i18n/content-hydrate';
+import { paraBirimiMi } from '../../sk-cekirdek/para.rules';
 
 export const createStoreItem = async (command: unknown) => {
   try {
@@ -34,8 +35,10 @@ export const createStoreItem = async (command: unknown) => {
     if (userItem.userId !== data.sellerId) throw new HttpError(403, 'Permission denied');
     
     // Apple Compliance & Logic: GOLD cannot be sold for GOLD.
-    if (userItem.item?.itemCode === 'GOLD') {
-      throw new HttpError(400, 'GOLD cannot be listed on the market');
+    // M2 · S2-e: H2O da para birimidir ve aynı kapıdan geçer — kit H2O'su
+    // `EARNED` doğar, aşağıdaki köken kapısı onu görmezdi (`para.rules`).
+    if (paraBirimiMi(userItem.item?.itemCode)) {
+      throw new HttpError(400, 'Currency cannot be listed on the market', undefined, 'CURRENCY_NOT_LISTABLE');
     }
 
     // 🔴 GEREK-1353 — NAKİT RAYI ↔ GOLD RAYI AYRIMI (2026-08-25).
