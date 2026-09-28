@@ -59,15 +59,19 @@ describe('S-A1 · npm run openapi', () => {
       0,
     );
     const blok = kaynaktakiBlokSayisi();
-    expect(blok).toBeGreaterThanOrEqual(247); // 2026-09-28 `sk` @ 13a91769 ölçümü; blok eklenir, eksilmez
+    expect(blok).toBeGreaterThanOrEqual(252); // 2026-09-28: `sk` @ 13a91769 247 + market 4 + config/flags 1; blok eklenir, eksilmez
     expect(stdout).toContain(`${blok} @openapi blok`);
     expect(stdout).toContain(`${specOperasyon} operasyon`);
   });
 
-  it('O3 Android’in ilk gün tükettiği açık uçlar spec’te', () => {
+  it('O3 Android’in ilk gün tükettiği uçlar spec’te (SK · app-info · flags · market)', () => {
     expect(spec.paths['/sk/time']?.get).toBeDefined();
     expect(spec.paths['/sk/bootstrap']?.get).toBeDefined();
     expect(spec.paths['/app-info/{platform}']?.get).toBeDefined();
+    expect(spec.paths['/config/flags']?.get).toBeDefined();
+    for (const yol of ['/market/prices', '/market/chart', '/market/tickers', '/market/coins/{symbol}']) {
+      expect(spec.paths[yol]?.get).toBeDefined();
+    }
   });
 
   it('O4 üretilen tools/openapi/openapi.json git’e girmez', () => {

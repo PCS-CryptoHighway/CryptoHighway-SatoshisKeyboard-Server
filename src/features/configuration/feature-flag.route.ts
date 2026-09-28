@@ -21,6 +21,37 @@ const upsertFlagSchema = z.object({
   description: z.string().max(500).optional(),
 });
 
+/**
+ * @openapi
+ * /config/flags:
+ *   get:
+ *     summary: Oturumdaki kullanıcının değerlendirilmiş bayrak seti
+ *     description: >
+ *       Her bayrak kullanıcı başına değerlendirilir (`enabled` + `rolloutPercent`
+ *       ya da `payload.allowUserIds`). Kapalı bayrakta `payload` gönderilmez.
+ *     tags: [Config]
+ *     security:
+ *       - bearerAuth: []
+ *     responses:
+ *       200:
+ *         description: Bayrak anahtarı → durum
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   additionalProperties:
+ *                     type: object
+ *                     required: [enabled]
+ *                     properties:
+ *                       enabled: { type: boolean }
+ *                       payload: {}
+ *                   example: { SK_ENABLED: { enabled: false } }
+ *       401:
+ *         description: Kimlik yok
+ */
 router.get('/flags', async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     const userId = req.user?.uid;
