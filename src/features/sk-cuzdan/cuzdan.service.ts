@@ -226,12 +226,23 @@ function kalemler(json: Prisma.JsonValue | null): Array<{ itemCode: string; quan
     .map((x) => ({ itemCode: x.itemCode, quantity: Number(x.quantity) }));
 }
 
-/** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
-async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
-  const [core, gold, h2oCenti, klavye, cuzdan, etkinlik] = await Promise.all([
+/**
+ * §4.5 `balances` — TEK kaynak: cüzdan gövdesi ve paket cevapları (S2-c)
+ * aynı biçimi buradan okur (100 P1X = 1 $ ⇒ P1X = cent; H2O centi).
+ */
+export async function skBakiyeleri(uid: string): Promise<CuzdanGovdesi['balances']> {
+  const [core, gold, h2oCenti] = await Promise.all([
     prisma.memoryCore.findUnique({ where: { userId: uid }, select: { p1xBalance: true } }),
     esyaMiktari(uid, 'GOLD'),
     esyaMiktari(uid, 'H2O'),
+  ]);
+  return { usdCents: core ? Math.round(Number(core.p1xBalance)) : 0, gold, h2oCenti };
+}
+
+/** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
+async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
+  const [balances, klavye, cuzdan, etkinlik] = await Promise.all([
+    skBakiyeleri(uid),
     prisma.skKeyboard.findFirst({ where: { userId: uid, equipped: true } }),
     prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
     prisma.economyMutation.findMany({
@@ -244,7 +255,7 @@ async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
   ]);
   return {
     ...taban,
-    balances: { usdCents: core ? Math.round(Number(core.p1xBalance)) : 0, gold, h2oCenti },
+    balances,
     keyboard: { equipped: klavye ? klavyeDTO(klavye) : null },
     starterKit: { grantedAt: cuzdan?.kitGrantedAt?.toISOString() ?? null },
     activity: etkinlik.map((m) => ({

@@ -5,6 +5,10 @@
  * `v1.0-prototype-frozen`). Matematik ve sayılar DEĞİŞTİRİLMEDİ; değişen
  * yalnız ithal yolları.
  *
+ * ⚠ OYUNCU METNİ (M2 · S2-c, 2026-09-28): mekaniğin adı **Quantum Reforge**
+ *   (T18 mühürlü, M2 §9 D1) — prototipin "Forge materials" cümlesi bu ada
+ *   çekildi. Sayılar ve kimlikler aynen.
+ *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ
  * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
  */
@@ -29,7 +33,7 @@ export const PACKS: readonly PackDef[] = [
   {
     id: 'scroll',
     name: 'Scroll Pack',
-    blurb: 'Forge materials: Copy Scrolls and Boost Scrolls.',
+    blurb: 'Quantum Reforge materials: Copy Scrolls and Boost Scrolls.',
     price: { gold: 120, h2o: 30, keys: 1.5 },
     chainFee: { gold: 1, h2o: 0.2, keys: 0.01 },
     odds: [

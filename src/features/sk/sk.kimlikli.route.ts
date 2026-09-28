@@ -52,6 +52,13 @@ import {
   forgeVurusHandler,
   forgeVurusSchema,
 } from '../sk-forge/forge.controller';
+import {
+  acilisDefteriHandler,
+  paketAcHandler,
+  paketAcSchema,
+  paketGeriSatHandler,
+  paketListesiHandler,
+} from '../sk-paket/paket.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
@@ -419,5 +426,81 @@ router.post('/forge/client-seed', validator(forgeIstemciTohumuSchema), forgeIste
  */
 router.get('/forge/kit', forgeKitHandler);
 // ═══ /M2 · S2-b ═══
+
+// ── M2 · S2-c PAKET (`sk-paket`, bayrak `SK_PACKS_ENABLED`, kapalı doğar) ─────
+// Kendi bloğu: S2-b/S2-d mount satırları ayrı bloklarda (birleşimde ikisi de kalır).
+export const SK_PAKET_BAYRAGI = 'SK_PACKS_ENABLED';
+router.use('/packs', skModulKapisi(SK_PAKET_BAYRAGI));
+
+/**
+ * @openapi
+ * /sk/packs:
+ *   get:
+ *     summary: Açık oranlı SK paketleri (Scroll · Cosmetic) — oranlar yalnız buradan
+ *     description: >
+ *       Çıplak dizi. `price`/`chainFee`/`buyback` `{gold, h2o}` (gold tam, H2O centi);
+ *       `odds` `[{id, label, weightBps, rarity}]`, toplam 10 000 bps. KEYS yok (M3).
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: Paket listesi }
+ *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_PACKS_ENABLED kapalı }
+ */
+router.get('/packs', paketListesiHandler);
+
+/**
+ * @openapi
+ * /sk/packs/open:
+ *   post:
+ *     summary: Bir paket aç (openingId ile idempotent; ücret = fiyat + zincir ücreti)
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [openingId, packId, currency]
+ *             properties:
+ *               openingId: { type: string, description: "İstemci üretir, 8–64 [A-Za-z0-9_-]" }
+ *               packId: { type: string, enum: [scroll, cosmetic] }
+ *               currency: { type: string, enum: [gold, h2o] }
+ *     responses:
+ *       201: { description: "{opening, balances} — açıldı" }
+ *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }
+ *       400: { description: Gövde geçersiz }
+ *       404: { description: Bayrak kapalı }
+ *       409: { description: INSUFFICIENT_GOLD · INSUFFICIENT_H2O · ACCOUNT_REQUIRED }
+ */
+router.post('/packs/open', validator(paketAcSchema), paketAcHandler);
+
+/**
+ * @openapi
+ * /sk/packs/openings:
+ *   get:
+ *     summary: Açılış defteri (yeniden eskiye, keyset; cursor = son görülen id)
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: query, name: cursor, schema: { type: string } }
+ *     responses:
+ *       200: { description: Çıplak dizi, 20'lik sayfa }
+ *       400: { description: INVALID_CURSOR }
+ *       404: { description: Bayrak kapalı }
+ */
+router.get('/packs/openings', acilisDefteriHandler);
+
+/**
+ * @openapi
+ * /sk/packs/{openingId}/sell-back:
+ *   post:
+ *     summary: "%85 geri alım — yalnız son açılış, buybackUntil içinde, bir kez"
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: openingId, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: "{refund, currency, balances}" }
+ *       404: { description: OPENING_NOT_FOUND ya da bayrak kapalı }
+ *       409: { description: BUYBACK_CLOSED }
+ */
+router.post('/packs/:openingId/sell-back', paketGeriSatHandler);
 
 export default router;
