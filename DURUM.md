@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-09-29 · Memory Core sıralaması: havuzsuz çekirdek imleçte düşmüyor (dal `sk-lb-imlec`, worktree `../Server-lb`, taban yerel `sk-tz-tarama` @ `7c47e0cd` — `origin/sk-tz-tarama` henüz yok, push kapıda; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
+- **Kusur** (TZ süpürmesinin "ayrı kusur" satırı, aşağıda): `getUsdMemoryCoreLeaderboard` `COALESCE(pb.total_p1x_balance, 0)` ile sıralıyor, imleç ise COALESCE'siz karşılaştırıyordu → `MemoryCorePoolBalance` satırı olmayan çekirdek 2. sayfadan itibaren gelmiyordu.
+- **Düzeltme:** tek `scoreExpr` (`COALESCE(pb.total_p1x_balance, 0)::numeric`) SELECT · ORDER BY · imleç koşulunda birebir aynı. TZ düzeltmesi (`AT TIME ZONE 'UTC'`) korunur.
+- **Kanıt:** YENİ `tests/leaderboard/memory-core-imlec-havuzsuz.test.ts` — 8 çekirdek (2 pozitif havuz, 2 havuz=0, 4 havuzsuz; 0 puanlıların `createdAt`i iç içe), `limit: 2` ile ≥ 3 sayfa, her çekirdek bir kez ve beklenen sırada. Düzeltmesiz **kırmızı** (2 sayfa, 8'den 4 çekirdek) → düzeltmeyle **yeşil**. `tests/leaderboard` + `tests/core/saat-dilimi-ham-sql.test.ts`: 11 süit / 131 test yeşil. Kendi DB'si `cryptohighway_sk_lb_test`. `tsc` src 0 · tests 0. `node_modules` = `Server-tz` APFS klonu + `prisma generate`.
+- **Push:** `sk-tz-tarama` ile aynı kapıyı (`inis_maliyeti_kapisi.py`) bekler; `sk-tz-tarama` önce, bu dal üstüne.
+
 ## 2026-09-29 · Ham SQL saat dilimi taraması (dal `sk-tz-tarama`, worktree `../Server-tz`, taban `origin/sk` @ `50ed00f1`; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
 Tetik: M3 S4-D (`sk-m3-akis`) dilimsiz `timestamp(3)` sütunu JS `Date` ile ham SQL'de karşılaştırılınca OTURUM dilimiyle (Europe/Istanbul) 3 sa kaydığını buldu. Aynı sınıf bütün repoda tarandı (`$queryRaw`/`$executeRaw`/`Prisma.sql`/`*Unsafe` + `NOW()`/`date_trunc`/`::date`/`CURRENT_*`/`AT TIME ZONE`/`EXTRACT`/tarih karşılaştırması; `src` · `scripts` · `tools` · migrations).
 | Yer | Ne | Sınıf |

@@ -108,9 +108,8 @@ describe('ham SQL saat dilimi (oturum Europe/Istanbul)', () => {
 
   it('MemoryCore sıralaması: imleçle sayfalama her kaydı bir kez verir', async () => {
     // Eşit puan (0) → sıra `createdAt`e düşer; saat dilimi yolu tam burası.
-    // Havuz satırı ŞART: imleç koşulu `pb.total_p1x_balance`ı COALESCE'siz
-    // okur, havuzsuz çekirdek 2. sayfada NULL karşılaştırmasıyla düşer (ayrı
-    // kusur, raporlandı; bu test yalnız saat dilimini ölçer).
+    // Havuz satırı burada saat dilimini yalıtmak için; havuzsuz çekirdeğin
+    // imleçte düşmesi ayrı kusurdu → tests/leaderboard/memory-core-imlec-havuzsuz.test.ts.
     await prisma.memoryCore.deleteMany({});
     for (const userId of kullanicilar) {
       const mc = await prisma.memoryCore.create({ data: { userId } });
