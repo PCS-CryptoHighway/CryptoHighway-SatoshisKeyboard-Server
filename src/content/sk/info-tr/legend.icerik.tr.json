@@ -11,7 +11,7 @@
     "Primal Ancient Legendary, Satoshi’s Keyboard'a dönüşür. Koruyucunun kalkanı olmadığı bir günde ödeyen sonraki oyuncu onu alır, önceki koruyucu tamamen kaybeder.",
     "Koruyucu bile hedefi bitmiş saymaz."
    ],
-   "prototip": "Oyun içi koruyucular ve oyun içi bir talep; zincirde hiçbir şey yok.",
+   "prototip": "Koruyucu ve her devir oyun sunucusunda tutulur; zincirde hiçbir şey yok. KEYS ve Primal Ancient Legendary klavyeler oyuna girene dek taht boş kalır ve alınamaz; fiyatı ve kuralları yine görünür.",
    "dengeler": [
     "Kaybeden hem ödediği KEYS'i hem Primal Ancient Legendary'sini kaybeder ve baştan başlar."
    ]
@@ -25,7 +25,7 @@
     "KEYS fiyatı simgeseldir. Gerçek fiyat yakılan Primal Ancient Legendary'dir: her devir bir tane yok eder.",
     "Neden key: 21 milyon KEYS bütün arz olurdu; bu yüzden fiyat 21 milyon key, 0,21 KEYS."
    ],
-   "prototip": "Talep bu tarayıcıda koşar; boss dövüşü sinematiktir, kararı ödeme verir.",
+   "prototip": "Talep oyun sunucusunda tek adımda koşar: Primal Ancient Legendary yanar, 0,21 KEYS ödenir ve eski koruyucunun satırı kapanır. KEYS ve Primal Ancient Legendary klavyeler oyuna girene dek kapalıdır.",
    "dengeler": [
     "Her devir bir Primal Ancient Legendary yok eder."
    ]
@@ -40,7 +40,7 @@
     "Piyasadan alınan KEYS kalkanı ödeyemez: zincirde satıcı alıcıyı seçemez ve cüzdandan ödemek, paranın onu sonsuza dek tutmasına izin verirdi.",
     "Kalkan KEYS'i satıştaki stoğa gider."
    ],
-   "prototip": "Kesimdeki herhangi bir KEYS ödülü onu öder, ilk ödülün hesap kirasından sonra; 1 KEYS'in altındaki ödül bütün alınır (oyun içi varsayım). Yeni koruyucu kalkansız başlar. Oyun içi koruyucu, sunum paneli kalkan vermedikçe savunmasızdır."
+   "prototip": "Kesimde, koruyucunun Ranked ödülü gönderilmeden önce: 1 KEYS, ödül daha küçükse ödülün hepsi. Sonraki kesime dek korur; bir kesim onu yalnız bir kez alır. Yeni koruyucu kalkansız başlar, cüzdan onu satın alamaz. Tasarım, henüz oyunda değil: Ranked KEYS ödülü; bu yüzden bugün kalkan ödenmez."
   },
   "legend.keeper": {
    "baslik": "Koruyucu ne alır",
@@ -52,7 +52,7 @@
     "Oy ağırlığı.",
     "250x verir; bunun üstünde rekabet gücü veren yok."
    ],
-   "prototip": "Unvan ve kayıt bu sayfada ve devir sinematiğinde görünür."
+   "prototip": "Koruyucu numarası ve kalıcı kayıt oyun sunucusundan gelir; koruyucunun oy ağırlığı sayılır. Tasarım, henüz oyunda değil: görünüm, animasyon ve liderlik tablolarında, sohbette, takım listelerinde unvan."
   },
   "legend.record": {
    "baslik": "Her koruyucu, kayıtta",
@@ -62,7 +62,7 @@
     "Yeni koruyucu bir satır ekler; hiçbir satır silinmez.",
     "Numara koruyucunun kalıcı unvanıdır, “Koruyucu No. 7” gibi."
    ],
-   "prototip": "Sen gelmeden önceki oyun içi tarih, cüzdan bağladığın güne sabitli, artı katıldığın her devir."
+   "prototip": "Yalnız oyun sunucusundaki gerçek devirler, en yenisi önce; sen gelmeden önceye tarih uydurulmaz. İlk devre dek kayıt boştur."
   },
   "legend.vault": {
    "baslik": "Kasa kuralı",
@@ -84,7 +84,7 @@
     "Yakılan Primal Ancient Legendary'nin forge KEYS'i, artı 0,21 KEYS devir fiyatı.",
     "Yani koruyucu, o Primal Ancient Legendary'nin ağırlığının neredeyse aynısını taşır."
    ],
-   "prototip": "Oylama sayfasında ağırlığına eklenir."
+   "prototip": "Oyun sunucusunda koruyucunun oy ağırlığı, klavyelerinin forge KEYS'ine 0,21 KEYS devir bedelini ekler."
   }
  }
 }

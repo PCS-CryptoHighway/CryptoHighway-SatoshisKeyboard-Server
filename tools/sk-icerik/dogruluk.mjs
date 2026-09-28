@@ -30,6 +30,277 @@
  */
 
 export const DUZELTMELER = {
+  // ── M3 · S3-B efsane · konsey · oy · hall (2026-09-28) — modül KURULDU ─────────────
+  // Uçlar: /sk/legend · /sk/council · /sk/vote · /sk/hall. "IN THIS GAME" satırı bugünü
+  // söyler; kurulmamış parçalar "Design, not in the game yet:" ile başlar (KEYS, PAL, zincir).
+  // Test: tests/sk/efsane-bilgi-dogrulugu.test.ts.
+
+  'legend.page': {
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    alanlar: {
+      prototip: {
+        once: 'In-game keepers and an in-game claim; nothing is on chain.',
+        sonra: 'The keeper and every handoff live on the game server; nothing is on chain. Until KEYS and Primal Ancient Legendary keyboards are in the game, the throne stays empty and can’t be claimed, but its price and rules show.',
+      },
+    },
+  },
+
+  'legend.handoff': {
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    alanlar: {
+      prototip: {
+        once: 'The claim runs in this browser; the boss fight is a cinematic, the payment decides.',
+        sonra: 'The claim runs on the game server in one step: the Primal Ancient Legendary burns, 0.21 KEYS is paid and the old keeper’s line closes. It stays closed until KEYS and Primal Ancient Legendary keyboards are in the game.',
+      },
+    },
+  },
+
+  'legend.shield': {
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    alanlar: {
+      prototip: {
+        once: 'Any KEYS reward at a cutoff pays it, after the first reward’s account rent; a reward under 1 KEYS is taken whole (in-game assumption). A new keeper starts unshielded. The in-game keeper is vulnerable unless the presenter panel shields it.',
+        sonra: 'At the cutoff, before the keeper’s Ranked reward is sent: 1 KEYS, or the whole reward if it is smaller. It protects until the next cutoff, and one cutoff takes it only once. A new keeper starts unshielded, and a wallet can’t buy it. Design, not in the game yet: the Ranked KEYS reward, so no shield is paid today.',
+      },
+    },
+  },
+
+  'legend.keeper': {
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    alanlar: {
+      prototip: {
+        once: 'The title and the record show on this page and in the handoff cinematic.',
+        sonra: 'The keeper number and the permanent record come from the game server, and the keeper’s vote weight counts. Design, not in the game yet: the look, the animation and the title on leaderboards, in chat and in team lists.',
+      },
+    },
+  },
+
+  'legend.record': {
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    alanlar: {
+      prototip: {
+        once: 'An in-game history before you arrived, fixed to the day you connected a wallet, plus every handoff you take part in.',
+        sonra: 'Only real handoffs on the game server, newest first; no history is invented before you arrived. Until the first handoff the record is empty.',
+      },
+    },
+  },
+
+  'legend.weight': {
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    alanlar: {
+      prototip: {
+        once: 'Added to your weight on the vote page.',
+        sonra: 'On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ forge KEYS.',
+      },
+    },
+  },
+
+  'council.page': {
+    kod: 'efsane.service.ts konseyiOku/koltugumuOku/konseyFotografi (gerçek PAL sahipleri × CH UserMissionProgress) · efsane.rules.ts liveStreak (son eylem < dün → 0) · councilSeats (eksik koltuk boş) · scheduler sk.council.snapshot \'5 0 * * *\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'In-game members and in-game streaks.',
+        sonra: 'Seats come from real Primal Ancient Legendary owners and their real Daily Streak on the game server. Until those keyboards are in the game, all 21 seats are empty and the condition shows.',
+      },
+    },
+  },
+
+  'council.seats': {
+    kod: 'efsane.service.ts konseyiOku/koltugumuOku/konseyFotografi (gerçek PAL sahipleri × CH UserMissionProgress) · efsane.rules.ts liveStreak (son eylem < dün → 0) · councilSeats (eksik koltuk boş) · scheduler sk.council.snapshot \'5 0 * * *\' · M3 S3-B',
+    alanlar: {
+      nasil: {
+        once: [
+          'Fixed at 21 seats.',
+          'Break your streak and you lose the seat immediately.',
+          'The seat passes to the Primal Ancient Legendary owner with the next longest streak, so the council is always full.',
+          'A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own.',
+        ],
+        sonra: [
+          'Fixed at 21 seats.',
+          'Break your streak and you lose the seat immediately.',
+          'The seat passes to the Primal Ancient Legendary owner with the next longest streak; a seat stays empty only when no owner is left to fill it.',
+          'A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own.',
+        ],
+      },
+      prototip: {
+        once: '47 seeded Primal Ancient Legendary owners whose streaks break on fixed in-game days; your seat uses your own Daily Streak.',
+        sonra: 'No seeded owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.',
+      },
+    },
+  },
+
+  'council.power': {
+    kod: 'efsane.service.ts konseyiOku/koltugumuOku/konseyFotografi (gerçek PAL sahipleri × CH UserMissionProgress) · efsane.rules.ts liveStreak (son eylem < dün → 0) · councilSeats (eksik koltuk boş) · scheduler sk.council.snapshot \'5 0 * * *\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'In-game consultations.',
+        sonra: 'Design, not in the game yet: consultations and on-chain approvals; the game server only shows who sits.',
+      },
+    },
+  },
+
+  'vote.page': {
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    alanlar: {
+      nasil: {
+        once: [
+          'Season theme and events: options by the council, applied on the company’s public word.',
+          'Cosmetic designs: options by the council, plus the designs of the two individual season champions; applied on the company’s public word.',
+          'Next module priority: options by the council, applied on the company’s public word.',
+          'Ranked’s weekly market set: every market that passes the bar is a candidate, and code applies the result automatically.',
+        ],
+        sonra: [
+          'Season theme and events: options by the council, applied on the company’s public word.',
+          'Cosmetic designs: options by the council, plus the designs of the two individual season champions; applied on the company’s public word.',
+          'Next module priority: options by the council, applied on the company’s public word.',
+          'Design, not in the game yet: Ranked’s weekly market set: every market that passes the bar is a candidate, and code applies the result automatically.',
+        ],
+      },
+      prototip: {
+        once: 'In-game proposals and in-game weights; votes run Monday to Monday, 00:00 UTC. The four markets with the most weight enter next week’s Ranked set (in-game count).',
+        sonra: 'Proposals come only from a list written by the owner’s decision, each naming its source; a week without one says so. Votes run Monday to Monday, 00:00 UTC, and results are real counts. Every result is advice for now: the company decides and says so publicly.',
+      },
+    },
+  },
+
+  'vote.weight': {
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'Your keyboards’ forge KEYS, failed strikes and Satoshi’s Keyboard’s 0.21 KEYS included, plus what you lock here. The Master doesn’t count (in-game assumption).',
+        sonra: 'Your keyboards’ forge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and forged keyboards, so no one has weight today.',
+      },
+    },
+  },
+
+  'vote.lock': {
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'The lock is in-game: KEYS leave your balance, come back when the vote ends, and no network fee is charged.',
+        sonra: 'The lock is on the game server: KEYS leave your balance, come back once when the vote ends on Monday 00:00 UTC, and no network fee is charged. Design, not in the game yet: KEYS, so nothing can be locked today.',
+      },
+    },
+  },
+
+  'vote.company': {
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'The company’s weight shows as 0.',
+        sonra: 'The company has no weight on the game server: only players’ keyboards and locks count.',
+      },
+    },
+  },
+
+  'vote.markets': {
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'In-game scores.',
+        sonra: 'Design, not in the game yet: scored candidates. A market proposal can only come from the owner’s written list, and its result is advice.',
+      },
+    },
+  },
+
+  'vote.results': {
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    alanlar: {
+      nasil: {
+        once: [
+          'Theme, cosmetic and module results are applied on the company’s public word.',
+          'The market set result is applied by code, automatically, for the next week.',
+          'KEYS locked for those votes came back when they ended.',
+        ],
+        sonra: [
+          'Theme, cosmetic and module results are applied on the company’s public word.',
+          'Design, not in the game yet: the market set result is applied by code, automatically, for the next week.',
+          'KEYS locked for those votes came back when they ended.',
+        ],
+      },
+      prototip: {
+        once: 'In-game results from in-game weights. The four markets with the most weight enter next week’s Ranked set (in-game count).',
+        sonra: 'Real results from real weights, frozen when the vote closes; if the top two tie, there is no winner. Results are advice: nothing is applied by code yet.',
+      },
+    },
+  },
+
+  'hall.page': {
+    kod: 'efsane.service.ts sezonDevri/hallOku (SEASON_DAYS = DEMO.seasons.lengthDays 60, ilk sezon ilk koşunun UTC gün başı, kaynak yoksa championsNote) · SkChampion SET NULL (kayıt silinmez) · scheduler sk.season.roll \'15 0 * * *\' · M3 S3-B',
+    alanlar: {
+      nasil: {
+        once: [
+          'Trade PnL average and account %: each season’s first place is written on chain.',
+          'The team champion doesn’t enter; the hall honors individual skill.',
+          'It gives no power or access, only recognition.',
+        ],
+        sonra: [
+          'Trade PnL average and account %: each season’s first place is written in the hall. Design, not in the game yet: the on-chain record.',
+          'The team champion doesn’t enter; the hall honors individual skill.',
+          'It gives no power or access, only recognition.',
+        ],
+      },
+      prototip: {
+        once: 'In-game seasons of 60 days.',
+        sonra: 'Seasons of 60 days on the game server; Season 1 starts on the first day the hall runs. Champions come only from the real ranked lanes; until those lanes run, a season closes without a champion and says why.',
+      },
+    },
+  },
+
+  'hall.season': {
+    kod: 'efsane.service.ts sezonDevri/hallOku (SEASON_DAYS = DEMO.seasons.lengthDays 60, ilk sezon ilk koşunun UTC gün başı, kaynak yoksa championsNote) · SkChampion SET NULL (kayıt silinmez) · scheduler sk.season.roll \'15 0 * * *\' · M3 S3-B',
+    alanlar: {
+      nasil: {
+        once: [
+          'A season lasts two or three months.',
+          'At its end: a large KEYS reward on top of the daily distribution, a special NFT and a permanent badge.',
+          'The season KEYS reward waits seven days for disputes; daily, weekly and monthly rewards are paid at the cutoff.',
+          'The winners of the two individual lanes enter the Hall of Champions.',
+        ],
+        sonra: [
+          'A season lasts two or three months.',
+          'Design, not in the game yet: at its end, a large KEYS reward on top of the daily distribution, a special NFT and a permanent badge.',
+          'The season KEYS reward waits seven days for disputes; daily, weekly and monthly rewards are paid at the cutoff.',
+          'The winners of the two individual lanes enter the Hall of Champions.',
+        ],
+      },
+      prototip: {
+        once: 'In-game seasons of 60 days, with Season 3 live. The season reward is an in-game 5,000 KEYS.',
+        sonra: 'Seasons of 60 days on the game server, starting with Season 1; the first places of the two individual lanes enter the hall.',
+      },
+    },
+  },
+
+  'hall.record': {
+    kod: 'efsane.service.ts sezonDevri/hallOku (SEASON_DAYS = DEMO.seasons.lengthDays 60, ilk sezon ilk koşunun UTC gün başı, kaynak yoksa championsNote) · SkChampion SET NULL (kayıt silinmez) · scheduler sk.season.roll \'15 0 * * *\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'An in-game disqualification in Season 1. The 17-of-21 approval is in-game; the design sets no threshold.',
+        sonra: 'Hall lines on the game server are never deleted; a champion’s line stays even if the account is deleted. Design, not in the game yet: disqualification notes and council approval.',
+      },
+    },
+  },
+
+  'hall.dispute': {
+    kod: 'efsane.service.ts sezonDevri/hallOku (SEASON_DAYS = DEMO.seasons.lengthDays 60, ilk sezon ilk koşunun UTC gün başı, kaynak yoksa championsNote) · SkChampion SET NULL (kayıt silinmez) · scheduler sk.season.roll \'15 0 * * *\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'In-game: a 5,000 KEYS season reward shows as waiting while Season 2’s window is open; nothing is paid out here.',
+        sonra: 'Design, not in the game yet: the season KEYS reward and its dispute window; nothing is paid or held today.',
+      },
+    },
+  },
+
+  'hall.design': {
+    kod: 'efsane.service.ts sezonDevri/hallOku (SEASON_DAYS = DEMO.seasons.lengthDays 60, ilk sezon ilk koşunun UTC gün başı, kaynak yoksa championsNote) · SkChampion SET NULL (kayıt silinmez) · scheduler sk.season.roll \'15 0 * * *\' · M3 S3-B',
+    alanlar: {
+      prototip: {
+        once: 'In-game designs in this week’s cosmetic vote.',
+        sonra: 'Design, not in the game yet: champions’ designs. A champion’s design can enter a cosmetic vote only through the owner’s written proposal list.',
+      },
+    },
+  },
+
   // ── ULAŞILAN SAYFALAR (plan §0.6 ⏸ M1-B4 · 1, 2026-09-28) ───────────────────────
   // sk-arcade birleşince (arcade uçları + h.34 paketi) bazı 09-26 cümleleri bayatladı —
   // o girdiler aşağıda yerinde güncellendi. Burada: bugün kurulu olan başlangıç paketi

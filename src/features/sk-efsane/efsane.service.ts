@@ -62,7 +62,7 @@ export const KOSUL = {
   noKeyboards: 'Primal Ancient Legendary keyboards are not in the game yet, so every seat is empty.',
   noProposal: 'No proposal this week.',
   advisory: 'The community votes; applying the result is the company’s call, and it says so publicly.',
-  shield: 'The shield is paid only from a Craft reward at the cutoff; KEYS from a wallet can’t buy it.',
+  shield: 'The shield is paid only from a Ranked reward at the cutoff; KEYS from a wallet can’t buy it.',
   season1: 'Season 1 has not started.',
   noChampions: 'Season in progress · no champions yet.',
   noLaneSource: 'The ranked lanes were not running this season, so no champion was written.',

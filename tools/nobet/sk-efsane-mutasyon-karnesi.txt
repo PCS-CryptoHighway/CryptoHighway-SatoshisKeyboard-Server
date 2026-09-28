@@ -1,0 +1,110 @@
+SK EFSANE · KONSEY · OY · HALL · MUTASYON KARNESİ (M3 · S3-B, 2026-09-28)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-efsane.test.ts → YEŞİL  (Tests:       10 passed, 10 total)
+E1 · KEYS yokken devir açık
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G2'): EVET
+      ✕ G2 · boş taht: bekçi yok, bedel ve kural görünür, devir NO_KEYS, kalkan satın alınamaz (14 ms)
+      ● S3-B efsane · konsey · oy · hall › G2 · boş taht: bekçi yok, bedel ve kural görünür, devir NO_KEYS, kalkan satın alınamaz
+E2 · ödülsüz kesimde kalkan
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('G4'): EVET
+      ✕ G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek (44 ms)
+      ✕ G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy (70 ms)
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (55 ms)
+      ● S3-B efsane · konsey · oy · hall › G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek
+E3 · aynı kesim iki kez keser
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('G4'): EVET
+      ✕ G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek (14 ms)
+      ✕ G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy (110 ms)
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (105 ms)
+      ● S3-B efsane · konsey · oy · hall › G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek
+E4 · kalkan tavanı kalkar
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('G4'): EVET
+      ✕ G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek (22 ms)
+      ✕ G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy (145 ms)
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (116 ms)
+      ● S3-B efsane · konsey · oy · hall › G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek
+E5 · kalkanlı bekçiden alınır
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G4'): EVET
+      ✕ G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek (21 ms)
+      ● S3-B efsane · konsey · oy · hall › G4 · kalkan yalnız Craft ödülünden; kalkanlı bekçiden alınamaz; koşullar tek tek
+E6 · eski bekçi efsaneyi kaybetmez
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G3'): EVET
+      ✕ G3 · dolu taht: iki gerçek devir, eskisi HANDED ve efsaneyi kaybeder, zincir kesintisiz (22 ms)
+      ● S3-B efsane · konsey · oy · hall › G3 · dolu taht: iki gerçek devir, eskisi HANDED ve efsaneyi kaybeder, zincir kesintisiz
+E7 · boş konsey kurulu görünür
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G5'): EVET
+      ✕ G5 · boş konsey: 21 boş koltuk + koşul, fotoğraf yazmaz (10 ms)
+      ● S3-B efsane · konsey · oy · hall › G5 · boş konsey: 21 boş koltuk + koşul, fotoğraf yazmaz
+E8 · bayat seri canlı
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G6'): EVET
+      ✕ G6 · dolu konsey: gerçek seriler, bayat seri 0, bekleme listesi, fotoğraf bir kez, kırılan seri koltuğu devreder (87 ms)
+      ● S3-B efsane · konsey · oy · hall › G6 · dolu konsey: gerçek seriler, bayat seri 0, bekleme listesi, fotoğraf bir kez, kırılan seri koltuğu devreder
+E9 · ağırlıksız oy kabul
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('G7'): EVET
+      ✕ G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy (20 ms)
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (33 ms)
+      ● S3-B efsane · konsey · oy · hall › G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy
+      ● S3-B efsane · konsey · oy · hall › G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye
+E10 · kilit KEYS düşülmez
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('G7'): EVET
+      ✕ G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy (103 ms)
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (70 ms)
+      ● S3-B efsane · konsey · oy · hall › G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy
+      ● S3-B efsane · konsey · oy · hall › G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye
+E11 · iade işaretlenmez
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G8'): EVET
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (193 ms)
+      ● S3-B efsane · konsey · oy · hall › G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye
+E12 · beraberlikte ilk kazanır
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G8'): EVET
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (721 ms)
+      ● S3-B efsane · konsey · oy · hall › G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye
+E13 · kararRef şartı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('G7'): EVET
+      ✕ G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy (36 ms)
+      ✕ G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye (79 ms)
+      ● S3-B efsane · konsey · oy · hall › G7 · oy: boş hafta, kararRef şart, ağırlıksız oy yok, ağırlık = forge + kilit (+ bekçi), tek oy
+      ● S3-B efsane · konsey · oy · hall › G8 · kapanış: sayım dondurulur, kilitler bir kez döner, beraberlikte kazanan yok, sonuç tavsiye
+E14 · kaynaksız sezon nedensiz
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('G9'): EVET
+      ✕ G9 · sezon: ilk okuma Sezon 1; kaynak yokken şampiyonsuz kapanır; kaynakla gerçek şampiyon; kaçan sezonlar sırayla (223 ms)
+      ✕ G10 · DTO anahtar kümeleri birebir (iOS I4-C sözleşmesi) (17 ms)
+      ● S3-B efsane · konsey · oy · hall › G9 · sezon: ilk okuma Sezon 1; kaynak yokken şampiyonsuz kapanır; kaynakla gerçek şampiyon; kaçan sezonlar sırayla
+      ● S3-B efsane · konsey · oy · hall › G10 · DTO anahtar kümeleri birebir (iOS I4-C sözleşmesi)
+E15 · sezon 30 gün
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('G9'): EVET
+      ✕ G9 · sezon: ilk okuma Sezon 1; kaynak yokken şampiyonsuz kapanır; kaynakla gerçek şampiyon; kaçan sezonlar sırayla (11 ms)
+      ✕ G10 · DTO anahtar kümeleri birebir (iOS I4-C sözleşmesi) (432 ms)
+      ● S3-B efsane · konsey · oy · hall › G9 · sezon: ilk okuma Sezon 1; kaynak yokken şampiyonsuz kapanır; kaynakla gerçek şampiyon; kaçan sezonlar sırayla
+      ● S3-B efsane · konsey · oy · hall › G10 · DTO anahtar kümeleri birebir (iOS I4-C sözleşmesi)
+E16 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('G1'): EVET
+      ✕ G1 · kapalı doğar: dört yol 404; cron modül kapalıyken hiçbir şey yazmaz (40 ms)
+      ● S3-B efsane · konsey · oy · hall › G1 · kapalı doğar: dört yol 404; cron modül kapalıyken hiçbir şey yazmaz
+E17 · cron kapısı sökülür
+    ✓ KIRMIZI — Tests:       5 failed, 5 passed, 10 total
+    kendi testi kırıldı mı ('G1'): EVET
+      ✕ G1 · kapalı doğar: dört yol 404; cron modül kapalıyken hiçbir şey yazmaz (189 ms)
+      ✕ G2 · boş taht: bekçi yok, bedel ve kural görünür, devir NO_KEYS, kalkan satın alınamaz (10 ms)
+      ✕ G5 · boş konsey: 21 boş koltuk + koşul, fotoğraf yazmaz (70 ms)
+      ✕ G9 · sezon: ilk okuma Sezon 1; kaynak yokken şampiyonsuz kapanır; kaynakla gerçek şampiyon; kaçan sezonlar sırayla (10 ms)
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       10 passed, 10 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

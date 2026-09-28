@@ -7,22 +7,22 @@
    "baslik": "Şampiyonlar Salonu",
    "nedir": "İki bireysel şeridin sezon kazananları, kalıcı olarak yazılır.",
    "nasil": [
-    "İşlem PnL ortalaması ve hesap %: her sezonun birincisi zincire yazılır.",
+    "İşlem PnL ortalaması ve hesap %: her sezonun birincisi salona yazılır. Tasarım, henüz oyunda değil: zincirdeki kayıt.",
     "Takım şampiyonu giremez; salon bireysel beceriyi onurlandırır.",
     "Güç ya da erişim vermez, yalnız tanınma."
    ],
-   "prototip": "60 günlük oyun içi sezonlar."
+   "prototip": "Oyun sunucusunda 60 günlük sezonlar; Sezon 1 salonun ilk koştuğu gün başlar. Şampiyonlar yalnız gerçek sıralama şeritlerinden gelir; o şeritler koşana dek sezon şampiyonsuz kapanır ve nedenini yazar."
   },
   "hall.season": {
    "baslik": "Sezonlar",
    "nedir": "Sezonlar günlük, haftalık, aylık ve tüm zamanlar şeritlerinin üstünde koşar.",
    "nasil": [
     "Bir sezon iki ya da üç ay sürer.",
-    "Sonunda: günlük dağıtımın üstüne büyük bir KEYS ödülü, özel bir NFT ve kalıcı bir rozet.",
+    "Tasarım, henüz oyunda değil: sonunda günlük dağıtımın üstüne büyük bir KEYS ödülü, özel bir NFT ve kalıcı bir rozet.",
     "Sezon KEYS ödülü itirazlar için yedi gün bekler; günlük, haftalık ve aylık ödüller kesimde ödenir.",
     "İki bireysel şeridin kazananları Şampiyonlar Salonu'na girer."
    ],
-   "prototip": "60 günlük oyun içi sezonlar, Sezon 3 canlı. Sezon ödülü oyun içi 5.000 KEYS."
+   "prototip": "Oyun sunucusunda Sezon 1'den başlayan 60 günlük sezonlar; iki bireysel şeridin birincileri salona girer."
   },
   "hall.record": {
    "baslik": "Kayıtlar asla silinmez",
@@ -32,7 +32,7 @@
     "Şirket notu açık kayıtlardan kanıtla önerir; konsey zincirde onaylar. Hiçbiri tek başına ekleyemez.",
     "İkinci, o sezonun şampiyonu olarak eklenir."
    ],
-   "prototip": "Sezon 1'de oyun içi bir diskalifiye. 21'de 17 onayı oyun içidir; tasarım eşik koymuyor."
+   "prototip": "Oyun sunucusundaki salon satırları hiç silinmez; hesap silinse de şampiyonun satırı kalır. Tasarım, henüz oyunda değil: diskalifiye notları ve konsey onayı."
   },
   "hall.dispute": {
    "baslik": "Yedi günlük itiraz penceresi",
@@ -42,7 +42,7 @@
     "Onay gelmezse şampiyona gider.",
     "Günlük, haftalık ve aylık ödüller kesimde, hemen ödenir."
    ],
-   "prototip": "Oyun içi: Sezon 2'nin penceresi açıkken 5.000 KEYS'lik sezon ödülü bekliyor görünür; burada hiçbir şey ödenmez."
+   "prototip": "Tasarım, henüz oyunda değil: sezon KEYS ödülü ve itiraz penceresi; bugün hiçbir şey ödenmez ya da bekletilmez."
   },
   "hall.design": {
    "baslik": "Şampiyonun kozmetiği",
@@ -53,7 +53,7 @@
     "Seçilirse o sezon herkes onu kazanabilir, üstünde şampiyonun adıyla.",
     "Şampiyon satışlardan pay almaz."
    ],
-   "prototip": "Bu haftanın kozmetik oylamasında oyun içi tasarımlar."
+   "prototip": "Tasarım, henüz oyunda değil: şampiyonların tasarımları. Bir şampiyonun tasarımı kozmetik oylamasına yalnız sahibinin yazılı öneri listesiyle girer."
   }
  }
 }
