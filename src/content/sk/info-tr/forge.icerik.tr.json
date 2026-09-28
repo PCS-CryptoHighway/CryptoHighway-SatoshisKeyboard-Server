@@ -108,6 +108,16 @@
     "Yalnız görsel: efektler ihtimalleri asla değiştirmez."
    ],
    "prototip": "Şu anki başarı serini sayar."
+  },
+  "forge.trial": {
+   "baslik": "Reforge denemesi ve Trial Keyboard",
+   "nedir": "Quantum Reforge’da “deneme” iki ayrı şey demek. Reforge denemesi, Keyboard’unun birkaç kullanım boyunca daha yüksek bir seviye sayılmasını sağlar. Trial Keyboard ise bitiş anı olan bir Keyboard’dur.",
+   "nasil": [
+    "Reforge denemesi (Classic eşya merdiveni): belirli sayıda kullanım boyunca Keyboard’un, kendi seviyesiyle deneme seviyesinden yüksek olanı sayılır. Gold, sanal $ ya da eşya vermez; bitişi hiç kaymaz.",
+    "Trial Keyboard (Satoshi’s Keyboard): bitiş anını sunucu koyar. Quantum Reforge onu hiçbir bedel alınmadan geri çevirir: yalnız kalıcı Keyboard’lar reforge edilir.",
+    "İkisini de telefonunun saati değil sunucu sayar."
+   ],
+   "prototip": "Bu oyunda Quantum Reforge’da bir Trial Keyboard seçilince “Trial Keyboard reforge edilemez.” yazar ve hiçbir şey harcanmaz. Reforge denemesi, sunucu açmadıkça kapalıdır."
   }
  }
 }

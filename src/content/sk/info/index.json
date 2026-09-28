@@ -1,11 +1,12 @@
 {
  "uretim": "tools/sk-icerik/cikar.mjs",
  "kaynak": "~/Desktop/CryptoHighway-SatoshisKeyboard/SatoshisKeyboardApp",
- "sayfa": 191,
+ "sayfa": 192,
+ "ekSayfa": 1,
  "grup": 34,
  "supurulenSayfa": 163,
  "gruplanmamis": 0,
- "urunSatiri": 191,
+ "urunSatiri": 192,
  "duzeltilenAlan": 82,
  "dil": "en",
  "tr": {

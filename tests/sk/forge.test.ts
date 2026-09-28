@@ -203,3 +203,20 @@ describe('packs', () => {
     expect(buybackAmount(PACKS[0], 'gold')).toBe(102)
   })
 })
+
+describe('ⓘ forge.trial (2.0 ek sayfası, tools/sk-icerik/ek)', () => {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const en = require('../../src/content/sk/info/forge.icerik.json').sayfalar['forge.trial']
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const tr = require('../../src/content/sk/info-tr/forge.icerik.tr.json').sayfalar['forge.trial']
+
+  it('quotes the server’s own TRIAL line in EN and TR and never calls the mechanic “Forge”', () => {
+    const satir = engelMetni({ kod: 'TRIAL' })
+    expect(en.prototip).toContain(`“${satir.en}”`)
+    expect(tr.prototip).toContain(`“${satir.tr}”`)
+    for (const s of [en.baslik, en.nedir, ...en.nasil, en.prototip, en.urun, tr.baslik, tr.nedir, ...tr.nasil, tr.prototip]) {
+      expect(s).not.toMatch(/\bforge\b/i)
+    }
+    expect(tr.nasil).toHaveLength(en.nasil.length)
+  })
+})
