@@ -38,6 +38,8 @@ import {
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
+// M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
+import efsaneRouter from '../sk-efsane/efsane.route';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -50,6 +52,7 @@ router.use(skKapisi);
 router.use('/wallet', skModulKapisi(SK_CUZDAN_BAYRAGI));
 router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
+router.use(efsaneRouter); // M3-B
 
 /**
  * @openapi
