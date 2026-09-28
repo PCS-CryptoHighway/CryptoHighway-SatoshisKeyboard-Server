@@ -29,7 +29,7 @@
     "The KEYS price is symbolic. The real price is the burned Primal Ancient Legendary: every handoff destroys one.",
     "Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.21 KEYS."
    ],
-   "prototip": "The claim runs in this browser; the boss fight is a cinematic, the payment decides.",
+   "prototip": "The handoff isn’t in the game yet; this page describes the design.",
    "urun": "Vault program: transfer right to whoever pays.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
@@ -48,7 +48,7 @@
     "KEYS bought on the market can’t pay the shield: on chain a seller can’t choose the buyer, and paying from the wallet would let money hold it forever.",
     "The shield KEYS go to the for-sale stock."
    ],
-   "prototip": "Any KEYS reward at a cutoff pays it, after the first reward’s account rent; a reward under 1 KEYS is taken whole (in-game assumption). A new keeper starts unshielded. The in-game keeper is vulnerable unless the presenter panel shields it.",
+   "prototip": "Design, not in the game yet: any KEYS reward at a cutoff pays it, after the first reward’s account rent; a reward under 1 KEYS is taken whole. A new keeper starts unshielded.",
    "urun": "Deducted before the cutoff transfer; the rule is written into the code before the KEYS treasury is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys"

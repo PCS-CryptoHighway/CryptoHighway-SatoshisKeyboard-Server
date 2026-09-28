@@ -13,7 +13,7 @@
     "The same streak decides the council seats.",
     "Days roll over at 00:00 UTC."
    ],
-   "prototip": "Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.",
+   "prototip": "Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: terminal positions, manipulation positions, LFA focus sessions, duels and royale seats keeping it too.",
    "urun": "Game server. gold is off-chain, so the streak touches neither KEYS emission nor the H2O treasury.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"

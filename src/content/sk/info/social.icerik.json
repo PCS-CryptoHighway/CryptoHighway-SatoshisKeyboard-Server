@@ -12,7 +12,7 @@
     "The keeper of Satoshi’s Keyboard carries their title in chat.",
     "Ranked has no chat."
    ],
-   "prototip": "In-game players talk about the live market, the modules and your trades. Your messages stay in this browser.",
+   "prototip": "Fun chat isn’t in the game yet, and no players are invented to fill it. This page describes the design.",
    "urun": "Off-chain: the game server. Moderation rules are still open in the design.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Modes and modules (Play is open, Craft is quiet)"
@@ -27,7 +27,7 @@
     "Copy fills your order form with their market and side. Your keyboard sets your leverage; you choose the margin and press the key.",
     "Ranked players can hide their live positions and block copying."
    ],
-   "prototip": "In-game players hold a position for up to 12 minutes; its entry is fixed the first time you see it.",
+   "prototip": "The live positions board, following and copying aren’t in the game yet, and no players are invented. This page describes the design.",
    "urun": "Off-chain: the game server shows positions as the privacy rules allow.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (positions on the live board, follow and copy)",

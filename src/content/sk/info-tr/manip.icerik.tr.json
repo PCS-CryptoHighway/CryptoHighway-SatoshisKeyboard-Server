@@ -13,7 +13,7 @@
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
     "Jupiter Studio'nun bonding-curve kurallarıyla sanal token lansmanları modun parçasıdır."
    ],
-   "prototip": "Kalabalık, piyasa yapıcıları ve balinaları dünya tohumundan oyun içi üretilir.",
+   "prototip": "Manipülasyon modu henüz oyunda değil; bu sayfa tasarımı anlatır. Tasarımda yalnız gerçek oyuncular arasında koşar: kalabalık, piyasa yapıcı ya da balina uydurulmaz.",
    "dengeler": [
     "Örgütlü gruplar oyun içi fiyatı yönlendirip kârı birbirine taşıyabilir; token çıkarıp onu alan oyunculara karşı işlem yapmak bunu çok kolaylaştırır ve o kâr modülün H2O tablosuna ulaşabilir.",
     "Yeni oyuncu Primal Ancient Legendary sahipleri arasında ezilebilir.",
@@ -30,7 +30,7 @@
     "Klavye ve kozmetik enstrümanları oyun içi taban fiyatıyla işlem görür.",
     "1 sanal KEYS = 100.000.000 sanal key, gerçek birim gibi."
    ],
-   "prototip": "Oyun içi başlangıç fiyatları: sKEYS $1,04, sH2O $0,10, 100 sanal gold $1, sPARAGON $120, sPAL $14.000, sRELIC $45. Kalabalığın değerlemesi bunların çevresinde bir bantta salınır (sKEYS yaklaşık −%15 ile +%17, sRELIC yaklaşık −%32 ile +%46), üstüne sönen itmeler biner.",
+   "prototip": "Tasarım, henüz oyunda değil: başlangıç fiyatları sKEYS $1,04, sH2O $0,10, 100 sanal gold $1, sPARAGON $120, sPAL $14.000, sRELIC $45 (oyun içi değerler); sonrasını yalnız gerçek oyuncuların emirleri oynatır.",
    "dengeler": [
     "Oyun içi fiyat bir eşyayı olduğundan çok daha değerli ya da değersiz gösterebilir."
    ]
@@ -44,7 +44,7 @@
     "Piyasa yapıcılar itilmiş fiyatı yavaşça kalabalığın kendi değerlemesine çeker.",
     "Mumlar bir dakikalıktır; grafik son iki saati kapsar."
    ],
-   "prototip": "Yavaş bir kalabalık değerlemesi artı her itme. Seninkiler, balinalarınkiler ve kalabalığın yanıtları enstrümana göre 4–20 dakikalık yarı ömürle söner, kalabalığın kendi pump ve dump'ları 6–30 ile; hepsi 4 saat içinde biter.",
+   "prototip": "Manipülasyon modu henüz oyunda değil. Tasarımda fiyatları yalnız gerçek oyuncuların emirleri oynatır; kalabalık değerlemesi eklenmez.",
    "dengeler": [
     "Fiyatlar zamanla gerçeklikten sapabilir."
    ]
@@ -81,14 +81,14 @@
   },
   "manip.whale": {
    "baslik": "Balina alarmı, pump ve dump",
-   "nedir": "Oyun içi kalabalığın büyük oyuncuları fiyatı sert iter.",
+   "nedir": "Tasarım, henüz oyunda değil: büyük oyuncular fiyatı sert iter.",
    "nasil": [
     "Balina deftere bir anda vurur; kalabalık pump ya da dump'ı bir ile üç dakikada kurulur, kalabalığın itmene yanıtı 20–60 saniyede.",
     "Piyasa yapıcılar geri girdikçe her itme söner.",
     "Sert ittiğinde kalabalık peşine düşebilir ya da sana satabilir.",
     "Alarm son 30 saniyeden en çok beş balina, pump ve dump gösterir, asla kendi emirlerini değil. Elinde tuttuğun bir enstrümandaki balina öteki ekranlarda da öter."
    ],
-   "prototip": "Oyun içi kalabalık: dünya tohumunun belirlediği, enstrüman başına beş dakikada en çok bir büyük itme."
+   "prototip": "Balina uydurulmaz: tasarımda balina, büyük emri olan gerçek bir oyuncudur."
   },
   "manip.records": {
    "baslik": "Kayıtlar kesimden sonra açılır",
@@ -98,7 +98,7 @@
     "Kesimden sonra kimin neyi ittiğini herkes görebilir ve tabloyu yeniden hesaplayabilir.",
     "Eşgüdümlü pump'lar, rug'lar ve kâr aktarımları iz bırakır."
    ],
-   "prototip": "Kendi emirlerin, artı oyun içi kalabalığın bir önceki günün en büyük beş itmesi adlarıyla. Token işlemleri yalnız seni ve yaratıcıyı adlandırır; öteki adlar ve lansman çantası satışları bu prototipte açılmaz.",
+   "prototip": "Manipülasyon modu henüz oyunda değil, bu yüzden kayıt yok; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Kayıtlar bir stratejiyi ancak işe yaradığı günün ertesi açar."
    ]
@@ -112,7 +112,7 @@
     "1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik ve prestij NFT'si öder. KEYS yok.",
     "Ranked'in KEYS şeritlerine asla sayılmaz."
    ],
-   "prototip": "Oyun içi havuzlar: ilk 100'e günde 400 H2O ve 250 gold, havuz ÷ (H100 × sıra) olarak; henüz kozmetik ve prestij NFT'si yok; oyun içi oyuncular.",
+   "prototip": "Manipülasyon tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Eşgüdümlü hesaplar arasında taşınan kâr bu tabloya düşebilir."
    ]

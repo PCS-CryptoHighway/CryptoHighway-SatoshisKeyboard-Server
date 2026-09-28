@@ -14,7 +14,7 @@
     "AI'a \"guide\" ya da \"what next\" diye sor; sıradaki adımı söyler ve o ekranı açar.",
     "Üç deneme klavyesi satırı bir TRY 5 MIN tuşu taşır: her biri günde bir kez beş dakikalığına geri gelir. Kazandığı gerçekten senindir; piller yine gold'a mal olur ve Ranked ona kapalı kalır."
    ],
-   "prototip": "Oyun saatiyle çalışır; sunum paneli 0:00 ile 29:30 arasındaki 15 sabit ana atlar ve 1 dakika, 10 dakika ya da bir saat ileri sarar.",
+   "prototip": "30 dakikalık deneme henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Yeni bir oyuncu Ranked'e yine Standard klavyeyle, en çok 2x ile girer."
    ]
@@ -38,7 +38,7 @@
     "Kendi klavyelerin olduğu gibi kalır.",
     "“Geri mi istiyorsun? Forge et.”"
    ],
-   "prototip": "Bu tarayıcıda oyun saati."
+   "prototip": "30 dakikalık deneme henüz oyunda değil; bu sayfa tasarımı anlatır."
   }
  }
 }

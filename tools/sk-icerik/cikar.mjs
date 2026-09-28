@@ -34,6 +34,11 @@
  *   ve ne olduğunu kendi içinde yazar. "Çeviri yok" ile "çeviri boş" aynı
  *   şekle sahip olmasın.
  *
+ * ═══ EL YAZISI GRUPLAR (2026-09-28) ══════════════════════════════════════
+ * Prototipte karşılığı olmayan ⓘ sayfaları (`ch.*`, M1-E §9 D3) aynı klasörde
+ * `kaynak: "el — …"` ile durur. Çıkarıcı onları üretmez ve silmez; yalnız
+ * denetler (`elYazisiGruplari`) ve özete `elYazisi` olarak sayar.
+ *
  * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
  */
 import { register } from 'node:module';
@@ -165,6 +170,52 @@ function trAnahtari() {
   return { durum, onayli, bekleyen };
 }
 
+/**
+ * EL YAZISI GRUPLAR (2026-09-28, M1-E §4 · §9 D3) — prototipte karşılığı
+ * OLMAYAN ⓘ sayfaları (ör. `ch.*`: CH ekranlarının kart nesri). Dosya aynı
+ * klasörde durur (`info/<grup>.icerik.json`, `kaynak: "el — …"`) ki iOS aynası
+ * onu da taşısın; ama çıkarıcı onu ÜRETMEZ ve SİLMEZ, yalnız DENETLER:
+ *   · grup adı ve her kimlik prototipin gruplarıyla/kimlikleriyle çakışmaz,
+ *   · her kimlik `<grup>.` önekini taşır,
+ *   · çizilen alanlar dolu ve canlı dilden geçmiş (süpürme onları değiştirmez),
+ *   · `urun`/`urunKarari` YOK — ürün satırı prototipin kararıdır, el yazısı taklit etmez.
+ * Tutmayan her şey `--denetle`de fark sayılır; yazma kipinde katalog yazılmaz.
+ */
+function elYazisiGruplari(INFO, uretilenGruplar) {
+  const klasor = join(CIKTI, 'info');
+  const gruplar = [];
+  const hatalar = [];
+  let sayfa = 0;
+  if (!existsSync(klasor)) return { gruplar, sayfa, hatalar };
+  for (const f of readdirSync(klasor).filter((f) => f.endsWith('.icerik.json')).sort()) {
+    const d = JSON.parse(readFileSync(join(klasor, f), 'utf8'));
+    if (typeof d.kaynak !== 'string' || !d.kaynak.startsWith('el')) continue;
+    const g = d.grup;
+    gruplar.push(g);
+    if (f !== `${g}.icerik.json`) hatalar.push(`${f}: dosya adı grupla tutmuyor (${g})`);
+    if (uretilenGruplar.includes(g)) hatalar.push(`${f}: grup adı prototipin grubuyla çakışıyor (${g})`);
+    if (d.dil !== 'en') hatalar.push(`${f}: dil \`${d.dil}\` (beklenen en)`);
+    for (const [k, s] of Object.entries(d.sayfalar ?? {})) {
+      sayfa++;
+      if (!k.startsWith(`${g}.`)) hatalar.push(`${k}: \`${g}.\` öneki yok`);
+      if (k in INFO) hatalar.push(`${k}: prototipte de var (el yazısı üretileni gölgeleyemez)`);
+      if ('urun' in s || 'urunKarari' in s) hatalar.push(`${k}: el yazısı sayfada ürün satırı olmaz`);
+      for (const a of ['baslik', 'nedir']) {
+        if (typeof s[a] !== 'string' || !s[a].trim()) hatalar.push(`${k}.${a}: boş`);
+      }
+      for (const a of ['baslik', 'nedir', 'nasil', 'prototip', 'dengeler']) {
+        const v = s[a];
+        if (v == null) continue;
+        for (const x of Array.isArray(v) ? v : [v]) {
+          if (typeof x !== 'string' || !x.trim()) hatalar.push(`${k}.${a}: boş dize`);
+          else if (supur(x) !== x) hatalar.push(`${k}.${a}: canlı dil süpürmesinden geçmemiş`);
+        }
+      }
+    }
+  }
+  return { gruplar, sayfa, hatalar };
+}
+
 export function supur(s) {
   let out = s;
   for (const [re, to] of KURALLAR) out = out.replace(re, to);
@@ -234,6 +285,9 @@ async function main() {
   const { uygulanan, bayat } = duzeltmeleriUygula(katalog);
   for (const b of bayat) console.error(`  ✕ bayat düzeltme: ${b} (dogruluk.mjs \`once\` prototiple tutmuyor)`);
 
+  const el = elYazisiGruplari(INFO, Object.keys(katalog));
+  for (const h of el.hatalar) console.error(`  ✕ el yazısı: ${h}`);
+
   const ozet = {
     uretim: 'tools/sk-icerik/cikar.mjs',
     kaynak: KOK.replace(homedir(), '~'),
@@ -243,13 +297,15 @@ async function main() {
     gruplanmamis: Object.keys(katalog.genel ?? {}).length,
     urunSatiri,
     duzeltilenAlan: uygulanan,
+    // Prototipte karşılığı olmayan, elle yazılmış gruplar (çıkarıcı üretmez, denetler).
+    elYazisi: { grup: el.gruplar, sayfa: el.sayfa },
     dil: 'en',
     tr: trAnahtari(),
   };
 
   if (denetle) {
     // Nöbet kipi: diskteki katalog bugünkü çıkarımla aynı mı?
-    let fark = bayat.length;
+    let fark = bayat.length + el.hatalar.length;
     for (const [grup, kayitlar] of Object.entries(katalog)) {
       const yol = join(CIKTI, 'info', `${grup}.icerik.json`);
       if (!existsSync(yol)) { console.error(`  ✕ eksik: info/${grup}.icerik.json`); fark++; continue; }
@@ -259,12 +315,23 @@ async function main() {
         fark++;
       }
     }
-    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, fark }));
+    // --denetle ayrıca diskteki index.json'u da karşılaştırır: elle yazılmış grup
+    // eklendiğinde özet (`elYazisi`) yeniden üretilmeden kalırsa bayat sayılır.
+    const indexYol = join(CIKTI, 'info', 'index.json');
+    if (!existsSync(indexYol) || JSON.stringify(JSON.parse(readFileSync(indexYol, 'utf8'))) !== JSON.stringify(ozet)) {
+      console.error('  ✕ bayat: info/index.json');
+      fark++;
+    }
+    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, elYazisiHata: el.hatalar.length, fark }));
     process.exit(fark === 0 ? 0 : 1);
   }
 
   if (bayat.length) {
     console.error(`🔴 ${bayat.length} bayat düzeltme — katalog YAZILMADI (dogruluk.mjs'i prototiple yeniden karşılaştır)`);
+    process.exit(1);
+  }
+  if (el.hatalar.length) {
+    console.error(`🔴 ${el.hatalar.length} el yazısı sayfa hatası — katalog YAZILMADI`);
     process.exit(1);
   }
 

@@ -12,7 +12,7 @@
     "İlk 100'ün dışına düştüğünde.",
     "Web push, mobilde de."
    ],
-   "prototip": "Anahtar ne derse desin zilde gösterilir; anahtar tarayıcından hiçbir şey istemez. Likidasyon uyarısı, fiyat yolun dörtte üçünü kat ettiğinde gelir ve yalnız terminal pozisyonları için geçerlidir (oyun içi kural); ilk 100 uyarısı Ranked'in iki bireysel şeridini izler."
+   "prototip": "Tasarım, henüz oyunda değil: likidasyon uyarısı, fiyat yolun dörtte üçünü kat edince gelir, yalnız terminal pozisyonları için; ilk 100 uyarısı Ranked'in iki bireysel şeridini izler. Bugün üçü de gönderilmez."
   }
  }
 }

@@ -52,7 +52,7 @@
     "You can’t enter or leave a running round: stakes went in before the lock.",
     "The lock price shows once this page has seen the lock, or when you are in the round."
    ],
-   "prototip": "Lock and close prices come from this browser’s price feed; the chart keeps the last 90 seconds.",
+   "prototip": "The game server reads Binance’s live BTC price at the lock and at the close; if either can’t be read, the round is void.",
    "urun": "The game server locks and settles every round with the live price.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"
@@ -96,7 +96,7 @@
     "“Wins in a row” counts your latest settled rounds back to the first loss or refund.",
     "Tap a line to open its pool."
    ],
-   "prototip": "The last 12 of up to 50 entries kept in this browser.",
+   "prototip": "A list of your past rounds isn’t in the game yet; each entry and its result are kept on the game server.",
    "urun": "The game server’s round history.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module; Presentation prototype (streaks and jackpot)"
@@ -156,7 +156,7 @@
     "Pays H2O and gold on the same steep 1/rank curve; the product adds cosmetics and prestige NFTs, like every Fun module.",
     "Arcade profit never counts toward Ranked’s KEYS lanes."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day to the top 100; 1,400 in-game players join as the day goes on.",
+   "prototip": "The Arcade leaderboard and its rewards aren’t in the game yet; this page describes the design.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"

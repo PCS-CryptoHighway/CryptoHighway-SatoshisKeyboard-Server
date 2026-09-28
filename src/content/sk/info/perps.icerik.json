@@ -12,7 +12,7 @@
     "The header adds up the size liquidated on each side over the last 10 minutes.",
     "Everyone sees the same flow, so it is information, not an edge."
    ],
-   "prototip": "IN-GAME DATA: positions and wallet addresses are generated; they liquidate against live Binance prices.",
+   "prototip": "Jupiter Perps flow isn’t in the game yet, and nothing is invented. The terminal shows its own flow: real players’ opens of $1,000,000 or more and liquidations over the last 10 minutes, without names.",
    "urun": "On-chain: read from the Jupiter Perps position accounts, because the Perps API is still being built. Reading them continuously has a running cost.",
    "urunKarari": true,
    "kararRef": "Design doc · Artifact, screen (real Jupiter Perps flow)",

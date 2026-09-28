@@ -72,7 +72,7 @@
     "Reward = 625 ÷ (5.187 × rank), where 5.187 = 1 + 1/2 + … + 1/100: #1 ~120.5, #10 ~12.05, #100 ~1.2 KEYS.",
     "No minimum trade count. Only Ranked cryptomarket trades count; Arcade, manipulation mode and events don’t."
    ],
-   "prototip": "1,500 in-game players computed in a Web Worker. Closed trades count.",
+   "prototip": "Today the game server reads your own Ranked trades closed since 00:00 UTC for the two individual lanes: your average trade PnL % and your net PnL as a % of the margin you used. Rankings, the team lane and KEYS payouts aren’t in the game yet.",
    "urun": "Game server computes the winners; the KEYS treasury program pays what the code allows.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards; KEYS distribution",
@@ -88,7 +88,7 @@
     "The team’s KEYS are split among those five by contribution.",
     "A member with a negative contribution gets nothing."
    ],
-   "prototip": "You are placed in one of 180 in-game teams; members are in-game players. A member’s performance is their Ranked account % for the day (prototype assumption). Fewer than five active members count the rest as zero, and if none of the five is positive, the team’s KEYS aren’t paid.",
+   "prototip": "Design, not in the game yet: a member’s performance is their Ranked account % for the day; fewer than five active members count the rest as zero, and if none of the five is positive, the team’s KEYS aren’t paid. No teams are formed today.",
    "urun": "Game server computes the teams; the KEYS treasury program pays.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards",
@@ -104,7 +104,7 @@
     "The gap tells you what it takes to pass them.",
     "A pulse beats when the gap gets thin. Effects never change the rules."
    ],
-   "prototip": "In-game players.",
+   "prototip": "The rival ghost isn’t in the game yet; this page describes the design.",
    "urun": "Live leaderboard.",
    "urunKarari": true,
    "kararRef": "Presentation prototype · Craft has no noise, only tension"
@@ -118,7 +118,7 @@
     "Reward winners’ signed trade records open to everyone right after each cutoff.",
     "Your profile shows closed trades only."
    ],
-   "prototip": "Both switches start off and are saved in this browser. Only in-game players are around, so nothing reads them yet.",
+   "prototip": "The privacy switches aren’t in the game yet; this page describes the design.",
    "urun": "Game server visibility rules.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules; Leaderboards"
@@ -126,13 +126,13 @@
   "craft.cutoff": {
    "baslik": "Cutoff",
    "zincir": "both",
-   "nedir": "Every 24 hours the boards freeze and rewards go out; this prototype cuts off at 00:00 UTC (in-game value).",
+   "nedir": "Every 24 hours, at 00:00 UTC, the boards start over. Design, not in the game yet: rewards going out at each cutoff.",
    "nasil": [
     "Rewards follow the rank at the cutoff. KEYS and H2O land in the winner’s wallet within seconds (Solana confirms in 400 ms to a few seconds); gold is credited in the game.",
     "Weekly and monthly rewards are paid at their cutoffs; season KEYS wait 7 days for disputes.",
     "The first KEYS reward opens a token account; its ~0.002 SOL rent comes out of that reward."
    ],
-   "prototip": "In-game transfers; the presenter can run a cutoff now. Weekly boards pay at Monday 00:00 UTC and monthly boards on the 1st, only at scheduled cutoffs; season KEYS aren’t paid here; the rent never takes more than the reward.",
+   "prototip": "Today the Fun board and the Ranked lanes count trades closed since 00:00 UTC and start over at the next 00:00 UTC; no rewards are paid. Design, not in the game yet: weekly boards paying at Monday 00:00 UTC and monthly boards on the 1st; the rent never takes more than the reward.",
    "urun": "Server signs the winner list; the treasury program sends the transfers.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (rewards straight to wallets)",

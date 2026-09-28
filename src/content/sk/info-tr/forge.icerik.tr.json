@@ -30,7 +30,7 @@
     "Özdeş eşya aynı kademe ve aynı + seviyededir. Tüketilir.",
     "Copy Scroll özdeş eşyanın yerine geçer."
    ],
-   "prototip": "Bu tarayıcıda oyun içi eşyalar."
+   "prototip": "Forge henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "forge.chance": {
    "baslik": "Başarı şansı",
@@ -74,7 +74,7 @@
     "Tohum sonradan açılır ve onunla atılan her atışı herkes yeniden hesaplayabilir.",
     "Zincire hiçbir şey yazılmaz, bu yüzden bedava. Tohum kaydı boşluksuz yayımlanır."
    ],
-   "prototip": "Oyun içi sunucu tohumu bu tarayıcıda durur ve 20 atışta bir açılır; son 20'si tutulur. Açılan atışları yeniden hesapla, forge vuruşlarını ve paket açılışlarını yeniden denetler; LFA + ve reforge aynı zarı kullanır ama listelenmez. Sunum modu geçersiz kılmaları işaretlenir ve atlanır."
+   "prototip": "Tasarım, henüz oyunda değil: sunucu tohumu 20 atışta bir açılır, son 20'si tutulur; açılan atışları yeniden hesaplamak forge vuruşlarını ve paket açılışlarını denetler. Bugün hiçbir şey atılmaz."
   },
   "forge.transform": {
    "baslik": "Dönüşüm",
@@ -95,7 +95,7 @@
     "Standard eşyalar oyunda kalır: cüzdanında görünmez ve satılamaz.",
     "Paragon'dan sonra klavyeler ve Master'lar serbestçe alınıp satılır: oyunun pazar yerinde KEYS ile, komisyonu satıştaki stoğa; Magic Eden ya da Tensor'da telifsiz, SOL ile."
    ],
-   "prototip": "Basım adresi yerelde üretilir. H2O maliyeti: canlı SOL fiyatından 0,003 SOL, oyun içi $0,10 H2O fiyatıyla çevrilir, artı %5, 0,1 H2O'ya yukarı yuvarlanır, yalnız dönüşüm başarırsa alınır.",
+   "prototip": "Tasarım, henüz oyunda değil: H2O maliyeti canlı SOL fiyatından 0,003 SOL, $0,10 H2O fiyatıyla (oyun içi değer) çevrilir, artı %5, 0,1 H2O'ya yukarı yuvarlanır, yalnız dönüşüm başarırsa alınır. Bugün hiçbir şey basılmaz.",
    "dengeler": [
     "Bu H2O hazineye dönmez."
    ]

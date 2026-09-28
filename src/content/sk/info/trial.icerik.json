@@ -14,7 +14,7 @@
     "Ask the AI \"guide\" or \"what next\" and it names the next step and opens that screen.",
     "The three trial keyboard rows keep a TRY 5 MIN button: each one comes back for five minutes, once a day. What it earns is yours for real; batteries still cost gold and Ranked stays closed to it."
    ],
-   "prototip": "Runs on the game clock; the presenter panel jumps to 15 set moments from 0:00 to 29:30 and skips ahead 1 minute, 10 minutes or an hour.",
+   "prototip": "The 30-minute trial isn’t in the game yet; this page describes the design.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
@@ -46,7 +46,7 @@
     "Your own keyboards stay exactly as they are.",
     "“Want them back? Forge them.”"
    ],
-   "prototip": "Game clock in this browser.",
+   "prototip": "The 30-minute trial isn’t in the game yet; this page describes the design.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)"

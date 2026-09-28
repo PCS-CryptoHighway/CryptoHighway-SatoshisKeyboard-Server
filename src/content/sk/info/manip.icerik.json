@@ -13,7 +13,7 @@
     "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
     "Virtual token launches on Jupiter Studio’s bonding-curve rules are part of the mode."
    ],
-   "prototip": "The crowd, its market makers and its whales are generated in-game from the world seed.",
+   "prototip": "Manipulation mode isn’t in the game yet; this page describes the design. By design it runs between real players only: no crowd, market makers or whales are invented.",
    "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -34,7 +34,7 @@
     "Keyboard and cosmetic instruments trade an in-game floor price.",
     "1 virtual KEYS = 100,000,000 virtual key, like the real unit."
    ],
-   "prototip": "In-game start prices: sKEYS $1.04, sH2O $0.10, 100 virtual gold $1, sPARAGON $120, sPAL $14,000, sRELIC $45. The crowd’s valuation swings in a band around them (sKEYS about −15% to +17%, sRELIC about −32% to +46%), with fading pushes on top.",
+   "prototip": "Design, not in the game yet: start prices sKEYS $1.04, sH2O $0.10, 100 virtual gold $1, sPARAGON $120, sPAL $14,000, sRELIC $45 (in-game values); from there only real players’ orders move them.",
    "urun": "Game server, off-chain; no Solana transaction and no SOL needed.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -52,7 +52,7 @@
     "Market makers slowly pull a pushed price back toward the crowd’s own valuation.",
     "Candles are one minute long; the chart covers the last two hours."
    ],
-   "prototip": "A slow crowd valuation plus every push. Yours, the whales’ and the crowd’s answers fade with a half-life of 4 to 20 minutes by instrument, the crowd’s own pumps and dumps with 6 to 30; all are gone within 4 hours.",
+   "prototip": "Manipulation mode isn’t in the game yet. By design, prices move only with real players’ orders; no crowd valuation is added.",
    "urun": "One shared order book on the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -101,14 +101,14 @@
   "manip.whale": {
    "baslik": "Whale alarm, pumps and dumps",
    "zincir": "off-chain",
-   "nedir": "Big players in the in-game crowd push prices hard.",
+   "nedir": "Design, not in the game yet: big players push prices hard.",
    "nasil": [
     "A whale hits the book at once; a crowd pump or dump builds over one to three minutes, and the crowd’s answer to your push over 20 to 60 seconds.",
     "Every push fades as market makers step back in.",
     "When you push hard, the crowd may chase you, or sell into you.",
     "The alarm shows up to five whales, pumps and dumps from the last 30 seconds, never your own orders. A whale in an instrument you hold also sounds on other screens."
    ],
-   "prototip": "In-game crowd: at most one big push per instrument every five minutes, decided by the world seed.",
+   "prototip": "No whales are invented: by design, a whale is a real player with a big order.",
    "urun": "Real players’ orders on the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
@@ -122,7 +122,7 @@
     "After the cutoff anyone can see who pushed what, and recompute the board.",
     "Coordinated pumps, rugs and profit transfers leave a trail."
    ],
-   "prototip": "Your own orders, plus the in-game crowd’s five biggest pushes of the previous day with names. Token trades name only you and the creator; other names and launch-bag sales don’t open in this prototype.",
+   "prototip": "Manipulation mode isn’t in the game yet, so no records exist; this page describes the design.",
    "urun": "Order and match log published by the game server after the cutoff; off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (price data)",
@@ -140,7 +140,7 @@
     "Pays H2O and gold on the 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module. No KEYS.",
     "It never counts toward Ranked’s KEYS lanes."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day to the top 100, as pool ÷ (H100 × rank); no cosmetics or prestige NFTs yet; in-game players.",
+   "prototip": "The manipulation board and its rewards aren’t in the game yet; this page describes the design.",
    "urun": "Game server, off-chain; the H2O comes on-chain from the H2O treasury program, with the rule added before its lock. gold stays off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode; Leaderboards and rewards",

@@ -44,7 +44,7 @@
     "Koşan bir tura girilmez, çıkılmaz: bahisler kilitten önce girdi.",
     "Kilit fiyatı bu sayfa kilidi gördüyse ya da turun içindeysen görünür."
    ],
-   "prototip": "Kilit ve kapanış fiyatları bu tarayıcının fiyat akışından gelir; grafik son 90 saniyeyi tutar."
+   "prototip": "Oyun sunucusu kilitte ve kapanışta Binance’in canlı BTC fiyatını okur; biri okunamazsa tur geçersiz sayılır."
   },
   "arcade.pool": {
    "baslik": "Ortak havuz",
@@ -76,7 +76,7 @@
     "“Üst üste galibiyet”, son kapanmış turlarını ilk kayba ya da iadeye kadar sayar.",
     "Havuzunu açmak için satıra dokun."
    ],
-   "prototip": "Bu tarayıcıda tutulan en çok 50 girişin son 12'si."
+   "prototip": "Geçmiş turlarının listesi henüz oyunda değil; her giriş ve sonucu oyun sunucusunda tutulur."
   },
   "arcade.stocks": {
    "baslik": "Hisse turları",
@@ -120,7 +120,7 @@
     "H2O ve gold'u aynı dik 1/sıra eğrisiyle öder; ürün, her Fun modülü gibi kozmetik ve prestij NFT'si ekler.",
     "Arcade kârı asla Ranked'in KEYS şeritlerine sayılmaz."
    ],
-   "prototip": "Oyun içi havuzlar: ilk 100'e günde 400 H2O ve 250 gold; gün ilerledikçe 1.400 oyun içi oyuncu katılır."
+   "prototip": "Arcade tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır."
   }
  }
 }

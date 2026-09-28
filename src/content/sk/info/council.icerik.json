@@ -28,7 +28,7 @@
     "The seat passes to the Primal Ancient Legendary owner with the next longest streak, so the council is always full.",
     "A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own."
    ],
-   "prototip": "47 seeded Primal Ancient Legendary owners whose streaks break on fixed in-game days; your seat uses your own Daily Streak.",
+   "prototip": "The council isn’t in the game yet, and no seat holders are invented. This page describes the design.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

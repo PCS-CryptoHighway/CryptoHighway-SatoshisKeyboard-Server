@@ -1,0 +1,94 @@
+{
+ "grup": "ch",
+ "dil": "en",
+ "kaynak": "el — CH ekranlarının ⓘ sayfaları (M1-E §4 · §9 D3: kartta iki satırı geçen nesir ⓘ'ye taşınır). Prototipte karşılığı yok; cikar.mjs yazmaz, yalnız denetler. Metin sunucu koduna göre yazıldı (kararRef).",
+ "sayfalar": {
+  "ch.pro.leverage": {
+   "baslik": "Leverage from the Keyboard",
+   "zincir": "off-chain",
+   "nedir": "On Pro, your leverage is set by the Keyboard in your Crypto slot, not by a slider.",
+   "nasil": [
+    "Leverage = the Keyboard’s level + 1: a +0 Keyboard trades at 1x, a +9 at 10x.",
+    "With no Keyboard in the Crypto slot, the game server refuses to open the position.",
+    "A Reforge trial can lend a higher tier for a set number of trades; your own Keyboard stays as it is."
+   ],
+   "prototip": "The game server reads the Keyboard in your Crypto slot at the moment you open. Trades are in virtual $: no real money moves.",
+   "dengeler": [
+    "Higher leverage brings gains and liquidations closer alike."
+   ],
+   "kararRef": "deployment.service.ts resolveKeyboardMultiplier (level + 1 · KEYBOARD_REQUIRED · Reforge trial) · M1E-MIMARI-NOTU §9 D3"
+  },
+  "ch.pro.barbell": {
+   "baslik": "Barbell Strategy",
+   "zincir": "off-chain",
+   "nedir": "A switch in your Wallet that decides whether Pro can open positions, and how much of your balance they can use.",
+   "nasil": [
+    "ON: you open positions by hand, with at most 10% of your balance in them.",
+    "The other 90% stays protected: it can’t go into a position.",
+    "OFF: the market is closed to trades you open by hand, and switching it off closes every open position."
+   ],
+   "prototip": "The game server checks the switch and the 10% limit in the same step that opens the position, so two quick taps can’t pass the limit. Balances are virtual $.",
+   "dengeler": [
+    "A 10% cap keeps one bad trade small, and keeps a good one small too."
+   ],
+   "kararRef": "memoryCore.strategy.ts BARBELL_RISK_PERCENT 0.10 · deployment.service.ts BARBELL_OFF / BARBELL_RISK_EXCEEDED (transaction içinde) · memoryCore.service.ts MISSION_FOLLOW açık pozisyonları kapatır · M1E-MIMARI-NOTU §9 D3"
+  },
+  "ch.activity.truemind": {
+   "baslik": "TRUE MIND",
+   "zincir": "off-chain",
+   "nedir": "A measure of showing up and moving, day after day. It never drops to zero.",
+   "nasil": [
+    "Movement counts: a finished LFA chain (Omegatsu), a market-price trade in the Item Terminal or a closed Pro position.",
+    "The base is 1: your streak, your will days, your mind score and your league never go below it.",
+    "What you owe is paid only by moving. Money, ads, VIP or a pass never touch it; no interest, no freeze, no repair.",
+    "Nine leagues, from THE WANTING to ETERNITY WITNESS; a league drops at most one step per roll.",
+    "It pays nothing: no Gold, no P1X, no items. Its seals need no claim."
+   ],
+   "prototip": "Kept and rolled on the game server. Every entry comes from a movement the server recorded itself; there is no way to report one by hand.",
+   "kararRef": "tme.service.ts (TME_MOVEMENT_METRICS · MIND_LEAGUES · değişmezler §0.3) · tme.route.ts (yazma ucu yok) · lfa.socket.ts / market.deployment.service.ts / activeMission.service.ts tickTme · M1E-MIMARI-NOTU §9 D3 · D8"
+  },
+  "ch.activity.market": {
+   "baslik": "Pro Trading · Blockchain",
+   "zincir": "off-chain",
+   "nedir": "Leveraged trading on BTC, ETH, SOL and PAXG with live prices and virtual $.",
+   "nasil": [
+    "Prices come from Binance’s live trade stream. If the live price is missing, you can’t open or close a position on a stand-in price.",
+    "Leverage comes from the Keyboard in your Crypto slot.",
+    "Barbell Strategy must be ON, and at most 10% of your balance can be in positions."
+   ],
+   "prototip": "Positions open, close and settle on the game server in virtual $. The price is Binance’s; the money is not real, and there are no deposits or withdrawals.",
+   "kararRef": "coin-kapsami.ts PRO_COINLER · binance.service.ts (btc/eth/sol/paxg @trade) · grid-feed.service.ts getQuotedPrice (FALLBACK/OFFLINE → deployment açmaz, activeMission kapatmaz: 503 PRICE_FEED_UNAVAILABLE) · disclaimer.config.ts · M1E-MIMARI-NOTU §2.2 · §9 D3"
+  },
+  "ch.activity.lfa": {
+   "baslik": "Laser Focus Again",
+   "zincir": "off-chain",
+   "nedir": "A reflex game on the keycaps: chain your taps into a combo, then finish the chain to roll one drop.",
+   "nasil": [
+    "Each hit adds to the combo on the game server: a tap 1, a Dash 3, an Onegetsu 10.",
+    "Finishing the chain (Omegatsu) spends the combo, and the game server rolls the drop.",
+    "Base chances: Basic (Gold or a scroll) 1%, Normal 0.0999%, Paragon 0.0099%, Ancient 0.0009%, Primal 0.00009%; most chains drop nothing.",
+    "Every combo point raises each chance by 0.01% of itself: a 10,000 combo doubles them.",
+    "Doctrine relics never drop; they are earned."
+   ],
+   "prototip": "The game server checks the taps, rolls the drop and puts it in your inventory. Drops are in-game items with no real-world value.",
+   "kararRef": "lfa.config.ts (ACTIONS · BASE_DROP_RATES; DECAY_WINDOW_MS sunucuda çağrılmıyor → metinde yok) · lfa.service.ts ACTIONS · lfa.waterfall.ts calculateDrop · lfa.drop.ts (Basic = GOLD / scroll; doktrin relikleri havuzda değil) · lfa.socket.ts · M1E-MIMARI-NOTU §9 D3"
+  },
+  "ch.terminal.caravan": {
+   "baslik": "CARAVAN · OFFICIAL",
+   "zincir": "off-chain",
+   "nedir": "The game’s own store: fixed Gold prices, no order book and no seller on the other side.",
+   "nasil": [
+    "24 pieces of equipment from 6 to 90 Gold, and 15 doctrine items from 25,000 to 120,000 Gold.",
+    "At most 10 at a time. The Gold is taken and the item delivered in one step, or nothing happens; a retried purchase never charges twice.",
+    "Nothing runs out: the store has no stock limit. An item it lists but can’t deliver is reported as unavailable, not hidden.",
+    "What you buy can be sold to other players in OFFERS. It is marked as bought with Gold, so it earns no badge.",
+    "P1X is not sold here."
+   ],
+   "prototip": "Sold by the game server from one fixed catalog. The store never places orders in the player market (OFFERS). Gold and items are in-game, with no real-world value.",
+   "dengeler": [
+    "Fixed prices don’t follow demand; prices in OFFERS do."
+   ],
+   "kararRef": "caravan-official.katalog.ts (GOLD_PRICES · DOKTRIN_FIYATLARI · RESMI_AZAMI_ADET) · caravan-official.service.ts (tek transaction, clientKey tekrar, origin EARNED, iz PURCHASED_GOLD, unavailable) · commit 87cd6836 · plan §0.4 h.50 · M1E-MIMARI-NOTU §2.3 · §9 D3"
+  }
+ }
+}

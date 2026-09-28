@@ -13,7 +13,7 @@
     "Every order uses your whole match balance, with Fun’s costs: fees, price impact, slippage and borrow.",
     "Rewards: H2O, gold and cosmetics."
    ],
-   "prototip": "Your opponents are bots whose PnL follows the same live price; Binance where the stream answers.",
+   "prototip": "PvP Arena isn’t in the game yet: no opponents are matched. This page describes the design.",
    "urun": "Game server matches real players and settles every match on the live price.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
@@ -67,7 +67,7 @@
     "Out means your position closes; you can keep watching to the end.",
     "Leaving before the start refunds the battery."
    ],
-   "prototip": "19 bots on the live price; the presenter can start a royale now and speed eliminations up to every 10 seconds.",
+   "prototip": "Battle royales aren’t in the game yet: no opponents are matched. This page describes the design.",
    "urun": "Game server with real players.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
@@ -111,7 +111,7 @@
     "Resets at the daily cutoff.",
     "Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.",
+   "prototip": "The PvP Arena board and its rewards aren’t in the game yet; this page describes the design.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)"

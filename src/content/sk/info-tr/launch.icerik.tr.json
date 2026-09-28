@@ -13,7 +13,7 @@
     "Pump, sniper ve rug dinamikleri, gerçek token basmadan öğrenilir.",
     "Lansman ücreti: 20 gold (oyun içi değer). Gerçek tokenların ve oyunun tokenlarının ticker'ları alınmıştır."
    ],
-   "prototip": "Oyun içi kalabalık altı dakikada bir token çıkarır; sniper'lar, balinalar, mezuniyetler ve rug'lar oyun içidir.",
+   "prototip": "Token lansmanları henüz oyunda değil; bu sayfa tasarımı anlatır. Tasarımda yalnız gerçek oyuncular arasında koşar: kalabalık, sniper ya da balina uydurulmaz.",
    "dengeler": [
     "Token çıkarıp onu alan oyunculara karşı işlem yapmak kârı çok kolay taşır.",
     "Kapalı beta öncesi Jupiter'dan sanal token lansmanı için yazılı onay istenir (lisans maddeleri 3.2 ve 3.3)."
@@ -27,7 +27,7 @@
     "ANTI-SNIPER ve VESTED etiketleri yaratıcının lansmanda seçtiğini gösterir.",
     "Grafiğini görmek ve işlem yapmak için bir kart seç."
    ],
-   "prototip": "Oyun içi kalabalık dünya tohumundan altı dakikada bir token çıkarır; kendi lansmanların üstüne eklenir."
+   "prototip": "Token lansmanları henüz oyunda değil; listeyi doldurmak için hiçbiri uydurulmaz. Bu sayfa tasarımı anlatır."
   },
   "launch.status": {
    "baslik": "Durum ve sahipler",
@@ -39,7 +39,7 @@
     "GRADUATED: eğrisini doldurdu ve havuzda işlem görüyor. RUGGED: yaratıcı lansman çantasını kalabalığa sattı; öteki her durumu ezer.",
     "Sahipler, alıp hâlâ tutan hesapları sayar."
    ],
-   "prototip": "Durum tokenın mumlarından gelir. Sahipler oyun içi bir sayımdır: çoğu kalabalık alımı bir ekler, büyük kalabalık satışı bir çıkarır."
+   "prototip": "Lansman durumu ve sahip sayısı henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "launch.bags": {
    "baslik": "Tokenların",
@@ -50,7 +50,7 @@
     "Dev alımınla aldığın lansman çantan, sonradan aldığın tokenlardan ayrı tutulur.",
     "Bugünün manipülasyon tablosunda yalnız satış sayılır."
    ],
-   "prototip": "Bu tarayıcıda tutulur; her token çantanı fiyatlamak için lansmanından yeniden oynatılır."
+   "prototip": "Token lansmanları henüz oyunda değil, bu yüzden çanta yok; bu sayfa tasarımı anlatır."
   },
   "launch.curve": {
    "baslik": "Bonding curve",
@@ -62,7 +62,7 @@
     "Mezuniyette $60.000 ve 250 milyon token aynı fiyattan bir havuz kurar: yaklaşık $240.000 piyasa değeri.",
     "Vesting iki parçayı da orantılı küçültür. Sayılar oyun içi değerlerdir."
    ],
-   "prototip": "Tarayıcında aynı matematik.",
+   "prototip": "Token lansmanları henüz oyunda değil: hiçbir token bir eğri üzerinde işlem görmez. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "İlk alıcılar en ucuz tokenları alır; sniper'lar tam bunun içindir."
    ]
@@ -127,7 +127,7 @@
     "Sana kazandırır, alan herkese kaybettirir.",
     "Satış, kesimden sonra herkesin okuyabildiği kayıtlardadır."
    ],
-   "prototip": "Oyun içi kalabalığın vesting'siz lansmanlarının yaklaşık dörtte biri rug'dır, vesting'lilerin yaklaşık yedide biri. Rug, tokenın işlem listesinde RUG görünür.",
+   "prototip": "Token lansmanları henüz oyunda değil, bu yüzden rug da rug oranı da yok; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Rug burada da gerçek launchpad'lerdeki gibi kârlıdır; caydırıcı olan açık kayıtlardır."
    ]

@@ -25,7 +25,7 @@
     "KEYS fiyatı simgeseldir. Gerçek fiyat yakılan Primal Ancient Legendary'dir: her devir bir tane yok eder.",
     "Neden key: 21 milyon KEYS bütün arz olurdu; bu yüzden fiyat 21 milyon key, 0,21 KEYS."
    ],
-   "prototip": "Talep bu tarayıcıda koşar; boss dövüşü sinematiktir, kararı ödeme verir.",
+   "prototip": "Devir henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Her devir bir Primal Ancient Legendary yok eder."
    ]
@@ -40,7 +40,7 @@
     "Piyasadan alınan KEYS kalkanı ödeyemez: zincirde satıcı alıcıyı seçemez ve cüzdandan ödemek, paranın onu sonsuza dek tutmasına izin verirdi.",
     "Kalkan KEYS'i satıştaki stoğa gider."
    ],
-   "prototip": "Kesimdeki herhangi bir KEYS ödülü onu öder, ilk ödülün hesap kirasından sonra; 1 KEYS'in altındaki ödül bütün alınır (oyun içi varsayım). Yeni koruyucu kalkansız başlar. Oyun içi koruyucu, sunum paneli kalkan vermedikçe savunmasızdır."
+   "prototip": "Tasarım, henüz oyunda değil: kesimdeki herhangi bir KEYS ödülü onu öder, ilk ödülün hesap kirasından sonra; 1 KEYS'in altındaki ödül bütün alınır. Yeni koruyucu kalkansız başlar."
   },
   "legend.keeper": {
    "baslik": "Koruyucu ne alır",

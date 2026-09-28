@@ -11,7 +11,7 @@
     "Every figure points to its on-chain address.",
     "Weak days stay visible, including the days the budget did not cover the buyback."
    ],
-   "prototip": "In-game figures from a seeded model and in-game addresses.",
+   "prototip": "The transparency panel isn’t in the game yet, and no figures or addresses are invented. This page describes the design.",
    "urun": "Read directly from Solana accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",
@@ -29,7 +29,7 @@
     "The budget is announced every day.",
     "The sentence is “every day we buy back at $1 with the announced budget”, never “the $1 floor is guaranteed”."
    ],
-   "prototip": "A seeded fill curve across the UTC day.",
+   "prototip": "The daily buyback isn’t in the game yet, and no fills are invented. This page describes the design.",
    "urun": "The KEYS/USDC order book on OpenBook v2.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback",
@@ -123,7 +123,7 @@
     "Ember bars: weak days, when the budget fell short and the difference stayed in circulation.",
     "Tap a bar for its breakdown."
    ],
-   "prototip": "Seeded in-game days.",
+   "prototip": "The buyback history isn’t in the game yet, and no days are invented. This page describes the design.",
    "urun": "Daily records from the reserve wallet and the KEYS market.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",

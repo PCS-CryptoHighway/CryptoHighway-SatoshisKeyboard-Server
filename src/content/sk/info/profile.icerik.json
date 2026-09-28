@@ -11,7 +11,7 @@
     "Every number comes from signed trade records.",
     "Fun and Ranked can be viewed together or apart."
    ],
-   "prototip": "Your last 100 closed trades in this browser.",
+   "prototip": "The profile page isn’t in the game yet; your closed terminal trades are already kept on the game server.",
    "urun": "Game server, from signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -26,7 +26,7 @@
     "Average trade: the mean percent PnL, each trade measured on its own margin.",
     "Volume: the sum of position sizes (margin × leverage). Liquidations: trades a liquidation closed."
    ],
-   "prototip": "Your last 100 closed trades in this browser, filtered by ALL, FUN or RANKED.",
+   "prototip": "Trading stats aren’t in the game yet; your closed Fun and Ranked terminal trades are already kept on the game server.",
    "urun": "Game server, from signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -39,7 +39,7 @@
     "Net means after every cost: fees, price impact, slippage and borrow.",
     "The dashed line is zero."
    ],
-   "prototip": "Your last 100 closed trades in this browser.",
+   "prototip": "The PnL chart isn’t in the game yet; your closed terminal trades are already kept on the game server.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -55,7 +55,7 @@
     "Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are signed as well; records signed before those fields were added still verify against the earlier list.",
     "Only closed trades are on the card."
    ],
-   "prototip": "Signed with an in-game session secret in this browser.",
+   "prototip": "The shareable card isn’t in the game yet. The game server already signs closed terminal trades (Ed25519) and publishes its public key, so anyone can check them.",
    "urun": "Session key signatures; winners’ records open to everyone after each cutoff.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"

@@ -16,7 +16,7 @@
    ],
    "prototip": "Modelin yerine betiklenmiş bir komut çözümleyici duruyor. Piyasa okumaları Binance bir dakikalık mumlarını kullanır. Hiçbir şey indirilmez, hiçbir şey gönderilmez.",
    "dengeler": [
-    "WebGPU'su olmayan bir tarayıcıda ya da zayıf bir cihazda tarayıcı içi AI çalışmaz.",
+    "Zayıf bir cihazda, cihazın kendi içinde çalışan bir AI çalışmayabilir.",
     "Küçük bir model piyasa analizinde zayıf kalabilir; okuma betimler, söz vermez."
    ]
   },
@@ -68,7 +68,7 @@
     "Her koşul bir kez atar ve silinir. \"alerts\" onları listeler; \"clear alerts\" hepsini siler.",
     "Kademeye göre aynı anda koşul: Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12. Standard'da yok."
    ],
-   "prototip": "Bu tarayıcıda saklanır, saniyede bir canlı fiyatlara karşı denetlenir.",
+   "prototip": "Koşullar henüz oyunda değil: hiçbir şey saklanmaz ya da izlenmez. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Koşul bir uyarıdır, emir değil: başında değilsen o fiyatta hiçbir şey olmaz."
    ]

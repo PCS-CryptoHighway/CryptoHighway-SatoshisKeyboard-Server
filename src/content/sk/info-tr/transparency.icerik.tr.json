@@ -11,7 +11,7 @@
     "Her rakam kendi zincir adresini gösterir.",
     "Zayıf günler görünür kalır, bütçenin geri alımı karşılamadığı günler dahil."
    ],
-   "prototip": "Tohumlu bir modelden oyun içi rakamlar ve oyun içi adresler.",
+   "prototip": "Şeffaflık paneli henüz oyunda değil; rakam ya da adres uydurulmaz. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Şirketin zayıf günleri herkese görünür."
    ]
@@ -25,7 +25,7 @@
     "Bütçe her gün açıklanır.",
     "Cümle “her gün açıklanan bütçeyle $1'den geri alıyoruz”dur, asla “$1 tabanı garantilidir” değil."
    ],
-   "prototip": "UTC günü boyunca tohumlu bir dolum eğrisi.",
+   "prototip": "Günlük geri alım henüz oyunda değil; dolum uydurulmaz. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Gelirin geri alımı karşılamadığı bir günde dağıtılan KEYS'in bir kısmı geri alınamaz ve dolaşımda kalır."
    ]
@@ -95,7 +95,7 @@
     "Köz çubuklar: zayıf günler; bütçe yetişmedi, fark dolaşımda kaldı.",
     "Dökümü için bir çubuğa dokun."
    ],
-   "prototip": "Tohumlu oyun içi günler.",
+   "prototip": "Geri alım geçmişi henüz oyunda değil; gün uydurulmaz. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Zayıf günler asla gizlenmez."
    ]

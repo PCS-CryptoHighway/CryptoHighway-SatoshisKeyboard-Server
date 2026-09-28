@@ -13,7 +13,7 @@
     "Pump, sniper and rug dynamics, learned without minting a real token.",
     "Launch fee: 20 gold (in-game value). Tickers of real tokens and of the game’s tokens are taken."
    ],
-   "prototip": "The in-game crowd launches a token every six minutes; snipers, whales, graduations and rugs are in-game.",
+   "prototip": "Token launches aren’t in the game yet; this page describes the design. By design they run between real players only: no crowd, snipers or whales are invented.",
    "urun": "Game server, off-chain, with virtual dollars, following Studio’s rules; Studio itself isn’t called and nothing is minted.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode; Jupiter license",
@@ -31,7 +31,7 @@
     "ANTI-SNIPER and VESTED tags show what the creator chose at launch.",
     "Pick a card to see its chart and trade it."
    ],
-   "prototip": "The in-game crowd launches a token every six minutes from the world seed; your own launches are added on top.",
+   "prototip": "Token launches aren’t in the game yet, and none are invented to fill the list. This page describes the design.",
    "urun": "Every player’s launches, from the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
@@ -47,7 +47,7 @@
     "GRADUATED: filled its curve and trades on the pool. RUGGED: the creator sold the launch bag into the crowd; it overrides every other status.",
     "Holders count the accounts that bought and still hold."
    ],
-   "prototip": "Status comes from the token’s candles. Holders is an in-game count: most crowd buys add one, bigger crowd sales remove one.",
+   "prototip": "Launch status and holder counts aren’t in the game yet; this page describes the design.",
    "urun": "Game server, off-chain; holders are real players’ accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
@@ -62,7 +62,7 @@
     "Your launch bag, bought with your dev buy, is kept apart from tokens you bought later.",
     "Only a sale counts on today’s manipulation board."
    ],
-   "prototip": "Kept in this browser; each token replays from its launch to price your bag.",
+   "prototip": "Token launches aren’t in the game yet, so there are no bags; this page describes the design.",
    "urun": "Game server, off-chain, with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
@@ -78,7 +78,7 @@
     "At graduation the $60,000 and 250 million tokens seed a pool at the same price: a market cap of about $240,000.",
     "Vesting shrinks both parts in proportion. Numbers are in-game values."
    ],
-   "prototip": "The same math in your browser.",
+   "prototip": "Token launches aren’t in the game yet: no token trades on a curve. This page describes the design.",
    "urun": "Game server, off-chain: Studio’s dynamic bonding curve math with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -163,7 +163,7 @@
     "It pays you and costs everyone who bought.",
     "The sale is in the records everyone can read after the cutoff."
    ],
-   "prototip": "About a quarter of the in-game crowd’s unvested launches are rugs, and about one in seven vested ones. A rug shows as RUG on the token’s trade list.",
+   "prototip": "Token launches aren’t in the game yet, so there are no rugs and no rug rates; this page describes the design.",
    "urun": "Game server, off-chain, with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
