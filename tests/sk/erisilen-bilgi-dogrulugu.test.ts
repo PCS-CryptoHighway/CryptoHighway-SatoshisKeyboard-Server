@@ -34,6 +34,7 @@ import {
   ARCADE_TUR_MS,
 } from '../../src/features/sk-onboarding/arcade-tur.rules';
 import { BASLANGIC_PAKETI_DOLAR } from '../../src/features/sk-cekirdek/para.rules';
+import { DEMO } from '../../src/features/sk-cekirdek/sk.config';
 
 type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
 
@@ -153,21 +154,58 @@ describe('E3 — arcade turu kuruldu: sayılar koddan', () => {
 });
 
 // ── E4 ────────────────────────────────────────────────────────────────────
-describe('E4 — h.34 başlangıç paketi: yalnız sanal $, bir kez', () => {
+// M2 · S2-a (2026-09-28): h.34 paketinin yanına G4 kiti geldi (`cuzdan.service.ts`
+// `kitVer`: SK_STARTER_KIT — gold · H2O · Standard klavye · Master · scroll'lar;
+// sayılar `sk.config` `starterPack`/`forge.kit`). Eski "gold/H2O/klavye gelmez"
+// cümlesi bayatladı; sayılar KODDAN okunur.
+describe('E4 — başlangıç paketi: sanal $ (h.34) + kit (M2 G4), bir kez', () => {
   const enTutar = `$${BASLANGIC_PAKETI_DOLAR.toLocaleString('en-US')}`;
   const trTutar = `$${BASLANGIC_PAKETI_DOLAR.toLocaleString('en-US').replace(/,/g, '.')}`;
+  const { gold: KIT_GOLD, h2o: KIT_H2O } = DEMO.starterPack;
+  const { copy: KIT_COPY, boost: KIT_BOOST } = DEMO.forge.kit;
   it.each(['bar.usd', 'wallet.connect', 'wallet.starter'])('%s tutar koddan', (k) => {
     expect(metin(EN[k])).toContain(enTutar);
     expect(metin(TR[k])).toContain(trTutar);
   });
-  it('wallet.starter: prototipin gold/H2O/klavye paketi VERİLMİYOR', () => {
-    expect(EN['wallet.starter'].prototip).not.toMatch(/300 gold|40 H2O|sets your virtual dollars|Standard \+0/);
-    expect(EN['wallet.starter'].prototip).toMatch(/No gold, no H2O and no keyboards/);
-    expect(TR['wallet.starter'].prototip).toMatch(/gold, H2O ve klavye gelmez/);
+  it('wallet.starter: kit kalemleri koddan, eski "gelmez" cümlesi yok (EN+TR)', () => {
+    for (const [D, klavye] of [[EN, /Satoshi’s Keyboard Standard \+0 \(equipped\)/], [TR, /Satoshi’s Keyboard Standard \+0’ın \(kuşanılı\)/]] as const) {
+      const m = D['wallet.starter'].prototip ?? '';
+      expect(m).toContain(`${KIT_GOLD} gold`);
+      expect(m).toContain(`${KIT_H2O} H2O`);
+      expect(m).toContain(`${KIT_COPY} Copy Scroll`);
+      expect(m).toContain(`${KIT_BOOST} Boost Scroll`);
+      expect(m).toMatch(klavye);
+      expect(m).toMatch(/Quantum Reforge Master Standard \+0/);
+    }
+    expect(EN['wallet.starter'].prototip).not.toMatch(/No gold, no H2O|sets your virtual dollars/);
+    expect(TR['wallet.starter'].prototip).not.toMatch(/klavye gelmez/);
+    // geriye dönük tek seferlik hak yazılı; küçülen paket hâlâ tasarım
+    expect(EN['wallet.starter'].prototip).toMatch(/connected before the kit existed gets it once/);
+    expect(metin(EN['wallet.starter'])).toMatch(/Design, not in the game yet: generous early on/);
   });
-  it('bar.gold: paket gold vermez, arcade girişi gold alır', () => {
+  it('bar.gold: paket gold verir (koddan), arcade girişi gold alır', () => {
     expect(EN['bar.gold'].prototip).toMatch(new RegExp(`Arcade entry costs ${ARCADE_GIRIS_GOLD} gold`));
+    expect(EN['bar.gold'].prototip).toContain(`The starter pack adds ${KIT_GOLD} gold, once.`);
+    expect(EN['bar.gold'].prototip).not.toMatch(/adds no gold/);
     expect(TR['bar.gold'].prototip).toMatch(new RegExp(`Arcade girişi ${ARCADE_GIRIS_GOLD} gold`));
+    expect(TR['bar.gold'].prototip).toContain(`bir kerelik ${KIT_GOLD} gold ekler`);
+    expect(TR['bar.gold'].prototip).not.toMatch(/gold vermez/);
+  });
+  it('bar.h2o: sunucuda bakiye var (kit koddan), harcama/çip henüz yok', () => {
+    expect(EN['bar.h2o'].prototip).toContain(`the starter pack adds ${KIT_H2O} H2O`);
+    expect(EN['bar.h2o'].prototip).not.toMatch(/no H2O balance/);
+    expect(EN['bar.h2o'].prototip).toMatch(/not in the game yet/);
+    expect(TR['bar.h2o'].prototip).toContain(`başlangıç paketi ${KIT_H2O} H2O ekler`);
+    expect(TR['bar.h2o'].prototip).toMatch(/henüz oyunda değil/);
+  });
+  it('landing.keyboard · bar.standard: Standard +0 gerçek eşya; seviye/forge henüz yok', () => {
+    for (const k of ['landing.keyboard', 'bar.standard']) {
+      expect(EN[k].prototip).toMatch(/starter pack/);
+      expect(EN[k].prototip).toMatch(/aren’t on the game server yet/);
+      expect(EN[k].prototip).not.toMatch(/keyboard items, levels, tiers and the forge aren’t|Shown as Standard \+0 on your account/);
+      expect(TR[k].prototip).toMatch(/başlangıç paketi/);
+      expect(TR[k].prototip).toMatch(/henüz oyun sunucusunda değil/);
+    }
   });
 });
 

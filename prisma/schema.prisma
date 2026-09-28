@@ -213,6 +213,11 @@ model User {
   skOnboarding           SkOnboarding?
   skStrikes              SkStrike[]
   skArcadeEntries        SkArcadeEntry[]
+  skKeyboards            SkKeyboard[]
+  skSeeds                SkSeed[]
+  skRolls                SkRoll[]
+  skForgeLogs            SkForgeLog[]
+  skPackOpenings         SkPackOpening[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -444,6 +449,8 @@ model UserItem {
   userItemEquipments        UserItemEquipment[]
   barterItems               BarterItem[]
   seferler                  Sefer[]
+  /// SK (2.0) · M2 — klavye/Master örneğinin SK ayrıntısı (1:1, `SkKeyboard.userItemId`).
+  skKeyboard                SkKeyboard?
 
   @@unique([userId, itemId, level], name: "user_item_unique_user_item")
   @@index([userId, itemId], map: "idx_useritem_user_item")
@@ -1284,6 +1291,13 @@ model ActiveMission {
   order          Deployment?         @relation(fields: [orderId], references: [id])
   missionSession UserMissionSession? @relation(fields: [missionSessionId], references: [id], onDelete: SetNull)
 
+  /// SK (2.0) · M2 (G3) — pozisyonu açan kuşanılmış SK klavyesi (`SkKeyboard.id`).
+  /// M1-D'de boş-olabilir dize olarak doğdu (`sk-terminal` göçü); M2 göçü sütunu
+  /// idempotent ekler (`IF NOT EXISTS`) ve FK'yi bağlar. Null serbest: CH_13
+  /// satırları ve klavyesiz açılışlar null kalır; klavye silinirse SET NULL.
+  keyboardRef String?
+  skKeyboard  SkKeyboard? @relation(fields: [keyboardRef], references: [id], onDelete: SetNull)
+
   @@unique([orderId])
   @@index([userId, status])
   @@index([symbol, status])
@@ -1477,6 +1491,14 @@ model UserMissionProgress {
   /// Her Omegatsu sonunda finalState.peak_aps ile karşılaştırılır, daha yüksekse güncellenir.
   /// Streak page'de "EFFORT" tile'ı bu değeri gösterir.
   bestPeakAps        Float     @default(0)
+  /// SK (2.0) · M2 — seri TEK sayaçtır (`currentStreak`, Streak KARAR); SK'nin
+  /// günlük gold'u günde bir kez claim edilir: claim edilen UTC günü
+  /// (epoch gün sayısı). Null = hiç claim edilmedi.
+  skGoldClaimedDay   Int?
+  /// SK seri taşları (7/30/100) — ilk ulaşıldığı an; kozmetik bir kez verilir.
+  skMilestone7At     DateTime?
+  skMilestone30At    DateTime?
+  skMilestone100At   DateTime?
   createdAt          DateTime  @default(now())
   updatedAt          DateTime  @updatedAt
 
@@ -4367,6 +4389,18 @@ model SkWallet {
   /// daha sor. Kararı istemci verir; sayıyı sunucu tutar.
   deferCount      Int               @default(0)
   lastDeferredAt  DateTime?
+  /// SK (2.0) · M2 — zarın OYUNCU tohumu (commit-reveal). Boşsa ilk atışta
+  /// `randomSeedHex(8)` yazılır; oyuncu değiştirirse sunucu tohumu zorla döner.
+  clientSeed      String?
+  /// Trial klavyelerin başladığı an (bağlanmada; S2-d yazar).
+  trialStartedAt  DateTime?
+  /// Günlük tek replay'in UTC günü (epoch gün) ve kademesi.
+  trialReplayDay  Int?
+  trialReplayTier SkTier?
+  /// G4 başlangıç kiti (`SK_STARTER_KIT`) verildiği an — hesap başına bir kez.
+  kitGrantedAt    DateTime?
+  /// Hesap başına artan seri no sayacı (klavye/Master `#0001`).
+  serialCounter   Int               @default(0)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
@@ -4514,5 +4548,198 @@ model SkArcadeEntry {
   user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([roundId, userId])
+  @@index([userId, createdAt])
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// SK (2.0) · M2 çekirdek — klavye, zar (commit-reveal), forge ve paket kaydı
+// (2026-09-28, `M2-MIMARI-NOTU.md` §3). Yalnız EKLEME: yeni tablolar ve
+// enum'lar; `SkWallet` +6, `UserMissionProgress` +4 sütun (hepsi boş-olabilir
+// ya da DEFAULT'lu), `ActiveMission.keyboardRef` FK. Göç `…_sk_m2`.
+// Eşya = `Item`/`UserItem` (tek envanter); SK ayrıntısı 1:1 uzantıda.
+// ══════════════════════════════════════════════════════════════════════════
+
+/// İki forge edilebilir SK eşyası.
+enum SkForgeKind {
+  KEYBOARD
+  MASTER
+}
+
+/// `sk-klavye/keyboard.rules.ts` `Tier` ile BİREBİR (7 bant).
+enum SkTier {
+  STANDARD
+  PARAGON
+  ANCIENT
+  LEGENDARY
+  ANCIENT_LEGENDARY
+  PRIMAL
+  PAL
+}
+
+/// Trial klavyesinin hâli: süresi bitince EMBER olur, satır silinmez.
+enum SkKeyboardStatus {
+  ACTIVE
+  EMBER
+}
+
+/// Zar atışının kime ait olduğu.
+enum SkRollPurpose {
+  FORGE
+  PACK
+}
+
+enum SkPackId {
+  SCROLL
+  COSMETIC
+}
+
+/// Paket açılış parası (KEYS M3'te; h.42).
+enum SkPackCurrency {
+  GOLD
+  H2O
+}
+
+/// SK klavyesi ya da Master'ı — bir `UserItem` satırının (kod `SK_KEYBOARD` /
+/// `SK_MASTER`) 1:1 uzantısı. Örnek başına bir satır: `UserItem.level` bu
+/// eşyalarda kademe DEĞİL, hesap içi seri numarasıdır (`serial`; tekil
+/// `(userId, itemId, level)` indeksi örnekleri ayırır). Kademe ve seviye
+/// burada: `tier` + `plus` (kaldıraç `leverageOf(tier, plus)`).
+model SkKeyboard {
+  id            String           @id @default(uuid())
+  userId        String
+  userItemId    String           @unique
+  kind          SkForgeKind
+  tier          SkTier           @default(STANDARD)
+  /// Bant içi seviye (Standard +0 … +10).
+  plus          Int              @default(0)
+  /// Hesap içi seri no (`SkWallet.serialCounter`); ekranda `#0001`.
+  serial        Int
+  season        Int              @default(1)
+  /// M1-D §3.5 bataryası (Fun / Ranked).
+  batteryPlay   Int              @default(3)
+  batteryRanked Int              @default(3)
+  /// Tek kuşanılmış klavye: göçteki kısmi tekil indeks
+  /// `SkKeyboard_one_equipped_per_user` (Master kuşanılmaz).
+  equipped      Boolean          @default(false)
+  /// Trial klavyelerin bitişi (sunucu saati); null = kalıcı.
+  trialEndsAt   DateTime?
+  status        SkKeyboardStatus @default(ACTIVE)
+  /// M3/M4 için hazır; bugün 0 / false.
+  keysSpent     Decimal          @default(0) @db.Decimal(36, 0)
+  legend        Boolean          @default(false)
+  createdAt     DateTime         @default(now())
+  updatedAt     DateTime         @updatedAt
+
+  user           User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userItem       UserItem        @relation(fields: [userItemId], references: [id], onDelete: Cascade)
+  forgeLogs      SkForgeLog[]
+  activeMissions ActiveMission[]
+
+  @@unique([userId, serial])
+  @@index([userId, kind])
+}
+
+/// Zarın SUNUCU tohumu (commit-reveal). Oyuncu başına tek AÇIK tohum
+/// (`revealedAt` null; göçteki kısmi tekil indeks `SkSeed_one_open_per_user`).
+/// `serverSeed` açığa çıkana dek hiçbir DTO'ya girmez; `hash` (sha256) girer.
+/// `rotateAt` atıştan sonra tohum döner: `revealedAt` yazılır, yenisi açılır.
+model SkSeed {
+  id         String    @id @default(uuid())
+  userId     String
+  serverSeed String
+  hash       String
+  /// Sıradaki nonce = bu tohumla yapılmış atış sayısı.
+  nonceCount Int       @default(0)
+  rotateAt   Int       @default(20)
+  revealedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  user  User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  rolls SkRoll[]
+
+  @@index([userId, createdAt])
+}
+
+/// Tek bir zar atışı — `rollBps(serverSeed, clientSeed, nonce)`. Tohum açığa
+/// çıkınca herkes `verifyRoll` ile yeniden hesaplar.
+model SkRoll {
+  id         String        @id @default(uuid())
+  userId     String
+  seedId     String
+  nonce      Int
+  clientSeed String
+  /// 0–9 999
+  bps        Int
+  purpose    SkRollPurpose
+  /// Atışı tüketen kaydın kimliği (forge `strikeId` / paket `openingId`).
+  refId      String?
+  createdAt  DateTime      @default(now())
+
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  seed             SkSeed         @relation(fields: [seedId], references: [id], onDelete: Cascade)
+  forgeLog         SkForgeLog?
+  packOpening      SkPackOpening? @relation("SkPackOpeningRoll")
+  packCosmeticRoll SkPackOpening? @relation("SkPackOpeningCosmeticRoll")
+
+  @@unique([seedId, nonce])
+  @@index([userId, createdAt])
+}
+
+/// Forge vuruşu kaydı. `strikeId` istemcinin idempotency anahtarı: aynı
+/// anahtar aynı cevabı döner (`resultJson`). Başarısızlıkta eşya yanmaz.
+model SkForgeLog {
+  id         String   @id @default(uuid())
+  userId     String
+  strikeId   String
+  keyboardId String
+  stepIndex  Int
+  fromTier   SkTier
+  fromPlus   Int
+  toTier     SkTier
+  toPlus     Int
+  boost      Boolean  @default(false)
+  copy       Boolean  @default(false)
+  costGold   Int      @default(0)
+  costP1x    Decimal  @default(0) @db.Decimal(36, 6)
+  costKeys   Decimal  @default(0) @db.Decimal(36, 0)
+  chanceBps  Int
+  rollId     String   @unique
+  success    Boolean
+  /// Vuruşun istemciye dönen cevabı — aynı `strikeId` bunu aynen alır.
+  resultJson Json?
+  createdAt  DateTime @default(now())
+
+  user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  keyboard SkKeyboard @relation(fields: [keyboardId], references: [id], onDelete: Cascade)
+  roll     SkRoll     @relation(fields: [rollId], references: [id], onDelete: NoAction)
+
+  @@unique([userId, strikeId])
+  @@index([userId, createdAt])
+}
+
+/// Açık oranlı paket açılışı. `openingId` istemcinin idempotency anahtarı.
+/// Geri alım yalnız SON açılışta ve `buybackUntil` içinde (sunucu denetler).
+/// `price` paranın kendi biriminde: gold tam sayı, H2O centi.
+model SkPackOpening {
+  id             String         @id @default(uuid())
+  userId         String
+  openingId      String
+  packId         SkPackId
+  currency       SkPackCurrency
+  price          Int
+  chainFee       Int            @default(0)
+  rollId         String         @unique
+  oddsRowId      String
+  rewardJson     Json
+  cosmeticRollId String?        @unique
+  buybackUntil   DateTime
+  soldBackAt     DateTime?
+  createdAt      DateTime       @default(now())
+
+  user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roll         SkRoll  @relation("SkPackOpeningRoll", fields: [rollId], references: [id], onDelete: NoAction)
+  cosmeticRoll SkRoll? @relation("SkPackOpeningCosmeticRoll", fields: [cosmeticRollId], references: [id], onDelete: NoAction)
+
+  @@unique([userId, openingId])
   @@index([userId, createdAt])
 }

@@ -59,4 +59,23 @@ describe('SK bayrak kapısı', () => {
     // Sayı M1-B/C modülleriyle büyür; kapı adlardan ÖNCE kurulmuştu.
     expect(sk.length).toBeGreaterThanOrEqual(1);
   });
+
+  // M2 (2026-09-28, `M2-MIMARI-NOTU.md` §3.6): yedi modül bayrağı TEK commit'te
+  // doğar — uçları sonra gelse de adlar kayıtta, kapalı ve tekil.
+  it('Y4 · M2 bayrakları (7) seed listesinde, kapalı doğar', () => {
+    const M2 = [
+      'SK_FORGE_ENABLED',
+      'SK_PACKS_ENABLED',
+      'SK_TRIAL_ENABLED',
+      'SK_STREAK_ENABLED',
+      'SK_IAP_H2O_ENABLED',
+      'SK_ADS_ENABLED',
+      'SK_GUIDE_ENABLED',
+    ];
+    const seed = new Map(PHASE_FLAG_SEED.map((f) => [f.key, f.description]));
+    for (const k of M2) {
+      expect(seed.has(k)).toBe(true);
+      expect(seed.get(k)!.toLocaleLowerCase('tr')).toMatch(/kapalı doğar/);
+    }
+  });
 });

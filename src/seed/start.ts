@@ -7,6 +7,7 @@ import { seedRefinementConfig } from './refinement-config.seed';
 import { seedStreakMilestones } from './streak-milestones.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
 import { seedContentTranslations } from './content-translation.seed';
+import { seedSkItems } from './sk-items.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { SUBSCRIPTION_PLAN_SEEDS } from './subscription-plans';
 import {
@@ -443,6 +444,8 @@ export async function seedMasterItems() {
       create: { ...item, status: 'ACTIVE', gameId: lfaGame?.id ?? null },
     });
   }
+  // SK (2.0) · M2 — SK_KEYBOARD · SK_MASTER · SK_COSMETIC · H2O (tek envanter).
+  await seedSkItems(prisma);
 }
 
 async function seedUserItems() {

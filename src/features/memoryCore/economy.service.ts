@@ -92,7 +92,25 @@ export type EconomyMutationKind =
    */
   | 'SK_ARCADE_STAKE'
   | 'SK_ARCADE_PAYOUT'
-  | 'SK_ARCADE_REFUND';
+  | 'SK_ARCADE_REFUND'
+  /**
+   * SK (2.0) · M2 (`M2-MIMARI-NOTU.md` §3.4). Anahtarlar deterministik:
+   * kit `sk-starter-kit:<uid>` (hesap başına bir kez; G4 — h.34 paketinin
+   * aynı bağlanma olayına İKİNCİ mutasyon, ikinci paket doğmaz) · forge
+   * `sk-forge:<strikeId>` · paket `sk-pack:<openingId>` / geri alım
+   * `sk-pack-buyback:<openingId>` · seri `sk-streak:<uid>:<gün>`. H2O bir
+   * `Item` yığınıdır (centi, `para.rules` `H2O_UNIT_SCALE`) ve `items` ile
+   * geçer — yeni sütun açılmadı.
+   */
+  | 'SK_STARTER_KIT'
+  | 'SK_FORGE_COST'
+  | 'SK_PACK_OPEN'
+  | 'SK_PACK_BUYBACK'
+  | 'SK_STREAK_REWARD'
+  | 'SK_QUEST_REWARD'
+  | 'SK_TRIAL'
+  | 'SK_H2O_TOPUP'
+  | 'SK_AD_H2O';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
