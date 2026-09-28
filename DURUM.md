@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-09-28 · M3 · S4-D — perps akışı + şeffaflık (dal `sk-m3-akis`, worktree `../Server-m3-akis`, taban `origin/sk` @ `50ed00f1`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
+- **(1/n) kod + test — `630d6c43`:** `sk-akis` (3 uç + `sk:flow` kancası) · `sk-seffaflik` (`SkTreasuryDaily` + rollup cron + 2 uç) · F1–F4 10/10 · T1–T4 10/10. Ayrıntı ve sözleşme tablosu bu bölümün kapanışında.
+
 ## 2026-09-28 · M1-D BİRLEŞİM HAZIRLIĞI (dal `sk-terminal-birlesim`, worktree `../Server-tbirlesim`, taban `origin/sk` @ `13a91769` + `--no-ff origin/sk-terminal` @ `50ba9ddd`; Opus 5.5 · High; `sk`ye DOKUNULMADI — ff'i Reader "birleştir" deyince orkestra/Reader yapar)
 - **Çakışmalar:** `DURUM.md` → iki bölüm de kaldı (sk-tr-bilgi önce, sk-terminal sonra) · `src/content/sk/info/index.json` → elle çözülmedi, `node tools/sk-icerik/cikar.mjs` ile yeniden üretildi. `dogruluk.mjs` otomatik birleşti.
 - **Kanıt:** `cikar.mjs --denetle` **fark 0 · bayat 0** · `duzeltilenAlan` 87 · `tr` kismi 33/34 (bekleyen: terminal) · `tsc` src 0 / tests 0 · `pre-push` ✅ **21 kapı, kırmızı yok** (26 s) · jest `tests/sk` **25 suite / 355 test** yeşil (kendi DB kopyası `cryptohighway_sk_tbirlesim_test`, `-T cryptohighway_sk_test`; `migrate deploy` "No pending migrations" — terminal göçleri şablonda zaten vardı) · `node_modules` APFS klonu (`cp -c`) + `prisma generate` (paylaşılan `../Server/node_modules`'a DOKUNULMADI).
