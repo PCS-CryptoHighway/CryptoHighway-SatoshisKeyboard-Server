@@ -38,6 +38,7 @@ import {
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
 import terminalRouter, { SK_TERMINAL_BAYRAGI } from '../sk-terminal/terminal.route';
+import kesimRouter, { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.route'; // M3-A
 import { skKapisi, skModulKapisi } from './sk.controller';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
@@ -53,6 +54,9 @@ router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
 // M1-D (2026-09-27): CryptoTerminal — kendi bayrağı, KAPALI DOĞAR.
 router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
+// M3-A (S3-A): kesim + kulvarlar + board'lar — `/sk/boards*` · `/sk/cutoff*`; kapalı doğar.
+router.use(['/boards', '/cutoff'], skModulKapisi(SK_KESIM_BAYRAGI));
+router.use('/', kesimRouter);
 
 /**
  * @openapi

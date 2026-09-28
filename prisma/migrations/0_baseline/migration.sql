@@ -1800,6 +1800,7 @@ CREATE TABLE "EconomyMutation" (
     "itemsJson" JSONB,
     "refId" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "deltaKeyUnits" BIGINT NOT NULL DEFAULT 0,
 
     CONSTRAINT "EconomyMutation_pkey" PRIMARY KEY ("id")
 );
@@ -4084,6 +4085,7 @@ CREATE TABLE "SkWallet" (
     "connectedAt" TIMESTAMP(3),
     "deferCount" INTEGER NOT NULL DEFAULT 0,
     "lastDeferredAt" TIMESTAMP(3),
+    "keyUnits" BIGINT NOT NULL DEFAULT 0,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -4199,4 +4201,60 @@ CREATE INDEX "SkArcadeEntry_userId_createdAt_idx" ON "SkArcadeEntry"("userId", "
 ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_roundId_fkey"
     FOREIGN KEY ("roundId") REFERENCES "SkArcadeRound"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- M3-A · S3-A kesim (2026-09-28) — ayna: `20260930230000_sk_m3_kesim`
+CREATE TABLE "SkLaneEntry" (
+    "id" TEXT NOT NULL,
+    "lane" TEXT NOT NULL,
+    "windowStart" TIMESTAMP(3) NOT NULL,
+    "userId" TEXT NOT NULL,
+    "score" DOUBLE PRECISION NOT NULL,
+    "rank" INTEGER NOT NULL,
+    "source" TEXT NOT NULL,
+    "frozenAt" TIMESTAMP(3) NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkLaneEntry_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "SkLaneEntry_lane_windowStart_userId_key" ON "SkLaneEntry"("lane", "windowStart", "userId");
+CREATE INDEX "SkLaneEntry_lane_windowStart_rank_idx" ON "SkLaneEntry"("lane", "windowStart", "rank");
+CREATE INDEX "SkLaneEntry_userId_windowStart_idx" ON "SkLaneEntry"("userId", "windowStart");
+
+CREATE TABLE "SkCutoff" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "windowStart" TIMESTAMP(3) NOT NULL,
+    "cutoffAt" TIMESTAMP(3) NOT NULL,
+    "scheduled" BOOLEAN NOT NULL DEFAULT true,
+    "lines" JSONB NOT NULL,
+    "grossKey" BIGINT NOT NULL DEFAULT 0,
+    "rentKey" BIGINT NOT NULL DEFAULT 0,
+    "shieldKey" BIGINT NOT NULL DEFAULT 0,
+    "totalKey" BIGINT NOT NULL DEFAULT 0,
+    "h2oCenti" INTEGER NOT NULL DEFAULT 0,
+    "goldQty" DECIMAL(18,2) NOT NULL DEFAULT 0,
+    "goldPaid" INTEGER NOT NULL DEFAULT 0,
+    "solUsd" DOUBLE PRECISION,
+    "summary" TEXT NOT NULL,
+    "digest" TEXT NOT NULL,
+    "signature" TEXT,
+    "signatureKeyId" TEXT,
+    "signatureVersion" TEXT,
+    "mutationId" TEXT,
+    "paidAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkCutoff_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "SkCutoff_userId_windowStart_key" ON "SkCutoff"("userId", "windowStart");
+CREATE INDEX "SkCutoff_windowStart_idx" ON "SkCutoff"("windowStart");
+CREATE INDEX "SkCutoff_userId_createdAt_idx" ON "SkCutoff"("userId", "createdAt");
+
+ALTER TABLE "SkLaneEntry" ADD CONSTRAINT "SkLaneEntry_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkCutoff" ADD CONSTRAINT "SkCutoff_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

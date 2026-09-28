@@ -72,6 +72,15 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK CryptoTerminal (/sk/terminal: markets · quote · positions · trades · flow · board · lanes · signing-key) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Fiyat yalnız canlı (tik ≤ 5 sn), yoksa PRICE_OFFLINE; ücret 10 bps her dolumda.',
   },
+  // M3-A (2026-09-28, `M3-MIMARI-NOTU.md` §4.1 sk-kesim): günlük kesim +
+  // kulvar board'ları. Şemsiyenin ALTINDA, kullanıcı-bazlı (`allowUserIds`).
+  // Runner (`sk.cutoff.tick`) bayraktan BAĞIMSIZ koşar; bayrak okuma yüzeyidir.
+  {
+    key: 'SK_CUTOFF_ENABLED',
+    description:
+      'SK günlük kesim ve board\'lar (/sk/boards · /sk/boards/me · /sk/cutoff/next · history · :windowStart) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Kaynağı kurulmamış kulvar listelenmez; kesim penceresi bir kez öder, imzalı kayıt bırakır.',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {
