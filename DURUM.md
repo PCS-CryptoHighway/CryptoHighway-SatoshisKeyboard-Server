@@ -1,5 +1,25 @@
 # DURUM — Server
 
+## 2026-09-29 · Ham SQL saat dilimi taraması (dal `sk-tz-tarama`, worktree `../Server-tz`, taban `origin/sk` @ `50ed00f1`; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
+Tetik: M3 S4-D (`sk-m3-akis`) dilimsiz `timestamp(3)` sütunu JS `Date` ile ham SQL'de karşılaştırılınca OTURUM dilimiyle (Europe/Istanbul) 3 sa kaydığını buldu. Aynı sınıf bütün repoda tarandı (`$queryRaw`/`$executeRaw`/`Prisma.sql`/`*Unsafe` + `NOW()`/`date_trunc`/`::date`/`CURRENT_*`/`AT TIME ZONE`/`EXTRACT`/tarih karşılaştırması; `src` · `scripts` · `tools` · migrations).
+| Yer | Ne | Sınıf |
+|---|---|---|
+| `src/features/user/user-record.service.ts:134,141` | `NOW()` → dilimsiz `createdAt`/`updatedAt` (INSERT + ON CONFLICT) | **A → düzeltildi** |
+| `src/features/clash/clash.service.ts:415,436,484,491` | `NOW()` → `ClashRank.updatedAt` (4 yer) | **A → düzeltildi** |
+| `src/features/memoryCore/memoryCore.service.ts:1032-1033` | sıralama imleci `w."createdAt" <,= ${Date}` | **A → düzeltildi** |
+| `scripts/report-founder-funnel.ts` (→ `.core.ts:24`) | rapor penceresi `"createdAt" >= ${Date}` | **A → düzeltildi** |
+| `src/features/tme/tme.service.ts` `ts()` + 12 kullanım | ISO `::timestamp` (dilimden bağımsız) | B |
+| `tme.service.ts:925` | `EXTRACT(DOW FROM "dayKeyUtc")` dilimsiz sütun | B |
+| `tme.service.ts:767` | `ts(now)::timestamptz - "lastMovementAt"` — iki taraf aynı dilimle çevrilir | C (yalnız yaz saati geçişinde 1 sa; İstanbul'da yaz saati yok) |
+| Prisma `@default(now())` | motor üretir — **ölçüldü** İstanbul oturumunda sapma 0 dk | B |
+| migrations `DEFAULT CURRENT_TIMESTAMP` | ham INSERT sütunu atlarsa +180 dk (**ölçüldü**); bugün iki ham INSERT de sütunu açık yazıyor | C (tuzak) |
+| `store.item.service` ORDER BY `createdAt` · `scripts/test-gate.sh` `pg_stat_activity` | sıralama / timestamptz | B |
+| `FOR UPDATE` / advisory lock / `SELECT 1` ham sorguları (≈20) | zaman yok | — |
+- Düzeltme: yazmada `(NOW() AT TIME ZONE 'UTC')`; karşılaştırmada sütun `AT TIME ZONE 'UTC'` (S4-D emsali) ya da indeksli raporda `${date.toISOString()}::timestamp` (tme `ts()` emsali, `[name, createdAt]` indeksi kalır).
+- **Kanıt:** YENİ `tests/core/saat-dilimi-ham-sql.test.ts` — oturum dilimini `ALTER ROLE CURRENT_USER IN DATABASE … SET timezone` ile açıkça İstanbul'a kurar (vakum: `LOCALTIMESTAMP − UTC = 3 sa` ölçülür), `afterAll`da geri alır (ölçüldü: rol ayarı 0 satır). Düzeltmesiz **4/4 kırmızı** → düzeltmeli **4/4 yeşil**; yalnız memoryCore düzeltmesi sökülünce yalnız o test kırmızı. `tests/clash` + `tests/user` + yeni test: 38 süit / 344 test yeşil. Kendi DB'si `cryptohighway_sk_tz_test`. `tsc` src 0 · scripts 0 · tests 0.
+- **M3 dalları (dokunulmadı, yalnız tarandı):** `sk-m3-{akis,arcade,birlesim,buyume,efsane,events,kesim,piyasa}` — `origin/sk`e göre eklenen satırlarda A **0** (akis/birlesim'deki şeffaflık sorguları zaten `AT TIME ZONE 'UTC'`).
+- **Ayrı kusur (saat dilimi değil, düzeltilmedi):** `getUsdMemoryCoreLeaderboard` imleci `pb.total_p1x_balance`ı COALESCE'siz okur → `MemoryCorePoolBalance` satırı olmayan çekirdek 2. sayfadan itibaren NULL karşılaştırmasıyla hiç gelmez (test havuz satırı açarak saat dilimini yalıttı).
+
 ## 2026-09-28 · M1-D BİRLEŞİM HAZIRLIĞI (dal `sk-terminal-birlesim`, worktree `../Server-tbirlesim`, taban `origin/sk` @ `13a91769` + `--no-ff origin/sk-terminal` @ `50ba9ddd`; Opus 5.5 · High; `sk`ye DOKUNULMADI — ff'i Reader "birleştir" deyince orkestra/Reader yapar)
 - **Çakışmalar:** `DURUM.md` → iki bölüm de kaldı (sk-tr-bilgi önce, sk-terminal sonra) · `src/content/sk/info/index.json` → elle çözülmedi, `node tools/sk-icerik/cikar.mjs` ile yeniden üretildi. `dogruluk.mjs` otomatik birleşti.
 - **Kanıt:** `cikar.mjs --denetle` **fark 0 · bayat 0** · `duzeltilenAlan` 87 · `tr` kismi 33/34 (bekleyen: terminal) · `tsc` src 0 / tests 0 · `pre-push` ✅ **21 kapı, kırmızı yok** (26 s) · jest `tests/sk` **25 suite / 355 test** yeşil (kendi DB kopyası `cryptohighway_sk_tbirlesim_test`, `-T cryptohighway_sk_test`; `migrate deploy` "No pending migrations" — terminal göçleri şablonda zaten vardı) · `node_modules` APFS klonu (`cp -c`) + `prisma generate` (paylaşılan `../Server/node_modules`'a DOKUNULMADI).

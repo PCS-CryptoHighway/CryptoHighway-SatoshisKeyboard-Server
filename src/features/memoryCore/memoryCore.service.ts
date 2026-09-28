@@ -1020,14 +1020,17 @@ export const getUsdMemoryCoreLeaderboard = async (opts: { cursor?: string; limit
       const score = new Decimal(decoded.score);
       const createdAt = new Date(decoded.createdAt);
       if (!Number.isNaN(createdAt.getTime())) {
+        // ⚠ SAAT DİLİMİ: `createdAt` `timestamp(3)` (dilimsiz, UTC); JS `Date`
+        // `timestamptz` bağlanır → sütun OTURUM dilimiyle yorumlanır ve imleç
+        // 3 sa kayardı (Europe/Istanbul'da sayfalar kayıt atlıyordu). UTC'ye sabit.
         cursorWhere = Prisma.sql`
           AND (
             pb.total_p1x_balance < ${score}
             OR (
               pb.total_p1x_balance = ${score}
               AND (
-                w."createdAt" < ${createdAt}
-                OR (w."createdAt" = ${createdAt} AND w.id < ${decoded.id})
+                (w."createdAt" AT TIME ZONE 'UTC') < ${createdAt}
+                OR ((w."createdAt" AT TIME ZONE 'UTC') = ${createdAt} AND w.id < ${decoded.id})
               )
             )
           )

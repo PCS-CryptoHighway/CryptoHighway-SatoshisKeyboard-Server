@@ -403,13 +403,16 @@ type SayacAlani = (typeof SAYAC_ALANLARI)[number];
  * ⚠ `ON CONFLICT DO NOTHING`: satır varsa DOKUNULMAZ. `upsert` ile yazsaydım
  * mevcut puanı başlangıca geri döndürürdüm — sessiz bir sıfırlama.
  */
+// ⚠ SAAT DİLİMİ: `ClashRank.updatedAt` `timestamp(3)` (dilimsiz, UTC); çıplak `NOW()`
+// oturumun YEREL saatini yazardı (Europe/Istanbul → 3 sa ileride). Bu dosyadaki
+// her ham `NOW()` `AT TIME ZONE 'UTC'` taşır.
 async function sıraSatiriniGarantiEt(
   tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0],
   userId: string,
 ): Promise<void> {
   await tx.$executeRawUnsafe(
     `INSERT INTO "ClashRank" ("userId", "points", "updatedAt")
-     VALUES ($1, $2::int, NOW())
+     VALUES ($1, $2::int, (NOW() AT TIME ZONE 'UTC'))
      ON CONFLICT ("userId") DO NOTHING`,
     userId,
     CLASH_BASLANGIC_PUANI,
@@ -430,7 +433,7 @@ async function sayacArtir(
   }
   await tx.$executeRawUnsafe(
     `UPDATE "ClashRank"
-        SET "${alan}" = "ClashRank"."${alan}" + 1, "updatedAt" = NOW()
+        SET "${alan}" = "ClashRank"."${alan}" + 1, "updatedAt" = (NOW() AT TIME ZONE 'UTC')
       WHERE "userId" = $1`,
     userId,
   );
@@ -478,14 +481,14 @@ async function sıralamaTransferi(
 
   await tx.$executeRawUnsafe(
     `UPDATE "ClashRank"
-        SET "points" = "ClashRank"."points" - $2::int, "updatedAt" = NOW()
+        SET "points" = "ClashRank"."points" - $2::int, "updatedAt" = (NOW() AT TIME ZONE 'UTC')
       WHERE "userId" = $1`,
     kaybedenId,
     transfer,
   );
   await tx.$executeRawUnsafe(
     `UPDATE "ClashRank"
-        SET "points" = "ClashRank"."points" + $2::int, "updatedAt" = NOW()
+        SET "points" = "ClashRank"."points" + $2::int, "updatedAt" = (NOW() AT TIME ZONE 'UTC')
       WHERE "userId" = $1`,
     kazananId,
     transfer,
