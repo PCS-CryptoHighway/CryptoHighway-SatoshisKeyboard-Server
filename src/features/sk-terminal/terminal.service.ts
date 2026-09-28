@@ -49,6 +49,8 @@ import {
   type TerminalKapanisSebebi,
 } from './terminal.adapter';
 import { kaydiImzalaVarsa } from './terminal.imza';
+import { akisOlayi } from '../sk-akis/akis.service'; // M3-S4-D
+import { AKIS_ESIK_USD, AKIS_PENCERE_MS } from '../sk-akis/akis.rules'; // M3-S4-D
 import type { TerminalFiyatKaynagi } from './terminal.fiyat';
 import {
   FUN_KALDIRACI,
@@ -101,6 +103,8 @@ export function terminalOlayiYayinla(type: TerminalOlayi, r: Satir): void {
     logger.error('sk-terminal:event.build_failed', { positionId: r.id, type, err: String(e) });
     return;
   }
+  // M3-S4-D: büyük açılış/kapanış ve her likidasyon → `sk:flow` (akış paneli + dünya sohbeti sistem satırı).
+  akisOlayi(type, r);
   publisher
     .publish(
       'activeMissions:change',
@@ -598,9 +602,14 @@ export async function islemler(uid: string, cursor: string | undefined, limit = 
 }
 
 // ── GET /flow ───────────────────────────────────────────────────────────────
-/** Anonim akış eşiği: ≥ 1.000.000 $ boyut (not §4.2). */
-export const AKIS_ESIK_USD = 1_000_000;
-export const AKIS_PENCERE_MS = 10 * 60_000;
+/**
+ * Anonim akış eşiği — TEK DEĞİŞKEN `sk-akis/akis.rules` (M3-S4-D, kaynak izi
+ * `EPMAMFDP`: başlangıç paketi × Fun kaldıracı ÷ 10 = bugün 1.000 $, `≥`).
+ * M1-D'nin 1.000.000 $'ı bugünkü 10.000 $ kapasiteyle ulaşılamazdı. Bu uç
+ * (M1-D sözleşmesi, iOS I-d `SKAkisPaneli`) aynen kalır; yeni ortak sözleşme
+ * `/sk/flow` (web + iOS). I4-D paneli `/sk/flow`a bağlar.
+ */
+export { AKIS_ESIK_USD, AKIS_PENCERE_MS };
 
 export async function akis(now: Date = new Date()) {
   const bas = new Date(now.getTime() - AKIS_PENCERE_MS);

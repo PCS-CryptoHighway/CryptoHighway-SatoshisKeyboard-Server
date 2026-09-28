@@ -23,6 +23,7 @@ import { processTmeRoll } from './tme-roll.job';
 import { processExpiredBarters } from './barter-expiry.job';
 import { processVendorRestock } from './vendor-restock.job';
 import { processBekleyenTeslimler } from './bekleyen-teslim.job';
+import { rollupKostur } from '../features/sk-seffaflik/seffaflik.service'; // M3-S4-D
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -621,6 +622,24 @@ export const initializeJobs = () => {
         logger.error('cron:vendor.restock.failed', {
           error: err instanceof Error ? err.message : String(err),
         });
+      }
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // M3-S4-D · SK ŞEFFAFLIK — oyun içi defterin günlük toplamı, 00:10 UTC.
+  //
+  // Dünü ve son 30 günün EKSİK satırlarını yazar (sunucu gece kapalıysa
+  // ertesi koşu yakalar); yazılmış güne dokunmaz. Bayraktan BAĞIMSIZ: defter
+  // ekran açılmadan da tutulur. Bugünün satırı yazılmaz (uçta canlı).
+  // :10 seçimi M3 notu §4.2'dir (00:00 kesim/oy işleriyle çakışmaz).
+  cron.schedule(
+    '10 0 * * *',
+    olcumlu('sk.treasury.rollup', async () => {
+      try {
+        await rollupKostur(new Date());
+      } catch (err) {
+        logger.error('cron:sk.treasury.rollup.failed', { error: err instanceof Error ? err.message : String(err) });
       }
     }),
     { timezone: 'UTC' },

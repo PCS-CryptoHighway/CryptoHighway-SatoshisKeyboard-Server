@@ -4200,3 +4200,32 @@ ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_roundId_fkey"
     FOREIGN KEY ("roundId") REFERENCES "SkArcadeRound"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · M3-S4-D · şeffaflık günlük defteri (2026-09-28) — taban aynası
+CREATE TABLE "SkTreasuryDaily" (
+    "id" TEXT NOT NULL,
+    "day" DATE NOT NULL,
+    "rows" INTEGER NOT NULL,
+    "netP1x" DECIMAL(36,6) NOT NULL,
+    "mintedP1x" DECIMAL(36,6) NOT NULL,
+    "burnedP1x" DECIMAL(36,6) NOT NULL,
+    "arcadeStakedP1x" DECIMAL(36,6) NOT NULL,
+    "arcadePaidP1x" DECIMAL(36,6) NOT NULL,
+    "arcadeRefundedP1x" DECIMAL(36,6) NOT NULL,
+    "positionMarginP1x" DECIMAL(36,6) NOT NULL,
+    "positionPaidP1x" DECIMAL(36,6) NOT NULL,
+    "eventStakedP1x" DECIMAL(36,6) NOT NULL,
+    "eventPaidP1x" DECIMAL(36,6) NOT NULL,
+    "launchFeesP1x" DECIMAL(36,6) NOT NULL,
+    "keysMintedUnits" BIGINT,
+    "h2oPaid" DECIMAL(36,6) NOT NULL,
+    "goldPaid" INTEGER NOT NULL,
+    "byKind" JSONB NOT NULL,
+    "signature" TEXT,
+    "signatureKeyId" TEXT,
+    "signatureVersion" TEXT,
+    "computedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkTreasuryDaily_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "SkTreasuryDaily_day_key" ON "SkTreasuryDaily"("day");

@@ -80,6 +80,21 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK KAYNAK İZİ (/sk/kaynak-izi · /sk/kaynak-izi/:kod/canli) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Canlı ölçüm dış uca gider; ölçülemezse 503 OFFLINE, değer uydurulmaz.',
   },
+  // M3-S4-D (2026-09-28): perps akışı + şeffaflık. Şemsiyenin ALTINDA, kendi
+  // bayraklarıyla; kullanıcı-bazlı (`allowUserIds`). Günlük defter cron'u
+  // bayraktan BAĞIMSIZ yazar (defter ekran açılmadan da tutulur).
+  {
+    key: 'SK_FLOW_ENABLED',
+    description:
+      'SK perps akışı (/sk/flow · /sk/flow/totals · /sk/flow/liquidations) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Yalnız gerçek SK_1 pozisyonları, kimliksiz, boyut bandı; eşik EPMAMFDP (≥ 1.000 $).',
+  },
+  {
+    key: 'SK_TRANSPARENCY_ENABLED',
+    description:
+      'SK şeffaflık (/sk/transparency · /sk/transparency/day/:day) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Oyun içi defterin günlük toplamları (EconomyMutation); buyback/rezerv/adres Faz 3, çizilmez.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
