@@ -5,16 +5,16 @@
  "sayfalar": {
   "events.page": {
    "baslik": "Olay piyasaları",
-   "nedir": "Jupiter Predict'in spor, ekonomi ve kripto olayları Arcade'in içinde.",
+   "nedir": "Arcade'in içinde kripto çizgi olayları: BTC, ETH ya da SOL bir çizginin üstünde mi kapanacak? Jupiter Predict'in spor ve ekonomi olayları tasarım, henüz oyunda değil.",
    "nasil": [
-    "Sanal dolarla YES ya da NO al.",
-    "Fiyat ihtimalin kendisidir: 40¢'lik bir YES, olay gerçekleşirse $1 öder.",
-    "Piyasa bir fiyatla değil, Jupiter'dan gelen gerçek sonuçla kapanır.",
-    "Tasarımda bu, ilk yayından sonraki güncellemede geliyor."
+    "Sanal dolarla YES ya da NO'ya koy: $10, $50, $100 ya da $250.",
+    "Fiyat yok: her stake tek bir havuza girer, kazanan taraf bütün havuzu koyduğu oranda bölüşür; Arcade turlarıyla aynı kural.",
+    "Her çizgi bir işlemle değil, kapanıştaki canlı Binance fiyatıyla sonuçlanır.",
+    "Kazanan tarafta stake yoksa, fiyat tam çizgiye denk gelirse ya da fiyat ölçülemezse her stake geri döner."
    ],
-   "prototip": "Kripto olayları kapanıştaki Binance fiyatıyla sonuçlanır; spor ve ekonomi olayları oyun içi olaylardır ve oyun içi sonuçla kapanır.",
+   "prototip": "BTC, ETH ve SOL çizgileri 00:00 UTC'de canlı Binance fiyatının bir adım üstünden açılır; girişler 12:00 UTC'de kapanır, her çizgi ertesi gün 00:00 UTC'de sonuçlanır. Canlı fiyatı olmayan sembole çizgi açılmaz. Spor ve ekonomi olayları henüz oyunda değil: gerçek bir sonuç kaynağı gerekiyor.",
    "dengeler": [
-    "Tutan 5¢'lik bir YES, koyduğunun 20 katını öder.",
+    "Az stake'li taraf kazanırsa koyduğunun katlarını öder: $190'a karşı tek başına $10 koyan $200 alır.",
     "Prediction API'si ABD ve Güney Kore IP adreslerine kapalı."
    ]
   },
