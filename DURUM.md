@@ -1,5 +1,38 @@
 # DURUM — Server
 
+## 2026-09-28 · M4 S5-0 vektör dilimi — prototip m7/m8/m9/m9-store vektörleri JSON'a (dal `sk-m4-vektor` ← `origin/sk` @ `13a91769`, worktree `../Server-m4-vektor`; `sk`ye BİRLEŞMEDİ)
+Kapsam yalnız `M4-MIMARI-NOTU.md` §7 "Vektörler" + §8.1 S5-0'ın **vektör JSON iskeleti** parçası. S5-0'ın geri kalanı (migration `sk_m4`, 4 bayrak, mutasyon türleri, `'sk'` WS konusu, `btc-fall.rules.ts`) `sk-terminal` birleşimini bekler — **bu dilimde yok**. Kural dosyalarına dokunulmadı.
+
+**Ne var**
+- `tests/sk/vektorler/{lfk,merge-fall,arena,btc-fall}.json` — **52 vektör**: m7 13 → lfk · m8 10 → merge-fall · m9 12 + m9-store 5 → arena (**birebir**; her `it` bir vektör, her `expect` bir `iddia`, her adımda `sk-prototype/tests/<dosya>:<satır>` izi) + 12 yeni **iskelet** (`tur: iskelet`, iddiası yok, sahibi yazar): LASER replay 3 (S5-a) · MF replay 3 (S5-b) · royale < 2 koltuk iptal+iade 1 + OFFLINE 409 1 (S5-c) · BTC Fall korunum 4 (S5-d). Sayım 16 / 13 / 19 / 4.
+- `tests/sk/vektorler/sema.json` — biçim (JSON Schema 2020-12): küçük ifade dili (`$cagir $sabit $d $al $islem $birlestir $dizi $esle $filtre $bul $bulIndeks $kosul`; adımlar bağla/çağır/koy/ekle/her/sürece/eğer/iddia). Swift harness (I5-0) aynı düğümleri yorumlar.
+- `tests/sk/vektorler/yorumlayici.ts` — tek yorum, saf (prisma/express/jest yok). Anlam vitest'le aynı (toBe = Object.is, toEqual derin, toBeCloseTo basamak).
+- `tests/sk/vektorler.test.ts` — jest tüketicisi (DB istemez). Ad bilerek `sk-{lfk,…}.test.ts` DEĞİL: o dosyalar S5-a/b/c/d'nin sahipliğinde (§8.1).
+
+**Kanıt**
+- **Prototip ≡ JSON:** aynı JSON + aynı yorumlayıcı prototipin kendi kaynağına karşı (`src/sim/*`, `src/store/*`, salt okuma, tsx) → **40/40 yeşil, 249 iddia** (döngüler açık sayılır). Mutasyon (JSON'da 5 beklenen değer bozuldu) → **5/5 kırmızı**.
+- **Sunucu:** `jest tests/sk/vektorler.test.ts` → **43 geçti · 12 todo** (3 yapı/sayım testi + 27 vektör yeşil + 13 fark sabitlendi). Mutasyon (`lfa.rules.ts` windowStepMs 40→41, `arena.rules.ts` royaleGold(1) 50→51, geçici, geri alındı, diff 0) → m7.02 + m9.09 **kırmızı**.
+- Commit'ler: `43fe0a7c` (JSON + yorumlayıcı) · `38da22ee` (tüketici + şema).
+
+**KURAL FARKLARI — 13 vektör, hepsi "sunucuda fonksiyon yok"; yanlış sonuç veren kural 0**
+| Vektör | Eksik ad | Neden | Kapatacak |
+|---|---|---|---|
+| lfk.m7.12 | `lfaBoard` · `buildCutoffRecord` | board sahte oyuncu üretir (09-21 taşınmadı) · kesim kaydı prototip store'u | M3 `board.reader` + S5-a |
+| merge-fall.m8.09 | `mergeFallBoard` · `buildCutoffRecord` | aynı | M3 + S5-b |
+| arena.m9.03 | `leagueLadder` | merdiven sahte oyuncuyla dolar | S5-c (gerçek ELO satırları) |
+| arena.m9.04 · m9.05 | `duelOpponent` | bot rakip (§4 bot yok); `botPnlPct` sunucuda VAR ama rakibi `duelOpponent`ten alır | S5-c eşleşme |
+| arena.m9.07 | `royaleBots` | 19 bot lobi (§9 D6 ≥ 2 gerçek koltuk) | S5-c (`arena.yeni.royale-iptal-01`) |
+| arena.m9.10 | `fmtOrdinal` | görünüm biçimi (prototip `core/format`), kural dosyasında yok | Swift tüketici; sunucuda kalıcı fark olabilir |
+| arena.m9.11 | `arenaBoard` · `buildCutoffRecord` | board + store | M3 + S5-c |
+| arena.m9-store.01–05 | `store.*` (joinRoyale, royaleTick, leaveRoyale, startRoyaleNow, setRoyaleFast, royaleTrade, startDuel, duelTrade, finishDuel, markStreak, connectWallet…) | prototipin tarayıcı deposu senaryoları; sunucuda karşılığı uçlar + DB | S5-c iki hesap uçtan uca |
+
+Fark testi **sabitler**: eksik ad kümesi tam bu olmalı ve koşu `KuralFarki` ile durmalı. Bir S5 dilimi farkı kapatınca (fonksiyonu yazınca) test **kırmızıya döner** → o dilim satırı `KURAL_FARKLARI`ndan siler, vektör gerçekten koşar. Board/rakip farkları KARAR "kurgusal piyasa yapıcı YOK" gereği bot ile kapanmaz; S5-c/M3 gerçek oyunculu karşılığı yazınca vektör o fonksiyona bağlanır (anlamı değişen vektör yeni id ile eklenir, port vektörü silinmez).
+
+**Sıradaki / devir**
+- S5-a/b/c/d: kendi iskeletlerinin `adimlar`ını yazar (kabul: lfk 16/16 · merge-fall 13/13 · arena 19 · btc-fall 4). S5-0'ın geri kalanı `sk-terminal` → `sk` sonrası; bu dal `sk-m4`e taban olabilir (yalnız `tests/sk/vektorler*` ekler, çakışma yok).
+- I5-0 JSON'u bu worktree'den okur (`SK_SUNUCU_WORKTREE=../Server-m4-vektor`) — birleşince `../Server-m4`.
+- Birleştirme Reader/orkestra kararı.
+
 ## 2026-09-28 · ⓘ doğruluk + TR onayı + dil anahtarı (dal `sk-tr-bilgi`, worktree `../Server-trbilgi`, taban `sk` @ `17ffde24`; **`sk`ye BİRLEŞTİ** — Reader "olur, birleştir", fast-forward, `origin/sk`ye itildi; ana `Server/` klasörü güncellenmedi: yerel `sk` ve canlı sunucu `git pull`/yeniden başlatmayla alır)
 Plan §0.6 ⏸ M1-B4 · 1 (orkestra 09-25 KARAR 13: Reader'dan çıktı). Kural KARAR 16 · AI Automation S9 (`../icerik/ders-kararlari/ai-automation.md` › S9: L084 "kurulmamış şey kurulmuş gibi gösterilmez" · L244 "henüz çalışmıyor" işareti · L086 "kapsam ve sınırlar yazılır" · L287 "maliyet en başta").
 - **(a) ⓘ doğruluk — EN+TR birlikte.** Önce ULAŞILAN sayfa kümesi ölçüldü (iOS `sk` @ `589d92b8`): `SKBilgiDugmesi(kimlik:)`/`bilgiKimligi:` ile **18 doğrudan** + KAYNAK İZİ balonunun aynı iz kodlu sayfaları (`SKKaynakIziSayfalari`) ile **17 zincir** = 35 aynalı sayfa (6'sı `terminal.*` → terminal oturumunun, dokunulmadı).
