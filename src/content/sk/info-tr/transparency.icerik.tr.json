@@ -5,104 +5,104 @@
  "sayfalar": {
   "transparency.page": {
    "baslik": "Şeffaflık paneli",
-   "nedir": "“Her gün açıklanan bütçeyle $1'den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
+   "nedir": "Bugün: oyunun kendi defteri, gün gün toplanmış: basılan ve alınan sanal dolar, Arcade stake’leri ve ödemeleri, pozisyonlar, ödenen gold ve H2O. Tasarım, henüz oyunda değil: “her gün açıklanan bütçeyle $1’den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
    "nasil": [
-    "Canlı: geri alım rezervi, bugünün geri alımı, satıştaki KEYS, KEYS ve H2O hazineleri, yönlendirme ücreti geliri ve oy için kilitli KEYS.",
-    "Her rakam kendi zincir adresini gösterir.",
-    "Zayıf günler görünür kalır, bütçenin geri alımı karşılamadığı günler dahil."
+    "Bugünün rakamları ve son 30 gün, her biri arkasındaki defter satırlarından toplanır: her satır kaydın türünü ve kaç satır saydığını söyler. Tasarım, henüz oyunda değil: geri alım rezervi, bugünün geri alımı, satıştaki KEYS, KEYS ve H2O hazineleri, yönlendirme ücreti geliri ve oy için kilitli KEYS.",
+    "Kapanan her gün oyun sunucusunun anahtarıyla imzalanır; işlem kaydını imzalayan anahtarla aynı. Tasarım, henüz oyunda değil: her rakamın kendi zincir adresini göstermesi.",
+    "Zayıf günler görünür kalır: sessiz gün sıfır gösterir; Arcade günü havuzun geri ödenen payını gösterir, kazanan tarafı kimse seçmediyse %100’ün altında."
    ],
-   "prototip": "Tohumlu bir modelden oyun içi rakamlar ve oyun içi adresler.",
+   "prototip": "Rakamlar yalnız oyun sunucusunun defterinden gelir; hiçbir şey tohumlanmaz ve adres gösterilmez. Bugün hâlâ doluyor; bir gün 00:00 UTC’de kapanınca yazılır.",
    "dengeler": [
     "Şirketin zayıf günleri herkese görünür."
    ]
   },
   "transparency.buyback": {
    "baslik": "Günlük geri alım",
-   "nedir": "Şirket her gün, o günün açıklanan bütçesine kadar, dağıtılan KEYS sayısı kadarına 1 USDC teklif eder.",
+   "nedir": "Tasarım, henüz oyunda değil: Şirket her gün, o günün açıklanan bütçesine kadar, dağıtılan KEYS sayısı kadarına 1 USDC teklif eder.",
    "nasil": [
     "Alış tarafı şirketin KEYS piyasasındaki 1 USDC emridir.",
     "Satıcılar teklifi koyduğu sırayla doldurur; aynı fiyatta kimse sıra atlamaz, şirket dahil.",
     "Bütçe her gün açıklanır.",
     "Cümle “her gün açıklanan bütçeyle $1'den geri alıyoruz”dur, asla “$1 tabanı garantilidir” değil."
    ],
-   "prototip": "UTC günü boyunca tohumlu bir dolum eğrisi.",
+   "prototip": "Bu oyunda henüz yok: KEYS piyasası ve geri alım yok, bu yüzden hiçbir şey çizilmez.",
    "dengeler": [
     "Gelirin geri alımı karşılamadığı bir günde dağıtılan KEYS'in bir kısmı geri alınamaz ve dolaşımda kalır."
    ]
   },
   "transparency.reserve": {
    "baslik": "Geri alım rezervi",
-   "nedir": "KEYS geri almayı bekleyen USDC.",
+   "nedir": "Tasarım, henüz oyunda değil: KEYS geri almayı bekleyen USDC.",
    "nasil": [
     "gold ve H2O satışları, USDC pilleri, paketler, yönlendirme ücretleri ve platform ücretiyle dolar.",
     "KEYS başına 1 USDC ile günlük geri alımda harcanır.",
     "Hiçbir protokole yatırılmaz."
    ],
-   "prototip": "Oyun içi rakam: bugünün harcanmamış bütçesi artı bugünkü gelir (yalnız H2O satışları, yönlendirme ve platform ücretleri).",
+   "prototip": "Bu oyunda henüz yok: rezerv cüzdanı yok, bu yüzden rakam gösterilmez.",
    "dengeler": [
     "Faiz getirmez ve akıllı sözleşme riski taşımaz."
    ]
   },
   "transparency.stock": {
    "baslik": "Satıştaki KEYS",
-   "nedir": "Oyunun satıştaki kendi KEYS stoğu.",
+   "nedir": "Tasarım, henüz oyunda değil: Oyunun satıştaki kendi KEYS stoğu.",
    "nasil": [
     "1 USDC'den geri alınan KEYS, forge'a harcanan KEYS, Satoshi’s Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar yeri komisyonları ve key olarak alınan ücretlerle dolar.",
     "KEYS paketlerindeki %85 geri satış bu stoktan ödenir; böylece hazineden KEYS çıkmaz.",
     "Şirket kendi belirlediği fiyattan satar; sabit fiyat yok.",
     "Şirketin satış emirleri oyuncuların emirleriyle aynı sırada bekler."
    ],
-   "prototip": "Oyun içi rakam."
+   "prototip": "Bu oyunda henüz yok: hiçbir rakam gösterilmez."
   },
   "transparency.treasuries": {
    "baslik": "KEYS ve H2O hazineleri",
-   "nedir": "Ödül arzını tutan programlar.",
+   "nedir": "Tasarım, henüz oyunda değil: Ödül arzını tutan programlar.",
    "nasil": [
     "KEYS hazinesi 21 milyon KEYS'in dağıtılmamış kısmını tutar ve her kesimde Ranked şeridi başına 625 öder.",
     "H2O hazinesi H2O satar ve H2O ödülü öder; Ranked pillerine ve paketlere harcanan H2O ona döner, ücret ve basım için alınan H2O şirkete gider."
    ],
-   "prototip": "Oyun içi rakamlar: oyun içi bir lansmandan beri günde 1.875 KEYS."
+   "prototip": "Bu oyunda henüz yok: hazine programları yok, bu yüzden rakam gösterilmez."
   },
   "transparency.referral": {
    "baslik": "Yönlendirme geliri",
-   "nedir": "Oyuncular içeride KEYS ve H2O alıp sattığında oyunun kazandığı.",
+   "nedir": "Tasarım, henüz oyunda değil: Oyuncular içeride KEYS ve H2O alıp sattığında oyunun kazandığı.",
    "nasil": [
     "İşlemler oyuna gömülü Jupiter Plugin üzerinden, zaten bağladığın cüzdanla koşar.",
     "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; Jupiter bunun %20'sini tutar.",
     "Geri alım bütçesi için yeni gelirdir."
    ],
-   "prototip": "Oyun içi rakam.",
+   "prototip": "Bu oyunda henüz yok: hiçbir rakam gösterilmez.",
    "dengeler": [
     "Oyun ekranında gerçek para hareketi, oyunda gerçek parayla işlem olmadığı hissini bulanıklaştırabilir."
    ]
   },
   "transparency.locked": {
    "baslik": "Oy için kilitli KEYS",
-   "nedir": "Oyuncuların oy için kilitlediği KEYS.",
+   "nedir": "Tasarım, henüz oyunda değil: Oyuncuların oy için kilitlediği KEYS.",
    "nasil": [
     "Oy birimi KEYS'tir: bir klavye forge'una harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
     "Kilitli KEYS oy bitince döner; erken çıkış yok.",
     "Şirket oy vermez: kodun zorlayamadığı açık bir taahhüt, ama her transfer ve oy zincirdedir."
    ],
-   "prototip": "Oyun içi rakam."
+   "prototip": "Bu oyunda henüz yok: hiçbir rakam gösterilmez."
   },
   "transparency.history": {
    "baslik": "Son 30 gün",
-   "nedir": "Her çubuk bir günün geri alım bütçesi, gereken 1.875 USDC'ye karşı.",
+   "nedir": "Her çubuk oyun defterinin kapanmış bir günü. Tasarım, henüz oyunda değil: her çubuğun bir günün geri alım bütçesi olması, gereken 1.875 USDC’ye karşı.",
    "nasil": [
-    "Bir günün bütçesi önceki günün geliridir.",
-    "Kesik çizgi: ihtiyaç, o gün dağıtılan KEYS'e eşit.",
-    "Köz çubuklar: zayıf günler; bütçe yetişmedi, fark dolaşımda kaldı.",
-    "Dökümü için bir çubuğa dokun."
+    "Bir gün 00:00’dan 00:00’a (UTC) sürer ve kapanınca yazılır; süren gün ayrı gösterilir ve hâlâ dolduğu yazılır.",
+    "Tasarım, henüz oyunda değil: ihtiyaç için kesik çizgi, o gün dağıtılan KEYS’e eşit.",
+    "Hiç hareket olmayan gün sıfır gösterir; oyunun ilk defter kaydından önceki günlerin çubuğu yoktur. Tasarım, henüz oyunda değil: zayıf geri alım günleri için köz çubuklar.",
+    "Dökümü için bir çubuğa dokun: defter kaydının her türü satır sayısıyla, ve günün imzası."
    ],
-   "prototip": "Tohumlu oyun içi günler.",
+   "prototip": "Oyun sunucusunun defterinden gerçek günler, en çok 30.",
    "dengeler": [
     "Zayıf günler asla gizlenmez."
    ]
   },
   "transparency.emission": {
    "baslik": "Emisyon ve geri alım yükü",
-   "nedir": "Kaç KEYS çıkıyor ve geri almak neye mal oluyor.",
+   "nedir": "Tasarım, henüz oyunda değil: Kaç KEYS çıkıyor ve geri almak neye mal oluyor.",
    "nasil": [
     "Üç Ranked şeridi (işlem PnL ortalaması, hesap % ve takım) her biri 625 KEYS öder: günde en az 1.875 KEYS.",
     "Yılda 684.375 KEYS; yani 21 milyon yaklaşık 31 yıl sürer (11.200 gün).",
@@ -116,11 +116,11 @@
   },
   "transparency.addresses": {
    "baslik": "Zincir adresleri",
-   "nedir": "Bu sayfadaki her rakam okunduğu hesabı gösterir.",
+   "nedir": "Tasarım, henüz oyunda değil: Bu sayfadaki her rakam okunduğu hesabı gösterir.",
    "nasil": [
     "Adresi bir Solana gezgininde açıp karşılaştırmak herkesin elinde."
    ],
-   "prototip": "Zincirde var olmayan oyun içi adresler."
+   "prototip": "Bu oyunda henüz yok: adres gösterilmez."
   }
  }
 }

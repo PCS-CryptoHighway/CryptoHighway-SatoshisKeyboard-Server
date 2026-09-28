@@ -9,6 +9,68 @@
 - **Göçler (add-only; DROP/ALTER COLUMN/RENAME/UPDATE 0):** `20261001000000_sk_m3_arcade` (2 kolon + 1 indeks) · `20261002120000_sk_m3_efsane` (7 tablo, 3 enum) · `20261004120000_sk_m3_events` (2 tablo, 1 enum) · `20261005120000_sk_m3_piyasa` (8 tablo, 4 enum) · `20261007120000_sk_m3_buyume` (3 tablo, 2 enum).
 - **Dev DB (`cryptohighway_sk`, yalnız okundu) birleşim günü `migrate deploy` ile 7 göç alır:** `20260927120000_sk_terminal` · `20260927180000_sk_terminal_close_key` · yukarıdaki 5 M3 göçü (son uygulanan: `20260926120000_sk_arcade`).
 
+## 2026-09-28 · M3 · S4-D — perps akışı + şeffaflık (dal `sk-m3-akis`, worktree `../Server-m3-akis`, taban `origin/sk` @ `50ed00f1`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
+Kaynak: `M3-MIMARI-NOTU.md` §3 (S4-D) · §4.1 sk-akis/sk-seffaflik · §5.6–5.7 · §7 · §8 · §9 D9; orkestra ilk mesajı (§8 S4-D bloğu). Commit'ler: `630d6c43` kod+test · `060ef9b8` ⓘ+kaynak izi+saflık · bu bölüm.
+
+**Ortam (ölçüldü):** kendi `node_modules` (APFS klon `cp -c`; Prisma istemcisi buraya üretildi, paylaşılan `../Server/node_modules`e DOKUNULMADI) · `.env.test` → `../Server/.env.test` sembolik bağ (sır kopyalanmadı; `DATABASE_URL`/`REDIS_URL` süreç ortamından ezilir) · test DB **`cryptohighway_sk_m3_akis_test`** (`createdb -T cryptohighway_sk_test`; göç `migrate deploy` 2× — ikincisi "No pending") · **Redis db 11**: 6380'de dolu db'ler 0·1·3·4·5·6·7·8·9·12·15 (dbsize ölçüldü); planın db 8'i DOLU (1 anahtar) → boş olan 11 seçildi · port 3016 kullanılmadı (canlı sunucu açılmadı). ⚠ Pub/sub Redis db'sinden bağımsızdır (sunucu geneli): testler `publisher.publish`'i casusla yakalar, `sk:update` kanalına test karesi ÇIKMAZ (başka oturumların canlı sunucularına sızmasın).
+
+### D-akış · eşik KARARI (DERSLER KARAR 16; Reader'a sorulmadı)
+- **Karar:** büyük pozisyon = boyut **≥ 1.000 $** (100.000 P1X). Tek değişken `sk-akis/akis.rules.ts` › `AKIS_ESIK_USD = BASLANGIC_PAKETI_DOLAR (10.000 $, h.34) × FUN_KALDIRACI (1,0×, K3) × 1/10`. Kaynak izi **`EPMAMFDP`** DOGRULANAMADI → **READER_KARARI** (`kayit.json` sayım: DOGRULANAMADI 53→52, READER_KARARI 18→19).
+- **Dayanak (a) — kapasiteden geri hesap, tek değişken:** `/Users/Shared/Masters/ai-automation/Live-Captions&Screens/AI Automation/1. Building Your First AI System/The Lean Mean Lead Finder Machine/Lean Mean Lead Finder Machine: Finding Persons/Batch runs/02-ALTYAZI-ASR-SES.vtt` [00:01:35–00:02:53] (oturum diskten açtı: sınır kapasiteden geriye hesaplanır, güvenli pay bırakılır, tek değişkende tutulur; kapasite değişince tek sayı değişir). Bugünkü kapasite = yeni oyuncunun açabileceği en büyük pozisyon (10.000 $); kaldıraç açılınca eşik kendiliğinden büyür.
+- **Dayanak (b) — eşik metinde ve kodda AYNI karşılaştırma:** `…/AI Automation/1. Building Your First AI System/The Lean Mean Lead Finder Machine/Lean Mean Lead Finder Machine: Using Google To Find Business/Cap Results/02-ALTYAZI-ASR-SES.vtt` [00:01:54–00:02:15] (AI S8 karşı örneği: anlatım "eşit ya da büyük", kod "büyük"). Kod, ⓘ ve test `≥`.
+- **Neden eski değerler değil (ölçüldü):** M1-D kodu **1.000.000 $** (Fun 1,0× ve 10.000 $ bakiyeyle ULAŞILAMAZ → panel sonsuza dek boş, kurulmamış şey kurulmuş gibi — AI S9 L084) · ⓘ **100.000 $** (kodla uyuşmuyordu) · prototip `bigUsd` 1.000.000 $ (üretilmiş kalabalık için) · M3 notunun önerisi 1.000 $ "ölçülmedi" idi.
+- **Gerçek dağılım (ölçüldü 2026-09-28, salt okur):** dev `cryptohighway_sk`de `rulesVersion` sütunu yok (terminal göçü dev DB'ye birleşmeden sonra); `cryptohighway_sk_terminal` kopyasında SK_1 = **5 pozisyon, 10–30 $, 1,0×**, hepsi FUN/CLOSED → bugün hepsi eşiğin altında → **dürüst boş hâl**. Gerçek dağılım birikince eşik veriyle yeniden ölçülür (AI S2-c).
+
+### Sözleşme — web K10 + iOS için TEK DTO (bayrak `SK_FLOW_ENABLED`, kapalı doğar; kapalıyken 404)
+| Uç | Gövde |
+|---|---|
+| `GET /sk/flow` | `{ threshold:{usd:1000, op:"gte", sourceCode:"EPMAMFDP"}, items: FlowItem[] (≤ 20, en yeni önce: şu an AÇIK büyük pozisyonlar + son 10 dk'nın büyük likidasyonları), liq10m:{longs, shorts, count}, windowMs:600000, at }` |
+| `GET /sk/flow/totals` | `{ threshold, open:{count, longs, shorts}, byMarket:[{marketId, longs, shorts}], liq10m, windowMs, at }` — açık pozisyonlar için yalnız **SAYI** (tutar tek pozisyonlu odada bandın sakladığını açardı) |
+| `GET /sk/flow/liquidations` | `{ threshold, items: FlowItem[] (kind "liquidation", son 24 saat, ≤ 20), sinceMs:86400000, at }` — sohbet sistem satırlarının geçmişi |
+| `FlowItem` | `{ id (16 hex, pozisyon kimliğinin tek yönlü özeti), kind:"open"\|"liquidation", marketId:"BTC"\|"ETH"\|"SOL"\|"JUP", side:"long"\|"short", mode:"fun"\|"ranked", leverage (1 ondalık), band:{minUsd, maxUsd\|null}, at (ISO) }` — **kimlik alanı YOK** (userId/ad/pozisyon id/tam boyut); bantlar onluk: [1k,10k) · [10k,100k) · [100k,1M) · [1M,∞) |
+| `liq10m` | son 10 dk'da likide olan **her** SK pozisyonunun boyut toplamı ($, cent) + adet — küçükler dâhil (M1-D başlık sözleşmesi) |
+| WS | konu `sk`, kare `{ type:"sk:update", payload:{ tur:"sk:flow", kind:"open"\|"close"\|"liquidation", id, large, marketId, side, leverage, band\|null, chat:"world"\|null, at } }`. Ne zaman: büyük açılış · büyük kapanış · **her** likidasyon. `chat:"world"` yalnız BÜYÜK likidasyonda → istemci dünya sohbetine **sistem satırı** çizer (metni kendi dilinde kurar). `ChatMessage`a YAZILMAZ (gönderen FK bir kullanıcı; "sistem" kullanıcısı = sahte oyuncu). |
+- **Yayın yolu:** `src/features/sk/sk.yayin.ts` S4-A'nınkiyle **bayt bayt aynı** (`cmp` ✓) → birleşimde çakışmaz. `wssOnline.ts`e bu dalda dokunulmadı: `sk:update` kanalını `sk` abonelerine ileten satır **S4-A ile gelir**; S4-A birleşmeden kare aboneye gitmez (REST çalışır). Kanca TEK yer: `terminal.service` › `terminalOlayiYayinla` (manuel · gözcü · "hepsini kapat" aynı yoldan; `terminal.gozcu.ts`e dokunulmadı).
+- **Eski uç `/sk/terminal/flow` (M1-D, iOS I-d `SKAkisPaneli`) KALIR**, şekli aynı (`{items[{id,kind,side,marketId,sizeUsd,at}], liq10m{longs,shorts}}`); eşiği artık aynı tek değişken (1.000.000 $ → 1.000 $). Kendi anlamı M1-D'deki gibi: son 10 dk'nın açılışları + büyük likidasyonları; `sizeUsd` tam. **I4-D** paneli `/sk/flow`a bağlar; eski ucun emekliliği ayrı karar.
+- **Web K10 (`PerpsFlowPanel`, `sk-w3-fiyat`):** `/sk/flow` + `sk:flow` gelince OFFLINE'dan LIVE'a geçer; rozet OFFLINE kuralı (≤ 8 sn) akışa uygulanmaz — akış fiyat değil defter okur; sunucu yoksa OFFLINE doğru kalır.
+
+### Sözleşme — şeffaflık (bayrak `SK_TRANSPARENCY_ENABLED`, kapalı doğar)
+| Uç | Gövde |
+|---|---|
+| `GET /sk/transparency` | `{ scope:{ledger:"EconomyMutation", keyPrefix:"sk-", timezone:"UTC", days:30}, today: DayDTO (partial:true, imzasız, canlı), days: DayDTO[] (≤ 30, en yeni önce, imzalı), at }` |
+| `GET /sk/transparency/day/:day` | `{ scope, day: DayDTO }` · 400 `DAY_INVALID` · 404 `DAY_NOT_FOUND` (gelecek ya da satır yok) · bugün → partial |
+| `DayDTO` | `{ day:"YYYY-MM-DD", partial, rows, netUsd, mintedUsd, burnedUsd, arcade:{stakedUsd, paidUsd, refundedUsd, paidPct\|null}, positions:{marginUsd, paidUsd}, events:{stakedUsd, paidUsd}, launch:{feesUsd}, keysMinted\|null, h2oPaid, goldPaid, trace:[{kind, rows, usd, gold, h2o}], signature\|null, signatureKeyId\|null, signatureVersion\|null }` |
+- Kaynak TEK: `EconomyMutation`, kapsam `idempotencyKey` öneki `sk-` (tüm M3 dallarının anahtarları ölçüldü: `sk-arcade-*`, `sk-event-*`, `sk-token-trade`, `sk-launch-fee`, `sk-manip-*`, `sk-legend-*`, `sk-vote-*`, `sk-invite-reward`, `sk-gift-*` — hepsi öneki taşıyor). **Tek istisna** `burnedUsd`: maliyetler mutasyona değil pozisyon satırına yazılır → o günün `SK_POSITION_CLOSE` mutasyonlarının `refId`'siyle bağlanan `ActiveMission` altı maliyet sütunu.
+- `paidPct` = (arcade ödeme + iade) ÷ yatırılan × 100 ("havuzun %x'i ödendi"); kazanan tarafı kimse seçmediyse %100'ün altına düşer (D1). Yatırılan 0 → null.
+- `keysMinted` **null = ölçülmedi**: bu yapıda `EconomyMutation.deltaKeyUnits` yok; rollup sütunu `information_schema`dan arar, S3-A ekleyince `SK_CUTOFF_REWARD` satırlarını **kendiliğinden** okur (kod değişmeden).
+- Tablo `SkTreasuryDaily` (göç `20261006120000_sk_m3_akis`, yalnız ekleme, `0_baseline` aynası; `@@unique([day])`). Tutarlar Decimal(36,6); kurallar `bigint` mikro-P1X (kayıpsız). Cron **`sk.treasury.rollup`** `10 0 * * *` UTC, `olcumlu()`: dünü + son 30 günün EKSİK günlerini yazar; yazılmış güne dokunmaz; bugünü yazmaz; ilk SK kaydından önceki güne satır açmaz; sessiz gün `rows:0`. Bayraktan bağımsız (defter ekran açılmadan tutulur). İmza: terminal Ed25519 anahtarı (`GET /sk/terminal/signing-key` aynı), sürüm `sk-treasury-v1-ed25519`, kanon `seffaflik.rules.ts › gunKanonu`; anahtar yoksa üç alan null (K4 emsali).
+- ⚠ **Bulunan kusur (düzeltildi):** ham SQL'de dilimsiz `timestamp` sütunu JS `Date` parametresiyle OTURUM saat dilimiyle karşılaştırılıyordu; test DB'si `Europe/Istanbul` → gün sınırı 3 saat kaydı (14 satırın 1'i sayıldı). Her ham karşılaştırma `AT TIME ZONE 'UTC'` taşır; mutasyon S2 bunu tutar. **Aynı sınıf başka yerde olabilir** (repo'da dilimsiz sütuna ham `$queryRaw` tarih karşılaştırması) — bu dalda taranmadı.
+- Buyback / USDC rezerv / stok / hazineler / yönlendirme / kilitli KEYS / adresler **Faz 3**: uçta YOK, ekranda çizilmez.
+
+### ⓘ (EN + TR, `tools/sk-icerik/dogruluk.mjs` + elle TR)
+- `perps.flow` (iOS `SKAkisPaneli`in ⓘ'si; notun "terminal.feed" dediği sayfa budur — `terminal.feed` fiyat beslemesi sayfasıdır, M1-D'de zaten doğru, dokunulmadı): başlık "Perps flow"; gerçek oyuncular, **$1,000 or more** (koddan), bant, ad/hesap yok, büyük likidasyon dünya sohbetinde; Jupiter Perps akışı "Design, not in the game yet:" ile KALDI; "IN-GAME DATA … generated" satırı düştü.
+- `transparency.page` + `.history`: bugünkü oyun içi defter (30 gün, 00:00 UTC, imzalı gün, tür başına iz), `zincir` → off-chain; tasarım cümleleri işaretli kaldı (eksiltme yok). Öteki 8 sayfa (buyback · reserve · stock · treasuries · referral · locked · emission · addresses): `nedir` başı tasarım işareti, "IN THIS GAME" satırı "Not in this game yet: …" (tohumlu/oyun içi rakam iddiası düştü).
+- `cikar.mjs --denetle` fark 0 · bayat 0 · `duzeltilenAlan` 87 → **114** · `sk_icerik_guard` ✅ · `sk_tr_parite_guard` ✅ 191/191 · `tr` durumu değişmedi (perps/transparency `onayli` kaldı; TR metni bu oturumun, ayrı TR denetimi istenirse orkestra).
+- **iOS aynası** (`python3 tools/sk-bilgi/ayna.py --yaz`) bu dalda KOŞULMADI — birleşimde.
+
+### Kanıt
+- Yeni süitler: `tests/sk/sk-akis.test.ts` **F1–F4 10/10** · `tests/sk/sk-seffaflik.test.ts` **T1–T4 11/11** (T2'de saf tutar kuralları) · `tests/sk/akis-bilgi-dogrulugu.test.ts` **B1–B4 4/4** (ⓘ sayıları koddan).
+- Komşu koşu (kendi DB + Redis db 11): `tests/{sk,leverage,configuration,jobs,sockets,chat,economy,schema,memoryCore}` → **60 süit / 648 test yeşil** (M1-D `sk-terminal` T10 akış testi yeni eşikle de yeşil).
+- **Mutasyon** `python3 tools/nobet/sk_akis_mutasyon.py` (koşucu `SK_MUTASYON_KOSUCU`) → karne `tools/nobet/sk-akis-mutasyon-karnesi.txt`: **24/24 kendi testini kırdı, kontrol yeşil** (A1–A12 akış · S1–S12 şeffaflık). İlk koşuda A7 derlenmedi (nesne literaline bilinmeyen alan) → sayılmadı; mutasyon derlenen biçime çevrildi, ikinci tam koşu temiz.
+- `tsc` src 0 · tests 0 · scripts 0 · **pre-push ✅ 709 src + 111 scripts, 21 kapı, kırmızı yok** (21 s) · OpenAPI `failOnErrors` temiz, `/sk` 27 → **32** · `sk_saf_kural_guard` ✅ (32 dosya; ilk hâlde `crypto`/`@prisma/client` ithali kırmızıydı → saflaştırıldı) · `sk_icerik_guard` ✅ · `sk_tr_parite_guard` ✅ 191/191 · `cikar.mjs --denetle` fark 0 · kişisel ad taraması (eklenen satırlar) **0**.
+
+### Birleşim notları (orkestraya)
+- Sıra (§8): … piyasa → **akış** → büyüme. Göç damgası `20261006120000`.
+- Bilinen çakışmalar, hepsi satır ekleme: `schema.prisma` (dosya sonu `// M3-S4-D`), `0_baseline` sonu, `feature-flag.service.ts` (iki bayrak `SK_KAYNAK_IZI_ENABLED` bloğunun ALTINDA — öteki dilimlerden ayrı yer), `sk.kimlikli.route.ts` (+2 import, +2 mount), `scheduler.ts` (+1 import, +1 cron), `dogruluk.mjs` (girdiler `terminal.costs`un ÜSTÜNDE), `index.json` → `node tools/sk-icerik/cikar.mjs` yeniden üretir.
+- **`kayit.json` `sayim`:** S4-C (`sk-m3-piyasa`) da sayımı değiştiriyor (UYUSMUYOR −1, READER_KARARI +1) → iki dal birleşince sayım satırları çakışır: doğru değer yeniden SAYILARAK yazılır (iki dal birlikte: UYUSMUYOR 25 · DOGRULANAMADI 52 · READER_KARARI 20 · DOGRULANDI 55).
+- `sk.yayin.ts` S4-A ile aynı bayt → add/add temiz. S4-A önce birleşirse bu dalın kopyası özdeş kalır.
+- Dev DB (`cryptohighway_sk`) göçü birleşmeden sonra (Reader); bayrakları açmak testçiye `allowUserIds`.
+
+### Açık / ölçülemedi
+- Canlı sunucu probu (ikinci sunucu, gerçek token) **yapılmadı**: akış fiyat okumaz, uçlar test süitinde supertest'le gerçek app üzerinden koşuldu; canlı WS iletimi S4-A birleşmeden ölçülemez.
+- Gerçek eşik dağılımı: bugün 5 pozisyon (hepsi eşik altı) — veri yok, "ölçülemedi".
+- `burnedUsd` pozisyon dışı maliyetleri (ör. launch'ın eğri ücreti) içermez: onlar kendi türleriyle (`launch.feesUsd`) görünür.
+
 ## 2026-09-28 · M1-D BİRLEŞİM HAZIRLIĞI (dal `sk-terminal-birlesim`, worktree `../Server-tbirlesim`, taban `origin/sk` @ `13a91769` + `--no-ff origin/sk-terminal` @ `50ba9ddd`; Opus 5.5 · High; `sk`ye DOKUNULMADI — ff'i Reader "birleştir" deyince orkestra/Reader yapar)
 - **Çakışmalar:** `DURUM.md` → iki bölüm de kaldı (sk-tr-bilgi önce, sk-terminal sonra) · `src/content/sk/info/index.json` → elle çözülmedi, `node tools/sk-icerik/cikar.mjs` ile yeniden üretildi. `dogruluk.mjs` otomatik birleşti.
 - **Kanıt:** `cikar.mjs --denetle` **fark 0 · bayat 0** · `duzeltilenAlan` 87 · `tr` kismi 33/34 (bekleyen: terminal) · `tsc` src 0 / tests 0 · `pre-push` ✅ **21 kapı, kırmızı yok** (26 s) · jest `tests/sk` **25 suite / 355 test** yeşil (kendi DB kopyası `cryptohighway_sk_tbirlesim_test`, `-T cryptohighway_sk_test`; `migrate deploy` "No pending migrations" — terminal göçleri şablonda zaten vardı) · `node_modules` APFS klonu (`cp -c`) + `prisma generate` (paylaşılan `../Server/node_modules`'a DOKUNULMADI).
@@ -1026,6 +1088,9 @@ kırmızı (2490 ve 2486 dâhil).
   fonksiyonları için de geçerli (çıkarıldılar).
   **⏸ Reader kararı:** kurgusal piyasa akışı sahte cüzdan kimliğiyle mi
   doğsun, kimliksiz mi, yoksa hiç mi?
+  → **KAPANDI** (plan §0.3 KARAR 2026-09-21 cevapladı; M3 · S4-D 2026-09-28
+  uyguladı): kurgusal akış HİÇ yok; akış gerçek SK_1 pozisyonlarından,
+  kimliksiz (`sk-akis`, bu dosyanın başındaki M3 · S4-D bölümü).
 - **`store/cutoff.ts::buildCutoffRecord` taşınmadı.** Ölçüldü: 12 saf
   olmayan modüle bağlı (`store`, `prices`, `bridge`, dört board). Saf
   değil; saf olan kısmı (`competition`: `DAY_MS`, hafta/ay anahtarları,

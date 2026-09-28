@@ -5218,3 +5218,54 @@ model SkGift {
   @@index([fromId, createdAt])
   @@index([toId, status])
 }
+
+// M3-S4-D ─────────────────────────────────────────────────────────────────
+/// SK ŞEFFAFLIK — oyun içi defterin GÜNLÜK toplamı (M3 · S4-D, 2026-09-28;
+/// M3-MIMARI-NOTU §3 · §5.7 · §9 D9).
+///
+/// Kaynak TEK: `EconomyMutation`, kapsam `idempotencyKey` öneki `sk-` (her SK
+/// modülü anahtarını `sk-<modül>-<eylem>:<id>` diye yazar). Gün UTC. Her
+/// sütun o günün mutasyon toplamıdır; `byKind` tür başına satır sayısı +
+/// toplamlarla İZİ taşır. Tek istisna `burnedP1x`: maliyetler mutasyona değil
+/// pozisyon satırına yazılır; o günün `SK_POSITION_CLOSE` mutasyonlarının
+/// `refId`'siyle bağlanan `ActiveMission` maliyet sütunlarının toplamıdır.
+///
+/// `keysMintedUnits` NULL = ÖLÇÜLMEDİ (bu yapıda `EconomyMutation.deltaKeyUnits`
+/// yok; S3-A ekleyince rollup kendiliğinden okur). Sıfır uydurulmaz.
+///
+/// Buyback / USDC rezerv / mint adresleri Faz 3'tür: bu tabloda YOK.
+/// Satır `sk.treasury.rollup` (günlük 00:10 UTC) yazar; bugünün satırı
+/// yazılmaz, uçta canlı hesaplanır. İmza: terminalin Ed25519 anahtarı
+/// (`terminal.imza`); anahtar yoksa imza alanları null.
+model SkTreasuryDaily {
+  id                String   @id @default(cuid())
+  /// UTC günü (gece yarısı).
+  day               DateTime @unique @db.Date
+  /// Kapsamdaki mutasyon satırı sayısı.
+  rows              Int
+  /// Σ deltaP1x (kapsamın tamamı) — basılan ile yanan arasındaki net.
+  netP1x            Decimal  @db.Decimal(36, 6)
+  /// SK_STARTER_PACK: başlangıç paketiyle basılan.
+  mintedP1x         Decimal  @db.Decimal(36, 6)
+  /// Kapanan SK pozisyonlarının maliyetleri (ücret, etki, kayma, borç).
+  burnedP1x         Decimal  @db.Decimal(36, 6)
+  arcadeStakedP1x   Decimal  @db.Decimal(36, 6)
+  arcadePaidP1x     Decimal  @db.Decimal(36, 6)
+  arcadeRefundedP1x Decimal  @db.Decimal(36, 6)
+  positionMarginP1x Decimal  @db.Decimal(36, 6)
+  positionPaidP1x   Decimal  @db.Decimal(36, 6)
+  eventStakedP1x    Decimal  @db.Decimal(36, 6)
+  eventPaidP1x      Decimal  @db.Decimal(36, 6)
+  launchFeesP1x     Decimal  @db.Decimal(36, 6)
+  /// NULL = ölçülmedi (sütun bu yapıda yok).
+  keysMintedUnits   BigInt?
+  /// `Item 'H2O'` yığınıyla verilen miktar (eşya birimi).
+  h2oPaid           Decimal  @db.Decimal(36, 6)
+  goldPaid          Int
+  /// { "<kind>": { rows, p1x, gold, h2o } } — iz.
+  byKind            Json
+  signature         String?
+  signatureKeyId    String?
+  signatureVersion  String?
+  computedAt        DateTime @default(now())
+}
