@@ -38,7 +38,7 @@ export const DUZELTMELER = {
   // Test: tests/sk/erisilen-bilgi-dogrulugu.test.ts.
 
   'wallet.starter': {
-    kod: 'cuzdan.service.ts paketVer (h.34: BASLANGIC_PAKETI_DOLAR 10.000 $ = 1.000.000 P1X, applyMutation ekler, anahtar sk-starter-pack:<uid> ömür boyu bir kez; gold · H2O · klavye · Master VERİLMEZ)',
+    kod: 'cuzdan.service.ts paketVer (h.34: BASLANGIC_PAKETI_DOLAR 10.000 $ = 1.000.000 P1X, sk-starter-pack:<uid> bir kez) + kitVer (M2 G4: SK_STARTER_KIT sk-starter-kit:<uid> bir kez — sk.config starterPack gold 300 · h2o 40, forge.kit copy 3 · boost 1, klavyeYarat Standard +0 kuşanılı + Master Standard +0; M2 öncesi bağlıya ilk okumada geriye dönük)',
     alanlar: {
       nedir: {
         once: 'A one-time pack when you connect, so every mode is open on day one.',
@@ -52,13 +52,13 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Virtual dollars to trade with: $10,000, added once.',
-          'Design, not in the game yet: gold for batteries and some H2O, so a new player can try a few Ranked positions on the first day.',
+          'Gold for batteries and some H2O come with it: 300 gold and 40 H2O, so a new player can try a few positions on the first day.',
           'Once per account; Not now and guest play get none. Design, not in the game yet: generous early on, shrinking gradually over time.',
         ],
       },
       prototip: {
         once: '$10,000, 300 gold and 40 H2O (in-game values; the design leaves the amounts open). Connecting sets your virtual dollars to $10,000 and adds your own Satoshi’s Keyboard Standard +0 and a Quantum Reforge Master Standard +0.',
-        sonra: '$10,000 in virtual dollars on the game server, added to your balance, not replacing it. No gold, no H2O and no keyboards come with it.',
+        sonra: '$10,000 in virtual dollars on the game server, added to your balance, not replacing it, plus 300 gold, 40 H2O, 3 Copy Scrolls and 1 Boost Scroll, your own Satoshi’s Keyboard Standard +0 (equipped) and a Quantum Reforge Master Standard +0. Once per account; an account connected before the kit existed gets it once on its next wallet visit.',
       },
     },
   },
@@ -461,7 +461,7 @@ export const DUZELTMELER = {
   },
 
   'landing.keyboard': {
-    kod: 'strike.rules.ts (STRIKE_KALDIRAC = leverageOf(paragon, 30)); klavye envanteri/forge ucu YOK (SKUyanisKimlikSahnesi sabit "Standard +0")',
+    kod: 'strike.rules.ts (STRIKE_KALDIRAC = leverageOf(paragon, 30)); M2: kit Standard +0 klavyesi gerçek eşya (klavye.service klavyeYarat, SK_KEYBOARD + SkKeyboard); seviye/kademe/forge ucu YOK (S2-b)',
     alanlar: {
       nasil: {
         once: [
@@ -479,7 +479,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Keyboards are in-game items stored in your browser.',
-        sonra: 'Your keyboard is shown as Standard +0; keyboard items, levels, tiers and the forge aren’t on the game server yet.',
+        sonra: 'Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the forge aren’t on the game server yet.',
       },
     },
   },
@@ -573,7 +573,7 @@ export const DUZELTMELER = {
   },
 
   'bar.gold': {
-    kod: 'strike.rules.ts (STRIKE_GOLD win 50 / loss 25) · arcade-tur.rules.ts ARCADE_GIRIS_GOLD · UserRepository.fetchUserItemByCode(GOLD); h.34 paketi gold VERMEZ (cuzdan.service.ts); pil/kaldıraç gold ücreti YOK (activeMission fee GOLD: 0)',
+    kod: 'strike.rules.ts (STRIKE_GOLD win 50 / loss 25) · arcade-tur.rules.ts ARCADE_GIRIS_GOLD · UserRepository.fetchUserItemByCode(GOLD); M2 kiti 300 gold verir (cuzdan.service.ts kitVer, sk.config starterPack.gold); pil/kaldıraç gold ücreti YOK (activeMission fee GOLD: 0)',
     alanlar: {
       nasil: {
         once: [
@@ -583,19 +583,19 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.',
-          'Sources today: your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.',
+          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.',
           'No daily login gold, because that is what feeds bot farms.',
         ],
       },
       prototip: {
         once: 'In-game balance. Starter pack 300 gold; +50 or +25 for your first strike (in-game values).',
-        sonra: 'Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds no gold.',
+        sonra: 'Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds 300 gold, once.',
       },
     },
   },
 
   'bar.h2o': {
-    kod: 'SKUstBar (h2o "-"); sunucuda H2O bakiyesi/ucu YOK',
+    kod: 'M2: H2O = Item yığını, centi (para.rules H2O_UNIT_SCALE); kit 40 H2O (cuzdan.service.ts kitVer); /sk/wallet balances.h2oCenti; harcama ucu ve üst çubuk çipi henüz YOK (SKUstBar h2o "-")',
     alanlar: {
       nedir: {
         once: 'The water that cools the AI inside your keyboard. An SPL token on Solana with a fixed supply.',
@@ -610,18 +610,18 @@ export const DUZELTMELER = {
         sonra: [
           'Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.',
           'Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.',
-          'Earned from Fun module leaderboards, purchases and the launch Rewards Hub campaign.',
+          'Earned today from the starter pack: 40 H2O. Design, not in the game yet: Fun module leaderboards, purchases and the launch Rewards Hub campaign.',
         ],
       },
       prototip: {
         once: 'In-game balance. Starter pack 40 H2O (in-game value). No token exists here.',
-        sonra: 'Not in the game yet: no H2O balance or token exists on the game server today; the chip shows a dash.',
+        sonra: 'An in-game balance on the game server: the starter pack adds 40 H2O; no token exists. Spending it and the top-bar chip: not in the game yet — the chip shows a dash.',
       },
     },
   },
 
   'bar.standard': {
-    kod: 'SKUyanisKimlikSahnesi (sabit "Standard +0"); klavye envanteri/forge ucu YOK',
+    kod: 'M2: kit Standard +0 klavyesi gerçek eşya, kuşanılı (klavye.service klavyeYarat); seviye/forge ucu YOK (S2-b)',
     alanlar: {
       nasil: {
         once: [
@@ -639,7 +639,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game item in this browser.',
-        sonra: 'Shown as Standard +0 on your account; keyboard levels and the forge aren’t on the game server yet.',
+        sonra: 'Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the forge aren’t on the game server yet.',
       },
     },
   },

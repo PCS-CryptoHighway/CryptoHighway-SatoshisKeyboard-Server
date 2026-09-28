@@ -25,7 +25,7 @@
     "Kaldıraç bir kaydırıcı değil, ekipmandır. Bugün: Standard 1x ve First Strike için 5.0x’lik deneme Paragon +30.",
     "Tasarım, henüz oyunda değil: her + seviye 0.1x ekler, 1x’ten 250x’e 2.490 seviye."
    ],
-   "prototip": "Klavyen Standard +0 olarak gösterilir; klavye eşyaları, seviyeler, kademeler ve forge henüz oyun sunucusunda değil."
+   "prototip": "Satoshi’s Keyboard Standard +0’ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve forge henüz oyun sunucusunda değil."
   },
   "landing.price": {
    "baslik": "Canlı BTC fiyatı",
