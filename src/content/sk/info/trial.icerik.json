@@ -5,16 +5,16 @@
   "trial.path": {
    "baslik": "Your first steps",
    "zincir": "off-chain",
-   "nedir": "Every minute of the trial has a hook, one system at a time, and the list stays afterwards as your guide.",
+   "nedir": "Your first steps, three at a time with one marked next, and the list stays afterwards as your guide.",
    "nasil": [
     "Trial Paragon at minute 0, Ancient at 10, Legendary at 20.",
-    "In between: the Arcade result, the first forge, a starter pack, the terminal, a quick Merge Fall, a PvP duel, Laser Focus Again, a taste of Ranked, manipulation mode, the battle royale lobby, the countdown to the cutoff and Satoshi’s Keyboard.",
-    "At minute 30 the trial keyboards turn to embers and flow back to the forge.",
-    "The list doesn’t go with them: it stays on the streak and quests page as your first steps, ticked as you go, whether you come back in an hour or in a month.",
-    "Ask the AI \"guide\" or \"what next\" and it names the next step and opens that screen.",
-    "The three trial keyboard rows keep a TRY 5 MIN button: each one comes back for five minutes, once a day. What it earns is yours for real; batteries still cost gold and Ranked stays closed to it."
+    "The steps come from the modules that are open to you; a step for something not in the game is never listed.",
+    "At minute 30 the trial keyboards turn to embers; their rows stay in your inventory, marked as ended.",
+    "The list doesn’t go with them: it stays in the GUIDE sheet at the top of the screen, ticked as you go, whether you come back in an hour or in a month.",
+    "The GUIDE sheet also lists the tutorials, one tap each.",
+    "Once a day, one trial keyboard can come back for five minutes, from the guide. What it earns is yours; Ranked stays closed to it."
    ],
-   "prototip": "Runs on the game clock; the presenter panel jumps to 15 set moments from 0:00 to 29:30 and skips ahead 1 minute, 10 minutes or an hour.",
+   "prototip": "Runs on the game server’s clock from the moment your account is connected; the chip at the top shows the real time left.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
@@ -28,9 +28,9 @@
    "nedir": "A borrowed keyboard for the rest of your first 30 minutes.",
    "nasil": [
     "Valid only in Fun modules.",
-    "Not an NFT: it can’t be traded or forged.",
-    "It doesn’t count in Ranked’s KEYS lanes, because the forge cost is the defense against fake accounts.",
-    "Long after the trial, the guide lends each one back for five minutes, once a day."
+    "It can’t be traded or reforged. It isn’t the Quantum Reforge trial, which lends a higher level to an item you own for a few positions.",
+    "It doesn’t count in Ranked, because what you reforge yourself is the defense against fake accounts.",
+    "Long after the trial, the guide lends one back for five minutes, once a day."
    ],
    "prototip": "Trial Ancient +150 (25x) and trial Legendary +250 (50x), the top of their bands.",
    "urun": "Game server, off-chain.",
@@ -40,13 +40,13 @@
   "trial.end": {
    "baslik": "The trial ends",
    "zincir": "off-chain",
-   "nedir": "At minute 30 every trial keyboard goes back to the forge.",
+   "nedir": "At minute 30 every trial keyboard turns to embers.",
    "nasil": [
     "Open positions on them close at the market price.",
     "Your own keyboards stay exactly as they are.",
-    "“Want them back? Forge them.”"
+    "“Want them back? Reforge your own.”"
    ],
-   "prototip": "Game clock in this browser.",
+   "prototip": "The game server’s clock; the rows stay in your inventory as embers, nothing is deleted.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)"

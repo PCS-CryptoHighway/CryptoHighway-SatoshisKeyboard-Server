@@ -5,54 +5,54 @@
   "boards.periods": {
    "baslik": "Daily, weekly, monthly, all time",
    "zincir": "both",
-   "nedir": "Every board runs on four clocks.",
+   "nedir": "Every board runs on three clocks: daily, weekly and monthly.",
    "nasil": [
-    "Daily resets every day at the cutoff.",
-    "Weekly and monthly build up until the period ends.",
-    "All time never resets: permanent reputation.",
-    "Weekly, monthly and season KEYS come on top of the daily 625 per lane, not out of it."
+    "Daily resets every day at 00:00 UTC.",
+    "Weekly builds up from Monday 00:00 UTC.",
+    "Monthly builds up from the 1st of the month, 00:00 UTC.",
+    "Each board ranks its own game by that game’s own score."
    ],
-   "prototip": "Only trade PnL average and account % have weekly, monthly and all time tabs. Weekly 1,250 and monthly 2,500 KEYS per lane are in-game values, paid at scheduled cutoffs (Monday 00:00 UTC and the 1st); all time pays nothing.",
+   "prototip": "Rankings are read from the game server for the period you pick.",
    "urun": "Game server; the KEYS treasury program pays the weekly, monthly and season rewards.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"
   },
   "boards.unrewarded": {
-   "baslik": "Volume and win rate",
+   "baslik": "The boards",
    "zincir": "off-chain",
-   "nedir": "Tabs without rewards, kept clearly apart from the rewarded lanes.",
+   "nedir": "One board for each game that keeps a score.",
    "nasil": [
-    "Volume: total size of Ranked trades closed since the last cutoff.",
-    "Win rate: share of those trades closed with a net profit; a single winning trade is 100%."
+    "LFA, the crypto market, MineRift, Merge Fall, Fight Arena and the Daily Streak each have their own board.",
+    "Pick one at the top; the list below is that game’s ranking."
    ],
-   "prototip": "In-game players; Ranked trades only.",
+   "prototip": "Each board is read from that game’s own record on the game server.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
   },
   "boards.play": {
-   "baslik": "Fun leaderboards",
+   "baslik": "Board rewards",
    "zincir": "both",
-   "nedir": "Every Fun module has its own board.",
+   "nedir": "Some boards pay rewards to their top places when a period ends.",
    "nasil": [
-    "Rewards: H2O, gold and cosmetic and prestige NFTs such as badges, profile pictures and frames.",
-    "No KEYS: KEYS come only from Ranked’s cryptomarket.",
-    "Trial keyboards count here."
+    "What a place can win is shown on the board before the period closes.",
+    "Rewards land in your inventory, and the notification names what you won.",
+    "A board without rewards still ranks everyone who played."
    ],
-   "prototip": "Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.",
+   "prototip": "Rewards are set per board and per period on the game server and paid once when the period ends.",
    "urun": "Game server; H2O paid by the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules"
   },
   "boards.records": {
-   "baslik": "Records open after cutoff",
+   "baslik": "Checkable records",
    "zincir": "off-chain",
-   "nedir": "The signed trade records of reward winners open to everyone right after each cutoff.",
+   "nedir": "Your own closed trades are signed and can be checked on your profile.",
    "nasil": [
-    "Anyone can recompute the ranking.",
-    "Cheating can be proven straight away, and the records become daily study material."
+    "Verify recomputes each signature on your phone.",
+    "Other players’ records aren’t browsable."
    ],
-   "prototip": "Other winners’ records aren’t browsable yet; your own are signed and verifiable in the terminal and on your profile.",
+   "prototip": "Signed by the game server when each trade closes.",
    "urun": "Signed records published after the cutoff.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (who decides the winners)"

@@ -5,42 +5,42 @@
  "sayfalar": {
   "boards.periods": {
    "baslik": "Günlük, haftalık, aylık, tüm zamanlar",
-   "nedir": "Her tablo dört saatle birden çalışır.",
+   "nedir": "Her tahta üç saatle döner: günlük, haftalık ve aylık.",
    "nasil": [
-    "Günlük her gün kesimde sıfırlanır.",
-    "Haftalık ve aylık, dönem bitene kadar birikir.",
-    "Tüm zamanlar hiç sıfırlanmaz: kalıcı itibar.",
-    "Haftalık, aylık ve sezon KEYS'i şerit başına günlük 625'in üstüne gelir, içinden değil."
+    "Günlük her gün 00:00 UTC'de sıfırlanır.",
+    "Haftalık pazartesi 00:00 UTC'den itibaren birikir.",
+    "Aylık ayın 1'i 00:00 UTC'den itibaren birikir.",
+    "Her tahta kendi oyununu o oyunun kendi skoruyla sıralar."
    ],
-   "prototip": "Yalnız işlem PnL ortalaması ve hesap %'sinde haftalık, aylık ve tüm zamanlar sekmesi var. Şerit başına haftalık 1.250 ve aylık 2.500 KEYS oyun içi değerlerdir ve planlı kesimlerde ödenir (Pazartesi 00:00 UTC ve ayın 1'i); tüm zamanlar hiçbir şey ödemez."
+   "prototip": "Sıralamalar seçtiğin dönem için oyun sunucusundan okunur."
   },
   "boards.unrewarded": {
-   "baslik": "Hacim ve kazanma oranı",
-   "nedir": "Ödülsüz sekmeler; ödüllü şeritlerden açıkça ayrı durur.",
+   "baslik": "Tahtalar",
+   "nedir": "Skor tutan her oyuna bir tahta.",
    "nasil": [
-    "Hacim: son kesimden beri kapatılan Ranked işlemlerinin toplam büyüklüğü.",
-    "Kazanma oranı: o işlemlerin net kârla kapananlarının payı; tek kazançlı işlem %100 eder."
+    "LFA, kripto piyasası, MineRift, Merge Fall, Fight Arena ve Günlük Seri'nin her birinin kendi tahtası var.",
+    "Üstten birini seç; alttaki liste o oyunun sıralamasıdır."
    ],
-   "prototip": "Oyun içi oyuncular; yalnız Ranked işlemleri."
+   "prototip": "Her tahta o oyunun oyun sunucusundaki kendi kaydından okunur."
   },
   "boards.play": {
-   "baslik": "Fun liderlik tabloları",
-   "nedir": "Her Fun modülünün kendi tablosu var.",
+   "baslik": "Tahta ödülleri",
+   "nedir": "Bazı tahtalar dönem bitince ilk sıralara ödül öder.",
    "nasil": [
-    "Ödüller: H2O, gold ve rozet, profil resmi, çerçeve gibi kozmetik ve prestij NFT'leri.",
-    "KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
-    "Deneme klavyeleri burada sayılır."
+    "Bir sıranın ne kazanabileceği dönem kapanmadan tahtada gösterilir.",
+    "Ödüller envanterine iner ve bildirim ne kazandığını adıyla söyler.",
+    "Ödülsüz bir tahta da oynayan herkesi sıralar."
    ],
-   "prototip": "Her ilk 100 için aynı 1/sıra eğrisinde günlük oyun içi havuzlar: kripto piyasası 1.000 H2O ve 500 gold; Arcade, manipülasyon modu, LFA, Merge Fall ve PvP Arena'nın her biri 400 H2O ve 250 gold. Kesimde NFT ödenmez."
+   "prototip": "Ödüller oyun sunucusunda tahta ve dönem başına belirlenir, dönem bitince bir kez ödenir."
   },
   "boards.records": {
-   "baslik": "Kayıtlar kesimden sonra açılır",
-   "nedir": "Ödül kazananların imzalı işlem kayıtları her kesimin hemen ardından herkese açılır.",
+   "baslik": "İmzalı kayıtlar",
+   "nedir": "Kendi kapanmış işlemlerin imzalıdır ve profilinde denetlenebilir.",
    "nasil": [
-    "Sıralamayı herkes yeniden hesaplayabilir.",
-    "Hile anında kanıtlanabilir ve kayıtlar günlük ders malzemesine dönüşür."
+    "Verify her imzayı telefonunda yeniden hesaplar.",
+    "Öteki oyuncuların kayıtlarına göz atılamaz."
    ],
-   "prototip": "Diğer kazananların kayıtları henüz gezilebilir değil; kendi kayıtların terminalde ve profilinde imzalı ve doğrulanabilir."
+   "prototip": "Her işlem kapanınca oyun sunucusu tarafından imzalanır."
   }
  }
 }
