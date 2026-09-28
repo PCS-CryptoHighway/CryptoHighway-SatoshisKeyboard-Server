@@ -5,6 +5,13 @@
  * `v1.0-prototype-frozen`). Matematik ve sayılar DEĞİŞTİRİLMEDİ; değişen
  * yalnız ithal yolları.
  *
+ * ⚠ OYUNCU DİZELERİ (M2 · S2-d, 2026-09-28): `QUESTS` başlık/gövdeleri
+ *   prototipten AYRILDI, sayılar AYNEN. T18 (mekaniğin adı Quantum Reforge,
+ *   oyuncuya "forge" denmez) · D8 (yapılmamış şey anlatılmaz: KEYS kazanımı
+ *   M3, Craft pili ücreti tasarım) · D3 (seri: her anlamlı oyun sayılır) ·
+ *   S2-f adı (Craft → Ranked). TR karşılıkları `ilerleme.metin.tr.ts`.
+ *   Eski dizeler `Server/DURUM.md` S2-d satırında.
+ *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ
  * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
  */
@@ -50,10 +57,10 @@ export type QuestDef = { id: string; title: string; body: string; goal: number; 
 export const QUESTS: readonly QuestDef[] = [
   { id: 'close-10', title: 'Close your first 10 positions', body: 'Any market, any mode. Every close shows its cost line.', goal: 10, gold: 60, value: (s) => s.closedTrades },
   { id: 'three-green-days', title: 'Three profitable days in a row', body: 'Net PnL above zero on three UTC days back to back.', goal: 3, gold: 120, value: (s) => s.profitableDayRun },
-  { id: 'first-forge', title: 'Do your first forge', body: 'One strike at the anvil, success or not.', goal: 1, gold: 40, value: (s) => s.forges },
+  { id: 'first-forge', title: 'Your first Quantum Reforge', body: 'One strike at the anvil, success or not.', goal: 1, gold: 40, value: (s) => s.forges },
   { id: 'first-pack', title: 'Open a pack', body: 'Public odds, and 85% back the moment it opens.', goal: 1, gold: 30, value: (s) => s.packs },
-  { id: 'craft-taste', title: 'Close a Craft trade', body: 'A Craft battery costs gold and H2O. KEYS are earned here.', goal: 1, gold: 50, value: (s) => s.craftTrades },
-  { id: 'streak-3', title: 'Keep a 3-day streak', body: 'Open one position a day. Winning isn’t required.', goal: 3, gold: 45, value: (s) => s.streakDays },
+  { id: 'craft-taste', title: 'Close a Ranked trade', body: 'One trade closed in Ranked mode.', goal: 1, gold: 50, value: (s) => s.craftTrades },
+  { id: 'streak-3', title: 'Keep a 3-day streak', body: 'Play once a day, any mode counts. Winning isn’t required.', goal: 3, gold: 45, value: (s) => s.streakDays },
 ]
 
 export function profitableDayRun(trades: ReadonlyArray<{ closedAt: number; pnlNet: number; waived: boolean }>): number {
