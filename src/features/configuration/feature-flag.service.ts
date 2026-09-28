@@ -111,6 +111,20 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK KAYNAK İZİ (/sk/kaynak-izi · /sk/kaynak-izi/:kod/canli) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Canlı ölçüm dış uca gider; ölçülemezse 503 OFFLINE, değer uydurulmaz.',
   },
+  // M3-E (2026-09-28, dal `sk-m3-buyume`): davet + hediye. Şemsiyenin ALTINDA,
+  // kullanıcı-bazlı (`allowUserIds`). M3-MIMARI-NOTU §4.1 · §9 D10.
+  {
+    key: 'SK_INVITES_ENABLED',
+    description:
+      'SK davet (/sk/invite · /sk/invite/accept) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Ödül 100/100 gold YALNIZ davetli gerçek ilk oyununu oynayınca; ödeme şartı yok.',
+  },
+  {
+    key: 'SK_GIFTS_ENABLED',
+    description:
+      'SK hediye (/sk/gift · /sk/gift/claim · /sk/gifts) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Yalnız eşya, yalnız arkadaşa; 7 gün alınmazsa gönderene döner.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

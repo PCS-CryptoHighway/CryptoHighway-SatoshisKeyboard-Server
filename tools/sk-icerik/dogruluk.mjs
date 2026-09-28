@@ -301,6 +301,92 @@ export const DUZELTMELER = {
     },
   },
 
+  // ── M3-E · DAVET + HEDİYE (dal `sk-m3-buyume`, 2026-09-28) ─────────────────────
+  // Modül bu dalda kuruldu (`features/sk-buyume`); metin koda uyar. Jupiter Send
+  // (zincir üstü H2O) Faz 3 tasarımıdır → "Design, not in the game yet:"; oyun
+  // içi hediye bugün eşya, yalnız arkadaşa, kodla, 7 gün (not §9 D10).
+  // Test: tests/sk/sk-buyume.test.ts (I*, H*) + tests/sk/buyume-bilgi-dogrulugu.test.ts.
+
+  'invite.page': {
+    kod: 'davet.service.ts (kod yalnız bağlı hesaba · JOINED = hesap bağlı · PLAYING = kabulden sonra ilk gerçek arcade turu/strike/pozisyon · ödül DAVET_ODULU 100/100 bir kez, ödeme şartı yok) · davet.rules.ts',
+    alanlar: {
+      nasil: {
+        once: [
+          'The reward is born when the invited player actually starts playing, not when they sign up.',
+          'A bot that never plays earns nothing.',
+        ],
+        sonra: [
+          'The reward is born when the invited player actually starts playing, not when they sign up: their account is linked and they play their first real game after accepting your code.',
+          'A bot that never plays earns nothing, and a guest account gets no code of its own until it links.',
+        ],
+      },
+      prototip: {
+        once: 'In-game friends sign up after 6 seconds and start playing after 14; then you both get 100 gold (in-game amount).',
+        sonra: 'On the game server: your code arrives once your account is linked. A friend enters it once. They count as joined when their account is linked, and as playing after their first arcade round, strike or position. Then you both get 100 gold, once. No purchase is ever required.',
+      },
+    },
+  },
+
+  'gift.page': {
+    kod: 'hediye.service.ts (yalnız eşya · yalnız arkadaşa, engelsiz · gönderende hemen düşer · alıcı kodla alır · HEDIYE_IADE_MS 7 gün sonra gönderene döner) · hediye.rules.ts (GOLD hediye edilemez · H2O kapalı)',
+    alanlar: {
+      nedir: {
+        once: 'Send H2O to a friend who has no wallet yet.',
+        sonra: 'Design, not in the game yet: send H2O to a friend who has no wallet yet.',
+      },
+      nasil: {
+        once: [
+          'From your own wallet with Jupiter Send, as a link or a QR code.',
+          'Your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.',
+          'If nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O.',
+        ],
+        sonra: [
+          'Design, not in the game yet: from your own wallet with Jupiter Send, as a link or a QR code.',
+          'Design, not in the game yet: your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.',
+          'Design, not in the game yet: if nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O.',
+        ],
+      },
+      prototip: {
+        once: 'An in-game link and QR; nothing is sent, and the expiry is an in-game 72 hours.',
+        sonra: 'On the game server today you gift items, not H2O and not gold, and only to a friend. The item leaves your inventory at once; your friend claims it with the gift code. If it isn’t claimed within 7 days it comes back to you.',
+      },
+      dengeler: {
+        once: ['Claiming works only in Jupiter Mobile.'],
+        sonra: ['Design, not in the game yet: claiming H2O works only in Jupiter Mobile.'],
+      },
+    },
+  },
+
+  'gift.code': {
+    kod: 'hediye.service.ts hediyeAl (kod tek başına yetmez: alan, hediyenin gönderildiği arkadaş olmalı; başkasına GIFT_NOT_FOUND) · iptal ucu YOK, iade yalnız 7 gün dolunca',
+    alanlar: {
+      nedir: {
+        once: 'Whoever holds the invite code holds the H2O.',
+        sonra: 'Design, not in the game yet: whoever holds a Jupiter Send code holds the H2O.',
+      },
+      nasil: {
+        once: [
+          'The code works like a private key.',
+          'If someone else gets it, the H2O is gone.',
+          'Until it’s claimed you can take it back.',
+        ],
+        sonra: [
+          'Design, not in the game yet: the code works like a private key.',
+          'Design, not in the game yet: if someone else gets it, the H2O is gone.',
+          'Design, not in the game yet: until it’s claimed you can take it back.',
+        ],
+      },
+      prototip: {
+        once: 'An in-game code.',
+        sonra: 'In this game the gift code is not a key: only the friend you sent it to can claim it; anyone else is told it doesn’t exist. You can’t cancel a gift; unclaimed, it comes back after 7 days.',
+      },
+      dengeler: {
+        once: ['A leaked code can’t be undone once it’s claimed.'],
+        sonra: ['Design, not in the game yet: a leaked Jupiter Send code can’t be undone once it’s claimed.'],
+      },
+    },
+  },
+
   // ── ULAŞILAN SAYFALAR (plan §0.6 ⏸ M1-B4 · 1, 2026-09-28) ───────────────────────
   // sk-arcade birleşince (arcade uçları + h.34 paketi) bazı 09-26 cümleleri bayatladı —
   // o girdiler aşağıda yerinde güncellendi. Burada: bugün kurulu olan başlangıç paketi

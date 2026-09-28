@@ -26,6 +26,8 @@ import { processBekleyenTeslimler } from './bekleyen-teslim.job';
 import { processSkCouncilSnapshot, processSkSeasonRoll, processSkVoteSettle } from './sk-efsane.job'; // M3-B
 import { etkinlikCanliMi, piyasalariKur } from '../features/sk-etkinlik/etkinlik.service'; // M3-S4-B
 import { etkinlikFiyatKaynagi } from '../features/sk-etkinlik/etkinlik.fiyat'; // M3-S4-B
+import { davetleriIlerlet } from '../features/sk-buyume/davet.service';
+import { hediyeleriIadeEt } from '../features/sk-buyume/hediye.service';
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -636,6 +638,7 @@ export const initializeJobs = () => {
   cron.schedule('0 0 * * 1', olcumlu('sk.vote.settle', () => processSkVoteSettle()), { timezone: 'UTC' });
   cron.schedule('5 0 * * *', olcumlu('sk.council.snapshot', () => processSkCouncilSnapshot()), { timezone: 'UTC' });
   cron.schedule('15 0 * * *', olcumlu('sk.season.roll', () => processSkSeasonRoll()), { timezone: 'UTC' });
+
   // M3-S4-B · SK OLAY PİYASALARI — günün `crypto-line` piyasaları, saat başı :01.
   //
   // Piyasa günlüktür (UTC 00:00 açılır, 12:00 kilit, ertesi 00:00 çözüm);
@@ -651,6 +654,34 @@ export const initializeJobs = () => {
       const r = await piyasalariKur(etkinlikFiyatKaynagi(), new Date());
       const offline = r.atlanan.filter((a) => a.sebep === 'price-offline');
       if (offline.length > 0) logger.warn('cron:sk.events.list.price_offline', { atlanan: offline });
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // M3-E · SK DAVET + HEDİYE — yarım saatte bir, :07 ve :37 (2026-09-28).
+  //
+  // İki adım, ikisi de idempotent ve koşullu güncellemeyle tek kazanan bırakır:
+  //  (1) 7 günü dolan hediyeler gönderene döner (not §4.2 `sk.gift.expiry`);
+  //  (2) bekleyen davetler olgulara göre ilerler, PLAYING'de ödül bir kez.
+  // ⚠ Bu bir DOĞRULUK kapısı DEĞİL (barter.expiry emsali): alma ucu süreyi
+  // OKUMADA denetler, iki tarafın okuması da ilerletir. İş yalnız kimsenin
+  // açmadığı satırları zamanında kapatır. Bayrak kapalıyken satır yoktur →
+  // iki sorgu, boş döner. :07/:37 — 00/05/15/20/30/45 dolu.
+  cron.schedule(
+    '7,37 * * * *',
+    olcumlu('sk.buyume.tick', async () => {
+      const simdi = new Date();
+      try {
+        const hediye = await hediyeleriIadeEt(simdi);
+        const davet = await davetleriIlerlet(simdi);
+        if (hediye.donen > 0 || davet.odenen > 0) {
+          logger.info('cron:sk.buyume.tick.completed', { hediye, davet });
+        }
+      } catch (err) {
+        logger.error('cron:sk.buyume.tick.failed', {
+          error: err instanceof Error ? err.message : String(err),
+        });
+      }
     }),
     { timezone: 'UTC' },
   );

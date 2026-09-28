@@ -45,11 +45,16 @@ import { skKapisi, skModulKapisi } from './sk.controller';
 import efsaneRouter from '../sk-efsane/efsane.route';
 import etkinlikRouter from '../sk-etkinlik/etkinlik.route'; // M3-S4-B
 import { SK_EVENTS_BAYRAGI } from '../sk-etkinlik/etkinlik.service'; // M3-S4-B
+import davetRouter from '../sk-buyume/davet.route';
+import hediyeRouter from '../sk-buyume/hediye.route';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
 /** Arcade turu: onboarding ŞEMSİYESİNİN altında, kendi bayrağıyla (kapalı doğar). */
 export const SK_ARCADE_BAYRAGI = 'SK_ARCADE_ENABLED';
+/** M3-E · davet ve hediye — ikisi de kendi bayrağıyla (kapalı doğar). */
+export const SK_DAVET_BAYRAGI = 'SK_INVITES_ENABLED';
+export const SK_HEDIYE_BAYRAGI = 'SK_GIFTS_ENABLED';
 
 const router = Router();
 
@@ -65,6 +70,10 @@ router.use(efsaneRouter); // M3-B
 router.use('/events', skModulKapisi(SK_EVENTS_BAYRAGI), etkinlikRouter); // M3-S4-B
 // M3-C · sk-piyasa: /launch + /manip, her biri kendi bayrağının arkasında (piyasa.route.ts).
 router.use(skPiyasaRouter);
+// M3-E · davet + hediye (sk-m3-buyume): kapı + kendi router'ı.
+router.use('/invite', skModulKapisi(SK_DAVET_BAYRAGI), davetRouter);
+router.use(['/gift', '/gifts'], skModulKapisi(SK_HEDIYE_BAYRAGI));
+router.use(hediyeRouter);
 
 /**
  * @openapi

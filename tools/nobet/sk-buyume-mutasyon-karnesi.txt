@@ -1,0 +1,128 @@
+SK DAVET + HEDİYE · MUTASYON KARNESİ (M3-E, 2026-09-28)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-buyume.test.ts → YEŞİL  (Tests:       12 passed, 12 total)
+D1 · misafire kod verilir
+    ✓ KIRMIZI — Tests:       6 failed, 6 passed, 12 total
+    kendi testi kırıldı mı ('I2'): EVET
+      ✕ I2 · GET: sözleşme; misafire kod yok; bağlıya inviteCode(uid), kararlı (10 ms)
+      ✕ I3 · accept: 201 SENT; kendi kodu 409; ikinci kabul 409; bilinmeyen 404; biçimsiz 400 (10 ms)
+      ✕ I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok (40 ms)
+      ✕ I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez (4 ms)
+D2 · kendi kodu kabul edilir
+    ✓ KIRMIZI — Tests:       3 failed, 9 passed, 12 total
+    kendi testi kırıldı mı ('I3'): EVET
+      ✕ I3 · accept: 201 SENT; kendi kodu 409; ikinci kabul 409; bilinmeyen 404; biçimsiz 400 (9 ms)
+      ✕ I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok (35 ms)
+      ✕ I6 · demo zamanları yok: saat tek başına aşama açmaz; kaynakta inviteStage/joinAfterMs yok (1 ms)
+      ● /sk/invite (davet) › I3 · accept: 201 SENT; kendi kodu 409; ikinci kabul 409; bilinmeyen 404; biçimsiz 400
+D3 · bağlanma şartı sökülür
+    ✓ KIRMIZI — Tests:       5 failed, 7 passed, 12 total
+    kendi testi kırıldı mı ('I4'): EVET
+      ✕ I2 · GET: sözleşme; misafire kod yok; bağlıya inviteCode(uid), kararlı (10 ms)
+      ✕ I3 · accept: 201 SENT; kendi kodu 409; ikinci kabul 409; bilinmeyen 404; biçimsiz 400 (8 ms)
+      ✕ I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok (36 ms)
+      ✕ I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez (3 ms)
+D4 · kabulden önceki oyun sayılır
+    ✓ KIRMIZI — Tests:       1 failed, 11 passed, 12 total
+    kendi testi kırıldı mı ('I5'): EVET
+      ✕ I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez (15 ms)
+      ● /sk/invite (davet) › I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez
+D5 · ödül JOINED'de
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('I4'): EVET
+      ✕ I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok (18 ms)
+      ✕ I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez (11 ms)
+      ● /sk/invite (davet) › I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok
+      ● /sk/invite (davet) › I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez
+D6 · demo zamanı geri gelir
+    ✓ KIRMIZI — Tests:       1 failed, 11 passed, 12 total
+    kendi testi kırıldı mı ('I6'): EVET
+      ✕ I6 · demo zamanları yok: saat tek başına aşama açmaz; kaynakta inviteStage/joinAfterMs yok (3 ms)
+      ● /sk/invite (davet) › I6 · demo zamanları yok: saat tek başına aşama açmaz; kaynakta inviteStage/joinAfterMs yok
+D7 · davet bayrağı sökülür
+    ✓ KIRMIZI — Tests:       6 failed, 6 passed, 12 total
+    kendi testi kırıldı mı ('I1'): EVET
+      ✕ I1 · kapalı doğar: iki bayrak kapalıyken beş uç 404, satır yok (17 ms)
+      ✕ H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede (3 ms)
+      ✕ H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400 (7 ms)
+      ✕ H3 · alma: alıcıya geçer (kazanım UNKNOWN), CLAIMED; ikinci alma 409; başkası 404; biçimsiz 400 (36 ms)
+D8 · ödül 10 gold
+    ✓ KIRMIZI — Tests:       5 failed, 7 passed, 12 total
+    kendi testi kırıldı mı ('I5'): EVET
+      ✕ I2 · GET: sözleşme; misafire kod yok; bağlıya inviteCode(uid), kararlı (10 ms)
+      ✕ I3 · accept: 201 SENT; kendi kodu 409; ikinci kabul 409; bilinmeyen 404; biçimsiz 400 (9 ms)
+      ✕ I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok (38 ms)
+      ✕ I5 · PLAYING yalnız kabulden sonraki gerçek oyunla; ödül 100/100 bir kez (4 ms)
+H1 · arkadaş şartı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('H2'): EVET
+      ✕ H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400 (13 ms)
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (22 ms)
+      ● /sk/gift (hediye) › H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H2 · engel denetimi sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('H2'): EVET
+      ✕ H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400 (16 ms)
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (22 ms)
+      ● /sk/gift (hediye) › H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H3 · gold hediye edilir
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('H2'): EVET
+      ✕ H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400 (27 ms)
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (10 ms)
+      ● /sk/gift (hediye) › H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H4 · H2O açılır
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('H2'): EVET
+      ✕ H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400 (33 ms)
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (18 ms)
+      ● /sk/gift (hediye) › H2 · ret: arkadaş değil/engelli 409 NOT_FRIEND · kendine 400 · gold 400 · H2O 409 · yetersiz 409 · adet 0 400
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H5 · eşya gönderenden düşmez
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('H1'): EVET
+      ✕ H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede (11 ms)
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (7 ms)
+      ● /sk/gift (hediye) › H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H6 · nakit kapısı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 11 passed, 12 total
+    kendi testi kırıldı mı ('H4'): EVET
+      ✕ H4 · nakitle alınmış kopya devredilemez (CH ile aynı kod) (9 ms)
+      ● /sk/gift (hediye) › H4 · nakitle alınmış kopya devredilemez (CH ile aynı kod)
+H7 · iade 3 gün
+    ✓ KIRMIZI — Tests:       1 failed, 11 passed, 12 total
+    kendi testi kırıldı mı ('H1'): EVET
+      ✕ H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede (9 ms)
+      ● /sk/gift (hediye) › H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede
+H8 · başkası kodla alır
+    ✓ KIRMIZI — Tests:       2 failed, 10 passed, 12 total
+    kendi testi kırıldı mı ('H3'): EVET
+      ✕ H3 · alma: alıcıya geçer (kazanım UNKNOWN), CLAIMED; ikinci alma 409; başkası 404; biçimsiz 400 (13 ms)
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (15 ms)
+      ● /sk/gift (hediye) › H3 · alma: alıcıya geçer (kazanım UNKNOWN), CLAIMED; ikinci alma 409; başkası 404; biçimsiz 400
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H9 · alınan kopya kazanılmış sayılır
+    ✓ KIRMIZI — Tests:       1 failed, 11 passed, 12 total
+    kendi testi kırıldı mı ('H3'): EVET
+      ✕ H3 · alma: alıcıya geçer (kazanım UNKNOWN), CLAIMED; ikinci alma 409; başkası 404; biçimsiz 400 (24 ms)
+      ● /sk/gift (hediye) › H3 · alma: alıcıya geçer (kazanım UNKNOWN), CLAIMED; ikinci alma 409; başkası 404; biçimsiz 400
+H10 · süresi dolan dönmez
+    ✓ KIRMIZI — Tests:       1 failed, 11 passed, 12 total
+    kendi testi kırıldı mı ('H5'): EVET
+      ✕ H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner (32 ms)
+      ● /sk/gift (hediye) › H5 · iade: 7 gün dolunca (sınır dâhil) gönderene döner bir kez; dolmuşu alma 409; arkadaşlık bitince döner
+H11 · hediye bayrağı sökülür
+    ✓ KIRMIZI — Tests:       6 failed, 6 passed, 12 total
+    kendi testi kırıldı mı ('I1'): EVET
+      ✕ I1 · kapalı doğar: iki bayrak kapalıyken beş uç 404, satır yok (32 ms)
+      ✕ I2 · GET: sözleşme; misafire kod yok; bağlıya inviteCode(uid), kararlı (4 ms)
+      ✕ I3 · accept: 201 SENT; kendi kodu 409; ikinci kabul 409; bilinmeyen 404; biçimsiz 400 (3 ms)
+      ✕ I4 · JOINED yalnız gerçek bağlamayla; misafir oynasa da ödül yok (37 ms)
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       12 passed, 12 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
