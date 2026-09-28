@@ -10,6 +10,7 @@ import {
 } from './health.servise';
 import { getStorefrontAudit } from '../purchase/storefront-guard';
 import { checkAppleReadiness } from './health.servise';
+import { fiyatYazariDurumu } from '../market/binance.service';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // METRİK KATMANI (2026-08-22)
@@ -228,7 +229,12 @@ export async function health(_req: Request, res: Response) {
   // "initializeJobs koştu" varsayımı orada GEÇERLİDİR, burada değil.
   // Emsal aynı dosyada: `season: 'planned'` GÖRÜNÜR kalır, üst `status`u
   // boyamaz.
-  const metricsOk = cronMetrik.status !== 'slow';
+  // FİYAT YAZARI (2026-09-28 olayı): akış 2 saat sustu, bu uç `ok` dedi.
+  // `cron` ile AYNI sözleşme — yalnız ÖLÇÜLMÜŞ aşım (`stale`) üst `status`u
+  // düşürür; `off` (akış bu süreçte kapalı) ve `unknown` (taze açılış)
+  // düşürmez, gövdede ADIYLA görünür. Eşik okuyucuların OFFLINE eşiğidir.
+  const fiyatMetrik = fiyatYazariDurumu();
+  const metricsOk = cronMetrik.status !== 'slow' && fiyatMetrik.status !== 'stale';
   const status = allOk
     ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk ? 'degraded' : 'ok')
     : coreOk ? 'degraded' : 'error';
@@ -285,6 +291,7 @@ export async function health(_req: Request, res: Response) {
     metrics: {
       ws: wsMetrik,
       cron: cronMetrik,
+      price: fiyatMetrik,
       // 🔴 `p95RequestMs` BİLEREK `null` VE `unmeasured` — UYDURULMADI.
       //
       // İstek süresi ZATEN ölçülüyor: `src/core/middlewares/logger.ts` her
