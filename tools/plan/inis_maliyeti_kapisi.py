@@ -32,6 +32,21 @@ dalı, ortak atasından ne kadar uzaklaştı.**
       bir üretim dalı değildir ve bayattır. Kapı bunu KENDİ sınar.
   Y3  VAKUM: iki dal da çözülemiyorsa ya da ortak ata yoksa KIRMIZI;
       "ölçemedim" ile "sorun yok" aynı şey değildir.
+  Y4  İNİŞİ TANI (2026-09-29): "inmemiş" = canlıda KARŞILIĞI OLMAYAN commit,
+      soy (ancestry) değil. Dal commit'i canlıda aynı YAZAR TARİHİ + aynı
+      BAŞLIKLA varsa inmiştir (cherry-pick ikisini de korur — deterministik
+      git gerçeği, elle yazılmış muafiyet değil). Yalnız DEFTER dosyalarına
+      dokunan commit KOD değildir: iniş onu bilerek atlar, ayrı raporlanır.
+      Karşılığı olmayan tek bir KOD commit'i Y1'i yeniden açar (kendiliğinden
+      kapanır: dal canlıdan tazelenmeden büyürse kapı yine kırmızı).
+
+🔴 Y4 NEDEN VAR — TAKVİM BOMBASI (2026-09-29):
+Hat 2026-09-11'de İNDİ: `merge(inis/anatomi-1)` `7248457c` — dalın 18
+commit'inin 15'i cherry-pick'le canlıya taşındı, 3 salt-defter commit'i
+bilerek atlandı. Cherry-pick soy kurmaz; `rev-list` 18'i hâlâ "inmemiş"
+saydı, iniş dosyaları "ÇAKIŞMA 23 KOD" diye büyüttü ve ortak ata 30 günü
+geçtiği gün (09-29) inmiş bir hat için her Server push'u reddedildi.
+Kapı "done"ın ne demek olduğunu bilmiyordu. Karar: DERSLER.md KARAR 26.
 
 Kullanım:  python3 tools/plan/inis_maliyeti_kapisi.py [--bugun YYYY-MM-DD]
            `--bugun` YALNIZ mutasyon sınavı içindir (yaş kuralını sınamak).
@@ -42,7 +57,9 @@ import sys
 from datetime import date, datetime
 from pathlib import Path
 
-ANATOMI_DEPO = Path.home() / "Documents/CryptoHighwayIOS-anatomi"
+# `INIS_ANATOMI_DEPO` YALNIZ mutasyon sınavı içindir (sentetik depo).
+ANATOMI_DEPO = Path(os.environ.get("INIS_ANATOMI_DEPO")
+                    or Path.home() / "Documents/CryptoHighwayIOS-anatomi")
 CANLI = "feat/simulated-framing-compliance"
 DAL = "feat/ev-ekrani"
 ESIK_GUN = 30
@@ -57,6 +74,30 @@ def git(*a):
     r = subprocess.run(["git", "-C", str(ANATOMI_DEPO), *a],
                        capture_output=True, text=True, env=YABANCI_GIT_ORTAMI)
     return r.stdout.strip() if r.returncode == 0 else None
+
+
+def yalniz_defter(h):
+    dosyalar = (git("diff-tree", "--no-commit-id", "--name-only", "-r", h)
+                or "").splitlines()
+    return bool(dosyalar) and all(Path(p).name in DEFTER for p in dosyalar)
+
+
+def inis_ayrimi(ata):
+    """Y4 · dalın canlıda olmayan commit'lerini üçe ayırır:
+    inmiş (yazar tarihi + başlık canlıda) · inmemiş defter · inmemiş KOD."""
+    canli_imza = set((git("log", "--format=%ad%x09%s", "--date=raw",
+                          "%s..%s" % (ata, CANLI)) or "").splitlines())
+    inmis, defter, kod = [], [], []
+    for satir in (git("log", "--format=%h%x09%ad%x09%s", "--date=raw",
+                      "%s..%s" % (CANLI, DAL)) or "").splitlines():
+        h, ad, konu = satir.split("\t", 2)
+        if "%s\t%s" % (ad, konu) in canli_imza:
+            inmis.append(h)
+        elif yalniz_defter(h):
+            defter.append("%s %s" % (h, konu))
+        else:
+            kod.append("%s %s" % (h, konu))
+    return inmis, defter, kod
 
 
 def main() -> int:
@@ -96,6 +137,8 @@ def main() -> int:
     sayim = git("rev-list", "--left-right", "--count", "%s...%s" % (CANLI, DAL))
     sol, sag = (int(x) for x in sayim.split())
 
+    inmis, inmemis_defter, inmemis_kod = inis_ayrimi(ata)
+
     ana_d = set((git("diff", "--name-only", "%s..%s" % (ata, DAL)) or "").splitlines())
     canli_d = set((git("diff", "--name-only", "%s..%s" % (ata, CANLI)) or "").splitlines())
     ortak = sorted(x for x in ana_d & canli_d if x)
@@ -105,16 +148,34 @@ def main() -> int:
     print("══ CANLIYA İNİŞ MALİYETİ ══  %s ← %s" % (CANLI, DAL))
     print("   ortak ata      : %s (%s · %d gün)" % (ata[:8], ata_tarih, yas))
     print("   canlıda fazla  : %d commit" % sol)
-    print("   inmemiş        : %d commit · %d dosya" % (sag, len(ana_d)))
+    print("   soyda olmayan  : %d commit · %d dosya" % (sag, len(ana_d)))
+    print("   Y4 ayrımı      : %d inmiş (cherry-pick) · %d inmemiş defter · "
+          "%d inmemiş KOD" % (len(inmis), len(inmemis_defter), len(inmemis_kod)))
+
+    if sag == 0:
+        print("\n✅ İNMEMİŞ İŞ YOK — entegrasyon dalı canlıyla aynı noktada.")
+        return 0
+
+    if not inmemis_kod:
+        # Ortak dosyalar burada çakışma DEĞİL, inişin kendisidir — listelenmez.
+        print("\n✅ HAT İNDİ (Y4) — dalın %d commit'i canlıda aynı yazar tarihi "
+              "+ başlıkla var; %d salt-defter commit'i inmez (bilerek)."
+              % (len(inmis), len(inmemis_defter)))
+        for p in inmemis_defter:
+            print("      · defter %s" % p[:100])
+        print("   ⓘ Yaş kuralı (Y1) uyur: ortak ata %d gün, ama inmemiş KOD yok. "
+              "Dala canlıda karşılığı olmayan KOD commit'i gelirse kapı "
+              "yeniden ölçer." % yas)
+        return 0
+
     print("   ÇAKIŞMA        : %d (%d KOD · %d defter)"
           % (len(ortak), len(kod), len(defter)))
     for p in kod:
         print("      ✕ %s" % p)
     print("   temiz taşınır  : %d dosya" % len(ana_d - canli_d))
-
-    if sag == 0:
-        print("\n✅ İNMEMİŞ İŞ YOK — entegrasyon dalı canlıyla aynı noktada.")
-        return 0
+    print("   inmemiş KOD commit'leri:")
+    for p in inmemis_kod:
+        print("      ✕ %s" % p[:100])
 
     # ═══ Y1 · YAŞ ════════════════════════════════════════════════════════
     if yas > ESIK_GUN:
