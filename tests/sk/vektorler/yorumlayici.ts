@@ -1,3 +1,6 @@
+/* eslint-disable @typescript-eslint/no-explicit-any --
+ * Yorumlayıcı tipi bilinmeyen JSON düğümlerini ve kural fonksiyonlarının keyfi
+ * dönüşlerini gezer; değerlerin tipi vektörde yazılıdır, derleyicide değil. */
 /**
  * VEKTÖR YORUMLAYICISI — `tests/sk/vektorler/*.json` dilinin tek yorumu (M4 S5-0, 2026-09-28).
  *

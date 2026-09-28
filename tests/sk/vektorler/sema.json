@@ -1,0 +1,160 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "sk-vektorler/sema.json",
+  "title": "SK kural vektörleri (M4) — tek kaynak, üç tüketici",
+  "description": "Prototip testlerinin (sk-prototype/tests/*.test.ts) birebir portu. Her vektör bir `it`, her `iddia` bir `expect`. Yorum: tests/sk/vektorler/yorumlayici.ts (jest) · tools/sk-cekirdek (Swift, I5-0). Anlam vitest ile aynı: toBe = Object.is, toEqual = derin eşitlik (undefined alan yok sayılır), toBeCloseTo(b, basamak=2) = |a−b| < 10^−basamak / 2, degil = .not. Döngü içindeki iddialar her turda ayrı koşar.",
+  "type": "object",
+  "required": ["surum", "dosya", "sema", "aciklama", "sayim", "vektorler"],
+  "additionalProperties": false,
+  "properties": {
+    "surum": { "const": 1 },
+    "dosya": { "enum": ["lfk.json", "merge-fall.json", "arena.json", "btc-fall.json"] },
+    "sema": { "const": "sema.json" },
+    "aciklama": { "type": "string" },
+    "sayim": {
+      "description": "Kaynak test dosyası (ya da 'yeni') başına vektör sayısı + toplam.",
+      "type": "object",
+      "required": ["toplam"],
+      "additionalProperties": { "type": "integer", "minimum": 0 }
+    },
+    "vektorler": { "type": "array", "items": { "$ref": "#/$defs/vektor" } }
+  },
+  "$defs": {
+    "kaynak": {
+      "description": "İz: 'sk-prototype/tests/<dosya>.test.ts:<satır>' ya da ':<ilk>-<son>'. İskelette mimari notun satırı.",
+      "type": "string",
+      "minLength": 1
+    },
+    "vektor": {
+      "type": "object",
+      "required": ["id", "tur", "kaynak", "grup", "ad", "adimlar"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^(lfk|merge-fall|arena|btc-fall)\\.[a-z0-9-]+\\.[a-z0-9-]+$" },
+        "tur": {
+          "description": "saf = yalnız saf kural fonksiyonları · senaryo = durumlu akış (prototipte store; sunucuda uçlar) · iskelet = henüz iddiası yazılmamış yeni vektör (sahibi yazar)",
+          "enum": ["saf", "senaryo", "iskelet"]
+        },
+        "kaynak": { "$ref": "#/$defs/kaynak" },
+        "grup": { "description": "Prototipteki describe metni (aynen).", "type": "string" },
+        "ad": { "description": "Prototipteki it metni (aynen).", "type": "string" },
+        "adimlar": { "type": "array", "items": { "$ref": "#/$defs/adim" } },
+        "niyet": { "description": "Yalnız iskelet: vektörün ölçeceği şey.", "type": "string" },
+        "sahip": { "description": "Yalnız iskelet: iddiaları yazacak dilim.", "enum": ["S5-a", "S5-b", "S5-c", "S5-d"] }
+      },
+      "if": { "properties": { "tur": { "const": "iskelet" } } },
+      "then": { "required": ["niyet", "sahip"], "properties": { "adimlar": { "maxItems": 0 } } },
+      "else": { "properties": { "adimlar": { "minItems": 1 } } }
+    },
+    "adim": {
+      "oneOf": [
+        {
+          "description": "Bağla: `ad` = ifade (let; yeniden bağlanabilir).",
+          "type": "object", "required": ["ad", "ifade", "kaynak"], "additionalProperties": false,
+          "properties": { "ad": { "type": "string" }, "ifade": { "$ref": "#/$defs/ifade" }, "kaynak": { "$ref": "#/$defs/kaynak" } }
+        },
+        {
+          "description": "Çağır: yan etki için değerlendir, sonucu at.",
+          "type": "object", "required": ["cagir", "kaynak"], "additionalProperties": false,
+          "properties": { "cagir": { "$ref": "#/$defs/ifade" }, "kaynak": { "$ref": "#/$defs/kaynak" } }
+        },
+        {
+          "description": "Koy: hedef[yol…] = deger (yerinde değişiklik).",
+          "type": "object", "required": ["koy", "kaynak"], "additionalProperties": false,
+          "properties": {
+            "koy": {
+              "type": "object", "required": ["hedef", "yol", "deger"], "additionalProperties": false,
+              "properties": { "hedef": { "type": "string" }, "yol": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/ifade" } }, "deger": { "$ref": "#/$defs/ifade" } }
+            },
+            "kaynak": { "$ref": "#/$defs/kaynak" }
+          }
+        },
+        {
+          "description": "Ekle: hedef dizisine push.",
+          "type": "object", "required": ["ekle", "kaynak"], "additionalProperties": false,
+          "properties": {
+            "ekle": { "type": "object", "required": ["hedef", "deger"], "additionalProperties": false, "properties": { "hedef": { "type": "string" }, "deger": { "$ref": "#/$defs/ifade" } } },
+            "kaynak": { "$ref": "#/$defs/kaynak" }
+          }
+        },
+        {
+          "description": "Her: for (ad = bas; ad < son; ad++) ya da for (ad of ustunde).",
+          "type": "object", "required": ["her", "govde", "kaynak"], "additionalProperties": false,
+          "properties": {
+            "her": {
+              "oneOf": [
+                { "type": "object", "required": ["ad", "bas", "son"], "additionalProperties": false, "properties": { "ad": { "type": "string" }, "bas": { "$ref": "#/$defs/ifade" }, "son": { "$ref": "#/$defs/ifade" } } },
+                { "type": "object", "required": ["ad", "ustunde"], "additionalProperties": false, "properties": { "ad": { "type": "string" }, "ustunde": { "$ref": "#/$defs/ifade" } } }
+              ]
+            },
+            "govde": { "type": "array", "items": { "$ref": "#/$defs/adim" } },
+            "kaynak": { "$ref": "#/$defs/kaynak" }
+          }
+        },
+        {
+          "description": "Sürece: for (ad = ifade; ad truthy; ad = ifade) govde.",
+          "type": "object", "required": ["surece", "govde", "kaynak"], "additionalProperties": false,
+          "properties": {
+            "surece": { "type": "object", "required": ["ad", "ifade"], "additionalProperties": false, "properties": { "ad": { "type": "string" }, "ifade": { "$ref": "#/$defs/ifade" } } },
+            "govde": { "type": "array", "items": { "$ref": "#/$defs/adim" } },
+            "kaynak": { "$ref": "#/$defs/kaynak" }
+          }
+        },
+        {
+          "description": "Eğer: ifade truthy ise govde.",
+          "type": "object", "required": ["eger", "govde", "kaynak"], "additionalProperties": false,
+          "properties": { "eger": { "$ref": "#/$defs/ifade" }, "govde": { "type": "array", "items": { "$ref": "#/$defs/adim" } }, "kaynak": { "$ref": "#/$defs/kaynak" } }
+        },
+        {
+          "description": "İddia: expect(gercek)[.not].<esle>(beklenen[, basamak]).",
+          "type": "object", "required": ["iddia", "kaynak"], "additionalProperties": false,
+          "properties": {
+            "iddia": {
+              "type": "object", "required": ["gercek", "esle"], "additionalProperties": false,
+              "properties": {
+                "gercek": { "$ref": "#/$defs/ifade" },
+                "esle": { "enum": ["toBe", "toEqual", "toBeCloseTo", "toBeGreaterThan", "toBeGreaterThanOrEqual", "toBeLessThan", "toBeLessThanOrEqual", "toBeNull", "toHaveLength", "toContain"] },
+                "beklenen": { "$ref": "#/$defs/ifade" },
+                "basamak": { "type": "integer", "minimum": 0 },
+                "degil": { "type": "boolean" }
+              }
+            },
+            "kaynak": { "$ref": "#/$defs/kaynak" }
+          }
+        }
+      ]
+    },
+    "ifade": {
+      "description": "Sayı/metin/bool/null kendisidir; dizi = elemanları ifade olan dizi; `$` anahtarı taşımayan nesne = alanları ifade olan nesne. Düğümler aşağıda.",
+      "anyOf": [
+        { "type": ["number", "string", "boolean", "null"] },
+        { "type": "array", "items": { "$ref": "#/$defs/ifade" } },
+        { "type": "object", "required": ["$d"], "additionalProperties": false, "properties": { "$d": { "description": "değişken", "type": "string" } } },
+        { "type": "object", "required": ["$sabit"], "additionalProperties": false, "properties": { "$sabit": { "description": "kural sabiti, noktalı yol: 'REFLEX.lifeStartMs'", "type": "string" } } },
+        {
+          "type": "object", "required": ["$cagir", "args"], "additionalProperties": false,
+          "properties": {
+            "$cagir": { "description": "kural fonksiyonu adı (kayıtta yoksa KURAL FARKI) ya da yerleşik: @tarih(iso)=Date.parse · @abs · @max(dizi) · @uzunluk(dizi) · @topla(dizi) · @benzersiz(dizi)=new Set().size · @bitistir(a,b…)=düzleştirilmiş birleşim. 'store.<eylem>' senaryo eylemidir (prototipte useGame.getState().<eylem>; 'store.reset' = localStorage temizle + getInitialState; 'store.getState'; 'store.setState').", "type": "string" },
+            "args": { "type": "array", "items": { "$ref": "#/$defs/ifade" } }
+          }
+        },
+        { "type": "object", "required": ["$al"], "additionalProperties": false, "properties": { "$al": { "$ref": "#/$defs/ifade" }, "yol": { "description": "alan/indeks zinciri; null/undefined'da durur (?.)", "type": "array", "items": { "$ref": "#/$defs/ifade" } } } },
+        { "type": "object", "required": ["$islem", "a", "b"], "additionalProperties": false, "properties": { "$islem": { "enum": ["+", "-", "*", "/", "%", "===", "!==", "<", "<=", ">", ">="] }, "a": { "$ref": "#/$defs/ifade" }, "b": { "$ref": "#/$defs/ifade" } } },
+        { "type": "object", "required": ["$birlestir"], "additionalProperties": false, "properties": { "$birlestir": { "description": "{...a, ...b}", "type": "array", "items": { "$ref": "#/$defs/ifade" } } } },
+        { "type": "object", "required": ["$dizi"], "additionalProperties": false, "properties": { "$dizi": { "description": "Array.from({length: son-bas}, (_, k) => ifade[ad = bas+k])", "$ref": "#/$defs/aralikIfade" } } },
+        { "type": "object", "required": ["$esle"], "additionalProperties": false, "properties": { "$esle": { "description": "dizi.map(ad => ifade)", "$ref": "#/$defs/lambdaIfade" } } },
+        { "type": "object", "required": ["$filtre"], "additionalProperties": false, "properties": { "$filtre": { "description": "dizi.filter(ad => kosul)", "$ref": "#/$defs/lambdaKosul" } } },
+        { "type": "object", "required": ["$bul"], "additionalProperties": false, "properties": { "$bul": { "description": "dizi.find(ad => kosul)", "$ref": "#/$defs/lambdaKosul" } } },
+        { "type": "object", "required": ["$bulIndeks"], "additionalProperties": false, "properties": { "$bulIndeks": { "description": "dizi.findIndex(ad => kosul)", "$ref": "#/$defs/lambdaKosul" } } },
+        {
+          "type": "object", "required": ["$kosul"], "additionalProperties": false,
+          "properties": { "$kosul": { "type": "object", "required": ["eger", "ise", "degilse"], "additionalProperties": false, "properties": { "eger": { "$ref": "#/$defs/ifade" }, "ise": { "$ref": "#/$defs/ifade" }, "degilse": { "$ref": "#/$defs/ifade" } } } }
+        },
+        { "description": "düz nesne: alanları ifade", "type": "object", "propertyNames": { "pattern": "^[^$]" }, "additionalProperties": { "$ref": "#/$defs/ifade" } }
+      ]
+    },
+    "aralikIfade": { "type": "object", "required": ["ad", "bas", "son", "ifade"], "additionalProperties": false, "properties": { "ad": { "type": "string" }, "bas": { "$ref": "#/$defs/ifade" }, "son": { "$ref": "#/$defs/ifade" }, "ifade": { "$ref": "#/$defs/ifade" } } },
+    "lambdaIfade": { "type": "object", "required": ["dizi", "ad", "ifade"], "additionalProperties": false, "properties": { "dizi": { "$ref": "#/$defs/ifade" }, "ad": { "type": "string" }, "ifade": { "$ref": "#/$defs/ifade" } } },
+    "lambdaKosul": { "type": "object", "required": ["dizi", "ad", "kosul"], "additionalProperties": false, "properties": { "dizi": { "$ref": "#/$defs/ifade" }, "ad": { "type": "string" }, "kosul": { "$ref": "#/$defs/ifade" } } }
+  }
+}
