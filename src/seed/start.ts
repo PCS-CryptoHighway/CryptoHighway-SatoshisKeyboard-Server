@@ -777,10 +777,26 @@ async function seedPackDefinitions() {
 
 async function seedTopUps() {
   const topups = readSeed<
-    Array<{ id: string; storeProductId: string; currency: string; amount: string | number }>[number]
+    Array<{
+      id: string;
+      storeProductId: string;
+      currency: string;
+      /**
+       * `null` = miktar HENÜZ KARARLAŞMADI (M2 · S2-e, H2O kademeleri): sayı
+       * Reader'ın ASC'de açacağı üründen gelir (`Server/DURUM.md`), koddan
+       * değil. Yer tutucu miktar YAZILMAZ — 0 ya da uydurma bir sayı, fiyatı
+       * 0 olan aktif ürün sınıfının ikizi olurdu (`catalog-prices.config.ts`).
+       * Satır yaratılmaz; ürün satırı zaten `INACTIVE` doğar.
+       */
+      amount: string | number | null;
+    }>[number]
   >('topup.seed.json');
 
   for (const topup of topups) {
+    if (topup.amount === null || topup.amount === undefined) {
+      console.log(`  topup ${topup.id}: miktar Reader'da (null) — satır YARATILMADI`);
+      continue;
+    }
     const storeProductId = mappedId(storeProductIdMap, topup.storeProductId);
     const storeProductExists = await prisma.storeProduct.findUnique({ where: { id: storeProductId } });
     if (!storeProductExists) continue;

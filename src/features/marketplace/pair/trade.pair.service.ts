@@ -4,6 +4,7 @@ import logger from '../../../core/config/logger';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import { TradePairView } from '../deployment/market.deployment.types';
+import { paraBirimiMi } from '../../sk-cekirdek/para.rules';
 
 /**
  * Aktif trade pair'leri listeler
@@ -350,7 +351,7 @@ export async function backfillTradePairsForOwnedItems(): Promise<void> {
 
     let upsertedCount = 0;
     for (const ui of distinctItems) {
-      if (ui.item.itemCode === 'GOLD') continue;
+      if (paraBirimiMi(ui.item.itemCode)) continue; // para birimi çift açmaz (GOLD · H2O)
 
       await prisma.techNetwork.upsert({
         where: {

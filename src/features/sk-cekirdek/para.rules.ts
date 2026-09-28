@@ -49,3 +49,16 @@ export function h2odanCenti(h2o: number): number {
 export function centidenH2o(centi: number): number {
   return centi / H2O_UNIT_SCALE
 }
+
+/**
+ * Oyun içi PARA BİRİMİ olan `Item` kodları (M2 · S2-e). Para birimi eşya
+ * değildir: Item Terminal'e ilan edilmez, hediye edilmez, takas edilmez,
+ * düşüş havuzunda çift açılmaz. CH bu kuralı GOLD için kod kod yazıyordu
+ * (`createStoreItem` · gift · barter · trade pair · lfa drop); H2O aynı
+ * roldedir ve aynı kapılardan geçer — tek liste, tek soru: `paraBirimiMi`.
+ */
+export const PARA_BIRIMI_ITEM_KODLARI = ['GOLD', 'H2O'] as const
+
+export function paraBirimiMi(itemCode: string | null | undefined): boolean {
+  return itemCode != null && (PARA_BIRIMI_ITEM_KODLARI as readonly string[]).includes(itemCode)
+}

@@ -9,6 +9,8 @@ import { applyMutation } from '../../memoryCore/economy.service';
 import logger from '../../../core/config/logger';
 import { HttpError, ErrorCode } from '../../../core/types/error';
 import { evaluateFlagsForUser } from '../../configuration/feature-flag.service';
+import { h2odanCenti } from '../../sk-cekirdek/para.rules';
+import { SK_ADS_BAYRAGI, skAcikMi, skModulAcikMi } from '../../sk/sk.service';
 
 // NOTE: Despite the `_USD` suffix, this is an IN-GAME currency amount (virtual
 // P1X / balance units credited via depositFunds), NOT real-world US dollars.
@@ -31,6 +33,12 @@ export interface AdPlacement {
   code: string;
   /** Server-tanımlı Gold ödülü (0 = gameplay-only, currency grant yok). */
   rewardGold: number;
+  /**
+   * M2 · S2-e — H2O ödülü, TAM H2O (item yoluyla centi verilir, `para.rules`).
+   * Add-only alan: CH yerleşimleri yazmaz (varsayılan 0). SK yerleşimleri
+   * (`sk_` öneki) `SK_ADS_ENABLED` şemsiye + bayrağıyla süzülür.
+   */
+  rewardH2o?: number;
   /** Günlük izleme cap'i (placement başına, UTC gün). */
   dailyCap: number;
   /** Abone bu placement'tan currency ödül almaz (suppress). */
@@ -43,7 +51,55 @@ export const AD_PLACEMENTS: Record<string, AdPlacement> = {
   forge_boost: { code: 'forge_boost', rewardGold: 0, dailyCap: 3, subscriberSuppressed: false },
   lfa_revive: { code: 'lfa_revive', rewardGold: 0, dailyCap: 5, subscriberSuppressed: false },
   energy_refill: { code: 'energy_refill', rewardGold: 0, dailyCap: 3, subscriberSuppressed: false },
+  // M2 · S2-e (`M2-MIMARI-NOTU.md` §3.5): 2 H2O (centi 200), günde 3. Abone
+  // bastırması `daily_wheel` emsali (günlük hak, bastırma yok); not belirtmez.
+  sk_h2o_daily: { code: 'sk_h2o_daily', rewardGold: 0, rewardH2o: 2, dailyCap: 3, subscriberSuppressed: false },
 };
+
+/** SK (2.0) yerleşimi mi — `sk_` öneki (`SK_ADS_ENABLED` ile süzülür). */
+export const skYerlesimiMi = (code: string): boolean => code.startsWith('sk_');
+
+/** Yerleşim currency veriyor mu (Gold ya da H2O) — bastırma ve `available` bunu sorar. */
+const currencyVeriyor = (p: AdPlacement): boolean => p.rewardGold > 0 || (p.rewardH2o ?? 0) > 0;
+
+/**
+ * M2 · S2-e — SK yerleşimi bu oyuncuya AÇIK mı: `SK_BOOTSTRAP_ENABLED` şemsiyesi +
+ * `SK_ADS_ENABLED` (kullanıcı-bazlı, `allowUserIds`). CH yerleşimleri için
+ * daima true (bu kapı onları sormaz; `ADS_ENABLED` zaten ayrı sorulur).
+ */
+async function skYerlesimiAcikMi(userId: string, code: string): Promise<boolean> {
+  if (!skYerlesimiMi(code)) return true;
+  return (await skAcikMi()) && (await skModulAcikMi(userId, SK_ADS_BAYRAGI));
+}
+
+/**
+ * E2 (IOS `docs/reklam-adaptoru.md` §2) — SSV `ad_unit` İZİN LİSTESİ.
+ *
+ * İmza yalnız "Google imzaladı" der; BAŞKA bir AdMob hesabının ad unit'i de bu
+ * URL'ye imzalı callback yollayıp `custom_data`ya istediği kimliği yazabilir.
+ * `ADMOB_REWARDED_AD_UNITS` (virgülle ayrık; değer Reader'da, `.env`) doluysa
+ * listede olmayan `ad_unit` ödül almaz. Liste BOŞSA: üretimde FAIL-CLOSED
+ * (ödül yok, `allowlist.missing`), geliştirme/testte denetimsiz ama uyarılı
+ * (`shouldSkipSsvVerification` ile aynı ortam çivisi).
+ */
+export function izinliAdUnitler(): Set<string> {
+  return new Set(
+    (process.env.ADMOB_REWARDED_AD_UNITS ?? '')
+      .split(',')
+      .map((x) => x.trim())
+      .filter(Boolean),
+  );
+}
+
+export function adUnitIzinliMi(adUnit: string | undefined): { izinli: boolean; sebep?: string } {
+  const liste = izinliAdUnitler();
+  if (liste.size === 0) {
+    if (process.env.NODE_ENV === 'production') return { izinli: false, sebep: 'allowlist.missing' };
+    return { izinli: true, sebep: 'allowlist.unchecked' };
+  }
+  if (!adUnit || !liste.has(adUnit)) return { izinli: false, sebep: 'ad_unit.rejected' };
+  return { izinli: true };
+}
 
 /**
  * custom_data → { userId, placementCode?, placement? }.
@@ -175,6 +231,8 @@ async function hasActiveSubscription(userId: string, now: Date): Promise<boolean
 export interface AdPlacementStatus {
   code: string;
   rewardGold: number;
+  /** M2 · S2-e — TAM H2O (ekran 2 hane); CH yerleşimlerinde 0. Add-only. */
+  rewardH2o: number;
   dailyCap: number;
   /** Bugün bu placement'tan kaç kez ödül alındı (UTC gün). */
   usedToday: number;
@@ -228,14 +286,22 @@ export async function getAdPlacementStatuses(
     counts.map(c => [c.refId ?? '', c._count._all]),
   );
 
-  return Object.values(AD_PLACEMENTS).map(p => {
+  // M2 · S2-e — SK yerleşimleri `SK_ADS_ENABLED` kapalıyken LİSTELENMEZ
+  // (yüzey çizilmez; IOS `reklam-adaptoru.md` §7: tek kural tek yerde).
+  const yerlesimler: AdPlacement[] = [];
+  for (const p of Object.values(AD_PLACEMENTS)) {
+    if (await skYerlesimiAcikMi(userId, p.code)) yerlesimler.push(p);
+  }
+
+  return yerlesimler.map(p => {
     const usedToday = usedByCode.get(p.code) ?? 0;
     const remainingToday = Math.max(0, p.dailyCap - usedToday);
-    // Grant yolundaki kapının BİREBİR aynısı (:221-222).
-    const suppressed = p.subscriberSuppressed && p.rewardGold > 0 && subscribed;
+    // Grant yolundaki kapının BİREBİR aynısı (`processPlacementAdReward`).
+    const suppressed = p.subscriberSuppressed && currencyVeriyor(p) && subscribed;
     return {
       code: p.code,
       rewardGold: p.rewardGold,
+      rewardH2o: p.rewardH2o ?? 0,
       dailyCap: p.dailyCap,
       usedToday,
       remainingToday,
@@ -248,7 +314,7 @@ export async function getAdPlacementStatuses(
 }
 
 export async function processAdReward(query: SsvQuery, now: Date = new Date()): Promise<void> {
-  const { transaction_id, custom_data } = query;
+  const { transaction_id, custom_data, ad_unit } = query;
 
   if (!transaction_id) {
     throw new HttpError(400, 'Missing transaction_id', undefined, ErrorCode.VALIDATION_ERROR);
@@ -268,8 +334,21 @@ export async function processAdReward(query: SsvQuery, now: Date = new Date()): 
     return;
   }
 
+  // E2 — `ad_unit` izin listesi (imzadan SONRA, ödülden ÖNCE; 200 kalır).
+  const izin = adUnitIzinliMi(ad_unit);
+  if (!izin.izinli) {
+    logger.warn('caravan.ad-reward.ad_unit.rejected', { transaction_id, userId, adUnit: ad_unit, sebep: izin.sebep });
+    return;
+  }
+  if (izin.sebep) logger.warn('caravan.ad-reward.ad_unit.unchecked', { transaction_id, nodeEnv: process.env.NODE_ENV });
+
   // FAZ-2 placement yolu — günlük cap + abone-suppress + economy fasadı.
   if (placement) {
+    // M2 · S2-e — SK yerleşimi bayrak kapalıyken ödül YOK (sakin: uyar, 200).
+    if (!(await skYerlesimiAcikMi(userId, placement.code))) {
+      logger.warn('caravan.ad-reward.sk.flag.disabled', { userId, transaction_id, placement: placement.code });
+      return;
+    }
     return processPlacementAdReward(userId, placement, transaction_id, now);
   }
 
@@ -317,8 +396,8 @@ async function processPlacementAdReward(
     return;
   }
 
-  // Abone-suppress — currency ödüllü placement'lar aboneye verilmez.
-  if (placement.subscriberSuppressed && placement.rewardGold > 0) {
+  // Abone-suppress — currency ödüllü placement'lar (Gold ya da H2O) aboneye verilmez.
+  if (placement.subscriberSuppressed && currencyVeriyor(placement)) {
     if (await hasActiveSubscription(userId, now)) {
       logger.info('caravan.ad-reward.placement.subscriber-suppressed', {
         userId, placement: placement.code,
@@ -328,18 +407,21 @@ async function processPlacementAdReward(
   }
 
   // Gold grant (0 ise gameplay-only — kayıt yine bırakılır: cap+idempotency).
+  // M2 · S2-e — H2O item yoluyla (centi); `EconomyMutation`a H2O sütunu YOK (§9 D10).
+  const rewardH2o = placement.rewardH2o ?? 0;
   await applyMutation({
     userId,
     kind: 'AD_REWARD',
     source: 'AD_SSV',
     deltaGold: placement.rewardGold,
+    items: rewardH2o > 0 ? [{ itemCode: 'H2O', quantity: h2odanCenti(rewardH2o) }] : undefined,
     idempotencyKey,
     refId: placement.code,
     description: `Rewarded ad: ${placement.code}`,
   });
 
   logger.info('caravan.ad-reward.placement.success', {
-    userId, placement: placement.code, rewardGold: placement.rewardGold,
+    userId, placement: placement.code, rewardGold: placement.rewardGold, rewardH2o,
   });
 }
 

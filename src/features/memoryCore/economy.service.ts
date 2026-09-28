@@ -329,9 +329,15 @@ export async function applyMutationTx(
   }
 
   // ── Gold + item grant'leri ───────────────────────────────────────────────
+  // 🔴 `kokenden` TANIMLIYDI, HİÇ ÇAĞRILMIYORDU (M2 · S2-e ölçümü, 2026-09-28):
+  // başlığı "`source` kopyanın KÖKENİNİ belirler, yalnız 'IAP' nakit sayılır"
+  // diyor, gövde her satıra `'EARNED'` yazıyordu — yani IAP paketinden gelen
+  // eşya kazanılmış sayılıp nakit rayına çıkabiliyordu (GEREK-1353'ün kendi
+  // kapısı). Belgelenen niyet uygulanıyor; başka hiçbir kaynak etkilenmez.
+  const koken = kokenden(cmd.source);
   if (deltaGold > 0) {
     // Para birimi — rozet anlamsız; `UNKNOWN` AÇIKÇA seçilir.
-    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, 'EARNED', 'UNKNOWN');
+    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, koken, 'UNKNOWN');
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
@@ -343,7 +349,7 @@ export async function applyMutationTx(
     // Değişen tek şey: BİLEN taraf artık söyleyebiliyor. Söylemezse `UNKNOWN`
     // kalır ve `UNKNOWN` rozet basmaz — fail-closed, örtük bir `EARNED_*` yok.
     await addUserItemByCode(
-      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, 'EARNED',
+      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, koken,
       cmd.acquisition ?? 'UNKNOWN',
       cmd.acquisitionLabel ?? null,
     );

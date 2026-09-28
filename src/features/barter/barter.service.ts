@@ -39,6 +39,7 @@ import { transferUserItem } from '../user/item/user.item.service';
 import { isBlockedEitherWay } from '../chat/chat.service';
 import { arkadasMi } from '../gift/gift.service';
 import logger from '../../core/config/logger';
+import { paraBirimiMi } from '../sk-cekirdek/para.rules';
 
 /**
  * Teklif ömrü. Süresiz teklif kalemi belirsiz süre rehin tutar.
@@ -155,7 +156,7 @@ export async function setBarterItems(input: {
     }
     // Para takas edilemez — hediyeyle aynı gerekçe: iki hesabın bakiyesini
     // serbestçe birleştirir ve tüm günlük sınırlar anlamını yitirir.
-    if (s.item?.itemCode === 'GOLD') {
+    if (paraBirimiMi(s.item?.itemCode)) {
       throw new HttpError(400, 'Currency cannot be bartered', undefined, 'BARTER_CURRENCY');
     }
   }
