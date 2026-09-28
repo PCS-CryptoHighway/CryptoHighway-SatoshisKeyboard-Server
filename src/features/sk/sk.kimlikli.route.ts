@@ -37,6 +37,20 @@ import {
   strikeDurumuHandler,
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
+// ── M2 · S2-b Quantum Reforge (SK motoru) ──
+import {
+  forgeDefterHandler,
+  forgeDefterSchema,
+  forgeEsyalarHandler,
+  forgeIstemciTohumuHandler,
+  forgeIstemciTohumuSchema,
+  forgeKitHandler,
+  forgeOnizlemeHandler,
+  forgeOnizlemeSchema,
+  forgeTohumlarHandler,
+  forgeVurusHandler,
+  forgeVurusSchema,
+} from '../sk-forge/forge.controller';
 import { skKapisi, skModulKapisi } from './sk.controller';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
@@ -271,5 +285,136 @@ router.post('/onboarding/arcade/entry', validator(arcadeGirisSchema), arcadeGiri
  *       404: { description: ENTRY_NOT_FOUND · bayrak kapalı }
  */
 router.get('/onboarding/arcade/entry/:id', arcadeDurumHandler);
+
+// ═══ M2 · S2-b — QUANTUM REFORGE, SK motoru (`SK_FORGE_ENABLED`, kapalı doğar) ═══
+// Tek örs iki motor (h.29 B): CH motoru `/refinement/*` dokunulmaz; burası SK
+// klavye ve Master'ı. Bağlanmamış hesapta her uç 409 ACCOUNT_REQUIRED (h.34).
+export const SK_FORGE_BAYRAGI = 'SK_FORGE_ENABLED';
+router.use('/forge', skModulKapisi(SK_FORGE_BAYRAGI));
+
+/**
+ * @openapi
+ * /sk/forge/items:
+ *   get:
+ *     summary: Quantum Reforge (SK) — klavyeler, Master'lar, scroll kiti, açık tohumun taahhüdü
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ keyboards: [SkKeyboardDTO], masters: [SkKeyboardDTO], scrolls: {copy, boost}, seed: {hash, nonceCount, rotateAt}, clientSeed } — serverSeed YOK" }
+ *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_FORGE_ENABLED kapalı }
+ *       409: { description: ACCOUNT_REQUIRED — hesap Apple/Google ile bağlı değil }
+ */
+router.get('/forge/items', forgeEsyalarHandler);
+
+/**
+ * @openapi
+ * /sk/forge/preview/{keyboardId}:
+ *   get:
+ *     summary: Sıradaki adım · bedel · şans · engel (saf kural, yazma yok)
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: keyboardId, required: true, schema: { type: string } }
+ *       - { in: query, name: boost, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
+ *       - { in: query, name: copy, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
+ *     responses:
+ *       200: { description: "{ step: {type, from, to, index}, cost: {gold, usd (cent), keys}, chanceBps, blocker (kod|null), blockerText {en, tr}|null, masterOk }" }
+ *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOnizlemeHandler);
+
+/**
+ * @openapi
+ * /sk/forge/strike:
+ *   post:
+ *     summary: Tek vuruş — bedel → zar → sonuç tek transaction; aynı strikeId aynı cevap
+ *     description: >
+ *       Başarısızlıkta eşya YANMAZ; Copy Scroll (ve boost ise Boost Scroll), gold ve
+ *       sanal $ düşer. Scroll'lar CH REFINEMENT_COPY_SCROLL / REFINEMENT_BOOST_SCROLL.
+ *       Boost bu motorda şansı %100 yapar. Seri CH kapısından (recordActivity EXECUTE).
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [strikeId, keyboardId, boost, copy]
+ *             properties:
+ *               strikeId: { type: string, example: 3f2b8c1e-0d7a-4c55-9e0b-7a1f2c3d4e5f }
+ *               keyboardId: { type: string }
+ *               boost: { type: boolean }
+ *               copy: { type: boolean }
+ *     responses:
+ *       201: { description: "{ success, roll: {nonce, clientSeed, bps, seedHash, serverSeed|null}, item: SkKeyboardDTO, log: SkForgeLogDTO, seed: {hash, rotated}, streak: {currentStreak}|null }" }
+ *       200: { description: Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok }
+ *       400: { description: Gövde geçersiz · INVALID_STRIKE_ID }
+ *       402: { description: NO_GOLD · NO_FUNDS — hiçbir şey yazılmadı }
+ *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
+ *       409: { description: "Engel kodu (TRIAL · MAX · KEYS_REQUIRED · MASTER_MISSING · MASTER_LEVEL · MASTER_TIER · MATERIAL_REQUIRED · NO_COPY_SCROLL · NO_BOOST_SCROLL) · STRIKE_ID_REUSED · ACCOUNT_REQUIRED" }
+ */
+router.post('/forge/strike', validator(forgeVurusSchema), forgeVurusHandler);
+
+/**
+ * @openapi
+ * /sk/forge/log:
+ *   get:
+ *     summary: Son vuruşlar (yeniden eskiye, keyset) — atış dahil; tohum açığa çıktıysa serverSeed dolu
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: query, name: cursor, schema: { type: string }, description: "Önceki sayfanın son strikeId'si (X-Next-Cursor)" }
+ *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 60 } }
+ *     responses:
+ *       200: { description: "[SkForgeLogDTO]; devamı varsa X-Next-Cursor başlığı" }
+ *       400: { description: INVALID_CURSOR }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/log', validator(forgeDefterSchema), forgeDefterHandler);
+
+/**
+ * @openapi
+ * /sk/forge/seeds:
+ *   get:
+ *     summary: Açığa çıkmış tohumlar (serverSeed ile) + açık tohumun taahhüdü
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ revealed: [{id, serverSeed, hash, revealedAt, nonceCount}], active: {hash, nonceCount, rotateAt} }" }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/seeds', forgeTohumlarHandler);
+
+/**
+ * @openapi
+ * /sk/forge/client-seed:
+ *   post:
+ *     summary: Oyuncu tohumunu değiştir — açık sunucu tohumu açığa çıkar, yenisi açılır
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [clientSeed]
+ *             properties:
+ *               clientSeed: { type: string, example: 0a1b2c3d4e5f6071 }
+ *     responses:
+ *       200: { description: "{ clientSeed, seed: {hash, nonceCount, rotateAt}, revealed: {id, serverSeed, hash, revealedAt, nonceCount}|null }" }
+ *       400: { description: INVALID_CLIENT_SEED (8–64 hex) }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.post('/forge/client-seed', validator(forgeIstemciTohumuSchema), forgeIstemciTohumuHandler);
+
+/**
+ * @openapi
+ * /sk/forge/kit:
+ *   get:
+ *     summary: Copy/Boost Scroll sayısı — CH yığınları, /refinement/scrolls ile aynı sayı
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ copy, boost }" }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/kit', forgeKitHandler);
+// ═══ /M2 · S2-b ═══
 
 export default router;
