@@ -26,15 +26,15 @@
    "prototip": "İki modda da Binance'ten BTC, ETH, SOL ve JUP; henüz likidite tabanı ve haftalık oylama yok. OYUN İÇİ etiketi Binance'in ona fiyat vermediği, bu yüzden oyun içi fiyat kullanıldığı anlamına gelir."
   },
   "terminal.feed": {
-   "baslik": "LIVE ve OYUN İÇİ fiyatlar",
+   "baslik": "LIVE ve OFFLINE fiyatlar",
    "nedir": "Ekrandaki fiyatın şu an nereden geldiği.",
    "nasil": [
     "LIVE: Binance'in ücretsiz açık akışındaki her işlem fiyatı milisaniyeler içinde günceller.",
-    "Sessiz piyasa 5 saniyede bir Binance'in REST fiyatından beslenir.",
-    "OFFLINE: 8 saniyede fiyat gelmezse ya da 15 saniye sessizlik olursa rozet OFFLINE gösterir. Hiçbir şey uydurulmaz; canlı veri 10 saniyede bir yeniden denenir.",
-    "OYUN İÇİ görünürken pozisyonlar, tetikler ve Arcade turları oyun içi fiyatla koşar."
+    "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı uygulamaya yollar; cihazındaki hiçbir şey Binance'e bağlanmaz.",
+    "CONNECTING ilk fiyat için en çok 8 saniye bekler. OFFLINE: son fiyat 5 saniyeden eski. Hiçbir şey uydurulmaz; sunucu 5 saniyede bir yeniden bağlanır.",
+    "OFFLINE'da pozisyonun donar: tetik çalışmaz, açma ve kapatma reddedilir. LIVE dönünce tetikler o anın fiyatına bakar; aradaki boşluk yeniden oynatılmaz."
    ],
-   "prototip": "stream.binance.com, sonra data-stream.binance.vision, sonra OFFLINE; iki akış da düşünce 10 saniyede yeniden denenir. SpaceX, KEYS ve H2O hep oyun içi fiyattır: Jupiter'a çağrı yapılmaz.",
+   "prototip": "BTC, ETH, SOL ve JUP için Binance'in canlı işlem akışı; oyun sunucusu 500 ms'de bir okur. 5 saniyeden eski fiyat hiç kullanılmaz; oyun içi yedek fiyat yoktur.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz ve Binance'in API'si ABD IP adreslerine kapalıdır.",
     "Jupiter fiyatları birkaç saniyede bir güncellenir ve trafik büyüdükçe ücretsiz plan yetişemeyebilir."
@@ -103,13 +103,13 @@
    "baslik": "Maliyetler",
    "nedir": "Bu pozisyonun açmadan önceki maliyeti.",
    "nasil": [
-    "Açılış ücreti büyüklüğün %0,06'sı; kapanış ücreti kapanıştaki pozisyon değerinin %0,06'sı (oyun içi).",
+    "Açılış ücreti büyüklüğün %0,1'i; kapanış ücreti kapanıştaki pozisyon değerinin %0,1'i. Likidasyonda kapanış ücreti kaybedilen teminattan çıkar.",
     "Fiyat etkisi: BTC'de her $2,5M büyüklük başına 1 baz puan ($1,5M ETH'de, $1M SOL'de, $150K JUP'ta), bütün büyüklükten alınır.",
     "Açılış ve kapanışta aleyhine kayma: BTC ve ETH'de 1 baz puan, SOL'de 2, JUP'ta 6 (oyun içi).",
     "Borçlanma, Jupiter Perps'in fonlama sürümü, sürekli işler: BTC'de saatte büyüklüğün %0,0012'si, ETH'de %0,0014, SOL'de %0,0018, JUP'ta %0,003 (oyun içi).",
     "Yeni işlemcileri batıran yön tahmini değil; hiç görmedikleri maliyetlerdir."
    ],
-   "prototip": "Jupiter Perps biçiminde oyun içi parametreler."
+   "prototip": "Açılış ve kapanış ücreti %0,1, oyunun kendi ücreti. Fiyat etkisi, kayma ve borçlanma Jupiter Perps biçiminde oyun içi parametrelerdir."
   },
   "terminal.liquidation": {
    "baslik": "Likidasyon fiyatı",

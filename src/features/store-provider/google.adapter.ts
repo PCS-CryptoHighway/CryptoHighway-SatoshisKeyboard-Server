@@ -5,8 +5,8 @@ import {
   ISubscriptionDetails,
   IValidationResult,
 } from './store-provider.interfaces';
-import path from 'path';
 import logger from '../../core/config/logger';
+import { sirYolu } from '../../core/config/sir-klasoru';
 
 /**
  * 🔴 G-4 · PAKET ADI TEK KAYNAKTAN (2026-08-30).
@@ -21,10 +21,7 @@ export const GOOGLE_PACKAGE_NAME = 'com.pcs.cryptohighway';
 export class GoogleStoreAdapter implements IStoreAdapter {
   private readonly publisher: androidpublisher_v3.Androidpublisher;
   private readonly packageName = GOOGLE_PACKAGE_NAME;
-  private readonly keyPath: string = path.resolve(
-    __dirname,
-    '../../../secrets/google-service-account.json',
-  );
+  private readonly keyPath: string = sirYolu('google-service-account.json');
   constructor() {
     const auth = new googleApis.auth.GoogleAuth({
       keyFile: this.keyPath,

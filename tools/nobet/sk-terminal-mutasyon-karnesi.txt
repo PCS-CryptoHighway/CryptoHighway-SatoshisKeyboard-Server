@@ -1,0 +1,73 @@
+SK TERMİNALİ · GÖZCÜ + ÜÇ YOL · MUTASYON KARNESİ (M1-D S1-c, 2026-09-27)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       42 passed, 42 total)
+M1 · ücret 0 bps
+    ✓ KIRMIZI — Tests:       12 failed, 30 passed, 42 total
+    kendi testi kırıldı mı ('SK_1 tablosu'): EVET
+      ● G3 — likidasyon › payout 0 · costs.close dolu · net −teminat · bildirim
+      ● perps engine › charges open, impact, slippage, borrow and close costs
+      ● perps · SK_1 tablosu (10 bps, KARAR 3 · h.30 · UCGHJ635) › tablonun her pazarı açılış ve kapanışta 10 bps alır
+      ● perps · SK_1 tablosu (10 bps, KARAR 3 · h.30 · UCGHJ635) › BTC long 1.000 $ × 10× @100 → yazılı sayılar
+M2 · OFFLINE eşiği 60 s
+    ✓ KIRMIZI — Tests:       3 failed, 39 passed, 42 total
+    kendi testi kırıldı mı ('G4'): EVET
+      ● G4 — OFFLINE (tek sayı: 5 s) › meta.ts 6 s eski ya da yok: tetik yok, çapa yok; geri gelince o anki tikle kapanır
+      ● G4 — OFFLINE (tek sayı: 5 s) › nabız: {ts, feed, open}; olay gelmese de 5 s sonra offline; geçiş logu bir kez
+      ● Y1–Y3 — liquidation.watcher rulesVersion dağıtımı › Y2 meta.ts 6 s eski: SK_1 tetiklenmez (OFFLINE), taze olayda kapanır
+M3 · çapa DB'ye yazılmaz
+    ✓ KIRMIZI — Tests:       2 failed, 40 passed, 42 total
+    kendi testi kırıldı mı ('G2'): EVET
+      ● G2 — trailing çapası › bellekte her tikte ilerler, DB ≤ 1/s, bekleyen ≤ 1 s içinde yazılır, düşüşte TRAILING_STOP
+      ● G2 — trailing çapası › short: çapa yalnız aşağı iner
+M4 · çapa yazması koşulsuz
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('G2'): EVET
+      ● G2 — trailing çapası › koşullu yazma: DB çapası daha ilerideyse geç kalan yazma onu GERİ ALMAZ
+M5 · boot yüklemesinde SK_1 gözcüye gitmez
+    ✓ KIRMIZI — Tests:       2 failed, 40 passed, 42 total
+    kendi testi kırıldı mı ('Y1'): EVET
+      ● Y1–Y3 — liquidation.watcher rulesVersion dağıtımı › Y1 aynı tikte: CH_13 bugünkü yoldan likide, SK_1 gözcüde SL; closeActiveMission SK_1'e çağrılmaz
+      ● Y1–Y3 — liquidation.watcher rulesVersion dağıtımı › Y2 meta.ts 6 s eski: SK_1 tetiklenmez (OFFLINE), taze olayda kapanır
+M6 · fiyat olayı gözcüye iletilmez
+    ✓ KIRMIZI — Tests:       2 failed, 40 passed, 42 total
+    kendi testi kırıldı mı ('Y1'): EVET
+      ● Y1–Y3 — liquidation.watcher rulesVersion dağıtımı › Y1 aynı tikte: CH_13 bugünkü yoldan likide, SK_1 gözcüde SL; closeActiveMission SK_1'e çağrılmaz
+      ● Y1–Y3 — liquidation.watcher rulesVersion dağıtımı › Y2 meta.ts 6 s eski: SK_1 tetiklenmez (OFFLINE), taze olayda kapanır
+M7 · worker SK_1'i de yükler
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('Y6'): EVET
+      ● Y6 — activeMission.worker SK_1'i atlar › boot yüklemesi ve pub/sub upsert SK_1'i haritaya almaz
+M8 · harvest SK_1'i de hasat eder
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('Y5'): EVET
+      ● Y5 — harvest SK_1'e dokunmaz › kârdaki SK_1 hasat edilmez, önizlemede sayılmaz; CH_13 hasadı sürer
+M9 · "hepsini kapat" SK_1'i ayırmaz
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('Y4'): EVET
+      ● Y4 — "hepsini kapat" kural sürümüne göre kapatır › SK_1 SK formülüyle (kural ödemesi, SK_POSITION_CLOSE), CH_13 toplu yoldan
+M10 · toplu yolun SK_1 savunması sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('Y4'): EVET
+      ● Y4 — "hepsini kapat" kural sürümüne göre kapatır › CH_13 toplu yolu SK_1 satırını REDDEDER (savunma)
+M11 · Classic tekli kapanış SK_1'i ayırmaz
+    ✓ KIRMIZI — Tests:       2 failed, 40 passed, 42 total
+    kendi testi kırıldı mı ('Y7'): EVET
+      ● Y7 — Classic tekli kapanış › SK_1 SK formülüyle kapanır (SK_POSITION_CLOSE; CH_13 iadesi yok)
+      ● Y7 — Classic tekli kapanış › tik yoksa 503 PRICE_FEED_UNAVAILABLE, pozisyon açık; tetik sebebiyle çağrı 409
+M12 · kapanış tekrarı sebebe döner
+    ✓ KIRMIZI — Tests:       2 failed, 40 passed, 42 total
+    kendi testi kırıldı mı ('G9'): EVET
+      ● G9 — kapanış anahtarı (sapma iii kapandı) › aynı clientKey 200 aynı karne; başka anahtar 409
+      ● G9 — kapanış anahtarı (sapma iii kapandı) › "hepsini kapat" MANUAL yazar ama anahtarsızdır: terminal tekrarı 409 {reason: MANUAL}
+M13 · boot gözlem penceresi sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('G5'): EVET
+      ● G5 — boot gözlem penceresi › pencere içinde kapatmaz, pencere bitince taze tikle kapatır
+M14 · kapanış olayı yayınlanmaz
+    ✓ KIRMIZI — Tests:       1 failed, 41 passed, 42 total
+    kendi testi kırıldı mı ('G6'): EVET
+      ● G6 — olaylar ve değişim › açılış CREATED · tetik UPDATED (gözcü DB'den okur) · kapanış CLOSED + skTrade
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       42 passed, 42 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

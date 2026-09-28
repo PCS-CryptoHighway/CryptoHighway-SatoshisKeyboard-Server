@@ -16,6 +16,7 @@ import {
 } from './liquidation.safety';
 import { decideTpSl } from './tp-sl.decision';
 import { HttpError } from '../../../core/types/error';
+import { terminalGozcusu } from '../../sk-terminal/terminal.gozcu';
 
 const POS_CHANGE_CHANNEL = 'activeMissions:change';
 const PRICE_UPDATE_CHANNEL = 'market:price_update';
@@ -58,6 +59,9 @@ class LiquidationWatcher {
     const win = beginObserveWindow();
     this.startedAt = win.startedAt;
     this.observeWindowMs = win.windowMs;
+    // SK_1 gözcüsü aynı pencereyi paylaşır ve kendi nabzını başlatır
+    // (fiyat olayı hiç gelmese de OFFLINE'ı görür).
+    terminalGozcusu.baslat({ startedAt: win.startedAt, windowMs: win.windowMs });
 
     await this.loadOpenMissions();
 
@@ -126,7 +130,16 @@ class LiquidationWatcher {
     // "started — tracking N" logu ZATEN vardı ama TEK BAŞINA yanıltıcı:
     // yalnız haritaya GİRENİ sayıyor. Nöbetçi iki sayının FARKIDIR.
     let atlanan = 0;
+    let sk1 = 0;
     for (const pos of rows) {
+      // DAĞITIM (M1-D S1-c, not §4.1): SK_1 satırı bu haritaya GİRMEZ —
+      // CH_13 formülü (`calculatePnL` + `decideLiquidation`) ona uygulanmaz;
+      // tetiklerini `terminal.gozcu` kendi kuralıyla değerlendirir.
+      if (pos.rulesVersion === 'SK_1') {
+        terminalGozcusu.ekle(pos);
+        sk1++;
+        continue;
+      }
       const base = baseOf(pos.symbol);
       if (!base) {
         atlanan++;
@@ -139,7 +152,8 @@ class LiquidationWatcher {
     // Sessiz tavan yasağının kardeşi: sessiz BÜYÜME de, sessiz DÜŞÜM de yasak.
     logger.info('[LiquidationWatcher] açık pozisyon yüklendi', {
       yuklenen: rows.length,
-      izlenen: rows.length - atlanan,
+      izlenen: rows.length - atlanan - sk1,
+      skTerminal: terminalGozcusu.izlenenSayisi,
       atlanan,
     });
     if (atlanan > 0) {
@@ -168,6 +182,13 @@ class LiquidationWatcher {
     const pos = hydratePubSubMission(
       evt.payload as unknown as Record<string, unknown>,
     ) as unknown as ActiveMission;
+    // SK_1 → gözcü (satırı DB'den yeniden okur; payload'a güvenmez).
+    if ((pos as { rulesVersion?: string }).rulesVersion === 'SK_1') {
+      void terminalGozcusu
+        .olay(evt.type, pos.id)
+        .catch(err => logger.error('[LiquidationWatcher] sk-terminal olay failed', { positionId: pos.id, err: String(err) }));
+      return;
+    }
     const base = baseOf(pos.symbol);
     if (!base) return;
 
@@ -207,6 +228,12 @@ class LiquidationWatcher {
     }
     const prices = evt?.payload?.prices;
     if (!prices) return;
+
+    // SK_1 gözcüsü: olayın yaşı `meta.ts`ten (> 5 s ⇒ OFFLINE, tetik yok).
+    const metaTs = Date.parse(String((evt as { meta?: { ts?: unknown } }).meta?.ts ?? ''));
+    void terminalGozcusu
+      .tik(prices, Number.isFinite(metaTs) ? metaTs : null, Date.now())
+      .catch(err => logger.error('[LiquidationWatcher] sk-terminal tick failed', { err: String(err) }));
 
     for (const [baseRaw, priceNum] of Object.entries(prices)) {
       const base = baseRaw.toUpperCase();

@@ -88,6 +88,7 @@ import {
 import { __resetObserveWindowForTests } from '../../src/features/leverage/activeMission/liquidation.safety';
 import { remapSideForClient } from '../../src/features/leverage/sanitize-side';
 import * as activeMissionService from '../../src/features/leverage/activeMission/activeMission.service';
+import { terminalGozcusu } from '../../src/features/sk-terminal/terminal.gozcu';
 
 const mockedSetEx = publisher.setEx as unknown as jest.Mock;
 const mockedSubscribe = subscriber.subscribe as unknown as jest.Mock;
@@ -242,6 +243,9 @@ beforeAll(async () => {
 }, 120000);
 
 afterAll(async () => {
+  // S1-c: watcher `start()` SK_1 gözcüsünün nabız zamanlayıcısını da açar;
+  // süit bitince kapatılır (sonraki süite sızmasın).
+  terminalGozcusu.durdur();
   delete process.env.LIQUIDATION_OBSERVE_ONLY_MS;
   await prisma.$disconnect();
 });

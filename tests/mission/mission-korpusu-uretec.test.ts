@@ -15,7 +15,7 @@
  *  Y4 GERÇEK KAPI  Yönlü etiketleri `sinyalYonunuTuret` kabul eder; yönsüz
  *                  satırda `checkExecuteGate` gerçekten BLOK der.
  *  Y5 DİL          Para vaadi / aciliyet: 4 durumda 0 isabet; tarayıcı canlı.
- *  Y6 KAPSAM       Sepetler ∪ = ILAN_EDILEN_COINLER; COIN_ID anahtarları aynı.
+ *  Y6 KAPSAM       Sepetler ∪ = CLASSIC_COINLER (⊆ ILAN_EDILEN_COINLER); COIN_ID anahtarları aynı.
  *  Y7 GİRDİ        Eksik/bozuk `--sabit` uydurulmaz, reddedilir.
  *  Y8 DB           Kuru koşu YAZMAZ; `--yaz` yazar; ikinci koşu idempotent;
  *                  durum değişince aynı id'ler güncellenir, createdAt sabit;
@@ -29,7 +29,7 @@ import os from 'os';
 import path from 'path';
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
-import { ILAN_EDILEN_COINLER } from '../../src/features/market/coin-kapsami';
+import { CLASSIC_COINLER, ILAN_EDILEN_COINLER } from '../../src/features/market/coin-kapsami';
 import { createSignalCommandSchema } from '../../src/features/mission/mission.schema';
 import { checkExecuteGate, sinyalYonunuTuret } from '../../src/features/mission/mission.service';
 import { normalizeTradingSymbol } from '../../src/features/mission/mission.cycle.service';
@@ -246,11 +246,13 @@ describe('Y5 · DİL — para vaadi / aciliyet 0', () => {
 });
 
 describe('Y6 · KAPSAM', () => {
-  it('🔴 sepetlerin birleşimi = ILAN_EDILEN_COINLER; COIN_ID anahtarları aynı', () => {
+  it('🔴 sepetlerin birleşimi = CLASSIC_COINLER (ilan edilenin alt kümesi); COIN_ID anahtarları aynı', () => {
     const birlesim = new Set<string>();
     for (const s of SEPETLER) for (const c of Object.keys(s.pay)) birlesim.add(c);
-    expect([...birlesim].sort()).toEqual([...ILAN_EDILEN_COINLER].sort());
-    expect(Object.keys(COIN_ID).sort()).toEqual([...ILAN_EDILEN_COINLER].sort());
+    expect([...birlesim].sort()).toEqual([...CLASSIC_COINLER].sort());
+    expect(Object.keys(COIN_ID).sort()).toEqual([...CLASSIC_COINLER].sort());
+    // İlan edilmemiş coin korpusa GİREMEZ (uyum iddiası).
+    for (const c of birlesim) expect(ILAN_EDILEN_COINLER as readonly string[]).toContain(c);
   });
 });
 

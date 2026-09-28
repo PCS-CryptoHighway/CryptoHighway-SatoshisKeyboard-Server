@@ -1280,14 +1280,46 @@ model ActiveMission {
   missionLocked    Boolean                   @default(false)
   actioned         Boolean                   @default(false)
 
+  // ── M1-D · h.30 tek defter, tek kural seti (2026-09-27, YALNIZ EKLEME) ──
+  // `M1D-MIMARI-NOTU.md` §3.2. Mevcut satırlar CH_13; SK terminali SK_1 yazar.
+  // SK_1 satırında `energyP1x` = size, `baseEnergy` = margin, `deploymentIndex`
+  // = giriş fiyatı; `fee` (Int) KULLANILMAZ (0), ücret aşağıdaki P1X sütunlarında
+  // (1 P1X = 1 cent, h.34; dönüşüm `sk-terminal/p1x.ts`).
+  rulesVersion     PositionRules @default(CH_13)
+  skMode           SkMode?
+  keyboardRef      String?
+  trailPct         Decimal?      @db.Decimal(36, 6)
+  trailAnchor      Decimal?      @db.Decimal(36, 6)
+  /// Açılışta dondurulan pazar parametreleri: openFeeBps, closeFeeBps,
+  /// borrowPctPerHour, slippageBps, impactUsdPerBps (kural değişse pozisyon değişmez).
+  feeSnapshot      Json?
+  costOpenP1x      Decimal?      @db.Decimal(36, 6)
+  costImpactP1x    Decimal?      @db.Decimal(36, 6)
+  costSlipEntryP1x Decimal?      @db.Decimal(36, 6)
+  collateralP1x    Decimal?      @db.Decimal(36, 6)
+  qty              Decimal?      @db.Decimal(36, 6)
+  costBorrowP1x    Decimal?      @db.Decimal(36, 6)
+  costCloseP1x     Decimal?      @db.Decimal(36, 6)
+  costSlipExitP1x  Decimal?      @db.Decimal(36, 6)
+  payoutP1x        Decimal?      @db.Decimal(36, 6)
+  signature        String?
+  signatureKeyId   String?
+  signatureVersion String?
+  clientKey        String?
+  /// S1-c: manuel kapanışın idempotent anahtarı (close-all/gözcü null yazar).
+  closeClientKey   String?
+
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   order          Deployment?         @relation(fields: [orderId], references: [id])
   missionSession UserMissionSession? @relation(fields: [missionSessionId], references: [id], onDelete: SetNull)
 
   @@unique([orderId])
+  @@unique([userId, clientKey])
   @@index([userId, status])
   @@index([symbol, status])
   @@index([userId, status, actioned])
+  @@index([userId, rulesVersion, status])
+  @@index([symbol, status, rulesVersion])
 }
 
 model FavoriteCoin {
@@ -2333,6 +2365,20 @@ enum ActiveMissionCloseReason {
   LIQUIDATION
   MANUAL
   SIGNAL_CLOSE
+  TRAILING_STOP
+}
+
+/// M1-D · h.30: pozisyonun hangi kural setiyle açıldığı. CH_13 = 1.3 formülü
+/// (M9 kesiminde eski formülle kapanır); SK_1 = tek kural seti (%0,1, trailing).
+enum PositionRules {
+  CH_13
+  SK_1
+}
+
+/// SK terminalinin iki modu (Classic açılışlarında null).
+enum SkMode {
+  FUN
+  RANKED
 }
 
 enum MissionMode {
@@ -2625,6 +2671,7 @@ enum ParticipantStatus {
 enum DeploymentSource {
   MARKETPLACE
   MISSION
+  SK_TERMINAL
 }
 
 model UiErrorLog {

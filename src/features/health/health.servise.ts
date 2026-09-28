@@ -3,6 +3,7 @@ import path from 'path';
 import prisma from '../../core/config/db';
 import admin from '../../core/config/firebase';
 import logger from '../../core/config/logger';
+import { sirYolu } from '../../core/config/sir-klasoru';
 import redisClient from '../../core/config/redis';
 import { ACTIVE_MISSION_WORKER_HEARTBEAT_KEY } from '../../workers/activeMission.worker';
 import { LIQUIDATION_WATCHER_HEARTBEAT_KEY } from '../leverage/activeMission/liquidation.watcher';
@@ -318,7 +319,8 @@ type AppleDurum = {
   ranAt?: string;
 };
 
-const APPLE_ROOT_CA_DIR = path.resolve(__dirname, '../../../secrets/apple-root-ca');
+/** `<SECRETS_DIR>/apple-root-ca` — çağrı anında (worktree `SECRETS_DIR` ile). */
+const appleRootCaKlasoru = (): string => sirYolu('apple-root-ca');
 const APPLE_ROOT_CA_FILES = ['AppleRootCA-G3.cer', 'AppleRootCA-G2.cer'] as const;
 
 export function checkAppleReadiness(): AppleDurum {
@@ -329,7 +331,7 @@ export function checkAppleReadiness(): AppleDurum {
 
     // 1) Kök sertifika — en az biri olmalı, yoksa doğrulayıcı KURULAMAZ.
     const certVar = APPLE_ROOT_CA_FILES.some(f =>
-      fs.existsSync(path.join(APPLE_ROOT_CA_DIR, f)),
+      fs.existsSync(path.join(appleRootCaKlasoru(), f)),
     );
     if (!certVar) eksikler.push('apple-root-ca (AppleRootCA-G3/G2 .cer)');
 

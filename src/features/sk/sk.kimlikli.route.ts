@@ -37,6 +37,7 @@ import {
   strikeDurumuHandler,
   strikeKapatHandler,
 } from '../sk-onboarding/strike.controller';
+import terminalRouter, { SK_TERMINAL_BAYRAGI } from '../sk-terminal/terminal.route';
 import { skKapisi, skModulKapisi } from './sk.controller';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
@@ -50,6 +51,8 @@ router.use(skKapisi);
 router.use('/wallet', skModulKapisi(SK_CUZDAN_BAYRAGI));
 router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
+// M1-D (2026-09-27): CryptoTerminal — kendi bayrağı, KAPALI DOĞAR.
+router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
 
 /**
  * @openapi

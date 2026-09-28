@@ -253,9 +253,12 @@ export const SATIR_TURLERI: readonly SatirTuru[] = [
   },
 ] as const;
 
-/** Terminal kapanış sebepleri — şemadaki enum'un BİREBİR aynası (YASA-5 karşılaştırır). */
+/**
+ * Terminal kapanış sebepleri — şemadaki enum'un BİREBİR aynası (YASA-5 karşılaştırır).
+ * `TRAILING_STOP`: M1-D S1-a göçü (2026-09-27, yalnız ekleme) — SK_1 satırının trailing kapanışı.
+ */
 export const KAPANIS_SEBEPLERI: readonly string[] = [
-  'TAKE_PROFIT', 'STOP_LOSS', 'LIQUIDATION', 'MANUAL', 'SIGNAL_CLOSE',
+  'TAKE_PROFIT', 'STOP_LOSS', 'LIQUIDATION', 'MANUAL', 'SIGNAL_CLOSE', 'TRAILING_STOP',
 ] as const;
 
 // ═══════════════════════════════════════════════════════════════════════════

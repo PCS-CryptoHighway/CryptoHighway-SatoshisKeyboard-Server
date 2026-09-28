@@ -37,10 +37,27 @@
  * açıklaması AYNI turda güncellenmelidir — nöbet aksi hâlde kırmızı yanar.
  */
 
-/** İlan edilen coin kümesi. Sıra ANLAMLIDIR (metinlerde bu sırayla geçer). */
-export const ILAN_EDILEN_COINLER = ['BTC', 'ETH', 'SOL'] as const;
+/**
+ * İlan edilen coin kümesi. Sıra ANLAMLIDIR (metinlerde bu sırayla geçer).
+ *
+ * 2026-09-27 (plan §0.4 h.55, Reader "olur") — JUP kümeye girdi: SK
+ * terminali JUP'u Binance `jupusdt@trade` akışından canlı gösterir. Feragat,
+ * açılış sayfası ve site aynı turda güncellendi; App Store açıklaması Reader'da.
+ */
+export const ILAN_EDILEN_COINLER = ['BTC', 'ETH', 'SOL', 'JUP'] as const;
 
 export type IlanEdilenCoin = (typeof ILAN_EDILEN_COINLER)[number];
+
+/**
+ * Classic fiyat yolunun (`grid-feed` proxy fiyatı + FALLBACK_PRICES, görev
+ * korpusu, günlük piyasa teklifi) tanıdığı coinler — ilan edilen kümenin ALT
+ * kümesi. JUP buraya GİRMEZ: Classic yolu fiyat yokken yedek fiyata düşer ve
+ * JUP için yedek fiyat yazmak uydurma sayı olurdu (FK6JTC1W: SK yolunda
+ * `grid-feed` yasak). JUP yalnız canlı Binance tikiyle, SK terminalinde yaşar.
+ */
+export const CLASSIC_COINLER = ['BTC', 'ETH', 'SOL'] as const satisfies readonly IlanEdilenCoin[];
+
+export type ClassicCoin = (typeof CLASSIC_COINLER)[number];
 
 /** Günlük piyasa teklifinin yönü — şema yorumundaki küme, artık zorlanıyor. */
 export const GECERLI_TEKLIF_YONLERI = ['ATTACK', 'REINFORCE'] as const;
@@ -56,6 +73,11 @@ export type TeklifYonu = (typeof GECERLI_TEKLIF_YONLERI)[number];
 export const coinKapsamda = (deger: unknown): deger is IlanEdilenCoin =>
   typeof deger === 'string' &&
   (ILAN_EDILEN_COINLER as readonly string[]).includes(deger.trim().toUpperCase());
+
+/** Classic fiyat yolu bu coini fiyatlayabilir mi (ilan edilmiş olmak YETMEZ). */
+export const classicKapsamda = (deger: unknown): deger is ClassicCoin =>
+  typeof deger === 'string' &&
+  (CLASSIC_COINLER as readonly string[]).includes(deger.trim().toUpperCase());
 
 export const teklifYonuGecerli = (deger: unknown): deger is TeklifYonu =>
   typeof deger === 'string' &&

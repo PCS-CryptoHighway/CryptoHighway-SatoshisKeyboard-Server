@@ -5,6 +5,7 @@ import './core/config/env';
 import { emniyetAginiKur } from './core/process/safety-net';
 import app from './app';
 import logger from './core/config/logger';
+import { portOku } from './core/config/port';
 import { WebSocketServer } from 'ws';
 import http from 'http';
 import { initRedis } from './core/config/redis';
@@ -19,7 +20,11 @@ import { backfillTradePairsForOwnedItems } from './features/marketplace/pair/tra
 // as `undefined` from the trade_pair_service namespace before initialization
 // completed (commit 23d7e2e crashed boot with "is not a function").
 
-const PORT = 3000;
+const portSonucu = portOku(process.env.PORT);
+if (portSonucu.gecersiz) {
+  logger.warn(`PORT geçersiz, varsayılan ${portSonucu.port} kullanılıyor.`);
+}
+const PORT = portSonucu.port;
 const HOST = process.env.HOST || '127.0.0.1'; // Lokal için 127.0.0.1 iyi
 
 emniyetAginiKur();
@@ -64,6 +69,12 @@ async function bootstrap() {
   void import('./features/purchase/storefront-guard')
     .then(m => m.startStorefrontGuard())
     .catch(err => logger.error('❌ Failed to start StorefrontGuard', { err }));
+
+  // BAYRAK TOHUMU (2026-09-28, DENETIM-M1D-E2E §B4) — eksik faz bayrakları
+  // KAPALI doğar; var olan satıra dokunulmaz. Açılışı durdurmaz.
+  void import('./features/configuration/feature-flag.service')
+    .then(m => m.acilistaBayraklariTohumla())
+    .catch(err => logger.error('❌ Failed to seed feature flags', { err }));
 
   if (process.env.BINANCE_WS_ENABLED === 'true') {
     startBinancePriceStream();

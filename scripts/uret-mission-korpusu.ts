@@ -17,7 +17,7 @@
  *
  * ═══ TÜRETME KURALI — tamamı burada, kod aşağıda AYNISINI yapar ═════════
  * Girdi (sembol başına): fiyat · %1s · %24s · %7g  (BTC, ETH, SOL —
- * `coin-kapsami.ILAN_EDILEN_COINLER`; dördüncü coin yok).
+ * `coin-kapsami.CLASSIC_COINLER` — Classic fiyat yolunun alt kümesi; JUP yok).
  *
  *  1. Sepet ağırlıklı değişim: her sepet için %1s/%24s/%7g = Σ pay·yüzde.
  *  2. Puanlar [-1, 1]:  k = clamp(%1s / 1) · o = clamp(%24s / 5) · u = clamp(%7g / 15)
@@ -71,7 +71,7 @@ import axios from 'axios';
 import { v5 as uuidv5 } from 'uuid';
 import { Prisma } from '@prisma/client';
 import prisma from '../src/core/config/db';
-import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from '../src/features/market/coin-kapsami';
+import { CLASSIC_COINLER, type ClassicCoin } from '../src/features/market/coin-kapsami';
 import { createSignalCommandSchema } from '../src/features/mission/mission.schema';
 import { YASAK_KALIPLAR } from '../src/features/mission/yasak-dil';
 
@@ -84,18 +84,18 @@ export const EN_AZ_SATIR = 40;
 export const CIKIS = { TAMAM: 0, KULLANIM: 2, VAKUM: 3, YASAK_DIL: 5 } as const;
 export const KORPUS_NAMESPACE = uuidv5('cryptohighway.mission.korpus', uuidv5.DNS);
 
-/** `grid-feed`/`market.service` ile aynı eşleme — nöbet kapsamı ILAN_EDILEN_COINLER ile sınar. */
-export const COIN_ID: Record<IlanEdilenCoin, string> = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana' };
+/** `grid-feed`/`market.service` ile aynı eşleme — nöbet kapsamı CLASSIC_COINLER ile sınar (JUP Classic yolunda yok). */
+export const COIN_ID: Record<ClassicCoin, string> = { BTC: 'bitcoin', ETH: 'ethereum', SOL: 'solana' };
 const COINGECKO_BASE = 'https://api.coingecko.com/api/v3';
 
 export type SembolDurumu = { fiyat: number; yuzde1s: number; yuzde24s: number; yuzde7g: number };
 export type PiyasaDurumu = {
   alindi: string;
   kaynak: string;
-  semboller: Record<IlanEdilenCoin, SembolDurumu>;
+  semboller: Record<ClassicCoin, SembolDurumu>;
 };
 
-export type Sepet = { anahtar: string; ad: string; pay: Partial<Record<IlanEdilenCoin, number>> };
+export type Sepet = { anahtar: string; ad: string; pay: Partial<Record<ClassicCoin, number>> };
 export const SEPETLER: ReadonlyArray<Sepet> = [
   { anahtar: 'BTC', ad: 'BTC', pay: { BTC: 100 } },
   { anahtar: 'ETH', ad: 'ETH', pay: { ETH: 100 } },
@@ -166,8 +166,8 @@ export const durumuDogrula = (ham: unknown): PiyasaDurumu => {
   if (typeof d.kaynak !== 'string' || !d.kaynak) throw new Error('kaynak boş');
   const sem = d.semboller as Record<string, unknown> | undefined;
   if (!sem || typeof sem !== 'object') throw new Error('semboller yok');
-  const out = {} as Record<IlanEdilenCoin, SembolDurumu>;
-  for (const coin of ILAN_EDILEN_COINLER) {
+  const out = {} as Record<ClassicCoin, SembolDurumu>;
+  for (const coin of CLASSIC_COINLER) {
     const s = sem[coin] as Record<string, unknown> | undefined;
     if (!s) throw new Error(`piyasa durumu eksik: ${coin}`);
     for (const alan of ['fiyat', 'yuzde1s', 'yuzde24s', 'yuzde7g'] as const) {
@@ -193,7 +193,7 @@ export const canliDurum = async (): Promise<PiyasaDurumu> => {
   });
   const satirlar = Array.isArray(data) ? (data as Array<Record<string, unknown>>) : [];
   const semboller: Record<string, unknown> = {};
-  for (const coin of ILAN_EDILEN_COINLER) {
+  for (const coin of CLASSIC_COINLER) {
     const r = satirlar.find(x => x.id === COIN_ID[coin]);
     semboller[coin] = r && {
       fiyat: r.current_price,
@@ -246,7 +246,7 @@ export const varlikKimligi = (missionId: string, symbol: string): string =>
   uuidv5(`${missionId}|${symbol}`, KORPUS_NAMESPACE);
 
 const sembolOzeti = (durum: PiyasaDurumu, dil: 'en' | 'tr'): string =>
-  ILAN_EDILEN_COINLER.map(c => {
+  CLASSIC_COINLER.map(c => {
     const s = durum.semboller[c];
     return dil === 'en'
       ? `${c} ${fiyatMetni(s.fiyat)} USD (1h ${isaretli(s.yuzde1s)}%, 24h ${isaretli(s.yuzde24s)}%, 7d ${isaretli(s.yuzde7g)}%)`
@@ -257,7 +257,7 @@ const sembolOzeti = (durum: PiyasaDurumu, dil: 'en' | 'tr'): string =>
 export const satirTuret = (durum: PiyasaDurumu, sepet: Sepet, mercek: Mercek, sira: number): KorpusSatiri => {
   const agirlikli = (alan: keyof SembolDurumu): number =>
     yuvarla(
-      (Object.entries(sepet.pay) as Array<[IlanEdilenCoin, number]>).reduce(
+      (Object.entries(sepet.pay) as Array<[ClassicCoin, number]>).reduce(
         (top, [coin, pay]) => top + (pay / 100) * durum.semboller[coin][alan],
         0,
       ),
@@ -296,7 +296,7 @@ export const satirTuret = (durum: PiyasaDurumu, sepet: Sepet, mercek: Mercek, si
       ? [{ label: 'No direction', cohort: 'ALL', action: 'BLOCK', blockMessage: 'No direction under this lens today. Hold.' }]
       : [{ label: 'Displayed allocation', cohort: 'ALL', action: 'APPLY_DISPLAYED' }];
 
-  const assets = (Object.entries(sepet.pay) as Array<[IlanEdilenCoin, number]>).map(([coin, pay]) => ({
+  const assets = (Object.entries(sepet.pay) as Array<[ClassicCoin, number]>).map(([coin, pay]) => ({
     symbol: `${coin}USD`,
     percentage: pay,
   }));

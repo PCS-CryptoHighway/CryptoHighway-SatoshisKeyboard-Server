@@ -1,0 +1,699 @@
+/**
+ * SK terminali — sunucu açar, sunucu kapatır, sunucu imzalar
+ * (M1-D S1-b.2, 2026-09-27; sözleşme `M1D-MIMARI-NOTU.md` §4.2 · §4.3)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ *  · TEK DEFTER (h.30): pozisyon `ActiveMission` satırıdır, `rulesVersion
+ *    SK_1`, kaynak `SK_TERMINAL`. Dönüşüm yalnız `terminal.adapter`.
+ *  · TEK HAVUZ (h.34): teminat MAIN'den düşer, ödeme MAIN'e döner; ekonomi
+ *    geçidi `applyMutationTx`, anahtarlar `sk-pos-open:<id>` /
+ *    `sk-pos-close:<id>`. Açılışta gold + teminat + satır TEK transaction.
+ *  · FİYAT yalnız canlı tik (≤ 5 s, `terminal.fiyat`); yoksa 409
+ *    `PRICE_OFFLINE`, kapanışta pozisyon açık kalır. Yedek fiyat YOK.
+ *  · KARARLAR (DURUM › "K1–K4"): Fun kaldıracı 1,0× (K3) · batarya
+ *    `max(1, floor(kaldıraç))` gold (K1) · Ranked 409 `RANKED_NOT_OPEN` (K2)
+ *    · anahtar yoksa kapanış olur, imza üç alan null (K4).
+ *  · Klavye başına tek açık (prototip `store.ts:864`): açılış MemoryCore
+ *    satırını kilitler (para yolunun kilidi), SONRA açık pozisyona bakar —
+ *    aynı oyuncunun eşzamanlı iki açılışı sıraya girer, ikincisi 409.
+ *
+ * Saat: her yazma sunucu saatidir; testler `now` enjekte eder.
+ */
+import { randomUUID } from 'crypto';
+
+import { ActiveMission, Prisma } from '@prisma/client';
+
+import prisma from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { publisher } from '../../core/config/redis';
+import { HttpError } from '../../core/types/error';
+import { remapSideForClient } from '../leverage/sanitize-side';
+import { applyMutationTx } from '../memoryCore/economy.service';
+import { consumeUserItemByCode } from '../user/item/user.item.service';
+import { MARKET_BY_ID, MARKETS, type MarketId } from '../sk-cekirdek/sk.config';
+import {
+  closePosition,
+  markPosition,
+  openPosition,
+  quote,
+  type TriggerReason,
+} from '../sk-piyasa/perps.rules';
+import { istemciDolari, pozisyonP1x, sayi, usdToP1x } from './p1x';
+import {
+  dbdenYon,
+  satirdanKapanis,
+  satirdanPozisyon,
+  sebeptenDb,
+  pozisyondanSatir,
+  type KapanmisSatir,
+  type TerminalKapanisSebebi,
+} from './terminal.adapter';
+import { kaydiImzalaVarsa } from './terminal.imza';
+import type { TerminalFiyatKaynagi } from './terminal.fiyat';
+import {
+  FUN_KALDIRACI,
+  VARSAYILAN_KLAVYE,
+  ayBasi,
+  funBataryasi,
+  gunBasi,
+  imzaliKayit,
+  karne,
+  sonrakiKesim,
+  tetikSorunu,
+  type Batarya,
+  type TerminalModu,
+} from './terminal.rules';
+import type { AcilisGovdesi, KotasyonGovdesi, TetikGovdesi } from './terminal.schema';
+
+type Satir = ActiveMission;
+
+// ── Hatalar (not §4.2) ──────────────────────────────────────────────────────
+const fiyatYok = (m: MarketId) =>
+  new HttpError(409, `Live ${m} price is not available`, { marketId: m }, 'PRICE_OFFLINE');
+const rankedKapali = () =>
+  new HttpError(409, 'Ranked is not open yet', undefined, 'RANKED_NOT_OPEN');
+const tetikGecersiz = (field: string) =>
+  new HttpError(422, `Trigger ${field} is not valid for this side and price`, { field }, 'TRIGGER_INVALID');
+const bulunamadi = () => new HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
+
+async function hesapVarMi(uid: string): Promise<void> {
+  const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });
+  if (!u) throw new HttpError(409, 'Create the account before trading', undefined, 'ACCOUNT_REQUIRED');
+}
+
+// ── Olay yayını (not §4.4 · §4.7) ─────────────────────────────────────────
+/**
+ * `activeMissions:change` — mevcut kanal, yeni kanal yok. Üç tüketici:
+ * `liquidation.watcher` (SK_1 → gözcü; satırı DB'den yeniden okur, payload'a
+ * güvenmez), `activeMission.worker` (SK_1'i atlar) ve `wssOnline` (CLOSED →
+ * `positionClosedDetail` + `positionsDirty`). CLOSED yükü `skTrade` taşır:
+ * imzalı karnenin kendisi (`ClosedTradeDTO`), WS onu olduğu gibi iletir.
+ * Transaction DIŞINDA ve SONRA çağrılır: geri sarılan yazmanın olayı çıkmaz.
+ */
+export type TerminalOlayi = 'CREATED' | 'UPDATED' | 'CLOSED';
+
+export function terminalOlayiYayinla(type: TerminalOlayi, r: Satir): void {
+  let payload: Record<string, unknown>;
+  try {
+    payload = { ...remapSideForClient(r as unknown as Record<string, unknown>) };
+    if (type === 'CLOSED') payload.skTrade = kapanisDto(r);
+  } catch (e) {
+    logger.error('sk-terminal:event.build_failed', { positionId: r.id, type, err: String(e) });
+    return;
+  }
+  publisher
+    .publish(
+      'activeMissions:change',
+      JSON.stringify({ version: 'v1', type, payload, meta: { ts: new Date().toISOString(), source: 'sk-terminal' } }),
+    )
+    .catch((e) => logger.error('sk-terminal:event.publish_failed', { positionId: r.id, type, err: String(e) }));
+}
+
+// ── DTO'lar (not §4.2 `PositionDTO` · §4.3 `ClosedTradeDTO`) ─────────────────
+const modAdi = (m: string | null): TerminalModu | 'classic' => (m === 'RANKED' ? 'ranked' : m === 'FUN' ? 'fun' : 'classic');
+
+export function pozisyonDto(r: Satir, now: number) {
+  if (r.rulesVersion !== 'SK_1') return ch13Dto(r);
+  const p = satirdanPozisyon(r);
+  const liq = markPosition(p, p.entryPrice, now).liqPrice;
+  return {
+    id: r.id,
+    marketId: p.marketId,
+    side: p.side,
+    mode: modAdi(r.skMode),
+    rulesVersion: 'SK_1' as const,
+    leverage: p.leverage,
+    marginUsd: istemciDolari(p.margin),
+    collateralUsd: istemciDolari(p.collateral),
+    sizeUsd: istemciDolari(p.size),
+    qty: p.qty,
+    entryPrice: p.entryPrice,
+    markAtOpen: p.markAtOpen,
+    openedAt: r.openedAt.toISOString(),
+    tp: p.tp,
+    sl: p.sl,
+    trailPct: p.trailPct,
+    trailAnchor: p.trailPct == null ? null : p.trailAnchor,
+    feeSnapshot: r.feeSnapshot,
+    costsSoFar: {
+      open: istemciDolari(p.openFee),
+      impact: istemciDolari(p.impactFee),
+      slipEntry: istemciDolari(p.entrySlippageUsd),
+    },
+    liqPrice: liq,
+    status: r.status,
+  };
+}
+
+/**
+ * 1.3 döneminden açık satır (CH_13) — tek liste gereği aynı dizide, kendi
+ * formülüyle yaşar (S1-c gözcü dağıtımı). SK_1 kuralının alanları bu satırda
+ * YOKTUR ⇒ null (uydurma sayı yok). SÖZLEŞME: DURUM › S1-b.2 satırı.
+ */
+function ch13Dto(r: Satir) {
+  const size = (sayi(r.energyP1x) ?? 0) / 100;
+  const entry = sayi(r.deploymentIndex);
+  return {
+    id: r.id,
+    marketId: r.symbol,
+    side: dbdenYon(r.side),
+    mode: 'classic' as const,
+    rulesVersion: 'CH_13' as const,
+    leverage: r.powerMultiplier,
+    marginUsd: istemciDolari((sayi(r.baseEnergy) ?? 0) / 100),
+    collateralUsd: null,
+    sizeUsd: istemciDolari(size),
+    qty: entry ? size / entry : null,
+    entryPrice: entry,
+    markAtOpen: null,
+    openedAt: r.openedAt.toISOString(),
+    tp: sayi(r.takeProfit),
+    sl: sayi(r.stopLoss),
+    trailPct: null,
+    trailAnchor: null,
+    feeSnapshot: null,
+    costsSoFar: null,
+    liqPrice: null,
+    status: r.status,
+  };
+}
+
+/**
+ * Kapanış karnesi. Sayılar İMZALANAN kaydın sayılarıdır (yuvarlanmaz):
+ * istemci `canonicalTrade` metnini bunlardan AYNEN kurar — `mode` kanonda
+ * `play` (Fun) / `craft` (Ranked), `openedAt`/`closedAt` ISO'nun ms'si,
+ * `waived=false`. İmza yoksa (K4) üç alan birlikte null.
+ */
+export function kapanisDto(r: Satir) {
+  const { pos, closeMark, d } = satirdanKapanis(r as unknown as KapanmisSatir);
+  const t = imzaliKayit(d);
+  const k = karne(t, pos.markAtOpen, closeMark);
+  const imzali = r.signature != null && r.signatureKeyId != null && r.signatureVersion != null;
+  return {
+    id: t.id,
+    marketId: t.marketId,
+    side: t.side,
+    mode: modAdi(r.skMode),
+    leverage: t.leverage,
+    marginUsd: t.margin,
+    sizeUsd: t.size,
+    entryPrice: t.entryPrice,
+    exitPrice: t.exitPrice,
+    openedAt: new Date(t.openedAt).toISOString(),
+    closedAt: new Date(t.closedAt).toISOString(),
+    reason: t.reason,
+    payoutUsd: t.payout,
+    pnlNetUsd: t.pnlNet,
+    pnlPct: t.pnlPct,
+    gross: k.gross,
+    costs: t.costs,
+    breakEvenMovePct: k.breakEvenMovePct,
+    movePct: k.movePct,
+    atr15m: null,
+    signature: imzali ? r.signature : null,
+    signatureKeyId: imzali ? r.signatureKeyId : null,
+    signatureVersion: imzali ? r.signatureVersion : null,
+  };
+}
+
+// ── GET /markets ────────────────────────────────────────────────────────────
+export async function pazarlar(kaynak: TerminalFiyatKaynagi, now: Date = new Date()) {
+  const t = now.getTime();
+  try {
+    return await Promise.all(
+      MARKETS.map(async (m) => {
+        const [taze, son] = await Promise.all([kaynak.olc(m.id, t), kaynak.son(m.id)]);
+        return {
+          id: m.id,
+          symbol: m.symbol,
+          name: m.name,
+          openFeeBps: m.openFeeBps,
+          closeFeeBps: m.closeFeeBps,
+          borrowPctPerHour: m.borrowPctPerHour,
+          slippageBps: m.slippageBps,
+          impactUsdPerBps: m.impactUsdPerBps,
+          feed: {
+            status: taze ? ('live' as const) : ('offline' as const),
+            ageMs: son ? Math.max(0, t - son.at) : null,
+            price: son?.price ?? null,
+          },
+        };
+      }),
+    );
+  } catch {
+    throw new HttpError(503, 'Price store is not reachable', undefined, 'FEED_UNAVAILABLE');
+  }
+}
+
+// ── POST /quote ─────────────────────────────────────────────────────────────
+function modKapisi(mode: TerminalModu): void {
+  if (mode === 'ranked') throw rankedKapali();
+}
+
+/** Teminat tamsayı cent'e iner (defter cent tutar); kural o cent'le hesaplar. */
+const centTeminat = (margin: number) => usdToP1x(margin) / 100;
+
+export async function kotasyon(uid: string, b: KotasyonGovdesi, kaynak: TerminalFiyatKaynagi, now: Date = new Date()) {
+  await hesapVarMi(uid);
+  modKapisi(b.mode);
+  const market = MARKET_BY_ID[b.marketId as MarketId];
+  const f = await kaynak.olc(market.id, now.getTime());
+  if (!f) throw fiyatYok(market.id);
+  const q = quote(market, b.side, centTeminat(b.margin), FUN_KALDIRACI, f.price);
+  const battery: Batarya = funBataryasi(FUN_KALDIRACI);
+  return { ...q, leverage: FUN_KALDIRACI, battery, markPrice: f.price, priceAt: new Date(f.at).toISOString() };
+}
+
+// ── POST /positions ─────────────────────────────────────────────────────────
+export async function pozisyonAc(
+  uid: string,
+  b: AcilisGovdesi,
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+): Promise<{ yeni: boolean; dto: ReturnType<typeof pozisyonDto> }> {
+  await hesapVarMi(uid);
+
+  // Aynı clientKey → aynı satır (ağ tekrarı ikinci pozisyon açmaz).
+  const onceki = await prisma.activeMission.findUnique({ where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } } });
+  if (onceki) return { yeni: false, dto: pozisyonDto(onceki, now.getTime()) };
+
+  modKapisi(b.mode);
+  const market = MARKET_BY_ID[b.marketId as MarketId];
+  const f = await kaynak.olc(market.id, now.getTime());
+  if (!f) throw fiyatYok(market.id);
+
+  const tp = b.tp ?? null;
+  const sl = b.sl ?? null;
+  const trailPct = b.trailPct ?? null;
+  const sorun = tetikSorunu(b.side, f.price, tp, sl, trailPct);
+  if (sorun) throw tetikGecersiz(sorun);
+
+  const margin = centTeminat(b.margin);
+  const id = randomUUID();
+  const pos = openPosition({
+    id,
+    market,
+    side: b.side,
+    margin,
+    leverage: FUN_KALDIRACI,
+    markPrice: f.price,
+    now: now.getTime(),
+    keyboardId: VARSAYILAN_KLAVYE,
+    mode: 'play',
+    tp,
+    sl,
+    trailPct,
+  });
+  if (!(pos.collateral > 0)) {
+    throw new HttpError(422, 'Margin does not cover the opening costs', { field: 'margin' }, 'MARGIN_TOO_SMALL');
+  }
+  const gold = funBataryasi(FUN_KALDIRACI).gold;
+
+  try {
+    await prisma.$transaction(async (tx) => {
+      // Para yolunun kilidi: aynı oyuncunun açılışları burada sıraya girer.
+      await tx.$queryRaw`SELECT 1 FROM "MemoryCore" WHERE "userId" = ${uid} FOR UPDATE`;
+      const acik = await tx.activeMission.findFirst({
+        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', keyboardRef: VARSAYILAN_KLAVYE },
+        select: { id: true },
+      });
+      if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
+
+      try {
+        await consumeUserItemByCode(tx, uid, 'GOLD', gold);
+      } catch (e) {
+        if (e instanceof HttpError && (e.code === 'INSUFFICIENT_GOLD' || e.statusCode === 404)) {
+          throw new HttpError(409, `Not enough gold to load the battery (${gold})`, { gold }, 'NO_BATTERY');
+        }
+        throw e;
+      }
+      try {
+        await applyMutationTx(tx, {
+          userId: uid,
+          kind: 'SK_POSITION_OPEN',
+          source: 'GAMEPLAY',
+          deltaP1x: -usdToP1x(margin),
+          idempotencyKey: `sk-pos-open:${id}`,
+          refId: id,
+          pool: 'MAIN',
+          description: `SK terminal open ${market.id} ${b.side} $${margin} ${FUN_KALDIRACI}x (battery ${gold} gold)`,
+        });
+      } catch (e) {
+        if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
+          throw new HttpError(402, 'Not enough virtual dollars for this margin', undefined, 'NO_FUNDS');
+        }
+        throw e;
+      }
+      const alanlar = pozisyondanSatir(pos, market, b.clientKey);
+      await tx.activeMission.create({
+        data: {
+          id,
+          userId: uid,
+          source: 'SK_TERMINAL',
+          ...alanlar,
+          feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue,
+        },
+      });
+    });
+  } catch (e) {
+    // Aynı clientKey ile eşzamanlı iki istek: kaybedenin parası geri sarıldı.
+    if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
+      const kazanan = await prisma.activeMission.findUnique({
+        where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } },
+      });
+      if (kazanan) return { yeni: false, dto: pozisyonDto(kazanan, now.getTime()) };
+    }
+    throw e;
+  }
+  const s = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+  terminalOlayiYayinla('CREATED', s);
+  return { yeni: true, dto: pozisyonDto(s, now.getTime()) };
+}
+
+// ── GET /positions ──────────────────────────────────────────────────────────
+export async function pozisyonlar(uid: string, now: Date = new Date()) {
+  await hesapVarMi(uid);
+  const satirlar = await prisma.activeMission.findMany({
+    where: { userId: uid, status: 'OPEN' },
+    orderBy: { openedAt: 'desc' },
+  });
+  return { open: satirlar.map((r) => pozisyonDto(r, now.getTime())) };
+}
+
+async function acikSk1(uid: string, id: string): Promise<Satir> {
+  const r = await prisma.activeMission.findFirst({ where: { id, userId: uid, rulesVersion: 'SK_1' } });
+  if (!r) throw bulunamadi();
+  return r;
+}
+
+// ── PATCH /positions/:id/triggers ───────────────────────────────────────────
+export async function tetikleriGuncelle(
+  uid: string,
+  id: string,
+  b: TetikGovdesi,
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+) {
+  await hesapVarMi(uid);
+  const r = await acikSk1(uid, id);
+  if (r.status !== 'OPEN') throw bulunamadi();
+  const p = satirdanPozisyon(r);
+  const f = await kaynak.olc(p.marketId, now.getTime());
+  if (!f) throw fiyatYok(p.marketId);
+
+  const tp = b.tp === undefined ? p.tp : b.tp;
+  const sl = b.sl === undefined ? p.sl : b.sl;
+  const trailPct = b.trailPct === undefined ? p.trailPct : b.trailPct;
+  // Yalnız DEĞİŞEN alan denetlenir: duran eski seviye, fiyat ona yaklaştı diye reddedilmez.
+  const sorun = tetikSorunu(
+    p.side,
+    f.price,
+    b.tp === undefined ? null : tp,
+    b.sl === undefined ? null : sl,
+    b.trailPct === undefined ? null : trailPct,
+  );
+  if (sorun) throw tetikGecersiz(sorun);
+
+  // Trail ilk kez konunca çapa = şimdiki tik; kaldırılınca çapa da gider.
+  // Trail AYNI kalıyorsa çapa YAZILMAZ: gözcü onu okumamızla yazmamız
+  // arasında ileri taşımış olabilir (ratchet geri gitmez).
+  const trailDegisti = b.trailPct !== undefined && trailPct !== p.trailPct;
+  const cipa = trailPct == null ? null : p.trailPct == null ? f.price : p.trailAnchor;
+  const u = await prisma.activeMission.updateMany({
+    where: { id, status: 'OPEN' },
+    data: {
+      takeProfit: tp == null ? null : tp.toFixed(6),
+      stopLoss: sl == null ? null : sl.toFixed(6),
+      trailPct: trailPct == null ? null : trailPct.toFixed(6),
+      ...(trailDegisti ? { trailAnchor: cipa == null ? null : cipa.toFixed(6) } : {}),
+    },
+  });
+  if (u.count === 0) {
+    throw new HttpError(409, 'The position closed before the change', { positionId: id }, 'POSITION_STATE_CHANGED');
+  }
+  const guncel = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+  terminalOlayiYayinla('UPDATED', guncel);
+  return pozisyonDto(guncel, now.getTime());
+}
+
+// ── Kapanış (manuel uç · gözcü · "hepsini kapat" · Classic tekli kapanış: TEK yol) ──
+/**
+ * OPEN → CLOSED koşullu yazma sahiplenmedir: gözcü ile manuel kapanış
+ * yarışırsa yalnız biri yazar (öteki `null` alır). Ödeme aynı transaction'da,
+ * `sk-pos-close:<id>` anahtarıyla — ikinci kez ödenmez. Kayıt defterden
+ * kurulur ve (anahtar varsa) aynı transaction'da imzalanır. Commit'ten SONRA
+ * `activeMissions:change` CLOSED yayını (WS karnesi + gözcü/worker haritası).
+ *
+ * `craftedP1x` = net (ödeme − teminat), P1X: 1.3 okuyucuları (Activity,
+ * True Position, `positionClosedDetail.pnl`) aynı satırdan aynı neti görür.
+ * `closeKey` yalnız terminalin manuel ucundan gelir; öteki yollar null yazar.
+ */
+export async function pozisyonuKapat(
+  id: string,
+  price: number,
+  now: Date,
+  reason: TerminalKapanisSebebi,
+  closeKey: string | null = null,
+): Promise<Satir | null> {
+  const kapanmis = await kapanisTransaction(id, price, now, reason, closeKey);
+  if (kapanmis) terminalOlayiYayinla('CLOSED', kapanmis);
+  return kapanmis;
+}
+
+function kapanisTransaction(
+  id: string,
+  price: number,
+  now: Date,
+  reason: TerminalKapanisSebebi,
+  closeKey: string | null,
+): Promise<Satir | null> {
+  return prisma.$transaction(async (tx) => {
+    const r = await tx.activeMission.findUnique({ where: { id } });
+    if (!r || r.status !== 'OPEN' || r.rulesVersion !== 'SK_1') return null;
+    const pos = satirdanPozisyon(r);
+    const t = closePosition(pos, price, now.getTime(), reason as TriggerReason | 'manual');
+    const odemeP1x = usdToP1x(t.payout);
+    const w = await tx.activeMission.updateMany({
+      where: { id, status: 'OPEN' },
+      data: {
+        status: 'CLOSED',
+        closedAt: now,
+        closePrice: price.toFixed(6),
+        closeReason: sebeptenDb(reason),
+        costBorrowP1x: pozisyonP1x(t.costs.borrow),
+        costCloseP1x: pozisyonP1x(t.costs.close),
+        costSlipExitP1x: pozisyonP1x(pos.qty * Math.abs(price - t.exitPrice)),
+        payoutP1x: String(odemeP1x),
+        craftedP1x: new Prisma.Decimal(odemeP1x).minus(r.baseEnergy),
+        closeClientKey: closeKey,
+      },
+    });
+    if (w.count === 0) return null;
+
+    await applyMutationTx(tx, {
+      userId: r.userId,
+      kind: 'SK_POSITION_CLOSE',
+      source: 'GAMEPLAY',
+      deltaP1x: odemeP1x,
+      idempotencyKey: `sk-pos-close:${id}`,
+      refId: id,
+      pool: 'MAIN',
+      description: `SK terminal close ${pos.marketId} ${pos.side} (${reason}) payout $${odemeP1x / 100}`,
+    });
+
+    const kapanmis = await tx.activeMission.findUniqueOrThrow({ where: { id } });
+    const imza = kaydiImzalaVarsa(imzaliKayit(satirdanKapanis(kapanmis as unknown as KapanmisSatir).d));
+    if (!imza) return kapanmis;
+    return tx.activeMission.update({ where: { id }, data: imza });
+  });
+}
+
+// ── POST /positions/:id/close ───────────────────────────────────────────────
+/**
+ * Pozisyon zaten kapalıysa: AYNI `clientKey` ile kapanmışsa aynı karne 200
+ * (istemcinin tekrarı); başka bir yol (gözcü, "hepsini kapat", Classic)
+ * kapattıysa 409 `POSITION_STATE_CHANGED {reason}` — istemci aynı kaydı
+ * `GET /trades`ten alır. (S1-b.2 sapma iii kapandı: ayrım artık sebep değil
+ * anahtar; "hepsini kapat" da MANUAL yazar ama anahtarsızdır.)
+ */
+export async function pozisyonuKapatUc(
+  uid: string,
+  id: string,
+  clientKey: string,
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+) {
+  await hesapVarMi(uid);
+  const r = await acikSk1(uid, id);
+  const kapaliyken = (s: Satir) => {
+    if (s.closeClientKey != null && s.closeClientKey === clientKey) return kapanisDto(s);
+    throw new HttpError(409, 'The position was closed elsewhere', { positionId: id, reason: s.closeReason }, 'POSITION_STATE_CHANGED');
+  };
+  if (r.status !== 'OPEN') return kapaliyken(r);
+
+  const p = satirdanPozisyon(r);
+  const f = await kaynak.olc(p.marketId, now.getTime());
+  if (!f) throw fiyatYok(p.marketId); // pozisyon açık kalır
+
+  const kapanmis = await pozisyonuKapat(id, f.price, now, 'manual', clientKey);
+  if (kapanmis) return kapanisDto(kapanmis);
+  return kapaliyken(await prisma.activeMission.findUniqueOrThrow({ where: { id } }));
+}
+
+// ── 1.3 yollarından SK_1 kapanışı ("hepsini kapat" · Classic tekli kapanış) ──
+/**
+ * Tek liste gereği Classic'in "hepsini kapat"ı ve tekli kapanışı SK_1
+ * satırını da görür; formül SK'nindir (not §4.4). Fiyat yalnız canlı tik:
+ * tik yoksa o satır AÇIK kalır (`atlanan`), yedek fiyat okunmaz (FK6JTC1W).
+ */
+export async function sk1SatirlariniKapat(
+  satirlar: Satir[],
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+): Promise<{ kapanan: Satir[]; atlanan: Array<{ id: string; sebep: 'PRICE_OFFLINE' | 'ALREADY_CLOSED' }> }> {
+  const kapanan: Satir[] = [];
+  const atlanan: Array<{ id: string; sebep: 'PRICE_OFFLINE' | 'ALREADY_CLOSED' }> = [];
+  for (const r of satirlar) {
+    if (r.rulesVersion !== 'SK_1') continue;
+    const f = await kaynak.olc(r.symbol as MarketId, now.getTime());
+    if (!f) {
+      atlanan.push({ id: r.id, sebep: 'PRICE_OFFLINE' });
+      continue;
+    }
+    const k = await pozisyonuKapat(r.id, f.price, now, 'manual');
+    if (k) kapanan.push(k);
+    else atlanan.push({ id: r.id, sebep: 'ALREADY_CLOSED' });
+  }
+  if (atlanan.length) logger.warn('sk-terminal:bulk_close.skipped', { atlanan });
+  return { kapanan, atlanan };
+}
+
+// ── GET /trades ─────────────────────────────────────────────────────────────
+export async function islemler(uid: string, cursor: string | undefined, limit = 20, now: Date = new Date()) {
+  await hesapVarMi(uid);
+  const satirlar = await prisma.activeMission.findMany({
+    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED' },
+    orderBy: [{ closedAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1,
+    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
+  });
+  const sayfa = satirlar.slice(0, limit);
+  const ay = await prisma.activeMission.aggregate({
+    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED', closedAt: { gte: new Date(ayBasi(now.getTime())) } },
+    _sum: {
+      costOpenP1x: true,
+      costImpactP1x: true,
+      costSlipEntryP1x: true,
+      costBorrowP1x: true,
+      costCloseP1x: true,
+      costSlipExitP1x: true,
+    },
+  });
+  const toplamP1x = Object.values(ay._sum).reduce<number>((n, v) => n + (sayi(v) ?? 0), 0);
+  return {
+    items: sayfa.map(kapanisDto),
+    next: satirlar.length > limit ? sayfa[sayfa.length - 1].id : null,
+    monthCostsUsd: istemciDolari(toplamP1x / 100),
+  };
+}
+
+// ── GET /flow ───────────────────────────────────────────────────────────────
+/** Anonim akış eşiği: ≥ 1.000.000 $ boyut (not §4.2). */
+export const AKIS_ESIK_USD = 1_000_000;
+export const AKIS_PENCERE_MS = 10 * 60_000;
+
+export async function akis(now: Date = new Date()) {
+  const bas = new Date(now.getTime() - AKIS_PENCERE_MS);
+  const esikP1x = String(usdToP1x(AKIS_ESIK_USD));
+  const [acilislar, likidasyonlar] = await Promise.all([
+    prisma.activeMission.findMany({
+      where: { rulesVersion: 'SK_1', openedAt: { gte: bas, lte: now }, energyP1x: { gte: esikP1x } },
+      select: { id: true, side: true, symbol: true, energyP1x: true, openedAt: true },
+    }),
+    prisma.activeMission.findMany({
+      where: { rulesVersion: 'SK_1', status: 'CLOSED', closeReason: 'LIQUIDATION', closedAt: { gte: bas, lte: now } },
+      select: { id: true, side: true, symbol: true, energyP1x: true, closedAt: true },
+    }),
+  ]);
+  const boyut = (x: { toString(): string }) => (sayi(x) ?? 0) / 100;
+  const items = [
+    ...acilislar.map((r) => ({ id: `o-${r.id}`, kind: 'open' as const, side: dbdenYon(r.side), marketId: r.symbol, sizeUsd: istemciDolari(boyut(r.energyP1x)), at: r.openedAt })),
+    ...likidasyonlar
+      .filter((r) => boyut(r.energyP1x) >= AKIS_ESIK_USD)
+      .map((r) => ({ id: `l-${r.id}`, kind: 'liquidation' as const, side: dbdenYon(r.side), marketId: r.symbol, sizeUsd: istemciDolari(boyut(r.energyP1x)), at: r.closedAt as Date })),
+  ]
+    .sort((a, b) => b.at.getTime() - a.at.getTime())
+    .map((x) => ({ ...x, at: x.at.toISOString() }));
+  const liq10m = { longs: 0, shorts: 0 };
+  for (const r of likidasyonlar) {
+    if (dbdenYon(r.side) === 'long') liq10m.longs += boyut(r.energyP1x);
+    else liq10m.shorts += boyut(r.energyP1x);
+  }
+  return { items, liq10m: { longs: istemciDolari(liq10m.longs), shorts: istemciDolari(liq10m.shorts) } };
+}
+
+// ── GET /board (Fun) · GET /lanes (Ranked) ──────────────────────────────────
+type Kapanis = { userId: string; symbol: string; baseEnergy: Prisma.Decimal; payoutP1x: Prisma.Decimal | null; closedAt: Date | null };
+
+/** Oyuncu başına net PnL % = Σ net / Σ teminat (bakiye anlık görüntüsü yok; DURUM'da yazılı). */
+function oyuncuOzeti(satirlar: Kapanis[]) {
+  const m = new Map<string, { pnl: number; margin: number; son: Kapanis }>();
+  for (const s of satirlar) {
+    const margin = (sayi(s.baseEnergy) ?? 0) / 100;
+    const pnl = (sayi(s.payoutP1x) ?? 0) / 100 - margin;
+    const o = m.get(s.userId) ?? { pnl: 0, margin: 0, son: s };
+    o.pnl += pnl;
+    o.margin += margin;
+    if ((s.closedAt?.getTime() ?? 0) >= (o.son.closedAt?.getTime() ?? 0)) o.son = s;
+    m.set(s.userId, o);
+  }
+  return m;
+}
+
+export const TAHTA_SATIR = 20;
+
+export async function tahta(uid: string, now: Date = new Date()) {
+  await hesapVarMi(uid);
+  const satirlar = await prisma.activeMission.findMany({
+    where: { rulesVersion: 'SK_1', skMode: 'FUN', status: 'CLOSED', closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } },
+    select: { userId: true, symbol: true, baseEnergy: true, payoutP1x: true, closedAt: true },
+  });
+  const ozet = oyuncuOzeti(satirlar);
+  const kullanicilar = await prisma.user.findMany({
+    where: { id: { in: [...ozet.keys()] } },
+    select: { id: true, username: true },
+  });
+  const ad = new Map(kullanicilar.map((u) => [u.id, u.username]));
+  const sirali = [...ozet.entries()]
+    .map(([id, o]) => ({ id, handle: ad.get(id) ?? '', pnlPct: o.margin > 0 ? (o.pnl / o.margin) * 100 : 0, marketId: o.son.symbol }))
+    .sort((a, b) => b.pnlPct - a.pnlPct)
+    .map((x, i) => ({ ...x, rank: i + 1 }));
+  return { players: sirali.length, rows: sirali.slice(0, TAHTA_SATIR), me: sirali.find((x) => x.id === uid) ?? null };
+}
+
+export async function kulvar(uid: string, now: Date = new Date()) {
+  await hesapVarMi(uid);
+  const satirlar = await prisma.activeMission.findMany({
+    where: { userId: uid, rulesVersion: 'SK_1', skMode: 'RANKED', status: 'CLOSED', closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } },
+    select: { userId: true, symbol: true, baseEnergy: true, payoutP1x: true, closedAt: true },
+  });
+  const cutoffAt = new Date(sonrakiKesim(now.getTime())).toISOString();
+  if (satirlar.length === 0) return { tradePnlAvg: null, accountPct: null, cutoffAt };
+  const yuzdeler = satirlar.map((s) => {
+    const margin = (sayi(s.baseEnergy) ?? 0) / 100;
+    return (((sayi(s.payoutP1x) ?? 0) / 100 - margin) / margin) * 100;
+  });
+  const o = oyuncuOzeti(satirlar).get(uid);
+  return {
+    tradePnlAvg: yuzdeler.reduce((a, b) => a + b, 0) / yuzdeler.length,
+    accountPct: o && o.margin > 0 ? (o.pnl / o.margin) * 100 : null,
+    cutoffAt,
+  };
+}
+
+// ── GET /token-card/:market ─────────────────────────────────────────────────
+/** Gerçek kaynak bağlanana dek dürüst kapalı (not §9 D2). */
+export function tokenKarti(): never {
+  throw new HttpError(503, 'Token card source is not connected yet', undefined, 'SOURCE_OFFLINE');
+}
+
