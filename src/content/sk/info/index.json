@@ -15,7 +15,7 @@
  },
  "dil": "en",
  "tr": {
-  "durum": "kismi",
+  "durum": "onayli",
   "onayli": [
    "agent",
    "arcade",
@@ -45,6 +45,7 @@
    "social",
    "streak",
    "strike",
+   "terminal",
    "token",
    "transparency",
    "trial",
@@ -52,8 +53,6 @@
    "wallet",
    "week"
   ],
-  "bekleyen": [
-   "terminal"
-  ]
+  "bekleyen": []
  }
 }
