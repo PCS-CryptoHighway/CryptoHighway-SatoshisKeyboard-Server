@@ -42,6 +42,7 @@ import terminalRouter, { SK_TERMINAL_BAYRAGI } from '../sk-terminal/terminal.rou
 import skPiyasaRouter from '../sk-piyasa/piyasa.route';
 import akisRouter, { SK_FLOW_BAYRAGI } from '../sk-akis/akis.route'; // M3-S4-D
 import seffaflikRouter, { SK_TRANSPARENCY_BAYRAGI } from '../sk-seffaflik/seffaflik.route'; // M3-S4-D
+import kesimRouter, { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.route'; // M3-A
 import { skKapisi, skModulKapisi } from './sk.controller';
 // M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
 import efsaneRouter from '../sk-efsane/efsane.route';
@@ -49,6 +50,28 @@ import etkinlikRouter from '../sk-etkinlik/etkinlik.route'; // M3-S4-B
 import { SK_EVENTS_BAYRAGI } from '../sk-etkinlik/etkinlik.service'; // M3-S4-B
 import davetRouter from '../sk-buyume/davet.route';
 import hediyeRouter from '../sk-buyume/hediye.route';
+// ── M2 · S2-b Quantum Reforge (SK motoru) ──
+import {
+  forgeDefterHandler,
+  forgeDefterSchema,
+  forgeEsyalarHandler,
+  forgeIstemciTohumuHandler,
+  forgeIstemciTohumuSchema,
+  forgeKitHandler,
+  forgeOnizlemeHandler,
+  forgeOnizlemeSchema,
+  forgeTohumlarHandler,
+  forgeVurusHandler,
+  forgeVurusSchema,
+} from '../sk-forge/forge.controller';
+import {
+  acilisDefteriHandler,
+  paketAcHandler,
+  paketAcSchema,
+  paketGeriSatHandler,
+  paketListesiHandler,
+} from '../sk-paket/paket.controller';
+import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -78,15 +101,24 @@ router.use(['/gift', '/gifts'], skModulKapisi(SK_HEDIYE_BAYRAGI));
 router.use(hediyeRouter);
 router.use('/flow', skModulKapisi(SK_FLOW_BAYRAGI), akisRouter); // M3-S4-D
 router.use('/transparency', skModulKapisi(SK_TRANSPARENCY_BAYRAGI), seffaflikRouter); // M3-S4-D
+// M3-A (S3-A): kesim + kulvarlar + board'lar — `/sk/boards*` · `/sk/cutoff*`; kapalı doğar.
+router.use(['/boards', '/cutoff'], skModulKapisi(SK_KESIM_BAYRAGI));
+router.use('/', kesimRouter);
 
 /**
  * @openapi
  * /sk/wallet:
  *   get:
- *     summary: Cüzdan sheet'inin durumu (bağlı mı, hangi kimlik, kaç kez ertelendi)
+ *     summary: Cüzdan sheet'inin durumu (bağlı mı, hangi kimlik, kaç kez ertelendi) + M2 gövdesi
+ *     description: >
+ *       M2 (§4.5) — üç cüzdan ucunun gövdesi aynı: `balances {usdCents, gold, h2oCenti}`
+ *       (100 P1X = 1 $ ⇒ P1X = cent; H2O centi) · `keyboard {equipped: SkKeyboardDTO|null}` ·
+ *       `starterKit {grantedAt}` (G4: gold 300 · H2O 40 · Standard klavye · Master · 3 Copy/1 Boost,
+ *       hesap başına bir kez; M2 öncesi bağlanmış hesap ilk okumada alır) · `activity` (son 30 `SK_*`
+ *       geçit kaydı). Adres yok; KEYS alanı M3'te.
  *     tags: [SK]
  *     responses:
- *       200: { description: Sunucu-otoriter sheet durumu; bakiye/adres TAŞIMAZ }
+ *       200: { description: Sunucu-otoriter sheet durumu + bakiye/klavye/kit/etkinlik; adres TAŞIMAZ }
  *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_WALLET_ENABLED kapalı }
  *       409: { description: ACCOUNT_REQUIRED — CH hesabı yok (önce POST /users/guest) }
  */
@@ -293,5 +325,214 @@ router.post('/onboarding/arcade/entry', validator(arcadeGirisSchema), arcadeGiri
  *       404: { description: ENTRY_NOT_FOUND · bayrak kapalı }
  */
 router.get('/onboarding/arcade/entry/:id', arcadeDurumHandler);
+
+// ═══ M2 · S2-b — QUANTUM REFORGE, SK motoru (`SK_FORGE_ENABLED`, kapalı doğar) ═══
+// Tek örs iki motor (h.29 B): CH motoru `/refinement/*` dokunulmaz; burası SK
+// klavye ve Master'ı. Bağlanmamış hesapta her uç 409 ACCOUNT_REQUIRED (h.34).
+export const SK_FORGE_BAYRAGI = 'SK_FORGE_ENABLED';
+router.use('/forge', skModulKapisi(SK_FORGE_BAYRAGI));
+
+/**
+ * @openapi
+ * /sk/forge/items:
+ *   get:
+ *     summary: Quantum Reforge (SK) — klavyeler, Master'lar, scroll kiti, açık tohumun taahhüdü
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ keyboards: [SkKeyboardDTO], masters: [SkKeyboardDTO], scrolls: {copy, boost}, seed: {hash, nonceCount, rotateAt}, clientSeed } — serverSeed YOK" }
+ *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_FORGE_ENABLED kapalı }
+ *       409: { description: ACCOUNT_REQUIRED — hesap Apple/Google ile bağlı değil }
+ */
+router.get('/forge/items', forgeEsyalarHandler);
+
+/**
+ * @openapi
+ * /sk/forge/preview/{keyboardId}:
+ *   get:
+ *     summary: Sıradaki adım · bedel · şans · engel (saf kural, yazma yok)
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: keyboardId, required: true, schema: { type: string } }
+ *       - { in: query, name: boost, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
+ *       - { in: query, name: copy, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
+ *     responses:
+ *       200: { description: "{ step: {type, from, to, index}, cost: {gold, usd (cent), keys}, chanceBps, blocker (kod|null), blockerText {en, tr}|null, masterOk }" }
+ *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOnizlemeHandler);
+
+/**
+ * @openapi
+ * /sk/forge/strike:
+ *   post:
+ *     summary: Tek vuruş — bedel → zar → sonuç tek transaction; aynı strikeId aynı cevap
+ *     description: >
+ *       Başarısızlıkta eşya YANMAZ; Copy Scroll (ve boost ise Boost Scroll), gold ve
+ *       sanal $ düşer. Scroll'lar CH REFINEMENT_COPY_SCROLL / REFINEMENT_BOOST_SCROLL.
+ *       Boost bu motorda şansı %100 yapar. Seri CH kapısından (recordActivity EXECUTE).
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [strikeId, keyboardId, boost, copy]
+ *             properties:
+ *               strikeId: { type: string, example: 3f2b8c1e-0d7a-4c55-9e0b-7a1f2c3d4e5f }
+ *               keyboardId: { type: string }
+ *               boost: { type: boolean }
+ *               copy: { type: boolean }
+ *     responses:
+ *       201: { description: "{ success, roll: {nonce, clientSeed, bps, seedHash, serverSeed|null}, item: SkKeyboardDTO, log: SkForgeLogDTO, seed: {hash, rotated}, streak: {currentStreak}|null }" }
+ *       200: { description: Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok }
+ *       400: { description: Gövde geçersiz · INVALID_STRIKE_ID }
+ *       402: { description: NO_GOLD · NO_FUNDS — hiçbir şey yazılmadı }
+ *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
+ *       409: { description: "Engel kodu (TRIAL · MAX · KEYS_REQUIRED · MASTER_MISSING · MASTER_LEVEL · MASTER_TIER · MATERIAL_REQUIRED · NO_COPY_SCROLL · NO_BOOST_SCROLL) · STRIKE_ID_REUSED · ACCOUNT_REQUIRED" }
+ */
+router.post('/forge/strike', validator(forgeVurusSchema), forgeVurusHandler);
+
+/**
+ * @openapi
+ * /sk/forge/log:
+ *   get:
+ *     summary: Son vuruşlar (yeniden eskiye, keyset) — atış dahil; tohum açığa çıktıysa serverSeed dolu
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: query, name: cursor, schema: { type: string }, description: "Önceki sayfanın son strikeId'si (X-Next-Cursor)" }
+ *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 60 } }
+ *     responses:
+ *       200: { description: "[SkForgeLogDTO]; devamı varsa X-Next-Cursor başlığı" }
+ *       400: { description: INVALID_CURSOR }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/log', validator(forgeDefterSchema), forgeDefterHandler);
+
+/**
+ * @openapi
+ * /sk/forge/seeds:
+ *   get:
+ *     summary: Açığa çıkmış tohumlar (serverSeed ile) + açık tohumun taahhüdü
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ revealed: [{id, serverSeed, hash, revealedAt, nonceCount}], active: {hash, nonceCount, rotateAt} }" }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/seeds', forgeTohumlarHandler);
+
+/**
+ * @openapi
+ * /sk/forge/client-seed:
+ *   post:
+ *     summary: Oyuncu tohumunu değiştir — açık sunucu tohumu açığa çıkar, yenisi açılır
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [clientSeed]
+ *             properties:
+ *               clientSeed: { type: string, example: 0a1b2c3d4e5f6071 }
+ *     responses:
+ *       200: { description: "{ clientSeed, seed: {hash, nonceCount, rotateAt}, revealed: {id, serverSeed, hash, revealedAt, nonceCount}|null }" }
+ *       400: { description: INVALID_CLIENT_SEED (8–64 hex) }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.post('/forge/client-seed', validator(forgeIstemciTohumuSchema), forgeIstemciTohumuHandler);
+
+/**
+ * @openapi
+ * /sk/forge/kit:
+ *   get:
+ *     summary: Copy/Boost Scroll sayısı — CH yığınları, /refinement/scrolls ile aynı sayı
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ copy, boost }" }
+ *       409: { description: ACCOUNT_REQUIRED }
+ */
+router.get('/forge/kit', forgeKitHandler);
+// ═══ /M2 · S2-b ═══
+
+// ── M2 · S2-c PAKET (`sk-paket`, bayrak `SK_PACKS_ENABLED`, kapalı doğar) ─────
+// Kendi bloğu: S2-b/S2-d mount satırları ayrı bloklarda (birleşimde ikisi de kalır).
+export const SK_PAKET_BAYRAGI = 'SK_PACKS_ENABLED';
+router.use('/packs', skModulKapisi(SK_PAKET_BAYRAGI));
+
+/**
+ * @openapi
+ * /sk/packs:
+ *   get:
+ *     summary: Açık oranlı SK paketleri (Scroll · Cosmetic) — oranlar yalnız buradan
+ *     description: >
+ *       Çıplak dizi. `price`/`chainFee`/`buyback` `{gold, h2o}` (gold tam, H2O centi);
+ *       `odds` `[{id, label, weightBps, rarity}]`, toplam 10 000 bps. KEYS yok (M3).
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: Paket listesi }
+ *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_PACKS_ENABLED kapalı }
+ */
+router.get('/packs', paketListesiHandler);
+
+/**
+ * @openapi
+ * /sk/packs/open:
+ *   post:
+ *     summary: Bir paket aç (openingId ile idempotent; ücret = fiyat + zincir ücreti)
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             required: [openingId, packId, currency]
+ *             properties:
+ *               openingId: { type: string, description: "İstemci üretir, 8–64 [A-Za-z0-9_-]" }
+ *               packId: { type: string, enum: [scroll, cosmetic] }
+ *               currency: { type: string, enum: [gold, h2o] }
+ *     responses:
+ *       201: { description: "{opening, balances} — açıldı" }
+ *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }
+ *       400: { description: Gövde geçersiz }
+ *       404: { description: Bayrak kapalı }
+ *       409: { description: INSUFFICIENT_GOLD · INSUFFICIENT_H2O · ACCOUNT_REQUIRED }
+ */
+router.post('/packs/open', validator(paketAcSchema), paketAcHandler);
+
+/**
+ * @openapi
+ * /sk/packs/openings:
+ *   get:
+ *     summary: Açılış defteri (yeniden eskiye, keyset; cursor = son görülen id)
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: query, name: cursor, schema: { type: string } }
+ *     responses:
+ *       200: { description: Çıplak dizi, 20'lik sayfa }
+ *       400: { description: INVALID_CURSOR }
+ *       404: { description: Bayrak kapalı }
+ */
+router.get('/packs/openings', acilisDefteriHandler);
+
+/**
+ * @openapi
+ * /sk/packs/{openingId}/sell-back:
+ *   post:
+ *     summary: "%85 geri alım — yalnız son açılış, buybackUntil içinde, bir kez"
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: openingId, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: "{refund, currency, balances}" }
+ *       404: { description: OPENING_NOT_FOUND ya da bayrak kapalı }
+ *       409: { description: BUYBACK_CLOSED }
+ */
+router.post('/packs/:openingId/sell-back', paketGeriSatHandler);
+// M2 · S2-d ilerleme: /streak · /trial · /path (bayrak kapıları kendi router'ında).
+router.use(skIlerlemeRouter);
 
 export default router;

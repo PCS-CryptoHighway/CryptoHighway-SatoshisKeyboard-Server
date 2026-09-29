@@ -5,14 +5,14 @@
   "boards.periods": {
    "baslik": "Daily, weekly, monthly, all time",
    "zincir": "both",
-   "nedir": "Every board runs on four clocks.",
+   "nedir": "Every board runs on four clocks; today the daily one is on the game server.",
    "nasil": [
-    "Daily resets every day at the cutoff.",
-    "Weekly and monthly build up until the period ends.",
-    "All time never resets: permanent reputation.",
-    "Weekly, monthly and season KEYS come on top of the daily 625 per lane, not out of it."
+    "Daily resets every day at the 00:00 UTC cutoff; a missed cutoff is caught up in order, never skipped.",
+    "Design, not in the game yet: weekly and monthly lanes building up until the period ends.",
+    "Design, not in the game yet: all time, which never resets.",
+    "Design, not in the game yet: weekly, monthly and season KEYS on top of the daily 625 per lane."
    ],
-   "prototip": "Only trade PnL average and account % have weekly, monthly and all time tabs. Weekly 1,250 and monthly 2,500 KEYS per lane are in-game values, paid at scheduled cutoffs (Monday 00:00 UTC and the 1st); all time pays nothing.",
+   "prototip": "The daily cutoff runs on the game server every minute after 00:00 UTC and pays each finished day once. Design, not in the game yet: weekly (1,250 KEYS per lane) and monthly (2,500) lanes, which need the Ranked lanes’ source; all time pays nothing.",
    "urun": "Game server; the KEYS treasury program pays the weekly, monthly and season rewards.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"
@@ -20,12 +20,12 @@
   "boards.unrewarded": {
    "baslik": "Volume and win rate",
    "zincir": "off-chain",
-   "nedir": "Tabs without rewards, kept clearly apart from the rewarded lanes.",
+   "nedir": "Design, not in the game yet: tabs without rewards, kept clearly apart from the rewarded lanes.",
    "nasil": [
     "Volume: total size of Ranked trades closed since the last cutoff.",
     "Win rate: share of those trades closed with a net profit; a single winning trade is 100%."
    ],
-   "prototip": "The volume and win-rate tabs aren’t in the game yet; this page describes the design.",
+   "prototip": "Not in the game yet: Ranked trades are recorded on the game server, but no board reads their volume or win rate until the Ranked lanes are installed.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -33,13 +33,13 @@
   "boards.play": {
    "baslik": "Fun leaderboards",
    "zincir": "both",
-   "nedir": "Every Fun module has its own board.",
+   "nedir": "Every Fun module has its own board; today two are on the game server.",
    "nasil": [
-    "Rewards: H2O, gold and cosmetic and prestige NFTs such as badges, profile pictures and frames.",
+    "Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs such as badges, profile pictures and frames.",
     "No KEYS: KEYS come only from Ranked’s cryptomarket.",
     "Trial keyboards count here."
    ],
-   "prototip": "Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.",
+   "prototip": "On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit). Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. Design, not in the game yet: manipulation mode, LFA, Merge Fall and PvP Arena boards. No NFTs are paid at the cutoff.",
    "urun": "Game server; H2O paid by the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules"
@@ -47,12 +47,12 @@
   "boards.records": {
    "baslik": "Records open after cutoff",
    "zincir": "off-chain",
-   "nedir": "The signed trade records of reward winners open to everyone right after each cutoff.",
+   "nedir": "Design, not in the game yet: the signed trade records of reward winners open to everyone right after each cutoff.",
    "nasil": [
     "Anyone can recompute the ranking.",
     "Cheating can be proven straight away, and the records become daily study material."
    ],
-   "prototip": "Other winners’ records aren’t browsable yet; your own are signed and verifiable in the terminal and on your profile.",
+   "prototip": "Other winners’ records aren’t browsable yet. Your own cutoff record is signed by the game server (Ed25519) and readable through the cutoff endpoints; the screen that shows it is not in the game yet.",
    "urun": "Signed records published after the cutoff.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (who decides the winners)"

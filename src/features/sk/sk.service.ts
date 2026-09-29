@@ -48,6 +48,12 @@ export const SK_KAPI_BAYRAGI = 'SK_BOOTSTRAP_ENABLED';
 /** KAYNAK İZİ uçları (`/sk/kaynak-izi*`) — şemsiyenin altında, kapalı doğar. */
 export const SK_KAYNAK_IZI_BAYRAGI = 'SK_KAYNAK_IZI_ENABLED';
 
+/** M2 · S2-e — H2O TOPUP (`POST /purchases`, `com.cryptohighway.h2o_tier_*`); şemsiye + bu bayrak, kapalı doğar. */
+export const SK_IAP_H2O_BAYRAGI = 'SK_IAP_H2O_ENABLED';
+
+/** M2 · S2-e — `sk_h2o_daily` ödüllü reklam yerleşimi; `ADS_ENABLED` + şemsiye + bu bayrak, kapalı doğar. */
+export const SK_ADS_BAYRAGI = 'SK_ADS_ENABLED';
+
 /** Tek bayrağın GLOBAL durumu. Okunamazsa `false` (belirsizlikte kapalı). */
 export async function bayrakAcikMi(key: string): Promise<boolean> {
   try {

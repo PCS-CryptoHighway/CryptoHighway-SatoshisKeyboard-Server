@@ -1,0 +1,42 @@
+# KAYNAK İZİ · M2 ⓘ sayfalarındaki oyun kuralı sayıları (S2-f, 2026-09-28)
+# Sütunlar (SEKME): anahtar · değer · kod kaynağı · karar satırı · ⓘ sayfası · EN metin parçası
+# Kural (plan §0.3 KAYNAK İZİ): oyunun kendi kuralı → kaynak = KARAR + dosya. Değer KODDAN okunur;
+# `tests/sk/m2-bilgi-dogrulugu.test.ts` M6 her satırın değerini koddan yeniden ölçer ve EN metin
+# parçasının o sayfanın çizilen metninde geçtiğini denetler. Sayı değişirse test kırmızı olur.
+# Karar satırları: arşiv:193 = humming-yawning-moon-arsiv.md › "Prototipten taşınacaklar" · "Kural
+# sayıları aynen taşınır" (M0) · M2 notu = M2-MIMARI-NOTU.md · Streak KARAR = arşiv :176 :319 :376.
+forge.goldBase	10	src/features/sk-cekirdek/sk.config.ts DEMO.forge.goldBase	arşiv:193 + M2 notu §9 (forge sayıları prototip aynen)	forge.recipe	The first step costs 10 gold
+forge.usdBase	100	src/features/sk-cekirdek/sk.config.ts DEMO.forge.usdBase	arşiv:193 + M2 notu §9	forge.recipe	10 gold and $100
+forge.growth	1.0025	src/features/sk-cekirdek/sk.config.ts DEMO.forge.growth	arşiv:193 + M2 notu §9	forge.keys	0.25% more
+forge.chanceBps.standard	9000	src/features/sk-cekirdek/sk.config.ts DEMO.forge.chanceBps	arşiv:193 + M2 notu §9	forge.chance	Standard 90%
+forge.chanceBps.paragon	7500	src/features/sk-cekirdek/sk.config.ts DEMO.forge.chanceBps	arşiv:193 + M2 notu §9	forge.chance	Paragon 75%
+forge.chanceBps.ancient	6000	src/features/sk-cekirdek/sk.config.ts DEMO.forge.chanceBps	arşiv:193 + M2 notu §9	forge.chance	Ancient 60%
+forge.chanceBps.legendary	5000	src/features/sk-cekirdek/sk.config.ts DEMO.forge.chanceBps	arşiv:193 + M2 notu §9	forge.chance	Legendary 50%
+forge.chanceBps.ancient-legendary	4000	src/features/sk-cekirdek/sk.config.ts DEMO.forge.chanceBps	arşiv:193 + M2 notu §9	forge.chance	Ancient Legendary 40%
+forge.chanceBps.primal	3000	src/features/sk-cekirdek/sk.config.ts DEMO.forge.chanceBps	arşiv:193 + M2 notu §9	forge.chance	Primal 30%
+forge.transformChanceBps	5000	src/features/sk-cekirdek/sk.config.ts DEMO.forge.transformChanceBps	arşiv:193 + M2 notu §9	forge.chance	transformations 50%
+forge.seedRotateEvery	20	src/features/sk-cekirdek/sk.config.ts DEMO.forge.seedRotateEvery	arşiv:193 + M2 notu §3.3	forge.dice	After 20 rolls
+ch.boostPerScroll	5	src/features/refinement/refinement.service.ts BOOST_CHANCE_PER_SCROLL	1.3 donuk (refinement.service.ts:47 "RAKAMLAR DONUK") + h.29 iki motor	forge.boost	adds 5 points
+ch.maxBoostScrolls	5	src/features/refinement/refinement.service.ts MAX_BOOST_SCROLLS	1.3 donuk + h.29 iki motor	forge.boost	up to 5 scrolls
+leverage.standard+1	1.1	src/features/sk-klavye/keyboard.rules.ts leverageOf('standard', 1)	arşiv:193 (keyboard merdiveni aynen)	inventory.weight	Standard +1 is 1.1x
+packs.buybackRate	0.85	src/features/sk-klavye/packs.rules.ts BUYBACK_RATE	M2 notu §9 D4	packs.buyback	85% of the pack price
+packs.scroll.gold	120	src/features/sk-klavye/packs.rules.ts PACKS scroll.price.gold	arşiv:193 + M2 notu §9 (paket sayıları prototip aynen)	packs.currency	a Scroll Pack is 120 gold
+packs.scroll.h2o	30	src/features/sk-klavye/packs.rules.ts PACKS scroll.price.h2o	arşiv:193 + M2 notu §9	packs.currency	120 gold or 30 H2O
+packs.cosmetic.gold	200	src/features/sk-klavye/packs.rules.ts PACKS cosmetic.price.gold	arşiv:193 + M2 notu §9	packs.currency	a Cosmetic Pack 200 gold
+packs.cosmetic.h2o	45	src/features/sk-klavye/packs.rules.ts PACKS cosmetic.price.h2o	arşiv:193 + M2 notu §9	packs.currency	200 gold or 45 H2O
+packs.fee.gold	1	src/features/sk-klavye/packs.rules.ts PACKS chainFee.gold	arşiv:193 + M2 notu §4.3	packs.odds	1 gold or 0.2 H2O
+packs.fee.h2o	0.2	src/features/sk-klavye/packs.rules.ts PACKS chainFee.h2o	arşiv:193 + M2 notu §4.3	packs.odds	0.2 H2O
+packs.buyback.scroll.gold	102	src/features/sk-klavye/packs.rules.ts buybackAmount(scroll, gold)	M2 notu §9 D4	packs.buyback	102 gold for a Scroll Pack
+packs.buyback.cosmetic.gold	170	src/features/sk-klavye/packs.rules.ts buybackAmount(cosmetic, gold)	M2 notu §9 D4	packs.buyback	170 gold for a Cosmetic Pack
+streak.baseGold	10	src/features/sk-cekirdek/sk.config.ts DEMO.streak.baseGold	arşiv:193 + Streak KARAR + M2 notu §9 D3	streak.gold	Day 1: 10 gold
+streak.stepGold	2	src/features/sk-cekirdek/sk.config.ts DEMO.streak.stepGold	arşiv:193 + M2 notu §9 D3	streak.gold	2 more each day
+streak.capGold	60	src/features/sk-cekirdek/sk.config.ts DEMO.streak.capGold	arşiv:193 + M2 notu §9 D3	streak.gold	up to 60 gold a day
+streak.milestones	7,30,100	src/features/sk-ilerleme/growth.rules.ts STREAK_MILESTONES	Streak KARAR (tek merdiven) + M2 notu §9 D3	streak.milestones	Days 7, 30 and 100
+streak.road.quarter	90	src/seed/streak-milestones.seed.ts STREAK_MILESTONE_DEFS (ROAD_QUARTER)	Streak KARAR (CH T1–T7 aynı merdivende) + seed başlığı (Reader 2026-05-05 spec)	streak.page	the quarter at 90 days
+streak.road.rankOne	1280	src/seed/streak-milestones.seed.ts STREAK_MILESTONE_DEFS (ROAD_RANK_ONE)	Streak KARAR + seed başlığı (Reader 2026-05-05 spec)	streak.page	Rank One at 1,280 days
+quests.count	6	src/features/sk-ilerleme/growth.rules.ts QUESTS	arşiv:193 + M2 notu §2.4	quests.page	Six quests
+quests.goldMin	30	src/features/sk-ilerleme/growth.rules.ts QUESTS (en küçük gold)	arşiv:193 + M2 notu §2.4	quests.page	from 30 to 120 gold
+quests.goldMax	120	src/features/sk-ilerleme/growth.rules.ts QUESTS (en büyük gold)	arşiv:193 + M2 notu §2.4	quests.page	30 to 120 gold
+trial.unlockMinutes	0,10,20	src/features/sk-cekirdek/sk.config.ts DEMO.trial.unlocks	Reader KARARI arşiv:569 (Trial klavyeler) = kayıt KLEDXMQ0	trial.path	Paragon at minute 0, Ancient at 10, Legendary at 20
+trial.durationMin	30	src/features/sk-cekirdek/sk.config.ts DEMO.trial.durationMs	Reader KARARI arşiv:569	trial.path	At minute 30
+trial.replayMin	5	src/features/sk-cekirdek/sk.config.ts DEMO.trial.replayMs	arşiv:193 + M2 notu §4.4 (günde bir)	trial.path	five minutes

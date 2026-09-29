@@ -44,6 +44,9 @@ export const TESLIM_SABIT_ITEM_KODLARI = [
   // purchase.service.ts → `where: { itemCode: 'GOLD' }` ×2
   //                       bulamazsa HttpError(500, 'GOLD item not found')
   'GOLD',
+  // purchase.service.ts → H2O TOPUP `items: [{ itemCode: 'H2O', … }]` (M2 · S2-e);
+  // refund.service.ts de aynı kodu sabit arar. Item yoksa teslim 404 ile düşer.
+  'H2O',
   // subscription-grant.service.ts → items.push({ itemCode: '…' })
   // TIER_GRANTS'ta bunlar SKALER (`boostScrolls: 3`), yani `collectItemCodes`
   // onları GÖREMEZ — kod adı yalnız servis gövdesinde geçer.

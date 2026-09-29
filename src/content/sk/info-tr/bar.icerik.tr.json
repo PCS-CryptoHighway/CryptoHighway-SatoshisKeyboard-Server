@@ -21,10 +21,10 @@
    "nedir": "Evrensel yakıt. Zincir dışı ve devredilemez.",
    "nasil": [
     "Tasarım, henüz oyunda değil: Fun pili 1x kaldıraç başına 1 gold; Ranked pili 1x başına 1 gold + 1 H2O.",
-    "Bugünkü kaynaklar: First Strike’ın, arkadaş oynayınca davetler, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Günlük Seri gold’u, forge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
+    "Bugünkü kaynaklar: bir kerelik başlangıç paketi (300 gold), First Strike’ın, arkadaş oynayınca davetler, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Günlük Seri gold’u, forge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
     "Günlük giriş gold'u yok, çünkü bot çiftliklerini o besler."
    ],
-   "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler); bir Arcade girişi 1 gold alır. Başlangıç paketi gold vermez."
+   "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler); bir Arcade girişi 1 gold alır. Başlangıç paketi bir kerelik 300 gold ekler."
   },
   "bar.h2o": {
    "baslik": "H2O · Su",
@@ -32,9 +32,9 @@
    "nasil": [
     "Ranked pillerine, Scroll ve kozmetik paketlerine, eşyaları NFT basmaya harcanır.",
     "Harcanan H2O yakılmaz: hazineye döner, yeniden satılır ya da Fun ödülü olarak ödenir. Ağ ücretleri ve NFT basım maliyeti şirkete gider.",
-    "Fun modülü liderlik tablolarından, satın almalardan ve lansmanın Rewards Hub kampanyasından kazanılır."
+    "Bugün başlangıç paketinden kazanılır: 40 H2O. Tasarım, henüz oyunda değil: Fun modülü liderlik tabloları, satın almalar ve lansmanın Rewards Hub kampanyası."
    ],
-   "prototip": "Henüz oyunda değil: bugün oyun sunucusunda H2O bakiyesi ya da token yok; çip tire gösterir.",
+   "prototip": "Oyun sunucusunda oyun içi bir bakiye: başlangıç paketi 40 H2O ekler; token yok. Harcanması ve üst çubuk çipi henüz oyunda değil — çip tire gösterir.",
    "dengeler": [
     "Kilide kadar hazine kuralları şirketin sözüne dayanır."
    ]
@@ -83,7 +83,7 @@
     "Tasarım, henüz oyunda değil: forge = gold + sanal dolar + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı; Boost Scroll yoksa şans düşer (Standard seviyesi için %90, dönüşüm için %50, oyun içi değerler); başarısızlıkta eşya asla yanmaz.",
     "Tasarım, henüz oyunda değil: önce Quantum Reforge Master’ını forge et, hiçbir klavye Master’ının seviyesini aşamaz; Standard’ın 10 seviyesi KEYS istemez, Paragon dönüşümünden sonraki her adım ister."
    ],
-   "prototip": "Hesabında Standard +0 olarak gösterilir; klavye seviyeleri ve forge henüz oyun sunucusunda değil."
+   "prototip": "Oyun sunucusunda senin: başlangıç paketinin Satoshi’s Keyboard Standard +0’ı, kuşanılı; klavye seviyeleri ve forge henüz oyun sunucusunda değil."
   }
  }
 }

@@ -104,6 +104,12 @@ export class GoogleStoreAdapter implements IStoreAdapter {
         transactionId: data.orderId || purchaseToken,
         productId: productId,
         isTest: data.purchaseType === 0,
+        // Android A-4 (M2 · S2-e, add-only): Play `obfuscatedExternalAccountId`
+        // Apple `appAccountToken`un ikizidir — istemci satın alma anında
+        // `hesapJetonu(uid)` yazar, Google imzalı cevapta geri verir;
+        // `purchase.service` sahiplik kapısı (`jetonBuHesabinMi`) okur.
+        // Yoksa `undefined`: kapı "kanıt yok" sayar, REDDETMEZ (ölçer).
+        appAccountToken: data.obfuscatedExternalAccountId ?? undefined,
       };
     } catch (error: any) {
       return {

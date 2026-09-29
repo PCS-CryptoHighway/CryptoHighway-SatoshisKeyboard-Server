@@ -5,42 +5,42 @@
  "sayfalar": {
   "boards.periods": {
    "baslik": "Günlük, haftalık, aylık, tüm zamanlar",
-   "nedir": "Her tablo dört saatle birden çalışır.",
+   "nedir": "Her tablo dört saatle birden çalışır; bugün günlük olanı oyun sunucusunda.",
    "nasil": [
-    "Günlük her gün kesimde sıfırlanır.",
-    "Haftalık ve aylık, dönem bitene kadar birikir.",
-    "Tüm zamanlar hiç sıfırlanmaz: kalıcı itibar.",
-    "Haftalık, aylık ve sezon KEYS'i şerit başına günlük 625'in üstüne gelir, içinden değil."
+    "Günlük her gün 00:00 UTC kesiminde sıfırlanır; kaçan bir kesim sırayla yakalanır, asla atlanmaz.",
+    "Tasarım, henüz oyunda değil: dönem bitene kadar biriken haftalık ve aylık şeritler.",
+    "Tasarım, henüz oyunda değil: hiç sıfırlanmayan tüm zamanlar.",
+    "Tasarım, henüz oyunda değil: şerit başına günlük 625'in üstüne gelen haftalık, aylık ve sezon KEYS'i."
    ],
-   "prototip": "Yalnız işlem PnL ortalaması ve hesap %'sinde haftalık, aylık ve tüm zamanlar sekmesi var. Şerit başına haftalık 1.250 ve aylık 2.500 KEYS oyun içi değerlerdir ve planlı kesimlerde ödenir (Pazartesi 00:00 UTC ve ayın 1'i); tüm zamanlar hiçbir şey ödemez."
+   "prototip": "Günlük kesim oyun sunucusunda 00:00 UTC'den sonra her dakika koşar ve biten her günü bir kez öder. Tasarım, henüz oyunda değil: Ranked şeritlerinin kaynağını bekleyen haftalık (şerit başına 1.250 KEYS) ve aylık (2.500) şeritler; tüm zamanlar hiçbir şey ödemez."
   },
   "boards.unrewarded": {
    "baslik": "Hacim ve kazanma oranı",
-   "nedir": "Ödülsüz sekmeler; ödüllü şeritlerden açıkça ayrı durur.",
+   "nedir": "Tasarım, henüz oyunda değil: ödülsüz sekmeler; ödüllü şeritlerden açıkça ayrı durur.",
    "nasil": [
     "Hacim: son kesimden beri kapatılan Ranked işlemlerinin toplam büyüklüğü.",
     "Kazanma oranı: o işlemlerin net kârla kapananlarının payı; tek kazançlı işlem %100 eder."
    ],
-   "prototip": "Hacim ve kazanma oranı sekmeleri henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Henüz oyunda değil: Ranked işlemler oyun sunucusunda kaydediliyor, ama Ranked şeritler kurulana kadar hiçbir tablo hacimlerini ya da kazanma oranlarını okumuyor."
   },
   "boards.play": {
    "baslik": "Fun liderlik tabloları",
-   "nedir": "Her Fun modülünün kendi tablosu var.",
+   "nedir": "Her Fun modülünün kendi tablosu var; bugün ikisi oyun sunucusunda.",
    "nasil": [
-    "Ödüller: H2O, gold ve rozet, profil resmi, çerçeve gibi kozmetik ve prestij NFT'leri.",
+    "Ödüller: 00:00 UTC kesiminde ödenen H2O ve gold. Tasarım, henüz oyunda değil: rozet, profil resmi, çerçeve gibi kozmetik ve prestij NFT'leri.",
     "KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Deneme klavyeleri burada sayılır."
    ],
-   "prototip": "Her ilk 100 için aynı 1/sıra eğrisinde günlük oyun içi havuzlar: kripto piyasası 1.000 H2O ve 500 gold; Arcade, manipülasyon modu, LFA, Merge Fall ve PvP Arena'nın her biri 400 H2O ve 250 gold. Kesimde NFT ödenmez."
+   "prototip": "Bugün oyun sunucusunda: kripto piyasası tablosu (son kesimden beri kapanan Fun pozisyonları, net PnL %'sine göre) ve Arcade tablosu (uzlaşan turların kârı). Her biri kesimde ilk 100'üne aynı 1/sıra eğrisiyle öder — kripto piyasası 1.000 H2O ve 500 gold, Arcade 400 H2O ve 250 gold; eğrinin ödemediği kısım basılmaz. Tasarım, henüz oyunda değil: manipülasyon modu, LFA, Merge Fall ve PvP Arena tabloları. Kesimde NFT ödenmez."
   },
   "boards.records": {
    "baslik": "Kayıtlar kesimden sonra açılır",
-   "nedir": "Ödül kazananların imzalı işlem kayıtları her kesimin hemen ardından herkese açılır.",
+   "nedir": "Tasarım, henüz oyunda değil: ödül kazananların imzalı işlem kayıtlarının her kesimin hemen ardından herkese açılması.",
    "nasil": [
     "Sıralamayı herkes yeniden hesaplayabilir.",
     "Hile anında kanıtlanabilir ve kayıtlar günlük ders malzemesine dönüşür."
    ],
-   "prototip": "Diğer kazananların kayıtları henüz gezilebilir değil; kendi kayıtların terminalde ve profilinde imzalı ve doğrulanabilir."
+   "prototip": "Diğer kazananların kayıtları henüz gezilebilir değil. Kendi kesim kaydın oyun sunucusu tarafından imzalanır (Ed25519) ve kesim uçlarından okunabilir; onu gösteren ekran henüz oyunda değil."
   }
  }
 }

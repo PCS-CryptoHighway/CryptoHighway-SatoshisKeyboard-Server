@@ -53,7 +53,7 @@
     "Primal Ancient Legendary 250x (Jupiter Perps'in tavanı)",
     "Her + 0.1x ekler: 1x'ten 250x'e 2.490 seviye."
    ],
-   "prototip": "Bugün oyun sunucusu sana tek klavye veriyor, Standard +0; bu yüzden her pozisyon 1.0x açılır. Tasarım, henüz oyunda değil: merdivenin geri kalanı."
+   "prototip": "Terminal klavyelerini henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile 1.0x açılır. Tasarım, henüz oyunda değil: kaldıracın kuşandığın klavyeden gelmesi."
   },
   "terminal.equip": {
    "baslik": "Klavyelerin",
@@ -64,7 +64,7 @@
     "Değiştirdiğinde açık pozisyonlar onları açan klavyede kalır.",
     "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun'da kullanılır ve deneme bitince forge'a döner."
    ],
-   "prototip": "Bugün oyun sunucusunda tek klavyen var, Standard +0; değiştirecek bir şey henüz yok. Tasarım, henüz oyunda değil: birden çok klavye, deneme klavyeleri ve klavyenin tek pozisyon tavanını yükselten su bloğu."
+   "prototip": "Klavyelerin oyun sunucusunda tutulur, ama terminal onları henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile açılır; burada değiştirecek bir şey yok. Tasarım, henüz oyunda değil: kuşandığın klavyenin burada kaldıracı ve pilleri belirlemesi, deneme klavyelerinin terminalde kullanılması ve klavyenin tek pozisyon tavanını yükselten su bloğu."
   },
   "terminal.side": {
    "baslik": "Long ya da short",
@@ -146,7 +146,7 @@
     "PnL %, net PnL ÷ teminattır.",
     "Borçlanma ücreti sayacı pozisyon açıkken işler."
    ],
-   "prototip": "Oyun sunucusunda tutulur. Bugün orada tek klavyen var, bu yüzden aynı anda tek pozisyon açık olabilir."
+   "prototip": "Oyun sunucusunda tutulur. Terminal klavyelerini henüz kullanmıyor, bu yüzden tek yuvası var: aynı anda tek pozisyon açık olabilir."
   },
   "terminal.close": {
    "baslik": "Kapat",
@@ -174,11 +174,11 @@
    "baslik": "Fun günlük liderlik tablosu",
    "nedir": "Fun kripto piyasası, günün PnL %'sine göre canlı sıralı: son kesimden beri kapanan Fun işlemlerinin net PnL'i ÷ o işlemlere koyduğun teminat.",
    "nasil": [
-    "Tasarım, henüz oyunda değil: H2O, gold, kozmetik ve prestij NFT'si ödülleri. KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
+    "Ödüller: H2O ve gold, 00:00 UTC kesiminde ödenir. Tasarım, henüz oyunda değil: kozmetik ve prestij NFT'leri. KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Tasarım, henüz oyunda değil: deneme klavyelerinin burada, Fun'da sayılması.",
     "En az işlem sayısı yok: tek işlem seni sıraya koyabilir."
    ],
-   "prototip": "00:00 UTC'den beri Fun işlemi kapanan her oyuncu oyun sunucusunda sıralanır; ilk 20 kullanıcı adıyla görünür ve tablo bir sonraki 00:00 UTC'de baştan başlar. Henüz ödül ödenmiyor.",
+   "prototip": "00:00 UTC'den beri Fun işlemi kapanan her oyuncu oyun sunucusunda canlı sıralanır; ilk 20 kullanıcı adıyla görünür. 00:00 UTC kesiminde ilk 100, 1.000 H2O ve 500 gold'luk havuzdan 1/sıra eğrisiyle bir kez ödenir; eğrinin ödemediği kısım basılmaz ve tablo baştan başlar.",
    "dengeler": [
     "Şanslı tek bir yüksek kaldıraçlı pozisyon günün tepesini alabilir."
    ]

@@ -7,11 +7,11 @@
    "baslik": "Açık ihtimaller",
    "nedir": "Her paket, tam olarak neyi taşıyabileceğini ve her sonucun ihtimalini yazar.",
    "nasil": [
-    "İhtimaller satın almadan önce gösterilir ve toplamı %100'dür.",
+    "İhtimaller satın almadan önce gösterilir ve toplamı %100 eder.",
     "Scroll paketleri ve kozmetik paketleri doğrulanabilir rastgelelikle açılır: sonucu kimse seçemez.",
-    "Her açılışın bir zincir ücreti vardır ve paketin para biriminden alınır."
+    "Her açılışın paketin para biriminde küçük bir ücreti de vardır: 1 gold ya da 0,2 H2O."
    ],
-   "prototip": "Tasarım, henüz oyunda değil: forge ile ortak commit-reveal zarı; bir kozmetik paketi, kendi nadirliğindeki beş kozmetikten birini seçmek için ikinci bir atış yapar. Fiyatlar, ihtimaller ve ücretler oyun içi değerlerdir."
+   "prototip": "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Gördüğün ihtimaller oyun sunucusunun attığı ihtimallerin ta kendisidir."
   },
   "packs.buyback": {
    "baslik": "%85 geri satış",
@@ -21,7 +21,7 @@
     "Yalnız paket eşyaları için. Düşüşler paraya çevrilemez.",
     "Böylece kötü şans en çok paket fiyatının %15'ine mal olur."
    ],
-   "prototip": "Oyun içi bakiyeler.",
+   "prototip": "İade açtığın para biriminde ödenir: Scroll paketinde 102 gold, kozmetik paketinde 170 gold.",
    "dengeler": [
     "Geri satışlarla bir paketin net geliri fiyatının %15'ine kadar düşebilir.",
     "Bedavaya gold biriktiren oyuncular gold paketlerini bedavaya açar."
@@ -29,24 +29,24 @@
   },
   "packs.currency": {
    "baslik": "Paket para birimleri",
-   "nedir": "Paketler gold, H2O ya da KEYS ile alınır.",
+   "nedir": "Buradaki paketler oyun içi parayla açılır: gold ya da H2O.",
    "nasil": [
-    "Her para biriminin kendi fiyatı, geri satışı ve zincir ücreti vardır.",
-    "KEYS paketleri key cinsinden fiyatlanır; 1 KEYS 100 milyon key eder."
+    "Her para biriminin kendi fiyatı ve kendi geri satışı var: Scroll paketi 120 gold ya da 30 H2O, kozmetik paketi 200 gold ya da 45 H2O.",
+    "Bunlar mağazanın paketleri değil: mağaza paketleri App Store'dan gerçek parayla alınır, içerikleri sabittir, ihtimal yoktur."
    ],
-   "prototip": "Oyun içi fiyatlar.",
+   "prototip": "Fiyatlar ve ihtimaller oyun sunucusundan gelir; bakiye yetmezse açılış reddedilir ve hiçbir şey alınmaz.",
    "dengeler": [
-    "Bir KEYS paketinin dolar değeri KEYS fiyatıyla oynar.",
-    "KEYS'i olmayan yeni bir oyuncu KEYS paketi açamaz."
+    "gold tek bakiyedir, kazanılmış da olsa satın alınmış da; satın alınan gold da paket açar.",
+    "İkinci pakete indirim yok, yeniden açmak için kısayol yok."
    ]
   },
   "packs.gift": {
-   "baslik": "Hediye paket",
-   "nedir": "Bir Kozmetik Paket bir kereye mahsus bedava.",
+   "baslik": "Açılışların",
+   "nedir": "Açtığın her paket listelenir, en yenisi üstte.",
    "nasil": [
-    "Her paket gibi açılır; fiyatı ve zincir ücreti yoktur, 200 gold'luk bir paket gibi geri satılır: 170 gold."
+    "Her satır paketi, fiyatı, sonucu ve zar atışını tutar; her açılış sonradan denetlenebilir."
    ],
-   "prototip": "Oyun içi 200 gold değerinde bedava bir hediye paket."
+   "prototip": "Liste oyun sunucusunda hesabınla birlikte tutulur."
   }
  }
 }

@@ -152,7 +152,39 @@ export type EconomyMutationKind =
    * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +
    * tekrar korumasıdır (`caravan-official:<uid>:<clientKey>`), `deltaGold: 0`.
    */
-  | 'CARAVAN_OFFICIAL_PURCHASE';
+  | 'CARAVAN_OFFICIAL_PURCHASE'
+  /**
+   * SK (2.0) · M2 (`M2-MIMARI-NOTU.md` §3.4). Anahtarlar deterministik:
+   * kit `sk-starter-kit:<uid>` (hesap başına bir kez; G4 — h.34 paketinin
+   * aynı bağlanma olayına İKİNCİ mutasyon, ikinci paket doğmaz) · forge
+   * `sk-forge:<strikeId>` · paket `sk-pack:<openingId>` / geri alım
+   * `sk-pack-buyback:<openingId>` · seri `sk-streak:<uid>:<gün>`. H2O bir
+   * `Item` yığınıdır (centi, `para.rules` `H2O_UNIT_SCALE`) ve `items` ile
+   * geçer — yeni sütun açılmadı.
+   */
+  | 'SK_STARTER_KIT'
+  | 'SK_FORGE_COST'
+  | 'SK_PACK_OPEN'
+  | 'SK_PACK_BUYBACK'
+  | 'SK_STREAK_REWARD'
+  | 'SK_QUEST_REWARD'
+  | 'SK_TRIAL'
+  | 'SK_H2O_TOPUP'
+  | 'SK_AD_H2O'
+  // M3-A (S3-A kesim, 2026-09-28): günlük kesim ödülü — KEYS (`deltaKeyUnits`,
+  // yalnız sıralamadan basılır, h.42) + H2O (`items[] 'H2O'` centi) + gold;
+  // anahtar `sk-cutoff:<uid>:<windowStart>`; pencere başına oyuncuya BİR KEZ.
+  | 'SK_CUTOFF_REWARD'
+  /**
+   * KASA (VAULT) TAKASI (DERSLER KARAR 27 (a)) — coin rayının resmi giriş/çıkışı.
+   * BUY: oyuncu miktar × canlı tik + %0,1 ücret öder (negatif P1X); SELL: coin düşer,
+   * oyuncu miktar × tik − ücret alır (pozitif P1X, `source: 'GAMEPLAY'` — satın alma
+   * kaynağı değil, oyuncunun kendi coin'inin karşılığı; gerçek para bu yola giremez).
+   * Ücret kimseye yatırılmaz (yok edilir). Anahtar `sk-coin-kasa:<uid>:<clientKey>`,
+   * refId = `CoinKasaIslemi.id`; havuz MAIN. Tek karar yeri `marketplace/coin-kasa.ts`.
+   */
+  | 'SK_COIN_KASA_BUY'
+  | 'SK_COIN_KASA_SELL';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
@@ -171,6 +203,19 @@ const P1X_FORBIDDEN_SOURCES: ReadonlySet<EconomyMutationSource> = new Set([
   'CARAVAN',
 ]);
 
+/**
+ * M3-A · KEYS-SATILMAZ İNVARYANTI (plan §0.4 h.42; M2 §8.3a KARAR: sahibi S3-A).
+ * KEYS yalnız sıralamadan (kesim) basılır ve oyuncular arasında el değiştirir;
+ * hiçbir satın alma ya da reklam yolu pozitif `deltaKeyUnits` taşıyamaz.
+ * 1 KEYS = 1e8 keyUnits (`sk.config.ts` › `KEY_PER_KEYS`), Int32 taşar → BigInt.
+ */
+export const KEYS_FORBIDDEN_SOURCES: ReadonlySet<EconomyMutationSource> = new Set([
+  'IAP',
+  'TOPUP',
+  'CARAVAN',
+  'AD_SSV',
+]);
+
 export interface EconomyItemGrant {
   itemCode: string;
   quantity: number;
@@ -185,6 +230,13 @@ export interface ApplyMutationCommand {
   deltaP1x?: Prisma.Decimal | number;
   /** Pozitif = Gold grant (item olarak). Negatifi Faz-0'da desteklenmez. */
   deltaGold?: number;
+  /**
+   * M3-A · KEYS hareketi (keyUnits, 1 KEYS = 1e8). Pozitif = basım/el alma
+   * (`SkWallet.keyUnits` artar; satır yoksa doğar), negatif = harcama (bakiye
+   * yetmezse 409 `NO_KEYS`, hiçbir şey oynamaz). `KEYS_FORBIDDEN_SOURCES`
+   * pozitif taşıyamaz (422 `KEYS_NOT_FOR_SALE`).
+   */
+  deltaKeyUnits?: bigint;
   items?: EconomyItemGrant[];
   /**
    * KAZANIM İZİ — ÇAĞIRANDAN TAŞINIR (2026-09-12).
@@ -255,6 +307,24 @@ export async function applyMutationTx(
 ): Promise<ApplyMutationResult> {
   const deltaP1x = toDecimal(cmd.deltaP1x);
   const deltaGold = cmd.deltaGold ?? 0;
+  const deltaKeyUnits = cmd.deltaKeyUnits ?? 0n;
+
+  // ── M3-A İNVARYANT: satın alma ve reklam yolları KEYS BASAMAZ (h.42) ─────
+  if (deltaKeyUnits > 0n && KEYS_FORBIDDEN_SOURCES.has(cmd.source)) {
+    logger.error('economy.invariant.keys_for_sale_rejected', {
+      userId: cmd.userId,
+      kind: cmd.kind,
+      source: cmd.source,
+      deltaKeyUnits: deltaKeyUnits.toString(),
+      idempotencyKey: cmd.idempotencyKey,
+    });
+    throw new HttpError(
+      422,
+      'KEYS cannot be granted from purchase or ad sources',
+      undefined,
+      'KEYS_NOT_FOR_SALE',
+    );
+  }
 
   // ── İNVARYANT: satın alma yolları P1X BASAMAZ ────────────────────────────
   if (deltaP1x.gt(0) && P1X_FORBIDDEN_SOURCES.has(cmd.source)) {
@@ -312,6 +382,7 @@ export async function applyMutationTx(
         source: cmd.source,
         deltaP1x,
         deltaGold,
+        deltaKeyUnits,
         itemsJson: cmd.items ? (cmd.items as unknown as Prisma.InputJsonValue) : undefined,
         refId: cmd.refId,
       },
@@ -362,9 +433,15 @@ export async function applyMutationTx(
   }
 
   // ── Gold + item grant'leri ───────────────────────────────────────────────
+  // 🔴 `kokenden` TANIMLIYDI, HİÇ ÇAĞRILMIYORDU (M2 · S2-e ölçümü, 2026-09-28):
+  // başlığı "`source` kopyanın KÖKENİNİ belirler, yalnız 'IAP' nakit sayılır"
+  // diyor, gövde her satıra `'EARNED'` yazıyordu — yani IAP paketinden gelen
+  // eşya kazanılmış sayılıp nakit rayına çıkabiliyordu (GEREK-1353'ün kendi
+  // kapısı). Belgelenen niyet uygulanıyor; başka hiçbir kaynak etkilenmez.
+  const koken = kokenden(cmd.source);
   if (deltaGold > 0) {
     // Para birimi — rozet anlamsız; `UNKNOWN` AÇIKÇA seçilir.
-    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, 'EARNED', 'UNKNOWN');
+    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, koken, 'UNKNOWN');
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
@@ -376,10 +453,30 @@ export async function applyMutationTx(
     // Değişen tek şey: BİLEN taraf artık söyleyebiliyor. Söylemezse `UNKNOWN`
     // kalır ve `UNKNOWN` rozet basmaz — fail-closed, örtük bir `EARNED_*` yok.
     await addUserItemByCode(
-      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, 'EARNED',
+      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, koken,
       cmd.acquisition ?? 'UNKNOWN',
       cmd.acquisitionLabel ?? null,
     );
+  }
+
+  // ── M3-A · KEYS (`SkWallet.keyUnits`) ────────────────────────────────────
+  // Pozitif: satır yoksa doğar (bağlanmamış hesabın da bakiyesi olabilir —
+  // kesim bakiyeyi ödüle bağlar, bağlanmaya değil). Negatif: koşullu güncelleme
+  // — bakiye yetmezse `count 0` → 409 NO_KEYS, transaction geri sarılır.
+  if (deltaKeyUnits > 0n) {
+    await tx.skWallet.upsert({
+      where: { userId: cmd.userId },
+      create: { userId: cmd.userId, keyUnits: deltaKeyUnits },
+      update: { keyUnits: { increment: deltaKeyUnits } },
+    });
+  } else if (deltaKeyUnits < 0n) {
+    const dusum = await tx.skWallet.updateMany({
+      where: { userId: cmd.userId, keyUnits: { gte: -deltaKeyUnits } },
+      data: { keyUnits: { decrement: -deltaKeyUnits } },
+    });
+    if (dusum.count === 0) {
+      throw new HttpError(409, 'Not enough KEYS', { deltaKeyUnits: deltaKeyUnits.toString() }, 'NO_KEYS');
+    }
   }
 
   // ── Audit kaydı ──────────────────────────────────────────────────────────
@@ -399,6 +496,7 @@ export async function applyMutationTx(
     source: cmd.source,
     deltaP1x: deltaP1x.toString(),
     deltaGold,
+    deltaKeyUnits: deltaKeyUnits.toString(),
   });
 
   return { mutationId: mutation.id, replayed: false };

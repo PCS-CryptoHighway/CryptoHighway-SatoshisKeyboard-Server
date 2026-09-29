@@ -65,7 +65,7 @@
     "Primal Ancient Legendary 250x (Jupiter Perps’ cap)",
     "Each + adds 0.1x: 2,490 levels from 1x to 250x."
    ],
-   "prototip": "Today the game server gives you one keyboard, Standard +0, so every position opens at 1.0x. Design, not in the game yet: the rest of the ladder.",
+   "prototip": "The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.",
    "urun": "Keyboards start as in-game items; at the Paragon transformation they become Metaplex Core NFTs.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
@@ -80,7 +80,7 @@
     "Open positions stay on the keyboard that opened them when you switch.",
     "Trial keyboards are marked trial: Fun only, and they go back to the forge when the trial ends."
    ],
-   "prototip": "Today you have one keyboard on the game server, Standard +0, so there is nothing to switch yet. Design, not in the game yet: several keyboards, trial keyboards and the waterblock that raises a keyboard’s one-position cap.",
+   "prototip": "Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.",
    "urun": "The game server tracks what is equipped; from the Paragon transformation a keyboard is a Metaplex Core NFT in your wallet.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge (the keyboard is a character)"
@@ -190,7 +190,7 @@
     "PnL % is net PnL ÷ margin.",
     "The borrow fee counter runs while the position is open."
    ],
-   "prototip": "Kept on the game server. Today you have one keyboard there, so one position is open at a time.",
+   "prototip": "Kept on the game server. The terminal doesn’t use your keyboards yet, so it has one slot: one position open at a time.",
    "urun": "Off-chain positions, signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge; Architecture"
@@ -230,11 +230,11 @@
    "zincir": "both",
    "nedir": "Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ the margin you put into them.",
    "nasil": [
-    "Design, not in the game yet: rewards of H2O, gold and cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.",
+    "Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.",
     "Design, not in the game yet: trial keyboards counting here, in Fun.",
     "No minimum trade count: a single trade can place you."
    ],
-   "prototip": "Every player with a Fun trade closed since 00:00 UTC, ranked on the game server; the top 20 show by username, and the board starts over at the next 00:00 UTC. No rewards are paid yet.",
+   "prototip": "Every player with a Fun trade closed since 00:00 UTC, ranked live on the game server; the top 20 show by username. At the 00:00 UTC cutoff the top 100 are paid once on the 1/rank curve from a pool of 1,000 H2O and 500 gold, whatever the curve leaves unpaid is not minted, and the board starts over.",
    "urun": "Redis sorted set on the game server, pushed over a websocket; H2O paid by the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards",

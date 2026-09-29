@@ -90,6 +90,20 @@ describe('GOOGLE · orderId yokluğu ödemeyi düşüremez', () => {
    * K-9'un dersi: ham `receipt`/`purchaseToken` düz metin loglanıyordu ve
    * o token Google'da CANLI bir yetkidir.
    */
+  /**
+   * Android A-4 (M2 · S2-e, add-only): Play `obfuscatedExternalAccountId`
+   * Apple `appAccountToken`un ikizi — başarı dalı onu `appAccountToken`a
+   * taşır ki `purchase.service` sahiplik kapısı iki mağazada aynı soruyu
+   * sorsun. Yoksa `undefined` (kapı ölçer, reddetmez).
+   */
+  it('🔒 A-4 · başarı dalı obfuscatedExternalAccountId → appAccountToken taşır', () => {
+    const bas = KOD.indexOf('success: true,');
+    const blok = KOD.slice(bas, bas + 600);
+    expect(blok).toMatch(/appAccountToken:\s*data\.obfuscatedExternalAccountId \?\? undefined/);
+    // Değer loglanmaz (hesap bağıdır).
+    expect(KOD).not.toMatch(/logger\.[a-z]+\([^)]*obfuscatedExternalAccountId/);
+  });
+
   it('🔒 LOG YETKİ SIZDIRMAZ — purchaseToken değeri basılmaz', () => {
     const bas = KAYNAK.indexOf('google.validate.orderId_yok');
     expect(bas).toBeGreaterThan(-1);
