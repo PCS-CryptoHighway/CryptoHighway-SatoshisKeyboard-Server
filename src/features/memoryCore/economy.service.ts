@@ -22,7 +22,7 @@ import prisma, { TxOnly } from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { depositFunds, withDrawFunds, TransactionMeta } from './memoryCore.service';
-import { addUserItemByCode, ItemOrigin } from '../user/item/user.item.service';
+import { addUserItemByCode } from '../user/item/user.item.service';
 import type { ItemAcquisition } from '../user/item/kazanim';
 
 /** Mutasyonun iş anlamı (audit + KPI kırılımı için). */
@@ -326,8 +326,7 @@ export async function applyMutation(cmd: ApplyMutationCommand): Promise<ApplyMut
  * ve para ödenmemiş bir kopyayı "satın alınmış" saymak, oyuncunun hakkını
  * kanıtsız kısıtlamak olurdu. (Ödemeli aboneliğin item'ları ayrı bir kalem.)
  */
-const kokenden = (source: string | undefined): ItemOrigin =>
-  source === 'IAP' ? 'PURCHASE' : 'EARNED';
+const nakitKaynak = (source: string | undefined): boolean => source === 'IAP';
 
 export async function applyMutationTx(
   tx: TxOnly,
@@ -461,15 +460,17 @@ export async function applyMutationTx(
   }
 
   // ── Gold + item grant'leri ───────────────────────────────────────────────
-  // 🔴 `kokenden` TANIMLIYDI, HİÇ ÇAĞRILMIYORDU (M2 · S2-e ölçümü, 2026-09-28):
+  // 🔴 `kokenden` (bugün `nakitKaynak`) TANIMLIYDI, HİÇ ÇAĞRILMIYORDU (M2 · S2-e ölçümü, 2026-09-28):
   // başlığı "`source` kopyanın KÖKENİNİ belirler, yalnız 'IAP' nakit sayılır"
   // diyor, gövde her satıra `'EARNED'` yazıyordu — yani IAP paketinden gelen
   // eşya kazanılmış sayılıp nakit rayına çıkabiliyordu (GEREK-1353'ün kendi
   // kapısı). Belgelenen niyet uygulanıyor; başka hiçbir kaynak etkilenmez.
-  const koken = kokenden(cmd.source);
+  // Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2): iki
+  // seçenek de ve seçen koşul da burada okunur, bir değişkenin ardında saklanmaz.
+  const nakit = nakitKaynak(cmd.source);
   if (deltaGold > 0) {
     // Para birimi — rozet anlamsız; `UNKNOWN` AÇIKÇA seçilir.
-    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, koken, 'UNKNOWN');
+    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, nakit ? 'PURCHASE' : 'EARNED', 'UNKNOWN');
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
@@ -481,7 +482,7 @@ export async function applyMutationTx(
     // Değişen tek şey: BİLEN taraf artık söyleyebiliyor. Söylemezse `UNKNOWN`
     // kalır ve `UNKNOWN` rozet basmaz — fail-closed, örtük bir `EARNED_*` yok.
     await addUserItemByCode(
-      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, koken,
+      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, nakit ? 'PURCHASE' : 'EARNED',
       cmd.acquisition ?? 'UNKNOWN',
       cmd.acquisitionLabel ?? null,
     );

@@ -391,6 +391,12 @@ export async function egriIslemi(tx: Tx, g: EgriIslemiGirdisi): Promise<EgriIsle
     await tx.skManipRealized.create({
       data: { instrument: r.id, userId: g.userId, kind: g.dev ? 'dev-sale' : 'sale', refId: tradeId, pnlP1x: quoteP1x - costP1x, day: gunAnahtari(g.now), at: g.now },
     });
+    // Çantanın birikmiş gerçekleşen kârı — aynı kalem, aynı transaction (şema alanı
+    // S4-C'den beri yazılmıyordu: tests/schema/okunmayan-alan-guard).
+    await tx.skTokenBag.update({
+      where: { launchId_userId: { launchId: r.id, userId: g.userId } },
+      data: { realizedP1x: { increment: quoteP1x - costP1x } },
+    });
   }
   // GERÇEK etki kaydı (anonim okunur).
   if (uygulanan.priceBefore !== uygulanan.priceAfter) {

@@ -9,8 +9,11 @@
  * başka istemci için).
  *
  * ═══ SIRA (ilk tutan engel döner) ════════════════════════════════════════
- *   TRIAL → MAX → KEYS_REQUIRED → MASTER_* → MATERIAL_REQUIRED →
+ *   LEGEND_LOST → TRIAL → MAX → KEYS_REQUIRED → MASTER_* → MATERIAL_REQUIRED →
  *   NO_COPY_SCROLL → NO_BOOST_SCROLL → NO_GOLD → NO_FUNDS
+ * `LEGEND_LOST` (DERSLER KARAR 28 b): kaybedilmiş Satoshi's Keyboard
+ * (`legend && EMBER`) deneme DEĞİLDİR — bir ad, bir anlam. İkisi de reforge
+ * edilemez, ama oyuncuya ayrı kodla ve ayrı cümleyle söylenir.
  * Prototipten tek sapma: KEYS en sondan öne alındı. h.42 KARAR — KEYS bakiyesi
  * M2'de YOK (basım yalnız sıralamadan, M3), yani KEYS isteyen adım hiçbir
  * bakiyeyle atılamaz; önce Master'ı istemek imkânsız bir yol gösterirdi
@@ -55,6 +58,7 @@ export const FORGE_PARAMS: ForgeParams = {
 }
 
 export type EngelKodu =
+  | 'LEGEND_LOST'
   | 'TRIAL'
   | 'MAX'
   | 'KEYS_REQUIRED'
@@ -99,6 +103,11 @@ const para = (n: number) => n.toLocaleString('en-US')
  */
 export function engelMetni(e: Engel): { en: string; tr: string } {
   switch (e.kod) {
+    case 'LEGEND_LOST':
+      return {
+        en: "This Satoshi's Keyboard was lost to the next keeper. A lost keyboard can’t be reforged.",
+        tr: "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen Keyboard reforge edilemez.",
+      }
     case 'TRIAL':
       return { en: 'Trial keyboards can’t be reforged.', tr: 'Trial Keyboard reforge edilemez.' }
     case 'MAX':
@@ -144,7 +153,9 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
 export type OnizlemeGirdisi = {
   kind: ForgeItemKind
   item: Forgeable
-  /** Trial klavye ya da süresi bitmiş (EMBER) örnek. */
+  /** Kaybedilmiş Satoshi's Keyboard (`legend && EMBER`, KARAR 28). */
+  lost: boolean
+  /** Trial klavye ya da süresi bitmiş deneme (`!legend && EMBER`). */
   trial: boolean
   /** Oyuncunun en yüksek (etkin, trial olmayan) Master'ı; yoksa null. */
   master: Forgeable | null
@@ -171,7 +182,7 @@ export function onizle(g: OnizlemeGirdisi): Onizleme {
   const cost = { gold: c.gold, usd: c.usd * 100, keys: c.key }
   const chance = chanceBps(step, FORGE_PARAMS, g.boost)
   const masterOk = capProblem(g.kind, step, g.master) === null
-  const engel: Engel | null = g.trial
+  const kural: Engel | null = g.trial
     ? { kod: 'TRIAL' }
     : step.type === 'max'
       ? { kod: 'MAX' }
@@ -189,5 +200,6 @@ export function onizle(g: OnizlemeGirdisi): Onizleme {
                   : g.balances.usdCents < cost.usd
                     ? { kod: 'NO_FUNDS', usd: c.usd }
                     : null))
+  const engel: Engel | null = g.lost ? { kod: 'LEGEND_LOST' } : kural
   return { step, cost, chanceBps: chance, engel, masterOk }
 }

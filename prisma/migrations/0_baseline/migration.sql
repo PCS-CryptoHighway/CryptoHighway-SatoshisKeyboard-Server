@@ -4366,6 +4366,9 @@ ALTER TABLE "SkVote" ADD CONSTRAINT "SkVote_proposalId_fkey"
 ALTER TABLE "SkVote" ADD CONSTRAINT "SkVote_optionId_fkey"
     FOREIGN KEY ("optionId") REFERENCES "SkProposalOption"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
+ALTER TABLE "SkProposal" ADD CONSTRAINT "SkProposal_winnerOptionId_fkey"
+    FOREIGN KEY ("winnerOptionId") REFERENCES "SkProposalOption"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
 ALTER TABLE "SkVote" ADD CONSTRAINT "SkVote_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 

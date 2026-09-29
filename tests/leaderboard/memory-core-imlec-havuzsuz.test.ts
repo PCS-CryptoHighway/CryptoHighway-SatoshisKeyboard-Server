@@ -51,7 +51,7 @@ async function mkCekirdek(havuz: number | null, dakika: number): Promise<string>
 
 beforeAll(async () => {
   await resetDatabase();
-});
+}, 120000);
 
 afterAll(async () => {
   await prisma.$disconnect();

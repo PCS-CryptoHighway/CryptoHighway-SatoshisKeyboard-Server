@@ -59,7 +59,7 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   {
     key: 'SK_ARCADE_ENABLED',
     description:
-      'SK Arcade (/sk/arcade/pools · round · entry · entries · results · board; takma ad /sk/onboarding/arcade/*) — KAPALI DOĞAR. ' +
+      'SK Arcade (/sk/arcade/pools · round · entry · entries · results · board; takma ad kökü /sk/onboarding/arcade) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. 22 havuz config\'ten (SIM listelenmez), havuz yalnız gerçek girişlerden; kilit/kapanış canlı tik, ölçülemezse VOID + iade; ' +
       'kazanan tarafta giriş yoksa ve beraberlikte stake iade, gold kalır (M3 D1).',
   },
@@ -191,7 +191,7 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   {
     key: 'SK_FORGE_ENABLED',
     description:
-      'SK Quantum Reforge klavye motoru (/sk/forge/*: items · preview · strike · log · seeds · client-seed · kit) — KAPALI DOĞAR. ' +
+      'SK Quantum Reforge klavye motoru (/sk/forge: items · preview · strike · log · seeds · client-seed · kit) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Zar commit-reveal (SkSeed/SkRoll); başarısızlıkta eşya yanmaz.',
   },
   {

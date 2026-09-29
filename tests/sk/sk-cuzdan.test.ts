@@ -381,7 +381,7 @@ describe('/sk/wallet', () => {
       status: 'ACTIVE',
     });
     expect(Object.keys(r.body.keyboard.equipped).sort()).toEqual(
-      ['batteryPlay', 'batteryRanked', 'equipped', 'id', 'kind', 'leverage', 'name', 'plus', 'season', 'serial', 'status', 'tier', 'trialEndsAt', 'userItemId'],
+      ['batteryPlay', 'batteryRanked', 'equipped', 'id', 'kind', 'legend', 'leverage', 'lost', 'lostToKeeperNo', 'name', 'plus', 'season', 'serial', 'status', 'tier', 'trialEndsAt', 'userItemId'],
     );
     expect(r.body.starterKit.grantedAt).toBe((await prisma.skWallet.findUniqueOrThrow({ where: { userId: MISAFIR } })).kitGrantedAt!.toISOString());
     // etkinlik: yalnız SK_* kayıtları, yeniden eskiye — kit paketten sonra
