@@ -239,6 +239,8 @@ export async function paketAc(
     }
     await ucretAl(tx, uid, g.currency, bedel.price + bedel.chainFee);
     const origin = await odulKokeni(tx, uid, g.currency);
+    // Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2).
+    const nakit = origin === 'PURCHASE';
 
     const atis = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
     const satirOrani = pickOdds(pack, atis.bps);
@@ -256,14 +258,14 @@ export async function paketAc(
         update: { serialCounter: { increment: 1 } },
         select: { serialCounter: true },
       });
-      const esya = await addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, origin, 'PURCHASED_GOLD', etiket);
+      const esya = await addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
       await tx.userItem.update({ where: { id: esya.id }, data: { cosmeticVariant: def.id } });
       const yuzey = kozmetikOdulu(def.id, seri, KOZMETIK_SEZONU) as PaketOdulu;
       odul = { ...yuzey, rarityRow: satirOrani.rarity, origin, userItemId: esya.id };
     } else {
       const { copy, boost } = satirOrani.reward;
-      if (copy > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_COPY_SCROLL', copy, 0, origin, 'PURCHASED_GOLD', etiket);
-      if (boost > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_BOOST_SCROLL', boost, 0, origin, 'PURCHASED_GOLD', etiket);
+      if (copy > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_COPY_SCROLL', copy, 0, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
+      if (boost > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_BOOST_SCROLL', boost, 0, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
       odul = { type: 'scrolls', copy, boost, rarityRow: satirOrani.rarity, origin };
     }
 

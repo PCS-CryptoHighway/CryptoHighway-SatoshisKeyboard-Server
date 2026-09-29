@@ -60,6 +60,18 @@ export const FKLESS_USER_TABLES: readonly FklessTable[] = [
   { name: 'OrderFeedEvent',        count: u => prisma.orderFeedEvent.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.orderFeedEvent.deleteMany({ where: { userId: u } }) },
   { name: 'UserOrderCrest',        count: u => prisma.userOrderCrest.count({ where: { userId: u } }),        deleteMany: (tx, u) => tx.userOrderCrest.deleteMany({ where: { userId: u } }) },
   { name: 'OrderMembership',       count: u => prisma.orderMembership.count({ where: { userId: u } }),       deleteMany: (tx, u) => tx.orderMembership.deleteMany({ where: { userId: u } }) },
+  // KARAR 27(a) Kasa: defter donuk (UPDATE/DELETE tetikleyiciyle düşer). Tek istisna
+  // göç `20261008120000_coin_kasa_hesap_silme`: bu transaction'da silinen hesabın
+  // KENDİ satırları. Ayar transaction'a yereldir (`set_config(…, true)`); transaction
+  // dışında çağrılırsa istisna düşer ve silme COIN_KASA_LEDGER_FROZEN ile kırmızı olur.
+  {
+    name: 'CoinKasaIslemi',
+    count: u => prisma.coinKasaIslemi.count({ where: { userId: u } }),
+    deleteMany: async (tx, u) => {
+      await tx.$queryRaw`SELECT set_config('sk.hesap_silme_userid', ${u}, true)`;
+      return tx.coinKasaIslemi.deleteMany({ where: { userId: u } });
+    },
+  },
 ];
 
 /**

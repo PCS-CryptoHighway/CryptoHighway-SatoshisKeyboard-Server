@@ -4792,6 +4792,8 @@ model SkProposal {
   status              SkOneriDurumu @default(OPEN)
   /// Kapanışta: en ağır seçenek; beraberlikte null + `tie`.
   winnerOptionId      String?
+  /// FK (2026-09-29): kazanan kendi seçeneklerinden biridir; seçenek giderse null.
+  winnerOption        SkProposalOption? @relation("OneriKazanani", fields: [winnerOptionId], references: [id], onDelete: SetNull)
   tie                 Boolean       @default(false)
   totalWeightKeyUnits BigInt?
   voters              Int?
@@ -4799,7 +4801,7 @@ model SkProposal {
   createdAt           DateTime      @default(now())
   updatedAt           DateTime      @updatedAt
 
-  options SkProposalOption[]
+  options SkProposalOption[] @relation("OneriSecenekleri")
   votes   SkVote[]
 
   @@unique([weekStart, topic])
@@ -4821,8 +4823,10 @@ model SkProposalOption {
   voters         Int?
   createdAt      DateTime @default(now())
 
-  proposal SkProposal @relation(fields: [proposalId], references: [id], onDelete: Cascade)
+  proposal SkProposal @relation("OneriSecenekleri", fields: [proposalId], references: [id], onDelete: Cascade)
   votes    SkVote[]
+  /// Bu seçeneğin kazandığı öneri (en çok bir; `SkProposal.winnerOptionId`).
+  wonProposals SkProposal[] @relation("OneriKazanani")
 
   @@unique([proposalId, key])
 }

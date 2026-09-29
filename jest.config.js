@@ -20,6 +20,25 @@ module.exports = {
   setupFilesAfterEnv: ['<rootDir>/tests/setup/test-teardown.ts'],
   moduleFileExtensions: ['ts', 'js'],
   maxWorkers: 1,
+  /* TAM SÜİT BELLEK KAPISI (2026-09-29) — tek işçi, eşiği aşınca YENİLENİR.
+   *
+   * Ölçüm (`--logHeapUsage --expose-gc`, dal sk-tam-suit): `--runInBand` ile tam
+   * süit 553 dosyanın 220–386'sında "JavaScript heap out of memory" ile düşüyordu.
+   * Heap snapshot'ta her DB süitinin sandbox'ı (bütün modül kaydı: app + 183
+   * modellik Prisma istemcisi, ~80 MB) GC köküne bağlı kaldı. Tutucu:
+   *   (Global handles) → @prisma/client/runtime/library.js `n=>{r.deref()?.logger(n)}`
+   *   → sandbox NativeContext
+   * yani Prisma'nın native QueryEngine'e verdiği log callback'i (threadsafe function)
+   * engine bırakıldıktan sonra da serbest kalmıyor. Bu `node_modules` içinde, bizim
+   * kodumuzda değil; $disconnect onu bırakmıyor (ölçüldü).
+   *
+   * Onarım heap'i BÜYÜTMEK değil: `workerIdleMemoryLimit` verilince jest süiti
+   * ana süreçte değil TEK bir işçi süreçte koşar (maxWorkers 1 → sıra aynı, DB
+   * paylaşımı aynı) ve bir dosya bitip işçi heap'i eşiği aşmışsa işçiyi yeniden
+   * başlatır; sızan sandbox'lar süreçle birlikte atılır. `--runInBand` bu
+   * seçeneği YOK SAYAR — `test:full` onu taşımamalı (tests/utils/tam-suit-bellek-nobeti).
+   * Eşik 3 GB < `--max-old-space-size=4096`: yenileme OOM'dan önce gelir. */
+  workerIdleMemoryLimit: '3GB',
   clearMocks: true,
   /* GERÇEKÇİ TIMEOUT — 60_000'den 15_000'e.
    * Ölçüm: suite'teki EN YAVAŞ tek test 431 ms; 5 sn üstünde tek test YOK.
