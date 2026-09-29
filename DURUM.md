@@ -1,5 +1,33 @@
 # DURUM — Server
 
+## 2026-09-29 · M4 · S5-f SERVER ENTEGRASYON (dal `sk-m4-birlesim`, worktree `../Server-m4-birlesim`, taban `origin/sk-m4` @ `8a516a31`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
+Kaynak: `M4-MIMARI-NOTU.md` §8.1 I5-f/S5-f. `--no-ff` sırası: `origin/sk-lfk` b21cef68 → `origin/sk-merge-fall` 1f26f663 → `origin/sk-arena` 457b2e92 → `origin/sk-btc-fall` 0864d51e.
+
+**Birleşim çakışmaları (iki taraf kaldı):** `DURUM.md` (dört bölüm yan yana) · `sk.kimlikli.route.ts` (lfk + merge-fall + arena import/mount) · `vektorler.test.ts` (KAYIT: `...mfReplayKural, ...laserReplay` + S5-d `KAYIT_BTC_FALL`; **tek `yeniMi` kuralı** = S5-b'ninki; adım izi S5-d'nin `YENI_IZ`i, parantezli ek serbest — lfk/mf `:223 (§7…)` ve btc-fall `:185…190` ikisi de geçer). `run-worker.ts` · `terminal.service.ts` · `kayit.json` kendiliğinden birleşti.
+
+**Birleşim işleri**
+1. **Odak köprüsü → S5-c `matchId`:** `lfk.odak-koprusu.ts` açık FOCUS satırlarını terminalin TEK kapanış yoluyla (`mac.service.acikPozisyonlariKapat`) canlı tikten kapatır; equity/nakit S5-c formülü (`mac.rules`: bankrol − Σ teminat + Σ ödeme; `SkFocusSession.bankrollP1x` giriş bankrolü olarak SABİT). Bitiş ödemesi = maç nakdi (`odakNakdi`); DTO `bankrollP1x` = nakit (sözleşmedeki anlam). VOID = S5-c emsali: giriş bankrolü + batarya iade, açıklar arena worker süpürmesinde ödemesiz kapanır (süpürücü artık odak seansını da tanır). **Stub testten kalktı:** F2 iki hesap gerçek emirlerle (`POST /sk/terminal/positions` + `matchId`; MATCH_MARKET · MATCH_NOT_FOUND · POSITION_OPEN · MATCH_OVER; cüzdana pozisyon ödemesi 0; ikinci pozisyonu köprü kapattı), F3 (Fun 1×, fiyat çöker → erken DONE), F4 (OFFLINE VOID + süpürme), F5, F6. Bozma: köprü kapatmazsa 4 kırmızı · ödeme giriş bankrolü olursa F2/F3 kırmızı; geri alındı (cmp).
+2. **OpenAPI:** `sk-piyasa/piyasa.route.ts:82` tırnaksız `{id}` akış eşlemini düşürüyordu → tırnaklandı. Tam ağaç `failOnErrors`: **323 yol, hata 0, uyarı 0**; nöbet testi `tests/configuration/openapi-derleme.test.ts` (bozunca kırmızı ölçüldü). BTC Fall v2 uçlarının `@openapi` bloğu YOK (S5-d; ekleme önerisi).
+3. **BTC Fall ödeme anahtarı:** `economy.service.ts` yorumu + `M4-MIMARI-NOTU.md` §3.5: `deltaP1x = serverScore`; anahtar `sk-btc-fall:<id>` (1.3 satırı `mergefall:<id>` eski uçtan). Karar S5-d.
+4. **Kaynak izi `SZK0XHNC`** (`btc-fall-gec-bitis-payi`, sure_zaman, READER_KARARI, not :194 §4.5): 10 dk geç bitiş payı; kod `kaynak-izi/v1` kuralıyla üretildi (üretici önce mevcut 157 kodu yeniden türetip doğruladı) → **158**; `v2.denetim.ts` atıf taşır.
+5. **Vektörler 57/57 koşar, todo 0:** S5-c'nin iki iskeleti saf kurala bağlandı — `mac.rules` `royaleBaslangici` (< 2 gerçek koltuk → CANCELLED) · `macIadesi` · `macFiyatHukmu` (tik `[now − TAZE_MS, now]` dışı → 409 MARKET_OFFLINE); `royale.ts`/`iadeEt`/`canliFiyat` bunları kullanır (davranış aynı, sk-arena 17/17). Bozma → iki vektör kırmızı. Swift harness (I5-0) bu üç fonksiyonun portunu ister.
+
+**Ek onarımlar:** `tests/health` 6 süit kırmızıydı — S5-c `checkSkArenaWorker`ı controller'a ekledi, mock'lar eksikti → eklendi (7/7). Aralıklı iki test: lfk L4 (cuid `z` ile bitince "yanlış kimlik" aynı çıkıyordu) · merge-fall MF9 (drop zarı oyun kimliğine bağlı; sayı karşılaştırması → saf hesapla birebir).
+
+**Kanıt**
+- Boş test DB `cryptohighway_sk_m4_birlesim_test` (`migrate deploy` tüm zincir) · Redis 6380 **db 9** (önce 0 ölçüldü; db 10'da başkasının 28 anahtarı vardı).
+- `tests/sk tests/jobs tests/configuration tests/health tests/sockets`: **64/64 süit · 810/810 · todo 0** (son koşu). Önceki koşular: #1 health 6 süit kırmızı (onarıldı) · #2 809/810 (lfk L4, onarıldı).
+- Zamana duyarlı: `sk-seffaflik` **5/5** · `sk-merge-fall` 5×'te 4/5 (MF9) → onarımdan sonra **12/12** · `sk-lfk` 8/8.
+- `tsc` src 0 · tests 0 · `sk_saf_kural_guard` temiz (43 dosya) · pre-push 21 kapı kırmızı 0 · eklenen satırlarda ad taraması 0 · commit kimliği `sk-proto` (17+).
+- Göçler: bu dal `origin/sk`e göre **2 göç** ekler, ikisi add-only: `20261008120000_sk_m4` · `20261008130000_sk_lfk` (+ `0_baseline` aynası). **Dev DB M4 günü 2 göç alır** (Reader, Terminal.app `migrate deploy`); dalga 2'nin `20260928224700_coin_qty_e8`i `sk`de, bu dalda yok — Reader'ın ayrı adımı.
+- Ölçülemedi / kapsam dışı: `tests/app/apple-hazirlik` 2 kırmızı — worktree'de `SECRETS_DIR/apple-root-ca` yok (ortam; bu dalın koduyla ilgisiz). Dev DB'ye, ana `Server/`e, `sk`ye dokunulmadı.
+
+**`origin/sk` (a0c349b1) ile `git merge-tree`:** çakışan 4 dosya — `DURUM.md` · `src/content/sk/kaynak-izi/kayit.json` (sk 152 kayıt, burada 158) · `src/features/memoryCore/economy.service.ts` (tür birleşimi) · `tests/sk/tr-dil-anahtari.test.ts`. Orkestranın "origin/sk'yi de al" eki denendi; çakışma çözümü izin sınıflandırıcısında durdu ([Modify Shared Resources]) → birleşim geri alındı (`merge --abort`), karar Reader/orkestrada.
+
+**Açık / devir**
+- iOS: kaynak izi 158 · vektör 57 (3 yeni saf fonksiyon) · odak DTO `bankrollP1x` = nakit → I5-f aynası (`ayna.py`) bu SHA'dan.
+- BTC Fall v2 uçlarına `@openapi` (S5-d).
+
 ## 2026-09-29 · M4 · S5-a sk-lfk (dal `sk-lfk`, worktree `../Server-lfk`, taban `origin/sk-m4` @ `8a516a31`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
 Kaynak: `M4-MIMARI-NOTU.md` §2.1 · §3 · §4.1 · §4.2 · §4.5 · §7 · §9 D2/D7/D10. Kod commit'i `af2f3633`. Kural kaynağı `sk-arena/lfa.rules.ts` (dokunulmadı).
 
