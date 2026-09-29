@@ -106,7 +106,7 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
     case 'LEGEND_LOST':
       return {
         en: "This Satoshi's Keyboard was lost to the next keeper. A lost keyboard can’t be reforged.",
-        tr: "Bu Satoshi's Keyboard sonraki bekçiye kaybedildi. Kaybedilen klavye reforge edilemez.",
+        tr: "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen Keyboard reforge edilemez.",
       }
     case 'TRIAL':
       return { en: 'Trial keyboards can’t be reforged.', tr: 'Trial Keyboard reforge edilemez.' }
