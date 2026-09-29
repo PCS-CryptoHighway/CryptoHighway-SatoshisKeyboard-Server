@@ -13,12 +13,17 @@
  *      efsaneyiDusur → `EMBER` (satır silinmez); oy ağırlığı keysSpent'ten.
  *   Q3 Uçtan uca devir: iki devir `tahtiAl` üretim kaynaklarıyla — KEYS düşer,
  *      PAL Satoshi's Keyboard olur, önceki bekçinin satırı EMBER'e geçer.
+ *   Q4 DERSLER KARAR 28: kaybedilen Satoshi's Keyboard deneme DEĞİLDİR —
+ *      forge `LEGEND_LOST` (TRIAL değil), DTO `legend`/`lost`/`lostToKeeperNo`
+ *      ve ad "Satoshi's Keyboard"; devirde yeni bekçi onu kuşanır, kaybeden
+ *      kendi kalıcı klavyesini (seri no'su en küçük, deneme değil) kuşanır.
  */
 import type { Prisma } from '@prisma/client';
 import prisma from '../../src/core/config/db';
 import { HttpError } from '../../src/core/types/error';
 import { URETIM_KAYNAKLARI } from '../../src/features/sk-efsane/efsane.kaynaklar';
 import { tahtiAl } from '../../src/features/sk-efsane/efsane.service';
+import { esyalar, onizleme, vur } from '../../src/features/sk-forge/forge.service';
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -26,6 +31,8 @@ const KEYS = 100_000_000n;
 const PRICE = 21_000_000n;
 const A = 'sk_efkay_a_00000000000001';
 const B = 'sk_efkay_b_00000000000001';
+const C = 'sk_efkay_c_00000000000001';
+const D = 'sk_efkay_d_00000000000001';
 const T0 = new Date('2026-10-05T12:00:00Z');
 
 const keys = URETIM_KAYNAKLARI.keys!;
@@ -42,10 +49,10 @@ async function hesapAc(id: string) {
   await prisma.skWallet.create({ data: { userId: id, provider: 'APPLE', connectedAt: new Date('2026-09-01T00:00:00Z') } });
 }
 
-async function klavyeAc(uid: string, g: { tier: 'pal' | 'primal'; kind?: 'KEYBOARD' | 'MASTER'; trial?: boolean; keysSpent?: bigint }) {
+async function klavyeAc(uid: string, g: { tier: 'pal' | 'primal' | 'standard'; kind?: 'KEYBOARD' | 'MASTER'; trial?: boolean; keysSpent?: bigint; equipped?: boolean }) {
   const k = await tx((t) =>
     klavyeYarat(t, uid, {
-      kind: g.kind ?? 'KEYBOARD', tier: g.tier, trialEndsAt: g.trial ? new Date(Date.now() + 60_000) : null,
+      kind: g.kind ?? 'KEYBOARD', tier: g.tier, trialEndsAt: g.trial ? new Date(Date.now() + 60_000) : null, equipped: g.equipped,
       origin: 'EARNED', acquisition: 'UNKNOWN', sourceLabel: 'efsane kaynak testi',
     }),
   );
@@ -69,7 +76,7 @@ async function reddi(p: Promise<unknown>): Promise<{ status: number; code?: stri
 
 beforeAll(async () => {
   await resetDatabase();
-  for (const id of [A, B]) await hesapAc(id);
+  for (const id of [A, B, C, D]) await hesapAc(id);
   const game = await prisma.game.create({ data: { name: 'gefk', slug: 'gefk', description: 'efsane kaynak', status: 'ACTIVE', icon: '', gameCode: 'GEFK' } });
   for (const [itemCode, name] of [['SK_KEYBOARD', 'Keyboard'], ['SK_MASTER', 'Master']] as const) {
     await prisma.item.create({ data: { name, itemCode, gameId: game.id, description: 'efsane kaynak', imageUrl: '', status: 'ACTIVE' } });
@@ -147,5 +154,61 @@ describe('Q3 · devir üretim kaynaklarıyla uçtan uca', () => {
       { no: 1, userId: A, status: 'HANDED' },
       { no: 2, userId: B, status: 'ACTIVE' },
     ]);
+  });
+});
+
+describe('Q4 · KARAR 28 — kaybedilen Satoshi\'s Keyboard (üretim kaynaklarıyla)', () => {
+  const kusanili = async (uid: string) =>
+    (await prisma.skKeyboard.findMany({ where: { userId: uid, equipped: true }, select: { serial: true } })).map((k) => k.serial);
+
+  it('devir kuşandırır; kayıp kendi kalıcı klavyesini kuşandırır; DTO ve forge LOST\'u denemeden ayırır', async () => {
+    // Q3 sonu: B bekçi No. 2, palB kuşanılı (yak kuşandırır).
+    expect(await prisma.skKeyboard.findFirstOrThrow({ where: { userId: B, legend: true, status: 'ACTIVE' } })).toMatchObject({ equipped: true });
+
+    // C: seri 1 DENEME (kuşanılı), 2 Standard, 3 PAL, 4 Standard.
+    const denemeC = await klavyeAc(C, { tier: 'standard', trial: true, equipped: true });
+    const kendiC = await klavyeAc(C, { tier: 'standard' });
+    const palC = await klavyeAc(C, { tier: 'pal' });
+    await klavyeAc(C, { tier: 'standard' });
+    const palD = await klavyeAc(D, { tier: 'pal' });
+    for (const u of [C, D]) await prisma.skWallet.update({ where: { userId: u }, data: { keyUnits: PRICE } });
+
+    // (4) C devralır: Satoshi's Keyboard kuşanılır, deneme çıkar. (3) B kaybeder:
+    // kendi en küçük seri no'lu kalıcı ACTIVE KEYBOARD'u (#3 primal; #1 deneme, #2 Master sayılmaz).
+    const r3 = await tahtiAl(C, palC.id, new Date(T0.getTime() + 120_000));
+    expect([r3.no, r3.fromNo]).toEqual([3, 2]);
+    expect(await kusanili(C)).toEqual([palC.serial]);
+    expect(await kusanili(B)).toEqual([3]);
+
+    // D devralır: C kaybeder, kuşanılı olan düştü → deneme #1 DEĞİL, kendi #2.
+    const r4 = await tahtiAl(D, palD.id, new Date(T0.getTime() + 180_000));
+    expect([r4.no, r4.fromNo]).toEqual([4, 3]);
+    expect(await kusanili(D)).toEqual([palD.serial]);
+    expect(await kusanili(C)).toEqual([kendiC.serial]);
+    expect(denemeC.serial).toBeLessThan(kendiC.serial);
+
+    // (2) DTO: bekçinin klavyesi ve kaybedilen klavye aynı adla, ama durum ayrı.
+    const esD = (await esyalar(D)).keyboards.find((k) => k.id === palD.id)!;
+    expect(esD).toMatchObject({ name: "Satoshi's Keyboard", legend: true, lost: false, lostToKeeperNo: null, status: 'ACTIVE', equipped: true });
+    const esC = await esyalar(C);
+    expect(esC.keyboards.find((k) => k.id === palC.id)).toMatchObject({
+      name: "Satoshi's Keyboard", legend: true, lost: true, lostToKeeperNo: 4, status: 'EMBER', equipped: false, trialEndsAt: null,
+    });
+    const esB = (await esyalar(B)).keyboards;
+    expect(esB.filter((k) => k.lost).map((k) => [k.serial, k.lostToKeeperNo])).toEqual([[4, null], [6, 3]]); // Q2'nin elle düşürdüğü #4'ün bekçi kaydı yok → no uydurulmaz
+    expect(esB.find((k) => k.serial === 1)).toMatchObject({ legend: false, lost: false, name: "Satoshi's Keyboard Primal Ancient Legendary" }); // deneme PAL'i
+
+    // Biten deneme hâlâ deneme: `!legend && EMBER`.
+    await prisma.skKeyboard.update({ where: { id: denemeC.id }, data: { status: 'EMBER', trialEndsAt: new Date(T0.getTime() - 1) } });
+    const denemeDto = (await esyalar(C)).keyboards.find((k) => k.id === denemeC.id)!;
+    expect([denemeDto.legend, denemeDto.lost, denemeDto.lostToKeeperNo]).toEqual([false, false, null]);
+
+    // (1) forge: kaybedilen → LEGEND_LOST, biten deneme → TRIAL.
+    const onKayip = await onizleme(C, palC.id, false, true);
+    expect(onKayip.blocker).toBe('LEGEND_LOST');
+    expect(onKayip.blockerText!.en).toMatch(/lost to the next keeper/);
+    expect((await onizleme(C, denemeC.id, false, true)).blocker).toBe('TRIAL');
+    expect(await reddi(vur(C, { keyboardId: palC.id, strikeId: 'efkay-lost-0001', boost: false, copy: true }))).toEqual({ status: 409, code: 'LEGEND_LOST' });
+    expect(await prisma.skForgeLog.count({ where: { userId: C } })).toBe(0);
   });
 });

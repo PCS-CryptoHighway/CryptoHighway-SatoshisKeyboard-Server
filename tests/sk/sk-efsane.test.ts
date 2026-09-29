@@ -115,7 +115,7 @@ async function seri(uid: string, streak: number, sonGun: Date) {
 
 type Defter = { bakiye: Map<string, bigint>; hareket: KeysHareketi[]; yanan: string[]; dusen: string[] };
 
-function fikstur(o: { keys?: Record<string, bigint>; pal?: Record<string, number[]>; forge?: Record<string, bigint>; sampiyon?: boolean } = {}) {
+function fikstur(o: { keys?: Record<string, bigint>; pal?: Record<string, number[]>; forge?: Record<string, bigint>; sampiyon?: boolean; kismi?: boolean } = {}) {
   const d: Defter = { bakiye: new Map(Object.entries(o.keys ?? {})), hareket: [], yanan: [], dusen: [] };
   const pal = new Map(Object.entries(o.pal ?? {}).map(([u, s]) => [u, [...s]]));
   const goruldu = new Set<string>();
@@ -155,6 +155,7 @@ function fikstur(o: { keys?: Record<string, bigint>; pal?: Record<string, number
     },
     sampiyon: o.sampiyon
       ? {
+          tamKostu: async () => !o.kismi,
           sezon: async () => [
             { lane: 'tradeAvg', rank: 1, userId: A, score: 12.5 },
             { lane: 'account', rank: 1, userId: B, score: 41.2 },
@@ -499,5 +500,17 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     expect(anahtarlar(ha.body)).toEqual(['lanes', 'live', 'message', 'seasons']);
     expect(anahtarlar(ha.body.seasons[0])).toEqual(['champions', 'from', 'no', 'note', 'to']);
     expect(anahtarlar(ha.body.seasons[0].champions[0])).toEqual(['handle', 'lane', 'rank', 'score', 'you']);
+  });
+
+  it('G11 · KARAR 28 (d): kulvarlar sezonun yalnız bir kısmında koştuysa şampiyonsuz kapanır, not bunu söyler', async () => {
+    const kismi = fikstur({ sampiyon: true, kismi: true });
+    expect(await sezonDevri(gun(245), kismi.k)).toEqual({ acilan: 1, kapanan: 1 });
+    const h = await hallOku(B, gun(245), kismi.k);
+    expect(h.live?.no).toBe(5);
+    expect(h.seasons[0]).toMatchObject({ no: 4, champions: [], note: 'The ranked lanes ran for part of this season, so no champion was written.' });
+    // kaynak yok notu ayrı cümle olarak kalır; tam koşan sezonun şampiyonları yerinde
+    expect(h.seasons.find((s) => s.no === 1)!.note).toBe('The ranked lanes were not running this season, so no champion was written.');
+    expect(h.seasons.find((s) => s.no === 3)!.champions).toHaveLength(2);
+    expect(await prisma.skChampion.count({ where: { season: { no: 4 } } })).toBe(0);
   });
 });

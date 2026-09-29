@@ -25,7 +25,7 @@ import type { TxOnly } from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import type { ItemAcquisition } from '../user/item/kazanim';
 import type { ItemOrigin } from '../user/item/user.item.service';
-import { keyboardName, leverageOf, tierName, type Tier } from './keyboard.rules';
+import { displayName, leverageOf, tierName, type Tier } from './keyboard.rules';
 
 /** `keyboard.rules` `Tier` ↔ Prisma `SkTier` — birebir, 7 = 7. */
 export const TIER_ENUM: Record<Tier, SkTier> = {
@@ -60,6 +60,16 @@ export interface SkKeyboardDTO {
   equipped: boolean;
   trialEndsAt: string | null;
   status: SkKeyboardStatus;
+  /** Satoshi's Keyboard (yanmış PAL) — bekçide ya da kaybedilmiş; PAL diye listelenmez. */
+  legend: boolean;
+  /**
+   * DERSLER KARAR 28 (b): kaybedilmiş Satoshi's Keyboard (`legend && EMBER`).
+   * `status` EMBER'ın iki anlamı var; biten deneme `!legend && EMBER`dır.
+   * Ekran bunu deneme diye DEĞİL, "lost to Keeper No. N" diye gösterir.
+   */
+  lost: boolean;
+  /** Kaybedildiyse onu alan bekçinin no'su (`SkKeeper`); değilse null. */
+  lostToKeeperNo: number | null;
 }
 
 type KlavyeSatiri = {
@@ -78,8 +88,16 @@ type KlavyeSatiri = {
   legend?: boolean;
 };
 
-export function klavyeDTO(k: KlavyeSatiri): SkKeyboardDTO {
+/**
+ * `lostToKeeperNo` yalnız listeleyen uçta bilinir (`kayipBekciNolari`); öteki
+ * çağıranlar kaybedilmiş klavye döndürmez (forge `LEGEND_LOST`, deneme,
+ * kuşanılmış). `.map(klavyeDTO)` indeksi ikinci argümana geçirmesin diye
+ * ikinci argüman nesnedir.
+ */
+export function klavyeDTO(k: KlavyeSatiri, ek?: { kayipBekciNolari?: ReadonlyMap<number, number> }): SkKeyboardDTO {
   const tier = ENUM_TIER[k.tier];
+  const legend = k.legend === true;
+  const lost = legend && k.status === SkKeyboardStatus.EMBER;
   return {
     id: k.id,
     userItemId: k.userItemId,
@@ -87,7 +105,7 @@ export function klavyeDTO(k: KlavyeSatiri): SkKeyboardDTO {
     tier,
     plus: k.plus,
     leverage: leverageOf(tier, k.plus),
-    name: k.kind === 'MASTER' ? `Quantum Reforge Master ${tierName(tier)} +${k.plus}` : keyboardName(tier, k.plus),
+    name: k.kind === 'MASTER' ? `Quantum Reforge Master ${tierName(tier)} +${k.plus}` : displayName({ tier, plus: k.plus, legend }),
     serial: k.serial,
     season: k.season,
     batteryPlay: k.batteryPlay,
@@ -95,7 +113,30 @@ export function klavyeDTO(k: KlavyeSatiri): SkKeyboardDTO {
     equipped: k.equipped,
     trialEndsAt: k.trialEndsAt?.toISOString() ?? null,
     status: k.status,
+    legend,
+    lost,
+    lostToKeeperNo: lost ? (ek?.kayipBekciNolari?.get(k.serial) ?? null) : null,
   };
+}
+
+/**
+ * Oyuncunun kaybettiği her Satoshi's Keyboard için: seri no → onu alan
+ * bekçinin no'su. Önceki bekçinin satırı `palSerial` (yanan PAL'in seri no'su)
+ * taşır; alan bekçi, devirde açılan bir sonraki satırdır (`no + 1`, tek
+ * transaction — `tahtiAl`). Ardılı yazılı değilse eşleme yapılmaz (uydurma no yok).
+ */
+export async function kayipBekciNolari(tx: TxOnly, userId: string): Promise<Map<number, number>> {
+  const oncekiler = await tx.skKeeper.findMany({
+    where: { userId, status: 'HANDED', palSerial: { not: null } },
+    select: { no: true, palSerial: true },
+  });
+  if (oncekiler.length === 0) return new Map();
+  const ardillar = await tx.skKeeper.findMany({
+    where: { no: { in: oncekiler.map((b) => b.no + 1) } },
+    select: { no: true },
+  });
+  const var_ = new Set(ardillar.map((b) => b.no));
+  return new Map(oncekiler.filter((b) => var_.has(b.no + 1)).map((b) => [b.palSerial!, b.no + 1]));
 }
 
 export interface KlavyeYaratGirdisi {

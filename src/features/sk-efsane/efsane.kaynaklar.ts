@@ -65,6 +65,12 @@ export interface KlavyeKaynagi {
 
 /** Sezonun bireysel kulvar sıralaması. Sahibi M3 · S3-A (kesim kulvarları). */
 export interface SampiyonKaynagi {
+  /**
+   * Kulvarlar `[from, to)` penceresinin TAMAMINDA koştu mu? Hayırsa sezon
+   * şampiyonsuz kapanır ve not bunu söyler (DERSLER KARAR 28 d): ilk şampiyon,
+   * kulvarın baştan sona koştuğu ilk sezondan çıkar.
+   */
+  tamKostu(tx: Tx, from: Date, to: Date): Promise<boolean>;
   sezon(tx: Tx, from: Date, to: Date): Promise<Array<{ lane: 'tradeAvg' | 'account'; rank: number; userId: string; score: number }>>;
 }
 
@@ -80,6 +86,14 @@ export interface EfsaneKaynaklari {
 // `legend = true` olur, bir daha PAL sayılmaz) · "the previous keeper loses it
 // completely" (satır SİLİNMEZ — eksiltme yok — `EMBER` olur; oy ağırlığına
 // da artık girmez: ⓘ `legend.weight` ağırlığı bugünkü bekçiye verir).
+// DERSLER KARAR 28: `legend && EMBER` = LOST (kaybedildi) — türetme değil,
+// karar. Deneme DEĞİLDİR (`!legend && EMBER` biten denemedir); kuşanılamaz,
+// forge edilemez (`LEGEND_LOST`), PAL ve oy ağırlığı sayılmaz. Devirde yeni
+// bekçi Satoshi's Keyboard'u kuşanır (prototip `store.ts` `claimThrone`
+// `equippedId`); kaybeden kendi klavyesini kuşanır (`loseThrone`; aynı adım
+// `deneme.service.ts` `trialIsle`). ERTELENDİ: kayıpta o klavyedeki açık
+// pozisyonların kapanıp teminatın iadesi (prototip `loseThrone`) — terminal
+// klavye yuvası gerçek klavyeye bağlanınca (Server `DURUM.md` açık istisnalar).
 
 /** KEYS: `SkWallet.keyUnits` okunur, hareket façade'dan (`deltaKeyUnits`). */
 const KEYS_URETIM: KeysKaynagi = {
@@ -139,14 +153,31 @@ const KLAVYE_URETIM: KlavyeKaynagi = {
   async yak(tx, userId, keyboardId) {
     const r = await tx.skKeyboard.updateMany({ where: { ...UYGUN_PAL, id: keyboardId, userId }, data: { legend: true } });
     if (r.count !== 1) throw new HttpError(409, 'That Primal Ancient Legendary is not available', { keyboardId }, 'PAL_REQUIRED');
-    const k = await tx.skKeyboard.findUniqueOrThrow({ where: { id: keyboardId }, select: { serial: true } });
+    // Yeni bekçi Satoshi's Keyboard'u kuşanır (tek kuşanılmış klavye: önce öteki çıkar).
+    await tx.skKeyboard.updateMany({ where: { userId, equipped: true, NOT: { id: keyboardId } }, data: { equipped: false } });
+    const k = await tx.skKeyboard.update({ where: { id: keyboardId }, data: { equipped: true }, select: { serial: true } });
     return { serial: k.serial };
   },
   async efsaneyiDusur(tx, oncekiUserId) {
-    await tx.skKeyboard.updateMany({
+    const dusen = await tx.skKeyboard.findMany({
       where: { userId: oncekiUserId, legend: true, status: SkKeyboardStatus.ACTIVE },
+      select: { id: true, equipped: true },
+    });
+    if (dusen.length === 0) return;
+    await tx.skKeyboard.updateMany({
+      where: { id: { in: dusen.map((k) => k.id) } },
       data: { status: SkKeyboardStatus.EMBER, equipped: false },
     });
+    // Kuşanılmış olan düştüyse oyuncunun kendi klavyesi (seri no'su en küçük
+    // kalıcı ACTIVE klavye) kuşanılır — `trialIsle` ile aynı adım.
+    if (dusen.some((k) => k.equipped)) {
+      const kendi = await tx.skKeyboard.findFirst({
+        where: { userId: oncekiUserId, kind: SkForgeKind.KEYBOARD, trialEndsAt: null, status: SkKeyboardStatus.ACTIVE },
+        orderBy: { serial: 'asc' },
+        select: { id: true },
+      });
+      if (kendi) await tx.skKeyboard.update({ where: { id: kendi.id }, data: { equipped: true } });
+    }
   },
   async forgeKeyUnits(tx, userId) {
     // Master sayılmaz; kaybedilmiş Satoshi's Keyboard (legend + EMBER) sayılmaz.

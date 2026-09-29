@@ -203,7 +203,7 @@ export async function denemeDurumu(uid: string, now: Date = new Date()): Promise
     ended: faz.ended,
     unlocked: faz.unlocked.map((u) => ({ tier: u.tier, plus: u.plus, atMs: u.atMs })),
     next: faz.next ? { tier: faz.next.tier, plus: faz.next.plus, atMs: faz.next.atMs } : null,
-    keyboards: eldeki.map(klavyeDTO),
+    keyboards: eldeki.map((k) => klavyeDTO(k)),
     replay: {
       allowedToday: karar === 'ok',
       tier: w.trialReplayDay === bugun && w.trialReplayTier ? ENUM_TIER[w.trialReplayTier] : null,
