@@ -61,7 +61,7 @@ import { imzaAnahtariniKur } from '../../src/features/sk-terminal/terminal.imza'
 import { kaynakSok, kaynakTak, type LaneSource } from '../../src/features/sk-kesim/kesim.kaynak';
 import { DAY_MS, KULVARLAR, kulvarOnizleme, nextCutoffAt, utcMidnight, type SkorSatiri } from '../../src/features/sk-kesim/kesim.rules';
 import { SAAT_OFSET_DEGISKENI } from '../../src/features/sk-kesim/kesim.saat';
-import { KESIM_DEFTERI, KESIM_IMZA_SURUMU, ODEME_ANAHTARI, bagimliliklariKur, kesimKanonu, kesimTik } from '../../src/features/sk-kesim/kesim.service';
+import { KESIM_DEFTERI, KESIM_IMZA_SURUMU, ODEME_ANAHTARI, bagimliliklariKur, bagimliliklariSifirla, kesimKanonu, kesimTik } from '../../src/features/sk-kesim/kesim.service';
 import { SK_KESIM_BAYRAGI } from '../../src/features/sk-kesim/kesim.route';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -182,7 +182,7 @@ afterAll(async () => {
   ofsetKaldir();
   kaynakSok('tradeAvg');
   imzaAnahtariniKur(undefined);
-  bagimliliklariKur({ keeperMi: async () => false });
+  bagimliliklariSifirla();
   if (redisClient.isOpen) await redisClient.close();
   await prisma.$disconnect();
 });
@@ -506,21 +506,38 @@ describe('K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı', () =
     expect((await prisma.economyMutation.findUnique({ where: { idempotencyKey: `test:sk-kesim:${process.pid}:c-arti` } }))!.deltaKeyUnits).toBe(5n);
   });
 
-  it('K11 · keeper kalkanı: ≤ 1 KEYS kesimde (protected); KEYS yoksa vulnerable', async () => {
-    bagimliliklariKur({ keeperMi: async (uid) => uid === A || uid === B });
-    await funKapanis(B, 100, 110, gun(7)); // B: play 1. → H2O/gold, KEYS yok → vulnerable
+  it('K11 · keeper kalkanı: ≤ 1 KEYS kesimde (protected); KEYS yoksa vulnerable; kayıt tutmazsa ödeme düşer', async () => {
+    // Dalga 3: üretim bağımlılıkları — bekçi gerçek `SkKeeper` satırından, kalkan
+    // S3-B `kalkanUygula` ile ödeme transaction'ında yazılır. SOL yine enjekte.
+    const bekci = await prisma.skKeeper.create({ data: { no: 1, userId: A, since: gun(0), how: 'test: kesim kalkanı', paidKeyUnits: 0n } });
+    await funKapanis(B, 100, 110, gun(7)); // B: play 1. → H2O/gold, KEYS yok; bekçi değil
     ofset(8);
     const onceki = await keyUnits(A);
+
+    // (a) Kalkan bekçinin satırına yazılamadıysa (kesilen ≠ kayıt) ödeme YOK: kalkan öder de korunmaz durumu doğmaz.
+    bagimliliklariKur({ kalkan: async () => 0n });
+    await expect(kesimTik()).rejects.toMatchObject({ code: 'KEEPER_SHIELD_MISMATCH' });
+    expect(await prisma.skCutoff.count({ where: { userId: A, windowStart: new Date(D7) } })).toBe(0);
+    expect(await keyUnits(A)).toBe(onceki);
+    expect((await defter()).find((x) => x.periodStart.getTime() === D7)!.status).toBe('FAILED');
+
+    // (b) Üretim kalkanı: sonraki tick tamamlar.
+    bagimliliklariSifirla();
+    solFiyati(150);
     const r = await kesimTik();
     expect(r.islenen.map((p) => p.windowStart)).toEqual([D7]);
     const a = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: A, windowStart: new Date(D7) } } });
     expect(a.shieldKey).toBe(BigInt(PROTECTION_KEY));
     expect(a.totalKey).toBe(BigInt(brut - PROTECTION_KEY));
     expect(await keyUnits(A)).toBe(onceki + BigInt(brut - PROTECTION_KEY));
+    const k = await prisma.skKeeper.findUniqueOrThrow({ where: { id: bekci.id } });
+    expect(k.protectedUntil?.getTime()).toBe(a.cutoffAt.getTime() + DAY_MS);
+    expect(k.lastShieldWindow?.getTime()).toBe(a.cutoffAt.getTime());
+    expect(k.shieldKeyUnits).toBe(BigInt(PROTECTION_KEY));
     const b = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: B, windowStart: new Date(D7) } } });
     expect(b.shieldKey).toBe(0n);
     expect(b.grossKey).toBe(0n);
-    bagimliliklariKur({ keeperMi: async () => false });
+    await prisma.skKeeper.delete({ where: { id: bekci.id } });
   });
 });
 

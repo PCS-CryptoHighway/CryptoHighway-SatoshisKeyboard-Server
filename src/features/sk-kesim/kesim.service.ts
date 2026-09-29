@@ -71,6 +71,8 @@ import {
   type SiraliSatir,
 } from './kesim.rules'
 import { simdi } from './kesim.saat'
+import { kalkanUygula } from '../sk-efsane/efsane.service' // dalga 3: S3-B bekçi kalkanı
+import { yayinla } from '../sk/sk.yayin' // dalga 3: S4-A `sk:cutoff`
 
 export const KESIM_DEFTERI = 'sk-cutoff'
 export const ODEME_ANAHTARI = (uid: string, windowStart: number) => `sk-cutoff:${uid}:${windowStart}`
@@ -83,15 +85,29 @@ export const BOARD_SATIR = 100
 // ── Bağımlılıklar (testler enjekte eder) ─────────────────────────────────────
 export type KesimBagimliliklari = {
   solFiyat: StrikeFiyatKaynagi
-  /** S3-B `SkKeeper` takar; bugün her zaman `false`. */
+  /** Oyuncu Satoshi's Keyboard'un bekçisi mi — S3-B `SkKeeper` (ACTIVE). */
   keeperMi: (uid: string) => Promise<boolean>
+  /**
+   * Bekçinin kalkanını ödeme transaction'ında YAZAR (S3-B `kalkanUygula`:
+   * `protectedUntil`, `lastShieldWindow`, `shieldKeyUnits`) ve kesilen
+   * keyUnits'i döner. Kayıttaki `protectionKey` ile aynı olmalı — değilse
+   * ödeme düşer (bekçi kalkan öder de korunmaz durumu doğmaz).
+   */
+  kalkan: (tx: Prisma.TransactionClient, a: { userId: string; cutoffAt: Date; craftRewardKeyUnits: bigint }) => Promise<bigint>
 }
-let bagimlilik: KesimBagimliliklari = {
+// Dalga 3 birleşimi (2026-09-29): S3-B `sk`de → keeper kalkanı gerçek kaynaktan.
+const URETIM_BAGIMLILIKLARI: KesimBagimliliklari = {
   solFiyat: redisFiyatKaynagi(undefined, SOL_TIK_ANAHTARI),
-  keeperMi: async () => false,
+  keeperMi: async (uid) => (await prisma.skKeeper.count({ where: { userId: uid, status: 'ACTIVE' } })) > 0,
+  kalkan: kalkanUygula,
 }
+let bagimlilik: KesimBagimliliklari = { ...URETIM_BAGIMLILIKLARI }
 export function bagimliliklariKur(b: Partial<KesimBagimliliklari>): void {
   bagimlilik = { ...bagimlilik, ...b }
+}
+/** Testler için: üretim bağımlılıklarına geri dön. */
+export function bagimliliklariSifirla(): void {
+  bagimlilik = { ...URETIM_BAGIMLILIKLARI }
 }
 
 const hesapYok = () => new HttpError(409, 'Account required', undefined, 'ACCOUNT_REQUIRED')
@@ -236,6 +252,12 @@ async function oyuncuyaOde(uid: string, windowStart: number, record: CutoffRecor
   return prisma.$transaction(async (tx) => {
     const var_ = await tx.skCutoff.findUnique({ where: { userId_windowStart: { userId: uid, windowStart: new Date(windowStart) } }, select: { id: true } })
     if (var_) return { keyUnits: 0n, h2oCenti: 0, gold: 0, odendi: false }
+    if (record.keeper != null) {
+      const kesilen = await bagimlilik.kalkan(tx, { userId: uid, cutoffAt: new Date(record.cutoffAt), craftRewardKeyUnits: BigInt(record.grossKey - record.rentKey) })
+      if (kesilen !== BigInt(record.protectionKey)) {
+        throw new HttpError(500, 'Keeper shield does not match the cutoff record', { windowStart, kayit: record.protectionKey, kalkan: kesilen.toString() }, 'KEEPER_SHIELD_MISMATCH')
+      }
+    }
     const odenecek = keyUnits > 0n || centi > 0 || gold > 0
     let mutationId: string | null = null
     if (odenecek) {
@@ -374,6 +396,8 @@ export async function kesimTik(now: Date = simdi()): Promise<{ islenen: PencereO
       const ozet = await pencereyiIsle(w, now)
       await iddiayiKapat(w, 'COMPLETED', ozet as unknown as Prisma.InputJsonValue, now)
       logger.info('sk.cutoff.window_completed', ozet)
+      // Kare gizli veri taşımaz; istemci kendi kaydını REST'ten okur (en iyi çaba).
+      await yayinla('sk:cutoff', { windowStart: new Date(w).toISOString() }, now)
       islenen.push(ozet)
     } catch (error) {
       const sebep = error instanceof Error ? error.message : String(error)

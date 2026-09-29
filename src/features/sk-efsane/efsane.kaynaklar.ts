@@ -12,7 +12,7 @@
  *  · Sezon kulvarı skorları (tradeAvg · account) → **M3 · S3-A** kesim
  *    kulvarları (`SkLaneEntry`).
  *
- * Bu dal üçünü de TAŞIMAZ. Kaynak kurulu değilse değeri `null`dır ve servis
+ * Bu dal üçünü de TAŞIMAZDI (dalga 3 birleşiminde ikisi bağlandı, dosya sonu). Kaynak kurulu değilse değeri `null`dır ve servis
  * onu "yok" diye okur — uydurmaz: devir `NO_KEYS` ile kapalı doğar, konsey 21
  * boş koltuk + koşul gösterir, oy ağırlığı olmayan oyuncu oy veremez
  * (`NO_WEIGHT` — ⓘ `vote.weight`: KEYS'siz yeni oyuncunun oyu yoktur),
@@ -22,7 +22,9 @@
  * Testler aynı arayüzü fikstür kaynaklarla verir (`tests/sk/sk-efsane.test.ts`);
  * üretim yolu enjeksiyonsuz `URETIM_KAYNAKLARI`nı kullanır.
  */
-import type { Prisma } from '@prisma/client';
+import { Prisma, SkForgeKind, SkKeyboardStatus, SkTier } from '@prisma/client';
+import { HttpError } from '../../core/types/error';
+import { applyMutationTx } from '../memoryCore/economy.service';
 
 type Tx = Prisma.TransactionClient;
 
@@ -72,12 +74,97 @@ export interface EfsaneKaynaklari {
   sampiyon: SampiyonKaynagi | null;
 }
 
+// ── Dalga 3 birleşimi (2026-09-29): S3-A (KEYS façade) ve M2 (`SkKeyboard`)
+// `sk`ye girdi → iki kaynak bağlandı. Anlam ⓘ `legend.*` metninden:
+// "The Primal Ancient Legendary is burned into Satoshi's Keyboard" (satır
+// `legend = true` olur, bir daha PAL sayılmaz) · "the previous keeper loses it
+// completely" (satır SİLİNMEZ — eksiltme yok — `EMBER` olur; oy ağırlığına
+// da artık girmez: ⓘ `legend.weight` ağırlığı bugünkü bekçiye verir).
+
+/** KEYS: `SkWallet.keyUnits` okunur, hareket façade'dan (`deltaKeyUnits`). */
+const KEYS_URETIM: KeysKaynagi = {
+  async bakiye(tx, userId) {
+    const c = await tx.skWallet.findUnique({ where: { userId }, select: { keyUnits: true } });
+    return c?.keyUnits ?? 0n;
+  },
+  // Yetmezse façade 409 `NO_KEYS` fırlatır ve hiçbir şey oynamaz; aynı anahtar ikinci kez düşmez.
+  async dus(tx, h) {
+    await applyMutationTx(tx, {
+      userId: h.userId,
+      kind: h.kind,
+      source: 'GAMEPLAY',
+      deltaKeyUnits: -h.keyUnits,
+      idempotencyKey: h.idempotencyKey,
+      refId: h.refId,
+      pool: 'MAIN',
+      description: h.description,
+    });
+  },
+  async ekle(tx, h) {
+    await applyMutationTx(tx, {
+      userId: h.userId,
+      kind: h.kind,
+      source: 'GAMEPLAY',
+      deltaKeyUnits: h.keyUnits,
+      idempotencyKey: h.idempotencyKey,
+      refId: h.refId,
+      pool: 'MAIN',
+      description: h.description,
+    });
+  },
+};
+
+/** Devre uygun PAL: kalıcı (deneme değil), yanmamış, efsaneye dönüşmemiş klavye. */
+const UYGUN_PAL = {
+  kind: SkForgeKind.KEYBOARD,
+  tier: SkTier.PAL,
+  status: SkKeyboardStatus.ACTIVE,
+  legend: false,
+  trialEndsAt: null,
+} satisfies Prisma.SkKeyboardWhereInput;
+
+const KLAVYE_URETIM: KlavyeKaynagi = {
+  async palSahipleri(tx) {
+    const r = await tx.skKeyboard.findMany({ where: UYGUN_PAL, distinct: ['userId'], select: { userId: true }, orderBy: { userId: 'asc' } });
+    return r.map((x) => x.userId);
+  },
+  async pal(tx, userId, keyboardId) {
+    const k = await tx.skKeyboard.findFirst({
+      where: { ...UYGUN_PAL, userId, ...(keyboardId ? { id: keyboardId } : {}) },
+      orderBy: { serial: 'asc' },
+      select: { id: true, serial: true },
+    });
+    return k ? { keyboardId: k.id, serial: k.serial } : null;
+  },
+  async yak(tx, userId, keyboardId) {
+    const r = await tx.skKeyboard.updateMany({ where: { ...UYGUN_PAL, id: keyboardId, userId }, data: { legend: true } });
+    if (r.count !== 1) throw new HttpError(409, 'That Primal Ancient Legendary is not available', { keyboardId }, 'PAL_REQUIRED');
+    const k = await tx.skKeyboard.findUniqueOrThrow({ where: { id: keyboardId }, select: { serial: true } });
+    return { serial: k.serial };
+  },
+  async efsaneyiDusur(tx, oncekiUserId) {
+    await tx.skKeyboard.updateMany({
+      where: { userId: oncekiUserId, legend: true, status: SkKeyboardStatus.ACTIVE },
+      data: { status: SkKeyboardStatus.EMBER, equipped: false },
+    });
+  },
+  async forgeKeyUnits(tx, userId) {
+    // Master sayılmaz; kaybedilmiş Satoshi's Keyboard (legend + EMBER) sayılmaz.
+    const r = await tx.skKeyboard.aggregate({
+      where: { userId, kind: SkForgeKind.KEYBOARD, NOT: { legend: true, status: SkKeyboardStatus.EMBER } },
+      _sum: { keysSpent: true },
+    });
+    return BigInt((r._sum.keysSpent ?? new Prisma.Decimal(0)).toFixed(0));
+  },
+};
+
 /**
- * ÜRETİM: bu dalda üç kaynak da kurulu DEĞİL (S3-A ve M2 `sk`ye birleşmedi).
- * Birleşimde yalnız ilgili satır dolar; servis kodu değişmez.
+ * ÜRETİM. `sampiyon` hâlâ kurulu DEĞİL: sezon kulvarları (tradeAvg · account)
+ * S3-A kesiminde kaynaksız (yalnız play · arcade kurulu) — sezon şampiyonsuz
+ * kapanır ve nedeni yazılır; kaynak takılınca bu satır dolar.
  */
 export const URETIM_KAYNAKLARI: EfsaneKaynaklari = {
-  keys: null, // M3-A: façade `deltaKeyUnits` + `SkWallet.keyUnits`
-  klavye: null, // M2: `SkKeyboard` (tier 'pal', forge log)
-  sampiyon: null, // M3-A: `SkLaneEntry` craft kulvarları
+  keys: KEYS_URETIM, // M3-A: façade `deltaKeyUnits` + `SkWallet.keyUnits`
+  klavye: KLAVYE_URETIM, // M2: `SkKeyboard` (tier PAL, legend, keysSpent)
+  sampiyon: null, // M3-A: `SkLaneEntry` tradeAvg/account kulvarları kurulunca
 };
