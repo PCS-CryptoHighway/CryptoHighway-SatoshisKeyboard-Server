@@ -32,7 +32,7 @@ import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonDto } from '../sk-terminal/terminal.service';
 import { ARENA, nextOut, placeForOut, royaleCosmetic, royaleGold, royalePoints, royaleSchedule, type Contender } from './arena.rules';
-import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, ROYALE_KOLTUK_SAYISI, pnlYuzdesi } from './mac.rules';
+import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, ROYALE_KOLTUK_SAYISI, pnlYuzdesi, royaleBaslangici } from './mac.rules';
 import {
   acikPozisyonlariKapat,
   canliFiyat,
@@ -216,7 +216,7 @@ export async function royaleTik(r: SkRoyale, kaynak: TerminalFiyatKaynagi, now: 
   if (r.status === 'LOBBY') {
     if (now.getTime() < r.slotAt.getTime()) return 'idle';
     const koltuklar = await prisma.skRoyaleSeat.findMany({ where: { royaleId: r.id, refunded: false } });
-    if (koltuklar.length < 2) {
+    if (royaleBaslangici(koltuklar.length) === 'CANCELLED') {
       await royaleIptal(r.id, now, `NOT_ENOUGH_SEATS ${koltuklar.length}`);
       return 'cancelled';
     }

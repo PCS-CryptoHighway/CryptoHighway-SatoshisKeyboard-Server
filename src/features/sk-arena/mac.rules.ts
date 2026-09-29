@@ -94,3 +94,31 @@ export function pnlYuzdesi(equityP1x: number, bankrolP1x: number): number {
 
 /** Prototip `duelloTrade`: elde kalan nakit 1 $'ın altındaysa pozisyon açılamaz. */
 export const EN_AZ_TEMINAT_P1X = 100
+
+// ── S5-f birleşimi: iki iskelet vektörün saf kuralları (davranış S5-c ile aynı) ──
+
+/** D6: royale başlangıcı için gereken en az GERÇEK koltuk; bot doldurmaz. */
+export const ROYALE_EN_AZ_KOLTUK = 2
+
+/** Royale başlangıç hükmü (`vektorler/arena.json` royale-iptal-01): < 2 gerçek koltuk → CANCELLED. */
+export function royaleBaslangici(gercekKoltuk: number): 'LIVE' | 'CANCELLED' {
+  return gercekKoltuk < ROYALE_EN_AZ_KOLTUK ? 'CANCELLED' : 'LIVE'
+}
+
+/** İptal/VOID iadesi, koltuk başına: bankrol + batarya aynen (iki tarafa aynı). */
+export function macIadesi(): { p1x: number; gold: number } {
+  return { p1x: MAC_BANKROLU_P1X, gold: MAC_BATARYASI_GOLD }
+}
+
+export type MacFiyatHukmu = { durum: 'CANLI'; price: number } | { durum: 'MARKET_OFFLINE'; http: 409 }
+
+/**
+ * Canlı fiyat hükmü (D5 · §4.5; `vektorler/arena.json` offline-409-01): son tik
+ * `[now − tazeMs, now]` içinde değilse `MARKET_OFFLINE` (409) — sessiz sabit
+ * fiyat, eski tik ya da gelecekten tik YOK. `tazeMs` = terminalin `TAZE_MS`i
+ * (tek sayı; çağıran verir, saf dosya Redis okuyucusunu ithal etmez).
+ */
+export function macFiyatHukmu(tik: { price: number; at: number } | null, now: number, tazeMs: number): MacFiyatHukmu {
+  if (!tik || !(tik.price > 0) || tik.at > now || now - tik.at > tazeMs) return { durum: 'MARKET_OFFLINE', http: 409 }
+  return { durum: 'CANLI', price: tik.price }
+}

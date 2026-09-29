@@ -2759,23 +2759,269 @@
     },
     {
       "id": "arena.yeni.royale-iptal-01",
-      "tur": "iskelet",
-      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330",
       "grup": "battle royale (server)",
       "ad": "a royale with fewer than two seats is cancelled and every seat refunded",
       "niyet": "Başlangıçta < 2 gerçek koltuk: royale CANCELLED, her koltuğa batarya iadesi (SK_ARENA_REFUND), bot doldurmaz (§9 D6).",
       "sahip": "S5-c",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "bir",
+          "ifade": {
+            "$cagir": "royaleBaslangici",
+            "args": [
+              1
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "bir"
+            },
+            "esle": "toBe",
+            "beklenen": "CANCELLED"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "ad": "sifir",
+          "ifade": {
+            "$cagir": "royaleBaslangici",
+            "args": [
+              0
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "sifir"
+            },
+            "esle": "toBe",
+            "beklenen": "CANCELLED"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "ad": "iki",
+          "ifade": {
+            "$cagir": "royaleBaslangici",
+            "args": [
+              2
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "iki"
+            },
+            "esle": "toBe",
+            "beklenen": "LIVE"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "ad": "dolu",
+          "ifade": {
+            "$cagir": "royaleBaslangici",
+            "args": [
+              20
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:97"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "dolu"
+            },
+            "esle": "toBe",
+            "beklenen": "LIVE"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:97"
+        },
+        {
+          "ad": "iade",
+          "ifade": {
+            "$cagir": "macIadesi",
+            "args": []
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "iade"
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "p1x": 100000,
+              "gold": 1
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:330"
+        }
+      ]
     },
     {
       "id": "arena.yeni.offline-409-01",
-      "tur": "iskelet",
-      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194",
       "grup": "OFFLINE",
       "ad": "a match does not start without a live price",
       "niyet": "market:price yaşı eşiği aşınca start → 409 MARKET_OFFLINE; sessiz sabit fiyat yok (§4.5, D5).",
       "sahip": "S5-c",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "yok",
+          "ifade": {
+            "$cagir": "macFiyatHukmu",
+            "args": [
+              null,
+              1000,
+              5000
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "yok"
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "durum": "MARKET_OFFLINE",
+              "http": 409
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "ad": "sinir",
+          "ifade": {
+            "$cagir": "macFiyatHukmu",
+            "args": [
+              {
+                "price": 100000,
+                "at": 0
+              },
+              5000,
+              5000
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "sinir"
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "durum": "CANLI",
+              "price": 100000
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "ad": "bayat",
+          "ifade": {
+            "$cagir": "macFiyatHukmu",
+            "args": [
+              {
+                "price": 100000,
+                "at": 0
+              },
+              5001,
+              5000
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "bayat"
+              },
+              "yol": [
+                "durum"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "MARKET_OFFLINE"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "ad": "gelecek",
+          "ifade": {
+            "$cagir": "macFiyatHukmu",
+            "args": [
+              {
+                "price": 100000,
+                "at": 2000
+              },
+              1000,
+              5000
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "gelecek"
+              },
+              "yol": [
+                "durum"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "MARKET_OFFLINE"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "ad": "sifirFiyat",
+          "ifade": {
+            "$cagir": "macFiyatHukmu",
+            "args": [
+              {
+                "price": 0,
+                "at": 1000
+              },
+              1000,
+              5000
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "sifirFiyat"
+              },
+              "yol": [
+                "durum"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "MARKET_OFFLINE"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:194"
+        }
+      ]
     }
   ]
 }

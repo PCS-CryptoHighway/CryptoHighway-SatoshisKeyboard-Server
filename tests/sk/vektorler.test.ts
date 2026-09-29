@@ -33,6 +33,7 @@ import { kos, KuralFarki, yaziliIddialar, type Kayit, type Vektor, type VektorDo
 import * as lfaKural from '../../src/features/sk-arena/lfa.rules'
 import * as mfKural from '../../src/features/sk-arena/merge-fall.rules'
 import * as arenaKural from '../../src/features/sk-arena/arena.rules'
+import * as macKural from '../../src/features/sk-arena/mac.rules' // S5-f: royale-iptal-01 · offline-409-01
 import * as laserReplay from '../../src/features/sk-lfk/laser-replay.rules' // S5-a
 import * as mfReplayKural from '../../src/features/sk-merge-fall/replay.rules' // S5-b
 import { seedHash } from '../../src/features/sk-cekirdek/hash.rules'
@@ -56,7 +57,7 @@ const BEKLENEN_SAYIM: Record<string, Record<string, number>> = {
 }
 
 const KAYIT: Kayit = {
-  fn: Object.fromEntries(Object.entries({ ...lfaKural, ...mfKural, ...arenaKural, ...mfReplayKural, ...laserReplay, seedHash, visiblePath }).filter(([, f]) => typeof f === 'function')) as Kayit['fn'],
+  fn: Object.fromEntries(Object.entries({ ...lfaKural, ...mfKural, ...arenaKural, ...macKural, ...mfReplayKural, ...laserReplay, seedHash, visiblePath }).filter(([, f]) => typeof f === 'function')) as Kayit['fn'],
   sabit: { REFLEX: lfaKural.REFLEX, MF: mfKural.MF, PAL_TIER: mfKural.PAL_TIER, ARENA: arenaKural.ARENA },
 }
 

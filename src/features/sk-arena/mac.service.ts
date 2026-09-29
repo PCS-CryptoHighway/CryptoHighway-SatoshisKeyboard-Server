@@ -21,10 +21,10 @@ import { consumeUserItemByCode } from '../user/item/user.item.service';
 import type { MarketId } from '../sk-cekirdek/sk.config';
 import { sayi } from '../sk-terminal/p1x';
 import { satirdanPozisyon } from '../sk-terminal/terminal.adapter';
-import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
+import { TAZE_MS, type TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonuKapat } from '../sk-terminal/terminal.service';
 import type { Position } from '../sk-piyasa/perps.rules';
-import { MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, equityP1x, nakitP1x } from './mac.rules';
+import { MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, equityP1x, macFiyatHukmu, macIadesi, nakitP1x } from './mac.rules';
 
 type Tx = Prisma.TransactionClient;
 
@@ -67,12 +67,13 @@ export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: st
 
 /** İptal / VOID: bankrol ve batarya geri (iki tarafa aynı). */
 export async function iadeEt(tx: Tx, uid: string, matchId: string, sebep: string): Promise<void> {
+  const iade = macIadesi();
   await applyMutationTx(tx, {
     userId: uid,
     kind: 'SK_ARENA_REFUND',
     source: 'GAMEPLAY',
-    deltaP1x: MAC_BANKROLU_P1X,
-    deltaGold: MAC_BATARYASI_GOLD,
+    deltaP1x: iade.p1x,
+    deltaGold: iade.gold,
     idempotencyKey: `sk-arena-refund:${matchId}:${uid}`,
     refId: matchId,
     pool: 'MAIN',
@@ -125,8 +126,8 @@ export async function acikPozisyonlariKapat(matchId: string, price: number, now:
 }
 
 export async function canliFiyat(kaynak: TerminalFiyatKaynagi, market: string, now: number): Promise<number | null> {
-  const f = await kaynak.olc(market as MarketId, now);
-  return f?.price ?? null;
+  const h = macFiyatHukmu(await kaynak.olc(market as MarketId, now), now, TAZE_MS);
+  return h.durum === 'CANLI' ? h.price : null;
 }
 
 /** Oyuncu başka bir maçta / kuyrukta mı (bir oyuncu bir maç). */
