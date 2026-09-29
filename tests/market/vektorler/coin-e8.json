@@ -27,5 +27,22 @@
       { "filledE8": "30000000", "remainingE8": "70000000" },
       { "filledE8": "55000000", "remainingE8": "45000000" }
     ]
+  },
+  "asgariEmir": {
+    "_": "KARAR 27 (b) · kabulde miktar × CANLI fiyat ≥ 500 P1X (5 $; Binance NOTIONAL.minNotional 5 USDT); miktar Binance LOT_SIZE.stepSize'ın tam katı (2026-09-29 00:31 UTC). Canlı fiyatlar burada SABİT TEST FİYATIDIR.",
+    "esikP1x": "500",
+    "adimE8": { "BTC": "1000", "ETH": "10000", "SOL": "100000", "JUP": "10000000", "PAXG": "10000" },
+    "tutar": [
+      { "coin": "SOL", "canliUsd": "99.80", "metin": "0.05", "tutarP1x": "499", "kod": "COIN_NOTIONAL_BELOW_MINIMUM", "http": 400, "not": "4,99 $" },
+      { "coin": "SOL", "canliUsd": "100", "metin": "0.05", "tutarP1x": "500", "kod": null, "not": "5,00 $ → kabul" },
+      { "coin": "JUP", "canliUsd": "0.05", "metin": "0.1", "tutarP1x": "0.5", "kod": "COIN_NOTIONAL_BELOW_MINIMUM", "http": 400, "not": "toz: kesin değer 1 P1X altı (aşağı 0); eskiden 1 P1X'e yukarı dolardı" }
+    ],
+    "adim": [
+      { "coin": "SOL", "metin": "0.0505", "kod": "COIN_PRECISION", "http": 400, "not": "adımın üstü, katı değil" },
+      { "coin": "SOL", "metin": "0.0005", "kod": "COIN_AMOUNT_BELOW_MINIMUM", "http": 400, "not": "adımın altı" },
+      { "coin": "SOL", "metin": "0.00000001", "kod": "COIN_AMOUNT_BELOW_MINIMUM", "http": 400, "not": "1 sat" },
+      { "coin": "BTC", "metin": "0.000015", "kod": "COIN_PRECISION", "http": 400 },
+      { "coin": "JUP", "metin": "15.25", "kod": "COIN_PRECISION", "http": 400 }
+    ]
   }
 }
