@@ -80,7 +80,7 @@ import {
   type FocusLoadoutItem,
   type FocusPower,
 } from './focus.rules';
-import type { OdakTerminalKoprusu } from './lfk.odak-koprusu';
+import { odakNakdi, type OdakTerminalKoprusu } from './lfk.odak-koprusu';
 
 /** Bayrak adı (`sk.config.ts` › `MODULE_FLAG.lfa`). */
 export const SK_LFK_BAYRAGI = 'SK_LFK_ENABLED';
@@ -452,7 +452,7 @@ async function odakDto(s: SkFocusSession, now: Date): Promise<OdakSeansi> {
     startedAt: s.startedAt.toISOString(),
     endsAt: s.endsAt.toISOString(),
     remainingMs: s.status === 'OPEN' ? Math.max(0, s.endsAt.getTime() - now.getTime()) : 0,
-    bankrollP1x: Number(s.bankrollP1x),
+    bankrollP1x: await odakNakdi(s),
     stakeP1x: ODAK_BANKROL_P1X,
     battery: { gold: funBataryasi(FUN_KALDIRACI).gold },
     loadout: gor.map((x) => bul(x.id)).filter((e): e is SkLfkItem => e != null).map(esyaDto),
@@ -605,7 +605,8 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
     await tx.$queryRaw`SELECT "id" FROM "SkFocusSession" WHERE "id" = ${sessionId} FOR UPDATE`;
     const s = await tx.skFocusSession.findUniqueOrThrow({ where: { id: sessionId } });
     if (s.status !== 'OPEN') return null;
-    const bankrol = Number(s.bankrollP1x);
+    // Bitiş nakdi = giriş bankrolü − Σ teminat + Σ kapanış ödemesi (açıklar köprüde kapandı).
+    const bankrol = await odakNakdi(s, tx);
     const res = focusResult({
       seed: s.id,
       sessionId: s.id,
@@ -659,7 +660,11 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
   return 'DONE';
 }
 
-/** Fiyat ≥ 60 s yok: sonuç uydurulmaz — bankrol (iptal edilen teminat dâhil) + batarya iade, puan yok. */
+/**
+ * Fiyat ≥ 60 s yok: sonuç uydurulmaz — giriş bankrolü + batarya iade, puan yok
+ * (S5-c VOID emsali `iadeEt`: kapanmış işlemlerin kârı/zararı sayılmaz; açıklar
+ * arena worker'ın VOID süpürmesinde ödemesiz kapanır).
+ */
 async function odakIptal(sessionId: string, now: Date): Promise<'VOID' | null> {
   const s1 = await prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "SkFocusSession" WHERE "id" = ${sessionId} FOR UPDATE`;

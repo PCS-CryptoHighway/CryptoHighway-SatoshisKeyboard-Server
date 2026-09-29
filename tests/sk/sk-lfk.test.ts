@@ -25,25 +25,25 @@
  *  F1 — focus/start: 1.000 $ = 100.000 P1X MAIN'den + batarya 1 gold TEK
  *       transaction (`SK_FOCUS_STAKE`); FOCUS_OPEN · clientKey tekrarı ·
  *       MARKET_OFFLINE · NO_BATTERY · NO_FUNDS (gold düşmez) · 400'ler.
- *  F2 — İKİ HESAP odak seansı: A (Lock-on + iki kazanç) ve B (bir kayıp)
- *       worker'la `endsAt`te biter; puan/not/gold `focusResult` birebir;
- *       bankrol MAIN'e döner (`SK_FOCUS_PAYOUT`); `sk:lfk ended` kareleri
- *       yalnız kendi sahibine; kurulda iki gerçek satır.
- *  F3 — equity < 1 $ → `endsAt`ten önce biter.
+ *  F2 — İKİ HESAP odak seansı, GERÇEK emirler (`POST /sk/terminal/positions`
+ *       + `matchId`, S5-c maç dalı): A (Lock-on + iki kazanç; ikincisi açık
+ *       kalır, bitişte köprü kapatır) ve B (bir kayıp) worker'la `endsAt`te
+ *       biter; puan/not/gold satırlardan `focusResult` birebir; maç nakdi
+ *       MAIN'e (`SK_FOCUS_PAYOUT`); cüzdana pozisyon ödemesi yok; `sk:lfk
+ *       ended` kareleri yalnız kendi sahibine.
+ *  F3 — equity < 1 $ (tüm nakit teminatta, fiyat çöker) → `endsAt`ten önce biter.
  *  F4 — OFFLINE: kapanış fiyatı yoksa bitiş bekler; `endsAt + 60 s`te VOID
- *       + bankrol ve batarya iadesi, puan yok, kurulda yok.
+ *       + giriş bankrolü ve batarya iadesi, puan yok; açık satır arena
+ *       worker süpürmesinde ödemesiz kapanır.
  *  F5 — focus/:id/power: ITEM_NOT_IN_LOADOUT · POWER_NOT_FOCUS ·
  *       POWER_USED · SESSION_ENDED; GET vadesi geçmiş seansı tembel bitirir.
- *  F6 — VARSAYILAN KÖPRÜ (bugünün gerçeği): kapanmış FOCUS satırı
- *       `ActiveMission`dan okunur (gerçek terminal aç/kapat + etiket);
- *       açık FOCUS satırı varken kapatma 409 FOCUS_BRIDGE_MISSING (uydurma
- *       kapanış yok) — S5-c `matchId` köprüsü gelene dek.
+ *  F6 — VARSAYILAN KÖPRÜ = S5-c maç yolu: kapanmış FOCUS satırı
+ *       `ActiveMission`dan; equity = nakit + işaret değeri; açığı canlı tikten
+ *       terminalin tek kapanış yoluyla kapatır; fiyat yoksa false.
  *  W1 — worker `run-worker.ts`e kurulu; rota kaydı tek satır.
  *
- * ⚠ STUB: odak pozisyonlarının açılışı/kapanışı S5-c'nin `sk-terminal`
- *   `matchId` köprüsüdür (bu tabanda yok). F2–F5 köprüyü enjekte eder:
- *   bir işlem = bankrolün S5-c'nin yazacağı gibi güncellenmesi + kapanış
- *   defterine bir satır (DURUM › "stub"). F6 bugünkü gerçek köprüyü ölçer.
+ * ⚠ KÖPRÜ GERÇEK (S5-f birleşimi, 2026-09-29): stub kalktı; köprünün fiyat
+ *   kaynağı test saatine sabitlenir (`sabitKaynak`), emirler HTTP'den.
  * ⚠ CANLI ANAHTARA YAZILMAZ: fiyat okuyucu `jest.mock` ile süreç başına bir
  *   TEST anahtarına yönlendirilir.
  */
@@ -64,11 +64,12 @@ import { SK_YAYIN_KANALI } from '../../src/features/sk/sk.yayin';
 import { REFLEX, hitPoints } from '../../src/features/sk-arena/lfa.rules';
 import { laserCleanLedger, laserTargetSeed, replayLaser, type LaserLoadoutItem } from '../../src/features/sk-lfk/laser-replay.rules';
 import { focusResult, type FocusTrade } from '../../src/features/sk-lfk/focus.rules';
-import { varsayilanKopru, type OdakTerminalKoprusu } from '../../src/features/sk-lfk/lfk.odak-koprusu';
+import { varsayilanKopru } from '../../src/features/sk-lfk/lfk.odak-koprusu';
 import { laserBitir, odakBitir, odakDurumu } from '../../src/features/sk-lfk/lfk.service';
 import { pozisyonAc, pozisyonuKapat } from '../../src/features/sk-terminal/terminal.service';
 import type { TerminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { tikle } from '../../src/workers/sk-lfk.worker';
+import { tikle as arenaTikle, yeniBellek as arenaBellek } from '../../src/workers/sk-arena.worker';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -165,29 +166,25 @@ const kareler: { type: string; payload: { tur: string; matchId?: string; kind?: 
 let abone: ReturnType<typeof redisClient.duplicate> | null = null;
 const yayinBekle = async (ms = 150) => new Promise((r) => setTimeout(r, ms));
 
-/** Odak köprüsü STUB'ı — S5-c'nin `matchId` köprüsünün yazacağını taklit eder. */
-function stubKopru() {
-  const defter = new Map<string, FocusTrade[]>();
-  const equity = new Map<string, number>();
-  let fiyatVar = true;
-  const kopru: OdakTerminalKoprusu = {
-    kapanmislar: async (id) => [...(defter.get(id) ?? [])],
-    equityP1x: async (s) => (fiyatVar ? equity.get(s.id) ?? Number(s.bankrollP1x) : null),
-    acikKapat: async () => fiyatVar,
-    acikIptal: async () => undefined,
-  };
-  return {
-    kopru,
-    /** Bir kapanmış işlem: bankrol (S5-c'nin yazacağı) + defter satırı. */
-    async islem(s: { sessionId: string }, pnlUsd: number, closedAt: number) {
-      const l = defter.get(s.sessionId) ?? [];
-      l.push({ closedAt, pnlNetUsd: pnlUsd });
-      defter.set(s.sessionId, l);
-      await prisma.skFocusSession.update({ where: { id: s.sessionId }, data: { bankrollP1x: { increment: Math.round(pnlUsd * P1X_PER_DOLAR) } } });
-    },
-    equityYaz: (id: string, v: number) => equity.set(id, v),
-    fiyat: (v: boolean) => { fiyatVar = v; },
-  };
+/** Köprünün fiyat kaynağı (worker/servis zamanı test saatidir): sabit fiyat ya da OFFLINE. */
+const sabitKaynak = (price: number | null): TerminalFiyatKaynagi => ({
+  olc: async (_m, t) => (price == null ? null : { price, at: t }),
+  son: async () => (price == null ? null : { price, at: Date.now() }),
+});
+
+/** GERÇEK emir: `POST /sk/terminal/positions` + `matchId` (S5-c maç dalı; teminat maç nakdinden). */
+let emirNo = 0;
+const odakEmri = (uid: string, sessionId: string, govde: object) =>
+  post('/sk/terminal/positions', uid, { mode: 'fun', clientKey: `sk-lfk-odak-${process.pid}-${++emirNo}`, matchId: sessionId, ...govde });
+const odakKapat = (uid: string, id: string) =>
+  post(`/sk/terminal/positions/${id}/close`, uid, { clientKey: `sk-lfk-kapa-${process.pid}-${++emirNo}` });
+
+/** Seansın defteri doğrudan satırlardan (köprüden bağımsız ölçüm): kapanış sırasıyla net $ ve maç nakdi. */
+async function odakDefteri(sessionId: string, bankrolP1x = 100_000) {
+  const rows = await prisma.activeMission.findMany({ where: { matchId: sessionId }, orderBy: { closedAt: 'asc' } });
+  const trades: FocusTrade[] = rows.filter((r) => r.status === 'CLOSED').map((r) => ({ closedAt: r.closedAt!.getTime(), pnlNetUsd: (Number(r.payoutP1x) - Number(r.baseEnergy)) / P1X_PER_DOLAR }));
+  const nakit = rows.reduce((n, r) => n - Number(r.baseEnergy) + (r.status === 'CLOSED' ? Number(r.payoutP1x) : 0), bankrolP1x);
+  return { rows, trades, nakit };
 }
 
 beforeAll(async () => {
@@ -311,7 +308,7 @@ describe('L · LASER + eşyalar (HTTP)', () => {
 
     const k2 = (await post('/sk/lfk/laser/start', B)).body.data;
     await kosuyuGeriAl(k2.runId, 11 * 60_000);
-    const t = await tikle(stubKopru().kopru, new Date());
+    const t = await tikle(varsayilanKopru(sabitKaynak(100_000)), new Date());
     expect(t.laser).toBe(1);
     expect((await prisma.skLfkRun.findUniqueOrThrow({ where: { id: k2.runId } })).status).toBe('VOID');
 
@@ -384,8 +381,8 @@ describe('F · LSA odak seansı', () => {
     expect(await prisma.skFocusSession.count({ where: { userId: C } })).toBe(0);
   });
 
-  it('F2 · iki hesap: A (Lock-on + iki kazanç) ve B (kayıp) worker ile biter; puan focusResult birebir; bankrol MAIN\'e', async () => {
-    const st = stubKopru();
+  it('F2 · iki hesap, GERÇEK terminal emirleri (matchId): A (Lock-on + iki kazanç, biri köprüde kapanır) ve B (kayıp) worker ile biter; puan focusResult birebir; nakit MAIN\'e', async () => {
+    await bayrak(TERMINAL, true);
     await tikYaz('BTC', 100_000);
     const scope = await esyaYarat(A, 'scope', { rarity: 'epic', affixId: 'gold', affixRoll: 1 });
     await post(`/sk/lfk/items/${scope.id}/equip`, A);
@@ -406,84 +403,132 @@ describe('F · LSA odak seansı', () => {
     const ikinci = await post('/sk/lfk/focus/start', A, { durationS: 180, market: 'BTC' });
     expect([ikinci.status, ikinci.body.code]).toEqual([409, 'FOCUS_OPEN']);
     expect(await p1x(A)).toBe(pA0 - 100_000);
-
     const b = (await post('/sk/lfk/focus/start', B, { durationS: 60, market: 'BTC' })).body.data;
-    // A: Lock-on, sonra iki kazanç; B: bir kayıp
+
+    // Maç dalının kapıları: yanlış piyasa · başkasının seansı
+    await tikYaz('ETH', 3_000);
+    expect((await odakEmri(A, a.sessionId, { marketId: 'ETH', side: 'long', margin: 10 })).body.code).toBe('MATCH_MARKET');
+    expect((await odakEmri(B, a.sessionId, { marketId: 'BTC', side: 'long', margin: 10 })).body.code).toBe('MATCH_NOT_FOUND');
+
+    // A: Lock-on, sonra long 200 $ → 101.000'de kapat (kazanç, Lock-on penceresinde)
     const guc = await post(`/sk/lfk/focus/${a.sessionId}/power`, A, { itemId: scope.id });
     expect([guc.status, guc.body.data.powers.length]).toEqual([200, 1]);
     const lockAt = guc.body.data.powers[0].at;
-    await st.islem(a, 50, lockAt + 5_000);
-    await st.islem(a, 30, lockAt + 40_000); // lock-on (30 s) bitmiş
-    await st.islem(b, -100, t0 + 10_000);
+    const a1 = await odakEmri(A, a.sessionId, { marketId: 'BTC', side: 'long', margin: 200 });
+    expect(a1.status).toBe(201);
+    expect(await p1x(A)).toBe(pA0 - 100_000); // teminat cüzdandan DEĞİL
+    const nakitAcik = (await get(`/sk/lfk/focus/${a.sessionId}`, A)).body.data.bankrollP1x;
+    expect(nakitAcik).toBe(100_000 - 20_000); // DTO: nakit (açığın teminatı hariç)
+    const ikinciAcik = await odakEmri(A, a.sessionId, { marketId: 'BTC', side: 'short', margin: 10 });
+    expect([ikinciAcik.status, ikinciAcik.body.code]).toEqual([409, 'POSITION_OPEN']); // maç başına tek açık
+    await tikYaz('BTC', 101_000);
+    expect((await odakKapat(A, a1.body.id)).status).toBe(200);
+    // A: ikinci long 300 $ açık kalır → bitişte köprü 102.000'den kapatır (Lock-on bitmiş)
+    const a2 = await odakEmri(A, a.sessionId, { marketId: 'BTC', side: 'long', margin: 300 });
+    expect(a2.status).toBe(201);
+    // B: short 500 $ → 101.000'de kapat (kayıp)
+    await tikYaz('BTC', 100_000);
+    const b1 = await odakEmri(B, b.sessionId, { marketId: 'BTC', side: 'short', margin: 500 });
+    expect(b1.status).toBe(201);
+    await tikYaz('BTC', 101_000);
+    expect((await odakKapat(B, b1.body.id)).status).toBe(200);
+    // Terminal listesi ve defteri maç satırlarını göstermez; cüzdan hiç oynamadı
+    expect((await get('/sk/terminal/positions', A)).body.open).toEqual([]);
+    expect(await prisma.economyMutation.count({ where: { kind: 'SK_POSITION_CLOSE', userId: { in: [A, B] } } })).toBe(0);
 
+    const kopru = varsayilanKopru(sabitKaynak(102_000));
     // vade gelmeden worker dokunmaz
-    expect((await tikle(st.kopru, new Date(t0 + 30_000))).odak).toBe(0);
+    expect((await tikle(kopru, new Date(t0 + 30_000))).odak).toBe(0);
     kareler.length = 0;
-    const bit = await tikle(st.kopru, new Date(t0 + 61_000));
+    const bit = await tikle(kopru, new Date(t0 + 61_000));
     expect(bit.odak).toBe(2);
     await yayinBekle();
 
+    const dA = await odakDefteri(a.sessionId);
+    const dB = await odakDefteri(b.sessionId);
+    expect([dA.rows.map((r) => r.status), dB.rows.map((r) => r.status)]).toEqual([['CLOSED', 'CLOSED'], ['CLOSED']]); // A'nın ikincisini köprü kapattı
+    expect(dA.rows[1]!.closedAt!.getTime()).toBe(t0 + 61_000);
+    expect(Number(dA.rows[1]!.closePrice)).toBe(102_000);
+    expect([dA.trades.every((t) => t.pnlNetUsd > 0), dB.trades[0]!.pnlNetUsd < 0]).toEqual([true, true]);
     const sA = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: a.sessionId } });
     const sB = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: b.sessionId } });
-    const eA = focusResult({
-      seed: sA.id,
-      sessionId: sA.id,
-      equityEndUsd: 1_080,
-      trades: [{ closedAt: lockAt + 5_000, pnlNetUsd: 50 }, { closedAt: lockAt + 40_000, pnlNetUsd: 30 }],
-      powers: [{ itemId: scope.id, at: lockAt }],
-      loadout: sA.loadoutJson as never,
-    });
-    const eB = focusResult({ seed: sB.id, sessionId: sB.id, equityEndUsd: 900, trades: [{ closedAt: t0 + 10_000, pnlNetUsd: -100 }], loadout: [] });
-    expect([eA.steps[0]!.lockOn, eA.steps[1]!.lockOn, eA.maxCombo, eA.wins]).toEqual([true, false, 3, 2]); // lock-on +2, sonra +1
-    expect([sA.status, sA.points, sA.grade, Number(sA.equityEndP1x), Number(sA.pnlPct)]).toEqual(['DONE', eA.points, eA.grade, 108_000, 8]);
-    expect([sB.status, sB.points, sB.grade, Number(sB.equityEndP1x), Number(sB.pnlPct)]).toEqual(['DONE', eB.points, eB.grade, 90_000, -10]);
+    const eA = focusResult({ seed: sA.id, sessionId: sA.id, equityEndUsd: dA.nakit / P1X_PER_DOLAR, trades: dA.trades, powers: [{ itemId: scope.id, at: lockAt }], loadout: sA.loadoutJson as never });
+    const eB = focusResult({ seed: sB.id, sessionId: sB.id, equityEndUsd: dB.nakit / P1X_PER_DOLAR, trades: dB.trades, loadout: [] });
+    expect([eA.steps[0]!.lockOn, eA.steps[1]!.lockOn, eA.wins]).toEqual([true, false, 2]); // lock-on penceresi gerçek kapanış saatlerinden
+    expect([sA.status, sA.points, sA.grade, Number(sA.equityEndP1x)]).toEqual(['DONE', eA.points, eA.grade, dA.nakit]);
+    expect([sB.status, sB.points, sB.grade, Number(sB.equityEndP1x)]).toEqual(['DONE', eB.points, eB.grade, dB.nakit]);
+    expect(Number(sA.pnlPct)).toBeCloseTo(eA.pnlPct, 5);
+    expect([dA.nakit > 100_000, dB.nakit < 100_000]).toEqual([true, true]);
     expect(sA.gold).toBe(Math.round(eA.gold));
     expect(sB.gold).toBe(Math.round(eB.gold));
-    expect([await p1x(A), await gold(A)]).toEqual([pA0 - 100_000 + 108_000, gA0 - 1 + sA.gold! + 0]);
-    expect([await p1x(B), await gold(B)]).toEqual([pB0 - 100_000 + 90_000, gB0 - 1 + sB.gold!]);
+    expect([await p1x(A), await gold(A)]).toEqual([pA0 - 100_000 + dA.nakit, gA0 - 1 + sA.gold!]);
+    expect([await p1x(B), await gold(B)]).toEqual([pB0 - 100_000 + dB.nakit, gB0 - 1 + sB.gold!]);
     const odeme = await prisma.economyMutation.findMany({ where: { kind: 'SK_FOCUS_PAYOUT', userId: { in: [A, B] } }, orderBy: { userId: 'asc' } });
-    expect(odeme.map((m) => [m.userId, Number(m.deltaP1x), m.deltaGold])).toEqual([[A, 108_000, sA.gold], [B, 90_000, sB.gold]]);
+    expect(odeme.map((m) => [m.userId, Number(m.deltaP1x), m.deltaGold])).toEqual([[A, dA.nakit, sA.gold], [B, dB.nakit, sB.gold]]);
+    // köprünün defteri = satırlar
+    const kd = await kopru.kapanmislar(a.sessionId);
+    expect(kd.map((t) => t.closedAt)).toEqual(dA.trades.map((t) => t.closedAt));
+    kd.forEach((t, i) => expect(t.pnlNetUsd).toBeCloseTo(dA.trades[i]!.pnlNetUsd, 9));
     // WS: her kare yalnız sahibine + seans odasına
     const lfkKareleri = kareler.filter((k) => k.payload.tur === 'sk:lfk');
     expect(lfkKareleri.map((k) => [k.payload.matchId, k.payload.kind, k.yon?.to, k.yon?.room]).sort()).toEqual(
       [[a.sessionId, 'ended', [A], `sk:match:${a.sessionId}`], [b.sessionId, 'ended', [B], `sk:match:${b.sessionId}`]].sort(),
     );
-    // ikinci tik ödemez
-    expect((await tikle(st.kopru, new Date(t0 + 62_000))).odak).toBe(0);
+    // ikinci tik ödemez; bitmiş seansa emir 409
+    expect((await tikle(kopru, new Date(t0 + 62_000))).odak).toBe(0);
     expect(await prisma.economyMutation.count({ where: { kind: 'SK_FOCUS_PAYOUT', userId: { in: [A, B] } } })).toBe(2);
+    expect((await odakEmri(A, a.sessionId, { marketId: 'BTC', side: 'long', margin: 10 })).body.code).toBe('MATCH_OVER');
     // GET sonucu taşır
     const g = await get(`/sk/lfk/focus/${a.sessionId}`, A);
     expect([g.body.data.status, g.body.data.result.points, g.body.data.result.trades, g.body.data.result.wins, g.body.data.remainingMs]).toEqual(['DONE', eA.points, 2, 2, 0]);
     expect((await get(`/sk/lfk/focus/${a.sessionId}`, B)).status).toBe(404);
+    await bayrak(TERMINAL, false);
   });
 
-  it('F3 · equity < 1 $ → endsAt\'ten önce biter', async () => {
-    const st = stubKopru();
+  it('F3 · equity < 1 $ (gerçek pozisyon, tüm nakit teminatta, fiyat çöker; Fun 1×) → endsAt\'ten önce biter', async () => {
+    await bayrak(TERMINAL, true);
     await tikYaz('BTC', 100_000);
     const s = (await post('/sk/lfk/focus/start', B, { durationS: 300, market: 'BTC' })).body.data;
-    await st.islem(s, -999.5, Date.now());
-    st.equityYaz(s.sessionId, 50);
-    expect((await tikle(st.kopru, new Date(Date.now() + 1_000))).odak).toBe(1);
+    expect((await odakEmri(B, s.sessionId, { marketId: 'BTC', side: 'long', margin: 1_000 })).status).toBe(201);
+    const kopru = varsayilanKopru(sabitKaynak(50));
+    const sat = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: s.sessionId } });
+    const eq = await kopru.equityP1x(sat, new Date());
+    expect(eq).not.toBeNull();
+    expect(eq!).toBeLessThan(100);
+    expect(await varsayilanKopru(sabitKaynak(null)).equityP1x(sat, new Date())).toBeNull(); // açık var + fiyat yok → uydurulmaz
+    expect((await tikle(kopru, new Date(Date.now() + 1_000))).odak).toBe(1);
     const satir = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: s.sessionId } });
-    expect([satir.status, Number(satir.equityEndP1x)]).toEqual(['DONE', 50]);
+    const d = await odakDefteri(s.sessionId);
+    expect([satir.status, Number(satir.equityEndP1x), d.rows.map((r) => r.status)]).toEqual(['DONE', d.nakit, ['CLOSED']]);
+    expect(d.nakit).toBeLessThan(100);
     expect(satir.endsAt.getTime()).toBeGreaterThan(Date.now());
+    await bayrak(TERMINAL, false);
   });
 
-  it('F4 · OFFLINE: kapanış fiyatı yoksa bekler; endsAt + 60 s\'de VOID + bankrol ve batarya iadesi', async () => {
-    const st = stubKopru();
+  it('F4 · OFFLINE: kapanış fiyatı yoksa bekler; endsAt + 60 s\'de VOID + giriş bankrolü ve batarya iadesi; açık pozisyon arena süpürmesinde ödemesiz kapanır', async () => {
+    await bayrak(TERMINAL, true);
     await tikYaz('ETH', 3_000);
     const [p0, g0] = [await p1x(A), await gold(A)];
     const s = (await post('/sk/lfk/focus/start', A, { durationS: 60, market: 'ETH' })).body.data;
-    await st.islem(s, 20, Date.now());
-    st.fiyat(false);
+    const e1 = await odakEmri(A, s.sessionId, { marketId: 'ETH', side: 'long', margin: 250 });
+    expect(e1.status).toBe(201);
+    const kopru = varsayilanKopru(sabitKaynak(null));
     const endsAt = new Date(s.endsAt).getTime();
-    expect(await odakBitir(s.sessionId, st.kopru, new Date(endsAt + 30_000))).toBeNull();
+    expect(await odakBitir(s.sessionId, kopru, new Date(endsAt + 30_000))).toBeNull();
     expect((await prisma.skFocusSession.findUniqueOrThrow({ where: { id: s.sessionId } })).status).toBe('OPEN');
-    expect(await odakBitir(s.sessionId, st.kopru, new Date(endsAt + 60_000))).toBe('VOID');
+    expect(await odakBitir(s.sessionId, kopru, new Date(endsAt + 60_000))).toBe('VOID');
     const satir = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: s.sessionId } });
     expect([satir.status, satir.voidReason, satir.points, satir.gold]).toEqual(['VOID', 'MARKET_OFFLINE', null, 0]);
-    expect([await p1x(A), await gold(A)]).toEqual([p0 + 2_000, g0]); // bankrol (100.000 + 2.000) ve batarya geri
+    expect([await p1x(A), await gold(A)]).toEqual([p0, g0]); // giriş bankrolü (100.000) ve batarya geri; sonuç uydurulmadı
     expect(await prisma.economyMutation.findUniqueOrThrow({ where: { idempotencyKey: `sk-focus-payout:${s.sessionId}` } })).toMatchObject({ deltaGold: 1 });
+    // açık satır VOID'de kalır; ilk canlı tikte arena worker süpürür — ödeme yok
+    const id = (await odakDefteri(s.sessionId)).rows[0]!.id;
+    expect((await prisma.activeMission.findUniqueOrThrow({ where: { id } })).status).toBe('OPEN');
+    const ozet = await arenaTikle(sabitKaynak(3_100), new Date(), arenaBellek(Date.now()));
+    expect(ozet.supurulen).toBe(1);
+    expect((await prisma.activeMission.findUniqueOrThrow({ where: { id } })).status).toBe('CLOSED');
+    expect([await p1x(A), await prisma.economyMutation.count({ where: { refId: id } })]).toEqual([p0, 0]);
+    await bayrak(TERMINAL, false);
   });
 
   it('F5 · power uçları ve tembel bitiş', async () => {
@@ -501,23 +546,26 @@ describe('F · LSA odak seansı', () => {
     // tembel bitiş: vadesi geçmiş seansı GET bitirir (işlemsiz: 0 puan, bankrol aynen döner)
     await prisma.skFocusSession.update({ where: { id: s.sessionId }, data: { endsAt: new Date(Date.now() - 1_000) } });
     expect((await post(`/sk/lfk/focus/${s.sessionId}/power`, D, { itemId: lens.id })).body.code).toBe('SESSION_ENDED');
-    const d = await odakDurumu(D, s.sessionId, stubKopru().kopru);
+    const d = await odakDurumu(D, s.sessionId, varsayilanKopru(sabitKaynak(100_000)));
     expect([d.status, d.result?.points, d.result?.trades, d.result?.gold, d.result?.equityEndP1x]).toEqual(['DONE', 0, 0, 0, 100_000]);
   });
 
-  it('F6 · varsayılan köprü: kapanmış FOCUS satırı ActiveMission\'dan; açık FOCUS satırı varken 409 FOCUS_BRIDGE_MISSING', async () => {
+  it('F6 · varsayılan köprü = S5-c maç yolu: kapanmış FOCUS satırı ActiveMission\'dan; açık satırı canlı tikten terminalin tek kapanış yoluyla kapatır; fiyat yoksa false', async () => {
     await bayrak(TERMINAL, true);
     const at = Date.now();
     await tikYaz('SOL', 150, at);
     const kaynak: TerminalFiyatKaynagi = { olc: async () => ({ price: 150, at }), son: async () => ({ price: 150, at }) };
     const kopru = varsayilanKopru(kaynak);
     const s = (await post('/sk/lfk/focus/start', D, { durationS: 60, market: 'SOL' })).body.data;
-    // gerçek terminal pozisyonu (MAIN'den; S5-c'de bankrolden) → FOCUS etiketi
-    const ac = await pozisyonAc(D, { marketId: 'SOL', side: 'long', margin: 100, mode: 'fun', clientKey: 'sk-lfk-f6-0000001' } as never, kaynak, new Date(at));
-    await prisma.activeMission.update({ where: { id: ac.dto.id }, data: { matchContext: 'FOCUS', matchId: s.sessionId } });
+    const pD = await p1x(D);
+    const ac = await pozisyonAc(D, { marketId: 'SOL', side: 'long', margin: 100, mode: 'fun', clientKey: 'sk-lfk-f6-0000001', matchId: s.sessionId } as never, kaynak, new Date(at));
+    const satir0 = await prisma.activeMission.findUniqueOrThrow({ where: { id: ac.dto.id } });
+    expect([satir0.matchContext, satir0.matchId, await p1x(D)]).toEqual(['FOCUS', s.sessionId, pD]); // teminat maç nakdinden
     const sat = (await prisma.skFocusSession.findUniqueOrThrow({ where: { id: s.sessionId } })) as SkFocusSession;
-    expect(await kopru.equityP1x(sat, new Date(at))).toBeLessThan(100_000 + 100 * P1X_PER_DOLAR); // bankrol + işaret değeri (açılış maliyeti düşülü)
-    await expect(kopru.acikKapat(sat, new Date(at))).rejects.toMatchObject({ code: 'FOCUS_BRIDGE_MISSING' });
+    const eq = await kopru.equityP1x(sat, new Date(at));
+    expect(eq!).toBeLessThan(100_000); // nakit 90.000 + işaret değeri (açılış maliyeti düşülü)
+    expect(eq!).toBeGreaterThan(90_000);
+    expect(await varsayilanKopru(sabitKaynak(null)).acikKapat(sat, new Date(at))).toBe(false); // fiyat yok → açık kalır
     const kapanan = await pozisyonuKapat(ac.dto.id, 160, new Date(at + 5_000), 'manual');
     expect(kapanan?.status).toBe('CLOSED');
     const defter = await kopru.kapanmislar(s.sessionId);
@@ -525,7 +573,12 @@ describe('F · LSA odak seansı', () => {
     expect(defter[0]!.closedAt).toBe(at + 5_000);
     expect(defter[0]!.pnlNetUsd).toBeCloseTo(Number(kapanan!.payoutP1x) / 100 - 100, 6);
     expect(defter[0]!.pnlNetUsd).toBeGreaterThan(0); // 150 → 160 long
-    expect(await kopru.acikKapat(sat, new Date(at))).toBe(true);
+    expect(await kopru.equityP1x(sat, new Date(at))).toBe((await odakDefteri(s.sessionId)).nakit); // açık yok → equity = nakit
+    // köprü kapatır: ikinci açık canlı tikten
+    const ac2 = await pozisyonAc(D, { marketId: 'SOL', side: 'short', margin: 50, mode: 'fun', clientKey: 'sk-lfk-f6-0000002', matchId: s.sessionId } as never, kaynak, new Date(at + 6_000));
+    expect(await kopru.acikKapat(sat, new Date(at + 7_000))).toBe(true);
+    expect((await prisma.activeMission.findUniqueOrThrow({ where: { id: ac2.dto.id } })).status).toBe('CLOSED');
+    expect(await prisma.economyMutation.count({ where: { refId: { in: [ac.dto.id, ac2.dto.id] } } })).toBe(0); // cüzdana ödeme yok
     await bayrak(TERMINAL, false);
   });
 });

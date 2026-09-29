@@ -1,33 +1,36 @@
 /**
- * Odak seansı ↔ `sk-terminal` köprüsü (M4 · S5-a, 2026-09-29)
+ * Odak seansı ↔ `sk-terminal` köprüsü (M4 · S5-a, 2026-09-29; S5-f birleşimi)
  * ══════════════════════════════════════════════════════════════════════════
  *
  * LSA pozisyonları AYRI bir emir motorunda açılmaz: `sk-terminal`
  * `POST /sk/terminal/positions` + `matchId` (not §4.1 "emirler"), satır
  * `ActiveMission(matchContext=FOCUS, matchId=<SkFocusSession.id>)`, teminat
- * maç bankrolundan (`SkFocusSession.bankrollP1x`) düşer, kapanış oraya yazar
- * (not §3.1). O köprü **S5-c**'nin tek dokunuşudur (`positions` `matchId`
- * dalı); bu tabanda YOK. Odak bitişi terminalden yalnız şu dördünü ister:
+ * maç nakdinden düşer, kapanış ödemesi maç nakdine yazılır (not §3.1;
+ * S5-c `sk-arena/mac.baglam.ts` FOCUS'u da tanır). Nakit S5-c'nin TEK
+ * formülüdür: `bankrol − Σ teminat + Σ ödeme` (`mac.rules.nakitP1x`);
+ * `SkFocusSession.bankrollP1x` giriş bankrolü olarak SABİT kalır.
+ * Odak bitişi terminalden yalnız şu dördünü ister (nakdi servis doğrudan
+ * `macNakdi`den okur):
  *
  *   kapanmislar(id)          — kapanmış FOCUS pozisyonları, kapanış sırasıyla
- *   equityP1x(s, now)        — bankrol + açık pozisyonların işaret değeri (fiyat yoksa null)
- *   acikKapat(s, now)        — açık FOCUS pozisyonlarını canlı tikten kapatır (fiyat yoksa false)
- *   acikIptal(s, now)        — fiyat ≥ 60 s yoksa: açıkları giriş değerinden iptal (VOID yolu)
+ *   equityP1x(s, now)        — nakit + açık pozisyonların işaret değeri (fiyat yoksa null)
+ *   acikKapat(s, now)        — açık FOCUS pozisyonlarını canlı tikten terminalin
+ *                              TEK kapanış yoluyla kapatır (fiyat yoksa false)
+ *   acikIptal(s, now)        — fiyat ≥ 60 s yoksa (VOID yolu): satırlara dokunmaz;
+ *                              açıklar ilk canlı tikte arena worker süpürmesiyle
+ *                              kapanır, ödeme yok (S5-c VOID emsali)
  *
- * `varsayilanKopru` bugünün GERÇEĞİdir: satırları okur; açık FOCUS satırı
- * varken kapatmayı İSTEMEZ (köprü yokken böyle satır doğamaz — doğarsa
- * uydurma kapanış yerine 409 `FOCUS_BRIDGE_MISSING`, seans açık kalır).
- * S5-c birleşince `acikKapat`/`acikIptal` onun `matchId` kapanışına bağlanır
- * (DURUM › devir). Testler köprüyü enjekte eder (stub; DURUM'da yazılı).
+ * Testler aynı arayüzü enjekte edebilir; üretim `varsayilanKopru`dur.
  */
-import { SkFocusSession } from '@prisma/client';
+import type { Prisma, SkFocusSession } from '@prisma/client';
 
 import prisma from '../../core/config/db';
-import { HttpError } from '../../core/types/error';
-import { markPosition } from '../sk-piyasa/perps.rules';
+import { macNakdi } from '../sk-arena/mac.baglam';
+import { equityP1x as macEquityP1x } from '../sk-arena/mac.rules';
+import { acikPozisyonlariKapat } from '../sk-arena/mac.service';
+import type { MarketId } from '../sk-cekirdek/sk.config';
 import { satirdanKapanis, satirdanPozisyon, type KapanmisSatir, type TerminalSatiri } from '../sk-terminal/terminal.adapter';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
-import { usdToP1x } from '../sk-terminal/p1x';
 import type { FocusTrade } from './focus.rules';
 
 export interface OdakTerminalKoprusu {
@@ -37,11 +40,12 @@ export interface OdakTerminalKoprusu {
   acikIptal(s: SkFocusSession, now: Date): Promise<void>;
 }
 
+/** Seansın maç nakdi (P1X): S5-c'nin tek formülü; `tx` verilirse o kilidin altında okunur. */
+export const odakNakdi = (s: Pick<SkFocusSession, 'id' | 'userId' | 'bankrollP1x'>, tx?: Prisma.TransactionClient): Promise<number> =>
+  macNakdi(tx ?? (prisma as unknown as Prisma.TransactionClient), s.userId, s.id, Number(s.bankrollP1x));
+
 const acikSatirlar = (sessionId: string) =>
   prisma.activeMission.findMany({ where: { matchContext: 'FOCUS', matchId: sessionId, status: 'OPEN' } });
-
-const kopruYok = (sessionId: string) =>
-  new HttpError(409, 'Focus positions cannot be closed before the sk-terminal matchId bridge lands', { sessionId }, 'FOCUS_BRIDGE_MISSING');
 
 export function varsayilanKopru(kaynak: TerminalFiyatKaynagi): OdakTerminalKoprusu {
   return {
@@ -56,21 +60,19 @@ export function varsayilanKopru(kaynak: TerminalFiyatKaynagi): OdakTerminalKopru
       });
     },
     async equityP1x(s, now) {
-      let toplam = Number(s.bankrollP1x);
-      for (const r of await acikSatirlar(s.id)) {
-        const p = satirdanPozisyon(r as unknown as TerminalSatiri);
-        const f = await kaynak.olc(p.marketId, now.getTime());
-        if (!f) return null;
-        toplam += usdToP1x(Math.max(0, markPosition(p, f.price, now.getTime()).equity));
-      }
-      return toplam;
+      const aciklar = (await acikSatirlar(s.id)).map((r) => satirdanPozisyon(r as unknown as TerminalSatiri));
+      const f = aciklar.length ? await kaynak.olc(s.market as MarketId, now.getTime()) : null;
+      return macEquityP1x(await odakNakdi(s), aciklar, f?.price ?? null, now.getTime());
     },
-    async acikKapat(s) {
-      if ((await acikSatirlar(s.id)).length > 0) throw kopruYok(s.id);
-      return true;
+    async acikKapat(s, now) {
+      if ((await acikSatirlar(s.id)).length === 0) return true;
+      const f = await kaynak.olc(s.market as MarketId, now.getTime());
+      if (!f) return false;
+      await acikPozisyonlariKapat(s.id, f.price, now);
+      return (await acikSatirlar(s.id)).length === 0;
     },
-    async acikIptal(s) {
-      if ((await acikSatirlar(s.id)).length > 0) throw kopruYok(s.id);
+    async acikIptal() {
+      // VOID: sonuç uydurulmaz; açıklar arena worker'ın VOID süpürmesinde kapanır (ödemesiz).
     },
   };
 }

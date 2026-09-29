@@ -83,7 +83,7 @@ export async function tikle(kaynak: TerminalFiyatKaynagi, now: Date = arenaSimdi
   return ozet;
 }
 
-/** VOID/CANCELLED maçın açık pozisyonu: ilk canlı tikte kapanır (defter kaydı; para yolu yok). */
+/** VOID/CANCELLED maçın (düello · royale · odak seansı) açık pozisyonu: ilk canlı tikte kapanır (defter kaydı; para yolu yok). */
 async function voidPozisyonlariniSupur(kaynak: TerminalFiyatKaynagi, now: Date): Promise<number> {
   const aciklar = await prisma.activeMission.findMany({
     where: { status: 'OPEN', matchId: { not: null } },
@@ -93,11 +93,12 @@ async function voidPozisyonlariniSupur(kaynak: TerminalFiyatKaynagi, now: Date):
   let n = 0;
   for (const a of aciklar) {
     const id = a.matchId as string;
-    const [duel, royale] = await Promise.all([
+    const [duel, royale, odak] = await Promise.all([
       prisma.skDuel.findUnique({ where: { id }, select: { status: true } }),
       prisma.skRoyale.findUnique({ where: { id }, select: { status: true } }),
+      prisma.skFocusSession.findUnique({ where: { id }, select: { status: true } }), // M4 · S5-f: LSA odak seansı (VOID)
     ]);
-    const bitmis = duel ? duel.status !== 'LIVE' : royale ? royale.status === 'CANCELLED' || royale.status === 'DONE' : false;
+    const bitmis = duel ? duel.status !== 'LIVE' : royale ? royale.status === 'CANCELLED' || royale.status === 'DONE' : odak ? odak.status !== 'OPEN' : false;
     if (!bitmis) continue;
     const price = await canliFiyat(kaynak, a.symbol, now.getTime());
     if (price == null) continue;
