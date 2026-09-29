@@ -11,6 +11,7 @@ jest.mock('../../src/features/health/health.servise', () => ({
   checkRedis: jest.fn().mockResolvedValue({ ok: true, status: 'ok' }),
   checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
+  checkSkArenaWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }), // M4 · S5-c
   // 2026-08-19 — ALTINCI probe: posta yolu. Bu satır eksik kalınca
   // controller `undefined()` çağırıp 500 veriyor ve süit `storefront`
   // okunamıyor diye çöküyor — dosyanın kendi başlığındaki uyarının
@@ -57,6 +58,7 @@ beforeEach(() => {
   mocked.checkRedis.mockResolvedValue(REDIS_OK);
   mocked.checkActiveMissionWorker.mockResolvedValue(ALIVE);
   mocked.checkLiquidationWatcher.mockResolvedValue(ALIVE);
+  mocked.checkSkArenaWorker.mockResolvedValue(ALIVE);
   // Vitrin denetimi KOŞMUŞ ve TEMİZ — bu süitin konusu vitrin değil, core
   // probe'ları. Kurulmazsa `/health` artık haklı olarak `degraded` döner
   // (denetim hiç koşmamış demektir). Üç vitrin hâli ayrıca çivili:

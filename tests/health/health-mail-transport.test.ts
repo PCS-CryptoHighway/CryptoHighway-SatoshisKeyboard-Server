@@ -32,6 +32,7 @@ jest.mock('../../src/features/health/health.servise', () => {
     checkRedis: jest.fn().mockResolvedValue({ ok: true, status: true }),
     checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
     checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
+    checkSkArenaWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }), // M4 · S5-c
     // Posta nöbeti GERÇEK gövdesiyle kalır — testin konusu tam olarak o.
     checkMailTransport: gercek.checkMailTransport,
     __setMailStatusForTest: gercek.__setMailStatusForTest,
