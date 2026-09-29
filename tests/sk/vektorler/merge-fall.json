@@ -2,7 +2,7 @@
   "surum": 1,
   "dosya": "merge-fall.json",
   "sema": "sema.json",
-  "aciklama": "SK Merge Fall kuralları. sk-prototype/tests/m8.test.ts (10) birebir + 3 yeni replay iskeleti (S5-b).",
+  "aciklama": "SK Merge Fall kuralları. sk-prototype/tests/m8.test.ts (10) birebir + 3 yeni replay vektörü (S5-b, sk-merge-fall/replay.rules.ts › mfReplay).",
   "sayim": {
     "m8": 10,
     "yeni": 3,
@@ -1312,33 +1312,640 @@
     },
     {
       "id": "merge-fall.yeni.replay-01",
-      "tur": "iskelet",
+      "tur": "saf",
       "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
       "grup": "Merge Fall replay",
       "ad": "the same seed and moves replay to the same score",
       "niyet": "Aynı tohum + aynı hamle defteri = aynı skor (sunucu replay ≡ istemci önizleme).",
       "sahip": "S5-b",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "cols",
+          "ifade": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0
+          ],
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "ad": "moves",
+          "ifade": {
+            "$dizi": {
+              "ad": "k",
+              "bas": 0,
+              "son": 20,
+              "ifade": {
+                "i": {
+                  "$d": "k"
+                },
+                "col": {
+                  "$al": {
+                    "$d": "cols"
+                  },
+                  "yol": [
+                    {
+                      "$d": "k"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "mfReplay",
+            "args": [
+              777,
+              {
+                "$d": "moves"
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "mfReplay",
+            "args": [
+              777,
+              {
+                "$d": "moves"
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "b"
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "$d": "a"
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "score"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 870
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@topla",
+              "args": [
+                {
+                  "$esle": {
+                    "dizi": {
+                      "$al": {
+                        "$d": "a"
+                      },
+                      "yol": [
+                        "events"
+                      ]
+                    },
+                    "ad": "e",
+                    "ifade": {
+                      "$al": {
+                        "$d": "e"
+                      },
+                      "yol": [
+                        "points"
+                      ]
+                    }
+                  }
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "score"
+              ]
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "merges"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 9
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "chainMax"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "tierMax"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 3
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "keycaps"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 20
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "overflow"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        }
+      ]
     },
     {
       "id": "merge-fall.yeni.replay-02",
-      "tur": "iskelet",
+      "tur": "saf",
       "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
       "grup": "Merge Fall replay",
       "ad": "a move outside the columns voids the game",
       "niyet": "Sütun dışı hamle (col < 0 ya da ≥ MF.cols): replay reddeder (✗).",
       "sahip": "S5-b",
-      "adimlar": []
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "mfReplay",
+              "args": [
+                777,
+                [
+                  {
+                    "i": 0,
+                    "col": 0
+                  },
+                  {
+                    "i": 1,
+                    "col": {
+                      "$sabit": "MF.cols"
+                    }
+                  }
+                ]
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "ok": false,
+              "reason": "MOVE_OUT_OF_COLUMNS",
+              "at": 1
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "mfReplay",
+              "args": [
+                777,
+                [
+                  {
+                    "i": 0,
+                    "col": -1
+                  }
+                ]
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "ok": false,
+              "reason": "MOVE_OUT_OF_COLUMNS",
+              "at": 0
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "mfReplay",
+              "args": [
+                777,
+                [
+                  {
+                    "i": 0,
+                    "col": 2.5
+                  }
+                ]
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "ok": false,
+              "reason": "MOVE_OUT_OF_COLUMNS",
+              "at": 0
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "mfReplay",
+                "args": [
+                  777,
+                  [
+                    {
+                      "i": 0,
+                      "col": {
+                        "$islem": "-",
+                        "a": {
+                          "$sabit": "MF.cols"
+                        },
+                        "b": 1
+                      }
+                    }
+                  ]
+                ]
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        }
+      ]
     },
     {
       "id": "merge-fall.yeni.replay-03",
-      "tur": "iskelet",
+      "tur": "saf",
       "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
       "grup": "Merge Fall replay",
       "ad": "two PAL keycaps never merge in a replay",
       "niyet": "PAL + PAL defterde birleşme olayı üretmez; birleşme iddia eden defter reddedilir.",
       "sahip": "S5-b",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "cols",
+          "ifade": [
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            0,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            0,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            1,
+            0,
+            0,
+            0,
+            0,
+            2,
+            0,
+            2,
+            1,
+            2,
+            0,
+            0,
+            1,
+            2,
+            1,
+            2,
+            0,
+            1,
+            1,
+            0,
+            1,
+            0,
+            0,
+            1,
+            1,
+            0,
+            1
+          ],
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$cagir": "mfReplay",
+            "args": [
+              12345,
+              {
+                "$dizi": {
+                  "ad": "k",
+                  "bas": 0,
+                  "son": 68,
+                  "ifade": {
+                    "i": {
+                      "$d": "k"
+                    },
+                    "col": {
+                      "$al": {
+                        "$d": "cols"
+                      },
+                      "yol": [
+                        {
+                          "$d": "k"
+                        }
+                      ]
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "pals"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "tierMax"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "PAL_TIER"
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$filtre": {
+                "dizi": {
+                  "$al": {
+                    "$d": "r"
+                  },
+                  "yol": [
+                    "events"
+                  ]
+                },
+                "ad": "e",
+                "kosul": {
+                  "$islem": ">=",
+                  "a": {
+                    "$al": {
+                      "$d": "e"
+                    },
+                    "yol": [
+                      "fromTier"
+                    ]
+                  },
+                  "b": {
+                    "$sabit": "PAL_TIER"
+                  }
+                }
+              }
+            },
+            "esle": "toHaveLength",
+            "beklenen": 0
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "cells",
+                {
+                  "$cagir": "cellIndex",
+                  "args": [
+                    0,
+                    {
+                      "$islem": "-",
+                      "a": {
+                        "$sabit": "MF.rows"
+                      },
+                      "b": 1
+                    }
+                  ]
+                },
+                "tier"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "PAL_TIER"
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "cells",
+                {
+                  "$cagir": "cellIndex",
+                  "args": [
+                    1,
+                    {
+                      "$islem": "-",
+                      "a": {
+                        "$sabit": "MF.rows"
+                      },
+                      "b": 1
+                    }
+                  ]
+                },
+                "tier"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "PAL_TIER"
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "score"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 48190
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
+        }
+      ]
     }
   ]
 }
