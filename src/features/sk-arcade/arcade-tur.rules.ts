@@ -65,14 +65,17 @@ import {
   type RoundResult,
   type Settlement,
 } from '../sk-arena/arcade.rules'
-import { DEMO, type ArcadeMarket, type ArcadeMarketId, type ArcadePool } from '../sk-cekirdek/sk.config'
 import {
-  ARCADE_PIYASA_SIRASI,
-  ARCADE_TUR_HAVUZLARI,
-  arcadePiyasasiSimMi,
-  arcadeTasarimHavuzu,
-  arcadeTasarimPiyasasi,
-} from '../market/arcade-yayini'
+  ARCADE_MARKET_ORDER,
+  ARCADE_ROUND_POOLS,
+  DEMO,
+  arcadeDesignMarket,
+  arcadeDesignPool,
+  arcadeSimMarket,
+  type ArcadeMarket,
+  type ArcadeMarketId,
+  type ArcadePool,
+} from '../sk-cekirdek/sk.config'
 import { usMarketOpen } from '../sk-piyasa/us-market.rules'
 
 export const ARCADE_PAZARI: ArcadeMarketId = 'BTC'
@@ -88,11 +91,11 @@ export type { ArcadeSide, Pools, Round, RoundResult, Settlement, ArcadePool, Arc
 
 /** Uyanış beat'inin havuzu (ve eski `BTC-60s-*` kimliklerin karşılığı). */
 export const VARSAYILAN_HAVUZ_ID = 'BTC-1m'
-export const VARSAYILAN_HAVUZ: ArcadePool = arcadeTasarimHavuzu(VARSAYILAN_HAVUZ_ID)!
+export const VARSAYILAN_HAVUZ: ArcadePool = arcadeDesignPool(VARSAYILAN_HAVUZ_ID)!
 
 /** Sembolü `SIM:` ile başlayan piyasa: gerçek akışı yok, yayına çıkmaz (D2). */
 export function pazarSimMi(market: ArcadeMarketId): boolean {
-  return arcadePiyasasiSimMi(arcadeTasarimPiyasasi(market))
+  return arcadeSimMarket(arcadeDesignMarket(market))
 }
 
 /**
@@ -100,16 +103,16 @@ export function pazarSimMi(market: ArcadeMarketId): boolean {
  * piyasa (config sırası, BTC ilk) → süre (1 dk · 5 dk · 15 dk) — seçenekler
  * adım adım (AI `…/CRM = Customer Relationship Manager/User Dashboard/02-ALTYAZI-ASR-SES.vtt` [00:02:33–00:03:03]).
  */
-export const YAYIN_HAVUZLARI: readonly ArcadePool[] = [...ARCADE_TUR_HAVUZLARI]
-  .sort((a, b) => (ARCADE_PIYASA_SIRASI.get(a.market)! - ARCADE_PIYASA_SIRASI.get(b.market)!) || a.roundMs - b.roundMs)
+export const YAYIN_HAVUZLARI: readonly ArcadePool[] = [...ARCADE_ROUND_POOLS]
+  .sort((a, b) => (ARCADE_MARKET_ORDER.get(a.market)! - ARCADE_MARKET_ORDER.get(b.market)!) || a.roundMs - b.roundMs)
 
 export function havuzBul(poolId: string): ArcadePool | null {
-  const p = arcadeTasarimHavuzu(poolId)
+  const p = arcadeDesignPool(poolId)
   return p && !pazarSimMi(p.market) ? p : null
 }
 
 export function pazarBilgisi(market: ArcadeMarketId): ArcadeMarket {
-  return arcadeTasarimPiyasasi(market)
+  return arcadeDesignMarket(market)
 }
 
 /** `<poolId>-<lockAt>` — M3 kimliği. */
@@ -162,7 +165,7 @@ export function turKimligiCoz(id: string): CozulmusTur | null {
  * its lock to its close"). Hisse olmayan piyasada her zaman true.
  */
 export function turAcilabilirMi(pool: ArcadePool, round: Round): boolean {
-  if (!arcadeTasarimPiyasasi(pool.market).stock) return true
+  if (!arcadeDesignMarket(pool.market).stock) return true
   return usMarketOpen(round.lockAt) && usMarketOpen(round.closeAt)
 }
 
