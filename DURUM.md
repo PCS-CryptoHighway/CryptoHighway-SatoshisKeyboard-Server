@@ -1,5 +1,52 @@
 # DURUM — Server
 
+## 2026-09-29 · M4 · S5-d BTC FALL v2 (dal `sk-btc-fall`, worktree `../Server-btcfall`, taban `origin/sk-m4` @ `8a516a31`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
+Kaynak: `M4-MIMARI-NOTU.md` §2.4 · §3.2 · §4.4 · §4.5 · §7 · §9 D2 · D8. Kod commit'i `1f9b45c3`; ⓘ + DURUM bu commit.
+
+**Sözleşme — iOS I5-e için (bayrak `SK_BTC_FALL_ENABLED` + şemsiye `PHOTON_ENABLED`, ikisi kapalı doğar; kapalıyken 404)**
+| Uç | Gövde |
+|---|---|
+| `POST /photon/mergefall/v2/start` | 201 `{ data: { id, seed (32 hex, sunucu), rulesVersion:"SK_2", startedAt, stock:{TOKEN_BURN, PUMP_IT, P2P_SWAP, DUST_SWEEP} } }` · kullanıcının yarım SK_2 koşusu `CANCELLED` + `voidReason "ABANDONED#-"` (ödülsüz) |
+| `POST /photon/mergefall/v2/:id/finish` | gövde `{ events }` · 200 `{ data: { id, status:"FINISHED", rulesVersion, valid, serverScore\|null, voidReason\|null, payoutP1x, powersUsed, summary:{drops, merges, powers, tierMax}, finishedAt } }` · 400 biçim bozuk (koşu ACTIVE kalır) · 403 başkasının · 404 yok · 409 `MERGEFALL_RACE` (zaten bitti) · 409 `MERGEFALL_RULES` (1.3 koşusu) |
+| Olay defteri (`v2.denetim.ts`) | `t` = başlangıçtan ms, **floor** tamsayı · `['d', i, tier, x, t]` düşürme (i sıra 0,1,2…; tier = istemcinin `dropTier(seed,i)`; x 0…1, kaydedilir) · `['m', tier, t]` iki `tier` → bir `tier+1` · `['p', güç, t]` P2P_SWAP · `['p', güç, t, tier]` TOKEN_BURN/PUMP_IT · `['p','DUST_SWEEP', t, tier, n]` (kutu boşsa tier/n yok) |
+| VOID kodları | `voidReason = <KOD>#<olay sırası>` (defter dışı `#-`): SPAWN · DROP_INDEX · CONSERVATION · TOP_TIER · TIME_ORDER · DROP_INTERVAL · DURATION · EVENT_RATE · LATE_FINISH · POWER_STOCK · POWER_COOLDOWN · POWER_TARGET |
+| Ödeme | geçerli koşu: `SK_BTC_FALL_PAYOUT` `deltaP1x = serverScore` (MAIN; 100 P1X = 1 $), anahtar **`sk-btc-fall:<id>`**, 0 puan da yazılır; `MergefallLeaderboard` kuyruğu (1.3 ile aynı tablo). VOID: ödeme yok, sıralama yok, güç düşmez, `eventsJson` + `voidReason` kalır |
+- **1.3 uçları AYNEN** (`mergefall.service/controller/schema` dokunulmadı): UNITY_13 satırı eski `/score` `/finish` ile oynar, `mergefall:<id>` + `MINIGAME_REWARD` öder (B10 ölçtü). **Yeni:** eski `/:id/score` `/:id/finish` SK_2 satırına 409 `MERGEFALL_RULES` (istemci skoru + denetimsiz ödeme yolu kapalı); bulunamayan/UNITY_13 satır eski işleyiciye aynen geçer. Tek dokunuş `mergefall.route.ts`: import + `router.use(btcFallV2Router)` (eski uçlardan önce).
+- **Güç stoğu sunucuda düşer** — ölçüldü: 1.3 Unity stoğu yalnız cihazda düşürüyordu (`UserInventorySO.ConsumePowerUp`, sunucuya çağrı yok). Eşya kodları Unity varlığından: `ITEM_TOKEN_BURN · ITEM_PUMP_IT · ITEM_P2P_SWAP · ITEM_DUST_SWEEP` (seviye 0; kullanılabilir = quantity − etkin mağaza/pazar rezervi). Düşüm koşullu (`quantity ≥ n + rezerv`); yarışta tutmazsa koşu `POWER_STOCK#-` VOID, yapılan düşümler geri alınır.
+- **Unity'den ölçülenler (salt okur):** bekleme GÜÇ BAŞINA (`PowerUpSO.lastUsedTime`); Burn/Pump/Swap tepe kademeyi seçemez (`PowerUpManager.HandleInput` `!IsMaxTier`); Sweep tahtadaki en düşük kademenin HEPSİNİ siler, tepe en düşükse hiçbir şey (`DustSweepPowerUpSO.cs`); Swap iki seçim ister.
+
+### Anahtar öneki — KARAR (KARAR 16; Reader'a sorulmadı): **A — v2 anahtarı `sk-btc-fall:<id>`**, rollup genişletilmedi
+- **Seçenekler:** (A) v2 ödemesi `sk-` önekli anahtar · (B) `mergefall:<id>` kalır, şeffaflık rollup'ı iki öneki okur.
+- **Neden A:** (1) Şeffaflığın kuralı TEK: "SK defteri = `sk-` önekli anahtar" (`SEFFAFLIK_ONEKI`, DTO `scope.keyPrefix:"sk-"` web K10 + iOS'a yayımlı sözleşme). B bu kurala bir istisna ekler, `seffaflik.service.ts`in 5 önek sorgusunu (4 ham SQL + 1 Prisma) ve yayımlı DTO'yu değiştirir, üstelik `mergefall:` önekinde 1.3'ün `MINIGAME_REWARD` satırları da var → tür süzgeci gerekir. Tek doğruluk kaynağı ilkesi — AI `/Users/Shared/Masters/ai-automation/Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/AI Agents/02-ALTYAZI-ASR-SES.vtt` [00:16:46–00:17:05]. (2) "Öneki değiştirmek 1.3 idempotency'sini böler" kaygısı ölçüldü ve karşılandı: çift ödemeyi anahtar değil **satır** keser — bitişin ilk yazısı koşullu `ACTIVE → FINISHED` (K-15), SK_2 satırı eski uçla bitirilemez (B10), eşzamanlı iki bitişten biri 409 (B5); anahtar yalnız aynı yolun tekrarını keser. Çift tık iki oturum açmaz ilkesi — AI `…/AI Automation/4. Installing The Current AI Awareness Cycle/Processing Payments/Stripe/Stripe Plan/02-ALTYAZI-ASR-SES.vtt` [00:03:18–00:03:29]. (3) Eski adres yeni yapıda kaybolmaz: 1.3 satırı 1.3 anahtarıyla ödenmeye devam eder (`mergefall:<id>` dokunulmadı) — AI `…/5. Previous AI Awareness Cycles/Previous AI Awareness Cycles/Previous AI Awareness Cycles/Legacy Systems Transfer/02-ALTYAZI-ASR-SES.vtt` [00:03:30–00:04:00]. (Üç pasaj bu oturumda diskten açıldı.)
+- **Kanıt:** B3 — ödeme satırı `sk-btc-fall:<id>`, `seffaflik(now).today.trace` `SK_BTC_FALL_PAYOUT` `rows 1 · usd = serverScore/100`.
+- **Bayatlayan yorum (S5-0'ın dosyası, dokunulmadı):** `economy.service.ts:173` "anahtar 1.3 ile AYNI `mergefall:<id>`" ve M4 notu §3.5 aynı cümle → birleşimde orkestra düzeltir (öneri metni rapordadır).
+
+### Yorum kararları (not ↔ ölçüm; gerekçe kodda)
+- **EVENT_RATE yalnız düşürmeyi sayar** (§4.4 "olay sayısı ≤ süre / 0,58 s", SUNUCU saatine karşı). Birleşme korunumla sınırlı (≤ düşen + 11), güç bekleme + stokla sınırlı; ikisini saymak dürüst hızlı oyunu VOID ederdi — hesap: 650 ms'de 20 düşürme + 5 güç ≈ 12,35 s; 25 × 580 = 14,5 s > 12,35 + 2 s. Düşürme sayımıyla dürüst oyun hiç düşmez (650 > 580).
+- **"10 dk" oyunun süresi değil, bitişin payı** (§4.5): son olaydan sonra `finish` en geç 10 dk içinde gelmeli. Oyun süresine tavan koymak Unity kuralını değiştirirdi (§9 D8 kolaylaştırma/zorlaştırma yok). Sabit `BTC_FALL_GEC_BITIS_MS`.
+- **Bekleme/aralık toleransı:** floor'lu `t` ile b − a ≥ X ⇒ ⌊b⌋ − ⌊a⌋ ≥ X; güç beklemesi toleranssız 5.000 ms, düşürme aralığı S5-0'ın `dropIntervalMs × 0,9` = 585 ms.
+- **Gövde:** global `express.json()` 100 KB → dizi biçimi (olay ≈ 20 B ≈ 5.000 olay); şema tavanı 12.000 olay (sınırı gövde koyar).
+
+### ⓘ (ev Server, prototipte yok) — `src/content/sk/info/btcfall.icerik.json` + `info-tr/btcfall.icerik.tr.json`
+- 5 sayfa `btcfall.page · tiers · powers · gameover · score`, EN + TR, kendi cümlemiz; coin marka adı / motor adı YOK (yalnız oyunun adı "BTC Fall"; B13 ölçer). Sayılar kural tablosundan (B13): 0,65 s · 0,2 + 2 s · 5 s · 12 coin · 5/3/2 · 4/3/2/1 · 2…256 · 100 puan = $1 · T9 $2,56 · 10 dk. Sınır oyuncuya yazılı: "konum denetlenmez, hamlelerin mümkün olduğu denetlenir".
+- **TR `pending`** (yazan onaylamaz — AI L245 "kendi işini puanlayan"): `index.json › tr.bekleyen = [btcfall, terminal]` (`cikar.mjs` yeniden üretti; öteki 34 grup bayt bayt aynı, `--denetle` fark 0). `tr-dil-anahtari` 34 → 35 grup, D4 bekleyen `[btcfall, terminal]`. TR denetimi onaylayınca D4'ten çıkar.
+- iOS: Server ⓘ değişti → iOS `sk` pre-push aynası (`tools/sk-bilgi/ayna.py --yaz`) bu dal birleşince; I5-e kendi dalında `SK_SUNUCU_WORKTREE=Server-btcfall`.
+
+**Kanıt**
+- `btc-fall.json` **9/9** (korunum 4 · zaman 2 · güç 2 · void 1; `vektorler.test.ts` yeni-vektör izi `M4-MIMARI-NOTU.md:<satır>` + dosya başına kayıt — `tierPoints` adı merge-fall ile çakışıyordu; toplam 52 → 57).
+- `tests/sk/sk-btc-fall.test.ts` **15/15** (B1–B12 uçlar/DB/para + B13 ⓘ 3).
+- **Bozma sınavı (6, hepsi geri alındı, diff 0):** birleşme korunumu söküldü → korunum-02 kırmızı · güç beklemesi → guc-01 · Sweep puanı → korunum-01 + guc-02 · EVENT_RATE → zaman-02 · eski uç koruması → B10 · ⓘ'ye marka adı + yanlış süre → B13 ×2.
+- Geniş koşu (dilim DB; `tests/{sk,photon,leaderboard,memoryCore,icerik,configuration,ops,jobs,schema,statistics}`): **106 süit · 1.849 geçti · 8 todo · 4 kırmızı** — 4'ü (`icerik/envanter-haritasi-nobet` · `icerik/hat-derinligi-nobet` · `icerik/paralel-kulvar-nobet` · `schema/okunmayan-alan-guard`) **tabanda da kırmızı**: temiz `origin/sk-m4` @ `8a516a31` geçici worktree'de aynı 4 süit 4 kırmızı / 170 geçti (okudukları `feature-flag.service.ts` + S5-0 şema alanları bu dalda değişmedi). `sk-seffaflik` ilk geniş koşuda 1 kez kırmızı, tek başına 11/11, `sk-btc-fall` ile birlikte 26/26, ikinci geniş koşuda yeşil → aralıklı; ilk hatanın ayrıntısı yakalanamadı (ölçülemedi). `photon/oda-paylasimi` benim yorumumdaki `` `/v2/*` `` dizisini blok yorum sandı → yorum düzeltildi, 6/6.
+- `tsc` src 0 · tests 0 · `sk_icerik_guard` temiz (196 sayfa) · `sk_tr_parite_guard` 196/196 · `cikar.mjs --denetle` fark 0 · eklenen satırlarda ad taraması 0.
+- Ortam: test DB **`cryptohighway_sk_btcfall_test`** (boş `CREATE DATABASE` + `migrate deploy` tüm zincir, `migrate status` up to date) · Redis **db 2** (ölçüldü boştu) · `node_modules` APFS klon `../Server-m4`ten (aynı taban) · `.env.test` → `../Server/.env.test` sembolik bağ (okunmadı) · **port 3014 açılmadı** (supertest yeterli) · dev DB'ye dokunulmadı.
+
+**Açık / devir**
+- `economy.service.ts:173` yorumu + M4 notu §3.5 anahtar cümlesi bayat (yukarıda) — orkestra birleşimde.
+- 10 dk bitiş payı ⓘ'de oyuncuya görünen bir sayı; kaynak izi kaydı YOK (`kayit.json` S5-0/orkestranın) → ölçülemedi: iz kodu yok.
+- Aynı kullanıcı 1.3 uygulamasında `POST /photon/mergefall` çağırırsa ve o an ACTIVE bir SK_2 koşusu varsa, eski `createMergefall` onu döndürür (eski koda dokunulmadı); eski `/score` 409 alır. İki uygulamada eşzamanlı oyun gerekir; SK_2 koşusu yeni `start` ya da bitişle kapanınca çözülür.
+- Swift harness (I5-0) `btc-fall.json`ı okursa `btcFallDenetle` yoktur → sunucu tüketicisine özgü; tohum iddiaları (`openingTier`/`dropTier`) Swift önizleme çekirdeğiyle paylaşılır.
+- `vektorler.test.ts` S5-a/b/c ile ortak dosya: yeni-vektör desteği genel yazıldı (kimlikte `.yeni.`), birleşimde sayım satırları elle toplanır.
+
 ## 2026-09-29 · M4 · S5-0 SÖZLEŞME (dal `sk-m4`, worktree `../Server-m4`, taban `origin/sk-m3-birlesim` @ `d78199df` — orkestra kararı; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
 Kaynak: `M4-MIMARI-NOTU.md` §3 · §4.3 · §7 · §8.1 S5-0. Tabana iki birleşme: `origin/sk-m4-vektor` (52 vektör, `45beeb22`) + `origin/sk-inis-kapisi` (pre-push kapı onarımı, `d554d22a`). Kod commit'i `2868143e`.
 

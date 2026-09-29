@@ -28,6 +28,9 @@
  *       hızlandırma (EVENT_RATE) servis katmanında enjekte `now` ile VOID.
  *  B12 — STOK BİTİŞTE OKUNUR: start'tan sonra stok azaldıysa POWER_STOCK VOID,
  *       eksiye düşmez.
+ *  B13 — ⓘ `btcfall.*` (5 sayfa, EN + TR): sayılar kural tablosundan ölçülür
+ *       (aralık, tehlike, bekleme, açılış, ağırlık, puan, ödeme, geç bitiş);
+ *       metinde coin marka adı ve motor adı yok (yalnız oyunun adı "BTC Fall").
  */
 import request from 'supertest';
 
@@ -43,6 +46,10 @@ import { BTC_FALL_GUC_ESYASI, finishBtcFall, startBtcFall } from '../../src/feat
 import type { BtcFallEvent } from '../../src/features/photon/mergefall/v2.denetim';
 import { BTC_FALL, dropTier, mergePoints, openingTier, powerPoints } from '../../src/features/sk-arena/btc-fall.rules';
 import { seffaflik } from '../../src/features/sk-seffaflik/seffaflik.service';
+import { BTC_FALL_GEC_BITIS_MS } from '../../src/features/photon/mergefall/v2.denetim';
+import { readFileSync } from 'fs';
+import { join } from 'path';
+import { BTC_FALL_TIERS, tierPoints } from '../../src/features/sk-arena/btc-fall.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -344,5 +351,53 @@ describe('BTC Fall v2 (servis · sunucu saati)', () => {
     const r = await finishBtcFall({ userId: B, mergefallId: s.id, events });
     expect([r.valid, r.voidReason, r.payoutP1x]).toEqual([false, 'POWER_STOCK#' + (events.length - 1), 0]);
     expect(await stok(B, 'ITEM_TOKEN_BURN')).toBe(0);
+  });
+});
+
+describe('BTC Fall ⓘ (EN + TR) bugünün koduna uyar', () => {
+  type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
+  const oku = (yol: string) => (JSON.parse(readFileSync(join(__dirname, '../../src/content/sk', yol), 'utf8')) as { sayfalar: Record<string, Sayfa> }).sayfalar;
+  const EN = oku('info/btcfall.icerik.json');
+  const TR = oku('info-tr/btcfall.icerik.tr.json');
+  const metin = (x: Sayfa) => [x.baslik, x.nedir, ...(x.nasil ?? []), x.prototip ?? '', ...(x.dengeler ?? [])].join('\n');
+  const hepsi = (k: Record<string, Sayfa>) => Object.values(k).map(metin).join('\n');
+  const sn = (ms: number, dil: 'en' | 'tr') => (dil === 'en' ? `${ms / 1000} s` : `${String(ms / 1000).replace('.', ',')} sn`);
+
+  it('B13 · beş sayfa, iki dilde aynı iskelet', () => {
+    const KIMLIK = ['btcfall.gameover', 'btcfall.page', 'btcfall.powers', 'btcfall.score', 'btcfall.tiers'];
+    expect(Object.keys(EN).sort()).toEqual(KIMLIK);
+    expect(Object.keys(TR).sort()).toEqual(KIMLIK);
+  });
+
+  it('B13 · sayılar kural tablosundan', () => {
+    for (const [dil, k] of [['en', EN], ['tr', TR]] as const) {
+      const m = hepsi(k);
+      expect(m).toContain(sn(BTC_FALL.dropIntervalMs, dil));
+      expect(m).toContain(sn(BTC_FALL.dangerGraceMs, dil));
+      expect(m).toContain(sn(BTC_FALL.dangerMs, dil));
+      expect(m).toContain(sn(BTC_FALL.powerCooldownMs, dil));
+      expect(m).toContain(`${BTC_FALL.opening.count} coin`);
+      expect(m).toContain(`${BTC_FALL_GEC_BITIS_MS / 60_000} ${dil === 'en' ? 'minutes' : 'dk'}`);
+      // Puan satırı: T2 2, T3 4, … T9 256 — tablonun kendisi.
+      expect(m).toContain(BTC_FALL_TIERS.slice(1).map(t => `T${t.tier} ${tierPoints(t.tier)}`).join(', '));
+      // Ödeme: 1 puan = 1 P1X, 100 P1X = $1 (h.34) → T9 birleşmesi 256 puan = $2,56.
+      const t9 = (tierPoints(9) / 100).toFixed(2);
+      expect(m).toContain(dil === 'en' ? `$${t9}` : `$${t9.replace('.', ',')}`);
+      expect(m).toContain(dil === 'en' ? '100 points = $1' : '100 puan = $1');
+    }
+    // Ağırlıklar 5/3/2 (düşen) ve 4/3/2/1 (açılış), onda bir biçiminde.
+    expect(BTC_FALL.dropWeights).toEqual([5, 3, 2]);
+    expect(EN['btcfall.tiers']!.nasil![0]).toBe('A falling coin is T1 five times in ten, T2 three times, T3 twice.');
+    expect(TR['btcfall.tiers']!.nasil![0]).toBe('Düşen coin onda beş T1, onda üç T2, onda iki T3.');
+    expect(BTC_FALL.opening.weights).toEqual([4, 3, 2, 1]);
+    expect(EN['btcfall.tiers']!.nasil![1]).toContain('T1 four in ten, T2 three, T3 two, T4 one');
+  });
+
+  it('B13 · coin marka adı ve motor adı yok (yalnız oyunun adı)', () => {
+    const YASAK = [...BTC_FALL_TIERS.map(t => t.art).filter(a => a !== 'BTC'), 'Unity', 'Binance', 'Polygon', 'Tether', 'Ripple', 'Solana', 'Ethereum', 'Bitcoin', 'Dogecoin'];
+    for (const m of [hepsi(EN), hepsi(TR)]) {
+      for (const ad of YASAK) expect({ ad, var: new RegExp(`\\b${ad}\\b`, 'i').test(m) }).toEqual({ ad, var: false });
+      expect(m.replace(/BTC Fall/g, '')).not.toMatch(/\bBTC\b/);
+    }
   });
 });
