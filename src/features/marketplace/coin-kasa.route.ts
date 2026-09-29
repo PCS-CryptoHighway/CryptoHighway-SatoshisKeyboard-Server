@@ -99,7 +99,7 @@ const router = Router();
  *       201:
  *         description: Trade executed. Amounts are strings (quantity in coins, P1X as integers, exactP1x unrounded).
  *       200:
- *         description: Replayed — same clientKey, same row, no second charge (`replayed: true`)
+ *         description: "Replayed — same clientKey, same row, no second charge (`replayed: true`)"
  *       400:
  *         description: INVALID_REQUEST · COIN_AMOUNT_INVALID · COIN_PRECISION · COIN_AMOUNT_BELOW_MINIMUM · COIN_NOTIONAL_BELOW_MINIMUM
  *       404:
@@ -119,7 +119,7 @@ router.post('/trade', kasaTakasHandler);
  *       - in: query
  *         name: cursor
  *         schema: { type: string }
- *         description: `next` from the previous page (last row id)
+ *         description: "`next` from the previous page (last row id)"
  *       - in: query
  *         name: limit
  *         schema: { type: integer, minimum: 1, maximum: 200, default: 50 }

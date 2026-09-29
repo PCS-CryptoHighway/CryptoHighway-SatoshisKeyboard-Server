@@ -20,6 +20,7 @@ jest.mock('../../src/features/health/health.servise', () => ({
   checkRedis: jest.fn().mockResolvedValue({ ok: true, status: true }),
   checkActiveMissionWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
   checkLiquidationWatcher: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }),
+  checkSkArenaWorker: jest.fn().mockResolvedValue({ ok: true, status: 'alive' }), // M4 · S5-c
   checkMailTransport: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-09-28T00:00:00.000Z' }),
   checkSeasonChain: jest.fn().mockResolvedValue({ ok: true, status: 'ok', ranAt: '2026-09-28T00:00:00.000Z' }),
   checkAppleReadiness: jest.fn().mockReturnValue({ ok: true, status: 'ok', env: 'production', ranAt: '2026-09-28T00:00:00.000Z' }),
