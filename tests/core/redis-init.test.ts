@@ -56,6 +56,9 @@ describe('initRedis: bağlantı sorunu süreci öldürmez, hatayı çağırana b
   it('Redis kapalıyken HATA FIRLATIR (süreci sonlandırmaz)', async () => {
     // Kimsenin dinlemediği port: bağlantı anında reddedilir.
     process.env.REDIS_URL = 'redis://127.0.0.1:6399';
+    // 2026-09-28: dev/test de yeniden bağlanıyor, yani `connect()` artık 1 ms'de
+    // değil açılış süre sınırında reddeder; sınır kısaltılır ki test 10 sn beklemesin.
+    process.env.REDIS_CONNECT_TIMEOUT_MS = '400';
     const mod = loadRedisModule();
 
     await expect(mod.initRedis()).rejects.toBeDefined();
