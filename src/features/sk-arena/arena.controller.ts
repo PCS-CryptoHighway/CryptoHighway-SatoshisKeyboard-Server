@@ -1,0 +1,122 @@
+/**
+ * `/sk/arena/*` uç işleyicileri (M4 · S5-c, 2026-09-29). Kimlik
+ * `sk.kimlikli.route`, bayrak `SK_ARENA_ENABLED` (kapalıyken 404). Burası
+ * yalnız HTTP'ye çevirir: kuyruk `queue.ts`, düello `duel.ts`, royale
+ * `royale.ts`, derece `rating.ts`; fiyat terminalin okuyucusu
+ * (`terminal.fiyat`, tek tazelik kuralı); saat `arena.saat` (presenter
+ * kaydırması worker ile aynı).
+ */
+import { NextFunction, Response } from 'express';
+import { z } from 'zod';
+
+import { HttpError } from '../../core/types/error';
+import { AuthRequest } from '../../core/types/request';
+import { terminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
+import { gunBasi } from '../sk-terminal/terminal.rules';
+import { arenaSimdi } from './arena.saat';
+import { arenaBoard } from './board.reader';
+import { canliDuello, duelloGecmisi, duelloGorunum, pesEt } from './duel';
+import { DUELLO_SURELERI_S } from './mac.rules';
+import { kuyrugaGir, kuyrukDurumu, kuyruktanCik } from './queue';
+import { derece, dereceDto } from './rating';
+import { koltukAl, koltuktanKalk, royaleDurumu, royaleGecmisi, royaleGorunum } from './royale';
+
+const kaynak = terminalFiyatKaynagi();
+
+function uidOf(req: AuthRequest): string {
+  const uid = req.user?.uid;
+  if (!uid) throw new HttpError(401, 'Unauthorized');
+  return uid;
+}
+
+type Isleyici = (req: AuthRequest, res: Response) => Promise<void> | void;
+
+/** Terminalle aynı: istemciye ayrıntı taşıyan arena kodları gövdeye `details` ekler. */
+const ACIK_AYRINTILI = new Set(['ARENA_BUSY', 'MARKET_OFFLINE', 'NO_BATTERY', 'NO_FUNDS', 'ROYALE_FULL', 'ROYALE_STARTED', 'ALREADY_SEATED', 'DUEL_OVER', 'DURATION_INVALID']);
+
+const sar =
+  (f: Isleyici) =>
+  async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      await f(req, res);
+    } catch (error) {
+      if (error instanceof HttpError && error.code && ACIK_AYRINTILI.has(error.code) && error.details) {
+        res.status(error.statusCode).json({ status: 'error', message: error.message, code: error.code, details: error.details });
+        return;
+      }
+      next(error);
+    }
+  };
+
+export const kuyrukSchema = z.object({
+  body: z.object({
+    durationS: z.number().int().refine((s) => DUELLO_SURELERI_S.includes(s), { message: `durationS must be one of ${DUELLO_SURELERI_S.join(', ')}` }),
+  }),
+});
+export const kimlikSchema = z.object({ params: z.object({ id: z.string().min(1).max(64) }) });
+
+/** GET /sk/arena/me — derece, kuyruk, canlı maç, geçmiş. */
+export const meHandler = sar(async (req, res) => {
+  const uid = uidOf(req);
+  const now = arenaSimdi();
+  const [d, q, duel, royale, dueller, royaleler] = await Promise.all([
+    derece(uid),
+    kuyrukDurumu(uid, now),
+    canliDuello(uid),
+    royaleDurumu(uid, kaynak, now),
+    duelloGecmisi(uid),
+    royaleGecmisi(uid),
+  ]);
+  res.json({
+    rating: dereceDto(d),
+    queue: q,
+    duelId: duel?.id ?? null,
+    royaleId: royale.current,
+    durations: DUELLO_SURELERI_S,
+    history: { duels: dueller, royales: royaleler },
+    serverTime: now.toISOString(),
+  });
+});
+
+export const kuyrukDurumuHandler = sar(async (req, res) => {
+  res.json(await kuyrukDurumu(uidOf(req), arenaSimdi()));
+});
+
+export const kuyrugaGirHandler = sar(async (req, res) => {
+  res.status(201).json(await kuyrugaGir(uidOf(req), req.body.durationS, kaynak, arenaSimdi()));
+});
+
+export const kuyruktanCikHandler = sar(async (req, res) => {
+  res.json(await kuyruktanCik(uidOf(req)));
+});
+
+export const duelloHandler = sar(async (req, res) => {
+  res.json(await duelloGorunum(uidOf(req), req.params.id, kaynak, arenaSimdi()));
+});
+
+export const pesEtHandler = sar(async (req, res) => {
+  res.json(await pesEt(uidOf(req), req.params.id, kaynak, arenaSimdi()));
+});
+
+export const royaleDurumuHandler = sar(async (req, res) => {
+  res.json(await royaleDurumu(uidOf(req), kaynak, arenaSimdi()));
+});
+
+export const royaleKatilHandler = sar(async (req, res) => {
+  res.status(201).json(await koltukAl(uidOf(req), kaynak, arenaSimdi()));
+});
+
+export const royaleAyrilHandler = sar(async (req, res) => {
+  res.json(await koltuktanKalk(uidOf(req), arenaSimdi()));
+});
+
+export const royaleHandler = sar(async (req, res) => {
+  res.json(await royaleGorunum(uidOf(req), req.params.id, kaynak, arenaSimdi()));
+});
+
+/** GET /sk/arena/board — bugünün (00:00 UTC) gerçek arena puanları (S5-0 `board.reader`). */
+export const boardHandler = sar(async (req, res) => {
+  const now = arenaSimdi();
+  const b = await arenaBoard({ dayStart: new Date(gunBasi(now.getTime())), now, viewerId: uidOf(req), top: 20 });
+  res.json({ windowStart: new Date(gunBasi(now.getTime())).toISOString(), ...b });
+});

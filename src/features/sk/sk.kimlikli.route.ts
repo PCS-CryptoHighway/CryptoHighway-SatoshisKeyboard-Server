@@ -42,6 +42,7 @@ import terminalRouter, { SK_TERMINAL_BAYRAGI } from '../sk-terminal/terminal.rou
 import skPiyasaRouter from '../sk-piyasa/piyasa.route';
 import akisRouter, { SK_FLOW_BAYRAGI } from '../sk-akis/akis.route'; // M3-S4-D
 import seffaflikRouter, { SK_TRANSPARENCY_BAYRAGI } from '../sk-seffaflik/seffaflik.route'; // M3-S4-D
+import arenaRouter, { SK_ARENA_BAYRAGI } from '../sk-arena/arena.route'; // M4 · S5-c
 import { skKapisi, skModulKapisi } from './sk.controller';
 // M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
 import efsaneRouter from '../sk-efsane/efsane.route';
@@ -78,6 +79,7 @@ router.use(['/gift', '/gifts'], skModulKapisi(SK_HEDIYE_BAYRAGI));
 router.use(hediyeRouter);
 router.use('/flow', skModulKapisi(SK_FLOW_BAYRAGI), akisRouter); // M3-S4-D
 router.use('/transparency', skModulKapisi(SK_TRANSPARENCY_BAYRAGI), seffaflikRouter); // M3-S4-D
+router.use('/arena', skModulKapisi(SK_ARENA_BAYRAGI), arenaRouter); // M4 · S5-c
 
 /**
  * @openapi

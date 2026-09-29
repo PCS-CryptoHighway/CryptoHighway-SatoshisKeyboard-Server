@@ -7,6 +7,7 @@ import { sirYolu } from '../../core/config/sir-klasoru';
 import redisClient from '../../core/config/redis';
 import { ACTIVE_MISSION_WORKER_HEARTBEAT_KEY } from '../../workers/activeMission.worker';
 import { LIQUIDATION_WATCHER_HEARTBEAT_KEY } from '../leverage/activeMission/liquidation.watcher';
+import { SK_ARENA_HEARTBEAT_KEY } from '../../workers/sk-arena.worker'; // M4 · S5-c
 import transporter from '../../core/config/transporter';
 import { seasonChainFindings } from '../season/season-chain.service';
 
@@ -33,6 +34,8 @@ export const checkActiveMissionWorker = () =>
   checkHeartbeat(ACTIVE_MISSION_WORKER_HEARTBEAT_KEY);
 export const checkLiquidationWatcher = () =>
   checkHeartbeat(LIQUIDATION_WATCHER_HEARTBEAT_KEY);
+/** M4 · S5-c: arena worker nabzı (`health:heartbeat:skArena`); raporlanır, üst `status`u boyamaz. */
+export const checkSkArenaWorker = () => checkHeartbeat(SK_ARENA_HEARTBEAT_KEY);
 
 export async function checkDb() {
   try {
