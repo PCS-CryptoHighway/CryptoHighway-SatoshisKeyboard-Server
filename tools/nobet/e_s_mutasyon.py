@@ -113,7 +113,7 @@ MUTASYONLAR = [
      "    if (onceki) {", "    if (onceki && Date.now() < 0) {",
      ["tests/marketplace/coin-kasa.test.ts"], r"tekrar|replay|anahtar"),
     ("V6 asgari 5 $ eşiği kalkar", F("src/features/marketplace/coin-kasa.ts"),
-     "export const KASA_ASGARI_P1X = 500;", "export const KASA_ASGARI_P1X = 0;",
+     "export const KASA_ASGARI_P1X = ASGARI_EMIR_P1X;", "export const KASA_ASGARI_P1X = 0;",
      ["tests/marketplace/coin-kasa.test.ts"], r"asgari|5 \$"),
     ("V7 Kasa bayrağı açık doğar", F("src/features/configuration/feature-flag.service.ts"),
      "'SK COINS Kasa (Vault) takası (/marketplace/coins/vault: trade · history) — KAPALI DOĞAR. '",

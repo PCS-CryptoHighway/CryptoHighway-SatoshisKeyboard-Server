@@ -42,12 +42,13 @@ import { coinTabaninaCevir, satirMiktari, tabanUsdDegeri, tabandanCoinMetni } fr
 import { coinKapsamda, type IlanEdilenCoin } from '../market/coin-kapsami';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { P1X_PER_DOLAR } from '../sk-cekirdek/para.rules';
+import { ASGARI_EMIR_P1X, coinAdediniCoz } from './coin-emri';
 import { coinFiyatKaynagi, type CoinFiyatKaynagi } from './coin-fiyati';
 
 /** Kasa ücreti: %0,1 = 10 bps (KARAR 3 ile aynı düzey; Binance spot taban ücreti). */
 export const KASA_UCRET_BPS = 10;
-/** Asgari işlem tutarı: 500 P1X = 5 $ (KARAR 27 (b)(1); Binance `NOTIONAL.minNotional` 5 USDT). */
-export const KASA_ASGARI_P1X = 500;
+/** Asgari işlem tutarı: emirle AYNI sayı (500 P1X = 5 $, KARAR 27 (b)(1); tek kaynak `coin-emri.ts`). */
+export const KASA_ASGARI_P1X = ASGARI_EMIR_P1X;
 /** Oyuncuya görünen ad — Kasa kendi adıyla görünür, oyuncu taklidi yapmaz. */
 export const KASA_ADI = 'Vault';
 
@@ -154,14 +155,9 @@ async function coinAgi(tx: TxOnly, sembol: IlanEdilenCoin) {
   return { itemId: esya.id, agId: ag.id, adim: ag.minQuantityE8 };
 }
 
-/** Adım filtresi (KARAR 27 (b)(2)): adımın altı 400, üstü ama tam katı değilse 400. Yuvarlanmaz. */
-function adimKati(taban: bigint, adim: bigint): void {
-  if (taban < adim) {
-    throw new HttpError(400, `Minimum quantity is ${tabandanCoinMetni(adim)}`, { minimum: tabandanCoinMetni(adim) }, 'COIN_AMOUNT_BELOW_MINIMUM');
-  }
-  if (taban % adim !== 0n) {
-    throw new HttpError(400, `Quantity must be a multiple of ${tabandanCoinMetni(adim)}`, { step: tabandanCoinMetni(adim) }, 'COIN_PRECISION');
-  }
+/** Adım filtresi (KARAR 27 (b)(2)) — emirle AYNI kural, aynı kodlar (`coin-emri.coinAdediniCoz`). */
+function adimKati(quantity: string, adim: bigint): void {
+  coinAdediniCoz(quantity, { minQuantityE8: adim });
 }
 
 const istekIzi = (g: KasaGovdesi, taban: bigint) => `${g.side}:${g.coinSymbol}:${taban}`;
@@ -207,7 +203,7 @@ export async function kasaTakasi(
     }
 
     const { itemId, adim } = await coinAgi(tx, sembol);
-    adimKati(taban, adim);
+    adimKati(girdi.quantity, adim);
 
     // (2) Canlı tik; yoksa OFFLINE — yedek fiyat YOK, işlem YOK.
     const tik = await kaynak.olc(sembol, t);
@@ -297,7 +293,6 @@ export async function kasaTakasi(
       }
     }
 
-    await tx.marketDeployment.create({ data: { userId, techNetworkId: (await coinAgi(tx, sembol)).agId, side: girdi.side, type: 'MARKET', status: 'OPEN', price: kayit.priceP1x, quantity: 0, filledQuantity: 0, remainingQty: 0, quantityE8: taban, filledQuantityE8: 0n, remainingQtyE8: taban } });
     logger.info('marketplace.coin.vault.trade', {
       userId,
       coinSymbol: sembol,
