@@ -29,6 +29,7 @@ import request from 'supertest';
 
 import app from '../../src/app';
 import prisma from '../../src/core/config/db';
+import type { Prisma } from '@prisma/client';
 import redisClient from '../../src/core/config/redis';
 import { SATIR_TAVANI, coinTabaninaCevir } from '../../src/features/market/coin-birimi';
 import { applyMutation } from '../../src/features/memoryCore/economy.service';
@@ -379,6 +380,31 @@ describe('K9 · defter donmuş', () => {
     await expect(prisma.coinKasaIslemi.delete({ where: { id: k.id } })).rejects.toThrow(/COIN_KASA_LEDGER_FROZEN/);
     await expect(prisma.$executeRawUnsafe(`UPDATE "CoinKasaIslemi" SET "netP1x" = 0 WHERE id = '${k.id}'`)).rejects.toThrow(/COIN_KASA_LEDGER_FROZEN/);
     expect((await prisma.coinKasaIslemi.findUniqueOrThrow({ where: { id: k.id } })).feeP1x).toBe(k.feeP1x);
+  });
+  it('hesap silme istisnası DAR: yalnız transaction-yerel ayar + satırın SAHİBİ + DELETE (göç 20261008120000)', async () => {
+    const k = await prisma.coinKasaIslemi.findFirstOrThrow({ where: { userId: A } });
+    const ayarla = (tx: Prisma.TransactionClient, uid: string) =>
+      tx.$queryRaw`SELECT set_config('sk.hesap_silme_userid', ${uid}, true)`;
+    // Başka hesabın silinmesi bu satırı açmaz.
+    await expect(prisma.$transaction(async tx => {
+      await ayarla(tx, `${A}-baskasi`);
+      await tx.coinKasaIslemi.delete({ where: { id: k.id } });
+    })).rejects.toThrow(/COIN_KASA_LEDGER_FROZEN/);
+    // Sahibin silinmesi sırasında bile UPDATE donuk.
+    await expect(prisma.$transaction(async tx => {
+      await ayarla(tx, A);
+      await tx.coinKasaIslemi.update({ where: { id: k.id }, data: { feeP1x: 0n } });
+    })).rejects.toThrow(/COIN_KASA_LEDGER_FROZEN/);
+    // Ayar transaction'a yereldir: bir önceki transaction'dan sızmaz.
+    await expect(prisma.coinKasaIslemi.delete({ where: { id: k.id } })).rejects.toThrow(/COIN_KASA_LEDGER_FROZEN/);
+    // Sahibin silinmesi: DELETE geçer — ama transaction geri alınır, satır yerinde kalır.
+    const GERI_AL = new Error('geri al');
+    await expect(prisma.$transaction(async tx => {
+      await ayarla(tx, A);
+      await tx.coinKasaIslemi.delete({ where: { id: k.id } });
+      throw GERI_AL;
+    })).rejects.toBe(GERI_AL);
+    expect(await prisma.coinKasaIslemi.findUnique({ where: { id: k.id } })).not.toBeNull();
   });
   it('DB CHECK: ücret negatif / net ≠ brüt ± ücret / side başka → düşer', async () => {
     const taban = { userId: A, coinSymbol: 'SOL', quantityE8: 1n, priceP1x: 1, tickAt: new Date(), exactP1x: 1, grossP1x: 1n, feeP1x: 0n };

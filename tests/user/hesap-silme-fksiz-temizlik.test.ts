@@ -53,7 +53,7 @@ async function hesapKur(id: string): Promise<void> {
 /**
  * FK'sız tablolara GERÇEK satır yazar.
  *
- * ⚠ Dördü de listenin farklı köşelerinden seçildi (ekonomi defteri ·
+ * ⚠ Beşi de listenin farklı köşelerinden seçildi (Kasa defteri · ekonomi defteri ·
  * telemetri · hata günlüğü · segment) — hepsi aynı feature'dan seçilseydi
  * tek bir `deleteMany` çalışıp gerisi ölçülmeden kalırdı.
  */
@@ -77,6 +77,14 @@ async function fksizSatirlariYaz(userId: string): Promise<void> {
   await prisma.userSegment.create({
     data: { userId, lifetimeSpendUsd: 0 },
   });
+  // Donmuş defter (KARAR 27a Kasa): silme yalnız hesap silme transaction'ının dar
+  // istisnasıyla geçer — göç 20261008120000. Satır GERÇEK kısıtlarla yazılır.
+  await prisma.coinKasaIslemi.create({
+    data: {
+      userId, coinSymbol: 'SOL', side: 'BUY', quantityE8: 1n, priceP1x: 1, tickAt: new Date(),
+      exactP1x: 1, grossP1x: 1n, feeP1x: 0n, netP1x: 1n, clientKey: `k12:${userId}`,
+    },
+  });
 }
 
 beforeAll(async () => {
@@ -97,10 +105,11 @@ describe('K-12 · hesap silme, FK\'sız kalıntı bırakmaz', () => {
     for (const t of FKLESS_USER_TABLES) {
       if ((await t.count(UID)) > 0) dolu.push(t.name);
     }
-    // Dört tablo dolu olmalı — sıfırsa fikstür yazmamıştır ve aşağıdaki
+    // Beş tablo dolu olmalı — sıfırsa fikstür yazmamıştır ve aşağıdaki
     // "hepsi 0" iddiası bedavaya yeşil kalırdı ([[feedback_vakum_basari]]).
     expect(dolu.sort()).toEqual([
       'AnalyticsEvent',
+      'CoinKasaIslemi',
       'EconomyMutation',
       'UiErrorLog',
       'UserSegment',
@@ -139,7 +148,7 @@ describe('K-12 · hesap silme, FK\'sız kalıntı bırakmaz', () => {
 
     await kendiHesabiniSil(SILINEN);
 
-    // Komşu hesabın dördü de yerinde: `deleteMany` `where: { userId }`
+    // Komşu hesabın beşi de yerinde: `deleteMany` `where: { userId }`
     // taşımasaydı bu test kırılırdı — kapsamı ölçen tek iddia budur.
     const kalan: string[] = [];
     for (const t of FKLESS_USER_TABLES) {
@@ -147,6 +156,7 @@ describe('K-12 · hesap silme, FK\'sız kalıntı bırakmaz', () => {
     }
     expect(kalan.sort()).toEqual([
       'AnalyticsEvent',
+      'CoinKasaIslemi',
       'EconomyMutation',
       'UiErrorLog',
       'UserSegment',
