@@ -95,11 +95,29 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
     [/\(oyun içi\)|oyun içi (değer|miktar|fiyat|ihtimal|bakiye|numara)/i, 'prototip "oyun içi" etiketi'],
     [/yapay zekâya sor|AI'a sor/i, 'SK·AI rehberi (kurulmadı)'],
   ];
+  // Dalga 3 (2026-09-29): S3-A kesim motoru `sk`de — dört `boards.*` sayfasını artık
+  // kesimi KURAN dilim yazar (dogruluk.mjs S3-A bloğu; ölçü `sk-kesim-vektorler.test.ts`
+  // "boards ⓘ": kesim, KEYS havuzu ve NFT yalnız kurulu ya da "Design, not in the game yet:"
+  // işaretli). D8'in "kurulmamış anlatılmaz" yasağı bu üç ad için o sayfalarda kalkar;
+  // öteki yasaklar (M3/yakında, prototip iddiası, SOL, davet, konsey…) aynen sürer.
+  const KESIM_SAYFASI: Record<string, string[]> = {
+    'boards.periods': ['KEYS / key', 'kulvar / kesim'],
+    'boards.play': ['KEYS / key', 'NFT / basım', 'kulvar / kesim'],
+    'boards.records': ['kulvar / kesim'],
+    'boards.unrewarded': ['kulvar / kesim'],
+  };
+  const muaf = (k: string, ad: string) => (KESIM_SAYFASI[k] ?? []).includes(ad);
   it.each(SAYFALAR)('%s · EN', (k) => {
-    expect(EN_YASAK.filter(([re]) => re.test(metin(EN[k]))).map(([, ad]) => ad)).toEqual([]);
+    expect(EN_YASAK.filter(([re, ad]) => !muaf(k, ad) && re.test(metin(EN[k]))).map(([, ad]) => ad)).toEqual([]);
   });
   it.each(SAYFALAR)('%s · TR', (k) => {
-    expect(TR_YASAK.filter(([re]) => re.test(metin(TR[k]))).map(([, ad]) => ad)).toEqual([]);
+    expect(TR_YASAK.filter(([re, ad]) => !muaf(k, ad) && re.test(metin(TR[k]))).map(([, ad]) => ad)).toEqual([]);
+  });
+  it('kesim muafiyeti yalnız S3-A sayfaları ve yalnız adı geçen yasaklar', () => {
+    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && k.startsWith('boards.'))).toBe(true);
+    const adlar = new Set(EN_YASAK.map(([, ad]) => ad));
+    expect(Object.values(KESIM_SAYFASI).flat().every((ad) => adlar.has(ad))).toBe(true);
+    for (const k of Object.keys(KESIM_SAYFASI)) expect(metin(EN[k])).toMatch(/Design, not in the game yet:|cutoff/);
   });
 });
 
