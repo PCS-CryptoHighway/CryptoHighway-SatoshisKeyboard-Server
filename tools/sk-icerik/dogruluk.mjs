@@ -1884,6 +1884,222 @@ export const DUZELTMELER = {
     },
   },
 
+  // ── Terminal grubu · "IN THIS GAME" satırları 2.0 sunucusuna (dal `sk-tr-terminal`, 2026-09-29) ──
+  // #26'nın ayrılan 10 prototip alanı (tarayıcı, Web Worker, HMAC seans sırrı, uydurma 3.000 oyuncu) +
+  // aynı sayfalarda koda uymayan cümleler (kline geçmişi, IN-GAME yedek fiyat, bakiye paydalı tahta, SK·AI nabzı,
+  // ödül/deneme/ay sonu özeti). Kurulmamış olan "Design, not in the game yet:" işaretli (E-S kuralı). Yeni marka
+  // adı eklenmedi (KARAR 22). TR eşi info-tr/terminal.icerik.tr.json elle, aynı anlam. Nöbet: prototip-dili.test.ts.
+  'terminal.chart': {
+    kod: 'IOS SKFiyatGrafigi.swift (GET /market/chart interval 1m → market.service getChart: Redis `market:ticks:<SYM>:1m`, Binance trade akışından sunucunun kaydı; canlı tik son mumu günceller; LightweightChartsIOS) · terminal.fiyat.ts TAZE_MS 5 s (OFFLINE, uydurma nokta yok)',
+    alanlar: {
+      nasil: {
+        once: [
+          'History comes from Binance klines; each new trade then updates the live candle.',
+          'Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.',
+          'Up candles are cool blue, down candles are ember. No green anywhere.',
+        ],
+        sonra: [
+          'History comes from the game server’s own record of Binance’s live trades; each new trade then updates the live candle.',
+          'Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.',
+          'Up candles are cool blue, down candles are ember. No green anywhere.',
+        ],
+      },
+      prototip: {
+        once: 'Binance public klines and aggTrade stream, drawn with TradingView’s open-source Lightweight Charts. OFFLINE if Binance is unreachable; no history is invented.',
+        sonra: 'Binance’s live trade stream as the game server records it, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.',
+      },
+    },
+  },
+
+  'terminal.markets': {
+    kod: 'terminal.rules.ts TERMINAL_PAZARLARI [BTC, ETH, SOL, JUP] · terminal.service.ts modKapisi (Ranked 409 RANKED_NOT_OPEN) · terminal.fiyat.ts (yedek fiyat YOK) · likidite tabanı / haftalık oy ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'BTC, ETH, SOL and JUP from Binance in both modes; no liquidity floor or weekly vote yet. An IN-GAME tag means Binance gives no price for it, so an in-game price is used.',
+        sonra: 'Four markets, BTC, ETH, SOL and JUP, all on Binance’s live stream. Ranked isn’t open yet, and there is no liquidity floor or weekly vote yet. No market runs on a stand-in price: without a live price it shows OFFLINE.',
+      },
+    },
+  },
+
+  'terminal.leverage': {
+    kod: 'terminal.rules.ts K3 FUN_KALDIRACI = leverageOf(\'standard\', 0) = 1,0× · VARSAYILAN_KLAVYE \'std-default\' (SK klavyesi sunucuda M2\'ye dek YOK) · istemci kaldıraç göndermez',
+    alanlar: {
+      prototip: {
+        once: 'In-game keyboards in this browser.',
+        sonra: 'Today the game server gives you one keyboard, Standard +0, so every position opens at 1.0x. Design, not in the game yet: the rest of the ladder.',
+      },
+    },
+  },
+
+  'terminal.equip': {
+    kod: 'terminal.rules.ts K3 VARSAYILAN_KLAVYE (tek yuva) · klavye/kuşanma/deneme/su bloğu ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.',
+        sonra: 'Today you have one keyboard on the game server, Standard +0, so there is nothing to switch yet. Design, not in the game yet: several keyboards, trial keyboards and the waterblock that raises a keyboard’s one-position cap.',
+      },
+    },
+  },
+
+  'terminal.side': {
+    kod: 'terminal.service.ts pozisyonAc (canlı tik ≤ 5 s yoksa 409 PRICE_OFFLINE · perps.rules openPosition kayma + ücret · FUN_KALDIRACI 1,0× · Ranked 409)',
+    alanlar: {
+      prototip: {
+        once: 'Opens in this browser at the live Binance price with in-game slippage and fees.',
+        sonra: 'The game server opens it at the live Binance price, with slippage and fees, at 1.0x in Fun; Ranked isn’t open yet. If the price is more than 5 seconds old, opening is refused.',
+      },
+    },
+  },
+
+  'terminal.battery': {
+    kod: 'terminal.rules.ts K1 funBataryasi = max(1, floor(kaldıraç)) gold, H2O 0 · terminal.service.ts pozisyonAc consumeUserItemByCode GOLD aynı transaction\'da (409 NO_BATTERY) · K2 Ranked kapalı',
+    alanlar: {
+      prototip: {
+        once: 'Batteries are paid from in-game balances. Spending one on every position, not only on liquidation, is a prototype assumption.',
+        sonra: 'Today a Fun battery is 1 gold, because leverage is 1.0x (leverage rounded down, never below 1). The gold is taken the moment the position opens and never comes back. Ranked isn’t open yet, so no H2O is spent.',
+      },
+    },
+  },
+
+  'terminal.margin': {
+    kod: 'terminal.service.ts centTeminat (tam cent) · applyMutationTx pool MAIN: açılışta −teminat (sk-pos-open), kapanışta +ödeme (sk-pos-close) · h.34 tek havuz',
+    alanlar: {
+      prototip: {
+        once: 'Your in-game balance in this browser.',
+        sonra: 'Your virtual-dollar balance on the game server, the same one the rest of the game uses. The margin, counted in whole cents, leaves it when the position opens, and whatever the close pays comes back to it.',
+      },
+    },
+  },
+
+  'terminal.liquidation': {
+    kod: 'terminal.gozcu.ts (her canlı tikte checkTriggers; OFFLINE\'da hiçbir tetik yok; bayraktan bağımsız; likidasyonda sendNotificationEvent TRADE) · perps.rules MAINTENANCE_RATE 0,002 · IOS SKPozisyonPaneli likidasyonaKalanOran < 0,25 → kartta uyarı satırı (push değil)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Liquidation happens when equity falls to 0.2% of position size (in-game maintenance margin).',
+          'The margin is lost, the battery burns and the loss counts on the leaderboard. Hiding losses is impossible.',
+          'Higher leverage puts the line closer to the price.',
+          'Borrow pulls the line toward the price the longer the position stays open.',
+          'A notification fires once the price has covered three quarters of the way from entry to liquidation.',
+        ],
+        sonra: [
+          'Liquidation happens when equity falls to 0.2% of position size (in-game maintenance margin).',
+          'The margin is lost, the battery burns and the loss counts on the leaderboard. Hiding losses is impossible.',
+          'Higher leverage puts the line closer to the price.',
+          'Borrow pulls the line toward the price the longer the position stays open.',
+          'Once the price has covered three quarters of the way from entry to liquidation, the position card shows a warning.',
+        ],
+      },
+      prototip: {
+        once: 'Checked on every price update in this browser, on every screen.',
+        sonra: 'The game server checks every live price, whether the app is open or not, and sends you a notification when a position is liquidated. While the price is OFFLINE, nothing is checked.',
+      },
+    },
+  },
+
+  'terminal.orders': {
+    kod: 'terminal.gozcu.ts (her canlı tikte nextTrailAnchor → checkTriggers: likidasyon → SL → TP → trailing; çapa sunucuda, DB\'ye ≤ 1/s koşullu; OFFLINE\'da tetik yok)',
+    alanlar: {
+      prototip: {
+        once: 'Checked on every price update in this browser.',
+        sonra: 'The game server checks them on every live price, whether the app is open or not, and keeps the trailing stop’s best price. While the price is OFFLINE, none of them fires.',
+      },
+    },
+  },
+
+  'terminal.position': {
+    kod: 'terminal.service.ts pozisyonAc (ActiveMission satırı SK_1; VARSAYILAN_KLAVYE\'de açık varsa 409 POSITION_OPEN) · pozisyonlar (GET /positions)',
+    alanlar: {
+      prototip: {
+        once: 'Stored in this browser.',
+        sonra: 'Kept on the game server. Today you have one keyboard there, so one position is open at a time.',
+      },
+    },
+  },
+
+  'terminal.close': {
+    kod: 'terminal.service.ts pozisyonuKapatUc → pozisyonuKapat (canlı tik yoksa 409 PRICE_OFFLINE, pozisyon açık kalır; ödeme MAIN\'e; terminal.imza Ed25519 v2) · SK·AI ucu YOK (IOS\'ta 8 s nabız kurulu ama tetikleyen yok)',
+    alanlar: {
+      nasil: {
+        once: [
+          'It fills at the mark price with slippage against you and the close fee.',
+          'You get back what is left of the margin plus or minus PnL; the result lands in your virtual balance and your signed trade record.',
+          'The battery doesn’t come back.',
+          'When the AI prepares a close, the key pulses for 8 seconds; only your press closes the position.',
+        ],
+        sonra: [
+          'It fills at the mark price with slippage against you and the close fee.',
+          'You get back what is left of the margin plus or minus PnL; the result lands in your virtual balance and your signed trade record.',
+          'The battery doesn’t come back.',
+          'Design, not in the game yet: when the AI prepares a close, the key pulses for 8 seconds, and only your press closes the position.',
+        ],
+      },
+      prototip: {
+        once: 'Closes in this browser at the live price and signs the record with the in-game session secret.',
+        sonra: 'The game server closes it at the live price, pays the result into your virtual balance and signs the record with its own key. If the price is more than 5 seconds old, the close is refused and the position stays open.',
+      },
+    },
+  },
+
+  'terminal.history': {
+    kod: 'terminal.imza.ts (Ed25519, sürüm v2-ed25519, GET /sk/terminal/signing-key açık anahtar) · trade-log.rules canonicalTrade V2 (V1 alanları + mode + waived + pnlPct + costs toplamı) · terminal.service islemler monthCostsUsd · kesim sonrası kayıt yayını / ay sonu özeti ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Your session key signs each record, so anyone can recompute the leaderboard.',
+          'Winners’ records are opened after each cutoff.',
+          'Verify recomputes the signature right here.',
+          'The line above the table is this month’s cost total so far; the product also sends a month-end summary.',
+        ],
+        sonra: [
+          'The game server signs each record with its own key and publishes the matching public key, so a record can’t be changed without the check failing.',
+          'Design, not in the game yet: winners’ records opened after each cutoff.',
+          'Verify checks the signature right here, on your device.',
+          'The line above the table is this month’s cost total so far. Design, not in the game yet: a month-end summary.',
+        ],
+      },
+      prototip: {
+        once: 'HMAC-SHA256 with an in-game session secret over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout and net PnL. Percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total are signed too, and records signed before those fields were added still verify.',
+        sonra: 'An Ed25519 signature from the game server over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout, net PnL, percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total. Verify checks it on your device against the server’s public key.',
+      },
+    },
+  },
+
+  'terminal.leaderboard': {
+    kod: 'terminal.service.ts tahta (SK_1 FUN CLOSED, closedAt ≥ gunBasi 00:00 UTC; oyuncu başına Σ net ÷ Σ teminat; TAHTA_SATIR 20; username) · ödül/NFT/deneme klavyesi ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ your virtual balance at that cutoff.',
+        sonra: 'Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ the margin you put into them.',
+      },
+      nasil: {
+        once: [
+          'Rewards: H2O, gold and cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Trial keyboards count here, in Fun.',
+          'No minimum trade count: a single trade can place you.',
+        ],
+        sonra: [
+          'Design, not in the game yet: rewards of H2O, gold and cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Design, not in the game yet: trial keyboards counting here, in Fun.',
+          'No minimum trade count: a single trade can place you.',
+        ],
+      },
+      prototip: {
+        once: '3,000 in-game players computed in a Web Worker. The top 100 share 1,000 H2O and 500 gold a day on the 1/rank curve (in-game); no NFTs are paid.',
+        sonra: 'Every player with a Fun trade closed since 00:00 UTC, ranked on the game server; the top 20 show by username, and the board starts over at the next 00:00 UTC. No rewards are paid yet.',
+      },
+    },
+  },
+
+  'terminal.heat': {
+    kod: 'IOS SKKlavyeYuvasi.swift (ısı PnL %\'den, buharEsigiPct −1, istemci efekti) · sunucuda ısı yok',
+    alanlar: {
+      prototip: {
+        once: 'CSS variables on the keyboard art, updated with the price.',
+        sonra: 'Drawn on your device from your position’s live PnL; below −1% the keyboard lets off steam. It changes nothing on the game server.',
+      },
+    },
+  },
   'arcade.round': {
     kod: 'sk-arcade/arcade-tur.rules.ts (YAYIN_HAVUZLARI · cagriTuru havuz başına saat hizalı · ARCADE_CAGRI_MS 12 s · ARCADE_GIRIS_GOLD 1 · ARCADE_MIKTARLAR 10/50/100/500) · arcade.service.ts (paylaşılan tur, yalnız gerçek girişler, lockAt/closeAt anının fiyatı piyasanın tikinden, VOID → stake + gold iade, kilitte recordActivity EXECUTE) · M3 · S4-A (2026-09-28)',
     alanlar: {
