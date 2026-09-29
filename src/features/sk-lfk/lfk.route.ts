@@ -21,6 +21,7 @@ import {
   odakBaslaHandler,
   odakBaslatSchema,
   odakDurumHandler,
+  odakErkenBitirHandler,
   odakGucuHandler,
   odakGucuSchema,
 } from './lfk.controller';
@@ -143,6 +144,28 @@ router.get('/focus/:id', odakDurumHandler);
  *       422: { description: ITEM_NOT_IN_LOADOUT · POWER_NOT_FOCUS }
  */
 router.post('/focus/:id/power', validator(odakGucuSchema), odakGucuHandler);
+
+/**
+ * @openapi
+ * /sk/lfk/focus/{id}/end:
+ *   post:
+ *     summary: LSA erken bitiş — oyuncu seansı vadeden önce bitirir; sonuç vade bitişiyle aynı hesap
+ *     description: >
+ *       Açık odak pozisyonları terminalin kendi kapanış yolundan canlı fiyatla kapanır (ücret gerçek).
+ *       Seans DONE olur; not, puan, gold ve drop vade bitişiyle AYNI hesapla çıkar (focusResult) —
+ *       erken bitişin puana ayrı bir etkisi yok (prototip "End session" = finishFocus). Bankrol MAIN'e
+ *       döner (SK_FOCUS_PAYOUT), endsAt gerçek bitiş anı olur, sahibine sk:lfk ended yayını gider.
+ *       İdempotent: DONE ya da VOID seans değişmeden aynı gövdeyle döner. Açık pozisyon varken canlı
+ *       fiyat yoksa seans değişmez ve 409 MARKET_OFFLINE döner (tekrar denenebilir).
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: "{ data: OdakSeansi } — status DONE (ya da zaten VOID), result dolu, remainingMs 0" }
+ *       404: { description: SESSION_NOT_FOUND (yok ya da başkasının seansı) }
+ *       409: { description: "MARKET_OFFLINE — details { market, sessionId }; seans OPEN kalır" }
+ */
+router.post('/focus/:id/end', odakErkenBitirHandler);
 
 /**
  * @openapi
