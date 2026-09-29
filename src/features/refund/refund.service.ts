@@ -8,6 +8,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 import { ensurePermission } from '../../core/services/permission.service';
 import { forceWithDrawFunds } from '../memoryCore/memoryCore.service';
 import { clawbackTierRewards } from '../subscription/grant/subscription-grant.service';
+import { h2odanCenti } from '../sk-cekirdek/para.rules';
 
 export interface ProcessRefundCommand {
   purchaseId: string;
@@ -136,6 +137,41 @@ export const processRefund = async (cmd: ProcessRefundCommand): Promise<RefundRe
             logger.info('refund.gold.negative.graceStarted', {
               userId: purchase.userId,
               quantity: newGoldQty,
+              graceEndsAt: graceEndsAt.toISOString(),
+            });
+          }
+        } else if (currency === 'H2O') {
+          // M2 · S2-e — H2O iadesi GOLD'un ikizi: `UserItem` H2O defterinden
+          // düşer (centi, `para.rules`), MemoryCore P1X'e DOKUNMAZ. Harcanmışsa
+          // eksiye düşer → aynı grace kuralı.
+          const h2oItem = await tx.item.findUnique({
+            where: { itemCode: 'H2O' },
+            select: { id: true },
+          });
+          if (!h2oItem) {
+            throw new HttpError(500, 'H2O item not found in database');
+          }
+          refundItemId = h2oItem.id;
+          const decBy = h2odanCenti(amount.toNumber());
+          const newH2oQty = await itemMiktariniDegistir(
+            tx,
+            purchase.userId,
+            h2oItem.id,
+            0,
+            -decBy,
+          );
+          quantityAfterRefund = newH2oQty;
+          logger.info('refund.topup.h2o.decremented', {
+            userId: purchase.userId,
+            centi: decBy,
+            newQuantity: newH2oQty,
+          });
+          if (newH2oQty < 0) {
+            resultedInSuspension = true;
+            const graceEndsAt = new Date(Date.now() + REFUND_GRACE_PERIOD_MS);
+            logger.info('refund.h2o.negative.graceStarted', {
+              userId: purchase.userId,
+              quantity: newH2oQty,
               graceEndsAt: graceEndsAt.toISOString(),
             });
           }
@@ -930,6 +966,10 @@ export const reverseRefund = async (purchaseId: string): Promise<{ reversed: boo
       if (purchase.topup.currency === 'GOLD') {
         const goldItem = await tx.item.findUnique({ where: { itemCode: 'GOLD' } });
         if (goldItem) await kredile(goldItem.id, Number(purchase.topup.amount), 0);
+      } else if (purchase.topup.currency === 'H2O') {
+        // M2 · S2-e — geri alma da ikiz: centi olarak geri yazılır.
+        const h2oItem = await tx.item.findUnique({ where: { itemCode: 'H2O' } });
+        if (h2oItem) await kredile(h2oItem.id, h2odanCenti(Number(purchase.topup.amount)), 0);
       }
       // P1X tarafı: `processRefund` memoryCore'a dokunmuyorsa burası da dokunmaz.
     } else if (purchase.type === PurchaseType.ITEM && purchase.caravanItem) {

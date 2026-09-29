@@ -2,6 +2,7 @@ import { DOKTRIN_RELIK_ONEKLERI } from "./relik-onekleri";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { kazanimIziniYukselt } from "../user/item/kazanim.db";
+import { paraBirimiMi } from "../sk-cekirdek/para.rules";
 
 /**
  * Tier → Internal Level mapping for item grants.
@@ -61,7 +62,7 @@ export async function kademeliDropHavuzu() {
  * cleanly through Prisma's upsert.
  */
 async function ensureTradePairForItem(itemId: string, itemCode: string): Promise<void> {
-    if (itemCode === 'GOLD') return;
+    if (paraBirimiMi(itemCode)) return; // para birimi (GOLD · H2O) kendine karşı çift açmaz
 
     const goldItem = await prisma.item.findFirst({ where: { itemCode: 'GOLD' } });
     if (!goldItem) {

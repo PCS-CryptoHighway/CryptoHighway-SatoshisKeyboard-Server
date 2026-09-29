@@ -5,51 +5,51 @@
  "sayfalar": {
   "inventory.serial": {
    "baslik": "Sezon ve seri numarası",
-   "nedir": "“Sezon 1, No. 7”: eşya ilk düştüğünde verilir ve NFT'sine taşınır.",
+   "nedir": "“Sezon 1, No. 7”: klavye ya da Master ilk düştüğünde verilir ve kalıcıdır.",
    "nasil": [
-    "Erken ve küçük numaralar prim taşır.",
-    "Eşya el değiştirdiğinde numara hiç değişmez."
+    "Numaralar hesabında, gelen her klavye ya da Master için birer artar.",
+    "Ne reforge edersen et numara hiç değişmez."
    ],
-   "prototip": "Sezon ve seri numaraları henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Eşya oluşurken oyun sunucusu numaralar."
   },
   "inventory.history": {
    "baslik": "Eşya geçmişi",
-   "nedir": "Kazanılan sezonlar, en iyi sıra ve toplam pozisyon, eşya satıldığında yeni sahibine geçer.",
+   "nedir": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan reforge'lar.",
    "nasil": [
-    "StatTrak dersi: prim, sayacın büyük bir sayı göstermesinden değil, var olmasından gelir.",
-    "Şişirilebilen istatistikler fiyatı zar zor oynatır; “Sezon 3'ü kazandı” gibi yığılamayan, doğrulanabilir başarılar oynatır.",
-    "Kayıt o başarıları öne koyar."
+    "StatTrak dersi: değer büyük bir sayıdan değil, sayacın var olmasından gelir.",
+    "Şişirilebilen istatistikler az şey söyler; kayıt yalnız oyun sunucusunun saydığını gösterir.",
+    "Kayıt klavyede kalıcı olarak durur."
    ],
-   "prototip": "Pozisyonlar, bu klavyeyle açılan her pozisyonu sayar. En iyi sıra ve kazanılan sezonlar henüz izlenmiyor."
+   "prototip": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; reforge'lar ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz."
   },
   "inventory.weight": {
-   "baslik": "Yönetişim ağırlığı",
-   "nedir": "Bir klavyenin oy ağırlığı, forge'una harcanan KEYS'e eşittir.",
+   "baslik": "Kaldıraç",
+   "nedir": "Klavyenin kademesi ve seviyesi getirdiği kaldıracı belirler: Standard +1, 1.1x.",
    "nasil": [
-    "Kademeyle birlikte üssel büyür; forge etmek için bir sebep daha.",
-    "Bir oy için kilitlenen KEYS bire bir eklenir ve oy bitince geri gelir."
+    "Aynı anda tek klavye kuşanılır; terminal onun kaldıracını kullanır.",
+    "Master kuşanılmaz; yalnız klavyelerinin ne kadar ilerleyebileceğini belirler."
    ],
-   "prototip": "Oyun içi forge harcamasından sayılır, başarısız vuruşlar dâhil. Oylama yalnız klavyeleri sayar; Master'ın KEYS'i sayılmaz (oyun içi varsayım)."
+   "prototip": "Kaldıraç oyun sunucusunda klavyenin kademesi ve seviyesinden hesaplanır; Standard +0'daki ilk klavye 1x."
   },
   "inventory.nft": {
-   "baslik": "Oyun içi eşya mı, Core NFT mi",
-   "nedir": "Eşyalar oyunda doğar. Bazıları Metaplex Core NFT'sine dönüşür.",
+   "baslik": "Tek envanter",
+   "nedir": "Sahip olduğun her şey tek envanterde durur: klavyeler, Master, scroll'lar, kozmetikler ve gerisi.",
    "nasil": [
-    "Klavyeler ve Master'lar Paragon dönüşümlerinde çevrilir.",
-    "Kozmetikler, rozetler, çerçeveler, profil resimleri, scroll'lar, sezon NFT'leri ve LFA eşyaları istediğin zaman, H2O ödeyerek çevrilir.",
-    "Standard ve çevrilmemiş eşyalar cüzdanında görünmez, bir piyasada satılamaz ve teminat olamaz."
+    "Klavyeler ve Master öteki eşyalarının yanında durur; ikinci bir liste tutulmaz.",
+    "Scroll'lar birer yığındır, her reforge onları kullanır.",
+    "Raf yalnız gerçekten sahip olduğun kademe için çizilir."
    ],
-   "prototip": "Tasarım, henüz oyunda değil: H2O bedeli canlı SOL fiyatından 0,003 SOL, $0,10'lık H2O fiyatıyla (oyun içi değer) çevrilir, üstüne %5 eklenir ve 0,1 H2O'ya yukarı yuvarlanır. Bugün hiçbir şey basılmaz.",
+   "prototip": "Oyun sunucusundaki hesabından okunur: her modda ve her cihazda aynı liste.",
    "dengeler": [
-    "Ucuz bir rozeti çevirmek, göründüğü değerden pahalıya gelebilir."
+    "Tek liste tek bakılacak yer demek; uzun bir koleksiyon kaydırma ister."
    ]
   },
   "inventory.slots": {
    "baslik": "Ekipman yuvaları",
    "nedir": "Sistem istediğin kadar yuvayı destekler; yalnız dolu olanlar gösterilir.",
    "nasil": [
-    "Kilitli, boş bir yuva eksik bir şey gibi okunur; o yüzden çizilmez.",
-    "Su bloğu ilk ekipman parçasıdır ve ilk içerik güncellemesiyle gelir."
+    "Kilitli, boş bir yuva eksik bir şey gibi okunur; bu yüzden çizilmez.",
+    "Bugün tek yuva dolu: kuşandığın klavye."
    ],
    "prototip": "Klavyeler ve Master gösterilir; boş hiçbir şey çizilmez."
   },
@@ -57,11 +57,11 @@
    "baslik": "Kozmetikler",
    "nedir": "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.",
    "nasil": [
-    "Fun modül tablolarından, paketlerden, KEYS'ten, kozmetik oylamasından ve Günlük Seri kilometre taşlarından gelir.",
-    "Sezon şampiyonu bir sonraki sezon için bir kozmetik tasarlar; kozmetik onun adını taşır.",
+    "Kozmetik paketlerinden ve 7, 30, 100. gün Günlük Seri kilometre taşlarından.",
+    "Her birinin nadirliği var: yaygın, nadir, epik ya da kalıntı.",
     "Kozmetikler rekabet gücü vermez."
    ],
-   "prototip": "Dört nadirlikte 20 paket kozmetiği (yaygın, nadir, epik, kalıntı) ve 6 Günlük Seri kozmetiği. Burada paketlerden, hediye paketten, Günlük Seri kilometre taşlarından, Merge Fall'dan ve battle royale derecelerinden gelirler; tablo kesimleri henüz kozmetik vermiyor."
+   "prototip": "Dört nadirlikte 20 paket kozmetiği, ayrıca 7, 30, 100. günlerde Günlük Seri kozmetikleri ve rozetleri; oyun sunucusunda eşya olarak tutulur."
   }
  }
 }

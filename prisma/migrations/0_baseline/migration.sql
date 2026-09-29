@@ -4696,3 +4696,171 @@ CREATE TABLE "SkTreasuryDaily" (
     CONSTRAINT "SkTreasuryDaily_pkey" PRIMARY KEY ("id")
 );
 CREATE UNIQUE INDEX "SkTreasuryDaily_day_key" ON "SkTreasuryDaily"("day");
+
+-- SK (2.0) · M2 çekirdek (2026-09-28) — taban aynası (yeni tablolar; mevcut
+-- tablolara eklenen sütunlar ve `ActiveMission.keyboardRef` FK'si `20260928120000_sk_m2`de)
+CREATE TYPE "SkForgeKind" AS ENUM ('KEYBOARD', 'MASTER');
+
+CREATE TYPE "SkTier" AS ENUM ('STANDARD', 'PARAGON', 'ANCIENT', 'LEGENDARY', 'ANCIENT_LEGENDARY', 'PRIMAL', 'PAL');
+
+CREATE TYPE "SkKeyboardStatus" AS ENUM ('ACTIVE', 'EMBER');
+
+CREATE TYPE "SkRollPurpose" AS ENUM ('FORGE', 'PACK');
+
+CREATE TYPE "SkPackId" AS ENUM ('SCROLL', 'COSMETIC');
+
+CREATE TYPE "SkPackCurrency" AS ENUM ('GOLD', 'H2O');
+
+CREATE TABLE "SkKeyboard" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "userItemId" TEXT NOT NULL,
+    "kind" "SkForgeKind" NOT NULL,
+    "tier" "SkTier" NOT NULL DEFAULT 'STANDARD',
+    "plus" INTEGER NOT NULL DEFAULT 0,
+    "serial" INTEGER NOT NULL,
+    "season" INTEGER NOT NULL DEFAULT 1,
+    "batteryPlay" INTEGER NOT NULL DEFAULT 3,
+    "batteryRanked" INTEGER NOT NULL DEFAULT 3,
+    "equipped" BOOLEAN NOT NULL DEFAULT false,
+    "trialEndsAt" TIMESTAMP(3),
+    "status" "SkKeyboardStatus" NOT NULL DEFAULT 'ACTIVE',
+    "keysSpent" DECIMAL(36,0) NOT NULL DEFAULT 0,
+    "legend" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkKeyboard_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "SkSeed" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "serverSeed" TEXT NOT NULL,
+    "hash" TEXT NOT NULL,
+    "nonceCount" INTEGER NOT NULL DEFAULT 0,
+    "rotateAt" INTEGER NOT NULL DEFAULT 20,
+    "revealedAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkSeed_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "SkRoll" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "seedId" TEXT NOT NULL,
+    "nonce" INTEGER NOT NULL,
+    "clientSeed" TEXT NOT NULL,
+    "bps" INTEGER NOT NULL,
+    "purpose" "SkRollPurpose" NOT NULL,
+    "refId" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkRoll_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "SkForgeLog" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "strikeId" TEXT NOT NULL,
+    "keyboardId" TEXT NOT NULL,
+    "stepIndex" INTEGER NOT NULL,
+    "fromTier" "SkTier" NOT NULL,
+    "fromPlus" INTEGER NOT NULL,
+    "toTier" "SkTier" NOT NULL,
+    "toPlus" INTEGER NOT NULL,
+    "boost" BOOLEAN NOT NULL DEFAULT false,
+    "copy" BOOLEAN NOT NULL DEFAULT false,
+    "costGold" INTEGER NOT NULL DEFAULT 0,
+    "costP1x" DECIMAL(36,6) NOT NULL DEFAULT 0,
+    "costKeys" DECIMAL(36,0) NOT NULL DEFAULT 0,
+    "chanceBps" INTEGER NOT NULL,
+    "rollId" TEXT NOT NULL,
+    "success" BOOLEAN NOT NULL,
+    "resultJson" JSONB,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkForgeLog_pkey" PRIMARY KEY ("id")
+);
+
+CREATE TABLE "SkPackOpening" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "openingId" TEXT NOT NULL,
+    "packId" "SkPackId" NOT NULL,
+    "currency" "SkPackCurrency" NOT NULL,
+    "price" INTEGER NOT NULL,
+    "chainFee" INTEGER NOT NULL DEFAULT 0,
+    "rollId" TEXT NOT NULL,
+    "oddsRowId" TEXT NOT NULL,
+    "rewardJson" JSONB NOT NULL,
+    "cosmeticRollId" TEXT,
+    "buybackUntil" TIMESTAMP(3) NOT NULL,
+    "soldBackAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkPackOpening_pkey" PRIMARY KEY ("id")
+);
+
+CREATE UNIQUE INDEX "SkKeyboard_userItemId_key" ON "SkKeyboard"("userItemId");
+
+CREATE INDEX "SkKeyboard_userId_kind_idx" ON "SkKeyboard"("userId", "kind");
+
+CREATE UNIQUE INDEX "SkKeyboard_userId_serial_key" ON "SkKeyboard"("userId", "serial");
+
+CREATE INDEX "SkSeed_userId_createdAt_idx" ON "SkSeed"("userId", "createdAt");
+
+CREATE INDEX "SkRoll_userId_createdAt_idx" ON "SkRoll"("userId", "createdAt");
+
+CREATE UNIQUE INDEX "SkRoll_seedId_nonce_key" ON "SkRoll"("seedId", "nonce");
+
+CREATE UNIQUE INDEX "SkForgeLog_rollId_key" ON "SkForgeLog"("rollId");
+
+CREATE INDEX "SkForgeLog_userId_createdAt_idx" ON "SkForgeLog"("userId", "createdAt");
+
+CREATE UNIQUE INDEX "SkForgeLog_userId_strikeId_key" ON "SkForgeLog"("userId", "strikeId");
+
+CREATE UNIQUE INDEX "SkPackOpening_rollId_key" ON "SkPackOpening"("rollId");
+
+CREATE UNIQUE INDEX "SkPackOpening_cosmeticRollId_key" ON "SkPackOpening"("cosmeticRollId");
+
+CREATE INDEX "SkPackOpening_userId_createdAt_idx" ON "SkPackOpening"("userId", "createdAt");
+
+CREATE UNIQUE INDEX "SkPackOpening_userId_openingId_key" ON "SkPackOpening"("userId", "openingId");
+
+ALTER TABLE "SkKeyboard" ADD CONSTRAINT "SkKeyboard_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkKeyboard" ADD CONSTRAINT "SkKeyboard_userItemId_fkey"
+    FOREIGN KEY ("userItemId") REFERENCES "UserItem"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkSeed" ADD CONSTRAINT "SkSeed_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkRoll" ADD CONSTRAINT "SkRoll_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkRoll" ADD CONSTRAINT "SkRoll_seedId_fkey"
+    FOREIGN KEY ("seedId") REFERENCES "SkSeed"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkForgeLog" ADD CONSTRAINT "SkForgeLog_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkForgeLog" ADD CONSTRAINT "SkForgeLog_keyboardId_fkey"
+    FOREIGN KEY ("keyboardId") REFERENCES "SkKeyboard"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkForgeLog" ADD CONSTRAINT "SkForgeLog_rollId_fkey"
+    FOREIGN KEY ("rollId") REFERENCES "SkRoll"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+
+ALTER TABLE "SkPackOpening" ADD CONSTRAINT "SkPackOpening_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkPackOpening" ADD CONSTRAINT "SkPackOpening_rollId_fkey"
+    FOREIGN KEY ("rollId") REFERENCES "SkRoll"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+
+ALTER TABLE "SkPackOpening" ADD CONSTRAINT "SkPackOpening_cosmeticRollId_fkey"
+    FOREIGN KEY ("cosmeticRollId") REFERENCES "SkRoll"("id") ON DELETE NO ACTION ON UPDATE CASCADE;
+
+CREATE UNIQUE INDEX "SkKeyboard_one_equipped_per_user" ON "SkKeyboard"("userId") WHERE "equipped";
+CREATE UNIQUE INDEX "SkSeed_one_open_per_user" ON "SkSeed"("userId") WHERE "revealedAt" IS NULL;

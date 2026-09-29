@@ -9,7 +9,8 @@
  * notu) ve çekim/nakit-çıkış/harici ödeme kalıntısı arayan test yoktu.
  *
  * ═══ YASALAR ═══════════════════════════════════════════════════════════
- *  K1 `topup.seed.json` her satırı `currency: 'GOLD'` (oyun-içi) — USD/EUR/TRY yok.
+ *  K1 `topup.seed.json` her satırı OYUN-İÇİ para birimi (`PARA_BIRIMI_ITEM_KODLARI`:
+ *     GOLD · H2O — M2 S2-e, `sk-cekirdek/para.rules.ts`) — USD/EUR/TRY yok.
  *  K2 Hiçbir HTTP rotası withdraw/cashout/payout/deposit-real yolu açmaz
  *     (`router.<verb>('/…')` yol literalleri taranır; copy metni sayılmaz).
  *  K3 `storeproduct.seed.json` gerçek para birimi alanı taşımaz — fiyat
@@ -18,6 +19,7 @@
  */
 import fs from 'fs';
 import path from 'path';
+import { PARA_BIRIMI_ITEM_KODLARI } from '../../src/features/sk-cekirdek/para.rules';
 
 const KOK = process.cwd();
 
@@ -31,10 +33,13 @@ function rotaDosyalari(dir: string, out: string[] = []): string[] {
 }
 
 describe('Gerçek-para kalıntısı sıfır', () => {
-  it('K1 topup seed yalnız GOLD', () => {
+  it('K1 topup seed yalnız oyun-içi para birimi (GOLD · H2O)', () => {
     const seed = JSON.parse(fs.readFileSync(path.join(KOK, 'src/seed/topup.seed.json'), 'utf8')) as { id: string; currency: string }[];
     expect(seed.length).toBeGreaterThanOrEqual(3);
-    expect(seed.map(s => `${s.id}:${s.currency}`).filter(x => !x.endsWith(':GOLD'))).toEqual([]);
+    // Liste elle yazılmaz: kaynak `para.rules` (gerçek para birimi orada olamaz).
+    expect(PARA_BIRIMI_ITEM_KODLARI).not.toEqual(expect.arrayContaining(['USD', 'EUR', 'TRY', 'P1X']));
+    const oyunIci = new Set<string>(PARA_BIRIMI_ITEM_KODLARI);
+    expect(seed.map(s => `${s.id}:${s.currency}`).filter(s => !oyunIci.has(s.split(':')[1]))).toEqual([]);
   });
 
   it('K2 hiçbir rota withdraw/cashout/payout yolu açmaz', () => {

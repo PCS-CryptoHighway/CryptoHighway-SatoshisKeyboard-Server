@@ -5,7 +5,7 @@
   "wallet.connect": {
    "baslik": "Connect your account",
    "zincir": "both",
-   "nedir": "Attach an Apple or Google identity to this account so your gold, keyboard and results follow you to every device. Playing needs no wallet and no SOL.",
+   "nedir": "Attach an Apple or Google identity to this account so your gold, keyboard and results follow you to every device. Playing needs no crypto wallet.",
    "nasil": [
     "Sign in with Apple or Continue with Google: the system window opens; the game never sees your password.",
     "Your guest account stays the same account: the identity is attached to it, nothing is copied or reset.",
@@ -18,21 +18,21 @@
    "kararRef": "Design doc · Architecture (wallet and login)"
   },
   "wallet.passkey": {
-   "baslik": "Passkey or social login",
+   "baslik": "Apple or Google",
    "zincir": "both",
-   "nedir": "Two ways in for people without a crypto wallet, and how they differ.",
+   "nedir": "Two ways to keep your account, and what each one means.",
    "nasil": [
-    "Passkey: the key lives only on your device. No one can reach it, the company included. You set up recovery in case the device is lost.",
-    "Social login (Google, X or Apple): easier. The key is held by Reown’s infrastructure.",
-    "The difference is explained at sign-up, followed by “Are you sure?”."
+    "Sign in with Apple: Apple confirms who you are, and you can hide your email from the game.",
+    "Continue with Google: Google confirms who you are with your Google account.",
+    "Either one attaches to the same game account; the game never sees your password."
    ],
-   "prototip": "No passkey is saved to your device and no account is created.",
+   "prototip": "Sign-in runs through Firebase; no crypto wallet is created.",
    "urun": "A passkey smart wallet, and Google, X or Apple login through Jupiter Wallet Kit on Reown’s infrastructure.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (wallet and login)",
    "dengeler": [
-    "Social login also makes opening many accounts easier.",
-    "QR connection and social login depend on Reown’s WalletConnect infrastructure."
+    "If you lose that Apple or Google account, you lose the way back into this one.",
+    "One identity holds one game account."
    ]
   },
   "wallet.session": {
@@ -40,7 +40,7 @@
    "zincir": "off-chain",
    "nedir": "Design, not in the game yet: one signature at the start of a session.",
    "nasil": [
-    "Narrow scope and a time limit: trading only, 24 hours (in-game value).",
+    "Narrow scope and a time limit: trading only, 24 hours.",
     "No pop-ups while you play.",
     "It signs every trade with its price and timestamp, so anyone can recompute the record."
    ],
@@ -68,10 +68,10 @@
    "nedir": "A one-time pack when you connect your account with Apple or Google.",
    "nasil": [
     "Virtual dollars to trade with: $10,000, added once.",
-    "Design, not in the game yet: gold for batteries and some H2O, so a new player can try a few Ranked positions on the first day.",
+    "Gold for batteries and some H2O come with it: 300 gold and 40 H2O, so a new player can try a few positions on the first day.",
     "Once per account; Not now and guest play get none. Design, not in the game yet: generous early on, shrinking gradually over time."
    ],
-   "prototip": "$10,000 in virtual dollars on the game server, added to your balance, not replacing it. No gold, no H2O and no keyboards come with it.",
+   "prototip": "$10,000 in virtual dollars on the game server, added to your balance, not replacing it, plus 300 gold, 40 H2O, 3 Copy Scrolls and 1 Boost Scroll, your own Satoshi’s Keyboard Standard +0 (equipped) and a Quantum Reforge Master Standard +0. Once per account; an account connected before the kit existed gets it once on its next wallet visit.",
    "urun": "Virtual dollars and gold on the game server; the H2O comes from the H2O treasury to your wallet.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (starter pack has H2O); Open questions (starter pack)"
@@ -79,88 +79,88 @@
   "wallet.page": {
    "baslik": "Your wallet",
    "zincir": "on-chain",
-   "nedir": "What your address holds on chain, and every transaction that touched it.",
+   "nedir": "Everything you hold in the game, in one place.",
    "nasil": [
-    "On chain: KEYS, H2O and NFTs: keyboards, Masters and waterblocks from the Paragon transformation on, and any item you convert (cosmetics, badges, frames, profile pictures, scrolls, season NFTs, LFA items).",
-    "gold and virtual dollars are game balances on the game server, not in the wallet.",
-    "Rewards from the daily cutoff land here within seconds."
+    "Virtual dollars and gold: the two balances every mode shares.",
+    "H2O, shown with two decimals.",
+    "Your coin items and the latest activity on your account."
    ],
-   "prototip": "An on-chain wallet isn’t in the game yet: no address, signature or transaction is shown or invented. You connect your account with Apple or Google, and your virtual dollars are kept on the game server.",
+   "prototip": "Balances come from the game server; nothing here is on a blockchain and nothing here is a token.",
    "urun": "A Solana address: token accounts for KEYS and H2O, NFTs and transactions you can open in any explorer or in Phantom.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (what lives on chain)"
   },
   "wallet.value": {
-   "baslik": "Wallet value",
+   "baslik": "Balances, not prices",
    "zincir": "both",
-   "nedir": "What your KEYS and H2O are worth at current prices.",
+   "nedir": "Your wallet lists amounts; it doesn’t add them up into one price.",
    "nasil": [
-    "KEYS × the KEYS price + H2O × the H2O price.",
-    "NFTs, gold and virtual dollars are not counted."
+    "Virtual dollars, gold and H2O each show their own amount.",
+    "None of them turns back into real money, so no total is drawn."
    ],
-   "prototip": "In-game prices: KEYS at $1 and H2O at $0.10.",
+   "prototip": "Amounts come straight from the game server.",
    "urun": "Balances read from Solana; KEYS and H2O prices from Jupiter.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (live price)"
   },
   "wallet.keys": {
-   "baslik": "KEYS · Satoshi’s Keys",
+   "baslik": "H2O",
    "zincir": "on-chain",
-   "nedir": "The scarcest currency: the keys of Satoshi’s Keyboard. An SPL token on Solana.",
+   "nedir": "An in-game currency you can spend on packs.",
    "nasil": [
-    "Exactly 21,000,000 KEYS with 8 decimals. The smallest unit is the key: 1 KEYS = 100,000,000 key.",
-    "KEYS leave the treasury only as rewards: Ranked’s three cryptomarket lanes pay 625 KEYS each a day, plus weekly, monthly and season rewards. No presale, team share or airdrop.",
-    "Used to forge from the Paragon transformation on, buy packs, trade keyboards and Masters on the marketplace, and lock for votes. KEYS spent in the game never burn; they join the company’s stock for sale.",
-    "Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget."
+    "You can get it in the Store: three H2O bundles, bought with real money through the App Store.",
+    "It is shown with two decimals, like 1.25 H2O.",
+    "It stays in your account: it can’t be sold to other players or on the Item Terminal.",
+    "A pack opened with H2O sells back in H2O."
    ],
-   "prototip": "In-game balance at an in-game price of $1. No token exists here.",
+   "prototip": "Your H2O is a balance on the game server, kept in hundredths.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The KEYS treasury program pays the rewards; it can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies; KEYS distribution and buyback",
    "dengeler": [
-    "Until the lock, the treasury rules rest on the company’s word."
+    "H2O costs real money, and the game never offers a discount to buy more."
    ]
   },
   "wallet.sol": {
-   "baslik": "SOL: none needed",
+   "baslik": "No crypto needed",
    "zincir": "on-chain",
-   "nedir": "Your SOL balance stays at 0 and you can still do everything.",
+   "nedir": "Everything in this game works without a crypto wallet.",
    "nasil": [
-    "Kora pays each network fee in SOL and takes the same value plus a small margin from the transaction’s own currency: H2O for batteries and gift H2O; key for KEYS listings, the marketplace, vote locks and forging from Paragon on; gold for gold-only forges; USDC for USDC batteries.",
-    "The KEYS token account rent of 0.00203928 SOL comes out of your first KEYS reward, once."
+    "There are no network fees: prices in the game are paid in gold, virtual $ or H2O.",
+    "Nothing in your wallet here lives on a blockchain."
    ],
-   "prototip": "Ranked batteries and gift H2O charge an in-game 0.000015 SOL fee at the live SOL price, an in-game H2O price of $0.10 and an in-game 5% margin.",
+   "prototip": "Your account is a game account on the game server, signed in through Apple or Google.",
    "urun": "Kora fee payer on Solana.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (fees)"
   },
   "wallet.rent": {
-   "baslik": "Token account rent",
+   "baslik": "Live data, virtual $",
    "zincir": "on-chain",
-   "nedir": "Solana needs a token account before an address can hold KEYS.",
+   "nedir": "Prices are live; the money is virtual.",
    "nasil": [
-    "Opening it costs 0.00203928 SOL of rent.",
-    "It comes out of your first KEYS reward at the KEYS price, once; a smaller first reward is taken whole.",
-    "Later rewards arrive in full, apart from the 1 KEYS shield if you hold Satoshi’s Keyboard."
+    "Market prices come live from the exchange; when a price can’t be read, the game shows OFFLINE and invents nothing.",
+    "Every position and every balance in the game is virtual.",
+    "Virtual dollars are never sold, not even in the Store."
    ],
-   "prototip": "Converted at an in-game KEYS price of $1 and the SOL price last seen ($150 if none).",
+   "prototip": "Live prices are read on the game server; balances are kept there too.",
    "urun": "Token account opened with the first reward transfer.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (first reward pays the rent)",
    "dengeler": [
-    "Near rank 100 the rent eats a large part of the first reward."
+    "Virtual dollars can’t be bought, so a lost balance is rebuilt only by playing."
    ]
   },
   "wallet.nfts": {
-   "baslik": "NFTs",
+   "baslik": "Get H2O",
    "zincir": "on-chain",
-   "nedir": "Items that became NFTs and now sit in your wallet.",
+   "nedir": "Three H2O bundles in the Store, next to GET GOLD.",
    "nasil": [
-    "Keyboards and Masters become NFTs when they transform into Paragon; the mint is paid in H2O.",
-    "Items without tiers, such as cosmetics, become NFTs only when you convert them, also for H2O.",
-    "Everything below Paragon stays in the game. A failed forge never burns the item; a Primal Ancient Legendary keyboard is used up when it becomes Satoshi’s Keyboard."
+    "Each bundle shows how much H2O it holds and its price before you buy.",
+    "One is marked as the suggested choice; there are no fake discounts or bonus labels.",
+    "The purchase goes through the App Store; the H2O lands in your account once the game server confirms it."
    ],
-   "prototip": "In-game mint addresses; the cost uses the live SOL price, a 0.003 SOL mint and an in-game 5% margin.",
+   "prototip": "Amounts and prices are the ones in the App Store listing; the game server credits them in hundredths of H2O.",
    "urun": "Solana NFTs; the H2O goes to the company.",
    "urunKarari": true,
    "kararRef": "Design doc · Items and NFTs"
@@ -168,13 +168,13 @@
   "wallet.activity": {
    "baslik": "Activity",
    "zincir": "both",
-   "nedir": "Every transaction for this address, newest first, with its signature.",
+   "nedir": "Every change to your game balances, newest first.",
    "nasil": [
-    "Cutoff rewards: the server signs the winner list, then the treasury program sends the transfers.",
-    "NFT mints and conversions show the H2O they cost.",
-    "Confirm time is how long the transaction took to land."
+    "The starter pack, reforge costs, pack openings and sell-backs, streak gold and H2O purchases each get a line.",
+    "Each line shows what changed and when.",
+    "Lines come from the game’s single ledger, so the same change is never counted twice."
    ],
-   "prototip": "In-game signatures and confirm times between 0.4 and 2 s. Only cutoff rewards and item mints are listed; scroll conversions, Ranked batteries and gift H2O are not.",
+   "prototip": "The last 30 changes, read from the game server.",
    "urun": "Solana transaction signatures, visible in any explorer.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (who decides the winners)"

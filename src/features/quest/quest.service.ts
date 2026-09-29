@@ -21,6 +21,8 @@ import { HttpError } from '../../core/types/error';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutationTx, EconomyItemGrant } from '../memoryCore/economy.service';
 import { toUtcMidnight, DAY_MS } from '../../utils/time';
+import { skGorevleri, skGorevOdulu, skGoreviMi } from '../sk-ilerleme/gorev.service';
+import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 
 // Liste artık ÇALIŞMA ZAMANINDA yaşıyor (`quest.metrics.ts`): bir tip
 // birleşimi derlemede silinir ve hiçbir nöbet onu sayamaz. Ölçüm bu körlüğün
@@ -46,6 +48,10 @@ export interface QuestHomeEntry {
   claimed: boolean;
   rewardGold: number;
   rewardItems: EconomyItemGrant[];
+  /** DAILY = CH günün seti · ONCE = SK görevi (M2 S2-d, ömürde bir). */
+  cadence?: 'DAILY' | 'ONCE';
+  /** Yalnız SK satırında: varış sunucudan (metric'ten türemez). */
+  route?: string | null;
 }
 
 export interface QuestHomeResult {
@@ -88,13 +94,18 @@ async function ensureAssignments(userId: string, now: Date) {
 export async function getQuestHome(
   userId: string,
   now: Date = new Date(),
+  dil: Dil = 'en',
 ): Promise<QuestHomeResult> {
   const serverNow = now.toISOString();
+  // M2 · S2-d: SK görevleri aynı listede, kendi bayrağıyla (CH günlük setinden bağımsız).
+  const sk = await skGorevleri(userId, now, dil);
+  const yalnizSk = (): QuestHomeResult =>
+    sk.length > 0 ? { available: true, serverNow, quests: sk } : { available: false, serverNow };
   const flags = await evaluateFlagsForUser(userId);
-  if (!flags.QUESTS_ENABLED?.enabled) return { available: false, serverNow };
+  if (!flags.QUESTS_ENABLED?.enabled) return yalnizSk();
 
   const { defs, dayKey } = await ensureAssignments(userId, now);
-  if (defs.length === 0) return { available: false, serverNow };
+  if (defs.length === 0) return yalnizSk();
 
   const assignments = await prisma.userQuestAssignment.findMany({
     where: { userId, dayKeyUtc: dayKey, questId: { in: defs.map(d => d.id) } },
@@ -105,7 +116,7 @@ export async function getQuestHome(
     available: true,
     serverNow,
     dayKey: dateKeyOf(dayKey),
-    quests: defs.map(d => {
+    quests: defs.map((d): QuestHomeEntry => {
       const a = byQuest.get(d.id);
       return {
         code: d.code,
@@ -118,8 +129,9 @@ export async function getQuestHome(
         claimed: Boolean(a?.claimedAt),
         rewardGold: d.rewardGold,
         rewardItems: rewardItems(d.rewardItemsJson),
+        cadence: 'DAILY' as const,
       };
-    }),
+    }).concat(sk),
   };
 }
 
@@ -258,6 +270,8 @@ export async function claimQuest(
   questCode: string,
   now: Date = new Date(),
 ): Promise<QuestClaimResult> {
+  // M2 · S2-d: SK görevi (`sk.` önekli, ömürde bir) kendi kapısından geçer.
+  if (skGoreviMi(questCode)) return skGorevOdulu(userId, questCode, now);
   const flags = await evaluateFlagsForUser(userId);
   if (!flags.QUESTS_ENABLED?.enabled) throw new HttpError(404, 'Quests not available');
   // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).

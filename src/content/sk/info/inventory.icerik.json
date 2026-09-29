@@ -5,12 +5,12 @@
   "inventory.serial": {
    "baslik": "Season and serial number",
    "zincir": "both",
-   "nedir": "“Season 1, No. 7”: given when an item first drops, and carried into its NFT.",
+   "nedir": "“Season 1, No. 7”: given when a keyboard or Master first drops, and kept for good.",
    "nasil": [
-    "Early and low numbers carry a premium.",
-    "The number never changes when the item changes hands."
+    "Numbers count up in your account, one for each keyboard or Master it receives.",
+    "The number never changes, whatever you reforge."
    ],
-   "prototip": "Season and serial numbers aren’t in the game yet; this page describes the design.",
+   "prototip": "Numbered by the game server when the item is created.",
    "urun": "Recorded by the game server at the first drop, written into the NFT on conversion.",
    "urunKarari": true,
    "kararRef": "Design doc · Collector value on normal keyboards"
@@ -18,45 +18,45 @@
   "inventory.history": {
    "baslik": "Item history",
    "zincir": "off-chain",
-   "nedir": "Seasons won, best rank and total positions pass to the new owner when the item is sold.",
+   "nedir": "A keyboard keeps its own record: the positions opened with it and the reforges made on it.",
    "nasil": [
-    "The StatTrak lesson: the premium comes from the counter existing, not from a big number.",
-    "Stats that can be pumped barely move the price; verifiable achievements that can’t be stacked, like “Won Season 3”, do.",
-    "The record puts those achievements first."
+    "The StatTrak lesson: the value comes from the counter existing, not from a big number.",
+    "Stats that can be pumped say little; the record shows only what the game server counted.",
+    "The record stays with the keyboard for good."
    ],
-   "prototip": "Positions count every position opened with this keyboard. Best rank and seasons won aren’t tracked yet.",
+   "prototip": "Positions count every position opened with this keyboard; reforges count every strike on it. Best rank and seasons won aren’t tracked.",
    "urun": "Recorded by the game server and carried with the NFT.",
    "urunKarari": true,
    "kararRef": "Design doc · Collector value on normal keyboards"
   },
   "inventory.weight": {
-   "baslik": "Governance weight",
+   "baslik": "Leverage",
    "zincir": "both",
-   "nedir": "A keyboard’s voting weight equals the KEYS spent on its forge.",
+   "nedir": "A keyboard’s tier and level set the leverage it brings: Standard +1 is 1.1x.",
    "nasil": [
-    "It grows exponentially with the tier, one more reason to forge.",
-    "KEYS locked for a vote add one to one and come back when the vote ends."
+    "Only one keyboard is equipped at a time; the terminal uses its leverage.",
+    "Your Master is never equipped; it only sets how far your keyboards can go."
    ],
-   "prototip": "Counted from in-game forge spending, failed strikes included. The vote counts keyboards only; the Master’s KEYS don’t count (in-game assumption).",
+   "prototip": "Leverage is computed on the game server from the keyboard’s tier and level; a first keyboard at Standard +0 is 1x.",
    "urun": "Counted from on-chain forge spending.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"
   },
   "inventory.nft": {
-   "baslik": "In-game item or Core NFT",
+   "baslik": "One inventory",
    "zincir": "both",
-   "nedir": "Items start in the game. Some become Metaplex Core NFTs.",
+   "nedir": "Everything you own sits in one inventory: keyboards, the Master, scrolls, cosmetics and the rest.",
    "nasil": [
-    "Keyboards and Masters convert at their Paragon transformation.",
-    "Cosmetics, badges, frames, profile pictures, scrolls, season NFTs and LFA items convert whenever you choose, paid in H2O.",
-    "Standard and unconverted items don’t show in your wallet, can’t be sold on a market and can’t be collateral."
+    "Keyboards and the Master sit beside your other items; nothing is kept in a second list.",
+    "Scrolls are one stack each, used by every reforge.",
+    "A shelf is drawn only for a tier you actually own."
    ],
-   "prototip": "Design, not in the game yet: the H2O cost is 0.003 SOL at the live SOL price, converted at an H2O price of $0.10 (in-game value), plus 5%, rounded up to 0.1 H2O. Nothing is minted today.",
+   "prototip": "Read from your account on the game server: the same list in every mode and on every device.",
    "urun": "Mint and rent (~0.003 SOL) paid through Kora; the H2O equivalent goes to the company.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (items start in-game)",
    "dengeler": [
-    "Converting a cheap badge can cost more than it seems worth."
+    "One list means one place to look, so a long collection needs scrolling."
    ]
   },
   "inventory.slots": {
@@ -65,7 +65,7 @@
    "nedir": "The system supports any number of slots; only filled ones are shown.",
    "nasil": [
     "A locked, empty slot reads like something missing, so it isn’t drawn.",
-    "The waterblock is the first piece of equipment and arrives with the first content update."
+    "Today one slot is filled: your equipped keyboard."
    ],
    "prototip": "Keyboards and the Master are shown; nothing empty is drawn.",
    "urun": "Game server item model.",
@@ -77,11 +77,11 @@
    "zincir": "both",
    "nedir": "Keyboard looks, animations, badges, frames and profile pictures.",
    "nasil": [
-    "From Fun module leaderboards, packs, KEYS, the cosmetic vote and Daily Streak milestones.",
-    "A season champion designs a cosmetic for the next season; it carries their name.",
+    "From Cosmetic Packs and Daily Streak milestones at days 7, 30 and 100.",
+    "Each one has a rarity: Common, Rare, Epic or Relic.",
     "Cosmetics give no competitive power."
    ],
-   "prototip": "20 pack cosmetics in four rarities (Common, Rare, Epic, Relic) plus 6 Daily Streak cosmetics. Here they come from packs, the gift pack, Daily Streak milestones, Merge Fall and battle royale places; leaderboard cutoffs give none yet.",
+   "prototip": "20 pack cosmetics in four rarities, plus Daily Streak cosmetics and badges at days 7, 30 and 100, kept as items on the game server.",
    "urun": "In-game items; Core NFTs on conversion.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics"

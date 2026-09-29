@@ -8,6 +8,8 @@ import { seedStreakMilestones } from './streak-milestones.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
 import { seedContentTranslations } from './content-translation.seed';
 import { seedCoinEsyalari } from './coin-esyalari.seed';
+import { seedSkItems } from './sk-items.seed';
+import { seedSkGorevleri } from './sk-gorevler.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { SUBSCRIPTION_PLAN_SEEDS } from './subscription-plans';
 import {
@@ -444,6 +446,10 @@ export async function seedMasterItems() {
       create: { ...item, status: 'ACTIVE', gameId: lfaGame?.id ?? null },
     });
   }
+  // SK (2.0) · M2 — SK_KEYBOARD · SK_MASTER · SK_COSMETIC · H2O (tek envanter).
+  await seedSkItems(prisma);
+  // SK · M2 S2-d — 6 SK görevi (cadence ONCE; bayrak arkasında).
+  await seedSkGorevleri(prisma);
 }
 
 async function seedUserItems() {
@@ -772,10 +778,26 @@ async function seedPackDefinitions() {
 
 async function seedTopUps() {
   const topups = readSeed<
-    Array<{ id: string; storeProductId: string; currency: string; amount: string | number }>[number]
+    Array<{
+      id: string;
+      storeProductId: string;
+      currency: string;
+      /**
+       * `null` = miktar HENÜZ KARARLAŞMADI (M2 · S2-e'de H2O kademeleri böyle
+       * doğdu; miktarları `DERSLER.md` KARAR 20 ile yazıldı). Yer tutucu
+       * miktar YAZILMAZ — 0 ya da uydurma bir sayı, fiyatı 0 olan aktif ürün
+       * sınıfının ikizi olurdu (`catalog-prices.config.ts`). Satır yaratılmaz;
+       * ürün satırı zaten `INACTIVE` doğar.
+       */
+      amount: string | number | null;
+    }>[number]
   >('topup.seed.json');
 
   for (const topup of topups) {
+    if (topup.amount === null || topup.amount === undefined) {
+      console.log(`  topup ${topup.id}: miktar Reader'da (null) — satır YARATILMADI`);
+      continue;
+    }
     const storeProductId = mappedId(storeProductIdMap, topup.storeProductId);
     const storeProductExists = await prisma.storeProduct.findUnique({ where: { id: storeProductId } });
     if (!storeProductExists) continue;

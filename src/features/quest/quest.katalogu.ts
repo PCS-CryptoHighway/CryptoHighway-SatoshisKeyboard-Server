@@ -23,6 +23,7 @@
  * içinden kazanılır, görevden dağıtılmaz.
  */
 
+import { QUESTS } from '../sk-ilerleme/growth.rules';
 import { QuestMetric } from './quest.metrics';
 
 export interface QuestOdulItem {
@@ -135,3 +136,65 @@ export const QUEST_KATALOGU: QuestTanimi[] = [
     rewardItems: [{ itemCode: 'REFINEMENT_COPY_SCROLL', quantity: 1, level: 0 }],
   },
 ];
+
+/**
+ * ═══ SK (2.0) GÖREVLERİ — M2 · S2-d, 2026-09-28 ════════════════════════════
+ * `M2-MIMARI-NOTU.md` §2.4 · §3.4: SK'nin 6 görevi aynı `QuestDefinition`
+ * tablosuna yazılır (ayrı `SkQuestClaim` DOĞMAZ), `/quests/home` TEK liste.
+ * Ama CH günlük havuzundan AYRI durur, çünkü üç şeyi farklıdır:
+ *  · `cadence: 'ONCE'` — ömürde bir; `todaysDefinitions` yalnız DAILY çeker,
+ *    günün herkese-aynı rotasyonuna GİRMEZ (ulaşılabilirlik yasası korunur).
+ *  · İlerleme `tickQuest` ile SAYILMAZ; SK sayaçlarından OKUNUR
+ *    (`sk-ilerleme/gorev.service.ts`). Bu yüzden metric'leri `QUEST_METRICS`e
+ *    girmez (G5 "her sayaç tetiklenir" onları beklemez).
+ *  · Varış metric'ten türemez: satır sunucudan `route` ile iner. CH
+ *    `QuestStripView#hedef` bilinmeyen metric'e GO çizmez (uydurma rota
+ *    yok); SK rotası iOS'ta I3-d/I3-k'nın işi — `quest-rota-kapsami` nöbeti
+ *    bu yüzden yalnız CH literal metric'lerini sayar, SK satırları sabit
+ *    adla (`SK_GOREV_OLCUSU`) yazılır.
+ * Metin ve sayılar tek kaynaktan: `sk-ilerleme/growth.rules.ts` `QUESTS`
+ * (TR `ilerleme.metin.tr.ts`). Ödül yalnız gold (P1X ASLA).
+ */
+export const SK_GOREV_ONEKI = 'sk.';
+
+/** Görev kimliği → okunan SK sayacı (bilgi amaçlı `metric`). */
+export const SK_GOREV_OLCUSU: Record<string, string> = {
+  'close-10': 'SK_CLOSED_TRADES',
+  'three-green-days': 'SK_PROFITABLE_DAY_RUN',
+  'first-forge': 'SK_REFORGES',
+  'first-pack': 'SK_PACKS_OPENED',
+  'craft-taste': 'SK_RANKED_TRADES',
+  'streak-3': 'SK_STREAK_DAYS',
+};
+
+/** Görev kimliği → oyuncunun gideceği yer (`trial.rules` `PathRoute`); null = gidilecek ekran yok. */
+export const SK_GOREV_ROTASI: Record<string, string | null> = {
+  'close-10': '/terminal',
+  'three-green-days': '/terminal',
+  'first-forge': '/forge',
+  'first-pack': '/packs',
+  'craft-taste': '/terminal',
+  'streak-3': null,
+};
+
+export interface SkGorevTanimi {
+  code: string;
+  questId: string;
+  title: string;
+  line: string;
+  metric: string;
+  target: number;
+  rewardGold: number;
+  route: string | null;
+}
+
+export const SK_GOREV_KATALOGU: SkGorevTanimi[] = QUESTS.map(q => ({
+  code: `${SK_GOREV_ONEKI}${q.id}`,
+  questId: q.id,
+  title: q.title,
+  line: q.body,
+  metric: SK_GOREV_OLCUSU[q.id]!,
+  target: q.goal,
+  rewardGold: q.gold,
+  route: SK_GOREV_ROTASI[q.id] ?? null,
+}));

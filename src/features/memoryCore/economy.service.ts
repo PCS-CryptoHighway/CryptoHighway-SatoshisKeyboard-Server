@@ -152,7 +152,25 @@ export type EconomyMutationKind =
    * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +
    * tekrar korumasıdır (`caravan-official:<uid>:<clientKey>`), `deltaGold: 0`.
    */
-  | 'CARAVAN_OFFICIAL_PURCHASE';
+  | 'CARAVAN_OFFICIAL_PURCHASE'
+  /**
+   * SK (2.0) · M2 (`M2-MIMARI-NOTU.md` §3.4). Anahtarlar deterministik:
+   * kit `sk-starter-kit:<uid>` (hesap başına bir kez; G4 — h.34 paketinin
+   * aynı bağlanma olayına İKİNCİ mutasyon, ikinci paket doğmaz) · forge
+   * `sk-forge:<strikeId>` · paket `sk-pack:<openingId>` / geri alım
+   * `sk-pack-buyback:<openingId>` · seri `sk-streak:<uid>:<gün>`. H2O bir
+   * `Item` yığınıdır (centi, `para.rules` `H2O_UNIT_SCALE`) ve `items` ile
+   * geçer — yeni sütun açılmadı.
+   */
+  | 'SK_STARTER_KIT'
+  | 'SK_FORGE_COST'
+  | 'SK_PACK_OPEN'
+  | 'SK_PACK_BUYBACK'
+  | 'SK_STREAK_REWARD'
+  | 'SK_QUEST_REWARD'
+  | 'SK_TRIAL'
+  | 'SK_H2O_TOPUP'
+  | 'SK_AD_H2O';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
@@ -362,9 +380,15 @@ export async function applyMutationTx(
   }
 
   // ── Gold + item grant'leri ───────────────────────────────────────────────
+  // 🔴 `kokenden` TANIMLIYDI, HİÇ ÇAĞRILMIYORDU (M2 · S2-e ölçümü, 2026-09-28):
+  // başlığı "`source` kopyanın KÖKENİNİ belirler, yalnız 'IAP' nakit sayılır"
+  // diyor, gövde her satıra `'EARNED'` yazıyordu — yani IAP paketinden gelen
+  // eşya kazanılmış sayılıp nakit rayına çıkabiliyordu (GEREK-1353'ün kendi
+  // kapısı). Belgelenen niyet uygulanıyor; başka hiçbir kaynak etkilenmez.
+  const koken = kokenden(cmd.source);
   if (deltaGold > 0) {
     // Para birimi — rozet anlamsız; `UNKNOWN` AÇIKÇA seçilir.
-    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, 'EARNED', 'UNKNOWN');
+    await addUserItemByCode(tx, cmd.userId, 'GOLD', deltaGold, 0, koken, 'UNKNOWN');
   }
   for (const item of cmd.items ?? []) {
     if (item.quantity <= 0) continue;
@@ -376,7 +400,7 @@ export async function applyMutationTx(
     // Değişen tek şey: BİLEN taraf artık söyleyebiliyor. Söylemezse `UNKNOWN`
     // kalır ve `UNKNOWN` rozet basmaz — fail-closed, örtük bir `EARNED_*` yok.
     await addUserItemByCode(
-      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, 'EARNED',
+      tx, cmd.userId, item.itemCode, item.quantity, item.level ?? 0, koken,
       cmd.acquisition ?? 'UNKNOWN',
       cmd.acquisitionLabel ?? null,
     );

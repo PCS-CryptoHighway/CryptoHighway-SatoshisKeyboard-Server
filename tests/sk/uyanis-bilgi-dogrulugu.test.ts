@@ -58,9 +58,10 @@ const metin = (s: Sayfa) => cizilen(s).join('\n');
 
 // ── U1 ────────────────────────────────────────────────────────────────────
 const EN_YASAK: [RegExp, string][] = [
-  // h.34 (sk-arcade, 2026-09-27): paket VERİLİYOR ama yalnız sanal $; prototipin
-  // gold/H2O'lu paketi verilmez (erisilen-bilgi-dogrulugu E4).
-  [/\b300 gold\b|\b40 H2O\b/i, 'verilmeyen başlangıç paketi (gold/H2O)'],
+  // h.34 (sk-arcade, 2026-09-27): paket sanal $ verir; M2 · S2-a (2026-09-28): G4 kiti
+  // gold 300 · H2O 40 · klavye · Master da verir → "300 gold / 40 H2O" artık YASAK DEĞİL,
+  // sayıları koddan erisilen-bilgi-dogrulugu E4 ölçer. Verilmeyen şey: küçülen paket.
+  [/shrinks gradually over time(?!.*not in the game yet)/i, 'küçülen paket vaadi (tasarım işaretsiz)'],
   [/\bthis browser\b/i, 'tarayıcı prototipi'],
   [/\byour browser\b/i, 'tarayıcı prototipi'],
   [/\bprototype\b/i, '"prototype" sözcüğü (oyun, prototip değil)'],
@@ -70,7 +71,6 @@ const EN_YASAK: [RegExp, string][] = [
   [/\bfirst 30 minutes\b/i, 'kurulmamış 30 dk deneme'],
 ];
 const TR_YASAK: [RegExp, string][] = [
-  [/\b300 gold\b|\b40 H2O\b/i, 'verilmeyen başlangıç paketi (gold/H2O)'],
   [/tarayıcı/i, 'tarayıcı prototipi'],
   [/prototip/i, '"prototip" sözcüğü (oyun, prototip değil)'],
   [/\b(Phantom|MetaMask|Jupiter Wallet|Jupiter Mobile)\b/, 'kripto cüzdan markası'],

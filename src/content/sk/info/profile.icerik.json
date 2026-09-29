@@ -9,9 +9,9 @@
    "nasil": [
     "Open positions never appear, so nobody can copy a trade that is still running.",
     "Every number comes from signed trade records.",
-    "Fun and Ranked can be viewed together or apart."
+    "With no closed trade yet, the page says so and draws nothing."
    ],
-   "prototip": "The profile page isn’t in the game yet; your closed terminal trades are already kept on the game server.",
+   "prototip": "Your closed trades, read from the game server.",
    "urun": "Game server, from signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -19,14 +19,14 @@
   "profile.stats": {
    "baslik": "Trading stats",
    "zincir": "off-chain",
-   "nedir": "Six numbers from your closed trades.",
+   "nedir": "Design, not in the game yet: six numbers from your closed trades.",
    "nasil": [
     "Win rate: trades that closed with net PnL above zero, out of all closed trades.",
     "Net PnL: every closed trade added up, after all costs.",
     "Average trade: the mean percent PnL, each trade measured on its own margin.",
     "Volume: the sum of position sizes (margin × leverage). Liquidations: trades a liquidation closed."
    ],
-   "prototip": "Trading stats aren’t in the game yet; your closed Fun and Ranked terminal trades are already kept on the game server.",
+   "prototip": "Trading stats aren’t in the game yet; this page describes the design.",
    "urun": "Game server, from signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -39,23 +39,23 @@
     "Net means after every cost: fees, price impact, slippage and borrow.",
     "The dashed line is zero."
    ],
-   "prototip": "The PnL chart isn’t in the game yet; your closed terminal trades are already kept on the game server.",
+   "prototip": "Drawn from your signed closed trades on the game server; with none yet, the curve stays empty and says what draws it.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
   },
   "profile.card": {
-   "baslik": "Verifiable PnL card",
+   "baslik": "Signed trades",
    "zincir": "off-chain",
-   "nedir": "A card you can share where every number can be checked.",
+   "nedir": "Your closed trades, where every number can be checked.",
    "nasil": [
-    "Each trade is signed with your session key the moment it closes.",
+    "Each trade is signed by the game server the moment it closes.",
     "Signed: market, side, leverage, margin, size, entry and exit price, open and close time, close reason, payout and net PnL.",
-    "Verify recomputes every signature right here. Change a signed number and its signature fails. Try it.",
-    "Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are signed as well; records signed before those fields were added still verify against the earlier list.",
-    "Only closed trades are on the card."
+    "Verify recomputes every signature on your phone. Change a signed number and its signature fails.",
+    "Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are signed as well.",
+    "Only closed trades are listed."
    ],
-   "prototip": "The shareable card isn’t in the game yet. The game server already signs closed terminal trades (Ed25519) and publishes its public key, so anyone can check them.",
+   "prototip": "Signed on the game server with Ed25519; your phone checks each signature itself with the server’s public key.",
    "urun": "Session key signatures; winners’ records open to everyone after each cutoff.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"

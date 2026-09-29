@@ -28,3 +28,37 @@ export function dolardanP1x(usd: number): number {
 export function p1xtenDolar(p1x: number): number {
   return p1x / P1X_PER_DOLAR
 }
+
+/**
+ * H2O birimi (M2 · `M2-MIMARI-NOTU.md` §3.5 · §9 D10): `H2O` bir `Item`
+ * yığınıdır ve `UserItem.quantity` **centi-H2O** tutar (1 H2O = 100 centi).
+ * Tek sabit burada; ekran 2 hane gösterir. `EconomyMutation`a sütun
+ * açılmadı — H2O `items` ile geçer.
+ */
+export const H2O_UNIT_SCALE = 100
+
+/**
+ * H2O → centi. Centi TAMSAYIDIR: 0,01'in altı yuvarlanır (en yakın);
+ * negatif ya da sonlu olmayan tutar hata (para uydurulmaz).
+ */
+export function h2odanCenti(h2o: number): number {
+  if (!Number.isFinite(h2o) || h2o < 0) throw new RangeError(`invalid h2o amount: ${h2o}`)
+  return Math.round(h2o * H2O_UNIT_SCALE)
+}
+
+export function centidenH2o(centi: number): number {
+  return centi / H2O_UNIT_SCALE
+}
+
+/**
+ * Oyun içi PARA BİRİMİ olan `Item` kodları (M2 · S2-e). Para birimi eşya
+ * değildir: Item Terminal'e ilan edilmez, hediye edilmez, takas edilmez,
+ * düşüş havuzunda çift açılmaz. CH bu kuralı GOLD için kod kod yazıyordu
+ * (`createStoreItem` · gift · barter · trade pair · lfa drop); H2O aynı
+ * roldedir ve aynı kapılardan geçer — tek liste, tek soru: `paraBirimiMi`.
+ */
+export const PARA_BIRIMI_ITEM_KODLARI = ['GOLD', 'H2O'] as const
+
+export function paraBirimiMi(itemCode: string | null | undefined): boolean {
+  return itemCode != null && (PARA_BIRIMI_ITEM_KODLARI as readonly string[]).includes(itemCode)
+}

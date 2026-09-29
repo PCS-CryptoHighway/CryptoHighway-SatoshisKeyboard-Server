@@ -12,6 +12,7 @@
 
 import prisma from '../src/core/config/db';
 import { QUEST_KATALOGU } from '../src/features/quest/quest.katalogu';
+import { seedSkGorevleri } from '../src/seed/sk-gorevler.seed';
 
 async function main() {
   for (const q of QUEST_KATALOGU) {
@@ -41,6 +42,8 @@ async function main() {
     console.log(`✓ ${row.code} (active=${row.active})`);
   }
   console.log(`— ${QUEST_KATALOGU.length} tanım yazıldı.`);
+  // SK (2.0) · M2 S2-d — 6 SK görevi, cadence ONCE (`src/seed/sk-gorevler.seed.ts`).
+  await seedSkGorevleri(prisma);
 }
 
 main()

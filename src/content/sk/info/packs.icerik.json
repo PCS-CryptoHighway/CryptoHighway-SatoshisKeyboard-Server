@@ -9,9 +9,9 @@
    "nasil": [
     "Odds are shown before you buy and add up to 100%.",
     "Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.",
-    "Every opening has a chain fee, taken in the pack’s currency."
+    "Every opening also has a small fee in the pack’s currency: 1 gold or 0.2 H2O."
    ],
-   "prototip": "Design, not in the game yet: commit-reveal dice shared with the forge; a cosmetic pack takes a second roll to pick one of the five cosmetics in its rarity. Prices, odds and fees are in-game values.",
+   "prototip": "The same verifiable dice as the keyboard reforge, on the game server. A cosmetic pack takes a second roll to pick one cosmetic within its rarity. The odds you see are the ones the game server rolls against.",
    "urun": "On-chain verifiable randomness, as in Jupiter Gacha. Results are checkable by anyone.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs"
@@ -25,7 +25,7 @@
     "Only for pack items. Drops can’t be cashed.",
     "So bad luck costs at most 15% of the pack price."
    ],
-   "prototip": "In-game balances.",
+   "prototip": "The refund is paid in the currency you opened with: 102 gold for a Scroll Pack, 170 gold for a Cosmetic Pack.",
    "urun": "gold packs pay back gold. KEYS packs are priced in key: spent key go to the for-sale stock and the 85% is paid in key from that stock, never from the treasury. H2O packs return H2O to the treasury and pay back from treasury H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs",
@@ -37,28 +37,28 @@
   "packs.currency": {
    "baslik": "Pack currencies",
    "zincir": "both",
-   "nedir": "Packs are bought with gold, H2O or KEYS.",
+   "nedir": "Packs here are opened with in-game currency: gold or H2O.",
    "nasil": [
-    "Each currency has its own price, sell-back and chain fee.",
-    "KEYS packs are priced in key; 1 KEYS is 100 million key."
+    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold or 30 H2O, a Cosmetic Pack 200 gold or 45 H2O.",
+    "These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds."
    ],
-   "prototip": "In-game prices.",
+   "prototip": "Prices and odds come from the game server; if your balance is short, the opening is refused and nothing is taken.",
    "urun": "gold off-chain; H2O and KEYS on-chain SPL tokens.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs",
    "dengeler": [
-    "A KEYS pack’s dollar value moves with the KEYS price.",
-    "A new player without KEYS can’t open KEYS packs."
+    "gold is one balance, whether you earned it or bought it, so purchased gold can open packs too.",
+    "There is no discount for a second pack and no shortcut to open again."
    ]
   },
   "packs.gift": {
-   "baslik": "Gift pack",
+   "baslik": "Your openings",
    "zincir": "both",
-   "nedir": "One Cosmetic Pack is free, once.",
+   "nedir": "Every pack you open is listed, newest first.",
    "nasil": [
-    "It opens like any pack, with no price and no chain fee, and sells back like a 200-gold pack: 170 gold."
+    "Each line keeps the pack, the price, the result and the dice roll, so any opening can be checked later."
    ],
-   "prototip": "A free gift pack, valued at an in-game 200 gold.",
+   "prototip": "The list is kept on the game server with your account.",
    "urun": "A new player’s first 30 minutes include a pack opening. The design doesn’t say that pack is free.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (first 30 minutes); prototype plan (free pack)"

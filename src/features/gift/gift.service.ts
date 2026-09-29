@@ -34,6 +34,7 @@ import { HttpError } from '../../core/types/error';
 import { transferUserItem } from '../user/item/user.item.service';
 import { isBlockedEitherWay } from '../chat/chat.service';
 import logger from '../../core/config/logger';
+import { paraBirimiMi } from '../sk-cekirdek/para.rules';
 
 /** İki kullanıcı arkadaş mı — `Friend` tablosu tek yönlü satır tutuyorsa iki yön de sorulur. */
 export async function arkadasMi(a: string, b: string): Promise<boolean> {
@@ -101,7 +102,7 @@ export async function sendGift(input: {
 
   // 3. GOLD HEDİYE EDİLEMEZ — para hediyesi tüm günlük sınırları anlamsız kılar.
   // (Emsal: `createStoreItem` de GOLD'u ilan dışı tutuyor.)
-  if (satir.item?.itemCode === 'GOLD') {
+  if (paraBirimiMi(satir.item?.itemCode)) {
     throw new HttpError(400, 'Currency cannot be gifted', undefined, 'GIFT_CURRENCY');
   }
 

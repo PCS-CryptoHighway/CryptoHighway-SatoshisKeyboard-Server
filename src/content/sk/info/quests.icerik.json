@@ -7,10 +7,10 @@
    "zincir": "off-chain",
    "nedir": "The gold faucet, and a tutorial hidden in progress.",
    "nasil": [
-    "Examples from the design: close your first 10 positions, three profitable days in a row, do your first forge.",
+    "Six quests: close your first 10 positions, three profitable days in a row, your first reforge, open a pack, close a Ranked trade and keep a 3-day streak.",
     "Claim the gold when the bar fills."
    ],
-   "prototip": "In-game gold amounts, 30 to 120 gold; three in-game quests join the design’s three: open a pack, close a Ranked trade, keep a 3-day streak.",
+   "prototip": "Rewards run from 30 to 120 gold, paid when you claim. They sit in one list with the game’s other quests.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release"

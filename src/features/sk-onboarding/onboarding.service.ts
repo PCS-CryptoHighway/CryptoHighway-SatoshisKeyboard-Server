@@ -18,6 +18,9 @@
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { advanceBeat, isSkBeat, SK_BEATS, type SkBeat } from './onboarding.rules';
+import { kitVer } from '../sk-cuzdan/cuzdan.service';
+import { trialBaslat } from '../sk-ilerleme/deneme.service';
+import { bagliMi } from '../sk-ilerleme/hesap';
 
 export interface OnboardingDurumu {
   /** Beat sırası — istemci kendi listesini buna karşı doğrulayabilir. */
@@ -114,5 +117,9 @@ export async function onboardingTamamla(
   if (!satir) {
     throw new HttpError(409, 'The awakening has not started', undefined, 'ONBOARDING_NOT_STARTED');
   }
+  // M2 · S2-d (§4.4): bağlı hesapta uyanışın sonu G4 kitini ve trial'ı
+  // getirir — ikisi de idempotent; bağlanmamışsa bağlama anı getirir.
+  if (await bagliMi(uid)) await kitVer(uid, now);
+  await trialBaslat(uid, now);
   return { ...durum(satir), created: r.count === 1 };
 }

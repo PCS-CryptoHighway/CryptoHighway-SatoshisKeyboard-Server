@@ -46,7 +46,7 @@ export const getPackCatalogHandler = async (
     const packs = await prisma.packDefinition.findMany({
       where: { active: true },
       select: {
-        key: true, appleProductId: true, name: true, description: true,
+        key: true, appleProductId: true, googleProductId: true, name: true, description: true,
         gold: true, itemsJson: true, founderWindowHours: true,
       },
       orderBy: { priceUsd: 'asc' },

@@ -32,6 +32,9 @@ import { buildWhere } from '../../utils/filter-parser';
 import { PURCHASE_CURSOR_DEFAULTS, PURCHASE_SORT_CFG } from './purchase.config';
 import { listWithCursorKeyset } from '../../utils/cursor-helper';
 import { getSecureContext } from '../../core/config/context';
+import { h2odanCenti } from '../sk-cekirdek/para.rules';
+import { SK_IAP_H2O_BAYRAGI, skAcikMi, skModulAcikMi } from '../sk/sk.service';
+import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
 
 /** Union üyelerini tek tek Omit'ler (düz Omit union'ı ortak anahtarlara indirger). */
 type DistributiveOmit<T, K extends keyof never> = T extends unknown ? Omit<T, K> : never;
@@ -109,6 +112,7 @@ type ItemTransactionPayload = {
 
 type TopupTransactionPayload = {
   type: 'TOPUP';
+  /** GOLD: gold adedi · H2O: TAM H2O adedi (centi'ye teslimde çevrilir, `para.rules`). */
   amount: Decimal;
   currency: string;
   itemId?: string; // GOLD currency için item ID
@@ -382,6 +386,28 @@ export const purchase = async (data: unknown) => {
         undefined,
         'PRODUCT_NOT_DELIVERABLE',
       );
+    }
+    // M2 · S2-e — H2O TOPUP BAYRAK KAPISI (`M2-MIMARI-NOTU.md` §3.5 · §3.6).
+    // `SK_IAP_H2O_ENABLED` kapalı doğar; şemsiye (`SK_BOOTSTRAP_ENABLED`) +
+    // modül bayrağı (kullanıcı-bazlı, `allowUserIds` testçi yolu). Kapalıyken
+    // H2O ürünü SATILMAZ: D1 ile aynı sözleşme — ödeme öncesi, 410, işlem
+    // kuyrukta yaşar (sandbox'ta bayrak açılınca aynı kuyruk teslimi tamamlar).
+    if (transactionPayload.type === PurchaseType.TOPUP && transactionPayload.currency === 'H2O') {
+      const h2oAcik =
+        (await skAcikMi()) && (await skModulAcikMi(command.userId, SK_IAP_H2O_BAYRAGI));
+      if (!h2oAcik) {
+        logger.warn('purchase.h2o.flag.closed', {
+          userId: command.userId,
+          providerProductId,
+          topupId: recoveredTopupId ?? resolvedTopupId,
+        });
+        throw new HttpError(
+          410,
+          'Product is not deliverable right now',
+          undefined,
+          'PRODUCT_NOT_DELIVERABLE',
+        );
+      }
     }
     const validationResult = await storeProviderService.validate({
       provider: command.provider,
@@ -919,6 +945,30 @@ const _processPurchaseTransaction = async (
             userId: data.userId,
             amount: payload.amount.toString(),
           });
+        } else if (payload.currency === 'H2O') {
+          // M2 · S2-e — H2O TOPUP (`M2-MIMARI-NOTU.md` §3.5 · §9 D10). H2O bir
+          // `Item` yığınıdır, `UserItem.quantity` centi-H2O (`H2O_UNIT_SCALE`);
+          // `TopUp.amount` TAM H2O'dur (DB'den okunur, kodda miktar yok).
+          // Ekonomi geçidinden: kind `SK_H2O_TOPUP` · source `IAP` ⇒ köken
+          // `PURCHASE` (nakit rayı: satılmaz, hediye/takas edilmez), idempotency
+          // paketle aynı anahtar (`iap:<provider>:<txId>`), cüzdan etkinliğinde
+          // görünür (`itemsJson`). P1X'e dokunulmaz.
+          const centi = h2odanCenti(payload.amount.toNumber());
+          await applyMutationTx(tx, {
+            userId: data.userId,
+            kind: 'SK_H2O_TOPUP',
+            source: 'IAP',
+            items: [{ itemCode: 'H2O', quantity: centi }],
+            acquisition: 'PURCHASED_CASH',
+            idempotencyKey: `iap:${data.provider}:${data.transactionId}`,
+            refId: purchase.id,
+            description: `H2O top-up: ${payload.amount.toString()} H2O`,
+          });
+          logger.info('purchase.h2o.added', {
+            userId: data.userId,
+            h2o: payload.amount.toString(),
+            centi,
+          });
         } else {
           // 🔴 P1X SIZINTI KAPISI (2026-08-16) — bu dal ESKİDEN sessizce
           // `depositFunds` çağırıyordu: yani GOLD olmayan (ya da itemId'si
@@ -976,6 +1026,11 @@ const _processPurchaseTransaction = async (
       return purchase;
     });
     logger.info('processPurchase.success', { data });
+
+    // M2 · S2-e — bakiye değişti, istemci `/sk/wallet`i yeniden okur (§4.7; tx DIŞI, ateşle-unut).
+    if (payload.type === PurchaseType.TOPUP && payload.currency === 'H2O') {
+      skCuzdanDurt(data.userId, 'topup');
+    }
 
     // FAZ-5 (VIP) — VipPoints birikimi: TX DIŞI fire-and-forget (purchase
     // atomikliğine sıfır risk; idempotent VipPointsLedger[source,refId]).

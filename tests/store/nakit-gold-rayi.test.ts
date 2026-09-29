@@ -30,6 +30,7 @@ import { resetDatabase } from '../utils/resetDatabase';
 import { seed } from '../seed/seed.start';
 import { addUserItemByCode } from '../../src/features/user/item/user.item.service';
 import { addItemToUser } from '../../src/features/item/item.service';
+import { PARA_BIRIMI_ITEM_KODLARI } from '../../src/features/sk-cekirdek/para.rules';
 import fs from 'fs';
 import path from 'path';
 
@@ -96,8 +97,11 @@ describe('nakit → Gold aklama rayı', () => {
     // Reddin KENDİSİ: köken okunuyor ve PURCHASE ise atılıyor.
     expect(kod).toMatch(/userItem\.origin\s*===\s*['"]PURCHASE['"]/);
     expect(kod).toMatch(/PURCHASED_ITEM_NOT_TRADABLE/);
-    // Ve GOLD istisnası KORUNUYOR — yeni kural eskisini yemedi.
-    expect(kod).toMatch(/itemCode\s*===\s*['"]GOLD['"]/);
+    // Ve GOLD istisnası KORUNUYOR — yeni kural eskisini yemedi. M2 · S2-e:
+    // kapı artık tek listeden sorar (`para.rules` PARA_BIRIMI_ITEM_KODLARI:
+    // GOLD · H2O); GOLD o listede olmak ZORUNDA.
+    expect(kod).toMatch(/paraBirimiMi\(userItem\.item\?\.itemCode\)/);
+    expect(PARA_BIRIMI_ITEM_KODLARI).toContain('GOLD');
   });
 
   it('🔴 KÖKEN YALNIZ YUKARI DOĞRU DEĞİŞİR — EARNED, PURCHASE\'ı geri alamaz', async () => {

@@ -285,13 +285,36 @@ async function main() {
   const { uygulanan, bayat } = duzeltmeleriUygula(katalog);
   for (const b of bayat) console.error(`  ✕ bayat düzeltme: ${b} (dogruluk.mjs \`once\` prototiple tutmuyor)`);
 
+  // 2.0 EK SAYFALARI (M2 · S2-b, 2026-09-28): prototipte OLMAYAN, 2.0'ın kendi
+  // kodu doğunca yazılan sayfalar. Her sayfa `tools/sk-icerik/ek/<id>.json`
+  // (tek dosya = tek sayfa; M2 dilimleri S2-b/c/d birer dosya ekler, birleşimde
+  // çakışmaz). Süpürülmez: canlı dilde ELLE yazılır, `kod` alanı dayandığı kodu
+  // gösterir. Prototip sayfasının ÜSTÜNE yazamaz — o `dogruluk.mjs`in işi.
+  const ekKlasor = join(BURASI, 'ek');
+  const ekSayfalar = existsSync(ekKlasor) ? readdirSync(ekKlasor).filter((f) => f.endsWith('.json')).sort() : [];
+  for (const dosya of ekSayfalar) {
+    const ek = JSON.parse(readFileSync(join(ekKlasor, dosya), 'utf8'));
+    if (`${ek.id}.json` !== dosya || !GRUPLAR.includes(ek.grup) || grupOf(ek.id) !== ek.grup) {
+      console.error(`🔴 ÖLÇÜLEMEDİ: ek sayfa ${dosya} — id/grup tutmuyor`);
+      process.exit(2);
+    }
+    if (INFO[ek.id]) {
+      console.error(`🔴 ÖLÇÜLEMEDİ: ek sayfa ${ek.id} prototipte VAR — düzeltme dogruluk.mjs'te yazılır`);
+      process.exit(2);
+    }
+    katalog[ek.grup] ??= {};
+    katalog[ek.grup][ek.id] = ek.sayfa;
+    urunSatiri++;
+  }
+
   const el = elYazisiGruplari(INFO, Object.keys(katalog));
   for (const h of el.hatalar) console.error(`  ✕ el yazısı: ${h}`);
 
   const ozet = {
     uretim: 'tools/sk-icerik/cikar.mjs',
     kaynak: KOK.replace(homedir(), '~'),
-    sayfa: anahtarlar.length,
+    sayfa: anahtarlar.length + ekSayfalar.length,
+    ekSayfa: ekSayfalar.length,
     grup: Object.keys(katalog).length,
     supurulenSayfa: supurulen,
     gruplanmamis: Object.keys(katalog.genel ?? {}).length,

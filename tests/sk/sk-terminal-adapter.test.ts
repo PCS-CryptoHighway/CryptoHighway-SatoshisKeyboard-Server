@@ -23,7 +23,10 @@ import prisma from '../../src/core/config/db';
 import { MARKETS } from '../../src/features/sk-cekirdek/sk.config';
 import { closePosition, markPosition, openPosition, type Position } from '../../src/features/sk-piyasa/perps.rules';
 import { istemciDolari, pozisyonP1x, usdToP1x } from '../../src/features/sk-terminal/p1x';
-import { pozisyondanSatir, satirdanPozisyon, type TerminalSatiri } from '../../src/features/sk-terminal/terminal.adapter';
+import { klavyeRefi, klavyeYuvasiKosulu, pozisyondanSatir, satirdanPozisyon, type TerminalSatiri } from '../../src/features/sk-terminal/terminal.adapter';
+import { VARSAYILAN_KLAVYE } from '../../src/features/sk-terminal/terminal.rules';
+import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
+import { seedSkItems } from '../../src/seed/sk-items.seed';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const GOC = join(process.cwd(), 'prisma/migrations/20260927120000_sk_terminal/migration.sql');
@@ -215,6 +218,7 @@ describe('SK terminal · S1-a · gerçek test DB', () => {
         birthDate: new Date('2000-01-01'),
       },
     });
+    await seedSkItems(prisma);
   }, 60_000);
 
   afterAll(async () => {
@@ -223,14 +227,19 @@ describe('SK terminal · S1-a · gerçek test DB', () => {
 
   it('T5 SK_1 satırı yazılır ve aynı pozisyon okunur · varsayılan CH_13 · clientKey tekil', async () => {
     const jup = MARKETS.find((m) => m.id === 'JUP')!;
+    // M2 G3: `keyboardRef` → `SkKeyboard.id` FK — gidiş-dönüş gerçek bir klavye örneğiyle ölçülür.
+    const kb = await prisma.$transaction((tx) =>
+      klavyeYarat(tx, UID, { kind: 'KEYBOARD', origin: 'EARNED', acquisition: 'UNKNOWN', sourceLabel: 'adapter T5' }),
+    );
     const a = openPosition({
       id: 'x', market: jup, side: 'short', margin: 2_500, leverage: 7.5, markPrice: 0.334, now: 1_790_000_000_000,
-      keyboardId: 'kb-9', mode: 'play', tp: 0.3, sl: 0.36, trailPct: null,
+      keyboardId: kb.id, mode: 'play', tp: 0.3, sl: 0.36, trailPct: null,
     });
     const satir = await prisma.activeMission.create({
       data: { ...pozisyondanSatir(a, jup, 'ck-1'), userId: UID, source: 'SK_TERMINAL' },
     });
     expect(satir.rulesVersion).toBe('SK_1');
+    expect(satir.keyboardRef).toBe(kb.id);
     expect(satir.fee).toBe(0);
     ayni({ ...a, id: satir.id }, satirdanPozisyon(satir as unknown as TerminalSatiri), 0.334);
 
@@ -243,5 +252,30 @@ describe('SK terminal · S1-a · gerçek test DB', () => {
     await expect(
       prisma.activeMission.create({ data: { ...pozisyondanSatir(a, jup, 'ck-1'), userId: UID, source: 'SK_TERMINAL' } }),
     ).rejects.toMatchObject({ code: 'P2002' });
+  });
+
+  it('T7 keyboardRef FK (M2 G3): varsayılan yuva null yazılır, null varsayılan yuva okunur; uydurma klavye reddedilir', async () => {
+    expect(klavyeRefi(VARSAYILAN_KLAVYE)).toBeNull();
+    expect(klavyeRefi('')).toBeNull();
+    expect(klavyeRefi('kb-1')).toBe('kb-1');
+    // Tek-açık sorgusu: varsayılan yuva = null YA DA M2 öncesi 'std-default'; gerçek klavye kendi id'si.
+    expect(klavyeYuvasiKosulu(VARSAYILAN_KLAVYE)).toEqual({ OR: [{ keyboardRef: null }, { keyboardRef: 'std-default' }] });
+    expect(klavyeYuvasiKosulu('kb-1')).toEqual({ keyboardRef: 'kb-1' });
+
+    const btc = MARKETS.find((m) => m.id === 'BTC')!;
+    const v = openPosition({
+      id: 'v', market: btc, side: 'long', margin: 20, leverage: 1, markPrice: 109_000, now: 1_790_000_000_000,
+      keyboardId: VARSAYILAN_KLAVYE, mode: 'play', tp: null, sl: null, trailPct: null,
+    });
+    const satir = await prisma.activeMission.create({
+      data: { ...pozisyondanSatir(v, btc, 'ck-v'), userId: UID, source: 'SK_TERMINAL' },
+    });
+    expect(satir.keyboardRef).toBeNull();
+    expect(satirdanPozisyon(satir as unknown as TerminalSatiri).keyboardId).toBe(VARSAYILAN_KLAVYE);
+
+    const uydurma = { ...v, id: 'u', keyboardId: 'kb-9' };
+    await expect(
+      prisma.activeMission.create({ data: { ...pozisyondanSatir(uydurma, btc, 'ck-u'), userId: UID, source: 'SK_TERMINAL' } }),
+    ).rejects.toMatchObject({ code: 'P2003' });
   });
 });

@@ -25,10 +25,10 @@
    "nedir": "The universal fuel. Off-chain and not transferable.",
    "nasil": [
     "Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.",
-    "Sources today: your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.",
+    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.",
     "No daily login gold, because that is what feeds bot farms."
    ],
-   "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds no gold.",
+   "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds 300 gold, once.",
    "urun": "Off-chain on the game server. Players don’t trade it, so a chain adds nothing.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies"
@@ -40,9 +40,9 @@
    "nasil": [
     "Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.",
     "Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.",
-    "Earned from Fun module leaderboards, purchases and the launch Rewards Hub campaign."
+    "Earned today from the starter pack: 40 H2O. Design, not in the game yet: Fun module leaderboards, purchases and the launch Rewards Hub campaign."
    ],
-   "prototip": "Not in the game yet: no H2O balance or token exists on the game server today; the chip shows a dash.",
+   "prototip": "An in-game balance on the game server: the starter pack adds 40 H2O; no token exists. Spending it and the top-bar chip: not in the game yet — the chip shows a dash.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The treasury program can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies",
@@ -107,7 +107,7 @@
     "Design, not in the game yet: forge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.",
     "Design, not in the game yet: forge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does."
    ],
-   "prototip": "Shown as Standard +0 on your account; keyboard levels and the forge aren’t on the game server yet.",
+   "prototip": "Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the forge aren’t on the game server yet.",
    "urun": "Standard items stay in the game and can’t be sold. At the Paragon transformation the keyboard becomes a Metaplex Core NFT, minted with H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"

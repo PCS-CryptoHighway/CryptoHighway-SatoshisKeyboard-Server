@@ -5,6 +5,12 @@
  * `v1.0-prototype-frozen`). Matematik ve sayılar DEĞİŞTİRİLMEDİ; değişen
  * yalnız ithal yolları.
  *
+ * Tek istisna (M2 · S2-b, 2026-09-28): `capProblem`in oyuncuya giden iki
+ * cümlesi mekaniğin adına uyduruldu — T18 (Reader 2026-09-07, mühürlü)
+ * "Onun ismi Quantum Reforge": "to forge." → "to reforge.", "Forge the
+ * Master first" → "Reforge the Master first". Kural ve sayılar aynı. TR eşi
+ * ve engel kodları `sk-forge/engel.rules.ts`te.
+ *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ
  * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
  */
@@ -96,9 +102,9 @@ export function chanceBps(step: ForgeStep, p: ForgeParams, boost: boolean): numb
 // Quantum Reforge Master: no item levels above the Master's level, and no tier above the Master's tier.
 export function capProblem(kind: ForgeItemKind, step: ForgeStep, master: Forgeable | null): string | null {
   if (kind === 'master' || step.type === 'max') return null
-  if (!master) return 'You need a Quantum Reforge Master to forge.'
+  if (!master) return 'You need a Quantum Reforge Master to reforge.'
   if (step.type === 'level' && globalLevel(step.to) > globalLevel(master)) {
-    return `Your Master is at level ${globalLevel(master)}. Forge the Master first: no item goes above its level, so strike the Master, then the item.`
+    return `Your Master is at level ${globalLevel(master)}. Reforge the Master first: no item goes above its level, so strike the Master, then the item.`
   }
   if (step.type === 'transform' && tierIndex(master.tier) < tierIndex(step.to.tier)) {
     return `A ${tierName(step.to.tier)} keyboard needs a ${tierName(step.to.tier)} Master first.`
