@@ -27,6 +27,7 @@ import { kos, KuralFarki, yaziliIddialar, type Kayit, type Vektor, type VektorDo
 import * as lfaKural from '../../src/features/sk-arena/lfa.rules'
 import * as mfKural from '../../src/features/sk-arena/merge-fall.rules'
 import * as arenaKural from '../../src/features/sk-arena/arena.rules'
+import * as laserReplay from '../../src/features/sk-lfk/laser-replay.rules' // S5-a
 import { seedHash } from '../../src/features/sk-cekirdek/hash.rules'
 import { visiblePath } from '../../src/features/sk-ilerleme/trial.rules'
 
@@ -46,7 +47,7 @@ const BEKLENEN_SAYIM: Record<string, Record<string, number>> = {
 }
 
 const KAYIT: Kayit = {
-  fn: Object.fromEntries(Object.entries({ ...lfaKural, ...mfKural, ...arenaKural, seedHash, visiblePath }).filter(([, f]) => typeof f === 'function')) as Kayit['fn'],
+  fn: Object.fromEntries(Object.entries({ ...lfaKural, ...mfKural, ...arenaKural, ...laserReplay, seedHash, visiblePath }).filter(([, f]) => typeof f === 'function')) as Kayit['fn'],
   sabit: { REFLEX: lfaKural.REFLEX, MF: mfKural.MF, PAL_TIER: mfKural.PAL_TIER, ARENA: arenaKural.ARENA },
 }
 
@@ -83,6 +84,12 @@ const ADIM_TURLERI: string[][] = semaDefs.adim.oneOf.map((a: any) => [...a.requi
 const ILK_DESCRIBE: Record<string, number> = { m7: 35, m8: 24, m9: 28, 'm9-store': 28 }
 const IZ = /^sk-prototype\/tests\/(m7|m8|m9|m9-store)\.test\.ts:(\d+)(?:-(\d+))?$/
 
+/**
+ * Doldurulmuş "yeni" vektör (iskeletten çıkmış; prototip izi yok): sahibi ve
+ * niyeti kalır, her adımın izi vektörün kendi kaynağıdır (mimari not satırı).
+ */
+const yeniMi = (v: Vektor) => v.tur !== 'iskelet' && !IZ.test(v.kaynak) && typeof v.sahip === 'string'
+
 /** Vektördeki bütün `$cagir` adları (yerleşikler hariç). */
 function cagrilar(x: unknown, out = new Set<string>()): Set<string> {
   if (Array.isArray(x)) x.forEach((y) => cagrilar(y, out))
@@ -114,7 +121,9 @@ function yapiHatalari(v: Vektor): string[] {
       const tur = Object.keys(a).sort()
       if (!ADIM_TURLERI.some((t) => t.every((k) => tur.includes(k)) && tur.every((k) => t.includes(k) || k === 'kaynak'))) hata.push(`bilinmeyen adım ${tur}`)
       const iz = IZ.exec(a.kaynak ?? '')
-      if (!iz) hata.push(`izsiz adım ${JSON.stringify(a).slice(0, 80)}`)
+      if (yeniMi(v)) {
+        if (a.kaynak !== v.kaynak) hata.push(`${a.kaynak}: yeni vektörün adımı kendi kaynağını taşır`)
+      } else if (!iz) hata.push(`izsiz adım ${JSON.stringify(a).slice(0, 80)}`)
       else {
         if (!v.kaynak.startsWith(`sk-prototype/tests/${iz[1]}.test.ts:`)) hata.push(`${a.kaynak}: başka dosyaya iz`)
         const bas = Number(iz[2])
@@ -140,7 +149,7 @@ describe('vektör dosyaları — yapı ve sayım', () => {
       expect(j.dosya).toBe(ad)
       const sayim: Record<string, number> = { toplam: j.vektorler.length }
       for (const v of j.vektorler) {
-        const grup = v.tur === 'iskelet' ? 'yeni' : IZ.exec(v.kaynak)![1]!
+        const grup = v.tur === 'iskelet' || yeniMi(v) ? 'yeni' : IZ.exec(v.kaynak)![1]!
         sayim[grup] = (sayim[grup] ?? 0) + 1
       }
       expect(sayim).toEqual(BEKLENEN_SAYIM[ad])
@@ -156,6 +165,10 @@ describe('vektör dosyaları — yapı ve sayım', () => {
     for (const v of hepsi) {
       if (v.tur === 'iskelet') {
         expect([v.sahip, typeof v.niyet, v.adimlar.length]).toEqual([expect.stringMatching(/^S5-[abcd]$/), 'string', 0])
+      } else if (yeniMi(v)) {
+        expect([v.sahip, typeof v.niyet]).toEqual([expect.stringMatching(/^S5-[abcd]$/), 'string'])
+        expect(yapiHatalari(v)).toEqual([])
+        expect(yaziliIddialar(v).length).toBeGreaterThan(0)
       } else {
         expect(v.kaynak).toMatch(IZ)
         expect(yapiHatalari(v)).toEqual([])

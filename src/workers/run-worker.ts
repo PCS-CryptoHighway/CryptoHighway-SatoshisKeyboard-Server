@@ -24,6 +24,7 @@ import { startLFAFireWorker } from './lfa-fire.worker';
 import { startLFALeaderboardRewardWorker } from './lfa-leaderboard-reward.worker';
 import { startBotPlayerWorker } from './bot-player.worker';
 import { startSkArcadeWorker } from './sk-arcade.worker'; // M3 · S4-A
+import { startSkLfkWorker } from './sk-lfk.worker'; // M4 · S5-a
 import { startSkEtkinlikWorker } from './sk-etkinlik.worker'; // M3-S4-B
 // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron'ları kaldırıldı.
 // startLFALeaderboardRewardWorker (line 79) ZATEN aynı 3 cron'u kurar
@@ -89,6 +90,7 @@ import { startSkEtkinlikWorker } from './sk-etkinlik.worker'; // M3-S4-B
   // Bot oyuncular — BOTS_ENABLED kapalıyken boş döner (kapalı doğar).
   startBotPlayerWorker();
   startSkArcadeWorker(); // M3 · S4-A: 22 arcade havuzunun kilit/kapanışı, 1 sn (süreç içi setTimeout kalktı)
+  startSkLfkWorker(); // M4 · S5-a: LSA odak seansı bitişi + 10 dk'lık LASER koşusu süpürmesi, 1 sn
   // M3-S4-B: SK olay piyasalarının kilidi + çözümü (10 sn).
   startSkEtkinlikWorker();
   // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron schedule'ları kaldırıldı.
