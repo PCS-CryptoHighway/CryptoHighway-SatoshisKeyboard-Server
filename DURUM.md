@@ -24,7 +24,7 @@ Kaynak: `M4-MIMARI-NOTU.md` §2.1 · §3 · §4.1 · §4.2 · §4.5 · §7 · §
 - Ortam: `node_modules` = `cp -c -R ../Server-m4/node_modules` (aynı taban) + `prisma generate`; `.env.test` → `../Server/.env.test` bağı (okunmadı).
 
 **Açık / devir**
-- **STUB (S5-c):** odak pozisyonlarının `matchId` ile açılışı/kapanışı ve bankrol yazımı S5-c'nin `sk-terminal` köprüsü. F2–F5 köprüyü enjekte eder (işlem = bankrol güncellemesi + defter satırı). S5-c birleşince `varsayilanKopru.acikKapat/acikIptal` onun `matchId` kapanışına bağlanır (tek dosya) ve F2 gerçek terminal emirleriyle yeniden koşulur.
+- ~~**STUB (S5-c)**~~ **KAPANDI (S5-f, 2026-09-29, `sk-m4-birlesim`):** köprü S5-c'nin `matchId` yoluna bağlandı; F2–F6 gerçek terminal emirleriyle (`POST /sk/terminal/positions` + `matchId`) koşar, stub testten kalktı. Ayrıntı: bu dosyanın başındaki S5-f bölümü.
 - **Redis:** orkestranın verdiği db 2'yi S5-c (`test:sk-arena:*`) ve S5-d (`sk_btcfall_player_*`) koşuları da kullanıyordu → paylaşılan `feature-flags:all` önbelleği bir koşuda 404 üretti. S5-a **db 8**e geçti (boş ölçüldü). `.env.test` varsayılanı db 1.
 - **Gold tamsayı:** `UserItem.quantity` tamsayı; kural 0,1 gold (`runGold` affix'le kesirli) → ödeme `Math.round`. Sezon ekonomisi tablosu (KARAR 4) kesinleştirir.
 - **Kurul penceresi:** `board.reader.lfkBoard` odak seansını `endsAt < now` ile sayar → equity < 1 $ ile erken biten seans kurula planlanan `endsAt`te girer (S5-0 dosyası; dokunulmadı).

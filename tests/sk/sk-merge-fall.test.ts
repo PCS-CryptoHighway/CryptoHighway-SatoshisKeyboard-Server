@@ -40,7 +40,7 @@ import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { MF, PAL_TIER, mfGold } from '../../src/features/sk-arena/merge-fall.rules';
 import { redisMergeFallKaynagi } from '../../src/features/sk-merge-fall/merge-fall.fiyat';
 import { basla, bitir, kurul, MF_ODUL_ANAHTARI } from '../../src/features/sk-merge-fall/merge-fall.service';
-import { MF_PAL_PAUSE_MS, MF_SLACK_MS, MF_SLOWEST_FALL_MS, MF_STEPS_PER_KEYCAP, mfMaxDurationMs, mfReplay, mfSpeed, type MfMove } from '../../src/features/sk-merge-fall/replay.rules';
+import { MF_PAL_PAUSE_MS, MF_SLACK_MS, MF_SLOWEST_FALL_MS, MF_STEPS_PER_KEYCAP, mfDrops, mfMaxDurationMs, mfReplay, mfSpeed, type MfMove } from '../../src/features/sk-merge-fall/replay.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import vektorler from './vektorler/merge-fall.json';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -336,12 +336,20 @@ describe('SK Merge Fall — drop · games · board', () => {
     expect(r.body.dropsGrant).toBe('PENDING_M2');
     const g = await prisma.skMergeFallGame.findUniqueOrThrow({ where: { id } });
     expect(g.dropTier).toBe(Math.max(...r.body.drops.map((d: any) => d.tier)));
-    // Aynı tohum + defter, ama artık "ilk drop" geçmişte: garanti yok → drop sayısı ≤ öncekinin
+    // Aynı tohum + defter, ama artık "ilk drop" geçmişte: garanti yok. Zar oyun
+    // kimliğine bağlı (her oyun yeni cuid) → sayı karşılaştırması DEĞİL; sunucu
+    // sonucu, garantisiz (`firstDropDone: true`) saf hesapla BİREBİR (S5-f: eski
+    // "≤ öncekinin" iddiası ~%10 koşuda kırmızıydı).
     const id2 = await httpBaslat(B, PAL.seed);
     const r2 = await httpBitir(B, id2, { moves: PAL.moves });
     expect(r2.body.score).toBe(r.body.score);
-    expect(r2.body.drops.length).toBeLessThanOrEqual(r.body.drops.length);
-    expect(r2.body.drops.every((d: any) => d.index !== 0 || r2.body.drops[0].tier >= 2)).toBe(true);
+    const aday = mfReplay(Number(PAL.seed), PAL.moves as MfMove[]);
+    expect(aday.ok).toBe(true);
+    const garantisiz = mfDrops({ seed: String(PAL.seed), gameId: id2, candidates: (aday as any).dropCandidates, firstDropDone: true });
+    expect(r2.body.drops).toEqual(garantisiz);
+    // ve aynı oyun ilk oyun olsaydı garanti ilk uygun adayı düşürürdü — fark yalnız garanti bayrağından
+    const garantili = mfDrops({ seed: String(PAL.seed), gameId: id2, candidates: (aday as any).dropCandidates, firstDropDone: false });
+    expect(garantili.length).toBeGreaterThanOrEqual(1);
   });
 
   it('MF10 · games ve board yalnız gerçek satırlar; VOID sayılmaz; başkasının oyunu 404; boş kurul dürüst boş', async () => {

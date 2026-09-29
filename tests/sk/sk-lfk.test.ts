@@ -296,7 +296,7 @@ describe('L · LASER + eşyalar (HTTP)', () => {
     // biçim hatası doğrulayıcıda (koşuya dokunmaz)
     expect((await post('/sk/lfk/laser/finish', B, { runId: 'x', hits: [{ i: -1, tMs: 1 }], misses: [], endedMs: 1 })).status).toBe(400);
     expect((await post('/sk/lfk/laser/finish', B, { runId: 'yok', hits: [], misses: [], endedMs: 1 })).status).toBe(404);
-    expect((await post('/sk/lfk/laser/finish', A, { runId: s.runId.replace(/.$/, 'z'), hits: [], misses: [], endedMs: 1 })).status).toBe(404);
+    expect((await post('/sk/lfk/laser/finish', A, { runId: s.runId.slice(0, -1) + (s.runId.endsWith('z') ? 'y' : 'z') /* cuid 'z' ile bitebilir: her zaman BAŞKA kimlik */, hits: [], misses: [], endedMs: 1 })).status).toBe(404);
   });
 
   it('L5 · 10 dk: bitmeyen koşu 409 RUN_EXPIRED; worker süpürür; start yeni koşu açar', async () => {
