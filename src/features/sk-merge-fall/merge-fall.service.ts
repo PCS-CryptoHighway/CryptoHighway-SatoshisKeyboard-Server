@@ -6,7 +6,8 @@
  *  start  — taze BTC tiki yoksa 409 `MARKET_OFFLINE` (D5: sessiz sabit hız
  *           yok). Sunucu 32 bit tohum üretir, oyunun öncesindeki 60 sn'lik
  *           BTC örneklerini `volSamplesJson`a yazar (küme 10 dk saklar; uzun
- *           oyunda baş kısım kaybolmasın). Oyuncunun AÇIK oyunu varsa o oyun
+ *           oyunda baş kısım kaybolmasın) ve aynı diziyi `volSamples` olarak
+ *           döner (istemci hızı ısıtır; I5-c). Oyuncunun AÇIK oyunu varsa o oyun
  *           `VOID` (`ABANDONED`) olur: aynı anda tek oyun, bırakılan oyun
  *           sonradan bitirilemez.
  *  finish — istemci YALNIZ hamle defterini yollar (`[{ i, col }]`). Sunucu
@@ -69,6 +70,13 @@ export interface MfBaslangic {
   market: 'BTC';
   price: { price: number; at: string };
   abandoned: string[];
+  /**
+   * Oyun öncesi 60 sn BTC örnekleri — `volSamplesJson`a yazılan dizinin
+   * AYNISI (yeni hesap yok). İstemci düşüş hızını bununla ısıtır; ilk
+   * dakika kendi örnekleriyle sunucudan yavaş kalıp haksız TOO_SLOW
+   * riskine girmesin (bulgu I5-c). `t` ms, eskiden yeniye, saniyede bir.
+   */
+  volSamples: MfSample[];
 }
 
 export interface MfSonuc {
@@ -155,6 +163,7 @@ export async function basla(uid: string, kaynak: MergeFallFiyatKaynagi, now = ne
     market: 'BTC',
     price: { price: fiyat.price, at: new Date(fiyat.at).toISOString() },
     abandoned: birakilan,
+    volSamples: ornekleriOku(oyun.volSamplesJson),
   };
 }
 

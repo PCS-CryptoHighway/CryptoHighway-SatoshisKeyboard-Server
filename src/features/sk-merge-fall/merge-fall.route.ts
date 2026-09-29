@@ -26,9 +26,26 @@ const router = Router();
  *     description: >
  *       Taze BTC tiki (≤ 5 sn) yoksa oyun başlamaz (MARKET_OFFLINE; sessiz sabit hız yok).
  *       Açık oyun varsa VOID (ABANDONED) olur ve kimliği abandoned'da döner.
+ *       volSamples: sunucunun oyun öncesi 60 sn için sakladığı BTC örnekleri (volSamplesJson'daki
+ *       dizinin aynısı; yeni hesap yok) — istemci düşüş hızını ilk dakikada bununla ısıtır, finish'teki
+ *       süre sınırı da aynı örnekleri okur.
  *     tags: [SK]
  *     responses:
- *       201: { description: "{ id, seed, startedAt, cols, rows, market, price:{price,at}, abandoned }" }
+ *       201:
+ *         description: "{ id, seed, startedAt, cols, rows, market, price:{price,at}, abandoned, volSamples }"
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 volSamples:
+ *                   type: array
+ *                   description: Oyun öncesi 60 sn, saniyede bir, eskiden yeniye; tik yoksa boş dizi
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       t: { type: number, description: Tik anı (epoch ms) }
+ *                       price: { type: number, description: BTC fiyatı ($) }
  *       404: { description: SK_MERGE_FALL_ENABLED kapalı }
  *       409: { description: MARKET_OFFLINE · ACCOUNT_REQUIRED }
  */

@@ -8,6 +8,10 @@
  *  MF2 — start: 201 gövdesi, 32 bit tohum, oyun öncesi 60 sn örnekleri
  *        sunucuda; ikinci start öncekini VOID (ABANDONED) yapar ve o oyun
  *        sonradan bitirilemez (ödül yok).
+ *  MF2b — ISITMA (bulgu I5-c): start gövdesindeki `volSamples` =
+ *        `volSamplesJson`a yazılan dizinin AYNISI (yeni hesap yok; pencere
+ *        dışı tik yok, saniyede bir, eskiden yeniye); finish'in süre sınırı
+ *        aynı örnekleri okur (kayıtlı dizinin başı değişmez).
  *  MF3 — OFFLINE (D5): taze tik yok → 409 MARKET_OFFLINE, satır yok;
  *        hesap yok → 409 ACCOUNT_REQUIRED.
  *  MF4 — TAM REPLAY: vektör `merge-fall.yeni.replay-03` defteri (tek kaynak)
@@ -60,7 +64,7 @@ const B = 'sk_mf_player_b_000000000001';
 const YOK = 'sk_mf_player_nohesap_000001';
 
 const SOZLESME = {
-  start: ['id', 'seed', 'startedAt', 'cols', 'rows', 'market', 'price', 'abandoned'],
+  start: ['id', 'seed', 'startedAt', 'cols', 'rows', 'market', 'price', 'abandoned', 'volSamples'],
   sonuc: ['id', 'status', 'seed', 'startedAt', 'finishedAt', 'voidReason', 'score', 'merges', 'chainMax', 'tierMax', 'pals', 'keycaps', 'overflow', 'gold', 'drops', 'dropsGrant', 'speed'],
   speed: ['volPctMax', 'fallMsMin', 'fallMsMax', 'offlineMs', 'samples'],
   oyun: ['id', 'status', 'startedAt', 'finishedAt', 'score', 'chainMax', 'tierMax', 'gold', 'dropTier', 'voidReason'],
@@ -172,6 +176,40 @@ describe('/sk/merge-fall (HTTP)', () => {
     expect(f.body).toMatchObject({ status: 'VOID', voidReason: 'ABANDONED', score: null, gold: 0 });
     expect(await mutasyonlar(A)).toHaveLength(0);
     await prisma.skMergeFallGame.deleteMany({ where: { userId: A } });
+  });
+
+  it('MF2b · ısıtma (I5-c): start volSamples = sunucunun volSamplesJson\'a yazdığı dizi, aynen; finish aynı örnekleri okur', async () => {
+    const C = 'sk_mf_player_c_000000000001';
+    await hesapAc(C);
+    const t = Date.now();
+    const sn = Math.floor(t / 1_000) * 1_000; // saniye sınırı: aynı-saniye tikleri belirlenimci
+    await tikYaz(99_000, sn - 61_000); // pencere dışı
+    await tikYaz(100_000, sn - 45_000 + 100);
+    await tikYaz(100_050, sn - 45_000 + 400);
+    await tikYaz(100_100, sn - 45_000 + 700); // aynı saniye: sonuncusu kalır
+    await tikYaz(100_200, sn - 12_000 + 500);
+    await tikYaz(100_300, t - 300);
+    const r = await request(app).post('/sk/merge-fall/start').set('Authorization', tok(C));
+    expect(r.status).toBe(201);
+    const g = await prisma.skMergeFallGame.findUniqueOrThrow({ where: { id: r.body.id } });
+    expect(r.body.volSamples).toEqual((g.volSamplesJson as any).samples); // yeni hesap yok: saklanan dizi aynen
+    expect(r.body.volSamples).toEqual([
+      { t: sn - 45_000 + 700, price: 100_100 },
+      { t: sn - 12_000 + 500, price: 100_200 },
+      { t: t - 300, price: 100_300 },
+    ]);
+    // finish'in süre sınırı AYNI kayıtlı diziyi okur: baş kısım değişmeden kalır
+    await prisma.skMergeFallGame.update({ where: { id: r.body.id }, data: { seed: String(KISA.seed) } });
+    expect((await httpBitir(C, r.body.id, { moves: KISA.moves })).status).toBe(200);
+    const sonra = (await prisma.skMergeFallGame.findUniqueOrThrow({ where: { id: r.body.id } })).volSamplesJson as any;
+    expect(sonra.samples.slice(0, r.body.volSamples.length)).toEqual(r.body.volSamples);
+    // Pencerede yalnız taze tik varsa dizi dürüst: tek örnek, uydurma yok
+    await redisClient.del(TIK);
+    const t2 = Date.now();
+    await tikYaz(100_400, t2 - 100);
+    const r2 = await request(app).post('/sk/merge-fall/start').set('Authorization', tok(C));
+    expect(r2.body.volSamples).toEqual([{ t: t2 - 100, price: 100_400 }]);
+    await prisma.skMergeFallGame.deleteMany({ where: { userId: C } }); // kurul testleri yalnız A/B'yi sayar
   });
 
   it('MF3 · OFFLINE (D5): taze tik yok → 409 MARKET_OFFLINE, satır yok; hesap yok → 409 ACCOUNT_REQUIRED', async () => {
