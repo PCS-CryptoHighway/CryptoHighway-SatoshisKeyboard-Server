@@ -174,7 +174,17 @@ export type EconomyMutationKind =
   // M3-A (S3-A kesim, 2026-09-28): günlük kesim ödülü — KEYS (`deltaKeyUnits`,
   // yalnız sıralamadan basılır, h.42) + H2O (`items[] 'H2O'` centi) + gold;
   // anahtar `sk-cutoff:<uid>:<windowStart>`; pencere başına oyuncuya BİR KEZ.
-  | 'SK_CUTOFF_REWARD';
+  | 'SK_CUTOFF_REWARD'
+  /**
+   * KASA (VAULT) TAKASI (DERSLER KARAR 27 (a)) — coin rayının resmi giriş/çıkışı.
+   * BUY: oyuncu miktar × canlı tik + %0,1 ücret öder (negatif P1X); SELL: coin düşer,
+   * oyuncu miktar × tik − ücret alır (pozitif P1X, `source: 'GAMEPLAY'` — satın alma
+   * kaynağı değil, oyuncunun kendi coin'inin karşılığı; gerçek para bu yola giremez).
+   * Ücret kimseye yatırılmaz (yok edilir). Anahtar `sk-coin-kasa:<uid>:<clientKey>`,
+   * refId = `CoinKasaIslemi.id`; havuz MAIN. Tek karar yeri `marketplace/coin-kasa.ts`.
+   */
+  | 'SK_COIN_KASA_BUY'
+  | 'SK_COIN_KASA_SELL';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

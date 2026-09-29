@@ -151,6 +151,9 @@ describe('SK terminal · S1-a · add-only göç', () => {
         );
         expect(fkEylemsiz).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b|\bINSERT\b/i);
         // yeni tablo: satırı yok, NOT NULL sütun eklemek mevcut veriye dokunmaz
+        // YENİ tablo (`CREATE TABLE`) boş doğar: NOT NULL sütunu mevcut satır kırmaz
+        // (kuralın gerekçesi "mevcut satırlar CH_13 olur"). ALTER'da kural aynen sürer
+        // (sk-coins-kasa, `20260929050000_coin_kasa`; mutasyon E4 ALTER'ı hâlâ yakalar).
         if (/^\s*CREATE\s+TABLE\b/i.test(ifade)) continue;
         // NOT NULL yalnız `IS NOT NULL` (kural ifadesi) ya da DEFAULT'lu sütunda
         for (const satir of ifade.split('\n')) {

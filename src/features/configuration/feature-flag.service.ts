@@ -112,6 +112,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK günlük kesim ve board\'lar (/sk/boards · /sk/boards/me · /sk/cutoff/next · history · :windowStart) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Kaynağı kurulmamış kulvar listelenmez; kesim penceresi bir kez öder, imzalı kayıt bırakır.',
   },
+  // KASA (DERSLER KARAR 27 (a), 2026-09-29): coin rayının resmi giriş/çıkışı —
+  // pazar yeri altında (`/marketplace/coins/vault`), kullanıcı-bazlı (`allowUserIds`).
+  {
+    key: 'SK_COIN_KASA_ENABLED',
+    description:
+      'SK COINS Kasa (Vault) takası (/marketplace/coins/vault: trade · history) — KAPALI DOĞAR. ' +
+      'Kapalıyken 404. Sistem canlı Binance tikiyle alır/satar, emir defterine girmez; tik yoksa PRICE_OFFLINE; ücret 10 bps yok edilir.',
+  },
   // KAYNAK İZİ (DERSLER KARAR 13, 2026-09-25): kimlik ÖNCESİ içerik ucu.
   // Şemsiyenin ALTINDA; oturum olmadığı için GLOBAL okunur.
   {
