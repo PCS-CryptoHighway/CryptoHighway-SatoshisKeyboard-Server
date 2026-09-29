@@ -87,6 +87,7 @@ YAVAS=(
   tools/plan/kapi_test.py
   tools/plan/kapi_iddiasi_kapisi.py
   tools/plan/atif_kapisi.py
+  tools/plan/inis_maliyeti_mutasyon.py   # 2.4 s ama depo ölçmez: kapının KENDİ sınavı (8 sentetik git deposu kurar), kapi_test.py ile aynı sınıf
 )
 
 # ── KAPSAM SINAVI — yeni bir kapı sessizce dışarıda kalamaz ────────────────
