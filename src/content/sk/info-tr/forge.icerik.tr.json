@@ -4,77 +4,77 @@
  "durum": "onayli",
  "sayfalar": {
   "forge.recipe": {
-   "baslik": "Forge tarifi",
-   "nedir": "gold + sanal $ + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı.",
+   "baslik": "Reforge tarifi",
+   "nedir": "Klavyede ya da Master'ında: gold + sanal $ + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı.",
    "nasil": [
     "Boost Scroll yoksa başarı şansı düşer. İhtimaller her vuruştan önce gösterilir.",
     "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler ve maliyetler harcanır.",
     "Her + 0.1x ekler. Bandın sonunda klavye onun yerine bir üst kademeye dönüşür.",
-    "Standard'ın 10 seviyesi KEYS istemez. Paragon dönüşümünden sonra her adım ayrıca KEYS ister."
+    "Standard'ın 10 seviyesi yalnız gold ve sanal $ ile ödenir."
    ],
-   "prototip": "Boost Scroll'suz oyun içi ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Burada ağ ücreti alınmaz."
+   "prototip": "Boost Scroll'suz ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar."
   },
   "forge.boost": {
    "baslik": "Boost Scroll",
-   "nedir": "Vuruşu kesinleştirir.",
+   "nedir": "Klavye vuruşunu kesinleştirir; başka her eşyada şansı yükseltir.",
    "nasil": [
-    "Bir Boost Scroll şansı %100 yapar.",
-    "Boost ve Copy Scroll'lar düşüşlerden, görevlerden, satın almalardan ve Scroll paketlerinden gelir. Oynayan kazanır; acelesi olan satın alır."
+    "Klavyede ya da Master'ında bir Boost Scroll şansı %100 yapar. Başka her eşyada her Boost Scroll 5 puan ekler, en çok 5 scroll.",
+    "İkisi için tek Boost Scroll var: envanterinde tek yığın, her reforge onu kullanır."
    ],
-   "prototip": "İlk forge kiti 1 Boost Scroll ve 3 Copy Scroll verir (oyun içi); Scroll paketleri daha çok verir. Elinde varsa Boost anahtarı açık başlar."
+   "prototip": "Scroll paketleri daha çok Boost Scroll verir; klavye reforge'u ve eşya reforge'u aynı yığından çeker."
   },
   "forge.copy": {
    "baslik": "Aynı eşya ya da Copy Scroll",
-   "nedir": "Her vuruş özdeş bir eşya ister, ya da yerine bir Copy Scroll.",
+   "nedir": "Her klavye ya da Master vuruşu özdeş bir eşya ister, ya da yerine bir Copy Scroll.",
    "nasil": [
     "Özdeş eşya aynı kademe ve aynı + seviyededir. Tüketilir.",
     "Copy Scroll özdeş eşyanın yerine geçer."
    ],
-   "prototip": "Bu tarayıcıda oyun içi eşyalar."
+   "prototip": "Eşyalar ve scroll'lar oyun sunucusundaki tek envanterinden gelir; her reforge aynı Copy Scroll yığınından çeker."
   },
   "forge.chance": {
    "baslik": "Başarı şansı",
    "nedir": "Bu vuruşun başarma olasılığı; vurmadan önce gösterilir.",
    "nasil": [
-    "Bir Boost Scroll onu %100 yapar.",
-    "Yoksa şans kademeye bağlıdır; dönüşümlerin de kendi şansı vardır.",
-    "Doğrulanabilir zar 0 ile 9.999 arası bir sayı atar: %90'da 9.000'in altı başarılıdır.",
+    "Klavyede ya da Master'ında Boost Scroll onu %100 yapar; başka her eşyada her Boost Scroll 5 puan ekler, en çok 5.",
+    "Boost Scroll yoksa şans kademeye bağlıdır; dönüşümlerin kendi şansı vardır.",
+    "Klavyede ya da Master'ında doğrulanabilir zar 0 ile 9.999 arasında bir sayı atar: %90'da 9.000'in altındaki her atış başarılıdır.",
     "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler ve maliyetler harcanır."
    ],
-   "prototip": "Boost Scroll'suz oyun içi ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50."
+   "prototip": "Boost Scroll'suz klavye ve Master ihtimalleri: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge ihtimallerini aynen korur."
   },
   "forge.keys": {
-   "baslik": "Forge'da KEYS",
-   "nedir": "Paragon dönüşümünden sonra her adım KEYS ister, bir öncekinden sabit oranda fazla.",
+   "baslik": "Reforge adım bedeli",
+   "nedir": "Her klavye ya da Master adımı bir öncekinden biraz daha pahalıdır.",
    "nasil": [
-    "Paragon dönüşümünden Primal Ancient Legendary dönüşümüne 2.486 KEYS adımı var; adım başına oran çok küçük.",
-    "Aynı kural klavye ve Master için geçerli. Primal Ancient Legendary klavye Primal Ancient Legendary Master ister; gerçek maliyet bir eğrinin iki katıdır.",
-    "Hedef: hep ilk ikide olan bir oyuncu Primal Ancient Legendary'ye ~317 günde ulaşır.",
-    "Harcanan KEYS yakılmaz. Şirketin satıştaki stoğuna gider.",
-    "Bir klavyenin forge'una harcanan KEYS onun yönetişim ağırlığı olur."
+    "İlk adım 10 gold ve $100 sanal dolar.",
+    "Sonraki her adım gold'da ve sanal dolarda %0,25 daha pahalı.",
+    "Aynı kural klavyeye ve Master'a uyar; ilerleme iki eğri ister.",
+    "Bedel her vuruştan önce gösterilir; vuruş tutsa da tutmasa da harcanır.",
+    "Gold ve sanal dolar ortak bakiyenden gelir; biri yetmezse hiçbir şey alınmaz."
    ],
-   "prototip": "Oyun içi eğri: günde 90 KEYS ile 317 güne ayarlı. Buradaki KEYS oyun içi bakiyedir."
+   "prototip": "Bedeller oyun sunucusunda kendi kurallarıyla hesaplanır; gösterilen fiyatın ötesinde hiçbir şey alınmaz."
   },
   "forge.master": {
    "baslik": "Quantum Reforge Master",
    "nedir": "İkinci ilerleme çubuğu. Öteki her eşyaya tavan koyar.",
    "nasil": [
-    "Hiçbir eşya Master'ın seviyesinin üstüne forge edilemez; sırayla gidersin: Master'a bir adım, sonra eşyaya bir adım.",
-    "Primal Ancient Legendary klavye önce Primal Ancient Legendary Master ister.",
-    "Master aynı tarifle ve aynı KEYS eğrisiyle forge edilir."
+    "Hiçbir eşya Master'ın seviyesinin üstüne reforge edilemez; sırayla gidersin: Master'a bir adım, sonra eşyaya bir adım.",
+    "Klavye, Master'ının varmadığı bir kademeye dönüşemez.",
+    "Master aynı tarifle ve aynı bedellerle reforge edilir."
    ],
-   "prototip": "Cüzdanın Standard +0'da bir Master'la gelir (oyun içi). Burada her dönüşüm önce yeni kademeden bir Master ister."
+   "prototip": "Her dönüşüm önce yeni kademede bir Master ister. Master kuşanılmaz; yalnız klavyelerinin ne kadar ilerleyebileceğini belirler."
   },
   "forge.dice": {
-   "baslik": "Doğrulanabilir forge zarı",
+   "baslik": "Doğrulanabilir reforge zarı",
    "nedir": "Sonucu kimse seçemez, şirket dahil.",
    "nasil": [
-    "Her atıştan önce şirket tohumunun özetini yayımlar.",
+    "Her atıştan önce oyun sunucusu tohumunun hash'ini gösterir.",
     "Her atış o tohumu senin tohumunla ve bir nonce ile karıştırır (HMAC-SHA256).",
-    "Tohum sonradan açılır ve onunla atılan her atışı herkes yeniden hesaplayabilir.",
-    "Zincire hiçbir şey yazılmaz, bu yüzden bedava. Tohum kaydı boşluksuz yayımlanır."
+    "20 atıştan sonra tohum açıklanır ve Verify onunla yapılan her atışı telefonunda yeniden hesaplar.",
+    "Atışlar ek bir şey tutmaz. Kendi tohumunu değiştirmek o anki sunucu tohumunu açıklar ve yenisini başlatır."
    ],
-   "prototip": "Oyun içi sunucu tohumu bu tarayıcıda durur ve 20 atışta bir açılır; son 20'si tutulur. Açılan atışları yeniden hesapla, forge vuruşlarını ve paket açılışlarını yeniden denetler; LFA + ve reforge aynı zarı kullanır ama listelenmez. Sunum modu geçersiz kılmaları işaretlenir ve atlanır."
+   "prototip": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların reforge'u kullanmaz."
   },
   "forge.transform": {
    "baslik": "Dönüşüm",
@@ -84,30 +84,40 @@
     "Primal Ancient Legendary klavye 250x'tir ve + seviyesi yoktur.",
     "Siluet kalır; malzeme ve ışık kademeyle değişir."
    ],
-   "prototip": "Sinematik başlık kartı; oyun içi maliyet."
+   "prototip": "Oyun sunucusu yeni kademeyi vuruş tuttuğu anda uygular; bir başlık kartı onu işaretler."
   },
   "forge.nft": {
-   "baslik": "Paragon'da Core NFT",
-   "nedir": "Klavyeler ve Master'lar Paragon dönüşümünde Metaplex Core NFT'sine dönüşür.",
+   "baslik": "Eşyaların oyunda kalır",
+   "nedir": "Klavyeler ve Master'lar oyun sunucusunda, envanterinde yaşar.",
    "nasil": [
-    "Basım ve kira (~0,003 SOL) Kora üzerinden ödenir. Sen aynı değeri H2O ile ödersin, o da şirkete gider.",
-    "Sezon ve seri numarası eşya ilk düştüğünde verilir ve NFT'ye taşınır.",
-    "Standard eşyalar oyunda kalır: cüzdanında görünmez ve satılamaz.",
-    "Paragon'dan sonra klavyeler ve Master'lar serbestçe alınıp satılır: oyunun pazar yerinde KEYS ile, komisyonu satıştaki stoğa; Magic Eden ya da Tensor'da telifsiz, SOL ile."
+    "Hesabını bağladığında her cihaza seninle gelirler.",
+    "Sezon ve seri numarası eşya ilk düştüğünde verilir ve hiç değişmez.",
+    "Yalnız bu oyunda vardırlar; hiçbiri para değildir.",
+    "Tutmayan bir reforge onları asla yakmaz."
    ],
-   "prototip": "Basım adresi yerelde üretilir. H2O maliyeti: canlı SOL fiyatından 0,003 SOL, oyun içi $0,10 H2O fiyatıyla çevrilir, artı %5, 0,1 H2O'ya yukarı yuvarlanır, yalnız dönüşüm başarırsa alınır.",
+   "prototip": "Klavyeler, Master'lar ve geçmişleri oyun sunucusunda hesabına bağlı satırlardır.",
    "dengeler": [
-    "Bu H2O hazineye dönmez."
+    "Misafir hesap telefonla birlikte kaybolabilir: eşyalarını tutmak için Apple ya da Google ile bağlan."
    ]
   },
   "forge.hot": {
-   "baslik": "Kızgın forge",
-   "nedir": "Üst üste başarılı vuruşlar forge'u ısıtır.",
+   "baslik": "Kızgın örs",
+   "nedir": "Art arda başarılı vuruşlar örsü ısıtır.",
    "nasil": [
     "Ateş her başarıyla büyür, bir başarısızlıkta söner.",
     "Yalnız görsel: efektler ihtimalleri asla değiştirmez."
    ],
    "prototip": "Şu anki başarı serini sayar."
+  },
+  "forge.trial": {
+   "baslik": "Reforge denemesi ve Trial Keyboard",
+   "nedir": "Quantum Reforge’da “deneme” iki ayrı şey demek. Reforge denemesi, Keyboard’unun birkaç kullanım boyunca daha yüksek bir seviye sayılmasını sağlar. Trial Keyboard ise bitiş anı olan bir Keyboard’dur.",
+   "nasil": [
+    "Reforge denemesi (Classic eşya merdiveni): belirli sayıda kullanım boyunca Keyboard’un, kendi seviyesiyle deneme seviyesinden yüksek olanı sayılır. Gold, sanal $ ya da eşya vermez; bitişi hiç kaymaz.",
+    "Trial Keyboard (Satoshi’s Keyboard): bitiş anını sunucu koyar. Quantum Reforge onu hiçbir bedel alınmadan geri çevirir: yalnız kalıcı Keyboard’lar reforge edilir.",
+    "İkisini de telefonunun saati değil sunucu sayar."
+   ],
+   "prototip": "Bu oyunda Quantum Reforge’da bir Trial Keyboard seçilince “Trial Keyboard reforge edilemez.” yazar ve hiçbir şey harcanmaz. Reforge denemesi, sunucu açmadıkça kapalıdır."
   }
  }
 }

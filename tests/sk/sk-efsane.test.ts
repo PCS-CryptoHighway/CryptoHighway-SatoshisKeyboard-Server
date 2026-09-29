@@ -215,20 +215,26 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     await bayrak(SK_EFSANE_BAYRAGI, true);
   });
 
-  it('G2 · boş taht: bekçi yok, bedel ve kural görünür, devir NO_KEYS, kalkan satın alınamaz', async () => {
+  it('G2 · boş taht: bekçi yok, bedel ve kural görünür; PAL yoksa devir NOT_PAL_OWNER, kaynaksız yol NO_KEYS; kalkan satın alınamaz', async () => {
     const r = await request(app).get('/sk/legend').set('Authorization', tok(A));
     expect(r.status).toBe(200);
     expect(r.body.keeper).toBeNull();
     expect(r.body.record).toEqual([]);
     expect(r.body.price).toEqual({ keyUnits: 21_000_000, keys: 0.21 });
     expect(r.body.shield).toMatchObject({ maxKeyUnits: 100_000_000, source: 'craft-reward' });
-    expect(r.body.claim).toMatchObject({ block: 'NO_KEYS', canClaim: false, haveKeyUnits: null });
-    expect(r.body.claim.reason).toMatch(/not in the game yet/);
-    expect(r.body.sources).toEqual({ keys: false, keyboards: false });
+    // Dalga 3: üretim kaynakları bağlı (KEYS façade + M2 SkKeyboard) — A'nın PAL'i yok, KEYS'i 0.
+    expect(r.body.claim).toMatchObject({ block: 'NOT_PAL_OWNER', canClaim: false, haveKeyUnits: 0 });
+    expect(r.body.claim.reason).toBe('A Primal Ancient Legendary keyboard is needed.');
+    expect(r.body.sources).toEqual({ keys: true, keyboards: true });
     expect(r.body.nextCutoffAt).toMatch(/T00:00:00\.000Z$/);
+    // Kaynaksız yol (S3-B'nin doğduğu hâl) aynen: KEYS yok → NO_KEYS, bakiye ölçülmedi.
+    const bos = await efsaneyiOku(A, T0, URETIM);
+    expect(bos.claim).toMatchObject({ block: 'NO_KEYS', canClaim: false, haveKeyUnits: null });
+    expect(bos.claim.reason).toMatch(/not in the game yet/);
+    expect(bos.sources).toEqual({ keys: false, keyboards: false });
 
     const c = await request(app).post('/sk/legend/claim').set('Authorization', tok(A)).send({});
-    expect([c.status, c.body.code]).toEqual([409, 'NO_KEYS']);
+    expect([c.status, c.body.code]).toEqual([409, 'NOT_PAL_OWNER']);
     const s = await request(app).post('/sk/legend/shield').set('Authorization', tok(A)).send({});
     expect([s.status, s.body.code]).toEqual([409, 'SHIELD_FROM_CRAFT_ONLY']);
     expect(await prisma.skKeeper.count()).toBe(0);
@@ -298,15 +304,22 @@ describe('S3-B efsane · konsey · oy · hall', () => {
   });
 
   it('G5 · boş konsey: 21 boş koltuk + koşul, fotoğraf yazmaz', async () => {
+    // Dalga 3: klavye kaynağı bağlı — konsey açık, PAL sahibi yok → 21 boş koltuk + koltuk koşulu.
     const r = await request(app).get('/sk/council').set('Authorization', tok(A));
     expect(r.status).toBe(200);
-    expect(r.body.available).toBe(false);
+    expect(r.body.available).toBe(true);
     expect(r.body.seats).toHaveLength(21);
     expect(r.body.seats.every((s: { empty: boolean }) => s.empty)).toBe(true);
     expect(r.body.filled).toBe(0);
-    expect(r.body.condition).toMatch(/not in the game yet/);
+    expect(r.body.condition).toBe('A seat needs a Primal Ancient Legendary keyboard and an unbroken Daily Streak.');
     const me = await request(app).get('/sk/council/me').set('Authorization', tok(A));
-    expect(me.body).toMatchObject({ available: false, eligible: false });
+    expect(me.body).toMatchObject({ available: true, eligible: false });
+    expect(await konseyFotografi(T0)).toEqual({ ok: true, yazilan: 0 });
+    // Kaynaksız yol aynen: konsey kapalı, koşul "henüz oyunda değil", fotoğraf NOT_AVAILABLE.
+    const kapali = await konseyiOku(A, T0, URETIM);
+    expect([kapali.available, kapali.filled, kapali.seats.length]).toEqual([false, 0, 21]);
+    expect(kapali.condition).toMatch(/not in the game yet/);
+    expect(await koltugumuOku(A, T0, URETIM)).toMatchObject({ available: false, eligible: false });
     expect(await konseyFotografi(T0, URETIM)).toEqual({ ok: true, yazilan: 0, sebep: 'NOT_AVAILABLE' });
     expect(await prisma.skCouncilSeat.count()).toBe(0);
   });

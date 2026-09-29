@@ -17,6 +17,12 @@ const SYMBOL_MAP: Record<string, string> = {
   BTCP1X: 'bitcoin',
   ETHP1X: 'ethereum',
   SOLP1X: 'solana',
+  // PAXG — Pro ETH pili [ETH · PAXG] (plan §0.3; `coin-kapsami.PRO_COINLER`).
+  // Yalnız eklendi (add-only). FALLBACK_PRICES'ta KARŞILIĞI YOK: akış yoksa
+  // künye OFFLINE, uydurma fiyat yok.
+  PAXGUSD: 'pax-gold',
+  PAXGUSDT: 'pax-gold',
+  PAXGP1X: 'pax-gold',
 };
 
 // Fallback prices when data provider is unreachable (internal only)
@@ -99,12 +105,18 @@ export const getCurrentPrice = async (symbol: string): Promise<Decimal> => {
  * "yer tutucu"). İki ayrı soru, iki ayrı alan — `side` sözlüğünün bedelini bir
  * kez ödedik, aynı tuzağa isim benzerliğiyle düşülmesin diye yazılıdır.
  * ══════════════════════════════════════════════════════════════════════════ */
-export type QuotedPriceSource = 'PROXY' | 'FALLBACK';
+export type QuotedPriceSource = 'PROXY' | 'FALLBACK' | 'OFFLINE';
 
-export type QuotedPrice = {
-  price: Decimal;
-  source: QuotedPriceSource;
-};
+/**
+ * `OFFLINE` (2026-09-28, M1-E E-S): canlı fiyat YOK ve bu coinin yer tutucusu
+ * da YOK (PAXG). Fiyat alanı `null` — tip, her çağıranı künyeye bakmaya
+ * ZORLAR: `price`ı kullanmak için önce `source === 'PROXY'` daraltması gerekir.
+ * Eskiden bu durum düz `Error` fırlatıyordu → para yolunda 500, işçide her
+ * turda `error` log'u. Artık FALLBACK ile aynı "işlem yok" davranışı, ayrı ad.
+ */
+export type QuotedPrice =
+  | { price: Decimal; source: 'PROXY' | 'FALLBACK' }
+  | { price: null; source: 'OFFLINE' };
 
 export const getQuotedPrice = async (symbol: string): Promise<QuotedPrice> => {
   const sym = symbol.toUpperCase();
@@ -122,5 +134,5 @@ export const getQuotedPrice = async (symbol: string): Promise<QuotedPrice> => {
   const fallback = FALLBACK_PRICES[coinId];
   if (fallback) return { price: new Decimal(fallback), source: 'FALLBACK' };
 
-  throw new Error(`Failed to fetch price for ${sym}: No proxy or fallback data.`);
+  return { price: null, source: 'OFFLINE' };
 };

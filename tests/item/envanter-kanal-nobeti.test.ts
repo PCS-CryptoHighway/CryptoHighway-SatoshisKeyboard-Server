@@ -406,6 +406,7 @@ describe('YASA-8 — ÜRETİCİSİZ KANAL YOKTUR', () => {
       'src/workers/lfa-leaderboard-reward.worker.ts',
       'src/features/reward/early-user-reward.service.ts',
       'src/features/marketplace/engine/matching.engine.ts',
+      'src/features/caravan/official/caravan-official.service.ts',
       'src/features/subscription/grant/subscription-grant.service.ts',
       'src/features/purchase/purchase.service.ts',
     ];

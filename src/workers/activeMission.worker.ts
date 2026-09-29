@@ -236,7 +236,7 @@ export class ActiveMissionWorker {
          * davranışını da değiştirir ve BİLEREKtir — kimse uydurma fiyattan
          * likide olmaz (oyuncu lehine). Sembol başına bir kez `warn`. */
         const quoted = await getQuotedPrice(symbol);
-        if (quoted.source === 'FALLBACK') {
+        if (quoted.source !== 'PROXY') {
           if (!this.staleWarned.has(symbol)) {
             this.staleWarned.add(symbol);
             this.logger.warn('[ActiveMissionWorker] price placeholder — tick skipped', {

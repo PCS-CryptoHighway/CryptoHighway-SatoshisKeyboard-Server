@@ -9,18 +9,53 @@ export const redisOptions = {
 };
 
 /**
+ * GELİŞTİRME/TEST YENİDEN BAĞLANMA GECİKMESİ (2026-09-28).
+ *
+ * 🔴 KUSUR NEYDİ: strateji dev'de `false` idi. node-redis'te `false` "kopunca
+ * HİÇ yeniden bağlanma, istemciyi kapat" demektir; kapanan istemcinin her
+ * komutu `The client is closed` ile düşer ve süreç ayakta kaldığı hâlde
+ * Redis'e bir daha yazamaz. `duplicate()` bu ayarı miras aldığı için aynı
+ * kusur subscriber'da, LFA izole havuzunda (`lfa.redis.ts`) ve LFA WATCH
+ * kirasında (`lfa-watch-lease.ts`) da vardı — hepsi bu tek satırdan türer.
+ *
+ * NEDEN SINIRLI GERİ ÇEKİLME, NEDEN SINIRSIZ DENEME: deneme sayısını sınırlamak
+ * kusuru yalnız ertelerdi (N denemeden sonra yine kapalı istemci). Sınırlanan
+ * şey BEKLEMEDİR: 100 ms'den başlar, her denemede ikiye katlanır, 5 sn'de
+ * durur — Redis dönünce en geç 5 sn içinde bağlanılır, dönmezse log saniyede
+ * birden sık dolmaz.
+ *
+ * ÜRETİM DEĞİŞMEDİ: sabit 1000 ms, sonsuz deneme (aşağıdaki "NEDEN VAR"
+ * notu bu davranışa dayanır).
+ */
+export function devYenidenBaglanmaMs(deneme: number): number {
+  return Math.min(100 * 2 ** Math.max(0, deneme), 5_000);
+}
+
+/**
  * Ana Redis İstemcisi.
  * Bu, CACHING (GET/SET) ve PUBLISHING (PUBLISH) için kullanılacak.
  */
 const redisClient = createClient({
   url: redisUrl,
   socket: {
-    reconnectStrategy: isDev ? false : 1000,
+    reconnectStrategy: isDev ? devYenidenBaglanmaMs : 1000,
   },
 });
 
 redisClient.on('error', err => {
   logger.error(`❌ Redis Client (Main/Cache) Error: ${err}`);
+});
+
+// Kopma ve dönüş SESSİZ olmaz: kopuş `error`la, her deneme `reconnecting`le,
+// dönüş `ready`yle loga düşer (ilk bağlantının `ready`si `initRedis`in
+// "connected" satırıyla zaten yazılıyor; ikinci kez yazılmaz).
+let anaIstemciHazirOlduMu = false;
+redisClient.on('reconnecting', () => {
+  logger.warn('⚠️ Redis Client (Main/Cache) reconnecting...');
+});
+redisClient.on('ready', () => {
+  if (anaIstemciHazirOlduMu) logger.info('✅ Redis Client (Main/Cache) reconnected.');
+  anaIstemciHazirOlduMu = true;
 });
 
 /**
@@ -32,6 +67,9 @@ const subscriber = redisClient.duplicate();
 subscriber.on('error', err => {
   logger.error(`❌ Redis Subscriber Error: ${err}`);
 });
+subscriber.on('reconnecting', () => {
+  logger.warn('⚠️ Redis Subscriber reconnecting...');
+});
 
 /**
  * İLK bağlantı için beklenecek azami süre (ms).
@@ -40,7 +78,11 @@ subscriber.on('error', err => {
  * olduğu için `connect()` başarısız olduğunda REDDETMEZ — sonsuza kadar yeniden
  * dener. Ölçüm: Redis kapalıyken `NODE_ENV=production` ile `connect()` 6 sn
  * boyunca ne çözüldü ne reddedildi (dev'de, strateji `false` iken 1 ms'de
- * reddediyor). Sonuç: Redis boot anında kısa süre düşse `bootstrap()` askıda
+ * reddediyor).
+ * 2026-09-28: dev/test de artık yeniden bağlanıyor (`devYenidenBaglanmaMs`),
+ * yani bu not ARTIK HER ORTAM için geçerli — dev'de açılışta Redis yoksa
+ * `connect()` 1 ms'de değil bu sürenin sonunda reddeder, istemci arka planda
+ * denemeye devam eder. Gerekçe değişmedi, kapsamı genişledi. Sonuç: Redis boot anında kısa süre düşse `bootstrap()` askıda
  * kalıyor, `server.listen` HİÇ çağrılmıyor ve API portu açmıyordu — nginx her
  * isteğe 502 döner, yani kayıt da satın alma da tamamen durur.
  *

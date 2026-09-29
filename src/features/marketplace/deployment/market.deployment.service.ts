@@ -32,6 +32,17 @@ import {
   OrderBookEntry,
 } from './market.deployment.types';
 import { calculateQuote } from '../engine/matching.engine';
+import { calculateCoinQuote } from '../engine/coin-matching.engine';
+import {
+  coinAdediniCoz,
+  coinAgi,
+  coinAsgariTutariniDenetle,
+  coinTutariP1x,
+  emirMiktarMetni,
+  genelAdediCoz,
+  gorunumAdedi,
+  tabandanCoinMetni,
+} from '../coin-emri';
 import { reserveFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/deployment-by';
@@ -49,9 +60,10 @@ type MarketDeploymentWithTechNetwork = Prisma.MarketDeploymentGetPayload<{
 
 type MarketDeploymentView = MarketOrderView;
 
-const buildUnexpiredOpenOrderWhere = (now: Date): Prisma.MarketDeploymentWhereInput => ({
+const buildUnexpiredOpenOrderWhere = (now: Date, coin = false): Prisma.MarketDeploymentWhereInput => ({
   status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
-  remainingQty: { gt: 0 },
+  // KARAR 25 — coin emrinde kalan `remainingQtyE8`de (int4 0'a kilitli).
+  ...(coin ? { remainingQtyE8: { gt: 0n } } : { remainingQty: { gt: 0 } }),
   OR: [{ expiresAt: null }, { expiresAt: { gt: now } }],
 });
 
@@ -79,6 +91,22 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         throw new HttpError(404, 'Trade pair not found or inactive');
       }
 
+      // 1b) KARAR 25 (G4) — COİN AĞI: adet METİN → taban birim (bigint, E8
+      // sütunları); genel ağda adet tamsayı `number`, bayt bayt eski. Coin
+      // ağı yalnız sanal $ (P1X): ITEM quote'lu coin ağını DB zaten reddeder,
+      // burada da sessiz geçiş yok. `adet` coin emrinde 0'dır (int4 kilidi).
+      const coin = coinAgi(tradePair);
+      if (coin && tradePair.quoteAsset !== 'P1X') {
+        throw new HttpError(409, 'Coins trade only against virtual $', undefined, 'COIN_RAIL_NOT_OPEN');
+      }
+      const tabanE8 = coin ? coinAdediniCoz(data.quantity, tradePair) : null;
+      const adet = coin ? 0 : genelAdediCoz(data.quantity);
+      // 1c) KARAR 27 (b) — asgari emir: miktar × CANLI fiyat ≥ 500 P1X (5 $),
+      // yalnız kabulde (kısmi dolum kalanı geçerli). Tik yoksa 409 PRICE_OFFLINE.
+      if (coin) {
+        await coinAsgariTutariniDenetle(tradePair.baseItem.coinSymbol ?? '', tabanE8!);
+      }
+
       // 2) LIMIT order için fiyat zorunlu
       if (data.type === 'LIMIT' && !data.price) {
         throw new HttpError(400, 'Price is required for LIMIT orders');
@@ -102,7 +130,10 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
       // ⚠ `TechNetwork.pricePrecision` bu işi yapıyor SANILABİLİR ama yapmıyor:
       // alan 12 yerde YAZILIYOR, hiçbir doğrulama yolunda OKUNMUYOR (ölçüldü).
       // İlan edilmiş ama uygulanmayan bir sözleşmeydi.
-      if (tradePair.quoteAsset === 'P1X') {
+      // Coin ağında birim fiyat P1X/coin'dir ve tamsayı olmak ZORUNDA DEĞİLDİR
+      // (JUP $0,3283 = 32,83 P1X): rezerv ve dolum `coinTutariP1x` ile daima
+      // tamsayı P1X'e YUKARI yuvarlanır — bütünlük toplamda korunur.
+      if (tradePair.quoteAsset === 'P1X' && !coin) {
         for (const [alan, deger] of [
           ['price', data.price],
           ['maxPrice', data.maxPrice],
@@ -119,8 +150,8 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         }
       }
 
-      // 3) Minimum miktar kontrolü
-      if (data.quantity < tradePair.minQuantity) {
+      // 3) Minimum miktar kontrolü (coin ağında `coinAdediniCoz` E8 asgarisini denetledi)
+      if (!coin && adet < tradePair.minQuantity) {
         throw new HttpError(400, `Minimum quantity is ${tradePair.minQuantity}`);
       }
 
@@ -140,7 +171,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             userId: data.userId,
             itemId: tradePair.baseItemId,
             level: 0, // Only level 0 items can be traded on marketplace
-            quantity: { gte: data.quantity },
+            ...(coin ? { quantityE8: { gte: tabanE8! } } : { quantity: { gte: adet } }),
           },
         });
 
@@ -211,21 +242,37 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             userItemId: userItem.id,
             status: MarketItemReservationStatus.ACTIVE,
           },
-          _sum: { quantity: true, consumedQuantity: true },
+          _sum: { quantity: true, consumedQuantity: true, quantityE8: true, consumedQuantityE8: true },
         });
 
-        const reservedQty =
-          (existingReservations._sum.quantity ?? 0) -
-          (existingReservations._sum.consumedQuantity ?? 0);
-        const availableQty = userItem.quantity - reservedQty;
+        if (coin) {
+          // KARAR 25 — coin satırında kullanılabilir = quantityE8 − (rezerve − tüketilen) E8
+          const reservedE8 =
+            (existingReservations._sum.quantityE8 ?? 0n) -
+            (existingReservations._sum.consumedQuantityE8 ?? 0n);
+          const availableE8 = (userItem.quantityE8 ?? 0n) - reservedE8;
+          if (availableE8 < tabanE8!) {
+            throw new HttpError(
+              409,
+              'Insufficient available quantity',
+              { available: tabandanCoinMetni(availableE8 < 0n ? 0n : availableE8) },
+              'INSUFFICIENT_AVAILABLE_ITEMS',
+            );
+          }
+        } else {
+          const reservedQty =
+            (existingReservations._sum.quantity ?? 0) -
+            (existingReservations._sum.consumedQuantity ?? 0);
+          const availableQty = userItem.quantity - reservedQty;
 
-        if (availableQty < data.quantity) {
-          throw new HttpError(
-            409,
-            'Insufficient available quantity',
-            undefined,
-            'INSUFFICIENT_AVAILABLE_ITEMS',
-          );
+          if (availableQty < adet) {
+            throw new HttpError(
+              409,
+              'Insufficient available quantity',
+              undefined,
+              'INSUFFICIENT_AVAILABLE_ITEMS',
+            );
+          }
         }
 
         reservedItemId = userItem.id;
@@ -234,8 +281,8 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         if (tradePair.quoteAsset === 'P1X') {
           // USD ile ödeme
           if (data.type === 'LIMIT' && data.price) {
-            // USD Rezerve et
-            const totalAmount = data.price.mul(data.quantity);
+            // USD Rezerve et — coin ağında tamsayı P1X'e YUKARI (KARAR 25(d))
+            const totalAmount = coin ? coinTutariP1x(tabanE8!, data.price) : data.price.mul(adet);
             await reserveFunds(
               tx,
               {
@@ -256,20 +303,30 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             // FIX (P3): tahmin, eşleştirmenin GERÇEKTEN uygulayacağı kayma sınırını
             // yansıtır (matching.engine.ts:56-62) → sınır üstü ask'ler sayılmaz.
             const priceCap = data.maxPrice ?? null;
-            const quote = await calculateQuote(
-              tx,
-              data.techNetworkId,
-              data.side,
-              data.quantity,
-              priceCap,
-            );
+            const quote = coin
+              ? await calculateCoinQuote(tx, data.techNetworkId, data.side, tabanE8!, priceCap)
+              : await calculateQuote(tx, data.techNetworkId, data.side, adet, priceCap);
             // FIX (P2): rezerv, sınır içinde harcanabilecek AZAMİ tutarı AŞAMAZ.
             // Sınırlı tarama zaten bunu garanti eder; clamp ikinci bir emniyet
             // kemeridir (tarama sınırı bir gün kaybolsa bile kilit maxPrice×qty'yi
             // geçemez). Sınır yoksa davranış birebir eskisi gibi kalır.
-            const capTotal = priceCap ? priceCap.mul(data.quantity) : null;
+            const capTotal = priceCap
+              ? coin
+                ? coinTutariP1x(tabanE8!, priceCap)
+                : priceCap.mul(adet)
+              : null;
             const reserveAmount =
               capTotal && quote.estimatedTotal.gt(capTotal) ? capTotal : quote.estimatedTotal;
+            // Sınır içinde satıcı yoksa tahmin 0 → `reserveFunds` şeması 0'ı
+            // reddeder ve catch onu 500'e çevirirdi. ITEM-quote ikiziyle aynı
+            // 409; rezervden ÖNCE → para/rezerv hiç kıpırdamaz. Coin ağında
+            // (`calculateCoinQuote`) boş defter `availableQuantityE8 = 0n` ve
+            // toplam 0 üretir — aynı kapı (dalga 2 birleşimi).
+            const satilabilir =
+              'availableQuantityE8' in quote ? quote.availableQuantityE8 > 0n : quote.availableQuantity > 0;
+            if (!satilabilir || !reserveAmount.gt(0)) {
+              throw new HttpError(409, 'Not enough sell orders in market');
+            }
             // Market buy için tahmini tutar rezerve edilir
             await reserveFunds(
               tx,
@@ -298,7 +355,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           let quoteItemQuantity: number;
           if (data.type === 'LIMIT' && data.price) {
             // price = kaç quote item per base item
-            quoteItemQuantity = Math.ceil(data.price.mul(data.quantity).toNumber());
+            quoteItemQuantity = Math.ceil(data.price.mul(adet).toNumber());
           } else {
             // MARKET order için quote hesapla — FIX (P3): kayma sınırı burada da
             // geçerlidir (ITEM-quote takasında da eşleştirme sınırı uygular).
@@ -306,10 +363,10 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
               tx,
               data.techNetworkId,
               'BUY',
-              data.quantity,
+              adet,
               data.maxPrice ?? null,
             );
-            if (quote.availableQuantity < data.quantity) {
+            if (quote.availableQuantity < adet) {
               throw new HttpError(409, 'Not enough sell orders in market');
             }
             quoteItemQuantity = Math.ceil(quote.estimatedTotal.toNumber());
@@ -378,9 +435,13 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           type: data.type as MarketDeploymentType,
           status: MarketDeploymentStatus.OPEN,
           price: data.price ?? null,
-          quantity: data.quantity,
+          quantity: adet,
           filledQuantity: 0,
-          remainingQty: data.quantity,
+          remainingQty: adet,
+          // KARAR 25 — coin emrinde E8 üçlüsü dolu, int4 üçlüsü 0 (DB CHECK)
+          quantityE8: tabanE8,
+          filledQuantityE8: coin ? 0n : null,
+          remainingQtyE8: tabanE8,
           expiresAt: orderExpiresAt,
           reservedItemId: reservedItemId ?? null,
           reservedAmount: reservedAmount ?? null,
@@ -398,8 +459,10 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             itemId: tradePair.baseItemId,
             userItemId: reservedItemId,
             marketOrderId: order.id,
-            quantity: data.quantity,
+            quantity: adet,
             consumedQuantity: 0,
+            quantityE8: tabanE8,
+            consumedQuantityE8: coin ? 0n : null,
             status: MarketItemReservationStatus.ACTIVE,
           },
         });
@@ -492,7 +555,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           orderId: result.id,
           techNetworkId: result.techNetworkId,
           side: result.side,
-          quantity: String(result.quantity),
+          quantity: emirMiktarMetni(result),
           price: result.price?.toString() ?? '',
           expiresAt: result.expiresAt?.toISOString() ?? 'never',
         },
@@ -550,7 +613,7 @@ export async function cancelMarketDeployment(cmd: unknown): Promise<void> {
         orderId: order.id,
         techNetworkId: order.techNetworkId,
         side: order.side,
-        quantity: String(order.quantity),
+        quantity: emirMiktarMetni(order),
         cancelledAt: cancelledAt.toISOString(),
       },
     }).catch(error => {
@@ -694,7 +757,8 @@ export async function marketSell(cmd: unknown): Promise<{ data: MarketDeployment
 export async function getMarketQuote(
   techNetworkId: string,
   side: MarketDeploymentSide,
-  quantity: number,
+  /** Genel ağda tamsayı (sayı ya da "3"); coin ağında coin METNİ ("0.5") — ağ karar verir. */
+  quantity: number | string,
   /**
    * FIX (P3): oyuncunun kayma sınırı (BUY→maxPrice, SELL→minPrice). Verilirse
    * tahmin yalnız sınır içi defteri sayar → oyuncuya gösterilen sayı, emri
@@ -717,13 +781,34 @@ export async function getMarketQuote(
         throw new HttpError(404, 'Trade pair not found or inactive');
       }
 
-      return calculateQuote(tx, techNetworkId, side, quantity, cap);
+      if (coinAgi(tradePair)) {
+        // KARAR 25 — coin ağı: adet metin → E8; tutarlar tamsayı P1X (yukarı); çıktı METİN.
+        const tabanE8 = coinAdediniCoz(quantity, tradePair);
+        const q = await calculateCoinQuote(tx, techNetworkId, side, tabanE8, cap);
+        return {
+          quantity: tabandanCoinMetni(tabanE8) as number | string,
+          estimatedPrice: q.estimatedPrice,
+          estimatedTotal: q.estimatedTotal,
+          availableQuantity: tabandanCoinMetni(q.availableQuantityE8) as number | string,
+          fills: q.fills.map(f => ({ price: f.price, quantity: tabandanCoinMetni(f.quantityE8) as number | string, total: f.total })),
+        };
+      }
+      // Genel ağ: sorgu dizesinden gelen "3" tamsayıya çözülür; "0.5" 400.
+      const adet = genelAdediCoz(typeof quantity === 'string' ? Number(quantity) : quantity);
+      const q = await calculateQuote(tx, techNetworkId, side, adet, cap);
+      return {
+        quantity: adet as number | string,
+        estimatedPrice: q.estimatedPrice,
+        estimatedTotal: q.estimatedTotal,
+        availableQuantity: q.availableQuantity as number | string,
+        fills: q.fills.map(f => ({ price: f.price, quantity: f.quantity as number | string, total: f.total })),
+      };
     });
 
     return {
       techNetworkId,
       side,
-      quantity,
+      quantity: quote.quantity,
       estimatedPrice: quote.estimatedPrice.toString(),
       estimatedTotal: quote.estimatedTotal.toString(),
       availableQuantity: quote.availableQuantity,
@@ -756,6 +841,8 @@ export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSn
     }
 
     const now = new Date();
+    // KARAR 25 — coin ağında defter `remainingQtyE8` toplar ve METİN döner.
+    const coin = coinAgi(tradePair);
 
     // Order book aggregation
     const [bids, asks] = await Promise.all([
@@ -764,9 +851,9 @@ export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSn
         where: {
           techNetworkId,
           side: 'BUY',
-          ...buildUnexpiredOpenOrderWhere(now),
+          ...buildUnexpiredOpenOrderWhere(now, coin),
         },
-        _sum: { remainingQty: true },
+        _sum: { remainingQty: true, remainingQtyE8: true },
         _count: { id: true },
         orderBy: { price: 'desc' },
         take: 20,
@@ -776,34 +863,41 @@ export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSn
         where: {
           techNetworkId,
           side: 'SELL',
-          ...buildUnexpiredOpenOrderWhere(now),
+          ...buildUnexpiredOpenOrderWhere(now, coin),
         },
-        _sum: { remainingQty: true },
+        _sum: { remainingQty: true, remainingQtyE8: true },
         _count: { id: true },
         orderBy: { price: 'asc' },
         take: 20,
       }),
     ]);
 
-    const bidEntries: OrderBookEntry[] = bids
-      .filter(b => b.price !== null)
-      .map(b => ({
-        price: b.price!.toString(),
-        quantity: b._sum.remainingQty ?? 0,
-        orderCount: b._count.id,
-      }));
+    const seviyeAdedi = (sum: { remainingQty: number | null; remainingQtyE8: bigint | null }) =>
+      coin ? (sum.remainingQtyE8 ?? 0n) : (sum.remainingQty ?? 0);
+    const toplam = (adetler: Array<number | bigint>): number | string =>
+      coin
+        ? tabandanCoinMetni(adetler.reduce<bigint>((t, a) => t + (a as bigint), 0n))
+        : adetler.reduce<number>((t, a) => t + (a as number), 0);
+    const goster = (a: number | bigint): number | string => (coin ? tabandanCoinMetni(a as bigint) : (a as number));
 
-    const askEntries: OrderBookEntry[] = asks
-      .filter(a => a.price !== null)
-      .map(a => ({
-        price: a.price!.toString(),
-        quantity: a._sum.remainingQty ?? 0,
-        orderCount: a._count.id,
-      }));
+    const bidHam = bids.filter(b => b.price !== null).map(b => ({ price: b.price!, adet: seviyeAdedi(b._sum), n: b._count.id }));
+    const askHam = asks.filter(a => a.price !== null).map(a => ({ price: a.price!, adet: seviyeAdedi(a._sum), n: a._count.id }));
+
+    const bidEntries: OrderBookEntry[] = bidHam.map(b => ({
+      price: b.price.toString(),
+      quantity: goster(b.adet),
+      orderCount: b.n,
+    }));
+
+    const askEntries: OrderBookEntry[] = askHam.map(a => ({
+      price: a.price.toString(),
+      quantity: goster(a.adet),
+      orderCount: a.n,
+    }));
 
     // Total available quantities
-    const totalBuyQty = bidEntries.reduce((sum, b) => sum + b.quantity, 0);
-    const totalSellQty = askEntries.reduce((sum, a) => sum + a.quantity, 0);
+    const totalBuyQty = toplam(bidHam.map(b => b.adet));
+    const totalSellQty = toplam(askHam.map(a => a.adet));
 
     return {
       techNetworkId,
@@ -822,6 +916,7 @@ export async function getMarketSnapshot(techNetworkId: string): Promise<MarketSn
       asks: askEntries,
       availableForSale: totalSellQty,
       availableForBuy: totalBuyQty,
+      coinSymbol: tradePair.baseItem.coinSymbol ?? null,
     };
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -894,9 +989,10 @@ function mapOrderToView(order: MarketDeployment): MarketDeploymentView {
     type: order.type,
     status: order.status,
     price: order.price?.toString() ?? null,
-    quantity: order.quantity,
-    filledQuantity: order.filledQuantity,
-    remainingQty: order.remainingQty,
+    // KARAR 25 — coin emrinde METİN ("0.5"), genel emirde sayı (bayt bayt eski).
+    quantity: gorunumAdedi(order.quantity, order.quantityE8),
+    filledQuantity: gorunumAdedi(order.filledQuantity, order.filledQuantityE8),
+    remainingQty: gorunumAdedi(order.remainingQty, order.remainingQtyE8),
     expiresAt: order.expiresAt,
     createdAt: order.createdAt,
     filledAt: order.filledAt,

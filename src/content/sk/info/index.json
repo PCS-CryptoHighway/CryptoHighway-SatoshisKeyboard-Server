@@ -1,12 +1,19 @@
 {
  "uretim": "tools/sk-icerik/cikar.mjs",
  "kaynak": "~/Desktop/CryptoHighway-SatoshisKeyboard/SatoshisKeyboardApp",
- "sayfa": 191,
+ "sayfa": 192,
+ "ekSayfa": 1,
  "grup": 34,
  "supurulenSayfa": 163,
  "gruplanmamis": 0,
- "urunSatiri": 191,
- "duzeltilenAlan": 206,
+ "urunSatiri": 192,
+ "duzeltilenAlan": 356,
+ "elYazisi": {
+  "grup": [
+   "ch"
+  ],
+  "sayfa": 6
+ },
  "dil": "en",
  "tr": {
   "durum": "kismi",
@@ -16,6 +23,7 @@
    "arena",
    "bar",
    "boards",
+   "ch",
    "council",
    "craft",
    "events",

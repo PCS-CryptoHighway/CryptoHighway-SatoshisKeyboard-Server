@@ -191,7 +191,7 @@ describe('T2 · toplam = mutasyon toplamı', () => {
     expect(g.byKind.GENERIC_REWARD).toBeUndefined();
   });
 
-  it('burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS null (ölçülmedi)', async () => {
+  it('burned = kapanan pozisyonun maliyetleri; gold ve H2O verişi; KEYS ölçülür (bu gün 0)', async () => {
     const g = await gunuTopla(DUN);
     const p = await prisma.activeMission.findUniqueOrThrow({ where: { id: pozisyonId } });
     const maliyet = ['costOpenP1x', 'costImpactP1x', 'costSlipEntryP1x', 'costBorrowP1x', 'costCloseP1x', 'costSlipExitP1x']
@@ -200,7 +200,8 @@ describe('T2 · toplam = mutasyon toplamı', () => {
     expect(P(g.burnedP1x)).toBe(460.5);
     expect(g.goldPaid).toBe(6); // arcade iadesi 1 + ilk strike 5; SK dışı 9 sayılmaz
     expect(P(g.h2oPaid)).toBe(250);
-    expect(g.keysMintedUnits).toBeNull();
+    // Dalga 3: S3-A `deltaKeyUnits` sütunu var → KEYS ÖLÇÜLÜR; bu günde kesim KEYS basmadı = 0.
+    expect(g.keysMintedUnits).toBe(0n);
   });
 
   it('komşu gün ayrı: önceki günde yalnız bir paket, bugün yalnız canlı', async () => {
@@ -284,7 +285,7 @@ describe('T4 · imza + DTO', () => {
     expect(anahtarlar(dun.arcade)).toEqual(kume(DTO.arcade));
     for (const i of dun.trace) expect(anahtarlar(i)).toEqual(kume(DTO.iz));
     expect(dun).toMatchObject({
-      partial: false, rows: 14, mintedUsd: 10_000, burnedUsd: 4.61, keysMinted: null, h2oPaid: 250, goldPaid: 6,
+      partial: false, rows: 14, mintedUsd: 10_000, burnedUsd: 4.61, keysMinted: 0, h2oPaid: 250, goldPaid: 6,
       arcade: { stakedUsd: 2_750, paidUsd: 2_000, refundedUsd: 250, paidPct: 81.82 },
       positions: { marginUsd: 2_000, paidUsd: 2_095.4 }, events: { stakedUsd: 300, paidUsd: 450 }, launch: { feesUsd: 100 },
     });

@@ -74,8 +74,10 @@ export interface LFAWatchLease {
 
 /**
  * Takılı kalmış bir kiranın bağlantıyı SONSUZA DEK kilitlemesini engeller.
- * Üretimde `reconnectStrategy` sabit 1000 ms'dir (sonsuz yeniden deneme); bu
- * yüzden kopan bir soketin üzerindeki komut ÇÖZÜLMEYEBİLİR. O durumda kira
+ * Üretimde `reconnectStrategy` sabit 1000 ms'dir (sonsuz yeniden deneme);
+ * 2026-09-28'den beri dev/test de sınırlı geri çekilmeyle sonsuz dener
+ * (`core/config/redis.ts` › `devYenidenBaglanmaMs`). Bu yüzden HER ortamda
+ * kopan bir soketin üzerindeki komut ÇÖZÜLMEYEBİLİR. O durumda kira
  * bırakılmazsa worker sessizce ölürdü.
  */
 const DEFAULT_STUCK_MS = 30_000;

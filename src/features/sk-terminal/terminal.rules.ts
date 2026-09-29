@@ -28,7 +28,8 @@ export type TerminalModu = (typeof TERMINAL_MODLARI)[number]
 /** K3 — Fun kaldıracı: Standard +0. Sunucu sabiti; istemci kaldıraç göndermez. */
 export const FUN_KALDIRACI = leverageOf('standard', 0)
 
-/** K3 — M2'ye kadar tek klavye yuvası (`ActiveMission.keyboardRef`). */
+/** K3 — M2'ye kadar tek klavye yuvası. DB'de `ActiveMission.keyboardRef` null
+ *  (M2 G3 FK'si `SkKeyboard.id`e bağlar; eşleme `terminal.adapter` › `klavyeRefi`). */
 export const VARSAYILAN_KLAVYE = 'std-default'
 
 export type Batarya = { gold: number; h2o: number; networkFeeH2o: number }

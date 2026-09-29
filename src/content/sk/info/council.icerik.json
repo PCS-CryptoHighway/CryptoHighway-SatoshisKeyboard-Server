@@ -28,7 +28,7 @@
     "The seat passes to the Primal Ancient Legendary owner with the next longest streak; a seat stays empty only when no owner is left to fill it.",
     "A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own."
    ],
-   "prototip": "No seeded owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.",
+   "prototip": "No invented owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

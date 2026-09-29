@@ -1,0 +1,472 @@
+/**
+ * QUANTUM REFORGE — SK motoru, sunucu tarafı (M2 · S2-b, 2026-09-28)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * `M2-MIMARI-NOTU.md` §2.1 · §3.4 · §4.2. Tek örs, iki motor (h.29 B): CH
+ * motoru `refinement/` (DOKUNULMAZ), bu dosya SK klavye ve Master'ının
+ * motoru. Kural `sk-klavye/forge.rules.ts` (prototipten aynen) +
+ * `engel.rules.ts` (engel kodları), zar `sk-zar` (commit-reveal), eşya
+ * `sk-klavye/klavye.service` (tek envanter).
+ *
+ * ═══ VURUŞ — TEK TRANSACTION ════════════════════════════════════════════
+ *  kilit → aynı strikeId? (aynı cevap) → önizleme (engel ⇒ 409/402, hiçbir
+ *  şey yazılmaz) → Copy Scroll −1 · Boost Scroll −1 (boost ise) → gold →
+ *  sanal $ (`SK_FORGE_COST`, anahtar `sk-forge:<uid>:<strikeId>`) → zar
+ *  (`SkRoll`, refId = strikeId) → başarıysa eşya +1 / dönüşüm → `SkForgeLog`
+ *  (+ `resultJson` = istemciye dönen cevap). Biri düşerse hepsi geri sarılır.
+ *  · Başarısızlıkta eşya YANMAZ (prototip): yalnız bedel ve scroll'lar gider.
+ *  · Scroll'lar CH'nin `REFINEMENT_COPY_SCROLL` / `REFINEMENT_BOOST_SCROLL`
+ *    yığınları (KARAR 21: tek Boost, tek Copy; `SK_*_SCROLL` kodu YOK). Boost
+ *    burada şansı %100 yapar (SK kuralı); CH örsünde +5/scroll — iki motor.
+ *  · Seri: CH'nin kendi kapısı `recordActivity(uid, 'EXECUTE')` transaction
+ *    SONRASI (kendi Serializable tx'i; arcade deseni) — ölçülemezse `streak`
+ *    null kalır, sayı uydurulmaz.
+ *
+ * ═══ İDEMPOTENT ══════════════════════════════════════════════════════════
+ *  `strikeId` istemcide üretilir; `SkForgeLog @@unique(userId, strikeId)`.
+ *  Aynı kimlik aynı cevabı alır (ikinci bedel yok). Aynı kimlik BAŞKA bir
+ *  vuruş için gelirse 409 `STRIKE_ID_REUSED`. Geçit anahtarı uid'i TAŞIR:
+ *  istemci kimliği küresel tekil olmayabilir; başka oyuncunun anahtarını
+ *  bilen biri kendi bedelini "replay" diye atlatamaz.
+ *
+ * ═══ YARIŞ ═══════════════════════════════════════════════════════════════
+ *  Oyuncuya özel `pg_advisory_xact_lock('sk-forge:<uid>')` transaction'ın ilk
+ *  işi: aynı oyuncunun iki vuruşu aynı eşya durumunu okuyamaz. Kilit sırası
+ *  hep forge → zar (`zarAt` kendi `sk-zar:` kilidini alır); paket yalnız zar
+ *  kilidini alır → döngü yok.
+ *
+ * ═══ HESAP ═══════════════════════════════════════════════════════════════
+ *  h.34 "bağlama şartı durur": bağlanmamış hesapta (SkWallet.connectedAt
+ *  boş) her forge ucu 409 `ACCOUNT_REQUIRED`.
+ *
+ * Saat: yazmalar sunucu saati; testler `now` enjekte eder.
+ */
+import { Prisma, SkRollPurpose, type SkForgeLog, type SkKeyboard, type SkRoll, type SkSeed } from '@prisma/client';
+
+import prisma, { type TxOnly } from '../../core/config/db';
+import logger from '../../core/config/logger';
+import { HttpError } from '../../core/types/error';
+import { applyMutationTx } from '../memoryCore/economy.service';
+import { recordActivity } from '../mission/mission.progress.service';
+import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
+import { globalLevel, type ForgeStep, type Forgeable } from '../sk-klavye/forge.rules';
+import { ENUM_TIER, TIER_ENUM, klavyeDTO, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
+import type { Tier } from '../sk-klavye/keyboard.rules';
+import {
+  acikTohumlar,
+  atisDTO,
+  istemciTohumunuDegistir,
+  tohumDurumu,
+  zarAt,
+  type AcilmisTohum,
+  type TohumDurumu,
+} from '../sk-zar/zar.service';
+import { consumeUserItemByCode } from '../user/item/user.item.service';
+import { BAKIYE_ENGELLERI, engelMetni, onizle, type Engel, type Onizleme } from './engel.rules';
+
+export const COPY_SCROLL = 'REFINEMENT_COPY_SCROLL';
+export const BOOST_SCROLL = 'REFINEMENT_BOOST_SCROLL';
+/** İstemcinin vuruş kimliği: 8–64, harf/rakam/-/_ (UUID sığar). */
+export const STRIKE_ID_DESENI = /^[A-Za-z0-9_-]{8,64}$/;
+export const DEFTER_SAYFA = 20;
+export const DEFTER_TAVAN = 60;
+
+const GECIT_ANAHTARI = (uid: string, strikeId: string) => `sk-forge:${uid}:${strikeId}`;
+
+// ── DTO'lar (iOS `SKOrsServisi` sözleşmesi) ─────────────────────────────────
+
+export type BedelDTO = { gold: number; usd: number; keys: number };
+export type AtisDTO = ReturnType<typeof atisDTO>;
+
+export interface ForgeItemsDTO {
+  keyboards: SkKeyboardDTO[];
+  masters: SkKeyboardDTO[];
+  scrolls: { copy: number; boost: number };
+  seed: { hash: string; nonceCount: number; rotateAt: number };
+  clientSeed: string;
+}
+
+export interface OnizlemeDTO {
+  step: { type: ForgeStep['type']; from: Forgeable | null; to: Forgeable | null; index: number | null };
+  cost: BedelDTO;
+  chanceBps: number;
+  /** Engel KODU (`engel.rules` › `EngelKodu`); null = vurulabilir. */
+  blocker: string | null;
+  blockerText: { en: string; tr: string } | null;
+  masterOk: boolean;
+}
+
+export interface DefterDTO {
+  /** = strikeId */
+  id: string;
+  keyboardId: string;
+  kind: SkKeyboard['kind'];
+  stepIndex: number;
+  fromTier: Tier;
+  fromPlus: number;
+  toTier: Tier;
+  toPlus: number;
+  boost: boolean;
+  copy: boolean;
+  cost: BedelDTO;
+  chanceBps: number;
+  success: boolean;
+  createdAt: string;
+  roll: AtisDTO;
+}
+
+export interface VurusDTO {
+  success: boolean;
+  roll: AtisDTO;
+  item: SkKeyboardDTO;
+  log: DefterDTO;
+  /** Bu vuruştan sonra sıradaki taahhüt (dönüş olduysa YENİ tohum). */
+  seed: { hash: string; rotated: boolean };
+  streak: { currentStreak: number } | null;
+}
+
+export interface VurusGirdisi {
+  strikeId: string;
+  keyboardId: string;
+  boost: boolean;
+  copy: boolean;
+}
+
+// ── yardımcılar ─────────────────────────────────────────────────────────────
+
+const hesapGerekli = () =>
+  new HttpError(409, 'Connect your account with Apple or Google before Quantum Reforge', undefined, 'ACCOUNT_REQUIRED');
+
+async function bagliHesap(uid: string): Promise<void> {
+  const w = await prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true } });
+  if (!w?.connectedAt) throw hesapGerekli();
+}
+
+async function kilitle(tx: TxOnly, uid: string): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sk-forge:${uid}`}::text))`;
+}
+
+/** CH `getScrollInventory` ile aynı okuma: `level 0` yığını. */
+async function kitOku(db: TxOnly, uid: string): Promise<{ copy: number; boost: number }> {
+  const satirlar = await db.userItem.findMany({
+    where: { userId: uid, level: 0, item: { itemCode: { in: [COPY_SCROLL, BOOST_SCROLL] } } },
+    select: { quantity: true, item: { select: { itemCode: true } } },
+  });
+  const say = (kod: string) => satirlar.filter((s) => s.item.itemCode === kod).reduce((n, s) => n + s.quantity, 0);
+  return { copy: say(COPY_SCROLL), boost: say(BOOST_SCROLL) };
+}
+
+/** `consumeUserItemByCode('GOLD')` ile aynı satır: `level 0`. */
+async function goldOku(db: TxOnly, uid: string): Promise<number> {
+  const s = await db.userItem.findFirst({
+    where: { userId: uid, level: 0, item: { itemCode: 'GOLD' } },
+    select: { quantity: true },
+  });
+  return s?.quantity ?? 0;
+}
+
+/** Vuruşun çektiği havuz (MAIN; CROSS modda da MAIN) — P1X = cent. */
+async function usdCentOku(db: TxOnly, uid: string): Promise<number> {
+  const mc = await db.memoryCore.findUnique({ where: { userId: uid }, select: { id: true } });
+  if (!mc) return 0;
+  const pb = await db.memoryCorePoolBalance.findUnique({
+    where: { memoryCoreId_pool: { memoryCoreId: mc.id, pool: 'MAIN' } },
+    select: { p1xBalance: true },
+  });
+  return pb ? Math.floor(Number(pb.p1xBalance)) : 0;
+}
+
+/** Oyuncunun en yüksek etkin (trial olmayan) Master'ı. */
+async function enIyiMaster(db: TxOnly, uid: string): Promise<Forgeable | null> {
+  const ms = await db.skKeyboard.findMany({
+    where: { userId: uid, kind: 'MASTER', status: 'ACTIVE', trialEndsAt: null },
+    select: { tier: true, plus: true },
+  });
+  let en: Forgeable | null = null;
+  for (const m of ms) {
+    const f = { tier: ENUM_TIER[m.tier], plus: m.plus };
+    if (!en || globalLevel(f) > globalLevel(en)) en = f;
+  }
+  return en;
+}
+
+const trialMi = (k: Pick<SkKeyboard, 'trialEndsAt' | 'status'>) => k.trialEndsAt != null || k.status === 'EMBER';
+const nesne = (k: Pick<SkKeyboard, 'tier' | 'plus'>): Forgeable => ({ tier: ENUM_TIER[k.tier], plus: k.plus });
+
+async function esyaBul(db: TxOnly, uid: string, keyboardId: string): Promise<SkKeyboard> {
+  const k = await db.skKeyboard.findFirst({ where: { id: keyboardId, userId: uid } });
+  if (!k) throw new HttpError(404, 'Keyboard not found', undefined, 'KEYBOARD_NOT_FOUND');
+  return k;
+}
+
+async function onizlemeHesapla(db: TxOnly, uid: string, k: SkKeyboard, boost: boolean, copy: boolean): Promise<Onizleme> {
+  const [scrolls, gold, usdCents, master] = await Promise.all([
+    kitOku(db, uid),
+    goldOku(db, uid),
+    usdCentOku(db, uid),
+    enIyiMaster(db, uid),
+  ]);
+  return onizle({
+    kind: k.kind === 'MASTER' ? 'master' : 'keyboard',
+    item: nesne(k),
+    trial: trialMi(k),
+    master,
+    scrolls,
+    balances: { gold, usdCents },
+    boost,
+    copy,
+  });
+}
+
+function onizlemeDTO(o: Onizleme): OnizlemeDTO {
+  const s = o.step;
+  return {
+    step:
+      s.type === 'max'
+        ? { type: 'max', from: null, to: null, index: null }
+        : { type: s.type, from: s.from, to: s.to, index: s.index },
+    cost: o.cost,
+    chanceBps: o.chanceBps,
+    blocker: o.engel?.kod ?? null,
+    blockerText: o.engel ? engelMetni(o.engel) : null,
+    masterOk: o.masterOk,
+  };
+}
+
+function engelHatasi(e: Engel): HttpError {
+  const metin = engelMetni(e);
+  return new HttpError(BAKIYE_ENGELLERI.has(e.kod) ? 402 : 409, metin.en, { blocker: e.kod, ...metin }, e.kod);
+}
+
+type DefterSatiri = SkForgeLog & { roll: SkRoll & { seed: SkSeed }; keyboard: Pick<SkKeyboard, 'kind'> };
+const DEFTER_ICERIGI = { roll: { include: { seed: true } }, keyboard: { select: { kind: true } } } as const;
+
+function defterDTO(l: DefterSatiri): DefterDTO {
+  return {
+    id: l.strikeId,
+    keyboardId: l.keyboardId,
+    kind: l.keyboard.kind,
+    stepIndex: l.stepIndex,
+    fromTier: ENUM_TIER[l.fromTier],
+    fromPlus: l.fromPlus,
+    toTier: ENUM_TIER[l.toTier],
+    toPlus: l.toPlus,
+    boost: l.boost,
+    copy: l.copy,
+    cost: { gold: l.costGold, usd: Number(l.costP1x), keys: Number(l.costKeys) },
+    chanceBps: l.chanceBps,
+    success: l.success,
+    createdAt: l.createdAt.toISOString(),
+    roll: atisDTO(l.roll, l.roll.seed),
+  };
+}
+
+// ── uçlar ───────────────────────────────────────────────────────────────────
+
+/** `GET /sk/forge/items` */
+export async function esyalar(uid: string): Promise<ForgeItemsDTO> {
+  await bagliHesap(uid);
+  const [satirlar, scrolls, tohum] = await Promise.all([
+    prisma.skKeyboard.findMany({ where: { userId: uid }, orderBy: [{ equipped: 'desc' }, { serial: 'asc' }] }),
+    kitOku(prisma, uid),
+    tohumDurumu(uid),
+  ]);
+  return {
+    keyboards: satirlar.filter((k) => k.kind === 'KEYBOARD').map(klavyeDTO),
+    masters: satirlar.filter((k) => k.kind === 'MASTER').map(klavyeDTO),
+    scrolls,
+    seed: tohum.seed,
+    clientSeed: tohum.clientSeed,
+  };
+}
+
+/** `GET /sk/forge/preview/:keyboardId?boost&copy` — saf kural, yazma yok. */
+export async function onizleme(uid: string, keyboardId: string, boost: boolean, copy: boolean): Promise<OnizlemeDTO> {
+  await bagliHesap(uid);
+  const k = await esyaBul(prisma, uid, keyboardId);
+  return onizlemeDTO(await onizlemeHesapla(prisma, uid, k, boost, copy));
+}
+
+/** `GET /sk/forge/kit` — CH scroll yığınları (`/refinement/scrolls` ile aynı sayı). */
+export async function kit(uid: string): Promise<{ copy: number; boost: number }> {
+  await bagliHesap(uid);
+  return kitOku(prisma, uid);
+}
+
+function tekrar(onceki: SkForgeLog, g: VurusGirdisi): VurusDTO {
+  if (onceki.keyboardId !== g.keyboardId || onceki.boost !== g.boost || onceki.copy !== g.copy) {
+    throw new HttpError(409, 'This strikeId belongs to another strike', { strikeId: g.strikeId }, 'STRIKE_ID_REUSED');
+  }
+  return onceki.resultJson as unknown as VurusDTO;
+}
+
+/** `POST /sk/forge/strike` */
+export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()): Promise<{ cevap: VurusDTO; yeni: boolean }> {
+  if (!STRIKE_ID_DESENI.test(g.strikeId)) {
+    throw new HttpError(400, 'strikeId must be 8 to 64 letters, digits, - or _', undefined, 'INVALID_STRIKE_ID');
+  }
+  await bagliHesap(uid);
+  const onceki = await prisma.skForgeLog.findUnique({ where: { userId_strikeId: { userId: uid, strikeId: g.strikeId } } });
+  if (onceki) return { cevap: tekrar(onceki, g), yeni: false };
+
+  let sonuc: { cevap: VurusDTO; yeni: boolean };
+  try {
+    sonuc = await prisma.$transaction(async (tx) => {
+      await kilitle(tx, uid);
+      const yarisan = await tx.skForgeLog.findUnique({ where: { userId_strikeId: { userId: uid, strikeId: g.strikeId } } });
+      if (yarisan) return { cevap: tekrar(yarisan, g), yeni: false };
+
+      const k = await esyaBul(tx, uid, g.keyboardId);
+      const o = await onizlemeHesapla(tx, uid, k, g.boost, g.copy);
+      if (o.engel) throw engelHatasi(o.engel);
+      const step = o.step as Exclude<ForgeStep, { type: 'max' }>;
+
+      // Bedel: scroll'lar → gold → sanal $. Önizleme bakiyeyi zaten gördü;
+      // yarışta düşen tüketim yine kod taşır (aşağıdaki catch).
+      await consumeUserItemByCode(tx, uid, COPY_SCROLL, 1);
+      if (g.boost) await consumeUserItemByCode(tx, uid, BOOST_SCROLL, 1);
+      if (o.cost.gold > 0) await consumeUserItemByCode(tx, uid, 'GOLD', o.cost.gold);
+      const gecit = await applyMutationTx(tx, {
+        userId: uid,
+        kind: 'SK_FORGE_COST',
+        source: 'GAMEPLAY',
+        deltaP1x: -o.cost.usd, // 100 P1X = 1 $ ⇒ P1X = cent
+        // Harcanan kalemler iz için (negatif miktar grant DEĞİL: geçit ≤ 0'ı atlar).
+        items: [
+          { itemCode: COPY_SCROLL, quantity: -1 },
+          ...(g.boost ? [{ itemCode: BOOST_SCROLL, quantity: -1 }] : []),
+          { itemCode: 'GOLD', quantity: -o.cost.gold },
+        ],
+        idempotencyKey: GECIT_ANAHTARI(uid, g.strikeId),
+        refId: g.strikeId,
+        pool: 'MAIN',
+        description: `SK Quantum Reforge ${k.kind} ${step.from.tier}+${step.from.plus} → ${step.to.tier}+${step.to.plus}`,
+      });
+      if (gecit.replayed) {
+        // Kilit altında log yoktu ama geçit anahtarı sahipli: tutarsız durum —
+        // ikinci bedel kesilmez, vuruş da yapılmaz.
+        throw new HttpError(409, 'Strike cost already claimed', { strikeId: g.strikeId }, 'ECONOMY_CLAIM_LOST');
+      }
+
+      const zar = await zarAt(tx, uid, { purpose: SkRollPurpose.FORGE, refId: g.strikeId, now });
+      const success = zar.bps < o.chanceBps;
+      const esya = success
+        ? await tx.skKeyboard.update({
+            where: { id: k.id },
+            data: { tier: TIER_ENUM[step.to.tier], plus: step.to.plus },
+          })
+        : k; // eşya YANMAZ
+
+      const log = await tx.skForgeLog.create({
+        data: {
+          userId: uid,
+          strikeId: g.strikeId,
+          keyboardId: k.id,
+          stepIndex: step.index,
+          fromTier: TIER_ENUM[step.from.tier],
+          fromPlus: step.from.plus,
+          toTier: TIER_ENUM[step.to.tier],
+          toPlus: step.to.plus,
+          boost: g.boost,
+          copy: g.copy,
+          costGold: o.cost.gold,
+          costP1x: o.cost.usd,
+          costKeys: o.cost.keys,
+          chanceBps: o.chanceBps,
+          rollId: zar.rollId,
+          success,
+          createdAt: now,
+        },
+        include: DEFTER_ICERIGI,
+      });
+
+      const logDTO = defterDTO(log);
+      const cevap: VurusDTO = {
+        success,
+        roll: logDTO.roll,
+        item: klavyeDTO(esya),
+        log: logDTO,
+        seed: { hash: zar.nextSeedHash, rotated: zar.rotated },
+        streak: null,
+      };
+      await tx.skForgeLog.update({ where: { id: log.id }, data: { resultJson: cevap as unknown as Prisma.InputJsonValue } });
+      return { cevap, yeni: true };
+    });
+  } catch (e) {
+    if (e instanceof HttpError) {
+      if (e.code === 'INSUFFICIENT_GOLD') throw engelHatasi({ kod: 'NO_GOLD' });
+      if (e.code === 'INSUFFICIENT_USD') throw engelHatasi({ kod: 'NO_FUNDS' });
+      if (e.code === `INSUFFICIENT_${COPY_SCROLL}`) throw engelHatasi({ kod: 'NO_COPY_SCROLL' });
+      if (e.code === `INSUFFICIENT_${BOOST_SCROLL}`) throw engelHatasi({ kod: 'NO_BOOST_SCROLL' });
+    }
+    throw e;
+  }
+
+  if (!sonuc.yeni) return sonuc;
+
+  // Seri: CH kapısı, transaction dışında; ölçülemezse null (uydurulmaz).
+  try {
+    const s = await recordActivity(uid, 'EXECUTE');
+    sonuc.cevap.streak = { currentStreak: s.progress.currentStreak };
+    await prisma.skForgeLog.update({
+      where: { userId_strikeId: { userId: uid, strikeId: g.strikeId } },
+      data: { resultJson: sonuc.cevap as unknown as Prisma.InputJsonValue },
+    });
+  } catch (error) {
+    logger.warn('sk.forge.streak_failed', { userId: uid, strikeId: g.strikeId, error: String((error as Error)?.message ?? error) });
+  }
+  skCuzdanDurt(uid, 'forge');
+  logger.info('sk.forge.strike', { userId: uid, strikeId: g.strikeId, success: sonuc.cevap.success });
+  return sonuc;
+}
+
+/** `GET /sk/forge/log?cursor&limit` — keyset (createdAt desc, id desc); imleç = strikeId. */
+export async function defter(
+  uid: string,
+  opts: { cursor?: string | null; limit?: number } = {},
+): Promise<{ satirlar: DefterDTO[]; sonraki: string | null }> {
+  await bagliHesap(uid);
+  const limit = Math.min(Math.max(1, Math.trunc(opts.limit ?? DEFTER_SAYFA)), DEFTER_TAVAN);
+  let where: Prisma.SkForgeLogWhereInput = { userId: uid };
+  if (opts.cursor) {
+    const c = await prisma.skForgeLog.findUnique({
+      where: { userId_strikeId: { userId: uid, strikeId: opts.cursor } },
+      select: { id: true, createdAt: true },
+    });
+    if (!c) throw new HttpError(400, 'Unknown cursor', undefined, 'INVALID_CURSOR');
+    where = {
+      userId: uid,
+      OR: [{ createdAt: { lt: c.createdAt } }, { createdAt: c.createdAt, id: { lt: c.id } }],
+    };
+  }
+  const satirlar = await prisma.skForgeLog.findMany({
+    where,
+    orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+    take: limit + 1,
+    include: DEFTER_ICERIGI,
+  });
+  const sayfa = satirlar.slice(0, limit);
+  return {
+    satirlar: sayfa.map(defterDTO),
+    sonraki: satirlar.length > limit ? sayfa[sayfa.length - 1].strikeId : null,
+  };
+}
+
+/** `GET /sk/forge/seeds` — açığa çıkmışlar (sırrıyla) + açık tohumun taahhüdü (her zaman dolu). */
+export async function tohumlar(
+  uid: string,
+): Promise<{ revealed: AcilmisTohum[]; active: { hash: string; nonceCount: number; rotateAt: number } }> {
+  await bagliHesap(uid);
+  const d = await tohumDurumu(uid); // açık tohum yoksa açar
+  const t = await acikTohumlar(uid);
+  return { revealed: t.revealed, active: t.active ?? d.seed };
+}
+
+/** `POST /sk/forge/client-seed` — açık tohum açığa çıkar, yenisi açılır. */
+export async function istemciTohumu(
+  uid: string,
+  clientSeed: string,
+): Promise<TohumDurumu & { revealed: AcilmisTohum | null }> {
+  await bagliHesap(uid);
+  return istemciTohumunuDegistir(uid, clientSeed);
+}

@@ -41,6 +41,8 @@ import {
 import { istemciDolari, pozisyonP1x, sayi, usdToP1x } from './p1x';
 import {
   dbdenYon,
+  klavyeRefi,
+  klavyeYuvasiKosulu,
   satirdanKapanis,
   satirdanPozisyon,
   sebeptenDb,
@@ -349,7 +351,7 @@ export async function pozisyonAc(
         return;
       }
       const acik = await tx.activeMission.findFirst({
-        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', keyboardRef: VARSAYILAN_KLAVYE },
+        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', ...klavyeYuvasiKosulu(VARSAYILAN_KLAVYE) },
         select: { id: true },
       });
       if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
@@ -522,6 +524,11 @@ function kapanisTransaction(
         payoutP1x: String(odemeP1x),
         craftedP1x: new Prisma.Decimal(odemeP1x).minus(r.baseEnergy),
         closeClientKey: closeKey,
+        // M2 geçişi: M2 öncesi satırın `'std-default'`i null'a yazılır (ikisi de varsayılan
+        // yuva, `klavyeRefi`). Aşağıdaki imza yazması bu transaction'ın kendi satır sürümünü
+        // günceller; Postgres o sürümde FK'yi (NOT VALID olsa da) yeniden denetler ve eski
+        // değer kapanışı düşürürdü (ölçüldü: P2003).
+        ...(r.keyboardRef !== null && klavyeRefi(r.keyboardRef) === null ? { keyboardRef: null } : {}),
       },
     });
     if (w.count === 0) return null;

@@ -98,7 +98,7 @@
     "Olmadan en hızlı olan ilk saniyeleri en ucuz fiyatlardan alır; burada otomatik alıcı yok.",
     "Ek ücret de öteki gibi bir işlem ücretidir; yarısı yaratıcıya gider."
    ],
-   "prototip": "Oyun sunucusu: ücret takvimi aynı; sniper üretilmez.",
+   "prototip": "Oyun sunucusu: ücret takvimi aynı; sniper uydurulmaz.",
    "dengeler": [
     "Dürüst erken alıcılar da yüksek ücreti öder.",
     "Onu ödeyen sniper'lar yaratıcıya para kazandırır."

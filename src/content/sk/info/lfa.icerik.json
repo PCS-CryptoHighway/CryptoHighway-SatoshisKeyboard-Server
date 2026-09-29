@@ -13,7 +13,7 @@
     "LFA items have passive and active powers that work only inside LFA; they are reforged, get + levels and convert to NFTs with H2O.",
     "Its own board pays H2O, gold and cosmetics. Fun only; trial keyboards count."
    ],
-   "prototip": "Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.",
+   "prototip": "This two-part Satoshi’s Keyboard module isn’t in the game yet; this page describes the design. CryptoHighway’s own Laser Focus Again is a separate game.",
    "urun": "Game server: it checks the inputs, decides the drops and ranks the board. Items stay in the game until you convert them.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",
@@ -66,7 +66,7 @@
     "Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.",
     "Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
    ],
-   "prototip": "Seeded rolls you can’t choose; the presenter can force a relic.",
+   "prototip": "LFA drops aren’t in the game yet; this page describes the design.",
    "urun": "Game server rolls the drops.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)",
@@ -182,7 +182,7 @@
     "Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
     "Keyboards don’t change a reflex score; items do. A focus score rides your keyboard’s leverage."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.",
+   "prototip": "The LFA board and its rewards aren’t in the game yet; this page describes the design.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)"

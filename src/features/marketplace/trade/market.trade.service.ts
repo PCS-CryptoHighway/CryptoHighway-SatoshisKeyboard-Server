@@ -7,6 +7,7 @@ import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_TRADE_CURSOR_DEFAULTS, MARKET_TRADE_SORT_CFG } from './market.trade.config';
+import { dolumAdedi, tabandanCoinMetni } from '../coin-emri';
 
 export type MarketTradeView = {
   id: string;
@@ -14,7 +15,8 @@ export type MarketTradeView = {
   // FIX (audit): buyerId/sellerId public trade-tape'ten kaldırıldı (PII — herkese karşı-taraf
   // kimliği ifşası). Kullanıcının KENDİ trade'leri ayrı endpoint'te 'role' ile döner.
   price: string;
-  quantity: number;
+  /** KARAR 25 — coin dolumunda METİN ("0.5"); genel dolumda sayı. */
+  quantity: number | string;
   totalAmount: string;
   executedAt: Date;
   baseItemName: string;
@@ -25,7 +27,7 @@ export type UserTradeView = {
   id: string;
   role: 'seller' | 'buyer';
   price: string;
-  quantity: number;
+  quantity: number | string;
   totalAmount: string;
   baseItemName: string;
   baseItemImageUrl: string;
@@ -68,7 +70,7 @@ export async function listMarketTrades(req: ListItemRequest, techNetworkId?: str
         id: trade.id,
         techNetworkId: trade.techNetworkId,
         price: trade.price.toString(),
-        quantity: trade.quantity,
+        quantity: dolumAdedi(trade),
         totalAmount: trade.totalAmount.toString(),
         executedAt: trade.executedAt,
         baseItemName: trade.techNetwork.baseItem.name,
@@ -121,7 +123,7 @@ export async function listUserTrades(req: ListItemRequest, userId: string) {
       mapRow: trade => ({
         id: trade.id,
         price: trade.price.toString(),
-        quantity: trade.quantity,
+        quantity: dolumAdedi(trade),
         totalAmount: trade.totalAmount.toString(),
         executedAt: trade.executedAt,
         baseItemName: trade.techNetwork.baseItem.name,
@@ -175,9 +177,15 @@ export async function getOHLCData(
       select: {
         price: true,
         quantity: true,
+        quantityE8: true,
         executedAt: true,
       },
     });
+
+    // KARAR 25 (G5) — coin ağında mum hacmi E8 ile toplanır (bigint, `number`
+    // yok) ve METİN döner; genel ağda sayı, bayt bayt eski. Bir ağın bütün
+    // dolumları aynı türdendir (DB kilidi): ilk dolum türü belirler.
+    const coin = trades.length > 0 && trades[0].quantityE8 != null;
 
     // Group trades into candles
     const candles: Map<
@@ -188,6 +196,7 @@ export async function getOHLCData(
         low: Prisma.Decimal;
         close: Prisma.Decimal;
         volume: number;
+        volumeE8: bigint;
       }
     > = new Map();
 
@@ -201,6 +210,7 @@ export async function getOHLCData(
           low: trade.price,
           close: trade.price,
           volume: trade.quantity,
+          volumeE8: trade.quantityE8 ?? 0n,
         });
       } else {
         const candle = candles.get(bucket)!;
@@ -208,6 +218,7 @@ export async function getOHLCData(
         if (trade.price.lt(candle.low)) candle.low = trade.price;
         candle.close = trade.price;
         candle.volume += trade.quantity;
+        candle.volumeE8 += trade.quantityE8 ?? 0n;
       }
     }
 
@@ -219,7 +230,7 @@ export async function getOHLCData(
         high: candle.high.toString(),
         low: candle.low.toString(),
         close: candle.close.toString(),
-        volume: candle.volume,
+        volume: (coin ? tabandanCoinMetni(candle.volumeE8) : candle.volume) as number | string,
       }));
 
     logger.info('marketTrade.ohlc.success', { techNetworkId, candleCount: data.length });

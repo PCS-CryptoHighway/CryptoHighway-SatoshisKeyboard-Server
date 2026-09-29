@@ -56,7 +56,12 @@
 import fs from 'fs';
 import path from 'path';
 import prisma from '../../src/core/config/db';
-import { USD_BY_APPLE_PRODUCT_ID } from '../../src/features/store-product/catalog-prices.config';
+import {
+  FIYATI_READERDA_SKULAR,
+  USD_BY_APPLE_PRODUCT_ID,
+  catalogUsdPrice,
+  seedStatusFor,
+} from '../../src/features/store-product/catalog-prices.config';
 
 interface SeedUrun {
   appleProductId: string;
@@ -81,12 +86,46 @@ describe('katalog fiyat aynası — kapsam nöbeti (repo tabanlı)', () => {
   });
 
   it('seed edilen HER ürün tek gerçek kaynakta YAZILI', () => {
+    // M2 · S2-e: fiyatı Reader'da bekleyen SKU'lar (`FIYATI_READERDA_SKULAR`)
+    // haritanın AÇIK istisnasıdır — sayı yok ama karar kayıtlı. Ne haritada ne
+    // o kümede olan SKU yine kırmızıdır.
     const eksik = seedUrunler
-      .filter(x => !(x.appleProductId in USD_BY_APPLE_PRODUCT_ID))
+      .filter(
+        x => !(x.appleProductId in USD_BY_APPLE_PRODUCT_ID) && !FIYATI_READERDA_SKULAR.has(x.appleProductId),
+      )
       .map(x => `${x.appleProductId} (${x.managementName ?? '-'})`);
 
     // Mesaj DÜZELTMEYİ de söyler: eksik SKU `catalog-prices.config.ts`e girer.
     expect(eksik).toEqual([]);
+  });
+
+  it('H2O kademeleri (KARAR 20): haritada fiyatlı, Reader kümesi BOŞ, seed satırı yine INACTIVE', () => {
+    // Küme boşaldı, harita doldu — ikisinde birden olamaz. Karanlık ise fiyat
+    // yokluğundan değil, seed'de AÇIKÇA yazılan status'tan gelir (ASC ürünü
+    // ve `SK_IAP_H2O_ENABLED` açılana dek).
+    expect(FIYATI_READERDA_SKULAR.size).toBe(0);
+    for (const [sku, usd] of [
+      ['com.cryptohighway.h2o_tier_1', 0.99],
+      ['com.cryptohighway.h2o_tier_2', 4.99],
+      ['com.cryptohighway.h2o_tier_3', 9.99],
+    ] as const) {
+      expect(catalogUsdPrice(sku)).toBe(usd);
+      const satir = seedUrunler.find(x => x.appleProductId === sku) as { status?: string } | undefined;
+      expect(satir?.status).toBe('INACTIVE');
+    }
+  });
+
+  it('fiyatı READER\'DA bekleyen SKU: haritada YOK, seed\'de VAR ve INACTIVE doğar', () => {
+    // İkisinde birden olamaz: fiyat gelince küme boşalır, harita dolar.
+    for (const sku of FIYATI_READERDA_SKULAR) {
+      expect(sku in USD_BY_APPLE_PRODUCT_ID).toBe(false);
+      expect(catalogUsdPrice(sku)).toBeNull();
+      expect(seedStatusFor(sku)).toBe('INACTIVE');
+      const satir = seedUrunler.find(x => x.appleProductId === sku) as { status?: string } | undefined;
+      expect(satir).toBeDefined();
+      // Seed satırı varsayılana bırakılmaz; karanlık AÇIKÇA yazılır (Genesis emsali).
+      expect(satir?.status).toBe('INACTIVE');
+    }
   });
 
   it('haritadaki HER SKU seed tarafından yaratılır (hayalet fiyat yok)', () => {

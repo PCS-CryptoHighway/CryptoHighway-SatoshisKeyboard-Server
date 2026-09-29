@@ -118,8 +118,10 @@ export const MARKETS: readonly Market[] = [
 
 export const MARKET_BY_ID = Object.fromEntries(MARKETS.map((m) => [m.id, m])) as Record<MarketId, Market>
 
-// The Arcade's ten markets. In the product: Binance for everything Binance lists, Jupiter for the rest.
-// The prototype makes no Jupiter calls, so SpaceX, KEYS and H2O run on clearly labeled simulated prices.
+// The Arcade's ten markets (prototype design table). In the product: Binance for everything Binance
+// lists, Jupiter for the rest. `SIM:` symbols were the prototype's labeled random walk: 2.0 never
+// publishes them — only markets with a live server feed go out (`market/arcade-yayini.ts`), the rest
+// are OFFLINE.
 
 export type ArcadeMarketId = 'BTC' | 'SOL' | 'ETH' | 'JUP' | 'GOLD' | 'AAPL' | 'NVDA' | 'SPCX' | 'KEYS' | 'H2O'
 
@@ -164,6 +166,17 @@ export const ARCADE_POOLS: readonly ArcadePool[] = [
 ]
 
 export const ARCADE_POOL_BY_ID = Object.fromEntries(ARCADE_POOLS.map((p) => [p.id, p])) as Record<string, ArcadePool>
+
+// M3 arcade round (`sk-arcade/arcade-tur.rules.ts`) reads the design table only through these
+// accessors: a rules file stays inside the sk-* import circle (sk_saf_kural_guard K1) and only this
+// file and the publication gate (`market/arcade-yayini.ts`) touch the table itself (sim-yayin-disi
+// S3). The round list drops `SIM:` markets (M3 D2); a real symbol without a server feed (AAPL ·
+// NVDA today) stays listed and reads PRICE_OFFLINE — never hidden, never priced.
+export const arcadeSimMarket = (m: Pick<ArcadeMarket, 'symbol'>): boolean => m.symbol.startsWith('SIM:')
+export const arcadeDesignMarket = (id: ArcadeMarketId): ArcadeMarket => ARCADE_MARKET_BY_ID[id]
+export const arcadeDesignPool = (id: string): ArcadePool | undefined => ARCADE_POOL_BY_ID[id]
+export const ARCADE_ROUND_POOLS: readonly ArcadePool[] = ARCADE_POOLS.filter((p) => !arcadeSimMarket(ARCADE_MARKET_BY_ID[p.market]))
+export const ARCADE_MARKET_ORDER: ReadonlyMap<ArcadeMarketId, number> = new Map(ARCADE_MARKETS.map((m, i) => [m.id, i]))
 
 export function poolIdOf(market: ArcadeMarketId, roundMs: number): string {
   return `${market}-${Math.round(roundMs / 60_000)}m`

@@ -13,7 +13,7 @@
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
     "Jupiter Studio'nun bonding-curve kurallarıyla sanal token lansmanları modun parçasıdır."
    ],
-   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemlerdir. Üretilmiş kalabalık, piyasa yapıcı ya da balina yok.",
+   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemlerdir. Uydurma kalabalık, piyasa yapıcı ya da balina yok.",
    "dengeler": [
     "Örgütlü gruplar oyun içi fiyatı yönlendirip kârı birbirine taşıyabilir; token çıkarıp onu alan oyunculara karşı işlem yapmak bunu çok kolaylaştırır ve o kâr modülün H2O tablosuna ulaşabilir.",
     "Yeni oyuncu Primal Ancient Legendary sahipleri arasında ezilebilir.",
@@ -85,7 +85,7 @@
    "nasil": [
     "Fiyatı oynatan her gerçek işlem, büyüklüğü ve öncesi/sonrası fiyatıyla kaydedilir.",
     "Alarm en büyük beşe kadarını listeler, eşitlikte en yenisi önce, adsız.",
-    "Pump, dump ya da balina üretilmez: kimse büyük işlem yapmadıysa liste boştur.",
+    "Pump, dump ya da balina uydurulmaz: kimse büyük işlem yapmadıysa liste boştur.",
     "Kendi büyük işlemlerin de görünür; kayıt herkes için aynıdır."
    ],
    "prototip": "Oyun sunucusu: gerçek etki kayıtlarından sıralanır; eşik uydurulmaz."

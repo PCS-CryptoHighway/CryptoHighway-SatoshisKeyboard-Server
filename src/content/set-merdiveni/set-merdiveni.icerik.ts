@@ -261,12 +261,13 @@ export const ODEME_KANALI = {
       'scripts/seed-tempest-line.ts',
       'scripts/seed-tetsu-line.ts',
     ] as readonly string[],
-    vendor: 'system_caravan_trader',
+    // h.50 (2026-09-28): satıcı CARAVAN · OFFICIAL — sabit fiyat, stok yok,
+    // emir defteri yok. `caravan_trader` + saatlik stok işi söküldü.
+    vendor: 'CARAVAN · OFFICIAL',
     fiyatlarGold: [25000, 40000, 60000, 90000, 120000] as readonly number[],
     hatToplamiGold: 335000,
-    stok: 3,
-    yenidenStok: 'src/jobs/vendor-restock.job.ts',
-    kayit: 'src/jobs/scheduler.ts · processVendorRestock',
+    satis: 'src/features/caravan/official/caravan-official.service.ts',
+    katalog: 'src/features/caravan/official/caravan-official.katalog.ts · DOKTRIN_FIYATLARI',
     usdYolu: 'src/features/purchase/purchase.service.ts · PurchaseType.TOPUP (GOLD)',
   },
   muhur:

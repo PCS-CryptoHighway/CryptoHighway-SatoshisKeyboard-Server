@@ -13,7 +13,7 @@
     "Fall speed follows BTC’s live 1-minute volatility: slow when the market is calm, fast when it moves.",
     "← and → move, ↓ falls faster, Space drops at once. On a phone, tap a column."
    ],
-   "prototip": "Runs in your browser. The speed reads the Binance price, or the in-game price when the stream doesn’t answer.",
+   "prototip": "Merge Fall isn’t in the game yet; this page describes the design.",
    "urun": "Game server checks the game; Binance price for the speed.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)",
@@ -31,7 +31,7 @@
     "Every keycap that moves is checked again, so one drop can set off a chain.",
     "Primal Ancient Legendary is the top tier: two of them just stay side by side."
    ],
-   "prototip": "The same rules run in your browser.",
+   "prototip": "Merge Fall isn’t in the game yet; this page describes the design.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)"
@@ -45,7 +45,7 @@
     "Ancient Legendary and higher come from merges.",
     "Each game deals its own seeded order; you can’t choose the next keycap."
    ],
-   "prototip": "Seeded in your browser; the presenter can serve two Primal keycaps next.",
+   "prototip": "Merge Fall isn’t in the game yet; this page describes the design.",
    "urun": "Game server deals the keycaps.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)"
@@ -59,7 +59,7 @@
     "One row takes 760 ms ÷ (1 + 10 × range in %), between 160 and 760 ms.",
     "A calm 0.02% minute: about 0.63 seconds a row. A 0.3% minute: 0.19 seconds."
    ],
-   "prototip": "The live price, sampled every second from when you open the page, so the first minute starts calm. The presenter’s spike adds 0.35 points to the range for 30 seconds.",
+   "prototip": "Design, not in the game yet: the live BTC price, sampled every second from when you open the game, so the first minute starts calm.",
    "urun": "Binance’s live stream.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)",
@@ -91,7 +91,7 @@
     "Your first merge that makes Ancient or higher always drops one (in-game rule).",
     "Drops land in your inventory as in-game items; converting one to an NFT costs H2O."
    ],
-   "prototip": "Seeded rolls; the cosmetics are the same set packs use.",
+   "prototip": "Design, not in the game yet: drops are rolls no one can choose, from the same cosmetics set packs use.",
    "urun": "Game server rolls the drops.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics"
@@ -105,7 +105,7 @@
     "It pays 4,860 points before the chain multiplier and has a 60% cosmetic drop chance.",
     "It can’t merge further and stays in the box."
    ],
-   "prototip": "The presenter can serve two Primal keycaps to show it.",
+   "prototip": "Merge Fall isn’t in the game yet; this page describes the design.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)"
@@ -120,7 +120,7 @@
     "Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
     "Keyboards don’t play a part."
    ],
-   "prototip": "In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.",
+   "prototip": "The Merge Fall board and its rewards aren’t in the game yet; this page describes the design.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)"

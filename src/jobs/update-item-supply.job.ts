@@ -45,9 +45,12 @@ export async function updateItemSupply(manualTrigger = false): Promise<{ updated
   logger.info(`[SupplyJob] Starting supply update...`, { jobId, manualTrigger });
 
   try {
-    // 1. Get all active items
+    // 1. Get all active items — KARAR 25 (G5/T9): coin eşyaları ATLANIR. Oyun
+    //    içi sanal coinin "arzı" gerçek dünya sayısı değildir; `circulatingSupply`
+    //    0 ve `lastSupplyUpdateAt` NULL kalır, ekran arz göstermez. (Coin
+    //    satırında `quantity` zaten 0; toplamak sessizce 0 yazardı — o da yalan.)
     const items = await prisma.item.findMany({
-      where: { status: 'ACTIVE' },
+      where: { status: 'ACTIVE', coinSymbol: null },
       select: { id: true, name: true, itemCode: true },
     });
 

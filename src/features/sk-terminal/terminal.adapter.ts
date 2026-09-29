@@ -30,7 +30,7 @@ import type { Market, MarketId } from '../sk-cekirdek/sk.config'
 import type { Mode } from '../sk-klavye/keyboard.rules'
 import type { Position, Side } from '../sk-piyasa/perps.rules'
 import { pozisyonP1x, sayi } from './p1x'
-import type { DefterKapanisi } from './terminal.rules'
+import { VARSAYILAN_KLAVYE, type DefterKapanisi } from './terminal.rules'
 
 export type KuralSurumu = 'CH_13' | 'SK_1'
 export type SkMod = 'FUN' | 'RANKED'
@@ -133,7 +133,7 @@ export function satirdanPozisyon(r: TerminalSatiri): Position {
     entryPrice,
     markAtOpen: entryPrice / (1 + (side === 'long' ? 1 : -1) * slip),
     openedAt: r.openedAt.getTime(),
-    keyboardId: r.keyboardRef ?? '',
+    keyboardId: r.keyboardRef ?? VARSAYILAN_KLAVYE,
     mode: skdenMod(r.skMode),
     waived: false,
     openFee: zorunlu(r.costOpenP1x, 'costOpenP1x') / 100,
@@ -149,6 +149,30 @@ export function satirdanPozisyon(r: TerminalSatiri): Position {
   }
 }
 
+/**
+ * `keyboardRef` sütunu M2'de `SkKeyboard.id`e FK'dir (M2 notu G3: "klavyesiz
+ * açılışlar null kalır"). M1-D'nin varsayılan yuvası (`VARSAYILAN_KLAVYE`) bir
+ * `SkKeyboard` satırı değildir → veritabanında null; SK_1 satırı okunurken
+ * null yine varsayılan yuvadır. Açılış yazması ve "klavye başına tek açık"
+ * sorgusu bu tek eşlemeden geçer (M2 birleşimi, 2026-09-29).
+ */
+export function klavyeRefi(keyboardId: string): string | null {
+  return keyboardId && keyboardId !== VARSAYILAN_KLAVYE ? keyboardId : null
+}
+
+/**
+ * "Klavye başına tek açık" sorgusunun yuva koşulu. Varsayılan yuva DB'de iki
+ * biçimde yaşar: bugün null, M2'den önce açılmış SK_1 satırlarında (`sk-terminal`
+ * göçü dev DB'ye M2'den önce girer) `'std-default'` — veri göçü yok (yalnız
+ * ekleme), o yüzden ikisi de AYNI yuvadır. Gerçek klavye kendi id'siyle eşlenir.
+ */
+export function klavyeYuvasiKosulu(
+  keyboardId: string,
+): { OR: [{ keyboardRef: null }, { keyboardRef: string }] } | { keyboardRef: string } {
+  const ref = klavyeRefi(keyboardId)
+  return ref === null ? { OR: [{ keyboardRef: null }, { keyboardRef: VARSAYILAN_KLAVYE }] } : { keyboardRef: ref }
+}
+
 /** Açılış satırının SK_1 alanları (kimlik, kullanıcı, kaynak çağıranın). */
 export function pozisyondanSatir(p: Position, market: Market, clientKey: string) {
   if (p.waived) throw new Error('SK_1 has no waived positions')
@@ -157,7 +181,7 @@ export function pozisyondanSatir(p: Position, market: Market, clientKey: string)
     side: yondenDb(p.side),
     rulesVersion: 'SK_1' as const,
     skMode: moddanSk(p.mode),
-    keyboardRef: p.keyboardId || null,
+    keyboardRef: klavyeRefi(p.keyboardId),
     powerMultiplier: Math.max(1, Math.round(p.leverage)),
     fee: 0,
     deploymentIndex: p.entryPrice.toFixed(6),

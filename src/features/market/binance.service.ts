@@ -1,8 +1,9 @@
 import WebSocket from 'ws';
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
+import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 
-const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade';
+const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade/paxgusdt@trade';
 
 const TICK_RETENTION = {
   '1s': 10 * 60,       // 10 dakika
@@ -15,35 +16,172 @@ const SYMBOL_MAP: Record<string, { coin: string; symbol: string }> = {
   ETHUSDT: { coin: 'ethereum', symbol: 'ETH' },
   SOLUSDT: { coin: 'solana', symbol: 'SOL' },
   JUPUSDT: { coin: 'jupiter', symbol: 'JUP' },
+  // Pro ETH pili [ETH · PAXG] (plan §0.3). `pax-gold` = CoinGecko kimliği;
+  // grid-feed `proxy:price:pax-gold`u okur. Yedek fiyatı YOK: akış yoksa OFFLINE.
+  PAXGUSDT: { coin: 'pax-gold', symbol: 'PAXG' },
 };
 
 let ws: WebSocket | null = null;
 const priceBuffer = new Map<string, number>();
 let flushInterval: NodeJS.Timeout | null = null;
 
+// ═══ SESSİZLİK BEKÇİSİ (2026-09-28 olayı) ══════════════════════════════════
+//
+// 🔴 OLAY: `market:ticks:BTC:1s` 16:14'te durdu, süreç ayaktaydı, `/sk/time`
+// 200 dönüyordu, log "Binance WebSocket connected" diyordu; akış ancak 18:06'da
+// elle yeniden başlatmayla döndü. Ölçülen: Mac 16:14:18'de kapak kapanınca
+// uykuya girdi (`pmset -g log` › "Clamshell Sleep"); o andan 18:06'ya kadar
+// logda NE Binance `close`/`error` NE Redis hatası NE "Failed to flush" var.
+// Yani soket yarı açık (half-open) kaldı: karşı taraf bağlantıyı kapattı,
+// uyuyan makine bunu duymadı, istemci hiç yazmadığı için de öğrenemedi —
+// `close` olayı gelmeyince yeniden bağlanma dalı HİÇ koşmadı ve tampona fiyat
+// düşmediği için flush sessizce boş döndü. Hata yok, tik yok, alarm yok.
+//
+// İKİ ÖNLEM, TEK EŞİK:
+//   1. Soket `TAZE_MS`ten uzun süre tek mesaj getirmezse `terminate()` edilir;
+//      `close` dalı 5 sn sonra yeniden bağlar. BTC'de işlem saniyede defalarca
+//      akar — 5 sn sessizlik akışın ölü olduğu demektir.
+//   2. Redis'e son başarılı tik yazımı `TAZE_MS`ten eskiyse TEK satır yüksek
+//      sesli alarm (geçişte bir kez; dönüşte bir kez) ve `/health` ›
+//      `metrics.price` `stale`.
+//
+// NEDEN `TAZE_MS` (5 sn): okuyucuların OFFLINE eşiği zaten bu sayıdır
+// (`strike.fiyat.ts`, `terminal.fiyat.ts` "iki taraf tek sayı"). Eşik aşıldığı
+// anda oyuncu OFFLINE görür; yazarın alarmı da aynı anda çalmalı — ne önce
+// (yanlış alarm) ne sonra (sessiz kayıp). Uydurma ikinci bir sayı yok.
+const BEKCI_TUR_MS = 1_000;
+let akisBaslangicMs: number | null = null;
+let sonMesajMs = 0;
+let sonYazimMs: number | null = null;
+let sessizAlarmda = false;
+let bekci: NodeJS.Timeout | null = null;
+
+/** Açık soket `esikMs`ten uzun süredir tek mesaj getirmedi mi? */
+export function wsSessizMi(simdi: number, sonMesaj: number, esikMs: number = TAZE_MS): boolean {
+  return simdi - sonMesaj > esikMs;
+}
+
+export type FiyatYazariDurumu =
+  | { status: 'off'; why: string }
+  | { status: 'unknown'; why: string; thresholdMs: number }
+  | { status: 'ok'; lastWriteAt: string; ageMs: number; thresholdMs: number }
+  | { status: 'stale'; lastWriteAt: string | null; ageMs: number | null; thresholdMs: number };
+
+/**
+ * Yazarın hükmü — DÖRT hâl ayrı tutulur ("bakamadım" ile "temiz" aynı şekle
+ * sahip olamaz):
+ *   off     — akış bu süreçte hiç başlatılmadı (BINANCE_WS_ENABLED kapalı)
+ *   unknown — başladı, henüz eşik kadar süre geçmedi ve ilk yazım yok (taze açılış)
+ *   ok      — son yazım eşik içinde
+ *   stale   — son yazım eşikten eski ya da eşik geçtiği hâlde hiç yazılmadı
+ */
+export function fiyatYazariHukmu(
+  simdi: number,
+  durum: { basladi: number | null; sonYazim: number | null },
+  esikMs: number = TAZE_MS,
+): FiyatYazariDurumu {
+  if (durum.basladi === null) {
+    return { status: 'off', why: 'Binance akışı bu süreçte başlatılmadı (BINANCE_WS_ENABLED != true)' };
+  }
+  if (durum.sonYazim === null) {
+    return simdi - durum.basladi > esikMs
+      ? { status: 'stale', lastWriteAt: null, ageMs: null, thresholdMs: esikMs }
+      : { status: 'unknown', why: 'akış yeni başladı, henüz tik yazılmadı', thresholdMs: esikMs };
+  }
+  const yas = simdi - durum.sonYazim;
+  const lastWriteAt = new Date(durum.sonYazim).toISOString();
+  return yas > esikMs
+    ? { status: 'stale', lastWriteAt, ageMs: yas, thresholdMs: esikMs }
+    : { status: 'ok', lastWriteAt, ageMs: yas, thresholdMs: esikMs };
+}
+
+/** `/health` › `metrics.price` — bu sürecin yazarının şu anki hükmü. */
+export function fiyatYazariDurumu(simdi: number = Date.now()): FiyatYazariDurumu {
+  return fiyatYazariHukmu(simdi, { basladi: akisBaslangicMs, sonYazim: sonYazimMs });
+}
+
+/** Bekçinin gördüğü soket yüzü — testte sahte soket verilebilsin diye dar. */
+type BekciSoketi = Pick<WebSocket, 'readyState' | 'terminate'>;
+
+/**
+ * Bekçinin bir turu (1 sn'de bir). Sessiz soketi atar; yazar hükmü `stale`e
+ * GEÇTİĞİ turda tek alarm satırı, `ok`a döndüğü turda tek dönüş satırı yazar.
+ */
+export function bekciTuru(simdi: number = Date.now(), soket: BekciSoketi | null = ws) {
+  if (soket && soket.readyState === WebSocket.OPEN && wsSessizMi(simdi, sonMesajMs)) {
+    logger.error(
+      `🚨 Binance WebSocket SILENT for ${simdi - sonMesajMs}ms (> ${TAZE_MS}ms OFFLINE threshold) — terminating to reconnect`,
+    );
+    soket.terminate();
+  }
+  const h = fiyatYazariDurumu(simdi);
+  if (h.status === 'stale' && !sessizAlarmda) {
+    sessizAlarmda = true;
+    logger.error(
+      `🚨🚨 PRICE WRITER SILENT: last tick written ${h.lastWriteAt ?? 'never'} ` +
+        `(${h.ageMs === null ? 'no write since stream start' : `${h.ageMs}ms ago`}) > ${TAZE_MS}ms OFFLINE threshold · ` +
+        `ws=${soket ? ['CONNECTING', 'OPEN', 'CLOSING', 'CLOSED'][soket.readyState] : 'none'} · ` +
+        `redisReady=${redisClient.isReady} — clients see OFFLINE`,
+    );
+  } else if (h.status === 'ok' && sessizAlarmda) {
+    sessizAlarmda = false;
+    logger.warn(`✅ PRICE WRITER recovered: ticks flowing again (last write ${h.lastWriteAt}).`);
+  }
+}
+
+/** Yalnız test: yazar saatlerini kurar (gerçek akış açılmadan bekçi sınansın). */
+export function __fiyatYazariSaatleriniKurTest(d: {
+  basladi: number | null;
+  sonYazim: number | null;
+  sonMesaj: number;
+}) {
+  akisBaslangicMs = d.basladi;
+  sonYazimMs = d.sonYazim;
+  sonMesajMs = d.sonMesaj;
+  sessizAlarmda = false;
+}
+
+/**
+ * Binance trade mesajını tampona işler. Soket dinleyicisi ve testler aynı
+ * yolu kullanır (testte gerçek bir Binance çerçevesi beslenir).
+ */
+export function tradeMesajiIsle(data: WebSocket.RawData | string) {
+  try {
+    const parsed = JSON.parse(data.toString());
+    if (parsed.e === 'trade' && parsed.s && parsed.p) {
+      const symbol = parsed.s.toUpperCase(); // e.g. BTCUSDT
+      const price = parseFloat(parsed.p);
+      priceBuffer.set(symbol, price);
+    }
+  } catch (err) {
+    logger.error('Error parsing Binance message', { error: String(err) });
+  }
+}
+
 export function startBinancePriceStream() {
   if (ws) return;
-  
+
+  if (akisBaslangicMs === null) akisBaslangicMs = Date.now();
+  if (!bekci) {
+    bekci = setInterval(() => bekciTuru(), BEKCI_TUR_MS);
+    bekci.unref();
+  }
+
   logger.info('Starting Binance WebSocket stream for real-time prices...');
-  ws = new WebSocket(BINANCE_WS_URL);
+  // `handshakeTimeout`: uykudan dönüşte TCP el sıkışması da askıda kalabilir;
+  // süre dolunca `error` → `close` → yeniden bağlanma dalı koşar.
+  ws = new WebSocket(BINANCE_WS_URL, { handshakeTimeout: 10_000 });
 
   ws.on('open', () => {
     logger.info('✅ Binance WebSocket connected.');
+    sonMesajMs = Date.now();
     // Flush buffer to Redis every 500ms for high-frequency updates without overloading Redis
-    flushInterval = setInterval(flushPricesToRedis, 500);
+    flushInterval = setInterval(() => void flushPricesToRedis(), 500);
   });
 
   ws.on('message', (data: WebSocket.RawData) => {
-    try {
-      const parsed = JSON.parse(data.toString());
-      if (parsed.e === 'trade' && parsed.s && parsed.p) {
-        const symbol = parsed.s.toUpperCase(); // e.g. BTCUSDT
-        const price = parseFloat(parsed.p);
-        priceBuffer.set(symbol, price);
-      }
-    } catch (err) {
-      logger.error('Error parsing Binance message', { error: String(err) });
-    }
+    sonMesajMs = Date.now();
+    tradeMesajiIsle(data);
   });
 
   ws.on('close', () => {
@@ -75,8 +213,23 @@ function cleanup() {
  */
 const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
 
-async function flushPricesToRedis() {
-  if (priceBuffer.size === 0) return;
+/**
+ * Yazımın hedef anahtarları. Canlıda sabit; testler KENDİ önek ve kanalını
+ * verir — canlı `market:ticks:*`/`proxy:price:*` anahtarlarına ve
+ * `market:price_update` kanalına (pub/sub db'den bağımsızdır, yerel sunucunun
+ * WS istemcilerine düşerdi) ASLA yazmaz.
+ */
+export type FiyatHedefi = { tikOnek: string; proxyOnek: string; kanal: string };
+export const CANLI_FIYAT_HEDEFI: FiyatHedefi = {
+  tikOnek: 'market:ticks',
+  proxyOnek: 'proxy:price',
+  kanal: MARKET_PRICE_UPDATE_CHANNEL,
+};
+
+/** Tamponu Redis'e yazar; yazdıysa `true` (tampon boşsa ya da yazım düştüyse `false`). */
+export async function flushPricesToRedis(hedef: FiyatHedefi = CANLI_FIYAT_HEDEFI): Promise<boolean> {
+  if (priceBuffer.size === 0) return false;
+  const { tikOnek, proxyOnek, kanal } = hedef;
 
   // Capture flush snapshot — buffer.clear() öncesinde fanout için saklanır.
   const snapshot: Record<string, number> = {};
@@ -98,8 +251,8 @@ async function flushPricesToRedis() {
       const mapping = SYMBOL_MAP[binanceSymbol];
       if (!mapping) continue;
       const { symbol } = mapping;
-      const [last1m] = await redisClient.zRange(`market:ticks:${symbol}:1m`, -1, -1);
-      const [last1h] = await redisClient.zRange(`market:ticks:${symbol}:1h`, -1, -1);
+      const [last1m] = await redisClient.zRange(`${tikOnek}:${symbol}:1m`, -1, -1);
+      const [last1h] = await redisClient.zRange(`${tikOnek}:${symbol}:1h`, -1, -1);
       lastTicksBySymbol[symbol] = { last1m, last1h };
     }
 
@@ -116,35 +269,36 @@ async function flushPricesToRedis() {
       snapshot[symbol] = price;
 
       // 1. Update proxy current price (Zero Latency Grid Feed will read this)
-      pipeline.setEx(`proxy:price:${coin}`, 60, price.toString());
+      pipeline.setEx(`${proxyOnek}:${coin}`, 60, price.toString());
 
       // 2. Tick history — sorted set (score = timestamp ms, value = "timestamp:price")
       // 1s: her flush (500ms) — son 10 dakika, raw stream
-      pipeline.zAdd(`market:ticks:${symbol}:1s`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1s`, 0, now - TICK_RETENTION['1s'] * 1000);
+      pipeline.zAdd(`${tikOnek}:${symbol}:1s`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`${tikOnek}:${symbol}:1s`, 0, now - TICK_RETENTION['1s'] * 1000);
 
       // 1m: aynı dakika ise son tick'i replace, yeni dakika ise append
       const last1m = lastTicksBySymbol[symbol]?.last1m;
       const last1mSlot = last1m ? Math.floor(parseInt(last1m.split(':')[0]) / 60_000) : -1;
       if (last1mSlot === currentMinuteSlot && last1m) {
-        pipeline.zRem(`market:ticks:${symbol}:1m`, last1m);
+        pipeline.zRem(`${tikOnek}:${symbol}:1m`, last1m);
       }
-      pipeline.zAdd(`market:ticks:${symbol}:1m`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
+      pipeline.zAdd(`${tikOnek}:${symbol}:1m`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`${tikOnek}:${symbol}:1m`, 0, now - TICK_RETENTION['1m'] * 1000);
 
       // 1h: aynı saat ise replace, yeni saat ise append
       const last1h = lastTicksBySymbol[symbol]?.last1h;
       const last1hSlot = last1h ? Math.floor(parseInt(last1h.split(':')[0]) / 3_600_000) : -1;
       if (last1hSlot === currentHourSlot && last1h) {
-        pipeline.zRem(`market:ticks:${symbol}:1h`, last1h);
+        pipeline.zRem(`${tikOnek}:${symbol}:1h`, last1h);
       }
-      pipeline.zAdd(`market:ticks:${symbol}:1h`, { score: now, value: tickValue });
-      pipeline.zRemRangeByScore(`market:ticks:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
+      pipeline.zAdd(`${tikOnek}:${symbol}:1h`, { score: now, value: tickValue });
+      pipeline.zRemRangeByScore(`${tikOnek}:${symbol}:1h`, 0, now - TICK_RETENTION['1h'] * 1000);
     }
 
     await pipeline.exec();
     // Clear buffer after successful flush
     priceBuffer.clear();
+    if (Object.keys(snapshot).length > 0) sonYazimMs = now;
 
     // Saliesine fanout — Redis Pub/Sub kanalına publish et. wssOnline.ts
     // subscriber'ı dinler ve tüm client'lara WS frame olarak iletir.
@@ -155,9 +309,11 @@ async function flushPricesToRedis() {
         payload: { prices: snapshot },
         meta: { ts: new Date(now).toISOString(), source: 'binance-stream' },
       });
-      await redisClient.publish(MARKET_PRICE_UPDATE_CHANNEL, event);
+      await redisClient.publish(kanal, event);
     }
+    return true;
   } catch (err) {
     logger.error('Failed to flush Binance prices to Redis', { error: String(err) });
+    return false;
   }
 }

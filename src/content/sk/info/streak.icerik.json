@@ -7,13 +7,13 @@
    "zincir": "off-chain",
    "nedir": "One streak across the whole game.",
    "nasil": [
-    "Opening one position a day keeps it. Winning isn’t required.",
+    "Any real play keeps it: a position, an Arcade entry, an LFA chain, a reforge strike or a pack opening. Winning isn’t required; opening the app doesn’t count.",
     "The daily gold grows with the streak.",
-    "Milestones such as day 7, 30 and 100 add a streak cosmetic and a badge.",
-    "The same streak decides the council seats.",
+    "Days 7, 30 and 100 add a streak cosmetic and a badge; days 7 and 30 are also the road’s first marks, the week and the month.",
+    "The same ladder goes on: the quarter at 90 days, the year, the second year and Rank One at 1,280 days.",
     "Days roll over at 00:00 UTC."
    ],
-   "prototip": "Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.",
+   "prototip": "Counted on the game server once a day, whatever you played. The existing daily streak reward stays, and the daily gold is added on top.",
    "urun": "Game server. gold is off-chain, so the streak touches neither KEYS emission nor the H2O treasury.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -21,12 +21,12 @@
   "streak.gold": {
    "baslik": "Daily streak gold",
    "zincir": "off-chain",
-   "nedir": "gold paid the first time you open a position each day.",
+   "nedir": "gold you claim once a day while your streak runs.",
    "nasil": [
-    "Day 1: 10 gold, then 2 more each day, up to 60 gold a day (in-game amounts).",
+    "Day 1: 10 gold, then 2 more each day, up to 60 gold a day.",
     "Breaking the streak starts again at day 1."
    ],
-   "prototip": "In-game amounts; the design leaves them open.",
+   "prototip": "You claim it yourself; it isn’t paid automatically, and there is one claim per UTC day.",
    "urun": "Game server, off-chain; the amounts can always be tuned.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -36,10 +36,10 @@
    "zincir": "both",
    "nedir": "Cosmetics and badges you can only get by showing up.",
    "nasil": [
-    "Milestones such as day 7, 30 and 100 each give a streak cosmetic and a badge.",
-    "They start as in-game items; you can turn them into NFTs for H2O."
+    "Days 7, 30 and 100 each give a streak cosmetic and a badge.",
+    "They land in your inventory as items; the celebration comes only on these days."
    ],
-   "prototip": "Days 7, 30 and 100 and the item names are in-game values.",
+   "prototip": "Given by the game server when your streak reaches the day, once per account.",
    "urun": "Game server, then Core NFTs on request.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics"

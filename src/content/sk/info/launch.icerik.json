@@ -126,7 +126,7 @@
     "Without it, whoever is fastest buys the first seconds at the lowest prices — there is no automated buyer here.",
     "The extra fee is a trading fee like any other, so half of it goes to the creator."
    ],
-   "prototip": "Game server: the fee schedule is the same; no sniper is generated.",
+   "prototip": "Game server: the fee schedule is the same; no sniper is invented.",
    "urun": "Game server, off-chain: modeled on Studio’s anti-sniper fee.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",

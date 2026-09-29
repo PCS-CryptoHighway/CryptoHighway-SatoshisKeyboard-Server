@@ -1,0 +1,86 @@
+SK KESİM · MUTASYON KARNESİ (M3 · S3-A, 2026-09-28)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-kesim.test.ts → YEŞİL  (Tests:       24 passed, 24 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-kesim-vektorler.test.ts → YEŞİL  (Tests:       17 passed, 17 total)
+M1 · bitmemiş pencere işlenir
+    ✓ KIRMIZI — Tests:       9 failed, 15 passed, 24 total
+    kendi testi kırıldı mı ('K5'): EVET
+      ✕ pencere bitmeden tick hiçbir şey yapmaz (29 ms)
+      ✕ K6 · 3 pencere: her oyuncuya tek kayıt + tek mutasyon, harmonik tutarlar, tekrar koşu 0 (39 ms)
+      ✕ K7 · kaçan iki pencere sırayla yakalanır (16 ms)
+      ✕ K10a · SOL OFFLINE → pencere FAILED, ödeme yok; sonraki tick fiyatla tamamlar; kira = rentInKeys(SOL) (7 ms)
+M2 · kaynaksız kulvar listelenir
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K2'): EVET
+      ✕ K2 · play: sözleşme anahtarları, yalnız kurulu kulvarlar, Fun tahtasıyla aynı ölçü, me (22 ms)
+      ● K2 · K3 · boards (bugün canlı) › K2 · play: sözleşme anahtarları, yalnız kurulu kulvarlar, Fun tahtasıyla aynı ölçü, me
+M3 · IAP/reklam KEYS basar
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K10c'): EVET
+      ✕ K10c · façade: IAP/AD_SSV pozitif KEYS 422 KEYS_NOT_FOR_SALE; bakiye üstü 409 NO_KEYS; bakiye içi düşer (2 ms)
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K10c · façade: IAP/AD_SSV pozitif KEYS 422 KEYS_NOT_FOR_SALE; bakiye üstü 409 NO_KEYS; bakiye içi düşer
+M4 · kira her ödülde
+    ✓ KIRMIZI — Tests:       1 failed, 16 passed, 17 total
+    kendi testi kırıldı mı ('charges no rent'): EVET
+      ✕ charges no rent once the KEYS account exists (:41-45) (1 ms)
+      ● cutoff record (sk-prototype/tests/cutoff.test.ts:29-53) › charges no rent once the KEYS account exists (:41-45)
+M5 · keeper kalkanı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 16 passed, 17 total
+    kendi testi kırıldı mı ('takes 1 KEYS'): EVET
+      ✕ takes 1 KEYS out of the reward before it is sent (:99-104) (1 ms)
+      ● keeper shield at the cutoff (cutoff.test.ts:98-113) › takes 1 KEYS out of the reward before it is sent (:99-104)
+M6 · SOL fiyatsızken yer tutucu
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K10a'): EVET
+      ✕ K10a · SOL OFFLINE → pencere FAILED, ödeme yok; sonraki tick fiyatla tamamlar; kira = rentInKeys(SOL) (8 ms)
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K10a · SOL OFFLINE → pencere FAILED, ödeme yok; sonraki tick fiyatla tamamlar; kira = rentInKeys(SOL)
+M7 · 1. sıra havuzun tamamını alır
+    ✓ KIRMIZI — Tests:       3 failed, 21 passed, 24 total
+    kendi testi kırıldı mı ('K6'): EVET
+      ✕ K6 · 3 pencere: her oyuncuya tek kayıt + tek mutasyon, harmonik tutarlar, tekrar koşu 0 (58 ms)
+      ✕ K8 · kurulmamış kulvar için satır doğmaz, KEYS basılmaz, kalan havuz basılmaz, %x meta'da (3 ms)
+      ✕ anahtar yokken üç imza alanı null, ödeme YİNE olur (10 ms)
+      ● K6 · K7 · K8 · üç pencere tek ödeme, kaçan pencereler, kurulmamış kulvar › K6 · 3 pencere: her oyuncuya tek kayıt + tek mutasyon, harmonik tutarlar, tekrar koşu 0
+M8 · gold ödenmez
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K6'): EVET
+      ✕ K6 · 3 pencere: her oyuncuya tek kayıt + tek mutasyon, harmonik tutarlar, tekrar koşu 0 (47 ms)
+      ● K6 · K7 · K8 · üç pencere tek ödeme, kaçan pencereler, kurulmamış kulvar › K6 · 3 pencere: her oyuncuya tek kayıt + tek mutasyon, harmonik tutarlar, tekrar koşu 0
+M9 · KEYS cüzdana eklenmez
+    ✓ KIRMIZI — Tests:       2 failed, 22 passed, 24 total
+    kendi testi kırıldı mı ('K10b'): EVET
+      ✕ K10b · ikinci KEYS penceresinde kira 0 (hesap açık); bakiye birikir (9 ms)
+      ✕ K11 · keeper kalkanı: ≤ 1 KEYS kesimde (protected); KEYS yoksa vulnerable (14 ms)
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K10b · ikinci KEYS penceresinde kira 0 (hesap açık); bakiye birikir
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K11 · keeper kalkanı: ≤ 1 KEYS kesimde (protected); KEYS yoksa vulnerable
+M10 · modül bayrağı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K1'): EVET
+      ✕ bayrak kapalı → 5 uç 404; şemsiye kapalı → 404; seed kapalı; göç yalnız ekleme (16 ms)
+      ● K1 · kapalı doğar › bayrak kapalı → 5 uç 404; şemsiye kapalı → 404; seed kapalı; göç yalnız ekleme
+M11 · kaçan pencereler atlanır
+    ✓ KIRMIZI — Tests:       1 failed, 16 passed, 17 total
+    kendi testi kırıldı mı ('bekleyenPencereler'): EVET
+      ✕ bekleyenPencereler: bitmiş günler sırayla; kayıt yoksa boş; bugün dâhil değil (1 ms)
+      ● sunucu yardımcıları (kesim.rules — prototipte yok) › bekleyenPencereler: bitmiş günler sırayla; kayıt yoksa boş; bugün dâhil değil
+M12 · eşitlikte userId sırası sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 16 passed, 17 total
+    kendi testi kırıldı mı ('siralamaYap'): EVET
+      ✕ siralamaYap: skor azalan, eşitlikte userId artan, sıra boşluksuz (2 ms)
+      ● sunucu yardımcıları (kesim.rules — prototipte yok) › siralamaYap: skor azalan, eşitlikte userId artan, sıra boşluksuz
+M13 · Fun ölçüsü Σ net / Σ teminat değil
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K2'): EVET
+      ✕ K2 · play: sözleşme anahtarları, yalnız kurulu kulvarlar, Fun tahtasıyla aynı ölçü, me (12 ms)
+      ● K2 · K3 · boards (bugün canlı) › K2 · play: sözleşme anahtarları, yalnız kurulu kulvarlar, Fun tahtasıyla aynı ölçü, me
+M14 · deltaKeyUnits denetim satırına yazılmaz
+    ✓ KIRMIZI — Tests:       2 failed, 22 passed, 24 total
+    kendi testi kırıldı mı ('K10a'): EVET
+      ✕ K10a · SOL OFFLINE → pencere FAILED, ödeme yok; sonraki tick fiyatla tamamlar; kira = rentInKeys(SOL) (20 ms)
+      ✕ K10c · façade: IAP/AD_SSV pozitif KEYS 422 KEYS_NOT_FOR_SALE; bakiye üstü 409 NO_KEYS; bakiye içi düşer (23 ms)
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K10a · SOL OFFLINE → pencere FAILED, ödeme yok; sonraki tick fiyatla tamamlar; kira = rentInKeys(SOL)
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K10c · façade: IAP/AD_SSV pozitif KEYS 422 KEYS_NOT_FOR_SALE; bakiye üstü 409 NO_KEYS; bakiye içi düşer
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       17 passed, 17 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

@@ -13,7 +13,7 @@
     "Her emir bütün maç bakiyeni kullanır, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Ödüller: H2O, gold ve kozmetikler."
    ],
-   "prototip": "Rakiplerin, PnL'i aynı canlı fiyatı izleyen botlar; akış yanıt verdiğinde Binance.",
+   "prototip": "PvP Arena henüz oyunda değil: rakip eşlenmez. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Kaldıraç klavyeden gelir; bu yüzden bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı bakiyeyle bile eşit başlamaz."
    ]
@@ -55,7 +55,7 @@
     "Elenmek pozisyonunun kapanması demek; sona kadar izlemeyi sürdürebilirsin.",
     "Başlamadan çıkmak pili iade eder."
    ],
-   "prototip": "Canlı fiyatta 19 bot; sunum modu royale'i hemen başlatabilir ve elemeleri 10 saniyeye kadar hızlandırabilir.",
+   "prototip": "Battle royale henüz oyunda değil: rakip eşlenmez. Bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Pozisyonsuz durmak kayıptan korur ama herkes yukarıdayken en düşük olmaktan korumaz."
    ]
@@ -87,7 +87,7 @@
     "Günlük kesimde sıfırlanır.",
     "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok."
    ],
-   "prototip": "Oyun içi havuzlar: günde 400 H2O ve 250 gold; oyun içi oyuncular. Kesim yalnız H2O ve gold öder; tablo kozmetikleri buraya dahil değil."
+   "prototip": "PvP Arena tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır."
   }
  }
 }
