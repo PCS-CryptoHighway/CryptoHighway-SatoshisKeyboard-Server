@@ -313,6 +313,11 @@ export async function emirVer(uid: string, instrument: string, g: { side: 'BUY' 
       const saticiEmir = g.side === 'BUY' ? maker : taker;
       const maliyetPayi = saticiEmir.size > 0 ? Math.round(saticiEmir.costBasisP1x * (f.qty / saticiEmir.size)) : 0;
       await tx.skManipRealized.create({ data: { instrument, userId: satici, kind: 'sale', refId: fillId, pnlP1x: quoteP1x - maliyetPayi, day: gunAnahtari(now), at: now } });
+      // Satıcı çantasının birikmiş gerçekleşen kârı (çanta emir açılırken vardı; silinmez).
+      await tx.skTokenBag.update({
+        where: { launchId_userId: { launchId: instrument, userId: satici } },
+        data: { realizedP1x: { increment: quoteP1x - maliyetPayi } },
+      });
       // Alıcıya token.
       const bag = await tx.skTokenBag.findUnique({ where: { launchId_userId: { launchId: instrument, userId: alici } } });
       if (bag) await tx.skTokenBag.update({ where: { id: bag.id }, data: { amount: bag.amount + f.qty, costBasisP1x: bag.costBasisP1x + quoteP1x } });

@@ -241,6 +241,9 @@ describe('L · launchpad', () => {
     expect(r).toHaveLength(1);
     expect(r[0]!.kind).toBe('sale');
     expect(r[0]!.pnlP1x).toBe(Math.round(sat.body.quoteUsd * P1X) - 250 * P1X);
+    // Çanta aynı kalemi biriktirir (SkTokenBag.realizedP1x = satış kayıtlarının toplamı).
+    const cantaB = await prisma.skTokenBag.findUniqueOrThrow({ where: { launchId_userId: { launchId: id, userId: B } } });
+    expect(cantaB.realizedP1x).toBe(r[0]!.pnlP1x);
   });
 
   it('L5 · replay: DB sırası = satır; Redis akışı silinince onarılır, eğri ve mumlar aynı', async () => {
@@ -448,6 +451,10 @@ describe('M · manipulation', () => {
     const sale = await prisma.skManipRealized.findMany({ where: { instrument: inst, userId: A, kind: 'sale' } });
     expect(sale).toHaveLength(1);
     expect(sale[0]!.pnlP1x).toBeLessThan(100 * P1X);
+    const cantaA = await prisma.skTokenBag.findUniqueOrThrow({ where: { launchId_userId: { launchId: inst, userId: A } } });
+    const saleToplam = (await prisma.skManipRealized.findMany({ where: { instrument: inst, userId: A, kind: { in: ['sale', 'dev-sale'] } } }))
+      .reduce((t, x) => t + x.pnlP1x, 0);
+    expect(cantaA.realizedP1x).toBe(saleToplam);
     const me = await request(app).get(`/sk/manip/${inst}/me`).set('Authorization', tok(B));
     expect(anahtarlar(me.body)).toEqual(['bag', 'instrument', 'markPrice', 'openOrders', 'position']);
     expect(me.body.openOrders).toHaveLength(1);
