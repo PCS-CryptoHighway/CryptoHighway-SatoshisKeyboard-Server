@@ -1,5 +1,35 @@
 # DURUM — Server
 
+## 2026-09-29 · M4 · S5-b — SK Merge Fall: tohum + tam replay (dal `sk-merge-fall`, worktree `../Server-mf`, taban `origin/sk-m4` @ `8a516a31`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
+Kaynak: `M4-MIMARI-NOTU.md` §2.2 · §3.2 · §3.5 · §4.2 · §4.5 · §7 · §9 D5. Kural `sk-arena/merge-fall.rules.ts` yalnız OKUNDU (diff 0).
+
+**Ne var**
+- **`sk-merge-fall/replay.rules.ts` (saf):** `mfReplay(seed, moves[{i,col}])` — prototip `MergeFall.tsx` akışı birebir (i. kapak `spawnTier(seed,i)`, kimlik i+1, `dropKeycap`, taşma = oyun sonu; `highest` bırakılan kapakla da büyür; toTier ≥ 2 her birleşme drop adayı). Red: `MOVE_OUT_OF_ORDER` · `MOVE_OUT_OF_COLUMNS` (tamsayı değil / < 0 / ≥ 6) · `MOVE_AFTER_OVERFLOW`. `mfDrops` (prototip `mergeFallDrop` sırası; ilk drop garantisi). `mfSpeed` (her saniye `rangePct` → `fallMsPerRow`, fiyatsız saniye `offlineMs`). `mfMaxDurationMs` = kapak × 10 adım × ölçülen EN YAVAŞ satır süresi + PAL × 2,6 sn + OFFLINE süre + 15 sn pay; ölçüm yoksa 760 ms (oyuncu lehine).
+- **Uçlar** (`SK_MERGE_FALL_ENABLED` arkasında, kapalı doğar → 404; `sk.kimlikli.route.ts` +2 satır: ithal + mount):
+  | Uç | Gövde |
+  |---|---|
+  | `POST /sk/merge-fall/start` 201 | `{ id, seed (uint32), startedAt, cols:6, rows:9, market:"BTC", price:{price,at}, abandoned:[id] }` · 409 `MARKET_OFFLINE` (taze BTC tiki ≤ 5 sn yok; satır yazılmaz) · 409 `ACCOUNT_REQUIRED` |
+  | `POST /sk/merge-fall/:id/finish` 200 | gövde `{ moves:[{i,col}] }` (1…20.000; öge `strict` — `tier` vb. alan 400; üst düzeydeki `score`/`volPct` YOK SAYILIR) → `{ id, status: DONE\|VOID, seed, startedAt, finishedAt, voidReason, score, merges, chainMax, tierMax, pals, keycaps, overflow, gold, drops:[{index,tier,rarity,pickBps}], dropsGrant: "PENDING_M2"\|null, speed:{volPctMax, fallMsMin, fallMsMax, offlineMs, samples} }` · VOID'de sayılar null, gold 0 · tekrar çağrı kayıtlı sonucu döner · 404 `GAME_NOT_FOUND` (başkasının oyunu dâhil) |
+  | `GET /sk/merge-fall/games` | `{ games:[{ id, status, startedAt, finishedAt, score, chainMax, tierMax, gold, dropTier, voidReason }] }` (≤ 50) |
+  | `GET /sk/merge-fall/board` | `{ rows, you, total, dayStart }` — `board.reader.mergeFallBoard`, bugün (UTC), yalnız DONE; bot yok, boşsa `{[],null,0}` (D10) |
+- **Tek açık oyun:** yeni `start` açık oyunu `VOID ABANDONED` yapar; o oyun sonradan bitirilemez.
+- **Ödül:** `SK_MERGE_FALL_REWARD`, anahtar `sk-merge-fall-reward:<gameId>`, `deltaGold = mfGold(score)` (≤ 25), DONE oyunda 0 gold'da da yazılır (§3.6 tek Daily Streak tetiği). Yarışan ikinci finish `updateMany … status:OPEN` ile elenir.
+- **Oynaklık örnekleri SUNUCUNUN:** `merge-fall.fiyat.ts` `market:ticks:BTC:1s` kümesini okur (strike/terminal/arcade ile aynı küme + `TAZE_MS`). ⚠ **Ad sapması:** not "Redis `market:price`" diyor; o adla anahtar YOK (ölçüldü) — canlı BTC'nin tek sunucu kaydı bu küme; `proxy:price:*` 60 sn TTL + CoinGecko yazdığı için okunmaz. Küme 10 dk saklar → `start` oyun öncesi 60 sn'yi `volSamplesJson`a yazar, `finish` son 10 dk'yı ekler; arası (10 dk'dan uzun oyunda) ölçülemedi → `offlineMs` sayılır (oyuncu aleyhine yorum yok). Örnekler saniyede bire indirilir.
+
+**Kanıt**
+- `tests/sk/vektorler.test.ts`: **merge-fall.json 13/13** (m8 10 port: 9 koşar + `m8.09` bilinen KURAL FARKI testi — bot kurul/`buildCutoffRecord`, gerçek kurul DB'de, MF10 ölçer; + 3 yeni replay vektörü dolduruldu, `tur: saf`, `sahip: S5-b` kaldı). Süit: 46 geçti + 9 todo (S5-a/c/d iskeletleri).
+  - replay-01: tohum 777, 20 hamle → 870 (iki koşu `toEqual`; skor = olay puanları toplamı). replay-02: sütun 6 · −1 · 2,5 → VOID; sütun 5 geçerli. replay-03: tohum 12345, 68 hamle (ışın aramasıyla bulundu) → **2 PAL yan yana** (dip satır, sütun 0–1), PAL'dan birleşme olayı 0, skor 48.190.
+- `tests/sk/sk-merge-fall.test.ts` **11/11** (MF1–MF10; test DB `cryptohighway_sk_mf_test` boş `createdb` + `migrate deploy`; Redis **db 10** — önce `dbsize` 0 ölçüldü; tikler süreç başına test anahtarına, canlı `market:ticks:*`e yazılmadı). MF4 HTTP'den replay-03 defteri → 48.190 / 2 PAL / gold 25, mutasyon 1. MF5 iki oyuncu aynı tohum+defter → aynı skor 870, ikinci finish aynı gövde. MF6 gövdedeki `score: 999999, volPct: 0` yok sayıldı; hız sunucu tiklerinden (%0,2 → 253 ms). MF8 süre sınırı: sınır içi DONE, 2 sn dışı `TOO_SLOW`, 30 sn tiksiz aralık sınırı uzattı.
+- **Bozma:** (1) `spawnTier(seed,k+1)` + taşma sonrası hamle serbest → **10 kırmızı** (vektör + uçtan uca) · (2) `TOO_SLOW` ataması kaldırılınca → **MF8b kırmızı** · ikisi geri alındı (diff 0).
+- Geniş koşu `tests/sk` + `tests/configuration` + `tests/jobs`: **51/51 süit · 696 geçti + 9 todo** (aynı test DB, Redis db 10).
+- `tsc` src 0 · tests 0 · `sk_saf_kural_guard` ✅ (40 dosya) · swagger bloğu ayrıştı (4 yol). Tabandaki `sk-piyasa/piyasa.route.ts` YAML uyarısı (swagger-jsdoc) bu dilimden değil, dokunulmadı.
+- Port 3012 açılmadı (gerekmedi: HTTP supertest ile). Dev DB'ye, ana `Server/`e, `sk`ye dokunulmadı. Ortam: `node_modules` `Server-m4`ten APFS klon; `.env.test` → `../Server/.env.test` sembolik bağ (okunmadı).
+
+**Açık / devir**
+- **Kozmetik drop eşya olarak YAZILMAZ** (`dropsGrant: PENDING_M2`): SK kozmetik envanteri (M2) bu tabanda yok. Zarlar tohum + oyun kimliğinden belirli → M2 birleşince aynı drop'lar verilebilir (idempotent anahtar `gameId:index` önerisi). İstemci (I5-c) drop'u "M2 ile gelir" diye göstermeli, "aldın" diye değil.
+- **Paylaşılan dosya dokunuşu:** `tests/sk/vektorler.test.ts` (+ `mfReplay` kaydı, doldurulmuş "yeni" vektörün yapı/sayım kuralı — genel, S5-a/c/d aynısını kullanır; birleşimde komşu satır çakışması beklenir, mantık gerekmez) · `sema.json` açıklaması "`sahip` yalnız iskelet" diyor, doldurulan vektörde sahip kalıyor (şema kısıtı yok).
+- **Swift harness (I5-0/I5-c):** `mfReplay` Swift karşılığı yazılınca aynı 3 vektör üçlü tüketiciye girer. iOS istemcisi: süre sınırı yüzünden oyun ekranı arka plana düşerken durmamalı ya da finish'i hemen yollamalı (arka planda geçen süre sınırı yer).
+
 ## 2026-09-29 · M4 · S5-0 SÖZLEŞME (dal `sk-m4`, worktree `../Server-m4`, taban `origin/sk-m3-birlesim` @ `d78199df` — orkestra kararı; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
 Kaynak: `M4-MIMARI-NOTU.md` §3 · §4.3 · §7 · §8.1 S5-0. Tabana iki birleşme: `origin/sk-m4-vektor` (52 vektör, `45beeb22`) + `origin/sk-inis-kapisi` (pre-push kapı onarımı, `d554d22a`). Kod commit'i `2868143e`.
 
