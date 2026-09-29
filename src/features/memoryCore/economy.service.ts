@@ -170,7 +170,11 @@ export type EconomyMutationKind =
   | 'SK_QUEST_REWARD'
   | 'SK_TRIAL'
   | 'SK_H2O_TOPUP'
-  | 'SK_AD_H2O';
+  | 'SK_AD_H2O'
+  // M3-A (S3-A kesim, 2026-09-28): günlük kesim ödülü — KEYS (`deltaKeyUnits`,
+  // yalnız sıralamadan basılır, h.42) + H2O (`items[] 'H2O'` centi) + gold;
+  // anahtar `sk-cutoff:<uid>:<windowStart>`; pencere başına oyuncuya BİR KEZ.
+  | 'SK_CUTOFF_REWARD';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
@@ -189,6 +193,19 @@ const P1X_FORBIDDEN_SOURCES: ReadonlySet<EconomyMutationSource> = new Set([
   'CARAVAN',
 ]);
 
+/**
+ * M3-A · KEYS-SATILMAZ İNVARYANTI (plan §0.4 h.42; M2 §8.3a KARAR: sahibi S3-A).
+ * KEYS yalnız sıralamadan (kesim) basılır ve oyuncular arasında el değiştirir;
+ * hiçbir satın alma ya da reklam yolu pozitif `deltaKeyUnits` taşıyamaz.
+ * 1 KEYS = 1e8 keyUnits (`sk.config.ts` › `KEY_PER_KEYS`), Int32 taşar → BigInt.
+ */
+export const KEYS_FORBIDDEN_SOURCES: ReadonlySet<EconomyMutationSource> = new Set([
+  'IAP',
+  'TOPUP',
+  'CARAVAN',
+  'AD_SSV',
+]);
+
 export interface EconomyItemGrant {
   itemCode: string;
   quantity: number;
@@ -203,6 +220,13 @@ export interface ApplyMutationCommand {
   deltaP1x?: Prisma.Decimal | number;
   /** Pozitif = Gold grant (item olarak). Negatifi Faz-0'da desteklenmez. */
   deltaGold?: number;
+  /**
+   * M3-A · KEYS hareketi (keyUnits, 1 KEYS = 1e8). Pozitif = basım/el alma
+   * (`SkWallet.keyUnits` artar; satır yoksa doğar), negatif = harcama (bakiye
+   * yetmezse 409 `NO_KEYS`, hiçbir şey oynamaz). `KEYS_FORBIDDEN_SOURCES`
+   * pozitif taşıyamaz (422 `KEYS_NOT_FOR_SALE`).
+   */
+  deltaKeyUnits?: bigint;
   items?: EconomyItemGrant[];
   /**
    * KAZANIM İZİ — ÇAĞIRANDAN TAŞINIR (2026-09-12).
@@ -273,6 +297,24 @@ export async function applyMutationTx(
 ): Promise<ApplyMutationResult> {
   const deltaP1x = toDecimal(cmd.deltaP1x);
   const deltaGold = cmd.deltaGold ?? 0;
+  const deltaKeyUnits = cmd.deltaKeyUnits ?? 0n;
+
+  // ── M3-A İNVARYANT: satın alma ve reklam yolları KEYS BASAMAZ (h.42) ─────
+  if (deltaKeyUnits > 0n && KEYS_FORBIDDEN_SOURCES.has(cmd.source)) {
+    logger.error('economy.invariant.keys_for_sale_rejected', {
+      userId: cmd.userId,
+      kind: cmd.kind,
+      source: cmd.source,
+      deltaKeyUnits: deltaKeyUnits.toString(),
+      idempotencyKey: cmd.idempotencyKey,
+    });
+    throw new HttpError(
+      422,
+      'KEYS cannot be granted from purchase or ad sources',
+      undefined,
+      'KEYS_NOT_FOR_SALE',
+    );
+  }
 
   // ── İNVARYANT: satın alma yolları P1X BASAMAZ ────────────────────────────
   if (deltaP1x.gt(0) && P1X_FORBIDDEN_SOURCES.has(cmd.source)) {
@@ -330,6 +372,7 @@ export async function applyMutationTx(
         source: cmd.source,
         deltaP1x,
         deltaGold,
+        deltaKeyUnits,
         itemsJson: cmd.items ? (cmd.items as unknown as Prisma.InputJsonValue) : undefined,
         refId: cmd.refId,
       },
@@ -406,6 +449,26 @@ export async function applyMutationTx(
     );
   }
 
+  // ── M3-A · KEYS (`SkWallet.keyUnits`) ────────────────────────────────────
+  // Pozitif: satır yoksa doğar (bağlanmamış hesabın da bakiyesi olabilir —
+  // kesim bakiyeyi ödüle bağlar, bağlanmaya değil). Negatif: koşullu güncelleme
+  // — bakiye yetmezse `count 0` → 409 NO_KEYS, transaction geri sarılır.
+  if (deltaKeyUnits > 0n) {
+    await tx.skWallet.upsert({
+      where: { userId: cmd.userId },
+      create: { userId: cmd.userId, keyUnits: deltaKeyUnits },
+      update: { keyUnits: { increment: deltaKeyUnits } },
+    });
+  } else if (deltaKeyUnits < 0n) {
+    const dusum = await tx.skWallet.updateMany({
+      where: { userId: cmd.userId, keyUnits: { gte: -deltaKeyUnits } },
+      data: { keyUnits: { decrement: -deltaKeyUnits } },
+    });
+    if (dusum.count === 0) {
+      throw new HttpError(409, 'Not enough KEYS', { deltaKeyUnits: deltaKeyUnits.toString() }, 'NO_KEYS');
+    }
+  }
+
   // ── Audit kaydı ──────────────────────────────────────────────────────────
   // ⚠ SATIR ARTIK BURADA YARATILMIYOR — yukarıda, İŞTEN ÖNCE sahiplenildi.
   // Alanların tamamı `cmd`den geliyordu, yani öne almak hiçbir bilgi
@@ -423,6 +486,7 @@ export async function applyMutationTx(
     source: cmd.source,
     deltaP1x: deltaP1x.toString(),
     deltaGold,
+    deltaKeyUnits: deltaKeyUnits.toString(),
   });
 
   return { mutationId: mutation.id, replayed: false };

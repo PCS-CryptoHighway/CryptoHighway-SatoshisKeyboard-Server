@@ -239,6 +239,9 @@ model User {
   skRolls                SkRoll[]
   skForgeLogs            SkForgeLog[]
   skPackOpenings         SkPackOpening[]
+  // M3-A (S3-A kesim): donmuş kulvar satırları + kesim ödeme kayıtları.
+  skLaneEntries          SkLaneEntry[]
+  skCutoffs              SkCutoff[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -3234,6 +3237,10 @@ model EconomyMutation {
   itemsJson      Json?
   refId          String?
   createdAt      DateTime @default(now())
+  // M3-A (S3-A kesim, 2026-09-28; M2 §8.3a KARAR: KEYS façade sütunu M3'ün).
+  /// KEYS hareketi, 1 KEYS = 1e8 keyUnits (Int32 taşar → BigInt). Yalnız
+  /// sıralamadan basılır (h.42): `KEYS_FORBIDDEN_SOURCES` pozitif delta taşıyamaz.
+  deltaKeyUnits  BigInt   @default(0)
 
   @@index([userId, createdAt])
   @@index([source, createdAt])
@@ -4494,6 +4501,10 @@ model SkWallet {
   kitGrantedAt    DateTime?
   /// Hesap başına artan seri no sayacı (klavye/Master `#0001`).
   serialCounter   Int               @default(0)
+  // M3-A (S3-A kesim, 2026-09-28; M2 §8.3a KARAR): KEYS bakiyesi, 1 KEYS = 1e8
+  // keyUnits. Yalnız kesim basar (`SK_CUTOFF_REWARD`); el değiştirme M3-B/M2
+  // yollarından `deltaKeyUnits` negatif/pozitif çiftiyle geçer.
+  keyUnits        BigInt            @default(0)
   createdAt       DateTime          @default(now())
   updatedAt       DateTime          @updatedAt
 
@@ -5519,5 +5530,77 @@ model SkPackOpening {
   cosmeticRoll SkRoll? @relation("SkPackOpeningCosmeticRoll", fields: [cosmeticRollId], references: [id], onDelete: NoAction)
 
   @@unique([userId, openingId])
+  @@index([userId, createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// M3-A · S3-A KESİM + KULVARLAR + BOARD'LAR (2026-09-28, `M3-MIMARI-NOTU.md` §3)
+// Add-only. Göç `20260930230000_sk_m3_kesim`. Her dilim dosya SONUNA kendi
+// `// M3-<dilim>` bloğunu ekler; blok sırası A → B → arcade → events → …
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Bir kulvarın bir kesim penceresindeki DONMUŞ sıralaması (S3-A). Satır yalnız
+/// kesim anında yazılır (`frozenAt`); canlı board `LaneSource`tan anlık okunur,
+/// yazılmaz. `source` hangi kaynağın yazdığını söyler (`ActiveMission:skMode=FUN`,
+/// `SkArcadeEntry.profit`, …). Kaynağı kurulmamış kulvar için satır DOĞMAZ (D7).
+model SkLaneEntry {
+  id          String   @id @default(cuid())
+  /// `play` · `arcade` · `craft` · `manip` · `lfa` · `merge` · `arena` · `weekly` · `monthly`
+  lane        String
+  windowStart DateTime
+  userId      String
+  /// Kulvarın kendi ölçüsü (play: net PnL % · arcade: net kâr $ · …).
+  score       Float
+  rank        Int
+  /// Skoru veren tablo/kural (kaynak izi).
+  source      String
+  frozenAt    DateTime
+  createdAt   DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([lane, windowStart, userId])
+  @@index([lane, windowStart, rank])
+  @@index([userId, windowStart])
+}
+
+/// Bir oyuncunun bir kesim penceresindeki ÖDEME KAYDI (`kesim.rules.ts` ›
+/// `buildCutoffRecord` çıktısı + ödeme izi). Pencere başına oyuncuya TEK satır;
+/// ödeme façade anahtarı `sk-cutoff:<uid>:<windowStart>` ile bir kez. Gold
+/// tam sayı eşyadır: `goldQty` kuralın ondalıklı sonucu, `goldPaid` fiilen
+/// verilen tam sayı (en yakına yuvarlama; ikisi de yazılır, fark gizlenmez).
+model SkCutoff {
+  id               String    @id @default(cuid())
+  userId           String
+  windowStart      DateTime
+  cutoffAt         DateTime
+  scheduled        Boolean   @default(true)
+  /// `RewardLine[]` — kulvar satırları (lane, label, rank, value, key, h2o, gold, share).
+  lines            Json
+  grossKey         BigInt    @default(0)
+  rentKey          BigInt    @default(0)
+  shieldKey        BigInt    @default(0)
+  totalKey         BigInt    @default(0)
+  /// H2O centi (`Item 'H2O'`, `H2O_UNIT_SCALE = 100`).
+  h2oCenti         Int       @default(0)
+  goldQty          Decimal   @default(0) @db.Decimal(18, 2)
+  goldPaid         Int       @default(0)
+  /// Kira hesabında kullanılan SOL/USD (ödeme anının canlı tiki); kira yoksa null.
+  solUsd           Float?
+  summary          String
+  /// sha256(`<id>:<totalKey>:<h2o>:<gold>`) — imzanın konusu.
+  digest           String
+  signature        String?
+  signatureKeyId   String?
+  signatureVersion String?
+  /// `EconomyMutation.id` — ödeme izi (ödenecek şey yoksa null, satır yine yazılır).
+  mutationId       String?
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, windowStart])
+  @@index([windowStart])
   @@index([userId, createdAt])
 }

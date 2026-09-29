@@ -28,6 +28,7 @@ import { etkinlikFiyatKaynagi } from '../features/sk-etkinlik/etkinlik.fiyat'; /
 import { davetleriIlerlet } from '../features/sk-buyume/davet.service';
 import { hediyeleriIadeEt } from '../features/sk-buyume/hediye.service';
 import { rollupKostur } from '../features/sk-seffaflik/seffaflik.service'; // M3-S4-D
+import { kesimTik } from '../features/sk-kesim/kesim.service'; // M3-A
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -670,6 +671,27 @@ export const initializeJobs = () => {
         await rollupKostur(new Date());
       } catch (err) {
         logger.error('cron:sk.treasury.rollup.failed', { error: err instanceof Error ? err.message : String(err) });
+      }
+    }),
+    { timezone: 'UTC' },
+  );
+
+  // M3-A · SK GÜNLÜK KESİM — dakikada bir (2026-09-28, `M3-MIMARI-NOTU.md` §4.2).
+  //
+  // Pencere 00:00 UTC'de biter; tick bitmiş ve işlenmemiş her pencereyi
+  // SIRAYLA işler (kaçan tick'ler yakalanır). İddia `LeaderboardRewardDistribution
+  // ('sk-cutoff', DAILY, windowStart)` tekilliğiyle — iki süreç aynı pencereyi
+  // işleyemez. Bir pencere düşerse sonrakine GEÇİLMEZ ve `olcumlu()` hatayı
+  // loglar; defter satırı FAILED kalır, sonraki tick yeniden dener. Bayraktan
+  // BAĞIMSIZ (kazanılmış ödül bayrak kapalı diye bekletilmez).
+  cron.schedule(
+    '* * * * *',
+    olcumlu('sk.cutoff.tick', async () => {
+      try {
+        const r = await kesimTik();
+        if (r.islenen.length > 0) logger.info('cron:sk.cutoff.tick.completed', { pencere: r.islenen.length, atlanan: r.atlanan });
+      } catch (err) {
+        logger.error('cron:sk.cutoff.tick.failed', { error: err instanceof Error ? err.message : String(err) });
       }
     }),
     { timezone: 'UTC' },

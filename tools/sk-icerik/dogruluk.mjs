@@ -30,6 +30,486 @@
  */
 
 export const DUZELTMELER = {
+  // ── ULAŞILAN SAYFALAR (plan §0.6 ⏸ M1-B4 · 1, 2026-09-28) ───────────────────────
+  // sk-arcade birleşince (arcade uçları + h.34 paketi) bazı 09-26 cümleleri bayatladı —
+  // o girdiler aşağıda yerinde güncellendi. Burada: bugün kurulu olan başlangıç paketi
+  // ve KAYNAK İZİ balonuyla açılan, modülü kurulmamış sayfalar (AI Automation S9 L084 ·
+  // L244: kurulmamış şey kurulmuş gibi gösterilmez, "henüz oyunda değil" diye yazılır).
+  // Test: tests/sk/erisilen-bilgi-dogrulugu.test.ts.
+
+  'craft.mode': {
+    kod: 'SKDunya.pil (.terminal → FUN | RANKED, rayı değiştirir) · pil gold/H2O ücreti YOK (activeMission fee GOLD: 0) · KEYS ödülü ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Fun: 1 gold per 1x of leverage. Rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
+          'Ranked: 1 gold + 1 H2O per 1x. The reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
+          'Moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
+        ],
+        sonra: [
+          'Design, not in the game yet: Fun costs 1 gold per 1x of leverage; rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
+          'Design, not in the game yet: Ranked costs 1 gold + 1 H2O per 1x; the reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
+          'Design, not in the game yet: moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
+        ],
+      },
+      prototip: {
+        once: 'In-game balances; the virtual $ balance is shared by both modes.',
+        sonra: 'Today the FUN | RANKED pill switches the rail; batteries, rewards and Ranked’s quieter screen aren’t in the game yet. The virtual $ balance is shared by both.',
+      },
+    },
+  },
+
+  'agent.reading': {
+    kod: 'SK·AI modeli ve piyasa okuması YOK (landing.ai: yazılı satırlar)',
+    alanlar: {
+      nedir: {
+        once: 'What the last hour of a market looks like, in a few lines.',
+        sonra: 'Design, not in the game yet: what the last hour of a market looks like, in a few lines.',
+      },
+      prototip: {
+        once: 'Binance one-minute klines from data-api.binance.vision; if Binance doesn’t answer, the chart shows OFFLINE; nothing is invented.',
+        sonra: 'The SK·AI market reading isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'agent.realtx': {
+    kod: 'SK·AI / Jupiter swap ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'A swap with real tokens from your own wallet, prepared by the AI and signed only by you.',
+        sonra: 'Design, not in the game yet: a swap with real tokens from your own wallet, prepared by the AI and signed only by you.',
+      },
+      prototip: {
+        once: 'No chain and no real tokens. KEYS and H2O prices are in-game (IN-GAME), SOL and JUP are live, and nothing is sent after the in-game signature.',
+        sonra: 'Real transactions aren’t in the game yet: nothing is prepared, signed or sent. This page describes the design.',
+      },
+    },
+  },
+
+  'agent.watch': {
+    kod: 'SK·AI izleme ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'Markets the AI keeps an eye on while you do something else.',
+        sonra: 'Design, not in the game yet: markets the AI keeps an eye on while you do something else.',
+      },
+      prototip: {
+        once: 'Live Binance prices, checked every second.',
+        sonra: 'Watched markets aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'arena.duel': {
+    kod: 'arena.rules.ts saf kural; düello/eşleştirme ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'One on one for 1, 3 or 5 minutes.',
+        sonra: 'Design, not in the game yet: one on one for 1, 3 or 5 minutes.',
+      },
+      prototip: {
+        once: 'A bot opponent near your rating; its PnL follows the live market, its skill and its leverage. The presenter can settle a duel early on the current PnL.',
+        sonra: 'Duels aren’t in the game yet: no opponent is matched. This page describes the design.',
+      },
+    },
+  },
+
+  'lfa.focus': {
+    kod: 'sk-arena/lfa.rules.ts saf kural; SK odak seansı ucu YOK (CH LFA ayrı oyun: lfa.config.ts)',
+    alanlar: {
+      nedir: {
+        once: 'A timed session locked onto one coin.',
+        sonra: 'Design, not in the game yet: a timed session locked onto one coin.',
+      },
+      prototip: {
+        once: 'Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.',
+        sonra: 'Satoshi’s Keyboard focus sessions aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'token.card': {
+    kod: 'token karnesi ucu YOK (M1-D kapsamı)',
+    alanlar: {
+      nedir: {
+        once: 'Facts about the token behind the market, next to every market.',
+        sonra: 'Design, not in the game yet: facts about the token behind the market, next to every market.',
+      },
+      prototip: {
+        once: 'In-game values for the selected terminal market, colored by in-game thresholds (top 10 holders under 30%, organic score 70 or more). The Arcade doesn’t show the card yet.',
+        sonra: 'The token report card isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'strike.offer': {
+    kod: 'strike.fiyat.ts (Binance tik, TAZE_MS, PRICE_OFFLINE) · strike.rules.ts (strikeAlani: yalnız gerçek hesaplar) · cuzdan.service.ts (Apple/Google bağlama; paket YOK)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Pick LONG (price goes up) or SHORT (price goes down).',
+          'A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.',
+          'It closes after 15 seconds, or earlier if you close it.',
+          'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
+          'Connect a wallet to keep the gold and the trial keyboard.',
+        ],
+        sonra: [
+          'Pick LONG (price goes up) or SHORT (price goes down).',
+          'A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.',
+          'It closes after 15 seconds, or earlier if you close it.',
+          'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
+          'Connect your account with Apple or Google to keep the gold on every device.',
+        ],
+      },
+      prototip: {
+        once: 'Bitcoin price from Binance. The other players are in-game bots. Gold amounts are in-game values.',
+        sonra:
+          'Bitcoin price from Binance’s live trade stream; with no fresh price the keys wait. ' +
+          'Everyone on the board is a real player; none are invented. Gold amounts are in-game values.',
+      },
+    },
+  },
+
+  'strike.pnl': {
+    kod: 'strike.rules.ts (strikeIsaretle → markPosition: net, maliyet düşülmüş) · binance.service.ts (500 ms flush) · strike.service.ts (live:false ⇒ null)',
+    alanlar: {
+      nedir: {
+        once: 'Your profit or loss, recalculated on every Bitcoin trade.',
+        sonra: 'Your profit or loss after costs, recalculated by the game server from the live Bitcoin price.',
+      },
+      nasil: {
+        once: [
+          'PnL = position size × percent price change since entry; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.',
+          'Size here = $1,000 margin × 5.0x = $5,000, so a 0.1% move is $5.',
+          'The keyboard warms amber in profit and vents steam in loss.',
+          'Price ticks in your favor in a row build a combo, shown from ×3. Effects never change the rules.',
+        ],
+        sonra: [
+          'PnL = position size × percent price change since entry, minus costs; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.',
+          'Size here = $1,000 margin × 5.0x = $5,000, so a 0.1% move is $5.',
+          'The keyboard warms amber in profit and vents steam in loss.',
+          'Price ticks in your favor in a row build a combo, shown from ×3. Effects never change the rules.',
+        ],
+      },
+      prototip: {
+        once: 'Binance btcusdt@aggTrade stream, updated every frame.',
+        sonra:
+          'Binance BTC trade stream, sampled every 500 ms by the game server, which computes your PnL. ' +
+          'With no fresh price the card shows OFFLINE, not a number.',
+      },
+    },
+  },
+
+  'strike.costs': {
+    kod: 'strike.rules.ts (SK_UCRET_BPS = 10, STRIKE_PAZARI, waived: false, sonucDokumu) · perps.rules.ts (quote/closePosition)',
+    alanlar: {
+      baslik: { once: 'Costs on us', sonra: 'Real costs' },
+      nedir: {
+        once: 'First Strike costs are gifted, so the first 15 seconds are about the market.',
+        sonra: 'First Strike pays real costs, like every position: 0.1% of each fill, plus price impact, slippage and borrow.',
+      },
+      nasil: {
+        once: [
+          'A normal position pays an open fee, a price impact fee, slippage, an hourly borrow fee and a close fee.',
+          'The card shows what this strike would have cost.',
+          'Every later position pays its costs, shown before it opens.',
+        ],
+        sonra: [
+          'Every position, this one included, pays an open fee, a price impact fee, slippage, an hourly borrow fee and a close fee.',
+          'The open fee is 0.1% of the $5,000 fill, $5; the close fee is 0.1% again. The live card shows what you paid to open.',
+          'The result card breaks it down: what the market gave, the costs, the net, and the move BTC needed to break even.',
+        ],
+      },
+      prototip: {
+        once: 'In-game cost parameters shaped like Jupiter Perps. Gifting First Strike costs is a prototype choice.',
+        sonra: 'First Strike’s fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like Jupiter Perps.',
+      },
+      dengeler: {
+        once: ['A gifted strike looks slightly better than a real position would.'],
+        sonra: ['With real costs, a small move in your favor can still end as a loss: BTC has to pass the break-even move first.'],
+      },
+    },
+  },
+
+  'strike.result': {
+    kod: 'strike.rules.ts (strikeAlani, ALAN_PENCERE_MS = 24 sa) · strike.service.ts (alanOlc: SETTLED, userId ≠ sen, closedAt penceresi; canliOyuncuSayisi)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Percentile: the share of players who struck this minute and did worse than you.',
+          'Everyone ranked here struck this minute with the same trial Paragon +30, and their costs were gifted too.',
+          'Rank moves from where 0% PnL sits to where your result sits.',
+        ],
+        sonra: [
+          'Percentile: the share of other players who struck in the last 24 hours and did worse than you, each counted by their best strike.',
+          'Everyone ranked here struck with the same trial Paragon +30 and $1,000, and paid costs by the same rule.',
+          'Rank moves from where 0% PnL sits to where your result sits.',
+        ],
+      },
+      prototip: {
+        once: '1,800 in-game strikers (60% of the 3,000 players live): the same Bitcoin move over a random slice of the minute plus noise, computed in a Web Worker.',
+        sonra:
+          'Computed on the game server from other real players’ settled strikes in the last 24 hours. ' +
+          'If nobody else struck, it says so; no players are invented.',
+      },
+    },
+  },
+
+  'strike.leaderboard': {
+    kod: 'strike.rules.ts (strikeAlani: oyuncu başına en iyi, pnlPct net) · strike.service.ts (alanOlc: kapanış anına kadar; canliOyuncuSayisi null ⇒ satır yok)',
+    alanlar: {
+      nedir: {
+        once: 'Everyone who struck this minute, ranked by percent PnL.',
+        sonra: 'Players who struck in the last 24 hours, ranked by net percent PnL.',
+      },
+      nasil: {
+        once: [
+          'Every leaderboard is live: who is where and what PnL they made, as it happens.',
+          'This First Strike board pays nothing. Daily boards pay by rank at the 00:00 UTC cutoff, landing in the winner’s wallet within seconds.',
+          'Fun leaderboards pay H2O, gold and cosmetic and prestige NFTs. KEYS come only from Ranked’s cryptomarket.',
+        ],
+        sonra: [
+          'Only real players, each by their best strike, measured up to the moment your strike closed. If no one else struck, the board says so.',
+          'This First Strike board pays nothing. Design, not in the game yet: daily boards paying by rank at the 00:00 UTC cutoff.',
+          'Design, not in the game yet: Fun leaderboards paying H2O, gold and cosmetic and prestige NFTs; KEYS only from Ranked’s cryptomarket.',
+        ],
+      },
+      prototip: {
+        once: 'Computed in a Web Worker from the in-game field.',
+        sonra:
+          'Computed on the game server from real players’ settled strikes. ' +
+          'The players-live count is players connected right now; it is hidden when it can’t be read.',
+      },
+    },
+  },
+
+  // ── UYANIŞA BAĞLI SAYFALAR (orkestra denetimi 2 · 4, 2026-09-26) ─────────────
+  // Kural (AI Automation S9 L238 · L244): oyuncuya yalnız BUGÜN gerçek olan yazılır;
+  // kurulmamış tasarım cümlesi 'Design, not in the game yet:' ile işaretlenir, silinmez
+  // (dizi boyu korunur). Verilmeyen başlangıç paketi, tarayıcı, kripto cüzdan markası,
+  // passkey ve 30 dk deneme iddiaları düştü.
+
+  'landing.prototype': {
+    kod: 'SKUyanisSeridi (SKUyanisRoot.swift: LIVE/OFFLINE/CONNECTING üçlüsü, SKBeslemeTazeligi 15 s) · binance.service.ts (WS market:price_update) · strike.fiyat.ts (TAZE_MS)',
+    alanlar: {
+      baslik: {
+        once: 'Prototype',
+        sonra: 'Live data · Virtual $',
+      },
+      nedir: {
+        once: 'A clickable presentation prototype of Satoshi\'s Keyboard.',
+        sonra: 'Real market data, virtual money: what the strip at the top means.',
+      },
+      nasil: {
+        once: [
+          'No blockchain and no real money in this prototype.',
+          'Prices come from Binance\'s free public stream. Everything else is realistic in-game data.',
+          'Your progress is stored only in this browser. Reset clears it.',
+        ],
+        sonra: [
+          'No real money moves in this game. Balances, gold and positions are virtual.',
+          'The Bitcoin price is real: the game server reads Binance’s live trade stream and pushes it to your screen.',
+          'Your progress lives on your account on the game server, not on this device.',
+        ],
+      },
+      prototip: {
+        once: 'Nothing leaves your browser except public price requests to Binance.',
+        sonra: 'When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.',
+      },
+      dengeler: {
+        once: [
+          'Where the design leaves a number open, the prototype uses an in-game value and says so.',
+        ],
+        sonra: [
+          'Where the design leaves a number open, the game uses an in-game value and says so.',
+        ],
+      },
+    },
+  },
+
+  'landing.price': {
+    kod: 'binance.service.ts (aggTrade, 500 ms flush, WS market:price_update) · SKBeslemeTazeligi.bayatlikMs = 15 s · strike.fiyat.ts (TAZE_MS: taze fiyat yoksa tuşlar bekler)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Source: Binance aggregated trade stream btcusdt@aggTrade.',
+          'In this prototype: stream.binance.com, then data-stream.binance.vision; quiet markets are topped up every 5 s from data-api.binance.vision.',
+          'No price within 8 s, or no stream or REST price for 15 s, switches to OFFLINE (nothing is invented). Once both streams fail, live data is retried every 10 s.',
+        ],
+        sonra: [
+          'Source: Binance aggregated trade stream btcusdt@aggTrade.',
+          'The game server holds the Binance connection and sends every fresh price to the app over its own websocket; no API key, nothing on your device talks to Binance.',
+          'No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back.',
+        ],
+      },
+      prototip: {
+        once: 'Your browser connects directly to Binance\'s public stream. No API key.',
+        sonra: 'Binance aggregated trades, read by the game server and sampled every 500 ms for your strike’s PnL.',
+      },
+    },
+  },
+
+  'bar.streak': {
+    kod: 'CH Daily Streak (signalProgress.currentStreak) · arcade.service.ts turuKilitle → recordActivity(EXECUTE); SK seri gold eğrisi/konsey ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Opening one position a day keeps it. Winning isn’t required.',
+          'Longer streaks earn more daily gold: 10 on day 1, +2 a day, up to 60 (in-game values). Days 7, 30 and 100 add a streak cosmetic and a badge.',
+          'The same streak decides the 21 council seats among Primal Ancient Legendary owners.',
+          'Days roll over at 00:00 UTC (in-game value).',
+        ],
+        sonra: [
+          'Opening one position a day keeps it. Winning isn’t required.',
+          'Design, not in the game yet: longer streaks earning more daily gold, 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 adding a streak cosmetic and a badge.',
+          'Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.',
+          'Days roll over at 00:00 UTC (in-game value).',
+        ],
+      },
+      prototip: {
+        once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
+        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
+      },
+    },
+  },
+
+  // ── M1-D S1-c (2026-09-27): terminal sunucuda KURULDU → metin koda uyar ──
+  'terminal.feed': {
+    kod: 'binance.service.ts (trade akışı, 500 ms flush, kopunca 5 s sonra yeniden bağlanır) · terminal.fiyat.ts + terminal.gozcu.ts (TAZE_MS 5 s: OFFLINE’da tetik yok, açılış/kapanış 409 PRICE_OFFLINE; geri gelince o anki tik) · not §4.5 (istemci 5 s tek sayı, CONNECTING ≤ 8 s; IN-GAME fiyat YOK)',
+    alanlar: {
+      baslik: { once: 'LIVE and IN-GAME prices', sonra: 'LIVE and OFFLINE prices' },
+      nasil: {
+        once: [
+          'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
+          'A quiet market is topped up from Binance’s REST price every 5 seconds.',
+          'OFFLINE: with no price within 8 seconds, or 15 seconds of silence, the badge shows OFFLINE. Nothing is invented; live data is retried every 10 seconds.',
+          'While IN-GAME shows, positions, triggers and Arcade rounds run on the in-game price.',
+        ],
+        sonra: [
+          'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
+          'The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.',
+          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects every 5 seconds.',
+          'While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment’s price; the gap isn’t replayed.',
+        ],
+      },
+      prototip: {
+        once: 'stream.binance.com, then data-stream.binance.vision, then OFFLINE; after both streams fail it retries in 10 seconds. SpaceX, KEYS and H2O are always in-game prices: no Jupiter calls are made.',
+        sonra: 'Binance’s live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.',
+      },
+    },
+  },
+
+  'terminal.costs': {
+    kod: 'sk.config.ts (SK_UCRET_BPS = 10, MARKETS: impact · slippage · borrow) · perps.rules.ts closePosition (likidasyonda payout 0, costs.close görünür; KARAR 3 dipnotu, LKQGRXRH)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Open fee 0.06% of size; close fee 0.06% of the position’s value at close (in-game).',
+          'Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.',
+          'Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).',
+          'Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).',
+          'What sinks new traders isn’t guessing direction; it’s the costs they never see.',
+        ],
+        sonra: [
+          'Open fee 0.1% of size; close fee 0.1% of the position’s value at close. On liquidation the close fee comes out of the lost collateral.',
+          'Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.',
+          'Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).',
+          'Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).',
+          'What sinks new traders isn’t guessing direction; it’s the costs they never see.',
+        ],
+      },
+      prototip: {
+        once: 'In-game parameters shaped like Jupiter Perps.',
+        sonra: 'The open and close fee is 0.1%, the game’s own fee. Price impact, slippage and borrow are in-game parameters shaped like Jupiter Perps.',
+      },
+    },
+  },
+
+  // ── BOARDS / KESİM (M3 · S3-A, 2026-09-28; `M3-MIMARI-NOTU.md` §5.1 · §9 D7) ──
+  // Kesim motoru kuruldu: günlük pencere 00:00 UTC, kaynağı kurulu kulvar (play ·
+  // arcade) ödenir, kurulmamış kulvar LİSTELENMEZ (AI Automation S9 L238), ödenmeyen
+  // havuz basılmaz, kayıt Ed25519 imzalı. Haftalık/aylık KEYS kulvarları ve öteki
+  // Fun board'ları kaynağı takılınca gelir — "Design, not in the game yet".
+  // Test: tests/sk/sk-kesim-vektorler.test.ts › "boards ⓘ".
+  'boards.periods': {
+    kod: 'kesim.service.ts kesimTik (pencere = UTC günü, competition.rules nextCutoffAt; kaçan pencereler sırayla) · kesim.kaynak.ts kuruluKaynaklar (weekly*/monthly* kaynağı yok → listelenmez, ödenmez) · sk.config.ts rewards weeklyPool 1_250 / monthlyPool 2_500',
+    alanlar: {
+      nedir: {
+        once: 'Every board runs on four clocks.',
+        sonra: 'Every board runs on four clocks; today the daily one is on the game server.',
+      },
+      nasil: {
+        once: [
+          'Daily resets every day at the cutoff.',
+          'Weekly and monthly build up until the period ends.',
+          'All time never resets: permanent reputation.',
+          'Weekly, monthly and season KEYS come on top of the daily 625 per lane, not out of it.',
+        ],
+        sonra: [
+          'Daily resets every day at the 00:00 UTC cutoff; a missed cutoff is caught up in order, never skipped.',
+          'Design, not in the game yet: weekly and monthly lanes building up until the period ends.',
+          'Design, not in the game yet: all time, which never resets.',
+          'Design, not in the game yet: weekly, monthly and season KEYS on top of the daily 625 per lane.',
+        ],
+      },
+      prototip: {
+        once: 'Only trade PnL average and account % have weekly, monthly and all time tabs. Weekly 1,250 and monthly 2,500 KEYS per lane are in-game values, paid at scheduled cutoffs (Monday 00:00 UTC and the 1st); all time pays nothing.',
+        sonra: 'The daily cutoff runs on the game server every minute after 00:00 UTC and pays each finished day once. Design, not in the game yet: weekly (1,250 KEYS per lane) and monthly (2,500) lanes, which need the Ranked lanes’ source; all time pays nothing.',
+      },
+    },
+  },
+  'boards.unrewarded': {
+    kod: 'kesim.kaynak.ts (kurulu kaynaklar yalnız play · arcade; hacim ve kazanma oranı kulvarı yok) · kesim.service.ts board (kaynaksız kulvar 404 LANE_NOT_INSTALLED)',
+    alanlar: {
+      nedir: {
+        once: 'Tabs without rewards, kept clearly apart from the rewarded lanes.',
+        sonra: 'Design, not in the game yet: tabs without rewards, kept clearly apart from the rewarded lanes.',
+      },
+      prototip: {
+        once: 'In-game players; Ranked trades only.',
+        sonra: 'Not in the game yet: Ranked trades are recorded on the game server, but no board reads their volume or win rate until the Ranked lanes are installed.',
+      },
+    },
+  },
+  'boards.play': {
+    kod: 'kesim.kaynak.ts PLAY_KAYNAGI (ActiveMission SK_1 FUN CLOSED, Σ net / Σ teminat) · ARCADE_KAYNAGI (SkArcadeEntry.profit) · kesim.rules.ts buildCutoffRecord + laneReward (1/sıra, ilk 100) · sk.config.ts rewards 1_000/500 · 400/250 · kesim.service.ts oyuncuyaOde (H2O centi + gold tam sayı; ödenmeyen havuz basılmaz)',
+    alanlar: {
+      nedir: {
+        once: 'Every Fun module has its own board.',
+        sonra: 'Every Fun module has its own board; today two are on the game server.',
+      },
+      nasil: {
+        once: [
+          'Rewards: H2O, gold and cosmetic and prestige NFTs such as badges, profile pictures and frames.',
+          'No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Trial keyboards count here.',
+        ],
+        sonra: [
+          'Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs such as badges, profile pictures and frames.',
+          'No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Trial keyboards count here.',
+        ],
+      },
+      prototip: {
+        once: 'Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.',
+        sonra: 'On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit). Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. Design, not in the game yet: manipulation mode, LFA, Merge Fall and PvP Arena boards. No NFTs are paid at the cutoff.',
+      },
+    },
+  },
+  'boards.records': {
+    kod: 'kesim.service.ts kesimKaydiniImzalaVarsa (Ed25519, kanon sk-cutoff:<digest>) · kesimKaydi (yalnız kendi kaydı: /sk/cutoff/:windowStart) · başkasının kaydını açan uç yok',
+    alanlar: {
+      nedir: {
+        once: 'The signed trade records of reward winners open to everyone right after each cutoff.',
+        sonra: 'Design, not in the game yet: the signed trade records of reward winners open to everyone right after each cutoff.',
+      },
+      prototip: {
+        once: 'Other winners’ records aren’t browsable yet; your own are signed and verifiable in the terminal and on your profile.',
+        sonra: 'Other winners’ records aren’t browsable yet. Your own cutoff record is signed by the game server (Ed25519) and readable through the cutoff endpoints; the screen that shows it is not in the game yet.',
+      },
+    },
+  },
   // ── M2 · S2-f (2026-09-28): M2 yüzeylerinin ⓘ sayfaları bugünkü KARARA ──────────────
   // Kaynak: M2-MIMARI-NOTU.md §2 · §3 · §4 · §9 (KARAR 16). Mekaniğin adı QUANTUM REFORGE
   // (T18 · D1): oyuncuya "Forge" denmez, fiil "reforge". D8: KEYS · NFT · SOL/kira · kulvar ·
@@ -935,120 +1415,6 @@ export const DUZELTMELER = {
     },
   },
 
-  'boards.periods': {
-    kod: 'utils/time.ts resolveCurrentPeriod (DAILY 00:00 UTC · WEEKLY Pazartesi 00:00 UTC · MONTHLY ayın 1\'i) · iOS LBPeriod daily/weekly/monthly · leaderboard.config.ts (tahta başına kendi sıralama alanı) · D8: kulvar/KEYS anlatımı çıktı',
-    alanlar: {
-      nedir: {
-        once: 'Every board runs on four clocks.',
-        sonra: 'Every board runs on three clocks: daily, weekly and monthly.',
-      },
-      nasil: {
-        once: [
-          'Daily resets every day at the cutoff.',
-          'Weekly and monthly build up until the period ends.',
-          'All time never resets: permanent reputation.',
-          'Weekly, monthly and season KEYS come on top of the daily 625 per lane, not out of it.',
-        ],
-        sonra: [
-          'Daily resets every day at 00:00 UTC.',
-          'Weekly builds up from Monday 00:00 UTC.',
-          'Monthly builds up from the 1st of the month, 00:00 UTC.',
-          'Each board ranks its own game by that game’s own score.',
-        ],
-      },
-      prototip: {
-        once: 'Only trade PnL average and account % have weekly, monthly and all time tabs. Weekly 1,250 and monthly 2,500 KEYS per lane are in-game values, paid at scheduled cutoffs (Monday 00:00 UTC and the 1st); all time pays nothing.',
-        sonra: 'Rankings are read from the game server for the period you pick.',
-      },
-    },
-  },
-
-  'boards.unrewarded': {
-    kod: 'D8 (Ranked kulvarları M3): hacim/kazanma sekmesi anlatımı çıktı → sayfa tahta listesini anlatır · leaderboard.service.ts getLeaderboard (lfa · market · memoryCore · streak · mindleague · minerift · fightarena · mergefall)',
-    alanlar: {
-      baslik: {
-        once: 'Volume and win rate',
-        sonra: 'The boards',
-      },
-      nedir: {
-        once: 'Tabs without rewards, kept clearly apart from the rewarded lanes.',
-        sonra: 'One board for each game that keeps a score.',
-      },
-      nasil: {
-        once: [
-          'Volume: total size of Ranked trades closed since the last cutoff.',
-          'Win rate: share of those trades closed with a net profit; a single winning trade is 100%.',
-        ],
-        sonra: [
-          'LFA, the crypto market, MineRift, Merge Fall, Fight Arena and the Daily Streak each have their own board.',
-          'Pick one at the top; the list below is that game’s ranking.',
-        ],
-      },
-      prototip: {
-        once: 'In-game players; Ranked trades only.',
-        sonra: 'Each board is read from that game’s own record on the game server.',
-      },
-    },
-  },
-
-  'boards.play': {
-    kod: 'D8 (kulvar/H2O havuzu/NFT M3): Fun havuzu anlatımı çıktı → leaderboard/reward (tahta + dönem başına ödül yapılandırması, kademe ödülleri, bildirim eşyanın adını söyler: odul-ozeti.ts, F25.14)',
-    alanlar: {
-      baslik: {
-        once: 'Fun leaderboards',
-        sonra: 'Board rewards',
-      },
-      nedir: {
-        once: 'Every Fun module has its own board.',
-        sonra: 'Some boards pay rewards to their top places when a period ends.',
-      },
-      nasil: {
-        once: [
-          'Rewards: H2O, gold and cosmetic and prestige NFTs such as badges, profile pictures and frames.',
-          'No KEYS: KEYS come only from Ranked’s cryptomarket.',
-          'Trial keyboards count here.',
-        ],
-        sonra: [
-          'What a place can win is shown on the board before the period closes.',
-          'Rewards land in your inventory, and the notification names what you won.',
-          'A board without rewards still ranks everyone who played.',
-        ],
-      },
-      prototip: {
-        once: 'Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.',
-        sonra: 'Rewards are set per board and per period on the game server and paid once when the period ends.',
-      },
-    },
-  },
-
-  'boards.records': {
-    kod: 'D8 (kesim/kazanan kayıtları M3): herkese açık kazanan kaydı anlatımı çıktı → sayfa kendi imzalı kaydını anlatır · terminal.imza.ts Ed25519 · M2 notu §2.7',
-    alanlar: {
-      baslik: {
-        once: 'Records open after cutoff',
-        sonra: 'Checkable records',
-      },
-      nedir: {
-        once: 'The signed trade records of reward winners open to everyone right after each cutoff.',
-        sonra: 'Your own closed trades are signed and can be checked on your profile.',
-      },
-      nasil: {
-        once: [
-          'Anyone can recompute the ranking.',
-          'Cheating can be proven straight away, and the records become daily study material.',
-        ],
-        sonra: [
-          'Verify recomputes each signature on your phone.',
-          'Other players’ records aren’t browsable.',
-        ],
-      },
-      prototip: {
-        once: 'Other winners’ records aren’t browsable yet; your own are signed and verifiable in the terminal and on your profile.',
-        sonra: 'Signed by the game server when each trade closes.',
-      },
-    },
-  },
-
   'trial.path': {
     kod: 'D7 (tek rehber sheet, en çok 3 adım, tek "sıradaki") · trial.rules.ts visiblePath · TRIAL_PATH × MODULE_BUILT × bayrak (M2 notu §4.4 GET /sk/path) · sk.config.ts DEMO.trial (30 dk · açılımlar 0/10/20 · replay 5 dk) · §2.9 EMBER (satır kalır) · §4.4 replay günde bir · D6 gerçek sunucu saati · AI rehberi YOK',
     alanlar: {
@@ -1180,112 +1546,6 @@ export const DUZELTMELER = {
     },
   },
 
-  'craft.mode': {
-    kod: 'SKDunya.pil (.terminal → FUN | RANKED, rayı değiştirir) · pil gold/H2O ücreti YOK (activeMission fee GOLD: 0) · KEYS ödülü ucu YOK',
-    alanlar: {
-      nasil: {
-        once: [
-          'Fun: 1 gold per 1x of leverage. Rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
-          'Ranked: 1 gold + 1 H2O per 1x. The reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
-          'Moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
-        ],
-        sonra: [
-          'Design, not in the game yet: Fun costs 1 gold per 1x of leverage; rewards are H2O, gold and cosmetic NFTs, never KEYS. Open, social, fun.',
-          'Design, not in the game yet: Ranked costs 1 gold + 1 H2O per 1x; the reward is KEYS, and Ranked’s cryptomarket is the only place KEYS come from.',
-          'Design, not in the game yet: moving into Ranked darkens the screen, simplifies the interface and cuts the social noise.',
-        ],
-      },
-      prototip: {
-        once: 'In-game balances; the virtual $ balance is shared by both modes.',
-        sonra: 'Today the FUN | RANKED pill switches the rail; batteries, rewards and Ranked’s quieter screen aren’t in the game yet. The virtual $ balance is shared by both.',
-      },
-    },
-  },
-
-  'agent.reading': {
-    kod: 'SK·AI modeli ve piyasa okuması YOK (landing.ai: yazılı satırlar)',
-    alanlar: {
-      nedir: {
-        once: 'What the last hour of a market looks like, in a few lines.',
-        sonra: 'Design, not in the game yet: what the last hour of a market looks like, in a few lines.',
-      },
-      prototip: {
-        once: 'Binance one-minute klines from data-api.binance.vision; if Binance doesn’t answer, the chart shows OFFLINE; nothing is invented.',
-        sonra: 'The SK·AI market reading isn’t in the game yet; this page describes the design.',
-      },
-    },
-  },
-
-  'agent.realtx': {
-    kod: 'SK·AI / Jupiter swap ucu YOK',
-    alanlar: {
-      nedir: {
-        once: 'A swap with real tokens from your own wallet, prepared by the AI and signed only by you.',
-        sonra: 'Design, not in the game yet: a swap with real tokens from your own wallet, prepared by the AI and signed only by you.',
-      },
-      prototip: {
-        once: 'No chain and no real tokens. KEYS and H2O prices are in-game (IN-GAME), SOL and JUP are live, and nothing is sent after the in-game signature.',
-        sonra: 'Real transactions aren’t in the game yet: nothing is prepared, signed or sent. This page describes the design.',
-      },
-    },
-  },
-
-  'agent.watch': {
-    kod: 'SK·AI izleme ucu YOK',
-    alanlar: {
-      nedir: {
-        once: 'Markets the AI keeps an eye on while you do something else.',
-        sonra: 'Design, not in the game yet: markets the AI keeps an eye on while you do something else.',
-      },
-      prototip: {
-        once: 'Live Binance prices, checked every second.',
-        sonra: 'Watched markets aren’t in the game yet; this page describes the design.',
-      },
-    },
-  },
-
-  'arena.duel': {
-    kod: 'arena.rules.ts saf kural; düello/eşleştirme ucu YOK',
-    alanlar: {
-      nedir: {
-        once: 'One on one for 1, 3 or 5 minutes.',
-        sonra: 'Design, not in the game yet: one on one for 1, 3 or 5 minutes.',
-      },
-      prototip: {
-        once: 'A bot opponent near your rating; its PnL follows the live market, its skill and its leverage. The presenter can settle a duel early on the current PnL.',
-        sonra: 'Duels aren’t in the game yet: no opponent is matched. This page describes the design.',
-      },
-    },
-  },
-
-  'lfa.focus': {
-    kod: 'sk-arena/lfa.rules.ts saf kural; SK odak seansı ucu YOK (CH LFA ayrı oyun: lfa.config.ts)',
-    alanlar: {
-      nedir: {
-        once: 'A timed session locked onto one coin.',
-        sonra: 'Design, not in the game yet: a timed session locked onto one coin.',
-      },
-      prototip: {
-        once: 'Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.',
-        sonra: 'Satoshi’s Keyboard focus sessions aren’t in the game yet; this page describes the design.',
-      },
-    },
-  },
-
-  'token.card': {
-    kod: 'token karnesi ucu YOK (M1-D kapsamı)',
-    alanlar: {
-      nedir: {
-        once: 'Facts about the token behind the market, next to every market.',
-        sonra: 'Design, not in the game yet: facts about the token behind the market, next to every market.',
-      },
-      prototip: {
-        once: 'In-game values for the selected terminal market, colored by in-game thresholds (top 10 holders under 30%, organic score 70 or more). The Arcade doesn’t show the card yet.',
-        sonra: 'The token report card isn’t in the game yet; this page describes the design.',
-      },
-    },
-  },
-
   'wallet.session': {
     kod: 'seans anahtarı YOK',
     alanlar: {
@@ -1312,190 +1572,11 @@ export const DUZELTMELER = {
     },
   },
 
-  'strike.offer': {
-    kod: 'strike.fiyat.ts (Binance tik, TAZE_MS, PRICE_OFFLINE) · strike.rules.ts (strikeAlani: yalnız gerçek hesaplar) · cuzdan.service.ts (Apple/Google bağlama; paket YOK)',
-    alanlar: {
-      nasil: {
-        once: [
-          'Pick LONG (price goes up) or SHORT (price goes down).',
-          'A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.',
-          'It closes after 15 seconds, or earlier if you close it.',
-          'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
-          'Connect a wallet to keep the gold and the trial keyboard.',
-        ],
-        sonra: [
-          'Pick LONG (price goes up) or SHORT (price goes down).',
-          'A trial Paragon +30 opens it at 5.0x with $1,000 of virtual money, so the position size is $5,000.',
-          'It closes after 15 seconds, or earlier if you close it.',
-          'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
-          'Connect your account with Apple or Google to keep the gold on every device.',
-        ],
-      },
-      prototip: {
-        once: 'Bitcoin price from Binance. The other players are in-game bots. Gold amounts are in-game values.',
-        sonra:
-          'Bitcoin price from Binance’s live trade stream; with no fresh price the keys wait. ' +
-          'Everyone on the board is a real player; none are invented. Gold amounts are in-game values.',
-      },
-    },
-  },
-
-  'strike.pnl': {
-    kod: 'strike.rules.ts (strikeIsaretle → markPosition: net, maliyet düşülmüş) · binance.service.ts (500 ms flush) · strike.service.ts (live:false ⇒ null)',
-    alanlar: {
-      nedir: {
-        once: 'Your profit or loss, recalculated on every Bitcoin trade.',
-        sonra: 'Your profit or loss after costs, recalculated by the game server from the live Bitcoin price.',
-      },
-      nasil: {
-        once: [
-          'PnL = position size × percent price change since entry; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.',
-          'Size here = $1,000 margin × 5.0x = $5,000, so a 0.1% move is $5.',
-          'The keyboard warms amber in profit and vents steam in loss.',
-          'Price ticks in your favor in a row build a combo, shown from ×3. Effects never change the rules.',
-        ],
-        sonra: [
-          'PnL = position size × percent price change since entry, minus costs; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.',
-          'Size here = $1,000 margin × 5.0x = $5,000, so a 0.1% move is $5.',
-          'The keyboard warms amber in profit and vents steam in loss.',
-          'Price ticks in your favor in a row build a combo, shown from ×3. Effects never change the rules.',
-        ],
-      },
-      prototip: {
-        once: 'Binance btcusdt@aggTrade stream, updated every frame.',
-        sonra:
-          'Binance BTC trade stream, sampled every 500 ms by the game server, which computes your PnL. ' +
-          'With no fresh price the card shows OFFLINE, not a number.',
-      },
-    },
-  },
-
-  'strike.costs': {
-    kod: 'strike.rules.ts (SK_UCRET_BPS = 10, STRIKE_PAZARI, waived: false, sonucDokumu) · perps.rules.ts (quote/closePosition)',
-    alanlar: {
-      baslik: { once: 'Costs on us', sonra: 'Real costs' },
-      nedir: {
-        once: 'First Strike costs are gifted, so the first 15 seconds are about the market.',
-        sonra: 'First Strike pays real costs, like every position: 0.1% of each fill, plus price impact, slippage and borrow.',
-      },
-      nasil: {
-        once: [
-          'A normal position pays an open fee, a price impact fee, slippage, an hourly borrow fee and a close fee.',
-          'The card shows what this strike would have cost.',
-          'Every later position pays its costs, shown before it opens.',
-        ],
-        sonra: [
-          'Every position, this one included, pays an open fee, a price impact fee, slippage, an hourly borrow fee and a close fee.',
-          'The open fee is 0.1% of the $5,000 fill, $5; the close fee is 0.1% again. The live card shows what you paid to open.',
-          'The result card breaks it down: what the market gave, the costs, the net, and the move BTC needed to break even.',
-        ],
-      },
-      prototip: {
-        once: 'In-game cost parameters shaped like Jupiter Perps. Gifting First Strike costs is a prototype choice.',
-        sonra: 'First Strike’s fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like Jupiter Perps.',
-      },
-      dengeler: {
-        once: ['A gifted strike looks slightly better than a real position would.'],
-        sonra: ['With real costs, a small move in your favor can still end as a loss: BTC has to pass the break-even move first.'],
-      },
-    },
-  },
-
-  'strike.result': {
-    kod: 'strike.rules.ts (strikeAlani, ALAN_PENCERE_MS = 24 sa) · strike.service.ts (alanOlc: SETTLED, userId ≠ sen, closedAt penceresi; canliOyuncuSayisi)',
-    alanlar: {
-      nasil: {
-        once: [
-          'Percentile: the share of players who struck this minute and did worse than you.',
-          'Everyone ranked here struck this minute with the same trial Paragon +30, and their costs were gifted too.',
-          'Rank moves from where 0% PnL sits to where your result sits.',
-        ],
-        sonra: [
-          'Percentile: the share of other players who struck in the last 24 hours and did worse than you, each counted by their best strike.',
-          'Everyone ranked here struck with the same trial Paragon +30 and $1,000, and paid costs by the same rule.',
-          'Rank moves from where 0% PnL sits to where your result sits.',
-        ],
-      },
-      prototip: {
-        once: '1,800 in-game strikers (60% of the 3,000 players live): the same Bitcoin move over a random slice of the minute plus noise, computed in a Web Worker.',
-        sonra:
-          'Computed on the game server from other real players’ settled strikes in the last 24 hours. ' +
-          'If nobody else struck, it says so; no players are invented.',
-      },
-    },
-  },
-
-  'strike.leaderboard': {
-    kod: 'strike.rules.ts (strikeAlani: oyuncu başına en iyi, pnlPct net) · strike.service.ts (alanOlc: kapanış anına kadar; canliOyuncuSayisi null ⇒ satır yok)',
-    alanlar: {
-      nedir: {
-        once: 'Everyone who struck this minute, ranked by percent PnL.',
-        sonra: 'Players who struck in the last 24 hours, ranked by net percent PnL.',
-      },
-      nasil: {
-        once: [
-          'Every leaderboard is live: who is where and what PnL they made, as it happens.',
-          'This First Strike board pays nothing. Daily boards pay by rank at the 00:00 UTC cutoff, landing in the winner’s wallet within seconds.',
-          'Fun leaderboards pay H2O, gold and cosmetic and prestige NFTs. KEYS come only from Ranked’s cryptomarket.',
-        ],
-        sonra: [
-          'Only real players, each by their best strike, measured up to the moment your strike closed. If no one else struck, the board says so.',
-          'This First Strike board pays nothing. Design, not in the game yet: daily boards paying by rank at the 00:00 UTC cutoff.',
-          'Design, not in the game yet: Fun leaderboards paying H2O, gold and cosmetic and prestige NFTs; KEYS only from Ranked’s cryptomarket.',
-        ],
-      },
-      prototip: {
-        once: 'Computed in a Web Worker from the in-game field.',
-        sonra:
-          'Computed on the game server from real players’ settled strikes. ' +
-          'The players-live count is players connected right now; it is hidden when it can’t be read.',
-      },
-    },
-  },
-
   // ── UYANIŞA BAĞLI SAYFALAR (orkestra denetimi 2 · 4, 2026-09-26) ─────────────
   // Kural (AI Automation S9 L238 · L244): oyuncuya yalnız BUGÜN gerçek olan yazılır;
   // kurulmamış tasarım cümlesi 'Design, not in the game yet:' ile işaretlenir, silinmez
   // (dizi boyu korunur). Verilmeyen başlangıç paketi, tarayıcı, kripto cüzdan markası,
   // passkey ve 30 dk deneme iddiaları düştü.
-
-  'landing.prototype': {
-    kod: 'SKUyanisSeridi (SKUyanisRoot.swift: LIVE/OFFLINE/CONNECTING üçlüsü, SKBeslemeTazeligi 15 s) · binance.service.ts (WS market:price_update) · strike.fiyat.ts (TAZE_MS)',
-    alanlar: {
-      baslik: {
-        once: 'Prototype',
-        sonra: 'Live data · Virtual $',
-      },
-      nedir: {
-        once: 'A clickable presentation prototype of Satoshi\'s Keyboard.',
-        sonra: 'Real market data, virtual money: what the strip at the top means.',
-      },
-      nasil: {
-        once: [
-          'No blockchain and no real money in this prototype.',
-          'Prices come from Binance\'s free public stream. Everything else is realistic in-game data.',
-          'Your progress is stored only in this browser. Reset clears it.',
-        ],
-        sonra: [
-          'No real money moves in this game. Balances, gold and positions are virtual.',
-          'The Bitcoin price is real: the game server reads Binance’s live trade stream and pushes it to your screen.',
-          'Your progress lives on your account on the game server, not on this device.',
-        ],
-      },
-      prototip: {
-        once: 'Nothing leaves your browser except public price requests to Binance.',
-        sonra: 'When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.',
-      },
-      dengeler: {
-        once: [
-          'Where the design leaves a number open, the prototype uses an in-game value and says so.',
-        ],
-        sonra: [
-          'Where the design leaves a number open, the game uses an in-game value and says so.',
-        ],
-      },
-    },
-  },
 
   'landing.keyboard': {
     kod: 'strike.rules.ts (STRIKE_KALDIRAC = leverageOf(paragon, 30)); M2: kit Standard +0 klavyesi gerçek eşya (klavye.service klavyeYarat, SK_KEYBOARD + SkKeyboard); seviye/kademe/forge ucu YOK (S2-b)',
@@ -1517,28 +1598,6 @@ export const DUZELTMELER = {
       prototip: {
         once: 'Keyboards are in-game items stored in your browser.',
         sonra: 'Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the forge aren’t on the game server yet.',
-      },
-    },
-  },
-
-  'landing.price': {
-    kod: 'binance.service.ts (aggTrade, 500 ms flush, WS market:price_update) · SKBeslemeTazeligi.bayatlikMs = 15 s · strike.fiyat.ts (TAZE_MS: taze fiyat yoksa tuşlar bekler)',
-    alanlar: {
-      nasil: {
-        once: [
-          'Source: Binance aggregated trade stream btcusdt@aggTrade.',
-          'In this prototype: stream.binance.com, then data-stream.binance.vision; quiet markets are topped up every 5 s from data-api.binance.vision.',
-          'No price within 8 s, or no stream or REST price for 15 s, switches to OFFLINE (nothing is invented). Once both streams fail, live data is retried every 10 s.',
-        ],
-        sonra: [
-          'Source: Binance aggregated trade stream btcusdt@aggTrade.',
-          'The game server holds the Binance connection and sends every fresh price to the app over its own websocket; no API key, nothing on your device talks to Binance.',
-          'No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back.',
-        ],
-      },
-      prototip: {
-        once: 'Your browser connects directly to Binance\'s public stream. No API key.',
-        sonra: 'Binance aggregated trades, read by the game server and sampled every 500 ms for your strike’s PnL.',
       },
     },
   },
@@ -1615,30 +1674,6 @@ export const DUZELTMELER = {
     },
   },
 
-  'bar.streak': {
-    kod: 'CH Daily Streak (signalProgress.currentStreak) · arcade.service.ts turuKilitle → recordActivity(EXECUTE); SK seri gold eğrisi/konsey ucu YOK',
-    alanlar: {
-      nasil: {
-        once: [
-          'Opening one position a day keeps it. Winning isn’t required.',
-          'Longer streaks earn more daily gold: 10 on day 1, +2 a day, up to 60 (in-game values). Days 7, 30 and 100 add a streak cosmetic and a badge.',
-          'The same streak decides the 21 council seats among Primal Ancient Legendary owners.',
-          'Days roll over at 00:00 UTC (in-game value).',
-        ],
-        sonra: [
-          'Opening one position a day keeps it. Winning isn’t required.',
-          'Design, not in the game yet: longer streaks earning more daily gold, 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 adding a streak cosmetic and a badge.',
-          'Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.',
-          'Days roll over at 00:00 UTC (in-game value).',
-        ],
-      },
-      prototip: {
-        once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
-        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
-      },
-    },
-  },
-
   'wallet.connect': {
     kod: 'cuzdan.service.ts (Firebase link → POST /sk/wallet/link · defer; h.34 paketi yalnız bağlanınca, bir kez; Not now/misafir VERMEZ) · SKCuzdanBaglayici (Apple · Google; kripto cüzdan/passkey YOK)',
     alanlar: {
@@ -1672,57 +1707,6 @@ export const DUZELTMELER = {
   },
 
   // ── M1-D S1-c (2026-09-27): terminal sunucuda KURULDU → metin koda uyar ──
-  'terminal.feed': {
-    kod: 'binance.service.ts (trade akışı, 500 ms flush, kopunca 5 s sonra yeniden bağlanır) · terminal.fiyat.ts + terminal.gozcu.ts (TAZE_MS 5 s: OFFLINE’da tetik yok, açılış/kapanış 409 PRICE_OFFLINE; geri gelince o anki tik) · not §4.5 (istemci 5 s tek sayı, CONNECTING ≤ 8 s; IN-GAME fiyat YOK)',
-    alanlar: {
-      baslik: { once: 'LIVE and IN-GAME prices', sonra: 'LIVE and OFFLINE prices' },
-      nasil: {
-        once: [
-          'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
-          'A quiet market is topped up from Binance’s REST price every 5 seconds.',
-          'OFFLINE: with no price within 8 seconds, or 15 seconds of silence, the badge shows OFFLINE. Nothing is invented; live data is retried every 10 seconds.',
-          'While IN-GAME shows, positions, triggers and Arcade rounds run on the in-game price.',
-        ],
-        sonra: [
-          'LIVE: each trade on Binance’s free public stream updates the price within milliseconds.',
-          'The game server holds the Binance connection and sends each fresh price to the app; nothing on your device talks to Binance.',
-          'CONNECTING waits up to 8 seconds for the first price. OFFLINE: the last price is more than 5 seconds old. Nothing is invented; the server reconnects every 5 seconds.',
-          'While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment’s price; the gap isn’t replayed.',
-        ],
-      },
-      prototip: {
-        once: 'stream.binance.com, then data-stream.binance.vision, then OFFLINE; after both streams fail it retries in 10 seconds. SpaceX, KEYS and H2O are always in-game prices: no Jupiter calls are made.',
-        sonra: 'Binance’s live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.',
-      },
-    },
-  },
-
-  'terminal.costs': {
-    kod: 'sk.config.ts (SK_UCRET_BPS = 10, MARKETS: impact · slippage · borrow) · perps.rules.ts closePosition (likidasyonda payout 0, costs.close görünür; KARAR 3 dipnotu, LKQGRXRH)',
-    alanlar: {
-      nasil: {
-        once: [
-          'Open fee 0.06% of size; close fee 0.06% of the position’s value at close (in-game).',
-          'Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.',
-          'Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).',
-          'Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).',
-          'What sinks new traders isn’t guessing direction; it’s the costs they never see.',
-        ],
-        sonra: [
-          'Open fee 0.1% of size; close fee 0.1% of the position’s value at close. On liquidation the close fee comes out of the lost collateral.',
-          'Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.',
-          'Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).',
-          'Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).',
-          'What sinks new traders isn’t guessing direction; it’s the costs they never see.',
-        ],
-      },
-      prototip: {
-        once: 'In-game parameters shaped like Jupiter Perps.',
-        sonra: 'The open and close fee is 0.1%, the game’s own fee. Price impact, slippage and borrow are in-game parameters shaped like Jupiter Perps.',
-      },
-    },
-  },
-
   // ── #26 PROTOTİP DİLİ (DENETIM-M1B #26, M1-E E-S içerik alt-ajanı, 2026-09-28) ─────────────
   // "IN THIS GAME" satırı (`prototip`) ve öteki çizilen alanlar tarayıcı, sunum paneli, üretilmiş
   // kalabalık/adres, dünya tohumu, "not built" anlatıyordu. 2.0 gerçeği: tarayıcı yok, sunum paneli
