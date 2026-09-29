@@ -1,5 +1,22 @@
 # DURUM — Server
 
+## 2026-09-29 · M4 · küçük dilim I5-b + I5-c (dal `sk-m4-ek`, worktree `../Server-m4-ek`, taban `origin/sk-m4-birlesim` @ `c02ecd09`; Opus 5.5 · High; `sk`ye ve `sk-m4-birlesim`e BİRLEŞMEDİ — orkestra)
+
+**(A) `3c51023c` · `POST /sk/lfk/focus/:id/end` — LSA erken bitiş (I5-b).** Prototip `FocusSession.tsx` "End session" → `store.ts` `finishFocus`: erken bitişin puana AYRI etkisi yok (aynı hesap; kapanış nedeni yalnız `manual` etiketi). Sunucu aynı yolu kullanır: `odakBitir(..., { erken: true })` — açık FOCUS pozisyonları terminalin tek kapanış yolundan canlı tikle, ücretli kapanır (KARAR 10); DONE; not/puan/gold/drop `focusResult`; bankrol MAIN'e (`SK_FOCUS_PAYOUT`, bir kez); `endsAt` = gerçek bitiş anı (prototip `run.at = now`; kurul penceresi ve son koşular bunu okur; `durationS` seçilen süre kalır); `sk:lfk ended` yalnız sahibine. İdempotent: DONE/VOID seans değişmeden döner. Başkasının seansı 404 `SESSION_NOT_FOUND`. Açık pozisyon + fiyat yok → 409 `MARKET_OFFLINE`, seans OPEN kalır. `@openapi` eklendi.
+- Test F7a/F7b (`tests/sk/sk-lfk.test.ts`, tek başına koşar: `-t F7`). **Mutasyon 7/7 öldü:** sahiplik · erken bayrağı · `endsAt` · ayrı puan · açıklar kapanmaz · OFFLINE yutulur · üç durum kapısı birden (tek kapıyı silmek eşdeğer mutant — üç katman: uç, `odakBitir` girişi, transaction kilidi).
+
+**(B) `84e102de` · `/sk/merge-fall/start` → `volSamples` (I5-c).** `volSamplesJson`a yazılan oyun öncesi 60 sn dizinin AYNISI döner (yeni hesap yok; saniyede bir, eskiden yeniye, `t` ms). `@openapi` güncellendi. iOS ısıtması ayrı iş (iOS'a dokunulmadı).
+- Test MF2b (`tests/sk/sk-merge-fall.test.ts`): gövde = kayıtlı dizi; pencere dışı tik yok; aynı saniyenin sonuncusu; finish aynı başı okur; tek taze tikte tek örnek. **Mutasyon 5/5 öldü:** boş · yeni pencere hesabı · kayıtla ayrışan dizi · ters sıra · saniye birimi.
+
+**Kanıt** (boş test DB `cryptohighway_sk_m4ek_test`, `migrate deploy` tüm zincir; Redis 6380 db 11)
+- `tests/sk`: **62/62 süit · 1111/1111**. İlk koşuda `sk-arcade` 2 kırmızı — 1 dk'lık tur `lockAt` sınırı test ortasında geçince ROUND_LOCKED (duvar saati; A14 zincirleme); arcade koduna dokunulmadı, tek başına 17/17 ×2, ikinci tam `tests/sk` koşusu yeşil. Aralıklı taban kusuru.
+- Tam süit (561 dosya): tek süreç 242. dosyadan sonra 4 GB heap OOM (`Abort trap: 6`, kayıtlı eski sorun) → dört parçada koşuldu: **561 süit: 548 geçti · 13 kırmızı · 6.455 test: 6.427 geçti · 28 kırmızı.** 13 kırmızı süitin hepsi taban `c02ecd09`'da ayrı worktree'de **aynı test adlarıyla** kırmızı (depo geneli nöbetler: Apple Root CA worktree'de yok · FK'sız tablo · bayrak tohumu · envanter/kulvar · köken · sahipsiz alan · kanca tavanı). Bu dilimin getirdiği kırmızı 0.
+- `tsc` 0 · `openapi-derleme` yeşil · ad taraması 0 · commit kimliği `sk-proto`.
+
+**Açık / devir**
+- iOS: LSA ekranına "End session" → `POST /sk/lfk/focus/:id/end` (409 MARKET_OFFLINE'da yeniden dene); Merge Fall hız ısıtması `volSamples` ile.
+- Yarış (taban sınıfı, bu dilimin dışı): terminal `matchId` kapısını transaction dışında okur (`sk-terminal/terminal.service.ts:291`, kilit yalnız `MemoryCore`). Erken bitişle aynı anda gelen emir DONE seansa pozisyon açabilir; ödeme maç nakdine gider, cüzdana para yazılmaz. Aynı pencere equity < 1 $ erken bitişinde de var (vade bitişinde yok: `endsAt` kapısı). Öneri: terminal açılışı seans satırını `FOR UPDATE` ile kilitleyip durumu yeniden okusun; `odakBitir` son transaction'ı aynı kilidi alsın.
+
 ## 2026-09-29 · M4 · S5-f SERVER ENTEGRASYON (dal `sk-m4-birlesim`, worktree `../Server-m4-birlesim`, taban `origin/sk-m4` @ `8a516a31`; Opus 5.5 · High; `sk`ye BİRLEŞMEDİ)
 Kaynak: `M4-MIMARI-NOTU.md` §8.1 I5-f/S5-f. `--no-ff` sırası: `origin/sk-lfk` b21cef68 → `origin/sk-merge-fall` 1f26f663 → `origin/sk-arena` 457b2e92 → `origin/sk-btc-fall` 0864d51e.
 
