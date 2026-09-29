@@ -31,6 +31,8 @@ export const acilisSchema = z.object({
     sl: seviye,
     trailPct: z.number().finite().nullable().optional(),
     clientKey: anahtar,
+    /** M4 · S5-c: maç pozisyonu (düello / royale / odak) — teminat cüzdandan değil maç bankrolundan. */
+    matchId: z.string().min(1).max(64).optional(),
   }),
 });
 

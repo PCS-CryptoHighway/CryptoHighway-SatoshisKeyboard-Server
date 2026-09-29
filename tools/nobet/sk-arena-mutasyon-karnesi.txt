@@ -1,0 +1,35 @@
+SK ARENA · MUTASYON KARNESİ (tools/nobet/sk_arena_mutasyon.py)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-arena.test.ts → YEŞİL  (Tests:       17 passed, 17 total)
+M1 · stake alınmaz
+    ✅ KIRMIZI  (Tests:       2 failed, 15 passed, 17 total)
+M2 · VOID iadesi atlanır
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+M3 · royale eşiği 1 koltuk
+    ✅ KIRMIZI  (Tests:       2 failed, 15 passed, 17 total)
+M4 · maç kapanışı MAIN'e sızar
+    ✅ KIRMIZI  (Tests:       3 failed, 14 passed, 17 total)
+M5 · elenme yönü ters
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+M6 · kopuş eşiği 600 s
+    ✅ KIRMIZI  (Tests:       2 failed, 15 passed, 17 total)
+M7 · pes etme sonucu belirlemez
+    ✅ KIRMIZI  (Tests:       4 failed, 13 passed, 17 total)
+M8 · pes edene puan
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+M9 · terminal listesi maç satırını gösterir
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+M10 · pencere genişlemez
+    ✅ KIRMIZI  (Tests:       4 failed, 13 passed, 17 total)
+M11 · ELO korunumu bozulur
+    ✅ KIRMIZI  (Tests:       6 failed, 11 passed, 17 total)
+M12 · modül bayrağı sökülür
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+M13 · teminat nakdi aşabilir
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+M14 · royale ödül gold'u 0
+    ✅ KIRMIZI  (Tests:       1 failed, 16 passed, 17 total)
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✅ YEŞİL  (Tests:       17 passed, 17 total)
+
+SONUÇ: 15/15 mutasyon beklendiği gibi (✅ TEMİZ)

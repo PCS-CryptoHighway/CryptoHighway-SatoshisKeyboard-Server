@@ -49,6 +49,8 @@ import {
   type TerminalKapanisSebebi,
 } from './terminal.adapter';
 import { kaydiImzalaVarsa } from './terminal.imza';
+import { macBaglami, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
+import { EN_AZ_TEMINAT_P1X } from '../sk-arena/mac.rules'; // M4 · S5-c
 import { akisOlayi } from '../sk-akis/akis.service'; // M3-S4-D
 import { AKIS_ESIK_USD, AKIS_PENCERE_MS } from '../sk-akis/akis.rules'; // M3-S4-D
 import type { TerminalFiyatKaynagi } from './terminal.fiyat';
@@ -283,6 +285,11 @@ export async function pozisyonAc(
 
   modKapisi(b.mode);
   const market = MARKET_BY_ID[b.marketId as MarketId];
+  // M4 · S5-c: maç bağlamı — piyasa maçın piyasasıdır; teminat cüzdandan değil maç bankrolundan.
+  const mac: MacBaglami | null = b.matchId ? await macBaglami(uid, b.matchId, now) : null;
+  if (mac && mac.market !== market.id) {
+    throw new HttpError(409, `This match is played on ${mac.market}`, { marketId: mac.market }, 'MATCH_MARKET');
+  }
   const f = await kaynak.olc(market.id, now.getTime());
   if (!f) throw fiyatYok(market.id);
 
@@ -317,6 +324,30 @@ export async function pozisyonAc(
     await prisma.$transaction(async (tx) => {
       // Para yolunun kilidi: aynı oyuncunun açılışları burada sıraya girer.
       await tx.$queryRaw`SELECT 1 FROM "MemoryCore" WHERE "userId" = ${uid} FOR UPDATE`;
+      if (mac) {
+        // M4 · S5-c — MAÇ DALI (not §3.1): maç başına tek açık; teminat maç
+        // nakdinden (bankrol − Σ teminat + Σ ödeme); cüzdana ve bataryaya
+        // DOKUNULMAZ (maç girişinde alındı). Kalan nakit < 1 $ ise açılamaz.
+        const macAcik = await tx.activeMission.findFirst({ where: { userId: uid, matchId: mac.matchId, status: 'OPEN' }, select: { id: true } });
+        if (macAcik) throw new HttpError(409, 'You already have an open position in this match', { positionId: macAcik.id }, 'POSITION_OPEN');
+        const nakit = await macNakdi(tx, uid, mac.matchId, mac.bankrollP1x);
+        if (nakit < EN_AZ_TEMINAT_P1X || usdToP1x(margin) > nakit) {
+          throw new HttpError(402, 'Not enough match bankroll for this margin', { availableUsd: Math.max(0, nakit) / 100 }, 'NO_FUNDS');
+        }
+        const alanlar = pozisyondanSatir(pos, market, b.clientKey);
+        await tx.activeMission.create({
+          data: {
+            id,
+            userId: uid,
+            source: 'SK_TERMINAL',
+            ...alanlar,
+            feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue,
+            matchContext: mac.context,
+            matchId: mac.matchId,
+          },
+        });
+        return;
+      }
       const acik = await tx.activeMission.findFirst({
         where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', keyboardRef: VARSAYILAN_KLAVYE },
         select: { id: true },
@@ -378,7 +409,8 @@ export async function pozisyonAc(
 export async function pozisyonlar(uid: string, now: Date = new Date()) {
   await hesapVarMi(uid);
   const satirlar = await prisma.activeMission.findMany({
-    where: { userId: uid, status: 'OPEN' },
+    // M4 · S5-c: maç pozisyonları (matchId) terminal listesinde YOK (not §3.1) — maç ekranı gösterir.
+    where: { userId: uid, status: 'OPEN', matchId: null },
     orderBy: { openedAt: 'desc' },
   });
   return { open: satirlar.map((r) => pozisyonDto(r, now.getTime())) };
@@ -494,6 +526,15 @@ function kapanisTransaction(
     });
     if (w.count === 0) return null;
 
+    // M4 · S5-c — MAÇ DALI: ödeme cüzdana DEĞİL maç nakdine yazılır (satırın
+    // `payoutP1x`i nakdin kaynağıdır); bankrol maç bitince MAIN'e döner.
+    if (r.matchId) {
+      const kapanmisMac = await tx.activeMission.findUniqueOrThrow({ where: { id } });
+      const imzaMac = kaydiImzalaVarsa(imzaliKayit(satirdanKapanis(kapanmisMac as unknown as KapanmisSatir).d));
+      if (!imzaMac) return kapanmisMac;
+      return tx.activeMission.update({ where: { id }, data: imzaMac });
+    }
+
     await applyMutationTx(tx, {
       userId: r.userId,
       kind: 'SK_POSITION_CLOSE',
@@ -576,14 +617,14 @@ export async function sk1SatirlariniKapat(
 export async function islemler(uid: string, cursor: string | undefined, limit = 20, now: Date = new Date()) {
   await hesapVarMi(uid);
   const satirlar = await prisma.activeMission.findMany({
-    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED' },
+    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED', matchId: null }, // M4 · S5-c: maç işlemleri terminal defterinde değil
     orderBy: [{ closedAt: 'desc' }, { id: 'desc' }],
     take: limit + 1,
     ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
   });
   const sayfa = satirlar.slice(0, limit);
   const ay = await prisma.activeMission.aggregate({
-    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED', closedAt: { gte: new Date(ayBasi(now.getTime())) } },
+    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED', matchId: null, closedAt: { gte: new Date(ayBasi(now.getTime())) } },
     _sum: {
       costOpenP1x: true,
       costImpactP1x: true,
@@ -664,7 +705,7 @@ export const TAHTA_SATIR = 20;
 export async function tahta(uid: string, now: Date = new Date()) {
   await hesapVarMi(uid);
   const satirlar = await prisma.activeMission.findMany({
-    where: { rulesVersion: 'SK_1', skMode: 'FUN', status: 'CLOSED', closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } },
+    where: { rulesVersion: 'SK_1', skMode: 'FUN', status: 'CLOSED', matchId: null, closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } }, // M4 · S5-c: maçlar arena tahtasında
     select: { userId: true, symbol: true, baseEnergy: true, payoutP1x: true, closedAt: true },
   });
   const ozet = oyuncuOzeti(satirlar);
@@ -683,7 +724,7 @@ export async function tahta(uid: string, now: Date = new Date()) {
 export async function kulvar(uid: string, now: Date = new Date()) {
   await hesapVarMi(uid);
   const satirlar = await prisma.activeMission.findMany({
-    where: { userId: uid, rulesVersion: 'SK_1', skMode: 'RANKED', status: 'CLOSED', closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } },
+    where: { userId: uid, rulesVersion: 'SK_1', skMode: 'RANKED', status: 'CLOSED', matchId: null, closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } }, // M4 · S5-c
     select: { userId: true, symbol: true, baseEnergy: true, payoutP1x: true, closedAt: true },
   });
   const cutoffAt = new Date(sonrakiKesim(now.getTime())).toISOString();

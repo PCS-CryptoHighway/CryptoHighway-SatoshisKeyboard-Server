@@ -1,0 +1,150 @@
+/**
+ * Maçların ortak para ve defter yolu (M4 · S5-c, 2026-09-29; not §3.1 · §3.5 · §9 D7)
+ *
+ *  · STAKE / PAYOUT / REFUND üç mutasyon, anahtarlar `economy.service` tür
+ *    yorumundaki gibi: `sk-arena-stake:<matchId>:<uid>` ·
+ *    `sk-arena-payout:<matchId>:<uid>` · `sk-arena-refund:<matchId>:<uid>`.
+ *    Aynı anahtar ikinci kez ödemez (`applyMutationTx` sahiplenmesi).
+ *  · Batarya (gold) stake ile AYNI transaction'da; yetersizse 409
+ *    `NO_BATTERY`, para yetmezse 402 `NO_FUNDS` — terminalle aynı kodlar.
+ *  · Equity maç satırlarından + canlı fiyattan; fiyat yoksa açık pozisyonlu
+ *    oyuncunun equity'si `null` (uydurulmaz).
+ *  · Zorla kapanış terminalin TEK kapanış yolundan (`pozisyonuKapat`):
+ *    formül, imza ve `activeMissions:change` yayını aynıdır.
+ */
+import { Prisma, type ActiveMission } from '@prisma/client';
+
+import prisma from '../../core/config/db';
+import { HttpError } from '../../core/types/error';
+import { applyMutationTx } from '../memoryCore/economy.service';
+import { consumeUserItemByCode } from '../user/item/user.item.service';
+import type { MarketId } from '../sk-cekirdek/sk.config';
+import { sayi } from '../sk-terminal/p1x';
+import { satirdanPozisyon } from '../sk-terminal/terminal.adapter';
+import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
+import { pozisyonuKapat } from '../sk-terminal/terminal.service';
+import type { Position } from '../sk-piyasa/perps.rules';
+import { MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, equityP1x, nakitP1x } from './mac.rules';
+
+type Tx = Prisma.TransactionClient;
+
+export const piyasaKapali = (m: string) =>
+  new HttpError(409, `Live ${m} price is not available`, { marketId: m }, 'MARKET_OFFLINE');
+
+export async function hesapVarMi(uid: string): Promise<void> {
+  const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });
+  if (!u) throw new HttpError(409, 'Create the account before playing', undefined, 'ACCOUNT_REQUIRED');
+}
+
+/** Batarya + bankrol, tek transaction (çağıran `tx` açar). */
+export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: string): Promise<void> {
+  try {
+    await consumeUserItemByCode(tx, uid, 'GOLD', MAC_BATARYASI_GOLD);
+  } catch (e) {
+    if (e instanceof HttpError && (e.code === 'INSUFFICIENT_GOLD' || e.statusCode === 404)) {
+      throw new HttpError(409, `Not enough gold to load the battery (${MAC_BATARYASI_GOLD})`, { gold: MAC_BATARYASI_GOLD }, 'NO_BATTERY');
+    }
+    throw e;
+  }
+  try {
+    await applyMutationTx(tx, {
+      userId: uid,
+      kind: 'SK_ARENA_STAKE',
+      source: 'GAMEPLAY',
+      deltaP1x: -MAC_BANKROLU_P1X,
+      idempotencyKey: `sk-arena-stake:${matchId}:${uid}`,
+      refId: matchId,
+      pool: 'MAIN',
+      description: `SK arena stake ${aciklama} $${MAC_BANKROLU_P1X / 100} (battery ${MAC_BATARYASI_GOLD} gold)`,
+    });
+  } catch (e) {
+    if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
+      throw new HttpError(402, 'Not enough virtual dollars for the match bankroll', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
+    }
+    throw e;
+  }
+}
+
+/** İptal / VOID: bankrol ve batarya geri (iki tarafa aynı). */
+export async function iadeEt(tx: Tx, uid: string, matchId: string, sebep: string): Promise<void> {
+  await applyMutationTx(tx, {
+    userId: uid,
+    kind: 'SK_ARENA_REFUND',
+    source: 'GAMEPLAY',
+    deltaP1x: MAC_BANKROLU_P1X,
+    deltaGold: MAC_BATARYASI_GOLD,
+    idempotencyKey: `sk-arena-refund:${matchId}:${uid}`,
+    refId: matchId,
+    pool: 'MAIN',
+    description: `SK arena refund ${sebep}`,
+  });
+}
+
+/** Sonuç: kalan nakit MAIN'e + ödül gold'u (kozmetik M2 gelince basılır). */
+export async function odemeYap(tx: Tx, uid: string, matchId: string, nakit: number, gold: number, aciklama: string): Promise<void> {
+  const p1x = Math.max(0, Math.round(nakit));
+  await applyMutationTx(tx, {
+    userId: uid,
+    kind: 'SK_ARENA_PAYOUT',
+    source: 'GAMEPLAY',
+    deltaP1x: p1x,
+    deltaGold: Math.max(0, gold),
+    idempotencyKey: `sk-arena-payout:${matchId}:${uid}`,
+    refId: matchId,
+    pool: 'MAIN',
+    description: `SK arena payout ${aciklama} $${p1x / 100} + ${gold} gold`,
+  });
+}
+
+// ── Defter okumaları ─────────────────────────────────────────────────────────
+export type OyuncuDurumu = { nakitP1x: number; equityP1x: number | null; aciklar: Position[]; acikSatir: ActiveMission | null };
+
+export async function macSatirlari(matchId: string): Promise<Map<string, ActiveMission[]>> {
+  const rows = await prisma.activeMission.findMany({ where: { matchId }, orderBy: { openedAt: 'asc' } });
+  const m = new Map<string, ActiveMission[]>();
+  for (const r of rows) m.set(r.userId, [...(m.get(r.userId) ?? []), r]);
+  return m;
+}
+
+export function oyuncuDurumu(satirlar: readonly ActiveMission[], bankrollP1x: number, price: number | null, now: number): OyuncuDurumu {
+  const nakit = nakitP1x(bankrollP1x, satirlar);
+  const acikSatirlar = satirlar.filter((r) => r.status === 'OPEN');
+  const aciklar = acikSatirlar.map((r) => satirdanPozisyon(r));
+  return { nakitP1x: nakit, equityP1x: equityP1x(nakit, aciklar, price, now), aciklar, acikSatir: acikSatirlar[0] ?? null };
+}
+
+/** Maçın açık pozisyonlarını tik fiyatından zorla kapatır (terminalin tek yolu; yarışı kaybetmek sağlıklıdır). */
+export async function acikPozisyonlariKapat(matchId: string, price: number, now: Date, userIds?: readonly string[]): Promise<number> {
+  const aciklar = await prisma.activeMission.findMany({
+    where: { matchId, status: 'OPEN', ...(userIds ? { userId: { in: [...userIds] } } : {}) },
+    select: { id: true },
+  });
+  let kapanan = 0;
+  for (const r of aciklar) if (await pozisyonuKapat(r.id, price, now, 'manual')) kapanan += 1;
+  return kapanan;
+}
+
+export async function canliFiyat(kaynak: TerminalFiyatKaynagi, market: string, now: number): Promise<number | null> {
+  const f = await kaynak.olc(market as MarketId, now);
+  return f?.price ?? null;
+}
+
+/** Oyuncu başka bir maçta / kuyrukta mı (bir oyuncu bir maç). */
+export async function mesgulMu(uid: string): Promise<{ queue: boolean; duelId: string | null; royaleId: string | null }> {
+  const [q, duel, koltuk] = await Promise.all([
+    prisma.skArenaQueue.findUnique({ where: { userId: uid }, select: { userId: true } }),
+    prisma.skDuel.findFirst({ where: { status: 'LIVE', OR: [{ aUserId: uid }, { bUserId: uid }] }, select: { id: true } }),
+    prisma.skRoyaleSeat.findFirst({
+      where: { userId: uid, outAt: null, royale: { status: { in: ['LOBBY', 'LIVE'] } } },
+      select: { royaleId: true },
+    }),
+  ]);
+  return { queue: Boolean(q), duelId: duel?.id ?? null, royaleId: koltuk?.royaleId ?? null };
+}
+
+export function mesgulHatasi(m: { queue: boolean; duelId: string | null; royaleId: string | null }): HttpError {
+  return new HttpError(409, 'You are already in the arena', { queue: m.queue, duelId: m.duelId, royaleId: m.royaleId }, 'ARENA_BUSY');
+}
+
+export const p1xUsd = (p: number | null | undefined): number | null => (p == null ? null : Math.round(p) / 100);
+export const dec = (x: Prisma.Decimal | null | undefined): number | null => sayi(x);

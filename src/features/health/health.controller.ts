@@ -7,6 +7,7 @@ import {
   checkMailTransport,
   checkRedis,
   checkSeasonChain,
+  checkSkArenaWorker,
 } from './health.servise';
 import { getStorefrontAudit } from '../purchase/storefront-guard';
 import { checkAppleReadiness } from './health.servise';
@@ -136,7 +137,7 @@ async function cronMetrigiOku(esikMs: number): Promise<CronMetrik> {
 }
 
 export async function health(_req: Request, res: Response) {
-  const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season] =
+  const [db, firebase, redis, activeMissionWorker, liquidationWatcher, mail, season, skArenaWorker] =
     await Promise.all([
       checkDb(),
       checkFirebaseAdmin(),
@@ -145,6 +146,7 @@ export async function health(_req: Request, res: Response) {
       checkLiquidationWatcher(),
       checkMailTransport(),
       checkSeasonChain(),
+      checkSkArenaWorker(), // M4 · S5-c
     ]);
 
   // Apple hazırlığı SENKRON (yalnız dosya/env okur) — Promise.all'a girmez.
@@ -241,6 +243,7 @@ export async function health(_req: Request, res: Response) {
     workers: {
       activeMission: activeMissionWorker.status,
       liquidationWatcher: liquidationWatcher.status,
+      skArena: skArenaWorker.status, // M4 · S5-c: raporlanır, üst `status`u boyamaz
     },
     storefront: !storefrontRan
       ? { status: 'unknown', why: 'denetim henüz koşmadı ya da düştü' }
