@@ -67,6 +67,7 @@ export const KOSUL = {
   season1: 'Season 1 has not started.',
   noChampions: 'Season in progress · no champions yet.',
   noLaneSource: 'The ranked lanes were not running this season, so no champion was written.',
+  partialLanes: 'The ranked lanes ran for part of this season, so no champion was written.',
 } as const;
 
 const ret = (status: number, code: string, message: string, details?: Record<string, unknown>) =>
@@ -672,8 +673,9 @@ export async function oySonuclari(uid: string, now: Date = new Date(), k: Efsane
 /**
  * Cron `sk.season.roll` (her gün 00:15 UTC) + okumada tembel. İlk sezon
  * modülün ilk koştuğu günün UTC başında doğar. Vadesi gelen sezon kapanır:
- * şampiyonlar kulvar kaynağından yazılır; kaynak yoksa şampiyonsuz kapanır
- * ve nedeni `championsNote`a yazılır. Kaçan sezonlar sırayla kapanır.
+ * şampiyonlar kulvar kaynağından yazılır; kaynak yoksa ya da kulvarlar
+ * sezonun yalnız bir kısmında koştuysa (DERSLER KARAR 28 d) şampiyonsuz
+ * kapanır ve nedeni `championsNote`a yazılır. Kaçan sezonlar sırayla kapanır.
  */
 export async function sezonDevri(now: Date = new Date(), k: EfsaneKaynaklari = URETIM_KAYNAKLARI): Promise<{ acilan: number; kapanan: number }> {
   let acilan = 0;
@@ -689,7 +691,8 @@ export async function sezonDevri(now: Date = new Date(), k: EfsaneKaynaklari = U
       acilan++;
     }
     while (canli.to <= now) {
-      const sonuclar = k.sampiyon ? await k.sampiyon.sezon(tx, canli.from, canli.to) : null;
+      const tam = k.sampiyon ? await k.sampiyon.tamKostu(tx, canli.from, canli.to) : false;
+      const sonuclar = k.sampiyon && tam ? await k.sampiyon.sezon(tx, canli.from, canli.to) : null;
       if (sonuclar && sonuclar.length > 0) {
         await tx.skChampion.createMany({
           data: sonuclar.map((s) => ({ seasonId: canli!.id, lane: s.lane, rank: s.rank, userId: s.userId, score: s.score })),
@@ -698,7 +701,11 @@ export async function sezonDevri(now: Date = new Date(), k: EfsaneKaynaklari = U
       }
       await tx.skSeason.update({
         where: { id: canli.id },
-        data: { status: SkSezonDurumu.CLOSED, closedAt: now, championsNote: sonuclar == null ? KOSUL.noLaneSource : null },
+        data: {
+          status: SkSezonDurumu.CLOSED,
+          closedAt: now,
+          championsNote: !k.sampiyon ? KOSUL.noLaneSource : !tam ? KOSUL.partialLanes : null,
+        },
       });
       kapanan++;
       const w = seasonWindow(canli.to.getTime());

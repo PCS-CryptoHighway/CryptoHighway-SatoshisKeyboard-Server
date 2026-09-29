@@ -50,7 +50,7 @@ import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
 import { globalLevel, type ForgeStep, type Forgeable } from '../sk-klavye/forge.rules';
-import { ENUM_TIER, TIER_ENUM, klavyeDTO, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
+import { ENUM_TIER, TIER_ENUM, kayipBekciNolari, klavyeDTO, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import type { Tier } from '../sk-klavye/keyboard.rules';
 import {
   acikTohumlar,
@@ -190,7 +190,10 @@ async function enIyiMaster(db: TxOnly, uid: string): Promise<Forgeable | null> {
   return en;
 }
 
-const trialMi = (k: Pick<SkKeyboard, 'trialEndsAt' | 'status'>) => k.trialEndsAt != null || k.status === 'EMBER';
+// KARAR 28 (b): `EMBER` iki şeyi taşır; ayrım yalnız burada ve `klavyeDTO`da, adıyla.
+const kayipMi = (k: Pick<SkKeyboard, 'legend' | 'status'>) => k.legend && k.status === 'EMBER';
+const trialMi = (k: Pick<SkKeyboard, 'trialEndsAt' | 'status' | 'legend'>) =>
+  k.trialEndsAt != null || (k.status === 'EMBER' && !k.legend);
 const nesne = (k: Pick<SkKeyboard, 'tier' | 'plus'>): Forgeable => ({ tier: ENUM_TIER[k.tier], plus: k.plus });
 
 async function esyaBul(db: TxOnly, uid: string, keyboardId: string): Promise<SkKeyboard> {
@@ -209,6 +212,7 @@ async function onizlemeHesapla(db: TxOnly, uid: string, k: SkKeyboard, boost: bo
   return onizle({
     kind: k.kind === 'MASTER' ? 'master' : 'keyboard',
     item: nesne(k),
+    lost: kayipMi(k),
     trial: trialMi(k),
     master,
     scrolls,
@@ -266,14 +270,16 @@ function defterDTO(l: DefterSatiri): DefterDTO {
 /** `GET /sk/forge/items` */
 export async function esyalar(uid: string): Promise<ForgeItemsDTO> {
   await bagliHesap(uid);
-  const [satirlar, scrolls, tohum] = await Promise.all([
+  const [satirlar, scrolls, tohum, bekciNolari] = await Promise.all([
     prisma.skKeyboard.findMany({ where: { userId: uid }, orderBy: [{ equipped: 'desc' }, { serial: 'asc' }] }),
     kitOku(prisma, uid),
     tohumDurumu(uid),
+    kayipBekciNolari(prisma, uid),
   ]);
+  const dto = (k: SkKeyboard) => klavyeDTO(k, { kayipBekciNolari: bekciNolari });
   return {
-    keyboards: satirlar.filter((k) => k.kind === 'KEYBOARD').map(klavyeDTO),
-    masters: satirlar.filter((k) => k.kind === 'MASTER').map(klavyeDTO),
+    keyboards: satirlar.filter((k) => k.kind === 'KEYBOARD').map(dto),
+    masters: satirlar.filter((k) => k.kind === 'MASTER').map(dto),
     scrolls,
     seed: tohum.seed,
     clientSeed: tohum.clientSeed,

@@ -118,7 +118,7 @@ describe('forge ladder', () => {
     }
     expect(karsilastirilan).toBeGreaterThan(500)
     // T18: oyuncuya giden hiçbir engel satırı mekaniğe "Forge" demez (Reforge serbest).
-    const kodlar: EngelKodu[] = ['TRIAL', 'MAX', 'KEYS_REQUIRED', 'MASTER_MISSING', 'MASTER_LEVEL', 'MASTER_TIER', 'MATERIAL_REQUIRED', 'NO_COPY_SCROLL', 'NO_BOOST_SCROLL', 'NO_GOLD', 'NO_FUNDS']
+    const kodlar: EngelKodu[] = ['LEGEND_LOST', 'TRIAL', 'MAX', 'KEYS_REQUIRED', 'MASTER_MISSING', 'MASTER_LEVEL', 'MASTER_TIER', 'MATERIAL_REQUIRED', 'NO_COPY_SCROLL', 'NO_BOOST_SCROLL', 'NO_GOLD', 'NO_FUNDS']
     for (const kod of kodlar) {
       const m = engelMetni({ kod, seviye: 3, kademe: 'paragon', gold: 10, usd: 100 })
       for (const s of [m.en, m.tr]) {
@@ -127,6 +127,19 @@ describe('forge ladder', () => {
       }
       expect(m.tr).not.toBe(m.en)
     }
+  })
+
+  it('says a lost Satoshi\'s Keyboard in its own words, never as a trial (KARAR 28 b)', () => {
+    const kayip = engelMetni({ kod: 'LEGEND_LOST' })
+    const deneme = engelMetni({ kod: 'TRIAL' })
+    expect(kayip.en).not.toBe(deneme.en)
+    expect(kayip.tr).not.toBe(deneme.tr)
+    for (const s of [kayip.en, kayip.tr]) {
+      expect(s).toContain("Satoshi's Keyboard")
+      expect(s).not.toMatch(/trial|deneme|Primal Ancient Legendary/i)
+    }
+    expect(kayip.en).toMatch(/\blost\b/)
+    expect(kayip.tr).toMatch(/kaybedil/)
   })
 
   it('sums the KEYS curve in closed form: keysForFullCurve equals the step-by-step sum', () => {
@@ -148,6 +161,7 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
   const temel: OnizlemeGirdisi = {
     kind: 'keyboard',
     item: { tier: 'standard', plus: 0 },
+    lost: false,
     trial: false,
     master: { tier: 'standard', plus: 1 },
     scrolls: { copy: 3, boost: 1 },
@@ -165,8 +179,12 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
     expect(onizle({ ...temel, boost: true }).chanceBps).toBe(10_000)
   })
 
-  it('reports the first blocker in order: TRIAL › MAX › KEYS › Master › material › scrolls › gold › $', () => {
+  it('reports the first blocker in order: LEGEND_LOST › TRIAL › MAX › KEYS › Master › material › scrolls › gold › $', () => {
     const kod = (g: Partial<OnizlemeGirdisi>) => onizle({ ...temel, ...g }).engel?.kod ?? null
+    // KARAR 28 (b): kaybedilmiş Satoshi's Keyboard deneme DEĞİL — kendi kodu, her engelden önce.
+    expect(kod({ lost: true, item: { tier: 'pal', plus: 0 } })).toBe('LEGEND_LOST')
+    expect(kod({ lost: true, trial: true, master: null })).toBe('LEGEND_LOST')
+    expect(kod({ lost: false, trial: true, item: { tier: 'pal', plus: 0 } })).toBe('TRIAL')
     expect(kod({ trial: true, master: null })).toBe('TRIAL')
     expect(kod({ item: { tier: 'pal', plus: 0 } })).toBe('MAX')
     // Standard +10 → Paragon dönüşümü KEYS ister; Master yokken bile önce KEYS (h.42).
