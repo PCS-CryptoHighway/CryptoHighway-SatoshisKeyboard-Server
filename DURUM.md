@@ -1,5 +1,31 @@
 # DURUM — Server
 
+## 2026-09-29 · Memory Core sıralaması: havuzsuz çekirdek imleçte düşmüyor (dal `sk-lb-imlec`, worktree `../Server-lb`, taban yerel `sk-tz-tarama` @ `7c47e0cd` — `origin/sk-tz-tarama` henüz yok, push kapıda; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
+- **Kusur** (TZ süpürmesinin "ayrı kusur" satırı, aşağıda): `getUsdMemoryCoreLeaderboard` `COALESCE(pb.total_p1x_balance, 0)` ile sıralıyor, imleç ise COALESCE'siz karşılaştırıyordu → `MemoryCorePoolBalance` satırı olmayan çekirdek 2. sayfadan itibaren gelmiyordu.
+- **Düzeltme:** tek `scoreExpr` (`COALESCE(pb.total_p1x_balance, 0)::numeric`) SELECT · ORDER BY · imleç koşulunda birebir aynı. TZ düzeltmesi (`AT TIME ZONE 'UTC'`) korunur.
+- **Kanıt:** YENİ `tests/leaderboard/memory-core-imlec-havuzsuz.test.ts` — 8 çekirdek (2 pozitif havuz, 2 havuz=0, 4 havuzsuz; 0 puanlıların `createdAt`i iç içe), `limit: 2` ile ≥ 3 sayfa, her çekirdek bir kez ve beklenen sırada. Düzeltmesiz **kırmızı** (2 sayfa, 8'den 4 çekirdek) → düzeltmeyle **yeşil**. `tests/leaderboard` + `tests/core/saat-dilimi-ham-sql.test.ts`: 11 süit / 131 test yeşil. Kendi DB'si `cryptohighway_sk_lb_test`. `tsc` src 0 · tests 0. `node_modules` = `Server-tz` APFS klonu + `prisma generate`.
+- **Push:** `sk-tz-tarama` ile aynı kapıyı (`inis_maliyeti_kapisi.py`) bekler; `sk-tz-tarama` önce, bu dal üstüne.
+
+## 2026-09-29 · Ham SQL saat dilimi taraması (dal `sk-tz-tarama`, worktree `../Server-tz`, taban `origin/sk` @ `50ed00f1`; Opus 5.5 · Medium; `sk`ye BİRLEŞMEDİ)
+Tetik: M3 S4-D (`sk-m3-akis`) dilimsiz `timestamp(3)` sütunu JS `Date` ile ham SQL'de karşılaştırılınca OTURUM dilimiyle (Europe/Istanbul) 3 sa kaydığını buldu. Aynı sınıf bütün repoda tarandı (`$queryRaw`/`$executeRaw`/`Prisma.sql`/`*Unsafe` + `NOW()`/`date_trunc`/`::date`/`CURRENT_*`/`AT TIME ZONE`/`EXTRACT`/tarih karşılaştırması; `src` · `scripts` · `tools` · migrations).
+| Yer | Ne | Sınıf |
+|---|---|---|
+| `src/features/user/user-record.service.ts:134,141` | `NOW()` → dilimsiz `createdAt`/`updatedAt` (INSERT + ON CONFLICT) | **A → düzeltildi** |
+| `src/features/clash/clash.service.ts:415,436,484,491` | `NOW()` → `ClashRank.updatedAt` (4 yer) | **A → düzeltildi** |
+| `src/features/memoryCore/memoryCore.service.ts:1032-1033` | sıralama imleci `w."createdAt" <,= ${Date}` | **A → düzeltildi** |
+| `scripts/report-founder-funnel.ts` (→ `.core.ts:24`) | rapor penceresi `"createdAt" >= ${Date}` | **A → düzeltildi** |
+| `src/features/tme/tme.service.ts` `ts()` + 12 kullanım | ISO `::timestamp` (dilimden bağımsız) | B |
+| `tme.service.ts:925` | `EXTRACT(DOW FROM "dayKeyUtc")` dilimsiz sütun | B |
+| `tme.service.ts:767` | `ts(now)::timestamptz - "lastMovementAt"` — iki taraf aynı dilimle çevrilir | C (yalnız yaz saati geçişinde 1 sa; İstanbul'da yaz saati yok) |
+| Prisma `@default(now())` | motor üretir — **ölçüldü** İstanbul oturumunda sapma 0 dk | B |
+| migrations `DEFAULT CURRENT_TIMESTAMP` | ham INSERT sütunu atlarsa +180 dk (**ölçüldü**); bugün iki ham INSERT de sütunu açık yazıyor | C (tuzak) |
+| `store.item.service` ORDER BY `createdAt` · `scripts/test-gate.sh` `pg_stat_activity` | sıralama / timestamptz | B |
+| `FOR UPDATE` / advisory lock / `SELECT 1` ham sorguları (≈20) | zaman yok | — |
+- Düzeltme: yazmada `(NOW() AT TIME ZONE 'UTC')`; karşılaştırmada sütun `AT TIME ZONE 'UTC'` (S4-D emsali) ya da indeksli raporda `${date.toISOString()}::timestamp` (tme `ts()` emsali, `[name, createdAt]` indeksi kalır).
+- **Kanıt:** YENİ `tests/core/saat-dilimi-ham-sql.test.ts` — oturum dilimini `ALTER ROLE CURRENT_USER IN DATABASE … SET timezone` ile açıkça İstanbul'a kurar (vakum: `LOCALTIMESTAMP − UTC = 3 sa` ölçülür), `afterAll`da geri alır (ölçüldü: rol ayarı 0 satır). Düzeltmesiz **4/4 kırmızı** → düzeltmeli **4/4 yeşil**; yalnız memoryCore düzeltmesi sökülünce yalnız o test kırmızı. `tests/clash` + `tests/user` + yeni test: 38 süit / 344 test yeşil. Kendi DB'si `cryptohighway_sk_tz_test`. `tsc` src 0 · scripts 0 · tests 0.
+- **M3 dalları (dokunulmadı, yalnız tarandı):** `sk-m3-{akis,arcade,birlesim,buyume,efsane,events,kesim,piyasa}` — `origin/sk`e göre eklenen satırlarda A **0** (akis/birlesim'deki şeffaflık sorguları zaten `AT TIME ZONE 'UTC'`).
+- **Push onarımı bekliyor:** pre-push 21 kapıdan 1 kırmızı — `tools/plan/inis_maliyeti_kapisi.py` "ENTEGRASYON DALI YAŞLANDI 31 gün" (taban `50ed00f1`de de kırmızı; onarım ayrı çip `sk-inis-kapisi`). Orkestra 09-29: `--no-verify` yok, commit yerelde; kapı onarılınca `git push -u origin sk-tz-tarama`.
+- **Ayrı kusur (saat dilimi değil, düzeltilmedi):** `getUsdMemoryCoreLeaderboard` imleci `pb.total_p1x_balance`ı COALESCE'siz okur → `MemoryCorePoolBalance` satırı olmayan çekirdek 2. sayfadan itibaren NULL karşılaştırmasıyla hiç gelmez (test havuz satırı açarak saat dilimini yalıttı).
 ## 2026-09-29 · M1-E COINS depolama · KARAR 25 (dal `sk-coins`, worktree `../Server-coins`, taban `origin/sk-e` @ `a92978fb`; Fable 5.1 · High; `sk`ye BİRLEŞMEDİ — birleştirme ve canlı DB göçü Reader'ın)
 Ortam: test DB `cryptohighway_sk_coins_test` (boş, `migrate deploy` 22 göç) + gölge `cryptohighway_sk_coins_shadow` (yalnız `migrate diff`; ⚠ kendi test DB'sini gölge vermek `_prisma_migrations`ı siler, ölçüldü) · `node_modules` APFS klonu + `prisma generate` · `.env.test` okunmadı. `terminal.*` dosyalarına dokunulmadı. Not: `../M1E-D6-COINS-DEPOLAMA.md`.
 - **G1 · göç + şema (`f1ca34c4`):** `20260928224700_coin_qty_e8` — 9 × `BIGINT NULL` kardeş (`UserItem.quantityE8` · `MarketDeployment.quantity/filledQuantity/remainingQtyE8` · `MarketExchange.quantityE8` · `MarketItemReservation.quantity/consumedQuantityE8` · `TechNetwork.minQuantityE8`) + `Item.coinSymbol` (UNIQUE). CHECK `*_coin_e8_kilidi` ×5 (coin satırında int4 = 0; E8 ailesi birlikte NULL/dolu; `filled+remaining=quantity`; `0≤consumed≤quantity`) NOT VALID + VALIDATE. Trigger `coin_satiri_denetle()` 5 tabloda (UserItem · MarketDeployment · MarketExchange · MarketItemReservation · TechNetwork): eşya `coinSymbol` taşıyorsa E8 dolu, taşımıyorsa NULL; coin ağı yalnız P1X quote, coin karşı eşya olamaz → P0001 `COIN_RAIL_NOT_OPEN`. `lock_timeout 5s`. `prismaProblems` kilidi 409 `COIN_RAIL_NOT_OPEN`a eşler (metinden; Prisma bilinen kod vermiyor).

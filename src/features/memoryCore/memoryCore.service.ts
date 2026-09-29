@@ -1016,18 +1016,26 @@ export const getUsdMemoryCoreLeaderboard = async (opts: { cursor?: string; limit
     const decoded = decodeCursor<{ score: string; createdAt: string; id: string }>(cursor);
     let cursorWhere = Prisma.empty;
 
+    // Sıralama ve imleç BİREBİR aynı ifadeyi kullanır: havuz satırı olmayan
+    // çekirdekte `pb.total_p1x_balance` NULL'dır; COALESCE'siz imleç koşulu
+    // (`NULL < x`, `NULL = x`) o çekirdeği 2. sayfadan itibaren düşürüyordu.
+    const scoreExpr = Prisma.sql`COALESCE(pb.total_p1x_balance, 0)::numeric`;
+
     if (decoded?.score && decoded?.createdAt && decoded?.id) {
       const score = new Decimal(decoded.score);
       const createdAt = new Date(decoded.createdAt);
       if (!Number.isNaN(createdAt.getTime())) {
+        // ⚠ SAAT DİLİMİ: `createdAt` `timestamp(3)` (dilimsiz, UTC); JS `Date`
+        // `timestamptz` bağlanır → sütun OTURUM dilimiyle yorumlanır ve imleç
+        // 3 sa kayardı (Europe/Istanbul'da sayfalar kayıt atlıyordu). UTC'ye sabit.
         cursorWhere = Prisma.sql`
           AND (
-            pb.total_p1x_balance < ${score}
+            ${scoreExpr} < ${score}
             OR (
-              pb.total_p1x_balance = ${score}
+              ${scoreExpr} = ${score}
               AND (
-                w."createdAt" < ${createdAt}
-                OR (w."createdAt" = ${createdAt} AND w.id < ${decoded.id})
+                (w."createdAt" AT TIME ZONE 'UTC') < ${createdAt}
+                OR ((w."createdAt" AT TIME ZONE 'UTC') = ${createdAt} AND w.id < ${decoded.id})
               )
             )
           )
@@ -1058,13 +1066,13 @@ export const getUsdMemoryCoreLeaderboard = async (opts: { cursor?: string; limit
         u.username,
         u.name,
         u."avatarUrl" AS "avatarUrl",
-        COALESCE(pb.total_p1x_balance, 0)::numeric AS score
+        ${scoreExpr} AS score
       FROM "MemoryCore" w
       JOIN "User" u ON u.id = w."userId"
       LEFT JOIN pb ON pb."memoryCoreId" = w.id
       WHERE 1 = 1
       ${cursorWhere}
-      ORDER BY score DESC, w."createdAt" DESC, w.id DESC
+      ORDER BY ${scoreExpr} DESC, w."createdAt" DESC, w.id DESC
       LIMIT ${take}
     `);
 

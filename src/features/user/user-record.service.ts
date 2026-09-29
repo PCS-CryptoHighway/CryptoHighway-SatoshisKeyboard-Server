@@ -127,16 +127,18 @@ export async function yuksekSuIsaretiYaz(
   if (value === '0') return null; // sıfır bir rekor değildir
 
   // ON CONFLICT + GREATEST: atomik, monotonik, yarışsız.
+  // ⚠ SAAT DİLİMİ: sütunlar `timestamp(3)` (dilimsiz, UTC); çıplak `NOW()` oturumun
+  // YEREL saatini yazardı (Europe/Istanbul → 3 sa ileride). Hep UTC'ye sabit.
   const satirlar = await prisma.$queryRaw<{ value: Prisma.Decimal }[]>`
     INSERT INTO "UserRecord" ("id", "userId", "key", "value", "source", "createdAt", "updatedAt")
-    VALUES (${randomUUID()}, ${userId}, ${key}, ${value}::numeric, ${source}, NOW(), NOW())
+    VALUES (${randomUUID()}, ${userId}, ${key}, ${value}::numeric, ${source}, (NOW() AT TIME ZONE 'UTC'), (NOW() AT TIME ZONE 'UTC'))
     ON CONFLICT ("userId", "key") DO UPDATE
       SET "value" = GREATEST(EXCLUDED."value", "UserRecord"."value"),
           "source" = CASE
             WHEN EXCLUDED."value" > "UserRecord"."value" THEN EXCLUDED."source"
             ELSE "UserRecord"."source"
           END,
-          "updatedAt" = NOW()
+          "updatedAt" = (NOW() AT TIME ZONE 'UTC')
     RETURNING "value"
   `;
   const yeni = satirlar[0]?.value?.toFixed(0) ?? null;
