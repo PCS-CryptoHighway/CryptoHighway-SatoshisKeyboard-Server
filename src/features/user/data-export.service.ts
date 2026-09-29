@@ -98,11 +98,18 @@ export function kapsamiCikar(): KimlikSutunu[] {
   return cikan.sort((a, b) => a.model.localeCompare(b.model));
 }
 
-/** Sır taşıyan alanları maskeler; şekli KORUR (alan kaybolmaz, değeri gider). */
+/**
+ * Sır taşıyan alanları maskeler; şekli KORUR (alan kaybolmaz, değeri gider).
+ *
+ * BigInt → ondalık dize (2026-09-29): `EconomyMutation.deltaKeyUnits` (M3) gibi
+ * BigInt sütunlar `JSON.stringify`ı düşürüyordu. Uçtan giden gövde bunu
+ * `core/config/json` yamasıyla zaten dizeye çeviriyor; çıktı artık o yamaya
+ * bağlı değil — makine-okunur kopya (m.20) servisin kendi sözleşmesidir.
+ */
 function sirlariMaskele(satir: Record<string, unknown>): Record<string, unknown> {
   const cikti: Record<string, unknown> = {};
   for (const [k, v] of Object.entries(satir)) {
-    cikti[k] = SIR_DESENI.test(k) && v != null ? '[redacted]' : v;
+    cikti[k] = SIR_DESENI.test(k) && v != null ? '[redacted]' : typeof v === 'bigint' ? v.toString() : v;
   }
   return cikti;
 }
