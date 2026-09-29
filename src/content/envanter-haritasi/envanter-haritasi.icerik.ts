@@ -175,7 +175,7 @@ export const TOKEN_KAYNAKLARI: readonly TokenKaynagi[] = [
   { token: 'brandGold', kaynak: 'colorSwift', rol: 'KAZANIM' },
   { token: 'colorTextDark', kaynak: 'colorset', rol: 'ODEME' },
   { token: 'dimmed', kaynak: 'fonksiyon', rol: 'ODEME' },
-  { token: 'colorSurfaceDark2', kaynak: 'colorset', rol: 'ISKELET' },
+  { token: 'rdlGirdi', kaynak: 'colorSwift', rol: 'ISKELET' },
   { token: 'brandCyan', kaynak: 'colorSwift', rol: 'KAPI' },
 ];
 
