@@ -270,6 +270,12 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             const capTotal = priceCap ? priceCap.mul(data.quantity) : null;
             const reserveAmount =
               capTotal && quote.estimatedTotal.gt(capTotal) ? capTotal : quote.estimatedTotal;
+            // Sınır içinde satıcı yoksa tahmin 0 → `reserveFunds` şeması 0'ı
+            // reddeder ve catch onu 500'e çevirirdi. ITEM-quote ikiziyle aynı
+            // 409; rezervden ÖNCE → para/rezerv hiç kıpırdamaz.
+            if (quote.availableQuantity <= 0 || !reserveAmount.gt(0)) {
+              throw new HttpError(409, 'Not enough sell orders in market');
+            }
             // Market buy için tahmini tutar rezerve edilir
             await reserveFunds(
               tx,
