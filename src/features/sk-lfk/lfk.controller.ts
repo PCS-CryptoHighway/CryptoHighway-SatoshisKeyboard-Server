@@ -12,7 +12,7 @@ import { terminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { LASER_LEDGER_LIMITS } from './laser-replay.rules';
 import { FOCUS_DURATIONS_S } from './focus.rules';
 import { varsayilanKopru } from './lfk.odak-koprusu';
-import { ben, esyaDemirci, esyaTak, laserBasla, laserBitir, odakBasla, odakDurumu, odakGucu } from './lfk.service';
+import { ben, esyaDemirci, esyaTak, laserBasla, laserBitir, odakBasla, odakDurumu, odakErkenBitir, odakGucu } from './lfk.service';
 
 const zaman = z.number({ invalid_type_error: 'times must be numbers' }).finite().nonnegative();
 
@@ -89,6 +89,10 @@ export const odakBaslaHandler = sar(async (req, res) => {
 
 export const odakDurumHandler = sar(async (req, res) => {
   res.json({ data: await odakDurumu(uidOf(req), req.params.id, kopru) });
+});
+
+export const odakErkenBitirHandler = sar(async (req, res) => {
+  res.json({ data: await odakErkenBitir(uidOf(req), req.params.id, kopru) });
 });
 
 export const odakGucuHandler = sar(async (req, res) => {

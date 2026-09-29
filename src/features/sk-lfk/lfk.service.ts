@@ -22,7 +22,8 @@
  *  · LSA: `focus/start` batarya (Fun kaldıracı gold'u, terminal K1) +
  *    100.000 P1X bankrol MAIN'den (`SK_FOCUS_STAKE`) TEK transaction; tek
  *    açık seans. Emirler `sk-terminal` + `matchId` (S5-c köprüsü,
- *    `lfk.odak-koprusu.ts`). Bitiş worker'da (`endsAt` ya da equity < 1 $):
+ *    `lfk.odak-koprusu.ts`). Bitiş worker'da (`endsAt` ya da equity < 1 $)
+ *    ya da oyuncunun erken bitişinde (`focus/:id/end`, aynı hesap):
  *    açıklar kapanır, bankrol MAIN'e döner + gold (`SK_FOCUS_PAYOUT`),
  *    `sk:lfk ended` yayını. Fiyat yoksa bitiş BEKLER; `endsAt`ten 60 s sonra
  *    hâlâ yoksa `VOID` + iade (bankrol + batarya; not §4.5).
@@ -581,13 +582,38 @@ export async function odakDurumu(uid: string, sessionId: string, kopru: OdakTerm
 }
 
 /**
- * Seansı bitirmeyi dener. Dönüş: 'DONE' · 'VOID' · null (bitmedi: vade
- * gelmedi, ya da fiyat yok ve 60 s bekleme sürüyor).
+ * LSA erken bitiş (bulgu I5-b; prototip `FocusSession.tsx` "End session" →
+ * `store.ts` `finishFocus`). Vade bitişinin AYNI yolu (`odakBitir`, `erken`):
+ * açıklar terminalin tek kapanış yolundan gerçek ücretle kapanır (KARAR 10),
+ * not/puan/gold `focusResult`. Prototipte erken bitişin puana ayrı etkisi
+ * YOK — aynı `finishFocus`; kapanış nedeni yalnız 'manual' etiketidir.
+ * Bitiş anı `endsAt`e yazılır (prototip `run.at = now`; kurul penceresi ve
+ * son koşular gerçek bitiş anını okur). DONE/VOID seans aynen döner
+ * (idempotent); açık pozisyon var ve fiyat yoksa seans değişmez → 409
+ * `MARKET_OFFLINE` (prototip: `f.position && !q` → bitirmez).
  */
-export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, now: Date = new Date()): Promise<'DONE' | 'VOID' | null> {
+export async function odakErkenBitir(uid: string, sessionId: string, kopru: OdakTerminalKoprusu, now: Date = new Date()): Promise<OdakSeansi> {
+  await hesapVarMi(uid);
+  const s0 = await prisma.skFocusSession.findUnique({ where: { id: sessionId } });
+  if (!s0 || s0.userId !== uid) throw seansYok();
+  if (s0.status === 'OPEN') await odakBitir(s0.id, kopru, now, { erken: true });
+  const s = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: sessionId } });
+  if (s.status === 'OPEN') {
+    throw new HttpError(409, `Live ${s.market} price is not available to close the open position`, { market: s.market, sessionId }, 'MARKET_OFFLINE');
+  }
+  return odakDto(s, now);
+}
+
+/**
+ * Seansı bitirmeyi dener. Dönüş: 'DONE' · 'VOID' · null (bitmedi: vade
+ * gelmedi, ya da fiyat yok ve 60 s bekleme sürüyor). `erken`: oyuncu vadeden
+ * önce bitirir (`odakErkenBitir`) — vade kapısı atlanır, `endsAt` bitiş anı olur.
+ */
+export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, now: Date = new Date(), secenek: { erken?: boolean } = {}): Promise<'DONE' | 'VOID' | null> {
   const s0 = await prisma.skFocusSession.findUnique({ where: { id: sessionId } });
   if (!s0 || s0.status !== 'OPEN') return null;
-  let vade = now >= s0.endsAt;
+  const erken = secenek.erken === true && now < s0.endsAt;
+  let vade = erken || now >= s0.endsAt;
   if (!vade) {
     const eq = await kopru.equityP1x(s0, now);
     vade = eq != null && eq < usdToP1x(FOCUS_MIN_EQUITY_USD);
@@ -644,6 +670,7 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
       where: { id: s.id },
       data: {
         status: 'DONE',
+        ...(erken && now < s.endsAt ? { endsAt: now } : {}),
         equityEndP1x: bankrol,
         pnlPct: new Prisma.Decimal(res.pnlPct.toFixed(6)),
         points: res.points,
