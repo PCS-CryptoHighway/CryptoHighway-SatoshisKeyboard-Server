@@ -315,10 +315,14 @@ describe('Y7 · BUGÜN 0 — gerçek ASC kataloğu ölçülür', () => {
     const kimlikler = storekitKimlikleri(yol as string);
     expect(kimlikler.length).toBeGreaterThanOrEqual(9);
     expect(kimlikler.filter(k => k.startsWith(ITEM_URUN_ONEKI))).toEqual([]);
+    // h2o (2026-09-29): M2 S2-e H2O TOPUP, `DERSLER.md` KARAR 20 — para birimi kademesi,
+    // eşya değil (sunucu fiyatı `catalog-prices.config.ts`). Desen DAR: yalnız üç kademe;
+    // `item.` yasağı yukarıda aynen durur.
     const sinif = (k: string) =>
       k.startsWith('com.cryptohighway.gold_tier') ? 'gold' :
       k.startsWith('com.cryptohighway.pack.') ? 'pack' :
-      k.startsWith('com.cryptohighway.sub.') ? 'sub' : 'BILINMEYEN';
+      k.startsWith('com.cryptohighway.sub.') ? 'sub' :
+      /^com\.cryptohighway\.h2o_tier_[1-3]$/.test(k) ? 'h2o' : 'BILINMEYEN';
     const bilinmeyen = kimlikler.filter(k => sinif(k) === 'BILINMEYEN');
     expect(bilinmeyen).toEqual([]);
   });
