@@ -196,14 +196,17 @@ async function ucretAl(tx: TxOnly, uid: string, para: PaketParasi, miktar: numbe
   }
 }
 
-/** Ödül kökeni — gold'da EARNED, H2O'da H2O yığınının kökeni (dosya başlığı). */
-async function odulKokeni(tx: TxOnly, uid: string, para: PaketParasi): Promise<ItemOrigin> {
-  if (para === 'gold') return 'EARNED';
+/**
+ * Ödül nakitten mi — gold'da hayır, H2O'da H2O yığınının kökeni (dosya başlığı).
+ * Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2).
+ */
+async function odulNakittenMi(tx: TxOnly, uid: string, para: PaketParasi): Promise<boolean> {
+  if (para === 'gold') return false;
   const satir = await tx.userItem.findFirst({
     where: { userId: uid, level: 0, item: { itemCode: 'H2O' } },
     select: { origin: true },
   });
-  return satir?.origin === 'PURCHASE' ? 'PURCHASE' : 'EARNED';
+  return satir?.origin === 'PURCHASE';
 }
 
 export async function paketAc(
@@ -238,7 +241,8 @@ export async function paketAc(
       throw new HttpError(409, 'Opening could not be claimed', { openingId: g.openingId }, 'OPENING_CLAIM_LOST');
     }
     await ucretAl(tx, uid, g.currency, bedel.price + bedel.chainFee);
-    const origin = await odulKokeni(tx, uid, g.currency);
+    const nakit = await odulNakittenMi(tx, uid, g.currency);
+    const origin: ItemOrigin = nakit ? 'PURCHASE' : 'EARNED';
 
     const atis = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
     const satirOrani = pickOdds(pack, atis.bps);
@@ -256,14 +260,14 @@ export async function paketAc(
         update: { serialCounter: { increment: 1 } },
         select: { serialCounter: true },
       });
-      const esya = await addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, origin, 'PURCHASED_GOLD', etiket);
+      const esya = await addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
       await tx.userItem.update({ where: { id: esya.id }, data: { cosmeticVariant: def.id } });
       const yuzey = kozmetikOdulu(def.id, seri, KOZMETIK_SEZONU) as PaketOdulu;
       odul = { ...yuzey, rarityRow: satirOrani.rarity, origin, userItemId: esya.id };
     } else {
       const { copy, boost } = satirOrani.reward;
-      if (copy > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_COPY_SCROLL', copy, 0, origin, 'PURCHASED_GOLD', etiket);
-      if (boost > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_BOOST_SCROLL', boost, 0, origin, 'PURCHASED_GOLD', etiket);
+      if (copy > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_COPY_SCROLL', copy, 0, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
+      if (boost > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_BOOST_SCROLL', boost, 0, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
       odul = { type: 'scrolls', copy, boost, rarityRow: satirOrani.rarity, origin };
     }
 
