@@ -11,7 +11,8 @@
 --   arkasındadır (S5-a/b/c/d yazar).
 --
 -- ⚠ Ad: not `20261001…_sk_m4` diyordu; M3 dilimleri 20261001–07 aralığını
---   aldı, zincir sırası için bu göç 20261008'dir (DURUM'da yazılı).
+--   aldı; sk'nin 20261008 göçleriyle aynı damga çakışmasın diye (M4
+--   dalga birleşimi) bu göç 20261009'dur (DURUM'da yazılı).
 -- ⚠ IDEMPOTENT: repo kalıbı (`IF NOT EXISTS` + `duplicate_object`); yeni
 --   tablolar `0_baseline` aynasında da yaratılır (`kurulum-tabani` kapısı).
 

@@ -38,7 +38,7 @@ import { visiblePath } from '../../src/features/sk-ilerleme/trial.rules';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const M4_BAYRAKLARI = ['SK_LFK_ENABLED', 'SK_MERGE_FALL_ENABLED', 'SK_ARENA_ENABLED', 'SK_BTC_FALL_ENABLED'];
-const GOC = path.join(process.cwd(), 'prisma/migrations/20261008120000_sk_m4/migration.sql');
+const GOC = path.join(process.cwd(), 'prisma/migrations/20261009120000_sk_m4/migration.sql');
 const YENI_TABLOLAR = [
   'SkLfkItem', 'SkLfkRun', 'SkFocusSession', 'SkMergeFallGame', 'SkArenaRating',
   'SkArenaQueue', 'SkDuel', 'SkRoyale', 'SkRoyaleSeat',
