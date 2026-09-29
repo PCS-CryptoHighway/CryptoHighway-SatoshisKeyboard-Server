@@ -1444,7 +1444,7 @@
               150
             ]
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1463,7 +1463,7 @@
               550
             ]
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "ad": "r",
@@ -1484,7 +1484,7 @@
               }
             ]
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1499,7 +1499,7 @@
             "esle": "toBe",
             "beklenen": true
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1536,7 +1536,7 @@
               0
             ]
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1586,7 +1586,7 @@
               ]
             }
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1612,7 +1612,7 @@
               "$d": "r"
             }
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1648,7 +1648,7 @@
               ]
             }
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         }
       ]
     },
@@ -1693,7 +1693,7 @@
             "esle": "toBe",
             "beklenen": true
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "ad": "r",
@@ -1719,7 +1719,7 @@
               }
             ]
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1756,7 +1756,7 @@
               2000
             ]
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1799,7 +1799,7 @@
             "esle": "toBe",
             "beklenen": "DEAD_TARGET"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1837,7 +1837,7 @@
             "esle": "toBe",
             "beklenen": "DEAD_TARGET"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1871,7 +1871,7 @@
             "esle": "toBe",
             "beklenen": "DEAD_TARGET"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         }
       ]
     },
@@ -1915,7 +1915,7 @@
             "esle": "toBe",
             "beklenen": true
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1948,7 +1948,7 @@
             "esle": "toBe",
             "beklenen": "PAST_CLOCK"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -1984,7 +1984,7 @@
             "esle": "toBe",
             "beklenen": "PAST_CLOCK"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -2017,7 +2017,7 @@
             "esle": "toBe",
             "beklenen": "PAST_CLOCK"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -2047,7 +2047,7 @@
             "esle": "toBe",
             "beklenen": "WALL_CLOCK"
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         },
         {
           "iddia": {
@@ -2077,7 +2077,7 @@
             "esle": "toBe",
             "beklenen": true
           },
-          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")"
         }
       ]
     }
