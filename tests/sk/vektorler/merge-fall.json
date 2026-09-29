@@ -1,0 +1,1344 @@
+{
+  "surum": 1,
+  "dosya": "merge-fall.json",
+  "sema": "sema.json",
+  "aciklama": "SK Merge Fall kuralları. sk-prototype/tests/m8.test.ts (10) birebir + 3 yeni replay iskeleti (S5-b).",
+  "sayim": {
+    "m8": 10,
+    "yeni": 3,
+    "toplam": 13
+  },
+  "vektorler": [
+    {
+      "id": "merge-fall.m8.01",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:25-31",
+      "grup": "Merge Fall box",
+      "ad": "stacks keycaps from the bottom and reports a full column",
+      "adimlar": [
+        {
+          "ad": "bottom",
+          "ifade": {
+            "$islem": "-",
+            "a": {
+              "$sabit": "MF.rows"
+            },
+            "b": 1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:22"
+        },
+        {
+          "ad": "cells",
+          "ifade": {
+            "$cagir": "emptyCells",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:26"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "landingRow",
+              "args": [
+                {
+                  "$d": "cells"
+                },
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$d": "bottom"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:27"
+        },
+        {
+          "her": {
+            "ad": "row",
+            "bas": 0,
+            "son": {
+              "$sabit": "MF.rows"
+            }
+          },
+          "govde": [
+            {
+              "koy": {
+                "hedef": "cells",
+                "yol": [
+                  {
+                    "$cagir": "cellIndex",
+                    "args": [
+                      0,
+                      {
+                        "$d": "row"
+                      }
+                    ]
+                  }
+                ],
+                "deger": {
+                  "id": {
+                    "$islem": "+",
+                    "a": {
+                      "$d": "row"
+                    },
+                    "b": 1
+                  },
+                  "tier": {
+                    "$islem": "%",
+                    "a": {
+                      "$d": "row"
+                    },
+                    "b": 2
+                  }
+                }
+              },
+              "kaynak": "sk-prototype/tests/m8.test.ts:28"
+            }
+          ],
+          "kaynak": "sk-prototype/tests/m8.test.ts:28"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "landingRow",
+              "args": [
+                {
+                  "$d": "cells"
+                },
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": -1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:29"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "dropKeycap",
+                "args": [
+                  {
+                    "$d": "cells"
+                  },
+                  0,
+                  {
+                    "id": 99,
+                    "tier": 0
+                  }
+                ]
+              },
+              "yol": [
+                "placed"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:30"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.02",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:33-40",
+      "grup": "Merge Fall box",
+      "ad": "turns two touching keycaps of a tier into one of the next tier",
+      "adimlar": [
+        {
+          "ad": "bottom",
+          "ifade": {
+            "$islem": "-",
+            "a": {
+              "$sabit": "MF.rows"
+            },
+            "b": 1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:22"
+        },
+        {
+          "ad": "cells",
+          "ifade": {
+            "$cagir": "emptyCells",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:34"
+        },
+        {
+          "koy": {
+            "hedef": "cells",
+            "yol": [
+              {
+                "$cagir": "cellIndex",
+                "args": [
+                  0,
+                  {
+                    "$d": "bottom"
+                  }
+                ]
+              }
+            ],
+            "deger": {
+              "id": 1,
+              "tier": 0
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:35"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$cagir": "dropKeycap",
+            "args": [
+              {
+                "$d": "cells"
+              },
+              0,
+              {
+                "id": 2,
+                "tier": 0
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:36"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "events"
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              {
+                "col": 0,
+                "row": {
+                  "$islem": "-",
+                  "a": {
+                    "$d": "bottom"
+                  },
+                  "b": 1
+                },
+                "fromTier": 0,
+                "toTier": 1,
+                "chain": 1,
+                "points": 20
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:37"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "cells",
+                {
+                  "$cagir": "cellIndex",
+                  "args": [
+                    0,
+                    {
+                      "$d": "bottom"
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "id": 2,
+              "tier": 1
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:38"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "cells",
+                {
+                  "$cagir": "cellIndex",
+                  "args": [
+                    0,
+                    {
+                      "$islem": "-",
+                      "a": {
+                        "$d": "bottom"
+                      },
+                      "b": 1
+                    }
+                  ]
+                }
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:39"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.03",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:42-52",
+      "grup": "Merge Fall box",
+      "ad": "chains merges and multiplies their points",
+      "adimlar": [
+        {
+          "ad": "bottom",
+          "ifade": {
+            "$islem": "-",
+            "a": {
+              "$sabit": "MF.rows"
+            },
+            "b": 1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:22"
+        },
+        {
+          "ad": "cells",
+          "ifade": {
+            "$cagir": "emptyCells",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:43"
+        },
+        {
+          "koy": {
+            "hedef": "cells",
+            "yol": [
+              {
+                "$cagir": "cellIndex",
+                "args": [
+                  0,
+                  {
+                    "$d": "bottom"
+                  }
+                ]
+              }
+            ],
+            "deger": {
+              "id": 1,
+              "tier": 1
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:44"
+        },
+        {
+          "koy": {
+            "hedef": "cells",
+            "yol": [
+              {
+                "$cagir": "cellIndex",
+                "args": [
+                  1,
+                  {
+                    "$d": "bottom"
+                  }
+                ]
+              }
+            ],
+            "deger": {
+              "id": 2,
+              "tier": 0
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:45"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$cagir": "dropKeycap",
+            "args": [
+              {
+                "$d": "cells"
+              },
+              1,
+              {
+                "id": 3,
+                "tier": 0
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:46"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$esle": {
+                "dizi": {
+                  "$al": {
+                    "$d": "r"
+                  },
+                  "yol": [
+                    "events"
+                  ]
+                },
+                "ad": "e",
+                "ifade": [
+                  {
+                    "$al": {
+                      "$d": "e"
+                    },
+                    "yol": [
+                      "toTier"
+                    ]
+                  },
+                  {
+                    "$al": {
+                      "$d": "e"
+                    },
+                    "yol": [
+                      "chain"
+                    ]
+                  },
+                  {
+                    "$al": {
+                      "$d": "e"
+                    },
+                    "yol": [
+                      "points"
+                    ]
+                  }
+                ]
+              }
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              [
+                1,
+                1,
+                20
+              ],
+              [
+                2,
+                2,
+                90
+              ]
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:47-50"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$filtre": {
+                "dizi": {
+                  "$al": {
+                    "$d": "r"
+                  },
+                  "yol": [
+                    "cells"
+                  ]
+                },
+                "ad": "x",
+                "kosul": {
+                  "$d": "x"
+                }
+              }
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              {
+                "id": 3,
+                "tier": 2
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:51"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.04",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:54-63",
+      "grup": "Merge Fall box",
+      "ad": "stops at Primal Ancient Legendary",
+      "adimlar": [
+        {
+          "ad": "bottom",
+          "ifade": {
+            "$islem": "-",
+            "a": {
+              "$sabit": "MF.rows"
+            },
+            "b": 1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:22"
+        },
+        {
+          "ad": "cells",
+          "ifade": {
+            "$cagir": "emptyCells",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:55"
+        },
+        {
+          "koy": {
+            "hedef": "cells",
+            "yol": [
+              {
+                "$cagir": "cellIndex",
+                "args": [
+                  0,
+                  {
+                    "$d": "bottom"
+                  }
+                ]
+              }
+            ],
+            "deger": {
+              "id": 1,
+              "tier": {
+                "$sabit": "PAL_TIER"
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:56"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$cagir": "dropKeycap",
+            "args": [
+              {
+                "$d": "cells"
+              },
+              0,
+              {
+                "id": 2,
+                "tier": {
+                  "$sabit": "PAL_TIER"
+                }
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:57"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "events"
+              ]
+            },
+            "esle": "toHaveLength",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:58"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$filtre": {
+                "dizi": {
+                  "$al": {
+                    "$d": "r"
+                  },
+                  "yol": [
+                    "cells"
+                  ]
+                },
+                "ad": "x",
+                "kosul": {
+                  "$d": "x"
+                }
+              }
+            },
+            "esle": "toHaveLength",
+            "beklenen": 2
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:59"
+        },
+        {
+          "ad": "birth",
+          "ifade": {
+            "$cagir": "emptyCells",
+            "args": []
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:60"
+        },
+        {
+          "koy": {
+            "hedef": "birth",
+            "yol": [
+              {
+                "$cagir": "cellIndex",
+                "args": [
+                  3,
+                  {
+                    "$d": "bottom"
+                  }
+                ]
+              }
+            ],
+            "deger": {
+              "id": 1,
+              "tier": {
+                "$islem": "-",
+                "a": {
+                  "$sabit": "PAL_TIER"
+                },
+                "b": 1
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:61"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "dropKeycap",
+                "args": [
+                  {
+                    "$d": "birth"
+                  },
+                  3,
+                  {
+                    "id": 2,
+                    "tier": {
+                      "$islem": "-",
+                      "a": {
+                        "$sabit": "PAL_TIER"
+                      },
+                      "b": 1
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "events",
+                0,
+                "toTier"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "PAL_TIER"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:62"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.05",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:65-68",
+      "grup": "Merge Fall box",
+      "ad": "scores tiers on a steep curve",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$esle": {
+                "dizi": [
+                  1,
+                  2,
+                  6
+                ],
+                "ad": "t",
+                "ifade": {
+                  "$cagir": "tierPoints",
+                  "args": [
+                    {
+                      "$d": "t"
+                    }
+                  ]
+                }
+              }
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              20,
+              60,
+              4860
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:66"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "chainMultiplier",
+              "args": [
+                3
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 2
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:67"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.06",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:70-76",
+      "grup": "Merge Fall box",
+      "ad": "spawns Standard to Legendary, the same for the same seed",
+      "adimlar": [
+        {
+          "ad": "s",
+          "ifade": {
+            "$cagir": "seedHash",
+            "args": [
+              "m8"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:71"
+        },
+        {
+          "ad": "tiers",
+          "ifade": {
+            "$dizi": {
+              "ad": "i",
+              "bas": 0,
+              "son": 2000,
+              "ifade": {
+                "$cagir": "spawnTier",
+                "args": [
+                  {
+                    "$d": "s"
+                  },
+                  {
+                    "$d": "i"
+                  }
+                ]
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:72"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@max",
+              "args": [
+                {
+                  "$d": "tiers"
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 3
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:73"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$islem": "/",
+              "a": {
+                "$cagir": "@uzunluk",
+                "args": [
+                  {
+                    "$filtre": {
+                      "dizi": {
+                        "$d": "tiers"
+                      },
+                      "ad": "t",
+                      "kosul": {
+                        "$islem": "===",
+                        "a": {
+                          "$d": "t"
+                        },
+                        "b": 0
+                      }
+                    }
+                  }
+                ]
+              },
+              "b": 2000
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": 0.46,
+            "basamak": 1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:74"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "spawnTier",
+              "args": [
+                {
+                  "$d": "s"
+                },
+                7
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$cagir": "spawnTier",
+              "args": [
+                {
+                  "$d": "s"
+                },
+                7
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:75"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.07",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:80-87",
+      "grup": "fall speed from BTC",
+      "ad": "measures the one-minute range and falls faster when it is wide",
+      "adimlar": [
+        {
+          "ad": "now",
+          "ifade": 1000000,
+          "kaynak": "sk-prototype/tests/m8.test.ts:81"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "rangePct",
+              "args": [
+                [
+                  {
+                    "t": {
+                      "$islem": "-",
+                      "a": {
+                        "$d": "now"
+                      },
+                      "b": 70000
+                    },
+                    "price": 90
+                  },
+                  {
+                    "t": {
+                      "$islem": "-",
+                      "a": {
+                        "$d": "now"
+                      },
+                      "b": 30000
+                    },
+                    "price": 100
+                  },
+                  {
+                    "t": {
+                      "$d": "now"
+                    },
+                    "price": 101
+                  }
+                ],
+                {
+                  "$d": "now"
+                }
+              ]
+            },
+            "esle": "toBeCloseTo",
+            "beklenen": {
+              "$islem": "*",
+              "a": {
+                "$islem": "/",
+                "a": 1,
+                "b": 101
+              },
+              "b": 100
+            },
+            "basamak": 6
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:82"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "fallMsPerRow",
+              "args": [
+                0.02
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$cagir": "fallMsPerRow",
+              "args": [
+                0.1
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:83"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "fallMsPerRow",
+              "args": [
+                0.1
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$cagir": "fallMsPerRow",
+              "args": [
+                0.3
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:84"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "fallMsPerRow",
+              "args": [
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 760
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:85"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "fallMsPerRow",
+              "args": [
+                5
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 160
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:86"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.08",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:91-99",
+      "grup": "Merge Fall rewards",
+      "ad": "drops cosmetics more often for higher merges and always for the first drop",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@uzunluk",
+              "args": [
+                {
+                  "$filtre": {
+                    "dizi": {
+                      "$dizi": {
+                        "ad": "i",
+                        "bas": 0,
+                        "son": 2000,
+                        "ifade": {
+                          "$cagir": "mfDropRoll",
+                          "args": [
+                            {
+                              "seed": "s",
+                              "gameId": "g",
+                              "index": {
+                                "$d": "i"
+                              },
+                              "tier": 6,
+                              "guaranteed": false
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "ad": "x",
+                    "kosul": {
+                      "$d": "x"
+                    }
+                  }
+                }
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": {
+              "$cagir": "@uzunluk",
+              "args": [
+                {
+                  "$filtre": {
+                    "dizi": {
+                      "$dizi": {
+                        "ad": "i",
+                        "bas": 0,
+                        "son": 2000,
+                        "ifade": {
+                          "$cagir": "mfDropRoll",
+                          "args": [
+                            {
+                              "seed": "s",
+                              "gameId": "g",
+                              "index": {
+                                "$d": "i"
+                              },
+                              "tier": 3,
+                              "guaranteed": false
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "ad": "x",
+                    "kosul": {
+                      "$d": "x"
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:94"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "@uzunluk",
+              "args": [
+                {
+                  "$filtre": {
+                    "dizi": {
+                      "$dizi": {
+                        "ad": "i",
+                        "bas": 0,
+                        "son": 2000,
+                        "ifade": {
+                          "$cagir": "mfDropRoll",
+                          "args": [
+                            {
+                              "seed": "s",
+                              "gameId": "g",
+                              "index": {
+                                "$d": "i"
+                              },
+                              "tier": 1,
+                              "guaranteed": false
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    "ad": "x",
+                    "kosul": {
+                      "$d": "x"
+                    }
+                  }
+                }
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:95"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "mfDropRoll",
+              "args": [
+                {
+                  "seed": "s",
+                  "gameId": "g",
+                  "index": 0,
+                  "tier": 2,
+                  "guaranteed": true
+                }
+              ]
+            },
+            "esle": "toBeNull",
+            "degil": true
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:96"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "mfGold",
+              "args": [
+                3999
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 9
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:97"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "mfGold",
+              "args": [
+                1000000
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$sabit": "MF.goldCap"
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:98"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.09",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:101-122",
+      "grup": "Merge Fall rewards",
+      "ad": "ranks today’s best score and pays H2O and gold, never KEYS",
+      "adimlar": [
+        {
+          "ad": "dayStart",
+          "ifade": {
+            "$cagir": "@tarih",
+            "args": [
+              "2026-09-15T00:00:00Z"
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:102"
+        },
+        {
+          "ad": "board",
+          "ifade": {
+            "$cagir": "mergeFallBoard",
+            "args": [
+              {
+                "seed": "s",
+                "dayKey": "2026-09-15",
+                "dayStart": {
+                  "$d": "dayStart"
+                },
+                "now": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "dayStart"
+                  },
+                  "b": {
+                    "$islem": "*",
+                    "a": 12,
+                    "b": 3600000
+                  }
+                },
+                "you": {
+                  "handle": "@me",
+                  "tier": "standard",
+                  "plus": 0,
+                  "score": 90000,
+                  "games": 1
+                },
+                "top": 3
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:103"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "board"
+              },
+              "yol": [
+                "you",
+                "rank"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:104"
+        },
+        {
+          "ad": "record",
+          "ifade": {
+            "$cagir": "buildCutoffRecord",
+            "args": [
+              {
+                "id": "c",
+                "cutoffAt": {
+                  "$islem": "+",
+                  "a": {
+                    "$d": "dayStart"
+                  },
+                  "b": 86400000
+                },
+                "windowStart": {
+                  "$d": "dayStart"
+                },
+                "scheduled": true,
+                "craft": null,
+                "play": {
+                  "rank": null,
+                  "value": null
+                },
+                "mergeFall": {
+                  "rank": 3
+                },
+                "weekly": null,
+                "monthly": null,
+                "firstKeysPaid": true,
+                "solUsd": 150,
+                "craftTrades": 0
+              }
+            ]
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:105-118"
+        },
+        {
+          "ad": "line",
+          "ifade": {
+            "$bul": {
+              "dizi": {
+                "$al": {
+                  "$d": "record"
+                },
+                "yol": [
+                  "lines"
+                ]
+              },
+              "ad": "l",
+              "kosul": {
+                "$islem": "===",
+                "a": {
+                  "$al": {
+                    "$d": "l"
+                  },
+                  "yol": [
+                    "lane"
+                  ]
+                },
+                "b": "mergeFall"
+              }
+            }
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:119"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "line"
+              },
+              "yol": [
+                "key"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 0
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:120"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "line"
+              },
+              "yol": [
+                "h2o"
+              ]
+            },
+            "esle": "toBeGreaterThan",
+            "beklenen": 20
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:121"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.m8.10",
+      "tur": "saf",
+      "kaynak": "sk-prototype/tests/m8.test.ts:124-126",
+      "grup": "Merge Fall rewards",
+      "ad": "shows the Merge Fall step in the first 30 minutes",
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$bul": {
+                  "dizi": {
+                    "$cagir": "visiblePath",
+                    "args": []
+                  },
+                  "ad": "s",
+                  "kosul": {
+                    "$islem": "===",
+                    "a": {
+                      "$al": {
+                        "$d": "s"
+                      },
+                      "yol": [
+                        "id"
+                      ]
+                    },
+                    "b": "merge-fall"
+                  }
+                }
+              },
+              "yol": [
+                "route"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "/merge-fall"
+          },
+          "kaynak": "sk-prototype/tests/m8.test.ts:125"
+        }
+      ]
+    },
+    {
+      "id": "merge-fall.yeni.replay-01",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "Merge Fall replay",
+      "ad": "the same seed and moves replay to the same score",
+      "niyet": "Aynı tohum + aynı hamle defteri = aynı skor (sunucu replay ≡ istemci önizleme).",
+      "sahip": "S5-b",
+      "adimlar": []
+    },
+    {
+      "id": "merge-fall.yeni.replay-02",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "Merge Fall replay",
+      "ad": "a move outside the columns voids the game",
+      "niyet": "Sütun dışı hamle (col < 0 ya da ≥ MF.cols): replay reddeder (✗).",
+      "sahip": "S5-b",
+      "adimlar": []
+    },
+    {
+      "id": "merge-fall.yeni.replay-03",
+      "tur": "iskelet",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "grup": "Merge Fall replay",
+      "ad": "two PAL keycaps never merge in a replay",
+      "niyet": "PAL + PAL defterde birleşme olayı üretmez; birleşme iddia eden defter reddedilir.",
+      "sahip": "S5-b",
+      "adimlar": []
+    }
+  ]
+}
