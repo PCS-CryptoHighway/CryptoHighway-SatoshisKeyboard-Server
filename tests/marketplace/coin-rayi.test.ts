@@ -7,7 +7,20 @@
  *
  * Fiyatlar P1X/coin (100 P1X = 1 $): SOL $119,63 = 11.963 P1X. Dolum tutarı
  * tamsayı P1X'e YUKARI: 0,5 SOL → 5.981,5 → 5.982 P1X = $59,82 (vektör).
+ *
+ * KARAR 27 (b): emir kabulünde miktar × CANLI fiyat ≥ 500 P1X ve miktar Binance
+ * adımının katı. Canlı fiyat testte `mockCanliTik`ten gelir (canlı
+ * `market:ticks:*` anahtarına yazılmaz); okuyucunun kendisi ayrıca ölçülür.
  */
+const mockCanliTik: Record<string, { price: number; at: number } | undefined> = {};
+jest.mock('../../src/features/marketplace/coin-fiyati', () => {
+  const gercek = jest.requireActual('../../src/features/marketplace/coin-fiyati');
+  return {
+    ...gercek,
+    coinFiyatKaynagi: (...a: unknown[]) =>
+      a.length ? gercek.coinFiyatKaynagi(...a) : { olc: async (s: string) => mockCanliTik[s] ?? null },
+  };
+});
 const mockWorkerProcessors: Array<(job: unknown) => Promise<unknown>> = [];
 
 jest.mock('bullmq', () => ({
@@ -82,13 +95,21 @@ import { addUserItemByCode, transferUserItem } from '../../src/features/user/ite
 import { addItemToUser, addItemToUserWithQuantity } from '../../src/features/item/item.service';
 import { updateItemSupply } from '../../src/jobs/update-item-supply.job';
 import { COIN_ITEM_CODE, COIN_PAIR_ID, seedCoinEsyalari } from '../../src/seed/coin-esyalari.seed';
-import { coinTabaninaCevir, tabandanCoinMetni } from '../../src/features/market/coin-birimi';
+import { coinTabaninaCevir, coinTutariP1x, tabandanCoinMetni, tabanUsdDegeri } from '../../src/features/market/coin-birimi';
+import { coinFiyatKaynagi } from '../../src/features/marketplace/coin-fiyati';
+import { ASGARI_EMIR_P1X } from '../../src/features/marketplace/coin-emri';
 import { coinKilidiIhlali } from '../../src/utils/problems';
 
 type Vektor = {
   fiyat: Record<string, string>;
   dolumTutari: Array<{ metin: string; coin: string; kesin: string; kurus: string }>;
   kismiDolum: { emir: string; dolumlar: string[]; adimlar: Array<{ filledE8: string; remainingE8: string }> };
+  asgariEmir: {
+    esikP1x: string;
+    adimE8: Record<string, string>;
+    tutar: Array<{ coin: string; canliUsd: string; metin: string; tutarP1x: string; kod: string | null }>;
+    adim: Array<{ coin: string; metin: string; kod: string; http: number }>;
+  };
 };
 const V: Vektor = JSON.parse(readFileSync(join(__dirname, '../market/vektorler/coin-e8.json'), 'utf-8'));
 /** $ → P1X/coin (100 P1X = 1 $), ≤ 6 ondalık. */
@@ -155,8 +176,15 @@ beforeAll(async () => {
   solPair = await prisma.techNetwork.findUniqueOrThrow({ where: { id: COIN_PAIR_ID('SOL') } });
 }, 120000);
 
+/** Canlı tik (şimdi): testin fiyatı. Verilmeyen coin OFFLINE'dır. */
+function canli(fiyatlar: Record<string, string>) {
+  for (const k of Object.keys(mockCanliTik)) delete mockCanliTik[k];
+  for (const [s, f] of Object.entries(fiyatlar)) mockCanliTik[s] = { price: Number(f), at: Date.now() };
+}
+
 beforeEach(async () => {
   jest.clearAllMocks();
+  canli(V.fiyat); // SOL $119,63 · JUP $0,3283 · BTC $83.800
   // Her test kendi defteriyle başlar: önceki testin açık emirleri sonrakiyle eşleşmesin.
   await prisma.marketExchange.deleteMany();
   await prisma.marketItemReservation.deleteMany();
@@ -206,11 +234,10 @@ describe('T6 · gidiş-dönüş — coin emri metin girer, E8 durur, metin çık
     await expect(
       createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: SOL_P1X, quantity: '0.123456789' }),
     ).rejects.toBeTruthy(); // zod deseni (≤ 8 ondalık) — 400 doğrulama
-    await prisma.techNetwork.update({ where: { id: solPair.id }, data: { minQuantityE8: 100n } });
+    // asgari = SOL adımı 0,001 (KARAR 27 (b)); 1 sat asgari altı
     await expect(
       createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: SOL_P1X, quantity: '0.00000001' }),
     ).rejects.toMatchObject({ code: 'COIN_AMOUNT_BELOW_MINIMUM' });
-    await prisma.techNetwork.update({ where: { id: solPair.id }, data: { minQuantityE8: 1n } });
   });
 
   it('LIMIT BUY rezervi tamsayı P1X, YUKARI: 0,5 SOL @ 11963 → 5982 P1X ($59,82); birim fiyat kesirli P1X olabilir', async () => {
@@ -221,10 +248,11 @@ describe('T6 · gidiş-dönüş — coin emri metin girer, E8 durur, metin çık
     });
     expect(await pool(u)).toEqual({ balance: 1_000_000 - 5982, reserved: 5982 });
     expect(Number((await orderRow(data.id)).reservedAmount)).toBe(5982);
-    // JUP fiyatı 32,83 P1X: coin ağında P1X_PRICE_NOT_INTEGER YOK
+    // JUP fiyatı 32,83 P1X: coin ağında P1X_PRICE_NOT_INTEGER YOK. 16,1 JUP
+    // (adım 0,1; 5 $ eşiğinin üstü): 528,563 → 529 P1X.
     const jup = await prisma.techNetwork.findUniqueOrThrow({ where: { id: COIN_PAIR_ID('JUP') } });
-    const j = await createMarketDeployment({ userId: u, techNetworkId: jup.id, side: 'BUY', type: 'LIMIT', price: '32.83', quantity: '3' });
-    expect(Number((await orderRow(j.data.id)).reservedAmount)).toBe(99); // 98,49 → 99
+    const j = await createMarketDeployment({ userId: u, techNetworkId: jup.id, side: 'BUY', type: 'LIMIT', price: '32.83', quantity: '16.1' });
+    expect(Number((await orderRow(j.data.id)).reservedAmount)).toBe(529); // 528,563 → 529
     await cancelMarketDeployment({ orderId: data.id, userId: u });
     await cancelMarketDeployment({ orderId: j.data.id, userId: u });
     expect(await pool(u)).toEqual({ balance: 1_000_000, reserved: 0 });
@@ -327,7 +355,7 @@ describe('defter · tahmin · çift listesi — coin ağında adetler METİN', (
 
     const pairs = await listTradePairs();
     const solView = pairs.data.find(p => p.id === solPair.id)!;
-    expect(solView).toMatchObject({ coinSymbol: 'SOL', minQuantityCoin: '0.00000001', quoteAsset: 'P1X' });
+    expect(solView).toMatchObject({ coinSymbol: 'SOL', minQuantityCoin: '0.001', quoteAsset: 'P1X' }); // Binance adımı
     expect(pairs.data.find(p => p.id === genel.id)).toMatchObject({ coinSymbol: null, minQuantityCoin: null });
   });
 });
@@ -449,5 +477,137 @@ describe('vektör tutarlılığı — $ kuruş ↔ P1X', () => {
   it('coin metni gidiş-dönüş ve $59,82 ≡ 5982 P1X', () => {
     expect(tabandanCoinMetni(coinTabaninaCevir('83.59107247'))).toBe('83.59107247');
     expect(SOL_P1X).toBe('11963');
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+describe('KARAR 27 (b) · asgari emir — kabulde miktar × canlı fiyat ≥ 500 P1X (5 $), miktar Binance adımının katı', () => {
+  const A = V.asgariEmir;
+  const bakiyeAyni = async (u: string) => expect(await pool(u)).toEqual({ balance: 1_000_000, reserved: 0 });
+
+  it('4,99 $ → 400 COIN_NOTIONAL_BELOW_MINIMUM (emir/rezerv yok) · 5,00 $ → kabul (vektör)', async () => {
+    expect(ASGARI_EMIR_P1X).toBe(Number(A.esikP1x));
+    const u = await mkUser('a1');
+    await mkCore(u);
+    for (const v of A.tutar.filter(t => t.coin === 'SOL')) {
+      canli({ SOL: v.canliUsd });
+      const ac = createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'BUY', type: 'LIMIT', price: '10000', quantity: v.metin });
+      if (v.kod) {
+        await expect(ac).rejects.toMatchObject({ statusCode: 400, code: v.kod, details: expect.objectContaining({ notionalP1x: v.tutarP1x, minimumP1x: 500 }) });
+        expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+        await bakiyeAyni(u);
+      } else {
+        const { data } = await ac;
+        expect(data).toMatchObject({ status: 'OPEN', quantity: v.metin });
+        expect(Number((await orderRow(data.id)).reservedAmount)).toBe(500);
+      }
+    }
+  });
+
+  it('eşik CANLI fiyatla ölçülür, limit fiyatıyla değil; SELL de aynı kapıdan geçer', async () => {
+    const u = await mkUser('a2');
+    await mkCore(u);
+    await giveCoin(u, sol.id, '1');
+    canli({ SOL: '100' });
+    // limit 200 $ × 0,03 = 6 $ ama canlı 100 $ × 0,03 = 3 $ → red
+    await expect(
+      createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: '20000', quantity: '0.03' }),
+    ).rejects.toMatchObject({ statusCode: 400, code: 'COIN_NOTIONAL_BELOW_MINIMUM', details: expect.objectContaining({ notionalP1x: '300', priceP1x: '10000' }) });
+    await expect(
+      marketBuy({ userId: u, techNetworkId: solPair.id, quantity: '0.049', maxPrice: '20000' }),
+    ).rejects.toMatchObject({ code: 'COIN_NOTIONAL_BELOW_MINIMUM' });
+    expect(await prisma.marketItemReservation.count()).toBe(0);
+    const { data } = await createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: '20000', quantity: '0.05' });
+    expect(data.status).toBe('OPEN');
+  });
+
+  it('adım dışı miktar → 400 (COIN_PRECISION · adımın altı COIN_AMOUNT_BELOW_MINIMUM); her coinde tam adım geçer, yarım adım geçmez', async () => {
+    const u = await mkUser('a3');
+    await mkCore(u);
+    for (const v of A.adim) {
+      await expect(
+        createMarketDeployment({ userId: u, techNetworkId: COIN_PAIR_ID(v.coin as 'SOL'), side: 'BUY', type: 'LIMIT', price: '1', quantity: v.metin }),
+      ).rejects.toMatchObject({ statusCode: v.http, code: v.kod });
+    }
+    for (const [coin, adimE8] of Object.entries(A.adimE8)) {
+      const ag = await prisma.techNetwork.findUniqueOrThrow({ where: { id: COIN_PAIR_ID(coin as 'SOL') } });
+      expect(ag.minQuantityE8).toBe(BigInt(adimE8));
+      // adım + yarım adım: adımın üstü ama katı değil → COIN_PRECISION (fiyat ölçülmeden önce)
+      const yarim = tabandanCoinMetni(BigInt(adimE8) + BigInt(adimE8) / 2n);
+      await expect(
+        createMarketDeployment({ userId: u, techNetworkId: ag.id, side: 'BUY', type: 'LIMIT', price: '1', quantity: yarim }),
+      ).rejects.toMatchObject({ code: 'COIN_PRECISION' });
+    }
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+    await bakiyeAyni(u);
+  });
+
+  it('tik yoksa 409 PRICE_OFFLINE — yedek fiyat yok, emir/rezerv yok; bayat tik (> 5 s) de OFFLINE', async () => {
+    const u = await mkUser('a4');
+    await mkCore(u);
+    canli({}); // hiç tik yok
+    await expect(
+      createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'BUY', type: 'LIMIT', price: SOL_P1X, quantity: '1' }),
+    ).rejects.toMatchObject({ statusCode: 409, code: 'PRICE_OFFLINE' });
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+    await bakiyeAyni(u);
+
+    // Gerçek okuyucu (sahte Redis istemcisi, test öneki): tazelik 5 s.
+    const kume: Array<{ score: number; value: string }> = [];
+    const r = {
+      zRange: async (_k: string, max: number, min: number) =>
+        kume.filter(x => x.score >= min && x.score <= max).sort((a, b) => b.score - a.score).slice(0, 1).map(x => x.value),
+    };
+    const t = 1_900_000_000_000;
+    const kaynak = coinFiyatKaynagi(r as never, `test:coin-rayi:${process.pid}`);
+    kume.push({ score: t - 6_000, value: `${t - 6_000}:100` });
+    expect(await kaynak.olc('SOL', t)).toBeNull();
+    kume.push({ score: t - 1_000, value: `${t - 1_000}:101.5` });
+    expect(await kaynak.olc('SOL', t)).toEqual({ price: 101.5, at: t - 1_000 });
+  });
+
+  it('kısmi dolumdan artan eşik altı kalan GEÇERLİ ve dolabilir (gerçek borsa davranışı)', async () => {
+    canli({ SOL: '100' });
+    const s = await mkUser('a5s');
+    const b1 = await mkUser('a5b');
+    const b2 = await mkUser('a5c');
+    for (const x of [s, b1, b2]) await mkCore(x);
+    await giveCoin(s, sol.id, '0.06');
+    const ask = await createMarketDeployment({ userId: s, techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: '10000', quantity: '0.06' });
+    const bid1 = await createMarketDeployment({ userId: b1, techNetworkId: solPair.id, side: 'BUY', type: 'LIMIT', price: '10000', quantity: '0.05' });
+    await runMatch(bid1.data.id, solPair.id);
+    // satıcının kalanı 0,01 SOL = 1 $ < 5 $ — defterde kalır
+    expect(await orderRow(ask.data.id)).toMatchObject({ status: 'PARTIAL', remainingQtyE8: 1_000_000n });
+    const snap = await getMarketSnapshot(solPair.id);
+    expect(snap.asks.find(a => a.price === '10000')).toMatchObject({ quantity: '0.01' });
+    // yeni alıcı (≥ 5 $) kalanı doldurur
+    const bid2 = await createMarketDeployment({ userId: b2, techNetworkId: solPair.id, side: 'BUY', type: 'LIMIT', price: '10000', quantity: '0.05' });
+    await runMatch(bid2.data.id, solPair.id);
+    expect(await orderRow(ask.data.id)).toMatchObject({ status: 'FILLED', remainingQtyE8: 0n });
+    expect(await orderRow(bid2.data.id)).toMatchObject({ status: 'PARTIAL', filledQuantityE8: 1_000_000n, remainingQtyE8: 4_000_000n });
+    const d = await prisma.marketExchange.findFirstOrThrow({ where: { buyOrderId: bid2.data.id } });
+    expect(Number(d.totalAmount)).toBe(100);
+    expect(await coinQty(b2, sol.id)).toBe(1_000_000n);
+  });
+
+  it('toz dolum kabulde reddedilir: değeri 0 P1X\'e yuvarlanan emir (eskiden 1 P1X\'e yukarı dolardı) · 1 sat', async () => {
+    const u = await mkUser('a6');
+    await mkCore(u);
+    const toz = A.tutar.find(t => t.coin === 'JUP')!;
+    canli({ JUP: toz.canliUsd });
+    const taban = coinTabaninaCevir(toz.metin);
+    const fiyatP1x = String(Number(toz.canliUsd) * 100); // "5"
+    // kesin değer 0,5 P1X: aşağı 0 — rezerv/dolum yukarı 1 P1X'e çıkardı (toz)
+    expect(tabanUsdDegeri(taban, fiyatP1x).toString()).toBe(toz.tutarP1x);
+    expect(tabanUsdDegeri(taban, fiyatP1x).toDecimalPlaces(0, 1).toString()).toBe('0');
+    expect(coinTutariP1x(taban, fiyatP1x).toString()).toBe('1');
+    await expect(
+      createMarketDeployment({ userId: u, techNetworkId: COIN_PAIR_ID('JUP'), side: 'BUY', type: 'LIMIT', price: fiyatP1x, quantity: toz.metin }),
+    ).rejects.toMatchObject({ statusCode: 400, code: toz.kod });
+    await expect(
+      createMarketDeployment({ userId: u, techNetworkId: solPair.id, side: 'BUY', type: 'LIMIT', price: SOL_P1X, quantity: '0.00000001' }),
+    ).rejects.toMatchObject({ statusCode: 400, code: 'COIN_AMOUNT_BELOW_MINIMUM' });
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+    await bakiyeAyni(u);
   });
 });

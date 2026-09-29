@@ -13,8 +13,11 @@
  * Tek dosya, tek karar: bu yardımcılar dışında kod "coin mi" diye sormaz.
  */
 import type { MarketDeployment, MarketExchange, TechNetwork } from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
-import { coinTabaninaCevir, satirMiktari, tabandanCoinMetni } from '../market/coin-birimi';
+import { coinTabaninaCevir, satirMiktari, tabandanCoinMetni, tabanUsdDegeri } from '../market/coin-birimi';
+import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from '../market/coin-kapsami';
+import { coinFiyatKaynagi, type CoinFiyatKaynagi } from './coin-fiyati';
 
 export { coinTabaninaCevir, coinTutariP1x, tabandanCoinMetni } from '../market/coin-birimi';
 
@@ -39,16 +42,74 @@ export function coinAdediniCoz(quantity: number | string, ag: Pick<TechNetwork, 
     );
   }
   const taban = satirMiktari(coinTabaninaCevir(quantity));
-  const asgari = ag.minQuantityE8 ?? 1n;
-  if (taban < asgari) {
+  // KARAR 27 (b)(2) — `minQuantityE8` = Binance `LOT_SIZE.stepSize`: hem en
+  // küçük adet hem ADIM. Adımın altı "asgari altı"; üstü ama tam katı değilse
+  // hassasiyet hatası (COIN_PRECISION ailesi — bu coin o haneyi taşımaz).
+  // Yuvarlanmaz: oyuncunun yazdığından başka bir miktar işlenmez.
+  const adim = ag.minQuantityE8 ?? 1n;
+  if (taban < adim) {
     throw new HttpError(
       400,
-      `Minimum quantity is ${tabandanCoinMetni(asgari)}`,
-      { minimum: tabandanCoinMetni(asgari) },
+      `Minimum quantity is ${tabandanCoinMetni(adim)}`,
+      { minimum: tabandanCoinMetni(adim) },
       'COIN_AMOUNT_BELOW_MINIMUM',
     );
   }
+  if (taban % adim !== 0n) {
+    throw new HttpError(
+      400,
+      `Quantity must be a multiple of ${tabandanCoinMetni(adim)}`,
+      { step: tabandanCoinMetni(adim) },
+      'COIN_PRECISION',
+    );
+  }
   return taban;
+}
+
+/**
+ * ASGARİ EMİR TUTARI (KARAR 27 (b)(1)): 500 P1X = 5 $ (100 P1X = 1 $, h.34).
+ * Kaynak: Binance spot `exchangeInfo` `NOTIONAL.minNotional` = 5 USDT — beş
+ * ilan edilen coinde aynı, 2026-09-29 00:31 UTC canlı okundu. Sayı uydurma
+ * değil, gerçek mekânın filtresi; `tools/nobet/coin-filtre-nobeti.py` salt okur
+ * denetler (sapma KIRMIZI, sessiz güncelleme yok).
+ */
+export const ASGARI_EMIR_P1X = 500;
+
+/**
+ * Kabulde asgari tutar: miktar × CANLI fiyat ≥ 500 P1X. Eşik kabul anında
+ * ölçülür (coin adedine sabitlenmez); kısmi dolumdan artan küçük kalan
+ * geçerlidir (gerçek borsa davranışı) — bu yüzden yalnız emir AÇILIRKEN
+ * çağrılır, eşleşmede değil. Tik yoksa 409 `PRICE_OFFLINE`: yedek fiyat YOK.
+ * Karşılaştırma kesin (yuvarlamasız) değerle: 4,99 $ reddedilir, 5,00 $ geçer.
+ */
+export async function coinAsgariTutariniDenetle(
+  sembol: string,
+  taban: bigint,
+  kaynak: CoinFiyatKaynagi = coinFiyatKaynagi(),
+  t = Date.now(),
+): Promise<void> {
+  if (!(ILAN_EDILEN_COINLER as readonly string[]).includes(sembol)) {
+    throw new HttpError(409, 'Coin is not in the announced set', { sembol }, 'COIN_RAIL_NOT_OPEN');
+  }
+  const tik = await kaynak.olc(sembol as IlanEdilenCoin, t);
+  if (!tik) {
+    throw new HttpError(409, `${sembol} price is offline`, { sembol }, 'PRICE_OFFLINE');
+  }
+  const fiyatP1x = new Decimal(String(tik.price)).mul(100);
+  const tutar = tabanUsdDegeri(taban, fiyatP1x);
+  if (tutar.lt(ASGARI_EMIR_P1X)) {
+    throw new HttpError(
+      400,
+      `Minimum order value is ${ASGARI_EMIR_P1X} P1X ($5.00)`,
+      {
+        minimumP1x: ASGARI_EMIR_P1X,
+        notionalP1x: tutar.toDecimalPlaces(2, Decimal.ROUND_DOWN).toString(),
+        priceP1x: fiyatP1x.toString(),
+        priceAt: tik.at,
+      },
+      'COIN_NOTIONAL_BELOW_MINIMUM',
+    );
+  }
 }
 
 /** Genel ağda adet tamsayı `number` olmak zorunda; metin gelirse 400 (coin ağı değil). */

@@ -36,6 +36,7 @@ import { calculateCoinQuote } from '../engine/coin-matching.engine';
 import {
   coinAdediniCoz,
   coinAgi,
+  coinAsgariTutariniDenetle,
   coinTutariP1x,
   emirMiktarMetni,
   genelAdediCoz,
@@ -100,6 +101,11 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
       }
       const tabanE8 = coin ? coinAdediniCoz(data.quantity, tradePair) : null;
       const adet = coin ? 0 : genelAdediCoz(data.quantity);
+      // 1c) KARAR 27 (b) — asgari emir: miktar × CANLI fiyat ≥ 500 P1X (5 $),
+      // yalnız kabulde (kısmi dolum kalanı geçerli). Tik yoksa 409 PRICE_OFFLINE.
+      if (coin) {
+        await coinAsgariTutariniDenetle(tradePair.baseItem.coinSymbol ?? '', tabanE8!);
+      }
 
       // 2) LIMIT order için fiyat zorunlu
       if (data.type === 'LIMIT' && !data.price) {
