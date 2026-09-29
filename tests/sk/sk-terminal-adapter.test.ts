@@ -117,6 +117,10 @@ describe('SK terminal · S1-a · add-only göç', () => {
    * UPDATE · veri INSERT'i · NOT NULL sütun tanımı (DEFAULT'suz).
    * `CREATE TRIGGER … BEFORE INSERT OR UPDATE OF …` bir veri yazımı değildir:
    * o ifade ayrı tanınır, gövdesi yazım sözcükleri için taranmaz.
+   * Dalga 2 birleşimi (M3 göçleriyle): YENİ tablo (`CREATE TABLE`) satırı
+   * olmayan tablodur — sütunları DEFAULT'suz NOT NULL olabilir; yabancı anahtarın
+   * `ON DELETE|UPDATE <eylem>` yan tümcesi bir kural tanımıdır, veri yazımı değil
+   * (yalnız o yan tümce silinip kalan ifade taranır).
    */
   it('T1c 20260927180000 sonrası HER göç yalnız ekler (coin_qty_e8 dahil)', () => {
     const dizin = join(process.cwd(), 'prisma/migrations');
@@ -138,7 +142,13 @@ describe('SK terminal · S1-a · add-only göç', () => {
         expect(ifade).not.toMatch(/\bRENAME\b/i);
         expect(ifade).not.toMatch(/\bALTER\s+COLUMN\b/i);
         expect(ifade).not.toMatch(/\bSET\s+NOT\s+NULL\b/i);
-        expect(ifade).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b|\bINSERT\b/i);
+        const fkEylemsiz = ifade.replace(
+          /\bON\s+(?:DELETE|UPDATE)\s+(?:CASCADE|RESTRICT|SET\s+NULL|SET\s+DEFAULT|NO\s+ACTION)\b/gi,
+          '',
+        );
+        expect(fkEylemsiz).not.toMatch(/\bTRUNCATE\b|\bDELETE\b|\bUPDATE\b|\bINSERT\b/i);
+        // yeni tablo: satırı yok, NOT NULL sütun eklemek mevcut veriye dokunmaz
+        if (/^\s*CREATE\s+TABLE\b/i.test(ifade)) continue;
         // NOT NULL yalnız `IS NOT NULL` (kural ifadesi) ya da DEFAULT'lu sütunda
         for (const satir of ifade.split('\n')) {
           if (!/NOT\s+NULL/i.test(satir)) continue;

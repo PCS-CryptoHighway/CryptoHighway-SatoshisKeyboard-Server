@@ -13,7 +13,7 @@
     "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
     "Virtual token launches on Jupiter Studio’s bonding-curve rules are part of the mode."
    ],
-   "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No generated crowd, market maker or whale.",
+   "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale.",
    "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
@@ -105,7 +105,7 @@
    "nasil": [
     "Every real trade that moves the price is recorded with its size and the price before and after.",
     "The alarm lists up to five of the largest, newest first on ties, without names.",
-    "No pump, dump or whale is generated: if nobody traded big, the list is empty.",
+    "No pump, dump or whale is invented: if nobody traded big, the list is empty.",
     "Your own big trades appear too — the record is the same for everyone."
    ],
    "prototip": "Game server: ranked from the real impact records; no threshold is invented.",

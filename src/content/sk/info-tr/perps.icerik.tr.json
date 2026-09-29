@@ -12,7 +12,7 @@
     "Başlık, son 10 dakikada her iki tarafta likide edilen her pozisyonun büyüklüğünü toplar, büyük ya da küçük.",
     "Akışı herkes aynı görür; bu yüzden bir bilgidir, bir üstünlük değil. Büyük bir likidasyon dünya sohbetinde de sistem satırı olarak görünür."
    ],
-   "prototip": "Yalnız gerçek oyuncuların pozisyonları, oyun sunucusundan; hiçbir şey üretilmez ve cüzdan adresi gösterilmez. Kimse büyük pozisyon tutmuyorsa panel bunu söyler ve rakam göstermez.",
+   "prototip": "Yalnız gerçek oyuncuların pozisyonları, oyun sunucusundan; hiçbir şey uydurulmaz ve cüzdan adresi gösterilmez. Kimse büyük pozisyon tutmuyorsa panel bunu söyler ve rakam göstermez.",
    "dengeler": [
     "Sürekli zincir okuması her gün para götürür.",
     "Bir likidasyon akışı, oyuncuları hareketin peşinden koşmaya kışkırtabilir."

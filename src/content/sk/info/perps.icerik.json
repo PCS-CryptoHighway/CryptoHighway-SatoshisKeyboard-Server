@@ -12,7 +12,7 @@
     "The header adds up the size of every position liquidated on each side over the last 10 minutes, big or small.",
     "Everyone sees the same flow, so it is information, not an edge. A big liquidation also appears in world chat as a system line."
    ],
-   "prototip": "Only real players’ positions, from the game server; nothing is generated and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.",
+   "prototip": "Only real players’ positions, from the game server; nothing is invented and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.",
    "urun": "On-chain: read from the Jupiter Perps position accounts, because the Perps API is still being built. Reading them continuously has a running cost.",
    "urunKarari": true,
    "kararRef": "Design doc · Artifact, screen (real Jupiter Perps flow)",

@@ -532,7 +532,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: '47 seeded Primal Ancient Legendary owners whose streaks break on fixed in-game days; your seat uses your own Daily Streak.',
-        sonra: 'No seeded owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.',
+        sonra: 'No invented owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.',
       },
     },
   },
@@ -1683,7 +1683,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'IN-GAME DATA: positions and wallet addresses are generated; they liquidate against live Binance prices.',
-        sonra: 'Only real players’ positions, from the game server; nothing is generated and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.',
+        sonra: 'Only real players’ positions, from the game server; nothing is invented and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.',
       },
     },
   },
@@ -1713,7 +1713,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game figures from a seeded model and in-game addresses.',
-        sonra: 'Figures come only from the game server’s ledger; nothing is seeded and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.',
+        sonra: 'Figures come only from the game server’s ledger; nothing is invented and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.',
       },
     },
   },
@@ -1968,7 +1968,7 @@ export const DUZELTMELER = {
       },
       "prototip": {
             "once": "The crowd, its market makers and its whales are generated in-game from the world seed.",
-            "sonra": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No generated crowd, market maker or whale."
+            "sonra": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale."
       }
 },
   },
@@ -2129,7 +2129,7 @@ export const DUZELTMELER = {
             "sonra": [
                   "Every real trade that moves the price is recorded with its size and the price before and after.",
                   "The alarm lists up to five of the largest, newest first on ties, without names.",
-                  "No pump, dump or whale is generated: if nobody traded big, the list is empty.",
+                  "No pump, dump or whale is invented: if nobody traded big, the list is empty.",
                   "Your own big trades appear too — the record is the same for everyone."
             ]
       },
@@ -2315,7 +2315,7 @@ export const DUZELTMELER = {
       },
       "prototip": {
             "once": "Without protection 1 to 3 snipers buy every 5 seconds for the first 15 seconds; with it, each of those 5-second steps has a 30% chance of one.",
-            "sonra": "Game server: the fee schedule is the same; no sniper is generated."
+            "sonra": "Game server: the fee schedule is the same; no sniper is invented."
       }
 },
   },

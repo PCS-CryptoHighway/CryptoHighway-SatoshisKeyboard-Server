@@ -24,7 +24,7 @@
     "Koltuk, sırada en uzun seriye sahip Primal Ancient Legendary sahibine geçer; koltuk yalnız dolduracak sahip kalmadığında boş kalır.",
     "Bir Primal Ancient Legendary satın alınabilir ama bir seri satın alınamaz; bu yüzden koltuk tek başına satın alınamaz."
    ],
-   "prototip": "Tohumlu sahip yok: en uzun canlı Günlük Seri'ye sahip gerçek sahipler oturur; son eylemi dünden önce olan seri kırılmış sayılır. Konsey her gün 00:05 UTC'de kaydedilir; koltuk değişimi olduğu gün görünür."
+   "prototip": "Uydurma sahip yok: en uzun canlı Günlük Seri'ye sahip gerçek sahipler oturur; son eylemi dünden önce olan seri kırılmış sayılır. Konsey her gün 00:05 UTC'de kaydedilir; koltuk değişimi olduğu gün görünür."
   },
   "council.power": {
    "baslik": "Konsey ne yapabilir",
