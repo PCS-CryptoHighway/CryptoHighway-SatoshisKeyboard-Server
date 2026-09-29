@@ -5,11 +5,12 @@
  * kaynak, burada ikinci liste YOK) birer `Item` satırı olarak doğar:
  * `coinSymbol` dolu (coin eşyasının TEK kimliği), `itemCode` `COIN_<SEMBOL>`.
  * Her biri için sanal $ (P1X) quote'lu bir `TechNetwork` açılır,
- * `minQuantityE8 = 1` (en küçük emir 0,00000001 coin). Coin ağı ITEM quote
- * alamaz — veritabanı trigger'ı zaten reddeder.
+ * `minQuantityE8` = coinin Binance adımı (`COIN_ADIMI_E8`, KARAR 27 (b)).
+ * Coin ağı ITEM quote alamaz — veritabanı trigger'ı zaten reddeder.
  *
  * İdempotent: eşya `itemCode` ile upsert (update yalnız `coinSymbol`), ağ
- * sabit id + bileşik anahtarla "varsa dokunma". Yalnız dev/test DB'de koşar;
+ * sabit id + bileşik anahtarla "varsa açma"; var olan ağın `minQuantityE8`i
+ * tablodan saparsa tabloya çekilir (G3'ün `1`i dahil). Yalnız dev/test DB'de koşar;
  * CANLI DB'ye tohumlamak Reader'ındır (not §4.2 G3).
  *
  * ⚠ Görsel: `imageUrl` BOŞ dizedir — uydurma CDN adresi yazılmaz ("her şey
@@ -33,11 +34,29 @@ const COIN_ADI: Record<IlanEdilenCoin, string> = {
   PAXG: 'PAX Gold',
 };
 
+/**
+ * COIN ADIMI (taban birim, 1 coin = 10⁸) — KARAR 27 (b)(2).
+ * Kaynak: Binance spot `GET /api/v3/exchangeInfo` · `LOT_SIZE.stepSize`,
+ * 2026-09-29 00:31 UTC canlı okundu (aynı okumada `NOTIONAL.minNotional` beşinde
+ * de 5 USDT → `ASGARI_EMIR_P1X`). BTC 0,00001 · ETH 0,0001 · SOL 0,001 ·
+ * JUP 0,1 · PAXG 0,0001. Emir adedi bu sayının tam katıdır, altı reddedilir.
+ * Borsa değiştirirse burası SESSİZCE güncellenmez: `tools/nobet/coin-filtre-nobeti.py`
+ * (salt okur) KARAR tablosu ve canlı `exchangeInfo` ile karşılaştırır, sapma KIRMIZI.
+ */
+export const COIN_ADIMI_E8: Record<IlanEdilenCoin, bigint> = {
+  BTC: 1_000n,
+  ETH: 10_000n,
+  SOL: 100_000n,
+  JUP: 10_000_000n,
+  PAXG: 10_000n,
+};
+
 type Istemci = PrismaClient | Prisma.TransactionClient;
 
-export async function seedCoinEsyalari(prisma: Istemci): Promise<{ esya: number; ag: number }> {
+export async function seedCoinEsyalari(prisma: Istemci): Promise<{ esya: number; ag: number; adim: number }> {
   let esya = 0;
   let ag = 0;
+  let adim = 0;
   for (const sembol of ILAN_EDILEN_COINLER) {
     const item = await prisma.item.upsert({
       where: { itemCode: COIN_ITEM_CODE(sembol) },
@@ -59,7 +78,13 @@ export async function seedCoinEsyalari(prisma: Istemci): Promise<{ esya: number;
       (await prisma.techNetwork.findFirst({
         where: { baseItemId: item.id, quoteAsset: 'P1X', quoteItemId: null },
       }));
-    if (varOlan) continue;
+    if (varOlan) {
+      if (varOlan.minQuantityE8 !== COIN_ADIMI_E8[sembol]) {
+        await prisma.techNetwork.update({ where: { id: varOlan.id }, data: { minQuantityE8: COIN_ADIMI_E8[sembol] } });
+        adim++;
+      }
+      continue;
+    }
 
     await prisma.techNetwork.create({
       data: {
@@ -69,11 +94,11 @@ export async function seedCoinEsyalari(prisma: Istemci): Promise<{ esya: number;
         quoteItemId: null,
         status: 'ACTIVE',
         minQuantity: 1, // coin ağında okunmaz; varsayılan olduğu gibi kalır
-        minQuantityE8: 1n,
+        minQuantityE8: COIN_ADIMI_E8[sembol],
         pricePrecision: 2,
       },
     });
     ag++;
   }
-  return { esya, ag };
+  return { esya, ag, adim };
 }

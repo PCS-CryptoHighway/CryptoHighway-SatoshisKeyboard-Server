@@ -82,7 +82,11 @@ export type TradePairView = {
   quoteItemCode: string | null;
   status: string;
   minQuantity: number;
-  /** KARAR 25 — coin ağında asgari emir, coin METNİ ("0.00000001"); genel ağda null. */
+  /**
+   * KARAR 25/27 (b) — coin ağında asgari adet = ADIM, coin METNİ (SOL "0.001",
+   * Binance LOT_SIZE); adet bunun tam katıdır. Ayrıca kabulde adet × canlı fiyat
+   * ≥ 500 P1X (400 `COIN_NOTIONAL_BELOW_MINIMUM`). Genel ağda null.
+   */
   minQuantityCoin: string | null;
   /** Coin ağının sembolü ('BTC' … 'PAXG'); genel ağda null. Coin ağı yalnız P1X quote. */
   coinSymbol: string | null;
