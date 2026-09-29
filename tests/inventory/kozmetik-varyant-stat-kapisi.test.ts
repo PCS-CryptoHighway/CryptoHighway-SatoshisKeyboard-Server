@@ -70,6 +70,13 @@ const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {
     'sahiplik satırı select\'i — kozmetik varyant kartla istemciye gider, hesaba girmez',
   'src/features/user/item/envanter-haritasi.kurulum.ts':
     'HaritaKarti.cosmeticVariant — salt taşıma; kanal/rozet/adet mantığına dokunmaz',
+  // 2026-09-29 — M2 (dalga 3) iki YAZICI: `SK_COSMETIC` satırı doğarken varyant =
+  // kozmetik kimliği. İkisi de yalnız YAZAR (`data: { cosmeticVariant }`), okumaz;
+  // güç sözlüğünden kök taşımadıkları aşağıdaki disjointlik testiyle ölçülür.
+  'src/features/sk-ilerleme/seri.service.ts':
+    'seri kilometre taşı kozmetiği (7·30·100) — yeni SK_COSMETIC satırına kozmetik kimliğini yazar',
+  'src/features/sk-paket/paket.service.ts':
+    'paket kozmetik ödülü — yeni SK_COSMETIC satırına çekilen kozmetiğin kimliğini yazar',
 };
 
 /** Yorumları boşlukla doldurur; satır yapısı korunur, string içleri dokunulmaz. */
