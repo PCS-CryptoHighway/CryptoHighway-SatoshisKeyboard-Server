@@ -49,6 +49,7 @@ import etkinlikRouter from '../sk-etkinlik/etkinlik.route'; // M3-S4-B
 import { SK_EVENTS_BAYRAGI } from '../sk-etkinlik/etkinlik.service'; // M3-S4-B
 import davetRouter from '../sk-buyume/davet.route';
 import hediyeRouter from '../sk-buyume/hediye.route';
+import lfkRouter from '../sk-lfk/lfk.route'; // M4 · S5-a (kendi bayrağı router'ın içinde)
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -78,6 +79,7 @@ router.use(['/gift', '/gifts'], skModulKapisi(SK_HEDIYE_BAYRAGI));
 router.use(hediyeRouter);
 router.use('/flow', skModulKapisi(SK_FLOW_BAYRAGI), akisRouter); // M3-S4-D
 router.use('/transparency', skModulKapisi(SK_TRANSPARENCY_BAYRAGI), seffaflikRouter); // M3-S4-D
+router.use('/lfk', lfkRouter); // M4 · S5-a: LASER · LSA · LFK eşyaları
 
 /**
  * @openapi

@@ -2,7 +2,7 @@
   "surum": 1,
   "dosya": "lfk.json",
   "sema": "sema.json",
-  "aciklama": "LASER / Laser Focus Again kuralları. sk-prototype/tests/m7.test.ts (13) birebir + 3 yeni LASER replay iskeleti (S5-a).",
+  "aciklama": "LASER / Laser Focus Again kuralları. sk-prototype/tests/m7.test.ts (13) birebir + 3 yeni LASER replay vektörü (S5-a, sk-lfk/laser-replay.rules.ts).",
   "sayim": {
     "m7": 13,
     "yeni": 3,
@@ -1428,33 +1428,658 @@
     },
     {
       "id": "lfk.yeni.laser-replay-01",
-      "tur": "iskelet",
+      "tur": "saf",
       "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
       "grup": "LASER replay",
       "ad": "a clean hit ledger replays to the same score",
       "niyet": "Doğru vuruş defteri sunucu replay'inde aynı skoru verir (✓).",
       "sahip": "S5-a",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "defter",
+          "ifade": {
+            "$cagir": "laserCleanLedger",
+            "args": [
+              3,
+              150
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "defter"
+              },
+              "yol": [
+                "born"
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              250,
+              400,
+              550
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$cagir": "replayLaser",
+            "args": [
+              {
+                "seed": "lfk-vektor",
+                "runId": "run-01",
+                "ledger": {
+                  "$al": {
+                    "$d": "defter"
+                  },
+                  "yol": [
+                    "ledger"
+                  ]
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": [
+              {
+                "$al": {
+                  "$d": "r"
+                },
+                "yol": [
+                  "hits"
+                ]
+              },
+              {
+                "$al": {
+                  "$d": "r"
+                },
+                "yol": [
+                  "maxCombo"
+                ]
+              },
+              {
+                "$al": {
+                  "$d": "r"
+                },
+                "yol": [
+                  "wrong"
+                ]
+              }
+            ],
+            "esle": "toEqual",
+            "beklenen": [
+              3,
+              3,
+              0
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "points"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$cagir": "@topla",
+              "args": [
+                {
+                  "$dizi": {
+                    "ad": "k",
+                    "bas": 0,
+                    "son": 3,
+                    "ifade": {
+                      "$cagir": "hitPoints",
+                      "args": [
+                        {
+                          "$islem": "+",
+                          "a": {
+                            "$d": "k"
+                          },
+                          "b": 1
+                        },
+                        150,
+                        {
+                          "$al": {
+                            "$d": "defter"
+                          },
+                          "yol": [
+                            "life",
+                            {
+                              "$d": "k"
+                            }
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "replayLaser",
+              "args": [
+                {
+                  "seed": "lfk-vektor",
+                  "runId": "run-01",
+                  "ledger": {
+                    "$al": {
+                      "$d": "defter"
+                    },
+                    "yol": [
+                      "ledger"
+                    ]
+                  }
+                }
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "$d": "r"
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-02",
+                    "ledger": {
+                      "$al": {
+                        "$d": "defter"
+                      },
+                      "yol": [
+                        "ledger"
+                      ]
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "points"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$al": {
+                "$d": "r"
+              },
+              "yol": [
+                "points"
+              ]
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        }
+      ]
     },
     {
       "id": "lfk.yeni.laser-replay-02",
-      "tur": "iskelet",
+      "tur": "saf",
       "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
       "grup": "LASER replay",
       "ad": "a hit on a target that already faded voids the run",
       "niyet": "Sönmüş hedefe vuruş: replay VOID (✗).",
       "sahip": "S5-a",
-      "adimlar": []
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [
+                        {
+                          "i": 0,
+                          "tMs": 1700
+                        }
+                      ],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "ad": "r",
+          "ifade": {
+            "$cagir": "replayLaser",
+            "args": [
+              {
+                "seed": "lfk-vektor",
+                "runId": "run-01",
+                "ledger": {
+                  "hits": [
+                    {
+                      "i": 0,
+                      "tMs": 2000
+                    }
+                  ],
+                  "misses": [],
+                  "powers": [],
+                  "endedMs": {
+                    "$sabit": "REFLEX.runMs"
+                  }
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": [
+              {
+                "$al": {
+                  "$d": "r"
+                },
+                "yol": [
+                  "ok"
+                ]
+              },
+              {
+                "$al": {
+                  "$d": "r"
+                },
+                "yol": [
+                  "reason"
+                ]
+              },
+              {
+                "$al": {
+                  "$d": "r"
+                },
+                "yol": [
+                  "atMs"
+                ]
+              }
+            ],
+            "esle": "toEqual",
+            "beklenen": [
+              false,
+              "DEAD_TARGET",
+              2000
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [
+                        {
+                          "i": 0,
+                          "tMs": {
+                            "$islem": "+",
+                            "a": 250,
+                            "b": {
+                              "$cagir": "targetLifeMs",
+                              "args": [
+                                250
+                              ]
+                            }
+                          }
+                        }
+                      ],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "DEAD_TARGET"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [
+                        {
+                          "i": 0,
+                          "tMs": 400
+                        },
+                        {
+                          "i": 0,
+                          "tMs": 500
+                        }
+                      ],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "DEAD_TARGET"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [
+                        {
+                          "i": 1,
+                          "tMs": 300
+                        }
+                      ],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "DEAD_TARGET"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        }
+      ]
     },
     {
       "id": "lfk.yeni.laser-replay-03",
-      "tur": "iskelet",
+      "tur": "saf",
       "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
       "grup": "LASER replay",
       "ad": "a ledger that runs past the clock voids the run",
       "niyet": "Zaman taşması (45 s sonrası vuruş): replay VOID (✗).",
       "sahip": "S5-a",
-      "adimlar": []
+      "adimlar": [
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$islem": "+",
+                        "a": {
+                          "$sabit": "REFLEX.runMs"
+                        },
+                        "b": 500
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [],
+                      "misses": [
+                        {
+                          "$sabit": "REFLEX.runMs"
+                        }
+                      ],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "PAST_CLOCK"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [
+                        {
+                          "i": 0,
+                          "tMs": {
+                            "$sabit": "REFLEX.runMs"
+                          }
+                        }
+                      ],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "PAST_CLOCK"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$islem": "+",
+                        "a": {
+                          "$sabit": "REFLEX.runMs"
+                        },
+                        "b": 501
+                      }
+                    }
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "PAST_CLOCK"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    },
+                    "serverElapsedMs": 10000
+                  }
+                ]
+              },
+              "yol": [
+                "reason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "WALL_CLOCK"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$cagir": "replayLaser",
+                "args": [
+                  {
+                    "seed": "lfk-vektor",
+                    "runId": "run-01",
+                    "ledger": {
+                      "hits": [],
+                      "misses": [],
+                      "powers": [],
+                      "endedMs": {
+                        "$sabit": "REFLEX.runMs"
+                      }
+                    },
+                    "serverElapsedMs": 46800
+                  }
+                ]
+              },
+              "yol": [
+                "ok"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:164 (§4.1 laser/finish)"
+        }
+      ]
     }
   ]
 }

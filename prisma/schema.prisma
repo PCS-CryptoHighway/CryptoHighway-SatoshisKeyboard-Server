@@ -5411,6 +5411,10 @@ model SkLfkRun {
   dropItemId String?
   status     SkRunStatus  @default(OPEN)
   voidReason String?
+  /// S5-a: koşu BAŞINDA takılı eşyaların anlık görüntüsü (replay bunu okur; koşu içinde takas etkisiz).
+  loadoutJson Json?
+  /// S5-a: sunucu replay özeti `{hits, misses, wrong, maxCombo, avgReactionRatio, runGold, pouchGold, drops[], items[]}`; VOID'de `{reason, atMs, detail}`.
+  resultJson  Json?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -5440,6 +5444,12 @@ model SkFocusSession {
   voidReason   String?
   /// Tek açık seans kuralının idempotent anahtarı (istemci üretir).
   clientKey    String?
+  /// S5-a: seans BAŞINDA takılı eşyaların anlık görüntüsü.
+  loadoutJson  Json?
+  /// S5-a: seansta ateşlenen güçler `[{itemId, at}]` (Lock-on · Lucky Strike; eşya başına bir kez).
+  powersJson   Json?
+  /// S5-a: bitiş özeti `{trades, wins, maxCombo, pnlUsd, runGold, pouchGold, drops[], items[], steps[]}`.
+  resultJson   Json?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
