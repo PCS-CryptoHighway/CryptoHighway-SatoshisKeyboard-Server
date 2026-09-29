@@ -107,7 +107,17 @@ export type EconomyMutationKind =
    * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +
    * tekrar korumasıdır (`caravan-official:<uid>:<clientKey>`), `deltaGold: 0`.
    */
-  | 'CARAVAN_OFFICIAL_PURCHASE';
+  | 'CARAVAN_OFFICIAL_PURCHASE'
+  /**
+   * KASA (VAULT) TAKASI (DERSLER KARAR 27 (a)) — coin rayının resmi giriş/çıkışı.
+   * BUY: oyuncu miktar × canlı tik + %0,1 ücret öder (negatif P1X); SELL: coin düşer,
+   * oyuncu miktar × tik − ücret alır (pozitif P1X, `source: 'GAMEPLAY'` — satın alma
+   * kaynağı değil, oyuncunun kendi coin'inin karşılığı; gerçek para bu yola giremez).
+   * Ücret kimseye yatırılmaz (yok edilir). Anahtar `sk-coin-kasa:<uid>:<clientKey>`,
+   * refId = `CoinKasaIslemi.id`; havuz MAIN. Tek karar yeri `marketplace/coin-kasa.ts`.
+   */
+  | 'SK_COIN_KASA_BUY'
+  | 'SK_COIN_KASA_SELL';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

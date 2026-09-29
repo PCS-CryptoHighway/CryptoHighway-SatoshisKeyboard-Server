@@ -3177,6 +3177,40 @@ model UserSegment {
   @@index([spendVelocityFlag])
 }
 
+/// KASA TAKASI DEFTERİ (DERSLER KARAR 27 (a), 2026-09-29; göç `20260929050000_coin_kasa`).
+/// Sistemin canlı Binance tikiyle oyuncudan aldığı / oyuncuya sattığı her coin
+/// işlemi. Add-only ve DONMUŞ: DB trigger'ı UPDATE/DELETE'i reddeder
+/// (`COIN_KASA_LEDGER_FROZEN`). Her satır Binance tarihçesiyle karşılaştırılabilir.
+/// Emir defterine (`MarketDeployment`/`MarketExchange`) yazmaz — Kasa emir koymaz.
+model CoinKasaIslemi {
+  id         String   @id @default(uuid())
+  userId     String
+  /// `Item.coinSymbol` (ILAN_EDILEN_COINLER) — coin eşyasının tek kimliği.
+  coinSymbol String
+  /// 'BUY' oyuncu alır (P1X öder) · 'SELL' oyuncu satar (P1X alır). DB CHECK.
+  side       String
+  /// Coin adedi, taban birim (1 coin = 10^8) — `UserItem.quantityE8` ile aynı birim.
+  quantityE8 BigInt
+  /// Tikin fiyatı P1X/coin (tik $ × 100), ≤ 6 ondalık — `MarketDeployment.price` ile aynı ölçek.
+  priceP1x   Decimal  @db.Decimal(36, 6)
+  /// Tikin zamanı (Binance akışının flush anı) — tarihçeyle karşılaştırma anahtarı.
+  tickAt     DateTime @db.Timestamptz(3)
+  /// miktar × fiyat KESİN (yuvarlamasız) P1X; yuvarlama farkı buradan okunur (≤ 1).
+  exactP1x   Decimal  @db.Decimal(36, 8)
+  /// Yuvarlanmış brüt (BUY yukarı / SELL aşağı) · ücret (yok edilir) · net (bakiyede oynayan).
+  /// BUY: net = gross + fee · SELL: net = gross − fee (DB CHECK).
+  grossP1x   BigInt
+  feeP1x     BigInt
+  netP1x     BigInt
+  /// İstemci tekrar anahtarı: aynı anahtar ikinci kez ödemez (userId, clientKey tekil).
+  clientKey  String
+  createdAt  DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([userId, clientKey])
+  @@index([userId, createdAt])
+  @@index([coinSymbol, tickAt])
+}
+
 /// EconomyService.applyMutation idempotency kaydı — SubscriptionGrantLog
 /// deseninin genellenmiş hâli. Aynı idempotencyKey ile ikinci çağrı ilk
 /// sonucu döner; webhook/retry replay'lerine karşı tek koruma noktası.

@@ -4200,3 +4200,33 @@ ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_roundId_fkey"
     FOREIGN KEY ("roundId") REFERENCES "SkArcadeRound"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkArcadeEntry" ADD CONSTRAINT "SkArcadeEntry_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · COINS · Kasa takası defteri (2026-09-29, KARAR 27 (a)) — taban aynası.
+-- Donduran trigger + fonksiyon göçte (`20260929050000_coin_kasa`); taban yalnız tabloyu kurar.
+CREATE TABLE "CoinKasaIslemi" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "coinSymbol" TEXT NOT NULL,
+    "side" TEXT NOT NULL,
+    "quantityE8" BIGINT NOT NULL,
+    "priceP1x" DECIMAL(36,6) NOT NULL,
+    "tickAt" TIMESTAMPTZ(3) NOT NULL,
+    "exactP1x" DECIMAL(36,8) NOT NULL,
+    "grossP1x" BIGINT NOT NULL,
+    "feeP1x" BIGINT NOT NULL,
+    "netP1x" BIGINT NOT NULL,
+    "clientKey" TEXT NOT NULL,
+    "createdAt" TIMESTAMPTZ(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "CoinKasaIslemi_pkey" PRIMARY KEY ("id"),
+    CONSTRAINT "CoinKasaIslemi_side_kilidi" CHECK ("side" IN ('BUY', 'SELL')),
+    CONSTRAINT "CoinKasaIslemi_miktar_kilidi" CHECK ("quantityE8" > 0 AND "priceP1x" > 0 AND "exactP1x" > 0),
+    CONSTRAINT "CoinKasaIslemi_ucret_kilidi" CHECK (
+      "feeP1x" >= 0 AND "grossP1x" >= 0 AND "netP1x" >= 0
+      AND (("side" = 'BUY' AND "netP1x" = "grossP1x" + "feeP1x") OR ("side" = 'SELL' AND "netP1x" = "grossP1x" - "feeP1x"))
+    )
+);
+
+CREATE UNIQUE INDEX "CoinKasaIslemi_userId_clientKey_key" ON "CoinKasaIslemi"("userId", "clientKey");
+CREATE INDEX "CoinKasaIslemi_userId_createdAt_idx" ON "CoinKasaIslemi"("userId", "createdAt");
+CREATE INDEX "CoinKasaIslemi_coinSymbol_tickAt_idx" ON "CoinKasaIslemi"("coinSymbol", "tickAt");
