@@ -8,10 +8,10 @@
    "nedir": "Your virtual balance, shared by every mode that trades: Fun, Ranked, LFA focus sessions and Arcade rounds today. Design, not in the game yet: the manipulation mode and PvP Arena’s own equal $1,000.",
    "nasil": [
     "It accumulates. There is no daily reset.",
-    "If it reaches zero, refilling it with gold isn’t built yet.",
+    "If it reaches zero, refilling it with gold isn’t in the game yet.",
     "Idle virtual dollars earn no interest."
    ],
-   "prototip": "Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold is not built yet.",
+   "prototip": "Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold isn’t in the game yet.",
    "urun": "Off-chain on the game server: balances change many times a second.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards",
@@ -61,7 +61,7 @@
     "At minute 30 they turn to embers and flow back to the forge: “Want them back? Forge them.”",
     "Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too."
    ],
-   "prototip": "Timer runs on the game clock in this browser; the presenter panel can speed it up.",
+   "prototip": "Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",

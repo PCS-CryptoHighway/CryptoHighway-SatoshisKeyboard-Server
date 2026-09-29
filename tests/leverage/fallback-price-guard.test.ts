@@ -174,6 +174,21 @@ describe('MARKET emri — besleme karanlıkken para hareketi YOK', () => {
     expect(await pool(u)).toEqual({ balance: 10000, reserved: 0 });
   }, 60000);
 
+  it('OFFLINE künyesinde (PAXG — yedek fiyatı yok, akış yok) reddedilir; para hareketi yok', async () => {
+    const u = await mkUser('paxg');
+    await mkCore(u);
+    mockedQuoted.mockResolvedValue({ price: null, source: 'OFFLINE' });
+
+    await expect(
+      createOrder({ ...marketOrder(u), symbol: 'PAXGUSDT' } as never),
+    ).rejects.toMatchObject({ code: 'PRICE_FEED_UNAVAILABLE' });
+
+    // Eski `=== 'FALLBACK'` kontrolüyle burası FİYATSIZ bir PENDING emir
+    // yazar ve marjı rezerve ederdi (tip `Decimal | null` geçiyordu).
+    expect(await prisma.deployment.count({ where: { userId: u } })).toBe(0);
+    expect(await pool(u)).toEqual({ balance: 10000, reserved: 0 });
+  }, 60000);
+
   // MUTLU YOL BURADA TEKRARLANMAZ: `leverage.wallet-flow.test.ts:312`
   // ("MARKET emri ANINDA dolar, pozisyon açar") AYNI `createOrder`ı aynı
   // fixture'la çalıştırıyor. Kalkan mutlu yolu bozarsa O suite kırılır;
@@ -206,8 +221,9 @@ describe('yapısal kapı — korumasız okuyucu geri dönmesin', () => {
     expect(calls).toEqual([]);
   });
 
-  it('deployment.worker.ts FALLBACK künyesinde sembolü ATLAR', () => {
+  it('deployment.worker.ts PROXY dışı künyede (FALLBACK · OFFLINE) sembolü ATLAR', () => {
     const src = fs.readFileSync(path.join(ROOT, 'src/workers/deployment.worker.ts'), 'utf8');
-    expect(src).toMatch(/source === 'FALLBACK'\)\s*continue;/);
+    // 2026-09-28: künye üçlü (PROXY · FALLBACK · OFFLINE) — yalnız PROXY dolum yapar.
+    expect(src).toMatch(/source !== 'PROXY'\)\s*continue;/);
   });
 });

@@ -38,9 +38,10 @@ const EN = new Map(
 );
 
 describe('TR dil anahtarı', () => {
-  it('34 grup, EN ile aynı küme', () => {
+  // 34 prototip grubu + 1 el yazısı grup (`ch`, M1-E §9 D3 — 2026-09-28).
+  it('35 grup (34 prototip + ch), EN ile aynı küme', () => {
     expect(TR.map((d) => d.grup).sort()).toEqual([...EN.keys()].sort());
-    expect(TR).toHaveLength(34);
+    expect(TR).toHaveLength(35);
   });
 
   it('D1 — durum yalnız onayli | pending', () => {

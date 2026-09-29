@@ -38,7 +38,7 @@
     "An identical item has the same tier and the same + level. It is used up.",
     "A Copy Scroll stands in for the identical item."
    ],
-   "prototip": "In-game items in this browser.",
+   "prototip": "The forge isn’t in the game yet; this page describes the design.",
    "urun": "In-game items and scrolls.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
@@ -98,7 +98,7 @@
     "The seed is revealed later, and anyone can recompute every roll made with it.",
     "Nothing is written on-chain, so it’s free. The seed record is published without gaps."
    ],
-   "prototip": "The in-game server seed lives in this browser and is revealed every 20 rolls; the last 20 are kept. Recompute revealed rolls rechecks forge strikes and pack openings; LFA + and reforge use the same dice but aren’t listed. Presenter overrides are marked and skipped.",
+   "prototip": "Design, not in the game yet: the server seed is revealed every 20 rolls and the last 20 are kept; recomputing revealed rolls rechecks forge strikes and pack openings. Nothing is rolled today.",
    "urun": "Server seed kept secret until reveal; the published record lets anyone check.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge"
@@ -127,7 +127,7 @@
     "Standard items stay in the game: they don’t show in your wallet and can’t be sold.",
     "From Paragon on, keyboards and Masters trade freely: on the game’s marketplace for KEYS, with a commission to the for-sale stock, and royalty-free on Magic Eden or Tensor for SOL."
    ],
-   "prototip": "The mint address is generated locally. H2O cost: 0.003 SOL at the live SOL price, converted at an in-game H2O price of $0.10, plus 5%, rounded up to 0.1 H2O, charged only if the transformation succeeds.",
+   "prototip": "Design, not in the game yet: the H2O cost is 0.003 SOL at the live SOL price, converted at an H2O price of $0.10 (in-game value), plus 5%, rounded up to 0.1 H2O, charged only if the transformation succeeds. Nothing is minted today.",
    "urun": "Metaplex Core NFT on Solana; Kora pays the network fee.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (items start in-game)",

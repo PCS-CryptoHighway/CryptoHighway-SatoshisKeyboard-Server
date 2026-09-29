@@ -15,6 +15,7 @@ import {
 import { matchOrder } from '../features/marketplace/engine/matching.engine';
 import { releaseFunds } from '../features/memoryCore/memoryCore.service';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
+import { coinEmri, emirDolanMetni, emirMiktarMetni } from '../features/marketplace/coin-emri';
 
 export class MarketDeploymentWorker {
   private worker: Worker;
@@ -177,14 +178,13 @@ export class MarketDeploymentWorker {
           }
         }
 
+        // KARAR 25 — coin emrinde dolan `filledQuantityE8`de (int4 0'a kilitli).
+        const doldu = coinEmri(order) ? (order.filledQuantityE8 ?? 0n) > 0n : order.filledQuantity > 0;
         await tx.marketDeployment.update({
           where: { id: order.id },
           data: {
             reservedAmount: new Prisma.Decimal(0),
-            status:
-              order.filledQuantity > 0
-                ? MarketDeploymentStatus.FILLED
-                : MarketDeploymentStatus.CANCELLED,
+            status: doldu ? MarketDeploymentStatus.FILLED : MarketDeploymentStatus.CANCELLED,
             filledAt: new Date(),
           },
         });
@@ -192,7 +192,7 @@ export class MarketDeploymentWorker {
         logger.info('[MarketDeploymentWorker] MARKET order finalized', {
           orderId,
           releasedReservation: leftover.toString(),
-          finalStatus: order.filledQuantity > 0 ? 'FILLED' : 'CANCELLED',
+          finalStatus: doldu ? 'FILLED' : 'CANCELLED',
         });
       });
     } catch (error) {
@@ -215,6 +215,8 @@ export class MarketDeploymentWorker {
         side: true,
         quantity: true,
         filledQuantity: true,
+        quantityE8: true,
+        filledQuantityE8: true,
         techNetworkId: true,
       },
     });
@@ -229,8 +231,8 @@ export class MarketDeploymentWorker {
             orderId: order.id,
             techNetworkId: order.techNetworkId,
             side: order.side,
-            quantity: String(order.quantity),
-            filledQuantity: String(order.filledQuantity),
+            quantity: emirMiktarMetni(order),
+            filledQuantity: emirDolanMetni(order),
           },
         });
       } catch (error) {

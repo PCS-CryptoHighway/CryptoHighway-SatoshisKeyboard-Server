@@ -10,14 +10,17 @@ import logger from '../../../core/config/logger';
 import { TxOnly } from '../../../core/config/db';
 import { withDrawFunds, depositFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
 import { getBotUserIds, isBotUser } from '../../bots/bot.identity';
+import { coinAgi } from '../coin-emri';
+import { matchCoinOrder } from './coin-matching.engine';
 
 type MatchResult = {
   matchedOrders: Array<{
     oppositeOrderId: string;
-    matchedQuantity: number;
+    /** Genel ağda adet (number); coin ağında taban birim E8 (bigint) — KARAR 25. */
+    matchedQuantity: number | bigint;
     price: Prisma.Decimal;
   }>;
-  totalFilledQuantity: number;
+  totalFilledQuantity: number | bigint;
   filledOrderIds: string[];
 };
 
@@ -74,6 +77,17 @@ export async function matchOrder(
   tradePair: TechNetwork,
   limit: number = 50,
 ): Promise<MatchResult & { hasMore: boolean }> {
+  // KARAR 25 (G4) — coin ağı ayrı motora gider (adet E8, yalnız P1X); bu
+  // fonksiyonun kalanı genel ağ için bayt bayt aynı kalır.
+  if (coinAgi(tradePair)) {
+    const r = await matchCoinOrder(tx, order, tradePair, limit);
+    return {
+      matchedOrders: r.matchedOrders.map(m => ({ oppositeOrderId: m.oppositeOrderId, matchedQuantity: m.matchedQuantityE8, price: m.price })),
+      totalFilledQuantity: r.totalFilledQuantityE8,
+      filledOrderIds: r.filledOrderIds,
+      hasMore: r.hasMore,
+    };
+  }
   const oppositeSide: MarketDeploymentSide = order.side === 'BUY' ? 'SELL' : 'BUY';
 
   logger.debug('matching.engine.start', {

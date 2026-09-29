@@ -6,24 +6,21 @@
  *
  * 5 kozmetik-koleksiyon item'ı: HİÇBİR stat/effect config'i YOK (kod-yolu
  * bağlanmadı → yapısal olarak P2W-imkânsız). Lore + mantra description'da
- * (ItemDetailView satın alma öncesi felsefeyi gösterir — B7). Vendor
- * (caravan_trader) Gold karşılığı satar → Gold SINK; fiyatlar deterministik
- * ve önden görünür (guardrail: sürpriz yok, pencere yok, geri sayım yok).
+ * (ItemDetailView satın alma öncesi felsefeyi gösterir — B7). Satış
+ * CARAVAN · OFFICIAL'da (h.50, 2026-09-28): sabit Gold fiyatı → Gold SINK;
+ * fiyatlar deterministik ve önden görünür (sürpriz yok, pencere yok, geri
+ * sayım yok). `caravan_trader` hesabı ve emirleri söküldü.
  *
- * Idempotent: yalnız BU 5 pair'deki vendor emirlerini iptal edip yeniden
- * kurar; başka hiçbir emre dokunmaz.
+ * Idempotent: yalnız item + ITEM/GOLD pair'ini (oyuncu ilanları için) kurar.
  */
 
 import prisma from '../src/core/config/db';
-import { addUserItemByCode } from '../src/features/user/item/user.item.service';
-import {
-  createMarketDeployment,
-  cancelMarketDeploymentBySystem,
-} from '../src/features/marketplace/deployment/market.deployment.service';
+import { RESMI_ROZET } from '../src/features/caravan/official/caravan-official.katalog';
 
 const DRY_RUN = process.env.DRY_RUN === '1';
-const VENDOR_ID = 'system_caravan_trader';
-const STOCK_QTY = 3; // kıtlık iddiası YOK — tükenince dürüstçe yeniden stoklanır
+// Satış: CARAVAN · OFFICIAL (h.50) — sabit Gold fiyatı, emir defteri yok.
+// `priceGold` kanondur; `caravan-official.katalog.ts` DOKTRIN_FIYATLARI onunla
+// birebir olmak zorunda (nöbet: tests/caravan/caravan-official.test.ts).
 
 /** Kanon: ContentPacks/bushido-content-pack.md (iOS repo). */
 const BUSHIDO_ITEMS: {
@@ -77,8 +74,6 @@ async function main() {
   const fireMaster = await prisma.item.findUnique({ where: { itemCode: 'FIRE_MASTER' } });
   const gameId = fireMaster?.gameId ?? null;
 
-  const vendor = await prisma.user.findUnique({ where: { id: VENDOR_ID } });
-  if (!vendor) throw new Error('Vendor hesabı yok — önce seed-vendor-liquidity');
 
   for (const def of BUSHIDO_ITEMS) {
     console.log(`${def.itemCode} — ${def.priceGold.toLocaleString()} Gold`);
@@ -119,30 +114,7 @@ async function main() {
       console.log(`  pair oluşturuldu: ${pair.id}`);
     }
 
-    // 3) Bu pair'deki eski vendor emirlerini iptal (idempotent rerun).
-    const stale = await prisma.marketDeployment.findMany({
-      where: {
-        userId: VENDOR_ID,
-        techNetworkId: pair.id,
-        status: { in: ['OPEN', 'PARTIAL'] },
-      },
-      select: { id: true },
-    });
-    for (const o of stale) await cancelMarketDeploymentBySystem(o.id);
-
-    // 4) Stok + tek kademe SELL (fiyat önden görünür, sabit).
-    await prisma.$transaction(tx =>
-      addUserItemByCode(tx, VENDOR_ID, def.itemCode, STOCK_QTY, 0, 'EARNED', 'UNKNOWN'),
-    );
-    await createMarketDeployment({
-      userId: VENDOR_ID,
-      techNetworkId: pair.id,
-      side: 'SELL',
-      type: 'LIMIT',
-      quantity: STOCK_QTY,
-      price: String(def.priceGold),
-    });
-    console.log(`  SELL ${STOCK_QTY} @ ${def.priceGold} GOLD ✓`);
+    console.log(`  ${RESMI_ROZET} @ ${def.priceGold} GOLD (sabit fiyat; emir kurulmaz)`);
   }
 
   console.log('\n=== Bitti ===');

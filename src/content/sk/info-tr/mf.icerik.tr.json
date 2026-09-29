@@ -13,7 +13,7 @@
     "Düşme hızı BTC'nin canlı 1 dakikalık oynaklığını izler: piyasa sakinken yavaş, hareketliyken hızlı.",
     "← ve → kaydırır, ↓ hızlandırır, Boşluk bir anda düşürür. Telefonda bir sütuna dokun."
    ],
-   "prototip": "Tarayıcında koşar. Hız Binance fiyatını, akış yanıt vermediğinde oyun içi fiyatı okur.",
+   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır.",
    "dengeler": [
     "Oynak piyasa oyunu aynı anda herkes için zorlaştırır."
    ]
@@ -27,7 +27,7 @@
     "Hareket eden her tuş yeniden denetlenir; bu yüzden tek düşüş zincir başlatabilir.",
     "Primal Ancient Legendary en üst kademedir: iki tanesi yan yana durur."
    ],
-   "prototip": "Aynı kurallar tarayıcında koşar."
+   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "mf.next": {
    "baslik": "Sonraki tuş",
@@ -37,7 +37,7 @@
     "Ancient Legendary ve üstü birleşmeden gelir.",
     "Her oyun kendi tohumlu sırasını dağıtır; sonraki tuşu seçemezsin."
    ],
-   "prototip": "Tarayıcında tohumlu; sunum modu sonraya iki Primal tuş verebilir."
+   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "mf.speed": {
    "baslik": "Düşme hızı",
@@ -47,7 +47,7 @@
     "Bir sıra 760 ms ÷ (1 + 10 × yüzde aralık) sürer, 160–760 ms arası.",
     "Sakin bir %0,02 dakikası: sıra başına ~0,63 saniye. %0,3 dakikası: 0,19 saniye."
    ],
-   "prototip": "Canlı fiyat, sayfayı açtığın andan itibaren saniyede bir örneklenir; bu yüzden ilk dakika sakin başlar. Sunum modunun sıçraması aralığa 30 saniye boyunca 0,35 puan ekler.",
+   "prototip": "Tasarım, henüz oyunda değil: canlı BTC fiyatı, oyunu açtığın andan itibaren saniyede bir örneklenir; bu yüzden ilk dakika sakin başlar.",
    "dengeler": [
     "Çöküşte kutu en hızlı dolar, tam da işlemcilerin en yoğun olduğu anda."
    ]
@@ -71,7 +71,7 @@
     "Ancient ya da üstünü yapan ilk birleşmen hep bir tane düşürür (oyun içi kural).",
     "Düşüşler envanterine oyun içi eşya olarak iner; birini NFT'ye çevirmek H2O ister."
    ],
-   "prototip": "Tohumlu atışlar; kozmetikler paketlerin kullandığı takımdan."
+   "prototip": "Tasarım, henüz oyunda değil: düşüşler kimsenin seçemediği atışlardır; kozmetikler paketlerin kullandığı takımdan."
   },
   "mf.pal": {
    "baslik": "Primal Ancient Legendary",
@@ -81,7 +81,7 @@
     "Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşürme şansı taşır.",
     "Daha ileri birleşemez ve kutuda kalır."
    ],
-   "prototip": "Sunum modu göstermek için iki Primal tuş verebilir."
+   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "mf.board": {
    "baslik": "Merge Fall tablosu",
@@ -92,7 +92,7 @@
     "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok.",
     "Klavyelerin payı yok."
    ],
-   "prototip": "Oyun içi havuzlar: günde 400 H2O ve 250 gold; oyun içi oyuncular. Kesim yalnız H2O ve gold öder; tablo kozmetikleri buraya dahil değil."
+   "prototip": "Merge Fall tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır."
   }
  }
 }

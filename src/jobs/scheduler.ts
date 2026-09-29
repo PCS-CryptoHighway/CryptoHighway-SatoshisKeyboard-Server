@@ -21,7 +21,6 @@ import { grantMonthlyStipend } from '../features/vip/vip.service';
 import { settleDueConvergences } from '../features/orders/orders.service';
 import { processTmeRoll } from './tme-roll.job';
 import { processExpiredBarters } from './barter-expiry.job';
-import { processVendorRestock } from './vendor-restock.job';
 import { processBekleyenTeslimler } from './bekleyen-teslim.job';
 import { processSkCouncilSnapshot, processSkSeasonRoll, processSkVoteSettle } from './sk-efsane.job'; // M3-B
 import { etkinlikCanliMi, piyasalariKur } from '../features/sk-etkinlik/etkinlik.service'; // M3-S4-B
@@ -597,40 +596,11 @@ export const initializeJobs = () => {
     { timezone: 'UTC' },
   );
 
-  // VENDOR YENİDEN-STOK — saat başı :20 (2026-08-22).
-  //
-  // Vitrin (`caravan_trader`) oyunun tek büyük Gold sink'i ve stoğu bugüne
-  // kadar YALNIZCA elle çalıştırılan bir seed betiğiyle doluyordu: son adet
-  // satılınca raf sessizce boşalıyor, ne hata ne log çıkıyordu. Bu kayıt o
-  // eli otomatikleştirir; iş `remainingQty`ye bakar (vendor emirlerinin
-  // `expiresAt`i YOK, raf yalnız satışla boşalır).
-  //
-  // NEDEN SAATTE BİR: iş idempotent ve eksik yoksa yalnız iki okuma sorgusu
-  // yapar; ama satış yapar (item grant + emir). Dakika başı koşmak defterde
-  // ard arda parça emirler biriktirirdi. Saatlik ritim, boş raf ömrünü
-  // "birisi fark edene kadar"dan ≤60 dakikaya indirir.
-  // :20 seçimi çakışma içindir — 00/05/15/30/45 dakikaları zaten dolu.
-  cron.schedule(
-    '20 * * * *',
-    olcumlu('vendor.restock', async () => {
-      try {
-        const r = await processVendorRestock();
-        // 🔴 DÖNÜŞ DEĞERİ OKUNUR. `ok:false` "0 ilan kondu" ile aynı şekle
-        // sahiptir; ayıran tek şey bu dal. Koşulsuz "completed" loglamak,
-        // leaderboard işinde bir günün sessizce kaybolmasına yol açmıştı.
-        if (!r.ok) {
-          logger.error('cron:vendor.restock.incomplete', r);
-        } else if (r.konanIlan > 0) {
-          logger.info('cron:vendor.restock.completed', r);
-        }
-      } catch (err) {
-        logger.error('cron:vendor.restock.failed', {
-          error: err instanceof Error ? err.message : String(err),
-        });
-      }
-    }),
-    { timezone: 'UTC' },
-  );
+  // VENDOR YENİDEN-STOK — SÖKÜLDÜ (2026-09-28, plan §0.4 h.50, M1-E E-S).
+  // Sistem eşyaları artık `caravan_trader` emirleriyle oyuncu defterinde
+  // durmaz; CARAVAN · OFFICIAL sabit fiyatla satar (`features/caravan/official`),
+  // stok basılmaz, yenilenecek raf yoktur. Kayıt ve iş dosyası birlikte gitti;
+  // nöbet: tests/jobs/jobs-are-scheduled.test.ts › "VENDOR RESTOCK sökümü".
 
   // M3-B · SK efsane (2026-09-28): oy sayımı + kilit iadesi (Pazartesi 00:00),
   // konsey fotoğrafı (00:05), sezon devri (00:15). Modül kapalıyken üçü de

@@ -78,6 +78,20 @@ const FIYAT_MESAJI =
 const fiyatDizesi = (alan: string) =>
   z.string().refine(fiyatDizesiGecerli, { message: FIYAT_MESAJI.replace('price', alan) });
 
+/* ──────────────────────────────────────────────────────────────────────────
+ * ADET — İKİ BİÇİM, TEK KAPI (KARAR 25 · G4)
+ * Genel ağda adet tamsayı `number` (≥ 1) — bayt bayt eski kural. Coin ağında
+ * adet METİN ("0.5", en çok 8 ondalık; `coin-birimi.ts` tek ölçek). Hangi
+ * ağın hangi biçimi istediğine servis, ağın kendisine bakarak karar verir
+ * (`coin-emri.ts`); burada yalnız biçim doğrulanır. Sayı yazılmış bir coin
+ * adedi ya da metin yazılmış bir eşya adedi 400'dür — ikisi de "ikinci birim".
+ * ────────────────────────────────────────────────────────────────────────── */
+const COIN_ADET_DESENI = /^\d+(?:\.\d{1,8})?$/;
+const adetSemasi = z.union([
+  z.number().int().min(1, 'quantity must be at least 1'),
+  z.string().regex(COIN_ADET_DESENI, 'coin quantity must be a decimal string with at most 8 decimals'),
+]);
+
 // ===================== REQUEST SCHEMAS =====================
 
 export const createMarketOrderRequestSchema = z.object({
@@ -86,7 +100,7 @@ export const createMarketOrderRequestSchema = z.object({
     side: z.enum(['BUY', 'SELL']),
     type: z.enum(['LIMIT', 'MARKET']),
     price: fiyatDizesi('price').optional(),
-    quantity: z.number().int().min(1, 'quantity must be at least 1'),
+    quantity: adetSemasi,
     // Backward-compatible phase: optional for old clients. Missing => never.
     expiresAt: marketOrderExpiryInputSchema.optional(),
   }),
@@ -98,7 +112,8 @@ export const getMarketQuoteRequestSchema = z.object({
   query: z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
     side: z.enum(['BUY', 'SELL']),
-    quantity: z.coerce.number().int().min(1, 'quantity must be at least 1'),
+    // Sorgu dizesi hep metindir: tamsayı ("3") ya da coin metni ("0.5"); ağa göre servis çözer.
+    quantity: z.string().regex(COIN_ADET_DESENI, 'quantity must be a positive number with at most 8 decimals'),
     // FIX (P3): kayma sınırı — verilirse tahmin sınır içi defteri sayar
     // (BUY→maxPrice tavanı, SELL→minPrice tabanı). İkisi de OPSİYONEL:
     // göndermeyen eski istemciler eski (sınırsız) tahmini alır.
@@ -110,7 +125,7 @@ export const getMarketQuoteRequestSchema = z.object({
 export const marketBuyRequestSchema = z.object({
   body: z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
-    quantity: z.number().int().min(1, 'quantity must be at least 1'),
+    quantity: adetSemasi,
     maxPrice: fiyatDizesi('maxPrice').optional(),
   }),
 });
@@ -118,7 +133,7 @@ export const marketBuyRequestSchema = z.object({
 export const marketSellRequestSchema = z.object({
   body: z.object({
     techNetworkId: z.string().min(1, 'techNetworkId is required'),
-    quantity: z.number().int().min(1, 'quantity must be at least 1'),
+    quantity: adetSemasi,
     minPrice: fiyatDizesi('minPrice').optional(),
   }),
 });
@@ -133,7 +148,7 @@ export const createMarketOrderCommandSchema = z.object({
   price: fiyatDizesi('price')
     .transform(val => new Prisma.Decimal(val))
     .optional(),
-  quantity: z.number().int().min(1, 'quantity must be at least 1'),
+  quantity: adetSemasi,
   // FIX (audit #14): MARKET slippage sınırları. marketBuy/marketSell bunları string→Decimal
   // transform edip geçirir → burada zaten-Decimal kabul edilir (LIMIT createOrder'da undefined).
   maxPrice: z.instanceof(Prisma.Decimal).optional(),
@@ -166,7 +181,7 @@ export const cancelMarketOrderCommandSchema = z.object({
 export const marketBuyCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
   techNetworkId: z.string().min(1, 'techNetworkId is required'),
-  quantity: z.number().int().min(1, 'quantity must be at least 1'),
+  quantity: adetSemasi,
   maxPrice: fiyatDizesi('maxPrice')
     .transform(val => new Prisma.Decimal(val))
     .optional(),
@@ -175,7 +190,7 @@ export const marketBuyCommandSchema = z.object({
 export const marketSellCommandSchema = z.object({
   userId: z.string().min(1, 'userId is required'),
   techNetworkId: z.string().min(1, 'techNetworkId is required'),
-  quantity: z.number().int().min(1, 'quantity must be at least 1'),
+  quantity: adetSemasi,
   minPrice: fiyatDizesi('minPrice')
     .transform(val => new Prisma.Decimal(val))
     .optional(),

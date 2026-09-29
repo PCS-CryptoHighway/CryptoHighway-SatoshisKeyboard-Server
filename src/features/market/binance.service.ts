@@ -2,7 +2,7 @@ import WebSocket from 'ws';
 import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
 
-const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade';
+const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade/paxgusdt@trade';
 
 const TICK_RETENTION = {
   '1s': 10 * 60,       // 10 dakika
@@ -15,6 +15,9 @@ const SYMBOL_MAP: Record<string, { coin: string; symbol: string }> = {
   ETHUSDT: { coin: 'ethereum', symbol: 'ETH' },
   SOLUSDT: { coin: 'solana', symbol: 'SOL' },
   JUPUSDT: { coin: 'jupiter', symbol: 'JUP' },
+  // Pro ETH pili [ETH · PAXG] (plan §0.3). `pax-gold` = CoinGecko kimliği;
+  // grid-feed `proxy:price:pax-gold`u okur. Yedek fiyatı YOK: akış yoksa OFFLINE.
+  PAXGUSDT: { coin: 'pax-gold', symbol: 'PAXG' },
 };
 
 let ws: WebSocket | null = null;

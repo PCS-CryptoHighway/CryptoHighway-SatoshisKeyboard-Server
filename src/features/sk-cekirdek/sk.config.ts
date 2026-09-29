@@ -118,8 +118,10 @@ export const MARKETS: readonly Market[] = [
 
 export const MARKET_BY_ID = Object.fromEntries(MARKETS.map((m) => [m.id, m])) as Record<MarketId, Market>
 
-// The Arcade's ten markets. In the product: Binance for everything Binance lists, Jupiter for the rest.
-// The prototype makes no Jupiter calls, so SpaceX, KEYS and H2O run on clearly labeled simulated prices.
+// The Arcade's ten markets (prototype design table). In the product: Binance for everything Binance
+// lists, Jupiter for the rest. `SIM:` symbols were the prototype's labeled random walk: 2.0 never
+// publishes them — only markets with a live server feed go out (`market/arcade-yayini.ts`), the rest
+// are OFFLINE.
 
 export type ArcadeMarketId = 'BTC' | 'SOL' | 'ETH' | 'JUP' | 'GOLD' | 'AAPL' | 'NVDA' | 'SPCX' | 'KEYS' | 'H2O'
 

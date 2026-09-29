@@ -24,7 +24,8 @@
  *   · EARNED_DROP     → `lfa.drop.ts` · `resolveBasicDrop`/`resolveTieredDrop`
  *   · EARNED_RANK     → `lfa-leaderboard-reward.worker.ts` · `grantRewardItem`
  *   · EARNED_EVENT    → `early-user-reward.service.ts` · `EARLY_USER_REWARD_ITEMS`
- *   · PURCHASED_GOLD  → `matching.engine.ts` (kervan ilanı bu motordan geçer)
+ *   · PURCHASED_GOLD  → `caravan-official.service.ts` (CARAVAN · OFFICIAL, h.50) ve
+ *                       `matching.engine.ts` (oyuncudan oyuncuya alım)
  *   · GRANT_SUB       → `subscription-grant.service.ts` · `applyGrantContent`
  *   · PURCHASED_CASH  → `purchase.service.ts` · `PurchaseType.ITEM` dalı
  * Sözlükte üreticisi ÖLÇÜLMEMİŞ bir kanal YOKTUR. Bir kanal eklemek isteyen,
@@ -367,16 +368,16 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
     talep: 'ACIK',
     uyelik: 'VENDOR_FIYAT',
     bayrak: null,
-    uretici: 'matching.engine.ts · PURCHASED_GOLD (kervan ilanı)',
+    uretici: 'caravan-official.service.ts · PURCHASED_GOLD (CARAVAN · OFFICIAL, h.50)',
     yuzey: 'TERMINAL',
     sira: 7,
     en: {
       ad: 'Terminal Caravan',
-      satir: 'The caravan lists it for Gold. Gold changes hands; no proof is minted.',
+      satir: 'CARAVAN · OFFICIAL sells it for a fixed Gold price. Gold changes hands; no proof is minted.',
     },
     tr: {
       ad: 'Terminal Kervanı',
-      satir: 'Kervan onu Gold ile ilana çıkarır. Gold el değiştirir; kanıt basılmaz.',
+      satir: 'CARAVAN · OFFICIAL onu sabit Gold fiyatına satar. Gold el değiştirir; kanıt basılmaz.',
     },
   },
   SUB_DELIVERY: {

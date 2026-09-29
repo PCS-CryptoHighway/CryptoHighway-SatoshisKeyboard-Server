@@ -43,7 +43,15 @@ const router = Router();
  *               price:
  *                 type: number
  *               quantity:
- *                 type: integer
+ *                 description: >-
+ *                   General pairs: positive integer. Coin pairs (KARAR 25): coin
+ *                   amount as a DECIMAL STRING, at most 8 decimals ("0.5",
+ *                   "83.59107247"); responses return coin amounts as strings.
+ *                 oneOf:
+ *                   - type: integer
+ *                     minimum: 1
+ *                   - type: string
+ *                     pattern: '^\d+(\.\d{1,8})?$'
  *     responses:
  *       201:
  *         description: Deployment oluşturuldu
@@ -106,7 +114,15 @@ router.delete('/deployments/:id', validator(cancelMarketOrderRequestSchema), can
  *               pairId:
  *                 type: string
  *               quantity:
- *                 type: integer
+ *                 description: >-
+ *                   General pairs: positive integer. Coin pairs (KARAR 25): coin
+ *                   amount as a DECIMAL STRING, at most 8 decimals ("0.5",
+ *                   "83.59107247"); responses return coin amounts as strings.
+ *                 oneOf:
+ *                   - type: integer
+ *                     minimum: 1
+ *                   - type: string
+ *                     pattern: '^\d+(\.\d{1,8})?$'
  *     responses:
  *       200:
  *         description: Alım işlemi tamamlandı
@@ -134,7 +150,15 @@ router.post('/market/buy', validator(marketBuyRequestSchema), marketBuyHandler);
  *               pairId:
  *                 type: string
  *               quantity:
- *                 type: integer
+ *                 description: >-
+ *                   General pairs: positive integer. Coin pairs (KARAR 25): coin
+ *                   amount as a DECIMAL STRING, at most 8 decimals ("0.5",
+ *                   "83.59107247"); responses return coin amounts as strings.
+ *                 oneOf:
+ *                   - type: integer
+ *                     minimum: 1
+ *                   - type: string
+ *                     pattern: '^\d+(\.\d{1,8})?$'
  *     responses:
  *       200:
  *         description: Satış işlemi tamamlandı

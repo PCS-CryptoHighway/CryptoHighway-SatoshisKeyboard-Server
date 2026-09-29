@@ -209,7 +209,7 @@ export const createOrder = async (data: unknown) => {
       let filledPrice: Decimal | null = null;
       if (cmd.type === 'MARKET') {
         const quoted = await getQuotedPrice(cmd.symbol);
-        if (quoted.source === 'FALLBACK') {
+        if (quoted.source !== 'PROXY') {
           throw new HttpError(
             503,
             'Price feed unavailable',

@@ -13,7 +13,7 @@
     "Konsey koltuklarını da aynı seri belirler.",
     "Günler 00:00 UTC'de döner."
    ],
-   "prototip": "Bu tarayıcıda saklanır. Bir terminal pozisyonu, bir Arcade girişi, bir manipülasyon pozisyonu, bir LFA odak seansı, bir düello ya da bir royale koltuğu; hepsi seriyi sürdürür."
+   "prototip": "Oyun sunucusunda CryptoHighway’in Günlük Seri’si tutar; bir Arcade girişi, turu kilitlenince sürdürür. Tasarım, henüz oyunda değil: terminal pozisyonları, manipülasyon pozisyonları, LFA odak seansları, düellolar ve royale koltukları da sürdürür."
   },
   "streak.gold": {
    "baslik": "Günlük seri gold'u",

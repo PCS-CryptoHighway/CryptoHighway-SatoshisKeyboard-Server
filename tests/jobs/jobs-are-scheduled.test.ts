@@ -204,30 +204,20 @@ describe('İş dosyaları — ya ZAMANLANMIŞ ya MÜHÜRLÜ, üçüncüsü yok',
   });
 
   /**
-   * VENDOR YENİDEN-STOK ADIYLA ÇİVİLENDİ (2026-08-22).
+   * VENDOR YENİDEN-STOK SÖKÜMÜ ADIYLA ÇİVİLENDİ (2026-09-28, h.50 · M1-E E-S).
    *
-   * Yukarıdaki genel kapı "her iş dosyasının bir çağıranı var mı" diye sorar;
-   * bu kapı TEK BİR İŞİ adıyla arar. Neden ayrı: vitrin yeniden-stoğu bir
-   * GELİR yüzeyini (tek büyük Gold sink) ayakta tutar ve o iş scheduler'dan
-   * düşerse genel kapı YEŞİL KALIR — dosya `@mühürlü-iş` ile mühürlenerek de
-   * "kurallı" hâle getirilebilir. O yüzden iddia burada isimle sabitlenir.
-   *
-   * ⚠ İDDİA "KAYIT SAYISI ARTTI" DEĞİLDİR. Sayı iddiası kapının kendi
-   * kurulumunu ölçmesidir: bugün 17, yarın 18 — ve yanlış işin eklenmesi de
-   * o sayıyı artırır. Ölçülen şey ADIN VARLIĞI ve İMPORT ZİNCİRİDİR.
+   * 2026-08-22'de bu kapı işin VARLIĞINI adıyla arıyordu. h.50 KARAR'ı sistem
+   * emirlerinin oyuncu defterinde durmasını (kurgusal piyasa yapıcı) kaldırdı:
+   * sistem eşyaları CARAVAN · OFFICIAL'da sabit fiyatla satılır, raf yoktur.
+   * Kapı ters çevrildi: iş dosyası, scheduler kaydı ve `caravan_trader`
+   * hesabını kuran tohum GERİ DÖNERSE kırmızı.
    */
-  it('🔴 VENDOR RESTOCK scheduler defterinde ADIYLA var (import + çağrı)', () => {
-    const dosya = path.join(JOBS, 'vendor-restock.job.ts');
-    expect(fs.existsSync(dosya)).toBe(true); // vakum: iş dosyası gerçekten var
-    expect(disaAcilanlar(fs.readFileSync(dosya, 'utf-8'))).toContain('processVendorRestock');
-
-    // İmport zinciri: modül yüklenmezse `cron.schedule` hiç doğmaz.
-    expect(schedulerKodu).toMatch(/from '\.\/vendor-restock\.job'/);
-    // Ve gerçekten ÇAĞRILIYOR — import edilip kullanılmayan bir sembol
-    // koşmayan bir iştir (update-item-supply vakasının ikizi).
-    expect(schedulerKodu).toMatch(/processVendorRestock\s*\(/);
-    // Kayıt UTC — diğer 16 kaydın tamamı gibi.
-    expect(schedulerKodu).toMatch(/'20 \* \* \* \*'/);
+  it('🔴 VENDOR RESTOCK sökümü: iş dosyası yok, scheduler anmıyor, vendor tohumu yok', () => {
+    expect(fs.existsSync(path.join(JOBS, 'vendor-restock.job.ts'))).toBe(false);
+    expect(schedulerKodu).not.toMatch(/vendor-restock\.job/);
+    expect(schedulerKodu).not.toMatch(/processVendorRestock\s*\(/);
+    expect(schedulerKodu).not.toMatch(/'20 \* \* \* \*'/);
+    expect(fs.existsSync(path.join(JOBS, '../../scripts/seed-vendor-liquidity.ts'))).toBe(false);
   });
 
   it('MÜHÜRLÜ dosya GERÇEKTEN var — kapı boş kümede yeşil kalmıyor', () => {

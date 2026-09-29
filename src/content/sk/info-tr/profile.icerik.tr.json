@@ -11,7 +11,7 @@
     "Her sayı imzalı işlem kayıtlarından gelir.",
     "Fun ve Ranked birlikte ya da ayrı görülebilir."
    ],
-   "prototip": "Bu tarayıcıdaki son 100 kapanmış işlemin."
+   "prototip": "Profil sayfası henüz oyunda değil; kapanan terminal işlemlerin zaten oyun sunucusunda tutulur."
   },
   "profile.stats": {
    "baslik": "İşlem istatistikleri",
@@ -22,7 +22,7 @@
     "Ortalama işlem: yüzde PnL'in ortalaması; her işlem kendi teminatı üzerinden ölçülür.",
     "Hacim: pozisyon büyüklüklerinin toplamı (teminat × kaldıraç). Likidasyonlar: likidasyonun kapattığı işlemler."
    ],
-   "prototip": "Bu tarayıcıdaki son 100 kapanmış işlemin; ALL, FUN ya da RANKED ile süzülür."
+   "prototip": "İşlem istatistikleri henüz oyunda değil; kapanan Fun ve Ranked terminal işlemlerin zaten oyun sunucusunda tutulur."
   },
   "profile.chart": {
    "baslik": "PnL geçmişi",
@@ -31,7 +31,7 @@
     "Net, her maliyetten sonra demektir: ücretler, fiyat etkisi, kayma ve borçlanma.",
     "Kesikli çizgi sıfırdır."
    ],
-   "prototip": "Bu tarayıcıdaki son 100 kapanmış işlemin."
+   "prototip": "PnL grafiği henüz oyunda değil; kapanan terminal işlemlerin zaten oyun sunucusunda tutulur."
   },
   "profile.card": {
    "baslik": "Doğrulanabilir PnL kartı",
@@ -43,7 +43,7 @@
     "Yüzde PnL, Fun ya da Ranked etiketi, hediye maliyet bayrağı ve maliyet toplamı da imzalanır; bu alanlar eklenmeden önce imzalanmış kayıtlar eski listeye karşı yine doğrulanır.",
     "Kartta yalnız kapanmış işlemler bulunur."
    ],
-   "prototip": "Bu tarayıcıda oyun içi bir seans sırrıyla imzalanır."
+   "prototip": "Paylaşılabilir kart henüz oyunda değil. Oyun sunucusu kapanan terminal işlemlerini zaten imzalar (Ed25519) ve açık anahtarını yayımlar; herkes denetleyebilir."
   }
  }
 }

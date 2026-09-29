@@ -25,7 +25,7 @@
     "Volume: total size of Ranked trades closed since the last cutoff.",
     "Win rate: share of those trades closed with a net profit; a single winning trade is 100%."
    ],
-   "prototip": "In-game players; Ranked trades only.",
+   "prototip": "The volume and win-rate tabs aren’t in the game yet; this page describes the design.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"

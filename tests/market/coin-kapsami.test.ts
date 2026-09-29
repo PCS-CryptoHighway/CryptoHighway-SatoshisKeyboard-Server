@@ -3,6 +3,7 @@ import { resolve } from 'path';
 import {
   ILAN_EDILEN_COINLER,
   CLASSIC_COINLER,
+  PRO_COINLER,
   GECERLI_TEKLIF_YONLERI,
   coinKapsamda,
   classicKapsamda,
@@ -51,8 +52,8 @@ describe('0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda
     // Tarayıcının BAŞARISIZLIĞI başarısıyla aynı şekle sahiptir: küme boş
     // olsaydı aşağıdaki "her coin şurada geçiyor" iddiaları BOŞ KÜME üstünde
     // dolaşıp yeşil kalırdı ([[feedback_vakum_basari]]).
-    expect(ILAN_EDILEN_COINLER.length).toBe(4);
-    expect([...ILAN_EDILEN_COINLER]).toEqual(['BTC', 'ETH', 'SOL', 'JUP']);
+    expect(ILAN_EDILEN_COINLER.length).toBe(5);
+    expect([...ILAN_EDILEN_COINLER]).toEqual(['BTC', 'ETH', 'SOL', 'JUP', 'PAXG']);
     // Classic fiyat yolu: ilan edilenin ALT kümesi (JUP yalnız canlı Binance tikiyle).
     expect([...CLASSIC_COINLER]).toEqual(['BTC', 'ETH', 'SOL']);
     for (const c of CLASSIC_COINLER) expect(ILAN_EDILEN_COINLER as readonly string[]).toContain(c);
@@ -105,15 +106,15 @@ describe('0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda
     expect(anahtarlar.sort()).toEqual(ILAN_EDILEN_COINLER.map(c => `${c}USDT`).sort());
   });
 
-  it('🔴 FİYAT SAĞLAYICI (grid-feed) tam olarak Classic alt kümesini tanır', () => {
+  it('🔴 FİYAT SAĞLAYICI (grid-feed) tam olarak Pro listesini tanır; yedek fiyat yalnız Classic', () => {
     const kod = yorumsuz(oku('src/features/leverage/data-provider/grid-feed.service.ts'));
 
-    // SYMBOL_MAP: Classic coin × 3 sonek (USD · USDT · P1X) — fazlası da eksiği de kırmızı.
-    // JUP burada OLMAMALI: grid-feed yedek fiyata düşer, JUP için yedek fiyat uydurma olurdu.
+    // SYMBOL_MAP: Pro coin × 3 sonek (USD · USDT · P1X) — fazlası da eksiği de kırmızı.
+    // JUP burada OLMAMALI (yalnız SK terminali). PAXG VAR ama yedek fiyatı YOK (aşağıda).
     const semboller = (kod.match(/^\s*([A-Z]+(?:USD|USDT|P1X)):/gm) ?? []).map(l =>
       l.trim().replace(':', ''),
     );
-    const beklenen = CLASSIC_COINLER.flatMap(c => [`${c}USD`, `${c}USDT`, `${c}P1X`]);
+    const beklenen = PRO_COINLER.flatMap(c => [`${c}USD`, `${c}USDT`, `${c}P1X`]);
     expect(semboller.sort()).toEqual(beklenen.sort());
 
     // FALLBACK_PRICES: coin kimlikleri — sayısı kapsamla aynı olmalı.
@@ -121,6 +122,9 @@ describe('0.14 — ilan edilen coin kapsamı TEK ve ilan edilmemiş coin kapıda
     const govde = yedek.slice(yedek.indexOf('{'), yedek.indexOf('}') + 1);
     const kimlikler = (govde.match(/^\s*([a-z]+):/gm) ?? []).map(l => l.trim().replace(':', ''));
     expect(kimlikler.length).toBe(CLASSIC_COINLER.length);
+    // Classic dışındaki Pro coinin (PAXG) yedek fiyatı OLMAMALI: uydurma sayı.
+    expect(kimlikler).not.toContain('pax-gold');
+    expect(govde).not.toMatch(/pax/i);
   });
 
   /**

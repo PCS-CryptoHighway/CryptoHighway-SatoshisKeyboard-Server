@@ -10,7 +10,7 @@
     "Erken ve küçük numaralar prim taşır.",
     "Eşya el değiştirdiğinde numara hiç değişmez."
    ],
-   "prototip": "Bu tarayıcıda oyun içi numaralandırma."
+   "prototip": "Sezon ve seri numaraları henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "inventory.history": {
    "baslik": "Eşya geçmişi",
@@ -39,7 +39,7 @@
     "Kozmetikler, rozetler, çerçeveler, profil resimleri, scroll'lar, sezon NFT'leri ve LFA eşyaları istediğin zaman, H2O ödeyerek çevrilir.",
     "Standard ve çevrilmemiş eşyalar cüzdanında görünmez, bir piyasada satılamaz ve teminat olamaz."
    ],
-   "prototip": "H2O bedeli: canlı SOL fiyatından 0,003 SOL, oyun içi $0,10'lık H2O fiyatıyla çevrilir, üstüne %5 eklenir ve 0,1 H2O'ya yukarı yuvarlanır. Mint adresi yerelde üretilir.",
+   "prototip": "Tasarım, henüz oyunda değil: H2O bedeli canlı SOL fiyatından 0,003 SOL, $0,10'lık H2O fiyatıyla (oyun içi değer) çevrilir, üstüne %5 eklenir ve 0,1 H2O'ya yukarı yuvarlanır. Bugün hiçbir şey basılmaz.",
    "dengeler": [
     "Ucuz bir rozeti çevirmek, göründüğü değerden pahalıya gelebilir."
    ]

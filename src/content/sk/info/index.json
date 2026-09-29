@@ -6,7 +6,13 @@
  "supurulenSayfa": 163,
  "gruplanmamis": 0,
  "urunSatiri": 191,
- "duzeltilenAlan": 206,
+ "duzeltilenAlan": 246,
+ "elYazisi": {
+  "grup": [
+   "ch"
+  ],
+  "sayfa": 6
+ },
  "dil": "en",
  "tr": {
   "durum": "kismi",
@@ -16,6 +22,7 @@
    "arena",
    "bar",
    "boards",
+   "ch",
    "council",
    "craft",
    "events",

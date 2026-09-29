@@ -146,7 +146,13 @@ export type EconomyMutationKind =
    */
   | 'SK_GIFT_SEND'
   | 'SK_GIFT_CLAIM'
-  | 'SK_GIFT_RETURN';
+  | 'SK_GIFT_RETURN'
+  /**
+   * CARAVAN · OFFICIAL (h.50) — resmi mağazadan Gold'la alım. Gold düşümü
+   * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +
+   * tekrar korumasıdır (`caravan-official:<uid>:<clientKey>`), `deltaGold: 0`.
+   */
+  | 'CARAVAN_OFFICIAL_PURCHASE';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =

@@ -19,7 +19,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Free version (AI agent in the browser)",
    "dengeler": [
-    "On a browser without WebGPU, or on a weak device, the in-browser AI does not run.",
+    "On a weak device, an AI that runs on the device itself may not run.",
     "A small model can be weak at market analysis; readings describe, they don’t promise."
    ]
   },
@@ -84,7 +84,7 @@
     "Each condition fires once and is removed. \"alerts\" lists them; \"clear alerts\" removes them all.",
     "Conditions at once by tier: Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12. Standard has none."
    ],
-   "prototip": "Stored in this browser and checked every second against live prices.",
+   "prototip": "Conditions aren’t in the game yet: nothing is stored or watched. This page describes the design.",
    "urun": "Off-chain: waits in your browser while the game is open. Unlike a stop order on an exchange, nothing happens while the game is closed.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (setting a condition and waiting)",

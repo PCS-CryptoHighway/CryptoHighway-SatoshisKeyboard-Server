@@ -11,7 +11,7 @@
     "Scroll paketleri ve kozmetik paketleri doğrulanabilir rastgelelikle açılır: sonucu kimse seçemez.",
     "Her açılışın bir zincir ücreti vardır ve paketin para biriminden alınır."
    ],
-   "prototip": "Bu tarayıcıda commit-reveal zarı; forge ile ortak. Bir kozmetik paketi, kendi nadirliğindeki beş kozmetikten birini seçmek için ikinci bir atış yapar. Sunum zorlaması sonucu sabitler ve işaretler. Fiyatlar, ihtimaller ve ücretler oyun içi değerlerdir."
+   "prototip": "Tasarım, henüz oyunda değil: forge ile ortak commit-reveal zarı; bir kozmetik paketi, kendi nadirliğindeki beş kozmetikten birini seçmek için ikinci bir atış yapar. Fiyatlar, ihtimaller ve ücretler oyun içi değerlerdir."
   },
   "packs.buyback": {
    "baslik": "%85 geri satış",

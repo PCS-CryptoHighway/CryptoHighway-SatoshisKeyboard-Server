@@ -25,6 +25,10 @@ SK İÇERİK NÖBETİ — katalog taze, dil canlı, ürün satırı dokunulmamı
      `prototip` · `dengeler`) `simulated|demo|SIM|Play|Craft` YOK.
   İ3 ÜRÜN SATIRI DOKUNULMAMIŞ — her sayfanın `urun` alanı prototipteki
      `connects.product` ile BİREBİR aynı ve `urunKarari: true` taşıyor.
+     EL YAZISI GRUP (2026-09-28, `kaynak: "el — …"`, ör. `ch.*`): prototipte
+     karşılığı yok, ürün satırı da YOK — tersine, `urun`/`urunKarari` taşırsa
+     kırmızı (el yazısı bir ürün kararını taklit edemez). Şeması ve çakışmazlığı
+     `cikar.mjs --denetle` (İ1) içinde denetlenir.
   İ4 TR BEKLİYOR — `strings/tr.pending.json` var ve durumu `pending`.
      "Çeviri yok" ile "çeviri boş" aynı şekle sahip olamaz.
 
@@ -88,9 +92,11 @@ def main() -> int:
     # ── İ2 · İ3 ───────────────────────────────────────────────────────────
     sayfa = 0
     urun_isaretli = 0
+    el_sayfa = 0
     dize = 0
     for yol in sorted(KATALOG.glob("*.icerik.json")):
         d = json.loads(yol.read_text(encoding="utf-8"))
+        el_yazisi = str(d.get("kaynak", "")).startswith("el")
         for k, e in d.get("sayfalar", {}).items():
             sayfa += 1
             for alan in SUPURULEN_ALAN:
@@ -102,6 +108,11 @@ def main() -> int:
                     m = ESKI_DIL.search(s)
                     if m:
                         ihlaller.append(f"İ2 CANLI DİL: {k}.{alan} → `{m.group(0)}` | {s[:60]}")
+            if el_yazisi:
+                el_sayfa += 1
+                if "urun" in e or "urunKarari" in e:
+                    ihlaller.append(f"İ3 ÜRÜN SATIRI: {k} el yazısı sayfa ürün satırı taşıyor")
+                continue
             if e.get("urunKarari") is not True:
                 ihlaller.append(f"İ3 ÜRÜN SATIRI: {k} `urunKarari` işareti yok")
             else:
@@ -122,7 +133,7 @@ def main() -> int:
             ihlaller.append(f"İ4 TR: durum `{t.get('durum')}` — beklenen `pending`")
 
     print(f"ⓘ SK İÇERİK: {sayfa} sayfa · {dize} süpürülen dize · "
-          f"{urun_isaretli} ürün satırı işaretli · TR pending")
+          f"{urun_isaretli} ürün satırı işaretli · {el_sayfa} el yazısı sayfa · TR pending")
 
     if ihlaller:
         print(f"🔴 İÇERİK İHLALİ: {len(ihlaller)}")

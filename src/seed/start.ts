@@ -7,6 +7,7 @@ import { seedRefinementConfig } from './refinement-config.seed';
 import { seedStreakMilestones } from './streak-milestones.seed';
 import { seedNotificationTemplates } from './notification-template.seed';
 import { seedContentTranslations } from './content-translation.seed';
+import { seedCoinEsyalari } from './coin-esyalari.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { SUBSCRIPTION_PLAN_SEEDS } from './subscription-plans';
 import {
@@ -1435,6 +1436,8 @@ export async function startSeed() {
   await seedContentTranslations();
   await seedMasterItems();
   await seedTradePairs();
+  // KARAR 25 (G3) — beş coin eşyası + P1X ağı; küme coin-kapsami'den, liste yok.
+  await seedCoinEsyalari(prisma);
 
   await seedStoreProducts();
   // Paket katalogu — `storeProduct`tan SONRA (fiyat/durum bağlamı orada
@@ -1486,6 +1489,7 @@ export async function startStaticSeed() {
   await seedContentTranslations();
   await seedMasterItems();
   await seedTradePairs();
+  await seedCoinEsyalari(prisma);
 
   await seedStoreProducts();
   await seedPackDefinitions();

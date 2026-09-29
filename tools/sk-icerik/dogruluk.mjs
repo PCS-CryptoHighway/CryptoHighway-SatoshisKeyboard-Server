@@ -30,6 +30,414 @@
  */
 
 export const DUZELTMELER = {
+  // ── #26 PROTOTİP DİLİ (DENETIM-M1B #26, M1-E E-S içerik alt-ajanı, 2026-09-28) ─────────────
+  // "IN THIS GAME" satırı (`prototip`) ve öteki çizilen alanlar tarayıcı, sunum paneli, üretilmiş
+  // kalabalık/adres, dünya tohumu, "not built" anlatıyordu. 2.0 gerçeği: tarayıcı yok, sunum paneli
+  // yok, uydurma oyuncu/adres yok; para SANAL $, fiyat canlı Binance ya da OFFLINE. Modül kurulu
+  // değilse "henüz oyunda değil; bu sayfa tasarımı anlatır" / "Design, not in the game yet:".
+  // Uydurma kalabalık kuralı: KARAR (Reader 2026-09-21, DURUM) — manipülasyon ve launchpad gerçek
+  // oyuncular arasında, perps akışı gerçek büyük pozisyonlardan. terminal.* bu turda YOK (ayrı oturum).
+  // Nöbet: tests/sk/prototip-dili.test.ts.
+
+  'agent.panel': {
+    kod: 'SK·AI modeli YOK (landing.ai: yazılı satırlar); 2.0’da tarayıcı/WebGPU yok — denge cihaz içi model tasarımına göre yazıldı',
+    alanlar: {
+      dengeler: {
+        once: [
+          'On a browser without WebGPU, or on a weak device, the in-browser AI does not run.',
+          'A small model can be weak at market analysis; readings describe, they don’t promise.',
+        ],
+        sonra: [
+          'On a weak device, an AI that runs on the device itself may not run.',
+          'A small model can be weak at market analysis; readings describe, they don’t promise.',
+        ],
+      },
+    },
+  },
+
+  'agent.conditions': {
+    kod: 'SK·AI koşul ucu YOK (src/features: agent modülü yok)',
+    alanlar: {
+      prototip: {
+        once: 'Stored in this browser and checked every second against live prices.',
+        sonra: 'Conditions aren’t in the game yet: nothing is stored or watched. This page describes the design.',
+      },
+    },
+  },
+
+  'arena.royale': {
+    kod: 'arena.rules.ts saf kural; royale/eşleştirme ucu YOK',
+    alanlar: {
+      prototip: {
+        once: '19 bots on the live price; the presenter can start a royale now and speed eliminations up to every 10 seconds.',
+        sonra: 'Battle royales aren’t in the game yet: no opponents are matched. This page describes the design.',
+      },
+    },
+  },
+
+  'bar.trial': {
+    kod: 'strike.service.ts (First Strike: Paragon +30, 5.0x, yalnız o strike) · trial.rules.ts saf kural; deneme saati ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Timer runs on the game clock in this browser; the presenter panel can speed it up.',
+        sonra: 'Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.',
+      },
+    },
+  },
+
+  'craft.team': {
+    kod: 'takım şeridi YOK (terminal.service.ts kulvar: yalnız oyuncunun kendi iki sayısı)',
+    alanlar: {
+      prototip: {
+        once: 'You are placed in one of 180 in-game teams; members are in-game players. A member’s performance is their Ranked account % for the day (prototype assumption). Fewer than five active members count the rest as zero, and if none of the five is positive, the team’s KEYS aren’t paid.',
+        sonra: 'Design, not in the game yet: a member’s performance is their Ranked account % for the day; fewer than five active members count the rest as zero, and if none of the five is positive, the team’s KEYS aren’t paid. No teams are formed today.',
+      },
+    },
+  },
+
+  'craft.privacy': {
+    kod: 'Ranked gizlilik anahtarları ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Both switches start off and are saved in this browser. Only in-game players are around, so nothing reads them yet.',
+        sonra: 'The privacy switches aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'craft.cutoff': {
+    kod: 'terminal.rules.ts gunBasi/sonrakiKesim (00:00 UTC) · terminal.service.ts tahta (Fun) + kulvar (Ranked) bugün kapananları sayar · ödül/kesim ödemesi ucu YOK',
+    alanlar: {
+      nedir: {
+        once: 'Every 24 hours the boards freeze and rewards go out; this prototype cuts off at 00:00 UTC (in-game value).',
+        sonra: 'Every 24 hours, at 00:00 UTC, the boards start over. Design, not in the game yet: rewards going out at each cutoff.',
+      },
+      prototip: {
+        once: 'In-game transfers; the presenter can run a cutoff now. Weekly boards pay at Monday 00:00 UTC and monthly boards on the 1st, only at scheduled cutoffs; season KEYS aren’t paid here; the rent never takes more than the reward.',
+        sonra: 'Today the Fun board and the Ranked lanes count trades closed since 00:00 UTC and start over at the next 00:00 UTC; no rewards are paid. Design, not in the game yet: weekly boards paying at Monday 00:00 UTC and monthly boards on the 1st; the rent never takes more than the reward.',
+      },
+    },
+  },
+
+  'forge.copy': {
+    kod: 'forge.rules.ts saf kural; forge ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game items in this browser.',
+        sonra: 'The forge isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'forge.dice': {
+    kod: 'dice.rules.ts saf kural; zar/forge ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'The in-game server seed lives in this browser and is revealed every 20 rolls; the last 20 are kept. Recompute revealed rolls rechecks forge strikes and pack openings; LFA + and reforge use the same dice but aren’t listed. Presenter overrides are marked and skipped.',
+        sonra: 'Design, not in the game yet: the server seed is revealed every 20 rolls and the last 20 are kept; recomputing revealed rolls rechecks forge strikes and pack openings. Nothing is rolled today.',
+      },
+    },
+  },
+
+  'forge.nft': {
+    kod: 'NFT basım ucu YOK (zincir yok)',
+    alanlar: {
+      prototip: {
+        once: 'The mint address is generated locally. H2O cost: 0.003 SOL at the live SOL price, converted at an in-game H2O price of $0.10, plus 5%, rounded up to 0.1 H2O, charged only if the transformation succeeds.',
+        sonra: 'Design, not in the game yet: the H2O cost is 0.003 SOL at the live SOL price, converted at an H2O price of $0.10 (in-game value), plus 5%, rounded up to 0.1 H2O, charged only if the transformation succeeds. Nothing is minted today.',
+      },
+    },
+  },
+
+  'inventory.serial': {
+    kod: 'SK envanteri / sezon-seri numarası ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game numbering in this browser.',
+        sonra: 'Season and serial numbers aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'inventory.nft': {
+    kod: 'NFT basım ucu YOK (zincir yok)',
+    alanlar: {
+      prototip: {
+        once: 'H2O cost: 0.003 SOL at the live SOL price, converted at an in-game H2O price of $0.10, plus 5%, rounded up to 0.1 H2O. The mint address is generated locally.',
+        sonra: 'Design, not in the game yet: the H2O cost is 0.003 SOL at the live SOL price, converted at an H2O price of $0.10 (in-game value), plus 5%, rounded up to 0.1 H2O. Nothing is minted today.',
+      },
+    },
+  },
+
+  'lfa.page': {
+    kod: 'sk-arena/lfa.rules.ts saf kural; SK LFA ucu YOK · CH LFA ayrı oyun (lfa.config.ts · lfa.socket.ts)',
+    alanlar: {
+      prototip: {
+        once: 'Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.',
+        sonra: 'This two-part Satoshi’s Keyboard module isn’t in the game yet; this page describes the design. CryptoHighway’s own Laser Focus Again is a separate game.',
+      },
+    },
+  },
+
+  'lfa.drops': {
+    kod: 'SK LFA düşüş ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Seeded rolls you can’t choose; the presenter can force a relic.',
+        sonra: 'LFA drops aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'mf.page': {
+    kod: 'merge-fall.rules.ts saf kural; Merge Fall ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Runs in your browser. The speed reads the Binance price, or the in-game price when the stream doesn’t answer.',
+        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'mf.merge': {
+    kod: 'merge-fall.rules.ts saf kural; Merge Fall ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'The same rules run in your browser.',
+        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'mf.next': {
+    kod: 'merge-fall.rules.ts saf kural; Merge Fall ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Seeded in your browser; the presenter can serve two Primal keycaps next.',
+        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'mf.speed': {
+    kod: 'Merge Fall ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'The live price, sampled every second from when you open the page, so the first minute starts calm. The presenter’s spike adds 0.35 points to the range for 30 seconds.',
+        sonra: 'Design, not in the game yet: the live BTC price, sampled every second from when you open the game, so the first minute starts calm.',
+      },
+    },
+  },
+
+  'mf.pal': {
+    kod: 'Merge Fall ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'The presenter can serve two Primal keycaps to show it.',
+        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'notify.page': {
+    kod: 'SK bildirim ucu YOK · terminal.gozcu.ts likidasyon uyarısı göndermez',
+    alanlar: {
+      prototip: {
+        once: 'Shown in the bell whatever the switch says; the switch asks nothing of your browser. The liquidation warning comes once the price has covered three quarters of the way, for terminal positions only (in-game rule); the top-100 alert watches Ranked’s two individual lanes.',
+        sonra: 'Design, not in the game yet: the liquidation warning comes once the price has covered three quarters of the way, for terminal positions only; the top-100 alert watches Ranked’s two individual lanes. None of the three is sent today.',
+      },
+    },
+  },
+
+  'packs.odds': {
+    kod: 'packs.rules.ts + dice.rules.ts saf kural; paket ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Commit-reveal dice in this browser, shared with the forge. A cosmetic pack takes a second roll to pick one of the five cosmetics in its rarity. A presenter override forces a result and marks it. Prices, odds and fees are in-game values.',
+        sonra: 'Design, not in the game yet: commit-reveal dice shared with the forge; a cosmetic pack takes a second roll to pick one of the five cosmetics in its rarity. Prices, odds and fees are in-game values.',
+      },
+    },
+  },
+
+  'profile.page': {
+    kod: 'SK profil ucu YOK · kapanan işlemler activeMission (SK_1) · GET /sk/terminal/trades',
+    alanlar: {
+      prototip: {
+        once: 'Your last 100 closed trades in this browser.',
+        sonra: 'The profile page isn’t in the game yet; your closed terminal trades are already kept on the game server.',
+      },
+    },
+  },
+
+  'profile.stats': {
+    kod: 'istatistik ucu YOK · kapanan Fun/Ranked işlemler activeMission (SK_1, skMode)',
+    alanlar: {
+      prototip: {
+        once: 'Your last 100 closed trades in this browser, filtered by ALL, FUN or RANKED.',
+        sonra: 'Trading stats aren’t in the game yet; your closed Fun and Ranked terminal trades are already kept on the game server.',
+      },
+    },
+  },
+
+  'profile.chart': {
+    kod: 'PnL grafiği ucu YOK · kapanan işlemler activeMission (SK_1)',
+    alanlar: {
+      prototip: {
+        once: 'Your last 100 closed trades in this browser.',
+        sonra: 'The PnL chart isn’t in the game yet; your closed terminal trades are already kept on the game server.',
+      },
+    },
+  },
+
+  'profile.card': {
+    kod: 'paylaşım kartı ucu YOK · terminal.imza.ts Ed25519 (v2-ed25519) kapanan kaydı imzalar · GET /sk/terminal/signing-key açık anahtar',
+    alanlar: {
+      prototip: {
+        once: 'Signed with an in-game session secret in this browser.',
+        sonra: 'The shareable card isn’t in the game yet. The game server already signs closed terminal trades (Ed25519) and publishes its public key, so anyone can check them.',
+      },
+    },
+  },
+
+  'social.chat': {
+    kod: 'SK Fun sohbeti ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game players talk about the live market, the modules and your trades. Your messages stay in this browser.',
+        sonra: 'Fun chat isn’t in the game yet, and no players are invented to fill it. This page describes the design.',
+      },
+    },
+  },
+
+  'streak.page': {
+    kod: 'arcade.service.ts recordActivity(EXECUTE) kilitte (CH Günlük Seri) · terminal.service.ts seri kaydetmez (recordActivity yok) · manip/LFA/düello/royale ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
+        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: terminal positions, manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
+      },
+    },
+  },
+
+  'trial.path': {
+    kod: 'trial.rules.ts saf kural; deneme ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Runs on the game clock; the presenter panel jumps to 15 set moments from 0:00 to 29:30 and skips ahead 1 minute, 10 minutes or an hour.',
+        sonra: 'The 30-minute trial isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'trial.end': {
+    kod: 'trial.rules.ts saf kural; deneme ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Game clock in this browser.',
+        sonra: 'The 30-minute trial isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'wallet.page': {
+    kod: 'cuzdan.service.ts: Apple/Google bağlama, bakiye sunucuda · zincir cüzdanı YOK',
+    alanlar: {
+      prototip: {
+        once: 'An in-game wallet kept in this browser. Addresses, signatures and confirm times are generated; nothing is on chain.',
+        sonra: 'An on-chain wallet isn’t in the game yet: no address, signature or transaction is shown or invented. You connect your account with Apple or Google, and your virtual dollars are kept on the game server.',
+      },
+    },
+  },
+
+  'arena.page': {
+    kod: 'arena.rules.ts saf kural; eşleştirme ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Your opponents are bots whose PnL follows the same live price; Binance where the stream answers.',
+        sonra: 'PvP Arena isn’t in the game yet: no opponents are matched. This page describes the design.',
+      },
+    },
+  },
+
+  'arena.board': {
+    kod: 'arena tablo/ödül ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
+        sonra: 'The PvP Arena board and its rewards aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'boards.unrewarded': {
+    kod: 'hacim/kazanma oranı ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game players; Ranked trades only.',
+        sonra: 'The volume and win-rate tabs aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'craft.lanes': {
+    kod: 'terminal.service.ts kulvar: yalnız oyuncunun bugün (gunBasi 00:00 UTC) kapanan RANKED işlemleri → tradePnlAvg + accountPct (Σ net ÷ Σ teminat) · sıralama/takım/KEYS ödemesi YOK',
+    alanlar: {
+      prototip: {
+        once: '1,500 in-game players computed in a Web Worker. Closed trades count.',
+        sonra: 'Today the game server reads your own Ranked trades closed since 00:00 UTC for the two individual lanes: your average trade PnL % and your net PnL as a % of the margin you used. Rankings, the team lane and KEYS payouts aren’t in the game yet.',
+      },
+    },
+  },
+
+  'craft.ghost': {
+    kod: 'hayalet rakip ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game players.',
+        sonra: 'The rival ghost isn’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'lfa.board': {
+    kod: 'SK LFA tablo/ödül ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
+        sonra: 'The LFA board and its rewards aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'mf.drops': {
+    kod: 'Merge Fall ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Seeded rolls; the cosmetics are the same set packs use.',
+        sonra: 'Design, not in the game yet: drops are rolls no one can choose, from the same cosmetics set packs use.',
+      },
+    },
+  },
+
+  'mf.board': {
+    kod: 'Merge Fall tablo/ödül ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
+        sonra: 'The Merge Fall board and its rewards aren’t in the game yet; this page describes the design.',
+      },
+    },
+  },
+
+  'social.board': {
+    kod: 'canlı pozisyon tablosu/takip/kopya ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'In-game players hold a position for up to 12 minutes; its entry is fixed the first time you see it.',
+        sonra: 'The live positions board, following and copying aren’t in the game yet, and no players are invented. This page describes the design.',
+      },
+    },
+  },
   // ── M3 · S3-B efsane · konsey · oy · hall (2026-09-28) — modül KURULDU ─────────────
   // Uçlar: /sk/legend · /sk/council · /sk/vote · /sk/hall. "IN THIS GAME" satırı bugünü
   // söyler; kurulmamış parçalar "Design, not in the game yet:" ile başlar (KEYS, PAL, zincir).
@@ -799,7 +1207,7 @@ export const DUZELTMELER = {
         once: 'Timer runs on the game clock in this browser.',
         sonra:
           'The game server opens First Strike at Paragon +30’s fixed 5.0x. ' +
-          'The 30-minute trial clock and the Ancient and Legendary trials aren’t built yet.',
+          'The 30-minute trial clock and the Ancient and Legendary trials aren’t in the game yet.',
       },
     },
   },
@@ -1023,7 +1431,7 @@ export const DUZELTMELER = {
           'Its scope grows with the keyboard’s tier. Its quality stays the same for everyone.',
         ],
         sonra: [
-          'Today: every SK·AI line you see is written, not generated, and says only what is really happening (live or offline).',
+          'Today: every SK·AI line you see is written by people, not by a model, and says only what is really happening (live or offline).',
           'Design, not in the game yet: it reads markets, a short take on the last hour, never a promise.',
           'Design, not in the game yet: real swaps prepared unsigned on a separate red screen and signed only in your wallet.',
           'It never opens, closes or signs anything on its own. You always pull the trigger.',
@@ -1062,13 +1470,13 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'It accumulates. There is no daily reset.',
-          'If it reaches zero, refilling it with gold isn’t built yet.',
+          'If it reaches zero, refilling it with gold isn’t in the game yet.',
           'Idle virtual dollars earn no interest.',
         ],
       },
       prototip: {
         once: 'Stored in this browser. Starter pack: $10,000 (in-game value). Refilling it with gold is not built yet.',
-        sonra: 'Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold is not built yet.',
+        sonra: 'Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold isn’t in the game yet.',
       },
     },
   },
@@ -1210,7 +1618,7 @@ export const DUZELTMELER = {
           'Fun leaderboards show positions next to each handle; in Ranked a player can hide theirs while it is open.',
         ],
         sonra: [
-          'Generated by the game server when your account is created, guest or not.',
+          'Assigned by the game server when your account is created, guest or not.',
           'Design, not in the game yet: Fun leaderboards showing positions next to each handle, and hiding yours in Ranked while it is open.',
         ],
       },

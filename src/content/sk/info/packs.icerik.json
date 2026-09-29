@@ -11,7 +11,7 @@
     "Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.",
     "Every opening has a chain fee, taken in the pack’s currency."
    ],
-   "prototip": "Commit-reveal dice in this browser, shared with the forge. A cosmetic pack takes a second roll to pick one of the five cosmetics in its rarity. A presenter override forces a result and marks it. Prices, odds and fees are in-game values.",
+   "prototip": "Design, not in the game yet: commit-reveal dice shared with the forge; a cosmetic pack takes a second roll to pick one of the five cosmetics in its rarity. Prices, odds and fees are in-game values.",
    "urun": "On-chain verifiable randomness, as in Jupiter Gacha. Results are checkable by anyone.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs"

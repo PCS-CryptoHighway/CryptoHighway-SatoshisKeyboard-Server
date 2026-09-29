@@ -21,7 +21,7 @@
     "Hacim: son kesimden beri kapatılan Ranked işlemlerinin toplam büyüklüğü.",
     "Kazanma oranı: o işlemlerin net kârla kapananlarının payı; tek kazançlı işlem %100 eder."
    ],
-   "prototip": "Oyun içi oyuncular; yalnız Ranked işlemleri."
+   "prototip": "Hacim ve kazanma oranı sekmeleri henüz oyunda değil; bu sayfa tasarımı anlatır."
   },
   "boards.play": {
    "baslik": "Fun liderlik tabloları",

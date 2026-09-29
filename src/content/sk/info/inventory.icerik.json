@@ -10,7 +10,7 @@
     "Early and low numbers carry a premium.",
     "The number never changes when the item changes hands."
    ],
-   "prototip": "In-game numbering in this browser.",
+   "prototip": "Season and serial numbers aren’t in the game yet; this page describes the design.",
    "urun": "Recorded by the game server at the first drop, written into the NFT on conversion.",
    "urunKarari": true,
    "kararRef": "Design doc · Collector value on normal keyboards"
@@ -51,7 +51,7 @@
     "Cosmetics, badges, frames, profile pictures, scrolls, season NFTs and LFA items convert whenever you choose, paid in H2O.",
     "Standard and unconverted items don’t show in your wallet, can’t be sold on a market and can’t be collateral."
    ],
-   "prototip": "H2O cost: 0.003 SOL at the live SOL price, converted at an in-game H2O price of $0.10, plus 5%, rounded up to 0.1 H2O. The mint address is generated locally.",
+   "prototip": "Design, not in the game yet: the H2O cost is 0.003 SOL at the live SOL price, converted at an H2O price of $0.10 (in-game value), plus 5%, rounded up to 0.1 H2O. Nothing is minted today.",
    "urun": "Mint and rent (~0.003 SOL) paid through Kora; the H2O equivalent goes to the company.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (items start in-game)",

@@ -1,0 +1,83 @@
+{
+ "grup": "ch",
+ "dil": "tr",
+ "durum": "onayli",
+ "kaynak": "el — ch.icerik.json'un Türkçesi; aynı turda yazıldı ve denetlendi (DURUM ⓘ doğruluk + TR onayı terim kuralları: $N, teminat, seans).",
+ "sayfalar": {
+  "ch.pro.leverage": {
+   "baslik": "Kaldıraç Keyboard'dan",
+   "nedir": "Pro'da kaldıracını bir kaydırıcı değil, Crypto yuvandaki Keyboard belirler.",
+   "nasil": [
+    "Kaldıraç = Keyboard seviyesi + 1: +0 Keyboard 1x, +9 Keyboard 10x işlem yapar.",
+    "Crypto yuvasında Keyboard yoksa oyun sunucusu pozisyonu açmaz.",
+    "Reforge denemesi belli sayıda işlem için daha yüksek bir kademe ödünç verebilir; kendi Keyboard'un olduğu gibi kalır."
+   ],
+   "prototip": "Oyun sunucusu, açtığın anda Crypto yuvandaki Keyboard'u okur. İşlemler sanal $ ile: gerçek para hareket etmez.",
+   "dengeler": [
+    "Yüksek kaldıraç kazancı da likidasyonu da aynı ölçüde yaklaştırır."
+   ]
+  },
+  "ch.pro.barbell": {
+   "baslik": "Barbell Strategy",
+   "nedir": "Wallet'taki bir anahtar: Pro'nun pozisyon açıp açamayacağını ve bakiyenin ne kadarını kullanabileceğini belirler.",
+   "nasil": [
+    "AÇIK: pozisyonları elle açarsın; içlerinde bakiyenin en çok %10'u olur.",
+    "Kalan %90 korunur: pozisyona giremez.",
+    "KAPALI: elle açılan işlemlere piyasa kapanır; kapatmak açık pozisyonların hepsini kapatır."
+   ],
+   "prototip": "Oyun sunucusu anahtarı ve %10 sınırını pozisyonu açan adımın içinde denetler; iki hızlı dokunuş sınırı aşamaz. Bakiyeler sanal $.",
+   "dengeler": [
+    "%10 tavanı kötü bir işlemi küçük tutar, iyi bir işlemi de."
+   ]
+  },
+  "ch.activity.truemind": {
+   "baslik": "TRUE MIND",
+   "nedir": "Gün be gün gelip hareket etmenin ölçüsü. Asla sıfıra inmez.",
+   "nasil": [
+    "Hareket sayılır: biten bir LFA zinciri (Omegatsu), Item Terminal'de piyasa fiyatından bir işlem ya da kapanan bir Pro pozisyonu.",
+    "Taban 1: serin, irade günlerin, akıl puanın ve ligin asla altına inmez.",
+    "Borcun yalnız hareketle ödenir. Para, reklam, VIP ya da pass ona dokunmaz; faiz yok, dondurma yok, onarım yok.",
+    "Dokuz lig, THE WANTING'den ETERNITY WITNESS'a; bir lig her roll'da en çok bir basamak düşer.",
+    "Hiçbir şey ödemez: Gold yok, P1X yok, eşya yok. Mühürleri talep istemez."
+   ],
+   "prototip": "Oyun sunucusunda tutulur ve roll edilir. Her kayıt sunucunun kendi kaydettiği bir hareketten doğar; elle bildirmenin yolu yok."
+  },
+  "ch.activity.market": {
+   "baslik": "Pro Trading · Blockchain",
+   "nedir": "BTC, ETH, SOL ve PAXG'de canlı fiyat ve sanal $ ile kaldıraçlı işlem.",
+   "nasil": [
+    "Fiyatlar Binance'in canlı işlem akışından gelir. Canlı fiyat yoksa yer tutucu bir fiyatla pozisyon açılamaz, kapatılamaz.",
+    "Kaldıraç Crypto yuvandaki Keyboard'dan gelir.",
+    "Barbell Strategy AÇIK olmalı; pozisyonlarda bakiyenin en çok %10'u olabilir."
+   ],
+   "prototip": "Pozisyonlar oyun sunucusunda sanal $ ile açılır, kapanır ve sonuçlanır. Fiyat Binance'in; para gerçek değil, yatırma ya da çekme yok."
+  },
+  "ch.activity.lfa": {
+   "baslik": "Laser Focus Again",
+   "nedir": "Tuşlar üstünde bir refleks oyunu: dokunuşlarını komboya zincirle, sonra zinciri bitirip bir düşüş at.",
+   "nasil": [
+    "Her vuruş komboya oyun sunucusunda eklenir: dokunuş 1, Dash 3, Onegetsu 10.",
+    "Zinciri bitirmek (Omegatsu) komboyu harcar; düşüşü oyun sunucusu atar.",
+    "Taban ihtimaller: Basic (Gold ya da bir scroll) %1, Normal %0,0999, Paragon %0,0099, Ancient %0,0009, Primal %0,00009; çoğu zincir hiçbir şey düşürmez.",
+    "Her kombo puanı her ihtimali kendisinin %0,01'i kadar artırır: 10.000 kombo onları ikiye katlar.",
+    "Doktrin relikleri düşmez; kazanılır."
+   ],
+   "prototip": "Oyun sunucusu dokunuşları denetler, düşüşü atar ve envanterine koyar. Düşüşler gerçek dünyada değeri olmayan oyun içi eşyalardır."
+  },
+  "ch.terminal.caravan": {
+   "baslik": "CARAVAN · OFFICIAL",
+   "nedir": "Oyunun kendi mağazası: sabit Gold fiyatı, emir defteri yok, karşıda satıcı yok.",
+   "nasil": [
+    "6 ile 90 Gold arası 24 ekipman ve 25.000 ile 120.000 Gold arası 15 doktrin eşyası.",
+    "Tek seferde en çok 10 adet. Gold düşer ve eşya tek adımda teslim edilir, ya da hiçbir şey olmaz; yinelenen alım iki kez ödetmez.",
+    "Hiçbir şey tükenmez: mağazanın stok sınırı yok. Listelenip teslim edilemeyen eşya gizlenmez, kullanılamaz diye bildirilir.",
+    "Aldığın eşyayı OFFERS'ta başka oyunculara satabilirsin. Gold ile alındığı işaretlenir, bu yüzden rozet kazandırmaz.",
+    "P1X burada satılmaz."
+   ],
+   "prototip": "Oyun sunucusu tek bir sabit katalogdan satar. Mağaza oyuncu pazarına (OFFERS) hiç emir koymaz. Gold ve eşyalar oyun içidir, gerçek dünyada değeri yoktur.",
+   "dengeler": [
+    "Sabit fiyatlar talebe göre değişmez; OFFERS'taki fiyatlar değişir."
+   ]
+  }
+ }
+}

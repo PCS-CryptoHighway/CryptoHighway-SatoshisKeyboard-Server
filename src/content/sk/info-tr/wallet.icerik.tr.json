@@ -42,7 +42,7 @@
    "baslik": "Kullanıcı adı",
    "nedir": "Liderlik tablolarında, sohbette ve takım listelerinde açık adın.",
    "nasil": [
-    "Hesabın oluşurken, misafir olsun olmasın, oyun sunucusu üretir.",
+    "Hesabın oluşurken, misafir olsun olmasın, oyun sunucusu verir.",
     "Tasarım, henüz oyunda değil: her adın yanında pozisyonları gösteren Fun tabloları ve Ranked’de açıkken kendininkini gizlemek."
    ],
    "prototip": "CryptoHighway kullanıcı adın; liderlik tablosu onu strike’ının yanında gösterir."
@@ -65,7 +65,7 @@
     "gold ve sanal dolar oyun sunucusundaki oyun bakiyeleridir, cüzdanda değil.",
     "Günlük kesimin ödülleri saniyeler içinde buraya düşer."
    ],
-   "prototip": "Bu tarayıcıda tutulan oyun içi bir cüzdan. Adresler, imzalar ve onay süreleri üretilir; zincirde hiçbir şey yok."
+   "prototip": "Zincir üstü cüzdan henüz oyunda değil: adres, imza ya da işlem gösterilmez, uydurulmaz. Hesabını Apple ya da Google’a bağlarsın; sanal doların oyun sunucusunda tutulur."
   },
   "wallet.value": {
    "baslik": "Cüzdan değeri",
