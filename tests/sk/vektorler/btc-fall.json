@@ -2,51 +2,2728 @@
   "surum": 1,
   "dosya": "btc-fall.json",
   "sema": "sema.json",
-  "aciklama": "BTC Fall v2 korunum denetimi. Prototipte BTC Fall yok (kaynak Unity); 4 yeni iskelet (S5-d).",
+  "aciklama": "BTC Fall v2 tutarlılık denetimi (M4 §4.4). Prototipte BTC Fall yok (kaynak Unity); 9 yeni vektör (S5-d): korunum 4 · zaman 2 · güç 2 · void 1. Tüketici: jest `btcFallDenetle` (photon/mergefall/v2.denetim.ts) + btc-fall.rules; Swift önizleme çekirdeği tohum iddialarını (openingTier/dropTier) paylaşır.",
   "sayim": {
-    "yeni": 4,
-    "toplam": 4
+    "yeni": 9,
+    "toplam": 9
   },
   "vektorler": [
     {
       "id": "btc-fall.yeni.korunum-01",
-      "tur": "iskelet",
-      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186",
       "grup": "BTC Fall conservation",
       "ad": "a clean event ledger passes the consistency check",
-      "niyet": "Temiz olay defteri (düşüş/birleşme/güç) tutarlılık denetiminden geçer (✓).",
-      "sahip": "S5-d",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "acilis",
+          "ifade": {
+            "$dizi": {
+              "ad": "i",
+              "bas": 0,
+              "son": 12,
+              "ifade": {
+                "$cagir": "openingTier",
+                "args": [
+                  {
+                    "$d": "seed"
+                  },
+                  {
+                    "$d": "i"
+                  }
+                ]
+              }
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "acilis"
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              3,
+              1,
+              2,
+              1,
+              4,
+              1,
+              1,
+              2,
+              1,
+              4,
+              1,
+              2
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "dusus",
+          "ifade": {
+            "$dizi": {
+              "ad": "i",
+              "bas": 0,
+              "son": 5,
+              "ifade": {
+                "$cagir": "dropTier",
+                "args": [
+                  {
+                    "$d": "seed"
+                  },
+                  {
+                    "$d": "i"
+                  }
+                ]
+              }
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$d": "dusus"
+            },
+            "esle": "toEqual",
+            "beklenen": [
+              1,
+              1,
+              1,
+              1,
+              2
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "defter",
+          "ifade": [
+            [
+              "m",
+              1,
+              300
+            ],
+            [
+              "m",
+              4,
+              500
+            ],
+            [
+              "d",
+              0,
+              1,
+              0.5,
+              1000
+            ],
+            [
+              "m",
+              1,
+              1400
+            ],
+            [
+              "d",
+              1,
+              1,
+              0.3,
+              1650
+            ],
+            [
+              "m",
+              2,
+              2000
+            ],
+            [
+              "d",
+              2,
+              1,
+              0.7,
+              2300
+            ],
+            [
+              "p",
+              "TOKEN_BURN",
+              2500,
+              3
+            ],
+            [
+              "p",
+              "PUMP_IT",
+              2600,
+              2
+            ],
+            [
+              "d",
+              3,
+              1,
+              0.1,
+              2950
+            ],
+            [
+              "p",
+              "P2P_SWAP",
+              3000
+            ],
+            [
+              "m",
+              3,
+              3100
+            ],
+            [
+              "p",
+              "DUST_SWEEP",
+              3200,
+              1,
+              6
+            ],
+            [
+              "d",
+              4,
+              2,
+              0.5,
+              3600
+            ]
+          ],
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "ad": "s",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": {
+                  "$d": "defter"
+                },
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 56
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:189"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$islem": "+",
+              "a": {
+                "$cagir": "@topla",
+                "args": [
+                  {
+                    "$esle": {
+                      "dizi": {
+                        "$filtre": {
+                          "dizi": {
+                            "$d": "defter"
+                          },
+                          "ad": "e",
+                          "kosul": {
+                            "$islem": "===",
+                            "a": {
+                              "$al": {
+                                "$d": "e"
+                              },
+                              "yol": [
+                                0
+                              ]
+                            },
+                            "b": "m"
+                          }
+                        }
+                      },
+                      "ad": "e",
+                      "ifade": {
+                        "$cagir": "mergePoints",
+                        "args": [
+                          {
+                            "$al": {
+                              "$d": "e"
+                            },
+                            "yol": [
+                              1
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "b": {
+                "$cagir": "@topla",
+                "args": [
+                  {
+                    "$esle": {
+                      "dizi": {
+                        "$filtre": {
+                          "dizi": {
+                            "$d": "defter"
+                          },
+                          "ad": "e",
+                          "kosul": {
+                            "$islem": "===",
+                            "a": {
+                              "$al": {
+                                "$d": "e"
+                              },
+                              "yol": [
+                                0
+                              ]
+                            },
+                            "b": "p"
+                          }
+                        }
+                      },
+                      "ad": "e",
+                      "ifade": {
+                        "$cagir": "powerPoints",
+                        "args": [
+                          {
+                            "$al": {
+                              "$d": "e"
+                            },
+                            "yol": [
+                              1
+                            ]
+                          },
+                          {
+                            "$al": {
+                              "$d": "e"
+                            },
+                            "yol": [
+                              3
+                            ]
+                          },
+                          {
+                            "$al": {
+                              "$d": "e"
+                            },
+                            "yol": [
+                              4
+                            ]
+                          }
+                        ]
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:189"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "gucKullanimi"
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "TOKEN_BURN": 1,
+              "PUMP_IT": 1,
+              "P2P_SWAP": 1,
+              "DUST_SWEEP": 1
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "ozet"
+              ]
+            },
+            "esle": "toEqual",
+            "beklenen": {
+              "drops": 5,
+              "merges": 5,
+              "powers": 4,
+              "tierMax": 5
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        }
+      ],
+      "niyet": "Temiz olay defteri (düşüş/birleşme/güç) tutarlılık denetiminden geçer (✓); skor = Σ birleşme puanı + Σ güç puanı, sunucunun.",
+      "sahip": "S5-d"
     },
     {
       "id": "btc-fall.yeni.korunum-02",
-      "tur": "iskelet",
-      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186",
       "grup": "BTC Fall conservation",
       "ad": "more merges than the drops allow are rejected",
-      "niyet": "Düşen kutulardan fazla birleşme iddia eden defter reddedilir (✗).",
-      "sahip": "S5-d",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    4,
+                    100
+                  ],
+                  [
+                    "m",
+                    4,
+                    200
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "CONSERVATION#1"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    3,
+                    100
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "CONSERVATION#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "ad": "c",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    100,
+                    5
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "CONSERVATION#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186"
+        }
+      ],
+      "niyet": "Tahtadaki toplardan fazla birleşme iddia eden defter reddedilir (✗): açılışta T4 iki, T3 bir top var.",
+      "sahip": "S5-d"
     },
     {
       "id": "btc-fall.yeni.korunum-03",
-      "tur": "iskelet",
-      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:186",
       "grup": "BTC Fall conservation",
       "ad": "a tier outside its spawn range is rejected",
-      "niyet": "Kademe/ağırlık tablosunun dışında doğan kutu: aralık ihlali (✗).",
-      "sahip": "S5-d",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "d",
+                    0,
+                    4,
+                    0.5,
+                    1000
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "SPAWN#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$cagir": "dropTier",
+              "args": [
+                {
+                  "$d": "seed"
+                },
+                0
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 1
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "d",
+                    0,
+                    2,
+                    0.5,
+                    1000
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "SPAWN#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "c",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "d",
+                    1,
+                    1,
+                    0.5,
+                    1000
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "DROP_INDEX#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "e",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "d",
+                    0,
+                    1,
+                    0.5,
+                    1000
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        }
+      ],
+      "niyet": "Düşen topun kademesi 1–3 dışında ya da sunucu tohumuyla (dropTier) tutmuyor, ya da düşürme sırası atlanmış: SPAWN / DROP_INDEX (✗).",
+      "sahip": "S5-d"
     },
     {
       "id": "btc-fall.yeni.korunum-04",
-      "tur": "iskelet",
-      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:223 (§7 Vektörler, \"yeni\")",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188",
       "grup": "BTC Fall conservation",
       "ad": "using more powers than stocked is rejected",
-      "niyet": "Stoktan fazla güç kullanımı reddedilir (✗).",
-      "sahip": "S5-d",
-      "adimlar": []
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    100,
+                    1
+                  ],
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    6000,
+                    1
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "TOKEN_BURN": 1
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_STOCK#1"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "P2P_SWAP",
+                    100
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {}
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_STOCK#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "c",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    100,
+                    1
+                  ],
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    6000,
+                    1
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "TOKEN_BURN": 2
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gucKullanimi",
+                "TOKEN_BURN"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        }
+      ],
+      "niyet": "Stoktan fazla güç kullanımı reddedilir (✗); stokta olmayan güç 0 sayılır.",
+      "sahip": "S5-d"
+    },
+    {
+      "id": "btc-fall.yeni.zaman-01",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187",
+      "grup": "BTC Fall conservation",
+      "ad": "two drops closer than the drop interval are rejected",
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$islem": "*",
+              "a": {
+                "$sabit": "BTC_FALL.dropIntervalMs"
+              },
+              "b": {
+                "$sabit": "BTC_FALL_DENETIM.dropIntervalTolerance"
+              }
+            },
+            "esle": "toBe",
+            "beklenen": 585
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "d",
+                    0,
+                    1,
+                    0.5,
+                    1000
+                  ],
+                  [
+                    "d",
+                    1,
+                    1,
+                    0.5,
+                    1585
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "d",
+                    0,
+                    1,
+                    0.5,
+                    1000
+                  ],
+                  [
+                    "d",
+                    1,
+                    1,
+                    0.5,
+                    1584
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "DROP_INTERVAL#1"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        }
+      ],
+      "niyet": "Ardışık iki düşürme 650 ms × 0,9 = 585 ms'den yakın olamaz: 585 ✓ · 584 ✗ (DROP_INTERVAL).",
+      "sahip": "S5-d"
+    },
+    {
+      "id": "btc-fall.yeni.zaman-02",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187",
+      "grup": "BTC Fall conservation",
+      "ad": "a ledger that outruns the server clock is rejected",
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    1,
+                    500
+                  ],
+                  [
+                    "m",
+                    1,
+                    400
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "TIME_ORDER#1"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    1,
+                    7000
+                  ]
+                ],
+                "serverDurationMs": 5000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "c",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    1,
+                    7001
+                  ]
+                ],
+                "serverDurationMs": 5000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "DURATION#-"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "on",
+          "ifade": {
+            "$dizi": {
+              "ad": "i",
+              "bas": 0,
+              "son": 10,
+              "ifade": [
+                "d",
+                {
+                  "$d": "i"
+                },
+                {
+                  "$cagir": "dropTier",
+                  "args": [
+                    {
+                      "$d": "seed"
+                    },
+                    {
+                      "$d": "i"
+                    }
+                  ]
+                },
+                0.5,
+                {
+                  "$islem": "*",
+                  "a": {
+                    "$d": "i"
+                  },
+                  "b": 585
+                }
+              ]
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "e",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": {
+                  "$d": "on"
+                },
+                "serverDurationMs": 3800,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "f",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": {
+                  "$d": "on"
+                },
+                "serverDurationMs": 3799,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "f"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "f"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "f"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "EVENT_RATE#-"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "g",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    1,
+                    5000
+                  ]
+                ],
+                "serverDurationMs": 605000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "g"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "ad": "h",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    1,
+                    5000
+                  ]
+                ],
+                "serverDurationMs": 605001,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "h"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "h"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "h"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "LATE_FINISH#-"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:187"
+        }
+      ],
+      "niyet": "t geri gidemez (TIME_ORDER); defter sunucu süresini en çok 2 s aşar (DURATION); düşürme sayısı sunucu süresi / 580 ms'yi geçemez (EVENT_RATE); son olaydan 10 dk sonra gelen bitiş VOID (LATE_FINISH).",
+      "sahip": "S5-d"
+    },
+    {
+      "id": "btc-fall.yeni.guc-01",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188",
+      "grup": "BTC Fall conservation",
+      "ad": "the same power cannot be used again within its cooldown",
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    1000,
+                    1
+                  ],
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    5999,
+                    1
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_COOLDOWN#1"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    1000,
+                    1
+                  ],
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    6000,
+                    1
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "c",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    1000,
+                    1
+                  ],
+                  [
+                    "p",
+                    "PUMP_IT",
+                    1500,
+                    1
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": true
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        }
+      ],
+      "niyet": "Her gücün kendi 5 s beklemesi var (Unity PowerUpSO.lastUsedTime güç başına): aynı güç 4.999 ms ✗ · 5.000 ms ✓; farklı güç bekleme paylaşmaz.",
+      "sahip": "S5-d"
+    },
+    {
+      "id": "btc-fall.yeni.guc-02",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188",
+      "grup": "BTC Fall conservation",
+      "ad": "powers score like the old game and only hit pickable tokens",
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "defter",
+          "ifade": [
+            [
+              "p",
+              "TOKEN_BURN",
+              100,
+              3
+            ],
+            [
+              "p",
+              "PUMP_IT",
+              200,
+              2
+            ],
+            [
+              "p",
+              "DUST_SWEEP",
+              300,
+              1,
+              6
+            ],
+            [
+              "p",
+              "P2P_SWAP",
+              400
+            ]
+          ],
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "s",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": {
+                  "$d": "defter"
+                },
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 24
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:189"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "s"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": {
+              "$cagir": "@topla",
+              "args": [
+                {
+                  "$esle": {
+                    "dizi": {
+                      "$filtre": {
+                        "dizi": {
+                          "$d": "defter"
+                        },
+                        "ad": "e",
+                        "kosul": {
+                          "$islem": "===",
+                          "a": {
+                            "$al": {
+                              "$d": "e"
+                            },
+                            "yol": [
+                              0
+                            ]
+                          },
+                          "b": "p"
+                        }
+                      }
+                    },
+                    "ad": "e",
+                    "ifade": {
+                      "$cagir": "powerPoints",
+                      "args": [
+                        {
+                          "$al": {
+                            "$d": "e"
+                          },
+                          "yol": [
+                            1
+                          ]
+                        },
+                        {
+                          "$al": {
+                            "$d": "e"
+                          },
+                          "yol": [
+                            3
+                          ]
+                        },
+                        {
+                          "$al": {
+                            "$d": "e"
+                          },
+                          "yol": [
+                            4
+                          ]
+                        }
+                      ]
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:189"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "TOKEN_BURN",
+                    100,
+                    9
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_TARGET#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "PUMP_IT",
+                    100,
+                    9
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_TARGET#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "c",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "DUST_SWEEP",
+                    100,
+                    2,
+                    3
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "c"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_TARGET#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "e",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "DUST_SWEEP",
+                    100,
+                    1,
+                    5
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "e"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "CONSERVATION#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "f",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "p",
+                    "DUST_SWEEP",
+                    100
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "f"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "f"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "f"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "POWER_TARGET#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        }
+      ],
+      "niyet": "Güç puanı: Burn/Pump (k+1)'in puanı, Sweep n × (k+1), Swap 0 (Σ = serverScore). Tepe kademe seçilemez; Sweep en düşük kademenin HEPSİNİ siler.",
+      "sahip": "S5-d"
+    },
+    {
+      "id": "btc-fall.yeni.void-01",
+      "tur": "saf",
+      "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190",
+      "grup": "BTC Fall conservation",
+      "ad": "one impossible event voids the whole run",
+      "adimlar": [
+        {
+          "ad": "seed",
+          "ifade": "btcfall-vektor-01",
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:185"
+        },
+        {
+          "ad": "stok",
+          "ifade": {
+            "TOKEN_BURN": 2,
+            "PUMP_IT": 2,
+            "P2P_SWAP": 2,
+            "DUST_SWEEP": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:188"
+        },
+        {
+          "ad": "a",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    9,
+                    100
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "a"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "TOP_TIER#0"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "ad": "b",
+          "ifade": {
+            "$cagir": "btcFallDenetle",
+            "args": [
+              {
+                "seed": {
+                  "$d": "seed"
+                },
+                "events": [
+                  [
+                    "m",
+                    1,
+                    100
+                  ],
+                  [
+                    "m",
+                    4,
+                    200
+                  ],
+                  [
+                    "m",
+                    9,
+                    300
+                  ]
+                ],
+                "serverDurationMs": 60000,
+                "stock": {
+                  "$d": "stok"
+                }
+              }
+            ]
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "gecerli"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": false
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "serverScore"
+              ]
+            },
+            "esle": "toBeNull"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "voidReason"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": "TOP_TIER#2"
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        },
+        {
+          "iddia": {
+            "gercek": {
+              "$al": {
+                "$d": "b"
+              },
+              "yol": [
+                "ozet",
+                "merges"
+              ]
+            },
+            "esle": "toBe",
+            "beklenen": 2
+          },
+          "kaynak": "CryptoHighway-SatoshisKeyboard/M4-MIMARI-NOTU.md:190"
+        }
+      ],
+      "niyet": "Tepe kademe birleşmez (TOP_TIER); tek bir imkânsız olay bütün koşuyu VOID yapar: önceki birleşmelerin puanı da sayılmaz (serverScore null → ödül 0).",
+      "sahip": "S5-d"
     }
   ]
 }

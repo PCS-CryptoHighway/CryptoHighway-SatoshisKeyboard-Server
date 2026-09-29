@@ -14,9 +14,12 @@
  *  D1 — her TR dosyasının durumu `onayli` ya da `pending` (üçüncü hâl yok).
  *  D2 — `onayli` dosya kendi EN grubunun BÜTÜN sayfalarını taşır.
  *  D3 — `index.json` › `tr` dosyalardan türeyenle birebir.
- *  D4 — bekleyen yalnız `terminal`: metnini `sk-terminal` dalı değiştiriyor
- *       (S1-c); o dal birleşince denetlenir. Başka bir grup sessizce
- *       `pending`e dönerse ya da terminal sessizce onaylanırsa kırmızı.
+ *  D4 — bekleyen yalnız `terminal` + `btcfall`: terminal metnini `sk-terminal`
+ *       dalı değiştiriyor (S1-c); `btcfall` (M4 · S5-d, 2026-09-29) prototipte
+ *       olmayan, sunucunun kendi yazdığı 5 sayfadır — TR'yi yazan onaylamaz
+ *       (kendi işini puanlayan olmasın), TR denetiminde onaylanınca buradan
+ *       çıkar. Başka bir grup sessizce `pending`e dönerse ya da bu ikisi
+ *       sessizce onaylanırsa kırmızı.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -38,9 +41,9 @@ const EN = new Map(
 );
 
 describe('TR dil anahtarı', () => {
-  it('34 grup, EN ile aynı küme', () => {
+  it('35 grup (34 prototip + btcfall), EN ile aynı küme', () => {
     expect(TR.map((d) => d.grup).sort()).toEqual([...EN.keys()].sort());
-    expect(TR).toHaveLength(34);
+    expect(TR).toHaveLength(35);
   });
 
   it('D1 — durum yalnız onayli | pending', () => {
@@ -64,7 +67,7 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız terminal (sk-terminal dalı metni değiştiriyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup)).toEqual(['terminal']);
+  it('D4 — bekleyen yalnız terminal (sk-terminal dalı metni değiştiriyor) + btcfall (S5-d, TR denetimi bekliyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall', 'terminal']);
   });
 });

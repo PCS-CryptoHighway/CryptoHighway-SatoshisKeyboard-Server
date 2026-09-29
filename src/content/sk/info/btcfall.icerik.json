@@ -1,0 +1,94 @@
+{
+ "grup": "btcfall",
+ "dil": "en",
+ "sayfalar": {
+  "btcfall.page": {
+   "baslik": "BTC Fall",
+   "zincir": "off-chain",
+   "nedir": "Drop coins into a box. Two coins of the same tier that touch merge into one coin of the next tier, up nine tiers.",
+   "nasil": [
+    "Tap where the next coin should fall. A new coin is ready 0.65 s after the last one.",
+    "The box starts with 12 coins already in it.",
+    "Merges score points; T9 is the top tier and never merges.",
+    "Four powers help from your stock, and the game ends when the box overflows."
+   ],
+   "prototip": "The physics runs on your phone. The game server gives each run its seed and counts the score when the run ends.",
+   "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
+   "urunKarari": true,
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "dengeler": [
+    "Phone physics cannot be replayed exactly, so the server checks the moves, not the board."
+   ]
+  },
+  "btcfall.tiers": {
+   "baslik": "Tiers",
+   "zincir": "off-chain",
+   "nedir": "Nine coin tiers, T1 to T9. Only the three lowest fall; every other tier is made by merging.",
+   "nasil": [
+    "A falling coin is T1 five times in ten, T2 three times, T3 twice.",
+    "The 12 opening coins are T1 to T4: T1 four in ten, T2 three, T3 two, T4 one.",
+    "A merge scores the tier it makes: T2 2, T3 4, T4 8, T5 16, T6 32, T7 64, T8 128, T9 256.",
+    "Two T9 coins stay side by side; nothing is above them."
+   ],
+   "prototip": "The order of falling coins comes from the run’s seed, so your phone and the server work out the same order.",
+   "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
+   "urunKarari": true,
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "dengeler": [
+    "There is no combo bonus: a chain of merges scores each merge on its own."
+   ]
+  },
+  "btcfall.powers": {
+   "baslik": "Powers",
+   "zincir": "off-chain",
+   "nedir": "Four one-tap helpers. Each use takes one from your stock.",
+   "nasil": [
+    "Token Burn removes one coin and scores the tier above it.",
+    "Pump It lifts one coin one tier and scores the new tier.",
+    "P2P Swap swaps two coins. It scores nothing.",
+    "Dust Sweep removes every coin of the lowest tier in the box; each scores the tier above it.",
+    "After a use, that power waits 5 s. A T9 coin cannot be picked."
+   ],
+   "prototip": "Your stock is read from your items on the game server, and each use is taken from it when the run is finished. A run that uses more than you own is void.",
+   "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
+   "urunKarari": true,
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "dengeler": [
+    "A power used in a void run is not taken from your stock, and it earns nothing."
+   ]
+  },
+  "btcfall.gameover": {
+   "baslik": "Game over",
+   "zincir": "off-chain",
+   "nedir": "The run ends when the box overflows.",
+   "nasil": [
+    "A coin resting above the danger line for 0.2 s starts a 2 s countdown.",
+    "If a coin is still above the line when the countdown ends, the game is over.",
+    "A coin thrown out of the box ends the game at once.",
+    "Starting a new run ends an unfinished one with no reward."
+   ],
+   "prototip": "When the game ends, your phone sends the run’s move list. It must reach the game server within 10 minutes of your last move.",
+   "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
+   "urunKarari": true,
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)"
+  },
+  "btcfall.score": {
+   "baslik": "Score",
+   "zincir": "off-chain",
+   "nedir": "The game server counts your score from your moves, never from a number your phone sends.",
+   "nasil": [
+    "Your phone sends every drop, merge and power with its time. The server keeps count of the coins in each tier.",
+    "A move list that could not happen is void: a merge with too few coins, a coin of the wrong tier, drops too close together, a power too early or beyond your stock, or a clock faster than the server’s.",
+    "A void run pays nothing and stays off the leaderboard. Its record is kept.",
+    "A checked run pays its score in virtual dollars, 100 points = $1: a T9 merge (256 points) pays $2.56. It enters the BTC Fall leaderboard."
+   ],
+   "prototip": "Where each coin lands is physics on your phone and is not checked: the server checks that your moves are possible, not that they happened on your board.",
+   "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
+   "urunKarari": true,
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "dengeler": [
+    "A finish that reaches the server more than 10 minutes after your last move is void, even from an honest run."
+   ]
+  }
+ }
+}

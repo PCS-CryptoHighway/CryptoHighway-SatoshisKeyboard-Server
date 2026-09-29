@@ -5,8 +5,12 @@ import {
 } from './mergefall.controller';
 import { Router } from 'express';
 import { roomRouterFor } from '../room/room.route';
+import btcFallV2Router from './v2.route';
 
 const router = Router();
+
+// BTC Fall v2 (M4 · S5-d): `/v2` uçları + 1.3 uçlarının SK_2 koruması — eski uçlardan ÖNCE.
+router.use(btcFallV2Router);
 
 // 🔴 ORTAK ODA MODÜLÜ — MergeFall artık kendi oda sistemini YAZMIYOR.
 //
