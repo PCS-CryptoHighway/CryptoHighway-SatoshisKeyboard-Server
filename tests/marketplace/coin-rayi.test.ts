@@ -363,8 +363,7 @@ describe('defter · tahmin · çift listesi — coin ağında adetler METİN', (
 // ─────────────────────────────────────────────────────────────────────────────
 describe('worker · MARKET coin emri', () => {
   it('kısmi likidite: 0,5 iste, 0,2 var → 0,2 dolar, FILLED (E8), kalan rezerv iade; bildirim metin', async () => {
-    // ⚠ Boş defterde MARKET BUY genel ağda da rezerv 0 → 500 (`amount must be
-    // greater than 0`): önceden var olan davranış, bu dilimde değiştirilmedi (DURUM).
+    // Boş defter: aşağıdaki 'boş defter · MARKET BUY coin' bloğu (dalga 2: 500 → 409).
     const buyer = await mkUser('w');
     await mkCore(buyer);
     const seller = await mkUser('ws');
@@ -609,5 +608,36 @@ describe('KARAR 27 (b) · asgari emir — kabulde miktar × canlı fiyat ≥ 500
     ).rejects.toMatchObject({ statusCode: 400, code: 'COIN_AMOUNT_BELOW_MINIMUM' });
     expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
     await bakiyeAyni(u);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Dalga 2 birleşimi (sk-market-buy-bos × sk-coins): coin ağında `calculateCoinQuote`
+// boş defterde `availableQuantityE8 = 0n` + toplam 0 üretir; P1X ikiziyle aynı
+// 409 rezervden ÖNCE → bakiye, rezerv, emir tablosu kıpırdamaz.
+describe('boş defter · MARKET BUY coin — dürüst 409, para kıpırdamaz', () => {
+  it('satıcı yok → 409 "Not enough sell orders in market"; emir yok, bakiye/rezerv aynı', async () => {
+    const u = await mkUser('eb');
+    await mkCore(u);
+    await expect(
+      marketBuy({ userId: u, techNetworkId: solPair.id, quantity: '0.5', maxPrice: '13000' }),
+    ).rejects.toMatchObject({ statusCode: 409, message: 'Not enough sell orders in market' });
+    expect(await pool(u)).toEqual({ balance: 1_000_000, reserved: 0 });
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+  });
+
+  it('satıcı yalnız maxPrice üstünde → aynı 409; satıcının emri ve rezervi dokunulmaz', async () => {
+    const u = await mkUser('ec');
+    await mkCore(u);
+    const s = await mkUser('es');
+    await mkCore(s);
+    await giveCoin(s, sol.id, '0.2');
+    const ask = await createMarketDeployment({ userId: s, techNetworkId: solPair.id, side: 'SELL', type: 'LIMIT', price: '14000', quantity: '0.2' });
+    await expect(
+      marketBuy({ userId: u, techNetworkId: solPair.id, quantity: '0.5', maxPrice: '13000' }),
+    ).rejects.toMatchObject({ statusCode: 409, message: 'Not enough sell orders in market' });
+    expect(await pool(u)).toEqual({ balance: 1_000_000, reserved: 0 });
+    expect(await prisma.marketDeployment.count({ where: { userId: u } })).toBe(0);
+    expect(await orderRow(ask.data.id)).toMatchObject({ status: 'OPEN', remainingQtyE8: 20_000_000n });
   });
 });
