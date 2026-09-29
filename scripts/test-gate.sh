@@ -155,9 +155,12 @@ fi
 # ⚠ Tavan ESKİDEN İKİ YERDE yazılıydı (jest bayrağı + rapor metni "/ 8192").
 #   Birini değiştirip ötekini unutmak kapının YALAN raporlaması demekti.
 #   Artık tek değişken; rapor onu OKUR, iddia ETMEZ.
-# ⚠ BU BİR ERTELEMEDİR: `--runInBand` paylaşılan test DB'si yüzünden bilerek
-#   seçili ve bellek süit başına birikiyor. Süit sayısı artınca bu tavan da
-#   dolar. Kök çözüm: sızıntıyı bulmak ya da süiti parçalara bölmek (shard).
+# ✅ ERTELEME KAPANDI (2026-09-29, dal sk-tam-suit): sızıntı bulundu — Prisma'nın
+#   native QueryEngine log callback'i her DB süitinin sandbox'ını global handle ile
+#   tutuyor (jest.config.js › workerIdleMemoryLimit başlığı). `--runInBand` KALKTI:
+#   `workerIdleMemoryLimit` ile süit TEK işçi süreçte koşar (sıra ve paylaşılan DB
+#   aynı), işçi eşiği aşınca yenilenir. `--runInBand` o seçeneği YOK SAYAR
+#   (tests/utils/tam-suit-bellek-nobeti.test.ts çiviler).
 HEAP_TAVAN="${TEST_GATE_HEAP_MB:-12288}"
 JEST_EXIT=0
 if [ -n "${TEST_GATE_FAKE_JSON:-}" ]; then
@@ -171,7 +174,7 @@ if [ -n "${TEST_GATE_FAKE_JSON:-}" ]; then
   JEST_EXIT=1
 else
 FORCE_COLOR=0 npx dotenv -e .env.test -- node --max-old-space-size="$HEAP_TAVAN" ./node_modules/jest/bin/jest.js \
-  --runInBand --verbose=false --reporters=default --logHeapUsage --json --outputFile="$CIKTI" \
+  --verbose=false --reporters=default --logHeapUsage --json --outputFile="$CIKTI" \
   > "$KANIT_DIR/jest.log" 2>&1 || JEST_EXIT=$?
 fi
 TABAN="${TEST_GATE_TABAN:-$TABAN}"
