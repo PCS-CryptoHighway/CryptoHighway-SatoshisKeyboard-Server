@@ -196,17 +196,14 @@ async function ucretAl(tx: TxOnly, uid: string, para: PaketParasi, miktar: numbe
   }
 }
 
-/**
- * Ödül nakitten mi — gold'da hayır, H2O'da H2O yığınının kökeni (dosya başlığı).
- * Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2).
- */
-async function odulNakittenMi(tx: TxOnly, uid: string, para: PaketParasi): Promise<boolean> {
-  if (para === 'gold') return false;
+/** Ödül kökeni — gold'da EARNED, H2O'da H2O yığınının kökeni (dosya başlığı). */
+async function odulKokeni(tx: TxOnly, uid: string, para: PaketParasi): Promise<ItemOrigin> {
+  if (para === 'gold') return 'EARNED';
   const satir = await tx.userItem.findFirst({
     where: { userId: uid, level: 0, item: { itemCode: 'H2O' } },
     select: { origin: true },
   });
-  return satir?.origin === 'PURCHASE';
+  return satir?.origin === 'PURCHASE' ? 'PURCHASE' : 'EARNED';
 }
 
 export async function paketAc(
@@ -241,8 +238,9 @@ export async function paketAc(
       throw new HttpError(409, 'Opening could not be claimed', { openingId: g.openingId }, 'OPENING_CLAIM_LOST');
     }
     await ucretAl(tx, uid, g.currency, bedel.price + bedel.chainFee);
-    const nakit = await odulNakittenMi(tx, uid, g.currency);
-    const origin: ItemOrigin = nakit ? 'PURCHASE' : 'EARNED';
+    const origin = await odulKokeni(tx, uid, g.currency);
+    // Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2).
+    const nakit = origin === 'PURCHASE';
 
     const atis = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
     const satirOrani = pickOdds(pack, atis.bps);

@@ -11,10 +11,12 @@
 -- ayarını (SET LOCAL eşdeğeri, transaction bitince düşer) O satırın sahibine
 -- eşitlediyse geçer. UPDATE her koşulda donuk; başka kullanıcının satırı ve
 -- ayarsız her DELETE eskisi gibi COIN_KASA_LEDGER_FROZEN.
+-- Silme `NEW IS NULL` ile tanınır: satır tetikleyicisinde silmede NEW NULL'dır
+-- (PostgreSQL ≥ 11); güncellemede NEW dolu bir satırdır (id NOT NULL).
 CREATE OR REPLACE FUNCTION coin_kasa_defteri_dondur() RETURNS trigger
 LANGUAGE plpgsql AS $$
 BEGIN
-  IF TG_OP = 'DELETE'
+  IF NEW IS NULL
      AND current_setting('sk.hesap_silme_userid', true) IS NOT NULL
      AND current_setting('sk.hesap_silme_userid', true) = OLD."userId" THEN
     RETURN OLD;
