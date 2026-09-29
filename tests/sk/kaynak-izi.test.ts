@@ -3,7 +3,7 @@
  * (DERSLER KARAR 13, 2026-09-25)
  *
  * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
- *  K1 — kayıt geçerli JSON, sürüm 2, 157 satır; başlıktaki sayım satırlarla eşit.
+ *  K1 — kayıt geçerli JSON, sürüm 2, 158 satır (S5-f: +SZK0XHNC BTC Fall geç bitiş); başlıktaki sayım satırlarla eşit.
  *  K2 — her `kod` kuraldan türer: ÖNEK[kategori] + SHA-256("kaynak-izi/v1|"
  *       + anahtar) ilk 4 bayt büyük uç, >> 2 (üst 30 bit), en anlamlıdan 5'er
  *       bit, alfabe "0123456789ABCDEFGHJKMNPQRSTVWXYZ". Kural BU DOSYADA
@@ -129,9 +129,9 @@ const gercekFetch = global.fetch;
 let fetchSahte: jest.Mock;
 
 describe('KAYNAK İZİ — kayıt', () => {
-  it('K1 · geçerli JSON, sürüm 2, 157 satır; başlık sayımı satırlarla eşit', () => {
+  it('K1 · geçerli JSON, sürüm 2, 158 satır; başlık sayımı satırlarla eşit', () => {
     expect(DOSYA.surum).toBe(2);
-    expect(KAYITLAR.length).toBe(157);
+    expect(KAYITLAR.length).toBe(158);
     expect(DOSYA.olcum.kayit).toBe(KAYITLAR.length);
     const sayim: Record<string, number> = {};
     for (const k of KAYITLAR) sayim[k.durum] = (sayim[k.durum] ?? 0) + 1;
@@ -257,7 +257,7 @@ describe('KAYNAK İZİ — uçlar', () => {
     const res = await request(app).get('/sk/kaynak-izi');
     expect(res.status).toBe(200);
     expect(res.body.surum).toBe(2);
-    expect(res.body.kayitlar).toHaveLength(157);
+    expect(res.body.kayitlar).toHaveLength(158);
     expect(Object.keys(res.body).sort()).toEqual(['kayitlar', 'surum']);
 
     const anahtarlar = tumAnahtarlar(res.body);

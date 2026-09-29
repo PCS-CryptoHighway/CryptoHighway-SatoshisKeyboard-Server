@@ -52,7 +52,7 @@ export type BtcFallPowerEvent =
 export type BtcFallEvent = BtcFallDrop | BtcFallMerge | BtcFallPowerEvent;
 
 /**
- * Çevrimdışı bitişin payı (§4.5: "koşu 10 dk içinde bitmezse VOID"). Oyunun
+ * Çevrimdışı bitişin payı (SZK0XHNC; §4.5: "koşu 10 dk içinde bitmezse VOID"). Oyunun
  * SÜRESİNİ sınırlamaz — Unity'de süre sınırı yok ve kural aynen kalır (§9 D8);
  * son olaydan sonra `finish`in sunucuya varması için tanınan süredir.
  */

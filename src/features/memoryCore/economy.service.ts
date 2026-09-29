@@ -170,7 +170,10 @@ export type EconomyMutationKind =
   | 'SK_ARENA_STAKE'
   | 'SK_ARENA_PAYOUT'
   | 'SK_ARENA_REFUND'
-  /** BTC Fall v2: `deltaP1x = serverScore`; anahtar 1.3 ile AYNI `mergefall:<id>`. */
+  /**
+   * BTC Fall v2: `deltaP1x = serverScore`; anahtar `sk-btc-fall:<id>` (1.3 satırı
+   * `mergefall:<id>` eski uçtan). Karar Server DURUM S5-d.
+   */
   | 'SK_BTC_FALL_PAYOUT';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */

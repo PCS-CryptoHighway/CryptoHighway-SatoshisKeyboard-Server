@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 157,
+  "kayit": 158,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -41,7 +41,7 @@
   "UYUSMUYOR": 25,
   "DOGRULANDI": 55,
   "DOGRULANAMADI": 52,
-  "READER_KARARI": 25
+  "READER_KARARI": 26
  },
  "kayitlar": [
   {
@@ -10427,6 +10427,46 @@
     "kaynak": {
      "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
      "tr": "Oyunun kendi kuralı · CryptoHighway 1.3 BTC Fall, değişmeden"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZK0XHNC",
+   "anahtar": "btc-fall-gec-bitis-payi",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "BTC Fall v2 bitişi (olay defteri) son olaydan en geç 10 dk sonra sunucuya varmalı; daha geç varan bitiş VOID (LATE_FINISH), skor ve ödeme yok. Oyunun süresini sınırlamaz (Unity'de süre sınırı yok, §9 D8); çevrimdışı oynanan koşunun bağlantı gelince gönderilmesi için tanınan paydır",
+   "gercek_deger": "10 dk (600.000 ms), son olaydan itibaren",
+   "kaynak": {
+    "ad": "Reader KARARI (SK sunucu kuralı: M4 mimari notu §4.5, BTC Fall v2)",
+    "url": null,
+    "erisim_tarihi": "2026-09-29",
+    "canli_olcum": null,
+    "karar_satiri": "M4-MIMARI-NOTU.md:194 §4.5 (LASER ve BTC Fall fiyat istemez, çevrimdışı oynanır; finish bağlantı gelince; koşu 10 dk içinde bitmezse VOID) · Server DURUM.md S5-d"
+   },
+   "kanit": "Server src/features/photon/mergefall/v2.denetim.ts (BTC_FALL_GEC_BITIS_MS = 10 * 60_000; VOID kodu LATE_FINISH) · v2.service.ts finish denetimi · tests/sk/sk-btc-fall.test.ts · oyuncu metni src/content/sk/info/btcfall.icerik.json btcfall.gameover.prototip (EN) + info-tr (TR).",
+   "kullanim": [
+    {
+     "no": 554,
+     "kalem": "BTC Fall geç bitiş payı",
+     "deger": "BTC_FALL_GEC_BITIS_MS",
+     "dosya": "Server/src/features/photon/mergefall/v2.denetim.ts",
+     "satir": null,
+     "oyuncu_gordugu_yer": "BTC Fall (Pro rayı) oyun sonu · ⓘ Game over",
+     "not": "600.000 ms; son olaydan"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Your finished run must reach the server within 10 minutes of your last move, or it is void.",
+     "tr": "Biten koşun son hamlenden en geç 10 dakika sonra sunucuya varmalı; yoksa geçersiz olur."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · Satoshi’s Keyboard BTC Fall server check",
+     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard BTC Fall sunucu denetimi"
     },
     "oyunda": null,
     "gercekte": null
