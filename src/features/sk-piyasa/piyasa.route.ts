@@ -79,7 +79,7 @@ router.get('/launch/feed', lansmanFeedHandler);
  *               antiSniper: { type: boolean }
  *               vestPct: { type: number, enum: [0, 10, 20, 50, 80] }
  *     responses:
- *       201: { description: Lansman detayı (GET /sk/launch/{id} gövdesi) }
+ *       201: { description: "Lansman detayı (GET /sk/launch/{id} gövdesi)" }
  *       400: { description: TICKER_INVALID · alan geçersiz }
  *       404: { description: Bayrak kapalı }
  *       409: { description: TICKER_TAKEN · NO_GOLD · NO_FUNDS · ACCOUNT_REQUIRED }
