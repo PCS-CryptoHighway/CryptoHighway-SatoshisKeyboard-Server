@@ -194,6 +194,32 @@ export const MODULE_BUILT = {
 
 export type ModuleId = keyof typeof MODULE_BUILT
 
+/**
+ * MODULE_BUILT → BAYRAK (M4 · S5-0, 2026-09-29; M4-MIMARI-NOTU §3.4).
+ *
+ * `MODULE_BUILT` prototipin "bu yapıda var" haritasıdır ve vektör paritesi
+ * için AYNEN kalır (`visiblePath()` argümansız çağrılınca prototipin
+ * cevabını verir; m7/m8/m9 vektörleri bunu sınar). Ama sunucuda M4'ün dört
+ * modülü için "var" = UCU AÇIK demektir: bugün dördü `true` yazıyor, uçları
+ * S5-a/b/c/d yazar ve kapalı doğan bayrakların arkasındadır. Oyuncuya
+ * yapılmamış şey gösterilmez → çalışma anında bir modülün açık olup
+ * olmadığını `modulAcikMi` söyler: yapıda var VE (bayrağı varsa) bayrağı açık.
+ * Bayrak değeri dışarıdan verilir (bu dosya saf; `evaluateFlagsForUser`
+ * sonucu ya da `skBayraklari()`); belirsizlikte kapalı.
+ */
+export const MODULE_FLAG: Partial<Record<ModuleId, string>> = {
+  lfa: 'SK_LFK_ENABLED',
+  mergeFall: 'SK_MERGE_FALL_ENABLED',
+  duel: 'SK_ARENA_ENABLED',
+  royale: 'SK_ARENA_ENABLED',
+}
+
+export function modulAcikMi(id: ModuleId, bayraklar: Readonly<Record<string, boolean | undefined>>): boolean {
+  if (!MODULE_BUILT[id]) return false
+  const bayrak = MODULE_FLAG[id]
+  return bayrak === undefined ? true : bayraklar[bayrak] === true
+}
+
 /** KEYS'in en küçük birimi (kaynak: core/format.ts). */
 export const KEY_PER_KEYS = 100_000_000
 

@@ -234,6 +234,16 @@ model User {
   skInviteReceived       SkInvite?               @relation("SkInviteInvitee")
   skGiftsSent            SkGift[]                @relation("SkGiftFrom")
   skGiftsReceived        SkGift[]                @relation("SkGiftTo")
+  // M4 · S5-0 · LFK · Merge Fall · Arena (sk-m4).
+  skLfkItems             SkLfkItem[]
+  skLfkRuns              SkLfkRun[]
+  skFocusSessions        SkFocusSession[]
+  skMergeFallGames       SkMergeFallGame[]
+  skArenaRating          SkArenaRating?
+  skArenaQueue           SkArenaQueue?
+  skDuelsAsA             SkDuel[]                @relation("SkDuelA")
+  skDuelsAsB             SkDuel[]                @relation("SkDuelB")
+  skRoyaleSeats          SkRoyaleSeat[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -1330,6 +1340,13 @@ model ActiveMission {
   /// S1-c: manuel kapanışın idempotent anahtarı (close-all/gözcü null yazar).
   closeClientKey   String?
 
+  // ── M4 · S5-0 · maç pozisyonu (2026-09-29, YALNIZ EKLEME) ──
+  // `M4-MIMARI-NOTU.md` §3.1: düello/royale/odak pozisyonları AYNI tabloda
+  // (h.30 tek defter). null = terminal; SK_1 kuralları aynen. `matchId` =
+  // `SkDuel.id` / `SkRoyale.id` / `SkFocusSession.id`.
+  matchContext SkMatchContext?
+  matchId      String?
+
   user           User                @relation(fields: [userId], references: [id], onDelete: Cascade)
   order          Deployment?         @relation(fields: [orderId], references: [id])
   missionSession UserMissionSession? @relation(fields: [missionSessionId], references: [id], onDelete: SetNull)
@@ -1341,6 +1358,7 @@ model ActiveMission {
   @@index([userId, status, actioned])
   @@index([userId, rulesVersion, status])
   @@index([symbol, status, rulesVersion])
+  @@index([matchId, status]) // M4 · S5-0: maç worker'ının tek sorgusu
 }
 
 model FavoriteCoin {
@@ -1984,6 +2002,16 @@ model Mergefall {
   updatedAt     DateTime        @updatedAt
   finishedAt    DateTime?
   cancelledAt   DateTime?
+
+  // ── M4 · S5-0 · BTC Fall v2 (2026-09-29, YALNIZ EKLEME; M4 §3.2 · §4.4) ──
+  // 1.3 satırları UNITY_13 kalır ve eski uçlarla yaşar; v2 satırı SK_2:
+  // tohum sunucudan, olay defteri denetlenir, skor SUNUCUDA sayılır.
+  rulesVersion MergefallRules @default(UNITY_13)
+  seed         String?
+  eventsJson   Json?
+  serverScore  Int?
+  /// null = geçerli; dolu = denetim düştü (ödül yok, sıralamaya yazılmaz).
+  voidReason   String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   game Game @relation(fields: [gameId], references: [id], onDelete: Cascade)
@@ -5268,4 +5296,280 @@ model SkTreasuryDaily {
   signatureKeyId    String?
   signatureVersion  String?
   computedAt        DateTime @default(now())
+}
+
+// M4 · S5-0 ─────────────────────────────────────────────────────────────────
+// LFK (LASER + LSA) · SK Merge Fall · Arena (düello + royale) · BTC Fall v2.
+// `M4-MIMARI-NOTU.md` §3 (2026-09-29, dal `sk-m4`). YALNIZ EKLEME: yeni
+// enumlar + dokuz tablo; `ActiveMission` ve `Mergefall`a boş-olabilir /
+// varsayılanlı sütunlar. Para P1X (1 P1X = 1 cent, `sk-terminal/p1x.ts`);
+// puan ve ELO tamsayı. Uçlar kapalı doğan `SK_LFK_ENABLED` ·
+// `SK_MERGE_FALL_ENABLED` · `SK_ARENA_ENABLED` · `SK_BTC_FALL_ENABLED`
+// arkasındadır. Kimlik `id`leri cuid.
+//
+// `SkArenaRecord` DOĞMAZ (bir veri = bir yer): tarihçe `SkDuel` +
+// `SkRoyaleSeat`ten okunur. Kesim kulvarı `SkLaneEntry` M3'ündür; M3'ün
+// kesim koşucusu bu tabloları `sk-arena/board.reader.ts` ile okur (§3.7).
+
+/// Maç pozisyonunun bağlamı (`ActiveMission.matchContext`); null = terminal.
+enum SkMatchContext {
+  DUEL
+  ROYALE
+  FOCUS
+}
+
+/// Tek oyuncu koşusunun durumu. VOID = sunucu denetimi düştü (ödül yok,
+/// kayıt kalır) ya da OFFLINE kopuşu ≥ 60 s.
+enum SkRunStatus {
+  OPEN
+  DONE
+  VOID
+}
+
+/// LFK eşyasının hangi oyunda etki ettiği (`lfa.rules.ts` › `LfaBase.mode`).
+enum SkLfkItemMode {
+  REFLEX
+  FOCUS
+  BOTH
+}
+
+/// `SkLfkRun` yalnız LASER (refleks) koşusudur; LSA `SkFocusSession`dadır.
+enum SkLfkRunMode {
+  LASER
+}
+
+enum SkDuelOutcome {
+  A
+  B
+  DRAW
+  FORFEIT_A
+  FORFEIT_B
+}
+
+enum SkDuelStatus {
+  LIVE
+  DONE
+  VOID
+}
+
+/// Saat hizalı 10 dk royale slotu; başlangıçta < 2 gerçek koltuk → CANCELLED + iade.
+enum SkRoyaleStatus {
+  LOBBY
+  LIVE
+  DONE
+  CANCELLED
+}
+
+/// `Mergefall` satırının kural seti: UNITY_13 = 1.3 istemcisi (skor
+/// doğrulamasız, eski uçlar) · SK_2 = BTC Fall v2 (sunucu skoru + denetim).
+enum MergefallRules {
+  UNITY_13
+  SK_2
+}
+
+/// LFK eşyası (lens · diode · heatsink · scope · sigil). Değerler
+/// `sk-arena/lfa.rules.ts` tipleriyle aynı dizgiler: `baseId` LfaBaseId ·
+/// `rarity` Rarity · `affixId` LfaAffixId; `roll`/`affixRoll` [0,1) zar
+/// sonucu (passiveValue/affixValue girdisi). NFT dönüşümü M2 ucu (`nftItemId`).
+model SkLfkItem {
+  id        String        @id @default(cuid())
+  userId    String
+  baseId    String
+  rarity    String
+  roll      Float
+  affixId   String
+  affixRoll Float
+  /// 0–10 (`LFA_MAX_PLUS`).
+  plus      Int           @default(0)
+  mode      SkLfkItemMode
+  equipped  Boolean       @default(false)
+  nftItemId String?
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, equipped])
+}
+
+/// LASER koşusu: sunucu tohumu verir, istemci vuruş defterini yollar, sunucu
+/// koşuyu hedef tohumundan YENİDEN OYNAR (M4 §4.1); skor sunucu hesabıdır.
+model SkLfkRun {
+  id         String       @id @default(cuid())
+  userId     String
+  mode       SkLfkRunMode @default(LASER)
+  seed       String
+  startedAt  DateTime     @default(now())
+  finishedAt DateTime?
+  /// `{ hits:[{i,tMs}], misses:[tMs], endedMs }` — istemci defteri, aynen.
+  hitsJson   Json?
+  points     Int?
+  quality    Float?
+  /// S · A · B · C (`LfaGrade`).
+  grade      String?
+  gold       Int?
+  dropItemId String?
+  status     SkRunStatus  @default(OPEN)
+  voidReason String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status, finishedAt])
+}
+
+/// LSA odak seansı: 1.000 $ = 100.000 P1X maç bankrolu MAIN'den ayrılır,
+/// pozisyonlar `ActiveMission(matchContext=FOCUS, matchId=id)`; bitişte
+/// bankrol MAIN'e döner. Batarya = kaldıraç × 1 gold (Fun).
+model SkFocusSession {
+  id           String      @id @default(cuid())
+  userId       String
+  /// 60 · 180 · 300.
+  durationS    Int
+  market       String
+  bankrollP1x  Decimal     @db.Decimal(36, 6)
+  startedAt    DateTime    @default(now())
+  endsAt       DateTime
+  equityEndP1x Decimal?    @db.Decimal(36, 6)
+  pnlPct       Decimal?    @db.Decimal(12, 6)
+  points       Int?
+  grade        String?
+  gold         Int?
+  dropItemId   String?
+  status       SkRunStatus @default(OPEN)
+  voidReason   String?
+  /// Tek açık seans kuralının idempotent anahtarı (istemci üretir).
+  clientKey    String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, clientKey])
+  @@index([userId, status])
+  @@index([status, endsAt])
+}
+
+/// SK Merge Fall oyunu (6×9, fizik yok): tahta tohum + hamlelerle
+/// belirlenimci → `finish` TAM REPLAY. Oynaklık örnekleri SUNUCUNUN
+/// `market:price` okumasıdır (istemcinin hız iddiası okunmaz).
+model SkMergeFallGame {
+  id             String      @id @default(cuid())
+  userId         String
+  seed           String
+  startedAt      DateTime    @default(now())
+  finishedAt     DateTime?
+  movesJson      Json?
+  volSamplesJson Json?
+  score          Int?
+  chainMax       Int?
+  tierMax        Int?
+  gold           Int?
+  dropTier       Int?
+  status         SkRunStatus @default(OPEN)
+  voidReason     String?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, status])
+  @@index([status, finishedAt])
+}
+
+/// Arena ELO'su (1200 başlar, K=32; `arena.rules.ts` · iOS `SKLig` paritesi).
+/// `league` = `LEAGUES[].id` (copper … genesis).
+model SkArenaRating {
+  userId    String   @id
+  elo       Int      @default(1200)
+  league    String   @default("copper")
+  wins      Int      @default(0)
+  losses    Int      @default(0)
+  draws     Int      @default(0)
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([elo])
+}
+
+/// Düello kuyruğu (`ClashQueue` ikizi): kullanıcı başına tek satır;
+/// eşleşme atomik `deleteMany` ile iki satırı birden alır. Bot yok.
+model SkArenaQueue {
+  userId     String   @id
+  /// 60 · 180 · 300.
+  durationS  Int
+  elo        Int
+  enqueuedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([durationS, enqueuedAt])
+}
+
+/// Düello: iki GERÇEK hesap; pozisyonlar `ActiveMission(matchContext=DUEL)`.
+model SkDuel {
+  id          String         @id @default(cuid())
+  aUserId     String
+  bUserId     String
+  durationS   Int
+  market      String
+  bankrollP1x Decimal        @db.Decimal(36, 6)
+  startedAt   DateTime       @default(now())
+  endsAt      DateTime
+  aEquityP1x  Decimal?       @db.Decimal(36, 6)
+  bEquityP1x  Decimal?       @db.Decimal(36, 6)
+  outcome     SkDuelOutcome?
+  eloDeltaA   Int?
+  eloDeltaB   Int?
+  goldA       Int?
+  goldB       Int?
+  pointsA     Int?
+  pointsB     Int?
+  status      SkDuelStatus   @default(LIVE)
+  /// Sonuç yazımının tek-sefer anahtarı (worker ile forfeit yarışır).
+  idempotency String?        @unique
+  voidReason  String?
+
+  a User @relation("SkDuelA", fields: [aUserId], references: [id], onDelete: Cascade)
+  b User @relation("SkDuelB", fields: [bUserId], references: [id], onDelete: Cascade)
+
+  @@index([status, endsAt])
+  @@index([aUserId, startedAt])
+  @@index([bUserId, startedAt])
+}
+
+/// Battle royale: saat hizalı 10 dk slot, lobi slot − 5 dk açılır; her
+/// 60 s en düşük equity çıkar. Bot yok; < 2 gerçek koltuk → CANCELLED + iade.
+model SkRoyale {
+  id          String         @id @default(cuid())
+  slotAt      DateTime       @unique
+  lobbyOpenAt DateTime
+  market      String
+  bankrollP1x Decimal        @db.Decimal(36, 6)
+  status      SkRoyaleStatus @default(LOBBY)
+  nextOutAt   DateTime?
+  seatCount   Int            @default(0)
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+
+  seats SkRoyaleSeat[]
+
+  @@index([status, slotAt])
+}
+
+model SkRoyaleSeat {
+  royaleId       String
+  userId         String
+  joinedAt       DateTime  @default(now())
+  equityP1x      Decimal?  @db.Decimal(36, 6)
+  outAt          DateTime?
+  place          Int?
+  gold           Int?
+  points         Int?
+  /// `royaleCosmetic(place)` sonucu (Rarity) ya da null.
+  cosmeticRarity String?
+  refunded       Boolean   @default(false)
+
+  royale SkRoyale @relation(fields: [royaleId], references: [id], onDelete: Cascade)
+  user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([royaleId, userId])
+  @@index([userId, joinedAt])
 }

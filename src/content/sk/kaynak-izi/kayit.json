@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 152,
+  "kayit": 157,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -41,7 +41,7 @@
   "UYUSMUYOR": 25,
   "DOGRULANDI": 55,
   "DOGRULANAMADI": 52,
-  "READER_KARARI": 20
+  "READER_KARARI": 25
  },
  "kayitlar": [
   {
@@ -10227,6 +10227,206 @@
     "kaynak": {
      "en": "Solana docs · Kora",
      "tr": "Solana belgesi · Kora"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOK5SZ3D",
+   "anahtar": "btc-fall-kademe-ve-birlesme-puani",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "BTC Fall 9 kademe (T1 → T9, T9 tepe, birleşmez); iki aynı kademe birleşince yeni kademenin puanı 2^(k−1): T2 2 · T3 4 · … · T9 256; güçle silinen/yükselen top da (k+1)'in puanını yazar",
+   "gercek_deger": "2 / 4 / 8 / 16 / 32 / 64 / 128 / 256 (T10 512 sunucu tablosunda var, oyunda ulaşılmaz)",
+   "kaynak": {
+    "ad": "Reader KARARI (oyunun kendi kuralı: CH 1.3 BTC Fall, Unity kaynağı aynen)",
+    "url": null,
+    "erisim_tarihi": "2026-09-29",
+    "canli_olcum": null,
+    "karar_satiri": "M4-MIMARI-NOTU.md §0 (KARAR 10 · Dersler yumuşatılmaz: Unity BTC Fall sahne değerleri AYNEN) + §1.2 G3/G4 (ölçüm kazanır)"
+   },
+   "kanit": "Unity ~/Desktop/ch-repos/CryptoHighwayMergeFall/Assets/_Project/Scripts/MergeFall/Data/Enums/Tier.cs:4 (TIER_1…TIER_9) · Gameplay/Mechanics/MergeResolver.cs:29-30,69-73 (IsMaxTier birleşmez; TriggerMergeSuccess(tier+1)) · Core/GameManager.cs:38,125-127 (her birleşmede SubmitScore(tier)) · Server src/features/photon/mergefall/mergefall.config.ts (MERGEFALL_TIER_SCORES TIER_2 2 … TIER_10 512) · güçler PowerUps/BurnPowerUpSO.cs:17-21 · PumpPowerUpSO.cs:17-21 · DustSweepPowerUpSO.cs:14-25 (TriggerMergeSuccess(tier+1)); SwapPowerUpSO puan yazmaz. Kademe sanatı (prefab ölçeğiyle ölçüldü, M4 notu §1.1): T1 DOGE · T2 MATIC · T3 USDT · T4 XRP · T5 NEO · T6 SOL · T7 ETH · T8 BTC · T9 PIX.",
+   "kullanim": [
+    {
+     "no": 549,
+     "kalem": "BTC Fall kademe puanı",
+     "deger": "BTC_FALL_TIER_POINTS",
+     "dosya": "Server/src/features/sk-arena/btc-fall.rules.ts",
+     "satir": null,
+     "oyuncu_gordugu_yer": "BTC Fall (Pro rayı) oyun alanı",
+     "not": "tierPoints(k) = 2^(k−1), k = 2…9"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Two same coins merge into the next tier; the new tier scores 2, 4, 8 … up to 256 at the top.",
+     "tr": "Aynı iki coin birleşip bir üst kademe olur; yeni kademe 2, 4, 8 … tepede 256 puan yazar."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
+     "tr": "Oyunun kendi kuralı · CryptoHighway 1.3 BTC Fall, değişmeden"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EO8HTRNH",
+   "anahtar": "btc-fall-dusus-ve-acilis-agirligi",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "BTC Fall düşürülebilir toplar yalnız T1/T2/T3, ağırlık 5/3/2; açılışta kutuya 12 top T1–T4 ağırlık 4/3/2/1 (0,02 s arayla)",
+   "gercek_deger": "düşüş 5 / 3 / 2 (T1–T3) · açılış 12 top, 4 / 3 / 2 / 1 (T1–T4)",
+   "kaynak": {
+    "ad": "Reader KARARI (oyunun kendi kuralı: CH 1.3 BTC Fall, Unity kaynağı aynen)",
+    "url": null,
+    "erisim_tarihi": "2026-09-29",
+    "canli_olcum": null,
+    "karar_satiri": "M4-MIMARI-NOTU.md §0 (KARAR 10 · Dersler yumuşatılmaz: Unity BTC Fall sahne değerleri AYNEN) + §1.2 G3/G4 (ölçüm kazanır)"
+   },
+   "kanit": "Unity ~/Desktop/ch-repos/CryptoHighwayMergeFall/Assets/_Project/ScriptableObjects/Items/EvolutionItem.asset:25-31 (spawnableItemDataList weight 5/3/2) · Scenes/MergeFall.unity:14050-14061 (startingItemDataList 4/3/2/1, initialSpawnCount 12, spawnDelay 0.02) · Scripts/MergeFall/Core/SpawnManager.cs:130-155 (ağırlıklı seçim). Unity'de zar tohumsuz (UnityEngine.Random); SK_2'de aynı ağırlıklar sunucu tohumundan (btc-fall.rules.ts dropTier/openingTier).",
+   "kullanim": [
+    {
+     "no": 550,
+     "kalem": "BTC Fall düşüş ve açılış ağırlıkları",
+     "deger": "BTC_FALL.dropWeights · BTC_FALL.opening",
+     "dosya": "Server/src/features/sk-arena/btc-fall.rules.ts",
+     "satir": null,
+     "oyuncu_gordugu_yer": "BTC Fall (Pro rayı) oyun alanı",
+     "not": "dropTier(seed, i) · openingTier(seed, i)"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Only the three smallest coins drop, weighted 5, 3, 2; the box opens with 12 coins of the four smallest.",
+     "tr": "Yalnız en küçük üç coin düşer, ağırlık 5, 3, 2; kutu en küçük dört coinden 12 topla açılır."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
+     "tr": "Oyunun kendi kuralı · CryptoHighway 1.3 BTC Fall, değişmeden"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZ8VNN6W",
+   "anahtar": "btc-fall-yeni-top-araligi",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "BTC Fall iki düşürme arası en az 0,65 s (oyuncunun oynadığı sahne değeri; kodun varsayılanı 1,5 s sahnede ezilmiş)",
+   "gercek_deger": "0,65 s",
+   "kaynak": {
+    "ad": "Reader KARARI (oyunun kendi kuralı: CH 1.3 BTC Fall, Unity kaynağı aynen)",
+    "url": null,
+    "erisim_tarihi": "2026-09-29",
+    "canli_olcum": null,
+    "karar_satiri": "M4-MIMARI-NOTU.md §0 (KARAR 10 · Dersler yumuşatılmaz: Unity BTC Fall sahne değerleri AYNEN) + §1.2 G3/G4 (ölçüm kazanır)"
+   },
+   "kanit": "Unity ~/Desktop/ch-repos/CryptoHighwayMergeFall/Assets/_Project/Scenes/MergeFall.unity:12438 (timeForNewItem: 0.65) · Scripts/MergeFall/Gameplay/Mechanics/DropperController.cs:18 (kod varsayılanı 1.5f, sahne ezer). M4 notu §1.2 G4: oyuncunun gördüğü 0,65 s kalır (KARAR 10: kolaylaştırma yok). Sunucu denetimi aralığı 0,65 s × 0,9 toleransla okur (§4.4).",
+   "kullanim": [
+    {
+     "no": 551,
+     "kalem": "BTC Fall yeni top aralığı",
+     "deger": "BTC_FALL.dropIntervalMs",
+     "dosya": "Server/src/features/sk-arena/btc-fall.rules.ts",
+     "satir": null,
+     "oyuncu_gordugu_yer": "BTC Fall (Pro rayı) oyun alanı",
+     "not": "650 ms (denetim toleransı ×0,9)"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "A new coin is ready 0.65 seconds after each drop.",
+     "tr": "Her düşürmeden 0,65 saniye sonra yeni coin hazır olur."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
+     "tr": "Oyunun kendi kuralı · CryptoHighway 1.3 BTC Fall, değişmeden"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZJR136R",
+   "anahtar": "btc-fall-tasma-suresi",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "BTC Fall tehlike çizgisinde top kalırsa 0,2 s bekleme + 2 s sayaç sonunda oyun biter; kutudan dışarı düşen top oyunu ANINDA bitirir",
+   "gercek_deger": "0,2 s + 2 s · kutu dışı anında",
+   "kaynak": {
+    "ad": "Reader KARARI (oyunun kendi kuralı: CH 1.3 BTC Fall, Unity kaynağı aynen)",
+    "url": null,
+    "erisim_tarihi": "2026-09-29",
+    "canli_olcum": null,
+    "karar_satiri": "M4-MIMARI-NOTU.md §0 (KARAR 10 · Dersler yumuşatılmaz: Unity BTC Fall sahne değerleri AYNEN) + §1.2 G3/G4 (ölçüm kazanır)"
+   },
+   "kanit": "Unity ~/Desktop/ch-repos/CryptoHighwayMergeFall/Assets/_Project/Scripts/MergeFall/Gameplay/Mechanics/CapacitySensor.cs:11 (gameOverTime 2f) · :63 (WaitForSeconds(.2f)) · :90 (süre dolunca bölgede top varsa GameOver) · Scenes/MergeFall.unity:16224 (gameOverTime: 2) · Gameplay/Mechanics/OutOfContainer.cs:13 (TriggerGameOver anında).",
+   "kullanim": [
+    {
+     "no": 552,
+     "kalem": "BTC Fall taşma süresi",
+     "deger": "BTC_FALL.dangerGraceMs · BTC_FALL.dangerMs",
+     "dosya": "Server/src/features/sk-arena/btc-fall.rules.ts",
+     "satir": null,
+     "oyuncu_gordugu_yer": "BTC Fall (Pro rayı) oyun alanı",
+     "not": "200 ms + 2.000 ms"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "A coin resting on the red line for 2 seconds ends the game; a coin leaving the box ends it at once.",
+     "tr": "Kırmızı çizgide 2 saniye kalan coin oyunu bitirir; kutudan çıkan coin anında bitirir."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
+     "tr": "Oyunun kendi kuralı · CryptoHighway 1.3 BTC Fall, değişmeden"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZ6R7HA6",
+   "anahtar": "btc-fall-guc-bekleme",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "BTC Fall dört güç (TOKEN BURN sil · PUMP IT +1 kademe · P2P SWAP yer değiştir · DUST SWEEP en düşük kademeyi sil) her kullanımdan sonra 5 s bekler; tepe kademeye (T9) Burn/Pump etki etmez",
+   "gercek_deger": "5 s (dördü de)",
+   "kaynak": {
+    "ad": "Reader KARARI (oyunun kendi kuralı: CH 1.3 BTC Fall, Unity kaynağı aynen)",
+    "url": null,
+    "erisim_tarihi": "2026-09-29",
+    "canli_olcum": null,
+    "karar_satiri": "M4-MIMARI-NOTU.md §0 (KARAR 10 · Dersler yumuşatılmaz: Unity BTC Fall sahne değerleri AYNEN) + §1.2 G3/G4 (ölçüm kazanır)"
+   },
+   "kanit": "Unity ~/Desktop/ch-repos/CryptoHighwayMergeFall/Assets/_Project/ScriptableObjects/PowerUps/{TokenBurn,Pump,Swap,DustSweep}PowerUpSO.asset:19-20 (cooldownTime: 5) · Scripts/MergeFall/Data/ScriptableObjects/PowerUps/PowerUpSO.cs:30 (IsOnCooldown) · BurnPowerUpSO.cs:17 · PumpPowerUpSO.cs:17 (IsMaxTier → etkisiz) · Core/PowerUpManager.cs:28.",
+   "kullanim": [
+    {
+     "no": 553,
+     "kalem": "BTC Fall güç bekleme süresi",
+     "deger": "BTC_FALL.powerCooldownMs",
+     "dosya": "Server/src/features/sk-arena/btc-fall.rules.ts",
+     "satir": null,
+     "oyuncu_gordugu_yer": "BTC Fall (Pro rayı) oyun alanı",
+     "not": "5.000 ms"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Each power rests 5 seconds after use; Burn and Pump do nothing on the top coin.",
+     "tr": "Her güç kullanımdan sonra 5 saniye dinlenir; Burn ve Pump tepe coinde işe yaramaz."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
+     "tr": "Oyunun kendi kuralı · CryptoHighway 1.3 BTC Fall, değişmeden"
     },
     "oyunda": null,
     "gercekte": null

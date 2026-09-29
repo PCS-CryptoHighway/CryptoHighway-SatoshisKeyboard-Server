@@ -66,7 +66,7 @@ const MARKET_PRICE_UPDATE_CHANNEL = 'market:price_update';
 // SESSİZCE hiçbir yere gitmez.
 import { LEADERBOARD_UPDATE_CHANNEL, LEADERBOARD_WS_TOPIC } from '../features/leaderboard/leaderboard.channel';
 import { SIGNAL_UPDATE_CHANNEL, sinyalKaresi } from '../features/mission/signal.channel';
-import { SK_WS_KARE_TURU, SK_WS_KONUSU, SK_YAYIN_KANALI } from '../features/sk/sk.yayin'; // M3 · S4-A
+import { SK_WS_KARE_TURU, SK_WS_KONUSU, SK_YAYIN_KANALI, SK_SOKET_ODA_SINIRI, skKaresiAlicisiMi, skOdaGecerliMi, type SkYonlendirme } from '../features/sk/sk.yayin'; // M3 · S4-A · M4 S5-0 odalar
 import { SK_PIYASA_KANALI } from '../features/sk-piyasa/piyasa.channel'; // M3 · S4-C (birleşim)
 const LIVE_EVENT_LEADERBOARD_CHANNEL = 'liveEvent:leaderboard'; // FAZ-4 canlı fanout
 
@@ -98,6 +98,13 @@ interface AuthedSocket extends WebSocket {
    * yazım hatası derleme zamanında yakalanmaz olurdu.
    */
   chatChannels?: Set<string>;
+  /**
+   * M4 · S5-0 — SK MAÇ ODALARI (`sk:match:<id>`), `chatChannels` ile aynı
+   * gerekçeyle sabit `subscriptions` kümesinden AYRI: dinamik ve sayısı
+   * maçla değişir. Yalnız `sk` konusuna abone sokette anlamlıdır;
+   * `sk` konusundan çıkan soketin odaları da boşalır.
+   */
+  skRooms?: Set<string>;
   watchPositions?: Set<string>;
   /** Süresi dolmak üzere olan token için "haber ver" zamanlayıcısı. */
   authUyariTimer?: NodeJS.Timeout | null;
@@ -540,6 +547,16 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
           }
         }
 
+        // M4 · S5-0: maç odaları (`sk:match:<id>`) — yalnız `sk` abonesine,
+        // desen dışı ad sessizce DÜŞMEZ: yanıtta yalnız kabul edilenler döner.
+        if (ws.subscriptions!.has(SK_WS_KONUSU) && Array.isArray(message.payload?.skRooms)) {
+          ws.skRooms ??= new Set();
+          for (const oda of message.payload.skRooms as unknown[]) {
+            if (ws.skRooms.size >= SK_SOKET_ODA_SINIRI) break;
+            if (skOdaGecerliMi(oda)) ws.skRooms.add(oda);
+          }
+        }
+
         if (topics.includes('pcs')) {
           await publisher.sAdd('ws:subs:pcs', userId);
           const subCheck = await publisher.sIsMember('ws:subs:pcs', userId);
@@ -574,7 +591,7 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
         );
         sendToClient(userId, {
           type: 'subscribed',
-          payload: { topics: Array.from(ws.subscriptions!) },
+          payload: { topics: Array.from(ws.subscriptions!), skRooms: Array.from(ws.skRooms ?? []) }, // M4 · S5-0: + skRooms
         });
         break;
       }
@@ -613,6 +630,14 @@ async function handleClientMessage(ws: AuthedSocket, userId: string, messageStri
             t === SK_WS_KONUSU // M3 · S4-A
           ) {
             ws.subscriptions!.delete(t);
+          }
+        }
+        // M4 · S5-0: odadan çıkış; `sk` konusundan çıkış bütün odaları boşaltır.
+        if (!ws.subscriptions!.has(SK_WS_KONUSU)) {
+          ws.skRooms?.clear();
+        } else if (Array.isArray(message.payload?.skRooms)) {
+          for (const oda of message.payload.skRooms as unknown[]) {
+            if (typeof oda === 'string') ws.skRooms?.delete(oda);
           }
         }
         if (topics.includes('pcs')) {
@@ -1098,11 +1123,14 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
     await subscriber.subscribe(SK_YAYIN_KANALI, message => {
       if (clients.size === 0) return;
       try {
-        const kare = JSON.parse(message) as { type?: string; payload?: { tur?: string } };
+        const kare = JSON.parse(message) as { type?: string; payload?: { tur?: string }; yon?: SkYonlendirme };
         if (!kare?.payload?.tur) return;
+        // M4 · S5-0: yönlü kare (`skDegisti`) — zarf `yon`u taşır; kareden
+        // çıkarılır (alıcı listesi kimseye gitmez), yalnız alıcılara iletilir.
+        const giden = kare.yon ? JSON.stringify({ type: kare.type, payload: kare.payload }) : message;
         clients.forEach(({ ws }) => {
-          if (ws.readyState === WebSocket.OPEN && ws.subscriptions?.has(SK_WS_KONUSU)) {
-            try { ws.send(message); } catch {}
+          if (ws.readyState === WebSocket.OPEN && skKaresiAlicisiMi(ws, kare.yon)) {
+            try { ws.send(giden); } catch {}
           }
         });
       } catch (e) {

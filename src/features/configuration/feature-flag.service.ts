@@ -140,6 +140,33 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK şeffaflık (/sk/transparency · /sk/transparency/day/:day) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Oyun içi defterin günlük toplamları (EconomyMutation); buyback/rezerv/adres Faz 3, çizilmez.',
   },
+  // M4 · S5-0 (2026-09-29, dal `sk-m4`): dört oyun, dört bayrak. Şemsiyenin
+  // ALTINDA, kullanıcı-bazlı (`allowUserIds`). M4-MIMARI-NOTU §3.4.
+  // `sk.config.ts` › `MODULE_FLAG` modülü bu bayraklara bağlar.
+  {
+    key: 'SK_LFK_ENABLED',
+    description:
+      'SK LFK (/sk/lfk: LASER koşusu · LSA odak seansı · eşyalar) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'LASER skoru sunucu tohumundan yeniden oynanır (tutmazsa VOID, ödül yok); odak seansı 1.000 $ maç bankrolu.',
+  },
+  {
+    key: 'SK_MERGE_FALL_ENABLED',
+    description:
+      'SK Merge Fall (/sk/merge-fall: start · finish) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Tahta tohum + hamlelerle sunucuda tam replay; düşüş hızı sunucunun canlı BTC oynaklığı, yoksa MARKET_OFFLINE.',
+  },
+  {
+    key: 'SK_ARENA_ENABLED',
+    description:
+      'SK Arena (/sk/arena: kuyruk · düello · royale) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Yalnız gerçek hesaplar, bot yok; royale başlangıcında < 2 koltuk → iptal + iade.',
+  },
+  {
+    key: 'SK_BTC_FALL_ENABLED',
+    description:
+      'SK BTC Fall v2 (/photon/mergefall/v2: start · finish) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Tohum sunucudan, olay defteri tutarlılık denetiminden geçer, skor sunucuda sayılır; eski 1.3 uçları aynen.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

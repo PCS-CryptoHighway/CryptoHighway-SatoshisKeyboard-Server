@@ -146,7 +146,32 @@ export type EconomyMutationKind =
    */
   | 'SK_GIFT_SEND'
   | 'SK_GIFT_CLAIM'
-  | 'SK_GIFT_RETURN';
+  | 'SK_GIFT_RETURN'
+  // M4 · S5-0 (sk-m4, 2026-09-29) — M4-MIMARI-NOTU §3.5 · §3.6. Havuz MAIN.
+  // Dört oyunun bitiş mutasyonu tek Daily Streak'in tetikleyicisidir (M4
+  // ayrı streak kodu yazmaz). Batarya (gold) aynı transaction'da
+  // `consumeUserItemByCode`; yetersizse 409 NO_BATTERY.
+  /** LASER koşusu ödülü (sunucu replay'i tutunca), anahtar `sk-lfk-reward:<runId>`. */
+  | 'SK_LFK_REWARD'
+  /**
+   * LSA odak seansı: bankrol ayırma (negatif P1X, 100.000 = 1.000 $,
+   * `sk-focus-stake:<sessionId>`) ve bitişte bankrolün MAIN'e dönüşü +
+   * gold (`sk-focus-payout:<sessionId>`).
+   */
+  | 'SK_FOCUS_STAKE'
+  | 'SK_FOCUS_PAYOUT'
+  /** SK Merge Fall ödülü (tam replay tutunca), anahtar `sk-merge-fall-reward:<gameId>`. */
+  | 'SK_MERGE_FALL_REWARD'
+  /**
+   * Arena maç bankrolu (düello/royale): ayırma `sk-arena-stake:<matchId>:<uid>`,
+   * sonuç ödemesi `sk-arena-payout:<matchId>:<uid>`, iptal/VOID iadesi
+   * `sk-arena-refund:<matchId>:<uid>` (royale < 2 koltuk, kopuş ≥ 60 s).
+   */
+  | 'SK_ARENA_STAKE'
+  | 'SK_ARENA_PAYOUT'
+  | 'SK_ARENA_REFUND'
+  /** BTC Fall v2: `deltaP1x = serverScore`; anahtar 1.3 ile AYNI `mergefall:<id>`. */
+  | 'SK_BTC_FALL_PAYOUT';
 
 /** Paranın GİRİŞ kapısı — P1X-satılmaz invariantının anahtarı. */
 export type EconomyMutationSource =
