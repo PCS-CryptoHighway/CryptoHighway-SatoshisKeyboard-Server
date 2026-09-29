@@ -16,6 +16,11 @@
  *   girmez, düz kırmızı kalır.
  * ⚠ İskeletler (`tur: iskelet`) `it.todo`dur; iddialarını sahibi yazar
  *   (S5-a LASER replay · S5-b MF replay · S5-c royale iptal + OFFLINE · S5-d BTC Fall).
+ * ⚠ YENİ VEKTÖR (kimlikte `.yeni.`, `tur` ≠ iskelet): prototipte karşılığı yok →
+ *   izi mimari notun satırıdır (`YENI_IZ`), adımları da o notun satırlarını taşır.
+ *   İlk sahibi S5-d (btc-fall 9: korunum 4 · zaman 2 · güç 2 · void 1, 2026-09-29).
+ * ⚠ KAYIT DOSYA BAŞINA: `tierPoints` adı hem merge-fall hem btc-fall kuralında
+ *   var (iki ayrı oyun, iki ayrı tablo) → btc-fall.json kendi kaydıyla koşar.
  */
 import lfk from './vektorler/lfk.json'
 import mergeFall from './vektorler/merge-fall.json'
@@ -29,6 +34,8 @@ import * as mfKural from '../../src/features/sk-arena/merge-fall.rules'
 import * as arenaKural from '../../src/features/sk-arena/arena.rules'
 import { seedHash } from '../../src/features/sk-cekirdek/hash.rules'
 import { visiblePath } from '../../src/features/sk-ilerleme/trial.rules'
+import * as btcFallKural from '../../src/features/sk-arena/btc-fall.rules'
+import { btcFallDenetle } from '../../src/features/photon/mergefall/v2.denetim'
 
 const DOSYALAR: Array<[string, VektorDosyasi]> = [
   ['lfk.json', lfk as unknown as VektorDosyasi],
@@ -37,18 +44,25 @@ const DOSYALAR: Array<[string, VektorDosyasi]> = [
   ['btc-fall.json', btcFall as unknown as VektorDosyasi],
 ]
 
-/** M4-MIMARI-NOTU §7 · §10 dilim kabulleri: lfk 16/16 · merge-fall 13/13 · arena 19 · btc-fall 4 = 52. */
+/** M4-MIMARI-NOTU §7 · §10 dilim kabulleri: lfk 16/16 · merge-fall 13/13 · arena 19 · btc-fall 9/9 (S5-d) = 57. */
 const BEKLENEN_SAYIM: Record<string, Record<string, number>> = {
   'lfk.json': { m7: 13, yeni: 3, toplam: 16 },
   'merge-fall.json': { m8: 10, yeni: 3, toplam: 13 },
   'arena.json': { m9: 12, 'm9-store': 5, yeni: 2, toplam: 19 },
-  'btc-fall.json': { yeni: 4, toplam: 4 },
+  'btc-fall.json': { yeni: 9, toplam: 9 },
 }
 
 const KAYIT: Kayit = {
   fn: Object.fromEntries(Object.entries({ ...lfaKural, ...mfKural, ...arenaKural, seedHash, visiblePath }).filter(([, f]) => typeof f === 'function')) as Kayit['fn'],
   sabit: { REFLEX: lfaKural.REFLEX, MF: mfKural.MF, PAL_TIER: mfKural.PAL_TIER, ARENA: arenaKural.ARENA },
 }
+
+/** btc-fall.json'un kaydı: S5-0 kural tablosu + S5-d tutarlılık denetimi. */
+const KAYIT_BTC_FALL: Kayit = {
+  fn: Object.fromEntries(Object.entries({ ...btcFallKural, btcFallDenetle }).filter(([, f]) => typeof f === 'function')) as Kayit['fn'],
+  sabit: { BTC_FALL: btcFallKural.BTC_FALL, BTC_FALL_DENETIM: btcFallKural.BTC_FALL_DENETIM },
+}
+const kayitOf = (dosya: string): Kayit => (dosya === 'btc-fall.json' ? KAYIT_BTC_FALL : KAYIT)
 
 /**
  * KURAL FARKLARI — sunucu kuralında karşılığı OLMAYAN vektörler (2026-09-28 ölçümü: 13).
@@ -82,6 +96,9 @@ const ADIM_TURLERI: string[][] = semaDefs.adim.oneOf.map((a: any) => [...a.requi
 /** Prototip dosyalarında ilk `describe` satırı (m7:35 · m8:24 · m9:28 · m9-store:28); öncesi ortak yardımcıdır. */
 const ILK_DESCRIBE: Record<string, number> = { m7: 35, m8: 24, m9: 28, 'm9-store': 28 }
 const IZ = /^sk-prototype\/tests\/(m7|m8|m9|m9-store)\.test\.ts:(\d+)(?:-(\d+))?$/
+/** Yeni (prototipsiz) vektörün izi: mimari notun satırı. */
+const YENI_IZ = /^CryptoHighway-SatoshisKeyboard\/M4-MIMARI-NOTU\.md:\d+$/
+const yeniMi = (v: Vektor): boolean => v.id.split('.')[1] === 'yeni'
 
 /** Vektördeki bütün `$cagir` adları (yerleşikler hariç). */
 function cagrilar(x: unknown, out = new Set<string>()): Set<string> {
@@ -97,6 +114,7 @@ function cagrilar(x: unknown, out = new Set<string>()): Set<string> {
 /** Yapı denetimi: bilinmeyen düğüm/adım/eşleyici/işlem yok; her adımın izi vektörün satır aralığında. */
 function yapiHatalari(v: Vektor): string[] {
   const hata: string[] = []
+  const yeni = yeniMi(v)
   const aralik = IZ.exec(v.kaynak)
   const [ilk, son] = aralik ? [Number(aralik[2]), Number(aralik[3] ?? aralik[2])] : [0, 0]
   const ifade = (e: unknown, yer: string): void => {
@@ -114,7 +132,9 @@ function yapiHatalari(v: Vektor): string[] {
       const tur = Object.keys(a).sort()
       if (!ADIM_TURLERI.some((t) => t.every((k) => tur.includes(k)) && tur.every((k) => t.includes(k) || k === 'kaynak'))) hata.push(`bilinmeyen adım ${tur}`)
       const iz = IZ.exec(a.kaynak ?? '')
-      if (!iz) hata.push(`izsiz adım ${JSON.stringify(a).slice(0, 80)}`)
+      if (yeni) {
+        if (!YENI_IZ.test(a.kaynak ?? '')) hata.push(`izsiz adım ${JSON.stringify(a).slice(0, 80)}`)
+      } else if (!iz) hata.push(`izsiz adım ${JSON.stringify(a).slice(0, 80)}`)
       else {
         if (!v.kaynak.startsWith(`sk-prototype/tests/${iz[1]}.test.ts:`)) hata.push(`${a.kaynak}: başka dosyaya iz`)
         const bas = Number(iz[2])
@@ -133,21 +153,21 @@ function yapiHatalari(v: Vektor): string[] {
 }
 
 describe('vektör dosyaları — yapı ve sayım', () => {
-  it('52 vektör: lfk 16 · merge-fall 13 · arena 19 · btc-fall 4; başlıktaki sayım satırlarla eşit', () => {
+  it('57 vektör: lfk 16 · merge-fall 13 · arena 19 · btc-fall 9; başlıktaki sayım satırlarla eşit', () => {
     let toplam = 0
     for (const [ad, j] of DOSYALAR) {
       expect(j.surum).toBe(1)
       expect(j.dosya).toBe(ad)
       const sayim: Record<string, number> = { toplam: j.vektorler.length }
       for (const v of j.vektorler) {
-        const grup = v.tur === 'iskelet' ? 'yeni' : IZ.exec(v.kaynak)![1]!
+        const grup = v.tur === 'iskelet' || yeniMi(v) ? 'yeni' : IZ.exec(v.kaynak)![1]!
         sayim[grup] = (sayim[grup] ?? 0) + 1
       }
       expect(sayim).toEqual(BEKLENEN_SAYIM[ad])
       expect(j.sayim).toEqual(BEKLENEN_SAYIM[ad])
       toplam += j.vektorler.length
     }
-    expect(toplam).toBe(52)
+    expect(toplam).toBe(57)
   })
 
   it('kimlikler tekil; her port vektörü prototip iziyle, her iskelet sahibi ve niyetiyle', () => {
@@ -157,7 +177,7 @@ describe('vektör dosyaları — yapı ve sayım', () => {
       if (v.tur === 'iskelet') {
         expect([v.sahip, typeof v.niyet, v.adimlar.length]).toEqual([expect.stringMatching(/^S5-[abcd]$/), 'string', 0])
       } else {
-        expect(v.kaynak).toMatch(IZ)
+        expect(v.kaynak).toMatch(yeniMi(v) ? YENI_IZ : IZ)
         expect(yapiHatalari(v)).toEqual([])
         expect(yaziliIddialar(v).length).toBeGreaterThan(0)
       }
@@ -171,6 +191,7 @@ describe('vektör dosyaları — yapı ve sayım', () => {
 })
 
 for (const [ad, j] of DOSYALAR) {
+  const KAYIT = kayitOf(ad)
   describe(`${ad} — sunucu kuralları`, () => {
     for (const v of j.vektorler) {
       if (v.tur === 'iskelet') {
