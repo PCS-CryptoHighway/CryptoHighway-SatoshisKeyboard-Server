@@ -313,6 +313,17 @@ if [ -n "$WORKER_JS" ]; then
   pm2_worker_hukmu "$PM2_JLIST_SON" "$WORKER_JS" "$WORKER_TABAN" || SAGLIK_KOTU=1
 fi
 
+# ── S6c: WEB İKİZİ KAPISI (M6 · S-web-4, 2026-09-28) ─────────────────────────
+# `/fun` kimlik ÖNCESİ mount edilir: 200 (build var) · 503 (build yok) · 404
+# (SK_WEB_ENABLED kapalı, kapalı doğar) üçü de meşrudur. 401 ise mount sırası
+# bozulmuş demektir (yol `authenticator`a düşmüş) — kod kusuru → ROLLBACK.
+WEB_KOD="$(curl -s -o /dev/null -m 10 -w '%{http_code}' http://localhost:3000/fun || true)"
+echo "== S6c /fun → HTTP $WEB_KOD (200/503/404 meşru, asla 401) =="
+if [ "$WEB_KOD" = "401" ]; then
+  echo "!! /fun 401 — web statik rotası authenticator'a düşüyor"
+  SAGLIK_KOTU=1
+fi
+
 if [ "$SAGLIK_KOTU" -ne 0 ]; then
   echo ""
   echo "!! HEALTH KIRMIZI (ALTYAPI) — eski dist geri konuyor"
