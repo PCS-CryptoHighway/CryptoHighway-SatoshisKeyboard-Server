@@ -25,6 +25,8 @@
  * 4. 🔴 Sağlıklı koşu SESSİZDİR (alarm gürültü yapmaz — yoksa susturulur).
  * 5. 🔴 Aynı dakika içindeki ikinci koşu 1m serisine YENİ NOKTA EKLEMEZ,
  *       son noktayı DEĞİŞTİRİR (canlı kapanış); dakika sınırında EKLER.
+ *       §5 saati sabitler (jest fake timers, yalnız `Date`): duvar saatine
+ *       bağlı hâli dakika sınırında kırmızı yanıyordu.
  * 6. 🔴 Ağ patlarsa iş FIRLATMAZ (cron ölmez) ama `failed` alarmı basar.
  *
  * ⚠ VAKUM KAPISI: §5 boş sette de "1 tick" görebilirdi. Bu yüzden her
@@ -74,7 +76,19 @@ beforeEach(async () => {
   }) as any);
 });
 
+/** Fake timers YALNIZ `Date`i sahteler; kalanı gerçek kalır (Redis soketi, pipeline). */
+const saatiSabitle = (now: number) =>
+  jest.useFakeTimers({
+    now,
+    doNotFake: [
+      'hrtime', 'nextTick', 'performance', 'queueMicrotask', 'requestAnimationFrame', 'cancelAnimationFrame',
+      'requestIdleCallback', 'cancelIdleCallback', 'setImmediate', 'clearImmediate', 'setInterval',
+      'clearInterval', 'setTimeout', 'clearTimeout',
+    ],
+  });
+
 afterEach(async () => {
+  jest.useRealTimers();
   errorSpy.mockRestore();
   axiosGet.mockReset();
   await temizle();
@@ -150,6 +164,13 @@ describe('fiyat proxy cron — sessiz koşu yok', () => {
   });
 
   it('§5 · aynı dakika içinde ikinci koşu 1m serisine NOKTA EKLEMEZ', async () => {
+    // Saat SABİT (2026-09-30 onarımı): iki koşu duvar saatiyle koşunca, ilk
+    // koşu dakikanın son anına düştüğünde ikincisi yeni dakikaya geçiyor ve
+    // §5 kırmızı yanıyordu (davranış doğru, varsayım yanlış). Yalnız `Date`
+    // sahtelenir — Redis istemcisinin zamanlayıcıları gerçek kalır. İki koşu
+    // bu dakikanın 15. ve 45. saniyesinde (cron aralığı 30 sn).
+    const dakika = Math.floor(Date.now() / 60_000) * 60_000;
+    saatiSabitle(dakika + 15_000);
     axiosGet.mockResolvedValue({ data: TAM_CEVAP });
     await processCoinGeckoProxy();
     const ilk1s = await redisClient.zCard('market:ticks:BTC:1s');
@@ -157,6 +178,7 @@ describe('fiyat proxy cron — sessiz koşu yok', () => {
     expect(ilk1s).toBe(1);
     expect(ilk1m).toBe(1);
 
+    jest.setSystemTime(dakika + 45_000);
     axiosGet.mockResolvedValue({ data: { ...TAM_CEVAP, bitcoin: { usd: 61000 } } });
     await processCoinGeckoProxy();
 
