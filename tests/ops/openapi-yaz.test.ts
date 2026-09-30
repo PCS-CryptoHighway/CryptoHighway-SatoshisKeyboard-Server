@@ -7,6 +7,11 @@
  *   O2 kaynaktaki HER `@openapi` bloğu sayılır (grep ile bağımsız sayım) ve her operasyon spec'e girer
  *   O3 Android'in ilk gün tükettiği açık uçlar spec'te: /sk/time · /sk/bootstrap · /app-info/{platform}
  *   O4 üretilen dosya git'e girmez (tools/openapi/.gitignore)
+ *   O5 M4 SK yolları belgede
+ * Tam ağaç derleme kapısı da budur (eski `tests/configuration/openapi-derleme.test.ts`,
+ * M4 · S5-f, 2026-09-29, `sk-birikim`de buraya indirildi): betik `swagger.ts` › `options`
+ * kalıbını `failOnErrors` ile derler; tek bir bozuk `@openapi` bloğu (ör. tırnaksız `{id}`
+ * içeren akış eşlemi — 09-29 `sk-piyasa/piyasa.route.ts`) bütün belgeyi düşürür → O1–O5 kırmızı.
  * Bozuk YAML ve aynı yol+metodu yazan iki blok → çıkış 1 (elle mutasyon, DURUM 2026-09-28).
  */
 import { execFileSync } from 'child_process';
@@ -77,5 +82,11 @@ describe('S-A1 · npm run openapi', () => {
   it('O4 üretilen tools/openapi/openapi.json git’e girmez', () => {
     const yoksay = fs.readFileSync(path.join(KOK, 'tools/openapi/.gitignore'), 'utf8');
     expect(yoksay.split('\n')).toContain('openapi.json');
+  });
+
+  it('O5 M4 SK yolları belgede', () => {
+    for (const yol of ['/sk/lfk/focus/{id}', '/sk/merge-fall/{id}/finish', '/sk/arena/duel/{id}', '/sk/launch/{id}']) {
+      expect(spec.paths[yol]).toBeDefined();
+    }
   });
 });
