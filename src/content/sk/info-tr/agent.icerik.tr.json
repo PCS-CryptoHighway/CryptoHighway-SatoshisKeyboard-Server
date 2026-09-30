@@ -8,7 +8,7 @@
    "nedir": "Klavyenin içindeki AI. Yaz ya da dokun: emir doldurur, yanıtlar, piyasa okur, oyunu sürer.",
    "nasil": [
     "Emirler: \"long sol 250\", \"short btc\", \"tp 210\", \"sl 180\", \"trail %1\", \"close\". Emir formunu doldurur ya da CLOSE'u kurar; tuşa sen basarsın.",
-    "Oyun: \"gold\", \"quests\", \"my position\", \"trial\", mod değiştirmek için \"craft\" ya da \"play\", \"open forge\" ya da başka bir ekran.",
+    "Oyun: \"gold\", \"quests\", \"my position\", \"trial\", mod değiştirmek için \"craft\" ya da \"play\", \"open quantum reforge\" ya da başka bir ekran.",
     "Piyasa: \"brief sol\" son bir saati okur; \"watch eth\" ve \"alert sol above 100 then long\" klavyenin kapsamı içinde senin için gözler.",
     "Gerçek para: \"buy 10 H2O on Jupiter\" ayrı bir kırmızı ekranda imzasız bir swap hazırlar; yalnız cüzdanın imzalayabilir.",
     "Kendi başına hiçbir şeyi açmaz, kapatmaz, imzalamaz. Liderlik tabloları insan yarışı kalır.",

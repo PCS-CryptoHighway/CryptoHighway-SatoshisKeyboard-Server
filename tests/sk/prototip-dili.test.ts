@@ -13,11 +13,11 @@
  * Ölçüm (2026-09-28, düzeltmeden önce): EN çizilen alanlarda 53 sayfa / 54 dize
  * (T1 listesi) + 20 `prototip` satırında uydurma kalabalık/tohumlu veri (T2).
  * Sonra: yalnız `terminal` grubu — 10 EN + 10 TR dize (ayrı oturumun işi).
+ * 2026-09-29 (`sk-tr-terminal`): terminal de 2.0 sunucusuna yazıldı → istisna 10 → 0, liste kalktı.
  *
  *  T1 — çizilen her alanda (EN+TR) yasak sözcük yok.
  *  T2 — "IN THIS GAME" (`prototip`) satırında uydurma kalabalık / tohumlu veri yok.
  *  T3 — "Design, not in the game yet:" ↔ "Tasarım, henüz oyunda değil:" dize dize aynı sayıda.
- *  İSTİSNA — yalnız `terminal.*`, aşağıdaki listeyle ve sayıyla; sayı yalnız DÜŞER.
  *
  * Kural (KARAR 16 · AI Automation S9, `icerik/ders-kararlari/ai-automation.md`):
  * L084 "kurulmamış şey kurulmuş gibi gösterilmez" · L244 "henüz çalışmıyor" işareti.
@@ -64,22 +64,6 @@ const TR_GENEL = /tarayıcı|prototip|sunum|üretil|üretir|dünya tohum|yapılm
 const EN_OYUNDA = /\bin-game (?:players|teams)\b|\bseeded\b|\bWeb Worker\b|\bbots?\b/i;
 const TR_OYUNDA = /oyun içi (?:oyuncu|takım)|tohumlu|Web Worker|\bbot(?:lar)?\b/i;
 
-// ── İSTİSNA: terminal grubu (ayrı oturum; TR'si `pending`) ──────────────────
-// Ölçüldü 2026-09-28. Sayı yalnız DÜŞER; listede olmayan bir terminal dizesi de kırmızıdır.
-const TERMINAL_TABAN = 10;
-const TERMINAL_ISTISNA = new Set([
-  'terminal.leverage.prototip',
-  'terminal.equip.prototip',
-  'terminal.side.prototip',
-  'terminal.battery.prototip',
-  'terminal.margin.prototip',
-  'terminal.liquidation.prototip',
-  'terminal.orders.prototip',
-  'terminal.position.prototip',
-  'terminal.close.prototip',
-  'terminal.leaderboard.prototip',
-]);
-
 function isabetler(dosyalar: Dosya[], genel: RegExp, oyunda: RegExp): string[] {
   const s = new Set<string>();
   for (const [id, x] of dizeler(dosyalar)) if (genel.test(x)) s.add(id);
@@ -92,19 +76,13 @@ describe.each([
   ['TR', TR, TR_GENEL, TR_OYUNDA],
 ] as const)('prototip dili · %s', (_dil, dosyalar, genel, oyunda) => {
   const hepsi = isabetler(dosyalar, genel, oyunda);
-  const terminal = hepsi.filter((id) => id.startsWith('terminal.'));
 
   it('katalog okundu (191+ sayfa)', () => {
     expect(dosyalar.reduce((n, d) => n + Object.keys(d.sayfalar).length, 0)).toBeGreaterThanOrEqual(191);
   });
 
-  it('T1+T2 — terminal dışında hiçbir çizilen alanda yasak sözcük yok', () => {
-    expect(hepsi.filter((id) => !id.startsWith('terminal.'))).toEqual([]);
-  });
-
-  it(`İSTİSNA — terminal ≤ ${TERMINAL_TABAN} ve yalnız listedekiler`, () => {
-    expect(terminal.filter((id) => !TERMINAL_ISTISNA.has(id))).toEqual([]);
-    expect(terminal.length).toBeLessThanOrEqual(TERMINAL_TABAN);
+  it('T1+T2 — hiçbir çizilen alanda yasak sözcük yok (terminal dahil, istisna yok)', () => {
+    expect(hepsi).toEqual([]);
   });
 });
 

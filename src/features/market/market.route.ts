@@ -9,15 +9,143 @@ import {
 const router = Router();
 
 // GET /market/prices — anlık fiyatlar
+/**
+ * @openapi
+ * /market/prices:
+ *   get:
+ *     summary: Anlık fiyatlar (BTC · ETH · SOL) — Redis önbelleğinden anlık görüntü
+ *     description: >
+ *       `proxy:price:*` okunur (60 sn TTL, zaman damgası YOK). Yalnız önbellekte
+ *       olan sembol döner; hiçbiri yoksa `data` boş nesnedir, fiyat uydurulmaz.
+ *       Canlı akış WebSocket `market:price_update`; tazelik bu uçtan ölçülemez.
+ *     tags: [Market]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Sembol → USD fiyatı
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   additionalProperties: { type: number }
+ *                   example: { BTC: 64000.5, ETH: 3100.2, SOL: 145.7 }
+ */
 router.get('/prices', getPricesHandler);
 
 // GET /market/chart?symbol=BTC&interval=1D — fiyat grafiği
+/**
+ * @openapi
+ * /market/chart:
+ *   get:
+ *     summary: Fiyat grafiği — [zaman ms, fiyat] çiftleri
+ *     description: >
+ *       `1s` · `1m` · `1h` Redis tik geçmişinden; `1D` · `7D` · `1M` · `3M` · `1Y` · `ALL`
+ *       CoinGecko'dan (en çok 365 gün). `interval` büyük/küçük harfe duyarlı
+ *       (`1m` dakika, `1M` ay). Veri yoksa boş dizi.
+ *     tags: [Market]
+ *     security: []
+ *     parameters:
+ *       - in: query
+ *         name: symbol
+ *         schema: { type: string, default: BTC }
+ *       - in: query
+ *         name: interval
+ *         schema: { type: string, default: 1D, enum: ['1s', '1m', '1h', '1D', '7D', '1M', '3M', '1Y', 'ALL'] }
+ *     responses:
+ *       200:
+ *         description: Zaman sıralı noktalar
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: array
+ *                     minItems: 2
+ *                     maxItems: 2
+ *                     items: { type: number }
+ */
 router.get('/chart', getChartHandler);
 
 // GET /market/tickers — 24h stats
+/**
+ * @openapi
+ * /market/tickers:
+ *   get:
+ *     summary: 24 saatlik istatistikler (CoinGecko, önbellekli)
+ *     description: Kaynaktan okunamazsa boş dizi döner; sayı uydurulmaz.
+ *     tags: [Market]
+ *     security: []
+ *     responses:
+ *       200:
+ *         description: Coin başına 24 saat özeti
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     properties:
+ *                       symbol: { type: string }
+ *                       name: { type: string }
+ *                       image: { type: string }
+ *                       currentPrice: { type: number }
+ *                       high24h: { type: number }
+ *                       low24h: { type: number }
+ *                       priceChange24h: { type: number }
+ *                       priceChangePercentage24h: { type: number }
+ *                       priceChangePercentage1h: { type: number, nullable: true }
+ *                       priceChangePercentage7d: { type: number, nullable: true }
+ *                       totalVolume: { type: number }
+ *                       marketCap: { type: number }
+ */
 router.get('/tickers', getTickersHandler);
 
 // GET /market/coins/:symbol — coin bilgisi
+/**
+ * @openapi
+ * /market/coins/{symbol}:
+ *   get:
+ *     summary: Coin açıklaması ve bağlantıları (CoinGecko, 1 saat önbellek)
+ *     tags: [Market]
+ *     security: []
+ *     parameters:
+ *       - in: path
+ *         name: symbol
+ *         required: true
+ *         schema: { type: string, example: BTC }
+ *     responses:
+ *       200:
+ *         description: Coin bilgisi
+ *         content:
+ *           application/json:
+ *             schema:
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: object
+ *                   properties:
+ *                     symbol: { type: string }
+ *                     name: { type: string }
+ *                     description: { type: string }
+ *                     image: { type: string }
+ *                     links:
+ *                       type: object
+ *                       properties:
+ *                         homepage: { type: string }
+ *                         twitter: { type: string }
+ *                         reddit: { type: string }
+ *       404:
+ *         description: "Sembol desteklenmiyor ya da kaynaktan okunamadı (gövde: error = 'Coin not found')"
+ */
 router.get('/coins/:symbol', getCoinInfoHandler);
 
 export default router;

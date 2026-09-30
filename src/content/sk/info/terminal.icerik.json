@@ -7,11 +7,11 @@
    "zincir": "off-chain",
    "nedir": "One-minute candles for the selected market.",
    "nasil": [
-    "History comes from Binance klines; each new trade then updates the live candle.",
+    "History comes from the game server’s own record of Binance’s live trades; each new trade then updates the live candle.",
     "Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.",
     "Up candles are cool blue, down candles are ember. No green anywhere."
    ],
-   "prototip": "Binance public klines and aggTrade stream, drawn with TradingView’s open-source Lightweight Charts. OFFLINE if Binance is unreachable; no history is invented.",
+   "prototip": "Binance’s live trade stream as the game server records it, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.",
    "urun": "Binance for every market it lists; Jupiter for KEYS, H2O and long-tail tokens.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version, live price",
@@ -27,7 +27,7 @@
     "Fun has a liquidity floor: tokens below a set volume and pool depth can’t be traded.",
     "Ranked’s market set changes every week by vote; every market that passes the criteria is a candidate."
    ],
-   "prototip": "BTC, ETH, SOL and JUP from Binance in both modes; no liquidity floor or weekly vote yet. An IN-GAME tag means Binance gives no price for it, so an in-game price is used.",
+   "prototip": "Four markets, BTC, ETH, SOL and JUP, all on Binance’s live stream. Ranked isn’t open yet, and there is no liquidity floor or weekly vote yet. No market runs on a stand-in price: without a live price it shows OFFLINE.",
    "urun": "Binance stream for BTC, ETH, SOL, JUP, PAXG and bStocks; Jupiter for the rest. The weekly Craft set follows an on-chain KEYS vote lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (market list)"
@@ -65,7 +65,7 @@
     "Primal Ancient Legendary 250x (Jupiter Perps’ cap)",
     "Each + adds 0.1x: 2,490 levels from 1x to 250x."
    ],
-   "prototip": "In-game keyboards in this browser.",
+   "prototip": "The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.",
    "urun": "Keyboards start as in-game items; at the Paragon transformation they become Metaplex Core NFTs.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
@@ -80,7 +80,7 @@
     "Open positions stay on the keyboard that opened them when you switch.",
     "Trial keyboards are marked trial: Fun only, and they go back to the forge when the trial ends."
    ],
-   "prototip": "Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.",
+   "prototip": "Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.",
    "urun": "The game server tracks what is equipped; from the Paragon transformation a keyboard is a Metaplex Core NFT in your wallet.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge (the keyboard is a character)"
@@ -95,7 +95,7 @@
     "A take-profit must sit above the price for a long and below it for a short; a stop-loss the other way round.",
     "Pressing the key opens the position at once; with no battery loaded, the battery window opens instead."
    ],
-   "prototip": "Opens in this browser at the live Binance price with in-game slippage and fees.",
+   "prototip": "The game server opens it at the live Binance price, with slippage and fees, at 1.0x in Fun; Ranked isn’t open yet. If the price is more than 5 seconds old, opening is refused.",
    "urun": "A virtual perpetual position on the game server, priced like Jupiter Perps.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs: long and short, liquidation)"
@@ -112,7 +112,7 @@
     "The price is fixed in tokens: the same H2O buys the same batteries whatever H2O trades at.",
     "When batteries run out, a small window refills them on the spot."
    ],
-   "prototip": "Batteries are paid from in-game balances. Spending one on every position, not only on liquidation, is a prototype assumption.",
+   "prototip": "Today a Fun battery is 1 gold, because leverage is 1.0x (leverage rounded down, never below 1). The gold is taken the moment the position opens and never comes back. Ranked isn’t open yet, so no H2O is spent.",
    "urun": "Play batteries are gold and stay off-chain. A Craft battery’s H2O returns to the treasury in one on-chain transaction; opening the position is then instant.",
    "urunKarari": true,
    "kararRef": "Design doc · Battery"
@@ -125,7 +125,7 @@
     "Position size = margin × keyboard leverage.",
     "Costs come out of the margin; closing returns what is left plus or minus PnL."
    ],
-   "prototip": "Your in-game balance in this browser.",
+   "prototip": "Your virtual-dollar balance on the game server, the same one the rest of the game uses. The margin, counted in whole cents, leaves it when the position opens, and whatever the close pays comes back to it.",
    "urun": "Off-chain virtual balance.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs)"
@@ -155,9 +155,9 @@
     "The margin is lost, the battery burns and the loss counts on the leaderboard. Hiding losses is impossible.",
     "Higher leverage puts the line closer to the price.",
     "Borrow pulls the line toward the price the longer the position stays open.",
-    "A notification fires once the price has covered three quarters of the way from entry to liquidation."
+    "Once the price has covered three quarters of the way from entry to liquidation, the position card shows a warning."
    ],
-   "prototip": "Checked on every price update in this browser, on every screen.",
+   "prototip": "The game server checks every live price, whether the app is open or not, and sends you a notification when a position is liquidated. While the price is OFFLINE, nothing is checked.",
    "urun": "Game server risk engine.",
    "urunKarari": true,
    "kararRef": "Design doc · Battery; Architecture"
@@ -171,7 +171,7 @@
     "Take-profit closes when the price reaches your target.",
     "Trailing stop follows the best price by the distance you set and closes if the price turns back that far."
    ],
-   "prototip": "Checked on every price update in this browser.",
+   "prototip": "The game server checks them on every live price, whether the app is open or not, and keeps the trailing stop’s best price. While the price is OFFLINE, none of them fires.",
    "urun": "Game server, virtual orders.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (order types)",
@@ -190,7 +190,7 @@
     "PnL % is net PnL ÷ margin.",
     "The borrow fee counter runs while the position is open."
    ],
-   "prototip": "Stored in this browser.",
+   "prototip": "Kept on the game server. The terminal doesn’t use your keyboards yet, so it has one slot: one position open at a time.",
    "urun": "Off-chain positions, signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge; Architecture"
@@ -203,9 +203,9 @@
     "It fills at the mark price with slippage against you and the close fee.",
     "You get back what is left of the margin plus or minus PnL; the result lands in your virtual balance and your signed trade record.",
     "The battery doesn’t come back.",
-    "When the AI prepares a close, the key pulses for 8 seconds; only your press closes the position."
+    "Design, not in the game yet: when the AI prepares a close, the key pulses for 8 seconds, and only your press closes the position."
    ],
-   "prototip": "Closes in this browser at the live price and signs the record with the in-game session secret.",
+   "prototip": "The game server closes it at the live price, pays the result into your virtual balance and signs the record with its own key. If the price is more than 5 seconds old, the close is refused and the position stays open.",
    "urun": "The game server closes the virtual position and signs the record.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs; trade record); AI agent (the player pulls the trigger)"
@@ -215,12 +215,12 @@
    "zincir": "off-chain",
    "nedir": "Every closed trade, signed with its price and timestamp.",
    "nasil": [
-    "Your session key signs each record, so anyone can recompute the leaderboard.",
-    "Winners’ records are opened after each cutoff.",
-    "Verify recomputes the signature right here.",
-    "The line above the table is this month’s cost total so far; the product also sends a month-end summary."
+    "The game server signs each record with its own key and publishes the matching public key, so a record can’t be changed without the check failing.",
+    "Design, not in the game yet: winners’ records opened after each cutoff.",
+    "Verify checks the signature right here, on your device.",
+    "The line above the table is this month’s cost total so far. Design, not in the game yet: a month-end summary."
    ],
-   "prototip": "HMAC-SHA256 with an in-game session secret over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout and net PnL. Percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total are signed too, and records signed before those fields were added still verify.",
+   "prototip": "An Ed25519 signature from the game server over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout, net PnL, percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total. Verify checks it on your device against the server’s public key.",
    "urun": "Session-key signatures on off-chain records.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (trade record)"
@@ -228,13 +228,13 @@
   "terminal.leaderboard": {
    "baslik": "Fun daily leaderboard",
    "zincir": "both",
-   "nedir": "Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ your virtual balance at that cutoff.",
+   "nedir": "Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ the margin you put into them.",
    "nasil": [
-    "Rewards: H2O, gold and cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.",
-    "Trial keyboards count here, in Fun.",
+    "Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.",
+    "Design, not in the game yet: trial keyboards counting here, in Fun.",
     "No minimum trade count: a single trade can place you."
    ],
-   "prototip": "3,000 in-game players computed in a Web Worker. The top 100 share 1,000 H2O and 500 gold a day on the 1/rank curve (in-game); no NFTs are paid.",
+   "prototip": "Every player with a Fun trade closed since 00:00 UTC, ranked live on the game server; the top 20 show by username. At the 00:00 UTC cutoff the top 100 are paid once on the 1/rank curve from a pool of 1,000 H2O and 500 gold, whatever the curve leaves unpaid is not minted, and the board starts over.",
    "urun": "Redis sorted set on the game server, pushed over a websocket; H2O paid by the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards",
@@ -251,7 +251,7 @@
     "Loss dims it and lets off steam.",
     "Visual only: effects never change the rules."
    ],
-   "prototip": "CSS variables on the keyboard art, updated with the price.",
+   "prototip": "Drawn on your device from your position’s live PnL; below −1% the keyboard lets off steam. It changes nothing on the game server.",
    "urun": "Client-side effect.",
    "urunKarari": true,
    "kararRef": "Presentation prototype · fun on every screen"

@@ -426,6 +426,224 @@ export const DUZELTMELER = {
     },
   },
 
+  // ── Terminal grubu · "IN THIS GAME" satırları 2.0 sunucusuna (dal `sk-tr-terminal`, 2026-09-29) ──
+  // #26'nın ayrılan 10 prototip alanı (tarayıcı, Web Worker, HMAC seans sırrı, uydurma 3.000 oyuncu) +
+  // aynı sayfalarda koda uymayan cümleler (kline geçmişi, IN-GAME yedek fiyat, bakiye paydalı tahta, SK·AI nabzı,
+  // deneme/ay sonu özeti). Dalga 3 tabanı: klavyeler (M2) sunucuda ama terminal okumaz; Fun tahtası S3-A kesiminde
+  // öder (boards.play ile aynı). Kurulmamış olan "Design, not in the game yet:" işaretli (E-S kuralı). Yeni marka
+  // adı eklenmedi (KARAR 22). TR eşi info-tr/terminal.icerik.tr.json elle, aynı anlam. Nöbet: terminal-bilgi-dogrulugu.
+  'terminal.chart': {
+    kod: 'IOS SKFiyatGrafigi.swift (GET /market/chart interval 1m → market.service getChart: Redis `market:ticks:<SYM>:1m`, Binance trade akışından sunucunun kaydı; canlı tik son mumu günceller; LightweightChartsIOS) · terminal.fiyat.ts TAZE_MS 5 s (OFFLINE, uydurma nokta yok)',
+    alanlar: {
+      nasil: {
+        once: [
+          'History comes from Binance klines; each new trade then updates the live candle.',
+          'Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.',
+          'Up candles are cool blue, down candles are ember. No green anywhere.',
+        ],
+        sonra: [
+          'History comes from the game server’s own record of Binance’s live trades; each new trade then updates the live candle.',
+          'Your entry is a solid line; liquidation and take-profit are dashed; stop-loss and trailing stop are dotted.',
+          'Up candles are cool blue, down candles are ember. No green anywhere.',
+        ],
+      },
+      prototip: {
+        once: 'Binance public klines and aggTrade stream, drawn with TradingView’s open-source Lightweight Charts. OFFLINE if Binance is unreachable; no history is invented.',
+        sonra: 'Binance’s live trade stream as the game server records it, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.',
+      },
+    },
+  },
+
+  'terminal.markets': {
+    kod: 'terminal.rules.ts TERMINAL_PAZARLARI [BTC, ETH, SOL, JUP] · terminal.service.ts modKapisi (Ranked 409 RANKED_NOT_OPEN) · terminal.fiyat.ts (yedek fiyat YOK) · likidite tabanı / haftalık oy ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'BTC, ETH, SOL and JUP from Binance in both modes; no liquidity floor or weekly vote yet. An IN-GAME tag means Binance gives no price for it, so an in-game price is used.',
+        sonra: 'Four markets, BTC, ETH, SOL and JUP, all on Binance’s live stream. Ranked isn’t open yet, and there is no liquidity floor or weekly vote yet. No market runs on a stand-in price: without a live price it shows OFFLINE.',
+      },
+    },
+  },
+
+  'terminal.leverage': {
+    kod: 'terminal.rules.ts K3 FUN_KALDIRACI = leverageOf(standard, 0) = 1,0× · VARSAYILAN_KLAVYE (terminal.adapter klavyeRefi → keyboardRef null) · M2 SkKeyboard sunucuda var ama terminal kuşanılmış klavyeyi OKUMAZ · istemci kaldıraç göndermez',
+    alanlar: {
+      prototip: {
+        once: 'In-game keyboards in this browser.',
+        sonra: 'The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.',
+      },
+    },
+  },
+
+  'terminal.equip': {
+    kod: 'M2 sk-klavye/klavye.service.ts (SkKeyboard, equipped) · terminal.service.ts pozisyonAc VARSAYILAN_KLAVYE sabit, kusanilmisKlavye ÇAĞRILMAZ · deneme klavyesi terminalde yok · su bloğu ucu YOK',
+    alanlar: {
+      prototip: {
+        once: 'Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.',
+        sonra: 'Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.',
+      },
+    },
+  },
+
+  'terminal.side': {
+    kod: 'terminal.service.ts pozisyonAc (canlı tik ≤ 5 s yoksa 409 PRICE_OFFLINE · perps.rules openPosition kayma + ücret · FUN_KALDIRACI 1,0× · Ranked 409)',
+    alanlar: {
+      prototip: {
+        once: 'Opens in this browser at the live Binance price with in-game slippage and fees.',
+        sonra: 'The game server opens it at the live Binance price, with slippage and fees, at 1.0x in Fun; Ranked isn’t open yet. If the price is more than 5 seconds old, opening is refused.',
+      },
+    },
+  },
+
+  'terminal.battery': {
+    kod: 'terminal.rules.ts K1 funBataryasi = max(1, floor(kaldıraç)) gold, H2O 0 · terminal.service.ts pozisyonAc consumeUserItemByCode GOLD aynı transaction\'da (409 NO_BATTERY) · K2 Ranked kapalı',
+    alanlar: {
+      prototip: {
+        once: 'Batteries are paid from in-game balances. Spending one on every position, not only on liquidation, is a prototype assumption.',
+        sonra: 'Today a Fun battery is 1 gold, because leverage is 1.0x (leverage rounded down, never below 1). The gold is taken the moment the position opens and never comes back. Ranked isn’t open yet, so no H2O is spent.',
+      },
+    },
+  },
+
+  'terminal.margin': {
+    kod: 'terminal.service.ts centTeminat (tam cent) · applyMutationTx pool MAIN: açılışta −teminat (sk-pos-open), kapanışta +ödeme (sk-pos-close) · h.34 tek havuz',
+    alanlar: {
+      prototip: {
+        once: 'Your in-game balance in this browser.',
+        sonra: 'Your virtual-dollar balance on the game server, the same one the rest of the game uses. The margin, counted in whole cents, leaves it when the position opens, and whatever the close pays comes back to it.',
+      },
+    },
+  },
+
+  'terminal.liquidation': {
+    kod: 'terminal.gozcu.ts (her canlı tikte checkTriggers; OFFLINE\'da hiçbir tetik yok; bayraktan bağımsız; likidasyonda sendNotificationEvent TRADE) · perps.rules MAINTENANCE_RATE 0,002 · IOS SKPozisyonPaneli likidasyonaKalanOran < 0,25 → kartta uyarı satırı (push değil)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Liquidation happens when equity falls to 0.2% of position size (in-game maintenance margin).',
+          'The margin is lost, the battery burns and the loss counts on the leaderboard. Hiding losses is impossible.',
+          'Higher leverage puts the line closer to the price.',
+          'Borrow pulls the line toward the price the longer the position stays open.',
+          'A notification fires once the price has covered three quarters of the way from entry to liquidation.',
+        ],
+        sonra: [
+          'Liquidation happens when equity falls to 0.2% of position size (in-game maintenance margin).',
+          'The margin is lost, the battery burns and the loss counts on the leaderboard. Hiding losses is impossible.',
+          'Higher leverage puts the line closer to the price.',
+          'Borrow pulls the line toward the price the longer the position stays open.',
+          'Once the price has covered three quarters of the way from entry to liquidation, the position card shows a warning.',
+        ],
+      },
+      prototip: {
+        once: 'Checked on every price update in this browser, on every screen.',
+        sonra: 'The game server checks every live price, whether the app is open or not, and sends you a notification when a position is liquidated. While the price is OFFLINE, nothing is checked.',
+      },
+    },
+  },
+
+  'terminal.orders': {
+    kod: 'terminal.gozcu.ts (her canlı tikte nextTrailAnchor → checkTriggers: likidasyon → SL → TP → trailing; çapa sunucuda, DB\'ye ≤ 1/s koşullu; OFFLINE\'da tetik yok)',
+    alanlar: {
+      prototip: {
+        once: 'Checked on every price update in this browser.',
+        sonra: 'The game server checks them on every live price, whether the app is open or not, and keeps the trailing stop’s best price. While the price is OFFLINE, none of them fires.',
+      },
+    },
+  },
+
+  'terminal.position': {
+    kod: 'terminal.service.ts pozisyonAc (ActiveMission SK_1; klavyeYuvasiKosulu(VARSAYILAN_KLAVYE) açıksa 409 POSITION_OPEN) · pozisyonlar (GET /positions)',
+    alanlar: {
+      prototip: {
+        once: 'Stored in this browser.',
+        sonra: 'Kept on the game server. The terminal doesn’t use your keyboards yet, so it has one slot: one position open at a time.',
+      },
+    },
+  },
+
+  'terminal.close': {
+    kod: 'terminal.service.ts pozisyonuKapatUc → pozisyonuKapat (canlı tik yoksa 409 PRICE_OFFLINE, pozisyon açık kalır; ödeme MAIN\'e; terminal.imza Ed25519 v2) · SK·AI ucu YOK (IOS\'ta 8 s nabız kurulu ama tetikleyen yok)',
+    alanlar: {
+      nasil: {
+        once: [
+          'It fills at the mark price with slippage against you and the close fee.',
+          'You get back what is left of the margin plus or minus PnL; the result lands in your virtual balance and your signed trade record.',
+          'The battery doesn’t come back.',
+          'When the AI prepares a close, the key pulses for 8 seconds; only your press closes the position.',
+        ],
+        sonra: [
+          'It fills at the mark price with slippage against you and the close fee.',
+          'You get back what is left of the margin plus or minus PnL; the result lands in your virtual balance and your signed trade record.',
+          'The battery doesn’t come back.',
+          'Design, not in the game yet: when the AI prepares a close, the key pulses for 8 seconds, and only your press closes the position.',
+        ],
+      },
+      prototip: {
+        once: 'Closes in this browser at the live price and signs the record with the in-game session secret.',
+        sonra: 'The game server closes it at the live price, pays the result into your virtual balance and signs the record with its own key. If the price is more than 5 seconds old, the close is refused and the position stays open.',
+      },
+    },
+  },
+
+  'terminal.history': {
+    kod: 'terminal.imza.ts (Ed25519, sürüm v2-ed25519, GET /sk/terminal/signing-key açık anahtar) · trade-log.rules canonicalTrade V2 (V1 alanları + mode + waived + pnlPct + costs toplamı) · terminal.service islemler monthCostsUsd · kesim sonrası kayıt yayını / ay sonu özeti ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Your session key signs each record, so anyone can recompute the leaderboard.',
+          'Winners’ records are opened after each cutoff.',
+          'Verify recomputes the signature right here.',
+          'The line above the table is this month’s cost total so far; the product also sends a month-end summary.',
+        ],
+        sonra: [
+          'The game server signs each record with its own key and publishes the matching public key, so a record can’t be changed without the check failing.',
+          'Design, not in the game yet: winners’ records opened after each cutoff.',
+          'Verify checks the signature right here, on your device.',
+          'The line above the table is this month’s cost total so far. Design, not in the game yet: a month-end summary.',
+        ],
+      },
+      prototip: {
+        once: 'HMAC-SHA256 with an in-game session secret over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout and net PnL. Percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total are signed too, and records signed before those fields were added still verify.',
+        sonra: 'An Ed25519 signature from the game server over id, market, side, leverage, margin, size, entry and exit price, open and close time, reason, payout, net PnL, percent PnL, the Fun or Ranked mode, the gifted-costs flag and the cost total. Verify checks it on your device against the server’s public key.',
+      },
+    },
+  },
+
+  'terminal.leaderboard': {
+    kod: 'terminal.service.ts tahta (SK_1 FUN CLOSED, closedAt ≥ gunBasi 00:00 UTC; Σ net ÷ Σ teminat; TAHTA_SATIR 20) · sk-kesim/kesim.kaynak.ts PLAY_KAYNAGI aynı ölçü · kesim.service.ts kesimTik (her dakika, bayraktan bağımsız; ilk 100, 1/sıra, ödenmeyen basılmaz) · sk.config.ts rewards playH2OPool 1_000 / playGoldPool 500 · NFT/deneme klavyesi YOK',
+    alanlar: {
+      nedir: {
+        once: 'Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ your virtual balance at that cutoff.',
+        sonra: 'Fun cryptomarket, ranked live by the day’s PnL %: net PnL of Fun trades closed since the last cutoff ÷ the margin you put into them.',
+      },
+      nasil: {
+        once: [
+          'Rewards: H2O, gold and cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Trial keyboards count here, in Fun.',
+          'No minimum trade count: a single trade can place you.',
+        ],
+        sonra: [
+          'Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.',
+          'Design, not in the game yet: trial keyboards counting here, in Fun.',
+          'No minimum trade count: a single trade can place you.',
+        ],
+      },
+      prototip: {
+        once: '3,000 in-game players computed in a Web Worker. The top 100 share 1,000 H2O and 500 gold a day on the 1/rank curve (in-game); no NFTs are paid.',
+        sonra: 'Every player with a Fun trade closed since 00:00 UTC, ranked live on the game server; the top 20 show by username. At the 00:00 UTC cutoff the top 100 are paid once on the 1/rank curve from a pool of 1,000 H2O and 500 gold, whatever the curve leaves unpaid is not minted, and the board starts over.',
+      },
+    },
+  },
+
+  'terminal.heat': {
+    kod: 'IOS SKKlavyeYuvasi.swift (ısı PnL %\'den, buharEsigiPct −1, istemci efekti) · sunucuda ısı yok',
+    alanlar: {
+      prototip: {
+        once: 'CSS variables on the keyboard art, updated with the price.',
+        sonra: 'Drawn on your device from your position’s live PnL; below −1% the keyboard lets off steam. It changes nothing on the game server.',
+      },
+    },
+  },
+
   // ── BOARDS / KESİM (M3 · S3-A, 2026-09-28; `M3-MIMARI-NOTU.md` §5.1 · §9 D7) ──
   // Kesim motoru kuruldu: günlük pencere 00:00 UTC, kaynağı kurulu kulvar (play ·
   // arcade) ödenir, kurulmamış kulvar LİSTELENMEZ (AI Automation S9 L238), ödenmeyen
@@ -510,6 +728,108 @@ export const DUZELTMELER = {
       },
     },
   },
+  // ── M2 · Quantum Reforge adı (sk-forge-ad, 2026-09-28): S2-f'in kapsam dışı bıraktığı "Forge" ──
+  // Kaynak: M2-MIMARI-NOTU.md §9 D1 + T18 (Reader 2026-09-07 "Onun ismi Quantum Reforge"; KARAR 16).
+  // Mekaniğin oyuncuya okunan adı Quantum Reforge, fiil "reforge". YALNIZ AD değişti: anlam, sayı,
+  // "Design, not in the game yet" işareti aynen (D8 anlatımı bu dilimin değil). Hariç: terminal.*
+  // (sk-terminal) · landing.* (landing.keyboard dışı, E-S). Test: tests/sk/quantum-reforge-adi.test.ts.
+
+  'craft.fee': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Ranked battery and gift H2O: the fee comes out in H2O.',
+          'Forge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only forge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
+          'The amount is the live price plus a small margin. Each confirmation screen shows it on its own line.',
+        ],
+        sonra: [
+          'Ranked battery and gift H2O: the fee comes out in H2O.',
+          'Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
+          'The amount is the live price plus a small margin. Each confirmation screen shows it on its own line.',
+        ],
+      },
+    },
+  },
+
+  'craft.trial': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'The forge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.',
+          'Thousands of fake accounts would mean thousands of forges.',
+        ],
+        sonra: [
+          'The reforge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.',
+          'Thousands of fake accounts would mean thousands of reforges.',
+        ],
+      },
+    },
+  },
+
+  'lfa.reforge': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Two rolls of the forge’s verifiable dice pick the power and how strong it is.',
+          'Costs 25 gold × the rarity multiplier (in-game).',
+          'The item never burns.',
+        ],
+        sonra: [
+          'Two rolls of Quantum Reforge’s verifiable dice pick the power and how strong it is.',
+          'Costs 25 gold × the rarity multiplier (in-game).',
+          'The item never burns.',
+        ],
+      },
+      prototip: {
+        once: 'The same dice as the forge.',
+        sonra: 'The same dice as Quantum Reforge.',
+      },
+    },
+  },
+
+  'lfa.plus': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'Up to +10. The chance falls from 90% at +0 to 22% at +9.',
+          'Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).',
+          'A failed attempt keeps the item as it was: nothing burns.',
+          'One roll of the forge’s verifiable dice.',
+        ],
+        sonra: [
+          'Up to +10. The chance falls from 90% at +0 to 22% at +9.',
+          'Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).',
+          'A failed attempt keeps the item as it was: nothing burns.',
+          'One roll of Quantum Reforge’s verifiable dice.',
+        ],
+      },
+      prototip: {
+        once: 'The same dice as the forge.',
+        sonra: 'The same dice as Quantum Reforge.',
+      },
+    },
+  },
+
+  'week.page': {
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    alanlar: {
+      nasil: {
+        once: [
+          'The design’s example order: day 1 first position, day 2 forge, day 3 Ranked, day 4 a leaderboard reward.',
+          'Everything stays open; the order only guides.',
+        ],
+        sonra: [
+          'The design’s example order: day 1 first position, day 2 reforge, day 3 Ranked, day 4 a leaderboard reward.',
+          'Everything stays open; the order only guides.',
+        ],
+      },
+    },
+  },
+
   // ── M2 · S2-f (2026-09-28): M2 yüzeylerinin ⓘ sayfaları bugünkü KARARA ──────────────
   // Kaynak: M2-MIMARI-NOTU.md §2 · §3 · §4 · §9 (KARAR 16). Mekaniğin adı QUANTUM REFORGE
   // (T18 · D1): oyuncuya "Forge" denmez, fiil "reforge". D8: KEYS · NFT · SOL/kira · kulvar ·
@@ -1590,14 +1910,14 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Legend: Satoshi wrote Bitcoin on this keyboard. It went dark and lost its power.',
-          'Design, not in the game yet: the forge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.',
+          'Design, not in the game yet: Quantum Reforge restores that power across 7 tiers: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.',
           'Leverage is equipment, not a slider. Today: Standard 1x, and the trial Paragon +30 at 5.0x for your First Strike.',
           'Design, not in the game yet: every + level adds 0.1x, 2,490 levels from 1x to 250x.',
         ],
       },
       prototip: {
         once: 'Keyboards are in-game items stored in your browser.',
-        sonra: 'Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the forge aren’t on the game server yet.',
+        sonra: 'Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the keyboard reforge aren’t on the game server yet.',
       },
     },
   },
@@ -1613,7 +1933,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.',
-          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.',
+          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, Quantum Reforge milestones, LFA combo quality, session time and events.',
           'No daily login gold, because that is what feeds bot farms.',
         ],
       },
@@ -1663,13 +1983,13 @@ export const DUZELTMELER = {
         sonra: [
           'Design, not in the game yet: Standard runs from 1.0x to 2.0x in 10 + levels.',
           'Design, not in the game yet: after +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.',
-          'Design, not in the game yet: forge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.',
-          'Design, not in the game yet: forge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does.',
+          'Design, not in the game yet: reforge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.',
+          'Design, not in the game yet: reforge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does.',
         ],
       },
       prototip: {
         once: 'In-game item in this browser.',
-        sonra: 'Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the forge aren’t on the game server yet.',
+        sonra: 'Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the keyboard reforge aren’t on the game server yet.',
       },
     },
   },
@@ -1717,7 +2037,7 @@ export const DUZELTMELER = {
   // Nöbet: tests/sk/prototip-dili.test.ts.
 
   'agent.panel': {
-    kod: 'SK·AI modeli YOK (landing.ai: yazılı satırlar); 2.0’da tarayıcı/WebGPU yok — denge cihaz içi model tasarımına göre yazıldı',
+    kod: 'SK·AI modeli YOK (landing.ai: yazılı satırlar); 2.0’da tarayıcı/WebGPU yok — denge cihaz içi model tasarımına göre yazıldı · T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
     alanlar: {
       dengeler: {
         once: [
@@ -1727,6 +2047,24 @@ export const DUZELTMELER = {
         sonra: [
           'On a weak device, an AI that runs on the device itself may not run.',
           'A small model can be weak at market analysis; readings describe, they don’t promise.',
+        ],
+      },
+      nasil: {
+        once: [
+          'Orders: "long sol 250", "short btc", "tp 210", "sl 180", "trail 1%", "close". It fills the order form or arms CLOSE; you press the key.',
+          'Game: "gold", "quests", "my position", "trial", "craft" or "play" to switch modes, "open forge" or any other screen.',
+          'Market: "brief sol" reads the last hour; "watch eth" and "alert sol above 100 then long" keep an eye out for you, within your keyboard’s scope.',
+          'Real money: "buy 10 H2O on Jupiter" prepares an unsigned swap on a separate red screen; only your wallet can sign it.',
+          'It never opens, closes or signs anything on its own. The leaderboards stay a human race.',
+          'The panel starts open in Fun and closed in Ranked; open or close it any time.',
+        ],
+        sonra: [
+          'Orders: "long sol 250", "short btc", "tp 210", "sl 180", "trail 1%", "close". It fills the order form or arms CLOSE; you press the key.',
+          'Game: "gold", "quests", "my position", "trial", "craft" or "play" to switch modes, "open quantum reforge" or any other screen.',
+          'Market: "brief sol" reads the last hour; "watch eth" and "alert sol above 100 then long" keep an eye out for you, within your keyboard’s scope.',
+          'Real money: "buy 10 H2O on Jupiter" prepares an unsigned swap on a separate red screen; only your wallet can sign it.',
+          'It never opens, closes or signs anything on its own. The leaderboards stay a human race.',
+          'The panel starts open in Fun and closed in Ranked; open or close it any time.',
         ],
       },
     },
@@ -1753,11 +2091,27 @@ export const DUZELTMELER = {
   },
 
   'bar.trial': {
-    kod: 'strike.service.ts (First Strike: Paragon +30, 5.0x, yalnız o strike) · trial.rules.ts saf kural; deneme saati ucu YOK',
+    kod: 'strike.service.ts (First Strike: Paragon +30, 5.0x, yalnız o strike) · trial.rules.ts saf kural; deneme saati ucu YOK · T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
     alanlar: {
       prototip: {
         once: 'Timer runs on the game clock in this browser; the presenter panel can speed it up.',
         sonra: 'Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.',
+      },
+      nasil: {
+        once: [
+          'Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.',
+          'Valid only in Fun modules. Not NFTs; they can’t be traded or forged.',
+          'They don’t count in Ranked’s KEYS lanes, because the forge cost is the sybil defense.',
+          'At minute 30 they turn to embers and flow back to the forge: “Want them back? Forge them.”',
+          'Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too.',
+        ],
+        sonra: [
+          'Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.',
+          'Valid only in Fun modules. Not NFTs; they can’t be traded or reforged.',
+          'They don’t count in Ranked’s KEYS lanes, because the reforge cost is the sybil defense.',
+          'At minute 30 they turn to embers and flow back to Quantum Reforge: “Want them back? Reforge them.”',
+          'Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too.',
+        ],
       },
     },
   },
@@ -2021,11 +2375,21 @@ export const DUZELTMELER = {
   },
 
   'legend.weight': {
-    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
+    kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28) · T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
     alanlar: {
       prototip: {
         once: 'Added to your weight on the vote page.',
-        sonra: 'On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ forge KEYS.',
+        sonra: 'On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ reforge KEYS.',
+      },
+      nasil: {
+        once: [
+          'The forge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.',
+          'So the keeper weighs almost exactly what that Primal Ancient Legendary weighed.',
+        ],
+        sonra: [
+          'The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.',
+          'So the keeper weighs almost exactly what that Primal Ancient Legendary weighed.',
+        ],
       },
     },
   },
@@ -2099,11 +2463,23 @@ export const DUZELTMELER = {
   },
 
   'vote.weight': {
-    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
+    kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B · T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
     alanlar: {
       prototip: {
         once: 'Your keyboards’ forge KEYS, failed strikes and Satoshi’s Keyboard’s 0.21 KEYS included, plus what you lock here. The Master doesn’t count (in-game assumption).',
-        sonra: 'Your keyboards’ forge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and forged keyboards, so no one has weight today.',
+        sonra: 'Your keyboards’ reforge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and reforged keyboards, so no one has weight today.',
+      },
+      nasil: {
+        once: [
+          'A keyboard weighs as much as the KEYS spent on its forge.',
+          'KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.',
+          'One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing.',
+        ],
+        sonra: [
+          'A keyboard weighs as much as the KEYS spent reforging it.',
+          'KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.',
+          'One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing.',
+        ],
       },
     },
   },
@@ -2532,7 +2908,7 @@ export const DUZELTMELER = {
         sonra: [
           'Paragon: metal edge and a faint amber leak between the keys.',
           'Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.',
-          'On loan for this strike only: not yours to keep, trade or forge.',
+          'On loan for this strike only: not yours to keep, trade or reforge.',
           'Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20.',
         ],
       },
@@ -2738,7 +3114,7 @@ export const DUZELTMELER = {
   },
 
   'transparency.stock': {
-    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244) · T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
     alanlar: {
       nedir: {
         once: 'The game’s own stock of KEYS for sale.',
@@ -2747,6 +3123,20 @@ export const DUZELTMELER = {
       prototip: {
         once: 'In-game figure.',
         sonra: 'Not in this game yet: no figure is shown.',
+      },
+      nasil: {
+        once: [
+          'Filled by KEYS bought back at 1 USDC, KEYS spent on forging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.',
+          'The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.',
+          'The company sells at a price it sets; there is no fixed price.',
+          'The company’s sell orders wait in the same queue as players’ orders.',
+        ],
+        sonra: [
+          'Filled by KEYS bought back at 1 USDC, KEYS spent on reforging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.',
+          'The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.',
+          'The company sells at a price it sets; there is no fixed price.',
+          'The company’s sell orders wait in the same queue as players’ orders.',
+        ],
       },
     },
   },
@@ -2780,7 +3170,7 @@ export const DUZELTMELER = {
   },
 
   'transparency.locked': {
-    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
+    kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244) · T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
     alanlar: {
       nedir: {
         once: 'KEYS that players locked to vote.',
@@ -2789,6 +3179,18 @@ export const DUZELTMELER = {
       prototip: {
         once: 'In-game figure.',
         sonra: 'Not in this game yet: no figure is shown.',
+      },
+      nasil: {
+        once: [
+          'The vote unit is KEYS: a keyboard weighs the KEYS spent forging it, plus locked KEYS one to one.',
+          'Locked KEYS return when the vote ends; no early exit.',
+          'The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain.',
+        ],
+        sonra: [
+          'The vote unit is KEYS: a keyboard weighs the KEYS spent reforging it, plus locked KEYS one to one.',
+          'Locked KEYS return when the vote ends; no early exit.',
+          'The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain.',
+        ],
       },
     },
   },

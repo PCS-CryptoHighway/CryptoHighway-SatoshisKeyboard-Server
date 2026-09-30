@@ -25,11 +25,11 @@
    "zincir": "on-chain",
    "nedir": "One unit: KEYS.",
    "nasil": [
-    "A keyboard weighs as much as the KEYS spent on its forge.",
+    "A keyboard weighs as much as the KEYS spent reforging it.",
     "KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.",
     "One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing."
    ],
-   "prototip": "Your keyboards’ forge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and forged keyboards, so no one has weight today.",
+   "prototip": "Your keyboards’ reforge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and reforged keyboards, so no one has weight today.",
    "urun": "Forge records and Jupiter Lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
