@@ -90,7 +90,7 @@
    "nedir": "Your wallet, shown inside the game like a profile.",
    "nasil": [
     "KEYS, H2O and NFTs are read from the chain and shown here.",
-    "Daily rewards go straight to your wallet at the cutoff and appear within seconds, in your browser extension wallet too."
+    "Daily rewards go straight to your wallet at the cutoff and appear within seconds, in your wallet app too."
    ],
    "prototip": "In-game wallet. The address belongs to no one and nothing is signed on-chain.",
    "urun": "Browser extension wallets through the wallet connector; a mobile wallet by QR; passkey smart wallet; Google, X or Apple social login.",

@@ -6,7 +6,8 @@
   "kurallar: [desen, yerine] dil başına, sırayla, BÜYÜK/KÜÇÜK HARF DUYARLI (TR \"kora döner\" bir ürün adı değil). {rol} = aynı dilin rol kelimesi. Cümle başında büyük harfle başlar.",
   "kararRef: belge başlıkları; başlıkta ürün adı ve \"prototype\" kalmaz (atıf başlığı değişir, atıfın gösterdiği bölüm aynı).",
   "koru: KARAR 22 (c) istisnaları — `<sayfa>.<alan>[.i]` başına TAM ifade + neden (dataSource: canlı veri kaynağı · sourceTrail: gerçek dünya sayısının kaynağı · legal: lisans/hukuk metni). Kural korunan ifadeye dokunamaz; ifade metinden kaybolursa nöbet BAYAT der.",
-  "disarida: marka setinin dışında kalan adlar (hiç eşleşmez)."
+  "disarida: marka setinin dışında kalan adlar (hiç eşleşmez).",
+  "iOS ⓘ çizilen alanlarda (baslik · nedir · nasil · prototip · dengeler) \"browser/tarayıcı\" yasak (tests/sk/prototip-dili T1): rol kelimesi tarayıcı içeriyorsa o cümleye özel kural önce gelir (bar.wallet.nasil.1 → \"cüzdan uygulaman\")."
  ],
  "markaDeseni": "\\b(Phantom|MetaMask|Jupiter|Reown|Kora|WalletConnect)\\b",
  "prototipDeseni": "prototyp|prototip",
@@ -109,6 +110,10 @@
    [
     "Jupiter Mobile",
     "a {mobileWallet}"
+   ],
+   [
+    "\\bin Phantom too\\b",
+    "in your wallet app too"
    ],
    [
     "\\bin Phantom\\b",
@@ -259,6 +264,10 @@
    [
     "Jupiter['’]daki",
     "{perpsVenue}daki"
+   ],
+   [
+    "Phantom['’]da da\\b",
+    "cüzdan uygulamanda da"
    ],
    [
     "Phantom['’]da",

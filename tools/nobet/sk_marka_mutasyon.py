@@ -35,7 +35,7 @@ ICERIK = ["python3", "tools/nobet/sk_icerik_guard.py"]
 MUTASYONLAR = [
     ("M1 · EN nasil: çıplak cüzdan adı", MARKA,
      "src/content/sk/info/bar.icerik.json",
-     "appear within seconds, in your browser extension wallet too.",
+     "appear within seconds, in your wallet app too.",
      "appear within seconds, in Phantom too.", "KIRMIZI"),
     ("M2 · TR dengeler: mobil cüzdan adı", MARKA,
      "src/content/sk/info-tr/gift.icerik.tr.json",
