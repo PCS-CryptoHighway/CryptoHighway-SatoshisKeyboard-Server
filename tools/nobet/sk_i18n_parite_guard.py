@@ -1,0 +1,154 @@
+#!/usr/bin/env python3
+"""
+SK I18N PARİTE NÖBETİ — arayüz metin kataloğu EN ↔ TR eşit ve dolu kalır
+══════════════════════════════════════════════════════════════════════════════
+
+═══ NEDEN VAR ════════════════════════════════════════════════════════════════
+SK arayüz metinlerinin evi Server'dır (ANDROID-MIMARI-NOTU §3.2 · §9 D1):
+`src/content/sk/i18n/{en,tr}/<grup>.json`. Üç tüketici (iOS `.strings`
+aynası, `@ch/sk-core`, RN) bu dosyaları OLDUĞU GİBİ alır. Burada kaybolan
+bir anahtar üç uygulamada birden kaybolur — ve i18next eksik anahtarda
+sessizce anahtarın adını ekrana basar. Kimse fark etmez, çünkü iki dil ayrı
+dosyalarda yaşar.
+
+═══ ALTI YASA ════════════════════════════════════════════════════════════════
+  I1 DOSYA — EN ve TR aynı grup dosyalarını taşır; her dosya düz bir
+     {anahtar: dize} nesnesidir (iç içe nesne yok: 14 anahtar başka bir
+     anahtarın önekidir, `keySeparator: false`).
+  I2 PARİTE — her grupta EN anahtar kümesi = TR anahtar kümesi.
+  I3 BOŞ YOK — boş ya da yalnız boşluktan oluşan değer yok.
+  I4 BİÇİM — anahtar kendi `sk.<grup>.` ön ekini taşımaz (ön ek dosya adıdır;
+     `sk.ai` gibi çekmece satır adları GERÇEK anahtardır, yasak değil); değerde
+     ham iOS belirteci (`%@`, `%1$@`, `%d`) kalmaz — yer tutucu `{{pN}}`.
+  I5 YER TUTUCU — her anahtarda EN ve TR aynı `{{pN}}` kümesini taşır; kaynak
+     manifestin `yerTutucu` listesi yer tutuculu anahtarlarla birebir.
+  I6 MANİFEST — `src/content/sk/index.json` › `i18n`: toplam anahtar ve grup
+     başına sayı dosyalardan sayılanla birebir (elle yazılmış sayı
+     dosyalarla ayrışırsa kırmızı).
+
+⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: EN klasörü ya da manifest yoksa nöbet 2 döner.
+
+Koşum:  python3 tools/nobet/sk_i18n_parite_guard.py [--kok <depo kökü>]
+Mutasyon sınavı: tools/nobet/sk_i18n_mutasyon.py
+"""
+from __future__ import annotations
+
+import json
+import re
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+if "--kok" in sys.argv:
+    KOK = Path(sys.argv[sys.argv.index("--kok") + 1]).resolve()
+EV = KOK / "src/content/sk/i18n"
+MANIFEST = KOK / "src/content/sk/index.json"
+DILLER = ("en", "tr")
+
+YER = re.compile(r"\{\{\s*([A-Za-z0-9_]+)\s*\}\}")
+IOS_BELIRTEC = re.compile(r"%(?:\d+\$)?[-+0#]*\d*(?:\.\d+)?(?:hh|h|ll|l|q|z|t|j)?[@dDiuUxXoOfeEgGcCsSp]")
+
+
+def oku(yol: Path, ihlaller: list[str]) -> dict[str, str] | None:
+    try:
+        veri = json.loads(yol.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as h:
+        ihlaller.append(f"I1 DOSYA: {yol.relative_to(KOK)} okunamadı ({h.__class__.__name__})")
+        return None
+    if not isinstance(veri, dict):
+        ihlaller.append(f"I1 DOSYA: {yol.relative_to(KOK)} nesne değil")
+        return None
+    for k, v in veri.items():
+        if not isinstance(v, str):
+            ihlaller.append(f"I1 DOSYA: {yol.parent.name}/{yol.name} › {k} dize değil ({type(v).__name__})")
+    return veri
+
+
+def main() -> int:
+    if not (EV / "en").is_dir() or not MANIFEST.exists():
+        print(f"⚠️  ÖLÇÜLEMEDİ — {EV / 'en'} ya da {MANIFEST.name} yok. Temiz DEĞİL.")
+        return 2
+
+    ihlaller: list[str] = []
+    katalog: dict[str, dict[str, dict[str, str]]] = {}
+    for dil in DILLER:
+        katalog[dil] = {}
+        for yol in sorted((EV / dil).glob("*.json")) if (EV / dil).is_dir() else []:
+            veri = oku(yol, ihlaller)
+            if veri is not None:
+                katalog[dil][yol.stem] = veri
+
+    # ── I1 · aynı grup dosyaları ─────────────────────────────────────────
+    en_g, tr_g = set(katalog["en"]), set(katalog["tr"])
+    for g in sorted(en_g - tr_g):
+        ihlaller.append(f"I1 DOSYA: tr/{g}.json yok")
+    for g in sorted(tr_g - en_g):
+        ihlaller.append(f"I1 DOSYA: tr/{g}.json'un EN karşılığı yok")
+
+    yer_tutuculu: set[str] = set()
+    for g in sorted(en_g | tr_g):
+        en = katalog["en"].get(g, {})
+        tr = katalog["tr"].get(g, {})
+        # ── I2 · parite ──────────────────────────────────────────────────
+        if g in en_g and g in tr_g:
+            for k in [k for k in en if k not in tr]:
+                ihlaller.append(f"I2 PARİTE: {g}:{k} TR'de yok")
+            for k in [k for k in tr if k not in en]:
+                ihlaller.append(f"I2 PARİTE: {g}:{k} EN'de yok")
+        for dil, d in (("en", en), ("tr", tr)):
+            for k, v in d.items():
+                if not isinstance(v, str):
+                    continue
+                # ── I3 · boş yok ─────────────────────────────────────────
+                if not v.strip():
+                    ihlaller.append(f"I3 BOŞ: {dil}/{g}:{k}")
+                # ── I4 · biçim ───────────────────────────────────────────
+                if k.startswith(f"sk.{g}."):
+                    ihlaller.append(f"I4 BİÇİM: {dil}/{g}:{k} ön eki atılmamış")
+                if IOS_BELIRTEC.search(v):
+                    ihlaller.append(f"I4 BİÇİM: {dil}/{g}:{k} ham iOS belirteci “{v[:40]}”")
+        # ── I5 · yer tutucu eşitliği ─────────────────────────────────────
+        for k in set(en) & set(tr):
+            if not (isinstance(en[k], str) and isinstance(tr[k], str)):
+                continue
+            ey, ty = sorted(YER.findall(en[k])), sorted(YER.findall(tr[k]))
+            if ey != ty:
+                ihlaller.append(f"I5 YER TUTUCU: {g}:{k} EN {ey} ≠ TR {ty}")
+            if ey or ty:
+                yer_tutuculu.add(f"{g}:{k}")
+
+    # ── I6 · manifest ────────────────────────────────────────────────────
+    try:
+        i18n = json.loads(MANIFEST.read_text(encoding="utf-8")).get("i18n")
+    except json.JSONDecodeError:
+        i18n = None
+    if not isinstance(i18n, dict):
+        ihlaller.append("I6 MANİFEST: index.json › i18n yok ya da bozuk")
+    else:
+        sayim = {g: len(d) for g, d in katalog["en"].items()}
+        toplam = sum(sayim.values())
+        if i18n.get("anahtar") != toplam:
+            ihlaller.append(f"I6 MANİFEST: anahtar {i18n.get('anahtar')} ≠ dosyalarda {toplam}")
+        if i18n.get("grup") != sayim:
+            fark = sorted(set((i18n.get("grup") or {}).items()) ^ set(sayim.items()))
+            ihlaller.append(f"I6 MANİFEST: grup sayıları dosyalarla ayrışıyor {fark[:4]}")
+        yt = set((i18n.get("yerTutucu") or {}).keys())
+        if yt != yer_tutuculu:
+            ihlaller.append(f"I5 YER TUTUCU: manifest {sorted(yt ^ yer_tutuculu)[:4]} dosyalarla ayrışıyor")
+
+    if ihlaller:
+        print(f"🔴 SK I18N PARİTE İHLALİ: {len(ihlaller)}")
+        for i in ihlaller[:15]:
+            print(f"   ✕ {i}")
+        if len(ihlaller) > 15:
+            print(f"   … {len(ihlaller) - 15} ihlal daha")
+        return 1
+
+    toplam = sum(len(d) for d in katalog["en"].values())
+    print(f"✅ SK I18N PARİTE TUTUYOR — {toplam}/{toplam} anahtar EN+TR · {len(en_g)} grup · "
+          f"boş 0 · yer tutuculu {len(yer_tutuculu)} (EN=TR).")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

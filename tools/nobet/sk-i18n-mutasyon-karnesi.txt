@@ -1,0 +1,47 @@
+SK I18N EVİ · MUTASYON KARNESİ (S-A2, 2026-09-28)
+
+M0 · dokunulmamış kopya → YEŞİL  (✅ SK I18N PARİTE TUTUYOR — 244/244 anahtar EN+TR · 12 grup · boş 0 · yer tutuculu 2 (EN=TR).)
+M1 · TR'den bir anahtar silinir
+    ✓ çıkış 1 (beklenen 1) · 'I2 PARİTE' adıyla: EVET
+      ✕ I2 PARİTE: bar:menu TR'de yok
+M2 · EN'e fazladan anahtar
+    ✓ çıkış 1 (beklenen 1) · 'I2 PARİTE' adıyla: EVET
+      ✕ I2 PARİTE: bar:yeni.anahtar TR'de yok
+      ✕ I6 MANİFEST: anahtar 244 ≠ dosyalarda 245
+M3 · TR değeri boş
+    ✓ çıkış 1 (beklenen 1) · 'I3 BOŞ' adıyla: EVET
+      ✕ I3 BOŞ: tr/cip:achievements
+M4 · TR değeri yalnız boşluk
+    ✓ çıkış 1 (beklenen 1) · 'I3 BOŞ' adıyla: EVET
+      ✕ I3 BOŞ: tr/cekmece:baslik
+M5 · TR grup dosyası silinir
+    ✓ çıkış 1 (beklenen 1) · 'I1 DOSYA' adıyla: EVET
+      ✕ I1 DOSYA: tr/sekme.json yok
+M6 · değer iç içe nesne
+    ✓ çıkış 1 (beklenen 1) · 'I1 DOSYA' adıyla: EVET
+      ✕ I1 DOSYA: en/cip.json › lfa dize değil (dict)
+M7 · anahtar sk. ön ekini geri alır
+    ✓ çıkış 1 (beklenen 1) · 'I4 BİÇİM' adıyla: EVET
+      ✕ I4 BİÇİM: en/pil:sk.pil.ai ön eki atılmamış
+      ✕ I4 BİÇİM: tr/pil:sk.pil.ai ön eki atılmamış
+M8 · yer tutucu ham %@
+    ✓ çıkış 1 (beklenen 1) · 'I4 BİÇİM' adıyla: EVET
+      ✕ I4 BİÇİM: en/iz:sonOlcum ham iOS belirteci “last measured %@ UTC”
+      ✕ I5 YER TUTUCU: iz:sonOlcum EN [] ≠ TR ['p1']
+M9 · TR yer tutucusu düşer
+    ✓ çıkış 1 (beklenen 1) · 'I5 YER TUTUCU' adıyla: EVET
+      ✕ I5 YER TUTUCU: iz:sonOlcum EN ['p1'] ≠ TR []
+M10 · manifest toplamı elle
+    ✓ çıkış 1 (beklenen 1) · 'I6 MANİFEST' adıyla: EVET
+      ✕ I6 MANİFEST: anahtar 245 ≠ dosyalarda 244
+M11 · manifest grup sayısı elle
+    ✓ çıkış 1 (beklenen 1) · 'I6 MANİFEST' adıyla: EVET
+      ✕ I6 MANİFEST: grup sayıları dosyalarla ayrışıyor [('bar', 6), ('bar', 7)]
+M12 · manifest yerTutucu eksik
+    ✓ çıkış 1 (beklenen 1) · 'I5 YER TUTUCU' adıyla: EVET
+      ✕ I5 YER TUTUCU: manifest ['iz:sonOlcum'] dosyalarla ayrışıyor
+M13 · EN klasörü yok
+    ✓ çıkış 2 (beklenen 2) · 'ÖLÇÜLEMEDİ' adıyla: EVET
+      ⚠️  ÖLÇÜLEMEDİ — /private/var/folders/c8/29ktcdbx5916x5_r5b0q95b00000gq/T/tmpahn4ha1a/kok/src/content/sk/i18n/en ya da index.json yok. Temiz DEĞİL.
+
+SONUÇ: 13/13 mutasyon yakalandı · kontrol + mutasyon kaçağı 0
