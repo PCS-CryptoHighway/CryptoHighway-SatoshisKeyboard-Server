@@ -81,10 +81,10 @@
    "baslik": "Oy ağırlığı",
    "nedir": "Satoshi’s Keyboard'ın oyuncu oylamasında ne ağırlık taşıdığı.",
    "nasil": [
-    "Yakılan Primal Ancient Legendary'nin forge KEYS'i, artı 0,21 KEYS devir fiyatı.",
+    "Yakılan Primal Ancient Legendary'nin reforge KEYS'i, artı 0,21 KEYS devir fiyatı.",
     "Yani koruyucu, o Primal Ancient Legendary'nin ağırlığının neredeyse aynısını taşır."
    ],
-   "prototip": "Oyun sunucusunda koruyucunun oy ağırlığı, klavyelerinin forge KEYS'ine 0,21 KEYS devir bedelini ekler."
+   "prototip": "Oyun sunucusunda koruyucunun oy ağırlığı, klavyelerinin reforge KEYS'ine 0,21 KEYS devir bedelini ekler."
   }
  }
 }

@@ -25,7 +25,7 @@
    "nedir": "The universal fuel. Off-chain and not transferable.",
    "nasil": [
     "Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.",
-    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, forge milestones, LFA combo quality, session time and events.",
+    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, Quantum Reforge milestones, LFA combo quality, session time and events.",
     "No daily login gold, because that is what feeds bot farms."
    ],
    "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds 300 gold, once.",
@@ -56,9 +56,9 @@
    "nedir": "Keyboards you borrow during your first 30 minutes.",
    "nasil": [
     "Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.",
-    "Valid only in Fun modules. Not NFTs; they can’t be traded or forged.",
-    "They don’t count in Ranked’s KEYS lanes, because the forge cost is the sybil defense.",
-    "At minute 30 they turn to embers and flow back to the forge: “Want them back? Forge them.”",
+    "Valid only in Fun modules. Not NFTs; they can’t be traded or reforged.",
+    "They don’t count in Ranked’s KEYS lanes, because the reforge cost is the sybil defense.",
+    "At minute 30 they turn to embers and flow back to Quantum Reforge: “Want them back? Reforge them.”",
     "Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too."
    ],
    "prototip": "Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.",
@@ -104,10 +104,10 @@
    "nasil": [
     "Design, not in the game yet: Standard runs from 1.0x to 2.0x in 10 + levels.",
     "Design, not in the game yet: after +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.",
-    "Design, not in the game yet: forge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.",
-    "Design, not in the game yet: forge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does."
+    "Design, not in the game yet: reforge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.",
+    "Design, not in the game yet: reforge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does."
    ],
-   "prototip": "Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the forge aren’t on the game server yet.",
+   "prototip": "Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the keyboard reforge aren’t on the game server yet.",
    "urun": "Standard items stay in the game and can’t be sold. At the Paragon transformation the keyboard becomes a Metaplex Core NFT, minted with H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"

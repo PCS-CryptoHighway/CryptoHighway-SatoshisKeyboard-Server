@@ -47,7 +47,7 @@
    "baslik": "Satıştaki KEYS",
    "nedir": "Tasarım, henüz oyunda değil: Oyunun satıştaki kendi KEYS stoğu.",
    "nasil": [
-    "1 USDC'den geri alınan KEYS, forge'a harcanan KEYS, Satoshi’s Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar yeri komisyonları ve key olarak alınan ücretlerle dolar.",
+    "1 USDC'den geri alınan KEYS, reforge'a harcanan KEYS, Satoshi’s Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar yeri komisyonları ve key olarak alınan ücretlerle dolar.",
     "KEYS paketlerindeki %85 geri satış bu stoktan ödenir; böylece hazineden KEYS çıkmaz.",
     "Şirket kendi belirlediği fiyattan satar; sabit fiyat yok.",
     "Şirketin satış emirleri oyuncuların emirleriyle aynı sırada bekler."
@@ -80,7 +80,7 @@
    "baslik": "Oy için kilitli KEYS",
    "nedir": "Tasarım, henüz oyunda değil: Oyuncuların oy için kilitlediği KEYS.",
    "nasil": [
-    "Oy birimi KEYS'tir: bir klavye forge'una harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+    "Oy birimi KEYS'tir: bir klavye reforge'una harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
     "Kilitli KEYS oy bitince döner; erken çıkış yok.",
     "Şirket oy vermez: kodun zorlayamadığı açık bir taahhüt, ama her transfer ve oy zincirdedir."
    ],

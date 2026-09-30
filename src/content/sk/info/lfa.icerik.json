@@ -148,11 +148,11 @@
    "zincir": "off-chain",
    "nedir": "Rerolls an item’s secondary power.",
    "nasil": [
-    "Two rolls of the forge’s verifiable dice pick the power and how strong it is.",
+    "Two rolls of Quantum Reforge’s verifiable dice pick the power and how strong it is.",
     "Costs 25 gold × the rarity multiplier (in-game).",
     "The item never burns."
    ],
-   "prototip": "The same dice as the forge.",
+   "prototip": "The same dice as Quantum Reforge.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
@@ -165,9 +165,9 @@
     "Up to +10. The chance falls from 90% at +0 to 22% at +9.",
     "Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).",
     "A failed attempt keeps the item as it was: nothing burns.",
-    "One roll of the forge’s verifiable dice."
+    "One roll of Quantum Reforge’s verifiable dice."
    ],
-   "prototip": "The same dice as the forge.",
+   "prototip": "The same dice as Quantum Reforge.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"

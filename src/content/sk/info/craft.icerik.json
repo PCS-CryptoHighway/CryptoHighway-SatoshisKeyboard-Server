@@ -37,7 +37,7 @@
    "nedir": "You never need SOL. The company pays the Solana fee through Kora and takes the same value from the transaction’s own currency.",
    "nasil": [
     "Ranked battery and gift H2O: the fee comes out in H2O.",
-    "Forge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only forge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.",
+    "Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.",
     "The amount is the live price plus a small margin. Each confirmation screen shows it on its own line."
    ],
    "prototip": "0.000015 SOL at the live SOL price ($150 if there is none), charged in H2O at an in-game $0.10 plus 5%, rounded up to 0.01 H2O.",
@@ -53,8 +53,8 @@
    "zincir": "off-chain",
    "nedir": "Trial keyboards can’t open Ranked positions and don’t count in the KEYS lanes.",
    "nasil": [
-    "The forge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.",
-    "Thousands of fake accounts would mean thousands of forges."
+    "The reforge cost is the sybil defense: a new account opens at most 2x with a Standard keyboard.",
+    "Thousands of fake accounts would mean thousands of reforges."
    ],
    "prototip": "Blocked in the order panel.",
    "urun": "Game server rule.",

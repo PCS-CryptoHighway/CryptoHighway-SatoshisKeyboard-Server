@@ -21,7 +21,7 @@
    "nedir": "Evrensel yakıt. Zincir dışı ve devredilemez.",
    "nasil": [
     "Tasarım, henüz oyunda değil: Fun pili 1x kaldıraç başına 1 gold; Ranked pili 1x başına 1 gold + 1 H2O.",
-    "Bugünkü kaynaklar: bir kerelik başlangıç paketi (300 gold), First Strike’ın, arkadaş oynayınca davetler, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Günlük Seri gold’u, forge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
+    "Bugünkü kaynaklar: bir kerelik başlangıç paketi (300 gold), First Strike’ın, arkadaş oynayınca davetler, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Günlük Seri gold’u, Quantum Reforge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
     "Günlük giriş gold'u yok, çünkü bot çiftliklerini o besler."
    ],
    "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler); bir Arcade girişi 1 gold alır. Başlangıç paketi bir kerelik 300 gold ekler."
@@ -44,9 +44,9 @@
    "nedir": "İlk 30 dakikanda ödünç aldığın klavyeler.",
    "nasil": [
     "0. dakikada Paragon, 10. dakikada Ancient, 20. dakikada Legendary.",
-    "Yalnız Fun modüllerinde geçerli. NFT değiller; satılamaz, forge edilemez.",
-    "Ranked'in KEYS şeritlerine sayılmazlar, çünkü sybil savunması forge maliyetidir.",
-    "30. dakikada köz olup forge'a geri akarlar: “Geri mi istiyorsun? Forge et.”",
+    "Yalnız Fun modüllerinde geçerli. NFT değiller; satılamaz, reforge edilemez.",
+    "Ranked'in KEYS şeritlerine sayılmazlar, çünkü sybil savunması reforge maliyetidir.",
+    "30. dakikada kor olup Quantum Reforge'a geri akarlar: “Geri mi istiyorsun? Reforge et.”",
     "Sonrasında rehber her birini günde bir kez beş dakikalığına geri ödünç verir; bu çip onu da sayar."
    ],
    "prototip": "Bugün yalnız First Strike klavye ödünç verir: Paragon +30, yalnız o strike için. 30 dakikalık deneme ve saati henüz oyunda değil.",
@@ -80,10 +80,10 @@
    "nasil": [
     "Tasarım, henüz oyunda değil: Standard, 10 + seviyede 1.0x’ten 2.0x’e çıkar.",
     "Tasarım, henüz oyunda değil: +10’dan sonra klavye Paragon’a dönüşür; dönüşüm kaldıraç eklemez ve sayaç sıfırlanır.",
-    "Tasarım, henüz oyunda değil: forge = gold + sanal dolar + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı; Boost Scroll yoksa şans düşer (Standard seviyesi için %90, dönüşüm için %50, oyun içi değerler); başarısızlıkta eşya asla yanmaz.",
-    "Tasarım, henüz oyunda değil: önce Quantum Reforge Master’ını forge et, hiçbir klavye Master’ının seviyesini aşamaz; Standard’ın 10 seviyesi KEYS istemez, Paragon dönüşümünden sonraki her adım ister."
+    "Tasarım, henüz oyunda değil: reforge = gold + sanal dolar + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı; Boost Scroll yoksa şans düşer (Standard seviyesi için %90, dönüşüm için %50, oyun içi değerler); başarısızlıkta eşya asla yanmaz.",
+    "Tasarım, henüz oyunda değil: önce Quantum Reforge Master’ını reforge et, hiçbir klavye Master’ının seviyesini aşamaz; Standard’ın 10 seviyesi KEYS istemez, Paragon dönüşümünden sonraki her adım ister."
    ],
-   "prototip": "Oyun sunucusunda senin: başlangıç paketinin Satoshi’s Keyboard Standard +0’ı, kuşanılı; klavye seviyeleri ve forge henüz oyun sunucusunda değil."
+   "prototip": "Oyun sunucusunda senin: başlangıç paketinin Satoshi’s Keyboard Standard +0’ı, kuşanılı; klavye seviyeleri ve klavye reforge'u henüz oyun sunucusunda değil."
   }
  }
 }

@@ -105,10 +105,10 @@
    "zincir": "both",
    "nedir": "How much Satoshi’s Keyboard weighs in the player vote.",
    "nasil": [
-    "The forge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.",
+    "The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.",
     "So the keeper weighs almost exactly what that Primal Ancient Legendary weighed."
    ],
-   "prototip": "On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ forge KEYS.",
+   "prototip": "On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ reforge KEYS.",
    "urun": "Vote count.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

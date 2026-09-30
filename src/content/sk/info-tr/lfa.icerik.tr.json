@@ -116,11 +116,11 @@
    "baslik": "Reforge",
    "nedir": "Eşyanın ikincil gücünü yeniden atar.",
    "nasil": [
-    "Forge'un doğrulanabilir zarının iki atışı gücü ve ne kadar güçlü olduğunu seçer.",
+    "Quantum Reforge'un doğrulanabilir zarının iki atışı gücü ve ne kadar güçlü olduğunu seçer.",
     "25 gold × nadirlik çarpanı tutar (oyun içi).",
     "Eşya asla yanmaz."
    ],
-   "prototip": "Forge'un zarının aynısı."
+   "prototip": "Quantum Reforge'un zarının aynısı."
   },
   "lfa.plus": {
    "baslik": "+ seviyeler",
@@ -129,9 +129,9 @@
     "+10'a kadar. Şans +0'da %90'dan +9'da %22'ye iner.",
     "Maliyet: 15 gold, ulaşılan her seviye için 1,5 kat: +0'da 15, +1'de 23, +9'da 577 (oyun içi).",
     "Başarısız deneme eşyayı olduğu gibi bırakır: hiçbir şey yanmaz.",
-    "Forge'un doğrulanabilir zarının bir atışı."
+    "Quantum Reforge'un doğrulanabilir zarının bir atışı."
    ],
-   "prototip": "Forge'un zarının aynısı."
+   "prototip": "Quantum Reforge'un zarının aynısı."
   },
   "lfa.board": {
    "baslik": "LFA tablosu",
