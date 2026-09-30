@@ -80,7 +80,9 @@ import {
   focusResult,
   type FocusLoadoutItem,
   type FocusPower,
+  type FocusTrade,
 } from './focus.rules';
+import { AcikPozisyonKaldi, MAC_BITIS_DENEME, acikKaldiysaDur, macMesgul } from '../sk-arena/mac.service';
 import { odakNakdi, type OdakTerminalKoprusu } from './lfk.odak-koprusu';
 
 /** Bayrak adı (`sk.config.ts` › `MODULE_FLAG.lfa`). */
@@ -619,18 +621,22 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
     vade = eq != null && eq < usdToP1x(FOCUS_MIN_EQUITY_USD);
     if (!vade) return null;
   }
-  const kapandi = await kopru.acikKapat(s0, now);
-  if (!kapandi) {
-    if (now.getTime() < s0.endsAt.getTime() + FOCUS_OFFLINE_VOID_MS) return null;
-    await kopru.acikIptal(s0, now);
-    return odakIptal(sessionId, now);
-  }
-  const islemler = await kopru.kapanmislar(sessionId);
-
-  const sonuc = await prisma.$transaction(async (tx) => {
+  // Yarış onarımı (2026-09-30): köprü açıkları kapattıktan sonra, sonuç kilidinden önce
+  // gelen emir yeni açık doğurabilir. Kilidin altında açık (ya da köprünün okumadığı
+  // kapanış) varsa sonuç yazılmaz; açıklar yeniden kapatılır (`MAC_BITIS_DENEME`).
+  let islemler: FocusTrade[] = [];
+  const kapatVeOku = async (): Promise<boolean> => {
+    if (!(await kopru.acikKapat(s0, now))) return false;
+    islemler = await kopru.kapanmislar(sessionId);
+    return true;
+  };
+  const yaz = () => prisma.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT "id" FROM "SkFocusSession" WHERE "id" = ${sessionId} FOR UPDATE`;
     const s = await tx.skFocusSession.findUniqueOrThrow({ where: { id: sessionId } });
     if (s.status !== 'OPEN') return null;
+    await acikKaldiysaDur(tx, sessionId);
+    const kapali = await tx.activeMission.count({ where: { matchContext: 'FOCUS', matchId: sessionId, status: 'CLOSED', rulesVersion: 'SK_1' } });
+    if (kapali !== islemler.length) throw new AcikPozisyonKaldi();
     // Bitiş nakdi = giriş bankrolü − Σ teminat + Σ kapanış ödemesi (açıklar köprüde kapandı).
     const bankrol = await odakNakdi(s, tx);
     const res = focusResult({
@@ -681,6 +687,22 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
       },
     });
   });
+
+  let sonuc: Awaited<ReturnType<typeof yaz>> = null;
+  for (let deneme = 1; ; deneme++) {
+    if (!(await kapatVeOku())) {
+      if (now.getTime() < s0.endsAt.getTime() + FOCUS_OFFLINE_VOID_MS) return null;
+      await kopru.acikIptal(s0, now);
+      return odakIptal(sessionId, now);
+    }
+    try {
+      sonuc = await yaz();
+      break;
+    } catch (e) {
+      if (!(e instanceof AcikPozisyonKaldi)) throw e;
+      if (deneme >= MAC_BITIS_DENEME) throw macMesgul(sessionId);
+    }
+  }
   if (!sonuc) return null;
   logger.info('sk.lfk.focus.finished', { sessionId, userId: sonuc.userId, points: sonuc.points, grade: sonuc.grade, gold: sonuc.gold });
   await skDegisti('sk:lfk', { matchId: sessionId, kind: 'ended' }, { room: skOdasi(sessionId), to: [sonuc.userId] }, now);

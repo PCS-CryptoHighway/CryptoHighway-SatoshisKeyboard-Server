@@ -34,11 +34,13 @@ import { pozisyonDto } from '../sk-terminal/terminal.service';
 import { ARENA, nextOut, placeForOut, royaleCosmetic, royaleGold, royalePoints, royaleSchedule, type Contender } from './arena.rules';
 import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, ROYALE_KOLTUK_SAYISI, pnlYuzdesi, royaleBaslangici } from './mac.rules';
 import {
+  acikKaldiysaDur,
   acikPozisyonlariKapat,
   canliFiyat,
   dec,
   hesapVarMi,
   iadeEt,
+  kapatVeYaz,
   macSatirlari,
   mesgulHatasi,
   mesgulMu,
@@ -289,8 +291,10 @@ async function elemeDongusu(r0: SkRoyale, price: number, now: Date): Promise<Roy
     if (!cikan) break;
     const cikanSayisi = koltuklar.filter((k) => !k.refunded && k.outAt != null).length;
     const place = placeForOut(cikanSayisi, koltuklar.length);
-    await acikPozisyonlariKapat(r.id, price, now, [cikan]);
-    const yazildi = await prisma.$transaction(async (tx) => {
+    // Elenenin açığı kapanır; arada açılan emir sonuç kilidinde yakalanır → yeniden kapat ve dene.
+    const yazildi = await kapatVeYaz(r.id, () => acikPozisyonlariKapat(r.id, price, now, [cikan]), () => prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "SkRoyale" WHERE "id" = ${r.id} FOR UPDATE`;
+      await acikKaldiysaDur(tx, r.id, [cikan]);
       const satirlarim = await tx.activeMission.findMany({ where: { matchId: r.id, userId: cikan }, select: { status: true, baseEnergy: true, payoutP1x: true } });
       const nakit = oyuncuDurumu(satirlarim as never, bankrol, null, 0).nakitP1x;
       const w = await tx.skRoyaleSeat.updateMany({
@@ -301,7 +305,7 @@ async function elemeDongusu(r0: SkRoyale, price: number, now: Date): Promise<Roy
       await odemeYap(tx, cikan, r.id, nakit, royaleGold(place), `royale ${r.market} place ${place}`);
       await tx.skRoyale.update({ where: { id: r.id }, data: { nextOutAt: new Date(at.getTime() + ARENA.eliminationMs) } });
       return true;
-    });
+    }));
     if (!yazildi) break;
     await skDegisti('sk:arena', { matchId: r.id, kind: 'royale_out' }, { room: skOdasi(r.id), to: [cikan] }, now);
     logger.info('sk.arena.royale.out', { royaleId: r.id, userId: cikan, place });
@@ -319,11 +323,12 @@ async function elemeDongusu(r0: SkRoyale, price: number, now: Date): Promise<Roy
 async function royaleBitir(r: SkRoyale, koltuklar: Koltuk[], price: number, now: Date): Promise<void> {
   const bankrol = dec(r.bankrollP1x) ?? MAC_BANKROLU_P1X;
   const kazanan = koltuklar.find(ayaktaMi) ?? null;
-  if (kazanan) await acikPozisyonlariKapat(r.id, price, now, [kazanan.userId]);
-  await prisma.$transaction(async (tx) => {
+  await kapatVeYaz(r.id, () => (kazanan ? acikPozisyonlariKapat(r.id, price, now, [kazanan.userId]) : Promise.resolve(0)), () => prisma.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT 1 FROM "SkRoyale" WHERE "id" = ${r.id} FOR UPDATE`;
     const w = await tx.skRoyale.updateMany({ where: { id: r.id, status: 'LIVE' }, data: { status: 'DONE', nextOutAt: null } });
     if (w.count === 0) return;
     if (!kazanan) return;
+    await acikKaldiysaDur(tx, r.id, [kazanan.userId]);
     const satirlarim = await tx.activeMission.findMany({ where: { matchId: r.id, userId: kazanan.userId }, select: { status: true, baseEnergy: true, payoutP1x: true } });
     const nakit = oyuncuDurumu(satirlarim as never, bankrol, null, 0).nakitP1x;
     await tx.skRoyaleSeat.updateMany({
@@ -331,7 +336,7 @@ async function royaleBitir(r: SkRoyale, koltuklar: Koltuk[], price: number, now:
       data: { outAt: now, place: 1, gold: royaleGold(1), points: royalePoints(1), cosmeticRarity: royaleCosmetic(1), equityP1x: nakit.toFixed(6) },
     });
     await odemeYap(tx, kazanan.userId, r.id, nakit, royaleGold(1), `royale ${r.market} winner`);
-  });
+  }));
   await skDegisti('sk:arena', { matchId: r.id, kind: 'ended' }, { room: skOdasi(r.id), to: koltuklar.map((k) => k.userId) }, now);
   logger.info('sk.arena.royale.done', { royaleId: r.id, winner: kazanan?.userId ?? null });
 }

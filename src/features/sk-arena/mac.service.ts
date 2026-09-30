@@ -125,6 +125,39 @@ export async function acikPozisyonlariKapat(matchId: string, price: number, now:
   return kapanan;
 }
 
+// ── Bitiş yarışı (onarım 2026-09-30) ─────────────────────────────────────────
+/**
+ * Bitiş, açıkları kendi transaction'larında kapatır, SONRA sonucu yazar.
+ * Arada gelen emir (kapıyı bitişten önce geçmiş) yeni açık doğurabilir.
+ * Sonucu yazan transaction maç satırını `FOR UPDATE` kilitledikten sonra
+ * `acikKaldiysaDur` çağırır: açık varsa `AcikPozisyonKaldi` → transaction
+ * geri alınır, bitiş açıkları yeniden kapatıp dener (`kapatVeYaz`). Kilit
+ * alındıktan sonra yeni açılış olamaz (`macKilidi` aynı satırı bekler).
+ */
+export class AcikPozisyonKaldi extends Error {}
+export const MAC_BITIS_DENEME = 3;
+
+export const macMesgul = (matchId: string) =>
+  new HttpError(409, 'A position was opened while the match was ending; try again', { matchId }, 'MATCH_BUSY');
+
+export async function acikKaldiysaDur(tx: Tx, matchId: string, userIds?: readonly string[]): Promise<void> {
+  const n = await tx.activeMission.count({ where: { matchId, status: 'OPEN', ...(userIds ? { userId: { in: [...userIds] } } : {}) } });
+  if (n > 0) throw new AcikPozisyonKaldi();
+}
+
+/** `kapat` → `yaz`; `yaz` açık bulursa baştan (en çok `MAC_BITIS_DENEME`, sonra 409 `MATCH_BUSY`). */
+export async function kapatVeYaz<T>(matchId: string, kapat: () => Promise<unknown>, yaz: () => Promise<T>): Promise<T> {
+  for (let deneme = 1; ; deneme++) {
+    await kapat();
+    try {
+      return await yaz();
+    } catch (e) {
+      if (!(e instanceof AcikPozisyonKaldi)) throw e;
+      if (deneme >= MAC_BITIS_DENEME) throw macMesgul(matchId);
+    }
+  }
+}
+
 export async function canliFiyat(kaynak: TerminalFiyatKaynagi, market: string, now: number): Promise<number | null> {
   const h = macFiyatHukmu(await kaynak.olc(market as MarketId, now), now, TAZE_MS);
   return h.durum === 'CANLI' ? h.price : null;

@@ -54,6 +54,38 @@ export async function macBaglami(uid: string, matchId: string, now: Date): Promi
   throw macYok();
 }
 
+/**
+ * Açılış transaction'ının maç kapısı (yarış onarımı, 2026-09-30).
+ *
+ * `macBaglami` transaction DIŞINDA okur; bitiş (vade, erken bitiş, equity
+ * < 1 $, pes etme, elenme) arada gelirse bitmiş maça pozisyon açılırdı.
+ * Burada maç satırı `FOR SHARE` ile kilitlenir ve durum kilidin altında
+ * YENİDEN okunur: bitiş yolları aynı satırı `FOR UPDATE` alır, iki yol
+ * sıraya girer. Bitmişse 409 `MATCH_OVER`. Kilit sırası maç satırı →
+ * `MemoryCore` (bitişin ödemesiyle aynı sıra; kilitlenme doğmaz).
+ */
+export async function macKilidi(tx: Prisma.TransactionClient, uid: string, mac: MacBaglami, now: Date): Promise<void> {
+  const t = now.getTime();
+  if (mac.context === 'DUEL') {
+    await tx.$queryRaw`SELECT 1 FROM "SkDuel" WHERE "id" = ${mac.matchId} FOR SHARE`;
+    const d = await tx.skDuel.findUnique({ where: { id: mac.matchId }, select: { status: true, endsAt: true } });
+    if (!d || d.status !== 'LIVE' || t >= d.endsAt.getTime()) throw macBitti();
+    return;
+  }
+  if (mac.context === 'ROYALE') {
+    await tx.$queryRaw`SELECT 1 FROM "SkRoyale" WHERE "id" = ${mac.matchId} FOR SHARE`;
+    const k = await tx.skRoyaleSeat.findUnique({
+      where: { royaleId_userId: { royaleId: mac.matchId, userId: uid } },
+      select: { outAt: true, royale: { select: { status: true } } },
+    });
+    if (!k || k.royale.status !== 'LIVE' || k.outAt != null) throw macBitti();
+    return;
+  }
+  await tx.$queryRaw`SELECT 1 FROM "SkFocusSession" WHERE "id" = ${mac.matchId} FOR SHARE`;
+  const s = await tx.skFocusSession.findUnique({ where: { id: mac.matchId }, select: { status: true, endsAt: true } });
+  if (!s || s.status !== 'OPEN' || t >= s.endsAt.getTime()) throw macBitti();
+}
+
 /** Oyuncunun bu maçtaki nakdi (transaction içinde; açılış bu kilit altında okur). */
 export async function macNakdi(tx: Prisma.TransactionClient, uid: string, matchId: string, bankrollP1x: number): Promise<number> {
   const satirlar: MacSatiri[] = await tx.activeMission.findMany({

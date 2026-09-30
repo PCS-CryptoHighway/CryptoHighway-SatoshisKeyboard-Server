@@ -51,7 +51,7 @@ import {
   type TerminalKapanisSebebi,
 } from './terminal.adapter';
 import { kaydiImzalaVarsa } from './terminal.imza';
-import { macBaglami, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
+import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
 import { EN_AZ_TEMINAT_P1X } from '../sk-arena/mac.rules'; // M4 · S5-c
 import { akisOlayi } from '../sk-akis/akis.service'; // M3-S4-D
 import { AKIS_ESIK_USD, AKIS_PENCERE_MS } from '../sk-akis/akis.rules'; // M3-S4-D
@@ -324,6 +324,9 @@ export async function pozisyonAc(
 
   try {
     await prisma.$transaction(async (tx) => {
+      // Maç kapısı kilidin ALTINDA yeniden okunur (yarış onarımı 2026-09-30): yukarıdaki
+      // `macBaglami` okuması ile bu transaction arasında maç bitebilir. Sıra: maç → MemoryCore.
+      if (mac) await macKilidi(tx, uid, mac, now);
       // Para yolunun kilidi: aynı oyuncunun açılışları burada sıraya girer.
       await tx.$queryRaw`SELECT 1 FROM "MemoryCore" WHERE "userId" = ${uid} FOR UPDATE`;
       if (mac) {

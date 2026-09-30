@@ -33,11 +33,13 @@ import { pozisyonDto } from '../sk-terminal/terminal.service';
 import { ARENA, duelGold, duelOutcome, duelPoints, royaleMarket, type ArenaOutcome } from './arena.rules';
 import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, pnlYuzdesi } from './mac.rules';
 import {
+  acikKaldiysaDur,
   acikPozisyonlariKapat,
   canliFiyat,
   dec,
   hesapVarMi,
   iadeEt,
+  kapatVeYaz,
   macSatirlari,
   odemeYap,
   oyuncuDurumu,
@@ -191,13 +193,15 @@ class SonucYazilmis extends Error {}
 export async function duelloBitir(id: string, price: number, now: Date, forfeit: 'A' | 'B' | null = null): Promise<SkDuel | null> {
   const on = await prisma.skDuel.findUnique({ where: { id } });
   if (!on || on.status !== 'LIVE') return null;
-  // Açık pozisyonlar tik fiyatından kapanır — kendi transaction'larında, koşullu (yarışı kaybetmek sağlıklıdır).
-  await acikPozisyonlariKapat(id, price, now);
   const bankrol = dec(on.bankrollP1x) ?? MAC_BANKROLU_P1X;
   try {
-    const sonuc = await prisma.$transaction(async (tx) => {
+    // Açık pozisyonlar tik fiyatından kapanır — kendi transaction'larında, koşullu (yarışı kaybetmek sağlıklıdır).
+    // Arada açılan emir sonuç kilidinde yakalanır → yeniden kapat ve dene (`kapatVeYaz`).
+    const sonuc = await kapatVeYaz(id, () => acikPozisyonlariKapat(id, price, now), () => prisma.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT 1 FROM "SkDuel" WHERE "id" = ${id} FOR UPDATE`;
       const d = await tx.skDuel.findUnique({ where: { id } });
       if (!d || d.status !== 'LIVE') throw new SonucYazilmis();
+      await acikKaldiysaDur(tx, id);
       const satirlar = await tx.activeMission.findMany({ where: { matchId: id }, select: { userId: true, status: true, baseEnergy: true, payoutP1x: true } });
       const nakitA = oyuncuNakdi(satirlar, d.aUserId, bankrol);
       const nakitB = oyuncuNakdi(satirlar, d.bUserId, bankrol);
@@ -233,7 +237,7 @@ export async function duelloBitir(id: string, price: number, now: Date, forfeit:
       await odemeYap(tx, d.aUserId, id, nakitA, goldA, `duel ${d.market} ${outcomeA === 1 ? 'win' : outcomeA === 0 ? 'loss' : 'draw'}`);
       await odemeYap(tx, d.bUserId, id, nakitB, goldB, `duel ${d.market} ${outcomeB === 1 ? 'win' : outcomeB === 0 ? 'loss' : 'draw'}`);
       return tx.skDuel.findUniqueOrThrow({ where: { id } });
-    });
+    }));
     await skDegisti('sk:arena', { matchId: id, kind: 'ended' }, { room: skOdasi(id), to: [sonuc.aUserId, sonuc.bUserId] }, now);
     logger.info('sk.arena.duel.ended', { duelId: id, outcome: sonuc.outcome, eloDeltaA: sonuc.eloDeltaA, eloDeltaB: sonuc.eloDeltaB });
     return sonuc;
