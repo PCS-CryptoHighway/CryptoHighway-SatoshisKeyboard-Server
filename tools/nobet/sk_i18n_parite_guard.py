@@ -15,11 +15,15 @@ dosyalarda yaşar.
   I1 DOSYA — EN ve TR aynı grup dosyalarını taşır; her dosya düz bir
      {anahtar: dize} nesnesidir (iç içe nesne yok: 14 anahtar başka bir
      anahtarın önekidir, `keySeparator: false`).
-  I2 PARİTE — her grupta EN anahtar kümesi = TR anahtar kümesi.
+  I2 PARİTE — her grupta EN anahtar kümesi = TR anahtar kümesi. Tek istisna
+     manifest › `i18n.bekleyen.tr`: iOS'ta TR karşılığı olmayan anahtar TR
+     dosyasına yazılmaz, uydurulmaz, listede bekler. Listede olup TR'de de
+     duran (bayat) ya da EN'de hiç olmayan girdi de I2 ihlalidir.
   I3 BOŞ YOK — boş ya da yalnız boşluktan oluşan değer yok.
   I4 BİÇİM — anahtar kendi `sk.<grup>.` ön ekini taşımaz (ön ek dosya adıdır;
      `sk.ai` gibi çekmece satır adları GERÇEK anahtardır, yasak değil); değerde
-     ham iOS belirteci (`%@`, `%1$@`, `%d`) kalmaz — yer tutucu `{{pN}}`.
+     ham iOS belirteci (`%@`, `%1$@`, `%d`) kalmaz — yer tutucu `{{pN}}`; iOS
+     yüzde kaçışı `%%` kalmaz (i18next'te kaçış yok, ekrana iki yüzde basar).
   I5 YER TUTUCU — her anahtarda EN ve TR aynı `{{pN}}` kümesini taşır; kaynak
      manifestin `yerTutucu` listesi yer tutuculu anahtarlarla birebir.
   I6 MANİFEST — `src/content/sk/index.json` › `i18n`: toplam anahtar ve grup
@@ -27,6 +31,8 @@ dosyalarda yaşar.
      dosyalarla ayrışırsa kırmızı).
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: EN klasörü ya da manifest yoksa nöbet 2 döner.
+⚠ iOS ile fark bu nöbetin değil: `tests/sk/i18n-tohum-ayna.test.ts` (A1–A5)
+  kataloğu iOS `sk.*`e karşı anahtar anahtar ölçer.
 
 Koşum:  python3 tools/nobet/sk_i18n_parite_guard.py [--kok <depo kökü>]
 Mutasyon sınavı: tools/nobet/sk_i18n_mutasyon.py
@@ -85,14 +91,26 @@ def main() -> int:
     for g in sorted(tr_g - en_g):
         ihlaller.append(f"I1 DOSYA: tr/{g}.json'un EN karşılığı yok")
 
+    try:
+        _m = json.loads(MANIFEST.read_text(encoding="utf-8")).get("i18n") or {}
+        bekleyen_tr = set(((_m.get("bekleyen") or {}).get("tr")) or [])
+    except (json.JSONDecodeError, AttributeError):
+        bekleyen_tr = set()
+    for b in sorted(bekleyen_tr):
+        g, _, k = b.partition(":")
+        if k not in katalog["en"].get(g, {}):
+            ihlaller.append(f"I2 PARİTE: bekleyen {b} EN'de yok")
+        elif k in katalog["tr"].get(g, {}):
+            ihlaller.append(f"I2 PARİTE: bekleyen {b} TR'de var (bayat bekleyen)")
+
     yer_tutuculu: set[str] = set()
     for g in sorted(en_g | tr_g):
         en = katalog["en"].get(g, {})
         tr = katalog["tr"].get(g, {})
         # ── I2 · parite ──────────────────────────────────────────────────
         if g in en_g and g in tr_g:
-            for k in [k for k in en if k not in tr]:
-                ihlaller.append(f"I2 PARİTE: {g}:{k} TR'de yok")
+            for k in [k for k in en if k not in tr and f"{g}:{k}" not in bekleyen_tr]:
+                ihlaller.append(f"I2 PARİTE: {g}:{k} TR'de yok (bekleyen listesinde de değil)")
             for k in [k for k in tr if k not in en]:
                 ihlaller.append(f"I2 PARİTE: {g}:{k} EN'de yok")
         for dil, d in (("en", en), ("tr", tr)):
@@ -105,8 +123,10 @@ def main() -> int:
                 # ── I4 · biçim ───────────────────────────────────────────
                 if k.startswith(f"sk.{g}."):
                     ihlaller.append(f"I4 BİÇİM: {dil}/{g}:{k} ön eki atılmamış")
-                if IOS_BELIRTEC.search(v):
+                if IOS_BELIRTEC.search(v.replace("%%", "")):
                     ihlaller.append(f"I4 BİÇİM: {dil}/{g}:{k} ham iOS belirteci “{v[:40]}”")
+                if "%%" in v:
+                    ihlaller.append(f"I4 BİÇİM: {dil}/{g}:{k} iOS yüzde kaçışı %% kalmış “{v[:40]}”")
         # ── I5 · yer tutucu eşitliği ─────────────────────────────────────
         for k in set(en) & set(tr):
             if not (isinstance(en[k], str) and isinstance(tr[k], str)):
@@ -145,7 +165,8 @@ def main() -> int:
         return 1
 
     toplam = sum(len(d) for d in katalog["en"].values())
-    print(f"✅ SK I18N PARİTE TUTUYOR — {toplam}/{toplam} anahtar EN+TR · {len(en_g)} grup · "
+    print(f"✅ SK I18N PARİTE TUTUYOR — {toplam - len(bekleyen_tr)}/{toplam} anahtar EN+TR · "
+          f"TR bekleyen {len(bekleyen_tr)} · {len(en_g)} grup · "
           f"boş 0 · yer tutuculu {len(yer_tutuculu)} (EN=TR).")
     return 0
 
