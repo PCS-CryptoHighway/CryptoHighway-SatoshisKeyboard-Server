@@ -5,7 +5,7 @@
  "sayfalar": {
   "arcade.page": {
    "baslik": "Arcade",
-   "nedir": "Canlı fiyatlarda yukarı-aşağı turları; Jupiter Prediction Arcade biçiminde bir Fun modülü.",
+   "nedir": "Canlı fiyatlarda yukarı-aşağı turları; tahmin arcade'i biçiminde bir Fun modülü.",
    "nasil": [
     "Tasarımda 22 havuz: BTC ve SOL'de 1 dakikalık turlar, on piyasanın hepsinde 5 ve 15 dakikalık turlar. Bugün 16'sı listede: SpaceX, KEYS ve H2O havuzları gerçek bir fiyat akışını bekler; dört hisse havuzu yalnız ABD borsası açıkken giriş alır.",
     "Fun, Ranked ve manipülasyon modundaki sanal dolar bakiyesinin aynısı.",
@@ -25,7 +25,7 @@
    "nasil": [
     "Kilide en az 12 saniye kala çağrılan tura girersin; girişten sonra iptal yok.",
     "Giriş kilitte kapanır. Kilit fiyatı o andaki fiyattır; tur, bir tur uzunluğu sonra kapanır.",
-    "Turlar saate hizalı ve bütün oyuncuların ortak: BTC ve SOL'de bir dakikalık turlar, listedeki her piyasada 5 ve 15 dakikalık turlar, Jupiter'daki gibi.",
+    "Turlar saate hizalı ve bütün oyuncuların ortak: BTC ve SOL'de bir dakikalık turlar, listedeki her piyasada 5 ve 15 dakikalık turlar.",
     "Giriş: 1 gold. Bahis: ortak bakiyenden $10, $50, $100 ya da $500 sanal dolar; biri yetmezse hiçbiri alınmaz.",
     "Geri sayım ve gerçek oyuncular girdikçe oynayan oranlar heyecanı verir."
    ],

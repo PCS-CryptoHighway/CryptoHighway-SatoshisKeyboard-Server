@@ -13,7 +13,7 @@
     "One identity, one account: if it is already attached elsewhere, the game says so and nothing changes."
    ],
    "prototip": "Apple and Google sign-in through Firebase; the link is written on the game server. The first time you connect, a one-time $10,000 in virtual dollars is added; Not now and guest play add nothing. No crypto wallet, no passkey.",
-   "urun": "Jupiter Wallet Kit connects Phantom, Jupiter Wallet, MetaMask, Jupiter Mobile by QR and Google, X or Apple login; the passkey smart wallet is offered beside it.",
+   "urun": "The wallet connector connects browser extension wallets, a mobile wallet by QR and Google, X or Apple login; the passkey smart wallet is offered beside it.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (wallet and login)"
   },
@@ -27,7 +27,7 @@
     "Either one attaches to the same game account; the game never sees your password."
    ],
    "prototip": "Sign-in runs through Firebase; no crypto wallet is created.",
-   "urun": "A passkey smart wallet, and Google, X or Apple login through Jupiter Wallet Kit on Reown’s infrastructure.",
+   "urun": "A passkey smart wallet, and Google, X or Apple login through the wallet connector on the wallet-connection provider’s infrastructure.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (wallet and login)",
    "dengeler": [
@@ -86,7 +86,7 @@
     "Your coin items and the latest activity on your account."
    ],
    "prototip": "Balances come from the game server; nothing here is on a blockchain and nothing here is a token.",
-   "urun": "A Solana address: token accounts for KEYS and H2O, NFTs and transactions you can open in any explorer or in Phantom.",
+   "urun": "A Solana address: token accounts for KEYS and H2O, NFTs and transactions you can open in any explorer or in your browser extension wallet.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (what lives on chain)"
   },
@@ -130,7 +130,7 @@
     "Nothing in your wallet here lives on a blockchain."
    ],
    "prototip": "Your account is a game account on the game server, signed in through Apple or Google.",
-   "urun": "Kora fee payer on Solana.",
+   "urun": "Network-fee payer on Solana.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (fees)"
   },

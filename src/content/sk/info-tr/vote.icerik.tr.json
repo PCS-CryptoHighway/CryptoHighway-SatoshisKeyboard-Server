@@ -34,7 +34,7 @@
    "baslik": "KEYS kilitlemek",
    "nedir": "Kilitli KEYS oylama boyunca nerede bekler.",
    "nasil": [
-    "Kilit Jupiter Lock'tadır: açık kaynak, OtterSec ve Sec3 tarafından iki kez denetlendi; kilidini orada görürsün.",
+    "Kilit zincir üstü bir token kilididir: açık kaynak, OtterSec ve Sec3 tarafından iki kez denetlendi; kilidini orada görürsün.",
     "Erken çıkış yok.",
     "Kilidin ağ ücreti key'den çıkar."
    ],

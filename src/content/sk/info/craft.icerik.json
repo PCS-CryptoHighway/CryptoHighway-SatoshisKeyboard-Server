@@ -34,14 +34,14 @@
   "craft.fee": {
    "baslik": "Network fee in H2O",
    "zincir": "both",
-   "nedir": "You never need SOL. The company pays the Solana fee through Kora and takes the same value from the transaction’s own currency.",
+   "nedir": "You never need SOL. The company pays the Solana fee through the network-fee payer and takes the same value from the transaction’s own currency.",
    "nasil": [
     "Ranked battery and gift H2O: the fee comes out in H2O.",
-    "Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.",
+    "Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. On-chain swaps: inside the swap.",
     "The amount is the live price plus a small margin. Each confirmation screen shows it on its own line."
    ],
    "prototip": "0.000015 SOL at the live SOL price ($150 if there is none), charged in H2O at an in-game $0.10 plus 5%, rounded up to 0.01 H2O.",
-   "urun": "Kora fee payer; KEYS and H2O prices from Jupiter. The fee and its deduction settle in the same on-chain transaction.",
+   "urun": "Network-fee payer; KEYS and H2O prices from Jupiter. The fee and its deduction settle in the same on-chain transaction.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (network fee)",
    "dengeler": [
@@ -107,7 +107,7 @@
    "prototip": "The rival ghost isn’t in the game yet; this page describes the design.",
    "urun": "Live leaderboard.",
    "urunKarari": true,
-   "kararRef": "Presentation prototype · Craft has no noise, only tension"
+   "kararRef": "First presentation · Craft has no noise, only tension"
   },
   "craft.privacy": {
    "baslik": "Ranked privacy",

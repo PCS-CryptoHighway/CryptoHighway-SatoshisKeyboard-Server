@@ -39,6 +39,14 @@
  * `kaynak: "el — …"` ile durur. Çıkarıcı onları üretmez ve silmez; yalnız
  * denetler (`elYazisiGruplari`) ve özete `elYazisi` olarak sayar.
  *
+ * ═══ MARKA SÖZLÜĞÜ (2026-09-30, KARAR 22 + 24) ════════════════════════════
+ * Katalog en son `marka.mjs › katalogMarkala`dan geçer: üçüncü taraf ürün adı
+ * rol adına, kararRef başlığı ürün adı ve "prototype" taşımayan başlığa döner.
+ * Sözlük tek dosyadır (`src/content/sk/marka/sozluk.json`); KARAR 22 (c)
+ * istisnaları (veri kaynağı · gerçek sayının kaynağı · lisans) orada TAM ifade
+ * olarak korunur. `urun` satırı da buradan geçer — yalnız ad değişir, karar
+ * aynı kalır; süpürme ve doğruluk düzeltmesi `urun`a hâlâ dokunmaz.
+ *
  * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
  */
 import { register } from 'node:module';
@@ -48,6 +56,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { duzeltmeleriUygula } from './dogruluk.mjs';
+import { katalogMarkala, markala } from './marka.mjs';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
 register('./ts-cozucu.mjs', import.meta.url);
@@ -209,6 +218,7 @@ function elYazisiGruplari(INFO, uretilenGruplar) {
         for (const x of Array.isArray(v) ? v : [v]) {
           if (typeof x !== 'string' || !x.trim()) hatalar.push(`${k}.${a}: boş dize`);
           else if (supur(x) !== x) hatalar.push(`${k}.${a}: canlı dil süpürmesinden geçmemiş`);
+          else if (markala(x, 'en', `${k}.${a}`) !== x) hatalar.push(`${k}.${a}: marka sözlüğünden geçmemiş`);
         }
       }
     }
@@ -307,6 +317,9 @@ async function main() {
     urunSatiri++;
   }
 
+  // Marka sözlüğü EN SON: süpürme, doğruluk düzeltmesi ve ek sayfalar bitmiş metne bakar.
+  const markalanan = katalogMarkala(katalog, 'en');
+
   const el = elYazisiGruplari(INFO, Object.keys(katalog));
   for (const h of el.hatalar) console.error(`  ✕ el yazısı: ${h}`);
 
@@ -320,6 +333,8 @@ async function main() {
     gruplanmamis: Object.keys(katalog.genel ?? {}).length,
     urunSatiri,
     duzeltilenAlan: uygulanan,
+    // Marka sözlüğünün değiştirdiği alan (KARAR 22 + 24; `marka/sozluk.json`).
+    markaAlan: markalanan,
     // Prototipte karşılığı olmayan, elle yazılmış gruplar (çıkarıcı üretmez, denetler).
     elYazisi: { grup: el.gruplar, sayfa: el.sayfa },
     dil: 'en',

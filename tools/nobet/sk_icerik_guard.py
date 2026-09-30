@@ -25,6 +25,9 @@ SK İÇERİK NÖBETİ — katalog taze, dil canlı, ürün satırı dokunulmamı
      `prototip` · `dengeler`) `simulated|demo|SIM|Play|Craft` YOK.
   İ3 ÜRÜN SATIRI DOKUNULMAMIŞ — her sayfanın `urun` alanı prototipteki
      `connects.product` ile BİREBİR aynı ve `urunKarari: true` taşıyor.
+     TEK İSTİSNA (2026-09-30, KARAR 22): ürün ADI marka sözlüğünden geçer
+     (`src/content/sk/marka/sozluk.json`); satırın anlattığı karar aynı kalır.
+     Süpürme ve doğruluk düzeltmesi `urun`a hâlâ dokunmaz. Nöbet: `sk_marka_guard`.
      EL YAZISI GRUP (2026-09-28, `kaynak: "el — …"`, ör. `ch.*`): prototipte
      karşılığı yok, ürün satırı da YOK — tersine, `urun`/`urunKarari` taşırsa
      kırmızı (el yazısı bir ürün kararını taklit edemez). Şeması ve çakışmazlığı

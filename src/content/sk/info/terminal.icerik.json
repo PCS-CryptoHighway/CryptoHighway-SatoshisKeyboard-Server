@@ -45,7 +45,7 @@
    "prototip": "Binance’s live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.",
    "urun": "Binance’s free websocket for everything Binance lists; Jupiter’s free plan for KEYS, H2O and long-tail tokens. If the Binance stream drops, prices fall back to Jupiter.",
    "urunKarari": true,
-   "kararRef": "Design doc · Free version (live price: Binance + Jupiter)",
+   "kararRef": "Design doc · Free version (live price: Binance + on-chain prices)",
    "dengeler": [
     "Binance prices can’t be verified on-chain, and Binance’s API is closed to US IP addresses.",
     "Jupiter prices update every few seconds, and the free plan may not keep up as traffic grows."
@@ -96,7 +96,7 @@
     "Pressing the key opens the position at once; with no battery loaded, the battery window opens instead."
    ],
    "prototip": "The game server opens it at the live Binance price, with slippage and fees, at 1.0x in Fun; Ranked isn’t open yet. If the price is more than 5 seconds old, opening is refused.",
-   "urun": "A virtual perpetual position on the game server, priced like Jupiter Perps.",
+   "urun": "A virtual perpetual position on the game server, priced like an on-chain perps exchange.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs: long and short, liquidation)"
   },
@@ -138,11 +138,11 @@
     "Open fee 0.1% of size; close fee 0.1% of the position’s value at close. On liquidation the close fee comes out of the lost collateral.",
     "Price impact: 1 basis point per $2.5M of size on BTC ($1.5M on ETH, $1M on SOL, $150K on JUP), charged on the whole size.",
     "Slippage against you at open and at close: 1 basis point on BTC and ETH, 2 on SOL, 6 on JUP (in-game).",
-    "Borrow, Jupiter Perps’ version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).",
+    "Borrow, the on-chain perps exchange’s version of funding, accrues continuously: 0.0012% of size an hour on BTC, 0.0014% on ETH, 0.0018% on SOL, 0.003% on JUP (in-game).",
     "What sinks new traders isn’t guessing direction; it’s the costs they never see."
    ],
-   "prototip": "The open and close fee is 0.1%, the game’s own fee. Price impact, slippage and borrow are in-game parameters shaped like Jupiter Perps.",
-   "urun": "Fee, price impact and borrow from Jupiter Perps’ on-chain custody accounts; slippage from Jupiter Swap’s real-time estimate. “This position would cost this much on Jupiter Perps.”",
+   "prototip": "The open and close fee is 0.1%, the game’s own fee. Price impact, slippage and borrow are in-game parameters shaped like an on-chain perps exchange.",
+   "urun": "Fee, price impact and borrow from the on-chain perps exchange’s custody accounts; slippage from the swap router’s real-time estimate. “This position would cost this much on an on-chain perps exchange.”",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs)"
   },
@@ -165,7 +165,7 @@
   "terminal.orders": {
    "baslik": "Stop-loss, take-profit, trailing stop",
    "zincir": "off-chain",
-   "nedir": "The same virtual order types as Jupiter.",
+   "nedir": "The same virtual order types as an on-chain perps exchange.",
    "nasil": [
     "Stop-loss closes when the price moves against you to your level.",
     "Take-profit closes when the price reaches your target.",
@@ -254,7 +254,7 @@
    "prototip": "Drawn on your device from your position’s live PnL; below −1% the keyboard lets off steam. It changes nothing on the game server.",
    "urun": "Client-side effect.",
    "urunKarari": true,
-   "kararRef": "Presentation prototype · fun on every screen"
+   "kararRef": "First presentation · fun on every screen"
   }
  }
 }

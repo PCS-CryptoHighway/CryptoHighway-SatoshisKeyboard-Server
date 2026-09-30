@@ -12,7 +12,7 @@
     "Every opening also has a small fee in the pack’s currency: 1 gold or 0.2 H2O."
    ],
    "prototip": "The same verifiable dice as the keyboard reforge, on the game server. A cosmetic pack takes a second roll to pick one cosmetic within its rarity. The odds you see are the ones the game server rolls against.",
-   "urun": "On-chain verifiable randomness, as in Jupiter Gacha. Results are checkable by anyone.",
+   "urun": "On-chain verifiable randomness. Results are checkable by anyone.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs"
   },
@@ -61,7 +61,7 @@
    "prototip": "The list is kept on the game server with your account.",
    "urun": "A new player’s first 30 minutes include a pack opening. The design doesn’t say that pack is free.",
    "urunKarari": true,
-   "kararRef": "Design doc · First release (first 30 minutes); prototype plan (free pack)"
+   "kararRef": "Design doc · First release (first 30 minutes); early plan (free pack)"
   }
  }
 }

@@ -13,7 +13,7 @@
     "Standard’s 10 levels are paid in gold and virtual $ only."
    ],
    "prototip": "Odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. The game server takes the cost, rolls the dice and writes the result in one step.",
-   "urun": "Game server for levels, odds, gold and virtual $. Each strike pays a network fee through Kora: in gold for gold-only steps, in key from the Paragon transformation on. Spent KEYS go to the company’s for-sale stock, not burned.",
+   "urun": "Game server for levels, odds, gold and virtual $. Each strike pays a network fee through the network-fee payer: in gold for gold-only steps, in key from the Paragon transformation on. Spent KEYS go to the company’s for-sale stock, not burned.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
   },
@@ -70,7 +70,7 @@
     "Gold and virtual dollars come from your shared balance; if either is short, nothing is taken."
    ],
    "prototip": "Costs are computed on the game server from its rules; nothing is charged beyond the price shown.",
-   "urun": "On-chain KEYS transfer; the network fee is taken in key through Kora.",
+   "urun": "On-chain KEYS transfer; the network fee is taken in key through the network-fee payer.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge; Open items (forge KEYS start and ratio)"
   },
@@ -128,7 +128,7 @@
     "A failed reforge never burns them."
    ],
    "prototip": "Keyboards, Masters and their history are rows on the game server, tied to your account.",
-   "urun": "Metaplex Core NFT on Solana; Kora pays the network fee.",
+   "urun": "Metaplex Core NFT on Solana; the network-fee payer pays the network fee.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (items start in-game)",
    "dengeler": [
@@ -146,7 +146,7 @@
    "prototip": "Counts your current run of successes.",
    "urun": "Client-side effect.",
    "urunKarari": true,
-   "kararRef": "Presentation prototype · fun on every screen"
+   "kararRef": "First presentation · fun on every screen"
   },
   "forge.trial": {
    "baslik": "Reforge trial and trial keyboard",
