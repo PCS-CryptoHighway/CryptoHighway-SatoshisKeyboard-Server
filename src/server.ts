@@ -3,6 +3,7 @@ import './core/config/env';
 // Node 20'de varsayılan davranış SONLANDIRMAKTIR ve bu depoda 61 ateşle-unut
 // çağrı var; bir telemetri hatası bütün canlı WS bağlantılarını koparırdı.
 import { emniyetAginiKur } from './core/process/safety-net';
+import { bonjourYayiniBaslat } from './core/process/bonjour-yayini';
 import app from './app';
 import logger from './core/config/logger';
 import { portOku } from './core/config/port';
@@ -94,6 +95,14 @@ async function bootstrap() {
 
   server.listen(PORT, HOST, () => {
     logger.info(`🚀 Server is running on http://${HOST}:${PORT}`);
+    // YEREL SUNUCU BONJOUR YAYINI (2026-09-28, sk-bonjour) — TestFlight bu
+    // Mac'i adıyla değil `_skgame._tcp` servis türüyle bulur. `SK_BONJOUR_ENABLED`
+    // kapalı doğar; NODE_ENV=production ve macOS dışı her ortamda no-op.
+    bonjourYayiniBaslat({
+      port: PORT,
+      host: HOST,
+      log: { info: (m) => logger.info(m), warn: (m) => logger.warn(m) },
+    });
     if (!redisReady) {
       logger.warn('🚨 Redis not connected! Real-time updates via WebSocket WILL NOT WORK!');
     }
