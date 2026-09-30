@@ -15,13 +15,24 @@
  *  B3 — costs: ücret KODDAN (`SK_UCRET_BPS`) → "0.1%" / "%0,1"; 0,06 yok.
  *  B4 — costs: etki, kayma ve borç sayıları KODDAN (`MARKETS`).
  *
+ * 2026-09-29 (`sk-tr-terminal`): kalan 10 "IN THIS GAME" satırı + aynı
+ * sayfalardaki koda uymayan cümleler 2.0 sunucusuna yazıldı (`dogruluk.mjs`).
+ *  B5 — kaldıraç/yön/pil: `FUN_KALDIRACI` ve `funBataryasi` KODDAN; Ranked kapalı.
+ *  B6 — piyasalar: `TERMINAL_PAZARLARI` KODDAN; yedek (IN-GAME) fiyat iddiası yok.
+ *  B7 — imza: `IMZA_SURUMU` Ed25519; HMAC / seans sırrı / tarayıcı yok (bütün grup).
+ *  B8 — tahta: `TAHTA_SATIR` ve kesim havuzu (`DEMO.rewards` play) KODDAN;
+ *       payda teminat, bakiye değil (S3-A kesimi aynı ölçüyle öder).
+ *  B9 — kurulmamış olan tasarım işaretli (SK·AI nabzı, NFT ödülü, deneme, kesim yayını).
+ *
  * Saf test: veritabanı ve Redis yok.
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { MARKET_BY_ID, SK_UCRET_BPS } from '../../src/features/sk-cekirdek/sk.config';
+import { DEMO, MARKET_BY_ID, SK_UCRET_BPS } from '../../src/features/sk-cekirdek/sk.config';
 import { TAZE_MS } from '../../src/features/sk-terminal/terminal.fiyat';
+import { IMZA_SURUMU } from '../../src/features/sk-terminal/terminal.imza';
+import { FUN_KALDIRACI, TERMINAL_PAZARLARI, funBataryasi } from '../../src/features/sk-terminal/terminal.rules';
 
 type Sayfa = { baslik: string; nedir: string; nasil: string[]; prototip?: string; dengeler?: string[] };
 
@@ -84,5 +95,78 @@ describe('terminal ⓘ koda uyar', () => {
     expect(BTC.slippageBps).toBe(ETH.slippageBps);
     expect(kayma).toContain(`${BTC.slippageBps} basis point on BTC and ETH, ${SOL.slippageBps} on SOL, ${JUP.slippageBps} on JUP`);
     expect(borc).toContain(`${BTC.borrowPctPerHour}% of size an hour on BTC, ${ETH.borrowPctPerHour}% on ETH, ${SOL.borrowPctPerHour}% on SOL, ${JUP.borrowPctPerHour}% on JUP`);
+  });
+
+  it('B5 kaldıraç, yön, pil: FUN_KALDIRACI ve funBataryasi koddan; Ranked kapalı', () => {
+    const x = `${FUN_KALDIRACI.toFixed(1)}x`;
+    expect(x).toBe('1.0x');
+    for (const k of ['terminal.leverage', 'terminal.side', 'terminal.battery']) {
+      expect(EN[k].prototip).toContain(x);
+      expect(TR[k].prototip).toContain(x);
+    }
+    const gold = funBataryasi(FUN_KALDIRACI).gold;
+    expect(EN['terminal.battery'].prototip).toContain(`a Fun battery is ${gold} gold`);
+    expect(TR['terminal.battery'].prototip).toContain(`Fun pili ${gold} gold`);
+    for (const k of ['terminal.side', 'terminal.battery']) {
+      expect(EN[k].prototip).toContain('Ranked isn’t open yet');
+      expect(TR[k].prototip).toContain('Ranked henüz açık değil');
+    }
+  });
+
+  it('B6 piyasalar: TERMINAL_PAZARLARI koddan; yedek fiyat iddiası yok', () => {
+    const [a, b, c, d] = TERMINAL_PAZARLARI;
+    expect(TERMINAL_PAZARLARI).toHaveLength(4);
+    expect(EN['terminal.markets'].prototip).toContain(`${a}, ${b}, ${c} and ${d}`);
+    expect(TR['terminal.markets'].prototip).toContain(`${a}, ${b}, ${c} ve ${d}`);
+    expect(EN['terminal.markets'].prototip).not.toMatch(/IN-GAME|in-game price is used/);
+    expect(TR['terminal.markets'].prototip).not.toMatch(/OYUN İÇİ|oyun içi fiyat kullanıl/);
+    expect(EN['terminal.chart'].nasil[0]).not.toMatch(/kline/i);
+    expect(TR['terminal.chart'].nasil[0]).not.toMatch(/kline/i);
+  });
+
+  it('B7 imza: Ed25519 (IMZA_SURUMU); HMAC, seans sırrı, tarayıcı yok', () => {
+    expect(IMZA_SURUMU).toMatch(/ed25519/);
+    expect(EN['terminal.history'].prototip).toContain('Ed25519');
+    expect(TR['terminal.history'].prototip).toContain('Ed25519');
+    const en = Object.values(EN).map((s) => [cizilen(s), ...(s.dengeler ?? [])].join('\n')).join('\n');
+    const tr = Object.values(TR).map((s) => [cizilen(s), ...(s.dengeler ?? [])].join('\n')).join('\n');
+    expect(en).not.toMatch(/HMAC|session secret|session key|this browser|Web Worker|CSS/);
+    expect(tr).not.toMatch(/HMAC|seans sırr|seans anahtar|tarayıcı|Web Worker|CSS/);
+  });
+
+  it('B8 tahta: TAHTA_SATIR koddan; payda teminat', () => {
+    // Servis prisma/redis çeker; saf kalmak için sabit kaynak metinden okunur.
+    const servis = readFileSync(join(__dirname, '../../src/features/sk-terminal/terminal.service.ts'), 'utf8');
+    const m = servis.match(/export const TAHTA_SATIR = (\d+)/);
+    expect(m).not.toBeNull();
+    const TAHTA_SATIR = Number(m![1]);
+    expect(EN['terminal.leaderboard'].prototip).toContain(`top ${TAHTA_SATIR} show`);
+    expect(TR['terminal.leaderboard'].prototip).toContain(`ilk ${TAHTA_SATIR} kullanıcı`);
+    expect(EN['terminal.leaderboard'].nedir).toContain('÷ the margin');
+    expect(TR['terminal.leaderboard'].nedir).toContain('÷ o işlemlere koyduğun teminat');
+    expect(EN['terminal.leaderboard'].nedir).not.toMatch(/balance/);
+    expect(TR['terminal.leaderboard'].nedir).not.toMatch(/bakiye/);
+    // S3-A kesimi play kulvarını öder (kesim.kaynak PLAY_KAYNAGI = tahtayla aynı ölçü).
+    const { playH2OPool: h2o, playGoldPool: gold } = DEMO.rewards;
+    const binlik = (n: number, ayrac: string) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ayrac);
+    expect(EN['terminal.leaderboard'].prototip).toContain(`${binlik(h2o, ',')} H2O and ${binlik(gold, ',')} gold`);
+    expect(TR['terminal.leaderboard'].prototip).toContain(`${binlik(h2o, '.')} H2O ve ${binlik(gold, '.')} gold`);
+    expect(EN['terminal.leaderboard'].prototip).toContain('top 100');
+    expect(TR['terminal.leaderboard'].prototip).toContain('ilk 100');
+  });
+
+  it('B9 kurulmamış olan tasarım işaretli (EN + TR aynı yerde)', () => {
+    const yerler: Array<[string, number]> = [
+      ['terminal.close', 3],
+      ['terminal.history', 1],
+      ['terminal.leaderboard', 1],
+    ];
+    for (const [k, i] of yerler) {
+      expect(EN[k].nasil[i].startsWith('Design, not in the game yet:')).toBe(true);
+      expect(TR[k].nasil[i].startsWith('Tasarım, henüz oyunda değil:')).toBe(true);
+    }
+    // Ödül H2O + gold kesimde ödenir; NFT'ler tasarım.
+    expect(EN['terminal.leaderboard'].nasil[0]).toContain('Design, not in the game yet: cosmetic and prestige NFTs');
+    expect(TR['terminal.leaderboard'].nasil[0]).toContain('Tasarım, henüz oyunda değil: kozmetik ve prestij NFT');
   });
 });

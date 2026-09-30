@@ -14,12 +14,13 @@
  *  D1 — her TR dosyasının durumu `onayli` ya da `pending` (üçüncü hâl yok).
  *  D2 — `onayli` dosya kendi EN grubunun BÜTÜN sayfalarını taşır.
  *  D3 — `index.json` › `tr` dosyalardan türeyenle birebir.
- *  D4 — bekleyen yalnız `terminal` + `btcfall`: terminal metnini `sk-terminal`
- *       dalı değiştiriyor (S1-c); `btcfall` (M4 · S5-d, 2026-09-29) prototipte
- *       olmayan, sunucunun kendi yazdığı 5 sayfadır — TR'yi yazan onaylamaz
- *       (kendi işini puanlayan olmasın), TR denetiminde onaylanınca buradan
- *       çıkar. Başka bir grup sessizce `pending`e dönerse ya da bu ikisi
- *       sessizce onaylanırsa kırmızı.
+ *  D4 — bekleyen yalnız `btcfall`. `terminal` 2026-09-29 (`sk-tr-terminal`) ayrı
+ *       denetim turuyla onaylandı (`tools/sk-icerik/tr-denetim.mjs` + EN–TR okuma,
+ *       ölçütler DURUM'da). `btcfall` (M4 · S5-d, 2026-09-29) prototipte olmayan,
+ *       sunucunun kendi yazdığı 5 sayfadır — TR'yi yazan onaylamaz (kendi işini
+ *       puanlayan olmasın), TR denetiminde onaylanınca buradan çıkar. Başka bir
+ *       grup sessizce `pending`e dönerse ya da `btcfall` sessizce onaylanırsa
+ *       kırmızı; yeni grup `pending` doğarsa bu liste bilerek genişletilir.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -68,7 +69,7 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız terminal (sk-terminal dalı metni değiştiriyor) + btcfall (S5-d, TR denetimi bekliyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall', 'terminal']);
+  it('D4 — bekleyen yalnız btcfall (terminal 2026-09-29 denetlenip onaylandı; btcfall TR denetimi bekliyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall']);
   });
 });

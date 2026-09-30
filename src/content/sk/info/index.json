@@ -7,7 +7,7 @@
  "supurulenSayfa": 163,
  "gruplanmamis": 0,
  "urunSatiri": 192,
- "duzeltilenAlan": 356,
+ "duzeltilenAlan": 376,
  "elYazisi": {
   "grup": [
    "ch"
@@ -46,6 +46,7 @@
    "social",
    "streak",
    "strike",
+   "terminal",
    "token",
    "transparency",
    "trial",
@@ -54,8 +55,7 @@
    "week"
   ],
   "bekleyen": [
-   "btcfall",
-   "terminal"
+   "btcfall"
   ]
  }
 }
