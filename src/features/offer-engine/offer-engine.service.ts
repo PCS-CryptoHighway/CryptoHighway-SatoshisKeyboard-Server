@@ -285,13 +285,11 @@ export async function recordOfferEvent(
 ): Promise<void> {
   if (!EVENT_TYPES.has(type)) return; // bilinmeyen tip sessizce yok sayılır
 
-  // Upsert: aynı (kişi, teklif, tip) için İKİNCİ satır YARATILMAZ.
-  // `update: {}` bilinçli — `createdAt` İLK görüşü tutar ve tazelenmez.
-  await prisma.offerEvent.upsert({
-    where: { userId_templateCode_type: { userId, templateCode, type } },
-    update: {},
-    create: { userId, templateCode, type },
-  });
+  // Aynı (kişi, teklif, tip) için İKİNCİ satır YARATILMAZ; var olan satıra
+  // dokunulmaz — `createdAt` İLK görüşü tutar ve tazelenmez. ON CONFLICT DO
+  // NOTHING: boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda
+  // P2002 atardı.
+  await prisma.offerEvent.createMany({ data: { userId, templateCode, type }, skipDuplicates: true });
 
   if (type === 'purchase') {
     const template = await prisma.offerTemplate.findUnique({

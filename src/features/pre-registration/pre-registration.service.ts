@@ -240,11 +240,8 @@ export const preRegistrationVerify = async (email: string, token: string, lang: 
       // Kanal doğrulanmış kayda TAŞINIR — rapor bu tabloyu okur. Taşınmazsa
       // "hangi kanal DOĞRULATTI" sorusu cevapsız kalırdı; oysa ölçülmesi
       // gereken oran tam olarak odur (istek ≠ doğrulama).
-      await tx.preRegistration.upsert({
-        where: { email: req.email },
-        create: { email: req.email, source: req.source ?? 'unknown' },
-        update: {},
-      });
+      // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+      await tx.preRegistration.createMany({ data: { email: req.email, source: req.source ?? 'unknown' }, skipDuplicates: true });
     });
     await sendPreRegistrationSuccessEmail(req.email, lang);
     logger.info('preRegistrationVerify.success', { email: req.email });

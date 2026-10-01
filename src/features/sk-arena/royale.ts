@@ -3,7 +3,8 @@
  * (M4 · S5-c, 2026-09-29; not §2.3 · §4.2 · §4.5 · §9 D5 D6 D7)
  *
  *  · SLOT: `royaleSchedule(now)` → sonraki 10 dk sınırı; satır `slotAt`
- *    tekil, koltuk alınırken doğar (`SkRoyale` LOBBY). Piyasa `royaleMarket`.
+ *    tekil, koltuk alınırken doğar (`SkRoyale` LOBBY; yarışsız, `lobiSatiri`).
+ *    Piyasa `royaleMarket`.
  *  · KOLTUK (`koltukAl`): bankrol + batarya TEK transaction; başlamadan
  *    kalkılırsa (`koltuktanKalk`) iade (m9-store.02) ve koltuk satırı
  *    SİLİNİR. Aynı slota yeniden oturmak yeni satır + yeni stake'tir;
@@ -59,14 +60,20 @@ export function royaleTakvimi(now: Date) {
   return { slotAt: new Date(s.startsAt), lobbyOpenAt: new Date(s.lobbyOpensAt), market: s.market };
 }
 
-/** Sonraki slotun satırı (yoksa doğar). */
+/**
+ * Sonraki slotun satırı (yoksa doğar). `upsert({ update: {} })` DEĞİL: Prisma onu
+ * SELECT + INSERT koşar; iki oyuncu slota ilk kez aynı anda oturunca ikincisi
+ * P2002 (`slotAt`) ile 500 alıyordu (I5-d, 2026-10-01). `INSERT … ON CONFLICT DO
+ * NOTHING` öbür transaction'ın satırını bekler, hata atmaz; satır sonra okunur ve
+ * çağıran onu `FOR UPDATE` kilitleyip durumu kilidin altında yeniden okur.
+ */
 async function lobiSatiri(tx: Prisma.TransactionClient, now: Date): Promise<SkRoyale> {
   const t = royaleTakvimi(now);
-  return tx.skRoyale.upsert({
-    where: { slotAt: t.slotAt },
-    create: { slotAt: t.slotAt, lobbyOpenAt: t.lobbyOpenAt, market: t.market, bankrollP1x: String(MAC_BANKROLU_P1X), status: 'LOBBY' },
-    update: {},
+  await tx.skRoyale.createMany({
+    data: { slotAt: t.slotAt, lobbyOpenAt: t.lobbyOpenAt, market: t.market, bankrollP1x: String(MAC_BANKROLU_P1X), status: 'LOBBY' },
+    skipDuplicates: true,
   });
+  return tx.skRoyale.findUniqueOrThrow({ where: { slotAt: t.slotAt } });
 }
 
 const aktifKoltuk = (k: Koltuk) => !k.refunded;

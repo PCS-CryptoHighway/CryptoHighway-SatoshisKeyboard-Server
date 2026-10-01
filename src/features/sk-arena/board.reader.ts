@@ -18,6 +18,7 @@
  * Sıra: puan azalan, eşitlikte o puana ilk ulaşan önde, sonra `userId`.
  */
 import prisma from '../../core/config/db';
+import { disla } from '../sk-sunum/sunum.kumHavuzu';
 import type { Tier } from '../sk-klavye/keyboard.rules';
 
 /** Kurul penceresi: [dayStart, now). */
@@ -46,7 +47,7 @@ function birlestir(parcalar: Ham[], toplamMi: boolean): Ham[] {
 }
 
 async function kurul<R>(ham: Ham[], args: BoardArgs, satir: (o: Ortak, h: Ham) => R): Promise<Board<R>> {
-  const sirali = ham.sort((a, b) => b.deger - a.deger || a.ilkAn - b.ilkAn || a.userId.localeCompare(b.userId));
+  const sirali = (await disla(ham)).sort((a, b) => b.deger - a.deger || a.ilkAn - b.ilkAn || a.userId.localeCompare(b.userId)); // M5 · S6-c: kum havuzu yok
   const top = args.top ?? 20;
   const gosterilen = sirali.slice(0, top);
   const benIndeks = args.viewerId ? sirali.findIndex((h) => h.userId === args.viewerId) : -1;

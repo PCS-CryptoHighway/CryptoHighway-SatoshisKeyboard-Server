@@ -5,7 +5,7 @@
  "sayfalar": {
   "launch.page": {
    "baslik": "Sanal token lansmanı",
-   "nedir": "Manipülasyon modunun içinde, Jupiter Studio'nun bonding-curve kurallarıyla sanal token çıkar.",
+   "nedir": "Manipülasyon modunun içinde, bağlanma eğrisiyle çıkış kurallarıyla sanal token çıkar.",
    "nasil": [
     "Bir ad (en çok 24 karakter) ve bir ticker (2–8 harf ve rakam) seç, istersen dev alımı ($0, $250, $1.000 ya da $5.000), anti-sniper koruması ve vesting (%0–80).",
     "Alımlar fiyatı eğride yukarı iter; belli bir büyüklükte token havuza mezun olur.",

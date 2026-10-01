@@ -123,7 +123,20 @@ async function defter(matchId: string, uid: string, bankrolP1x = 100_000) {
   return { rows, nakit, acik: rows.filter((r) => r.status === 'OPEN').length, kapali: rows.filter((r) => r.status === 'CLOSED').length };
 }
 
+/** ROYALE SLOTLARI DUVAR SAATİNDEN BAĞIMSIZ (onarım 2026-10-01, S6-c ölçümü).
+ *  Eskiden her test slotunu KENDİ anındaki `Date.now() + k·10 dk` ile seçiyordu: dosya
+ *  ortasında bir 10 dk sınırı geçilince Y7c'nin (k=5) slotu Y10'unkiyle (k=4) aynı çıktı
+ *  → Y10 koltuğu iptal olmuş satıra düştü, 409 ROYALE_STARTED. Şimdi taban `beforeAll`da
+ *  BİR KEZ sabitlenir; her royale testinin anı tabandan kendi numarasıyla türer
+ *  (numaralar tekil → slotlar tekil). Taban bir slotun lobisinde, başlangıçtan 2 dk önce:
+ *  koltukların +i ms'si sınırı aşıp komşu slota düşemez. */
+const ROYALE_SLOTU = { Y7a: 0, Y7b: 1, Y8a: 2, Y8b: 3, Y10: 4, Y7c: 5 } as const;
+let royaleTabani = 0;
+const royaleAni = (slot: keyof typeof ROYALE_SLOTU) => new Date(royaleTabani + ROYALE_SLOTU[slot] * ARENA.royaleEveryMs);
+
 beforeAll(async () => {
+  if (new Set(Object.values(ROYALE_SLOTU)).size !== Object.keys(ROYALE_SLOTU).length) throw new Error('ROYALE_SLOTU numaraları tekil değil');
+  royaleTabani = Math.ceil(Date.now() / ARENA.royaleEveryMs) * ARENA.royaleEveryMs + ARENA.royaleEveryMs - 2 * 60_000;
   if (!redisClient.isOpen) await redisClient.connect();
   await resetDatabase();
   const game = await prisma.game.create({ data: { name: 'gskyaris', slug: 'gskyaris', description: 'yaris test', status: 'ACTIVE', icon: '', gameCode: 'GSKYARIS' } });
@@ -280,8 +293,8 @@ describe('Y · arena düellosu', () => {
 
 describe('Y · royale elenmesi', () => {
   /** Koltuklar sırayla oturur, royale LIVE; elenme anı döner. Eşitlikte en son oturan çıkar. */
-  async function canliRoyale(oyuncular: string[], slotKaymasi: number): Promise<{ r: SkRoyale; elenme: Date }> {
-    const now = new Date(Date.now() + slotKaymasi * ARENA.royaleEveryMs); // her test kendi slotunda
+  async function canliRoyale(oyuncular: string[], slot: keyof typeof ROYALE_SLOTU): Promise<{ r: SkRoyale; elenme: Date }> {
+    const now = royaleAni(slot); // her test kendi slotunda (sabit tabandan)
     const t = royaleTakvimi(now);
     for (const [i, u] of oyuncular.entries()) await koltukAl(u, sabitKaynak(), new Date(now.getTime() + i));
     let r = await prisma.skRoyale.findUniqueOrThrow({ where: { slotAt: t.slotAt } });
@@ -304,7 +317,7 @@ describe('Y · royale elenmesi', () => {
   }
 
   it('Y7a · 3 koltuk: emir kapıyı geçti, koltuk elendi (royale SÜRÜYOR), emir yazmak istedi → 409 MATCH_OVER; satır yok', async () => {
-    const { r, elenme } = await canliRoyale([R1, R2, R3], 0);
+    const { r, elenme } = await canliRoyale([R1, R2, R3], 'Y7a');
     const k = kapi();
     const emir = pozisyonAc(R3, govdeR(r), kapiliKaynak(k), elenme).then(() => 'ACILDI', (e) => e);
     await k.vardi;
@@ -318,7 +331,7 @@ describe('Y · royale elenmesi', () => {
   });
 
   it('Y7b · 2 koltuk: emir kapıyı geçti, elenme royale\'i bitirdi, emir yazmak istedi → 409 MATCH_OVER; satır yok', async () => {
-    const { r, elenme } = await canliRoyale([R4, R5], 1);
+    const { r, elenme } = await canliRoyale([R4, R5], 'Y7b');
     const k = kapi();
     const emir = pozisyonAc(R4, govdeR(r), kapiliKaynak(k), elenme).then(() => 'ACILDI', (e) => e); // kazanan
     await k.vardi;
@@ -330,7 +343,7 @@ describe('Y · royale elenmesi', () => {
   });
 
   it('Y7c · emir kapıyı geçti, royale iptal oldu (kopuş → CANCELLED, koltuk elenmedi), emir yazmak istedi → 409 MATCH_OVER; satır yok', async () => {
-    const { r, elenme } = await canliRoyale([C1, C2], 5);
+    const { r, elenme } = await canliRoyale([C1, C2], 'Y7c');
     const k = kapi();
     const emir = pozisyonAc(C1, govdeR(r), kapiliKaynak(k), elenme).then(() => 'ACILDI', (e) => e);
     await k.vardi;
@@ -343,7 +356,7 @@ describe('Y · royale elenmesi', () => {
   });
 
   it('Y8a · elenme açığı kapattı, elenen emir açtı, elenme yazıldı → yeni açık kapanır; koltuk nakdi ve ödeme defterle birebir', async () => {
-    const { r, elenme } = await canliRoyale([S1, S2], 2);
+    const { r, elenme } = await canliRoyale([S1, S2], 'Y8a');
     await pozisyonAc(S2, govdeR(r, { margin: 200 }), sabitKaynak(), elenme); // ücret → en düşük equity
     const k = kapi();
     const spy = kapiliKapanis(k, S2);
@@ -363,7 +376,7 @@ describe('Y · royale elenmesi', () => {
   });
 
   it('Y8b · bitiş kazananın açığını kapattı, kazanan emir açtı, sonuç yazıldı → yeni açık kapanır; 1.nin nakdi ve ödemesi birebir', async () => {
-    const { r, elenme } = await canliRoyale([T1, T2], 3);
+    const { r, elenme } = await canliRoyale([T1, T2], 'Y8b');
     const k = kapi();
     kapiliKapanis(k, T1); // T2 (sonra oturan) eşitlikte elenir; T1 kazanır
     const tik = royaleTik(r, sabitKaynak(), elenme, 0);
@@ -426,7 +439,7 @@ describe('Y10 · kilit: sonuç transaction\'ı maç satırını tutarken emir be
   });
 
   it('royale elenmesi', async () => {
-    const now = new Date(Date.now() + 4 * ARENA.royaleEveryMs);
+    const now = royaleAni('Y10');
     const t = royaleTakvimi(now);
     await koltukAl(K4, sabitKaynak(), now);
     await koltukAl(K5, sabitKaynak(), new Date(now.getTime() + 1));

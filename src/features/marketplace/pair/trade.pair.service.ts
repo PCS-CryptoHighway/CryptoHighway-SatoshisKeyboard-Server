@@ -358,16 +358,9 @@ export async function backfillTradePairsForOwnedItems(): Promise<void> {
     for (const ui of distinctItems) {
       if (paraBirimiMi(ui.item.itemCode)) continue; // para birimi çift açmaz (GOLD · H2O)
 
-      await prisma.techNetwork.upsert({
-        where: {
-          baseItemId_quoteAsset_quoteItemId: {
-            baseItemId: ui.itemId,
-            quoteAsset: 'ITEM',
-            quoteItemId: goldItem.id,
-          },
-        },
-        update: {},
-        create: {
+      // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+      await prisma.techNetwork.createMany({
+        data: {
           baseItemId: ui.itemId,
           quoteAsset: 'ITEM',
           quoteItemId: goldItem.id,
@@ -375,6 +368,7 @@ export async function backfillTradePairsForOwnedItems(): Promise<void> {
           minQuantity: 1,
           pricePrecision: 2,
         },
+        skipDuplicates: true,
       });
       upsertedCount++;
     }

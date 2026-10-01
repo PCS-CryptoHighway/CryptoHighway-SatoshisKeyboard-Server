@@ -75,6 +75,7 @@ import {
   paketListesiHandler,
 } from '../sk-paket/paket.controller';
 import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
+import sunumRouter from '../sk-sunum/sunum.route'; // M5 · S6-c (rol + SK_PRESENTER_ENABLED kapısı router'ın içinde)
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -110,6 +111,7 @@ router.use('/arena', skModulKapisi(SK_ARENA_BAYRAGI), arenaRouter); // M4 · S5-
 // M3-A (S3-A): kesim + kulvarlar + board'lar — `/sk/boards*` · `/sk/cutoff*`; kapalı doğar.
 router.use(['/boards', '/cutoff'], skModulKapisi(SK_KESIM_BAYRAGI));
 router.use('/', kesimRouter);
+router.use('/sunum', sunumRouter); // M5 · S6-c presenter
 
 /**
  * @openapi

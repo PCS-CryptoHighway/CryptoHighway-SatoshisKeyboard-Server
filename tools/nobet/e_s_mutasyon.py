@@ -92,7 +92,7 @@ MUTASYONLAR = [
      "SET lock_timeout = '5s';", "SET lock_timeout = '5s';\nALTER TABLE \"UserItem\" ALTER COLUMN \"quantity\" TYPE BIGINT;",
      ["tests/sk/sk-terminal-adapter.test.ts"], r"T1c"),
     ("S1 yayın kapısı her piyasayı canlı sayar", F("src/features/market/arcade-yayini.ts"),
-     "  !m.symbol.startsWith('SIM:') && CANLI_SEMBOLLER.has(m.symbol);", "  m.symbol.length > 0;",
+     "boolean => arcadeCoverageMarket(m);", "boolean => m.symbol.length > 0;",
      ["tests/sk/sim-yayin-disi.test.ts"], r"S1|S2"),
     # KARAR 27 (a) Kasa takası (sk-coins-kasa): her biri `tests/marketplace/coin-kasa.test.ts`i kırmalı.
     ("V1 Kasa ücreti sıfırlanır", F("src/features/marketplace/coin-kasa.ts"),
@@ -156,7 +156,10 @@ def kabuk_onu() -> str:
     if os.environ.get("SK_TEST_DB"):
         parca.append('export DATABASE_URL=$(printf %s "$DATABASE_URL" | sed -E "s#/[^/?]+(\\?|$)#/$SK_TEST_DB\\1#");')
     if os.environ.get("REDIS_DB"):
-        parca.append('export REDIS_URL=$(printf %s "$REDIS_URL" | sed -E "s#(redis://[^/]+)(/[0-9]+)?$#\\1/$REDIS_DB#");')
+        # `\\$#`: çıplak `$#` kabukta "argüman sayısı"na genişler; ifade bozulur, REDIS_URL BOŞ kalır ve
+        # istemci varsayılan 6379'a gider (2026-10-01 `arcade_kapsam_mutasyon` ilk koşusunda ölçüldü).
+        parca.append('export REDIS_URL=$(printf %s "$REDIS_URL" | sed -E "s#(redis://[^/]+)(/[0-9]+)?\\$#\\1/$REDIS_DB#");')
+        parca.append('case "$REDIS_URL" in redis://*/"$REDIS_DB") ;; *) echo "REDIS_URL kurulamadı" >&2; exit 3 ;; esac;')
     parca.append("export SECRETS_DIR=${SECRETS_DIR:-../Server/secrets};")
     return " ".join(parca)
 

@@ -48,7 +48,7 @@ jest.mock('../../src/core/config/db', () => {
   const client: any = {
     userSubscription,
     purchase: { findFirst: jest.fn() },
-    userRole: { deleteMany: jest.fn(), create: jest.fn(), findFirst: jest.fn(), upsert: jest.fn() },
+    userRole: { deleteMany: jest.fn(), create: jest.fn(), findFirst: jest.fn(), upsert: jest.fn(), createMany: jest.fn() },
     subscriptionGrantLog: { findFirst: jest.fn(), create: jest.fn() },
   };
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -75,7 +75,7 @@ const db = prisma as unknown as {
     createMany: jest.Mock;
   };
   purchase: { findFirst: jest.Mock };
-  userRole: { upsert: jest.Mock };
+  userRole: { upsert: jest.Mock; createMany: jest.Mock };
 };
 
 const ROL_ID = 'role-premium';
@@ -143,10 +143,14 @@ describe('O-3 · webhook abonelik yaratma yarışı', () => {
     // 🔴 ASIL İDDİA: yaratma dalı artık ORTAK güncelleme + rol yoluna düşüyor.
     // Eskiden burada `return newSubscription` vardı ⇒ rol HİÇ atanmıyordu ve
     // oyuncu ödediği hâlde bir sonraki webhook'a kadar rolsüz kalıyordu.
+    // Rol yazımı da aynı sözlükte (2026-10-01, sk-upsert-yarisi): boş update'li
+    // `upsert` SELECT + INSERT koşar ve eşzamanlı ilk atamada P2002 atardı.
     expect(db.userSubscription.update).toHaveBeenCalledTimes(1);
-    expect(db.userRole.upsert).toHaveBeenCalledTimes(1);
-    expect(db.userRole.upsert.mock.calls[0][0]).toMatchObject({
-      where: { userId_roleId: { userId: 'u-o3', roleId: ROL_ID } },
+    expect(db.userRole.upsert).not.toHaveBeenCalled();
+    expect(db.userRole.createMany).toHaveBeenCalledTimes(1);
+    expect(db.userRole.createMany.mock.calls[0][0]).toEqual({
+      data: { userId: 'u-o3', roleId: ROL_ID },
+      skipDuplicates: true,
     });
   });
 
@@ -162,7 +166,7 @@ describe('O-3 · webhook abonelik yaratma yarışı', () => {
 
     // Ve kaybeden istek de durumu/rolü uyguluyor — sessizce çıkmıyor.
     expect(db.userSubscription.update).toHaveBeenCalledTimes(1);
-    expect(db.userRole.upsert).toHaveBeenCalledTimes(1);
+    expect(db.userRole.createMany).toHaveBeenCalledTimes(1);
   });
 });
 

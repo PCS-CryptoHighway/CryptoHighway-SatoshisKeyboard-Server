@@ -5,7 +5,7 @@
  "sayfalar": {
   "perps.flow": {
    "baslik": "Perps akışı",
-   "nedir": "Bu oyunun oyuncularının açtığı büyük pozisyonlar ve likidasyonlar, grafiğin yanında. Tasarım, henüz oyunda değil: aynı akışın Jupiter Perps’ten okunması.",
+   "nedir": "Bu oyunun oyuncularının açtığı büyük pozisyonlar ve likidasyonlar, grafiğin yanında. Tasarım, henüz oyunda değil: aynı akışın zincir üstü kaldıraçlı borsadan okunması.",
    "nasil": [
     "BTC, ETH, SOL ve JUP’ta $1.000 ve üzeri pozisyonlar: yeni bir oyuncunun bugün açabileceği en büyük pozisyonun onda biri (1x’te $10.000’lık başlangıç paketi). Her satır pazar, yön, kaldıraç ve bir büyüklük aralığı gösterir; asla bir ad ya da hesap göstermez.",
     "Fiyat likidasyon fiyatını geçince pozisyon likide edilir: long için giriş × (1 − (1 ÷ kaldıraç − %0,2)), short için giriş × (1 + (1 ÷ kaldıraç − %0,2)).",
