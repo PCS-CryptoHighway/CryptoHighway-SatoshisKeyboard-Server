@@ -1,23 +1,30 @@
 """SK CÜZDAN · KEYS + HER BAĞLANANA PAKET · MUTASYON SINAVI (S2-e', 2026-10-01)
+   + KARAR 36 "bağlı" tek tanım = Apple/Google kanıtı (2026-10-02)
 
 `tests/sk/sk-cuzdan-paket.test.ts` kararları geri alınırsa bunu SÖYLEMELİ.
 Her mutasyon bir kararı bozar ve KENDİ testini kırmalıdır (kırılan testin
 adı denetlenir; "bir şey kırıldı" yetmez).
 
-  K1  paket anahtarı her çağrıda değişir        → hesap başına tek anahtar  → P3
-  K2  kit anahtarı her çağrıda değişir          → hesap başına tek anahtar  → P3
-  K3  CH /users/me/link yolu kancasız           → misafirden bağlanan alır  → P3
-  K4  POST /users yolu kancasız                 → Apple'la doğan alır       → P4
+  K1  paket anahtarı her çağrıda değişir (İKİNCİ PAKET) → hesap başına tek anahtar → P3
+  K2  kit anahtarı her çağrıda değişir (ikinci kit)     → hesap başına tek anahtar → P3
+  K3  CH /users/me/link yolu kancasız           → Apple'la bağlanan bağlı olur → P4
+  K4  POST /users yolu kancasız                 → Apple'la doğan bağlı doğar   → P4
   K5  balances.keyUnits alanı yok               → KEYS defteri okunur       → P7
   K6  keyUnits defterden okunmaz (hep 0)        → SkWallet.keyUnits         → P7
   K7  CH kancasının bayrak kapısı sökülür       → SK kapalıyken no-op       → P1
-  K8  POST /users kancasında kanıt şartı yok    → e-posta kaydı almaz       → P5
-  K9  CH kancasında linkedAt şartı yok          → kalıcı hesap toplayamaz   → P5
+  K8  E-POSTA YOLU BAĞLI SAYILIR (kanıtsız token APPLE yazılır) → KARAR 36 → P3
+  K9  doğrulanmış e-posta Apple/Google kanıtı sayılır           → KARAR 36 → P3
   K10 cuzdanBagla birthDate'i geçirmez          → yaş kapısı bu yolda da    → P8
   K11 denetleyici birthDate'i okumaz            → gövdeden servise          → P8
   K12 soru hakkı üç                             → KARAR: iki (bir kez daha) → P9
   K13 bağlıyken soru hakkı sıfırlanmaz          → bağlı hesapta 0           → P3
   K14 "Not now" hak düşmez                      → her erteleme bir hak      → P9
+  K15 DAVET KAPISI CH YÜKLEMİNE DÖNER (isRewardEligible) → davet altını yalnız bağlıya → P10
+  K16 davet kodu CH yüklemiyle (e-posta hesabı kod alır) → kod yalnız bağlıya          → P10
+  K17 CH kancası tek bağlamayı yazmaz, yalnız paket+kit  → aynı anda connectedAt      → P4
+  K18 bağlamada trial başlamaz                           → aynı anda trial             → P4
+  K19 ACCOUNT_REQUIRED metni Apple/Google demez          → tek metin, adıyla           → P3
+  K20 forge kendi ACCOUNT_REQUIRED metnine döner         → tek metin                   → P3
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 
@@ -38,6 +45,9 @@ KOK = Path(__file__).resolve().parents[2]
 CUZDAN = KOK / "src/features/sk-cuzdan/cuzdan.service.ts"
 DENETLEYICI = KOK / "src/features/sk-cuzdan/cuzdan.controller.ts"
 KULLANICI = KOK / "src/features/user/user.controller.ts"
+DAVET = KOK / "src/features/sk-buyume/davet.service.ts"
+HESAP = KOK / "src/features/sk-ilerleme/hesap.ts"
+FORGE = KOK / "src/features/sk-forge/forge.service.ts"
 SUIT = "tests/sk/sk-cuzdan-paket.test.ts"
 KARNE = Path(__file__).resolve().parent / "sk-cuzdan-paket-mutasyon-karnesi.txt"
 SURE_SINIRI_SN = 420
@@ -76,8 +86,8 @@ MUTASYONLAR = [
      "export const KIT_ANAHTARI = (uid: string) => `sk-starter-kit:${uid}`;",
      "export const KIT_ANAHTARI = (uid: string) => `sk-starter-kit:${uid}:${Date.now()}:${Math.random()}`;")], "P3"),
     ("K3 · CH /users/me/link yolu kancasız", [(KULLANICI,
-     "    await chBaglamaKancasi(tokenUser.uid);\n",
-     "    void chBaglamaKancasi;\n")], "P3"),
+     "    await chBaglamaKancasi({\n",
+     "    void chBaglamaKancasi;\n    void ({\n")], "P4"),
     ("K4 · POST /users yolu kancasız", [(KULLANICI,
      "    await yeniHesapKancasi({\n",
      "    void yeniHesapKancasi;\n    void ({\n")], "P4"),
@@ -94,12 +104,12 @@ MUTASYONLAR = [
     ("K7 · CH kancasının bayrak kapısı sökülür", [(CUZDAN,
      "  return (await skAcikMi()) && (await skModulAcikMi(uid, CUZDAN_MODUL_BAYRAGI));",
      "  void skAcikMi; void skModulAcikMi;\n  return uid.length > 0;")], "P1"),
-    ("K8 · POST /users kancasında kanıt şartı yok", [(CUZDAN,
-     "  if (!kanitli || !(await cuzdanAcikMi(token.uid))) return false;",
-     "  void kanitli;\n  if (!(await cuzdanAcikMi(token.uid))) return false;")], "P5"),
-    ("K9 · CH kancasında linkedAt şartı yok", [(CUZDAN,
-     "  if (!hesap || hesap.isGuest || hesap.linkedAt == null || !isRewardEligible(hesap)) return false;",
-     "  if (!hesap || hesap.isGuest || !isRewardEligible(hesap)) return false;")], "P5"),
+    ("K8 · e-posta yolu bağlı sayılır (kanıtsız token APPLE yazılır)", [(CUZDAN,
+     "  const provider = kanitlananSaglayici(token);\n",
+     "  const provider = kanitlananSaglayici(token) ?? ('APPLE' as const);\n")], "P3"),
+    ("K9 · doğrulanmış e-posta Apple/Google kanıtı sayılır", [(CUZDAN,
+     "  return token.signInProvider === kimlik;\n",
+     "  return token.signInProvider === kimlik || token.emailVerified;\n")], "P3"),
     ("K10 · cuzdanBagla birthDate'i geçirmez", [(CUZDAN,
      "      // (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403) — `/users/me/link` ile aynı.\n      birthDate,\n",
      "      // (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403) — `/users/me/link` ile aynı.\n      birthDate: birthDate === undefined ? undefined : undefined,\n")], "P8"),
@@ -115,6 +125,28 @@ MUTASYONLAR = [
     ("K14 · \"Not now\" hak düşmez", [(CUZDAN,
      "  const asksLeft = connected ? 0 : Math.max(0, BAGLAMA_SORU_HAKKI - deferCount);",
      "  const asksLeft = connected ? 0 : Math.max(0, BAGLAMA_SORU_HAKKI - 0 * deferCount);")], "P9"),
+    ("K15 · davet kapısı CH yüklemine döner", [
+     (DAVET,
+      "import { BAGLI_SECIMI, bagliMi, bagliSatir } from '../sk-ilerleme/hesap';\n",
+      "import { BAGLI_SECIMI, bagliMi, bagliSatir } from '../sk-ilerleme/hesap';\nimport { isRewardEligible } from '../user/account-link.guard';\n"),
+     (DAVET,
+      "  const bagli = bagliSatir(cuzdan);\n",
+      "  void bagliSatir;\n  const davetli = await prisma.user.findUnique({ where: { id: satir.inviteeId }, select: { isGuest: true, linkedAt: true, isVerified: true } });\n  const bagli = davetli != null && davetli.isGuest !== true && isRewardEligible(davetli);\n")], "P10"),
+    ("K16 · davet kodu CH yüklemiyle", [(DAVET,
+     "  const bagli = await bagliMi(uid);\n",
+     "  const bagli = (await bagliMi(uid)) || (await prisma.user.count({ where: { id: uid, isGuest: false } })) === 1;\n")], "P10"),
+    ("K17 · CH kancası tek bağlamayı yazmaz, yalnız paket+kit", [(CUZDAN,
+     "  await baglamayiYaz(token.uid, provider, yol, now);\n",
+     "  void baglamayiYaz; void yol;\n  await paketVer(token.uid);\n  await kitVer(token.uid, now);\n")], "P4"),
+    ("K18 · bağlamada trial başlamaz", [(CUZDAN,
+     "  await trialBaslat(uid, now); // S2-d: uyanış bittiyse trial bağlanınca başlar\n  if (yazilan || paketIndi)",
+     "  void trialBaslat;\n  if (yazilan || paketIndi)")], "P4"),
+    ("K19 · ACCOUNT_REQUIRED metni Apple/Google demez", [(HESAP,
+     "export const HESAP_GEREKLI_METNI = 'Connect your account with Apple or Google first';",
+     "export const HESAP_GEREKLI_METNI = 'Connect your account first';")], "P3"),
+    ("K20 · forge kendi ACCOUNT_REQUIRED metnine döner", [(FORGE,
+     "  if (!(await bagliMi(uid))) throw hesapGerekli();\n",
+     "  void hesapGerekli;\n  if (!(await bagliMi(uid))) throw new HttpError(409, 'Connect your account first', undefined, 'ACCOUNT_REQUIRED');\n")], "P3"),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", [(CUZDAN,
      "/** Plan §0.3 Hesap KARAR: strike sonu + trial bitişi = iki soru (dosya başlığı). */",
      "/** Plan §0.3 Hesap KARAR: strike sonu + trial bitişi = iki soru [kontrol mutasyonu]. */")], None),
@@ -122,7 +154,7 @@ MUTASYONLAR = [
 
 
 def main() -> int:
-    dosyalar = (CUZDAN, DENETLEYICI, KULLANICI)
+    dosyalar = (CUZDAN, DENETLEYICI, KULLANICI, DAVET, HESAP, FORGE)
     yedekler = {}
     for d in dosyalar:
         y = d.with_suffix(d.suffix + ".MUTASYON_YEDEK")
@@ -168,7 +200,7 @@ def main() -> int:
             y.unlink()
 
     KARNE.write_text(
-        "SK CÜZDAN · KEYS + HER BAĞLANANA PAKET · MUTASYON KARNESİ (S2-e', 2026-10-01)\n\n" + "\n".join(satirlar)
+        "SK CÜZDAN · KEYS + HER BAĞLANANA PAKET · MUTASYON KARNESİ (S2-e', 2026-10-01 · KARAR 36, 2026-10-02)\n\n" + "\n".join(satirlar)
         + f"\n\nSONUÇ: {'✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil' if kotu == 0 else f'🔴 {kotu} sorunlu satır'}\n",
         encoding="utf-8",
     )

@@ -1,5 +1,6 @@
 /**
- * Cüzdanda KEYS + her bağlanana başlangıç paketi (S2-e', 2026-10-01)
+ * Cüzdanda KEYS + her bağlanana başlangıç paketi (S2-e', 2026-10-01) ·
+ * "Bağlı" tek tanım = Apple/Google token kanıtı (KARAR 36, 2026-10-02)
  *
  * Kaynak: plan §0.4 h.34 ("hesap bağlanınca 10.000 $") · §0.3 Hesap ("trial
  * biterken bir kez daha sorulur, sunucu erteleme sayısını tutar, kararı
@@ -13,11 +14,17 @@
  *       `POST /users` 1.3'teki gibi çalışır, paket/kit YAZILMAZ.
  *  P2 — Yol 1 (uyanış `/sk/wallet/link`): paket+kit bir kez; ardından CH
  *       bağlama ve okuma ikincisini vermez.
- *  P3 — Yol 2 (CH `/users/me/link`): misafirden bağlanan paket+kit alır;
- *       sonra sheet'ten Apple bağlayınca 201 ama İKİNCİ paket/kit yok;
- *       `/users/me/link` tekrarı da vermez.
- *  P4 — Yol 3 (Apple ile `POST /users`): yeni kalıcı hesap alır; idempotent
- *       tekrar ve sheet'ten Google ikincisini vermez.
+ *  P3 — KARAR 36 · E-POSTA YOLU PAKET ALMAZ: CH `/users/me/link` e-postayla
+ *       (token `email_verified` YA DA OTP ön-doğrulama işareti) misafiri
+ *       kalıcı yapar ama paket/kit/trial yok, `connected` false, kapılar
+ *       tek metinli 409 ACCOUNT_REQUIRED (Apple/Google adıyla). Apple
+ *       SONRADAN bağlanınca (CH yolundan) paket+kit BİR kez iner; sheet ve
+ *       tekrarlar ikincisini vermez.
+ *  P4 — KARAR 36 · Apple/Google kanıtı hangi yoldan gelirse gelsin aynı
+ *       anda bağlama + paket + kit + trial: CH `/users/me/link` (misafir,
+ *       Apple) ve `POST /users` (Apple, Google) → `connected` true, trial
+ *       başlar; tekrar ve sheet'ten ikinci sağlayıcı ikincisini vermez,
+ *       ilk yazılan sağlayıcı kalır.
  *  P5 — E-posta/şifre kaydı `POST /users`ta ALMAZ; Apple'ı sheet'ten
  *       bağlayınca bir kez alır. Kalıcı hesap `/users/me/link`ten alamaz.
  *  P6 — YARIŞ: aynı misafir aynı anda iki yoldan → tek paket, tek kit.
@@ -27,6 +34,10 @@
  *       kapısından geçer (yok → 400, 17 altı → 403, yetişkin → 201 + yazılır).
  *  P9 — Soru hakkı: iki soru (strike sonu + trial bitişi); her "Not now"
  *       bir hak düşer; bağlıyken 0.
+ *  P10 — KARAR 36 · DAVET ALTINI YALNIZ BAĞLIYA: beş e-posta misafiri davet
+ *       kodunu kabul eder, e-postayla bağlanır, gerçek oyun oynar → 0 paket,
+ *       0 kit, 0 davet altını, kod alamaz. Biri Apple bağlayınca ödül iki
+ *       tarafa BİR kez, `joinedAt` = bağlanma anı.
  */
 import request from 'supertest';
 
@@ -34,9 +45,14 @@ import app from '../../src/app';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { applyMutation } from '../../src/features/memoryCore/economy.service';
+import { setCache } from '../../src/core/services/redis.service';
+import { getPreVerifiedKey } from '../../src/utils/redisKey';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
-import { SK_CUZDAN_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
+import { SK_CUZDAN_BAYRAGI, SK_DAVET_BAYRAGI, SK_FORGE_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
 import { BAGLAMA_SORU_HAKKI, CUZDAN_MODUL_BAYRAGI } from '../../src/features/sk-cuzdan/cuzdan.service';
+import { davetleriIlerlet } from '../../src/features/sk-buyume/davet.service';
+import { SK_DENEME_BAYRAGI } from '../../src/features/sk-ilerleme/deneme.service';
+import { HESAP_GEREKLI_METNI } from '../../src/features/sk-ilerleme/hesap';
 import { createMockAnonToken, createMockIdToken } from '../../src/test-support/firebase-auth.mock';
 import { seedCategories, seedGames, seedItems, seedMasterItems } from '../../src/seed/start';
 import { seed } from '../seed/seed.start';
@@ -55,6 +71,8 @@ const anon = (uid: string) => `Bearer ${createMockAnonToken(uid)}`;
 const apple = (uid: string, email: string) => `Bearer ${createMockIdToken(uid, email, true, 'apple.com')}`;
 const google = (uid: string, email: string) => `Bearer ${createMockIdToken(uid, email, true, 'google.com')}`;
 const eposta = (uid: string, email: string) => `Bearer ${createMockIdToken(uid, email, true)}`;
+/** OTP yolu: token `email_verified` taşımaz; kanıt sunucunun ön-doğrulama işaretidir. */
+const epostaOtp = (uid: string, email: string) => `Bearer ${createMockIdToken(uid, email, false)}`;
 
 const PAKET_P1X = 1_000_000; // h.34: 10.000 $ × 100 P1X
 const KIT_GOLD = 300; // sk.config starterPack (M0)
@@ -84,6 +102,27 @@ async function sayac(uid: string) {
 }
 
 const BIR_KEZ = { paket: 1, kit: 1, klavye: 2 } as const;
+const HIC = { paket: 0, kit: 0, klavye: 0 } as const;
+
+const cuzdan = (uid: string) => request(app).get('/sk/wallet').set('Authorization', anon(uid));
+/** Bağlama şartlı bir SK kapısı (forge kiti) — ACCOUNT_REQUIRED'ın metni ve kodu. */
+const kapi = (uid: string) => request(app).get('/sk/forge/kit').set('Authorization', anon(uid));
+const skCuzdan = (uid: string) => prisma.skWallet.findUnique({ where: { userId: uid } });
+
+/** Uyanışı bitmiş say — trial "bağlı + uyanış bitti" ister. */
+async function uyanisBitti(uid: string) {
+  const t = new Date();
+  await prisma.skOnboarding.create({ data: { userId: uid, lastBeat: 'arcade-result', startedAt: t, completedAt: t } });
+}
+
+/** Gerçek arcade girişi (tur satırıyla) — davetin `ilkOyunAni`nın okuduğu kayıt. */
+async function arcadeOyna(uid: string, at: Date) {
+  const id = `BTC-60s-k36-${uid}-${at.getTime()}`;
+  await prisma.skArcadeRound.create({
+    data: { id, market: 'BTC', roundMs: 60_000, openAt: at, lockAt: new Date(at.getTime() + 60_000), closeAt: new Date(at.getTime() + 120_000) },
+  });
+  await prisma.skArcadeEntry.create({ data: { roundId: id, userId: uid, side: 'up', stake: 10, entryGold: 1, createdAt: at } });
+}
 
 beforeAll(async () => {
   if (!redisClient.isOpen) await redisClient.connect();
@@ -95,6 +134,9 @@ beforeAll(async () => {
   await seedItems();
   await seedMasterItems();
   await bayrak('GUEST_ENABLED', true);
+  await bayrak(SK_FORGE_BAYRAGI, true);
+  await bayrak(SK_DENEME_BAYRAGI, true);
+  await bayrak(SK_DAVET_BAYRAGI, true);
 }, 120_000);
 
 afterAll(async () => {
@@ -145,60 +187,119 @@ describe('S2-e\' · her bağlanana başlangıç paketi', () => {
     expect(await sayac(M)).toEqual({ ...BIR_KEZ, p1x: 3_000 + PAKET_P1X, h2oCenti: KIT_H2O_CENTI });
   }, 60_000);
 
-  it('P3 · yol 2 (CH /users/me/link) → bir kez; sheet\'ten bağlanış ikincisini vermez', async () => {
+  it('P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner', async () => {
     const M = 'sk_paket_yol2_guest_0000001';
     const E = 'sk.paket.yol2@cryptohighway.com';
     await misafirYarat(M);
     const l = await chLink(eposta(M, E));
     expect(l.status).toBe(200);
     expect(l.body.data).toEqual({ linked: true, alreadyLinked: false });
+    expect(await sayac(M)).toEqual({ ...HIC, p1x: 3_000, h2oCenti: 0 });
+
+    // OTP yolu: token email_verified=false, kanıt ön-doğrulama işareti → yine paket yok
+    const O = 'sk_paket_otp_guest_00000001';
+    const EO = 'sk.paket.otp@cryptohighway.com';
+    await misafirYarat(O);
+    await setCache(getPreVerifiedKey(EO), '1', 600);
+    const lo = await chLink(epostaOtp(O, EO));
+    expect(lo.status).toBe(200);
+    expect(lo.body.data).toEqual({ linked: true, alreadyLinked: false });
+    expect((await prisma.user.findUniqueOrThrow({ where: { id: O } })).isVerified).toBe(true);
+
+    for (const uid of [M, O]) {
+      expect(await sayac(uid)).toMatchObject(HIC);
+      expect(await skCuzdan(uid)).toBeNull();
+      // cüzdan gövdesi: CH hesabı kalıcı, SK'de bağlı DEĞİL, paket/kit yok, soru hakkı durur
+      const g = await cuzdan(uid);
+      expect(g.body).toMatchObject({
+        connected: false,
+        provider: null,
+        account: { guest: false, linked: true },
+        starterPack: { grantedAt: null },
+        starterKit: { grantedAt: null },
+        connectPrompt: { canAsk: true, asksLeft: 2 },
+      });
+      // para basan kapı: tek metin, Apple/Google adıyla
+      const k = await kapi(uid);
+      expect([k.status, k.body.code]).toEqual([409, 'ACCOUNT_REQUIRED']);
+      expect(k.body.message).toBe(HESAP_GEREKLI_METNI);
+      expect(k.body.message).toMatch(/Apple.*Google/);
+    }
+
+    // Apple sonradan: Firebase'de Apple eklenmiş taze token CH bağlama ucuna gelir
+    // (hesap kalıcı → alreadyLinked) → SK bağlaması + paket + kit BİR kez iner
+    const a = await chLink(apple(M, E));
+    expect(a.body.data).toEqual({ linked: false, alreadyLinked: true });
     expect(await sayac(M)).toEqual({ ...BIR_KEZ, p1x: 3_000 + PAKET_P1X, h2oCenti: KIT_H2O_CENTI });
     const pk = await prisma.economyMutation.findUniqueOrThrow({ where: { idempotencyKey: `sk-starter-pack:${M}` } });
     expect(pk).toMatchObject({ kind: 'SK_STARTER_PACK', source: 'SYSTEM' });
     expect(await prisma.economyMutation.count({ where: { idempotencyKey: `sk-starter-kit:${M}` } })).toBe(1);
-
-    // cüzdan gövdesi: paket ve kit görünür; SK sheet'i hâlâ bağlı değil, soru hakkı durur
-    const g = await request(app).get('/sk/wallet').set('Authorization', anon(M));
-    expect(g.body.connected).toBe(false);
-    expect(g.body.account).toEqual({ guest: false, linked: true });
+    const g = await cuzdan(M);
+    expect(g.body).toMatchObject({ connected: true, provider: 'APPLE', connectPrompt: { canAsk: false, asksLeft: 0 } });
     expect(g.body.starterPack.grantedAt).toBe(pk.createdAt.toISOString());
-    expect(typeof g.body.starterKit.grantedAt).toBe('string');
-    expect(g.body.connectPrompt).toEqual({ canAsk: true, asksLeft: 2 });
     expect(g.body.keyboard.equipped).toMatchObject({ kind: 'KEYBOARD', tier: 'standard', serial: 1 });
+    expect((await kapi(M)).status).toBe(200);
 
-    // aynı hesap sheet'ten Apple bağlar: bağlama yazılır (201), paket/kit İKİNCİ kez inmez
+    // sheet'ten aynı Apple: zaten bağlı → 200, ikinci paket/kit yok; tekrarlar da vermez
     const s = await sheet(M, apple(M, E), 'APPLE');
-    expect(s.status).toBe(201);
-    expect(s.body.connected).toBe(true);
-    expect(s.body.connectPrompt).toEqual({ canAsk: false, asksLeft: 0 });
+    expect([s.status, s.body.created, s.body.connected]).toEqual([200, false, true]);
+    expect((await chLink(apple(M, E))).body.data).toEqual({ linked: false, alreadyLinked: true });
     expect((await chLink(eposta(M, E))).body.data).toEqual({ linked: false, alreadyLinked: true });
     expect(await sayac(M)).toEqual({ ...BIR_KEZ, p1x: 3_000 + PAKET_P1X, h2oCenti: KIT_H2O_CENTI });
   }, 60_000);
 
-  it('P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez', async () => {
+  it('P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez', async () => {
+    // CH /users/me/link, misafir → Apple: bağlı + paket + kit + trial (uyanış bittiyse)
+    const C = 'sk_paket_chapple_guest_0001';
+    const EC = 'sk.paket.chapple@privaterelay.appleid.com';
+    await misafirYarat(C);
+    await uyanisBitti(C);
+    const l = await chLink(apple(C, EC));
+    expect(l.body.data).toEqual({ linked: true, alreadyLinked: false });
+    // kit (Standard + Master) + trial'ın Paragon deneme klavyesi
+    const BIR_KEZ_TRIAL = { ...BIR_KEZ, klavye: 3 } as const;
+    expect(await sayac(C)).toMatchObject(BIR_KEZ_TRIAL);
+    expect(await prisma.skKeyboard.count({ where: { userId: C, trialEndsAt: { not: null } } })).toBe(1);
+    const wc = await skCuzdan(C);
+    expect(wc).toMatchObject({ provider: 'APPLE' });
+    expect(wc!.connectedAt).not.toBeNull();
+    expect(wc!.trialStartedAt).not.toBeNull();
+    expect(await prisma.economyMutation.count({ where: { userId: C, kind: 'SK_TRIAL' } })).toBe(1);
+    expect((await cuzdan(C)).body).toMatchObject({ connected: true, provider: 'APPLE' });
+    // ikinci bağlama ekranı yok: sheet 200, tekrar CH bağlama no-op
+    expect((await sheet(C, apple(C, EC), 'APPLE')).status).toBe(200);
+    expect((await chLink(apple(C, EC))).body.data).toEqual({ linked: false, alreadyLinked: true });
+    expect(await sayac(C)).toMatchObject(BIR_KEZ_TRIAL);
+    expect(await prisma.economyMutation.count({ where: { userId: C, kind: 'SK_TRIAL' } })).toBe(1);
+
+    // POST /users, Apple: bağlı doğar
     const Y = 'sk_paket_yol3_apple_0000001';
     const E = 'sk.paket.yol3@privaterelay.appleid.com';
     const k = await kayit(apple(Y, E), 'skpaketyol3');
     expect(k.status).toBe(201);
     expect(await sayac(Y)).toEqual({ ...BIR_KEZ, p1x: 3_000 + PAKET_P1X, h2oCenti: KIT_H2O_CENTI });
+    expect((await cuzdan(Y)).body).toMatchObject({ connected: true, provider: 'APPLE' });
 
     const tekrar = await kayit(apple(Y, E), 'skpaketyol3');
     expect(tekrar.status).toBe(200); // idempotent kayıt
+    // sheet'ten Google: zaten bağlı → 200, ilk yazılan sağlayıcı (APPLE) kalır, ikinci paket yok
     const s = await sheet(Y, google(Y, E), 'GOOGLE');
-    expect(s.status).toBe(201);
+    expect([s.status, s.body.created, s.body.provider]).toEqual([200, false, 'APPLE']);
     expect(await sayac(Y)).toEqual({ ...BIR_KEZ, p1x: 3_000 + PAKET_P1X, h2oCenti: KIT_H2O_CENTI });
 
-    // Google ile doğan hesap da alır
+    // Google ile doğan hesap da bağlı doğar
     const G = 'sk_paket_yol3_google_000001';
     expect((await kayit(google(G, 'sk.paket.yol3.g@gmail.com'), 'skpaketyol3g')).status).toBe(201);
     expect(await sayac(G)).toMatchObject(BIR_KEZ);
+    expect(await skCuzdan(G)).toMatchObject({ provider: 'GOOGLE' });
   }, 60_000);
 
   it('P5 · e-posta kaydı POST /users\'ta almaz, sheet\'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link\'ten alamaz', async () => {
     const Y = 'sk_paket_eposta_kayit_00001';
     const E = 'sk.paket.eposta@cryptohighway.com';
     expect((await kayit(eposta(Y, E), 'skpaketeposta')).status).toBe(201);
-    expect(await sayac(Y)).toMatchObject({ paket: 0, kit: 0, klavye: 0 });
+    expect(await sayac(Y)).toMatchObject(HIC);
+    expect((await cuzdan(Y)).body.connected).toBe(false);
     // kalıcı (hiç misafir olmamış) hesap CH bağlama ucundan paket toplayamaz
     expect((await chLink(eposta(Y, E))).body.data).toEqual({ linked: false, alreadyLinked: true });
     expect(await sayac(Y)).toMatchObject({ paket: 0, kit: 0, klavye: 0 });
@@ -216,6 +317,8 @@ describe('S2-e\' · her bağlanana başlangıç paketi', () => {
     expect([a.status, c.status]).toEqual([200, 200]);
     expect([200, 201]).toContain(b.status);
     expect(await sayac(M)).toEqual({ ...BIR_KEZ, p1x: 3_000 + PAKET_P1X, h2oCenti: KIT_H2O_CENTI });
+    expect(await skCuzdan(M)).toMatchObject({ provider: 'APPLE' });
+    expect((await cuzdan(M)).body.connected).toBe(true);
   }, 60_000);
 
   it('P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da', async () => {
@@ -286,4 +389,51 @@ describe('S2-e\' · her bağlanana başlangıç paketi', () => {
     expect(s.body.connectPrompt).toEqual({ canAsk: false, asksLeft: 0 });
     expect(await sayac(M)).toMatchObject(BIR_KEZ);
   }, 60_000);
+
+  it('P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez', async () => {
+    // davet eden: Apple ile doğmuş, bağlı → kod alır
+    const D = 'sk_paket_davet_eden_0000001';
+    expect((await kayit(apple(D, 'sk.paket.davet@privaterelay.appleid.com'), 'skpaketdavet')).status).toBe(201);
+    const dv = await request(app).get('/sk/invite').set('Authorization', anon(D));
+    expect(dv.body.linkRequired).toBe(false);
+    const kod: string = dv.body.code;
+    expect(typeof kod).toBe('string');
+
+    const davetliler = [1, 2, 3, 4, 5].map((i) => `sk_paket_davetli_eposta_00${i}`);
+    for (const [i, uid] of davetliler.entries()) {
+      await misafirYarat(uid);
+      const k = await request(app).post('/sk/invite/accept').set('Authorization', anon(uid)).send({ code: kod });
+      expect(k.status).toBe(201);
+      expect((await chLink(eposta(uid, `sk.paket.davetli${i}@cryptohighway.com`))).body.data).toEqual({ linked: true, alreadyLinked: false });
+      await arcadeOyna(uid, new Date(Date.now() + 1_000));
+    }
+    await davetleriIlerlet(new Date(Date.now() + 5_000));
+    const odul = () => prisma.economyMutation.count({ where: { kind: 'SK_INVITE_REWARD', userId: { in: [D, ...davetliler] } } });
+    expect(await odul()).toBe(0);
+    for (const uid of davetliler) {
+      expect(await sayac(uid)).toMatchObject(HIC);
+      expect(await prisma.skInvite.findUniqueOrThrow({ where: { inviteeId: uid } })).toMatchObject({ stage: 'SENT', joinedAt: null, rewardedAt: null });
+    }
+    // e-posta hesabı kod alamaz (bağlı değil)
+    const ben = await request(app).get('/sk/invite').set('Authorization', anon(davetliler[0]));
+    expect([ben.body.linkRequired, ben.body.code]).toEqual([true, null]);
+
+    // biri Apple bağlar → bağlı: oyunu kabulden sonra → PLAYING, ödül iki tarafa BİR kez
+    const A = davetliler[0];
+    expect((await sheet(A, apple(A, 'sk.paket.davetli0@cryptohighway.com'), 'APPLE')).status).toBe(201);
+    const baglanma = (await skCuzdan(A))!.connectedAt!;
+    await davetleriIlerlet(new Date(Date.now() + 10_000));
+    await davetleriIlerlet(new Date(Date.now() + 20_000));
+    const satir = await prisma.skInvite.findUniqueOrThrow({ where: { inviteeId: A } });
+    expect(satir.stage).toBe('PLAYING');
+    expect(satir.joinedAt!.toISOString()).toBe(baglanma.toISOString());
+    const odenen = await prisma.economyMutation.findMany({ where: { kind: 'SK_INVITE_REWARD' }, select: { userId: true, deltaGold: true } });
+    expect(odenen.map((m) => m.userId).sort()).toEqual([A, D].sort());
+    expect(await odul()).toBe(2);
+    expect(await sayac(A)).toMatchObject(BIR_KEZ);
+    for (const uid of davetliler.slice(1)) {
+      expect(await sayac(uid)).toMatchObject(HIC);
+      expect((await prisma.skInvite.findUniqueOrThrow({ where: { inviteeId: uid } })).stage).toBe('SENT');
+    }
+  }, 120_000);
 });

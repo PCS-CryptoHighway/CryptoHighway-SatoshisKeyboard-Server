@@ -4,8 +4,9 @@
  *
  * M3-MIMARI-NOTU §5.9 · §9 D10. Aşama GERÇEK olgulardan hesaplanır:
  *  · SENT    — davetli kodu kabul etti (satır doğdu).
- *  · JOINED  — davetlinin hesabı gerçekten bağlı (misafir değil; CH'nin tek
- *              ödül predikatı `isRewardEligible` — servis olguyu verir).
+ *  · JOINED  — davetlinin hesabı gerçekten bağlı: SK'nin tek "bağlı" tanımı
+ *              (KARAR 36, `sk-ilerleme/hesap.ts` — Apple/Google kanıtı;
+ *              e-posta değil). Servis olguyu verir.
  *  · PLAYING — bağlı davetli, KABULDEN SONRA gerçek ilk oyununu oynadı
  *              (arcade girişi · strike · pozisyon). Ödül YALNIZ burada.
  *

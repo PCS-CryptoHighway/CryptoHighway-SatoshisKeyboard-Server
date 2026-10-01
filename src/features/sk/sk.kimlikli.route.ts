@@ -145,8 +145,10 @@ router.get('/wallet', cuzdanDurumuHandler);
  *       Misafir hesap CH'nin kendi linkGuestAccount yoluyla kalıcı hesaba geçer.
  *       h.34 KARAR: ilk bağlanmada 10.000 sanal $ (1.000.000 P1X) başlangıç
  *       paketi bir kez verilir (starterPack.grantedAt); "Not now" vermez.
- *       S2-e' — paket + kit hesap başına BİR kez, üç yoldan aynı anahtarla: bu uç ·
- *       `POST /users/me/link` · Apple/Google ile `POST /users`. Doğum tarihsiz (WEB)
+ *       KARAR 36 — "bağlı" tek tanım: Apple/Google token kanıtı. Bağlama + paket + kit +
+ *       trial hesap başına BİR kez, üç yoldan aynı tek fonksiyonla: bu uç ·
+ *       `POST /users/me/link` · `POST /users` (ikisinde de yalnız Apple/Google kanıtlı
+ *       token; e-posta yolu almaz). Zaten bağlıysa 200 (created false). Doğum tarihsiz (WEB)
  *       misafir `birthDate` verir (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403).
  *     tags: [SK]
  *     requestBody:
@@ -343,7 +345,8 @@ router.get('/onboarding/arcade/entry/:id', arcadeDurumHandler);
 
 // ═══ M2 · S2-b — QUANTUM REFORGE, SK motoru (`SK_FORGE_ENABLED`, kapalı doğar) ═══
 // Tek örs iki motor (h.29 B): CH motoru `/refinement/*` dokunulmaz; burası SK
-// klavye ve Master'ı. Bağlanmamış hesapta her uç 409 ACCOUNT_REQUIRED (h.34).
+// klavye ve Master'ı. Bağlanmamış hesapta (KARAR 36: Apple/Google kanıtı yok)
+// her uç 409 ACCOUNT_REQUIRED (h.34).
 export const SK_FORGE_BAYRAGI = 'SK_FORGE_ENABLED';
 router.use('/forge', skModulKapisi(SK_FORGE_BAYRAGI));
 

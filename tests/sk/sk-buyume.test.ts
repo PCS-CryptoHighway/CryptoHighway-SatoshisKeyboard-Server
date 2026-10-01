@@ -12,8 +12,10 @@
  *       kod kararlı (ikinci okuma aynı, tek satır).
  *  I3 — accept: 201 gövdesi, aşama SENT · kendi kodu 409 INVITE_SELF · ikinci
  *       kabul 409 ALREADY_INVITED · bilinmeyen kod 404 · biçimsiz kod 400.
- *  I4 — JOINED yalnız GERÇEK bağlamayla: misafir davetli SENT kalır, oynasa
- *       da ödül yok; bağlanınca JOINED, `joinedAt` = bağlanma anı.
+ *  I4 — JOINED yalnız GERÇEK bağlamayla (KARAR 36 tek tanım: Apple/Google):
+ *       misafir davetli SENT kalır, oynasa da ödül yok; e-postayla kalıcı
+ *       olunca da SENT kalır; Apple bağlanınca JOINED, `joinedAt` = bağlanma
+ *       anı (`SkWallet.connectedAt`).
  *  I5 — PLAYING yalnız kabulden SONRAKİ gerçek oyunla (arcade · strike ·
  *       pozisyon); kabulden önceki oyun saymaz. Ödül 100/100 gold BİR KEZ
  *       (tekrar okuma + zamanlayıcı ödemez), iki mutasyon satırı.
@@ -82,6 +84,7 @@ async function bayrak(key: string, enabled: boolean) {
   try { await redisClient.del('feature-flags:all'); } catch { /* cache soft-dep */ }
 }
 
+/** `bagli` = KARAR 36 tek tanımı: Apple ile kanıtlanmış SK bağlaması (`SkWallet`). */
 async function hesapAc(id: string, bagli: boolean) {
   await prisma.user.create({
     data: {
@@ -97,6 +100,7 @@ async function hesapAc(id: string, bagli: boolean) {
       birthDate: new Date('2000-01-01'),
     },
   });
+  if (bagli) await prisma.skWallet.create({ data: { userId: id, provider: 'APPLE', connectedAt: new Date('2026-09-01T00:00:00Z') } });
 }
 
 async function arkadasYap(a: string, b: string) {
@@ -233,9 +237,17 @@ describe('/sk/invite (davet)', () => {
     expect(s.stage).toBe('SENT');
     expect(await adet(MISAFIR, 'GOLD')).toBe(0);
 
-    // Bağlama: CH'nin misafir geçişinin yazdığı üç alan.
+    // E-posta bağlaması: CH'nin misafir geçişinin yazdığı üç alan — KARAR 36:
+    // bağlı DEĞİL, oyun olsa da SENT kalır, ödül yok.
+    await prisma.user.update({ where: { id: MISAFIR }, data: { isGuest: false, linkedAt: new Date(kabul.getTime() + 150_000), isVerified: true } });
+    await davetleriIlerlet(new Date(kabul.getTime() + 160_000));
+    s = await prisma.skInvite.findUniqueOrThrow({ where: { inviteeId: MISAFIR } });
+    expect([s.stage, s.joinedAt, s.rewardedAt]).toEqual(['SENT', null, null]);
+    expect(await adet(MISAFIR, 'GOLD')).toBe(0);
+
+    // Bağlama: Apple kanıtının yazdığı SK bağlaması (`SkWallet.connectedAt`).
     const baglanma = new Date(kabul.getTime() + 180_000);
-    await prisma.user.update({ where: { id: MISAFIR }, data: { isGuest: false, linkedAt: baglanma, isVerified: true } });
+    await prisma.skWallet.create({ data: { userId: MISAFIR, provider: 'APPLE', connectedAt: baglanma } });
     // Oyun kabulden sonra VAR → bağlanır bağlanmaz PLAYING'e geçer; önce JOINED
     // durağını ayrı ölçmek için oyunu siliyoruz.
     await prisma.skArcadeEntry.deleteMany({ where: { userId: MISAFIR } });
