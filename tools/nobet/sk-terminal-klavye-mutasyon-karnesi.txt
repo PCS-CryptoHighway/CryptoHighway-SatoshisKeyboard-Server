@@ -4,10 +4,10 @@ M0 · dokunulmamış ağaç → YEŞİL  (Tests:       26 passed, 26 total)
 M1 · kaldıraç sabit 1
     ✓ KIRMIZI — Tests:       8 failed, 18 passed, 26 total
     kendi testi kırıldı mı ('K1 ·'): EVET
+      ● E3 + E4 · kuşan; açık pozisyon klavyesinde kalır › tek kuşanılı · tekrar 200 · sonraki açılış yeni kaldıraçla · açık satır yerinde
       ● K1 · kaldıraç kuşanılmış klavyeden › Paragon +30 → 5,0× · batarya 5 gold · size × 5 · keyboardRef · kotasyon klavye adı/kademe
       ● K1 · kaldıraç kuşanılmış klavyeden › kesirli kaldıraç: Standard +3 → 1,3×, batarya AŞAĞI 1 gold; Ancient +1 → 10,1×, 10 gold
       ● K3 · klavye başına tek açık › aynı klavyede ikinci 409 · başka klavye kuşanılınca açılır · geri dönünce 409
-      ● K4 · deneme klavyesi Fun'da kalır › deneme kuşanılıyken Ranked → 409 TRIAL_IN_RANKED; kendi klavyesiyle RANKED_NOT_OPEN
 M2 · seri çağrısı silindi
     ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
     kendi testi kırıldı mı ('K6 ·'): EVET

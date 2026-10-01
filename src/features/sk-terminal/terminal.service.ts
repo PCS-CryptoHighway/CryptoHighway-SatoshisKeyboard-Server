@@ -1026,7 +1026,10 @@ export async function gizlilikYaz(uid: string, b: GizlilikGovdesi): Promise<Gizl
   const g = await prisma.skTerminalPrivacy.upsert({
     where: { userId: uid },
     create: { userId: uid, hideLive: b.hideLive ?? false, blockCopy: b.blockCopy ?? false },
-    update: { ...(b.hideLive === undefined ? {} : { hideLive: b.hideLive }), ...(b.blockCopy === undefined ? {} : { blockCopy: b.blockCopy }) },
+    // Açık anahtarlar (yayılım değil): `update` hiçbir zaman boş değil (şema en az birini ister) →
+    // Prisma tek deyim `INSERT … ON CONFLICT DO UPDATE` koşar, eşzamanlı ilk yazım yarışmaz
+    // (`sk-upsert-yarisi` Y3). `undefined` alan = dokunma.
+    update: { hideLive: b.hideLive, blockCopy: b.blockCopy },
   });
   return { hideLive: g.hideLive, blockCopy: g.blockCopy };
 }
