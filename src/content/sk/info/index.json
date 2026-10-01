@@ -15,14 +15,13 @@
    "ch",
    "overlay"
   ],
-  "sayfa": 42
+  "sayfa": 54
  },
  "dil": "en",
  "tr": {
   "durum": "kismi",
   "onayli": [
    "agent",
-   "ch",
    "council",
    "events",
    "forge",
@@ -56,6 +55,7 @@
    "bar",
    "boards",
    "btcfall",
+   "ch",
    "craft",
    "lfa",
    "mf",
