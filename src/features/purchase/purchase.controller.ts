@@ -41,7 +41,9 @@ export const getAllPurchasesHandler = async (
 // `owned` (PLAY-PARA · 2026-10-01, add-only): oturumdaki oyuncunun bu paketi
 // geri alınmamış (COMPLETED) bir satırla taşıyıp taşımadığı — sağlayıcı fark
 // etmez; `purchase.service` Google sahiplik kapısıyla AYNI kural. Mağaza
-// "Owned" çizgisini UYDURMADAN buradan çizer. Mevcut alanlar değişmez.
+// "Owned" çizgisini UYDURMADAN buradan çizer. Mevcut alanlar ve aşağıdaki
+// `select` DEĞİŞMEZ (RN mağaza aynası `select` bloğunu okur — A-16
+// `sunucu-aynasi/uret.mjs`); sahiplik ayrı sorguda, paket `key`iyle eşlenir.
 export const getPackCatalogHandler = async (
   req: AuthRequest,
   res: Response,
@@ -51,7 +53,6 @@ export const getPackCatalogHandler = async (
     const packs = await prisma.packDefinition.findMany({
       where: { active: true },
       select: {
-        id: true,
         key: true, appleProductId: true, googleProductId: true, name: true, description: true,
         gold: true, itemsJson: true, founderWindowHours: true,
       },
@@ -66,14 +67,14 @@ export const getPackCatalogHandler = async (
           userId,
           type: 'PACK',
           status: 'COMPLETED',
-          packId: { in: visible.map(p => p.id) },
+          pack: { key: { in: visible.map(p => p.key) } },
         },
-        select: { packId: true },
+        select: { pack: { select: { key: true } } },
       });
-      for (const s of satirlar) if (s.packId) sahipOlunan.add(s.packId);
+      for (const s of satirlar) if (s.pack) sahipOlunan.add(s.pack.key);
     }
     res.status(200).json({
-      data: visible.map(({ id, ...p }) => ({ ...p, owned: sahipOlunan.has(id) })),
+      data: visible.map(p => ({ ...p, owned: sahipOlunan.has(p.key) })),
     });
   } catch (error) {
     next(error);
