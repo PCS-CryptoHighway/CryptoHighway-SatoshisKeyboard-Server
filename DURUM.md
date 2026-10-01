@@ -142,6 +142,17 @@ Boş test DB `cryptohighway_sk_m5sunum_test` (`migrate deploy` bütün zincir, b
 - `sk:` WS yayınında saat ofseti yok (yalnız `GET /sk/time`) — I6-b `SKSaat` REST'ten hizalar.
 - iOS paneli, kareler, gecikme ölçümü: I6-b.
 
+## 2026-10-01 · M5 · S6-d perf okuma kırılımı (dal `sk-m5-perf`, worktree `../Server-m5-perf`, taban `origin/sk` @ `07838f36`; Opus 5.5 · Medium) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+**`a69d8872` · `perf-taban-oku.ts --build <n> --ekran` → `karne/kapi1/<n>.md`.** `M5-MIMARI-NOTU.md` §1.3 · §5 (I6-c0'ın girdisi).
+- **Ne:** `--build` `meta.build`i süzer (iOS `AuthTelemetry.appBuild`); `--ekran` o build'in ekran × (en kötü min fps · min fps medyan · en kötü hitch ORT · hitch ORT medyan · hitchOrt taşıyan · hitch MAX bilgi · açılış örneği · hüküm) tablosunu basar ve karneye yazar; üstte "build geneli" satırı. `--help` DB'ye dokunmadan döner; bozuk argüman exit 2; `--ekran` `--build`suz reddedilir (build'ler karışmaz); build yalnız rakam (dosya adı olur).
+- **Aynen kalanlar:** eşikler `perf-taban-oku.ts:46-49` (110 · 5.0 · 3); `PROD_OK` kapısı (yerel hedef → ÖLÇÜLEMEDİ, exit 1 — `localhost:9` sahte URL ile koşuldu, sorguya gitmeden döndü); dbg/sim düşülür ve sayılır; bayraksız koşu eskisiyle aynı (500 pencere). `--ekran` açıkken eski "ekran kırılımı" bloğu basılmaz (eşiği hitch MAX'a uyguluyordu); ekran × faz bloğu kalır.
+- **Hüküm (ekran başına, global kuralla aynı):** örnek < 3 → ÖLÇÜLEMEDİ · hitchOrt yok → ÖLÇÜLEMEDİ · min fps ≥ 110 VE en kötü hitchOrt ≤ 5 → geçti, değilse kaldı. Medyan sütunları hüküm vermez (iOS OLCUM ↔ Server 18–78 farkı için). Açılış (`faz=acilis`) düşülmez, sayılır.
+- **`--build` süzmesi JS'te** (5000 satırlık pencere, `perf-tarihce` emsali): Prisma JSON yol filtresi canlı DB'siz sınanamazdı. Eşleşme yoksa penceredeki build'ler sayılarıyla basılır ("örnek yok" ile "alan okunmuyor" ayrılır); pencere dolarsa uyarı.
+- **`.sh`:** argümanları aynen geçirir; `--help` tünel açmaz.
+- **Kanıt:** `tsc -p tsconfig.scripts.json` 0 · `tsc -p tsconfig.tests.json` 0 · `tests/scripts/perf-kirilim.test.ts` **26/26** (DB'siz; jest kilidi için bağlanılmayan `…:9/perf_birim_test` URL'si; `.env*` okunmadı) · mutasyon `>=` → `>` (min fps sınırı) derlendi, 1 test kırmızı, geri alındı · `--help` çıktısı exit 0 · ad taraması 0. Yerel/dev/üretim DB'ye bağlanılmadı; sahte örnek üretilmedi.
+- **Açık (orkestraya):** §5.1 R2 rotası ekran başına **60 s** diyor; HUD 60 pencerede (~30 s) bir örnek yollar (`IOS/…/FPSCounterHUD.swift:370`) → ekran başına ~2 örnek < eşik 3 ⇒ her ekran **ÖLÇÜLEMEDİ** çıkar. Ekran başına ≥ 120 s gerekir (öneri). Karneyi yalnız Reader üretir: `bash scripts/perf-taban-oku.sh --build 2009 --ekran`.
+
 ## 2026-09-30 · Server küçük onarım dilimi (dal `sk-yaris`, worktree `../Server-yaris`, taban `origin/sk` @ `570e4547`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 
 **(A) `12d2ecf9` · terminal `matchId` yarışı KAPANDI (odak + düello + royale).** Kök: `pozisyonAc` maç durumunu (`macBaglami`) transaction DIŞINDA okuyordu; her bitiş yolu açıkları kapatıp SONRA sonucu yazıyordu → arada gelen emir DONE seansa / bitmiş düelloya / elenmiş koltuğa "hayalet" pozisyon açabiliyordu (sonuç ve ödeme onu görmüyor, satır AÇIK kalıyordu). Onarım:
