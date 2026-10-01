@@ -39,6 +39,16 @@ export class StoreProviderService {
       await adapter.consumePurchase(token, productId);
     }
   }
+  /**
+   * Tek seferlik ürünü sağlayıcıda ONAYLA (tüketmeden). Karşılığı olmayan
+   * sağlayıcıda (Apple) hiçbir şey yapmaz — Apple yolu consume ile kalır.
+   */
+  async acknowledge(provider: PaymentProvider, token: string, productId: string): Promise<void> {
+    const adapter = this.adapters.get(provider);
+    if (adapter?.acknowledgePurchase) {
+      await adapter.acknowledgePurchase(token, productId);
+    }
+  }
   async getProducts(provider: PaymentProvider) {
     const adapter = this.adapters.get(provider);
     return adapter ? adapter.getProducts() : [];

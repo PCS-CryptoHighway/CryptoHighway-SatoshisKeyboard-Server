@@ -1,5 +1,5 @@
 import { AuthRequest } from '../../core/types/request';
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { getAllPurchases, purchase } from './purchase.service';
 import prisma from '../../core/config/db';
 import { isPackBlocked } from './storefront-guard';
@@ -37,8 +37,13 @@ export const getAllPurchasesHandler = async (
 };
 
 // Aktif PackDefinition kataloğu — vitrin kalkanının bloklamadıkları.
+//
+// `owned` (PLAY-PARA · 2026-10-01, add-only): oturumdaki oyuncunun bu paketi
+// geri alınmamış (COMPLETED) bir satırla taşıyıp taşımadığı — sağlayıcı fark
+// etmez; `purchase.service` Google sahiplik kapısıyla AYNI kural. Mağaza
+// "Owned" çizgisini UYDURMADAN buradan çizer. Mevcut alanlar değişmez.
 export const getPackCatalogHandler = async (
-  _req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
@@ -46,13 +51,30 @@ export const getPackCatalogHandler = async (
     const packs = await prisma.packDefinition.findMany({
       where: { active: true },
       select: {
+        id: true,
         key: true, appleProductId: true, googleProductId: true, name: true, description: true,
         gold: true, itemsJson: true, founderWindowHours: true,
       },
       orderBy: { priceUsd: 'asc' },
     });
     const visible = packs.filter(p => !isPackBlocked(p.key));
-    res.status(200).json({ data: visible });
+    const userId = req.user?.uid;
+    const sahipOlunan = new Set<string>();
+    if (userId && visible.length > 0) {
+      const satirlar = await prisma.purchase.findMany({
+        where: {
+          userId,
+          type: 'PACK',
+          status: 'COMPLETED',
+          packId: { in: visible.map(p => p.id) },
+        },
+        select: { packId: true },
+      });
+      for (const s of satirlar) if (s.packId) sahipOlunan.add(s.packId);
+    }
+    res.status(200).json({
+      data: visible.map(({ id, ...p }) => ({ ...p, owned: sahipOlunan.has(id) })),
+    });
   } catch (error) {
     next(error);
   }
