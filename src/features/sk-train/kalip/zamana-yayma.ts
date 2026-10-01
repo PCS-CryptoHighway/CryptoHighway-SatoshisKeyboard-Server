@@ -1,0 +1,457 @@
+/**
+ * TRAIN · KALIP `zamana-yayma` — P06 (Y012) alım parçası yürütücü (TS-2e, 2026-10-02).
+ * TRAIN-MIMARI-NOTU §3.6 satırı · §8.1 TS-2e · DERSLER KARAR 3 · 5 · 10.
+ *
+ * DERS (pilot `icerik/pilotlar/P06-Y012-zamana-yayma.html`, kural kodu satır
+ * 319-399; içerik DEĞİŞMEZ — KARAR 10): aynı tutar, aynı canlı fiyat, iki plan
+ * aynı anda başlar. HEPSİ ŞİMDİ (`now`, pilotta A) tutarın tamamını START'ta
+ * alır; PARÇALI (`spread`, pilotta B) tutarı n eşit parçaya böler, ilk parça
+ * START'ta, sonrakiler her aralıkta; son parça kalanı alır. Satış yok: bitişte
+ * (START + n × aralık) değer bitiş fiyatıyla ölçülür, çıkış dolumu ve çıkış
+ * ücreti yoktur. Her alım dolumu dolum tutarının %0,1'ini NAKİTTEN, tutarın
+ * ÜSTÜNE öder (KARAR 3); coin = dolum tutarı ÷ fiyat. Oyuncu hangi planı
+ * "gerçekte seçeceğini" işaretler (`secim`); ikisi birlikte koşar.
+ *
+ * PORT: `yeniSefer` · `parcaAl` · `isaretle` · `ozetle` · `basabas` ve karne
+ * ifadeleri (fark, berabere eşiği, yumuşattı mı) pilotun aritmetiğiyle AYNI
+ * işlem sırasında yazıldı → aynı girdide bit bit aynı sonuç (vektör testi
+ * `toBe` ile karşılaştırır). Pilot alan adları iç durumda aynen yaşar.
+ *
+ * OYUNCU YOKKEN (KARAR 5, §3.6 satırı): parçaları ve bitişi SUNUCU yürütür;
+ * sonuç gerçek mumdan. Besleme = KAPANMIŞ **1m** mumlar (plan aralığı 1m/1h/
+ * 4h/1d hepsi 1 dakikanın katı):
+ *   · parça k'nın plan saati T_k = START + k × aralık; parça, açılışı T_k'ya
+ *     eşit ya da sonra olan İLK 1m mumun AÇILIŞ fiyatından dolar (o dakikanın
+ *     ilk gerçek işlemi; kaynak `mum-1m:<openTime>`). Bitiş aynı kuralla
+ *     T_n'den. START dakika sınırında değilse bütün takvim aynı δ < 60 sn
+ *     kadar kayar, aralıklar birebir korunur. Kesintiden sonra birden çok parça
+ *     aynı muma düşerse hepsi o mumun açılışından dolar (pilotun "uyanınca
+ *     her tikte bir parça" davranışı; geçmiş mum yoksa ilk gerçek fiyat).
+ *   · en kötü / en iyi an ve dip–tepe her mumun O·H·L·C'sinden (pilot: 1 sn
+ *     miniTicker; mumun dibi/tepesi gerçek işlem uçlarıdır). START'ı içeren
+ *     mum ATLANIR (START'tan önceki fiyatları da taşır).
+ *   · Kapanmamış mum hiç gelmez (motor süzer); ileriye bakan fiyat yok.
+ * START dolumları canlı fiyattan (`canli-1s`, §3.6 · `TAZE_MS`; bayatsa motor
+ * MARKET_OFFLINE verir). START anı = canlı fiyatın zamanı.
+ *
+ * DEFTER: tur = bütün plan (seri plan tamamlanınca BİR kez sayar, §3.6). Turun
+ * dolumları (KARAR 2 defter) = oyuncunun SEÇTİĞİ planın dolumları; öteki plan
+ * karşılaştırmadır, dolumları ücretleriyle `sonuc.planlar`da tam kayıtlı.
+ * `netP1x` = seçilen planın net K/Z'si (brüt cent − defterdeki ücretler).
+ * Ücret dolum başına `dolumUcretiP1x` (terminal yuvarlaması, TS-0); pilotun
+ * kayan nokta toplamıyla farkı vektörde ayrı alan (`yuvarlamaFarkiP1x`).
+ *
+ * PLANI BIRAKMA (pilot "SEFERİ BIRAK", kararVer `{eylem:'birak'}`): pilotta
+ * sefer atılır, karne yok. Sunucuda kayıt silinmez → tur VOID
+ * (`sonuc.void = 'BIRAKILDI'`), net/seri/ödül yok, sefer açık kalır (yeni plan
+ * kurulabilir). Plan süresi dolduktan sonra bırakma yok (WINDOW_CLOSED: sonuç
+ * belirlendi, karne geliyor).
+ *
+ * ⚠ SAF: DB/Redis/saat yok; `Date.now()` yok.
+ */
+import { z } from 'zod'
+
+import type { Mum } from '../../market/klines.service'
+import { TurAcGovdesiSemasi, KararGovdesiSemasi } from '../train.schema'
+import {
+  type CanliFiyat,
+  type DersSabitleri,
+  type KalipAdimi,
+  type KalipAcilisi,
+  type KalipDolumu,
+  type TrainKalibi,
+  TrainHatasi,
+  dolumUcretiP1x,
+  sayiSabiti,
+} from '../kalip.arayuz'
+
+export const ZAMANA_YAYMA = 'zamana-yayma' as const
+
+/** Yürütme beslemesi: kapanmış 1m mumlar (yukarıda "OYUNCU YOKKEN"). */
+export const YURUTME_ARALIGI = '1m'
+const DAKIKA_MS = 60_000
+
+/** Pilot plan anahtarları (`PLAN={now,spread}`, satır 326). */
+export const PLANLAR = ['now', 'spread'] as const
+export type PlanId = (typeof PLANLAR)[number]
+
+/** Plan aralığı → ms (pilot `IVS`, satır 323; `SZ5ZQNBT`). */
+export const ARALIK_MS: Readonly<Record<string, number>> = { '1m': 60e3, '1h': 36e5, '4h': 4 * 36e5, '1d': 864e5 }
+
+/**
+ * Ders sabitleri — pilottan aynen, her biri kaynak izi kodlu. Ders JSON'u
+ * (`src/content/sk/train/dersler/p06.json`, TS-3) bunları AYNI adla taşır;
+ * kalıp çalışırken değeri YALNIZ oradan okur (bu tablo referans + test).
+ *   FEE        satır 319 `const FEE=0.001`                      UCT88WB1 (KARAR 3)
+ *   TUTARLAR   satır 330 `AMTS=[1000,5000,10000]` (VIRTUAL $)   BK69CW0G
+ *   PARCALAR   satır 330 `NS=[4,7,10,14]`                        SZ5ZQNBT
+ *   ARALIKLAR  satır 328 `IVS` 1m/1h/4h/1d                       SZ5ZQNBT
+ *   SEMBOLLER  satır 327 `SYMS` BTC/ETH/SOL USDT                 FKFSJ7D8
+ *   BERABERE   satır 556 `tie=r.amount*0.001`                    SZ5ZQNBT
+ * Liste sabitleri virgüllü dizedir (`DersSabiti.deger` sayı|dize|mantık).
+ */
+export const P06_SABITLERI = {
+  FEE: { deger: 0.001, kaynakIzi: 'UCT88WB1' },
+  TUTARLAR: { deger: '1000,5000,10000', kaynakIzi: 'BK69CW0G' },
+  PARCALAR: { deger: '4,7,10,14', kaynakIzi: 'SZ5ZQNBT' },
+  ARALIKLAR: { deger: '1m,1h,4h,1d', kaynakIzi: 'SZ5ZQNBT' },
+  SEMBOLLER: { deger: 'BTCUSDT,ETHUSDT,SOLUSDT', kaynakIzi: 'FKFSJ7D8' },
+  BERABERE: { deger: 0.001, kaynakIzi: 'SZ5ZQNBT' },
+} as const satisfies DersSabitleri
+
+/** Virgüllü liste sabiti; yoksa ya da boşsa hata (sabit uydurulmaz). */
+function listeSabiti(sabitler: DersSabitleri, ad: string): string[] {
+  const s = sabitler[ad]
+  if (!s || typeof s.deger !== 'string') throw new RangeError(`train: liste sabiti yok: ${ad}`)
+  const l = s.deger.split(',').map((x) => x.trim())
+  if (l.length === 0 || l.some((x) => x === '')) throw new RangeError(`train: liste sabiti bozuk: ${ad}`)
+  return l
+}
+function sayiListesi(sabitler: DersSabitleri, ad: string): number[] {
+  return listeSabiti(sabitler, ad).map((x) => {
+    const n = Number(x)
+    if (!Number.isSafeInteger(n) || n <= 0) throw new RangeError(`train: liste sabiti sayı değil: ${ad}=${x}`)
+    return n
+  })
+}
+
+// ─── KARAR (Zod) ────────────────────────────────────────────────────────────
+
+/** POST /sefer/:id/tur `karar` gövdesi: pilot kare 2 seçicileri (hepsi zorunlu; pilotta seçim yoksa START kilitli). */
+export const ZamanaYaymaKarariSemasi = z
+  .object({
+    sembol: z.string(),
+    /** VIRTUAL $ (tamsayı). */
+    tutar: z.number().int().positive(),
+    parca: z.number().int().positive(),
+    aralik: z.string(),
+    secim: z.enum(PLANLAR),
+  })
+  .strict()
+export type ZamanaYaymaKarari = z.infer<typeof ZamanaYaymaKarariSemasi>
+
+/** POST /tur/:id/karar gövdesi: planı bırak (pilot "SEFERİ BIRAK"). */
+export const ZamanaYaymaTurIciKarariSemasi = z.object({ eylem: z.literal('birak') }).strict()
+
+// ─── İÇ DURUM (pilot `r` nesnesi; JSON-güvenli) ─────────────────────────────
+
+export interface ParcaDolumu {
+  t: number
+  p: number
+  usd: number
+  q: number
+  fee: number
+  ucretP1x: number
+  kaynak: string
+}
+
+export interface ZamanaYaymaDurumu {
+  sym: string
+  amount: number
+  n: number
+  iv: string
+  ivMs: number
+  pick: PlanId
+  startAt: number
+  endAt: number
+  slice: number
+  fee: number
+  A: { qty: number; entry: number; fee: number; worst: number; best: number; fill: ParcaDolumu }
+  B: { qty: number; spent: number; fee: number; worst: number; best: number; fills: ParcaDolumu[] }
+  low: number
+  high: number
+}
+
+/** Pilot `yeniSefer` (satır 370): A tutarın tamamını, B ilk parçayı p'den alır; sonra `isaretle`. */
+function yeniSefer(c: ZamanaYaymaKarari, ivMs: number, fee: number, p: number, t: number, kaynak: string): ZamanaYaymaDurumu {
+  const qtyA = c.tutar / p
+  const r: ZamanaYaymaDurumu = {
+    sym: c.sembol, amount: c.tutar, n: c.parca, iv: c.aralik, ivMs, pick: c.secim, startAt: t, endAt: t + c.parca * ivMs,
+    slice: c.tutar / c.parca, fee,
+    A: { qty: qtyA, entry: p, fee: c.tutar * fee, worst: 0, best: 0, fill: { t, p, usd: c.tutar, q: qtyA, fee: c.tutar * fee, ucretP1x: dolumUcretiP1x(p, qtyA, fee), kaynak } },
+    B: { qty: 0, spent: 0, fee: 0, worst: 0, best: 0, fills: [] },
+    low: p, high: p,
+  }
+  parcaAl(r, p, t, kaynak)
+  isaretle(r, p)
+  return r
+}
+
+/** Pilot `parcaAl` (satır 376): son parça kalanı alır; ücret dolum tutarının FEE katı. */
+function parcaAl(r: ZamanaYaymaDurumu, p: number, t: number, kaynak: string): ParcaDolumu {
+  const son = r.B.fills.length === r.n - 1
+  const usd = son ? r.amount - r.B.spent : r.slice
+  const q = usd / p, fee = usd * r.fee
+  r.B.qty += q
+  r.B.spent += usd
+  r.B.fee += fee
+  const d: ParcaDolumu = { t, p, usd, q, fee, ucretP1x: dolumUcretiP1x(p, q, r.fee), kaynak }
+  r.B.fills.push(d)
+  return d
+}
+
+/* pilot satır 381-384 */
+const degerA = (r: ZamanaYaymaDurumu, p: number) => r.A.qty * p
+const degerB = (r: ZamanaYaymaDurumu, p: number) => r.B.qty * p + (r.amount - r.B.spent)
+const ortA = (r: ZamanaYaymaDurumu) => (r.amount + r.A.fee) / r.A.qty
+const ortB = (r: ZamanaYaymaDurumu) => (r.B.spent + r.B.fee) / r.B.qty
+
+/** Pilot `isaretle` (satır 385): dip/tepe + iki planın en kötü/en iyi net anı (grafik örnekleri yok — gösterim). */
+function isaretle(r: ZamanaYaymaDurumu, p: number): void {
+  r.low = Math.min(r.low, p)
+  r.high = Math.max(r.high, p)
+  const a = degerA(r, p) - r.amount - r.A.fee, b = degerB(r, p) - r.amount - r.B.fee
+  r.A.worst = Math.min(r.A.worst, a)
+  r.A.best = Math.max(r.A.best, a)
+  r.B.worst = Math.min(r.B.worst, b)
+  r.B.best = Math.max(r.B.best, b)
+}
+
+/** Pilot `ozetle` (satır 393) çıktısının bir planı. */
+export interface PilotPlanOzeti {
+  avg: number
+  qty: number
+  final: number
+  fee: number
+  fills: number
+  gross: number
+  pl: number
+  worst: number
+  best: number
+  range: number
+  vsLow: number
+}
+
+function ozetle(r: ZamanaYaymaDurumu, p: number): { A: PilotPlanOzeti; B: PilotPlanOzeti } {
+  const A = { avg: ortA(r), qty: r.A.qty, final: degerA(r, p), fee: r.A.fee, fills: 1 } as PilotPlanOzeti
+  const B = { avg: ortB(r), qty: r.B.qty, final: degerB(r, p), fee: r.B.fee, fills: r.B.fills.length } as PilotPlanOzeti
+  for (const [o, s] of [[A, r.A], [B, r.B]] as const) {
+    o.gross = o.final - r.amount
+    o.pl = o.gross - o.fee
+    o.worst = s.worst
+    o.best = s.best
+    o.range = s.best - s.worst
+    o.vsLow = (o.avg / r.low - 1) * 100
+  }
+  return { A, B }
+}
+
+/** Pilot `basabas` (satır 405): net 0 fiyatına gereken hareket. */
+export const basabas = (avg: number, endP: number) => ({ d: avg - endP, p: (avg / endP - 1) * 100 })
+/** Pilot `r2` (satır 340). */
+const r2 = (v: number) => Math.round(v * 100) / 100
+
+const kopya = (r: ZamanaYaymaDurumu): ZamanaYaymaDurumu => JSON.parse(JSON.stringify(r)) as ZamanaYaymaDurumu
+
+// ─── SONUÇ ──────────────────────────────────────────────────────────────────
+
+export interface PlanSonucu {
+  ort: number
+  adet: number
+  sonDeger: number
+  brut: number
+  ucret: number
+  net: number
+  enKotu: number
+  enIyi: number
+  genislik: number
+  diptenUzakYuzde: number
+  dolumSayisi: number
+  basabas: { fark: number; yuzde: number }
+  /** Defter birimi (P1X = cent): brüt en yakın cent, ücret dolum başına (terminal), net = brüt − ücret. */
+  brutP1x: number
+  ucretP1x: number
+  netP1x: number
+  dolumlar: Array<{ zamanMs: number; fiyat: number; usd: number; adet: number; ucretP1x: number; kaynak: string }>
+}
+
+function planSonucu(o: PilotPlanOzeti, endP: number, amount: number, dolumlar: readonly ParcaDolumu[]): PlanSonucu {
+  const be = basabas(o.avg, endP)
+  const brutP1x = Math.round(o.final * 100) - amount * 100
+  const ucretP1x = dolumlar.reduce((a, d) => a + d.ucretP1x, 0)
+  return {
+    ort: o.avg, adet: o.qty, sonDeger: o.final, brut: o.gross, ucret: o.fee, net: o.pl, enKotu: o.worst, enIyi: o.best,
+    genislik: o.range, diptenUzakYuzde: o.vsLow, dolumSayisi: o.fills, basabas: { fark: be.d, yuzde: be.p },
+    brutP1x, ucretP1x, netP1x: brutP1x - ucretP1x,
+    dolumlar: dolumlar.map((d) => ({ zamanMs: d.t, fiyat: d.p, usd: d.usd, adet: d.q, ucretP1x: d.ucretP1x, kaynak: d.kaynak })),
+  }
+}
+
+/** Seçilen planın defter dolumları (pilot A = now, B = spread). */
+const planDolumlari = (r: ZamanaYaymaDurumu, plan: PlanId): ParcaDolumu[] => (plan === 'now' ? [r.A.fill] : r.B.fills)
+const dolum = (d: ParcaDolumu): KalipDolumu => ({ zamanMs: d.t, fiyat: d.p, adet: d.q, yon: 'BUY', ucretP1x: d.ucretP1x, kaynak: d.kaynak })
+
+export interface ZamanaYaymaSonucu {
+  kalip: typeof ZAMANA_YAYMA
+  plan: ZamanaYaymaKarari
+  baslangicMs: number
+  /** Plan bitişi (START + n × aralık). */
+  planBitisMs: number
+  /** Bitiş fiyatının alındığı an (ilk 1m mum açılışı ≥ planBitisMs). */
+  bitisMs: number
+  bitisFiyati: number
+  dip: number
+  tepe: number
+  dipTepeYuzde: number
+  planlar: Record<PlanId, PlanSonucu>
+  /** Pilot karne: d = parçalı net − hepsi-şimdi net; |d| ≤ berabere eşiği → önde yok. */
+  fark: number
+  berabereEsigi: number
+  onde: PlanId | null
+  /** Pilot `yumusak`: r2(parçalı en kötü − hepsi-şimdi en kötü) > 0. */
+  yumusatti: boolean
+  /** Seçilen plan önde mi; berabere → null. */
+  secimOnde: boolean | null
+  netP1x: number
+  ucretP1x: number
+}
+
+/** Pilot `ozetle` + `karneCiz` + `cumle` hesapları (satır 393-397, 556-557, 607). */
+function sonucla(r: ZamanaYaymaDurumu, p: number, t: number, berabereOrani: number): ZamanaYaymaSonucu {
+  const o = ozetle(r, p)
+  const now = planSonucu(o.A, p, r.amount, [r.A.fill])
+  const spread = planSonucu(o.B, p, r.amount, r.B.fills)
+  const d = o.B.pl - o.A.pl, tie = r.amount * berabereOrani
+  const onde: PlanId | null = Math.abs(d) <= tie ? null : d > 0 ? 'spread' : 'now'
+  const secilen = r.pick === 'now' ? now : spread
+  return {
+    kalip: ZAMANA_YAYMA,
+    plan: { sembol: r.sym, tutar: r.amount, parca: r.n, aralik: r.iv, secim: r.pick },
+    baslangicMs: r.startAt, planBitisMs: r.endAt, bitisMs: t, bitisFiyati: p,
+    dip: r.low, tepe: r.high, dipTepeYuzde: (r.high / r.low - 1) * 100,
+    planlar: { now, spread },
+    fark: d, berabereEsigi: tie, onde, yumusatti: r2(o.B.worst - o.A.worst) > 0,
+    secimOnde: onde === null ? null : onde === r.pick,
+    netP1x: secilen.netP1x, ucretP1x: secilen.ucretP1x,
+  }
+}
+
+// ─── ANLIK (kare 3 plan tablosu; istemci hesaplamaz) ────────────────────────
+
+export interface ZamanaYaymaAnlik {
+  parca: number
+  toplamParca: number
+  /** Sıradaki parçanın plan saati (pilot geri sayımı); hepsi alındıysa null. */
+  siradakiParcaMs: number | null
+  planBitisMs: number
+  fiyat: number
+  planlar: Record<PlanId, { ort: number; adet: number; nakit: number; deger: number; ucret: number; net: number; enKotu: number }>
+  /** Pilot kare 3 "FARK": (parçalı değer − ücret) − (hepsi-şimdi değer − ücret). */
+  fark: number
+}
+
+/**
+ * Açık turun o anki tablosu (pilot `seferCiz` + `planTablo`, satır 476-519):
+ * canlı fiyat önce `isaretle`nir (pilotta akış her tikte yapar), sonra okunur.
+ * Saf: durum kopyalanır, değişmez.
+ */
+export function zamanaYaymaAnlik(durum: ZamanaYaymaDurumu, fiyat: number): ZamanaYaymaAnlik {
+  if (!(fiyat > 0) || !Number.isFinite(fiyat)) throw new RangeError(`train: geçersiz fiyat ${fiyat}`)
+  const r = kopya(durum)
+  isaretle(r, fiyat)
+  const nf = r.B.fills.length
+  const vA = degerA(r, fiyat), vB = degerB(r, fiyat)
+  return {
+    parca: nf, toplamParca: r.n, siradakiParcaMs: nf < r.n ? r.startAt + nf * r.ivMs : null, planBitisMs: r.endAt, fiyat,
+    planlar: {
+      now: { ort: ortA(r), adet: r.A.qty, nakit: 0, deger: vA, ucret: r.A.fee, net: vA - r.amount - r.A.fee, enKotu: r.A.worst },
+      spread: { ort: ortB(r), adet: r.B.qty, nakit: r.amount - r.B.spent, deger: vB, ucret: r.B.fee, net: vB - r.amount - r.B.fee, enKotu: r.B.worst },
+    },
+    fark: (vB - r.B.fee) - (vA - r.A.fee),
+  }
+}
+
+// ─── KALIP ──────────────────────────────────────────────────────────────────
+
+function mumuDenetle(m: Mum): void {
+  for (const v of [m.open, m.high, m.low, m.close]) {
+    if (!Number.isFinite(v) || v <= 0) throw new RangeError(`train: bozuk mum ${m.openTime}`)
+  }
+  if (m.closeTime - m.openTime + 1 !== DAKIKA_MS || m.openTime % DAKIKA_MS !== 0) {
+    throw new RangeError(`train: zamana-yayma 1m mum ister (${m.openTime})`)
+  }
+}
+
+export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu> = {
+  id: ZAMANA_YAYMA,
+  canliFiyatGerekir: true,
+
+  dogrula(sabitler, karar) {
+    const k = ZamanaYaymaKarariSemasi.safeParse(karar)
+    if (!k.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid plan', { hatalar: k.error.issues.map((i) => i.path.join('.')) })
+    const c = k.data
+    const izin: Array<[keyof ZamanaYaymaKarari, boolean]> = [
+      ['sembol', listeSabiti(sabitler, 'SEMBOLLER').includes(c.sembol)],
+      ['tutar', sayiListesi(sabitler, 'TUTARLAR').includes(c.tutar)],
+      ['parca', sayiListesi(sabitler, 'PARCALAR').includes(c.parca)],
+      ['aralik', listeSabiti(sabitler, 'ARALIKLAR').includes(c.aralik) && ARALIK_MS[c.aralik] !== undefined],
+    ]
+    const disari = izin.filter(([, ok]) => !ok).map(([ad]) => ad)
+    if (disari.length) throw new TrainHatasi('INVALID_DECISION', 'Plan option is not offered', { hatalar: disari })
+    return c
+  },
+
+  ac(sabitler, karar, canli): KalipAcilisi<ZamanaYaymaDurumu> {
+    if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'No live price')
+    if (canli.sembol !== karar.sembol) throw new RangeError(`train: canlı fiyat ${canli.sembol}, plan ${karar.sembol}`)
+    const r = yeniSefer(karar, ARALIK_MS[karar.aralik]!, sayiSabiti(sabitler, 'FEE'), canli.fiyat, canli.zamanMs, 'canli-1s')
+    return { durum: 'ACIK', sembol: karar.sembol, aralik: YURUTME_ARALIGI, dolumlar: planDolumlari(r, r.pick).map(dolum), durumVerisi: r }
+  },
+
+  ilerlet(sabitler, tur, mumlar): KalipAdimi<ZamanaYaymaDurumu> {
+    const r = kopya(tur.durumVerisi)
+    const yeni: ParcaDolumu[] = []
+    for (const m of mumlar) {
+      mumuDenetle(m)
+      if (m.openTime < r.startAt) continue // START'ı içeren (ya da önceki) mum: START öncesi fiyat taşır
+      while (r.B.fills.length < r.n && m.openTime >= r.startAt + r.B.fills.length * r.ivMs) {
+        yeni.push(parcaAl(r, m.open, m.openTime, `mum-1m:${m.openTime}`))
+        isaretle(r, m.open)
+      }
+      if (r.B.fills.length === r.n && m.openTime >= r.endAt) {
+        isaretle(r, m.open)
+        const sonuc = sonucla(r, m.open, m.openTime, sayiSabiti(sabitler, 'BERABERE'))
+        return {
+          durum: 'KAPANDI', durumVerisi: r, netP1x: sonuc.netP1x, sonuc: sonuc as unknown as Record<string, unknown>,
+          dolumlar: r.pick === 'spread' ? yeni.map(dolum) : [],
+        }
+      }
+      for (const p of [m.open, m.high, m.low, m.close]) isaretle(r, p)
+    }
+    return { durum: 'ACIK', durumVerisi: r, dolumlar: r.pick === 'spread' ? yeni.map(dolum) : [] }
+  },
+
+  kararVer(_sabitler, tur, karar, _canli, simdiMs): KalipAdimi<ZamanaYaymaDurumu> {
+    const k = ZamanaYaymaTurIciKarariSemasi.safeParse(karar)
+    if (!k.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid decision')
+    const r = tur.durumVerisi
+    if (simdiMs >= r.endAt) throw new TrainHatasi('WINDOW_CLOSED', 'Plan time is over; the scorecard is coming', { planBitisMs: r.endAt })
+    return {
+      durum: 'VOID', dolumlar: [], durumVerisi: r,
+      sonuc: { void: 'BIRAKILDI', birakmaMs: simdiMs, parca: r.B.fills.length, toplamParca: r.n },
+    }
+  },
+}
+
+// ─── UÇ İŞLEYİCİSİ (POST /sefer/:id/tur · POST /tur/:id/karar; mount TS-1) ──
+
+/** Motorun işleyiciye gereken yüzü: `BellekTurMotoru` (test ikizi) ya da TS-1 DB servisi. */
+export interface TurMotoru<T> {
+  turAc(g: { seferId: string; kalip: typeof ZAMANA_YAYMA; karar: unknown; canli: CanliFiyat | null; idemKey: string; oyuncuKarari: boolean }): T
+  kararVer(turId: string, karar: unknown, canli: CanliFiyat | null): T
+}
+
+/** POST /sefer/:id/tur — zarf `TurAcGovdesiSemasi`, karar kalıbın Zod'u (motor `dogrula`yı çağırır). Plan oyuncunundur. */
+export function zamanaYaymaTurAc<T>(motor: TurMotoru<T>, g: { seferId: string; govde: unknown; canli: CanliFiyat | null; idemKey: string }): T {
+  const z0 = TurAcGovdesiSemasi.safeParse(g.govde)
+  if (!z0.success || z0.data.kalip !== ZAMANA_YAYMA) throw new TrainHatasi('INVALID_DECISION', 'Invalid body')
+  return motor.turAc({ seferId: g.seferId, kalip: ZAMANA_YAYMA, karar: z0.data.karar, canli: g.canli, idemKey: g.idemKey, oyuncuKarari: true })
+}
+
+/** POST /tur/:id/karar — zarf `KararGovdesiSemasi`; yalnız `{eylem:'birak'}`. */
+export function zamanaYaymaKararVer<T>(motor: TurMotoru<T>, g: { turId: string; govde: unknown; canli: CanliFiyat | null }): T {
+  const z0 = KararGovdesiSemasi.safeParse(g.govde)
+  if (!z0.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid body')
+  return motor.kararVer(g.turId, z0.data.karar, g.canli)
+}
+
