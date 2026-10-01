@@ -1,0 +1,227 @@
+{
+ "grup": "train",
+ "dil": "tr",
+ "durum": "pending",
+ "kaynak": "el — train.icerik.json'un Türkçesi; aynı turda yazıldı (TS-4). train.ders.* TR'si pilotların data-tr metninden. Onay yazanın işi değil: TR denetimi M5 S6-b'.",
+ "sayfalar": {
+  "train.page": {
+   "baslik": "Train",
+   "nedir": "Canlı piyasa verisinde, sanal parayla oynanan dersler. Öğretmen piyasanın kendisi: kurallar oynarken anlatılır, dersin ana cümlesi kendi turlarından sonra gelir.",
+   "nasil": [
+    "Tur tek denemedir. Sefer, günlere yayılabilen tur dizisidir. Defter her turu ve ücreti listeler; karne biten seferi özetler.",
+    "Her dersin kendi VIRTUAL $ bakiyesi vardır. Cüzdanına hiç dokunulmaz.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Kendin açtığın ve gerçek mumla kapanan tur, kazansan da kaybetsen de Daily Streak'ine sayılır.",
+    "Seri günü, kararı verdiğin UTC günüdür; bir gün bir kez sayılır.",
+    "Canlı fiyat yoksa: OFFLINE, yeni bir şey açılmaz. Açık tur bekler; kaçan mumlar borsanın gerçek geçmiş kaydından okunur.",
+    "O kayıt da okunamazsa tur VOID olur: defterinde kalır, hiçbir şeye sayılmaz.",
+    "Train'de tur, sefer ya da yol için gold ve rozet verilmez: miktar kararlaşmadı."
+   ],
+   "prototip": "Her turu, ücreti ve sonucu oyun sunucusu yürütür, sen yokken de; telefonun yalnız gösterir. Fiyat Binance'ten canlı gelir, hiçbir mum uydurulmaz.",
+   "dengeler": [
+    "Hızı canlı mumlar belirler: bir tur saatler, bir sefer günler sürebilir.",
+    "İsabet oranı sözü yok. Sonuç piyasa ne yaparsa odur."
+   ]
+  },
+  "train.lesson": {
+   "baslik": "Bugünün dersi",
+   "nedir": "Sıradaki ders: açık seferin varsa o, yoksa sana açık sıradaki ders.",
+   "nasil": [
+    "Karttaki süre gerçek mum zamanından gelir: mum boyu × tur.",
+    "Bir derste aynı anda tek sefer açık olabilir.",
+    "Başlamak canlı fiyat ister. Fiyat yoksa ders OFFLINE gösterir, başlamaz.",
+    "Dersin ana cümlesi seferin sonunda, kendi sayılarından yazılarak gelir."
+   ],
+   "prototip": "Bu dersi oyun sunucusu seferlerinden seçer ve her turu tutar; hiçbir şey yalnız telefonunda durmaz."
+  },
+  "train.lessons": {
+   "baslik": "Dersler",
+   "nedir": "Oynamaya hazır her ders. İstediğini, istediğin sırayla seç: dersler kilitli değil.",
+   "nasil": [
+    "Yalnız denetimden geçmiş, oynanabilir dersler listelenir. Sayı hedef değil, şu an yayında olanlardır.",
+    "KARAR dersleri: sen seçersin, seçimini mumlar puanlar.",
+    "ALGI dersleri: canlı grafiği okursun. Kural hemen, yanında nedeniyle puanlar; ya da mum kapanınca fiyat puanlar.",
+    "Soru, canlı grafikte tek bir anda 2–3 seçenektir; veriden kopuk sınav yoktur.",
+    "Düz bilgiler ders değildir: bunun gibi ⓘ satırlarında durur."
+   ],
+   "prototip": "Liste oyun sunucusundan gelir. Ders orada yayımlanınca görünür; kuralları herkes için aynıdır.",
+   "dengeler": [
+    "Dersler küçük partilerle gelir; liste kısa başlar."
+   ]
+  },
+  "train.paths": {
+   "baslik": "Yollar",
+   "nedir": "Derslerden bir merdiven. İlk yol açıktır; her yol bir sonrakini açar.",
+   "nasil": [
+    "Sonraki yol, bulunduğun yolun kapanış seferini bitirince açılır: o yolun fikirlerini birlikte kullanan sefer.",
+    "Yoldaki her dersi bitirmen gerekmez. Kapanış seferi yeter.",
+    "Yolun içindeki dersler serbesttir; yalnız yoldan yola geçiş kilitlidir.",
+    "Bitmek, kuralın sonuna kadar oynamaktır. Tamamlanan sefer de iflas da sayılır; kâr şartı yok.",
+    "VOID sefer sayılmaz.",
+    "Kilitli yol, onu neyin açtığını tek satırla söyler.",
+    "Yolun ders sayısı şu an yayında olanlardır."
+   ],
+   "prototip": "Yolları oyun sunucusu biten seferlerinden açar. Yol satın alınmaz, atlanmaz."
+  },
+  "train.truemind": {
+   "baslik": "TRUE MIND",
+   "nedir": "TRUE MIND'ın, kendi ekranında tutulan aynı puan: gün be gün gelip hareket etmenin ölçüsü.",
+   "nasil": [
+    "Hareket: biten bir LFA zinciri (Omegatsu), Item Terminal'de piyasa fiyatından bir işlem ya da kapanan bir Pro pozisyonu.",
+    "Train turları burada hareket sayılmaz: Daily Streak'ine sayılır, TRUE MIND'a değil.",
+    "Taban 1. Asla altına inmez.",
+    "Hiçbir şey ödemez: Gold yok, eşya yok."
+   ],
+   "prototip": "Oyun sunucusunda tutulur ve roll edilir. Bu kart yalnız gösterir."
+  },
+  "train.practice": {
+   "baslik": "Pratik",
+   "nedir": "Derslerin öğrettiğini canlı fiyatta kullandığın üç yere kısayol.",
+   "nasil": [
+    "DŌJŌ: LFA pratiği.",
+    "CRYPTOTERMINAL: Fun terminali, canlı fiyat ve VIRTUAL $.",
+    "ARCADE: canlı fiyatta yukarı ya da aşağı turları.",
+    "Orada o yerin kendi kurallarıyla oynarsın. Ders turu değildir; derse ya da yola sayılmaz."
+   ],
+   "prototip": "Her yer kendi kaydını oyun sunucusunda tutar; bu bölüm yalnız onları açar."
+  },
+  "train.masterclass": {
+   "baslik": "Masterclass",
+   "nedir": "Zor katman: tek seferde birden çok fikir, her dersle aynı kurallarla.",
+   "nasil": [
+    "Zorlaştırmak için hiçbir ayar değişmez: ücret, mum ve sınırlar derslerinkidir.",
+    "Zor, çünkü tek seferde birden çok fikri birleştirir, daha uzun sürer ve ipucu satırı göstermez; açıklama ⓘ'sinde kalır.",
+    "Üstüne kurulduğu yolun kapanış seferinden sonra açılır.",
+    "Kilitliyken onu neyin açtığını tek satırla söyler. Satın alınmaz, atlanmaz."
+   ],
+   "prototip": "Oyun sunucusu onu biten seferlerinden açar.",
+   "dengeler": [
+    "Uzun seferler canlı mumda daha çok gün ister."
+   ]
+  },
+  "train.ders.p01": {
+   "baslik": "Risk ve ödül",
+   "nedir": "TP, turun kârını aldığı fiyattır. SL, zararını aldığı fiyattır. İkisini de ATR ile seçersin: şu anki ortalama 15 dakikalık mum boyu. R:R, kaybın maliyeti olan her dolar karşılığında kazancın ne ödediğidir. Net R:R ücreti de sayar.",
+   "nasil": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri.",
+    "Grafik ve ATR: 15 dakikalık mumlar.",
+    "Her tur canlı fiyattan long açılır.",
+    "Yalnız TP ve SL'yi seçersin, 0,5–3 ATR arası.",
+    "Her tur SL'de, ücret dahil VIRTUAL $100 riske eder. Büyüklük buna göre.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "TP'ye ya da SL'ye dokunan ilk işlem turu kapatır.",
+    "Bir tur saatler sürebilir. Uygulamadan çık: turu sunucu sürdürür.",
+    "On tur bir seferdir. Günlere yayılır.",
+    "Bağlantı yoksa: OFFLINE, tur açılmaz."
+   ],
+   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p02": {
+   "baslik": "Pozisyon boyutu seferi",
+   "nedir": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.",
+   "nasil": [
+    "BTCUSDT 15m. Son 20 mumun tepesinin üstünde kapanış long sinyalidir; dibinin altında short.",
+    "Stop 1 ATR(14) uzakta, hedef 1.5 ATR. 2 saatte (8 mum) ikisi de olmazsa piyasadan çıkış.",
+    "Boyut = riskteki tutar ÷ (stop mesafesi + giriş ve stop ücreti). Stop yine tam senin %'ni götürür.",
+    "30 işlem, günde en çok 5. Başlangıcın yarısının altında sefer biter.",
+    "Sinyaller 7/24 gelir, bir sonraki 15m kapanışa dek seni bekler. Yüzdeni seç, Aç'a bas: canlı fiyattan girersin; sinyalden girişe süren kaydedilir.",
+    "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5×, 2× ya da 2,5×'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
+    "Süre dolarsa deftere kaçırıldı yazılır. Uygulama dışındayken: geçerli, hataya sayılmaz. Uygulama açıkken: hata, karnede sayılır.",
+    "Kural kaydı: henüz ölçülmedi. Seferin bunu canlı sayar.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $). Sonuç = brüt − ücret. Kayma yok."
+   ],
+   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p03": {
+   "baslik": "Kırılım: gerçek mi, sahte mi?",
+   "nedir": "Aralık, fiyatın son 5 saatte gezdiği yerdir. Fiyat dışarı adım attığında bazı kırılımlar sürer, bazıları içeri geri kayar. Ne kadar kanıt isteyeceğine sen karar verirsin; sonraki 5 mum (75 dakika) o seçimin neye değdiğini gösterir.",
+   "nasil": [
+    "Aralık: kapanmış son 20 adet 15 dakikalık mumun (5 saat) en yüksek ve en düşük değeri. Her 15 dakikada yeniden çizilir.",
+    "Kırılım: canlı fiyat aralığın tepesini aşar ya da tabanını deler. 60 saniyen var, mumun kapanışını hiç geçmez.",
+    "Hemen gir: kırılım yönünde, canlı fiyattan VIRTUAL $1,000.",
+    "Bekle: kırılım mumu dışarıda kapanır VE hacmi 20 mum ortalamasını aşarsa girersin. Giriş o kapanıştan.",
+    "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Daily Streak'e sayılmaz.",
+    "Puan: kırılım mumundan 5 mum (75 dakika) sonra. Kapanış seviyenin ötesindeyse TUTTU, değilse GERİ DÖNDÜ. Pozisyon orada kapanır; sen yokken de.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $)."
+   ],
+   "prototip": "Canlı Binance fiyatı. Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p04": {
+   "baslik": "Destek ve direnç bölgeleri",
+   "nedir": "Destek, alıcıların daha önce devreye girip fiyatı yukarı çevirdiği fiyat alanıdır. Direnç, satıcıların ağır basıp fiyatı aşağı çevirdiği alandır. Fiyat nadiren aynı rakamdan döndüğü için bunlar çizgi değil, alan olarak işaretlenir.",
+   "nasil": [
+    "Canlı BTCUSDT 5m grafiğinde sürükleyerek bölge işaretle. Aynı anda en çok 3 açık.",
+    "Fiyatın altındaysa destek, üstündeyse direnç. Kendiliğinden konur.",
+    "Kilitle. Ondan sonra yeri değişmez.",
+    "Birim: ATR(14), Wilder yumuşatmalı ortalama gerçek aralık; kilitlediğin an bir kez belirlenir.",
+    "İlk değme puanı başlatır. TUTTU: 6 mum içinde fiyat 1 ATR uzaklaşır. KIRILDI: önce bir mum uzak kenarın ötesinde kapanır. TEPKİSİZ: ikisi de olmaz.",
+    "24 saatte ulaşılmazsa: SINANMADI, puan yok."
+   ],
+   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil.",
+   "dengeler": [
+    "Fiyat geri gelene kadar bölge yalnızca bir tahmindir."
+   ]
+  },
+  "train.ders.p05": {
+   "baslik": "Geç giriş",
+   "nedir": "BTC, ETH ya da SOL hızlı hareket etmeye başlayınca terminal bunu işaretler. Peşinden gidersin ya da bırakırsın. Hangisinin doğru olduğunu kimse söylemez. Her tur bir geri gösterimle biter: hareketin tamamı, üstünde senin girişin. Üç girişten sonra kendi sayıların sana döner.",
+   "nasil": [
+    "İşaret: son 3 adet 15 dakikalık mumda en dipten (ya da en tepeden) canlı fiyata mesafe ≥ 2.5× ATR(14). ATR(14) kapanmış 15 dakikalık mumlardan, Wilder yumuşatmasıyla gelir.",
+    "İşaretten sonra peşinden gitmek ya da bırakmak için 15:00 var.",
+    "Hareketin başı = o dip ya da tepe. Stop'un oradadır.",
+    "Hedef: girişinden aynı mesafe ötede (1:1). Tur stop, hedef ya da 2 saat dolunca biter.",
+    "Uygulamayı kapatsan da tur sürer. Gerçek mumla biter; geri gösterim seni bekler.",
+    "Büyüklük: giriş başına VIRTUAL $1,000. Geç giriş, geniş stop, daha çok risk.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "R = net sonuç ÷ risk. Risk = stop'ta kaybın, giriş ve stop ücretleri dahil.",
+    "Hareketteki yer = (giriş − baş) ÷ (zirve − baş); zirve = baştan sonra, tur bitene dek en uç fiyat."
+   ],
+   "prototip": "Canlı Binance fiyatı. Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p06": {
+   "baslik": "Şimdi mi, parçalı mı?",
+   "nedir": "Hepsini bir kerede almak, tutarın tamamını tek bir fiyata bağlar: bugünkü fiyata. Parça parça almak onu birkaç fiyata yayar; ortalaman yolun bir yerine düşer.",
+   "nasil": [
+    "Coin, tutar, parça sayısı ve aralığı seç.",
+    "Gerçekte seçeceğin planı işaretle. İkisi de yürür.",
+    "Hepsi şimdi: tutarın tamamını canlı fiyattan alır. Parçalı, ilk parçayı şimdi, kalanını takvimle alır; her biri o anın canlı fiyatından.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $). Ücret nakitten, dolum tutarının üstüne ödenir.",
+    "Sonunda karne ikisini karşılaştırır. Geçmiş tarih oynatılmaz."
+   ],
+   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil.",
+   "dengeler": [
+    "Parçalı alım daha iyi fiyat sözü vermez. Sefer boyunca fiyat yükselirse sonraki parçalar pahalıya gelir ve hepsi-şimdi önde biter.",
+    "Küçültebildiği şey: tek bir kötü giriş anının pişmanlığı ve sonucunun ne kadar geniş salındığı; çünkü paranın bir kısmı nakitte bekler."
+   ]
+  },
+  "train.ders.p07": {
+   "baslik": "Çıkış kapasitesi",
+   "nedir": "Satış, alışları en üstten aşağı doğru yer. Defter ne kadar derinse fiyat o kadar az geri çekilir. Büyük piyasa değeri kendi kendine satılmaz. Çıkış kapasitesi, defterin şu an ne kadarını kaldırabildiğidir.",
+   "nasil": [
+    "Her birinde 10.000 VIRTUAL $ sat. Defterleri oku. Kaymayı tahmin et.",
+    "Dolum, kilitten sonraki defterle hesaplanır.",
+    "Canlı borsa emir defteri, 2,5 sn'de bir yenilenir.",
+    "Tutarın orta fiyattan coin'e çevrilir ve kademe kademe satılır.",
+    "Kayma = ort. dolum ile orta fiyat farkı.",
+    "Çıkış maliyeti = kayma + ücret.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $); derinlik onu küçültmez.",
+    "Puan yalnız kaymadan. Defter yoksa sayı da yok."
+   ],
+   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+  },
+  "train.ders.p08": {
+   "baslik": "Teminat ve tasfiye",
+   "nedir": "Teminat, bu tek pozisyona kilitlediğin VIRTUAL $. Zarar onu bakım seviyesine indirirse borsa pozisyonu senin yerine kapatır. Bu zorunlu kapanışa tasfiye denir.",
+   "nasil": [
+    "İzole teminat: yalnız bu teminat kaybedilebilir.",
+    "m = %0,5 bakım teminatı, varsayım.",
+    "Tasfiye fiyatı, long: giriş × (1 − 1/L) ÷ (1 − m); short: giriş × (1 + 1/L) ÷ (1 + m).",
+    "Kısa yol: mesafe ≈ 1/L − m.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti K/Z'den düşer.",
+    "Tasfiye tüm teminatı alır, çıkış ücreti içinde. Funding yok.",
+    "Fiyat = son BTCUSDT işlemi. ATR(14) = kapanmış saatlik mumların Wilder yumuşatmalı ortalama gerçek aralığı."
+   ],
+   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+  }
+ }
+}
