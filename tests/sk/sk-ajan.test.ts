@@ -59,7 +59,8 @@ import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_YAYIN_KANALI, yayinla } from '../../src/features/sk/sk.yayin';
 import { NOTIFICATION_TEMPLATES } from '../../src/seed/notification-templates.data';
 import { PUSH_SABLONU } from '../../src/features/sk-ajan/ajan.bildirim';
-import { AjanIzleyici, ajanHerhangiAcikMi, type AjanFiyatKaynagi } from '../../src/features/sk-ajan/ajan.izleyici';
+import { AjanIzleyici, ajanFiyatKaynagi, ajanHerhangiAcikMi, type AjanFiyatKaynagi } from '../../src/features/sk-ajan/ajan.izleyici';
+import { SK_AJAN_BOARD_MS, SK_AJAN_FIYAT_MS, SK_AJAN_KESIM_MS, startSkAjanWorker } from '../../src/workers/sk-ajan.worker';
 import {
   AGENT_SAYS,
   AGENT_SCOPE,
@@ -325,8 +326,9 @@ describe('J3 · hızlı hareket eşiği', () => {
     const iz = izleyiciKur();
     saat = t0;
     expect((await iz.fiyatTik(new Date(t0))).izleme).toBe(1);
+    // Hareket sürüyor (+%0,60, eşiğin üstünde) ama pazar kilidi 5 dk: ikinci mesaj YOK.
     saat = t0 + 1_000;
-    tikEkle('BTC', 100_500, t0 + 1_000);
+    tikEkle('BTC', 100_600, t0 + 1_000);
     expect((await iz.fiyatTik(new Date(t0 + 1_000))).izleme).toBe(0);
     const m = await mesajlar(A, 'WATCH_MOVE');
     expect(m).toHaveLength(1);
@@ -717,6 +719,60 @@ describe('J9 · saf kurallar ve şablonlar', () => {
       expect(s!.variants.map((v) => v.locale).sort()).toEqual(['en-US', 'tr-TR']);
       expect(IOS_KABUL.has(s!.deepLink ?? '')).toBe(true);
       for (const v of s!.variants) if (v.body.includes('{{price}}')) expect(v.body).toMatch(/Simulated|Simülasyon/);
+    }
+  });
+});
+
+// ── J10 ──────────────────────────────────────────────────────────────────────
+describe('J10 · üretim fiyat okuyucusu ve worker ritmi', () => {
+  const ONEK = `test:sk-ajan:${process.pid}:ticks`;
+  afterAll(async () => {
+    if (redisClient.isOpen) await redisClient.del(`${ONEK}:BTC:1s`);
+  });
+
+  it('ajanFiyatKaynagi: olc = [t−5 sn, t] içindeki SON tik (bayatsa null); ilk = aralıktaki İLK tik', async () => {
+    const t = 1_790_000_000_000;
+    const k = `${ONEK}:BTC:1s`;
+    await redisClient.del(k);
+    await redisClient.zAdd(k, [
+      { score: t - 300_000, value: `${t - 300_000}:100000` },
+      { score: t - 200_000, value: `${t - 200_000}:100100` },
+      { score: t - 4_000, value: `${t - 4_000}:100400` },
+    ]);
+    const f = ajanFiyatKaynagi(redisClient, ONEK);
+    expect(await f.olc('BTC', t)).toEqual({ price: 100_400, at: t - 4_000 });
+    expect(await f.olc('BTC', t + 1_001)).toBeNull(); // son tik 5,001 sn önce → OFFLINE
+    expect(await f.ilk('BTC', t - WATCH_WINDOW_MS, t)).toEqual({ price: 100_000, at: t - 300_000 });
+    expect(await f.ilk('BTC', t - 250_000, t)).toEqual({ price: 100_100, at: t - 200_000 });
+    expect(await f.olc('ETH', t)).toBeNull();
+  });
+
+  it('startSkAjanWorker: üç ritim (1 sn · 10 sn · 60 sn), meşgulken üst üste binmez, durdurulur', async () => {
+    jest.useFakeTimers();
+    try {
+      let bekleyen: (() => void) | null = null;
+      const iz = {
+        fiyatTik: jest.fn(() => new Promise<Record<string, unknown>>((r) => { bekleyen = () => r({ izleme: 0 }); })),
+        boardTik: jest.fn().mockResolvedValue({ dusus: 0 }),
+        kesimTara: jest.fn().mockResolvedValue({ odul: 0 }),
+        kanalMesaji: jest.fn().mockResolvedValue(false),
+      } as unknown as AjanIzleyici;
+      const dur = startSkAjanWorker(iz);
+      expect([SK_AJAN_FIYAT_MS, SK_AJAN_BOARD_MS, SK_AJAN_KESIM_MS]).toEqual([1_000, 10_000, 60_000]);
+      await jest.advanceTimersByTimeAsync(3_000);
+      expect(iz.fiyatTik).toHaveBeenCalledTimes(1); // ilki bitmeden ikincisi başlamaz
+      (bekleyen as unknown as () => void)();
+      await jest.advanceTimersByTimeAsync(1_000);
+      expect(iz.fiyatTik).toHaveBeenCalledTimes(2);
+      await jest.advanceTimersByTimeAsync(56_000);
+      expect(iz.boardTik).toHaveBeenCalledTimes(6);
+      expect(iz.kesimTara).toHaveBeenCalledTimes(1);
+      dur();
+      const sayi = (iz.boardTik as jest.Mock).mock.calls.length;
+      await jest.advanceTimersByTimeAsync(60_000);
+      expect((iz.boardTik as jest.Mock).mock.calls.length).toBe(sayi);
+    } finally {
+      jest.useRealTimers();
     }
   });
 });
