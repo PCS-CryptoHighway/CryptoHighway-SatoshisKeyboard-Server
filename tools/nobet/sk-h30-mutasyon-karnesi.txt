@@ -1,0 +1,76 @@
+CLASSIC/PRO AÇILIŞI SK_1 · MUTASYON KARNESİ (S1-h30, 2026-10-01)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       25 passed, 25 total)
+H1 · Classic MARKET yine CH_13 yazar
+    ✓ KIRMIZI — Tests:       16 failed, 9 passed, 25 total
+    kendi testi kırıldı mı ('K1'): EVET
+      ● K1 — MARKET BTC Classic açılışı SK_1 doğar › kural, kaldıraç kaynağı, ücret ve para yolu
+      ● K1 — MARKET BTC Classic açılışı SK_1 doğar › ETH ve SOL da SK_1; yön ATTACK = short
+      ● K2 — trailing alanı (LongShortSheet, add-only) › satıra ve emre yazılır; çapa = giriş
+      ● K2 — trailing alanı (LongShortSheet, add-only) › HTTP gövdesi: trailPct kabul, bilinmeyen alan yine 400 (strict)
+H2 · ücret eski formül (0 bps)
+    ✓ KIRMIZI — Tests:       3 failed, 22 passed, 25 total
+    kendi testi kırıldı mı ('K1'): EVET
+      ● K1 — MARKET BTC Classic açılışı SK_1 doğar › kural, kaldıraç kaynağı, ücret ve para yolu
+      ● K4 — doğarken likit pozisyon açılmaz (ücret yumuşatılmaz) › yüksek kaldıraç 422 MARGIN_TOO_SMALL + maxLeverage; sınır birebir
+      ● K6 — LIMIT emri: dolumda SK_1 › oluşturma rezerv + trailPct; dolum canlı tikle SK_1, rezerv serbest, teminat bir kez
+H3 · harvest SK_1'e dokunur
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K7'): EVET
+      ● K7 — üç yol: Classic kaynaklı SK_1 › harvest ve önizleme Classic SK_1'e dokunmaz; CH_13 hasadı sürer
+H4 · activeMission.worker SK_1'i yükler
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K7'): EVET
+      ● K7 — üç yol: Classic kaynaklı SK_1 › activeMission.worker Classic SK_1'i atlar (boot + pub/sub)
+H5 · close-all SK_1'i ayırmaz
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K7'): EVET
+      ● K7 — üç yol: Classic kaynaklı SK_1 › close-all: SK_1 SK formülüyle (SK_POSITION_CLOSE), CH_13 toplu yoldan
+H6 · LIMIT dolumu CH_13 açar
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K6'): EVET
+      ● K6 — LIMIT emri: dolumda SK_1 › oluşturma rezerv + trailPct; dolum canlı tikle SK_1, rezerv serbest, teminat bir kez
+H7 · LIMIT dolum kararı grid fiyatından
+    ✓ KIRMIZI — Tests:       2 failed, 23 passed, 25 total
+    kendi testi kırıldı mı ('K6'): EVET
+      ● K6 — LIMIT emri: dolumda SK_1 › oluşturma rezerv + trailPct; dolum canlı tikle SK_1, rezerv serbest, teminat bir kez
+      ● K6 — LIMIT emri: dolumda SK_1 › canlı tik yoksa (grid FALLBACK olsa da) emir dolmaz
+H8 · trailing alanı satıra taşınmaz
+    ✓ KIRMIZI — Tests:       3 failed, 22 passed, 25 total
+    kendi testi kırıldı mı ('K2'): EVET
+      ● K2 — trailing alanı (LongShortSheet, add-only) › satıra ve emre yazılır; çapa = giriş
+      ● K2 — trailing alanı (LongShortSheet, add-only) › HTTP gövdesi: trailPct kabul, bilinmeyen alan yine 400 (strict)
+      ● K7 — üç yol: Classic kaynaklı SK_1 › watcher → gözcü: Classic SK_1 trailing ile kapanır (CH_13 haritasına girmez)
+H9 · doğarken likit kapısı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 23 passed, 25 total
+    kendi testi kırıldı mı ('K4'): EVET
+      ● K4 — doğarken likit pozisyon açılmaz (ücret yumuşatılmaz) › yüksek kaldıraç 422 MARGIN_TOO_SMALL + maxLeverage; sınır birebir
+      ● K6 — LIMIT emri: dolumda SK_1 › dolumda reddedilecek LIMIT emri oluşturulmaz (doğarken likit, rezerv kilitlenmez)
+H10 · terminal "tek açık" Classic satırını sayar
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K9'): EVET
+      ● K9 — terminalin "klavye başına tek açık" kuralı Classic satırını saymaz › Classic SK_1 açıkken terminal açılır; ikinci terminal açılışı yine 409
+H11 · Classic DTO likidasyonu CH_13 formülü
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K11'): EVET
+      ● K11 — Classic listesi ve TP/SL bandı SK formülünden › pnlUsd NET (canlı tik), liquidationPrice SK; CH_13 bandını geçen stop 400
+H12 · Classic listesi SK_1 PnL'ini hesaplamaz
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K11'): EVET
+      ● K11 — Classic listesi ve TP/SL bandı SK formülünden › pnlUsd NET (canlı tik), liquidationPrice SK; CH_13 bandını geçen stop 400
+H13 · istisna büyür (JUP Classic'e girer)
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K5'): EVET
+      ● K5 — dar istisna (CH_13 kalan açılışlar) › istisna listesi TAM {PAXG}; JUP Classic kapsamında değil
+H14 · açık CH_13 satırı SK yoluna gider
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K8'): EVET
+      ● K8 — açık CH_13 satırı eski formülle kapanır (expand-contract) › ücret 0, iade = teminat + calculatePnL; SK mutasyonu yok; yeni açılış SK_1
+H15 · SK_1 MARKET'te rezerv de alınır
+    ✓ KIRMIZI — Tests:       1 failed, 24 passed, 25 total
+    kendi testi kırıldı mı ('K1'): EVET
+      ● K1 — MARKET BTC Classic açılışı SK_1 doğar › kural, kaldıraç kaynağı, ücret ve para yolu
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       25 passed, 25 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

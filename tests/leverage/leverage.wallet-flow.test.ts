@@ -165,6 +165,26 @@ async function equipKeyboard(userId: string, level: number) {
   return { item, userItem };
 }
 
+/**
+ * S1-h30 (2026-10-01, h.30 "tek kural seti"): BTC · ETH · SOL'de Classic
+ * MARKET emri artık SK_1 doğar (canlı tik, %0,1 ücret — kendi suite'i
+ * `klasik-sk1-acilis.test.ts`). Aşağıdaki MARKET muhasebesi CH_13 PARA
+ * YOLUNU sabitler; o yol SK kural tablosunda parametresi olmayan Pro coini
+ * (PAXG, dar istisna `KLASIK_CH13_ISTISNASI`) ve açık CH_13 satırları için
+ * M9'a dek yaşar. Konu aynı, sembol CH_13'te kalan pazara taşındı.
+ */
+const CH13_SEMBOL = 'PAXGUSDT';
+
+/** SK_1 yolu için bellekteki canlı tik (sözleşme `terminal.fiyat`). */
+const tikKaynagi = (price: number) => ({
+  async olc() {
+    return { price, at: Date.now() };
+  },
+  async son() {
+    return { price, at: Date.now() };
+  },
+});
+
 const baseOrder = (userId: string, patch: Record<string, unknown> = {}) => ({
   userId,
   symbol: 'BTCUSDT',
@@ -316,7 +336,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
     await mkCore(u);
     mockedPrice.mockResolvedValue(new Decimal(100));
 
-    const order = await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    const order = await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
 
     expect(order.status).toBe('FILLED');
     expect(Number(order.filledPrice)).toBe(100);
@@ -333,7 +353,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it('REINFORCE kârla kapanır: iade = teminat + pnl (10x, +%5 ⇒ +50)', async () => {
     const u = await mkUser('profit');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
 
     await closeActiveMission({
@@ -353,7 +373,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it('REINFORCE zararla kapanır: iade = teminat + (negatif) pnl', async () => {
     const u = await mkUser('loss');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
 
     await closeActiveMission({
@@ -373,7 +393,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it('ATTACK yönü TERS matematiktir: fiyat DÜŞERSE kazanır', async () => {
     const u = await mkUser('attack');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined, side: 'ATTACK' }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined, side: 'ATTACK' }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
     expect(pos.side).toBe('ATTACK');
 
@@ -391,7 +411,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it('LIQUIDATION teminatla TAVANLANIR — oyuncu teminatından fazlasını kaybetmez', async () => {
     const u = await mkUser('liq');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
 
     // pnl = (50-100)*10 = -500  (teminatın 5 katı)
@@ -410,7 +430,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it("MANUAL kapanışta tavan YOKTUR — tavan yalnız LIQUIDATION'a aittir", async () => {
     const u = await mkUser('nocap');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
 
     await closeActiveMission({
@@ -428,7 +448,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it('kapanmış pozisyon TEKRAR kapanmaz — para iki kez ödenmez', async () => {
     const u = await mkUser('dblclose');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
 
     await closeActiveMission({
@@ -453,7 +473,7 @@ describe('MARKET emri — açılış ve kapanış muhasebesi', () => {
   it('fiyat künyesi FALLBACK iken kapanış REDDEDİLİR ve pozisyon dokunulmaz kalır', async () => {
     const u = await mkUser('fallback');
     await mkCore(u);
-    await createOrder(baseOrder(u, { type: 'MARKET', price: undefined }));
+    await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined }));
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
     const before = await pool(u);
 
@@ -492,10 +512,12 @@ describe('KEYBOARD kapısı — kaldıraç oyuncunun seçimi DEĞİLDİR', () =>
       unknown
     >;
     delete noLeverage.powerMultiplier;
-    const order = await createOrder(noLeverage);
+    // S1-h30: BTC SK_1 doğar — kaldıraç kaynağı yine klavye (motor sorgulamaz).
+    const order = await createOrder(noLeverage, tikKaynagi(100));
 
     expect(order.powerMultiplier).toBe(5);
     const pos = await prisma.activeMission.findFirstOrThrow({ where: { userId: u } });
+    expect(pos.rulesVersion).toBe('SK_1');
     expect(pos.powerMultiplier).toBe(5);
     expect(pos.keyboardLevel).toBe(4);
   });

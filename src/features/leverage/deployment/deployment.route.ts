@@ -66,9 +66,33 @@ const router = Router();
  *                 enum: [MARKET, LIMIT]
  *               limitPrice:
  *                 type: number
+ *               trailPct:
+ *                 type: number
+ *                 exclusiveMinimum: 0
+ *                 exclusiveMaximum: 100
+ *                 nullable: true
+ *                 description: >-
+ *                   S1-h30 (YALNIZ EKLEME) — trailing stop yüzdesi. BTC · ETH ·
+ *                   SOL'de yeni pozisyon SK_1 kuralıyla açılır (%0,1 açılış ve
+ *                   kapanış ücreti, trailing, harvest yok; fiyat yalnız canlı
+ *                   tik ≤ 5 s). Aralık dışı ya da SK_1 olmayan pazarda (PAXG)
+ *                   422 `TRIGGER_INVALID {field:"trailPct"}`. LIMIT emrinde
+ *                   dolumda pozisyona taşınır.
  *     responses:
  *       201:
- *         description: Deployment oluşturuldu
+ *         description: >-
+ *           Deployment oluşturuldu. Gövde h30 öncesiyle aynı; tek ek anahtar
+ *           `trailPct` (null olabilir).
+ *       422:
+ *         description: >-
+ *           `TRIGGER_INVALID {field:"trailPct"}` · `MARGIN_TOO_SMALL
+ *           {field:"margin", leverage, maxLeverage}` — bu kaldıraçla %0,1
+ *           ücret ve maliyetler teminatı bitirir, pozisyon açılışta likide
+ *           olurdu; `maxLeverage` bu teminatla taşınabilen en büyük kaldıraç.
+ *       503:
+ *         description: >-
+ *           `PRICE_FEED_UNAVAILABLE` — canlı tik yok (SK_1 pazarı) ya da
+ *           grid fiyatı ölçülmemiş (CH_13 pazarı); emir yazılmaz, para oynamaz.
  *         content:
  *           application/json:
  *             schema:

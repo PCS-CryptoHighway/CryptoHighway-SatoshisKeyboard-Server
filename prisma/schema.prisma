@@ -1278,6 +1278,10 @@ model Deployment {
   /// enum'undan türer. Backfill YOK: bugünkü her satır NULL ⇒ V1 ⇒ bugünkü
   /// dolum kuralı birebir korunur. Bkz. `src/features/leverage/sanitize-side.ts`.
   sideSemantics    String?
+  /// S1-h30 (2026-10-01, YALNIZ EKLEME): Classic/Pro açılışının trailing
+  /// yüzdesi (0, 100). MARKET emrinde pozisyona hemen yazılır; LIMIT emrinde
+  /// dolumda SK_1 satırına taşınır. null = trailing yok. CH_13 satırı taşımaz.
+  trailPct         Decimal?         @db.Decimal(36, 6)
 
   position ActiveMission?
   user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)

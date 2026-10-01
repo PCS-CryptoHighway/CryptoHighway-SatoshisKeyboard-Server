@@ -25,6 +25,9 @@ import { getPoolByDeploymentSource } from '../../memoryCore/memoryCore.pool-map'
 import { remapSideForClient, directionTitle } from '../sanitize-side';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../../trial/trial.service';
 import { tickQuest } from '../../quest/quest.service';
+import { terminalFiyatKaynagi, type TerminalFiyatKaynagi, type OlculmusFiyat } from '../../sk-terminal/terminal.fiyat';
+import { klasikPazari } from '../../sk-terminal/terminal.klasik.pazar';
+import { klasikSk1Ac, klasikSk1OnKontrol } from '../../sk-terminal/terminal.klasik';
 
 // const getFee = (powerMultiplier: number) => {
 //   return Math.floor(powerMultiplier / 100);
@@ -97,7 +100,23 @@ const resolveKeyboardMultiplier = async (
   return { leverage: cappedLevel + 1, keyboardLevel: rawLevel };
 };
 
-export const createOrder = async (data: unknown) => {
+/**
+ * `/processing-queue` — Classic/Pro emri.
+ *
+ * S1-h30 (2026-10-01, h.30 "tek kural seti, Classic aynı makine"): Pro
+ * listesinde ve SK kural tablosunda olan pazarda (BTC · ETH · SOL) YENİ
+ * pozisyon `rulesVersion SK_1` doğar — %0,1 ücret, trailing, harvest yok;
+ * fiyat yalnız canlı tik (`terminal.fiyat`, ≤ 5 s), yedek fiyat yok; para
+ * `applyMutationTx` (MAIN). Kaldıraç kaynağı bugünkü gibi klavye
+ * (`keyboardLevel + 1`, deneme hakkı). Tablo dışı Pro coini (PAXG) ve
+ * sunucu içi MISSION emri CH_13 kalır (dar istisna, `terminal.klasik.rules`).
+ * Açık CH_13 satırları eski formülle kapanır (expand-contract, M9'a dek).
+ * Cevap gövdesi aynıdır (emir satırı); eski istemci kırılmaz.
+ */
+export const createOrder = async (
+  data: unknown,
+  kaynak: TerminalFiyatKaynagi = terminalFiyatKaynagi(),
+) => {
   try {
     const rawData = data as Record<string, unknown>;
     let powerMultiplier: number;
@@ -145,6 +164,41 @@ export const createOrder = async (data: unknown) => {
       }
     }
 
+    // ── S1-h30 · h.30 tek kural seti ─────────────────────────────────────
+    const skPazar = cmd.source === DeploymentSource.MISSION ? null : klasikPazari(cmd.symbol);
+    const trailPct = cmd.trailPct ?? null;
+    if (!skPazar && trailPct != null) {
+      throw new HttpError(
+        422,
+        'Trailing stop is available on SK markets only',
+        { field: 'trailPct' },
+        'TRIGGER_INVALID',
+      );
+    }
+    let skTik: OlculmusFiyat | null = null;
+    let skGiris: Decimal | null = null;
+    if (skPazar) {
+      if (cmd.type === 'MARKET') {
+        // Yedek fiyat YOK (FK6JTC1W): canlı tik yoksa emir açılmaz, para oynamaz.
+        skTik = await kaynak.olc(skPazar.id, Date.now());
+        if (!skTik) {
+          throw new HttpError(503, 'Price feed unavailable', { symbol: cmd.symbol }, 'PRICE_FEED_UNAVAILABLE');
+        }
+      }
+      // Fiyattan bağımsız kapı (P1X tamsayı · trailing aralığı · doğarken
+      // likit değil). LIMIT'te limit fiyatıyla: dolumda reddedilecek emir
+      // rezerv kilitlemez.
+      const on = klasikSk1OnKontrol({
+        side: cmd.side,
+        leverage: cmd.powerMultiplier,
+        baseEnergyP1x: cmd.baseEnergy,
+        trailPct,
+        market: skPazar,
+        markPrice: skTik ? skTik.price : Number(cmd.price),
+      });
+      if (skTik) skGiris = new Decimal(on.entryPrice.toFixed(6));
+    }
+
     const { order, position } = await prisma.$transaction(async tx => {
       // BARBELL mode: enforce 10% max risk INSIDE transaction to prevent race condition
       if (isManualOrder) {
@@ -173,21 +227,25 @@ export const createOrder = async (data: unknown) => {
       }
       const fee = calculateFee(cmd.powerMultiplier);
       const feeCurrency = feeCurrencyForMode(cmd.mode);
-      await reserveFunds(
-        tx,
-        {
-          userId: cmd.userId,
-          amount: cmd.baseEnergy,
-          pool: orderPool,
-        },
-        {
-          type: MemoryCoreTransactionType.RESERVE,
-          referenceType: 'LEVERAGE_ORDER_CREATE',
-          description: `Reserve for ${cmd.type} order (base energy)`,
-        },
-      );
-      if (fee > 0) {
-        await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
+      // SK_1 MARKET: teminat `klasikSk1Ac` içinde `applyMutationTx` ile düşer
+      // (rezerv yok). CH_13 ve her LIMIT: bugünkü rezerv yolu.
+      if (!skTik) {
+        await reserveFunds(
+          tx,
+          {
+            userId: cmd.userId,
+            amount: cmd.baseEnergy,
+            pool: orderPool,
+          },
+          {
+            type: MemoryCoreTransactionType.RESERVE,
+            referenceType: 'LEVERAGE_ORDER_CREATE',
+            description: `Reserve for ${cmd.type} order (base energy)`,
+          },
+        );
+        if (fee > 0) {
+          await consumeUserItemByCode(tx, cmd.userId, feeCurrency, fee);
+        }
       }
       // UYDURMA FİYATTAN PARA HAREKETİ (2026-08-12 — doğrulama turunda
       // bulundu, planda YOKTU).
@@ -206,8 +264,8 @@ export const createOrder = async (data: unknown) => {
       // (`grid-feed.service.ts:92-94`) "para hareketi yapan çağıranlar bu
       // fonksiyona geçer ve FALLBACK görünce İŞLEM YAPMAZ" diyor —
       // bu çağıran geçirilmemişti. Emsal: `activeMission.service.ts:70-73`.
-      let filledPrice: Decimal | null = null;
-      if (cmd.type === 'MARKET') {
+      let filledPrice: Decimal | null = skGiris;
+      if (cmd.type === 'MARKET' && !skTik) {
         const quoted = await getQuotedPrice(cmd.symbol);
         if (quoted.source !== 'PROXY') {
           throw new HttpError(
@@ -229,6 +287,21 @@ export const createOrder = async (data: unknown) => {
           status: filledPrice ? 'FILLED' : 'PENDING',
         },
       });
+      if (cmd.type === 'MARKET' && skPazar && skTik) {
+        const { satir } = await klasikSk1Ac(tx, {
+          userId: cmd.userId,
+          orderId: order.id,
+          side: cmd.side,
+          leverage: cmd.powerMultiplier,
+          keyboardLevel: keyboardLevelSnapshot,
+          baseEnergyP1x: cmd.baseEnergy,
+          trailPct,
+          market: skPazar,
+          markPrice: skTik.price,
+          now: new Date(),
+        });
+        return { order, position: satir };
+      }
       if (cmd.type === 'MARKET') {
         const posPayload = {
           orderId: order.id,

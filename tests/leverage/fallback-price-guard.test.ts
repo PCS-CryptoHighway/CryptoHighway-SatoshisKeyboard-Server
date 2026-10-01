@@ -158,13 +158,31 @@ beforeEach(() => {
 });
 
 describe('MARKET emri — besleme karanlıkken para hareketi YOK', () => {
-  it('FALLBACK künyesinde reddedilir; emir de rezervasyon da yazılmaz', async () => {
+  // S1-h30 (h.30): BTC · ETH · SOL Classic MARKET'i SK_1 doğar ve fiyatı
+  // YALNIZ canlı tikten okur — grid künyesi o yolda hiç sorulmaz. CH_13 kalkanı
+  // tablo dışı Pro coininde (PAXG) yaşar; iki yol da ayrı ayrı ölçülür.
+  it('SK_1 yolu (BTC): canlı tik yoksa 503; grid künyesine HİÇ bakılmaz, para hareketi yok', async () => {
+    const u = await mkUser('darksk');
+    await mkCore(u);
+    mockedQuoted.mockResolvedValue({ price: new Decimal(50000), source: 'FALLBACK' });
+    const tikYok = { olc: async () => null, son: async () => null };
+
+    await expect(createOrder(marketOrder(u) as never, tikYok)).rejects.toMatchObject({
+      statusCode: 503,
+      code: 'PRICE_FEED_UNAVAILABLE',
+    });
+    expect(mockedQuoted).not.toHaveBeenCalled();
+    expect(await prisma.deployment.count({ where: { userId: u } })).toBe(0);
+    expect(await pool(u)).toEqual({ balance: 10000, reserved: 0 });
+  }, 60000);
+
+  it('FALLBACK künyesinde reddedilir (CH_13 yolu); emir de rezervasyon da yazılmaz', async () => {
     const u = await mkUser('dark');
     await mkCore(u);
     // Beslemenin karanlık hâli: künye FALLBACK, değer yer tutucu 50.000.
     mockedQuoted.mockResolvedValue({ price: new Decimal(50000), source: 'FALLBACK' });
 
-    await expect(createOrder(marketOrder(u) as never)).rejects.toMatchObject({
+    await expect(createOrder({ ...marketOrder(u), symbol: 'PAXGUSDT' } as never)).rejects.toMatchObject({
       code: 'PRICE_FEED_UNAVAILABLE',
     });
 
