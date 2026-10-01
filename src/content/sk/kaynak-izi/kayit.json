@@ -142,11 +142,11 @@
      "not": null
     },
     {
-     "no": 680,
+     "no": 679,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
-     "satir": 16,
+     "satir": 15,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
@@ -173,7 +173,7 @@
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
-     "satir": 16,
+     "satir": 15,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
@@ -670,7 +670,7 @@
      "kalem": "Train P05 ders sabitleri (tp-sl-tur)",
      "deger": "SIZE = 1000 · START_BAL = 10000",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
-     "satir": 26,
+     "satir": 24,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
@@ -2506,7 +2506,7 @@
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "YON = LONG",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
-     "satir": 17,
+     "satir": 20,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     }
@@ -2879,11 +2879,11 @@
      "not": "TUTARSIZLIK: P05 START_BAL=10000. · satır 181 → 187 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 682,
+     "no": 680,
      "kalem": "Train P01 ders sabitleri (tp-sl-tur)",
-     "deger": "TPSL_MIN = 0.5 · TPSL_MAX = 3 · TPSL_ADIM = 0.25 · TPSL_VARSAYILAN = 1",
+     "deger": "TP_SL_MIN = 0.5 · TP_SL_MAX = 3 · TP_SL_ADIM = 0.25 · TP_SL_VARSAYILAN = 1",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
-     "satir": 18,
+     "satir": 16,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
@@ -3993,9 +3993,9 @@
     {
      "no": 704,
      "kalem": "Train P05 ders sabitleri (tp-sl-tur)",
-     "deger": "WIN = 3 · TH = 2.5 · REARM = 0.75 · FLAG_MS = 900000 · ROUND_MS = 7200000 · COOL = 900000 · HEDEF_ORAN = 1 · CHASE = 0.5 · SERIES = 5 · NEED = 3",
+     "deger": "WIN = 3 · TH = 2.5 · YENIDEN_KURMA = 0.75 · FLAG_MS = 900000 · ROUND_MS = 7200000 · COOL = 900000 · CHASE = 0.5 · SERIES = 5 · NEED = 3 · HEDEF_ORAN = 1",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
-     "satir": 15,
+     "satir": 14,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     }
@@ -5447,6 +5447,15 @@
      "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
     },
     {
+     "no": 682,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "SEMBOL = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 21,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
      "no": 696,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
@@ -5818,15 +5827,6 @@
      "satir": 49,
      "oyuncu_gordugu_yer": "ⓘ strike (Live PnL) · IN THIS GAME",
      "not": "landing.icerik.json:42 aynı."
-    },
-    {
-     "no": 679,
-     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
-     "deger": "SYM = BTCUSDT",
-     "dosya": "Server/src/content/sk/train/dersler/p01.json",
-     "satir": 15,
-     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
-     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
      "no": 684,

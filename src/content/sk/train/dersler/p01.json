@@ -12,13 +12,13 @@
   "RISK": { "deger": 100, "kaynakIzi": "BK69CW0G" },
   "N": { "deger": 10, "kaynakIzi": "EPPPYHXV" },
   "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
-  "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
   "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "TP_SL_MIN": { "deger": 0.5, "kaynakIzi": "EKFC0HVF" },
+  "TP_SL_MAX": { "deger": 3, "kaynakIzi": "EKFC0HVF" },
+  "TP_SL_ADIM": { "deger": 0.25, "kaynakIzi": "EKFC0HVF" },
+  "TP_SL_VARSAYILAN": { "deger": 1, "kaynakIzi": "EKFC0HVF" },
   "YON": { "deger": "LONG", "kaynakIzi": "EK4T40YP" },
-  "TPSL_MIN": { "deger": 0.5, "kaynakIzi": "EKFC0HVF" },
-  "TPSL_MAX": { "deger": 3, "kaynakIzi": "EKFC0HVF" },
-  "TPSL_ADIM": { "deger": 0.25, "kaynakIzi": "EKFC0HVF" },
-  "TPSL_VARSAYILAN": { "deger": 1, "kaynakIzi": "EKFC0HVF" }
+  "SEMBOL": { "deger": "BTCUSDT", "kaynakIzi": "FKFSJ7D8" }
  },
  "metin": {
   "en": {

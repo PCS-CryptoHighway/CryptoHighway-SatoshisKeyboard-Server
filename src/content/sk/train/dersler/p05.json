@@ -11,20 +11,20 @@
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
   "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" },
   "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
-  "IV_MS": { "deger": 900000, "kaynakIzi": "MAVJMJWV" },
   "WIN": { "deger": 3, "kaynakIzi": "EP5KAEQE" },
   "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
   "TH": { "deger": 2.5, "kaynakIzi": "EP5KAEQE" },
-  "REARM": { "deger": 0.75, "kaynakIzi": "EP5KAEQE" },
+  "YENIDEN_KURMA": { "deger": 0.75, "kaynakIzi": "EP5KAEQE" },
   "FLAG_MS": { "deger": 900000, "kaynakIzi": "EP5KAEQE" },
   "ROUND_MS": { "deger": 7200000, "kaynakIzi": "EP5KAEQE" },
   "COOL": { "deger": 900000, "kaynakIzi": "EP5KAEQE" },
-  "HEDEF_ORAN": { "deger": 1, "kaynakIzi": "EP5KAEQE" },
   "CHASE": { "deger": 0.5, "kaynakIzi": "EP5KAEQE" },
   "SERIES": { "deger": 5, "kaynakIzi": "EP5KAEQE" },
   "NEED": { "deger": 3, "kaynakIzi": "EP5KAEQE" },
   "SIZE": { "deger": 1000, "kaynakIzi": "BK69CW0G" },
-  "START_BAL": { "deger": 10000, "kaynakIzi": "BK69CW0G" }
+  "START_BAL": { "deger": 10000, "kaynakIzi": "BK69CW0G" },
+  "IV_MS": { "deger": 900000, "kaynakIzi": "MAVJMJWV" },
+  "HEDEF_ORAN": { "deger": 1, "kaynakIzi": "EP5KAEQE" }
  },
  "metin": {
   "en": {
