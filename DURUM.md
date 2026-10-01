@@ -1,5 +1,18 @@
 # DURUM — Server
 
+## 2026-10-01 · PLAY-PARA · Google Play paket sahipliği (dal `sk-play-paket` ← `origin/sk` @ `07838f36`, worktree `../Server-play-paket`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+**Ölçüm (önce):** yeni test `tests/purchase/google-paket-sahipligi.test.ts` taban kodda **9/11 kırmızı**; çekirdek iddia: aynı oyuncunun İKİNCİ Google PACK makbuzu `200 delivered:true` (Expected false · Received true) — RN A-16 bulgu 2'nin sunucu yarısı. Kök: sunucu her teslimden sonra `storeProviderService.consume` çağırıyor; GOOGLE adapter'ında bu `purchases.products.consume` ⇒ paket Play'de tükeniyor, oyuncu yeniden alabiliyor; Google `originalTransactionId` vermediği için 21.300 kapısı (`redownload.noRegrant`) hiç tetiklenmiyor.
+
+**Plan (uygulama sırası; her adım commit + bu satır):**
+- S1 · adapter: `IStoreAdapter.acknowledgePurchase?` (add-only, isteğe bağlı) · Google `purchases.products.acknowledge` · Mock log · `storeProviderService.acknowledge()` (adapter'da yoksa no-op). Apple adapter'ına dokunulmaz.
+- S2 · `purchase.service`: Play'de bitirme tek yardımcıdan — **GOOGLE + PACK → acknowledge**, gerisi (Apple dahil) AYNEN consume. İki yer: yeni teslim + idempotent tekrar.
+- S3 · GOOGLE PACK sahiplik kapısı (idempotency + 21.300'den SONRA, 410 kapılarından ÖNCE): oyuncunun bu pakette geri alınmamış `COMPLETED` satırı varsa (sağlayıcı fark etmez) yeni makbuz teslim edilmez → `200 {…öncekiSatır, delivered:false, outcome:'ALREADY_OWNED'}`; sunucu o makbuzu ne consume ne acknowledge eder (Play 3 günde iade eder — teslim edilmeyen ödeme tutulmaz); kalıcı iz `PurchaseIncident` stage `google_pack_already_owned` (aynı makbuz için tek satır). Dayanak KARAR 19 (a)+(c): bozuk/eksik durum başarı gibi gösterilmez, ödeme sessizce kaybolmaz, kalıcı kayıt.
+- S4 · `GET /purchases/packs/catalog` her pakete `owned` (add-only; oturumdaki oyuncunun geri alınmamış `COMPLETED` satırı).
+- S5 · kanıt: yeni test yeşil · Apple PACK testleri yeşil · REFUNDED/`status` sözleşmesi (`geri-alinmis-satin-alma`) yeşil · mutasyon (sahiplik kapısı silinir → kırmızı) · `tsc` 0 · tam süit (`node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`; `--runInBand` ORKESTRA Tuzaklar'da YASAK — OOM) taban ile karşılaştırmalı · pre-push `< /dev/null`.
+
+**Ortam:** test DB `cryptohighway_sk_playpara_test` (`-T cryptohighway_sk_test` + `migrate deploy`) · kendi Redis'im `127.0.0.1:6407` `--save ''` (PID kayıtlı; iş bitince yalnız o PID) · `node_modules` APFS klonu + `prisma generate` · Google adapter test modunda mock (gerçek Play çağrısı yok).
+
 ## 2026-09-30 · Server küçük onarım dilimi (dal `sk-yaris`, worktree `../Server-yaris`, taban `origin/sk` @ `570e4547`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 
 **(A) `12d2ecf9` · terminal `matchId` yarışı KAPANDI (odak + düello + royale).** Kök: `pozisyonAc` maç durumunu (`macBaglami`) transaction DIŞINDA okuyordu; her bitiş yolu açıkları kapatıp SONRA sonucu yazıyordu → arada gelen emir DONE seansa / bitmiş düelloya / elenmiş koltuğa "hayalet" pozisyon açabiliyordu (sonuç ve ödeme onu görmüyor, satır AÇIK kalıyordu). Onarım:
