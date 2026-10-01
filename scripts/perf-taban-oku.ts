@@ -33,11 +33,12 @@
  * Artık hedef HER koşumda basılır ve yerel bir hedefte hüküm VERİLMEZ.
  *
  * Kullanım:
- *   npx tsx scripts/perf-taban-oku.ts                    (hedefi basar)
- *   PROD_OK=1 DATABASE_URL=<prod> npx tsx ...            (prod okuması)
+ *   npx tsx scripts/perf-taban-oku.ts [--build <n> [--ekran]]   (--help: ayrıntı)
+ *   PROD_OK=1 DATABASE_URL=<prod> npx tsx ...  · ekran tablosu → karne/kapi1/<n>.md
  */
 import { PrismaClient } from '@prisma/client';
 import { dbHedefi } from '../src/features/app/db-hedefi';
+import { argumanlariOku, buildAl, buildSayilari, ekranKirilimi, karneMd, karneYaz, kirilimSatiri, konsolSatiri, YARDIM } from './perf-kirilim';
 
 const prisma = new PrismaClient();
 
@@ -48,6 +49,8 @@ const HITCH_ESIK = 5.0;
 const EN_AZ_ORNEK = 3;
 
 type Props = {
+  /** iOS `AuthTelemetry.appBuild` — `--build` bununla süzer. */
+  build?: string;
   minFps?: string;
   hitchMsPerSec?: string;
   windows?: string;
@@ -79,10 +82,21 @@ type Props = {
 const hedef = () => dbHedefi(process.env.DATABASE_URL ?? '');
 
 async function main(): Promise<number> {
+  // `--help` ve bozuk argüman veritabanına HİÇ dokunmadan döner.
+  const arg = argumanlariOku(process.argv.slice(2));
+  if (!arg.ok) {
+    console.error(`🔴 ${arg.hata}\n\n${YARDIM}`);
+    return 2;
+  }
+  if (arg.yardim) {
+    console.log(YARDIM);
+    return 0;
+  }
+
   // 🔴 KAYNAĞI ÖNCE BAS. Bir ölçümün sayısı doğru olsa bile YANLIŞ
   // veritabanından geliyorsa ölçüm değildir.
   const h = hedef();
-  console.log(`\n   kaynak: ${h.host} / ${h.db}`);
+  console.log(`\n   kaynak: ${h.host} / ${h.db}${arg.build ? ` · build ${arg.build}` : ''}`);
   if (h.yerel && process.env.PROD_OK !== '1') {
     console.error('\n🔴 ÖLÇÜLEMEDİ: hedef YEREL veritabanı — prod tabanı buradan okunmaz.');
     console.error('   Yerel DB test verisi taşır; oradan çıkan sayı "taban" DEĞİLDİR.');
@@ -92,12 +106,32 @@ async function main(): Promise<number> {
 
   // `FunnelTelemetry` → `POST /logs/error` → `UiErrorLog`.
   // `message` = "funnel <olay>", `meta` = props. Emsal: first-60s-report.
-  const olaylar = await prisma.uiErrorLog.findMany({
+  // `--build` süzmesi JS'te yapılır (JSON yol filtresi canlı DB'siz
+  // sınanamaz); pencere o yüzden geniş — `perf-tarihce` emsali.
+  const pencere = arg.build ? 5000 : 500;
+  const tumu = await prisma.uiErrorLog.findMany({
     where: { message: 'funnel perf_sample' },
     orderBy: { createdAt: 'desc' },
-    take: 500,
+    take: pencere,
     select: { createdAt: true, meta: true, userId: true },
   });
+  const olaylar = arg.build ? tumu.filter((o) => buildAl(o.meta) === arg.build) : tumu;
+
+  if (arg.build && tumu.length > 0 && olaylar.length === 0) {
+    // 🔴 "Bu build'de örnek yok" ile "build alanı okunmuyor" aynı şekle
+    // sahip — ayırt etmek için pencerede HANGİ build'ler var, basılır.
+    console.error(`🔴 ÖLÇÜLEMEDİ: build ${arg.build} için hiç \`perf_sample\` yok.`);
+    console.error(`   Son ${tumu.length} örnekteki build'ler: ` +
+      buildSayilari(tumu.map((o) => o.meta)).slice(0, 12).map(([b, n]) => `${b}×${n}`).join(' · '));
+    if (tumu.length === pencere) {
+      console.error(`   ⚠ pencere doldu (${pencere}) — daha eski örnekler okunmadı.`);
+    }
+    console.error('   Yapılacak: o build cihaza kurulup HUD açık gezilmeden tablo çıkmaz.');
+    return 1;
+  }
+  if (arg.build && tumu.length === pencere) {
+    console.log(`   ⚠ pencere doldu (${pencere}) — build ${arg.build}in daha eski örnekleri okunmamış olabilir.`);
+  }
 
   if (olaylar.length === 0) {
     // 🔴 İKİ FARKLI SIFIR VAR ve aynı şekle sahipler — ayırt edilmeden
@@ -146,6 +180,29 @@ async function main(): Promise<number> {
   const debugOrnek = okunan.filter((x) => x.dbg === '1').length;
   const simOrnek = okunan.filter((x) => x.sim === '1').length;
   const gecerli = okunan.filter((x) => x.dbg !== '1' && x.sim !== '1');
+
+  // 🔴 EKRAN × BUILD KARNESİ (M5 S6-d) — hüküm kuralı aşağıdakiyle AYNI,
+  // ekran başına uygulanır. Geçerli örnek olmasa da yazılır: "ölçüm var
+  // ama geçersiz" de bir kayıttır ve sayıları karnede durur.
+  if (arg.ekran && arg.build) {
+    const esik = { minFps: MIN_FPS_ESIK, hitchOrt: HITCH_ESIK, enAzOrnek: EN_AZ_ORNEK };
+    const satirlar = ekranKirilimi(gecerli, esik);
+    const md = karneMd({
+      build: arg.build,
+      kaynak: h,
+      uretildi: new Date(),
+      esik,
+      sayim: { okunan: okunan.length, debug: debugOrnek, sim: simOrnek, gecerli: gecerli.length,
+               cihaz: new Set(gecerli.map((x) => x.id)).size },
+      aralik: gecerli.length ? { ilk: gecerli[gecerli.length - 1].at, son: gecerli[0].at } : null,
+      genel: kirilimSatiri('(build geneli)', gecerli, esik),
+      satirlar,
+    });
+    const goreli = karneYaz(arg.build, md);
+    console.log(`\n   ── ekran × build ${arg.build} (en kötüden; hüküm hitch ORT'a) ──`);
+    satirlar.forEach((s) => console.log(konsolSatiri(s)));
+    console.log(`   karne yazıldı: ${goreli}\n`);
+  }
 
   if (gecerli.length === 0) {
     console.error(`🔴 ÖLÇÜLEMEDİ: ${okunan.length} örnek var ama HİÇBİRİ hüküm veremez.`);
@@ -209,17 +266,21 @@ async function main(): Promise<number> {
     ekranlar.set(k, g);
   }
   if (ekranlar.size > 1 || !ekranlar.has('?')) {
-    console.log('   ── ekran kırılımı (en kötüden) ──');
-    [...ekranlar.entries()]
-      .sort((a, b) => b[1].enKotuHitch - a[1].enKotuHitch)
-      .slice(0, 8)
-      .forEach(([k, g]) => {
-        const bayrak = g.enKotuHitch > HITCH_ESIK || g.enKotuFps < MIN_FPS_ESIK ? '🔴' : '✅';
-        console.log(
-          `   ${bayrak} ${k.padEnd(28)} n=${String(g.n).padStart(3)} · ` +
-          `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)}`,
-        );
-      });
+    // `--ekran` açıkken bu blok basılmaz: yukarıdaki karne aynı kırılımı
+    // DOĞRU metrikle (hitch ORT) verir; bu blok eşiği MAX'a uyguluyor.
+    if (!arg.ekran) {
+      console.log('   ── ekran kırılımı (en kötüden) ──');
+      [...ekranlar.entries()]
+        .sort((a, b) => b[1].enKotuHitch - a[1].enKotuHitch)
+        .slice(0, 8)
+        .forEach(([k, g]) => {
+          const bayrak = g.enKotuHitch > HITCH_ESIK || g.enKotuFps < MIN_FPS_ESIK ? '🔴' : '✅';
+          console.log(
+            `   ${bayrak} ${k.padEnd(28)} n=${String(g.n).padStart(3)} · ` +
+            `min ${String(g.enKotuFps).padStart(3)} · hitch ${g.enKotuHitch.toFixed(1)}`,
+          );
+        });
+    }
 
     // 🔴 EKRAN × FAZ kırılımı — bir hitch açılışta mı orta oturumda mı uzun
     // oturumun sonunda mı? İkisi çok farklı kusur sınıflarıdır:
