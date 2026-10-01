@@ -33,6 +33,7 @@
 | iOS `para_yolu_plan_guard` | dizin düzeyinde türetir; `purchase/` zaten kapsamda, yeni dizin yok → etkisi yok (kod okundu; koşulmadı) |
 | **Tam süit** (`a5b52e86`; `node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`, 2573 s, yük 236 iken başladı) | `Test Suites: 3 failed, 573 passed, 576 total` · `Tests: 17 failed, 6806 passed, 6823 total` |
 | 3 kırmızı süit | `apple-hazirlik` · `apple-iki-ortam` · `apple-jws-butunlugu` — **saf `origin/sk` 24b2d3c7'de (ayrı worktree `Server-play-taban`) aynı 17 kırmızı / 3 süit**: worktree'lerde `secrets/apple-root-ca` yok (ortam; `secrets/` gizli değer taşıdığı için bağlanmadı) ⇒ **dal kaynaklı kırmızı 0** |
+| pre-push (`bash tools/hooks/pre-push < /dev/null`, 162 s) | tsc src/scripts ✅ · nöbetler ✅ · **plan kapıları 24'ten 1 🔴 `kaynak_haritasi_kapisi`**: `~/.claude/plans/fazlar/00-INDEKS-2.0.md` diskte olmayan 2 belgeye işaret ediyor (`YERLESIM-TABLOSU.md` · `anatomi-tuvali/SPEC.md` — 1.3 belgeleri, CLAUDE.md'ye göre girdi değil). **Saf `origin/sk` 24b2d3c7'de de aynı kırmızı** ⇒ dal kaynaklı değil; plan deposu orkestranın — şu an HER Server dalının pre-push'u bu kapıda durur. Push yapılmadı (`--no-verify` kullanılmadı). |
 
 **Sözleşme (istemciler için, bağlayıcı):**
 ```
