@@ -7,7 +7,8 @@
  *        ↔ klavyesiz (1,0×, 1 gold) · seçilen piyasa · görünümde iki klavye ·
  *        canlıyken REMATCH 409 · bitiş → iki oyuncunun tek Daily Streak'i bir
  *        adım; ikinci tik seriyi ikinci kez ilerletmez.
- *  B2  — VOID iadesi ÖDENEN bataryayı geri verir (2 gold), K1 sabitini değil.
+ *  B2  — VOID iadesi ÖDENEN bataryayı geri verir (2 gold), K1 sabitini değil;
+ *        süresi geçmiş deneme klavyesi kuşanılı olsa da bataryayı büyütmez.
  *  B3  — piyasa seçimi eşleşme anahtarıdır (BTC ↔ ETH eşleşmez) · seçmeyen
  *        oyuncu rotasyonu seçenle eşleşir · geçersiz piyasa 400/422 · REMATCH
  *        aynı piyasa + süre ile kuyruk (yabancı 404).
@@ -25,6 +26,8 @@
  *  B9  — kurul satırları kuşanılmış klavyenin kademe + plus'ını taşır (arena +
  *        Merge Fall); klavyesiz oyuncuda null.
  *  B10 — GUIDE: M4 adımları bayrakla görünür, bitti kontrolleri gerçek satırdan.
+ *  B11 — commit-sonrası seri kuyruğu: geri sarılan ödeme seriyi İLERLETMEZ;
+ *        aynı ödeme iki kez kuyruğa girse de bir kez sayılır.
  *
  * ⚠ CANLI ANAHTARA YAZILMAZ: `terminal.fiyat` süreç başına TEST önekine yönlendirilir.
  * ⚠ Saat: `arena.saat` mock'lanır; terminal REST'i gerçek saati okur → tik iki zamana yazılır.
@@ -47,7 +50,7 @@ import { ARENA } from '../../src/features/sk-arena/arena.rules';
 import { BTC_FALL, dropTier, mergePoints, openingTier } from '../../src/features/sk-arena/btc-fall.rules';
 import { duelloPiyasasi } from '../../src/features/sk-arena/duel';
 import { MF_DROP_ANAHTARI, ROYALE_KURSU_ANAHTARI, royaleKursuKozmetigi } from '../../src/features/sk-arena/m4.kozmetik';
-import { bekleyenSerileriIsle } from '../../src/features/sk-arena/m4.seri';
+import { bekleyenSerileriIsle, seriyiCommitSonrasinaBirak } from '../../src/features/sk-arena/m4.seri';
 import { MAC_BATARYASI_GOLD, macBataryasi } from '../../src/features/sk-arena/mac.rules';
 import { kuyrugaGir } from '../../src/features/sk-arena/queue';
 import { royaleTakvimi } from '../../src/features/sk-arena/royale';
@@ -306,6 +309,8 @@ describe('B1 · iki hesap düello — kuşanılmış klavye, seçilen piyasa, te
 
 describe('B2 · VOID iadesi ödenen bataryayı geri verir', () => {
   it('P (2 gold) ve Q (1 gold) VOID sonrası bataryalarının tamamını geri alır; seri ilerlemez', async () => {
+    // Q'nun kuşanılı klavyesi süresi GEÇMİŞ bir deneme Paragon +3'tür → maça Fun 1,0× ile girer.
+    await prisma.$transaction((tx) => klavyeYarat(tx, Q, { kind: 'KEYBOARD', tier: 'paragon', plus: 3, equipped: true, trialEndsAt: new Date(Date.now() - 60_000), origin: 'EARNED', acquisition: 'UNKNOWN' }));
     await tikYaz(100_000);
     const goldP = await gold(P);
     const goldQ = await gold(Q);
@@ -315,6 +320,7 @@ describe('B2 · VOID iadesi ödenen bataryayı geri verir', () => {
     expect((await tikle(kaynak, simdi(), bellek)).eslesen).toBe(1);
     const d = await prisma.skDuel.findFirstOrThrow({ where: { status: 'LIVE', OR: [{ aUserId: P }, { bUserId: P }] } });
     expect(await gold(P)).toBe(goldP - 2);
+    expect(await gold(Q)).toBe(goldQ - MAC_BATARYASI_GOLD);
     await tikSil();
     ilerle(61_000);
     expect((await tikle(kaynak, simdi(), bellek)).duello).toBe(1);
@@ -580,5 +586,30 @@ describe('B10 · GUIDE M4 adımları', () => {
     expect((await yolDurumu(F, new Date())).progress).toEqual({ done: 0, total: 1 });
     await bayrak(SK_ARENA_BAYRAGI, true);
     await bayrak(SK_TERMINAL_BAYRAGI, true);
+  });
+});
+
+describe('B11 · commit-sonrası seri kuyruğu', () => {
+  it('geri sarılan ödeme seriyi ilerletmez; aynı ödeme iki kez kuyruğa girse de bir kez sayılır', async () => {
+    const on = await seri(F);
+    await expect(
+      prisma.$transaction(async (tx) => {
+        await tx.economyMutation.create({ data: { idempotencyKey: `sk-arena-payout:geri-sarilan:${F}`, userId: F, kind: 'SK_ARENA_PAYOUT', source: 'GAMEPLAY' } });
+        await seriyiCommitSonrasinaBirak(tx, F, `sk-arena-payout:geri-sarilan:${F}`);
+        throw new Error('geri sar');
+      }),
+    ).rejects.toThrow('geri sar');
+    expect(await bekleyenSerileriIsle()).toBe(1);
+    expect((await seri(F)).execs).toBe(on.execs);
+
+    const anahtar = `sk-arena-payout:yazilan:${F}`;
+    for (let i = 0; i < 2; i++) {
+      await prisma.$transaction(async (tx) => {
+        if (i === 0) await tx.economyMutation.create({ data: { idempotencyKey: anahtar, userId: F, kind: 'SK_ARENA_PAYOUT', source: 'GAMEPLAY' } });
+        await seriyiCommitSonrasinaBirak(tx, F, anahtar);
+      });
+    }
+    expect(await bekleyenSerileriIsle()).toBe(2);
+    expect((await seri(F)).execs).toBe(on.execs + 1);
   });
 });
