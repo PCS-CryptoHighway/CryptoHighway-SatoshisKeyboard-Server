@@ -1,0 +1,23 @@
+ARCADE KAPSAMI · MUTASYON KARNESİ (2026-10-01)
+
+✅ M0 dokunulmamış ağaç · guard tools/nobet/sk_icerik_guard.py → YESIL
+✅ M0 dokunulmamış ağaç · tests/sk/arcade-kapsam.test.ts → YESIL
+✅ M0 dokunulmamış ağaç · tests/sk/sk-arcade.test.ts → YESIL
+✅ M1 yayın listesi yalnız SIM'i eler → YAKALANDI  [✕ K1 yayındaki havuzlar = ilan edilen coinlerin havuzları (birebir), bugün 12 (3 ms) | ✕ K2 servisin listesi ile yayın kapısı aynı kümeyi verir (1 ms) | ✕ K3 kapsam dışı havuz ve tur kimliği çözülmez (kontrol: kapsamdakiler çözülür)]
+✅ M1b aynı mutasyon · servis düzeyi → YAKALANDI  [✕ A13a · 22 havuz config'te durur; yayında 12: yalnız ilan edilen coinler (SIM ve hisse listelenmez), BTC-1m ilk, piyasaya göre gruplu, kendi saat hizası (1 ms) | ✕ A14 · OFFLINE piyasa: tiki olmayan piyasa live:false ve giriş PRICE_OFFLINE (satır yok); hisse havuzu fiyat ve seans olsa bile listede ]
+✅ M2 kapsam yüklemi hisse tokenını kabul eder → YAKALANDI  [✕ K1 yayındaki havuzlar = ilan edilen coinlerin havuzları (birebir), bugün 12 (3 ms) | ✕ K3 kapsam dışı havuz ve tur kimliği çözülmez (kontrol: kapsamdakiler çözülür) (1 ms) | ✕ K5 havuz sayısı ve listelenen coinler (1 ms)]
+✅ M3 havuzBul kapsamı sormaz → YAKALANDI  [✕ K3 kapsam dışı havuz ve tur kimliği çözülmez (kontrol: kapsamdakiler çözülür) (1 ms) | ● Arcade kapsamı — yalnız ilan edilen coinler › K3 kapsam dışı havuz ve tur kimliği çözülmez (kontrol: kapsamdakiler çözülür)]
+✅ M4 yayın kapısı ayrışır → YAKALANDI  [✕ K2 servisin listesi ile yayın kapısı aynı kümeyi verir (2 ms) | ● Arcade kapsamı — yalnız ilan edilen coinler › K2 servisin listesi ile yayın kapısı aynı kümeyi verir]
+✅ M5 ⓘ Arcade urun'a şirket adı döner (EN) → YAKALANDI  [✕ K4a info · Arcade grubunda hiçbir alanda şirket adı yok (3 ms) | ✕ K4b info · bütün ⓘ gruplarında şirket adı yok (Apple yalnız giriş yöntemi) (13 ms) | ● Arcade ⓘ — şirket adı sızmaz (EN + TR) › K4a info · Arcade grubunda hiçbir alanda şirket adı yok]
+✅ M6 ⓘ Arcade TR'ye şirket adı döner → YAKALANDI  [✕ K4a info-tr · Arcade grubunda hiçbir alanda şirket adı yok (2 ms) | ✕ K4b info-tr · bütün ⓘ gruplarında şirket adı yok (Apple yalnız giriş yöntemi) (4 ms) | ● Arcade ⓘ — şirket adı sızmaz (EN + TR) › K4a info-tr · Arcade grubunda hiçbir alanda şirket adı yok]
+✅ M7 başka ⓘ grubunda hisse adı (landing) → YAKALANDI  [✕ K4b info · bütün ⓘ gruplarında şirket adı yok (Apple yalnız giriş yöntemi) (8 ms) | ● Arcade ⓘ — şirket adı sızmaz (EN + TR) › K4b info · bütün ⓘ gruplarında şirket adı yok (Apple yalnız giriş yöntemi)]
+✅ M8 Apple giriş bağlamı dışında (terminal) → YAKALANDI  [✕ K4b info · bütün ⓘ gruplarında şirket adı yok (Apple yalnız giriş yöntemi) (45 ms) | ● Arcade ⓘ — şirket adı sızmaz (EN + TR) › K4b info · bütün ⓘ gruplarında şirket adı yok (Apple yalnız giriş yöntemi)]
+✅ M9 ⓘ havuz sayısı koddan ayrışır → YAKALANDI  [✕ K5 havuz sayısı ve listelenen coinler (2 ms) | ● Arcade ⓘ — kapsamı koddan söyler (EN + TR) › K5 havuz sayısı ve listelenen coinler]
+✅ M10 kapsam katmanı çıkarıcıdan sökülür → YAKALANDI  [✕ İ1 TAZELİK: 4 grup prototiple aynı değil → `node tools/sk-icerik/cikar.mjs` ile yenile]
+✅ M11 kapsam satırı bayat → YAKALANDI  [✕ İ1 TAZELİK: 1 kapsam satırı bayat → prototipin ürün satırı değişmiş; `tools/sk-icerik/kapsam.mjs` yeniden karşılaştırılmalı | ✕ İ1 TAZELİK: 2 grup prototiple aynı değil → `node tools/sk-icerik/cikar.mjs` ile yenile]
+✅ M12 eski tur satırı listeden çözülmeye kalkar → YAKALANDI  [✕ A17 · göç yok: kapsam öncesinden kalan hisse turu satırı kendi market'iyle kilitlenir ve uzlaşır (fiyat varsa SETTLED, yoksa VOID + iade); girişi okunur (8 ms) | ● kilit · uzlaşma · VOID (servis, saat enjekte) › A17 · göç yok: kapsam öncesinden kalan hisse turu satırı kendi market'iyle kilitlenir ]
+✅ M13 TR havuz sayısı bayatlar → YAKALANDI  [✕ K5 havuz sayısı ve listelenen coinler (1 ms) | ● Arcade ⓘ — kapsamı koddan söyler (EN + TR) › K5 havuz sayısı ve listelenen coinler]
+✅ M14 hisse seans kuralı sökülür → YAKALANDI  [✕ A14 · OFFLINE piyasa: tiki olmayan piyasa live:false ve giriş PRICE_OFFLINE (satır yok); hisse havuzu fiyat ve seans olsa bile listede yok, seans kuralı yerinde (126 ms) | ● kilit · uzlaşma · VOID (servis, saat enjekte) › A14 · OFFLINE piyasa: tiki olmayan piyasa live:false ve giriş PRICE_OFFLINE ]
+✅ K0 kontrol: yalnız yorum → GEÇTİ
+
+15/15 mutasyon kendi testini kırdı · kontrol yeşil

@@ -10,7 +10,7 @@
     "Emirler: \"long sol 250\", \"short btc\", \"tp 210\", \"sl 180\", \"trail %1\", \"close\". Emir formunu doldurur ya da CLOSE'u kurar; tuşa sen basarsın.",
     "Oyun: \"gold\", \"quests\", \"my position\", \"trial\", mod değiştirmek için \"craft\" ya da \"play\", \"open quantum reforge\" ya da başka bir ekran.",
     "Piyasa: \"brief sol\" son bir saati okur; \"watch eth\" ve \"alert sol above 100 then long\" klavyenin kapsamı içinde senin için gözler.",
-    "Gerçek para: \"buy 10 H2O on Jupiter\" ayrı bir kırmızı ekranda imzasız bir swap hazırlar; yalnız cüzdanın imzalayabilir.",
+    "Gerçek para: \"buy 10 H2O on-chain\" ayrı bir kırmızı ekranda imzasız bir swap hazırlar; yalnız cüzdanın imzalayabilir.",
     "Kendi başına hiçbir şeyi açmaz, kapatmaz, imzalamaz. Liderlik tabloları insan yarışı kalır.",
     "Panel Fun'da açık, Ranked'de kapalı doğar; istediğin an açıp kapatırsın."
    ],
@@ -24,7 +24,7 @@
    "baslik": "Kademe ve AI kapsamı",
    "nedir": "Her klavyenin AI'ı aynı nitelikte. Üst kademeler aynı anda daha çoğunu açar.",
    "nasil": [
-    "Her kademe: komutlar, yanıtlar, oyunu sürmek, kısa piyasa okuması ve Jupiter üzerinden gerçek swap.",
+    "Her kademe: komutlar, yanıtlar, oyunu sürmek, kısa piyasa okuması ve zincir üstünde gerçek swap.",
     "Aynı anda izlenen piyasa: Standard 1, Paragon 2, Ancient 3, Legendary ve üstü her piyasa (bu terminalde 4).",
     "Aynı anda bekleyen koşul: Standard yok, Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12.",
     "Derin okuma (momentum, oynaklık, seviyeler, likidasyon mesafesi) Ancient'tan; BTC ile karşılaştırma Ancient Legendary'den.",
@@ -77,8 +77,8 @@
    "baslik": "Gerçek işlem",
    "nedir": "Tasarım, henüz oyunda değil: kendi cüzdanından gerçek tokenlarla bir swap; AI hazırlar, yalnız sen imzalarsın.",
    "nasil": [
-    "Cümlede Jupiter geçsin: \"buy 10 H2O on Jupiter\", \"sell 5 KEYS on Jupiter\", \"swap 0.5 SOL to KEYS on Jupiter\". Geçmezse AI oyunu mu kastettiğini sorar.",
-    "AI swap'ı Jupiter'ın barındırdığı Trading MCP ile (mcp.jup.ag) imzasız hazırlar. Anahtar tutmaz, gönderemez.",
+    "Cümlede “on-chain” geçsin: \"buy 10 H2O on-chain\", \"sell 5 KEYS on-chain\", \"swap 0.5 SOL to KEYS on-chain\". Geçmezse AI oyunu mu kastettiğini sorar.",
+    "AI swap'ı barındırılan bir swap servisiyle imzasız hazırlar. Anahtar tutmaz, gönderemez.",
     "Her gerçek işlemin oyun emirlerinden ayrı, kendi kırmızı ekranı olur: ne ödediğin, ne aldığın, %0,5 kayma sonrası en az miktar, rota, fiyat etkisi ve ağ ücreti.",
     "İmza tuşunu 1,2 saniye basılı tut; sonra cüzdanın işlemi gösterir, imzayı orada atarsın."
    ],

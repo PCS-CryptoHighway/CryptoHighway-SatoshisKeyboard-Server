@@ -1904,14 +1904,12 @@ export async function openStandAttempt(
       prevResolvedAt != null &&
       now.getTime() - prevResolvedAt.getTime() <= STAND_CHAIN_WINDOW_MS;
 
-    await prisma.tmeStandAttempt.upsert({
-      where: {
-        sourceKind_sourceId: { sourceKind: STAND_SOURCE_MARKET_ORDER, sourceId: order.id },
-      },
-      // Aynı emir iki kez kablolanırsa (retry) ikinci çağrı HİÇBİR ŞEY
-      // değiştirmez — idempotency katman 1.
-      update: {},
-      create: {
+    // Aynı emir iki kez kablolanırsa (retry) ikinci çağrı HİÇBİR ŞEY
+    // değiştirmez — idempotency katman 1. ON CONFLICT DO NOTHING (tekil
+    // `sourceKind_sourceId`): boş update'li upsert SELECT + INSERT koşar,
+    // iki çağrı aynı anda gelirse ikincisi P2002 atardı.
+    await prisma.tmeStandAttempt.createMany({
+      data: {
         userId,
         techNetworkId: order.techNetworkId,
         sourceKind: STAND_SOURCE_MARKET_ORDER,
@@ -1922,6 +1920,7 @@ export async function openStandAttempt(
         sane,
         chainIndex: chainAlive ? prev!.chainIndex + 1 : 1,
       },
+      skipDuplicates: true,
     });
 
     if (chainAlive && prev) {

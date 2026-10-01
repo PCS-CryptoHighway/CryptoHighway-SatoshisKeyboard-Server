@@ -37,16 +37,21 @@
  *       `refundedGold:false`; yön ne olursa olsun.
  *  A12 — BERABERLİK: stake iade, gold KALIR, `refundedGold:false` (D1 ile
  *       aynı kural; VOID'den farkı).
- *  A13 — 22 HAVUZ: config'te 22 durur; yayında 16 (SIM: SPCX/KEYS/H2O
- *       listelenmez); BTC-1m ilk, piyasaya göre gruplu; her havuz kendi
- *       saat hizasında; `?pool=` ile tur; SIM havuzu 404; eski kimlik okunur.
+ *  A13 — 22 HAVUZ: config'te 22 durur; yayında 12 — yalnız ilan edilen coinler
+ *       (KAPSAM 2026-10-01: SIM SPCX/KEYS/H2O ve hisse AAPL/NVDA listelenmez);
+ *       BTC-1m ilk, piyasaya göre gruplu; her havuz kendi saat hizasında;
+ *       `?pool=` ile tur; kapsam dışı havuz 404; eski kimlik okunur.
  *  A14 — OFFLINE PİYASA: tiki olmayan piyasa `live:false`, giriş
- *       PRICE_OFFLINE, satır yok; hisse havuzu borsa kapalıyken de kapalı,
- *       seans içinde açık.
+ *       PRICE_OFFLINE, satır yok. HİSSE (KAPSAM): fiyat akışı olsa ve ABD
+ *       seansı açık olsa bile listelenmez, `?pool=` 404, tur kimliği 409,
+ *       satır doğmaz; hisse seans kuralı tasarım tablosu için yerinde.
  *  A15 — WORKER: `tikle()` vadesi gelen turu kilitler ve uzlaştırır;
  *       `run-worker.ts` worker'ı kurar; WS `sk:arcade` yayını LOCKED/SETTLED.
  *  A16 — entries · results · board: yalnız gerçek satırlar; keyset; seri
  *       gerçek sonuçlardan (VOID sayılmaz); board bugünün kârı, `you`.
+ *  A17 — GÖÇ YOK (KAPSAM 2026-10-01): kapsam öncesinden kalan bir hisse
+ *       turu satırı listeden bağımsız, kendi `market`iyle kilitlenir ve
+ *       uzlaşır (fiyat varsa SETTLED, yoksa VOID + iade); girişi okunur.
  *
  * ⚠ CANLI ANAHTARA YAZILMAZ: fiyat okuyucu strike'ınkiyle AYNI modüldür
  *   (`strike.fiyat`) ve `jest.mock` onu süreç başına bir TEST anahtarına
@@ -69,6 +74,8 @@ import {
   YAYIN_HAVUZLARI,
   cagriTuru,
   havuzBul,
+  havuzTuru,
+  turAcilabilirMi,
   turKimligiCoz,
   uzlas,
   type ArcadeMarketId,
@@ -76,7 +83,7 @@ import {
 } from '../../src/features/sk-arcade/arcade-tur.rules';
 import type { ArcadeFiyatKaynagi } from '../../src/features/sk-arcade/arcade.fiyat';
 import { settle } from '../../src/features/sk-arena/arcade.rules';
-import { ARCADE_POOLS } from '../../src/features/sk-cekirdek/sk.config';
+import { ARCADE_POOLS, arcadeDesignPool } from '../../src/features/sk-cekirdek/sk.config';
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat';
 import { tikle } from '../../src/workers/sk-arcade.worker';
 import { readFileSync } from 'fs';
@@ -120,7 +127,8 @@ const C = 'sk_arcade_player_c_0000000001'; // gold'suz
 
 const BTC_1M = havuzBul('BTC-1m') as ArcadePool;
 const SOL_1M = havuzBul('SOL-1m') as ArcadePool;
-const AAPL_5M = havuzBul('AAPL-5m') as ArcadePool;
+// Tasarım tablosunun hisse havuzu (KAPSAM: yayında değil, `havuzBul` onu çözmez).
+const AAPL_5M = arcadeDesignPool('AAPL-5m') as ArcadePool;
 
 async function bayrak(key: string, enabled: boolean) {
   await prisma.featureFlag.upsert({
@@ -423,14 +431,16 @@ describe('çağrı kuralı ve kimlik (saf)', () => {
     expect(ARCADE_CAGRI_MS).toBe(12_000);
   });
 
-  it('A13a · 22 havuz config\'te durur; yayında 16: SIM (SPCX · KEYS · H2O) listelenmez, BTC-1m ilk, piyasaya göre gruplu, kendi saat hizası', () => {
+  it('A13a · 22 havuz config\'te durur; yayında 12: yalnız ilan edilen coinler (SIM ve hisse listelenmez), BTC-1m ilk, piyasaya göre gruplu, kendi saat hizası', () => {
     expect(ARCADE_POOLS).toHaveLength(22); // eksiltme yok
-    expect(YAYIN_HAVUZLARI).toHaveLength(16);
+    expect(YAYIN_HAVUZLARI).toHaveLength(12);
     expect(YAYIN_HAVUZLARI.map((p) => p.id)).toEqual([
       'BTC-1m', 'BTC-5m', 'BTC-15m', 'SOL-1m', 'SOL-5m', 'SOL-15m', 'ETH-5m', 'ETH-15m', 'JUP-5m', 'JUP-15m',
-      'GOLD-5m', 'GOLD-15m', 'AAPL-5m', 'AAPL-15m', 'NVDA-5m', 'NVDA-15m',
+      'GOLD-5m', 'GOLD-15m',
     ]);
-    for (const sim of ['SPCX-5m', 'SPCX-15m', 'KEYS-5m', 'KEYS-15m', 'H2O-5m', 'H2O-15m']) expect(havuzBul(sim)).toBeNull();
+    for (const disari of ['SPCX-5m', 'SPCX-15m', 'KEYS-5m', 'KEYS-15m', 'H2O-5m', 'H2O-15m', 'AAPL-5m', 'AAPL-15m', 'NVDA-5m', 'NVDA-15m']) {
+      expect(havuzBul(disari)).toBeNull();
+    }
     const t = 1_790_460_000_000 + 61_000; // :01:01
     const sol = cagriTuru(t, SOL_1M);
     expect(sol.id).toBe(`SOL-1m-${1_790_460_000_000 + 120_000}`);
@@ -653,7 +663,7 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     expect(await p1x(A)).toBe(a2 + 100 * P1X_PER_DOLAR);
   });
 
-  it('A14 · OFFLINE piyasa: tiki olmayan piyasa live:false ve giriş PRICE_OFFLINE (satır yok); hisse havuzu borsa kapalıyken kapalı, seansta açık', async () => {
+  it('A14 · OFFLINE piyasa: tiki olmayan piyasa live:false ve giriş PRICE_OFFLINE (satır yok); hisse havuzu fiyat ve seans olsa bile listede yok, seans kuralı yerinde', async () => {
     // Yalnız BTC'nin tiki var
     const t0 = new Date('2026-09-26T10:27:05.000Z'); // Cumartesi
     const k = kaynak((_t, m) => (m === 'BTC' ? 100_000 : null));
@@ -663,7 +673,7 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     expect(canli['BTC-15m']).toBe(true);
     expect(canli['SOL-1m']).toBe(false);
     expect(canli['ETH-5m']).toBe(false);
-    expect(canli['AAPL-5m']).toBe(false);
+    expect('AAPL-5m' in canli).toBe(false); // hisse: listede bile değil (KAPSAM)
     expect(hv.pools.map((p) => p.id)).toEqual(YAYIN_HAVUZLARI.map((p) => p.id));
     expect(hv.pools.some((p) => p.symbol.startsWith('SIM:'))).toBe(false);
     const sol = cagriTuru(t0.getTime(), SOL_1M);
@@ -674,21 +684,25 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
     expect((await turuOku(A, k, t0, 'SOL-1m')).live).toBe(false);
     await expect(turuOku(A, k, t0, 'H2O-15m')).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
 
-    // Hisse: fiyat olsa bile Cumartesi borsa kapalı → live false, giriş yok
+    // Hisse (KAPSAM 2026-10-01): her piyasanın fiyatı akıyor ve Salı 15:00Z = New York 11:00, seans
+    // içinde — yine de hisse havuzu YAYINDA DEĞİL. Kapı fiyat akışı değil, ilan edilen coin kümesi.
+    // (Geçmiş bir Salı: ileri tarihli bir `now` gerçek zamanlı HTTP turunu da işlerdi.)
     const kh = kaynak(() => 200);
-    expect((await turuOku(A, kh, t0, 'AAPL-5m')).live).toBe(false);
-    const aaplCmt = cagriTuru(t0.getTime(), AAPL_5M);
-    await expect(girisYap(A, aaplCmt.id, 'up', 10, kh, t0)).rejects.toMatchObject({ code: 'PRICE_OFFLINE' });
-    // Salı 15:00Z = New York 11:00, seans içinde → live true, giriş alınır (C; geçmiş bir Salı —
-    // ileri tarihli bir `now` gerçek zamanlı HTTP turunu da işlerdi). Tur aynı testte kapanır.
     const sali = new Date('2026-09-22T15:00:05.000Z');
-    expect((await turuOku(C, kh, sali, 'AAPL-5m')).live).toBe(true);
+    const hvSali = await havuzlariOku(C, kh, sali);
+    expect(hvSali.pools.map((p) => p.id)).toEqual(YAYIN_HAVUZLARI.map((p) => p.id));
+    expect(hvSali.pools.filter((p) => p.stock || ['AAPL', 'NVDA', 'SPCX', 'KEYS', 'H2O'].includes(p.market))).toEqual([]);
+    expect(hvSali.pools.every((p) => p.live)).toBe(true); // kapsamdakiler canlı: eleyen fiyat değil
+    await expect(turuOku(C, kh, sali, 'AAPL-5m')).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
+    await expect(girisYap(C, { poolId: 'NVDA-15m' }, 'up', 10, kh, sali)).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
+    await expect(sonuclar(C, kh, 'AAPL-15m', 10, sali)).rejects.toMatchObject({ code: 'POOL_NOT_FOUND' });
     const aaplSali = cagriTuru(sali.getTime(), AAPL_5M);
-    const g = await girisYap(C, aaplSali.id, 'up', 10, kh, sali);
-    expect(g.poolId).toBe('AAPL-5m');
-    expect((await prisma.skArcadeRound.findUniqueOrThrow({ where: { id: aaplSali.id } })).poolId).toBe('AAPL-5m');
-    const kapanis = await girisDurumu(C, g.id, kaynak((t) => (t <= aaplSali.lockAt ? 200 : 201)), new Date(aaplSali.closeAt + 60_000));
-    expect(kapanis).toMatchObject({ status: 'SETTLED', outcome: 'win', payout: 10, profit: 0 }); // tek başına: havuz kendisi
+    await expect(girisYap(C, aaplSali.id, 'up', 10, kh, sali)).rejects.toMatchObject({ code: 'ROUND_LOCKED' });
+    expect(await sayim('SkArcadeRound', `WHERE "market" IN ('AAPL', 'NVDA', 'SPCX')`)).toBe(0);
+    // Hisse seans kuralı tasarım tablosu için yerinde (eksiltme yasak): Cumartesi kapalı, Salı seansta açık.
+    expect(turAcilabilirMi(AAPL_5M, cagriTuru(t0.getTime(), AAPL_5M))).toBe(false);
+    expect(turAcilabilirMi(AAPL_5M, aaplSali)).toBe(true);
+    expect(turAcilabilirMi(BTC_1M, cagriTuru(t0.getTime(), BTC_1M))).toBe(true);
   });
 
   it('A15 · worker: `tikle()` vadesi gelen turu kilitler, sonra uzlaştırır (ödeme bir kez); run-worker kurar; süreç içi setTimeout yok', async () => {
@@ -771,5 +785,35 @@ describe('kilit · uzlaşma · VOID (servis, saat enjekte)', () => {
         expect({ dosya, yasak, var: metin.includes(yasak) }).toEqual({ dosya, yasak, var: false });
       }
     }
+  });
+
+  it('A17 · göç yok: kapsam öncesinden kalan hisse turu satırı kendi market\'iyle kilitlenir ve uzlaşır (fiyat varsa SETTLED, yoksa VOID + iade); girişi okunur', async () => {
+    // Kapsam öncesinde yazılmış olabilecek satırlar (o gün AAPL-5m yayındaydı): tur + giriş, doğrudan.
+    // Bugünkü liste bu havuzu tanımaz; kilit/uzlaşma satırın kendi `market`ini okur.
+    const sali = Date.parse('2026-09-22T15:05:00.000Z'); // AAPL-5m hizası, seans içinde
+    const turlar = [havuzTuru(AAPL_5M, sali), havuzTuru(AAPL_5M, sali + 2 * AAPL_5M.roundMs)];
+    for (const r of turlar) {
+      await prisma.skArcadeRound.create({
+        data: { id: r.id, poolId: AAPL_5M.id, market: 'AAPL', roundMs: AAPL_5M.roundMs, openAt: new Date(r.openAt), lockAt: new Date(r.lockAt), closeAt: new Date(r.closeAt) },
+      });
+    }
+    const [g1, g2] = ['sk-arcade-eski-hisse-1', 'sk-arcade-eski-hisse-2'];
+    await prisma.skArcadeEntry.create({ data: { id: g1, roundId: turlar[0].id, userId: C, side: 'up', stake: 10, entryGold: 1 } });
+    await prisma.skArcadeEntry.create({ data: { id: g2, roundId: turlar[1].id, userId: C, side: 'down', stake: 10, entryGold: 1 } });
+    expect(havuzBul(AAPL_5M.id)).toBeNull(); // listede yok
+
+    // 1. tur: kilitte 200, kapanışta 201 → SETTLED win (tek başına: havuz kendisi). 2. tur: fiyat yok → VOID + iade.
+    const k = kaynak((t, m) => (m !== 'AAPL' ? null : t <= turlar[0].closeAt ? (t <= turlar[0].lockAt ? 200 : 201) : null));
+    const c0 = await p1x(C);
+    const sonra = new Date(turlar[1].closeAt + 60_000);
+    expect(await turleriIsle(k, sonra)).toBe(3); // 2 kilit (biri VOID) + 1 uzlaşma
+    const [r1, r2] = await Promise.all(turlar.map((r) => prisma.skArcadeRound.findUniqueOrThrow({ where: { id: r.id } })));
+    expect(r1).toMatchObject({ status: 'SETTLED', lockPrice: 200, closePrice: 201 });
+    expect(r2.status).toBe('VOID');
+    expect(await girisDurumu(C, g1, k, sonra)).toMatchObject({ status: 'SETTLED', poolId: 'AAPL-5m', outcome: 'win', payout: 10, refundedGold: false });
+    expect(await girisDurumu(C, g2, k, sonra)).toMatchObject({ status: 'VOID', poolId: 'AAPL-5m', refundedGold: true });
+    expect(await p1x(C)).toBe(c0 + 20 * P1X_PER_DOLAR); // ödeme 10 $ + iade 10 $, birer kez
+    const liste = await girislerim(C, k, { limit: 50 }, sonra);
+    expect(liste.entries.filter((e) => e.poolId === 'AAPL-5m').map((e) => e.id).sort()).toEqual([g1, g2]);
   });
 });

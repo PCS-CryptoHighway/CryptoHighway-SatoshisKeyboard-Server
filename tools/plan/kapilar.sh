@@ -80,6 +80,7 @@ HIZLI=(
   tools/nobet/sk_saf_kural_guard.py      # *.rules.ts saf kalır (ithal çemberi · saat · sahte oyuncu)
   tools/nobet/sk_icerik_guard.py         # katalog taze · canlı dil · ürün satırı dokunulmamış
   tools/nobet/sk_tr_parite_guard.py      # TR iskelet · özel ad · sığma · kapsam
+  tools/nobet/sk_marka_guard.py          # KARAR 22 + 24: ⓘ'de izinsiz ürün adı 0 · prototype 0 · istisnalar yerinde
   tools/nobet/coin-filtre-nobeti.py      # KARAR 27 (b): coin adımı + 5 $ eşiği tohumda = KARAR tablosu (ağsız; --canli elle)
   tools/nobet/sk_i18n_parite_guard.py    # SK arayüz metni EN=TR · boş 0 · yer tutucu · manifest (S-A2)
 )

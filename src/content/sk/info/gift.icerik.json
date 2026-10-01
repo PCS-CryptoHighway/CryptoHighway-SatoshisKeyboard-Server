@@ -7,33 +7,33 @@
    "zincir": "both",
    "nedir": "Design, not in the game yet: send H2O to a friend who has no wallet yet.",
    "nasil": [
-    "Design, not in the game yet: from your own wallet with Jupiter Send, as a link or a QR code.",
-    "Design, not in the game yet: your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.",
+    "Design, not in the game yet: from your own wallet by gift send, as a link or a QR code.",
+    "Design, not in the game yet: your friend claims it in a mobile wallet, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.",
     "Design, not in the game yet: if nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O."
    ],
    "prototip": "On the game server today you gift items, not H2O and not gold, and only to a friend. The item leaves your inventory at once; your friend claims it with the gift code. If it isn’t claimed within 7 days it comes back to you.",
-   "urun": "Jupiter Send, on-chain; Kora pays the SOL network fee and takes it in H2O. The invite gold that follows is off-chain.",
+   "urun": "Gift send, on-chain; the network-fee payer pays the SOL network fee and takes it in H2O. The invite gold that follows is off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment",
    "dengeler": [
-    "Design, not in the game yet: claiming H2O works only in Jupiter Mobile."
+    "Design, not in the game yet: claiming H2O works only in a mobile wallet."
    ]
   },
   "gift.code": {
    "baslik": "The code is the key",
    "zincir": "on-chain",
-   "nedir": "Design, not in the game yet: whoever holds a Jupiter Send code holds the H2O.",
+   "nedir": "Design, not in the game yet: whoever holds a gift send code holds the H2O.",
    "nasil": [
     "Design, not in the game yet: the code works like a private key.",
     "Design, not in the game yet: if someone else gets it, the H2O is gone.",
     "Design, not in the game yet: until it’s claimed you can take it back."
    ],
    "prototip": "In this game the gift code is not a key: only the friend you sent it to can claim it; anyone else is told it doesn’t exist. You can’t cancel a gift; unclaimed, it comes back after 7 days.",
-   "urun": "Jupiter Send invite code; the H2O it unlocks sits on-chain.",
+   "urun": "Gift send invite code; the H2O it unlocks sits on-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment",
    "dengeler": [
-    "Design, not in the game yet: a leaked Jupiter Send code can’t be undone once it’s claimed."
+    "Design, not in the game yet: a leaked gift send code can’t be undone once it’s claimed."
    ]
   }
  }

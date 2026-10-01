@@ -70,16 +70,9 @@ async function ensureTradePairForItem(itemId: string, itemCode: string): Promise
         return;
     }
 
-    await prisma.techNetwork.upsert({
-        where: {
-            baseItemId_quoteAsset_quoteItemId: {
-                baseItemId: itemId,
-                quoteAsset: 'ITEM',
-                quoteItemId: goldItem.id,
-            },
-        },
-        update: {},
-        create: {
+    // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+    await prisma.techNetwork.createMany({
+        data: {
             baseItemId: itemId,
             quoteAsset: 'ITEM',
             quoteItemId: goldItem.id,
@@ -87,6 +80,7 @@ async function ensureTradePairForItem(itemId: string, itemCode: string): Promise
             minQuantity: 1,
             pricePrecision: 2,
         },
+        skipDuplicates: true,
     });
 }
 

@@ -90,10 +90,10 @@
    "nedir": "Your wallet, shown inside the game like a profile.",
    "nasil": [
     "KEYS, H2O and NFTs are read from the chain and shown here.",
-    "Daily rewards go straight to your wallet at the cutoff and appear within seconds, in Phantom too."
+    "Daily rewards go straight to your wallet at the cutoff and appear within seconds, in your wallet app too."
    ],
    "prototip": "In-game wallet. The address belongs to no one and nothing is signed on-chain.",
-   "urun": "Phantom, Jupiter Wallet and MetaMask through Jupiter Wallet Kit; Jupiter Mobile by QR; passkey smart wallet; Google, X or Apple social login.",
+   "urun": "Browser extension wallets through the wallet connector; a mobile wallet by QR; passkey smart wallet; Google, X or Apple social login.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Architecture"
   },

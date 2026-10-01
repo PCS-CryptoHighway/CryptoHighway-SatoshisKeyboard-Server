@@ -459,11 +459,8 @@ export async function settleConvergence(weekKey: string, now: Date = new Date())
         description: `Order Convergence win ${weekKey} (${winner.order})`,
       });
       // Kazanılan Crest onuru (satılmaz; idempotent — unique userId+weekKey).
-      await prisma.userOrderCrest.upsert({
-        where: { userId_weekKey: { userId: m.userId, weekKey } },
-        update: {},
-        create: { userId: m.userId, weekKey, order: winner.order },
-      });
+      // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+      await prisma.userOrderCrest.createMany({ data: { userId: m.userId, weekKey, order: winner.order }, skipDuplicates: true });
       rewarded++;
     } catch (err) {
       logger.warn('orders.settle_grant_failed', { weekKey, userId: m.userId, err: String(err) });

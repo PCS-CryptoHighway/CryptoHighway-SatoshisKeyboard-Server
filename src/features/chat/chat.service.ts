@@ -294,11 +294,8 @@ export async function blockUser(blockerId: string, blockedId: string): Promise<v
   if (blockerId === blockedId) {
     throw new HttpError(400, 'Cannot block yourself', undefined, 'BLOCK_SELF');
   }
-  await prisma.userBlock.upsert({
-    where: { blockerId_blockedId: { blockerId, blockedId } },
-    update: {},
-    create: { blockerId, blockedId },
-  });
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await prisma.userBlock.createMany({ data: { blockerId, blockedId }, skipDuplicates: true });
 }
 
 export async function unblockUser(blockerId: string, blockedId: string): Promise<void> {
@@ -324,14 +321,14 @@ export async function reportMessage(input: {
   if (m.senderId === input.reporterId) {
     throw new HttpError(400, 'Cannot report your own message', undefined, 'REPORT_SELF');
   }
-  await prisma.chatReport.upsert({
-    where: { messageId_reporterId: { messageId: input.messageId, reporterId: input.reporterId } },
-    update: {},
-    create: {
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await prisma.chatReport.createMany({
+    data: {
       messageId: input.messageId,
       reporterId: input.reporterId,
       reason: input.reason.slice(0, 200),
     },
+    skipDuplicates: true,
   });
 }
 

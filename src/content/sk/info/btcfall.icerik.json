@@ -15,7 +15,7 @@
    "prototip": "The physics runs on your phone. The game server gives each run its seed and counts the score when the run ends.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
-   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)",
    "dengeler": [
     "Phone physics cannot be replayed exactly, so the server checks the moves, not the board."
    ]
@@ -33,7 +33,7 @@
    "prototip": "The order of falling coins comes from the run’s seed, so your phone and the server work out the same order.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
-   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)",
    "dengeler": [
     "There is no combo bonus: a chain of merges scores each merge on its own."
    ]
@@ -52,7 +52,7 @@
    "prototip": "Your stock is read from your items on the game server, and each use is taken from it when the run is finished. A run that uses more than you own is void.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
-   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)",
    "dengeler": [
     "A power used in a void run is not taken from your stock, and it earns nothing."
    ]
@@ -70,7 +70,7 @@
    "prototip": "When the game ends, your phone sends the run’s move list. It must reach the game server within 10 minutes of your last move.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
-   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)"
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)"
   },
   "btcfall.score": {
    "baslik": "Score",
@@ -85,7 +85,7 @@
    "prototip": "Where each coin lands is physics on your phone and is not checked: the server checks that your moves are possible, not that they happened on your board.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
-   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no prototype; M4 note §2.4 · §4.4 · §9 D2)",
+   "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)",
    "dengeler": [
     "A finish that reaches the server more than 10 minutes after your last move is void, even from an honest run."
    ]

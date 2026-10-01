@@ -11,7 +11,7 @@
     "Gerçek token ya da NFT el değiştirmez, canlı veri modlarına dokunulmaz.",
     "Herkes aynı piyasada işlem yapar. Kurgusal piyasa yapıcı yok: kimse emir vermediyse defter boştur ve bunu söyler.",
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
-    "Jupiter Studio'nun bonding-curve kurallarıyla sanal token lansmanları modun parçasıdır."
+    "Bağlanma eğrisiyle çıkış kurallarıyla sanal token lansmanları modun parçasıdır."
    ],
    "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemlerdir. Uydurma kalabalık, piyasa yapıcı ya da balina yok.",
    "dengeler": [

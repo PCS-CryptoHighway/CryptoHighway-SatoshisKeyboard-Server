@@ -243,6 +243,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK web ikizi (/fun · /ranked · /game statik) ve WEB misafir girişi — KAPALI DOĞAR. ' +
       'Kapalıyken 404; açık ama build yoksa 503; hiçbir hâlde 401 değil.',
   },
+  // M5 · S6-c (2026-10-01, `M5-MIMARI-NOTU.md` §3 · §8 D2): presenter. Şemsiyenin
+  // ALTINDA, kullanıcı-bazlı (`allowUserIds`) VE ADMIN rolüyle birlikte okunur.
+  {
+    key: 'SK_PRESENTER_ENABLED',
+    description:
+      'SK presenter (/sk/sunum: durum · saat · zorla) — KAPALI DOĞAR. Kapalıyken ya da ADMIN rolü yokken 404. ' +
+      'Saat ofseti ve sonuç zorlama yalnız üretim dışı sunucuda ve yalnız kum havuzu hesabıyla; presenter para yazmaz.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
