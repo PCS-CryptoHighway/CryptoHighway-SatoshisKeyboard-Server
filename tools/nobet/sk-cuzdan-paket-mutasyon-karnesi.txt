@@ -1,87 +1,129 @@
-SK CÜZDAN · KEYS + HER BAĞLANANA PAKET · MUTASYON KARNESİ (S2-e', 2026-10-01)
+SK CÜZDAN · KEYS + HER BAĞLANANA PAKET · MUTASYON KARNESİ (S2-e', 2026-10-01 · KARAR 36, 2026-10-02)
 
-M0 · dokunulmamış ağaç · tests/sk/sk-cuzdan-paket.test.ts → YEŞİL  (Tests:       10 passed, 10 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-cuzdan-paket.test.ts → YEŞİL  (Tests:       11 passed, 11 total)
 K1 · paket anahtarı her çağrıda değişir
-    ✓ KIRMIZI — Tests:       5 failed, 5 passed, 10 total
+    ✓ KIRMIZI — Tests:       5 failed, 6 passed, 11 total
     kendi testi kırıldı mı ('P3'): EVET
-      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (70 ms)
-      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (43 ms)
-      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (52 ms)
-      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (42 ms)
+      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (3362 ms)
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (1650 ms)
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (1073 ms)
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (473 ms)
 K2 · kit anahtarı her çağrıda değişir
-    ✓ KIRMIZI — Tests:       5 failed, 5 passed, 10 total
+    ✓ KIRMIZI — Tests:       5 failed, 6 passed, 11 total
     kendi testi kırıldı mı ('P3'): EVET
-      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (82 ms)
-      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (48 ms)
-      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (72 ms)
-      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (56 ms)
+      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (920 ms)
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (488 ms)
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (680 ms)
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (323 ms)
 K3 · CH /users/me/link yolu kancasız
-    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
-    kendi testi kırıldı mı ('P3'): EVET
-      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (34 ms)
-      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (6 ms)
-      ● S2-e' · her bağlanana başlangıç paketi › P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez
-      ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
-K4 · POST /users yolu kancasız
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
     kendi testi kırıldı mı ('P4'): EVET
-      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (11 ms)
-      ● S2-e' · her bağlanana başlangıç paketi › P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (357 ms)
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (149 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (22 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
+K4 · POST /users yolu kancasız
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (600 ms)
+      ✕ P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez (34 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez
+      ● S2-e' · her bağlanana başlangıç paketi › P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez
 K5 · balances.keyUnits alanı yok
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('P7'): EVET
-      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (6 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (39 ms)
       ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
 K6 · keyUnits defterden okunmaz
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('P7'): EVET
-      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (14 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (38 ms)
       ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
 K7 · CH kancasının bayrak kapısı sökülür
-    ✓ KIRMIZI — Tests:       9 failed, 1 passed, 10 total
+    ✓ KIRMIZI — Tests:       10 failed, 1 passed, 11 total
     kendi testi kırıldı mı ('P1'): EVET
-      ✕ P1 · SK kapalıyken CH yolları 1.3 gibi: bağlar/kaydeder, paket yazmaz (158 ms)
-      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (18 ms)
-      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (54 ms)
-      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (39 ms)
-K8 · POST /users kancasında kanıt şartı yok
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
-    kendi testi kırıldı mı ('P5'): EVET
-      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (23 ms)
-      ● S2-e' · her bağlanana başlangıç paketi › P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz
-K9 · CH kancasında linkedAt şartı yok
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
-    kendi testi kırıldı mı ('P5'): EVET
-      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (59 ms)
-      ● S2-e' · her bağlanana başlangıç paketi › P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz
+      ✕ P1 · SK kapalıyken CH yolları 1.3 gibi: bağlar/kaydeder, paket yazmaz (1248 ms)
+      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (111 ms)
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (483 ms)
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (484 ms)
+K8 · e-posta yolu bağlı sayılır (kanıtsız token APPLE yazılır)
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (358 ms)
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (83 ms)
+      ✕ P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez (2467 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
+K9 · doğrulanmış e-posta Apple/Google kanıtı sayılır
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (234 ms)
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (292 ms)
+      ✕ P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez (1617 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
 K10 · cuzdanBagla birthDate'i geçirmez
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('P8'): EVET
-      ✕ P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır (20 ms)
+      ✕ P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır (68 ms)
       ● S2-e' · her bağlanana başlangıç paketi › P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır
 K11 · denetleyici birthDate'i okumaz
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('P8'): EVET
-      ✕ P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır (25 ms)
+      ✕ P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır (61 ms)
       ● S2-e' · her bağlanana başlangıç paketi › P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır
 K12 · soru hakkı üç
-    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    ✓ KIRMIZI — Tests:       4 failed, 7 passed, 11 total
     kendi testi kırıldı mı ('P9'): EVET
       ✕ P0 · CH kancasının bayrağı /sk/wallet bayrağıyla aynı (2 ms)
-      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (47 ms)
-      ✕ P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0 (12 ms)
-      ● S2-e' · her bağlanana başlangıç paketi › P0 · CH kancasının bayrağı /sk/wallet bayrağıyla aynı
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (162 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (39 ms)
+      ✕ P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0 (45 ms)
 K13 · bağlıyken soru hakkı sıfırlanmaz
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('P3'): EVET
-      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (84 ms)
-      ● S2-e' · her bağlanana başlangıç paketi › P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (379 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
 K14 · "Not now" hak düşmez
-    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('P9'): EVET
-      ✕ P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0 (17 ms)
+      ✕ P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0 (84 ms)
       ● S2-e' · her bağlanana başlangıç paketi › P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0
+K15 · davet kapısı CH yüklemine döner
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('P10'): EVET
+      ✕ P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez (861 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez
+K16 · davet kodu CH yüklemiyle
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('P10'): EVET
+      ✕ P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez (574 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez
+K17 · CH kancası tek bağlamayı yazmaz, yalnız paket+kit
+    ✓ KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (591 ms)
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (128 ms)
+      ✕ P10 · davet altını yalnız bağlıya: beş e-posta misafiri 0 paket, 0 kit, 0 altın; Apple bağlayan bir kez (110 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
+K18 · bağlamada trial başlamaz
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez (65 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P4 · Apple/Google kanıtı her yoldan aynı anda bağlama + paket + kit + trial, bir kez
+K19 · ACCOUNT_REQUIRED metni Apple/Google demez
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (484 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (45 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
+      ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
+K20 · forge kendi ACCOUNT_REQUIRED metnine döner
+    ✓ KIRMIZI — Tests:       2 failed, 9 passed, 11 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner (623 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (41 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · e-posta yolu (OTP dahil) paket almaz, bağlı sayılmaz; Apple sonradan bağlanınca bir kez iner
+      ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
 KONTROL · yalnız yorum (yeşil KALMALI)
-    ✓ YEŞİL — Tests:       10 passed, 10 total
+    ✓ YEŞİL — Tests:       11 passed, 11 total
 
 SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
