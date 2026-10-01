@@ -24,8 +24,8 @@
  *
  * ═══ SAHTE VERİ YOK ═══════════════════════════════════════════════════════
  * `bootstrap` yalnız GERÇEKTEN VAR OLAN şeyi döner: sunucunun kendi saati,
- * `SK_` önekli bayrakların **global** durumu ve (varsa) iOS `AppInfo`
- * satırı. Uydurma sürüm numarası, sahte bakiye, örnek oyuncu yoktur; kayıt
+ * `SK_` önekli bayrakların **global** durumu ve (varsa) iOS ve Android
+ * `AppInfo` satırları. Uydurma sürüm numarası, sahte bakiye, örnek oyuncu yoktur; kayıt
  * yoksa alan `null` gelir ve istemci bunu OFFLINE/bilinmiyor diye gösterir.
  *
  * ⚠ GLOBAL okuma, kullanıcı-bazlı DEĞİL: bu uçlar kimlik ÖNCESİdir
@@ -138,12 +138,18 @@ export interface SkBootstrap {
   globalFlags: Record<string, boolean>;
   /** iOS `AppInfo` satırı — YOKSA `null`, uydurulmaz. */
   ios: { minVersion: string; currentVersion: string } | null;
+  /**
+   * Android `AppInfo` satırı — YOKSA `null`, uydurulmaz (S-A1, 2026-10-01).
+   * Android istemcisinin sürüm kapısı: `minVersion` altındaki kurulum güncelleme
+   * ister. Kaynak `/app-info/ANDROID` ile aynı satır (`Platform.ANDROID`).
+   */
+  android: { minVersion: string; currentVersion: string } | null;
 }
 
 /** Uyanışın ilk isteği. Yalnız gerçekten var olan veriyi taşır. */
 export async function bootstrap(): Promise<SkBootstrap> {
-  const [globalFlags, ios] = await Promise.all([skBayraklari(), iosSurumu()]);
-  return { time: sunucuZamani(), globalFlags, ios };
+  const [globalFlags, ios, android] = await Promise.all([skBayraklari(), iosSurumu(), androidSurumu()]);
+  return { time: sunucuZamani(), globalFlags, ios, android };
 }
 
 async function iosSurumu(): Promise<SkBootstrap['ios']> {
@@ -157,6 +163,23 @@ async function iosSurumu(): Promise<SkBootstrap['ios']> {
     // Okunamadı ≠ yok. İstemciye `null` gider ama kayıt burada durur —
     // "ölçülemeyen şey ölçülemedi yazılır".
     logger.warn('sk.appInfo.unreadable', {
+      error: String((error as Error)?.message ?? error),
+    });
+    return null;
+  }
+}
+
+/** S-A1 · Android sürüm kapısı — `iosSurumu`nun ikizi; satır yoksa ya da okunamazsa `null`. */
+async function androidSurumu(): Promise<SkBootstrap['android']> {
+  try {
+    const row = await prisma.appInfo.findFirst({
+      where: { platform: Platform.ANDROID },
+      select: { minVersion: true, currentVersion: true },
+    });
+    return row ? { minVersion: row.minVersion, currentVersion: row.currentVersion } : null;
+  } catch (error) {
+    logger.warn('sk.appInfo.unreadable', {
+      platform: Platform.ANDROID,
       error: String((error as Error)?.message ?? error),
     });
     return null;

@@ -51,7 +51,7 @@ router.get('/time', timeHandler);
  * @openapi
  * /sk/bootstrap:
  *   get:
- *     summary: Uyanışın ilk isteği — saat, SK bayrakları, iOS sürümü
+ *     summary: Uyanışın ilk isteği — saat, SK bayrakları, iOS ve Android sürümü
  *     tags: [SK]
  *     security: []
  *     responses:
@@ -72,6 +72,13 @@ router.get('/time', timeHandler);
  *                   additionalProperties: { type: boolean }
  *                 ios:
  *                   nullable: true
+ *                   type: object
+ *                   properties:
+ *                     minVersion: { type: string }
+ *                     currentVersion: { type: string }
+ *                 android:
+ *                   nullable: true
+ *                   description: Android sürüm kapısı (S-A1) — `/app-info/ANDROID` satırı; yoksa null
  *                   type: object
  *                   properties:
  *                     minVersion: { type: string }
