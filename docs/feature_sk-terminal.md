@@ -100,7 +100,7 @@ Kural `terminal.klasik.rules.ts` (saf), para yolu `terminal.klasik.ts`.
 | Fiyat | MARKET: canlı tik ≤ 5 s; yoksa 503 `PRICE_FEED_UNAVAILABLE`, emir yazılmaz. Emir `filledPrice` = SK giriş fiyatı (tik × (1 ± kayma)) |
 | Trailing | gövde `trailPct` (add-only, (0,100)); satıra yazılır, çapa = giriş. CH_13 pazarında 422 `TRIGGER_INVALID {field:"trailPct"}` |
 | Doğarken likit | maliyetler teminatı yiyorsa ya da açılış fiyatında özsermaye bakım eşiğindeyse 422 `MARGIN_TOO_SMALL {leverage, maxLeverage}` — açılmaz, para oynamaz |
-| LIMIT | oluşturma bugünkü rezerv yolu (+ `Deployment.trailPct`, göç `20261010120000_sk_h30_klasik_trail`); fiyattan bağımsız kapı oluşturmada. Dolum (`deployment.worker`): karar ve giriş **canlı tikten**; tek transaction'da FILLED + rezerv serbest + SK_1 açılışı; tik yoksa dolmaz |
+| LIMIT | oluşturma bugünkü rezerv yolu (+ `Deployment.trailPct`, göç `20261010150000_sk_h30_klasik_trail`); fiyattan bağımsız kapı oluşturmada. Dolum (`deployment.worker`): karar ve giriş **canlı tikten**; tek transaction'da FILLED + rezerv serbest + SK_1 açılışı; tik yoksa dolmaz |
 | Okuma | Classic listesi (`getActiveMissionsWithPnl`): SK_1 satırında `pnlUsd` NET (`markPosition`, canlı tik; yoksa satır olduğu gibi). `liquidationPrice` + `tpSlBand` SK likidasyonundan (`computeTpSlBand({liquidation})`); Classic TP/SL ucu da aynı bandı kullanır |
 | Kapanış | gözcü / close-all / Classic tekli → `pozisyonuKapat` (terminalle AYNI yol, imzalı kayıt) |
 
