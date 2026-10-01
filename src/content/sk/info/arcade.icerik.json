@@ -8,11 +8,11 @@
    "nedir": "Up or down rounds on live prices, a Fun module in prediction arcade format.",
    "nasil": [
     "Today 12 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on BTC, ETH, SOL, JUP and PAXG, which appear only as live price references. KEYS and H2O pools aren’t in the game yet, and there are no stock pools.",
-    "The same virtual dollar balance as Fun, Ranked and manipulation mode.",
-    "Design, not in the game yet: its own leaderboard paying H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS. Today the board ranks the day’s profit and pays nothing.",
+    "The same virtual dollar balance as Fun and the manipulation mode.",
+    "Its own leaderboard pays H2O and gold at the 00:00 UTC cutoff, like the Fun board. Design, not in the game yet: cosmetics and prestige NFTs. No KEYS.",
     "Chance is part of the fun."
    ],
-   "prototip": "On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.",
+   "prototip": "On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit, and the daily cutoff pays its top 100 in H2O and gold.",
    "urun": "Game server; the reward rule is written into the H2O program before it is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -152,11 +152,11 @@
    "zincir": "both",
    "nedir": "Today’s Arcade profit, ranked.",
    "nasil": [
-    "Today’s window is the UTC day. Design, not in the game yet: resetting at the daily cutoff.",
-    "Design, not in the game yet: H2O and gold on the same steep 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module.",
+    "The window is the UTC day; it starts over at the 00:00 UTC cutoff.",
+    "H2O and gold on the same steep 1/rank curve, paid to the top 100 at the cutoff: 400 H2O and 250 gold a day. Design, not in the game yet: cosmetics and prestige NFTs, like every Fun module.",
     "Arcade profit never counts toward Ranked’s KEYS lanes."
    ],
-   "prototip": "On the game server: real players ranked by today’s settled profit, top 100. No rewards are paid yet.",
+   "prototip": "On the game server: real players ranked by today’s settled profit, top 100; the daily cutoff pays them in H2O and gold.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"

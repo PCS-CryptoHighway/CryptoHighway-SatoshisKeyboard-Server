@@ -21,6 +21,9 @@
  *       puanlayan olmasın), TR denetiminde onaylanınca buradan çıkar. Başka bir
  *       grup sessizce `pending`e dönerse ya da `btcfall` sessizce onaylanırsa
  *       kırmızı; yeni grup `pending` doğarsa bu liste bilerek genişletilir.
+ *       S5-ⓘ (2026-10-02): `lfa · mf · arena · arcade · craft · boards · bar` EN'i
+ *       bugünün uçlarına yazıldı (dogruluk.mjs, test m4-bilgi-dogrulugu); TR'yi
+ *       yazan onaylamaz → `pending`, onay M5 S6-b' TR denetiminde.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -69,7 +72,9 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız btcfall (terminal 2026-09-29 denetlenip onaylandı; btcfall TR denetimi bekliyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall']);
+  it('D4 — bekleyen yalnız btcfall + S5-ⓘ grupları (TR denetimi M5 S6-b\' bekliyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
+      ['arcade', 'arena', 'bar', 'boards', 'btcfall', 'craft', 'lfa', 'mf'],
+    );
   });
 });

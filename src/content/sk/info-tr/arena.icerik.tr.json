@@ -1,35 +1,35 @@
 {
  "grup": "arena",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "arena.page": {
    "baslik": "PvP Arena",
    "nedir": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu battle royale. Bir Fun modülü.",
    "nasil": [
-    "Maçtaki herkes aynı piyasayı aynı sanal bakiyeyle oynar: $1.000 (oyun içi).",
-    "Her oyuncu kendi klavyesinin kaldıracını kullanır; her Fun modülünde olduğu gibi deneme klavyeleri sayılır.",
-    "Bir maçta klavyeni tek pil besler: 1x başına 1 gold, H2O yok.",
-    "Her emir bütün maç bakiyeni kullanır, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
-    "Ödüller: H2O, gold ve kozmetikler."
+    "Maçtaki herkes aynı piyasayı aynı sanal bakiyeyle oynar: maç başında ortak bakiyenden alınan $1.000; kalan sonda geri döner.",
+    "Bugün her maç 1x oynanır. Tasarım, henüz oyunda değil: her Fun modülü gibi her oyuncunun kendi klavye kaldıracı, deneme klavyeleri dahil.",
+    "Bir maçı tek pil besler: kaldıracın 1x'i başına 1 gold, H2O yok; bugün 1 gold.",
+    "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
+    "Bugünkü ödül: her maça gold. Tasarım, henüz oyunda değil: kozmetikler ve günlük tablonun H2O ve gold'u."
    ],
-   "prototip": "PvP Arena henüz oyunda değil: rakip eşlenmez. Bu sayfa tasarımı anlatır.",
+   "prototip": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Hiçbir kuyruğu ya da koltuğu bot doldurmaz.",
    "dengeler": [
-    "Kaldıraç klavyeden gelir; bu yüzden bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı bakiyeyle bile eşit başlamaz."
+    "Kaldıraç klavyeden gelince (henüz oyunda değil) bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı bakiyeyle bile eşit başlamaz."
    ]
   },
   "arena.duel": {
    "baslik": "Düello",
-   "nedir": "Tasarım, henüz oyunda değil: 1, 3 ya da 5 dakika birebir.",
+   "nedir": "1, 3 ya da 5 dakika birebir.",
    "nasil": [
-    "Aynı piyasa, aynı $1.000 bakiye, herkes kendi klavyesinin kaldıracıyla.",
+    "Aynı piyasa (BTC, ETH ya da SOL, 10 dakikada bir döner), aynı $1.000 bakiye; bugün ikisi de 1x. Tasarım, henüz oyunda değil: herkesin kendi klavye kaldıracı.",
     "Sonunda yüzde PnL'i yüksek olan kazanır; 0,01 yüzde puan içindeyse berabere.",
     "Rakibin PnL çubuğu seninkinin karşısında canlı akar.",
     "Gold: galibiyete 10, beraberliğe 5, mağlubiyete yok (oyun içi). Günlük tabloya arena puanı.",
     "Oyuncular saati erken durduramaz. Çekilme (iki kez bas) mağlubiyet sayılır: puanın düşer, gold ve arena puanı ödenmez.",
-    "Maç bakiyen ortak bakiyene asla dokunmaz."
+    "$1.000 düello başında ortak bakiyenden çıkar, kalan sonda geri döner: düellonun kârı ya da zararı senindir."
    ],
-   "prototip": "Düellolar henüz oyunda değil: rakip eşlenmez. Bu sayfa tasarımı anlatır.",
+   "prototip": "Oyun sunucusunda: yalnız gerçek oyuncular; süreye göre kuyruk, en yakın puanla eşleşme. Bekledikçe puan aralığı genişler, eşleşmeyen giriş 10 dakikada düşer. 60 saniye canlı fiyat yoksa düello geçersiz olur; ikisi de $1.000 ve pili geri alır.",
    "dengeler": [
     "Bir dakikalık düelloda maliyet ve şans beceriden ağır basar."
    ]
@@ -47,15 +47,15 @@
   },
   "arena.royale": {
    "baslik": "Battle royale",
-   "nedir": "20 oyuncu aynı piyasada başlar; ayakta kalan son kişi kazanır.",
+   "nedir": "En çok 20 oyuncu aynı piyasada başlar; ayakta kalan son kişi kazanır.",
    "nasil": [
-    "Saate hizalı olarak her 10 dakikada bir royale başlar; lobi 5 dakika önce açılır (oyun içi takvim).",
+    "Saate hizalı olarak her 10 dakikada bir royale başlar; bir sonrakine başlamadan önce istediğin an oturabilirsin.",
     "Piyasa BTC, ETH ve SOL arasında döner.",
     "Her dakika ayaktakilerin en düşük PnL'i elenir; tam bir royale 19 dakika sürer.",
-    "Elenmek pozisyonunun kapanması demek; sona kadar izlemeyi sürdürebilirsin.",
-    "Başlamadan çıkmak pili iade eder."
+    "Elenince pozisyonun kapanır; $1.000'dan kalan ve gold'un hemen ödenir. Sona kadar izleyebilirsin.",
+    "Başlamadan çıkmak $1.000'ı ve pili iade eder."
    ],
-   "prototip": "Battle royale henüz oyunda değil: rakip eşlenmez. Bu sayfa tasarımı anlatır.",
+   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: hiçbir koltuğu bot doldurmaz. Başlarken 2'den az oyuncu varsa royale iptal edilir ve iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve pili geri alır.",
    "dengeler": [
     "Pozisyonsuz durmak kayıptan korur ama herkes yukarıdayken en düşük olmaktan korumaz."
    ]
@@ -65,29 +65,29 @@
    "nedir": "Her tikte kimin elendiği.",
    "nasil": [
     "Her tikte ayakta kalan herkesin yüzde PnL'i alınır, açık pozisyonlar canlı fiyattan değerlenir.",
-    "En düşük elenir. Tam eşitlikte listede sonra gelen elenir (oyun içi eşitlik bozma).",
-    "İlk elenen 20. olur; ayakta kalan son kişi 1."
+    "En düşük elenir. Tam eşitlikte koltuğa sonra oturan elenir.",
+    "İlk elenen sonuncu olur (dolu royale'de 20.); ayakta kalan son kişi 1."
    ],
    "prototip": "Tikler oyun saatiyle koşar, sen başka ekrandayken bile."
   },
   "arena.rewards": {
    "baslik": "Arena ödülleri",
-   "nedir": "Maç başına gold, royale kürsüsüne kozmetik, günlük tablodan H2O ve gold.",
+   "nedir": "Bugün her maça gold. Tasarım, henüz oyunda değil: royale kürsüsüne kozmetik, günlük tablodan H2O ve gold.",
    "nasil": [
     "Düello gold'u: galibiyete 10, beraberliğe 5, mağlubiyete ve çekilmeye yok. Royale gold'u: 1.'ye 50, 2.'ye 30, 3.'ye 20, 4.–10.'ya 5, kalanlara 1 (oyun içi).",
-    "Kazanan epik bir kozmetik çeker; 2. ve 3. nadir bir tane.",
+    "Tasarım, henüz oyunda değil: kazanan epik, 2. ve 3. nadir bir kozmetik çeker. Bugün nadirlik royale ile kaydedilir, kozmetik verilmez.",
     "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; royale'de kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30."
    ],
-   "prototip": "Oyun içi miktarlar; kozmetikler paketlerle aynı takımdan."
+   "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında işlenir. Kürsü kozmetikleri ve günlük tablonun H2O ve gold'u henüz ödenmez."
   },
   "arena.board": {
    "baslik": "PvP Arena tablosu",
    "nedir": "Düello ve royale'lerden bugünün arena puanı.",
    "nasil": [
-    "Günlük kesimde sıfırlanır.",
-    "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok."
+    "00:00 UTC'den sayar, sonraki 00:00 UTC'de yeniden başlar.",
+    "Tasarım, henüz oyunda değil: her Fun modülü gibi ilk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca kozmetik. KEYS yok."
    ],
-   "prototip": "PvP Arena tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusunda: gerçek oyuncular bugünkü arena puanlarının toplamına göre sıralı; ilk 20 gösterilir. Günlük kesim bu tabloya henüz ödemez."
   }
  }
 }

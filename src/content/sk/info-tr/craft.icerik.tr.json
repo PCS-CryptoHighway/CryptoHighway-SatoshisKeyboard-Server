@@ -1,7 +1,7 @@
 {
  "grup": "craft",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "craft.mode": {
    "baslik": "Fun ya da Ranked",
@@ -94,13 +94,13 @@
   },
   "craft.cutoff": {
    "baslik": "Kesim",
-   "nedir": "Her 24 saatte, 00:00 UTC'de, tablolar yeniden başlar. Tasarım, henüz oyunda değil: her kesimde ödüllerin çıkması.",
+   "nedir": "Her 24 saatte, 00:00 UTC'de, tablolar yeniden başlar; Fun ve Arcade tabloları ödenir.",
    "nasil": [
-    "Ödüller kesimdeki sıralamayı izler. KEYS ve H2O saniyeler içinde kazananın cüzdanına düşer (Solana 400 ms ile birkaç saniyede onaylar); gold oyunun içinde işlenir.",
-    "Haftalık ve aylık ödüller kendi kesimlerinde ödenir; sezon KEYS'i itirazlar için 7 gün bekler.",
-    "İlk KEYS ödülü bir token hesabı açar; ~0,002 SOL kirası o ödülden çıkar."
+    "Ödüller kesimdeki sıralamayı izler; H2O ve gold oyunun içinde işlenir. Tasarım, henüz oyunda değil: KEYS ve H2O'nun saniyeler içinde kazananın zincirdeki cüzdanına düşmesi (Solana 400 ms ile birkaç saniyede onaylar).",
+    "Tasarım, henüz oyunda değil: haftalık ve aylık ödüllerin kendi kesimlerinde ödenmesi; sezon KEYS'inin itirazlar için 7 gün beklemesi.",
+    "Tasarım, henüz oyunda değil: ilk KEYS ödülünün bir token hesabı açması; ~0,002 SOL kirasının o ödülden çıkması."
    ],
-   "prototip": "Bugün Fun tablosu ve Ranked şeritleri 00:00 UTC'den beri kapanan işlemleri sayar ve sonraki 00:00 UTC'de yeniden başlar; ödül ödenmez. Tasarım, henüz oyunda değil: haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde öder; kira asla ödülden fazlasını almaz.",
+   "prototip": "Oyun sunucusunda: kesim 00:00 UTC'den sonra her dakika koşar ve biten her günü sırayla bir kez öder. Bugün Fun tablosuna ve Arcade tablosuna H2O ve gold öder; Ranked şeritleri işlemlerini sayar ama henüz KEYS ödemez. Tasarım, henüz oyunda değil: haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde öder; kira asla ödülden fazlasını almaz.",
    "dengeler": [
     "Günde yüzlerce aktarım. Alt sıralarda kira, simgesel bir ödülün çoğunu yiyebilir."
    ]
