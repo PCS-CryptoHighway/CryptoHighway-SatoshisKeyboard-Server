@@ -10,7 +10,7 @@
     "Without a Boost Scroll the chance of success drops. The odds are shown before every strike.",
     "On failure the item never burns. Only the materials and the costs are spent.",
     "Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.",
-    "Standard’s 10 levels are paid in gold and virtual $ only."
+    "Standard’s 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS."
    ],
    "prototip": "Odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. The game server takes the cost, rolls the dice and writes the result in one step.",
    "urun": "Game server for levels, odds, gold and virtual $. Each strike pays a network fee through the network-fee payer: in gold for gold-only steps, in key from the Paragon transformation on. Spent KEYS go to the company’s for-sale stock, not burned.",
@@ -35,10 +35,10 @@
    "zincir": "both",
    "nedir": "Every keyboard or Master strike needs an identical item, or a Copy Scroll in its place.",
    "nasil": [
-    "An identical item has the same tier and the same + level. It is used up.",
-    "A Copy Scroll stands in for the identical item."
+    "An identical item is another keyboard of yours with the same tier and the same + level, not a trial keyboard. It is used up, and its batteries move to the keyboard you strike.",
+    "A Copy Scroll stands in for the identical item. A Master always uses a Copy Scroll."
    ],
-   "prototip": "Items and scrolls come from your one inventory on the game server; every reforge draws from the same Copy Scroll stack.",
+   "prototip": "You pick the material before the strike: a Copy Scroll or one of your identical keyboards. A copy that carries an open position can’t be used. Items and scrolls come from your one inventory on the game server.",
    "urun": "In-game items and scrolls.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
@@ -59,17 +59,17 @@
    "kararRef": "Design doc · Forge"
   },
   "forge.keys": {
-   "baslik": "Reforge step costs",
+   "baslik": "KEYS in the reforge",
    "zincir": "on-chain",
-   "nedir": "Each keyboard or Master step costs a little more than the one before.",
+   "nedir": "From the Paragon transformation on, every step costs KEYS, a fixed ratio more than the step before.",
    "nasil": [
-    "The first step costs 10 gold and $100 of virtual dollars.",
-    "Each step after it costs 0.25% more, in gold and in virtual dollars.",
-    "The same rule applies to the keyboard and to the Master, so progress takes two curves.",
-    "The cost is shown before every strike and is spent whether the strike succeeds or not.",
-    "Gold and virtual dollars come from your shared balance; if either is short, nothing is taken."
+    "Standard’s 10 levels cost only gold and virtual dollars: the first step costs 10 gold and $100, each step after it 0.25% more.",
+    "There are 2,486 KEYS steps from the Paragon transformation to the Primal Ancient Legendary transformation; the ratio per step is very small.",
+    "The same rule applies to the keyboard and the Master. A Primal Ancient Legendary keyboard needs a Primal Ancient Legendary Master, so the real cost is twice one curve.",
+    "The cost is shown before every strike and is spent whether the strike succeeds or not, KEYS included.",
+    "If gold, virtual dollars or KEYS are short, the strike is refused and nothing is taken."
    ],
-   "prototip": "Costs are computed on the game server from its rules; nothing is charged beyond the price shown.",
+   "prototip": "KEYS come only from ranking rewards at the cutoff; they can’t be bought. The curve is set so 90 KEYS a day reach Primal Ancient Legendary in about 317 days. Spent KEYS leave your balance for good.",
    "urun": "On-chain KEYS transfer; the network fee is taken in key through the network-fee payer.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge; Open items (forge KEYS start and ratio)"

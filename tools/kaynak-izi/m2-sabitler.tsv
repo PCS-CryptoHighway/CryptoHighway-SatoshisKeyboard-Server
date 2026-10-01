@@ -21,13 +21,13 @@ ch.maxBoostScrolls	5	src/features/refinement/refinement.service.ts MAX_BOOST_SCR
 leverage.standard+1	1.1	src/features/sk-klavye/keyboard.rules.ts leverageOf('standard', 1)	arşiv:193 (keyboard merdiveni aynen)	inventory.weight	Standard +1 is 1.1x
 packs.buybackRate	0.85	src/features/sk-klavye/packs.rules.ts BUYBACK_RATE	M2 notu §9 D4	packs.buyback	85% of the pack price
 packs.scroll.gold	120	src/features/sk-klavye/packs.rules.ts PACKS scroll.price.gold	arşiv:193 + M2 notu §9 (paket sayıları prototip aynen)	packs.currency	a Scroll Pack is 120 gold
-packs.scroll.h2o	30	src/features/sk-klavye/packs.rules.ts PACKS scroll.price.h2o	arşiv:193 + M2 notu §9	packs.currency	120 gold or 30 H2O
+packs.scroll.h2o	30	src/features/sk-klavye/packs.rules.ts PACKS scroll.price.h2o	arşiv:193 + M2 notu §9	packs.currency	120 gold, 30 H2O
 packs.cosmetic.gold	200	src/features/sk-klavye/packs.rules.ts PACKS cosmetic.price.gold	arşiv:193 + M2 notu §9	packs.currency	a Cosmetic Pack 200 gold
-packs.cosmetic.h2o	45	src/features/sk-klavye/packs.rules.ts PACKS cosmetic.price.h2o	arşiv:193 + M2 notu §9	packs.currency	200 gold or 45 H2O
-packs.fee.gold	1	src/features/sk-klavye/packs.rules.ts PACKS chainFee.gold	arşiv:193 + M2 notu §4.3	packs.odds	1 gold or 0.2 H2O
+packs.cosmetic.h2o	45	src/features/sk-klavye/packs.rules.ts PACKS cosmetic.price.h2o	arşiv:193 + M2 notu §9	packs.currency	200 gold, 45 H2O
+packs.fee.gold	1	src/features/sk-klavye/packs.rules.ts PACKS chainFee.gold	arşiv:193 + M2 notu §4.3	packs.odds	1 gold, 0.2 H2O
 packs.fee.h2o	0.2	src/features/sk-klavye/packs.rules.ts PACKS chainFee.h2o	arşiv:193 + M2 notu §4.3	packs.odds	0.2 H2O
-packs.buyback.scroll.gold	102	src/features/sk-klavye/packs.rules.ts buybackAmount(scroll, gold)	M2 notu §9 D4	packs.buyback	102 gold for a Scroll Pack
-packs.buyback.cosmetic.gold	170	src/features/sk-klavye/packs.rules.ts buybackAmount(cosmetic, gold)	M2 notu §9 D4	packs.buyback	170 gold for a Cosmetic Pack
+packs.buyback.scroll.gold	102	src/features/sk-klavye/packs.rules.ts buybackAmount(scroll, gold)	M2 notu §9 D4	packs.buyback	102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack
+packs.buyback.cosmetic.gold	170	src/features/sk-klavye/packs.rules.ts buybackAmount(cosmetic, gold)	M2 notu §9 D4	packs.buyback	170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack
 streak.baseGold	10	src/features/sk-cekirdek/sk.config.ts DEMO.streak.baseGold	arşiv:193 + Streak KARAR + M2 notu §9 D3	streak.gold	Day 1: 10 gold
 streak.stepGold	2	src/features/sk-cekirdek/sk.config.ts DEMO.streak.stepGold	arşiv:193 + M2 notu §9 D3	streak.gold	2 more each day
 streak.capGold	60	src/features/sk-cekirdek/sk.config.ts DEMO.streak.capGold	arşiv:193 + M2 notu §9 D3	streak.gold	up to 60 gold a day
@@ -40,3 +40,12 @@ quests.goldMax	120	src/features/sk-ilerleme/growth.rules.ts QUESTS (en büyük g
 trial.unlockMinutes	0,10,20	src/features/sk-cekirdek/sk.config.ts DEMO.trial.unlocks	Reader KARARI arşiv:569 (Trial klavyeler) = kayıt KLEDXMQ0	trial.path	Paragon at minute 0, Ancient at 10, Legendary at 20
 trial.durationMin	30	src/features/sk-cekirdek/sk.config.ts DEMO.trial.durationMs	Reader KARARI arşiv:569	trial.path	At minute 30
 trial.replayMin	5	src/features/sk-cekirdek/sk.config.ts DEMO.trial.replayMs	arşiv:193 + M2 notu §4.4 (günde bir)	trial.path	five minutes
+packs.scroll.keys	1.5	src/features/sk-klavye/packs.rules.ts PACKS scroll.price.keys	arşiv:193 + M2 notu §9 (paket sayıları prototip aynen) · S2-k KEYS sütunu	packs.currency	30 H2O or 1.5 KEYS
+packs.cosmetic.keys	2.5	src/features/sk-klavye/packs.rules.ts PACKS cosmetic.price.keys	arşiv:193 + M2 notu §9 · S2-k KEYS sütunu	packs.currency	45 H2O or 2.5 KEYS
+packs.fee.keys	0.01	src/features/sk-klavye/packs.rules.ts PACKS chainFee.keys	arşiv:193 + M2 notu §4.3 · S2-k KEYS sütunu	packs.odds	0.01 KEYS
+packs.buyback.scroll.keys	1.27	src/features/sk-klavye/packs.rules.ts buybackAmount(scroll, keys)	M2 notu §9 D4 · S2-k	packs.buyback	1.27 KEYS for a Scroll Pack
+packs.buyback.cosmetic.keys	2.13	src/features/sk-klavye/packs.rules.ts buybackAmount(cosmetic, keys)	M2 notu §9 D4 · S2-k	packs.buyback	2.13 KEYS for a Cosmetic Pack
+packs.giftValueGold	200	src/features/sk-cekirdek/sk.config.ts DEMO.packs.giftPackValueGold	arşiv:193 (prototip sayıları aynen) · S2-k hediye paketi	packs.gift	like a 200-gold pack
+forge.keysSteps	2486	src/features/sk-klavye/keyboard.rules.ts KEYS_STEPS	arşiv:193 + M2 notu §9 (forge sayıları prototip aynen) · S2-k	forge.keys	2,486 KEYS steps
+forge.targetDaysToPal	317	src/features/sk-cekirdek/sk.config.ts DEMO.forge.targetDaysToPal	arşiv:193 + M2 notu §9 · S2-k	forge.keys	about 317 days
+forge.topTwoDailyKeys	90	src/features/sk-cekirdek/sk.config.ts DEMO.forge.topTwoDailyKeys	arşiv:193 + M2 notu §9 · S2-k	forge.keys	90 KEYS a day
