@@ -77,6 +77,9 @@ const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {
     'seri kilometre taşı kozmetiği (7·30·100) — yeni SK_COSMETIC satırına kozmetik kimliğini yazar',
   'src/features/sk-paket/paket.service.ts':
     'paket kozmetik ödülü — yeni SK_COSMETIC satırına çekilen kozmetiğin kimliğini yazar',
+  // 2026-10-02 — M4 bağları (S5-c') üçüncü YAZICI: Merge Fall drop'u + royale kürsüsü.
+  'src/features/sk-arena/m4.kozmetik.ts':
+    'M4 kozmetik basımı (Merge Fall drop · royale kürsüsü) — yeni SK_COSMETIC satırına kozmetik kimliğini yazar',
 };
 
 /** Yorumları boşlukla doldurur; satır yapısı korunur, string içleri dokunulmaz. */

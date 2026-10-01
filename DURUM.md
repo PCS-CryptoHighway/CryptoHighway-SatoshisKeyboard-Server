@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-10-02 · M4 BAĞLARI · S5-c' — Arena + Merge Fall + BTC Fall (dal `sk-m4-bag`, worktree `../Server-m4-bag`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **İNŞAAT SÜRÜYOR — `sk`ye BİRLEŞMEDİ**
+- Kaynak: `DENETIM-EKSILTME-2026-10-01.json` dilim #7 (S5-c'). Ortam: test DB `cryptohighway_sk_m4bag_test` (boş `createdb` + `migrate deploy`) · kendi kalıcılıksız Redis `127.0.0.1:6413` (koşudan önce dbsize 0) · `.env.test` okunmadı (dotenv süreçte, DB adı/Redis URL ezildi).
+- Adım 1 (kod): göç `20261011180000_sk_m4_bag` (add-only) · `SK_M4_COSMETIC` türü · `sk-arena/{mac.klavye,m4.seri,m4.kozmetik,kurul.kademe}.ts` yeni · duel/queue/rating/mac.service/arena uçları · merge-fall servis · BTC Fall v2 seri satırı · yol.service M4 adımları. Testler + mutasyon + tam süit sırada.
+
 ## 2026-10-02 · S-INDEKS-2.0 — kaynak haritası kapısı 2.0 indeksini ölçer, AÇIK İSTİSNA #5 KAPANDI (dal `sk-indeks-20`, worktree `../Server-indeks-20`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra** · ⚠ **etkinleştirme birleşimle aynı anda**
 - **Kod (`f4abed56`):** `kaynak_haritasi_kapisi` yalnız `~/.claude/plans/fazlar/00-INDEKS-2.0.md`i ölçer; Y1/Y2/Y3 aynen. Tarih dalı + `ARSIV_1_3` muafiyeti kod yolundan söküldü (AST'te tarih ithali 0). Sıkılaşma: indeks köklerini `KÖK (2.0):` ile ilan eder, KOKLER'le birebir (söküm → **KÖK KAYBI**, "çözülemedi" değil) · ad yolun **soneki** olarak çözülür · worktree (`.git` dosya) ve gizli klasör taranmaz · 1.3'ün dört `~/Documents` kökü düştü. KOKLER = plans + proje kökü.
 - **1.3 indeksi:** `fazlar/00-INDEKS.md` arşivdir, bu kapının konusu değildir (öteki kapılar — `indeks_kapisi`, `sirada` … — onu okumaya devam eder, dokunulmadı).

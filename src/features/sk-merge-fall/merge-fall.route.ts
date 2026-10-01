@@ -59,7 +59,7 @@ router.post('/start', mergeFallBaslaHandler);
  *     description: >
  *       Defter kuralı bozarsa (sıra, sütun dışı, taşmadan sonra hamle) ya da oyun sunucunun
  *       kendi BTC örnekleriyle ölçülen en yavaş düşüşten uzun sürdüyse oyun VOID, ödül yok.
- *       Tekrar çağrı kayıtlı sonucu döner. Drop'lar gerçek; eşya olarak M2 ile verilir (dropsGrant PENDING_M2).
+ *       Tekrar çağrı kayıtlı sonucu döner. Drop'lar gerçek ve bitişte SK_COSMETIC olarak basılır (drops[].cosmetic, dropsMinted); dropsGrant yalnız basım bekliyorsa dolu. DONE bitiş tek Daily Streak'i ilerletir.
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string } }
@@ -73,7 +73,7 @@ router.post('/start', mergeFallBaslaHandler);
  *             properties:
  *               moves: { type: array, items: { type: object, required: [i, col], properties: { i: { type: integer }, col: { type: integer } } } }
  *     responses:
- *       200: { description: "{ id, status: DONE|VOID, seed, startedAt, finishedAt, voidReason, score, merges, chainMax, tierMax, pals, keycaps, overflow, gold, drops:[{index,tier,rarity,pickBps}], dropsGrant, speed:{volPctMax,fallMsMin,fallMsMax,offlineMs,samples} }" }
+ *       200: { description: "{ id, status: DONE|VOID, seed, startedAt, finishedAt, voidReason, score, merges, chainMax, tierMax, pals, keycaps, overflow, gold, drops:[{index,tier,rarity,pickBps,cosmetic:{id,name,kind,rarity,serial,season}}], dropsGrant, dropsMinted, speed:{volPctMax,fallMsMin,fallMsMax,offlineMs,samples} }" }
  *       400: { description: moves biçimi geçersiz ya da boş }
  *       404: { description: GAME_NOT_FOUND · bayrak kapalı }
  */
@@ -83,7 +83,7 @@ router.post('/:id/finish', validator(mergeFallBitirSchema), mergeFallBitirHandle
  * @openapi
  * /sk/merge-fall/games:
  *   get:
- *     summary: Kendi son oyunların (yeni → eski, en çok 50)
+ *     summary: Kendi son oyunların (yeni → eski, en çok 50) — basılmamış eski drop'lar bu okumada geriye dönük basılır
  *     tags: [SK]
  *     responses:
  *       200: { description: "{ games:[{ id, status, startedAt, finishedAt, score, chainMax, tierMax, gold, dropTier, voidReason }] }" }
@@ -97,7 +97,7 @@ router.get('/games', mergeFallOyunlarHandler);
  *     summary: Bugünün (UTC) en iyi skorları — yalnız gerçek DONE oyunlar, bot yok
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ rows:[{ rank, userId, handle, tier, plus, score, games, you }], you, total, dayStart }" }
+ *       200: { description: "{ rows:[{ rank, userId, handle, tier, plus, score, games, you }], you, total, dayStart } — tier/plus = satır sahibinin kuşanılmış klavyesi (yoksa null)" }
  */
 router.get('/board', mergeFallKurulHandler);
 

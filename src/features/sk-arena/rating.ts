@@ -11,10 +11,16 @@
  *    ELO'larda ölçüldü: 0 ayrışma). Kabul ölçütü "ELO toplamı 0" yine de
  *    burada, tesadüfe değil koda bağlı.
  *  · Yalnız DÜELLO ELO oynatır (prototip: royale ELO'ya dokunmaz).
+ *  · LEAGUE · AROUND YOU (S5-c', 2026-10-02; prototip ArenaDuel.tsx:160,
+ *    237-246 `leagueLadder` — orada tohumlu sahte adlar): GERÇEK dereceli
+ *    oyuncular (`SkArenaRating` satırı olan = en az bir düello bitirmiş),
+ *    ELO'na en yakın üstten ve alttan; bot üreticisi yok. Kimse yoksa boş.
+ *    Kum havuzu hesabı (presenter) listede yoktur (`disla`, board ile aynı).
  */
 import type { Prisma } from '@prisma/client';
 
 import prisma from '../../core/config/db';
+import { disla } from '../sk-sunum/sunum.kumHavuzu';
 import { ARENA, eloDelta, leagueOf, type ArenaOutcome, type League } from './arena.rules';
 
 export type Derece = { userId: string; elo: number; league: League; wins: number; losses: number; draws: number };
@@ -65,4 +71,42 @@ export async function dereceYaz(tx: Tx, userId: string, delta: number, outcome: 
 
 export function dereceDto(d: Derece) {
   return { elo: d.elo, league: { id: d.league.id, name: d.league.name, from: d.league.from }, wins: d.wins, losses: d.losses, draws: d.draws };
+}
+
+/** Prototip `leagueLadder(seed, elo, size = 7)`: sen + altı komşu. */
+export const LIG_KOMSU_SAYISI = 6;
+
+export type LigSatiri = { userId: string; handle: string; elo: number; league: { id: string; name: string }; you: boolean };
+
+/**
+ * ELO'na en yakın gerçek oyuncular: üstten ve alttan yarı yarıya (biri
+ * eksikse öteki tamamlar), ELO azalan sırada, sen dahil. Komşu yoksa
+ * `rows: []` (dürüst boş; sen yine `you` alanında).
+ */
+export async function ligCevresi(uid: string, n = LIG_KOMSU_SAYISI) {
+  const ben = await derece(uid);
+  const hepsi = await prisma.skArenaRating.findMany({
+    where: { userId: { not: uid } },
+    select: { userId: true, elo: true },
+    orderBy: [{ elo: 'desc' }, { userId: 'asc' }],
+  });
+  const adaylar = await disla(hepsi);
+  const ust = adaylar.filter((r) => r.elo >= ben.elo).reverse(); // yakından uzağa
+  const alt = adaylar.filter((r) => r.elo < ben.elo); // yakından uzağa
+  const yari = Math.floor(n / 2);
+  const ustAl = Math.min(ust.length, Math.max(yari, n - alt.length));
+  const altAl = Math.min(alt.length, n - ustAl);
+  const secilen = [...ust.slice(0, ustAl), ...alt.slice(0, altAl)];
+  const kullanicilar = secilen.length
+    ? await prisma.user.findMany({ where: { id: { in: [...secilen.map((r) => r.userId), uid] } }, select: { id: true, username: true } })
+    : [];
+  const ad = new Map(kullanicilar.map((u) => [u.id, u.username]));
+  const satir = (userId: string, elo: number, you: boolean): LigSatiri => {
+    const l = leagueOf(elo);
+    return { userId, handle: ad.get(userId) ?? '', elo, league: { id: l.id, name: l.name }, you };
+  };
+  const rows = secilen.length
+    ? [...secilen.map((r) => satir(r.userId, r.elo, false)), satir(uid, ben.elo, true)].sort((a, b) => b.elo - a.elo || Number(b.you) - Number(a.you) || a.userId.localeCompare(b.userId))
+    : [];
+  return { you: { elo: ben.elo, league: { id: ben.league.id, name: ben.league.name }, rated: ben.wins + ben.losses + ben.draws > 0 }, rows, total: adaylar.length };
 }

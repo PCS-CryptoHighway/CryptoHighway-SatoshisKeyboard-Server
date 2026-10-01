@@ -176,6 +176,15 @@ export type EconomyMutationKind =
    */
   | 'SK_BTC_FALL_PAYOUT'
   /**
+   * M4 bağları (S5-c', 2026-10-02): M4 oyunlarının KOZMETİK basımı — `items`
+   * ile `SK_COSMETIC` satırları (seri no = `SkWallet.serialCounter`), para
+   * hareketi yok. Merge Fall drop'ları oyun başına TEK kayıt
+   * `sk-merge-fall-drops:<gameId>` · royale kürsüsü (1. epic, 2.–3. rare)
+   * `sk-royale-cosmetic:<royaleId>:<uid>`. Geriye dönük basım aynı anahtarla
+   * (idempotent). Tek yazıcı `sk-arena/m4.kozmetik.ts`.
+   */
+  | 'SK_M4_COSMETIC'
+  /**
    * CARAVAN · OFFICIAL (h.50) — resmi mağazadan Gold'la alım. Gold düşümü
    * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +
    * tekrar korumasıdır (`caravan-official:<uid>:<clientKey>`), `deltaGold: 0`.
