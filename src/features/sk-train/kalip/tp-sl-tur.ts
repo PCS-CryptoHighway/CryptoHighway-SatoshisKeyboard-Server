@@ -527,12 +527,19 @@ function p05Kaydi(s: DersSabitleri, iz: P05Izi | null, isaret: P05Isareti, zirve
   }
   if (iz) {
     const stopATR = Math.abs(iz.decP - isaret.origin) / isaret.atr
+    // "İşaretin ötesi" = girişin İŞARET FİYATINDAN uzaklığı (ders JSON P05 `nasilCalisir`
+    // "entry < 0.5×ATR past the flag" · `sonucCumleleri.isaretOtesi`). Pilot :425 eşikten
+    // ölçüyordu (stopATR − TH): pilot işareti tik tik eşiği geçtiği anda verdiği için orada
+    // ikisi çakışır; sunucu işareti mum kapanışında verir, işaret fiyatı eşiğin ötesinde
+    // olabilir → eşikten ölçmek işarette giren oyuncuyu "kovalıyor" sayardı. KARAR 10:
+    // metin değil kalıp düzelir. Vektörde pilotun değeri ayrı alan (`kayit` ↔ `kayitMetin`).
+    const pastATR = Math.max(0, (d * (iz.decP - isaret.flagP)) / isaret.atr)
     Object.assign(r, {
       decT: iz.decT, decP: iz.decP, delayS: (iz.decT - isaret.flagT) / 1000,
       delayC: Math.floor(iz.decT / IV_MS) - Math.floor(isaret.flagT / IV_MS),
       pct: mv > 0 ? kirp((100 * d * (iz.decP - isaret.origin)) / mv, 0, 100) : null,
-      stopATR, pastATR: Math.max(0, stopATR - isaret.th),
-      chase: Math.max(0, stopATR - isaret.th) >= sayiSabiti(s, 'CHASE'),
+      stopATR, pastATR,
+      chase: pastATR >= sayiSabiti(s, 'CHASE'),
     })
   }
   return r
@@ -748,7 +755,7 @@ export function p01Karne(turlar: readonly TpSlTurOzeti[]) {
   }
 }
 
-/** P05 karnesi (pilot `stats(list)`): yalnız GİRİŞLER; kovalama = pastATR ≥ CHASE (giriş anında bilinen ölçü). */
+/** P05 karnesi (pilot `stats(list)`): yalnız GİRİŞLER; kovalama = pastATR (işaret fiyatından) ≥ CHASE (giriş anında bilinen ölçü). */
 export function p05Karne(s: DersSabitleri, turlar: readonly TpSlTurOzeti[]) {
   const CHASE = sayiSabiti(s, 'CHASE')
   const e = turlar.filter((t) => t.durum === 'KAPANDI' && t.sonuc?.mode === 'enter' && t.netP1x !== null).map(satir)

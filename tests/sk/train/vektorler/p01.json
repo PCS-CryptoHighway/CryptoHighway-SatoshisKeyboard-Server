@@ -18,7 +18,7 @@
  },
  "karar": "DERSLER KARAR 34 (ATR Wilder; pilot SMA yalnız `atr.sma` + `beklenen.planSma` denetim izi) · KARAR 10 (aynı mumda TP+SL → SL) · çıkış seviyeden (trading kampüsü Backtesting Demo) · izleme 1m",
  "kaynak": {
-  "cekildi": "2026-10-01T23:27:19.415Z",
+  "cekildi": "2026-10-01T23:45:05.563Z",
   "uclar": [
    "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=15m&startTime=1790172000000&endTime=1790812799999&limit=1000",
    "https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=1m&startTime=1790640000000&endTime=1790812799999&limit=1000",

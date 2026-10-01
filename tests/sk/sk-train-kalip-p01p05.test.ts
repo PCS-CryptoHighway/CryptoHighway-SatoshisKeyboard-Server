@@ -14,6 +14,7 @@
  *  T — P05 işaret taraması = pilot `detect()+maybeFlag()` (Wilder) birebir
  *  V — P05 vakaları (hedef/stop/süre/kovalama/bırak/geri/süre doldu) gerçek akışla
  *      (mum mum, karar penceresinde karar) → pilot `close()` kaydı + `hesap()` parası
+ *  V2 — "işaretin ötesi" ders metnine göre işaret fiyatından (pilot :425 eşikten; KARAR 10)
  *  K — P05 karnesi = pilot `stats()`
  *  U — uç işleyicileri: Zod gövde, 400/409 kodları, işaret ucu (idempotent, bekleme)
  *  B — sınırlar: kapanmamış mum ATR'ye girmez, mum mum = toplu, biten deneyim
@@ -318,7 +319,7 @@ describe('V · P05 vakaları = pilot close() kaydı + hesap() parası', () => {
   for (const v of P05V.vakalar) {
     it(`${v.ad} — ${v.beklenen.olay}${v.karar ? ` (${v.karar.secim}, +${(v.karar.decT - v.isaret.flagT) / 1000} sn)` : ' (karar yok)'}`, async () => {
       const t = await p05Oyna(v)
-      const r = v.beklenen.kayit
+      const r = v.beklenen.kayitMetin // pilot close() kaydı; pastATR ders metnine göre (aşağıdaki test)
       const s = t.sonuc!
       expect(s.mode).toBe(r.mode)
       expect(s.reason).toBe(r.reason)
@@ -353,12 +354,35 @@ describe('V · P05 vakaları = pilot close() kaydı + hesap() parası', () => {
   }
 })
 
+describe('V2 · "işaretin ötesi" ders metnine göre: işaret FİYATINDAN (pilot :425 eşikten ölçer)', () => {
+  it('ders JSON (TS-3 P05): "entry < 0.5×ATR past the flag" → pastATR = yön × (giriş − işaret fiyatı) ÷ ATR, alt sınır 0', async () => {
+    for (const v of P05V.vakalar.filter((x: any) => x.karar?.secim === 'gir')) {
+      const t = await p05Oyna(v)
+      const is = v.isaret
+      const beklenen = Math.max(0, (is.dir * (v.karar.decP - is.flagP)) / is.atr)
+      yakin(t.sonuc!.pastATR as number, beklenen)
+      expect(t.sonuc!.chase).toBe(beklenen >= 0.5)
+      yakin(v.beklenen.kayit.pastATR, Math.max(0, v.beklenen.kayit.stopATR - is.th)) // pilotun tanımı: eşikten
+    }
+  })
+  it('fark gerçek: mum kapanışında 5,94×ATR’de doğan işarete 20 sn’de giren oyuncu pilotta 3,93×ATR "kovalama", metinde 0,50×ATR "yakın"', async () => {
+    const v = P05V.vakalar.find((x: any) => x.ad === 'p05-stop')
+    const oran = Math.abs(v.isaret.flagP - v.isaret.origin) / v.isaret.atr
+    expect(oran).toBeGreaterThan(5.9)
+    expect(v.beklenen.kayit.pastATR).toBeGreaterThan(3.9)
+    const t = await p05Oyna(v)
+    expect(t.sonuc!.pastATR as number).toBeLessThan(0.5)
+    expect(t.sonuc!.chase).toBe(false)
+  })
+})
+
 // ─── K ──────────────────────────────────────────────────────────────────────
 describe('K · P05 karnesi = pilot stats()', () => {
   it('girişler: sayı, gecikme, kovalama ayrımı, R, ücret/risk', async () => {
     const turlar: BellekTur[] = []
     for (const ad of P05V.karne.turlar as string[]) turlar.push(await p05Oyna(P05V.vakalar.find((x: any) => x.ad === ad)))
-    const ps = P05V.karne.pilot.stats
+    const ps = P05V.karne.metin.stats // pilot stats(); kayıtlarda pastATR ders metnine göre
+    expect(P05V.karne.pilot.stats.early.n).not.toBe(ps.early.n) // pilotun eşik tanımı grupları değiştirirdi
     const kr = p05Karne(P05_SABITLERI, turlar.map((t) => ({ durum: t.durum, oyuncuKarari: t.oyuncuKarari, netP1x: t.netP1x, sonuc: t.sonuc })))
     expect(kr.n).toBe(ps.n)
     yakin(kr.past!, ps.past)
