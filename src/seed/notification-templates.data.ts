@@ -456,6 +456,44 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       { locale: 'tr-TR', title: 'Görev Güncellendi!', body: 'Aktif görev güncellendi. Yeni detayları incele.' },
       { locale: 'en-US', title: 'Mission Updated!', body: 'Active mission has been updated. Check the latest details.' }
     ]
+  },
+
+  // S6 · sk-ajan (2026-10-01): SK'nin "üç an" push'u — yalnız oyuncu
+  // "On · three moments only" anahtarını açtıysa (kapalı doğar). Başlık ve
+  // gövde prototipin zil satırları (`store/engine.ts:122-123, :358-359`,
+  // `store/store.ts:1137`); fiyat taşıyan gövde "Simulated" işaretini taşır
+  // (5.3.1, `trade_position_closed` emsali). Kaynak: `sk-ajan/ajan.bildirim.ts`.
+  {
+    key: 'sk_liquidation_close',
+    deepLink: '/terminal',
+    variants: [
+      { locale: 'tr-TR', title: 'Likidasyon yakın · {{market}} {{side}}', body: 'Fiyat ${{price}}, likidasyon ${{liq}}. Simülasyon.' },
+      { locale: 'en-US', title: 'Liquidation is close · {{market}} {{side}}', body: 'Price ${{price}}, liquidation at ${{liq}}. Simulated.' }
+    ]
+  },
+  {
+    key: 'sk_cutoff_reward',
+    deepLink: '/inventory',
+    variants: [
+      { locale: 'tr-TR', title: 'Ödüller cüzdanına indi', body: '{{summary}}' },
+      { locale: 'en-US', title: 'Rewards landed in your wallet', body: '{{summary}}' }
+    ]
+  },
+  {
+    key: 'sk_cutoff_none',
+    deepLink: '/signals',
+    variants: [
+      { locale: 'tr-TR', title: 'Kesim: bu sefer ödül yok', body: '{{summary}}' },
+      { locale: 'en-US', title: 'Cutoff: no reward this time', body: '{{summary}}' }
+    ]
+  },
+  {
+    key: 'sk_rank_dropped',
+    deepLink: '/signals',
+    variants: [
+      { locale: 'tr-TR', title: "İlk 100'ün dışında · {{label}}", body: '#{{before}} sıradan #{{after}} sıraya düştün.' },
+      { locale: 'en-US', title: 'Out of the top 100 · {{label}}', body: 'You slipped from #{{before}} to #{{after}}.' }
+    ]
   }
 ];
 

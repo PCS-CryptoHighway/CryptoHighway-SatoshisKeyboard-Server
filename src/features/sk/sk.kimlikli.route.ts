@@ -44,6 +44,7 @@ import akisRouter, { SK_FLOW_BAYRAGI } from '../sk-akis/akis.route'; // M3-S4-D
 import seffaflikRouter, { SK_TRANSPARENCY_BAYRAGI } from '../sk-seffaflik/seffaflik.route'; // M3-S4-D
 import arenaRouter, { SK_ARENA_BAYRAGI } from '../sk-arena/arena.route'; // M4 · S5-c
 import kesimRouter, { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.route'; // M3-A
+import ajanRouter, { SK_AJAN_BAYRAGI } from '../sk-ajan/ajan.route'; // S6 · sk-ajan
 import { skKapisi, skModulKapisi } from './sk.controller';
 // M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
 import efsaneRouter from '../sk-efsane/efsane.route';
@@ -109,6 +110,8 @@ router.use('/merge-fall', skModulKapisi(SK_MERGE_FALL_BAYRAGI), mergeFallRouter)
 router.use('/arena', skModulKapisi(SK_ARENA_BAYRAGI), arenaRouter); // M4 · S5-c
 // M3-A (S3-A): kesim + kulvarlar + board'lar — `/sk/boards*` · `/sk/cutoff*`; kapalı doğar.
 router.use(['/boards', '/cutoff'], skModulKapisi(SK_KESIM_BAYRAGI));
+// S6 · sk-ajan: SK·AI izleme/koşul uyarıları + üç an — `/sk/agent*`; kapalı doğar.
+router.use('/agent', skModulKapisi(SK_AJAN_BAYRAGI), ajanRouter);
 router.use('/', kesimRouter);
 
 /**
