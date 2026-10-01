@@ -1,0 +1,141 @@
+{
+ "id": "P03",
+ "kavramlar": ["T014"],
+ "tur": "KARAR",
+ "kalip": "cagri",
+ "yol": "giris-yolu",
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "IV_MS": { "deger": 900000, "kaynakIzi": "MAVJMJWV" },
+  "N": { "deger": 20, "kaynakIzi": "EP1Q1DVS" },
+  "M": { "deger": 5, "kaynakIzi": "EP1Q1DVS" },
+  "CALL_S": { "deger": 60, "kaynakIzi": "SZ47FC7Q" },
+  "ROUND": { "deger": 5, "kaynakIzi": "SZ47FC7Q" },
+  "SIZE": { "deger": 1000, "kaynakIzi": "BK69CW0G" },
+  "STALE_MS": { "deger": 20000, "kaynakIzi": "SZHA8KGQ" },
+  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Time your entry, see if it held",
+   "vaat": "Price leaves the range. You have 60 seconds.",
+   "nasilCalisir": [
+    "Price: live BTC, ETH and SOL from Binance.",
+    "Chart and range: 15-minute candles.",
+    "Range: high and low, last 20 closed candles.",
+    "That is 5 hours, redrawn every 15 minutes.",
+    "Break: the live price steps outside the range.",
+    "Some breaks keep going; some slip back in.",
+    "You have 60 seconds, never past the candle close.",
+    "You decide how much proof you need.",
+    "Enter now: VIRTUAL $1,000 at the live price.",
+    "Every entry goes in the break's direction.",
+    "Wait: the break candle must close outside.",
+    "Its volume must also beat the 20-candle average.",
+    "Only if both are true, you enter at that close.",
+    "Pass: stay out.",
+    "No choice in time: the chance is gone.",
+    "It stays in your ledger.",
+    "5 chosen breaks make a round.",
+    "Timed out: not counted in round or Daily Streak.",
+    "Score: 5 candles after the break candle closes.",
+    "That is 75 minutes.",
+    "The 5th close beyond the broken level: HELD.",
+    "Otherwise: FELL BACK.",
+    "Positions close there, even while you are away.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "No connection: OFFLINE, no range, no calls.",
+    "The watch resumes when data returns."
+   ],
+   "sonucCumleleri": {
+    "hemenGirdin": "{{n}} times you entered at the first touch.",
+    "hemenGeriDondu": "{{b}} of them were back in range 5 candles later.",
+    "hemenNet": "Net {{net}}; {{fee}} of that went to fees.",
+    "bekledin": "You waited {{n}} times.",
+    "sartGecirdi": "The close-and-volume check let {{t}} through.",
+    "sartGecenNet": "Net from those: {{net}}.",
+    "sartDurdurdu": "The check stopped {{s}} breaks.",
+    "durdurulanGeriDondu": "{{f}} of those really did fall back.",
+    "biraktin": "You let {{o}} breaks go.",
+    "birakilanTuttu": "{{h}} of them held.",
+    "girseydin": "Had you entered at the break: {{c}} after fees.",
+    "turTuttu": "This round, {{h}} of {{d}} breaks held.",
+    "odenenUcret": "Fees paid: {{fs}}."
+   }
+  },
+  "tr": {
+   "baslik": "Girişini zamanla, tuttu mu gör",
+   "vaat": "Fiyat aralıktan çıkar. 60 saniyen var.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı BTC, ETH ve SOL.",
+    "Grafik ve aralık: 15 dakikalık mumlar.",
+    "Aralık: kapanmış son 20 mumun tepesi ve dibi.",
+    "Yani 5 saat; her 15 dakikada yeniden çizilir.",
+    "Kırılım: canlı fiyat aralığın dışına çıkar.",
+    "Bazı kırılımlar sürer, bazıları içeri geri kayar.",
+    "60 saniyen var, mumun kapanışını hiç geçmez.",
+    "Ne kadar kanıt isteyeceğini sen seçersin.",
+    "Hemen gir: canlı fiyattan VIRTUAL $1,000.",
+    "Her giriş kırılımın yönündedir.",
+    "Bekle: kırılım mumu dışarıda kapanmalı.",
+    "Hacmi de 20 mum ortalamasını aşmalı.",
+    "Yalnız ikisi de olursa o kapanıştan girersin.",
+    "Geç: dışarıda kal.",
+    "Süre içinde seçim yoksa fırsat geçer.",
+    "Defterinde kalır.",
+    "5 seçimli kırılım bir tur eder.",
+    "Süre doldu: tura ve Daily Streak'e sayılmaz.",
+    "Puan: kırılım mumu kapandıktan sonraki 5 mum.",
+    "Yani 75 dakika.",
+    "5. kapanış kırılan seviyenin ötesinde: TUTTU.",
+    "Değilse: GERİ DÖNDÜ.",
+    "Pozisyon orada kapanır; sen yokken de.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Bağlantı yoksa: OFFLINE, aralık da çağrı da yok.",
+    "Veri gelince nöbet sürer."
+   ],
+   "sonucCumleleri": {
+    "hemenGirdin": "{{n}} kez ilk dokunuşta girdin.",
+    "hemenGeriDondu": "{{b}} tanesi 5 mum sonra aralığa dönmüştü.",
+    "hemenNet": "Net {{net}}; bunun {{fee}} kadarı ücret.",
+    "bekledin": "{{n}} kez bekledin.",
+    "sartGecirdi": "Kapanış ve hacim şartı {{t}} tanesini geçirdi.",
+    "sartGecenNet": "Bunların neti: {{net}}.",
+    "sartDurdurdu": "Şart {{s}} kırılımı durdurdu.",
+    "durdurulanGeriDondu": "Bunların {{f}} tanesi gerçekten geri döndü.",
+    "biraktin": "{{o}} kırılımı bıraktın.",
+    "birakilanTuttu": "{{h}} tanesi tuttu.",
+    "girseydin": "Kırılımda girseydin ücret sonrası {{c}} olurdu.",
+    "turTuttu": "Bu turda {{d}} kırılımın {{h}} tanesi tuttu.",
+    "odenenUcret": "Ödenen ücret: {{fs}}."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "kirilim-cagrisi",
+   "bicim": "karar-ani",
+   "kurulum": { "aralik": "15m", "kosul": "aralik-disina-ilk-cikis" },
+   "soru": {
+    "en": "Price left the range. Choose within 60 seconds.",
+    "tr": "Fiyat aralıktan çıktı. 60 saniye içinde seç."
+   },
+   "secenekler": [
+    { "id": "hemen-gir", "metin": { "en": "ENTER NOW", "tr": "HEMEN GİR" } },
+    { "id": "dogrulamayi-bekle", "metin": { "en": "WAIT FOR CONFIRMATION", "tr": "DOĞRULAMAYI BEKLE" } },
+    { "id": "gec", "metin": { "en": "PASS", "tr": "GEÇ" } }
+   ],
+   "puanlama": { "kural": "besinci-kapanis-seviye-net" },
+   "neden": {
+    "en": "The 5th close after the break candle decides it.",
+    "tr": "Kırılım mumundan sonraki 5. kapanış karar verir."
+   }
+  }
+ ],
+ "telif": { "skor": null, "bayrakli": null, "adIsabeti": null, "olcumTarihi": null },
+ "pilotKaynagi": "icerik/pilotlar/P03-T014-kirilim.html"
+}

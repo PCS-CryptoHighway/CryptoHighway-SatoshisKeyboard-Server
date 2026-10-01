@@ -32,16 +32,16 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 158,
+  "kayit": 164,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
  },
  "sayim": {
-  "UYUSMUYOR": 24,
-  "DOGRULANDI": 55,
-  "DOGRULANAMADI": 50,
-  "READER_KARARI": 29
+  "UYUSMUYOR": 21,
+  "DOGRULANDI": 56,
+  "DOGRULANAMADI": 56,
+  "READER_KARARI": 31
  },
  "kayitlar": [
   {
@@ -49,7 +49,7 @@
    "anahtar": "atr-wilder-yumusatma",
    "kategori": "atr_oynaklik",
    "tur": "GERCEK_DUNYA",
-   "durum": "UYUSMUYOR",
+   "durum": "DOGRULANDI",
    "olgu": "ATR(14): TR = max(h−l, |h−önceki c|, |l−önceki c|), 14 periyot; Wilder tanımı",
    "gercek_deger": "Wilder ATR: ilk değer 14 TR'nin ortalaması, sonra ATR = (önceki ATR x 13 + güncel TR) / 14",
    "kaynak": {
@@ -65,9 +65,9 @@
       "tr": "SMA14 469.0179; Wilder (80 mumla tohumlandı) 368.0883"
      }
     },
-    "karar_satiri": null
+    "karar_satiri": "DERSLER.md:179 KARAR 34 (Train ATR = Wilder; KARAR 10'un tek istisnası, kural/eşik değişmez)"
    },
-   "kanit": "TR tanımı ve 14 periyot doğru. Ama kod son 14 TR'nin basit ortalamasını alıyor; Wilder yumuşatması değil. Aynı mumlarda fark büyük: 24 Eylül 17:09 UTC BTC 15m için basit ortalama 469,02, Wilder 368,09. P04 oluşan mumu da katıyor.",
+   "kanit": "TR tanımı ve 14 periyot doğru. Ama kod son 14 TR'nin basit ortalamasını alıyor; Wilder yumuşatması değil. Aynı mumlarda fark büyük: 24 Eylül 17:09 UTC BTC 15m için basit ortalama 469,02, Wilder 368,09. P04 oluşan mumu da katıyor. 2026-10-02 (TS-3): KARAR 34 ile üründeki ATR Server src/features/sk-train/atr.ts — Wilder ATR(14), aynı pencerede 368,0883 (tests/sk/train/vektorler/atr.json); üründe başka ATR hesabı yok (terminal atr15m null). Ürün kaynakla aynı → DOGRULANDI. Pilot sayfaları (icerik/pilotlar, git dışı taslak) hâlâ SMA14 (469,0179); ürüne geçmez.",
    "kullanim": [
     {
      "no": 9,
@@ -131,25 +131,73 @@
      "satir": 52,
      "oyuncu_gordugu_yer": "ⓘ agent (Market reading) · HOW IT WORKS",
      "not": "Likidasyon mesafesi formülü perps.flow ve terminal.liquidation %0,2 ile tutarlı; manip %90 ile değil."
+    },
+    {
+     "no": 564,
+     "kalem": "Train ATR (ürün, Wilder)",
+     "deger": "ATR_1 = ilk 14 TR ortalaması; ATR_k = (ATR_{k−1} × 13 + TR_k) / 14; yalnız kapanmış mum",
+     "dosya": "Server/src/features/sk-train/atr.ts",
+     "satir": 57,
+     "oyuncu_gordugu_yer": "Train ders sabiti ATRN (dersler/p01.json …)",
+     "not": null
+    },
+    {
+     "no": 571,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 16,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 577,
+     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 591,
+     "kalem": "Train P04 ders sabiti (bolge)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p04.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 597,
+     "kalem": "Train P05 ders sabiti (tp-sl-tur)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p05.json",
+     "satir": 16,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 615,
+     "kalem": "Train P08 ders sabiti (tasfiye)",
+     "deger": "ATRN = 14",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 17,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "ATR(14): average true range of the last 14 candles, the common volatility yardstick; the game takes a plain average.",
-     "tr": "ATR(14): son 14 mumun ortalama gerçek aralığı, yaygın oynaklık ölçüsü; oyun düz ortalama alıyor."
+     "en": "ATR(14): average true range of the last 14 candles, Wilder-smoothed; the common volatility yardstick.",
+     "tr": "ATR(14): son 14 mumun ortalama gerçek aralığı, Wilder yumuşatmalı; yaygın oynaklık ölçüsü."
     },
     "kaynak": {
      "en": "StockCharts ChartSchool · ATR",
      "tr": "StockCharts ChartSchool · ATR"
     },
-    "oyunda": {
-     "en": "In game: plain 14-candle average · 469.02",
-     "tr": "Oyunda: 14 mumun düz ortalaması · 469,02"
-    },
-    "gercekte": {
-     "en": "Standard smoothed ATR · 368.09",
-     "tr": "Standart yumuşatılmış ATR · 368,09"
-    }
+    "oyunda": null,
+    "gercekte": null
    }
   },
   {
@@ -589,6 +637,69 @@
      "satir": 293,
      "oyuncu_gordugu_yer": "Kare 1 'MARGIN $50 $100 $250' düğmeleri",
      "not": "Varsayılan satır 187."
+    },
+    {
+     "no": 567,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "RISK = 100",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 578,
+     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
+     "deger": "START = 10000",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 586,
+     "kalem": "Train P03 ders sabiti (cagri)",
+     "deger": "SIZE = 1000",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 18,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 598,
+     "kalem": "Train P05 ders sabitileri (tp-sl-tur)",
+     "deger": "SIZE = 1000 · START_BAL = 10000",
+     "dosya": "Server/src/content/sk/train/dersler/p05.json",
+     "satir": 26,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 602,
+     "kalem": "Train P06 ders sabiti (zamana-yayma)",
+     "deger": "AMTS = 1000,5000,10000",
+     "dosya": "Server/src/content/sk/train/dersler/p06.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 605,
+     "kalem": "Train P07 ders sabitileri (likidite)",
+     "deger": "TUTAR = 10000 · KAYDIRICI_MIN = 100 · KAYDIRICI_MAX = 100000",
+     "dosya": "Server/src/content/sk/train/dersler/p07.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 617,
+     "kalem": "Train P08 ders sabitileri (tasfiye)",
+     "deger": "MARGIN_1 = 50 · MARGIN_2 = 100 · MARGIN_3 = 250 · MARGIN_VARSAYILAN = 100",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 23,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -2125,11 +2236,11 @@
    "kaynak": {
     "ad": "Reader KARARI",
     "url": null,
-    "erisim_tarihi": "2026-09-25",
+    "erisim_tarihi": "2026-10-02",
     "canli_olcum": null,
-    "karar_satiri": "DERSLER.md:40 KARAR 4 + DERSLER.md:21 Değişmez 3 + DERSLER.md:45 KARAR 9(b)"
+    "karar_satiri": "DERSLER.md:40 KARAR 4 + DERSLER.md:21 Değişmez 3 + DERSLER.md:45 KARAR 9(b) + DERSLER.md:175 KARAR 32 (b) + DERSLER.md:182 KARAR 35 (a)(b)"
    },
-   "kanit": "KARAR 4 gold ve rozet miktarlarını sezon tablosuna erteliyor, pilottaki sayıları öneri sayıyor; DURUM (DERSLER:74) +40/+30'un ekrandan kaldırıldığını kaydediyor. KARAR 9(b) seçimsiz P03 çağrısını seriden çıkarıyor. Rozet adları (MEASURED EXIT, EVEN KEEL, Zone Reader) ve P04 +10 değerleri karar değil, öneri. KARAR 10, P02-2'yi (yoktaki işlem seriye sayılmasın) reddettiği için bugünkü P02 davranışı kalıyor.",
+   "kanit": "KARAR 4 gold ve rozet miktarlarını sezon tablosuna erteliyor, pilottaki sayıları öneri sayıyor; DURUM (DERSLER:74) +40/+30'un ekrandan kaldırıldığını kaydediyor. KARAR 9(b) seçimsiz P03 çağrısını seriden çıkarıyor. Rozet adları (MEASURED EXIT, EVEN KEEL, Zone Reader) ve P04 +10 değerleri karar değil, öneri. KARAR 10, P02-2'yi (yoktaki işlem seriye sayılmasın) reddettiği için bugünkü P02 davranışı kalıyor. KARAR 32 (b) ve KARAR 35 (a)(b) (2026-10-01/02): ödül tablosunda satır yoksa ya da değer null ise gold, rozet ve sezon puanı YAZILMAZ (0 yazım); uç ödül alanını göndermez, karnede satır çizilmez; tamamlanma ve Daily Streak yine yazılır; geriye dönük ödeme yok. Train'in altı olayı gold: null · sezon: null doğar; kaynak izi bu kod.",
    "kullanim": [
     {
      "no": 34,
@@ -2166,6 +2277,15 @@
      "satir": 591,
      "oyuncu_gordugu_yer": "kare 4 'Round close' kartı 'DAILY STREAK' rozeti ve 'Gold · counts for the daily task and the season.'",
      "not": null
+    },
+    {
+     "no": 563,
+     "kalem": "KARAR 4 ödül tablosu (Train olayları, sayı yok)",
+     "deger": "train.tur.kapandi · train.sefer.bitti · train.sefer.iflas · train.ustalik.bitti → gold null · rozetId null · sezon null",
+     "dosya": "Server/src/content/sk/odul/tablo.json",
+     "satir": 4,
+     "oyuncu_gordugu_yer": "görünmez (sunucu tablosu); karnede ödül satırı çizilmez",
+     "not": "Okuyucu src/features/sk-train/odul.okuyucu.ts:30 SAYI_YOK_KAYNAK_IZI."
     }
    ],
    "balon": {
@@ -2380,6 +2500,15 @@
      "satir": 485,
      "oyuncu_gordugu_yer": "görünmez (yan panel 'Seri ve süre')",
      "not": null
+    },
+    {
+     "no": 572,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "YON = LONG",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 17,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -2532,6 +2661,15 @@
      "satir": 214,
      "oyuncu_gordugu_yer": "Kare 1/3 tek satır 'Liquidation is under one hourly range away.' / 'Tasfiyeye bir saatlik aralıktan az kaldı.'",
      "not": "Gösterim koşulu satır 330."
+    },
+    {
+     "no": 614,
+     "kalem": "Train P08 ders sabitileri (tasfiye)",
+     "deger": "SCALE = 6 · LEV_MIN = 1 · LEV_MAX = 50 · LEV_ADIM = 1 · LEV_VARSAYILAN = 25 · TEHLIKE_ATR = 1 · MINT_ATR = 3",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -2712,6 +2850,33 @@
      "satir": 181,
      "oyuncu_gordugu_yer": "Kare 1-6 üst çubuk 'VIRTUAL $ 1,000.00' (satır 222, 414)",
      "not": "TUTARSIZLIK: P05 START_BAL=10000."
+    },
+    {
+     "no": 573,
+     "kalem": "Train P01 ders sabitileri (tp-sl-tur)",
+     "deger": "TPSL_MIN = 0.5 · TPSL_MAX = 3 · TPSL_ADIM = 0.25 · TPSL_VARSAYILAN = 1",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 18,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 580,
+     "kalem": "Train P02 ders sabitileri (sinyal-seferi)",
+     "deger": "SLK = 1 · TPK = 1.5",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 20,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 613,
+     "kalem": "Train P08 ders sabiti (tasfiye)",
+     "deger": "BAL0 = 1000",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -3256,6 +3421,15 @@
      "satir": 370,
      "oyuncu_gordugu_yer": "taslak kartı 'n earlier turns', karne 'TURNS' sütunu",
      "not": null
+    },
+    {
+     "no": 590,
+     "kalem": "Train P04 ders sabitileri (bolge)",
+     "deger": "IV = 5m · IVMS = 300000 · NK = 120 · K = 6 · AWAY = 1 · MAXZ = 3 · TUR_BOLGE = 3 · EXPIRE = 86400000 · MINGAP = 0.25 · MINH = 0.1 · MAXH = 2 · TAPH = 0.25 · THIN = 0.35 · FAR = 4 · WIDE = 1.2 · DONUS_MIN = 2 · DONUS_YAN = 2 · DONUS_PAYI = 0.1",
+     "dosya": "Server/src/content/sk/train/dersler/p04.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -3305,6 +3479,15 @@
      "satir": 398,
      "oyuncu_gordugu_yer": "ⓘ 'Score: 5 candles (75 minutes) after the break candle' (satır 380); 'SCORING n/5'",
      "not": "Kural kodu satır 449."
+    },
+    {
+     "no": 584,
+     "kalem": "Train P03 ders sabitileri (cagri)",
+     "deger": "N = 20 · M = 5",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -3546,6 +3729,15 @@
      "satir": 350,
      "oyuncu_gordugu_yer": "karne 'After 2+ losses' satırı; iflas cümlesi ek cümlesi",
      "not": "2+ sayımı satır 316."
+    },
+    {
+     "no": 579,
+     "kalem": "Train P02 ders sabitileri (sinyal-seferi)",
+     "deger": "BUST = 0.5 · TOTAL = 30 · PER_DAY = 5 · N = 20 · HOLD_BARS = 8 · DD_OK = 20 · CHIPS = 1,2,5,10,20,33 · RISK_MIN = 0.5 · RISK_MAX = 50 · RISK_ADIM = 0.5 · RISK_VARSAYILAN = 2 · KAYIP_SERISI = 2 · RISK_ARTIS_ORANI = 1.2",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 16,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -3622,6 +3814,15 @@
      "satir": 563,
      "oyuncu_gordugu_yer": "Kare 1 'ROUNDS TODAY 0/3' (satır 66), kare 4 'ROUND x/3 DONE'",
      "not": "Kare 1'de 'ONE ROUND ~1 MIN' (satır 67)."
+    },
+    {
+     "no": 607,
+     "kalem": "Train P07 ders sabitileri (likidite)",
+     "deger": "MERDIVEN = 0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10 · GECIKME_SN = 3 · PUAN_TAM = 100 · PUAN_KATSAYI = 50 · KAYMA_TABAN = 0.001 · TUR_SAYISI = 3 · MUM_IV = 5m · MUM_N = 48 · MUM_YENILEME_MS = 30000",
+     "dosya": "Server/src/content/sk/train/dersler/p07.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -3752,6 +3953,15 @@
      "satir": 313,
      "oyuncu_gordugu_yer": "Kare 5: 3 girişten önce ÖRNEK karne; ⓘ 'After three entries your own numbers come back' (satır 161)",
      "not": null
+    },
+    {
+     "no": 596,
+     "kalem": "Train P05 ders sabitileri (tp-sl-tur)",
+     "deger": "WIN = 3 · TH = 2.5 · REARM = 0.75 · FLAG_MS = 900000 · ROUND_MS = 7200000 · COOL = 900000 · HEDEF_ORAN = 1 · CHASE = 0.5 · SERIES = 5 · NEED = 3",
+     "dosya": "Server/src/content/sk/train/dersler/p05.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -4290,6 +4500,15 @@
      "satir": 340,
      "oyuncu_gordugu_yer": "kare 1 'Ten live rounds', sefer sayacı 'n / 10', ⓘ 'Ten rounds make a campaign' (satır 220)",
      "not": null
+    },
+    {
+     "no": 568,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "N = 10",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -4610,6 +4829,15 @@
      "satir": 314,
      "oyuncu_gordugu_yer": "görünmez; yalnız sayfa kapalıyken olan puanlamaları etkiler",
      "not": "P02 aynı sorunu 'ikisi aynı mumda → SL' ihtiyatlı kuralıyla çözüyor; iki pilotta farklı varsayım."
+    },
+    {
+     "no": 592,
+     "kalem": "Train P04 ders sabiti (bolge)",
+     "deger": "CATCH_MAX = 93600000",
+     "dosya": "Server/src/content/sk/train/dersler/p04.json",
+     "satir": 31,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -5172,6 +5400,42 @@
      "satir": 30,
      "oyuncu_gordugu_yer": "ⓘ terminal.markets · IN THIS GAME",
      "not": null
+    },
+    {
+     "no": 588,
+     "kalem": "Train P03 ders sabiti (cagri)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 20,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 594,
+     "kalem": "Train P05 ders sabiti (tp-sl-tur)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p05.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 600,
+     "kalem": "Train P06 ders sabiti (zamana-yayma)",
+     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p06.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 606,
+     "kalem": "Train P07 ders sabitileri (likidite)",
+     "deger": "GRUP = BTCUSDT;ATOMUSDT,ALGOUSDT,XTZUSDT;QUICKUSDT,GTCUSDT,DGBUSDT,BNTUSDT · ADAY_MIN_BID = 5",
+     "dosya": "Server/src/content/sk/train/dersler/p07.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -5247,6 +5511,15 @@
      "satir": 8,
      "oyuncu_gordugu_yer": "ⓘ terminal.chart · WHAT IT IS",
      "not": null
+    },
+    {
+     "no": 603,
+     "kalem": "Train P06 ders sabitileri (zamana-yayma)",
+     "deger": "KUR_MUM_IV = 1h · KUR_MUM_N = 24",
+     "dosya": "Server/src/content/sk/train/dersler/p06.json",
+     "satir": 21,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -5500,6 +5773,42 @@
      "satir": 49,
      "oyuncu_gordugu_yer": "ⓘ strike (Live PnL) · IN THIS GAME",
      "not": "landing.icerik.json:42 aynı."
+    },
+    {
+     "no": 570,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "SYM = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 15,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 575,
+     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
+     "deger": "SYM = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 589,
+     "kalem": "Train P04 ders sabiti (bolge)",
+     "deger": "SYM = BTCUSDT",
+     "dosya": "Server/src/content/sk/train/dersler/p04.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 611,
+     "kalem": "Train P08 ders sabitileri (tasfiye)",
+     "deger": "SYM = BTCUSDT · IV = 1h",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -5566,6 +5875,15 @@
      "satir": 577,
      "oyuncu_gordugu_yer": "Kare 5 merdiven ve kademe listesi, kare 6 SPREAD ve EXIT 10K",
      "not": null
+    },
+    {
+     "no": 608,
+     "kalem": "Train P07 ders sabitileri (likidite)",
+     "deger": "DEPTH_TUR = 100 · DEPTH_DOLUM = 500 · YENILEME_TUR_MS = 3000 · YENILEME_DERIN_MS = 2500",
+     "dosya": "Server/src/content/sk/train/dersler/p07.json",
+     "satir": 17,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -5632,6 +5950,15 @@
      "satir": 582,
      "oyuncu_gordugu_yer": "Kare 2 '24H VOL', kare 6 'LAST', '24H', '24H VOL' (satır 553-555)",
      "not": null
+    },
+    {
+     "no": 609,
+     "kalem": "Train P07 ders sabiti (likidite)",
+     "deger": "HACIM_YENILEME_MS = 60000",
+     "dosya": "Server/src/content/sk/train/dersler/p07.json",
+     "satir": 30,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -7086,6 +7413,15 @@
      "satir": 291,
      "oyuncu_gordugu_yer": "Kare 1 yeni pozisyon ve pozisyon satırı başlığında 'ISOLATED' (satır 245); ⓘ 'Isolated margin: only this margin can be lost.' (satır 288)",
      "not": "Çapraz kip ayrı ders T005 (satır 72)."
+    },
+    {
+     "no": 616,
+     "kalem": "Train P08 ders sabiti (tasfiye)",
+     "deger": "MARGIN_KIPI = ISOLATED",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 18,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -7106,54 +7442,48 @@
    "anahtar": "p08-tasfiye-ucreti-ve-funding-yok",
    "kategori": "likidasyon",
    "tur": "OYUN_KURALI",
-   "durum": "UYUSMUYOR",
-   "olgu": "P08'de tasfiyede ek ücret yok (teminatın tamamı gider) ve funding yok",
-   "gercek_deger": "KARAR 3: her dolumda, giriş ve çıkış ayrı ayrı, dolum tutarının %0,1'i ücret",
+   "durum": "READER_KARARI",
+   "olgu": "P08: tasfiyede %0,1 çıkış ücreti kaybedilen teminatın İÇİNDEN alınır, net değişmez (−teminat − açılış ücreti); funding yok (ders ayarı)",
+   "gercek_deger": null,
    "kaynak": {
     "ad": null,
     "url": null,
-    "erisim_tarihi": null,
+    "erisim_tarihi": "2026-10-02",
     "canli_olcum": null,
-    "karar_satiri": "DERSLER.md:39 KARAR 3 (işlem ücreti) + icerik/pilotlar/_UCRET.md:3 uygulama kuralı"
+    "karar_satiri": "DERSLER.md:39 KARAR 3 + DERSLER.md:218 KAYNAK İZİ tablosu (orkestra 2026-09-25, KARAR 13: gerçek borsa kuralı, tasfiyede %0,1 çıkış ücreti teminatın içinden; kapandı)"
    },
-   "kanit": "KARAR 3 bütün pilotlarda her çıkış dolumunun da %0,1 ödeyeceğini söylüyor. P08 kendi yan panelinde tasfiyenin çizgide dolduğunu yazıyor ama bu çıkış dolumundan ücret almıyor (değer 0). Tasfiyenin 'dolum' sayılması yorumdur; P08 yan paneli bunu Reader'a açık soru olarak soruyor. Funding yokluğu alt parçası için karar satırı yok.",
+   "kanit": "Eski satır (2026-09-25, UYUSMUYOR): tasfiye çıkışı ücretsizdi (fc=liq?0). 2026-10-02 (TS-3) pilotun güncel kodu ölçüldü: resultOf (:207-208) tasfiyede closeFee'yi hesaplar ve teminatın içinden düşer (share = M + gross − fc), net = −M − açılış ücreti; örnek 64,000 LONG 50× $100 → 75,38 + 4,92 + 19,70 = 100,00 teminat, net −105,00 (önce = sonra, DERSLER:218). ⓘ: 'Liquidation takes all margin, exit fee inside. No funding.' (:312). Ücret kısmı KARAR 3 + orkestra kararıyla aynı → READER_KARARI. Funding yokluğu için ayrı karar satırı YOK: ders ayarı olarak yazılı (açık; bu satır onu karar saymaz).",
    "kullanim": [
     {
      "no": 176,
-     "kalem": "P08 tasfiyede ek ücret yok",
-     "deger": "fc=liq?0:… · gross=-o.M (teminatın tamamı)",
+     "kalem": "P08 tasfiyede çıkış ücreti teminatın içinden",
+     "deger": "resultOf: closeFee = closeFeeOf(o, exit); tasfiyede share = M + gross − fc; net = −M − açılış ücreti",
      "dosya": "icerik/pilotlar/P08-T004-tasfiye.html",
-     "satir": 199,
-     "oyuncu_gordugu_yer": "Kare 5 tasfiye sonuç satırı (brüt −teminat, ücret yalnız açılış); ⓘ 'Liquidation takes the whole margin, no extra fee.' (satır 288)",
-     "not": "Gerçek borsada tasfiye (clearance) ücreti olup olmadığı doğrulama ajanının işi; burada yalnız kayıt."
+     "satir": 207,
+     "oyuncu_gordugu_yer": "Kare 5 tasfiye sonuç satırı; ⓘ 'Liquidation takes all margin, exit fee inside.' (satır 312)",
+     "not": "2026-10-02 güncel ölçüm; eski değer fc=liq?0 koddan kalktı."
     },
     {
      "no": 196,
      "kalem": "P08 funding yok",
      "deger": "\"No funding.\" / \"Funding yok.\"",
      "dosya": "icerik/pilotlar/P08-T004-tasfiye.html",
-     "satir": 288,
+     "satir": 312,
      "oyuncu_gordugu_yer": "Kare 1/4 ⓘ HOW IT WORKS",
-     "not": "Kodda funding sabiti veya aralığı hiç yok."
+     "not": "Kodda funding sabiti veya aralığı hiç yok; karar satırı yok (ders ayarı)."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "Liquidation lesson: no extra fee at liquidation (the whole margin goes) and no funding payments; a lesson setting.",
-     "tr": "Tasfiye dersi: tasfiyede ek ücret yok (teminatın tamamı gider) ve funding ödemesi yok; ders ayarı."
+     "en": "Liquidation lesson: the 0.1% exit fee comes out of the lost margin, so you lose the margin plus the opening fee; no funding.",
+     "tr": "Tasfiye dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; kayıp teminat artı açılış ücretidir; funding yok."
     },
     "kaynak": {
      "en": "Game rule",
      "tr": "Oyun kuralı"
     },
-    "oyunda": {
-     "en": "In game: no fee on liquidation",
-     "tr": "Oyunda: tasfiyede ücret yok"
-    },
-    "gercekte": {
-     "en": "Game rule: 0.1% on every fill",
-     "tr": "Oyun kuralı: her dolumda %0,1"
-    }
+    "oyunda": null,
+    "gercekte": null
    }
   },
   {
@@ -7256,6 +7586,15 @@
      "satir": 285,
      "oyuncu_gordugu_yer": "ⓘ HESABI GÖSTER 'Quick read / Kısa yol' satırı",
      "not": null
+    },
+    {
+     "no": 612,
+     "kalem": "Train P08 ders sabiti (tasfiye)",
+     "deger": "MMR = 0.005",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -7600,6 +7939,42 @@
      "satir": 397,
      "oyuncu_gordugu_yer": "kare 1 '5 BREAKS · BTC ETH SOL · 15M' (satır 83), kare 3 '…USDT · 15M' (satır 697)",
      "not": "Kare 1 TR etiketi '15DK', kare 3 TR'de de '15M' kalıyor; EN/TR ve kareler arası birim yazımı tutarsız."
+    },
+    {
+     "no": 569,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "IV = 15m",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 14,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 576,
+     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
+     "deger": "IV = 15m",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 583,
+     "kalem": "Train P03 ders sabitileri (cagri)",
+     "deger": "IV = 15m · IV_MS = 900000",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 12,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 595,
+     "kalem": "Train P05 ders sabitileri (tp-sl-tur)",
+     "deger": "IV = 15m · IV_MS = 900000",
+     "dosya": "Server/src/content/sk/train/dersler/p05.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -7722,6 +8097,15 @@
      "satir": 398,
      "oyuncu_gordugu_yer": "üst çubuk 'ROUND n · k/5', defter 'ROUND 1 · 0/5' (satır 716), ⓘ madde 5 (satır 379)",
      "not": null
+    },
+    {
+     "no": 585,
+     "kalem": "Train P03 ders sabitileri (cagri)",
+     "deger": "CALL_S = 60 · ROUND = 5",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 16,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -7862,6 +8246,15 @@
      "satir": 542,
      "oyuncu_gordugu_yer": "Kare 4 'NEAR TIE / BERABERE' başlığı, kare 5 cümle dalı",
      "not": "0.001 sabit yazılmış; FEE sabitine bağlı değil (sayı aynı ama anlamı farklı)."
+    },
+    {
+     "no": 601,
+     "kalem": "Train P06 ders sabitileri (zamana-yayma)",
+     "deger": "IVS = 1m,1h,4h,1d · NS = 4,7,10,14 · CFG_SYM = BTCUSDT · CFG_AMOUNT = 5000 · CFG_N = 7 · CFG_IV = 1d · TIE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p06.json",
+     "satir": 13,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -8238,6 +8631,15 @@
      "satir": 42,
      "oyuncu_gordugu_yer": "ⓘ terminal.feed · HOW IT WORKS",
      "not": "Aynı sayılar landing.icerik.json:44'te de var (8 s / 15 s / 10 s) — tutarlı."
+    },
+    {
+     "no": 587,
+     "kalem": "Train P03 ders sabiti (cagri)",
+     "deger": "STALE_MS = 20000",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 19,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -8316,54 +8718,66 @@
    "anahtar": "p02-oyuncu-yokken-sinyal",
    "kategori": "sure_zaman",
    "tur": "OYUN_KURALI",
-   "durum": "UYUSMUYOR",
-   "olgu": "P02: sinyaller 7/24; oyuncu yokken son seçilen % ile işlem açılır, 15 sn karar penceresi",
-   "gercek_deger": "Oyuncu yokken işlem açılmaz, oyuncuyu bekler; tüm kanallardan bildirim; gelmezse defterde 'kaçırıldı'. 24 saat açık sinyal kalır; bekleme süresi Reader'da açık",
+   "durum": "READER_KARARI",
+   "olgu": "P02: sinyal işlem AÇMAZ, oyuncuyu bekler; pencere = sinyal mumunun kapanışından bir sonraki 15m kapanışına kadar (en çok 15 dk; 5 girişten sonra oyuncunun kendi sınırı 1,5× / 2× / 2,5×); süre dolarsa deftere 'kaçırıldı' — görüldüyse hata, görülmediyse geçerli; sinyaller 7/24",
+   "gercek_deger": null,
    "kaynak": {
     "ad": "Reader KARARI",
     "url": null,
-    "erisim_tarihi": "2026-09-25",
+    "erisim_tarihi": "2026-10-02",
     "canli_olcum": null,
-    "karar_satiri": "DERSLER.md:49 KARAR 12 (KARAR 7(b)'nin 'son %' kısmının yerine geçer)"
+    "karar_satiri": "DERSLER.md:49 KARAR 12 + DERSLER.md:51 KARAR 14 (a)(b)(c) (KARAR 7(b)'nin 'son %' kısmının yerine geçer; kapanış DERSLER.md:212)"
    },
-   "kanit": "7/24 kısmı KARAR 7(b) ve KARAR 12 ile uyumlu; 'Away? Your last % is used' ve 15 sn sonra son % ile açılış KARAR 12'ye aykırı. KARAR 12'nin kendisi, bekleme süresi belli olana dek P02'nin bugünkü kodla durmasına izin veriyor; yani uyuşmazlık bilinçli ama gerçek. Dış dünya karşılığı yok.",
+   "kanit": "Eski satır (2026-09-25, UYUSMUYOR): pilot oyuncu yokken son seçilen % ile 15 sn sonra işlem açıyordu. 2026-10-02 (TS-3) pilotun güncel kodu ölçüldü: 'Away? Your last % is used', '15 s' ve 'son seçtiğin %' ekranda, ⓘ'de ve kodda 0 eşleşme (yalnız yan panelin üstü çizili tarihçesinde). Sinyal bulununca pending yazılır, işlem açılmaz (:320-323); pencere PENCERE.maxMs = IV_MIN × 60000 (:224-225), kişisel sınır MIN_N 5 · MULTS 1,5/2/2,5 · RELIABLE_N 100 (:225-235); kaçırma türü canSee → hata/geçerli (:236-237); 7/24 satırı :217. KARAR 12 + 14 ile aynı → READER_KARARI. Ürün: Train P02 ders sabitleri (dersler/p02.json PENCERE_*) ve sinyal-seferi kalıbı (TS-2b).",
    "kullanim": [
     {
      "no": 46,
-     "kalem": "P02 karar penceresi",
-     "deger": "WIN_MS=15000 (15 sn); seçim yoksa son seçilen % kullanılır",
+     "kalem": "P02 karar penceresi (KARAR 12 + 14)",
+     "deger": "PENCERE { maxMs: IV_MIN × 60000 (15 dk), MIN_N: 5, RELIABLE_N: 100, MULTS: [1.5, 2, 2.5] }; seçim yoksa işlem açılmaz, 'kaçırıldı'",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
-     "oyuncu_gordugu_yer": "kare 3 alt satır 'No choice in 15 s: your last % is used.' (satır 543), 'Open LONG · x% · 0:15' düğmesi",
-     "not": null
+     "satir": 224,
+     "oyuncu_gordugu_yer": "kare 3 karar kartı (kalan gerçek süre) ve ⓘ madde 5-7",
+     "not": "2026-10-02 güncel ölçüm; eski değer WIN_MS=15000 + 'son seçilen %' koddan kalktı."
     },
     {
      "no": 60,
-     "kalem": "P02 saat penceresi yok",
-     "deger": "'Signals run 24/7. Away? Your last % is used.'",
+     "kalem": "P02 7/24 sinyal, oyuncuyu bekler",
+     "deger": "'Signals run 24/7. Each waits for your %.' / 'Sinyal 7/24. Her sinyal senin %'ni bekler.'",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 194,
-     "oyuncu_gordugu_yer": "kare 1 kartı (satır 460) ve ⓘ madde 5 (satır 647)",
-     "not": "TR: 'Sinyal 7/24. Sen yokken son seçtiğin % geçer.' Kripto piyasasının 7/24 açık olması gerçek dünya bilgisi ama kural oyunun."
+     "satir": 217,
+     "oyuncu_gordugu_yer": "kare 1 kartı ve ⓘ HOW IT WORKS",
+     "not": "Kripto piyasasının 7/24 açık olması gerçek dünya bilgisi; bekleme kuralı oyunun (KARAR 12)."
+    },
+    {
+     "no": 565,
+     "kalem": "P02 sinyal işlem açmaz (pending)",
+     "deger": "pending = { side, close, level, atr, t, deadline: PENCERE.deadline(…), seen: 0 } — işlem açılmaz",
+     "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
+     "satir": 322,
+     "oyuncu_gordugu_yer": "kare 3 'sinyal bekliyor' kartı",
+     "not": "Kaçırma türü PENCERE.kind: görüldüyse 'kaçırıldı · hata', görülmediyse 'kaçırıldı · geçerli' (:236-237)."
+    },
+    {
+     "no": 581,
+     "kalem": "Train P02 ders sabitileri (sinyal-seferi)",
+     "deger": "MIN_N = 5 · RELIABLE_N = 100 · MULTS = 1.5,2,2.5",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 31,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "Position-size lesson: signals run 24/7; if you don't choose within 15 s, your last % is used to open the trade.",
-     "tr": "Pozisyon boyutu dersi: sinyaller 7/24; 15 sn içinde seçmezsen işlem son seçtiğin % ile açılır."
+     "en": "Position-size lesson: a signal never opens a trade on its own; it waits for your % until the next 15m close, else it is missed.",
+     "tr": "Pozisyon boyutu dersi: sinyal kendiliğinden işlem açmaz; bir sonraki 15m kapanışına dek %'ni bekler, yoksa kaçırılır."
     },
     "kaynak": {
      "en": "Game rule",
      "tr": "Oyun kuralı"
     },
-    "oyunda": {
-     "en": "In game: last % after 15 s",
-     "tr": "Oyunda: 15 sn sonra son %"
-    },
-    "gercekte": {
-     "en": "Game rule: waits for you, else missed",
-     "tr": "Oyun kuralı: seni bekler, yoksa kaçırıldı"
-    }
+    "oyunda": null,
+    "gercekte": null
    }
   },
   {
@@ -9991,6 +10405,69 @@
      "satir": 273,
      "oyuncu_gordugu_yer": "Kare 1/4 ⓘ sheet ilk paragraf",
      "not": null
+    },
+    {
+     "no": 566,
+     "kalem": "Train P01 ders sabiti (tp-sl-tur)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p01.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 574,
+     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 582,
+     "kalem": "Train P03 ders sabiti (cagri)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p03.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 593,
+     "kalem": "Train P05 ders sabiti (tp-sl-tur)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p05.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 599,
+     "kalem": "Train P06 ders sabiti (zamana-yayma)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p06.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 604,
+     "kalem": "Train P07 ders sabiti (likidite)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p07.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 610,
+     "kalem": "Train P08 ders sabiti (tasfiye)",
+     "deger": "FEE = 0.001",
+     "dosya": "Server/src/content/sk/train/dersler/p08.json",
+     "satir": 11,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -10461,6 +10938,264 @@
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard BTC Fall server check",
      "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard BTC Fall sunucu denetimi"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOFAFAQZ",
+   "anahtar": "seri-tas-odulleri",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "Daily Streak taşları: 7, 30, 100. günde kozmetik + rozet; gold yok",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · karar kaydı yok. KARAR 4 (DERSLER.md:40) ve KARAR 35 (DERSLER.md:182) gold/rozet miktarlarını tek tabloya (Server src/content/sk/odul/tablo.json) bağlar; bugünkü sayı DEMO, tabloya taşınması ayrı dilim (KARAR 35 d). Değer kodda ölçüldü, değiştirilmedi (ODUL-TABLOSU-NOTU.md §3.1 S2).",
+   "kullanim": [
+    {
+     "no": 555,
+     "kalem": "Seri taşları (gün · kozmetik · rozet)",
+     "deger": "7 → caps-pilot-light + badge-streak-7 · 30 → anim-steady-flame + badge-streak-30 · 100 → frame-eternal-flame + badge-streak-100",
+     "dosya": "Server/src/features/sk-ilerleme/growth.rules.ts",
+     "satir": 33,
+     "oyuncu_gordugu_yer": "Daily Streak taşı töreni ve envanter",
+     "not": "Ödeme seri.service.ts:164-200 (SK_STREAK_REWARD, SK_COSMETIC)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Daily Streak milestones on days 7, 30 and 100 give a cosmetic and a badge, no gold; the amounts await the reward table.",
+     "tr": "Daily Streak taşları 7, 30 ve 100. günde kozmetik ve rozet verir, gold yok; miktarlar ödül tablosunu bekliyor."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOCM0ZNH",
+   "anahtar": "sk-gorev-gold-miktarlari",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "SK görevlerinin gold'u: close-10 60 · three-green-days 120 · first-forge 40 · first-pack 30 · craft-taste 50 · streak-3 45",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · karar kaydı yok. KARAR 4 (DERSLER.md:40) ve KARAR 35 (DERSLER.md:182) gold/rozet miktarlarını tek tabloya (Server src/content/sk/odul/tablo.json) bağlar; bugünkü sayı DEMO, tabloya taşınması ayrı dilim (KARAR 35 d). Değer kodda ölçüldü, değiştirilmedi (ODUL-TABLOSU-NOTU.md §3.1 S3).",
+   "kullanim": [
+    {
+     "no": 556,
+     "kalem": "SK görev gold'u (6 görev)",
+     "deger": "close-10 60 · three-green-days 120 · first-forge 40 · first-pack 30 · craft-taste 50 · streak-3 45",
+     "dosya": "Server/src/features/sk-ilerleme/growth.rules.ts",
+     "satir": 57,
+     "oyuncu_gordugu_yer": "görev kartı ödül satırı",
+     "not": "Katalog quest/quest.katalogu.ts → seed/sk-gorevler.seed.ts; ödeme gorev.service.ts (SK_QUEST_REWARD)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Quest gold today: 60, 120, 40, 30, 50 and 45 for the six quests; game setting, no decision record yet.",
+     "tr": "Görev gold'u bugün altı görev için 60, 120, 40, 30, 50 ve 45; oyun ayarı, henüz karar kaydı yok."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOKTDM8S",
+   "anahtar": "ilk-strike-gold",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "İlk sonuçlanan strike: kazanırsa 50, kaybederse 25 gold (yalnız hesabın ilk strike'ı)",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · karar kaydı yok. KARAR 4 (DERSLER.md:40) ve KARAR 35 (DERSLER.md:182) gold/rozet miktarlarını tek tabloya (Server src/content/sk/odul/tablo.json) bağlar; bugünkü sayı DEMO, tabloya taşınması ayrı dilim (KARAR 35 d). Değer kodda ölçüldü, değiştirilmedi (ODUL-TABLOSU-NOTU.md §3.1 S4).",
+   "kullanim": [
+    {
+     "no": 557,
+     "kalem": "İlk strike gold'u",
+     "deger": "rewardGold { win: 50, loss: 25 }",
+     "dosya": "Server/src/features/sk-cekirdek/sk.config.ts",
+     "satir": 34,
+     "oyuncu_gordugu_yer": "First Strike sonucu",
+     "not": "strike.rules.ts:50 STRIKE_GOLD, :113 yalnız ilk sonuçlanan strike öder."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Your first settled strike pays 50 gold on a win and 25 on a loss; later strikes pay none. Game setting.",
+     "tr": "İlk sonuçlanan strike kazanınca 50, kaybedince 25 gold verir; sonrakiler vermez. Oyun ayarı."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOBG5JZM",
+   "anahtar": "davet-gold",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "Davet: davet eden 100, davetli 100 gold (davetli gerçek ilk oyununu oynayınca)",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · karar kaydı yok. KARAR 4 (DERSLER.md:40) ve KARAR 35 (DERSLER.md:182) gold/rozet miktarlarını tek tabloya (Server src/content/sk/odul/tablo.json) bağlar; bugünkü sayı DEMO, tabloya taşınması ayrı dilim (KARAR 35 d). Değer kodda ölçüldü, değiştirilmedi (ODUL-TABLOSU-NOTU.md §3.1 S6).",
+   "kullanim": [
+    {
+     "no": 558,
+     "kalem": "Davet gold'u",
+     "deger": "invite { inviterGold: 100, inviteeGold: 100 }",
+     "dosya": "Server/src/features/sk-cekirdek/sk.config.ts",
+     "satir": 67,
+     "oyuncu_gordugu_yer": "davet ekranı ve ödül satırı",
+     "not": "davet.rules.ts:34-35; zaman M3 D10 kararı, sayı prototip."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "An invite pays 100 gold to each side once the friend plays a real first game. Game setting.",
+     "tr": "Davet, arkadaş gerçek ilk oyununu oynayınca iki tarafa 100'er gold verir. Oyun ayarı."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOW4J5Z9",
+   "anahtar": "lfk-gold-not-ve-dusme",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "LFK koşu notu gold'u S 20 · A 10 · B 5 · C 2, eşik eki %5–15; düşme başına 3–15 gold (komboyla artar)",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · karar kaydı yok. KARAR 4 (DERSLER.md:40) ve KARAR 35 (DERSLER.md:182) gold/rozet miktarlarını tek tabloya (Server src/content/sk/odul/tablo.json) bağlar; bugünkü sayı DEMO, tabloya taşınması ayrı dilim (KARAR 35 d). Değer kodda ölçüldü, değiştirilmedi (ODUL-TABLOSU-NOTU.md §3.1 S10–S11).",
+   "kullanim": [
+    {
+     "no": 559,
+     "kalem": "LFK not gold'u",
+     "deger": "GRADE_GOLD { S: 20, A: 10, B: 5, C: 2 }",
+     "dosya": "Server/src/features/sk-arena/lfa.rules.ts",
+     "satir": 228,
+     "oyuncu_gordugu_yer": "LFK koşu sonu karnesi",
+     "not": "Çağıran sk-lfk/laser-replay.rules.ts ve focus.rules.ts (SK_LFK_REWARD, SK_FOCUS_PAYOUT)."
+    },
+    {
+     "no": 560,
+     "kalem": "LFK eşya eki: koşu gold'u",
+     "deger": "gold { min: 5, max: 15 } (%)",
+     "dosya": "Server/src/features/sk-arena/lfa.rules.ts",
+     "satir": 132,
+     "oyuncu_gordugu_yer": "LFK eşya kartı",
+     "not": null
+    },
+    {
+     "no": 561,
+     "kalem": "LFK düşme gold'u",
+     "deger": "Math.round(3 + 9 × min(1, combo / comboCap) + u × 3) → 3–15",
+     "dosya": "Server/src/features/sk-arena/lfa.rules.ts",
+     "satir": 209,
+     "oyuncu_gordugu_yer": "LFK koşusunda düşen gold",
+     "not": null
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "LFK run grades pay S 20, A 10, B 5, C 2 gold; drops pay 3 to 15 gold, more with combo. Game setting.",
+     "tr": "LFK koşu notu S 20, A 10, B 5, C 2 gold; düşmeler 3 ile 15 gold, komboyla artar. Oyun ayarı."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EONR4SWY",
+   "anahtar": "merge-fall-gold",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "DOGRULANAMADI",
+   "olgu": "Merge Fall gold'u: min(25, ⌊skor ÷ 400⌋)",
+   "gercek_deger": null,
+   "kaynak": {
+    "ad": null,
+    "url": null,
+    "erisim_tarihi": null,
+    "canli_olcum": null,
+    "karar_satiri": null
+   },
+   "kanit": "oyun ayarı · karar kaydı yok. KARAR 4 (DERSLER.md:40) ve KARAR 35 (DERSLER.md:182) gold/rozet miktarlarını tek tabloya (Server src/content/sk/odul/tablo.json) bağlar; bugünkü sayı DEMO, tabloya taşınması ayrı dilim (KARAR 35 d). Değer kodda ölçüldü, değiştirilmedi (ODUL-TABLOSU-NOTU.md §3.1 S12).",
+   "kullanim": [
+    {
+     "no": 562,
+     "kalem": "Merge Fall gold'u",
+     "deger": "goldPerPoints 400 · goldCap 25 → min(25, ⌊skor ÷ 400⌋)",
+     "dosya": "Server/src/features/sk-arena/merge-fall.rules.ts",
+     "satir": 28,
+     "oyuncu_gordugu_yer": "Merge Fall oyun sonu",
+     "not": "mfGold :198-200; çağıran sk-merge-fall/merge-fall.service.ts (SK_MERGE_FALL_REWARD)."
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Merge Fall pays one gold per 400 points, up to 25 a game. Game setting, no decision record.",
+     "tr": "Merge Fall her 400 puana bir gold verir, oyun başına en çok 25. Oyun ayarı, karar kaydı yok."
+    },
+    "kaynak": {
+     "en": "Game setting · no decision record",
+     "tr": "Oyun ayarı · karar kaydı yok"
     },
     "oyunda": null,
     "gercekte": null
