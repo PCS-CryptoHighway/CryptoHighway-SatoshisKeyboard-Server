@@ -76,7 +76,7 @@ async function bayrak(key: string, enabled: boolean) {
 let idem = 0;
 type Durum = 'BEKLIYOR' | 'ACIK' | 'KAPANDI' | 'KACIRILDI_GECERLI' | 'KACIRILDI_HATA' | 'VOID';
 /** Tur makinesinin bıraktığı satır (sefer yanında). */
-async function tur(uid: string, o: { dersId?: string; durum?: Durum; oyuncuKarari?: boolean; kararAni?: Date | null; kapandi?: Date; seferDurum?: 'ACIK' | 'BITTI' | 'IFLAS' | 'VOID'; sinyalId?: string; seferId?: string } = {}) {
+async function tur(uid: string, o: { dersId?: string; kalip?: string; durum?: Durum; oyuncuKarari?: boolean; kararAni?: Date | null; kapandi?: Date; seferDurum?: 'ACIK' | 'BITTI' | 'IFLAS' | 'VOID'; sinyalId?: string; seferId?: string } = {}) {
   const seferId =
     o.seferId ??
     (await prisma.skTrainSefer.create({
@@ -85,7 +85,7 @@ async function tur(uid: string, o: { dersId?: string; durum?: Durum; oyuncuKarar
   idem += 1;
   const t = await prisma.skTrainTur.create({
     data: {
-      seferId, userId: uid, sira: idem, kalip: 'tp-sl-tur', sembol: 'BTCUSDT', aralik: '15m', kararJson: {},
+      seferId, userId: uid, sira: idem, kalip: o.kalip ?? 'tp-sl-tur', sembol: 'BTCUSDT', aralik: '15m', kararJson: {},
       oyuncuKarari: o.oyuncuKarari ?? true, kararAni: o.kararAni === undefined ? new Date() : o.kararAni,
       durum: o.durum ?? 'KAPANDI', kapandi: o.kapandi ?? new Date(), idemKey: `ts5-${idem}`, sinyalId: o.sinyalId ?? null,
     },
@@ -212,6 +212,25 @@ describe('S · seri (tek Daily Streak, karar günü)', () => {
     const t = await tur(u, { kararAni: new Date(gun(-1).getTime() + 3_600_000) });
     await expect(turKapanisi(t.turId)).resolves.toMatchObject({ seriGunu: anahtar(gun(-1)), dailyStreak: 5 });
     expect(await ilerleme(u)).toMatchObject({ currentStreak: 5, lastActiveDate: gun(-1), lastBrokenAt: null, lastBrokenFrom: null });
+  });
+
+  it('P02 (sinyal-seferi, ders sabiti PER_DAY = 5): günün İLK biten turu seriyi yazar — pilotun "5. işlemde seri"si taşınmaz (KARAR 32)', async () => {
+    const u = await kullanici('p02');
+    const s = await sefer(u, 'P02', 'ACIK');
+    for (let i = 1; i <= 5; i++) {
+      const sinyal = await prisma.skTrainSinyal.create({
+        data: { dersId: 'P02', sembol: 'BTCUSDT', aralik: '15m', mumMs: BigInt(50_000 + i), yon: 'LONG', pencereBitis: new Date(), kuralJson: {} },
+      });
+      const t = await tur(u, { seferId: s.id, kalip: 'sinyal-seferi', sinyalId: sinyal.id });
+      // 1. turda seri yazılır; 2.–5. aynı gün seriyi değiştirmez (günde bir). 5. işlemi beklemek yok.
+      await expect(turKapanisi(t.turId)).resolves.toMatchObject({ sayildi: true, seriGunu: anahtar(gun()), dailyStreak: 1 });
+      expect(await ilerleme(u)).toMatchObject({ currentStreak: 1, lastActiveDate: gun() });
+    }
+    // Köprü ders sabitini (PER_DAY …) okumaz: seri kalıptan ve dersten bağımsızdır.
+    for (const f of ['ilerleme.service.ts', 'odul.ts']) {
+      const kod = fs.readFileSync(path.resolve(__dirname, '../../src/features/sk-train', f), 'utf8');
+      expect(kod).not.toMatch(/PER_DAY|sayiSabiti|sabitler\[/);
+    }
   });
 
   it('biten tur dersin son oynamasını yazar (tamamlanma sayacına dokunmaz)', async () => {

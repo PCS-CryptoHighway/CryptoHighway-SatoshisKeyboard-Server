@@ -11,6 +11,11 @@
  *      rozet ikinci olayda basılmaz; `0` = kararlaşmış sıfır → mutasyon yok;
  *      sezon sayısı → `SEZON_DEPOSU_YOK` (depo yok, sessiz düşürme yok);
  *      bağlanmamış hesap → hiçbir şey; yol rozeti `GET /yollar`da kazanıldı.
+ *  K — TABLO ↔ İÇERİK (KARAR 35 a · EK-1 §2): T4/T5 parametrik olaylardır —
+ *      her yol bir `train.yol.<id>.kapandi`, koşulu ölçülmüş her ders bir
+ *      `train.ders.<id>.kosul` null satırı ister; içerikte olmayan yola/derse
+ *      satır yetimdir. Bugünkü taban (yol 0 · ders 0) → fark 0, satır 4 doğru.
+ *      VAKUM: TS-3 manifesti (3 yol, P01–P08) bugünkü tabloyla 5 eksik verir.
  *  P — SATIN ALINAMAZ: `sk-train/**` ödeme/IAP/abonelik/mağaza/H2O modülü
  *      içe aktarmaz; tek mutasyon türü `SK_TRAIN_REWARD`, tek kaynak
  *      `GAMEPLAY`; router'da yazan yöntem (POST/PUT/PATCH/DELETE) yok —
@@ -23,7 +28,7 @@ import path from 'path';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { seedCategories, seedGames, seedItems, seedMasterItems } from '../../src/seed/start';
-import { trainIcerigiOku, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
+import { trainIcerigi, trainIcerigiOku, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { seferSonu, trainYollar, turKapanisi } from '../../src/features/sk-train/ilerleme.service';
 import {
   KOSUL_ANAHTARI,
@@ -34,7 +39,7 @@ import {
   YOL_ANAHTARI,
   odulYaz,
 } from '../../src/features/sk-train/odul';
-import { TRAIN_ODUL_OLAYLARI, odulTablosu, odulTablosuOku, type OdulTablosu } from '../../src/features/sk-train/odul.okuyucu';
+import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, odulTablosuOku, type OdulTablosu } from '../../src/features/sk-train/odul.okuyucu';
 import trainRouter from '../../src/features/sk-train/train.route';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -233,6 +238,41 @@ describe('S · satır varken (test tablosu)', () => {
     const ust = await prisma.economyMutation.findMany({ where: { idempotencyKey: USTALIK_ANAHTARI(BAGLI) } });
     expect(ust).toHaveLength(1);
     expect(ust[0]).toMatchObject({ deltaGold: 4, kind: 'SK_TRAIN_REWARD' });
+  });
+});
+
+describe('K · tablo ↔ içerik (KARAR 35 a · EK-1 §2 T4/T5)', () => {
+  /** EK-1 T4: koşulu ölçülmüş dersler — P02 (30 işlemde en derin düşüş ≤ %20, `EP3G0FAK`) · P04 (`EP02R34Y`). */
+  const KOSULLU_DERSLER = ['P02', 'P04'];
+
+  function fark(t: OdulTablosu, ic: { yollar: string[]; dersler: string[] }): string[] {
+    const out: string[] = [];
+    for (const y of ic.yollar) if (!t.satirlar.has(TRAIN_ODUL_OLAYLARI.yolKapandi(y))) out.push(`T5 eksik: ${y}`);
+    for (const d of KOSULLU_DERSLER) if (ic.dersler.includes(d) && !t.satirlar.has(TRAIN_ODUL_OLAYLARI.dersKosulu(d))) out.push(`T4 eksik: ${d}`);
+    for (const o of t.satirlar.keys()) {
+      const y = /^train\.yol\.(.+)\.kapandi$/.exec(o)?.[1];
+      if (y !== undefined && !ic.yollar.includes(y)) out.push(`T5 yetim: ${y}`);
+      const d = /^train\.ders\.(.+)\.kosul$/.exec(o)?.[1];
+      if (d !== undefined && !ic.dersler.includes(d)) out.push(`T4 yetim: ${d}`);
+    }
+    return out;
+  }
+
+  it('depo: fark 0 — bugünkü taban yol 0 · ders 0, tablo dört sabit satır (T1·T2·T3·T6)', () => {
+    const ic = trainIcerigi();
+    const icerik = { yollar: ic.manifest.yollar.map((y) => y.id), dersler: [...ic.dersler.keys()] };
+    expect(fark(odulTablosu(), icerik)).toEqual([]);
+  });
+
+  it('VAKUM: TS-3 manifesti (3 yol · P01–P08) bugünkü tabloyla 5 eksik; 5 null satır (EOH8K4VS) eklenince 0; yetim satır yakalanır', () => {
+    const ts3 = { yollar: ['risk-yolu', 'giris-yolu', 'spot-yolu'], dersler: ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08'] };
+    expect(fark(odulTablosu(), ts3)).toEqual(['T5 eksik: risk-yolu', 'T5 eksik: giris-yolu', 'T5 eksik: spot-yolu', 'T4 eksik: P02', 'T4 eksik: P04']);
+    const bos = (olay: string) => ({ olay, gold: null, rozetId: null, sezon: null, kaynakIzi: 'EOH8K4VS' });
+    const tam = tablo(...ts3.yollar.map((y) => bos(TRAIN_ODUL_OLAYLARI.yolKapandi(y))), ...KOSULLU_DERSLER.map((d) => bos(TRAIN_ODUL_OLAYLARI.dersKosulu(d))));
+    expect(fark(tam, ts3)).toEqual([]);
+    // Null satır davranışı satırsızla aynı: hiçbir şey yazılmaz (KARAR 35 b).
+    for (const o of tam.satirlar.keys()) expect(odulSatiri(tam, o)).toBeUndefined();
+    expect(fark(tam, { yollar: ['risk-yolu'], dersler: ['P02'] })).toEqual(['T5 yetim: giris-yolu', 'T5 yetim: spot-yolu', 'T4 yetim: P04']);
   });
 });
 
