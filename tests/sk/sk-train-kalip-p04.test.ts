@@ -64,7 +64,10 @@ interface Vektor {
   mumBicimi: string[];
   mumlar1m: HamMum[];
   mumlar5m: HamMum[];
-  cizimler: Array<{ id: string; kilitMs: number; kilitFiyat: number; simdiMs: number; cizim: Cizim; atr: { wilder: number; sma: number }; beklenen: PilotKosu; pilotSma: PilotKosu }>;
+  cizimler: Array<{
+    id: string; kilitMs: number; kilitFiyat: number; simdiMs: number; cizim: Cizim; atr: { wilder: number; sma: number };
+    beklenen: PilotKosu; pilotSma: PilotKosu; sinir?: { olayFiyati?: number; ilkGirisMs?: number; ilkNoktaFiyati?: number };
+  }>;
   yargilar: { kilitMs: number; kilitFiyat: number; atrWilder: number; durumlar: Array<{ id: string; cizim: Cizim; sekil: { y0: number; y1: number }; yargi: PilotYargi }> };
   tur: {
     adimlar: Array<{ kilitMs: number; kilitFiyat: number; cizim: Cizim; atrWilder: number }>;
@@ -166,9 +169,32 @@ describe('V · vektör dosyası', () => {
     expect(V.cizimler.length).toBeGreaterThanOrEqual(5);
     for (const st of ['held', 'broken', 'flat', 'expired']) expect(son).toContain(st);
     expect(new Set(V.cizimler.map((c) => c.beklenen.kilit!.side as string))).toEqual(new Set(['S', 'R']));
-    for (const id of ['sinir-ayni-dakika-degip-tuttu', 'sinir-altinci-mumda-kirildi', 'sinir-besinci-mumdan-sonra-tuttu', 'sinir-5m-son-dakikasinda-degme', 'dokunus-sekli', 'yarim-dakika-kilit', 'atr-farki']) {
+    for (const id of ['sinir-ayni-dakika-degip-tuttu', 'sinir-altinci-mumda-kirildi', 'sinir-besinci-mumdan-sonra-tuttu', 'sinir-5m-son-dakikasinda-degme', 'dokunus-sekli', 'yarim-dakika-kilit', 'sinir-tam-bir-atr-tuttu', 'sinir-on-iki-saatten-sonra-degdi', 'sinir-yirmi-dort-saatten-sonra-ulasti', 'sinir-sure-dolarken-ilk-nokta-degdi', 'atr-farki']) {
       expect(V.cizimler.map((c) => c.id)).toContain(id);
     }
+  });
+
+  it('sınır vektörleri gerçekten sınırda (kayan noktada)', () => {
+    const bir = V.cizimler.find((c) => c.id === 'sinir-tam-bir-atr-tuttu')!;
+    const z = bir.beklenen.son! as unknown as Bolge;
+    // TUTTU olayındaki fiyat − üst kenar === 1 × ATR (pilot `mv>=AWAY*z.atr`, eşitlik)
+    expect(bir.sinir!.olayFiyati! - z.y1).toBe(S.AWAY * z.atr);
+    expect(z.st).toBe('held');
+    const on2 = V.cizimler.find((c) => c.id === 'sinir-on-iki-saatten-sonra-degdi')!.beklenen.son! as unknown as Bolge;
+    expect(on2.touchT! - on2.lockT).toBeGreaterThan(S.EXPIRE / 2);
+    expect(on2.touchT! - on2.lockT).toBeLessThanOrEqual(S.EXPIRE);
+    const y24 = V.cizimler.find((c) => c.id === 'sinir-yirmi-dort-saatten-sonra-ulasti')!;
+    expect(y24.beklenen.son!.st).toBe('expired');
+    expect(y24.sinir!.ilkGirisMs! - y24.kilitMs).toBeGreaterThan(S.EXPIRE);
+    expect(y24.simdiMs).toBeGreaterThan(y24.sinir!.ilkGirisMs!);
+    // süre dolduktan sonraki İLK yol noktası bölgeye değiyor: pilot süreyi önce denetler → SINANMADI
+    const ilk = V.cizimler.find((c) => c.id === 'sinir-sure-dolarken-ilk-nokta-degdi')!;
+    const zi = ilk.beklenen.son! as unknown as Bolge;
+    expect(zi.st).toBe('expired');
+    expect(ilk.sinir!.ilkGirisMs! - zi.lockT).toBeGreaterThan(S.EXPIRE);
+    expect(ilk.sinir!.ilkGirisMs! - zi.lockT - S.EXPIRE).toBeLessThanOrEqual(BOLGE_YOL_KURALI.ofsetMs[1]);
+    const p = ilk.sinir!.ilkNoktaFiyati!;
+    expect(zi.side === 'S' ? p - zi.y1 : zi.y0 - p).toBeLessThanOrEqual(0);
   });
 });
 
