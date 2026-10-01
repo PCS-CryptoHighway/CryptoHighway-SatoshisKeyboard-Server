@@ -375,18 +375,6 @@
  ],
  "koru": {
   "en": {
-   "arcade.round.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter for SpaceX (SPCX)"
-    ]
-   },
-   "arcade.stocks.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter’s SPCX"
-    ]
-   },
    "arcade.thin.urun": {
     "neden": "dataSource",
     "izin": [
