@@ -161,7 +161,7 @@ describe('/sk/packs', () => {
     expect(r.status).toBe(201);
     const o = r.body.opening;
     expect(o).toMatchObject({ id: 'acilis-k3-0001', packId: 'scroll', currency: 'gold', price: 120, chainFee: 1, buybackAmount: 102, soldBackAt: null });
-    expect(r.body.balances).toEqual({ usdCents: expect.any(Number), gold: 1_000 - 121, h2oCenti: 0 });
+    expect(r.body.balances).toEqual({ usdCents: expect.any(Number), gold: 1_000 - 121, h2oCenti: 0, keyUnits: 0 }); // S2-e': KEYS aynı kaynaktan
     expect(await miktar(BAGLI, 'GOLD')).toBe(879);
 
     const satir = pickOdds(PACK_BY_ID.scroll, o.roll.bps);

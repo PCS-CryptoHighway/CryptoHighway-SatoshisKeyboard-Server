@@ -56,9 +56,33 @@
  * "Not now" ve misafir kit ALMAZ (bağlama şartı durur).
  *
  * ═══ DTO (§4.5) ══════════════════════════════════════════════════════════
- * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti}` (100 P1X =
- * 1 $ ⇒ P1X = cent) · `keyboard {equipped}` · `starterKit {grantedAt}` ·
- * `activity` (son 30 `SK_*` geçit kaydı). KEYS alanı M3'te.
+ * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti, keyUnits}`
+ * (100 P1X = 1 $ ⇒ P1X = cent; KEYS `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
+ * `keyboard {equipped}` · `starterKit {grantedAt}` · `activity` (son 30
+ * `SK_*` geçit kaydı) · `connectPrompt {canAsk, asksLeft}`.
+ *
+ * ═══ ÜÇ YOL, TEK PAKET (S2-e', 2026-10-01) ═════════════════════════════
+ * h.34 "hesap bağlanınca" bağlanmanın YOLUNU seçmez; prototipte paket her
+ * bağlanana iner (`ConnectStage.tsx:89-92`). Paket + kit üç yoldan iner,
+ * hepsi AYNI iki idempotent anahtarla ⇒ hangi yoldan, kaç kez bağlanırsa
+ * bağlansın hesap başına BİR paket, BİR kit:
+ *   (1) uyanış sheet'i `POST /sk/wallet/link` (`cuzdanBagla`);
+ *   (2) CH'nin `POST /users/me/link`i — misafir → kalıcı (`chBaglamaKancasi`);
+ *   (3) yeni kalıcı hesap `POST /users`, yalnız Apple/Google kanıtlı token
+ *       (`yeniHesapKancasi`). E-posta/şifre kaydı burada almaz: o hesap
+ *       Apple/Google'ı sheet'ten bağlayınca (1) alır — kanıtsız kayıt para
+ *       basmasın (bağlama şartı durur).
+ * (2) ve (3) CH uçlarıdır: kanca `/sk/wallet` ile AYNI kapının (şemsiye +
+ * `SK_WALLET_ENABLED`, kullanıcı-bazlı) arkasındadır; kapalıyken hiçbir şey
+ * yazmaz — 1.3 sözleşmesi bayrak açılana dek birebir aynı. Kanca hatası
+ * yükselir: istemcinin tekrar denemesi (`alreadyLinked` / idempotent 200)
+ * kancayı yeniden koşar ve eksik kalanı tamamlar.
+ *
+ * ═══ YENİDEN SORMA (plan §0.3 Hesap, Reader KARAR 2026-09-24) ════════════
+ * *"zorlama yok, trial biterken bir kez daha sorulur (sunucu erteleme
+ * sayısını tutar, kararı istemci verir)"* ⇒ soru hakkı İKİ: strike sonu +
+ * trial bitişi. Sunucu sayar ve hakkı söyler (`connectPrompt`); ne zaman
+ * soracağına istemci karar verir. Bağlı hesapta hak 0.
  *
  * ⚠ SAHTE ADRES YOK: prototipin `demoAddress`/`makeHandle` üretimi taşınmadı
  *   (`sk_saf_kural_guard` K4). Oyuncunun görünen adı CH kullanıcı adıdır.
@@ -72,6 +96,7 @@ import { applyMutation, applyMutationTx } from '../memoryCore/economy.service';
 import { createMemoryCore } from '../memoryCore/memoryCore.service';
 import { BASLANGIC_PAKETI_DOLAR, dolardanP1x, h2odanCenti } from '../sk-cekirdek/para.rules';
 import { DEMO } from '../sk-cekirdek/sk.config';
+import { skAcikMi, skModulAcikMi } from '../sk/sk.service';
 import { klavyeDTO, klavyeYarat, kusanilmisKlavye, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import { skCuzdanDurt } from './cuzdan.socket';
 import { trialBaslat } from '../sk-ilerleme/deneme.service';
@@ -80,6 +105,17 @@ import { linkGuestAccount } from '../user/guest.service';
 
 export const PAKET_ANAHTARI = (uid: string) => `sk-starter-pack:${uid}`;
 export const KIT_ANAHTARI = (uid: string) => `sk-starter-kit:${uid}`;
+
+/**
+ * `/sk/wallet`in modül bayrağı — `sk.kimlikli.route.ts` `SK_CUZDAN_BAYRAGI`
+ * ile AYNI dize (eşitliği `sk-cuzdan-paket` testi sınar). Route dosyası
+ * buradan ithal edilmez: CH'nin `user.controller`ı bu servisi ithal ediyor,
+ * route ithali bütün `/sk` router'ını o grafa çekerdi.
+ */
+export const CUZDAN_MODUL_BAYRAGI = 'SK_WALLET_ENABLED';
+
+/** Plan §0.3 Hesap KARAR: strike sonu + trial bitişi = iki soru (dosya başlığı). */
+export const BAGLAMA_SORU_HAKKI = 2;
 
 /** G4 kiti — sayılar `sk.config`ten (M0 KARARI), burada yalnız okunur. */
 export const BASLANGIC_KITI = {
@@ -117,11 +153,13 @@ export interface CuzdanDurumu {
   account: { guest: boolean; linked: boolean };
   /** h.34 başlangıç paketi: sanal $ ve verildiği an (henüz verilmediyse null). */
   starterPack: { usd: number; grantedAt: string | null };
+  /** Kalan soru hakkı (plan §0.3 Hesap); ne zaman sorulacağı istemcinin kararı. */
+  connectPrompt: { canAsk: boolean; asksLeft: number };
 }
 
 /** §4.5 genişlemesi — bakiye, kuşanılmış klavye, kit, SK etkinliği. */
 export interface CuzdanGovdesi extends CuzdanDurumu {
-  balances: { usdCents: number; gold: number; h2oCenti: number };
+  balances: { usdCents: number; gold: number; h2oCenti: number; keyUnits: number };
   keyboard: { equipped: SkKeyboardDTO | null };
   starterKit: { grantedAt: string | null };
   activity: Array<{
@@ -142,6 +180,12 @@ type CuzdanSatiri = {
 
 type HesapSatiri = { isGuest: boolean; linkedAt: Date | null; isVerified: boolean };
 
+/** Soru hakkı — bağlıysa 0, değilse iki haktan ertelemeler düşülür. */
+export function soruHakki(connected: boolean, deferCount: number): CuzdanDurumu['connectPrompt'] {
+  const asksLeft = connected ? 0 : Math.max(0, BAGLAMA_SORU_HAKKI - deferCount);
+  return { canAsk: asksLeft > 0, asksLeft };
+}
+
 function durum(satir: CuzdanSatiri, hesap: HesapSatiri, paketAni: Date | null): CuzdanDurumu {
   return {
     connected: satir?.connectedAt != null,
@@ -151,6 +195,7 @@ function durum(satir: CuzdanSatiri, hesap: HesapSatiri, paketAni: Date | null): 
     lastDeferredAt: satir?.lastDeferredAt?.toISOString() ?? null,
     account: { guest: hesap.isGuest, linked: isRewardEligible(hesap) },
     starterPack: { usd: BASLANGIC_PAKETI_DOLAR, grantedAt: paketAni?.toISOString() ?? null },
+    connectPrompt: soruHakki(satir?.connectedAt != null, satir?.deferCount ?? 0),
   };
 }
 
@@ -164,7 +209,7 @@ async function paketAni(uid: string): Promise<Date | null> {
  * h.34 paketi — yalnız BAĞLI (ödül-yeterli) hesaba, bir kez. MemoryCore yoksa
  * açılır (kalıcı hesaplarda eksik olabilir; `createMemoryCore` varsa dokunmaz).
  */
-async function paketVer(uid: string): Promise<void> {
+async function paketVer(uid: string): Promise<boolean> {
   await createMemoryCore(uid);
   const { replayed } = await applyMutation({
     userId: uid,
@@ -176,6 +221,7 @@ async function paketVer(uid: string): Promise<void> {
     description: `SK starter pack $${BASLANGIC_PAKETI_DOLAR} (h.34)`,
   });
   if (!replayed) logger.info('sk.wallet.starter_pack_granted', { userId: uid, usd: BASLANGIC_PAKETI_DOLAR });
+  return !replayed;
 }
 
 /**
@@ -232,12 +278,20 @@ function kalemler(json: Prisma.JsonValue | null): Array<{ itemCode: string; quan
  * aynı biçimi buradan okur (100 P1X = 1 $ ⇒ P1X = cent; H2O centi).
  */
 export async function skBakiyeleri(uid: string): Promise<CuzdanGovdesi['balances']> {
-  const [core, gold, h2oCenti] = await Promise.all([
+  const [core, gold, h2oCenti, cuzdan] = await Promise.all([
     prisma.memoryCore.findUnique({ where: { userId: uid }, select: { p1xBalance: true } }),
     esyaMiktari(uid, 'GOLD'),
     esyaMiktari(uid, 'H2O'),
+    prisma.skWallet.findUnique({ where: { userId: uid }, select: { keyUnits: true } }),
   ]);
-  return { usdCents: core ? Math.round(Number(core.p1xBalance)) : 0, gold, h2oCenti };
+  return {
+    usdCents: core ? Math.round(Number(core.p1xBalance)) : 0,
+    gold,
+    h2oCenti,
+    // KEYS defteri (M3 S3-A): yalnız kesim basar, Legend harcar; 1 KEYS = 1e8
+    // keyUnits. `Number` — `/sk/legend` `haveKeyUnits` ile aynı biçim.
+    keyUnits: cuzdan ? Number(cuzdan.keyUnits) : 0,
+  };
 }
 
 /** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
@@ -306,6 +360,8 @@ export async function cuzdanBagla(
   token: BaglamaTokeni,
   provider: SkWalletProvider,
   now: Date = new Date(),
+  /** Ham doğum tarihi — yalnız doğum tarihsiz (WEB) misafirde okunur (S-web-1). */
+  birthDate?: unknown,
 ): Promise<CuzdanGovdesi & { created: boolean }> {
   if (!saglayiciKanitli(token, provider)) {
     throw new HttpError(
@@ -327,6 +383,9 @@ export async function cuzdanBagla(
       emailVerified: token.emailVerified,
       provider: FIREBASE_SAGLAYICI[provider],
       identities: (token.identities as Record<string, string[]> | null) ?? null,
+      // S-web-1: doğum tarihsiz misafir bu yoldan da yaş kapısından geçer
+      // (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403) — `/users/me/link` ile aynı.
+      birthDate,
     });
     hesap = await hesabiOku(token.uid);
   }
@@ -388,4 +447,43 @@ export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise
     select: CUZDAN_SECIMI,
   });
   return govde(uid, durum(satir, hesap, null)); // "Not now" paket/kit vermez (h.34: bağlama şartı durur)
+}
+
+/** Paket + kit — üç yolun ortak gövdesi; iki anahtar da idempotent (dosya başlığı). */
+async function paketVeKit(uid: string): Promise<void> {
+  if (await paketVer(uid)) skCuzdanDurt(uid, 'starterPack');
+  await kitVer(uid); // kit kendi dürtüsünü atar
+}
+
+/** CH yolunun kapısı: `/sk/wallet` ile aynı (şemsiye + modül, kullanıcı-bazlı). */
+async function cuzdanAcikMi(uid: string): Promise<boolean> {
+  return (await skAcikMi()) && (await skModulAcikMi(uid, CUZDAN_MODUL_BAYRAGI));
+}
+
+/**
+ * (2) CH `POST /users/me/link` kancası — `linkGuestAccount` başarıyla döndükten
+ * sonra (ilk geçiş YA DA `alreadyLinked` tekrarı). Yalnız misafirlikten
+ * bağlanmış (`linkedAt` dolu) ve ödül-yeterli hesaba: başka bir kalıcı hesap
+ * bu uçtan paket toplayamaz. Kapı kapalıysa hiçbir şey yazmaz.
+ */
+export async function chBaglamaKancasi(uid: string): Promise<boolean> {
+  if (!(await cuzdanAcikMi(uid))) return false;
+  const hesap = await prisma.user.findUnique({ where: { id: uid }, select: HESAP_SECIMI });
+  if (!hesap || hesap.isGuest || hesap.linkedAt == null || !isRewardEligible(hesap)) return false;
+  await paketVeKit(uid);
+  return true;
+}
+
+/**
+ * (3) Yeni kalıcı hesap `POST /users` kancası — kayıt doğduktan (ya da
+ * idempotent tekrar) sonra. Token Apple ya da Google'ı KANITLAMALI
+ * (`saglayiciKanitli`, sheet ile aynı ölçü); e-posta/şifre kaydı almaz.
+ */
+export async function yeniHesapKancasi(token: BaglamaTokeni): Promise<boolean> {
+  const kanitli = (Object.keys(FIREBASE_SAGLAYICI) as SkWalletProvider[]).some((p) => saglayiciKanitli(token, p));
+  if (!kanitli || !(await cuzdanAcikMi(token.uid))) return false;
+  const hesap = await prisma.user.findUnique({ where: { id: token.uid }, select: HESAP_SECIMI });
+  if (!hesap || hesap.isGuest || !isRewardEligible(hesap)) return false;
+  await paketVeKit(token.uid);
+  return true;
 }

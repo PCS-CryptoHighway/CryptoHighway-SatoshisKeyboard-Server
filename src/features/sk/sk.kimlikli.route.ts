@@ -122,6 +122,9 @@ router.use('/', kesimRouter);
  *       `starterKit {grantedAt}` (G4: gold 300 · H2O 40 · Standard klavye · Master · 3 Copy/1 Boost,
  *       hesap başına bir kez; M2 öncesi bağlanmış hesap ilk okumada alır) · `activity` (son 30 `SK_*`
  *       geçit kaydı). Adres yok; KEYS alanı M3'te.
+ *       S2-e' — `balances.keyUnits` (KEYS defteri `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
+ *       `connectPrompt {canAsk, asksLeft}` (plan §0.3: iki soru hakkı — strike sonu + trial
+ *       bitişi; erteleme düşer, bağlıyken 0; ne zaman sorulacağı istemcinin kararı).
  *     tags: [SK]
  *     responses:
  *       200: { description: Sunucu-otoriter sheet durumu + bakiye/klavye/kit/etkinlik; adres TAŞIMAZ }
@@ -140,6 +143,9 @@ router.get('/wallet', cuzdanDurumuHandler);
  *       Misafir hesap CH'nin kendi linkGuestAccount yoluyla kalıcı hesaba geçer.
  *       h.34 KARAR: ilk bağlanmada 10.000 sanal $ (1.000.000 P1X) başlangıç
  *       paketi bir kez verilir (starterPack.grantedAt); "Not now" vermez.
+ *       S2-e' — paket + kit hesap başına BİR kez, üç yoldan aynı anahtarla: bu uç ·
+ *       `POST /users/me/link` · Apple/Google ile `POST /users`. Doğum tarihsiz (WEB)
+ *       misafir `birthDate` verir (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403).
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -150,6 +156,7 @@ router.get('/wallet', cuzdanDurumuHandler);
  *             required: [provider]
  *             properties:
  *               provider: { type: string, enum: [APPLE, GOOGLE] }
+ *               birthDate: { type: string, description: 'YYYY-MM-DD; yalnız doğum tarihsiz (WEB) misafirde zorunlu' }
  *     responses:
  *       201: { description: İlk bağlama yazıldı }
  *       200: { description: Zaten bağlıydı — ilk kayıt değişmedi }

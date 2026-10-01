@@ -16,6 +16,9 @@ export const cuzdanBaglaSchema = z.object({
       required_error: 'provider is required',
       invalid_type_error: 'provider must be APPLE or GOOGLE',
     }),
+    // S-web-1: doğum tarihsiz (WEB) misafirin bağlamasında zorunlu; biçim ve
+    // 17+ kapısı `linkGuestAccount` → `assertAdult`te (tek kaynak).
+    birthDate: z.unknown().optional(),
   }),
 });
 
@@ -46,6 +49,8 @@ export async function cuzdanBaglaHandler(req: AuthRequest, res: Response, next: 
         identities: (t.firebase?.identities as Record<string, unknown> | undefined) ?? null,
       },
       req.body.provider as SkWalletProvider,
+      undefined,
+      req.body.birthDate,
     );
     res.status(sonuc.created ? 201 : 200).json(sonuc);
   } catch (error) {

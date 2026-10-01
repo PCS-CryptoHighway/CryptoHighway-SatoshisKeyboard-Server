@@ -174,6 +174,8 @@ router.post('/guest', guestBirthLimiter, validator(createGuestUserSchema), creat
  *       Sunucu kanıt ister: token'da email_verified ya da redis pre-verify
  *       işareti; yoksa EMAIL_PROOF_REQUIRED döner. Başarıda isVerified=true
  *       ve Firebase emailVerified sunucu tarafından işlenir (S7 güvenli sıra).
+ *       SK S2-e' — SK_BOOTSTRAP_ENABLED + SK_WALLET_ENABLED açıksa bağlanan hesap SK
+ *       başlangıç paketini (h.34 + G4 kiti) alır; hesap başına bir kez (`/sk/wallet/link` ile aynı anahtar).
  *     tags: [User]
  *     responses:
  *       200:
