@@ -12,11 +12,9 @@
   "IV": { "deger": "5m", "kaynakIzi": "EP02R34Y" },
   "IVMS": { "deger": 300000, "kaynakIzi": "EP02R34Y" },
   "NK": { "deger": 120, "kaynakIzi": "EP02R34Y" },
-  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
   "K": { "deger": 6, "kaynakIzi": "EP02R34Y" },
   "AWAY": { "deger": 1, "kaynakIzi": "EP02R34Y" },
   "MAXZ": { "deger": 3, "kaynakIzi": "EP02R34Y" },
-  "TUR_BOLGE": { "deger": 3, "kaynakIzi": "EP02R34Y" },
   "EXPIRE": { "deger": 86400000, "kaynakIzi": "EP02R34Y" },
   "MINGAP": { "deger": 0.25, "kaynakIzi": "EP02R34Y" },
   "MINH": { "deger": 0.1, "kaynakIzi": "EP02R34Y" },
@@ -25,10 +23,8 @@
   "THIN": { "deger": 0.35, "kaynakIzi": "EP02R34Y" },
   "FAR": { "deger": 4, "kaynakIzi": "EP02R34Y" },
   "WIDE": { "deger": 1.2, "kaynakIzi": "EP02R34Y" },
-  "DONUS_MIN": { "deger": 2, "kaynakIzi": "EP02R34Y" },
-  "DONUS_YAN": { "deger": 2, "kaynakIzi": "EP02R34Y" },
-  "DONUS_PAYI": { "deger": 0.1, "kaynakIzi": "EP02R34Y" },
-  "CATCH_MAX": { "deger": 93600000, "kaynakIzi": "FK5W04H5" }
+  "CATCH_MAX": { "deger": 93600000, "kaynakIzi": "FK5W04H5" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" }
  },
  "metin": {
   "en": {

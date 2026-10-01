@@ -101,9 +101,9 @@
      "kalem": "P04 ATR hesabı (oluşan mum dahil)",
      "deger": "CK.atr(kl) varsayılan n=14; kl son (kapanmamış) mumu da içeriyor",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 330,
+     "satir": 334,
      "oyuncu_gordugu_yer": "kare 2 'ATR(14) $…' (satır 456); ⓘ 'ATR (a 14-candle average of candle ranges)' (satır 633)",
-     "not": "P01/P02 kapanmış mumlarla hesaplıyor, P04 oluşan mumu katıyor. ⓘ metni 'candle ranges' diyor, kod true range (önceki kapanış dahil) kullanıyor."
+     "not": "P01/P02 kapanmış mumlarla hesaplıyor, P04 oluşan mumu katıyor. ⓘ metni 'candle ranges' diyor, kod true range (önceki kapanış dahil) kullanıyor. · satır 330 → 334 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 110,
@@ -169,11 +169,11 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 751,
+     "no": 752,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
-     "satir": 15,
+     "satir": 27,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     },
@@ -1055,9 +1055,9 @@
      "kalem": "P04 ÖRNEK bölgeler",
      "deger": "S1 0.40 ATR · 1.8 uzak · 2 dönüş · HELD; R2 0.12 · 1.1 · 0 · BROKEN; S3 0.18 · 2.4 · 1 · BROKEN",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 519,
+     "satir": 523,
      "oyuncu_gordugu_yer": "kare 3, 4, 5 (oyuncu verisi yokken, ÖRNEK kare adında)",
-     "not": null
+     "not": "satır 519 → 523 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 145,
@@ -2283,9 +2283,9 @@
      "kalem": "P04 tur ödülü",
      "deger": "tur kapanınca DAILY STREAK + Gold (sayısız); öneri HELD +10, tur +10, rozet 'Zone Reader' (5 tur)",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 591,
+     "satir": 607,
      "oyuncu_gordugu_yer": "kare 4 'Round close' kartı 'DAILY STREAK' rozeti ve 'Gold · counts for the daily task and the season.'",
-     "not": null
+     "not": "satır 591 → 607 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 563,
@@ -3382,86 +3382,86 @@
      "kalem": "P04 mum aralığı",
      "deger": "IV='5m', IVMS=300000; NK=120 mum (10 saat)",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "rozet 'BTCUSDT · 5M' (satır 77, 100, 150); ⓘ 'live BTCUSDT 5m chart' (satır 630)",
-     "not": "Diğer üç pilot 15m'ye geçti (KARAR 6/7a); P04 5m'de kaldı. Yan panel soru 3 (5m/15m) açık."
+     "not": "Diğer üç pilot 15m'ye geçti (KARAR 6/7a); P04 5m'de kaldı. Yan panel soru 3 (5m/15m) açık. · satır 238 → 242 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 86,
      "kalem": "P04 puan penceresi",
      "deger": "K=6 kapanmış 5m mum (değme mumu dahil, 30 dk)",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "'SCORING n/6', toast 'Scoring over the next 6 candles' (satır 504), kare 3 alt satırı (satır 552), ⓘ madde 5 (satır 634)",
-     "not": null
+     "not": "satır 238 → 242 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 87,
      "kalem": "P04 TUTTU eşiği",
      "deger": "AWAY=1 × ATR (yakın kenardan bölgenin tarafına, işlem fiyatıyla)",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "toast 'held: price moved 1 ATR away' (satır 505); kare 3 'x / 1.00 ATR'; ⓘ madde 5",
-     "not": "Kural kodu satır 274."
+     "not": "Kural kodu satır 274. · satır 238 → 242 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 88,
      "kalem": "P04 KIRILDI ve TEPKİSİZ kuralı",
      "deger": "önce bir 5m mum uzak kenarın öbür yanında kapanırsa KIRILDI; 6 mum biter ve ikisi de olmazsa TEPKİSİZ",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 283,
+     "satir": 287,
      "oyuncu_gordugu_yer": "toast 'broke: a candle closed past it' (satır 506); ⓘ madde 5",
-     "not": null
+     "not": "satır 283 → 287 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 89,
      "kalem": "P04 açık bölge sınırı",
      "deger": "MAXZ=3 açık bölge; tur = 3 bölge (round = ceil(n/3))",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "rozet 'MAX 3 ZONES' (satır 78), '3 zones are open' uyarısı, 'n OF 3 SLOTS FREE', ⓘ madde 1",
-     "not": "Tur ataması satır 394."
+     "not": "Tur ataması satır 394. · satır 238 → 242 (2026-10-02 yeniden ölçüldü) · Train bolge kalıbı (sk-train-p04 e7bf1615) bu kural değerini kod literali olarak tutar (BOLGE_KURAL_LITERALLERI)."
     },
     {
      "no": 90,
      "kalem": "P04 bölge ömrü",
      "deger": "EXPIRE=24 saat; değmezse SINANMADI, puan yok",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "ⓘ 'Not reached within 24 hours: NOT TESTED' (satır 635); toast 'never reached in 24 h' (satır 508); kare 1 'minutes or a day' (satır 87)",
-     "not": null
+     "not": "satır 238 → 242 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 91,
      "kalem": "P04 çizim sınırları",
      "deger": "MINH=0.1 ATR, MAXH=2 ATR yükseklik; dokunuş TAPH=0.25 ATR; fiyata en az MINGAP=0.25 ATR",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "uyarı 'Too close to price. Leave 0.25 ATR of room.' (satır 387); taslak kartı 'x ATR tall'",
-     "not": null
+     "not": "satır 238 → 242 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 92,
      "kalem": "P04 cümle eşikleri",
      "deger": "THIN=0.35 ATR, FAR=4 ATR, WIDE=1.2 ATR; önceki dönüş ≥2",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "kare 5 öğretmen cümlesi ('thinner than 0.35 ATR', 'more than 4 ATR away', 'over 1.2 ATR tall')",
-     "not": "Cümle kodu satır 603-605."
+     "not": "Cümle kodu satır 603-605. · satır 238 → 242 (2026-10-02 yeniden ölçüldü) · Train bolge kalıbı (sk-train-p04 e7bf1615) bu kural değerini kod literali olarak tutar (BOLGE_KURAL_LITERALLERI)."
     },
     {
      "no": 97,
      "kalem": "P04 önceki dönüş sayımı",
      "deger": "iki yanında 2'şer mum olan tepe/dip; bölgeye ±0.1 ATR payı",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 370,
+     "satir": 373,
      "oyuncu_gordugu_yer": "taslak kartı 'n earlier turns', karne 'TURNS' sütunu",
-     "not": null
+     "not": "satır 370 → 373 (2026-10-02 yeniden ölçüldü) · Train bolge kalıbı (sk-train-p04 e7bf1615) bu kural değerini kod literali olarak tutar (BOLGE_KURAL_LITERALLERI)."
     },
     {
      "no": 750,
      "kalem": "Train P04 ders sabitleri (bolge)",
-     "deger": "IV = 5m · IVMS = 300000 · NK = 120 · K = 6 · AWAY = 1 · MAXZ = 3 · TUR_BOLGE = 3 · EXPIRE = 86400000 · MINGAP = 0.25 · MINH = 0.1 · MAXH = 2 · TAPH = 0.25 · THIN = 0.35 · FAR = 4 · WIDE = 1.2 · DONUS_MIN = 2 · DONUS_YAN = 2 · DONUS_PAYI = 0.1",
+     "deger": "IV = 5m · IVMS = 300000 · NK = 120 · K = 6 · AWAY = 1 · MAXZ = 3 · EXPIRE = 86400000 · MINGAP = 0.25 · MINH = 0.1 · MAXH = 2 · TAPH = 0.25 · THIN = 0.35 · FAR = 4 · WIDE = 1.2",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
@@ -4862,18 +4862,18 @@
      "kalem": "P04 kaçan aralık kapatma sınırı",
      "deger": "CATCH_MAX=26 saat; REST klines 1m + 5m, startTime, limit 1000",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 238,
+     "satir": 242,
      "oyuncu_gordugu_yer": "görünmez; OFFLINE uyarısında 'filled from real candles' cümlesi",
-     "not": "İstek kodu satır 299."
+     "not": "İstek kodu satır 299. · satır 238 → 242 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 94,
      "kalem": "P04 1m mum içi sıra varsayımı",
      "deger": "yeşil o→l→h→c, kırmızı o→h→l→c; zaman damgası +1 ms, +20 sn, +40 sn, +59.998 sn",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 314,
+     "satir": 319,
      "oyuncu_gordugu_yer": "görünmez; yalnız sayfa kapalıyken olan puanlamaları etkiler",
-     "not": "P02 aynı sorunu 'ikisi aynı mumda → SL' ihtiyatlı kuralıyla çözüyor; iki pilotta farklı varsayım."
+     "not": "P02 aynı sorunu 'ikisi aynı mumda → SL' ihtiyatlı kuralıyla çözüyor; iki pilotta farklı varsayım. · satır 314 → 319 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 741,
@@ -4885,11 +4885,11 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 752,
+     "no": 751,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "CATCH_MAX = 93600000",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
-     "satir": 31,
+     "satir": 26,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     }
@@ -5770,9 +5770,9 @@
      "kalem": "P04 canlı akışlar",
      "deger": "REST klines BTCUSDT 5m limit 120; WS btcusdt@kline_5m + btcusdt@aggTrade",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 336,
+     "satir": 340,
      "oyuncu_gordugu_yer": "kare 2 fiyat ve grafik",
-     "not": null
+     "not": "satır 336 → 340 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 106,
@@ -8655,9 +8655,9 @@
      "kalem": "P04 kendi sessizlik nöbeti",
      "deger": "işlem akışı 10000 ms susarsa OFFLINE, 1500 ms sonra yeniden aç; kontrol 2000 ms",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 675,
+     "satir": 702,
      "oyuncu_gordugu_yer": "grafik üstü 'OFFLINE. Drawing is locked…'",
-     "not": "_canli.js'teki nöbetin aynısı ikinci kez."
+     "not": "_canli.js'teki nöbetin aynısı ikinci kez. · satır 675 → 702 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 136,
@@ -9068,9 +9068,9 @@
      "kalem": "P04 ücret yok",
      "deger": "dolum yok → ücret satırı yok",
      "dosya": "icerik/pilotlar/P04-T013-destek-direnc.html",
-     "satir": 201,
+     "satir": 204,
      "oyuncu_gordugu_yer": "görünmez; ekranda ücret satırı bulunmuyor",
-     "not": "Kodda FEE sabiti yok (grep ile doğrulandı)."
+     "not": "Kodda FEE sabiti yok (grep ile doğrulandı). · satır 201 → 204 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
