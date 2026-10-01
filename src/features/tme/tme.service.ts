@@ -1489,9 +1489,12 @@ export interface RollBatchResult {
  * sorguyu aynı bağlantıya vermek zorunda değil: unlock başka bağlantıya
  * düşünce `false` döner (`.catch` de yutuyordu), kilit ilk bağlantıda o
  * bağlantı yaşadıkça kalır ve her sonraki parti `skipped: true` alır — cron
- * sessizce durur. Ölçüldü (`tests/tme/tme-roll-kilit-sizintisi.test.ts`):
- * aynı istemcide tek bir eşzamanlı sorgu döngüsü varken 200 partinin 92'sinde
- * kilit sızdı; tam süitte `tme.cron` 3 testle bu yüzden kırmızıydı.
+ * sessizce durur. Ölçüldü (2026-10-02): aynı istemcide tek bir eşzamanlı
+ * sorgu döngüsü varken 200 partinin 92'sinde kilit sızdı (yük ~170); düşük
+ * yükte (~180) aynı kalıbın 200 turunun 55'inde unlock başka backend'e düştü,
+ * `false` döndü ve kilit, kilidi alan backend'de kaldı (55/55 birebir). Sızan
+ * kilit boşta 330 sn yaşadı. Tam süitte `tme.cron` 3 testle bu yüzden
+ * kırmızıydı. Nöbet: `tests/tme/tme-roll-kilit-sizintisi.test.ts`.
  *
  * Şimdi kilit `pg_try_advisory_xact_lock` ile TEK interactive transaction'ın
  * bağlantısında alınır; parti o transaction açıkken koşar ve commit/rollback

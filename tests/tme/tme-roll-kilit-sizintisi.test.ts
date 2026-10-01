@@ -16,7 +16,10 @@
  *     boş döndü) — ama yük altında ardışık iki sorgu 3000'de 3 kez farklı
  *     backend'e düştü;
  *   · aynı istemcide TEK eşzamanlı sorgu döngüsüyle: 200 partinin 92'si sızdı;
- *     üç döngüyle 134'ü. Üretimde cron'lar ve HTTP aynı istemciyi paylaşır.
+ *     üç döngüyle 134'ü (yük ~170). Düşük yükte (~180) kalıbın 200 turunun
+ *     55'inde unlock başka backend'e düştü → `false` → kilit, kilidi alan
+ *     backend'de kaldı (55/55). Üretimde cron'lar ve HTTP aynı istemciyi paylaşır.
+ *   · sızan kilit boşta 330 sn yaşadı; havuz o bağlantıyı kapatmadı.
  * Sızan kilit, bağlantı yaşadıkça her partiyi `skipped` yapar: cron SESSİZCE
  * durur (`processTmeRoll` skipped'i loglamaz).
  *
