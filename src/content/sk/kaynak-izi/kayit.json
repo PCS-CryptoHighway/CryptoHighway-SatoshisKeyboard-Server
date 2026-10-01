@@ -675,11 +675,11 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 602,
+     "no": 600,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
-     "deger": "AMTS = 1000,5000,10000",
+     "deger": "TUTARLAR = 1000,5000,10000",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
-     "satir": 14,
+     "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
@@ -5420,11 +5420,11 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 600,
+     "no": 602,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
-     "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
+     "deger": "SEMBOLLER = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
-     "satir": 12,
+     "satir": 15,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
@@ -8250,7 +8250,7 @@
     {
      "no": 601,
      "kalem": "Train P06 ders sabitileri (zamana-yayma)",
-     "deger": "IVS = 1m,1h,4h,1d · NS = 4,7,10,14 · CFG_SYM = BTCUSDT · CFG_AMOUNT = 5000 · CFG_N = 7 · CFG_IV = 1d · TIE = 0.001",
+     "deger": "PARCALAR = 4,7,10,14 · ARALIKLAR = 1m,1h,4h,1d · BERABERE = 0.001 · CFG_SYM = BTCUSDT · CFG_AMOUNT = 5000 · CFG_N = 7 · CFG_IV = 1d",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
      "satir": 13,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
