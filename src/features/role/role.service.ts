@@ -275,10 +275,10 @@ export async function assignRole(data: AssignRoleCommand, db: Tx = prisma) {
 
     const role = await getRoleByName(db, roleName);
 
-    const userRole = await db.userRole.upsert({
+    // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+    await db.userRole.createMany({ data: { userId, roleId: role.id, assignedBy, status: 'ACTIVE' }, skipDuplicates: true });
+    const userRole = await db.userRole.findUniqueOrThrow({
       where: { userId_roleId: { userId, roleId: role.id } },
-      update: {},
-      create: { userId, roleId: role.id, assignedBy, status: 'ACTIVE' },
       include: { role: true },
     });
 
