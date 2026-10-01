@@ -10,11 +10,21 @@
  *
  * ═══ VURUŞ — TEK TRANSACTION ════════════════════════════════════════════
  *  kilit → aynı strikeId? (aynı cevap) → önizleme (engel ⇒ 409/402, hiçbir
- *  şey yazılmaz) → Copy Scroll −1 · Boost Scroll −1 (boost ise) → gold →
- *  sanal $ (`SK_FORGE_COST`, anahtar `sk-forge:<uid>:<strikeId>`) → zar
- *  (`SkRoll`, refId = strikeId) → başarıysa eşya +1 / dönüşüm → `SkForgeLog`
- *  (+ `resultJson` = istemciye dönen cevap). Biri düşerse hepsi geri sarılır.
- *  · Başarısızlıkta eşya YANMAZ (prototip): yalnız bedel ve scroll'lar gider.
+ *  şey yazılmaz) → malzeme (Copy Scroll −1 YA DA aynı-eşya kopyası harcanır)
+ *  · Boost Scroll −1 (boost ise) → gold → sanal $ + KEYS (`SK_FORGE_COST`,
+ *  anahtar `sk-forge:<uid>:<strikeId>`; KEYS `deltaKeyUnits` negatif) → zar
+ *  (`SkRoll`, refId = strikeId) → başarıysa eşya +1 / dönüşüm; `keysSpent`
+ *  her vuruşta bedel kadar artar → `SkForgeLog` (+ `resultJson` = istemciye
+ *  dönen cevap). Biri düşerse hepsi geri sarılır.
+ *  · Başarısızlıkta eşya YANMAZ (prototip): yalnız bedel ve malzeme gider.
+ *  · KEYS (S2-k): Standard +10'dan sonraki her adım ve her dönüşüm KEYS de
+ *    ister (prototip `stepCost`); bakiye `SkWallet.keyUnits` (M3 S3-A).
+ *    Prototip gibi başarısızlıkta da harcanır ve `keysSpent`e yazılır (efsane
+ *    oy ağırlığı bu sütundan okur). Core NFT basımı yok (M2 §9 D8).
+ *  · Aynı-eşya malzemesi (S2-k): kopya `CONSUMED` olur (satır kalır, defter
+ *    ona bağlı), `UserItem` adedi 0'a iner (envanterden düşer), bataryaları
+ *    hayatta kalan klavyeye geçer, kuşanılmışsa kuşanma ona geçer (prototip
+ *    "The copy is used up; its batteries move to the keyboard that survives").
  *  · Scroll'lar CH'nin `REFINEMENT_COPY_SCROLL` / `REFINEMENT_BOOST_SCROLL`
  *    yığınları (KARAR 21: tek Boost, tek Copy; `SK_*_SCROLL` kodu YOK). Boost
  *    burada şansı %100 yapar (SK kuralı); CH örsünde +5/scroll — iki motor.
@@ -62,7 +72,7 @@ import {
   type TohumDurumu,
 } from '../sk-zar/zar.service';
 import { consumeUserItemByCode } from '../user/item/user.item.service';
-import { BAKIYE_ENGELLERI, engelMetni, onizle, type Engel, type Onizleme } from './engel.rules';
+import { BAKIYE_ENGELLERI, KAYIP_BEYANI, engelMetni, onizle, type Engel, type Onizleme } from './engel.rules';
 
 export const COPY_SCROLL = 'REFINEMENT_COPY_SCROLL';
 export const BOOST_SCROLL = 'REFINEMENT_BOOST_SCROLL';
@@ -86,6 +96,17 @@ export interface ForgeItemsDTO {
   clientSeed: string;
 }
 
+/** Aynı-eşya malzemesi adayı (prototip `Recipe` düğmesi "Paragon +3 No. 7"). */
+export interface KopyaDTO {
+  id: string;
+  tier: Tier;
+  plus: number;
+  serial: number;
+  equipped: boolean;
+  /** Üstünde açık pozisyon var — seçilirse `MATERIAL_IN_USE`. */
+  openPosition: boolean;
+}
+
 export interface OnizlemeDTO {
   step: { type: ForgeStep['type']; from: Forgeable | null; to: Forgeable | null; index: number | null };
   cost: BedelDTO;
@@ -94,6 +115,14 @@ export interface OnizlemeDTO {
   blocker: string | null;
   blockerText: { en: string; tr: string } | null;
   masterOk: boolean;
+  /** S2-k · bakiyeler (`have` satırları): gold tam · usd cent · keys keyUnits. */
+  balances: BedelDTO;
+  /** S2-k · seçili malzeme: Copy Scroll ya da aynı-eşya kopyasının kimliği. */
+  material: { type: 'copy' } | { type: 'item'; keyboardId: string | null };
+  /** S2-k · aynı-eşya adayları (yalnız klavyede; Master'a yalnız Copy Scroll). */
+  copies: KopyaDTO[];
+  /** S2-k · vuruş öncesi beyan, her kotasyonda (prototip `Recipe` alt satırı). */
+  failNote: { en: string; tr: string };
 }
 
 export interface DefterDTO {
@@ -108,6 +137,8 @@ export interface DefterDTO {
   toPlus: number;
   boost: boolean;
   copy: boolean;
+  /** S2-k · harcanan aynı-eşya kopyası; null = Copy Scroll. */
+  materialKeyboardId: string | null;
   cost: BedelDTO;
   chanceBps: number;
   success: boolean;
@@ -130,6 +161,8 @@ export interface VurusGirdisi {
   keyboardId: string;
   boost: boolean;
   copy: boolean;
+  /** S2-k · `copy: false` iken harcanacak aynı-eşya kopyası (`SkKeyboard.id`). */
+  materialId?: string | null;
 }
 
 // ── yardımcılar ─────────────────────────────────────────────────────────────
@@ -176,6 +209,49 @@ async function usdCentOku(db: TxOnly, uid: string): Promise<number> {
   return pb ? Math.floor(Number(pb.p1xBalance)) : 0;
 }
 
+/** `SkWallet.keyUnits` (M3 S3-A) — satır yoksa 0. */
+async function keyUnitsOku(db: TxOnly, uid: string): Promise<bigint> {
+  const w = await db.skWallet.findUnique({ where: { userId: uid }, select: { keyUnits: true } });
+  return w?.keyUnits ?? 0n;
+}
+
+/**
+ * Aynı-eşya adayları: aynı oyuncunun BAŞKA, kalıcı (deneme değil), ACTIVE,
+ * efsane olmayan, aynı kademe + aynı + KLAVYESİ (prototip `Recipe` `copies`).
+ * Master'a kopya yok (prototip yalnız klavyede listeler).
+ */
+async function kopyalar(db: TxOnly, uid: string, k: SkKeyboard): Promise<KopyaDTO[]> {
+  if (k.kind !== 'KEYBOARD') return [];
+  const satirlar = await db.skKeyboard.findMany({
+    where: {
+      userId: uid,
+      kind: 'KEYBOARD',
+      id: { not: k.id },
+      tier: k.tier,
+      plus: k.plus,
+      status: 'ACTIVE',
+      trialEndsAt: null,
+      legend: false,
+    },
+    orderBy: { serial: 'asc' },
+    select: { id: true, tier: true, plus: true, serial: true, equipped: true },
+  });
+  if (satirlar.length === 0) return [];
+  const acik = await db.activeMission.findMany({
+    where: { userId: uid, status: 'OPEN', keyboardRef: { in: satirlar.map((x) => x.id) } },
+    select: { keyboardRef: true },
+  });
+  const pozisyonlu = new Set(acik.map((a) => a.keyboardRef));
+  return satirlar.map((x) => ({
+    id: x.id,
+    tier: ENUM_TIER[x.tier],
+    plus: x.plus,
+    serial: x.serial,
+    equipped: x.equipped,
+    openPosition: pozisyonlu.has(x.id),
+  }));
+}
+
 /** Oyuncunun en yüksek etkin (trial olmayan) Master'ı. */
 async function enIyiMaster(db: TxOnly, uid: string): Promise<Forgeable | null> {
   const ms = await db.skKeyboard.findMany({
@@ -202,27 +278,48 @@ async function esyaBul(db: TxOnly, uid: string, keyboardId: string): Promise<SkK
   return k;
 }
 
-async function onizlemeHesapla(db: TxOnly, uid: string, k: SkKeyboard, boost: boolean, copy: boolean): Promise<Onizleme> {
-  const [scrolls, gold, usdCents, master] = await Promise.all([
+type OnizlemeHali = Onizleme & {
+  balances: { gold: number; usdCents: number; keyUnits: bigint };
+  copies: KopyaDTO[];
+  /** Seçilen ve harcanabilir kopya (yalnız `copy: false`). */
+  kopya: KopyaDTO | null;
+};
+
+async function onizlemeHesapla(
+  db: TxOnly,
+  uid: string,
+  k: SkKeyboard,
+  boost: boolean,
+  copy: boolean,
+  materialId: string | null,
+): Promise<OnizlemeHali> {
+  const [scrolls, gold, usdCents, keyUnits, master, copies] = await Promise.all([
     kitOku(db, uid),
     goldOku(db, uid),
     usdCentOku(db, uid),
+    keyUnitsOku(db, uid),
     enIyiMaster(db, uid),
+    kopyalar(db, uid, k),
   ]);
-  return onizle({
+  const kopya = !copy && materialId ? (copies.find((c) => c.id === materialId) ?? null) : null;
+  const balances = { gold, usdCents, keyUnits };
+  const o = onizle({
     kind: k.kind === 'MASTER' ? 'master' : 'keyboard',
     item: nesne(k),
     lost: kayipMi(k),
     trial: trialMi(k),
     master,
     scrolls,
-    balances: { gold, usdCents },
+    balances,
     boost,
     copy,
+    // Kimlik verildi ama aday değilse (başka kademe, deneme, başka oyuncu, kendisi): özdeş DEĞİL.
+    malzeme: copy || !materialId ? null : { ozdes: kopya != null, acikPozisyon: kopya?.openPosition ?? false },
   });
+  return { ...o, balances, copies, kopya };
 }
 
-function onizlemeDTO(o: Onizleme): OnizlemeDTO {
+function onizlemeDTO(o: OnizlemeHali, copy: boolean, materialId: string | null): OnizlemeDTO {
   const s = o.step;
   return {
     step:
@@ -234,6 +331,10 @@ function onizlemeDTO(o: Onizleme): OnizlemeDTO {
     blocker: o.engel?.kod ?? null,
     blockerText: o.engel ? engelMetni(o.engel) : null,
     masterOk: o.masterOk,
+    balances: { gold: o.balances.gold, usd: o.balances.usdCents, keys: Number(o.balances.keyUnits) },
+    material: copy ? { type: 'copy' } : { type: 'item', keyboardId: materialId },
+    copies: o.copies,
+    failNote: { ...KAYIP_BEYANI },
   };
 }
 
@@ -257,6 +358,7 @@ function defterDTO(l: DefterSatiri): DefterDTO {
     toPlus: l.toPlus,
     boost: l.boost,
     copy: l.copy,
+    materialKeyboardId: l.materialKeyboardId ?? null,
     cost: { gold: l.costGold, usd: Number(l.costP1x), keys: Number(l.costKeys) },
     chanceBps: l.chanceBps,
     success: l.success,
@@ -271,7 +373,11 @@ function defterDTO(l: DefterSatiri): DefterDTO {
 export async function esyalar(uid: string): Promise<ForgeItemsDTO> {
   await bagliHesap(uid);
   const [satirlar, scrolls, tohum, bekciNolari] = await Promise.all([
-    prisma.skKeyboard.findMany({ where: { userId: uid }, orderBy: [{ equipped: 'desc' }, { serial: 'asc' }] }),
+    // S2-k: malzeme olarak harcanan kopya (`CONSUMED`) listelenmez — satırı defter için kalır.
+    prisma.skKeyboard.findMany({
+      where: { userId: uid, status: { not: 'CONSUMED' } },
+      orderBy: [{ equipped: 'desc' }, { serial: 'asc' }],
+    }),
     kitOku(prisma, uid),
     tohumDurumu(uid),
     kayipBekciNolari(prisma, uid),
@@ -286,11 +392,17 @@ export async function esyalar(uid: string): Promise<ForgeItemsDTO> {
   };
 }
 
-/** `GET /sk/forge/preview/:keyboardId?boost&copy` — saf kural, yazma yok. */
-export async function onizleme(uid: string, keyboardId: string, boost: boolean, copy: boolean): Promise<OnizlemeDTO> {
+/** `GET /sk/forge/preview/:keyboardId?boost&copy&material` — saf kural, yazma yok. */
+export async function onizleme(
+  uid: string,
+  keyboardId: string,
+  boost: boolean,
+  copy: boolean,
+  materialId: string | null = null,
+): Promise<OnizlemeDTO> {
   await bagliHesap(uid);
   const k = await esyaBul(prisma, uid, keyboardId);
-  return onizlemeDTO(await onizlemeHesapla(prisma, uid, k, boost, copy));
+  return onizlemeDTO(await onizlemeHesapla(prisma, uid, k, boost, copy, materialId), copy, materialId);
 }
 
 /** `GET /sk/forge/kit` — CH scroll yığınları (`/refinement/scrolls` ile aynı sayı). */
@@ -300,7 +412,13 @@ export async function kit(uid: string): Promise<{ copy: number; boost: number }>
 }
 
 function tekrar(onceki: SkForgeLog, g: VurusGirdisi): VurusDTO {
-  if (onceki.keyboardId !== g.keyboardId || onceki.boost !== g.boost || onceki.copy !== g.copy) {
+  const malzeme = g.copy ? null : (g.materialId ?? null);
+  if (
+    onceki.keyboardId !== g.keyboardId ||
+    onceki.boost !== g.boost ||
+    onceki.copy !== g.copy ||
+    (onceki.materialKeyboardId ?? null) !== malzeme
+  ) {
     throw new HttpError(409, 'This strikeId belongs to another strike', { strikeId: g.strikeId }, 'STRIKE_ID_REUSED');
   }
   return onceki.resultJson as unknown as VurusDTO;
@@ -323,13 +441,19 @@ export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()):
       if (yarisan) return { cevap: tekrar(yarisan, g), yeni: false };
 
       const k = await esyaBul(tx, uid, g.keyboardId);
-      const o = await onizlemeHesapla(tx, uid, k, g.boost, g.copy);
+      const materialId = g.copy ? null : (g.materialId ?? null);
+      const o = await onizlemeHesapla(tx, uid, k, g.boost, g.copy, materialId);
       if (o.engel) throw engelHatasi(o.engel);
       const step = o.step as Exclude<ForgeStep, { type: 'max' }>;
+      const kopya = g.copy ? null : o.kopya; // engel yoksa copy:false ⇒ kopya dolu
 
-      // Bedel: scroll'lar → gold → sanal $. Önizleme bakiyeyi zaten gördü;
-      // yarışta düşen tüketim yine kod taşır (aşağıdaki catch).
-      await consumeUserItemByCode(tx, uid, COPY_SCROLL, 1);
+      // Bedel: malzeme → Boost → gold → sanal $ + KEYS. Önizleme bakiyeyi zaten
+      // gördü; yarışta düşen tüketim yine kod taşır (aşağıdaki catch).
+      if (kopya) {
+        await kopyayiHarca(tx, uid, k.id, kopya.id);
+      } else {
+        await consumeUserItemByCode(tx, uid, COPY_SCROLL, 1);
+      }
       if (g.boost) await consumeUserItemByCode(tx, uid, BOOST_SCROLL, 1);
       if (o.cost.gold > 0) await consumeUserItemByCode(tx, uid, 'GOLD', o.cost.gold);
       const gecit = await applyMutationTx(tx, {
@@ -337,9 +461,11 @@ export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()):
         kind: 'SK_FORGE_COST',
         source: 'GAMEPLAY',
         deltaP1x: -o.cost.usd, // 100 P1X = 1 $ ⇒ P1X = cent
+        // KEYS (keyUnits): yetmezse geçit 409 NO_KEYS atar, hepsi geri sarılır.
+        deltaKeyUnits: -BigInt(o.cost.keys),
         // Harcanan kalemler iz için (negatif miktar grant DEĞİL: geçit ≤ 0'ı atlar).
         items: [
-          { itemCode: COPY_SCROLL, quantity: -1 },
+          kopya ? { itemCode: 'SK_KEYBOARD', quantity: -1, level: kopya.serial } : { itemCode: COPY_SCROLL, quantity: -1 },
           ...(g.boost ? [{ itemCode: BOOST_SCROLL, quantity: -1 }] : []),
           { itemCode: 'GOLD', quantity: -o.cost.gold },
         ],
@@ -356,12 +482,14 @@ export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()):
 
       const zar = await zarAt(tx, uid, { purpose: SkRollPurpose.FORGE, refId: g.strikeId, now });
       const success = zar.bps < o.chanceBps;
-      const esya = success
-        ? await tx.skKeyboard.update({
-            where: { id: k.id },
-            data: { tier: TIER_ENUM[step.to.tier], plus: step.to.plus },
-          })
-        : k; // eşya YANMAZ
+      // Eşya YANMAZ; KEYS başarısızlıkta da harcandı → `keysSpent` her vuruşta (prototip `upgrade`).
+      const esya = await tx.skKeyboard.update({
+        where: { id: k.id },
+        data: {
+          ...(success ? { tier: TIER_ENUM[step.to.tier], plus: step.to.plus } : {}),
+          ...(o.cost.keys > 0 ? { keysSpent: { increment: o.cost.keys } } : {}),
+        },
+      });
 
       const log = await tx.skForgeLog.create({
         data: {
@@ -375,6 +503,7 @@ export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()):
           toPlus: step.to.plus,
           boost: g.boost,
           copy: g.copy,
+          materialKeyboardId: kopya?.id ?? null,
           costGold: o.cost.gold,
           costP1x: o.cost.usd,
           costKeys: o.cost.keys,
@@ -400,10 +529,21 @@ export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()):
     });
   } catch (e) {
     if (e instanceof HttpError) {
-      if (e.code === 'INSUFFICIENT_GOLD') throw engelHatasi({ kod: 'NO_GOLD' });
-      if (e.code === 'INSUFFICIENT_USD') throw engelHatasi({ kod: 'NO_FUNDS' });
-      if (e.code === `INSUFFICIENT_${COPY_SCROLL}`) throw engelHatasi({ kod: 'NO_COPY_SCROLL' });
-      if (e.code === `INSUFFICIENT_${BOOST_SCROLL}`) throw engelHatasi({ kod: 'NO_BOOST_SCROLL' });
+      const kod: Engel['kod'] | null =
+        e.code === 'INSUFFICIENT_GOLD'
+          ? 'NO_GOLD'
+          : e.code === 'INSUFFICIENT_USD'
+            ? 'NO_FUNDS'
+            : e.code === 'NO_KEYS'
+              ? 'NO_KEYS'
+              : e.code === `INSUFFICIENT_${COPY_SCROLL}`
+                ? 'NO_COPY_SCROLL'
+                : e.code === `INSUFFICIENT_${BOOST_SCROLL}`
+                  ? 'NO_BOOST_SCROLL'
+                  : e.code === 'MATERIAL_GONE'
+                    ? 'MATERIAL_NOT_IDENTICAL'
+                    : null;
+      if (kod) throw await yarisEngeli(uid, g, kod);
     }
     throw e;
   }
@@ -424,6 +564,60 @@ export async function vur(uid: string, g: VurusGirdisi, now: Date = new Date()):
   skCuzdanDurt(uid, 'forge');
   logger.info('sk.forge.strike', { userId: uid, strikeId: g.strikeId, success: sonuc.cevap.success });
   return sonuc;
+}
+
+/**
+ * Yarışta (önizleme geçti, tüketim düştü) engeli GÜNCEL durumdan yeniden
+ * hesapla — cümledeki sayılar (bedel, bakiye) uydurulmasın. Transaction geri
+ * sarıldı; okunan durum vuruştan öncekidir. Önizleme artık geçiyorsa sayı
+ * taşımayan dürüst cümle döner (kod aynı).
+ */
+async function yarisEngeli(uid: string, g: VurusGirdisi, kod: Engel['kod']): Promise<HttpError> {
+  try {
+    const k = await esyaBul(prisma, uid, g.keyboardId);
+    const o = await onizlemeHesapla(prisma, uid, k, g.boost, g.copy, g.copy ? null : (g.materialId ?? null));
+    if (o.engel) return engelHatasi(o.engel);
+  } catch {
+    /* yeniden okuma düşerse aşağıdaki sayısız cümle döner */
+  }
+  return new HttpError(
+    409,
+    'Your balances changed during the strike. Nothing was spent; try again.',
+    { blocker: kod },
+    kod,
+  );
+}
+
+/**
+ * Aynı-eşya kopyasını harca (S2-k): kopya `CONSUMED`, kuşanılmışsa kuşanma
+ * hayatta kalana geçer, bataryaları ona eklenir, `UserItem` adedi 0'a iner.
+ * Koşullu güncelleme: kopya bu arada değiştiyse (başka vuruş, deneme bitişi)
+ * 409 `MATERIAL_GONE` — transaction geri sarılır.
+ */
+async function kopyayiHarca(tx: TxOnly, uid: string, hayattaKalanId: string, kopyaId: string): Promise<void> {
+  const kopya = await tx.skKeyboard.findFirst({
+    where: { id: kopyaId, userId: uid, status: 'ACTIVE' },
+    select: { userItemId: true, equipped: true, batteryPlay: true, batteryRanked: true },
+  });
+  const dus = await tx.skKeyboard.updateMany({
+    where: { id: kopyaId, userId: uid, status: 'ACTIVE' },
+    data: { status: 'CONSUMED', equipped: false },
+  });
+  if (!kopya || dus.count !== 1) throw new HttpError(409, 'That copy is no longer available', { kopyaId }, 'MATERIAL_GONE');
+  const adet = await tx.userItem.updateMany({
+    where: { id: kopya.userItemId, userId: uid, quantity: { gte: 1 } },
+    data: { quantity: { decrement: 1 } },
+  });
+  if (adet.count !== 1) throw new HttpError(409, 'That copy is no longer available', { kopyaId }, 'MATERIAL_GONE');
+  await tx.skKeyboard.update({
+    where: { id: hayattaKalanId },
+    data: {
+      batteryPlay: { increment: kopya.batteryPlay },
+      batteryRanked: { increment: kopya.batteryRanked },
+      // Tek kuşanılmış klavye (kısmi tekil): kopya yukarıda çıkarıldı, sıra hayatta kalanda.
+      ...(kopya.equipped ? { equipped: true } : {}),
+    },
+  });
 }
 
 /** `GET /sk/forge/log?cursor&limit` — keyset (createdAt desc, id desc); imleç = strikeId. */

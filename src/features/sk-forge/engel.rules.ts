@@ -9,27 +9,42 @@
  * başka istemci için).
  *
  * ═══ SIRA (ilk tutan engel döner) ════════════════════════════════════════
- *   LEGEND_LOST → TRIAL → MAX → KEYS_REQUIRED → MASTER_* → MATERIAL_REQUIRED →
- *   NO_COPY_SCROLL → NO_BOOST_SCROLL → NO_GOLD → NO_FUNDS
+ *   LEGEND_LOST → TRIAL → MAX → MASTER_* → MATERIAL_REQUIRED →
+ *   MATERIAL_NOT_IDENTICAL → MATERIAL_IN_USE → NO_COPY_SCROLL →
+ *   NO_BOOST_SCROLL → NO_GOLD → NO_FUNDS → NO_KEYS
  * `LEGEND_LOST` (DERSLER KARAR 28 b): kaybedilmiş Satoshi's Keyboard
  * (`legend && EMBER`) deneme DEĞİLDİR — bir ad, bir anlam. İkisi de reforge
  * edilemez, ama oyuncuya ayrı kodla ve ayrı cümleyle söylenir.
- * Prototipten tek sapma: KEYS en sondan öne alındı. h.42 KARAR — KEYS bakiyesi
- * M2'de YOK (basım yalnız sıralamadan, M3), yani KEYS isteyen adım hiçbir
- * bakiyeyle atılamaz; önce Master'ı istemek imkânsız bir yol gösterirdi
- * (Standard +10 Master de KEYS ister). iOS yerel önizlemesi de bu sırada.
  *
- * ═══ MALZEME ═════════════════════════════════════════════════════════════
- * Prototipte malzeme "aynı eşya ya da Copy Scroll". M2 sözleşmesi (§4.2
- * `copy: bool`) yalnız Copy Scroll'u taşır; aynı-eşya malzemesi bu taşta YOK
- * (istemci göndermez, sunucu almaz) → `copy: false` = `MATERIAL_REQUIRED`.
- * Eksiltme değil ertelemedir: DURUM › S2-b "açık" satırında.
+ * ═══ KEYS (S2-k, 2026-10-02) ═════════════════════════════════════════════
+ * M2'de KEYS bakiyesi yoktu (h.42: basım yalnız sıralamadan, M3) ve Standard
+ * +10'dan sonraki her adım `KEYS_REQUIRED` ile kapalıydı — o kod bu yüzden
+ * en öndeydi. M3 S3-A KEYS defterini kurdu (`SkWallet.keyUnits`,
+ * `EconomyMutation.deltaKeyUnits`); KEYS artık gerçek bir bakiyedir ve
+ * prototipin sırasına döner: KEYS bakiyesi gold ve sanal $'dan SONRA sorulur
+ * (prototip `previewForge`). Kod `NO_KEYS` (ekonomi geçidinin ve efsanenin
+ * kodu — bir ad, bir anlam); bakiye engeli ama 409 (geçit `NO_KEYS` 409'dur).
+ * KEYS yalnız kesimdeki sıralama ödülünden basılır, satın alınamaz
+ * (h.42; `KEYS_FORBIDDEN_SOURCES`). Cümle yalnız HER ZAMAN doğru olanı söyler:
+ * adımın bedeli, oyuncunun bakiyesi, KEYS'in tek kaynağı. Kesimin "açık mı"
+ * olduğu söylenmez: runner bayraktan bağımsız koşar (`jobs/scheduler.ts`
+ * `sk.cutoff.tick`), kulvar kaynağı oyuncuya göre değişir — tek bir bayraktan
+ * "kapalı" demek uydurma olurdu.
+ * `KEYS_REQUIRED` artık üretilmez (iOS kataloğunda kalan anahtar zararsız).
+ *
+ * ═══ MALZEME (S2-k) ══════════════════════════════════════════════════════
+ * Prototipte malzeme "aynı eşya ya da Copy Scroll" (`material: 'copy' | <id>`).
+ * `copy: true` = Copy Scroll. `copy: false` + `materialId` = aynı eşya:
+ * aynı oyuncunun BAŞKA bir kalıcı (deneme değil, ACTIVE, efsane değil)
+ * KLAVYESİ, aynı kademe, aynı + (prototip `copies`: yalnız klavye; Master'a
+ * yalnız Copy Scroll). Açık pozisyon taşıyan kopya harcanamaz (prototip).
+ * `copy: false` ve kopya yok = `MATERIAL_REQUIRED`.
  *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ
  * (`tools/nobet/sk_saf_kural_guard.py`).
  */
 
-import { DEMO } from '../sk-cekirdek/sk.config'
+import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
 import {
   calibrateKeysFirst,
   capProblem,
@@ -61,20 +76,45 @@ export type EngelKodu =
   | 'LEGEND_LOST'
   | 'TRIAL'
   | 'MAX'
-  | 'KEYS_REQUIRED'
   | 'MASTER_MISSING'
   | 'MASTER_LEVEL'
   | 'MASTER_TIER'
   | 'MATERIAL_REQUIRED'
+  | 'MATERIAL_NOT_IDENTICAL'
+  | 'MATERIAL_IN_USE'
   | 'NO_COPY_SCROLL'
   | 'NO_BOOST_SCROLL'
   | 'NO_GOLD'
   | 'NO_FUNDS'
+  | 'NO_KEYS'
 
 /** Bakiye engelleri vuruşta 402; kural engelleri 409 (iOS `SKOrsVurusHatasi`). */
 export const BAKIYE_ENGELLERI: ReadonlySet<EngelKodu> = new Set(['NO_GOLD', 'NO_FUNDS'])
 
-export type Engel = { kod: EngelKodu; seviye?: number; kademe?: Tier; gold?: number; usd?: number }
+export type Engel = {
+  kod: EngelKodu
+  seviye?: number
+  kademe?: Tier
+  gold?: number
+  usd?: number
+  /** `NO_KEYS`: adımın bedeli ve oyuncunun bakiyesi (keyUnits). */
+  keys?: number
+  haveKeys?: number
+}
+
+/** keyUnits → "0.6720 KEYS" (prototip `fmtKeys(key, 4)`; `en-US` binlik). */
+export function keysMetni(keyUnits: number, hane = 4): string {
+  return `${(keyUnits / KEY_PER_KEYS).toLocaleString('en-US', { minimumFractionDigits: hane, maximumFractionDigits: hane })} KEYS`
+}
+
+/**
+ * Vuruş öncesi beyan (prototip `Recipe.tsx` alt satırı) — kotasyonun alanı,
+ * her önizlemede aynı; TR'si ⓘ `forge.recipe`in terimleriyle.
+ */
+export const KAYIP_BEYANI = {
+  en: 'On failure the item never burns. Materials and costs are spent.',
+  tr: 'Başarısızlıkta eşya asla yanmaz. Malzemeler ve maliyetler harcanır.',
+} as const
 
 const tierIndex = (t: Tier) => TIERS.findIndex((x) => x.id === t)
 
@@ -115,11 +155,6 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
         en: 'Primal Ancient Legendary is the top of the ladder.',
         tr: 'Primal Ancient Legendary merdivenin tepesi.',
       }
-    case 'KEYS_REQUIRED':
-      return {
-        en: 'Standard ladder complete. The next step costs KEYS, and KEYS aren’t in the game yet.',
-        tr: 'Standard merdiveni tamam. Sıradaki adım KEYS ister; KEYS henüz oyunda değil.',
-      }
     case 'MASTER_MISSING':
       return {
         en: 'You need a Quantum Reforge Master to reforge.',
@@ -135,7 +170,14 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
       return { en: `A ${t} keyboard needs a ${t} Master first.`, tr: `${t} Keyboard için önce ${t} Master gerekir.` }
     }
     case 'MATERIAL_REQUIRED':
-      return { en: 'Every strike uses a Copy Scroll.', tr: 'Her vuruş bir Copy Scroll kullanır.' }
+      return {
+        en: 'Every strike needs an identical item or a Copy Scroll.',
+        tr: 'Her vuruş özdeş bir eşya ya da bir Copy Scroll ister.',
+      }
+    case 'MATERIAL_NOT_IDENTICAL':
+      return { en: 'That item isn’t an identical copy.', tr: 'O eşya özdeş bir kopya değil.' }
+    case 'MATERIAL_IN_USE':
+      return { en: 'That copy carries an open position.', tr: 'O kopyada açık bir pozisyon var.' }
     case 'NO_COPY_SCROLL':
       return { en: 'No Copy Scroll left.', tr: 'Copy Scroll kalmadı.' }
     case 'NO_BOOST_SCROLL':
@@ -147,6 +189,16 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
         en: `This step needs $${para(e.usd ?? 0)} in virtual dollars.`,
         tr: `Bu adım $${para(e.usd ?? 0)} sanal dolar ister.`,
       }
+    case 'NO_KEYS': {
+      // KEYS'in tek kaynağı (h.42): kesimdeki sıralama ödülü (Ranked kulvarları, haftalık,
+      // aylık — `sk-kesim/kesim.rules.ts` `tip: 'keys'`); satın alınamaz.
+      const ister = keysMetni(e.keys ?? 0)
+      const var_ = keysMetni(e.haveKeys ?? 0)
+      return {
+        en: `This step needs ${ister}. You have ${var_}. KEYS come only from ranking rewards at the cutoff; they can’t be bought.`,
+        tr: `Bu adım ${ister} ister. Sende ${var_} var. KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz.`,
+      }
+    }
   }
 }
 
@@ -160,10 +212,20 @@ export type OnizlemeGirdisi = {
   /** Oyuncunun en yüksek (etkin, trial olmayan) Master'ı; yoksa null. */
   master: Forgeable | null
   scrolls: { copy: number; boost: number }
-  /** Gold tam; `usdCents` MAIN havuzu, cent (100 P1X = 1 $ ⇒ P1X = cent). */
-  balances: { gold: number; usdCents: number }
+  /**
+   * Gold tam; `usdCents` MAIN havuzu, cent (100 P1X = 1 $ ⇒ P1X = cent);
+   * `keyUnits` `SkWallet.keyUnits` (1 KEYS = `KEY_PER_KEYS`).
+   */
+  balances: { gold: number; usdCents: number; keyUnits: bigint }
   boost: boolean
+  /** true = Copy Scroll; false = aynı eşya (`malzeme`). */
   copy: boolean
+  /**
+   * `copy: false` iken seçilen kopya: null = seçilmedi/bulunamadı ·
+   * `ozdes` aynı kademe + aynı + ve harcanabilir · `acikPozisyon` üstünde
+   * açık pozisyon var. `copy: true` iken bakılmaz.
+   */
+  malzeme: { ozdes: boolean; acikPozisyon: boolean } | null
 }
 
 export type Onizleme = {
@@ -175,7 +237,19 @@ export type Onizleme = {
   masterOk: boolean
 }
 
-/** Prototip `previewForge`in sunucu hâli (NFT basımı M2'de yok — D8). */
+/** Malzeme engeli (yalnız kural; bakiye değil). */
+function malzemeEngeli(g: OnizlemeGirdisi): Engel | null {
+  if (g.copy) return g.scrolls.copy < 1 ? { kod: 'NO_COPY_SCROLL' } : null
+  if (!g.malzeme) return { kod: 'MATERIAL_REQUIRED' }
+  if (!g.malzeme.ozdes) return { kod: 'MATERIAL_NOT_IDENTICAL' }
+  if (g.malzeme.acikPozisyon) return { kod: 'MATERIAL_IN_USE' }
+  return null
+}
+
+/**
+ * Prototip `previewForge`in sunucu hâli. Core NFT basımı (prototipin Paragon
+ * dönüşümündeki H2O satırı) ÇİZİLMEZ — M2 §9 D8; dönüşüm yalnız kademeyi değiştirir.
+ */
 export function onizle(g: OnizlemeGirdisi): Onizleme {
   const step = nextStep(g.item)
   const c = stepCost(step, FORGE_PARAMS)
@@ -186,20 +260,17 @@ export function onizle(g: OnizlemeGirdisi): Onizleme {
     ? { kod: 'TRIAL' }
     : step.type === 'max'
       ? { kod: 'MAX' }
-      : c.key > 0
-        ? { kod: 'KEYS_REQUIRED' }
-        : (masterEngeli(g.kind, step, g.master) ??
-          (!g.copy
-            ? { kod: 'MATERIAL_REQUIRED' }
-            : g.scrolls.copy < 1
-              ? { kod: 'NO_COPY_SCROLL' }
-              : g.boost && g.scrolls.boost < 1
-                ? { kod: 'NO_BOOST_SCROLL' }
-                : g.balances.gold < c.gold
-                  ? { kod: 'NO_GOLD', gold: c.gold }
-                  : g.balances.usdCents < cost.usd
-                    ? { kod: 'NO_FUNDS', usd: c.usd }
-                    : null))
+      : (masterEngeli(g.kind, step, g.master) ??
+        malzemeEngeli(g) ??
+        (g.boost && g.scrolls.boost < 1
+          ? { kod: 'NO_BOOST_SCROLL' }
+          : g.balances.gold < c.gold
+            ? { kod: 'NO_GOLD', gold: c.gold }
+            : g.balances.usdCents < cost.usd
+              ? { kod: 'NO_FUNDS', usd: c.usd }
+              : g.balances.keyUnits < BigInt(c.key)
+                ? { kod: 'NO_KEYS', keys: c.key, haveKeys: Number(g.balances.keyUnits) }
+                : null))
   const engel: Engel | null = g.lost ? { kod: 'LEGEND_LOST' } : kural
   return { step, cost, chanceBps: chance, engel, masterOk }
 }

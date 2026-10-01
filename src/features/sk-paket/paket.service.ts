@@ -29,6 +29,23 @@
  *  alınır, fiyatın %85'i (zincir ücreti hariç) geçitten iade edilir
  *  (`SK_PACK_BUYBACK`, `sk-pack-buyback:<uid>:<openingId>`).
  *
+ * ═══ KEYS (S2-k, 2026-10-02) ═════════════════════════════════════════════
+ *  KEYS ile açılışta ücret (fiyat + zincir ücreti, keyUnits) geçit kaydının
+ *  KENDİSİNDE düşer (`deltaKeyUnits` negatif; yetmezse geçit 409 `NO_KEYS` →
+ *  409 `INSUFFICIENT_KEYS`, hiçbir şey yazılmaz). Geri alım aynı geçitten
+ *  pozitif `deltaKeyUnits` (kaynak GAMEPLAY — oyuncunun kendi KEYS'inin
+ *  %85'i; satın alma yolu değil, h.42 invaryantı yerinde). KEYS yalnız
+ *  kazanılır → ödül kökeni `EARNED`.
+ *
+ * ═══ HEDİYE PAKETİ (S2-k) ════════════════════════════════════════════════
+ *  Cüzdan başına BİR KEZ ücretsiz Cosmetic Pack (prototip `openPack({gift})`).
+ *  Tekillik üç katlı: geçit anahtarı `sk-pack-gift:<uid>` (ilk yazı; ikinci
+ *  deneme replay → 409 `GIFT_PACK_USED`) · `SkWallet.giftPackOpenedAt` ·
+ *  kısmi tekil `SkPackOpening_one_gift_per_user`. Aynı `openingId` aynı
+ *  cevabı alır. Fiyat 0, zincir ücreti 0; geri alım `giftPackValueGold`un
+ *  %85'i gold. Ödül `EARNED`, kazanım izi `UNKNOWN` (bedava verilen şey
+ *  kazanılmış sayılmaz — rozet basmaz), etiket "Gift Pack".
+ *
  * ═══ DOPAMİN SINIRI (§9 D4) ═════════════════════════════════════════════
  *  Toplu açma, "bir daha aç", indirimli ikinci paket YOK: uç tek paket açar,
  *  cevapta bir sonraki açılışa kısayol taşımaz.
@@ -49,7 +66,9 @@ import type { ItemOrigin } from '../user/item/user.item.service';
 import { addUserItemByCode, consumeUserItemByCode } from '../user/item/user.item.service';
 import {
   GERI_ALIM_PENCERESI_MS,
+  HEDIYE_PAKETI,
   geriAlimSonu,
+  hediyeBedeli,
   kozmetikOdulu,
   paketBedeli,
   paketKatalogu,
@@ -65,11 +84,16 @@ export const DEFTER_SAYFASI = 20;
 
 const PAKET_ENUM: Record<PackDef['id'], SkPackId> = { scroll: 'SCROLL', cosmetic: 'COSMETIC' };
 const ENUM_PAKET: Record<SkPackId, PackDef['id']> = { SCROLL: 'scroll', COSMETIC: 'cosmetic' };
-const PARA_ENUM: Record<PaketParasi, SkPackCurrency> = { gold: 'GOLD', h2o: 'H2O' };
-const ENUM_PARA: Record<SkPackCurrency, PaketParasi> = { GOLD: 'gold', H2O: 'h2o' };
-const PARA_ESYASI: Record<PaketParasi, string> = { gold: 'GOLD', h2o: 'H2O' };
+const PARA_ENUM: Record<PaketParasi, SkPackCurrency> = { gold: 'GOLD', h2o: 'H2O', keys: 'KEYS' };
+const ENUM_PARA: Record<SkPackCurrency, PaketParasi> = { GOLD: 'gold', H2O: 'h2o', KEYS: 'keys' };
+/** Eşya olarak tutulan paralar; KEYS eşya değil, `SkWallet.keyUnits` (geçitten düşer). */
+const PARA_ESYASI: Record<Exclude<PaketParasi, 'keys'>, string> = { gold: 'GOLD', h2o: 'H2O' };
+const BIRIM: Record<PaketParasi, string> = { gold: 'gold', h2o: 'centi-H2O', keys: 'keyUnits' };
 
 const acilisAnahtari = (uid: string, openingId: string) => `sk-pack:${uid}:${openingId}`;
+/** Hediye paketi: oyuncu başına TEK anahtar — ikinci hediye açılışı replay olur. */
+const hediyeAnahtari = (uid: string) => `sk-pack-gift:${uid}`;
+const HEDIYE_ETIKETI = 'Gift Pack';
 const geriAlimAnahtari = (uid: string, openingId: string) => `sk-pack-buyback:${uid}:${openingId}`;
 
 type Atis = { nonce: number; clientSeed: string; bps: number; seedHash: string; serverSeed: string | null };
@@ -77,7 +101,10 @@ type Atis = { nonce: number; clientSeed: string; bps: number; seedHash: string; 
 export interface PaketAcilisiDTO {
   id: string;
   packId: PackDef['id'];
+  /** Hediye açılışında `gold` (prototip `currency: gift ? 'gold' : currency`). */
   currency: PaketParasi;
+  /** S2-k · cüzdan başına tek ücretsiz Cosmetic Pack. */
+  gift: boolean;
   price: number;
   chainFee: number;
   oddsId: string;
@@ -91,7 +118,20 @@ export interface PaketAcilisiDTO {
   createdAt: string;
 }
 
-type Bakiyeler = Awaited<ReturnType<typeof skBakiyeleri>>;
+/** S2-k: `skBakiyeleri` (sk-cuzdan) + KEYS (`SkWallet.keyUnits`, keyUnits). */
+type Bakiyeler = Awaited<ReturnType<typeof skBakiyeleri>> & { keyUnits: number };
+
+async function bakiyeler(uid: string): Promise<Bakiyeler> {
+  const [b, w] = await Promise.all([
+    skBakiyeleri(uid),
+    prisma.skWallet.findUnique({ where: { userId: uid }, select: { keyUnits: true } }),
+  ]);
+  return { ...b, keyUnits: Number(w?.keyUnits ?? 0n) };
+}
+
+/** Bir açılışın geri alım tutarı — hediyede `giftPackValueGold`un %85'i gold. */
+const geriAlimTutari = (pack: PackDef, para: PaketParasi, gift: boolean) =>
+  gift ? hediyeBedeli().buyback : paketBedeli(pack, para).buyback;
 
 /** `rewardJson` — yüzey ödülü + geri alım için gereken iç kayıt. */
 type OdulKaydi = PaketOdulu & { rarityRow: string; origin: ItemOrigin; userItemId?: string };
@@ -144,6 +184,7 @@ function acilisDTO(o: AcilisSatiri, sonrakiMs: number | null): PaketAcilisiDTO {
     id: o.openingId,
     packId: ENUM_PAKET[o.packId],
     currency: para,
+    gift: o.gift,
     price: o.price,
     chainFee: o.chainFee,
     oddsId: o.oddsRowId,
@@ -152,7 +193,7 @@ function acilisDTO(o: AcilisSatiri, sonrakiMs: number | null): PaketAcilisiDTO {
     roll: atisDTO(o.roll, o.roll.seed),
     cosmeticRoll: o.cosmeticRoll ? atisDTO(o.cosmeticRoll, o.cosmeticRoll.seed) : null,
     buybackUntil: new Date(son).toISOString(),
-    buybackAmount: paketBedeli(pack, para).buyback,
+    buybackAmount: geriAlimTutari(pack, para, o.gift),
     soldBackAt: o.soldBackAt?.toISOString() ?? null,
     createdAt: o.createdAt.toISOString(),
   };
@@ -172,18 +213,29 @@ async function sonrakiAcilisMs(uid: string, o: { createdAt: Date; id: string }):
 
 // ── Uçlar ───────────────────────────────────────────────────────────────────
 
-export function paketListesi(): PaketDTO[] {
-  return paketKatalogu();
+/**
+ * `GET /sk/packs` — katalog + bu oyuncunun hediye paketi hâlâ açılabilir mi
+ * (bağlı cüzdan ve `giftPackOpenedAt` boş). Bağlı olmayan oyuncuya da katalog
+ * döner; hediye `available: false` (açılış zaten `ACCOUNT_REQUIRED` der).
+ */
+export async function paketListesi(uid: string): Promise<PaketDTO[]> {
+  const w = await prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true, giftPackOpenedAt: true } });
+  return paketKatalogu(w?.connectedAt != null && w.giftPackOpenedAt == null);
 }
 
 export interface AcGirdisi {
   openingId: string;
   packId: PackDef['id'];
   currency: PaketParasi;
+  /** S2-k · hediye paketi (yalnız Cosmetic; ücretsiz; cüzdan başına bir kez). */
+  gift?: boolean;
 }
 
+const hediyeKullanildi = () =>
+  new HttpError(409, 'The gift pack is already open.', undefined, 'GIFT_PACK_USED');
+
 /** Ücreti düşer; yetmezse 409 `INSUFFICIENT_<GOLD|H2O>` (tx zehirlenmez: hata yazıdan önce). */
-async function ucretAl(tx: TxOnly, uid: string, para: PaketParasi, miktar: number): Promise<void> {
+async function ucretAl(tx: TxOnly, uid: string, para: Exclude<PaketParasi, 'keys'>, miktar: number): Promise<void> {
   try {
     await consumeUserItemByCode(tx, uid, PARA_ESYASI[para], miktar);
   } catch (e) {
@@ -196,9 +248,10 @@ async function ucretAl(tx: TxOnly, uid: string, para: PaketParasi, miktar: numbe
   }
 }
 
-/** Ödül kökeni — gold'da EARNED, H2O'da H2O yığınının kökeni (dosya başlığı). */
+/** Ödül kökeni — gold'da ve KEYS'te EARNED, H2O'da H2O yığınının kökeni (dosya başlığı). */
 async function odulKokeni(tx: TxOnly, uid: string, para: PaketParasi): Promise<ItemOrigin> {
   if (para === 'gold') return 'EARNED';
+  if (para === 'keys') return 'EARNED'; // S2-k: KEYS yalnız kazanılır (h.42; satın alma kaynağı basamaz)
   const satir = await tx.userItem.findFirst({
     where: { userId: uid, level: 0, item: { itemCode: 'H2O' } },
     select: { origin: true },
@@ -214,83 +267,117 @@ export async function paketAc(
   await bagliHesap(uid);
   const pack = PACK_BY_ID[g.packId];
   if (!pack) throw new HttpError(400, 'Unknown pack', undefined, 'UNKNOWN_PACK');
+  const gift = g.gift === true;
+  if (gift && pack.id !== HEDIYE_PAKETI) {
+    throw new HttpError(400, 'The gift pack is a Cosmetic Pack.', undefined, 'GIFT_PACK_COSMETIC_ONLY');
+  }
+  // Hediye açılışı gold diye kaydedilir (prototip); istekteki para yok sayılır.
+  const para: PaketParasi = gift ? 'gold' : g.currency;
 
-  const { satir, created } = await prisma.$transaction(async (tx) => {
-    await kilitle(tx, uid);
-    const once = await tx.skPackOpening.findUnique({
-      where: { userId_openingId: { userId: uid, openingId: g.openingId } },
-      include: ACILIS_ILISKILERI,
-    });
-    if (once) return { satir: once, created: false };
-
-    const bedel = paketBedeli(pack, g.currency);
-    const { replayed } = await applyMutationTx(tx, {
-      userId: uid,
-      kind: 'SK_PACK_OPEN',
-      source: 'GAMEPLAY',
-      deltaGold: 0,
-      idempotencyKey: acilisAnahtari(uid, g.openingId),
-      refId: g.openingId,
-      description: `SK ${pack.name} · ${bedel.price + bedel.chainFee} ${g.currency === 'gold' ? 'gold' : 'centi-H2O'} (price ${bedel.price} + chain fee ${bedel.chainFee})`,
-    });
-    if (replayed) {
-      // Kilit altında satır yokken kayıt varsa: yarım kalmış bir yazım — uydurma cevap verilmez.
-      throw new HttpError(409, 'Opening could not be claimed', { openingId: g.openingId }, 'OPENING_CLAIM_LOST');
-    }
-    await ucretAl(tx, uid, g.currency, bedel.price + bedel.chainFee);
-    const origin = await odulKokeni(tx, uid, g.currency);
-    // Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2).
-    const nakit = origin === 'PURCHASE';
-
-    const atis = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
-    const satirOrani = pickOdds(pack, atis.bps);
-    const etiket = pack.name;
-    let odul: OdulKaydi;
-    let kozmetikAtisId: string | null = null;
-
-    if (satirOrani.reward.type === 'cosmetic') {
-      const ikinci = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
-      kozmetikAtisId = ikinci.rollId;
-      const def = pickCosmetic(satirOrani.reward.rarity, ikinci.bps);
-      const { serialCounter: seri } = await tx.skWallet.upsert({
-        where: { userId: uid },
-        create: { userId: uid, serialCounter: 1 },
-        update: { serialCounter: { increment: 1 } },
-        select: { serialCounter: true },
+  let sonuc: { satir: AcilisSatiri; created: boolean };
+  try {
+    sonuc = await prisma.$transaction(async (tx) => {
+      await kilitle(tx, uid);
+      const once = await tx.skPackOpening.findUnique({
+        where: { userId_openingId: { userId: uid, openingId: g.openingId } },
+        include: ACILIS_ILISKILERI,
       });
-      const esya = await addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
-      await tx.userItem.update({ where: { id: esya.id }, data: { cosmeticVariant: def.id } });
-      const yuzey = kozmetikOdulu(def.id, seri, KOZMETIK_SEZONU) as PaketOdulu;
-      odul = { ...yuzey, rarityRow: satirOrani.rarity, origin, userItemId: esya.id };
-    } else {
-      const { copy, boost } = satirOrani.reward;
-      if (copy > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_COPY_SCROLL', copy, 0, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
-      if (boost > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_BOOST_SCROLL', boost, 0, nakit ? 'PURCHASE' : 'EARNED', 'PURCHASED_GOLD', etiket);
-      odul = { type: 'scrolls', copy, boost, rarityRow: satirOrani.rarity, origin };
-    }
+      if (once) return { satir: once, created: false };
 
-    const yeni = await tx.skPackOpening.create({
-      data: {
+      const bedel = gift ? { price: 0, chainFee: 0, buyback: hediyeBedeli().buyback } : paketBedeli(pack, para);
+      const toplam = bedel.price + bedel.chainFee;
+      const { replayed } = await applyMutationTx(tx, {
         userId: uid,
-        openingId: g.openingId,
-        packId: PAKET_ENUM[pack.id],
-        currency: PARA_ENUM[g.currency],
-        price: bedel.price,
-        chainFee: bedel.chainFee,
-        rollId: atis.rollId,
-        oddsRowId: satirOrani.id,
-        rewardJson: odul as unknown as Prisma.InputJsonValue,
-        cosmeticRollId: kozmetikAtisId,
-        buybackUntil: new Date(now.getTime() + GERI_ALIM_PENCERESI_MS),
-        createdAt: now,
-      },
-      include: ACILIS_ILISKILERI,
+        kind: 'SK_PACK_OPEN',
+        source: 'GAMEPLAY',
+        deltaGold: 0,
+        // KEYS ile açılışta ücret geçidin kendisinde düşer (yetmezse 409 NO_KEYS, hiçbir şey yazılmaz).
+        deltaKeyUnits: para === 'keys' ? -BigInt(toplam) : 0n,
+        idempotencyKey: gift ? hediyeAnahtari(uid) : acilisAnahtari(uid, g.openingId),
+        refId: g.openingId,
+        description: gift
+          ? `SK ${pack.name} · gift pack (free, once per wallet)`
+          : `SK ${pack.name} · ${toplam} ${BIRIM[para]} (price ${bedel.price} + chain fee ${bedel.chainFee})`,
+      });
+      if (replayed) {
+        // Hediye: anahtar oyuncu başına tek — başka openingId ile ikinci hediye.
+        if (gift) throw hediyeKullanildi();
+        // Kilit altında satır yokken kayıt varsa: yarım kalmış bir yazım — uydurma cevap verilmez.
+        throw new HttpError(409, 'Opening could not be claimed', { openingId: g.openingId }, 'OPENING_CLAIM_LOST');
+      }
+      if (gift) {
+        const w = await tx.skWallet.updateMany({
+          where: { userId: uid, giftPackOpenedAt: null },
+          data: { giftPackOpenedAt: now },
+        });
+        if (w.count !== 1) throw hediyeKullanildi();
+      } else if (para !== 'keys') {
+        await ucretAl(tx, uid, para, toplam);
+      }
+      const origin = await odulKokeni(tx, uid, para);
+      // Köken çağrı yerinde LİTERAL yazılır (tests/user/koken-acik-yazilir §2).
+      const nakit = origin === 'PURCHASE';
+      // Kazanım izi: oyun içi parayla alındı (`PURCHASED_GOLD`); hediye bedava → `UNKNOWN` (rozet basmaz).
+      const iz = gift ? 'UNKNOWN' : 'PURCHASED_GOLD';
+
+      const atis = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
+      const satirOrani = pickOdds(pack, atis.bps);
+      const etiket = gift ? HEDIYE_ETIKETI : pack.name;
+      let odul: OdulKaydi;
+      let kozmetikAtisId: string | null = null;
+
+      if (satirOrani.reward.type === 'cosmetic') {
+        const ikinci = await zarAt(tx, uid, { purpose: 'PACK', refId: g.openingId, now });
+        kozmetikAtisId = ikinci.rollId;
+        const def = pickCosmetic(satirOrani.reward.rarity, ikinci.bps);
+        const { serialCounter: seri } = await tx.skWallet.upsert({
+          where: { userId: uid },
+          create: { userId: uid, serialCounter: 1 },
+          update: { serialCounter: { increment: 1 } },
+          select: { serialCounter: true },
+        });
+        const esya = await addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, nakit ? 'PURCHASE' : 'EARNED', iz, etiket);
+        await tx.userItem.update({ where: { id: esya.id }, data: { cosmeticVariant: def.id } });
+        const yuzey = kozmetikOdulu(def.id, seri, KOZMETIK_SEZONU) as PaketOdulu;
+        odul = { ...yuzey, rarityRow: satirOrani.rarity, origin, userItemId: esya.id };
+      } else {
+        const { copy, boost } = satirOrani.reward;
+        if (copy > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_COPY_SCROLL', copy, 0, nakit ? 'PURCHASE' : 'EARNED', iz, etiket);
+        if (boost > 0) await addUserItemByCode(tx, uid, 'REFINEMENT_BOOST_SCROLL', boost, 0, nakit ? 'PURCHASE' : 'EARNED', iz, etiket);
+        odul = { type: 'scrolls', copy, boost, rarityRow: satirOrani.rarity, origin };
+      }
+
+      const yeni = await tx.skPackOpening.create({
+        data: {
+          userId: uid,
+          openingId: g.openingId,
+          packId: PAKET_ENUM[pack.id],
+          currency: PARA_ENUM[para],
+          gift,
+          price: bedel.price,
+          chainFee: bedel.chainFee,
+          rollId: atis.rollId,
+          oddsRowId: satirOrani.id,
+          rewardJson: odul as unknown as Prisma.InputJsonValue,
+          cosmeticRollId: kozmetikAtisId,
+          buybackUntil: new Date(now.getTime() + GERI_ALIM_PENCERESI_MS),
+          createdAt: now,
+        },
+        include: ACILIS_ILISKILERI,
+      });
+      return { satir: yeni, created: true };
     });
-    return { satir: yeni, created: true };
-  });
+  } catch (e) {
+    if (e instanceof HttpError && e.code === 'NO_KEYS') {
+      const bedel = paketBedeli(pack, 'keys');
+      throw new HttpError(409, 'Not enough KEYS for this pack', { need: bedel.price + bedel.chainFee }, 'INSUFFICIENT_KEYS');
+    }
+    throw e;
+  }
+  const { satir, created } = sonuc;
 
   if (created) {
-    logger.info('sk.pack.opened', { userId: uid, openingId: g.openingId, packId: g.packId, currency: g.currency, oddsId: satir.oddsRowId });
+    logger.info('sk.pack.opened', { userId: uid, openingId: g.openingId, packId: g.packId, currency: para, gift, oddsId: satir.oddsRowId });
     try {
       await recordActivity(uid, 'EXECUTE');
     } catch (error) {
@@ -298,7 +385,7 @@ export async function paketAc(
     }
     skCuzdanDurt(uid, 'pack');
   }
-  const [sonraki, balances] = await Promise.all([sonrakiAcilisMs(uid, satir), skBakiyeleri(uid)]);
+  const [sonraki, balances] = await Promise.all([sonrakiAcilisMs(uid, satir), bakiyeler(uid)]);
   return { created, opening: acilisDTO(satir, sonraki), balances };
 }
 
@@ -339,24 +426,26 @@ export async function paketGeriSat(
 
     await odulGeriAl(tx, uid, odulKaydi(o.rewardJson));
     const para = ENUM_PARA[o.currency];
-    const iade = paketBedeli(PACK_BY_ID[ENUM_PAKET[o.packId]], para).buyback;
+    const iade = geriAlimTutari(PACK_BY_ID[ENUM_PAKET[o.packId]], para, o.gift);
     await applyMutationTx(tx, {
       userId: uid,
       kind: 'SK_PACK_BUYBACK',
       source: 'GAMEPLAY',
       deltaGold: para === 'gold' ? iade : 0,
+      // KEYS: oyuncunun kendi KEYS'inin %85'i geri (GAMEPLAY; satın alma yolu değil — h.42 invaryantı yerinde).
+      deltaKeyUnits: para === 'keys' ? BigInt(iade) : 0n,
       items: para === 'h2o' ? [{ itemCode: 'H2O', quantity: iade }] : undefined,
       acquisition: 'UNKNOWN',
       idempotencyKey: geriAlimAnahtari(uid, openingId),
       refId: openingId,
-      description: `SK pack sell-back 85% · ${iade} ${para === 'gold' ? 'gold' : 'centi-H2O'}`,
+      description: `SK ${o.gift ? 'gift pack' : 'pack'} sell-back 85% · ${iade} ${BIRIM[para]}`,
     });
     await tx.skPackOpening.update({ where: { id: o.id }, data: { soldBackAt: now } });
     return { refund: iade, currency: para };
   });
   logger.info('sk.pack.sold_back', { userId: uid, openingId, refund: sonuc.refund, currency: sonuc.currency });
   skCuzdanDurt(uid, 'pack');
-  return { ...sonuc, balances: await skBakiyeleri(uid) };
+  return { ...sonuc, balances: await bakiyeler(uid) };
 }
 
 /** Açılış defteri — yeniden eskiye, keyset (`cursor` = son görülen `id`). */

@@ -4564,6 +4564,8 @@ model SkWallet {
   trialReplayTier SkTier?
   /// G4 başlangıç kiti (`SK_STARTER_KIT`) verildiği an — hesap başına bir kez.
   kitGrantedAt    DateTime?
+  /// S2-k hediye paketi: cüzdan başına bir kez ücretsiz Cosmetic Pack açıldığı an.
+  giftPackOpenedAt DateTime?
   /// Hesap başına artan seri no sayacı (klavye/Master `#0001`).
   serialCounter   Int               @default(0)
   // M3-A (S3-A kesim, 2026-09-28; M2 §8.3a KARAR): KEYS bakiyesi, 1 KEYS = 1e8
@@ -5724,6 +5726,8 @@ enum SkTier {
 enum SkKeyboardStatus {
   ACTIVE
   EMBER
+  /// S2-k: Quantum Reforge'da aynı-eşya malzemesi olarak harcandı (satır kalır).
+  CONSUMED
 }
 
 /// Zar atışının kime ait olduğu.
@@ -5741,6 +5745,8 @@ enum SkPackId {
 enum SkPackCurrency {
   GOLD
   H2O
+  /// S2-k: KEYS (tutar keyUnits; 1 KEYS = 1e8).
+  KEYS
 }
 
 /// SK klavyesi ya da Master'ı — bir `UserItem` satırının (kod `SK_KEYBOARD` /
@@ -5848,6 +5854,8 @@ model SkForgeLog {
   costKeys   Decimal  @default(0) @db.Decimal(36, 0)
   chanceBps  Int
   rollId     String   @unique
+  /// S2-k: harcanan aynı-eşya kopyasının `SkKeyboard.id`si; null = Copy Scroll.
+  materialKeyboardId String?
   success    Boolean
   /// Vuruşun istemciye dönen cevabı — aynı `strikeId` bunu aynen alır.
   resultJson Json?
@@ -5878,6 +5886,8 @@ model SkPackOpening {
   cosmeticRollId String?        @unique
   buybackUntil   DateTime
   soldBackAt     DateTime?
+  /// S2-k: cüzdan başına tek ücretsiz Cosmetic Pack (kısmi tekil `SkPackOpening_one_gift_per_user`).
+  gift           Boolean        @default(false)
   createdAt      DateTime       @default(now())
 
   user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)

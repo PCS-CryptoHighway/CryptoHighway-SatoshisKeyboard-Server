@@ -17,11 +17,18 @@ const ACILIS_KIMLIGI = /^[A-Za-z0-9_-]{8,64}$/;
 const kucukHarf = (v: unknown) => (typeof v === 'string' ? v.toLowerCase() : v);
 
 export const paketAcSchema = z.object({
-  body: z.object({
-    openingId: z.string({ required_error: 'openingId is required' }).regex(ACILIS_KIMLIGI, 'openingId must be 8-64 of [A-Za-z0-9_-]'),
-    packId: z.preprocess(kucukHarf, z.enum(['scroll', 'cosmetic'], { required_error: 'packId is required' })),
-    currency: z.preprocess(kucukHarf, z.enum(PAKET_PARALARI, { required_error: 'currency is required' })),
-  }),
+  body: z
+    .object({
+      openingId: z.string({ required_error: 'openingId is required' }).regex(ACILIS_KIMLIGI, 'openingId must be 8-64 of [A-Za-z0-9_-]'),
+      packId: z.preprocess(kucukHarf, z.enum(['scroll', 'cosmetic'], { required_error: 'packId is required' })),
+      // S2-k: `keys` döndü; hediye paketinde para verilmeyebilir (gold diye kaydedilir).
+      currency: z.preprocess(kucukHarf, z.enum(PAKET_PARALARI)).optional(),
+      gift: z.boolean({ invalid_type_error: 'gift must be true or false' }).optional(),
+    })
+    .superRefine((b, ctx) => {
+      if (!b.gift && b.currency === undefined) ctx.addIssue({ code: z.ZodIssueCode.custom, path: ['currency'], message: 'currency is required' });
+    })
+    .transform((b) => ({ ...b, currency: b.currency ?? 'gold' })),
 });
 
 function uidOf(req: AuthRequest): string {
@@ -32,8 +39,7 @@ function uidOf(req: AuthRequest): string {
 
 export async function paketListesiHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    uidOf(req);
-    res.json(paketListesi());
+    res.json(await paketListesi(uidOf(req)));
   } catch (error) {
     next(error);
   }
