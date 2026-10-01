@@ -1,0 +1,87 @@
+SK CÜZDAN · KEYS + HER BAĞLANANA PAKET · MUTASYON KARNESİ (S2-e', 2026-10-01)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-cuzdan-paket.test.ts → YEŞİL  (Tests:       10 passed, 10 total)
+K1 · paket anahtarı her çağrıda değişir
+    ✓ KIRMIZI — Tests:       5 failed, 5 passed, 10 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (70 ms)
+      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (43 ms)
+      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (52 ms)
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (42 ms)
+K2 · kit anahtarı her çağrıda değişir
+    ✓ KIRMIZI — Tests:       5 failed, 5 passed, 10 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (82 ms)
+      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (48 ms)
+      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (72 ms)
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (56 ms)
+K3 · CH /users/me/link yolu kancasız
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (34 ms)
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (6 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez
+      ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
+K4 · POST /users yolu kancasız
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (11 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez
+K5 · balances.keyUnits alanı yok
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P7'): EVET
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (6 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
+K6 · keyUnits defterden okunmaz
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P7'): EVET
+      ✕ P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da (14 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P7 · KEYS: balances.keyUnits geçidin KEYS defterini okur; paket cevabı da
+K7 · CH kancasının bayrak kapısı sökülür
+    ✓ KIRMIZI — Tests:       9 failed, 1 passed, 10 total
+    kendi testi kırıldı mı ('P1'): EVET
+      ✕ P1 · SK kapalıyken CH yolları 1.3 gibi: bağlar/kaydeder, paket yazmaz (158 ms)
+      ✕ P2 · yol 1 (uyanış sheet'i) → bir kez; CH bağlama ve okuma ikincisini vermez (18 ms)
+      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (54 ms)
+      ✕ P4 · yol 3 (Apple ile yeni kalıcı hesap) → bir kez; tekrar ve sheet ikincisini vermez (39 ms)
+K8 · POST /users kancasında kanıt şartı yok
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P5'): EVET
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (23 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz
+K9 · CH kancasında linkedAt şartı yok
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P5'): EVET
+      ✕ P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz (59 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P5 · e-posta kaydı POST /users'ta almaz, sheet'ten bağlayınca bir kez alır; kalıcı hesap /users/me/link'ten alamaz
+K10 · cuzdanBagla birthDate'i geçirmez
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P8'): EVET
+      ✕ P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır (20 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır
+K11 · denetleyici birthDate'i okumaz
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P8'): EVET
+      ✕ P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır (25 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P8 · birthDate: doğum tarihsiz WEB misafiri sheet'ten yaş kapısıyla bağlanır
+K12 · soru hakkı üç
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('P9'): EVET
+      ✕ P0 · CH kancasının bayrağı /sk/wallet bayrağıyla aynı (2 ms)
+      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (47 ms)
+      ✕ P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0 (12 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P0 · CH kancasının bayrağı /sk/wallet bayrağıyla aynı
+K13 · bağlıyken soru hakkı sıfırlanmaz
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez (84 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P3 · yol 2 (CH /users/me/link) → bir kez; sheet'ten bağlanış ikincisini vermez
+K14 · "Not now" hak düşmez
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('P9'): EVET
+      ✕ P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0 (17 ms)
+      ● S2-e' · her bağlanana başlangıç paketi › P9 · soru hakkı: iki soru, her "Not now" bir hak düşer, bağlıyken 0
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       10 passed, 10 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
