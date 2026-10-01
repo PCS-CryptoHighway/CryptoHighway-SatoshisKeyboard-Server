@@ -87,14 +87,14 @@
    "zincir": "on-chain",
    "nedir": "Design, not in the game yet: What the game earns when players trade KEYS and H2O inside it.",
    "nasil": [
-    "Trades run through the Jupiter Plugin embedded in the game, with the wallet you already connected.",
+    "Trades run through the swap plugin embedded in the game, with the wallet you already connected.",
     "The game’s referral fee is between 50 and 255 basis points; Jupiter keeps 20% of it.",
     "It is new revenue for the buyback budget."
    ],
    "prototip": "Not in this game yet: no figure is shown.",
-   "urun": "Jupiter Plugin referral account.",
+   "urun": "Swap plugin referral account.",
    "urunKarari": true,
-   "kararRef": "Design doc · Jupiter in the game",
+   "kararRef": "Design doc · Swap plugin in the game",
    "dengeler": [
     "Real money moving on the game screen can blur the feeling that the game has no real-money trading."
    ]
@@ -109,7 +109,7 @@
     "The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain."
    ],
    "prototip": "Not in this game yet: no figure is shown.",
-   "urun": "Jupiter Lock: open source, audited twice by OtterSec and Sec3.",
+   "urun": "The token lock: open source, audited twice by OtterSec and Sec3.",
    "urunKarari": true,
    "kararRef": "Design doc · Community (council and voting)"
   },

@@ -148,11 +148,8 @@ export const createUserSubscription = async (data: unknown) => {
       // tier-grant (P1X/item ödülü) bilinçli olarak verilmez — comp/manuel abonelik için
       // ödül dağıtımı ürün kararı + idempotency gerektirir (webhook/monthly-grant job birincil yol).
       if (plan.roleToAssignId && subscription.status === SubscriptionStatus.ACTIVE) {
-        await tx.userRole.upsert({
-          where: { userId_roleId: { userId: cmd.userId, roleId: plan.roleToAssignId } },
-          update: {},
-          create: { userId: cmd.userId, roleId: plan.roleToAssignId },
-        });
+        // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+        await tx.userRole.createMany({ data: { userId: cmd.userId, roleId: plan.roleToAssignId }, skipDuplicates: true });
         logger.info('userSubscription.role.assigned', {
           userId: cmd.userId,
           roleId: plan.roleToAssignId,
@@ -203,11 +200,8 @@ export const updateUserSubscription = async (data: unknown) => {
       const roleId = updated.subscriptionPlan?.roleToAssignId;
       if (roleId && cmd.status) {
         if (cmd.status === SubscriptionStatus.ACTIVE) {
-          await tx.userRole.upsert({
-            where: { userId_roleId: { userId: updated.userId, roleId } },
-            update: {},
-            create: { userId: updated.userId, roleId },
-          });
+          // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+          await tx.userRole.createMany({ data: { userId: updated.userId, roleId }, skipDuplicates: true });
         } else if (
           cmd.status === SubscriptionStatus.EXPIRED ||
           cmd.status === SubscriptionStatus.CANCELED

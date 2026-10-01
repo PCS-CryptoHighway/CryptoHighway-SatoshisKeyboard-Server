@@ -74,13 +74,11 @@ export async function beatKaydet(
 
   const once = await prisma.skOnboarding.findUnique({ where: { userId: uid }, select: SECIM });
   if (!once) {
-    const yeni = await prisma.skOnboarding.upsert({
-      where: { userId: uid },
-      create: { userId: uid, lastBeat: beat, startedAt: now },
-      update: {},
-      select: SECIM,
-    });
-    // upsert'ü başka bir istek kazandıysa, bu beat onun üstüne ileri mi?
+    // Yarışsız "yoksa doğar" (ON CONFLICT DO NOTHING): boş update'li upsert
+    // SELECT + INSERT koşar, eşzamanlı ilk kayıtta P2002 (500) verirdi.
+    await prisma.skOnboarding.createMany({ data: { userId: uid, lastBeat: beat, startedAt: now }, skipDuplicates: true });
+    const yeni = await prisma.skOnboarding.findUniqueOrThrow({ where: { userId: uid }, select: SECIM });
+    // İlk kaydı başka bir istek kazandıysa, bu beat onun üstüne ileri mi?
     if (yeni.lastBeat === beat) return { ...durum(yeni), advanced: true };
     return beatKaydet(uid, beat, now);
   }

@@ -17,6 +17,11 @@ dokunulmaz.
   M11 manifest grup sayısı elle değişir           → I6 MANİFEST
   M12 manifest yerTutucu listesinden biri düşer   → I5 YER TUTUCU
   M13 EN klasörü yok                              → 2 (ÖLÇÜLEMEDİ, temiz değil)
+  M14 TR'den silinen anahtar bekleyen'e yazılır   → YEŞİL değil KONTROL (izinli istisna)
+  M15 bekleyen listede ama TR'de duruyor          → I2 PARİTE (bayat bekleyen)
+  M16 bekleyen listesinde EN'de olmayan anahtar   → I2 PARİTE
+  M17 biçim dizesinde iOS `%%` kaçışı geri döner  → I4 BİÇİM
+  M18 `%%d`: kaçışın ardındaki harf belirteç sanılmasın, `%%` yine yakalansın → I4 BİÇİM
 
 KONTROL: dokunulmamış kopya YEŞİL kalmalı.
 
@@ -103,6 +108,32 @@ def m_en_yok(k):
     shutil.rmtree(k / "i18n/en")
 
 
+def _bekleyen(k, liste):
+    js(k / "index.json", lambda d: d["i18n"].__setitem__("bekleyen", {"tr": liste}))
+
+
+def m_bekleyen_izinli(k):  # kontrol: izinli istisna yeşil kalmalı
+    anahtar = ilk(js(k / "i18n/tr/bar.json"))
+    js(k / "i18n/tr/bar.json", lambda d: d.pop(anahtar))
+    _bekleyen(k, [f"bar:{anahtar}"])
+
+
+def m_bekleyen_bayat(k):
+    _bekleyen(k, [f"bar:{ilk(js(k / 'i18n/tr/bar.json'))}"])
+
+
+def m_bekleyen_yetim(k):
+    _bekleyen(k, ["bar:yok.boyle.anahtar"])
+
+
+def m_yuzde(k):
+    js(k / "i18n/tr/ajan.json", lambda d: d.__setitem__("trailingEtiketi", "Trailing stop %%{{p1}}"))
+
+
+def m_yuzde_d(k):
+    js(k / "i18n/tr/ajan.json", lambda d: d.__setitem__("trailingEtiketi", "Trailing stop %%done {{p1}}"))
+
+
 MUTASYONLAR = [
     ("M1", "TR'den bir anahtar silinir", m_sil, 1, "I2 PARİTE"),
     ("M2", "EN'e fazladan anahtar", m_ekle, 1, "I2 PARİTE"),
@@ -117,6 +148,11 @@ MUTASYONLAR = [
     ("M11", "manifest grup sayısı elle", m_grup, 1, "I6 MANİFEST"),
     ("M12", "manifest yerTutucu eksik", m_yt, 1, "I5 YER TUTUCU"),
     ("M13", "EN klasörü yok", m_en_yok, 2, "ÖLÇÜLEMEDİ"),
+    ("M14", "TR eksik ama bekleyen listesinde (izinli, KONTROL)", m_bekleyen_izinli, 0, "TR bekleyen 1"),
+    ("M15", "bekleyen listede ama TR'de duruyor", m_bekleyen_bayat, 1, "I2 PARİTE"),
+    ("M16", "bekleyen EN'de olmayan anahtar", m_bekleyen_yetim, 1, "I2 PARİTE"),
+    ("M17", "biçim dizesinde iOS %% kaçışı", m_yuzde, 1, "I4 BİÇİM"),
+    ("M18", "%%d kaçışı (belirteç sanılmadan) yakalanır", m_yuzde_d, 1, "iOS yüzde kaçışı"),
 ]
 
 
@@ -132,7 +168,7 @@ def kopya(tmp):
 
 
 def main():
-    satirlar = ["SK I18N EVİ · MUTASYON KARNESİ (S-A2, 2026-09-28)", ""]
+    satirlar = ["SK I18N EVİ · MUTASYON KARNESİ (S-A2 2026-09-28 · yeniden tohum 862 anahtar 2026-09-30)", ""]
     kotu = 0
     yakalanan = 0
     with tempfile.TemporaryDirectory() as tmp:

@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "1da020d769ffce018374d4cfe16493ed5f48d6ba",
-   "dal": "sk",
+   "commit": "abf0592b1f01917d303198f618b482a96e07cd32",
+   "dal": "abf0592b",
    "kirli": false,
-   "tarih": "2026-09-28"
+   "tarih": "2026-09-30"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -16,26 +16,43 @@
    "yol": "src/content/sk/i18n/<dil>/<grup>.json",
    "namespace": "grup = iOS anahtarının 2. parçası",
    "anahtar": "düz; `sk.<grup>.` ön eki atılır; keySeparator: false (iç içe olamaz: önek çakışması)",
-   "yerTutucu": "{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)"
+   "yerTutucu": "{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)",
+   "yuzde": "yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen",
+   "bekleyen": "iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)"
   },
   "diller": [
    "en",
    "tr"
   ],
-  "anahtar": 244,
+  "anahtar": 862,
   "grup": {
    "bar": 6,
-   "birim": 2,
-   "cekmece": 97,
+   "birim": 3,
+   "cekmece": 98,
    "pending": 1,
    "rail": 2,
    "sekme": 7,
    "bilgi": 11,
    "iz": 26,
    "kabuk": 9,
-   "pil": 11,
+   "pil": 13,
    "cip": 56,
-   "bolum": 16
+   "bolum": 16,
+   "m3": 138,
+   "arcade": 47,
+   "events": 23,
+   "rozet": 6,
+   "terminal": 120,
+   "klavye": 1,
+   "zaman": 1,
+   "ajan": 129,
+   "pro": 8,
+   "caravan": 7,
+   "ors": 84,
+   "paket": 50
+  },
+  "bekleyen": {
+   "tr": []
   },
   "yerTutucu": {
    "iz:sonOlcum": {
@@ -52,6 +69,828 @@
     ],
     "tr": [
      "%@"
+    ]
+   },
+   "arcade:filtre.hepsi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:filtre.dk": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:havuz.baslik": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "arcade:kilit": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:kapanis": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:kat": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:havuz": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:giris": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:icindesin": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "arcade:serix": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "arcade:seri": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:sonuc.baslik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:gitti": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:gitti.kucuk": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:kilitten": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "arcade:tahta.oyuncu": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:tahta.tur": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "events:acikSayisi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "events:kapanis": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "events:soru": {
+    "en": [
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "events:simdi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "events:odeme": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "events:al": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "terminal:grafik.baslik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "terminal:sonGorulen": {
+    "en": [
+     "%@",
+     "%d"
+    ],
+    "tr": [
+     "%@",
+     "%d"
+    ]
+   },
+   "terminal:sonGorulenKisa": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "terminal:yeniPozisyon": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "terminal:akis.likidasyon": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "terminal:jeton.baslik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "terminal:tahta.oyuncuTek": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "terminal:tahta.oyuncuCok": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "terminal:tahta.tutuyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:kapsam": {
+    "en": [
+     "%@",
+     "%d",
+     "%d",
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%@",
+     "%d",
+     "%d",
+     "%d",
+     "%d"
+    ]
+   },
+   "ajan:selamlama": {
+    "en": [
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:piyasaTek": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ajan:piyasaCok": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ajan:kosulTek": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ajan:kosulCok": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ajan:okumaYok": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:okuma": {
+    "en": [
+     "%@",
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:okumaKisa": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:likMesafesi": {
+    "en": [
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:kopyaYok": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:kopyalandi": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:yardim.4": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:yardim.5": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:tetikSayiIste": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:tetikFormda": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:trailingEtiketi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:modZaten": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:modGecis": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:kosullarTemizlendi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:kosulKademeKapali": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:kosulKapasiteDolu": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:kosulListesiBos": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ajan:izlemeBirakildi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:izleniyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:izleSoyle": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:izlemeKapasiteDolu": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:izlemeKapasiteDolu.uzeri": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:okuyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:emirHazir": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:kaldiracNotu": {
+    "en": [
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:tusuBas": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:pozisyonSatiri": {
+    "en": [
+     "%@",
+     "%@",
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:bakiye": {
+    "en": [
+     "%@",
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@",
+     "%@"
+    ]
+   },
+   "ajan:bataryaTek": {
+    "en": [
+     "%d",
+     "%@"
+    ],
+    "tr": [
+     "%2$@",
+     "%1$d"
+    ]
+   },
+   "ajan:bataryaCok": {
+    "en": [
+     "%d",
+     "%@"
+    ],
+    "tr": [
+     "%2$@",
+     "%1$d"
+    ]
+   },
+   "ajan:aciliyor": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ajan:sozluk.leverage.simdi": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "terminal:poz.likYakin": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "terminal:kayit.ayMaliyeti": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "terminal:kayit.maliyet": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "terminal:klavye.batarya": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ors:adalet.atis": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:adalet.taahhut": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ors:adalet.tutmuyor": {
+    "en": [
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%d",
+     "%d"
+    ]
+   },
+   "ors:adalet.tutuyor": {
+    "en": [
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%d",
+     "%d"
+    ]
+   },
+   "ors:merdiven.seviye": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:orsu.donusum": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ors:orsu.kunye": {
+    "en": [
+     "%d",
+     "%04d"
+    ],
+    "tr": [
+     "%d",
+     "%04d"
+    ]
+   },
+   "ors:orsu.sans": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ors:orsu.sansboost": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "ors:orsu.sonraki": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:secici.kayip": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:seviye": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:tarif.boost": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:tarif.copy": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:tarif.donusum": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "ors:tarif.mastersinir": {
+    "en": [
+     "%@",
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%@",
+     "%d",
+     "%d"
+    ]
+   },
+   "ors:tarif.seviye": {
+    "en": [
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%d",
+     "%d"
     ]
    }
   }

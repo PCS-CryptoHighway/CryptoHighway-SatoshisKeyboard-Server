@@ -48,7 +48,7 @@
     "Açılış ücreti $5.000'lık dolumun %0,1'i, yani $5; kapanışta yine %0,1. Canlı kart açılışta ödediğini gösterir.",
     "Sonuç kartı döker: piyasanın verdiği, maliyetler, net ve başa baş için BTC'nin gereken hareketi."
    ],
-   "prototip": "First Strike'ın ücreti dolum başına %0,1. Fiyat etkisi, kayma ve borçlanma Jupiter Perps biçiminde oyun içi parametreler kullanır.",
+   "prototip": "First Strike'ın ücreti dolum başına %0,1. Fiyat etkisi, kayma ve borçlanma zincir üstü kaldıraçlı borsa biçiminde oyun içi parametreler kullanır.",
    "dengeler": [
     "Gerçek maliyetle lehine küçük bir hareket de zararla bitebilir: BTC önce başa baş hareketini geçmeli."
    ]

@@ -269,6 +269,10 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
       // tx dışı prisma + swap/badge yan etkileri taşıdığından burada KULLANILMAZ;
       // satır doğrudan tx ile yazılır. Akış earlyUserReward anchor'ı ile idempotent,
       // yine de unique çakışmalarına karşı upsert (userItemId+gameSlug).
+      // Boş update'li upsert'in eşzamanlı ilk yazım yarışı BURADA YOK: transaction
+      // `EARLY_USER_SLOT_LOCK` advisory kilidini tutar. `createMany skipDuplicates`e
+      // ÇEVRİLMEZ — hedefsiz ON CONFLICT ikinci tekil indeksi (userId+gameSlug+slot)
+      // de sessizce yutardı (tests/sk/sk-upsert-yarisi.test.ts sınıf nöbeti istisnası).
       if (keyboardUserItemId) {
         await tx.userItemEquipment.upsert({
           where: {
@@ -307,19 +311,8 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
 
         // Plan'ın rol ataması (idempotent upsert).
         if (basicPlan.roleToAssignId) {
-          await tx.userRole.upsert({
-            where: {
-              userId_roleId: {
-                userId: user.id,
-                roleId: basicPlan.roleToAssignId,
-              },
-            },
-            update: {},
-            create: {
-              userId: user.id,
-              roleId: basicPlan.roleToAssignId,
-            },
-          });
+          // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+          await tx.userRole.createMany({ data: { userId: user.id, roleId: basicPlan.roleToAssignId }, skipDuplicates: true });
         }
 
         // Tier grant — EARLY_ADOPTER reason. Legacy welcome content'e ek olarak
@@ -420,11 +413,8 @@ async function grantBasicSubscriptionOnly(tx: Parameters<Parameters<typeof prism
     },
   });
   if (basicPlan.roleToAssignId) {
-    await tx.userRole.upsert({
-      where: { userId_roleId: { userId, roleId: basicPlan.roleToAssignId } },
-      update: {},
-      create: { userId, roleId: basicPlan.roleToAssignId },
-    });
+    // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+    await tx.userRole.createMany({ data: { userId, roleId: basicPlan.roleToAssignId }, skipDuplicates: true });
   }
   await grantTierRewards(
     userId,

@@ -79,6 +79,12 @@ module.exports = {
   },
   moduleNameMapper: {
     '^nodemailer$': '<rootDir>/__mocks__/nodemailer.ts',
+    /* SUPERTEST YEREL BAĞI (2026-10-01): test sunucusu `[::]` yerine istemcinin
+     * aradığı `127.0.0.1`e özgül bağlanır — yoksa çekirdek başka sürecin
+     * 127.0.0.1 portunu verebiliyor, istek oraya gidiyordu ("socket hang up").
+     * Eşleme yalnız supertest'i içe aktaran dosyaya yük getirir; ayrıntı ve
+     * ölçüm dosyanın başında, nöbeti tests/utils/supertest-yerel-bag.test.ts. */
+    '^supertest$': '<rootDir>/tests/setup/supertest-yerel-bag.ts',
   },
   reporters: [
     'default',
