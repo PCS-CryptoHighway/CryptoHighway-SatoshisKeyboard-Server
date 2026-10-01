@@ -5,7 +5,7 @@
   "launch.page": {
    "baslik": "Virtual token launch",
    "zincir": "off-chain",
-   "nedir": "Launch a virtual token on Jupiter Studio’s bonding-curve rules, inside manipulation mode.",
+   "nedir": "Launch a virtual token on bonding-curve launch rules, inside manipulation mode.",
    "nasil": [
     "Pick a name (up to 24 characters) and a ticker (2–8 letters and digits), an optional dev buy ($0, $250, $1,000 or $5,000), anti-sniper protection and vesting (0–80%).",
     "Buys push the price up the curve; at a set size the token graduates to a pool.",
@@ -16,7 +16,7 @@
    "prototip": "Game server, real players only: nobody launches for you, nobody buys for you. A token with no trade for 6 hours expires: no new buys, selling back stays open.",
    "urun": "Game server, off-chain, with virtual dollars, following Studio’s rules; Studio itself isn’t called and nothing is minted.",
    "urunKarari": true,
-   "kararRef": "Design doc · Manipulation mode; Jupiter license",
+   "kararRef": "Design doc · Manipulation mode; API license",
    "dengeler": [
     "Launching a token and trading against the players who buy it moves profit very easily.",
     "Before the closed beta, Jupiter is asked for written approval of the virtual token launch (license items 3.2 and 3.3)."

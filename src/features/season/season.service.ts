@@ -156,11 +156,9 @@ async function ensureProgress(
   seasonId: string,
   tx: Prisma.TransactionClient = prisma,
 ) {
-  return tx.userSeasonProgress.upsert({
-    where: { userId_seasonId: { userId, seasonId } },
-    update: {},
-    create: { userId, seasonId },
-  });
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await tx.userSeasonProgress.createMany({ data: { userId, seasonId }, skipDuplicates: true });
+  return tx.userSeasonProgress.findUniqueOrThrow({ where: { userId_seasonId: { userId, seasonId } } });
 }
 
 // ── HOME ────────────────────────────────────────────────────────────────────
@@ -949,10 +947,10 @@ export async function grantSeasonPremiumByPackKey(
     return; // sezon paketi değil — normal PACK
   }
 
-  const progress = await tx.userSeasonProgress.upsert({
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await tx.userSeasonProgress.createMany({ data: { userId, seasonId: season.id }, skipDuplicates: true });
+  const progress = await tx.userSeasonProgress.findUniqueOrThrow({
     where: { userId_seasonId: { userId, seasonId: season.id } },
-    update: {},
-    create: { userId, seasonId: season.id },
     select: { premium: true, premiumTxId: true },
   });
   if (progress.premium) {

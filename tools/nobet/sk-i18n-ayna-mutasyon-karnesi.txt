@@ -1,0 +1,23 @@
+SK I18N TOHUMU ↔ iOS · MUTASYON KARNESİ (2026-09-30)
+süit: tests/sk/i18n-tohum-ayna.test.ts
+
+T0 · KONTROL dokunulmamış ağaç → YEŞİL 6/6
+T1 · eski 244'lük katalog geri döner
+    ✓ kırmızı ['A1', 'A2', 'A3', 'A4'] (beklenen ⊇ ['A1', 'A2', 'A3', 'A4'])
+T2 · bir TR değeri değişir
+    ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
+T3 · manifest özgün belirteci değişir
+    ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
+T4 · %% sızıntısı JSON'a döner
+    ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
+T5 · bayat grup dosyası
+    ✓ kırmızı ['A1', 'A2', 'A3'] (beklenen ⊇ ['A1', 'A3'])
+T6 · iOS TR'si olan anahtar bekleyen'e alınır
+    ✓ kırmızı ['A1', 'A2', 'A4', 'A5'] (beklenen ⊇ ['A1', 'A5'])
+T7 · üreticinin %% onarımı geri alınır
+    ✓ kırmızı ['A1'] (beklenen ⊇ ['A1'])
+T8 · iOS okunamaz
+    ✓ kırmızı ['SÜİT'] (beklenen ⊇ ['SÜİT'])
+      ölçülemedi: /yok/boyle/bir/ios/CryptoHighway/Localization/en.lproj/Localizable.strings yok (CHW_IOS_KOK?) — temiz DEĞİL
+
+SONUÇ: 8/8 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET

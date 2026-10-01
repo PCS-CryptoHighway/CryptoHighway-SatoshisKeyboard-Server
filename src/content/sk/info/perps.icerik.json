@@ -5,7 +5,7 @@
   "perps.flow": {
    "baslik": "Perps flow",
    "zincir": "on-chain",
-   "nedir": "Big positions opening and liquidations among this game’s players, beside the chart. Design, not in the game yet: the same flow read from Jupiter Perps.",
+   "nedir": "Big positions opening and liquidations among this game’s players, beside the chart. Design, not in the game yet: the same flow read from an on-chain perps exchange.",
    "nasil": [
     "Positions of $1,000 or more on BTC, ETH, SOL and JUP: a tenth of the biggest position a new player can open today (the $10,000 starter pack at 1x). Each row shows market, side, leverage and a size band, never a name or an account.",
     "A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.",
@@ -13,9 +13,9 @@
     "Everyone sees the same flow, so it is information, not an edge. A big liquidation also appears in world chat as a system line."
    ],
    "prototip": "Only real players’ positions, from the game server; nothing is invented and no wallet address is shown. When no one holds a big position, the panel says so and shows no numbers.",
-   "urun": "On-chain: read from the Jupiter Perps position accounts, because the Perps API is still being built. Reading them continuously has a running cost.",
+   "urun": "On-chain: read from the on-chain perps exchange’s position accounts, because the Perps API is still being built. Reading them continuously has a running cost.",
    "urunKarari": true,
-   "kararRef": "Design doc · Artifact, screen (real Jupiter Perps flow)",
+   "kararRef": "Design doc · Artifact, screen (real leveraged flow)",
    "dengeler": [
     "Continuous on-chain reads cost money every day.",
     "A liquidation feed can tempt players into chasing moves."

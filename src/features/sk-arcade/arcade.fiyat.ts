@@ -2,16 +2,17 @@
  * Arcade'in çok piyasalı fiyat kaynağı (M3 · S4-A, 2026-09-28)
  *
  * Strike'ın okuyucusu (`sk-onboarding/strike.fiyat.ts`) TEK anahtar okur
- * (`market:ticks:BTC:1s`). Arcade 22 havuzda 7 gerçek piyasa sorar; her
+ * (`market:ticks:BTC:1s`). Arcade yayındaki havuzlarda yalnız ilan edilen
+ * coinleri sorar (BTC · SOL · ETH · JUP · GOLD/PAXG); her
  * piyasa `binance.service` / `coingecko.proxy.job`'un yazdığı
  * `market:ticks:<MARKET>:1s` kümesinden, AYNI tazelik kuralıyla (≤ 5 sn)
  * okunur. Okuyucu piyasa başına bir kez kurulur.
  *
- *  · Anahtarı yazılmayan piyasa (bugün JUP · GOLD/PAXG · AAPL · NVDA: akış
- *    sunucuda yok) `null` döner → havuz `live:false`, giriş `PRICE_OFFLINE`.
- *    Akış geldiği gün (E-S PAXG, bStocks) havuz kendiliğinden açılır;
- *    burada değişecek bir şey yok.
- *  · `SIM:` sembolleri hiç sorulmaz — yayında değiller (`arcade-tur.rules`).
+ *  · Anahtarı yazılmayan piyasa (akış o an sunucuda yoksa) `null` döner →
+ *    havuz `live:false`, giriş `PRICE_OFFLINE`. Akış geldiği gün havuz
+ *    kendiliğinden açılır; burada değişecek bir şey yok.
+ *  · Kapsam dışı piyasalar (`SIM:`, hisse/şirket, KEYS · H2O) hiç sorulmaz —
+ *    yayında değiller (`arcade-tur.rules` › KAPSAM, 2026-10-01).
  *
  * Testler `strike.fiyat.redisFiyatKaynagi`yi mock'layıp bütün piyasaları
  * kendi test anahtarına yönlendirir; canlı `market:ticks:*` anahtarına

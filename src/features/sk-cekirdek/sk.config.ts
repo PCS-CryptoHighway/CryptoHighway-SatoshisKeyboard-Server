@@ -16,8 +16,11 @@
  *   hiçbir sayı "yeni ekonomi" diye okunmamalı.
  *
  * ⚠ SAF: `prisma`/`express` yok, yan etki yok (`sk_saf_kural_guard`).
+ *   Tek ithal `market/coin-kapsami` (kendisi de ithalsiz, saf): Arcade'in
+ *   yayın kümesi ilan edilen coin kümesinden türer (2026-10-01, aşağıda).
  */
 
+import { ILAN_EDILEN_COINLER } from '../market/coin-kapsami'
 
 
 export const DEMO = {
@@ -118,10 +121,10 @@ export const MARKETS: readonly Market[] = [
 
 export const MARKET_BY_ID = Object.fromEntries(MARKETS.map((m) => [m.id, m])) as Record<MarketId, Market>
 
-// The Arcade's ten markets (prototype design table). In the product: Binance for everything Binance
-// lists, Jupiter for the rest. `SIM:` symbols were the prototype's labeled random walk: 2.0 never
-// publishes them — only markets with a live server feed go out (`market/arcade-yayini.ts`), the rest
-// are OFFLINE.
+// The Arcade's ten markets (prototype design table, kept whole: eksiltme yasak). `SIM:` symbols were
+// the prototype's labeled random walk. 2.0 publishes ONLY markets on a declared coin
+// (`arcadeCoverageMarket` below; `market/arcade-yayini.ts`); the rest — `SIM:`, the stock and company
+// markets, the game's own KEYS and H2O — stay in this table and never reach a player.
 
 export type ArcadeMarketId = 'BTC' | 'SOL' | 'ETH' | 'JUP' | 'GOLD' | 'AAPL' | 'NVDA' | 'SPCX' | 'KEYS' | 'H2O'
 
@@ -170,12 +173,21 @@ export const ARCADE_POOL_BY_ID = Object.fromEntries(ARCADE_POOLS.map((p) => [p.i
 // M3 arcade round (`sk-arcade/arcade-tur.rules.ts`) reads the design table only through these
 // accessors: a rules file stays inside the sk-* import circle (sk_saf_kural_guard K1) and only this
 // file and the publication gate (`market/arcade-yayini.ts`) touch the table itself (sim-yayin-disi
-// S3). The round list drops `SIM:` markets (M3 D2); a real symbol without a server feed (AAPL ·
-// NVDA today) stays listed and reads PRICE_OFFLINE — never hidden, never priced.
+// S3).
+//
+// COVERAGE (2026-10-01 · MAGAZA-2.0 §14.9 finding 1 / §14.10 R3 · DERSLER KARAR 22): the in-app
+// disclaimer says BTC, ETH, SOL, JUP and PAXG appear only as live price references, so the round
+// list holds ONLY markets whose symbol is a declared coin against USDT (`ILAN_EDILEN_COINLER`, the
+// single source). It drops `SIM:` (M3 D2), the stock and company markets (AAPL · NVDA · SPCX) and
+// KEYS · H2O — not listed and not shown OFFLINE, whatever price feed exists. A listed market without
+// a fresh tick still reads PRICE_OFFLINE. Widening the list is a compliance decision in
+// `coin-kapsami.ts`, never an edit here (`tests/sk/arcade-kapsam.test.ts`).
 export const arcadeSimMarket = (m: Pick<ArcadeMarket, 'symbol'>): boolean => m.symbol.startsWith('SIM:')
+export const arcadeCoverageMarket = (m: Pick<ArcadeMarket, 'symbol'>): boolean =>
+  ILAN_EDILEN_COINLER.some((coin) => m.symbol === `${coin}USDT`)
 export const arcadeDesignMarket = (id: ArcadeMarketId): ArcadeMarket => ARCADE_MARKET_BY_ID[id]
 export const arcadeDesignPool = (id: string): ArcadePool | undefined => ARCADE_POOL_BY_ID[id]
-export const ARCADE_ROUND_POOLS: readonly ArcadePool[] = ARCADE_POOLS.filter((p) => !arcadeSimMarket(ARCADE_MARKET_BY_ID[p.market]))
+export const ARCADE_ROUND_POOLS: readonly ArcadePool[] = ARCADE_POOLS.filter((p) => arcadeCoverageMarket(ARCADE_MARKET_BY_ID[p.market]))
 export const ARCADE_MARKET_ORDER: ReadonlyMap<ArcadeMarketId, number> = new Map(ARCADE_MARKETS.map((m, i) => [m.id, i]))
 
 export function poolIdOf(market: ArcadeMarketId, roundMs: number): string {

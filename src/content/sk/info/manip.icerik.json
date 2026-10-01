@@ -11,7 +11,7 @@
     "No real token or NFT changes hands, and the live-data modes aren’t touched.",
     "Everyone trades in the same market. There is no house market maker: if nobody has placed an order, the book is empty and says so.",
     "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
-    "Virtual token launches on Jupiter Studio’s bonding-curve rules are part of the mode."
+    "Virtual token launches on bonding-curve launch rules are part of the mode."
    ],
    "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale.",
    "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",

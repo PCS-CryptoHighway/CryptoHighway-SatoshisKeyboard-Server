@@ -2706,7 +2706,7 @@ export const DUZELTMELER = {
   // Test: tests/sk/erisilen-bilgi-dogrulugu.test.ts.
 
   'arcade.page': {
-    kod: 'M3 · S4-A (2026-09-28): sk-arcade/arcade-tur.rules.ts YAYIN_HAVUZLARI (22 config, 16 yayında; SIM: listelenmez — D2) · arcade.service.ts havuzlariOku (live = taze tik + hisse seansı) · board (bugünün kârı, ödül YOK — S3-A)',
+    kod: 'M3 · S4-A (2026-09-28) + KAPSAM (2026-10-01, MAGAZA-2.0 §14.10 R3 · KARAR 22): sk-arcade/arcade-tur.rules.ts YAYIN_HAVUZLARI (22 config, 12 yayında: yalnız ilan edilen coinler — sk.config.ts arcadeCoverageMarket; SIM, hisse/şirket ve KEYS · H2O listelenmez) · arcade.service.ts havuzlariOku (live = taze tik) · board (bugünün kârı, ödül YOK — S3-A)',
     alanlar: {
       nasil: {
         once: [
@@ -2716,7 +2716,7 @@ export const DUZELTMELER = {
           'Chance is part of the fun.',
         ],
         sonra: [
-          '22 pools in the design: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets. Today 16 are listed: the SpaceX, KEYS and H2O pools wait for a real price feed, and the four stock pools take entries only while the US exchange is open.',
+          'Today 12 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on BTC, ETH, SOL, JUP and PAXG, which appear only as live price references. KEYS and H2O pools aren’t in the game yet, and there are no stock pools.',
           'The same virtual dollar balance as Fun, Ranked and manipulation mode.',
           'Design, not in the game yet: its own leaderboard paying H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS. Today the board ranks the day’s profit and pays nothing.',
           'Chance is part of the fun.',
@@ -2724,21 +2724,41 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game crowd stakes and an in-game leaderboard (400 H2O and 250 gold a day, no NFTs); live Binance prices for seven markets, labeled in-game prices for SpaceX, KEYS and H2O.',
-        sonra: 'On the game server: 16 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.',
+        sonra: 'On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.',
       },
     },
   },
 
   'arcade.stocks': {
-    kod: 'M3 · S4-A: arcade-tur.rules.ts turAcilabilirMi (us-market.rules.ts usMarketOpen kilit→kapanış) · arcade.fiyat.ts market:ticks:AAPL/NVDA (akış sunucuda YOK → OFFLINE) · SPCX SIM: listelenmez',
+    // KAPSAM (2026-10-01): feragat "BTC, ETH, SOL, JUP and PAXG appear only as live price
+    // references" der; hukuki metne dokunulmaz, ürün ona uyar (MAGAZA-2.0 §14.9 bulgu 1 ·
+    // §14.10 R3 · DERSLER KARAR 22). Sayfa yerinde kalır (eksiltme yasak), eksik parçayı
+    // adıyla söyler (KARAR 24 c); şirket adı yok. `urun` satırı `kapsam.mjs`te.
+    kod: 'KAPSAM (2026-10-01): sk.config.ts arcadeCoverageMarket — AAPL · NVDA · SPCX kapsam dışı, fiyat akışı olsa bile yayına çıkmaz; tasarım tablosu ve us-market.rules.ts usMarketOpen kural olarak yerinde (eksiltme yasak)',
     alanlar: {
       nedir: {
         once: 'Apple, NVIDIA and SpaceX rounds run only while the US exchange is open.',
-        sonra: 'Apple and NVIDIA pools take entries only while the US exchange is open; SpaceX waits for a real price feed.',
+        sonra: 'Not in the game: the Arcade has no stock pools; it lists only coins the game shows as live price references.',
+      },
+      nasil: {
+        once: [
+          'Weekdays 9:30 to 16:00 New York time: 13:30 to 20:00 UTC in US summer time, 14:30 to 21:00 UTC in winter.',
+          'A round opens only if the exchange is open from its lock to its close.',
+          'No stock rounds outside those hours or on weekends.',
+        ],
+        sonra: [
+          'The listed coins are BTC, ETH, SOL, JUP and PAXG.',
+          'They trade around the clock, so no round waits for an exchange to open.',
+          'Design, not in the game: stock rounds that would open only in US exchange hours.',
+        ],
       },
       prototip: {
         once: 'New York time from the time zone database; exchange holidays aren’t modeled; the presenter can open the exchange.',
-        sonra: 'The Apple and NVIDIA pools are listed on the game server and take entries only in session hours, and only while a live bStocks price is flowing. Today no such feed reaches the server, so they show OFFLINE. Exchange holidays aren’t modeled.',
+        sonra: 'The game server lists no stock pool, whatever price feed exists; the list grows only when the game declares a new coin.',
+      },
+      dengeler: {
+        once: ['Token prices of gold and stocks can drift from the real asset.'],
+        sonra: ['PAXG’s price can drift from the metal it stands for.'],
       },
     },
   },
@@ -2792,15 +2812,15 @@ export const DUZELTMELER = {
   },
 
   'arcade.thin': {
-    kod: 'SIM: SPCX/KEYS/H2O yayında değil (arcade-tur.rules.ts pazarSimMi — D2; h.42)',
+    kod: 'KAPSAM (2026-10-01): KEYS · H2O ilan edilen coin değil, canlı akışları da yok → yayında değil (sk.config.ts arcadeCoverageMarket; h.42) · SPCX hisse/şirket piyasası, kapsam dışı',
     alanlar: {
       nedir: {
         once: 'KEYS, H2O and SpaceX trade in thin pools.',
-        sonra: 'Design, not in the game yet: KEYS, H2O and SpaceX trade in thin pools.',
+        sonra: 'Design, not in the game yet: KEYS and H2O trade in thin pools.',
       },
       prototip: {
         once: 'In-game prices, labeled IN-GAME.',
-        sonra: 'These pools aren’t in the game yet: the markets have no real price feed, so they aren’t listed. They appear the day a real feed exists.',
+        sonra: 'These pools aren’t in the game yet: KEYS and H2O have no live price, and the Arcade lists only coins the game declares as live price references.',
       },
     },
   },

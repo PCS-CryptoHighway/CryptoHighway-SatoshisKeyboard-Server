@@ -252,6 +252,9 @@ model User {
   // M3-A (S3-A kesim): donmuş kulvar satırları + kesim ödeme kayıtları.
   skLaneEntries          SkLaneEntry[]
   skCutoffs              SkCutoff[]
+  // M5 · S6-c (sk-sunum): presenter kum havuzu hesabı + denetim satırları.
+  skKumHavuzu            SkKumHavuzu?
+  skSunumKayitlari       SkSunumKaydi[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -5958,5 +5961,48 @@ model SkCutoff {
 
   @@unique([userId, windowStart])
   @@index([windowStart])
+  @@index([userId, createdAt])
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// M5 · S6-c PRESENTER SUNUCUSU (2026-10-01, `M5-MIMARI-NOTU.md` §3 · §8 D2 D3)
+// Add-only. Göç `20261010120000_sk_m5`. Presenter para YAZMAZ: mutasyon türü yok.
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Presenter kum havuzu hesabı (D3). Satır ELLE yazılır (DB; üretimde Reader).
+/// Saat ofseti ve sonuç zorlama yalnız bu hesapla ve yalnız üretim dışında;
+/// board · kesim · ödül okumaları bu hesapları DIŞLAR (`sunum.kumHavuzu.ts` › `disla`).
+model SkKumHavuzu {
+  userId    String   @id
+  /// Neden kum havuzu (kim, hangi sunum) — serbest metin.
+  note      String?
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+enum SkSunumEylemi {
+  SAAT
+  ZORLA
+}
+
+/// Presenter denetim satırı: her saat değişikliği ve her zorlama BİR satır (yalnız ekleme).
+/// Para defterine (`EconomyMutation`) yazılmaz; üretimde bu eylemler 403 olduğundan satır doğmaz.
+model SkSunumKaydi {
+  id        String        @id @default(cuid())
+  userId    String
+  eylem     SkSunumEylemi
+  /// ZORLA: `relic` · `item` (`lfa.rules` › `rollDrop` `force`); SAAT: null.
+  tur       String?
+  /// `local` · `staging` — eylemin koştuğu sunucu (`sunum.ortam.ts`).
+  ortam     String
+  /// SAAT `{ oncekiMs, ofsetMs }` · ZORLA `{ seed, runId }`.
+  girdi     Json
+  /// SAAT `{ ofsetMs, epochMs }` · ZORLA `LfaDrop`.
+  sonuc     Json
+  createdAt DateTime      @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
   @@index([userId, createdAt])
 }

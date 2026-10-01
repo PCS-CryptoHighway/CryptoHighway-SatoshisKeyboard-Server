@@ -24,11 +24,11 @@ const router = Router();
  * @openapi
  * /sk/arcade/pools:
  *   get:
- *     summary: Yayındaki arcade havuzları (22 − SIM = 16), her biri çağrılan turuyla
+ *     summary: Yayındaki arcade havuzları (yalnız ilan edilen coinler, 12), her biri çağrılan turuyla
  *     description: >
- *       Piyasaya göre gruplu, BTC-1m ilk. live = o piyasanın taze tiki var (ve hissede
- *       ABD borsası açık). SIM sembolleri (SPCX · KEYS · H2O) listelenmez; gerçek akış
- *       gelince kendiliğinden açılır. Havuz yalnız gerçek girişlerden.
+ *       Piyasaya göre gruplu, BTC-1m ilk. live = o piyasanın taze tiki var. Yalnız ilan
+ *       edilen coinler (BTC · ETH · SOL · JUP · PAXG) listelenir; SIM, hisse/şirket ve
+ *       KEYS · H2O piyasaları listelenmez (kapsam). Havuz yalnız gerçek girişlerden.
  *     tags: [SK]
  *     responses:
  *       200: { description: "{ pools:[{ id, market, name, symbol, source, roundMs, stock, live, round:{id,openAt,lockAt,closeAt}, pools:{up,down}, entries, myEntryId }], entryGold, stakes, defaultStake, callLeadMs }" }
@@ -59,8 +59,8 @@ router.get('/round', arcadeTurHandler);
  *     summary: Tura gir — stake sanal $ (100 P1X = 1 $) + entryGold gold, tek transaction
  *     description: >
  *       roundId (ekranda görülen tur) ya da poolId (havuzun şu an çağrılan turu); en az biri.
- *       Kilitte ve kapanışta fiyat o piyasanın canlı tikinden; taze tik yoksa ya da hisse
- *       havuzunda borsa kapalıysa giriş alınmaz (PRICE_OFFLINE). Turda oyuncu başına tek giriş.
+ *       Kilitte ve kapanışta fiyat o piyasanın canlı tikinden; taze tik yoksa giriş
+ *       alınmaz (PRICE_OFFLINE). Turda oyuncu başına tek giriş.
  *     tags: [SK]
  *     requestBody:
  *       required: true

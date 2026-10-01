@@ -49,7 +49,7 @@
    "prototip": "Binance BTC trade stream, sampled every 500 ms by the game server, which computes your PnL. With no fresh price the card shows OFFLINE, not a number.",
    "urun": "Off-chain: prices change many times a second and every tick can’t be written on-chain.",
    "urunKarari": true,
-   "kararRef": "Design doc · Architecture; Presentation prototype"
+   "kararRef": "Design doc · Architecture; First presentation"
   },
   "strike.costs": {
    "baslik": "Real costs",
@@ -60,8 +60,8 @@
     "The open fee is 0.1% of the $5,000 fill, $5; the close fee is 0.1% again. The live card shows what you paid to open.",
     "The result card breaks it down: what the market gave, the costs, the net, and the move BTC needed to break even."
    ],
-   "prototip": "First Strike’s fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like Jupiter Perps.",
-   "urun": "Fee, price impact and borrow parameters come from Jupiter Perps’ on-chain custody accounts; slippage from Jupiter Swap’s real-time estimate.",
+   "prototip": "First Strike’s fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like an on-chain perps exchange.",
+   "urun": "Fee, price impact and borrow parameters come from the on-chain perps exchange’s custody accounts; slippage from the swap router’s real-time estimate.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs)",
    "dengeler": [
@@ -80,7 +80,7 @@
    "prototip": "Computed on the game server from other real players’ settled strikes in the last 24 hours. If nobody else struck, it says so; no players are invented.",
    "urun": "Live leaderboard on the game server.",
    "urunKarari": true,
-   "kararRef": "Presentation prototype · demo player field"
+   "kararRef": "First presentation · demo player field"
   },
   "strike.leaderboard": {
    "baslik": "Live leaderboard",

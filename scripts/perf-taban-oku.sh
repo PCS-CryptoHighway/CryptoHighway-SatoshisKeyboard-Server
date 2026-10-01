@@ -4,6 +4,9 @@
 # ═══════════════════════════════════════════════════════════════════════════
 #
 #   bash scripts/perf-taban-oku.sh
+#   bash scripts/perf-taban-oku.sh --build 2009 --ekran   (→ karne/kapi1/2009.md)
+#
+# Argümanlar `perf-taban-oku.ts`e AYNEN geçer; `--help` tünel açmadan basar.
 #
 # NİYE VAR: `npm run perf:taban` yerel DB'yi görünce DOĞRU şekilde reddediyor
 # ("yerel DB test verisi taşır; oradan çıkan sayı TABAN DEĞİLDİR") ve prod
@@ -22,6 +25,10 @@ PORT="${PERF_TUNEL_PORT:-15437}"
 PEM="${PERF_PEM:-$HOME/.ssh/cryptohighway-server.pem}"
 SUNUCU="${PERF_SUNUCU:-ubuntu@api.cryptohighway.app}"
 cd "$KOK" || exit 1
+
+for a in "$@"; do
+  case "$a" in -h|--help) exec npx tsx scripts/perf-taban-oku.ts --help ;; esac
+done
 
 TUNEL=""
 kapat() { [ -n "$TUNEL" ] && kill "$TUNEL" 2>/dev/null; }
@@ -53,7 +60,7 @@ u = os.environ["DB_URL"].strip().strip("\"'"'"'")
 sys.stdout.write(re.sub(r"^(.*)@[^@/]+/", r"\1@127.0.0.1:" + os.environ["PORT"] + "/", u))
 ')"
 
-DATABASE_URL="$URL" PROD_OK=1 npx tsx scripts/perf-taban-oku.ts
+DATABASE_URL="$URL" PROD_OK=1 npx tsx scripts/perf-taban-oku.ts "$@"
 KOD=$?
 unset URL
 exit $KOD

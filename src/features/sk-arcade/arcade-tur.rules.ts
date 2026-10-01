@@ -23,7 +23,9 @@
  *   · Her havuz kendi saat hizasında (`nextRound(roundMs)`); `callLeadMs`
  *     12 s eşiği her havuzda aynıdır (gerekçe aşağıda, S1-a).
  *   · Hisse havuzları (AAPL · NVDA) yalnız ABD borsası kilitten kapanışa
- *     açıkken tur açar (`us-market.rules.ts`, saf).
+ *     açıkken tur açar (`us-market.rules.ts`, saf). 2026-10-01'den beri
+ *     hiçbir hisse havuzu yayında değil (aşağıda KAPSAM); kural tasarım
+ *     tablosu için yerinde durur (eksiltme yasak).
  *   · D1 — KAZANAN TARAFTA GİRİŞ YOKSA: bahis kurulmamıştır; her giriş
  *     `refund`, stake geri, `winningSide` dolu, gold KALIR (tur koştu);
  *     beraberlikle AYNI kural. Kasa/hazine yok, devir yok. KARAR 16 · SM
@@ -32,6 +34,19 @@
  *     `5 - Advanced Persuasion/Writing for Influence/Create "Effects" In the Mind Of Your Reader/LIVE BEGINNER CALL #13 - ESTABLISH TRUST AND AUTHORITY/02-ALTYAZI.md` L187
  *     (tek olumsuz güven ihlali tek ödülden çok zarar). `settle()` bayt
  *     bayt aynı kalır (S4-B onu okur); D1 bu dosyadaki `uzlas` sarmalar.
+ *
+ * ── KAPSAM (2026-10-01 · MAGAZA-2.0 §14.9 bulgu 1 / §14.10 R3 · DERSLER KARAR 22) ──
+ *   · Yayına YALNIZ ilan edilen coinlerin havuzu çıkar: `sk.config.ts` ›
+ *     `arcadeCoverageMarket` (sembol = `ILAN_EDILEN_COINLER` × USDT). Uygulama
+ *     içi feragat "BTC, ETH, SOL, JUP and PAXG appear only as live price
+ *     references" der; hukuki metne dokunulmaz, ürün ona uyar. Hisse/şirket
+ *     piyasaları (AAPL · NVDA · SPCX) ve KEYS · H2O listelenmez, OFFLINE diye
+ *     de gösterilmez — fiyat akışı gelse bile. "Gerçek akış geldiği gün havuz
+ *     kendiliğinden listelenir" artık YALNIZ ilan edilen coin için doğrudur.
+ *   · Kimlik çözümü de aynı kapıdan: kapsam dışı havuzun `<poolId>-<lockAt>`
+ *     kimliği null (giriş 409 ROUND_LOCKED, `?pool=` 404 POOL_NOT_FOUND).
+ *     Var olan tur satırları kendi `market` alanıyla kilitlenir/uzlaşır;
+ *     göç gerekmez (`tests/sk/sk-arcade.test.ts` A17).
  *
  * ── PROTOTİPTEN BİLEREK SAPAN (yazılı) ──────────────────────────────────────
  *   · Prototip turu İSTEMCİDE kuruyordu: `makeRound('BTC', now + callLeadMs,
@@ -69,6 +84,7 @@ import {
   ARCADE_MARKET_ORDER,
   ARCADE_ROUND_POOLS,
   DEMO,
+  arcadeCoverageMarket,
   arcadeDesignMarket,
   arcadeDesignPool,
   arcadeSimMarket,
@@ -98,8 +114,13 @@ export function pazarSimMi(market: ArcadeMarketId): boolean {
   return arcadeSimMarket(arcadeDesignMarket(market))
 }
 
+/** Piyasa ilan edilen coin kapsamında mı (sembol = ilan edilen coin × USDT; dosya başlığı · KAPSAM). */
+export function pazarKapsamdaMi(market: ArcadeMarketId): boolean {
+  return arcadeCoverageMarket(arcadeDesignMarket(market))
+}
+
 /**
- * Yayındaki havuzlar: 22'den `SIM:` piyasalar düşer (bugün 16). Sıra:
+ * Yayındaki havuzlar: 22'den yalnız ilan edilen coinlerinkiler (bugün 12). Sıra:
  * piyasa (config sırası, BTC ilk) → süre (1 dk · 5 dk · 15 dk) — seçenekler
  * adım adım (AI `…/CRM = Customer Relationship Manager/User Dashboard/02-ALTYAZI-ASR-SES.vtt` [00:02:33–00:03:03]).
  */
@@ -108,7 +129,7 @@ export const YAYIN_HAVUZLARI: readonly ArcadePool[] = [...ARCADE_ROUND_POOLS]
 
 export function havuzBul(poolId: string): ArcadePool | null {
   const p = arcadeDesignPool(poolId)
-  return p && !pazarSimMi(p.market) ? p : null
+  return p && pazarKapsamdaMi(p.market) ? p : null
 }
 
 export function pazarBilgisi(market: ArcadeMarketId): ArcadeMarket {
@@ -160,9 +181,9 @@ export function turKimligiCoz(id: string): CozulmusTur | null {
 }
 
 /**
- * Hisse havuzu (AAPL · NVDA) yalnız kilitten kapanışa borsa açıkken tur
- * açar (`arcade.stocks` ⓘ: "a round opens only if the exchange is open from
- * its lock to its close"). Hisse olmayan piyasada her zaman true.
+ * Hisse havuzu yalnız kilitten kapanışa borsa açıkken tur açar. Hisse
+ * olmayan piyasada her zaman true. Bugün yayında hisse havuzu yok (KAPSAM);
+ * kural tasarım tablosunun hisse satırları için durur.
  */
 export function turAcilabilirMi(pool: ArcadePool, round: Round): boolean {
   if (!arcadeDesignMarket(pool.market).stock) return true
