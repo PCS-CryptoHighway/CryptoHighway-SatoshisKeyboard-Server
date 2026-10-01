@@ -16,7 +16,6 @@
   "CALL_S": { "deger": 60, "kaynakIzi": "SZ47FC7Q" },
   "ROUND": { "deger": 5, "kaynakIzi": "SZ47FC7Q" },
   "SIZE": { "deger": 1000, "kaynakIzi": "BK69CW0G" },
-  "STALE_MS": { "deger": 20000, "kaynakIzi": "SZHA8KGQ" },
   "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" }
  },
  "metin": {
@@ -52,6 +51,8 @@
     "The watch resumes when data returns."
    ],
    "sonucCumleleri": {
+    "tuttu": "HELD: the 5th close was beyond the level.",
+    "geri-dondu": "FELL BACK: the 5th close was not beyond it.",
     "hemenGirdin": "{{n}} times you entered at the first touch.",
     "hemenGeriDondu": "{{b}} of them were back in range 5 candles later.",
     "hemenNet": "Net {{net}}; {{fee}} of that went to fees.",
@@ -99,6 +100,8 @@
     "Veri gelince nöbet sürer."
    ],
    "sonucCumleleri": {
+    "tuttu": "TUTTU: 5. kapanış seviyenin ötesindeydi.",
+    "geri-dondu": "GERİ DÖNDÜ: 5. kapanış ötesinde değildi.",
     "hemenGirdin": "{{n}} kez ilk dokunuşta girdin.",
     "hemenGeriDondu": "{{b}} tanesi 5 mum sonra aralığa dönmüştü.",
     "hemenNet": "Net {{net}}; bunun {{fee}} kadarı ücret.",

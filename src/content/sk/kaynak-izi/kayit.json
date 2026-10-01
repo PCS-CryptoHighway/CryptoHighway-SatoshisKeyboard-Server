@@ -142,7 +142,7 @@
      "not": null
     },
     {
-     "no": 571,
+     "no": 626,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -151,7 +151,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 577,
+     "no": 632,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -160,7 +160,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 591,
+     "no": 645,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -169,7 +169,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     },
     {
-     "no": 597,
+     "no": 651,
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -178,7 +178,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 615,
+     "no": 669,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -607,18 +607,18 @@
      "kalem": "P07 satış tutarı",
      "deger": "TUTAR=10000 (VIRTUAL $)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 298,
+     "satir": 305,
      "oyuncu_gordugu_yer": "Kare 1 'Sell 10,000' (satır 63), kare 2 'Sell 10,000 in each' (satır 82), kare 6 'EXIT 10K'",
-     "not": null
+     "not": "satır 298 → 305 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 167,
      "kalem": "P07 kaydırıcı tutar aralığı",
      "deger": "amt=100*10^(v/1000*3) → $100…$100,000; varsayılan value=667 ≈ 10,000",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 491,
+     "satir": 499,
      "oyuncu_gordugu_yer": "Kare 5 'SELL x VIRTUAL $' kaydırıcısı",
-     "not": "Varsayılan değer satır 127."
+     "not": "Varsayılan değer satır 127. · satır 491 → 499 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 139,
@@ -639,7 +639,7 @@
      "not": "Varsayılan satır 187."
     },
     {
-     "no": 567,
+     "no": 622,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "RISK = 100",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -648,7 +648,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 578,
+     "no": 633,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "START = 10000",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -657,7 +657,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 586,
+     "no": 641,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "SIZE = 1000",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -666,7 +666,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 598,
+     "no": 652,
      "kalem": "Train P05 ders sabitileri (tp-sl-tur)",
      "deger": "SIZE = 1000 · START_BAL = 10000",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -675,7 +675,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 600,
+     "no": 654,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
      "deger": "TUTARLAR = 1000,5000,10000",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -684,7 +684,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
     {
-     "no": 605,
+     "no": 659,
      "kalem": "Train P07 ders sabitileri (likidite)",
      "deger": "TUTAR = 10000 · KAYDIRICI_MIN = 100 · KAYDIRICI_MAX = 100000",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -693,7 +693,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     },
     {
-     "no": 617,
+     "no": 671,
      "kalem": "Train P08 ders sabitileri (tasfiye)",
      "deger": "MARGIN_1 = 50 · MARGIN_2 = 100 · MARGIN_3 = 250 · MARGIN_VARSAYILAN = 100",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -1651,9 +1651,9 @@
      "kalem": "P07 makas tanımı",
      "deger": "spread=(asks[0][0]/bids[0][0]-1)*100",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 290,
+     "satir": 293,
      "oyuncu_gordugu_yer": "Kare 6 'SPREAD / MAKAS' (satır 556, 3 hane %)",
-     "not": null
+     "not": "satır 290 → 293 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
@@ -1835,18 +1835,18 @@
      "kalem": "P07 orta fiyat tanımı",
      "deger": "mid=(bids[0][0]+asks[0][0])/2",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 280,
+     "satir": 283,
      "oyuncu_gordugu_yer": "Kare 5 'MID / ORTA' satırı; kayma referansı",
-     "not": null
+     "not": "satır 280 → 283 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 160,
      "kalem": "P07 kayma ve itilen fiyat tanımı",
      "deger": "slip=(1-avg/mid)*100 · push=(1-last/mid)*100 · cost=usd-got-(kalan×mid)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 289,
+     "satir": 292,
      "oyuncu_gordugu_yer": "Kare 2 'FILL', kare 3 'FILL/SLIP', kare 5 'SLIPPAGE', 'PUSHED TO', kare 6 EXIT 10K",
-     "not": null
+     "not": "satır 289 → 292 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
@@ -2390,9 +2390,9 @@
      "kalem": "P07 tutarın coin'e çevrimi",
      "deger": "qty=usd/mid (orta fiyattan)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 281,
+     "satir": 284,
      "oyuncu_gordugu_yer": "ⓘ 'Your amount becomes coins at the mid price' (satır 155)",
-     "not": null
+     "not": "satır 281 → 284 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
@@ -2502,7 +2502,7 @@
      "not": null
     },
     {
-     "no": 572,
+     "no": 627,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "YON = LONG",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -2663,7 +2663,7 @@
      "not": "Gösterim koşulu satır 330."
     },
     {
-     "no": 614,
+     "no": 668,
      "kalem": "Train P08 ders sabitileri (tasfiye)",
      "deger": "SCALE = 6 · LEV_MIN = 1 · LEV_MAX = 50 · LEV_ADIM = 1 · LEV_VARSAYILAN = 25 · TEHLIKE_ATR = 1 · MINT_ATR = 3",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -2852,7 +2852,7 @@
      "not": "TUTARSIZLIK: P05 START_BAL=10000."
     },
     {
-     "no": 573,
+     "no": 628,
      "kalem": "Train P01 ders sabitileri (tp-sl-tur)",
      "deger": "TPSL_MIN = 0.5 · TPSL_MAX = 3 · TPSL_ADIM = 0.25 · TPSL_VARSAYILAN = 1",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -2861,7 +2861,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 580,
+     "no": 635,
      "kalem": "Train P02 ders sabitileri (sinyal-seferi)",
      "deger": "SLK = 1 · TPK = 1.5",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -2870,7 +2870,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 613,
+     "no": 667,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "BAL0 = 1000",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -2914,9 +2914,9 @@
      "kalem": "P07 piyasa satışının defteri yeme sırası",
      "deger": "for [p,q] of book.bids: take=min(q,qty) (üstten aşağı)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 282,
+     "satir": 287,
      "oyuncu_gordugu_yer": "Kare 5 'BIDS · EATEN FROM THE TOP' listesi; ⓘ 'A sell eats the bids from the top down' (satır 150)",
-     "not": null
+     "not": "satır 282 → 287 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 338,
@@ -3423,7 +3423,7 @@
      "not": null
     },
     {
-     "no": 590,
+     "no": 644,
      "kalem": "Train P04 ders sabitileri (bolge)",
      "deger": "IV = 5m · IVMS = 300000 · NK = 120 · K = 6 · AWAY = 1 · MAXZ = 3 · TUR_BOLGE = 3 · EXPIRE = 86400000 · MINGAP = 0.25 · MINH = 0.1 · MAXH = 2 · TAPH = 0.25 · THIN = 0.35 · FAR = 4 · WIDE = 1.2 · DONUS_MIN = 2 · DONUS_YAN = 2 · DONUS_PAYI = 0.1",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -3481,7 +3481,7 @@
      "not": "Kural kodu satır 449."
     },
     {
-     "no": 584,
+     "no": 639,
      "kalem": "Train P03 ders sabitileri (cagri)",
      "deger": "N = 20 · M = 5",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -3731,7 +3731,7 @@
      "not": "2+ sayımı satır 316."
     },
     {
-     "no": 579,
+     "no": 634,
      "kalem": "Train P02 ders sabitileri (sinyal-seferi)",
      "deger": "BUST = 0.5 · TOTAL = 30 · PER_DAY = 5 · N = 20 · HOLD_BARS = 8 · DD_OK = 20 · CHIPS = 1,2,5,10,20,33 · RISK_MIN = 0.5 · RISK_MAX = 50 · RISK_ADIM = 0.5 · RISK_VARSAYILAN = 2 · KAYIP_SERISI = 2 · RISK_ARTIS_ORANI = 1.2",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -3775,52 +3775,61 @@
      "kalem": "P07 kilitten dolum gecikmesi",
      "deger": "S.sayi=3 (3 sn sayaç) → CK.depth(s,500) taze defter",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 400,
+     "satir": 407,
      "oyuncu_gordugu_yer": "Kare 2 sayaç '3'; kare 3 altında 'fill from the book 3 s later' (satır 446)",
-     "not": "Taze defter isteği satır 405."
+     "not": "Taze defter isteği satır 405. · satır 400 → 407 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 157,
      "kalem": "P07 varlık kartı mumları",
      "deger": "CK.klines(S.sel,'5m',48), 30000 ms'de bir",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 587,
+     "satir": 595,
      "oyuncu_gordugu_yer": "Kare 6 varlık kartı grafiği, '5M' etiketi (satır 142)",
-     "not": null
+     "not": "satır 587 → 595 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 164,
      "kalem": "P07 puan formülü",
      "deger": "p=round(max(0,100-50*|log10(g/a)|)), a=max(slip,0.001)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 409,
+     "satir": 416,
      "oyuncu_gordugu_yer": "Kare 3 varlık başına 'PTS' rozeti, 'ROUND SCORE x/300'; kare 2 ve 4 tur puanı",
-     "not": null
+     "not": "satır 409 → 416 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 165,
      "kalem": "P07 tahmin basamakları",
      "deger": "MERDIVEN=[0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10] (%)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 274,
+     "satir": 277,
      "oyuncu_gordugu_yer": "Kare 2 ▲▼ ile seçilen 'GUESS' değeri, grafiğe dokunma",
-     "not": null
+     "not": "satır 274 → 277 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 166,
      "kalem": "P07 günlük tur sayısı",
      "deger": "'0/3' · Math.min(S.turlar.length,3)+'/3'",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 563,
+     "satir": 571,
      "oyuncu_gordugu_yer": "Kare 1 'ROUNDS TODAY 0/3' (satır 66), kare 4 'ROUND x/3 DONE'",
-     "not": "Kare 1'de 'ONE ROUND ~1 MIN' (satır 67)."
+     "not": "Kare 1'de 'ONE ROUND ~1 MIN' (satır 67). · satır 563 → 571 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 607,
+     "no": 618,
+     "kalem": "P07 sonuç cümlesi dal eşiği (CUMLE_KAT)",
+     "deger": "|log10(kotu.kat)| < log10(2) → 'üçü de 2× içinde' (2)",
+     "dosya": "icerik/pilotlar/P07-A017-likidite.html",
+     "satir": 468,
+     "oyuncu_gordugu_yer": "kare 5 sonuç cümlesi 'All three within 2× of the book.'",
+     "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
+    },
+    {
+     "no": 660,
      "kalem": "Train P07 ders sabitileri (likidite)",
-     "deger": "MERDIVEN = 0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10 · GECIKME_SN = 3 · PUAN_TAM = 100 · PUAN_KATSAYI = 50 · KAYMA_TABAN = 0.001 · TUR_SAYISI = 3 · MUM_IV = 5m · MUM_N = 48 · MUM_YENILEME_MS = 30000",
+     "deger": "KILIT_SN = 3 · MERDIVEN = 0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10 · PUAN_TAVAN = 100 · PUAN_EGIM = 50 · KAYMA_TABAN = 0.001 · TUR = 3 · CUMLE_KAT = 2 · MUM_IV = 5m · MUM_N = 48 · MUM_YENILEME_MS = 30000",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
-     "satir": 15,
+     "satir": 13,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
@@ -3955,7 +3964,7 @@
      "not": null
     },
     {
-     "no": 596,
+     "no": 650,
      "kalem": "Train P05 ders sabitileri (tp-sl-tur)",
      "deger": "WIN = 3 · TH = 2.5 · REARM = 0.75 · FLAG_MS = 900000 · ROUND_MS = 7200000 · COOL = 900000 · HEDEF_ORAN = 1 · CHASE = 0.5 · SERIES = 5 · NEED = 3",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -4502,7 +4511,7 @@
      "not": null
     },
     {
-     "no": 568,
+     "no": 623,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "N = 10",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -4831,7 +4840,7 @@
      "not": "P02 aynı sorunu 'ikisi aynı mumda → SL' ihtiyatlı kuralıyla çözüyor; iki pilotta farklı varsayım."
     },
     {
-     "no": 592,
+     "no": 646,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "CATCH_MAX = 93600000",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -5304,9 +5313,9 @@
      "kalem": "P07 ücret kanıtı canlı defter (yan panel)",
      "deger": "2026-09-24 19:00:20 (yerel): BTCUSDT mid 84.418,005 · ATOMUSDT mid 1,7855 · QUICKUSDT mid 0,00934",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 193,
+     "satir": 190,
      "oyuncu_gordugu_yer": "görünmez (yalnız yan panel)",
-     "not": "Saat 'yerel' yazılı, saat dilimi belirtilmemiş; ATOM satır 194, QUICK satır 195."
+     "not": "Saat 'yerel' yazılı, saat dilimi belirtilmemiş; ATOM satır 194, QUICK satır 195. · satır 193 → 190 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
@@ -5379,9 +5388,9 @@
      "kalem": "P07 derin/orta/sığ pariteler",
      "deger": "GRUP=[['BTCUSDT'],['ATOMUSDT','ALGOUSDT','XTZUSDT'],['QUICKUSDT','GTCUSDT','DGBUSDT','BNTUSDT']]",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 297,
+     "satir": 304,
      "oyuncu_gordugu_yer": "Kare 2 üç sütun başlığı (karışık sırada), kare 5 sekmeleri, kare 6 varlık adı",
-     "not": "Grup başına ilk 'defteri dolu' aday seçilir (≥5 bid, satır 309); HTTP 4xx sıradaki adaya geçer."
+     "not": "Grup başına ilk 'defteri dolu' aday seçilir (≥5 bid, satır 309); HTTP 4xx sıradaki adaya geçer. · satır 297 → 304 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 397,
@@ -5402,16 +5411,25 @@
      "not": null
     },
     {
-     "no": 588,
+     "no": 619,
+     "kalem": "P07 aday defteri dolu sayılır (SECIM_MIN_ALIS)",
+     "deger": "b.bids.length >= 5 && b.asks.length (≥ 5 alış + ≥ 1 satış)",
+     "dosya": "icerik/pilotlar/P07-A017-likidite.html",
+     "satir": 316,
+     "oyuncu_gordugu_yer": "görünmez (grup içinde parite seçimi)",
+     "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
+    },
+    {
+     "no": 642,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
-     "satir": 20,
+     "satir": 19,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 594,
+     "no": 648,
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -5420,7 +5438,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 602,
+     "no": 656,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
      "deger": "SEMBOLLER = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -5429,11 +5447,11 @@
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
     {
-     "no": 606,
+     "no": 661,
      "kalem": "Train P07 ders sabitileri (likidite)",
-     "deger": "GRUP = BTCUSDT;ATOMUSDT,ALGOUSDT,XTZUSDT;QUICKUSDT,GTCUSDT,DGBUSDT,BNTUSDT · ADAY_MIN_BID = 5",
+     "deger": "GRUP = BTCUSDT|ATOMUSDT,ALGOUSDT,XTZUSDT|QUICKUSDT,GTCUSDT,DGBUSDT,BNTUSDT · SECIM_MIN_ALIS = 5",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
-     "satir": 13,
+     "satir": 20,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
@@ -5513,7 +5531,7 @@
      "not": null
     },
     {
-     "no": 603,
+     "no": 657,
      "kalem": "Train P06 ders sabitileri (zamana-yayma)",
      "deger": "KUR_MUM_IV = 1h · KUR_MUM_N = 24",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -5775,7 +5793,7 @@
      "not": "landing.icerik.json:42 aynı."
     },
     {
-     "no": 570,
+     "no": 625,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "SYM = BTCUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -5784,7 +5802,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 575,
+     "no": 630,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "SYM = BTCUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -5793,7 +5811,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 589,
+     "no": 643,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "SYM = BTCUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -5802,7 +5820,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     },
     {
-     "no": 611,
+     "no": 665,
      "kalem": "Train P08 ders sabitileri (tasfiye)",
      "deger": "SYM = BTCUSDT · IV = 1h",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -5863,25 +5881,34 @@
      "kalem": "P07 tanıma turu defteri",
      "deger": "CK.depth(s,100), 3000 ms'de bir",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 571,
+     "satir": 579,
      "oyuncu_gordugu_yer": "Kare 2 mini merdiven grafikleri",
-     "not": "Aralık satır 595."
+     "not": "Aralık satır 595. · satır 571 → 579 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 154,
      "kalem": "P07 kaydırıcı ve varlık kartı defteri",
      "deger": "CK.depth(S.sel,500), 2500 ms'de bir",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 577,
+     "satir": 585,
      "oyuncu_gordugu_yer": "Kare 5 merdiven ve kademe listesi, kare 6 SPREAD ve EXIT 10K",
-     "not": null
+     "not": "satır 577 → 585 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 608,
+     "no": 620,
+     "kalem": "P07 seçim ve dolum defter derinliği (SECIM_LIMIT · DOLUM_LIMIT)",
+     "deger": "CK.depth(s,100) seçim (:316) · CK.depth(s,500) dolum (:412)",
+     "dosya": "icerik/pilotlar/P07-A017-likidite.html",
+     "satir": 316,
+     "oyuncu_gordugu_yer": "görünmez (seçim) · kare 3 dolum",
+     "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
+    },
+    {
+     "no": 662,
      "kalem": "Train P07 ders sabitileri (likidite)",
-     "deger": "DEPTH_TUR = 100 · DEPTH_DOLUM = 500 · YENILEME_TUR_MS = 3000 · YENILEME_DERIN_MS = 2500",
+     "deger": "SECIM_LIMIT = 100 · DOLUM_LIMIT = 500 · YENILEME_TUR_MS = 3000 · YENILEME_DERIN_MS = 2500",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
-     "satir": 17,
+     "satir": 21,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
@@ -5947,16 +5974,16 @@
      "kalem": "P07 24 saatlik istatistikler",
      "deger": "CK.ticker24 → quoteVolume, priceChangePercent, lastPrice; 60000 ms'de bir",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 582,
+     "satir": 590,
      "oyuncu_gordugu_yer": "Kare 2 '24H VOL', kare 6 'LAST', '24H', '24H VOL' (satır 553-555)",
-     "not": null
+     "not": "satır 582 → 590 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 609,
+     "no": 663,
      "kalem": "Train P07 ders sabiti (likidite)",
      "deger": "HACIM_YENILEME_MS = 60000",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
-     "satir": 30,
+     "satir": 31,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     }
@@ -7415,7 +7442,7 @@
      "not": "Çapraz kip ayrı ders T005 (satır 72)."
     },
     {
-     "no": 616,
+     "no": 670,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "MARGIN_KIPI = ISOLATED",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -7588,7 +7615,7 @@
      "not": null
     },
     {
-     "no": 612,
+     "no": 666,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "MMR = 0.005",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -7941,7 +7968,7 @@
      "not": "Kare 1 TR etiketi '15DK', kare 3 TR'de de '15M' kalıyor; EN/TR ve kareler arası birim yazımı tutarsız."
     },
     {
-     "no": 569,
+     "no": 624,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "IV = 15m",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -7950,7 +7977,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 576,
+     "no": 631,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "IV = 15m",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -7959,7 +7986,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 583,
+     "no": 638,
      "kalem": "Train P03 ders sabitileri (cagri)",
      "deger": "IV = 15m · IV_MS = 900000",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -7968,7 +7995,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 595,
+     "no": 649,
      "kalem": "Train P05 ders sabitileri (tp-sl-tur)",
      "deger": "IV = 15m · IV_MS = 900000",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -8099,7 +8126,7 @@
      "not": null
     },
     {
-     "no": 585,
+     "no": 640,
      "kalem": "Train P03 ders sabitileri (cagri)",
      "deger": "CALL_S = 60 · ROUND = 5",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -8248,7 +8275,7 @@
      "not": "0.001 sabit yazılmış; FEE sabitine bağlı değil (sayı aynı ama anlamı farklı)."
     },
     {
-     "no": 601,
+     "no": 655,
      "kalem": "Train P06 ders sabitileri (zamana-yayma)",
      "deger": "PARCALAR = 4,7,10,14 · ARALIKLAR = 1m,1h,4h,1d · BERABERE = 0.001 · CFG_SYM = BTCUSDT · CFG_AMOUNT = 5000 · CFG_N = 7 · CFG_IV = 1d",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -8631,15 +8658,6 @@
      "satir": 42,
      "oyuncu_gordugu_yer": "ⓘ terminal.feed · HOW IT WORKS",
      "not": "Aynı sayılar landing.icerik.json:44'te de var (8 s / 15 s / 10 s) — tutarlı."
-    },
-    {
-     "no": 587,
-     "kalem": "Train P03 ders sabiti (cagri)",
-     "deger": "STALE_MS = 20000",
-     "dosya": "Server/src/content/sk/train/dersler/p03.json",
-     "satir": 19,
-     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
-     "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     }
    ],
    "balon": {
@@ -8758,7 +8776,7 @@
      "not": "Kaçırma türü PENCERE.kind: görüldüyse 'kaçırıldı · hata', görülmediyse 'kaçırıldı · geçerli' (:236-237)."
     },
     {
-     "no": 581,
+     "no": 636,
      "kalem": "Train P02 ders sabitileri (sinyal-seferi)",
      "deger": "MIN_N = 5 · RELIABLE_N = 100 · MULTS = 1.5,2,2.5",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -10303,36 +10321,36 @@
      "kalem": "P07 sanal satış ücreti (her satış dolumu, brüt gelir üzerinden)",
      "deger": "const FEE=0.001 (=%0,1)",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 241,
+     "satir": 244,
      "oyuncu_gordugu_yer": "Kare 3 her varlıkta 'SLIP · FEE · TOTAL' ve 'YOU GET · NET'; kare 5 dolum listesi; kare 6 EXIT 10K satırı",
-     "not": "FEE bu pilotta IIFE dışında (global) tanımlı; diğer üç pilotta içeride."
+     "not": "FEE bu pilotta IIFE dışında (global) tanımlı; diğer üç pilotta içeride. · satır 241 → 244 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 147,
      "kalem": "P07 kare 3 tur özeti ücret satırı",
      "deger": "'FEE · 0.1%' / 'ÜCRET · %0,1' (metin sabit) = −Σ fee",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 442,
+     "satir": 450,
      "oyuncu_gordugu_yer": "Kare 3 özet kartında turun toplam ücreti",
-     "not": "Etiket metni sabit yazılmış, FEE'den türemez (P05/P06'da türer)."
+     "not": "Etiket metni sabit yazılmış, FEE'den türemez (P05/P06'da türer). · satır 442 → 450 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 148,
      "kalem": "P07 kare 5 ücret satırı",
      "deger": "'FEE · 0.1%' (metin sabit) = −w.fee",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 508,
+     "satir": 516,
      "oyuncu_gordugu_yer": "Kare 5 çıkış kaydırıcısı altındaki liste",
-     "not": "Etiket sabit yazılmış."
+     "not": "Etiket sabit yazılmış. · satır 508 → 516 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 149,
      "kalem": "P07 varlık kartı EXIT 10K ücreti",
      "deger": "'FEE $x' = yuru(b,10000).fee",
      "dosya": "icerik/pilotlar/P07-A017-likidite.html",
-     "satir": 557,
+     "satir": 565,
      "oyuncu_gordugu_yer": "Kare 6 Fun › Terminal varlık kartında 'EXIT 10K' satırının sonu",
-     "not": null
+     "not": "satır 557 → 565 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 150,
@@ -10407,7 +10425,7 @@
      "not": null
     },
     {
-     "no": 566,
+     "no": 621,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -10416,7 +10434,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 574,
+     "no": 629,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -10425,7 +10443,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 582,
+     "no": 637,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -10434,7 +10452,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 593,
+     "no": 647,
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -10443,7 +10461,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 599,
+     "no": 653,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -10452,7 +10470,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
     {
-     "no": 604,
+     "no": 658,
      "kalem": "Train P07 ders sabiti (likidite)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -10461,7 +10479,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     },
     {
-     "no": 610,
+     "no": 664,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
