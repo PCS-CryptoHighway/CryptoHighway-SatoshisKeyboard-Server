@@ -50,6 +50,7 @@ Kaynak: `TRAIN-MIMARI-NOTU.md` §3.5 · §3.10 · §8.3 [TS-3] · §9 D2 D3 D4 D
 4. P02 pilotu Daily Streak'i "günün 5. işlemi"nde yakıyor (:160, :720) ↔ KARAR 32 (biten tur, günde bir) → TS-5; ders JSON bu satırı taşımıyor.
 5. P08 `MMR 0.005` (`MJDHV22M` UYUSMUYOR, Binance 1. kademe %0,4) aynen kaldı · P07 makas `DGJFV67Y` UYUSMUYOR, ders JSON'a girmedi · P03 kavram defteri "geri testi bekle" diyor, pilotta yok (eklenmedi).
 6. `ODUL-TABLOSU-NOTU` altı Train olayı sayıyor, `odul/tablo.json` dört satır taşıyor (ders koşulu · yol kapandı yok) → TS-5/EK-1.
+**Kalıp hizalaması + satır tazelemesi (orkestra istekleri, 10-02):** 8/8 ders kalıp sabit adlarında (commit'ler 64ccba7e · 5cdaeec0 · 05563758 · 38577cd1 · 13532961 · 7e60a807; her derste ad · değer · kaynak izi · sıra farkı 0). Kayıttaki pilot satır numaraları 8/8 derste yeniden ölçüldü — P01 23 (19 değişti, +15 kayma) · P02 27 · P03 22 (21) · P04 17 · P05 28 (22) · P06 17 (17) · P07 24 · P08 30; değer/kod değişmedi, satır silinmedi. **TS-3 KAPANDI** (orkestra 10-02); açık kalanlar yukarıdaki bulgular → TT · F · TS-K.
 7. `i18n` ayna mutasyon sınavına (`sk_i18n_ayna_mutasyon.py`) "Server'da doğan grubun TR anahtarı silinir → A1" mutantı eklenmedi (yük) → TS-K.
 
 ## 2026-10-02 · TRAIN · TS-0 Train Server sözleşmesi (dal `sk-train`, worktree `../Server-train`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · Medium) · **`sk`ye BİRLEŞMEDİ — push yok, orkestra**
