@@ -1,5 +1,62 @@
 # DURUM — Server
 
+## 2026-10-01 · S2-b' · terminal ↔ kuşanılmış klavye + Fun tahtası gerçeği (dal `sk-terminal-klavye`, worktree `../Server-terminal-klavye`, taban `origin/sk` @ `07838f36`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra/Reader**
+
+Kapanan eksikler (`DENETIM-EKSILTME-2026-10-01.json` › `synthesis.slices[0]`): Fun tahtası sahte "Holding X" (fake_data/high) · kuşanılmış klavye terminale bağlı değil (high, Server yüzü) · Equip ucu yok · terminal açılışı seriyi saymıyor (M2 :129) · First Strike ve `trial-ended` imzalı kayıtta yok, EMBER'de açık pozisyon kapanmıyor (bu dosya :888) · hideLive/blockCopy sunucu ucu yok, COPY yön taşımıyor.
+
+- **(1) Kaldıraç kuşanılmış klavyeden** (M2 notu :84 G3, :162). `SK_TERMINAL_KLAVYE_ENABLED` (KAPALI DOĞAR, `SK_TERMINAL_ENABLED` altında, kullanıcı-bazlı) açıkken kotasyon ve açılış `leverageOf(tier, plus)` (`terminal.rules` › `klavyeKaldiraci`); batarya K1 aynen `max(1, floor(kaldıraç))` gold (Paragon +30 → 5 gold, Standard +3 = 1,3× → 1 gold, Ancient +1 = 10,1× → 10 gold); yuva = o klavye (`keyboardRef` = `SkKeyboard.id`), **klavye başına tek açık** (`klavyeYuvasiKosulu`); kuşanılı klavye açılış kilidinin ALTINDA `FOR SHARE` ile yeniden okunur, arada kuşanma/forge değiştiyse **409 `KEYBOARD_CHANGED`** (para/gold düşmez). Deneme klavyesi Fun'da kalır: Ranked → **409 `TRIAL_IN_RANKED`** (prototip sırası: K2'den önce). Kuşanılı klavye yoksa ya da bayrak kapalıyken M1-D varsayılan yuvası aynen (Standard +0, 1,0×). Maç pozisyonları (matchId) varsayılan yuvada kalır — maç kaldıracı S5-a'/S5-c' dilimlerinin (`mac.rules` bankrolü 1,0× ölçüyor).
+- **(2) Kuşanma** — YENİ `sk-klavye/kusanma.{service,route}.ts`, `/sk/keyboard/*` `skModulKapisi(SK_TERMINAL_KLAVYE_ENABLED)` arkasında. Önce `trialIsle` (biten deneme EMBER). Engeller: Master **400 `MASTER_NOT_EQUIPPABLE`** · başkasının/olmayan **404 `KEYBOARD_NOT_FOUND`** · bitişi geçmiş deneme (EMBER yazılmamış olsa da) **409 `TRIAL_ENDED`** · kaybedilmiş efsane (`legend && EMBER`) **409 `LEGEND_LOST`** · eşzamanlı kuşanma tek kuşanılı (kısmi tekil indeks) → kaybeden **409 `EQUIP_BUSY`**. Bekçideki efsane kuşanılır.
+- **(3) Deneme bitişi** — YENİ `sk-terminal/terminal.deneme.ts`: deneme klavyesindeki açık SK_1 pozisyon **`trial-ended`** ile kapanır (yeni enum `ActiveMissionCloseReason.TRIAL_ENDED`), `pozisyonuKapat` tek yolundan ödenir ve imzalanır. İki tetik: `trialIsle` EMBER yazınca (kanca, `deneme.service` +10 satır, modül çağrı anında yüklenir — ithal döngüsü yok) ve gözcünün 2 sn'lik nabzı (`terminal.gozcu` › `denemeTara`; oyuncu dönmese de). **First Strike** sonuçlanınca imzalanır (`strike.service` +5 satır, `SkStrike.signature*` add-only) ve `GET /sk/terminal/trades`te aynı listede.
+- **(4) Seri:** her YENİ açılış `recordActivity(uid, 'EXECUTE')` (forge/manip kalıbı: transaction dışında; hata açılışı geri almaz, `sk-terminal:streak_failed` logu). Aynı `clientKey` tekrarı işlemez.
+- **(5) Fun tahtası gerçeği:** satır nüfusu ve sıralama DEĞİŞMEDİ (bugün Fun işlem kapatanlar, gün PnL'i ÷ teminat). `marketId` artık oyuncunun ŞU AN tuttuğu pozisyonun piyasası, flat/gizliyse null — "o gün son kapanan sembol" anlamı KALKTI. Canlı = oyuncunun en son açtığı Fun pozisyonu (maç dışı). Gizlilik YENİ `SkTerminalPrivacy` (`GET/PUT /sk/terminal/privacy`): `hideLive` → `state: 'hidden'`, satır piyasa/yön/giriş/kaldıraç/PnL TAŞIMAZ (flat mı açık mı da söylenmez); `blockCopy` → pozisyon görünür, `copyable: false`, kopya **409 `COPY_BLOCKED`**. YENİ `POST /sk/terminal/board/:userId/copy` → piyasa + yön (+ kopyalayanın kendi klavyesi); flat **409 `NOTHING_TO_COPY`**, yok **404 `PLAYER_NOT_FOUND`**. PnL% canlı tikle; fiyat yoksa null (uydurulmaz).
+- **Göç** `20261011120000_sk_terminal_klavye` (YALNIZ EKLEME): enum değeri `TRIAL_ENDED` · `SkStrike.signature/signatureKeyId/signatureVersion` · tablo `SkTerminalPrivacy` (FK CASCADE). Ortak kayıt dosyaları yalnız satır ekledi: `schema.prisma` +22/−0 · `feature-flag.service.ts` +9/−0 · `sk.kimlikli.route.ts` +4/−0.
+
+**KARARLAR (kaynakla; Reader'a sorulmadı — KARAR 16):**
+- **K-a · "açık pozisyonlu klavye değiştirilemez" = pozisyonun klavyesi değişmez.** ⓘ `terminal.equip` (Design doc · Keyboard and forge, `urunKarari`): "Open positions stay on the keyboard that opened them when you switch." + prototip `store.ts:830` (`equip` koşulsuz) ve `OrderPanel.tsx:120` ("Close it or equip another keyboard"). Kuşanma açık pozisyon yüzünden REDDEDİLMEZ; pozisyon `keyboardRef`iyle açıldığı klavyede kalır, kaldıracı satırda donmuştur (test E3/E4). Orkestra literal okumayı (açık pozisyon varken kuşanma 409) isterse tek satır: `kusan` içinde `acikPozisyonlar(uid).has(kusanili.id)` → 409.
+- **K-b · First Strike "gifted" = ödeyenin adı, ücret affı DEĞİL.** Orkestra KARARI 2026-09-25 + `DERSLER.md` KARAR 3 + 10 (bu dosya :1230 "Ücret affı YOK"): kanon `waived=false`, maliyetler GERÇEK; strike'ın teminatı ve maliyeti uyanışın hediyesi (strike MAIN'e dokunmaz) → DTO `costsGifted: true`, `source: 'first-strike'`. `monthCostsUsd` yalnız cüzdanın ödediği (hediye sayılmaz). `payout` = teminat + net (strike satırında ödeme sütunu yok).
+- **K-c · `trial-ended` fiyatı = bitiş ANININ tiki** (strike zamanlayıcısının kuralı, `strike.service` başlığı): kim ne zaman işlerse işlesin aynı sonuç, `closedAt` = bitiş. O an ölçülemediyse ilk canlı tik ve o an (prototip `engine.ts` `waiting`); hiç yoksa pozisyon AÇIK kalır, sonraki tur dener. Yedek fiyat yok.
+- **K-d · Bayrak kapalı doğar** (plan §0.3 kapalı doğan `SK_*`): Server birleşince iOS terminal yuvası "Standard +0" ile çelişmesin; iOS TERMINAL-HIS ve ⓘ metinleri bayrakla birlikte açılır. Tahta düzeltmesi, `trial-ended`, First Strike kaydı ve seri BAYRAKSIZ (sahte veri onarımı; bayrak kapalıyken deneme klavyesinde pozisyon açılmaz zaten).
+
+**Kanıt:** `tsc` src 0 · tests 0 · yeni süitler `sk-terminal-klavye` **18/18** + `sk-kusanma` **8/8** · `sk-terminal` 34/34 (anahtar kümeleri yalnız EK listesiyle genişledi: `POZISYON_EK` · `KAPANIS_EK` · `TAHTA_SATIRI_EK` · `KOTASYON_EK += keyboard`; iOS kümesi kısılmadı) · komşular 14 süit **199/199** (gözcü · adapter · imza · strike · ilerleme · arena · maç yarışı · lfk · efsane · forge · cüzdan · onboarding · uç-yol · liquidation.watcher) · `sk_saf_kural_guard` ✅ · mutasyon `tools/nobet/sk_terminal_klavye_mutasyon.py` **16/16 KIRMIZI, her biri KENDİ testini** (orkestranın beşi: kaldıraç sabit 1 → K1 · seri çağrısı silindi → K6 · tahta son kapanan sembol → K10 · EMBER kapanışı silindi → K7 · blockCopy yok sayıldı → K10; + gözcü süpürmesi · hideLive · deneme-Ranked kapısı · varsayılan yuva · kapanış fiyatı "şimdi" · strike imzası · kilit altı denetim · batarya 1 · kayıp efsane · bitmiş deneme kuşanma · defter strike'sız), kontrol (yalnız yorum) yeşil, `src` her biri sonrası temiz; karne `tools/nobet/sk-terminal-klavye-mutasyon-karnesi.txt` · tam süit: **koşuyor** (yük kapısı < 400 bekleniyor; sonuç bir sonraki commit'te) · pre-push: tam süitten sonra · ad taraması (eklenen satırlar) 0.
+
+**Açık (bilerek, sahibiyle):**
+- **AÇIK İSTİSNALAR #8 (efsane kaybı · açık pozisyon) — `SK_TERMINAL_KLAVYE_ENABLED` AÇILMADAN ÖNCE kapanmalı.** Yuva artık gerçek `SkKeyboard`; bayrak açılınca bekçi Satoshi's Keyboard'la pozisyon açabilir ve taht kaybında o pozisyon açık kalır. Kapanış `sk-efsane` › `efsaneyiDusur`un işi (bu dal dosya sahipliği gereği dokunmadı); kapanış sebebi kanonda yok (prototip kayıt yazmadan iade eder) → kayıt/tahta/görev sorgularından dışlama kararı o dilimin.
+- **ⓘ metinleri bayrakla birlikte:** `terminal.leverage` · `terminal.equip` · `terminal.side` · `terminal.battery` (`prototip` "default slot, Standard +0, 1.0x") · `craft.privacy` ("switches aren't in the game yet") · `social.board` ("live positions board … aren't in the game yet") — bayrak kapalıyken DOĞRU; açılırken `tools/sk-icerik/dogruluk.mjs` düzeltmesi + TR + iOS aynası (ⓘ hattı; `terminal-bilgi-dogrulugu` B5 bugün yeşil).
+- `SkKeyboard.batteryPlay/batteryRanked` (M2 sütunları, varsayılan 3) terminalce OKUNMAZ: batarya K1 gereği açılışta gold'dan düşer ("Battery empty → Load and open" tek eylem); yüklü batarya sayacı ayrı bir karar.
+- Bayrak açıkken bekçinin 250× pozisyonu: kaldıraç doğru, ama maç (düello/royale/odak) hâlâ 1,0× — S5-a'/S5-c'.
+
+### Sözleşme bloğu — iOS (TERMINAL-HIS · I3-c) / web (W4-yazma) · yalnız EKLEME, eski alanlar kırılmaz
+```
+Bayrak: SK_TERMINAL_KLAVYE_ENABLED (kullanıcı-bazlı; kapalıyken /sk/keyboard/* 404 ve terminal Standard +0 1,0×)
+
+KlavyeOzeti = { id: string|null (null = varsayılan yuva, SkKeyboard değil), name, tier, plus, leverage, serial: number|null, legend: bool, trialEndsAt: ISO|null }
+
+POST /sk/terminal/quote      + keyboard: KlavyeOzeti · leverage = keyboard.leverage · battery.gold = max(1, floor(leverage))
+                             409 TRIAL_IN_RANKED (deneme kuşanılıyken mode ranked)
+POST /sk/terminal/positions  PositionDTO + keyboard: KlavyeOzeti|null (pozisyonun AÇILDIĞI klavye; CH_13 → null)
+                             409 POSITION_OPEN (bu klavyede açık var) · TRIAL_IN_RANKED · KEYBOARD_CHANGED (kotasyonu yenile)
+GET  /sk/terminal/positions  her PositionDTO + keyboard
+GET  /sk/terminal/trades     ClosedTradeDTO + source: 'terminal'|'first-strike' + costsGifted: bool
+                             reason: + 'trial-ended' (deneme bitti) · + 'strike-timer' (First Strike süresi) · 'manual'
+                             First Strike satırı imzalı (kanon V2 aynen: mode play, waived=false, costs GERÇEK) → Verify aynı yol
+                             "gifted" = costsGifted (maliyeti hediye ödedi), costs sayıları yine gösterilir
+                             monthCostsUsd = cüzdanın ödediği (hediye hariç)
+GET  /sk/terminal/board      satır: { id, handle, pnlPct, marketId, rank,               ← marketId ANLAMI DEĞİŞTİ: canlı piyasa | null
+                                      side: 'long'|'short'|null, state: 'live'|'flat'|'hidden',
+                                      position: { marketId, side, entryPrice, leverage, keyboard{tier,plus,name}, openedAt, ageMs, pnlPct|null } | null,
+                                      copyable: bool, keyboard: KlavyeOzeti|null (oyuncunun kuşanılı klavyesi) }
+                             ↑/↓ = side; 'flat' = state flat; hidden → satır açılmaz (COPY yok)
+POST /sk/terminal/board/:userId/copy → { marketId, side, from: {id, handle}, keyboard: KlavyeOzeti (kopyalayanın) }
+                             409 COPY_BLOCKED (gizli ya da kopyayı kapattı) · 409 NOTHING_TO_COPY (flat) · 404 PLAYER_NOT_FOUND
+GET  /sk/terminal/privacy    → { hideLive, blockCopy } (satır yoksa ikisi false)
+PUT  /sk/terminal/privacy    { hideLive?, blockCopy? } (en az biri; bilinmeyen alan 400) → yeni hâl
+GET  /sk/keyboard/equipped   → { equipped: SkKeyboardDTO|null, keyboards: [SkKeyboardDTO & {openPositionId}], openPositionId }
+                             keyboards = kalıcı + süren deneme + bekçideki efsane (biten deneme / kayıp efsane / Master yok)
+POST /sk/keyboard/equip      { keyboardId } → aynı gövde · 400 MASTER_NOT_EQUIPPABLE · 404 KEYBOARD_NOT_FOUND
+                             409 TRIAL_ENDED · LEGEND_LOST · EQUIP_BUSY · açık pozisyon açıldığı klavyede KALIR
+WS   activeMissions:change CLOSED skTrade → reason 'trial-ended' gelebilir (deneme bitişi, gözcü ≤ 2 sn)
+```
+
 ## 2026-09-30 · Server küçük onarım dilimi (dal `sk-yaris`, worktree `../Server-yaris`, taban `origin/sk` @ `570e4547`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 
 **(A) `12d2ecf9` · terminal `matchId` yarışı KAPANDI (odak + düello + royale).** Kök: `pozisyonAc` maç durumunu (`macBaglami`) transaction DIŞINDA okuyordu; her bitiş yolu açıkları kapatıp SONRA sonucu yazıyordu → arada gelen emir DONE seansa / bitmiş düelloya / elenmiş koltuğa "hayalet" pozisyon açabiliyordu (sonuç ve ödeme onu görmüyor, satır AÇIK kalıyordu). Onarım:
@@ -1983,6 +2040,8 @@ Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
 | 8 | Sahiplik · `src/features/user/user.controller.ts` (dal `sk-web`, WEB-MIMARI-NOTU §8 satır S) | Sahiplik sütununda yoktu; `createGuestUserHandler` `assertAdult`i koşulsuz çağırıyor, bağlama ucu gövdesizdi → WEB `birthDate` dalı iki satırsız çalışmaz. Başka dal yazmıyor (ölçüldü). Orkestra KABUL 2026-09-28 | `sk-web` `sk`ye birleştiği an kapanır (istisna dala özgü; birleşince dosya `sk`nin olağan dosyasıdır) |
 
 | 8 | Efsane kaybı · açık pozisyon (DERSLER KARAR 28, kod maddesi 5 — ERTELENDİ, 2026-09-29 `sk-efsane-onarim`) | Prototip `loseThrone` (`store.ts:1281-1286`) kaybedilen klavyedeki pozisyonları kapatıp teminatı iade eder. Sunucuda terminal bugün varsayılan yuvada açar (`VARSAYILAN_KLAVYE`, `keyboardRef` null — `terminal.adapter.ts` `klavyeRefi`), yani "o klavyedeki pozisyon" yok; `efsaneyiDusur` satırı LOST yapar + kendi klavyeyi kuşandırır, pozisyona dokunmaz | Terminal klavye yuvası gerçek `SkKeyboard`a bağlandığı gün: `efsaneyiDusur` aynı transaction'da `keyboardRef = kaybedilen id` açık pozisyonları kapatır, teminatı iade eder (test + mutasyonla) |
+
+**#8 (efsane kaybı) notu — S2-b' (2026-10-01, `sk-terminal-klavye`):** terminal yuvası artık gerçek `SkKeyboard` (`keyboardRef`), ama `SK_TERMINAL_KLAVYE_ENABLED` arkasında ve bayrak KAPALI doğdu: kapalıyken pozisyon hâlâ varsayılan yuvada açılır, koşul henüz doğmadı. **Bayrak açılmadan ÖNCE bu madde kapanmalı** (bekçi Satoshi's Keyboard'la açtığı pozisyonu taht kaybında açık bırakmasın). S2-b' `sk-efsane`ye dokunmadı (dosya sahipliği); kapanış sebebi kanonda yok (prototip kayıt yazmadan iade eder) → kayıt/tahta/görev sorgularından dışlama o dilimin kararı.
 
 **Çözülen (istisna değil, düzeltme):** `sirada_test` — kök sebep ortam bağımlıydı: `KOKLER`'deki sunucu kökü eski makinenin `.claude/worktrees/kusak-0` yoluna çiviliydi, 2.0 klonunda yok; kök çözülmeyince `tools/plan/...` bir üst basamaktan **iOS ailesine** yazılıyordu. Kök artık deponun kendisi (worktree varsa ayrıca eklenir, eski makinede davranış aynı). **14/14 sınav geçti.**
 
