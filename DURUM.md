@@ -1,5 +1,53 @@
 # DURUM — Server
 
+## 2026-10-01 · M5 · S6-c PRESENTER SUNUCUSU (dal `sk-m5-sunum`, worktree `../Server-m5-sunum`, taban `origin/sk` @ `07838f36`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+**Ne yapıldı (`M5-MIMARI-NOTU.md` §3 · §6 · §7.1 S6-c · §8 D2 D3):** yeni modül `src/features/sk-sunum/` (`sunum.ortam` · `sunum.saat` · `sunum.kumHavuzu` · `sunum.service` · `sunum.route`) · bayrak `SK_PRESENTER_ENABLED` (29. SK kaydı, kapalı doğar) · göç `20261010120000_sk_m5` (`SkKumHavuzu`, `SkSunumKaydi`, enum `SkSunumEylemi`; yalnız ekleme, idempotent, `0_baseline` aynası) · `GET /sk/time` ofseti yalnız üretim dışı · `disla()` M3 kesim + M4 board okuyucusunda tek satır. Presenter **para yazmaz** (mutasyon türü yok, eşya verilmez).
+
+### Sözleşme — I6-b (iOS presenter) bunu okur
+
+Bütün `/sk/sunum/*` kimlik SONRASIDIR (`sk.kimlikli.route.ts`, şemsiye `SK_BOOTSTRAP_ENABLED` + `authenticator` önce koşar). **Kapı:** `hasRole('ADMIN')` (SUPER_ADMIN izli geçer) **VE** `SK_PRESENTER_ENABLED` bu kullanıcı için açık (`allowUserIds`). Biri yoksa üç uç da **404 `{message:'Not Found'}`** — gövde presenter'ı anmaz. İstemci kuralı: `durum` 404 → gizli jest **bağlanmaz**, panel çizilmez.
+
+| Uç | Gövde | 200 cevabı (anahtar kümesi sabit) | Hata |
+|---|---|---|---|
+| `GET /sk/sunum/durum` | — | `{ acik: true, roller: string[], sunucuOrtami: 'production'\|'staging'\|'local', guc: string[], kumHavuzu: boolean, saatOfsetMs: number, zorlaTurleri: string[] }` | 404 (rol/bayrak) |
+| `POST /sk/sunum/saat` | `{ ofsetMs: integer }` (ms; \|ofsetMs\| ≤ 31 gün = 2.678.400.000; `0` = sıfırla) | `{ kayitId, oncekiMs, ofsetMs, epochMs, iso }` (`epochMs` = kaymış "şimdi") | 404 · 403 `PRESENTER_PRODUCTION` · 403 `SANDBOX_ONLY` · 400 `CLOCK_OFFSET_INVALID` |
+| `POST /sk/sunum/zorla/:tur` | — (`tur` ∈ `relic` · `item`) | `{ kayitId, tur, seed, runId, sonuc: LfaDrop }` — `sonuc` = `lfa.rules` › `rollDrop({seed, runId, index:0, combo:0, bonusPct:0, force: tur})` (`kind:'item'`, `chance:1`, `baseId`, `rarity` (relic'te `'relic'`), `roll`, `affix`, `affixRoll`) | 404 · 403 `PRESENTER_PRODUCTION` · 403 `SANDBOX_ONLY` · 400 `UNKNOWN_FORCE_KIND` |
+| `GET /sk/time` (değişmedi, kimliksiz) | — | `{ iso, epochMs }` — üretim dışında presenter ofseti EKLİ; `GET /sk/bootstrap.time` aynı saat | 404 (şemsiye) |
+
+- **`guc`:** her ortamda `['beat','bilgi','sessiz','gecikme']` (dördü istemcide koşar; sunucu yalnız listeler). `'saat','zorla'` YALNIZ `sunucuOrtami ≠ production` **VE** `kumHavuzu: true` iken eklenir; o zaman `zorlaTurleri = ['relic','item']`, değilse `[]`. **Düğme kuralı:** saat/zorla düğmesi yalnız `guc` onu içeriyorsa çizilir (403'e giden düğme olmaz).
+- **Kapı sırası:** 404 (rol/bayrak) → 403 üretim → 403 kum havuzu → 400 gövde/tür. Üretimde bozuk gövde de 403 alır (tür listesi sızmaz).
+- **Ofset:** sunucu SÜRECİNİN belleğinde (yeniden başlayınca 0), o üretim dışı sunucunun **bütün** `/sk/time` okuyucularına uygulanır (`/sk/time` kimlik öncesi; kullanıcıya göre ofset yok). Üretimde bellekte değer olsa da 0. Arena (`arena.saat.ts`) ve kesim (`kesim.saat.ts`) saati **kaymaz**. iOS `SKSistemZamani` ofseti `GET /sk/time`tan alır; panelde gösterilecek değer `durum.saatOfsetMs`.
+- **Denetim:** her saat değişikliği ve her zorlama ÖNCE `SkSunumKaydi`na (`userId, eylem SAAT|ZORLA, tur, ortam local|staging, girdi, sonuc`) yazılır, SONRA etki uygulanır; kayıt düşerse ofset değişmez (500).
+- **Sunucu kapalıysa** (uç yok / ağ yok) iOS paneli "sunucu kapalı" tek satır (not §7.1 I6-b).
+
+### Kararlar (KARAR 16 · not §8 D2 D3 uygulaması; Reader'a sorulmadı)
+1. **"Üretim dışı" fail-closed yazıldı:** `development`/`test` → `local`, `staging` → `staging`, **başka her değer** (`production`, `prod`, boş, yazım hatası, tanımsız) → `production`. Not "NODE_ENV ≠ production" der; yazım bu kuralın daraltılmış hâlidir — deponun K-8 dersi (`store-provider/index.ts`: "production değilse serbest" kuralında yanlış ayarlı prod sessizce açılıyordu). Ders: D3 Stripe pasajı *"once you are ready to go live, you'll have to exit the sandbox"* (tam yol not §8 D3).
+2. **`guc` güce erişilebilirlik kadar dürüst:** not §3 "(+ üretim dışı 'saat','zorla')" der; kum havuzu dışı hesapta bu iki güç 403 verdiğinden listelenmez (403'e giden düğme = "something is implemented when it isn't", D3 Proof Stack pasajı). Alan eklendi: `kumHavuzu`, `saatOfsetMs`, `zorlaTurleri` (yalnız ekleme).
+3. **Zorlama eşya vermez:** tür listesi mevcut kancalar (`rollDrop` `force`: `relic` = presenter relic'i, `item` = LASER `forceItem`). Gerçek kural + sunucu tohumu (cevapta ve kayıtta; herkes yeniden hesaplar); sonuç sahnede gösterilir, envantere/deftere yazılmaz (not §3 "presenter para yazmaz").
+4. **Ofset tavanı ±31 gün:** haftalık ve aylık kesimi göstermeye yeter, `Date`i taşırmaz. DERS SESSİZ → tavan yalnız `Date` aralığı + aylık kesim ihtiyacından türetildi.
+
+### Dar dokunuş (AÇIK İSTİSNALAR #9)
+Sahiplik listesi dışındaki satırlar, hepsi tek satır + gerekli import: `sk-kesim/kesim.kaynak.ts` › `kaynakTak` (kaynak takılırken `disla` ile sarılır → canlı board · `boards/me` · donan sıra · ödeme tek süzgeç) · `sk-arena/board.reader.ts` › `kurul` (LFK · Merge Fall · Arena) · `sk/sk.kimlikli.route.ts` (`router.use('/sunum', sunumRouter)`) · `sk/sk.service.ts:130-133` `sunucuZamani` (ofset) · `prisma/migrations/0_baseline/migration.sql` (taban aynası; `tests/ops/kurulum-tabani` şart koşar).
+
+### Kanıt
+Boş test DB `cryptohighway_sk_m5sunum_test` (`migrate deploy` bütün zincir, boş DB'den: taban aynası + `sk_m5` ✓) · Redis `6380/8` (koşu öncesi 12 eski `sk:token:*` anahtarı vardı, TTL'siz, sk-piyasa test artığı; dokunulmadı) · port 3019 · `secrets/` yok.
+- **`tests/sk/sk-sunum.test.ts` 23/23** (P1 kapalı doğar · P2 rolsüz 404 · P3 bayraksız 404 / ikisi birden 200 + anahtar kümesi · P4 üretim 403 + güç listesinde yok, fail-closed 5 değer + staging açık · P5 kum havuzu dışı 403 · P6 `/sk/time` ofseti yalnız üretim dışı, arena/kesim saati kaymaz, gövde 400 · P7 her eylem bir satır, tohumdan yeniden hesap, para/eşya 0, önce defter sonra etki · P8 kum havuzu M3 canlı board + `boards/me` + donan sıra + ödeme ve M4 LFK/Merge Fall board'unda yok · P9 göç yalnız ekler).
+- **Mutasyon 14/14** kendi testini kırdı, kontrol yeşil, geri yüklenmiş ağaç yeşil (`tools/nobet/sk_sunum_mutasyon.py`, karne `sk-sunum-mutasyon-karnesi.txt`; `SK_TEST_DB=cryptohighway_sk_m5sunum_test SK_TEST_REDIS_DB=8 SK_ENV_DOSYASI=../Server/.env.test`).
+- **Göç:** ikinci koşu hatasız (`psql -f` → yalnız "already exists, skipping") · şema ↔ DB farkında `SkKumHavuzu`/`SkSunumKaydi` satırı 0 · `schema_add_only` P9 + `kurulum-tabani` yeşil.
+- **`tests/sk`:** 65 süit · **1347/1348**; tek kırmızı `sk-mac-yarisi` Y10 › royale elenmesi `ROYALE_STARTED` — **kök ölçüldü, dal kaynaklı değil:** ofset-5 testi 02:29:5x UTC'de, ofset-4 Y10 02:30'dan sonra koştu → ikisi aynı 03:20 slotuna düştü (royale 10 dk). Tek başına **15/15**. Ayrı iş çipi açıldı (orkestraya).
+- **Tam süit tek komut** (`node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`, 2.100 s): `Test Suites: 4 failed, 565 passed, 569 total` · `Tests: 19 failed, 6733 passed, 6752 total`. **ORTAM (3 dosya, 17 test):** `apple-iki-ortam` · `apple-jws-butunlugu` · `apple-hazirlik` — "Apple Root CA sertifikası yok" (worktree'de `secrets/` yok). **Aralıklı (1 dosya, 2 test):** `market/coin-kapsami-yonetim` 0.14 — `socket hang up` (supertest bağlantısı düştü; önceki DURUM'daki `sk-onboarding` O6 ile aynı sınıf); tek başına iki koşu **5/5 · 5/5**; dal market'e dokunmuyor. **Dal kaynaklı kırmızı 0.** `sk-mac-yarisi` bu koşuda yeşil.
+- `tsc` src 0 · tests 0 · ad taraması 0 · commit kimliği `sk-proto`.
+
+### Ölçülen yan bulgu
+- **Prisma JSON yolu float'ı 1 ULP kaydırabiliyor:** `SkSunumKaydi.sonuc.roll` `0.20905253035016358` yazıldı, `0.2090525303501636` okundu (ölçüldü, P7 ilk koşu). Bu yüzden gerçeğin kaynağı **tohum**: kayıttaki `girdi`den `rollDrop` cevabı birebir üretir (P7 ölçer); `sonuc` kategorik alanlarda birebir, float'ta ≤ 1e-12. Aynı yol `SkLfkRun.resultJson` gibi öteki JSON float'larında da geçerli olabilir — **ölçülmedi**.
+
+### Açık / ölçülemedi
+- **Dışlama kapsamı not §3 kadar:** M3 kesim + M4 board. Modül-içi canlı board'lar **dışlamaz** (ölçüldü, grep): `sk-arcade/arcade.service.ts:811` `board` · `sk-piyasa/manip.service.ts:603` `board` · `sk-terminal/terminal.service.ts:715` `tahta` · `sk-efsane/efsane.service.ts:732` `hallOku`. Ödül oralardan değil kesimden ödenir (dışlanmış), ama kum havuzu hesabı o dört canlı listede görünebilir. Bağlamak her modülün kendi dilimidir (tek satır `disla`); orkestraya öneri.
+- Kum havuzu satırını yazan uç YOK (bilerek): `SkKumHavuzu` elle yazılır (yerel/staging DB; üretimde Reader). Rol de elle (`UserRole`).
+- `sk:` WS yayınında saat ofseti yok (yalnız `GET /sk/time`) — I6-b `SKSaat` REST'ten hizalar.
+- iOS paneli, kareler, gecikme ölçümü: I6-b.
+
 ## 2026-09-30 · Server küçük onarım dilimi (dal `sk-yaris`, worktree `../Server-yaris`, taban `origin/sk` @ `570e4547`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 
 **(A) `12d2ecf9` · terminal `matchId` yarışı KAPANDI (odak + düello + royale).** Kök: `pozisyonAc` maç durumunu (`macBaglami`) transaction DIŞINDA okuyordu; her bitiş yolu açıkları kapatıp SONRA sonucu yazıyordu → arada gelen emir DONE seansa / bitmiş düelloya / elenmiş koltuğa "hayalet" pozisyon açabiliyordu (sonuç ve ödeme onu görmüyor, satır AÇIK kalıyordu). Onarım:
@@ -1981,6 +2029,7 @@ Her biri kendi koşuluyla ölür ve gerekçesi HER KOŞUDA ekrana basılır.
 | 6 | `sahipsiz_yuzey_kapisi` (Server) · taban 0 → **2** | Taban **bayat kopyada** ölçülmüştü (`~/Documents/CryptoHighwayIOS` = main @ 36f8aff3); köprü 2.0 klonunu gösterince gerçek göründü. `TallySeridi` ve `FootingSerit` **1.3 bileşenleri** (2026-09-14, `inis/gorsel-1`), anayasa o gün sonrası güncellenmedi | 2.0 yüzey haritası bu ikisini **sahiplendiğinde taban 0'a iner** (M1-E iş listesinde). **Mandal çalışıyor:** üçüncü sahipsiz yüzey KIRMIZI (mutasyonla kanıtlı) |
 | 7 | `defter_kapisi` K7 (Server) · tek boş anahtar | `defter-hukumleri.jsonl`in 990 kaydından **249'u eski şemada** (`id` yerine `indeks`); K7 `id` okuduğu için hepsi tek boş anahtara çöküyor. 1.3 defteri arşivdir, düzeltilmez | Kimliği **olan** bir yetim ya da boş anahtarlı kayıt **249'u aşarsa** muafiyet düşer (mutasyonla kanıtlı). Eski ajana bildirilecekler listesinde |
 | 8 | Sahiplik · `src/features/user/user.controller.ts` (dal `sk-web`, WEB-MIMARI-NOTU §8 satır S) | Sahiplik sütununda yoktu; `createGuestUserHandler` `assertAdult`i koşulsuz çağırıyor, bağlama ucu gövdesizdi → WEB `birthDate` dalı iki satırsız çalışmaz. Başka dal yazmıyor (ölçüldü). Orkestra KABUL 2026-09-28 | `sk-web` `sk`ye birleştiği an kapanır (istisna dala özgü; birleşince dosya `sk`nin olağan dosyasıdır) |
+| 9 | Sahiplik · S6-c dar dokunuş (dal `sk-m5-sunum`, M5-MIMARI-NOTU §3 · §7.1 S6-c): `sk-kesim/kesim.kaynak.ts` › `kaynakTak` · `sk-arena/board.reader.ts` › `kurul` · `sk/sk.kimlikli.route.ts` (mount) · `sk/sk.service.ts` › `sunucuZamani` · `prisma/migrations/0_baseline/migration.sql` (taban aynası) | Kum havuzu board/kesim/ödülde olmamalı (not §8 D3); dışlama okuma tarafında TEK yardımcıyla (`sk-sunum/sunum.kumHavuzu.ts` › `disla`), her dosyada tek satır + import. Mount ve ofset satırı olmadan uç/saat yok; taban aynasını `tests/ops/kurulum-tabani` şart koşar. Mutasyonla kanıtlı (U7 · U8 · U10) | `sk-m5-sunum` `sk`ye birleştiği an kapanır (dala özgü; birleşince satırlar `sk`nin olağan kodudur) |
 
 | 8 | Efsane kaybı · açık pozisyon (DERSLER KARAR 28, kod maddesi 5 — ERTELENDİ, 2026-09-29 `sk-efsane-onarim`) | Prototip `loseThrone` (`store.ts:1281-1286`) kaybedilen klavyedeki pozisyonları kapatıp teminatı iade eder. Sunucuda terminal bugün varsayılan yuvada açar (`VARSAYILAN_KLAVYE`, `keyboardRef` null — `terminal.adapter.ts` `klavyeRefi`), yani "o klavyedeki pozisyon" yok; `efsaneyiDusur` satırı LOST yapar + kendi klavyeyi kuşandırır, pozisyona dokunmaz | Terminal klavye yuvası gerçek `SkKeyboard`a bağlandığı gün: `efsaneyiDusur` aynı transaction'da `keyboardRef = kaybedilen id` açık pozisyonları kapatır, teminatı iade eder (test + mutasyonla) |
 
