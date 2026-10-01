@@ -49,7 +49,7 @@ import { SK_ARENA_BAYRAGI } from '../../src/features/sk-arena/arena.route';
 import { ARENA } from '../../src/features/sk-arena/arena.rules';
 import { BTC_FALL, dropTier, mergePoints, openingTier } from '../../src/features/sk-arena/btc-fall.rules';
 import { duelloPiyasasi } from '../../src/features/sk-arena/duel';
-import { MF_DROP_ANAHTARI, ROYALE_KURSU_ANAHTARI, royaleKursuKozmetigi } from '../../src/features/sk-arena/m4.kozmetik';
+import { MF_DROP_ANAHTARI, ROYALE_KURSU_ANAHTARI, royaleKursuBas, royaleKursuKozmetigi } from '../../src/features/sk-arena/m4.kozmetik';
 import { bekleyenSerileriIsle, seriyiCommitSonrasinaBirak } from '../../src/features/sk-arena/m4.seri';
 import { MAC_BATARYASI_GOLD, macBataryasi } from '../../src/features/sk-arena/mac.rules';
 import { kuyrugaGir } from '../../src/features/sk-arena/queue';
@@ -455,6 +455,10 @@ describe('B5 · geriye dönük basım, idempotent', () => {
     expect(koz.map((k) => k.cosmeticVariant)).toEqual([royaleKursuKozmetigi(r.id, 1, 'epic')]);
     const sayac = await seriSayaci(C);
     await get(C, '/me');
+    expect((await kozmetikler(C)).length).toBe(1);
+    expect(await seriSayaci(C)).toBe(sayac);
+    // İç kapı: süzgeçsiz doğrudan ikinci basım (bitiş ↔ geriye dönük yarışı) hiçbir şey basmaz, seri no harcamaz.
+    expect(await prisma.$transaction((tx) => royaleKursuBas(tx, r.id, C))).toBe('ZATEN');
     expect((await kozmetikler(C)).length).toBe(1);
     expect(await seriSayaci(C)).toBe(sayac);
   });

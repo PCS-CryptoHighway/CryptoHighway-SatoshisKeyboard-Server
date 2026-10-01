@@ -56,7 +56,9 @@ MF = KOK / "src/features/sk-merge-fall/merge-fall.service.ts"
 BTC = KOK / "src/features/photon/mergefall/v2.service.ts"
 YOL = KOK / "src/features/sk-ilerleme/yol.service.ts"
 SUIT = "tests/sk/sk-m4-bag.test.ts"
-KARNE = Path(__file__).resolve().parent / "sk-m4-bag-mutasyon-karnesi.txt"
+# SK_MUTASYON_SADECE="N12,…": yalnız seçilen mutasyonlar (+ M0, KONTROL, SON) → ayrı karne `…-karnesi-<seçim>.txt`.
+SADECE = [x.strip() for x in os.environ.get("SK_MUTASYON_SADECE", "").split(",") if x.strip()]
+KARNE = Path(__file__).resolve().parent / ("sk-m4-bag-mutasyon-karnesi.txt" if not SADECE else f"sk-m4-bag-mutasyon-karnesi-{'-'.join(SADECE)}.txt")
 SURE_SINIRI_SN = 600
 
 
@@ -174,6 +176,8 @@ def main() -> int:
             return 1
 
         for ad, dosya, eski, yeni, beklenen in MUTASYONLAR:
+            if SADECE and beklenen is not None and ad.split(" ·")[0] not in SADECE:
+                continue
             for d, y in yedekler.items():
                 shutil.copy2(y, d)
             metin = yedekler[dosya].read_text(encoding="utf-8")
