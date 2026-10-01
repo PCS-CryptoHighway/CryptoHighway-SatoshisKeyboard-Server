@@ -92,9 +92,9 @@
      "kalem": "P02 ATR penceresi",
      "deger": "CK.atr(kapanmış 15m mumlar, 14)",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 255,
+     "satir": 315,
      "oyuncu_gordugu_yer": "'STOP · 1 ATR' satırında '… away' mesafesi; ⓘ 'ATR(14)'",
-     "not": null
+     "not": "satır 255 → 315 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 96,
@@ -142,7 +142,16 @@
      "not": null
     },
     {
-     "no": 679,
+     "no": 725,
+     "kalem": "P02 ATR mum tamponu (KMAX)",
+     "deger": "K.push(c); if (K.length > 120) K.shift() → ATR son 120 kapanmış 15m mumdan",
+     "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
+     "satir": 863,
+     "oyuncu_gordugu_yer": "görünmez (ATR penceresi)",
+     "not": "TS-3 2026-10-02: sinyal-seferi kalıbı (sk-train-p02 d0b0d365) KMAX = 120 olarak okur; pilot satırı ölçüldü."
+    },
+    {
+     "no": 730,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -151,16 +160,16 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 686,
-     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
-     "deger": "ATRN = 14",
+     "no": 740,
+     "kalem": "Train P02 ders sabitleri (sinyal-seferi)",
+     "deger": "ATRN = 14 · KMAX = 120",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
-     "satir": 14,
+     "satir": 23,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 699,
+     "no": 751,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -169,7 +178,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P04-T013-destek-direnc.html (TS-3 2026-10-02)."
     },
     {
-     "no": 705,
+     "no": 757,
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "ATRN = 14",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -178,7 +187,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 723,
+     "no": 775,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "ATR_N = 14",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -230,18 +239,18 @@
      "kalem": "P02 ÖRNEK ATR/fiyat oranı",
      "deger": "EX_X=0.0023 (%0,23); dizi W L W L L L L L, risk %20",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 360,
+     "satir": 444,
      "oyuncu_gordugu_yer": "kare 5 iflas ekranı (gerçek sefer yokken); canlı veri varsa canlı oran kullanılır",
-     "not": "Risk %20 satır 365."
+     "not": "Risk %20 satır 365. · satır 360 → 444 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 58,
      "kalem": "P02 yan panel oynaklık ölçümü",
      "deger": "ATR÷fiyat medyanı 1m %0,055 · 15m %0,231; ücret÷risk 1m %78,5 · 15m %46,4",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 95,
+     "satir": 113,
      "oyuncu_gordugu_yer": "görünmez (yan panel)",
-     "not": "Satır 69 '1m ATR ~%0,05' ve satır 98 hedef net artı eşiği 'ATR÷fiyat > %0,1335' aynı ölçümden (eşik 2·FEE ÷ (1,5·(1−FEE)) ile tutarlı)."
+     "not": "Satır 69 '1m ATR ~%0,05' ve satır 98 hedef net artı eşiği 'ATR÷fiyat > %0,1335' aynı ölçümden (eşik 2·FEE ÷ (1,5·(1−FEE)) ile tutarlı). · satır 95 → 113 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
@@ -335,9 +344,9 @@
      "kalem": "P02 yan panel oynaklık ölçümü",
      "deger": "ATR÷fiyat medyanı 1m %0,055 · 15m %0,231; ücret÷risk 1m %78,5 · 15m %46,4",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 95,
+     "satir": 113,
      "oyuncu_gordugu_yer": "görünmez (yan panel)",
-     "not": "Satır 69 '1m ATR ~%0,05' ve satır 98 hedef net artı eşiği 'ATR÷fiyat > %0,1335' aynı ölçümden (eşik 2·FEE ÷ (1,5·(1−FEE)) ile tutarlı)."
+     "not": "Satır 69 '1m ATR ~%0,05' ve satır 98 hedef net artı eşiği 'ATR÷fiyat > %0,1335' aynı ölçümden (eşik 2·FEE ÷ (1,5·(1−FEE)) ile tutarlı). · satır 95 → 113 (2026-10-02 yeniden ölçüldü)"
     }
    ],
    "balon": {
@@ -571,9 +580,9 @@
      "kalem": "P02 sefer başlangıç bakiyesi",
      "deger": "START=10000 (VIRTUAL $10,000)",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "üst çubuk 'VIRTUAL $ 10,000.00', karne bakiyesi, iflas ekranı 'Below half of $10,000'",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 67,
@@ -639,7 +648,7 @@
      "not": "Varsayılan satır 187. · satır 293 → 317 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 676,
+     "no": 727,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "RISK = 100",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -648,16 +657,16 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 687,
+     "no": 737,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "START = 10000",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
-     "satir": 15,
+     "satir": 14,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 695,
+     "no": 747,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "SIZE = 1000",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -666,7 +675,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 706,
+     "no": 758,
      "kalem": "Train P05 ders sabitleri (tp-sl-tur)",
      "deger": "SIZE = 1000 · START_BAL = 10000",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -675,7 +684,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 708,
+     "no": 760,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
      "deger": "TUTARLAR = 1000,5000,10000",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -684,7 +693,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
     {
-     "no": 713,
+     "no": 765,
      "kalem": "Train P07 ders sabitleri (likidite)",
      "deger": "TUTAR = 10000 · KAYDIRICI_MIN = 100 · KAYDIRICI_MAX = 100000",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -693,7 +702,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     },
     {
-     "no": 722,
+     "no": 774,
      "kalem": "Train P08 ders sabitleri (tasfiye)",
      "deger": "TEMINATLAR = 50,100,250 · TEMINAT_VARSAYILAN = 100",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -2256,9 +2265,9 @@
      "kalem": "P02 günlük seri ve rozet",
      "deger": "günün 5. işlemi → DAILY STREAK; 30 işlem ≤ %20 düşüş → EVEN KEEL",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 595,
+     "satir": 160,
      "oyuncu_gordugu_yer": "karne altı 'DAILY STREAK' rozeti (satır 572), iflas/tamam ekranı",
-     "not": null
+     "not": "satır 595 → 160 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 83,
@@ -2372,9 +2381,9 @@
      "kalem": "P02 stop/hedef dolum fiyatı",
      "deger": "SL veya TP'ye dokunulunca çıkış tam seviye fiyatından (o.sl/o.tp); süre sonu anlık fiyattan",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 284,
+     "satir": 360,
      "oyuncu_gordugu_yer": "son işlemler listesi 'SL/TP/TIME ±$…'; ⓘ 'No slippage'",
-     "not": "P01 aynı durumda gerçek işlem fiyatından (kayma dahil) kapatıyor."
+     "not": "P01 aynı durumda gerçek işlem fiyatından (kayma dahil) kapatıyor. · satır 284 → 360 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 181,
@@ -2502,7 +2511,7 @@
      "not": null
     },
     {
-     "no": 681,
+     "no": 732,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "YON = LONG",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -2690,7 +2699,7 @@
      "not": "TS-3 2026-10-02: tasfiye kalıbı (sk-train-p08 8a057cd8) bu değeri okur; pilot satırı ölçüldü."
     },
     {
-     "no": 721,
+     "no": 773,
      "kalem": "Train P08 ders sabitleri (tasfiye)",
      "deger": "SYM = BTCUSDT · KALDIRAC_MIN = 1 · KALDIRAC_MAX = 50 · UYARI_ATR = 1 · ATR_ARALIK = 1h · ATR_LIMIT = 60 · MUM_ARALIK = 1m · SCALE = 6 · KALDIRAC_ADIM = 1 · KALDIRAC_VARSAYILAN = 25 · MINT_ATR = 3",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -2865,9 +2874,9 @@
      "kalem": "P02 stop ve hedef mesafesi",
      "deger": "SLK=1 × ATR(14), TPK=1.5 × ATR(14)",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "panel etiketleri 'STOP · 1 ATR', 'Target · 1.5 ATR' (satır 430-431); ⓘ madde 2 (satır 644)",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 189,
@@ -2879,7 +2888,7 @@
      "not": "TUTARSIZLIK: P05 START_BAL=10000. · satır 181 → 187 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 680,
+     "no": 731,
      "kalem": "Train P01 ders sabitleri (tp-sl-tur)",
      "deger": "TP_SL_MIN = 0.5 · TP_SL_MAX = 3 · TP_SL_ADIM = 0.25 · TP_SL_VARSAYILAN = 1",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -2888,16 +2897,16 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 689,
+     "no": 739,
      "kalem": "Train P02 ders sabitleri (sinyal-seferi)",
      "deger": "SLK = 1 · TPK = 1.5",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
-     "satir": 20,
+     "satir": 19,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 720,
+     "no": 772,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "BAL0 = 1000",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -3450,7 +3459,7 @@
      "not": null
     },
     {
-     "no": 698,
+     "no": 750,
      "kalem": "Train P04 ders sabitleri (bolge)",
      "deger": "IV = 5m · IVMS = 300000 · NK = 120 · K = 6 · AWAY = 1 · MAXZ = 3 · TUR_BOLGE = 3 · EXPIRE = 86400000 · MINGAP = 0.25 · MINH = 0.1 · MAXH = 2 · TAPH = 0.25 · THIN = 0.35 · FAR = 4 · WIDE = 1.2 · DONUS_MIN = 2 · DONUS_YAN = 2 · DONUS_PAYI = 0.1",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -3508,7 +3517,7 @@
      "not": "Kural kodu satır 449."
     },
     {
-     "no": 693,
+     "no": 745,
      "kalem": "Train P03 ders sabitleri (cagri)",
      "deger": "N = 20 · M = 5",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -3681,88 +3690,88 @@
      "kalem": "P02 iflas eşiği",
      "deger": "BUST=0.5 (bakiye < başlangıcın yarısı, $5,000)",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "ⓘ madde 4 'Below half of the start, the campaign ends.'; iflas ekranı; eğride '½ END' çizgisi",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 42,
      "kalem": "P02 sefer uzunluğu ve günlük sınır",
      "deger": "TOTAL=30 işlem · PER_DAY=5 işlem/takvim günü",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "kare 1 rozet '15m · up to 5 a day' (satır 459), 'One written rule, 30 trades over a week' (satır 458), ⓘ madde 4 (satır 646), mini kart 'Today n/5 · n/30'",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 43,
      "kalem": "P02 kırılım kanalı uzunluğu",
      "deger": "N=20 kapanmış 15m mum (5 saat)",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "kural kartı 'Rule · 20-candle breakout'; ⓘ madde 1 (satır 643)",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 45,
      "kalem": "P02 süre çıkışı",
      "deger": "HOLD_BARS=8 mum × 15 dk = 2 saat; sonra piyasa fiyatından çıkış",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "ⓘ madde 2 'Neither in 2 h (8 candles): exit at market'; kural kartı 'time exit in …'",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 47,
      "kalem": "P02 kazanma (rozet) eşiği",
      "deger": "DD_OK=20 (en derin tepe-dip düşüş ≤ %20, 30 işlem)",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 190,
+     "satir": 213,
      "oyuncu_gordugu_yer": "kare 5 '30 trades, deepest drop within 20%. EVEN KEEL.' (satır 624)",
-     "not": null
+     "not": "satır 190 → 213 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 48,
      "kalem": "P02 risk payı seçenekleri",
      "deger": "çipler [1,2,5,10,20,33] %; kaydırıcı 0.5–50 adım 0.5; varsayılan 2",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 195,
+     "satir": 239,
      "oyuncu_gordugu_yer": "TP/SL paneli risk çipleri ve kaydırıcısı (satır 426-427); başlangıç %2 (satır 225); sınır setRisk (satır 699)",
-     "not": null
+     "not": "satır 195 → 239 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 49,
      "kalem": "P02 boyutun bakiyeye oranı (örtük kaldıraç)",
      "deger": "qty·fiyat ÷ bakiye, '×' ile yazılır; tavan yok",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 445,
+     "satir": 543,
      "oyuncu_gordugu_yer": "panel 'Size' satırı: 'x.xxx BTC · n.n×'",
-     "not": "Gerçek borsa kaldıraç/marj kuralı uygulanmıyor; üründe terminal tavanı bağlanırsa değişeceği yazılı."
+     "not": "Gerçek borsa kaldıraç/marj kuralı uygulanmıyor; üründe terminal tavanı bağlanırsa değişeceği yazılı. · satır 445 → 543 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 50,
      "kalem": "P02 sinyal kuralı",
      "deger": "kapanmış 15m mum c > önceki 20 mumun en yükseği → LONG; c < en düşüğü → SHORT; aynı anda tek işlem",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 258,
+     "satir": 318,
      "oyuncu_gordugu_yer": "kural kartı 'Long if this candle closes above …'; ⓘ madde 1",
-     "not": null
+     "not": "satır 258 → 318 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 56,
      "kalem": "P02 kayıp serisi sonrası risk ölçümü (T027)",
      "deger": "2+ art arda net kayıptan sonraki işlemler; cümle eşiği ortalama > diğerleri × 1.2",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 350,
+     "satir": 392,
      "oyuncu_gordugu_yer": "karne 'After 2+ losses' satırı; iflas cümlesi ek cümlesi",
-     "not": "2+ sayımı satır 316."
+     "not": "2+ sayımı satır 316. · satır 350 → 392 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 688,
+     "no": 738,
      "kalem": "Train P02 ders sabitleri (sinyal-seferi)",
-     "deger": "BUST = 0.5 · TOTAL = 30 · PER_DAY = 5 · N = 20 · HOLD_BARS = 8 · DD_OK = 20 · CHIPS = 1,2,5,10,20,33 · RISK_MIN = 0.5 · RISK_MAX = 50 · RISK_ADIM = 0.5 · RISK_VARSAYILAN = 2 · KAYIP_SERISI = 2 · RISK_ARTIS_ORANI = 1.2",
+     "deger": "BUST = 0.5 · TOTAL = 30 · PER_DAY = 5 · N = 20 · HOLD_BARS = 8 · DD_OK = 20 · RISK_MIN = 0.5 · RISK_MAX = 50 · RISK_ADIM = 0.5 · RISK0 = 2 · CHIPS = 1,2,5,10,20,33 · KAYIP_SERISI = 2 · RISK_ARTIS_ORANI = 1.2",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
-     "satir": 16,
+     "satir": 15,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     }
@@ -3852,7 +3861,7 @@
      "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
     },
     {
-     "no": 714,
+     "no": 766,
      "kalem": "Train P07 ders sabitleri (likidite)",
      "deger": "KILIT_SN = 3 · MERDIVEN = 0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10 · PUAN_TAVAN = 100 · PUAN_EGIM = 50 · KAYMA_TABAN = 0.001 · TUR = 3 · CUMLE_KAT = 2 · MUM_IV = 5m · MUM_N = 48 · MUM_YENILEME_MS = 30000",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -3991,7 +4000,7 @@
      "not": null
     },
     {
-     "no": 704,
+     "no": 756,
      "kalem": "Train P05 ders sabitleri (tp-sl-tur)",
      "deger": "WIN = 3 · TH = 2.5 · YENIDEN_KURMA = 0.75 · FLAG_MS = 900000 · ROUND_MS = 7200000 · COOL = 900000 · CHASE = 0.5 · SERIES = 5 · NEED = 3 · HEDEF_ORAN = 1",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -4538,7 +4547,7 @@
      "not": null
     },
     {
-     "no": 677,
+     "no": 728,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "N = 10",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -4844,9 +4853,9 @@
      "kalem": "P02 boşluk kapatma (sayfa kapalıyken)",
      "deger": "REST klines 1m, startTime=giriş dakikası, limit 1000; aynı 1m mumda ikisi de → SL",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 294,
+     "satir": 370,
      "oyuncu_gordugu_yer": "görünmez; sonuç karnede",
-     "not": null
+     "not": "satır 294 → 370 (2026-10-02 yeniden ölçüldü) · Train sinyal-seferi kalıbı (sk-train-p02 d0b0d365) bu aralığı GAP_IV = '1m' olarak okur."
     },
     {
      "no": 93,
@@ -4867,7 +4876,16 @@
      "not": "P02 aynı sorunu 'ikisi aynı mumda → SL' ihtiyatlı kuralıyla çözüyor; iki pilotta farklı varsayım."
     },
     {
-     "no": 700,
+     "no": 741,
+     "kalem": "Train P02 ders sabiti (sinyal-seferi)",
+     "deger": "GAP_IV = 1m",
+     "dosya": "Server/src/content/sk/train/dersler/p02.json",
+     "satir": 25,
+     "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
+     "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
+    },
+    {
+     "no": 752,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "CATCH_MAX = 93600000",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -5447,7 +5465,7 @@
      "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
     },
     {
-     "no": 682,
+     "no": 733,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "SEMBOL = BTCUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -5456,7 +5474,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 696,
+     "no": 748,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -5465,7 +5483,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 702,
+     "no": 754,
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "SYMS = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -5474,7 +5492,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 710,
+     "no": 762,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
      "deger": "SEMBOLLER = BTCUSDT,ETHUSDT,SOLUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -5483,7 +5501,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
     {
-     "no": 715,
+     "no": 767,
      "kalem": "Train P07 ders sabitleri (likidite)",
      "deger": "GRUP = BTCUSDT|ATOMUSDT,ALGOUSDT,XTZUSDT|QUICKUSDT,GTCUSDT,DGBUSDT,BNTUSDT · SECIM_MIN_ALIS = 5",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -5567,7 +5585,7 @@
      "not": null
     },
     {
-     "no": 711,
+     "no": 763,
      "kalem": "Train P06 ders sabitleri (zamana-yayma)",
      "deger": "KUR_MUM_IV = 1h · KUR_MUM_N = 24",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -5743,9 +5761,9 @@
      "kalem": "P02 canlı akışlar ve açılış isteği",
      "deger": "REST klines BTCUSDT 15m limit 60; WS btcusdt@kline_15m + btcusdt@aggTrade",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 729,
+     "satir": 875,
      "oyuncu_gordugu_yer": "üst etiket 'BTCUSDT · 15M' (satır 485)",
-     "not": "REST satır 725."
+     "not": "REST satır 725. · satır 729 → 875 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 95,
@@ -5829,7 +5847,7 @@
      "not": "landing.icerik.json:42 aynı."
     },
     {
-     "no": 684,
+     "no": 735,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "SYM = BTCUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -5838,7 +5856,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 697,
+     "no": 749,
      "kalem": "Train P04 ders sabiti (bolge)",
      "deger": "SYM = BTCUSDT",
      "dosya": "Server/src/content/sk/train/dersler/p04.json",
@@ -5922,7 +5940,7 @@
      "not": "TS-3 2026-10-02: kalıp likidite (sk-train-p07 d3070acb) bu sabiti okur; pilot satırı ölçüldü."
     },
     {
-     "no": 716,
+     "no": 768,
      "kalem": "Train P07 ders sabitleri (likidite)",
      "deger": "SECIM_LIMIT = 100 · DOLUM_LIMIT = 500 · YENILEME_TUR_MS = 3000 · YENILEME_DERIN_MS = 2500",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -5997,7 +6015,7 @@
      "not": "satır 582 → 590 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 717,
+     "no": 769,
      "kalem": "Train P07 ders sabiti (likidite)",
      "deger": "HACIM_YENILEME_MS = 60000",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -7460,7 +7478,7 @@
      "not": "Çapraz kip ayrı ders T005 (satır 72). · satır 291 → 256 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 724,
+     "no": 776,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "MARGIN_KIPI = ISOLATED",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -7633,7 +7651,7 @@
      "not": "satır 285 → 306 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 719,
+     "no": 771,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "MMR = 0.005",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -7986,7 +8004,7 @@
      "not": "Kare 1 TR etiketi '15DK', kare 3 TR'de de '15M' kalıyor; EN/TR ve kareler arası birim yazımı tutarsız."
     },
     {
-     "no": 678,
+     "no": 729,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "IV = 15m",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -7995,7 +8013,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 685,
+     "no": 736,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "IV = 15m",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -8004,7 +8022,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 692,
+     "no": 744,
      "kalem": "Train P03 ders sabitleri (cagri)",
      "deger": "IV = 15m · IV_MS = 900000",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -8013,7 +8031,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 703,
+     "no": 755,
      "kalem": "Train P05 ders sabitleri (tp-sl-tur)",
      "deger": "IV = 15m · IV_MS = 900000",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -8144,7 +8162,7 @@
      "not": null
     },
     {
-     "no": 694,
+     "no": 746,
      "kalem": "Train P03 ders sabitleri (cagri)",
      "deger": "CALL_S = 60 · ROUND = 5",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -8293,7 +8311,7 @@
      "not": "0.001 sabit yazılmış; FEE sabitine bağlı değil (sayı aynı ama anlamı farklı)."
     },
     {
-     "no": 709,
+     "no": 761,
      "kalem": "Train P06 ders sabitleri (zamana-yayma)",
      "deger": "PARCALAR = 4,7,10,14 · ARALIKLAR = 1m,1h,4h,1d · BERABERE = 0.001 · CFG_SYM = BTCUSDT · CFG_AMOUNT = 5000 · CFG_N = 7 · CFG_IV = 1d",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -8619,9 +8637,9 @@
      "kalem": "P02 canlı fiyat bayatlık eşiği",
      "deger": "fiyat 5000 ms'den eskiyse sinyal 'kaçtı'; aggTrade 3000 ms susarsa kline kapanışı fiyat olarak kullanılır",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 265,
+     "satir": 339,
      "oyuncu_gordugu_yer": "kural kartı 'Last signal missed: no live price.'",
-     "not": "3000 ms yedeği satır 720."
+     "not": "3000 ms yedeği satır 720. · satır 265 → 339 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 73,
@@ -8713,9 +8731,9 @@
      "kalem": "P02 sinyal sıklığı ölçümü",
      "deger": "ham 262 sinyal (8,8/gün); günde en çok 5 ile 136 işlem, 4,6/gün, 30 işlem ≈ 6,6 gün",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 131,
+     "satir": 150,
      "oyuncu_gordugu_yer": "görünmez (yan panel); oyuncu kare 4'te 'Day n / 6+' görür (satır 576)",
-     "not": "Kare 4 rozeti '/ 6+' bu ölçüme dayanıyor; canlı sıklık 'ölçülemedi' yazılı (satır 134)."
+     "not": "Kare 4 rozeti '/ 6+' bu ölçüme dayanıyor; canlı sıklık 'ölçülemedi' yazılı (satır 134). · satır 131 → 150 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 82,
@@ -8794,11 +8812,11 @@
      "not": "Kaçırma türü PENCERE.kind: görüldüyse 'kaçırıldı · hata', görülmediyse 'kaçırıldı · geçerli' (:236-237)."
     },
     {
-     "no": 690,
+     "no": 742,
      "kalem": "Train P02 ders sabitleri (sinyal-seferi)",
      "deger": "MIN_N = 5 · RELIABLE_N = 100 · MULTS = 1.5,2,2.5",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
-     "satir": 31,
+     "satir": 26,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     }
@@ -10213,27 +10231,27 @@
      "kalem": "P02 ücret sabiti (tanım)",
      "deger": "const FEE=0.001",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 187,
+     "satir": 210,
      "oyuncu_gordugu_yer": "görünmez; etiket FEE_EN/FEE_TR bu sabitten türetiliyor (satır 211)",
-     "not": null
+     "not": "satır 187 → 210 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 37,
      "kalem": "P02 ücret satırı etiketi (türetilmiş)",
      "deger": "`FEE · ${FEE*100}%` → 'FEE · 0.1%' / 'ÜCRET · %0,1'",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 211,
+     "satir": 255,
      "oyuncu_gordugu_yer": "TP/SL paneli (kare 2, 3) 'riskin %… kadarı'; karne (kare 4) 'n dolum'; iflas ekranı (kare 5)",
-     "not": "Etiket sabitten hesaplanıyor; P01/P03 ise etiketi elle '0.1%' yazıyor."
+     "not": "Etiket sabitten hesaplanıyor; P01/P03 ise etiketi elle '0.1%' yazıyor. · satır 211 → 255 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 39,
      "kalem": "P02 ⓘ ücret ve kayma cümlesi",
      "deger": "Every fill pays a 0.1% fee in VIRTUAL $. Result = gross − fees. No slippage.",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 649,
+     "satir": 790,
      "oyuncu_gordugu_yer": "ⓘ sheet altı",
-     "not": null
+     "not": "satır 649 → 790 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 62,
@@ -10443,7 +10461,7 @@
      "not": "satır 273 → 295 (2026-10-02 yeniden ölçüldü)"
     },
     {
-     "no": 675,
+     "no": 726,
      "kalem": "Train P01 ders sabiti (tp-sl-tur)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p01.json",
@@ -10452,7 +10470,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P01-T024-risk-odul.html (TS-3 2026-10-02)."
     },
     {
-     "no": 683,
+     "no": 734,
      "kalem": "Train P02 ders sabiti (sinyal-seferi)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p02.json",
@@ -10461,7 +10479,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P02-T022-pozisyon-boyutu.html (TS-3 2026-10-02)."
     },
     {
-     "no": 691,
+     "no": 743,
      "kalem": "Train P03 ders sabiti (cagri)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p03.json",
@@ -10470,7 +10488,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P03-T014-kirilim.html (TS-3 2026-10-02)."
     },
     {
-     "no": 701,
+     "no": 753,
      "kalem": "Train P05 ders sabiti (tp-sl-tur)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p05.json",
@@ -10479,7 +10497,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P05-T030-gec-giris.html (TS-3 2026-10-02)."
     },
     {
-     "no": 707,
+     "no": 759,
      "kalem": "Train P06 ders sabiti (zamana-yayma)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p06.json",
@@ -10488,7 +10506,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P06-Y012-zamana-yayma.html (TS-3 2026-10-02)."
     },
     {
-     "no": 712,
+     "no": 764,
      "kalem": "Train P07 ders sabiti (likidite)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p07.json",
@@ -10497,7 +10515,7 @@
      "not": "Pilottan aynen: icerik/pilotlar/P07-A017-likidite.html (TS-3 2026-10-02)."
     },
     {
-     "no": 718,
+     "no": 770,
      "kalem": "Train P08 ders sabiti (tasfiye)",
      "deger": "FEE = 0.001",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
@@ -10617,9 +10635,9 @@
      "kalem": "P02 ücretli boyut ve dolum hesabı",
      "deger": "sizeFor = risk/(|e−sl| + FEE·e + FEE·sl); fill: gross=qty(exit−e)·dir, fee=FEE·qty·e+FEE·qty·exit",
      "dosya": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html",
-     "satir": 213,
+     "satir": 257,
      "oyuncu_gordugu_yer": "kare 2–3 'Size', 'STOP · 1 ATR' net, 'Target · 1.5 ATR' net; ⓘ madde 3 (satır 645)",
-     "not": "fill satır 215."
+     "not": "fill satır 215. · satır 213 → 257 (2026-10-02 yeniden ölçüldü)"
     },
     {
      "no": 104,

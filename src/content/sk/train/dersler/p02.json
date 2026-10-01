@@ -11,7 +11,6 @@
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
   "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
   "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
-  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
   "START": { "deger": 10000, "kaynakIzi": "BK69CW0G" },
   "BUST": { "deger": 0.5, "kaynakIzi": "EP3G0FAK" },
   "TOTAL": { "deger": 30, "kaynakIzi": "EP3G0FAK" },
@@ -21,16 +20,19 @@
   "TPK": { "deger": 1.5, "kaynakIzi": "EKFC0HVF" },
   "HOLD_BARS": { "deger": 8, "kaynakIzi": "EP3G0FAK" },
   "DD_OK": { "deger": 20, "kaynakIzi": "EP3G0FAK" },
-  "CHIPS": { "deger": "1,2,5,10,20,33", "kaynakIzi": "EP3G0FAK" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "KMAX": { "deger": 120, "kaynakIzi": "AT5HM347" },
+  "GAP_IV": { "deger": "1m", "kaynakIzi": "FK5W04H5" },
+  "MIN_N": { "deger": 5, "kaynakIzi": "SZQRR08T" },
+  "RELIABLE_N": { "deger": 100, "kaynakIzi": "SZQRR08T" },
+  "MULTS": { "deger": "1.5,2,2.5", "kaynakIzi": "SZQRR08T" },
   "RISK_MIN": { "deger": 0.5, "kaynakIzi": "EP3G0FAK" },
   "RISK_MAX": { "deger": 50, "kaynakIzi": "EP3G0FAK" },
   "RISK_ADIM": { "deger": 0.5, "kaynakIzi": "EP3G0FAK" },
-  "RISK_VARSAYILAN": { "deger": 2, "kaynakIzi": "EP3G0FAK" },
+  "RISK0": { "deger": 2, "kaynakIzi": "EP3G0FAK" },
+  "CHIPS": { "deger": "1,2,5,10,20,33", "kaynakIzi": "EP3G0FAK" },
   "KAYIP_SERISI": { "deger": 2, "kaynakIzi": "EP3G0FAK" },
-  "RISK_ARTIS_ORANI": { "deger": 1.2, "kaynakIzi": "EP3G0FAK" },
-  "MIN_N": { "deger": 5, "kaynakIzi": "SZQRR08T" },
-  "RELIABLE_N": { "deger": 100, "kaynakIzi": "SZQRR08T" },
-  "MULTS": { "deger": "1.5,2,2.5", "kaynakIzi": "SZQRR08T" }
+  "RISK_ARTIS_ORANI": { "deger": 1.2, "kaynakIzi": "EP3G0FAK" }
  },
  "metin": {
   "en": {
