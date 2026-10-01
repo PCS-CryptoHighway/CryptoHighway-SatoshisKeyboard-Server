@@ -92,7 +92,7 @@ MUTASYONLAR = [
      "SET lock_timeout = '5s';", "SET lock_timeout = '5s';\nALTER TABLE \"UserItem\" ALTER COLUMN \"quantity\" TYPE BIGINT;",
      ["tests/sk/sk-terminal-adapter.test.ts"], r"T1c"),
     ("S1 yayın kapısı her piyasayı canlı sayar", F("src/features/market/arcade-yayini.ts"),
-     "  !m.symbol.startsWith('SIM:') && CANLI_SEMBOLLER.has(m.symbol);", "  m.symbol.length > 0;",
+     "boolean => arcadeCoverageMarket(m);", "boolean => m.symbol.length > 0;",
      ["tests/sk/sim-yayin-disi.test.ts"], r"S1|S2"),
     # KARAR 27 (a) Kasa takası (sk-coins-kasa): her biri `tests/marketplace/coin-kasa.test.ts`i kırmalı.
     ("V1 Kasa ücreti sıfırlanır", F("src/features/marketplace/coin-kasa.ts"),

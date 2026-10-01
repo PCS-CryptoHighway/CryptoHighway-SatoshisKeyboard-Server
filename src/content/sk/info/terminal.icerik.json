@@ -28,7 +28,7 @@
     "Ranked’s market set changes every week by vote; every market that passes the criteria is a candidate."
    ],
    "prototip": "Four markets, BTC, ETH, SOL and JUP, all on Binance’s live stream. Ranked isn’t open yet, and there is no liquidity floor or weekly vote yet. No market runs on a stand-in price: without a live price it shows OFFLINE.",
-   "urun": "Binance stream for BTC, ETH, SOL, JUP, PAXG and bStocks; Jupiter for the rest. The weekly Craft set follows an on-chain KEYS vote lock.",
+   "urun": "Binance stream for BTC, ETH, SOL, JUP and PAXG; Jupiter for the rest. The weekly Craft set follows an on-chain KEYS vote lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (market list)"
   },
