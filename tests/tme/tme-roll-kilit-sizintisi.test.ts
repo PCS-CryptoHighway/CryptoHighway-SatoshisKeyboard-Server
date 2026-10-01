@@ -221,28 +221,28 @@ describe('tme roll kilidi — sızıntı yok', () => {
     await tutuyor;
 
     const r1 = rollTmeDays(AFTER_D0);
+    let saat: NodeJS.Timeout | undefined;
     try {
-      const duraklatildi = await bekle(
-        async () =>
-          (await kilitSahipleri(TME_ROLL_ADVISORY_LOCK_KEY)).length === 1 &&
-          (await satirKilidindeBekleyen()),
-        10_000,
-      );
-      if (!duraklatildi) {
-        throw new Error('ÖLÇÜLEMEDİ: R1 kilidi alıp satır kilidinde beklerken görülmedi.');
+      // Ön koşul: R1 partinin İÇİNDE, devirde duraklamış. Görülmezse K2 kör.
+      if (!(await bekle(satirKilidindeBekleyen, 10_000))) {
+        throw new Error('ÖLÇÜLEMEDİ: R1 devirde (satır kilidinde) beklerken görülmedi.');
       }
+      // Asıl iddia 1: parti sürerken kilit TUTULUYOR.
+      expect(await kilitSahipleri(TME_ROLL_ADVISORY_LOCK_KEY)).toHaveLength(1);
 
+      // Asıl iddia 2: ikinci parti kilidi alamaz (alırsa o da devirde takılır → süre).
       const r2 = await Promise.race([
         rollTmeDays(AFTER_D0),
-        new Promise<never>((_, red) =>
-          setTimeout(
+        new Promise<never>((_, red) => {
+          saat = setTimeout(
             () => red(new Error('R2 kilidi aldı ve devirde bekliyor — parti kilidi TUTMUYOR')),
             5_000,
-          ),
-        ),
+          );
+        }),
       ]);
       expect(r2).toEqual({ processed: 0, skipped: true });
     } finally {
+      clearTimeout(saat);
       birak();
       await engel;
     }
