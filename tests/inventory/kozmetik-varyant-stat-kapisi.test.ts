@@ -77,6 +77,10 @@ const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {
     'seri kilometre taşı kozmetiği (7·30·100) — yeni SK_COSMETIC satırına kozmetik kimliğini yazar',
   'src/features/sk-paket/paket.service.ts':
     'paket kozmetik ödülü — yeni SK_COSMETIC satırına çekilen kozmetiğin kimliğini yazar',
+  // 2026-10-02 — S2-k: CH envanter DTO'su SK_COSMETIC satırına gerçek adı/nadirliği
+  // koyar (`sk{}` görünürlük alanı); yalnız OKUR, güç sözlüğünden kök taşımaz.
+  'src/features/user/item/user.item.service.ts':
+    'SK_COSMETIC satırının adı + nadirliği (DTO `sk{}`) — salt görünüm; kuşanma/güç hesabına girmez',
 };
 
 /** Yorumları boşlukla doldurur; satır yapısı korunur, string içleri dokunulmaz. */
