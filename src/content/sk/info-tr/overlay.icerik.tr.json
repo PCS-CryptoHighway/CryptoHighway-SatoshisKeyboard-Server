@@ -1,0 +1,350 @@
+{
+ "grup": "overlay",
+ "dil": "tr",
+ "durum": "pending",
+ "kaynak": "el — overlay.icerik.json'un Türkçesi (S5-ⓘ 2026-10-02). Yazan onaylamaz: onay M5 S6-b' TR denetiminde.",
+ "sayfalar": {
+  "overlay.pnl": {
+   "baslik": "PnL kutlaması",
+   "nedir": "Bir pozisyon kapanınca oynar: hareket büyüdükçe tören büyür.",
+   "nasil": [
+    "Pozisyonun PnL %’sine göre dört boy: %5’in altı, %50’nin altı, %200’ün altı ve %200 ya da üstü. Likidasyon hep en büyüğünü oynar.",
+    "Kazançlar artan seslerle çıkar ve müziği bir an kısar; en büyüğü giydiğin doktrinin imza sesini çalar. Kayıp kayıp sesini, likidasyon iki ağır titreşimle nadir sesini çalar.",
+    "Kart kapanışı adlandırır: TAKE PROFIT, STOP LOSS, LIQUIDATED; ilk kazanç ya da kayıpta THE FIRST EDGE ya da THE FIRST FALL.",
+    "Aynı anda tek kart: yeni kapanış ekrandakinin yerini alır. Hepsini birden kapatmak tek kartları bir an susturur; likidasyon hiç susmaz."
+   ],
+   "prototip": "Her ekranda oynar. PnL oyun sunucusunun kendi kapanışıdır."
+  },
+  "overlay.realize": {
+   "baslik": "Realize onayı",
+   "nedir": "Bir pozisyon realize edilince ya da ödül düşünce oynayan kısa onay.",
+   "nasil": [
+    "Her kapanışta aynı onay: pozisyon listesinden, Realize All’dan, cüzdandan ya da canlı güncellemeden.",
+    "Her onay tek ses çalar: sessiz, hafif bir titreşim, ödül sesi ya da PnL merdiveni."
+   ],
+   "prototip": "Her ekranda oynar; Classic’te de Satoshi’s Keyboard’da da."
+  },
+  "overlay.balance": {
+   "baslik": "Bakiye farkı",
+   "nedir": "Bakiyen arttığı an nerede olursan ol +X P1X ya da +X GOLD gösterir.",
+   "nasil": [
+    "İki bakiyeyi izler, P1X ve gold; yalnız artışlar çıkar.",
+    "Hızlı artışlar tek onaya ve bir arka onaya birleşir.",
+    "P1X hafif bir titreşim; gold ödül sesini çalar."
+   ],
+   "prototip": "Bakiyelerini oyun sunucusu güncelledikçe okur."
+  },
+  "overlay.drop": {
+   "baslik": "Eşya düşüşü",
+   "nedir": "Bir LFA zincirinden eşya düştü. Görünmeden önce açılış büyür.",
+   "nasil": [
+    "Dört kademe: Standard, Paragon, Ancient ve Primal Ancient. Kademe yükseldikçe açılış daha çok adımla büyür ve daha uzun bekler.",
+    "Standard ve Paragon başarı sesini, Ancient ve Primal Ancient nadir sesini çalar; Primal üç ağır titreşimle.",
+    "Eşya zaten senin: kapatmak için dokun ya da envanteri açmak için YOURS · SEE IT IN INVENTORY satırına dokun."
+   ],
+   "prototip": "LFA zincir sonucu kartından sonra açılır; düşüşü oyun sunucusu atar ve verir."
+  },
+  "overlay.pack": {
+   "baslik": "Paket açılışı",
+   "nedir": "Satın almadan sonra: gold sayılır, sonra her eşya kendi kademe çerçevesinde belirir.",
+   "nasil": [
+    "Sürpriz kutu değil: satın aldığın şeyin içeriği almadan önce gösterilir.",
+    "Açılış oynarken müzik bir an kısılır.",
+    "Satın alma bir LFA güçlendirmesi veriyorsa ardından bir kart seni dōjō’ya çağırır."
+   ],
+   "prototip": "Satın alma töreninden sonra oynar; başka bir tören ya da sayfa açıkken bekler."
+  },
+  "overlay.forge": {
+   "baslik": "Quantum Reforge sonucu",
+   "nedir": "Bir Quantum Reforge denemesinin sonucu: başarıda patlama, ıskada sarsıntı.",
+   "nasil": [
+    "Başarı başarı sesiyle patlar; Ancient ya da Primal’e ulaşmak nadir sesini ya da giydiğin doktrinin imza sesini çalar. Primal ikinci bir çan ve ağır titreşimler ekler.",
+    "Iska hata sesiyle sarsılır: eşya seviyesini korur, denemenin bedeli harcanmış olur."
+   ],
+   "prototip": "Quantum Reforge ekranında oynar; zar oyun sunucusunundur."
+  },
+  "overlay.achievement": {
+   "baslik": "Başarım kutlaması",
+   "nedir": "Bir başarım açtığında gelen rozet kartı.",
+   "nasil": [
+    "Kartta ACHIEVEMENT UNLOCKED yazar ve birkaç saniye, kilometre taşlarında daha uzun kalır.",
+    "Giydiğin doktrinin imza sesini ya da nadir sesini çalar; kilometre taşları sarsıntı ve kazanç sesi ekler.",
+    "Zincir sonucu, satın alma, paket açılışı ya da günlük dönüş sahnesi ekrandayken bekler; birkaçı açılırsa sonuncusu görünür."
+   ],
+   "prototip": "Bakiyen, eşyaların ya da serin değişince yeni başarımlara en çok saniyede bir bakar."
+  },
+  "overlay.dailyreturn": {
+   "baslik": "Günlük dönüş sahnesi",
+   "nedir": "28 günlük dönüş takviminin yeni gününde seni karşılayan sahne.",
+   "nasil": [
+    "Her gün kendi gold’unu ya da bir eşyayı gösterir; 7. ve 14. günler Paragon, 21. ve 28. günler Ancient çerçeve taşır.",
+    "Gold patlaması 28. güne doğru büyür; o gün taç giyer.",
+    "Takvim yalnız aldığında ilerler; kaçan gün onu sıfırlamaz."
+   ],
+   "prototip": "Ödüller oyun sunucusunun takviminden gelir."
+  },
+  "overlay.welcome": {
+   "baslik": "Karşılama kartları",
+   "nedir": "Yeni oyuncuya üç kart: güven, oyunun kalbi ve tempo.",
+   "nasil": [
+    "Güven: P1X asla satılmaz. Kalp: LFA. Tempo: aboneliğin ekledikleri.",
+    "Son karta dek Skip var; See plans abonelikleri açar.",
+    "Bir kez, yalnız yeni oyunculara; Satoshi’s Keyboard uyanışıyla başlayan oyuncu görmez."
+   ],
+   "prototip": "Bir kez, giriş sesiyle gösterilir."
+  },
+  "overlay.identityclaim": {
+   "baslik": "Ad alma",
+   "nedir": "THE NAMING: tabloların taşıyacağı adını alırsın.",
+   "nasil": [
+    "Bir LFA zincir sonucundan ya da ilk elle kapanıştan sonra, oyun sunucusu alabileceğini söylediğinde önerilir.",
+    "Adı mühürle: başarı sesi ve ağır bir titreşim. İlk ad bedava; değiştirmek gold ister.",
+    "Alana dek her açılışta en çok bir kez önerilir."
+   ],
+   "prototip": "Ad oyun sunucusunda mühürlenir ve o andan itibaren tablolarda görünür."
+  },
+  "overlay.identityreveal": {
+   "baslik": "Kimlik açılışı",
+   "nedir": "A NEW PATH REVEALED: derin bir LFA zincirinden sonra oyun sana henüz sahip olmadığın bir doktrin satırını tanıtır.",
+   "nasil": [
+    "Ancient ya da Primal bir zincir kapandıktan birkaç saniye sonra gelir; LFA ekranında asla.",
+    "Her satır için bir kez, o satırın imza sesiyle.",
+    "EXPLORE THE LINE Item Terminal’i satırın amiral parçasında açar; NOT NOW kapatır. Süre yok."
+   ],
+   "prototip": "Cihazda oynar; satırlar Bushidō, Tempest ve Tetsu."
+  },
+  "overlay.doctrine": {
+   "baslik": "Doktrin töreni",
+   "nedir": "THE PATH IS WORN: giydiğin şey doktrin satırını değiştirince oynar.",
+   "nasil": [
+    "YOU NOW WALK THE … satırı adlandırır; unvan beş parçanın hepsine sahip olunca görünür.",
+    "Her satırın kendi imza sesi var: Bushidō taiko, Tempest davul, Tetsu örs."
+   ],
+   "prototip": "Kuşanınca oynar; satır giydiğinden okunur."
+  },
+  "overlay.setcompletion": {
+   "baslik": "Set tamamlama",
+   "nedir": "SET COMPLETE: bir doktrin satırının beş parçasına da sahipsin.",
+   "nasil": [
+    "Satırın imza sesi, ardından kazanç sesi.",
+    "Unvan kazanıldı: profilinde duracak. Her set için bir kez."
+   ],
+   "prototip": "Sahip olduğun parçaları oyun sunucusunda sayar; giymen gerekmez."
+  },
+  "overlay.tier": {
+   "baslik": "Kademe duyurusu",
+   "nedir": "LFA’da zincir kurarken yeni bir kombo kademesini duyurur.",
+   "nasil": [
+    "Kademeler 10’da COMBO’dan HIGH COMBO, MASSIVE, LEGENDARY, PRIMAL, MYTHIC, GODLIKE ve TRANSCENDENT üzerinden bir milyarda ABSOLUTE’e çıkar.",
+    "Alt kademeler kombo sesini, MASSIVE başarı sesini, LEGENDARY ve üstü nadir sesini ve giydiğin doktrinin imza sesini çalar."
+   ],
+   "prototip": "Yalnız yukarı hareketler duyurulur; zincir sonucu açıkken susar."
+  },
+  "overlay.purchase": {
+   "baslik": "Satın alma yükselişi",
+   "nedir": "Satın almadan sonra: girdiğin rütbenin yükseliş anı.",
+   "nasil": [
+    "Dört rütbe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
+    "Müzik kısılır, ekran sarsılır, bir ışık sütunu ve taç yükselir; giydiğin doktrinin imza sesi ya da kazanç sesi çalar.",
+    "Öbür törenler onu bekler."
+   ],
+   "prototip": "Satın almadan sonra, paket açılışından önce oynar."
+  },
+  "overlay.dropmult": {
+   "baslik": "Düşüş çarpanı kilitlendi",
+   "nedir": "DROP LOCKED: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
+   "nasil": [
+    "Afiş × çarpanı kombo sesiyle sayarak gösterir.",
+    "Birkaç saniyede solar ya da zincir tamamlanınca kapanır."
+   ],
+   "prototip": "Bir zincir çarpanını kilitleyince LFA’da oynar."
+  },
+  "overlay.omegatsu": {
+   "baslik": "LFA Omegatsu sonucu",
+   "nedir": "CHAIN COMPLETE: bir LFA zincirinin sonuç kartı.",
+   "nasil": [
+    "Düşüş kademesini, zincir numarasını, puanı, saniyedeki en yüksek saldırıyı, günlük seri bonusunu ve düşüşü gösterir.",
+    "Primal ve Ancient düşüşler nadir sesiyle parlar; 100 ve üstü puan doktrinin imza sesini ya da mantra sesini ekler.",
+    "Açıkken öbür törenler bekler ya da susar, arkadaki ekran kararır."
+   ],
+   "prototip": "Puan, düşüş ve seri bonusu oyun sunucusundan gelir."
+  },
+  "overlay.onegetsu": {
+   "baslik": "LFA Onegetsu",
+   "nedir": "Bir LFA zincirinin beyaz ekranı ve siyah lazeri: dokun, atıl, vur.",
+   "nasil": [
+    "En çok dört parmak. Dokunuş vurur; yaklaşık 30 puntoluk kaydırma Dash’tir.",
+    "Sağ üçte bir yalnız 1.000.000 P1X ve üstüyle Onegetsu vurur; yoksa dokunuş sayılır.",
+    "Vuruş ve atılma sesleri en çok 80 ms’de bir çalar."
+   ],
+   "prototip": "Her vuruşu oyun sunucusu sayar."
+  },
+  "overlay.dojohandoff": {
+   "baslik": "Dōjō çağrısı",
+   "nedir": "PROVISIONS LANDED: bir aboneliğin LFA güçlendirmesi seni dōjō’ya çağırır.",
+   "nasil": [
+    "LFA güçlendirmesi veren bir aboneliğin paket açılışından sonra gelir.",
+    "Dokununca sekme sesiyle dōjō’ya gidersin; birkaç saniyede kendi kapanır."
+   ],
+   "prototip": "Satın almadan sonra cihazda oynar."
+  },
+  "overlay.dojoreturn": {
+   "baslik": "Dōjō dönüş kartı",
+   "nedir": "THE DŌJŌ WAITS: bir likidasyondan sonra seni dōjō’ya yönelten kart.",
+   "nasil": [
+    "Likidasyon kartı solunca gelir; iki gün ya da daha uzun zincirsiz kaldıysan ne kadar uzak kaldığını da söyler.",
+    "Enter the Dōjō ya da Not now."
+   ],
+   "prototip": "Gerçek bir likidasyondan sonra cihazda oynar."
+  },
+  "overlay.mantra": {
+   "baslik": "Mantra kasası",
+   "nedir": "Kazanılmış bir mantra: satırı ve onu kazandıranı söyleyen bildirim.",
+   "nasil": [
+    "Beş mantra: 10 LFA zinciri, 25 zincir, 7 günlük seri, ilk kazançlı işlem ve 30 günlük seri.",
+    "Bildirimle mantra sesi çalar."
+   ],
+   "prototip": "Zincirlerinden, serinden ve işlemlerinden cihazda açılır."
+  },
+  "overlay.coachmark": {
+   "baslik": "Yol gösterici",
+   "nedir": "İlk ziyarette tur: ekran kararır ve her kontrol sırayla gösterilir.",
+   "nasil": [
+    "Her adımda Next ve Skip, ilerleme noktaları ve adım sesi.",
+    "On üç ekranın turu var, LFA’dan terminallere, cüzdan ve envantere; bitirmek ya da geçmek turu kapatır.",
+    "Karşılama kartlarını bekler."
+   ],
+   "prototip": "Cihazda çalışır."
+  },
+  "overlay.founderpeak": {
+   "baslik": "Founder zirve kartı",
+   "nedir": "FIRST WIN — GENESIS WINDOW OPEN: ilk kârlı kapanıştan sonra geri sayımıyla Genesis teklifi.",
+   "nasil": [
+    "Bir kez, giriş sesiyle; LFA ekranında asla.",
+    "GET GENESIS teklifi açar; geri sayım pencerenin ne kadar açık kalacağını gösterir."
+   ],
+   "prototip": "İlk kârlı kapanışından sonra cihazda oynar."
+  },
+  "overlay.ordertoast": {
+   "baslik": "Tarikat katkı bildirimi",
+   "nedir": "ORDER +N: son LFA zincirinin doktrin Order’ına ne eklediği.",
+   "nasil": [
+    "Her zincire +1, eşya düşürdüyse +2 daha; öbür kartlar ekrandayken puanlar birikir.",
+    "Yalnız Order’lar açıkken ve birine üyeysen görünür."
+   ],
+   "prototip": "Cihazda, oyun sunucusunun Order puanını saydığı gibi sayılır."
+  },
+  "overlay.pushdeeplink": {
+   "baslik": "Push bağlantısı",
+   "nedir": "Bir bildirime dokunmak seni doğru ekrana götürür.",
+   "nasil": [
+    "Item Terminal, Pro, dōjō, Activity, arkadaşlar, mesajlar, mağaza, sinyaller, emirlerin, envanter ve davetler.",
+    "Bilinmeyen bağlantı bir şey yapmaz."
+   ],
+   "prototip": "Cihazda yönlendirir."
+  },
+  "overlay.loading": {
+   "baslik": "Genel yükleme",
+   "nedir": "Ekranlar arasındaki yükleme perdesi.",
+   "nasil": [
+    "Önce 120 ms bekler: sonraki ekran o ana dek hazırsa hiç görünmez.",
+    "0,18 saniyede belirir ve sonraki ekran gelince kalkar."
+   ],
+   "prototip": "Cihazda çalışır."
+  },
+  "overlay.disclaimer": {
+   "baslik": "Uyarı",
+   "nedir": "Sanal para, canlı piyasa, gerçek para yok. Kabul etmeden kapanmaz.",
+   "nasil": [
+    "İlk açılışta ve politika değişince yeniden gösterilir; profilinden yeniden açabilirsin.",
+    "Uygulama Türkçeyse Türkçe, değilse İngilizce.",
+    "Satoshi’s Keyboard uyanışı ancak kabul edince başlar."
+   ],
+   "prototip": "Cihazda her şeyden önce oynar."
+  },
+  "overlay.cutoff": {
+   "baslik": "Kesim sinematiği",
+   "nedir": "Tasarım, henüz oyunda değil: 00:00 UTC’de şeritlerin donması, ödüllerin ödenmesi ve bir sinematik.",
+   "nasil": [
+    "Tasarım, henüz oyunda değil: günlük, haftalık ve aylık kesim tek sinematikte.",
+    "Bugün günlük kesim oyun sunucusunda koşar; Fun ve Arcade tablolarına H2O ve gold öder, doğrudan oyun içi bakiyene."
+   ],
+   "prototip": "Sinematik henüz oyunda değil; ekranlar sonraki kesime geri sayım gösterir."
+  },
+  "overlay.trialunlock": {
+   "baslik": "Deneme açılışı",
+   "nedir": "Bir deneme klavyesi uyanır: 0. dakikada Paragon, 10. dakikada Ancient, 20. dakikada Legendary.",
+   "nasil": [
+    "Tasarım, henüz oyunda değil: yeni malzemeyi ve yeni kaldıraç sınırını gösteren sinematik.",
+    "Bugün oyun sunucusu, bağlı bir hesap uyanışı bitirince üç deneme klavyesini bu saatle ödünç verir."
+   ],
+   "prototip": "Deneme açılış sinematiği henüz oyunda değil."
+  },
+  "overlay.trialend": {
+   "baslik": "Deneme sonu",
+   "nedir": "30. dakika: deneme klavyeleri biter, kendi klavyen yeniden kuşanılır.",
+   "nasil": [
+    "Tasarım, henüz oyunda değil: deneme klavyelerinin ekranda köze dönüp Quantum Reforge’a akması.",
+    "Oyun sunucusunda biten deneme klavyesi silinmez, köz olarak kalır."
+   ],
+   "prototip": "Deneme sonu sinematiği henüz oyunda değil."
+  },
+  "overlay.throne": {
+   "baslik": "Taht",
+   "nedir": "Tasarım, henüz oyunda değil: Satoshi’s Keyboard el değiştirir: taht sinematiği, kalkan yayı ve yeni Keeper numarası.",
+   "nasil": [
+    "Bugün oyun sunucusu talebi ve Keeper kalkanını kaydeder."
+   ],
+   "prototip": "Taht sinematiği henüz oyunda değil."
+  },
+  "overlay.transform": {
+   "baslik": "Dönüşüm",
+   "nedir": "Bir klavye Quantum Reforge’da dönüşür: damga yeni kademeyi adlandırır, kart nabız atar.",
+   "nasil": [
+    "Kıvılcımlar ve başarı titreşimi; kart yarım saniyeden kısa sürede üç vuruşla nabız atar.",
+    "Uyanışın First Strike’ında TRANSFORMING adımı 900 ms sürer.",
+    "Tasarım, henüz oyunda değil: yeni kademeden önce bir boss unvan kartı."
+   ],
+   "prototip": "Dönüşüm başarılı olunca Quantum Reforge örsünde oynar."
+  },
+  "overlay.crate": {
+   "baslik": "Sandık",
+   "nedir": "Paket sandığı: sarsılır, açılır ve çıkanı nadirliğinin renginde gösterir.",
+   "nasil": [
+    "Oyun sunucusu paketi açarken yarım saniyelik tek sarsıntı; nadirlik ancak sunucu yanıt verince görünür.",
+    "Nadirlik kartın rengini ve kenarını, sesin perdesini ve kıvılcımları belirler.",
+    "Geri alım penceresi açıkken KEEP’in yanında SELL BACK 85% durur."
+   ],
+   "prototip": "Bir paket açılınca oynar; içerik ve geri alım oyun sunucusundan gelir."
+  },
+  "overlay.tokendetail": {
+   "baslik": "Token ayrıntısı",
+   "nedir": "Çıkışı yapılmış bir token’ın kartı, seçtiğin token’ın altında açılır: eğri, sahipler, ücretler, rug ya da mezuniyet.",
+   "nasil": [
+    "Fiyat, piyasa değeri ve sahip sayısı.",
+    "Eğri tamamlanana dek mezuniyet çubuğu, sonra GRADUATED; mumlar ve bağlanma eğrisi.",
+    "Şu anki ücret, yarısı yaratıcıya.",
+    "Yaratıcı ücretleri alabilir ya da çıkış torbasını satabilir; satmak rug’dır ve önce onay ister. Rug’lı işlemler RUG rozeti taşır."
+   ],
+   "prototip": "Oyun sunucusunda sanal bir token: zincirde hiçbir şey basılmaz."
+  },
+  "overlay.realtx": {
+   "baslik": "SK·AI gerçek işlem ekranı",
+   "nedir": "Tasarım, henüz oyunda değil: SK·AI gerçek bir emir hazırlayınca kırmızı çerçeveli ekran her alanı gösterir. Tetiği SK·AI değil, sen çekersin.",
+   "nasil": [
+    "Tasarım, henüz oyunda değil: kırmızı çerçeve gerçek demek; oyundaki her şey sanal."
+   ],
+   "prototip": "Gerçek işlemler henüz oyunda değil: SK·AI hazır olmadıklarını söyler; hiçbir şey hazırlanmaz, imzalanmaz, gönderilmez."
+  },
+  "overlay.presenter": {
+   "baslik": "Sunum paneli",
+   "nedir": "Canlı gösterimler için sunanın kontrolleri: vuruş, bilgi modu, sessiz ve gecikme. Yalnız yönetici hesapları; oyuncular görmez.",
+   "nasil": [
+    "Oyun sunucusunda, yönetici rolü ve kendi anahtarı arkasında; başka herkes için yoktur.",
+    "Canlı oyun sunucusunda saati kaydıramaz, düşüş zorlayamaz; bu yalnız test sunucusunda, kum havuzu hesaplarıyla çalışır.",
+    "Tasarım, henüz oyunda değil: uygulamanın içindeki panel."
+   ],
+   "prototip": "Uçlar oyun sunucusunda; uygulamada henüz panel yok."
+  }
+ }
+}

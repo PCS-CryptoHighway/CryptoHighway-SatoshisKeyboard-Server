@@ -12,9 +12,10 @@
  "markaAlan": 60,
  "elYazisi": {
   "grup": [
-   "ch"
+   "ch",
+   "overlay"
   ],
-  "sayfa": 6
+  "sayfa": 42
  },
  "dil": "en",
  "tr": {
@@ -57,7 +58,8 @@
    "btcfall",
    "craft",
    "lfa",
-   "mf"
+   "mf",
+   "overlay"
   ]
  }
 }
