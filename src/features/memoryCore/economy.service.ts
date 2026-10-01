@@ -154,6 +154,12 @@ export type EconomyMutationKind =
   /** LASER koşusu ödülü (sunucu replay'i tutunca), anahtar `sk-lfk-reward:<runId>`. */
   | 'SK_LFK_REWARD'
   /**
+   * S5-a′: LFK eşyasına `+` / reforge bedelinin İZİ (gold düşümü aynı
+   * transaction'da `consumeUserItemByCode`; `deltaGold: 0`, `items` −gold),
+   * anahtar `sk-lfk-forge:<uid>:<attemptId>`.
+   */
+  | 'SK_LFK_FORGE_COST'
+  /**
    * LSA odak seansı: bankrol ayırma (negatif P1X, 100.000 = 1.000 $,
    * `sk-focus-stake:<sessionId>`) ve bitişte bankrolün MAIN'e dönüşü +
    * gold (`sk-focus-payout:<sessionId>`).

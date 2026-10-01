@@ -238,6 +238,7 @@ model User {
   skLfkItems             SkLfkItem[]
   skLfkRuns              SkLfkRun[]
   skFocusSessions        SkFocusSession[]
+  skLfkForgeLogs         SkLfkForgeLog[]
   skMergeFallGames       SkMergeFallGame[]
   skArenaRating          SkArenaRating?
   skArenaQueue           SkArenaQueue?
@@ -5444,6 +5445,12 @@ enum SkLfkItemMode {
   BOTH
 }
 
+/// LFK eşyasına demirci işi (S5-a′): `+` denemesi ya da reforge.
+enum SkLfkForgeAction {
+  PLUS
+  REFORGE
+}
+
 /// `SkLfkRun` yalnız LASER (refleks) koşusudur; LSA `SkFocusSession`dadır.
 enum SkLfkRunMode {
   LASER
@@ -5495,12 +5502,53 @@ model SkLfkItem {
   mode      SkLfkItemMode
   equipped  Boolean       @default(false)
   nftItemId String?
+  /// S5-a′: hesap içi seri no, prototip `1_000 + serialCounter` (ekranda
+  /// "No. 1001"); sayaç klavye/kozmetikle ORTAK (`SkWallet.serialCounter`).
+  /// Göçten önce doğan eşya seri taşımaz (null; uydurulmaz).
+  serial    Int?
+  /// S5-a′: eşyanın düştüğü sezon (`SkSeason.no`; sezon yoksa 1).
+  season    Int           @default(1)
+  /// S5-a′: yapılan reforge sayısı (prototip `LfaItem.reforges`).
+  reforges  Int           @default(0)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  forgeLogs SkLfkForgeLog[]
 
+  @@unique([userId, serial])
   @@index([userId, equipped])
+}
+
+/// LFK demirci denemesi — ADALET KAYDI (S5-a′). Zar M2'nin doğrulanabilir
+/// zarıdır (`sk-zar` `zarAt`): her atış bir `SkRoll` (`purpose` LFK_PLUS /
+/// LFK_REFORGE, `refId` = `attemptId`), kimlikleri burada sırayla. Tohum
+/// açığa çıkınca her atış `verifyRoll` ile yeniden hesaplanır.
+model SkLfkForgeLog {
+  id         String           @id @default(cuid())
+  userId     String
+  itemId     String
+  /// İstemcinin deneme kimliği (8–64 harf/rakam/-/_); aynı kimlik aynı cevabı alır.
+  attemptId  String
+  action     SkLfkForgeAction
+  costGold   Int
+  /// `+`: başarı eşiği (bps, `plusChanceBps`); reforge: null (her atış tutar).
+  chanceBps  Int?
+  success    Boolean
+  /// Öncesi / sonrası: `{ plus, affix, affixRoll, reforges }`.
+  beforeJson Json
+  afterJson  Json
+  /// `SkRoll.id`'ler, atış sırasıyla (`+` 1 · reforge 2).
+  rollIds    String[]
+  /// İstemciye dönen cevap — aynı `attemptId` bunu aynen alır.
+  resultJson Json
+  createdAt  DateTime         @default(now())
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item SkLfkItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, attemptId])
+  @@index([itemId, createdAt])
 }
 
 /// LASER koşusu: sunucu tohumu verir, istemci vuruş defterini yollar, sunucu
@@ -5561,6 +5609,14 @@ model SkFocusSession {
   powersJson   Json?
   /// S5-a: bitiş özeti `{trades, wins, maxCombo, pnlUsd, runGold, pouchGold, drops[], items[], steps[]}`.
   resultJson   Json?
+  /// S5-a′: seans BAŞINDA kuşanılmış klavyenin kaldıracı (`leverageOf`, tek
+  /// ondalık; prototip `FocusSession.leverage`). Klavye yoksa ya da bağ kapalıysa
+  /// varsayılan yuva Standard +0 = 1,0. Seans boyunca DONMUŞTUR.
+  leverage     Decimal     @default(1.0) @db.Decimal(7, 1)
+  /// S5-a′: girişte alınan batarya (gold) — VOID iadesi bu sayıyı geri yazar.
+  batteryGold  Int         @default(1)
+  /// S5-a′: kaldıracın geldiği `SkKeyboard.id` (null = varsayılan yuva).
+  keyboardId   String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -5730,6 +5786,10 @@ enum SkKeyboardStatus {
 enum SkRollPurpose {
   FORGE
   PACK
+  /// S5-a′: LFK eşyasına `+` denemesi (1 atış).
+  LFK_PLUS
+  /// S5-a′: LFK eşyası reforge (2 atış: ikincil güç + aralıktaki yeri).
+  LFK_REFORGE
 }
 
 enum SkPackId {
