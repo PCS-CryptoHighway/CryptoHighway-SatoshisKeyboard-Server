@@ -67,7 +67,7 @@ HIZLI=(
   tools/plan/envanter_hijyen_kapisi.py
   tools/plan/tek_sayac_kapisi.py
   tools/plan/yayin_rafi_kapisi.py
-  tools/plan/kaynak_haritasi_kapisi.py
+  tools/plan/kaynak_haritasi_kapisi.py   # 2.0 indeksi (fazlar/00-INDEKS-2.0.md) · 1.3 indeksi arşiv, muafiyet yok
   tools/plan/inis_maliyeti_kapisi.py
   tools/plan/i1_capraz.py
   tools/plan/android_park_kapisi.py
@@ -91,6 +91,7 @@ YAVAS=(
   tools/plan/kapi_iddiasi_kapisi.py
   tools/plan/atif_kapisi.py
   tools/plan/inis_maliyeti_mutasyon.py   # 2.4 s ama depo ölçmez: kapının KENDİ sınavı (8 sentetik git deposu kurar), kapi_test.py ile aynı sınıf
+  tools/plan/kaynak_haritasi_mutasyon.py # 4.6 s, aynı sınıf: kaynak_haritasi_kapisi'nin KENDİ sınavı (kopyada 7 mutasyon + 3 sahte tarih + AST)
 )
 
 # ── KAPSAM SINAVI — yeni bir kapı sessizce dışarıda kalamaz ────────────────
