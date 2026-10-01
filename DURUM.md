@@ -39,6 +39,7 @@ Kaynak: `TRAIN-MIMARI-NOTU.md` §3.5 · §3.10 · §8.3 [TS-3] · §9 D2 D3 D4 D
 - `sk_train_icerik_guard` ✅ ders 8 (denetimli 8) · yol 3 · rol alanı 422 · `sk_i18n_parite_guard` ✅ 903/903 · `i18n-tohum --denetle` fark 0 · `i18n-tohum-ayna` **6/6**.
 - `kaynak-izi` K1–K5 + kayıtlı ölçüm **8/8** · `quantum-reforge-adi` **tam yeşil**. **Ölçülemedi:** `kaynak-izi` uç testleri (K6–K8, 7 test) ve `sk-train-sozlesme` DB bölümleri — DB'siz dilim; yük 337 (> 200) ağır koşu ertelendi → TS-K tam süit.
 - Ad taraması 0 · silinen ürün satırı 0.
+- **pre-push ✅** (`2ce21442` → `origin/sk-train-icerik`): tsc 824 src + 113 scripts dosyası **0** · 26 kapı kırmızısız · 26 DB'siz nöbet **860/860** (iOS `../IOS`); 205 s (bütçe 40 s aşıldı — makine yükü 180–340, kapı değil).
 
 **Açık istisnalar (dar, gerekçeli, TS-K birleşmesiyle kapanır):** §8.1 TS-3 sahiplik listesi dışında dokunulanlar — `tools/sk-icerik/i18n-tohum.mjs` (TS-3 iş tanımı "i18n-tohum.mjs" diyor; Server'da doğan grup yoksa betik `train`i bayat diye siler) · `tests/sk/i18n-tohum-ayna.test.ts` (A2/A3 Server'da doğan grubu iOS sayımından ayırır) · `tests/sk/kaynak-izi.test.ts` + `quantum-reforge-adi.test.ts` (158 → 164 sabiti, orkestra eki (d)) · `kayit.json` Train dışı 7 satır (6 gold + EOH8K4VS, orkestra eki (d)).
 
