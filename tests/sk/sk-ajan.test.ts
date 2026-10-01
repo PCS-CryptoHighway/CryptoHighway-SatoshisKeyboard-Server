@@ -594,6 +594,16 @@ describe('J7 · ilk 100\'den düşüş', () => {
     const m = await mesajlar(A, 'RANK_DROPPED');
     expect(m.map((x) => [(x.data as { before: number }).before, (x.data as { after: number }).after])).toEqual([[100, 101], [99, 101]]);
   });
+
+  it('iki worker aynı düşüşü farklı anlarda görür → TEK mesaj (geçiş `inTop = true` koşullu)', async () => {
+    await prisma.skAgentMessage.deleteMany({ where: { kind: 'RANK_DROPPED' } });
+    kur({ [A]: 100 });
+    await izleyiciKur().boardTik(new Date(t0 + 50_000));
+    kur({ [A]: 101 });
+    const [r1, r2] = await Promise.all([izleyiciKur().boardTik(new Date(t0 + 60_000)), izleyiciKur().boardTik(new Date(t0 + 60_001))]);
+    expect(r1.dusus + r2.dusus).toBe(1);
+    expect(await mesajlar(A, 'RANK_DROPPED')).toHaveLength(1);
+  });
 });
 
 // ── J8 ───────────────────────────────────────────────────────────────────────
