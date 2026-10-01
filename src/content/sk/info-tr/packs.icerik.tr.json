@@ -17,7 +17,7 @@
    "baslik": "%85 geri satış",
    "nedir": "Paketten çıkan bir eşya, paket fiyatının %85'ine oyuna geri satılabilir.",
    "nasil": [
-    "Yalnız açılış anında: eşyayı tuttuğun an teklif kalkar.",
+    "Yalnız açılıştan hemen sonra: 60 saniye boyunca ve yalnız son paketin için. Başka bir paket açmak ya da eşyayı kullanmak teklifi bitirir.",
     "Yalnız paket eşyaları için. Düşüşler paraya çevrilemez.",
     "Böylece kötü şans en çok paket fiyatının %15'ine mal olur."
    ],

@@ -1106,8 +1106,20 @@ export const DUZELTMELER = {
   },
 
   'packs.buyback': {
-    kod: 'packs.rules.ts BUYBACK_RATE 0.85 · buybackAmount (iki haneye yuvarlar: 25,5 · 38,25 H2O · 1,27 · 2,13 KEYS) · PACKS fiyat · M2 notu §3.4 SkPackOpening (yalnız son açılış, buybackUntil) · D4 · S2-k paket.rules.ts hediyeBedeli (giftPackValueGold 200 × %85)',
+    kod: 'packs.rules.ts BUYBACK_RATE 0.85 · buybackAmount (iki haneye yuvarlar: 25,5 · 38,25 H2O · 1,27 · 2,13 KEYS) · PACKS fiyat · M2 notu §3.4 SkPackOpening (yalnız son açılış, buybackUntil) · D4 · S2-k paket.rules.ts hediyeBedeli (giftPackValueGold 200 × %85) · W5-ekonomi bulgusu (orkestra 2026-10-02): sunucunun "an"ı paket.rules.ts GERI_ALIM_PENCERESI_MS 60 sn + geriAlimSonu (daha yeni açılış pencereyi kapatır) + paket.service.ts odulGeriAl (ödül kullanıldıysa BUYBACK_CLOSED)',
     alanlar: {
+      nasil: {
+        once: [
+          'Only at the moment of opening: once you keep the item, the offer is gone.',
+          'Only for pack items. Drops can’t be cashed.',
+          'So bad luck costs at most 15% of the pack price.',
+        ],
+        sonra: [
+          'Only right after opening: for 60 seconds, and only for your latest pack. Opening another pack or using the item ends the offer.',
+          'Only for pack items. Drops can’t be cashed.',
+          'So bad luck costs at most 15% of the pack price.',
+        ],
+      },
       prototip: {
         once: 'In-game balances.',
         sonra: 'The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.',

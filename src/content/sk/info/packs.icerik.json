@@ -21,7 +21,7 @@
    "zincir": "both",
    "nedir": "An item from a pack can be sold back to the game for 85% of the pack price.",
    "nasil": [
-    "Only at the moment of opening: once you keep the item, the offer is gone.",
+    "Only right after opening: for 60 seconds, and only for your latest pack. Opening another pack or using the item ends the offer.",
     "Only for pack items. Drops can’t be cashed.",
     "So bad luck costs at most 15% of the pack price."
    ],

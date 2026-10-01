@@ -39,6 +39,7 @@ import { DEMO } from '../../src/features/sk-cekirdek/sk.config';
 import { QUESTS, STREAK_MILESTONES } from '../../src/features/sk-ilerleme/growth.rules';
 import { KEYS_STEPS, leverageOf } from '../../src/features/sk-klavye/keyboard.rules';
 import { BUYBACK_RATE, PACK_BY_ID, buybackAmount } from '../../src/features/sk-klavye/packs.rules';
+import { GERI_ALIM_PENCERESI_MS } from '../../src/features/sk-paket/paket.rules';
 
 type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
 
@@ -252,6 +253,7 @@ describe('M6 — kaynak izi TSV: değer koddan, parça sayfada', () => {
     'packs.buyback.scroll.keys': () => buybackAmount(PACK_BY_ID.scroll, 'keys'),
     'packs.buyback.cosmetic.keys': () => buybackAmount(PACK_BY_ID.cosmetic, 'keys'),
     'packs.giftValueGold': () => DEMO.packs.giftPackValueGold,
+    'packs.buybackWindowSec': () => GERI_ALIM_PENCERESI_MS / 1000,
     'forge.keysSteps': () => KEYS_STEPS,
     'forge.targetDaysToPal': () => DEMO.forge.targetDaysToPal,
     'forge.topTwoDailyKeys': () => DEMO.forge.topTwoDailyKeys,

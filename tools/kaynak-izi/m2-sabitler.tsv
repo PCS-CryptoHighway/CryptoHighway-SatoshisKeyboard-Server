@@ -49,3 +49,4 @@ packs.giftValueGold	200	src/features/sk-cekirdek/sk.config.ts DEMO.packs.giftPac
 forge.keysSteps	2486	src/features/sk-klavye/keyboard.rules.ts KEYS_STEPS	arşiv:193 + M2 notu §9 (forge sayıları prototip aynen) · S2-k	forge.keys	2,486 KEYS steps
 forge.targetDaysToPal	317	src/features/sk-cekirdek/sk.config.ts DEMO.forge.targetDaysToPal	arşiv:193 + M2 notu §9 · S2-k	forge.keys	about 317 days
 forge.topTwoDailyKeys	90	src/features/sk-cekirdek/sk.config.ts DEMO.forge.topTwoDailyKeys	arşiv:193 + M2 notu §9 · S2-k	forge.keys	90 KEYS a day
+packs.buybackWindowSec	60	src/features/sk-paket/paket.rules.ts GERI_ALIM_PENCERESI_MS (60 000 ms) · geriAlimSonu	M2 notu §9 D4 ("yalnız o açılışta ve kısa") · W5-ekonomi bulgusu	packs.buyback	for 60 seconds
