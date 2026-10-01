@@ -51,6 +51,7 @@ Satır çift amaçlıdır (`notification/push/push.service.ts` › `markInAppDel
 - Kalıp kusuru veri eksiği değildir: tur VOID edilmez, `sk.train.tur_isleme_failed` + bir aralık beklenir; kalıcı kusur turu açık bırakır (TS-2x vektörleri yakalamalı).
 - Zil satırı metinleri (`tur.service.ts › zilMetni`, "VOID · market data unavailable" §3.7) koddadır; i18n `train.json` TS-3'ün — TS-K'de taşınabilir.
 - Test DB `cryptohighway_sk_train1_test` yerinde bırakıldı (silme yapılmadı).
+- **Kapanış:** commit `4c6972d9` → `git push -u origin sk-train-tur < /dev/null` **pre-push ✅** (830 src + 113 scripts tip-denetlendi · 26 KAPI kırmızısız · 26 DB'siz nöbet 860/860; 61 s, bütçe 40 s uyarısı — kırmızı değil). Redis 6422 PID 54240 toplamda 436 bağlantı · 9.173 komut aldı (testler + 3 mutasyon turu oraya gitti) → `kill 54240`, port boş. `sk-train`e birleştirme TS-K'de.
 
 ## 2026-10-02 · TRAIN · TS-0 Train Server sözleşmesi (dal `sk-train`, worktree `../Server-train`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · Medium) · **`sk`ye BİRLEŞMEDİ — push yok, orkestra**
 Kaynak: `TRAIN-MIMARI-NOTU.md` §3 · §7 · §8.1 TS-0 · §9 D1 + DERSLER KARAR 34 (eski D12). Ürün ucu YAZILMADI (uç açma kuralı).
