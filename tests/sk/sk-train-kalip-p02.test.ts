@@ -197,13 +197,15 @@ function oynat(k: PilotKampanya, kalip = sinyalSeferiKalibi): Oynatma {
       idemKey: `sinyal-seferi:${sefer.id}:${teklif.sinyalId}`, oyuncuKarari: false, sinyalId: teklif.sinyalId,
     });
     teklifler.push({ tur, teklif });
-    const d = k.sinyaller[teklifler.length - 1]?.davranis;
-    if (!d) continue; // pilot bu teklifi vermediyse aşağıdaki karşılaştırma yakalar
+    const p = k.sinyaller[teklifler.length - 1];
+    if (!p || p.t !== s.kapanisMs) break; // pilottan ayrıştı: oynatma durur, karşılaştırma kırmızı yazar
+    const d = p.davranis;
     if (d.gor) (tur.karar as P02Teklifi).gorulduMs = s.kapanisMs + 30000; // sinyal.service: pencere içinde GET /sinyaller
     if (d.tip === 'gir' || d.tip === 'gec') {
       const t0 = s.kapanisMs + 1 + d.gecikmeMs!;
       saat = t0;
-      const m = M1_ACILIS.get(t0)!;
+      const m = M1_ACILIS.get(t0);
+      if (!m) break; // vektörde bu dakika yok = pilot bu girişi yapmadı (ayrışma)
       try {
         motor.kararVer(tur.id, { riskYuzde: d.risk, ...(d.kesme ? { kesme: d.kesme } : {}) }, { sembol: A.sym, fiyat: m.open, zamanMs: t0 });
       } catch (e) {
@@ -226,7 +228,13 @@ function karsilastir(adi: 'w1' | 'w2') {
 }
 
 describe.each(['w1', 'w2'] as const)('M · %s seferi motorda (Wilder) — pilotla birebir', (adi) => {
-  const { k, o, sefer, turlar } = karsilastir(adi);
+  const k = V.kampanyalar[adi];
+  let o: Oynatma;
+  let sefer: ReturnType<typeof karsilastir>['sefer'];
+  let turlar: BellekTur[];
+  beforeAll(() => {
+    ({ o, sefer, turlar } = karsilastir(adi));
+  });
 
   it('teklifler = pilotun sinyalleri (zaman, yön, seviye, ATR, kişisel bitiş, kesme)', () => {
     expect(o.teklifler.map(({ teklif: t }) => [t.sinyalKapanisMs, t.yon, t.kapanis, t.seviye, t.atr, t.kisiselBitisMs, t.kesme])).toEqual(
