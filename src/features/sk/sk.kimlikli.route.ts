@@ -75,6 +75,8 @@ import {
   paketListesiHandler,
 } from '../sk-paket/paket.controller';
 import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
+import kusanmaRouter from '../sk-klavye/kusanma.route'; // S2-b'
+import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../sk-klavye/kusanma.service'; // S2-b'
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -92,6 +94,8 @@ router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
 // M1-D (2026-09-27): CryptoTerminal — kendi bayrağı, KAPALI DOĞAR.
 router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
+// S2-b' (2026-10-01): klavye kuşanma — kendi bayrağı, KAPALI DOĞAR.
+router.use('/keyboard', skModulKapisi(SK_TERMINAL_KLAVYE_BAYRAGI), kusanmaRouter);
 // M3 · S4-A: Arcade modülü kendi kökünde; eski `/onboarding/arcade/*` uçları aşağıda takma ad.
 router.use('/arcade', skModulKapisi(SK_ARCADE_BAYRAGI), arcadeRouter);
 router.use(efsaneRouter); // M3-B

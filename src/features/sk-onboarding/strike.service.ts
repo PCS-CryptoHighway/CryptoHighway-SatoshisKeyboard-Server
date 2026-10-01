@@ -28,6 +28,8 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import type { Position, Side } from '../sk-piyasa/perps.rules';
+import { kaydiImzalaVarsa } from '../sk-terminal/terminal.imza'; // S2-b'
+import { strikeKaydi } from '../sk-terminal/terminal.rules'; // S2-b'
 import { canliOyuncuSayisi, type StrikeFiyatKaynagi } from './strike.fiyat';
 import {
   ALAN_PENCERE_MS,
@@ -202,6 +204,10 @@ async function sonuclandir(
       },
     });
     if (r.count === 0) return; // başka bir yol önce kapattı
+    // S2-b': First Strike imzalı kayda girer — terminalle aynı kanon V2 + Ed25519,
+    // satıra yazılan sayılardan (`/sk/terminal/trades` aynı fonksiyonla kurar). Anahtar yoksa null (K4).
+    const imza = kaydiImzalaVarsa(strikeKaydi({ id: s.id, position: s.position as unknown as Position, closedAt: kapanis.getTime(), reason, exitPrice: d.exitPrice, pnlNet: d.pnlNet, pnlPct: d.pnlPct, costs: d.costs }));
+    if (imza) await tx.skStrike.update({ where: { id: s.id }, data: imza });
 
     const gold = strikeGoldu(true, d.won);
     const { replayed } = await applyMutationTx(tx, {

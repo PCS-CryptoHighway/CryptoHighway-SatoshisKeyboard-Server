@@ -16,12 +16,18 @@
  *  · Klavye başına tek açık (prototip `store.ts:864`): açılış MemoryCore
  *    satırını kilitler (para yolunun kilidi), SONRA açık pozisyona bakar —
  *    aynı oyuncunun eşzamanlı iki açılışı sıraya girer, ikincisi 409.
+ *  · S2-b' (2026-10-01): kaldıraç kuşanılmış `SkKeyboard`dan (`leverageOf`,
+ *    `SK_TERMINAL_KLAVYE_ENABLED`); yuva = o klavye (`keyboardRef`). Kilit
+ *    altında klavye yeniden okunur: arada kuşanma/forge değiştiyse 409
+ *    `KEYBOARD_CHANGED`. Her yeni açılış seriyi işler (`recordActivity
+ *    EXECUTE`, forge/manip kalıbı). Fun tahtası oyuncunun CANLI pozisyonunu
+ *    taşır (ya da flat / hidden); First Strike işlem defterinde imzalı satır.
  *
  * Saat: her yazma sunucu saatidir; testler `now` enjekte eder.
  */
 import { randomUUID } from 'crypto';
 
-import { ActiveMission, Prisma } from '@prisma/client';
+import { ActiveMission, Prisma, SkStrikeDurum, type SkKeyboard, type SkStrike } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
@@ -29,14 +35,18 @@ import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
 import { remapSideForClient } from '../leverage/sanitize-side';
 import { applyMutationTx } from '../memoryCore/economy.service';
+import { recordActivity } from '../mission/mission.progress.service';
 import { consumeUserItemByCode } from '../user/item/user.item.service';
 import { MARKET_BY_ID, MARKETS, type MarketId } from '../sk-cekirdek/sk.config';
+import { kusanilmisGorunum, kusanilmisKilitli, kusanilmisKlavye } from '../sk-klavye/kusanma.service'; // S2-b'
 import {
   closePosition,
   markPosition,
   openPosition,
   quote,
-  type TriggerReason,
+  type CloseReason,
+  type CostBreakdown,
+  type Position,
 } from '../sk-piyasa/perps.rules';
 import { istemciDolari, pozisyonP1x, sayi, usdToP1x } from './p1x';
 import {
@@ -55,23 +65,36 @@ import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/ma
 import { EN_AZ_TEMINAT_P1X } from '../sk-arena/mac.rules'; // M4 · S5-c
 import { akisOlayi } from '../sk-akis/akis.service'; // M3-S4-D
 import { AKIS_ESIK_USD, AKIS_PENCERE_MS } from '../sk-akis/akis.rules'; // M3-S4-D
-import type { TerminalFiyatKaynagi } from './terminal.fiyat';
+import { terminalFiyatKaynagi, type TerminalFiyatKaynagi } from './terminal.fiyat';
 import {
-  FUN_KALDIRACI,
+  GIZLILIK_YOK,
   VARSAYILAN_KLAVYE,
   ayBasi,
   funBataryasi,
   gunBasi,
   imzaliKayit,
   karne,
+  klavyeKaldiraci,
+  klavyeOzeti,
+  kopyaSorunu,
+  modKlavyeSorunu,
   sonrakiKesim,
+  strikeKaydi,
+  tahtaCanli,
   tetikSorunu,
   type Batarya,
+  type Gizlilik,
+  type KlavyeOzeti,
+  type TahtaCanli,
+  type TerminalKlavyesi,
   type TerminalModu,
 } from './terminal.rules';
-import type { AcilisGovdesi, KotasyonGovdesi, TetikGovdesi } from './terminal.schema';
+import type { AcilisGovdesi, GizlilikGovdesi, KotasyonGovdesi, TetikGovdesi } from './terminal.schema';
 
 type Satir = ActiveMission;
+/** S2-b': klavyesi yüklenmiş satır (pozisyon DTO'sunun `keyboard` özeti için). */
+type KlavyeliSatir = Satir & { skKeyboard?: SkKeyboard | null };
+const KLAVYELI = { skKeyboard: true } as const;
 
 // ── Hatalar (not §4.2) ──────────────────────────────────────────────────────
 const fiyatYok = (m: MarketId) =>
@@ -81,6 +104,20 @@ const rankedKapali = () =>
 const tetikGecersiz = (field: string) =>
   new HttpError(422, `Trigger ${field} is not valid for this side and price`, { field }, 'TRIGGER_INVALID');
 const bulunamadi = () => new HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
+// S2-b'
+const denemeRankedde = () =>
+  new HttpError(409, 'Trial keyboards stay in Fun', undefined, 'TRIAL_IN_RANKED');
+const klavyeDegisti = () =>
+  new HttpError(409, 'The equipped keyboard changed; quote again', undefined, 'KEYBOARD_CHANGED');
+
+/** Kuşanılmış klavye satırı → terminalin gördüğü klavye (yoksa varsayılan yuva). */
+const terminalKlavyesi = (k: SkKeyboard | null | undefined): TerminalKlavyesi | null => (k ? kusanilmisGorunum(k) : null);
+
+/** SK_1 satırının klavye özeti: `keyboardRef` null / `'std-default'` = varsayılan yuva. */
+function satirKlavyesi(r: KlavyeliSatir): KlavyeOzeti | null {
+  if (r.keyboardRef == null || r.keyboardRef === VARSAYILAN_KLAVYE) return klavyeOzeti(null);
+  return r.skKeyboard ? klavyeOzeti(terminalKlavyesi(r.skKeyboard)) : null;
+}
 
 async function hesapVarMi(uid: string): Promise<void> {
   const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });
@@ -120,7 +157,7 @@ export function terminalOlayiYayinla(type: TerminalOlayi, r: Satir): void {
 // ── DTO'lar (not §4.2 `PositionDTO` · §4.3 `ClosedTradeDTO`) ─────────────────
 const modAdi = (m: string | null): TerminalModu | 'classic' => (m === 'RANKED' ? 'ranked' : m === 'FUN' ? 'fun' : 'classic');
 
-export function pozisyonDto(r: Satir, now: number) {
+export function pozisyonDto(r: KlavyeliSatir, now: number) {
   if (r.rulesVersion !== 'SK_1') return ch13Dto(r);
   const p = satirdanPozisyon(r);
   const liq = markPosition(p, p.entryPrice, now).liqPrice;
@@ -150,6 +187,8 @@ export function pozisyonDto(r: Satir, now: number) {
     },
     liqPrice: liq,
     status: r.status,
+    /** S2-b' (ekleme): pozisyonun açıldığı klavye (prototip `PositionPanel.tsx:61`); varsayılan yuva Standard +0. Kademe bugünküdür, kaldıraç satırda donmuştur. */
+    keyboard: satirKlavyesi(r),
   };
 }
 
@@ -183,6 +222,7 @@ function ch13Dto(r: Satir) {
     costsSoFar: null,
     liqPrice: null,
     status: r.status,
+    keyboard: null,
   };
 }
 
@@ -221,6 +261,78 @@ export function kapanisDto(r: Satir) {
     signature: imzali ? r.signature : null,
     signatureKeyId: imzali ? r.signatureKeyId : null,
     signatureVersion: imzali ? r.signatureVersion : null,
+    /** S2-b' (ekleme): kaydın kaynağı · maliyeti kim ödedi (terminal: cüzdan). */
+    source: 'terminal' as const,
+    costsGifted: false,
+  };
+}
+
+// ── S2-b' · First Strike imzalı kayıt (prototip `TradeHistory.tsx:10-18, 74`) ──
+/** Strike'ın KARAR 10 dökümü (`strike.rules` › `SonucDokumu`; JSON olarak satırda). */
+type StrikeDokumu = {
+  exitPrice: number;
+  gross: number;
+  costs: CostBreakdown;
+  pnlNet: number;
+  pnlPct: number;
+  movePct: number;
+  breakEvenMovePct: number;
+};
+
+/** SETTLED strike satırının kanon kaydı — imza ve DTO aynı fonksiyondan (aynı sayılar). */
+export function strikeKaydiSatirdan(s: Pick<SkStrike, 'id' | 'position' | 'result' | 'closedAt' | 'closeReason'>) {
+  const d = s.result as unknown as StrikeDokumu | null;
+  if (!d || !s.closedAt) throw new Error(`SkStrike ${s.id} is not settled`);
+  return {
+    d,
+    t: strikeKaydi({
+      id: s.id,
+      position: s.position as unknown as Position,
+      closedAt: s.closedAt.getTime(),
+      reason: (s.closeReason ?? 'strike-timer') as CloseReason,
+      exitPrice: d.exitPrice,
+      pnlNet: d.pnlNet,
+      pnlPct: d.pnlPct,
+      costs: d.costs,
+    }),
+  };
+}
+
+/**
+ * First Strike karnesi — terminal karnesiyle AYNI anahtarlar. `reason`
+ * `strike-timer` (süre doldu) ya da `manual`; `source: 'first-strike'`;
+ * `costsGifted: true` (strike'ın teminatı ve maliyetleri uyanışın hediyesi,
+ * cüzdandan düşmedi). Maliyet sayıları GERÇEK (ücret affı yok, KARAR 3 + 10).
+ */
+export function strikeKapanisDto(s: SkStrike) {
+  const { d, t } = strikeKaydiSatirdan(s);
+  const imzali = s.signature != null && s.signatureKeyId != null && s.signatureVersion != null;
+  return {
+    id: t.id,
+    marketId: t.marketId,
+    side: t.side,
+    mode: 'fun' as const,
+    leverage: t.leverage,
+    marginUsd: t.margin,
+    sizeUsd: t.size,
+    entryPrice: t.entryPrice,
+    exitPrice: t.exitPrice,
+    openedAt: new Date(t.openedAt).toISOString(),
+    closedAt: new Date(t.closedAt).toISOString(),
+    reason: t.reason,
+    payoutUsd: t.payout,
+    pnlNetUsd: t.pnlNet,
+    pnlPct: t.pnlPct,
+    gross: d.gross,
+    costs: t.costs,
+    breakEvenMovePct: d.breakEvenMovePct,
+    movePct: d.movePct,
+    atr15m: null,
+    signature: imzali ? s.signature : null,
+    signatureKeyId: imzali ? s.signatureKeyId : null,
+    signatureVersion: imzali ? s.signatureVersion : null,
+    source: 'first-strike' as const,
+    costsGifted: true,
   };
 }
 
@@ -263,13 +375,17 @@ const centTeminat = (margin: number) => usdToP1x(margin) / 100;
 
 export async function kotasyon(uid: string, b: KotasyonGovdesi, kaynak: TerminalFiyatKaynagi, now: Date = new Date()) {
   await hesapVarMi(uid);
+  // S2-b': kaldıraç kuşanılmış klavyeden; deneme klavyesi Ranked'e giremez (önce sorulur).
+  const kb = await kusanilmisKlavye(uid, now);
+  if (modKlavyeSorunu(b.mode, kb)) throw denemeRankedde();
   modKapisi(b.mode);
   const market = MARKET_BY_ID[b.marketId as MarketId];
   const f = await kaynak.olc(market.id, now.getTime());
   if (!f) throw fiyatYok(market.id);
-  const q = quote(market, b.side, centTeminat(b.margin), FUN_KALDIRACI, f.price);
-  const battery: Batarya = funBataryasi(FUN_KALDIRACI);
-  return { ...q, leverage: FUN_KALDIRACI, battery, markPrice: f.price, priceAt: new Date(f.at).toISOString() };
+  const leverage = klavyeKaldiraci(kb);
+  const q = quote(market, b.side, centTeminat(b.margin), leverage, f.price);
+  const battery: Batarya = funBataryasi(leverage);
+  return { ...q, leverage, battery, markPrice: f.price, priceAt: new Date(f.at).toISOString(), keyboard: klavyeOzeti(kb) };
 }
 
 // ── POST /positions ─────────────────────────────────────────────────────────
@@ -282,9 +398,13 @@ export async function pozisyonAc(
   await hesapVarMi(uid);
 
   // Aynı clientKey → aynı satır (ağ tekrarı ikinci pozisyon açmaz).
-  const onceki = await prisma.activeMission.findUnique({ where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } } });
+  const onceki = await prisma.activeMission.findUnique({ where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } }, include: KLAVYELI });
   if (onceki) return { yeni: false, dto: pozisyonDto(onceki, now.getTime()) };
 
+  // S2-b': terminal açılışı kuşanılmış klavyeyle (maç pozisyonu bugün varsayılan
+  // yuvada kalır — maç kaldıracı M4 dilimlerinin işi, `mac.rules` bankrolü 1,0× ölçer).
+  const kb = b.matchId ? null : await kusanilmisKlavye(uid, now);
+  if (modKlavyeSorunu(b.mode, kb)) throw denemeRankedde();
   modKapisi(b.mode);
   const market = MARKET_BY_ID[b.marketId as MarketId];
   // M4 · S5-c: maç bağlamı — piyasa maçın piyasasıdır; teminat cüzdandan değil maç bankrolundan.
@@ -303,15 +423,17 @@ export async function pozisyonAc(
 
   const margin = centTeminat(b.margin);
   const id = randomUUID();
+  const leverage = klavyeKaldiraci(kb);
+  const keyboardId = kb?.id ?? VARSAYILAN_KLAVYE;
   const pos = openPosition({
     id,
     market,
     side: b.side,
     margin,
-    leverage: FUN_KALDIRACI,
+    leverage,
     markPrice: f.price,
     now: now.getTime(),
-    keyboardId: VARSAYILAN_KLAVYE,
+    keyboardId,
     mode: 'play',
     tp,
     sl,
@@ -320,7 +442,7 @@ export async function pozisyonAc(
   if (!(pos.collateral > 0)) {
     throw new HttpError(422, 'Margin does not cover the opening costs', { field: 'margin' }, 'MARGIN_TOO_SMALL');
   }
-  const gold = funBataryasi(FUN_KALDIRACI).gold;
+  const gold = funBataryasi(leverage).gold;
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -353,8 +475,12 @@ export async function pozisyonAc(
         });
         return;
       }
+      // S2-b': kuşanılı klavye kilit altında yeniden okunur (FOR SHARE: forge/kuşanma
+      // bu transaction bitene dek bekler). Arada değiştiyse kotasyonun kaldıracı yanlış olurdu.
+      const kilitli = kb ? await kusanilmisKilitli(tx, uid, now) : null;
+      if (kb && (kilitli?.id !== kb.id || kilitli.tier !== kb.tier || kilitli.plus !== kb.plus)) throw klavyeDegisti();
       const acik = await tx.activeMission.findFirst({
-        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', ...klavyeYuvasiKosulu(VARSAYILAN_KLAVYE) },
+        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', ...klavyeYuvasiKosulu(keyboardId) },
         select: { id: true },
       });
       if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
@@ -376,7 +502,7 @@ export async function pozisyonAc(
           idempotencyKey: `sk-pos-open:${id}`,
           refId: id,
           pool: 'MAIN',
-          description: `SK terminal open ${market.id} ${b.side} $${margin} ${FUN_KALDIRACI}x (battery ${gold} gold)`,
+          description: `SK terminal open ${market.id} ${b.side} $${margin} ${leverage}x (battery ${gold} gold)`,
         });
       } catch (e) {
         if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
@@ -400,14 +526,31 @@ export async function pozisyonAc(
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
       const kazanan = await prisma.activeMission.findUnique({
         where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } },
+        include: KLAVYELI,
       });
       if (kazanan) return { yeni: false, dto: pozisyonDto(kazanan, now.getTime()) };
     }
     throw e;
   }
-  const s = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+  const s = await prisma.activeMission.findUniqueOrThrow({ where: { id }, include: KLAVYELI });
   terminalOlayiYayinla('CREATED', s);
+  await seriyiIsle(uid, id);
   return { yeni: true, dto: pozisyonDto(s, now.getTime()) };
+}
+
+/**
+ * S2-b' · M2 notu :129 — "SK pozisyon açılışı … SK ucu kendi
+ * `recordActivity(…, 'EXECUTE')` çağrısını yapar" (prototip `OrderPanel.tsx:118`
+ * `markStreak`). CH'nin tek seri sayacı; gün başına tek artış servisin kuralı.
+ * Forge/manip kalıbı: transaction DIŞINDA, kendi transaction'ında; seri hatası
+ * açılışı geri almaz, yalnız günlüğe yazılır (sayı uydurulmaz).
+ */
+async function seriyiIsle(uid: string, positionId: string): Promise<void> {
+  try {
+    await recordActivity(uid, 'EXECUTE');
+  } catch (error) {
+    logger.warn('sk-terminal:streak_failed', { positionId, error: String((error as Error)?.message ?? error) });
+  }
 }
 
 // ── GET /positions ──────────────────────────────────────────────────────────
@@ -417,6 +560,7 @@ export async function pozisyonlar(uid: string, now: Date = new Date()) {
     // M4 · S5-c: maç pozisyonları (matchId) terminal listesinde YOK (not §3.1) — maç ekranı gösterir.
     where: { userId: uid, status: 'OPEN', matchId: null },
     orderBy: { openedAt: 'desc' },
+    include: KLAVYELI,
   });
   return { open: satirlar.map((r) => pozisyonDto(r, now.getTime())) };
 }
@@ -472,7 +616,7 @@ export async function tetikleriGuncelle(
   if (u.count === 0) {
     throw new HttpError(409, 'The position closed before the change', { positionId: id }, 'POSITION_STATE_CHANGED');
   }
-  const guncel = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+  const guncel = await prisma.activeMission.findUniqueOrThrow({ where: { id }, include: KLAVYELI });
   terminalOlayiYayinla('UPDATED', guncel);
   return pozisyonDto(guncel, now.getTime());
 }
@@ -512,7 +656,7 @@ function kapanisTransaction(
     const r = await tx.activeMission.findUnique({ where: { id } });
     if (!r || r.status !== 'OPEN' || r.rulesVersion !== 'SK_1') return null;
     const pos = satirdanPozisyon(r);
-    const t = closePosition(pos, price, now.getTime(), reason as TriggerReason | 'manual');
+    const t = closePosition(pos, price, now.getTime(), reason as CloseReason);
     const odemeP1x = usdToP1x(t.payout);
     const w = await tx.activeMission.updateMany({
       where: { id, status: 'OPEN' },
@@ -624,15 +768,63 @@ export async function sk1SatirlariniKapat(
 }
 
 // ── GET /trades ─────────────────────────────────────────────────────────────
+/**
+ * İmzalı işlem defteri. S2-b': uyanışın First Strike'ları (SETTLED `SkStrike`)
+ * terminal kapanışlarıyla AYNI listede, aynı sırada (`closedAt` azalan, eşitlikte
+ * id azalan). İmleç iki tablodan birinin id'sidir; sayfa iki sıralı listenin
+ * birleşimidir (her tablodan en çok `limit + 1`, DB sırası korunur).
+ * `monthCostsUsd` cüzdanın ÖDEDİĞİ maliyettir: First Strike'ın maliyeti
+ * hediyedir (`costsGifted`), sayılmaz.
+ */
 export async function islemler(uid: string, cursor: string | undefined, limit = 20, now: Date = new Date()) {
   await hesapVarMi(uid);
-  const satirlar = await prisma.activeMission.findMany({
-    where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED', matchId: null }, // M4 · S5-c: maç işlemleri terminal defterinde değil
-    orderBy: [{ closedAt: 'desc' }, { id: 'desc' }],
-    take: limit + 1,
-    ...(cursor ? { cursor: { id: cursor }, skip: 1 } : {}),
-  });
+  const terminalNerede = { userId: uid, rulesVersion: 'SK_1' as const, status: 'CLOSED' as const, matchId: null }; // M4 · S5-c: maç işlemleri terminal defterinde değil
+  const strikeNerede = { userId: uid, status: SkStrikeDurum.SETTLED };
+  let sonra: { OR: Array<Record<string, unknown>> } | Record<string, never> = {};
+  if (cursor) {
+    const c =
+      (await prisma.activeMission.findFirst({ where: { ...terminalNerede, id: cursor }, select: { id: true, closedAt: true } })) ??
+      (await prisma.skStrike.findFirst({ where: { ...strikeNerede, id: cursor }, select: { id: true, closedAt: true } }));
+    // Bilinmeyen imleç: Prisma imleci gibi boş sayfa (uydurma konum yok).
+    if (!c?.closedAt) return { items: [], next: null, monthCostsUsd: await ayMaliyeti(uid, now) };
+    sonra = { OR: [{ closedAt: { lt: c.closedAt } }, { closedAt: c.closedAt, id: { lt: c.id } }] };
+  }
+  const [terminal, strike] = await Promise.all([
+    prisma.activeMission.findMany({
+      where: { ...terminalNerede, ...sonra },
+      orderBy: [{ closedAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+    }),
+    prisma.skStrike.findMany({
+      where: { ...strikeNerede, ...sonra },
+      orderBy: [{ closedAt: 'desc' }, { id: 'desc' }],
+      take: limit + 1,
+    }),
+  ]);
+  // İki sıralı listenin birleşimi; eşit anda terminal önce (DB sırası tablolar içinde korunur).
+  const satirlar: Array<{ id: string; dto: () => ReturnType<typeof kapanisDto> | ReturnType<typeof strikeKapanisDto> }> = [];
+  let i = 0;
+  let j = 0;
+  while (satirlar.length < limit + 1 && (i < terminal.length || j < strike.length)) {
+    const t = terminal[i];
+    const s = strike[j];
+    if (t && (!s || (t.closedAt as Date).getTime() >= (s.closedAt as Date).getTime())) {
+      satirlar.push({ id: t.id, dto: () => kapanisDto(t) });
+      i++;
+    } else {
+      satirlar.push({ id: s.id, dto: () => strikeKapanisDto(s) });
+      j++;
+    }
+  }
   const sayfa = satirlar.slice(0, limit);
+  return {
+    items: sayfa.map((x) => x.dto()),
+    next: satirlar.length > limit ? sayfa[sayfa.length - 1].id : null,
+    monthCostsUsd: await ayMaliyeti(uid, now),
+  };
+}
+
+async function ayMaliyeti(uid: string, now: Date): Promise<number> {
   const ay = await prisma.activeMission.aggregate({
     where: { userId: uid, rulesVersion: 'SK_1', status: 'CLOSED', matchId: null, closedAt: { gte: new Date(ayBasi(now.getTime())) } },
     _sum: {
@@ -645,11 +837,7 @@ export async function islemler(uid: string, cursor: string | undefined, limit = 
     },
   });
   const toplamP1x = Object.values(ay._sum).reduce<number>((n, v) => n + (sayi(v) ?? 0), 0);
-  return {
-    items: sayfa.map(kapanisDto),
-    next: satirlar.length > limit ? sayfa[sayfa.length - 1].id : null,
-    monthCostsUsd: istemciDolari(toplamP1x / 100),
-  };
+  return istemciDolari(toplamP1x / 100);
 }
 
 // ── GET /flow ───────────────────────────────────────────────────────────────
@@ -712,7 +900,61 @@ function oyuncuOzeti(satirlar: Kapanis[]) {
 
 export const TAHTA_SATIR = 20;
 
-export async function tahta(uid: string, now: Date = new Date()) {
+const varsayilanKaynak = terminalFiyatKaynagi();
+
+/**
+ * S2-b' — oyuncuların ŞU ANKİ canlı durumu (tahta satırı + kopya ucu tek
+ * yoldan): en son açtıkları Fun pozisyonu (maç dışı), o pozisyonun klavyesi,
+ * gizlilikleri ve piyasanın taze tiki. Fiyat okunamazsa PnL null.
+ */
+async function canliDurumlar(ids: string[], kaynak: TerminalFiyatKaynagi, now: Date): Promise<Map<string, TahtaCanli>> {
+  if (ids.length === 0) return new Map();
+  const [acik, gizlilik] = await Promise.all([
+    prisma.activeMission.findMany({
+      where: { userId: { in: ids }, rulesVersion: 'SK_1', skMode: 'FUN', status: 'OPEN', matchId: null },
+      orderBy: [{ openedAt: 'desc' }, { id: 'desc' }],
+      include: KLAVYELI,
+    }),
+    prisma.skTerminalPrivacy.findMany({ where: { userId: { in: ids } } }),
+  ]);
+  const enSon = new Map<string, KlavyeliSatir>();
+  for (const r of acik) if (!enSon.has(r.userId)) enSon.set(r.userId, r);
+  const gizli = new Map<string, Gizlilik>(gizlilik.map((g) => [g.userId, { hideLive: g.hideLive, blockCopy: g.blockCopy }]));
+  const pazarlar = [...new Set([...enSon.values()].map((r) => r.symbol as MarketId))];
+  const fiyat = new Map<MarketId, number | null>();
+  await Promise.all(
+    pazarlar.map(async (m) => {
+      try {
+        fiyat.set(m, (await kaynak.olc(m, now.getTime()))?.price ?? null);
+      } catch {
+        fiyat.set(m, null); // fiyat deposu okunamıyor: PnL null, uydurulmaz
+      }
+    }),
+  );
+  const sonuc = new Map<string, TahtaCanli>();
+  for (const id of ids) {
+    const r = enSon.get(id) ?? null;
+    let pos: Position | null = null;
+    try {
+      pos = r ? satirdanPozisyon(r) : null;
+    } catch (e) {
+      logger.error('sk-terminal:board.row_unreadable', { positionId: r?.id, err: String(e) });
+    }
+    const kb = r?.skKeyboard ? terminalKlavyesi(r.skKeyboard) : null;
+    sonuc.set(id, tahtaCanli(gizli.get(id) ?? GIZLILIK_YOK, pos, kb, pos ? (fiyat.get(pos.marketId) ?? null) : null, now.getTime()));
+  }
+  return sonuc;
+}
+
+/**
+ * Fun tahtası (prototip `BoardPanel.tsx`). Sıralama DEĞİŞMEDİ: bugün Fun işlem
+ * kapatanlar, gün PnL'i ÷ teminat. S2-b': `marketId` artık oyuncunun ŞU AN
+ * tuttuğu pozisyonun piyasası ya da null (flat / gizli) — "son kapanan sembol"
+ * anlamı kalktı. Ekler: `side`, `state` (live · flat · hidden), `position`
+ * (giriş · kaldıraç · kademe+plus · yaş · PnL%), `copyable`, `keyboard`
+ * (oyuncunun kuşanılı klavyesi; yoksa null).
+ */
+export async function tahta(uid: string, now: Date = new Date(), kaynak: TerminalFiyatKaynagi = varsayilanKaynak) {
   await hesapVarMi(uid);
   const satirlar = await prisma.activeMission.findMany({
     where: { rulesVersion: 'SK_1', skMode: 'FUN', status: 'CLOSED', matchId: null, closedAt: { gte: new Date(gunBasi(now.getTime())), lte: now } }, // M4 · S5-c: maçlar arena tahtasında
@@ -725,10 +967,65 @@ export async function tahta(uid: string, now: Date = new Date()) {
   });
   const ad = new Map(kullanicilar.map((u) => [u.id, u.username]));
   const sirali = [...ozet.entries()]
-    .map(([id, o]) => ({ id, handle: ad.get(id) ?? '', pnlPct: o.margin > 0 ? (o.pnl / o.margin) * 100 : 0, marketId: o.son.symbol }))
+    .map(([id, o]) => ({ id, handle: ad.get(id) ?? '', pnlPct: o.margin > 0 ? (o.pnl / o.margin) * 100 : 0 }))
     .sort((a, b) => b.pnlPct - a.pnlPct)
     .map((x, i) => ({ ...x, rank: i + 1 }));
-  return { players: sirali.length, rows: sirali.slice(0, TAHTA_SATIR), me: sirali.find((x) => x.id === uid) ?? null };
+  const ust = sirali.slice(0, TAHTA_SATIR);
+  const ben = sirali.find((x) => x.id === uid) ?? null;
+  const ids = [...new Set([...ust.map((x) => x.id), ...(ben ? [ben.id] : [])])];
+  const [canli, kusanili] = await Promise.all([
+    canliDurumlar(ids, kaynak, now),
+    prisma.skKeyboard.findMany({ where: { userId: { in: ids }, equipped: true, status: 'ACTIVE' } }),
+  ]);
+  const klavye = new Map(kusanili.map((k) => [k.userId, klavyeOzeti(kusanilmisGorunum(k))]));
+  const satir = (x: (typeof sirali)[number]) => {
+    const c = canli.get(x.id)!;
+    return {
+      ...x,
+      marketId: c.marketId,
+      side: c.side,
+      state: c.state,
+      position: c.position,
+      copyable: c.copyable,
+      keyboard: klavye.get(x.id) ?? null,
+    };
+  };
+  return { players: sirali.length, rows: ust.map(satir), me: ben ? satir(ben) : null };
+}
+
+/**
+ * POST /board/:userId/copy — prototip `BoardPanel.tsx:100-107`: kopya yalnız
+ * PİYASA + YÖN'ü forma yazar; kaldıraç kopyalayanın kendi klavyesinden
+ * (`keyboard`), teminatı ve tuşu oyuncu seçer. Hedef gizliyse ya da kopyayı
+ * kapattıysa 409 `COPY_BLOCKED`; açık pozisyonu yoksa 409 `NOTHING_TO_COPY`.
+ */
+export async function kopyala(uid: string, hedefId: string, kaynak: TerminalFiyatKaynagi, now: Date = new Date()) {
+  await hesapVarMi(uid);
+  const hedef = await prisma.user.findUnique({ where: { id: hedefId }, select: { id: true, username: true } });
+  if (!hedef) throw new HttpError(404, 'Player not found', undefined, 'PLAYER_NOT_FOUND');
+  const c = (await canliDurumlar([hedef.id], kaynak, now)).get(hedef.id)!;
+  const sorun = kopyaSorunu(c);
+  if (sorun === 'COPY_BLOCKED') throw new HttpError(409, `${hedef.username} does not allow copying`, undefined, 'COPY_BLOCKED');
+  if (sorun === 'NOTHING_TO_COPY') throw new HttpError(409, `${hedef.username} has no open position`, undefined, 'NOTHING_TO_COPY');
+  const kb = await kusanilmisKlavye(uid, now);
+  return { marketId: c.marketId!, side: c.side!, from: { id: hedef.id, handle: hedef.username }, keyboard: klavyeOzeti(kb) };
+}
+
+// ── GET/PUT /privacy (prototip `craftPrivacy`, `CraftPanel.tsx:120-131`) ─────
+export async function gizlilikOku(uid: string): Promise<Gizlilik> {
+  await hesapVarMi(uid);
+  const g = await prisma.skTerminalPrivacy.findUnique({ where: { userId: uid } });
+  return g ? { hideLive: g.hideLive, blockCopy: g.blockCopy } : { ...GIZLILIK_YOK };
+}
+
+export async function gizlilikYaz(uid: string, b: GizlilikGovdesi): Promise<Gizlilik> {
+  await hesapVarMi(uid);
+  const g = await prisma.skTerminalPrivacy.upsert({
+    where: { userId: uid },
+    create: { userId: uid, hideLive: b.hideLive ?? false, blockCopy: b.blockCopy ?? false },
+    update: { ...(b.hideLive === undefined ? {} : { hideLive: b.hideLive }), ...(b.blockCopy === undefined ? {} : { blockCopy: b.blockCopy }) },
+  });
+  return { hideLive: g.hideLive, blockCopy: g.blockCopy };
 }
 
 export async function kulvar(uid: string, now: Date = new Date()) {

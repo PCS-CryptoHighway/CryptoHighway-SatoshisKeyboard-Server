@@ -12,7 +12,10 @@ import { terminalFiyatKaynagi } from './terminal.fiyat';
 import { acikAnahtarGovdesi } from './terminal.imza';
 import {
   akis,
+  gizlilikOku,
+  gizlilikYaz,
   islemler,
+  kopyala,
   kotasyon,
   kulvar,
   pazarlar,
@@ -103,7 +106,20 @@ export const akisHandler = sar(async (req, res) => {
 });
 
 export const tahtaHandler = sar(async (req, res) => {
-  res.json(await tahta(uidOf(req)));
+  res.json(await tahta(uidOf(req), new Date(), kaynak));
+});
+
+// ── S2-b' · kopya + gizlilik ──
+export const kopyaHandler = sar(async (req, res) => {
+  res.json(await kopyala(uidOf(req), req.params.userId, kaynak));
+});
+
+export const gizlilikOkuHandler = sar(async (req, res) => {
+  res.json(await gizlilikOku(uidOf(req)));
+});
+
+export const gizlilikYazHandler = sar(async (req, res) => {
+  res.json(await gizlilikYaz(uidOf(req), req.body));
 });
 
 export const kulvarHandler = sar(async (req, res) => {

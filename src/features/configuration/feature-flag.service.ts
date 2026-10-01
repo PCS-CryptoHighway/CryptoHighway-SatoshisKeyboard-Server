@@ -73,6 +73,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK CryptoTerminal (/sk/terminal: markets · quote · positions · trades · flow · board · lanes · signing-key) — KAPALI DOĞAR. ' +
       'Kapalıyken 404. Fiyat yalnız canlı (tik ≤ 5 sn), yoksa PRICE_OFFLINE; ücret 10 bps her dolumda.',
   },
+  // S2-b' (2026-10-01): terminal ↔ kuşanılmış klavye. `SK_TERMINAL_ENABLED`in ALTINDA,
+  // kullanıcı-bazlı. Kapalıyken terminal varsayılan yuvada (Standard +0, 1,0×) açar.
+  {
+    key: 'SK_TERMINAL_KLAVYE_ENABLED',
+    description:
+      'SK terminal kaldıracı kuşanılmış klavyeden (leverageOf; batarya max(1, floor(kaldıraç)) gold; klavye başına tek açık) ' +
+      've kuşanma uçları (/sk/keyboard/equipped · equip) — KAPALI DOĞAR. Kapalıyken 404 ve terminal Standard +0, 1,0×.',
+  },
   // M3-B · S3-B (2026-09-28): efsane · konsey · oy · hall tek modül, tek
   // bayrak; `SK_BOOTSTRAP_ENABLED` şemsiyesinin ALTINDA, kullanıcı-bazlı.
   {

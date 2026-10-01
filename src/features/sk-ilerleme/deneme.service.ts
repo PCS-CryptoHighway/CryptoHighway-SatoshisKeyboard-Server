@@ -159,7 +159,20 @@ export async function trialIsle(uid: string, now: Date = new Date()): Promise<vo
     logger.info('sk.trial.embers', { userId: uid, count: bitenler.length });
     return true;
   });
-  if (emberOldu) skCuzdanDurt(uid, 'trial');
+  if (emberOldu) {
+    skCuzdanDurt(uid, 'trial');
+    // S2-b' (2026-10-01): EMBER anında o klavyelerdeki açık terminal pozisyonu
+    // `trial-ended` ile kapanır ve imzalanır (Server DURUM :888; prototip
+    // `engine.ts:203-230`). Fiyat bitiş anının tiki (`terminal.deneme`). Modül
+    // çağrı anında yüklenir: terminal → kuşanma → deneme ithal döngüsü kurulmaz.
+    // Kapanış hatası EMBER'i geri almaz; gözcünün nabzı aynı işi yeniden dener.
+    try {
+      const { denemesiBitenleriKapat } = await import('../sk-terminal/terminal.deneme');
+      await denemesiBitenleriKapat(now, { uid });
+    } catch (e) {
+      logger.error('sk.trial.position_close_failed', { userId: uid, err: String(e) });
+    }
+  }
 }
 
 export interface DenemeDurumu {
