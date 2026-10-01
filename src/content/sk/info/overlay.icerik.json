@@ -406,16 +406,16 @@
    "kararRef": "iOS SKAjan.swift:358-359 · SKAjanDurumu.swift:105-107,219 (sk.ajan.henuz); kırmızı çerçeveli ekran YOK"
   },
   "overlay.presenter": {
-   "baslik": "Presenter",
+   "baslik": "Live showing controls",
    "zincir": "off-chain",
-   "nedir": "The presenter’s controls for live showings: beat, info mode, mute and latency. Admin accounts only; players never see them.",
+   "nedir": "Controls for live showings of the game: beat, info mode, mute and latency. Admin accounts only; players never see them.",
    "nasil": [
     "On the game server, behind an admin role and its own switch; for anyone else they don’t exist.",
     "On the live game server it can’t move the clock or force a drop; that works only on a test server, for sandbox accounts.",
-    "Design, not in the game yet: the presenter panel inside the app."
+    "Design, not in the game yet: a control panel for them inside the app."
    ],
-   "prototip": "The presenter’s endpoints are on the game server; the app has no presenter panel yet.",
-   "kararRef": "sk-sunum/sunum.route.ts:16-27 (ADMIN + SK_PRESENTER_ENABLED, yoksa 404) · sunum.service.ts:40-50 (TEMEL_GUCLER beat · bilgi · sessiz · gecikme; URETIM_DISI_GUCLER saat · zorla) · iOS panel YOK"
+   "prototip": "The controls live on the game server; the app has no panel for them yet.",
+   "kararRef": "sk-sunum/sunum.route.ts:16-27 (ADMIN + SK_PRESENTER_ENABLED, yoksa 404) · sunum.service.ts:40-50 (TEMEL_GUCLER beat · bilgi · sessiz · gecikme; URETIM_DISI_GUCLER saat · zorla) · iOS panel YOK · oyuncu metninde \"presenter\" sözcüğü yok (dil nöbeti T1)"
   }
  }
 }

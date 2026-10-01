@@ -152,7 +152,7 @@
     "Costs 25 gold × the rarity multiplier (in-game).",
     "The item never burns."
    ],
-   "prototip": "Reforging LFA items isn’t in the game yet: the game server answers that the forge isn’t open, and nothing is charged or rolled.",
+   "prototip": "Reforging LFA items isn’t in the game yet: the game server refuses it, and nothing is charged or rolled.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
@@ -167,7 +167,7 @@
     "A failed attempt keeps the item as it was: nothing burns.",
     "One roll of Quantum Reforge’s verifiable dice."
    ],
-   "prototip": "+ levels for LFA items aren’t in the game yet: the game server answers that the forge isn’t open, and nothing is charged or rolled.",
+   "prototip": "+ levels for LFA items aren’t in the game yet: the game server refuses them, and nothing is charged or rolled.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"

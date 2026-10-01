@@ -38,7 +38,7 @@ import {
   MAC_BATARYASI_GOLD,
   ROYALE_EN_AZ_KOLTUK,
 } from '../../src/features/sk-arena/mac.rules';
-import { DEMO } from '../../src/features/sk-cekirdek/sk.config';
+import { DEMO, KEY_PER_KEYS } from '../../src/features/sk-cekirdek/sk.config';
 import { FUN_KALDIRACI } from '../../src/features/sk-terminal/terminal.rules';
 
 type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
@@ -49,7 +49,7 @@ const grup = (yol: string): Record<string, Sayfa> =>
   (JSON.parse(readFileSync(join(ICERIK, yol), 'utf8')) as { sayfalar: Record<string, Sayfa> }).sayfalar;
 const kaynak = (y: string) => readFileSync(join(KOK, y), 'utf8');
 
-const GRUPLAR = ['lfa', 'mf', 'arena', 'arcade', 'craft', 'boards', 'bar'] as const;
+const GRUPLAR = ['lfa', 'mf', 'arena', 'arcade', 'craft', 'boards', 'bar', 'wallet'] as const;
 const EN: Record<string, Sayfa> = {};
 const TR: Record<string, Sayfa> = {};
 for (const g of GRUPLAR) {
@@ -187,7 +187,7 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     for (const k of ['lfa.reforge', 'lfa.plus']) {
       expect(EN[k].nedir.startsWith(EN_TASARIM)).toBe(true);
       expect(TR[k].nedir.startsWith(TR_TASARIM)).toBe(true);
-      expect(EN[k].prototip).toMatch(/(isn’t|aren’t) in the game yet: the game server answers that the forge isn’t open/);
+      expect(EN[k].prototip).toMatch(/(isn’t|aren’t) in the game yet: the game server refuses (it|them), and nothing is charged or rolled\./);
     }
   });
   it('Merge Fall kozmetiği basılmıyor (PENDING_M2)', () => {
@@ -215,10 +215,30 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect(EN['bar.h2o'].prototip).toMatch(/The Solana token isn’t in the game yet\./);
     expect(EN['craft.cutoff'].nasil![0]).toMatch(new RegExp(`${EN_TASARIM} KEYS and H2O landing in the winner’s on-chain wallet`));
   });
+  it('wallet.keys KEYS’i anlatır (orkestra 2026-10-02): oyun içi key defteri, yalnız kesim basar, KEYS şeridi bağlı değil', () => {
+    expect(KEY_PER_KEYS).toBe(100_000_000);
+    expect(EN['wallet.keys'].baslik).toBe('KEYS · Satoshi’s Keys');
+    expect(TR['wallet.keys'].baslik).toBe('KEYS · Satoshi’s Keys');
+    expect(EN['wallet.keys'].nasil![0]).toContain(`1 KEYS = ${KEY_PER_KEYS.toLocaleString('en-US')} key`);
+    const yasak = /KEYS_FORBIDDEN_SOURCES[^;]*new Set\(\[([^\]]+)\]/.exec(kaynak('src/features/memoryCore/economy.service.ts'))![1];
+    for (const k of ['IAP', 'TOPUP', 'CARAVAN', 'AD_SSV']) expect(yasak).toContain(`'${k}'`);
+    expect(EN['wallet.keys'].nedir).toMatch(/earned only from leaderboard rewards\.$/);
+    expect(EN['wallet.keys'].nasil![1]).toMatch(/^No purchase, ad or shop can add KEYS, and no lane pays KEYS today\./);
+    expect(EN['wallet.keys'].prototip).toMatch(/no KEYS lane is connected yet/);
+    for (const i of [2, 3]) expect(EN['wallet.keys'].nasil![i].startsWith(EN_TASARIM)).toBe(true);
+    expect(metin(EN['wallet.keys'])).not.toMatch(/H2O/);
+  });
 });
 
 // ── B5 ────────────────────────────────────────────────────────────────────
 describe('B5 — H2O: paketlerde harcanır, IAP ile satılır', () => {
+  it('iki ondalık (para.rules H2O_UNIT_SCALE) · satılmaz · H2O ile geri alım (wallet.keys’ten taşındı)', () => {
+    expect(kaynak('src/features/sk-cekirdek/para.rules.ts')).toMatch(/H2O_UNIT_SCALE = 100/);
+    expect(EN['bar.h2o'].prototip).toMatch(/kept in hundredths and shown with two decimals, like 1\.25 H2O/);
+    expect(TR['bar.h2o'].prototip).toMatch(/iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O/);
+    expect(EN['bar.h2o'].prototip).toMatch(/it can’t be sold to other players or on the Item Terminal/);
+    expect(EN['bar.h2o'].prototip).toMatch(/a pack opened with H2O sells back in H2O/);
+  });
   it('harcama yeri koddan (paket ücreti H2O düşer)', () => {
     const paket = kaynak('src/features/sk-paket/paket.service.ts');
     expect(paket).toMatch(/PARA_ESYASI[^=]*= \{[^}]*h2o: 'H2O'/);

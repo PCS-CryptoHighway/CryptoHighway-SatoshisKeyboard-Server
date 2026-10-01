@@ -100,7 +100,10 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
   // "boards ⓘ": kesim, KEYS havuzu ve NFT yalnız kurulu ya da "Design, not in the game yet:"
   // işaretli). D8'in "kurulmamış anlatılmaz" yasağı bu üç ad için o sayfalarda kalkar;
   // öteki yasaklar (M3/yakında, prototip iddiası, SOL, davet, konsey…) aynen sürer.
+  // S5-ⓘ (2026-10-02, orkestra W5-ekonomi): `wallet.keys` yeniden KEYS'i anlatır — KEYS defteri
+  // (`SkWallet.keyUnits`) ve onu basan tek yol olan kesim M3'te KURULDU; yalnız bu iki ad açılır.
   const KESIM_SAYFASI: Record<string, string[]> = {
+    'wallet.keys': ['KEYS / key', 'kulvar / kesim'],
     'boards.periods': ['KEYS / key', 'kulvar / kesim'],
     'boards.play': ['KEYS / key', 'NFT / basım', 'kulvar / kesim'],
     'boards.records': ['kulvar / kesim'],
@@ -114,7 +117,7 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
     expect(TR_YASAK.filter(([re, ad]) => !muaf(k, ad) && re.test(metin(TR[k]))).map(([, ad]) => ad)).toEqual([]);
   });
   it('kesim muafiyeti yalnız S3-A sayfaları ve yalnız adı geçen yasaklar', () => {
-    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && k.startsWith('boards.'))).toBe(true);
+    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && (k.startsWith('boards.') || k === 'wallet.keys'))).toBe(true);
     const adlar = new Set(EN_YASAK.map(([, ad]) => ad));
     expect(Object.values(KESIM_SAYFASI).flat().every((ad) => adlar.has(ad))).toBe(true);
     for (const k of Object.keys(KESIM_SAYFASI)) expect(metin(EN[k])).toMatch(/Design, not in the game yet:|cutoff/);
@@ -251,8 +254,9 @@ describe('M6 — kaynak izi TSV: değer koddan, parça sayfada', () => {
 describe('M7 — H2O biçimi · replay · rehber · claim', () => {
   it('H2O iki ondalık (D10)', () => {
     expect(metin(EN['wallet.page'])).toMatch(/H2O, shown with two decimals/);
-    expect(metin(EN['wallet.keys'])).toMatch(/two decimals, like 1\.25 H2O/);
-    expect(metin(TR['wallet.keys'])).toMatch(/ondalıkla gösterilir, örneğin 1,25 H2O/);
+    // S5-ⓘ (2026-10-02): `wallet.keys` yeniden KEYS'i anlatır; "1,25 H2O" cümlesi `bar.h2o`ya
+    // taşındı (ölçü `m4-bilgi-dogrulugu` B5).
+    expect(metin(EN['wallet.keys'])).not.toMatch(/H2O/);
   });
   it('trial replay: günde bir, tek klavye (§4.4) · 30 dk sonunda kor, satır kalır (§2.9)', () => {
     const en = metin(EN['trial.path']);

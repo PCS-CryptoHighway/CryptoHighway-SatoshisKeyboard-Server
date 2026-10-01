@@ -337,14 +337,14 @@
    "prototip": "Gerçek işlemler henüz oyunda değil: SK·AI hazır olmadıklarını söyler; hiçbir şey hazırlanmaz, imzalanmaz, gönderilmez."
   },
   "overlay.presenter": {
-   "baslik": "Sunum paneli",
-   "nedir": "Canlı gösterimler için sunanın kontrolleri: vuruş, bilgi modu, sessiz ve gecikme. Yalnız yönetici hesapları; oyuncular görmez.",
+   "baslik": "Canlı gösterim kontrolleri",
+   "nedir": "Oyunun canlı gösterimleri için kontroller: vuruş, bilgi modu, sessiz ve gecikme. Yalnız yönetici hesapları; oyuncular görmez.",
    "nasil": [
     "Oyun sunucusunda, yönetici rolü ve kendi anahtarı arkasında; başka herkes için yoktur.",
     "Canlı oyun sunucusunda saati kaydıramaz, düşüş zorlayamaz; bu yalnız test sunucusunda, kum havuzu hesaplarıyla çalışır.",
-    "Tasarım, henüz oyunda değil: uygulamanın içindeki panel."
+    "Tasarım, henüz oyunda değil: uygulamanın içinde bunlar için bir kontrol paneli."
    ],
-   "prototip": "Uçlar oyun sunucusunda; uygulamada henüz panel yok."
+   "prototip": "Kontroller oyun sunucusunda; uygulamada henüz bunlar için panel yok."
   }
  }
 }

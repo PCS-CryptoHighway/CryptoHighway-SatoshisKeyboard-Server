@@ -120,7 +120,7 @@
     "25 gold × nadirlik çarpanı tutar (oyun içi).",
     "Eşya asla yanmaz."
    ],
-   "prototip": "LFA eşyasını reforge etmek henüz oyunda değil: oyun sunucusu örsün açık olmadığını söyler; ücret alınmaz, zar atılmaz."
+   "prototip": "LFA eşyasını reforge etmek henüz oyunda değil: oyun sunucusu reddeder; ücret alınmaz, zar atılmaz."
   },
   "lfa.plus": {
    "baslik": "+ seviyeler",
@@ -131,7 +131,7 @@
     "Başarısız deneme eşyayı olduğu gibi bırakır: hiçbir şey yanmaz.",
     "Quantum Reforge'un doğrulanabilir zarının bir atışı."
    ],
-   "prototip": "LFA eşyalarına + seviye henüz oyunda değil: oyun sunucusu örsün açık olmadığını söyler; ücret alınmaz, zar atılmaz."
+   "prototip": "LFA eşyalarına + seviye henüz oyunda değil: oyun sunucusu reddeder; ücret alınmaz, zar atılmaz."
   },
   "lfa.board": {
    "baslik": "LFA tablosu",

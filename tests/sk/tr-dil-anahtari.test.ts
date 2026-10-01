@@ -25,7 +25,7 @@
  *       bugünün uçlarına yazıldı (dogruluk.mjs, test m4-bilgi-dogrulugu); TR'yi
  *       yazan onaylamaz → `pending`, onay M5 S6-b' TR denetiminde. Yeni el yazısı
  *       `overlay` grubu (36 tören sayfası) da `pending` doğar; `ch` 12 yeni CH ekran
- *       sayfası alınca `pending`e döndü.
+ *       sayfası alınca `pending`e döndü; `wallet` da (`wallet.keys` yeniden KEYS, orkestra W5-ekonomi).
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -77,7 +77,7 @@ describe('TR dil anahtarı', () => {
 
   it('D4 — bekleyen yalnız btcfall + S5-ⓘ grupları (TR denetimi M5 S6-b\' bekliyor)', () => {
     expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
-      ['arcade', 'arena', 'bar', 'boards', 'btcfall', 'ch', 'craft', 'lfa', 'mf', 'overlay'],
+      ['arcade', 'arena', 'bar', 'boards', 'btcfall', 'ch', 'craft', 'lfa', 'mf', 'overlay', 'wallet'],
     );
   });
 });

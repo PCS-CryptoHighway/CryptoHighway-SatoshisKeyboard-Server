@@ -827,7 +827,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: 'Reforging LFA items isn’t in the game yet: the game server answers that the forge isn’t open, and nothing is charged or rolled.',
+        sonra: 'Reforging LFA items isn’t in the game yet: the game server refuses it, and nothing is charged or rolled.',
       },
       nedir: {
         once: 'Rerolls an item’s secondary power.',
@@ -855,7 +855,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: '+ levels for LFA items aren’t in the game yet: the game server answers that the forge isn’t open, and nothing is charged or rolled.',
+        sonra: '+ levels for LFA items aren’t in the game yet: the game server refuses them, and nothing is charged or rolled.',
       },
       nedir: {
         once: 'Each + makes the passive and secondary powers 4% stronger.',
@@ -1474,15 +1474,15 @@ export const DUZELTMELER = {
   },
 
   'wallet.keys': {
-    kod: 'D8 (KEYS M3) + D10: KEYS anlatımı çıktı → sayfa H2O\'yu anlatır · para.rules H2O_UNIT_SCALE 100 (centi, M2 notu §3.5) · D9 GET H2O 3 kademe App Store · §3.5 H2O oyuncular arası satılmaz, Item Terminal\'e girmez · packs.rules.ts h2o fiyatları',
+    kod: 'D8 (KEYS M3) + D10 → S5-ⓘ (orkestra 2026-10-02, W5-ekonomi): kimlik/başlık KEYS, kaynak izi BKCPQPM9 · BKYD6KY9 · EO3FX7NX KEYS olgularıdır → sayfa KEYS’e döner; H2O cümleleri bar.h2o’ya taşındı · sk.config.ts KEY_PER_KEYS 1e8 · SkWallet.keyUnits (oyun içi defter) · economy.service.ts KEYS_FORBIDDEN_SOURCES (IAP · TOPUP · CARAVAN · AD_SSV) · kesim.kaynak.ts KEYS kulvarı bağlı değil · D8: kurulmamış zincir/pazar yeri/oy anlatılmaz',
     alanlar: {
       baslik: {
         once: 'KEYS · Satoshi’s Keys',
-        sonra: 'H2O',
+        sonra: 'KEYS · Satoshi’s Keys',
       },
       nedir: {
         once: 'The scarcest currency: the keys of Satoshi’s Keyboard. An SPL token on Solana.',
-        sonra: 'An in-game currency you can spend on packs.',
+        sonra: 'The scarcest currency: the keys of Satoshi’s Keyboard, earned only from leaderboard rewards.',
       },
       nasil: {
         once: [
@@ -1492,10 +1492,10 @@ export const DUZELTMELER = {
           'Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
         sonra: [
-          'You can get it in the Store: three H2O bundles, bought with real money through the App Store.',
-          'It is shown with two decimals, like 1.25 H2O.',
-          'It stays in your account: it can’t be sold to other players or on the Item Terminal.',
-          'A pack opened with H2O sells back in H2O.',
+          'Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.',
+          'No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.',
+          'Design, not in the game yet: spending KEYS on reforges from the Paragon transformation on and on packs; spent KEYS never burn but join the company’s stock for sale.',
+          'Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
       },
       dengeler: {
@@ -1503,12 +1503,12 @@ export const DUZELTMELER = {
           'Until the lock, the treasury rules rest on the company’s word.',
         ],
         sonra: [
-          'H2O costs real money, and the game never offers a discount to buy more.',
+          'Until the rules are locked, they rest on the company’s word.',
         ],
       },
       prototip: {
         once: 'In-game balance at an in-game price of $1. No token exists here.',
-        sonra: 'Your H2O is a balance on the game server, kept in hundredths.',
+        sonra: 'Your KEYS are a balance on the game server, counted in key. Only the daily cutoff can add them, and no KEYS lane is connected yet, so no one has earned KEYS so far.',
       },
     },
   },
@@ -2010,12 +2010,20 @@ export const DUZELTMELER = {
         sonra: [
           'Spent today on scroll and cosmetic packs. Design, not in the game yet: Ranked batteries and minting items as NFTs.',
           'Design, not in the game yet: spent H2O returning to the treasury to be sold again or paid out as Fun rewards, with network fees and NFT mint costs going to the company.',
-          'Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign.',
+          'Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign.',
         ],
       },
       prototip: {
         once: 'In-game balance. Starter pack 40 H2O (in-game value). No token exists here.',
-        sonra: 'An in-game balance on the game server, kept in hundredths: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it. The Solana token isn’t in the game yet.',
+        sonra: 'An in-game balance on the game server, kept in hundredths and shown with two decimals, like 1.25 H2O: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it, and a pack opened with H2O sells back in H2O. It stays in your account: it can’t be sold to other players or on the Item Terminal. The Solana token isn’t in the game yet.',
+      },
+      dengeler: {
+        once: [
+          'Until the lock, the treasury rules rest on the company’s word.',
+        ],
+        sonra: [
+          'H2O costs real money, and the game never offers a discount to buy more. Design, not in the game yet: the treasury’s rules, which rest on the company’s word until they are locked.',
+        ],
       },
     },
   },
@@ -2135,7 +2143,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: '19 bots on the live price; the presenter can start a royale now and speed eliminations up to every 10 seconds.',
-        sonra: 'On the game server with real players only: no seat is filled by a bot. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.',
+        sonra: 'On the game server with real players only: every seat is a real player. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.',
       },
       nedir: {
         once: '20 players start in the same market; the last one standing wins.',
@@ -2343,7 +2351,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'Your opponents are bots whose PnL follows the same live price; Binance where the stream answers.',
-        sonra: 'On the game server: duels and battle royales between real players only, on the live price. No bot fills a queue or a seat.',
+        sonra: 'On the game server: duels and battle royales between real players only, on the live price. Only real players fill a queue or a seat.',
       },
       nasil: {
         once: [

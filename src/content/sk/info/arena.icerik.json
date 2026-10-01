@@ -13,7 +13,7 @@
     "You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.",
     "Rewards today: gold for every match. Design, not in the game yet: cosmetics and the daily board’s H2O and gold."
    ],
-   "prototip": "On the game server: duels and battle royales between real players only, on the live price. No bot fills a queue or a seat.",
+   "prototip": "On the game server: duels and battle royales between real players only, on the live price. Only real players fill a queue or a seat.",
    "urun": "Game server matches real players and settles every match on the live price.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
@@ -67,7 +67,7 @@
     "Out means your position closes and what’s left of your $1,000 and your gold are paid at once; you can keep watching to the end.",
     "Leaving before the start refunds the $1,000 and the battery."
    ],
-   "prototip": "On the game server with real players only: no seat is filled by a bot. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.",
+   "prototip": "On the game server with real players only: every seat is a real player. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.",
    "urun": "Game server with real players.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",

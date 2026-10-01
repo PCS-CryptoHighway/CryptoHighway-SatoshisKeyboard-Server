@@ -13,7 +13,7 @@
     "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Bugünkü ödül: her maça gold. Tasarım, henüz oyunda değil: kozmetikler ve günlük tablonun H2O ve gold'u."
    ],
-   "prototip": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Hiçbir kuyruğu ya da koltuğu bot doldurmaz.",
+   "prototip": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
    "dengeler": [
     "Kaldıraç klavyeden gelince (henüz oyunda değil) bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı bakiyeyle bile eşit başlamaz."
    ]
@@ -55,7 +55,7 @@
     "Elenince pozisyonun kapanır; $1.000'dan kalan ve gold'un hemen ödenir. Sona kadar izleyebilirsin.",
     "Başlamadan çıkmak $1.000'ı ve pili iade eder."
    ],
-   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: hiçbir koltuğu bot doldurmaz. Başlarken 2'den az oyuncu varsa royale iptal edilir ve iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve pili geri alır.",
+   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa royale iptal edilir ve iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve pili geri alır.",
    "dengeler": [
     "Pozisyonsuz durmak kayıptan korur ama herkes yukarıdayken en düşük olmaktan korumaz."
    ]
