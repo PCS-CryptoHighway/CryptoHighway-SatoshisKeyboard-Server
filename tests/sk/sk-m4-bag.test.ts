@@ -47,7 +47,7 @@ import { ARENA } from '../../src/features/sk-arena/arena.rules';
 import { BTC_FALL, dropTier, mergePoints, openingTier } from '../../src/features/sk-arena/btc-fall.rules';
 import { duelloPiyasasi } from '../../src/features/sk-arena/duel';
 import { MF_DROP_ANAHTARI, ROYALE_KURSU_ANAHTARI, royaleKursuKozmetigi } from '../../src/features/sk-arena/m4.kozmetik';
-import { m4SeriIsleriniBekle } from '../../src/features/sk-arena/m4.seri';
+import { bekleyenSerileriIsle } from '../../src/features/sk-arena/m4.seri';
 import { MAC_BATARYASI_GOLD, macBataryasi } from '../../src/features/sk-arena/mac.rules';
 import { kuyrugaGir } from '../../src/features/sk-arena/queue';
 import { royaleTakvimi } from '../../src/features/sk-arena/royale';
@@ -232,7 +232,7 @@ beforeAll(async () => {
 }, 120_000);
 
 afterAll(async () => {
-  await m4SeriIsleriniBekle();
+  await bekleyenSerileriIsle();
   publishSpy?.mockRestore();
   lbSpy?.mockRestore();
   try { await tikSil(); } catch { /* teardown istemciyi kapatmış olabilir */ }
@@ -291,14 +291,14 @@ describe('B1 · iki hesap düello — kuşanılmış klavye, seçilen piyasa, te
     ilerle(61_000);
     await tikYaz(100_000);
     expect((await tikle(kaynak, simdi(), yeniBellek(mockSaat.now))).duello).toBe(1);
-    await m4SeriIsleriniBekle();
+    await bekleyenSerileriIsle();
     expect((await prisma.skDuel.findUniqueOrThrow({ where: { id: duelId } })).status).toBe('DONE');
     expect(await seri(A)).toEqual({ streak: 1, execs: onA.execs + 1, gun: bugun() });
     expect(await seri(B)).toEqual({ streak: 1, execs: onB.execs + 1, gun: bugun() });
     ilerle(1_000);
     await tikYaz(100_000);
     await tikle(kaynak, simdi(), yeniBellek(mockSaat.now));
-    await m4SeriIsleriniBekle();
+    await bekleyenSerileriIsle();
     expect((await seri(A)).execs).toBe(onA.execs + 1);
     expect((await seri(B)).execs).toBe(onB.execs + 1);
   });
@@ -318,7 +318,7 @@ describe('B2 · VOID iadesi ödenen bataryayı geri verir', () => {
     await tikSil();
     ilerle(61_000);
     expect((await tikle(kaynak, simdi(), bellek)).duello).toBe(1);
-    await m4SeriIsleriniBekle();
+    await bekleyenSerileriIsle();
     expect((await prisma.skDuel.findUniqueOrThrow({ where: { id: d.id } })).status).toBe('VOID');
     expect(await gold(P)).toBe(goldP);
     expect(await gold(Q)).toBe(goldQ);
@@ -367,7 +367,7 @@ describe('B3 · piyasa seçimi eşleşme anahtarı + REMATCH', () => {
     ilerle(181_000);
     await tikYaz(100_000);
     expect((await tikle(kaynak, simdi(), yeniBellek(mockSaat.now))).duello).toBe(2);
-    await m4SeriIsleriniBekle();
+    await bekleyenSerileriIsle();
     expect((await prisma.skDuel.findUniqueOrThrow({ where: { id: d.id } })).status).toBe('DONE');
   });
 
@@ -404,7 +404,7 @@ describe('B4 · royale kürsüsü ödemeyle basılır + seri', () => {
     mockSaat.now = t.slotAt.getTime() + 60_000;
     await tikYaz(99_000);
     expect((await tikle(kaynak, simdi(), bellek)).royale).toBe(1);
-    await m4SeriIsleriniBekle();
+    await bekleyenSerileriIsle();
 
     const bitti = await prisma.skRoyale.findUniqueOrThrow({ where: { id }, include: { seats: true } });
     expect(bitti.status).toBe('DONE');
@@ -426,7 +426,7 @@ describe('B4 · royale kürsüsü ödemeyle basılır + seri', () => {
     ilerle(1_000);
     await tikYaz(99_000);
     await tikle(kaynak, simdi(), bellek);
-    await m4SeriIsleriniBekle();
+    await bekleyenSerileriIsle();
     expect((await kozmetikler(B)).length).toBe(1);
     expect((await seri(B)).execs).toBe(onB.execs + 1);
 

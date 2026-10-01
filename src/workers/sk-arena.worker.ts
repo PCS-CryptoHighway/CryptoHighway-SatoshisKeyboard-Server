@@ -22,6 +22,7 @@ import prisma from '../core/config/db';
 import { MARKETS } from '../features/sk-cekirdek/sk.config';
 import { arenaSimdi } from '../features/sk-arena/arena.saat';
 import { duelloTik } from '../features/sk-arena/duel';
+import { bekleyenSerileriIsle } from '../features/sk-arena/m4.seri';
 import { acikPozisyonlariKapat, canliFiyat } from '../features/sk-arena/mac.service';
 import { eslestirBirTur } from '../features/sk-arena/queue';
 import { isleneceklRoyaleler, royaleTik } from '../features/sk-arena/royale';
@@ -74,6 +75,8 @@ export async function tikle(kaynak: TerminalFiyatKaynagi, now: Date = arenaSimdi
   }
 
   ozet.supurulen = await voidPozisyonlariniSupur(kaynak, now);
+  // S5-c': bu turun ödemelerinin tek Daily Streak işleri (commit sonrası; iş tur dışına taşmaz).
+  await bekleyenSerileriIsle();
 
   publisher
     .setEx(SK_ARENA_HEARTBEAT_KEY, HEARTBEAT_TTL_SEC, String(t))

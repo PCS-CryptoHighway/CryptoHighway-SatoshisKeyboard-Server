@@ -14,8 +14,9 @@
  *  · S5-c' (2026-10-02): batarya çağırandan gelebilir (düello: kuşanılmış
  *    klavyenin kaldıracı, `mac.klavye`); verilmezse K1 sabiti (royale).
  *    Ödeme İLK kez yazılınca (`replayed: false`) aynı transaction'da royale
- *    kürsü kozmetiği basılır (`m4.kozmetik`) ve commit sonrasına tek Daily
- *    Streak işi bırakılır (`m4.seri`) — düello ve royale aynı yoldan geçer.
+ *    kürsü kozmetiği basılır (`m4.kozmetik`) ve tek Daily Streak işi commit
+ *    sonrası için kuyruğa yazılır (`m4.seri`; worker tur sonunda / pes etme
+ *    ucunda işlenir) — düello ve royale aynı yoldan geçer.
  */
 import { Prisma, type ActiveMission } from '@prisma/client';
 

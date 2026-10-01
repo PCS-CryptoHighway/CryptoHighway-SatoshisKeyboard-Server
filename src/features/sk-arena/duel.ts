@@ -56,6 +56,7 @@ import {
   piyasaKapali,
   stakeAl,
 } from './mac.service';
+import { bekleyenSerileriIsle } from './m4.seri';
 import { macKlavyesi, type MacKlavyesi } from './mac.klavye';
 import { dereceYaz, dereceler, duelloDeltalari } from './rating';
 
@@ -308,6 +309,7 @@ export async function pesEt(uid: string, id: string, kaynak: TerminalFiyatKaynag
   const price = await canliFiyat(kaynak, d.market, now.getTime());
   if (price == null) throw piyasaKapali(d.market); // açık pozisyonlar tik fiyatı ister; maç açık kalır
   const sonuc = await duelloBitir(id, price, now, d.aUserId === uid ? 'A' : 'B');
+  await bekleyenSerileriIsle(); // S5-c': ödemenin seri işi yanıt dönmeden biter
   return duelloDto(uid, sonuc ?? (await prisma.skDuel.findUniqueOrThrow({ where: { id } })), kaynak, now);
 }
 

@@ -16,12 +16,16 @@
  *    `recordActivity` kendi Serializable transaction'ını açar ve aynı
  *    `MemoryCore` satırını kilitleyebilir → içeriden çağrılamaz (kilitlenme).
  *    Bunun yerine ödeme anahtarı üstünde transaction-ömürlü bir advisory
- *    kilit alınır ve iş transaction'ın dışında başlatılır: iş önce AYNI
- *    kilidi bekler (= ödemeyi yazan transaction bitene dek), sonra ödeme
- *    satırının gerçekten yazıldığını okur. Geri sarıldıysa satır yoktur →
- *    seri ilerlemez. Aynı ödeme için süreç içinde bir kez.
+ *    kilit alınır ve iş SÜREÇ İÇİ KUYRUĞA yazılır; kendiliğinden başlamaz.
+ *  · `bekleyenSerileriIsle` — kuyruğu işler. TEK çağıranlar: arena worker
+ *    turunun sonu (`tikle`; düello ve royale bitişleri yalnız orada doğar)
+ *    ve pes etme ucu (`duel.pesEt`). Her iş önce AYNI kilidi bekler (= ödemeyi
+ *    yazan transaction bitene dek; aynı süreçte eşzamanlı başka bir istek
+ *    olabilir), sonra ödeme satırının gerçekten yazıldığını okur. Geri
+ *    sarıldıysa satır yoktur → seri ilerlemez. Aynı ödeme için süreç içinde
+ *    bir kez. İş, onu doğuran turun/isteğin dışına taşmaz.
  *
- * ⚠ Süreç, commit ile iş arasında ölürse o maçın seri tetiği kaybolur
+ * ⚠ Süreç, commit ile tur sonu arasında ölürse o maçın seri tetiği kaybolur
  *   (ödeme ve kozmetik kalıcıdır; seri o gün başka bir oyunla da ilerler).
  */
 import prisma, { type TxOnly } from '../../core/config/db';
@@ -37,35 +41,45 @@ export async function seriIlerlet(uid: string, kaynak: string): Promise<void> {
   }
 }
 
-const bekleyen = new Set<Promise<void>>();
+type SeriIsi = { uid: string; anahtar: string };
+const kuyruk: SeriIsi[] = [];
 const islenen = new Set<string>();
-const ISLENEN_TAVANI = 10_000;
+const TAVAN = 10_000;
 
-async function kilidiBekleVeIlerlet(uid: string, anahtar: string): Promise<void> {
-  // Ödemeyi yazan transaction bu kilidi tutuyor: commit/rollback'e dek bekler, sonra hemen bırakır.
-  await prisma.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${anahtar}))::text AS k`;
-  const yazildi = await prisma.economyMutation.findUnique({ where: { idempotencyKey: anahtar }, select: { id: true } });
-  if (!yazildi || islenen.has(anahtar)) return;
-  islenen.add(anahtar);
-  if (islenen.size > ISLENEN_TAVANI) islenen.delete(islenen.values().next().value as string);
-  await seriIlerlet(uid, anahtar);
+async function kilidiBekleVeIlerlet(is: SeriIsi): Promise<void> {
+  // Ödemeyi yazan transaction bu kilidi tutuyorsa commit/rollback'e dek bekler, sonra hemen bırakır.
+  await prisma.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${is.anahtar}))::text AS k`;
+  const yazildi = await prisma.economyMutation.findUnique({ where: { idempotencyKey: is.anahtar }, select: { id: true } });
+  if (!yazildi || islenen.has(is.anahtar)) return;
+  islenen.add(is.anahtar);
+  if (islenen.size > TAVAN) islenen.delete(islenen.values().next().value as string);
+  await seriIlerlet(is.uid, is.anahtar);
 }
 
 /**
- * Çağıranın transaction'ı içinden: ödeme anahtarına kilit + commit sonrası
- * seri işi. Yalnız ödemeyi İLK kez yazan çağrı kullanır (`replayed: false`).
+ * Çağıranın transaction'ı içinden: ödeme anahtarına kilit + kuyruğa iş.
+ * Yalnız ödemeyi İLK kez yazan çağrı kullanır (`replayed: false`).
  */
 export async function seriyiCommitSonrasinaBirak(tx: TxOnly, uid: string, anahtar: string): Promise<void> {
   await tx.$queryRaw`SELECT pg_advisory_xact_lock(hashtext(${anahtar}))::text AS k`;
-  const is: Promise<void> = kilidiBekleVeIlerlet(uid, anahtar)
-    .catch((error) => {
-      logger.warn('sk.m4.streak_deferred_failed', { userId: uid, anahtar, error: String((error as Error)?.message ?? error).slice(0, 200) });
-    })
-    .finally(() => bekleyen.delete(is));
-  bekleyen.add(is);
+  if (kuyruk.length >= TAVAN) {
+    const dusen = kuyruk.shift()!;
+    logger.warn('sk.m4.streak_queue_full', { userId: dusen.uid, anahtar: dusen.anahtar });
+  }
+  kuyruk.push({ uid, anahtar });
 }
 
-/** Bekleyen commit-sonrası seri işleri bitene dek (test ve worker kapanışı). */
-export async function m4SeriIsleriniBekle(): Promise<void> {
-  while (bekleyen.size > 0) await Promise.all([...bekleyen]);
+/** Kuyruktaki seri işlerini sırayla işler (worker tur sonu · pes etme ucu · test). İşlenen iş sayısı. */
+export async function bekleyenSerileriIsle(): Promise<number> {
+  let n = 0;
+  while (kuyruk.length > 0) {
+    const is = kuyruk.shift()!;
+    try {
+      await kilidiBekleVeIlerlet(is);
+      n += 1;
+    } catch (error) {
+      logger.warn('sk.m4.streak_deferred_failed', { userId: is.uid, anahtar: is.anahtar, error: String((error as Error)?.message ?? error).slice(0, 200) });
+    }
+  }
+  return n;
 }
