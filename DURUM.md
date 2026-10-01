@@ -1,8 +1,40 @@
 # DURUM — Server
 
-## 2026-10-02 · M4 BAĞLARI · S5-c' — Arena + Merge Fall + BTC Fall (dal `sk-m4-bag`, worktree `../Server-m4-bag`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **İNŞAAT SÜRÜYOR — `sk`ye BİRLEŞMEDİ**
-- Kaynak: `DENETIM-EKSILTME-2026-10-01.json` dilim #7 (S5-c'). Ortam: test DB `cryptohighway_sk_m4bag_test` (boş `createdb` + `migrate deploy`) · kendi kalıcılıksız Redis `127.0.0.1:6413` (koşudan önce dbsize 0) · `.env.test` okunmadı (dotenv süreçte, DB adı/Redis URL ezildi).
-- Adım 1 (kod): göç `20261011180000_sk_m4_bag` (add-only) · `SK_M4_COSMETIC` türü · `sk-arena/{mac.klavye,m4.seri,m4.kozmetik,kurul.kademe}.ts` yeni · duel/queue/rating/mac.service/arena uçları · merge-fall servis · BTC Fall v2 seri satırı · yol.service M4 adımları. Testler + mutasyon + tam süit sırada.
+## 2026-10-02 · M4 BAĞLARI · S5-c' — Arena + Merge Fall + BTC Fall (dal `sk-m4-bag`, worktree `../Server-m4-bag`, taban `origin/sk` @ `d0a4f1dc` (ilk dal noktası `24b2d3c7`, yeniden tabanlandı); Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+Kaynak: `DENETIM-EKSILTME-2026-10-01.json` dilim #7 · `M4-MIMARI-NOTU.md` :19 · §3.6 · :308 · prototip `store.ts:1829-1838,1858-1885,1944-1975,2044-2058` · `MergeFall.tsx:255-263` · `ArenaRoyale.tsx:366-368` · `ArenaDuel.tsx:44,160,190-246` · `sim/trial.ts:69-76` · `store/progress.ts:29-32`. `royale.ts`, `board.reader.ts`, `sk-mac-yarisi` testi DOKUNULMADI.
+
+**Ne var**
+1. **Tek Daily Streak M4'ten ilerler** (`sk-arena/m4.seri.ts`; tek kapı CH `recordActivity(uid,'EXECUTE')`, paket/arcade emsali, hatası oyunu düşürmez). Merge Fall DONE bitişi ve BTC Fall v2 kabul edilen skor: transaction sonrası doğrudan. **Düello + royale:** ödeme `mac.service.odemeYap` içinde (royale yolu `royale.ts`te, dokunulmaz) → `recordActivity` içeriden çağrılamaz (kendi Serializable tx'i aynı `MemoryCore` satırını kilitler). Çözüm: ödeme ilk kez yazılınca ödeme anahtarına **transaction-ömürlü advisory kilit** + süreç içi kuyruk; kuyruğu **worker turunun sonu** (`sk-arena.worker.tikle`, +2 satır) ve **pes etme ucu** işler: önce aynı kilidi bekler (= ödeme tx'i bitene dek), ödeme satırını okur — geri sarıldıysa seri yok; aynı ödeme süreçte bir kez. VOID/iptal/iade seri vermez. ⚠ Süreç commit ile tur sonu arasında ölürse o maçın seri tetiği kaybolur (ödeme/kozmetik kalıcı).
+2. **Kozmetik basımı** (`sk-arena/m4.kozmetik.ts`, tek yazıcı; yeni tür `SK_M4_COSMETIC`, para yok, `items` ile `SK_COSMETIC`, seri no = `SkWallet.serialCounter`, `cosmeticVariant` = kozmetik kimliği). Merge Fall drop'ları ödülle AYNI tx'te, oyun başına tek kayıt `sk-merge-fall-drops:<gameId>`, kozmetik = `pickCosmetic(rarity, pickBps)` (sunucu zarı), köken `EARNED_DROP`. Royale kürsüsü (1. epic, 2.–3. rare) ödemeyle aynı tx'te (`odemeYap` koltuğu okur; düelloda koltuk yok → iş yok), anahtar `sk-royale-cosmetic:<royaleId>:<uid>`, seçim `royaleKursuBps` = prototip `unitHash(seedHash('<id>:podium'), place)` (dünya tohumu yerine royale kimliği), köken `EARNED_RANK`. **Geriye dönük (S5-b/S5-f `PENDING_M2`):** `GET /sk/merge-fall/games` ve `GET /sk/arena/me` okumasında oyuncunun basılmamış kayıtları AYNI hesapla basılır; idempotent (anahtar varsa hiçbir şey; seri sayacı oynamaz). Katalogda `SK_COSMETIC` yoksa basım bekler, oyun düşmez (`sk.m4.cosmetic_catalog_missing` log).
+3. **Düello kaldıracı kuşanılmış klavyeden** — tek okuma noktası `sk-arena/mac.klavye.ts › macKlavyesi` (bugün `klavye.service.kusanilmisKlavye`; deneme süresi geçmiş / EMBER = yok → Fun 1,0×). Batarya `macBataryasi(kaldıraç)` = K1 (kaldıraç × 1 gold, en az 1). Anlık görüntü `SkDuel.{a,b}{Tier,Plus,Leverage,BatteryGold}` (add-only); VOID iadesi ÖDENEN bataryayı verir (eski satır null → K1). Kuyruk ön kontrolü de klavyenin bataryasıyla.
+4. **Düello piyasa seçimi + REMATCH** — `POST /sk/arena/queue { durationS, market? }` (BTC · ETH · SOL; yoksa sunucu rotasyonu VARSAYILAN), `SkArenaQueue.market` (add-only). Eşleşme anahtarı süre + ETKİN piyasa (`etkinPiyasa`): seçmeyen oyuncu o anki rotasyonu seçenle eşleşir. `POST /sk/arena/duel/:id/rematch` = biten düellonun piyasası + süresiyle kuyruk (bot yok, rakip gerçek kuyruktan).
+5. **LEAGUE · AROUND YOU** — `GET /sk/arena/league`: `SkArenaRating` satırı olan GERÇEK oyuncular (en az bir düello bitirmiş), ELO'na en yakın 6 (üst/alt yarı yarıya), sen dahil, ELO azalan; kum havuzu (`disla`) yok; iki indeksli sorgu. Komşu yoksa `rows: []`.
+6. **Kurul satırlarına kademe + plus** — `sk-arena/kurul.kademe.ts`: satır sahibinin kuşanılmış klavyesi (yoksa null) uç katmanında (`/sk/arena/board`, `/sk/merge-fall/board`); `board.reader` dokunulmadı.
+7. **GUIDE M4 adımları** — `yol.service.ts`: `lfa`/`mergeFall`/`duel`/`royale` modülleri `MODULE_FLAG` bayraklarına bağlandı; bitti kontrolleri gerçek satırdan (LFA = DONE LASER koşusu ya da LSA seansı · Merge Fall = DONE oyun · düello = DONE düello · royale = koltuk satırı).
+- Göç **`20261011180000_sk_m4_bag`** (add-only: `SkArenaQueue.market` + `SkDuel` 8 boş-olabilir sütun; yeni tablo yok → `0_baseline` aynası gerekmez). **Dev DB bu göçü alır** (Reader, Terminal.app `migrate deploy`).
+
+**Sözleşme — iOS (I5-c/I5-d) ve web için (hepsi add-only; eski alan kırılmaz)**
+| Uç | Değişen / yeni |
+|---|---|
+| `POST /sk/arena/queue` | gövde `market?: "BTC"\|"ETH"\|"SOL"\|null` (büyük/küçük harf serbest; geçersiz 400, servis 422 `MARKET_INVALID`) · `NO_BATTERY.details.gold` kuşanılmış klavyenin bataryası |
+| `GET/POST /sk/arena/queue` yanıtı | + `marketChoice` (null = rotasyon) · `rotationMarket` · `markets` ["BTC","ETH","SOL"]; `market` = ETKİN piyasa; `queued` = aynı süre + aynı etkin piyasa |
+| `GET /sk/arena/duel/:id` | `you.keyboard` + `them.keyboard` = `{ tier: string\|null, plus: int\|null, leverage: number, batteryGold: int }` (maç başındaki kuşanılmış klavye) |
+| `POST /sk/arena/duel/:id/rematch` (YENİ) | 201 kuyruk durumu · 404 `DUEL_NOT_FOUND` · 409 `DUEL_LIVE` · `ARENA_BUSY` · `MARKET_OFFLINE` · `NO_BATTERY` |
+| `GET /sk/arena/league` (YENİ) | `{ you:{elo, league:{id,name}, rated}, rows:[{userId, handle, elo, league:{id,name}, you}] }` — komşu yoksa `rows: []` |
+| `GET /sk/arena/me` | `history.royales[]` + `cosmetic:{id,name,kind,rarity,serial,season}\|null` · `cosmeticMinted` |
+| `GET /sk/arena/board` · `GET /sk/merge-fall/board` | `tier`/`plus` artık dolu (kuşanılmış klavye; yoksa null) |
+| `POST /sk/merge-fall/:id/finish` | `drops[].cosmetic:{id,name,kind,rarity,serial,season}` · `dropsMinted: bool`; **`dropsGrant` yalnız basım BEKLİYORSA dolu** (değer tarihsel `"PENDING_M2"`; basıldıysa null) → iOS `SKMergeFallKatmanlari:196` (`!= nil → mf.drop.pending`) ve web `api/m4.ts:405` değişmeden doğru |
+| `GET /sk/merge-fall/games` | bekleyen eski drop'lar bu okumada basılır (gövde aynı) |
+| `GET /sk/path` | M4 bayrakları açıkken `merge-fall` · `duel` · `lfa` · `royale` adımları görünür, `done` gerçek |
+
+**Kanıt** — KANIT_YER_TUTUCU
+
+**Açık / devir**
+- **S2-b' birleşince bağlanır:** (a) `mac.klavye.macKlavyesi` gövdesi `sk-klavye/kusanma.service`e (tek satır); (b) terminalin maç dalı pozisyon kaldıracını bugün `FUN_KALDIRACI` açıyor (`terminal.service` S2-b''nin) → maç pozisyonu `mac.klavye.duelloKaldiraci(matchId, uid)` (maç başındaki anlık görüntü) ile açılmalı; aksi hâlde S2-b' sonrası oyuncu maç ortasında klavye değiştirip bataryayı düşük ödeyebilir. Bugün düello bataryası klavyeden ama pozisyon 1,0× — iki taraf için eşit, ⓘ'deki "own keyboard's leverage" S2-b' ile tamamlanır.
+- **Royale kaldıracı** `royale.ts`te (K1 sabit); dokunulmadı → ikinci tur (royale onarımı `sk`de; dosya sahibine).
+- **LFK kurulu** kademe/plus S5-a''nin (`lfk.service`); aynı yardımcı `kurul.kademe.kurulaKademe` hazır.
+- ⓘ metinleri (`arena/mf/lfa` "not in the game yet", "reaches your inventory later") S5-ⓘ dilimi.
+- Üst çubuk bakiye dürtmesi (`skCuzdanDurt`) M4 ödemelerinde yok — bu dilimin listesinde değildi (denetim bulgusu ayrı).
 
 ## 2026-10-02 · S-INDEKS-2.0 — kaynak haritası kapısı 2.0 indeksini ölçer, AÇIK İSTİSNA #5 KAPANDI (dal `sk-indeks-20`, worktree `../Server-indeks-20`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra** · ⚠ **etkinleştirme birleşimle aynı anda**
 - **Kod (`f4abed56`):** `kaynak_haritasi_kapisi` yalnız `~/.claude/plans/fazlar/00-INDEKS-2.0.md`i ölçer; Y1/Y2/Y3 aynen. Tarih dalı + `ARSIV_1_3` muafiyeti kod yolundan söküldü (AST'te tarih ithali 0). Sıkılaşma: indeks köklerini `KÖK (2.0):` ile ilan eder, KOKLER'le birebir (söküm → **KÖK KAYBI**, "çözülemedi" değil) · ad yolun **soneki** olarak çözülür · worktree (`.git` dosya) ve gizli klasör taranmaz · 1.3'ün dört `~/Documents` kökü düştü. KOKLER = plans + proje kökü.
