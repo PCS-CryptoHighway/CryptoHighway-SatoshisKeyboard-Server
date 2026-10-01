@@ -1,0 +1,98 @@
+SK M4 BAĞLARI · MUTASYON KARNESİ (S5-c', 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-m4-bag.test.ts → YEŞİL  (Tests:       15 passed, 15 total)
+N1 · arena ödemesinin seri kuyruğu sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 13 passed, 15 total
+    kendi testi kırıldı mı ('B1 ·'): EVET
+      ● B1 · iki hesap düello — kuşanılmış klavye, seçilen piyasa, tek Daily Streak › bitiş: iki oyuncunun serisi BİR adım; ikinci tik ikinci kez ilerletmez
+      ● B4 · royale kürsüsü ödemeyle basılır + seri › 1. epic, 2. rare SK_COSMETIC (EARNED_RANK); seçim deterministik; ikinci tik basmaz; /me geçmişinde kozmetik
+N2 · royale kürsü kozmetiği basılmaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B4 ·'): EVET
+      ● B4 · royale kürsüsü ödemeyle basılır + seri › 1. epic, 2. rare SK_COSMETIC (EARNED_RANK); seçim deterministik; ikinci tik basmaz; /me geçmişinde kozmetik
+N3 · düello bataryası klavyeyi yok sayar
+    ✓ KIRMIZI — Tests:       3 failed, 12 passed, 15 total
+    kendi testi kırıldı mı ('B1 ·'): EVET
+      ● B1 · iki hesap düello — kuşanılmış klavye, seçilen piyasa, tek Daily Streak › kuruluş: A 2,3× / 2 gold, B 1,0× / 1 gold; piyasa ETH; görünümde iki klavye
+      ● B2 · VOID iadesi ödenen bataryayı geri verir › P (2 gold) ve Q (1 gold) VOID sonrası bataryalarının tamamını geri alır; seri ilerlemez
+      ● B3 · piyasa seçimi eşleşme anahtarı + REMATCH › BTC ↔ ETH eşleşmez; aynı piyasa eşleşir; seçmeyen rotasyonla eşleşir; geçersiz piyasa reddedilir
+N4 · maçın kaldıracı hep 1,0×
+    ✓ KIRMIZI — Tests:       3 failed, 12 passed, 15 total
+    kendi testi kırıldı mı ('B1 ·'): EVET
+      ● B1 · iki hesap düello — kuşanılmış klavye, seçilen piyasa, tek Daily Streak › kuruluş: A 2,3× / 2 gold, B 1,0× / 1 gold; piyasa ETH; görünümde iki klavye
+      ● B2 · VOID iadesi ödenen bataryayı geri verir › P (2 gold) ve Q (1 gold) VOID sonrası bataryalarının tamamını geri alır; seri ilerlemez
+      ● B3 · piyasa seçimi eşleşme anahtarı + REMATCH › BTC ↔ ETH eşleşmez; aynı piyasa eşleşir; seçmeyen rotasyonla eşleşir; geçersiz piyasa reddedilir
+N5 · süresi geçmiş deneme klavyesi geçerli
+    ✓ KIRMIZI — Tests:       2 failed, 13 passed, 15 total
+    kendi testi kırıldı mı ('B2 ·'): EVET
+      ● B2 · VOID iadesi ödenen bataryayı geri verir › P (2 gold) ve Q (1 gold) VOID sonrası bataryalarının tamamını geri alır; seri ilerlemez
+      ● B3 · piyasa seçimi eşleşme anahtarı + REMATCH › BTC ↔ ETH eşleşmez; aynı piyasa eşleşir; seçmeyen rotasyonla eşleşir; geçersiz piyasa reddedilir
+N6 · VOID iadesi K1 sabiti
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B2 ·'): EVET
+      ● B2 · VOID iadesi ödenen bataryayı geri verir › P (2 gold) ve Q (1 gold) VOID sonrası bataryalarının tamamını geri alır; seri ilerlemez
+N7 · kuyruk piyasa seçimini yok sayar
+    ✓ KIRMIZI — Tests:       2 failed, 13 passed, 15 total
+    kendi testi kırıldı mı ('B3 ·'): EVET
+      ● B3 · piyasa seçimi eşleşme anahtarı + REMATCH › BTC ↔ ETH eşleşmez; aynı piyasa eşleşir; seçmeyen rotasyonla eşleşir; geçersiz piyasa reddedilir
+      ● B3 · piyasa seçimi eşleşme anahtarı + REMATCH › REMATCH: biten düellonun piyasası ve süresiyle kuyruk; kuyruktan çıkış
+N8 · REMATCH piyasayı taşımaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B3 ·'): EVET
+      ● B3 · piyasa seçimi eşleşme anahtarı + REMATCH › REMATCH: biten düellonun piyasası ve süresiyle kuyruk; kuyruktan çıkış
+N9 · Merge Fall bitişi seriyi ilerletmez
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B6 ·'): EVET
+      ● B6 · Merge Fall bitişi: drop basımı + seri › DONE: drop'lar bitişte basılır (EARNED_DROP), seri bir adım; VOID oyun seriyi ilerletmez
+N10 · Merge Fall drop'ları bitişte basılmaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B6 ·'): EVET
+      ● B6 · Merge Fall bitişi: drop basımı + seri › DONE: drop'lar bitişte basılır (EARNED_DROP), seri bir adım; VOID oyun seriyi ilerletmez
+N11 · Merge Fall geriye dönük basımı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B5 ·'): EVET
+      ● B5 · geriye dönük basım, idempotent › katalog yokken biten Merge Fall oyunu PENDING_M2 kalır; games okumasında AYNI kozmetiklerle basılır; ikinci okuma basmaz
+N12 · basımın idempotent kapısı sökülür
+    🔴 YEŞİL — Tests:       15 passed, 15 total
+    kendi testi kırıldı mı ('B5 ·'): HAYIR
+N13 · royale geriye dönük basımı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B5 ·'): EVET
+      ● B5 · geriye dönük basım, idempotent › S5-f dönemi kürsü kaydı /me okumasında basılır; ikinci okuma basmaz
+N14 · BTC Fall v2 seriyi ilerletmez
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B7 ·'): EVET
+      ● B7 · BTC Fall v2: kabul edilen skor seriyi ilerletir › geçerli bitiş +1; VOID bitiş ilerletmez
+N15 · seri kuyruğu geri sarılan ödemeyi de sayar
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B11 ·'): EVET
+      ● B11 · commit-sonrası seri kuyruğu › geri sarılan ödeme seriyi ilerletmez; aynı ödeme iki kez kuyruğa girse de bir kez sayılır
+N16 · seri kuyruğu aynı ödemeyi iki kez sayar
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B11 ·'): EVET
+      ● B11 · commit-sonrası seri kuyruğu › geri sarılan ödeme seriyi ilerletmez; aynı ödeme iki kez kuyruğa girse de bir kez sayılır
+N17 · lig kum havuzunu dışlamaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B8 ·'): EVET
+      ● B8 · LEAGUE · AROUND YOU — gerçek dereceli oyuncular › ELO azalan, sen dahil, kum havuzu yok; satırlar gerçek derece tablosundan
+N18 · lig, komşu yokken de dolu
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B0 ·'): EVET
+      ● B0 · lig — kimse dereceli değilken dürüst boş › rows [] · sen 1200, dereceli değil
+N19 · kurul satırına kademe yazılmaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B9 ·'): EVET
+      ● B9 · kurul satırlarında kademe + plus › arena: A paragon +3, B null; Merge Fall: D standard +2, C null
+N20 · rehber düelloyu hiç bitmiş saymaz
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B10 ·'): EVET
+      ● B10 · GUIDE M4 adımları › bayrakla görünür; bitti kontrolleri gerçek satırdan
+N21 · rehberin M4 bayrağı kopar
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B10 ·'): EVET
+      ● B10 · GUIDE M4 adımları › bayrakla görünür; bitti kontrolleri gerçek satırdan
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       15 passed, 15 total
+SON · geri yüklenmiş ağaç → ✓ YEŞİL  (Tests:       15 passed, 15 total)
+
+SONUÇ: 🔴 1 sorunlu satır
