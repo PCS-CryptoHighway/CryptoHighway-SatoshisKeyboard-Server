@@ -17,6 +17,10 @@
 # `prisma migrate reset --force` ile test veritabanını SIFIRLIYOR. Bir
 # push kancasının yan etkisi veritabanı silmek olamaz — kapı, koruduğu şeyden
 # pahalı olmamalı. Testler ana oturumun/deploy'un işi olarak kalır.
+# (2026-10-01: DB İSTEMEYEN 26 nöbet BEŞİNCİ KAPI olarak girdi — aşağıda.
+# Veritabanına DOKUNAMAZLAR: kanca onlara ulaşılamayan bir `_test` adresi
+# verir; DB'ye uzanan bir nöbet kapıyı kırmızıya düşürür, hiçbir DB'yi silmez.
+# DB isteyen süit hâlâ dışarıda: o dalga kapısının (`test:full`) işi.)
 #
 # ═══ NEDEN BU ÇÖZÜM ══════════════════════════════════════════════════════════
 # Kanca `.git/hooks` içine DOĞRUDAN yazılmaz: orası versiyonlanmaz, bir
@@ -27,7 +31,7 @@
 #
 # Kullanım:  git push       (git kendiliğinden çağırır)
 #            bash tools/hooks/pre-push < /dev/null    (elle sınamak için)
-# Çıkış   :  tip denetimi kırmızıysa 1 — push REDDEDİLİR.
+# Çıkış   :  herhangi bir kapı kırmızıysa 1 — push REDDEDİLİR.
 
 set -uo pipefail
 
@@ -104,6 +108,7 @@ fi
 # ve bir dosya yolunda geçen "error" kelimesi sahte kırmızı üretirdi.
 node --max-old-space-size=4096 "$TSC" --noEmit
 KOD=$?
+T_SRC=$SECONDS
 
 # ── 🔴 ÜÇÜNCÜ KAPI — `scripts/` AĞACI (2026-09-07'de eklendi) ──────────────
 # NİYE: `tsconfig.scripts.json` 2026-08-24'te YAZILDI ve kendi başlığında şunu
@@ -152,6 +157,7 @@ fi
 
 node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit
 SKOD=$?
+T_SCR=$SECONDS
 
 # ── 🔴 DÖRDÜNCÜ KAPI — PLAN KAPILARI (2026-09-08 · PK-surec-17'nin sunucu yarısı)
 # NİYE: `tools/plan/` altında SEKİZ kapı/sınav var ve HİÇBİRİ kendiliğinden
@@ -170,6 +176,7 @@ if [ ! -f "$PKAPI" ]; then
 fi
 PKOUT=$(bash "$PKAPI" 2>&1)
 PKOD=$?
+T_PLAN=$SECONDS
 # VAKUM: koşucu 0 döndü ama SAYILABİLİR hüküm basmadıysa hiçbir şey ölçmemiştir.
 if [ $PKOD -eq 0 ] && ! printf '%s' "$PKOUT" | grep -q 'KAPI, KIRMIZI YOK'; then
   echo "🔴 VAKUM: plan koşucusu 0 ile döndü ama sayılabilir hüküm basmadı."
@@ -192,6 +199,125 @@ if [ $KOD -eq 0 ] && [ $SKOD -ne 0 ]; then
 fi
 [ $KOD -eq 0 ] && KOD=$SKOD
 
+# ── 🔴 BEŞİNCİ KAPI — DB İSTEMEYEN NÖBETLER (2026-10-01 · dal sk-hijyen2)
+# NİYE: tam süit onarımı (DURUM 2026-09-29, "Pre-push için ÖNERİ") on gerçek
+# kırmızı buldu ve HİÇBİRİ dalga kapılarının koştuğu klasörlerde değildi
+# (`icerik` · `utils` · `user` · `schema` …): o nöbetleri kimse koşmuyordu,
+# kırmızı haftalarca oturdu. DB istemeyenler buraya, HER push'a alındı.
+# Ölçüm (2026-10-01): 26 dosya · 860 test · jest ~30 s.
+#
+# YALITIM: nöbetlere `.env.test` VERİLMEZ. DATABASE_URL ve REDIS_URL kimsenin
+# dinlemediği bir porta (127.0.0.1:9) bakar; DB adı `_test` ile biter, çünkü
+# test DB kilidi (globalSetup) başka adı reddeder. Bir nöbet DB'ye ya da
+# Redis'e uzanırsa bağlantı REDDEDİLİR ve kapı kırmızı olur — listedeki
+# "DB istemez" iddiası her push'ta yeniden ÖLÇÜLÜR, hiçbir veritabanı yazılmaz.
+# DB'ye uzanan nöbet listeden çıkar ve dalga kapısına (`test:full`) gider;
+# sessizce ATLANMAZ.
+#
+# GİT ORTAMI: `git push` kancayı GIT_DIR set edilmiş hâlde çağırır; iOS
+# deposunu `git -C` ile okuyan nöbet (envanter-haritasi) o değişkenle BU
+# deponun HEAD'ini okurdu (kapilar.sh'deki 2026-09-25 tuzağının aynısı).
+# Jest sürecine git değişkenleri geçmez. `CHW_IOS_ATLA` da geçmez: kaçış
+# kapısı yalnız `--no-verify`dır.
+#
+# iOS KÖKÜ: içerik nöbetlerinin bir kısmı iOS deposunu okur. Sıra:
+# CHW_IOS_KOK → CRYPTOHIGHWAY_IOS_KOK → CHW_IOS_DIR (paralel dalda bunlar
+# verilir) → depo kökünün kardeşi `IOS` (proje düzeni). Hiçbiri yoksa VAKUM:
+# nöbetlerin kendi yedek yolu başka bir kullanıcının deposuna bakar; oradan
+# gelen yeşil bu dalın ölçümü değildir.
+NOBETLER=(
+  tests/icerik/agirlik-kapisi-nobet.test.ts
+  tests/icerik/asili-tabela-nobet.test.ts
+  tests/icerik/av-defteri-nobet.test.ts
+  tests/icerik/ciplak-zincir-nobet.test.ts
+  tests/icerik/ciplak-zincir-yuzey-nobet.test.ts
+  tests/icerik/deneme-ve-dusus-defteri-nobet.test.ts
+  tests/icerik/duzen-defteri-nobet.test.ts
+  tests/icerik/envanter-haritasi-nobet.test.ts
+  tests/icerik/gun-defteri-nobet.test.ts
+  tests/icerik/hat-derinligi-nobet.test.ts
+  tests/icerik/kavsak-esik-olcegi-nobet.test.ts
+  tests/icerik/kayit-salonu-nobet.test.ts
+  tests/icerik/koken-muhru-nobet.test.ts
+  tests/icerik/kul-rafi-nobet.test.ts
+  tests/icerik/kullanim-yaldizi-nobet.test.ts
+  tests/icerik/paralel-kulvar-nobet.test.ts
+  tests/icerik/set-merdiveni-nobet.test.ts
+  tests/icerik/tally-kasasi-nobet.test.ts
+  tests/icerik/yemin-penceresi-nobet.test.ts
+  tests/utils/kanca-tavani-nobeti.test.ts
+  tests/utils/tam-suit-bellek-nobeti.test.ts
+  tests/user/fksiz-tablo-kapsami.test.ts
+  tests/user/koken-acik-yazilir.test.ts
+  tests/schema/okunmayan-alan-guard.test.ts
+  tests/sk/schema-add-only.test.ts
+  tests/ops/kurulum-tabani.test.ts
+)
+# Asılı nöbet push'u sonsuza bekletmesin (09-29: elle kanca 26 dk takıldı).
+# Tavan bütçe değil, kopma sınırıdır; aşılırsa kırmızı.
+NOBET_TAVAN=300
+JKOD=1
+NSAYIM=""
+NOBET_IOS="${CHW_IOS_KOK:-${CRYPTOHIGHWAY_IOS_KOK:-${CHW_IOS_DIR:-}}}"
+if [ -z "$NOBET_IOS" ] && [ -d "$(dirname "$KOK")/IOS" ]; then
+  NOBET_IOS="$(cd "$(dirname "$KOK")/IOS" && pwd -P)"
+fi
+NEKSIK=0
+for f in "${NOBETLER[@]}"; do
+  if [ ! -f "$KOK/$f" ]; then
+    echo "🔴 PRE-PUSH VAKUM: nöbet dosyası YOK — $f"
+    echo "   Jest eksik yolu SESSİZCE atlar, öteki dosyaları koşup yeşil derdi."
+    NEKSIK=1
+  fi
+done
+if [ $NEKSIK -ne 0 ]; then
+  :
+elif [ -z "$NOBET_IOS" ] || [ ! -d "$NOBET_IOS" ]; then
+  echo "🔴 PRE-PUSH VAKUM: iOS kökü bulunamadı ('${NOBET_IOS}')."
+  echo "   CHW_IOS_KOK ver ya da depo kökünün yanında IOS/ olsun."
+else
+  NJSON="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-nobet-json.XXXXXX")"
+  NOUT="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-nobet-out.XXXXXX")"
+  trap 'rm -f "$PROGRAM" "$NJSON" "$NOUT"' EXIT
+  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DIR \
+    -u CHW_IOS_ATLA \
+    DATABASE_URL='postgresql://prepush@127.0.0.1:9/chw_prepush_dbsiz_test' \
+    REDIS_URL='redis://127.0.0.1:9/0' \
+    CHW_IOS_KOK="$NOBET_IOS" CRYPTOHIGHWAY_IOS_KOK="$NOBET_IOS" CHW_IOS_DIR="$NOBET_IOS" \
+    perl -e 'alarm shift; exec @ARGV' "$NOBET_TAVAN" \
+    node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js \
+      --ci --silent --reporters=default --json --outputFile="$NJSON" \
+      "${NOBETLER[@]}" > "$NOUT" 2>&1
+  JKOD=$?
+  # HÜKÜM çıkış koduyla YETİNMEZ: koşulan süit sayısı listeyle birebir olmalı
+  # ve hiçbir test atlanmamalı (atlanan iddia ölçülmemiş iddiadır).
+  NSAYIM=$(node -e '
+    const r = JSON.parse(require("fs").readFileSync(process.argv[1], "utf8"));
+    console.log([r.numTotalTestSuites, r.numPassedTestSuites, r.numTotalTests,
+      r.numPassedTests, r.numFailedTests, r.numPendingTests + r.numTodoTests].join(" "));
+  ' "$NJSON" 2>/dev/null)
+  read -r N_SUIT N_SUIT_OK N_TEST N_TEST_OK N_TEST_KIRMIZI N_ATLANAN <<< "${NSAYIM:-x x x x x x}"
+  if [ $JKOD -eq 0 ]; then
+    if [ "$N_SUIT" != "${#NOBETLER[@]}" ] || [ "$N_SUIT_OK" != "${#NOBETLER[@]}" ] \
+      || [ "${N_TEST:-0}" = "0" ] || [ "$N_TEST_OK" != "$N_TEST" ] || [ "$N_ATLANAN" != "0" ]; then
+      echo "🔴 PRE-PUSH VAKUM: jest 0 döndü ama sayım tutmuyor —"
+      echo "   süit ${N_SUIT}/${#NOBETLER[@]} (geçen ${N_SUIT_OK}) · test ${N_TEST_OK}/${N_TEST} · atlanan ${N_ATLANAN}."
+      JKOD=1
+    fi
+  fi
+  if [ $JKOD -ne 0 ]; then
+    echo
+    grep -E '^(FAIL|  ●)' "$NOUT" | grep -v '● Console' | head -40
+    echo '…'
+    tail -8 "$NOUT"
+    [ $JKOD -eq 142 ] && echo "   (${NOBET_TAVAN}s tavanı aşıldı — nöbet asılı kaldı)"
+    echo "🔴 KIRMIZI: DB'SİZ NÖBETLER (çıkış $JKOD; iOS kökü $NOBET_IOS)."
+    echo "   DB/Redis'e uzanan nöbet bu listeden dalga kapısına taşınır; atlanmaz."
+  fi
+fi
+T_NOBET=$SECONDS
+[ $KOD -eq 0 ] && KOD=$JKOD
+
 # ── SÜRE BÜTÇESİ, İDDİA DEĞİL ÖLÇÜM olarak basılır.
 # Bütçe bir sayı olarak durur; geçilirse kancanın KENDİSİ söyler. Bu kapı iki
 # tsc geçişi yapıyor (biri program listesi, biri tip denetimi), o yüzden süre
@@ -200,16 +326,21 @@ fi
 # (2026-09-08: dördüncü kapı — plan kapıları — ölçülen +0,8s ⇒ bütçe DEĞİŞMEDİ.)
 BUTCE=40
 
+SURELER="tsc src ${T_SRC}s · scripts $((T_SCR - T_SRC))s · plan $((T_PLAN - T_SCR))s · nöbet $((T_NOBET - T_PLAN))s"
+
 echo
 if [ $KOD -eq 0 ]; then
   echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ + ${SKAPSANAN} scripts/ dosyası tip-denetlendi"
-  echo "   + $(printf '%s' "$PKOUT" | grep -o '[0-9]* KAPI, KIRMIZI YOK' || echo 'plan kapıları') , ${SECONDS}s (bütçe ${BUTCE}s)."
+  echo "   + $(printf '%s' "$PKOUT" | grep -o '[0-9]* KAPI, KIRMIZI YOK' || echo 'plan kapıları')"
+  echo "   + ${N_SUIT} DB'siz nöbet, ${N_TEST_OK}/${N_TEST} test (iOS: ${NOBET_IOS}) , ${SECONDS}s (bütçe ${BUTCE}s)."
+  echo "   süre: ${SURELER}"
   if [ "$SECONDS" -gt "$BUTCE" ]; then
     echo "   ⚠ BÜTÇE AŞILDI. Düzeltilecek olan kapının KENDİSİDİR:"
     echo "     yavaş kapı, atlanan kapıya dönüşür."
   fi
 else
-  echo "🔴 PRE-PUSH REDDETTİ — tip denetimi kırmızı (çıkış $KOD, ${SECONDS}s). Push YAPILMADI."
+  echo "🔴 PRE-PUSH REDDETTİ — kapı kırmızı (çıkış $KOD, ${SECONDS}s). Push YAPILMADI."
+  echo "   süre: ${SURELER}"
   echo "   Düzelt ve tekrar dene; bilerek geçmek gerekiyorsa: git push --no-verify"
 fi
 

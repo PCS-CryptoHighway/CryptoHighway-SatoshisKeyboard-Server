@@ -58,8 +58,9 @@ describe('perps.flow + transparency ⓘ koda uyar', () => {
     expect(en).not.toMatch(/addresses are generated|positions .* are generated/i);
     expect(tr).not.toMatch(/adresleri üretilir/);
     expect(EN['perps.flow'].baslik).not.toMatch(/Jupiter/);
-    // Jupiter akışı tasarım olarak kalır (eksiltme yok), işaretli.
-    expect(EN['perps.flow'].nedir).toContain(`${TASARIM_EN} the same flow read from Jupiter Perps`);
+    // Zincir üstü akış tasarım olarak kalır (eksiltme yok), işaretli; ürün adı rol adına döndü (KARAR 22).
+    expect(EN['perps.flow'].nedir).toContain(`${TASARIM_EN} the same flow read from an on-chain perps exchange`);
+    expect(EN['perps.flow'].nedir).not.toMatch(/Jupiter/);
     expect(TR['perps.flow'].nedir).toContain(TASARIM_TR);
     expect(EN['perps.flow'].nasil).toHaveLength(TR['perps.flow'].nasil.length);
   });

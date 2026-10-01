@@ -1,0 +1,13 @@
+SK MARKA MUTASYON KARNESİ
+✓ M1 · EN nasil: çıplak cüzdan adı: KIRMIZI (beklenen KIRMIZI) · ✕ K1 SIZINTI en bar.wallet.nasil.1 → `Phantom` | Daily rewards go straight to your wallet at the cutoff and ap
+✓ M2 · TR dengeler: mobil cüzdan adı: KIRMIZI (beklenen KIRMIZI) · ✕ K1 SIZINTI tr gift.page.dengeler.0 → `Jupiter` | Tasarım, henüz oyunda değil: H2O talep etmek yalnız Jupiter
+✓ M3 · kararRef: eski başlık geri gelir: KIRMIZI (beklenen KIRMIZI) · ✕ K1 SIZINTI en landing.prototype.kararRef → `prototyp` | Design doc · Presentation prototype
+✓ M4 · urun: ücret ödeyici adı: KIRMIZI (beklenen KIRMIZI) · ✕ K1 SIZINTI en forge.nft.urun → `Kora` | Metaplex Core NFT on Solana; Kora pays the network fee.
+✓ M5 · korunan lisans ifadesi kaybolur: KIRMIZI (beklenen KIRMIZI) · ✕ K2 BAYAT İSTİSNA en arcade.page.dengeler.2: “Jupiter’s license” metinde yok
+✓ M6 · istisna çıplak ada genişler: KIRMIZI (beklenen KIRMIZI) · ✕ K3 İSTİSNA en arcade.page.dengeler.2: “Jupiter” çıplak ad — bütün cümleyi açar
+✓ M7 · motor harf duyarsız (i bayrağı): KIRMIZI (beklenen KIRMIZI) · ✕ K5 SÖZLÜKTEN GEÇMEMİŞ: 2 alan (1 dosya) → `node tools/sk-icerik/marka.mjs` (EN üretilen gruplar: `cikar.mjs`
+✓ M8 · çıkarıcı sözlüğü atlar: KIRMIZI (beklenen KIRMIZI) · ✕ İ1 TAZELİK: 18 grup prototiple aynı değil → `node tools/sk-icerik/cikar.mjs` ile yenile
+✓ K0 · KONTROL: TR küçük harfli 'kora' (kor = ateş) ad sayılmaz: YEŞİL (beklenen YEŞİL) · ✅ SK MARKA TEMİZ — ⓘ'de izinsiz ürün adı 0 · prototype 0 · istisnalar yerinde · sözlük sabit
+✓ K1 · KONTROL: motorda yalnız yorum: YEŞİL (beklenen YEŞİL) · ✅ SK MARKA TEMİZ — ⓘ'de izinsiz ürün adı 0 · prototype 0 · istisnalar yerinde · sözlük sabit
+geri koyma sonrası nöbet: YEŞİL
+10/10 beklendiği gibi

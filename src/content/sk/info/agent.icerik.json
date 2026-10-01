@@ -10,12 +10,12 @@
     "Orders: \"long sol 250\", \"short btc\", \"tp 210\", \"sl 180\", \"trail 1%\", \"close\". It fills the order form or arms CLOSE; you press the key.",
     "Game: \"gold\", \"quests\", \"my position\", \"trial\", \"craft\" or \"play\" to switch modes, \"open quantum reforge\" or any other screen.",
     "Market: \"brief sol\" reads the last hour; \"watch eth\" and \"alert sol above 100 then long\" keep an eye out for you, within your keyboard’s scope.",
-    "Real money: \"buy 10 H2O on Jupiter\" prepares an unsigned swap on a separate red screen; only your wallet can sign it.",
+    "Real money: \"buy 10 H2O on-chain\" prepares an unsigned swap on a separate red screen; only your wallet can sign it.",
     "It never opens, closes or signs anything on its own. The leaderboards stay a human race.",
     "The panel starts open in Fun and closed in Ranked; open or close it any time."
    ],
    "prototip": "A scripted command parser stands in for the model. Market readings use Binance one-minute candles. Nothing is downloaded and nothing is sent.",
-   "urun": "Off-chain, on your device: a small open model runs in your browser with WebLLM (about 0.4 to 2 GB on first open). No server and no cloud; your messages go nowhere. Real swaps are prepared with Jupiter’s hosted Trading MCP.",
+   "urun": "Off-chain, on your device: a small open model runs in your browser with WebLLM (about 0.4 to 2 GB on first open). No server and no cloud; your messages go nowhere. Real swaps are prepared with a hosted swap service.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Free version (AI agent in the browser)",
    "dengeler": [
@@ -28,7 +28,7 @@
    "zincir": "off-chain",
    "nedir": "Every keyboard’s AI has the same quality. Higher tiers open more of it at once.",
    "nasil": [
-    "Every tier: commands, answers, running the game, a brief market reading and real swaps through Jupiter.",
+    "Every tier: commands, answers, running the game, a brief market reading and real swaps on-chain.",
     "Watched markets at once: Standard 1, Paragon 2, Ancient 3, Legendary and above every market (4 in this terminal).",
     "Waiting conditions at once: Standard none, Paragon 1, Ancient 2, Legendary 3, Ancient Legendary 5, Primal 8, Primal Ancient Legendary 12.",
     "Deep readings (momentum, volatility, levels, liquidation distance) from Ancient; a comparison with BTC from Ancient Legendary.",
@@ -97,15 +97,15 @@
    "zincir": "on-chain",
    "nedir": "Design, not in the game yet: a swap with real tokens from your own wallet, prepared by the AI and signed only by you.",
    "nasil": [
-    "Say it with Jupiter in the sentence: \"buy 10 H2O on Jupiter\", \"sell 5 KEYS on Jupiter\", \"swap 0.5 SOL to KEYS on Jupiter\". Without it, the AI asks whether you mean the game.",
-    "The AI prepares the swap unsigned with Jupiter’s hosted Trading MCP (mcp.jup.ag). It holds no keys and cannot send it.",
+    "Say “on-chain” in the sentence: \"buy 10 H2O on-chain\", \"sell 5 KEYS on-chain\", \"swap 0.5 SOL to KEYS on-chain\". Without it, the AI asks whether you mean the game.",
+    "The AI prepares the swap unsigned with a hosted swap service. It holds no keys and cannot send it.",
     "Every real transaction gets its own red screen, apart from game orders: what you pay, what you get, the minimum after 0.5% slippage, the route, the price impact and the network fee.",
     "Hold the sign button for 1.2 seconds; then your wallet shows the transaction and you sign there."
    ],
    "prototip": "Real transactions aren’t in the game yet: nothing is prepared, signed or sent. This page describes the design.",
-   "urun": "On-chain: a Jupiter swap signed by your wallet and confirmed on Solana, prepared through mcp.jup.ag. No separate MCP server is run.",
+   "urun": "On-chain: a swap signed by your wallet and confirmed on Solana, prepared through a hosted swap service. No separate MCP server is run.",
    "urunKarari": true,
-   "kararRef": "Design doc · AI agent and social (real transactions with official Jupiter tools)",
+   "kararRef": "Design doc · AI agent and social (real transactions with official swap tools)",
    "dengeler": [
     "A misunderstood command could spend real money. That is why the red screen and the hold exist."
    ]

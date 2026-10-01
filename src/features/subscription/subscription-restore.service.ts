@@ -217,19 +217,8 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
         // Ensure role is assigned
         const roleToAssignId = existingSubscription.subscriptionPlan.roleToAssignId;
         if (roleToAssignId) {
-          await tx.userRole.upsert({
-            where: {
-              userId_roleId: {
-                userId: existingSubscription.userId,
-                roleId: roleToAssignId,
-              },
-            },
-            update: {},
-            create: {
-              userId: existingSubscription.userId,
-              roleId: roleToAssignId,
-            },
-          });
+          // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+          await tx.userRole.createMany({ data: { userId: existingSubscription.userId, roleId: roleToAssignId }, skipDuplicates: true });
         }
 
         // Kendini onaran çağrı: paket zaten verildiyse aynı idempotency
@@ -279,19 +268,8 @@ export const restoreSubscription = async (data: { purchaseToken: string; product
       // Assign role
       const roleToAssignId = subscriptionPlan.roleToAssignId;
       if (roleToAssignId) {
-        await tx.userRole.upsert({
-          where: {
-            userId_roleId: {
-              userId,
-              roleId: roleToAssignId,
-            },
-          },
-          update: {},
-          create: {
-            userId,
-            roleId: roleToAssignId,
-          },
-        });
+        // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+        await tx.userRole.createMany({ data: { userId, roleId: roleToAssignId }, skipDuplicates: true });
 
         logger.info('subscription.role.assigned', {
           userId,

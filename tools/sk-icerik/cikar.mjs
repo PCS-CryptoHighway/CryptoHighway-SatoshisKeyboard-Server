@@ -30,6 +30,13 @@
  * Her düzeltme beklenen prototip metnini (`once`) taşır; tutmazsa UYGULANMAZ
  * ve "bayat" sayılır — `--denetle` bunu fark olarak döner (nöbet İ1).
  *
+ * ═══ KAPSAM KARARI (2026-10-01) ══════════════════════════════════════════
+ * Feragat "BTC, ETH, SOL, JUP and PAXG appear only as live price references"
+ * der; prototipin dört `urun` satırı hisse/şirket piyasası anıyordu. Ürün
+ * feragate uyar: `kapsam.mjs` YALNIZ o satırları, aynı `once`/`sonra`
+ * kuralıyla değiştirir (MAGAZA-2.0 §14.10 R3 · DERSLER KARAR 22). Süpürme ve
+ * doğruluk düzeltmesi `urun`a hâlâ dokunmaz.
+ *
  * ⚠ TR ŞİMDİLİK YOK: `strings/tr.pending.json` boş bir iskelet olarak doğar
  *   ve ne olduğunu kendi içinde yazar. "Çeviri yok" ile "çeviri boş" aynı
  *   şekle sahip olmasın.
@@ -39,6 +46,14 @@
  * `kaynak: "el — …"` ile durur. Çıkarıcı onları üretmez ve silmez; yalnız
  * denetler (`elYazisiGruplari`) ve özete `elYazisi` olarak sayar.
  *
+ * ═══ MARKA SÖZLÜĞÜ (2026-09-30, KARAR 22 + 24) ════════════════════════════
+ * Katalog en son `marka.mjs › katalogMarkala`dan geçer: üçüncü taraf ürün adı
+ * rol adına, kararRef başlığı ürün adı ve "prototype" taşımayan başlığa döner.
+ * Sözlük tek dosyadır (`src/content/sk/marka/sozluk.json`); KARAR 22 (c)
+ * istisnaları (veri kaynağı · gerçek sayının kaynağı · lisans) orada TAM ifade
+ * olarak korunur. `urun` satırı da buradan geçer — yalnız ad değişir, karar
+ * aynı kalır; süpürme ve doğruluk düzeltmesi `urun`a hâlâ dokunmaz.
+ *
  * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
  */
 import { register } from 'node:module';
@@ -47,7 +62,9 @@ import { homedir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
+import { kapsamUygula } from './kapsam.mjs';
 import { duzeltmeleriUygula } from './dogruluk.mjs';
+import { katalogMarkala, markala } from './marka.mjs';
 
 const BURASI = dirname(fileURLToPath(import.meta.url));
 register('./ts-cozucu.mjs', import.meta.url);
@@ -209,6 +226,7 @@ function elYazisiGruplari(INFO, uretilenGruplar) {
         for (const x of Array.isArray(v) ? v : [v]) {
           if (typeof x !== 'string' || !x.trim()) hatalar.push(`${k}.${a}: boş dize`);
           else if (supur(x) !== x) hatalar.push(`${k}.${a}: canlı dil süpürmesinden geçmemiş`);
+          else if (markala(x, 'en', `${k}.${a}`) !== x) hatalar.push(`${k}.${a}: marka sözlüğünden geçmemiş`);
         }
       }
     }
@@ -284,6 +302,9 @@ async function main() {
   // Doğruluk düzeltmeleri süpürmeden SONRA: `once` süpürülmüş metne bakar.
   const { uygulanan, bayat } = duzeltmeleriUygula(katalog);
   for (const b of bayat) console.error(`  ✕ bayat düzeltme: ${b} (dogruluk.mjs \`once\` prototiple tutmuyor)`);
+  // Kapsam kararı (2026-10-01): yalnız `urun` satırları, yalnız `once` tutarsa.
+  const kapsam = kapsamUygula(katalog);
+  for (const b of kapsam.bayat) console.error(`  ✕ bayat kapsam satırı: ${b} (kapsam.mjs \`once\` prototiple tutmuyor)`);
 
   // 2.0 EK SAYFALARI (M2 · S2-b, 2026-09-28): prototipte OLMAYAN, 2.0'ın kendi
   // kodu doğunca yazılan sayfalar. Her sayfa `tools/sk-icerik/ek/<id>.json`
@@ -307,6 +328,9 @@ async function main() {
     urunSatiri++;
   }
 
+  // Marka sözlüğü EN SON: süpürme, doğruluk düzeltmesi ve ek sayfalar bitmiş metne bakar.
+  const markalanan = katalogMarkala(katalog, 'en');
+
   const el = elYazisiGruplari(INFO, Object.keys(katalog));
   for (const h of el.hatalar) console.error(`  ✕ el yazısı: ${h}`);
 
@@ -319,7 +343,11 @@ async function main() {
     supurulenSayfa: supurulen,
     gruplanmamis: Object.keys(katalog.genel ?? {}).length,
     urunSatiri,
+    // Kapsam kararının değiştirdiği ürün satırı (2026-10-01; `kapsam.mjs`).
+    kapsamAlan: kapsam.uygulanan,
     duzeltilenAlan: uygulanan,
+    // Marka sözlüğünün değiştirdiği alan (KARAR 22 + 24; `marka/sozluk.json`).
+    markaAlan: markalanan,
     // Prototipte karşılığı olmayan, elle yazılmış gruplar (çıkarıcı üretmez, denetler).
     elYazisi: { grup: el.gruplar, sayfa: el.sayfa },
     dil: 'en',
@@ -328,7 +356,7 @@ async function main() {
 
   if (denetle) {
     // Nöbet kipi: diskteki katalog bugünkü çıkarımla aynı mı?
-    let fark = bayat.length + el.hatalar.length;
+    let fark = bayat.length + el.hatalar.length + kapsam.bayat.length;
     for (const [grup, kayitlar] of Object.entries(katalog)) {
       const yol = join(CIKTI, 'info', `${grup}.icerik.json`);
       if (!existsSync(yol)) { console.error(`  ✕ eksik: info/${grup}.icerik.json`); fark++; continue; }
@@ -345,12 +373,16 @@ async function main() {
       console.error('  ✕ bayat: info/index.json');
       fark++;
     }
-    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, elYazisiHata: el.hatalar.length, fark }));
+    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, bayatKapsam: kapsam.bayat.length, elYazisiHata: el.hatalar.length, fark }));
     process.exit(fark === 0 ? 0 : 1);
   }
 
   if (bayat.length) {
     console.error(`🔴 ${bayat.length} bayat düzeltme — katalog YAZILMADI (dogruluk.mjs'i prototiple yeniden karşılaştır)`);
+    process.exit(1);
+  }
+  if (kapsam.bayat.length) {
+    console.error(`🔴 ${kapsam.bayat.length} bayat kapsam satırı — katalog YAZILMADI (kapsam.mjs'i prototiple yeniden karşılaştır)`);
     process.exit(1);
   }
   if (el.hatalar.length) {

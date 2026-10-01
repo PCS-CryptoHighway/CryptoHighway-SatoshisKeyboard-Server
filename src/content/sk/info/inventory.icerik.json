@@ -52,7 +52,7 @@
     "A shelf is drawn only for a tier you actually own."
    ],
    "prototip": "Read from your account on the game server: the same list in every mode and on every device.",
-   "urun": "Mint and rent (~0.003 SOL) paid through Kora; the H2O equivalent goes to the company.",
+   "urun": "Mint and rent (~0.003 SOL) paid through the network-fee payer; the H2O equivalent goes to the company.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (items start in-game)",
    "dengeler": [

@@ -13,7 +13,7 @@
     "Design, not in the game yet: Ranked’s weekly market set: every market that passes the bar is a candidate, and code applies the result automatically."
    ],
    "prototip": "Proposals come only from a list written by the owner’s decision, each naming its source; a week without one says so. Votes run Monday to Monday, 00:00 UTC, and results are real counts. Every result is advice for now: the company decides and says so publicly.",
-   "urun": "Vote count on chain; locks in Jupiter Lock.",
+   "urun": "Vote count on chain; locks in the token lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
    "dengeler": [
@@ -30,7 +30,7 @@
     "One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing."
    ],
    "prototip": "Your keyboards’ reforge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and reforged keyboards, so no one has weight today.",
-   "urun": "Forge records and Jupiter Lock.",
+   "urun": "Forge records and the token lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
    "dengeler": [
@@ -42,12 +42,12 @@
    "zincir": "on-chain",
    "nedir": "Where locked KEYS wait during a vote.",
    "nasil": [
-    "The lock is in Jupiter Lock: open source, audited twice by OtterSec and Sec3; you see your lock there.",
+    "The lock is an on-chain token lock: open source, audited twice by OtterSec and Sec3; you see your lock there.",
     "No early exit.",
     "The network fee for the lock comes out of key."
    ],
    "prototip": "The lock is on the game server: KEYS leave your balance, come back once when the vote ends on Monday 00:00 UTC, and no network fee is charged. Design, not in the game yet: KEYS, so nothing can be locked today.",
-   "urun": "Jupiter Lock.",
+   "urun": "The token lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
    "dengeler": [
