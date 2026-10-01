@@ -1,0 +1,9 @@
+{
+ "surum": 1,
+ "satirlar": [
+  { "olay": "train.tur.kapandi", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.sefer.bitti", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.sefer.iflas", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.ustalik.bitti", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" }
+ ]
+}

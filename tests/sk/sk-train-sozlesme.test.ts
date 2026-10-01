@@ -19,6 +19,9 @@
  *      kusur kendi yasasıyla KIRMIZI.
  *  D — DB tur-dönüşü (R içinde): beş tablo yazılır/okunur, varsayılanlar, kısmi
  *      tekil (tek açık sefer), idemKey + sinyal tekilliği, satır → DTO eşleyicileri.
+ *  Ö — KARAR 4/35 ödül tablosu: depodaki dört Train satırı null → okuyucu hiçbir
+ *      şey vermez, DTO'da `odul` yok; okuyucu + `sk_odul_tablosu_guard` aynı
+ *      kusurlarda KIRMIZI (null→sayı, kaynak izi silindi, olay tekrarı …).
  *  R — rota (DB): kapalıyken 404; kapı bayrağa bağlı (sonda ucu yalnız bayrak
  *      açıkken 200); bugün yazılmış uç yok → bayrak açıkken de 404.
  */
@@ -55,6 +58,14 @@ import {
   type DersSabitleri,
   type TrainKalibi,
 } from '../../src/features/sk-train/kalip.arayuz';
+import {
+  OdulTablosuHatasi,
+  TRAIN_ODUL_OLAYLARI,
+  TRAIN_SABIT_OLAYLARI,
+  odulSatiri,
+  odulTablosu,
+  odulTablosuOku,
+} from '../../src/features/sk-train/odul.okuyucu';
 import trainRouter, { SK_TRAIN_BAYRAGI } from '../../src/features/sk-train/train.route';
 import {
   SeferDtoSemasi,
@@ -570,6 +581,94 @@ describe('N · nöbet + yükleyici mutasyonu', () => {
   });
 });
 
+// ─── Ö · KARAR 4/35 ödül tablosu ────────────────────────────────────────────
+
+const ODUL_NOBETI = path.join(KOK, 'tools/nobet/sk_odul_tablosu_guard.py');
+const odulTablosuDosyasi = () => JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/odul/tablo.json'), 'utf-8')) as Ders;
+
+describe('Ö · ödül tablosu (KARAR 35)', () => {
+  const kokler: string[] = [];
+  afterAll(() => {
+    for (const k of kokler) fs.rmSync(k, { recursive: true, force: true });
+  });
+  /** Fikstür kökü: tablo + kayıt + train/sema.json + gerçek `sk-train/` kodu (O5 taraması için). */
+  const kur = (tablo: Ders, ekKod?: string) => {
+    const k = fs.mkdtempSync(path.join(os.tmpdir(), 'sk-odul-nobet-'));
+    kokler.push(k);
+    for (const d of ['src/content/sk/odul', 'src/content/sk/kaynak-izi', 'src/content/sk/train']) fs.mkdirSync(path.join(k, d), { recursive: true });
+    fs.writeFileSync(path.join(k, 'src/content/sk/odul/tablo.json'), JSON.stringify(tablo));
+    fs.copyFileSync(path.join(KOK, 'src/content/sk/kaynak-izi/kayit.json'), path.join(k, 'src/content/sk/kaynak-izi/kayit.json'));
+    fs.copyFileSync(path.join(KOK, 'src/content/sk/train/sema.json'), path.join(k, 'src/content/sk/train/sema.json'));
+    fs.cpSync(path.join(KOK, 'src/features/sk-train'), path.join(k, 'src/features/sk-train'), { recursive: true });
+    if (ekKod) fs.writeFileSync(path.join(k, 'src/features/sk-train/deneme.ts'), ekKod);
+    return k;
+  };
+  const odulNobeti = (k: string) => spawnSync('python3', [ODUL_NOBETI, '--kok', k], { encoding: 'utf8' });
+
+  it('depodaki tablo: dört Train satırı, hepsi null + EOH8K4VS → okuyucu hiçbir şey vermez', () => {
+    const t = odulTablosu();
+    expect([...t.satirlar.keys()].sort()).toEqual([...TRAIN_SABIT_OLAYLARI].sort());
+    for (const s of t.satirlar.values()) expect(s).toMatchObject({ gold: null, rozetId: null, sezon: null, kaynakIzi: 'EOH8K4VS' });
+    for (const o of [...TRAIN_SABIT_OLAYLARI, TRAIN_ODUL_OLAYLARI.yolKapandi('deneme-yolu'), TRAIN_ODUL_OLAYLARI.dersKosulu('P02')]) {
+      expect(odulSatiri(t, o)).toBeUndefined();
+    }
+    expect(odulTablosuOku(odulTablosuDosyasi()).satirlar.size).toBe(4);
+    const r = odulNobeti(KOK);
+    expect(r.stderr).toBe('');
+    expect(r.status).toBe(0);
+  });
+
+  it('ödül yoksa DTO\'da `odul` alanı YOK; değer gelirse yalnız o değerler', () => {
+    const tur = {
+      id: 't', seferId: 's', userId: 'u', sira: 1, kalip: 'tp-sl-tur', durum: 'KAPANDI', sembol: 'BTCUSDT', aralik: '15m',
+      acilisMumMs: 1n, kapanisMumMs: 2n, kararJson: {}, sonucJson: {}, netP1x: 0n, ucretP1x: 0n, oyuncuKarari: true,
+      kararAni: new Date(0), kapatan: 'SUNUCU', sinyalId: null, idemKey: 'k', olusturuldu: new Date(0), kapandi: new Date(1), dolumlar: [],
+    } as unknown as Parameters<typeof turDto>[0];
+    expect(turDto(tur, odulSatiri(odulTablosu(), TRAIN_ODUL_OLAYLARI.turKapandi))).not.toHaveProperty('odul');
+    const tablo = odulTablosuDosyasi();
+    tablo.satirlar[1].rozetId = 'rozet-deneme'; // yapı sınaması: rozet var, sayı yok
+    expect(odulSatiri(odulTablosuOku(tablo), TRAIN_ODUL_OLAYLARI.seferBitti)).toEqual({ gold: null, rozetId: 'rozet-deneme', sezon: null });
+  });
+
+  it('kontrol: kararlaşmış sayı KENDİ kaydıyla iki kapıdan da geçer (yapı sınaması)', () => {
+    const tablo = odulTablosuDosyasi();
+    tablo.satirlar[0] = { ...tablo.satirlar[0], gold: 0, kaynakIzi: 'UCT88WB1' }; // 0 = kararlaşmış sıfır ≠ null
+    expect(odulSatiri(odulTablosuOku(tablo), TRAIN_ODUL_OLAYLARI.turKapandi)).toEqual({ gold: 0, rozetId: null, sezon: null });
+    expect(odulNobeti(kur(tablo)).status).toBe(0);
+  });
+
+  // [ad, tablo değişikliği, ek kod, nöbet yasası, okuyucu da reddeder mi]
+  const MUTASYONLAR: Array<[string, (t: Ders) => void, string | undefined, string, boolean]> = [
+    ['null → sayı literali ("sayı yok" koduyla)', (t) => { t.satirlar[0].gold = 25; }, undefined, 'O4 SAYI ↔ KAYNAK', true],
+    ['sezon null → sayı ("sayı yok" koduyla)', (t) => { t.satirlar[2].sezon = 3; }, undefined, 'O4 SAYI ↔ KAYNAK', true],
+    ['kaynakIzi silindi', (t) => { delete t.satirlar[1].kaynakIzi; }, undefined, 'O2 KAYNAK İZİ', true],
+    ['kaynakIzi 7 karakter', (t) => { t.satirlar[1].kaynakIzi = 'EOH8K4V'; }, undefined, 'O2 KAYNAK İZİ', true],
+    ['kaynakIzi kayıtta yok', (t) => { t.satirlar[1].kaynakIzi = 'ZZ000000'; }, undefined, 'kayıtta yok', true],
+    ['olay tekrarı', (t) => { t.satirlar.push({ ...t.satirlar[0] }); }, undefined, 'O3 OLAY: train.tur.kapandi tekrar', true],
+    ['Train sözlüğü dışı olay', (t) => { t.satirlar.push({ ...t.satirlar[0], olay: 'train.tur.bitti' }); }, undefined, 'Train sözlüğünde yok', true],
+    ['zorunlu satır eksik', (t) => { t.satirlar.splice(2, 1); }, undefined, 'O6 DOĞUM: train.sefer.iflas', true],
+    ['gold negatif', (t) => { t.satirlar[0].gold = -1; }, undefined, 'O1 ŞEMA', true],
+    ['fazla alan', (t) => { t.satirlar[0].miktar = null; }, undefined, 'O1 ŞEMA', true],
+    ['sk-train kodunda gold literali', () => {}, 'export const odulMiktari = { gold: 25 }\n', 'O5 KODDA GOLD', false],
+    ['sk-train kodunda "25 gold"', () => {}, 'export const metin = `+25 gold`\n', 'O5 KODDA GOLD', false],
+  ];
+
+  it.each(MUTASYONLAR)('mutasyon · %s → kırmızı', (_ad, degis, ekKod, yasa, okuyucuReddeder) => {
+    const tablo = odulTablosuDosyasi();
+    degis(tablo);
+    const r = odulNobeti(kur(tablo, ekKod));
+    expect(r.status).toBe(1);
+    expect(r.stdout).toContain(yasa);
+    if (okuyucuReddeder) expect(() => odulTablosuOku(tablo)).toThrow(OdulTablosuHatasi);
+  });
+
+  it('ölçülemedi: tablo yoksa 2 (temiz değil)', () => {
+    const k = kur(odulTablosuDosyasi());
+    fs.rmSync(path.join(k, 'src/content/sk/odul/tablo.json'));
+    expect(odulNobeti(k).status).toBe(2);
+  });
+});
+
 // ─── R · rota (DB) ──────────────────────────────────────────────────────────
 
 describe('R · /sk/train kapısı', () => {
@@ -640,7 +739,7 @@ describe('R · /sk/train kapısı', () => {
     expect(dto.turlar[0]).toMatchObject({ sira: 1, durum: 'BEKLIYOR', karar: { esik: 0.002 }, kararAni: new Date(MUMLAR[20]!.openTime).toISOString(), sinyalId: sinyal.id });
     expect(dto.turlar[0]!.dolumlar[0]).toEqual({ zaman: new Date(MUMLAR[20]!.openTime).toISOString(), fiyat: String(MUMLAR[20]!.open), adet: '0.01', yon: 'BUY', ucretP1x: 84, kaynak: 'canli-1s' });
     // Ödül alanı yalnız KARAR 4 tablosu satır verince (test değeri; ürün sayısı tablodan gelir).
-    expect(turDto(dolu.turlar[0]!, { gold: 1, rozetId: null }).odul).toEqual({ gold: 1, rozetId: null });
+    expect(turDto(dolu.turlar[0]!, { gold: 1, rozetId: null, sezon: null }).odul).toEqual({ gold: 1, rozetId: null, sezon: null });
     expect(sinyalDto(sinyal)).toMatchObject({ yon: 'LONG', mumMs: MUMLAR[40]!.openTime, kural: { kural: 'deneme' } });
     expect(ilerlemeDersDto(il)).toEqual({ dersId: 'P01', bitenSefer: 0, enIyiKarne: null, sonOynama: null });
 

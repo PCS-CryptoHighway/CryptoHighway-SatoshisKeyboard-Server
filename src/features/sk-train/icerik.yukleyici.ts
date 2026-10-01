@@ -52,6 +52,9 @@ const KAYNAK_IZI_KODLARI: ReadonlySet<string> = new Set(
   (kayitDosyasi as { kayitlar: Array<{ kod: string }> }).kayitlar.map((k) => k.kod),
 );
 
+/** Kod `kaynak-izi/kayit.json`da var mı (içerik + ödül tablosu aynı kayda bakar). */
+export const kaynakIziVarMi = (kod: string): boolean => KAYNAK_IZI_KODLARI.has(kod);
+
 /** İçerik kökü (yukarıdaki sıra). */
 export function trainIcerikKoku(): string {
   const adaylar = [resolve(__dirname, '../../content/sk/train'), resolve(process.cwd(), 'src/content/sk/train')];

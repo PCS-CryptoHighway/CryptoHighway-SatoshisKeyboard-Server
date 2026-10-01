@@ -17,6 +17,12 @@ Kaynak: `TRAIN-MIMARI-NOTU.md` §3 · §7 · §8.1 TS-0 · §9 D1 + DERSLER KARA
 - **Mutasyon 8/8 öldü** (her mutant önce tsc'den geçti; ilk turda derlenmeyen 2 mutant sayılmadı, derlenen biçimleriyle yeniden): Wilder→SMA · kapanmamış mum süzgeci · `oyuncuKarari` süzgeci · idemKey kaydı · tazelik sınırı · terminal no-op · yükleyici yayın kapısı · ücret oranı.
 - `sk_train_icerik_guard` ✅ (ders 0). `pre-push` (push yok, `< /dev/null`): **24/25 kapı yeşil**, `sk_train_icerik_guard` ✅; 🔴 `kaynak_haritasi_kapisi` — **ORTAM, dal değil:** `~/.claude/plans/fazlar/00-INDEKS-2.0.md` 2026-10-02 00:57'de başka bir oturumca yazıldı → 1.3 arşivi muafiyeti düştü, `fazlar/00-INDEKS.md:189` `YERLESIM-TABLOSU.md` + `anatomi-tuvali/SPEC.md`yi gösteriyor (iki dosya hiçbir yerde yok). Her dalda kırmızı yanar; orkestraya bildirildi.
 
+**EK · KARAR 4/35 ödül tablosu (orkestra kapsam eki, 10-02; `ODUL-TABLOSU-NOTU.md` §4)** — ikinci commit
+- `src/content/sk/odul/tablo.json` §4.2 birebir: yalnız dört Train satırı (`train.tur.kapandi` · `train.sefer.bitti` · `train.sefer.iflas` · `train.ustalik.bitti`), hepsi `gold:null · rozetId:null · sezon:null · kaynakIzi:"EOH8K4VS"` (READER_KARARI "pilot ödülü sayısız"). Yol/ders satırları sonra. Bugünkü 14 DEMO gold kaynağına DOKUNULMADI.
+- Okuyucu `sk-train/odul.okuyucu.ts` (saf, tablo statik içe aktarılır): şema · tekil olay · Train sözlüğü (T1–T6) · kaynak izi kayıtta · sayı "sayı yok" koduyla yazılamaz · dört satır zorunlu. `odulSatiri()` satır yoksa ya da üç değer null ise `undefined` → DTO'da `odul` alanı YOK. `OdulDto` = `{gold, rozetId, sezon}` (null = sayı yok, 0 = kararlaşmış sıfır). Yazım TS-5 `odul.ts`te.
+- Nöbet `tools/nobet/sk_odul_tablosu_guard.py` → `kapilar.sh` (+1): O1 şema · O2 kaynak izi (8 karakter + kayıtta) · O3 olay (biçim, tekil, Train sözlüğü; yol/ders desenleri `train/sema.json`dan) · O4 sayı ↔ kaynak · O5 `src/features/sk-train/**` içinde gold literali yok · O6 dört Train satırı. Tablo/kayıt/şema/kod yoksa 2.
+- Kanıt: `sk-train-sozlesme` **67/67** (Ö: 16 test — 12 kusur nöbette kırmızı, 10'u okuyucuda da; kontroller yeşil; DTO'da `odul` yok) · okuyucu kod mutantı **2/2 öldü** (null satır ödül verir · sayı↔kaynak denetimi yok) · nöbet ✅ (satır 4, sayı yok 4, 6 dosya tarandı) · tsc 0/0. Redis 6421 yeniden PID 22539 (komut 69 ölçüldü), iş bitince `kill`.
+
 **İstisna (dar, gerekçeli):** `prisma/migrations/0_baseline/migration.sql` §8.1 TS-0 listesinde yok ama `kurulum-tabani` sözleşmesi yeni tabloyu ve kısmi tekili tabanda ister (M5 emsali) → yalnız sona ekleme. Birleşmeyle kapanır.
 
 **Açık / devir**
@@ -24,7 +30,7 @@ Kaynak: `TRAIN-MIMARI-NOTU.md` §3 · §7 · §8.1 TS-0 · §9 D1 + DERSLER KARA
 - TS-1: DB'li tur servisi `BellekTurMotoru` anlamını birebir taşır (izinli geçiş `TUR_GECISLERI`, terminal no-op, `closeTime < şimdi`, idemKey, `TAZE_MS`); kısmi tekil P2002'si "açık sefer var → onu döndür" yoluna çevrilir.
 - TS-2x: kalıp `TrainKalibi`yi uygular, karar gövdesini kendi Zod'uyla `dogrula`da doğrular (`TurAcGovdesiSemasi.karar` zarfı), ATR yalnız `atr.ts`.
 - TS-3: ders JSON'u `train.schema.ts` › `DersSemasi`ya (metin rolleri `x-rol`) ve bütçelere uyar; `enKalir` yolları `metin.*.<alan>` biçiminde; `sema.json` Zod değişirse yeniden üretilir (`trainSemaJson()`).
-- TS-5: `bitenDeneyimMi` · `turDto(…, odul?)` / `seferDto(…, odul?)` (tablo yoksa ikinci argüman verilmez) · `ilerlemeDersDto`.
+- TS-5: `bitenDeneyimMi` · `turDto(…, odulSatiri(odulTablosu(), olay))` / `seferDto(…, odul?)` (ödül yoksa `undefined` → alan yok) · `ilerlemeDersDto` · `TRAIN_ODUL_OLAYLARI`; yazım `applyMutationTx` yalnız `odulSatiri` değer verirse.
 - Test DB `cryptohighway_sk_train0_test` yerinde bırakıldı (silme yapılmadı).
 
 ## 2026-10-01 · AJAN arayüz metninde marka sızıntısı (dal `sk-birlesim2`, worktree `../Server-birlesim2`, taban `0ac07240` = origin/sk 07838f36 + `sk-marka` + `sk-i18n-2`; Opus 5.5 · High) · **push YOK — orkestra iter** · iOS eşi `sk-i18n-ayna` (`../IOS-i18n`)

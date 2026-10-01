@@ -173,8 +173,14 @@ export const TrainHataKoduSemasi = z.enum(Object.keys(TRAIN_HATA_HTTP) as [keyof
 const p1x = z.number().int(); // P1X tamsayı (1 P1X = 1 cent; ekranda VIRTUAL $)
 const zaman = z.string().datetime();
 
-/** Ödül satırı — YALNIZ KARAR 4 tablosu satır verirse; yoksa alan HİÇ yok (§3.9). */
-export const OdulDtoSemasi = z.object({ gold: z.number().int().min(0), rozetId: z.string().nullable() }).strict();
+/**
+ * Ödül — YALNIZ KARAR 4 tablosu (`src/content/sk/odul/tablo.json`) o olay için
+ * en az bir değer verirse; satır yoksa ya da üç değer de null ise alan HİÇ
+ * yok (§3.9 · KARAR 35 b). `null` = sayı yok, `0` = kararlaşmış sıfır.
+ */
+export const OdulDtoSemasi = z
+  .object({ gold: z.number().int().min(0).nullable(), rozetId: z.string().min(1).nullable(), sezon: z.number().int().min(0).nullable() })
+  .strict();
 
 export const OYUNCU_DERS_DURUMLARI = ['bitti', 'devam', 'acik', 'kilitli'] as const;
 
