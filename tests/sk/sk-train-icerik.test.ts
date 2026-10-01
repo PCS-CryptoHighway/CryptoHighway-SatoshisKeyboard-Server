@@ -136,9 +136,10 @@ describe('İ3 · sabitler (pilottan aynen, kaynak izli)', () => {
   });
 
   it('ATR periyodu varsa 14 ve AT5HM347 (KARAR 34: tanım Wilder, sabit değişmez)', () => {
-    const atrli = DERSLER.filter((d) => d.sabitler.ATRN);
-    expect(atrli.length).toBeGreaterThan(0);
-    for (const d of atrli) expect([d.id, d.sabitler.ATRN]).toEqual([d.id, { deger: 14, kaynakIzi: 'AT5HM347' }]);
+    // Ad, dersi okuyan kalıbınkidir (`ATRN`; tasfiye kalıbı `ATR_N` — orkestra 10-02: içerik kalıp adına hizalanır).
+    const atrli = DERSLER.filter((d) => d.sabitler.ATRN ?? d.sabitler.ATR_N);
+    expect(atrli.map((d) => d.id)).toEqual(expect.arrayContaining(['P01', 'P02', 'P04', 'P05', 'P08']));
+    for (const d of atrli) expect([d.id, d.sabitler.ATRN ?? d.sabitler.ATR_N]).toEqual([d.id, { deger: 14, kaynakIzi: 'AT5HM347' }]);
   });
 
   it('KARAR 6–7: P01 · P02 · P03 · P05 15 dakikalık mum', () => {
