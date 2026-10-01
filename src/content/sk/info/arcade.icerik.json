@@ -7,12 +7,12 @@
    "zincir": "both",
    "nedir": "Up or down rounds on live prices, a Fun module in prediction arcade format.",
    "nasil": [
-    "22 pools in the design: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on all ten markets. Today 16 are listed: the SpaceX, KEYS and H2O pools wait for a real price feed, and the four stock pools take entries only while the US exchange is open.",
+    "Today 12 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on BTC, ETH, SOL, JUP and PAXG, which appear only as live price references. KEYS and H2O pools aren’t in the game yet, and there are no stock pools.",
     "The same virtual dollar balance as Fun, Ranked and manipulation mode.",
     "Design, not in the game yet: its own leaderboard paying H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS. Today the board ranks the day’s profit and pays nothing.",
     "Chance is part of the fun."
    ],
-   "prototip": "On the game server: 16 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.",
+   "prototip": "On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.",
    "urun": "Game server; the reward rule is written into the H2O program before it is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -34,7 +34,7 @@
     "The countdown and the odds moving as real players enter are the thrill."
    ],
    "prototip": "Rounds run on the game server with the market’s live price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.",
-   "urun": "Settled with the live price: Binance for BTC, ETH, SOL, JUP, gold (PAXG), Apple and NVIDIA (bStocks); Jupiter for SpaceX (SPCX) until Binance lists it, and for KEYS and H2O.",
+   "urun": "Settled with the live price: Binance for BTC, ETH, SOL, JUP and gold (PAXG); on-chain prices for KEYS and H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
    "dengeler": [
@@ -104,29 +104,29 @@
   "arcade.stocks": {
    "baslik": "Stock rounds",
    "zincir": "off-chain",
-   "nedir": "Apple and NVIDIA pools take entries only while the US exchange is open; SpaceX waits for a real price feed.",
+   "nedir": "Not in the game: the Arcade has no stock pools; it lists only coins the game shows as live price references.",
    "nasil": [
-    "Weekdays 9:30 to 16:00 New York time: 13:30 to 20:00 UTC in US summer time, 14:30 to 21:00 UTC in winter.",
-    "A round opens only if the exchange is open from its lock to its close.",
-    "No stock rounds outside those hours or on weekends."
+    "The listed coins are BTC, ETH, SOL, JUP and PAXG.",
+    "They trade around the clock, so no round waits for an exchange to open.",
+    "Design, not in the game: stock rounds that would open only in US exchange hours."
    ],
-   "prototip": "The Apple and NVIDIA pools are listed on the game server and take entries only in session hours, and only while a live bStocks price is flowing. Today no such feed reaches the server, so they show OFFLINE. Exchange holidays aren’t modeled.",
-   "urun": "Binance bStocks for Apple and NVIDIA, Jupiter’s SPCX for SpaceX; the game server schedules the rounds.",
+   "prototip": "The game server lists no stock pool, whatever price feed exists; the list grows only when the game declares a new coin.",
+   "urun": "No stock pools: the Arcade stays on the coins the game declares as live price references (BTC, ETH, SOL, JUP, PAXG).",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
    "dengeler": [
-    "Token prices of gold and stocks can drift from the real asset."
+    "PAXG’s price can drift from the metal it stands for."
    ]
   },
   "arcade.thin": {
    "baslik": "Thin markets",
    "zincir": "both",
-   "nedir": "Design, not in the game yet: KEYS, H2O and SpaceX trade in thin pools.",
+   "nedir": "Design, not in the game yet: KEYS and H2O trade in thin pools.",
    "nasil": [
     "One big buy can move the price enough to decide a round.",
     "The company’s for-sale KEYS stock also moves the KEYS price."
    ],
-   "prototip": "These pools aren’t in the game yet: the markets have no real price feed, so they aren’t listed. They appear the day a real feed exists.",
+   "prototip": "These pools aren’t in the game yet: KEYS and H2O have no live price, and the Arcade lists only coins the game declares as live price references.",
    "urun": "Jupiter prices from thin on-chain pools.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",

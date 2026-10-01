@@ -11,9 +11,11 @@
  * okuyucu, piyasa başına `market:ticks:<MARKET>:1s`, ≤ 5 sn taze), para
  * `sk-cekirdek/para.rules.ts`, yayın `sk/sk.yayin.ts`.
  *
- *  · 22 HAVUZ tek servisten, config'ten; `SIM:` piyasalar listelenmez
- *    (§9 D2). Canlı tiki olmayan havuz `live:false`: tur görünür, giriş
- *    `PRICE_OFFLINE` — bağlantı yoksa OFFLINE dürüstçe (plan §0.3).
+ *  · 22 HAVUZ config'te; yayına YALNIZ ilan edilen coinlerinkiler çıkar
+ *    (bugün 12 — KAPSAM 2026-10-01, `arcade-tur.rules.ts` başlığı): `SIM:`,
+ *    hisse/şirket piyasaları ve KEYS · H2O listelenmez. Yayındaki havuzun
+ *    canlı tiki yoksa `live:false`: tur görünür, giriş `PRICE_OFFLINE` —
+ *    bağlantı yoksa OFFLINE dürüstçe (plan §0.3).
  *  · Tur SAAT HİZALI ve PAYLAŞILIR; havuz YALNIZ gerçek girişlerin toplamı.
  *    Prototipin tohumdan ürettiği kalabalık (`crowdPools`, `poolScale`)
  *    BURAYA GİRMEZ — plan §0.3 "kurgusal piyasa yapıcı YOK".
@@ -129,7 +131,7 @@ export interface ArcadeHavuzKarti {
   symbol: string;
   source: string;
   roundMs: number;
-  /** Hisse havuzu: yalnız ABD borsası açıkken tur açar. */
+  /** Hisse havuzu: yalnız ABD borsası açıkken tur açar. Sözleşme alanı (I4-A); KAPSAM'dan beri hep false. */
   stock: boolean;
   live: boolean;
   round: { id: string; openAt: string; lockAt: string; closeAt: string };
@@ -423,7 +425,7 @@ async function turuUzlastir(id: string, kaynak: ArcadeFiyatKaynagi, now: Date): 
 
 // ── UÇLAR ────────────────────────────────────────────────────────────────────
 
-/** Havuz kartları: 22 − SIM = yayındaki havuzlar, her biri çağrılan turuyla. */
+/** Havuz kartları: yayındaki havuzlar (ilan edilen coinler), her biri çağrılan turuyla. */
 export async function havuzlariOku(uid: string, kaynak: ArcadeFiyatKaynagi, now: Date = new Date()): Promise<ArcadeHavuzlari> {
   await hesapVarMi(uid);
   await turleriIsle(kaynak, now);

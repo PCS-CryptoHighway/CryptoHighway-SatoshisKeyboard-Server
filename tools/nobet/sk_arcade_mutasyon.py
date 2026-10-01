@@ -21,8 +21,8 @@ adı denetlenir; "bir şey kırıldı" yetmez).
   M14 seri uydurulur (sabit 7)                  → CH kapısından             → A7
   M15 D1 sökülür: tek taraflı turda iade yok    → refund + winningSide      → A11
   M16 beraberlik/D1'de gold da iade edilir      → gold KALIR (VOID değil)   → A12
-  M17 SIM: sembolleri listelenir                → 16 havuz, SIM yok         → A13a
-  M18 hisse havuzu borsa kapalıyken açılır      → seans dışı live:false     → A14
+  M17 kapsam dışı havuz çözülür (yalnız SIM'e bakar) → 12 havuz, kapsam   → A13a
+  M18 hisse seans kuralı sökülür                → seans dışı kapalı (kural) → A14
   M19 süreç içi setTimeout geri gelir           → tek yol worker            → A10
   W1  "Not now" paket verir                     → bağlama şartı durur       → C3
   W2  paket her bağlamada (anahtar değişir)     → ömür boyu bir kez         → C7
@@ -129,10 +129,12 @@ MUTASYONLAR = [
     ("M16 · beraberlik/D1'de gold da iade", SERVIS,
      "        data: { outcome: s.outcome, winningSide: s.winningSide, payout: s.payout, profit: s.profit, jackpot: s.jackpot, refundedGold: false, settledAt: now },\n      });\n      if (s.payout > 0) {",
      "        data: { outcome: s.outcome, winningSide: s.winningSide, payout: s.payout, profit: s.profit, jackpot: s.jackpot, refundedGold: s.outcome === 'refund', settledAt: now },\n      });\n      if (s.outcome === 'refund') await applyMutationTx(tx, { userId: g.userId, kind: 'SK_ARCADE_REFUND', source: 'GAMEPLAY', deltaGold: g.entryGold, idempotencyKey: IADE_ANAHTARI(g.id), refId: g.id, pool: 'MAIN', description: 'mutasyon' });\n      if (s.payout > 0) {", "A12", SUIT_ARCADE),
-    ("M17 · SIM: sembolleri listelenir", KURAL,
-     "  .filter((p) => !pazarSimMi(p.market))\n", "", "A13a", SUIT_ARCADE),
-    ("M18 · hisse havuzu borsa kapalıyken açılır", KURAL,
-     "  if (!ARCADE_MARKET_BY_ID[pool.market].stock) return true\n", "  return true\n", "A14", SUIT_ARCADE),
+    # KAPSAM 2026-10-01: çapalar güncel koda taşındı (eskileri 09-28'den beri tutmuyordu);
+    # ikisi de `tools/nobet/arcade_kapsam_mutasyon.py`de (M3 · M14) bu dalda koşuldu.
+    ("M17 · kapsam dışı havuz çözülür (yalnız SIM'e bakar)", KURAL,
+     "  return p && pazarKapsamdaMi(p.market) ? p : null", "  return p && !pazarSimMi(p.market) ? p : null", "A13a", SUIT_ARCADE),
+    ("M18 · hisse seans kuralı sökülür", KURAL,
+     "  if (!arcadeDesignMarket(pool.market).stock) return true\n", "  return true\n", "A14", SUIT_ARCADE),
     ("M19 · süreç içi setTimeout geri gelir", DENETLEYICI,
      "    const g = await girisYap(uidOf(req), { roundId: req.body.roundId, poolId: req.body.poolId }, req.body.side, req.body.stake, kaynak);\n",
      "    const g = await girisYap(uidOf(req), { roundId: req.body.roundId, poolId: req.body.poolId }, req.body.side, req.body.stake, kaynak);\n    setTimeout(() => void 0, 0).unref();\n", "A10", SUIT_ARCADE),

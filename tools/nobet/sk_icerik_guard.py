@@ -32,6 +32,10 @@ SK İÇERİK NÖBETİ — katalog taze, dil canlı, ürün satırı dokunulmamı
      karşılığı yok, ürün satırı da YOK — tersine, `urun`/`urunKarari` taşırsa
      kırmızı (el yazısı bir ürün kararını taklit edemez). Şeması ve çakışmazlığı
      `cikar.mjs --denetle` (İ1) içinde denetlenir.
+     KAPSAM KARARI (2026-10-01, MAGAZA-2.0 §14.10 R3 · KARAR 22): feragatin
+     "only BTC, ETH, SOL, JUP and PAXG" cümlesine uymayan dört ürün satırı
+     `tools/sk-icerik/kapsam.mjs`ten geçer (yalnız kapsam dışı piyasa düşer;
+     `once` tutmazsa bayat → İ1). Başka hiçbir yol `urun`a dokunmaz.
   İ4 TR BEKLİYOR — `strings/tr.pending.json` var ve durumu `pending`.
      "Çeviri yok" ile "çeviri boş" aynı şekle sahip olamaz.
 
@@ -85,9 +89,13 @@ def main() -> int:
         ihlaller.append(
             f"İ1 TAZELİK: {ozet['bayatDuzeltme']} doğruluk düzeltmesi bayat "
             "→ prototip metni değişmiş; `tools/sk-icerik/dogruluk.mjs` yeniden karşılaştırılmalı")
-    if ozet.get("fark", 0) - ozet.get("bayatDuzeltme", 0) > 0:
+    if ozet.get("bayatKapsam", 0) > 0:
         ihlaller.append(
-            f"İ1 TAZELİK: {ozet['fark'] - ozet.get('bayatDuzeltme', 0)} grup prototiple aynı değil "
+            f"İ1 TAZELİK: {ozet['bayatKapsam']} kapsam satırı bayat "
+            "→ prototipin ürün satırı değişmiş; `tools/sk-icerik/kapsam.mjs` yeniden karşılaştırılmalı")
+    if ozet.get("fark", 0) - ozet.get("bayatDuzeltme", 0) - ozet.get("bayatKapsam", 0) > 0:
+        ihlaller.append(
+            f"İ1 TAZELİK: {ozet['fark'] - ozet.get('bayatDuzeltme', 0) - ozet.get('bayatKapsam', 0)} grup prototiple aynı değil "
             "→ `node tools/sk-icerik/cikar.mjs` ile yenile")
     if ozet.get("sayfa", 0) < EN_AZ_SAYFA:
         return olculemedi(f"yalnız {ozet.get('sayfa')} sayfa okundu (en az {EN_AZ_SAYFA})")

@@ -7,12 +7,12 @@
    "baslik": "Arcade",
    "nedir": "Canlı fiyatlarda yukarı-aşağı turları; tahmin arcade'i biçiminde bir Fun modülü.",
    "nasil": [
-    "Tasarımda 22 havuz: BTC ve SOL'de 1 dakikalık turlar, on piyasanın hepsinde 5 ve 15 dakikalık turlar. Bugün 16'sı listede: SpaceX, KEYS ve H2O havuzları gerçek bir fiyat akışını bekler; dört hisse havuzu yalnız ABD borsası açıkken giriş alır.",
+    "Bugün 12 havuz: BTC ve SOL'de 1 dakikalık turlar; BTC, ETH, SOL, JUP ve PAXG'de 5 ve 15 dakikalık turlar. Bunlar yalnız canlı fiyat referansı olarak geçer. KEYS ve H2O havuzları henüz oyunda değil; hisse havuzu yok.",
     "Fun, Ranked ve manipülasyon modundaki sanal dolar bakiyesinin aynısı.",
     "Tasarım, henüz oyunda değil: her Fun modülü gibi H2O, gold, kozmetik ve prestij NFT'si ödeyen kendi liderlik tablosu. KEYS yok. Bugün tablo günün kârını sıralar, ödeme yapmaz.",
     "Şans eğlencenin parçası."
    ],
-   "prototip": "Oyun sunucusunda: Binance piyasalarında 16 havuz, her biri kendi saatinde, bütün oyuncuların paylaştığı turlar; canlı fiyatı akmayan havuz OFFLINE görünür ve giriş almaz. Arcade tablosu bugünün gerçek kârını sıralar; ödülleri henüz oyunda değil.",
+   "prototip": "Oyun sunucusunda: Binance piyasalarında 12 havuz, her biri kendi saatinde, bütün oyuncuların paylaştığı turlar; canlı fiyatı akmayan havuz OFFLINE görünür ve giriş almaz. Arcade tablosu bugünün gerçek kârını sıralar; ödülleri henüz oyunda değil.",
    "dengeler": [
     "Aynı anda yirmiden çok havuz açık; ilk sürümün az oyuncusuyla çoğu sığ kalır.",
     "Para engeli yokken çok hesapla Arcade'in H2O'su çiftlenebilir.",
@@ -80,25 +80,25 @@
   },
   "arcade.stocks": {
    "baslik": "Hisse turları",
-   "nedir": "Apple ve NVIDIA havuzları yalnız ABD borsası açıkken giriş alır; SpaceX gerçek bir fiyat akışını bekler.",
+   "nedir": "Oyunda yok: Arcade'de hisse havuzu yok; yalnız oyunun canlı fiyat referansı olarak gösterdiği coin'ler listelenir.",
    "nasil": [
-    "Hafta içi New York saatiyle 9:30–16:00: ABD yaz saatinde 13:30–20:00 UTC, kışın 14:30–21:00 UTC.",
-    "Bir tur, yalnız kilidinden kapanışına borsa açıksa açılır.",
-    "O saatler dışında ve hafta sonu hisse turu yok."
+    "Listedeki coin'ler BTC, ETH, SOL, JUP ve PAXG.",
+    "Bu piyasalar günün her saati işlem görür; hiçbir tur bir borsanın açılmasını beklemez.",
+    "Tasarım, oyunda yok: yalnız ABD borsa saatlerinde açılacak hisse turları."
    ],
-   "prototip": "Apple ve NVIDIA havuzları oyun sunucusunda listelidir; yalnız seans saatlerinde ve yalnız canlı bir bStocks fiyatı akarken giriş alırlar. Bugün sunucuya böyle bir akış gelmiyor, o yüzden OFFLINE görünürler. Borsa tatilleri modellenmez.",
+   "prototip": "Oyun sunucusu, hangi fiyat akışı olursa olsun hisse havuzu listelemez; liste yalnız oyun yeni bir coin ilan ettiğinde büyür.",
    "dengeler": [
-    "Altın (gold) ve hisse tokenlarının fiyatı gerçek varlıktan sapabilir."
+    "PAXG'nin fiyatı karşılık geldiği metalden sapabilir."
    ]
   },
   "arcade.thin": {
    "baslik": "Sığ piyasalar",
-   "nedir": "Tasarım, henüz oyunda değil: KEYS, H2O ve SpaceX sığ havuzlarda işlem görür.",
+   "nedir": "Tasarım, henüz oyunda değil: KEYS ve H2O sığ havuzlarda işlem görür.",
    "nasil": [
     "Tek büyük alım fiyatı bir tura karar verecek kadar oynatabilir.",
     "Şirketin satıştaki KEYS stoğu da KEYS fiyatını oynatır."
    ],
-   "prototip": "Bu havuzlar henüz oyunda değil: piyasaların gerçek fiyat akışı yok, o yüzden listelenmezler. Gerçek bir akış olduğu gün görünürler.",
+   "prototip": "Bu havuzlar henüz oyunda değil: KEYS ve H2O'nun canlı fiyatı yok ve Arcade yalnız oyunun canlı fiyat referansı olarak ilan ettiği coin'leri listeler.",
    "dengeler": [
     "Sığ bir piyasadaki tur satın alınabilir."
    ]
