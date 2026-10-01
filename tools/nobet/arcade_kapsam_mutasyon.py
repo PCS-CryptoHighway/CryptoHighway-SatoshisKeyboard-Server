@@ -109,7 +109,10 @@ def kabuk_onu() -> str:
     if os.environ.get("SK_TEST_DB"):
         parca.append('export DATABASE_URL=$(printf %s "$DATABASE_URL" | sed -E "s#/[^/?]+(\\?|$)#/$SK_TEST_DB\\1#");')
     if os.environ.get("REDIS_DB"):
-        parca.append('export REDIS_URL=$(printf %s "$REDIS_URL" | sed -E "s#(redis://[^/]+)(/[0-9]+)?$#\\1/$REDIS_DB#");')
+        # `\\$#`: çıplak `$#` kabukta "argüman sayısı"na genişler, ifade bozulur ve REDIS_URL BOŞ
+        # kalır → istemci varsayılan 6379'a gider (2026-10-01 ilk koşuda ölçüldü; e_s_mutasyon'da da var).
+        parca.append('export REDIS_URL=$(printf %s "$REDIS_URL" | sed -E "s#(redis://[^/]+)(/[0-9]+)?\\$#\\1/$REDIS_DB#");')
+        parca.append('case "$REDIS_URL" in redis://*/"$REDIS_DB") ;; *) echo "REDIS_URL kurulamadı" >&2; exit 3 ;; esac;')
     return " ".join(parca)
 
 
@@ -156,6 +159,17 @@ def main() -> int:
     onek = sys.argv[1] if len(sys.argv) > 1 else ""
     secim = [m for m in MUTASYONLAR if m[0].startswith(onek)] + [KONTROL]
     satirlar, kotu = [], 0
+    # M0 — dokunulmamış ağaçta her hedef YEŞİL olmalı; değilse mutasyonlar anlamsız (körlük ≠ kırmızı).
+    for hedef in sorted({tuple(m[4]) for m in secim}):
+        durum, cikti = kos(list(hedef))
+        satir = f"{'✅' if durum == 'YESIL' else '🔴'} M0 dokunulmamış ağaç · {' '.join(hedef)} → {durum}"
+        print(satir, flush=True)
+        satirlar.append(satir)
+        if durum != "YESIL":
+            KARNE.write_text("ARCADE KAPSAMI · MUTASYON KARNESİ (2026-10-01)\n\n" + "\n".join(satirlar)
+                             + "\n\n🔴 M0 YEŞİL DEĞİL — sınav durduruldu\n" + cikti[-600:] + "\n", encoding="utf-8")
+            return 1
+    m0 = len(satirlar)
     for m in secim:
         sonuc, ayrinti = uygula(m)
         iyi = sonuc in ("YAKALANDI", "GEÇTİ")
@@ -163,7 +177,7 @@ def main() -> int:
         satir = f"{'✅' if iyi else '🔴'} {m[0]} → {sonuc}" + (f"  [{ayrinti[:300]}]" if ayrinti else "")
         print(satir, flush=True)
         satirlar.append(satir)
-    yakalanan = sum(1 for s in satirlar[:-1] if s.startswith("✅"))
+    yakalanan = sum(1 for s in satirlar[m0:-1] if s.startswith("✅"))
     ozet = (f"{yakalanan}/{len(secim) - 1} mutasyon kendi testini kırdı · kontrol "
             f"{'yeşil' if satirlar[-1].startswith('✅') else 'KIRMIZI'}")
     KARNE.write_text(
