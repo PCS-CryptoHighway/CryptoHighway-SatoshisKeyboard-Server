@@ -142,10 +142,10 @@ export interface VipTierRow {
 export async function getVipStatus(userId: string, now: Date = new Date()): Promise<VipStatus> {
   if (!(await vipEnabled(userId))) return { available: false };
 
-  const status = await prisma.userVipStatus.upsert({
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await prisma.userVipStatus.createMany({ data: { userId }, skipDuplicates: true });
+  const status = await prisma.userVipStatus.findUniqueOrThrow({
     where: { userId },
-    update: {},
-    create: { userId },
     select: { lifetimePoints: true, tier: true },
   });
 

@@ -162,8 +162,9 @@ export async function rollup(now: Date = new Date()): Promise<{ yazilan: string[
     const g = await gunuTopla(gun);
     const imza = gunuImzala(g);
     const veri = satirVerisi(g, imza);
-    // Yarış: iki süreç aynı günü yazarsa tekil indeks keser; ikinci yazma hiçbir şey değiştirmez.
-    await prisma.skTreasuryDaily.upsert({ where: { day: g.day }, create: veri, update: {} });
+    // Yarış: iki süreç aynı günü yazarsa ikinci yazma hiçbir şey değiştirmez (ON CONFLICT DO
+    // NOTHING). Boş update'li upsert bunu SAĞLAMAZ: SELECT + INSERT koşar, ikinci P2002 atardı.
+    await prisma.skTreasuryDaily.createMany({ data: veri, skipDuplicates: true });
     yazilan.push(gunAdi(gun));
   }
   return { yazilan, atlanan: yazili.size };

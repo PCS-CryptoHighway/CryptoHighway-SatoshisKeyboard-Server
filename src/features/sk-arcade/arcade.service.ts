@@ -564,9 +564,10 @@ export async function girisYap(
   const id = randomUUID();
   try {
     await prisma.$transaction(async (tx) => {
-      await tx.skArcadeRound.upsert({
-        where: { id: tur.id },
-        create: {
+      // Yarışsız "yoksa doğar" (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT
+      // koşar, aynı tura ilk kez aynı anda giren ikinci oyuncu P2002 alırdı.
+      await tx.skArcadeRound.createMany({
+        data: {
           id: tur.id,
           poolId: pool.id,
           market: pool.market,
@@ -575,7 +576,7 @@ export async function girisYap(
           lockAt: new Date(tur.lockAt),
           closeAt: new Date(tur.closeAt),
         },
-        update: {},
+        skipDuplicates: true,
       });
       const r = await turuTut(tx, tur.id);
       if (r.status !== SkArcadeTurDurumu.OPEN || now >= r.lockAt) throw turKilitli(roundId);

@@ -219,11 +219,8 @@ export async function enrollEvent(userId: string, code: string, now: Date = new 
   if (!event || !event.active) throw new HttpError(404, 'Event not found');
   if (event.status !== 'ACTIVE') throw new HttpError(409, 'Event is not open for entry');
 
-  await prisma.userLiveEventEntry.upsert({
-    where: { userId_eventId: { userId, eventId: event.id } },
-    update: {},
-    create: { userId, eventId: event.id },
-  });
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await prisma.userLiveEventEntry.createMany({ data: { userId, eventId: event.id }, skipDuplicates: true });
   return { enrolled: true };
 }
 

@@ -85,11 +85,9 @@ export async function upsertExperiment(cmd: {
   if (total !== 100) {
     throw new HttpError(400, `Variant weights must sum to 100 (got ${total})`);
   }
-  const experiment = await prisma.experiment.upsert({
-    where: { key: cmd.key },
-    update: {},
-    create: { key: cmd.key },
-  });
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await prisma.experiment.createMany({ data: { key: cmd.key }, skipDuplicates: true });
+  const experiment = await prisma.experiment.findUniqueOrThrow({ where: { key: cmd.key } });
   // Varyant setini senkronla (DRAFT'ta serbest; RUNNING'de değişiklik yasak)
   if (experiment.status !== 'DRAFT') {
     throw new HttpError(409, 'Variants can only be edited while experiment is DRAFT');

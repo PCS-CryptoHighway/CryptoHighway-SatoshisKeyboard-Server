@@ -44,11 +44,9 @@ const getToday = () => {
 };
 
 export const getOrCreateProgress = async (userId: string) => {
-  return prisma.userMissionProgress.upsert({
-    where: { userId },
-    create: { userId },
-    update: {},
-  });
+  // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+  await prisma.userMissionProgress.createMany({ data: { userId }, skipDuplicates: true });
+  return prisma.userMissionProgress.findUniqueOrThrow({ where: { userId } });
 };
 
 export const computeLevel = (progress: {
@@ -131,11 +129,10 @@ export const recordActivity = async (
         async tx => {
           // Read progress inside transaction — Serializable seeing consistent
           // snapshot. Concurrent transaction'ın update'i bu read'e yansımaz.
-          const progress = await tx.userMissionProgress.upsert({
-            where: { userId },
-            create: { userId },
-            update: {},
-          });
+          // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+          // Serializable'da görünmeyen eşzamanlı satır 40001 (P2034) verir → aşağıdaki retry.
+          await tx.userMissionProgress.createMany({ data: { userId }, skipDuplicates: true });
+          const progress = await tx.userMissionProgress.findUniqueOrThrow({ where: { userId } });
 
           const rawLastActive = progress.lastActiveDate;
           const lastActive = rawLastActive
@@ -516,11 +513,9 @@ export const syncPaidTier = async (userId: string): Promise<void> => {
       0,
     );
 
-    const progress = await prisma.userMissionProgress.upsert({
-      where: { userId },
-      create: { userId, paidTier: desiredPaidTier },
-      update: {},
-    });
+    // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+    await prisma.userMissionProgress.createMany({ data: { userId, paidTier: desiredPaidTier }, skipDuplicates: true });
+    const progress = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId } });
 
     if (progress.paidTier !== desiredPaidTier) {
       const newLevel = computeLevel({

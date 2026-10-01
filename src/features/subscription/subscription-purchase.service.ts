@@ -296,11 +296,8 @@ export const purchaseSubscription = async (data: {
           }
           // Devralan, planı değişmese de rolü BU abonelikten almalı.
           if (subscriptionPlan.roleToAssignId) {
-            await tx.userRole.upsert({
-              where: { userId_roleId: { userId, roleId: subscriptionPlan.roleToAssignId } },
-              update: {},
-              create: { userId, roleId: subscriptionPlan.roleToAssignId },
-            });
+            // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+            await tx.userRole.createMany({ data: { userId, roleId: subscriptionPlan.roleToAssignId }, skipDuplicates: true });
           }
           // Sessiz kalmaz: bir hakkın hesap değiştirmesi ölçülebilir olmalı.
           logger.warn('subscription.purchase.ownershipTransferred', {
@@ -399,11 +396,8 @@ export const purchaseSubscription = async (data: {
             });
           }
           if (newRoleId) {
-            await tx.userRole.upsert({
-              where: { userId_roleId: { userId, roleId: newRoleId } },
-              update: {},
-              create: { userId, roleId: newRoleId },
-            });
+            // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+            await tx.userRole.createMany({ data: { userId, roleId: newRoleId }, skipDuplicates: true });
           }
 
           // ═══ 🔴 İKİ KUSUR, TEK İLKEYLE KAPANDI (2026-08-21) ═══════════
@@ -600,19 +594,8 @@ export const purchaseSubscription = async (data: {
       // Kullanıcıya abonelik rolünü ata
       const roleToAssignId = subscriptionPlan.roleToAssignId;
       if (roleToAssignId) {
-        await tx.userRole.upsert({
-          where: {
-            userId_roleId: {
-              userId,
-              roleId: roleToAssignId,
-            },
-          },
-          update: {}, // Zaten varsa güncelleme yapma
-          create: {
-            userId,
-            roleId: roleToAssignId,
-          },
-        });
+        // yoksa doğar, yarışsız (ON CONFLICT DO NOTHING): boş update'li upsert SELECT + INSERT koşar, eşzamanlı ilk yazımda P2002 atardı.
+        await tx.userRole.createMany({ data: { userId, roleId: roleToAssignId }, skipDuplicates: true });
 
         logger.info('subscription.role.assigned', {
           userId,
