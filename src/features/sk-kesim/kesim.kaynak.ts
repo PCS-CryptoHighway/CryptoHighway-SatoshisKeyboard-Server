@@ -20,6 +20,7 @@
  * Kimlik yok: satır `userId` taşır, handle'ı servis `User.username`dan okur.
  */
 import prisma from '../../core/config/db'
+import { disla } from '../sk-sunum/sunum.kumHavuzu'
 import type { KulvarId, SkorSatiri } from './kesim.rules'
 import { netPnlYuzdesi } from './kesim.rules'
 
@@ -36,7 +37,7 @@ export interface LaneSource {
 const kayitli = new Map<KulvarId, LaneSource>()
 
 export function kaynakTak(k: LaneSource): void {
-  kayitli.set(k.lane, k)
+  kayitli.set(k.lane, { ...k, skorlar: async (w, c) => disla(await k.skorlar(w, c)) }) // M5 · S6-c: kum havuzu board/kesim/ödülde yok
 }
 export function kaynakSok(lane: KulvarId): void {
   kayitli.delete(lane)
