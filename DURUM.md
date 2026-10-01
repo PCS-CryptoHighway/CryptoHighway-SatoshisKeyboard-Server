@@ -1,6 +1,6 @@
 # DURUM — Server
 
-## 2026-10-02 · M4 · S5-a′ LFK/LSA BAĞLARI — seri · M2 zarıyla `+`/reforge · seri no · klavye kaldıracı · kurul kademesi (dal `sk-lfk-bag`, worktree `../Server-lfk-bag`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+## 2026-10-02 · M4 · S5-a′ LFK/LSA BAĞLARI — seri · M2 zarıyla `+`/reforge · seri no · klavye kaldıracı · kurul kademesi (dal `sk-lfk-bag`, worktree `../Server-lfk-bag`, taban `origin/sk` @ `d0a4f1dc` — `24b2d3c7`te açıldı, push'tan önce `sk`nin iki yeni commit'ine rebase; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ, push YOK — orkestra**
 
 Eksiltme denetimi #6 (`DENETIM-EKSILTME-2026-10-01.json` slices[5]) beş açığı. Kaynak: prototip `store.ts` 1591-1719 (grantLfaDrop · reforgeLfa · plusLfa · startFocus `leverageOf` + `markStreak`) · `LfaItems.tsx` 52-83/145/163/194-206 · `content/info/live/play.ts:88` · `Leaderboards.tsx:123`. Not: M4 :19 · :63 G10 · §3.6 · :308.
 
@@ -31,12 +31,18 @@ Eksiltme denetimi #6 (`DENETIM-EKSILTME-2026-10-01.json` slices[5]) beş açığ
 4. Ortak dosyalarda yalnız satır ekleme: `economy.service.ts` (+`SK_LFK_FORGE_COST`), `schema.prisma` User ilişki listesi (+`skLfkForgeLogs`), `0_baseline` (orta blok). `tests/sk/sk-lfk.test.ts` L7/L8/F2 beklentileri yeni sözleşmeye (FORGE_NOT_OPEN → 402 NO_GOLD; DTO anahtarları).
 
 ### Kanıt
-- Kod commit'i `18bb29cc`. `tsc` src **0** · tests **0** (`tsconfig.tests.json`).
+- Kod commit'i `841ca2ab` (rebase öncesi `18bb29cc`). `tsc` src **0** · tests **0** (`tsconfig.tests.json`).
 - Jest (boş `cryptohighway_sk_lfkbag_test`, `createdb` + `migrate deploy`; kendi kalıcılıksız Redis'im **6412** — koşudan önce dbsize 0; `.env.test` `../Server`dan süreçte yüklendi, değer basılmadı): `sk-lfk-bag` **11/11** + `sk-lfk` **19/19** = **30/30** · `vektorler.test.ts` **60/60** (57 vektör + dosya/iz denetimleri; görev metnindeki "52" S5-d'nin 5 BTC Fall vektörüyle 57 oldu).
 - Göç: ikinci koşu idempotent (psql, `already exists, skipping`); `prisma migrate diff` DB ↔ şema farkı yalnız tabandaki eski `idx_useritem_acquisition_earned` (bu dalın değil).
 - **Mutasyon** `tools/nobet/sk_lfk_bag_mutasyon.py` → karne `sk-lfk-bag-mutasyon-karnesi.txt`: **12/12 kendi testini kırdı, kontrol yeşil** — S1/S2 seri çağrısı silindi (B1/B2) · Z1 `+` zarı yerine sabit · Z2 eşik ters (B3) · Z3 reforge zarı sabit (B4) · N1 seri no yok · N2 sezon sabit (B5) · N3 reforge sayısı artmaz (B4) · K1 **kaldıraç 1** · K2 batarya sabit · K3 VOID iadesi sabit (B6) · R1 kurul kademesiz (B7).
 - Ad taraması (diff): 0.
-- **Tam süit + pre-push: KOŞUYOR** — 1 dk yük 580 (> 200 eşiği); yük düşünce tek komut koşacak (bu satır sonuçla değişecek).
+- **Tam süit tek komut** (`node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`; yük 580 → 198'e inince başladı, 1.960 s): `Test Suites: 3 failed, 573 passed, 576 total` · `Tests: 17 failed, 6806 passed, 6823 total`. **17'nin hepsi ORTAM:** `apple-iki-ortam` (14) · `apple-jws-butunlugu` (1) · `apple-hazirlik` (2) — "Apple Root CA sertifikası yok (…/Server-lfk-bag/secrets/apple-root-ca)"; worktree'de `secrets/` yok (bağ kurulmaz), üç dosya bu dalın hiçbir dosyasını anmaz; aynı 3 dosya/17 test önceki girdilerde de ortam diye yazılı. **Dal kaynaklı kırmızı: 0.**
+- **Pre-push** `bash tools/hooks/pre-push < /dev/null` (rebase sonrası): ✅ 818 src + 113 scripts tip-denetlendi · 24 KAPI kırmızı yok · 26 DB'siz nöbet 860/860 · 77 s (bütçe 40 s aşılıyor — önceden var). Rebase öncesi ilk koşu 🔴 `kaynak_haritasi_kapisi` (2 hayalet belge): `~/.claude/plans/fazlar/00-INDEKS-2.0.md` diske yazılınca ESKİ kapı düşüyordu — `sk`deki `f4abed56` tam bunu onarıyor; rebase'den sonra yeşil. Bu dalın değil.
+
+### Açık / ölçülemedi
+- **FOCUS pozisyonları hâlâ 1,0× açılır** (terminal maç dalı `sk-terminal/terminal.service.ts`, S2-b′ alanı): seans kaldıracı donuyor ve bataryası alınıyor ama bayrak KAPALI olduğu sürece ikisi de Standard +0; birleşim notu 2 inmeden bayrak açılmaz.
+- iOS tarafı (I5-a ekranı `+`/reforge tuşu, `forge.open=true` dalı, seri no satırı) ölçülmedi — bu dilim Server.
+- Bağlı (misafir olmayan) hesapta seri günlük P1X'i CH kuralıyla öder; testler misafirle koşar (P1X 0) — bağlı hesap yolu bu dalda ölçülmedi (CH kapısı değişmedi).
 
 ## 2026-10-02 · S-INDEKS-2.0 — kaynak haritası kapısı 2.0 indeksini ölçer, AÇIK İSTİSNA #5 KAPANDI (dal `sk-indeks-20`, worktree `../Server-indeks-20`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra** · ⚠ **etkinleştirme birleşimle aynı anda**
 - **Kod (`f4abed56`):** `kaynak_haritasi_kapisi` yalnız `~/.claude/plans/fazlar/00-INDEKS-2.0.md`i ölçer; Y1/Y2/Y3 aynen. Tarih dalı + `ARSIV_1_3` muafiyeti kod yolundan söküldü (AST'te tarih ithali 0). Sıkılaşma: indeks köklerini `KÖK (2.0):` ile ilan eder, KOKLER'le birebir (söküm → **KÖK KAYBI**, "çözülemedi" değil) · ad yolun **soneki** olarak çözülür · worktree (`.git` dosya) ve gizli klasör taranmaz · 1.3'ün dört `~/Documents` kökü düştü. KOKLER = plans + proje kökü.
