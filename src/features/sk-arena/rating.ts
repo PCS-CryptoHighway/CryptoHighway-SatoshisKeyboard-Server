@@ -78,21 +78,33 @@ export const LIG_KOMSU_SAYISI = 6;
 
 export type LigSatiri = { userId: string; handle: string; elo: number; league: { id: string; name: string }; you: boolean };
 
+/** Kum havuzu payı: komşu sorgusu her yönden bu kadar fazla satır okur, `disla` sonrası yine `n` kalsın. */
+const KUM_PAYI = 8;
+
 /**
  * ELO'na en yakın gerçek oyuncular: üstten ve alttan yarı yarıya (biri
  * eksikse öteki tamamlar), ELO azalan sırada, sen dahil. Komşu yoksa
- * `rows: []` (dürüst boş; sen yine `you` alanında).
+ * `rows: []` (dürüst boş; sen yine `you` alanında). İki indeksli sorgu
+ * (`SkArenaRating @@index([elo])`), tablo taranmaz.
  */
 export async function ligCevresi(uid: string, n = LIG_KOMSU_SAYISI) {
   const ben = await derece(uid);
-  const hepsi = await prisma.skArenaRating.findMany({
-    where: { userId: { not: uid } },
-    select: { userId: true, elo: true },
-    orderBy: [{ elo: 'desc' }, { userId: 'asc' }],
-  });
-  const adaylar = await disla(hepsi);
-  const ust = adaylar.filter((r) => r.elo >= ben.elo).reverse(); // yakından uzağa
-  const alt = adaylar.filter((r) => r.elo < ben.elo); // yakından uzağa
+  const [ustHam, altHam] = await Promise.all([
+    prisma.skArenaRating.findMany({
+      where: { userId: { not: uid }, elo: { gte: ben.elo } },
+      select: { userId: true, elo: true },
+      orderBy: [{ elo: 'asc' }, { userId: 'asc' }],
+      take: n + KUM_PAYI,
+    }),
+    prisma.skArenaRating.findMany({
+      where: { userId: { not: uid }, elo: { lt: ben.elo } },
+      select: { userId: true, elo: true },
+      orderBy: [{ elo: 'desc' }, { userId: 'asc' }],
+      take: n + KUM_PAYI,
+    }),
+  ]);
+  const ust = await disla(ustHam); // yakından uzağa
+  const alt = await disla(altHam); // yakından uzağa
   const yari = Math.floor(n / 2);
   const ustAl = Math.min(ust.length, Math.max(yari, n - alt.length));
   const altAl = Math.min(alt.length, n - ustAl);
@@ -108,5 +120,5 @@ export async function ligCevresi(uid: string, n = LIG_KOMSU_SAYISI) {
   const rows = secilen.length
     ? [...secilen.map((r) => satir(r.userId, r.elo, false)), satir(uid, ben.elo, true)].sort((a, b) => b.elo - a.elo || Number(b.you) - Number(a.you) || a.userId.localeCompare(b.userId))
     : [];
-  return { you: { elo: ben.elo, league: { id: ben.league.id, name: ben.league.name }, rated: ben.wins + ben.losses + ben.draws > 0 }, rows, total: adaylar.length };
+  return { you: { elo: ben.elo, league: { id: ben.league.id, name: ben.league.name }, rated: ben.wins + ben.losses + ben.draws > 0 }, rows };
 }

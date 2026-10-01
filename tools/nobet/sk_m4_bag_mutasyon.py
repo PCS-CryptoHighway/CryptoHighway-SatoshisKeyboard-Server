@@ -140,7 +140,7 @@ MUTASYONLAR = [
     ("N16 · seri kuyruğu aynı ödemeyi iki kez sayar", SERI,
      "  if (!yazildi || islenen.has(is.anahtar)) return;", "  if (!yazildi) return;", "B11 ·"),
     ("N17 · lig kum havuzunu dışlamaz", DERECE,
-     "  const adaylar = await disla(hepsi);", "  const adaylar = hepsi;", "B8 ·"),
+     "  const ust = await disla(ustHam); // yakından uzağa", "  const ust = ustHam; // yakından uzağa", "B8 ·"),
     ("N18 · lig, komşu yokken de dolu", DERECE,
      "  const rows = secilen.length\n    ? ", "  const rows = secilen.length >= 0\n    ? ", "B0 ·"),
     ("N19 · kurul satırına kademe yazılmaz", KADEME,

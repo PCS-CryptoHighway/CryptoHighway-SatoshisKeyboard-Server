@@ -248,7 +248,7 @@ describe('B0 · lig — kimse dereceli değilken dürüst boş', () => {
   it('rows [] · sen 1200, dereceli değil', async () => {
     const r = await get(A, '/league');
     expect(r.status).toBe(200);
-    expect(r.body).toEqual({ you: { elo: 1200, league: expect.objectContaining({ id: expect.any(String) }), rated: false }, rows: [], total: 0 });
+    expect(r.body).toEqual({ you: { elo: 1200, league: expect.objectContaining({ id: expect.any(String) }), rated: false }, rows: [] });
   });
 });
 
@@ -542,7 +542,6 @@ describe('B8 · LEAGUE · AROUND YOU — gerçek dereceli oyuncular', () => {
     const elolar = r.body.rows.map((x: { elo: number }) => x.elo);
     expect(elolar).toEqual([...elolar].sort((a: number, b: number) => b - a));
     expect(r.body.rows.length).toBe(Math.min(6, dereceli.length) + 1);
-    expect(r.body.total).toBe(dereceli.length);
     for (const satir of r.body.rows.filter((x: { you: boolean }) => !x.you)) {
       expect(dereceli.find((d) => d.userId === satir.userId)!.elo).toBe(satir.elo);
     }

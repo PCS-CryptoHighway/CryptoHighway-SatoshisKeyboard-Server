@@ -128,7 +128,7 @@ router.post('/duel/:id/rematch', validator(kimlikSchema), rovansHandler);
  *     summary: LEAGUE · AROUND YOU — ELO'na en yakın GERÇEK dereceli oyuncular (bot yok; yoksa boş)
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ you:{elo, league:{id,name}, rated}, rows:[{userId, handle, elo, league:{id,name}, you}], total }" }
+ *       200: { description: "{ you:{elo, league:{id,name}, rated}, rows:[{userId, handle, elo, league:{id,name}, you}] } — en çok 6 komşu + sen; komşu yoksa rows []" }
  */
 router.get('/league', ligHandler);
 
