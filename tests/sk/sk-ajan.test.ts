@@ -71,6 +71,7 @@ import {
   conditionMet,
   ilkYuzdenDustuMu,
   likidasyonYakinMi,
+  odulVarMi,
   watchMove,
 } from '../../src/features/sk-ajan/ajan.rules';
 import { SK_AJAN_BAYRAGI, ajanAcikMi } from '../../src/features/sk-ajan/ajan.service';
@@ -153,7 +154,7 @@ async function temizle() {
 
 /** Açık SK_1 pozisyonu: gerçek kural (`openPosition`) + gerçek satır eşlemesi (`pozisyondanSatir`). */
 async function pozisyonAc(uid: string, m: MarketId, side: 'long' | 'short', mark: number, leverage: number, openedAt: number) {
-  const id = `${uid.slice(8, 10)}-${m}-${openedAt}-${side}`;
+  const id = `${uid}-${m}-${openedAt}-${side}`;
   const pos = openPosition({ id, market: MARKET_BY_ID[m], side, margin: 100, leverage, markPrice: mark, now: openedAt, keyboardId: VARSAYILAN_KLAVYE });
   const alanlar = pozisyondanSatir(pos, MARKET_BY_ID[m], `ck-${id}`);
   await prisma.activeMission.create({ data: { id, userId: uid, source: 'SK_TERMINAL', ...alanlar, feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue } });
@@ -291,6 +292,9 @@ describe('J2 · kapsam ve CRUD', () => {
     expect((await request(app).post('/sk/agent/unwatch').set('Authorization', tok(K)).send({})).body).toEqual({ removed: 1, watches: [] });
 
     const c = await prisma.skAgentCondition.findFirstOrThrow({ where: { userId: K, status: 'PENDING' } });
+    // Başkasının BEKLEYEN koşulu: 404 ve koşul DEĞİŞMEZ.
+    expect((await request(app).delete(`/sk/agent/conditions/${c.id}`).set('Authorization', tok(A))).status).toBe(404);
+    expect((await prisma.skAgentCondition.findUniqueOrThrow({ where: { id: c.id } })).status).toBe('PENDING');
     const iptal = await request(app).delete(`/sk/agent/conditions/${c.id}`).set('Authorization', tok(K));
     expect(iptal.status).toBe(200);
     expect(iptal.body.status).toBe('CANCELLED');
@@ -315,7 +319,7 @@ describe('J3 · hızlı hareket eşiği', () => {
   beforeEach(async () => {
     await temizle();
     await ajanAc();
-    await prisma.skAgentWatch.createMany({ data: [{ userId: A, market: 'BTC' }, { userId: B, market: 'ETH' }] });
+    await prisma.skAgentWatch.createMany({ data: [{ userId: A, market: 'BTC' }, { userId: B, market: 'ETH' }, { userId: C, market: 'BTC' }] });
   });
 
   it('+%0,40 / 5 dk → izleyene tek mesaj; ikinci tik yazmaz; izlemeyene yok', async () => {
@@ -335,6 +339,7 @@ describe('J3 · hızlı hareket eşiği', () => {
     expect(m[0]!.data).toEqual({ market: 'BTC', pct: expect.closeTo(0.4, 9) });
     expect(m[0]!.notice).toBe(false);
     expect(await mesajlar(B)).toHaveLength(0);
+    expect(await mesajlar(C)).toHaveLength(0); // bayrak dışı
     expect(pushMock).not.toHaveBeenCalled(); // hızlı hareket üç andan değil → push yok
   });
 
@@ -429,6 +434,7 @@ describe('J5 · likidasyon yakın (üç anın biri)', () => {
 
   it('kalan yol %26 → yok; %24 → zil mesajı; pozisyon başına TEK; opt-out → push YOK', async () => {
     const { id, pos, liq } = await pozisyonAc(A, 'BTC', 'long', 100_000, 10, t0);
+    await pozisyonAc(C, 'BTC', 'long', 100_000, 10, t0); // bayrak dışı: aynı fiyatta yazılmaz
     const iz = izleyiciKur();
     tikEkle('BTC', fiyatPayda(pos.entryPrice, liq, 0.26), t0);
     expect((await iz.fiyatTik(new Date(t0))).likidasyon).toBe(0);
@@ -441,6 +447,7 @@ describe('J5 · likidasyon yakın (üç anın biri)', () => {
 
     const m = await mesajlar(A, 'LIQUIDATION_CLOSE');
     expect(m).toHaveLength(1);
+    expect(await mesajlar(C)).toHaveLength(0);
     expect(m[0]!).toMatchObject({ notice: true, eventKey: `liq:${id}`, pushedAt: null });
     expect(m[0]!.data).toMatchObject({ positionId: id, market: 'BTC', side: 'long', liq: expect.closeTo(liq, 2) });
     expect(pushMock).not.toHaveBeenCalled();
@@ -550,36 +557,38 @@ describe('J7 · ilk 100\'den düşüş', () => {
   });
   afterAll(() => kaynakSok('tradeAvg'));
 
-  /** A'yı `siraA`ya, B'yi 101'in altına koyan skor tablosu (doldurucular 1..). */
-  const kur = (siraA: number, siraB?: number) => {
-    const s: SkorSatiri[] = doldurucu.slice(0, 100).map((userId, i) => ({ userId, score: 1_000 - i }));
-    s.splice(siraA - 1, 0, { userId: A, score: 0 });
-    if (siraB) s.splice(siraB - 1, 0, { userId: B, score: 0 });
-    skorlar = s.map((x, i) => ({ userId: x.userId, score: 10_000 - i }));
+  /** Özel oyuncular tam istenen sıraya; kalan sıraları 100 doldurucu sırayla doldurur. */
+  const kur = (ozel: Record<string, number>) => {
+    const sira = new Map(Object.entries(ozel).map(([u, r]) => [r, u]));
+    const toplam = 100 + sira.size;
+    let d = 0;
+    skorlar = Array.from({ length: toplam }, (_, i) => ({ userId: sira.get(i + 1) ?? doldurucu[d++]!, score: 10_000 - i }));
   };
 
   it('100 → 101 tek mesaj (+ opt-in push); ilk görülüşte 101 → yok; ikinci tik yazmaz', async () => {
-    kur(100, 102);
+    kur({ [A]: 100, [B]: 102, [C]: 98 });
     const iz = izleyiciKur();
     expect(await iz.boardTik(new Date(t0))).toMatchObject({ dusus: 0 });
     expect((await prisma.skAgentRank.findUniqueOrThrow({ where: { userId_lane_windowStart: { userId: A, lane: 'tradeAvg', windowStart: new Date(W) } } })).inTop).toBe(true);
 
-    kur(101, 103);
-    expect((await iz.boardTik(new Date(t0 + 10_000))).dusus).toBe(1);
+    kur({ [A]: 101, [B]: 103, [C]: 102 });
+    expect((await iz.boardTik(new Date(t0 + 10_000))).dusus).toBe(1); // C de düştü ama bayrak dışı
     expect((await iz.boardTik(new Date(t0 + 20_000))).dusus).toBe(0);
     const m = await mesajlar(A, 'RANK_DROPPED');
     expect(m).toHaveLength(1);
     expect(m[0]!.data).toEqual({ lane: 'tradeAvg', label: 'Craft · trade PnL average', windowStart: new Date(W).toISOString(), before: 100, after: 101 });
     expect(await mesajlar(B)).toHaveLength(0);
+    expect(await mesajlar(C)).toHaveLength(0);
+    expect((await prisma.skAgentRank.findUniqueOrThrow({ where: { userId_lane_windowStart: { userId: C, lane: 'tradeAvg', windowStart: new Date(W) } } })).inTop).toBe(false);
     expect(pushMock).toHaveBeenCalledTimes(1);
     expect(pushMock.mock.calls[0]![0]).toMatchObject({ userId: A, topic: 'SIGNAL', templateKey: 'sk_rank_dropped', data: { label: 'Craft · trade PnL average', before: '100', after: '101' } });
   });
 
   it('geri çıkıp (99) yeniden düşünce (101) ikinci olay; before = son görülen sıra', async () => {
-    kur(99);
+    kur({ [A]: 99 });
     const iz = izleyiciKur();
     expect((await iz.boardTik(new Date(t0 + 30_000))).dusus).toBe(0);
-    kur(101);
+    kur({ [A]: 101 });
     // 99 → 101 tek adımda: önceki görülen 99.
     expect((await iz.boardTik(new Date(t0 + 40_000))).dusus).toBe(1);
     const m = await mesajlar(A, 'RANK_DROPPED');
@@ -696,6 +705,10 @@ describe('J9 · saf kurallar ve şablonlar', () => {
     expect(ilkYuzdenDustuMu(101, 102)).toBe(false);
     expect(ilkYuzdenDustuMu(100, 100)).toBe(false);
     expect(ilkYuzdenDustuMu(null, 101)).toBe(false);
+    expect(odulVarMi({ totalKeyUnits: 0, h2o: 0, gold: 1 })).toBe(true);
+    expect(odulVarMi({ totalKeyUnits: 0, h2o: 1, gold: 0 })).toBe(true);
+    expect(odulVarMi({ totalKeyUnits: 1, h2o: 0, gold: 0 })).toBe(true);
+    expect(odulVarMi({ totalKeyUnits: 0, h2o: 0, gold: 0 })).toBe(false);
   });
 
   it('metinler: AGENT_SAYS EN aynen, zil satırları aynen', () => {
