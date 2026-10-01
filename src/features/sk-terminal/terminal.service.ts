@@ -975,7 +975,10 @@ export async function tahta(uid: string, now: Date = new Date(), kaynak: Termina
   const ids = [...new Set([...ust.map((x) => x.id), ...(ben ? [ben.id] : [])])];
   const [canli, kusanili] = await Promise.all([
     canliDurumlar(ids, kaynak, now),
-    prisma.skKeyboard.findMany({ where: { userId: { in: ids }, equipped: true, status: 'ACTIVE' } }),
+    prisma.skKeyboard.findMany({
+      // Bitişi geçmiş deneme (henüz EMBER yazılmamış) kuşanılı sayılmaz — `kusanma` kuralı.
+      where: { userId: { in: ids }, equipped: true, status: 'ACTIVE', OR: [{ trialEndsAt: null }, { trialEndsAt: { gt: now } }] },
+    }),
   ]);
   const klavye = new Map(kusanili.map((k) => [k.userId, klavyeOzeti(kusanilmisGorunum(k))]));
   const satir = (x: (typeof sirali)[number]) => {

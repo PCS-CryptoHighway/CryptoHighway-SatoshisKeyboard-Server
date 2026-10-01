@@ -220,6 +220,16 @@ describe('E5 · engeller (deneme / efsane / Master / sahiplik)', () => {
     expect(await kusaniliSayisi(U)).toBe(1);
   });
 
+  it('bitişi geçmiş ama henüz EMBER yazılmamış deneme de kuşanılmaz (trialIsle koşmasa da)', async () => {
+    const W = 'sk_kusanma_e5w_0000000001';
+    await hesapAc(W);
+    await klavye(W, 'standard', 0, { equipped: true });
+    const bayat = await klavye(W, 'paragon', 30, { trialEndsAt: new Date(Date.now() - DK) }); // trialStartedAt yok → trialIsle no-op
+    const r = await kusan(W, bayat);
+    expect([r.status, r.body.code]).toEqual([409, 'TRIAL_ENDED']);
+    expect((await prisma.skKeyboard.findUniqueOrThrow({ where: { id: bayat } })).status).toBe('ACTIVE');
+  });
+
   it('bekçideki efsane kuşanılır; kaybedilmiş efsane 409 LEGEND_LOST', async () => {
     const efsane = await klavye(U, 'pal', 0, { legend: true });
     const r = await kusan(U, efsane);

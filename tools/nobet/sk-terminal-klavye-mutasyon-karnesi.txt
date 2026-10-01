@@ -1,0 +1,80 @@
+SK TERMİNALİ · KUŞANILMIŞ KLAVYE + FUN TAHTASI · MUTASYON KARNESİ (S2-b', 2026-10-01)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       26 passed, 26 total)
+M1 · kaldıraç sabit 1
+    ✓ KIRMIZI — Tests:       8 failed, 18 passed, 26 total
+    kendi testi kırıldı mı ('K1 ·'): EVET
+      ● K1 · kaldıraç kuşanılmış klavyeden › Paragon +30 → 5,0× · batarya 5 gold · size × 5 · keyboardRef · kotasyon klavye adı/kademe
+      ● K1 · kaldıraç kuşanılmış klavyeden › kesirli kaldıraç: Standard +3 → 1,3×, batarya AŞAĞI 1 gold; Ancient +1 → 10,1×, 10 gold
+      ● K3 · klavye başına tek açık › aynı klavyede ikinci 409 · başka klavye kuşanılınca açılır · geri dönünce 409
+      ● K4 · deneme klavyesi Fun'da kalır › deneme kuşanılıyken Ranked → 409 TRIAL_IN_RANKED; kendi klavyesiyle RANKED_NOT_OPEN
+M2 · seri çağrısı silindi
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K6 ·'): EVET
+      ● K6 · seri › yeni açılış seriyi işler (EXECUTE); aynı clientKey tekrarı ikinci kez işlemez
+M3 · tahta son kapanan sembolü geri getirir
+    ✓ KIRMIZI — Tests:       2 failed, 24 passed, 26 total
+    kendi testi kırıldı mı ('K10 ·'): EVET
+      ● K10 · Fun tahtası gerçeği + kopya › flat: marketId null (son kapanan sembol DEĞİL), yön yok
+      ● K10 · Fun tahtası gerçeği + kopya › hideLive: satır piyasa/yön/giriş taşımaz · blockCopy: görünür ama copyable false
+M4 · EMBER kapanışı silindi (trialIsle kancası)
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K7 ·'): EVET
+      ● K7 · EMBER anında trial-ended (trialIsle) › bitiş anının tikiyle kapanır, ödenir, imzalanır; kendi klavye kuşanılır
+M5 · blockCopy yok sayıldı
+    ✓ KIRMIZI — Tests:       2 failed, 24 passed, 26 total
+    kendi testi kırıldı mı ('K10 ·'): EVET
+      ● K10 · Fun tahtası gerçeği + kopya › hideLive: satır piyasa/yön/giriş taşımaz · blockCopy: görünür ama copyable false
+      ● K10 · Fun tahtası gerçeği + kopya › kopya: canlı → piyasa + yön + kendi klavyem · blockCopy/hidden → COPY_BLOCKED · flat → NOTHING_TO_COPY
+M6 · gözcü deneme süpürmesi boşa döner
+    ✓ KIRMIZI — Tests:       2 failed, 24 passed, 26 total
+    kendi testi kırıldı mı ('K8 ·'): EVET
+      ● K8 · gözcü süpürmesi (oyuncu dönmese de) › denemeTara: bitiş anının tikiyle trial-ended; EMBER yazılmadan da
+      ● K8 · gözcü süpürmesi (oyuncu dönmese de) › bitiş anında fiyat yoksa açık kalır; ilk canlı tikte o anla kapanır
+M7 · hideLive yok sayıldı
+    ✓ KIRMIZI — Tests:       2 failed, 24 passed, 26 total
+    kendi testi kırıldı mı ('K10 ·'): EVET
+      ● K10 · Fun tahtası gerçeği + kopya › hideLive: satır piyasa/yön/giriş taşımaz · blockCopy: görünür ama copyable false
+      ● K10 · Fun tahtası gerçeği + kopya › kopya: canlı → piyasa + yön + kendi klavyem · blockCopy/hidden → COPY_BLOCKED · flat → NOTHING_TO_COPY
+M8 · deneme klavyesi Ranked kapısı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K4 ·'): EVET
+      ● K4 · deneme klavyesi Fun'da kalır › deneme kuşanılıyken Ranked → 409 TRIAL_IN_RANKED; kendi klavyesiyle RANKED_NOT_OPEN
+M9 · tek açık yuvası varsayılana döner
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K3 ·'): EVET
+      ● K3 · klavye başına tek açık › aynı klavyede ikinci 409 · başka klavye kuşanılınca açılır · geri dönünce 409
+M10 · deneme kapanış fiyatı bitiş yerine şimdi
+    ✓ KIRMIZI — Tests:       3 failed, 23 passed, 26 total
+    kendi testi kırıldı mı ('K7 ·'): EVET
+      ● K7 · EMBER anında trial-ended (trialIsle) › bitiş anının tikiyle kapanır, ödenir, imzalanır; kendi klavye kuşanılır
+      ● K8 · gözcü süpürmesi (oyuncu dönmese de) › denemeTara: bitiş anının tikiyle trial-ended; EMBER yazılmadan da
+      ● K8 · gözcü süpürmesi (oyuncu dönmese de) › bitiş anında fiyat yoksa açık kalır; ilk canlı tikte o anla kapanır
+M11 · First Strike imzası yazılmaz
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K9 ·'): EVET
+      ● K9 · First Strike imzalı kayıtta › source first-strike · strike-timer · costsGifted · gerçek maliyet · imza · iki tablo tek sıra
+M12 · kilit altı klavye denetimi yalnız id
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K5 ·'): EVET
+      ● K5 · kilit altında klavye değişti › 409 KEYBOARD_CHANGED · gold ve $ aynı · satır yok
+M13 · batarya kaldıraçtan değil, sabit 1
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K1 ·'): EVET
+      ● K1 · kaldıraç kuşanılmış klavyeden › Paragon +30 → 5,0× · batarya 5 gold · size × 5 · keyboardRef · kotasyon klavye adı/kademe
+M14 · kaybedilmiş efsane LEGEND_LOST'a düşmez
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('E5 ·'): EVET
+      ● E5 · engeller (deneme / efsane / Master / sahiplik) › bekçideki efsane kuşanılır; kaybedilmiş efsane 409 LEGEND_LOST
+M15 · bitişi geçmiş deneme kuşanılır
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('E5 ·'): EVET
+      ● E5 · engeller (deneme / efsane / Master / sahiplik) › bitişi geçmiş ama henüz EMBER yazılmamış deneme de kuşanılmaz (trialIsle koşmasa da)
+M16 · defter strike tablosunu okumaz
+    ✓ KIRMIZI — Tests:       1 failed, 25 passed, 26 total
+    kendi testi kırıldı mı ('K9 ·'): EVET
+      ● K9 · First Strike imzalı kayıtta › source first-strike · strike-timer · costsGifted · gerçek maliyet · imza · iki tablo tek sıra
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       26 passed, 26 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
