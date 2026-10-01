@@ -70,7 +70,7 @@
    "nedir": "Oyunun içinde profil gibi gösterilen cüzdanın.",
    "nasil": [
     "KEYS, H2O ve NFT'ler zincirden okunur ve burada gösterilir.",
-    "Günlük ödüller kesimde doğrudan cüzdanına gider ve saniyeler içinde, Phantom'da da görünür."
+    "Günlük ödüller kesimde doğrudan cüzdanına gider ve saniyeler içinde, cüzdan uygulamanda da görünür."
    ],
    "prototip": "Oyun içi cüzdan. Adres kimseye ait değil, zincirde hiçbir şey imzalanmaz."
   },

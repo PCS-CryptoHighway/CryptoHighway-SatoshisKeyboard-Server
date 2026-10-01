@@ -7,18 +7,18 @@
    "baslik": "H2O hediye et",
    "nedir": "Tasarım, henüz oyunda değil: henüz cüzdanı olmayan bir arkadaşına H2O gönder.",
    "nasil": [
-    "Tasarım, henüz oyunda değil: kendi cüzdanından Jupiter Send ile, bağlantı ya da QR kodu olarak.",
-    "Tasarım, henüz oyunda değil: arkadaşın Jupiter Mobile'da talep eder, cüzdanı orada oluşur ve oyuna onunla girer. Oynamaya başlayınca davet gold'u yine gelir.",
+    "Tasarım, henüz oyunda değil: kendi cüzdanından hediye gönderimiyle, bağlantı ya da QR kodu olarak.",
+    "Tasarım, henüz oyunda değil: arkadaşın mobil cüzdanda talep eder, cüzdanı orada oluşur ve oyuna onunla girer. Oynamaya başlayınca davet gold'u yine gelir.",
     "Tasarım, henüz oyunda değil: kimse talep etmezse süresi dolunca sana döner. Ağ ücreti dışında ücret yok, o da H2O'dan alınır."
    ],
    "prototip": "Oyun sunucusunda bugün eşya hediye edersin; H2O ve gold değil, yalnız bir arkadaşına. Eşya envanterinden hemen düşer; arkadaşın hediye koduyla alır. 7 gün içinde alınmazsa sana geri döner.",
    "dengeler": [
-    "Tasarım, henüz oyunda değil: H2O talep etmek yalnız Jupiter Mobile'da çalışır."
+    "Tasarım, henüz oyunda değil: H2O talep etmek yalnız mobil cüzdanda çalışır."
    ]
   },
   "gift.code": {
    "baslik": "Kod anahtardır",
-   "nedir": "Tasarım, henüz oyunda değil: bir Jupiter Send kodunu kim tutuyorsa H2O'yu o tutar.",
+   "nedir": "Tasarım, henüz oyunda değil: bir hediye gönderimi kodunu kim tutuyorsa H2O'yu o tutar.",
    "nasil": [
     "Tasarım, henüz oyunda değil: kod bir özel anahtar gibi çalışır.",
     "Tasarım, henüz oyunda değil: başkasının eline geçerse H2O gitmiştir.",
@@ -26,7 +26,7 @@
    ],
    "prototip": "Bu oyunda hediye kodu bir anahtar değildir: yalnız gönderdiğin arkadaşın alabilir; başka biri girerse ona böyle bir hediye olmadığı söylenir. Hediyeyi iptal edemezsin; alınmazsa 7 gün sonra geri döner.",
    "dengeler": [
-    "Tasarım, henüz oyunda değil: sızan bir Jupiter Send kodu, talep edildikten sonra geri alınamaz."
+    "Tasarım, henüz oyunda değil: sızan bir hediye gönderimi kodu, talep edildikten sonra geri alınamaz."
    ]
   }
  }

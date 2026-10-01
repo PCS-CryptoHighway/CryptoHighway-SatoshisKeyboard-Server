@@ -14,7 +14,7 @@
    "prototip": "When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.",
    "urun": "In the product, rewards are real SPL tokens (KEYS and H2O) and items can become NFTs.",
    "urunKarari": true,
-   "kararRef": "Design doc · Presentation prototype",
+   "kararRef": "Design doc · First presentation",
    "dengeler": [
     "Where the design leaves a number open, the game uses an in-game value and says so."
    ]
@@ -64,7 +64,7 @@
     "Design, not in the game yet: its scope grows with the keyboard’s tier; its quality stays the same for everyone."
    ],
    "prototip": "No model runs and nothing is sent anywhere: the lines are part of the game’s text.",
-   "urun": "Off-chain, on your device: a small open model runs in your browser with WebLLM (about 0.4 to 2 GB on first open). Your messages reach no server; real swaps are prepared with Jupiter’s hosted Trading MCP.",
+   "urun": "Off-chain, on your device: a small open model runs in your browser with WebLLM (about 0.4 to 2 GB on first open). Your messages reach no server; real swaps are prepared with a hosted swap service.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Free version (AI agent in the browser)",
    "dengeler": [

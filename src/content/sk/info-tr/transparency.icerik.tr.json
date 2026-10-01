@@ -67,7 +67,7 @@
    "baslik": "Yönlendirme geliri",
    "nedir": "Tasarım, henüz oyunda değil: Oyuncular içeride KEYS ve H2O alıp sattığında oyunun kazandığı.",
    "nasil": [
-    "İşlemler oyuna gömülü Jupiter Plugin üzerinden, zaten bağladığın cüzdanla koşar.",
+    "İşlemler oyuna gömülü swap eklentisi üzerinden, zaten bağladığın cüzdanla koşar.",
     "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; Jupiter bunun %20'sini tutar.",
     "Geri alım bütçesi için yeni gelirdir."
    ],
