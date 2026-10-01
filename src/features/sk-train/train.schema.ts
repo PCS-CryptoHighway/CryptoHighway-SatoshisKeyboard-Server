@@ -1,0 +1,419 @@
+/**
+ * TRAIN · ŞEMALAR (TS-0, 2026-10-02) — TRAIN-MIMARI-NOTU §3.4 · §3.5.
+ *
+ * İki aile, tek dosya:
+ *   (1) İÇERİK — `src/content/sk/train/{index.json, dersler/<id>.json}`.
+ *       `sema.json` bu Zod'dan ÜRETİLİR (`icerik.yukleyici.ts` › `trainSemaJson`;
+ *       `sk-train-sozlesme` bayatlığı ölçer) ve Python nöbeti
+ *       (`tools/nobet/sk_train_icerik_guard.py`) onu okur — iki kopya yok.
+ *       Her metin alanı ROLÜNÜ taşır (`rol:<ad>` → sema.json `x-rol`); rol
+ *       başına sığma bütçesi nöbette literal (M0 ölçümü, 393 pt).
+ *   (2) UÇLAR — `/sk/train/*` cevap DTO'ları (`{ data }` zarfı) + gövdeler.
+ *       Web/RN tipleri bu şemadan türetilir (`WEB-MIMARI-NOTU.md:111`); iOS
+ *       `SKTrainModelleri` aynı alanları okur (TI-0).
+ *
+ * Kurallar: sabit cevap anahtarı YOK (soru nesneleri katı; `dogru`/`cevap`
+ * alanı açılamaz) · sayaçlar elle yazılmaz (manifest katı; yükleyici türetir)
+ * · her ders sabiti kaynak izi kodu taşır · istemcide hesap yok (§3.11: tur
+ * sonucu, ücret, bakiye, ATR, kilit, karne yalnız sunucudan) · ödül alanı
+ * yalnız KARAR 4 tablosu satır verirse VAR (§3.9; yoksa alan hiç gönderilmez).
+ */
+import type { Prisma, SkTrainDolum, SkTrainIlerleme, SkTrainSefer, SkTrainSinyal, SkTrainTur } from '@prisma/client';
+import { z } from 'zod';
+
+import { KLINE_ARALIK_MS } from '../market/klines.schema';
+import { TRAIN_HATA_HTTP, TRAIN_KALIPLARI } from './kalip.arayuz';
+
+// ─── Ortak desenler ─────────────────────────────────────────────────────────
+
+/** Ders kimliği ("P01"; sonraki dersler aynı biçimde). Dosya adı = küçük harf + ".json". */
+export const DERS_ID_DESENI = /^[A-Z][A-Z0-9]{1,15}$/;
+/** Kavram defteri v3 kimliği ("T024", "Y012", "A017"; 740 kavram). */
+export const KAVRAM_ID_DESENI = /^[A-Z][0-9]{3}$/;
+/** Kaynak izi kodu: 2 harf kategori + 6 Crockford Base32 (`kaynak-izi/kayit.json` › kod_kurali). */
+export const KAYNAK_IZI_DESENI = /^[A-Z]{2}[0-9A-HJKMNP-TV-Z]{6}$/;
+/** Ders sabiti adı (pilot kodundaki ad: FEE, IV, ATRN, MMR, BAL0 …). */
+export const SABIT_ADI_DESENI = /^[A-Z][A-Z0-9_]*$/;
+/** Yol kimliği. */
+export const YOL_ID_DESENI = /^[a-z][a-z0-9-]{1,31}$/;
+/** Baştaki/sondaki boşluk yok, en az bir karakter. */
+const DOLU = /^\S(?:[\s\S]*\S)?$/;
+
+/** Rol (sığma bütçesi): TRAIN-MIMARI-NOTU §3.5; sayılar nöbette. */
+export const TRAIN_ROLLERI = ['baslik', 'vaat', 'etiket', 'satir'] as const;
+export type TrainRolu = (typeof TRAIN_ROLLERI)[number];
+
+const metin = (rol: TrainRolu) => z.string().min(1).regex(DOLU).describe(`rol:${rol}`);
+const ikiDil = (rol: TrainRolu) => z.object({ en: metin(rol), tr: metin(rol) }).strict();
+
+const ARALIKLAR = Object.keys(KLINE_ARALIK_MS) as [keyof typeof KLINE_ARALIK_MS, ...(keyof typeof KLINE_ARALIK_MS)[]];
+export const TrainAralikSemasi = z.enum(ARALIKLAR);
+export const TrainKalipSemasi = z.enum(TRAIN_KALIPLARI);
+
+// ─── (1) İÇERİK ─────────────────────────────────────────────────────────────
+
+/** Ders sabiti: değer + kaynak izi (zorunlu; ör. FEE → UCT88WB1, IV → MAVJMJWV). */
+export const DersSabitiSemasi = z
+  .object({
+    deger: z.union([z.number(), z.string().min(1), z.boolean()]),
+    kaynakIzi: z.string().regex(KAYNAK_IZI_DESENI),
+  })
+  .strict();
+
+/** Bir dildeki ders metni (iki katman: yüzeyde başlık + vaat; açıklama ⓘ'de, cümle sonuçtan sonra). */
+export const DersMetniSemasi = z
+  .object({
+    baslik: metin('baslik'),
+    vaat: metin('vaat'),
+    nasilCalisir: z.array(metin('satir')).min(1),
+    /** Sonuçtan SONRA gelen cümleler; anahtar = sonuç türü (kalıbın `sonuc` anahtarlarıyla). */
+    sonucCumleleri: z.record(z.string().regex(/^[a-z][a-zA-Z0-9-]*$/), metin('satir')),
+  })
+  .strict();
+
+/** §3.5 soru biçimleri — her soru canlı grafikte 2–3 seçenekli bir an. */
+export const SORU_BICIMLERI = ['karar-ani', 'tanima-turu', 'tahmin-turu'] as const;
+
+const soruTabani = {
+  id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,47}$/),
+  /** Mum koşulu: soru hangi aralıkta, kalıbın hangi koşulunda doğar. */
+  kurulum: z.object({ aralik: TrainAralikSemasi, kosul: z.string().min(1).regex(DOLU) }).strict(),
+  soru: ikiDil('satir'),
+  secenekler: z
+    .array(z.object({ id: z.string().regex(/^[a-z0-9][a-z0-9-]{0,23}$/), metin: ikiDil('etiket') }).strict())
+    .min(2)
+    .max(3),
+};
+/** Tanıma turunun doğrusu kuralın o anki GERÇEK mumlara uygulanmasıyla sunucuda hesaplanır. */
+const kuralPuani = z.object({ kural: z.string().min(1).regex(DOLU) }).strict();
+/** Tahmin turunu `ufukMum` mum sonra piyasa puanlar. */
+const ufukPuani = z.object({ ufukMum: z.number().int().min(1).max(500) }).strict();
+
+/**
+ * Soru — sabit cevap anahtarı YOKTUR (nesneler katı: `dogru`/`cevap` açılamaz).
+ * karar-ani: oyuncu seçer, sonucu mum verir · tanima-turu: kural + "neden"
+ * satırı zorunlu · tahmin-turu: puanı ufuk mumu kapanınca piyasa verir.
+ */
+export const SoruSemasi = z.discriminatedUnion('bicim', [
+  z.object({ ...soruTabani, bicim: z.literal('karar-ani'), puanlama: z.union([kuralPuani, ufukPuani]), neden: ikiDil('satir').optional() }).strict(),
+  z.object({ ...soruTabani, bicim: z.literal('tanima-turu'), puanlama: kuralPuani, neden: ikiDil('satir') }).strict(),
+  z.object({ ...soruTabani, bicim: z.literal('tahmin-turu'), puanlama: ufukPuani, neden: ikiDil('satir').optional() }).strict(),
+]);
+
+/** Telif ölçümü (TT tek koşu; null = ölçülmedi). `yayinda` için bayrakli = adIsabeti = 0. */
+export const TelifSemasi = z
+  .object({
+    skor: z.number().min(0).nullable(),
+    bayrakli: z.number().int().min(0).nullable(),
+    adIsabeti: z.number().int().min(0).nullable(),
+    olcumTarihi: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable(),
+  })
+  .strict();
+
+export const DERS_TURLERI = ['KARAR', 'ALGI', 'BILGI'] as const;
+export const DERS_DURUMLARI = ['taslak', 'denetimli', 'yayinda'] as const;
+export const TR_DURUMLARI = ['pending', 'onayli'] as const;
+
+export const DersSemasi = z
+  .object({
+    id: z.string().regex(DERS_ID_DESENI),
+    kavramlar: z.array(z.string().regex(KAVRAM_ID_DESENI)).min(1),
+    /** DERSLER tür kuralı: KARAR → mekanik · ALGI → tanıma turu · BİLGİ → ⓘ satırı. */
+    tur: z.enum(DERS_TURLERI),
+    kalip: TrainKalipSemasi,
+    yol: z.string().regex(YOL_ID_DESENI).nullable(),
+    durum: z.enum(DERS_DURUMLARI),
+    /** TR metnin onayı ayrı (M5 S6-b' kalıbı): yazan onaylamaz, `pending` doğar. */
+    durumTr: z.enum(TR_DURUMLARI),
+    icerikSurumu: z.number().int().min(1),
+    sabitler: z.record(z.string().regex(SABIT_ADI_DESENI), DersSabitiSemasi),
+    metin: z.object({ en: DersMetniSemasi, tr: DersMetniSemasi }).strict(),
+    /** TR'de bilerek EN kalan alanlar (ör. "nasilCalisir.2"); başka EN = TR eşitliği nöbette ihlal. */
+    enKalir: z.array(z.string().regex(/^[a-zA-Z]+(?:\.(?:[a-zA-Z0-9-]+|\*))*$/)).optional(),
+    sorular: z.array(SoruSemasi),
+    telif: TelifSemasi,
+    /** Pilot sayfası (iç kayıt; istemciye gitmez). */
+    pilotKaynagi: z.string().min(1).nullable(),
+  })
+  .strict();
+export type TrainDersi = z.infer<typeof DersSemasi>;
+
+export const YolSemasi = z
+  .object({
+    id: z.string().regex(YOL_ID_DESENI),
+    ad: ikiDil('etiket'),
+    sira: z.number().int().min(1),
+    dersler: z.array(z.string().regex(DERS_ID_DESENI)).min(1),
+    /** Yolun kavramlarını gerçek veride birlikte kullanan sefer (§9 D3); `dersler` içinden. */
+    kapanis: z.string().regex(DERS_ID_DESENI),
+    rozetId: z.string().min(1).nullable(),
+  })
+  .strict();
+
+/** Manifest — sayaç YOK (yükleyici türetir; M5 G7 dersi). */
+export const ManifestSemasi = z
+  .object({
+    surum: z.number().int().min(1),
+    yollar: z.array(YolSemasi),
+    ustalik: z
+      .object({
+        onKosul: z.string().regex(YOL_ID_DESENI).nullable(),
+        dersler: z.array(z.string().regex(DERS_ID_DESENI)),
+      })
+      .strict(),
+  })
+  .strict();
+export type TrainManifesti = z.infer<typeof ManifestSemasi>;
+
+// ─── (2) UÇLAR (§3.4) ───────────────────────────────────────────────────────
+
+/** 409/400 kodları (tek satır; hata ekranı yok). */
+export const TrainHataKoduSemasi = z.enum(Object.keys(TRAIN_HATA_HTTP) as [keyof typeof TRAIN_HATA_HTTP, ...(keyof typeof TRAIN_HATA_HTTP)[]]);
+
+const p1x = z.number().int(); // P1X tamsayı (1 P1X = 1 cent; ekranda VIRTUAL $)
+const zaman = z.string().datetime();
+
+/** Ödül satırı — YALNIZ KARAR 4 tablosu satır verirse; yoksa alan HİÇ yok (§3.9). */
+export const OdulDtoSemasi = z.object({ gold: z.number().int().min(0), rozetId: z.string().nullable() }).strict();
+
+export const OYUNCU_DERS_DURUMLARI = ['bitti', 'devam', 'acik', 'kilitli'] as const;
+
+export const DersKartiDtoSemasi = z
+  .object({
+    id: z.string(),
+    baslik: z.string(),
+    vaat: z.string(),
+    kalip: TrainKalipSemasi,
+    tur: z.enum(DERS_TURLERI),
+    yol: z.string().nullable(),
+    /** Süre = gerçek: mum aralığı × tur (uydurma dakika yok). */
+    sure: z.object({ aralik: z.string(), tur: z.number().int().min(1) }).strict(),
+    kaynakIzleri: z.array(z.string()),
+    oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
+    /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
+    kosul: z.string().nullable(),
+  })
+  .strict();
+
+export const DersDetayDtoSemasi = DersKartiDtoSemasi.extend({
+  nasilCalisir: z.array(z.string()),
+  sabitler: z.record(z.object({ deger: z.union([z.number(), z.string(), z.boolean()]), kaynakIzi: z.string() }).strict()),
+}).strict();
+
+export const DolumDtoSemasi = z
+  .object({
+    zaman,
+    /** Dec(36,6) dize (kayıpsız). */
+    fiyat: z.string(),
+    adet: z.string(),
+    yon: z.enum(['BUY', 'SELL']),
+    ucretP1x: p1x,
+    kaynak: z.string(),
+  })
+  .strict();
+
+export const TurDtoSemasi = z
+  .object({
+    id: z.string(),
+    sira: z.number().int(),
+    kalip: TrainKalipSemasi,
+    durum: z.enum(['BEKLIYOR', 'ACIK', 'KAPANDI', 'KACIRILDI_GECERLI', 'KACIRILDI_HATA', 'VOID']),
+    sembol: z.string(),
+    aralik: z.string(),
+    acilisMumMs: z.number().int().nullable(),
+    kapanisMumMs: z.number().int().nullable(),
+    karar: z.record(z.unknown()),
+    sonuc: z.record(z.unknown()).nullable(),
+    netP1x: p1x.nullable(),
+    ucretP1x: p1x,
+    oyuncuKarari: z.boolean(),
+    /** Oyuncunun kararını verdiği an (seri günü bu anın UTC günü, §3.9). */
+    kararAni: zaman.nullable(),
+    kapatan: z.enum(['OYUNCU', 'SUNUCU']).nullable(),
+    sinyalId: z.string().nullable(),
+    olusturuldu: zaman,
+    kapandi: zaman.nullable(),
+    dolumlar: z.array(DolumDtoSemasi),
+    odul: OdulDtoSemasi.optional(),
+  })
+  .strict();
+
+export const SeferDtoSemasi = z
+  .object({
+    id: z.string(),
+    dersId: z.string(),
+    durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID']),
+    baslangicP1x: p1x,
+    bakiyeP1x: p1x,
+    hedefTur: z.number().int(),
+    bitenTur: z.number().int(),
+    acildi: zaman,
+    bitti: zaman.nullable(),
+    /** Defter = turların akan listesi (KARAR 2). */
+    turlar: z.array(TurDtoSemasi),
+    karne: z.record(z.unknown()).nullable(),
+    /** Sıradaki tur ne zaman (sunucunun mum takvimi); bilinmiyorsa null. */
+    siradakiTur: zaman.nullable(),
+    odul: OdulDtoSemasi.optional(),
+  })
+  .strict();
+
+export const SinyalDtoSemasi = z
+  .object({
+    id: z.string(),
+    dersId: z.string(),
+    sembol: z.string(),
+    aralik: z.string(),
+    mumMs: z.number().int(),
+    yon: z.enum(['LONG', 'SHORT']),
+    pencereBitis: zaman,
+    /** Kural açık (KARAR 5): sinyali doğuran kuralın girdileri. */
+    kural: z.record(z.unknown()),
+    olusturuldu: zaman,
+  })
+  .strict();
+
+export const YolDtoSemasi = z
+  .object({
+    id: z.string(),
+    ad: z.string(),
+    sira: z.number().int(),
+    dersler: z.array(z.object({ id: z.string(), oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI) }).strict()),
+    kapanis: z.string(),
+    biten: z.number().int().min(0),
+    yayindaki: z.number().int().min(0),
+    kilitli: z.boolean(),
+    kosul: z.string().nullable(),
+    rozet: z.object({ id: z.string(), kazanildi: z.boolean() }).strict().nullable(),
+  })
+  .strict();
+
+export const UstalikDtoSemasi = z
+  .object({ acik: z.boolean(), kosul: z.string().nullable(), yayindakiDers: z.number().int().min(0) })
+  .strict();
+
+export const HomeDtoSemasi = z
+  .object({
+    bugununDersi: DersKartiDtoSemasi.nullable(),
+    yollar: z.array(YolDtoSemasi),
+    sayaclar: z
+      .object({
+        bitenDers: z.number().int().min(0),
+        karneOrtalamasi: z.number().nullable(),
+        /** Tek seri: `UserMissionProgress.currentStreak` (ikinci sayaç yok). */
+        dailyStreak: z.number().int().min(0),
+      })
+      .strict(),
+    ustalik: UstalikDtoSemasi,
+    nabiz: z.object({ bekleyenKarne: z.number().int().min(0), acikSinyal: z.number().int().min(0) }).strict(),
+  })
+  .strict();
+
+export const YollarDtoSemasi = z.object({ yollar: z.array(YolDtoSemasi), ustalik: UstalikDtoSemasi }).strict();
+
+export const IlerlemeDersDtoSemasi = z
+  .object({ dersId: z.string(), bitenSefer: z.number().int().min(0), enIyiKarne: z.record(z.unknown()).nullable(), sonOynama: zaman.nullable() })
+  .strict();
+
+export const IlerlemeDtoSemasi = z
+  .object({
+    seferler: z.array(
+      z
+        .object({ id: z.string(), dersId: z.string(), durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID']), bitti: zaman.nullable(), karne: z.record(z.unknown()).nullable() })
+        .strict(),
+    ),
+    /** Ders başına: biten sefer, en iyi karne, son oynama (`SkTrainIlerleme`). */
+    dersler: z.array(IlerlemeDersDtoSemasi),
+    /** P02 kişisel süre (sinyalden girişe) — ≥ 5 ölçümden sonra; öncesi null (KARAR 14). */
+    kisiselSure: z.object({ olcum: z.number().int().min(5), ortalamaMs: z.number(), medyanMs: z.number() }).strict().nullable(),
+  })
+  .strict();
+
+// Gövdeler -------------------------------------------------------------------
+
+/**
+ * POST /sefer/:id/tur — `karar` kalıbın KENDİ Zod'uyla doğrulanır
+ * (`TrainKalibi.dogrula`, TS-2x); burada yalnız zarf + kalıp ayrımı.
+ */
+export const TurAcGovdesiSemasi = z.object({ kalip: TrainKalipSemasi, karar: z.record(z.unknown()) }).strict();
+/** POST /tur/:id/karar — gövde kalıbın `kararVer`ine gider. */
+export const KararGovdesiSemasi = z.object({ karar: z.record(z.unknown()) }).strict();
+/** GET /dersler?yol= */
+export const DerslerSorgusuSemasi = z.object({ yol: z.string().regex(YOL_ID_DESENI).optional() }).strict();
+
+/** `{ data }` zarfı. */
+export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();
+
+// ─── DB satırı → DTO (BigInt · Decimal · Date dönüşümünün TEK yeri) ─────────
+
+export type OdulDto = z.infer<typeof OdulDtoSemasi>;
+export type DolumDto = z.infer<typeof DolumDtoSemasi>;
+export type TurDto = z.infer<typeof TurDtoSemasi>;
+export type SeferDto = z.infer<typeof SeferDtoSemasi>;
+export type SinyalDto = z.infer<typeof SinyalDtoSemasi>;
+export type IlerlemeDersDto = z.infer<typeof IlerlemeDersDtoSemasi>;
+
+/** BigInt (P1X · epoch ms) → sayı; güvenli tamsayı değilse hata (sessiz kesme yok). */
+export function guvenliSayi(b: bigint): number {
+  const n = Number(b);
+  if (!Number.isSafeInteger(n)) throw new RangeError(`train: güvenli tamsayı değil: ${b}`);
+  return n;
+}
+const sayiYaDaNull = (b: bigint | null) => (b === null ? null : guvenliSayi(b));
+const iso = (d: Date | null) => (d === null ? null : d.toISOString());
+/** Json sütunu → düz nesne; nesne değilse hata (uydurma boş nesne yok). */
+function nesne(j: Prisma.JsonValue): Record<string, unknown>;
+function nesne(j: Prisma.JsonValue | null): Record<string, unknown> | null;
+function nesne(j: Prisma.JsonValue | null): Record<string, unknown> | null {
+  if (j === null) return null;
+  if (typeof j !== 'object' || Array.isArray(j)) throw new RangeError('train: JSON sütunu nesne değil');
+  return j as Record<string, unknown>;
+}
+
+export function dolumDto(d: SkTrainDolum): DolumDto {
+  return DolumDtoSemasi.parse({
+    zaman: d.zaman.toISOString(), fiyat: d.fiyat.toString(), adet: d.adet.toString(), yon: d.yon,
+    ucretP1x: guvenliSayi(d.ucretP1x), kaynak: d.kaynak,
+  });
+}
+
+/** `odul` YALNIZ KARAR 4 tablosu satır verdiyse geçilir; yoksa alan hiç yazılmaz (§3.9). */
+export function turDto(t: SkTrainTur & { dolumlar: SkTrainDolum[] }, odul?: OdulDto): TurDto {
+  return TurDtoSemasi.parse({
+    id: t.id, sira: t.sira, kalip: t.kalip, durum: t.durum, sembol: t.sembol, aralik: t.aralik,
+    acilisMumMs: sayiYaDaNull(t.acilisMumMs), kapanisMumMs: sayiYaDaNull(t.kapanisMumMs),
+    karar: nesne(t.kararJson), sonuc: nesne(t.sonucJson), netP1x: sayiYaDaNull(t.netP1x), ucretP1x: guvenliSayi(t.ucretP1x),
+    oyuncuKarari: t.oyuncuKarari, kararAni: iso(t.kararAni), kapatan: t.kapatan, sinyalId: t.sinyalId,
+    olusturuldu: t.olusturuldu.toISOString(), kapandi: iso(t.kapandi),
+    dolumlar: [...t.dolumlar].sort((a, b) => a.zaman.getTime() - b.zaman.getTime()).map(dolumDto),
+    ...(odul ? { odul } : {}),
+  });
+}
+
+/** Defter = turların akan listesi (sıraya göre). `siradakiTur` sunucunun mum takviminden. */
+export function seferDto(
+  s: SkTrainSefer & { turlar: Array<SkTrainTur & { dolumlar: SkTrainDolum[] }> },
+  siradakiTur: Date | null,
+  odul?: OdulDto,
+): SeferDto {
+  return SeferDtoSemasi.parse({
+    id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
+    hedefTur: s.hedefTur, bitenTur: s.bitenTur, acildi: s.acildi.toISOString(), bitti: iso(s.bitti),
+    turlar: [...s.turlar].sort((a, b) => a.sira - b.sira).map((t) => turDto(t)),
+    karne: nesne(s.karneJson), siradakiTur: iso(siradakiTur),
+    ...(odul ? { odul } : {}),
+  });
+}
+
+export function sinyalDto(s: SkTrainSinyal): SinyalDto {
+  return SinyalDtoSemasi.parse({
+    id: s.id, dersId: s.dersId, sembol: s.sembol, aralik: s.aralik, mumMs: guvenliSayi(s.mumMs), yon: s.yon,
+    pencereBitis: s.pencereBitis.toISOString(), kural: nesne(s.kuralJson), olusturuldu: s.olusturuldu.toISOString(),
+  });
+}
+
+export function ilerlemeDersDto(i: SkTrainIlerleme): IlerlemeDersDto {
+  return IlerlemeDersDtoSemasi.parse({
+    dersId: i.dersId, bitenSefer: i.bitenSefer, enIyiKarne: nesne(i.enIyiKarneJson), sonOynama: iso(i.sonOynama),
+  });
+}

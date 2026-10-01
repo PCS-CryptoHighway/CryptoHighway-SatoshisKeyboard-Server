@@ -1,0 +1,404 @@
+/**
+ * TRAIN · KALIP ARAYÜZÜ + BELLEK İÇİ TUR MOTORU (TS-0, 2026-10-02)
+ * TRAIN-MIMARI-NOTU §3.3 · §3.6 · §3.7 · §3.9 · §3.11.
+ *
+ * Bir ders = bir KALIP (saf kural) + ders sabitleri (pilot sayfasından aynen,
+ * her biri kaynak izi kodlu). Kalıp DB/Redis/saat bilmez; tur makinesini
+ * yürüten taraf (TS-1 `tur.service` — DB; burada `BellekTurMotoru` — test
+ * ikizi) mumu, canlı fiyatı ve saati dışarıdan verir. Kalıplar (TS-2x) bu
+ * ikize karşı vektörle sınanır; vektör = pilot sayfasının kendi hesabı.
+ *
+ * Tur makinesi: BEKLIYOR → ACIK → KAPANDI | VOID; sinyal turu BEKLIYOR →
+ * KACIRILDI_GECERLI | KACIRILDI_HATA (KARAR 12/14). Her geçiş yalnız izinli
+ * öncekiden (DB'de koşullu `UPDATE … WHERE durum = <önceki>`), terminal tur
+ * no-op'tur (aynı tur iki kez kapanmaz); `idemKey` aynı turu iki kez açmaz.
+ * Kapanmamış mum karar vermez: motor `closeTime < şimdi` olmayan mumu kalıba
+ * hiç vermez. Canlı fiyat bayatsa (yaş > `tazeMs`) yeni tur BAŞLAMAZ
+ * (`MARKET_OFFLINE`, §3.7). Sessiz sabit fiyat, tahmini mum, replay yok.
+ *
+ * Birim: P1X tamsayı (h.34: 1 P1X = 1 cent; ekranda VIRTUAL $). Dolum ücreti
+ * = fiyat × adet × oran → en yakın cent; terminalle aynı yuvarlama: ücret $
+ * olarak `perps.rules.ts:125` (`size * bps`), P1X'e `para.rules.ts:23-26`
+ * `dolardanP1x` (Math.round). Oran ders sabitidir (KARAR 3, `UCT88WB1`).
+ * Ders bakiyesi oyuncunun cüzdanına dokunmaz (KARAR 11; §3.3).
+ *
+ * Biten deneyim (§3.9): `oyuncuKarari ∧ KAPANDI`. VOID, kaçırma, oyuncu
+ * yokken süresi dolan çağrı seriye/ödüle SAYILMAZ (KARAR 9b) → `bitenDeneyimMi`.
+ *
+ * ⚠ SAF: prisma/express/redis yok, `Date.now()` yok (saat enjekte).
+ */
+import type { SkTrainKapatan, SkTrainSeferDurum, SkTrainTurDurum } from '@prisma/client'
+
+import type { Mum } from '../market/klines.service'
+import { dolardanP1x } from '../sk-cekirdek/para.rules'
+
+/** Bilinen kalıplar (§3.6 tablo). Yeni kalıp = yeni saf dosya + vektör + bu listeye satır (göç yok). */
+export const TRAIN_KALIPLARI = [
+  'tp-sl-tur',
+  'sinyal-seferi',
+  'cagri',
+  'bolge',
+  'zamana-yayma',
+  'likidite',
+  'tasfiye',
+] as const
+export type TrainKalipId = (typeof TRAIN_KALIPLARI)[number]
+
+export type TrainTurDurumu = `${SkTrainTurDurum}`
+export type TrainSeferDurumu = `${SkTrainSeferDurum}`
+export type TrainKapatan = `${SkTrainKapatan}`
+
+/** Terminal tur durumları: buradan çıkış yok. */
+export const TERMINAL_TUR_DURUMLARI: ReadonlySet<TrainTurDurumu> = new Set([
+  'KAPANDI',
+  'KACIRILDI_GECERLI',
+  'KACIRILDI_HATA',
+  'VOID',
+])
+
+/** İzinli geçişler (aynı duruma kalmak "devam"dır, geçiş sayılmaz). */
+export const TUR_GECISLERI: Readonly<Record<TrainTurDurumu, readonly TrainTurDurumu[]>> = {
+  BEKLIYOR: ['ACIK', 'KACIRILDI_GECERLI', 'KACIRILDI_HATA', 'VOID'],
+  ACIK: ['KAPANDI', 'VOID'],
+  KAPANDI: [],
+  KACIRILDI_GECERLI: [],
+  KACIRILDI_HATA: [],
+  VOID: [],
+}
+
+/** §3.4 hata kodları → HTTP. İstemci tek satır gösterir; hata ekranı yok. */
+export const TRAIN_HATA_HTTP = {
+  MARKET_OFFLINE: 409,
+  LESSON_LOCKED: 409,
+  WINDOW_CLOSED: 409,
+  ROUND_CLOSED: 409,
+  CAMPAIGN_CLOSED: 409,
+  INVALID_DECISION: 400,
+} as const
+export type TrainHataKodu = keyof typeof TRAIN_HATA_HTTP
+
+export class TrainHatasi extends Error {
+  readonly kod: TrainHataKodu
+  readonly ayrinti?: Record<string, unknown>
+  constructor(kod: TrainHataKodu, mesaj: string, ayrinti?: Record<string, unknown>) {
+    super(mesaj)
+    this.name = 'TrainHatasi'
+    this.kod = kod
+    this.ayrinti = ayrinti
+    Object.setPrototypeOf(this, new.target.prototype)
+  }
+  get http(): number {
+    return TRAIN_HATA_HTTP[this.kod]
+  }
+}
+
+/** Ders sabiti: değer + kaynak izi kodu (ders JSON `sabitler`; kod zorunlu). */
+export interface DersSabiti {
+  deger: number | string | boolean
+  kaynakIzi: string
+}
+export type DersSabitleri = Readonly<Record<string, DersSabiti>>
+
+/** Sayısal sabit oku; yoksa ya da sayı değilse hata (sabit uydurulmaz). */
+export function sayiSabiti(sabitler: DersSabitleri, ad: string): number {
+  const s = sabitler[ad]
+  if (!s || typeof s.deger !== 'number' || !Number.isFinite(s.deger)) {
+    throw new RangeError(`train: sayısal sabit yok: ${ad}`)
+  }
+  return s.deger
+}
+
+/** Canlı giriş fiyatı (`market:ticks:<SYM>:1s` son örnek; TS-1 `canli.fiyat.ts`). */
+export interface CanliFiyat {
+  sembol: string
+  fiyat: number
+  zamanMs: number
+}
+
+export type DolumYonu = 'BUY' | 'SELL'
+
+/** Kalıbın ürettiği dolum (DB: `SkTrainDolum`). */
+export interface KalipDolumu {
+  zamanMs: number
+  fiyat: number
+  adet: number
+  yon: DolumYonu
+  ucretP1x: number
+  /** "canli-1s" | "mum-15m:<openTime>" | "depth-500:<ts>" */
+  kaynak: string
+}
+
+/** Dolum ücreti (KARAR 3): fiyat × adet × oran → P1X (en yakın cent, terminal yuvarlaması). */
+export function dolumUcretiP1x(fiyat: number, adet: number, oran: number): number {
+  if (!(oran >= 0) || !Number.isFinite(oran)) throw new RangeError(`train: geçersiz ücret oranı ${oran}`)
+  return dolardanP1x(Math.abs(fiyat * adet) * oran)
+}
+
+/** Kalıba gösterilen tur (salt okunur). */
+export interface TurGorunumu<K, S> {
+  kalip: TrainKalipId
+  durum: TrainTurDurumu
+  sembol: string
+  aralik: string
+  karar: K
+  durumVerisi: S
+  acilisMumMs: number | null
+  /** Kalıba en son verilen kapanmış mumun açılışı; yeni mumlar bundan sonrakilerdir. */
+  sonIslenenMumMs: number | null
+  dolumlar: readonly KalipDolumu[]
+  oyuncuKarari: boolean
+}
+
+/** Turun açılışı. */
+export interface KalipAcilisi<S> {
+  durum: 'BEKLIYOR' | 'ACIK'
+  sembol: string
+  /** Kalıbın beslendiği mum aralığı ("15m", "5m", …; P07 gibi anlık kalıpta "-"). */
+  aralik: string
+  dolumlar: readonly KalipDolumu[]
+  durumVerisi: S
+}
+
+/** Bir ilerleme adımı. Terminal durumda `netP1x` ve `sonuc` zorunlu (VOID hariç: net yok). */
+export interface KalipAdimi<S> {
+  durum: TrainTurDurumu
+  /** Yalnız BU adımda doğan dolumlar. */
+  dolumlar: readonly KalipDolumu[]
+  durumVerisi: S
+  netP1x?: number
+  sonuc?: Record<string, unknown>
+  /** Kalıp seferi bu turla bitiriyorsa (ör. iflas çizgisi). Yoksa motor `hedefTur`a bakar. */
+  seferSonu?: 'BITTI' | 'IFLAS'
+}
+
+/**
+ * Saf kalıp (§3.6). `dogrula` karar gövdesini kalıbın Zod'uyla doğrular
+ * (geçersizse `TrainHatasi('INVALID_DECISION')`); `ac` turu açar; `ilerlet`
+ * yalnız KAPANMIŞ yeni mumlarla turu yürütür; `kararVer` açık tur içindeki
+ * karardır (P02 giriş, P03 çağrı, P06 planı durdurma).
+ */
+export interface TrainKalibi<K, S> {
+  readonly id: TrainKalipId
+  /** Açılış canlı fiyat ister mi (ister ve bayatsa MARKET_OFFLINE). */
+  readonly canliFiyatGerekir: boolean
+  dogrula(sabitler: DersSabitleri, karar: unknown): K
+  ac(sabitler: DersSabitleri, karar: K, canli: CanliFiyat | null): KalipAcilisi<S>
+  ilerlet(sabitler: DersSabitleri, tur: TurGorunumu<K, S>, kapanmisMumlar: readonly Mum[]): KalipAdimi<S>
+  kararVer?(sabitler: DersSabitleri, tur: TurGorunumu<K, S>, karar: unknown, canli: CanliFiyat | null, simdiMs: number): KalipAdimi<S>
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export type HerhangiKalip = TrainKalibi<any, any>
+
+/** §3.9 biten deneyim: oyuncunun kendi kararıyla açılmış VE gerçek mumla KAPANDI. */
+export function bitenDeneyimMi(tur: { oyuncuKarari: boolean; durum: TrainTurDurumu }): boolean {
+  return tur.oyuncuKarari && tur.durum === 'KAPANDI'
+}
+
+/** Canlı fiyat taze mi (yaş ≤ tazeMs). Gelecekten gelen örnek de bayattır (saat kayması). */
+export function canliTazeMi(canli: CanliFiyat | null, simdiMs: number, tazeMs: number): boolean {
+  return !!canli && Number.isFinite(canli.fiyat) && canli.fiyat > 0 && canli.zamanMs <= simdiMs && simdiMs - canli.zamanMs <= tazeMs
+}
+
+// ─── BELLEK İÇİ TUR MOTORU (test ikizi; DB'li eşi TS-1 `tur.service`) ────────
+
+export interface BellekSefer {
+  id: string
+  userId: string
+  dersId: string
+  icerikSurumu: number
+  durum: TrainSeferDurumu
+  baslangicP1x: number
+  bakiyeP1x: number
+  hedefTur: number
+  bitenTur: number
+  sabitler: DersSabitleri
+}
+
+export interface BellekTur {
+  id: string
+  seferId: string
+  userId: string
+  sira: number
+  kalip: TrainKalipId
+  durum: TrainTurDurumu
+  sembol: string
+  aralik: string
+  acilisMumMs: number | null
+  kapanisMumMs: number | null
+  sonIslenenMumMs: number | null
+  karar: unknown
+  durumVerisi: unknown
+  sonuc: Record<string, unknown> | null
+  netP1x: number | null
+  ucretP1x: number
+  oyuncuKarari: boolean
+  kararAniMs: number | null
+  kapatan: TrainKapatan | null
+  sinyalId: string | null
+  idemKey: string
+  dolumlar: KalipDolumu[]
+  /** Geçiş günlüğü (önceki → sonraki); test makinenin yolunu okur. */
+  gecisler: Array<[TrainTurDurumu, TrainTurDurumu]>
+}
+
+export interface BellekMotorAyari {
+  /** Enjekte saat (epoch ms). */
+  saat: () => number
+  /** Canlı fiyat tazelik sınırı — çağıran `strike.fiyat.ts` › `TAZE_MS`i verir (tek kaynak). */
+  tazeMs: number
+  kaliplar: readonly HerhangiKalip[]
+}
+
+export class BellekTurMotoru {
+  readonly seferler = new Map<string, BellekSefer>()
+  readonly turlar = new Map<string, BellekTur>()
+  private readonly idem = new Map<string, string>()
+  private readonly kaliplar: ReadonlyMap<TrainKalipId, HerhangiKalip>
+  private sayac = 0
+
+  constructor(private readonly ayar: BellekMotorAyari) {
+    this.kaliplar = new Map(ayar.kaliplar.map((k) => [k.id, k]))
+  }
+
+  private yeniId(on: string): string {
+    this.sayac += 1
+    return `${on}-${this.sayac}`
+  }
+
+  private kalip(id: TrainKalipId): HerhangiKalip {
+    const k = this.kaliplar.get(id)
+    if (!k) throw new RangeError(`train: kalıp yok: ${id}`)
+    return k
+  }
+
+  /** Sefer aç (idempotent: aynı oyuncu + ders için açık sefer varsa onu döner — §3.2 tek açık sefer). */
+  seferAc(g: { userId: string; dersId: string; icerikSurumu: number; baslangicP1x: number; hedefTur: number; sabitler: DersSabitleri }): BellekSefer {
+    for (const s of this.seferler.values()) {
+      if (s.userId === g.userId && s.dersId === g.dersId && s.durum === 'ACIK') return s
+    }
+    if (!Number.isInteger(g.baslangicP1x) || g.baslangicP1x <= 0) throw new RangeError('train: başlangıç bakiyesi pozitif tamsayı P1X olmalı')
+    if (!Number.isInteger(g.hedefTur) || g.hedefTur < 1) throw new RangeError('train: hedef tur ≥ 1')
+    const s: BellekSefer = { id: this.yeniId('sefer'), durum: 'ACIK', bakiyeP1x: g.baslangicP1x, bitenTur: 0, ...g }
+    this.seferler.set(s.id, s)
+    return s
+  }
+
+  private gorunum(t: BellekTur): TurGorunumu<unknown, unknown> {
+    return {
+      kalip: t.kalip, durum: t.durum, sembol: t.sembol, aralik: t.aralik, karar: t.karar, durumVerisi: t.durumVerisi,
+      acilisMumMs: t.acilisMumMs, sonIslenenMumMs: t.sonIslenenMumMs, dolumlar: [...t.dolumlar], oyuncuKarari: t.oyuncuKarari,
+    }
+  }
+
+  /** Tur aç. Aynı `idemKey` ikinci kez gelirse ilk tur döner (yan etki yok). */
+  turAc(g: { seferId: string; kalip: TrainKalipId; karar: unknown; canli: CanliFiyat | null; idemKey: string; oyuncuKarari: boolean; sinyalId?: string | null }): BellekTur {
+    const onceki = this.idem.get(g.idemKey)
+    if (onceki) return this.turlar.get(onceki)!
+    const sefer = this.seferler.get(g.seferId)
+    if (!sefer) throw new RangeError(`train: sefer yok: ${g.seferId}`)
+    if (sefer.durum !== 'ACIK') throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign is closed', { durum: sefer.durum })
+    const kalip = this.kalip(g.kalip)
+    const simdi = this.ayar.saat()
+    const karar = kalip.dogrula(sefer.sabitler, g.karar)
+    if (kalip.canliFiyatGerekir && !canliTazeMi(g.canli, simdi, this.ayar.tazeMs)) {
+      throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { yasMs: g.canli ? simdi - g.canli.zamanMs : null })
+    }
+    const acilis = kalip.ac(sefer.sabitler, karar, g.canli)
+    if (acilis.durum !== 'ACIK' && acilis.durum !== 'BEKLIYOR') throw new RangeError(`train: açılış durumu ${acilis.durum as string}`)
+    const sira = [...this.turlar.values()].filter((t) => t.seferId === sefer.id).length + 1
+    const tur: BellekTur = {
+      id: this.yeniId('tur'), seferId: sefer.id, userId: sefer.userId, sira, kalip: g.kalip, durum: acilis.durum,
+      sembol: acilis.sembol, aralik: acilis.aralik, acilisMumMs: null, kapanisMumMs: null, sonIslenenMumMs: null,
+      karar, durumVerisi: acilis.durumVerisi, sonuc: null, netP1x: null,
+      ucretP1x: acilis.dolumlar.reduce((a, d) => a + d.ucretP1x, 0), oyuncuKarari: g.oyuncuKarari,
+      kararAniMs: g.oyuncuKarari ? simdi : null, kapatan: null, sinyalId: g.sinyalId ?? null, idemKey: g.idemKey,
+      dolumlar: [...acilis.dolumlar], gecisler: [],
+    }
+    this.turlar.set(tur.id, tur)
+    this.idem.set(g.idemKey, tur.id)
+    return tur
+  }
+
+  /** Koşullu geçiş: yalnız izinli öncekiden; terminal tur değişmez. */
+  private uygula(tur: BellekTur, adim: KalipAdimi<unknown>, kapatan: TrainKapatan): BellekTur {
+    const onceki = tur.durum
+    if (adim.durum !== onceki && !TUR_GECISLERI[onceki].includes(adim.durum)) {
+      throw new RangeError(`train: izinsiz geçiş ${onceki} → ${adim.durum}`)
+    }
+    if (adim.durum === 'KAPANDI' && adim.durum !== onceki && !Number.isInteger(adim.netP1x)) {
+      throw new RangeError('train: KAPANDI tur tamsayı netP1x ister')
+    }
+    tur.dolumlar.push(...adim.dolumlar)
+    tur.ucretP1x += adim.dolumlar.reduce((a, d) => a + d.ucretP1x, 0)
+    tur.durumVerisi = adim.durumVerisi
+    if (adim.durum === onceki) return tur
+    tur.gecisler.push([onceki, adim.durum])
+    tur.durum = adim.durum
+    if (!TERMINAL_TUR_DURUMLARI.has(adim.durum)) return tur
+    tur.kapatan = kapatan
+    tur.sonuc = adim.sonuc ?? null
+    const sefer = this.seferler.get(tur.seferId)!
+    if (adim.durum === 'VOID') return tur
+    if (adim.durum === 'KAPANDI') {
+      tur.netP1x = adim.netP1x!
+      sefer.bakiyeP1x += adim.netP1x!
+      sefer.bitenTur += 1
+    }
+    if (adim.seferSonu) sefer.durum = adim.seferSonu
+    else if (sefer.bitenTur >= sefer.hedefTur) sefer.durum = 'BITTI'
+    return tur
+  }
+
+  /**
+   * Kapanmış mumları işle. Yalnız `closeTime < şimdi` olan VE bu tura daha
+   * önce verilmemiş mumlar, eskiden yeniye kalıba gider. Terminal tur no-op.
+   */
+  mumlariIsle(turId: string, mumlar: readonly Mum[], kapatan: TrainKapatan = 'SUNUCU'): BellekTur {
+    const tur = this.turlar.get(turId)
+    if (!tur) throw new RangeError(`train: tur yok: ${turId}`)
+    if (TERMINAL_TUR_DURUMLARI.has(tur.durum)) return tur
+    const simdi = this.ayar.saat()
+    const yeni = mumlar
+      .filter((m) => m.closeTime < simdi && (tur.sonIslenenMumMs === null || m.openTime > tur.sonIslenenMumMs))
+      .slice()
+      .sort((a, b) => a.openTime - b.openTime)
+    if (yeni.length === 0) return tur
+    const sefer = this.seferler.get(tur.seferId)!
+    const adim = this.kalip(tur.kalip).ilerlet(sefer.sabitler, this.gorunum(tur), yeni)
+    tur.acilisMumMs ??= yeni[0]!.openTime
+    tur.sonIslenenMumMs = yeni[yeni.length - 1]!.openTime
+    const sonra = this.uygula(tur, adim, kapatan)
+    if (TERMINAL_TUR_DURUMLARI.has(sonra.durum)) sonra.kapanisMumMs = sonra.sonIslenenMumMs
+    return sonra
+  }
+
+  /** Açık tur içindeki oyuncu kararı (§3.4 POST /tur/:id/karar). */
+  kararVer(turId: string, karar: unknown, canli: CanliFiyat | null): BellekTur {
+    const tur = this.turlar.get(turId)
+    if (!tur) throw new RangeError(`train: tur yok: ${turId}`)
+    if (TERMINAL_TUR_DURUMLARI.has(tur.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: tur.durum })
+    const kalip = this.kalip(tur.kalip)
+    if (!kalip.kararVer) throw new TrainHatasi('INVALID_DECISION', 'This round takes no in-round decision')
+    const simdi = this.ayar.saat()
+    if (kalip.canliFiyatGerekir && !canliTazeMi(canli, simdi, this.ayar.tazeMs)) {
+      throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale')
+    }
+    const sefer = this.seferler.get(tur.seferId)!
+    const adim = kalip.kararVer(sefer.sabitler, this.gorunum(tur), karar, canli, simdi)
+    const sonra = this.uygula(tur, adim, 'OYUNCU')
+    if (!sonra.oyuncuKarari) {
+      sonra.oyuncuKarari = true
+      sonra.kararAniMs = simdi
+    }
+    return sonra
+  }
+
+  /** Gerçek veri alınamadı (§3.7): tur VOID, kayıt kalır, bakiye/seri/ödül yok. */
+  voidEt(turId: string, neden: string): BellekTur {
+    const tur = this.turlar.get(turId)
+    if (!tur) throw new RangeError(`train: tur yok: ${turId}`)
+    if (TERMINAL_TUR_DURUMLARI.has(tur.durum)) return tur
+    return this.uygula(tur, { durum: 'VOID', dolumlar: [], durumVerisi: tur.durumVerisi, sonuc: { void: neden } }, 'SUNUCU')
+  }
+}

@@ -5153,3 +5153,105 @@ ALTER TABLE "SkKumHavuzu" ADD CONSTRAINT "SkKumHavuzu_userId_fkey"
 
 ALTER TABLE "SkSunumKaydi" ADD CONSTRAINT "SkSunumKaydi_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · TRAIN · TS-0 · sefer · tur · dolum · sinyal · ilerleme (2026-10-02) — taban aynası (göç `20261011160000_sk_train`)
+CREATE TYPE "SkTrainSeferDurum" AS ENUM ('ACIK', 'BITTI', 'IFLAS', 'VOID');
+CREATE TYPE "SkTrainTurDurum" AS ENUM ('BEKLIYOR', 'ACIK', 'KAPANDI', 'KACIRILDI_GECERLI', 'KACIRILDI_HATA', 'VOID');
+CREATE TYPE "SkTrainKapatan" AS ENUM ('OYUNCU', 'SUNUCU');
+CREATE TABLE "SkTrainSefer" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "dersId" TEXT NOT NULL,
+    "icerikSurumu" INTEGER NOT NULL,
+    "durum" "SkTrainSeferDurum" NOT NULL DEFAULT 'ACIK',
+    "baslangicP1x" BIGINT NOT NULL,
+    "bakiyeP1x" BIGINT NOT NULL,
+    "hedefTur" INTEGER NOT NULL,
+    "bitenTur" INTEGER NOT NULL DEFAULT 0,
+    "acildi" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "bitti" TIMESTAMP(3),
+    "karneJson" JSONB,
+
+    CONSTRAINT "SkTrainSefer_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE "SkTrainTur" (
+    "id" TEXT NOT NULL,
+    "seferId" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "sira" INTEGER NOT NULL,
+    "kalip" TEXT NOT NULL,
+    "durum" "SkTrainTurDurum" NOT NULL DEFAULT 'BEKLIYOR',
+    "sembol" TEXT NOT NULL,
+    "aralik" TEXT NOT NULL,
+    "acilisMumMs" BIGINT,
+    "kapanisMumMs" BIGINT,
+    "kararJson" JSONB NOT NULL,
+    "sonucJson" JSONB,
+    "netP1x" BIGINT,
+    "ucretP1x" BIGINT NOT NULL DEFAULT 0,
+    "oyuncuKarari" BOOLEAN NOT NULL,
+    "kararAni" TIMESTAMP(3),
+    "kapatan" "SkTrainKapatan",
+    "sinyalId" TEXT,
+    "idemKey" TEXT NOT NULL,
+    "olusturuldu" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "kapandi" TIMESTAMP(3),
+
+    CONSTRAINT "SkTrainTur_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE "SkTrainDolum" (
+    "id" TEXT NOT NULL,
+    "turId" TEXT NOT NULL,
+    "zaman" TIMESTAMP(3) NOT NULL,
+    "fiyat" DECIMAL(36,6) NOT NULL,
+    "adet" DECIMAL(36,6) NOT NULL,
+    "yon" TEXT NOT NULL,
+    "ucretP1x" BIGINT NOT NULL DEFAULT 0,
+    "kaynak" TEXT NOT NULL,
+
+    CONSTRAINT "SkTrainDolum_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE "SkTrainSinyal" (
+    "id" TEXT NOT NULL,
+    "dersId" TEXT NOT NULL,
+    "sembol" TEXT NOT NULL,
+    "aralik" TEXT NOT NULL,
+    "mumMs" BIGINT NOT NULL,
+    "yon" TEXT NOT NULL,
+    "pencereBitis" TIMESTAMP(3) NOT NULL,
+    "kuralJson" JSONB NOT NULL,
+    "olusturuldu" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkTrainSinyal_pkey" PRIMARY KEY ("id")
+);
+CREATE TABLE "SkTrainIlerleme" (
+    "userId" TEXT NOT NULL,
+    "dersId" TEXT NOT NULL,
+    "bitenSefer" INTEGER NOT NULL DEFAULT 0,
+    "enIyiKarneJson" JSONB,
+    "sonOynama" TIMESTAMP(3),
+
+    CONSTRAINT "SkTrainIlerleme_pkey" PRIMARY KEY ("userId","dersId")
+);
+CREATE INDEX "SkTrainSefer_userId_dersId_idx" ON "SkTrainSefer"("userId", "dersId");
+CREATE INDEX "SkTrainSefer_durum_idx" ON "SkTrainSefer"("durum");
+CREATE UNIQUE INDEX "SkTrainTur_idemKey_key" ON "SkTrainTur"("idemKey");
+CREATE INDEX "SkTrainTur_durum_idx" ON "SkTrainTur"("durum");
+CREATE INDEX "SkTrainTur_userId_olusturuldu_idx" ON "SkTrainTur"("userId", "olusturuldu");
+CREATE UNIQUE INDEX "SkTrainTur_seferId_sira_key" ON "SkTrainTur"("seferId", "sira");
+CREATE INDEX "SkTrainDolum_turId_zaman_idx" ON "SkTrainDolum"("turId", "zaman");
+CREATE INDEX "SkTrainSinyal_pencereBitis_idx" ON "SkTrainSinyal"("pencereBitis");
+CREATE UNIQUE INDEX "SkTrainSinyal_dersId_sembol_mumMs_key" ON "SkTrainSinyal"("dersId", "sembol", "mumMs");
+CREATE UNIQUE INDEX "SkTrainSefer_tek_acik" ON "SkTrainSefer"("userId", "dersId") WHERE "durum" = 'ACIK';
+
+ALTER TABLE "SkTrainSefer" ADD CONSTRAINT "SkTrainSefer_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkTrainTur" ADD CONSTRAINT "SkTrainTur_seferId_fkey" FOREIGN KEY ("seferId") REFERENCES "SkTrainSefer"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkTrainTur" ADD CONSTRAINT "SkTrainTur_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkTrainTur" ADD CONSTRAINT "SkTrainTur_sinyalId_fkey" FOREIGN KEY ("sinyalId") REFERENCES "SkTrainSinyal"("id") ON DELETE SET NULL ON UPDATE CASCADE;
+
+ALTER TABLE "SkTrainDolum" ADD CONSTRAINT "SkTrainDolum_turId_fkey" FOREIGN KEY ("turId") REFERENCES "SkTrainTur"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkTrainIlerleme" ADD CONSTRAINT "SkTrainIlerleme_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
