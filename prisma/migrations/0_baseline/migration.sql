@@ -5124,3 +5124,32 @@ CREATE TABLE "CoinKasaIslemi" (
 CREATE UNIQUE INDEX "CoinKasaIslemi_userId_clientKey_key" ON "CoinKasaIslemi"("userId", "clientKey");
 CREATE INDEX "CoinKasaIslemi_userId_createdAt_idx" ON "CoinKasaIslemi"("userId", "createdAt");
 CREATE INDEX "CoinKasaIslemi_coinSymbol_tickAt_idx" ON "CoinKasaIslemi"("coinSymbol", "tickAt");
+
+-- SK (2.0) · M5 · S6-c · presenter kum havuzu + denetim satırı (2026-10-01) — taban aynası (göç `20261010120000_sk_m5`)
+CREATE TYPE "SkSunumEylemi" AS ENUM ('SAAT', 'ZORLA');
+CREATE TABLE "SkKumHavuzu" (
+    "userId" TEXT NOT NULL,
+    "note" TEXT,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkKumHavuzu_pkey" PRIMARY KEY ("userId")
+);
+CREATE TABLE "SkSunumKaydi" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "eylem" "SkSunumEylemi" NOT NULL,
+    "tur" TEXT,
+    "ortam" TEXT NOT NULL,
+    "girdi" JSONB NOT NULL,
+    "sonuc" JSONB NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "SkSunumKaydi_pkey" PRIMARY KEY ("id")
+);
+CREATE INDEX "SkSunumKaydi_userId_createdAt_idx" ON "SkSunumKaydi"("userId", "createdAt");
+
+ALTER TABLE "SkKumHavuzu" ADD CONSTRAINT "SkKumHavuzu_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+ALTER TABLE "SkSunumKaydi" ADD CONSTRAINT "SkSunumKaydi_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -1,0 +1,94 @@
+SK SUNUM (PRESENTER) · MUTASYON KARNESİ (M5 · S6-c, 2026-10-01)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-sunum.test.ts → YEŞİL  (Tests:       23 passed, 23 total)
+U1 · rol kontrolü sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 22 passed, 23 total
+    kendi testi kırıldı mı ('P2'): EVET
+      ✕ bayrak bu kullanıcı için açık ama ADMIN yok → üç uç 404, gövde presenter demez (26 ms)
+      ● P2 · rolsüz 404 › bayrak bu kullanıcı için açık ama ADMIN yok → üç uç 404, gövde presenter demez
+U2 · bayrak kontrolü sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 21 passed, 23 total
+    kendi testi kırıldı mı ('P3'): EVET
+      ✕ tohum kapalı + "KAPALI DOĞAR"; satır yokken ve şemsiye kapalıyken 404 (193 ms)
+      ✕ ADMIN ama allowlist dışı → 404; allowlist içi → 200 + sabit anahtar kümesi; SUPER_ADMIN geçer (17 ms)
+      ● P1 · kapalı doğar › tohum kapalı + "KAPALI DOĞAR"; satır yokken ve şemsiye kapalıyken 404
+      ● P3 · bayraksız 404, ikisi birden 200 › ADMIN ama allowlist dışı → 404; allowlist içi → 200 + sabit anahtar kümesi; SUPER_ADMIN geçer
+U3 · ortam kontrolü sökülür (üretim = yerel)
+    ✓ KIRMIZI — Tests:       6 failed, 17 passed, 23 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ NODE_ENV="production" → üretim sayılır (fail-closed) (85 ms)
+      ✕ NODE_ENV="prod" → üretim sayılır (fail-closed) (167 ms)
+      ✕ NODE_ENV="" → üretim sayılır (fail-closed) (17 ms)
+      ✕ NODE_ENV="Production" → üretim sayılır (fail-closed) (24 ms)
+U4 · fail-closed sökülür (bilinmeyen ortam = yerel)
+    ✓ KIRMIZI — Tests:       4 failed, 19 passed, 23 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ NODE_ENV="prod" → üretim sayılır (fail-closed) (45 ms)
+      ✕ NODE_ENV="" → üretim sayılır (fail-closed) (9 ms)
+      ✕ NODE_ENV="Production" → üretim sayılır (fail-closed) (10 ms)
+      ✕ NODE_ENV=undefined → üretim sayılır (fail-closed) (11 ms)
+U5 · güç listesi üretimde sızar
+    ✓ KIRMIZI — Tests:       5 failed, 18 passed, 23 total
+    kendi testi kırıldı mı ('P4'): EVET
+      ✕ NODE_ENV="production" → üretim sayılır (fail-closed) (18 ms)
+      ✕ NODE_ENV="prod" → üretim sayılır (fail-closed) (17 ms)
+      ✕ NODE_ENV="" → üretim sayılır (fail-closed) (12 ms)
+      ✕ NODE_ENV="Production" → üretim sayılır (fail-closed) (7 ms)
+U6 · kum havuzu kontrolü sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 21 passed, 23 total
+    kendi testi kırıldı mı ('P5'): EVET
+      ✕ ADMIN ama kum havuzu dışı → saat/zorla 403 SANDBOX_ONLY, güç listesinde yok, satır yok (24 ms)
+      ✕ kurulan ofset /sk/time ve bootstrap saatine uygulanır; arena/kesim saati kaymaz (40 ms)
+      ● P5 · yalnız kum havuzu hesabı › ADMIN ama kum havuzu dışı → saat/zorla 403 SANDBOX_ONLY, güç listesinde yok, satır yok
+      ● P6 · GET /sk/time ofseti yalnız üretim dışı › kurulan ofset /sk/time ve bootstrap saatine uygulanır; arena/kesim saati kaymaz
+U7 · M3 kesim dışlama satırı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 21 passed, 23 total
+    kendi testi kırıldı mı ('M3 kesim'): EVET
+      ✕ M3 canlı board + boards/me: kum havuzu yok, oyunun satırı yerinde (188 ms)
+      ✕ M3 kesim: donan sıra ve ödeme kum havuzunu içermez (311 ms)
+      ● P8 · kum havuzu board/kesim/ödülde yok › M3 canlı board + boards/me: kum havuzu yok, oyunun satırı yerinde
+      ● P8 · kum havuzu board/kesim/ödülde yok › M3 kesim: donan sıra ve ödeme kum havuzunu içermez
+U8 · M4 board dışlama satırı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 22 passed, 23 total
+    kendi testi kırıldı mı ('M4 board'): EVET
+      ✕ M4 board (LFK + Merge Fall): kum havuzu yok (14 ms)
+      ● P8 · kum havuzu board/kesim/ödülde yok › M4 board (LFK + Merge Fall): kum havuzu yok
+U9 · /sk/time ofseti üretimde de okunur
+    ✓ KIRMIZI — Tests:       1 failed, 22 passed, 23 total
+    kendi testi kırıldı mı ('P6'): EVET
+      ✕ üretimde bellekte ofset olsa da /sk/time kaymaz; üretim dışına dönünce yine uygulanır (50 ms)
+      ● P6 · GET /sk/time ofseti yalnız üretim dışı › üretimde bellekte ofset olsa da /sk/time kaymaz; üretim dışına dönünce yine uygulanır
+U10 · /sk/time ofsete bağlanmaz
+    ✓ KIRMIZI — Tests:       2 failed, 21 passed, 23 total
+    kendi testi kırıldı mı ('P6'): EVET
+      ✕ kurulan ofset /sk/time ve bootstrap saatine uygulanır; arena/kesim saati kaymaz (52 ms)
+      ✕ üretimde bellekte ofset olsa da /sk/time kaymaz; üretim dışına dönünce yine uygulanır (56 ms)
+      ● P6 · GET /sk/time ofseti yalnız üretim dışı › kurulan ofset /sk/time ve bootstrap saatine uygulanır; arena/kesim saati kaymaz
+      ● P6 · GET /sk/time ofseti yalnız üretim dışı › üretimde bellekte ofset olsa da /sk/time kaymaz; üretim dışına dönünce yine uygulanır
+U11 · zorla kaydı yazılmaz
+    ✓ KIRMIZI — Tests:       2 failed, 21 passed, 23 total
+    kendi testi kırıldı mı ('P7'): EVET
+      ✕ staging üretim dışıdır: güçler açık, kayıt ortam=staging (103 ms)
+      ✕ iki zorlama + bir saat (+ sıfırlama) = dört satır; sonuç tohumdan yeniden hesaplanır; eşya/para yazılmaz (109 ms)
+      ● P4 · üretim: saat/zorla 403, güç listesinde yok › staging üretim dışıdır: güçler açık, kayıt ortam=staging
+      ● P7 · SkSunumKaydi: her eylem bir satır, para yok › iki zorlama + bir saat (+ sıfırlama) = dört satır; sonuç tohumdan yeniden hesaplanır; eşya/para yazılmaz
+U12 · saat: etki kayıttan önce
+    ✓ KIRMIZI — Tests:       1 failed, 22 passed, 23 total
+    kendi testi kırıldı mı ('kayıt yazılamazsa'): EVET
+      ✕ kayıt yazılamazsa ofset değişmez (önce defter, sonra etki) (64 ms)
+      ● P7 · SkSunumKaydi: her eylem bir satır, para yok › kayıt yazılamazsa ofset değişmez (önce defter, sonra etki)
+U13 · ofset tavanı 1000× gevşer
+    ✓ KIRMIZI — Tests:       1 failed, 22 passed, 23 total
+    kendi testi kırıldı mı ('P6'): EVET
+      ✕ gövde: tamsayı ve ±31 gün; ihlal 400 CLOCK_OFFSET_INVALID, satırsız, ofset değişmez (41 ms)
+      ● P6 · GET /sk/time ofseti yalnız üretim dışı › gövde: tamsayı ve ±31 gün; ihlal 400 CLOCK_OFFSET_INVALID, satırsız, ofset değişmez
+U14 · bayrak tohumdan düşer
+    ✓ KIRMIZI — Tests:       1 failed, 22 passed, 23 total
+    kendi testi kırıldı mı ('P1'): EVET
+      ✕ tohum kapalı + "KAPALI DOĞAR"; satır yokken ve şemsiye kapalıyken 404 (1 ms)
+      ● P1 · kapalı doğar › tohum kapalı + "KAPALI DOĞAR"; satır yokken ve şemsiye kapalıyken 404
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       23 passed, 23 total
+SON · geri yüklenmiş ağaç → ✓ YEŞİL  (Tests:       23 passed, 23 total)
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
