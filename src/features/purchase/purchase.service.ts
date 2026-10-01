@@ -178,56 +178,6 @@ const saglayicidaBitir = (
     ? storeProviderService.acknowledge(provider, receipt, providerProductId)
     : storeProviderService.consume(provider, receipt, providerProductId);
 
-/**
- * Sahip olunan paketin İKİNCİ Google ödemesi için kalıcı iz (KARAR 19 a+c:
- * ödenmiş ama verilmemiş şey sessizce kaybolmaz). Satır doğar doğmaz
- * `resolvedAt` taşır: karar o anda verilmiştir — sunucu ödemeyi onaylamadı,
- * Google onaylanmamış alımı 3 gün içinde kendisi iade eder. Aynı makbuz
- * (istemci her açılışta yeniden yollar) ikinci satır doğurmaz. Yazım hatası
- * asıl cevabı düşürmez.
- */
-const googlePaketSahipligiIziniYaz = async (iz: {
-  userId: string;
-  transactionId: string;
-  productRef: string;
-  ownedPurchaseId: string;
-  packKey: string;
-}): Promise<void> => {
-  try {
-    const varMi = await prisma.purchaseIncident.findFirst({
-      where: {
-        provider: PaymentProvider.GOOGLE,
-        transactionId: iz.transactionId,
-        stage: GOOGLE_PAKET_SAHIPLIGI_STAGE,
-      },
-      select: { id: true },
-    });
-    if (varMi) return;
-    await prisma.purchaseIncident.create({
-      data: {
-        userId: iz.userId,
-        provider: PaymentProvider.GOOGLE,
-        transactionId: iz.transactionId,
-        originalTransactionId: null,
-        productRef: iz.productRef,
-        stage: GOOGLE_PAKET_SAHIPLIGI_STAGE,
-        errorCode: 'ALREADY_OWNED',
-        errorMessage:
-          'One-time pack already owned by this player; this Google payment was not acknowledged.',
-        payloadJson: { ownedPurchaseId: iz.ownedPurchaseId, packKey: iz.packKey },
-        resolvedAt: new Date(),
-        resolutionNote:
-          'Not acknowledged on purpose: Google Play refunds unacknowledged purchases within 3 days.',
-      },
-    });
-  } catch (izHatasi) {
-    logger.error('purchase.pack.google.alreadyOwned.incident_write_failed', {
-      transactionId: iz.transactionId,
-      error: izHatasi instanceof Error ? izHatasi.message : String(izHatasi),
-    });
-  }
-};
-
 export const purchase = async (data: unknown) => {
   try {
     ensurePermission('purchase/CREATE', { allowRoles: ['USER'] });
@@ -1013,6 +963,60 @@ export const purchase = async (data: unknown) => {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Purchase');
+  }
+};
+
+/**
+ * Sahip olunan paketin İKİNCİ Google ödemesi için kalıcı iz (KARAR 19 a+c:
+ * ödenmiş ama verilmemiş şey sessizce kaybolmaz). Satır doğar doğmaz
+ * `resolvedAt` taşır: karar o anda verilmiştir — sunucu ödemeyi onaylamadı,
+ * Google onaylanmamış alımı 3 gün içinde kendisi iade eder. Aynı makbuz
+ * (istemci her açılışta yeniden yollar) ikinci satır doğurmaz. Yazım hatası
+ * asıl cevabı düşürmez.
+ *
+ * ⚠ `purchase()`in ALTINDA durur: `tests/purchase/purchase-incident.test.ts`
+ *   dosyadaki İLK `prisma.purchaseIncident`i "para alındı, ürün yok" kaydı
+ *   sayar ve yapısını çiviler — bu iz o kayıt değildir.
+ */
+const googlePaketSahipligiIziniYaz = async (iz: {
+  userId: string;
+  transactionId: string;
+  productRef: string;
+  ownedPurchaseId: string;
+  packKey: string;
+}): Promise<void> => {
+  try {
+    const varMi = await prisma.purchaseIncident.findFirst({
+      where: {
+        provider: PaymentProvider.GOOGLE,
+        transactionId: iz.transactionId,
+        stage: GOOGLE_PAKET_SAHIPLIGI_STAGE,
+      },
+      select: { id: true },
+    });
+    if (varMi) return;
+    await prisma.purchaseIncident.create({
+      data: {
+        userId: iz.userId,
+        provider: PaymentProvider.GOOGLE,
+        transactionId: iz.transactionId,
+        originalTransactionId: null,
+        productRef: iz.productRef,
+        stage: GOOGLE_PAKET_SAHIPLIGI_STAGE,
+        errorCode: 'ALREADY_OWNED',
+        errorMessage:
+          'One-time pack already owned by this player; this Google payment was not acknowledged.',
+        payloadJson: { ownedPurchaseId: iz.ownedPurchaseId, packKey: iz.packKey },
+        resolvedAt: new Date(),
+        resolutionNote:
+          'Not acknowledged on purpose: Google Play refunds unacknowledged purchases within 3 days.',
+      },
+    });
+  } catch (izHatasi) {
+    logger.error('purchase.pack.google.alreadyOwned.incident_write_failed', {
+      transactionId: iz.transactionId,
+      error: izHatasi instanceof Error ? izHatasi.message : String(izHatasi),
+    });
   }
 };
 
