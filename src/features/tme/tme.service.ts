@@ -84,6 +84,20 @@ export const MOMENTUM_DAY_CAP = 365;
 /** Cron advisory lock anahtarı. */
 export const TME_ROLL_ADVISORY_LOCK_KEY = 872_310_041;
 
+/**
+ * Kilidi taşıyan transaction'ın tavanı (Prisma interactive tx `timeout`).
+ * Aşılırsa Prisma transaction'ı geri alır ve kilit erken bırakılır — bu yüzden
+ * parti aşağıdaki bütçeyle bundan ÖNCE durur.
+ */
+export const TME_ROLL_LOCK_TX_TIMEOUT_MS = 10 * 60 * 1000;
+
+/**
+ * Partinin zaman bütçesi: aşılınca yeni oyuncuya başlanmaz, kalanlar sonraki
+ * tura (15 dk) kalır. Tavanla arasındaki 2 dk, sürmekte olan tek oyuncunun
+ * devri ve commit içindir.
+ */
+export const TME_ROLL_TIME_BUDGET_MS = 8 * 60 * 1000;
+
 export interface MindLeague {
   index: number;
   name: string;
@@ -1467,56 +1481,89 @@ export interface RollBatchResult {
  * çapa-agnostik, chunk'lanabilir. Advisory lock ile tek koşucu.
  * Doğruluk bağımlılığı DEĞİLDİR: `tickTme` / `getTmeHome` kendi kullanıcısı
  * için aynı guard'larla lazy-roll dener.
+ *
+ * 🔴 KİLİT TRANSACTION DÜZEYİNDEDİR — 2026-10-02.
+ *
+ * Eski hâl oturum düzeyi `pg_try_advisory_lock`u havuzdan bir `$queryRaw` ile
+ * alıp `pg_advisory_unlock`u AYRI bir `$queryRaw` ile bırakıyordu. Havuz iki
+ * sorguyu aynı bağlantıya vermek zorunda değil: unlock başka bağlantıya
+ * düşünce `false` döner (`.catch` de yutuyordu), kilit ilk bağlantıda o
+ * bağlantı yaşadıkça kalır ve her sonraki parti `skipped: true` alır — cron
+ * sessizce durur. Ölçüldü (`tests/tme/tme-roll-kilit-sizintisi.test.ts`):
+ * aynı istemcide tek bir eşzamanlı sorgu döngüsü varken 200 partinin 92'sinde
+ * kilit sızdı; tam süitte `tme.cron` 3 testle bu yüzden kırmızıydı.
+ *
+ * Şimdi kilit `pg_try_advisory_xact_lock` ile TEK interactive transaction'ın
+ * bağlantısında alınır; parti o transaction açıkken koşar ve commit/rollback
+ * kilidi Postgres'in kendisi bırakır. Bırakan sorgu yok, yanlış bağlantıya
+ * düşecek bir şey yok. Oyuncu devirleri kendi transaction'larında (başka
+ * bağlantıda) koşar; kilit transaction'ı yalnız kilidi taşır, satır yazmaz.
  */
 export async function rollTmeDays(
   now: Date = new Date(),
   chunkSize = 500,
   maxChunks = 50,
+  budgetMs = TME_ROLL_TIME_BUDGET_MS,
 ): Promise<RollBatchResult> {
-  const lock = await prisma.$queryRaw<Array<{ locked: boolean }>>`
-    SELECT pg_try_advisory_lock(${TME_ROLL_ADVISORY_LOCK_KEY}::bigint) AS locked`;
-  if (!lock[0]?.locked) return { processed: 0, skipped: true };
+  return prisma.$transaction(
+    async tx => {
+      const lock = await tx.$queryRaw<Array<{ locked: boolean }>>`
+        SELECT pg_try_advisory_xact_lock(${TME_ROLL_ADVISORY_LOCK_KEY}::bigint) AS locked`;
+      if (!lock[0]?.locked) return { processed: 0, skipped: true };
+      return { processed: await rollDueChunks(now, chunkSize, maxChunks, budgetMs), skipped: false };
+    },
+    // maxWait: oturum kilidinin `$queryRaw`u havuzu `pool_timeout` (10 sn) kadar
+    // bekliyordu; transaction'ın 2 sn varsayılanı yük altında partiyi düşürürdü.
+    { maxWait: 10_000, timeout: TME_ROLL_LOCK_TX_TIMEOUT_MS },
+  );
+}
 
+/** Kilidin altında koşan parti; işlenen oyuncu sayısını döner. */
+async function rollDueChunks(
+  now: Date,
+  chunkSize: number,
+  maxChunks: number,
+  budgetMs: number,
+): Promise<number> {
+  const startedAt = Date.now();
   let processed = 0;
-  try {
-    let cursor: string | undefined;
-    for (let chunk = 0; chunk < maxChunks; chunk++) {
-      // (Y4) DÜZ KEYSET — Prisma `cursor` + `skip: 1` BURADA KULLANILAMAZ:
-      // işlenen her satır `nextRollAt` ilerlediği için WHERE'den DÜŞER, yani
-      // imleç satırı bir sonraki sorgunun kümesinde artık yoktur; `skip: 1` o
-      // zaman meşru bir satırı atlar (chunk sınırı başına 1 oyuncu kaybı —
-      // testte 5 kullanıcı / chunk 2 ile 4 işleniyordu). `userId > cursor`
-      // karşılaştırması kümeden bağımsızdır: ne atlar ne tekrarlar. Devrilemeyen
-      // satır (ör. ertelenen oturuş) bu turda pas geçilir — sonsuz döngü yok.
-      const rows: Array<{ userId: string }> = await prisma.tmeState.findMany({
-        where: {
-          nextRollAt: { lte: now },
-          ...(cursor ? { userId: { gt: cursor } } : {}),
-        },
-        orderBy: { userId: 'asc' },
-        take: chunkSize,
-        select: { userId: true },
-      });
-      if (!rows.length) break;
-      for (const row of rows) {
-        try {
-          await rollUserIfDue(row.userId, now);
-          processed += 1;
-        } catch (err) {
-          logger.warn('tme.roll_user_failed', { userId: row.userId, err: String(err) });
-        }
+  let cursor: string | undefined;
+  for (let chunk = 0; chunk < maxChunks; chunk++) {
+    // (Y4) DÜZ KEYSET — Prisma `cursor` + `skip: 1` BURADA KULLANILAMAZ:
+    // işlenen her satır `nextRollAt` ilerlediği için WHERE'den DÜŞER, yani
+    // imleç satırı bir sonraki sorgunun kümesinde artık yoktur; `skip: 1` o
+    // zaman meşru bir satırı atlar (chunk sınırı başına 1 oyuncu kaybı —
+    // testte 5 kullanıcı / chunk 2 ile 4 işleniyordu). `userId > cursor`
+    // karşılaştırması kümeden bağımsızdır: ne atlar ne tekrarlar. Devrilemeyen
+    // satır (ör. ertelenen oturuş) bu turda pas geçilir — sonsuz döngü yok.
+    const rows: Array<{ userId: string }> = await prisma.tmeState.findMany({
+      where: {
+        nextRollAt: { lte: now },
+        ...(cursor ? { userId: { gt: cursor } } : {}),
+      },
+      orderBy: { userId: 'asc' },
+      take: chunkSize,
+      select: { userId: true },
+    });
+    if (!rows.length) break;
+    for (const row of rows) {
+      if (Date.now() - startedAt >= budgetMs) {
+        // Bütçe bitti: kilit transaction'ı tavanına varmadan commit edilsin.
+        // Kalan oyuncular sonraki turda (ve lazy-roll ile) devredilir.
+        logger.warn('tme.roll.budget_reached', { processed, budgetMs });
+        return processed;
       }
-      cursor = rows[rows.length - 1].userId;
-      if (rows.length < chunkSize) break;
+      try {
+        await rollUserIfDue(row.userId, now);
+        processed += 1;
+      } catch (err) {
+        logger.warn('tme.roll_user_failed', { userId: row.userId, err: String(err) });
+      }
     }
-  } finally {
-    await prisma
-      .$queryRaw`SELECT pg_advisory_unlock(${TME_ROLL_ADVISORY_LOCK_KEY}::bigint)`.catch(
-        () => undefined,
-      );
+    cursor = rows[rows.length - 1].userId;
+    if (rows.length < chunkSize) break;
   }
-
-  return { processed, skipped: false };
+  return processed;
 }
 
 // ═══════════════════════════════════════════════════════════════════════════
