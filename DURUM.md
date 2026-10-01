@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-10-01 · `sk-mac-yarisi` royale slot çakışması (dal `sk-mac-yarisi-slot`, worktree `../Server-mac-slot`, taban `origin/sk` @ `07838f36`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+**Kusur (S6-c `tests/sk` koşusunda ölçüldü):** `Y10 · royale elenmesi` 409 `ROYALE_STARTED` (satır 431, `koltukAl(K4…)`). Kök TESTTE: her royale testi slotunu kendi anındaki `Date.now() + k·10 dk` ile seçiyordu; Y7c (k=5) 02:29:5x'te, Y10 (k=4) 02:30:00'dan sonra koştu → ikisi de 03:20 slotu, satır zaten bitmiş. Ürün kodu (`src/features/sk-arena/**`) DEĞİŞMEDİ — kusur ürün davranışı değil.
+- **Onarım:** taban `beforeAll`da BİR KEZ sabitlenir (`royaleTabani`: bir slotun lobisinde, başlangıçtan 2 dk önce); her royale testi anını `royaleAni('Y7a' | … | 'Y10')` ile tabandan türetir, numaralar tek tabloda (`ROYALE_SLOTU`) ve tekil (değilse `beforeAll` düşer). İkinci gizli kusur da kapandı: taban sınırdan 1 ms önceye düşerse koltukların `+i ms`'si komşu slota bölünüyordu.
+- **Sınır kanıtı** (geçici kopya + saat düzeneği, commit EDİLMEDİ; aynı düzenek eski ve yeni dosyada): **A** = S6-c sırası (dosya sınırdan 120 s önce, Y10 sınırdan 1 s sonra) → eski **1 kırmızı**, `ROYALE_STARTED`, eski satır 431 (`koltukAl(K4…)`) · yeni **15/15**. **B** = her royale testi sınırdan 1 ms önce → eski **6 kırmızı** (`Expected "started" / Received "cancelled"` — koltuklar iki slota bölündü) · yeni **15/15**.
+- **Kanıt:** `tests/sk/sk-mac-yarisi.test.ts` art arda **3× 15/15** (03:01–03:03 UTC) · `tsc --noEmit` 0 · ad taraması 0.
+- **Ortam:** kendi test DB `cryptohighway_sk_mac_slot_test` (`createdb -T cryptohighway_sk_test` + `migrate deploy`, şablon göçlerde gerideydi). **6380'de boş db YOK** (0–15 hepsi dolu, `databases 16`; kimsenin db'si boşaltılmadı) → kalıcılıksız kendi `redis-server` `127.0.0.1:6395` (koşu öncesi `dbsize` 0), koşu sonunda kendi PID'iyle kapatıldı. Env dosyası okunmadı (URL'ler süreç ortamında yalnız db adı/no değiştirilerek).
+
 ## 2026-09-30 · Server küçük onarım dilimi (dal `sk-yaris`, worktree `../Server-yaris`, taban `origin/sk` @ `570e4547`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 
 **(A) `12d2ecf9` · terminal `matchId` yarışı KAPANDI (odak + düello + royale).** Kök: `pozisyonAc` maç durumunu (`macBaglami`) transaction DIŞINDA okuyordu; her bitiş yolu açıkları kapatıp SONRA sonucu yazıyordu → arada gelen emir DONE seansa / bitmiş düelloya / elenmiş koltuğa "hayalet" pozisyon açabiliyordu (sonuç ve ödeme onu görmüyor, satır AÇIK kalıyordu). Onarım:
