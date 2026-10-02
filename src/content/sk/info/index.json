@@ -8,7 +8,7 @@
  "gruplanmamis": 0,
  "urunSatiri": 193,
  "kapsamAlan": 4,
- "duzeltilenAlan": 413,
+ "duzeltilenAlan": 414,
  "markaAlan": 60,
  "elYazisi": {
   "grup": [
@@ -27,6 +27,7 @@
    "arena",
    "bar",
    "boards",
+   "btcfall",
    "ch",
    "council",
    "craft",
@@ -43,6 +44,7 @@
    "manip",
    "mf",
    "notify",
+   "overlay",
    "packs",
    "perps",
    "profile",
@@ -59,8 +61,6 @@
    "week"
   ],
   "bekleyen": [
-   "btcfall",
-   "overlay",
    "train"
   ]
  }

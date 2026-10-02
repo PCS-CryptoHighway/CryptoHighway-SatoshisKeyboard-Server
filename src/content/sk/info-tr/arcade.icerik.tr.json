@@ -14,7 +14,7 @@
    ],
    "prototip": "Oyun sunucusunda: Binance piyasalarında 12 havuz, her biri kendi saatinde, bütün oyuncuların paylaştığı turlar; canlı fiyatı akmayan havuz OFFLINE görünür ve giriş almaz. Arcade tablosu bugünün gerçek kârını sıralar; günlük kesim ilk 100'e H2O ve gold öder.",
    "dengeler": [
-    "Aynı anda yirmiden çok havuz açık; ilk sürümün az oyuncusuyla çoğu sığ kalır.",
+    "Aynı anda 12 havuz açık; ilk sürümün az oyuncusuyla çoğu sığ kalır.",
     "Para engeli yokken çok hesapla Arcade'in H2O'su çiftlenebilir.",
     "Jupiter'ın lisansı kumar tanıtımını yasaklar; kapalı beta öncesi yazılı onay istenir."
    ]

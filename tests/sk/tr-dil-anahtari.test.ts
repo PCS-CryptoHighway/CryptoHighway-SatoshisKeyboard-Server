@@ -77,9 +77,7 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız btcfall + overlay + train (dokuz S5-ⓘ grubu 2026-10-02 `sk-tr-onay` ayrı turunda onaylandı; train TS-4 TR onayı M5 S6-b\' bekliyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
-      ['btcfall', 'overlay', 'train'],
-    );
+  it('D4 — bekleyen yalnız train (dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2` ayrı turunda onaylandı, 2026-10-02; train TS-4 TR onayı M5 S6-b\' bekliyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['train']);
   });
 });
