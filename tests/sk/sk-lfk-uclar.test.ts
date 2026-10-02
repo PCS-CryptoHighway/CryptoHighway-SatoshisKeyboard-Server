@@ -342,7 +342,7 @@ describe('U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kura
 
 describe('U6 · göç add-only', () => {
   const KOK = join(__dirname, '../..');
-  const sql = readFileSync(join(KOK, 'prisma/migrations/20261011190000_sk_royale_klavye/migration.sql'), 'utf8');
+  const sql = readFileSync(join(KOK, 'prisma/migrations/20261011200000_sk_royale_klavye/migration.sql'), 'utf8');
   const kod = sql.split('\n').filter((l) => !l.trim().startsWith('--')).join('\n');
 
   it('yalnız IF NOT EXISTS boş-olabilir sütun; DROP/RENAME/veri yazımı yok; damga tekil', () => {

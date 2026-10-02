@@ -8,7 +8,7 @@ Kaynak: web W8 bulgusu (`CryptoHighwayApp-w6-birlesim/DURUM.md` "Açık (1)": sa
 2. **LFK kurulu `board.reader`da kademeli:** `lfkBoard` → `kurulaKademe(await kurul(…), args.now)` (tek satır; Merge Fall/Arena kurulları zaten aynı yardımcıyı uç katmanında çağırıyor — ölçüldü, dokunulmadı: `arena.controller.ts:159`, `merge-fall.service.ts:372`). Klavyesiz/bitmiş deneme → `null` (Arena/MF ile aynı). `/me` kurulu prototip kuralıyla klavyesizi Standard +0 gösterir (`tier ?? 'standard'`, değişmedi). İkinci yardımcı `lfk.klavye.kurulKlavyeleri` SÖKÜLDÜ (tek cevap).
 3. **Royale kaldıracı + bataryası maç klavyesinden** (düelloyla AYNI kural: `mac.klavye.macKlavyesiHazirla` + `macKlavyesi`). `koltukAl`: batarya `k.batteryGold`, anlık görüntü `SkRoyaleSeat.{tier,plus,leverage,batteryGold}`; terminal royale pozisyonunu `royaleKaldiraci(royaleId, uid)` (koltuğun donmuş kaldıracı) ile açar; kalkış ve iptal iadesi ÖDENEN bataryayı verir (eski koltuk null → K1). **`SK_TERMINAL_KLAVYE_ENABLED` kapalıyken davranış bugünküyle aynı** (1,0× · 1 gold; U4 ölçer). Görünüm: `seats[].keyboard` + `you.keyboard` (düello `you.keyboard` biçimi).
 
-### Göç `20261011190000_sk_royale_klavye` (yalnız ekleme, idempotent)
+### Göç `20261011200000_sk_royale_klavye` (ilk ad `…190000` — `sk-efsane8`in `20261011190000_sk_efsane_kaybi` damgasıyla çakıştı, orkestra kararıyla yeniden adlandırıldı) (yalnız ekleme, idempotent)
 `SkRoyaleSeat` + `tier TEXT` · `plus INTEGER` · `leverage DECIMAL(6,2)` · `batteryGold INTEGER` (hepsi boş-olabilir, `ADD COLUMN IF NOT EXISTS`). Yeni tablo yok → `0_baseline` aynası gerekmez. **Dev DB bu göçü alır** (Reader, Terminal.app `migrate deploy`).
 
 ### Sözleşme — iOS (I5-a/I5-d) ve web (W8) — YALNIZ EKLEME, kırıcı değişiklik YOK
