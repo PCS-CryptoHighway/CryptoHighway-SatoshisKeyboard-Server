@@ -10,8 +10,8 @@ import {
 import { computeTpSlBand, toWireBand } from './tp-sl.band';
 import { listItemRequestSchema } from '../../../core/types/schema';
 import { ErrorCode, HttpError } from '../../../core/types/error';
-import { getPositions } from './activeMission.service';
-import { ActiveMissionCloseReason } from '@prisma/client';
+import { getPositions, sk1BantLikidasyonu } from './activeMission.service';
+import { ActiveMission, ActiveMissionCloseReason } from '@prisma/client';
 import { validate } from '../../../utils/validate';
 import { DeploymentSource } from '@prisma/client';
 import { harvestOpenProfits, previewHarvestOpenProfits } from './activeMission.service';
@@ -64,6 +64,9 @@ const sanitizeMission = <T extends Record<string, unknown>>(mission: T) => {
     side: mission.side,
     deploymentIndex: (mission.deploymentIndex ?? 0) as never,
     powerMultiplier: (mission.powerMultiplier ?? 1) as never,
+    // S1-h30: SK_1 satırında likidasyon SK formülünden (ücret + maliyet);
+    // CH_13 satırında undefined ⇒ bugünkü `E × (1 ∓ 1/L)` aynen.
+    liquidation: sk1BantLikidasyonu(mission as unknown as ActiveMission),
   });
   if (band) {
     const wire = toWireBand(band);

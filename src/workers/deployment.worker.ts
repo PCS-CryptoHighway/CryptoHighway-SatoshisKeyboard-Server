@@ -17,6 +17,9 @@ import {
   shouldFillLimitOrder,
   withSideFields,
 } from '../features/leverage/sanitize-side';
+import { terminalFiyatKaynagi, type TerminalFiyatKaynagi } from '../features/sk-terminal/terminal.fiyat';
+import { klasikPazari } from '../features/sk-terminal/terminal.klasik.pazar';
+import { klasikSk1Doldur } from '../features/sk-terminal/terminal.klasik';
 
 type Deps = {
   prisma: any;
@@ -24,6 +27,8 @@ type Deps = {
   publisher: any;
   subscriber: any;
   createActiveMissionWithEvent: (data: any) => Promise<any>;
+  /** S1-h30: SK_1 pazarının canlı tik kaynağı (testler önek enjekte eder). */
+  terminalFiyat?: TerminalFiyatKaynagi;
 };
 
 const GRID_STREAM_ENABLED = process.env.GRID_STREAM_ENABLED !== 'false';
@@ -45,8 +50,10 @@ export class DeploymentWorker {
   private unsubOrdersChange: (() => Promise<void>) | null = null;
 
   private createActiveMissionWithEvent: Deps['createActiveMissionWithEvent'];
+  private terminalFiyat: TerminalFiyatKaynagi;
 
   constructor(deps: Deps) {
+    this.terminalFiyat = deps.terminalFiyat ?? terminalFiyatKaynagi();
     this.prisma = deps.prisma;
     this.logger = deps.logger;
     this.pub = deps.publisher;
@@ -155,6 +162,9 @@ export class DeploymentWorker {
         // her emre 'V1' der ve V2 istemcisinin Long limiti (piyasanın altında)
         // ANINDA dolar. Kaçış kapısını CANLI tutan satır budur.
         sideSemantics: true,
+        // S1-h30: SK_1 dolumunda pozisyona taşınır; `source` rezervin havuzu.
+        trailPct: true,
+        source: true,
       },
     });
 
@@ -188,9 +198,20 @@ export class DeploymentWorker {
         // LIMIT emirleri UYDURMA fiyata karşı değerlendirilip dolduruluyordu.
         // FALLBACK'te o sembol ATLANIR — `activeMission.worker.ts:234-243`
         // ile birebir aynı davranış (kimse yer tutucu fiyattan dolmaz).
-        const quoted = await getQuotedPrice(symbol);
-        if (quoted.source !== 'PROXY') continue;
-        const mid = quoted.price;
+        // S1-h30 (h.30): SK_1 pazarında (BTC · ETH · SOL) dolum kararı ve giriş
+        // YALNIZ canlı tikten (≤ 5 s); `proxy:price`/yedek fiyat okunmaz
+        // (FK6JTC1W). Tik yoksa bu tur atlanır — emir bekler, uydurma dolum yok.
+        const skPazar = klasikPazari(symbol);
+        let mid: Decimal;
+        if (skPazar) {
+          const tik = await this.terminalFiyat.olc(skPazar.id, Date.now());
+          if (!tik) continue;
+          mid = new Decimal(tik.price);
+        } else {
+          const quoted = await getQuotedPrice(symbol);
+          if (quoted.source !== 'PROXY') continue;
+          mid = quoted.price;
+        }
         const list = this.pendingBySymbol.get(symbol);
         if (!list?.length) continue;
 
@@ -268,7 +289,10 @@ export class DeploymentWorker {
         });
       }
 
+      const skPazar = ord.source === 'MISSION' ? null : klasikPazari(ord.symbol);
+      let skSatir: any = null;
       const updated = await this.prisma.$transaction(async (tx: any) => {
+        skSatir = null;
         const res = await tx.deployment.updateManyAndReturn({
           where: { id: ord.id, userId: ord.userId, status: 'PENDING' },
           data: { status: 'FILLED', filledPrice: filled.toString(), triggeredAt: new Date() },
@@ -293,11 +317,41 @@ export class DeploymentWorker {
             }
           }
         }
+        if (skPazar) {
+          // Dolum + rezerv serbest + SK_1 açılışı TEK transaction: biri düşerse
+          // emir PENDING kalır, para oynamaz.
+          const { satir, pos } = await klasikSk1Doldur(tx, ord, {
+            leverage: row.powerMultiplier,
+            keyboardLevel: null,
+            market: skPazar,
+            markPrice: Number(filled.toString()),
+            now: new Date(),
+          });
+          skSatir = satir;
+          row = await tx.deployment.update({
+            where: { id: ord.id },
+            data: { filledPrice: pos.entryPrice.toFixed(6) },
+          });
+        }
         return row;
       });
       if (!updated) return;
 
-      await this.createActiveMissionWithEvent({
+      if (skSatir) {
+        void this.pub
+          .publish(
+            'activeMissions:change',
+            JSON.stringify({
+              version: 'v1',
+              type: 'CREATED',
+              payload: withSideFields(skSatir as Record<string, unknown>),
+              meta: { ts: new Date().toISOString(), source: 'order-worker' },
+            }),
+          )
+          .catch((err: any) =>
+            this.logger.error('activeMissions.change.publish_failed', { orderId: ord.id, err: String(err) }),
+          );
+      } else await this.createActiveMissionWithEvent({
         orderId: ord.id,
         symbol: ord.symbol,
         side: ord.side,

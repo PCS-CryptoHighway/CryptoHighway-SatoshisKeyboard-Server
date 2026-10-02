@@ -73,6 +73,14 @@ export type PositionBandInput = {
   side: unknown;
   deploymentIndex: Decimal | string | number;
   powerMultiplier: Decimal | number | string;
+  /**
+   * S1-h30 (YALNIZ EKLEME): SK_1 satırının likidasyon fiyatı
+   * (`terminal.klasik.rules` › `sk1LikidasyonFiyati`). Verilirse
+   * `E × (1 ∓ 1/L)` yerine bu kullanılır — SK_1'de %0,1 ücret ve maliyetler
+   * likidasyonu yaklaştırır; CH_13 formülüyle çizilen bant bir YALAN olurdu
+   * (stop, likidasyonun ötesinde kabul edilirdi). CH_13 satırı vermez.
+   */
+  liquidation?: Decimal | string | number | null;
 };
 
 const dec = (v: Decimal | string | number): Decimal =>
@@ -106,9 +114,11 @@ export const computeTpSlBand = (pos: PositionBandInput): TpSlBandNumbers | null 
   const leverage = dec(pos.powerMultiplier);
   if (leverage.lte(0) || entry.lte(0)) return null;
 
-  const liquidation = direction === 'LONG'
-    ? entry.minus(entry.div(leverage))
-    : entry.plus(entry.div(leverage));
+  const liquidation = pos.liquidation != null
+    ? dec(pos.liquidation)
+    : direction === 'LONG'
+      ? entry.minus(entry.div(leverage))
+      : entry.plus(entry.div(leverage));
 
   let stopLossMin: Decimal | null;
   let stopLossMax: Decimal | null;
@@ -142,7 +152,9 @@ export const computeTpSlBand = (pos: PositionBandInput): TpSlBandNumbers | null 
     stopLossMin,
     stopLossMax,
     stopLossAvailable,
-    stopLossRoomPct: new Decimal(100).div(leverage),
+    stopLossRoomPct: pos.liquidation != null
+      ? entry.minus(liquidation).abs().div(entry).times(100)
+      : new Decimal(100).div(leverage),
     takeProfitMin,
     takeProfitMax,
     leverage: Number(leverage.toString()),

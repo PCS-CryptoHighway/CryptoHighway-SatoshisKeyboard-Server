@@ -479,8 +479,11 @@ export async function pozisyonAc(
       // bu transaction bitene dek bekler). Arada değiştiyse kotasyonun kaldıracı yanlış olurdu.
       const kilitli = kb ? await kusanilmisKilitli(tx, uid, now) : null;
       if (kb && (kilitli?.id !== kb.id || kilitli.tier !== kb.tier || kilitli.plus !== kb.plus)) throw klavyeDegisti();
+      // S1-h30: Classic'in SK_1 satırı (kaynak MARKETPLACE, SK klavyesi yok)
+      // bu yuvayı DOLDURMAZ — Classic'in çoklu pozisyonu klavyeye bağlı değil
+      // (not §3.5). Kural yalnız terminalin kendi satırlarını sayar.
       const acik = await tx.activeMission.findFirst({
-        where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', ...klavyeYuvasiKosulu(keyboardId) },
+        where: { userId: uid, rulesVersion: 'SK_1', source: 'SK_TERMINAL', status: 'OPEN', ...klavyeYuvasiKosulu(keyboardId) },
         select: { id: true },
       });
       if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
@@ -855,11 +858,12 @@ export async function akis(now: Date = new Date()) {
   const esikP1x = String(usdToP1x(AKIS_ESIK_USD));
   const [acilislar, likidasyonlar] = await Promise.all([
     prisma.activeMission.findMany({
-      where: { rulesVersion: 'SK_1', openedAt: { gte: bas, lte: now }, energyP1x: { gte: esikP1x } },
+      // S1-h30: yalnız Fun/Ranked (Classic akışa girmez — `sk-akis` `SK_SATIRI` ile aynı kural).
+      where: { rulesVersion: 'SK_1', skMode: { not: null }, openedAt: { gte: bas, lte: now }, energyP1x: { gte: esikP1x } },
       select: { id: true, side: true, symbol: true, energyP1x: true, openedAt: true },
     }),
     prisma.activeMission.findMany({
-      where: { rulesVersion: 'SK_1', status: 'CLOSED', closeReason: 'LIQUIDATION', closedAt: { gte: bas, lte: now } },
+      where: { rulesVersion: 'SK_1', skMode: { not: null }, status: 'CLOSED', closeReason: 'LIQUIDATION', closedAt: { gte: bas, lte: now } },
       select: { id: true, side: true, symbol: true, energyP1x: true, closedAt: true },
     }),
   ]);

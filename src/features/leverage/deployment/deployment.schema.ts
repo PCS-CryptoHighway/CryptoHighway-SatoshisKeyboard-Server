@@ -33,6 +33,15 @@ export const createOrderRequestSchema = z
         baseEnergy: z.coerce.string().refine(v => !Number.isNaN(Number(v)) && Number(v) > 0, {
           message: 'Margin must be greater than 0',
         }),
+
+        // S1-h30 (2026-10-01) — LongShortSheet trailing alanı, YALNIZ EKLEME.
+        // Gönderilmezse bugünkü gövde bit-birebir aynı satırı üretir. Aralık
+        // (0, 100) kuralda denetlenir (422 `TRIGGER_INVALID {field:'trailPct'}`);
+        // burada yalnız "sayı mı" sorulur. null/'' = trailing yok.
+        trailPct: z.preprocess(
+          v => (v === '' || v === null ? undefined : v),
+          z.coerce.number().finite().optional(),
+        ),
       })
       .strict(),
   })
@@ -95,6 +104,9 @@ export const createOrderCommandSchema = z
     // Sunucu-içi çağıranlar (mission.service) bunu hiç göndermez ⇒ davranışları
     // bit-birebir korunur.
     sideSemantics: z.enum(['V1', 'V2']).optional(),
+
+    // S1-h30 — trailing yüzdesi (yalnız SK_1 pazarında; CH_13'te 422).
+    trailPct: z.number().finite().nullable().optional(),
   })
   .superRefine((cmd, ctx) => {
     if (cmd.type === 'LIMIT' && !cmd.price) {

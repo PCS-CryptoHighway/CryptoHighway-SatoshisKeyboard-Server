@@ -44,7 +44,7 @@ export const createOrderHandler = async (req: AuthRequest, res: Response, next: 
     if (!userId) {
       throw new HttpError(403, 'Unauthorized request', undefined, ErrorCode.INVALID_CREDENTIAL);
     }
-    const { symbol, side, type, mode, price, baseEnergy } = createOrderRequestSchema.parse(
+    const { symbol, side, type, mode, price, baseEnergy, trailPct } = createOrderRequestSchema.parse(
       {
         body: req.body,
       },
@@ -63,6 +63,8 @@ export const createOrderHandler = async (req: AuthRequest, res: Response, next: 
       userId,
       source: DeploymentSource.MARKETPLACE,
       sideSemantics,
+      // S1-h30: gövdede yoksa anahtar hiç yazılmaz (eski istemci bit-birebir).
+      ...(trailPct !== undefined ? { trailPct } : {}),
     };
     const result = await createOrder(command);
     res.status(201).json({ data: sanitizeDeployment(result) });

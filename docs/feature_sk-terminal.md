@@ -86,6 +86,39 @@ anahtarlar `sk-pos-open:<id>` / `sk-pos-close:<id>`. Kapanışta `craftedP1x` = 
 Fiyat: SK yolunda yalnız `market:ticks:<SYM>:1s` ≤ 5 s. `proxy:price` ve
 `FALLBACK_PRICES` (grid-feed) **okunmaz** (FK6JTC1W).
 
+## Classic/Pro açılışı SK_1 (S1-h30, 2026-10-01 — h.30 "Classic aynı makine")
+`/processing-queue` (`deployment.service › createOrder`) yeni pozisyonu da SK_1 yazar.
+Kural `terminal.klasik.rules.ts` (saf), para yolu `terminal.klasik.ts`.
+
+| | Classic SK_1 açılışı |
+|---|---|
+| Pazar | Classic sembolü → SK pazarı (`BTCUSDT`/`BTCUSD`/`BTCP1X` → `BTC`); şart: `PRO_COINLER` **ve** `sk.config.MARKETS`. Satırda `symbol` = pazar kimliği (gözcü onu okur) |
+| Kural | terminalle aynı motor: %0,1 açılış/kapanış (KARAR 3), etki, kayma, saatlik ödünç; trailing; harvest yok |
+| Kaldıraç | girdi: Classic klavyesinin `keyboardLevel + 1`'i (deneme hakkı varsa onunki); motor sorgulamaz |
+| Satır | `source MARKETPLACE` · `skMode null` · `keyboardRef null` · `clientKey null` (emir başına tek pozisyon `@@unique(orderId)`) · `orderId` · `keyboardLevel` |
+| Para | MAIN'den `applyMutationTx` `sk-pos-open:<id>` (rezerv YOK); yetersizse 409 `INSUFFICIENT_USD` (Classic'in bugünkü kodu) |
+| Fiyat | MARKET: canlı tik ≤ 5 s; yoksa 503 `PRICE_FEED_UNAVAILABLE`, emir yazılmaz. Emir `filledPrice` = SK giriş fiyatı (tik × (1 ± kayma)) |
+| Trailing | gövde `trailPct` (add-only, (0,100)); satıra yazılır, çapa = giriş. CH_13 pazarında 422 `TRIGGER_INVALID {field:"trailPct"}` |
+| Doğarken likit | maliyetler teminatı yiyorsa ya da açılış fiyatında özsermaye bakım eşiğindeyse 422 `MARGIN_TOO_SMALL {leverage, maxLeverage}` — açılmaz, para oynamaz |
+| LIMIT | oluşturma bugünkü rezerv yolu (+ `Deployment.trailPct`, göç `20261010150000_sk_h30_klasik_trail`); fiyattan bağımsız kapı oluşturmada. Dolum (`deployment.worker`): karar ve giriş **canlı tikten**; tek transaction'da FILLED + rezerv serbest + SK_1 açılışı; tik yoksa dolmaz |
+| Okuma | Classic listesi (`getActiveMissionsWithPnl`): SK_1 satırında `pnlUsd` NET (`markPosition`, canlı tik; yoksa satır olduğu gibi). `liquidationPrice` + `tpSlBand` SK likidasyonundan (`computeTpSlBand({liquidation})`); Classic TP/SL ucu da aynı bandı kullanır |
+| Kapanış | gözcü / close-all / Classic tekli → `pozisyonuKapat` (terminalle AYNI yol, imzalı kayıt) |
+
+**Dar istisna (CH_13 kalan açılışlar):** `KLASIK_CH13_ISTISNASI` = SK tablosunda
+parametresi olmayan Pro coini — bugün yalnız **PAXG** (nöbet listeyi TAM tutar).
+PAXG kaynaklı etki/ödünç/kayma ile tabloya girdiği gün kendiliğinden SK_1 olur.
+Sunucu içi **MISSION** emri (sinyal) CH_13 kalır: kapanışı `SIGNAL_CLOSE` ile CH_13
+yolunda. Açık CH_13 satırları eski formülle kapanır (expand-contract, M9'a dek).
+
+**Terminal yan etkileri:** "klavye başına tek açık" yalnız `source SK_TERMINAL`
+satırlarını sayar (Classic'in çoklu pozisyonu klavyeye bağlı değil, not §3.5);
+`/sk/terminal/flow` yalnız `skMode` dolu satırları alır (Classic akışa girmez,
+`sk-akis` kuralıyla aynı). `/positions` ve `/trades` tek liste: Classic SK_1 de görünür
+(`mode: "classic"`).
+
+Test: `tests/leverage/klasik-sk1-acilis.test.ts` (K1–K11) · mutasyon
+`python3 tools/nobet/sk_h30_mutasyon.py` → `tools/nobet/sk-h30-mutasyon-karnesi.txt`.
+
 ## İkinci sunucu (worktree) — runbook (2026-09-28, DENETIM-M1D-E2E §B)
 Ana `Server/` 3000'de canlı çalışır; ikinci süreç ona, dev DB'ye ve ana Redis'e
 dokunmadan kalkar. Port şimi ve `secrets/` symlink'i artık GEREKMEZ (B2 · B3).
