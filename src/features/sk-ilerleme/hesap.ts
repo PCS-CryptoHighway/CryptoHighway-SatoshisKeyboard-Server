@@ -100,6 +100,18 @@ export async function classicOdulUygunMu(uid: string, db: Tx = prisma): Promise<
   return classicOdulUygun({ kuralAcik, hesap, cuzdan });
 }
 
+/**
+ * PASİF HASAT (DERSLER KARAR 54 · 2026-10-02). Değer yalnız kayıt ve zamandan
+ * doğar — eylem, risk, konan varlık yok ⇒ ödül kapısı. Bayrak açıkken yalnız
+ * Apple/Google bağlı hesap toplar. Bayrak kapalıyken 1.3 sözleşmesi birebir:
+ * 1.3'te bu uç KAPISIZDI (misafir dahil), o yüzden kapalı dalda 1.3 yüklemi
+ * değil "kapı yok" geçerlidir — kimse bağlanamazken kimse kilitlenmez.
+ * Oran, tavan, eşik ve formül bu kapıdan bağımsızdır (KARAR 43 · ÷6 nöbeti).
+ */
+export async function pasifHasatUygunMu(uid: string): Promise<boolean> {
+  return !(await classicKuraliAcikMi(uid)) || (await bagliMi(uid));
+}
+
 /** 1.3 metni — bayrak kapalıyken değişmez. */
 export const CLASSIC_ESKI_METIN = 'Link your account to continue';
 

@@ -18,6 +18,11 @@ adı denetlenir; "bir şey kırıldı" yetmez).
   M12 bayrak açıkken metin 1.3'e döner                             → tek metin
   M13 saf yüklem bütünüyle 1.3 kuralına döner                      → saf yüklem
 
+  KARAR 54 (pasif hasat · `tests/sk/tycoon-kapi.test.ts` + ölçüt nöbeti):
+  M14 pasif hasat kapısı sökülür                                   → T0 toplama 403
+  M15 pasif hasat kapısı `isRewardEligible`a döner (e-posta toplar) → T2 e-posta
+  M16 Sefer toplaması bağlamaya bakar (oyun kapılanır)              → Ö2 sefer.service
+
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 
 ts-jest tip denetimi açık (`jest.config.js`): derlenmeyen mutasyon "Test suite
@@ -45,7 +50,13 @@ DONUS = KOK / "src/features/daily-return/daily-return.service.ts"
 SEZON = KOK / "src/features/season/season.service.ts"
 DEFTER = KOK / "src/features/defter/defter.service.ts"
 SERI = KOK / "src/features/mission/mission.progress.service.ts"
+TYCOON = KOK / "src/features/v3-tycoon/tycoon.service.ts"
+SEFER = KOK / "src/features/sefer/sefer.service.ts"
 SUIT = "tests/sk/classic-bagla.test.ts"
+SUIT_TYCOON = "tests/sk/tycoon-kapi.test.ts"
+SUIT_OLCUT = "tests/sk/odul-oyun-olcutu.test.ts"
+# Yalnız seçili mutasyonları koş: SK_MUT_SADECE="M14,M15,M16" (ad öneki).
+SADECE = [x.strip() for x in os.environ.get("SK_MUT_SADECE", "").split(",") if x.strip()]
 KARNE = Path(__file__).resolve().parent / "classic-bagla-mutasyon-karnesi.txt"
 SURE_SINIRI_SN = 420
 KOSU = shlex.split(os.environ.get("SK_MUT_KOSU", "npm run test:izole --"))
@@ -119,6 +130,16 @@ MUTASYONLAR = [
     ("M13 · saf yüklem bütünüyle 1.3 kuralına döner", [(HESAP,
      "  return girdi.kuralAcik ? bagliSatir(girdi.cuzdan) : isRewardEligible(girdi.hesap);",
      "  return isRewardEligible(girdi.hesap);")], "saf yüklem"),
+    ("M14 · pasif hasat kapısı sökülür", [(TYCOON,
+     "  if (!(await pasifHasatUygunMu(userId))) {\n    throw new HttpError",
+     "  if (false as boolean) {\n    throw new HttpError")], "toplama 403", SUIT_TYCOON),
+    ("M15 · pasif hasat kapısı 1.3 yüklemine döner", [(HESAP,
+     "  return !(await classicKuraliAcikMi(uid)) || (await bagliMi(uid));",
+     "  return (await import('../user/account-link.guard')).isRewardEligibleUser(uid);")], "e-posta hesabı: 403", SUIT_TYCOON),
+    ("M16 · Sefer toplaması bağlamaya bakar (oyun kapılanır)", [(SEFER,
+     "  const sefer = await prisma.sefer.findFirst({ where: { id: seferId, userId } });",
+     "  await (await import('../sk-ilerleme/hesap')).bagliMi(userId);\n"
+     "  const sefer = await prisma.sefer.findFirst({ where: { id: seferId, userId } });")], "sefer.service", SUIT_OLCUT),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", [(HESAP,
      "/** 1.3 metni — bayrak kapalıyken değişmez. */",
      "/** 1.3 metni — bayrak kapalıyken değişmez [kontrol mutasyonu]. */")], None),
@@ -126,7 +147,8 @@ MUTASYONLAR = [
 
 
 def main() -> int:
-    dosyalar = (HESAP, MEYDAN, GOREV, DONUS, SEZON, DEFTER, SERI)
+    dosyalar = (HESAP, MEYDAN, GOREV, DONUS, SEZON, DEFTER, SERI, TYCOON, SEFER)
+    secili = [m for m in MUTASYONLAR if not SADECE or m[0].startswith("KONTROL") or any(m[0].startswith(x + " ") for x in SADECE)]
     yedekler = {}
     for d in dosyalar:
         y = d.with_suffix(d.suffix + ".MUTASYON_YEDEK")
@@ -134,15 +156,17 @@ def main() -> int:
         yedekler[d] = y
     satirlar, kotu = [], 0
     try:
-        durum, ozet, _ = kos(SUIT)
-        satirlar.append(f"M0 · dokunulmamış ağaç · {SUIT} → {durum}  ({ozet})")
-        print(satirlar[-1], flush=True)
-        if durum != "YEŞİL":
-            satirlar.append("🔴 M0 YEŞİL DEĞİL — mutasyonlar anlamsız, sınav durduruldu.")
-            print(satirlar[-1])
-            return 1
+        for suit in sorted({(m[3] if len(m) > 3 else SUIT) for m in secili}):
+            durum, ozet, _ = kos(suit)
+            satirlar.append(f"M0 · dokunulmamış ağaç · {suit} → {durum}  ({ozet})")
+            print(satirlar[-1], flush=True)
+            if durum != "YEŞİL":
+                satirlar.append("🔴 M0 YEŞİL DEĞİL — mutasyonlar anlamsız, sınav durduruldu.")
+                print(satirlar[-1])
+                return 1
 
-        for ad, degisiklikler, beklenen in MUTASYONLAR:
+        for ad, degisiklikler, beklenen, *ek_suit in secili:
+            suit = ek_suit[0] if ek_suit else SUIT
             for d, y in yedekler.items():
                 shutil.copy2(y, d)
             tuttu = True
@@ -155,7 +179,7 @@ def main() -> int:
                 dosya.write_text(metin.replace(eski, yeni, 1), encoding="utf-8")
             if not tuttu:
                 continue
-            durum, ozet, kirilanlar = kos(SUIT)
+            durum, ozet, kirilanlar = kos(suit)
             if beklenen is None:
                 iyi, ek = durum == "YEŞİL", ""
             else:
@@ -171,7 +195,8 @@ def main() -> int:
             shutil.copy2(y, d)
             y.unlink()
 
-    KARNE.write_text(
+    karne = KARNE if not SADECE else KARNE.with_name(KARNE.stem + "-" + "-".join(SADECE).lower() + KARNE.suffix)
+    karne.write_text(
         "CLASSIC ÖDÜL KAPILARI · APPLE/GOOGLE BAĞLAMASI · MUTASYON KARNESİ (KARAR 53, 2026-10-02)\n\n" + "\n".join(satirlar)
         + f"\n\nSONUÇ: {'✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil' if kotu == 0 else f'🔴 {kotu} sorunlu satır'}\n",
         encoding="utf-8",

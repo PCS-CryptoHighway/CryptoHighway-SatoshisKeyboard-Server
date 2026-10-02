@@ -1,0 +1,28 @@
+CLASSIC ÖDÜL KAPILARI · APPLE/GOOGLE BAĞLAMASI · MUTASYON KARNESİ (KARAR 53, 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/classic-bagla.test.ts → YEŞİL  (Tests:       22 passed, 22 total)
+M0 · dokunulmamış ağaç · tests/sk/odul-oyun-olcutu.test.ts → YEŞİL  (Tests:       16 passed, 16 total)
+M0 · dokunulmamış ağaç · tests/sk/tycoon-kapi.test.ts → YEŞİL  (Tests:       7 passed, 7 total)
+M14 · pasif hasat kapısı sökülür
+    ✓ KIRMIZI — Tests:       4 failed, 3 passed, 7 total
+    kendi testi kırıldı mı ('toplama 403'): EVET
+      ✕ toplama 403 ACCOUNT_LINK_REQUIRED + tek metin; bakiye, pencere, defter aynı (31 ms)
+      ✕ 403 sonrası birikim korunur: önizlemenin tabanı değişmedi (11 ms)
+      ✕ bağlama → canClaim true → tek toplama; ikinci toplama 0 (100 ms)
+      ✕ e-posta hesabı: 403, önizleme canClaim false (21 ms)
+M15 · pasif hasat kapısı 1.3 yüklemine döner
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('e-posta hesabı: 403'): EVET
+      ✕ e-posta hesabı: 403, önizleme canClaim false (11 ms)
+      ✕ SK_WALLET_ENABLED kapalı: misafir toplar, canClaim true (26 ms)
+      ● T2 · e-posta 403 · Apple ile doğan toplar › e-posta hesabı: 403, önizleme canClaim false
+      ● T3 · bayrak kapalı → 1.3 sözleşmesi (kapısız) birebir › SK_WALLET_ENABLED kapalı: misafir toplar, canClaim true
+M16 · Sefer toplaması bağlamaya bakar (oyun kapılanır)
+    ✓ KIRMIZI — Tests:       1 failed, 15 passed, 16 total
+    kendi testi kırıldı mı ('sefer.service'): EVET
+      ✕ src/features/sefer/sefer.service.ts
+      ● Ö2 · oyun yolları kapısız (eylem · risk · konan varlık) › src/features/sefer/sefer.service.ts
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       22 passed, 22 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

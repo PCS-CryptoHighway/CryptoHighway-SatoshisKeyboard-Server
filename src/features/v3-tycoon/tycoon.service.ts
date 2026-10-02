@@ -1,6 +1,8 @@
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { applyMutationTx } from '../memoryCore/economy.service';
+import { HESAP_GEREKLI_METNI, pasifHasatUygunMu } from '../sk-ilerleme/hesap';
+import { HttpError } from '../../core/types/error';
 
 const MAX_OFFLINE_HOURS = 12;
 const P1X_PER_HOUR = 1_500_000;
@@ -109,6 +111,9 @@ export const previewPassiveHarvest = async (userId: string) => {
     capped,
     baselineAt: baseline.toISOString(),
     calculatedAt: now.toISOString(),
+    // KARAR 54 (b) — birikim herkese görünür; toplanabilir mi aynı yüklemden.
+    // `false` → istemci "Topla" yerine bağlama yolunu çizer. Eski istemci alanı yok sayar.
+    canClaim: await pasifHasatUygunMu(userId),
     ...RATE_META,
   };
 };
@@ -158,6 +163,14 @@ export const previewPassiveHarvest = async (userId: string) => {
  */
 export const claimPassiveHarvest = async (userId: string) => {
   const now = new Date();
+
+  // KARAR 54 (a) — pasif hasat bir ödül kapısıdır: toplama Apple/Google
+  // bağlamasına bakar (KARAR 53 ile aynı kod + metin). Transaction'a girmeden
+  // döner: pencere (`lastTycoonClaimAt`) ilerlemez, birikim korunur; bağlanınca
+  // birikmiş tutar bir kez toplanır.
+  if (!(await pasifHasatUygunMu(userId))) {
+    throw new HttpError(403, HESAP_GEREKLI_METNI, undefined, 'ACCOUNT_LINK_REQUIRED');
+  }
 
   return await prisma.$transaction(async tx => {
     const memoryCore = await tx.memoryCore.findUnique({ where: { userId } });
