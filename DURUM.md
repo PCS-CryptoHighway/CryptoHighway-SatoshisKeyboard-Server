@@ -48,6 +48,7 @@ Kaynak: aşağıdaki TS-1 "EK · 7 kalıp/ilerleme devri" tablosunun B grubu + T
 - Kanca kaybı: kanca commit'ten sonra çağrıldığı için süreç tam o anda düşerse çağrı kaybolur (outbox yok — göç yasak); hata ve kayıp `sk.train.kanca_failed` ile loglanır.
 - Örnek akışlı turda DB yazımı her tikte (imleç ilerler); `siradakiTur` saati bu turları içermez (mum sınırı yok).
 - Test DB `cryptohighway_sk_train1_test` yerinde bırakıldı (silme yapılmadı).
+- **Kapanış:** commit `5287f884` → `git push origin sk-train-tur < /dev/null` **pre-push ✅** (830 src + 113 scripts tip-denetlendi · 26 KAPI kırmızısız · 26 DB'siz nöbet 860/860; 42 s). Redis 6422 PID 36501 toplamda 287 bağlantı · 7.283 komut → `kill 36501`, port boş. `sk-train`e birleştirme TS-K'de.
 
 ## 2026-10-02 · TRAIN · TS-1 tur makinesi + worker + mum hattı + bildirim (dal `sk-train-tur`, worktree `../Server-train-tur`, taban `origin/sk-train` @ `40d71c71`; Opus 5.5 · High) · **`sk-train`e BİRLEŞMEDİ — TS-K / orkestra**
 Kaynak: `TRAIN-MIMARI-NOTU.md` §3.4 · §3.6–§3.8 · §8.1 TS-1 · §8.3 [TS-1] + orkestra ekleri (a)–(h) · DERSLER KARAR 5 · 9 · 12 · 14c · 32 · 33. Göç YOK (yalnız TS-0'ın `20261011160000_sk_train`).
