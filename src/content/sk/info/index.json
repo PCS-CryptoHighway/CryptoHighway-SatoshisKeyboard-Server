@@ -12,9 +12,10 @@
  "markaAlan": 61,
  "elYazisi": {
   "grup": [
-   "ch"
+   "ch",
+   "train"
   ],
-  "sayfa": 6
+  "sayfa": 21
  },
  "dil": "en",
  "tr": {
@@ -57,7 +58,8 @@
    "week"
   ],
   "bekleyen": [
-   "btcfall"
+   "btcfall",
+   "train"
   ]
  }
 }

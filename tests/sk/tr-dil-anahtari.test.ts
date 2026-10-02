@@ -14,13 +14,15 @@
  *  D1 — her TR dosyasının durumu `onayli` ya da `pending` (üçüncü hâl yok).
  *  D2 — `onayli` dosya kendi EN grubunun BÜTÜN sayfalarını taşır.
  *  D3 — `index.json` › `tr` dosyalardan türeyenle birebir.
- *  D4 — bekleyen yalnız `btcfall`. `terminal` 2026-09-29 (`sk-tr-terminal`) ayrı
+ *  D4 — bekleyen yalnız `btcfall` + `train`. `terminal` 2026-09-29 (`sk-tr-terminal`) ayrı
  *       denetim turuyla onaylandı (`tools/sk-icerik/tr-denetim.mjs` + EN–TR okuma,
  *       ölçütler DURUM'da). `btcfall` (M4 · S5-d, 2026-09-29) prototipte olmayan,
  *       sunucunun kendi yazdığı 5 sayfadır — TR'yi yazan onaylamaz (kendi işini
  *       puanlayan olmasın), TR denetiminde onaylanınca buradan çıkar. Başka bir
  *       grup sessizce `pending`e dönerse ya da `btcfall` sessizce onaylanırsa
  *       kırmızı; yeni grup `pending` doğarsa bu liste bilerek genişletilir.
+ *       `train` (TS-4, 2026-10-02): Train ⓘ el yazısı grubu (15 sayfa) `pending` doğdu;
+ *       TR onayı M5 S6-b' (yazan onaylamaz).
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -42,10 +44,10 @@ const EN = new Map(
 );
 
 describe('TR dil anahtarı', () => {
-  // 34 prototip grubu + 2 el yazısı grup: `ch` (M1-E §9 D3 — 2026-09-28) · `btcfall` (M4 · S5-d, 2026-09-29).
-  it('36 grup (34 prototip + ch + btcfall), EN ile aynı küme', () => {
+  // 34 prototip grubu + 3 el yazısı grup: `ch` (M1-E §9 D3 — 2026-09-28) · `btcfall` (M4 · S5-d, 2026-09-29) · `train` (TS-4, 2026-10-02).
+  it('37 grup (34 prototip + ch + btcfall + train), EN ile aynı küme', () => {
     expect(TR.map((d) => d.grup).sort()).toEqual([...EN.keys()].sort());
-    expect(TR).toHaveLength(36);
+    expect(TR).toHaveLength(37);
   });
 
   it('D1 — durum yalnız onayli | pending', () => {
@@ -69,7 +71,7 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız btcfall (terminal 2026-09-29 denetlenip onaylandı; btcfall TR denetimi bekliyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall']);
+  it('D4 — bekleyen yalnız btcfall + train (terminal 2026-09-29 denetlenip onaylandı; btcfall ve train TR denetimi bekliyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall', 'train']);
   });
 });
