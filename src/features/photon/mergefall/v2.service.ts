@@ -37,6 +37,7 @@ import { getGameBySlug } from '../../game/game.service';
 import { leaderboardQueue } from '../../leaderboard/leaderboard.queue';
 import { applyMutationTx } from '../../memoryCore/economy.service';
 import { BTC_FALL_POWERS, type BtcFallPower } from '../../sk-arena/btc-fall.rules';
+import { seriIlerlet } from '../../sk-arena/m4.seri';
 import { btcFallDenetle, type BtcFallDenetimSonucu, type BtcFallEvent } from './v2.denetim';
 import {
   finishBtcFallCommandSchema,
@@ -229,6 +230,9 @@ export async function finishBtcFall(cmd: FinishBtcFallCommand, now: Date = new D
 
     const { guncel, d } = sonuc;
     if (d.gecerli) {
+      // S5-c' (2026-10-02): kabul edilen skor tek Daily Streak'i ilerletir (DERSLER KARAR 3;
+      // transaction sonrası, hatası bitişi düşürmez). VOID koşu ilerletmez.
+      await seriIlerlet(guncel.userId, BTC_FALL_ODEME_ANAHTARI(guncel.id));
       // Sıralama 1.3 ile AYNI tablo (`MergefallLeaderboard`, §2.4 "Korunan").
       await leaderboardQueue.add('entry', {
         kind: 'MERGEFALL',

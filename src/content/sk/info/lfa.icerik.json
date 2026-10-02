@@ -10,10 +10,10 @@
     "Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
     "Focus: a timed, intense trading session locked onto one coin.",
     "The better the combo, the higher the drop chance: gold and LFA items fall.",
-    "LFA items have passive and active powers that work only inside LFA; they are reforged, get + levels and convert to NFTs with H2O.",
-    "Its own board pays H2O, gold and cosmetics. Fun only; trial keyboards count."
+    "LFA items have passive and active powers that work only inside LFA; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.",
+    "Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting."
    ],
-   "prototip": "This two-part Satoshi’s Keyboard module isn’t in the game yet; this page describes the design. CryptoHighway’s own Laser Focus Again is a separate game.",
+   "prototip": "On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.",
    "urun": "Game server: it checks the inputs, decides the drops and ranks the board. Items stay in the game until you convert them.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",
@@ -66,7 +66,7 @@
     "Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.",
     "Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
    ],
-   "prototip": "LFA drops aren’t in the game yet; this page describes the design.",
+   "prototip": "On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFA items; pouch gold is added to the run’s gold.",
    "urun": "Game server rolls the drops.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)",
@@ -92,20 +92,20 @@
   "lfa.focus": {
    "baslik": "Focus session",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: a timed session locked onto one coin.",
+   "nedir": "A timed session locked onto one coin.",
    "nasil": [
-    "Pick a coin and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.",
-    "One battery powers it: 1 gold per 1x of your keyboard’s leverage, no H2O.",
-    "Every order uses the whole session balance at your leverage, with Fun’s costs: fees, price impact, slippage and borrow.",
+    "Pick BTC, ETH, SOL or JUP and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.",
+    "One battery powers it: 1 gold per 1x of leverage, no H2O. Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard’s own leverage.",
+    "You set each position’s margin from the session balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.",
     "Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.",
-    "At the end the balance comes back and profit adds 1,000 points per 1%. A liquidation ends the session."
+    "At the end, what’s left of the session balance goes back to your shared balance, and profit adds 1,000 points per 1%. The session ends early if its balance falls below $1."
    ],
-   "prototip": "Satoshi’s Keyboard focus sessions aren’t in the game yet; this page describes the design.",
+   "prototip": "On the game server: orders go through the CryptoTerminal on the live price. If no live price arrives for 60 seconds after the end, the session is void and the $1,000 and the battery come back.",
    "urun": "Live prices on the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",
    "dengeler": [
-    "High leverage can burn a session in seconds."
+    "Once leverage comes from keyboards (not in the game yet), high leverage can burn a session in seconds."
    ]
   },
   "lfa.items": {
@@ -117,7 +117,7 @@
     "Each has a passive power, an active power and a secondary power.",
     "Rarity multiplies the passive: common 1x, rare 1.25x, epic 1.5x, relic 2x. Each + makes the passive and secondary powers 4% stronger; the active doesn’t change.",
     "Three slots. A new item goes into the first free slot.",
-    "Season and serial number are set when the item drops and carry into the NFT."
+    "A dropped item carries its season and a serial number, counted together with your keyboards and cosmetics. Design, not in the game yet: both carried into the NFT."
    ],
    "prototip": "In-game item kinds and values.",
    "urun": "In-game items; converted to Metaplex Core NFTs with H2O when you want to sell or hold them in your wallet.",
@@ -152,7 +152,7 @@
     "Costs 25 gold × the rarity multiplier (in-game).",
     "The item never burns."
    ],
-   "prototip": "The same dice as Quantum Reforge.",
+   "prototip": "On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its reforge log.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
@@ -167,7 +167,7 @@
     "A failed attempt keeps the item as it was: nothing burns.",
     "One roll of Quantum Reforge’s verifiable dice."
    ],
-   "prototip": "The same dice as Quantum Reforge.",
+   "prototip": "On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its reforge log.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
@@ -178,11 +178,11 @@
    "nedir": "Today’s best LFA score.",
    "nasil": [
     "Your best reflex run or focus session of the day.",
-    "Resets at the daily cutoff.",
-    "Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
-    "Keyboards don’t change a reflex score; items do. A focus score rides your keyboard’s leverage."
+    "Counts from 00:00 UTC and starts over at the next 00:00 UTC.",
+    "Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
+    "Keyboards don’t change a reflex score; items do. Design, not in the game yet: a focus score riding your keyboard’s leverage."
    ],
-   "prototip": "The LFA board and its rewards aren’t in the game yet; this page describes the design.",
+   "prototip": "On the game server: real players ranked by their best run or session today; the top 20 are shown. The daily cutoff doesn’t pay this board yet.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)"

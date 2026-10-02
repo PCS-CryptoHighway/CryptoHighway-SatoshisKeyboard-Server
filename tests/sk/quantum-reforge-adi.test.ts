@@ -6,7 +6,7 @@
  * kapsam dışında 18 sayfada 27 dize ve `kayit.json` UC7DCPHD balonu
  * "Forge" diyordu. Bu süit kataloğun HEPSİNE bakar.
  *
- *  Q1 — 203 sayfanın çizilen alanları (EN + TR): "Forge" 0, hariç tutulanlar dışında.
+ *  Q1 — 251 sayfanın çizilen alanları (EN + TR): "Forge" 0, hariç tutulanlar dışında.
  *  Q2 — hariç tutulanlar dar: yalnız `terminal.*` (sk-terminal dalının dosyası) ve
  *       `landing.*`'da `landing.keyboard` dışı (E-S'nin); kalan eşleşme bu önekler dışında 0.
  *  Q3 — `kayit.json` balonları (kisa · kaynak · oyunda · gercekte, EN + TR): "Forge" 0.
@@ -62,9 +62,11 @@ const KAYIT = JSON.parse(readFileSync(join(ICERIK, 'kaynak-izi/kayit.json'), 'ut
 const kayit = (kod: string) => KAYIT.kayitlar.find((k) => k.kod === kod)!;
 
 describe('Q1 — katalogda oyuncuya "Forge" denmez (T18 · D1)', () => {
-  it('kapsam: katalog tam (203 sayfa), TR iskeleti aynı', () => {
+  it('kapsam: katalog tam (252 sayfa), TR iskeleti aynı', () => {
     // 191 (sk-forge-ad tabanı) → 203: sk'de ch.* el yazısı + M3/M4 sayfaları (sk-birikim 2026-09-30)
-    expect(SAYFALAR).toHaveLength(203);
+    // → 251: S5-ⓘ (2026-10-02) 36 overlay.* + 12 ch.* el yazısı sayfası.
+    // → 252: S2-k `packs.openings` ek sayfası ("Your openings", packs.gift hediye paketine döndü).
+    expect(SAYFALAR).toHaveLength(252);
     expect(Object.keys(TR).sort()).toEqual(SAYFALAR);
   });
   const kapsam = SAYFALAR.filter((k) => !haricMi(k));

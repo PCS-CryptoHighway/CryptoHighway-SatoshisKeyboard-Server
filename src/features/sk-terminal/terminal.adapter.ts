@@ -202,9 +202,9 @@ export function pozisyondanSatir(p: Position, market: Market, clientKey: string)
   }
 }
 
-/** DB kapanış sebebi ↔ kural sebebi (SK_1'de yalnız bu beşi yazılır). */
-export type DbKapanisSebebi = 'MANUAL' | 'TAKE_PROFIT' | 'STOP_LOSS' | 'TRAILING_STOP' | 'LIQUIDATION'
-export type TerminalKapanisSebebi = 'manual' | 'take-profit' | 'stop-loss' | 'trailing-stop' | 'liquidation'
+/** DB kapanış sebebi ↔ kural sebebi (SK_1'de yalnız bu altısı yazılır; S2-b' `trial-ended` ekledi). */
+export type DbKapanisSebebi = 'MANUAL' | 'TAKE_PROFIT' | 'STOP_LOSS' | 'TRAILING_STOP' | 'LIQUIDATION' | 'TRIAL_ENDED'
+export type TerminalKapanisSebebi = 'manual' | 'take-profit' | 'stop-loss' | 'trailing-stop' | 'liquidation' | 'trial-ended'
 
 const SEBEP_DB: Record<TerminalKapanisSebebi, DbKapanisSebebi> = {
   manual: 'MANUAL',
@@ -212,6 +212,7 @@ const SEBEP_DB: Record<TerminalKapanisSebebi, DbKapanisSebebi> = {
   'stop-loss': 'STOP_LOSS',
   'trailing-stop': 'TRAILING_STOP',
   liquidation: 'LIQUIDATION',
+  'trial-ended': 'TRIAL_ENDED',
 }
 
 export const sebeptenDb = (r: TerminalKapanisSebebi): DbKapanisSebebi => SEBEP_DB[r]

@@ -156,8 +156,10 @@ describe('/sk/wallet', () => {
       lastDeferredAt: null,
       account: { guest: true, linked: false },
       starterPack: { usd: PAKET_DOLAR, grantedAt: null },
-      // §4.5 (M2): misafirde kit yok, klavye yok, SK etkinliği yok
-      balances: { usdCents: 3_000, gold: r.body.balances.gold, h2oCenti: 0 },
+      // S2-e' · plan §0.3 Hesap: iki soru hakkı (strike sonu + trial bitişi)
+      connectPrompt: { canAsk: true, asksLeft: 2 },
+      // §4.5 (M2): misafirde kit yok, klavye yok, SK etkinliği yok · S2-e': KEYS 0
+      balances: { usdCents: 3_000, gold: r.body.balances.gold, h2oCenti: 0, keyUnits: 0 },
       keyboard: { equipped: null },
       starterKit: { grantedAt: null },
       activity: [],
@@ -364,7 +366,7 @@ describe('/sk/wallet', () => {
     const r = await request(app).get('/sk/wallet').set('Authorization', anon(MISAFIR));
     expect(r.status).toBe(200);
     const altin = (await esya(MISAFIR, 'GOLD')).toplam;
-    expect(r.body.balances).toEqual({ usdCents: 3_000 + PAKET_DOLAR * P1X_PER_DOLAR, gold: altin, h2oCenti: KIT.h2oCenti });
+    expect(r.body.balances).toEqual({ usdCents: 3_000 + PAKET_DOLAR * P1X_PER_DOLAR, gold: altin, h2oCenti: KIT.h2oCenti, keyUnits: 0 });
     expect(altin).toBeGreaterThanOrEqual(KIT.gold);
     expect(r.body.keyboard.equipped).toMatchObject({
       kind: 'KEYBOARD',

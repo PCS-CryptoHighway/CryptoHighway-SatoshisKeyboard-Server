@@ -1,7 +1,7 @@
 {
  "grup": "mf",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "mf.page": {
    "baslik": "Merge Fall",
@@ -13,7 +13,7 @@
     "Düşme hızı BTC'nin canlı 1 dakikalık oynaklığını izler: piyasa sakinken yavaş, hareketliyken hızlı.",
     "← ve → kaydırır, ↓ hızlandırır, Boşluk bir anda düşürür. Telefonda bir sütuna dokun."
    ],
-   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır.",
+   "prototip": "Oyun sunucusunda: her oyun sunucunun kendi tohumuyla dağıtılır ve bitince Binance'in canlı BTC fiyatına karşı hamle hamle yeniden oynanır. Biten her oyuna gold işlenir.",
    "dengeler": [
     "Oynak piyasa oyunu aynı anda herkes için zorlaştırır."
    ]
@@ -27,7 +27,7 @@
     "Hareket eden her tuş yeniden denetlenir; bu yüzden tek düşüş zincir başlatabilir.",
     "Primal Ancient Legendary en üst kademedir: iki tanesi yan yana durur."
    ],
-   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusu oyun bitince her birleşmeyi yeniden oynar; hamleleri tutmayan oyun ödeme almaz."
   },
   "mf.next": {
    "baslik": "Sonraki tuş",
@@ -37,7 +37,7 @@
     "Ancient Legendary ve üstü birleşmeden gelir.",
     "Her oyun kendi tohumlu sırasını dağıtır; sonraki tuşu seçemezsin."
    ],
-   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusu kendi tohumuyla dağıtır."
   },
   "mf.speed": {
    "baslik": "Düşme hızı",
@@ -47,7 +47,7 @@
     "Bir sıra 760 ms ÷ (1 + 10 × yüzde aralık) sürer, 160–760 ms arası.",
     "Sakin bir %0,02 dakikası: sıra başına ~0,63 saniye. %0,3 dakikası: 0,19 saniye."
    ],
-   "prototip": "Tasarım, henüz oyunda değil: canlı BTC fiyatı, oyunu açtığın andan itibaren saniyede bir örneklenir; bu yüzden ilk dakika sakin başlar.",
+   "prototip": "Binance'in canlı BTC fiyatı, saniyede bir örneklenir. Oyun son 60 saniye ölçülmüş olarak başlar; oyun sunucusu bitişte hızını aynı örneklerle denetler.",
    "dengeler": [
     "Çöküşte kutu en hızlı dolar, tam da trader'ların en yoğun olduğu anda."
    ]
@@ -64,14 +64,14 @@
   },
   "mf.drops": {
    "baslik": "Kozmetik düşüşü",
-   "nedir": "Büyük birleşmeler kozmetik düşürebilir.",
+   "nedir": "Büyük birleşme kozmetik zarı atar.",
    "nasil": [
     "Ancient ya da üstünü yapan birleşme bir tane düşürebilir: Ancient %2, Legendary %5, Ancient Legendary %12, Primal %25, Primal Ancient Legendary %60 (oyun içi).",
     "Üst kademeler daha nadir kozmetik atar.",
     "Ancient ya da üstünü yapan ilk birleşmen hep bir tane düşürür (oyun içi kural).",
-    "Düşüşler envanterine oyun içi eşya olarak iner; birini NFT'ye çevirmek H2O ister."
+    "Kozmetik oyun bitince envanterine oyun içi eşya olarak iner. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevrilmesi."
    ],
-   "prototip": "Tasarım, henüz oyunda değil: düşüşler kimsenin seçemediği atışlardır; kozmetikler paketlerin kullandığı takımdan."
+   "prototip": "Oyun sunucusunda: atış oyunun yeniden oynanırken sunucu tohumuyla yapılır, kozmetik oyun bitince envanterine eklenir. Geçersiz oyun bir şey düşürmez."
   },
   "mf.pal": {
    "baslik": "Primal Ancient Legendary",
@@ -81,18 +81,18 @@
     "Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşürme şansı taşır.",
     "Daha ileri birleşemez ve kutuda kalır."
    ],
-   "prototip": "Merge Fall henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusu oyunu yeniden oynarken denetler."
   },
   "mf.board": {
    "baslik": "Merge Fall tablosu",
    "nedir": "Bugünün en iyi Merge Fall puanı.",
    "nasil": [
     "Günün en iyi oyunun.",
-    "Günlük kesimde sıfırlanır.",
-    "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok.",
+    "00:00 UTC'den sayar, sonraki 00:00 UTC'de yeniden başlar.",
+    "Tasarım, henüz oyunda değil: her Fun modülü gibi ilk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca kozmetik. KEYS yok.",
     "Klavyelerin payı yok."
    ],
-   "prototip": "Merge Fall tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusunda: gerçek oyuncular bugün biten en iyi oyunlarına göre sıralı; ilk 20 gösterilir. Günlük kesim bu tabloya henüz ödemez."
   }
  }
 }

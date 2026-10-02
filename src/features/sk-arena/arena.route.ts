@@ -15,8 +15,10 @@ import {
   kuyrukDurumuHandler,
   kuyrukSchema,
   kuyruktanCikHandler,
+  ligHandler,
   meHandler,
   pesEtHandler,
+  rovansHandler,
   royaleAyrilHandler,
   royaleDurumuHandler,
   royaleHandler,
@@ -34,7 +36,7 @@ const router = Router();
  *     summary: Arena özeti — ELO/lig, kuyruk durumu, canlı düello/royale, son maçlar
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ rating:{elo, league:{id,name,from}, wins, losses, draws}, queue, duelId, royaleId, durations, history:{duels, royales}, serverTime }" }
+ *       200: { description: "{ rating:{elo, league:{id,name,from}, wins, losses, draws}, queue, duelId, royaleId, durations, history:{duels, royales:[{…, cosmetic:{id,name,kind,rarity,serial,season}|null, cosmeticMinted}]}, serverTime } — S5-c': bekleyen kürsü kozmetiği bu okumada geriye dönük basılır" }
  *       404: { description: SK_ARENA_ENABLED kapalı }
  *       409: { description: ACCOUNT_REQUIRED }
  */
@@ -47,7 +49,7 @@ router.get('/me', meHandler);
  *     summary: Kuyruk durumu — gerçek bekleme, gerçek pencere, aynı süreyi bekleyen gerçek oyuncu sayısı
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ inQueue, durationS, elo, waitedSeconds, windowElo, expiresAt, queued, market }" }
+ *       200: { description: "{ inQueue, durationS, elo, waitedSeconds, windowElo, expiresAt, queued, market, marketChoice, rotationMarket, markets } — market = etkin piyasa (seçim ya da rotasyon); queued = aynı süre + aynı etkin piyasayı bekleyen gerçek oyuncu" }
  *   post:
  *     summary: Düello kuyruğuna gir (60/180/300 s) — bankrol 1.000 $ ve batarya eşleşme ANINDA düşer
  *     description: >
@@ -59,12 +61,13 @@ router.get('/me', meHandler);
  *       required: true
  *       content:
  *         application/json:
- *           schema: { type: object, required: [durationS], properties: { durationS: { type: integer, enum: [60, 180, 300] } } }
+ *           schema: { type: object, required: [durationS], properties: { durationS: { type: integer, enum: [60, 180, 300] }, market: { type: string, nullable: true, enum: [BTC, ETH, SOL], description: "S5-c' — seçilmezse sunucu rotasyonu" } } }
  *     responses:
  *       201: { description: kuyruk durumu }
+ *       400: { description: geçersiz market (şema) }
  *       402: { description: NO_FUNDS }
- *       409: { description: ARENA_BUSY · MARKET_OFFLINE · NO_BATTERY · ACCOUNT_REQUIRED }
- *       422: { description: DURATION_INVALID }
+ *       409: { description: ARENA_BUSY · MARKET_OFFLINE · NO_BATTERY (kuşanılmış klavyenin bataryası) · ACCOUNT_REQUIRED }
+ *       422: { description: DURATION_INVALID · MARKET_INVALID }
  *   delete:
  *     summary: Kuyruktan çık (para alınmadı, iade yok)
  *     tags: [SK]
@@ -86,7 +89,7 @@ router.delete('/queue', kuyruktanCikHandler);
  *     tags: [SK]
  *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
  *     responses:
- *       200: { description: "{ id, status, market, durationS, bankrollUsd, startedAt, endsAt, remainingMs, live, you:{userId, handle, elo, equityUsd, pnlPct, cashUsd, position}, them:{userId, handle, elo, equityUsd, pnlPct, hasPosition}, result:{outcome, forfeit, forfeitedByYou, eloDelta, gold, points}|null, voidReason }" }
+ *       200: { description: "{ id, status, market, durationS, bankrollUsd, startedAt, endsAt, remainingMs, live, you:{userId, handle, elo, equityUsd, pnlPct, cashUsd, position, keyboard:{tier, plus, leverage, batteryGold}}, them:{userId, handle, elo, equityUsd, pnlPct, hasPosition, keyboard}, result:{outcome, forfeit, forfeitedByYou, eloDelta, gold, points}|null, voidReason } — keyboard = maç başındaki kuşanılmış klavye (yoksa tier/plus null, 1.0x)" }
  *       404: { description: DUEL_NOT_FOUND (başkasının maçı da 404) }
  */
 router.get('/duel/:id', validator(kimlikSchema), duelloHandler);
@@ -103,6 +106,31 @@ router.get('/duel/:id', validator(kimlikSchema), duelloHandler);
  *       409: { description: DUEL_OVER · MARKET_OFFLINE (açık pozisyonlar tik ister; maç açık kalır) }
  */
 router.post('/duel/:id/forfeit', validator(kimlikSchema), pesEtHandler);
+
+/**
+ * @openapi
+ * /sk/arena/duel/{id}/rematch:
+ *   post:
+ *     summary: REMATCH — biten düellonun piyasası ve süresiyle yeniden kuyruk (rakip yine gerçek kuyruktan)
+ *     tags: [SK]
+ *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
+ *     responses:
+ *       201: { description: kuyruk durumu }
+ *       404: { description: DUEL_NOT_FOUND }
+ *       409: { description: DUEL_LIVE · ARENA_BUSY · MARKET_OFFLINE · NO_BATTERY }
+ */
+router.post('/duel/:id/rematch', validator(kimlikSchema), rovansHandler);
+
+/**
+ * @openapi
+ * /sk/arena/league:
+ *   get:
+ *     summary: LEAGUE · AROUND YOU — ELO'na en yakın GERÇEK dereceli oyuncular (bot yok; yoksa boş)
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ you:{elo, league:{id,name}, rated}, rows:[{userId, handle, elo, league:{id,name}, you}] } — en çok 6 komşu + sen; komşu yoksa rows []" }
+ */
+router.get('/league', ligHandler);
 
 /**
  * @openapi
@@ -161,7 +189,7 @@ router.get('/royale/:id', validator(kimlikSchema), royaleHandler);
  *     summary: Bugünün arena puanları (00:00 UTC) — yalnız gerçek, bitmiş maçlar; boşsa boş
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ windowStart, rows:[{rank, userId, handle, tier, plus, you, points, matches}], you, total }" }
+ *       200: { description: "{ windowStart, rows:[{rank, userId, handle, tier, plus, you, points, matches}], you, total } — tier/plus = satır sahibinin kuşanılmış klavyesi (yoksa null)" }
  */
 router.get('/board', boardHandler);
 

@@ -37,6 +37,7 @@ import { playerSeat, voteWeek, voteWeightKey, type PalOwner, type PlayerSeat } f
 import { DAY_MS, nextCutoffAt, utcMidnight } from '../sk-topluluk/competition.rules';
 import { daysHeld, LEGEND_PRICE_KEY, PROTECTION_KEY, protectionFor } from '../sk-topluluk/legend.rules';
 import { KEY_PER_KEYS } from '../sk-cekirdek/sk.config';
+import { bagliMi, HESAP_GEREKLI_METNI } from '../sk-ilerleme/hesap';
 import {
   claimCheck,
   councilSeats,
@@ -123,16 +124,11 @@ export interface EfsaneGovdesi {
   sources: { keys: boolean; keyboards: boolean };
 }
 
-async function bagliMi(tx: Tx, uid: string): Promise<boolean> {
-  const w = await tx.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true } });
-  return w?.connectedAt != null;
-}
-
 async function devirDurumu(tx: Tx, uid: string, k: EfsaneKaynaklari, now: Date, keyboardId?: string) {
   const aktif = await tx.skKeeper.findFirst({ where: { status: SkKeeperDurumu.ACTIVE } });
   const shielded = aktif?.protectedUntil != null && aktif.protectedUntil > now;
   const [wallet, pal, bakiye] = await Promise.all([
-    bagliMi(tx, uid),
+    bagliMi(uid, tx), // KARAR 36 tek tanım (`sk-ilerleme/hesap.ts`)
     k.klavye ? k.klavye.pal(tx, uid, keyboardId) : Promise.resolve(null),
     k.keys ? k.keys.bakiye(tx, uid) : Promise.resolve(null),
   ]);
@@ -149,7 +145,7 @@ async function devirDurumu(tx: Tx, uid: string, k: EfsaneKaynaklari, now: Date, 
 const SEBEP: Record<ClaimBlock, string> = {
   ALREADY_KEEPER: 'You already hold it.',
   NO_KEYS: 'Not enough KEYS: the handoff costs 21,000,000 key (0.21 KEYS).',
-  WALLET_REQUIRED: 'Connect your account with Apple or Google first.',
+  WALLET_REQUIRED: `${HESAP_GEREKLI_METNI}.`,
   KEEPER_PROTECTED: 'The keeper is shielded until the next cutoff.',
   NOT_PAL_OWNER: 'A Primal Ancient Legendary keyboard is needed.',
 };

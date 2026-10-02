@@ -8,6 +8,7 @@ import { Prisma, UserItemReservationStatus, MarketItemReservationStatus } from '
 import { USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS } from './user.item.config';
 import {
   EquippedGameItemView,
+  SkEsyaGorunumu,
   UserGameItemView,
   UserItemDetailView,
   UserItemListView,
@@ -22,6 +23,73 @@ import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
 import { invalidateEquippedEffectsCache } from '../../lfa/lfa.service';
 import { hydrateRows } from '../../../core/i18n/content-hydrate';
+import { SK_AKTARIM_HATA_KODU, SK_AKTARIM_METNI, skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
+import { COSMETIC_BY_ID } from '../../sk-klavye/cosmetics.rules';
+import { klavyeDTO } from '../../sk-klavye/klavye.service';
+import { H2O_UNIT_SCALE } from '../../sk-cekirdek/para.rules';
+
+/**
+ * S2-k · SK satırlarının gerçek hâli (`UserItemListView.sk`, tip belgesi orada).
+ * Tek toplu sorgu (klavye/Master `SkKeyboard.userItemId`); kozmetik
+ * `cosmeticVariant` → katalog; H2O centi → birim. SK olmayan satıra dokunmaz.
+ * `name` SK satırında gerçek ada çekilir (klavye "Satoshi's Keyboard Standard +0",
+ * kozmetik "Amber Phosphor"); katalogda olmayan kozmetik varyantı ad UYDURMAZ.
+ */
+async function skAlanlariniGiydir(
+  db: Tx,
+  rows: Array<{ id: string; itemCode: string; level?: number; quantity: number; name: string; sk?: SkEsyaGorunumu }>,
+): Promise<void> {
+  const klavyeSatirlari = rows.filter((r) => r.itemCode === 'SK_KEYBOARD' || r.itemCode === 'SK_MASTER');
+  const kozmetikSatirlari = rows.filter((r) => r.itemCode === 'SK_COSMETIC');
+  const [klavyeler, kozmetikler] = await Promise.all([
+    klavyeSatirlari.length
+      ? db.skKeyboard.findMany({ where: { userItemId: { in: klavyeSatirlari.map((r) => r.id) } } })
+      : Promise.resolve([]),
+    kozmetikSatirlari.length
+      ? db.userItem.findMany({ where: { id: { in: kozmetikSatirlari.map((r) => r.id) } }, select: { id: true, cosmeticVariant: true } })
+      : Promise.resolve([]),
+  ]);
+  const klavyeOf = new Map(klavyeler.map((k) => [k.userItemId, k]));
+  const varyantlar = new Map(kozmetikler.map((k) => [k.id, k.cosmeticVariant]));
+  for (const r of rows) {
+    if (r.itemCode === 'SK_KEYBOARD' || r.itemCode === 'SK_MASTER') {
+      const k = klavyeOf.get(r.id);
+      if (!k) continue; // 1:1 bağı yoksa sayı uydurulmaz — alan yok
+      const d = klavyeDTO(k);
+      r.name = d.name;
+      r.sk = {
+        kind: d.kind,
+        keyboardId: d.id,
+        tier: d.tier,
+        plus: d.plus,
+        leverage: d.leverage,
+        name: d.name,
+        serial: d.serial,
+        season: d.season,
+        equipped: d.equipped,
+        trial: k.trialEndsAt != null || (k.status === 'EMBER' && !k.legend),
+        trialEndsAt: d.trialEndsAt,
+        status: d.status,
+        legend: d.legend,
+        transferable: false,
+      };
+    } else if (r.itemCode === 'SK_COSMETIC') {
+      const varyant = varyantlar.get(r.id) ?? null;
+      const def = varyant ? COSMETIC_BY_ID[varyant] : undefined;
+      if (def) r.name = def.name;
+      r.sk = {
+        kind: 'COSMETIC',
+        cosmeticId: def?.id ?? null,
+        name: def?.name ?? r.name,
+        rarity: def?.rarity ?? null,
+        cosmeticKind: def?.kind ?? null,
+        serial: r.level ?? 0,
+      };
+    } else if (r.itemCode === 'H2O') {
+      r.sk = { kind: 'CURRENCY', unit: 'H2O', amount: r.quantity / H2O_UNIT_SCALE, unitScale: H2O_UNIT_SCALE };
+    }
+  }
+}
 
 /** Kullanıcının item'larını listeler (paged/list) — availableQuantity her zaman hesaplanır.
  *  S-06: `locale` verilirse betimleyici alanlar (description) ContentTranslation'dan
@@ -175,6 +243,9 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
       }
     }
 
+    // S2-k — SK satırlarının gerçek hâli (seri ≠ kademe, centi ≠ H2O, kozmetik adı).
+    await skAlanlariniGiydir(prisma, page.data);
+
     // S-06 — içerik i18n: tek toplu sorgu, EN yolunda sıfır maliyet.
     await hydrateRows(
       'ITEM',
@@ -295,6 +366,9 @@ export const getUserItemById = async (
       acquisition: userItem.acquisition,
       sourceLabel: userItem.sourceLabel,
     };
+
+    // S2-k — ikiz ekran: detay da liste ile aynı SK alanını taşır.
+    await skAlanlariniGiydir(db, [view]);
 
     // S-06 — içerik i18n (tek satır dizi; EN yolunda sıfır sorgu).
     await hydrateRows(
@@ -513,6 +587,11 @@ export async function soldoutUserItemReservation(tx: TxOnly, storeItemId: string
   }
 }
 
+/** SK klavye/Master aktarılamaz → 409 `SK_ITEM_NOT_TRANSFERABLE` (emanet yazan SK hediyesi de çağırır). */
+export function skAktarimKapisi(itemCode: string | null | undefined): void {
+  if (skAktarilamazMi(itemCode)) throw new HttpError(409, SK_AKTARIM_METNI, { itemCode }, SK_AKTARIM_HATA_KODU);
+}
+
 export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   const data = transferItemCommandSchema.parse(cmd);
   const { fromUserItemId, toUserId, itemId, quantity } = data;
@@ -521,7 +600,7 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
 
   const seller = await tx.userItem.findUnique({
     where: { id: fromUserItemId },
-    select: { id: true, userId: true, itemId: true, quantity: true, origin: true },
+    select: { id: true, userId: true, itemId: true, quantity: true, origin: true, item: { select: { itemCode: true } } },
   });
   if (!seller)
     throw new HttpError(
@@ -532,6 +611,13 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
     );
   if (seller.itemId !== itemId) throw new HttpError(400, 'ITEM_MISMATCH');
   if (seller.userId === toUserId) throw new HttpError(400, 'CANNOT_TRANSFER_TO_SAME_USER');
+
+  // 🔒 SK EŞYA KİLİDİ (S2-k, 2026-10-02) — klavye (deneme dahil) ve Master
+  // başka oyuncuya GEÇMEZ: hediye · takas · user store · v3-exchange hepsi bu
+  // geçitten geçer. Klavye `UserItem` + `SkKeyboard` 1:1'dir; burası yalnız
+  // `UserItem`ı taşırdı ve `SkKeyboard` göndericide kalırdı. Kural ve gerekçe:
+  // `sk-klavye/aktarim.rules.ts`.
+  skAktarimKapisi(seller.item.itemCode);
 
   // 🔴 NAKİT→GOLD AKLAMA RAYI — KAPI BURADA, İLAN NOKTASINDA DEĞİL (GEREK-1353).
   //

@@ -45,7 +45,7 @@ import { DEMO } from '../sk-cekirdek/sk.config';
 import type { Tier } from '../sk-klavye/keyboard.rules';
 import { ENUM_TIER, TIER_ENUM, klavyeDTO, klavyeYarat, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import { acilimOf, acilmasiGerekenler, replayBitisi, replayKarari, utcGun, utcGunAnahtari } from './deneme.rules';
-import { hesapGerekli } from './hesap';
+import { BAGLI_KOSULU, BAGLI_SECIMI, bagliSatir, hesapGerekli } from './hesap';
 import { trialPhase, visiblePath } from './trial.rules';
 
 export const SK_DENEME_BAYRAGI = 'SK_TRIAL_ENABLED';
@@ -78,15 +78,15 @@ function denemeKlavyesi(tx: TxOnly, uid: string, tier: Tier, plus: number, bitis
 export async function trialBaslat(uid: string, now: Date = new Date()): Promise<boolean> {
   if (!(await skModulAcikMi(uid, SK_DENEME_BAYRAGI))) return false;
   const [w, o] = await Promise.all([
-    prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true, trialStartedAt: true } }),
+    prisma.skWallet.findUnique({ where: { userId: uid }, select: { ...BAGLI_SECIMI, trialStartedAt: true } }),
     prisma.skOnboarding.findUnique({ where: { userId: uid }, select: { completedAt: true } }),
   ]);
-  if (!w?.connectedAt || w.trialStartedAt || !o?.completedAt) return false;
+  if (!bagliSatir(w) || w!.trialStartedAt || !o?.completedAt) return false;
 
   const basladi = await prisma.$transaction(async (tx) => {
     await kilitle(tx, uid);
     const r = await tx.skWallet.updateMany({
-      where: { userId: uid, trialStartedAt: null, connectedAt: { not: null } },
+      where: { userId: uid, trialStartedAt: null, ...BAGLI_KOSULU },
       data: { trialStartedAt: now },
     });
     if (r.count === 0) return false;
@@ -159,7 +159,20 @@ export async function trialIsle(uid: string, now: Date = new Date()): Promise<vo
     logger.info('sk.trial.embers', { userId: uid, count: bitenler.length });
     return true;
   });
-  if (emberOldu) skCuzdanDurt(uid, 'trial');
+  if (emberOldu) {
+    skCuzdanDurt(uid, 'trial');
+    // S2-b' (2026-10-01): EMBER anında o klavyelerdeki açık terminal pozisyonu
+    // `trial-ended` ile kapanır ve imzalanır (Server DURUM :888; prototip
+    // `engine.ts:203-230`). Fiyat bitiş anının tiki (`terminal.deneme`). Modül
+    // çağrı anında yüklenir: terminal → kuşanma → deneme ithal döngüsü kurulmaz.
+    // Kapanış hatası EMBER'i geri almaz; gözcünün nabzı aynı işi yeniden dener.
+    try {
+      const { denemesiBitenleriKapat } = await import('../sk-terminal/terminal.deneme');
+      await denemesiBitenleriKapat(now, { uid });
+    } catch (e) {
+      logger.error('sk.trial.position_close_failed', { userId: uid, err: String(e) });
+    }
+  }
 }
 
 export interface DenemeDurumu {
@@ -180,7 +193,7 @@ export async function denemeDurumu(uid: string, now: Date = new Date()): Promise
   await trialIsle(uid, now);
   const w = await prisma.skWallet.findUnique({
     where: { userId: uid },
-    select: { connectedAt: true, trialStartedAt: true, trialReplayDay: true, trialReplayTier: true },
+    select: { ...BAGLI_SECIMI, trialStartedAt: true, trialReplayDay: true, trialReplayTier: true },
   });
   if (!w?.trialStartedAt) return null;
   const faz = trialPhase(w.trialStartedAt.getTime(), now.getTime())!;
@@ -191,7 +204,7 @@ export async function denemeDurumu(uid: string, now: Date = new Date()): Promise
   const tiers = visiblePath().flatMap((s) => (s.replay ? [s.replay] : []));
   const bugun = utcGun(now.getTime());
   const karar = replayKarari(
-    { bagli: w.connectedAt != null, trialStartedAt: w.trialStartedAt.getTime(), canliDenemeVar: eldeki.length > 0, trialReplayDay: w.trialReplayDay },
+    { bagli: bagliSatir(w), trialStartedAt: w.trialStartedAt.getTime(), canliDenemeVar: eldeki.length > 0, trialReplayDay: w.trialReplayDay },
     tiers[0] ?? 'paragon',
     now.getTime(),
   );
@@ -230,11 +243,11 @@ export async function denemeReplay(uid: string, tier: string, now: Date = new Da
   await trialIsle(uid, now);
   const w = await prisma.skWallet.findUnique({
     where: { userId: uid },
-    select: { connectedAt: true, trialStartedAt: true, trialReplayDay: true },
+    select: { ...BAGLI_SECIMI, trialStartedAt: true, trialReplayDay: true },
   });
   const canli = await prisma.skKeyboard.count({ where: { userId: uid, status: 'ACTIVE', trialEndsAt: { gt: now } } });
   const karar = replayKarari(
-    { bagli: w?.connectedAt != null, trialStartedAt: w?.trialStartedAt?.getTime() ?? null, canliDenemeVar: canli > 0, trialReplayDay: w?.trialReplayDay ?? null },
+    { bagli: bagliSatir(w), trialStartedAt: w?.trialStartedAt?.getTime() ?? null, canliDenemeVar: canli > 0, trialReplayDay: w?.trialReplayDay ?? null },
     tier,
     now.getTime(),
   );

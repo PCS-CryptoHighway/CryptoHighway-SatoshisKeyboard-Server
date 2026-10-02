@@ -209,6 +209,11 @@ export class MockStoreAdapter implements IStoreAdapter {
     return Promise.resolve();
   }
 
+  async acknowledgePurchase(purchaseToken: string, productId: string): Promise<void> {
+    logger.debug('MOCK ADAPTER: acknowledgePurchase() çağrıldı.', { purchaseToken, productId });
+    return Promise.resolve();
+  }
+
   async getSubscription(productId: string): Promise<ISubscriptionDetails | null> {
     logger.debug('MOCK ADAPTER: getSubscription() çağrıldı.', { productId });
     return null;

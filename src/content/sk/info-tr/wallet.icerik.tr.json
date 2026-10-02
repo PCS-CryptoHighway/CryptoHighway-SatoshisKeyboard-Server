@@ -1,7 +1,7 @@
 {
  "grup": "wallet",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "wallet.connect": {
    "baslik": "Hesabını bağla",
@@ -77,17 +77,17 @@
    "prototip": "Miktarlar doğrudan oyun sunucusundan gelir."
   },
   "wallet.keys": {
-   "baslik": "H2O",
-   "nedir": "Paketlere harcayabileceğin bir oyun içi para.",
+   "baslik": "KEYS · Satoshi’s Keys",
+   "nedir": "En kıt para: Satoshi’s Keyboard’un anahtarları; yalnız liderlik ödüllerinden kazanılır.",
    "nasil": [
-    "Mağazadan alınabilir: App Store'dan gerçek parayla alınan üç H2O paketi.",
-    "İki ondalıkla gösterilir, örneğin 1,25 H2O.",
-    "Hesabında kalır: öteki oyunculara ya da Item Terminal'de satılamaz.",
-    "H2O ile açılan paket H2O ile geri satılır."
+    "Birimi key: 1 KEYS = 100.000.000 key (8 ondalık). Tasarım, henüz oyunda değil: tam 21.000.000 KEYS'lik sabit arz.",
+    "Hiçbir satın alma, reklam ya da dükkân KEYS ekleyemez ve bugün KEYS ödeyen şerit yok. Tasarım, henüz oyunda değil: Ranked'in üç kripto piyasası şeridinin her birinin günde 625 KEYS, ayrıca haftalık, aylık ve sezon ödülleri ödemesi.",
+    "Bugün Paragon dönüşümünden itibaren Quantum Reforge adımlarına (Standard'ın 10 seviyesi KEYS istemez) ve paketlere harcanır: Scroll Pack 1,5 KEYS, Cosmetic Pack 2,5 KEYS, artı 0,01 KEYS ücret; harcanan KEYS bakiyenden kalıcı çıkar. Tasarım, henüz oyunda değil: harcanan KEYS'in şirketin satış stoğuna katılması.",
+    "Tasarım, henüz oyunda değil: şirketin her gün, dağıtılan kadar KEYS için o günün açıklanan bütçesine kadar 1 USDC teklif vermesi."
    ],
-   "prototip": "H2O'n oyun sunucusunda bir bakiyedir, yüzde birlik birimlerle tutulur.",
+   "prototip": "KEYS'in oyun sunucusunda key ile sayılan bir bakiyedir. Yalnız günlük kesim basar ve henüz KEYS şeridi bağlı değil; bu yüzden şimdiye dek kimse KEYS kazanmadı. KEYS ile açılan paketi geri satmak %85'ini KEYS olarak iade eder.",
    "dengeler": [
-    "H2O gerçek paraya mal olur ve oyun daha çok alman için asla indirim önermez."
+    "Kurallar kilitlenene dek şirketin sözüne dayanır."
    ]
   },
   "wallet.sol": {

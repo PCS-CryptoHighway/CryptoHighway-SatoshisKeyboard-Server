@@ -21,6 +21,11 @@
  *       puanlayan olmasın), TR denetiminde onaylanınca buradan çıkar. Başka bir
  *       grup sessizce `pending`e dönerse ya da `btcfall` sessizce onaylanırsa
  *       kırmızı; yeni grup `pending` doğarsa bu liste bilerek genişletilir.
+ *       S5-ⓘ (2026-10-02): `lfa · mf · arena · arcade · craft · boards · bar` EN'i
+ *       bugünün uçlarına yazıldı (dogruluk.mjs, test m4-bilgi-dogrulugu); TR'yi
+ *       yazan onaylamaz → `pending`, onay M5 S6-b' TR denetiminde. Yeni el yazısı
+ *       `overlay` grubu (36 tören sayfası) da `pending` doğar; `ch` 12 yeni CH ekran
+ *       sayfası alınca `pending`e döndü; `wallet` da (`wallet.keys` yeniden KEYS, orkestra W5-ekonomi).
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -42,10 +47,11 @@ const EN = new Map(
 );
 
 describe('TR dil anahtarı', () => {
-  // 34 prototip grubu + 2 el yazısı grup: `ch` (M1-E §9 D3 — 2026-09-28) · `btcfall` (M4 · S5-d, 2026-09-29).
-  it('36 grup (34 prototip + ch + btcfall), EN ile aynı küme', () => {
+  // 34 prototip grubu + 3 el yazısı grup: `ch` (M1-E §9 D3 — 2026-09-28) · `btcfall` (M4 · S5-d, 2026-09-29)
+  // · `overlay` (S5-ⓘ, 2026-10-02: 36 tören/overlay sayfası).
+  it('37 grup (34 prototip + ch + btcfall + overlay), EN ile aynı küme', () => {
     expect(TR.map((d) => d.grup).sort()).toEqual([...EN.keys()].sort());
-    expect(TR).toHaveLength(36);
+    expect(TR).toHaveLength(37);
   });
 
   it('D1 — durum yalnız onayli | pending', () => {
@@ -69,7 +75,9 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız btcfall (terminal 2026-09-29 denetlenip onaylandı; btcfall TR denetimi bekliyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['btcfall']);
+  it('D4 — bekleyen yalnız btcfall + S5-ⓘ grupları (TR denetimi M5 S6-b\' bekliyor)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
+      ['arcade', 'arena', 'bar', 'boards', 'btcfall', 'ch', 'craft', 'lfa', 'mf', 'overlay', 'wallet'],
+    );
   });
 });

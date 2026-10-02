@@ -9,8 +9,15 @@
  *  · Birim: gold tam sayı, H2O **centi** (`para.rules` `H2O_UNIT_SCALE`).
  *    Prototipin 0,2 H2O zincir ücreti ve 25,5 H2O geri alımı centi'de tam
  *    sayıdır (20 · 2 550); yuvarlama `h2odanCenti` ile tek yerde.
- *  · KEYS fiyatı prototipte var ama M2'de ÇİZİLMEZ (h.42: KEYS basımı M3;
- *    §9 D8 yapılmamış şey görünmez) — `PAKET_PARALARI` yalnız gold/H2O.
+ *  · KEYS (S2-k, 2026-10-02): M2'de çizilmiyordu (h.42: KEYS basımı M3; §9
+ *    D8). M3 S3-A KEYS defterini kurdu (`SkWallet.keyUnits`) → prototipin
+ *    üçüncü sütunu AYNEN döner: Scroll 1,5 · Cosmetic 2,5 KEYS + 0,01 zincir
+ *    ücreti; birim keyUnits (`KEY_PER_KEYS`, 1 KEYS = 1e8). Geri alım prototipin
+ *    `buybackAmount`ı (iki haneye yuvarlı KEYS → 1,27 / 2,13). Paket oyun içi
+ *    KEYS'le açılır; Core NFT / zincir ÇİZİLMEZ (D8).
+ *  · Hediye paketi (S2-k): cüzdan başına bir kez ücretsiz Cosmetic Pack
+ *    (prototip `openPack({ gift })`); geri alımı `giftPackValueGold`un %85'i
+ *    gold (prototip `Crate` `refund`).
  *  · Geri alım: prototipte süre YOK — "yalnız açılış anında; eşyayı tutunca
  *    teklif biter". Sunucu KEEP'i bilmez; "an" = `GERI_ALIM_PENCERESI_MS` +
  *    yalnız SON açılış + ödül dokunulmamış. Kaynak: §9 D4 "%85 geri alım
@@ -21,11 +28,12 @@
  */
 
 import { h2odanCenti } from '../sk-cekirdek/para.rules'
+import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
 import { COSMETIC_BY_ID, type CosmeticKind, type Rarity } from '../sk-klavye/cosmetics.rules'
 import { BUYBACK_RATE, PACKS, buybackAmount, type OddsRow, type PackDef } from '../sk-klavye/packs.rules'
 
-/** M2'de açılabilen paralar (KEYS M3). */
-export const PAKET_PARALARI = ['gold', 'h2o'] as const
+/** Paketin açılabildiği paralar — prototipin üç sütunu (S2-k: KEYS döndü). */
+export const PAKET_PARALARI = ['gold', 'h2o', 'keys'] as const
 export type PaketParasi = (typeof PAKET_PARALARI)[number]
 
 /** Geri alım penceresi — açılıştan sonra 60 sn (§9 D4 "kısa"; prototipte süre yok). */
@@ -36,9 +44,20 @@ export const ORAN_TOPLAMI_BPS = 10_000
 
 export { BUYBACK_RATE }
 
-/** Prototip biriminden (gold · H2O) sunucu birimine (gold · centi-H2O). */
+/** Prototip biriminden (gold · H2O · KEYS) sunucu birimine (gold · centi-H2O · keyUnits). */
 export function sunucuBirimi(miktar: number, para: PaketParasi): number {
-  return para === 'h2o' ? h2odanCenti(miktar) : Math.round(miktar)
+  if (para === 'h2o') return h2odanCenti(miktar)
+  if (para === 'keys') return Math.round(miktar * KEY_PER_KEYS)
+  return Math.round(miktar)
+}
+
+/** Hediye paketi yalnız Cosmetic Pack (prototip `gift && packId !== 'cosmetic'` → reddedilir). */
+export const HEDIYE_PAKETI: PackDef['id'] = 'cosmetic'
+
+/** Hediye paketinin değeri ve geri alımı (gold) — prototip `DEMO.packs.giftPackValueGold` × %85. */
+export function hediyeBedeli(): { valueGold: number; buyback: number } {
+  const deger = DEMO.packs.giftPackValueGold
+  return { valueGold: deger, buyback: sunucuBirimi(Math.round(deger * BUYBACK_RATE * 100) / 100, 'gold') }
 }
 
 /** Bir paketin o paradaki fiyatı, zincir ücreti ve geri alım tutarı — sunucu biriminde. */
@@ -61,18 +80,27 @@ export interface PaketDTO {
   id: PackDef['id']
   name: string
   blurb: string
+  /** gold tam · h2o centi · keys keyUnits (S2-k). */
   price: Record<PaketParasi, number>
   chainFee: Record<PaketParasi, number>
   buyback: Record<PaketParasi, number>
   odds: PaketOranDTO[]
+  /**
+   * S2-k · hediye paketi — yalnız Cosmetic Pack'te dolu: bu oyuncu için hâlâ
+   * açılabilir mi + değeri ve gold geri alımı. Scroll Pack'te null.
+   */
+  gift: { available: boolean; valueGold: number; buyback: number } | null
 }
 
 function paralarla<T>(f: (p: PaketParasi) => T): Record<PaketParasi, T> {
   return Object.fromEntries(PAKET_PARALARI.map((p) => [p, f(p)])) as Record<PaketParasi, T>
 }
 
-/** `GET /sk/packs` — oranlar YALNIZ buradan (istemcide sabit yok). */
-export function paketKatalogu(): PaketDTO[] {
+/**
+ * `GET /sk/packs` — oranlar YALNIZ buradan (istemcide sabit yok).
+ * `hediyeAcilabilir`: oyuncunun hediye paketi hâlâ açılabilir mi (çağırandan).
+ */
+export function paketKatalogu(hediyeAcilabilir = false): PaketDTO[] {
   return PACKS.map((pack) => ({
     id: pack.id,
     name: pack.name,
@@ -81,6 +109,7 @@ export function paketKatalogu(): PaketDTO[] {
     chainFee: paralarla((p) => paketBedeli(pack, p).chainFee),
     buyback: paralarla((p) => paketBedeli(pack, p).buyback),
     odds: pack.odds.map((r) => ({ id: r.id, label: r.label, weightBps: r.weightBps, rarity: r.rarity })),
+    gift: pack.id === HEDIYE_PAKETI ? { available: hediyeAcilabilir, ...hediyeBedeli() } : null,
   }))
 }
 

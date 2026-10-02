@@ -1,7 +1,7 @@
 {
  "grup": "lfa",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "lfa.page": {
    "baslik": "Laser Focus Again",
@@ -10,10 +10,10 @@
     "Refleks: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
     "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş şansı artar: gold ve LFA eşyaları düşer.",
-    "LFA eşyalarının yalnız LFA içinde çalışan pasif ve aktif güçleri var; reforge edilir, + seviye alır ve H2O ile NFT'ye çevrilir.",
-    "Kendi tablosu H2O, gold ve kozmetik öder. Yalnız Fun; deneme klavyeleri sayılır."
+    "LFA eşyalarının yalnız LFA içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
+    "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi; deneme klavyelerinin sayılması."
    ],
-   "prototip": "Bu iki parçalı Satoshi’s Keyboard modülü henüz oyunda değil; bu sayfa tasarımı anlatır. CryptoHighway’in kendi Laser Focus Again’i ayrı bir oyundur.",
+   "prototip": "Oyun sunucusunda: refleks koşuları ve odak seansları açık. Her koşu girdilerinden yeniden oynanır; gold ve eşyalar bitişte işlenir. CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
    "dengeler": [
     "Bir betik tuşlara her elden hızlı basar: refleks ödülleri bot çağırır, bu yüzden düşüşler ve tablo bot denetimi ister.",
     "İyi eşya daha çok puan getirir, yalnız LFA içinde."
@@ -54,7 +54,7 @@
     "Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya ihtimallerini nadire, epiğe ve kalıntıya kaydırır.",
     "İlk LFA eşyanı alana dek sonraki refleks düşüş atışın kesin eşyadır (oyun içi kural). Odak seansları normal atar."
    ],
-   "prototip": "LFA düşüşleri henüz oyunda değil; bu sayfa tasarımı anlatır.",
+   "prototip": "Oyun sunucusunda: düşüşler koşun yeniden oynanırken sunucunun kendi tohumuyla atılır. Eşyalar doğrudan LFA eşyalarına girer; kese gold'u koşunun gold'una eklenir.",
    "dengeler": [
     "Beceriyle büyüyen düşüşler botlarla da büyür."
    ]
@@ -72,17 +72,17 @@
   },
   "lfa.focus": {
    "baslik": "Odak seansı",
-   "nedir": "Tasarım, henüz oyunda değil: tek bir coin'e kilitli süreli seans.",
+   "nedir": "Tek bir coin'e kilitli süreli seans.",
    "nasil": [
-    "Bir coin ve 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 ayırır.",
-    "Tek pil besler: klavyenin kaldıracının 1x'i başına 1 gold, H2O yok.",
-    "Her emir bütün seans bakiyesini kendi kaldıracınla kullanır, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
+    "BTC, ETH, SOL ya da JUP ile 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 ayırır.",
+    "Tek pil besler: kaldıracın 1x'i başına 1 gold, H2O yok. Seanslar bugün 1x işlem yapar, yani 1 gold. Tasarım, henüz oyunda değil: klavyenin kendi kaldıracı.",
+    "Her pozisyonun teminatını seans bakiyesinden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Her kârlı kapanış 250 × kombo çarpanı puan verir ve odak kombosunu kurar; bir Steady Scope küçüğünü karşılamazsa kayıp onu kırar.",
-    "Sonda bakiye geri gelir ve kâr her %1 için 1.000 puan ekler. Likidasyon seansı bitirir."
+    "Sonda seans bakiyesinden kalan ortak bakiyene döner ve kâr her %1 için 1.000 puan ekler. Bakiye $1'ın altına düşerse seans erken biter."
    ],
-   "prototip": "Satoshi’s Keyboard odak seansları henüz oyunda değil; bu sayfa tasarımı anlatır.",
+   "prototip": "Oyun sunucusunda: emirler canlı fiyatla CryptoTerminal'den geçer. Bitişten sonra 60 saniye canlı fiyat gelmezse seans geçersiz olur; $1.000 ve pil geri gelir.",
    "dengeler": [
-    "Yüksek kaldıraç bir seansı saniyelerde yakar."
+    "Kaldıraç klavyeden gelince (henüz oyunda değil) yüksek kaldıraç bir seansı saniyelerde yakar."
    ]
   },
   "lfa.items": {
@@ -93,7 +93,7 @@
     "Her birinin bir pasif, bir aktif ve bir ikincil gücü var.",
     "Nadirlik pasifi çarpar: yaygın 1x, nadir 1.25x, epik 1.5x, kalıntı 2x. Her + pasif ve ikincil güçleri %4 güçlendirir; aktif değişmez.",
     "Üç yuva. Yeni eşya ilk boş yuvaya girer.",
-    "Sezon ve seri numarası eşya düştüğünde belirlenir ve NFT'ye taşınır."
+    "Düşen eşya sezonunu ve klavyelerin ve kozmetiklerinle ortak sayılan bir seri numarasını taşır. Tasarım, henüz oyunda değil: ikisinin NFT'ye taşınması."
    ],
    "prototip": "Oyun içi eşya türleri ve değerleri.",
    "dengeler": [
@@ -120,7 +120,7 @@
     "25 gold × nadirlik çarpanı tutar (oyun içi).",
     "Eşya asla yanmaz."
    ],
-   "prototip": "Quantum Reforge'un zarının aynısı."
+   "prototip": "Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı iki kez atılır; eşyanın reforge sayısı bir artar ve her deneme eşyanın reforge kaydında durur."
   },
   "lfa.plus": {
    "baslik": "+ seviyeler",
@@ -131,18 +131,18 @@
     "Başarısız deneme eşyayı olduğu gibi bırakır: hiçbir şey yanmaz.",
     "Quantum Reforge'un doğrulanabilir zarının bir atışı."
    ],
-   "prototip": "Quantum Reforge'un zarının aynısı."
+   "prototip": "Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı bir kez atılır; başarısız deneme eşyayı olduğu gibi bırakır ve her deneme eşyanın reforge kaydında durur."
   },
   "lfa.board": {
    "baslik": "LFA tablosu",
    "nedir": "Bugünün en iyi LFA puanı.",
    "nasil": [
     "Günün en iyi refleks koşun ya da odak seansın.",
-    "Günlük kesimde sıfırlanır.",
-    "İlk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik öder. KEYS yok.",
-    "Klavyeler refleks puanını değiştirmez, eşyalar değiştirir. Odak puanı klavyenin kaldıracına biner."
+    "00:00 UTC'den sayar, sonraki 00:00 UTC'de yeniden başlar.",
+    "Tasarım, henüz oyunda değil: her Fun modülü gibi ilk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca kozmetik. KEYS yok.",
+    "Klavyeler refleks puanını değiştirmez, eşyalar değiştirir. Tasarım, henüz oyunda değil: klavyenin kaldıracına binen odak puanı."
    ],
-   "prototip": "LFA tablosu ve ödülleri henüz oyunda değil; bu sayfa tasarımı anlatır."
+   "prototip": "Oyun sunucusunda: gerçek oyuncular bugünkü en iyi koşu ya da seanslarına göre sıralı; ilk 20 gösterilir. Günlük kesim bu tabloya henüz ödemez."
   }
  }
 }

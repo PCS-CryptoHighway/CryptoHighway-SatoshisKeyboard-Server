@@ -12,7 +12,19 @@ import { terminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { LASER_LEDGER_LIMITS } from './laser-replay.rules';
 import { FOCUS_DURATIONS_S } from './focus.rules';
 import { varsayilanKopru } from './lfk.odak-koprusu';
-import { ben, esyaDemirci, esyaTak, laserBasla, laserBitir, odakBasla, odakDurumu, odakErkenBitir, odakGucu } from './lfk.service';
+import {
+  DENEME_DESENI,
+  ben,
+  esyaDemirci,
+  esyaDemirciDefteri,
+  esyaTak,
+  laserBasla,
+  laserBitir,
+  odakBasla,
+  odakDurumu,
+  odakErkenBitir,
+  odakGucu,
+} from './lfk.service';
 
 const zaman = z.number({ invalid_type_error: 'times must be numbers' }).finite().nonnegative();
 
@@ -38,6 +50,13 @@ export const odakGucuSchema = z.object({ body: z.object({ itemId: z.string().min
 
 export const esyaTakSchema = z.object({ body: z.object({ equipped: z.boolean().optional() }) });
 
+/** S5-a′: `+` / reforge — `attemptId` isteğe bağlı (verilirse ağ tekrarı ikinci bedel kesmez). */
+export const esyaDemirciSchema = z.object({
+  body: z
+    .object({ attemptId: z.string().regex(DENEME_DESENI, 'attemptId must be 8 to 64 letters, digits, - or _').optional() })
+    .optional(),
+});
+
 const kaynak = terminalFiyatKaynagi();
 const kopru = varsayilanKopru(kaynak);
 
@@ -54,7 +73,19 @@ function uidOf(req: AuthRequest): string {
  * VOID nedeni (istemci "koşu doğrulanamadı" satırını yazar) ve demirci
  * kilidinin koşulu/fiyatı (ekranda kilit + koşul yazılı).
  */
-const ACIK_AYRINTILI = new Set(['LASER_REPLAY_MISMATCH', 'RUN_EXPIRED', 'FORGE_NOT_OPEN', 'LOADOUT_FULL', 'NO_BATTERY', 'NO_FUNDS', 'MARKET_OFFLINE', 'FOCUS_OPEN']);
+const ACIK_AYRINTILI = new Set([
+  'LASER_REPLAY_MISMATCH',
+  'RUN_EXPIRED',
+  'LOADOUT_FULL',
+  'NO_BATTERY',
+  'NO_FUNDS',
+  'MARKET_OFFLINE',
+  'FOCUS_OPEN',
+  // S5-a′ demirci: bedel / tavan / kimlik çakışması (iç bilgi yok).
+  'NO_GOLD',
+  'MAX_PLUS',
+  'ATTEMPT_ID_REUSED',
+]);
 
 type Isleyici = (req: AuthRequest, res: Response) => Promise<void>;
 const sar = (f: Isleyici) => async (req: AuthRequest, res: Response, next: NextFunction) => {
@@ -84,7 +115,8 @@ export const laserBitirHandler = sar(async (req, res) => {
 
 export const odakBaslaHandler = sar(async (req, res) => {
   const r = await odakBasla(uidOf(req), req.body, kaynak);
-  res.status(r.yeni ? 201 : 200).json({ data: r.dto });
+  // S5-a′ (ekleme): `streak` yalnız yeni seansta dolu (tek Daily Streak; prototip `startFocus` → `markStreak`).
+  res.status(r.yeni ? 201 : 200).json({ data: { ...r.dto, streak: r.streak } });
 });
 
 export const odakDurumHandler = sar(async (req, res) => {
@@ -103,10 +135,16 @@ export const esyaTakHandler = sar(async (req, res) => {
   res.json({ data: await esyaTak(uidOf(req), req.params.id, req.body?.equipped ?? true) });
 });
 
-export const esyaPlusHandler = sar(async (req) => {
-  await esyaDemirci(uidOf(req), req.params.id, 'plus');
+export const esyaPlusHandler = sar(async (req, res) => {
+  const r = await esyaDemirci(uidOf(req), req.params.id, 'plus', { attemptId: req.body?.attemptId });
+  res.status(r.yeni ? 201 : 200).json({ data: r.sonuc });
 });
 
-export const esyaReforgeHandler = sar(async (req) => {
-  await esyaDemirci(uidOf(req), req.params.id, 'reforge');
+export const esyaReforgeHandler = sar(async (req, res) => {
+  const r = await esyaDemirci(uidOf(req), req.params.id, 'reforge', { attemptId: req.body?.attemptId });
+  res.status(r.yeni ? 201 : 200).json({ data: r.sonuc });
+});
+
+export const esyaDemirciDefteriHandler = sar(async (req, res) => {
+  res.json({ data: await esyaDemirciDefteri(uidOf(req), req.params.id) });
 });

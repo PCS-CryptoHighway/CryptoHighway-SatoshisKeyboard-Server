@@ -130,6 +130,19 @@ export class GoogleStoreAdapter implements IStoreAdapter {
     });
   }
 
+  /**
+   * Tek seferlik ürün ACKNOWLEDGE (consume DEĞİL) — Play sahipliği korur,
+   * aynı paketin ikinci satın alması Play'de açılmaz (PLAY-PARA, 2026-10-01).
+   * Onaylanmayan alım Google tarafından 3 gün içinde iade edilir.
+   */
+  async acknowledgePurchase(purchaseToken: string, productId: string): Promise<void> {
+    await this.publisher.purchases.products.acknowledge({
+      packageName: this.packageName,
+      token: purchaseToken,
+      productId: productId,
+    });
+  }
+
   async getSubscription(
     token: string,
     subscriptionId: string,

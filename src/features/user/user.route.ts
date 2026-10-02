@@ -42,6 +42,9 @@ const router = Router();
  *       Kimlik (e-posta/uid) Firebase jetonundan okunur, gövdeden DEĞİL.
  *       Gövde sözleşmesi `createUserSchema` ile birebir aynıdır; dokümanı
  *       takip eden istemci 400 almamalıdır.
+ *       SK KARAR 36 — SK_BOOTSTRAP_ENABLED + SK_WALLET_ENABLED açıksa Apple/Google
+ *       kanıtlı token ile doğan hesap SK'de bağlı doğar + başlangıç paketini alır
+ *       (hesap başına bir kez); e-posta/şifre kaydı almaz.
  *     requestBody:
  *       required: true
  *       content:
@@ -174,6 +177,10 @@ router.post('/guest', guestBirthLimiter, validator(createGuestUserSchema), creat
  *       Sunucu kanıt ister: token'da email_verified ya da redis pre-verify
  *       işareti; yoksa EMAIL_PROOF_REQUIRED döner. Başarıda isVerified=true
  *       ve Firebase emailVerified sunucu tarafından işlenir (S7 güvenli sıra).
+ *       SK KARAR 36 — SK_BOOTSTRAP_ENABLED + SK_WALLET_ENABLED açıksa ve token Apple ya da
+ *       Google'ı kanıtlıyorsa hesap SK'de bağlı sayılır (connectedAt) ve başlangıç paketini
+ *       (h.34 + G4 kiti) + trial'ı alır; hesap başına bir kez (`/sk/wallet/link` ile aynı tek
+ *       fonksiyon). E-posta (OTP) bağlaması paket ALMAZ, SK'de bağlı sayılmaz.
  *     tags: [User]
  *     responses:
  *       200:

@@ -118,9 +118,10 @@ describe('forge ladder', () => {
     }
     expect(karsilastirilan).toBeGreaterThan(500)
     // T18: oyuncuya giden hiçbir engel satırı mekaniğe "Forge" demez (Reforge serbest).
-    const kodlar: EngelKodu[] = ['LEGEND_LOST', 'TRIAL', 'MAX', 'KEYS_REQUIRED', 'MASTER_MISSING', 'MASTER_LEVEL', 'MASTER_TIER', 'MATERIAL_REQUIRED', 'NO_COPY_SCROLL', 'NO_BOOST_SCROLL', 'NO_GOLD', 'NO_FUNDS']
+    // S2-k: KEYS_REQUIRED ("KEYS aren't in the game yet") düştü → NO_KEYS; aynı-eşya iki kodu doğdu.
+    const kodlar: EngelKodu[] = ['LEGEND_LOST', 'TRIAL', 'MAX', 'MASTER_MISSING', 'MASTER_LEVEL', 'MASTER_TIER', 'MATERIAL_REQUIRED', 'MATERIAL_NOT_IDENTICAL', 'MATERIAL_IN_USE', 'NO_COPY_SCROLL', 'NO_BOOST_SCROLL', 'NO_GOLD', 'NO_FUNDS', 'NO_KEYS']
     for (const kod of kodlar) {
-      const m = engelMetni({ kod, seviye: 3, kademe: 'paragon', gold: 10, usd: 100 })
+      const m = engelMetni({ kod, seviye: 3, kademe: 'paragon', gold: 10, usd: 100, keys: 67_000_000, haveKeys: 0 })
       for (const s of [m.en, m.tr]) {
         expect(s.length).toBeGreaterThan(0)
         expect(s).not.toMatch(/\bforge\b/i)
@@ -165,9 +166,10 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
     trial: false,
     master: { tier: 'standard', plus: 1 },
     scrolls: { copy: 3, boost: 1 },
-    balances: { gold: 300, usdCents: 1_000_000 },
+    balances: { gold: 300, usdCents: 1_000_000, keyUnits: 0n },
     boost: false,
     copy: true,
+    malzeme: null,
   }
 
   it('prices the first step at 10 gold and $100 (10,000 cents) with 90% odds; Boost makes it 100%', () => {
@@ -179,7 +181,7 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
     expect(onizle({ ...temel, boost: true }).chanceBps).toBe(10_000)
   })
 
-  it('reports the first blocker in order: LEGEND_LOST › TRIAL › MAX › KEYS › Master › material › scrolls › gold › $', () => {
+  it('reports the first blocker in order: LEGEND_LOST › TRIAL › MAX › Master › material › scrolls › gold › $ › KEYS', () => {
     const kod = (g: Partial<OnizlemeGirdisi>) => onizle({ ...temel, ...g }).engel?.kod ?? null
     // KARAR 28 (b): kaybedilmiş Satoshi's Keyboard deneme DEĞİL — kendi kodu, her engelden önce.
     expect(kod({ lost: true, item: { tier: 'pal', plus: 0 } })).toBe('LEGEND_LOST')
@@ -187,17 +189,19 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
     expect(kod({ lost: false, trial: true, item: { tier: 'pal', plus: 0 } })).toBe('TRIAL')
     expect(kod({ trial: true, master: null })).toBe('TRIAL')
     expect(kod({ item: { tier: 'pal', plus: 0 } })).toBe('MAX')
-    // Standard +10 → Paragon dönüşümü KEYS ister; Master yokken bile önce KEYS (h.42).
-    expect(kod({ item: { tier: 'standard', plus: 10 }, master: null })).toBe('KEYS_REQUIRED')
+    // S2-k: KEYS gerçek bakiye → prototip sırası: önce Master, KEYS en sonda (gold ve $'dan sonra).
+    expect(kod({ item: { tier: 'standard', plus: 10 }, master: null })).toBe('MASTER_MISSING')
+    expect(kod({ item: { tier: 'standard', plus: 10 }, master: { tier: 'standard', plus: 10 } })).toBe('MASTER_TIER')
+    expect(kod({ item: { tier: 'standard', plus: 10 }, master: { tier: 'paragon', plus: 0 } })).toBe('NO_KEYS')
     expect(kod({ master: null })).toBe('MASTER_MISSING')
     expect(kod({ master: { tier: 'standard', plus: 0 } })).toBe('MASTER_LEVEL')
     expect(kod({ master: { tier: 'standard', plus: 0 }, kind: 'master' })).toBeNull()
     expect(kod({ copy: false })).toBe('MATERIAL_REQUIRED')
     expect(kod({ scrolls: { copy: 0, boost: 1 } })).toBe('NO_COPY_SCROLL')
     expect(kod({ boost: true, scrolls: { copy: 1, boost: 0 } })).toBe('NO_BOOST_SCROLL')
-    expect(kod({ balances: { gold: 9, usdCents: 1_000_000 } })).toBe('NO_GOLD')
-    expect(kod({ balances: { gold: 10, usdCents: 9_999 } })).toBe('NO_FUNDS')
-    expect(kod({ balances: { gold: 10, usdCents: 10_000 } })).toBeNull()
+    expect(kod({ balances: { gold: 9, usdCents: 1_000_000, keyUnits: 0n } })).toBe('NO_GOLD')
+    expect(kod({ balances: { gold: 10, usdCents: 9_999, keyUnits: 0n } })).toBe('NO_FUNDS')
+    expect(kod({ balances: { gold: 10, usdCents: 10_000, keyUnits: 0n } })).toBeNull()
   })
 })
 

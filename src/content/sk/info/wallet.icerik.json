@@ -104,21 +104,21 @@
    "kararRef": "Design doc · Free version (live price)"
   },
   "wallet.keys": {
-   "baslik": "H2O",
+   "baslik": "KEYS · Satoshi’s Keys",
    "zincir": "on-chain",
-   "nedir": "An in-game currency you can spend on packs.",
+   "nedir": "The scarcest currency: the keys of Satoshi’s Keyboard, earned only from leaderboard rewards.",
    "nasil": [
-    "You can get it in the Store: three H2O bundles, bought with real money through the App Store.",
-    "It is shown with two decimals, like 1.25 H2O.",
-    "It stays in your account: it can’t be sold to other players or on the Item Terminal.",
-    "A pack opened with H2O sells back in H2O."
+    "Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.",
+    "No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.",
+    "Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Design, not in the game yet: spent KEYS joining the company’s stock for sale.",
+    "Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget."
    ],
-   "prototip": "Your H2O is a balance on the game server, kept in hundredths.",
+   "prototip": "Your KEYS are a balance on the game server, counted in key. Only the daily cutoff creates them, and no KEYS lane is connected yet, so no one has earned KEYS so far. Selling back a pack opened with KEYS returns 85% in KEYS.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The KEYS treasury program pays the rewards; it can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies; KEYS distribution and buyback",
    "dengeler": [
-    "H2O costs real money, and the game never offers a discount to buy more."
+    "Until the rules are locked, they rest on the company’s word."
    ]
   },
   "wallet.sol": {

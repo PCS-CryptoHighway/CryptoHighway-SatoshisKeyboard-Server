@@ -19,9 +19,11 @@
  *  L6 — loadout ANLIK GÖRÜNTÜ: koşu başında takılı eşyalar replay'e girer
  *       (güç + pasif), koşu içinde takas etkisiz; Overcharge puanı artırır.
  *  L7 — eşya uçları: tak/çıkar, 3 yuva (LOADOUT_FULL), başkasının eşyası
- *       404; `plus`/`reforge` 409 FORGE_NOT_OPEN (koşul + fiyat gövdede).
+ *       404; `plus`/`reforge` S5-a′'dan beri M2 zarıyla açık — gold'suz
+ *       hesapta 402 NO_GOLD (bedel gövdede), eşya değişmez (zar ölçümü
+ *       `sk-lfk-bag.test.ts`).
  *  L8 — /me: eşyalar, yuvalar, son koşular (LASER + odak), açık koşu/seans,
- *       kurul YALNIZ gerçek DONE satırlardan (iki hesap, `you`), forge kapalı.
+ *       kurul YALNIZ gerçek DONE satırlardan (iki hesap, `you`), forge açık (S5-a′).
  *  F1 — focus/start: 1.000 $ = 100.000 P1X MAIN'den + batarya 1 gold TEK
  *       transaction (`SK_FOCUS_STAKE`); FOCUS_OPEN · clientKey tekrarı ·
  *       MARKET_OFFLINE · NO_BATTERY · NO_FUNDS (gold düşmez) · 400'ler.
@@ -351,7 +353,7 @@ describe('L · LASER + eşyalar (HTTP)', () => {
     expect(gucsuz.points).toBeGreaterThan(hic.points); // pasif (points affix) da görüntüden
   });
 
-  it('L7 · eşya uçları: 3 yuva, LOADOUT_FULL, başkasının eşyası 404, plus/reforge FORGE_NOT_OPEN', async () => {
+  it('L7 · eşya uçları: 3 yuva, LOADOUT_FULL, başkasının eşyası 404, plus/reforge gold\'suz 402 NO_GOLD', async () => {
     const e = await Promise.all(['lens', 'sigil', 'heatsink', 'scope'].map((b) => esyaYarat(C, b)));
     for (const x of e.slice(0, 3)) expect((await post(`/sk/lfk/items/${x.id}/equip`, C)).status).toBe(200);
     const dolu = await post(`/sk/lfk/items/${e[3]!.id}/equip`, C, { equipped: true });
@@ -360,12 +362,13 @@ describe('L · LASER + eşyalar (HTTP)', () => {
     expect(cik.body.data.loadout.map((x: { id: string }) => x.id)).toEqual([e[1]!.id, e[2]!.id]);
     const tak = await post(`/sk/lfk/items/${e[3]!.id}/equip`, C);
     expect([tak.status, tak.body.data.item.equipped, tak.body.data.loadout.length]).toEqual([200, true, 3]);
-    expect(Object.keys(tak.body.data.item).sort()).toEqual(['acquiredAt', 'active', 'affix', 'affixRoll', 'baseId', 'equipped', 'id', 'mode', 'name', 'nftItemId', 'passive', 'plus', 'rarity', 'roll', 'secondary']);
+    expect(Object.keys(tak.body.data.item).sort()).toEqual(['acquiredAt', 'active', 'affix', 'affixRoll', 'baseId', 'equipped', 'id', 'mode', 'name', 'nftItemId', 'passive', 'plus', 'rarity', 'reforges', 'roll', 'season', 'secondary', 'serial']);
     expect((await post(`/sk/lfk/items/${e[0]!.id}/equip`, A)).status).toBe(404);
     const plus = await post(`/sk/lfk/items/${e[0]!.id}/plus`, C);
-    expect([plus.status, plus.body.code, plus.body.details]).toEqual([409, 'FORGE_NOT_OPEN', { action: 'plus', plus: 0, maxPlus: 10, costGold: 15, chanceBps: 9_000, requires: 'sk-forge verifiable dice (M2)' }]);
+    expect([plus.status, plus.body.code, plus.body.details]).toEqual([402, 'NO_GOLD', { action: 'plus', costGold: 15 }]);
     const ref = await post(`/sk/lfk/items/${e[0]!.id}/reforge`, C);
-    expect([ref.status, ref.body.code, ref.body.details.costGold]).toEqual([409, 'FORGE_NOT_OPEN', 31]);
+    expect([ref.status, ref.body.code, ref.body.details.costGold]).toEqual([402, 'NO_GOLD', 31]);
+    expect(await prisma.skLfkForgeLog.count({ where: { userId: C } })).toBe(0);
     expect((await post('/sk/lfk/items/yok/plus', C)).status).toBe(404);
     expect((await prisma.skLfkItem.findUniqueOrThrow({ where: { id: e[0]!.id } })).plus).toBe(0);
   });
@@ -398,7 +401,8 @@ describe('F · LSA odak seansı', () => {
     const sa = await post('/sk/lfk/focus/start', A, { durationS: 60, market: 'BTC', clientKey: 'focus-key-A-0001' });
     expect(sa.status).toBe(201);
     const a = sa.body.data;
-    expect(Object.keys(a).sort()).toEqual(['bankrollP1x', 'battery', 'durationS', 'endsAt', 'loadout', 'market', 'powers', 'remainingMs', 'result', 'sessionId', 'stakeP1x', 'startedAt', 'status']);
+    expect(Object.keys(a).sort()).toEqual(['bankrollP1x', 'battery', 'durationS', 'endsAt', 'keyboardId', 'leverage', 'loadout', 'market', 'powers', 'remainingMs', 'result', 'sessionId', 'stakeP1x', 'startedAt', 'status', 'streak']);
+    expect([a.leverage, a.keyboardId]).toEqual([1, null]); // SK_TERMINAL_KLAVYE_ENABLED kapalı → Standard +0
     expect([a.status, a.bankrollP1x, a.stakeP1x, a.battery, a.durationS, a.result]).toEqual(['OPEN', 100_000, 100_000, { gold: 1 }, 60, null]);
     expect(new Date(a.endsAt).getTime() - new Date(a.startedAt).getTime()).toBe(60_000);
     expect(a.loadout.map((x: { id: string }) => x.id)).toContain(scope.id);
@@ -709,8 +713,8 @@ describe('L8 · /me ve kurul (gerçek satırlar)', () => {
     const r = await get('/sk/lfk/me', A);
     expect(r.status).toBe(200);
     const d = r.body.data;
-    expect(Object.keys(d).sort()).toEqual(['board', 'forge', 'items', 'loadout', 'openFocus', 'openRun', 'runs', 'slots']);
-    expect([d.slots, d.forge.open, d.forge.code, d.openFocus, d.openRun]).toEqual([3, false, 'FORGE_NOT_OPEN', null, null]);
+    expect(Object.keys(d).sort()).toEqual(['board', 'focusKeyboard', 'forge', 'items', 'loadout', 'openFocus', 'openRun', 'runs', 'slots']);
+    expect([d.slots, d.forge.open, d.forge.code, d.openFocus, d.openRun]).toEqual([3, true, null, null, null]);
     expect(d.items.length).toBe(await prisma.skLfkItem.count({ where: { userId: A } }));
     expect(d.runs.map((x: { kind: string; status: string }) => `${x.kind}:${x.status}`).sort()).toEqual(['focus:DONE', 'focus:VOID', 'laser:DONE', 'laser:VOID'].sort());
     const kurul = d.board;

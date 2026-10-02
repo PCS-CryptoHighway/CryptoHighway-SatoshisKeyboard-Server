@@ -35,6 +35,7 @@ import { isBlockedEitherWay } from '../chat/chat.service';
 import { arkadasMi } from '../gift/gift.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
+import { skAktarimKapisi } from '../user/item/user.item.service';
 import {
   HEDIYE_IADE_MS,
   hediyeKodu,
@@ -125,6 +126,7 @@ export async function hediyeGonder(
   const level = girdi.level ?? 0;
   const red = hediyeKurali(itemCode, qty);
   if (red) throw new HttpError(RED_DURUMU[red], RED_METNI[red], undefined, red);
+  skAktarimKapisi(itemCode); // S2-k: klavye/Master başka oyuncuya geçmez (`sk-klavye/aktarim.rules`)
   await hesapVarMi(uid);
   if (uid === toUserId) throw new HttpError(400, 'Cannot gift to yourself', undefined, 'GIFT_SELF');
   if (!(await arkadasVeEngelsiz(uid, toUserId))) {

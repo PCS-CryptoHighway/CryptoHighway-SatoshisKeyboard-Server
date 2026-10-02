@@ -177,12 +177,13 @@ describe('boards ⓘ', () => {
   const EN = oku('info', 'boards.icerik.json');
   const TR = oku('info-tr', 'boards.icerik.tr.json');
 
-  it('boards.play: bugünkü iki board, havuzlar koddan, kalan basılmaz; kurulmamışlar tasarım işaretli', () => {
+  it('boards.play: bugünkü iki board ödenir, havuzlar koddan, kalan basılmaz; öteki dört tahta ödenmez', () => {
     const p = EN['boards.play']!.prototip!;
     expect(p).toContain(`cryptomarket ${DEMO.rewards.playH2OPool.toLocaleString('en-US')} H2O and ${DEMO.rewards.playGoldPool} gold`);
     expect(p).toContain(`Arcade ${DEMO.rewards.arcadeH2OPool} H2O and ${DEMO.rewards.arcadeGoldPool} gold`);
     expect(p).toMatch(/not minted/);
-    expect(p).toMatch(/Design, not in the game yet: manipulation mode, LFA, Merge Fall and PvP Arena/);
+    // S5-ⓘ (2026-10-02): bu dört tahta sunucuda sıralıyor (M3/M4), kesim kaynağı bağlı değil → ödenmez.
+    expect(p).toMatch(/The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today’s players but aren’t paid yet/);
     expect(EN['boards.play']!.nasil![0]).toMatch(/H2O and gold, paid at the 00:00 UTC cutoff\. Design, not in the game yet: cosmetic/);
     expect(TR['boards.play']!.prototip).toMatch(/1\.000 H2O ve 500 gold, Arcade 400 H2O ve 250 gold; .*basılmaz/);
     expect(TR['boards.play']!.nasil![0]).toMatch(/Tasarım, henüz oyunda değil: rozet/);

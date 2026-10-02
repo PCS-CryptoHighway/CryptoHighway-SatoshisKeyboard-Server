@@ -2,7 +2,7 @@
  * COMMUNITY — Doctrine Orders route'ları. İş mantığı orders.service.ts'de
  * (flag gate, server-authoritative Order, per-capita standings) — route thin.
  *
- *   GET  /orders/standings            → { available, weekKey?, orders?, me? }
+ *   GET  /orders/standings            → { available, weekKey?, settlementAt?, orders?, me? }
  *   GET  /orders/feed                 → { available, feed? }  (SALUTE durumu dahil)
  *   POST /orders/feed/:id/salute      → { feedEventId, salutes, saluted, fresh, allowance }
  *

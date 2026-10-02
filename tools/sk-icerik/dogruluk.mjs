@@ -102,29 +102,71 @@ export const DUZELTMELER = {
   },
 
   'arena.duel': {
-    kod: 'arena.rules.ts saf kural; düello/eşleştirme ucu YOK',
+    kod: 'queue.ts (60/180/300 s · en yakın ELO, pencere 50 × (1 + ⌊bekleme/10 s⌋) · 10 dk’da düşer) · duel.ts (piyasa royaleMarket dönüşü · forfeit · them.pnlPct · 60 s fiyatsız VOID + iade) · arena.rules.ts duelGold 10/5/0 · drawBandPct 0.01 · mac.service.ts SK_ARENA_STAKE/PAYOUT',
     alanlar: {
       nedir: {
         once: 'One on one for 1, 3 or 5 minutes.',
-        sonra: 'Design, not in the game yet: one on one for 1, 3 or 5 minutes.',
+        sonra: 'One on one for 1, 3 or 5 minutes.',
       },
       prototip: {
         once: 'A bot opponent near your rating; its PnL follows the live market, its skill and its leverage. The presenter can settle a duel early on the current PnL.',
-        sonra: 'Duels aren’t in the game yet: no opponent is matched. This page describes the design.',
+        sonra: 'On the game server: real players only, queued by length and paired by the closest rating; the rating window widens the longer you wait, and an unmatched entry lapses after 10 minutes. With no live price for 60 seconds, the duel is void and both players get the $1,000 and the battery back.',
+      },
+      nasil: {
+        once: [
+          'Same market, same $1,000 balance, each with their own keyboard’s leverage.',
+          'The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.',
+          'The opponent’s PnL bar runs live across from yours.',
+          'Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.',
+          'Players can’t stop the clock early. Forfeit (press twice) counts as a loss: your rating drops and it pays no gold and no arena points.',
+          'Your match balance never touches your shared balance.',
+        ],
+        sonra: [
+          'Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard’s leverage.',
+          'The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.',
+          'The opponent’s PnL bar runs live across from yours.',
+          'Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.',
+          'Players can’t stop the clock early. Forfeit (press twice) counts as a loss: your rating drops and it pays no gold and no arena points.',
+          'The $1,000 comes out of your shared balance when the duel starts, and what’s left goes back at the end: the duel’s profit or loss is yours.',
+        ],
       },
     },
   },
 
   'lfa.focus': {
-    kod: 'sk-arena/lfa.rules.ts saf kural; SK odak seansı ucu YOK (CH LFA ayrı oyun: lfa.config.ts)',
+    kod: 'lfk.service.ts odakBaslat (SK_FOCUS_STAKE 100.000 P1X MAIN · batarya funBataryasi(FUN_KALDIRACI) = 1 gold · BTC/ETH/SOL/JUP · 60/180/300 s) · lfk.odak-koprusu.ts (emir /sk/terminal/positions + matchId; teminat seans nakdinden, tek açık) · focus.rules.ts (nakit < 1 $ erken biter · bitişten sonra 60 s fiyatsız VOID + iade) · SK_FOCUS_PAYOUT',
     alanlar: {
       nedir: {
         once: 'A timed session locked onto one coin.',
-        sonra: 'Design, not in the game yet: a timed session locked onto one coin.',
+        sonra: 'A timed session locked onto one coin.',
       },
       prototip: {
         once: 'Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.',
-        sonra: 'Satoshi’s Keyboard focus sessions aren’t in the game yet; this page describes the design.',
+        sonra: 'On the game server: orders go through the CryptoTerminal on the live price. If no live price arrives for 60 seconds after the end, the session is void and the $1,000 and the battery come back.',
+      },
+      nasil: {
+        once: [
+          'Pick a coin and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.',
+          'One battery powers it: 1 gold per 1x of your keyboard’s leverage, no H2O.',
+          'Every order uses the whole session balance at your leverage, with Fun’s costs: fees, price impact, slippage and borrow.',
+          'Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.',
+          'At the end the balance comes back and profit adds 1,000 points per 1%. A liquidation ends the session.',
+        ],
+        sonra: [
+          'Pick BTC, ETH, SOL or JUP and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.',
+          'One battery powers it: 1 gold per 1x of leverage, no H2O. Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard’s own leverage.',
+          'You set each position’s margin from the session balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
+          'Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.',
+          'At the end, what’s left of the session balance goes back to your shared balance, and profit adds 1,000 points per 1%. The session ends early if its balance falls below $1.',
+        ],
+      },
+      dengeler: {
+        once: [
+          'High leverage can burn a session in seconds.',
+        ],
+        sonra: [
+          'Once leverage comes from keyboards (not in the game yet), high leverage can burn a session in seconds.',
+        ],
       },
     },
   },
@@ -362,14 +404,14 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Opening one position a day keeps it. Winning isn’t required.',
-          'Design, not in the game yet: longer streaks earning more daily gold, 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 adding a streak cosmetic and a badge.',
+          'A daily gold claim after you play: 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 add a streak cosmetic and a badge.',
           'Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.',
           'Days roll over at 00:00 UTC (in-game value).',
         ],
       },
       prototip: {
         once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
-        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
+        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks, and a terminal position, a manipulation fill, an LFA run or focus session, a finished duel or royale and a finished Merge Fall or BTC Fall game keep it too.',
       },
     },
   },
@@ -691,11 +733,11 @@ export const DUZELTMELER = {
     },
   },
   'boards.play': {
-    kod: 'kesim.kaynak.ts PLAY_KAYNAGI (ActiveMission SK_1 FUN CLOSED, Σ net / Σ teminat) · ARCADE_KAYNAGI (SkArcadeEntry.profit) · kesim.rules.ts buildCutoffRecord + laneReward (1/sıra, ilk 100) · sk.config.ts rewards 1_000/500 · 400/250 · kesim.service.ts oyuncuyaOde (H2O centi + gold tam sayı; ödenmeyen havuz basılmaz)',
+    kod: 'kesim.kaynak.ts PLAY_KAYNAGI (ActiveMission SK_1 FUN CLOSED, Σ net / Σ teminat) · ARCADE_KAYNAGI (SkArcadeEntry.profit) · kesim.rules.ts buildCutoffRecord + laneReward (1/sıra, ilk 100) · sk.config.ts rewards 1_000/500 · 400/250 · kesim.service.ts oyuncuyaOde (H2O centi + gold tam sayı; ödenmeyen havuz basılmaz) · S5-ⓘ: manip/lfa/mergeFall/arena tahtaları sunucuda sıralar (piyasa.route /manip/board · /lfk/me · /merge-fall/board · /arena/board), kesim kaynağı bağlı değil',
     alanlar: {
       nedir: {
         once: 'Every Fun module has its own board.',
-        sonra: 'Every Fun module has its own board; today two are on the game server.',
+        sonra: 'Every Fun module has its own board; the game server ranks six today and pays two.',
       },
       nasil: {
         once: [
@@ -711,7 +753,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Daily in-game pools for each top 100 on the same 1/rank curve: cryptomarket 1,000 H2O and 500 gold; Arcade, manipulation mode, LFA, Merge Fall and PvP Arena 400 H2O and 250 gold each. No NFTs are paid at the cutoff.',
-        sonra: 'On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit). Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. Design, not in the game yet: manipulation mode, LFA, Merge Fall and PvP Arena boards. No NFTs are paid at the cutoff.',
+        sonra: 'On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit) are paid. Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today’s players but aren’t paid yet. No NFTs are paid at the cutoff.',
       },
     },
   },
@@ -769,7 +811,7 @@ export const DUZELTMELER = {
   },
 
   'lfa.reforge': {
-    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen) · Server-3 (S5-a′): lfk.service.ts esyaDemirci — gold → sk-zar zarAt ×2 (LFK_REFORGE) → reforges +1 → SkLfkForgeLog; FORGE_NOT_OPEN kalktı',
     alanlar: {
       nasil: {
         once: [
@@ -785,13 +827,17 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: 'The same dice as Quantum Reforge.',
+        sonra: 'On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its reforge log.',
+      },
+      nedir: {
+        once: 'Rerolls an item’s secondary power.',
+        sonra: 'Rerolls an item’s secondary power.',
       },
     },
   },
 
   'lfa.plus': {
-    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen) · Server-3 (S5-a′): lfk.service.ts esyaDemirci — gold → sk-zar zarAt ×1 (LFK_PLUS), başarısızlıkta eşya yanmaz, +10 MAX_PLUS → SkLfkForgeLog; FORGE_NOT_OPEN kalktı',
     alanlar: {
       nasil: {
         once: [
@@ -809,7 +855,11 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: 'The same dice as Quantum Reforge.',
+        sonra: 'On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its reforge log.',
+      },
+      nedir: {
+        once: 'Each + makes the passive and secondary powers 4% stronger.',
+        sonra: 'Each + makes the passive and secondary powers 4% stronger.',
       },
     },
   },
@@ -840,9 +890,17 @@ export const DUZELTMELER = {
   // durur (`once`); M3/Faz 3'te o girdi silinince geri gelir — liste Server/DURUM.md'de.
   // `urun` alanı çizilmez ve İ3 gereği düzeltilmez. Test: tests/sk/m2-bilgi-dogrulugu.test.ts.
   // Kaynak izi: tools/kaynak-izi/m2-sabitler.tsv.
+  //
+  // S2-k (dal `sk-forge-keys`, 2026-10-02): KEYS defteri (M3 S3-A `SkWallet.keyUnits`) kuruldu ve
+  // Quantum Reforge + paketler KEYS'i GERÇEKTEN düşüyor; aynı-eşya malzemesi ve hediye paketi
+  // sunucuda. D8'in bu üç konudaki "kurulmamış" gerekçesi kalktı → forge.recipe · forge.copy ·
+  // forge.keys · packs.odds · packs.buyback · packs.currency · packs.gift · inventory.nft ·
+  // inventory.cosmetics bugünkü koda göre yazıldı (kaynak `kod` alanlarında). Core NFT / zincir /
+  // şirket stoku anlatımı (D8 + token stratejisi) ÇİZİLMEZ — o cümleler `urun`da kalır.
+  // "Your openings" sayfası `packs.gift` kimliğinden `packs.openings` ek sayfasına taşındı.
 
   'forge.recipe': {
-    kod: 'sk-klavye/forge.rules.ts stepCost · chanceBps (Boost → 10.000) · sk.config.ts DEMO.forge (goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps · transformChanceBps) · M2 notu §3.4 SkForgeLog (tek $transaction) · h.42: KEYS\'li adım M2\'de çizilmez · T18 ad',
+    kod: 'sk-klavye/forge.rules.ts stepCost · chanceBps (Boost → 10.000) · sk.config.ts DEMO.forge (goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps · transformChanceBps) · M2 notu §3.4 SkForgeLog (tek $transaction) · S2-k: KEYS adımları gerçek (sk-forge/forge.service.ts deltaKeyUnits) → prototipin nasil[3]\'ü doğru, düzeltme kalktı · T18 ad',
     alanlar: {
       baslik: {
         once: 'Forge recipe',
@@ -851,20 +909,6 @@ export const DUZELTMELER = {
       nedir: {
         once: 'gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.',
         sonra: 'On a keyboard or its Master: gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.',
-      },
-      nasil: {
-        once: [
-          'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
-          'On failure the item never burns. Only the materials and the costs are spent.',
-          'Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.',
-          'Standard’s 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS.',
-        ],
-        sonra: [
-          'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
-          'On failure the item never burns. Only the materials and the costs are spent.',
-          'Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.',
-          'Standard’s 10 levels are paid in gold and virtual $ only.',
-        ],
       },
       prototip: {
         once: 'In-game odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. No network fee is charged here.',
@@ -898,15 +942,25 @@ export const DUZELTMELER = {
   },
 
   'forge.copy': {
-    kod: 'sk-klavye/forge.rules.ts (özdeş eşya ya da Copy Scroll) · KARAR 21 tek scroll kodu (REFINEMENT_COPY_SCROLL) · M2 notu §3.1 tek envanter',
+    kod: 'sk-klavye/forge.rules.ts (özdeş eşya ya da Copy Scroll) · KARAR 21 tek scroll kodu (REFINEMENT_COPY_SCROLL) · M2 notu §3.1 tek envanter · S2-k sk-forge/forge.service.ts kopyalar (yalnız KLAVYE, aynı kademe +, deneme değil, ACTIVE) · kopyayiHarca (CONSUMED, batarya + kuşanma geçer) · engel MATERIAL_IN_USE (açık pozisyon)',
     alanlar: {
       nedir: {
         once: 'Every strike needs an identical item, or a Copy Scroll in its place.',
         sonra: 'Every keyboard or Master strike needs an identical item, or a Copy Scroll in its place.',
       },
+      nasil: {
+        once: [
+          'An identical item has the same tier and the same + level. It is used up.',
+          'A Copy Scroll stands in for the identical item.',
+        ],
+        sonra: [
+          'An identical item is another keyboard of yours with the same tier and the same + level, not a trial keyboard. It is used up, and its batteries move to the keyboard you strike.',
+          'A Copy Scroll stands in for the identical item. A Master always uses a Copy Scroll.',
+        ],
+      },
       prototip: {
         once: 'In-game items in this browser.',
-        sonra: 'Items and scrolls come from your one inventory on the game server; every reforge draws from the same Copy Scroll stack.',
+        sonra: 'You pick the material before the strike: a Copy Scroll or one of your identical keyboards. A copy that carries an open position can’t be used. Items and scrolls come from your one inventory on the game server.',
       },
     },
   },
@@ -936,15 +990,11 @@ export const DUZELTMELER = {
   },
 
   'forge.keys': {
-    kod: 'D8 (KEYS M3, h.42): KEYS anlatımı çıktı → sayfa bugünkü adım bedelini anlatır · forge.rules.ts stepCost (gold/usd = taban × growth^adım) · sk.config.ts DEMO.forge goldBase 10 · usdBase 100 · growth 1.0025 · M2 notu §3.4 tek $transaction (yetmezse hiçbir şey alınmaz)',
+    kod: 'S2-k: KEYS gerçek (M3 S3-A SkWallet.keyUnits; sk-forge/forge.service.ts deltaKeyUnits, keysSpent) · forge.rules.ts stepCost (gold/usd = taban × growth^adım; KEYS = keysFirst × keysRatio^(adım−10)) · keyboard.rules.ts KEYS_STEPS 2.486 · sk.config.ts DEMO.forge goldBase 10 · usdBase 100 · growth 1.0025 · targetDaysToPal 317 · topTwoDailyKeys 90 · sk-kesim/kesim.rules.ts tip keys (KEYS yalnız kesim sıralama ödülü, h.42) · harcanan KEYS geçitten düşer, kimseye yatmaz (şirket stoku/zincir anlatımı urun\'da)',
     alanlar: {
       baslik: {
         once: 'KEYS in the forge',
-        sonra: 'Reforge step costs',
-      },
-      nedir: {
-        once: 'From the Paragon transformation on, every step costs KEYS, a fixed ratio more than the step before.',
-        sonra: 'Each keyboard or Master step costs a little more than the one before.',
+        sonra: 'KEYS in the reforge',
       },
       nasil: {
         once: [
@@ -955,16 +1005,16 @@ export const DUZELTMELER = {
           'KEYS spent on a keyboard’s forge become its governance weight.',
         ],
         sonra: [
-          'The first step costs 10 gold and $100 of virtual dollars.',
-          'Each step after it costs 0.25% more, in gold and in virtual dollars.',
-          'The same rule applies to the keyboard and to the Master, so progress takes two curves.',
-          'The cost is shown before every strike and is spent whether the strike succeeds or not.',
-          'Gold and virtual dollars come from your shared balance; if either is short, nothing is taken.',
+          'Standard’s 10 levels cost only gold and virtual dollars: the first step costs 10 gold and $100, each step after it 0.25% more.',
+          'There are 2,486 KEYS steps from the Paragon transformation to the Primal Ancient Legendary transformation; the ratio per step is very small.',
+          'The same rule applies to the keyboard and the Master. A Primal Ancient Legendary keyboard needs a Primal Ancient Legendary Master, so the real cost is twice one curve.',
+          'The cost is shown before every strike and is spent whether the strike succeeds or not, KEYS included.',
+          'If gold, virtual dollars or KEYS are short, the strike is refused and nothing is taken.',
         ],
       },
       prototip: {
         once: 'In-game curve: calibrated to 317 days at 90 KEYS a day. KEYS here are in-game balances.',
-        sonra: 'Costs are computed on the game server from its rules; nothing is charged beyond the price shown.',
+        sonra: 'KEYS come only from ranking rewards at the cutoff; they can’t be bought. The curve is set so 90 KEYS a day reach Primal Ancient Legendary in about 317 days. Spent KEYS leave your balance for good.',
       },
     },
   },
@@ -1084,7 +1134,7 @@ export const DUZELTMELER = {
   },
 
   'packs.odds': {
-    kod: 'packs.rules.ts PACKS (odds weightBps · chainFee gold 1 / h2o 0.2) · pickCosmetic ikinci atış · M2 notu §4.3 (oranlar yalnız GET /sk/packs) · D8: KEYS fiyatı/sunum modu yok',
+    kod: 'packs.rules.ts PACKS (odds weightBps · chainFee gold 1 / h2o 0.2 / keys 0.01) · pickCosmetic ikinci atış · M2 notu §4.3 (oranlar yalnız GET /sk/packs) · S2-k KEYS sütunu (sk-paket/paket.rules.ts PAKET_PARALARI) · sunum modu yok',
     alanlar: {
       nasil: {
         once: [
@@ -1095,7 +1145,7 @@ export const DUZELTMELER = {
         sonra: [
           'Odds are shown before you buy and add up to 100%.',
           'Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.',
-          'Every opening also has a small fee in the pack’s currency: 1 gold or 0.2 H2O.',
+          'Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.01 KEYS.',
         ],
       },
       prototip: {
@@ -1106,21 +1156,33 @@ export const DUZELTMELER = {
   },
 
   'packs.buyback': {
-    kod: 'packs.rules.ts BUYBACK_RATE 0.85 · buybackAmount · PACKS fiyat (scroll gold 120 · cosmetic gold 200) · M2 notu §3.4 SkPackOpening (yalnız son açılış, buybackUntil) · D4',
+    kod: 'packs.rules.ts BUYBACK_RATE 0.85 · buybackAmount (iki haneye yuvarlar: 25,5 · 38,25 H2O · 1,27 · 2,13 KEYS) · PACKS fiyat · M2 notu §3.4 SkPackOpening (yalnız son açılış, buybackUntil) · D4 · S2-k paket.rules.ts hediyeBedeli (giftPackValueGold 200 × %85) · W5-ekonomi bulgusu (orkestra 2026-10-02): sunucunun "an"ı paket.rules.ts GERI_ALIM_PENCERESI_MS 60 sn + geriAlimSonu (daha yeni açılış pencereyi kapatır) + paket.service.ts odulGeriAl (ödül kullanıldıysa BUYBACK_CLOSED)',
     alanlar: {
+      nasil: {
+        once: [
+          'Only at the moment of opening: once you keep the item, the offer is gone.',
+          'Only for pack items. Drops can’t be cashed.',
+          'So bad luck costs at most 15% of the pack price.',
+        ],
+        sonra: [
+          'Only right after opening: for 60 seconds, and only for your latest pack. Opening another pack or using the item ends the offer.',
+          'Only for pack items. Drops can’t be cashed.',
+          'So bad luck costs at most 15% of the pack price.',
+        ],
+      },
       prototip: {
         once: 'In-game balances.',
-        sonra: 'The refund is paid in the currency you opened with: 102 gold for a Scroll Pack, 170 gold for a Cosmetic Pack.',
+        sonra: 'The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.',
       },
     },
   },
 
   'packs.currency': {
-    kod: 'packs.rules.ts PACKS (gold 120/200 · h2o 30/45) · M2 notu §2.2 (paket = oyun içi parayla açılan açık oranlı sandık; mağaza "Pack"leri ASC adı, sabit içerik) · D4 (yalnız oyun içi para; IAP gold\'u dahil; art arda açma/indirim yok) · D8: KEYS paketi çıktı',
+    kod: 'packs.rules.ts PACKS (gold 120/200 · h2o 30/45 · keys 1,5/2,5) · M2 notu §2.2 (paket = oyun içi parayla açılan açık oranlı sandık; mağaza "Pack"leri ASC adı, sabit içerik) · D4 (yalnız oyun içi para; IAP gold\'u dahil; art arda açma/indirim yok) · S2-k KEYS sütunu (sk-paket/paket.service.ts deltaKeyUnits)',
     alanlar: {
       nedir: {
         once: 'Packs are bought with gold, H2O or KEYS.',
-        sonra: 'Packs here are opened with in-game currency: gold or H2O.',
+        sonra: 'Packs here are opened with in-game currency: gold, H2O or KEYS.',
       },
       nasil: {
         once: [
@@ -1128,7 +1190,7 @@ export const DUZELTMELER = {
           'KEYS packs are priced in key; 1 KEYS is 100 million key.',
         ],
         sonra: [
-          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold or 30 H2O, a Cosmetic Pack 200 gold or 45 H2O.',
+          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS.',
           'These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds.',
         ],
       },
@@ -1150,27 +1212,15 @@ export const DUZELTMELER = {
   },
 
   'packs.gift': {
-    kod: 'D8 (hediye/davet M3): hediye paketi anlatımı çıktı → sayfa açılış defterini anlatır · M2 notu §4.3 GET /sk/packs/openings · §3.4 SkPackOpening (rollId · rewardJson · price)',
+    kod: 'S2-k: hediye paketi sunucuda (sk-paket/paket.service.ts gift · geçit sk-pack-gift:<uid> · SkWallet.giftPackOpenedAt · kısmi tekil SkPackOpening_one_gift_per_user) · paket.rules.ts hediyeBedeli (DEMO.packs.giftPackValueGold 200 × %85 = 170) · prototip nasil aynen doğru · "Your openings" anlatımı ek sayfa packs.openings',
     alanlar: {
-      baslik: {
-        once: 'Gift pack',
-        sonra: 'Your openings',
-      },
       nedir: {
         once: 'One Cosmetic Pack is free, once.',
-        sonra: 'Every pack you open is listed, newest first.',
-      },
-      nasil: {
-        once: [
-          'It opens like any pack, with no price and no chain fee, and sells back like a 200-gold pack: 170 gold.',
-        ],
-        sonra: [
-          'Each line keeps the pack, the price, the result and the dice roll, so any opening can be checked later.',
-        ],
+        sonra: 'One Cosmetic Pack is free, once per account.',
       },
       prototip: {
         once: 'A free gift pack, valued at an in-game 200 gold.',
-        sonra: 'The list is kept on the game server with your account.',
+        sonra: 'The game server opens it once for your connected account; the button goes away after that.',
       },
     },
   },
@@ -1254,7 +1304,7 @@ export const DUZELTMELER = {
   },
 
   'inventory.nft': {
-    kod: 'D8 + token stratejisi: NFT dönüşümü anlatımı çıktı → sayfa tek envanteri anlatır · D2 (tek ekran, tek veri kaynağı) · M2 notu §2.3 (kademe rafı yalnız eşya varsa) · KARAR 21 tek scroll kodu',
+    kod: 'D8 + token stratejisi: NFT dönüşümü anlatımı çıktı → sayfa tek envanteri anlatır · D2 (tek ekran, tek veri kaynağı) · M2 notu §2.3 (kademe rafı yalnız eşya varsa) · KARAR 21 tek scroll kodu · S2-k sk-klavye/aktarim.rules.ts (klavye/Master hediye · takas · mağaza · exchange 409; prototip "Standard and unconverted items … can’t be sold")',
     alanlar: {
       baslik: {
         once: 'In-game item or Core NFT',
@@ -1271,7 +1321,7 @@ export const DUZELTMELER = {
           'Standard and unconverted items don’t show in your wallet, can’t be sold on a market and can’t be collateral.',
         ],
         sonra: [
-          'Keyboards and the Master sit beside your other items; nothing is kept in a second list.',
+          'Keyboards and the Master sit beside your other items and stay in your account: they can’t be gifted, traded or sold.',
           'Scrolls are one stack each, used by every reforge.',
           'A shelf is drawn only for a tier you actually own.',
         ],
@@ -1308,7 +1358,7 @@ export const DUZELTMELER = {
   },
 
   'inventory.cosmetics': {
-    kod: 'cosmetics.rules.ts (dört nadirlik) · growth.rules.ts STREAK_MILESTONES 7/30/100 · packs.rules.ts Cosmetic Pack · D8: KEYS, oy, şampiyon tasarımı, NFT anlatımı çıktı',
+    kod: 'cosmetics.rules.ts (dört nadirlik) · growth.rules.ts STREAK_MILESTONES 7/30/100 · packs.rules.ts Cosmetic Pack · S2-k hediye paketi (paket.service.ts gift) · D8: KEYS, oy, şampiyon tasarımı, NFT anlatımı çıktı',
     alanlar: {
       nasil: {
         once: [
@@ -1317,7 +1367,7 @@ export const DUZELTMELER = {
           'Cosmetics give no competitive power.',
         ],
         sonra: [
-          'From Cosmetic Packs and Daily Streak milestones at days 7, 30 and 100.',
+          'From Cosmetic Packs, the one free gift pack and Daily Streak milestones at days 7, 30 and 100.',
           'Each one has a rarity: Common, Rare, Epic or Relic.',
           'Cosmetics give no competitive power.',
         ],
@@ -1424,15 +1474,15 @@ export const DUZELTMELER = {
   },
 
   'wallet.keys': {
-    kod: 'D8 (KEYS M3) + D10: KEYS anlatımı çıktı → sayfa H2O\'yu anlatır · para.rules H2O_UNIT_SCALE 100 (centi, M2 notu §3.5) · D9 GET H2O 3 kademe App Store · §3.5 H2O oyuncular arası satılmaz, Item Terminal\'e girmez · packs.rules.ts h2o fiyatları',
+    kod: 'D8 (KEYS M3) + D10 → S5-ⓘ (orkestra 2026-10-02, W5-ekonomi): kimlik/başlık KEYS, kaynak izi BKCPQPM9 · BKYD6KY9 · EO3FX7NX KEYS olgularıdır → sayfa KEYS’e döner; H2O cümleleri bar.h2o’ya taşındı · sk.config.ts KEY_PER_KEYS 1e8 · SkWallet.keyUnits (oyun içi defter) · economy.service.ts KEYS_FORBIDDEN_SOURCES (IAP · TOPUP · CARAVAN · AD_SSV) · kesim.kaynak.ts KEYS kulvarı bağlı değil · D8: kurulmamış zincir/pazar yeri/oy anlatılmaz',
     alanlar: {
       baslik: {
         once: 'KEYS · Satoshi’s Keys',
-        sonra: 'H2O',
+        sonra: 'KEYS · Satoshi’s Keys',
       },
       nedir: {
         once: 'The scarcest currency: the keys of Satoshi’s Keyboard. An SPL token on Solana.',
-        sonra: 'An in-game currency you can spend on packs.',
+        sonra: 'The scarcest currency: the keys of Satoshi’s Keyboard, earned only from leaderboard rewards.',
       },
       nasil: {
         once: [
@@ -1442,10 +1492,10 @@ export const DUZELTMELER = {
           'Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
         sonra: [
-          'You can get it in the Store: three H2O bundles, bought with real money through the App Store.',
-          'It is shown with two decimals, like 1.25 H2O.',
-          'It stays in your account: it can’t be sold to other players or on the Item Terminal.',
-          'A pack opened with H2O sells back in H2O.',
+          'Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.',
+          'No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.',
+          'Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Design, not in the game yet: spent KEYS joining the company’s stock for sale.',
+          'Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
       },
       dengeler: {
@@ -1453,12 +1503,12 @@ export const DUZELTMELER = {
           'Until the lock, the treasury rules rest on the company’s word.',
         ],
         sonra: [
-          'H2O costs real money, and the game never offers a discount to buy more.',
+          'Until the rules are locked, they rest on the company’s word.',
         ],
       },
       prototip: {
         once: 'In-game balance at an in-game price of $1. No token exists here.',
-        sonra: 'Your H2O is a balance on the game server, kept in hundredths.',
+        sonra: 'Your KEYS are a balance on the game server, counted in key. Only the daily cutoff creates them, and no KEYS lane is connected yet, so no one has earned KEYS so far. Selling back a pack opened with KEYS returns 85% in KEYS.',
       },
     },
   },
@@ -1933,7 +1983,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.',
-          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, Quantum Reforge milestones, LFA combo quality, session time and events.',
+          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend connects with Apple or Google and plays, the Daily Streak’s daily claim, leaderboard rewards and purchases. Design, not in the game yet: quests, Quantum Reforge milestones, LFA combo quality, session time and events.',
           'No daily login gold, because that is what feeds bot farms.',
         ],
       },
@@ -1945,7 +1995,7 @@ export const DUZELTMELER = {
   },
 
   'bar.h2o': {
-    kod: 'M2: H2O = Item yığını, centi (para.rules H2O_UNIT_SCALE); kit 40 H2O (cuzdan.service.ts kitVer); /sk/wallet balances.h2oCenti; harcama ucu ve üst çubuk çipi henüz YOK (SKUstBar h2o "-")',
+    kod: 'M2: H2O = Item yığını, centi (para.rules H2O_UNIT_SCALE) · kit 40 H2O (cuzdan.service.ts kitVer) · S5-ⓘ: harcama paket.service.ts ucretAl (Scroll/Cosmetic Pack) · kazanım kesim (play + arcade) · reklam sk_h2o_daily 2 H2O × 3 (caravan.ad-reward) · IAP h2o_tier_1..3 TOPUP (purchase.service.ts SK_H2O_TOPUP, SK_IAP_H2O_ENABLED) · Ranked batarya/NFT/hazine ucu YOK · SPL token YOK',
     alanlar: {
       nedir: {
         once: 'The water that cools the AI inside your keyboard. An SPL token on Solana with a fixed supply.',
@@ -1958,14 +2008,22 @@ export const DUZELTMELER = {
           'Earned from Fun module leaderboards, purchases, the starter pack and the launch Rewards Hub campaign.',
         ],
         sonra: [
-          'Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.',
-          'Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.',
-          'Earned today from the starter pack: 40 H2O. Design, not in the game yet: Fun module leaderboards, purchases and the launch Rewards Hub campaign.',
+          'Spent today on scroll and cosmetic packs. Design, not in the game yet: Ranked batteries and minting items as NFTs.',
+          'Design, not in the game yet: spent H2O returning to the treasury to be sold again or paid out as Fun rewards, with network fees and NFT mint costs going to the company.',
+          'Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign.',
         ],
       },
       prototip: {
         once: 'In-game balance. Starter pack 40 H2O (in-game value). No token exists here.',
-        sonra: 'An in-game balance on the game server: the starter pack adds 40 H2O; no token exists. Spending it and the top-bar chip: not in the game yet — the chip shows a dash.',
+        sonra: 'An in-game balance on the game server, kept in hundredths and shown with two decimals, like 1.25 H2O: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it, and a pack opened with H2O sells back in H2O. It stays in your account: it can’t be sold to other players or on the Item Terminal. The Solana token isn’t in the game yet.',
+      },
+      dengeler: {
+        once: [
+          'Until the lock, the treasury rules rest on the company’s word.',
+        ],
+        sonra: [
+          'H2O costs real money, and the game never offers a discount to buy more. Design, not in the game yet: the treasury’s rules, which rest on the company’s word until they are locked.',
+        ],
       },
     },
   },
@@ -2081,11 +2139,31 @@ export const DUZELTMELER = {
   },
 
   'arena.royale': {
-    kod: 'arena.rules.ts saf kural; royale/eşleştirme ucu YOK',
+    kod: 'royale.ts (koltukAl: LOBBY + slotAt öncesi · 2–20 gerçek koltuk, < 2 → iptal + iade · başlamadan çıkış iade · elenen anında ödenir · 60 s fiyatsız iptal + iade) · arena.rules.ts royaleEveryMs 10 dk · eliminationMs 60 s (royaleLobbyMs uygulanmıyor)',
     alanlar: {
       prototip: {
         once: '19 bots on the live price; the presenter can start a royale now and speed eliminations up to every 10 seconds.',
-        sonra: 'Battle royales aren’t in the game yet: no opponents are matched. This page describes the design.',
+        sonra: 'On the game server with real players only: every seat is a real player. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.',
+      },
+      nedir: {
+        once: '20 players start in the same market; the last one standing wins.',
+        sonra: 'Up to 20 players start in the same market; the last one standing wins.',
+      },
+      nasil: {
+        once: [
+          'A royale starts every 10 minutes on the clock; the lobby opens 5 minutes before (in-game schedule).',
+          'The market rotates between BTC, ETH and SOL.',
+          'Every minute the lowest PnL still standing is out, so a full royale takes 19 minutes.',
+          'Out means your position closes; you can keep watching to the end.',
+          'Leaving before the start refunds the battery.',
+        ],
+        sonra: [
+          'A royale starts every 10 minutes on the clock; you can take a seat in the next one any time before it starts.',
+          'The market rotates between BTC, ETH and SOL.',
+          'Every minute the lowest PnL still standing is out, so a full royale takes 19 minutes.',
+          'Out means your position closes and what’s left of your $1,000 and your gold are paid at once; you can keep watching to the end.',
+          'Leaving before the start refunds the $1,000 and the battery.',
+        ],
       },
     },
   },
@@ -2137,85 +2215,113 @@ export const DUZELTMELER = {
   },
 
   'craft.cutoff': {
-    kod: 'terminal.rules.ts gunBasi/sonrakiKesim (00:00 UTC) · terminal.service.ts tahta (Fun) + kulvar (Ranked) bugün kapananları sayar · ödül/kesim ödemesi ucu YOK',
+    kod: 'kesim.service.ts kesimTik (her dakika, biten günü bir kez, sırayla; ödül oyun içi bakiyeye SK_CUTOFF_REWARD) · kesim.kaynak.ts kaynakTak(PLAY) + kaynakTak(ARCADE) → H2O + gold · KEYS kulvarları (tradeAvg · account · team) ve haftalık/aylık bağlı değil · zincir aktarım ucu YOK',
     alanlar: {
       nedir: {
         once: 'Every 24 hours the boards freeze and rewards go out; this prototype cuts off at 00:00 UTC (in-game value).',
-        sonra: 'Every 24 hours, at 00:00 UTC, the boards start over. Design, not in the game yet: rewards going out at each cutoff.',
+        sonra: 'Every 24 hours, at 00:00 UTC, the boards start over and the Fun and Arcade boards are paid.',
       },
       prototip: {
         once: 'In-game transfers; the presenter can run a cutoff now. Weekly boards pay at Monday 00:00 UTC and monthly boards on the 1st, only at scheduled cutoffs; season KEYS aren’t paid here; the rent never takes more than the reward.',
-        sonra: 'Today the Fun board and the Ranked lanes count trades closed since 00:00 UTC and start over at the next 00:00 UTC; no rewards are paid. Design, not in the game yet: weekly boards paying at Monday 00:00 UTC and monthly boards on the 1st; the rent never takes more than the reward.',
+        sonra: 'On the game server: the cutoff runs every minute after 00:00 UTC and pays each finished day once, in order. Today it pays the Fun board and the Arcade board in H2O and gold; Ranked’s lanes count your trades but pay no KEYS yet. Design, not in the game yet: weekly boards paying at Monday 00:00 UTC and monthly boards on the 1st; the rent never takes more than the reward.',
+      },
+      nasil: {
+        once: [
+          'Rewards follow the rank at the cutoff. KEYS and H2O land in the winner’s wallet within seconds (Solana confirms in 400 ms to a few seconds); gold is credited in the game.',
+          'Weekly and monthly rewards are paid at their cutoffs; season KEYS wait 7 days for disputes.',
+          'The first KEYS reward opens a token account; its ~0.002 SOL rent comes out of that reward.',
+        ],
+        sonra: [
+          'Rewards follow the rank at the cutoff; H2O and gold are credited in the game. Design, not in the game yet: KEYS and H2O landing in the winner’s on-chain wallet within seconds (Solana confirms in 400 ms to a few seconds).',
+          'Design, not in the game yet: weekly and monthly rewards paid at their cutoffs, and season KEYS waiting 7 days for disputes.',
+          'Design, not in the game yet: the first KEYS reward opening a token account, with its ~0.002 SOL rent coming out of that reward.',
+        ],
       },
     },
   },
 
   'lfa.page': {
-    kod: 'sk-arena/lfa.rules.ts saf kural; SK LFA ucu YOK · CH LFA ayrı oyun (lfa.config.ts · lfa.socket.ts)',
+    kod: 'sk-lfk lfk.service.ts (laser/start·finish · focus/start·end·power · SkLfkItem düşüşü envantere) · laser-replay.rules.ts (koşu sunucuda yeniden oynanır, uymazsa VOID) · esyaDemirci + ve reforge kapalı: 409 FORGE_NOT_OPEN · NFT dönüşüm ucu YOK · kesim.kaynak.ts yalnız play + arcade (lfa kulvarının kesim kaynağı bağlı değil → ödeme yok) · S5-ⓘ 2026-10-02',
     alanlar: {
       prototip: {
         once: 'Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.',
-        sonra: 'This two-part Satoshi’s Keyboard module isn’t in the game yet; this page describes the design. CryptoHighway’s own Laser Focus Again is a separate game.',
+        sonra: 'On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.',
+      },
+      nasil: {
+        once: [
+          'Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
+          'Focus: a timed, intense trading session locked onto one coin.',
+          'The better the combo, the higher the drop chance: gold and LFA items fall.',
+          'LFA items have passive and active powers that work only inside LFA; they are reforged, get + levels and convert to NFTs with H2O.',
+          'Its own board pays H2O, gold and cosmetics. Fun only; trial keyboards count.',
+        ],
+        sonra: [
+          'Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
+          'Focus: a timed, intense trading session locked onto one coin.',
+          'The better the combo, the higher the drop chance: gold and LFA items fall.',
+          'LFA items have passive and active powers that work only inside LFA; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
+          'Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting.',
+        ],
       },
     },
   },
 
   'lfa.drops': {
-    kod: 'SK LFA düşüş ucu YOK',
+    kod: 'lfa.rules.ts rollDrop (tohum + kombo; force = ilk eşya kesin) · laser-replay.rules.ts (10’un katında, koşu başına en çok 4) · lfk.service.ts SkLfkItem yaratır, kese gold SK_LFK_REWARD’a eklenir',
     alanlar: {
       prototip: {
         once: 'Seeded rolls you can’t choose; the presenter can force a relic.',
-        sonra: 'LFA drops aren’t in the game yet; this page describes the design.',
+        sonra: 'On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFA items; pouch gold is added to the run’s gold.',
       },
     },
   },
 
   'mf.page': {
-    kod: 'merge-fall.rules.ts saf kural; Merge Fall ucu YOK',
+    kod: 'merge-fall.service.ts (start: sunucu tohumu + son 60 s BTC örneği · finish: mfReplay hamle hamle · SK_MERGE_FALL_REWARD gold) · merge-fall.fiyat.ts (Binance tik serisi)',
     alanlar: {
       prototip: {
         once: 'Runs in your browser. The speed reads the Binance price, or the in-game price when the stream doesn’t answer.',
-        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+        sonra: 'On the game server: every game is dealt from the server’s own seed and replayed move by move when it ends, against Binance’s live BTC price. Gold is credited for every finished game.',
       },
     },
   },
 
   'mf.merge': {
-    kod: 'merge-fall.rules.ts saf kural; Merge Fall ucu YOK',
+    kod: 'replay.rules.ts mfReplay (her birleşme sunucuda yeniden oynanır; uymayan oyun VOID, gold 0)',
     alanlar: {
       prototip: {
         once: 'The same rules run in your browser.',
-        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+        sonra: 'The game server replays every merge when the game ends; a game whose moves don’t add up pays nothing.',
       },
     },
   },
 
   'mf.next': {
-    kod: 'merge-fall.rules.ts saf kural; Merge Fall ucu YOK',
+    kod: 'merge-fall.rules.ts spawnTier(seed, i) · merge-fall.service.ts randomInt tohum',
     alanlar: {
       prototip: {
         once: 'Seeded in your browser; the presenter can serve two Primal keycaps next.',
-        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+        sonra: 'Dealt by the game server from its own seed.',
       },
     },
   },
 
   'mf.speed': {
-    kod: 'Merge Fall ucu YOK',
+    kod: 'merge-fall.service.ts volSamples (start’tan önceki 60 s, saniyede bir) · replay.rules.ts mfSpeed + TOO_SLOW sınırı · merge-fall.fiyat.ts market:ticks:BTC:1s (Binance)',
     alanlar: {
       prototip: {
         once: 'The live price, sampled every second from when you open the page, so the first minute starts calm. The presenter’s spike adds 0.35 points to the range for 30 seconds.',
-        sonra: 'Design, not in the game yet: the live BTC price, sampled every second from when you open the game, so the first minute starts calm.',
+        sonra: 'Binance’s live BTC price, sampled every second. A game starts with the last 60 seconds already measured, and the game server checks your pace against the same samples when the game ends.',
       },
     },
   },
 
   'mf.pal': {
-    kod: 'Merge Fall ucu YOK',
+    kod: 'merge-fall.rules.ts (PAL üst kademe, birleşmez) · replay.rules.ts',
     alanlar: {
       prototip: {
         once: 'The presenter can serve two Primal keycaps to show it.',
-        sonra: 'Merge Fall isn’t in the game yet; this page describes the design.',
+        sonra: 'Checked by the game server when it replays the game.',
       },
     },
   },
@@ -2241,21 +2347,55 @@ export const DUZELTMELER = {
   },
 
   'arena.page': {
-    kod: 'arena.rules.ts saf kural; eşleştirme ucu YOK',
+    kod: 'sk-arena: queue.ts (gerçek oyuncu) · duel.ts · royale.ts · mac.service.ts SK_ARENA_STAKE/PAYOUT (MAIN) · mac.rules.ts MAC_BANKROLU_P1X 100.000 · MAC_BATARYASI_GOLD = funBataryasi(FUN_KALDIRACI) = 1 · terminal.service.ts maç dalı (teminat maç nakdinden, tek açık, FUN_KALDIRACI 1x) · kozmetik basılmıyor · arena kesim kulvarı bağlı değil',
     alanlar: {
       prototip: {
         once: 'Your opponents are bots whose PnL follows the same live price; Binance where the stream answers.',
-        sonra: 'PvP Arena isn’t in the game yet: no opponents are matched. This page describes the design.',
+        sonra: 'On the game server: duels and battle royales between real players only, on the live price. Only real players fill a queue or a seat.',
+      },
+      nasil: {
+        once: [
+          'Everyone in a match plays the same market with the same virtual balance: $1,000 (in-game).',
+          'Each player uses their own keyboard’s leverage; trial keyboards count, like in every Fun module.',
+          'One battery powers your keyboard for a match: 1 gold per 1x, no H2O.',
+          'Every order uses your whole match balance, with Fun’s costs: fees, price impact, slippage and borrow.',
+          'Rewards: H2O, gold and cosmetics.',
+        ],
+        sonra: [
+          'Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what’s left goes back at the end.',
+          'Every match trades at 1x today. Design, not in the game yet: each player’s own keyboard leverage, trial keyboards included, like in every Fun module.',
+          'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.',
+          'You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
+          'Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board’s H2O and gold.',
+        ],
+      },
+      dengeler: {
+        once: [
+          'Leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don’t start equal even with the same balance.',
+        ],
+        sonra: [
+          'Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won’t start equal even with the same balance.',
+        ],
       },
     },
   },
 
   'arena.board': {
-    kod: 'arena tablo/ödül ucu YOK',
+    kod: 'board.reader.ts (bugün 00:00 UTC’den; düello + royale puan toplamı; ilk 20; /sk/arena/board) · kesim.kaynak.ts yalnız play + arcade (arena kulvarının kesim kaynağı bağlı değil → ödeme yok)',
     alanlar: {
       prototip: {
         once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
-        sonra: 'The PvP Arena board and its rewards aren’t in the game yet; this page describes the design.',
+        sonra: 'On the game server: real players ranked by the sum of today’s arena points; the top 20 are shown. The daily cutoff doesn’t pay this board yet.',
+      },
+      nasil: {
+        once: [
+          'Resets at the daily cutoff.',
+          'Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
+        ],
+        sonra: [
+          'Counts from 00:00 UTC and starts over at the next 00:00 UTC.',
+          'Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
+        ],
       },
     },
   },
@@ -2281,31 +2421,77 @@ export const DUZELTMELER = {
   },
 
   'lfa.board': {
-    kod: 'SK LFA tablo/ödül ucu YOK',
+    kod: 'board.reader.ts (bugün 00:00 UTC’den; en iyi DONE koşu ya da seans; ilk 20; /sk/lfk/me › board) · kesim.kaynak.ts yalnız play + arcade (lfa kulvarının kesim kaynağı bağlı değil → ödeme yok)',
     alanlar: {
       prototip: {
         once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
-        sonra: 'The LFA board and its rewards aren’t in the game yet; this page describes the design.',
+        sonra: 'On the game server: real players ranked by their best run or session today; the top 20 are shown. The daily cutoff doesn’t pay this board yet.',
+      },
+      nasil: {
+        once: [
+          'Your best reflex run or focus session of the day.',
+          'Resets at the daily cutoff.',
+          'Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
+          'Keyboards don’t change a reflex score; items do. A focus score rides your keyboard’s leverage.',
+        ],
+        sonra: [
+          'Your best reflex run or focus session of the day.',
+          'Counts from 00:00 UTC and starts over at the next 00:00 UTC.',
+          'Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
+          'Keyboards don’t change a reflex score; items do. Design, not in the game yet: a focus score riding your keyboard’s leverage.',
+        ],
       },
     },
   },
 
   'mf.drops': {
-    kod: 'Merge Fall ucu YOK',
+    kod: 'replay.rules.ts zar (sunucu tohumu) · merge-fall.service.ts + sk-arena/m4.kozmetik.ts (Server-3, S5-c′): DONE oyunun düşüşleri bitişte SK_COSMETIC (EARNED_DROP) basılır; katalog yoksa PENDING_M2 bekler, okumada aynı kozmetikle basılır; VOID düşüşsüz',
     alanlar: {
       prototip: {
         once: 'Seeded rolls; the cosmetics are the same set packs use.',
-        sonra: 'Design, not in the game yet: drops are rolls no one can choose, from the same cosmetics set packs use.',
+        sonra: 'On the game server: the roll happens while your game is replayed, from the server’s seed, and the cosmetic is added to your inventory when the game ends. A void game drops nothing.',
+      },
+      nedir: {
+        once: 'Big merges can drop cosmetics.',
+        sonra: 'Big merges roll for a cosmetic.',
+      },
+      nasil: {
+        once: [
+          'A merge that makes Ancient or higher can drop one: 2% for Ancient, 5% Legendary, 12% Ancient Legendary, 25% Primal, 60% Primal Ancient Legendary (in-game).',
+          'Higher tiers roll rarer cosmetics.',
+          'Your first merge that makes Ancient or higher always drops one (in-game rule).',
+          'Drops land in your inventory as in-game items; converting one to an NFT costs H2O.',
+        ],
+        sonra: [
+          'A merge that makes Ancient or higher can drop one: 2% for Ancient, 5% Legendary, 12% Ancient Legendary, 25% Primal, 60% Primal Ancient Legendary (in-game).',
+          'Higher tiers roll rarer cosmetics.',
+          'Your first merge that makes Ancient or higher always drops one (in-game rule).',
+          'The cosmetic lands in your inventory as an in-game item when the game ends. Design, not in the game yet: converting it to an NFT with H2O.',
+        ],
       },
     },
   },
 
   'mf.board': {
-    kod: 'Merge Fall tablo/ödül ucu YOK',
+    kod: 'board.reader.ts (bugün 00:00 UTC’den; en iyi DONE oyun; ilk 20; /sk/merge-fall/board) · kesim.kaynak.ts yalnız play + arcade (mergeFall kulvarının kesim kaynağı bağlı değil → ödeme yok)',
     alanlar: {
       prototip: {
         once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
-        sonra: 'The Merge Fall board and its rewards aren’t in the game yet; this page describes the design.',
+        sonra: 'On the game server: real players ranked by their best finished game today; the top 20 are shown. The daily cutoff doesn’t pay this board yet.',
+      },
+      nasil: {
+        once: [
+          'Your best game of the day.',
+          'Resets at the daily cutoff.',
+          'Pays H2O and gold to the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
+          'Keyboards don’t play a part.',
+        ],
+        sonra: [
+          'Your best game of the day.',
+          'Counts from 00:00 UTC and starts over at the next 00:00 UTC.',
+          'Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
+          'Keyboards don’t play a part.',
+        ],
       },
     },
   },
@@ -2627,13 +2813,13 @@ export const DUZELTMELER = {
           'A bot that never plays earns nothing.',
         ],
         sonra: [
-          'The reward is born when the invited player actually starts playing, not when they sign up: their account is linked and they play their first real game after accepting your code.',
-          'A bot that never plays earns nothing, and a guest account gets no code of its own until it links.',
+          'The reward is born when the invited player actually starts playing, not when they sign up: their account is connected with Apple or Google and they play their first real game after accepting your code.',
+          'A bot that never plays earns nothing, and an account gets no code of its own until it is connected with Apple or Google.',
         ],
       },
       prototip: {
         once: 'In-game friends sign up after 6 seconds and start playing after 14; then you both get 100 gold (in-game amount).',
-        sonra: 'On the game server: your code arrives once your account is linked. A friend enters it once. They count as joined when their account is linked, and as playing after their first arcade round, strike or position. Then you both get 100 gold, once. No purchase is ever required.',
+        sonra: 'On the game server: your code arrives once your account is connected with Apple or Google. A friend enters it once. They count as joined when they connect with Apple or Google, and as playing after their first arcade round, strike or position; an email-only account stays invited. Then you both get 100 gold, once. No purchase is ever required.',
       },
     },
   },
@@ -2653,7 +2839,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: from your own wallet with Jupiter Send, as a link or a QR code.',
-          'Design, not in the game yet: your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.',
+          'Design, not in the game yet: your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes once they connect with Apple or Google and start playing.',
           'Design, not in the game yet: if nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O.',
         ],
       },
@@ -2706,7 +2892,7 @@ export const DUZELTMELER = {
   // Test: tests/sk/erisilen-bilgi-dogrulugu.test.ts.
 
   'arcade.page': {
-    kod: 'M3 · S4-A (2026-09-28) + KAPSAM (2026-10-01, MAGAZA-2.0 §14.10 R3 · KARAR 22): sk-arcade/arcade-tur.rules.ts YAYIN_HAVUZLARI (22 config, 12 yayında: yalnız ilan edilen coinler — sk.config.ts arcadeCoverageMarket; SIM, hisse/şirket ve KEYS · H2O listelenmez) · arcade.service.ts havuzlariOku (live = taze tik) · board (bugünün kârı, ödül YOK — S3-A)',
+    kod: 'M3 · S4-A (2026-09-28) + KAPSAM (2026-10-01, MAGAZA-2.0 §14.10 R3 · KARAR 22): sk-arcade/arcade-tur.rules.ts YAYIN_HAVUZLARI (22 config, 12 yayında: yalnız ilan edilen coinler — sk.config.ts arcadeCoverageMarket; SIM, hisse/şirket ve KEYS · H2O listelenmez) · arcade.service.ts havuzlariOku (live = taze tik) · S5-ⓘ: kesim.kaynak.ts kaynakTak(ARCADE_KAYNAGI) → kesim Arcade tahtasına H2O + gold öder (sk.config.ts arcadeH2OPool/arcadeGoldPool) · Ranked açık değil (RANKED_NOT_OPEN)',
     alanlar: {
       nasil: {
         once: [
@@ -2717,14 +2903,14 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Today 12 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on BTC, ETH, SOL, JUP and PAXG, which appear only as live price references. KEYS and H2O pools aren’t in the game yet, and there are no stock pools.',
-          'The same virtual dollar balance as Fun, Ranked and manipulation mode.',
-          'Design, not in the game yet: its own leaderboard paying H2O, gold, cosmetics and prestige NFTs, like every Fun module. No KEYS. Today the board ranks the day’s profit and pays nothing.',
+          'The same virtual dollar balance as Fun and the manipulation mode.',
+          'Its own leaderboard pays H2O and gold at the 00:00 UTC cutoff, like the Fun board. Design, not in the game yet: cosmetics and prestige NFTs. No KEYS.',
           'Chance is part of the fun.',
         ],
       },
       prototip: {
         once: 'In-game crowd stakes and an in-game leaderboard (400 H2O and 250 gold a day, no NFTs); live Binance prices for seven markets, labeled in-game prices for SpaceX, KEYS and H2O.',
-        sonra: 'On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit; its rewards aren’t in the game yet.',
+        sonra: 'On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit, and the daily cutoff pays its top 100 in H2O and gold.',
       },
     },
   },
@@ -2836,7 +3022,7 @@ export const DUZELTMELER = {
   },
 
   'arcade.board': {
-    kod: 'M3 · S4-A: GET /sk/arcade/board?window=today (UTC günü, SkArcadeEntry.profit toplamı, ilk 100, yalnız hesaplar) · ödül ve kesim penceresi S3-A',
+    kod: 'GET /sk/arcade/board?window=today (UTC günü, SkArcadeEntry.profit toplamı, ilk 100) · S5-ⓘ: kesim.kaynak.ts ARCADE_KAYNAGI bağlı → kesim.service.ts 00:00 UTC’de ilk 100’e 1/sıra eğrisiyle H2O + gold (sk.config.ts 400/250)',
     alanlar: {
       nasil: {
         once: [
@@ -2845,14 +3031,14 @@ export const DUZELTMELER = {
           'Arcade profit never counts toward Ranked’s KEYS lanes.',
         ],
         sonra: [
-          'Today’s window is the UTC day. Design, not in the game yet: resetting at the daily cutoff.',
-          'Design, not in the game yet: H2O and gold on the same steep 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module.',
+          'The window is the UTC day; it starts over at the 00:00 UTC cutoff.',
+          'H2O and gold on the same steep 1/rank curve, paid to the top 100 at the cutoff: 400 H2O and 250 gold a day. Design, not in the game yet: cosmetics and prestige NFTs, like every Fun module.',
           'Arcade profit never counts toward Ranked’s KEYS lanes.',
         ],
       },
       prototip: {
         once: 'In-game pools: 400 H2O and 250 gold a day to the top 100; 1,400 in-game players join as the day goes on.',
-        sonra: 'On the game server: real players ranked by today’s settled profit, top 100. No rewards are paid yet.',
+        sonra: 'On the game server: real players ranked by today’s settled profit, top 100; the daily cutoff pays them in H2O and gold.',
       },
     },
   },
@@ -2996,11 +3182,11 @@ export const DUZELTMELER = {
   },
 
   'bar.usd': {
-    kod: 'wallet (p1xBalance, oyun sunucusu) · cuzdan.service.ts paketVer (h.34: bağlanınca bir kez BASLANGIC_PAKETI_DOLAR, para.rules.ts) · arcade.service.ts (stake aynı bakiyeden, MAIN havuz)',
+    kod: 'wallet (p1xBalance, oyun sunucusu) · cuzdan.service.ts paketVer (h.34: bağlanınca bir kez BASLANGIC_PAKETI_DOLAR, para.rules.ts) · arcade.service.ts (stake aynı bakiyeden, MAIN havuz) · S5-ⓘ: manip.service.ts rezerv MAIN · lfk.service.ts SK_FOCUS_STAKE · mac.service.ts SK_ARENA_STAKE (1.000 $ MAIN’den, kalan geri) · Ranked açık değil (terminal.service.ts RANKED_NOT_OPEN)',
     alanlar: {
       nedir: {
         once: 'Your virtual balance, shared by Fun, Ranked, Arcade, LFA focus sessions and the manipulation mode. PvP Arena matches use their own equal $1,000.',
-        sonra: 'Your virtual balance, shared by every mode that trades: Fun, Ranked, LFA focus sessions and Arcade rounds today. Design, not in the game yet: the manipulation mode and PvP Arena’s own equal $1,000.',
+        sonra: 'Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what’s left. Design, not in the game yet: Ranked trading.',
       },
       nasil: {
         once: [
@@ -3753,6 +3939,97 @@ export const DUZELTMELER = {
 },
   },
 
+
+  // ── S5-ⓘ (2026-10-02) — ⓘ metinleri bugünün uçlarına: düzeltmesi olmayan sayfalar ─────────
+  // LFA/Merge Fall/Arena M4’te kuruldu (sk-lfk · sk-merge-fall · sk-arena), kesim Fun + Arcade’i
+  // H2O ve gold ile öder (sk-kesim), H2O paketlerde harcanır ve IAP ile satılır, zincir yok.
+  // Test: tests/sk/m4-bilgi-dogrulugu.test.ts.
+
+  'lfa.items': {
+    kod: 'prisma SkLfkItem (sezon/seri alanı YOK · nftItemId boş) · NFT dönüşüm ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'Five kinds: Focus Lens, Laser Diode, Keycap Sigil, Heat Sink and Steady Scope.',
+          'Each has a passive power, an active power and a secondary power.',
+          'Rarity multiplies the passive: common 1x, rare 1.25x, epic 1.5x, relic 2x. Each + makes the passive and secondary powers 4% stronger; the active doesn’t change.',
+          'Three slots. A new item goes into the first free slot.',
+          'Season and serial number are set when the item drops and carry into the NFT.',
+        ],
+        sonra: [
+          'Five kinds: Focus Lens, Laser Diode, Keycap Sigil, Heat Sink and Steady Scope.',
+          'Each has a passive power, an active power and a secondary power.',
+          'Rarity multiplies the passive: common 1x, rare 1.25x, epic 1.5x, relic 2x. Each + makes the passive and secondary powers 4% stronger; the active doesn’t change.',
+          'Three slots. A new item goes into the first free slot.',
+          'A dropped item carries its season and a serial number, counted together with your keyboards and cosmetics. Design, not in the game yet: both carried into the NFT.',
+        ],
+      },
+    },
+  },
+
+  'arena.elimination': {
+    kod: 'royale.ts (koltuklar joinedAt sırasıyla; arena.rules.ts nextOut <= → eşitlikte sonra oturan çıkar; placeForOut koltuk sayısıyla)',
+    alanlar: {
+      nasil: {
+        once: [
+          'At every tick, percent PnL is taken for everyone still standing, open positions marked at the live price.',
+          'The lowest goes out. On an exact tie, the player listed later goes (in-game tie-break).',
+          'The first out finishes 20th; the last one standing is 1st.',
+        ],
+        sonra: [
+          'At every tick, percent PnL is taken for everyone still standing, open positions marked at the live price.',
+          'The lowest goes out. On an exact tie, the player who took their seat later goes.',
+          'The first out finishes last (20th in a full royale); the last one standing is 1st.',
+        ],
+      },
+    },
+  },
+
+  'arena.rewards': {
+    kod: 'arena.rules.ts duelGold · royaleGold · royaleCosmetic · duelPoints · royalePoints · mac.service.ts odemeYap (gold gerçek) · sk-arena/m4.kozmetik.ts royaleKursuKozmetigi (Server-3, S5-c′): 1. epic, 2.–3. rare SK_COSMETIC (EARNED_RANK) royale bitişinde · arena kesim kulvarı bağlı değil',
+    alanlar: {
+      nedir: {
+        once: 'Gold per match, cosmetics for the royale podium, H2O and gold from the daily board.',
+        sonra: 'Gold for every match and cosmetics for the royale podium. Design, not in the game yet: H2O and gold from the daily board.',
+      },
+      nasil: {
+        once: [
+          'Duel gold: 10 for a win, 5 for a draw, none for a loss or a forfeit. Royale gold: 50 for 1st, 30 for 2nd, 20 for 3rd, 5 for 4th to 10th, 1 for the rest (in-game).',
+          'The winner rolls an epic cosmetic; 2nd and 3rd a rare one.',
+          'Arena points: a duel win is 100 × their rating ÷ yours (between 50 and 200), a draw 40, a loss 10, a forfeit 0; royale 600, 400 and 300 for the podium, 120 for 4th to 10th, 30 for the rest.',
+        ],
+        sonra: [
+          'Duel gold: 10 for a win, 5 for a draw, none for a loss or a forfeit. Royale gold: 50 for 1st, 30 for 2nd, 20 for 3rd, 5 for 4th to 10th, 1 for the rest (in-game).',
+          'The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.',
+          'Arena points: a duel win is 100 × their rating ÷ yours (between 50 and 200), a draw 40, a loss 10, a forfeit 0; royale 600, 400 and 300 for the podium, 120 for 4th to 10th, 30 for the rest.',
+        ],
+      },
+      prototip: {
+        once: 'In-game amounts; cosmetics from the same set as packs.',
+        sonra: 'On the game server: gold is credited the moment your match ends or you are out, and podium cosmetics when the royale ends. The daily board’s H2O and gold aren’t paid yet.',
+      },
+    },
+  },
+
+  'bar.wallet': {
+    kod: 'cuzdan.service.ts (cüzdan adresi YOK — "SAHTE ADRES YOK"; bakiyeler sunucuda: usdCents · gold · h2oCenti) · kesim.service.ts ödülü oyun içi bakiyeye yazar (SK_CUTOFF_REWARD) · zincir okuma/aktarım ucu YOK',
+    alanlar: {
+      nasil: {
+        once: [
+          'KEYS, H2O and NFTs are read from the chain and shown here.',
+          'Daily rewards go straight to your wallet at the cutoff and appear within seconds, in Phantom too.',
+        ],
+        sonra: [
+          'Design, not in the game yet: KEYS, H2O and NFTs read from the chain and shown here.',
+          'Daily rewards land in your in-game balance at the 00:00 UTC cutoff. Design, not in the game yet: paying them to your on-chain wallet, where they appear within seconds, in your wallet app too.',
+        ],
+      },
+      prototip: {
+        once: 'In-game wallet. The address belongs to no one and nothing is signed on-chain.',
+        sonra: 'Your balances live on the game server: virtual dollars, gold and H2O. There is no wallet address yet, and nothing is read or signed on-chain.',
+      },
+    },
+  },
 };
 
 const ayni = (a, b) => JSON.stringify(a) === JSON.stringify(b);

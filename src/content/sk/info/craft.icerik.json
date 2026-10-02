@@ -126,13 +126,13 @@
   "craft.cutoff": {
    "baslik": "Cutoff",
    "zincir": "both",
-   "nedir": "Every 24 hours, at 00:00 UTC, the boards start over. Design, not in the game yet: rewards going out at each cutoff.",
+   "nedir": "Every 24 hours, at 00:00 UTC, the boards start over and the Fun and Arcade boards are paid.",
    "nasil": [
-    "Rewards follow the rank at the cutoff. KEYS and H2O land in the winner’s wallet within seconds (Solana confirms in 400 ms to a few seconds); gold is credited in the game.",
-    "Weekly and monthly rewards are paid at their cutoffs; season KEYS wait 7 days for disputes.",
-    "The first KEYS reward opens a token account; its ~0.002 SOL rent comes out of that reward."
+    "Rewards follow the rank at the cutoff; H2O and gold are credited in the game. Design, not in the game yet: KEYS and H2O landing in the winner’s on-chain wallet within seconds (Solana confirms in 400 ms to a few seconds).",
+    "Design, not in the game yet: weekly and monthly rewards paid at their cutoffs, and season KEYS waiting 7 days for disputes.",
+    "Design, not in the game yet: the first KEYS reward opening a token account, with its ~0.002 SOL rent coming out of that reward."
    ],
-   "prototip": "Today the Fun board and the Ranked lanes count trades closed since 00:00 UTC and start over at the next 00:00 UTC; no rewards are paid. Design, not in the game yet: weekly boards paying at Monday 00:00 UTC and monthly boards on the 1st; the rent never takes more than the reward.",
+   "prototip": "On the game server: the cutoff runs every minute after 00:00 UTC and pays each finished day once, in order. Today it pays the Fun board and the Arcade board in H2O and gold; Ranked’s lanes count your trades but pay no KEYS yet. Design, not in the game yet: weekly boards paying at Monday 00:00 UTC and monthly boards on the 1st; the rent never takes more than the reward.",
    "urun": "Server signs the winner list; the treasury program sends the transfers.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (rewards straight to wallets)",

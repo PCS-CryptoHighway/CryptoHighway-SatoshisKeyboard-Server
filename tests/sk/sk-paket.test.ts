@@ -3,7 +3,7 @@
  *
  * ═══ NE ÖLÇER ════════════════════════════════════════════════════════════
  *  K1 — KAPALI DOĞAR: bayrak kapalı 404, açık 200; liste oranları 10 000,
- *       H2O centi, KEYS yok.
+ *       H2O centi, KEYS keyUnits (S2-k; KEYS açılışı `sk-forge-keys.test.ts`).
  *  K2 — Bağlı hesap şartı: hesap yok · misafir · cüzdanı bağlanmamış → 409
  *       ACCOUNT_REQUIRED, hiçbir şey yazılmaz.
  *  K3 — Açılış (gold · Scroll): bakiye fiyat+ücret kadar düşer, ödül tek
@@ -122,7 +122,7 @@ afterAll(async () => {
 });
 
 describe('/sk/packs', () => {
-  it('K1 · kapalı doğar; açıkken liste oranlı, centi, KEYS yok', async () => {
+  it('K1 · kapalı doğar; açıkken liste oranlı, centi, KEYS keyUnits (S2-k)', async () => {
     await bayrak(SK_PAKET_BAYRAGI, false);
     expect((await request(app).get('/sk/packs').set('Authorization', token(BAGLI))).status).toBe(404);
     expect((await ac(BAGLI, 'kapali-000001')).status).toBe(404);
@@ -134,12 +134,12 @@ describe('/sk/packs', () => {
     expect(r.body.map((p: { id: string }) => p.id)).toEqual(['scroll', 'cosmetic']);
     for (const p of r.body) {
       expect(p.odds.reduce((n: number, o: { weightBps: number }) => n + o.weightBps, 0)).toBe(10_000);
-      expect(Object.keys(p.price).sort()).toEqual(['gold', 'h2o']);
-      expect(JSON.stringify(p)).not.toMatch(/keys/i);
+      // S2-k: prototipin üçüncü sütunu döndü (M3 KEYS defteri); birim keyUnits.
+      expect(Object.keys(p.price).sort()).toEqual(['gold', 'h2o', 'keys']);
     }
-    expect(r.body[0].price).toEqual({ gold: 120, h2o: 3_000 });
-    expect(r.body[0].chainFee).toEqual({ gold: 1, h2o: 20 });
-    expect(r.body[0].buyback).toEqual({ gold: 102, h2o: 2_550 });
+    expect(r.body[0].price).toEqual({ gold: 120, h2o: 3_000, keys: 150_000_000 });
+    expect(r.body[0].chainFee).toEqual({ gold: 1, h2o: 20, keys: 1_000_000 });
+    expect(r.body[0].buyback).toEqual({ gold: 102, h2o: 2_550, keys: 127_000_000 });
   });
 
   it('K2 · bağlı hesap şartı: 409 ACCOUNT_REQUIRED, yazım yok', async () => {
@@ -161,7 +161,7 @@ describe('/sk/packs', () => {
     expect(r.status).toBe(201);
     const o = r.body.opening;
     expect(o).toMatchObject({ id: 'acilis-k3-0001', packId: 'scroll', currency: 'gold', price: 120, chainFee: 1, buybackAmount: 102, soldBackAt: null });
-    expect(r.body.balances).toEqual({ usdCents: expect.any(Number), gold: 1_000 - 121, h2oCenti: 0 });
+    expect(r.body.balances).toEqual({ usdCents: expect.any(Number), gold: 1_000 - 121, h2oCenti: 0, keyUnits: 0 }); // S2-e': KEYS aynı kaynaktan · S2-k: + KEYS
     expect(await miktar(BAGLI, 'GOLD')).toBe(879);
 
     const satir = pickOdds(PACK_BY_ID.scroll, o.roll.bps);

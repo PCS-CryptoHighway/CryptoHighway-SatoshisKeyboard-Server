@@ -1,8 +1,8 @@
 {
  "grup": "ch",
  "dil": "tr",
- "durum": "onayli",
- "kaynak": "el — ch.icerik.json'un Türkçesi; aynı turda yazıldı ve denetlendi (DURUM ⓘ doğruluk + TR onayı terim kuralları: $N, teminat, seans).",
+ "durum": "pending",
+ "kaynak": "el — ch.icerik.json'un Türkçesi; aynı turda yazıldı ve denetlendi (DURUM ⓘ doğruluk + TR onayı terim kuralları: $N, teminat, seans). S5-ⓘ (2026-10-02): M0'ın CH ekran ⓘ'leri için 12 sayfa eklendi (pro.actions/edge/equipment · item.item/price/offers · activity.dailyop/dojo/loadout/modules/setbonus/streak); yazan onaylamaz → dosya pending, onay M5 S6-b' TR denetiminde.",
  "sayfalar": {
   "ch.pro.leverage": {
    "baslik": "Kaldıraç Keyboard'dan",
@@ -78,6 +78,137 @@
    "dengeler": [
     "Sabit fiyatlar talebe göre değişmez; OFFERS'taki fiyatlar değişir."
    ]
+  },
+  "ch.pro.actions": {
+   "baslik": "Reinforce · Attack · Action",
+   "nedir": "Pro terminalinin üç tuşu: long aç, short aç, hepsini kapat.",
+   "nasil": [
+    "Reinforce long açar: fiyat yükselince kazanır. Attack short açar: fiyat düşünce kazanır.",
+    "Piyasa emri canlı fiyattan dolar; limit emri dolana ya da iptal edene dek senin fiyatında bekler. Teminatı sen, kaldıracı Keyboard’un belirler.",
+    "Action · Realize All açık pozisyonların hepsini birden kapatır ve PnL’i yazar; kayıp pozisyonun teminatından fazlasını asla almaz.",
+    "Canlı fiyatı olmayan pozisyon açık kalır: Realize All onu yedek bir fiyatla kapatmak yerine atlar."
+   ],
+   "prototip": "Oyun sunucusu her pozisyonu oyunun sanal parası P1X ile açar ve kapatır; gerçek para hareket etmez. Pro işlem ücreti almaz."
+  },
+  "ch.pro.edge": {
+   "baslik": "Avantajın",
+   "nedir": "Keyboard’unun seviyesi her Pro pozisyonunun kaldıracını belirler; Quantum Reforge onu yükseltir.",
+   "nasil": [
+    "Kaldıraç = Keyboard seviyesi + 1: +1 bir Keyboard 2x işlem yapar, her seviye 1x ekler.",
+    "Keyboard’u N seviyesine çıkarmak N gold ve N × 1.000.000.000 P1X tutar: +2’ye çıkmak 2 gold ve 2.000.000.000 P1X.",
+    "Standard seviyeler her zaman tutar. Paragon’dan itibaren şans %99’la başlar, her seviyede düşer, tabanı %25; her Boost Scroll %5 ekler, en çok beş.",
+    "Iskada Keyboard seviyesini korur; harcanan gold, P1X ve malzeme gider."
+   ],
+   "prototip": "Oyun sunucusu pozisyonu açtığın an seviyeyi okur ve her Quantum Reforge denemesinin zarını atar."
+  },
+  "ch.pro.equipment": {
+   "baslik": "Crypto Ekipmanı · Keyboard",
+   "nedir": "Crypto yuvalarındaki Keyboard Pro kaldıracını belirler.",
+   "nasil": [
+    "Üç Crypto yuvasından birine bir Keyboard kuşan; Keyboard yoksa Pro pozisyon açmaz.",
+    "Bir Reforge denemesi belli sayıda işlem için daha yüksek bir kademe ödünç verir: varsayılan üç, hesap başına bir kez ve yalnız en iyi Keyboard’un onun altındayken.",
+    "Denemenin işlemleri bitince kaldıraç kendi Keyboard’una döner; açık pozisyonlar kaldıraçlarını korur."
+   ],
+   "prototip": "Oyun sunucusu her pozisyon açılışında Crypto yuvalarındaki Keyboard’u arar."
+  },
+  "ch.item.item": {
+   "baslik": "Eşya ve fiyat akışı",
+   "nedir": "İşlem yaptığın eşya ve oyuncu piyasasındaki fiyatı.",
+   "nasil": [
+    "Eşyalar gerçek oyuncular arasında gold karşılığı el değiştirir; coin eşyaları (BTC, ETH, SOL, JUP ve PAXG) P1X karşılığı.",
+    "Oyun bu defterde hiçbir şey satmaz: kendi sabit fiyatlı eşyaları CARAVAN · OFFICIAL’da.",
+    "Bir coin eşyası emri canlı fiyatla en az 500 P1X etmeli; canlı fiyat yoksa verilemez.",
+    "Grafik yalnız gerçek işlemlerden kurulur; 1 dakikalıktan 1 günlüğe mumlar."
+   ],
+   "prototip": "Bu ekrandaki her fiyat oyun sunucusundaki gerçek işlemlerden gelir; canlı coin fiyatı yalnız referanstır."
+  },
+  "ch.item.price": {
+   "baslik": "Piyasa fiyatı ve limit fiyat",
+   "nedir": "Bir eşyayla işlemin iki yolu: defteri hemen al ya da kendi fiyatında bekle.",
+   "nasil": [
+    "Piyasa fiyatı: bekleyen en iyi emirlere karşı hemen al ya da sat; işlem bekleyen emrin fiyatından dolar.",
+    "Limit fiyat: kendi fiyatın biri karşılayana, sen iptal edene ya da süresi dolana dek defterde bekler; 10 dakikadan 31 güne ya da süresiz.",
+    "Gösterilen fiyat son işlemdir. Son 24 saatte işlem yoksa eski fiyattır ve eski diye işaretlenir.",
+    "Emirler önce fiyata, sonra zamana göre eşleşir."
+   ],
+   "prototip": "Oyun sunucusunda gerçek oyuncular arasında eşleşir; defterde sistem satıcısı yoktur."
+  },
+  "ch.item.offers": {
+   "baslik": "Teklifler · Kervan",
+   "nedir": "İlanlar, alış teklifleri, takas ve oyunun kendi dükkânı bir arada.",
+   "nasil": [
+    "Trades: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.",
+    "Alış teklifi defterde senin fiyatında bir alış emridir; kendi ilanına teklif veremezsin. Tasarım, henüz oyunda değil: bir ilan üzerinden sana gönderilen teklifler.",
+    "Emirlerin: açık alış ve satışların; iptal edebilirsin.",
+    "Takas: arkadaşlar arasında eşyaya eşya teklif; para yok, anlaşmak için 30 dakika.",
+    "Oyunun kendi dükkânı CARAVAN · OFFICIAL, sabit gold fiyatlarıyla. Tasarım, henüz oyunda değil: Silkroad tüccarlarının dükkânları."
+   ],
+   "prototip": "İlanlar ve teklifler oyun sunucusunda gerçek oyuncuların emirleridir; sistem satıcısı da uydurma teklif de yok."
+  },
+  "ch.activity.dailyop": {
+   "baslik": "Günlük Görev",
+   "nedir": "Bugünün görevi: P1X ödüllü bir LFA zincir hedefi.",
+   "nasil": [
+    "Yedi görev UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve 100 P1X × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
+    "Bugünün hedefine biten LFA zincirleriyle ulaş, sonra ödülü bir kez al; bağlı hesap gerekir.",
+    "Görevin adı oyunun kurallarını değiştirmez; yalnız hedef ve ödül farklıdır.",
+    "Almak günü Daily Streak’ine sayar."
+   ],
+   "prototip": "Oyun sunucusu bugün kaydettiği zincirlerden sayar ve öder; ödül oyunun sanal parası P1X’tir."
+  },
+  "ch.activity.dojo": {
+   "baslik": "İşe başla",
+   "nedir": "Dōjō’nun kapısı: dokunuşların kombo kurduğu, zinciri bitirmenin düşüş attığı LFA.",
+   "nasil": [
+    "LFA’ya girmek için karta dokun.",
+    "Dokunuşlar, Dash’ler ve Onegetsu komboyu kurar; zinciri bitirmek (Omegatsu) komboyu harcar ve bir düşüş atar.",
+    "Oranlar, pencereler ve düşüşler Laser Focus Again sayfasında."
+   ],
+   "prototip": "Oyun sunucusu her vuruşu sayar ve düşüşü atar."
+  },
+  "ch.activity.loadout": {
+   "baslik": "Kuşanım",
+   "nedir": "Her oyunda üç yuva; sahip olduğun doktrin parçaları unvanını belirler.",
+   "nasil": [
+    "Her oyunun üç ekipman yuvası var.",
+    "Beşer parçalık üç doktrin satırı: Bushidō, Tempest ve Tetsu.",
+    "Bir satırın beş parçasına da sahip ol, unvanını kazan: Still Hand (Bushidō), Stormborn (Tempest) ya da Unbroken (Tetsu). Giymen gerekmez.",
+    "Doktrin parçalarının istatistiği yok. LFA tablosunun ilk 25’inden ya da gold ile CARAVAN · OFFICIAL’dan gelir; LFA düşüşlerinden asla."
+   ],
+   "prototip": "Oyun sunucusu yuvalarını tutar ve unvan için sahip olduğun parçaları sayar."
+  },
+  "ch.activity.modules": {
+   "baslik": "Oyun modülleri",
+   "nedir": "Her oyun tek rafta.",
+   "nasil": [
+    "Dōjō: CryptoHighway’in kalbi LFA, Pro ve Item Terminal’in yanında.",
+    "Satoshi’s Keyboard’un bugün oyun sunucusundaki modülleri: Arcade, Merge Fall, PvP Arena, manipülasyon modu ve LFA refleks koşuları ile odak seansları.",
+    "Her modülün, neyin canlı neyin hâlâ tasarım olduğunu söyleyen kendi bilgi sayfası var."
+   ],
+   "prototip": "Her Satoshi’s Keyboard modülü ancak oyun sunucusu onu senin için açınca açılır."
+  },
+  "ch.activity.setbonus": {
+   "baslik": "Set bonusu",
+   "nedir": "Bir oyunun üç yuvasını doldur, rozetini tamamla ve bir pasif güç seç.",
+   "nasil": [
+    "Bir oyunun yuvalarına kuşanılmış herhangi üç eşya seti tamamlar; hangileri olduğu fark etmez.",
+    "Rozetin Paragon’u 1.000 artı üç eşyanın seviyeleri; çerçevesi 1.100, 2.000, 3.000 ve 4.000’de büyür.",
+    "Sonra o oyunun eşya havuzundan, zaten giymediğin bir pasif seç. Pasif bugün yalnız LFA’da çalışır.",
+    "Kuşanılı eşya üçün altına inerse rozet gider.",
+    "Bir doktrin satırının 2/5, 3/5 ve 5/5 işaretleri yalnız ilerlemeyi gösterir; güç vermez."
+   ],
+   "prototip": "Oyun sunucusu üç yuvayı denetler ve rozeti tutar."
+  },
+  "ch.activity.streak": {
+   "baslik": "Daily Streak",
+   "nedir": "Bütün oyun için tek seri, UTC günleriyle sayılır.",
+   "nasil": [
+    "CryptoHighway’de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Görev ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
+    "Satoshi’s Keyboard’da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
+    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse bağlı hesaba seri günü × 1.000 P1X öder; kapanış ya da Günlük Görev ödülü günü sayar ama ödemez.",
+    "Satoshi’s Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
+   ],
+   "prototip": "Oyun sunucusunun kendi kaydettiği eylemlerden sayılır; yalnız giriş yapmak sayılmaz."
   }
  }
 }

@@ -22,6 +22,7 @@ import { getPreVerifiedKey } from '../../utils/redisKey';
 import admin from '../../core/config/firebase';
 import { HttpError } from '../../core/types/error';
 import { createGuestUser, linkGuestAccount } from './guest.service';
+import { chBaglamaKancasi, yeniHesapKancasi } from '../sk-cuzdan/cuzdan.service';
 import { getIdentityClaim, claimIdentity } from './identity-claim.service';
 import {
   purchaseShowcaseSlot,
@@ -88,6 +89,16 @@ export async function createUserHandler(req: AuthRequest, res: Response, next: N
     // (APIClient 200..<300 kabul eder), böylece düşen bir ilk istek kullanıcıyı
     // kapıda bırakmaz.
     const { data, created } = await createUser(command);
+    // SK KARAR 36 (h.34): Apple/Google ile doğan kalıcı hesap SK'de bağlı doğar +
+    // başlangıç paketini alır (sheet ile aynı tek fonksiyon); e-posta/şifre kaydı
+    // almaz. Hesap başına bir kez, `/sk/wallet` kapısının arkasında (kapalıyken no-op).
+    await yeniHesapKancasi({
+      uid: req.user!.uid,
+      email: req.user!.email ?? null,
+      emailVerified: req.user!.email_verified === true,
+      signInProvider: req.user!.firebase?.sign_in_provider ?? null,
+      identities: (req.user!.firebase?.identities as Record<string, unknown> | undefined) ?? null,
+    });
     // İŞARET ANCAK KAYIT DOĞDUKTAN SONRA TÜKETİLİR.
     //
     // Eskiden işaret, `toCreateCommand` ve `createUser` çalışmadan ÖNCE
@@ -154,6 +165,16 @@ export async function linkGuestAccountHandler(req: AuthRequest, res: Response, n
       identities: (tokenUser.firebase?.identities as Record<string, string[]> | undefined) ?? null,
       // M6 · S-web-1: yalnız doğum tarihsiz (WEB) misafirde okunur.
       birthDate: req.body?.birthDate,
+    });
+    // SK KARAR 36 (h.34): token Apple/Google'ı kanıtlıyorsa SK bağlaması +
+    // başlangıç paketi burada da yazılır (sheet ile aynı tek fonksiyon); e-posta
+    // (OTP) bağlaması paket almaz. `/sk/wallet` kapısının arkasında (kapalıyken no-op).
+    await chBaglamaKancasi({
+      uid: tokenUser.uid,
+      email: tokenUser.email ?? null,
+      emailVerified: tokenUser.email_verified === true,
+      signInProvider: tokenUser.firebase?.sign_in_provider ?? null,
+      identities: (tokenUser.firebase?.identities as Record<string, unknown> | undefined) ?? null,
     });
     res.status(200).json({ data: result });
   } catch (error) {

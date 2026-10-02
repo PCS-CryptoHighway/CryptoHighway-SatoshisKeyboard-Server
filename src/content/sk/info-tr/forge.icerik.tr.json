@@ -10,7 +10,7 @@
     "Boost Scroll yoksa başarı şansı düşer. İhtimaller her vuruştan önce gösterilir.",
     "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler ve maliyetler harcanır.",
     "Her + 0.1x ekler. Bandın sonunda klavye onun yerine bir üst kademeye dönüşür.",
-    "Standard'ın 10 seviyesi yalnız gold ve sanal $ ile ödenir."
+    "Standard'ın 10 seviyesi KEYS istemez. Paragon dönüşümünden itibaren her adım KEYS de ister."
    ],
    "prototip": "Boost Scroll'suz ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar."
   },
@@ -27,10 +27,10 @@
    "baslik": "Aynı eşya ya da Copy Scroll",
    "nedir": "Her klavye ya da Master vuruşu özdeş bir eşya ister, ya da yerine bir Copy Scroll.",
    "nasil": [
-    "Özdeş eşya aynı kademe ve aynı + seviyededir. Tüketilir.",
-    "Copy Scroll özdeş eşyanın yerine geçer."
+    "Özdeş eşya, aynı kademe ve aynı + seviyedeki başka bir klavyendir; Trial Keyboard olamaz. Tüketilir ve bataryaları vurduğun klavyeye geçer.",
+    "Copy Scroll özdeş eşyanın yerine geçer. Master her zaman Copy Scroll kullanır."
    ],
-   "prototip": "Eşyalar ve scroll'lar oyun sunucusundaki tek envanterinden gelir; her reforge aynı Copy Scroll yığınından çeker."
+   "prototip": "Malzemeyi vuruştan önce seçersin: bir Copy Scroll ya da özdeş klavyelerinden biri. Açık pozisyon taşıyan kopya kullanılamaz. Eşyalar ve scroll'lar oyun sunucusundaki tek envanterinden gelir."
   },
   "forge.chance": {
    "baslik": "Başarı şansı",
@@ -44,16 +44,16 @@
    "prototip": "Boost Scroll'suz klavye ve Master ihtimalleri: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge ihtimallerini aynen korur."
   },
   "forge.keys": {
-   "baslik": "Reforge adım bedeli",
-   "nedir": "Her klavye ya da Master adımı bir öncekinden biraz daha pahalıdır.",
+   "baslik": "Reforge'da KEYS",
+   "nedir": "Paragon dönüşümünden itibaren her adım KEYS ister; her adım bir öncekinden sabit bir oranla pahalıdır.",
    "nasil": [
-    "İlk adım 10 gold ve $100 sanal dolar.",
-    "Sonraki her adım gold'da ve sanal dolarda %0,25 daha pahalı.",
-    "Aynı kural klavyeye ve Master'a uyar; ilerleme iki eğri ister.",
-    "Bedel her vuruştan önce gösterilir; vuruş tutsa da tutmasa da harcanır.",
-    "Gold ve sanal dolar ortak bakiyenden gelir; biri yetmezse hiçbir şey alınmaz."
+    "Standard'ın 10 seviyesi yalnız gold ve sanal dolar ister: ilk adım 10 gold ve $100, sonraki her adım %0,25 daha pahalı.",
+    "Paragon dönüşümünden Primal Ancient Legendary dönüşümüne 2.486 KEYS adımı vardır; adım başına oran çok küçüktür.",
+    "Aynı kural klavyeye ve Master'a uyar. Primal Ancient Legendary klavye Primal Ancient Legendary Master ister; gerçek bedel tek eğrinin iki katıdır.",
+    "Bedel her vuruştan önce gösterilir; vuruş tutsa da tutmasa da harcanır, KEYS dahil.",
+    "Gold, sanal dolar ya da KEYS yetmezse vuruş reddedilir ve hiçbir şey alınmaz."
    ],
-   "prototip": "Bedeller oyun sunucusunda kendi kurallarıyla hesaplanır; gösterilen fiyatın ötesinde hiçbir şey alınmaz."
+   "prototip": "KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz. Eğri, günde 90 KEYS ile yaklaşık 317 günde Primal Ancient Legendary'ye varılacak biçimde kurulu. Harcanan KEYS bakiyenden kalıcı olarak çıkar."
   },
   "forge.master": {
    "baslik": "Quantum Reforge Master",

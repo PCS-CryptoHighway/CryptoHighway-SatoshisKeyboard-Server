@@ -94,6 +94,17 @@ export interface IStoreAdapter {
   validatePurchase(receiptToken: string, productId?: string): Promise<IValidationResult>;
 
   consumePurchase(purchaseToken: string, productId: string): Promise<void>;
+  /**
+   * TEK SEFERLİK ÜRÜNÜ ONAYLA, TÜKETME (Google Play · 2026-10-01 PLAY-PARA).
+   *
+   * Play'de tek seferlik bir ürün ya CONSUME edilir (oyuncu yeniden alabilir)
+   * ya ACKNOWLEDGE edilir (Play sahipliği tutar, ikinci satın alma açılmaz).
+   * Paketler bu oyunda tek seferliktir; consume edildiklerinde Play onları
+   * yeniden satıyordu ve Google bir "ilk işlem" vermediği için ikinci makbuz
+   * yeni satış sayılıyordu. İsteğe bağlı: yalnız Google'ın karşılığı var;
+   * yoksa `storeProviderService.acknowledge` hiçbir şey yapmaz.
+   */
+  acknowledgePurchase?(purchaseToken: string, productId: string): Promise<void>;
   getSubscription(token: string, subscriptionId: string): Promise<ISubscriptionDetails | null>;
 }
 

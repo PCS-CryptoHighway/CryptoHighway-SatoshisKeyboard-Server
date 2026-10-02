@@ -5,7 +5,7 @@
   "bar.usd": {
    "baslik": "Virtual dollars",
    "zincir": "off-chain",
-   "nedir": "Your virtual balance, shared by every mode that trades: Fun, Ranked, LFA focus sessions and Arcade rounds today. Design, not in the game yet: the manipulation mode and PvP Arena’s own equal $1,000.",
+   "nedir": "Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what’s left. Design, not in the game yet: Ranked trading.",
    "nasil": [
     "It accumulates. There is no daily reset.",
     "If it reaches zero, refilling it with gold isn’t in the game yet.",
@@ -25,7 +25,7 @@
    "nedir": "The universal fuel. Off-chain and not transferable.",
    "nasil": [
     "Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.",
-    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, Quantum Reforge milestones, LFA combo quality, session time and events.",
+    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend connects with Apple or Google and plays, the Daily Streak’s daily claim, leaderboard rewards and purchases. Design, not in the game yet: quests, Quantum Reforge milestones, LFA combo quality, session time and events.",
     "No daily login gold, because that is what feeds bot farms."
    ],
    "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds 300 gold, once.",
@@ -38,16 +38,16 @@
    "zincir": "on-chain",
    "nedir": "Design, not in the game yet: the water that cools the AI inside your keyboard, an SPL token on Solana with a fixed supply.",
    "nasil": [
-    "Spent on Ranked batteries, scroll and cosmetic packs, and minting items as NFTs.",
-    "Spent H2O isn’t burned: it returns to the treasury and is sold again or paid out as Fun rewards. Network fees and NFT mint costs go to the company.",
-    "Earned today from the starter pack: 40 H2O. Design, not in the game yet: Fun module leaderboards, purchases and the launch Rewards Hub campaign."
+    "Spent today on scroll and cosmetic packs. Design, not in the game yet: Ranked batteries and minting items as NFTs.",
+    "Design, not in the game yet: spent H2O returning to the treasury to be sold again or paid out as Fun rewards, with network fees and NFT mint costs going to the company.",
+    "Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign."
    ],
-   "prototip": "An in-game balance on the game server: the starter pack adds 40 H2O; no token exists. Spending it and the top-bar chip: not in the game yet — the chip shows a dash.",
+   "prototip": "An in-game balance on the game server, kept in hundredths and shown with two decimals, like 1.25 H2O: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it, and a pack opened with H2O sells back in H2O. It stays in your account: it can’t be sold to other players or on the Item Terminal. The Solana token isn’t in the game yet.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The treasury program can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies",
    "dengeler": [
-    "Until the lock, the treasury rules rest on the company’s word."
+    "H2O costs real money, and the game never offers a discount to buy more. Design, not in the game yet: the treasury’s rules, which rest on the company’s word until they are locked."
    ]
   },
   "bar.trial": {
@@ -75,11 +75,11 @@
    "nedir": "A streak across the whole game.",
    "nasil": [
     "Opening one position a day keeps it. Winning isn’t required.",
-    "Design, not in the game yet: longer streaks earning more daily gold, 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 adding a streak cosmetic and a badge.",
+    "A daily gold claim after you play: 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 add a streak cosmetic and a badge.",
     "Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.",
     "Days roll over at 00:00 UTC (in-game value)."
    ],
-   "prototip": "Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.",
+   "prototip": "Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks, and a terminal position, a manipulation fill, an LFA run or focus session, a finished duel or royale and a finished Merge Fall or BTC Fall game keep it too.",
    "urun": "Game server. gold is off-chain, so streak rewards don’t touch KEYS emission or the H2O treasury.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -89,10 +89,10 @@
    "zincir": "on-chain",
    "nedir": "Your wallet, shown inside the game like a profile.",
    "nasil": [
-    "KEYS, H2O and NFTs are read from the chain and shown here.",
-    "Daily rewards go straight to your wallet at the cutoff and appear within seconds, in your wallet app too."
+    "Design, not in the game yet: KEYS, H2O and NFTs read from the chain and shown here.",
+    "Daily rewards land in your in-game balance at the 00:00 UTC cutoff. Design, not in the game yet: paying them to your on-chain wallet, where they appear within seconds, in your wallet app too."
    ],
-   "prototip": "In-game wallet. The address belongs to no one and nothing is signed on-chain.",
+   "prototip": "Your balances live on the game server: virtual dollars, gold and H2O. There is no wallet address yet, and nothing is read or signed on-chain.",
    "urun": "Browser extension wallets through the wallet connector; a mobile wallet by QR; passkey smart wallet; Google, X or Apple social login.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Architecture"

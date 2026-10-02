@@ -2,7 +2,8 @@
  * TRUE MIND (TME) — günlük pencere devri cron gövdesi (FAZ 1a-ii).
  *
  * Gövdenin kendisi `tme.service.ts` `rollTmeDays`'tir:
- *   - `pg_try_advisory_lock` → aynı anda TEK koşucu (çok-instans güvenli),
+ *   - `pg_try_advisory_xact_lock` (tek transaction'da, commit'te kendiliğinden
+ *     bırakılır) → aynı anda TEK koşucu (çok-instans güvenli),
  *   - DAR WHERE (`nextRollAt <= now`, indeksli) → çapa-agnostik, tarama yok,
  *   - 500'lük cursor CHUNK → tek sorguda tüm tablo çekilmez,
  *   - kullanıcı başına try/catch → bir kullanıcının hatası partiyi durdurmaz.

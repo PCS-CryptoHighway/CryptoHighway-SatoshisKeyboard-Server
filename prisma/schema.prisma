@@ -219,6 +219,7 @@ model User {
   skStrikes              SkStrike[]
   skArcadeEntries        SkArcadeEntry[]
   skEventPositions       SkEventPosition[] // M3-S4-B
+  skTerminalPrivacy      SkTerminalPrivacy? // S2-b' · tahta gizliliği (hideLive · blockCopy)
   /// SK (2.0) · M3-C — manipülasyon + launchpad (gerçek oyuncu piyasası).
   skTokenLaunches        SkTokenLaunch[]         @relation("SkTokenLaunchCreator")
   skTokenTrades          SkTokenTrade[]
@@ -238,6 +239,7 @@ model User {
   skLfkItems             SkLfkItem[]
   skLfkRuns              SkLfkRun[]
   skFocusSessions        SkFocusSession[]
+  skLfkForgeLogs         SkLfkForgeLog[]
   skMergeFallGames       SkMergeFallGame[]
   skArenaRating          SkArenaRating?
   skArenaQueue           SkArenaQueue?
@@ -255,6 +257,12 @@ model User {
   // M5 · S6-c (sk-sunum): presenter kum havuzu hesabı + denetim satırları.
   skKumHavuzu            SkKumHavuzu?
   skSunumKayitlari       SkSunumKaydi[]
+  // S6 · sk-ajan: SK·AI izleme/koşul uyarıları + üç an bildirimi.
+  skAgentWatches         SkAgentWatch[]
+  skAgentConditions      SkAgentCondition[]
+  skAgentMessages        SkAgentMessage[]
+  skAgentRanks           SkAgentRank[]
+  skAgentPreference      SkAgentPreference?
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -1281,6 +1289,10 @@ model Deployment {
   /// enum'undan türer. Backfill YOK: bugünkü her satır NULL ⇒ V1 ⇒ bugünkü
   /// dolum kuralı birebir korunur. Bkz. `src/features/leverage/sanitize-side.ts`.
   sideSemantics    String?
+  /// S1-h30 (2026-10-01, YALNIZ EKLEME): Classic/Pro açılışının trailing
+  /// yüzdesi (0, 100). MARKET emrinde pozisyona hemen yazılır; LIMIT emrinde
+  /// dolumda SK_1 satırına taşınır. null = trailing yok. CH_13 satırı taşımaz.
+  trailPct         Decimal?         @db.Decimal(36, 6)
 
   position ActiveMission?
   user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -2454,6 +2466,8 @@ enum ActiveMissionCloseReason {
   MANUAL
   SIGNAL_CLOSE
   TRAILING_STOP
+  /// S2-b' (2026-10-01): deneme klavyesi EMBER olunca açık SK_1 pozisyonu (prototip `trial-ended`).
+  TRIAL_ENDED
 }
 
 /// M1-D · h.30: pozisyonun hangi kural setiyle açıldığı. CH_13 = 1.3 formülü
@@ -4564,6 +4578,8 @@ model SkWallet {
   trialReplayTier SkTier?
   /// G4 başlangıç kiti (`SK_STARTER_KIT`) verildiği an — hesap başına bir kez.
   kitGrantedAt    DateTime?
+  /// S2-k hediye paketi: cüzdan başına bir kez ücretsiz Cosmetic Pack açıldığı an.
+  giftPackOpenedAt DateTime?
   /// Hesap başına artan seri no sayacı (klavye/Master `#0001`).
   serialCounter   Int               @default(0)
   // M3-A (S3-A kesim, 2026-09-28; M2 §8.3a KARAR): KEYS bakiyesi, 1 KEYS = 1e8
@@ -4632,6 +4648,11 @@ model SkStrike {
   gold        Int           @default(0)
   /// KARAR 10 dökümü: brüt · maliyetler · başa baş · piyasa hareketi.
   result      Json?
+  /// S2-b' (2026-10-01): sonuçlanan strike'ın imzalı kaydı (terminalle AYNI kanon V2,
+  /// Ed25519). Anahtar yoksa üçü birlikte null (K4); geriye dönük imza yok.
+  signature        String?
+  signatureKeyId   String?
+  signatureVersion String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -5444,6 +5465,12 @@ enum SkLfkItemMode {
   BOTH
 }
 
+/// LFK eşyasına demirci işi (S5-a′): `+` denemesi ya da reforge.
+enum SkLfkForgeAction {
+  PLUS
+  REFORGE
+}
+
 /// `SkLfkRun` yalnız LASER (refleks) koşusudur; LSA `SkFocusSession`dadır.
 enum SkLfkRunMode {
   LASER
@@ -5495,12 +5522,53 @@ model SkLfkItem {
   mode      SkLfkItemMode
   equipped  Boolean       @default(false)
   nftItemId String?
+  /// S5-a′: hesap içi seri no, prototip `1_000 + serialCounter` (ekranda
+  /// "No. 1001"); sayaç klavye/kozmetikle ORTAK (`SkWallet.serialCounter`).
+  /// Göçten önce doğan eşya seri taşımaz (null; uydurulmaz).
+  serial    Int?
+  /// S5-a′: eşyanın düştüğü sezon (`SkSeason.no`; sezon yoksa 1).
+  season    Int           @default(1)
+  /// S5-a′: yapılan reforge sayısı (prototip `LfaItem.reforges`).
+  reforges  Int           @default(0)
   createdAt DateTime      @default(now())
   updatedAt DateTime      @updatedAt
 
-  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user      User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  forgeLogs SkLfkForgeLog[]
 
+  @@unique([userId, serial])
   @@index([userId, equipped])
+}
+
+/// LFK demirci denemesi — ADALET KAYDI (S5-a′). Zar M2'nin doğrulanabilir
+/// zarıdır (`sk-zar` `zarAt`): her atış bir `SkRoll` (`purpose` LFK_PLUS /
+/// LFK_REFORGE, `refId` = `attemptId`), kimlikleri burada sırayla. Tohum
+/// açığa çıkınca her atış `verifyRoll` ile yeniden hesaplanır.
+model SkLfkForgeLog {
+  id         String           @id @default(cuid())
+  userId     String
+  itemId     String
+  /// İstemcinin deneme kimliği (8–64 harf/rakam/-/_); aynı kimlik aynı cevabı alır.
+  attemptId  String
+  action     SkLfkForgeAction
+  costGold   Int
+  /// `+`: başarı eşiği (bps, `plusChanceBps`); reforge: null (her atış tutar).
+  chanceBps  Int?
+  success    Boolean
+  /// Öncesi / sonrası: `{ plus, affix, affixRoll, reforges }`.
+  beforeJson Json
+  afterJson  Json
+  /// `SkRoll.id`'ler, atış sırasıyla (`+` 1 · reforge 2).
+  rollIds    String[]
+  /// İstemciye dönen cevap — aynı `attemptId` bunu aynen alır.
+  resultJson Json
+  createdAt  DateTime         @default(now())
+
+  user User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  item SkLfkItem @relation(fields: [itemId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, attemptId])
+  @@index([itemId, createdAt])
 }
 
 /// LASER koşusu: sunucu tohumu verir, istemci vuruş defterini yollar, sunucu
@@ -5561,6 +5629,14 @@ model SkFocusSession {
   powersJson   Json?
   /// S5-a: bitiş özeti `{trades, wins, maxCombo, pnlUsd, runGold, pouchGold, drops[], items[], steps[]}`.
   resultJson   Json?
+  /// S5-a′: seans BAŞINDA kuşanılmış klavyenin kaldıracı (`leverageOf`, tek
+  /// ondalık; prototip `FocusSession.leverage`). Klavye yoksa ya da bağ kapalıysa
+  /// varsayılan yuva Standard +0 = 1,0. Seans boyunca DONMUŞTUR.
+  leverage     Decimal     @default(1.0) @db.Decimal(7, 1)
+  /// S5-a′: girişte alınan batarya (gold) — VOID iadesi bu sayıyı geri yazar.
+  batteryGold  Int         @default(1)
+  /// S5-a′: kaldıracın geldiği `SkKeyboard.id` (null = varsayılan yuva).
+  keyboardId   String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -5618,6 +5694,9 @@ model SkArenaQueue {
   durationS  Int
   elo        Int
   enqueuedAt DateTime @default(now())
+  /// S5-c' (2026-10-02): oyuncunun seçtiği piyasa (BTC · ETH · SOL); null =
+  /// sunucu rotasyonu (`duelloPiyasasi`). Eşleşme anahtarı süre + ETKİN piyasa.
+  market     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -5647,6 +5726,18 @@ model SkDuel {
   /// Sonuç yazımının tek-sefer anahtarı (worker ile forfeit yarışır).
   idempotency String?        @unique
   voidReason  String?
+  /// S5-c' (2026-10-02): taraf başına kuşanılmış klavyenin maç başındaki
+  /// anlık görüntüsü — kademe (`standard`…), plus, kaldıraç, ödenen batarya
+  /// (gold). Kuşanılmış klavye yoksa kademe/plus null, kaldıraç Fun 1,0×.
+  /// VOID iadesi bataryayı BURADAN öder (eski satırda null → K1 sabiti).
+  aTier        String?
+  aPlus        Int?
+  aLeverage    Decimal?       @db.Decimal(6, 2)
+  aBatteryGold Int?
+  bTier        String?
+  bPlus        Int?
+  bLeverage    Decimal?       @db.Decimal(6, 2)
+  bBatteryGold Int?
 
   a User @relation("SkDuelA", fields: [aUserId], references: [id], onDelete: Cascade)
   b User @relation("SkDuelB", fields: [bUserId], references: [id], onDelete: Cascade)
@@ -5724,12 +5815,18 @@ enum SkTier {
 enum SkKeyboardStatus {
   ACTIVE
   EMBER
+  /// S2-k: Quantum Reforge'da aynı-eşya malzemesi olarak harcandı (satır kalır).
+  CONSUMED
 }
 
 /// Zar atışının kime ait olduğu.
 enum SkRollPurpose {
   FORGE
   PACK
+  /// S5-a′: LFK eşyasına `+` denemesi (1 atış).
+  LFK_PLUS
+  /// S5-a′: LFK eşyası reforge (2 atış: ikincil güç + aralıktaki yeri).
+  LFK_REFORGE
 }
 
 enum SkPackId {
@@ -5741,6 +5838,8 @@ enum SkPackId {
 enum SkPackCurrency {
   GOLD
   H2O
+  /// S2-k: KEYS (tutar keyUnits; 1 KEYS = 1e8).
+  KEYS
 }
 
 /// SK klavyesi ya da Master'ı — bir `UserItem` satırının (kod `SK_KEYBOARD` /
@@ -5848,6 +5947,8 @@ model SkForgeLog {
   costKeys   Decimal  @default(0) @db.Decimal(36, 0)
   chanceBps  Int
   rollId     String   @unique
+  /// S2-k: harcanan aynı-eşya kopyasının `SkKeyboard.id`si; null = Copy Scroll.
+  materialKeyboardId String?
   success    Boolean
   /// Vuruşun istemciye dönen cevabı — aynı `strikeId` bunu aynen alır.
   resultJson Json?
@@ -5878,6 +5979,8 @@ model SkPackOpening {
   cosmeticRollId String?        @unique
   buybackUntil   DateTime
   soldBackAt     DateTime?
+  /// S2-k: cüzdan başına tek ücretsiz Cosmetic Pack (kısmi tekil `SkPackOpening_one_gift_per_user`).
+  gift           Boolean        @default(false)
   createdAt      DateTime       @default(now())
 
   user         User    @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -6001,4 +6104,125 @@ model SkSunumKaydi {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// ── S2-b' · terminal ↔ kuşanılmış klavye + Fun tahtası gerçeği (2026-10-01, YALNIZ EKLEME) ──
+// Prototip `craftPrivacy {hideLive, blockCopy}` (`store.ts:489`, `CraftPanel.tsx:120-131`).
+// Satır yoksa ikisi de kapalı (göç veri yazmaz). `hideLive`: tahta satırı canlı
+// pozisyonun piyasasını/yönünü/girişini TAŞIMAZ; `blockCopy`: kopya ucu 409.
+model SkTerminalPrivacy {
+  userId    String   @id
+  hideLive  Boolean  @default(false)
+  blockCopy Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ═══ S6 · sk-ajan (2026-10-01) — SK·AI izleme/koşul uyarıları + üç an ═══════
+// Kaynak: sk-prototype `sim/agent.ts:12-29,477-500` (kapsam · WATCH_MOVE_PCT ·
+// watchMove · conditionMet · AGENT_SAYS), `store/engine.ts:115-128` (yolun 3/4'ü),
+// `:329-363` (ilk 100'den düşüş), `store/store.ts:1127-1141` (kesim haberi),
+// `components/layout/NoticeBell.tsx:5-27` (üç tür), `screens/Streak.tsx:186-202`
+// (opt-in). Uçlar `SK_AJAN_ENABLED` arkasında (kapalı doğar). Koşul İŞLEM
+// AÇMAZ: tetiklenince yalnız mesaj (öneri) yazılır.
+
+enum SkAjanKosulYonu {
+  ABOVE
+  BELOW
+}
+
+enum SkAjanKosulDurumu {
+  PENDING
+  FIRED
+  CANCELLED
+}
+
+enum SkAjanMesajTuru {
+  WATCH_MOVE
+  CONDITION_HIT
+  LIQUIDATION_CLOSE
+  CUTOFF_REWARD
+  CUTOFF_NONE
+  RANK_DROPPED
+}
+
+/// İzlenen pazar (oyuncu × pazar). Sayı sınırı kuşanılmış klavyenin kademesinden.
+model SkAgentWatch {
+  userId    String
+  market    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, market])
+  @@index([market])
+}
+
+/// "alert sol above 100 then long" — tetiklenince FIRED olur, bir kez.
+model SkAgentCondition {
+  id          String            @id @default(cuid())
+  userId      String
+  market      String
+  op          SkAjanKosulYonu
+  price       Decimal           @db.Decimal(36, 8)
+  /// Tetikte forma yazılacak yön (`long` / `short`); null = yalnız haber.
+  thenSide    String?
+  status      SkAjanKosulDurumu @default(PENDING)
+  firedAt     DateTime?
+  firedPrice  Decimal?          @db.Decimal(36, 8)
+  cancelledAt DateTime?
+  createdAt   DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, market])
+  @@index([userId, status])
+}
+
+/// Ajanın söylediği her şey (akış) — `notice` = zil listesindeki üç an.
+/// `eventKey` olay başına tekil: aynı olay iki kez yazılmaz, iki kez push gitmez.
+model SkAgentMessage {
+  id        String          @id @default(cuid())
+  userId    String
+  kind      SkAjanMesajTuru
+  eventKey  String
+  notice    Boolean         @default(false)
+  data      Json
+  /// Push kuyruğa atıldıysa anı (opt-in kapalıyken hep null).
+  pushedAt  DateTime?
+  readAt    DateTime?
+  createdAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventKey])
+  @@index([userId, createdAt])
+  @@index([userId, notice, createdAt])
+}
+
+/// Kulvar × pencere son sıra — "ilk 100'den düşüş" geçişini bir kez yakalar.
+model SkAgentRank {
+  userId      String
+  lane        String
+  windowStart DateTime
+  rank        Int
+  inTop       Boolean
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lane, windowStart])
+  @@index([lane, windowStart])
+}
+
+/// "On · three moments only" — kapalı doğar (satır yok = kapalı).
+model SkAgentPreference {
+  userId      String   @id
+  notifyOptIn Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

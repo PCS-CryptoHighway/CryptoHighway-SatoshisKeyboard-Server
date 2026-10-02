@@ -8,7 +8,7 @@
    "nedir": "Design, not in the game yet: send H2O to a friend who has no wallet yet.",
    "nasil": [
     "Design, not in the game yet: from your own wallet by gift send, as a link or a QR code.",
-    "Design, not in the game yet: your friend claims it in a mobile wallet, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.",
+    "Design, not in the game yet: your friend claims it in a mobile wallet, which creates their wallet, and enters the game with it. Invite gold still comes once they connect with Apple or Google and start playing.",
     "Design, not in the game yet: if nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O."
    ],
    "prototip": "On the game server today you gift items, not H2O and not gold, and only to a friend. The item leaves your inventory at once; your friend claims it with the gift code. If it isn’t claimed within 7 days it comes back to you.",

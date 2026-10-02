@@ -60,11 +60,13 @@ const DOGRUDAN = [
 ];
 /** Kurulmamış modülün sayfası, iz zinciriyle açılıyor. */
 const ZINCIR_KURULMAMIS = [
-  'agent.reading', 'agent.realtx', 'agent.watch', 'arena.duel',
-  'events.contract', 'lfa.focus', 'token.card', 'wallet.session',
+  'agent.reading', 'agent.realtx', 'agent.watch',
+  'events.contract', 'token.card', 'wallet.session',
 ];
-/** M3 · S4-A (2026-09-28): Arcade modülü kuruldu — `arcade.page` ve `arcade.stocks` zincirden çıktı, bugünü anlatır. */
-const ZINCIR_KURULMUS = ['arcade.page', 'arcade.stocks'];
+/** M3 · S4-A (2026-09-28): Arcade modülü kuruldu — `arcade.page` ve `arcade.stocks` zincirden çıktı, bugünü anlatır.
+ *  S5-ⓘ (2026-10-02): M4 kuruldu — `arena.duel` (sk-arena) ve `lfa.focus` (sk-lfk) de bugünü anlatır
+ *  (sayılar `m4-bilgi-dogrulugu.test.ts`). */
+const ZINCIR_KURULMUS = ['arcade.page', 'arcade.stocks', 'arena.duel', 'lfa.focus'];
 const ULASILAN = [...DOGRUDAN, ...ZINCIR_KURULMAMIS, ...ZINCIR_KURULMUS, 'bar.usd'];
 
 const EN_TASARIM = 'Design, not in the game yet:';
@@ -194,10 +196,13 @@ describe('E4 — başlangıç paketi: sanal $ (h.34) + kit (M2 G4), bir kez', ()
     expect(TR['bar.gold'].prototip).toContain(`bir kerelik ${KIT_GOLD} gold ekler`);
     expect(TR['bar.gold'].prototip).not.toMatch(/gold vermez/);
   });
-  it('bar.h2o: sunucuda bakiye var (kit koddan), harcama/çip henüz yok', () => {
+  // S5-ⓘ (2026-10-02): H2O paketlerde harcanıyor, kesim/reklam/IAP ile kazanılıyor (m4-bilgi-dogrulugu B5);
+  // token hâlâ yok.
+  it('bar.h2o: sunucuda bakiye var (kit koddan), paketler harcar; token henüz yok', () => {
     expect(EN['bar.h2o'].prototip).toContain(`the starter pack adds ${KIT_H2O} H2O`);
     expect(EN['bar.h2o'].prototip).not.toMatch(/no H2O balance/);
-    expect(EN['bar.h2o'].prototip).toMatch(/not in the game yet/);
+    expect(EN['bar.h2o'].prototip).toMatch(/packs spend it/);
+    expect(EN['bar.h2o'].prototip).toMatch(/token isn’t in the game yet/);
     expect(TR['bar.h2o'].prototip).toContain(`başlangıç paketi ${KIT_H2O} H2O ekler`);
     expect(TR['bar.h2o'].prototip).toMatch(/henüz oyunda değil/);
   });

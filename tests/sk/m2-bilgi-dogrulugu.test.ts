@@ -3,8 +3,8 @@
  * ══════════════════════════════════════════════════════════════════════════
  *
  * Kapsam: M2 yüzeylerinin ⓘ grupları — forge · packs · inventory · wallet ·
- * profile · streak · boards · trial · quests (48 sayfa, EN + TR; S2-f'nin 47'si +
- * S2-b'nin `forge.trial`ı, M2 birleşimi 2026-09-29). Metin
+ * profile · streak · boards · trial · quests (49 sayfa, EN + TR; S2-f'nin 47'si +
+ * S2-b'nin `forge.trial`ı, M2 birleşimi 2026-09-29 + S2-k'nin `packs.openings`ı). Metin
  * `tools/sk-icerik/dogruluk.mjs`teki düzeltmelerle koda ve M2 notuna
  * (`M2-MIMARI-NOTU.md` §2 · §3 · §4 · §9) uyar.
  *
@@ -37,8 +37,9 @@ import { join } from 'path';
 
 import { DEMO } from '../../src/features/sk-cekirdek/sk.config';
 import { QUESTS, STREAK_MILESTONES } from '../../src/features/sk-ilerleme/growth.rules';
-import { leverageOf } from '../../src/features/sk-klavye/keyboard.rules';
+import { KEYS_STEPS, leverageOf } from '../../src/features/sk-klavye/keyboard.rules';
 import { BUYBACK_RATE, PACK_BY_ID, buybackAmount } from '../../src/features/sk-klavye/packs.rules';
+import { GERI_ALIM_PENCERESI_MS } from '../../src/features/sk-paket/paket.rules';
 
 type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
 
@@ -63,10 +64,12 @@ const metin = (s: Sayfa) => cizilen(s).join('\n');
 
 // ── M1 ────────────────────────────────────────────────────────────────────
 describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
-  it('kapsam: 9 grup, 48 sayfa, TR iskeleti aynı', () => {
+  it('kapsam: 9 grup, 49 sayfa, TR iskeleti aynı', () => {
     // 47 (S2-f) + `forge.trial` (S2-b, ayrı dalda doğdu; birleşimde bu kapsama girdi)
-    expect(SAYFALAR).toHaveLength(48);
+    // + `packs.openings` (S2-k: "Your openings" packs.gift'ten taşındı, packs.gift hediye paketine döndü)
+    expect(SAYFALAR).toHaveLength(49);
     expect(SAYFALAR).toContain('forge.trial');
+    expect(SAYFALAR).toContain('packs.openings');
     expect(Object.keys(TR).sort()).toEqual(SAYFALAR);
   });
   const EN_YASAK: [RegExp, string][] = [
@@ -100,21 +103,48 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
   // "boards ⓘ": kesim, KEYS havuzu ve NFT yalnız kurulu ya da "Design, not in the game yet:"
   // işaretli). D8'in "kurulmamış anlatılmaz" yasağı bu üç ad için o sayfalarda kalkar;
   // öteki yasaklar (M3/yakında, prototip iddiası, SOL, davet, konsey…) aynen sürer.
+  // S5-ⓘ (2026-10-02, orkestra W5-ekonomi): `wallet.keys` yeniden KEYS'i anlatır — KEYS defteri
+  // (`SkWallet.keyUnits`) ve onu basan tek yol olan kesim M3'te KURULDU; yalnız bu iki ad açılır.
   const KESIM_SAYFASI: Record<string, string[]> = {
+    'wallet.keys': ['KEYS / key', 'kulvar / kesim'],
     'boards.periods': ['KEYS / key', 'kulvar / kesim'],
     'boards.play': ['KEYS / key', 'NFT / basım', 'kulvar / kesim'],
     'boards.records': ['kulvar / kesim'],
     'boards.unrewarded': ['kulvar / kesim'],
   };
-  const muaf = (k: string, ad: string) => (KESIM_SAYFASI[k] ?? []).includes(ad);
+  // S2-k (2026-10-02): KEYS defteri (M3 S3-A) kurulu ve Quantum Reforge + paketler KEYS'i
+  // GERÇEKTEN düşüyor (`sk-forge-keys.test.ts`); hediye paketi sunucuda. D8'in "kurulmamış"
+  // gerekçesi bu sayfalarda ve YALNIZ adı geçen yasaklar için kalkar; NFT, SOL, konsey, hazine,
+  // "yakında" yasakları aynen sürer.
+  const S2K_SAYFASI: Record<string, string[]> = {
+    'forge.recipe': ['KEYS / key'],
+    'forge.keys': ['KEYS / key', 'kulvar / kesim'],
+    'packs.odds': ['KEYS / key'],
+    'packs.buyback': ['KEYS / key', 'davet / hediye paketi'],
+    'packs.currency': ['KEYS / key'],
+    'packs.gift': ['davet / hediye paketi'],
+    'packs.openings': ['davet / hediye paketi'],
+    'inventory.cosmetics': ['davet / hediye paketi'],
+  };
+  const muaf = (k: string, ad: string) => (KESIM_SAYFASI[k] ?? []).includes(ad) || (S2K_SAYFASI[k] ?? []).includes(ad);
   it.each(SAYFALAR)('%s · EN', (k) => {
     expect(EN_YASAK.filter(([re, ad]) => !muaf(k, ad) && re.test(metin(EN[k]))).map(([, ad]) => ad)).toEqual([]);
   });
   it.each(SAYFALAR)('%s · TR', (k) => {
     expect(TR_YASAK.filter(([re, ad]) => !muaf(k, ad) && re.test(metin(TR[k]))).map(([, ad]) => ad)).toEqual([]);
   });
+  it('S2-k muafiyeti yalnız KEYS/hediye paketini KURAN sayfalar, KEYS cümlesi gerçek kaynağı söyler', () => {
+    const adlar = new Set(EN_YASAK.map(([, ad]) => ad));
+    expect(Object.values(S2K_SAYFASI).flat().every((ad) => adlar.has(ad))).toBe(true);
+    expect(Object.keys(S2K_SAYFASI).every((k) => SAYFALAR.includes(k))).toBe(true);
+    // KEYS'in tek kaynağı (h.42) ve "satın alınamaz" — EN + TR.
+    expect(EN['forge.keys'].prototip).toMatch(/KEYS come only from ranking rewards at the cutoff; they can’t be bought/);
+    expect(TR['forge.keys'].prototip).toMatch(/KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz/);
+    // Şirket stoku / zincir anlatımı çizilmez (urun'da kalır).
+    for (const k of Object.keys(S2K_SAYFASI)) expect(metin(EN[k])).not.toMatch(/for-sale stock|on-chain|network fee|Kora/i);
+  });
   it('kesim muafiyeti yalnız S3-A sayfaları ve yalnız adı geçen yasaklar', () => {
-    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && k.startsWith('boards.'))).toBe(true);
+    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && (k.startsWith('boards.') || k === 'wallet.keys'))).toBe(true);
     const adlar = new Set(EN_YASAK.map(([, ad]) => ad));
     expect(Object.values(KESIM_SAYFASI).flat().every((ad) => adlar.has(ad))).toBe(true);
     for (const k of Object.keys(KESIM_SAYFASI)) expect(metin(EN[k])).toMatch(/Design, not in the game yet:|cutoff/);
@@ -178,13 +208,13 @@ describe('M4 — EN ↔ TR aynı sayılar', () => {
 describe('M5 — packs.currency: oyun içi para, mağaza paketleri ayrı', () => {
   it('EN', () => {
     const m = metin(EN['packs.currency']);
-    expect(EN['packs.currency'].nedir).toMatch(/in-game currency: gold or H2O/);
+    expect(EN['packs.currency'].nedir).toMatch(/in-game currency: gold, H2O or KEYS/); // S2-k: KEYS sütunu
     expect(m).toMatch(/aren’t the Store’s packs/);
     expect(m).toMatch(/real money through the App Store/);
   });
   it('TR', () => {
     const m = metin(TR['packs.currency']);
-    expect(TR['packs.currency'].nedir).toMatch(/oyun içi parayla açılır: gold ya da H2O/);
+    expect(TR['packs.currency'].nedir).toMatch(/oyun içi parayla açılır: gold, H2O ya da KEYS/);
     expect(m).toMatch(/mağazanın paketleri değil/);
   });
 });
@@ -219,6 +249,17 @@ describe('M6 — kaynak izi TSV: değer koddan, parça sayfada', () => {
     'packs.fee.h2o': () => PACK_BY_ID.scroll.chainFee.h2o,
     'packs.buyback.scroll.gold': () => buybackAmount(PACK_BY_ID.scroll, 'gold'),
     'packs.buyback.cosmetic.gold': () => buybackAmount(PACK_BY_ID.cosmetic, 'gold'),
+    // S2-k — KEYS sütunu, hediye paketi, KEYS eğrisi.
+    'packs.scroll.keys': () => PACK_BY_ID.scroll.price.keys,
+    'packs.cosmetic.keys': () => PACK_BY_ID.cosmetic.price.keys,
+    'packs.fee.keys': () => PACK_BY_ID.scroll.chainFee.keys,
+    'packs.buyback.scroll.keys': () => buybackAmount(PACK_BY_ID.scroll, 'keys'),
+    'packs.buyback.cosmetic.keys': () => buybackAmount(PACK_BY_ID.cosmetic, 'keys'),
+    'packs.giftValueGold': () => DEMO.packs.giftPackValueGold,
+    'packs.buybackWindowSec': () => GERI_ALIM_PENCERESI_MS / 1000,
+    'forge.keysSteps': () => KEYS_STEPS,
+    'forge.targetDaysToPal': () => DEMO.forge.targetDaysToPal,
+    'forge.topTwoDailyKeys': () => DEMO.forge.topTwoDailyKeys,
     'streak.baseGold': () => DEMO.streak.baseGold,
     'streak.stepGold': () => DEMO.streak.stepGold,
     'streak.capGold': () => DEMO.streak.capGold,
@@ -251,8 +292,9 @@ describe('M6 — kaynak izi TSV: değer koddan, parça sayfada', () => {
 describe('M7 — H2O biçimi · replay · rehber · claim', () => {
   it('H2O iki ondalık (D10)', () => {
     expect(metin(EN['wallet.page'])).toMatch(/H2O, shown with two decimals/);
-    expect(metin(EN['wallet.keys'])).toMatch(/two decimals, like 1\.25 H2O/);
-    expect(metin(TR['wallet.keys'])).toMatch(/ondalıkla gösterilir, örneğin 1,25 H2O/);
+    // S5-ⓘ (2026-10-02): `wallet.keys` yeniden KEYS'i anlatır; "1,25 H2O" cümlesi `bar.h2o`ya
+    // taşındı (ölçü `m4-bilgi-dogrulugu` B5).
+    expect(metin(EN['wallet.keys'])).not.toMatch(/H2O/);
   });
   it('trial replay: günde bir, tek klavye (§4.4) · 30 dk sonunda kor, satır kalır (§2.9)', () => {
     const en = metin(EN['trial.path']);

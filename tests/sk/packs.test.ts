@@ -3,8 +3,8 @@
  *
  *  P1 — Oran tablosu: her paket 10 000 bps; `pickOdds` her sınırda doğru
  *       satıra düşer (acc-1 → satır, acc → sonraki), 9 999 son satır.
- *  P2 — %85 geri alım sunucu biriminde: gold tam, H2O centi; zincir ücreti
- *       iade edilmez; KEYS yüzeye çıkmaz.
+ *  P2 — %85 geri alım sunucu biriminde: gold tam, H2O centi, KEYS keyUnits
+ *       (S2-k: prototipin üçüncü sütunu döndü); zincir ücreti iade edilmez.
  *  P3 — Kozmetik seçimi: ikinci zar seçilen nadirliğin DIŞINA çıkmaz ve
  *       bps aralığı havuzun her kozmetiğine ulaşır.
  *  P4 — Katalog + pencere: `GET /sk/packs` gövdesi prototip tablosunun
@@ -49,6 +49,9 @@ describe('SK paketleri (saf)', () => {
     expect(paketBedeli(PACK_BY_ID.cosmetic, 'gold')).toEqual({ price: 200, chainFee: 1, buyback: 170 })
     expect(paketBedeli(PACK_BY_ID.scroll, 'h2o')).toEqual({ price: 3_000, chainFee: 20, buyback: 2_550 })
     expect(paketBedeli(PACK_BY_ID.cosmetic, 'h2o')).toEqual({ price: 4_500, chainFee: 20, buyback: 3_825 })
+    // S2-k: KEYS (keyUnits, 1 KEYS = 1e8) — prototipin `buybackAmount`ı iki haneye yuvarlar (1,275 → 1,27; 2,125 → 2,13).
+    expect(paketBedeli(PACK_BY_ID.scroll, 'keys')).toEqual({ price: 150_000_000, chainFee: 1_000_000, buyback: 127_000_000 })
+    expect(paketBedeli(PACK_BY_ID.cosmetic, 'keys')).toEqual({ price: 250_000_000, chainFee: 1_000_000, buyback: 213_000_000 })
     for (const pack of PACKS) {
       for (const p of ['gold', 'h2o'] as const) {
         const b = paketBedeli(pack, p)
@@ -78,10 +81,13 @@ describe('SK paketleri (saf)', () => {
     expect(k.map((p) => p.id)).toEqual(['scroll', 'cosmetic'])
     for (const p of k) {
       const kaynak = PACK_BY_ID[p.id]
-      expect(Object.keys(p.price).sort()).toEqual(['gold', 'h2o']) // KEYS yok (h.42)
-      expect(JSON.stringify(p)).not.toMatch(/keys/i)
+      expect(Object.keys(p.price).sort()).toEqual(['gold', 'h2o', 'keys']) // S2-k: KEYS döndü (M3 defteri)
       expect(p.odds).toEqual(kaynak.odds.map(({ id, label, weightBps, rarity }) => ({ id, label, weightBps, rarity })))
-      expect(p.buyback).toEqual({ gold: paketBedeli(kaynak, 'gold').buyback, h2o: paketBedeli(kaynak, 'h2o').buyback })
+      expect(p.buyback).toEqual({
+        gold: paketBedeli(kaynak, 'gold').buyback,
+        h2o: paketBedeli(kaynak, 'h2o').buyback,
+        keys: paketBedeli(kaynak, 'keys').buyback,
+      })
     }
     expect(GERI_ALIM_PENCERESI_MS).toBe(60_000)
     const t = 1_000_000

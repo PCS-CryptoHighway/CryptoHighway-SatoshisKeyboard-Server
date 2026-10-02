@@ -28,6 +28,8 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import type { Position, Side } from '../sk-piyasa/perps.rules';
+import { kaydiImzalaVarsa } from '../sk-terminal/terminal.imza'; // S2-b'
+import { strikeKaydiSatirdan } from '../sk-terminal/terminal.service'; // Server-3 (g): imza satırdan
 import { canliOyuncuSayisi, type StrikeFiyatKaynagi } from './strike.fiyat';
 import {
   ALAN_PENCERE_MS,
@@ -198,10 +200,19 @@ async function sonuclandir(
         pnlNet: d.pnlNet,
         pnlPct: d.pnlPct,
         won: d.won,
-        result: d as unknown as Prisma.InputJsonValue,
       },
     });
     if (r.count === 0) return; // başka bir yol önce kapattı
+    // Server-3 (g): döküm HAM `::jsonb` ile yazılır — Prisma Json yazımı JS double'ı
+    // 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › M9: 100 bin kapanışta 176
+    // `exitPrice` kanonu değişiyor, imza düşüyordu). JSON.stringify double'ı kaybetmez.
+    await tx.$executeRaw`UPDATE "SkStrike" SET "result" = ${JSON.stringify(d)}::jsonb WHERE "id" = ${s.id}`;
+    // S2-b': First Strike imzalı kayda girer — terminalle aynı kanon V2 + Ed25519.
+    // İmza YAZILAN satırdan, DTO'nun (`/sk/terminal/trades`) kurduğu AYNI fonksiyonla
+    // (terminal kapanış kalıbı): imzalanan metin = okunan metin. Anahtar yoksa null (K4).
+    const yazilan = await tx.skStrike.findUniqueOrThrow({ where: { id: s.id } });
+    const imza = kaydiImzalaVarsa(strikeKaydiSatirdan(yazilan).t);
+    if (imza) await tx.skStrike.update({ where: { id: s.id }, data: imza });
 
     const gold = strikeGoldu(true, d.won);
     const { replayed } = await applyMutationTx(tx, {

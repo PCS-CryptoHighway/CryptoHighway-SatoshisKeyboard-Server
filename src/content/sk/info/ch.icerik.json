@@ -89,6 +89,161 @@
     "Fixed prices don’t follow demand; prices in OFFERS do."
    ],
    "kararRef": "caravan-official.katalog.ts (GOLD_PRICES · DOKTRIN_FIYATLARI · RESMI_AZAMI_ADET) · caravan-official.service.ts (tek transaction, clientKey tekrar, origin EARNED, iz PURCHASED_GOLD, unavailable) · commit 87cd6836 · plan §0.4 h.50 · M1E-MIMARI-NOTU §2.3 · §9 D3"
+  },
+  "ch.pro.actions": {
+   "baslik": "Reinforce · Attack · Action",
+   "zincir": "off-chain",
+   "nedir": "The three keys of the Pro terminal: open a long, open a short, close everything.",
+   "nasil": [
+    "Reinforce opens a long: it wins when the price rises. Attack opens a short: it wins when the price falls.",
+    "A market order fills at the live price; a limit order waits at your price until it fills or you cancel it. You set the margin; your Keyboard sets the leverage.",
+    "Action · Realize All closes every open position at once and books the PnL; a loss never takes more than the position’s margin.",
+    "A position with no live price stays open: Realize All skips it rather than close it on a stand-in price."
+   ],
+   "prototip": "The game server opens and closes every position in P1X, the game’s virtual money; no real money moves. Pro takes no trading fee.",
+   "kararRef": "deployment.route.ts:87 POST /processing-queue (REINFORCE = LONG · ATTACK = SHORT, sanitize-side.ts DB_TO_DIRECTION; MARKET | LIMIT; baseEnergy; kaldıraç sunucuda) · deployment.service.ts:33-34 calculateFee = 0 · activeMission.route.ts:123 DELETE /active-intel/close-all → activeMission.service.ts processBulkClose (iade max(0, teminat + PnL); measuredPriceMap FALLBACK atlanır) · M1E-MIMARI-NOTU §9 D3"
+  },
+  "ch.pro.edge": {
+   "baslik": "Your Edge",
+   "zincir": "off-chain",
+   "nedir": "Your Keyboard’s level sets the leverage of every Pro position, and Quantum Reforge raises it.",
+   "nasil": [
+    "Leverage = the Keyboard’s level + 1: a +1 Keyboard trades at 2x, and each level adds 1x.",
+    "Raising the Keyboard to level N costs N gold and N × 1,000,000,000 P1X: going to +2 costs 2 gold and 2,000,000,000 P1X.",
+    "Standard levels always succeed. From Paragon the chance starts at 99% and falls with every level to a floor of 25%; Boost Scrolls add 5% each, up to five.",
+    "A miss keeps the Keyboard’s level; the gold, P1X and materials spent are gone."
+   ],
+   "prototip": "The game server reads the level when you open a position and rolls every Quantum Reforge attempt.",
+   "kararRef": "deployment.service.ts:56-98 resolveKeyboardMultiplier (seviye + 1; MAX_KEYBOARD_LEVEL 11010) · refinement.service.ts:107-108 calcGoldCost N · calcP1xCost N × 1e9 · :148-154 calcBaseChance (Standard 100 · 99 → −0,0748/seviye · taban 25) · :49-51 Boost Scroll +5 × 5 · :650 başarısızlık: malzeme yanar, eşya kalır · M0 \"Keyboard +1 · 1.1×\" SK merdiveni (keyboard.rules.ts), CH değil"
+  },
+  "ch.pro.equipment": {
+   "baslik": "Crypto Equipment · Keyboard",
+   "zincir": "off-chain",
+   "nedir": "The Keyboard in your Crypto slots sets your Pro leverage.",
+   "nasil": [
+    "Equip a Keyboard in one of the three Crypto slots; without one, Pro won’t open a position.",
+    "A Reforge trial lends a higher tier for a set number of trades: three by default, once per account, and only while your best Keyboard is below it.",
+    "When the trial’s trades run out, leverage goes back to your own Keyboard; positions already open keep their leverage."
+   ],
+   "prototip": "The game server looks for the Keyboard in your Crypto slots each time you open a position.",
+   "kararRef": "deployment.service.ts:60-80 (crypto yuvaları; KEYBOARD_REQUIRED) · user.item.service.ts:975-980 (yuva 1–3) · trial.service.ts:33,42,121,188,225 (REFORGE_TRIAL_ENABLED; varsayılan 11010 · 3 kullanım; hesap başına bir; TRIAL_ALREADY_OWNED · TRIAL_EXHAUSTED) · deployment.service.ts:119-123 · deployment.worker.ts:240-291"
+  },
+  "ch.item.item": {
+   "baslik": "Item and price feed",
+   "zincir": "off-chain",
+   "nedir": "The item you’re trading and its price on the player market.",
+   "nasil": [
+    "Items trade between real players for gold; coin items (BTC, ETH, SOL, JUP and PAXG) trade for P1X.",
+    "The game sells nothing on this book: its own fixed-price items are in CARAVAN · OFFICIAL.",
+    "A coin item’s order must be worth at least 500 P1X at the live price; with no live price it can’t be placed.",
+    "The chart is built only from real trades, from 1-minute to 1-day candles."
+   ],
+   "prototip": "Every price on this screen comes from real trades on the game server; the live coin price is only a reference.",
+   "kararRef": "store.item.service.ts:67-89 (eşya ↔ GOLD) · market.deployment.service.ts:99-101 (COIN_* ↔ P1X) · coin-emri.ts:76,100-105 (500 P1X asgari, 5 s tik, PRICE_OFFLINE) · vendor-liquidity.config.ts başlık + h.50 (kitapta sistem satıcısı yok) · market.trade.service.ts:150-169 (OHLC gerçek dolumlardan)"
+  },
+  "ch.item.price": {
+   "baslik": "Market price and limit price",
+   "zincir": "off-chain",
+   "nedir": "Two ways to trade an item: take the book now, or wait at your price.",
+   "nasil": [
+    "Market price: buy or sell now against the best waiting orders; a trade fills at the waiting order’s price.",
+    "Limit price: your own price waits on the book until someone meets it, you cancel it or it expires, from 10 minutes to 31 days, or never.",
+    "The price shown is the last trade. With no trades in the last 24 hours it is the old price, marked as old.",
+    "Orders meet by price first, then by time."
+   ],
+   "prototip": "Matched on the game server between real players; no system seller sits on the book.",
+   "kararRef": "matching.engine.ts:140-159 (fiyat önceliği, sonra FIFO; dolum bekleyen emrin fiyatından) · trade.pair.service.ts:223-330,412-416 (lastPrice son dolum; 24 s işlem yoksa lastPriceStale) · emir-penceresi.ts:43-71 (10 dk–31 gün; never) · market.deployment.route.ts:78-249"
+  },
+  "ch.item.offers": {
+   "baslik": "Offers · Caravan",
+   "zincir": "off-chain",
+   "nedir": "Where listings, bids, barter and the game’s own shop meet.",
+   "nasil": [
+    "Trades: every item on sale, with its cheapest ask and how many are listed.",
+    "A bid is a buy order on the book at your price; you can’t bid on your own listing. Design, not in the game yet: offers sent to you on a listing.",
+    "Your orders: your open buys and sells, which you can cancel.",
+    "Barter: item-for-item offers between friends, with no money and 30 minutes to agree.",
+    "The game’s own shop is CARAVAN · OFFICIAL, at fixed gold prices. Design, not in the game yet: Silkroad merchants’ shops."
+   ],
+   "prototip": "Listings and bids are real players’ orders on the game server; no system seller and no invented offer.",
+   "kararRef": "store.item.service.ts:350-363,505-557 (GET /store/items en ucuz satış + adet; bid = BUY LIMIT; kendi ilanına teklif yok) · market.deployment.route.ts GET/DELETE /marketplace/deployments · barter.service.ts BARTER_OMUR_DK 30 (yalnız arkadaş) · app.ts:116,301-304 (LFA_ONLY_LAUNCH: /offers · /trades kapalı) · caravan-official.katalog.ts · \"Silkroad merchants\" sunucuda YOK"
+  },
+  "ch.activity.dailyop": {
+   "baslik": "Daily Op",
+   "zincir": "off-chain",
+   "nedir": "Today’s operation: an LFA chain target with a P1X purse.",
+   "nasil": [
+    "Seven ops rotate with the UTC day. Each sets a chain target from 50 to 100 and a purse of 100 P1X × its multiplier, from 0.5× to 1.5×.",
+    "Reach today’s target in finished LFA chains, then claim the purse once; it needs a connected account.",
+    "The op’s name doesn’t change the game’s rules; only the target and the purse differ.",
+    "Claiming counts the day for your Daily Streak."
+   ],
+   "prototip": "Counted and paid by the game server from the chains it recorded today; the purse is P1X, the game’s virtual money.",
+   "kararRef": "daily-challenge.config.ts:136-196 (7 değiştirici, dayKey % 7; hedef 50–100; çarpan 0,5–1,5) · daily-challenge.service.ts:75-82,144,306,341,352,385,390-404,439 (DAILY_REWARD_BASE_P1X 100 · round(100 × çarpan) ACTIVITY havuzu · günde bir talep · bağlı hesap · recordActivity REACTION) · M0 \"×2 REWARD\" sunucuda YOK (kart çarpanı gösterir)"
+  },
+  "ch.activity.dojo": {
+   "baslik": "Begin the work",
+   "zincir": "off-chain",
+   "nedir": "The door to the dōjō: LFA, where taps build a combo and finishing the chain rolls a drop.",
+   "nasil": [
+    "Tap the card to enter LFA.",
+    "Taps, Dashes and Onegetsu build the combo; finishing the chain (Omegatsu) spends it and rolls one drop.",
+    "Rates, windows and drops are on the Laser Focus Again page."
+   ],
+   "prototip": "The game server counts every hit and rolls the drop.",
+   "kararRef": "lfa.socket.ts (wssOnline.ts:12) · lfa.config.ts ACTIONS · lfa.waterfall.ts calculateDrop · iOS DojoHome · ch.activity.lfa"
+  },
+  "ch.activity.loadout": {
+   "baslik": "Loadout",
+   "zincir": "off-chain",
+   "nedir": "Three slots per game; the doctrine pieces you own decide your title.",
+   "nasil": [
+    "Each game has three equipment slots.",
+    "Three doctrine lines of five pieces each: Bushidō, Tempest and Tetsu.",
+    "Own all five pieces of a line to earn its title: the Still Hand (Bushidō), the Stormborn (Tempest) or the Unbroken (Tetsu). Wearing them isn’t required.",
+    "Doctrine pieces carry no stats. They come from the LFA board’s top 25 or from CARAVAN · OFFICIAL for gold, never from LFA drops."
+   ],
+   "prototip": "The game server keeps your slots and counts the pieces you own for the title.",
+   "kararRef": "user.item.service.ts:975-980 (yuva 1–3; M0 \"3/5\" YOK) · leaderboard.service.ts:53-78 + unvanHesapla:610-623 (STILL HAND · STORMBORN · UNBROKEN; beşine sahip olmak) · lfa.drop.ts:36,47 (relikler düşmez) · lfa-leaderboard-reward.worker.ts:52-58 (ilk 25) · caravan-official.katalog.ts:35-51"
+  },
+  "ch.activity.modules": {
+   "baslik": "Game modules",
+   "zincir": "off-chain",
+   "nedir": "Every game on one shelf.",
+   "nasil": [
+    "The Dōjō: LFA, CryptoHighway’s heart, next to Pro and the Item Terminal.",
+    "Satoshi’s Keyboard’s modules on the game server today: Arcade, Merge Fall, PvP Arena, the manipulation mode and LFA reflex runs and focus sessions.",
+    "Each module has its own info page with what is live and what is still design."
+   ],
+   "prototip": "Each Satoshi’s Keyboard module opens only when the game server switches it on for you.",
+   "kararRef": "app.ts route mount’ları (/lfa · /processing-queue · /marketplace …) · sk.kimlikli.route.ts:90-114 (SK_* modül bayrakları, kullanıcı başına, kapalı doğar: arcade · merge-fall · arena · manip · lfk)"
+  },
+  "ch.activity.setbonus": {
+   "baslik": "Set bonus",
+   "zincir": "off-chain",
+   "nedir": "Fill a game’s three slots to complete its badge and pick one passive power.",
+   "nasil": [
+    "Any three items equipped in a game’s slots complete its set; which items doesn’t matter.",
+    "The badge’s Paragon is 1,000 plus the levels of the three items; its frame grows at 1,100, 2,000, 3,000 and 4,000.",
+    "Then pick one passive from that game’s item pool, not one you already wear. Today the passive works only in LFA.",
+    "Drop below three equipped items and the badge is gone.",
+    "A doctrine line’s 2/5, 3/5 and 5/5 marks show progress only; they give no power."
+   ],
+   "prototip": "The game server checks the three slots and keeps the badge.",
+   "kararRef": "v3-badge/badge.service.ts:33 REQUIRED_ITEMS 3 · :22,105 (Paragon 1000 + seviyeler) · :39-47 çerçeve (1000 · 1100 · 2000 · 3000 · 4000) · :130,198 (pasif; ITEM_ALREADY_EQUIPPED) · :272 (üçün altı siler) · lfa.service.ts:129-141 (pasif yalnız LFA) · badge.blueprint.ts:32-43 isimli set okunmuyor · set-merdiveni.icerik.ts:391-430"
+  },
+  "ch.activity.streak": {
+   "baslik": "Daily Streak",
+   "zincir": "off-chain",
+   "nedir": "One streak for the whole game, counted in UTC days.",
+   "nasil": [
+    "In CryptoHighway a day counts with a finished LFA chain, a position you close by hand or a Daily Op claim. Realize All, take profit, stop loss and liquidations don’t count.",
+    "In Satoshi’s Keyboard a terminal position you open, an Arcade round, a Quantum Reforge strike, a pack opening, the trial’s start, a launch trade, a manipulation fill, an event position, a finished LASER run, a focus session’s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn’t count again.",
+    "When the day’s first counted action is an LFA chain or a Satoshi’s Keyboard action, it pays streak days × 1,000 P1X to a connected account; a close or a Daily Op claim counts the day without paying.",
+    "Satoshi’s Keyboard adds a daily gold claim after you play: 10 gold on day 1, 2 more each day, up to 60. Days 7, 30 and 100 give a cosmetic and a badge."
+   ],
+   "prototip": "Counted on the game server from actions it recorded itself; logging in alone doesn’t count.",
+   "kararRef": "mission.progress.service.ts:12-39,115-330 recordActivity (DAILY_STREAK_P1X_PER_DAY 1000; günün ilk eylemi EXECUTE ise; misafir ödenmez) · lfa.socket.ts:264 · activeMission.service.ts:544-561 (yalnız elle tek kapanış, REACTION) · daily-challenge.service.ts:439 · SK EXECUTE: arcade.service.ts:378 · forge.service.ts:415 · paket.service.ts:295 · deneme.service.ts:112 · piyasa.service.ts:426 · manip.service.ts:362 · etkinlik.service.ts:464 · terminal.service.ts seriyiIsle (maç dışı açılış; maç pozisyonu sayılmaz) · lfk.service.ts seriIsle (laser.finish · focus.start) · sk-arena/m4.seri.ts (düello/royale ödemesi, Merge Fall, BTC Fall; VOID sayılmaz) · Classic SK_1 elle kapanış REACTION: sk-terminal/terminal.klasik.kapanis.ts · sk-ilerleme/growth.rules.ts:26-37 streakGold + STREAK_MILESTONES · M0 \"Bronze/Silver/Gold\" çerçeve YOK"
   }
  }
 }

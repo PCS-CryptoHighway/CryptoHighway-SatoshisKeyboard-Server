@@ -21,10 +21,18 @@
  *           gold = `mfGold(score)` (≤ 25), 0 gold'da da yazılır: tek Daily
  *           Streak'in tetikleyicisi bu satırdır (§3.6).
  *  drop   — zarlar sunucuda (`mfDrops`, ilk drop garantisi gerçek geçmişten).
- *           ⚠ Kozmetik ENVANTERİ bu tabanda yok (M2 `SkKeyboard`/kozmetik
- *           birleşmedi): drop'lar yanıtta ve `dropTier`da gerçek, ama eşya
- *           olarak YAZILMAZ → `dropsGrant: "PENDING_M2"`. Zarlar tohum + oyun
- *           kimliğinden belirlenir; M2 birleşince aynı sonuçla verilir.
+ *           S5-c' (2026-10-02): M2 kozmetik envanteri `sk`de → drop'lar
+ *           ödülle AYNI transaction'da `SK_COSMETIC` olarak BASILIR
+ *           (`sk-arena/m4.kozmetik`, oyun başına tek kayıt
+ *           `sk-merge-fall-drops:<id>`; kozmetik = `pickCosmetic(rarity,
+ *           pickBps)`, prototip `mergeFallDrop` store.ts:1829-1838). S5-b'nin
+ *           `PENDING_M2` bıraktığı eski oyunlar oyuncunun ilk `GET /games`
+ *           okumasında geriye dönük, aynı sonuçla basılır (idempotent).
+ *           Yanıt: `drops[].cosmetic` + `dropsMinted`; `dropsGrant` alanı
+ *           (iOS/web sözleşmesi) yalnız basım BEKLİYORSA dolu ("PENDING_M2"
+ *           değeri tarihseldir; katalog tohumlanmamış ortamda kalır).
+ *  seri   — DONE bitiş tek Daily Streak'i ilerletir (transaction sonrası,
+ *           `m4.seri.seriIlerlet`; DERSLER KARAR 3). VOID ilerletmez.
  *
  * İşçi yok (§4.2): finish senkron replay.
  */
@@ -35,8 +43,13 @@ import { Prisma, SkRunStatus } from '@prisma/client';
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
+import logger from '../../core/config/logger';
 import { mergeFallBoard, type Board, type MergeFallBoardRow } from '../sk-arena/board.reader';
+import { kurulaKademe } from '../sk-arena/kurul.kademe';
+import { MF_DROP_ANAHTARI, basilanSeriler, basilmisAnahtarlar, kozmetikDto, kozmetikleriBas, type KozmetikDto } from '../sk-arena/m4.kozmetik';
+import { seriIlerlet } from '../sk-arena/m4.seri';
 import { MF } from '../sk-arena/merge-fall.rules';
+import { pickCosmetic } from '../sk-klavye/packs.rules';
 import { TIK_SAKLAMA_MS, saniyeyeIndir, type MergeFallFiyatKaynagi } from './merge-fall.fiyat';
 import {
   mfDrops,
@@ -95,8 +108,12 @@ export interface MfSonuc {
   keycaps: number;
   overflow: boolean | null;
   gold: number;
-  drops: MfDrop[];
+  /** S5-c': her drop'un kozmetiği (seri no basıldıysa dolu). */
+  drops: Array<MfDrop & { cosmetic: KozmetikDto | null }>;
+  /** Yalnız basım BEKLİYORSA dolu (tarihsel değer); basıldıysa ya da drop yoksa null. */
   dropsGrant: 'PENDING_M2' | null;
+  /** S5-c': drop'lar envantere basıldı mı (drop yoksa false). */
+  dropsMinted: boolean;
   speed: MfSpeed;
 }
 
@@ -171,8 +188,25 @@ export async function basla(uid: string, kaynak: MergeFallFiyatKaynagi, now = ne
 
 type OyunSatiri = Prisma.SkMergeFallGameGetPayload<Record<string, never>>;
 
+type HamSonuc = Omit<MfSonuc, 'drops' | 'dropsMinted'> & { drops: MfDrop[] };
+
+/** Drop'un kozmetik kimliği — sunucunun zarıyla (`pickBps`), prototip `mergeFallDrop`. */
+const dropKozmetigi = (d: MfDrop) => pickCosmetic(d.rarity, d.pickBps).id;
+
+/** Ham yanıta basım durumu: seri numaraları basım kaydından (sıra = drop sırası). */
+async function basimli(h: HamSonuc): Promise<MfSonuc> {
+  const seriler = h.drops.length ? await basilanSeriler(MF_DROP_ANAHTARI(h.id)) : null;
+  const basildi = seriler != null;
+  return {
+    ...h,
+    drops: h.drops.map((d, i) => ({ ...d, cosmetic: kozmetikDto(dropKozmetigi(d), seriler?.[i] ?? null) })),
+    dropsGrant: h.drops.length && !basildi ? 'PENDING_M2' : null,
+    dropsMinted: basildi,
+  };
+}
+
 /** Kayıtlı oyundan yanıt — replay yeniden koşar (saf, ucuz); sayılar kayıtla aynı. */
-function sonucGovdesi(g: OyunSatiri, firstDropDoneOnce: boolean): MfSonuc {
+function sonucGovdesi(g: OyunSatiri, firstDropDoneOnce: boolean): HamSonuc {
   const seed = Number(g.seed);
   const moves = hamleleriOku(g.movesJson);
   const samples = ornekleriOku(g.volSamplesJson);
@@ -200,6 +234,41 @@ function sonucGovdesi(g: OyunSatiri, firstDropDoneOnce: boolean): MfSonuc {
   };
 }
 
+/** Drop'ları bas (çağıranın transaction'ı). Katalog yoksa bekler; oyun düşmez. */
+async function droplariBas(tx: Prisma.TransactionClient, uid: string, gameId: string, drops: readonly MfDrop[]) {
+  return kozmetikleriBas(tx, {
+    uid,
+    anahtar: MF_DROP_ANAHTARI(gameId),
+    refId: gameId,
+    kozmetikIdleri: drops.map(dropKozmetigi),
+    kazanim: 'EARNED_DROP',
+    etiket: 'Merge Fall',
+    aciklama: `SK Merge Fall ${gameId} drops: ${drops.map((d) => `#${d.index} ${d.rarity}`).join(', ')}`,
+  });
+}
+
+/**
+ * Geriye dönük basım (S5-b'nin `PENDING_M2` oyunları): oyuncunun DONE ve
+ * drop'lu, kaydı olmayan oyunları — drop'lar bitişteki AYNI hesapla (tohum +
+ * kimlik + gerçek geçmiş) yeniden çıkarılır. İdempotent; basılan oyun sayısı.
+ */
+export async function bekleyenDroplariBas(uid: string, limit = 50): Promise<number> {
+  const oyunlar = await prisma.skMergeFallGame.findMany({
+    where: { userId: uid, status: SkRunStatus.DONE, dropTier: { not: null } },
+    orderBy: [{ startedAt: 'asc' }, { id: 'asc' }],
+  });
+  const basilmis = await basilmisAnahtarlar(oyunlar.map((g) => MF_DROP_ANAHTARI(g.id)));
+  let basilan = 0;
+  for (const g of oyunlar.filter((x) => !basilmis.has(MF_DROP_ANAHTARI(x.id))).slice(0, limit)) {
+    const h = sonucGovdesi(g, await oncekiDropVarMi(uid, g));
+    if (h.status !== 'DONE' || h.drops.length === 0) continue;
+    const s = await prisma.$transaction((tx) => droplariBas(tx, uid, g.id, h.drops));
+    if (s === 'BASILDI') basilan += 1;
+    if (s === 'KATALOG_YOK') break;
+  }
+  return basilan;
+}
+
 /** Bu oyundan ÖNCE bitmiş bir oyunda drop çıkmış mı (prototip `firstDropDone`). */
 async function oncekiDropVarMi(uid: string, g: { id: string; startedAt: Date }): Promise<boolean> {
   const n = await prisma.skMergeFallGame.count({
@@ -212,7 +281,7 @@ export async function bitir(uid: string, gameId: string, moves: MfMove[], kaynak
   const g = await prisma.skMergeFallGame.findFirst({ where: { id: gameId, userId: uid } });
   if (!g) throw new HttpError(404, 'Merge Fall game not found', { gameId }, 'GAME_NOT_FOUND');
   const firstDropDone = await oncekiDropVarMi(uid, g);
-  if (g.status !== SkRunStatus.OPEN) return sonucGovdesi(g, firstDropDone);
+  if (g.status !== SkRunStatus.OPEN) return basimli(sonucGovdesi(g, firstDropDone));
 
   const t = now.getTime();
   const bas = g.startedAt.getTime();
@@ -231,7 +300,7 @@ export async function bitir(uid: string, gameId: string, moves: MfMove[], kaynak
   const gold = r.ok && !voidReason ? mfGameGold(r.score) : 0;
   const kayit: OrnekKaydi = { source: MF_KAYNAK_ANAHTARI, samples };
 
-  await prisma.$transaction(async (tx) => {
+  const odendi = await prisma.$transaction(async (tx) => {
     const yazildi = await tx.skMergeFallGame.updateMany({
       where: { id: g.id, status: SkRunStatus.OPEN },
       data: {
@@ -248,7 +317,7 @@ export async function bitir(uid: string, gameId: string, moves: MfMove[], kaynak
       },
     });
     // Yarışan ikinci finish: satır artık OPEN değil → ödül yazılmaz, kayıtlı sonuç döner.
-    if (yazildi.count === 0 || voidReason || !r.ok) return;
+    if (yazildi.count === 0 || voidReason || !r.ok) return false;
     await applyMutationTx(tx, {
       userId: uid,
       kind: 'SK_MERGE_FALL_REWARD',
@@ -259,16 +328,25 @@ export async function bitir(uid: string, gameId: string, moves: MfMove[], kaynak
       pool: 'MAIN',
       description: `SK Merge Fall ${g.id} score ${r.score} → ${gold} gold`,
     });
+    if (drops.length) await droplariBas(tx, uid, g.id, drops);
+    return true;
   });
+  if (odendi) await seriIlerlet(uid, MF_ODUL_ANAHTARI(g.id));
 
   const son = await prisma.skMergeFallGame.findUniqueOrThrow({ where: { id: g.id } });
-  return sonucGovdesi(son, firstDropDone);
+  return basimli(sonucGovdesi(son, firstDropDone));
 }
 
 // ── okumalar ─────────────────────────────────────────────────────────────────
 
 export async function oyunlarim(uid: string, limit = 20): Promise<{ games: MfOyunOzeti[] }> {
   await hesapVarMi(uid);
+  // S5-c': bekleyen drop'lar (S5-b `PENDING_M2`) geriye dönük basılır; okuma düşmez.
+  try {
+    await bekleyenDroplariBas(uid);
+  } catch (error) {
+    logger.warn('sk.merge_fall.cosmetic_backfill_failed', { userId: uid, error: String((error as Error)?.message ?? error).slice(0, 200) });
+  }
   const n = Math.min(Math.max(1, Math.floor(limit) || 20), 50);
   const satirlar = await prisma.skMergeFallGame.findMany({ where: { userId: uid }, orderBy: [{ startedAt: 'desc' }, { id: 'desc' }], take: n });
   return {
@@ -291,6 +369,6 @@ export async function oyunlarim(uid: string, limit = 20): Promise<{ games: MfOyu
 export async function kurul(uid: string, now = new Date()): Promise<Board<MergeFallBoardRow> & { dayStart: string }> {
   await hesapVarMi(uid);
   const dayStart = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-  const b = await mergeFallBoard({ dayStart, now: new Date(now.getTime() + 1), viewerId: uid, top: 20 });
+  const b = await kurulaKademe(await mergeFallBoard({ dayStart, now: new Date(now.getTime() + 1), viewerId: uid, top: 20 }), now);
   return { ...b, dayStart: dayStart.toISOString() };
 }

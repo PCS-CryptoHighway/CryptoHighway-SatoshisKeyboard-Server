@@ -154,6 +154,12 @@ export type EconomyMutationKind =
   /** LASER koşusu ödülü (sunucu replay'i tutunca), anahtar `sk-lfk-reward:<runId>`. */
   | 'SK_LFK_REWARD'
   /**
+   * S5-a′: LFK eşyasına `+` / reforge bedelinin İZİ (gold düşümü aynı
+   * transaction'da `consumeUserItemByCode`; `deltaGold: 0`, `items` −gold),
+   * anahtar `sk-lfk-forge:<uid>:<attemptId>`.
+   */
+  | 'SK_LFK_FORGE_COST'
+  /**
    * LSA odak seansı: bankrol ayırma (negatif P1X, 100.000 = 1.000 $,
    * `sk-focus-stake:<sessionId>`) ve bitişte bankrolün MAIN'e dönüşü +
    * gold (`sk-focus-payout:<sessionId>`).
@@ -175,6 +181,15 @@ export type EconomyMutationKind =
    * `mergefall:<id>` eski uçtan). Karar Server DURUM S5-d.
    */
   | 'SK_BTC_FALL_PAYOUT'
+  /**
+   * M4 bağları (S5-c', 2026-10-02): M4 oyunlarının KOZMETİK basımı — `items`
+   * ile `SK_COSMETIC` satırları (seri no = `SkWallet.serialCounter`), para
+   * hareketi yok. Merge Fall drop'ları oyun başına TEK kayıt
+   * `sk-merge-fall-drops:<gameId>` · royale kürsüsü (1. epic, 2.–3. rare)
+   * `sk-royale-cosmetic:<royaleId>:<uid>`. Geriye dönük basım aynı anahtarla
+   * (idempotent). Tek yazıcı `sk-arena/m4.kozmetik.ts`.
+   */
+  | 'SK_M4_COSMETIC'
   /**
    * CARAVAN · OFFICIAL (h.50) — resmi mağazadan Gold'la alım. Gold düşümü
    * `consumeUserItemByCode` ile aynı transaction'da; bu kayıt bedelin İZİ +

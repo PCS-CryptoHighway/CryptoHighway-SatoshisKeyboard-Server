@@ -9,7 +9,7 @@
    "nasil": [
     "Odds are shown before you buy and add up to 100%.",
     "Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.",
-    "Every opening also has a small fee in the pack’s currency: 1 gold or 0.2 H2O."
+    "Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.01 KEYS."
    ],
    "prototip": "The same verifiable dice as the keyboard reforge, on the game server. A cosmetic pack takes a second roll to pick one cosmetic within its rarity. The odds you see are the ones the game server rolls against.",
    "urun": "On-chain verifiable randomness. Results are checkable by anyone.",
@@ -21,11 +21,11 @@
    "zincir": "both",
    "nedir": "An item from a pack can be sold back to the game for 85% of the pack price.",
    "nasil": [
-    "Only at the moment of opening: once you keep the item, the offer is gone.",
+    "Only right after opening: for 60 seconds, and only for your latest pack. Opening another pack or using the item ends the offer.",
     "Only for pack items. Drops can’t be cashed.",
     "So bad luck costs at most 15% of the pack price."
    ],
-   "prototip": "The refund is paid in the currency you opened with: 102 gold for a Scroll Pack, 170 gold for a Cosmetic Pack.",
+   "prototip": "The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.",
    "urun": "gold packs pay back gold. KEYS packs are priced in key: spent key go to the for-sale stock and the 85% is paid in key from that stock, never from the treasury. H2O packs return H2O to the treasury and pay back from treasury H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs",
@@ -37,9 +37,9 @@
   "packs.currency": {
    "baslik": "Pack currencies",
    "zincir": "both",
-   "nedir": "Packs here are opened with in-game currency: gold or H2O.",
+   "nedir": "Packs here are opened with in-game currency: gold, H2O or KEYS.",
    "nasil": [
-    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold or 30 H2O, a Cosmetic Pack 200 gold or 45 H2O.",
+    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS.",
     "These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds."
    ],
    "prototip": "Prices and odds come from the game server; if your balance is short, the opening is refused and nothing is taken.",
@@ -52,16 +52,28 @@
    ]
   },
   "packs.gift": {
+   "baslik": "Gift pack",
+   "zincir": "both",
+   "nedir": "One Cosmetic Pack is free, once per account.",
+   "nasil": [
+    "It opens like any pack, with no price and no chain fee, and sells back like a 200-gold pack: 170 gold."
+   ],
+   "prototip": "The game server opens it once for your connected account; the button goes away after that.",
+   "urun": "A new player’s first 30 minutes include a pack opening. The design doesn’t say that pack is free.",
+   "urunKarari": true,
+   "kararRef": "Design doc · First release (first 30 minutes); early plan (free pack)"
+  },
+  "packs.openings": {
    "baslik": "Your openings",
    "zincir": "both",
    "nedir": "Every pack you open is listed, newest first.",
    "nasil": [
     "Each line keeps the pack, the price, the result and the dice roll, so any opening can be checked later."
    ],
-   "prototip": "The list is kept on the game server with your account.",
-   "urun": "A new player’s first 30 minutes include a pack opening. The design doesn’t say that pack is free.",
+   "prototip": "The list is kept on the game server with your account; the gift pack is listed like any other opening.",
+   "urun": "Game server: one SkPackOpening row per opening, read newest first from GET /sk/packs/openings.",
    "urunKarari": true,
-   "kararRef": "Design doc · First release (first 30 minutes); early plan (free pack)"
+   "kararRef": "M2 note §3.4 · §4.3"
   }
  }
 }

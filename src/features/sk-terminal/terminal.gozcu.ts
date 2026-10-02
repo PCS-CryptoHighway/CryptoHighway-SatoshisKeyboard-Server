@@ -23,6 +23,11 @@
  *  · Bayraktan BAĞIMSIZ: `SK_TERMINAL_ENABLED` kapansa da açık pozisyon kapanır.
  *  · Payload'a güvenilmez: değişim olayında satır DB'den yeniden okunur
  *    (pub/sub `side` sözlüğü ve Decimal dizeleri bu yolu bozmaz).
+ *  · S2-b' (2026-10-01) DENEME BİTİŞİ: nabızla (2 sn) `denemeTara` — deneme
+ *    klavyesi biten açık pozisyon `trial-ended` ile kapanır (`terminal.deneme`;
+ *    fiyat bitiş anının tiki). Oyuncu hiç dönmese de pozisyon bitişte kapanır.
+ *    Boot penceresi bunu da bekletir. Sorgu yalnız klavyeli izlenen
+ *    pozisyonlar için (birincil anahtar listesi).
  */
 import { NotificationTopic } from '@prisma/client';
 
@@ -31,7 +36,8 @@ import logger from '../../core/config/logger';
 import { publisher } from '../../core/config/redis';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { checkTriggers, nextTrailAnchor, type Position } from '../sk-piyasa/perps.rules';
-import { satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
+import { klavyeRefi, satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
+import { denemesiBitenleriKapat } from './terminal.deneme';
 import { TAZE_MS } from './terminal.fiyat';
 import { pozisyonuKapat } from './terminal.service';
 
@@ -52,6 +58,7 @@ type Izlenen = {
 };
 
 type Kapatici = typeof pozisyonuKapat;
+type DenemeKapatici = (now: Date, secim: { ids: string[] }) => Promise<number>;
 type Pencere = { startedAt: number; windowMs: number };
 
 export class TerminalGozcusu {
@@ -62,16 +69,48 @@ export class TerminalGozcusu {
   private durum: BeslemeDurumu | null = null;
   private nabizZamanlayici: NodeJS.Timeout | null = null;
   private pencere: Pencere = { startedAt: 0, windowMs: 0 };
+  private denemeTaraniyor = false;
 
-  constructor(private readonly kapat: Kapatici = pozisyonuKapat) {}
+  constructor(
+    private readonly kapat: Kapatici = pozisyonuKapat,
+    private readonly denemeKapat: DenemeKapatici = (now, secim) => denemesiBitenleriKapat(now, secim),
+  ) {}
 
   /** Watcher `start()`'ında: pencereyi paylaşır, nabzı başlatır. */
   baslat(pencere: Pencere): void {
     this.pencere = pencere;
     this.nabiz(Date.now());
     if (this.nabizZamanlayici) return;
-    this.nabizZamanlayici = setInterval(() => this.nabiz(Date.now()), NABIZ_MS);
+    this.nabizZamanlayici = setInterval(() => {
+      const t = Date.now();
+      this.nabiz(t);
+      void this.denemeTara(t);
+    }, NABIZ_MS);
     this.nabizZamanlayici.unref?.();
+  }
+
+  /**
+   * S2-b' — deneme klavyesi biten açık pozisyonları kapatır (prototip
+   * `engine.ts:203-230`). Yalnız klavyeli izlenen pozisyonlar sorulur; bitiş
+   * kontrolü ve kapanış `terminal.deneme`de (bitiş anının tiki). Boot penceresi
+   * içinde kapatmaz. Üst üste binmez. Kapanan sayısını döner.
+   */
+  async denemeTara(now: number): Promise<number> {
+    if (this.denemeTaraniyor) return 0;
+    if (this.pencere.windowMs > 0 && now - this.pencere.startedAt < this.pencere.windowMs) return 0;
+    const ids = [...this.izlenen.entries()]
+      .filter(([id, iz]) => !this.kapaniyor.has(id) && klavyeRefi(iz.pos.keyboardId) != null)
+      .map(([id]) => id);
+    if (ids.length === 0) return 0;
+    this.denemeTaraniyor = true;
+    try {
+      return await this.denemeKapat(new Date(now), { ids });
+    } catch (e) {
+      logger.error('sk-terminal:trial_sweep.failed', { err: String(e) });
+      return 0;
+    } finally {
+      this.denemeTaraniyor = false;
+    }
   }
 
   durdur(): void {
@@ -87,6 +126,7 @@ export class TerminalGozcusu {
     this.sonCanliTik = 0;
     this.durum = null;
     this.pencere = { startedAt: 0, windowMs: 0 };
+    this.denemeTaraniyor = false;
   }
 
   get izlenenSayisi(): number {

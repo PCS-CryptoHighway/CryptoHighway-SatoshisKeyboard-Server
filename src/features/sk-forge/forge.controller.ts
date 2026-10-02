@@ -22,12 +22,14 @@ export const forgeVurusSchema = z.object({
     keyboardId: z.string({ required_error: 'keyboardId is required' }).min(1).max(64),
     boost: z.boolean({ required_error: 'boost is required', invalid_type_error: 'boost must be true or false' }),
     copy: z.boolean({ required_error: 'copy is required', invalid_type_error: 'copy must be true or false' }),
+    // S2-k · `copy: false` iken harcanacak aynı-eşya kopyası (prototip `material: <id>`).
+    materialId: z.string().min(1).max(64).nullable().optional(),
   }),
 });
 
 export const forgeOnizlemeSchema = z.object({
   params: z.object({ keyboardId: z.string().min(1).max(64) }),
-  query: z.object({ boost: bayrak.optional(), copy: bayrak.optional() }).passthrough(),
+  query: z.object({ boost: bayrak.optional(), copy: bayrak.optional(), material: z.string().min(1).max(64).optional() }).passthrough(),
 });
 
 export const forgeDefterSchema = z.object({
@@ -66,8 +68,9 @@ export async function forgeEsyalarHandler(req: AuthRequest, res: Response, next:
 
 export async function forgeOnizlemeHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    // Malzeme yalnız Copy Scroll (§4.2): `copy` verilmezse true.
-    res.json(await onizleme(uidOf(req), req.params.keyboardId, sorgu(req.query.boost, false), sorgu(req.query.copy, true)));
+    // Malzeme: `copy` verilmezse Copy Scroll; `copy=0&material=<id>` aynı eşya (S2-k).
+    const material = typeof req.query.material === 'string' && req.query.material ? req.query.material : null;
+    res.json(await onizleme(uidOf(req), req.params.keyboardId, sorgu(req.query.boost, false), sorgu(req.query.copy, true), material));
   } catch (error) {
     next(error);
   }
@@ -75,8 +78,8 @@ export async function forgeOnizlemeHandler(req: AuthRequest, res: Response, next
 
 export async function forgeVurusHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    const { strikeId, keyboardId, boost, copy } = req.body;
-    const { cevap, yeni } = await vur(uidOf(req), { strikeId, keyboardId, boost, copy });
+    const { strikeId, keyboardId, boost, copy, materialId } = req.body;
+    const { cevap, yeni } = await vur(uidOf(req), { strikeId, keyboardId, boost, copy, materialId: materialId ?? null });
     res.status(yeni ? 201 : 200).json(cevap);
   } catch (error) {
     next(error);

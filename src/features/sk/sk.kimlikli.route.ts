@@ -44,6 +44,7 @@ import akisRouter, { SK_FLOW_BAYRAGI } from '../sk-akis/akis.route'; // M3-S4-D
 import seffaflikRouter, { SK_TRANSPARENCY_BAYRAGI } from '../sk-seffaflik/seffaflik.route'; // M3-S4-D
 import arenaRouter, { SK_ARENA_BAYRAGI } from '../sk-arena/arena.route'; // M4 · S5-c
 import kesimRouter, { SK_KESIM_BAYRAGI } from '../sk-kesim/kesim.route'; // M3-A
+import ajanRouter, { SK_AJAN_BAYRAGI } from '../sk-ajan/ajan.route'; // S6 · sk-ajan
 import { skKapisi, skModulKapisi } from './sk.controller';
 // M3-B · efsane · konsey · oy · hall — kendi bayrağı router'ın içinde.
 import efsaneRouter from '../sk-efsane/efsane.route';
@@ -76,6 +77,8 @@ import {
 } from '../sk-paket/paket.controller';
 import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
 import sunumRouter from '../sk-sunum/sunum.route'; // M5 · S6-c (rol + SK_PRESENTER_ENABLED kapısı router'ın içinde)
+import kusanmaRouter from '../sk-klavye/kusanma.route'; // S2-b'
+import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../sk-klavye/kusanma.service'; // S2-b'
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -93,6 +96,8 @@ router.use('/onboarding', skModulKapisi(SK_ONBOARDING_BAYRAGI));
 router.use('/onboarding/arcade', skModulKapisi(SK_ARCADE_BAYRAGI));
 // M1-D (2026-09-27): CryptoTerminal — kendi bayrağı, KAPALI DOĞAR.
 router.use('/terminal', skModulKapisi(SK_TERMINAL_BAYRAGI), terminalRouter);
+// S2-b' (2026-10-01): klavye kuşanma — kendi bayrağı, KAPALI DOĞAR.
+router.use('/keyboard', skModulKapisi(SK_TERMINAL_KLAVYE_BAYRAGI), kusanmaRouter);
 // M3 · S4-A: Arcade modülü kendi kökünde; eski `/onboarding/arcade/*` uçları aşağıda takma ad.
 router.use('/arcade', skModulKapisi(SK_ARCADE_BAYRAGI), arcadeRouter);
 router.use(efsaneRouter); // M3-B
@@ -110,6 +115,8 @@ router.use('/merge-fall', skModulKapisi(SK_MERGE_FALL_BAYRAGI), mergeFallRouter)
 router.use('/arena', skModulKapisi(SK_ARENA_BAYRAGI), arenaRouter); // M4 · S5-c
 // M3-A (S3-A): kesim + kulvarlar + board'lar — `/sk/boards*` · `/sk/cutoff*`; kapalı doğar.
 router.use(['/boards', '/cutoff'], skModulKapisi(SK_KESIM_BAYRAGI));
+// S6 · sk-ajan: SK·AI izleme/koşul uyarıları + üç an — `/sk/agent*`; kapalı doğar.
+router.use('/agent', skModulKapisi(SK_AJAN_BAYRAGI), ajanRouter);
 router.use('/', kesimRouter);
 router.use('/sunum', sunumRouter); // M5 · S6-c presenter
 
@@ -124,6 +131,9 @@ router.use('/sunum', sunumRouter); // M5 · S6-c presenter
  *       `starterKit {grantedAt}` (G4: gold 300 · H2O 40 · Standard klavye · Master · 3 Copy/1 Boost,
  *       hesap başına bir kez; M2 öncesi bağlanmış hesap ilk okumada alır) · `activity` (son 30 `SK_*`
  *       geçit kaydı). Adres yok; KEYS alanı M3'te.
+ *       S2-e' — `balances.keyUnits` (KEYS defteri `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
+ *       `connectPrompt {canAsk, asksLeft}` (plan §0.3: iki soru hakkı — strike sonu + trial
+ *       bitişi; erteleme düşer, bağlıyken 0; ne zaman sorulacağı istemcinin kararı).
  *     tags: [SK]
  *     responses:
  *       200: { description: Sunucu-otoriter sheet durumu + bakiye/klavye/kit/etkinlik; adres TAŞIMAZ }
@@ -142,6 +152,11 @@ router.get('/wallet', cuzdanDurumuHandler);
  *       Misafir hesap CH'nin kendi linkGuestAccount yoluyla kalıcı hesaba geçer.
  *       h.34 KARAR: ilk bağlanmada 10.000 sanal $ (1.000.000 P1X) başlangıç
  *       paketi bir kez verilir (starterPack.grantedAt); "Not now" vermez.
+ *       KARAR 36 — "bağlı" tek tanım: Apple/Google token kanıtı. Bağlama + paket + kit +
+ *       trial hesap başına BİR kez, üç yoldan aynı tek fonksiyonla: bu uç ·
+ *       `POST /users/me/link` · `POST /users` (ikisinde de yalnız Apple/Google kanıtlı
+ *       token; e-posta yolu almaz). Zaten bağlıysa 200 (created false). Doğum tarihsiz (WEB)
+ *       misafir `birthDate` verir (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403).
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -152,6 +167,7 @@ router.get('/wallet', cuzdanDurumuHandler);
  *             required: [provider]
  *             properties:
  *               provider: { type: string, enum: [APPLE, GOOGLE] }
+ *               birthDate: { type: string, description: 'YYYY-MM-DD; yalnız doğum tarihsiz (WEB) misafirde zorunlu' }
  *     responses:
  *       201: { description: İlk bağlama yazıldı }
  *       200: { description: Zaten bağlıydı — ilk kayıt değişmedi }
@@ -336,7 +352,8 @@ router.get('/onboarding/arcade/entry/:id', arcadeDurumHandler);
 
 // ═══ M2 · S2-b — QUANTUM REFORGE, SK motoru (`SK_FORGE_ENABLED`, kapalı doğar) ═══
 // Tek örs iki motor (h.29 B): CH motoru `/refinement/*` dokunulmaz; burası SK
-// klavye ve Master'ı. Bağlanmamış hesapta her uç 409 ACCOUNT_REQUIRED (h.34).
+// klavye ve Master'ı. Bağlanmamış hesapta (KARAR 36: Apple/Google kanıtı yok)
+// her uç 409 ACCOUNT_REQUIRED (h.34).
 export const SK_FORGE_BAYRAGI = 'SK_FORGE_ENABLED';
 router.use('/forge', skModulKapisi(SK_FORGE_BAYRAGI));
 
@@ -358,11 +375,13 @@ router.get('/forge/items', forgeEsyalarHandler);
  * /sk/forge/preview/{keyboardId}:
  *   get:
  *     summary: Sıradaki adım · bedel · şans · engel (saf kural, yazma yok)
+ *     description: "S2-k: + balances {gold, usd (cent), keys (keyUnits)} · material {type copy|item, keyboardId} · copies [{id, tier, plus, serial, equipped, openPosition}] · failNote {en, tr}. KEYS adımı bakiye yetmezse NO_KEYS (KEYS_REQUIRED artık üretilmez)."
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: keyboardId, required: true, schema: { type: string } }
  *       - { in: query, name: boost, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
  *       - { in: query, name: copy, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
+ *       - { in: query, name: material, schema: { type: string }, description: "S2-k: copy=0 iken harcanacak aynı-eşya kopyasının SkKeyboard.id'si" }
  *     responses:
  *       200: { description: "{ step: {type, from, to, index}, cost: {gold, usd (cent), keys}, chanceBps, blocker (kod|null), blockerText {en, tr}|null, masterOk }" }
  *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
@@ -379,6 +398,8 @@ router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOn
  *       Başarısızlıkta eşya YANMAZ; Copy Scroll (ve boost ise Boost Scroll), gold ve
  *       sanal $ düşer. Scroll'lar CH REFINEMENT_COPY_SCROLL / REFINEMENT_BOOST_SCROLL.
  *       Boost bu motorda şansı %100 yapar. Seri CH kapısından (recordActivity EXECUTE).
+ *       S2-k: Paragon dönüşümünden itibaren KEYS de düşer (deltaKeyUnits; yetmezse 409 NO_KEYS).
+ *       copy=false + materialId = aynı eşya (kopya CONSUMED; MATERIAL_NOT_IDENTICAL · MATERIAL_IN_USE).
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -392,6 +413,7 @@ router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOn
  *               keyboardId: { type: string }
  *               boost: { type: boolean }
  *               copy: { type: boolean }
+ *               materialId: { type: string, nullable: true, description: "S2-k: copy=false iken aynı-eşya kopyası" }
  *     responses:
  *       201: { description: "{ success, roll: {nonce, clientSeed, bps, seedHash, serverSeed|null}, item: SkKeyboardDTO, log: SkForgeLogDTO, seed: {hash, rotated}, streak: {currentStreak}|null }" }
  *       200: { description: Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok }
@@ -478,6 +500,8 @@ router.use('/packs', skModulKapisi(SK_PAKET_BAYRAGI));
  *     description: >
  *       Çıplak dizi. `price`/`chainFee`/`buyback` `{gold, h2o}` (gold tam, H2O centi);
  *       `odds` `[{id, label, weightBps, rarity}]`, toplam 10 000 bps. KEYS yok (M3).
+ *       S2-k (2026-10-02): üstteki "KEYS yok" eskidi — `keys` sütunu döndü (keyUnits, 1 KEYS = 1e8);
+ *       Cosmetic Pack `gift: {available, valueGold, buyback}`, Scroll Pack `gift: null`.
  *     tags: [SK]
  *     responses:
  *       200: { description: Paket listesi }
@@ -490,6 +514,7 @@ router.get('/packs', paketListesiHandler);
  * /sk/packs/open:
  *   post:
  *     summary: Bir paket aç (openingId ile idempotent; ücret = fiyat + zincir ücreti)
+ *     description: "S2-k: currency keys (ücret keyUnits'ten; yetmezse 409 INSUFFICIENT_KEYS) · gift true (Cosmetic Pack, ücretsiz, cüzdan başına bir kez; ikincisi 409 GIFT_PACK_USED; Scroll'da 400 GIFT_PACK_COSMETIC_ONLY). balances + keyUnits."
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -502,6 +527,7 @@ router.get('/packs', paketListesiHandler);
  *               openingId: { type: string, description: "İstemci üretir, 8–64 [A-Za-z0-9_-]" }
  *               packId: { type: string, enum: [scroll, cosmetic] }
  *               currency: { type: string, enum: [gold, h2o] }
+ *               gift: { type: boolean, description: "S2-k: cüzdan başına bir kez ücretsiz Cosmetic Pack; currency gerekmez (gold kaydedilir); keys de geçerli para" }
  *     responses:
  *       201: { description: "{opening, balances} — açıldı" }
  *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }
