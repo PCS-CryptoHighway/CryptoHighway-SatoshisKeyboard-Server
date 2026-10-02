@@ -32,7 +32,7 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 167,
+  "kayit": 168,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
@@ -41,7 +41,7 @@
   "UYUSMUYOR": 20,
   "DOGRULANDI": 58,
   "DOGRULANAMADI": 56,
-  "READER_KARARI": 33
+  "READER_KARARI": 34
  },
  "kayitlar": [
   {
@@ -11410,6 +11410,55 @@
     "kisa": {
      "en": "At most one push a day, only when a signal needs you.",
      "tr": "Günde en çok bir bildirim; yalnız bir sinyal seni beklerken."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · Satoshi’s Keyboard Train server",
+     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "EOXH6TD0",
+   "anahtar": "p04-ders-kosulu-rozet-seferi",
+   "kategori": "ekonomi_oyun",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "P04 ders koşulu (T4) seferler arası sayılır: oyuncunun bu dersteki BITTI|IFLAS sefer sayısı ROZET_SEFER'e eşit olduğu seferde bir kez tutar; P04'te tur = sefer (KARAR 39)",
+   "gercek_deger": "ROZET_SEFER = 5 (biten P04 seferi)",
+   "kaynak": {
+    "ad": "Reader KARARI (DERSLER KARAR 48)",
+    "url": null,
+    "erisim_tarihi": "2026-10-02",
+    "canli_olcum": null,
+    "karar_satiri": "DERSLER.md KARAR 48 (P04 koşulu seferler arası, tetik bir kez) · KARAR 39 (P04 hedefTur 1) · KARAR 35 K5 · pilot icerik/pilotlar/P04-T013-destek-direnc.html:201 (rozet önerisi 5 tur)"
+   },
+   "kanit": "Server src/features/sk-train/kalip.kayit.ts bolgeEki.kosulTuttu · tur.service.ts kosulTuttu (aynı işlemde SkTrainSefer BITTI|IFLAS sayımı) · tests/sk/sk-train-k.test.ts P04 koşulu. Sayıyı ders vermiyor; pilotun değeri (KARAR 10).",
+   "kullanim": [
+    {
+     "no": 784,
+     "kalem": "P04 ders koşulu eşiği",
+     "deger": "ROZET_SEFER = 5",
+     "dosya": "Server/src/content/sk/train/dersler/p04.json",
+     "satir": 28,
+     "oyuncu_gordugu_yer": "henüz yok — ödül tablosu satırı null (KARAR 32 b, 35)",
+     "not": "ders-yalnız sabit; kalıp tablosunda yok"
+    },
+    {
+     "no": 785,
+     "kalem": "P04 koşul kuralı (eşitlik, bir kez)",
+     "deger": "bitenSefer === ROZET_SEFER",
+     "dosya": "Server/src/features/sk-train/kalip.kayit.ts",
+     "satir": 178,
+     "oyuncu_gordugu_yer": "henüz yok",
+     "not": "T4 anahtarı sefer başına; eşitlik ömürde bir kez tutar"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "The zone lesson’s goal counts across campaigns: it is met on your 5th finished one.",
+     "tr": "Bölge dersinin hedefi seferler boyunca sayılır: 5. biten seferinde tutar."
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",

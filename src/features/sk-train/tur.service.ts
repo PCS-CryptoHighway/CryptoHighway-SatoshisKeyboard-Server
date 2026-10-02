@@ -137,6 +137,11 @@ export interface TrainSeferTanimi {
 }
 
 /** Sefer kapanışında kalıba verilen tur özeti (TS-2a `TpSlTurOzeti` biçimi). */
+/** Kalıbın sefer koşuluna verilen oyuncu geçmişi (KARAR 48). */
+export interface SeferGecmisi {
+  bitenSefer: number;
+}
+
 export interface SeferTurOzeti {
   durum: TrainTurDurumu;
   oyuncuKarari: boolean;
@@ -178,8 +183,12 @@ export interface KalipEki {
    * örneğini (canlı 1s, yoksa aggTrades) mumlarla zaman sırasında verir.
    */
   siradakiOlayMs?(sabitler: DersSabitleri, durumVerisi: unknown): number | null;
-  /** Sefer BITTI|IFLAS olurken dersin kendi başarı koşulu (TS-5 T4 `kosulTuttu`); yoksa söylenmez. */
-  kosulTuttu?(sabitler: DersSabitleri, turlar: readonly SeferTurOzeti[]): boolean;
+  /**
+   * Sefer BITTI|IFLAS olurken dersin kendi başarı koşulu (TS-5 T4 `kosulTuttu`); yoksa söylenmez.
+   * `gecmis.bitenSefer` = oyuncunun bu dersteki BITTI|IFLAS sefer sayısı, bu sefer DAHİL
+   * (aynı işlemde satırlardan; KARAR 48 — P04 koşulu seferler arası sayılır).
+   */
+  kosulTuttu?(sabitler: DersSabitleri, turlar: readonly SeferTurOzeti[], gecmis: SeferGecmisi): boolean;
   /**
    * TS-K · POST /sefer/:id/tur: oyuncu gövdesini iç karara çevirir — sunucunun
    * ölçtüğü bağlam (ATR mumları, defter, bakiye) eklenir; istemci hesap/bağlam
@@ -1178,7 +1187,7 @@ export class TurServisi implements HatServisi {
       }
       if (Object.keys(seferVeri).length) await tx.skTrainSefer.update({ where: { id: sefer.id }, data: seferVeri });
       if (seferSonu) {
-        seferSonu.kosulTuttu = await this.kosulTuttu(tx, t, sefer.id);
+        seferSonu.kosulTuttu = await this.kosulTuttu(tx, t, sefer);
         await this.karneYaz(tx, t, sefer, seferSonu.durum);
       }
     }
@@ -1187,13 +1196,16 @@ export class TurServisi implements HatServisi {
   }
 
   /** Kalıbın sefer koşulu (TS-5 T4); kalıp söylemiyorsa ya da hata atarsa undefined (geçiş geri alınmaz). */
-  private async kosulTuttu(tx: Tx, t: SkTrainTur, seferId: string): Promise<boolean | undefined> {
+  private async kosulTuttu(tx: Tx, t: SkTrainTur, sefer: { id: string; userId: string; dersId: string }): Promise<boolean | undefined> {
     const kalip = this.kalip(t.kalip);
     if (!kalip?.kosulTuttu) return undefined;
     try {
-      const turlar = await tx.skTrainTur.findMany({ where: { seferId }, orderBy: { sira: 'asc' }, select: { durum: true, oyuncuKarari: true, netP1x: true, sonucJson: true } });
+      const turlar = await tx.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' }, select: { durum: true, oyuncuKarari: true, netP1x: true, sonucJson: true } });
       const ozet = turlar.map((x) => ({ durum: x.durum, oyuncuKarari: x.oyuncuKarari, netP1x: x.netP1x === null ? null : Number(x.netP1x), sonuc: herkeseAcikSonuc(x.sonucJson) }));
-      return kalip.kosulTuttu(motorOku(t.sonucJson).sabitler, ozet);
+      // KARAR 48: bu seferin durumu yukarıda yazıldı → sayım onu da içerir. Tek açık sefer
+      // (`SkTrainSefer_tek_acik`) aynı dersin iki seferinin aynı anda kapanmasını engeller.
+      const bitenSefer = await tx.skTrainSefer.count({ where: { userId: sefer.userId, dersId: sefer.dersId, durum: { in: ['BITTI', 'IFLAS'] } } });
+      return kalip.kosulTuttu(motorOku(t.sonucJson).sabitler, ozet, { bitenSefer });
     } catch (error) {
       logger.error('sk.train.kosul_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
       return undefined;
