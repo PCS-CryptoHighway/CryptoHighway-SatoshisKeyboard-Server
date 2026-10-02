@@ -24,7 +24,7 @@
    "en",
    "tr"
   ],
-  "anahtar": 862,
+  "anahtar": 864,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -42,7 +42,7 @@
    "arcade": 47,
    "events": 23,
    "rozet": 6,
-   "terminal": 120,
+   "terminal": 122,
    "klavye": 1,
    "zaman": 1,
    "ajan": 129,

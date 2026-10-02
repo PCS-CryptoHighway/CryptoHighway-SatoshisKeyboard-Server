@@ -1,13 +1,13 @@
 SK I18N EVİ · MUTASYON KARNESİ (S-A2 2026-09-28 · yeniden tohum 862 anahtar 2026-09-30)
 
-M0 · dokunulmamış kopya → YEŞİL  (✅ SK I18N PARİTE TUTUYOR — 862/862 anahtar EN+TR · TR bekleyen 0 · 24 grup · boş 0 · yer tutuculu 93 (EN=TR).)
+M0 · dokunulmamış kopya → YEŞİL  (✅ SK I18N PARİTE TUTUYOR — 864/864 anahtar EN+TR · TR bekleyen 0 · 24 grup · boş 0 · yer tutuculu 93 (EN=TR).)
 M1 · TR'den bir anahtar silinir
     ✓ çıkış 1 (beklenen 1) · 'I2 PARİTE' adıyla: EVET
       ✕ I2 PARİTE: bar:menu TR'de yok (bekleyen listesinde de değil)
 M2 · EN'e fazladan anahtar
     ✓ çıkış 1 (beklenen 1) · 'I2 PARİTE' adıyla: EVET
       ✕ I2 PARİTE: bar:yeni.anahtar TR'de yok (bekleyen listesinde de değil)
-      ✕ I6 MANİFEST: anahtar 862 ≠ dosyalarda 863
+      ✕ I6 MANİFEST: anahtar 864 ≠ dosyalarda 865
 M3 · TR değeri boş
     ✓ çıkış 1 (beklenen 1) · 'I3 BOŞ' adıyla: EVET
       ✕ I3 BOŞ: tr/cip:achievements
@@ -33,7 +33,7 @@ M9 · TR yer tutucusu düşer
       ✕ I5 YER TUTUCU: iz:sonOlcum EN ['p1'] ≠ TR []
 M10 · manifest toplamı elle
     ✓ çıkış 1 (beklenen 1) · 'I6 MANİFEST' adıyla: EVET
-      ✕ I6 MANİFEST: anahtar 245 ≠ dosyalarda 862
+      ✕ I6 MANİFEST: anahtar 245 ≠ dosyalarda 864
 M11 · manifest grup sayısı elle
     ✓ çıkış 1 (beklenen 1) · 'I6 MANİFEST' adıyla: EVET
       ✕ I6 MANİFEST: grup sayıları dosyalarla ayrışıyor [('bar', 6), ('bar', 7)]
@@ -42,7 +42,7 @@ M12 · manifest yerTutucu eksik
       ✕ I5 YER TUTUCU: manifest ['iz:sonOlcum'] dosyalarla ayrışıyor
 M13 · EN klasörü yok
     ✓ çıkış 2 (beklenen 2) · 'ÖLÇÜLEMEDİ' adıyla: EVET
-      ⚠️  ÖLÇÜLEMEDİ — /private/var/folders/c8/29ktcdbx5916x5_r5b0q95b00000gq/T/tmpzr40qte0/kok/src/content/sk/i18n/en ya da index.json yok. Temiz DEĞİL.
+      ⚠️  ÖLÇÜLEMEDİ — /private/var/folders/c8/29ktcdbx5916x5_r5b0q95b00000gq/T/tmpfflrjsio/kok/src/content/sk/i18n/en ya da index.json yok. Temiz DEĞİL.
 M14 · TR eksik ama bekleyen listesinde (izinli, KONTROL)
     ✓ çıkış 0 (beklenen 0) · 'TR bekleyen 1' adıyla: EVET
 M15 · bekleyen listede ama TR'de duruyor
