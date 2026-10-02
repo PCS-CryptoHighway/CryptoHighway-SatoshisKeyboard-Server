@@ -1,0 +1,17 @@
+# sk-pnl-yuzde-tek-kural mutasyon karnesi (2026-10-02) — her mutant önce tsc, sonra kendi testi; geri alma committed sürüme
+# tur 1 (b8b76c6f):
+P1 src/features/sk-terminal/terminal.klasik.kapanis.ts: YESIL (KACTI) · tests/sk/sk-dalga-s3-entegrasyon.test.ts · Tests:       11 passed, 11 total
+P2 src/features/leverage/activeMission/activeMission.service.ts: KIRDI · tests/leverage/leverage.wallet-flow.test.ts · Tests:       1 failed, 19 passed, 20 total
+P3 src/features/leaderboard/pnl-yuzdesi.ts: KIRDI · tests/leverage/leverage.wallet-flow.test.ts · Tests:       2 failed, 18 passed, 20 total
+P4 src/features/leverage/activeMission/activeMission.service.ts: KIRDI · tests/leverage/leverage.wallet-flow.test.ts · Tests:       1 failed, 19 passed, 20 total
+G1 src/features/sk-kesim/kesim.rules.ts: KIRDI · tests/sk/kesim-gold-olcek.test.ts · Tests:       1 failed, 1 total
+G2 src/features/sk-kesim/kesim.rules.ts: KIRDI · tests/sk/kesim-gold-olcek.test.ts · Tests:       1 failed, 1 total
+A1 src/features/sk-arcade/arcade-tur.rules.ts: KIRDI · tests/sk/arcade-kar-toplami.test.ts · Tests:       2 failed, 1 passed, 3 total
+A2 src/features/sk-kesim/kesim.kaynak.ts: KIRDI · tests/sk/arcade-kar-toplami.test.ts · Tests:       1 failed, 2 passed, 3 total
+A3 src/features/sk-arcade/arcade.service.ts: KIRDI · tests/sk/arcade-kar-toplami.test.ts · Tests:       1 failed, 2 passed, 3 total
+T1 src/features/leverage/deployment/deployment.service.ts: KIRDI · tests/leverage/klasik-sk1-acilis.test.ts · Tests:       1 failed, 26 passed, 27 total
+K0 kontrol (mutantsiz, 5 suite): YESIL · Tests:       62 passed, 62 total
+# tur 2 (P1 kaçtı → test güçlendirildi, yeniden):
+P1 src/features/sk-terminal/terminal.klasik.kapanis.ts: KIRDI · tests/sk/sk-dalga-s3-entegrasyon.test.ts · Tests:       1 failed, 10 passed, 11 total
+K0 kontrol (mutantsiz, 5 suite): YESIL · Tests:       11 passed, 11 total
+# SONUÇ: 10/10 mutant kendi testini kırdı (P1 ikinci turda), kontrol yeşil

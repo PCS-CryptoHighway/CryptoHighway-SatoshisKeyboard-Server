@@ -1,5 +1,16 @@
 # DURUM — Server
 
+## 2026-10-02 · DENETIM-FLOAT A + C — tek yuvarlama kuralı (dal `sk-pnl-yuzde-tek-kural`, worktree `../Server-pnl-yuzde`, taban `origin/sk` @ `3eab805d`; Opus 5.5 · Medium) · **`sk`ye BİRLEŞMEDİ — orkestra**
+- **Kaynak:** `DENETIM-FLOAT-2026-10-02.md` (proje kökü) › A ve C.
+- **A · Pro liderlik yüzdesi:** tekil kapanış tam, "hepsini kapat" `toFixed(2)` gönderiyordu (ölçüldü: 3 000 oyuncuda 2 425 ortalama farklı, 126 rank). Şimdi üç üretici (`activeMission.service.ts` tekil + toplu, `terminal.klasik.kapanis.ts`) `leaderboard/pnl-yuzdesi.ts` › `pnlYuzdesi` → Decimal dizesi; `craftedP1x` önce sütun ölçeğine (6 hane, yarım sıfırdan uzağa — toplu CH_13 yolu yuvarlanmamış PnL taşıyordu). Kuyruk tipi `pnlPercent: string | number` (eski işler).
+- **C · arcade:** tahta (`arcade.service` › board, SQL SUM kaldırıldı) ve kesim kulvarı (`kesim.kaynak` › ARCADE_KAYNAGI) `arcadeKarToplami` — tamsayı P1X toplamı, sıradan bağımsız, ödenen P1X'e eşit.
+- **C · trailPct:** `deployment.service` istemci float'ını 6 haneye getirir; MARKET ve LIMIT aynı sayıyı görür; 6 haneye 0 olan değer 422 (önce satıra 0.000000 trailing yazılıyordu).
+- **C · kesim imzası:** kod değişmedi; nöbet: süitin bütün `SkCutoff` satırlarında digest saklanan `goldQty`/`h2oCenti`dan yeniden kurulur (K12) + 20 000 kulvar bileşimi (`tests/sk/kesim-gold-olcek.test.ts`).
+- **Nöbetler:** `leverage.wallet-flow` (CH_13 tekil = toplu, 7 haneli PnL) · `sk-dalga-s3` E8/E10 (Classic tekil = toplu, >2 haneli ekonomi) · `klasik-sk1-acilis` K2 · `sk-kesim` K12 · `kesim-gold-olcek` · `arcade-kar-toplami`.
+- **Mutasyon karnesi** `tools/nobet/sk-pnl-yuzde-mutasyon-karnesi.txt`: 10/10 kendi testini kırdı (P1 ilk turda kaçtı → test güçlendirildi), kontrol yeşil.
+- **Kanıt:** `tsc` src 0 · tests 0 · hedef süitler 20/20 (261 test) yeşil — test DB `cryptohighway_sk_floatdenetim_test`, Redis kendi 6439 (PID ile kapatıldı).
+- **Bu dalda DEĞİL:** strike `sonucGovdesi` gösterim farkı (B) → `sk-prisma-kesin`.
+
 ## 2026-10-02 · ÖDÜL METNİ — Rewards kampanyası ve oyuncuya giden P1X dizeleri sanal $ (dal `sk-odul-metin`, worktree `../Server-odul-metin`, taban `origin/sk` @ `d0a4f1dc`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 - **Bulgu (iOS K1–K4):** Rewards kartı *"Ten P1X a day for your first seven days."* okuyordu. Kaynak: `src/seed/start.ts` › `seedRewardCampaigns` → `RewardCampaign.description` (dev DB satırı `reward-campaign-new-user-daily`, salt okundu) → `GET /rewards/campaigns/active` → iOS `RewardsView` `campaign.description` (istemcide çeviri yok).
 - **Onarım:** metin `src/content/odul-kampanya/odul-kampanya.icerik.ts` (EN + TR `pending`, KARAR 23 onayı ayrı); sayı gömülmez — `{gunluk}` görevlerin TEK günlük ödülünden `sanalDolarMetni` (iOS `SKSanalDolar.metin` biçimi, `para.rules.ts`), `{gun}` süreden. Uç `req.locale` ile kurar (TR pending → EN); görevler tek ödül taşımıyorsa DB metni kalır (ortalama uydurulmaz). Tohum aynı kapıdan yazar: `$0.10 a day in virtual $ for your first 7 days. …`. Dev DB'ye yazılmadı → tohum yeniden koşana dek DB eski metni taşır, uç onu oyuncuya geçirmez.
