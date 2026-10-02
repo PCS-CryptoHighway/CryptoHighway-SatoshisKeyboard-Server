@@ -78,44 +78,44 @@
    }
   },
   "tr": {
-   "baslik": "Defteri oku, çıkışın bedelini bil",
+   "baslik": "Emir defterini oku, çıkışı fiyatla",
    "vaat": "10.000 sat. Fiyat ne kadar düşer?",
    "nasilCalisir": [
     "Üç parite, Binance'ten canlı emir defterleri.",
     "Sütun sırası her turda karışır.",
-    "Her deftere VIRTUAL $10.000 satarsın.",
+    "Her emir defterine VIRTUAL $10.000 satarsın.",
     "Satış, alışları en üstten aşağı doğru yer.",
-    "Defter derinleştikçe fiyat daha az geri çekilir.",
+    "Emir defteri derinse fiyat daha az geri çekilir.",
     "Tutarın orta fiyattan coin'e çevrilir.",
     "Orta fiyat: en iyi alış ile satışın ortası.",
     "Kayma: ortalama dolumun orta fiyattan farkı.",
     "Merdiven: orta altındaki alışlar · kesik: 10.000.",
-    "Kilide dek defterler 3 sn'de bir yenilenir.",
-    "Dolum, kilitten 3 sn sonraki taze defterle olur.",
-    "Her defter en çok 100 puan; tur 300.",
+    "Kilide dek emir defterleri 3 sn'de bir yenilenir.",
+    "Dolum kilitten 3 sn sonraki emir defteriyle olur.",
+    "Her emir defteri en çok 100 puan; tur 300.",
     "2× sapma 85, 10× sapma 50, 100× sapma 0 puan.",
     "%0,001 altındaki gerçek %0,001 sayılır.",
-    "Defter biterse gerçek bir alt sınırdır (≥).",
+    "Emir defteri biterse gerçek bir alt sınırdır (≥).",
     "Puan yalnız kaymadan; ücret puanı değiştirmez.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
     "Derinlik ücreti küçültmez.",
     "Çıkış maliyeti = kayma + ücret.",
     "Büyük piyasa değeri kendi kendine satılmaz.",
-    "Çıkış kapasitesi: defterin şu an kaldırdığı.",
+    "Çıkış kapasitesi: emir defterinin şimdi aldığı.",
     "Çıkış kaydırıcısı: 100 ile 100.000 arası sat.",
-    "Defter yoksa sayı yok: OFFLINE, tur yok.",
-    "Dolumda defter yoksa: OFFLINE, puan yok."
+    "Emir defteri yoksa sayı yok: OFFLINE, tur yok.",
+    "Dolumda emir defteri yoksa: OFFLINE, puan yok."
    ],
    "sonucCumleleri": {
-    "ikiKatIcinde": "Üçü de defterin 2 katı içinde.",
+    "ikiKatIcinde": "Üçü de emir defterinin 2 katı içinde.",
     "ikiKatIcinde-2": "{{ince}} 10.000 için {{kayma}} verdi.",
     "ikiKatIcinde-3": "Aynı para, {{oran}} itiş.",
     "kaymaFazla": "{{kotu}}'de {{tahmin}} bekledin.",
-    "kaymaFazla-2": "Defter {{kayma}} verdi, {{kat}} fazla.",
+    "kaymaFazla-2": "Emir defteri {{kayma}} verdi, {{kat}} fazla.",
     "kaymaFazla-3": "10.000'inin {{toplam}}'ı çıkarken gitti.",
     "kaymaFazla-4": "Ücret dahil.",
     "kaymaAz": "{{kotu}}'de {{tahmin}} bekledin.",
-    "kaymaAz-2": "Defter yalnız {{kayma}} verdi.",
+    "kaymaAz-2": "Emir defteri yalnız {{kayma}} verdi.",
     "kaymaAz-3": "Okuduğundan {{kat}} daha çok taşıdı.",
     "kalinKipirdamadi": "{{kalin}} neredeyse kıpırdamadı: %0,001 altı.",
     "kalinKayma": "Aynı 10.000 {{kalin}}'de: {{kalinKayma}}.",
@@ -131,7 +131,7 @@
    "kurulum": { "aralik": "5m", "kosul": "derin-defter-dolu" },
    "soru": {
     "en": "Sell 10,000 into this book. Guess the slippage.",
-    "tr": "Bu deftere 10.000 sat. Kaymayı tahmin et."
+    "tr": "Bu emir defterine 10.000 sat. Kaymayı tahmin et."
    },
    "secenekler": [
     { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
@@ -141,7 +141,7 @@
    "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
    "neden": {
     "en": "The fresh book 3 s after your lock decides it.",
-    "tr": "Kilitten 3 sn sonraki taze defter karar verir."
+    "tr": "Kilitten 3 sn sonraki emir defteri karar verir."
    }
   },
   {
@@ -150,7 +150,7 @@
    "kurulum": { "aralik": "5m", "kosul": "orta-defter-dolu" },
    "soru": {
     "en": "Sell 10,000 into this book. Guess the slippage.",
-    "tr": "Bu deftere 10.000 sat. Kaymayı tahmin et."
+    "tr": "Bu emir defterine 10.000 sat. Kaymayı tahmin et."
    },
    "secenekler": [
     { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
@@ -160,7 +160,7 @@
    "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
    "neden": {
     "en": "The fresh book 3 s after your lock decides it.",
-    "tr": "Kilitten 3 sn sonraki taze defter karar verir."
+    "tr": "Kilitten 3 sn sonraki emir defteri karar verir."
    }
   },
   {
@@ -169,7 +169,7 @@
    "kurulum": { "aralik": "5m", "kosul": "sig-defter-dolu" },
    "soru": {
     "en": "Sell 10,000 into this book. Guess the slippage.",
-    "tr": "Bu deftere 10.000 sat. Kaymayı tahmin et."
+    "tr": "Bu emir defterine 10.000 sat. Kaymayı tahmin et."
    },
    "secenekler": [
     { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
@@ -179,7 +179,7 @@
    "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
    "neden": {
     "en": "The fresh book 3 s after your lock decides it.",
-    "tr": "Kilitten 3 sn sonraki taze defter karar verir."
+    "tr": "Kilitten 3 sn sonraki emir defteri karar verir."
    }
   }
  ],

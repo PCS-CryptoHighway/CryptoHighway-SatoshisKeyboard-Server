@@ -15,7 +15,7 @@
     "Seri günü, kararı verdiğin UTC günüdür; bir gün bir kez sayılır.",
     "Canlı fiyat yoksa: OFFLINE, yeni bir şey açılmaz. Açık tur bekler; kaçan mumlar borsanın gerçek geçmiş kaydından okunur.",
     "O kayıt da okunamazsa tur VOID olur: defterinde kalır, hiçbir şeye sayılmaz.",
-    "Train'de tur, sefer ya da yol için gold ve rozet verilmez: miktar kararlaşmadı."
+    "Train'de tur, sefer ya da patika için gold ve rozet verilmez: miktar kararlaşmadı."
    ],
    "prototip": "Her turu, ücreti ve sonucu oyun sunucusu yürütür, sen yokken de; telefonun yalnız gösterir. Fiyat Binance'ten canlı gelir, hiçbir mum uydurulmaz.",
    "dengeler": [
@@ -50,18 +50,18 @@
    ]
   },
   "train.paths": {
-   "baslik": "Yollar",
-   "nedir": "Derslerden bir merdiven. İlk yol açıktır; her yol bir sonrakini açar.",
+   "baslik": "Patikalar",
+   "nedir": "Derslerden bir merdiven. İlk patika açıktır; her patika bir sonrakini açar.",
    "nasil": [
-    "Sonraki yol, bulunduğun yolun kapanış seferini bitirince açılır: o yolun fikirlerini birlikte kullanan sefer.",
-    "Yoldaki her dersi bitirmen gerekmez. Kapanış seferi yeter.",
-    "Yolun içindeki dersler serbesttir; yalnız yoldan yola geçiş kilitlidir.",
+    "Sonraki patika, bulunduğun patikanın kapanış seferini bitirince açılır: o patikanın fikirlerini birlikte kullanan sefer.",
+    "Patikadaki her dersi bitirmen gerekmez. Kapanış seferi yeter.",
+    "Patikanın içindeki dersler serbesttir; yalnız patikadan patikaya geçiş kilitlidir.",
     "Bitmek, kuralın sonuna kadar oynamaktır. Tamamlanan sefer de iflas da sayılır; kâr şartı yok.",
     "VOID sefer sayılmaz.",
-    "Kilitli yol, onu neyin açtığını tek satırla söyler.",
-    "Yolun ders sayısı şu an yayında olanlardır."
+    "Kilitli patika, onu neyin açtığını tek satırla söyler.",
+    "Patikanın ders sayısı şu an yayında olanlardır."
    ],
-   "prototip": "Yolları oyun sunucusu biten seferlerinden açar. Yol satın alınmaz, atlanmaz."
+   "prototip": "Patikaları oyun sunucusu biten seferlerinden açar. Patika satın alınmaz, atlanmaz."
   },
   "train.truemind": {
    "baslik": "TRUE MIND",
@@ -81,7 +81,7 @@
     "DŌJŌ: LFA pratiği.",
     "CRYPTOTERMINAL: Fun terminali, canlı fiyat ve VIRTUAL $.",
     "ARCADE: canlı fiyatta yukarı ya da aşağı turları.",
-    "Orada o yerin kendi kurallarıyla oynarsın. Ders turu değildir; derse ya da yola sayılmaz."
+    "Orada o yerin kendi kurallarıyla oynarsın. Ders turu değildir; derse ya da patikaya sayılmaz."
    ],
    "prototip": "Her yer kendi kaydını oyun sunucusunda tutar; bu bölüm yalnız onları açar."
   },
@@ -91,7 +91,7 @@
    "nasil": [
     "Zorlaştırmak için hiçbir ayar değişmez: ücret, mum ve sınırlar derslerinkidir.",
     "Zor, çünkü tek seferde birden çok fikri birleştirir, daha uzun sürer ve ipucu satırı göstermez; açıklama ⓘ'sinde kalır.",
-    "Üstüne kurulduğu yolun kapanış seferinden sonra açılır.",
+    "Üstüne kurulduğu patikanın kapanış seferinden sonra açılır.",
     "Kilitliyken onu neyin açtığını tek satırla söyler. Satın alınmaz, atlanmaz."
    ],
    "prototip": "Oyun sunucusu onu biten seferlerinden açar.",
@@ -196,16 +196,16 @@
   },
   "train.ders.p07": {
    "baslik": "Çıkış kapasitesi",
-   "nedir": "Satış, alışları en üstten aşağı doğru yer. Defter ne kadar derinse fiyat o kadar az geri çekilir. Büyük piyasa değeri kendi kendine satılmaz. Çıkış kapasitesi, defterin şu an ne kadarını kaldırabildiğidir.",
+   "nedir": "Satış, alışları en üstten aşağı doğru yer. Emir defteri ne kadar derinse fiyat o kadar az geri çekilir. Büyük piyasa değeri kendi kendine satılmaz. Çıkış kapasitesi, emir defterinin şu an ne kadarını kaldırabildiğidir.",
    "nasil": [
-    "Her birinde 10.000 VIRTUAL $ sat. Defterleri oku. Kaymayı tahmin et.",
-    "Dolum, kilitten sonraki defterle hesaplanır.",
+    "Her birinde 10.000 VIRTUAL $ sat. Emir defterlerini oku. Kaymayı tahmin et.",
+    "Dolum, kilitten sonraki emir defteriyle hesaplanır.",
     "Canlı borsa emir defteri, 2,5 sn'de bir yenilenir.",
     "Tutarın orta fiyattan coin'e çevrilir ve kademe kademe satılır.",
     "Kayma = ort. dolum ile orta fiyat farkı.",
     "Çıkış maliyeti = kayma + ücret.",
     "Her dolum %0,1 ücret öder (VIRTUAL $); derinlik onu küçültmez.",
-    "Puan yalnız kaymadan. Defter yoksa sayı da yok."
+    "Puan yalnız kaymadan. Emir defteri yoksa sayı da yok."
    ],
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   },
