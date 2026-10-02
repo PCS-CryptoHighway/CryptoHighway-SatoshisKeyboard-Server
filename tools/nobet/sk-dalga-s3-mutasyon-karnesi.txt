@@ -1,44 +1,78 @@
 SERVER-3 DALGASI · BİRLEŞİM BAĞLARI · MUTASYON KARNESİ (2026-10-02)
 
-M0 · dokunulmamış ağaç → YEŞİL  (Tests:       7 passed, 7 total)
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       11 passed, 11 total · strike Tests:       1 passed, 1 total)
 A1 · LSA klavyesi kendi okuması (trialIsle yok)
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E1'): EVET
       ● E1 · (a) LSA klavyesi = terminalin kuşanma cevabı › bayrak açık + kuşanılı deneme bitmiş + kendi klavyesi → deneme EMBER, seans KENDİ klavyesiyle (Standard +2)
 A2 · FOCUS maç kaldıracı kuşanılı klavyeden
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E2'): EVET
       ● E2 · (a) FOCUS maç pozisyonu seansın donmuş kaldıracıyla › Paragon +3 ile başlayan seans 2,3×; ortada Standard +0 kuşanılsa da pozisyon 2,3×; maç dışı pozisyon kuşanılı klavyeden
 A3 · DUEL maç kaldıracı kuşanılı klavyeden
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E4'): EVET
       ● E4 · (b) düello pozisyonu anlık görüntü kaldıracıyla › Standard +0 ile kurulan düelloda Paragon +3 kuşanmak kaldıracı büyütmez; rakip kendi görüntüsünde
 A4 · maç dalı kaldıracı S2-b′ hâli (kb null → 1,0×)
-    ✓ derlendi · KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       2 failed, 9 passed, 11 total
     kendi testi kırıldı mı ('E2'): EVET
       ● E2 · (a) FOCUS maç pozisyonu seansın donmuş kaldıracıyla › Paragon +3 ile başlayan seans 2,3×; ortada Standard +0 kuşanılsa da pozisyon 2,3×; maç dışı pozisyon kuşanılı klavyeden
       ● E4 · (b) düello pozisyonu anlık görüntü kaldıracıyla › Standard +0 ile kurulan düelloda Paragon +3 kuşanmak kaldıracı büyütmez; rakip kendi görüntüsünde
 B1 · düello klavyesi bayrağa bakmaz
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E3'): EVET
       ● E3 · (b) düello kuruluşu S2-b′ bayrağına bağlı › bayrak kapalı → Paragon +3 kuşanılı oyuncu Fun 1,0× · 1 gold öder; pozisyon 1,0×
 B2 · düello kuruluşu biten denemeyi işlemez
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E7'): EVET
       ● E7 · (b) düello kuruluşu biten denemeyi önce işler › kuşanılı deneme bitmiş + kendi Standard +2 → düello görüntüsü Standard +2, deneme EMBER
 G1 · kuşanma ekranı Classic SK_1 satırını sayar
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E5'): EVET
       ● E5 · S2-b′ × S1-h30: Classic SK_1 satırı klavye yuvasını doldurmaz › terminal satırı yuvayı doldurur; aynı satır Classic kaynağına dönünce (MARKETPLACE, skMode null) yuva boş
 G2 · terminal yuvası maç pozisyonunu sayar
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E6'): EVET
       ● E6 · (f) tek Daily Streak — maç pozisyonu seriyi ayrıca işlemez › odak başlangıcı +1; seans içi pozisyon +0; maç dışı terminal açılışı +1
 F1 · maç pozisyonu seriyi ayrıca işler
-    ✓ derlendi · KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
     kendi testi kırıldı mı ('E6'): EVET
       ● E6 · (f) tek Daily Streak — maç pozisyonu seriyi ayrıca işlemez › odak başlangıcı +1; seans içi pozisyon +0; maç dışı terminal açılışı +1
+C1 · Classic kapanış yan etkileri hiç çağrılmaz
+    ✓ derlendi · KIRMIZI — Tests:       3 failed, 8 passed, 11 total
+    kendi testi kırıldı mı ('E8'): EVET
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E8 · Classic elle tek kapanış: REACTION + trade_position_closed + TrueMind + Pro liderlik kaydı (net %)
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E9 · Classic TP kapanışı: trade_tp_hit (seviyeyle) + liderlik; seri ve TrueMind yok
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E10 · "hepsini kapat": iki Classic satırı → satır başına bildirim + liderlik, seri yok, TrueMind TEK tik (hacim 2)
+C2 · Classic tek elle kapanışta seri (REACTION) yok
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('E8'): EVET
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E8 · Classic elle tek kapanış: REACTION + trade_position_closed + TrueMind + Pro liderlik kaydı (net %)
+C3 · TP bildirimi yok
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('E9'): EVET
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E9 · Classic TP kapanışı: trade_tp_hit (seviyeyle) + liderlik; seri ve TrueMind yok
+C4 · "hepsini kapat" toplu bayrağı geçmez
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('E10'): EVET
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E10 · "hepsini kapat": iki Classic satırı → satır başına bildirim + liderlik, seri yok, TrueMind TEK tik (hacim 2)
+C5 · toplu Classic hareketi TrueMind'a katılmaz
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('E10'): EVET
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E10 · "hepsini kapat": iki Classic satırı → satır başına bildirim + liderlik, seri yok, TrueMind TEK tik (hacim 2)
+C6 · her SK_1 satırı Classic sayılır
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('E11'): EVET
+      ● E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur › E11 · terminalin kendi satırı (SK_TERMINAL) elle kapanınca 1.3 yan etkisi almaz
+J1 · strike dökümü Prisma Json ile yazılır
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 1 total
+    kendi testi kırıldı mı ('J1'): EVET
+      ● J1 · First Strike imzası yazılan satırla doğrulanır › 6 kırpmaya duyarlı BTC ≥ 100.000 kapanışı: döküm bayt bayt, kanon aynı, imza doğrulanır
+J2 · eski hâl: Prisma Json + imza bellekteki d'den
+    ✓ derlendi · KIRMIZI — Tests:       1 failed, 1 total
+    kendi testi kırıldı mı ('J1'): EVET
+      ● J1 · First Strike imzası yazılan satırla doğrulanır › 6 kırpmaya duyarlı BTC ≥ 100.000 kapanışı: döküm bayt bayt, kanon aynı, imza doğrulanır
 KONTROL · yalnız yorum (yeşil KALMALI)
-    ✓ derlendi · YEŞİL — Tests:       7 passed, 7 total
+    ✓ derlendi · YEŞİL — Tests:       11 passed, 11 total
 
 SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
