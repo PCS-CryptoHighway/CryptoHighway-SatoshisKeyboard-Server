@@ -16,3 +16,14 @@ Süitler: tests/marketplace/coin-envanter-ve-bant.test.ts · tests/marketplace/c
 ✅ KONTROL · yalnız yorum değişir → YEŞİL · Tests:       12 passed, 12 total
 
 KARNE: 12/12 mutasyon kendi yasasını kırdı · kontrol ✅ (M5 ikinci koşuda; ilk koşu 11/12 + M5 DERLENMEDİ)
+
+── Seçili koşu (M13,M14,M15,M16,M17,M18,M19) ──
+✅ M13 · harita sorgusu coin dalını düşürsün [(d) harita coin satırını okur] → KIRMIZI · Tests:       1 failed, 17 passed, 18 total
+✅ M14 · harita 'sahip' yüklemi E8'i saymasın [(d) E8 > 0 coin sahiptir] → KIRMIZI · Tests:       2 failed, 16 passed, 18 total
+✅ M15 · harita aynı coinin iki satırını toplamasın [(d) adetE8 = Σ satır] → KIRMIZI · Tests:       1 failed, 17 passed, 18 total
+✅ M16 · net değer sorgusu coin dalını düşürsün [(e) coin net değere girer] → KIRMIZI · Tests:       4 failed, 14 passed, 18 total
+✅ M17 · fiyatsız coin sessizce 0 sayılsın [(e) fiyat yoksa ölçülemedi] → KIRMIZI · Tests:       3 failed, 15 passed, 18 total
+✅ M18 · günlük görüntü işi offline'da da yazsın [(e) eksik toplam görüntüye girmez] → KIRMIZI · Tests:       1 failed, 17 passed, 18 total
+✅ M19 · portföy işçisi offline'da da yazsın [(e) ikinci yazıcı aynı kural] → KIRMIZI · Tests:       1 failed, 17 passed, 18 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · Tests:       18 passed, 18 total
+KARNE: 7/7 mutasyon kendi yasasını kırdı · kontrol ✅

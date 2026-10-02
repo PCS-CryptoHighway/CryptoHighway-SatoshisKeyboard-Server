@@ -5,8 +5,21 @@
 - **(b) h.31 bandı (BA57ZPK3):** coin LIMIT emri kabulde canlı Binance tikine göre: BUY 0,5–1,2× · SELL 0,8–2×, sınırlar dahil; dışı **400 `COIN_PRICE_OUT_OF_BAND`** (`details`: side, minPriceP1x, maxPriceP1x, referencePriceP1x, referenceAt, sourceTrace). Referans asgari tutar denetimiyle AYNI tik; tik yoksa 409 `PRICE_OFFLINE` (bant yedek fiyatla hesaplanmaz). MARKET emri ve genel ağ bantsız; defterde duran emir yeniden denetlenmez. Fark kayıtta: Binance referansı 5 dk ağırlıklı ortalama, bizde son canlı tik (tik kümesinde hacim yok). Kaynak izi `BA57ZPK3` iki kullanım satırı aldı (Server dosyası → iOS izler.py okumaz, ayna gerekmez).
 - **(c) Coin başına tazelik — ÖLÇÜLDÜ:** `tools/kaynak-izi/coin_tazelik_olc.py` (Binance aggTrades, son 24 tam saatin her saati, 2026-10-02 19:07 UTC) → `coin-tazelik-olcum.json`. Kural: eşik = max(5 sn, p99 işlem aralığı ↑ tam sn). | coin | p99 | eşik | 5 sn'de OFFLINE payı → yeni | BTC 1,1 sn · 5 sn · %0 → %0 | ETH 2,5 · 5 · %0,9 → %0,9 | SOL 3,9 · 5 · %1,1 → %1,1 | **JUP 38,8 · 39 sn · %57,5 → %5,0** | **PAXG 32,5 · 33 sn · %52,6 → %5,9** |. `COIN_TAZE_MS` literal, test ölçüm dosyasıyla karşılaştırır. Kasa + coin emri bu okuyucuyu kullanır; terminal/strike/arena `TAZE_MS` 5 sn'ye dokunulmadı. Kaynak izi `SZHA8KGQ`e kullanım satırı.
 - **Kanıt:** `tsc` 0 · kendi test DB `cryptohighway_sk_coin_test` + kendi Redis 6433 · YENİ `coin-envanter-ve-bant` 9/9 + `coin-tazelik` 3/3 · hedef `coin-rayi` · `coin-kasa` · `gold-cipi-nobeti` · `kaynak-izi` yeşil (6 süit 79 test, A2 fikstürü düzeltildikten sonra 9/9) · mutasyon `tools/nobet/coin_dilimi_mutasyon.py` **12/12** ısırdı + kontrol yeşil (karne `coin-dilimi-mutasyon-karnesi.txt`; M5 ilk koşuda derlenmedi → çapa düzeltildi, ikinci koşu KIRMIZI) · `bash tools/hooks/pre-push < /dev/null` **GEÇTİ** (24 kapı, 26 DB'siz nöbet 860/860; 494 sn — makine yükü 100+, bütçe uyarısı yükten) · kendi Redis 6433 PID'le kapatıldı.
-- **Açık / ölçülemedi:** eşik ötesi sessizlik (JUP/PAXG zamanın ~%5–6'sı) yine dürüst OFFLINE — bu ölçümün sonucu, yumuşatılmadı. Envanter haritası (`envanter-haritasi.service.ts:49`) ve oyun kuşanma uçları hâlâ `quantity > 0` okur: coin orada "sahip değil" görünür — oyun eşyası yüzeyi, bu dilimin kapsamı dışında, orkestraya not.
+- **Açık / ölçülemedi:** eşik ötesi sessizlik (JUP/PAXG zamanın ~%5–6'sı) yine dürüst OFFLINE — bu ölçümün sonucu, yumuşatılmadı. ~~Envanter haritası ve kuşanma uçları `quantity > 0` okur~~ → **2. commit'te kapandı** (aşağıda).
 
+- **2. commit · aynı roldeki sahiplik okuyucuları (orkestra 2026-10-02):** `grep -rn "quantity > 0\|quantity: { gt: 0"` ile 17 isabet tarandı.
+  | dosya:satır | eski | yeni |
+  |---|---|---|
+  | `envanter-haritasi.service.ts:49` | `quantity > 0` | `quantity > 0` **ya da** `quantityE8 > 0` (+ `quantityE8` seçilir) |
+  | `envanter-haritasi.kurulum.ts:99` | sahip = `quantity > 0` | sahip = `quantity > 0` ya da `E8 > 0`; aynı coinin satırları E8'de toplanır; sahip coin kartına `adetE8` (E8 metni) |
+  | `p1xelScore.service.ts:27` | `quantity > 0`, coin değeri 0 → **Kasa alımı PnL'de tam zarar** | coin = E8 × canlı Binance fiyatı (Kasa okuyucusu); tik yoksa uydurulmaz → `offlineCoins` |
+  | `jobs/memoryCore.job.ts` · `workers/portfolio.worker.ts` | her hesaba görüntü | `offlineCoins` doluysa o hesabın görüntüsü YAZILMAZ (sahte PnL düşüşü yok) |
+  | `user.item.service.ts:744 · 1011 · 1120` (oyun eşyası / kuşanılan / kuşan) | — | **değişmedi:** `item.game.slug` süzgeci var, coin eşyasının oyunu yok → coin hiç seçilemez |
+  | `refinement.service.ts:798 · 846` | — | **değişmedi:** yalnız `ITEM_BLUEPRINTS` kodları / hedef itemId (coin yok) |
+  | `sk-forge/forge.service.ts:606` | — | **değişmedi:** klavye kopyası düşümü (`gte: 1`), coin değil |
+  | `leaderboard.service.ts:453` · `orders.service.ts:115` · `seyirci.service.ts:121` · `hat-ocagi.icerik.ts:814` | — | **değişmedi:** kimlik hattı önek süzgeci (BUSHIDO_/TEMPEST_/TETSU_), coin giremez |
+  | `user.item.service.ts:118 · 314` | — | 1. commit'te düzeldi (liste + detay) |
+  Kanıt: `tsc` 0 · YENİ `coin-sahiplik` 6/6 (H1 saf harita · H2 servis · N1 canlı değer · N2 offline · N3 günlük iş · N4 portföy işçisi) · etkilenen süitler (envanter-haritasi-nobet, envanter-kanal, kozmetik-varyant, memoryCore ×4, side ×10, klasik-sk1, tpsl.band, coin ×3) **21 süit 353/353** · mutasyon M13–M19 **7/7** + kontrol yeşil (karnede ek bölüm).
 ### Sözleşme bloğu — iOS / web · yalnız EKLEME, eski alan silinmedi
 ```
 GET /users/:id/items            (liste)   ·   GET /users/:id/items/:userItemId   (detay, aynı alanlar)
@@ -23,6 +36,8 @@ POST /marketplace/deployments  (coin ağı, type LIMIT)
       BUY  0.5×–1.2× · SELL 0.8×–2× canlı referans (P1X/coin, 100 P1X = 1 $), sınır dahil
   Kontrol sırası: adım/asgari adet (400) → canlı tik (409 PRICE_OFFLINE) → asgari tutar (400) → bant (400)
 
+GET /users/:id/items/harita kartı: sahip coin kartında adetE8 "25000000" (adet 0 kalır); genel kartta alan yok.
+GET /pnl/stats · /pnl/analysis (= /pcs/stats · /pcs/analysis): offlineCoins ["PAXG"] → net değer o coin olmadan, ÖLÇÜLEMEDİ (boş dizi = tam).
 Kasa + coin emri tazeliği: BTC/ETH/SOL 5 sn · JUP 39 sn · PAXG 33 sn (son işlemden). İstemci kendi
 OFFLINE rozetini 5 sn ile çiziyorsa PAXG/JUP'ta sunucu fiyat verirken "OFFLINE" gösterir → aynı sayıları kullanın.
 ```
