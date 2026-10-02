@@ -776,9 +776,22 @@ export const DUZELTMELER = {
   // "Design, not in the game yet" işareti aynen (D8 anlatımı bu dilimin değil). Hariç: terminal.*
   // (sk-terminal) · landing.* (landing.keyboard dışı, E-S). Test: tests/sk/quantum-reforge-adi.test.ts.
 
+  // ── Ranked açılışı ⓘ (C-R, DERSLER KARAR 56 (c) · RANKED-ACILIS-MIMARI-NOTU §2.2 c/e) ──
+  // Ağ ücreti bir Solana işleminin bedelidir; oyunda zincir işlemi yok → ücret alınmaz, sunucu
+  // `networkFeeH2o: 0` yollar (terminal.rules.ts funBataryasi). Bütün ağ ücreti anlatısı ve
+  // Ranked bataryası "Design, not in the game yet:" önekini alır; demo H2O fiyatı ($0.10)
+  // `prototip`ten kalkar (uydurma sayı). Ranked kapalı (409 RANKED_NOT_OPEN) → bugün hiçbir
+  // Ranked bataryası ödenmez. Açılış günü (bayrakla aynı gün, ayrı commit) açılışla doğru olan
+  // satırlar önekten çıkar: craft.mode.nasil[1] · craft.battery.nasil[0] · craft.battery.prototip.
+  // Test: tests/sk/erisilen-bilgi-dogrulugu.test.ts (E-R).
+
   'craft.fee': {
-    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen)',
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge) · KARAR 56 (c): oyunda zincir işlemi yok, terminal.rules.ts funBataryasi networkFeeH2o 0 · terminal.service.ts kotasyon battery alanı sunucudan',
     alanlar: {
+      nedir: {
+        once: 'You never need SOL. The company pays the Solana fee through Kora and takes the same value from the transaction’s own currency.',
+        sonra: 'Design, not in the game yet: you never need SOL. The company pays the Solana fee through Kora and takes the same value from the transaction’s own currency.',
+      },
       nasil: {
         once: [
           'Ranked battery and gift H2O: the fee comes out in H2O.',
@@ -786,10 +799,42 @@ export const DUZELTMELER = {
           'The amount is the live price plus a small margin. Each confirmation screen shows it on its own line.',
         ],
         sonra: [
-          'Ranked battery and gift H2O: the fee comes out in H2O.',
-          'Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
-          'The amount is the live price plus a small margin. Each confirmation screen shows it on its own line.',
+          'Design, not in the game yet: for a Ranked battery and for gift H2O, the fee comes out in H2O.',
+          'Design, not in the game yet: reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
+          'Design, not in the game yet: the amount is the live price plus a small margin, and each confirmation screen shows it on its own line.',
         ],
+      },
+      prototip: {
+        once: '0.000015 SOL at the live SOL price ($150 if there is none), charged in H2O at an in-game $0.10 plus 5%, rounded up to 0.01 H2O.',
+        sonra: 'In the game there is no on-chain step, so no network fee is taken. The game server sends the fee as 0 H2O.',
+      },
+      dengeler: {
+        once: ['H2O taken as fees goes to the company, not the treasury, and selling it for SOL adds sell pressure.'],
+        sonra: ['Design, not in the game yet: H2O taken as fees goes to the company, not the treasury, and selling it for SOL adds sell pressure.'],
+      },
+    },
+  },
+
+  'craft.battery': {
+    kod: 'KARAR 56 (b)(c)(e) · terminal.service.ts modKapisi → 409 RANKED_NOT_OPEN (kotasyon + pozisyonAc; hiçbir Ranked bataryası ödenmez) · funBataryasi networkFeeH2o 0 · batteryRanked okunmaz (Server DURUM "yüklü sayaç ayrı karar")',
+    alanlar: {
+      nasil: {
+        once: [
+          'Cost: leverage × 1 gold + leverage × 1 H2O.',
+          'Each Ranked battery also pays the network fee in H2O, on its own line; that H2O goes to the company.',
+          'The H2O goes back to the treasury in one on-chain transaction; opening the position afterwards is instant.',
+          'Fun batteries and Ranked batteries are kept apart.',
+        ],
+        sonra: [
+          'Design, not in the game yet: the cost is leverage × 1 gold + leverage × 1 H2O.',
+          'Design, not in the game yet: each Ranked battery also pays the network fee in H2O, on its own line; that H2O goes to the company.',
+          'Design, not in the game yet: the H2O goes back to the treasury in one on-chain transaction; opening the position afterwards is instant.',
+          'Design, not in the game yet: Fun batteries and Ranked batteries are kept apart.',
+        ],
+      },
+      prototip: {
+        once: 'In-game balances.',
+        sonra: 'Ranked isn’t open yet, so no Ranked battery is paid today. In the game there is no on-chain step, so no network fee is taken.',
       },
     },
   },

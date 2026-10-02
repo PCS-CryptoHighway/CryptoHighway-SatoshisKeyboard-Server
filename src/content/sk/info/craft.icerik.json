@@ -21,12 +21,12 @@
    "zincir": "both",
    "nedir": "One Ranked battery opens one Ranked position.",
    "nasil": [
-    "Cost: leverage × 1 gold + leverage × 1 H2O.",
-    "Each Ranked battery also pays the network fee in H2O, on its own line; that H2O goes to the company.",
-    "The H2O goes back to the treasury in one on-chain transaction; opening the position afterwards is instant.",
-    "Fun batteries and Ranked batteries are kept apart."
+    "Design, not in the game yet: the cost is leverage × 1 gold + leverage × 1 H2O.",
+    "Design, not in the game yet: each Ranked battery also pays the network fee in H2O, on its own line; that H2O goes to the company.",
+    "Design, not in the game yet: the H2O goes back to the treasury in one on-chain transaction; opening the position afterwards is instant.",
+    "Design, not in the game yet: Fun batteries and Ranked batteries are kept apart."
    ],
-   "prototip": "In-game balances.",
+   "prototip": "Ranked isn’t open yet, so no Ranked battery is paid today. In the game there is no on-chain step, so no network fee is taken.",
    "urun": "Treasury program receives the H2O on-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Battery"
@@ -34,18 +34,18 @@
   "craft.fee": {
    "baslik": "Network fee in H2O",
    "zincir": "both",
-   "nedir": "You never need SOL. The company pays the Solana fee through the network-fee payer and takes the same value from the transaction’s own currency.",
+   "nedir": "Design, not in the game yet: you never need SOL. The company pays the Solana fee through the network-fee payer and takes the same value from the transaction’s own currency.",
    "nasil": [
-    "Ranked battery and gift H2O: the fee comes out in H2O.",
-    "Reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. On-chain swaps: inside the swap.",
-    "The amount is the live price plus a small margin. Each confirmation screen shows it on its own line."
+    "Design, not in the game yet: for a Ranked battery and for gift H2O, the fee comes out in H2O.",
+    "Design, not in the game yet: reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. On-chain swaps: inside the swap.",
+    "Design, not in the game yet: the amount is the live price plus a small margin, and each confirmation screen shows it on its own line."
    ],
-   "prototip": "0.000015 SOL at the live SOL price ($150 if there is none), charged in H2O at an in-game $0.10 plus 5%, rounded up to 0.01 H2O.",
+   "prototip": "In the game there is no on-chain step, so no network fee is taken. The game server sends the fee as 0 H2O.",
    "urun": "Network-fee payer; KEYS and H2O prices from Jupiter. The fee and its deduction settle in the same on-chain transaction.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (network fee)",
    "dengeler": [
-    "H2O taken as fees goes to the company, not the treasury, and selling it for SOL adds sell pressure."
+    "Design, not in the game yet: H2O taken as fees goes to the company, not the treasury, and selling it for SOL adds sell pressure."
    ]
   },
   "craft.trial": {
