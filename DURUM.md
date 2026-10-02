@@ -9,6 +9,7 @@ Kaynak: `DERSLER.md` KARAR 48 (uygulama satırı aynen). P04 pilot rozet koşulu
 - Kanıt: tsc src 0 · tsc tests 0 · Train + kaynak izi süitleri **17/17 · 828/828** (kendi DB `cryptohighway_sk_p04rozet_test` + Redis 6438) · `sk_train_icerik_guard` ✅ · `sk_odul_tablosu_guard` ✅ · mutasyon **5/5** (=== → >= · dersId süzgeci yok · IFLAS sayılmaz · bu sefer hariç · eşik 4).
 - Not (benim değil): `sk-train-k` W · "P05: 3 gün × 96 kapanış" testi yük > 100'de 15 sn sınırını aşıyor (tek başına 13,1 sn) — mutasyon koşularında ikinci kırmızı buydu; zaman aşımı bütçesi orkestranın kuyruğuna.
 - Ortam: Redis 6438 PID 39994 → kapanışta `kill 39994`. Test DB yerinde (silme Reader'ın).
+- Ek (orkestra isteği): `sk-train-k` W · "P05: 3 gün × 96 kapanış" testine test başına sınır `P05_TARAMA_SINIRI_MS = 60_000` (ölçülen 13,1 sn'nin ~4 katı; iddialar aynı) → yük 301'de 15,6 sn'de geçti (eski 15 sn sınırı kırmızı olurdu), süit **59/59**. Redis 6438 ikinci kez PID 9452 → `kill 9452`, port boş.
 
 ## 2026-10-02 · TRAIN · TS-K birleşim (dal `sk-train-k`, worktree `../Server-train-k`, taban `origin/sk-train` @ `40d71c71`; Opus 5.5 · High) — BİTTİ, `origin/sk-train-k` (sk'ye birleştirme Reader'ın; Server-3'ten sonra)
 Birleşen (sırayla, `--no-ff`, çakışmada iki taraf kalır — yalnız `DURUM.md` ve `train.route.ts` ithal satırı çakıştı, ikisi de birleşim): sk-train-tur 966ffa62 · p01 a3348a86 · p02 d0b0d365 · p03 f004e6c6 · p04 e7bf1615 · p06 aa3ce1ff · p07 d3070acb · p08 8a057cd8 · ilerleme 1a987d6b · icerik 5c21152f · bilgi 209ad03d → tsc 0.

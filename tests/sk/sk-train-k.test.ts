@@ -634,6 +634,8 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
   });
 
+  /** 288 kapanışlık tam tarama: tek başına 13,1 sn ölçüldü (yük ~120); yük > 100'de genel 15 sn sınırını aşıyordu → ~4 katı. İddialar aynı. */
+  const P05_TARAMA_SINIRI_MS = 60_000;
   it('P05: 3 gün × 96 kapanış boyunca kanca = pilot taraması birebir (kurulum tikler arası kalıcı; açık tur varken işaret yok)', async () => {
     const V = VEKTOR('p05.json');
     const M: Record<string, Mum[]> = Object.fromEntries(Object.entries(V.degerlendirme.mumlar15m as Record<string, Satir[]>).map(([sym, a]) => [sym, a.map(mum)]));
@@ -668,7 +670,7 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     simdi = w0[1].flagT + 5_001;
     canli = fiyatlar(w0[1].flagT);
     expect((await w2.tikle(new Date(simdi))).p05).toBe(0); // ilk tur hâlâ BEKLIYOR
-  });
+  }, P05_TARAMA_SINIRI_MS);
 
   it('P03: canlı fiyat aralıktan çıkınca (gerçek saniyeler) çağrı açılır = pilot olayı; oyuncu yokken, tek kez', async () => {
     const V = VEKTOR('p03.json');
