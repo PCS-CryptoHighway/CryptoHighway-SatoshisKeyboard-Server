@@ -77,16 +77,16 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
   });
 
   it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
-    // TT: 6 düzyazı satırı yeniden yazıldı → 0. Kalan bayrak yalnız sayı sabiti
-    // (P02 MULTS, P07 MERDIVEN; KARAR 10 gereği değişmez) — yayın kapısı (T6) bunları tutar.
+    // TT: 6 düzyazı satırı yeniden yazıldı → 0. 2. koşu (araç yöntem 6): yalnız sayı/ayraç
+    // satırı (P02 MULTS, P07 MERDIVEN; KARAR 10 gereği değişmez) skora girer, bayrak/ad saymaz.
     const OLCUM: Record<string, { skor: number; bayrakli: number; adIsabeti: number }> = {
       P01: { skor: 0, bayrakli: 0, adIsabeti: 0 },
-      P02: { skor: 0.0068, bayrakli: 1, adIsabeti: 1 },
+      P02: { skor: 0.0068, bayrakli: 0, adIsabeti: 0 },
       P03: { skor: 0, bayrakli: 0, adIsabeti: 0 },
       P04: { skor: 0, bayrakli: 0, adIsabeti: 0 },
       P05: { skor: 0, bayrakli: 0, adIsabeti: 0 },
       P06: { skor: 0.0028, bayrakli: 0, adIsabeti: 0 },
-      P07: { skor: 0.0677, bayrakli: 1, adIsabeti: 0 },
+      P07: { skor: 0.0677, bayrakli: 0, adIsabeti: 0 },
       P08: { skor: 0, bayrakli: 0, adIsabeti: 0 },
     };
     for (const d of DERSLER) {

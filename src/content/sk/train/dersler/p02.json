@@ -198,6 +198,6 @@
    }
   }
  ],
- "telif": { "skor": 0.0068, "bayrakli": 1, "adIsabeti": 1, "olcumTarihi": "2026-10-02" },
+ "telif": { "skor": 0.0068, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
  "pilotKaynagi": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html"
 }
