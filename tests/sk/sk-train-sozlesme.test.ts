@@ -605,14 +605,23 @@ describe('Ö · ödül tablosu (KARAR 35)', () => {
   };
   const odulNobeti = (k: string) => spawnSync('python3', [ODUL_NOBETI, '--kok', k], { encoding: 'utf8' });
 
-  it('depodaki tablo: dört Train satırı, hepsi null + EOH8K4VS → okuyucu hiçbir şey vermez', () => {
+  it('depodaki tablo: dört sabit satır + T4/T5 içerikten (TS-K), hepsi null + EOH8K4VS → okuyucu hiçbir şey vermez', () => {
     const t = odulTablosu();
-    expect([...t.satirlar.keys()].sort()).toEqual([...TRAIN_SABIT_OLAYLARI].sort());
+    // TS-K: dört sabit olay (T1·T2·T3·T6) + içerikten türeyen satırlar — yol kapanışı (T5) her manifest yolu için,
+    // ders koşulu (T4) koşul taşıyan dersler için (KARAR 35 a; EK-1 §2). Sayı yok → hepsi null.
+    const ic = trainIcerigiOku();
+    const beklenen = [
+      ...TRAIN_SABIT_OLAYLARI,
+      ...ic.manifest.yollar.map((y) => TRAIN_ODUL_OLAYLARI.yolKapandi(y.id)),
+      ...['P02', 'P04'].map((d) => TRAIN_ODUL_OLAYLARI.dersKosulu(d)),
+    ];
+    expect([...t.satirlar.keys()].sort()).toEqual([...beklenen].sort());
+    for (const o of TRAIN_SABIT_OLAYLARI) expect(t.satirlar.has(o)).toBe(true);
     for (const s of t.satirlar.values()) expect(s).toMatchObject({ gold: null, rozetId: null, sezon: null, kaynakIzi: 'EOH8K4VS' });
     for (const o of [...TRAIN_SABIT_OLAYLARI, TRAIN_ODUL_OLAYLARI.yolKapandi('deneme-yolu'), TRAIN_ODUL_OLAYLARI.dersKosulu('P02')]) {
       expect(odulSatiri(t, o)).toBeUndefined();
     }
-    expect(odulTablosuOku(odulTablosuDosyasi()).satirlar.size).toBe(4);
+    expect(odulTablosuOku(odulTablosuDosyasi()).satirlar.size).toBe(beklenen.length);
     const r = odulNobeti(KOK);
     expect(r.stderr).toBe('');
     expect(r.status).toBe(0);

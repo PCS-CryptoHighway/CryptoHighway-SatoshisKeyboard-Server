@@ -39,7 +39,7 @@ import {
   YOL_ANAHTARI,
   odulYaz,
 } from '../../src/features/sk-train/odul';
-import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, odulTablosuOku, type OdulTablosu } from '../../src/features/sk-train/odul.okuyucu';
+import { TRAIN_ODUL_OLAYLARI, TRAIN_SABIT_OLAYLARI, odulSatiri, odulTablosu, odulTablosuOku, type OdulTablosu } from '../../src/features/sk-train/odul.okuyucu';
 import trainRouter from '../../src/features/sk-train/train.route';
 import { seed } from '../seed/seed.start';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -60,7 +60,7 @@ async function kullanici(uid: string, bagli: boolean) {
   if (bagli) await prisma.skWallet.create({ data: { userId: uid, connectedAt: new Date() } });
 }
 
-/** Depo tablosunun dört satırı + verilen satırlar (aynı olay ezilir). */
+/** Depo tablosunun satırları (dört sabit + TS-K içerik satırları, hepsi null) + verilen satırlar (aynı olay ezilir). */
 function tablo(...ek: Array<{ olay: string; gold: number | null; rozetId: string | null; sezon: number | null; kaynakIzi?: string }>): OdulTablosu {
   const satirlar = new Map([...odulTablosu().satirlar.values()].map((s) => [s.olay, s as Record<string, unknown>]));
   for (const e of ek) satirlar.set(e.olay, { kaynakIzi: IZ, ...e });
@@ -258,15 +258,18 @@ describe('K · tablo ↔ içerik (KARAR 35 a · EK-1 §2 T4/T5)', () => {
     return out;
   }
 
-  it('depo: fark 0 — bugünkü taban yol 0 · ders 0, tablo dört sabit satır (T1·T2·T3·T6)', () => {
+  it('depo: fark 0 — TS-K: TS-3 manifesti (3 yol) + koşullu dersler (P02 · P04) tabloda null satır', () => {
     const ic = trainIcerigi();
     const icerik = { yollar: ic.manifest.yollar.map((y) => y.id), dersler: [...ic.dersler.keys()] };
     expect(fark(odulTablosu(), icerik)).toEqual([]);
   });
 
-  it('VAKUM: TS-3 manifesti (3 yol · P01–P08) bugünkü tabloyla 5 eksik; 5 null satır (EOH8K4VS) eklenince 0; yetim satır yakalanır', () => {
+  it('VAKUM: TS-3 manifesti (3 yol · P01–P08) yalnız dört sabit satırlı tabloyla 5 eksik; 5 null satır (EOH8K4VS) eklenince 0; yetim satır yakalanır', () => {
     const ts3 = { yollar: ['risk-yolu', 'giris-yolu', 'spot-yolu'], dersler: ['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08'] };
-    expect(fark(odulTablosu(), ts3)).toEqual(['T5 eksik: risk-yolu', 'T5 eksik: giris-yolu', 'T5 eksik: spot-yolu', 'T4 eksik: P02', 'T4 eksik: P04']);
+    const depo = odulTablosu();
+    const sabit = odulTablosuOku({ surum: 1, satirlar: [...depo.satirlar.values()].filter((r) => (TRAIN_SABIT_OLAYLARI as readonly string[]).includes(r.olay)) });
+    expect(sabit.satirlar.size).toBe(4);
+    expect(fark(sabit, ts3)).toEqual(['T5 eksik: risk-yolu', 'T5 eksik: giris-yolu', 'T5 eksik: spot-yolu', 'T4 eksik: P02', 'T4 eksik: P04']);
     const bos = (olay: string) => ({ olay, gold: null, rozetId: null, sezon: null, kaynakIzi: 'EOH8K4VS' });
     const tam = tablo(...ts3.yollar.map((y) => bos(TRAIN_ODUL_OLAYLARI.yolKapandi(y))), ...KOSULLU_DERSLER.map((d) => bos(TRAIN_ODUL_OLAYLARI.dersKosulu(d))));
     expect(fark(tam, ts3)).toEqual([]);
@@ -277,6 +280,11 @@ describe('K · tablo ↔ içerik (KARAR 35 a · EK-1 §2 T4/T5)', () => {
 });
 
 describe('P · satın alınamaz (nöbet)', () => {
+  // TRAIN-MIMARI-NOTU §3.4 — oyun uçlarının tam kümesi. Satın alma / claim / kilit açtırma ucu YOK (bilerek).
+  const SOZLESME_UCLARI = [
+    'get /dersler', 'get /dersler/:id', 'get /home', 'get /ilerleme', 'get /sefer/:id', 'get /sinyaller', 'get /yollar',
+    'post /dersler/:id/sefer', 'post /sefer/:id/tur', 'post /tur/:id/karar',
+  ];
   const YASAK_ITHAL = /(?:^|\/)(?:iap|payment|purchase|subscription|store|storekit|topup|top-up|caravan|sk-h2o|h2o|reklam|ad-ssv|marketplace|sk-paket|paket|cuzdan\.service)(?:[./]|$)/i;
 
   function tara(dosyalar: Record<string, string>): string[] {
@@ -286,7 +294,10 @@ describe('P · satın alınamaz (nöbet)', () => {
       for (const m of kod.matchAll(/kind:\s*'([A-Z_]+)'/g)) if (m[1] !== 'SK_TRAIN_REWARD') ihlal.push(`${ad}: tür ${m[1]}`);
       for (const m of kod.matchAll(/source:\s*'([A-Z_]+)'/g)) if (m[1] !== 'GAMEPLAY') ihlal.push(`${ad}: kaynak ${m[1]}`);
       if (/delta(?:Gold|P1x|KeyUnits)\s*:\s*-/.test(kod)) ihlal.push(`${ad}: negatif delta`);
-      if (/\.\s*(?:post|put|patch|delete)\s*\(/.test(kod)) ihlal.push(`${ad}: yazan uç`);
+      // Yazan uç = router üstünde post/put/patch/delete; yalnız §3.4 sözleşmesindeki oyun uçları serbest (TS-K: TS-1 uçları).
+      for (const m of kod.matchAll(/router\s*\.\s*(post|put|patch|delete)\s*\(\s*'([^']+)'/g)) {
+        if (!SOZLESME_UCLARI.includes(`${m[1]} ${m[2]}`)) ihlal.push(`${ad}: yazan uç ${m[1]} ${m[2]}`);
+      }
     }
     return ihlal;
   }
@@ -300,10 +311,11 @@ describe('P · satın alınamaz (nöbet)', () => {
     expect(tara(k)).toEqual([]);
   });
 
-  it('router yalnız GET taşır (claim / satın alma / kilit açtırma ucu yok)', () => {
+  it('router yalnız §3.4 sözleşme uçlarını taşır (claim / satın alma / kilit açtırma ucu yok)', () => {
     const yigin = (trainRouter as unknown as { stack: Array<{ route?: { path: string; methods: Record<string, boolean> } }> }).stack;
     const yollar = yigin.flatMap((l) => (l.route ? Object.keys(l.route.methods).map((m) => `${m} ${l.route!.path}`) : []));
-    expect(yollar.sort()).toEqual(['get /home', 'get /ilerleme', 'get /yollar']);
+    expect(yollar.sort()).toEqual([...SOZLESME_UCLARI].sort());
+    for (const y of yollar) expect(y).not.toMatch(/claim|odul|reward|satin|purchase|buy|unlock|kilit/i);
   });
 
   it('VAKUM: tarayıcı her kusuru yakalar', () => {
@@ -316,5 +328,8 @@ describe('P · satın alınamaz (nöbet)', () => {
     expect(tara({ a: "source: 'IAP'," })).toHaveLength(1);
     expect(tara({ a: 'deltaGold: -odul.gold,' })).toHaveLength(1);
     expect(tara({ a: "router.post('/claim', h);" })).toHaveLength(1);
+    expect(tara({ a: "router.post('/sefer/:id/kilit-ac', h);" })).toHaveLength(1);
+    expect(tara({ a: "router.post('/sefer/:id/tur', h);" })).toEqual([]);
+    expect(tara({ a: 'this.gruplar.delete(anahtar);' })).toEqual([]);
   });
 });

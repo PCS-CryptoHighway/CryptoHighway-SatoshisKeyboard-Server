@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-02 · TRAIN · TS-K birleşim (dal `sk-train-k`, worktree `../Server-train-k`, taban `origin/sk-train` @ `40d71c71`; Opus 5.5 · High) — SÜRÜYOR
+Birleşen (sırayla, `--no-ff`, çakışmada iki taraf kalır — yalnız `DURUM.md` ve `train.route.ts` ithal satırı çakıştı, ikisi de birleşim): sk-train-tur 966ffa62 · p01 a3348a86 · p02 d0b0d365 · p03 f004e6c6 · p04 e7bf1615 · p06 aa3ce1ff · p07 d3070acb · p08 8a057cd8 · ilerleme 1a987d6b · icerik 5c21152f · bilgi 209ad03d → tsc 0.
+Ortam: test DB `cryptohighway_sk_traink_test` (boş createdb + migrate deploy) · Redis kalıcılıksız `127.0.0.1:6423` PID **76188** (bitince `kill 76188`) · port 3061 env'de, sunucu açılmadı · `.env.test` `../Server`dan süreçte, yalnız DB adı + Redis + port ezildi, değer basılmadı.
+Adımlar (her biri commit):
+- K1 · ödül tablosu 5 null satır (TS-5 bloğu aynen) + sözleşme testi "dört sabit + T4/T5 içerikten" + satın-alınamaz nöbeti §3.4 uç kümesine (TS-1 POST uçları serbest, claim/kilit-aç kırmızı; `Map.delete` yanlış pozitifi kalktı) → sk-train-odul 14/14 · sk-train-sozlesme ✓ · sk_odul_tablosu_guard ✅
+
 ## 2026-10-02 · TRAIN · TS-1b motor eki — B1–B8 (dal `sk-train-tur`, worktree `../Server-train-tur`, taban `origin/sk-train-tur` @ `32fb519e`; Opus 5.5 · High) · **`sk-train`e BİRLEŞMEDİ — TS-K / orkestra**
 Kaynak: aşağıdaki TS-1 "EK · 7 kalıp/ilerleme devri" tablosunun B grubu + TS-2b (Prisma Json bulgusu) + TS-5 (kancalar) + TS-2a WIP (örnek arayüzü) + DERSLER KARAR 33. Dokunulan yalnız `sk-train/{tur.service,mum.service,canli.fiyat}.ts` · `workers/sk-train.worker.ts` · `tests/sk/sk-train-tur.test.ts` · bu bölüm (`bildirim.ts`, `tur.controller.ts` değişmedi). Göç YOK. **B9 (TurDto `durum`) YAPILMADI — TS-K'de TS-0 şemasına.**
 

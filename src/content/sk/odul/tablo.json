@@ -4,6 +4,11 @@
   { "olay": "train.tur.kapandi", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
   { "olay": "train.sefer.bitti", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
   { "olay": "train.sefer.iflas", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
-  { "olay": "train.ustalik.bitti", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" }
+  { "olay": "train.ustalik.bitti", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.yol.risk-yolu.kapandi", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.yol.giris-yolu.kapandi", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.yol.spot-yolu.kapandi", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.ders.P02.kosul", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" },
+  { "olay": "train.ders.P04.kosul", "gold": null, "rozetId": null, "sezon": null, "kaynakIzi": "EOH8K4VS" }
  ]
 }
