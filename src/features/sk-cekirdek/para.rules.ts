@@ -30,6 +30,20 @@ export function p1xtenDolar(p1x: number): number {
 }
 
 /**
+ * Oyuncuya giden METİNDEKİ tutar: P1X → `$81,100.00` (sanal $, P1X adı yok).
+ * iOS `SKSanalDolar.metin` ile aynı biçim: en-US gruplama, her zaman iki
+ * hane, yarım sıfırdan uzağa, dil değişse de biçim değişmez. Negatif `-$0.75`;
+ * sonlu değilse `—` (sayı uydurulmaz). 1 P1X = 1 cent ⇒ bölme yok, kayıp yok.
+ */
+export function sanalDolarMetni(p1x: number): string {
+  if (!Number.isFinite(p1x)) return '—'
+  const cent = Math.round(Math.abs(p1x))
+  const dolar = Math.floor(cent / P1X_PER_DOLAR).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const kurus = String(cent % P1X_PER_DOLAR).padStart(2, '0')
+  return (p1x < 0 && cent !== 0 ? '-' : '') + '$' + dolar + '.' + kurus
+}
+
+/**
  * H2O birimi (M2 · `M2-MIMARI-NOTU.md` §3.5 · §9 D10): `H2O` bir `Item`
  * yığınıdır ve `UserItem.quantity` **centi-H2O** tutar (1 H2O = 100 centi).
  * Tek sabit burada; ekran 2 hane gösterir. `EconomyMutation`a sütun

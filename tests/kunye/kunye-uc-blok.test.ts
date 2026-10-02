@@ -34,6 +34,7 @@
  *   J · 0. GÜN AYNASI              — `EARLY_USER_REWARD_ITEMS` ile birebir.
  */
 
+import { sanalDolarMetni } from '../../src/features/sk-cekirdek/para.rules';
 import fs from 'fs';
 import path from 'path';
 
@@ -319,7 +320,7 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       for (const taban of [1, 5, 50, 90, 100]) {
         const k = kunyeDerle(girdi({ onizleme: onizleme({ baseChance: taban }) }));
         expect(k.blok2.kilitli).not.toBeNull();
-        expect(k.blok2.kilitli!.sartEN).toMatch(/2,000,000,000 P1X/);
+        expect(k.blok2.kilitli!.sartEN).toMatch(/\$20,000,000\.00 \+/);
         expect(k.blok2.kilitli!.sartEN).toMatch(/Reforge Fire \+0 or higher/);
         expect(k.blok2.sonraki?.tabanSans).toBe(taban);
       }
@@ -387,7 +388,17 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       expect(satisKapisi).toEqual([]);
       // P1X yalnız Reforge'un ZATEN var olan BEDELİ olarak OKUNUR:
       expect(k.blok2.sonraki?.p1xCost).toBe(2_000_000_000);
-      expect(JSON.stringify(k)).not.toMatch(/\$\d/);
+      // 2026-10-02 (h.34): bedel oyuncuya sanal $ yazılır (P1X adı görünmez) —
+      // `$` YALNIZ şart cümlesindeki o bedeldir ve bedelin kendisine eşittir;
+      // başka hiçbir alanda `$` (fiyat etiketi) yok.
+      const bedel = sanalDolarMetni(2_000_000_000);
+      expect(k.blok2.kilitli?.sartEN).toContain(`· ${bedel} +`);
+      expect(k.blok2.kilitli?.sartTR).toContain(`· ${bedel} +`);
+      const sartsiz = JSON.parse(JSON.stringify(k));
+      delete sartsiz.blok2.kilitli.sartEN;
+      delete sartsiz.blok2.kilitli.sartTR;
+      expect(JSON.stringify(sartsiz)).not.toMatch(/\$\d/);
+      expect(`${k.blok2.kilitli?.sartEN}${k.blok2.kilitli?.sartTR}`.split(bedel).join('')).not.toMatch(/\$\d/);
     });
 
     it('mantra bir vaat değil bir SÖZLEŞME cümlesidir', () => {

@@ -142,7 +142,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           if (deger && !deger.isInteger()) {
             throw new HttpError(
               400,
-              `${alan} must be a whole number of P1X on this pair (received ${deger.toString()})`,
+              `${alan} must be a whole number of virtual cents on this pair (received ${deger.toString()})`,
               undefined,
               'P1X_PRICE_NOT_INTEGER',
             );

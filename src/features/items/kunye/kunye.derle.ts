@@ -21,6 +21,7 @@ import {
   MAX_BOOST_SCROLLS,
 } from '../../refinement/refinement.service';
 import { kazanilmisMi, kokenEtiketiGosterilir } from '../../user/item/kazanim';
+import { sanalDolarMetni } from '../../sk-cekirdek/para.rules';
 import {
   DAL_KAYDI,
   DEGER_DILI,
@@ -141,14 +142,15 @@ export function blok2Derle(girdi: KunyeGirdi): Blok2Kademe {
   const alanlarEN = {
     tier: p.nextTier,
     lvl: String(p.nextDisplayLevel),
-    p1x: grupla(p.p1xCost, 'EN'),
+    // P1X adı görünmez (h.34): maliyet sanal $ (÷100), iki dilde aynı biçim.
+    dolar: sanalDolarMetni(p.p1xCost),
     gold: grupla(p.goldCost, 'EN'),
     fire: String(p.refineFireRequired),
   };
   const alanlarTR = {
     tier: p.nextTier,
     lvl: String(p.nextDisplayLevel),
-    p1x: grupla(p.p1xCost, 'TR'),
+    dolar: sanalDolarMetni(p.p1xCost),
     gold: grupla(p.goldCost, 'TR'),
     fire: String(p.refineFireRequired),
   };

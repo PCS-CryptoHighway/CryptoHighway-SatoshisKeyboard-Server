@@ -26,7 +26,7 @@ import { idParamSchema } from '../../../core/types/schema';
  * girdide reddedilir, veritabanında yuvarlanmaz.
  */
 const P1X_TAMSAYI_MESAJI =
-  'must be a whole number of P1X (P1X balances are integers)';
+  'must be a whole number of virtual cents (virtual $ balances are whole cents)';
 
 const p1xTutari = (alan: string) =>
   z

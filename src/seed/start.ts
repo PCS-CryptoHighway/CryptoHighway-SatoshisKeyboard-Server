@@ -12,6 +12,7 @@ import { seedSkItems } from './sk-items.seed';
 import { seedSkGorevleri } from './sk-gorevler.seed';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { SUBSCRIPTION_PLAN_SEEDS } from './subscription-plans';
+import { kampanyaAciklamasi } from '../features/reward/campaign/kampanya-metni';
 import {
   catalogUsdPrice,
   seedStatusFor,
@@ -1230,8 +1231,9 @@ async function seedRewardCampaigns() {
     // 🔴 OYUNCU METNİ — eski hâl 'for development environment' diyordu ve
     //   CANLIDA oyuncunun ekranındaydı (karne/probe/rewards.png,
     //   2026-09-12). İç not, oyuncuya gösterilen bir cümle olamaz.
-    description: 'Ten P1X a day for your first seven days. Earned by coming back — '
-      + 'there is nothing to buy here.',
+    //   2026-10-02: P1X adı oyuncuya görünmez (h.34) — metin
+    //   `src/content/odul-kampanya` kaynağından, sayısı bu tohumdan kurulur.
+    description: kampanyaAciklamasi('reward-campaign-new-user-daily', 'en', { gunlukP1x: 10, gun: 7 }),
     rewards: [{ currency: 'P1X', amount: 10 }],
   };
 

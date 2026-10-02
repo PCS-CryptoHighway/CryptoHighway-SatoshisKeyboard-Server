@@ -42,7 +42,7 @@
     "The base is 1: your streak, your will days, your mind score and your league never go below it.",
     "What you owe is paid only by moving. Money, ads, VIP or a pass never touch it; no interest, no freeze, no repair.",
     "Nine leagues, from THE WANTING to ETERNITY WITNESS; a league drops at most one step per roll.",
-    "It pays nothing: no Gold, no P1X, no items. Its seals need no claim."
+    "It pays nothing: no Gold, no virtual $, no items. Its seals need no claim."
    ],
    "prototip": "Kept and rolled on the game server. Every entry comes from a movement the server recorded itself; there is no way to report one by hand.",
    "kararRef": "tme.service.ts (TME_MOVEMENT_METRICS · MIND_LEAGUES · değişmezler §0.3) · tme.route.ts (yazma ucu yok) · lfa.socket.ts / market.deployment.service.ts / activeMission.service.ts tickTme · M1E-MIMARI-NOTU §9 D3 · D8"
@@ -82,7 +82,7 @@
     "At most 10 at a time. The Gold is taken and the item delivered in one step, or nothing happens; a retried purchase never charges twice.",
     "Nothing runs out: the store has no stock limit. An item it lists but can’t deliver is reported as unavailable, not hidden.",
     "What you buy can be sold to other players in OFFERS. It is marked as bought with Gold, so it earns no badge.",
-    "P1X is not sold here."
+    "Virtual $ is not sold here."
    ],
    "prototip": "Sold by the game server from one fixed catalog. The store never places orders in the player market (OFFERS). Gold and items are in-game, with no real-world value.",
    "dengeler": [
@@ -100,7 +100,7 @@
     "Action · Realize All closes every open position at once and books the PnL; a loss never takes more than the position’s margin.",
     "A position with no live price stays open: Realize All skips it rather than close it on a stand-in price."
    ],
-   "prototip": "The game server opens and closes every position in P1X, the game’s virtual money; no real money moves. Pro takes no trading fee.",
+   "prototip": "The game server opens and closes every position in virtual $; no real money moves. Pro takes no trading fee.",
    "kararRef": "deployment.route.ts:87 POST /processing-queue (REINFORCE = LONG · ATTACK = SHORT, sanitize-side.ts DB_TO_DIRECTION; MARKET | LIMIT; baseEnergy; kaldıraç sunucuda) · deployment.service.ts:33-34 calculateFee = 0 · activeMission.route.ts:123 DELETE /active-intel/close-all → activeMission.service.ts processBulkClose (iade max(0, teminat + PnL); measuredPriceMap FALLBACK atlanır) · M1E-MIMARI-NOTU §9 D3"
   },
   "ch.pro.edge": {
@@ -109,9 +109,9 @@
    "nedir": "Your Keyboard’s level sets the leverage of every Pro position, and Quantum Reforge raises it.",
    "nasil": [
     "Leverage = the Keyboard’s level + 1: a +1 Keyboard trades at 2x, and each level adds 1x.",
-    "Raising the Keyboard to level N costs N gold and N × 1,000,000,000 P1X: going to +2 costs 2 gold and 2,000,000,000 P1X.",
+    "Raising the Keyboard to level N costs N gold and N × $10,000,000: going to +2 costs 2 gold and $20,000,000.",
     "Standard levels always succeed. From Paragon the chance starts at 99% and falls with every level to a floor of 25%; Boost Scrolls add 5% each, up to five.",
-    "A miss keeps the Keyboard’s level; the gold, P1X and materials spent are gone."
+    "A miss keeps the Keyboard’s level; the gold, virtual $ and materials spent are gone."
    ],
    "prototip": "The game server reads the level when you open a position and rolls every Quantum Reforge attempt.",
    "kararRef": "deployment.service.ts:56-98 resolveKeyboardMultiplier (seviye + 1; MAX_KEYBOARD_LEVEL 11010) · refinement.service.ts:107-108 calcGoldCost N · calcP1xCost N × 1e9 · :148-154 calcBaseChance (Standard 100 · 99 → −0,0748/seviye · taban 25) · :49-51 Boost Scroll +5 × 5 · :650 başarısızlık: malzeme yanar, eşya kalır · M0 \"Keyboard +1 · 1.1×\" SK merdiveni (keyboard.rules.ts), CH değil"
@@ -133,9 +133,9 @@
    "zincir": "off-chain",
    "nedir": "The item you’re trading and its price on the player market.",
    "nasil": [
-    "Items trade between real players for gold; coin items (BTC, ETH, SOL, JUP and PAXG) trade for P1X.",
+    "Items trade between real players for gold; coin items (BTC, ETH, SOL, JUP and PAXG) trade for virtual $.",
     "The game sells nothing on this book: its own fixed-price items are in CARAVAN · OFFICIAL.",
-    "A coin item’s order must be worth at least 500 P1X at the live price; with no live price it can’t be placed.",
+    "A coin item’s order must be worth at least $5 at the live price; with no live price it can’t be placed.",
     "The chart is built only from real trades, from 1-minute to 1-day candles."
    ],
    "prototip": "Every price on this screen comes from real trades on the game server; the live coin price is only a reference.",
@@ -171,14 +171,14 @@
   "ch.activity.dailyop": {
    "baslik": "Daily Op",
    "zincir": "off-chain",
-   "nedir": "Today’s operation: an LFA chain target with a P1X purse.",
+   "nedir": "Today’s operation: an LFA chain target with a virtual $ purse.",
    "nasil": [
-    "Seven ops rotate with the UTC day. Each sets a chain target from 50 to 100 and a purse of 100 P1X × its multiplier, from 0.5× to 1.5×.",
+    "Seven ops rotate with the UTC day. Each sets a chain target from 50 to 100 and a purse of $1 × its multiplier, from 0.5× to 1.5×.",
     "Reach today’s target in finished LFA chains, then claim the purse once; it needs a connected account.",
     "The op’s name doesn’t change the game’s rules; only the target and the purse differ.",
     "Claiming counts the day for your Daily Streak."
    ],
-   "prototip": "Counted and paid by the game server from the chains it recorded today; the purse is P1X, the game’s virtual money.",
+   "prototip": "Counted and paid by the game server from the chains it recorded today; the purse is paid in virtual $.",
    "kararRef": "daily-challenge.config.ts:136-196 (7 değiştirici, dayKey % 7; hedef 50–100; çarpan 0,5–1,5) · daily-challenge.service.ts:75-82,144,306,341,352,385,390-404,439 (DAILY_REWARD_BASE_P1X 100 · round(100 × çarpan) ACTIVITY havuzu · günde bir talep · bağlı hesap · recordActivity REACTION) · M0 \"×2 REWARD\" sunucuda YOK (kart çarpanı gösterir)"
   },
   "ch.activity.dojo": {
@@ -239,7 +239,7 @@
    "nasil": [
     "In CryptoHighway a day counts with a finished LFA chain, a position you close by hand or a Daily Op claim. Realize All, take profit, stop loss and liquidations don’t count.",
     "In Satoshi’s Keyboard a terminal position you open, an Arcade round, a Quantum Reforge strike, a pack opening, the trial’s start, a launch trade, a manipulation fill, an event position, a finished LASER run, a focus session’s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn’t count again.",
-    "When the day’s first counted action is an LFA chain or a Satoshi’s Keyboard action, it pays streak days × 1,000 P1X to a connected account; a close or a Daily Op claim counts the day without paying.",
+    "When the day’s first counted action is an LFA chain or a Satoshi’s Keyboard action, it pays streak days × $10 to a connected account; a close or a Daily Op claim counts the day without paying.",
     "Satoshi’s Keyboard adds a daily gold claim after you play: 10 gold on day 1, 2 more each day, up to 60. Days 7, 30 and 100 give a cosmetic and a badge."
    ],
    "prototip": "Counted on the game server from actions it recorded itself; logging in alone doesn’t count.",

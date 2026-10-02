@@ -53,12 +53,12 @@ export const getRewardCampaignByIdHandler = async (
  * ayrı handler'da ve ayrı yetkide kalır.
  */
 export const getActiveRewardCampaignsHandler = async (
-  _req: AuthRequest,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ) => {
   try {
-    const data = await getActiveRewardCampaignsForPlayer();
+    const data = await getActiveRewardCampaignsForPlayer(req.locale);
     res.status(200).json({ data });
   } catch (error) {
     next(error);

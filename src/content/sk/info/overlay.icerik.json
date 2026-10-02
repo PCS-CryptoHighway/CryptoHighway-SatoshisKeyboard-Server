@@ -30,11 +30,11 @@
   "overlay.balance": {
    "baslik": "Balance delta",
    "zincir": "off-chain",
-   "nedir": "Shows +X P1X or +X GOLD the moment your balance grows, wherever you are.",
+   "nedir": "Shows +$X or +X GOLD the moment your balance grows, wherever you are.",
    "nasil": [
-    "Watches two balances, P1X and gold; only increases pop.",
+    "Watches two balances, virtual $ and gold; only increases pop.",
     "Quick bursts merge into one pop and one trailing pop.",
-    "P1X is a light tap; gold plays the reward cue."
+    "Virtual $ is a light tap; gold plays the reward cue."
    ],
    "prototip": "Reads your balances as the game server updates them.",
    "kararRef": "iOS BalanceDeltaWatcher.swift:20 (p1xBalance + GOLD; 1,0 s birleştirme; .confirm / .reward) → RealizePopHost"
@@ -103,7 +103,7 @@
    "zincir": "off-chain",
    "nedir": "Three cards for a new player: trust, the heart of the game and the tempo.",
    "nasil": [
-    "Trust: P1X is never sold. The heart: LFA. The tempo: what a subscription adds.",
+    "Trust: virtual $ is never sold. The heart: LFA. The tempo: what a subscription adds.",
     "Skip is offered until the last card; See plans opens the subscriptions.",
     "Shown once, to new players only; players who start with Satoshi’s Keyboard’s awakening skip it."
    ],
@@ -208,7 +208,7 @@
    "nedir": "The white screen and black laser of an LFA chain: tap, dash, strike.",
    "nasil": [
     "Up to four fingers. A tap hits; a swipe of about 30 points is a Dash.",
-    "The right third strikes Onegetsu only with 1,000,000 P1X or more; otherwise it counts as a tap.",
+    "The right third strikes Onegetsu only with $10,000 or more; otherwise it counts as a tap.",
     "Hit and dash sounds play at most once every 80 ms."
    ],
    "prototip": "Each hit is counted by the game server.",

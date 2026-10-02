@@ -556,7 +556,9 @@ export const SESSIZ_KAYIP = {
   /** Kayıpta oyuncuya söylenmeyen şey. */
   kaybolan: 'HXP',
   /** Kayıpta ETKİLENMEYENLER — defter bunları ADIYLA söylemek zorundadır. */
-  etkilenmeyenler: ['score', 'P1X', 'drop'] as readonly string[],
+  //   P1X adı görünmez (h.34): para EN "Virtual $" · TR "Sanal $" — iki dilde
+  //   ortak ad `$` (iOS `gun_defteri_icerik_guard` Y16 aynı listeyi iki dilde arar).
+  etkilenmeyenler: ['score', '$', 'drop'] as readonly string[],
 } as const;
 
 /**
@@ -838,10 +840,10 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'kota-doldu-hxp',
     enMetin:
-      'Your runs still count: score, P1X and drop are untouched. Only HXP waits for the ' +
+      'Your runs still count: score, Virtual $ and drop are untouched. Only HXP waits for the ' +
       'next day, which opens at 00:00 UTC.',
     trMetin:
-      'Koşuların sayılmaya devam ediyor: score, P1X ve drop etkilenmiyor. Yalnız HXP ' +
+      'Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP ' +
       'sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.',
     kanal: 'HIGHWAY_PASS',
     gorselDil: 'KAZANIM',

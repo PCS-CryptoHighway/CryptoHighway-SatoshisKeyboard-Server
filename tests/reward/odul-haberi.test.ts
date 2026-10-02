@@ -141,7 +141,7 @@ describe('ÖDÜL HABERİ · `odulOzeti` — ödülü okunur kılan tek nokta', (
     expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }])).toBe('APS_MASTER');
     expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }])).toBe('3× APS_MASTER');
     expect(odulOzeti([{ type: 'GOLD', amount: 500 }])).toBe('500 Gold');
-    expect(odulOzeti([{ type: 'PCS', amount: 250 }])).toBe('250 P1X');
+    expect(odulOzeti([{ type: 'PCS', amount: 250 }])).toBe('$2.50');
   });
 
   it('🔴 ÇOKLU ÖDÜL BİRLEŞTİRİLİR — biri yutulmaz', () => {
