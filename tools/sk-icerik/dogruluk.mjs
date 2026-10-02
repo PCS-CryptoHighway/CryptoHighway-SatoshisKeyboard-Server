@@ -2912,6 +2912,20 @@ export const DUZELTMELER = {
         once: 'In-game crowd stakes and an in-game leaderboard (400 H2O and 250 gold a day, no NFTs); live Binance prices for seven markets, labeled in-game prices for SpaceX, KEYS and H2O.',
         sonra: 'On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit, and the daily cutoff pays its top 100 in H2O and gold.',
       },
+      // TR denetimi (2026-10-02, sk-tr-onay2): "More than twenty" tasarım tablosunun 22 havuzuydu;
+      // yayında YAYIN_HAVUZLARI = 12 (arcade-kapsam K1). Sayı nasil[0] ve prototip ile aynı.
+      dengeler: {
+        once: [
+          'More than twenty pools are open at once, and with the first release’s few players most of them stay shallow.',
+          'With no money barrier, many accounts can farm the Arcade’s H2O.',
+          'Jupiter’s license bans promoting gambling; written approval is sought before the closed beta.',
+        ],
+        sonra: [
+          '12 pools are open at once, and with the first release’s few players most of them stay shallow.',
+          'With no money barrier, many accounts can farm the Arcade’s H2O.',
+          'Jupiter’s license bans promoting gambling; written approval is sought before the closed beta.',
+        ],
+      },
     },
   },
 

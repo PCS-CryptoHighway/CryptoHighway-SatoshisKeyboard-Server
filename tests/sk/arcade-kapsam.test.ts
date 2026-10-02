@@ -159,6 +159,9 @@ describe('Arcade ⓘ — kapsamı koddan söyler (EN + TR)', () => {
     expect(trPage.nasil[0].startsWith(`Bugün ${n} havuz:`)).toBe(true);
     expect(trPage.nasil[0]).toContain(liste('ve'));
     expect(trPage.prototip).toContain(`${n} havuz`);
+    // dengeler de aynı sayıyı söyler (2026-10-02: "More than twenty" tasarım tablosunun 22'siydi).
+    expect((EN['arcade.page'] as { dengeler: string[] }).dengeler[0].startsWith(`${n} pools are open at once`)).toBe(true);
+    expect((TR['arcade.page'] as { dengeler: string[] }).dengeler[0].startsWith(`Aynı anda ${n} havuz açık`)).toBe(true);
     expect((EN['arcade.stocks'] as { nasil: string[] }).nasil[0]).toContain(liste('and'));
     expect((TR['arcade.stocks'] as { nasil: string[] }).nasil[0]).toContain(liste('ve'));
   });
