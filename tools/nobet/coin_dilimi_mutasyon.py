@@ -59,7 +59,8 @@ MUTASYONLAR = [
      "  const bant = COIN_FIYAT_BANDI.BUY;"),
     ("M5 · emir yolunda bant denetimi kalksın", "(b) bant kabulde uygulanır", SERVIS,
      "      if (coinReferansi && data.type === 'LIMIT') {",
-     "      if (false && coinReferansi && data.type === 'LIMIT') {"),
+     # `false &&` tip daraltmasını bozar (derlenmez, 1. koşu); Date.now() < 0 derlenir, hiç doğru olmaz.
+     "      if (coinReferansi && data.type === 'LIMIT' && Date.now() < 0) {"),
     ("M6 · envanter süzgecinden coin dalı düşsün", "(a) coin satırı görünür", ENVANTER,
      "        { OR: [{ quantity: { gt: 0 } }, { quantityE8: { not: null } }, { item: { itemCode: 'GOLD' } }] },",
      "        { OR: [{ quantity: { gt: 0 } }, { item: { itemCode: 'GOLD' } }] },"),
@@ -98,6 +99,10 @@ def uygula(dosya: str, eski: str, yeni: str):
 
 
 def main() -> None:
+    sec = os.environ.get("SK_MUT_SEC")  # ör. "M5" — yalnız o mutasyon + kontrol (karne yazılmaz)
+    global MUTASYONLAR
+    if sec:
+        MUTASYONLAR = [m for m in MUTASYONLAR if m[0].split(" ")[0] in sec.split(",")]
     dosyalar = {EMIR, SERVIS, ENVANTER, FIYAT}
     yedekler = {d: (KOK / d).read_text(encoding="utf-8") for d in dosyalar}
     karne: list[str] = []
@@ -136,6 +141,8 @@ def main() -> None:
     isirdi = sum(1 for s in karne[:-1] if s.startswith("✅"))
     ozet = f"KARNE: {isirdi}/{len(MUTASYONLAR)} mutasyon kendi yasasını kırdı · kontrol {karne[-1][0]}"
     print("\n" + ozet)
+    if sec:
+        return
     (KOK / "tools/nobet/coin-dilimi-mutasyon-karnesi.txt").write_text(
         "COIN DİLİMİ — MUTASYON KARNESİ (Server COIN dilimi, 2026-10-02)\n"
         "Süitler: " + " · ".join(SUITLER) + "\n\n" + "\n".join(karne) + "\n\n" + ozet + "\n",

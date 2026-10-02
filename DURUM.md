@@ -1,5 +1,32 @@
 # DURUM — Server
 
+## 2026-10-02 · COIN DİLİMİ — coin elde tutma okuma + h.31 bandı + ölçülmüş coin tazeliği (dal `sk-coin`, worktree `../Server-coin`, taban `origin/sk` @ `3eab805d`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ, sk'ye push YOK — orkestra**
+- **(a) Elde tutma okuma:** `GET /users/:id/items` `quantity > 0` süzgeci coin satırını (adet `quantityE8`de, `quantity` DB kilidiyle 0) ve GOLD 0'ı yutuyordu. Süzgeç: `quantity > 0` **ya da** coin satırı (E8 dolu, 0 dahil) **ya da** GOLD. Coin satırına `coinSymbol` · `quantityE8` · `availableQuantityE8` (E8 tamsayı METNİ; kullanılabilir = E8 − açık pazar rezervi). Öteki eşya bayt bayt eski (0 satır yok, yeni alan yok). Detay ikizi `GET /users/:id/items/:userItemId` aynı (bayrak `sifirBakiyeGorunur`); iç çağıranlar (rezerv, oda kuşanma) eskisi gibi 0'da 404.
+- **(b) h.31 bandı (BA57ZPK3):** coin LIMIT emri kabulde canlı Binance tikine göre: BUY 0,5–1,2× · SELL 0,8–2×, sınırlar dahil; dışı **400 `COIN_PRICE_OUT_OF_BAND`** (`details`: side, minPriceP1x, maxPriceP1x, referencePriceP1x, referenceAt, sourceTrace). Referans asgari tutar denetimiyle AYNI tik; tik yoksa 409 `PRICE_OFFLINE` (bant yedek fiyatla hesaplanmaz). MARKET emri ve genel ağ bantsız; defterde duran emir yeniden denetlenmez. Fark kayıtta: Binance referansı 5 dk ağırlıklı ortalama, bizde son canlı tik (tik kümesinde hacim yok). Kaynak izi `BA57ZPK3` iki kullanım satırı aldı (Server dosyası → iOS izler.py okumaz, ayna gerekmez).
+- **(c) Coin başına tazelik — ÖLÇÜLDÜ:** `tools/kaynak-izi/coin_tazelik_olc.py` (Binance aggTrades, son 24 tam saatin her saati, 2026-10-02 19:07 UTC) → `coin-tazelik-olcum.json`. Kural: eşik = max(5 sn, p99 işlem aralığı ↑ tam sn). | coin | p99 | eşik | 5 sn'de OFFLINE payı → yeni | BTC 1,1 sn · 5 sn · %0 → %0 | ETH 2,5 · 5 · %0,9 → %0,9 | SOL 3,9 · 5 · %1,1 → %1,1 | **JUP 38,8 · 39 sn · %57,5 → %5,0** | **PAXG 32,5 · 33 sn · %52,6 → %5,9** |. `COIN_TAZE_MS` literal, test ölçüm dosyasıyla karşılaştırır. Kasa + coin emri bu okuyucuyu kullanır; terminal/strike/arena `TAZE_MS` 5 sn'ye dokunulmadı. Kaynak izi `SZHA8KGQ`e kullanım satırı.
+- **Kanıt:** `tsc` 0 · kendi test DB `cryptohighway_sk_coin_test` + kendi Redis 6433 · YENİ `coin-envanter-ve-bant` 9/9 + `coin-tazelik` 3/3 · hedef `coin-rayi` · `coin-kasa` · `gold-cipi-nobeti` · `kaynak-izi` yeşil (6 süit 79 test, A2 fikstürü düzeltildikten sonra 9/9) · mutasyon `tools/nobet/coin_dilimi_mutasyon.py` **12/12** ısırdı + kontrol yeşil (karne `coin-dilimi-mutasyon-karnesi.txt`; M5 ilk koşuda derlenmedi → çapa düzeltildi, ikinci koşu KIRMIZI) · `bash tools/hooks/pre-push < /dev/null` **GEÇTİ** (24 kapı, 26 DB'siz nöbet 860/860; 494 sn — makine yükü 100+, bütçe uyarısı yükten) · kendi Redis 6433 PID'le kapatıldı.
+- **Açık / ölçülemedi:** eşik ötesi sessizlik (JUP/PAXG zamanın ~%5–6'sı) yine dürüst OFFLINE — bu ölçümün sonucu, yumuşatılmadı. Envanter haritası (`envanter-haritasi.service.ts:49`) ve oyun kuşanma uçları hâlâ `quantity > 0` okur: coin orada "sahip değil" görünür — oyun eşyası yüzeyi, bu dilimin kapsamı dışında, orkestraya not.
+
+### Sözleşme bloğu — iOS / web · yalnız EKLEME, eski alan silinmedi
+```
+GET /users/:id/items            (liste)   ·   GET /users/:id/items/:userItemId   (detay, aynı alanlar)
+  coin satırı (yalnız quantityE8 dolu satırda; genel satırda bu üç alan YOK):
+    coinSymbol          "SOL" | "BTC" | "ETH" | "JUP" | "PAXG"
+    quantityE8          "50000000"   ← E8 tamsayı METNİ (1 coin = 100000000); 0 bakiye "0"
+    availableQuantityE8 "30000000"   ← quantityE8 − açık SELL emri rezervi, ≥ 0
+    quantity            0            ← eski alan, coin satırında DAİMA 0 (adet buradan OKUNMAZ)
+  GOLD satırı: bakiye 0 iken de döner (quantity 0) → çip "-" değil "0"; `query=item.itemCode==GOLD` boş dönmez.
+  Öteki eşya: değişmedi (0 satır yine yok).
+
+POST /marketplace/deployments  (coin ağı, type LIMIT)
+  400 COIN_PRICE_OUT_OF_BAND  details { side, minPriceP1x, maxPriceP1x, referencePriceP1x, referenceAt(ms), sourceTrace:"BA57ZPK3" }
+      BUY  0.5×–1.2× · SELL 0.8×–2× canlı referans (P1X/coin, 100 P1X = 1 $), sınır dahil
+  Kontrol sırası: adım/asgari adet (400) → canlı tik (409 PRICE_OFFLINE) → asgari tutar (400) → bant (400)
+
+Kasa + coin emri tazeliği: BTC/ETH/SOL 5 sn · JUP 39 sn · PAXG 33 sn (son işlemden). İstemci kendi
+OFFLINE rozetini 5 sn ile çiziyorsa PAXG/JUP'ta sunucu fiyat verirken "OFFLINE" gösterir → aynı sayıları kullanın.
+```
+
 ## 2026-10-02 · ÖDÜL METNİ — Rewards kampanyası ve oyuncuya giden P1X dizeleri sanal $ (dal `sk-odul-metin`, worktree `../Server-odul-metin`, taban `origin/sk` @ `d0a4f1dc`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 - **Bulgu (iOS K1–K4):** Rewards kartı *"Ten P1X a day for your first seven days."* okuyordu. Kaynak: `src/seed/start.ts` › `seedRewardCampaigns` → `RewardCampaign.description` (dev DB satırı `reward-campaign-new-user-daily`, salt okundu) → `GET /rewards/campaigns/active` → iOS `RewardsView` `campaign.description` (istemcide çeviri yok).
 - **Onarım:** metin `src/content/odul-kampanya/odul-kampanya.icerik.ts` (EN + TR `pending`, KARAR 23 onayı ayrı); sayı gömülmez — `{gunluk}` görevlerin TEK günlük ödülünden `sanalDolarMetni` (iOS `SKSanalDolar.metin` biçimi, `para.rules.ts`), `{gun}` süreden. Uç `req.locale` ile kurar (TR pending → EN); görevler tek ödül taşımıyorsa DB metni kalır (ortalama uydurulmaz). Tohum aynı kapıdan yazar: `$0.10 a day in virtual $ for your first 7 days. …`. Dev DB'ye yazılmadı → tohum yeniden koşana dek DB eski metni taşır, uç onu oyuncuya geçirmez.
