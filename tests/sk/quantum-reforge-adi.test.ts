@@ -6,7 +6,7 @@
  * kapsam dışında 18 sayfada 27 dize ve `kayit.json` UC7DCPHD balonu
  * "Forge" diyordu. Bu süit kataloğun HEPSİNE bakar.
  *
- *  Q1 — 251 sayfanın çizilen alanları (EN + TR): "Forge" 0, hariç tutulanlar dışında.
+ *  Q1 — 267 sayfanın çizilen alanları (EN + TR): "Forge" 0, hariç tutulanlar dışında.
  *  Q2 — hariç tutulanlar dar: yalnız `terminal.*` (sk-terminal dalının dosyası) ve
  *       `landing.*`'da `landing.keyboard` dışı (E-S'nin); kalan eşleşme bu önekler dışında 0.
  *  Q3 — `kayit.json` balonları (kisa · kaynak · oyunda · gercekte, EN + TR): "Forge" 0.
@@ -62,11 +62,12 @@ const KAYIT = JSON.parse(readFileSync(join(ICERIK, 'kaynak-izi/kayit.json'), 'ut
 const kayit = (kod: string) => KAYIT.kayitlar.find((k) => k.kod === kod)!;
 
 describe('Q1 — katalogda oyuncuya "Forge" denmez (T18 · D1)', () => {
-  it('kapsam: katalog tam (252 sayfa), TR iskeleti aynı', () => {
+  it('kapsam: katalog tam (267 sayfa), TR iskeleti aynı', () => {
     // 191 (sk-forge-ad tabanı) → 203: sk'de ch.* el yazısı + M3/M4 sayfaları (sk-birikim 2026-09-30)
     // → 251: S5-ⓘ (2026-10-02) 36 overlay.* + 12 ch.* el yazısı sayfası.
     // → 252: S2-k `packs.openings` ek sayfası ("Your openings", packs.gift hediye paketine döndü).
-    expect(SAYFALAR).toHaveLength(252);
+    // → 267: Train TS-4 `train.*` el yazısı grubu, 15 sayfa (sk-train-bilgi 2026-10-02; Server-T dalgası).
+    expect(SAYFALAR).toHaveLength(267);
     expect(Object.keys(TR).sort()).toEqual(SAYFALAR);
   });
   const kapsam = SAYFALAR.filter((k) => !haricMi(k));
@@ -90,7 +91,7 @@ describe('Q2 — hariç tutulanlar dar', () => {
 });
 
 describe('Q3 — KAYNAK İZİ balonlarında "Forge" yok', () => {
-  it('158 kaydın balonu (kisa · kaynak · oyunda · gercekte), EN + TR', () => {
+  it('167 kaydın balonu (kisa · kaynak · oyunda · gercekte), EN + TR', () => {
     const ihlal: string[] = [];
     for (const k of KAYIT.kayitlar) {
       for (const [alan, dil] of Object.entries(k.balon)) {
@@ -98,7 +99,7 @@ describe('Q3 — KAYNAK İZİ balonlarında "Forge" yok', () => {
         for (const d of ['en', 'tr'] as const) if (FORGE.test(dil[d])) ihlal.push(`${k.kod}.${alan}.${d}`);
       }
     }
-    expect(KAYIT.kayitlar).toHaveLength(158); // = tests/sk/kaynak-izi.test.ts (sk-birikim 2026-09-30)
+    expect(KAYIT.kayitlar).toHaveLength(167); // = tests/sk/kaynak-izi.test.ts (sk-birikim 2026-09-30; TS-3 2026-10-02 +6; TS-K +3)
     expect(ihlal).toEqual([]);
   });
 });

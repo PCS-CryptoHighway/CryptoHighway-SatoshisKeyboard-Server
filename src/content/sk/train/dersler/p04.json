@@ -1,0 +1,180 @@
+{
+ "id": "P04",
+ "kavramlar": ["T013"],
+ "tur": "ALGI",
+ "kalip": "bolge",
+ "yol": "giris-yolu",
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
+  "IV": { "deger": "5m", "kaynakIzi": "EP02R34Y" },
+  "IVMS": { "deger": 300000, "kaynakIzi": "EP02R34Y" },
+  "NK": { "deger": 120, "kaynakIzi": "EP02R34Y" },
+  "K": { "deger": 6, "kaynakIzi": "EP02R34Y" },
+  "AWAY": { "deger": 1, "kaynakIzi": "EP02R34Y" },
+  "MAXZ": { "deger": 3, "kaynakIzi": "EP02R34Y" },
+  "EXPIRE": { "deger": 86400000, "kaynakIzi": "EP02R34Y" },
+  "MINGAP": { "deger": 0.25, "kaynakIzi": "EP02R34Y" },
+  "MINH": { "deger": 0.1, "kaynakIzi": "EP02R34Y" },
+  "MAXH": { "deger": 2, "kaynakIzi": "EP02R34Y" },
+  "TAPH": { "deger": 0.25, "kaynakIzi": "EP02R34Y" },
+  "THIN": { "deger": 0.35, "kaynakIzi": "EP02R34Y" },
+  "FAR": { "deger": 4, "kaynakIzi": "EP02R34Y" },
+  "WIDE": { "deger": 1.2, "kaynakIzi": "EP02R34Y" },
+  "CATCH_MAX": { "deger": 93600000, "kaynakIzi": "FK5W04H5" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Draw zones, see which ones hold",
+   "vaat": "Draw zones on live BTC. Price scores them.",
+   "nasilCalisir": [
+    "Price: live BTCUSDT trades from Binance.",
+    "Chart: 5-minute candles.",
+    "ATR: typical candle size across the last 14.",
+    "Unit: every height and gap is in ATR.",
+    "Support: an area where buyers turned price up.",
+    "Resistance: an area where sellers turned it down.",
+    "Price rarely turns at one exact number.",
+    "So you mark zones, not lines.",
+    "A zone is only a guess until price returns.",
+    "Drag on the chart to mark a zone.",
+    "Below price it is support, above resistance.",
+    "The side is set for you.",
+    "Height: 0.1 to 2 ATR. A tap marks 0.25 ATR.",
+    "Leave at least 0.25 ATR between zone and price.",
+    "Up to 3 zones are open at once.",
+    "Lock it. From then on it cannot move.",
+    "Each zone's ATR is set once, when you lock.",
+    "First trade at the near edge starts the score.",
+    "HELD: price moves 1 ATR away within 6 candles.",
+    "BROKEN: a candle closes past the far edge first.",
+    "NO REACTION: neither happens in 6 candles.",
+    "The touch candle counts as the first of 6.",
+    "Not reached in 24 hours: NOT TESTED, no points.",
+    "Scoring can take minutes or a day.",
+    "A round is 3 zones. A scored zone frees a slot.",
+    "Drawing a zone is not a trade: no order, no fee.",
+    "Leave the app: zones still score on real candles.",
+    "No connection: OFFLINE, and drawing is locked."
+   ],
+   "sonucCumleleri": {
+    "tuttu": "{{zone}} held: price moved 1 ATR away.",
+    "kirildi": "{{zone}} broke: a candle closed past it.",
+    "tepkisiz": "{{zone}}: no reaction in 6 candles.",
+    "sinanmadi": "{{zone}} was never reached in 24 hours.",
+    "ince": "{{thin}} tested zones were thinner than 0.35 ATR.",
+    "inceTutmadi": "{{thinFail}} of them failed.",
+    "alandaDoner": "Price turns in areas, not on lines.",
+    "uzak": "{{far}} of your zones sat more than 4 ATR away.",
+    "uzakGelmedi": "Price never came there within a day.",
+    "sinanincaPuan": "A zone scores only once it's tested.",
+    "kalin": "{{wide}} of your zones were over 1.2 ATR tall.",
+    "kalinKolay": "They got touched easily.",
+    "kalinKenar": "But the 1 ATR move counts from the edge.",
+    "kalinBasardi": "{{wideHeld}} of them made it.",
+    "donuslu": "Zones on 2+ earlier turns held {{ha}}/{{na}}.",
+    "bosAlan": "Zones in open space held {{hb}}/{{nb}}.",
+    "tutanSinanan": "{{held}} of your {{tested}} tested zones held.",
+    "cizilenUlasilan": "You drew {{drawn}}; price reached {{tested}}."
+   }
+  },
+  "tr": {
+   "baslik": "Bölge çiz, hangisi tutuyor gör",
+   "vaat": "Canlı BTC'ye bölge çiz. Puanı fiyat verir.",
+   "nasilCalisir": [
+    "Fiyat: Binance'ten canlı BTCUSDT işlemleri.",
+    "Grafik: 5 dakikalık mumlar.",
+    "ATR: son 14 mumun ortalama aralığı.",
+    "Birim: her boy ve ara ATR cinsindendir.",
+    "Destek: alıcıların fiyatı yukarı çevirdiği alan.",
+    "Direnç: satıcıların fiyatı aşağı çevirdiği alan.",
+    "Fiyat nadiren tam aynı rakamdan döner.",
+    "Bu yüzden çizgi değil, bölge çizilir.",
+    "Fiyat geri gelene kadar bölge yalnız tahmindir.",
+    "Bölge işaretlemek için grafikte sürükle.",
+    "Fiyatın altındaysa destek, üstündeyse direnç.",
+    "Taraf kendiliğinden konur.",
+    "Boy: 0,1–2 ATR. Tek dokunuş 0,25 ATR çizer.",
+    "Bölgeyle fiyat arasında en az 0,25 ATR bırak.",
+    "Aynı anda en çok 3 açık bölge olur.",
+    "Kilitle. Ondan sonra yeri değişmez.",
+    "Her bölgenin ATR'si kilitte bir kez belirlenir.",
+    "Yakın kenara ilk değen işlem puanı başlatır.",
+    "TUTTU: 6 mum içinde fiyat 1 ATR uzaklaşır.",
+    "KIRILDI: önce bir mum uzak kenarı geçip kapanır.",
+    "TEPKİSİZ: 6 mumda ikisi de olmaz.",
+    "Değme mumu 6 mumun ilkidir.",
+    "24 saatte ulaşılmazsa: SINANMADI, puan yok.",
+    "Puanlama dakikalar da sürebilir, bir gün de.",
+    "Bir tur 3 bölgedir. Puanlanan bölge yer açar.",
+    "Bölge çizmek işlem değildir: emir yok, ücret yok.",
+    "Çıksan da bölgeler gerçek mumlarla puanlanır.",
+    "Bağlantı yoksa: OFFLINE, çizim kilitlenir."
+   ],
+   "sonucCumleleri": {
+    "tuttu": "{{zone}} tuttu: fiyat 1 ATR uzaklaştı.",
+    "kirildi": "{{zone}} kırıldı: bir mum öbür yanda kapandı.",
+    "tepkisiz": "{{zone}}: 6 mumda tepki yok.",
+    "sinanmadi": "{{zone}} 24 saatte hiç sınanmadı.",
+    "ince": "Sınanan {{thin}} bölgen 0,35 ATR'den inceydi.",
+    "inceTutmadi": "{{thinFail}} tanesi tutmadı.",
+    "alandaDoner": "Fiyat çizgide değil, alanda döner.",
+    "uzak": "{{far}} bölgen 4 ATR'den uzaktaydı.",
+    "uzakGelmedi": "Fiyat bir günde oraya hiç gelmedi.",
+    "sinanincaPuan": "Bölge ancak sınanınca puan alır.",
+    "kalin": "{{wide}} bölgen 1,2 ATR'den kalındı.",
+    "kalinKolay": "Fiyat onlara kolayca değdi.",
+    "kalinKenar": "Ama 1 ATR kenardan sayılır.",
+    "kalinBasardi": "{{wideHeld}} tanesi başardı.",
+    "donuslu": "Önceden 2+ dönüş olan yerde: {{ha}}/{{na}} tuttu.",
+    "bosAlan": "Boş alana çizdiklerinden {{hb}}/{{nb}} tuttu.",
+    "tutanSinanan": "Sınanan {{tested}} bölgeden {{held}} tuttu.",
+    "cizilenUlasilan": "{{drawn}} çizdin; fiyat {{tested}} bölgeye vardı."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "onceki-donus",
+   "bicim": "tanima-turu",
+   "kurulum": { "aralik": "5m", "kosul": "bolge-taslagi" },
+   "soru": {
+    "en": "Before you lock: did price turn here before?",
+    "tr": "Kilitlemeden önce: fiyat burada döndü mü?"
+   },
+   "secenekler": [
+    { "id": "donus-2-arti", "metin": { "en": "Yes · 2+ earlier turns", "tr": "Evet · 2+ önceki dönüş" } },
+    { "id": "bos-alan", "metin": { "en": "No · open space, 0–1 turns", "tr": "Hayır · boş alan, 0–1 dönüş" } }
+   ],
+   "puanlama": { "kural": "onceki-donus-sayimi" },
+   "neden": {
+    "en": "Highs and lows inside it over the last 10 hours.",
+    "tr": "Son 10 saatte içindeki tepe ve dipler sayılır."
+   }
+  },
+  {
+   "id": "degme-sonucu",
+   "bicim": "tahmin-turu",
+   "kurulum": { "aralik": "5m", "kosul": "ilk-degme" },
+   "soru": {
+    "en": "Your zone was hit. What do the next 6 candles do?",
+    "tr": "Bölgene değdi. Sonraki 6 mumda ne olur?"
+   },
+   "secenekler": [
+    { "id": "held", "metin": { "en": "HELD", "tr": "TUTTU" } },
+    { "id": "broken", "metin": { "en": "BROKEN", "tr": "KIRILDI" } },
+    { "id": "no-reaction", "metin": { "en": "NO REACTION", "tr": "TEPKİSİZ" } }
+   ],
+   "puanlama": { "ufukMum": 6 },
+   "neden": {
+    "en": "Real 5m candles decide it, touch candle included.",
+    "tr": "Değme mumu dahil, gerçek 5m mumlar karar verir."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
+ "pilotKaynagi": "icerik/pilotlar/P04-T013-destek-direnc.html"
+}

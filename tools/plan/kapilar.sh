@@ -83,6 +83,8 @@ HIZLI=(
   tools/nobet/sk_marka_guard.py          # KARAR 22 + 24: ⓘ'de izinsiz ürün adı 0 · prototype 0 · istisnalar yerinde
   tools/nobet/coin-filtre-nobeti.py      # KARAR 27 (b): coin adımı + 5 $ eşiği tohumda = KARAR tablosu (ağsız; --canli elle)
   tools/nobet/sk_i18n_parite_guard.py    # SK arayüz metni EN=TR · boş 0 · yer tutucu · manifest (S-A2)
+  tools/nobet/sk_train_icerik_guard.py   # Train dersleri: şema · EN/TR · rol sığması · kaynak izi · telif · yayın kapısı (TS-0)
+  tools/nobet/sk_odul_tablosu_guard.py   # KARAR 4/35 ödül tablosu: şema · kaynak izi · tekil olay · sayı↔kaynak · sk-train'de gold literali yok (TS-0 eki)
 )
 # YAVAŞ — yalnız `--tam` ile. Muafiyet ADIYLA yazılı, sessiz değil.
 YAVAS=(

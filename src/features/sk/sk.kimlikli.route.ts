@@ -79,6 +79,7 @@ import skIlerlemeRouter from '../sk-ilerleme/ilerleme.route';
 import sunumRouter from '../sk-sunum/sunum.route'; // M5 · S6-c (rol + SK_PRESENTER_ENABLED kapısı router'ın içinde)
 import kusanmaRouter from '../sk-klavye/kusanma.route'; // S2-b'
 import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../sk-klavye/kusanma.service'; // S2-b'
+import trainRouter, { SK_TRAIN_BAYRAGI } from '../sk-train/train.route'; // TRAIN · TS-0
 
 export const SK_CUZDAN_BAYRAGI = 'SK_WALLET_ENABLED';
 export const SK_ONBOARDING_BAYRAGI = 'SK_ONBOARDING_ENABLED';
@@ -119,6 +120,7 @@ router.use(['/boards', '/cutoff'], skModulKapisi(SK_KESIM_BAYRAGI));
 router.use('/agent', skModulKapisi(SK_AJAN_BAYRAGI), ajanRouter);
 router.use('/', kesimRouter);
 router.use('/sunum', sunumRouter); // M5 · S6-c presenter
+router.use('/train', skModulKapisi(SK_TRAIN_BAYRAGI), trainRouter); // TRAIN · TS-0 (uçlar yazıldıkça açılır)
 
 /**
  * @openapi

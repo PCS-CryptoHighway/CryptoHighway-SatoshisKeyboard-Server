@@ -215,6 +215,7 @@ export const MODULE_BUILT = {
   lfa: true,
   manipulation: true,
   royale: true,
+  train: true,
 } satisfies Record<string, boolean>
 
 export type ModuleId = keyof typeof MODULE_BUILT
@@ -237,6 +238,7 @@ export const MODULE_FLAG: Partial<Record<ModuleId, string>> = {
   mergeFall: 'SK_MERGE_FALL_ENABLED',
   duel: 'SK_ARENA_ENABLED',
   royale: 'SK_ARENA_ENABLED',
+  train: 'SK_TRAIN_ENABLED', // TRAIN · TS-0: uçlar yazıldıkça açılır, bayrak kapalı doğar
 }
 
 export function modulAcikMi(id: ModuleId, bayraklar: Readonly<Record<string, boolean | undefined>>): boolean {

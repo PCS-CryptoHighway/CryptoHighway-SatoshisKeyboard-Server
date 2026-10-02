@@ -4,6 +4,7 @@ süit: tests/sk/i18n-tohum-ayna.test.ts
 T0 · KONTROL dokunulmamış ağaç → YEŞİL 6/6
 T1 · eski 244'lük katalog geri döner
     ✓ kırmızı ['A1', 'A2', 'A3', 'A4'] (beklenen ⊇ ['A1', 'A2', 'A3', 'A4'])
+      SyntaxError: Unexpected end of JSON input
 T2 · bir TR değeri değişir
     ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])
 T3 · manifest özgün belirteci değişir
@@ -19,5 +20,8 @@ T7 · üreticinin %% onarımı geri alınır
 T8 · iOS okunamaz
     ✓ kırmızı ['SÜİT'] (beklenen ⊇ ['SÜİT'])
       ölçülemedi: /yok/boyle/bir/ios/CryptoHighway/Localization/en.lproj/Localizable.strings yok (CHW_IOS_KOK?) — temiz DEĞİL
+T9 · Server'da doğan grubun TR anahtarı silinir
+    ✓ kırmızı ['A1', 'A2'] (beklenen ⊇ ['A1'])
+      SyntaxError: Unexpected end of JSON input
 
-SONUÇ: 8/8 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET
+SONUÇ: 9/9 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET

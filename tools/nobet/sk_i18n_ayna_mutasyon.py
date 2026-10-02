@@ -15,6 +15,8 @@ kaybolmasın) — değilse sınav 2 döner.
   T6 iOS TR'si VAR olan anahtar "bekleyen"e alınır (uydurma) → A1 A5
   T7 üreticinin `%%` onarımı geri alınır                    → A1
   T8 iOS okunamaz (CHW_IOS_KOK yok)                         → süit kırmızı (atlanmaz)
+  T9 Server'da doğan grubun (manifest `serverDogumlu`, ör. `train`) TR anahtarı silinir → A1
+     (TS-K 2026-10-02; TS-3 açığı: iOS'ta karşılığı olmayan grubun TR'si de denetlenir)
 
 Koşum (test ortamı, `_test` DB kilidi için): python3 tools/nobet/sk_i18n_ayna_mutasyon.py
 Karne: tools/nobet/sk-i18n-ayna-mutasyon-karnesi.txt
@@ -90,6 +92,13 @@ def t7_uretici(_):
     TOHUM.write_text(s.replace(eski, "'%%'"), encoding="utf-8")
 
 
+def t9_server_dogan_tr(_):
+    grup = json.loads(MANIFEST.read_text(encoding="utf-8"))["i18n"]["serverDogumlu"][0]
+    yol = EV / "tr" / f"{grup}.json"
+    anahtar = next(iter(json.loads(yol.read_text(encoding="utf-8"))))
+    js(yol, lambda d: d.pop(anahtar))
+
+
 def t8_ios_yok(env):
     env["CHW_IOS_KOK"] = "/yok/boyle/bir/ios"
     env.pop("CHW_IOS_REF", None)
@@ -104,6 +113,7 @@ MUTASYONLAR = [
     ("T6", "iOS TR'si olan anahtar bekleyen'e alınır", t6_uydurma, {"A1", "A5"}),
     ("T7", "üreticinin %% onarımı geri alınır", t7_uretici, {"A1"}),
     ("T8", "iOS okunamaz", t8_ios_yok, {"SÜİT"}),
+    ("T9", "Server'da doğan grubun TR anahtarı silinir", t9_server_dogan_tr, {"A1"}),
 ]
 
 

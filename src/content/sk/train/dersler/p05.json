@@ -1,0 +1,149 @@
+{
+ "id": "P05",
+ "kavramlar": ["T030"],
+ "tur": "KARAR",
+ "kalip": "tp-sl-tur",
+ "yol": "giris-yolu",
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
+  "SYMS": { "deger": "BTCUSDT,ETHUSDT,SOLUSDT", "kaynakIzi": "FKFSJ7D8" },
+  "IV": { "deger": "15m", "kaynakIzi": "MAVJMJWV" },
+  "WIN": { "deger": 3, "kaynakIzi": "EP5KAEQE" },
+  "ATRN": { "deger": 14, "kaynakIzi": "AT5HM347" },
+  "TH": { "deger": 2.5, "kaynakIzi": "EP5KAEQE" },
+  "YENIDEN_KURMA": { "deger": 0.75, "kaynakIzi": "EP5KAEQE" },
+  "FLAG_MS": { "deger": 900000, "kaynakIzi": "EP5KAEQE" },
+  "ROUND_MS": { "deger": 7200000, "kaynakIzi": "EP5KAEQE" },
+  "COOL": { "deger": 900000, "kaynakIzi": "EP5KAEQE" },
+  "CHASE": { "deger": 0.5, "kaynakIzi": "EP5KAEQE" },
+  "SERIES": { "deger": 5, "kaynakIzi": "EP5KAEQE" },
+  "NEED": { "deger": 3, "kaynakIzi": "EP5KAEQE" },
+  "SIZE": { "deger": 1000, "kaynakIzi": "BK69CW0G" },
+  "START_BAL": { "deger": 10000, "kaynakIzi": "BK69CW0G" },
+  "IV_MS": { "deger": 900000, "kaynakIzi": "MAVJMJWV" },
+  "HEDEF_ORAN": { "deger": 1, "kaynakIzi": "EP5KAEQE" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Enter or let go, read your timing",
+   "vaat": "We measure where in the move you got in.",
+   "nasilCalisir": [
+    "Live Binance prices: BTC, ETH and SOL.",
+    "Chart and ATR: 15-minute candles.",
+    "ATR: average size of the last 14 closed candles.",
+    "When BTC, ETH or SOL moves fast, it is flagged.",
+    "Move start: low (or high) of the last 3 candles.",
+    "Flag: live price ≥ 2.5×ATR(14) from the start.",
+    "After a flag: 15:00 to follow it or let it go.",
+    "Up move: enter long. Down move: enter short.",
+    "Your stop sits at the move start.",
+    "Target: same distance past your entry (1:1).",
+    "The round ends at stop, target or after 2 hours.",
+    "Close the app and the round runs on.",
+    "Real candles end it; the replay waits for you.",
+    "Size: VIRTUAL $1,000 per entry.",
+    "Later entry, wider stop, more at risk.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "R = net result ÷ risk.",
+    "Risk = loss at stop, with entry and stop fees.",
+    "Near the flag: entry < 0.5×ATR past the flag.",
+    "Chasing: entry ≥ 0.5×ATR past the flag.",
+    "The split is made at entry, not by the result.",
+    "Each round ends with a replay, your entry on it.",
+    "Point in move = (entry − start) ÷ (peak − start).",
+    "Peak: furthest price from start to round end.",
+    "After 3 entries, your own numbers come back.",
+    "Nobody tells you which is right.",
+    "5 decisions a day: enter or let it go.",
+    "After a round closes, no flag for 15:00.",
+    "No live prices: OFFLINE, the buttons lock."
+   ],
+   "sonucCumleleri": {
+    "gecikme": "{{n}} entries, on average {{d}} after the flag.",
+    "isaretOtesi": "Price had already run {{x}}×ATR past the flag.",
+    "yakinYesil": "Near the flag: {{yw}} of {{yn}} green.",
+    "yakinR": "Near the flag: {{yr}}R net, stop {{ys}}×ATR.",
+    "kovalamaYesil": "Chasing: {{kw}} of {{kn}} green.",
+    "kovalamaR": "Chasing: {{kr}}R net, stop {{ks}}×ATR.",
+    "hepsiYakin": "All {{n}} entries came near the flag.",
+    "hepsiKovalama": "All {{n}} entries came chasing.",
+    "tekGrupYesil": "{{w}} of {{n}} green.",
+    "tekGrupR": "{{r}}R net, stop {{s}}×ATR.",
+    "ucret": "Fees took {{fee}}, about {{fr}}R per entry."
+   }
+  },
+  "tr": {
+   "baslik": "Gir ya da bırak, zamanlamanı oku",
+   "vaat": "Hareketin neresinden girdiğini ölçeriz.",
+   "nasilCalisir": [
+    "Canlı Binance fiyatı: BTC, ETH ve SOL.",
+    "Grafik ve ATR: 15 dakikalık mumlar.",
+    "ATR: kapanmış son 14 mumun ortalama boyu.",
+    "BTC, ETH ya da SOL hızlanınca işaretlenir.",
+    "Hareketin başı: son 3 mumun dibi (ya da tepesi).",
+    "İşaret: canlı fiyat baştan ≥ 2,5×ATR(14) uzakta.",
+    "İşaretten sonra 15:00: peşinden git ya da bırak.",
+    "Yükselişte long, düşüşte short girersin.",
+    "Stop'un hareketin başındadır.",
+    "Hedef: girişinden aynı mesafe ötede (1:1).",
+    "Tur stop, hedef ya da 2 saat dolunca biter.",
+    "Uygulamayı kapatsan da tur sürer.",
+    "Gerçek mumla biter; geri gösterim seni bekler.",
+    "Büyüklük: giriş başına VIRTUAL $1,000.",
+    "Geç giriş, geniş stop, daha çok risk.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "R = net sonuç ÷ risk.",
+    "Risk = stop'ta kaybın, giriş ve stop ücretiyle.",
+    "İşarete yakın: giriş, işaretten < 0,5×ATR ötede.",
+    "Kovalama: giriş, işaretten ≥ 0,5×ATR ötede.",
+    "Ayrım girişte yapılır; tur sonucu girmez.",
+    "Her tur geri gösterimle biter, girişin üstünde.",
+    "Hareketteki yer = (giriş − baş) ÷ (zirve − baş).",
+    "Zirve: baştan tur sonuna dek en uç fiyat.",
+    "3 girişten sonra kendi sayıların sana döner.",
+    "Hangisinin doğru olduğunu kimse söylemez.",
+    "Günde 5 karar: gir ya da bırak.",
+    "Tur kapanınca 15:00 boyunca işaret gelmez.",
+    "Canlı fiyat yoksa: OFFLINE, düğmeler kilitli."
+   ],
+   "sonucCumleleri": {
+    "gecikme": "{{n}} giriş, işaretten ortalama {{d}} sonra.",
+    "isaretOtesi": "Fiyat zaten işaretin {{x}}×ATR ötesine gitmişti.",
+    "yakinYesil": "İşarete yakın: {{yn}} girişte {{yw}} yeşil.",
+    "yakinR": "İşarete yakın: net {{yr}}R, stop {{ys}}×ATR.",
+    "kovalamaYesil": "Kovalayarak: {{kn}} girişte {{kw}} yeşil.",
+    "kovalamaR": "Kovalayarak: net {{kr}}R, stop {{ks}}×ATR.",
+    "hepsiYakin": "{{n}} girişin hepsi işarete yakın geldi.",
+    "hepsiKovalama": "{{n}} girişin hepsi kovalayarak geldi.",
+    "tekGrupYesil": "{{n}} girişte {{w}} yeşil.",
+    "tekGrupR": "Net {{r}}R, stop {{s}}×ATR.",
+    "ucret": "Ücret {{fee}} tuttu, giriş başı yaklaşık {{fr}}R."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "gir-ya-da-birak",
+   "bicim": "karar-ani",
+   "kurulum": { "aralik": "15m", "kosul": "hareket-isareti" },
+   "soru": {
+    "en": "A move is flagged. Follow it or let it go?",
+    "tr": "İşaret var. Peşinden mi gidersin, bırakır mısın?"
+   },
+   "secenekler": [
+    { "id": "pesinden-git", "metin": { "en": "Follow the move", "tr": "Peşinden git" } },
+    { "id": "birak", "metin": { "en": "Let it go", "tr": "Bırak" } }
+   ],
+   "puanlama": { "kural": "stop-hedef-sure-net-r" },
+   "neden": {
+    "en": "Real candles end it: stop, target or 2 hours.",
+    "tr": "Gerçek mumlar bitirir: stop, hedef ya da 2 saat."
+   }
+  }
+ ],
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
+ "pilotKaynagi": "icerik/pilotlar/P05-T030-gec-giris.html"
+}

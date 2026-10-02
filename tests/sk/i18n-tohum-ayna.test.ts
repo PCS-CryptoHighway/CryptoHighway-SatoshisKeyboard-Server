@@ -15,6 +15,11 @@
  *      iOS ham değeri, anahtar anahtar, EN ve TR, bayt bayt
  *   A5 bekleyen TR uydurulmaz: listedeki anahtar iOS TR'de de TR JSON'da da yok
  *
+ * Server'da doğan gruplar (manifest › `i18n.serverDogumlu`, ör. `train` — TS-3
+ * 2026-10-02): metin iOS'ta değil Server'da doğar; A2/A3 iOS sayımını onlarsız
+ * yapar ve onları ayrıca sayar (Server = iOS + Server'da doğan). iOS'a
+ * aynalandıktan sonra A4 onları da bayt bayt ölçer (iOS'ta ne varsa).
+ *
  * iOS kaynağı: `CHW_IOS_KOK` (varsayılan bu ağaçtaki `IOS` klonu); `CHW_IOS_REF`
  * verilirse o commit'ten `git show` ile okunur (çalışma ağacı değişmez).
  * iOS yoksa süit KIRMIZIDIR ("ölçülemedi" ≠ temiz), atlanmaz.
@@ -83,6 +88,10 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
   for (const dil of DILLER) for (const g of grupDosyalari(dil)) katalog[dil][g] = json(path.join(EV, dil, `${g}.json`));
   const bekleyen: string[] = manifest.bekleyen?.tr ?? [];
   const say = (dil: Dil) => Object.values(katalog[dil]).reduce((t, d) => t + Object.keys(d).length, 0);
+  const serverDogumlu: string[] = manifest.serverDogumlu ?? [];
+  const iosGrubu = (tam: string) => !serverDogumlu.includes(tam.split('.')[1]);
+  const iosSay = (dil: Dil) => [...ios[dil].keys()].filter(iosGrubu).length;
+  const serverSay = serverDogumlu.reduce((t, g) => t + Object.keys(katalog.en[g] ?? {}).length, 0);
 
   it('A1 · üretici --denetle: çıkış 0, fark 0, anahtar farkı 0', () => {
     const argv = [TOHUM, '--denetle', ...(IOS_REF ? ['--ref', IOS_REF] : [])];
@@ -96,18 +105,20 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
     });
   });
 
-  it('A2 · sayım: iOS = manifest = EN JSON; TR JSON + bekleyen = EN', () => {
-    expect(ios.en.size).toBeGreaterThan(0);
-    expect({ manifest: manifest.anahtar, enJson: say('en'), trJsonArtiBekleyen: say('tr') + bekleyen.length, iosTr: ios.tr.size })
-      .toEqual({ manifest: ios.en.size, enJson: ios.en.size, trJsonArtiBekleyen: ios.en.size, iosTr: say('tr') });
+  it('A2 · sayım: iOS (+ Server\'da doğan) = manifest = EN JSON; TR JSON + bekleyen = EN', () => {
+    expect(iosSay('en')).toBeGreaterThan(0);
+    // Server'da doğan grup iki dilde birlikte doğar (bekleyen yok): TR sayımına da aynen eklenir.
+    expect({ manifest: manifest.anahtar, enJson: say('en'), trJsonArtiBekleyen: say('tr') + bekleyen.length, iosTr: iosSay('tr') + serverSay })
+      .toEqual({ manifest: iosSay('en') + serverSay, enJson: iosSay('en') + serverSay, trJsonArtiBekleyen: iosSay('en') + serverSay, iosTr: say('tr') });
   });
 
-  it('A3 · grup kümesi: iOS = EN dosyaları = TR dosyaları = manifest', () => {
-    const iosGrup = [...new Set([...ios.en.keys()].map((k) => k.split('.')[1]))].sort();
-    expect(grupDosyalari('en')).toEqual(iosGrup);
-    expect(grupDosyalari('tr')).toEqual(iosGrup);
-    expect(Object.keys(manifest.grup).sort()).toEqual(iosGrup);
-    for (const g of iosGrup) expect([g, manifest.grup[g]]).toEqual([g, Object.keys(katalog.en[g]).length]);
+  it('A3 · grup kümesi: iOS (+ Server\'da doğan) = EN dosyaları = TR dosyaları = manifest', () => {
+    const iosGrup = [...new Set([...ios.en.keys()].filter(iosGrubu).map((k) => k.split('.')[1]))];
+    const tumGrup = [...iosGrup, ...serverDogumlu].sort();
+    expect(grupDosyalari('en')).toEqual(tumGrup);
+    expect(grupDosyalari('tr')).toEqual(tumGrup);
+    expect(Object.keys(manifest.grup).sort()).toEqual(tumGrup);
+    for (const g of tumGrup) expect([g, manifest.grup[g]]).toEqual([g, Object.keys(katalog.en[g]).length]);
   });
 
   it.each(DILLER)('A4 · geri çevirim %s: JSON + özgün belirteç → iOS ham değer, bayt bayt', (dil) => {

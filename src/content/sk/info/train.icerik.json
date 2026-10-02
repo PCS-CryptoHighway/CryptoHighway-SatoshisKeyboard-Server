@@ -1,0 +1,256 @@
+{
+ "grup": "train",
+ "dil": "en",
+ "kaynak": "el — Train ⓘ sayfaları (TRAIN-MIMARI-NOTU §3.10, dilim TS-4). M0 taslağında yalnız ⓘ kimlikleri var (M0/build/frags.js:58-80), metni yok; cikar.mjs yazmaz, yalnız denetler. train.ders.* metni pilotların kendi ⓘ sheet'inden (KARAR 10: içerik aynı; yalnız KARAR 34 Wilder ATR ve KARAR 12 tanım düzeltmesi, kararRef'te yazılı).",
+ "sayfalar": {
+  "train.page": {
+   "baslik": "Train",
+   "zincir": "off-chain",
+   "nedir": "Lessons you play on live market data with virtual money. The market is the teacher: rules are explained while you play, and a lesson’s main sentence comes after your own rounds.",
+   "nasil": [
+    "A round is one try. A campaign is a set of rounds that can span days. The ledger lists every round and fee; the scorecard sums up a finished campaign.",
+    "Each lesson has its own balance in VIRTUAL $. Your wallet is never touched.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "A round you opened yourself that closes on real candles counts toward your Daily Streak, win or lose.",
+    "The streak day is the UTC day you made the call, and a day counts once.",
+    "No live price: OFFLINE, and nothing new opens. An open round waits, and missed candles are read from the exchange’s real history.",
+    "If that history can’t be read either, the round is VOID: it stays in your ledger and counts for nothing.",
+    "No gold or badge is paid for a Train round, campaign or path: no amount has been decided."
+   ],
+   "prototip": "The game server runs every round, fee and result, even while you are away; your phone only shows them. Prices come live from Binance, and no candle is invented.",
+   "dengeler": [
+    "Live candles set the pace: a round can take hours and a campaign days.",
+    "No hit rate is promised. The result is whatever the market does."
+   ],
+   "kararRef": "TRAIN-MIMARI-NOTU §0 · §3.3 (ders bakiyesi cüzdandan ayrı) · §3.6 · §3.7 · §3.9 · §3.10 · DERSLER vizyon + kural 1–3 + KARAR 2, 3, 5, 6, 30, 32, 33, 35 · sk-train/kalip.arayuz.ts bitenDeneyimMi · sk-train/odul.okuyucu.ts (tablo satırı null → ödül alanı yok)"
+  },
+  "train.lesson": {
+   "baslik": "Today’s lesson",
+   "zincir": "off-chain",
+   "nedir": "The lesson to play next: your open campaign if you have one, otherwise the next lesson open to you.",
+   "nasil": [
+    "The card’s length comes from real candle time: candle size × rounds.",
+    "One campaign per lesson can be open at a time.",
+    "Starting needs a live price. Without one, the lesson shows OFFLINE and does not start.",
+    "Once the campaign is over, the lesson’s main sentence appears, built from your own numbers."
+   ],
+   "prototip": "The game server picks this lesson from your campaigns and keeps every round; nothing lives only on your phone.",
+   "kararRef": "TRAIN-MIMARI-NOTU §3.2 (derste tek açık sefer) · §3.4 GET /home (bugünün dersi), GET /dersler (süre = mum aralığı × tur), POST /dersler/:id/sefer (409 MARKET_OFFLINE) · DERSLER KARAR 30 (ana cümle seferin sonunda)"
+  },
+  "train.lessons": {
+   "baslik": "Lessons",
+   "zincir": "off-chain",
+   "nedir": "Every lesson ready to play. Pick any one, in any order: lessons are not locked.",
+   "nasil": [
+    "Only lessons that passed review and can be played are listed. The count is what is live now, not a target.",
+    "DECISION lessons: you choose, and the candles score your choice.",
+    "PERCEPTION lessons: you read a live chart. The rule scores it at once with a line on why, or the price scores it when the candle closes.",
+    "A question is 2–3 choices at one moment on a live chart, never a test cut off from the data.",
+    "Plain facts are not lessons: they live in ⓘ lines like this one."
+   ],
+   "prototip": "The list comes from the game server. A lesson appears once it is published there, with the same rules for everyone.",
+   "dengeler": [
+    "Lessons arrive in small batches, so the list starts short."
+   ],
+   "kararRef": "TRAIN-MIMARI-NOTU §3.4 GET /dersler (yalnız durum yayinda) · §3.5 soru bankası (karar anı · tanıma turu + neden · tahmin turu) · §9 D2 D3 D10 · DERSLER tür kuralı + KARAR 30, 31"
+  },
+  "train.paths": {
+   "baslik": "Paths",
+   "zincir": "off-chain",
+   "nedir": "A ladder of lessons. The first path is open; each path opens the next.",
+   "nasil": [
+    "The next path opens when you finish the current path’s closing campaign: the one that uses its ideas together.",
+    "You don’t need every lesson in a path. Its closing campaign is enough.",
+    "Lessons inside a path are free to play; only the step from path to path is locked.",
+    "Finished means played to the rule’s end. A completed campaign and a bust both count; no profit is required.",
+    "A VOID campaign doesn’t count.",
+    "A locked path says in one line what opens it.",
+    "A path’s lesson count is what is live now."
+   ],
+   "prototip": "The game server opens paths from your finished campaigns. A path can’t be bought or skipped.",
+   "kararRef": "TRAIN-MIMARI-NOTU §3.5 train/index.json (yollar · kapanis) · §3.9 (BITTI | IFLAS, VOID sayılmaz) · §9 D3 D10 · DERSLER KARAR 15, 31, 33"
+  },
+  "train.truemind": {
+   "baslik": "TRUE MIND",
+   "zincir": "off-chain",
+   "nedir": "Your TRUE MIND, the same score kept on its own screen: a measure of showing up and moving, day after day.",
+   "nasil": [
+    "Movement is a finished LFA chain (Omegatsu), a market-price trade in the Item Terminal or a closed Pro position.",
+    "Train rounds are not movement here: they count toward your Daily Streak, not TRUE MIND.",
+    "The base is 1. It never drops below it.",
+    "It pays nothing: no Gold, no items."
+   ],
+   "prototip": "Kept and rolled on the game server. This card only shows it.",
+   "kararRef": "tme.service.ts TME_MOVEMENT_METRICS (OMEGATSU_COMPLETE · TRADE_COMPLETE · POSITION_CLOSE; Train turu yok) · ch.activity.truemind ile aynı olgular · DERSLER kural 3 (tek Daily Streak) · TRAIN-MIMARI-NOTU §2 TRUE MIND"
+  },
+  "train.practice": {
+   "baslik": "Practice",
+   "zincir": "off-chain",
+   "nedir": "Shortcuts to three places where you use what lessons teach, on live prices.",
+   "nasil": [
+    "DŌJŌ: LFA practice.",
+    "CRYPTOTERMINAL: the Fun terminal, live prices and VIRTUAL $.",
+    "ARCADE: up or down rounds on live prices.",
+    "There you play by that place’s own rules. It is not a lesson round and doesn’t count toward a lesson or a path."
+   ],
+   "prototip": "Each place keeps its own records on the game server; this section only opens them.",
+   "kararRef": "TRAIN-MIMARI-NOTU §2 PRACTICE köprüleri (DŌJŌ · CRYPTOTERMINAL · ARCADE) · §3.9 (yalnız SkTrainTur sayılır) · plan §0.3 h.43 (LESSONS | DŌJŌ) · arcade.page · lfa.page"
+  },
+  "train.masterclass": {
+   "baslik": "Masterclass",
+   "zincir": "off-chain",
+   "nedir": "The hard tier: several ideas in one campaign, under the same rules as every lesson.",
+   "nasil": [
+    "Nothing is tuned to make it harder: fees, candles and limits are the lessons’ own.",
+    "It is harder because it joins several ideas in one campaign, runs longer and shows no hint line; the explanation stays in its ⓘ.",
+    "It opens after the closing campaign of the path it builds on.",
+    "Locked, it says in one line what opens it. It can’t be bought or skipped."
+   ],
+   "prototip": "The game server opens it from your finished campaigns.",
+   "dengeler": [
+    "Longer campaigns ask for more days on live candles."
+   ],
+   "kararRef": "TRAIN-MIMARI-NOTU §3.5 ustalik.onKosul · §9 D4 (kurallar aynı, zorluk katmanlamadan) · DERSLER KARAR 10, 15, 31"
+  },
+  "train.ders.p01": {
+   "baslik": "Risk and reward",
+   "zincir": "off-chain",
+   "nedir": "TP is the price where a round takes its profit. SL is the price where it takes its loss. You set both in ATR: the average size of one 15-minute candle, right now. R:R is what a win pays for each dollar a loss costs. Net R:R counts the fees too.",
+   "nasil": [
+    "Price: live BTCUSDT trades from Binance.",
+    "Chart and ATR: 15-minute candles.",
+    "Every round opens long at the live price.",
+    "You pick only TP and SL, from 0.5 to 3 ATR.",
+    "Each round risks VIRTUAL $100 at SL, fees included. Size follows.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "The first trade that touches TP or SL closes it.",
+    "A round can run for hours. Leave the app: the server keeps it running.",
+    "Ten rounds make a campaign. It spreads across days.",
+    "No connection: OFFLINE, and no round opens."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P01 · T024 ⓘ sheet (icerik/pilotlar/P01-T024-risk-odul.html, kare 6; data-en/data-tr) · DERSLER KARAR 3, 6, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur"
+  },
+  "train.ders.p02": {
+   "baslik": "Position size campaign",
+   "zincir": "off-chain",
+   "nedir": "The rule is fixed and written. You never pick direction or timing. You choose one thing: how much of your balance a stop may cost.",
+   "nasil": [
+    "BTCUSDT 15m. A close above the high of the last 20 candles is a long signal; below their low, a short.",
+    "Stop 1 ATR(14) away, target 1.5 ATR. Neither in 2 h (8 candles): exit at market.",
+    "Size = amount at risk ÷ (stop distance + entry and stop fees). A stop still costs exactly your %.",
+    "30 trades, up to 5 a day. Below half of the start, the campaign ends.",
+    "Signals run 24/7 and wait for you until the next 15m close. Pick a %, tap Open: you enter at the live price; your signal-to-entry time is logged.",
+    "After 5 trades your own cutoff opens: 1.5×, 2× or 2.5× your average, never past the close. Reliable around 100 trades.",
+    "No % in time: logged as missed. Away from the app: valid, not an error. App open: error, counted in the scorecard.",
+    "Rule record: not measured yet. Your campaign counts it live.",
+    "Every fill pays a 0.1% fee in VIRTUAL $. Result = gross − fees. No slippage."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P02 · T022 ⓘ sheet (icerik/pilotlar/P02-T022-pozisyon-boyutu.html k6(), HOLD 2 sa · 8 mum; data-en/data-tr) · DERSLER KARAR 3, 6, 7(b), 10, 12, 14 · ilk madde KARAR 12 ile netleşti (sinyal işlem açmaz: 'opens a long' → 'is a long signal') · TRAIN-MIMARI-NOTU §3.6 sinyal-seferi"
+  },
+  "train.ders.p03": {
+   "baslik": "Breakout: real or fake?",
+   "zincir": "off-chain",
+   "nedir": "The range is where price has been for the last 5 hours. When price steps outside, some breaks keep going and some slip back in. You decide how much proof you need, and the next 5 candles (75 minutes) show what that choice was worth.",
+   "nasil": [
+    "Range: high and low of the last 20 closed 15-minute candles (5 hours). Redrawn every 15 minutes.",
+    "Break: the live price clears the top of the range or drops through its floor. You have 60 seconds, and never beyond the candle close.",
+    "Enter now: VIRTUAL $1,000 in the break's direction, at the live price.",
+    "Wait: enter only if the break candle closes outside AND its volume beats the 20-candle average. Entry at that close.",
+    "Pass: stay out. No choice in time means the chance is gone. It stays in your ledger but does not count toward the round or the Daily Streak.",
+    "Score: 5 candles (75 minutes) after the break candle. Close beyond the level = HELD, otherwise FELL BACK. Positions close there, even while you are away.",
+    "Every fill pays a 0.1% fee in VIRTUAL $."
+   ],
+   "prototip": "Live Binance prices. Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P03 · T014 ⓘ sheet (icerik/pilotlar/P03-T014-kirilim.html tpl-sheet; data-en/data-tr) · DERSLER KARAR 3, 7(a), 9, 10 · TRAIN-MIMARI-NOTU §3.6 cagri"
+  },
+  "train.ders.p04": {
+   "baslik": "Support & resistance zones",
+   "zincir": "off-chain",
+   "nedir": "Support is a price area where buyers stepped in before and price turned up. Resistance is where sellers took over and price turned down. They are marked as zones, not lines, because price rarely turns at the exact same number.",
+   "nasil": [
+    "Drag on the live BTCUSDT 5m chart to mark a zone. Up to 3 open at once.",
+    "Below price it is support, above price resistance. Set for you.",
+    "Lock it. From then on it cannot move.",
+    "Unit: ATR(14), the Wilder-smoothed average true range, set once when you lock.",
+    "First touch starts the score. HELD: price moves 1 ATR away within 6 candles. BROKEN: a candle closes past the far edge first. NO REACTION: neither.",
+    "Not reached within 24 hours: NOT TESTED, no points."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "dengeler": [
+    "A zone is only a guess until price comes back to it."
+   ],
+   "kararRef": "Pilot P04 · T013 ⓘ sheet (icerik/pilotlar/P04-T013-destek-direnc.html sheetHTML(), K=6 · MAXZ=3 · EXPIRE 24 sa; data-en/data-tr) · ATR birimi DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot 14 mumun basit ortalaması diyordu) · DERSLER KARAR 3 (dolum yok → ücret yok), 10 · TRAIN-MIMARI-NOTU §3.6 bolge"
+  },
+  "train.ders.p05": {
+   "baslik": "Late entry",
+   "zincir": "off-chain",
+   "nedir": "When BTC, ETH or SOL starts moving fast, the terminal flags it. You follow the move or let it go. Nobody tells you which is right. Each round ends with a replay: the whole move, your entry marked on it. After three entries your own numbers come back to you.",
+   "nasil": [
+    "Flag: last 3 fifteen-minute candles, from lowest low (or highest high) to live price, span ≥ 2.5× ATR(14). ATR(14) comes from closed 15m candles, Wilder-smoothed.",
+    "After a flag you have 15:00 to follow it or let it go.",
+    "Move start = that low or high. Your stop sits there.",
+    "Target: same distance past your entry (1:1). Round ends at stop, target or after 2 hours.",
+    "Close the app and the round runs on. It ends on real candles; the replay waits for you.",
+    "Size: VIRTUAL $1,000 per entry. Later entry, wider stop, more at risk.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "R = net result ÷ risk. Risk = loss at your stop, entry and stop fees included.",
+    "Point in move = (entry − start) ÷ (peak − start); peak = furthest price after the start, until the round ends."
+   ],
+   "prototip": "Live Binance prices. Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P05 · T030 ⓘ sheet (icerik/pilotlar/P05-T030-gec-giris.html kare 6; data-en/data-tr) · ATR tanımı DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot 'son 14 kapanmış mum' diyordu) · DERSLER KARAR 3, 6, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur"
+  },
+  "train.ders.p06": {
+   "baslik": "Now or in slices?",
+   "zincir": "off-chain",
+   "nedir": "Buying all at once ties the whole amount to one price: today's. Buying in slices spreads it over several prices, so your average lands somewhere along the road.",
+   "nasil": [
+    "Choose a coin, an amount, slice count and gap.",
+    "Pick the plan you would commit to. Both still go on.",
+    "All-now buys everything at the live price. Spread buys slice 1 now, the rest on schedule, each at the live price of that moment.",
+    "Every fill pays a 0.1% fee in VIRTUAL $. It is paid from cash, on top of the fill.",
+    "At the end the scorecard compares both. No past-date replays."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "dengeler": [
+    "Spreading does not promise a better price. If the price climbs during the campaign, later slices cost more and all-now finishes ahead.",
+    "What it can shrink: the regret of one bad entry moment, and how wide your result swings, because part of the money waits in cash."
+   ],
+   "kararRef": "Pilot P06 · Y012 ⓘ sheet (icerik/pilotlar/P06-Y012-zamana-yayma.html kare 6; data-en/data-tr) · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 zamana-yayma"
+  },
+  "train.ders.p07": {
+   "baslik": "Exit capacity",
+   "zincir": "off-chain",
+   "nedir": "A sell eats the bids from the top down. The deeper the book, the less the price gives way. A big market value does not sell itself. Exit capacity is how much the book can take right now.",
+   "nasil": [
+    "Sell 10,000 VIRTUAL $ in each. Read the books. Guess the slippage.",
+    "The fill uses the book after your lock.",
+    "Live exchange order book, refreshed every 2.5 s.",
+    "Your amount becomes coins at the mid price and is sold level by level.",
+    "Slippage = average fill vs mid.",
+    "Exit cost = slippage + fee.",
+    "Every fill pays a 0.1% fee in VIRTUAL $; depth never cuts it.",
+    "Only slippage is scored. No book, no number."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P07 · A017 ⓘ sheet + tanıma turu yüzey satırları (icerik/pilotlar/P07-A017-likidite.html kare 2 · 6; data-en/data-tr; tek paragraf maddelere bölündü) · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 likidite"
+  },
+  "train.ders.p08": {
+   "baslik": "Margin and liquidation",
+   "zincir": "off-chain",
+   "nedir": "Margin is the VIRTUAL $ you lock into this one position. If losses shrink it to the maintenance level, the exchange closes the position for you. That forced close is liquidation.",
+   "nasil": [
+    "Isolated margin: only this margin can be lost.",
+    "m = 0.5% maintenance, assumed.",
+    "Liquidation price, long: entry × (1 − 1/L) ÷ (1 − m); short: entry × (1 + 1/L) ÷ (1 + m).",
+    "Quick read: distance ≈ 1/L − m.",
+    "Every fill pays a 0.1% fee in VIRTUAL $: opening fee from your balance, not your margin; closing fee from P&L.",
+    "Liquidation takes all margin, exit fee inside. No funding.",
+    "Price = last BTCUSDT trade. ATR(14) = Wilder-smoothed average true range of closed 1h candles."
+   ],
+   "prototip": "Education · VIRTUAL $ · not investment advice.",
+   "kararRef": "Pilot P08 · T004 ⓘ sheet (icerik/pilotlar/P08-T004-tasfiye.html sheetHTML(): tanım + HESABI GÖSTER formülleri + NASIL ÇALIŞIR; tek paragraf maddelere bölündü) · ATR tanımı DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot basit ortalama diyordu) · tasfiye çıkış ücreti LKQGRXRH · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tasfiye"
+  }
+ }
+}

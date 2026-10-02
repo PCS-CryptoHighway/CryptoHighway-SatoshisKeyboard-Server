@@ -1,0 +1,33 @@
+{
+ "surum": 1,
+ "yollar": [
+  {
+   "id": "risk-yolu",
+   "ad": { "en": "Know the loss before you enter", "tr": "Girmeden kaybını bil" },
+   "sira": 1,
+   "dersler": ["P01", "P08", "P02"],
+   "kapanis": "P02",
+   "rozetId": null
+  },
+  {
+   "id": "giris-yolu",
+   "ad": { "en": "Spot the level, pick the moment", "tr": "Seviyeyi gör, anı seç" },
+   "sira": 2,
+   "dersler": ["P04", "P05", "P03"],
+   "kapanis": "P03",
+   "rozetId": null
+  },
+  {
+   "id": "spot-yolu",
+   "ad": { "en": "Build a position you can leave", "tr": "Çıkabileceğin pozisyonu kur" },
+   "sira": 3,
+   "dersler": ["P07", "P06"],
+   "kapanis": "P06",
+   "rozetId": null
+  }
+ ],
+ "ustalik": {
+  "onKosul": "spot-yolu",
+  "dersler": []
+ }
+}

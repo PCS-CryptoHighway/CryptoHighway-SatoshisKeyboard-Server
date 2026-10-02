@@ -211,6 +211,10 @@ export type EconomyMutationKind =
   | 'SK_PACK_BUYBACK'
   | 'SK_STREAK_REWARD'
   | 'SK_QUEST_REWARD'
+  // TRAIN · TS-0 (2026-10-02): Train ödülü — yalnız KARAR 4 tablosundan
+  // (`src/content/sk/odul/tablo.json`; tablo yoksa HİÇ yazılmaz). Anahtar
+  // `sk-train:<turId|seferId>:odul`; rozet ayrı tür değil (`SK_COSMETIC` yolu).
+  | 'SK_TRAIN_REWARD'
   | 'SK_TRIAL'
   | 'SK_H2O_TOPUP'
   | 'SK_AD_H2O'

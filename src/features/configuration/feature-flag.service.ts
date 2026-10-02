@@ -260,6 +260,15 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK·AI uyarıları (/sk/agent: watch · conditions · feed · notices · notify) — KAPALI DOĞAR. Kapalıyken 404, worker yazmaz. ' +
       'Koşul işlem AÇMAZ, yalnız önerir; push yalnız "three moments only" açıkken (kapalı doğar).',
   },
+  // TRAIN · TS-0 (2026-10-02, dal `sk-train`, TRAIN-MIMARI-NOTU §3.1 · §9 D1):
+  // dersler oyunda yaşanır. Şemsiyenin ALTINDA, kullanıcı-bazlı (`allowUserIds`).
+  // `sk.config.ts` › `MODULE_FLAG.train` modülü bu bayrağa bağlar.
+  {
+    key: 'SK_TRAIN_ENABLED',
+    description:
+      'SK Train (/sk/train: dersler · sefer · tur · yollar · ilerleme) — KAPALI DOĞAR. Kapalıyken 404. ' +
+      'Ders canlı veride oynanır, sonuç kapanmış gerçek mumdan; ders bakiyesi cüzdana dokunmaz; satın alınamaz.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

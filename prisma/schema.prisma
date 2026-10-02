@@ -263,6 +263,10 @@ model User {
   skAgentMessages        SkAgentMessage[]
   skAgentRanks           SkAgentRank[]
   skAgentPreference      SkAgentPreference?
+  // TRAIN · TS-0 (sk-train): sefer · tur · ders ilerlemesi.
+  skTrainSeferler        SkTrainSefer[]
+  skTrainTurlar          SkTrainTur[]
+  skTrainIlerlemeler     SkTrainIlerleme[]
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -6225,4 +6229,162 @@ model SkAgentPreference {
   updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// TRAIN · TS-0 (2026-10-02, dal `sk-train`) — TRAIN-MIMARI-NOTU §3.2 · §3.3
+// Add-only. Göç `20261011160000_sk_train`. Dersler oyunda yaşanır: sefer
+// (campaign) → tur (round) → dolum (fill); defter = turların akan listesi
+// (ayrı defter tablosu yok, KARAR 2). Ders bakiyesi oyuncunun cüzdanına
+// DOKUNMAZ (KARAR 11 "0 risk, virtual money"); birim P1X (h.34, 1 P1X = 1 cent).
+// Bir derste aynı anda TEK açık sefer: kısmi tekil `SkTrainSefer_tek_acik`
+// (şema ifade edemez; göçte + `0_baseline` aynasında).
+// ═══════════════════════════════════════════════════════════════════════════
+
+/// Seferin sonu. BITTI ve IFLAS ikisi de dersin kendi sonudur (kâr şartı yok);
+/// VOID gerçek veri alınamadığı için düşmüş seferdir, yol/seri/ödüle sayılmaz.
+enum SkTrainSeferDurum {
+  ACIK
+  BITTI
+  IFLAS
+  VOID
+}
+
+/// Tur makinesi (§3.6): BEKLIYOR → ACIK → KAPANDI | VOID; sinyal turu
+/// BEKLIYOR → KACIRILDI_GECERLI | KACIRILDI_HATA (KARAR 12/14). Her geçiş
+/// koşullu UPDATE (`WHERE durum = <önceki>`) + `idemKey`.
+enum SkTrainTurDurum {
+  BEKLIYOR
+  ACIK
+  KAPANDI
+  KACIRILDI_GECERLI
+  KACIRILDI_HATA
+  VOID
+}
+
+/// Turu kim kapattı: oyuncunun kendi eylemi mi, oyuncu yokken sunucu mu (KARAR 5).
+enum SkTrainKapatan {
+  OYUNCU
+  SUNUCU
+}
+
+/// Sefer = ders içeriğinin tanımladığı dizi (P01 10 tur, P02 30 işlem / 5 gün).
+model SkTrainSefer {
+  id           String            @id @default(cuid())
+  userId       String
+  /// Ders kimliği (`src/content/sk/train/dersler/<id>.json` › `id`, ör. "P01").
+  dersId       String
+  /// Seferin açıldığı içerik sürümü (ders JSON `icerikSurumu`); kural o sürümden okunur.
+  icerikSurumu Int
+  durum        SkTrainSeferDurum @default(ACIK)
+  /// Dersin başlangıç bakiyesi (ders sabiti; MAIN'den rezerv YOK).
+  baslangicP1x BigInt
+  bakiyeP1x    BigInt
+  /// Seferi bitiren biten tur sayısı; null = ders sayı vermiyor, sefer kalıpla biter (KARAR 39: P08).
+  hedefTur     Int?
+  bitenTur     Int               @default(0)
+  acildi       DateTime          @default(now())
+  bitti        DateTime?
+  /// Karne (scorecard) — sefer bitince sunucu yazar; istemci hesaplamaz (§3.11).
+  karneJson    Json?
+
+  user   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  turlar SkTrainTur[]
+
+  @@index([userId, dersId])
+  @@index([durum])
+}
+
+/// Tur (round). `oyuncuKarari = false` olan tur seriye/ödüle sayılmaz (KARAR 9b).
+model SkTrainTur {
+  id           String          @id @default(cuid())
+  seferId      String
+  userId       String
+  /// Seferdeki sıra (1'den).
+  sira         Int
+  /// Kalıp kimliği (`sk-train/kalip.arayuz.ts` › `TRAIN_KALIPLARI`); yeni kalıp göç istemez.
+  kalip        String
+  durum        SkTrainTurDurum @default(BEKLIYOR)
+  sembol       String
+  /// Mum aralığı ("15m", "5m", "1h" …).
+  aralik       String
+  /// Turu açan ve kapatan KAPANMIŞ mumların açılış zamanı (epoch ms).
+  acilisMumMs  BigInt?
+  kapanisMumMs BigInt?
+  /// Kalıbın karar gövdesi (kalıp Zod'uyla doğrulanmış).
+  kararJson    Json
+  /// Kalıbın sonucu (+ P02 kişisel süre, ATR ayrıntısı …).
+  sonucJson    Json?
+  netP1x       BigInt?
+  ucretP1x     BigInt          @default(0)
+  oyuncuKarari Boolean
+  /// Oyuncunun kararını verdiği an (seri günü = bu anın UTC günü, §3.9 · D5a); oyuncu kararı yoksa null.
+  kararAni     DateTime?
+  kapatan      SkTrainKapatan?
+  sinyalId     String?
+  /// Aynı tur iki kez açılmaz/kapanmaz.
+  idemKey      String          @unique
+  olusturuldu  DateTime        @default(now())
+  kapandi      DateTime?
+
+  sefer    SkTrainSefer   @relation(fields: [seferId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  sinyal   SkTrainSinyal? @relation(fields: [sinyalId], references: [id], onDelete: SetNull)
+  dolumlar SkTrainDolum[]
+
+  @@unique([seferId, sira])
+  @@index([durum])
+  @@index([userId, olusturuldu])
+}
+
+/// Dolum (fill). KARAR 3: her dolum kendi %0,1 ücretini taşır (P04 dolumsuz → ücretsiz).
+/// Fiyat/adet tipleri terminalin `ActiveMission` sütunlarıyla aynı (Dec(36,6)).
+model SkTrainDolum {
+  id       String   @id @default(cuid())
+  turId    String
+  zaman    DateTime
+  fiyat    Decimal  @db.Decimal(36, 6)
+  adet     Decimal  @db.Decimal(36, 6)
+  /// "BUY" | "SELL"
+  yon      String
+  ucretP1x BigInt   @default(0)
+  /// Fiyatın kaynağı: "canli-1s" | "mum-15m:<openTime>" | "depth-500:<ts>".
+  kaynak   String
+
+  tur SkTrainTur @relation(fields: [turId], references: [id], onDelete: Cascade)
+
+  @@index([turId, zaman])
+}
+
+/// P02 sinyali — GLOBAL (herkes için aynı kural, aynı mum); oyuncunun cevabı kendi `SkTrainTur` satırı.
+model SkTrainSinyal {
+  id           String   @id @default(cuid())
+  dersId       String
+  sembol       String
+  aralik       String
+  /// Sinyali doğuran kapanmış mumun açılış zamanı (epoch ms).
+  mumMs        BigInt
+  /// "LONG" | "SHORT"
+  yon          String
+  pencereBitis DateTime
+  kuralJson    Json
+  olusturuldu  DateTime @default(now())
+
+  turlar SkTrainTur[]
+
+  @@unique([dersId, sembol, mumMs])
+  @@index([pencereBitis])
+}
+
+/// Ders başına ilerleme; yol/ustalık kilidi bundan TÜRETİLİR (ayrı tablo yok).
+model SkTrainIlerleme {
+  userId         String
+  dersId         String
+  bitenSefer     Int       @default(0)
+  enIyiKarneJson Json?
+  sonOynama      DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, dersId])
 }

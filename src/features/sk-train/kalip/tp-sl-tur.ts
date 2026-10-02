@@ -1,0 +1,977 @@
+/**
+ * TRAIN · KALIP `tp-sl-tur` — P01 (risk/ödül turu) + P05 (geç giriş) (TS-2a, 2026-10-02).
+ * TRAIN-MIMARI-NOTU §3.3 · §3.6 (kalıp satırı) · §3.7 · §3.9 · §3.11; DERSLER KARAR 3, 5, 6, 7, 9, 10, 34, 35.
+ *
+ * DERS İÇERİĞİ DEĞİŞMEZ (KARAR 10). Sabitler pilot sayfalarından AYNEN
+ * (`icerik/pilotlar/P01-T024-risk-odul.html`, `P05-T030-gec-giris.html`),
+ * her biri kaynak izi kodlu (`P01_SABITLERI`, `P05_SABITLERI`). Hesap
+ * fonksiyonları pilotun kendi fonksiyonlarının birebir karşılığıdır:
+ *   P01 `plan()` · `settle()` · `stats()` · `beMove()`  →  p01Plani · p01Kapanis · p01Karne · basaBas
+ *   P05 `hesap()` · `detect()` + `maybeFlag()` · `decide()` · `close()` · `stats()`  →  p05Hesap · p05IsaretAra · kararVer · p05Kapanis · p05Karne
+ * Vektör: `tests/sk/train/vektorler/{p01,p05}.json` = pilotun kendi fonksiyonu
+ * başsız Chrome'da gerçek Binance mumlarıyla çağrılarak üretildi.
+ *
+ * TEK İSTİSNA — ATR (KARAR 34): pilot son 14 true range'in BASİT ortalamasını
+ * alıyordu; burada ATR yalnız `../atr.ts` (Wilder ATR(14)). Vektörde SMA ve
+ * Wilder ayrı alandır; kural, eşik ve oranlar değişmez. Wilder yumuşatması
+ * geçmiş uzunluğuna bağlıdır → `TP_SL_ATR_GECMISI` kapanmış mum (tohum etkisi
+ * (13/14)^485 ≈ 3e-16: yakınsamış standart değer; sayı ders sabiti değil, tanımın
+ * hesaplanma koşuludur).
+ *
+ * SUNUCU ÇEVİRİSİ — ders metni (P01 `nasilCalisir`, soru `cikis-cifti`):
+ * "The first trade that touches TP or SL closes it." KARAR 10: metin değil
+ * KALIP düzelir. Pilot canlı işlem akışında ilk `p >= tp` / `p <= sl` tikinde,
+ * o tikin fiyatıyla kapatır.
+ *  · Giriş = canlı fiyat (`market:ticks:<SYM>:1s`, taze), giriş anı = o örneğin
+ *    zamanı. ATR = girişten önce KAPANMIŞ 15m mumlar (KARAR 6, `MAVJMJWV`).
+ *  · ÇIKIŞ KANITI = gerçek fiyat ÖRNEKLERİ, zaman sırasıyla (`FiyatOrnegi`;
+ *    arayüzün `Mum[]` yuvasından nokta olarak girer): `canli-1s` (fiyat yazıcısının
+ *    500 ms'lik son-işlem örneği) ve canlı akış boşluğunda aynı borsanın gerçek
+ *    kaydı `gecmis-aggTrades` (KARAR 33; sıra = aggTrade kimliği). TP/SL'ye
+ *    değen İLK işlem turu kapatır. Ara değer/tahmin yok; eski "aynı mumda
+ *    TP+SL → SL" alt kuralı YOK: sıra gerçek kayıttan gelir.
+ *  · DOLUM FİYATI (DERSLER KARAR 42 c, TS-K): TP seviyede BEKLEYEN emirdir →
+ *    değen ilk işlemle kapanır (fitil değip içeri dönse de), dolum SEVİYEDEN
+ *    (kural `seviye`); SL TETİKLENEN piyasa emridir → dolum tetikleyen işlemin
+ *    fiyatından (kural `ornek`/`acilis`; kayma görünür, −RISK'ten kötü olabilir).
+ *    Dayanak: trading kampüsü White Belt "Prof Backtesting Demo Live"
+ *    [701–746 · 1371–1397 sn] (kâr al emri seviyede bekler, deftere çıkış =
+ *    seviye) · Purple Belt Stage 2 [1080–1110 sn] (seviyeden hesap ücretsiz ve
+ *    kaymasız VARSAYIMSAL geri testtir) → SL'de kayma kalır.
+ *  · Kapanmış mum yalnız "DOKUNUŞ YOK" kanıtıdır (KARAR 42 b): seviyeye değen
+ *    mum işlem kaydı ister (`tpSlIslemKaydiGerekir`), verilmezse tur VOID
+ *    "veri yok" (eski "tek seviye → seviyeden, yaklaşık" yedeği kalktı).
+ *    Girişten sonra açılıp seviyenin ötesinde AÇILAN mumun açılışı o mumun ilk
+ *    işlemidir: SL → açılıştan, TP → seviyeden. Giriş/süre/pencere anını
+ *    kapsayan mumda seviye varsa da sıra mumda YOK → VOID.
+ *    `tpSlIslemKaydiGerekir` bunu TS-1'e mumu vermeden ÖNCE söyler (o dakikanın
+ *    aggTrades'ini çeksin). Ölçüm (2026-10-02, gerçek BTCUSDT 15m son 1000 mum):
+ *    15m mumla izlense TP ve SL aynı mumda kalan tur 0,5×/0,5×'te %6,1 · 1×/1×
+ *    %0,9 · 1×/2× %0,5 · 3×/3× %0 — mum çıkış kanıtı olamaz.
+ *  · Süre (P05 2 saat): süre anından sonraki ilk örnek; pilot sırası korunur
+ *    (önce stop, hedef, sonra süre). İşaret penceresi (15:00): önce "geri", sonra
+ *    "süre doldu".
+ *  · P05 işareti `p05IsaretAra` (pilot `detect()` + `maybeFlag()` birebir; ATR
+ *    Wilder). Çağıran (TS-1 worker) son mumu ister KAPANMIŞ (o mumun son anı)
+ *    ister 1m mumlardan birleştirilmiş OLUŞAN mum olarak verir (`mumBirlestir`).
+ *    15 dk karar penceresi oyuncunundur (KARAR 5, `SZ9YJ698`): karar yoksa tur
+ *    kaçırılır, seriye/ödüle sayılmaz (§3.9). Tür (KARAR 42 d = KARAR 14 a,
+ *    P02 `kacirmaTuru` kalıbı): işaret pencere içinde GÖRÜLDÜYSE (`gorulduMs`,
+ *    sunucu `GET /sefer/:id`'de yazar) `KACIRILDI_HATA`, görülmediyse
+ *    `KACIRILDI_GECERLI`.
+ *  · Oyuncu yokken (§3.6 satırı): açık tur örnek örnek izlenir; TP/SL/süre
+ *    kapanışını sunucu yazar (`kapatan: SUNUCU`).
+ *
+ * Para: P1X tamsayı (1 P1X = 1 cent). Dolum ücreti = `dolumUcretiP1x` (her
+ * dolum ayrı yuvarlanır, KARAR 3 `UCT88WB1`). Tur NET'i pilotun net'inin
+ * cent'i (sıfırdan uzağa); örnek fiyatıyla dolan stop'ta kayma görünür (net
+ * −RISK'ten kötü olabilir), seviyeden dolumda tam −RISK (`UCVGN0WK`); brüt =
+ * net + ücretler. ⚠ `durumVerisi`/`sonuc` double taşır: DB'ye ham SQL `::jsonb`
+ * ile yazılır (Prisma Json double'ı 16 haneye kırpar; TS-1).
+ *
+ * ⚠ SAF: prisma/express/redis yok, `Date.now()` yok (saat enjekte). Uç
+ * işleyicileri (`tpSlTurAcUcu`, `tpSlKararUcu`, `p05IsaretUcu`) motoru ve
+ * veri kaynaklarını parametre alır; bugün `BellekTurMotoru`na karşı sınanır,
+ * DB'li eşi (TS-1) aynı imzayı verir.
+ */
+import { z } from 'zod'
+
+import { KLINE_ARALIK_MS } from '../../market/klines.schema'
+import type { Mum } from '../../market/klines.service'
+import type { FiyatOrnegi, OrnekKaynagi } from '../mum.service'
+import { dolardanP1x } from '../../sk-cekirdek/para.rules'
+import { ATR_GECMISI, ATR_KAYNAK_IZI, wilderAtr } from '../atr'
+import {
+  TrainHatasi,
+  dolumUcretiP1x,
+  sayiSabiti,
+  type BellekTur,
+  type BellekTurMotoru,
+  type CanliFiyat,
+  type DersSabitleri,
+  type KalipAcilisi,
+  type KalipAdimi,
+  type KalipDolumu,
+  type TrainKalibi,
+  type TurGorunumu,
+} from '../kalip.arayuz'
+import { KararGovdesiSemasi, TurAcGovdesiSemasi } from '../train.schema'
+
+// ─── SABİTLER (pilottan aynen; ad = pilot kodundaki ad) ─────────────────────
+
+/** P01 · `P01-T024-risk-odul.html:352-355` + kaydırıcı `:92-94`. */
+export const P01_SABITLERI: DersSabitleri = {
+  FEE: { deger: 0.001, kaynakIzi: 'UCT88WB1' }, // :352 her dolumda %0,1 (KARAR 3)
+  RISK: { deger: 100, kaynakIzi: 'BK69CW0G' }, // :355 tur başı risk $
+  N: { deger: 10, kaynakIzi: 'EPPPYHXV' }, // :355 sefer 10 tur
+  IV: { deger: '15m', kaynakIzi: 'MAVJMJWV' }, // :355 mum + ATR 15m (KARAR 6)
+  ATRN: { deger: 14, kaynakIzi: ATR_KAYNAK_IZI }, // `_canli.js:75` atr(k, n = 14) → Wilder (KARAR 34)
+  TP_SL_MIN: { deger: 0.5, kaynakIzi: 'EKFC0HVF' }, // :92/:94 min="0.5"
+  TP_SL_MAX: { deger: 3, kaynakIzi: 'EKFC0HVF' }, // max="3"
+  TP_SL_ADIM: { deger: 0.25, kaynakIzi: 'EKFC0HVF' }, // step="0.25"
+  TP_SL_VARSAYILAN: { deger: 1, kaynakIzi: 'EKFC0HVF' }, // value="1"
+  YON: { deger: 'LONG', kaynakIzi: 'EK4T40YP' }, // plan(): tp = e + a·atr, sl = e − b·atr
+  SEMBOL: { deger: 'BTCUSDT', kaynakIzi: 'FKFSJ7D8' }, // loadKl('BTCUSDT')
+}
+
+/** P05 · `P05-T030-gec-giris.html:293` (FEE) · `:314` (SYMS) · `:316-317` (IV, sabitler) · `:319` (TH) · `:374` (0.75) · `:447` (CHASE). */
+export const P05_SABITLERI: DersSabitleri = {
+  FEE: { deger: 0.001, kaynakIzi: 'UCT88WB1' },
+  SYMS: { deger: 'BTCUSDT,ETHUSDT,SOLUSDT', kaynakIzi: 'FKFSJ7D8' },
+  IV: { deger: '15m', kaynakIzi: 'MAVJMJWV' },
+  WIN: { deger: 3, kaynakIzi: 'EP5KAEQE' },
+  ATRN: { deger: 14, kaynakIzi: ATR_KAYNAK_IZI },
+  TH: { deger: 2.5, kaynakIzi: 'EP5KAEQE' }, // `let TH=2.5` (eşik düğmeleri yalnız taslak aracı)
+  YENIDEN_KURMA: { deger: 0.75, kaynakIzi: 'EP5KAEQE' }, // `ratio<TH*.75` → armed
+  FLAG_MS: { deger: 15 * 60_000, kaynakIzi: 'EP5KAEQE' },
+  ROUND_MS: { deger: 120 * 60_000, kaynakIzi: 'EP5KAEQE' },
+  COOL: { deger: 15 * 60_000, kaynakIzi: 'EP5KAEQE' },
+  CHASE: { deger: 0.5, kaynakIzi: 'EP5KAEQE' },
+  SERIES: { deger: 5, kaynakIzi: 'EP5KAEQE' },
+  NEED: { deger: 3, kaynakIzi: 'EP5KAEQE' },
+  SIZE: { deger: 1000, kaynakIzi: 'BK69CW0G' },
+  START_BAL: { deger: 10_000, kaynakIzi: 'BK69CW0G' },
+  HEDEF_ORAN: { deger: 1, kaynakIzi: 'EP5KAEQE' }, // `tp = entry + dir × dist` (1:1); TS-K: ders sabitinden okunur
+}
+
+/** Tur aralığı = çıkış kanıtı: canlı 1s örnek akışı (`market:ticks:<SYM>:1s`); boşlukta aggTrades. */
+export const TP_SL_IZLEME_ARALIGI = '1s'
+/** Wilder ATR için kapanmış mum geçmişi — Train'in tek sabiti `atr.ts › ATR_GECMISI` (TS-K). */
+export const TP_SL_ATR_GECMISI = ATR_GECMISI
+
+const TP_SL_DERSLERI = ['P01', 'P05'] as const
+export type TpSlDersi = (typeof TP_SL_DERSLERI)[number]
+
+type Yon = 1 | -1
+
+// ─── KÜÇÜK YARDIMCILAR ──────────────────────────────────────────────────────
+
+function metinSabiti(s: DersSabitleri, ad: string): string {
+  const v = s[ad]
+  if (!v || typeof v.deger !== 'string' || v.deger.length === 0) throw new RangeError(`train: metin sabiti yok: ${ad}`)
+  return v.deger
+}
+
+/** $ → P1X, sıfırdan uzağa (pilot `toLocaleString` 2 hane ile aynı yön). */
+export function isaretliP1x(usd: number): number {
+  if (!Number.isFinite(usd)) throw new RangeError(`train: sonlu olmayan tutar ${usd}`)
+  return usd < 0 ? -dolardanP1x(-usd) : dolardanP1x(usd)
+}
+
+/** Mumun aralık adı (kapanış − açılış + 1 → `KLINE_ARALIK_MS`); bilinmezse "<ms>ms". */
+export function mumAraligi(m: Mum): string {
+  const ms = m.closeTime - m.openTime + 1
+  for (const [ad, sure] of Object.entries(KLINE_ARALIK_MS)) if (sure === ms) return ad
+  return `${ms}ms`
+}
+
+/** Kapanmış, ardışık, eskiden yeniye mumlar (aynı açılış tekrarı elenir). */
+function siraliMumlar(mumlar: readonly Mum[]): Mum[] {
+  const s = mumlar.slice().sort((a, b) => a.openTime - b.openTime)
+  return s.filter((m, i) => i === 0 || m.openTime !== s[i - 1]!.openTime)
+}
+
+/**
+ * 1m (ya da daha ince) mumları tek mumda birleştir: aralık sınırından beri
+ * OLUŞAN mum (pilotun "son mum"u). Kapanış zamanı aralığın sonu (Binance
+ * oluşan mum kuralı). P05 işaretini mum ortasında aramak için.
+ */
+export function mumBirlestir(ince: readonly Mum[], baslangicMs: number, aralikMs: number): Mum | null {
+  const ic = siraliMumlar(ince).filter((m) => m.openTime >= baslangicMs && m.closeTime < baslangicMs + aralikMs)
+  if (ic.length === 0) return null
+  return {
+    openTime: baslangicMs,
+    open: ic[0]!.open,
+    high: Math.max(...ic.map((m) => m.high)),
+    low: Math.min(...ic.map((m) => m.low)),
+    close: ic[ic.length - 1]!.close,
+    volume: ic.reduce((a, m) => a + m.volume, 0),
+    closeTime: baslangicMs + aralikMs - 1,
+  }
+}
+
+// ─── FİYAT ÖRNEKLERİ (çıkış kanıtı) ──────────────────────────────────────────
+
+/**
+ * Gerçek fiyat örneği — TEK TANIM `mum.service.ts › FiyatOrnegi` (TS-K; çift
+ * tanım kalktı, yalnız TİP içe aktarılır → kalıp saf kalır). Arayüzün
+ * `kapanmisMumlar: Mum[]` yuvasından NOKTA olarak girer: açılış = kapanış zamanı
+ * = örnek anı, OHLC = fiyat. `volume` örnekte kullanılmaz (canlı örnekte 0,
+ * aggTrade'de işlem adedi). `sira` aynı ms'deki örneklerin gerçek sırası
+ * (aggTrade kimliği `a`; canlı örnekte yazım anı); `kaynak` dolum adı (tek biçim).
+ * ⚠ Motor `openTime > sonIslenen` süzer: aynı ms'deki aggTrade'ler bir partide verilir.
+ */
+export type { FiyatOrnegi, OrnekKaynagi }
+
+export function ornekMi(m: Mum): m is FiyatOrnegi {
+  const o = (m as Partial<FiyatOrnegi>).ornek
+  return o === 'canli-1s' || o === 'gecmis-aggTrades'
+}
+function nokta(zamanMs: number, fiyat: number, ornek: OrnekKaynagi, sira: number, adet: number): FiyatOrnegi {
+  if (!Number.isInteger(zamanMs) || !Number.isFinite(fiyat) || !(fiyat > 0)) throw new RangeError('train: geçersiz fiyat örneği')
+  return {
+    openTime: zamanMs, closeTime: zamanMs, open: fiyat, high: fiyat, low: fiyat, close: fiyat, volume: adet, ornek, sira,
+    kaynak: ornek === 'canli-1s' ? 'canli-1s' : `gecmis-aggTrades:${sira}`,
+  }
+}
+/** `market:ticks:<SYM>:1s` üyesi ("<ms>:<fiyat>"; `strike.fiyat.ts › tikCoz` biçimi). */
+export function canliOrnegi(zamanMs: number, fiyat: number): FiyatOrnegi {
+  return nokta(zamanMs, fiyat, 'canli-1s', zamanMs, 0)
+}
+/** Binance `GET /api/v3/aggTrades` satırı ({a, p, q, T}). */
+export function aggTradeOrnegi(r: { a: number; p: string | number; q: string | number; T: number }): FiyatOrnegi {
+  return nokta(r.T, Number(r.p), 'gecmis-aggTrades', r.a, Number(r.q))
+}
+
+/** Kanıtı zaman sırasına koy: aynı ms'de örnekler `sira`yla (gerçek işlem sırası); tekrar eden kanıt elenir. */
+export function kanitSirala(k: readonly Mum[]): Mum[] {
+  const s = k.slice().sort((a, b) => {
+    if (a.openTime !== b.openTime) return a.openTime - b.openTime
+    if (ornekMi(a) && ornekMi(b)) return a.sira - b.sira
+    return ornekMi(a) ? -1 : ornekMi(b) ? 1 : 0
+  })
+  const gorulen = new Set<string>()
+  return s.filter((m) => {
+    const anahtar = ornekMi(m) ? `${m.ornek}:${m.sira}:${m.openTime}` : `mum:${m.openTime}:${m.closeTime}`
+    if (gorulen.has(anahtar)) return false
+    gorulen.add(anahtar)
+    return true
+  })
+}
+
+/** Dolum kaynağı: `canli-1s` · `gecmis-aggTrades:<a>` · `mum-<aralık>:<açılış>`. */
+export function kanitKaynagi(m: Mum): string {
+  if (!ornekMi(m)) return `mum-${mumAraligi(m)}:${m.openTime}`
+  return m.ornek === 'canli-1s' ? 'canli-1s' : `gecmis-aggTrades:${m.sira}`
+}
+
+/**
+ * Canlı örnek akışındaki boşluklar: `[basMs, sonMs]` içinde ardışık iki
+ * `canli-1s` örneği (ya da aralık başı/sonu) arasında `esikMs`'ten uzun süre.
+ * TS-1 bu aralıkları Binance aggTrades ile doldurur (KARAR 33); dolduramazsa tur
+ * VOID "veri yok". `esikMs` = canlı fiyat tazelik sınırı (`TAZE_MS`, çağıran verir).
+ */
+export function canliBosluklari(ornekler: readonly Mum[], basMs: number, sonMs: number, esikMs: number): Array<[number, number]> {
+  const t = kanitSirala(ornekler).filter((m) => ornekMi(m) && m.ornek === 'canli-1s' && m.openTime >= basMs && m.openTime <= sonMs).map((m) => m.openTime)
+  const noktalar = [basMs, ...t, sonMs]
+  const out: Array<[number, number]> = []
+  for (let i = 1; i < noktalar.length; i++) if (noktalar[i]! - noktalar[i - 1]! > esikMs) out.push([noktalar[i - 1]!, noktalar[i]!])
+  return out
+}
+
+/**
+ * Wilder ATR (`../atr.ts`); mum dizisi bozuksa (boşluk, tutarsız OHLC) ATR
+ * ÖLÇÜLEMEDİ = null — sessiz yanlış değer yok, uydurma değer yok.
+ */
+function guvenliAtr(mumlar: readonly Mum[], n: number): number | null {
+  try {
+    return wilderAtr(mumlar, n)
+  } catch (h) {
+    if (h instanceof RangeError) return null
+    throw h
+  }
+}
+
+/** Girişten (ya da ölçüm anından) önce KAPANMIŞ mumlardan Wilder ATR; yetmezse null. */
+export function kapanmisAtr(mumlar: readonly Mum[], simdiMs: number, n: number): { atr: number; sonMumMs: number; mumSayisi: number } | null {
+  const kapali = siraliMumlar(mumlar).filter((m) => m.closeTime < simdiMs).slice(-TP_SL_ATR_GECMISI)
+  const atr = guvenliAtr(kapali, n)
+  if (atr === null || !(atr > 0)) return null
+  return { atr, sonMumMs: kapali[kapali.length - 1]!.openTime, mumSayisi: kapali.length }
+}
+
+/** Başa baş hareketi (gösterim; mekanik değil) — P01 `beMove` · P05 `basabas`. */
+export function basaBas(fee: number, giris: number, yon: Yon, atr: number | null): { d: number; p: number; x: number | null } {
+  const d = (2 * fee * giris) / (yon > 0 ? 1 - fee : 1 + fee)
+  return { d, p: (d / giris) * 100, x: atr ? d / atr : null }
+}
+
+// ─── P01 HESABI (pilot `plan` / `settle`) ───────────────────────────────────
+
+export interface P01Plani {
+  entry: number; atr: number; a: number; b: number; tp: number; sl: number; qty: number
+  gTp: number; fTp: number; nTp: number; gSl: number; fSl: number; nSl: number; rrG: number; rrN: number
+}
+
+/** P01 `plan(e, atr, a, b)` — boyut = RISK ÷ (SL mesafesi + FEE×giriş + FEE×SL) → SL'de net = −RISK. */
+export function p01Plani(s: DersSabitleri, e: number, atr: number, a: number, b: number): P01Plani {
+  const FEE = sayiSabiti(s, 'FEE')
+  const RISK = sayiSabiti(s, 'RISK')
+  const tp = e + a * atr
+  const sl = e - b * atr
+  const qty = RISK / (e - sl + FEE * e + FEE * sl)
+  const gTp = qty * (tp - e)
+  const fTp = FEE * qty * (e + tp)
+  const gSl = -qty * (e - sl)
+  const fSl = FEE * qty * (e + sl)
+  return { entry: e, atr, a, b, tp, sl, qty, gTp, fTp, nTp: gTp - fTp, gSl, fSl, nSl: gSl - fSl, rrG: a / b, rrN: (gTp - fTp) / -(gSl - fSl) }
+}
+
+/** P01 `settle(o, p)` — gerçek çıkış fiyatıyla brüt, iki dolumun ücreti, net. */
+export function p01Kapanis(s: DersSabitleri, o: { qty: number; entry: number }, p: number): { gross: number; fee: number; net: number } {
+  const FEE = sayiSabiti(s, 'FEE')
+  const gross = o.qty * (p - o.entry)
+  const fee = FEE * o.qty * (o.entry + p)
+  return { gross, fee, net: gross - fee }
+}
+
+// ─── P05 HESABI (pilot `hesap`) ─────────────────────────────────────────────
+
+export interface P05Hesabi {
+  qty: number; feeIn: number; feeStop: number; riskGross: number; risk: number
+  feeOut?: number; fee?: number; gross?: number; net?: number; R?: number | null
+}
+
+/** P05 `hesap(o)` — risk = qty×|giriş−stop| + giriş ücreti + stop'taki çıkış ücreti → stop'ta net −1R. */
+export function p05Hesap(s: DersSabitleri, o: { dir: Yon; qty: number; entry: number; stop: number; exit?: number | null }): P05Hesabi {
+  const FEE = sayiSabiti(s, 'FEE')
+  const q = o.qty
+  const feeIn = FEE * q * o.entry
+  const feeStop = FEE * q * o.stop
+  const riskGross = q * Math.abs(o.entry - o.stop)
+  const risk = riskGross + feeIn + feeStop
+  const h: P05Hesabi = { qty: q, feeIn, feeStop, riskGross, risk }
+  if (o.exit != null) {
+    h.feeOut = FEE * q * o.exit
+    h.fee = feeIn + h.feeOut
+    h.gross = o.dir * q * (o.exit - o.entry)
+    h.net = h.gross - h.fee
+    h.R = risk > 0 ? h.net / risk : null
+  }
+  return h
+}
+
+// ─── P05 İŞARET (pilot `detect` + `topSym` + `maybeFlag`) ───────────────────
+
+export interface P05Olcum {
+  sembol: string; atr: number; p: number; dir: Yon; origin: number; originT: number; ratio: number; zirve: number
+  /** Verinin anı: son mum kapanmışsa kapanışı + 1 ms, oluşuyorsa ölçüm anı (çağıran). */
+  sonMumKapanisMs: number
+}
+export interface P05Isareti {
+  sembol: string; dir: Yon; atr: number; th: number; origin: number; originT: number
+  flagT: number; flagP: number
+  /** Başlangıç mumundan SONRAKİ pencere mumlarının yön uç değeri + flagP (pilot `close()` › `seg`). */
+  zirve: number
+}
+/** Sembol başına "yeniden kurulu" (pilot `armed`). İlk hâl: hepsi true. */
+export type P05Kurulum = Readonly<Record<string, boolean>>
+
+/** Pilot `detect(s)`: son WIN mumun (sonuncusu "şimdiki") uçları + ATR (son mum hariç). */
+export function p05Olc(s: DersSabitleri, sembol: string, mumlar: readonly Mum[]): P05Olcum | null {
+  const WIN = sayiSabiti(s, 'WIN')
+  const ATRN = sayiSabiti(s, 'ATRN')
+  const k = siraliMumlar(mumlar)
+  if (k.length < ATRN + WIN + 1) return null
+  const a = guvenliAtr(k.slice(0, -1).slice(-TP_SL_ATR_GECMISI), ATRN)
+  if (!a) return null
+  const w = k.slice(-WIN)
+  const p = k[k.length - 1]!.close
+  let lo = Infinity
+  let loT = 0
+  let hi = -Infinity
+  let hiT = 0
+  for (const c of w) {
+    if (c.low < lo) { lo = c.low; loT = c.openTime }
+    if (c.high > hi) { hi = c.high; hiT = c.openTime }
+  }
+  const up = p - lo
+  const dn = hi - p
+  const dir: Yon = up >= dn ? 1 : -1
+  const origin = dir > 0 ? lo : hi
+  const originT = dir > 0 ? loT : hiT
+  const sonra = w.filter((c) => c.openTime > originT)
+  const uclar = [p, ...sonra.map((c) => (dir > 0 ? c.high : c.low))]
+  return { sembol, atr: a, p, dir, origin, originT, ratio: Math.max(up, dn) / a, zirve: dir > 0 ? Math.max(...uclar) : Math.min(...uclar), sonMumKapanisMs: k[k.length - 1]!.closeTime }
+}
+
+/**
+ * Pilot `maybeFlag()`. Önce her sembolde oran < 0,75×TH ise kurulur; açık tur
+ * varsa ya da bekleme sürüyorsa işaret yok; en yüksek oranlı sembol (eşitlikte
+ * SYMS sırası) eşiği geçti VE kuruluysa işaret, o sembol kurulumdan düşer.
+ * İşaret anı (flagT) = VERİNİN anı: son mum kapanmışsa onun kapanışı + 1 ms
+ * (pilotta o mumun son işlemi), oluşan mumsa `simdiMs` — worker'ın gecikmesi
+ * oyuncunun gecikmesine yazılmaz. Çağıran canlı veri taze değilse çağırmaz.
+ */
+export function p05IsaretAra(
+  s: DersSabitleri,
+  g: { mumlar: Readonly<Record<string, readonly Mum[]>>; simdiMs: number; kurulum: P05Kurulum; acikTurVar: boolean; beklemeBitisMs: number },
+): { isaret: P05Isareti | null; kurulum: P05Kurulum; olcumler: Record<string, P05Olcum | null> } {
+  const SYMS = metinSabiti(s, 'SYMS').split(',')
+  const TH = sayiSabiti(s, 'TH')
+  const YK = sayiSabiti(s, 'YENIDEN_KURMA')
+  const kurulum: Record<string, boolean> = {}
+  const olcumler: Record<string, P05Olcum | null> = {}
+  for (const sym of SYMS) {
+    kurulum[sym] = g.kurulum[sym] ?? true
+    const d = p05Olc(s, sym, g.mumlar[sym] ?? [])
+    olcumler[sym] = d
+    if (d && d.ratio < TH * YK) kurulum[sym] = true
+  }
+  if (g.acikTurVar || g.simdiMs < g.beklemeBitisMs) return { isaret: null, kurulum, olcumler }
+  let ust: P05Olcum | null = null
+  for (const sym of SYMS) {
+    const d = olcumler[sym]
+    if (d && (!ust || d.ratio > ust.ratio)) ust = d
+  }
+  if (!ust || !(ust.ratio >= TH) || !kurulum[ust.sembol]) return { isaret: null, kurulum, olcumler }
+  kurulum[ust.sembol] = false
+  return {
+    isaret: { sembol: ust.sembol, dir: ust.dir, atr: ust.atr, th: TH, origin: ust.origin, originT: ust.originT, flagT: Math.min(g.simdiMs, ust.sonMumKapanisMs + 1), flagP: ust.p, zirve: ust.zirve },
+    kurulum,
+    olcumler,
+  }
+}
+
+/** Pilot `close()` sonrası `coolUntil = kapanış + COOL`. */
+export function p05BeklemeBitisi(s: DersSabitleri, sonKapanisMs: number | null): number {
+  return sonKapanisMs === null ? 0 : sonKapanisMs + sayiSabiti(s, 'COOL')
+}
+
+// ─── KARAR ŞEMALARI (Zod) ───────────────────────────────────────────────────
+
+const sonlu = z.number().finite()
+const pozitif = sonlu.positive()
+const zamanMs = z.number().int().nonnegative()
+
+/** Oyuncunun P01 gövdesi: yalnız TP ve SL mesafesi (ATR biriminde). ATR'yi istemci GÖNDEREMEZ (§3.11). */
+export const P01OyuncuGovdesiSemasi = z.object({ tpAtr: sonlu, slAtr: sonlu }).strict()
+/** Oyuncunun P05 kararı: hareketin peşinden git ya da bırak. */
+export const P05OyuncuKarariSemasi = z.object({ secim: z.enum(['gir', 'birak']) }).strict()
+
+const P01KarariSemasi = z
+  .object({ ders: z.literal('P01'), tpAtr: sonlu, slAtr: sonlu, atr: pozitif, atrMumMs: zamanMs, atrMumSayisi: z.number().int().positive(), atrAraligi: z.string() })
+  .strict()
+const P05IsaretSemasi = z
+  .object({
+    sembol: z.string().regex(/^[A-Z0-9]{2,20}USDT$/), dir: z.union([z.literal(1), z.literal(-1)]), atr: pozitif, th: pozitif,
+    origin: pozitif, originT: zamanMs, flagT: zamanMs, flagP: pozitif, zirve: pozitif,
+  })
+  .strict()
+/** `gorulduMs`: sunucu yazar (pencere içinde `GET /sefer/:id` — KARAR 42 d); istemci veremez (uç gövdesi işaret taşımaz). */
+const P05KarariSemasi = z.object({ ders: z.literal('P05'), isaret: P05IsaretSemasi, gorulduMs: zamanMs.nullable().optional() }).strict()
+const TpSlKarariSemasi = z.discriminatedUnion('ders', [P01KarariSemasi, P05KarariSemasi])
+
+export type P01Karari = z.infer<typeof P01KarariSemasi>
+export type P05Karari = z.infer<typeof P05KarariSemasi>
+export type TpSlKarari = z.infer<typeof TpSlKarariSemasi>
+
+function gecersiz(mesaj: string, ayrinti?: Record<string, unknown>): never {
+  throw new TrainHatasi('INVALID_DECISION', mesaj, ayrinti)
+}
+
+/** TP/SL çarpanı kaydırıcının ızgarasında mı (min…max, adım). */
+function izgaradaMi(s: DersSabitleri, v: number): boolean {
+  const MIN = sayiSabiti(s, 'TP_SL_MIN')
+  const MAX = sayiSabiti(s, 'TP_SL_MAX')
+  const ADIM = sayiSabiti(s, 'TP_SL_ADIM')
+  if (v < MIN - 1e-9 || v > MAX + 1e-9) return false
+  const k = (v - MIN) / ADIM
+  return Math.abs(k - Math.round(k)) < 1e-9
+}
+
+/**
+ * Oyuncu gövdesi + sunucunun ölçtüğü ATR → iç P01 kararı. ATR girişten önce
+ * KAPANMIŞ 15m mumdan (KARAR 6); ölçülemiyorsa tur başlamaz (`FK21ZV72`,
+ * pilot `canStart`: fiyat + ATR yoksa kilitli) → 409 MARKET_OFFLINE.
+ */
+export function p01KararKur(s: DersSabitleri, govde: unknown, mumlar15m: readonly Mum[], simdiMs: number): P01Karari {
+  const g = P01OyuncuGovdesiSemasi.safeParse(govde)
+  if (!g.success) gecersiz('P01 decision: { tpAtr, slAtr } only', { alanlar: g.error.issues.map((i) => i.path.join('.')) })
+  for (const [ad, v] of [['tpAtr', g.data.tpAtr], ['slAtr', g.data.slAtr]] as const) {
+    if (!izgaradaMi(s, v)) gecersiz(`P01 ${ad} outside the slider`, { [ad]: v })
+  }
+  const olcum = kapanmisAtr(mumlar15m, simdiMs, sayiSabiti(s, 'ATRN'))
+  if (!olcum) throw new TrainHatasi('MARKET_OFFLINE', 'ATR is not measurable from closed candles')
+  return { ders: 'P01', tpAtr: g.data.tpAtr, slAtr: g.data.slAtr, atr: olcum.atr, atrMumMs: olcum.sonMumMs, atrMumSayisi: olcum.mumSayisi, atrAraligi: metinSabiti(s, 'IV') }
+}
+
+// ─── DURUM VERİSİ ───────────────────────────────────────────────────────────
+
+interface Ortak {
+  ders: TpSlDersi
+  sembol: string
+  yon: Yon
+  atr: number
+  /** Belirsiz/kısmi mum kullanıldı mı (sonuca yazılır). */
+  yaklasik: boolean
+}
+export interface PozisyonDurumu extends Ortak {
+  faz: 'pozisyon'
+  girisMs: number
+  giris: number
+  tp: number
+  sl: number
+  adet: number
+  /** P05: karar + ROUND_MS; P01: süre yok. */
+  bitisMs: number | null
+  /** P05 izleme: işaretten beri yön ucu (zirve) — P01'de giriş fiyatı. */
+  zirve: number
+  p05?: P05Izi
+}
+export interface BirakDurumu extends Ortak {
+  faz: 'birak'
+  girisMs: number
+  giris: number
+  bitisMs: number
+  /** Karardan beri lehteki en iyi fiyat (pilot `best`). */
+  enIyi: number
+  zirve: number
+  p05: P05Izi
+}
+export interface IsaretDurumu extends Ortak {
+  faz: 'isaret'
+  isaret: P05Isareti
+  zirve: number
+}
+/** P05 kayıt izi (pilot `close()` girdileri). */
+export interface P05Izi { isaret: P05Isareti; decT: number; decP: number }
+export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
+
+// ─── ÖRNEK YÜRÜTÜCÜSÜ ───────────────────────────────────────────────────────
+
+type CikisNedeni = 'TP' | 'SL' | 'SURE'
+/**
+ * `ornek`: tetikleyen işlemin/örneğin fiyatı (SL, süre) · `acilis`: mumun açılışı (ilk işlem; SL, süre) ·
+ * `seviye`: TP bekleyen emir — dolum seviyeden (KARAR 42 c). Eski `seviye-mum-yedek` kalktı (KARAR 42 b → VOID).
+ */
+type CikisKurali = 'ornek' | 'acilis' | 'seviye'
+interface Cikis { neden: CikisNedeni; fiyat: number; zamanMs: number; kanit: Mum; kural: CikisKurali }
+interface Yurutme { cikis: Cikis | null; voidNeden?: string; voidKanit?: Mum; zirve: number; yaklasik: boolean }
+
+/** Seviye testi: `yonu` yönünde seviyeye vardı ya da geçti. */
+const otesinde = (f: number, seviye: number, yonu: Yon) => yonu * (f - seviye) >= 0
+
+/**
+ * Pozisyonu gerçek kanıtla yürüt (yukarıdaki kurallar). `zirve` = hareketin
+ * işaretten beri yön ucu (pilot `close()` › `seg` + `hiP/loP`; P01'de girişten).
+ */
+function pozisyonuYurut(d: PozisyonDurumu, kanit: readonly Mum[]): Yurutme {
+  const y = d.yon
+  const slOtesi = (f: number) => otesinde(f, d.sl, (-y) as Yon)
+  const tpOtesi = (f: number) => otesinde(f, d.tp, y)
+  const zirveBasMs = d.p05 ? d.p05.isaret.flagT : d.girisMs
+  let zirve = d.zirve
+  let yaklasik = d.yaklasik
+  const kat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+  const tamUc = (m: Mum) => kat(y > 0 ? m.high : m.low)
+  const bitti = (neden: CikisNedeni, fiyat: number, k: Mum, kural: CikisKurali, zamanMs: number): Yurutme => ({ cikis: { neden, fiyat, zamanMs, kanit: k, kural }, zirve, yaklasik })
+  const bos = (neden: string, k: Mum): Yurutme => ({ cikis: null, voidNeden: neden, voidKanit: k, zirve, yaklasik })
+  for (const k of kanitSirala(kanit)) {
+    if (ornekMi(k)) {
+      const t = k.openTime
+      const p = k.close
+      if (t <= zirveBasMs) continue
+      kat(p)
+      if (t <= d.girisMs) continue // işaretten karara kadar (P05): yalnız zirve
+      if (slOtesi(p)) return bitti('SL', p, k, 'ornek', t)
+      if (tpOtesi(p)) return bitti('TP', d.tp, k, 'seviye', t) // KARAR 42 c: TP bekleyen emir → seviyeden
+      if (d.bitisMs !== null && t >= d.bitisMs) return bitti('SURE', p, k, 'ornek', t)
+      continue
+    }
+    const m = k
+    if (m.closeTime <= zirveBasMs) continue
+    if (m.closeTime <= d.girisMs) { tamUc(m); continue }
+    if (d.bitisMs !== null && m.openTime >= d.bitisMs) {
+      kat(m.open)
+      if (slOtesi(m.open)) return bitti('SL', m.open, m, 'acilis', m.openTime)
+      if (tpOtesi(m.open)) return bitti('TP', d.tp, m, 'seviye', m.openTime)
+      return bitti('SURE', m.open, m, 'acilis', m.openTime)
+    }
+    const slDegdi = y > 0 ? m.low <= d.sl : m.high >= d.sl
+    const tpDegdi = y > 0 ? m.high >= d.tp : m.low <= d.tp
+    const girisiKapsar = m.openTime <= d.girisMs
+    const bitisiKapsar = d.bitisMs !== null && m.closeTime >= d.bitisMs
+    if (!girisiKapsar) {
+      if (slOtesi(m.open)) { kat(m.open); return bitti('SL', m.open, m, 'acilis', m.openTime) }
+      if (tpOtesi(m.open)) { kat(m.open); return bitti('TP', d.tp, m, 'seviye', m.openTime) }
+    }
+    if (girisiKapsar || bitisiKapsar || (slDegdi && tpDegdi)) {
+      // sıra mumda yok → işlem kaydı gerekir; verilmediyse VOID (tahmin yok)
+      if (slDegdi || tpDegdi) return bos(girisiKapsar ? 'giris-anini-kapsayan-mum' : bitisiKapsar ? 'sure-anini-kapsayan-mum' : 'ayni-mumda-tp-ve-sl', m)
+      tamUc(m)
+      continue
+    }
+    // KARAR 42 b: seviyeye değen mum işlem kaydı ister; verilmediyse VOID "veri yok" (seviyeden tahmin yok).
+    if (slDegdi || tpDegdi) return bos('seviyeye-degen-mum', m)
+    tamUc(m)
+  }
+  return { cikis: null, zirve, yaklasik }
+}
+
+/**
+ * TS-1 sorar: bu kapanmış mum açık tur için işlem kaydı (aggTrades) ister mi?
+ * Mumda ilgili seviyeye (TP/SL; işaret penceresinde başlangıç) dokunuş varsa
+ * evet — doğru sıra ve dolum fiyatı yalnız işlem kaydındadır. Bırakılan hareket
+ * yalnız gösterim değeri taşır → hayır.
+ */
+export function tpSlIslemKaydiGerekir(d: TpSlDurumu, m: Mum): boolean {
+  if (d.faz === 'birak') return false
+  if (d.faz === 'isaret') return d.yon > 0 ? m.low <= d.isaret.origin : m.high >= d.isaret.origin
+  return (d.yon > 0 ? m.low <= d.sl || m.high >= d.tp : m.high >= d.sl || m.low <= d.tp) && m.closeTime > d.girisMs
+}
+
+function dolum(zamanMs: number, fiyat: number, adet: number, alis: boolean, fee: number, kaynak: string): KalipDolumu {
+  return { zamanMs, fiyat, adet, yon: alis ? 'BUY' : 'SELL', ucretP1x: dolumUcretiP1x(fiyat, adet, fee), kaynak }
+}
+
+function voidAdimi(d: TpSlDurumu, zirve: number, yaklasik: boolean, neden: string, k: Mum): KalipAdimi<TpSlDurumu> {
+  return {
+    durum: 'VOID', dolumlar: [], durumVerisi: { ...d, zirve, yaklasik },
+    sonuc: { void: 'veri yok', neden, kanitMs: k.openTime, kanitKaynagi: kanitKaynagi(k), ders: d.ders },
+  }
+}
+
+// ─── P05 KAYIT (pilot `close()` alanları) ───────────────────────────────────
+
+const kirp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v))
+
+function p05Kaydi(s: DersSabitleri, iz: P05Izi | null, isaret: P05Isareti, zirve: number, sonucMs: number) {
+  const IV_MS = KLINE_ARALIK_MS['15m']
+  const d = isaret.dir
+  const mv = d * (zirve - isaret.origin)
+  const r: Record<string, unknown> = {
+    sembol: isaret.sembol, dir: d, th: isaret.th, atr: isaret.atr, origin: isaret.origin, originT: isaret.originT,
+    flagT: isaret.flagT, flagP: isaret.flagP, peak: zirve, exitT: sonucMs,
+    flagPct: mv > 0 ? kirp((100 * d * (isaret.flagP - isaret.origin)) / mv, 0, 100) : null,
+  }
+  if (iz) {
+    const stopATR = Math.abs(iz.decP - isaret.origin) / isaret.atr
+    // "İşaretin ötesi" = girişin İŞARET FİYATINDAN uzaklığı (ders JSON P05 `nasilCalisir`
+    // "entry < 0.5×ATR past the flag" · `sonucCumleleri.isaretOtesi`). Pilot :425 eşikten
+    // ölçüyordu (stopATR − TH): pilot işareti tik tik eşiği geçtiği anda verdiği için orada
+    // ikisi çakışır; sunucu işareti mum kapanışında verir, işaret fiyatı eşiğin ötesinde
+    // olabilir → eşikten ölçmek işarette giren oyuncuyu "kovalıyor" sayardı. KARAR 10:
+    // metin değil kalıp düzelir. Vektörde pilotun değeri ayrı alan (`kayit` ↔ `kayitMetin`).
+    const pastATR = Math.max(0, (d * (iz.decP - isaret.flagP)) / isaret.atr)
+    Object.assign(r, {
+      decT: iz.decT, decP: iz.decP, delayS: (iz.decT - isaret.flagT) / 1000,
+      delayC: Math.floor(iz.decT / IV_MS) - Math.floor(isaret.flagT / IV_MS),
+      pct: mv > 0 ? kirp((100 * d * (iz.decP - isaret.origin)) / mv, 0, 100) : null,
+      stopATR, pastATR,
+      chase: pastATR >= sayiSabiti(s, 'CHASE'),
+    })
+  }
+  return r
+}
+
+// ─── KALIP ──────────────────────────────────────────────────────────────────
+
+function pozisyonKapat(s: DersSabitleri, tur: TurGorunumu<TpSlKarari, TpSlDurumu>, d: PozisyonDurumu, c: Cikis, zirve: number, yaklasik: boolean): KalipAdimi<TpSlDurumu> {
+  const FEE = sayiSabiti(s, 'FEE')
+  const cikisDolumu = dolum(c.zamanMs, c.fiyat, d.adet, d.yon < 0, FEE, kanitKaynagi(c.kanit))
+  const girisUcreti = tur.dolumlar.reduce((a, x) => a + x.ucretP1x, 0)
+  const sonDurum: PozisyonDurumu = { ...d, zirve, yaklasik }
+  const ortak = { cikis: c.fiyat, cikisNedeni: c.neden, cikisKaynagi: kanitKaynagi(c.kanit), cikisFiyatiKurali: c.kural, yaklasik, cikisMs: c.zamanMs }
+  if (d.ders === 'P01') {
+    const k = p01Kapanis(s, { qty: d.adet, entry: d.giris }, c.fiyat)
+    const netP1x = isaretliP1x(k.net)
+    const pl = p01Plani(s, d.giris, d.atr, (tur.karar as P01Karari).tpAtr, (tur.karar as P01Karari).slAtr)
+    const be = basaBas(FEE, d.giris, 1, d.atr)
+    return {
+      durum: 'KAPANDI', dolumlar: [cikisDolumu], durumVerisi: sonDurum, netP1x,
+      sonuc: {
+        ...ortak, ders: 'P01', res: c.neden, entry: d.giris, atr: d.atr, a: pl.a, b: pl.b, tp: d.tp, sl: d.sl, qty: d.adet,
+        brutP1x: netP1x + girisUcreti + cikisDolumu.ucretP1x, ucretP1x: girisUcreti + cikisDolumu.ucretP1x,
+        nTpP1x: isaretliP1x(pl.nTp), nSlP1x: isaretliP1x(pl.nSl), rrG: pl.rrG, rrN: pl.rrN, basaBas: be, t0: d.girisMs, t1: c.zamanMs,
+      },
+    }
+  }
+  const iz = d.p05!
+  const h = p05Hesap(s, { dir: d.yon, qty: d.adet, entry: d.giris, stop: d.sl, exit: c.fiyat })
+  const netP1x = isaretliP1x(h.net!)
+  const reason = c.neden === 'TP' ? 'target' : c.neden === 'SL' ? 'stop' : 'time'
+  return {
+    durum: 'KAPANDI', dolumlar: [cikisDolumu], durumVerisi: sonDurum, netP1x,
+    sonuc: {
+      ...ortak, ...p05Kaydi(s, iz, iz.isaret, zirve, c.zamanMs), ders: 'P05', mode: 'enter', reason, exitP: c.fiyat,
+      sl: d.sl, tp: d.tp, qty: d.adet, riskP1x: isaretliP1x(h.risk), riskGrossP1x: isaretliP1x(h.riskGross), R: h.R,
+      brutP1x: netP1x + girisUcreti + cikisDolumu.ucretP1x, ucretP1x: girisUcreti + cikisDolumu.ucretP1x,
+      basaBas: basaBas(sayiSabiti(s, 'FEE'), d.giris, d.yon, iz.isaret.atr),
+    },
+  }
+}
+
+export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
+  id: 'tp-sl-tur',
+  canliFiyatGerekir: true,
+
+  dogrula(s, karar) {
+    const r = TpSlKarariSemasi.safeParse(karar)
+    if (!r.success) gecersiz('tp-sl-tur decision is invalid', { alanlar: r.error.issues.map((i) => i.path.join('.')) })
+    const k = r.data
+    if (k.ders === 'P01') {
+      if (!izgaradaMi(s, k.tpAtr) || !izgaradaMi(s, k.slAtr)) gecersiz('P01 TP/SL outside the slider')
+    } else {
+      const SYMS = metinSabiti(s, 'SYMS').split(',')
+      const i = k.isaret
+      if (!SYMS.includes(i.sembol)) gecersiz('P05 symbol is not in the lesson', { sembol: i.sembol })
+      if (i.th !== sayiSabiti(s, 'TH')) gecersiz('P05 threshold is a lesson constant', { th: i.th })
+      if (!(i.dir * (i.flagP - i.origin) > 0)) gecersiz('P05 flag price must be past its start')
+    }
+    return k
+  },
+
+  ac(s, karar, canli): KalipAcilisi<TpSlDurumu> {
+    if (karar.ders === 'P05') {
+      const i = karar.isaret
+      return {
+        durum: 'BEKLIYOR', sembol: i.sembol, aralik: TP_SL_IZLEME_ARALIGI, dolumlar: [],
+        durumVerisi: { faz: 'isaret', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: false, isaret: i, zirve: i.zirve },
+      }
+    }
+    const sembol = metinSabiti(s, 'SEMBOL')
+    if (!canli || canli.sembol !== sembol) throw new TrainHatasi('MARKET_OFFLINE', `Live ${sembol} price is required`)
+    const pl = p01Plani(s, canli.fiyat, karar.atr, karar.tpAtr, karar.slAtr)
+    return {
+      durum: 'ACIK', sembol, aralik: TP_SL_IZLEME_ARALIGI,
+      dolumlar: [dolum(canli.zamanMs, canli.fiyat, pl.qty, true, sayiSabiti(s, 'FEE'), 'canli-1s')],
+      durumVerisi: { faz: 'pozisyon', ders: 'P01', sembol, yon: 1, atr: karar.atr, yaklasik: false, girisMs: canli.zamanMs, giris: canli.fiyat, tp: pl.tp, sl: pl.sl, adet: pl.qty, bitisMs: null, zirve: canli.fiyat },
+    }
+  },
+
+  ilerlet(s, tur, kanit): KalipAdimi<TpSlDurumu> {
+    const d = tur.durumVerisi
+    if (d.faz === 'pozisyon') {
+      const r = pozisyonuYurut(d, kanit)
+      if (r.voidNeden) return voidAdimi(d, r.zirve, r.yaklasik, r.voidNeden, r.voidKanit!)
+      if (!r.cikis) return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, zirve: r.zirve, yaklasik: r.yaklasik } }
+      return pozisyonKapat(s, tur, d, r.cikis, r.zirve, r.yaklasik)
+    }
+    if (d.faz === 'birak') {
+      // bırakılan hareket: süre dolana dek izlenir, işlem yok (net 0). `enIyi` =
+      // karardan beri lehteki en iyi fiyat (pilot `best`); zirve başlangıçtan.
+      const y = d.yon
+      let enIyi = d.enIyi
+      let zirve = d.zirve
+      let yaklasik = d.yaklasik
+      const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+      const enIyiyeKat = (f: number) => { enIyi = y > 0 ? Math.max(enIyi, f) : Math.min(enIyi, f) }
+      const kapat = (fiyat: number, k: Mum, zamanMs: number): KalipAdimi<TpSlDurumu> => ({
+        durum: 'KAPANDI', dolumlar: [], netP1x: 0, durumVerisi: { ...d, enIyi, zirve, yaklasik },
+        sonuc: {
+          ...p05Kaydi(s, d.p05, d.p05.isaret, zirve, zamanMs), ders: 'P05', mode: 'pass', reason: 'time', exitP: fiyat,
+          after: (y * (enIyi - d.giris)) / d.atr, endATR: (y * (fiyat - d.giris)) / d.atr,
+          yaklasik, cikisKaynagi: kanitKaynagi(k), cikisFiyatiKurali: ornekMi(k) ? 'ornek' : 'acilis', cikisMs: zamanMs,
+        },
+      })
+      for (const k of kanitSirala(kanit)) {
+        if (ornekMi(k)) {
+          const t = k.openTime
+          if (t <= d.p05.isaret.flagT) continue
+          zirveyeKat(k.close)
+          if (t <= d.girisMs) continue
+          enIyiyeKat(k.close)
+          if (t >= d.bitisMs) return kapat(k.close, k, t)
+          continue
+        }
+        const m = k
+        const uc = y > 0 ? m.high : m.low
+        if (m.closeTime <= d.p05.isaret.flagT) continue
+        if (m.closeTime <= d.girisMs) { zirveyeKat(uc); continue }
+        if (m.openTime >= d.bitisMs) { zirveyeKat(m.open); enIyiyeKat(m.open); return kapat(m.open, m, m.openTime) }
+        zirveyeKat(uc)
+        const girisiKapsar = m.openTime <= d.girisMs
+        if (girisiKapsar || m.closeTime >= d.bitisMs) {
+          // kısmi mumun ucu karar öncesinde / süre sonrasında olabilir: yalnız kesin fiyat
+          if (y * (uc - enIyi) > 0) yaklasik = true
+          enIyiyeKat(girisiKapsar ? m.close : m.open)
+          continue
+        }
+        enIyiyeKat(uc)
+      }
+      return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, enIyi, zirve, yaklasik } }
+    }
+    // işaret: karar penceresi (oyuncu yoksa karar yok → KACIRILDI_GECERLI, seriye sayılmaz)
+    const i = d.isaret
+    const sonMs = i.flagT + sayiSabiti(s, 'FLAG_MS')
+    const y = i.dir
+    const geriMi = (f: number) => otesinde(f, i.origin, (-y) as Yon)
+    let zirve = d.zirve
+    let yaklasik = d.yaklasik
+    const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+    // KARAR 42 d: pencere içinde görüldüyse HATA, görülmediyse GEÇERLİ (P02 `kacirmaTuru` kalıbı).
+    const goruldu = (tur.karar as P05Karari).gorulduMs
+    const kacirmaTuru = goruldu != null && goruldu < sonMs ? 'KACIRILDI_HATA' : 'KACIRILDI_GECERLI'
+    const kacirildi = (alt: 'back' | 'expired', zamanMs: number, exitP: number | null, k: Mum | null, kural: CikisKurali | null): KalipAdimi<TpSlDurumu> => ({
+      durum: kacirmaTuru, dolumlar: [], durumVerisi: { ...d, zirve, yaklasik },
+      sonuc: { ...p05Kaydi(s, null, i, zirve, zamanMs), ders: 'P05', mode: 'missed', reason: alt, exitP, yaklasik, cikisKaynagi: k ? kanitKaynagi(k) : null, cikisFiyatiKurali: kural, cikisMs: zamanMs, kacirma: kacirmaTuru === 'KACIRILDI_HATA' ? 'hata' : 'gecerli', gorulduMs: goruldu ?? null },
+    })
+    for (const k of kanitSirala(kanit)) {
+      if (ornekMi(k)) {
+        const t = k.openTime
+        if (t <= i.flagT) continue
+        zirveyeKat(k.close)
+        if (geriMi(k.close)) return kacirildi('back', t, k.close, k, 'ornek')
+        if (t >= sonMs) return kacirildi('expired', sonMs, null, null, null)
+        continue
+      }
+      const m = k
+      if (m.closeTime <= i.flagT) continue
+      if (m.openTime >= sonMs) {
+        zirveyeKat(m.open)
+        return geriMi(m.open) ? kacirildi('back', m.openTime, m.open, m, 'acilis') : kacirildi('expired', sonMs, null, null, null)
+      }
+      const degdi = y > 0 ? m.low <= i.origin : m.high >= i.origin
+      const basiKapsar = m.openTime <= i.flagT
+      const sonuKapsar = m.closeTime >= sonMs
+      if (!basiKapsar && geriMi(m.open)) { zirveyeKat(m.open); return kacirildi('back', m.openTime, m.open, m, 'acilis') }
+      zirveyeKat(y > 0 ? m.high : m.low)
+      if (basiKapsar || sonuKapsar) {
+        if (degdi) return voidAdimi(d, zirve, yaklasik, basiKapsar ? 'isaret-anini-kapsayan-mum' : 'pencere-sonunu-kapsayan-mum', m)
+        if (sonuKapsar) return kacirildi('expired', sonMs, null, null, null)
+        continue
+      }
+      if (degdi) return voidAdimi(d, zirve, yaklasik, 'seviyeye-degen-mum', m) // KARAR 42 b: "geri" kanıtı yalnız işlem kaydı
+      if (m.closeTime >= sonMs - 1) return kacirildi('expired', sonMs, null, null, null)
+    }
+    return { durum: 'BEKLIYOR', dolumlar: [], durumVerisi: { ...d, zirve, yaklasik } }
+  },
+
+  kararVer(s, tur, karar, canli, simdiMs): KalipAdimi<TpSlDurumu> {
+    const d = tur.durumVerisi
+    if (d.ders !== 'P05') gecersiz('P01 rounds take no in-round decision (the ticket is locked)')
+    if (d.faz !== 'isaret') throw new TrainHatasi('WINDOW_CLOSED', 'Decision already made', { faz: d.faz })
+    const k = P05OyuncuKarariSemasi.safeParse(karar)
+    if (!k.success) gecersiz('P05 decision: { secim: "gir" | "birak" }')
+    const i = d.isaret
+    if (simdiMs - i.flagT >= sayiSabiti(s, 'FLAG_MS')) throw new TrainHatasi('WINDOW_CLOSED', 'Decision window closed', { neden: 'expired' })
+    if (!canli || canli.sembol !== i.sembol) throw new TrainHatasi('MARKET_OFFLINE', `Live ${i.sembol} price is required`)
+    const p = canli.fiyat
+    if (i.dir * (p - i.origin) <= 0) throw new TrainHatasi('WINDOW_CLOSED', 'Price is back at the start of the move', { neden: 'back' })
+    const iz: P05Izi = { isaret: i, decT: simdiMs, decP: p }
+    const zirve = i.dir > 0 ? Math.max(d.zirve, p) : Math.min(d.zirve, p)
+    const bitisMs = simdiMs + sayiSabiti(s, 'ROUND_MS')
+    if (k.data.secim === 'birak') {
+      return { durum: 'ACIK', dolumlar: [], durumVerisi: { faz: 'birak', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: d.yaklasik, girisMs: canli.zamanMs, giris: p, bitisMs, enIyi: p, zirve, p05: iz } }
+    }
+    // Hedef = giriş ± HEDEF_ORAN × |giriş − başlangıç| (ders sabiti, 1:1 — EP5KAEQE; TS-K: koda gömülü değil)
+    const dist = Math.abs(p - i.origin) * sayiSabiti(s, 'HEDEF_ORAN')
+    const qty = sayiSabiti(s, 'SIZE') / p
+    return {
+      durum: 'ACIK',
+      dolumlar: [dolum(canli.zamanMs, p, qty, i.dir > 0, sayiSabiti(s, 'FEE'), 'canli-1s')],
+      durumVerisi: { faz: 'pozisyon', ders: 'P05', sembol: i.sembol, yon: i.dir, atr: i.atr, yaklasik: d.yaklasik, girisMs: canli.zamanMs, giris: p, tp: p + i.dir * dist, sl: i.origin, adet: qty, bitisMs, zirve, p05: iz },
+    }
+  },
+}
+
+// ─── KARNE (pilot `stats`) ──────────────────────────────────────────────────
+
+export interface TpSlTurOzeti { durum: string; oyuncuKarari: boolean; netP1x: number | null; sonuc: Record<string, unknown> | null }
+
+type KarneSatiri = Record<string, unknown> & { pnl: number }
+const satir = (t: TpSlTurOzeti): KarneSatiri => ({ ...t.sonuc!, pnl: t.netP1x! })
+const ort = (a: number[]) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : null)
+const top = (a: number[]) => a.reduce((x, y) => x + y, 0)
+const sayi = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : 0)
+
+/**
+ * P01 karnesi (pilot `stats(r)`): yalnız KAPANDI turlar, hepsi NET. Para P1X
+ * (Σ tur netP1x = defter); ortalamalar P1X ondalıklı. Kazanılan tur = net > 0
+ * (`EP27B521`); başa baş isabeti = −SLnet ÷ (TPnet − SLnet).
+ */
+export function p01Karne(turlar: readonly TpSlTurOzeti[]) {
+  const r = turlar.filter((t) => t.durum === 'KAPANDI' && t.sonuc && t.netP1x !== null).map(satir)
+  const n = r.length
+  const TP = r.filter((x) => x.res === 'TP')
+  const SL = r.filter((x) => x.res === 'SL')
+  const w = r.filter((x) => x.pnl > 0).length
+  const aw = ort(TP.map((x) => x.pnl))
+  const al = ort(SL.map((x) => x.pnl))
+  const eW = aw ?? ort(r.map((x) => sayi(x.nTpP1x)))
+  const eL = al ?? ort(r.map((x) => sayi(x.nSlP1x)))
+  let be: number | null = null
+  let beNo = false
+  if (eW !== null && eL !== null) { if (eW > 0) be = -eL / (eW - eL); else beNo = true }
+  const bes = r.map((x) => x.basaBas as { d: number; p: number; x: number | null })
+  return {
+    n, w, l: n - w, tp: TP.length, sl: SL.length,
+    netP1x: top(r.map((x) => x.pnl)), brutP1x: top(r.map((x) => sayi(x.brutP1x))), ucretP1x: top(r.map((x) => sayi(x.ucretP1x))),
+    aw, al, be, beNo, hr: n ? TP.length / n : null,
+    atrAvg: ort(r.map((x) => sayi(x.atr))), rr: ort(r.map((x) => sayi(x.rrG))), rrN: ort(r.map((x) => sayi(x.rrN))),
+    beAvg: n ? { d: top(bes.map((b) => b.d)) / n, p: top(bes.map((b) => b.p)) / n, x: top(bes.map((b) => b.x ?? 0)) / n } : null,
+    yaklasik: r.filter((x) => x.yaklasik === true).length,
+  }
+}
+
+/** P05 karnesi (pilot `stats(list)`): yalnız GİRİŞLER; kovalama = pastATR (işaret fiyatından) ≥ CHASE (giriş anında bilinen ölçü). */
+export function p05Karne(s: DersSabitleri, turlar: readonly TpSlTurOzeti[]) {
+  const CHASE = sayiSabiti(s, 'CHASE')
+  const e = turlar.filter((t) => t.durum === 'KAPANDI' && t.sonuc?.mode === 'enter' && t.netP1x !== null).map(satir)
+  const grp = (a: KarneSatiri[]) => ({ n: a.length, win: a.filter((x) => x.pnl > 0).length, R: ort(a.map((x) => sayi(x.R))), stop: ort(a.map((x) => sayi(x.stopATR))) })
+  return {
+    n: e.length, past: ort(e.map((x) => sayi(x.pastATR))), delay: ort(e.map((x) => sayi(x.delayS))), stop: ort(e.map((x) => sayi(x.stopATR))),
+    ucretP1x: top(e.map((x) => sayi(x.ucretP1x))), netP1x: top(e.map((x) => x.pnl)),
+    feeR: ort(e.map((x) => (sayi(x.riskP1x) > 0 ? sayi(x.ucretP1x) / sayi(x.riskP1x) : 0))),
+    early: grp(e.filter((x) => sayi(x.pastATR) < CHASE)), late: grp(e.filter((x) => sayi(x.pastATR) >= CHASE)),
+    kararlar: turlar.filter((t) => t.durum === 'KAPANDI' && t.oyuncuKarari).length,
+    cumleHazir: e.length >= sayiSabiti(s, 'NEED'),
+  }
+}
+
+// ─── UÇ İŞLEYİCİLERİ (karar gövdesi Zod; motor + veri kaynağı enjekte) ──────
+
+type Belki<T> = T | Promise<T>
+export interface TpSlUcBaglami {
+  motor: BellekTurMotoru
+  saat: () => number
+  /** Kapanmış 15m mumlar, eskiden yeniye (ATR + P05 işareti). */
+  mumlar15m: (sembol: string) => Belki<readonly Mum[]>
+  /** Canlı fiyat (`market:ticks:<SYM>:1s` son örnek). */
+  canli: (sembol: string) => Belki<CanliFiyat | null>
+}
+
+function seferDersi(motor: BellekTurMotoru, seferId: string): { ders: TpSlDersi; sabitler: DersSabitleri } {
+  const sefer = motor.seferler.get(seferId)
+  if (!sefer) throw new RangeError(`train: sefer yok: ${seferId}`)
+  if (!(TP_SL_DERSLERI as readonly string[]).includes(sefer.dersId)) gecersiz('Lesson does not use tp-sl-tur', { dersId: sefer.dersId })
+  return { ders: sefer.dersId as TpSlDersi, sabitler: sefer.sabitler }
+}
+
+/** POST /sefer/:id/tur — P01: oyuncu TP/SL seçer, sunucu ATR'yi ölçer, canlı fiyattan girer. P05 turu işaretle açılır (400). */
+export async function tpSlTurAcUcu(b: TpSlUcBaglami, seferId: string, govde: unknown, idemKey: string): Promise<BellekTur> {
+  const g = TurAcGovdesiSemasi.safeParse(govde)
+  if (!g.success || g.data.kalip !== 'tp-sl-tur') gecersiz('Body: { kalip: "tp-sl-tur", karar: { … } }')
+  const { ders, sabitler } = seferDersi(b.motor, seferId)
+  if (ders !== 'P01') gecersiz('P05 rounds open from a live flag, not from a request')
+  const sembol = metinSabiti(sabitler, 'SEMBOL')
+  const simdi = b.saat()
+  const karar = p01KararKur(sabitler, g.data.karar, await b.mumlar15m(sembol), simdi)
+  return b.motor.turAc({ seferId, kalip: 'tp-sl-tur', karar, canli: await b.canli(sembol), idemKey, oyuncuKarari: true })
+}
+
+/** POST /tur/:id/karar — P05 karar penceresinde: { secim: "gir" | "birak" }. */
+export async function tpSlKararUcu(b: TpSlUcBaglami, turId: string, govde: unknown): Promise<BellekTur> {
+  const g = KararGovdesiSemasi.safeParse(govde)
+  if (!g.success) gecersiz('Body: { karar: { … } }')
+  const tur = b.motor.turlar.get(turId)
+  if (!tur) throw new RangeError(`train: tur yok: ${turId}`)
+  if (tur.kalip !== 'tp-sl-tur') gecersiz('Not a tp-sl-tur round')
+  return b.motor.kararVer(turId, g.data.karar, await b.canli(tur.sembol))
+}
+
+/**
+ * Sunucu işi (oyuncu yokken de): P05 seferinde işaret ara; varsa BEKLIYOR tur
+ * aç (`oyuncuKarari: false`, idemKey = sefer + sembol + flagT). Kurulum durumunu
+ * döndürür — çağıran saklar (pilot `armed`).
+ */
+export async function p05IsaretUcu(b: TpSlUcBaglami, seferId: string, kurulum: P05Kurulum): Promise<{ tur: BellekTur | null; kurulum: P05Kurulum }> {
+  const { ders, sabitler } = seferDersi(b.motor, seferId)
+  if (ders !== 'P05') gecersiz('Flags belong to P05')
+  const turlar = [...b.motor.turlar.values()].filter((t) => t.seferId === seferId)
+  const acikTurVar = turlar.some((t) => t.durum === 'BEKLIYOR' || t.durum === 'ACIK')
+  const kapanislar = turlar.map((t) => (t.sonuc && typeof t.sonuc.exitT === 'number' ? t.sonuc.exitT : null)).filter((v): v is number => v !== null)
+  const sonKapanis = kapanislar.length ? Math.max(...kapanislar) : null
+  const SYMS = metinSabiti(sabitler, 'SYMS').split(',')
+  const mumlar: Record<string, readonly Mum[]> = {}
+  for (const sym of SYMS) mumlar[sym] = await b.mumlar15m(sym)
+  const simdi = b.saat()
+  const r = p05IsaretAra(sabitler, { mumlar, simdiMs: simdi, kurulum, acikTurVar, beklemeBitisMs: p05BeklemeBitisi(sabitler, sonKapanis) })
+  if (!r.isaret) return { tur: null, kurulum: r.kurulum }
+  const tur = b.motor.turAc({
+    seferId, kalip: 'tp-sl-tur', karar: { ders: 'P05', isaret: r.isaret }, canli: await b.canli(r.isaret.sembol),
+    idemKey: `p05:${seferId}:${r.isaret.sembol}:${r.isaret.flagT}`, oyuncuKarari: false,
+  })
+  return { tur, kurulum: r.kurulum }
+}

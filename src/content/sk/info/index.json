@@ -13,9 +13,10 @@
  "elYazisi": {
   "grup": [
    "ch",
-   "overlay"
+   "overlay",
+   "train"
   ],
-  "sayfa": 54
+  "sayfa": 69
  },
  "dil": "en",
  "tr": {
@@ -59,6 +60,7 @@
    "lfa",
    "mf",
    "overlay",
+   "train",
    "wallet"
   ]
  }

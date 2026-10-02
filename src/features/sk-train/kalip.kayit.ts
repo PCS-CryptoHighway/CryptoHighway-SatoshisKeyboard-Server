@@ -1,0 +1,297 @@
+/**
+ * TRAIN · KALIP KAYDI + BAĞLAR (TS-K, 2026-10-02) — TEK YAZAR.
+ * TRAIN-MIMARI-NOTU §3.4 · §3.6 · §3.11 · DERSLER KARAR 39 · 42.
+ *
+ * Yedi saf kalıp (TS-2a…g) kendi dosyalarında kalır; DB tur makinesine
+ * (`tur.service`) bağlandıkları yer BURASI — kalıp başına:
+ *  · `seferTanimi` — KARAR 39 tablosu (başlangıç P1X · hedefTur · aralık):
+ *      P01 0 · N · IV            P02 START × 100 · TOTAL · IV     P03 0 · ROUND · IV
+ *      P04 0 · 1 · IV (5m)       P05 START_BAL × 100 · SERIES · IV P06 0 · 1 · "-"
+ *      P07 0 · TUR · "-"         P08 BAL0 × 100 · null (kalıp bitirir) · MUM_ARALIK (1m)
+ *    Sayılar ders sabitlerinden okunur (koda gömülmez); başlangıcı pilotta
+ *    olmayan derste 0 = kararlaşmış sıfır ("bu derste taşınan bakiye yok").
+ *  · uç bağı (`istemciTurAc` / `istemciKarari` / `kararSonrasi`) — oyuncu
+ *    gövdesi iç karara SUNUCUDA çevrilir (ATR mumları, defter, bakiye sunucu
+ *    ölçer; istemci veremez §3.11). Oyuncunun açamadığı tur 400.
+ *  · TS-1b `KalipEki` bağları (örnek kipi, mum içi işlem kaydı, kopuş yüklemi,
+ *    olay saati, karar canlı-fiyat bayrağı) · karne (`karneJson`) · görünür durum (B9).
+ *
+ * Kayıt, `kalip/` dizininin taramasına (`kaliplariYukle`) testte eşitlenir:
+ * dizine yeni kalıp girip buraya girmezse kırmızı.
+ */
+import { randomUUID } from 'crypto';
+
+import type { Mum } from '../market/klines.service';
+import { dolardanP1x } from '../sk-cekirdek/para.rules';
+import { ATR_GECMISI } from './atr';
+import { DERINLIK_ZAMAN_ASIMI_MS } from './derinlik';
+import { TERMINAL_TUR_DURUMLARI, TrainHatasi, sayiSabiti, type DersSabitleri, type HerhangiKalip } from './kalip.arayuz';
+import {
+  BOLGE_KURAL_LITERALLERI,
+  BolgeGovdesiSemasi,
+  bolgeAktifMi,
+  bolgeKalibi,
+  bolgeSabitleri,
+  bolgeSeferKarnesi,
+  bolgeTurKarnesi,
+  type Bolge,
+  type BolgeTurDurumu,
+} from './kalip/bolge';
+import { cagriKalibi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, type CagriDurumu } from './kalip/cagri';
+import {
+  OyuncuTurGovdesiSemasi,
+  ayristir,
+  likiditeAcisKarari,
+  likiditeDolumKarari,
+  likiditeKalibi,
+  likiditeKilitKarari,
+  likiditeSabitleri,
+  likiditeSeferAyari,
+  type LikiditeDurumu,
+} from './kalip/likidite';
+import { p02Ayari, p02Karnesi, sinyalSeferiKalibi, type P02KarneIslemi } from './kalip/sinyal-seferi';
+import { p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi } from './kalip/tasfiye';
+import { p01KararKur, p01Karne, p05Karne, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
+import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
+
+// ─── yardımcılar ────────────────────────────────────────────────────────────
+
+function metin(s: DersSabitleri, ad: string): string {
+  const v = s[ad];
+  if (!v || typeof v.deger !== 'string' || v.deger.length === 0) throw new RangeError(`train: metin sabiti yok: ${ad}`);
+  return v.deger;
+}
+
+function tamsayi(s: DersSabitleri, ad: string): number {
+  const n = sayiSabiti(s, ad);
+  if (!Number.isInteger(n) || n < 1) throw new RangeError(`train: ${ad} pozitif tamsayı olmalı`);
+  return n;
+}
+
+const gecersiz = (mesaj: string, ayrinti?: Record<string, unknown>) => new TrainHatasi('INVALID_DECISION', mesaj, ayrinti);
+const kapali = (mesaj: string, ayrinti?: Record<string, unknown>) => new TrainHatasi('MARKET_OFFLINE', mesaj, ayrinti);
+
+/** Kapanmış mumlar; eksiksiz gelmezse 409 MARKET_OFFLINE (uydurma mum yok). */
+async function mumlarYaDaKapali(b: IstemciTurBaglami, sembol: string, aralik: string, n: number): Promise<Mum[]> {
+  const m = await b.kapanmisMumlar(sembol, aralik, n);
+  if (!m) throw kapali('Closed candles are unavailable', { sembol, aralik });
+  return m;
+}
+
+const kapandi = (t: SeferTurOzeti) => t.durum === 'KAPANDI' && t.sonuc !== null && t.netP1x !== null;
+
+/**
+ * P07 kilit–dolum askısı (TS-1b B4): kilitten KILIT_SN sonra defter iki kez
+ * zaman aşımına uğrayacak kadar (`DERINLIK_ZAMAN_ASIMI_MS` × 2, ölçülmüş tavan)
+ * beklenmiş ve tur hâlâ dolum bekliyorsa isteği süren süreç düşmüştür → VOID.
+ */
+export const LIKIDITE_ASKI_PAYI_MS = 2 * DERINLIK_ZAMAN_ASIMI_MS;
+
+// ─── P01 · P05 (tp-sl-tur) ──────────────────────────────────────────────────
+
+const tpSlEki: KalipEki = {
+  seferTanimi(s, dersId) {
+    if (dersId === 'P05') return { baslangicP1x: dolardanP1x(sayiSabiti(s, 'START_BAL')), hedefTur: tamsayi(s, 'SERIES'), aralik: metin(s, 'IV') };
+    if (dersId === 'P01') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
+    throw new RangeError(`train: tp-sl-tur dersi değil: ${dersId}`);
+  },
+  canliSembol: (s, k) => ((k as TpSlKarari).ders === 'P05' ? (k as Extract<TpSlKarari, { ders: 'P05' }>).isaret.sembol : metin(s, 'SEMBOL')),
+  // "The first trade that touches TP or SL closes it" (TS-1b kararı): kanıt yalnız işlem kaydı.
+  ornekKaynagi: 'islem',
+  islemKaydiGerekir: (_s, tur, m) => tpSlIslemKaydiGerekir(tur.durumVerisi as TpSlDurumu, m),
+  // KARAR 42 d: P05 işaret penceresi açıkken GET /sefer/:id "görüldü" izini yazar.
+  gorulebilir(s, tur, simdi) {
+    const d = tur.durumVerisi as TpSlDurumu;
+    return d.faz === 'isaret' && simdi < d.isaret.flagT + sayiSabiti(s, 'FLAG_MS');
+  },
+  async istemciTurAc(b): Promise<IstemciTurEylemi> {
+    if (b.dersId !== 'P01') throw gecersiz('P05 rounds open from a live flag, not from a request');
+    const mumlar = await mumlarYaDaKapali(b, metin(b.sabitler, 'SEMBOL'), metin(b.sabitler, 'IV'), ATR_GECMISI);
+    return { eylem: 'ac', karar: p01KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
+  },
+  karne(s, g) {
+    const k = g.dersId === 'P05' ? p05Karne(s, g.turlar) : p01Karne(g.turlar);
+    return { ...k, puan: null }; // pilotta sayısal puan yok (uydurma yok)
+  },
+};
+
+// ─── P02 (sinyal-seferi) ────────────────────────────────────────────────────
+
+function p02Karnesi_(s: DersSabitleri, g: Parameters<NonNullable<KalipEki['karne']>>[1]) {
+  const islemler: P02KarneIslemi[] = g.turlar.filter(kapandi).map((t) => {
+    const r = t.sonuc!;
+    return {
+      riskYuzde: Number(r.riskYuzde), netP1x: t.netP1x!, bakiyeSonrasiP1x: Number(r.bakiyeSonrasiP1x),
+      ucretP1x: Number(r.ucretP1x), brutP1x: Number(r.brutP1x), neden: r.neden as P02KarneIslemi['neden'],
+    };
+  });
+  const kacirmalar = g.turlar.flatMap((t) => (t.durum === 'KACIRILDI_GECERLI' || t.durum === 'KACIRILDI_HATA' ? [t.durum] : []));
+  const lags = g.turlar.filter(kapandi).map((t) => Number(t.sonuc!.gecikmeMs)).filter((x) => Number.isFinite(x));
+  return p02Karnesi(s, { durum: g.durum, islemler, kacirmalar, lags });
+}
+
+const p02Eki: KalipEki = {
+  seferTanimi(s) {
+    const a = p02Ayari(s);
+    return { baslangicP1x: a.startP1x, hedefTur: a.total, aralik: a.iv, sembol: a.sym };
+  },
+  async istemciTurAc() {
+    throw gecersiz('P02 rounds open from a live signal, not from a request'); // giriş: POST /tur/:id/karar
+  },
+  karne: (s, g) => ({ ...p02Karnesi_(s, g), puan: null }),
+  // T4 (TS-5 · EP3G0FAK): 30 işlemde en derin düşüş ≤ DD_OK — karnenin kendi alanı.
+  kosulTuttu: (s, turlar) => p02Karnesi_(s, { dersId: 'P02', durum: 'BITTI', baslangicP1x: 0, turlar, dersTurlari: turlar }).dusukDusus,
+};
+
+// ─── P03 (cagri) ────────────────────────────────────────────────────────────
+
+const cagriEki: KalipEki = {
+  seferTanimi(s) {
+    const c = cagriSabitleri(s);
+    return { baslangicP1x: 0, hedefTur: cagriSeferHedefi(s), aralik: c.aralik };
+  },
+  canliSembol: (_s, k) => String((k as { sembol: unknown }).sembol),
+  async istemciTurAc(b) {
+    return cagriTurAcIsle(b.karar); // oyuncu çağrı açamaz → 400; çağrıyı canlı aralık kırılımı açar
+  },
+  // TS-1b B4: karar penceresinde canlı veri koptu → VOID offline (pilot :511).
+  kopusVoidEdilirMi: (_s, tur, simdi, taze) => !taze && kopusVoidEdilirMi(tur as { durum: typeof tur.durum; durumVerisi: CagriDurumu }, simdi),
+  gorunurDurum(s, tur) {
+    const d = tur.durumVerisi as CagriDurumu;
+    return { secim: d.secim, sonKararMs: d.sonKararMs, puanlanan: d.sonraki, puanMumu: cagriSabitleri(s).m, dogrulandi: d.dogrulandi };
+  },
+};
+
+// ─── P04 (bolge) ────────────────────────────────────────────────────────────
+
+const bolgeleri = (dv: unknown): Bolge[] => (dv as BolgeTurDurumu | null)?.bolgeler ?? [];
+
+const bolgeEki: KalipEki = {
+  seferTanimi(s) {
+    return { baslangicP1x: 0, hedefTur: 1, aralik: metin(s, 'IV'), sembol: metin(s, 'SYM') };
+  },
+  /**
+   * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona
+   * eklenir, değilse yeni tur) — istemci tur hesabı yapmaz (§3.11). ATR ve
+   * dönüş sayımı kapanmış 5m mumdan; bölge kimliği = istemcinin tekrar anahtarı.
+   */
+  async istemciTurAc(b) {
+    const g = BolgeGovdesiSemasi.safeParse(b.karar);
+    if (!g.success) throw gecersiz('Invalid zone body', { sorunlar: g.error.issues.map((i) => i.path.join('.')) });
+    const s = bolgeSabitleri(b.sabitler);
+    const turlar = await b.turlar();
+    const id = b.anahtar ?? randomUUID();
+    const tekrar = turlar.find((t) => bolgeleri(t.durumVerisi).some((z) => z.id === id));
+    const mumlar5m = await mumlarYaDaKapali(b, s.SYM, metin(b.sabitler, 'IV'), s.NK);
+    const tumu = turlar.flatMap((t) => bolgeleri(t.durumVerisi));
+    const karar = { id, cizim: g.data.cizim, baglam: { mumlar5m, aktif: tumu.filter(bolgeAktifMi).length, n: tumu.length + 1 } };
+    if (tekrar) return { eylem: 'karar', turId: tekrar.id, karar }; // aynı bölge: kalıp no-op
+    const son = turlar[turlar.length - 1];
+    if (son && !TERMINAL_TUR_DURUMLARI.has(son.durum) && bolgeleri(son.durumVerisi).length < BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) {
+      return { eylem: 'karar', turId: son.id, karar };
+    }
+    return { eylem: 'ac', karar, idemKey: `bolge:${b.seferId}:${id}` };
+  },
+  karne(s, g) {
+    const sabit = bolgeSabitleri(s);
+    const zs = (t: SeferTurOzeti) => (Array.isArray(t.sonuc?.bolgeKayitlari) ? (t.sonuc!.bolgeKayitlari as Bolge[]) : []);
+    // KARAR 39: ana cümle oyuncunun BÜTÜN P04 bölgelerinden; eşik 3 sınanmış bölge (pilot `hazir`).
+    return {
+      tur: bolgeTurKarnesi(g.turlar.flatMap(zs)),
+      ders: bolgeSeferKarnesi(sabit, g.dersTurlari.flatMap(zs)),
+      puan: null,
+    };
+  },
+};
+
+// ─── P06 (zamana-yayma) ─────────────────────────────────────────────────────
+
+const zamanaYaymaEki: KalipEki = {
+  seferTanimi: () => ({ baslangicP1x: 0, hedefTur: 1, aralik: '-' }),
+  // TS-1b: bırakma canlı fiyat istemez (409 değil); başlatma ister.
+  kararCanliFiyatGerekir: (k) => (k as { eylem?: unknown } | null)?.eylem !== 'birak',
+  siradakiOlayMs: (_s, dv) => zamanaYaymaSiradakiOlayMs(dv as ZamanaYaymaDurumu),
+  karne(_s, g) {
+    const plan = g.turlar.find(kapandi);
+    return plan ? { plan: plan.sonuc, netP1x: plan.netP1x, puan: null } : null;
+  },
+};
+
+// ─── P07 (likidite) ─────────────────────────────────────────────────────────
+
+const likiditeEki: KalipEki = {
+  seferTanimi(s) {
+    const a = likiditeSeferAyari(s);
+    return { baslangicP1x: a.baslangicP1x, hedefTur: a.hedefTur, aralik: '-' };
+  },
+  async istemciTurAc(b) {
+    ayristir(OyuncuTurGovdesiSemasi, b.karar, 'round body');
+    // Turu sunucu kurar (pariteler gerçek defterden); oyuncu kararı kilitte (`kararVer`).
+    return { eylem: 'ac', karar: await likiditeAcisKarari(b.sabitler, b), oyuncuKarari: false };
+  },
+  istemciKarari: (k) => likiditeKilitKarari(k),
+  async kararSonrasi(b) {
+    const dv = b.durumVerisi as LikiditeDurumu;
+    if (dv.asama !== 'dolum-bekliyor') return;
+    const d = await likiditeDolumKarari(b.sabitler, dv, b);
+    if ('voidNeden' in d) await b.voidEt(d.voidNeden, {});
+    else await b.sunucuKarari(d.karar);
+  },
+  kopusVoidEdilirMi(s, tur, simdi) {
+    const dv = tur.durumVerisi as LikiditeDurumu;
+    return dv.asama === 'dolum-bekliyor' && dv.kilitMs !== undefined && simdi > dv.kilitMs + likiditeSabitleri(s).kilitMs + LIKIDITE_ASKI_PAYI_MS;
+  },
+  karne(_s, g) {
+    const t = g.turlar.filter(kapandi);
+    if (!t.length) return null;
+    const puan = t.reduce((a, x) => a + Number(x.sonuc!.puan), 0);
+    const tavan = t.reduce((a, x) => a + Number(x.sonuc!.puanTavani), 0);
+    // Pilotun kendi puanı (PUAN_TAVAN · EP3NEJB4); karne puanı = toplam ÷ tavan × 100.
+    return { tur: t.length, puanToplam: puan, puanTavani: tavan, netP1x: t.reduce((a, x) => a + x.netP1x!, 0), puan: tavan > 0 ? (100 * puan) / tavan : null };
+  },
+};
+
+// ─── P08 (tasfiye) ──────────────────────────────────────────────────────────
+
+const tasfiyeEki: KalipEki = {
+  // KARAR 39: hedefTur null — sefer kalıpla biter (IFLAS; BITTI koşulu P08-perp diliminde).
+  seferTanimi: (s) => ({ baslangicP1x: p08BaslangicP1x(s), hedefTur: null, aralik: metin(s, 'MUM_ARALIK'), sembol: metin(s, 'SYM') }),
+  async istemciTurAc(b) {
+    if ((await b.turlar()).some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum))) throw gecersiz('A position is already open');
+    const sym = metin(b.sabitler, 'SYM');
+    const aralik = metin(b.sabitler, 'ATR_ARALIK');
+    const kapanmis = await mumlarYaDaKapali(b, sym, aralik, tamsayi(b.sabitler, 'ATR_LIMIT') - 1);
+    const olusan = await b.olusanMum(sym, aralik);
+    const baglam = p08Baglami(b.sabitler, b.bakiyeP1x, olusan ? [...kapanmis, olusan] : kapanmis, b.simdiMs);
+    return { eylem: 'ac', karar: p08AcisKarari(b.karar, baglam) };
+  },
+  // Oyuncu yokken çizgiye değdiyse tur zaten tasfiye olmuştur: karardan önce kapanmış 1m mumlar.
+  kararOncesiMumlar: true,
+};
+
+// ─── KAYIT ──────────────────────────────────────────────────────────────────
+
+/** Kalıp → bağları. Kalıp nesnesi değişmez; kayıt onu eklerle birleştirir. */
+export const KALIP_BAGLARI: ReadonlyArray<readonly [HerhangiKalip, KalipEki]> = [
+  [tpSlKalibi, tpSlEki],
+  [sinyalSeferiKalibi, p02Eki],
+  [cagriKalibi, cagriEki],
+  [bolgeKalibi, bolgeEki],
+  [zamanaYaymaKalibi, zamanaYaymaEki],
+  [likiditeKalibi, likiditeEki],
+  [tasfiyeKalibi, tasfiyeEki],
+];
+
+let kayit: readonly KayitliKalip[] | null = null;
+/** Ürün kaydı: her kalıp + bağları (TEK yer). Aynı kimlik iki kez → hata. */
+export function trainKalipKaydi(): readonly KayitliKalip[] {
+  if (kayit) return kayit;
+  const gorulen = new Set<string>();
+  kayit = KALIP_BAGLARI.map(([k, ek]) => {
+    if (gorulen.has(k.id)) throw new RangeError(`train: kalıp iki kez kayıtlı: ${k.id}`);
+    gorulen.add(k.id);
+    return { ...k, ...ek } as KayitliKalip;
+  });
+  return kayit;
+}
