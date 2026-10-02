@@ -25,11 +25,17 @@
  * (prototip `previewForge`). Kod `NO_KEYS` (ekonomi geçidinin ve efsanenin
  * kodu — bir ad, bir anlam); bakiye engeli ama 409 (geçit `NO_KEYS` 409'dur).
  * KEYS yalnız kesimdeki sıralama ödülünden basılır, satın alınamaz
- * (h.42; `KEYS_FORBIDDEN_SOURCES`). Cümle yalnız HER ZAMAN doğru olanı söyler:
- * adımın bedeli, oyuncunun bakiyesi, KEYS'in tek kaynağı. Kesimin "açık mı"
- * olduğu söylenmez: runner bayraktan bağımsız koşar (`jobs/scheduler.ts`
- * `sk.cutoff.tick`), kulvar kaynağı oyuncuya göre değişir — tek bir bayraktan
- * "kapalı" demek uydurma olurdu.
+ * (h.42; `KEYS_FORBIDDEN_SOURCES`). Cümle adımın bedelini, oyuncunun
+ * bakiyesini ve KEYS'in tek kaynağını söyler.
+ * DERSLER KARAR 55 (f), 2026-10-02: kaynak satırı İKİ hâllidir ve
+ * `keysEarnable`dan okunur (`sk-kesim/kesim.kaynak` › `keysKazanilir`, async,
+ * sahibi `sk-craft-kulvar`: KEYS ödeyen bir kulvar açık mı). Eski metin "kesimin açık mı olduğu
+ * söylenmez" diyordu — bir bayrağı tahmin etmekten kaçınmak için; yüklem
+ * tahmin değil, kesimin kendi açık-kulvar kaydıdır (açık olmayan kulvarı kesim
+ * hesaplamaz). Yüklem yanlışken adımın bedeli YİNE gösterilir (adım eşyanın
+ * merdiveni; gizlemek eksiltme olur), kaynak satırı "Craft sıralaması henüz
+ * KEYS ödemiyor" der. Aynı satır KEYS harcayan her yüzeyde (forge, paket,
+ * cüzdan) `keysKaynakSatiri`ndan gelir (rol kuralı).
  * `KEYS_REQUIRED` artık üretilmez (iOS kataloğunda kalan anahtar zararsız).
  *
  * ═══ MALZEME (S2-k) ══════════════════════════════════════════════════════
@@ -100,11 +106,30 @@ export type Engel = {
   /** `NO_KEYS`: adımın bedeli ve oyuncunun bakiyesi (keyUnits). */
   keys?: number
   haveKeys?: number
+  /** `NO_KEYS`: KEYS ödeyen bir kulvar açık mı (KARAR 55 f; kaynak satırının hâli). */
+  keysEarnable?: boolean
 }
 
 /** keyUnits → "0.6720 KEYS" (prototip `fmtKeys(key, 4)`; `en-US` binlik). */
 export function keysMetni(keyUnits: number, hane = 4): string {
   return `${(keyUnits / KEY_PER_KEYS).toLocaleString('en-US', { minimumFractionDigits: hane, maximumFractionDigits: hane })} KEYS`
+}
+
+/**
+ * KEYS'in kaynağını söyleyen TEK satır (DERSLER KARAR 55 e–f; rol kuralı: KEYS
+ * harcayan her yüzeyde aynı). `keysEarnable` = `keysKazanilir()`.
+ * TR: KARAR 23 bağımsız TR denetimini bekler (yazan onaylamaz).
+ */
+export function keysKaynakSatiri(keysEarnable: boolean): { en: string; tr: string } {
+  return keysEarnable
+    ? {
+        en: 'KEYS are earned only from Craft ranking at the daily cutoff; they can’t be bought.',
+        tr: 'KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz.',
+      }
+    : {
+        en: 'Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.',
+        tr: 'Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.',
+      }
 }
 
 /**
@@ -190,13 +215,14 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
         tr: `Bu adım $${para(e.usd ?? 0)} sanal dolar ister.`,
       }
     case 'NO_KEYS': {
-      // KEYS'in tek kaynağı (h.42): kesimdeki sıralama ödülü (Ranked kulvarları, haftalık,
-      // aylık — `sk-kesim/kesim.rules.ts` `tip: 'keys'`); satın alınamaz.
+      // KEYS'in tek kaynağı (h.42): kesimdeki Craft sıralama ödülü (Ranked kulvarları, haftalık,
+      // aylık — `sk-kesim/kesim.rules.ts` `tip: 'keys'`); satın alınamaz. Kaynak satırı KARAR 55 (f).
       const ister = keysMetni(e.keys ?? 0)
       const var_ = keysMetni(e.haveKeys ?? 0)
+      const kaynak = keysKaynakSatiri(e.keysEarnable === true)
       return {
-        en: `This step needs ${ister}. You have ${var_}. KEYS come only from ranking rewards at the cutoff; they can’t be bought.`,
-        tr: `Bu adım ${ister} ister. Sende ${var_} var. KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz.`,
+        en: `This step needs ${ister}. You have ${var_}. ${kaynak.en}`,
+        tr: `Bu adım ${ister} ister. Sende ${var_} var. ${kaynak.tr}`,
       }
     }
   }
@@ -217,6 +243,8 @@ export type OnizlemeGirdisi = {
    * `keyUnits` `SkWallet.keyUnits` (1 KEYS = `KEY_PER_KEYS`).
    */
   balances: { gold: number; usdCents: number; keyUnits: bigint }
+  /** KARAR 55 (f): `keysKazanilir()` — saf dosya yüklemi okumaz, çağıran verir. */
+  keysEarnable: boolean
   boost: boolean
   /** true = Copy Scroll; false = aynı eşya (`malzeme`). */
   copy: boolean
@@ -269,7 +297,7 @@ export function onizle(g: OnizlemeGirdisi): Onizleme {
             : g.balances.usdCents < cost.usd
               ? { kod: 'NO_FUNDS', usd: c.usd }
               : g.balances.keyUnits < BigInt(c.key)
-                ? { kod: 'NO_KEYS', keys: c.key, haveKeys: Number(g.balances.keyUnits) }
+                ? { kod: 'NO_KEYS', keys: c.key, haveKeys: Number(g.balances.keyUnits), keysEarnable: g.keysEarnable }
                 : null))
   const engel: Engel | null = g.lost ? { kod: 'LEGEND_LOST' } : kural
   return { step, cost, chanceBps: chance, engel, masterOk }

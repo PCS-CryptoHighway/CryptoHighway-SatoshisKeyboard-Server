@@ -39,7 +39,7 @@ import {
   type ForgeParams,
 } from '../../src/features/sk-klavye/forge.rules'
 import { TIERS, type Tier } from '../../src/features/sk-klavye/keyboard.rules'
-import { FORGE_PARAMS, engelMetni, masterEngeli, onizle, type EngelKodu, type OnizlemeGirdisi } from '../../src/features/sk-forge/engel.rules'
+import { FORGE_PARAMS, engelMetni, keysKaynakSatiri, masterEngeli, onizle, type EngelKodu, type OnizlemeGirdisi } from '../../src/features/sk-forge/engel.rules'
 import { BUYBACK_RATE, PACKS, buybackAmount, pickCosmetic, pickOdds } from '../../src/features/sk-klavye/packs.rules'
 
 const f = DEMO.forge
@@ -167,6 +167,7 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
     master: { tier: 'standard', plus: 1 },
     scrolls: { copy: 3, boost: 1 },
     balances: { gold: 300, usdCents: 1_000_000, keyUnits: 0n },
+    keysEarnable: false,
     boost: false,
     copy: true,
     malzeme: null,
@@ -202,6 +203,20 @@ describe('Quantum Reforge preview (server, sk-forge/engel.rules)', () => {
     expect(kod({ balances: { gold: 9, usdCents: 1_000_000, keyUnits: 0n } })).toBe('NO_GOLD')
     expect(kod({ balances: { gold: 10, usdCents: 9_999, keyUnits: 0n } })).toBe('NO_FUNDS')
     expect(kod({ balances: { gold: 10, usdCents: 10_000, keyUnits: 0n } })).toBeNull()
+  })
+
+  it('NO_KEYS source line has two states, read from keysEarnable (KARAR 55 f); cost is shown in both', () => {
+    const adim = { item: { tier: 'standard', plus: 10 } as const, master: { tier: 'paragon', plus: 0 } as const }
+    const kapali = onizle({ ...temel, ...adim, keysEarnable: false }).engel!
+    const acik = onizle({ ...temel, ...adim, keysEarnable: true }).engel!
+    expect([kapali.kod, acik.kod]).toEqual(['NO_KEYS', 'NO_KEYS'])
+    expect(kapali.keys).toBeGreaterThan(0)
+    expect(acik.keys).toBe(kapali.keys)
+    expect(engelMetni(kapali).en).toMatch(/^This step needs \d+\.\d{4} KEYS\. You have 0\.0000 KEYS\. Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought\.$/)
+    expect(engelMetni(kapali).tr).toMatch(/ Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz\.$/)
+    expect(engelMetni(acik).en).toMatch(/ KEYS are earned only from Craft ranking at the daily cutoff; they can’t be bought\.$/)
+    expect(engelMetni(acik).tr).toMatch(/ KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz\.$/)
+    expect(keysKaynakSatiri(false)).not.toEqual(keysKaynakSatiri(true))
   })
 })
 

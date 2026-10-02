@@ -122,7 +122,7 @@ afterAll(async () => {
 });
 
 describe('/sk/packs', () => {
-  it('K1 · kapalı doğar; açıkken liste oranlı, centi, KEYS keyUnits (S2-k)', async () => {
+  it('K1 · kapalı doğar; açıkken liste oranlı, centi; KEYS sütunu kazanılamazken yok (KARAR 55)', async () => {
     await bayrak(SK_PAKET_BAYRAGI, false);
     expect((await request(app).get('/sk/packs').set('Authorization', token(BAGLI))).status).toBe(404);
     expect((await ac(BAGLI, 'kapali-000001')).status).toBe(404);
@@ -134,12 +134,13 @@ describe('/sk/packs', () => {
     expect(r.body.map((p: { id: string }) => p.id)).toEqual(['scroll', 'cosmetic']);
     for (const p of r.body) {
       expect(p.odds.reduce((n: number, o: { weightBps: number }) => n + o.weightBps, 0)).toBe(10_000);
-      // S2-k: prototipin üçüncü sütunu döndü (M3 KEYS defteri); birim keyUnits.
-      expect(Object.keys(p.price).sort()).toEqual(['gold', 'h2o', 'keys']);
+      // S2-k üçüncü sütun (keyUnits) yalnız KEYS kazanılabilirken (KARAR 55; sk-keys-paket testi açık hâli ölçer).
+      // Bu dosya hiçbir KEYS kulvarı takmaz → sütun yok.
+      expect(Object.keys(p.price).sort()).toEqual(['gold', 'h2o']);
     }
-    expect(r.body[0].price).toEqual({ gold: 120, h2o: 3_000, keys: 150_000_000 });
-    expect(r.body[0].chainFee).toEqual({ gold: 1, h2o: 20, keys: 1_000_000 });
-    expect(r.body[0].buyback).toEqual({ gold: 102, h2o: 2_550, keys: 127_000_000 });
+    expect(r.body[0].price).toEqual({ gold: 120, h2o: 3_000 });
+    expect(r.body[0].chainFee).toEqual({ gold: 1, h2o: 20 });
+    expect(r.body[0].buyback).toEqual({ gold: 102, h2o: 2_550 });
   });
 
   it('K2 · bağlı hesap şartı: 409 ACCOUNT_REQUIRED, yazım yok', async () => {

@@ -26,6 +26,9 @@
  *       yazan onaylamaz → `pending`, onay M5 S6-b' TR denetiminde. Yeni el yazısı
  *       `overlay` grubu (36 tören sayfası) da `pending` doğar; `ch` 12 yeni CH ekran
  *       sayfası alınca `pending`e döndü; `wallet` da (`wallet.keys` yeniden KEYS, orkestra W5-ekonomi).
+ *       KARAR 55 (2026-10-02, `sk-keys-paket`): `packs.currency` + `wallet.keys`
+ *       "KEYS sütunu yalnız KEYS ödeyen sıralama açıkken" cümlesini aldı → `packs`
+ *       ve `wallet` `pending`e döndü; onay KARAR 23 bağımsız TR denetiminde.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -75,9 +78,9 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız btcfall + overlay (dokuz S5-ⓘ grubu 2026-10-02 `sk-tr-onay` ayrı turunda onaylandı)', () => {
+  it('D4 — bekleyen yalnız btcfall + overlay + packs + wallet (dokuz S5-ⓘ grubu 2026-10-02 `sk-tr-onay` ayrı turunda onaylandı; packs/wallet KARAR 55 cümlesiyle döndü)', () => {
     expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
-      ['btcfall', 'overlay'],
+      ['btcfall', 'overlay', 'packs', 'wallet'],
     );
   });
 });

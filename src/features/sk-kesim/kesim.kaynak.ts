@@ -49,6 +49,13 @@ export function kuruluKaynaklar(): LaneSource[] {
   return [...kayitli.values()]
 }
 
+/**
+ * DERSLER KARAR 55 (b) — KEYS bugün kazanılabilir mi. GEÇİCİ: sahibi
+ * `sk-craft-kulvar` (aynı imza, `acikKaynaklar()` üstünden); o dal inince bu
+ * satır onun gövdesiyle değişir. Bugün yanlış: hiçbir KEYS kulvarı açık değil.
+ */
+export async function keysKazanilir(): Promise<boolean> { return false } // craft dalı inince silinir
+
 const sayi = (d: { toNumber(): number } | null | undefined) => (d == null ? null : d.toNumber())
 
 /** Play · cryptomarket — Fun (`skMode FUN`) kapanmış SK_1 pozisyonları. */

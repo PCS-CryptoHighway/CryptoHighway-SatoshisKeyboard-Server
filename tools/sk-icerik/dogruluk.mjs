@@ -1178,7 +1178,7 @@ export const DUZELTMELER = {
   },
 
   'packs.currency': {
-    kod: 'packs.rules.ts PACKS (gold 120/200 · h2o 30/45 · keys 1,5/2,5) · M2 notu §2.2 (paket = oyun içi parayla açılan açık oranlı sandık; mağaza "Pack"leri ASC adı, sabit içerik) · D4 (yalnız oyun içi para; IAP gold\'u dahil; art arda açma/indirim yok) · S2-k KEYS sütunu (sk-paket/paket.service.ts deltaKeyUnits)',
+    kod: 'packs.rules.ts PACKS (gold 120/200 · h2o 30/45 · keys 1,5/2,5) · M2 notu §2.2 (paket = oyun içi parayla açılan açık oranlı sandık; mağaza "Pack"leri ASC adı, sabit içerik) · D4 (yalnız oyun içi para; IAP gold\'u dahil; art arda açma/indirim yok) · S2-k KEYS sütunu (sk-paket/paket.service.ts deltaKeyUnits) · KARAR 55: katalog `keys`i yalnız sk-kesim/kesim.kaynak.ts keysKazanilir() doğruyken taşır (paket.rules.ts katalogParalari), kapalıyken POST 409 PACK_CURRENCY_CLOSED',
     alanlar: {
       nedir: {
         once: 'Packs are bought with gold, H2O or KEYS.',
@@ -1190,7 +1190,7 @@ export const DUZELTMELER = {
           'KEYS packs are priced in key; 1 KEYS is 100 million key.',
         ],
         sonra: [
-          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS.',
+          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS. Packs show the KEYS column only while a ranking that pays KEYS is open.',
           'These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds.',
         ],
       },
@@ -1474,7 +1474,7 @@ export const DUZELTMELER = {
   },
 
   'wallet.keys': {
-    kod: 'D8 (KEYS M3) + D10 → S5-ⓘ (orkestra 2026-10-02, W5-ekonomi): kimlik/başlık KEYS, kaynak izi BKCPQPM9 · BKYD6KY9 · EO3FX7NX KEYS olgularıdır → sayfa KEYS’e döner; H2O cümleleri bar.h2o’ya taşındı · sk.config.ts KEY_PER_KEYS 1e8 · SkWallet.keyUnits (oyun içi defter) · economy.service.ts KEYS_FORBIDDEN_SOURCES (IAP · TOPUP · CARAVAN · AD_SSV) · kesim.kaynak.ts KEYS kulvarı bağlı değil · D8: kurulmamış zincir/pazar yeri/oy anlatılmaz',
+    kod: 'D8 (KEYS M3) + D10 → S5-ⓘ (orkestra 2026-10-02, W5-ekonomi): kimlik/başlık KEYS, kaynak izi BKCPQPM9 · BKYD6KY9 · EO3FX7NX KEYS olgularıdır → sayfa KEYS’e döner; H2O cümleleri bar.h2o’ya taşındı · sk.config.ts KEY_PER_KEYS 1e8 · SkWallet.keyUnits (oyun içi defter) · economy.service.ts KEYS_FORBIDDEN_SOURCES (IAP · TOPUP · CARAVAN · AD_SSV) · kesim.kaynak.ts KEYS kulvarı bağlı değil · KARAR 55: paket KEYS sütunu yalnız keysKazanilir() doğruyken (kesim.kaynak.ts) · D8: kurulmamış zincir/pazar yeri/oy anlatılmaz',
     alanlar: {
       baslik: {
         once: 'KEYS · Satoshi’s Keys',
@@ -1494,7 +1494,7 @@ export const DUZELTMELER = {
         sonra: [
           'Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.',
           'No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.',
-          'Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Design, not in the game yet: spent KEYS joining the company’s stock for sale.',
+          'Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.',
           'Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
       },

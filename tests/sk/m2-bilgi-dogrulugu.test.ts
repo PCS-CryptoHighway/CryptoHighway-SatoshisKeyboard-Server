@@ -211,11 +211,15 @@ describe('M5 — packs.currency: oyun içi para, mağaza paketleri ayrı', () =>
     expect(EN['packs.currency'].nedir).toMatch(/in-game currency: gold, H2O or KEYS/); // S2-k: KEYS sütunu
     expect(m).toMatch(/aren’t the Store’s packs/);
     expect(m).toMatch(/real money through the App Store/);
+    // KARAR 55: KEYS sütunu koşullu — katalog `keys`i yalnız `keysKazanilir()` doğruyken taşır.
+    expect(m).toContain('Packs show the KEYS column only while a ranking that pays KEYS is open.');
+    expect(readFileSync(join(KOK, 'src/features/sk-paket/paket.rules.ts'), 'utf8')).toMatch(/export function katalogParalari\(keysAcik: boolean\)/);
   });
   it('TR', () => {
     const m = metin(TR['packs.currency']);
     expect(TR['packs.currency'].nedir).toMatch(/oyun içi parayla açılır: gold, H2O ya da KEYS/);
     expect(m).toMatch(/mağazanın paketleri değil/);
+    expect(m).toContain('Paketler KEYS sütununu yalnız KEYS ödeyen bir sıralama açıkken gösterir.');
   });
 });
 

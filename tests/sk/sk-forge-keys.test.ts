@@ -36,6 +36,7 @@ import { rollBps } from '../../src/features/sk-klavye/dice.rules';
 import { nextStep, stepCost } from '../../src/features/sk-klavye/forge.rules';
 import type { Tier } from '../../src/features/sk-klavye/keyboard.rules';
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
+import * as kesimKaynak from '../../src/features/sk-kesim/kesim.kaynak';
 import { addUserItemByCode, getUserItems } from '../../src/features/user/item/user.item.service';
 import { createMockAnonToken, createMockIdToken } from '../../src/test-support/firebase-auth.mock';
 import { seedCategories, seedGames, seedItems, seedMasterItems } from '../../src/seed/start';
@@ -195,8 +196,9 @@ describe('Quantum Reforge KEYS (S2-k)', () => {
       failNote: KAYIP_BEYANI,
     });
     const keysMetni = `${(donusum.key / 1e8).toFixed(4)} KEYS`;
+    // KARAR 55 (f): hiçbir KEYS kulvarı takılı değil → kaynak satırı "henüz ödemiyor"; bedel yine gösterilir.
     expect(o.body.blockerText.en).toBe(
-      `This step needs ${keysMetni}. You have 0.0000 KEYS. KEYS come only from ranking rewards at the cutoff; they can’t be bought.`,
+      `This step needs ${keysMetni}. You have 0.0000 KEYS. Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.`,
     );
     expect(o.body.blockerText.tr).toContain(`Bu adım ${keysMetni} ister.`);
     expect(JSON.stringify(o.body)).not.toMatch(/not in the game|aren’t in the game|NFT|mint/i);
@@ -349,6 +351,17 @@ describe('Paket KEYS + hediye paketi (S2-k)', () => {
     request(app).post('/sk/packs/open').set('Authorization', auth(uid)).send(body);
 
   it('PK1 · KEYS sütunu; KEYS yokken 409 yazımsız; KEYS ile açılış ve %85 geri alım keyUnits', async () => {
+    // KARAR 55: KEYS kazanılabilir hâl (yüklem mock; sahibi sk-craft-kulvar). Yanlışken
+    // katalogda `keys` yok ve `POST … keys` 409 PACK_CURRENCY_CLOSED (sk-keys-paket KY1).
+    const spy = jest.spyOn(kesimKaynak, 'keysKazanilir').mockResolvedValue(true);
+    try {
+      await pk1();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
+  async function pk1() {
     const k = await request(app).get('/sk/packs').set('Authorization', auth(P));
     expect(k.status).toBe(200);
     expect(k.body[0]).toMatchObject({ id: 'scroll', price: { keys: 150_000_000 }, chainFee: { keys: 1_000_000 }, buyback: { keys: 127_000_000 }, gift: null });
@@ -373,7 +386,7 @@ describe('Paket KEYS + hediye paketi (S2-k)', () => {
     expect(g.status).toBe(200);
     expect(g.body).toMatchObject({ refund: 127_000_000, currency: 'keys', balances: { keyUnits: 176_000_000 } });
     expect(await keyUnits(P)).toBe(176_000_000n);
-  });
+  }
 
   it('PG1 · hediye paketi: ücretsiz, bir kez, idempotent; Scroll 400; geri alım 170 gold', async () => {
     const k0 = await request(app).get('/sk/packs').set('Authorization', auth(H));

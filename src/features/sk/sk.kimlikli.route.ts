@@ -134,6 +134,9 @@ router.use('/sunum', sunumRouter); // M5 · S6-c presenter
  *       S2-e' — `balances.keyUnits` (KEYS defteri `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
  *       `connectPrompt {canAsk, asksLeft}` (plan §0.3: iki soru hakkı — strike sonu + trial
  *       bitişi; erteleme düşer, bağlıyken 0; ne zaman sorulacağı istemcinin kararı).
+ *       KARAR 55 (2026-10-02) — `keysEarnable: boolean` (add-only, üç cüzdan ucunda): KEYS
+ *       ödeyen bir kesim kulvarı açık mı (`keysKazanilir()`, sahibi sk-craft-kulvar); paket kataloğunun `keys`
+ *       sütunuyla aynı yüklem. KEYS kaynak satırının iki hâli bundan seçilir.
  *     tags: [SK]
  *     responses:
  *       200: { description: Sunucu-otoriter sheet durumu + bakiye/klavye/kit/etkinlik; adres TAŞIMAZ }
@@ -502,6 +505,10 @@ router.use('/packs', skModulKapisi(SK_PAKET_BAYRAGI));
  *       `odds` `[{id, label, weightBps, rarity}]`, toplam 10 000 bps. KEYS yok (M3).
  *       S2-k (2026-10-02): üstteki "KEYS yok" eskidi — `keys` sütunu döndü (keyUnits, 1 KEYS = 1e8);
  *       Cosmetic Pack `gift: {available, valueGold, buyback}`, Scroll Pack `gift: null`.
+ *       KARAR 55 (2026-10-02): `keys` anahtarı YALNIZ KEYS kazanılabilirken var (`keysKazanilir()`
+ *       = KEYS ödeyen bir kesim kulvarı açık; `/sk/wallet` `keysEarnable` ile aynı yüklem);
+ *       yokken `price/chainFee/buyback` yalnız `{gold, h2o}` taşır. İstemci sabit para listesi
+ *       tutmaz, kataloğun verdiği paraları çizer.
  *     tags: [SK]
  *     responses:
  *       200: { description: Paket listesi }
@@ -514,7 +521,7 @@ router.get('/packs', paketListesiHandler);
  * /sk/packs/open:
  *   post:
  *     summary: Bir paket aç (openingId ile idempotent; ücret = fiyat + zincir ücreti)
- *     description: "S2-k: currency keys (ücret keyUnits'ten; yetmezse 409 INSUFFICIENT_KEYS) · gift true (Cosmetic Pack, ücretsiz, cüzdan başına bir kez; ikincisi 409 GIFT_PACK_USED; Scroll'da 400 GIFT_PACK_COSMETIC_ONLY). balances + keyUnits."
+ *     description: "S2-k: currency keys (ücret keyUnits'ten; yetmezse 409 INSUFFICIENT_KEYS; KARAR 55: KEYS kazanılamazken — katalogda keys yokken — 409 PACK_CURRENCY_CLOSED (message EN; TR istemci kataloğunda koddan), hiçbir şey yazılmaz) · gift true (Cosmetic Pack, ücretsiz, cüzdan başına bir kez; ikincisi 409 GIFT_PACK_USED; Scroll'da 400 GIFT_PACK_COSMETIC_ONLY). balances + keyUnits."
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -526,14 +533,14 @@ router.get('/packs', paketListesiHandler);
  *             properties:
  *               openingId: { type: string, description: "İstemci üretir, 8–64 [A-Za-z0-9_-]" }
  *               packId: { type: string, enum: [scroll, cosmetic] }
- *               currency: { type: string, enum: [gold, h2o] }
+ *               currency: { type: string, enum: [gold, h2o, keys] }
  *               gift: { type: boolean, description: "S2-k: cüzdan başına bir kez ücretsiz Cosmetic Pack; currency gerekmez (gold kaydedilir); keys de geçerli para" }
  *     responses:
  *       201: { description: "{opening, balances} — açıldı" }
  *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }
  *       400: { description: Gövde geçersiz }
  *       404: { description: Bayrak kapalı }
- *       409: { description: INSUFFICIENT_GOLD · INSUFFICIENT_H2O · ACCOUNT_REQUIRED }
+ *       409: { description: INSUFFICIENT_GOLD · INSUFFICIENT_H2O · INSUFFICIENT_KEYS · PACK_CURRENCY_CLOSED · GIFT_PACK_USED · ACCOUNT_REQUIRED }
  */
 router.post('/packs/open', validator(paketAcSchema), paketAcHandler);
 

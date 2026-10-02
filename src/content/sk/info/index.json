@@ -42,7 +42,6 @@
    "manip",
    "mf",
    "notify",
-   "packs",
    "perps",
    "profile",
    "quests",
@@ -54,12 +53,13 @@
    "transparency",
    "trial",
    "vote",
-   "wallet",
    "week"
   ],
   "bekleyen": [
    "btcfall",
-   "overlay"
+   "overlay",
+   "packs",
+   "wallet"
   ]
  }
 }

@@ -15,6 +15,12 @@
  *    ücreti; birim keyUnits (`KEY_PER_KEYS`, 1 KEYS = 1e8). Geri alım prototipin
  *    `buybackAmount`ı (iki haneye yuvarlı KEYS → 1,27 / 2,13). Paket oyun içi
  *    KEYS'le açılır; Core NFT / zincir ÇİZİLMEZ (D8).
+ *  · KEYS sütunu yüklemi (DERSLER KARAR 55, 2026-10-02): `PAKET_PARALARI`
+ *    üç parayı TANIR, ama katalog `keys`i YALNIZ `keysAcik` doğruyken taşır
+ *    (çağıran `sk-kesim/kesim.kaynak` › `keysKazanilir()` verir: KEYS ödeyen
+ *    bir kulvar açık mı; sahibi `sk-craft-kulvar`). Yanlışken `price/chainFee/buyback` kayıtlarında
+ *    `keys` anahtarı YOKTUR — istemci sabit para listesi tutmaz, kataloğun
+ *    verdiğini çizer. Fiyat, ücret, %85 aynen (KARAR 10).
  *  · Hediye paketi (S2-k): cüzdan başına bir kez ücretsiz Cosmetic Pack
  *    (prototip `openPack({ gift })`); geri alımı `giftPackValueGold`un %85'i
  *    gold (prototip `Crate` `refund`).
@@ -35,6 +41,11 @@ import { BUYBACK_RATE, PACKS, buybackAmount, type OddsRow, type PackDef } from '
 /** Paketin açılabildiği paralar — prototipin üç sütunu (S2-k: KEYS döndü). */
 export const PAKET_PARALARI = ['gold', 'h2o', 'keys'] as const
 export type PaketParasi = (typeof PAKET_PARALARI)[number]
+
+/** Katalogda görünen paralar — `keys` yalnız KEYS kazanılabilirken (KARAR 55 b–c). */
+export function katalogParalari(keysAcik: boolean): readonly PaketParasi[] {
+  return keysAcik ? PAKET_PARALARI : PAKET_PARALARI.filter((p) => p !== 'keys')
+}
 
 /** Geri alım penceresi — açılıştan sonra 60 sn (§9 D4 "kısa"; prototipte süre yok). */
 export const GERI_ALIM_PENCERESI_MS = 60_000
@@ -76,14 +87,19 @@ export interface PaketOranDTO {
   rarity: Rarity
 }
 
+export type PaketFiyatlari = Record<Exclude<PaketParasi, 'keys'>, number> & { keys?: number }
+
 export interface PaketDTO {
   id: PackDef['id']
   name: string
   blurb: string
-  /** gold tam · h2o centi · keys keyUnits (S2-k). */
-  price: Record<PaketParasi, number>
-  chainFee: Record<PaketParasi, number>
-  buyback: Record<PaketParasi, number>
+  /**
+   * gold tam · h2o centi · keys keyUnits (S2-k). `keys` isteğe bağlı: yalnız
+   * KEYS kazanılabilirken var (KARAR 55 c); yokken anahtar hiç yazılmaz.
+   */
+  price: PaketFiyatlari
+  chainFee: PaketFiyatlari
+  buyback: PaketFiyatlari
   odds: PaketOranDTO[]
   /**
    * S2-k · hediye paketi — yalnız Cosmetic Pack'te dolu: bu oyuncu için hâlâ
@@ -92,15 +108,15 @@ export interface PaketDTO {
   gift: { available: boolean; valueGold: number; buyback: number } | null
 }
 
-function paralarla<T>(f: (p: PaketParasi) => T): Record<PaketParasi, T> {
-  return Object.fromEntries(PAKET_PARALARI.map((p) => [p, f(p)])) as Record<PaketParasi, T>
-}
-
 /**
  * `GET /sk/packs` — oranlar YALNIZ buradan (istemcide sabit yok).
  * `hediyeAcilabilir`: oyuncunun hediye paketi hâlâ açılabilir mi (çağırandan).
+ * `keysAcik`: `keysKazanilir()` (çağırandan; varsayılan kapalı — KARAR 55 b).
  */
-export function paketKatalogu(hediyeAcilabilir = false): PaketDTO[] {
+export function paketKatalogu(hediyeAcilabilir = false, keysAcik = false): PaketDTO[] {
+  const paralar = katalogParalari(keysAcik)
+  const paralarla = (f: (p: PaketParasi) => number) =>
+    Object.fromEntries(paralar.map((p) => [p, f(p)])) as PaketFiyatlari
   return PACKS.map((pack) => ({
     id: pack.id,
     name: pack.name,
