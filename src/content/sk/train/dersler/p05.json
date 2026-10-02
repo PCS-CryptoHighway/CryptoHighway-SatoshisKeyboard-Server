@@ -144,6 +144,6 @@
    }
   }
  ],
- "telif": { "skor": null, "bayrakli": null, "adIsabeti": null, "olcumTarihi": null },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
  "pilotKaynagi": "icerik/pilotlar/P05-T030-gec-giris.html"
 }

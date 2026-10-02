@@ -33,7 +33,7 @@
    "nasilCalisir": [
     "Price: live BTCUSDT trades from Binance.",
     "Chart: 5-minute candles.",
-    "ATR: the average range of the last 14 candles.",
+    "ATR: typical candle size across the last 14.",
     "Unit: every height and gap is in ATR.",
     "Support: an area where buyers turned price up.",
     "Resistance: an area where sellers turned it down.",
@@ -160,7 +160,7 @@
    "bicim": "tahmin-turu",
    "kurulum": { "aralik": "5m", "kosul": "ilk-degme" },
    "soru": {
-    "en": "Zone touched. What happens in the next 6 candles?",
+    "en": "Your zone was hit. What do the next 6 candles do?",
     "tr": "Bölgene değdi. Sonraki 6 mumda ne olur?"
    },
    "secenekler": [
@@ -175,6 +175,6 @@
    }
   }
  ],
- "telif": { "skor": null, "bayrakli": null, "adIsabeti": null, "olcumTarihi": null },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
  "pilotKaynagi": "icerik/pilotlar/P04-T013-destek-direnc.html"
 }

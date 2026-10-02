@@ -88,7 +88,7 @@
     "geriCikis": "Climbing back needed {{need}}.",
     "geriCiktin": "You made it back.",
     "ucretler": "Fees alone cost {{fee}}.",
-    "kayipSonrasiRisk": "After 2+ losses in a row, risk averaged {{ra}}.",
+    "kayipSonrasiRisk": "Risk after 2+ straight losses averaged {{ra}}.",
     "digerIslemler": "Up from {{ro}} on your other trades.",
     "seferIflas": "Balance is below half of the {{start}} start.",
     "seferBurada": "The campaign stops here.",
@@ -198,6 +198,6 @@
    }
   }
  ],
- "telif": { "skor": null, "bayrakli": null, "adIsabeti": null, "olcumTarihi": null },
+ "telif": { "skor": 0.0068, "bayrakli": 1, "adIsabeti": 1, "olcumTarihi": "2026-10-02" },
  "pilotKaynagi": "icerik/pilotlar/P02-T022-pozisyon-boyutu.html"
 }

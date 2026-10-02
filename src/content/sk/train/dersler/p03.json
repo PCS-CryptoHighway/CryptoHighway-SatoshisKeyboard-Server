@@ -30,7 +30,7 @@
     "Break: the live price steps outside the range.",
     "Some breaks keep going; some slip back in.",
     "You have 60 seconds, never past the candle close.",
-    "You decide how much proof you need.",
+    "How much proof is enough is your call.",
     "Enter now: VIRTUAL $1,000 at the live price.",
     "Every entry goes in the break's direction.",
     "Wait: the break candle must close outside.",
@@ -139,6 +139,6 @@
    }
   }
  ],
- "telif": { "skor": null, "bayrakli": null, "adIsabeti": null, "olcumTarihi": null },
+ "telif": { "skor": 0, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
  "pilotKaynagi": "icerik/pilotlar/P03-T014-kirilim.html"
 }

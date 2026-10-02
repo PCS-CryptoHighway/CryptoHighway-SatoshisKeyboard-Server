@@ -5,7 +5,7 @@
  * `sk-train-sozlesme` şemayı ve kapıları FİKSTÜRLE sınar; bu süit GERÇEK
  * içeriği ölçer (DB yok, ağ yok, port yok):
  *   İ1 yükleyici gerçek depoyu okur; sayaçlar türer; 8 ders `denetimli`, 0 `yayinda`
- *      (telif ölçülmedi, TR onaysız → D10: listede yayındaki ders yok)
+ *      (TR onaysız; P02/P07 telif bayrağı → D10: listede yayındaki ders yok)
  *   İ2 kalıp ↔ ders (§3.6 tablo) · tür ↔ soru biçimi (tür kuralı, §3.5): KARAR →
  *      karar anı · ALGI → tanıma/tahmin turu · BİLGİ → soru yok
  *   İ3 sabitler: KARAR 3 ücreti dolumlu her derste `FEE = 0.001 · UCT88WB1`, dolumsuz
@@ -76,9 +76,21 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     expect(yayindakiDersler(ic)).toEqual([]);
   });
 
-  it('telif ölçülmedi (TT tek koşu), TR onaylanmadı (yazan onaylamaz)', () => {
+  it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
+    // TT: 6 düzyazı satırı yeniden yazıldı → 0. Kalan bayrak yalnız sayı sabiti
+    // (P02 MULTS, P07 MERDIVEN; KARAR 10 gereği değişmez) — yayın kapısı (T6) bunları tutar.
+    const OLCUM: Record<string, { skor: number; bayrakli: number; adIsabeti: number }> = {
+      P01: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P02: { skor: 0.0068, bayrakli: 1, adIsabeti: 1 },
+      P03: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P04: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P05: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P06: { skor: 0.0028, bayrakli: 0, adIsabeti: 0 },
+      P07: { skor: 0.0677, bayrakli: 1, adIsabeti: 0 },
+      P08: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+    };
     for (const d of DERSLER) {
-      expect([d.id, d.telif]).toEqual([d.id, { skor: null, bayrakli: null, adIsabeti: null, olcumTarihi: null }]);
+      expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: '2026-10-02' }]);
       expect([d.id, d.durumTr]).toEqual([d.id, 'pending']);
       expect(d.pilotKaynagi).toMatch(new RegExp(`^icerik/pilotlar/${d.id}-${d.kavramlar[0]}-[a-z-]+\\.html$`));
     }

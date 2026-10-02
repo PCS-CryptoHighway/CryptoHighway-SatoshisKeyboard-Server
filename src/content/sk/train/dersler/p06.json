@@ -69,7 +69,7 @@
     "hepsiOnde": "All now finished {{gap}} ahead.",
     "fiyatYukseldi": "The price climbed while you were spreading.",
     "sonrakilerPahali": "So later slices cost more.",
-    "yontemDegil": "Spreading is not a way to earn more.",
+    "yontemDegil": "Spreading out buys does not add profit.",
     "ortParcali": "Average with spread: {{aS}}.",
     "ortHepsi": "Average with all now: {{aA}}.",
     "yineYumusatti": "It did soften the ride.",
@@ -189,6 +189,6 @@
    }
   }
  ],
- "telif": { "skor": null, "bayrakli": null, "adIsabeti": null, "olcumTarihi": null },
+ "telif": { "skor": 0.0028, "bayrakli": 0, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
  "pilotKaynagi": "icerik/pilotlar/P06-Y012-zamana-yayma.html"
 }
