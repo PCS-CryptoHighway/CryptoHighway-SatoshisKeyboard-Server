@@ -152,7 +152,7 @@
     "Costs 25 gold × the rarity multiplier (in-game).",
     "The item never burns."
    ],
-   "prototip": "On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its forge log.",
+   "prototip": "On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its reforge log.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
@@ -167,7 +167,7 @@
     "A failed attempt keeps the item as it was: nothing burns.",
     "One roll of Quantum Reforge’s verifiable dice."
    ],
-   "prototip": "On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its forge log.",
+   "prototip": "On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its reforge log.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"

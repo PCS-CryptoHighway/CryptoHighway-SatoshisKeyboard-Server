@@ -827,7 +827,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: 'On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its forge log.',
+        sonra: 'On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its reforge log.',
       },
       nedir: {
         once: 'Rerolls an item’s secondary power.',
@@ -855,7 +855,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: 'On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its forge log.',
+        sonra: 'On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its reforge log.',
       },
       nedir: {
         once: 'Each + makes the passive and secondary powers 4% stronger.',
