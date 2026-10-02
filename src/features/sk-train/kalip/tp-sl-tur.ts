@@ -78,6 +78,7 @@ import { z } from 'zod'
 
 import { KLINE_ARALIK_MS } from '../../market/klines.schema'
 import type { Mum } from '../../market/klines.service'
+import type { FiyatOrnegi, OrnekKaynagi } from '../mum.service'
 import { dolardanP1x } from '../../sk-cekirdek/para.rules'
 import { ATR_GECMISI, ATR_KAYNAK_IZI, wilderAtr } from '../atr'
 import {
@@ -191,15 +192,16 @@ export function mumBirlestir(ince: readonly Mum[], baslangicMs: number, aralikMs
 
 // ─── FİYAT ÖRNEKLERİ (çıkış kanıtı) ──────────────────────────────────────────
 
-export type OrnekKaynagi = 'canli-1s' | 'gecmis-aggTrades'
 /**
- * Gerçek fiyat örneği. Arayüzün `kapanmisMumlar: Mum[]` yuvasından NOKTA olarak
- * girer: açılış = kapanış zamanı = örnek anı, OHLC = fiyat. `volume` örnekte
- * kullanılmaz (canlı örnekte 0, aggTrade'de işlem adedi). `sira` aynı ms'deki
- * örneklerin gerçek sırası (aggTrade kimliği `a`; canlı örnekte yazım anı).
+ * Gerçek fiyat örneği — TEK TANIM `mum.service.ts › FiyatOrnegi` (TS-K; çift
+ * tanım kalktı, yalnız TİP içe aktarılır → kalıp saf kalır). Arayüzün
+ * `kapanmisMumlar: Mum[]` yuvasından NOKTA olarak girer: açılış = kapanış zamanı
+ * = örnek anı, OHLC = fiyat. `volume` örnekte kullanılmaz (canlı örnekte 0,
+ * aggTrade'de işlem adedi). `sira` aynı ms'deki örneklerin gerçek sırası
+ * (aggTrade kimliği `a`; canlı örnekte yazım anı); `kaynak` dolum adı (tek biçim).
  * ⚠ Motor `openTime > sonIslenen` süzer: aynı ms'deki aggTrade'ler bir partide verilir.
  */
-export interface FiyatOrnegi extends Mum { ornek: OrnekKaynagi; sira: number }
+export type { FiyatOrnegi, OrnekKaynagi }
 
 export function ornekMi(m: Mum): m is FiyatOrnegi {
   const o = (m as Partial<FiyatOrnegi>).ornek
@@ -207,7 +209,10 @@ export function ornekMi(m: Mum): m is FiyatOrnegi {
 }
 function nokta(zamanMs: number, fiyat: number, ornek: OrnekKaynagi, sira: number, adet: number): FiyatOrnegi {
   if (!Number.isInteger(zamanMs) || !Number.isFinite(fiyat) || !(fiyat > 0)) throw new RangeError('train: geçersiz fiyat örneği')
-  return { openTime: zamanMs, closeTime: zamanMs, open: fiyat, high: fiyat, low: fiyat, close: fiyat, volume: adet, ornek, sira }
+  return {
+    openTime: zamanMs, closeTime: zamanMs, open: fiyat, high: fiyat, low: fiyat, close: fiyat, volume: adet, ornek, sira,
+    kaynak: ornek === 'canli-1s' ? 'canli-1s' : `gecmis-aggTrades:${sira}`,
+  }
 }
 /** `market:ticks:<SYM>:1s` üyesi ("<ms>:<fiyat>"; `strike.fiyat.ts › tikCoz` biçimi). */
 export function canliOrnegi(zamanMs: number, fiyat: number): FiyatOrnegi {
