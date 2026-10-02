@@ -251,6 +251,15 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK presenter (/sk/sunum: durum · saat · zorla) — KAPALI DOĞAR. Kapalıyken ya da ADMIN rolü yokken 404. ' +
       'Saat ofseti ve sonuç zorlama yalnız üretim dışı sunucuda ve yalnız kum havuzu hesabıyla; presenter para yazmaz.',
   },
+  // S6 · sk-ajan (2026-10-01): SK·AI izleme/koşul uyarıları + üç an bildirimi.
+  // Şemsiyenin ALTINDA, kullanıcı-bazlı (`allowUserIds`); worker da kullanıcı
+  // başına bu bayrağa bakar — kapalıyken mesaj yazmaz, push atmaz.
+  {
+    key: 'SK_AJAN_ENABLED',
+    description:
+      'SK·AI uyarıları (/sk/agent: watch · conditions · feed · notices · notify) — KAPALI DOĞAR. Kapalıyken 404, worker yazmaz. ' +
+      'Koşul işlem AÇMAZ, yalnız önerir; push yalnız "three moments only" açıkken (kapalı doğar).',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },

@@ -301,6 +301,58 @@ Kaynak: `DENETIM-EKSILTME-2026-10-01.json` dilim #7 · `M4-MIMARI-NOTU.md` :19 �
 - ⓘ metinleri (`arena/mf/lfa` "not in the game yet", "reaches your inventory later") S5-ⓘ dilimi.
 - Üst çubuk bakiye dürtmesi (`skCuzdanDurt`) M4 ödemelerinde yok — bu dilimin listesinde değildi (denetim bulgusu ayrı).
 
+## 2026-10-01 · S6 · `sk-ajan` — SK·AI izleme/koşul uyarıları + üç an bildirimi (dal `sk-ajan`, worktree `../Server-ajan`, taban `origin/sk` @ `07838f36` → birleşik `d0a4f1dc`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+**Ne:** plan arşivi :236 `sk-ajan` (watch/condition uyarıları) + :244 S6 "ajan uyarıları"; M1D-MIMARI-NOTU §2.10 ("watch/condition sunucu bildirimi ister"). Denetim kayıtları (DENETIM-EKSILTME-2026-10-01.json): `signal` · missing · high ("Signal › ALERTS + SK·AI watch/condition + kendiliğinden uyarılar + three moments only") · `fun-ranked-terminal` · partial · medium (watch/condition) · `social-progress` · partial · medium ("üç an" push + zil) — üçünün SUNUCU yarısı bu dilimde.
+
+**Kaynak eşlemesi (bayt-bayt):**
+| Prototip | Sunucu |
+|---|---|
+| `sim/agent.ts:12-23` `AGENT_SCOPE` | `sk-ajan/ajan.rules.ts` aynen; sınır = kuşanılmış klavyenin kademesi (yok / EMBER / trial bitti → Standard) |
+| `:477-491` `WATCH_MOVE_PCT` · `watchMove` · `conditionMet` | aynen; 5 dk geçmişi pazarın kendi tiki (`market:ticks:<SYM>:1s`, 10 dk saklanır) — oyuncu uygulamada olmasa da |
+| `:493-502` `AGENT_SAYS` | EN aynen + TR; `bigLiquidation` YOK (aşağıda açık) |
+| `store/engine.ts:115-128` yolun 3/4'ü | `likidasyonYakinMi` (`|fiyat−liq|/|giriş−liq| < 0,25`), açık SK_1 satırı başına bir kez; `terminal.gozcu.ts`e DOKUNULMADI |
+| `:329-363` ilk 100'den düşüş (10 sn) | `boardTik` 10 sn, kurulu her kulvar (bugün play · arcade); `SkAgentRank` koşullu geçiş |
+| `store/store.ts:1127-1141` kesim haberi | `sk:cutoff` aboneliği + 60 sn yedek tarama; ödül = `paidAt` dolu VE (KEYS ∨ H2O ∨ ödenen gold) |
+| `NoticeBell.tsx:5-27` · `Streak.tsx:186-202` | zil = `/sk/agent/notices` (üç an, tercihten bağımsız); "On · three moments only" = `/sk/agent/notify` (KAPALI doğar) |
+
+**Kod:** `src/features/sk-ajan/{ajan.rules,ajan.service,ajan.bildirim,ajan.izleyici,ajan.controller,ajan.route}.ts` · `src/workers/sk-ajan.worker.ts` (1 sn fiyat · 10 sn board · 60 sn kesim + `sk:update` aboneliği) · göç `20261011140000_sk_ajan` (yalnız ekleme: 3 enum, 5 tablo `SkAgentWatch/Condition/Message/Rank/Preference`, User FK'leri) · bayrak `SK_AJAN_ENABLED` (kapalı doğar). Ortak kayıt dosyalarına YALNIZ satır eklendi: `schema.prisma` (+113), `feature-flag.service.ts` (+9), `sk.kimlikli.route.ts` (+3), `run-worker.ts` (+2), `notification-templates.data.ts` (+38, 4 şablon), `0_baseline/migration.sql` (+80, taban aynası — `sk`den gelen `tests/ops/kurulum-tabani` her modeli tabanda ister; M5 `sk_m5` ile aynı kalıp).
+- **`origin/sk` birleşimi** (orkestra): `24b2d3c7` (`fcaf90f3`) + `d0a4f1dc` (`fc4c97c2`). Çakışma 3 parça, hepsi iki taraf kaldı: `schema.prisma` User ilişkileri + model gövdeleri (M5 sunum önce, ajan sonra), `feature-flag.service.ts` (`SK_PRESENTER_ENABLED` + `SK_AJAN_ENABLED`). Silinen satır 0. Test DB'ye eksik `20261010120000_sk_m5` `migrate deploy` ile uygulandı (`migrate reset` Prisma'nın AI kapısında durdu, aşılmadı). **Sıfırdan kurulum:** boş `cryptohighway_sk_ajan_taban_test`e 37 göç uygulandı, `sk_ajan` göçü tabandan sonra no-op, şema↔DB farkı yalnız `sk`de zaten olan `idx_useritem_acquisition_earned`.
+- **Koşul işlem AÇMAZ:** tetikte `PENDING → FIRED` (koşullu, bir kez) + CONDITION_HIT mesajı; `then` istemcide formu doldurur, tuşa oyuncu basar (J4: ActiveMission sayısı aynı).
+- **Olay başına tek mesaj / tek push:** `SkAgentMessage @@unique([userId, eventKey])` (`liq:<pos>` · `cutoff:<w>` · `cond:<id>` · `watch:<m>:<t>` · `drop:<lane>:<w>:<b>:<a>:<t>`); ikinci yazım `null`, push gitmez. Hızlı hareket pazar başına 5 dk'da bir (Redis `SET NX PX sk:ajan:izle:<m>`).
+- **Push:** yalnız üç an ve yalnız `notifyOptIn` açıkken, mevcut modülle (`sendNotificationEvent` → kuyruk → teslim; CH `pushEnabled`/konu teslimde ayrıca). Fiyatlı gövde "Simulated/Simülasyon" taşır (5.3.1).
+- **Bayrak:** uçlar `skModulKapisi(SK_AJAN_ENABLED)`; worker tik başında dünya/allowlist ön kapısı, yazmadan önce kullanıcı başına bayrak — kapalı kullanıcıya mesaj yok, push yok, koşulu PENDING kalır (J1).
+
+**Kanıt** (boş test DB `cryptohighway_sk_ajan_test`, `migrate deploy` tüm zincir; kendi kalıcılıksız Redis'im `127.0.0.1:6403`, `--save ''`, koşudan önce `dbsize 0`)
+- `tests/sk/sk-ajan.test.ts` **26/26** (J1 kapalı doğar · J2 kapsam/CRUD/paralel sınır · J3 hızlı hareket eşiği · J4 koşul · J5 likidasyon yakın + opt-out/opt-in push · J6 gerçek `sk:cutoff` yayını · J7 ilk 100 · J8 akış/zil/imleç/dürtme/tercih · J9 saf sayılar + şablonlar · J10 üretim tik okuyucusu + worker ritmi).
+- Alt küme `tests/sk tests/seed tests/notification`: **78/78 süit · 1423/1423**.
+- **Mutasyon 45/45 öldü** (`sk-ajan` süiti, kontrol başta ve sonda yeşil; betik her mutanttan sonra dosyayı geri yazar, ağaç temiz; koşu yük 70–680 altında): kural 13 (likidasyon eşiği `<`/0,25 · koşul ≥/≤ · düşüş before/after · 60 sn şartı · BTC 0,4 · kapsam ×2 · üç an kümesi · gold-only ödül · 5 dk pencere) · bildirim 6 (opt-in · varsayılan kapalı · olay tekilliği P2002 · konu · zil kümesi · dürtme yönü) · izleyici 15 (pazar kilidi · koşul yönü · bayrak denetimi ×5 · likidasyon fiyatı · ilk görülüş · son sıra · ödenmemiş ödül · yönlü kare · KEYS birimi · tazelik · koşullu geçiş) · servis 11 (sınır ×2 · oyuncu kilidi · trial · Standard kilidi · worker bayrağı · unwatch · başkasının koşulu · zil okundu · imleç · zil süzgeci). İlk koşuda **I15 SAĞ KALDI** (düşüş geçişindeki `inTop = true`; sıralı koşuda eşdeğer) → iki worker'ın aynı düşüşü farklı anlarda gördüğü paralel test eklendi, öldü (yarışın oluşması zamanlamaya bağlı; korumalı kod her koşulda tek mesaj verir).
+- **Tam süit tek komut** (`node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`): son ağaçta (`2c50562b`, yük 1 dk 43 → 39, 955 s): `Test Suites: 3 failed, 573 passed, 576 total` · `Tests: 17 failed, 6822 passed, 6839 total`. **ORTAM (3 dosya, 17 test):** `apple-hazirlik` · `apple-iki-ortam` · `apple-jws-butunlugu` — "Apple Root CA sertifikası yok (…/Server-ajan/secrets/apple-root-ca)"; worktree'de `secrets/` yok (önceki dilimlerle aynı üçlü). **Dal kaynaklı kırmızı 0.** Birleşim sonrası ara koşuda (yük 199 → 120, 1.949 s) 4. kırmızı `tests/ops/kurulum-tabani` DAL KAYNAKLIYDI (`sk`den gelen yeni nöbet, 5 tablo tabanda yok) → `2c50562b` ile onarıldı, son koşuda yeşil.
+- `tsc` src 0 · tests 0 · pre-push (`bash tools/hooks/pre-push < /dev/null`) **GEÇTİ** — 824 src + 113 scripts tip-denetlendi · 24 plan kapısı kırmızısız · 26 DB'siz nöbet 860/860 (108 s, bütçe 40 s aşıldı — yük altında) · ad taraması 0 · commit kimliği `sk-proto`.
+
+**iOS sözleşme bloğu (S6 · sk-ajan)**
+- Bayrak `SK_AJAN_ENABLED` (şemsiye `SK_BOOTSTRAP_ENABLED` altında, kullanıcı-bazlı `allowUserIds`); kapalı → 404. Bağlanmamış hesap → 409 `ACCOUNT_REQUIRED`.
+- `GET /sk/agent` → `{ tier, scope:{watches, conditions, deep, crossMarket}, markets:[BTC,ETH,SOL,JUP], watches:[market], conditions:[ConditionDTO], notify:{optIn}, unread:{feed, notices} }`
+- `POST /sk/agent/watch {markets:[…]}` → `{watches, limit}` · 400 `UNKNOWN_MARKET` · 409 `WATCH_LIMIT` (sınır aşılırsa HİÇBİRİ eklenmez; mesaj prototip cümlesi)
+- `POST /sk/agent/unwatch {markets?}` → `{removed, watches}` (markets yok/boş = hepsi)
+- `POST /sk/agent/conditions {market, op: above|below, price>0, then?: long|short|null}` → 201 `ConditionDTO` · 400 `UNKNOWN_MARKET`/`INVALID_CONDITION` · 409 `CONDITIONS_LOCKED` (Standard) / `CONDITION_LIMIT`
+- `DELETE /sk/agent/conditions/:id` → `ConditionDTO` (CANCELLED, silinmez) · 404 `CONDITION_NOT_FOUND` · 409 `CONDITION_FIRED` · `POST /sk/agent/conditions/clear` → `{cleared}`
+- `GET /sk/agent/feed?cursor&limit≤60` → `{messages:[MessageDTO], unread, nextCursor}` · `POST /sk/agent/feed/read` → `{read}` · 400 `INVALID_CURSOR`
+- `GET /sk/agent/notices?cursor&limit` → `{notices:[NoticeDTO], unread, nextCursor}` · `POST /sk/agent/notices/read` → `{read}` (yalnız üç an)
+- `GET /sk/agent/notify` → `{optIn, moments:[liquidation, reward, dropped]}` · `PUT /sk/agent/notify {optIn:boolean}`
+- `ConditionDTO {id, market, op, price, then, status: PENDING|FIRED|CANCELLED, createdAt, firedAt, firedPrice}`
+- `MessageDTO {id, kind, notice, noticeKind: liquidation|reward|dropped|null, data, text:{en,tr}, createdAt, readAt, pushed}`; `kind` → `data`: `WATCH_MOVE {market, pct}` · `CONDITION_HIT {conditionId, market, op, price, now, then}` · `LIQUIDATION_CLOSE {positionId, market, side, price, liq}` · `CUTOFF_REWARD`/`CUTOFF_NONE {windowStart, cutoffAt, summary, keys, h2o, gold}` · `RANK_DROPPED {lane, label, windowStart, before, after}`
+- `NoticeDTO {id, kind: liquidation|reward|dropped, title:{en,tr}, body:{en,tr}, data, at, read, pushed}` (başlık/gövde prototip zil satırları)
+- **WS:** `sk` konusunda `sk:update` karesi `payload {tur:'sk:agent', id, kind, notice, at}` YALNIZ sahibine (`yon.to`); gizli veri yok → istemci `/feed` (notice ise `/notices`) yeniden okur. Ses/toast istemcide (prototip: hızlı hareket `tick`+toast · koşul `chime`+toast+form · likidasyon `heartbeat`+risk toast · düşüş risk toast).
+- **Push şablonları** (yalnız `optIn`): `sk_liquidation_close` → `/terminal` (TRADE) · `sk_cutoff_reward` → `/inventory` (SYSTEM) · `sk_cutoff_none` → `/signals` (SYSTEM) · `sk_rank_dropped` → `/signals` (SIGNAL) — dördü de `DeepLinkRouter.acceptedPaths` içinde, yeni yol yok.
+- **iOS'a düşen iş:** `SKAjanDurumu` `.izle/.izlemeyiBirak/.kosul/.kosullariTemizle/.kosulBekliyor/.izlemeyeAlindi` "sk.ajan.henuz" yerine bu uçlar; `izlenen`/`kosulSayisi` `GET /sk/agent`tan; Signal › ALERTS çipi (`SKDunya.swift:355` `henuzYok("M3")`) + Streak "three moments only" anahtarı → `/notify`; zil (`SKUstBar`) → `/notices` (bugün yalnız 1.3 teslim listesi).
+
+**Açık / sınır**
+- `AGENT_SAYS.bigLiquidation` ("A 25x long on SOL just got liquidated") ajan akışına bağlanmadı — plan :244 "whale likidasyonları server `system` mesajı" (sohbet) ayrı iş; sahibi yok → orkestra.
+- Ranked kulvarları (`tradeAvg`/`account`) kurulu değil (Ranked kapalı, ayrı denetim kaydı); düşüş bugün kurulu kulvarlarda ölçülür, Ranked kaynağı takılınca kendiliğinden kapsar (`kuruluKaynaklar()`).
+- Derin okuma (`brief`) ve komut ayrıştırıcı istemcide kalır (plan C "İstemcide kalan: agent.ts ayrıştırıcı").
+- Yük: `fiyatTik` her saniye açık SK_1 satırlarını + izleme/koşulları okur, bayrak kimseye açık değilken hiç; üretim ölçeğinde süre/bellek **ölçülmedi** (S6 staging soak'u).
+
 ## 2026-10-02 · S-INDEKS-2.0 — kaynak haritası kapısı 2.0 indeksini ölçer, AÇIK İSTİSNA #5 KAPANDI (dal `sk-indeks-20`, worktree `../Server-indeks-20`, taban `origin/sk` @ `24b2d3c7`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra** · ⚠ **etkinleştirme birleşimle aynı anda**
 - **Kod (`f4abed56`):** `kaynak_haritasi_kapisi` yalnız `~/.claude/plans/fazlar/00-INDEKS-2.0.md`i ölçer; Y1/Y2/Y3 aynen. Tarih dalı + `ARSIV_1_3` muafiyeti kod yolundan söküldü (AST'te tarih ithali 0). Sıkılaşma: indeks köklerini `KÖK (2.0):` ile ilan eder, KOKLER'le birebir (söküm → **KÖK KAYBI**, "çözülemedi" değil) · ad yolun **soneki** olarak çözülür · worktree (`.git` dosya) ve gizli klasör taranmaz · 1.3'ün dört `~/Documents` kökü düştü. KOKLER = plans + proje kökü.
 - **1.3 indeksi:** `fazlar/00-INDEKS.md` arşivdir, bu kapının konusu değildir (öteki kapılar — `indeks_kapisi`, `sirada` … — onu okumaya devam eder, dokunulmadı).

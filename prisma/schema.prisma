@@ -257,6 +257,12 @@ model User {
   // M5 · S6-c (sk-sunum): presenter kum havuzu hesabı + denetim satırları.
   skKumHavuzu            SkKumHavuzu?
   skSunumKayitlari       SkSunumKaydi[]
+  // S6 · sk-ajan: SK·AI izleme/koşul uyarıları + üç an bildirimi.
+  skAgentWatches         SkAgentWatch[]
+  skAgentConditions      SkAgentCondition[]
+  skAgentMessages        SkAgentMessage[]
+  skAgentRanks           SkAgentRank[]
+  skAgentPreference      SkAgentPreference?
 
   // MİSAFİR S1 — kapı + budama sorguları bu bayrağı tarar.
   @@index([isGuest])
@@ -6110,6 +6116,113 @@ model SkTerminalPrivacy {
   blockCopy Boolean  @default(false)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+// ═══ S6 · sk-ajan (2026-10-01) — SK·AI izleme/koşul uyarıları + üç an ═══════
+// Kaynak: sk-prototype `sim/agent.ts:12-29,477-500` (kapsam · WATCH_MOVE_PCT ·
+// watchMove · conditionMet · AGENT_SAYS), `store/engine.ts:115-128` (yolun 3/4'ü),
+// `:329-363` (ilk 100'den düşüş), `store/store.ts:1127-1141` (kesim haberi),
+// `components/layout/NoticeBell.tsx:5-27` (üç tür), `screens/Streak.tsx:186-202`
+// (opt-in). Uçlar `SK_AJAN_ENABLED` arkasında (kapalı doğar). Koşul İŞLEM
+// AÇMAZ: tetiklenince yalnız mesaj (öneri) yazılır.
+
+enum SkAjanKosulYonu {
+  ABOVE
+  BELOW
+}
+
+enum SkAjanKosulDurumu {
+  PENDING
+  FIRED
+  CANCELLED
+}
+
+enum SkAjanMesajTuru {
+  WATCH_MOVE
+  CONDITION_HIT
+  LIQUIDATION_CLOSE
+  CUTOFF_REWARD
+  CUTOFF_NONE
+  RANK_DROPPED
+}
+
+/// İzlenen pazar (oyuncu × pazar). Sayı sınırı kuşanılmış klavyenin kademesinden.
+model SkAgentWatch {
+  userId    String
+  market    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, market])
+  @@index([market])
+}
+
+/// "alert sol above 100 then long" — tetiklenince FIRED olur, bir kez.
+model SkAgentCondition {
+  id          String            @id @default(cuid())
+  userId      String
+  market      String
+  op          SkAjanKosulYonu
+  price       Decimal           @db.Decimal(36, 8)
+  /// Tetikte forma yazılacak yön (`long` / `short`); null = yalnız haber.
+  thenSide    String?
+  status      SkAjanKosulDurumu @default(PENDING)
+  firedAt     DateTime?
+  firedPrice  Decimal?          @db.Decimal(36, 8)
+  cancelledAt DateTime?
+  createdAt   DateTime          @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([status, market])
+  @@index([userId, status])
+}
+
+/// Ajanın söylediği her şey (akış) — `notice` = zil listesindeki üç an.
+/// `eventKey` olay başına tekil: aynı olay iki kez yazılmaz, iki kez push gitmez.
+model SkAgentMessage {
+  id        String          @id @default(cuid())
+  userId    String
+  kind      SkAjanMesajTuru
+  eventKey  String
+  notice    Boolean         @default(false)
+  data      Json
+  /// Push kuyruğa atıldıysa anı (opt-in kapalıyken hep null).
+  pushedAt  DateTime?
+  readAt    DateTime?
+  createdAt DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, eventKey])
+  @@index([userId, createdAt])
+  @@index([userId, notice, createdAt])
+}
+
+/// Kulvar × pencere son sıra — "ilk 100'den düşüş" geçişini bir kez yakalar.
+model SkAgentRank {
+  userId      String
+  lane        String
+  windowStart DateTime
+  rank        Int
+  inTop       Boolean
+  updatedAt   DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, lane, windowStart])
+  @@index([lane, windowStart])
+}
+
+/// "On · three moments only" — kapalı doğar (satır yok = kapalı).
+model SkAgentPreference {
+  userId      String   @id
+  notifyOptIn Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
