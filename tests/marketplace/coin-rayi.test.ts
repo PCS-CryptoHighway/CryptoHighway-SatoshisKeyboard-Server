@@ -217,7 +217,8 @@ describe('T6 · gidiş-dönüş — coin emri metin girer, E8 durur, metin çık
     const liste = await listUserOrders({ query: {} } as never, u);
     expect(liste.data[0]).toMatchObject({ quantity: '0.5', baseItemCode: 'COIN_SOL' });
     // bildirim metni
-    expect(mockedNotify).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ quantity: '0.5' }) }));
+    // KARAR 52 (i): bildirim adedi iki dilli harita; dize bayt bayt korunur, yalnız ayraç değişir.
+    expect(mockedNotify).toHaveBeenCalledWith(expect.objectContaining({ data: expect.objectContaining({ quantity: { 'en-US': '0.5', 'tr-TR': '0,5' } }) }));
   });
 
   it('rezerve edilmiş E8 üstüne ikinci SELL 409; sayı yazılmış coin adedi 400; 9 hane 400; asgari altı 400', async () => {
@@ -387,7 +388,7 @@ describe('worker · MARKET coin emri', () => {
     );
     // Satıcının (maker) emri eşleşmede TAM doldu → onun bildirimi metin taşır.
     expect(mockedNotify).toHaveBeenCalledWith(
-      expect.objectContaining({ templateKey: 'marketplace_order_filled', data: expect.objectContaining({ quantity: '0.2', filledQuantity: '0.2' }) }),
+      expect.objectContaining({ templateKey: 'marketplace_order_filled', data: expect.objectContaining({ quantity: { 'en-US': '0.2', 'tr-TR': '0,2' }, filledQuantity: { 'en-US': '0.2', 'tr-TR': '0,2' } }) }),
     );
 
     // Tam dolum: eşleşme FILLED yapar → bildirim metin taşır.
@@ -398,7 +399,7 @@ describe('worker · MARKET coin emri', () => {
     const tam = await marketBuy({ userId: buyer, techNetworkId: solPair.id, quantity: '0.2', maxPrice: '13000' });
     await runWorkerJob(tam.data.id, solPair.id);
     expect(await orderRow(tam.data.id)).toMatchObject({ status: 'FILLED', filledQuantityE8: 20_000_000n, remainingQtyE8: 0n });
-    expect(mockedNotify).toHaveBeenCalledWith(expect.objectContaining({ templateKey: 'marketplace_order_filled', data: expect.objectContaining({ quantity: '0.2', filledQuantity: '0.2' }) }));
+    expect(mockedNotify).toHaveBeenCalledWith(expect.objectContaining({ templateKey: 'marketplace_order_filled', data: expect.objectContaining({ quantity: { 'en-US': '0.2', 'tr-TR': '0,2' }, filledQuantity: { 'en-US': '0.2', 'tr-TR': '0,2' } }) }));
   });
 });
 

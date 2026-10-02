@@ -3,7 +3,7 @@ import prisma from '../core/config/db';
 import logger from '../core/config/logger';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
 import { cancelMarketDeploymentBySystem } from '../features/marketplace/deployment/market.deployment.service';
-import { emirMiktarMetni } from '../features/marketplace/coin-emri';
+import { emirMiktarYerel } from '../features/marketplace/coin-emri';
 
 const EXPIRED_ORDER_BATCH_SIZE = 100;
 
@@ -66,7 +66,7 @@ export const processExpiredMarketOrders = async () => {
             orderId: order.id,
             pair: buildPairLabel(order),
             side: order.side,
-            quantity: emirMiktarMetni(order),
+            quantity: emirMiktarYerel(order),
             price: order.price?.toString() ?? '-',
             expiresAt: order.expiresAt?.toISOString() ?? '',
           },

@@ -15,7 +15,7 @@ import {
 import { matchOrder } from '../features/marketplace/engine/matching.engine';
 import { releaseFunds } from '../features/memoryCore/memoryCore.service';
 import { sendNotificationEvent } from '../features/notification/notification.queue';
-import { coinEmri, emirDolanMetni, emirMiktarMetni } from '../features/marketplace/coin-emri';
+import { coinEmri, emirDolanYerel, emirMiktarYerel } from '../features/marketplace/coin-emri';
 
 export class MarketDeploymentWorker {
   private worker: Worker;
@@ -231,8 +231,9 @@ export class MarketDeploymentWorker {
             orderId: order.id,
             techNetworkId: order.techNetworkId,
             side: order.side,
-            quantity: emirMiktarMetni(order),
-            filledQuantity: emirDolanMetni(order),
+            // KARAR 52 (i): adet cihazın dilinde (iki dilli harita).
+            quantity: emirMiktarYerel(order),
+            filledQuantity: emirDolanYerel(order),
           },
         });
       } catch (error) {

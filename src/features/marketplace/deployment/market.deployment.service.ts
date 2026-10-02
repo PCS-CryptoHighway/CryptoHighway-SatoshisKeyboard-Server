@@ -38,7 +38,7 @@ import {
   coinAgi,
   coinAsgariTutariniDenetle,
   coinTutariP1x,
-  emirMiktarMetni,
+  emirMiktarYerel,
   genelAdediCoz,
   gorunumAdedi,
   tabandanCoinMetni,
@@ -53,7 +53,6 @@ import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.de
 import { marketOrderQueue } from './market.deployment.queue';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { validate } from '../../../utils/validate';
-import { ikiDilde, sayiDizesiMetni } from '../../sk-cekirdek/sayi.rules';
 
 type MarketDeploymentWithTechNetwork = Prisma.MarketDeploymentGetPayload<{
   include: { techNetwork: true };
@@ -557,7 +556,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           techNetworkId: result.techNetworkId,
           side: result.side,
           // KARAR 52 (i): adet cihazın dilinde (dize korunur, float yok).
-          quantity: ikiDilde(dil => sayiDizesiMetni(emirMiktarMetni(result), dil)),
+          quantity: emirMiktarYerel(result),
           price: result.price?.toString() ?? '',
           expiresAt: result.expiresAt?.toISOString() ?? 'never',
         },
@@ -615,7 +614,7 @@ export async function cancelMarketDeployment(cmd: unknown): Promise<void> {
         orderId: order.id,
         techNetworkId: order.techNetworkId,
         side: order.side,
-        quantity: emirMiktarMetni(order),
+        quantity: emirMiktarYerel(order),
         cancelledAt: cancelledAt.toISOString(),
       },
     }).catch(error => {
