@@ -116,8 +116,20 @@ export const recordActivity = async (
   userId: string,
   type: 'EXECUTE' | 'REACTION',
   peakAps: number = 0,
+  /**
+   * TRAIN (TS-5 · TRAIN-MIMARI-NOTU §3.9 · DERSLER KARAR 32): seri günü = karar
+   * günü (UTC). Verilmezse bugün — bütün eski çağıranlar aynen. Geçmiş gün
+   * yalnız o gün ve sonrası henüz sayılmamışsa yazılır; aksi hâlde no-op
+   * (gün iki kez sayılmaz, bugünkü seri bozulmaz). Gelecek gün hata.
+   */
+  gun?: Date,
 ): Promise<RecordActivityResult> => {
-  const today = getToday();
+  const bugun = getToday();
+  const today = gun ? utcMidnight(gun) : bugun;
+  if (today.getTime() > bugun.getTime()) {
+    throw new RangeError(`recordActivity: gelecek gün (${today.toISOString().slice(0, 10)})`);
+  }
+  const gecmisGun = today.getTime() < bugun.getTime();
   const xpGain = type === 'EXECUTE' ? XP_EXECUTE : XP_REACTION;
 
   const MAX_ATTEMPTS = 3;
@@ -144,6 +156,21 @@ export const recordActivity = async (
                 ),
               )
             : null;
+          // TRAIN · geçmiş gün: o gün ya da sonrası zaten sayıldıysa hiçbir şey yazılmaz.
+          if (gecmisGun && lastActive && lastActive.getTime() >= today.getTime()) {
+            return {
+              updated: progress,
+              dailyP1xReward: '0',
+              isFirstChainOfDay: false,
+              newStreak: progress.currentStreak,
+              newChainCount: progress.currentChainCount,
+              newXp: progress.signalXp,
+              newLevel: progress.signalLevel,
+              streakBroken: false,
+              brokenFrom: null,
+              newlySealed: [] as number[],
+            };
+          }
           const yesterday = new Date(today);
           yesterday.setUTCDate(yesterday.getUTCDate() - 1);
 
@@ -231,6 +258,10 @@ export const recordActivity = async (
                       ? {}
                       : { lastBrokenAt: brokenAt, lastBrokenFrom: progress.currentStreak, brokenNoticeSeenAt: null };
                   })()
+                : {}),
+              // TRAIN · geçmiş gün sayıldı: tembel yolun o güne yazdığı kırılma artık gerçek değil.
+              ...(gecmisGun && !streakBroken && progress.lastBrokenAt?.getTime() === today.getTime()
+                ? { lastBrokenAt: null, lastBrokenFrom: null }
                 : {}),
             },
           });
