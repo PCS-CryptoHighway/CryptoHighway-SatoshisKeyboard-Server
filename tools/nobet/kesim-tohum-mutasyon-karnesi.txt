@@ -1,0 +1,18 @@
+KESİM TOHUMU — MUTASYON KARNESİ (2026-10-02)
+Hedefler: src/features/health/health.controller.ts, src/features/sk-kesim/kesim.service.ts, src/features/sk-kesim/kesim.tohum.ts
+Süitler: tests/sk/sk-kesim-tohum.test.ts, tests/health/health-kesim-tohum.test.ts
+Olay: dev DB'de Item 'H2O' yokken kesim kodsuz 404 ile düştü, dakikada iki error yazdı.
+
+✅ M1 · ödeme öncesi tohum denetimini sök (kodsuz 404 geri gelir) [YASA-1 · adıyla düş] → KIRMIZI · Tests:       5 failed, 4 passed, 9 total
+✅ M2 · eşya kümesi H2O'yu unutur (ödeme yolunda kodsuz 404) [YASA-1 · adıyla düş] → KIRMIZI · Tests:       4 failed, 5 passed, 9 total
+✅ M3 · hata kodunu düşür (defter meta.code null) [YASA-2 · kod defterde] → KIRMIZI · Tests:       4 failed, 5 passed, 9 total
+✅ M4 · ses kısmayı sök (her dakika error) [YASA-3 · ilk kez sesli] → KIRMIZI · Tests:       1 failed, 8 passed, 9 total
+✅ M5 · saatte bir hatırlatmayı sök (ilk satırdan sonra sonsuza dek sessiz) [YASA-4 · saatte bir] → KIRMIZI · Tests:       1 failed, 8 passed, 9 total
+✅ M6 · 'loglandı' işaretini sök (zamanlayıcı ikinci kez error basar) [YASA-5 · tek kaynak] → KIRMIZI · Tests:       2 failed, 7 passed, 9 total
+✅ M7 · zamanlayıcı servisi dinlemez (her düşüş iki error) [YASA-5 · tek kaynak] → KIRMIZI · Tests:       1 failed, 8 passed, 9 total
+✅ M8 · tick durumu tazelemez (/health bayat kalır) [YASA-6 · durum taze] → KIRMIZI · Tests:       2 failed, 7 passed, 9 total
+✅ M9 · açılış denetimi susar (tek satır yok) [YASA-7 · açılış söyler] → KIRMIZI · Tests:       1 failed, 8 passed, 9 total
+✅ M10 · /health eksik tohumda degraded olmaz [YASA-8 · ölçülmüş eksik görünür] → KIRMIZI · Tests:       1 failed, 8 passed, 9 total
+✅ M11 · /health 'unknown'u da degraded sayar (kalıcı yalancı alarm) [YASA-9 · bilinmeyen boyamaz] → KIRMIZI · Tests:       1 failed, 8 passed, 9 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · Tests:       9 passed, 9 total
+KARNE: 11/11 mutasyon kendi yasasını kırdı · kontrol ✅
