@@ -50,6 +50,7 @@ import { yuksekSuIsaretiYaz } from '../../user/user-record.service';
 import type { MarketId } from '../../sk-cekirdek/sk.config';
 import { terminalFiyatKaynagi } from '../../sk-terminal/terminal.fiyat';
 import { pozisyonuKapat, sk1SatirlariniKapat } from '../../sk-terminal/terminal.service';
+import { klasikSatirMi } from '../../sk-terminal/terminal.klasik.kapanis';
 import { sk1LikidasyonFiyati, sk1NetP1x } from '../../sk-terminal/terminal.klasik.rules';
 import type { TerminalFiyatKaynagi } from '../../sk-terminal/terminal.fiyat';
 
@@ -912,7 +913,13 @@ export const closeAllActiveMissions = async (
     const skKapanan = sk1.length
       ? (await sk1SatirlariniKapat(sk1, terminalFiyatKaynagi())).kapanan
       : [];
-    const ch13Kapanan = ch13.length ? await processBulkClose(userId, ch13, reason, source) : [];
+    // Server-3 birleşimi: Classic SK_1 satırları (S1-h30) toplu kapanışın TEK
+    // TrueMind kararına katılır (hacim N, crest 1) — CH_13 satırlarıyla aynı tik.
+    const klasikHareket = skKapanan.filter(klasikSatirMi).length;
+    const ch13Kapanan = ch13.length ? await processBulkClose(userId, ch13, reason, source, klasikHareket) : [];
+    if (!ch13.length && klasikHareket > 0) {
+      void tickTme(userId, 'POSITION_CLOSE', { volume: klasikHareket, crestSteps: 1 });
+    }
     return [...ch13Kapanan, ...skKapanan];
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -930,7 +937,7 @@ export const closeAllActiveMissions = async (
  * okudu" durumunun TAM karşılığıdır ve kilit zamanlamasına bağlı değildir.
  * Üretim yolu bu export'u kullanmaz — tek çağıranı `closeAllActiveMissions`.
  */
-export const processBulkClose = async (userId: string, allPositions: ActiveMission[], reasonCode: string, source?: DeploymentSource) => {
+export const processBulkClose = async (userId: string, allPositions: ActiveMission[], reasonCode: string, source?: DeploymentSource, ekHareket = 0) => {
   // SAVUNMA: CH_13 formülü SK_1 satırına ASLA uygulanmaz (ücretsiz iade olurdu).
   const positions = allPositions.filter(p => p.rulesVersion !== 'SK_1');
   if (positions.length !== allPositions.length) {
@@ -939,7 +946,12 @@ export const processBulkClose = async (userId: string, allPositions: ActiveMissi
       atlanan: allPositions.length - positions.length,
     });
   }
-  if (!positions.length) return [];
+  // Server-3: CH_13 yolu kapanmasa da aynı tıkın Classic SK_1 hareketi tek tikle yazılır.
+  const yalnizEkHareket = () => {
+    if (ekHareket > 0) void tickTme(userId, 'POSITION_CLOSE', { volume: ekHareket, crestSteps: 1 });
+    return [];
+  };
+  if (!positions.length) return yalnizEkHareket();
   const symbols = Array.from(new Set(positions.map(p => p.symbol)));
   const priceMap = await measuredPriceMap(symbols, 'bulkClose');
 
@@ -969,7 +981,7 @@ export const processBulkClose = async (userId: string, allPositions: ActiveMissi
     })
     .filter((item): item is NonNullable<typeof item> => item !== null);
 
-  if (calculatedPositions.length === 0) return [];
+  if (calculatedPositions.length === 0) return yalnizEkHareket();
 
   // 🔴 ÇİFT TEMİNAT İADESİ — SIRA VE YÜKLEM (2026-08-22)
   //
@@ -1120,9 +1132,10 @@ export const processBulkClose = async (userId: string, allPositions: ActiveMissi
   // (pozisyon başına tick YOK — aksi hâlde tek tıkla N karar yazılırdı).
   // Yalnız MANUAL kapanışlar sayılır: source === MISSION ise üretilen
   // closeReason SIGNAL_CLOSE'dur ve hiç tick yoktur.
+  // `ekHareket`: aynı tıkla kapanan Classic SK_1 satırları (Server-3 birleşimi).
   const movementCount = kapananlar.filter(item =>
     isMovementCloseReason(item.updates.closeReason),
-  ).length;
+  ).length + ekHareket;
   if (movementCount > 0) {
     void tickTme(userId, 'POSITION_CLOSE', { volume: movementCount, crestSteps: 1 });
   }

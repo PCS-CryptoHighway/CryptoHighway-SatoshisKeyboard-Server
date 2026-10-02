@@ -61,6 +61,7 @@ import {
   type TerminalKapanisSebebi,
 } from './terminal.adapter';
 import { kaydiImzalaVarsa } from './terminal.imza';
+import { klasikKapanisYanEtkileri } from './terminal.klasik.kapanis'; // Server-3: Classic SK_1 kapanışının 1.3 yan etkileri
 import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
 import { duelloKaldiraci } from '../sk-arena/mac.klavye'; // Server-3: düello kaldıracı anlık görüntüden
 import { odakKaldiraci } from '../sk-lfk/lfk.klavye'; // Server-3: FOCUS kaldıracı seanstan
@@ -660,6 +661,9 @@ export async function tetikleriGuncelle(
  * `craftedP1x` = net (ödeme − teminat), P1X: 1.3 okuyucuları (Activity,
  * True Position, `positionClosedDetail.pnl`) aynı satırdan aynı neti görür.
  * `closeKey` yalnız terminalin manuel ucundan gelir; öteki yollar null yazar.
+ * Classic satırı (S1-h30) commit sonrası 1.3'ün kapanış yan etkilerini alır
+ * (`terminal.klasik.kapanis`); `toplu` = "hepsini kapat" (seri yok, TrueMind
+ * tek agrege tik çağıranda).
  */
 export async function pozisyonuKapat(
   id: string,
@@ -667,9 +671,13 @@ export async function pozisyonuKapat(
   now: Date,
   reason: TerminalKapanisSebebi,
   closeKey: string | null = null,
+  toplu = false,
 ): Promise<Satir | null> {
   const kapanmis = await kapanisTransaction(id, price, now, reason, closeKey);
-  if (kapanmis) terminalOlayiYayinla('CLOSED', kapanmis);
+  if (kapanmis) {
+    terminalOlayiYayinla('CLOSED', kapanmis);
+    klasikKapanisYanEtkileri(kapanmis, reason, price, toplu);
+  }
   return kapanmis;
 }
 
@@ -787,7 +795,7 @@ export async function sk1SatirlariniKapat(
       atlanan.push({ id: r.id, sebep: 'PRICE_OFFLINE' });
       continue;
     }
-    const k = await pozisyonuKapat(r.id, f.price, now, 'manual');
+    const k = await pozisyonuKapat(r.id, f.price, now, 'manual', null, true);
     if (k) kapanan.push(k);
     else atlanan.push({ id: r.id, sebep: 'ALREADY_CLOSED' });
   }

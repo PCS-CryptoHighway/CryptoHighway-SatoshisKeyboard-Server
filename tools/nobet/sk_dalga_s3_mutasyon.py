@@ -14,6 +14,12 @@ bunu SÖYLEMELİ. Her mutasyon bir bağı bozar ve KENDİ testini kırmalıdır
   G1  kuşanma ekranı Classic SK_1 satırını sayar      → source SK_TERMINAL    → E5
   G2  terminal yuvası maç pozisyonunu sayar           → matchId: null         → E6
   F1  maç pozisyonu seriyi ayrıca işler               → tek Daily Streak      → E6
+  C1  Classic kapanış yan etkileri hiç çağrılmaz       → 1.3 kapanış           → E8
+  C2  Classic tek elle kapanışta seri (REACTION) yok   → 1.3 seri günü         → E8
+  C3  TP bildirimi yok                                 → trade_tp_hit          → E9
+  C4  "hepsini kapat" toplu bayrağı geçmez             → seri yok, tek tik     → E10
+  C5  toplu Classic hareketi TrueMind'a katılmaz       → hacim N, crest 1      → E10
+  C6  her SK_1 satırı Classic sayılır                  → kaynak MARKETPLACE    → E11
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 
@@ -38,7 +44,9 @@ TERMINAL = KOK / "src/features/sk-terminal/terminal.service.ts"
 MAC = KOK / "src/features/sk-arena/mac.klavye.ts"
 DUEL = KOK / "src/features/sk-arena/duel.ts"
 KUSANMA = KOK / "src/features/sk-klavye/kusanma.service.ts"
-DOSYALAR = (LFK, TERMINAL, MAC, DUEL, KUSANMA)
+KLASIK = KOK / "src/features/sk-terminal/terminal.klasik.kapanis.ts"
+AM = KOK / "src/features/leverage/activeMission/activeMission.service.ts"
+DOSYALAR = (LFK, TERMINAL, MAC, DUEL, KUSANMA, KLASIK, AM)
 SUIT = "tests/sk/sk-dalga-s3-entegrasyon.test.ts"
 KARNE = Path(__file__).resolve().parent / "sk-dalga-s3-mutasyon-karnesi.txt"
 SURE_SINIRI_SN = 600
@@ -115,6 +123,27 @@ MUTASYONLAR = [
     ("F1 · maç pozisyonu seriyi ayrıca işler", [
         (TERMINAL, "  if (!mac) await seriyiIsle(uid, id);\n", "  await seriyiIsle(uid, id);\n"),
     ], "E6"),
+    ("C1 · Classic kapanış yan etkileri hiç çağrılmaz", [
+        (TERMINAL, "    klasikKapanisYanEtkileri(kapanmis, reason, price, toplu);\n", "    void klasikKapanisYanEtkileri;\n"),
+    ], "E8"),
+    ("C2 · Classic tek elle kapanışta seri (REACTION) yok", [
+        (KLASIK, "      void recordActivity(r.userId, 'REACTION', 0).catch((err) =>\n",
+         "      void Promise.resolve(recordActivity).catch((err) =>\n"),
+    ], "E8"),
+    ("C3 · TP bildirimi yok", [
+        (KLASIK, "      templateKey: tp ? 'trade_tp_hit' : 'trade_sl_hit',\n", "      templateKey: tp ? 'trade_sl_hit' : 'trade_sl_hit',\n"),
+    ], "E9"),
+    ("C4 · \"hepsini kapat\" toplu bayrağı geçmez", [
+        (TERMINAL, "    const k = await pozisyonuKapat(r.id, f.price, now, 'manual', null, true);\n",
+         "    const k = await pozisyonuKapat(r.id, f.price, now, 'manual', null, false);\n"),
+    ], "E10"),
+    ("C5 · toplu Classic hareketi TrueMind'a katılmaz", [
+        (AM, "    if (!ch13.length && klasikHareket > 0) {\n", "    if (!ch13.length && klasikHareket > 99) {\n"),
+    ], "E10"),
+    ("C6 · her SK_1 satırı Classic sayılır", [
+        (KLASIK, "  r.rulesVersion === 'SK_1' && r.source === 'MARKETPLACE' && r.skMode == null && r.matchId == null;\n",
+         "  r.rulesVersion === 'SK_1' && r.matchId == null;\n"),
+    ], "E11"),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", [
         (MAC, "/** Düelloda bir tarafın kaldıracı (maç başındaki anlık görüntü; eski satırda Fun 1,0×). */",
          "/** Düelloda bir tarafın kaldıracı [kontrol mutasyonu]. */"),
@@ -161,7 +190,8 @@ def main() -> int:
             if beklenen is None:
                 iyi, ek = durum == "YEŞİL", ""
             else:
-                kendi = any(f"● {beklenen} " in k for k in kirilanlar)
+                # Test adı "E6 · …" ya doğrudan ("● E6 ·") ya iç içe describe altında ("› E8 ·") durur.
+                kendi = any(re.search(rf"(● |› ){re.escape(beklenen)} ", k) for k in kirilanlar)
                 iyi = durum == "KIRMIZI" and kendi
                 ek = f"\n    kendi testi kırıldı mı ('{beklenen}'): {'EVET' if kendi else 'HAYIR'}"
                 ek += "".join(f"\n      {k}" for k in kirilanlar[:4])

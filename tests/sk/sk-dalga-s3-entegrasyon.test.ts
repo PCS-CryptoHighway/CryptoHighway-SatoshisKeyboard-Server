@@ -27,6 +27,11 @@
  *       yuvasını doldurmaz: kuşanma ekranı "boş" derken terminal 409 vermez.
  *  E7 — (b) düello kuruluşu da biten denemeyi önce işler (`macKlavyesiHazirla`
  *       → `trialIsle`): kuşanılı deneme düştüyse oyuncunun kendi klavyesi.
+ *  E8–E11 — (f) S1-h30: Classic SK_1 kapanışı 1.3'ün yan etkilerini korur
+ *       (`terminal.klasik.kapanis`): elle tek kapanış seri günü (REACTION) +
+ *       bildirim + TrueMind + Pro liderlik kaydı; TP bildirimi; "hepsini
+ *       kapat" satır başına bildirim/liderlik, seri yok, TrueMind TEK tik;
+ *       terminalin kendi satırı bunların hiçbirini almaz.
  */
 import request from 'supertest';
 
@@ -46,6 +51,12 @@ import { pozisyonAc } from '../../src/features/sk-terminal/terminal.service';
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { seedSkItems } from '../../src/seed/sk-items.seed';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
+import { leaderboardQueue } from '../../src/features/leaderboard/leaderboard.queue';
+import * as bildirim from '../../src/features/notification/notification.queue';
+import * as seriKapisi from '../../src/features/mission/mission.progress.service';
+import * as tme from '../../src/features/tme/tme.service';
+import { closeActiveMission, closeAllActiveMissions } from '../../src/features/leverage/activeMission/activeMission.service';
+import { pozisyonuKapat } from '../../src/features/sk-terminal/terminal.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
 jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
@@ -70,7 +81,10 @@ const KLASIK = hesap('klasik'); // E5
 const SERI = hesap('seri'); // E6
 const TA = hesap('triala'); // E7
 const TB = hesap('trialb'); // E7 rakip
-const HERKES = [DENEME, ODAK, KAPA, KAPB, DA, DB, KLASIK, SERI, TA, TB];
+const CL1 = hesap('klasik1'); // E8 + E11
+const CL2 = hesap('klasik2'); // E9
+const CL3 = hesap('klasik3'); // E10
+const HERKES = [DENEME, ODAK, KAPA, KAPB, DA, DB, KLASIK, SERI, TA, TB, CL1, CL2, CL3];
 
 let anahtarNo = 0;
 
@@ -282,5 +296,92 @@ describe('E7 · (b) düello kuruluşu biten denemeyi önce işler', () => {
     } finally {
       await bayrak(SK_TERMINAL_KLAVYE_BAYRAGI, false);
     }
+  });
+});
+
+describe('E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur', () => {
+  let lb: jest.SpyInstance;
+  let bild: jest.SpyInstance;
+  let seri: jest.SpyInstance;
+  let tik: jest.SpyInstance;
+  beforeEach(() => {
+    lb = jest.spyOn(leaderboardQueue, 'add').mockImplementation(async () => ({}) as never);
+    bild = jest.spyOn(bildirim, 'sendNotificationEvent').mockImplementation(async () => undefined as never);
+    seri = jest.spyOn(seriKapisi, 'recordActivity');
+    tik = jest.spyOn(tme, 'tickTme').mockImplementation(async () => undefined as never);
+  });
+  afterEach(() => jest.restoreAllMocks());
+  afterAll(async () => {
+    await leaderboardQueue.close();
+    await bildirim.notificationQueue.close();
+  });
+
+  /** Terminal satırı açılır, Classic satırına çevrilir (S1-h30 `klasikSatir`: MARKETPLACE · skMode null · MARKET). */
+  async function klasikAc(uid: string, ek: { takeProfit?: string } = {}) {
+    const p = await ac(uid, undefined);
+    await prisma.activeMission.update({ where: { id: p.dto.id }, data: { source: 'MARKETPLACE', skMode: null, keyboardRef: null, mode: 'MARKET', ...ek } });
+    return p.dto.id as string;
+  }
+  const lbKayitlari = (id: string) => lb.mock.calls.filter(([, d]) => (d as { positionId?: string }).positionId === id);
+  const bildirimler = (uid: string, sablon: string) => bild.mock.calls.filter(([d]) => d.userId === uid && d.templateKey === sablon);
+  const seriCagrilari = (uid: string) => seri.mock.calls.filter(([u, t]) => u === uid && t === 'REACTION');
+  const tikler = (uid: string) => tik.mock.calls.filter(([u, k]) => u === uid && k === 'POSITION_CLOSE');
+
+  it('E8 · Classic elle tek kapanış: REACTION + trade_position_closed + TrueMind + Pro liderlik kaydı (net %)', async () => {
+    await tikYaz('BTC', 100_000);
+    const id = await klasikAc(CL1);
+    seri.mockClear();
+    await tikYaz('BTC', 101_000);
+    const r = await closeActiveMission({ positionId: id, userId: CL1, closeReason: 'MANUAL' });
+    expect(r).toBeTruthy();
+    const satir = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+    expect(seriCagrilari(CL1)).toHaveLength(1);
+    expect(bildirimler(CL1, 'trade_position_closed')).toHaveLength(1);
+    expect(tikler(CL1)).toEqual([[CL1, 'POSITION_CLOSE']]);
+    const k = lbKayitlari(id);
+    expect(k).toHaveLength(1);
+    expect(k[0]![1]).toMatchObject({ kind: 'MARKET', userId: CL1, positionId: id });
+    expect((k[0]![1] as { pnlPercent: number }).pnlPercent).toBeCloseTo(Number(satir.craftedP1x) / Number(satir.baseEnergy) * 100, 6);
+  });
+
+  it('E9 · Classic TP kapanışı: trade_tp_hit (seviyeyle) + liderlik; seri ve TrueMind yok', async () => {
+    await tikYaz('BTC', 100_000);
+    const id = await klasikAc(CL2, { takeProfit: '105000.000000' });
+    const k = await pozisyonuKapat(id, 105_000, new Date(), 'take-profit');
+    expect(k).toBeTruthy();
+    const b = bildirimler(CL2, 'trade_tp_hit');
+    expect(b).toHaveLength(1);
+    expect(b[0]![0].data).toMatchObject({ symbol: 'BTC', price: '105000.00', level: '105000.00' });
+    expect(lbKayitlari(id)).toHaveLength(1);
+    expect(seriCagrilari(CL2)).toHaveLength(0);
+    expect(tikler(CL2)).toHaveLength(0);
+  });
+
+  it('E10 · "hepsini kapat": iki Classic satırı → satır başına bildirim + liderlik, seri yok, TrueMind TEK tik (hacim 2)', async () => {
+    await tikYaz('BTC', 100_000);
+    await tikYaz('ETH', 3_000);
+    const a = await klasikAc(CL3);
+    const p = await ac(CL3, undefined, 'ETH'); // Classic satırı yuvayı doldurmaz (E5) → ikinci açılış, o da Classic'e
+    await prisma.activeMission.update({ where: { id: p.dto.id }, data: { source: 'MARKETPLACE', skMode: null, keyboardRef: null, mode: 'MARKET' } });
+    seri.mockClear();
+    const kapanan = await closeAllActiveMissions(CL3, undefined, 'MARKETPLACE');
+    expect(kapanan).toHaveLength(2);
+    expect(bildirimler(CL3, 'trade_position_closed')).toHaveLength(2);
+    expect(lbKayitlari(a)).toHaveLength(1);
+    expect(lbKayitlari(p.dto.id)).toHaveLength(1);
+    expect(seriCagrilari(CL3)).toHaveLength(0);
+    expect(tikler(CL3)).toEqual([[CL3, 'POSITION_CLOSE', { volume: 2, crestSteps: 1 }]]);
+  });
+
+  it('E11 · terminalin kendi satırı (SK_TERMINAL) elle kapanınca 1.3 yan etkisi almaz', async () => {
+    await tikYaz('BTC', 100_000);
+    const p = await ac(CL1, undefined);
+    seri.mockClear();
+    const k = await pozisyonuKapat(p.dto.id, 100_000, new Date(), 'manual');
+    expect(k).toBeTruthy();
+    expect(lbKayitlari(p.dto.id)).toHaveLength(0);
+    expect(bildirimler(CL1, 'trade_position_closed')).toHaveLength(0);
+    expect(seriCagrilari(CL1)).toHaveLength(0);
+    expect(tikler(CL1)).toHaveLength(0);
   });
 });
