@@ -31,8 +31,11 @@
  * ═══ DÜRÜSTLÜK (D10) ═════════════════════════════════════════════════════════
  * Yalnız `yayinda` dersler; yolun ders sayısı yayındaki sayı (hedef/payda yok);
  * yayında dersi olmayan yol listelenmez. Bilinmeyen değer uydurulmaz:
- * `karneOrtalamasi` null (karnenin sayısal puanı kalıp sözleşmesinde yok),
- * ders kartının `sure`si açık seferden okunur, yoksa kart çizilmez (DURUM devir).
+ * TS-K: `karneOrtalamasi` = biten seferlerin karne `puan`ının ortalaması —
+ * puanı kalıp tanımlar (pilotta puan yoksa `null`, ortalamaya girmez; hiç
+ * puan yoksa null, uydurma yok). `enIyiKarne` = en yüksek puanlı karne.
+ * Ders kartının `sure`si kalıbın sefer tanımından (KARAR 39; hedef yoksa
+ * süre null, kart yine çizilir); kalıp tanımlayamazsa açık seferden.
  *
  * Ödül alanı yalnız `odul.ts` bir şey YAZDIYSA döner (KARAR 35 b).
  */
@@ -45,6 +48,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
+import { trainKalipKaydi } from './kalip.kayit';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
 import {
@@ -145,6 +149,8 @@ export async function seferSonu(
       SET "bitenSefer" = EXCLUDED."bitenSefer",
           "sonOynama" = GREATEST("SkTrainIlerleme"."sonOynama", EXCLUDED."sonOynama")`;
   const { bitenSefer } = await prisma.skTrainIlerleme.findUniqueOrThrow({ where: { userId_dersId: { userId: s.userId, dersId: s.dersId } } });
+
+  await enIyiKarneyiYaz(s.userId, s.dersId, s.id);
 
   const uid = s.userId;
   const odul = await odulYaz(
@@ -252,9 +258,10 @@ export function dersKarti(
   dil: Dil,
   oyuncuDurumu: OyuncuDersDurumu,
   kosul: string | null,
-  sure: { aralik: string; tur: number } | null,
+  /** undefined = süre bilinmiyor → kart yok · null = sefer kalıpla biter (KARAR 39) → kart, süresiz. */
+  sure: { aralik: string; tur: number } | null | undefined,
 ): DersKartiDto | null {
-  if (!sure) return null;
+  if (sure === undefined) return null;
   return DersKartiDtoSemasi.parse({
     id: d.id,
     baslik: d.metin[dil].baslik,
@@ -298,13 +305,30 @@ export async function trainYollar(uid: string, dil: Dil, icerik: TrainIcerigi = 
 }
 
 /** Açık seferden ders süresi (gerçek: hedef tur × turun mum aralığı); tur yoksa bilinmez. */
-async function acikSeferSuresi(uid: string, dersId: string): Promise<{ aralik: string; tur: number } | null> {
+/**
+ * TS-K: kartın süresi kalıbın sefer tanımından (`kalip.kayit.ts`, KARAR 39) —
+ * açık sefer gerekmez. Kalıp tanımlayamıyorsa (ders sayıyı vermiyor ya da
+ * kayıtta yok) undefined → açık seferden okunur.
+ */
+export function kalipSuresi(d: TrainDersi): { aralik: string; tur: number } | null | undefined {
+  const k = trainKalipKaydi().find((x) => x.id === d.kalip);
+  if (!k?.seferTanimi) return undefined;
+  try {
+    const t = k.seferTanimi(d.sabitler, d.id);
+    if (!t) return undefined;
+    return t.hedefTur === null ? null : { aralik: t.aralik, tur: t.hedefTur };
+  } catch {
+    return undefined;
+  }
+}
+
+async function acikSeferSuresi(uid: string, dersId: string): Promise<{ aralik: string; tur: number } | undefined> {
   const s = await prisma.skTrainSefer.findFirst({
     where: { userId: uid, dersId, durum: 'ACIK' },
     select: { hedefTur: true, turlar: { select: { aralik: true }, orderBy: { sira: 'desc' }, take: 1 } },
   });
   const aralik = s?.turlar[0]?.aralik;
-  return s && aralik && s.hedefTur !== null ? { aralik, tur: s.hedefTur } : null;
+  return s && aralik && s.hedefTur !== null ? { aralik, tur: s.hedefTur } : undefined;
 }
 
 /** Bugünün dersi: açık sefer varsa o; yoksa açık yollarda sıradaki oynanmamış yayındaki ders. */
@@ -317,7 +341,8 @@ async function bugununDersi(uid: string, icerik: TrainIcerigi, iz: OyuncuIzi, di
   if (!aday) return null;
   const d = icerik.dersler.get(aday)!;
   const durum = dersDurumu(icerik, iz, ustalik, aday);
-  return dersKarti(d, dil, durum, durum === 'kilitli' ? ustalik.kosul : null, await acikSeferSuresi(uid, aday));
+  const sure = kalipSuresi(d);
+  return dersKarti(d, dil, durum, durum === 'kilitli' ? ustalik.kosul : null, sure !== undefined ? sure : await acikSeferSuresi(uid, aday));
 }
 
 /** Açık sinyal penceresi: oyuncunun açık P02 seferi olan derste, penceresi açık ve henüz cevaplanmamış sinyal. */
@@ -343,17 +368,19 @@ export async function trainHome(
   const iz = await oyuncuIzi(uid);
   const ustalik = ustalikDurumu(icerik, iz, dil);
   const yollar = yolMerdiveni(icerik, iz, dil, ustalik, await yolRozetleri(uid, icerik, tablo));
-  const [progress, acikSinyal] = await Promise.all([
+  const [progress, acikSinyal, karneler] = await Promise.all([
     prisma.userMissionProgress.findUnique({ where: { userId: uid }, select: { currentStreak: true, lastActiveDate: true, skGoldClaimedDay: true, skMilestone7At: true, skMilestone30At: true, skMilestone100At: true } }),
     acikSinyalSayisi(uid, iz, now),
+    prisma.skTrainSefer.findMany({ where: { userId: uid, durum: { in: ['BITTI', 'IFLAS'] } }, select: { karneJson: true } }),
   ]);
+  const puanlar = karneler.map((k) => karnePuani(k.karneJson)).filter((p): p is number => p !== null);
   return HomeDtoSemasi.parse({
     bugununDersi: await bugununDersi(uid, icerik, iz, dil, ustalik, yollar),
     yollar,
     sayaclar: {
       bitenDers: [...iz.biten.values()].filter((n) => n > 0).length,
-      // Karnenin sayısal puanı kalıp sözleşmesinde tanımlı değil → ortalama yok (uydurma yok).
-      karneOrtalamasi: null,
+      // TS-K: kalıbın tanımladığı karne puanlarının ortalaması; puan yoksa null (uydurma yok).
+      karneOrtalamasi: puanlar.length ? puanlar.reduce((a, b) => a + b, 0) / puanlar.length : null,
       // Tek seri (D9): CH sayacı, kırık seri 0 (`etkinSeri`).
       dailyStreak: etkinSeri(progress, now).currentStreak,
     },
@@ -364,6 +391,25 @@ export async function trainHome(
 }
 
 /** Karne sütunu → nesne; nesne olmayan karne kusurdur (uydurma boş nesne yok). */
+/** Karnenin kalıp puanı (0–100) ya da null (kalıp puan tanımlamıyor / karne yok). */
+export function karnePuani(j: Prisma.JsonValue | null): number | null {
+  if (!j || typeof j !== 'object' || Array.isArray(j)) return null;
+  const p = (j as Record<string, unknown>).puan;
+  return typeof p === 'number' && Number.isFinite(p) ? p : null;
+}
+
+/** Sefer karnesinin puanı dersteki en iyisini geçerse `enIyiKarneJson` olur (kayıpsız JSON, B1). Puansız karne yazılmaz. */
+async function enIyiKarneyiYaz(userId: string, dersId: string, seferId: string): Promise<void> {
+  const s = await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: seferId }, select: { karneJson: true } });
+  const yeni = karnePuani(s.karneJson);
+  if (yeni === null) return;
+  const i = await prisma.skTrainIlerleme.findUnique({ where: { userId_dersId: { userId, dersId } }, select: { enIyiKarneJson: true } });
+  const eski = karnePuani(i?.enIyiKarneJson ?? null);
+  if (eski !== null && eski >= yeni) return;
+  await prisma.$executeRaw`UPDATE "SkTrainIlerleme" SET "enIyiKarneJson" = ${JSON.stringify({ ...(s.karneJson as Record<string, unknown>), seferId })}::jsonb
+    WHERE "userId" = ${userId} AND "dersId" = ${dersId}`;
+}
+
 function karneNesnesi(j: Prisma.JsonValue | null): Record<string, unknown> | null {
   if (j === null) return null;
   if (typeof j !== 'object' || Array.isArray(j)) throw new RangeError('train: karne nesne değil');

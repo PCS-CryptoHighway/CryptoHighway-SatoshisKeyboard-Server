@@ -41,6 +41,11 @@ import { P01_SABITLERI, P05_SABITLERI, tpSlKalibi } from '../../src/features/sk-
 import { P06_SABITLERI } from '../../src/features/sk-train/kalip/zamana-yayma';
 import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
 import { TurServisi, kaliplariYukle, motorOku, type TurOrtami } from '../../src/features/sk-train/tur.service';
+import { sinyalBul } from '../../src/features/sk-train/kalip/sinyal-seferi';
+import { ATR_GECMISI } from '../../src/features/sk-train/atr';
+import { acikSinyaller, type TrainSinyalBildirimi } from '../../src/features/sk-train/sinyal.service';
+import { TrainSunucuIsleri, sinyalPushMetni } from '../../src/features/sk-train/sunucu.isleri';
+import { kalipSuresi, seferSonu, trainHome, trainIlerleme } from '../../src/features/sk-train/ilerleme.service';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const KOK = path.join(__dirname, '../..');
@@ -458,6 +463,19 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(s.bakiyeP1x).toBe(s.turlar.reduce((x, t) => x + t.netP1x!, 0)); // başlangıç 0 → NET
     expect(s.karne).toMatchObject({ tur: 3, puanToplam: puanToplami, puanTavani: 900, puan: (100 * puanToplami) / 900 });
     expect(zil).toEqual([]); // oyuncu yanıtı bu istekte gördü → zil satırı yok
+    // /home: karne ortalaması = kalıbın puanı; en iyi karne ilerlemede (TS-5 kancası seferSonu)
+    await seferSonu(sefer.id, {}, ICERIK);
+    const h = await trainHome(UID, 'en', new Date(simdi), ICERIK);
+    expect(h.sayaclar.karneOrtalamasi).toBeCloseTo((100 * puanToplami) / 900, 9);
+    const il = await trainIlerleme(UID);
+    expect(il.dersler.find((d) => d.dersId === 'P07')!.enIyiKarne).toMatchObject({ puan: (100 * puanToplami) / 900, seferId: sefer.id });
+  });
+
+  it('/home bugünün dersi: açık sefer olmadan da kart (süre kalıptan, KARAR 39); P08 kartı süresiz', async () => {
+    const h = await trainHome(UID, 'en', new Date('2026-10-01T12:00:00Z'), ICERIK);
+    expect(h.bugununDersi).toMatchObject({ id: 'P01', sure: { aralik: '15m', tur: 10 }, oyuncuDurumu: 'acik' });
+    expect(kalipSuresi(ICERIK.dersler.get('P08')!)).toBeNull();
+    expect(kalipSuresi(ICERIK.dersler.get('P04')!)).toEqual({ aralik: '5m', tur: 1 });
   });
 
   it('P08: bağlam sunucuda (bakiye + 59 kapanmış 1h + oluşan saat); açıkken ikinci pozisyon 400; kapat öncesi kapanmış 1m işlenir; net = ikiz', async () => {
@@ -546,5 +564,124 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     simdi = v.isaret.flagT + sabitler('P05').FLAG_MS!.deger as number;
     await svc.sefer(UID, s2.id);
     expect(((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: t2.id } })).kararJson as Herhangi).gorulduMs).toBeUndefined();
+  });
+});
+
+// ═══ W · worker kancaları (sunucu işleri; gerçek vektör verisi) ═══════════
+
+describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P03)', () => {
+  const bildirimler: TrainSinyalBildirimi[] = [];
+  const isler = () =>
+    new TrainSunucuIsleri({
+      db: prisma, servis: svc, icerik: () => ICERIK, mumlar: mumKaynagi, canli: { son: async (x) => canli[x] ?? null }, tazeMs: TAZE_MS,
+      bildirici: { sinyalPenceresiAcildi: async (b) => void bildirimler.push(b) },
+    });
+  beforeEach(() => void (bildirimler.length = 0));
+
+  it('P02: 15m kapanışında (+5 sn) sinyal + BEKLIYOR teklif (iç durumlu → hat yürütür) + tek bildirim; aynı kapanış ikinci tikte no-op', async () => {
+    const V = VEKTOR('p02.json');
+    const M15: Mum[] = V.mum15m.map(mum);
+    // ATR_GECMISI (500) kapanmış mum gerektirir: geçmişi yeten ilk gerçek kapanışta kalıbın kendi kuralı sinyal veriyor mu
+    const aday = M15.map((m, i) => ({ m, i })).filter(({ i }) => i >= ATR_GECMISI - 1).find(({ m, i }) => sinyalBul(sabitler('P02'), M15.slice(i - ATR_GECMISI + 1, i + 1), m.closeTime + 5_001) !== null)!;
+    expect(aday).toBeDefined();
+    const kap = aday.m;
+    seriler = { 'BTCUSDT|15m': M15 };
+    simdi = kap.closeTime + 5_001;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: kap.close, zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P02', 'en');
+    const w = isler();
+    expect((await w.tikle(new Date(simdi))).p02).toBe(1);
+    const sinyal = await prisma.skTrainSinyal.findFirstOrThrow({ where: { dersId: 'P02' } });
+    expect(Number(sinyal.mumMs)).toBe(kap.openTime);
+    const tur = await prisma.skTrainTur.findFirstOrThrow({ where: { seferId: sefer.id } });
+    expect([tur.durum, tur.oyuncuKarari, tur.sinyalId]).toEqual(['BEKLIYOR', false, sinyal.id]);
+    expect(motorOku(tur.sonucJson).acilisAniMs).toBe(simdi); // hat bu turu işleyebilir
+    expect(bildirimler).toHaveLength(1);
+    expect(bildirimler[0]).toMatchObject({ userId: UID, turId: tur.id, sembol: 'BTCUSDT' });
+    expect(sinyalPushMetni('P02', bildirimler[0]!.yon, 'BTCUSDT', bildirimler[0]!.kisiselBitis).en.baslik).toBe('Train · signal window open');
+    expect((await w.tikle(new Date(simdi + 1_000))).p02).toBe(0);
+    expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
+    // DTO iç durumu taşımaz (GET /sefer · GET /sinyaller)
+    expect((await svc.sefer(UID, sefer.id)).turlar[0]!.sonuc).toBeNull();
+    const acik = await acikSinyaller(UID, simdi + 1_000, { db: prisma, fiyatOku: async () => canli.BTCUSDT ?? null, sabitlerGetir: () => sabitler('P02') });
+    expect(acik).toHaveLength(1);
+    expect(acik[0]!.tur.sonuc).toBeNull();
+  });
+
+  it('P05: 15m kapanışında işaret = pilot taraması (Wilder) → sefere BEKLIYOR tur (oyuncu kararı değil); idempotent', async () => {
+    const V = VEKTOR('p05.json');
+    const ilk = V.tarama.wilder[0];
+    seriler = Object.fromEntries(Object.entries(V.degerlendirme.mumlar15m as Record<string, Satir[]>).map(([sym, a]) => [`${sym}|15m`, a.map(mum)]));
+    simdi = ilk.flagT + 5_001;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 }, [ilk.sembol]: { sembol: ilk.sembol, fiyat: ilk.flagP, zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P05', 'en');
+    const w = isler();
+    expect((await w.tikle(new Date(simdi))).p05).toBe(1);
+    const tur = await prisma.skTrainTur.findFirstOrThrow({ where: { seferId: sefer.id } });
+    const k = tur.kararJson as Herhangi;
+    expect([tur.durum, tur.oyuncuKarari, tur.sembol]).toEqual(['BEKLIYOR', false, ilk.sembol]);
+    expect({ s: k.isaret.sembol, d: k.isaret.dir, o: k.isaret.origin, ot: k.isaret.originT, ft: k.isaret.flagT, fp: k.isaret.flagP }).toEqual({ s: ilk.sembol, d: ilk.dir, o: ilk.origin, ot: ilk.originT, ft: ilk.flagT, fp: ilk.flagP });
+    expect(k.isaret.atr).toBeCloseTo(ilk.atr, 6);
+    expect((await w.tikle(new Date(simdi + 1_000))).p05).toBe(0);
+    expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
+  });
+
+  it('P05: 3 gün × 96 kapanış boyunca kanca = pilot taraması birebir (kurulum tikler arası kalıcı; açık tur varken işaret yok)', async () => {
+    const V = VEKTOR('p05.json');
+    const M: Record<string, Mum[]> = Object.fromEntries(Object.entries(V.degerlendirme.mumlar15m as Record<string, Satir[]>).map(([sym, a]) => [sym, a.map(mum)]));
+    seriler = Object.fromEntries(Object.entries(M).map(([sym, a]) => [`${sym}|15m`, a]));
+    const anlar = V.degerlendirme.anlar as number[];
+    const fiyatlar = (T: number) => Object.fromEntries(Object.entries(M).map(([sym, a]) => [sym, { sembol: sym, fiyat: a.filter((m) => m.closeTime < T).slice(-1)[0]!.close, zamanMs: T + 4_500 }]));
+    simdi = anlar[0]! + 5_001;
+    canli = fiyatlar(anlar[0]!);
+    const { sefer } = await svc.seferAc(UID, 'P05', 'en');
+    const w = isler();
+    const bulunan: Herhangi[] = [];
+    for (const T of anlar) {
+      simdi = T + 5_001;
+      canli = fiyatlar(T);
+      await w.tikle(new Date(simdi));
+      const yeni = await prisma.skTrainTur.findMany({ where: { seferId: sefer.id, durum: 'BEKLIYOR' } });
+      for (const t of yeni) {
+        bulunan.push((t.kararJson as Herhangi).isaret);
+        await prisma.skTrainTur.update({ where: { id: t.id }, data: { durum: 'VOID' } }); // tur kapandı (bekleme yok: exitT yok)
+      }
+    }
+    const w0 = V.tarama.wilder as Herhangi[];
+    expect(bulunan.map((x) => [x.sembol, x.flagT, x.origin])).toEqual(w0.map((x) => [x.sembol, x.flagT, x.origin]));
+    // açık tur engeli: ilk işaretin turu açıkken, ikinci işaretin kapanışında yeni tur yok
+    const w2 = isler();
+    await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { durum: 'VOID' } });
+    simdi = w0[0].flagT + 5_001;
+    canli = fiyatlar(w0[0].flagT);
+    await svc.seferAc(UID, 'P05', 'en');
+    canli = fiyatlar(w0[0].flagT);
+    expect((await w2.tikle(new Date(simdi))).p05).toBe(1);
+    simdi = w0[1].flagT + 5_001;
+    canli = fiyatlar(w0[1].flagT);
+    expect((await w2.tikle(new Date(simdi))).p05).toBe(0); // ilk tur hâlâ BEKLIYOR
+  });
+
+  it('P03: canlı fiyat aralıktan çıkınca (gerçek saniyeler) çağrı açılır = pilot olayı; oyuncu yokken, tek kez', async () => {
+    const V = VEKTOR('p03.json');
+    const sc = V.senaryolar.find((x: Herhangi) => x.id === 'v01-gir-yukari-tuttu');
+    seriler = { [`${sc.sembol}|15m`]: sc.mumlar.map(mum) };
+    simdi = sc.kirilimMumMs + 10_000;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: sc.saniyeler[0][1], zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P03', 'en');
+    const w = isler();
+    let acilan = 0;
+    for (const [t, p] of sc.saniyeler as Array<[number, number]>) {
+      if (t < sc.kirilimMumMs + 6_000) continue; // son kapanmış mum sınır + 5 sn'de hazır
+      simdi = t;
+      canli = { [sc.sembol]: { sembol: sc.sembol, fiyat: p, zamanMs: t } };
+      acilan += (await w.tikle(new Date(t))).p03;
+    }
+    expect(acilan).toBe(1);
+    const tur = await prisma.skTrainTur.findFirstOrThrow({ where: { seferId: sefer.id } });
+    const k = tur.kararJson as Herhangi;
+    const olay = sc.pilot.olay;
+    expect([tur.durum, tur.oyuncuKarari, k.yon, k.seviye, k.kirilimMumMs]).toEqual(['BEKLIYOR', false, olay.dir, olay.level, olay.candleT]);
+    expect(motorOku(tur.sonucJson).acilisAniMs).toBe(olay.t); // pilotun olay anı = kırılımı gösteren ilk canlı saniye
   });
 });

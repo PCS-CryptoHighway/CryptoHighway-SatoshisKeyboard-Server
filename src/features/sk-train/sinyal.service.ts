@@ -55,7 +55,8 @@ import {
   utcGun,
   type P02OyuncuDurumu,
 } from './kalip/sinyal-seferi';
-import { SinyalDtoSemasi, TurDtoSemasi, guvenliSayi, sinyalDto, turDto } from './train.schema';
+import { SinyalDtoSemasi, TurDtoSemasi, guvenliSayi, sinyalDto } from './train.schema';
+import { motorBaslangicSonucu, turDtoTemiz } from './tur.service';
 
 export const P02_KALIP = 'sinyal-seferi';
 const GUN_MS = 86_400_000;
@@ -69,9 +70,10 @@ type Db = PrismaClient | Prisma.TransactionClient;
  * birebirdir. Teklifin ATR'si girişte stop/hedefi belirler → JS `JSON.stringify`
  * metni ham SQL ile yazılır (sütun adı sabit listeden; değer parametre).
  */
-async function kesinJsonYaz(db: Db, tablo: 'SkTrainTur' | 'SkTrainSinyal', sutun: 'kararJson' | 'kuralJson', id: string, deger: unknown): Promise<void> {
+async function kesinJsonYaz(db: Db, tablo: 'SkTrainTur' | 'SkTrainSinyal', sutun: 'kararJson' | 'kuralJson' | 'sonucJson', id: string, deger: unknown): Promise<void> {
   const metin = JSON.stringify(deger);
   if (tablo === 'SkTrainTur' && sutun === 'kararJson') await db.$executeRaw`UPDATE "SkTrainTur" SET "kararJson" = ${metin}::jsonb WHERE "id" = ${id}`;
+  else if (tablo === 'SkTrainTur' && sutun === 'sonucJson') await db.$executeRaw`UPDATE "SkTrainTur" SET "sonucJson" = ${metin}::jsonb WHERE "id" = ${id}`;
   else if (tablo === 'SkTrainSinyal' && sutun === 'kuralJson') await db.$executeRaw`UPDATE "SkTrainSinyal" SET "kuralJson" = ${metin}::jsonb WHERE "id" = ${id}`;
   else throw new RangeError(`train: kesin JSON yazımı tanımsız: ${tablo}.${sutun}`);
 }
@@ -84,6 +86,8 @@ export interface TrainSinyalBildirimi {
   sinyalId: string;
   dersId: string;
   yon: 'LONG' | 'SHORT';
+  /** Sinyalin sembolü (push metni; TS-K). */
+  sembol: string;
   /** Gerçek son süre (uydurma aciliyet yok, KARAR 14 c). */
   kisiselBitis: Date;
 }
@@ -182,6 +186,8 @@ export async function p02KapanistaIsle(g: {
           },
         });
         await kesinJsonYaz(tx, 'SkTrainTur', 'kararJson', t.id, teklif);
+        // TS-K: DB tur makinesinin iç durumu (`_motor`) — worker pencereyi/çıkışı bu satırdan yürütür.
+        await kesinJsonYaz(tx, 'SkTrainTur', 'sonucJson', t.id, motorBaslangicSonucu(acilis.durumVerisi, g.simdiMs, g.sabitler));
         return t;
       };
       // Tur + kayıpsız teklif tek işlemde (yarım teklif kalmaz).
@@ -189,7 +195,7 @@ export async function p02KapanistaIsle(g: {
       teklifler.push({ turId: tur.id, userId: sefer.userId, seferId: sefer.id });
       try {
         await g.bildirici.sinyalPenceresiAcildi({
-          userId: sefer.userId, turId: tur.id, sinyalId, dersId: g.dersId, yon: teklif.yon, kisiselBitis: new Date(teklif.kisiselBitisMs),
+          userId: sefer.userId, turId: tur.id, sinyalId, dersId: g.dersId, yon: teklif.yon, sembol: a.sym, kisiselBitis: new Date(teklif.kisiselBitisMs),
         });
       } catch (e) {
         logger.warn(`[sk-train] P02 bildirim düştü (tur ${tur.id}): ${(e as Error).message}`);
@@ -288,7 +294,7 @@ export async function acikSinyaller(
     const riskler = a ? [...new Set([...a.chips, son ?? a.risk0])] : [];
     out.push(
       AcikSinyalDtoSemasi.parse({
-        tur: turDto(t),
+        tur: turDtoTemiz(t), // TS-K: iç durum (`_motor`) DTO'ya gitmez
         sinyal: sinyalDto(t.sinyal),
         kisiselBitis: new Date(teklif.kisiselBitisMs).toISOString(),
         kalanMs: Math.max(0, teklif.kisiselBitisMs - simdiMs),

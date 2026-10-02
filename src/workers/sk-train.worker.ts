@@ -17,33 +17,49 @@
  * örnek akışlı turlar (`1s`) canlı `1s` örnekleri + boşlukta Binance
  * aggTrades ile · mum içi sıra isteyen mum yerine aggTrades (`mum.service.ts`).
  *
+ * TS-K: tik sonunda sunucu işleri (`sunucu.isleri.ts`) — oyuncu yokken turu
+ * AÇAN piyasa olayları: P02 sinyal (15m kapanışı), P05 işaret (15m kapanışı),
+ * P03 aralık kırılımı (canlı fiyat, her tik). Açık sefer yoksa istek yok.
+ *
  * Ölçüm: iş yapan tik `sk.train.tick.duration` basar; boş tik sessiz.
  */
 import logger from '../core/config/logger';
 import { redisCanliOrnekler } from '../features/sk-train/canli.fiyat';
+import prisma from '../core/config/db';
+import { trainIcerigi } from '../features/sk-train/icerik.yukleyici';
 import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
+import { redisCanliFiyat } from '../features/sk-train/canli.fiyat';
+import { TrainSunucuIsleri, trainSinyalBildirici, type SunucuIsiSonucu } from '../features/sk-train/sunucu.isleri';
 import { turServisi } from '../features/sk-train/tur.service';
+import { TAZE_MS } from '../features/sk-onboarding/strike.fiyat';
 
 export const SK_TRAIN_TIK_MS = 1_000;
 
-/** Tek tik. */
-export async function tikle(hat: MumHatti, now: Date = new Date()): Promise<TikSonucu> {
+/** Tek tik: açık turlar (mum hattı), sonra turu açan sunucu işleri (verilmişse). */
+export async function tikle(hat: MumHatti, now: Date = new Date(), isler?: TrainSunucuIsleri): Promise<TikSonucu & Partial<SunucuIsiSonucu>> {
   const bas = Date.now();
   const s = await hat.tikle(now);
-  if (s.sorgu > 0 || s.kopusVoid > 0) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s });
-  return s;
+  const i = isler ? await isler.tikle(now) : null;
+  if (s.sorgu > 0 || s.kopusVoid > 0 || (i && i.p02 + i.p03 + i.p05 > 0)) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s, ...(i ?? {}) });
+  return { ...s, ...(i ?? {}) };
 }
 
 export const varsayilanHat = (): MumHatti =>
   new MumHatti(turServisi(), binanceMumKaynagi(), { canli: redisCanliOrnekler(), islemKaydi: binanceIslemKaydi() });
 
-export function startSkTrainWorker(hat: MumHatti = varsayilanHat(), periyotMs = SK_TRAIN_TIK_MS): () => void {
+export const varsayilanIsler = (): TrainSunucuIsleri =>
+  new TrainSunucuIsleri({
+    db: prisma, servis: turServisi(), icerik: trainIcerigi, mumlar: binanceMumKaynagi(), canli: redisCanliFiyat(), tazeMs: TAZE_MS,
+    bildirici: trainSinyalBildirici(),
+  });
+
+export function startSkTrainWorker(hat: MumHatti = varsayilanHat(), periyotMs = SK_TRAIN_TIK_MS, isler: TrainSunucuIsleri = varsayilanIsler()): () => void {
   let mesgul = false;
   let ustUsteHata = 0;
   const zamanlayici = setInterval(() => {
     if (mesgul) return;
     mesgul = true;
-    tikle(hat)
+    tikle(hat, new Date(), isler)
       .then(() => {
         ustUsteHata = 0;
       })

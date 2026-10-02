@@ -1,0 +1,234 @@
+/**
+ * TRAIN · SUNUCU İŞLERİ — oyuncu yokken turu AÇAN olaylar (TS-K, 2026-10-02) —
+ * TRAIN-MIMARI-NOTU §3.6 (kalıp tablosu "oyuncu yokken sunucu ne yapar") ·
+ * DERSLER KARAR 5 · 9b · 12 · 14 · TS-1 devri C grubu (worker kancaları).
+ *
+ * Mum hattı (`mum.service › MumHatti`) AÇIK turları yürütür; burası turu
+ * doğuran piyasa olaylarını izler. Worker her tikte `tikle` çağırır:
+ *  · P02 (sinyal-seferi): 15m kapanışı + `MUM_GECIKME_MS` → kural kapanmış
+ *    mumlarda bir kez (`p02KapanistaIsle`): global sinyal + uygun seferlere
+ *    BEKLIYOR teklif + günlük tek push (yalnız aksiyon olayı, §9 D6).
+ *  · P05 (tp-sl-tur): 15m kapanışı → `p05IsaretAra` (pilot detect + maybeFlag);
+ *    işaret varsa sefere BEKLIYOR tur (oyuncu kararı değil; KARAR 9b).
+ *  · P03 (cagri): canlı fiyat her tik `kirilimAdimi` (sembol başına izleyici,
+ *    pilot armed/outside); kırılımda kapı açık seferlere çağrı (`cagriAc`).
+ * Kalıp kuralına dokunulmaz (saf fonksiyonlar kalıplarda); turlar yalnız
+ * `TurServisi.turAcSunucu` (ya da P02'nin kendi servisi) ile açılır →
+ * idempotent (`idemKey`), canlı fiyat bayatsa açılmaz (MARKET_OFFLINE).
+ * Yalnız oynanabilir derste ve AÇIK sefer varken kaynağa istek gider.
+ *
+ * Bellek durumu (süreç yeniden başlarsa sıfırlanır; göç yok): P05 kurulumu
+ * (pilot `armed`) ve P03 izleyicisi (pilot da yeniden bağlanınca sıfırlar).
+ * İşlenen 15m kapanışı da bellekte → yeniden başlayan süreç aynı kapanışı
+ * yeniden işler: P02 sinyali tekil (`@@unique`), teklif ve işaret turu
+ * `idemKey` ile tekil → çift tur yok.
+ */
+import { NotificationTopic, type PrismaClient } from '@prisma/client';
+
+import logger from '../../core/config/logger';
+import type { Mum } from '../market/klines.service';
+import { ATR_GECMISI } from './atr';
+import { bildir } from './bildirim';
+import type { CanliFiyatKaynagi } from './canli.fiyat';
+import type { TrainIcerigi } from './icerik.yukleyici';
+import { TERMINAL_TUR_DURUMLARI, TrainHatasi, canliTazeMi, type DersSabitleri } from './kalip.arayuz';
+import {
+  YENI_IZLEYICI,
+  aralikTazeMi,
+  cagriAc,
+  cagriAraligi,
+  cagriSabitleri,
+  kirilimAdimi,
+  type CagriAraligi,
+  type CagriDurumu,
+  type KirilimIzleyici,
+} from './kalip/cagri';
+import { p05BeklemeBitisi, p05IsaretAra, type P05Kurulum } from './kalip/tp-sl-tur';
+import { sonHazirMumMs, sonKapanmisMumlar, type MumKaynagi } from './mum.service';
+import { p02KapanistaIsle, type TrainSinyalBildirici } from './sinyal.service';
+import { motorOku, type TurServisi } from './tur.service';
+
+export interface SunucuIsleriOrtami {
+  db: PrismaClient;
+  servis: TurServisi;
+  icerik: () => TrainIcerigi;
+  mumlar: MumKaynagi;
+  canli: CanliFiyatKaynagi;
+  tazeMs: number;
+  bildirici: TrainSinyalBildirici;
+}
+
+export interface SunucuIsiSonucu {
+  /** Bu tikte işlenen P02 kapanışı (ders başına). */
+  p02: number;
+  /** Açılan P05 işaret turu. */
+  p05: number;
+  /** Açılan P03 çağrısı. */
+  p03: number;
+}
+
+/** P02 penceresi push metni: olgu (yön · sembol · gerçek son süre), vaat yok (KARAR 14c · 37). */
+export function sinyalPushMetni(dersId: string, yon: 'LONG' | 'SHORT', sembol: string, bitis: Date) {
+  const saat = bitis.toISOString().slice(11, 16);
+  return {
+    en: { baslik: 'Train · signal window open', govde: `${dersId} · ${yon} ${sembol} · until ${saat} UTC` },
+    tr: { baslik: 'Train · sinyal penceresi açık', govde: `${dersId} · ${yon} ${sembol} · ${saat} UTC'ye kadar` },
+  };
+}
+
+/** Üretim bildiricisi: TS-1 `bildir` (olay başına tek satır, günde 1 push, konu SIGNAL). */
+export function trainSinyalBildirici(): TrainSinyalBildirici {
+  return {
+    async sinyalPenceresiAcildi(b) {
+      const ders = b.dersId;
+      await bildir({
+        userId: b.userId, olay: `sinyal:${b.sinyalId}`, aksiyon: true, konu: NotificationTopic.SIGNAL,
+        metin: sinyalPushMetni(ders, b.yon, b.sembol, b.kisiselBitis),
+        veri: { turId: b.turId, sinyalId: b.sinyalId, dersId: ders },
+      });
+    },
+  };
+}
+
+const metin = (s: DersSabitleri, ad: string): string => {
+  const v = s[ad];
+  if (!v || typeof v.deger !== 'string') throw new RangeError(`train: metin sabiti yok: ${ad}`);
+  return v.deger;
+};
+
+export class TrainSunucuIsleri {
+  /** `<dersId>` → işlenen son 15m kapanışının (hazır) mum açılışı. */
+  private readonly p02Son = new Map<string, number>();
+  private readonly p05Son = new Map<string, number>();
+  /** P05 seferi → pilot `armed` (sembol başına). */
+  private readonly p05Kurulum = new Map<string, P05Kurulum>();
+  /** `<dersId>|<sembol>` → P03 kırılım izleyicisi + o anki aralık. */
+  private readonly p03Iz = new Map<string, KirilimIzleyici>();
+  private readonly p03Aralik = new Map<string, { hazirMs: number; mumlar: Mum[]; aralik: CagriAraligi | null }>();
+
+  constructor(private readonly o: SunucuIsleriOrtami) {}
+
+  /** Kalıbı `kalip` olan, oynanabilir ve AÇIK seferi olan dersler. */
+  private async dersler(kalip: string): Promise<Array<{ id: string; sabitler: DersSabitleri; seferler: Array<{ id: string; userId: string }> }>> {
+    const out = [];
+    for (const d of this.o.icerik().dersler.values()) {
+      if (d.kalip !== kalip || !this.o.servis.oynanabilir(d.id)) continue;
+      const seferler = await this.o.db.skTrainSefer.findMany({ where: { dersId: d.id, durum: 'ACIK' }, select: { id: true, userId: true } });
+      if (seferler.length) out.push({ id: d.id, sabitler: d.sabitler, seferler });
+    }
+    return out;
+  }
+
+  async tikle(an: Date): Promise<SunucuIsiSonucu> {
+    const sonuc: SunucuIsiSonucu = { p02: 0, p05: 0, p03: 0 };
+    for (const [ad, f] of [['p02', () => this.p02(an, sonuc)], ['p05', () => this.p05(an, sonuc)], ['p03', () => this.p03(an, sonuc)]] as const) {
+      try {
+        await f();
+      } catch (error) {
+        logger.error('sk.train.sunucu_isi_failed', { is: ad, error: String((error as Error)?.message ?? error) });
+      }
+    }
+    return sonuc;
+  }
+
+  // ── P02 ─────────────────────────────────────────────────────────────────
+  private async p02(an: Date, sonuc: SunucuIsiSonucu): Promise<void> {
+    const t = an.getTime();
+    for (const d of await this.dersler('sinyal-seferi')) {
+      const iv = metin(d.sabitler, 'IV');
+      const hazir = sonHazirMumMs(iv, t);
+      if (this.p02Son.get(d.id) === hazir) continue;
+      const sym = metin(d.sabitler, 'SYM');
+      const mumlar = await sonKapanmisMumlar(sym, iv, ATR_GECMISI, t, this.o.mumlar);
+      if (!mumlar) continue; // kaynak eksik → sonraki tikte yeniden (uydurma mum yok)
+      await p02KapanistaIsle({
+        dersId: d.id, sabitler: d.sabitler, mumlar15m: mumlar, simdiMs: t, canli: await this.o.canli.son(sym, t),
+        bildirici: this.o.bildirici, tazeMs: this.o.tazeMs, db: this.o.db,
+      });
+      this.p02Son.set(d.id, hazir);
+      sonuc.p02 += 1;
+    }
+  }
+
+  // ── P05 ─────────────────────────────────────────────────────────────────
+  private async p05(an: Date, sonuc: SunucuIsiSonucu): Promise<void> {
+    const t = an.getTime();
+    for (const d of await this.dersler('tp-sl-tur')) {
+      if (!('SERIES' in d.sabitler) || !('SYMS' in d.sabitler)) continue; // P05 (işaret dersi); P01 oyuncu açar
+      const iv = metin(d.sabitler, 'IV');
+      const hazir = sonHazirMumMs(iv, t);
+      if (this.p05Son.get(d.id) === hazir) continue;
+      const mumlar: Record<string, Mum[]> = {};
+      let eksik = false;
+      for (const sym of metin(d.sabitler, 'SYMS').split(',')) {
+        const m = await sonKapanmisMumlar(sym, iv, ATR_GECMISI, t, this.o.mumlar);
+        if (!m) eksik = true;
+        else mumlar[sym] = m;
+      }
+      if (eksik) continue;
+      for (const s of d.seferler) {
+        const turlar = await this.o.db.skTrainTur.findMany({ where: { seferId: s.id }, select: { durum: true, sonucJson: true } });
+        const kapanislar = turlar
+          .map((x) => (x.sonucJson as { exitT?: unknown } | null)?.exitT)
+          .filter((v): v is number => typeof v === 'number');
+        const r = p05IsaretAra(d.sabitler, {
+          mumlar, simdiMs: t, kurulum: this.p05Kurulum.get(s.id) ?? {},
+          acikTurVar: turlar.some((x) => !TERMINAL_TUR_DURUMLARI.has(x.durum)),
+          beklemeBitisMs: p05BeklemeBitisi(d.sabitler, kapanislar.length ? Math.max(...kapanislar) : null),
+        });
+        this.p05Kurulum.set(s.id, r.kurulum);
+        if (!r.isaret) continue;
+        const i = r.isaret;
+        try {
+          const a = await this.o.servis.turAcSunucu({ seferId: s.id, karar: { ders: 'P05', isaret: i }, idemKey: `p05:${s.id}:${i.sembol}:${i.flagT}` });
+          if (a.yeni) sonuc.p05 += 1;
+        } catch (error) {
+          if (!(error instanceof TrainHatasi)) throw error;
+          logger.warn('sk.train.p05_isaret_acilamadi', { seferId: s.id, kod: error.kod }); // MARKET_OFFLINE · CAMPAIGN_CLOSED
+        }
+      }
+      this.p05Son.set(d.id, hazir);
+    }
+  }
+
+  // ── P03 ─────────────────────────────────────────────────────────────────
+  private async p03(an: Date, sonuc: SunucuIsiSonucu): Promise<void> {
+    const t = an.getTime();
+    for (const d of await this.dersler('cagri')) {
+      const c = cagriSabitleri(d.sabitler);
+      for (const sym of c.semboller) {
+        const anahtar = `${d.id}|${sym}`;
+        const hazir = sonHazirMumMs(c.aralik, t);
+        let ar = this.p03Aralik.get(anahtar);
+        if (!ar || ar.hazirMs !== hazir) {
+          const mumlar = await sonKapanmisMumlar(sym, c.aralik, c.n, t, this.o.mumlar);
+          ar = { hazirMs: hazir, mumlar: mumlar ?? [], aralik: mumlar ? cagriAraligi(d.sabitler, mumlar) : null };
+          if (mumlar) this.p03Aralik.set(anahtar, ar);
+        }
+        const fiyat = await this.o.canli.son(sym, t);
+        if (!canliTazeMi(fiyat, t, this.o.tazeMs) || !ar.aralik || !aralikTazeMi(d.sabitler, ar.aralik, fiyat!.zamanMs)) {
+          this.p03Iz.delete(anahtar); // pilot: bağlantı/aralık yoksa izleyici sıfırlanır
+          continue;
+        }
+        const adim = kirilimAdimi(this.p03Iz.get(anahtar) ?? YENI_IZLEYICI, ar.aralik, fiyat!.fiyat);
+        this.p03Iz.set(anahtar, adim.iz);
+        if (adim.yon === null) continue;
+        for (const s of d.seferler) {
+          const turlar = (await this.o.db.skTrainTur.findMany({ where: { seferId: s.id }, select: { sembol: true, durum: true, sonucJson: true } })).map((x) => ({
+            sembol: x.sembol, durum: x.durum, durumVerisi: motorOku(x.sonucJson).durumVerisi as CagriDurumu,
+          }));
+          try {
+            const a = await cagriAc(
+              { turAc: (g) => this.o.servis.turAcSunucu({ seferId: g.seferId, karar: g.karar, idemKey: g.idemKey }) },
+              { seferId: s.id, sabitler: d.sabitler, kapanmisMumlar: ar.mumlar, yon: adim.yon, canli: fiyat!, turlar },
+            );
+            if (a && (await a).yeni) sonuc.p03 += 1;
+          } catch (error) {
+            if (!(error instanceof TrainHatasi)) throw error;
+            logger.warn('sk.train.p03_cagri_acilamadi', { seferId: s.id, kod: error.kod });
+          }
+        }
+      }
+    }
+  }
+}

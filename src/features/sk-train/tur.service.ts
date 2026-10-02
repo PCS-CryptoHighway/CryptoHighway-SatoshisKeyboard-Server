@@ -339,6 +339,15 @@ export function herkeseAcikSonuc(sonucJson: Prisma.JsonValue | null): Record<str
 const sonucNesnesi = (motor: MotorDurumu, sonuc: Record<string, unknown> | null): Record<string, unknown> => ({ ...(sonuc ?? {}), [MOTOR]: motor });
 
 /**
+ * TS-K: tur satırını başka bir yoldan açan servisler (P02 `p02KapanistaIsle`)
+ * için iç durumun BAŞLANGIÇ hâli — turAcIc ile aynı (`_motor`); yoksa worker
+ * turu işleyemez ("tur iç durumu yok"). Kayıpsız ham SQL ile yazılmalı.
+ */
+export function motorBaslangicSonucu(durumVerisi: unknown, acilisAniMs: number, sabitler: DersSabitleri): Record<string, unknown> {
+  return sonucNesnesi({ durumVerisi: jsonKopya(durumVerisi), sonIslenenMumMs: null, acilisAniMs, sabitler: jsonKopya(sabitler) }, null);
+}
+
+/**
  * Kayıpsız JSON yazımı (B1): Prisma Json YAZIMI double'ı 16 haneye kırpar;
  * metin `JSON.stringify` (en kısa gidiş-dönüş gösterimi) olarak `::jsonb`.
  */
