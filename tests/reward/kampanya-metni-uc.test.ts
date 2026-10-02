@@ -56,10 +56,12 @@ describe('Rewards kartı açıklaması — P1X adı görünmez, sayı sanal $', 
     expect(k?.name).toBe('New User Daily Starter');
   });
 
-  it('TR pending → TR oyuncu EN okur (onay ayrı · KARAR 23); locale yoksa EN', async () => {
+  it('TR onaylı (KARAR 23 · ayrı tur) → TR oyuncu TR okur; locale yoksa EN', async () => {
     await kur([10, 10, 10, 10, 10, 10, 10]);
     const en = await kart('en');
-    expect((await kart('tr'))?.description).toBe(en?.description);
+    expect((await kart('tr'))?.description).toBe(
+      'İlk 7 gün boyunca her gün sanal $ olarak $0.10. Geri gelerek kazanılır — burada satın alınacak bir şey yok.',
+    );
     expect((await kart(undefined))?.description).toBe(en?.description);
   });
 

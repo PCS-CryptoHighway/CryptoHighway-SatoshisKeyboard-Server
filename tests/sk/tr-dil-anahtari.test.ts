@@ -75,9 +75,9 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız btcfall + S5-ⓘ grupları (TR denetimi M5 S6-b\' bekliyor)', () => {
+  it('D4 — bekleyen yalnız btcfall + overlay (dokuz S5-ⓘ grubu 2026-10-02 `sk-tr-onay` ayrı turunda onaylandı)', () => {
     expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
-      ['arcade', 'arena', 'bar', 'boards', 'btcfall', 'ch', 'craft', 'lfa', 'mf', 'overlay', 'wallet'],
+      ['btcfall', 'overlay'],
     );
   });
 });

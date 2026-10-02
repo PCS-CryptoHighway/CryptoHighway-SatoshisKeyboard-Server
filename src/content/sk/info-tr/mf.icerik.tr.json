@@ -1,7 +1,7 @@
 {
  "grup": "mf",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "mf.page": {
    "baslik": "Merge Fall",
@@ -20,7 +20,7 @@
   },
   "mf.merge": {
    "baslik": "Birleşme",
-   "nedir": "İki aynı kademe değer, bir üst kademe kalır.",
+   "nedir": "Aynı kademeden iki tuş değer, bir üst kademeden tek tuş kalır.",
    "nasil": [
     "İnen tuş önce altına, sonra soluna, sağına ve üstüne bakar.",
     "Birleşen tuş hareket edenin yerinde kalır, altında yer varsa düşer.",
@@ -54,7 +54,7 @@
   },
   "mf.score": {
    "baslik": "Puan",
-   "nedir": "Her birleşme yaptığı kademe kadar öder.",
+   "nedir": "Her birleşme yaptığı kademenin puanını öder.",
    "nasil": [
     "Bir kademe yapmak Paragon için 20 puan öder, üstündeki her kademe için üç katı: Ancient 60, Legendary 180, Ancient Legendary 540, Primal 1.620, Primal Ancient Legendary 4.860.",
     "Tek düşüşün tetiklediği birleşmeler katlanır: ikincisi 1.5x, üçüncüsü 2x öder ve böyle sürer.",

@@ -1,5 +1,46 @@
 # DURUM — Server
 
+## 2026-10-02 · BAĞIMSIZ TR DENETİMİ — Server-3 + ⓘ 9 grup + Rewards TR → `onayli` (dal `sk-tr-onay`, worktree `../Server-tr-onay`, taban `origin/sk` @ `3eab805d`; Opus 5.5 · High; orkestra dilimi, KARAR 23 — yazan onaylamaz, bu oturum bu metinlerin hiçbirini yazmadı) · **`sk`ye BİRLEŞMEDİ — orkestra**
+- **Kapsam:** (a) `i18n/tr/paket.json › hata.hesap` + `ors.json › durum.hesap` · (b) ⓘ `arcade · arena · bar · boards · ch · craft · lfa · mf · wallet` (597 dize) · (c) `odul-kampanya.icerik.ts` TR. **Kapsam dışı, `pending` kaldı:** `overlay` (198 dize; sayı kayması adayı `overlay.onegetsu.nasil[1]` 10000↔10) · `btcfall` (40 dize). TR seçici kapısı (KARAR 23 a) bu ikisi onaylanana dek kapalı.
+- **Yöntem:** 1) makine `tools/sk-icerik/tr-denetim.mjs <grup>` (yapı · sayı kayması · tasarım işareti · olumsuzluk) · 2) 597 dizenin hepsi EN–TR yan yana okundu · 3) rol kuralı katalog genelinde (onaylı grupların yerleşik TR'si esas: "Günlük Seri", TR binlik ayıracı `$1.000`, kaldıraç `1.0x`, nadirlik = arayüz sözlüğü `paket.json › nadirlik.*`).
+- **Sonuç (makine, düzeltme sonrası):** 9 grupta yapı 0 · sayı kayması **0** (önce 1: `ch.pro.edge` en-US `$10,000,000`) · tasarım işareti 0 · olumsuzluk adayı 1 (`ch.item.price.nasil[1]` "ya da süresiz" — okundu, yanlış alarm) · EN ile aynı 18 (rol/ekran adları: Arcade, PvP Arena, Battle royale, gold, Barbell Strategy, TRUE MIND, CARAVAN · OFFICIAL, Merge Fall, Laser Focus Again, Reforge, Primal Ancient Legendary, KEYS · Satoshi’s Keys, Offers · Caravan …). Marka (KARAR 22): yeni ad 0; Binance/Jupiter yalnız (c) istisnası, Apple/Google/Firebase çalışan giriş.
+- **Düzeltmeler: ⓘ 34 dize + kampanya 1 (tablo aşağıda; anlam, dilbilgisi, rol kuralı).** Ayrıca 50 dizede Türkçe ek kesme işareti `’` → `'` (onaylı kataloğun biçimi; `Satoshi’s` dokunulmadı).
+
+| Anahtar | Eski | Yeni | Karar |
+|---|---|---|---|
+| paket `hata.hesap` · ors `durum.hesap` | Önce hesabını Apple ya da Google ile bağla. | — | onayli |
+| kampanya TR | …her gün {gunluk} sanal $. (→ "$0.10 sanal $") | …her gün sanal $ olarak {gunluk}. | düzeltildi + onayli |
+| arena.elo.nasil[3] | 1.900'dan Genesis | 1.900'den Genesis | ek uyumu |
+| arena.royale.nasil[2] | ayaktakilerin en düşük PnL'i elenir | ayakta kalanlardan PnL'i en düşük olan elenir | anlam |
+| arena.royale.prototip | royale iptal edilir ve iade edilir | …ve girişler iade edilir | eksik özne |
+| arena.rewards.nasil[1] · lfa.items.nasil[2] · lfa.drops.nasil[2] · inventory (onaylı) | yaygın / epik | sıradan / destansı | rol: arayüz nadirlik sözlüğü |
+| bar.usd.prototip · wallet.starter.nedir | Apple ya da Google’a bağla- | Apple ya da Google ile bağla- | rol: KARAR 36 metni |
+| bar.gold.nasil[1] | arkadaş … bağlanıp oynayınca davetler | davetler (arkadaşın … oynayınca) | dilbilgisi |
+| bar.h2o.nasil[0] | eşyaları NFT basmak | eşyaları NFT olarak basmak | dilbilgisi |
+| bar.standard.prototip · wallet.starter.prototip · ch.activity.setbonus.nasil[3] | kuşanılı | kuşanılmış | dilbilgisi |
+| ch.pro.barbell.nasil[2] | kapatmak açık pozisyonların hepsini kapatır | anahtarı kapatmak … | anlam |
+| ch.terminal.caravan.nasil[1] | Gold düşer | Gold alınır | anlam (düşüş = drop) |
+| ch.pro.edge.nasil[1] | $10,000,000 · $20,000,000 | $10.000.000 · $20.000.000 | rol: TR binlik (sayı kayması 0) |
+| ch.pro.edge.nasil[3] | Iskada | Başarısız denemede | anlam |
+| ch.item.price.nedir | Bir eşyayla işlemin iki yolu: defteri hemen al | Eşya işleminin iki yolu: defterdekini hemen al | anlam + sığma |
+| ch.item.offers.baslik | Teklifler · Kervan | Offers · Caravan | rol: gövde OFFERS/CARAVAN der |
+| ch.activity.dailyop.nasil[3] · ch.activity.streak.baslik | Daily Streak | Günlük Seri | rol: onaylı `streak` sayfası |
+| ch.activity.loadout.nasil[2] · setbonus.nasil[2] | giymen / giymediğin | kuşanman / kuşanmadığın | rol: equip = kuşan |
+| craft.mode.prototip | FUN \| RANKED pili | FUN \| RANKED düğmesi | anlam (pill ≠ pil) |
+| craft.cutoff.nedir | Her 24 saatte | Her 24 saatte bir | dilbilgisi |
+| lfa.combo.nasil[3] | kombo başına 1 + 0,1'dir | 1 + kombo başına 0,1'dir; 40'ta en çok 5x | anlam (formül) |
+| lfa.focus.nasil[3] | bir Steady Scope küçüğünü karşılamazsa kayıp onu kırar | kayıp onu kırar, yalnız küçük bir kaybı Steady Scope karşılarsa kırmaz | anlam |
+| lfa.grade.nasil[2] | altı C | altında C | dilbilgisi |
+| lfa.items.dengeler[0] | Çevrilmemiş eşya | NFT'ye çevrilmemiş eşya | anlam |
+| mf.merge.nedir | İki aynı kademe değer, bir üst kademe kalır | Aynı kademeden iki tuş değer, bir üst kademeden tek tuş kalır | anlam |
+| mf.score.nedir | yaptığı kademe kadar öder | yaptığı kademenin puanını öder | anlam |
+| wallet.starter.baslik | Başlangıç | Başlangıç paketi | rol (sığma 1,33; mandal içinde) |
+
+- **Bilerek dokunulmayan (gerekçe):** `ch` "Günlük Görev"/"Kuşanım" başlıkları (ekranda DAILY OP/LOADOUT; gövde Türkçe adı tutarlı taşıyor) · `ch.activity.lfa.nasil[4]` "relik" (CH doktrin parçası; nadirlik "kalıntı"dan ayrı anlam — KARAR 28 b) · kaldıraç `1.0x`/`1.5x` noktalı (onaylı kataloğun biçimi) · `craft.fee.nasil[1]` "key ile" (EN "in key" ile aynı).
+- **Testler (yalnız TR metin sabitleri):** `tr-dil-anahtari` D4 bekleyen `[btcfall, overlay]` · `ch-bilgi-dogrulugu` C4 TR `$20.000.000` · `erisilen-bilgi-dogrulugu` E4 TR `+0'ın (kuşanılmış)` · `p1x-oyuncu-metni` Y4 + `kampanya-metni-uc`: TR onaylı → TR oyuncu TR okur (tek `$`).
+- **KANIT:** `sk_tr_parite_guard` ✅ 252/252, onaylı **35/37**, sığma 5 (önce 4; mandal 6) · `sk_i18n_parite_guard` ✅ 862/862 · `sk_icerik_guard` ✅ · `sk_marka_guard` ✅ · `cikar.mjs --denetle` fark 0 · `tsc` src 0 / tests 0 · jest hedef süitler (tests/icerik + kampanya-metni-uc + ⓘ/TR'ye dokunan 21 `tests/sk` süiti) **42/43 süit, 1880+84** — tek kırmızı `i18n-tohum-ayna` A1/A4 (bilerek kırmızı, KARAR 36 iOS aynası; bu dalda i18n farkı 0). Ortam: Redis kendi `127.0.0.1:6432` (PID kayıtlı, bitince yalnız o) · test DB `cryptohighway_sk_tronay_test` (boş + `migrate deploy`) · `.env.test` okunmadı.
+- **Birleşimde:** iOS `python3 tools/sk-bilgi/ayna.py --yaz` (9 grup artık onaylı → TR'de Türkçe açılır). Rewards TR uçtan TR döner. **Bulgu (orkestraya):** sanal $ biçimi iki dilde ikiye bölünmüş — kurulan metin/arayüz en-US (`$0.10`, `$10,000.00`, `sanalDolarMetni`), ⓘ TR gövdeleri TR binlik (`$1.000`); tek rol kuralı kararı gerekir. `arcade.page.dengeler[0]` EN "More than twenty pools" ↔ `nasil[0]` "12 pools" (EN içi çelişki; TR EN'i izliyor).
+
 ## 2026-10-02 · ÖDÜL METNİ — Rewards kampanyası ve oyuncuya giden P1X dizeleri sanal $ (dal `sk-odul-metin`, worktree `../Server-odul-metin`, taban `origin/sk` @ `d0a4f1dc`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 - **Bulgu (iOS K1–K4):** Rewards kartı *"Ten P1X a day for your first seven days."* okuyordu. Kaynak: `src/seed/start.ts` › `seedRewardCampaigns` → `RewardCampaign.description` (dev DB satırı `reward-campaign-new-user-daily`, salt okundu) → `GET /rewards/campaigns/active` → iOS `RewardsView` `campaign.description` (istemcide çeviri yok).
 - **Onarım:** metin `src/content/odul-kampanya/odul-kampanya.icerik.ts` (EN + TR `pending`, KARAR 23 onayı ayrı); sayı gömülmez — `{gunluk}` görevlerin TEK günlük ödülünden `sanalDolarMetni` (iOS `SKSanalDolar.metin` biçimi, `para.rules.ts`), `{gun}` süreden. Uç `req.locale` ile kurar (TR pending → EN); görevler tek ödül taşımıyorsa DB metni kalır (ortalama uydurulmaz). Tohum aynı kapıdan yazar: `$0.10 a day in virtual $ for your first 7 days. …`. Dev DB'ye yazılmadı → tohum yeniden koşana dek DB eski metni taşır, uç onu oyuncuya geçirmez.
