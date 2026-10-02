@@ -54,6 +54,17 @@ export interface UserItemListView {
    * de SK satırlarında eşyanın gerçek adıdır.
    */
   sk?: SkEsyaGorunumu;
+  /**
+   * COİN SATIRI (Server COIN dilimi, 2026-10-02 · h.31 "coin = sıradan eşya").
+   * Yalnız `quantityE8` dolu satırda var; genel satırda alan YOK. Coin adedi
+   * taban birimdir (1 coin = 10⁸), **tamsayı METNİ** ("50000000" = 0,5 coin;
+   * `number` 2⁵³'te hassasiyet kaybeder). `quantity` coin satırında daima 0
+   * (DB kilidi) — istemci coin adedini buradan okur. Sıfır bakiye "0" döner.
+   */
+  coinSymbol?: string | null;
+  quantityE8?: string;
+  /** = quantityE8 − açık pazar emri rezervi (E8, tamsayı metni, ≥ 0). */
+  availableQuantityE8?: string;
 }
 
 /** SK eşyasının envanterdeki gerçek hâli — `kind` ile ayrışır. */

@@ -37,6 +37,7 @@ import {
   coinAdediniCoz,
   coinAgi,
   coinAsgariTutariniDenetle,
+  coinFiyatBandiniDenetle,
   coinTutariP1x,
   emirMiktarMetni,
   genelAdediCoz,
@@ -103,13 +104,19 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
       const adet = coin ? 0 : genelAdediCoz(data.quantity);
       // 1c) KARAR 27 (b) — asgari emir: miktar × CANLI fiyat ≥ 500 P1X (5 $),
       // yalnız kabulde (kısmi dolum kalanı geçerli). Tik yoksa 409 PRICE_OFFLINE.
-      if (coin) {
-        await coinAsgariTutariniDenetle(tradePair.baseItem.coinSymbol ?? '', tabanE8!);
-      }
+      const coinReferansi = coin
+        ? await coinAsgariTutariniDenetle(tradePair.baseItem.coinSymbol ?? '', tabanE8!)
+        : null;
 
       // 2) LIMIT order için fiyat zorunlu
       if (data.type === 'LIMIT' && !data.price) {
         throw new HttpError(400, 'Price is required for LIMIT orders');
+      }
+
+      // 2a) h.31 — coin LIMIT fiyatı canlı Binance bandında (BA57ZPK3); referans
+      // asgari tutarla AYNI tik. Genel ağ (canlı fiyatsız eşya) bantsız.
+      if (coinReferansi && data.type === 'LIMIT') {
+        coinFiyatBandiniDenetle(data.side, new Prisma.Decimal(data.price!), coinReferansi);
       }
 
       // 2b) 🔴 P1X PARİTESİNDE FİYAT TAMSAYIDIR (2026-08-21, envanter [463])

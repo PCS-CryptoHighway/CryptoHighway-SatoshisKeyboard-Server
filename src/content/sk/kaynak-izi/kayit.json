@@ -1222,8 +1222,27 @@
     },
     "karar_satiri": "~/.claude/plans/humming-yawning-moon.md:56 §0.4 h.31 KARAR"
    },
-   "kanit": "Canlı exchangeInfo süzgeci karardaki dört çarpanı birebir verdi. Kodda henüz uygulanmadı: envanter bu bandı Server/IOS'ta bulmadı; kullanım listesi boş.",
-   "kullanim": [],
+   "kanit": "Canlı exchangeInfo süzgeci karardaki dört çarpanı birebir verdi. Kodda uygulandı (Server COIN dilimi, 2026-10-02): coin LIMIT emri kabulde canlı Binance tikine göre bantlanır, dışı 400 COIN_PRICE_OUT_OF_BAND; çarpanlar bu kaydın gercek_deger'iyle testte karşılaştırılır. Fark: Binance referansı avgPriceMins 5 ağırlıklı ortalama; tik kümesinde hacim yok, referans son canlı tik.",
+   "kullanim": [
+    {
+     "no": 555,
+     "kalem": "Coin emri fiyat bandı (çarpanlar)",
+     "deger": "COIN_FIYAT_BANDI: BUY 0.5–1.2 · SELL 0.8–2 (sınırlar dahil)",
+     "dosya": "Server/src/features/marketplace/coin-emri.ts",
+     "satir": 139,
+     "oyuncu_gordugu_yer": "Item Terminal coin emri reddi: 'Buy/Sell price must be between … (live price band)'",
+     "not": "Referans = kabulde okunan canlı tik (asgari tutarla aynı okuma); tik yoksa 409 PRICE_OFFLINE, bant yedek fiyatla hesaplanmaz."
+    },
+    {
+     "no": 556,
+     "kalem": "Coin emri bant denetimi (kabul anı)",
+     "deger": "coinFiyatBandiniDenetle(side, price, canlı referans) — yalnız coin ağı + LIMIT",
+     "dosya": "Server/src/features/marketplace/deployment/market.deployment.service.ts",
+     "satir": 119,
+     "oyuncu_gordugu_yer": "emir formu hata ayrıntısı minPriceP1x · maxPriceP1x · referencePriceP1x · sourceTrace",
+     "not": "Canlı fiyatsız eşya (genel ağ) bantsız; MARKET emrinin fiyatı yok, dolumu bantlı defterden gelir; defterde duran emir yeniden denetlenmez (Binance da yalnız kabulde süzer)."
+    }
+   ],
    "balon": {
     "kisa": {
      "en": "Order band for coin items follows Binance spot: buys 0.5–1.2× the average price, sells 0.8–2×.",
@@ -8238,6 +8257,15 @@
      "satir": 42,
      "oyuncu_gordugu_yer": "ⓘ terminal.feed · HOW IT WORKS",
      "not": "Aynı sayılar landing.icerik.json:44'te de var (8 s / 15 s / 10 s) — tutarlı."
+    },
+    {
+     "no": 557,
+     "kalem": "Coin fiyat tazeliği (Kasa + coin emri)",
+     "deger": "COIN_TAZE_MS: BTC/ETH/SOL 5000 · JUP 39000 · PAXG 33000 ms",
+     "dosya": "Server/src/features/marketplace/coin-fiyati.ts",
+     "satir": 45,
+     "oyuncu_gordugu_yer": "Kasa ve coin emri 409 PRICE_OFFLINE (son işlem eşikten eskiyse)",
+     "not": "ÖLÇÜLDÜ, uydurulmadı: Binance aggTrades son 24 saat (tools/kaynak-izi/coin-tazelik-olcum.json, 2026-10-02 19:07 UTC); eşik = max(5 sn, p99 işlem aralığı). 5 sn kuralıyla PAXG zamanın %52,6'sında, JUP %57,5'inde OFFLINE'dı; yeni eşikte %5,9 / %5,0."
     }
    ],
    "balon": {
