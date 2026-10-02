@@ -47,7 +47,7 @@ import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../../src/features/sk-klavye/kusanma
 import { laserCleanLedger } from '../../src/features/sk-lfk/laser-replay.rules';
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { SK_TERMINAL_BAYRAGI } from '../../src/features/sk-terminal/terminal.route';
-import { pozisyonAc } from '../../src/features/sk-terminal/terminal.service';
+import { pozisyonAc, pozisyonuKapatUc } from '../../src/features/sk-terminal/terminal.service';
 import { addUserItemByCode } from '../../src/features/user/item/user.item.service';
 import { seedSkItems } from '../../src/seed/sk-items.seed';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
@@ -195,6 +195,13 @@ describe('U1–U2 · GET /sk/lfk/focus/:id açık odak pozisyonu', () => {
       expect(me.openFocus.position.leverage).toBe(PARAGON3);
 
       expect((await get(`/sk/lfk/focus/${s.sessionId}`, YABANCI)).status).toBe(404);
+
+      // Seans içinde kapanan pozisyon artık "açık" değildir; yeni açılan döner.
+      await tikYaz(100_000);
+      await pozisyonuKapatUc(ODAK, ac.dto.id, `uclar-kapat-${++anahtarNo}`, kaynak, new Date());
+      expect((await get(`/sk/lfk/focus/${s.sessionId}`, ODAK)).body.data.position).toBeNull();
+      const ac2 = await pozisyonAc(ODAK, { marketId: 'BTC', side: 'short', margin: 50, mode: 'fun', clientKey: `uclar-odak-${++anahtarNo}`, matchId: s.sessionId } as never, kaynak, new Date());
+      expect((await get(`/sk/lfk/focus/${s.sessionId}`, ODAK)).body.data.position).toMatchObject({ id: ac2.dto.id, side: 'short', leverage: PARAGON3 });
 
       await tikYaz(100_000);
       const son = await post(`/sk/lfk/focus/${s.sessionId}/end`, ODAK);
