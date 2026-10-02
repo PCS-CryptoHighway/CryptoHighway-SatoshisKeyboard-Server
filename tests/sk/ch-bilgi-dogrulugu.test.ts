@@ -7,8 +7,13 @@
  * (`info/ch.icerik.json`, el yazısı: prototipte karşılığı yok). iOS E-2
  * `SKBilgiDugmesi(kimlik:)` ile bağlar.
  *
- *  C1 — grup el yazısı, kimlikler `ch.(pro|terminal|activity).<kart>`, ürün satırı yok.
- *  C2 — EN ve TR aynı kimlikler, TR `onayli`.
+ *  C1 — grup el yazısı, kimlikler `ch.(pro|terminal|item|activity).<kart>`, ürün satırı yok.
+ *  C2 — EN ve TR aynı kimlikler, TR `onayli` ya da `pending` (S5-ⓘ 2026-10-02: 12 yeni
+ *       sayfa eklendi, yazan onaylamaz → dosya `pending`, onay M5 S6-b' TR denetiminde).
+ *  C4 — S5-ⓘ'nin 12 sayfası (M0 ch-sk-m0.html CH ekran ⓘ'leri: pro.actions/edge/equipment ·
+ *       item.item/price/offers · activity.dailyop/dojo/loadout/modules/setbonus/streak):
+ *       sayılar koddan; M0 taslağının kodla çelişen cümleleri ("+1 · 1.1×", "5 yuva",
+ *       "×2 reward", "Bronze/Silver/Gold") yok.
  *  C3 — sayılar koddan: LFA taban ihtimalleri ve vuruş kombosu, Barbell %10,
  *       TRUE MIND lig sayısı ve uç adları, Pro coin listesi, CARAVAN · OFFICIAL
  *       katalogu (GOLD_PRICES · DOKTRIN_FIYATLARI · RESMI_AZAMI_ADET).
@@ -43,7 +48,7 @@ describe('C1 — el yazısı ch grubu', () => {
     expect(EN.grup).toBe('ch');
     expect(EN.dil).toBe('en');
     expect(EN.kaynak?.startsWith('el')).toBe(true);
-    const kotu = Object.keys(EN.sayfalar).filter((k) => !/^ch\.(pro|terminal|activity)\.[a-z]+$/.test(k));
+    const kotu = Object.keys(EN.sayfalar).filter((k) => !/^ch\.(pro|terminal|item|activity)\.[a-z]+$/.test(k));
     expect(kotu).toEqual([]);
   });
   it('ürün satırı yok (el yazısı bir ürün kararını taklit etmez)', () => {
@@ -52,9 +57,9 @@ describe('C1 — el yazısı ch grubu', () => {
 });
 
 describe('C2 — TR eşi', () => {
-  it('aynı kimlikler, durum onayli', () => {
+  it('aynı kimlikler, durum onayli | pending', () => {
     expect(Object.keys(TR.sayfalar).sort()).toEqual(Object.keys(EN.sayfalar).sort());
-    expect(TR.durum).toBe('onayli');
+    expect(['onayli', 'pending']).toContain(TR.durum);
     expect(TR.dil).toBe('tr');
   });
 });
@@ -126,5 +131,86 @@ describe('C3 — sayılar koddan', () => {
   it('ch.pro.leverage: seviye + 1 (deployment.service)', () => {
     expect(kaynak('src/features/leverage/deployment/deployment.service.ts')).toMatch(/leverage: cappedLevel \+ 1/);
     expect(metin(EN.sayfalar['ch.pro.leverage'])).toContain('a +0 Keyboard trades at 1x, a +9 at 10x');
+  });
+});
+
+// ── C4 · S5-ⓘ (2026-10-02) ───────────────────────────────────────────────────
+describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
+  const YENI = [
+    'ch.pro.actions', 'ch.pro.edge', 'ch.pro.equipment',
+    'ch.item.item', 'ch.item.price', 'ch.item.offers',
+    'ch.activity.dailyop', 'ch.activity.dojo', 'ch.activity.loadout',
+    'ch.activity.modules', 'ch.activity.setbonus', 'ch.activity.streak',
+  ];
+  const en = (k: string) => metin(EN.sayfalar[k]);
+  const tr = (k: string) => metin(TR.sayfalar[k]);
+
+  it('12 sayfa EN + TR', () => {
+    for (const k of YENI) {
+      expect([k, k in EN.sayfalar, k in TR.sayfalar]).toEqual([k, true, true]);
+    }
+  });
+  it('M0 taslağının kodla çelişen cümleleri yok', () => {
+    const hepsi = YENI.map(en).join('\n');
+    expect(hepsi).not.toMatch(/1\.1×|five slots|5 slots|×2 reward|Bronze|Silver|Silkroad merchants: the market/i);
+  });
+  it('ch.pro.actions: REINFORCE = long · ATTACK = short; işlem ücreti 0; toplu kapanış teminatla sınırlı', () => {
+    expect(kaynak('src/features/leverage/sanitize-side.ts')).toMatch(/DB_TO_DIRECTION = \{ ATTACK: 'SHORT', REINFORCE: 'LONG' \}/);
+    expect(kaynak('src/features/leverage/deployment/deployment.service.ts')).toMatch(/const calculateFee = \([^)]*\) => 0;/);
+    expect(en('ch.pro.actions')).toMatch(/Reinforce opens a long[^.]*\. Attack opens a short/);
+    expect(en('ch.pro.actions')).toMatch(/Pro takes no trading fee/);
+    expect(en('ch.pro.actions')).toMatch(/a loss never takes more than the position’s margin/);
+  });
+  it('ch.pro.edge: seviye + 1 ve reforge bedeli (refinement.service)', () => {
+    const r = kaynak('src/features/refinement/refinement.service.ts');
+    expect(r).toMatch(/calcP1xCost = \(targetLevel: number\): number => targetLevel \* 1_000_000_000/);
+    expect(r).toMatch(/calcGoldCost = \(targetLevel: number\): number => targetLevel;/);
+    expect(r).toMatch(/BOOST_CHANCE_PER_SCROLL = 5;/);
+    expect(r).toMatch(/MAX_BOOST_SCROLLS = 5;/);
+    expect(r).toMatch(/Math\.max\(chance, 25\)/);
+    expect(en('ch.pro.edge')).toContain('a +1 Keyboard trades at 2x');
+    expect(en('ch.pro.edge')).toContain('going to +2 costs 2 gold and 2,000,000,000 P1X');
+    expect(tr('ch.pro.edge')).toContain('2 gold ve 2.000.000.000 P1X');
+    expect(en('ch.pro.edge')).toMatch(/floor of 25%; Boost Scrolls add 5% each, up to five/);
+  });
+  it('ch.pro.equipment + ch.activity.loadout: üç yuva (user.item.service)', () => {
+    expect(kaynak('src/features/user/item/user.item.service.ts')).toMatch(/if \(slot < 1 \|\| slot > 3\)/);
+    expect(en('ch.pro.equipment')).toContain('one of the three Crypto slots');
+    expect(en('ch.activity.loadout')).toContain('Each game has three equipment slots.');
+  });
+  it('ch.item.offers: takas 30 dk (barter.service)', () => {
+    expect(kaynak('src/features/barter/barter.service.ts')).toMatch(/BARTER_OMUR_DK = 30;/);
+    expect(en('ch.item.offers')).toContain('30 minutes to agree');
+    expect(tr('ch.item.offers')).toContain('anlaşmak için 30 dakika');
+  });
+  it('ch.activity.dailyop: hedef ve çarpan aralığı (DAILY_CHALLENGE_MODIFIERS)', () => {
+    const c = kaynak('src/features/daily-challenge/daily-challenge.config.ts');
+    const hedef = [...c.matchAll(/targetScore: (\d+)/g)].map((m) => +m[1]);
+    const carpan = [...c.matchAll(/bonusMultiplier: ([\d.]+)/g)].map((m) => +m[1]);
+    expect(hedef).toHaveLength(7);
+    expect(kaynak('src/features/daily-challenge/daily-challenge.service.ts')).toMatch(/DAILY_REWARD_BASE_P1X = 100;/);
+    expect(en('ch.activity.dailyop')).toContain(`Seven ops rotate with the UTC day. Each sets a chain target from ${Math.min(...hedef)} to ${Math.max(...hedef)} and a purse of 100 P1X × its multiplier, from ${Math.min(...carpan)}× to ${Math.max(...carpan)}×.`);
+  });
+  it('ch.activity.setbonus: üç eşya ve çerçeve eşikleri (v3-badge)', () => {
+    const b = kaynak('src/features/v3-badge/badge.service.ts');
+    expect(b).toMatch(/REQUIRED_ITEMS = 3;/);
+    const esik = [...b.matchAll(/if \(paragon >= (\d+)\) return \d;/g)].map((m) => +m[1]).sort((x, y) => x - y);
+    expect(esik).toEqual([1000, 1100, 2000, 3000, 4000]);
+    expect(en('ch.activity.setbonus')).toContain('Any three items equipped');
+    expect(en('ch.activity.setbonus')).toContain('its frame grows at 1,100, 2,000, 3,000 and 4,000');
+  });
+  it('ch.activity.streak: P1X bonusu, SK gold talebi ve tetikleyiciler koddan', () => {
+    const m = kaynak('src/features/mission/mission.progress.service.ts');
+    expect(m).toMatch(/DAILY_STREAK_P1X_PER_DAY = 1000;/);
+    expect(m).toMatch(/isFirstChainOfDay = type === 'EXECUTE';/);
+    expect(en('ch.activity.streak')).toContain('streak days × 1,000 P1X');
+    const g = kaynak('src/features/sk-cekirdek/sk.config.ts').match(/streak: \{ baseGold: (\d+), stepGold: (\d+), capGold: (\d+) \}/)!;
+    expect(en('ch.activity.streak')).toContain(`${g[1]} gold on day 1, ${g[2]} more each day, up to ${g[3]}`);
+    // LFK, Merge Fall ve Arena seri işlemez → ⓘ'de tasarım işaretli.
+    for (const f of ['sk-lfk/lfk.service.ts', 'sk-merge-fall/merge-fall.service.ts', 'sk-arena/mac.service.ts', 'sk-arena/duel.ts', 'sk-arena/royale.ts']) {
+      expect([f, /recordActivity\(/.test(kaynak(`src/features/${f}`))]).toEqual([f, false]);
+    }
+    expect(en('ch.activity.streak')).toContain('Design, not in the game yet: LFA runs, Merge Fall games and PvP Arena matches counting.');
+    expect(tr('ch.activity.streak')).toContain('Tasarım, henüz oyunda değil: LFA koşularının');
   });
 });

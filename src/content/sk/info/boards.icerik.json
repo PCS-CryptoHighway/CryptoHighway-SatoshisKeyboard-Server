@@ -33,13 +33,13 @@
   "boards.play": {
    "baslik": "Fun leaderboards",
    "zincir": "both",
-   "nedir": "Every Fun module has its own board; today two are on the game server.",
+   "nedir": "Every Fun module has its own board; the game server ranks six today and pays two.",
    "nasil": [
     "Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs such as badges, profile pictures and frames.",
     "No KEYS: KEYS come only from Ranked’s cryptomarket.",
     "Trial keyboards count here."
    ],
-   "prototip": "On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit). Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. Design, not in the game yet: manipulation mode, LFA, Merge Fall and PvP Arena boards. No NFTs are paid at the cutoff.",
+   "prototip": "On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit) are paid. Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today’s players but aren’t paid yet. No NFTs are paid at the cutoff.",
    "urun": "Game server; H2O paid by the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules"

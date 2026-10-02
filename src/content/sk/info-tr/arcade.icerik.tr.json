@@ -1,18 +1,18 @@
 {
  "grup": "arcade",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "arcade.page": {
    "baslik": "Arcade",
    "nedir": "Canlı fiyatlarda yukarı-aşağı turları; tahmin arcade'i biçiminde bir Fun modülü.",
    "nasil": [
     "Bugün 12 havuz: BTC ve SOL'de 1 dakikalık turlar; BTC, ETH, SOL, JUP ve PAXG'de 5 ve 15 dakikalık turlar. Bunlar yalnız canlı fiyat referansı olarak geçer. KEYS ve H2O havuzları henüz oyunda değil; hisse havuzu yok.",
-    "Fun, Ranked ve manipülasyon modundaki sanal dolar bakiyesinin aynısı.",
-    "Tasarım, henüz oyunda değil: her Fun modülü gibi H2O, gold, kozmetik ve prestij NFT'si ödeyen kendi liderlik tablosu. KEYS yok. Bugün tablo günün kârını sıralar, ödeme yapmaz.",
+    "Fun ve manipülasyon modundaki sanal dolar bakiyesinin aynısı.",
+    "Kendi liderlik tablosu, Fun tablosu gibi 00:00 UTC kesiminde H2O ve gold öder. Tasarım, henüz oyunda değil: kozmetik ve prestij NFT'si. KEYS yok.",
     "Şans eğlencenin parçası."
    ],
-   "prototip": "Oyun sunucusunda: Binance piyasalarında 12 havuz, her biri kendi saatinde, bütün oyuncuların paylaştığı turlar; canlı fiyatı akmayan havuz OFFLINE görünür ve giriş almaz. Arcade tablosu bugünün gerçek kârını sıralar; ödülleri henüz oyunda değil.",
+   "prototip": "Oyun sunucusunda: Binance piyasalarında 12 havuz, her biri kendi saatinde, bütün oyuncuların paylaştığı turlar; canlı fiyatı akmayan havuz OFFLINE görünür ve giriş almaz. Arcade tablosu bugünün gerçek kârını sıralar; günlük kesim ilk 100'e H2O ve gold öder.",
    "dengeler": [
     "Aynı anda yirmiden çok havuz açık; ilk sürümün az oyuncusuyla çoğu sığ kalır.",
     "Para engeli yokken çok hesapla Arcade'in H2O'su çiftlenebilir.",
@@ -116,11 +116,11 @@
    "baslik": "Arcade liderlik tablosu",
    "nedir": "Bugünün Arcade kârı, sıralı.",
    "nasil": [
-    "Bugünün penceresi UTC günüdür. Tasarım, henüz oyunda değil: günlük kesimde sıfırlanma.",
-    "Tasarım, henüz oyunda değil: H2O ve gold aynı dik 1/sıra eğrisiyle, üstüne her Fun modülü gibi kozmetik ve prestij NFT'si.",
+    "Pencere UTC günüdür; 00:00 UTC kesiminde yeniden başlar.",
+    "Aynı dik 1/sıra eğrisiyle H2O ve gold, kesimde ilk 100'e: günde 400 H2O ve 250 gold. Tasarım, henüz oyunda değil: her Fun modülü gibi kozmetik ve prestij NFT'si.",
     "Arcade kârı asla Ranked'in KEYS şeritlerine sayılmaz."
    ],
-   "prototip": "Oyun sunucusunda: gerçek oyuncular bugünün kapanmış kârına göre sıralı, ilk 100. Henüz ödül ödenmez."
+   "prototip": "Oyun sunucusunda: gerçek oyuncular bugünün kapanmış kârına göre sıralı, ilk 100; günlük kesim onlara H2O ve gold öder."
   }
  }
 }

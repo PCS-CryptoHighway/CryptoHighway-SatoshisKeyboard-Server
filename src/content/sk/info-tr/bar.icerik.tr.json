@@ -1,11 +1,11 @@
 {
  "grup": "bar",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "bar.usd": {
    "baslik": "Sanal dolar",
-   "nedir": "Sanal bakiyen; işlem yapan her modun ortak bakiyesi: bugün Fun, Ranked, LFA odak seansları ve Arcade turları. Tasarım, henüz oyunda değil: manipülasyon modu ve PvP Arena’nın kendi eşit $1.000’ı.",
+   "nedir": "Sanal bakiyen; işlem yapan her modun ortak bakiyesi: bugün Fun, Arcade turları, manipülasyon modu, LFA odak seansları ve PvP Arena maçları; seans ya da maç $1.000'ını buradan alır, kalanı geri verir. Tasarım, henüz oyunda değil: Ranked işlemleri.",
    "nasil": [
     "Birikir. Günlük sıfırlama yok.",
     "Sıfıra inerse gold ile doldurma henüz oyunda yok.",
@@ -30,13 +30,13 @@
    "baslik": "H2O · Su",
    "nedir": "Tasarım, henüz oyunda değil: klavyendeki AI’ı soğutan su, Solana’da sabit arzlı bir SPL token.",
    "nasil": [
-    "Ranked pillerine, Scroll ve kozmetik paketlerine, eşyaları NFT basmaya harcanır.",
-    "Harcanan H2O yakılmaz: hazineye döner, yeniden satılır ya da Fun ödülü olarak ödenir. Ağ ücretleri ve NFT basım maliyeti şirkete gider.",
-    "Bugün başlangıç paketinden kazanılır: 40 H2O. Tasarım, henüz oyunda değil: Fun modülü liderlik tabloları, satın almalar ve lansmanın Rewards Hub kampanyası."
+    "Bugün Scroll ve kozmetik paketlerine harcanır. Tasarım, henüz oyunda değil: Ranked pilleri ve eşyaları NFT basmak.",
+    "Tasarım, henüz oyunda değil: harcanan H2O'nun hazineye dönüp yeniden satılması ya da Fun ödülü olarak ödenmesi; ağ ücretleri ve NFT basım maliyetinin şirkete gitmesi.",
+    "Bugün başlangıç paketinden (40 H2O), günlük kesimin Fun ve Arcade tablolarından, ödüllü reklamdan (2 H2O, günde en çok 3) ve App Store satın almalarından (üç paket) kazanılır. Tasarım, henüz oyunda değil: öteki Fun modülü tabloları ve lansmanın Rewards Hub kampanyası."
    ],
-   "prototip": "Oyun sunucusunda oyun içi bir bakiye: başlangıç paketi 40 H2O ekler; token yok. Harcanması ve üst çubuk çipi henüz oyunda değil — çip tire gösterir.",
+   "prototip": "Oyun sunucusunda yüzde birlerle tutulan, iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O: başlangıç paketi 40 H2O ekler; günlük kesim, ödüllü reklam ve App Store satın almaları ekler; Scroll ve kozmetik paketleri harcar, H2O ile açılan paket H2O ile geri satılır. Hesabında kalır: öteki oyunculara ya da Item Terminal'de satılamaz. Solana token'ı henüz oyunda değil.",
    "dengeler": [
-    "Kilide kadar hazine kuralları şirketin sözüne dayanır."
+    "H2O gerçek paraya mal olur ve oyun daha çok alman için asla indirim önermez. Tasarım, henüz oyunda değil: kilitlenene dek şirketin sözüne dayanan hazine kuralları."
    ]
   },
   "bar.trial": {
@@ -69,10 +69,10 @@
    "baslik": "Cüzdanın",
    "nedir": "Oyunun içinde profil gibi gösterilen cüzdanın.",
    "nasil": [
-    "KEYS, H2O ve NFT'ler zincirden okunur ve burada gösterilir.",
-    "Günlük ödüller kesimde doğrudan cüzdanına gider ve saniyeler içinde, cüzdan uygulamanda da görünür."
+    "Tasarım, henüz oyunda değil: KEYS, H2O ve NFT'lerin zincirden okunup burada gösterilmesi.",
+    "Günlük ödüller 00:00 UTC kesiminde oyun içi bakiyene düşer. Tasarım, henüz oyunda değil: zincirdeki cüzdanına ödenmeleri ve saniyeler içinde cüzdan uygulamanda da görünmeleri."
    ],
-   "prototip": "Oyun içi cüzdan. Adres kimseye ait değil, zincirde hiçbir şey imzalanmaz."
+   "prototip": "Bakiyelerin oyun sunucusunda: sanal dolar, gold ve H2O. Henüz cüzdan adresi yok; zincirde hiçbir şey okunmaz ya da imzalanmaz."
   },
   "bar.standard": {
    "baslik": "Kendi klavyen",

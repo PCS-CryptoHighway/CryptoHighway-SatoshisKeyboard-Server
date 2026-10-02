@@ -8,26 +8,21 @@
  "gruplanmamis": 0,
  "urunSatiri": 192,
  "kapsamAlan": 4,
- "duzeltilenAlan": 391,
- "markaAlan": 61,
+ "duzeltilenAlan": 415,
+ "markaAlan": 60,
  "elYazisi": {
   "grup": [
-   "ch"
+   "ch",
+   "overlay"
   ],
-  "sayfa": 6
+  "sayfa": 54
  },
  "dil": "en",
  "tr": {
   "durum": "kismi",
   "onayli": [
    "agent",
-   "arcade",
-   "arena",
-   "bar",
-   "boards",
-   "ch",
    "council",
-   "craft",
    "events",
    "forge",
    "gift",
@@ -37,9 +32,7 @@
    "landing",
    "launch",
    "legend",
-   "lfa",
    "manip",
-   "mf",
    "notify",
    "packs",
    "perps",
@@ -53,11 +46,20 @@
    "transparency",
    "trial",
    "vote",
-   "wallet",
    "week"
   ],
   "bekleyen": [
-   "btcfall"
+   "arcade",
+   "arena",
+   "bar",
+   "boards",
+   "btcfall",
+   "ch",
+   "craft",
+   "lfa",
+   "mf",
+   "overlay",
+   "wallet"
   ]
  }
 }

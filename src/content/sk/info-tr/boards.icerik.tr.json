@@ -1,7 +1,7 @@
 {
  "grup": "boards",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "sayfalar": {
   "boards.periods": {
    "baslik": "Günlük, haftalık, aylık, tüm zamanlar",
@@ -25,13 +25,13 @@
   },
   "boards.play": {
    "baslik": "Fun liderlik tabloları",
-   "nedir": "Her Fun modülünün kendi tablosu var; bugün ikisi oyun sunucusunda.",
+   "nedir": "Her Fun modülünün kendi tablosu var; oyun sunucusu bugün altısını sıralar, ikisine öder.",
    "nasil": [
     "Ödüller: 00:00 UTC kesiminde ödenen H2O ve gold. Tasarım, henüz oyunda değil: rozet, profil resmi, çerçeve gibi kozmetik ve prestij NFT'leri.",
     "KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Deneme klavyeleri burada sayılır."
    ],
-   "prototip": "Bugün oyun sunucusunda: kripto piyasası tablosu (son kesimden beri kapanan Fun pozisyonları, net PnL %'sine göre) ve Arcade tablosu (uzlaşan turların kârı). Her biri kesimde ilk 100'üne aynı 1/sıra eğrisiyle öder — kripto piyasası 1.000 H2O ve 500 gold, Arcade 400 H2O ve 250 gold; eğrinin ödemediği kısım basılmaz. Tasarım, henüz oyunda değil: manipülasyon modu, LFA, Merge Fall ve PvP Arena tabloları. Kesimde NFT ödenmez."
+   "prototip": "Bugün oyun sunucusunda ödenenler: kripto piyasası tablosu (son kesimden beri kapanan Fun pozisyonları, net PnL %'sine göre) ve Arcade tablosu (uzlaşan turların kârı). Her biri kesimde ilk 100'üne aynı 1/sıra eğrisiyle öder — kripto piyasası 1.000 H2O ve 500 gold, Arcade 400 H2O ve 250 gold; eğrinin ödemediği kısım basılmaz. Manipülasyon modu, LFA, Merge Fall ve PvP Arena tabloları bugünün oyuncularını sıralar ama henüz ödenmez. Kesimde NFT ödenmez."
   },
   "boards.records": {
    "baslik": "Kayıtlar kesimden sonra açılır",
