@@ -405,6 +405,11 @@ function kayitTuru(m: Mum): 'mum' | 'ornek' {
 /** Sıradaki olayın plan saati: parça k (START + k × aralık) ya da bitiş. */
 const siradakiOlay = (r: ZamanaYaymaDurumu) => (r.B.fills.length < r.n ? r.startAt + r.B.fills.length * r.ivMs : r.endAt)
 
+/** Worker (TS-1) için: açık turun sıradaki olay saati — o an canlı 1s örnek, kopuşta o saatten sonraki ilk aggTrade verilir. */
+export function zamanaYaymaSiradakiOlayMs(durum: ZamanaYaymaDurumu): number {
+  return siradakiOlay(durum)
+}
+
 /** Bir 1m mumun fiyatlarını yola işler (dolum anını içermediği bilinen mum). */
 function yolaIsle(r: ZamanaYaymaDurumu, m: { open: number; high: number; low: number; close: number }): void {
   for (const p of [m.open, m.high, m.low, m.close]) isaretle(r, p)
@@ -461,11 +466,12 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
       if (r.bekleyen && m.openTime > r.bekleyen.closeTime) yolaIsle(r, r.bekleyen)
       r.bekleyen = null
       const kaynak = (m as FiyatOrnegi).kaynak
-      while (r.B.fills.length < r.n && m.openTime >= r.startAt + r.B.fills.length * r.ivMs) {
+      // tek kural: sıradaki olayın plan saati (`siradakiOlay`) — parçalar, sonra bitiş
+      while (r.B.fills.length < r.n && m.openTime >= siradakiOlay(r)) {
         yeni.push(parcaAl(r, m.open, m.openTime, kaynak))
         isaretle(r, m.open)
       }
-      if (r.B.fills.length === r.n && m.openTime >= r.endAt) {
+      if (r.B.fills.length === r.n && m.openTime >= siradakiOlay(r)) {
         isaretle(r, m.open)
         const sonuc = sonucla(r, m.open, m.openTime, kaynak, sayiSabiti(sabitler, 'BERABERE'))
         return {

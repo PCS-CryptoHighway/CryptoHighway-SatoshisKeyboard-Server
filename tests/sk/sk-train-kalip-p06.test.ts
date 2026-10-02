@@ -34,6 +34,7 @@ import {
   ARALIK_MS,
   P06_SABITLERI,
   fiyatOrnegi,
+  zamanaYaymaSiradakiOlayMs,
   YURUTME_ARALIGI,
   zamanaYaymaAnlik,
   zamanaYaymaKalibi,
@@ -382,6 +383,39 @@ describe('D · karar, uç işleyicisi, oyuncu yokken, bırakma', () => {
     saat(bitis.closeTime + 1);
     motor.mumlariIsle(tur.id, [bitis]);
     expect(tur.durum).toBe('KAPANDI');
+  });
+
+  it('plan saatinden ÖNCEKİ örnek dolum yapmaz (yol fiyatı); dolum plan saatine eşit/sonraki ilk işlemden', async () => {
+    const w = VEKTORLER.find((x) => x.karar.aralik === '1h')!;
+    const T1 = w.pilot.startAt + ARALIK_MS['1h']!;
+    const onceki = w.mumlar.map(mum).find((m) => m.closeTime < T1 && m.closeTime + 1 >= T1 - 60_000)!;
+    expect(T1 - onceki.closeTime).toBeLessThan(5_000); // plan saatinden < 5 sn önce
+    // 1m kapanışı = o ana kadarki son işlem fiyatı (tik örneği anlamı); gerçek kayıt
+    const ornek = fiyatOrnegi(onceki.closeTime, onceki.close, `mum-1m-kapanis:${onceki.openTime}`);
+    const { tur, besle } = kur(w);
+    expect(zamanaYaymaSiradakiOlayMs(tur.durumVerisi as ZamanaYaymaDurumu)).toBe(T1);
+    const akis = [...kayitlar(w), ornek].sort((a, b) => a.openTime - b.openTime);
+    await besle(akis.filter((m) => m.openTime <= ornek.openTime));
+    expect((tur.durumVerisi as ZamanaYaymaDurumu).B.fills).toHaveLength(1); // önceki örnek doldurmadı
+    await besle(akis.filter((m) => m.openTime > ornek.openTime && m.openTime <= w.ornekler[0]!.t));
+    const d = tur.durumVerisi as ZamanaYaymaDurumu;
+    expect(d.B.fills[1]).toMatchObject({ t: w.ornekler[0]!.t, p: w.ornekler[0]!.p, kaynak: w.ornekler[0]!.kaynak });
+    expect(zamanaYaymaSiradakiOlayMs(d)).toBe(T1 + ARALIK_MS['1h']!);
+  });
+
+  it('plan BİTİŞİNDEN önceki örnek bitirmez; bitiş plan bitişine eşit/sonraki ilk işlemden', async () => {
+    const w = VEKTORLER.find((x) => x.karar.aralik === '1h')!;
+    const sonMum = w.mumlar.map(mum).find((m) => m.closeTime < w.pilot.endAt && m.closeTime + 1 >= w.pilot.endAt - 60_000)!;
+    expect(w.pilot.endAt - sonMum.closeTime).toBeLessThan(5_000);
+    const ornek = fiyatOrnegi(sonMum.closeTime, sonMum.close, `mum-1m-kapanis:${sonMum.openTime}`);
+    const { tur, besle } = kur(w);
+    const akis = [...kayitlar(w), ornek].sort((a, b) => a.openTime - b.openTime);
+    await besle(akis.filter((m) => m.openTime <= ornek.openTime));
+    expect(tur.durum).toBe('ACIK');
+    expect(zamanaYaymaSiradakiOlayMs(tur.durumVerisi as ZamanaYaymaDurumu)).toBe(w.pilot.endAt);
+    await besle(akis.filter((m) => m.openTime > ornek.openTime));
+    expect(tur.durum).toBe('KAPANDI');
+    expect((tur.sonuc as unknown as ZamanaYaymaSonucu).bitisMs).toBe(w.pilot.son.t);
   });
 
   it('dolum anını içeren 1m mum yola katılmaz; içermeyen bekleyen mum dolumdan önce işlenir', async () => {
