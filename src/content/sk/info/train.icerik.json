@@ -32,7 +32,7 @@
     "The card’s length comes from real candle time: candle size × rounds.",
     "One campaign per lesson can be open at a time.",
     "Starting needs a live price. Without one, the lesson shows OFFLINE and does not start.",
-    "The lesson’s main sentence comes at the end of the campaign, written from your own numbers."
+    "Once the campaign is over, the lesson’s main sentence appears, built from your own numbers."
    ],
    "prototip": "The game server picks this lesson from your campaigns and keeps every round; nothing lives only on your phone.",
    "kararRef": "TRAIN-MIMARI-NOTU §3.2 (derste tek açık sefer) · §3.4 GET /home (bugünün dersi), GET /dersler (süre = mum aralığı × tur), POST /dersler/:id/sefer (409 MARKET_OFFLINE) · DERSLER KARAR 30 (ana cümle seferin sonunda)"
