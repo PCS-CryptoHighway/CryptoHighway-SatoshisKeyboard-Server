@@ -1,68 +1,86 @@
 SK LFK/ARENA/ROYALE UÇLARI · MUTASYON KARNESİ (M4, 2026-10-02)
 
-M0 · dokunulmamış ağaç · tests/sk/sk-lfk-uclar.test.ts → YEŞİL  (Tests:       9 passed, 9 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-lfk-uclar.test.ts → YEŞİL  (Tests:       10 passed, 10 total)
 O1 · odak DTO'sunda pozisyon hep null
-    ✓ KIRMIZI — Tests:       2 failed, 7 passed, 9 total
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
     kendi testi kırıldı mı ('U1'): EVET
       ● U1–U2 · GET /sk/lfk/focus/:id açık odak pozisyonu › U1 · pozisyon yok → null; açılınca PositionDTO (donmuş 2,3×, seansın klavyesi); /me aynı; yabancı 404; bitince null
       ● U1–U2 · GET /sk/lfk/focus/:id açık odak pozisyonu › U2 · bayrak kapalı seans → pozisyon 1,0×, keyboard varsayılan yuva (Standard +0)
 O2 · pozisyonun klavyesi varsayılan yuva
-    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
     kendi testi kırıldı mı ('U1'): EVET
       ● U1–U2 · GET /sk/lfk/focus/:id açık odak pozisyonu › U1 · pozisyon yok → null; açılınca PositionDTO (donmuş 2,3×, seansın klavyesi); /me aynı; yabancı 404; bitince null
 O3 · kapanmış pozisyon da açık sayılır
-    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
     kendi testi kırıldı mı ('U1'): EVET
       ● U1–U2 · GET /sk/lfk/focus/:id açık odak pozisyonu › U1 · pozisyon yok → null; açılınca PositionDTO (donmuş 2,3×, seansın klavyesi); /me aynı; yabancı 404; bitince null
 B1 · lfkBoard kademesiz
-    ✓ KIRMIZI — Tests:       2 failed, 7 passed, 9 total
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
     kendi testi kırıldı mı ('U3'): EVET
       ● U3 · LFK kurulu board.reader satırında kademe › lfkBoard tier/plus kuşanılmış klavyeden; klavyesiz ve bitmiş deneme null; /me klavyesizi Standard +0 gösterir
       ● U3 · LFK kurulu board.reader satırında kademe › üç kurul TEK yardımcıdan: LFK okuyucuda, Merge Fall/Arena uç katmanında `kurulaKademe`; ikinci yardımcı yok
 B2 · /me klavyesiz satıra Standard +0 yazmaz
-    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
     kendi testi kırıldı mı ('U3'): EVET
       ● U3 · LFK kurulu board.reader satırında kademe › lfkBoard tier/plus kuşanılmış klavyeden; klavyesiz ve bitmiş deneme null; /me klavyesizi Standard +0 gösterir
 R1 · royale bataryası K1 sabiti
-    ✓ KIRMIZI — Tests:       3 failed, 6 passed, 9 total
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
     kendi testi kırıldı mı ('U5a'): EVET
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5a · bayrak açık: Paragon +3 koltuğu 2,3× / 2 gold, klavyesiz 1,0× / 1 gold; kalkış iadesi ÖDENEN batarya; görünümde klavyeler
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5c · oyun ortası iptal: ayaktaki koltuklara ÖDENEN batarya (RA 2, RB 1) iade edilir
 R2 · koltuk kaldıracı sabit 1
-    ✓ KIRMIZI — Tests:       2 failed, 7 passed, 9 total
-    kendi testi kırıldı mı ('U5a'): EVET
-      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5a · bayrak açık: Paragon +3 koltuğu 2,3× / 2 gold, klavyesiz 1,0× / 1 gold; kalkış iadesi ÖDENEN batarya; görünümde klavyeler
-      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
+    🔴 ÇAPA TUTMADI (0 eşleşme) — UYGULANMADI
 R3 · kalkış iadesi K1 sabiti
-    ✓ KIRMIZI — Tests:       3 failed, 6 passed, 9 total
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
     kendi testi kırıldı mı ('U5a'): EVET
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5a · bayrak açık: Paragon +3 koltuğu 2,3× / 2 gold, klavyesiz 1,0× / 1 gold; kalkış iadesi ÖDENEN batarya; görünümde klavyeler
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5c · oyun ortası iptal: ayaktaki koltuklara ÖDENEN batarya (RA 2, RB 1) iade edilir
 R4 · iptal iadesi K1 sabiti
-    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
     kendi testi kırıldı mı ('U5c'): EVET
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5c · oyun ortası iptal: ayaktaki koltuklara ÖDENEN batarya (RA 2, RB 1) iade edilir
 R5 · terminal royale pozisyonu Fun 1,0×
-    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
     kendi testi kırıldı mı ('U5b'): EVET
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
 R6 · royaleKaldiraci anlık görüntüyü okumaz
-    ✓ KIRMIZI — Tests:       1 failed, 8 passed, 9 total
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
     kendi testi kırıldı mı ('U5b'): EVET
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
 R7 · maç klavyesi bayrağa bakmaz
-    ✓ KIRMIZI — Tests:       2 failed, 7 passed, 9 total
+    ✓ KIRMIZI — Tests:       2 failed, 8 passed, 10 total
     kendi testi kırıldı mı ('U4'): EVET
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U4 · bayrak kapalı: Paragon +3 kuşanılı olsa da Fun 1,0× / 1 gold; anlık görüntü yazılır; kalkış iadesi 1 gold
       ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
 R8 · görünümde koltuk klavyesi yok
-    🔴 DERLENMEDİ — Tests:       0 total
-    kendi testi kırıldı mı ('U5a'): HAYIR
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('U5a'): EVET
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U4 · bayrak kapalı: Paragon +3 kuşanılı olsa da Fun 1,0× / 1 gold; anlık görüntü yazılır; kalkış iadesi 1 gold
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5a · bayrak açık: Paragon +3 koltuğu 2,3× / 2 gold, klavyesiz 1,0× / 1 gold; kalkış iadesi ÖDENEN batarya; görünümde klavyeler
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
+P1 · pozisyon klavyesi yardımcısı varsayılan
+    ✓ KIRMIZI — Tests:       3 failed, 7 passed, 10 total
+    kendi testi kırıldı mı ('U7'): EVET
+      ● U1–U2 · GET /sk/lfk/focus/:id açık odak pozisyonu › U1 · pozisyon yok → null; açılınca PositionDTO (donmuş 2,3×, seansın klavyesi); /me aynı; yabancı 404; bitince null
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
+      ● U7 · düello pozisyonunun klavyesi maça götürülen klavye › Paragon +3 tarafı: anlık görüntüde kimlik, you.position.keyboard o klavye (2,3×); klavyesiz taraf varsayılan yuva
+D1 · düello pozisyonu klavyesiz
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('U7'): EVET
+      ● U7 · düello pozisyonunun klavyesi maça götürülen klavye › Paragon +3 tarafı: anlık görüntüde kimlik, you.position.keyboard o klavye (2,3×); klavyesiz taraf varsayılan yuva
+D2 · düello anlık görüntüsü kimliği yazmaz
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('U7'): EVET
+      ● U7 · düello pozisyonunun klavyesi maça götürülen klavye › Paragon +3 tarafı: anlık görüntüde kimlik, you.position.keyboard o klavye (2,3×); klavyesiz taraf varsayılan yuva
+D3 · royale pozisyonu klavyesiz
+    ✓ KIRMIZI — Tests:       1 failed, 9 passed, 10 total
+    kendi testi kırıldı mı ('U5b'): EVET
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
 KONTROL · yalnız yorum (yeşil KALMALI)
-    ✓ YEŞİL — Tests:       9 passed, 9 total
+    ✓ YEŞİL — Tests:       10 passed, 10 total
 
 SONUÇ: 🔴 1 sorunlu satır
 
-NOT: R8 bu koşuda DERLENMEDİ — çapanın silinmesi `you.keyboard` başvurusunu kırıyordu (mutasyon tasarımı). Çapa derlenir hâle getirildi (`keyboard: null as unknown as MacKlavyesi`) ve R8 tek başına yeniden ölçüldü: sk-lfk-uclar-mutasyon-karnesi-R8.txt → KIRMIZI, kendi testi U5a. Toplam 13/13 + kontrol yeşil.
+NOT: R2 bu koşuda ÇAPA TUTMADI — düello/royale düzeltmesi (a2773037) aynı satıra `keyboardId` ekledi (mutasyon çapası, kod değil). Çapa güncellendi ve R2 tek başına yeniden ölçüldü: sk-lfk-uclar-mutasyon-karnesi-R2.txt → KIRMIZI, kendi testi U5a. Toplam 17/17 + kontrol yeşil. (Önceki -R8 karnesi bu tam koşuyla geçersiz: R8 burada KIRMIZI/U5a.)
