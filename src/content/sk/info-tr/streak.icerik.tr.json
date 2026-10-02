@@ -22,7 +22,7 @@
     "1. gün 10 gold, sonra her gün 2 fazlası, günde en çok 60 gold.",
     "Seri koparsa 1. günden yeniden başlar."
    ],
-   "prototip": "Onu kendin alırsın; kendiliğinden ödenmez ve UTC günü başına bir alış vardır."
+   "prototip": "Onu Apple ya da Google ile bağlı hesabınla kendin alırsın; kendiliğinden ödenmez ve UTC günü başına bir alış vardır."
   },
   "streak.milestones": {
    "baslik": "Seri kilometre taşları",

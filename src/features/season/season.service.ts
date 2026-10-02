@@ -19,6 +19,7 @@
 
 import { Prisma, PaymentProvider } from '@prisma/client';
 import { assertLinkedAccount, isRewardEligibleUser } from '../user/account-link.guard';
+import { classicOdulKapisi, classicOdulUygunMu } from '../sk-ilerleme/hesap';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -180,8 +181,16 @@ export interface SeasonHome {
    * İstemci bunu kendi türetemez (`linkedAt` istemci modelinde yok) —
    * karar sunucunun, istemci yalnız okur. Emsal: `mission.progress`
    * `isDailyStreakRewardEligible`, aynı predikattan beslenir.
+   *
+   * KARAR 53 (2026-10-02): bu alan FREE şeridin kapısıdır ve Classic ödül
+   * yükleminden (`sk-ilerleme/hesap.ts` › `classicOdulUygunMu`) gelir —
+   * bayrak açıkken yalnız Apple/Google bağlaması açar; e-posta hesabı
+   * `false` görür. PREMIUM şerit parası ödenmiş değerdir, kalıcı hesap
+   * yeter: onun cevabı `premiumRewardEligible`.
    */
   rewardEligible: boolean;
+  /** PREMIUM şerit toplanabilir mi (CH `isRewardEligible` — B1: ödenen teslim edilir). */
+  premiumRewardEligible: boolean;
   season?: {
     code: string;
     title: string;
@@ -235,6 +244,13 @@ export interface SeasonHome {
     label: string | null;
     claimed: boolean;
     claimable: boolean;
+    /**
+     * KARAR 53 (d) — kazanılmış ve alınmamış AMA bu hesapta kapısı kapalı
+     * (FREE: Apple/Google bağlaması yok · PREMIUM: kalıcı hesap yok). İstemci
+     * bu düğümde "Topla" yerine bağlama yolunu çizer; ilerleme silinmez,
+     * bağlanınca toplanır.
+     */
+    linkRequired: boolean;
   }>;
   /**
    * 🔴 GÜNLÜK KOTA — SESSİZ KAYBIN GÖRÜNEN YÜZÜ (2026-09-10).
@@ -380,14 +396,17 @@ async function countClaimableInSeason(
 export async function getSeasonHome(userId: string, now: Date = new Date()): Promise<SeasonHome> {
   // Tek ölçüm, tüm dönüş yollarında aynı cevap. Sezon KAPALI olsa bile
   // misafirlik durumu geçerlidir — istemci kartı çizmeden önce bilir.
-  const rewardEligible = await isRewardEligibleUser(userId);
-  if (!(await seasonEnabled(userId))) return { available: false, rewardEligible };
+  const [rewardEligible, premiumRewardEligible] = await Promise.all([
+    classicOdulUygunMu(userId),
+    isRewardEligibleUser(userId),
+  ]);
+  if (!(await seasonEnabled(userId))) return { available: false, rewardEligible, premiumRewardEligible };
   const { active, archived } = await getClaimCandidateSeasons(userId, now);
   // Aktif sezon yoksa: oyuncunun ilerlemesi olan EN SON bitmiş sezon arşiv
   // modunda açılır — ama YALNIZ toplanacak bir şey varsa (aşağıda kontrol
   // edilir). Boş bir arşiv kartı göstermek ölü buton olurdu.
   const season = active ?? archived[0];
-  if (!season) return { available: false, rewardEligible };
+  if (!season) return { available: false, rewardEligible, premiumRewardEligible };
   const isArchived = season.id !== active?.id;
 
   const progress = await ensureProgress(userId, season.id);
@@ -420,6 +439,7 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
     const claimed = claimedSet.has(`${rt.tier}:${rt.track}`);
     const earned = rt.tier <= tier;
     const trackOpen = rt.track === TRACK_FREE || progress.premium;
+    const kapiAcik = rt.track === TRACK_FREE ? rewardEligible : premiumRewardEligible;
     return {
       tier: rt.tier,
       track: rt.track,
@@ -428,11 +448,12 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
       label: rt.label,
       claimed,
       claimable: earned && trackOpen && !claimed,
+      linkRequired: earned && trackOpen && !claimed && !kapiAcik,
     };
   });
 
   // Arşiv modunda toplanacak hiçbir şey kalmadıysa ekran açılmaz.
-  if (isArchived && !tiers.some(t => t.claimable)) return { available: false, rewardEligible };
+  if (isArchived && !tiers.some(t => t.claimable)) return { available: false, rewardEligible, premiumRewardEligible };
 
   const xpIntoTier = progress.xp - tier * season.xpPerTier;
   const xpForNextTier = tier >= season.maxTier ? 0 : season.xpPerTier;
@@ -462,6 +483,7 @@ export async function getSeasonHome(userId: string, now: Date = new Date()): Pro
   return {
     available: true,
     rewardEligible,
+    premiumRewardEligible,
     ...(pendingArchives.length ? { pendingArchives } : {}),
     ...(kota ? { dailyQuota: kota.quota, doubleYield: kota.doubleYield } : {}),
     season: {
@@ -607,8 +629,11 @@ export async function claimReward(
   track: string,
   now: Date = new Date(),
 ): Promise<SeasonClaimResult> {
-  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
+  // MİSAFİR S2 — ÇEKEN ödül kapısı: her iki şerit de kalıcı hesap ister.
   await assertLinkedAccount(userId);
+  // KARAR 53 — FREE şerit para basan Classic kapısıdır → Apple/Google
+  // bağlaması. PREMIUM parası ödenmiş değerdir (B1): kalıcı hesap yeter.
+  if (track === TRACK_FREE) await classicOdulKapisi(userId);
   if (!(await seasonEnabled(userId))) throw new HttpError(404, 'Season not available');
   if (track !== TRACK_FREE && track !== TRACK_PREMIUM) {
     throw new HttpError(400, 'Invalid track');
@@ -753,10 +778,18 @@ export async function claimAll(
   // Arşiv ödülleri `pendingArchives` ile SAYI olarak zaten gösteriliyordu;
   // gösterilen ama toplanamayan ödül, gösterilmeyeninden daha kötüdür.
   const { all: adaySezonlar } = await getClaimCandidateSeasons(userId, now);
-  const claimable: Array<{ tier: number; track: string }> = [];
+  const kazanilan: Array<{ tier: number; track: string }> = [];
   for (const sezon of adaySezonlar) {
-    claimable.push(...(await claimableInSeason(userId, sezon)));
+    kazanilan.push(...(await claimableInSeason(userId, sezon)));
   }
+
+  // KARAR 53 — FREE şerit yalnız Apple/Google bağlı hesapta toplanır;
+  // PREMIUM (ödenmiş) her kalıcı hesapta. Bağlı olmayan hesapta FREE
+  // kalemleri listeden düşer (ilerleme silinmez, bağlanınca toplanır).
+  // Toplanacak tek şey FREE ise sessiz `{granted: []}` YOK: duvar söylenir.
+  const freeAcik = await classicOdulUygunMu(userId);
+  const claimable = freeAcik ? kazanilan : kazanilan.filter(t => t.track !== TRACK_FREE);
+  if (claimable.length === 0 && kazanilan.length > 0) await classicOdulKapisi(userId);
 
   const granted: SeasonClaimResult[] = [];
   for (const t of claimable) {

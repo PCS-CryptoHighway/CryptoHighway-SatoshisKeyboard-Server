@@ -30,7 +30,7 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
-import { assertLinkedAccount, isRewardEligibleUser } from '../user/account-link.guard';
+import { classicOdulKapisi, classicOdulUygunMu } from '../sk-ilerleme/hesap';
 import { rekorlariOku } from '../user/user-record.service';
 import {
   DEFTER_ANAHTAR_ONEKI,
@@ -120,7 +120,7 @@ export async function defteriOku(userId: string): Promise<DefterOkuma> {
   const [sayaclar, alinan, odulUygun] = await Promise.all([
     sayaclariTopla(userId),
     alinanBasamaklar(userId),
-    isRewardEligibleUser(userId),
+    classicOdulUygunMu(userId),
   ]);
 
   return {
@@ -156,8 +156,8 @@ export async function basamakTopla(
   const basamak: DefterBasamak | undefined = basamakBul(basamakKodu);
   if (!basamak) throw new HttpError(404, 'Rung not found', undefined, 'DEFTER_RUNG_UNKNOWN');
 
-  // Misafir/doğrulanmamış hesap: 403 + ACCOUNT_LINK_REQUIRED (tek predikat).
-  await assertLinkedAccount(userId);
+  // Bağlanmamış hesap: 403 + ACCOUNT_LINK_REQUIRED (KARAR 53 — `hesap.ts` tek yüklem).
+  await classicOdulKapisi(userId);
 
   const sayaclar = await sayaclariTopla(userId);
   const deger = sayaclar[basamak.sayac] ?? 0;

@@ -1,5 +1,6 @@
 import prisma from '../../core/config/db';
 import { isRewardEligible } from '../user/account-link.guard';
+import { BAGLI_SECIMI, classicKuraliAcikMi, classicOdulUygun, classicOdulUygunMu } from '../sk-ilerleme/hesap';
 import logger from '../../core/config/logger';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
@@ -243,16 +244,24 @@ export const recordActivity = async (
           // 403 fırlatır ve misafirin OYNAMASINI engellerdi. Misafirin serisi
           // gerçek bir ilerlemedir ve hesabını bağladığında onunla gelir;
           // ödenmeyen tek şey P1X'tir. Kapı fırlatmaz, yalnız ödemeyi keser.
+          //
+          // KARAR 53 (2026-10-02): aynı kalıp e-posta hesabına da uygulanır —
+          // ödeme Classic ödül yükleminden (`sk-ilerleme/hesap.ts`): bayrak
+          // açıkken yalnız Apple/Google bağlı hesap. Cüzdan satırı AYNI
+          // transaction'da okunur. Geriye dönük ödeme yok (o gün ödenen ödül).
           let dailyP1xReward = '0';
           const claimant = await tx.user.findUnique({
             where: { id: userId },
             select: { isGuest: true, linkedAt: true, isVerified: true },
           });
-          const rewardEligible = isDailyStreakRewardEligible({
-            isGuest: claimant?.isGuest ?? null,
-            linkedAt: claimant?.linkedAt ?? null,
-            isVerified: claimant?.isVerified ?? null,
-          });
+          let rewardEligible = false;
+          if (isFirstChainOfDay) {
+            const kuralAcik = await classicKuraliAcikMi(userId);
+            const cuzdan = kuralAcik
+              ? await tx.skWallet.findUnique({ where: { userId }, select: BAGLI_SECIMI })
+              : null;
+            rewardEligible = classicOdulUygun({ kuralAcik, hesap: claimant, cuzdan });
+          }
           if (isFirstChainOfDay && rewardEligible) {
             dailyP1xReward = computeDailyStreakP1xReward(newStreak);
             if (dailyP1xReward !== '0') {
@@ -683,10 +692,6 @@ export const ackStreakCeremony = async (userId: string, days: number[]): Promise
 
 export const getProgress = async (userId: string) => {
   const progress = await getOrCreateProgress(userId);
-  const claimant = await prisma.user.findUnique({
-    where: { id: userId },
-    select: { isGuest: true, linkedAt: true, isVerified: true },
-  });
   const kirilma = await kirilmaGercegi(userId, progress);
   const pendingCeremony = await bekleyenSeremoni(userId);
   // Kırılma kartı "işaretlerin mühürlü kalır" der — bu cümle yalnız GERÇEKTEN mühür
@@ -720,11 +725,8 @@ export const getProgress = async (userId: string) => {
     // Effort metriği: tüm zamanların en yüksek peak APS değeri (Streak page "EFFORT" tile).
     bestPeakAps: progress.bestPeakAps,
     // Günlük streak P1X'i bu hesaba ÖDENİR Mİ — vaadin ekranda basılıp
-    // basılmayacağına bu alan karar verir (yukarıdaki tek kaynak).
-    dailyRewardEligible: isDailyStreakRewardEligible({
-      isGuest: claimant?.isGuest ?? null,
-      linkedAt: claimant?.linkedAt ?? null,
-      isVerified: claimant?.isVerified ?? null,
-    }),
+    // basılmayacağına bu alan karar verir. KARAR 53: ödeme yolu ile aynı
+    // Classic yüklemi (`sk-ilerleme/hesap.ts`).
+    dailyRewardEligible: await classicOdulUygunMu(userId),
   };
 };
