@@ -11,11 +11,103 @@
  *   POST /sefer/:id/tur · POST /tur/:id/karar ................... TS-1 + TS-2x (kalıp işleyicisi)
  *   GET  /sinyaller ............................................. TS-2b
  *   GET  /dersler · /dersler/:id · POST /dersler/:id/sefer · GET /sefer/:id — §8.1'de sahibi yazılı değil (orkestra)
+ *
+ * TS-1 (2026-10-02): orkestra kapsam eki (d) dört sahipsiz ucu TS-1'e verdi;
+ * tur uçları da tur makinesiyle birlikte açıldı. Kalıba özgü karar gövdesi
+ * kalıbın `dogrula`/`kararVer`inde (TS-2x); kalıbı kayıtlı olmayan ders
+ * oynanamaz → listede yok, 404 (uç açık ama yapılmamış ders gösterilmez).
  */
 import { Router } from 'express';
+
+import { dersHandler, derslerHandler, kararHandler, seferAcHandler, seferHandler, turAcHandler } from './tur.controller';
 
 export const SK_TRAIN_BAYRAGI = 'SK_TRAIN_ENABLED';
 
 const router = Router();
+
+/**
+ * @openapi
+ * /sk/train/dersler:
+ *   get:
+ *     summary: Train dersleri — yalnız yayındaki ve oynanabilir (DersKartiDto[])
+ *     description: '`?yol=` yol kimliğine süzer. Kilit yalnız ustalık dersinde (KARAR 31). Accept-Language tr → TR metin.'
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: '{ data: DersKartiDto[] }' }
+ *       404: { description: SK_TRAIN_ENABLED kapalı }
+ */
+router.get('/dersler', derslerHandler);
+
+/**
+ * @openapi
+ * /sk/train/dersler/{id}:
+ *   get:
+ *     summary: Ders kartı + nasıl çalışır + kaynak izli sabitler (DersDetayDto)
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: '{ data: DersDetayDto }' }
+ *       404: { description: Bayrak kapalı · ders yok/yayında değil/oynanamaz (LESSON_NOT_FOUND) }
+ */
+router.get('/dersler/:id', dersHandler);
+
+/**
+ * @openapi
+ * /sk/train/dersler/{id}/sefer:
+ *   post:
+ *     summary: Sefer aç — idempotent (açık sefer varsa o döner)
+ *     tags: [SK]
+ *     responses:
+ *       201: { description: '{ data: SeferDto } yeni' }
+ *       200: { description: '{ data: SeferDto } açık sefer' }
+ *       404: { description: LESSON_NOT_FOUND }
+ *       409: { description: 'LESSON_LOCKED (details.kosul tek satır) · MARKET_OFFLINE' }
+ */
+router.post('/dersler/:id/sefer', seferAcHandler);
+
+/**
+ * @openapi
+ * /sk/train/sefer/{id}:
+ *   get:
+ *     summary: Sefer — defter (turlar, dolumlar, ücretler), bakiye, karne, sıradaki değerlendirme anı
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: '{ data: SeferDto }' }
+ *       404: { description: CAMPAIGN_NOT_FOUND (başkasının seferi de) }
+ */
+router.get('/sefer/:id', seferHandler);
+
+/**
+ * @openapi
+ * /sk/train/sefer/{id}/tur:
+ *   post:
+ *     summary: Tur aç — gövde { kalip, karar }; karar kalıbın kendi şemasıyla doğrulanır
+ *     parameters:
+ *       - in: header
+ *         name: Idempotency-Key
+ *         required: false
+ *         schema: { type: string, pattern: '^[A-Za-z0-9_-]{8,64}$' }
+ *     tags: [SK]
+ *     responses:
+ *       201: { description: '{ data: TurDto }' }
+ *       200: { description: '{ data: TurDto } aynı Idempotency-Key' }
+ *       400: { description: INVALID_DECISION }
+ *       404: { description: CAMPAIGN_NOT_FOUND }
+ *       409: { description: 'MARKET_OFFLINE (details.yasMs) · CAMPAIGN_CLOSED' }
+ */
+router.post('/sefer/:id/tur', turAcHandler);
+
+/**
+ * @openapi
+ * /sk/train/tur/{id}/karar:
+ *   post:
+ *     summary: Açık tur içindeki karar (P02 giriş, P03 çağrı, P06 durdurma) — gövde { karar }
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: '{ data: TurDto }' }
+ *       400: { description: INVALID_DECISION (kalıp tur içi karar almıyor ya da gövde geçersiz) }
+ *       404: { description: ROUND_NOT_FOUND }
+ *       409: { description: 'ROUND_CLOSED · WINDOW_CLOSED · MARKET_OFFLINE' }
+ */
+router.post('/tur/:id/karar', kararHandler);
 
 export default router;

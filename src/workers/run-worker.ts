@@ -27,6 +27,7 @@ import { startSkArcadeWorker } from './sk-arcade.worker'; // M3 · S4-A
 import { startSkLfkWorker } from './sk-lfk.worker'; // M4 · S5-a
 import { startSkEtkinlikWorker } from './sk-etkinlik.worker'; // M3-S4-B
 import { startSkArenaWorker } from './sk-arena.worker'; // M4 · S5-c
+import { startSkTrainWorker } from './sk-train.worker'; // Train · TS-1
 // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron'ları kaldırıldı.
 // startLFALeaderboardRewardWorker (line 79) ZATEN aynı 3 cron'u kurar
 // (daily 0 0 * * * / weekly 0 0 * * 1 / monthly 0 0 1 * * UTC). Eski
@@ -95,6 +96,7 @@ import { startSkArenaWorker } from './sk-arena.worker'; // M4 · S5-c
   // M3-S4-B: SK olay piyasalarının kilidi + çözümü (10 sn).
   startSkEtkinlikWorker();
   startSkArenaWorker(); // M4 · S5-c: düello kuyruğu 2 sn, düello/royale tiki 1 sn
+  startSkTrainWorker(); // Train · TS-1: açık turlar — kapanmış mum, geri dolum, VOID; 1 sn
   // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron schedule'ları kaldırıldı.
   // startLFALeaderboardRewardWorker zaten aynı 3 cron'u (daily/weekly/monthly)
   // kuruyor; duplicate schedule reward distribution race riski yaratıyordu.
