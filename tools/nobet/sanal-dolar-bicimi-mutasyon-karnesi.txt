@@ -1,0 +1,26 @@
+# sanal-dolar-bicimi-mutasyon.py · 2026-10-02 · dal sk-sanal-dolar @ 3b1684d9 · test DB cryptohighway_sk_sanaldolar_test + Redis 6443
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       89 passed, 89 total
+M1    a · TR ayraçları en-US                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       23 failed, 66 passed, 89 total
+M2    a · dil yok sayıldı (hep EN)             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       17 failed, 72 passed, 89 total
+M3    c · $ sonda                              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       19 failed, 70 passed, 89 total
+M4    d · eksi U+2212                          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 84 passed, 89 total
+M5    e · iki hane düştü                       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       12 failed, 77 passed, 89 total
+M6    f · kısa yuvarlama half-up (Intl gibi)   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 83 passed, 89 total
+M7    f · TR kısa harfler EN                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       9 failed, 80 passed, 89 total
+M8    f · bölünmez boşluk düz boşluk           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       9 failed, 80 passed, 89 total
+M9    f · negatif 999.9'a kırpıldı (kayıp küçük) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 87 passed, 89 total
+M10   h · künye TR bloğu EN tutar              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M11   h · ödül özeti TR'de EN söz              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M12   h · bildirim tek dil (yerel harita düştü) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M13   g · forge TR çift birim geri geldi       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M14   g · kampanya TR çift birim geri geldi    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M15   b · kampanya tutarı cümlenin dilinde değil bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M16   S7 · ⓘ TR en-US kalıntı geri geldi       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M17   S8 · ⓘ TR EN kısa harf geri geldi        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M18   c · kaynak izi TR $ sonda geri geldi     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M19   g · ⓘ TR çift birim geri geldi           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M20   a · ⓘ EN'de TR grubu                     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+M21   T3 · TS TR alanı en-US                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 88 passed, 89 total
+K1    KONTROL: yorumdaki en-US tutar oyuncuya gitmez bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       89 passed, 89 total
+K2    KONTROL: EN metinde EN kısa biçim serbest bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       89 passed, 89 total
+TUTTU 23/23 · KACIRDI 0 · UYGULANMADI 0
