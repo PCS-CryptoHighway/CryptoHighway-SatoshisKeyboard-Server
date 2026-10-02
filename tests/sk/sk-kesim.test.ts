@@ -35,6 +35,20 @@
  *  K11 Keeper kalkanı ≤ 1 KEYS kesimde (protected / vulnerable).
  *  K12 İmza Ed25519 `sk-cutoff:<digest>` doğrulanır; `digest` = sha256(id:total:h2o:gold);
  *      history/`:windowStart` uçları; anahtar yokken üç alan null, ödeme YİNE olur.
+ *  ── sk-craft-kulvar (2026-10-02): Craft kulvarları gerçek Ranked kapanışından,
+ *     girişi Ranked kapısına bağlı (`terminal.kapi` › `rankedAcikMi`, bugün false) ──
+ *  K13 KAPI KAPALI + DB'de Ranked kapanışları VAR → tradeAvg/account listelenmez
+ *      (404), `notInstalled`da, `keysKazanilir()` yanlış; kesim `SkLaneEntry`
+ *      yazmaz, KEYS basmaz; `/sk/terminal/lanes` oyuncunun kendi sayısını yine verir.
+ *  K14 KAPI AÇIK (enjekte) → iki kulvar katalog sırasıyla listelenir; yalnız
+ *      SK_1·RANKED·CLOSED·matchId null·[windowStart, cutoffAt) satırları; FUN,
+ *      maç, teminatı 0 ve sınır (= cutoffAt) satırları dışarıda; `board.me.score`
+ *      = `kulvar()` (tek kural); `boards/me` önizleme `laneReward`; `keysKazanilir()` doğru.
+ *  K15 Pencere KEYS öder: `keyUnits` = Σ laneReward(sıra)·1e8 − kira (ilk), lane
+ *      meta `paidPct.key`, `craftTrades` gerçek (kayıt + DTO), tekrar koşu 0; daha
+ *      önce kapalıyken işlenen pencere YENİDEN HESAPLANMAZ.
+ *  K16 Kapı yeniden kapanınca sonraki pencerede Craft satırı doğmaz (Ranked satırı
+ *      olsa da), `craftTrades` 0; `enEskiKayit` en eski Ranked kapanışı.
  *
  * ⚠ Redis'e yazılmaz: SOL fiyatı `bagimliliklariKur` ile enjekte edilir.
  * ⚠ `Item 'H2O'` bu testte yaratılır (üretimde M2 S2-a seed'i; yoksa kesim
@@ -58,7 +72,10 @@ import { sha256Hex } from '../../src/features/sk-cekirdek/sha256.rules';
 import { LANE_POOL_KEYS, laneReward, rentInKeys } from '../../src/features/sk-ilerleme/rewards.rules';
 import { PROTECTION_KEY } from '../../src/features/sk-topluluk/legend.rules';
 import { imzaAnahtariniKur } from '../../src/features/sk-terminal/terminal.imza';
-import { kaynakSok, kaynakTak, type LaneSource } from '../../src/features/sk-kesim/kesim.kaynak';
+import { kaynakSok, kaynakTak, keysKazanilir, type LaneSource } from '../../src/features/sk-kesim/kesim.kaynak';
+import { ACCOUNT_KAYNAGI, TRADE_AVG_KAYNAGI } from '../../src/features/sk-kesim/kesim.craft.kaynak';
+import { rankedKapisiniKur, rankedKapisiniSifirla } from '../../src/features/sk-terminal/terminal.kapi';
+import { kulvar } from '../../src/features/sk-terminal/terminal.service';
 import { DAY_MS, KULVARLAR, kulvarOnizleme, nextCutoffAt, utcMidnight, type SkorSatiri } from '../../src/features/sk-kesim/kesim.rules';
 import { SAAT_OFSET_DEGISKENI } from '../../src/features/sk-kesim/kesim.saat';
 import { KESIM_DEFTERI, KESIM_IMZA_SURUMU, ODEME_ANAHTARI, bagimliliklariKur, bagimliliklariSifirla, kesimKanonu, kesimTik } from '../../src/features/sk-kesim/kesim.service';
@@ -81,7 +98,7 @@ const SOZLESME = {
   me: ['windowStart', 'cutoffAt', 'lanes', 'notInstalled'],
   meKulvar: ['lane', 'label', 'rank', 'score', 'players', 'preview'],
   next: ['nextCutoffAt', 'windowStart', 'remainingMs', 'closesWeek', 'closesMonth', 'lanes', 'notInstalled', 'rentDue', 'lastCutoffAt', 'kaynakIzi'],
-  kayit: ['windowStart', 'cutoffAt', 'scheduled', 'lines', 'grossKeyUnits', 'rentKeyUnits', 'shieldKeyUnits', 'totalKeyUnits', 'keys', 'h2o', 'goldQty', 'goldPaid', 'solUsd', 'summary', 'digest', 'signature', 'signatureKeyId', 'signatureVersion', 'mutationId', 'paidAt'],
+  kayit: ['windowStart', 'cutoffAt', 'scheduled', 'lines', 'grossKeyUnits', 'rentKeyUnits', 'shieldKeyUnits', 'totalKeyUnits', 'keys', 'h2o', 'goldQty', 'goldPaid', 'solUsd', 'craftTrades', 'summary', 'digest', 'signature', 'signatureKeyId', 'signatureVersion', 'mutationId', 'paidAt'],
 } as const;
 
 async function bayrak(key: string, enabled: boolean) {
@@ -118,6 +135,18 @@ async function funKapanis(uid: string, marginUsd: number, payoutUsd: number, clo
       deploymentIndex: '100000', energyP1x: String(marginUsd * 100), baseEnergy: String(marginUsd * 100),
       status: 'CLOSED', closedAt, openedAt: new Date(closedAt.getTime() - 60_000),
       rulesVersion: 'SK_1', skMode: 'FUN', payoutP1x: String(payoutUsd * 100),
+    },
+  });
+}
+
+/** Kapanmış RANKED SK_1 pozisyonu (sk-craft-kulvar fikstürü; Ranked bugün 409 — satır doğrudan deftere). */
+async function rankedKapanis(uid: string, marginUsd: number, payoutUsd: number, closedAt: Date, ek: { matchId?: string } = {}) {
+  await prisma.activeMission.create({
+    data: {
+      userId: uid, symbol: 'ETH', side: 'REINFORCE', powerMultiplier: 1,
+      deploymentIndex: '100000', energyP1x: String(marginUsd * 100), baseEnergy: String(marginUsd * 100),
+      status: 'CLOSED', closedAt, openedAt: new Date(closedAt.getTime() - 60_000),
+      rulesVersion: 'SK_1', skMode: 'RANKED', payoutP1x: String(payoutUsd * 100), matchId: ek.matchId ?? null,
     },
   });
 }
@@ -591,5 +620,165 @@ describe('K12 · imza, history, kayıt ucu, anahtarsız', () => {
     expect(k.mutationId).not.toBeNull();
     expect(k.h2oCenti).toBe(Math.round(iki(laneReward(1, 1_000)) * 100));
     imzaAnahtariniKur(pem);
+  });
+});
+
+// ── K13 · K14 · K15 · K16 · Craft kulvarları (sk-craft-kulvar, 2026-10-02) ───
+describe('K13–K16 · Craft (Ranked) kulvarları: kapı, tek ölçü, KEYS ödemesi, craftTrades', () => {
+  const D9 = D0 + 9 * DAY_MS;
+  const D10 = D0 + 10 * DAY_MS;
+  const D11 = D0 + 11 * DAY_MS;
+  const saat = (ms: number) => { process.env[SAAT_OFSET_DEGISKENI] = String(ms - Date.now()); };
+  const kira = Math.round(rentInKeys(150, 1) * KEY_PER_KEYS);
+  const birim = (keys: number) => Math.round(keys * KEY_PER_KEYS);
+  const kulvarSira = async (lane: string, uid: string, window?: string) =>
+    request(app).get(`/sk/boards?lane=${lane}${window ? `&window=${window}` : ''}`).set('Authorization', tok(uid));
+
+  beforeAll(() => {
+    // K10 fikstürü `tradeAvg`i ezmişti; gerçek Craft kaynakları geri takılır. Kapı üretim (kapalı).
+    kaynakTak(TRADE_AVG_KAYNAGI);
+    kaynakTak(ACCOUNT_KAYNAGI);
+    rankedKapisiniSifirla();
+    solFiyati(150);
+    imzaAnahtariniKur(pem);
+  });
+  afterAll(() => { rankedKapisiniSifirla(); ofsetKaldir(); });
+
+  it('K13 · kapı kapalı: Ranked kayıtları olsa da listelenmez, dondurulmaz, KEYS basılmaz; keysKazanilir yanlış; terminal lanes yine sayar', async () => {
+    const onceC = await keyUnits(C); // K10c façade testinin 5 birimi; kesim dokunmamalı
+    await rankedKapanis(C, 100, 110, new Date(D9 + 3_600_000)); // +10 %
+    await rankedKapanis(C, 300, 306, new Date(D9 + 7_200_000)); // +2 % → tradeAvg 6 · account 16/400 = 4 (teminatlar EŞİT DEĞİL: iki ölçü ayrışır)
+    saat(D9 + 10_800_000); // bugün = D9
+    expect(await keysKazanilir()).toBe(false);
+    const b = await request(app).get('/sk/boards').set('Authorization', tok(C));
+    expect(b.body.lanes).toEqual(['play', 'arcade']);
+    for (const lane of ['tradeAvg', 'account']) {
+      const k = await kulvarSira(lane, C);
+      expect(k.status).toBe(404);
+      expect(k.body.code).toBe('LANE_NOT_INSTALLED');
+    }
+    const me = await request(app).get('/sk/boards/me').set('Authorization', tok(C));
+    expect(me.body.lanes.map((x: { lane: string; rank: number | null }) => [x.lane, x.rank])).toEqual([['play', null], ['arcade', null]]);
+    expect(me.body.notInstalled).toEqual(expect.arrayContaining(['tradeAvg', 'account', 'team']));
+    // Oyuncunun KENDİ Ranked sayısı terminalden okunur — kapıdan bağımsız (kendi defteri).
+    const l = await kulvar(C, new Date(D9 + 10_800_000));
+    expect(l.tradePnlAvg).toBeCloseTo(6, 9);
+    expect(l.accountPct).toBeCloseTo(4, 9);
+
+    ofset(10); // D9 bitti
+    const r = await kesimTik();
+    expect(r.islenen.map((p) => p.windowStart)).toEqual([D9]);
+    expect(await prisma.skLaneEntry.count({ where: { lane: { in: ['tradeAvg', 'account'] }, windowStart: new Date(D9) } })).toBe(0);
+    expect(await keyUnits(C)).toBe(onceC);
+    expect(await prisma.skCutoff.count({ where: { userId: C } })).toBe(0); // hiçbir kulvarda yok
+    expect(Object.keys(r.islenen[0]!.lanes).sort()).toEqual(['arcade', 'play']);
+  });
+
+  it('K14 · kapı açık: iki kulvar katalog sırasıyla, yalnız gerçek Ranked satırları, board.me = kulvar() (tek kural), önizleme, keysKazanilir doğru', async () => {
+    rankedKapisiniKur(async () => true);
+    await rankedKapanis(C, 100, 110, new Date(D10 + 3_600_000)); // +10 %
+    await rankedKapanis(C, 300, 306, new Date(D10 + 7_200_000)); // +2 %  → tradeAvg 6 · account 4 (teminatlar eşit değil)
+    await rankedKapanis(B, 50, 60, new Date(D10 + 3_600_000)); // +20 % → 20 · 20
+    await funKapanis(C, 100, 150, new Date(D10 + 3_600_000)); // FUN → Craft'a girmez
+    await rankedKapanis(C, 100, 200, new Date(D10 + 3_600_000), { matchId: 'mac-fikstur' }); // maç → girmez
+    await rankedKapanis(C, 0, 5, new Date(D10 + 3_600_000)); // teminat 0 → girmez
+    await rankedKapanis(C, 100, 50, new Date(D11)); // = cutoffAt → D11'in satırı, D10'a girmez
+    saat(D10 + 10_800_000); // bugün = D10
+    expect(await keysKazanilir()).toBe(true);
+
+    const b = await request(app).get('/sk/boards').set('Authorization', tok(C));
+    expect(b.body.lanes).toEqual(['tradeAvg', 'account', 'play', 'arcade']);
+    expect(b.body.lane).toBe('tradeAvg'); // ilk açık kulvar
+    const t = await kulvarSira('tradeAvg', C);
+    expect(t.status).toBe(200);
+    expect(anahtarlar(t.body)).toEqual([...SOZLESME.board].sort());
+    expect(t.body).toMatchObject({ lane: 'tradeAvg', frozen: false, source: 'ActiveMission:SK_1:RANKED:CLOSED:tradeAvg', players: 2 });
+    expect(t.body.rows.map((x: { userId: string; score: number; rank: number }) => [x.userId, x.score, x.rank])).toEqual([[B, 20, 1], [C, 6, 2]]);
+    expect(t.body.me).toMatchObject({ rank: 2, userId: C, you: true });
+    const a = await kulvarSira('account', C);
+    expect(a.body).toMatchObject({ lane: 'account', source: 'ActiveMission:SK_1:RANKED:CLOSED:account', players: 2 });
+    expect(a.body.rows.map((x: { userId: string; score: number; rank: number }) => [x.userId, x.score, x.rank])).toEqual([[B, 20, 1], [C, 4, 2]]);
+    // Tek kural: terminal `lanes` ile aynı sayı
+    const l = await kulvar(C, new Date(D10 + 10_800_000));
+    expect(l.tradePnlAvg).toBe(t.body.me.score);
+    expect(l.accountPct).toBe(a.body.me.score);
+
+    const me = await request(app).get('/sk/boards/me').set('Authorization', tok(C));
+    expect(me.body.lanes.map((x: { lane: string }) => x.lane)).toEqual(['tradeAvg', 'account', 'play', 'arcade']);
+    expect(me.body.lanes[0]).toMatchObject({ lane: 'tradeAvg', label: 'Craft · trade PnL average', rank: 2, score: 6, players: 2, preview: { key: birim(laneReward(2)), h2o: 0, gold: 0 } });
+    expect(me.body.notInstalled).not.toEqual(expect.arrayContaining(['tradeAvg']));
+    expect(me.body.notInstalled).toEqual(expect.arrayContaining(['team', 'weeklyTradeAvg']));
+    expect(await prisma.skLaneEntry.count({ where: { lane: { in: ['tradeAvg', 'account'] }, windowStart: new Date(D10) } })).toBe(0); // canlı board yazmaz (K10 fikstürü D5–D7)
+    const next = await request(app).get('/sk/cutoff/next').set('Authorization', tok(C));
+    expect(next.body.lanes[0]).toMatchObject({ lane: 'tradeAvg', pool: { key: LANE_POOL_KEYS, h2o: 0, gold: 0 } });
+  });
+
+  it('K15 · pencere KEYS öder: harmonik eğri − kira, meta paidPct, craftTrades gerçek, tekrar 0, kapalı pencere yeniden hesaplanmaz', async () => {
+    const onceB = await keyUnits(B);
+    const onceC = await keyUnits(C); // K10c façade testi C'ye 5 birim vermişti; farklar ölçülür
+    const mutOnce = (await mutasyonlar()).length;
+    ofset(11); // D10 bitti
+    const r = await kesimTik();
+    expect(r.islenen.map((p) => p.windowStart)).toEqual([D10]);
+    const oz = r.islenen[0]!;
+    expect(Object.keys(oz.lanes).sort()).toEqual(['account', 'arcade', 'play', 'tradeAvg']);
+    expect(oz.lanes.tradeAvg).toMatchObject({ players: 2, pool: { key: LANE_POOL_KEYS, h2o: 0, gold: 0 } });
+    expect(oz.lanes.tradeAvg!.paid.key).toBeCloseTo(laneReward(1) + laneReward(2), 6);
+    expect(oz.lanes.tradeAvg!.paidPct.key).toBeCloseTo((laneReward(1) + laneReward(2)) / LANE_POOL_KEYS, 6);
+    expect(oz.lanes.tradeAvg!.paidPct.key).toBeLessThan(0.3); // kalan BASILMAZ
+    expect(oz.lanes.account!.paid.key).toBeCloseTo(laneReward(1) + laneReward(2), 6);
+    expect(await prisma.skLaneEntry.count({ where: { lane: 'tradeAvg', windowStart: new Date(D10) } })).toBe(2);
+    expect((await prisma.skLaneEntry.findFirst({ where: { lane: 'account', windowStart: new Date(D10), userId: B } }))?.source).toBe('ActiveMission:SK_1:RANKED:CLOSED:account');
+
+    // B: iki kulvarda 1. · C: iki kulvarda 2.; ikisi de ilk KEYS → kira
+    const brutB = 2 * birim(laneReward(1));
+    const brutC = 2 * birim(laneReward(2));
+    const kB = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: B, windowStart: new Date(D10) } } });
+    const kC = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: C, windowStart: new Date(D10) } } });
+    expect([kB.grossKey, kB.rentKey, kB.totalKey, kB.craftTrades]).toEqual([BigInt(brutB), BigInt(kira), BigInt(brutB - kira), 1]);
+    expect([kC.grossKey, kC.rentKey, kC.totalKey, kC.craftTrades]).toEqual([BigInt(brutC), BigInt(kira), BigInt(brutC - kira), 2]);
+    expect(await keyUnits(B)).toBe(onceB + BigInt(brutB - kira));
+    expect(await keyUnits(C)).toBe(onceC + BigInt(brutC - kira));
+    const satirlar = kC.lines as Array<{ lane: string; rank: number | null; value: number | null; key: number }>;
+    expect(satirlar.find((x) => x.lane === 'tradeAvg')).toMatchObject({ rank: 2, value: 6, key: birim(laneReward(2)) });
+    expect(satirlar.find((x) => x.lane === 'account')).toMatchObject({ rank: 2, value: 4, key: birim(laneReward(2)) });
+    expect(satirlar.find((x) => x.lane === 'team')).toMatchObject({ rank: null, key: 0 });
+    // C aynı pencerede Fun'da da sıralı (h2o + gold > 0): digest aynı kanon, Craft satırı yeni alan eklemez
+    expect(kC.h2oCenti).toBeGreaterThan(0);
+    expect(kC.digest).toBe(sha256Hex(`cutoff-${D10}-${D11}:${brutC - kira}:${kC.h2oCenti / 100}:${kC.goldQty.toNumber()}`));
+    const m = (await mutasyonlar(C)).find((x) => x.idempotencyKey === ODEME_ANAHTARI(C, D10))!;
+    expect(m.deltaKeyUnits).toBe(BigInt(brutC - kira));
+    // DTO: craftTrades sözleşmede
+    const dto = await request(app).get(`/sk/cutoff/${D10}`).set('Authorization', tok(C));
+    expect(anahtarlar(dto.body)).toEqual([...SOZLESME.kayit, 'canon'].sort());
+    expect(dto.body.craftTrades).toBe(2);
+    expect(dto.body.keys).toBeCloseTo((brutC - kira) / KEY_PER_KEYS, 9);
+
+    // Tekrar koşu 0 · kapalıyken işlenen D9 yeniden hesaplanmaz
+    const r2 = await kesimTik();
+    expect(r2.islenen).toEqual([]);
+    expect((await mutasyonlar()).length).toBe(mutOnce + 2);
+    expect(await prisma.skLaneEntry.count({ where: { lane: 'tradeAvg', windowStart: new Date(D9) } })).toBe(0);
+    // Donmuş geçmiş pencere okunur
+    const d = await kulvarSira('tradeAvg', C, String(D10));
+    expect(d.body).toMatchObject({ frozen: true, players: 2 });
+    expect(d.body.rows.map((x: { userId: string }) => x.userId)).toEqual([B, C]);
+  });
+
+  it('K16 · kapı yeniden kapanır: Ranked satırı olsa da Craft satırı doğmaz, craftTrades 0; enEskiKayit en eski Ranked kapanışı', async () => {
+    rankedKapisiniSifirla();
+    await rankedKapanis(C, 100, 130, new Date(D11 + 3_600_000));
+    await funKapanis(C, 100, 120, new Date(D11 + 3_600_000)); // play'de olsun ki kaydı doğsun
+    ofset(12); // D11 bitti
+    const r = await kesimTik();
+    expect(r.islenen.map((p) => p.windowStart)).toEqual([D11]);
+    expect(Object.keys(r.islenen[0]!.lanes).sort()).toEqual(['arcade', 'play']);
+    expect(await prisma.skLaneEntry.count({ where: { lane: { in: ['tradeAvg', 'account'] }, windowStart: new Date(D11) } })).toBe(0);
+    const k = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: C, windowStart: new Date(D11) } } });
+    expect(k.craftTrades).toBe(0);
+    expect(k.totalKey).toBe(0n);
+    expect(await keysKazanilir()).toBe(false);
+    expect(await TRADE_AVG_KAYNAGI.enEskiKayit()).toBe(D9 + 3_600_000);
+    expect(await TRADE_AVG_KAYNAGI.girisAcik!()).toBe(false);
   });
 });

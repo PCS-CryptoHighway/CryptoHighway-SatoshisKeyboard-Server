@@ -13,7 +13,8 @@
  *    (`createMany skipDuplicates`); FAILED ya da 10 dk'dan eski IN_PROGRESS
  *    satır yeniden alınabilir (çöken süreç pencereyi kilitlemez). Aynı
  *    pencereyi iki süreç aynı anda işleyemez.
- *  · Dondurma: her KURULU kulvar (`kesim.kaynak` › `kuruluKaynaklar`) için
+ *  · Dondurma: her AÇIK kulvar (`kesim.kaynak` › `acikKaynaklar`: takılı VE
+ *    girişi açık — Craft kulvarları Ranked kapısına bağlı, sk-craft-kulvar) için
  *    skorlar okunur, `siralamaYap`, `SkLaneEntry` yazılır (`frozenAt`). Pencere
  *    için satır zaten varsa (yarım kalmış deneme) yeniden HESAPLANMAZ, okunur —
  *    donmuş sıra donmuş kalır. Kurulmamış kulvar için satır doğmaz (D7).
@@ -49,7 +50,9 @@ import { redisFiyatKaynagi, type StrikeFiyatKaynagi } from '../sk-onboarding/str
 import { imzaAnahtari } from '../sk-terminal/terminal.imza'
 import { KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
 import { LANE_POOL_KEYS, laneReward } from '../sk-ilerleme/rewards.rules'
-import { kuruluKaynaklar, kurulu, type LaneSource } from './kesim.kaynak'
+import { acik, acikKaynaklar, type LaneSource } from './kesim.kaynak'
+import './kesim.craft.kaynak' // sk-craft-kulvar: Craft (tradeAvg · account) kaynağı takılır; girişi Ranked kapısına bağlı
+import { craftIslemSayilari } from './kesim.craft.kaynak'
 import {
   KESIM_KAYNAK_IZI,
   KULVARLAR,
@@ -169,7 +172,7 @@ type Siralar = Map<KulvarId, SiraliSatir[]>
 
 async function kulvarlariDondur(windowStart: number, cutoffAt: number, now: Date): Promise<Siralar> {
   const out: Siralar = new Map()
-  for (const k of kuruluKaynaklar()) {
+  for (const k of await acikKaynaklar()) {
     const donmus = await prisma.skLaneEntry.findMany({
       where: { lane: k.lane, windowStart: new Date(windowStart) },
       orderBy: { rank: 'asc' },
@@ -202,12 +205,13 @@ function keysBoard(siralar: Siralar, lane: KulvarId, uid: string): LaneBoard {
   return { you: s ? { rank: s.rank, value: s.score } : null, yourReward: s ? laneReward(s.rank, pool) : 0 }
 }
 
-function kaydiKur(uid: string, windowStart: number, cutoffAt: number, siralar: Siralar, firstKeysPaid: boolean, solUsd: number, keeper: boolean): CutoffRecord {
+function kaydiKur(uid: string, windowStart: number, cutoffAt: number, siralar: Siralar, firstKeysPaid: boolean, solUsd: number, keeper: boolean, craftTrades: number): CutoffRecord {
   const rank = (lane: KulvarId) => ({ rank: siram(siralar, lane, uid)?.rank ?? null })
-  const craftKurulu = kurulu('tradeAvg') || kurulu('account') || kurulu('team')
+  // Craft, bu pencerede DONMUŞ sıra varsa kuruludur (kapı o gün açıktı); kapalı kapı → null, bugünkü gibi.
+  const craftKurulu = siralar.has('tradeAvg') || siralar.has('account') || siralar.has('team')
   const team = siram(siralar, 'team', uid)
   const play = siram(siralar, 'play', uid)
-  const donemKurulu = (a: KulvarId, b: KulvarId) => kurulu(a) || kurulu(b)
+  const donemKurulu = (a: KulvarId, b: KulvarId) => siralar.has(a) || siralar.has(b)
   return buildCutoffRecord({
     id: `cutoff-${windowStart}-${cutoffAt}`,
     cutoffAt,
@@ -231,7 +235,7 @@ function kaydiKur(uid: string, windowStart: number, cutoffAt: number, siralar: S
     monthly: closesMonth(cutoffAt) && donemKurulu('monthlyTradeAvg', 'monthlyAccount') ? { tradeAvg: keysBoard(siralar, 'monthlyTradeAvg', uid), account: keysBoard(siralar, 'monthlyAccount', uid) } : null,
     firstKeysPaid,
     solUsd,
-    craftTrades: 0,
+    craftTrades,
     keeper,
   })
 }
@@ -292,6 +296,7 @@ async function oyuncuyaOde(uid: string, windowStart: number, record: CutoffRecor
         goldQty: new Prisma.Decimal(record.gold),
         goldPaid: gold,
         solUsd: record.rentKey > 0 ? solUsd : null,
+        craftTrades: record.craftTrades,
         summary: record.summary,
         digest: record.digest,
         signature: imza?.signature ?? null,
@@ -324,10 +329,13 @@ async function pencereyiIsle(windowStart: number, now: Date): Promise<PencereOze
     lanes[lane] = { players: satirlar.length, paid: { key: 0, h2o: 0, gold: 0 }, pool, paidPct: { key: 0, h2o: 0, gold: 0 } }
   }
 
+  // Craft işlem sayısı (`craftTrades`) yalnız Craft bu pencerede açıksa gerçek kayıttan; değilse 0 (giren yok).
+  const craftSayilari = siralar.has('tradeAvg') || siralar.has('account') ? await craftIslemSayilari(windowStart, cutoffAt) : new Map<string, number>()
   for (const uid of [...oyuncular].sort()) {
     const firstKeysPaid = await dahaOnceKeysAldiMi(uid)
     const keeper = await bagimlilik.keeperMi(uid)
-    let record = kaydiKur(uid, windowStart, cutoffAt, siralar, firstKeysPaid, 0, keeper)
+    const craftTrades = craftSayilari.get(uid) ?? 0
+    let record = kaydiKur(uid, windowStart, cutoffAt, siralar, firstKeysPaid, 0, keeper, craftTrades)
     if (record.grossKey > 0 && !firstKeysPaid) {
       // Kira: SOL/USD ödeme ANININ canlı tiki. Yoksa değer uydurulmaz — pencere düşer, sonraki tick dener.
       if (solUsd == null) {
@@ -335,7 +343,7 @@ async function pencereyiIsle(windowStart: number, now: Date): Promise<PencereOze
         if (!f) throw new HttpError(503, 'SOL price is offline; the KEYS rent cannot be priced', { windowStart }, 'RENT_PRICE_OFFLINE')
         solUsd = f.price
       }
-      record = kaydiKur(uid, windowStart, cutoffAt, siralar, firstKeysPaid, solUsd, keeper)
+      record = kaydiKur(uid, windowStart, cutoffAt, siralar, firstKeysPaid, solUsd, keeper, craftTrades)
     }
     const o = await oyuncuyaOde(uid, windowStart, record, solUsd, now)
     if (o.odendi) toplam.paidUsers += 1
@@ -370,7 +378,7 @@ async function sonIslenenBitis(): Promise<number | null> {
 
 async function ilkKayit(): Promise<number | null> {
   let en: number | null = null
-  for (const k of kuruluKaynaklar()) {
+  for (const k of await acikKaynaklar()) {
     const t = await k.enEskiKayit()
     if (t != null && (en == null || t < en)) en = t
   }
@@ -430,7 +438,11 @@ export type BoardDto = {
   me: BoardSatiri | null
 }
 
-const kuruluIdler = (): KulvarId[] => KULVARLAR.map((k) => k.id).filter((id) => kurulu(id) != null)
+/** Takılı VE girişi açık kulvar kimlikleri, katalog sırasıyla. */
+async function acikIdler(): Promise<KulvarId[]> {
+  const acikKume = new Set((await acikKaynaklar()).map((k) => k.lane))
+  return KULVARLAR.map((k) => k.id).filter((id) => acikKume.has(id))
+}
 
 const pencereCoz = (window: string | undefined, now: number): { windowStart: number; today: boolean } => {
   if (!window || window === 'today') return { windowStart: utcMidnight(now), today: true }
@@ -450,9 +462,9 @@ async function donmusSiralar(lane: KulvarId, windowStart: number): Promise<Siral
 
 export async function board(uid: string, laneParam: string | undefined, window: string | undefined, now: Date = simdi()): Promise<BoardDto> {
   await hesapVarMi(uid)
-  const lanes = kuruluIdler()
+  const lanes = await acikIdler()
   const lane = (laneParam ?? lanes[0] ?? 'play') as KulvarId
-  const k = kurulu(lane)
+  const k = await acik(lane)
   if (!k) throw new HttpError(404, `Lane ${lane} has no source yet`, { lanes }, 'LANE_NOT_INSTALLED')
   const { windowStart, today } = pencereCoz(window, now.getTime())
   const donmus = await donmusSiralar(lane, windowStart)
@@ -481,7 +493,10 @@ export async function benimBoardlarim(uid: string, now: Date = simdi()): Promise
   await hesapVarMi(uid)
   const windowStart = utcMidnight(now.getTime())
   const lanes: BenimKulvarim[] = []
-  for (const k of kuruluKaynaklar()) {
+  const acikKaynak = await acikKaynaklar()
+  // Katalog sırası (`KULVARLAR`), board `lanes` ile aynı — takılma sırası değil.
+  const sira = new Map(KULVARLAR.map((k, i) => [k.id, i]))
+  for (const k of [...acikKaynak].sort((a, b) => sira.get(a.lane)! - sira.get(b.lane)!)) {
     const sirali = await canliSiralar(k, windowStart, now.getTime())
     const b = sirali.find((s) => s.userId === uid) ?? null
     lanes.push({ lane: k.lane, label: kulvarTanimi(k.lane).label, rank: b?.rank ?? null, score: b?.score ?? null, players: sirali.length, preview: kulvarOnizleme(k.lane, b?.rank ?? null) })
@@ -490,7 +505,7 @@ export async function benimBoardlarim(uid: string, now: Date = simdi()): Promise
     windowStart: new Date(windowStart).toISOString(),
     cutoffAt: new Date(nextCutoffAt(windowStart)).toISOString(),
     lanes,
-    notInstalled: KULVARLAR.map((k) => k.id).filter((id) => !kurulu(id)),
+    notInstalled: KULVARLAR.map((k) => k.id).filter((id) => !acikKaynak.some((k) => k.lane === id)),
   }
 }
 
@@ -531,6 +546,8 @@ const kesimDto = (r: KesimSatiri) => ({
   goldQty: r.goldQty.toNumber(),
   goldPaid: r.goldPaid,
   solUsd: r.solUsd,
+  /** Pencere içindeki Ranked işlem sayısı (sk-craft-kulvar; Craft kapalıyken 0). */
+  craftTrades: r.craftTrades,
   summary: r.summary,
   digest: r.digest,
   signature: r.signature,

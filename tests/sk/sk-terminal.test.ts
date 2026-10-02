@@ -44,6 +44,7 @@ import { SK_TERMINAL_BAYRAGI } from '../../src/features/sk-terminal/terminal.rou
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { akis, islemler, kulvar, pozisyonuKapat, tahta } from '../../src/features/sk-terminal/terminal.service';
 import { FUN_KALDIRACI, funBataryasi, imzaliKayit, tetikSorunu } from '../../src/features/sk-terminal/terminal.rules';
+import { craftOlculeri } from '../../src/features/sk-kesim/kesim.rules'; // sk-craft-kulvar
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -629,6 +630,30 @@ describe('T10 · kayıt, akış, tahta, kulvar, token, tek liste', () => {
     expect(l.body.accountPct).toBeNull();
     const now = new Date('2026-09-27T18:30:00Z');
     expect((await kulvar(A, now)).cutoffAt).toBe('2026-09-28T00:00:00.000Z');
+  });
+
+  it('lanes · sk-craft-kulvar: Ranked kapanışları kesimin Craft ölçüsüyle AYNI kuraldan (craftOlculeri); maç satırı girmez', async () => {
+    const kapanis = async (marginUsd: number, payoutUsd: number, matchId: string | null = null) =>
+      prisma.activeMission.create({
+        data: {
+          userId: Y, symbol: 'ETH', side: 'REINFORCE', powerMultiplier: 1, deploymentIndex: '100000',
+          energyP1x: String(marginUsd * 100), baseEnergy: String(marginUsd * 100), status: 'CLOSED',
+          closedAt: new Date(Date.now() - 30_000), openedAt: new Date(Date.now() - 90_000),
+          rulesVersion: 'SK_1', skMode: 'RANKED', payoutP1x: String(payoutUsd * 100), matchId,
+        },
+      });
+    await kapanis(100, 110); // +10 %
+    await kapanis(300, 306); // +2 % — teminatlar eşit değil: tradeAvg 6 ≠ account 4
+    await kapanis(100, 300, 'mac-fikstur'); // maç → arena tahtası, kulvara girmez
+    const beklenen = craftOlculeri([{ userId: Y, marginUsd: 100, payoutUsd: 110 }, { userId: Y, marginUsd: 300, payoutUsd: 306 }])[0]!;
+    const l = await request(app).get('/sk/terminal/lanes').set('Authorization', tok(Y));
+    expect(anahtarlar(l.body)).toEqual(kume(IOS.kulvar));
+    expect(l.body.tradePnlAvg).toBe(beklenen.tradeAvg);
+    expect(l.body.accountPct).toBe(beklenen.account);
+    expect(l.body.tradePnlAvg).toBeCloseTo(6, 9);
+    expect(l.body.accountPct).toBeCloseTo(4, 9);
+    // Fun tahtası Ranked satırını görmez
+    expect((await tahta(Y)).me).toBeNull();
   });
 
   it('token-card 503 SOURCE_OFFLINE', async () => {

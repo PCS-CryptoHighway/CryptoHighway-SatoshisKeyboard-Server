@@ -7,6 +7,10 @@
  *
  * Taşınanlar (11): cutoff.test.ts "cutoff record" 3 · "keeper shield" 2 ·
  * "Arcade lane" 1 · craft.test.ts "lane rewards" 3 · "competition windows" 2.
+ * + sk-craft-kulvar (2026-10-02): craft.test.ts "Craft boards" oyuncusunun
+ * ölçüsü (:52-60) `craftOlculeri` ile — bot nüfusu değil, yalnız oyuncu satırı;
+ * `account` sunucu ölçüsüyle (Σ net / Σ teminat; prototipin `startBalance`i
+ * ölçülemedi — yazılı sapma).
  * TAŞINMAYANLAR (6, yazılı sınır): cutoff.test.ts "presenter top 3 override" 3
  * (`presenterTopRanks` oyuncuyu ilk 3'e YERLEŞTİRİR — sıra uydurmak; K4 kalıbı,
  * plan §0.3 "her şey gerçek") · craft.test.ts "Craft boards" 3 (`craftBoards` /
@@ -26,6 +30,7 @@ import { LANE_POOL_KEYS, laneReward, rentInKeys, teamSplit } from '../../src/fea
 import {
   bekleyenPencereler,
   buildCutoffRecord,
+  craftOlculeri,
   closesMonth,
   closesWeek,
   goldTamSayi,
@@ -170,6 +175,44 @@ describe('sunucu yardımcıları (kesim.rules — prototipte yok)', () => {
 });
 
 // ── boards ⓘ — bugünün koduna uyar (dogruluk.mjs `boards.*`) ─────────────────
+// ── Craft (Ranked) ölçüsü — sk-craft-kulvar 2026-10-02 ──────────────────────
+describe('Craft ölçüsü (sk-prototype/tests/craft.test.ts:52-60 oyuncusu; kesim ↔ /sk/terminal/lanes tek kural)', () => {
+  // pnlPct 8 % (margin 500 → payout 540) ve 2 % (margin 500 → payout 510); prototip tradeAvg 5 ✓.
+  const oyuncu = [
+    { userId: 'amber', marginUsd: 500, payoutUsd: 540 },
+    { userId: 'amber', marginUsd: 500, payoutUsd: 510 },
+  ];
+
+  it('tradeAvg = Σ pnlPct / n = 5 (craft.test.ts:57); trades = 2', () => {
+    const [o] = craftOlculeri(oyuncu);
+    expect(o).toMatchObject({ userId: 'amber', trades: 2 });
+    expect(o!.tradeAvg).toBeCloseTo(5, 9);
+  });
+
+  it('account = Σ net / Σ teminat × 100 = 5 — prototipin net/startBalance = 0,5 (:58) TAŞINMADI: bakiye anlık görüntüsü yok, ölçülemedi', () => {
+    const [o] = craftOlculeri(oyuncu);
+    expect(o!.account).toBeCloseTo(5, 9); // 50 / 1000 × 100
+    expect(o!.account).not.toBeCloseTo(0.5, 9); // prototip startBalance 10.000 ölçüsü değil (yazılı sapma)
+  });
+
+  it('tek işlemde tradeAvg = account; teminatı 0 satır iki ölçüye de girmez; çıktı userId artan; sıra girdiden bağımsız', () => {
+    expect(craftOlculeri([{ userId: 'x', marginUsd: 100, payoutUsd: 120 }])[0]).toMatchObject({ tradeAvg: 20, account: 20, trades: 1 });
+    expect(craftOlculeri([{ userId: 'x', marginUsd: 0, payoutUsd: 5 }, { userId: 'x', marginUsd: 100, payoutUsd: 120 }])[0]).toMatchObject({ tradeAvg: 20, account: 20, trades: 1 });
+    expect(craftOlculeri([{ userId: 'x', marginUsd: 0, payoutUsd: 5 }])).toEqual([]);
+    const a = craftOlculeri([{ userId: 'b', marginUsd: 10, payoutUsd: 11 }, { userId: 'a', marginUsd: 10, payoutUsd: 9 }, { userId: 'b', marginUsd: 30, payoutUsd: 30 }]);
+    expect(a.map((o) => o.userId)).toEqual(['a', 'b']);
+    expect(a[1]).toMatchObject({ trades: 2 });
+    expect(a[1]!.tradeAvg).toBeCloseTo(5, 9); // (10 + 0) / 2
+    expect(a[1]!.account).toBeCloseTo(2.5, 9); // 1 / 40 × 100
+    expect(craftOlculeri([{ userId: 'b', marginUsd: 30, payoutUsd: 30 }, { userId: 'b', marginUsd: 10, payoutUsd: 11 }])[0]).toEqual(a[1]);
+  });
+
+  it('siralamaYap Craft skorlarında: skor azalan, eşitlikte userId artan, sıra boşluksuz', () => {
+    const s = siralamaYap(craftOlculeri([{ userId: 'z', marginUsd: 10, payoutUsd: 12 }, { userId: 'a', marginUsd: 10, payoutUsd: 12 }, { userId: 'm', marginUsd: 10, payoutUsd: 13 }]).map((o) => ({ userId: o.userId, score: o.tradeAvg })));
+    expect(s.map((r) => [r.userId, r.rank])).toEqual([['m', 1], ['a', 2], ['z', 3]]);
+  });
+});
+
 describe('boards ⓘ', () => {
   type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string };
   const oku = (klasor: string, dosya: string): Record<string, Sayfa> =>

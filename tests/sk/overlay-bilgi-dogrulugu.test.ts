@@ -98,8 +98,11 @@ describe('O4 — sayılar ve kapılar koddan', () => {
     expect(TR.sayfalar['overlay.crate'].nasil![2]).toContain(`SELL BACK ${yuzde}%`);
   });
   it('kesim: bağlı tahtalar (kesim.kaynak play + arcade)', () => {
-    const bagli = [...kaynak('src/features/sk-kesim/kesim.kaynak.ts').matchAll(/^kaynakTak\((\w+)\)/gm)].map((m) => m[1]).sort();
-    expect(bagli).toEqual(['ARCADE_KAYNAGI', 'PLAY_KAYNAGI']);
+    // sk-craft-kulvar: takma yalnız kesim.kaynak.ts'de değil; her `*.kaynak.ts` okunur (kör kalmasın).
+  const bagli = ['kesim.kaynak.ts', 'kesim.craft.kaynak.ts'].flatMap((d) => [...kaynak(`src/features/sk-kesim/${d}`).matchAll(/^kaynakTak\((\w+)\)/gm)].map((m) => m[1])).sort();
+  const craftKapili = /girisAcik: rankedAcikMi,/.test(kaynak('src/features/sk-kesim/kesim.craft.kaynak.ts'));
+    expect(bagli).toEqual(['ACCOUNT_KAYNAGI', 'ARCADE_KAYNAGI', 'PLAY_KAYNAGI', 'TRADE_AVG_KAYNAGI']);
+    expect(craftKapili).toBe(true); // Craft kapalı (Ranked K2) → "Fun ve Arcade ödenir" bugün doğru
     expect(EN.sayfalar['overlay.cutoff'].nasil![1]).toMatch(/pays the Fun and Arcade boards in H2O and gold/);
   });
   it('presenter: ADMIN + kendi bayrağı; canlıda saat/zorla yok', () => {

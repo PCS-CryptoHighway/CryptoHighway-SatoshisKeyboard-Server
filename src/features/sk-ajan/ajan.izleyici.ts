@@ -34,7 +34,7 @@ import prisma from '../../core/config/db'
 import logger from '../../core/config/logger'
 import redisClient from '../../core/config/redis'
 import { KEY_PER_KEYS, type MarketId } from '../sk-cekirdek/sk.config'
-import { kuruluKaynaklar } from '../sk-kesim/kesim.kaynak'
+import { acikKaynaklar } from '../sk-kesim/kesim.kaynak' // sk-craft-kulvar: takılı VE girişi açık kulvarlar (kapalı Craft izlenmez)
 import { kulvarTanimi, siralamaYap, utcMidnight, type KulvarId } from '../sk-kesim/kesim.rules'
 import { TAZE_MS, tikCoz, type OlculmusFiyat } from '../sk-onboarding/strike.fiyat'
 import { markPosition } from '../sk-piyasa/perps.rules'
@@ -249,7 +249,7 @@ export class AjanIzleyici {
     const acik = this.acikOnbellek()
     let dusus = 0
     let kulvar = 0
-    for (const k of kuruluKaynaklar()) {
+    for (const k of await acikKaynaklar()) {
       kulvar += 1
       const sirali = siralamaYap(await k.skorlar(windowStart, t))
       if (sirali.length === 0) continue

@@ -18,6 +18,16 @@ bozar ve KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
   M12 eşitlikte userId sırası sökülür            → deterministik sıra              → siralamaYap
   M13 Fun ölçüsü Σ net / Σ teminat değil         → Fun tahtasıyla aynı ölçü        → K2
   M14 deltaKeyUnits denetim satırına yazılmaz    → iz kalıcı                       → K10a
+  ── sk-craft-kulvar (2026-10-02) ──
+  M15 Ranked kapısı yok sayılır (Craft hep açık) → kapalıyken listelenmez/ödemez   → K13
+  M16 FUN kapanışları Craft'a sayılır            → yalnız skMode RANKED            → K14
+  M17 maç satırı (matchId) Craft'a sayılır        → matchId null                    → K14
+  M18 pencere sınırı `lt` → `lte` (cutoffAt içeri) → [windowStart, cutoffAt)        → K15 (donmuş sıra)
+  M19 tradeAvg Σ/Σ olur (account ile aynı)        → işlem başı % ortalaması         → Craft ölçüsü (eşitsiz teminat vektörü)
+  M20 account ortalama olur (tradeAvg ile aynı)   → Σ net / Σ teminat               → Craft ölçüsü (eşitsiz teminat vektörü)
+  M21 terminal `kulvar()` kendi formülüne döner   → kesimle TEK kural               → K14 (board.me = kulvar)
+  M22 craftTrades sabit 0                         → gerçek Ranked işlem sayısı      → K15
+  M23 teminatı 0 satır sayılır (NaN/∞ sızar)      → margin ≤ 0 dışarıda             → Craft ölçüsü
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 Bilinçli dışarıda: "pencere bir kez öder / tekrar koşu 0" ÜÇ katmanla YAPISAL —
@@ -31,6 +41,7 @@ Karne:  tools/nobet/sk-kesim-mutasyon-karnesi.txt
 """
 import os
 import re
+import shlex
 import shutil
 import signal
 import subprocess
@@ -39,6 +50,8 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 SERVIS = KOK / "src/features/sk-kesim/kesim.service.ts"
 KURAL = KOK / "src/features/sk-kesim/kesim.rules.ts"
+CRAFT = KOK / "src/features/sk-kesim/kesim.craft.kaynak.ts"
+TERMINAL = KOK / "src/features/sk-terminal/terminal.service.ts"
 FASAD = KOK / "src/features/memoryCore/economy.service.ts"
 ROTA = KOK / "src/features/sk/sk.kimlikli.route.ts"
 SUIT_KESIM = "tests/sk/sk-kesim.test.ts"
@@ -48,8 +61,11 @@ SURE_SINIRI_SN = 420
 
 
 def kos(suit: str) -> tuple[str, str, list[str]]:
+    # Dilim worktree'sinde `.env.test` yoktur (sır kopyalanmaz): `SK_MUTASYON_KOSUCU`
+    # ile kendi koşucun verilir (ör. orkestra Tuzaklar kalıbı), yoksa `test:izole`.
+    kosucu = shlex.split(os.environ["SK_MUTASYON_KOSUCU"]) if os.environ.get("SK_MUTASYON_KOSUCU") else ["npm", "run", "test:izole", "--"]
     p = subprocess.Popen(
-        ["npm", "run", "test:izole", "--", suit],
+        [*kosucu, suit],
         cwd=KOK, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
         start_new_session=True,
     )
@@ -76,8 +92,8 @@ MUTASYONLAR = [
      "  for (let w = utcMidnight(bas); nextCutoffAt(w) <= now; w = nextCutoffAt(w)) out.push(w)",
      "  for (let w = utcMidnight(bas); w <= now; w = nextCutoffAt(w)) out.push(w)", "K5", SUIT_KESIM),
     ("M2 · kaynaksız kulvar listelenir", SERVIS,
-     "  const k = kurulu(lane)\n  if (!k) throw new HttpError(404,",
-     "  const k = kurulu(lane) ?? kurulu('play')\n  if (!k) throw new HttpError(404,", "K2", SUIT_KESIM),
+     "  const k = await acik(lane)\n  if (!k) throw new HttpError(404,",
+     "  const k = (await acik(lane)) ?? (await acik('play'))\n  if (!k) throw new HttpError(404,", "K2", SUIT_KESIM),
     ("M3 · IAP/reklam KEYS basar", FASAD,
      "  if (deltaKeyUnits > 0n && KEYS_FORBIDDEN_SOURCES.has(cmd.source)) {",
      "  if (deltaKeyUnits > 0n && false && KEYS_FORBIDDEN_SOURCES.has(cmd.source)) {", "K10c", SUIT_KESIM),
@@ -112,6 +128,31 @@ MUTASYONLAR = [
      "  return toplamMargin > 0 ? toplamPnl : 0", "K2", SUIT_KESIM),
     ("M14 · deltaKeyUnits denetim satırına yazılmaz", FASAD,
      "        deltaKeyUnits,\n        itemsJson:", "        deltaKeyUnits: 0n,\n        itemsJson:", "K10a", SUIT_KESIM),
+    # ── sk-craft-kulvar ──
+    ("M15 · Ranked kapısı yok sayılır", CRAFT,
+     "  girisAcik: rankedAcikMi,\n", "  girisAcik: async () => true,\n", "K13", SUIT_KESIM),
+    ("M16 · FUN kapanışları Craft'a sayılır", CRAFT,
+     "      skMode: 'RANKED',\n      status: 'CLOSED',\n      matchId: null,\n      closedAt: { gte: new Date(windowStart), lt: new Date(cutoffAt) },",
+     "      status: 'CLOSED',\n      matchId: null,\n      closedAt: { gte: new Date(windowStart), lt: new Date(cutoffAt) },", "K14", SUIT_KESIM),
+    ("M17 · maç satırı Craft'a sayılır", CRAFT,
+     "      status: 'CLOSED',\n      matchId: null,\n      closedAt: { gte: new Date(windowStart), lt: new Date(cutoffAt) },",
+     "      status: 'CLOSED',\n      closedAt: { gte: new Date(windowStart), lt: new Date(cutoffAt) },", "K14", SUIT_KESIM),
+    ("M18 · pencere sınırı lte", CRAFT,
+     "      closedAt: { gte: new Date(windowStart), lt: new Date(cutoffAt) },",
+     "      closedAt: { gte: new Date(windowStart), lte: new Date(cutoffAt) },", "K15", SUIT_KESIM),  # sınır satırı DONMUŞ sırada görünür (canlı board `now` alır)
+    ("M19 · tradeAvg Σ/Σ olur", KURAL,
+     "    .map(([userId, o]) => ({ userId, tradeAvg: o.yuzdeler / o.n, account: netPnlYuzdesi(o.pnl, o.margin), trades: o.n }))",
+     "    .map(([userId, o]) => ({ userId, tradeAvg: netPnlYuzdesi(o.pnl, o.margin), account: netPnlYuzdesi(o.pnl, o.margin), trades: o.n }))", "girdiden bağımsız", SUIT_VEKTOR),  # prototip oyuncusunun teminatları eşit (5 = 5); ayıran vektör eşitsiz teminatlı
+    ("M20 · account ortalama olur", KURAL,
+     "    .map(([userId, o]) => ({ userId, tradeAvg: o.yuzdeler / o.n, account: netPnlYuzdesi(o.pnl, o.margin), trades: o.n }))",
+     "    .map(([userId, o]) => ({ userId, tradeAvg: o.yuzdeler / o.n, account: o.yuzdeler / o.n, trades: o.n }))", "girdiden bağımsız", SUIT_VEKTOR),
+    ("M21 · terminal kulvar() kendi formülüne döner", TERMINAL,
+     "    tradePnlAvg: o?.tradeAvg ?? null,\n    accountPct: o?.account ?? null,",
+     "    tradePnlAvg: o?.account ?? null,\n    accountPct: o?.account ?? null,", "K14", SUIT_KESIM),
+    ("M22 · craftTrades sabit 0", SERVIS,
+     "    const craftTrades = craftSayilari.get(uid) ?? 0\n", "    const craftTrades = 0\n", "K15", SUIT_KESIM),
+    ("M23 · teminatı 0 satır sayılır", KURAL,
+     "    if (!(s.marginUsd > 0)) continue\n", "", "teminatı 0 satır", SUIT_VEKTOR),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", KURAL,
      "// Pure: final boards in, the lines and totals that land in the wallet out.",
      "// Pure: final boards in, the lines and totals that land in the wallet out. [kontrol mutasyonu]", None, SUIT_VEKTOR),
@@ -120,7 +161,7 @@ MUTASYONLAR = [
 
 def main() -> int:
     yedekler = {}
-    for d in (SERVIS, KURAL, FASAD, ROTA):
+    for d in (SERVIS, KURAL, FASAD, ROTA, CRAFT, TERMINAL):
         y = d.with_suffix(d.suffix + ".MUTASYON_YEDEK")
         shutil.copy2(d, y)
         yedekler[d] = y
@@ -161,7 +202,7 @@ def main() -> int:
             y.unlink()
 
     KARNE.write_text(
-        "SK KESİM · MUTASYON KARNESİ (M3 · S3-A, 2026-09-28)\n\n" + "\n".join(satirlar)
+        "SK KESİM · MUTASYON KARNESİ (M3 · S3-A, 2026-09-28; + sk-craft-kulvar M15–M23, 2026-10-02)\n\n" + "\n".join(satirlar)
         + f"\n\nSONUÇ: {'✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil' if kotu == 0 else f'🔴 {kotu} sorunlu satır'}\n",
         encoding="utf-8",
     )

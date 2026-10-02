@@ -5096,6 +5096,7 @@ CREATE TABLE "SkCutoff" (
     "goldQty" DECIMAL(18,2) NOT NULL DEFAULT 0,
     "goldPaid" INTEGER NOT NULL DEFAULT 0,
     "solUsd" DOUBLE PRECISION,
+    "craftTrades" INTEGER NOT NULL DEFAULT 0,
     "summary" TEXT NOT NULL,
     "digest" TEXT NOT NULL,
     "signature" TEXT,
