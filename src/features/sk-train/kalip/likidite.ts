@@ -140,10 +140,14 @@ export function likiditeSabitleri(sabitler: DersSabitleri): LikiditeSabitleri {
   }
 }
 
-/** Sefer ayarı: hedef tur = TUR; başlangıç = TUTAR (P07'de taşınan bakiye yok — bakiye çıkış maliyetiyle azalır). */
+/**
+ * Sefer ayarı: hedef tur = TUR; başlangıç = **0** (DERSLER KARAR 39: TUTAR tur
+ * başına satış tutarıdır, bakiye değil — P07'de taşınan bakiye yok; `bakiyeP1x`
+ * = Σ tur net = çıkış maliyetlerinin toplamı, istemci "NET" çizer).
+ */
 export function likiditeSeferAyari(sabitler: DersSabitleri): { hedefTur: number; baslangicP1x: number } {
   const s = likiditeSabitleri(sabitler)
-  return { hedefTur: s.tur, baslangicP1x: dolardanP1x(s.tutar) }
+  return { hedefTur: s.tur, baslangicP1x: 0 }
 }
 
 // ─── Defter (Binance depth; sayıya çevrilmiş) ───────────────────────────────
@@ -468,7 +472,7 @@ const IcKararSemasi = z.discriminatedUnion('asama', [
   z.object({ asama: z.literal('dolum'), defterler: z.array(CanliDefterSemasi).min(1) }).strict(),
 ])
 
-function ayristir<T extends z.ZodTypeAny>(sema: T, veri: unknown, ne: string): z.infer<T> {
+export function ayristir<T extends z.ZodTypeAny>(sema: T, veri: unknown, ne: string): z.infer<T> {
   const r = sema.safeParse(veri)
   if (!r.success) throw new TrainHatasi('INVALID_DECISION', `Invalid ${ne}`, { sorunlar: r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`) })
   return r.data
@@ -604,7 +608,20 @@ export async function likiditeTurAc(
   dep: LikiditeBagimliliklari,
 ): Promise<BellekTur> {
   ayristir(OyuncuTurGovdesiSemasi, g.govde, 'round body')
-  const s = likiditeSabitleri(seferSabitleri(motor, g.seferId))
+  const karar = await likiditeAcisKarari(seferSabitleri(motor, g.seferId), dep)
+  return motor.turAc({ seferId: g.seferId, kalip: 'likidite', karar, canli: null, idemKey: g.idemKey, oyuncuKarari: false })
+}
+
+/**
+ * Açılış kararını SUNUCU kurar (TS-K: bellek ikizi ve DB yolu aynı fonksiyon):
+ * pariteleri seç (depth-SECIM_LIMIT, pilot sırası) + gösterim sırası.
+ * Bağlantı yoksa ya da hiçbir grupta dolu defter yoksa 409 MARKET_OFFLINE.
+ */
+export async function likiditeAcisKarari(
+  sabitler: DersSabitleri,
+  dep: Pick<LikiditeBagimliliklari, 'derinlik' | 'rastgele'>,
+): Promise<LikiditeAcilisKarari> {
+  const s = likiditeSabitleri(sabitler)
   const secim: SecimKaniti[] = []
   for (const grup of s.grup) {
     for (const sembol of grup) {
@@ -620,7 +637,7 @@ export async function likiditeTurAc(
   }
   const semboller = pariteSec(s.grup, secim, s.secimMinAlis)
   if (!semboller.length) throw new TrainHatasi('MARKET_OFFLINE', 'No pair has a filled book', { secim })
-  return motor.turAc({ seferId: g.seferId, kalip: 'likidite', karar: { secim, sira: karistir(semboller, dep.rastgele) }, canli: null, idemKey: g.idemKey, oyuncuKarari: false })
+  return { secim, sira: karistir(semboller, dep.rastgele) }
 }
 
 /**
@@ -633,10 +650,28 @@ export async function likiditeKilitle(
   g: { turId: string; govde: unknown },
   dep: LikiditeBagimliliklari,
 ): Promise<BellekTur> {
-  const govde = ayristir(OyuncuKilitGovdesiSemasi, g.govde, 'guesses')
-  const tur = motor.kararVer(g.turId, { asama: 'kilit', tahminler: govde.tahminler }, null)
-  const s = likiditeSabitleri(seferSabitleri(motor, tur.seferId))
-  const dv = tur.durumVerisi as LikiditeDurumu
+  const tur = motor.kararVer(g.turId, likiditeKilitKarari(g.govde), null)
+  const d = await likiditeDolumKarari(seferSabitleri(motor, tur.seferId), tur.durumVerisi as LikiditeDurumu, dep)
+  if ('voidNeden' in d) return motor.voidEt(tur.id, d.voidNeden)
+  return motor.kararVer(tur.id, d.karar, null)
+}
+
+/** Oyuncunun kilit gövdesi → iç karar (oyuncu yalnız tahmin verir; defter/saat GÖNDEREMEZ). */
+export function likiditeKilitKarari(govde: unknown): { asama: 'kilit'; tahminler: Record<string, number> } {
+  return { asama: 'kilit', tahminler: ayristir(OyuncuKilitGovdesiSemasi, govde, 'guesses').tahminler }
+}
+
+/**
+ * Kilitten sonra: KILIT_SN bekle, gerçek depth-DOLUM_LIMIT defterlerini al.
+ * Defter alınamazsa VOID nedeni (KARAR 33; kayıt kalır, seri/ödül yok).
+ * TS-K: bellek ikizi ve DB yolu (`kararSonrasi`) aynı fonksiyon.
+ */
+export async function likiditeDolumKarari(
+  sabitler: DersSabitleri,
+  dv: LikiditeDurumu,
+  dep: Pick<LikiditeBagimliliklari, 'derinlik' | 'saat' | 'uyu'>,
+): Promise<{ karar: { asama: 'dolum'; defterler: CanliDefter[] } } | { voidNeden: string }> {
+  const s = likiditeSabitleri(sabitler)
   const enErken = dv.kilitMs! + s.kilitMs
   const bekle = enErken - dep.saat()
   if (bekle > 0) await dep.uyu(bekle)
@@ -644,8 +679,7 @@ export async function likiditeKilitle(
   const eksik = sonuclar.findIndex((r) => r.durum !== 'VAR')
   if (eksik >= 0) {
     const r = sonuclar[eksik]
-    return motor.voidEt(tur.id, `depth-${s.dolumLimit} unavailable: ${dv.semboller[eksik]} ${r.durum === 'OFFLINE' ? r.sebep : r.durum}`)
+    return { voidNeden: `depth-${s.dolumLimit} unavailable: ${dv.semboller[eksik]} ${r.durum === 'OFFLINE' ? r.sebep : r.durum}` }
   }
-  const defterler = sonuclar.map((r) => (r as Extract<DerinlikSonucu, { durum: 'VAR' }>).defter)
-  return motor.kararVer(tur.id, { asama: 'dolum', defterler }, null)
+  return { karar: { asama: 'dolum', defterler: sonuclar.map((r) => (r as Extract<DerinlikSonucu, { durum: 'VAR' }>).defter) } }
 }

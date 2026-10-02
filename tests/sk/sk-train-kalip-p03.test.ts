@@ -212,7 +212,7 @@ describe('V · vektör = pilotun kendi hesabı (gerçek mumlar)', () => {
         expect(s.kirilimFiyati).toBe(e.px);
         expect(s.acildiMs).toBe(e.t);
         expect(s.secimMs).toBe(e.choiceAt);
-        expect(s.sonucTuru).toBe(e.held ? 'tuttu' : 'geri-dondu');
+        expect(s.sonucTuru).toBe(e.held ? 'tuttu' : 'geriDondu');
         expect(s.basaBasYuzdesi).toBe(sc.pilot.beP);
         // karşı olgu ("almadığın yol") = pilot cfFill
         const k = sc.pilot.karsiOlgu!;

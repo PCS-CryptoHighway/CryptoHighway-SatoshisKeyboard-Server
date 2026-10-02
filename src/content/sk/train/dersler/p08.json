@@ -9,7 +9,7 @@
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
-  "MMR": { "deger": 0.005, "kaynakIzi": "MJDHV22M" },
+  "MMR": { "deger": 0.004, "kaynakIzi": "MJDHV22M" },
   "BAL0": { "deger": 1000, "kaynakIzi": "EKFC0HVF" },
   "SYM": { "deger": "BTCUSDT", "kaynakIzi": "EKAEC0EF" },
   "KALDIRAC_MIN": { "deger": 1, "kaynakIzi": "EKAEC0EF" },

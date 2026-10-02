@@ -20,7 +20,7 @@ import path from 'path'
 
 import type { Mum } from '../../src/features/market/klines.service'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
-import { BellekTurMotoru, TrainHatasi, bitenDeneyimMi, type BellekTur, type CanliFiyat } from '../../src/features/sk-train/kalip.arayuz'
+import { BellekTurMotoru, TrainHatasi, bitenDeneyimMi, type BellekTur, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
 import {
   P08_SABITLERI,
   enUcuzAcmaP1x,
@@ -101,8 +101,14 @@ let simdi = 0
 const yeniMotor = () => new BellekTurMotoru({ saat: () => simdi, tazeMs: TAZE_MS, kaliplar: [tasfiyeKalibi] })
 const canli = (fiyat: number, zamanMs: number): CanliFiyat => ({ sembol: 'BTCUSDT', fiyat, zamanMs })
 /** Sefer uzunluğu (hedefTur) içeriğin işi (TS-3, pilotta yok) — burada sınırsız. */
+/**
+ * Vektörler pilotun KENDİ sabitleriyle üretildi (MMR 0.005). Ürün sabiti KARAR 40 ile 0.004 (ölçülen
+ * gerçek); vektör yeniden üretimi P08-perp diliminde (perp + mark + funding). O güne dek vektör
+ * oynatımı pilotun MMR'siyle (`pilotMmr`, KARAR 34 emsali ayrı alan) — kural/formül aynı.
+ */
+const PILOT_SABITLERI: DersSabitleri = { ...P08_SABITLERI, MMR: { deger: VEKTOR.pilot.sabitler.MMR, kaynakIzi: 'MJDHV22M' } }
 const seferAc = (m: BellekTurMotoru, baslangicP1x: number) =>
-  m.seferAc({ userId: 'u1', dersId: 'P08', icerikSurumu: 1, baslangicP1x, hedefTur: 1000, sabitler: P08_SABITLERI })
+  m.seferAc({ userId: 'u1', dersId: 'P08', icerikSurumu: 1, baslangicP1x, hedefTur: 1000, sabitler: PILOT_SABITLERI })
 
 /** Vektörü uçtan uca koş: aç → (kaldıraç) → kapat | sunucu tasfiyesi. */
 function kos(v: Vektor, m = yeniMotor(), seferId?: string, parcali = false): BellekTur {
@@ -157,7 +163,8 @@ describe('V · P08 vektörleri = pilot sayfasının kendi hesabı (gerçek mumla
     const ad = VEKTOR.vektorler.map((v) => v.ad)
     for (const parca of ['tasfiye', 'kapat', 'kaldirac', 'cizgisiz', 'kil-payi', 'kisilan']) expect(ad.some((a) => a.includes(parca))).toBe(true)
     expect(VEKTOR.pilot.sabitler.FEE).toBe(P08_SABITLERI.FEE!.deger)
-    expect(VEKTOR.pilot.sabitler.MMR).toBe(P08_SABITLERI.MMR!.deger)
+    expect(VEKTOR.pilot.sabitler.MMR).toBe(0.005) // pilotMmr (ayrı alan)
+    expect(P08_SABITLERI.MMR!.deger).toBe(0.004) // KARAR 40 · MJDHV22M DOGRULANDI
   })
 
   for (const v of (VEKTOR.vektorler as Vektor[])) {

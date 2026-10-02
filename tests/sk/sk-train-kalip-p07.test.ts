@@ -229,7 +229,7 @@ describe('V · P07 vektörleri (pilotun kendi hesabı, gerçek Binance defteri)'
     expect(tur.dolumlar.map((d) => [d.yon, d.kaynak])).toEqual(a.pilotSecimi.map((s) => ['SELL', `depth-500:${a.dolum.find((x) => x.sembol === s)!.alindiMs}`]))
     expect(tur.ucretP1x).toBe(r.ucretP1x)
     expect(tur.netP1x).toBe(-(r.kaymaP1x + r.ucretP1x))
-    expect(motor.seferler.get(sefer.id)!.bakiyeP1x).toBe(dolardanP1x(S.tutar) + tur.netP1x!)
+    expect(motor.seferler.get(sefer.id)!.bakiyeP1x).toBe(tur.netP1x!) // KARAR 39: başlangıç 0, bakiye = Σ net
   })
 })
 
@@ -331,7 +331,7 @@ describe('K · kurallar ve sınırlar', () => {
     expect(son.netP1x).toBeNull()
     expect(bitenDeneyimMi(son)).toBe(false)
     const s = motor.seferler.get(sefer.id)!
-    expect([s.bakiyeP1x, s.bitenTur, s.durum]).toEqual([dolardanP1x(S.tutar), 0, 'ACIK'])
+    expect([s.bakiyeP1x, s.bitenTur, s.durum]).toEqual([0, 0, 'ACIK']) // KARAR 39
   })
 
   test('K7 · dolumda boş defter (sentetik) → VOID "empty-book" (pilot: dolumda OFFLINE · tur puanlanmadı)', async () => {
@@ -376,7 +376,7 @@ describe('K · kurallar ve sınırlar', () => {
     expect(motor.turlar.size).toBe(1)
   })
 
-  test('K10 · sefer TUR turda biter (BITTI); ders bakiyesi = TUTAR − birikmiş çıkış maliyeti', async () => {
+  test('K10 · sefer TUR turda biter (BITTI); ders bakiyesi = 0 + Σ tur net (KARAR 39: TUTAR tur başına satış tutarı, bakiye değil)', async () => {
     const a = A1()
     const saat = new Saat(a.secim[0].alindiMs)
     const { motor, sefer } = motorKur(saat)
@@ -391,7 +391,8 @@ describe('K · kurallar ve sınırlar', () => {
     }
     const s = motor.seferler.get(sefer.id)!
     expect([s.durum, s.bitenTur, s.hedefTur]).toEqual(['BITTI', 3, 3])
-    expect(s.bakiyeP1x).toBe(dolardanP1x(S.tutar) + toplam)
+    expect(s.bakiyeP1x).toBe(toplam)
+    expect(likiditeSeferAyari(SABITLER)).toEqual({ hedefTur: S.tur, baslangicP1x: 0 })
     expect(toplam).toBeLessThan(0)
   })
 

@@ -89,7 +89,7 @@ import { KararGovdesiSemasi, TurAcGovdesiSemasi } from '../train.schema'
  */
 export const P08_SABITLERI: DersSabitleri = {
   FEE: { deger: 0.001, kaynakIzi: 'UCT88WB1' },
-  MMR: { deger: 0.005, kaynakIzi: 'MJDHV22M' },
+  MMR: { deger: 0.004, kaynakIzi: 'MJDHV22M' }, // DERSLER KARAR 40: ölçülen gerçek (kademe 1); pilot 0.005 vektörde ayrı alan
   BAL0: { deger: 1000, kaynakIzi: 'EKFC0HVF' },
   SYM: { deger: 'BTCUSDT', kaynakIzi: 'EKAEC0EF' },
   KALDIRAC_MIN: { deger: 1, kaynakIzi: 'EKAEC0EF' },

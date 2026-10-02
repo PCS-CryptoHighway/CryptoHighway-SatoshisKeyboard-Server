@@ -241,6 +241,11 @@ export const TurDtoSemasi = z
     olusturuldu: zaman,
     kapandi: zaman.nullable(),
     dolumlar: z.array(DolumDtoSemasi),
+    /**
+     * B9 (TS-K): kalıbın iç durumunun istemciye GÖRÜNÜR kısmı (ör. P03 "puanlanıyor n/5",
+     * P02 kişisel bitiş). İstemci hesap yapmaz (§3.11); kalıp vermiyorsa null.
+     */
+    gorunurDurum: z.record(z.unknown()).nullable(),
     odul: OdulDtoSemasi.optional(),
   })
   .strict();
@@ -386,7 +391,7 @@ export function dolumDto(d: SkTrainDolum): DolumDto {
 }
 
 /** `odul` YALNIZ KARAR 4 tablosu satır verdiyse geçilir; yoksa alan hiç yazılmaz (§3.9). */
-export function turDto(t: SkTrainTur & { dolumlar: SkTrainDolum[] }, odul?: OdulDto): TurDto {
+export function turDto(t: SkTrainTur & { dolumlar: SkTrainDolum[] }, odul?: OdulDto, gorunurDurum: Record<string, unknown> | null = null): TurDto {
   return TurDtoSemasi.parse({
     id: t.id, sira: t.sira, kalip: t.kalip, durum: t.durum, sembol: t.sembol, aralik: t.aralik,
     acilisMumMs: sayiYaDaNull(t.acilisMumMs), kapanisMumMs: sayiYaDaNull(t.kapanisMumMs),
@@ -394,6 +399,7 @@ export function turDto(t: SkTrainTur & { dolumlar: SkTrainDolum[] }, odul?: Odul
     oyuncuKarari: t.oyuncuKarari, kararAni: iso(t.kararAni), kapatan: t.kapatan, sinyalId: t.sinyalId,
     olusturuldu: t.olusturuldu.toISOString(), kapandi: iso(t.kapandi),
     dolumlar: [...t.dolumlar].sort((a, b) => a.zaman.getTime() - b.zaman.getTime()).map(dolumDto),
+    gorunurDurum,
     ...(odul ? { odul } : {}),
   });
 }
@@ -403,11 +409,12 @@ export function seferDto(
   s: SkTrainSefer & { turlar: Array<SkTrainTur & { dolumlar: SkTrainDolum[] }> },
   siradakiTur: Date | null,
   odul?: OdulDto,
+  gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
 ): SeferDto {
   return SeferDtoSemasi.parse({
     id: s.id, dersId: s.dersId, durum: s.durum, baslangicP1x: guvenliSayi(s.baslangicP1x), bakiyeP1x: guvenliSayi(s.bakiyeP1x),
     hedefTur: s.hedefTur, bitenTur: s.bitenTur, acildi: s.acildi.toISOString(), bitti: iso(s.bitti),
-    turlar: [...s.turlar].sort((a, b) => a.sira - b.sira).map((t) => turDto(t)),
+    turlar: [...s.turlar].sort((a, b) => a.sira - b.sira).map((t) => turDto(t, undefined, gorunurDurum ? gorunurDurum(t) : null)),
     karne: nesne(s.karneJson), siradakiTur: iso(siradakiTur),
     ...(odul ? { odul } : {}),
   });

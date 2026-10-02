@@ -32,16 +32,16 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 164,
+  "kayit": 167,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
  },
  "sayim": {
-  "UYUSMUYOR": 21,
-  "DOGRULANDI": 56,
+  "UYUSMUYOR": 20,
+  "DOGRULANDI": 58,
   "DOGRULANAMADI": 56,
-  "READER_KARARI": 31
+  "READER_KARARI": 33
  },
  "kayitlar": [
   {
@@ -7603,25 +7603,25 @@
    "anahtar": "binance-btcusdt-bakim-orani",
    "kategori": "marj",
    "tur": "GERCEK_DUNYA",
-   "durum": "UYUSMUYOR",
-   "olgu": "P08 BTCUSDT bakım teminatı oranı sabit %0,5 (0,995 / 1,005; 25x'te ≈ %3,5 mesafe)",
+   "durum": "DOGRULANDI",
+   "olgu": "P08 BTCUSDT bakım teminatı oranı %0,4 (MMR = 0.004; 1. kademe). Pilot %0,5 idi (0,995 / 1,005; 25x'te ≈ %3,5) — DERSLER KARAR 40 ile ürün gerçeğe indi",
    "gercek_deger": "BTCUSDT 1. kademe (0-300.000 USDT): bakım oranı %0,4; %0,5 yalnız 2. kademe (300.000-800.000 USDT)",
    "kaynak": {
     "ad": "Binance Futures Leverage & Margin tablosu (sitenin kamu bracket verisi)",
     "url": "https://www.binance.com/en/futures/trading-rules/perpetual/leverage-margin",
-    "erisim_tarihi": "2026-09-25",
+    "erisim_tarihi": "2026-10-02",
     "canli_olcum": {
-     "endpoint": "POST https://www.binance.com/bapi/futures/v1/friendly/future/common/brackets (salt okur, gövde {})",
-     "saat_utc": "2026-09-25 02:42:18",
-     "sonuc": "BTCUSDT tier1 cap 300000, MMR 0.004, maxOpenPosLeverage 150; tier2 MMR 0.005",
+     "endpoint": "Binance kamu kademe verisi (salt okur)",
+     "saat_utc": "2026-10-02 06:16:08",
+     "sonuc": "BTCUSDT tier1 cap 300000, MMR 0.004, cum 0; P08 en büyük nominal 250 × 50 = 12500 → hep tier 1",
      "sonuc_dil": {
-      "en": "BTCUSDT tier 1 cap 300000, MMR 0.004, maxOpenPosLeverage 150; tier 2 MMR 0.005",
-      "tr": "BTCUSDT kademe 1 tavanı 300000, MMR 0.004, maxOpenPosLeverage 150; kademe 2 MMR 0.005"
+      "en": "BTCUSDT tier 1 cap 300000, MMR 0.004, cum 0; P08's largest notional 250 × 50 = 12500 → always tier 1",
+      "tr": "BTCUSDT kademe 1 tavanı 300000, MMR 0.004, cum 0; P08'in en büyük nominali 250 × 50 = 12500 → hep kademe 1"
      }
     },
-    "karar_satiri": null
+    "karar_satiri": "DERSLER.md KARAR 40 (P08 MMR = 0,004 ölçülen gerçek; KARAR-NOTU-TRAIN-2026-10-02.md §2)"
    },
-   "kanit": "Sayfa tabloyu dinamik yüklüyor; aynı sayfanın kamu verisi okundu. 1. kademe %0,4, en çok 150x. 25x'te gerçek mesafe ≈ %4 − %0,4 = %3,6.",
+   "kanit": "Sayfa tabloyu dinamik yüklüyor; aynı sayfanın kamu verisi okundu. 1. kademe %0,4, en çok 150x. 25x'te gerçek mesafe ≈ %4 − %0,4 = %3,6. · 2026-10-02 (TS-K): KARAR 40 ile ders sabiti MMR = 0.004 (Server src/content/sk/train/dersler/p08.json + kalip/tasfiye.ts P08_SABITLERI); 2026-10-02 06:16:08Z yeniden ölçüldü: kademe 1 tavanı 300000, MMR 0.004, cum 0. Ürün kaynakla aynı → DOGRULANDI. Pilot değeri 0.005 vektörde ayrı alan (pilot.sabitler.MMR). ⓘ'deki 'assumed' · 0.995/1.005 · %3,5 literalleri P08-perp diliminde kalkar.",
    "kullanim": [
     {
      "no": 177,
@@ -11250,6 +11250,170 @@
     "kaynak": {
      "en": "Game setting · no decision record",
      "tr": "Oyun ayarı · karar kaydı yok"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZ1YFECZ",
+   "anahtar": "train-mum-kapanis-gecikmesi",
+   "kategori": "sure_zaman",
+   "tur": "GERCEK_DUNYA",
+   "durum": "DOGRULANDI",
+   "olgu": "Train sunucusu kapanmış mumu aralık sınırından 5 sn sonra okur (MUM_GECIKME_MS); kapanmamış mum karar vermez",
+   "gercek_deger": "Binance kapanan mumu sınırdan ≤ 0,3 sn sonra kesinleştirir (16/16 ölçüm: +0,3 / +1 / +2 / +5 sn, +65 sn'deki değerle aynı OHLCV)",
+   "kaynak": {
+    "ad": "Binance spot klines kamu ucu (data-api.binance.vision), canlı ölçüm",
+    "url": "https://data-api.binance.vision/api/v3/klines",
+    "erisim_tarihi": "2026-10-01",
+    "canli_olcum": {
+     "endpoint": "GET https://data-api.binance.vision/api/v3/klines?symbol=BTCUSDT&interval=15m&startTime=…",
+     "saat_utc": "2026-10-01 23:01-23:08",
+     "sonuc": "4 sınır × (+300 ms, +1 s, +2 s, +5 s): kapanan mum 16/16 kesin; istek p50 291 ms, p95 391 ms",
+     "sonuc_dil": {
+      "en": "4 boundaries × (+300 ms, +1 s, +2 s, +5 s): the closed candle was final 16/16; request p50 291 ms, p95 391 ms",
+      "tr": "4 sınır × (+300 ms, +1 s, +2 s, +5 s): kapanan mum 16/16 kesin; istek p50 291 ms, p95 391 ms"
+     }
+    },
+    "karar_satiri": "DERSLER.md KARAR 33 (sayıyı TS-1 ölçer) · TRAIN-MIMARI-NOTU §3.6 (+5 sn)"
+   },
+   "kanit": "Server src/features/sk-train/mum.service.ts MUM_GECIKME_MS = 5_000 (ölçülen kesinleşmenin 16 katı pay) · Server DURUM.md TS-1 ölçüm tablosu · tests/sk/sk-train-tur.test.ts G (eşik literal 5 sn).",
+   "kullanim": [
+    {
+     "no": 777,
+     "kalem": "Train mum kapanış gecikmesi",
+     "deger": "MUM_GECIKME_MS = 5000",
+     "dosya": "Server/src/features/sk-train/mum.service.ts",
+     "satir": 38,
+     "oyuncu_gordugu_yer": "Train turunun 'sıradaki değerlendirme' saati (GET /sk/train/sefer/:id siradakiTur)",
+     "not": "kapanış + 5 sn"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "The server reads each closed candle 5 seconds after it closes; Binance has it final by then.",
+     "tr": "Sunucu her mumu kapanışından 5 saniye sonra okur; Binance o anda mumu kesinleştirmiştir."
+    },
+    "kaynak": {
+     "en": "Binance public candle data · measured 2026-10-01",
+     "tr": "Binance kamu mum verisi · 2026-10-01 ölçümü"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZ1ZSKQ8",
+   "anahtar": "train-mum-geri-dolum-tavani",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "Canlı veri koparsa açık tur bekler; kaçan kapanmış mumlar Binance geçmiş kaydından sırayla okunur; bir mum aralığı arayla 3 denemede gelmezse tur VOID. Örnek akışında (1s) boşluk aggTrades ile doldurulur; 1 dakika arayla 3 deneme",
+   "gercek_deger": "GERI_DOLUM_DENEME 3 · deneme aralığı = mum aralığı (tavan 2 aralık) · ORNEK_GECIKME_MS 1000 · ORNEK_DENEME_ARALIGI_MS 60000 · ORNEK_TIK_BASI_SAYFA 5 · ISLEM_KAYDI_SAYFA_TAVANI 30",
+   "kaynak": {
+    "ad": "Reader KARARI (DERSLER KARAR 33; sayıyı TS-1 ölçtü)",
+    "url": null,
+    "erisim_tarihi": "2026-10-02",
+    "canli_olcum": null,
+    "karar_satiri": "DERSLER.md KARAR 33 (tur bekler, geçmiş kayıt, yoksa VOID; deneme ve süre tavanı TS-1 ölçer) · Server DURUM.md TS-1 + TS-1b ölçüm tabloları (aggTrades p95 344 ms, ağırlık 4/istek)"
+   },
+   "kanit": "Server src/features/sk-train/mum.service.ts (GERI_DOLUM_DENEME, denemeAraligiMs, ORNEK_* sabitleri, ISLEM_KAYDI_SAYFA_TAVANI) · tests/sk/sk-train-tur.test.ts G/W/A (eşikler literal).",
+   "kullanim": [
+    {
+     "no": 778,
+     "kalem": "Train geri dolum denemesi",
+     "deger": "GERI_DOLUM_DENEME = 3",
+     "dosya": "Server/src/features/sk-train/mum.service.ts",
+     "satir": 40,
+     "oyuncu_gordugu_yer": "VOID · market data unavailable (zil + karne)",
+     "not": "deneme aralığı = mum aralığı"
+    },
+    {
+     "no": 779,
+     "kalem": "Train örnek gecikmesi",
+     "deger": "ORNEK_GECIKME_MS = 1000",
+     "dosya": "Server/src/features/sk-train/mum.service.ts",
+     "satir": 375,
+     "oyuncu_gordugu_yer": "yok (sunucu içi bekleme)",
+     "not": "fiyat yazıcısı 500 ms'de bir yazar: bir periyot + eşit pay"
+    },
+    {
+     "no": 780,
+     "kalem": "Train örnek deneme aralığı",
+     "deger": "ORNEK_DENEME_ARALIGI_MS = 60000",
+     "dosya": "Server/src/features/sk-train/mum.service.ts",
+     "satir": 376,
+     "oyuncu_gordugu_yer": "VOID · market data unavailable (zil + karne)",
+     "not": "en küçük mum aralığı (1m); tavan 2 dk"
+    },
+    {
+     "no": 781,
+     "kalem": "Train tik başı aggTrades sayfası",
+     "deger": "ORNEK_TIK_BASI_SAYFA = 5",
+     "dosya": "Server/src/features/sk-train/mum.service.ts",
+     "satir": 377,
+     "oyuncu_gordugu_yer": "yok (sunucu içi)",
+     "not": "≤ 20 ağırlık/tik/sembol (ölçüm: istek ağırlığı 4)"
+    },
+    {
+     "no": 782,
+     "kalem": "Train mum içi işlem kaydı tavanı",
+     "deger": "ISLEM_KAYDI_SAYFA_TAVANI = 30",
+     "dosya": "Server/src/features/sk-train/mum.service.ts",
+     "satir": 240,
+     "oyuncu_gordugu_yer": "VOID · market data unavailable (tek mumda > 30.000 işlem)",
+     "not": "BTC ≈ 487 işlem/dk → 1m mum 1 sayfa"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "If market data stays unavailable for three tries, one candle interval apart, the round is void.",
+     "tr": "Piyasa verisi bir mum aralığı arayla üç denemede gelmezse tur geçersiz olur."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · Satoshi’s Keyboard Train server",
+     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "SZXQEVMV",
+   "anahtar": "train-gunluk-push-butcesi",
+   "kategori": "sure_zaman",
+   "tur": "OYUN_KURALI",
+   "durum": "READER_KARARI",
+   "olgu": "Train kullanıcı başına UTC günde en çok 1 push gönderir; yalnız aksiyon isteyen olay (P02 sinyal penceresi) harcar; tur sonucu push almaz, zile yazılır",
+   "gercek_deger": "GUNLUK_PUSH_BUTCESI = 1 (UTC günü)",
+   "kaynak": {
+    "ad": "Reader KARARI (DERSLER KARAR 14c · TRAIN-MIMARI-NOTU §9 D6)",
+    "url": null,
+    "erisim_tarihi": "2026-10-02",
+    "canli_olcum": null,
+    "karar_satiri": "DERSLER.md KARAR 14c (günlük push bütçesi) · TRAIN-MIMARI-NOTU §3.8 · §9 D6"
+   },
+   "kanit": "Server src/features/sk-train/bildirim.ts GUNLUK_PUSH_BUTCESI (UTC gün; pg_advisory_xact_lock) · tests/sk/sk-train-tur.test.ts B.",
+   "kullanim": [
+    {
+     "no": 783,
+     "kalem": "Train günlük push bütçesi",
+     "deger": "GUNLUK_PUSH_BUTCESI = 1",
+     "dosya": "Server/src/features/sk-train/bildirim.ts",
+     "satir": 46,
+     "oyuncu_gordugu_yer": "P02 sinyal bildirimi",
+     "not": "UTC günü; tur sonucu push almaz"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "At most one push a day, only when a signal needs you.",
+     "tr": "Günde en çok bir bildirim; yalnız bir sinyal seni beklerken."
+    },
+    "kaynak": {
+     "en": "The game’s own rule · Satoshi’s Keyboard Train server",
+     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
     },
     "oyunda": null,
     "gercekte": null

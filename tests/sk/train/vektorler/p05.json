@@ -16,9 +16,9 @@
   "disaAcik": "window.P05.hesap/basabas",
   "sayfaHatalari": []
  },
- "karar": "Ders metni: ilk dokunan işlem kapatır (KARAR 10) · KARAR 33 aggTrades/VOID · KARAR 34 Wilder (`tarama.sma` denetim izi) · “işaretin ötesi” işaret fiyatından (`kayitMetin`; pilot :425 eşikten — `kayit`) · işaret anı = veri anı",
+ "karar": "Ders metni: ilk dokunan işlem kapatır (KARAR 10) · KARAR 42 c: TP dolumu SEVİYEDEN, SL tetikleyen işlemden · KARAR 33 aggTrades/VOID · KARAR 34 Wilder (`tarama.sma` denetim izi) · “işaretin ötesi” işaret fiyatından (`kayitMetin`; pilot :425 eşikten — `kayit`) · işaret anı = veri anı",
  "kaynak": {
-  "cekildi": "2026-10-02T00:23:04.222Z",
+  "cekildi": "2026-10-02T09:16:42.834Z",
   "istekler": [
    {
     "uc": "https://data-api.binance.vision/api/v3/klines",
@@ -4305,9 +4305,9 @@
    ],
    "beklenen": {
     "olay": "target",
-    "cikisFiyati": 83961.99,
+    "cikisFiyati": 83960.9,
     "cikisMs": 1790664683999,
-    "cikisKurali": "ornek",
+    "cikisKurali": "seviye",
     "kayit": {
      "id": 1790664683999,
      "day": "2026-9-29",
@@ -4321,7 +4321,7 @@
      "flagP": 83431.02,
      "mode": "enter",
      "reason": "target",
-     "exitP": 83961.99,
+     "exitP": 83960.9,
      "exitT": 1790664683999,
      "peak": 83961.99,
      "flagPct": 46.41483918497497,
@@ -4337,10 +4337,10 @@
      "qty": 0.01198092636522656,
      "risk": 7.923431097692404,
      "riskGross": 5.929360458150555,
-     "gross": 5.942419667888784,
-     "fee": 2.005942419667889,
-     "pnl": 3.9364772482208954,
-     "R": 0.4968147258032373
+     "gross": 5.929360458150555,
+     "fee": 2.0059293604581505,
+     "pnl": 3.9234310976924043,
+     "R": 0.4951681978827395
     },
     "kayitMetin": {
      "id": 1790664683999,
@@ -4355,7 +4355,7 @@
      "flagP": 83431.02,
      "mode": "enter",
      "reason": "target",
-     "exitP": 83961.99,
+     "exitP": 83960.9,
      "exitT": 1790664683999,
      "peak": 83961.99,
      "flagPct": 46.41483918497497,
@@ -4371,10 +4371,10 @@
      "qty": 0.01198092636522656,
      "risk": 7.923431097692404,
      "riskGross": 5.929360458150555,
-     "gross": 5.942419667888784,
-     "fee": 2.005942419667889,
-     "pnl": 3.9364772482208954,
-     "R": 0.4968147258032373
+     "gross": 5.929360458150555,
+     "fee": 2.0059293604581505,
+     "pnl": 3.9234310976924043,
+     "R": 0.4951681978827395
     },
     "basaBas": {
      "d": 167.0990990990991,
@@ -4786,13 +4786,13 @@
     "past": 1.3215353319850902,
     "delay": 167.74900000000002,
     "stop": 3.82153533198509,
-    "fee": 7.988906413840894,
-    "net": -12.35583865092062,
-    "feeR": 0.21498505546094912,
+    "fee": 7.988893354631156,
+    "net": -12.368884801449111,
+    "feeR": 0.214984643416925,
     "early": {
      "n": 2,
      "win": 2,
-     "R": 0.2551797097979937,
+     "R": 0.2543564458377448,
      "stop": 2.7483998064080954
     },
     "late": {
@@ -4804,8 +4804,8 @@
     "today": 1
    },
    "cumle": {
-    "en": "Your 4 entries came, on average, 2:47 after the flag, when price had already run 1.3×ATR past it. Near the flag: 2 of 2 green, +0.26R net, stop 2.7×ATR. Chasing: 0 of 2 green, −0.55R net, stop 4.9×ATR. Fees took $7.99, about 0.21R per entry.",
-    "tr": "4 girişin ortalamada işaretten 2:47 sonra geldi; fiyat o ana kadar işaretin 1.3×ATR ötesine gitmişti. İşarete yakın: 2 girişte 2 yeşil, net +0.26R, stop 2.7×ATR. Kovalayarak: 2 girişte 0 yeşil, net −0.55R, stop 4.9×ATR. Ücret $7.99 tuttu, giriş başına yaklaşık 0.21R."
+    "en": "Your 4 entries came, on average, 2:47 after the flag, when price had already run 1.3×ATR past it. Near the flag: 2 of 2 green, +0.25R net, stop 2.7×ATR. Chasing: 0 of 2 green, −0.55R net, stop 4.9×ATR. Fees took $7.99, about 0.21R per entry.",
+    "tr": "4 girişin ortalamada işaretten 2:47 sonra geldi; fiyat o ana kadar işaretin 1.3×ATR ötesine gitmişti. İşarete yakın: 2 girişte 2 yeşil, net +0.25R, stop 2.7×ATR. Kovalayarak: 2 girişte 0 yeşil, net −0.55R, stop 4.9×ATR. Ücret $7.99 tuttu, giriş başına yaklaşık 0.21R."
    }
   },
   "metin": {
@@ -4814,13 +4814,13 @@
     "past": 0.4503945540597577,
     "delay": 167.74900000000002,
     "stop": 3.82153533198509,
-    "fee": 7.988906413840894,
-    "net": -12.35583865092062,
-    "feeR": 0.21498505546094912,
+    "fee": 7.988893354631156,
+    "net": -12.368884801449111,
+    "feeR": 0.214984643416925,
     "early": {
      "n": 3,
      "win": 2,
-     "R": -0.166309790981087,
+     "R": -0.16685863362125294,
      "stop": 3.976321080717467
     },
     "late": {

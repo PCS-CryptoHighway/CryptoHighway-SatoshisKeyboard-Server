@@ -201,7 +201,7 @@ function cikisDenetle(t: BellekTur, v: any, c: any, kap: any) {
   expect(t.kapatan).toBe('SUNUCU')
   const s = t.sonuc!
   expect({ neden: s.cikisNedeni, fiyat: s.cikis, kural: s.cikisFiyatiKurali, kaynak: s.cikisKaynagi, ms: s.cikisMs, yaklasik: s.yaklasik }).toEqual({
-    neden: c.neden, fiyat: c.fiyat, kural: c.kural, kaynak: beklenenKaynak(c.kanit), ms: c.t, yaklasik: c.kural === 'seviye-mum-yedek',
+    neden: c.neden, fiyat: c.fiyat, kural: c.kural, kaynak: beklenenKaynak(c.kanit), ms: c.t, yaklasik: false,
   })
   expect(t.netP1x).toBe(cent(kap.net))
   const cikisUcreti = cent(0.001 * pl.qty * c.fiyat)
@@ -250,10 +250,20 @@ describe('P · P01 vakaları (pilot plan/settle, ilk gerçek örnek)', () => {
       yakin(be.x, v.beklenen.basaBas.x)
     })
   }
-  it('kayma görünür: örnekle dolan çıkışlar seviyeden farklı fiyatta', () => {
-    const ornekli = P01V.vakalar.filter((x: any) => x.beklenen.cikis?.kural === 'ornek')
-    expect(ornekli.length).toBeGreaterThanOrEqual(5)
-    expect(ornekli.filter((x: any) => x.beklenen.cikis.fiyat !== (x.beklenen.cikis.neden === 'TP' ? x.beklenen.plan.tp : x.beklenen.plan.sl)).length).toBe(ornekli.length)
+  it('KARAR 42 c: SL tetikleyen işlemden (kayma görünür) · TP bekleyen emir → seviyeden (değen işlem ötesinde olsa da)', () => {
+    const tum = [...P01V.vakalar, ...P01V.sefer.turVakalari]
+    const sl = tum.filter((x: any) => x.beklenen.cikis?.neden === 'SL' && x.beklenen.cikis.kural === 'ornek')
+    const tp = tum.filter((x: any) => x.beklenen.cikis?.neden === 'TP')
+    expect(sl.length).toBeGreaterThanOrEqual(4)
+    expect(tp.length).toBeGreaterThanOrEqual(2)
+    expect(sl.filter((x: any) => x.beklenen.cikis.fiyat !== x.beklenen.plan.sl).length).toBe(sl.length)
+    for (const x of tp) {
+      expect([x.beklenen.cikis.kural, x.beklenen.cikis.fiyat]).toEqual(['seviye', x.beklenen.plan.tp])
+      expect(x.beklenen.cikis.isabetFiyati).not.toBe(x.beklenen.plan.tp) // değen işlem seviyenin ötesinde
+    }
+    // KARAR 42 metnindeki gerçek vaka: işlem 81.208,65 ↔ seviye 81.208,59 → dolum seviyeden
+    const v = tum.find((x: any) => x.beklenen.cikis?.isabetFiyati === 81208.65)
+    expect(v.beklenen.cikis.fiyat).toBeCloseTo(81208.59, 2)
   })
 })
 
@@ -276,7 +286,10 @@ describe('Ö · örnek kuralları (ilk gerçek örnek; KARAR 33)', () => {
   it('aynı dakika, canlı 1s örnek → ilk dokunan örnek (fiyat aggTrade dolumundan farklı: örnekleme)', async () => {
     const t = await p01Oyna(ad, undefined, false, ad.kanit1s)
     cikisDenetle(t, ad, ad.beklenen.cikis1s, ad.beklenen.kapanis1s)
-    expect(ad.beklenen.cikis1s.fiyat).not.toBe(ad.beklenen.cikis.fiyat)
+    // TP seviyeden dolar (KARAR 42 c): dolum aynı, ama değen kanıt örneklemeyle farklı
+    expect([ad.beklenen.cikis1s.neden, ad.beklenen.cikis.neden]).toEqual(['TP', 'TP'])
+    expect(ad.beklenen.cikis1s.fiyat).toBe(ad.beklenen.cikis.fiyat)
+    expect(ad.beklenen.cikis1s.isabetFiyati).not.toBe(ad.beklenen.cikis.isabetFiyati)
   })
   it('aynı ms\'deki aggTrade\'ler kimlik sırasıyla: parti ters verilse de sonuç aynı', async () => {
     const ters = [...ad.kanit].reverse()
@@ -414,12 +427,13 @@ describe('T · P05 işaret taraması = pilot detect()+maybeFlag() (Wilder)', () 
 
 // ─── V ──────────────────────────────────────────────────────────────────────
 /** P05 vakası gerçek akışla: işaret ucu (BEKLIYOR) → karar anına dek mum mum → karar → kalan mumlar mum mum. */
-async function p05Oyna(v: any, k = kur(P05_SABITLERI, 'P05', 5, {})): Promise<BellekTur> {
+async function p05Oyna(v: any, k = kur(P05_SABITLERI, 'P05', 5, {}), gorulduMs?: number): Promise<BellekTur> {
   const is = { ...v.isaret, zirve: v.zirveBaslangic }
   delete is.olcum
   k.saat(is.flagT + 5_000)
   k.canli({ sembol: is.sembol, fiyat: is.flagP, zamanMs: is.flagT + 4_000 })
-  const tur = k.motor.turAc({ seferId: k.sefer.id, kalip: 'tp-sl-tur', karar: { ders: 'P05', isaret: is }, canli: { sembol: is.sembol, fiyat: is.flagP, zamanMs: is.flagT + 4_000 }, idemKey: `p05-${v.ad}`, oyuncuKarari: false })
+  const karar = { ders: 'P05', isaret: is, ...(gorulduMs !== undefined ? { gorulduMs } : {}) } // gorulduMs: sunucu izi (TS-K, KARAR 42 d)
+  const tur = k.motor.turAc({ seferId: k.sefer.id, kalip: 'tp-sl-tur', karar, canli: { sembol: is.sembol, fiyat: is.flagP, zamanMs: is.flagT + 4_000 }, idemKey: `p05-${v.ad}`, oyuncuKarari: false })
   expect(tur.durum).toBe('BEKLIYOR')
   expect(tur.oyuncuKarari).toBe(false)
   const besl = (v.kanit as Ham[]).map(kanitCoz).sort((a, b) => a.openTime - b.openTime)
@@ -691,5 +705,28 @@ describe('B · sınırlar', () => {
     const v = P01V.vakalar.find((x: any) => x.ad === 'p01-tp-1x1x')
     const t = await p01Oyna(v)
     for (const d of t.dolumlar) expect(d.ucretP1x).toBe(dolumUcretiP1x(d.fiyat, d.adet, 0.001))
+  })
+})
+
+// ─── K42 (TS-K) ─────────────────────────────────────────────────────────────
+describe('K42 · KARAR 42 d kaçırma türü + HEDEF_ORAN ders sabitinden (TS-K)', () => {
+  it('P05 kaçırma: işaret pencere içinde GÖRÜLDÜYSE KACIRILDI_HATA, görülmediyse GEÇERLİ (expired · back, gerçek kanıt)', async () => {
+    for (const ad of ['p05-expired', 'p05-back']) {
+      const v = P05V.vakalar.find((x: any) => x.ad === ad)
+      const a = await p05Oyna(v)
+      expect([ad, a.durum, a.sonuc!.kacirma]).toEqual([ad, 'KACIRILDI_GECERLI', 'gecerli'])
+      const goruldu = v.isaret.flagT + 30_000
+      const b = await p05Oyna(v, undefined, goruldu)
+      expect([ad, b.durum, b.sonuc!.kacirma, b.sonuc!.gorulduMs]).toEqual([ad, 'KACIRILDI_HATA', 'hata', goruldu])
+      expect(bitenDeneyimMi(b)).toBe(false) // ikisi de seriye/ödüle sayılmaz
+    }
+  })
+  it('P05 hedef = giriş ± HEDEF_ORAN × |giriş − başlangıç| (ders sabiti; 1 → 1:1, 2 → iki kat)', async () => {
+    const v = P05V.vakalar.find((x: any) => x.ad === 'p05-target')
+    const mesafe = Math.abs(v.karar.decP - v.isaret.origin)
+    const bir = await p05Oyna(v)
+    yakin((bir.durumVerisi as any).tp, v.karar.decP + v.isaret.dir * mesafe)
+    const iki = await p05Oyna(v, kur({ ...P05_SABITLERI, HEDEF_ORAN: { deger: 2, kaynakIzi: 'EP5KAEQE' } }, 'P05', 5, {}))
+    yakin((iki.durumVerisi as any).tp, v.karar.decP + v.isaret.dir * 2 * mesafe)
   })
 })

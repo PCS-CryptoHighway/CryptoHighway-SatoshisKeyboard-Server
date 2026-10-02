@@ -28,6 +28,13 @@ import type { Mum } from '../market/klines.service'
 /** Kaynak izi: Wilder tanımı ve ölçüm penceresi (`kaynak-izi/kayit.json` › AT5HM347). */
 export const ATR_KAYNAK_IZI = 'AT5HM347'
 export const ATR_VARSAYILAN_N = 14
+/**
+ * Wilder ATR'nin tohum etkisi geçmiş uzunluğuna bağlıdır → 15m kalıpları
+ * (P01 · P02 · P05) aynı uzunlukta kapanmış mum alır: TEK sabit (TS-K; TS-2a
+ * önerisi; = `KLINE_LIMIT_VARSAYILAN` 500). Dersin kendi geçmiş sabiti varsa
+ * (P04 `NK`, P08 `ATR_LIMIT`) o ders sabitidir, bu değil.
+ */
+export const ATR_GECMISI = 500
 
 export function trueRange(onceki: Mum, mum: Mum): number {
   return Math.max(mum.high - mum.low, Math.abs(mum.high - onceki.close), Math.abs(mum.low - onceki.close))

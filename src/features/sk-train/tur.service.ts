@@ -63,10 +63,14 @@ import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
 import type { Mum } from '../market/klines.service';
 import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
+import { derinlikAl } from './derinlik';
+import type { DerinlikSonucu } from './kalip/likidite';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { bekleyenPushuIptalEt, bildir, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.fiyat';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
+import { ustalikDurumu } from './ilerleme.service';
+import { trainKalipKaydi } from './kalip.kayit';
 import {
   TERMINAL_TUR_DURUMLARI,
   TRAIN_KALIPLARI,
@@ -89,7 +93,11 @@ import {
   MUM_GECIKME_MS,
   aralikMs,
   binanceIslemKaydi,
+  binanceMumKaynagi,
   ilkMumMs,
+  kapanmisMumlar as kapanmisMumAraligi,
+  sonHazirMumMs,
+  sonKapanmisMumlar,
   kanitSirasi,
   kaynakBicimi,
   ornekAraligiMi,
@@ -98,6 +106,7 @@ import {
   type HatTuru,
   type IslemKaydiKaynagi,
   type MumIsleSecenegi,
+  type MumKaynagi,
   type OrnekKipi,
 } from './mum.service';
 import {
@@ -142,7 +151,7 @@ export interface KalipEki {
    * `LESSON_NOT_READY` (sayı uydurulmaz; karar ders dilimi). Hata atmak =
    * kalıp kusuru (404, loglanır).
    */
-  seferTanimi?(sabitler: DersSabitleri): TrainSeferTanimi | null;
+  seferTanimi?(sabitler: DersSabitleri, dersId: string): TrainSeferTanimi | null;
   canliSembol?(sabitler: DersSabitleri, karar: unknown): string;
   /**
    * B2 · Tur içi karar canlı fiyat ister mi (yoksa `canliFiyatGerekir`).
@@ -171,6 +180,93 @@ export interface KalipEki {
   siradakiOlayMs?(sabitler: DersSabitleri, durumVerisi: unknown): number | null;
   /** Sefer BITTI|IFLAS olurken dersin kendi başarı koşulu (TS-5 T4 `kosulTuttu`); yoksa söylenmez. */
   kosulTuttu?(sabitler: DersSabitleri, turlar: readonly SeferTurOzeti[]): boolean;
+  /**
+   * TS-K · POST /sefer/:id/tur: oyuncu gövdesini iç karara çevirir — sunucunun
+   * ölçtüğü bağlam (ATR mumları, defter, bakiye) eklenir; istemci hesap/bağlam
+   * GÖNDEREMEZ (§3.11). Oyuncu bu kalıpta tur açamıyorsa 400 `INVALID_DECISION`
+   * atar (P02 sinyal, P03 kırılım, P05 işaret sunucudan açılır). P04: sunucu
+   * yeni tur mu açık tura ekleme mi seçer (`eylem: 'karar'`). Yoksa gövde aynen.
+   */
+  istemciTurAc?(b: IstemciTurBaglami): Promise<IstemciTurEylemi>;
+  /** TS-K · POST /tur/:id/karar: oyuncunun verebileceği kararı iç karara çevirir (P07 `kilit`; `dolum` yalnız sunucunun). */
+  istemciKarari?(karar: unknown): unknown;
+  /** TS-K · Oyuncu kararından SONRA aynı istekte sunucunun işi (P07: KILIT_SN bekle → gerçek defterle doldur ya da VOID). */
+  kararSonrasi?(b: KararSonrasiBaglami): Promise<void>;
+  /** TS-K · Karardan ÖNCE turun kapanmış mumları işlenir (P08: oyuncu yokken çizgiye değdiyse tur zaten tasfiye olmuştur). */
+  kararOncesiMumlar?: boolean;
+  /**
+   * TS-K · Sefer karnesi (BITTI|IFLAS anında, `karneJson`; istemci hesaplamaz §3.11).
+   * `dersTurlari` = oyuncunun bu dersteki BÜTÜN turları (P04 ana cümlesi bütün bölgelerden).
+   * Karne `puan: number | null` taşır (0–100; pilotta puan yoksa null — uydurma yok).
+   */
+  karne?(sabitler: DersSabitleri, g: KarneGirdisi): Record<string, unknown> | null;
+  /**
+   * TS-K · KARAR 42 d: oyuncunun kararını bekleyen (BEKLIYOR) tur şu an "görülebilir" mi (P05 işaret
+   * penceresi). Evetse `GET /sefer/:id` turun `kararJson.gorulduMs`unu BİR KEZ yazar → pencere
+   * kararsız biterse kaçırma türü HATA (görüldü) / GEÇERLİ (görülmedi). P02 aynı izi `GET /sinyaller`de yazar.
+   */
+  gorulebilir?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>, simdiMs: number): boolean;
+  /** TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null. */
+  gorunurDurum?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>): Record<string, unknown> | null;
+}
+
+/** Karne girdisi (sefer sonu). */
+export interface KarneGirdisi {
+  dersId: string;
+  durum: 'BITTI' | 'IFLAS';
+  baslangicP1x: number;
+  turlar: readonly SeferTurOzeti[];
+  dersTurlari: readonly SeferTurOzeti[];
+}
+
+/** POST /sefer/:id/tur bağlamı (sunucu ölçer; istemci veremez). */
+export interface IstemciTurBaglami {
+  dersId: string;
+  seferId: string;
+  sabitler: DersSabitleri;
+  /** İstemci zarfının `karar`ı (kalıp kendi Zod'uyla ayrıştırır). */
+  karar: Record<string, unknown>;
+  simdiMs: number;
+  /** Seferin karar anındaki bakiyesi (P1X). */
+  bakiyeP1x: number;
+  /** İstemcinin `Idempotency-Key`i; yoksa null. */
+  anahtar: string | null;
+  /** Son `n` KAPANMIŞ mum (önbelleksiz, sınır + 5 sn); eksiksiz gelmezse null. */
+  kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>;
+  /** Oluşan (kapanmamış) mum — yalnız bağlam (P08 saat mumu); yoksa null. */
+  olusanMum(sembol: string, aralik: string): Promise<Mum | null>;
+  derinlik(sembol: string, limit: number, secenek: { enErkenMs?: number }): Promise<DerinlikSonucu>;
+  /** [0, 1) — yalnız gösterim sırası (P07). */
+  rastgele(): number;
+  /** Bu seferin turları (sıra ile; iç durum dahil — yalnız sunucu okur). */
+  turlar(): Promise<SeferTuru[]>;
+}
+
+export interface SeferTuru {
+  id: string;
+  sira: number;
+  durum: TrainTurDurumu;
+  sembol: string;
+  oyuncuKarari: boolean;
+  durumVerisi: unknown;
+}
+
+export type IstemciTurEylemi =
+  | { eylem: 'ac'; karar: unknown; oyuncuKarari?: boolean; idemKey?: string }
+  | { eylem: 'karar'; turId: string; karar: unknown };
+
+/** Oyuncu kararından sonraki sunucu işi (aynı istek). */
+export interface KararSonrasiBaglami {
+  turId: string;
+  sabitler: DersSabitleri;
+  durum: TrainTurDurumu;
+  durumVerisi: unknown;
+  saat(): number;
+  uyu(ms: number): Promise<void>;
+  derinlik(sembol: string, limit: number, secenek: { enErkenMs?: number }): Promise<DerinlikSonucu>;
+  /** Aynı tura SUNUCU kararı (oyuncu kararı sayılmaz; kapatan SUNUCU). */
+  sunucuKarari(karar: unknown): Promise<void>;
+  voidEt(neden: string, ayrinti: Record<string, unknown>): Promise<void>;
 }
 export type KayitliKalip = HerhangiKalip & KalipEki;
 
@@ -256,9 +352,14 @@ type TurSatiri = SkTrainTur & { dolumlar: SkTrainDolum[] };
 export function turSatiriniTemizle<T extends SkTrainTur>(t: T): T {
   return { ...t, sonucJson: herkeseAcikSonuc(t.sonucJson) as Prisma.JsonValue };
 }
-export const turDtoTemiz = (t: TurSatiri, odul?: OdulDto): TurDto => turDto(turSatiriniTemizle(t), odul);
-export const seferDtoTemiz = (s: SkTrainSefer & { turlar: TurSatiri[] }, siradakiTur: Date | null, odul?: OdulDto): SeferDto =>
-  seferDto({ ...s, turlar: s.turlar.map(turSatiriniTemizle) }, siradakiTur, odul);
+export const turDtoTemiz = (t: TurSatiri, odul?: OdulDto, gorunurDurum: Record<string, unknown> | null = null): TurDto =>
+  turDto(turSatiriniTemizle(t), odul, gorunurDurum);
+export const seferDtoTemiz = (
+  s: SkTrainSefer & { turlar: TurSatiri[] },
+  siradakiTur: Date | null,
+  odul?: OdulDto,
+  gorunurDurum?: (t: SkTrainTur) => Record<string, unknown> | null,
+): SeferDto => seferDto({ ...s, turlar: s.turlar.map(turSatiriniTemizle) }, siradakiTur, odul, gorunurDurum ? (t) => gorunurDurum(s.turlar.find((x) => x.id === t.id) ?? t) : undefined);
 
 // ─── Ortam ──────────────────────────────────────────────────────────────────
 
@@ -279,6 +380,12 @@ export interface TurOrtami {
   kancalar: TrainKancalari;
   /** Mum içi gerçek sıra (B8): Binance aggTrades. */
   islemKaydi: IslemKaydiKaynagi;
+  /** TS-K · uç bağlamı: kapanmış mum kaynağı (varsayılan Binance geçmiş kaydı, önbelleksiz). */
+  mumlar?: MumKaynagi;
+  /** TS-K · P07 defteri (varsayılan `derinlik.ts › derinlikAl`). */
+  derinlik?: (sembol: string, limit: number, secenek: { enErkenMs?: number }) => Promise<DerinlikSonucu>;
+  uyu?: (ms: number) => Promise<void>;
+  rastgele?: () => number;
 }
 
 export interface TrainKancalari {
@@ -331,13 +438,18 @@ export function varsayilanOrtam(): TurOrtami {
     saat: () => Date.now(),
     tazeMs: TAZE_MS,
     canli: redisCanliFiyat(),
-    kaliplar: () => (kayitOnbellegi ??= kaliplariYukle()),
+    // TS-K: kalıp + bağları TEK kayıttan (kalip.kayit.ts); dizin taraması testte kayda eşitlenir.
+    kaliplar: () => (kayitOnbellegi ??= trainKalipKaydi()),
     icerik: trainIcerigi,
     bildir: (b, an) => bildir(b, an),
     pushIptal: (u, o) => bekleyenPushuIptalEt(u, o),
     yayinla: redisYayini,
     kancalar: varsayilanKancalar(),
     islemKaydi: binanceIslemKaydi(),
+    mumlar: binanceMumKaynagi(),
+    derinlik: (sembol, limit, secenek) => derinlikAl(sembol, limit, secenek),
+    uyu: (ms) => new Promise((r) => setTimeout(r, ms)),
+    rastgele: Math.random,
   };
 }
 
@@ -359,9 +471,6 @@ function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: string, 
   };
 }
 
-function kosulMetni(yolAdi: Record<TrainDil, string>): Record<TrainDil, string> {
-  return { en: `Opens after the ${yolAdi.en} closing campaign`, tr: `${yolAdi.tr} kapanış seferinden sonra açılır` };
-}
 
 // ─── Servis ─────────────────────────────────────────────────────────────────
 
@@ -409,7 +518,7 @@ export class TurServisi implements HatServisi {
     if (!kalip?.seferTanimi) return null;
     let tanim: TrainSeferTanimi | null;
     try {
-      tanim = kalip.seferTanimi(ders.sabitler);
+      tanim = kalip.seferTanimi(ders.sabitler, ders.id);
     } catch (error) {
       logger.warn('sk.train.sefer_tanimi_failed', { dersId, error: String((error as Error)?.message ?? error) });
       return null;
@@ -438,12 +547,22 @@ export class TurServisi implements HatServisi {
     return m;
   }
 
-  /** Ustalık kilidi (KARAR 31): `ustalik.onKosul` yolunun kapanış seferi BITTI|IFLAS olmadıkça kilitli. */
+  /**
+   * Ustalık kilidi (KARAR 31) — TEK KURAL `ilerleme.service › ustalikDurumu`
+   * (TS-K: iki yerdeki kilit tek yere indi; koşul satırı da oradan). Oyuncu izi
+   * bu servisin DB'sinden: biten = BITTI|IFLAS sefer (kâr şartı yok, VOID sayılmaz).
+   */
   private ustalikKilidi(ozet: Map<string, SeferOzeti>): { kilitli: boolean; kosul: Record<TrainDil, string> | null } {
-    const { manifest } = this.o.icerik();
-    const yol = manifest.yollar.find((y) => y.id === manifest.ustalik.onKosul);
-    if (!yol) return { kilitli: false, kosul: null };
-    return { kilitli: !ozet.get(yol.kapanis)?.biten, kosul: kosulMetni(yol.ad) };
+    const icerik = this.o.icerik();
+    if (icerik.manifest.ustalik.dersler.length === 0) return { kilitli: false, kosul: null };
+    const iz = {
+      biten: new Map([...ozet].filter(([, o]) => o.biten).map(([id]) => [id, 1])),
+      acik: new Set([...ozet].filter(([, o]) => o.acik).map(([id]) => id)),
+    };
+    const en = ustalikDurumu(icerik, iz, 'en');
+    if (en.acik) return { kilitli: false, kosul: null };
+    const tr = ustalikDurumu(icerik, iz, 'tr');
+    return { kilitli: true, kosul: en.kosul !== null && tr.kosul !== null ? { en: en.kosul, tr: tr.kosul } : null };
   }
 
   private kart(o: OynanabilirDers, dil: TrainDil, ozet: Map<string, SeferOzeti>, kilit: ReturnType<TurServisi['ustalikKilidi']>) {
@@ -461,7 +580,7 @@ export class TurServisi implements HatServisi {
       sure: tanim.hedefTur === null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur }, // KARAR 39: null → kart süresi yok
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
-      kosul: kilitli ? kilit.kosul![dil] : null,
+      kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,
     } as const;
   }
 
@@ -505,7 +624,7 @@ export class TurServisi implements HatServisi {
 
   private async seferDtosu(seferId: string): Promise<SeferDto> {
     const s = await this.o.db.skTrainSefer.findUniqueOrThrow({ where: { id: seferId }, include: { turlar: { include: { dolumlar: true } } } });
-    return seferDtoTemiz(s, this.siradakiDegerlendirme(s));
+    return seferDtoTemiz(s, this.siradakiDegerlendirme(s), undefined, (t) => this.gorunurDurum(t));
   }
 
   /**
@@ -533,7 +652,7 @@ export class TurServisi implements HatServisi {
     const o = this.oynanabilirYaDaHata(dersId);
     if (this.o.icerik().manifest.ustalik.dersler.includes(dersId)) {
       const kilit = this.ustalikKilidi(await this.seferOzeti(userId));
-      if (kilit.kilitli) throw new TrainHatasi('LESSON_LOCKED', 'Lesson is locked', { kosul: kilit.kosul![dil] });
+      if (kilit.kilitli) throw new TrainHatasi('LESSON_LOCKED', 'Lesson is locked', { kosul: kilit.kosul?.[dil] ?? null });
     }
     const mevcut = await this.o.db.skTrainSefer.findFirst({ where: { userId, dersId, durum: 'ACIK' }, select: { id: true } });
     if (mevcut) return { sefer: await this.seferDtosu(mevcut.id), yeni: false };
@@ -554,11 +673,28 @@ export class TurServisi implements HatServisi {
     }
   }
 
-  /** GET /sefer/:id — yalnız sahibine (başkasınınki 404). */
+  /** GET /sefer/:id — yalnız sahibine (başkasınınki 404). Karar bekleyen görülebilir tur "görüldü" olur (KARAR 42 d). */
   async sefer(userId: string, seferId: string): Promise<SeferDto> {
     const s = await this.o.db.skTrainSefer.findFirst({ where: { id: seferId, userId }, select: { id: true } });
     if (!s) throw new HttpError(404, 'Campaign not found', undefined, 'CAMPAIGN_NOT_FOUND');
+    await this.gorulduIsaretle(s.id);
     return this.seferDtosu(s.id);
+  }
+
+  /** Oyuncu turu gördü: pencere içindeki BEKLIYOR turun `kararJson.gorulduMs`u bir kez (ham SQL, koşullu). */
+  private async gorulduIsaretle(seferId: string): Promise<void> {
+    const simdi = this.o.saat();
+    const bekleyen = await this.o.db.skTrainTur.findMany({ where: { seferId, durum: 'BEKLIYOR' }, include: { dolumlar: true } });
+    for (const t of bekleyen) {
+      const kalip = this.kalip(t.kalip);
+      if (!kalip?.gorulebilir) continue;
+      const k = t.kararJson as Record<string, unknown> | null;
+      if (k && k.gorulduMs !== undefined && k.gorulduMs !== null) continue;
+      const m = motorOku(t.sonucJson);
+      if (!kalip.gorulebilir(m.sabitler, this.gorunum(t, m), simdi)) continue;
+      await this.o.db.$executeRaw`UPDATE "SkTrainTur" SET "kararJson" = jsonb_set("kararJson", '{gorulduMs}', to_jsonb(${simdi}::bigint), true)
+        WHERE "id" = ${t.id} AND "durum" = 'BEKLIYOR' AND COALESCE("kararJson"->>'gorulduMs', '') = ''`;
+    }
   }
 
   // ── Tur ─────────────────────────────────────────────────────────────────
@@ -609,7 +745,43 @@ export class TurServisi implements HatServisi {
     const sefer = await this.o.db.skTrainSefer.findFirst({ where: { id: seferId, userId } });
     if (!sefer) throw new HttpError(404, 'Campaign not found', undefined, 'CAMPAIGN_NOT_FOUND');
     const idemKey = istemciAnahtari ? `tur:${userId}:${istemciAnahtari}` : null;
+    const o = sefer.durum === 'ACIK' ? this.oynanabilir(sefer.dersId) : null;
+    if (o && o.ders.kalip === g.data.kalip && o.kalip.istemciTurAc) {
+      // TS-K uç bağı: kalıp oyuncu gövdesini iç karara çevirir (sunucu bağlamı eklenir) ya da 400.
+      const onceki = idemKey ? await this.o.db.skTrainTur.findUnique({ where: { idemKey }, include: { dolumlar: true } }) : null;
+      if (onceki) return { tur: this.dto(onceki), yeni: false };
+      const e = await o.kalip.istemciTurAc(this.istemciBaglami(o, sefer, g.data.karar, istemciAnahtari ?? null));
+      if (e.eylem === 'karar') {
+        const tur = await this.kararVerIc(userId, e.turId, e.karar, { oyuncu: true });
+        return { tur, yeni: false };
+      }
+      return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: e.karar, idemKey: e.idemKey ?? idemKey, oyuncuKarari: e.oyuncuKarari ?? true, sinyalId: null });
+    }
     return this.turAcIc({ sefer, kalipId: g.data.kalip, karar: g.data.karar, idemKey, oyuncuKarari: true, sinyalId: null });
+  }
+
+  /** Uç bağlamı: sunucunun ölçtüğü veri (kapanmış mum, defter, bakiye, sefer turları). İstemci bunları veremez. */
+  private istemciBaglami(o: OynanabilirDers, sefer: SkTrainSefer, karar: Record<string, unknown>, anahtar: string | null): IstemciTurBaglami {
+    const simdi = this.o.saat();
+    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    return {
+      dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), anahtar,
+      kapanmisMumlar: (sembol, aralik, n) => sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak),
+      olusanMum: async (sembol, aralik) => {
+        const ms = aralikMs(aralik);
+        if (ms === null) return null;
+        const bas = Math.floor(simdi / ms) * ms;
+        const r = await kaynak.getir(sembol, aralik, bas, 1);
+        const m = r?.[0];
+        return m && m.openTime === bas && m.closeTime >= simdi ? m : null;
+      },
+      derinlik: this.o.derinlik ?? ((sembol, limit, sc) => derinlikAl(sembol, limit, sc)),
+      rastgele: this.o.rastgele ?? Math.random,
+      turlar: async () =>
+        (await this.o.db.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' } })).map((t) => ({
+          id: t.id, sira: t.sira, durum: t.durum, sembol: t.sembol, oyuncuKarari: t.oyuncuKarari, durumVerisi: motorOku(t.sonucJson).durumVerisi,
+        })),
+    };
   }
 
   /** Sunucunun açtığı tur (oyuncu yokken; KARAR 5). `idemKey` zorunlu (aynı olay iki tur doğurmaz). */
@@ -625,7 +797,7 @@ export class TurServisi implements HatServisi {
     const tekrar = async () => {
       if (!g.idemKey) return null;
       const t = await this.o.db.skTrainTur.findUnique({ where: { idemKey: g.idemKey }, include: { dolumlar: true } });
-      return t ? { tur: turDtoTemiz(t), yeni: false } : null;
+      return t ? { tur: this.dto(t), yeni: false } : null;
     };
     const onceki = await tekrar();
     if (onceki) return onceki; // ikiz: aynı idemKey → ilk tur, yan etki yok
@@ -666,7 +838,7 @@ export class TurServisi implements HatServisi {
         return t.id;
       });
       const t = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId }, include: { dolumlar: true } });
-      return { tur: turDtoTemiz(t), yeni: true };
+      return { tur: this.dto(t), yeni: true };
     } catch (error) {
       if ((error as { code?: string }).code === 'P2002') {
         const t = await tekrar(); // eşzamanlı aynı idemKey
@@ -680,14 +852,31 @@ export class TurServisi implements HatServisi {
   async kararVer(userId: string, turId: string, govde: unknown): Promise<TurDto> {
     const g = KararGovdesiSemasi.safeParse(govde);
     if (!g.success) throw new TrainHatasi('INVALID_DECISION', 'Invalid decision body');
-    const t0 = await this.o.db.skTrainTur.findFirst({ where: { id: turId, userId } });
+    return this.kararVerIc(userId, turId, g.data.karar, { oyuncu: true });
+  }
+
+  /**
+   * Tur içi karar. `oyuncu`: oyuncunun kararı (kalıbın `istemciKarari` süzgeci
+   * uygulanır, tur oyuncu kararı sayılır, ardından `kararSonrasi`); değilse
+   * aynı isteğin SUNUCU devamı (P07 dolumu: oyuncu kilitledi, sunucu gerçek
+   * defterle doldurur) — süzgeç/bayrak/sonrası yok; kapatan yine OYUNCU
+   * (oyuncu yanıtı bu istekte görür → zil satırı yazılmaz, ikizle aynı).
+   */
+  private async kararVerIc(userId: string | null, turId: string, kararGovdesi: unknown, ayar: { oyuncu: boolean }): Promise<TurDto> {
+    const t0 = await this.o.db.skTrainTur.findFirst({ where: userId === null ? { id: turId } : { id: turId, userId } });
     if (!t0) throw new HttpError(404, 'Round not found', undefined, 'ROUND_NOT_FOUND');
     if (TERMINAL_TUR_DURUMLARI.has(t0.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t0.durum });
     const kalip = this.kalip(t0.kalip);
     if (!kalip?.kararVer) throw new TrainHatasi('INVALID_DECISION', 'This round takes no in-round decision');
+    const karar = ayar.oyuncu && kalip.istemciKarari ? kalip.istemciKarari(kararGovdesi) : kararGovdesi;
+    if (ayar.oyuncu && kalip.kararOncesiMumlar) {
+      await this.kararOncesiIsle(t0);
+      const t1 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: t0.id } });
+      if (TERMINAL_TUR_DURUMLARI.has(t1.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t1.durum });
+    }
     const simdi = this.o.saat();
     const k = kalip.kararCanliFiyatGerekir;
-    const gerekir = k === undefined ? kalip.canliFiyatGerekir : typeof k === 'function' ? k(g.data.karar) : k;
+    const gerekir = k === undefined ? kalip.canliFiyatGerekir : typeof k === 'function' ? k(karar) : k;
     // B2: gerekmiyorsa bayat fiyat 409 değildir — taze varsa verilir, yoksa null.
     const canli = gerekir ? await this.canliTaze(t0.sembol, simdi) : await this.canliVarsa(t0.sembol, simdi);
 
@@ -697,16 +886,65 @@ export class TurServisi implements HatServisi {
       if (TERMINAL_TUR_DURUMLARI.has(t.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t.durum });
       const m = motorOku(t.sonucJson);
       const b = birikimBaslat(t, m);
-      adimEkle(b, kalip.kararVer!(m.sabitler, this.gorunum(t, m), g.data.karar, canli, simdi));
+      adimEkle(b, kalip.kararVer!(m.sabitler, this.gorunum(t, m), karar, canli, simdi));
       const r = await this.yaz(tx, t, b, 'OYUNCU', simdi);
-      if (!t.oyuncuKarari) {
+      if (ayar.oyuncu && !t.oyuncuKarari) {
         await tx.skTrainTur.update({ where: { id: t.id }, data: { oyuncuKarari: true, kararAni: new Date(simdi) } });
       }
       return r;
     });
-    if (t0.sinyalId) await this.o.pushIptal(userId, `sinyal:${t0.sinyalId}`); // 14c: oyuncu harekete geçti
+    if (ayar.oyuncu && t0.sinyalId) await this.o.pushIptal(t0.userId, `sinyal:${t0.sinyalId}`); // 14c: oyuncu harekete geçti
     await this.sonrasi(sonuc, simdi);
-    return turDtoTemiz(await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId }, include: { dolumlar: true } }));
+    if (ayar.oyuncu && kalip.kararSonrasi && !sonuc.terminal) {
+      const t2 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId } });
+      const m2 = motorOku(t2.sonucJson);
+      await kalip.kararSonrasi({
+        turId, sabitler: m2.sabitler, durum: t2.durum, durumVerisi: m2.durumVerisi, saat: this.o.saat,
+        uyu: this.o.uyu ?? ((ms) => new Promise((r) => setTimeout(r, ms))),
+        derinlik: this.o.derinlik ?? ((sembol, limit, sc) => derinlikAl(sembol, limit, sc)),
+        sunucuKarari: async (k2) => {
+          await this.kararVerIc(null, turId, k2, { oyuncu: false });
+        },
+        voidEt: async (neden, ayrinti) => {
+          await this.voidEt(turId, neden, ayrinti, new Date(this.o.saat()));
+        },
+      });
+    }
+    return this.dto(await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: turId }, include: { dolumlar: true } }));
+  }
+
+  /**
+   * Karar öncesi (P08): turun imlecinden sonra KAPANMIŞ mumlar sırayla işlenir
+   * (oyuncu yokken çizgiye değdiyse tur kapanır → karar ROUND_CLOSED). Kaynak
+   * eksiksiz veremezse karar verilmez: 409 MARKET_OFFLINE (durum bilinmeden yok).
+   */
+  private async kararOncesiIsle(t0: SkTrainTur): Promise<void> {
+    if (aralikMs(t0.aralik) === null || ornekAraligiMi(t0.aralik)) return;
+    const simdi = this.o.saat();
+    const m = motorOku(t0.sonucJson);
+    const bas = this.siradaki(t0.aralik, m);
+    const son = sonHazirMumMs(t0.aralik, simdi);
+    if (bas > son) return;
+    const r = await kapanmisMumAraligi(this.o.mumlar ?? binanceMumKaynagi(), t0.sembol, t0.aralik, bas, son, simdi);
+    if (r.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { eksikMs: r.eksikMs });
+    await this.mumlariIsle(t0.id, r.mumlar, new Date(simdi));
+  }
+
+  /** DTO + kalıbın görünür durumu (B9). */
+  private dto(t: TurSatiri): TurDto {
+    return turDtoTemiz(t, undefined, this.gorunurDurum(t));
+  }
+
+  private gorunurDurum(t: SkTrainTur): Record<string, unknown> | null {
+    const kalip = this.kalip(t.kalip);
+    if (!kalip?.gorunurDurum) return null;
+    try {
+      const m = motorOku(t.sonucJson);
+      return kalip.gorunurDurum(m.sabitler, this.gorunum({ ...t, dolumlar: [] }, m));
+    } catch (error) {
+      logger.warn('sk.train.gorunur_durum_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
+      return null;
+    }
   }
 
   // ── Hat (worker) ────────────────────────────────────────────────────────
@@ -930,7 +1168,10 @@ export class TurServisi implements HatServisi {
         }
       }
       if (Object.keys(seferVeri).length) await tx.skTrainSefer.update({ where: { id: sefer.id }, data: seferVeri });
-      if (seferSonu) seferSonu.kosulTuttu = await this.kosulTuttu(tx, t, sefer.id);
+      if (seferSonu) {
+        seferSonu.kosulTuttu = await this.kosulTuttu(tx, t, sefer.id);
+        await this.karneYaz(tx, t, sefer, seferSonu.durum);
+      }
     }
     const tur = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t.id } });
     return { tur, dersId: sefer.dersId, terminal: b.terminal, turKapandi: b.terminal && b.durum === 'KAPANDI', seferSonu };
@@ -947,6 +1188,34 @@ export class TurServisi implements HatServisi {
     } catch (error) {
       logger.error('sk.train.kosul_failed', { turId: t.id, error: String((error as Error)?.message ?? error) });
       return undefined;
+    }
+  }
+
+  /**
+   * TS-K · Sefer karnesi (`karneJson`, BITTI|IFLAS anında; aynı işlem): kalıbın
+   * `karne`si seferin turlarından + oyuncunun bu dersteki bütün turlarından.
+   * Kalıp karne vermiyorsa yazılmaz (null kalır — uydurma karne yok). Kayıpsız
+   * JSON (B1). Hata geçişi geri almaz (loglanır; karne sonradan yeniden kurulabilir).
+   */
+  private async karneYaz(tx: Tx, t: SkTrainTur, sefer: SkTrainSefer, durum: 'BITTI' | 'IFLAS'): Promise<void> {
+    const kalip = this.kalip(t.kalip);
+    if (!kalip?.karne) return;
+    try {
+      const ozet = (x: { durum: TrainTurDurumu; oyuncuKarari: boolean; netP1x: bigint | null; sonucJson: Prisma.JsonValue }): SeferTurOzeti => ({
+        durum: x.durum, oyuncuKarari: x.oyuncuKarari, netP1x: x.netP1x === null ? null : Number(x.netP1x), sonuc: herkeseAcikSonuc(x.sonucJson),
+      });
+      const sec = { durum: true, oyuncuKarari: true, netP1x: true, sonucJson: true } as const;
+      const turlar = await tx.skTrainTur.findMany({ where: { seferId: sefer.id }, orderBy: { sira: 'asc' }, select: sec });
+      const dersTurlari = await tx.skTrainTur.findMany({
+        where: { userId: sefer.userId, sefer: { dersId: sefer.dersId } }, orderBy: [{ olusturuldu: 'asc' }, { sira: 'asc' }], select: sec,
+      });
+      const karne = kalip.karne(motorOku(t.sonucJson).sabitler, {
+        dersId: sefer.dersId, durum, baslangicP1x: Number(sefer.baslangicP1x), turlar: turlar.map(ozet), dersTurlari: dersTurlari.map(ozet),
+      });
+      if (karne === null) return;
+      await tx.$executeRaw`UPDATE "SkTrainSefer" SET "karneJson" = ${JSON.stringify(karne)}::jsonb WHERE "id" = ${sefer.id}`;
+    } catch (error) {
+      logger.error('sk.train.karne_failed', { seferId: sefer.id, error: String((error as Error)?.message ?? error) });
     }
   }
 
@@ -1057,19 +1326,24 @@ export function adimEkle(b: Birikim, adim: KalipAdimi<unknown>, mumMs?: number):
 // ─── Dolum doğrulama ────────────────────────────────────────────────────────
 
 /**
- * Fiyat/adet sütunu Dec(36,6) (terminalin `ActiveMission`ı, TS-0). 6 ondalığı
- * AŞAN değer sessizce yuvarlanmaz, REDDEDİLİR: kalıbın sonraki hesabı DB'den
- * okunan değerle aynı sayıyı görmeli (kalıp adedi kendisi 6 ondalığa indirir).
- * Kayan nokta artığı (…0000000003) tolere edilir.
+ * Fiyat/adet sütunu Dec(36,6) (terminalin `ActiveMission`ı, TS-0). TS-K
+ * (2026-10-02): kalıplar fiyat/adedi pilotun tam kesriyle hesaplar (P01 adet =
+ * RISK ÷ mesafe; TP dolumu = seviye, KARAR 42 c) — 6 ondalığa zorlamak pilotun
+ * parasını sent mertebesinde değiştirirdi (ölçüldü: BTC'de 1e-6 adet ≈ 8 P1X).
+ * Ölçüm: hiçbir kalıp dolum fiyat/adedini DB'den GERİ OKUMAZ (yalnız tamsayı
+ * `ucretP1x`; tam değerler iç durumda + sonuçta kayıpsız JSON) → defter satırı
+ * 6 ondalığa YUVARLANARAK yazılır (gösterim hassasiyeti), hesap tam değerle.
+ * Nöbet: `sk-train-k.test` "kalıp dolum fiyat/adedini okumaz". Yuvarlanınca
+ * sıfıra inen değer reddedilir (satır anlamsızlaşır).
  */
-const altiOndalik = (x: number) => Math.abs(x * 1e6 - Math.round(x * 1e6)) <= 1e-3;
+const alti = (x: number) => Number(x.toFixed(6));
 
 function dolumDogrula(d: KalipDolumu): KalipDolumu {
   const ok =
     Number.isFinite(d.zamanMs) && Number.isFinite(d.fiyat) && d.fiyat > 0 && Number.isFinite(d.adet) && d.adet > 0 &&
     (d.yon === 'BUY' || d.yon === 'SELL') && Number.isSafeInteger(d.ucretP1x) && d.ucretP1x >= 0 && typeof d.kaynak === 'string' && d.kaynak.length > 0;
   if (!ok) throw new RangeError('train: geçersiz dolum');
-  if (!altiOndalik(d.fiyat) || !altiOndalik(d.adet)) throw new RangeError('train: dolum fiyat/adet 6 ondalığı aşıyor (Dec(36,6))');
+  if (!(alti(d.fiyat) > 0) || !(alti(d.adet) > 0)) throw new RangeError('train: dolum fiyat/adet 6 ondalıkta sıfıra iniyor (Dec(36,6))');
   return { ...d, kaynak: kaynakBicimi(d.kaynak) }; // tek biçim: `aggTrade:<id>` → `gecmis-aggTrades:<id>`
 }
 

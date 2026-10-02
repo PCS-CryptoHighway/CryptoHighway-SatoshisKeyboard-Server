@@ -1,4 +1,7 @@
 /* TS-2a vektör üreticisi (ürün kodu değil; test fikstürü üretir) — ÇIKIŞ = TP/SL'ye dokunan İLK GERÇEK ÖRNEK.
+ * TS-K (DERSLER KARAR 42 c, 2026-10-02): TP bekleyen emirdir → değen ilk işlemle kapanır, dolum SEVİYEDEN
+ * (kural 'seviye'); SL tetiklenen piyasa emridir → dolum tetikleyen işlemin fiyatından (kayma görünür).
+ * KARAR 42 b: mum yalnız "dokunuş yok" kanıtı — seviyeye değen mum işlem kaydı ister, yoksa VOID "veri yok".
  * Kanıt (gerçek Binance kaydı, uydurma yok):
  *   'c' canlı 1s örnek  = 1s kline kapanışı (o saniyenin son işlemi; işlem yoksa örnek yok), zaman = kline kapanışı
  *   'a' aggTrade        = Binance aggTrades (gerçek işlem sırası, kimlik a)
@@ -89,19 +92,18 @@ function yurut(o, kanit) { // o: {yon,tp,sl,girisMs,bitisMs}
       const t = x[1], p = x[2]
       if (t <= o.girisMs) continue
       if (slO(p)) return { neden: 'SL', fiyat: p, kural: 'ornek', t, kanit: x }
-      if (tpO(p)) return { neden: 'TP', fiyat: p, kural: 'ornek', t, kanit: x }
+      if (tpO(p)) return { neden: 'TP', fiyat: o.tp, kural: 'seviye', t, kanit: x, isabetFiyati: p }
       if (o.bitisMs != null && t >= o.bitisMs) return { neden: 'SURE', fiyat: p, kural: 'ornek', t, kanit: x }
       continue
     }
     const [, t, op, h, l, , , T] = x
     if (T <= o.girisMs) continue
-    if (o.bitisMs != null && t >= o.bitisMs) return { neden: slO(op) ? 'SL' : tpO(op) ? 'TP' : 'SURE', fiyat: op, kural: 'acilis', t, kanit: x }
+    if (o.bitisMs != null && t >= o.bitisMs) return slO(op) ? { neden: 'SL', fiyat: op, kural: 'acilis', t, kanit: x } : tpO(op) ? { neden: 'TP', fiyat: o.tp, kural: 'seviye', t, kanit: x, isabetFiyati: op } : { neden: 'SURE', fiyat: op, kural: 'acilis', t, kanit: x }
     const slD = o.yon > 0 ? l <= o.sl : h >= o.sl, tpD = o.yon > 0 ? h >= o.tp : l <= o.tp
     const gK = t <= o.girisMs, bK = o.bitisMs != null && T >= o.bitisMs
-    if (!gK) { if (slO(op)) return { neden: 'SL', fiyat: op, kural: 'acilis', t, kanit: x }; if (tpO(op)) return { neden: 'TP', fiyat: op, kural: 'acilis', t, kanit: x } }
+    if (!gK) { if (slO(op)) return { neden: 'SL', fiyat: op, kural: 'acilis', t, kanit: x }; if (tpO(op)) return { neden: 'TP', fiyat: o.tp, kural: 'seviye', t, kanit: x, isabetFiyati: op } }
     if (gK || bK || (slD && tpD)) { if (slD || tpD) return { void: gK ? 'giris-anini-kapsayan-mum' : bK ? 'sure-anini-kapsayan-mum' : 'ayni-mumda-tp-ve-sl', t, kanit: x }; continue }
-    if (slD) return { neden: 'SL', fiyat: o.sl, kural: 'seviye-mum-yedek', t: T, kanit: x }
-    if (tpD) return { neden: 'TP', fiyat: o.tp, kural: 'seviye-mum-yedek', t: T, kanit: x }
+    if (slD || tpD) return { void: 'seviyeye-degen-mum', t, kanit: x } // KARAR 42 b
   }
   return null
 }
@@ -178,11 +180,11 @@ function yaz(o) {
   const p01 = []
   const T1 = BAS + 7 * 1000 // 00:00:07 — sınır dışı bir saniye
   for (const [ad, a, b2, kosul, acik] of [
-    ['p01-tp-1x1x', 1, 1, (c) => c.neden === 'TP' && c.kural === 'ornek', 'TP 1× / SL 1×: TP\'nin ötesindeki ilk 1s örneği kapatır, dolum örnek fiyatından (kayma görünür)'],
+    ['p01-tp-1x1x', 1, 1, (c) => c.neden === 'TP' && c.kural === 'seviye', 'TP 1× / SL 1×: TP\'ye değen ilk işlem kapatır; TP bekleyen emir → dolum SEVİYEDEN (KARAR 42 c)'],
     ['p01-sl-1x1x', 1, 1, (c) => c.neden === 'SL' && c.kural === 'ornek', 'SL\'nin ötesindeki ilk örnek: kayma kadar −RISK\'ten kötü'],
-    ['p01-kaydirici-alt-0.5x0.5x', 0.5, 0.5, (c) => c.kural === 'ornek', 'kaydırıcının alt ucu'],
-    ['p01-kaydirici-ust-3x3x', 3, 3, (c) => c.kural === 'ornek', 'kaydırıcının üst ucu'],
-    ['p01-ornek-1x2x', 1, 2, (c) => c.kural === 'ornek', 'KARAR 7(c) oranı TP 1× / SL 2×'],
+    ['p01-kaydirici-alt-0.5x0.5x', 0.5, 0.5, (c) => c.kural === 'ornek' || c.kural === 'seviye', 'kaydırıcının alt ucu'],
+    ['p01-kaydirici-ust-3x3x', 3, 3, (c) => c.kural === 'ornek' || c.kural === 'seviye', 'kaydırıcının üst ucu'],
+    ['p01-ornek-1x2x', 1, 2, (c) => c.kural === 'ornek' || c.kural === 'seviye', 'KARAR 7(c) oranı TP 1× / SL 2×'],
   ]) {
     let v = null
     for (let T = T1; T < T1 + 86_400_000 && !v; T += M15) {
@@ -241,8 +243,8 @@ function yaz(o) {
     const kanit = v.kanit.filter((x) => x[1] < v.beklenen.cikis.t - (v.beklenen.cikis.t % M1))
     const M = v.beklenen.cikis.t - (v.beklenen.cikis.t % M1)
     kanit.push(['m', ...btc1.get(M)])
-    const yv = await p01Vaka('p01-mum-yedegi-tek-seviye', 'Örnek yokken (TS-1 aggTrades çekemedi) dokunuş dakikası 1m mumla: tek seviye → sıra belirsiz değil → çıkış = seviye, yaklaşık', v.giris, 1, 1, kanit)
-    if (!yv.beklenen.cikis || yv.beklenen.cikis.kural !== 'seviye-mum-yedek') throw new Error('mum yedeği vakası beklenen kuralı vermedi: ' + JSON.stringify(yv.beklenen.cikis && { ...yv.beklenen.cikis, kanit: undefined }))
+    const yv = await p01Vaka('p01-mum-yedegi-tek-seviye', 'Dokunuş dakikası işlem kaydı yerine 1m mumla gelirse (aggTrades yok): mum yalnız "dokunuş yok" kanıtıdır → VOID “veri yok” (KARAR 42 b; eski "seviyeden, yaklaşık" yedeği kalktı)', v.giris, 1, 1, kanit)
+    if (!yv.beklenen.cikis || yv.beklenen.cikis.void !== 'seviyeye-degen-mum') throw new Error('mum yedeği vakası VOID vermedi: ' + JSON.stringify(yv.beklenen.cikis && { ...yv.beklenen.cikis, kanit: undefined }))
     p01.push(yv)
     // mum yedeği, açılış: kaçan dakikalar verilmedi (yalnız kural sınaması; üründe TS-1 aggTrades ile doldurur ya da VOID) →
     // TP ötesinde AÇILAN ilk mum: çıkış = açılış (o mumun ilk işlemi)
@@ -250,8 +252,8 @@ function yaz(o) {
     let sonraki = null
     for (let M = v.beklenen.cikis.t - (v.beklenen.cikis.t % M1) + M1; M < v.beklenen.cikis.t + 3_600_000 && !sonraki; M += M1) { const c = btc1.get(M); if (c && c[1] >= v.beklenen.plan.tp) sonraki = c }
     if (!sonraki) throw new Error('TP ötesinde açılan mum yok')
-    const av = await p01Vaka('p01-mum-yedegi-acilis', 'Kaçan dakikalar verilmedi (yalnız kural sınaması): ilk mum TP ötesinde açılır → çıkış = açılış (ilk işlem), kayma görünür', v.giris, 1, 1, [...v.kanit.filter((x) => x[1] < girisDakikasi + M1 && x[0] !== 'm'), ['m', ...sonraki]])
-    if (!av.beklenen.cikis || av.beklenen.cikis.kural !== 'acilis') throw new Error('açılış vakası beklenen kuralı vermedi')
+    const av = await p01Vaka('p01-mum-yedegi-acilis', 'Kaçan dakikalar verilmedi (yalnız kural sınaması): ilk mum TP ötesinde açılır → açılış o mumun ilk işlemidir; TP bekleyen emir → dolum SEVİYEDEN (KARAR 42 c)', v.giris, 1, 1, [...v.kanit.filter((x) => x[1] < girisDakikasi + M1 && x[0] !== 'm'), ['m', ...sonraki]])
+    if (!av.beklenen.cikis || av.beklenen.cikis.kural !== 'seviye' || av.beklenen.cikis.isabetFiyati !== sonraki[1]) throw new Error('açılış vakası beklenen kuralı vermedi')
     p01.push(av)
   }
   // girişi kapsayan mum (15m) seviyeye değiyor → VOID (sıra/zaman mumda yok)
@@ -303,7 +305,7 @@ function yaz(o) {
     ad: 'P01 vektörü — çıkış = TP/SL’ye dokunan ilk gerçek örnek; pilotun kendi hesap fonksiyonları',
     kalip: 'tp-sl-tur', ders: 'P01',
     pilot: { dosya: 'icerik/pilotlar/P01-T024-risk-odul.html', sha256: sha(path.join(PIL, 'P01-T024-risk-odul.html')), canliJs: { dosya: 'icerik/pilotlar/_canli.js', sha256: sha(path.join(PIL, '_canli.js')) }, fonksiyonlar: 'window.P01.plan/settle/stats/sentence/beMove · CK.atr (_canli.js:75)', sayfaHatalari: h1 },
-    karar: 'Ders metni “The first trade that touches TP or SL closes it.” (KARAR 10: kalıp düzelir) · KARAR 33 boşluk → aggTrades, yoksa VOID · KARAR 34 Wilder (pilot SMA ayrı alan)',
+    karar: 'Ders metni “The first trade that touches TP or SL closes it.” (KARAR 10: kalıp düzelir) · KARAR 42 c: TP dolumu SEVİYEDEN, SL tetikleyen işlemden · KARAR 42 b: seviyeye değen mum işlem kaydı ister, yoksa VOID · KARAR 33 boşluk → aggTrades, yoksa VOID · KARAR 34 Wilder (pilot SMA ayrı alan)',
     kaynak: { cekildi: new Date().toISOString(), istekler: istekOzeti(cekilenler.filter((u) => u.includes('BTCUSDT'))), not: 'Binance geçmiş kaydı (data-api.binance.vision). Kanıt: c = 1s kline kapanışı (canlı 1s örneğin geçmiş karşılığı; işlem olmayan saniye örneksiz) · a = aggTrade (gerçek işlem sırası) · m = seviyeye değmeyen 1m mum. ATR = girişten önce kapanmış son 500 15m mum. İstekler uç/sembol/aralık başına özet (aggTrades sayfaları fromId ile).' },
     pilotSabitleri: { FEE: bildirim(P01HTML, 'const FEE=', ['FEE']), RISK_N_IV: bildirim(P01HTML, 'const RISK=', ['RISK', 'N', 'IV']), tp: nitelik(P01HTML, 'tp'), sl: nitelik(P01HTML, 'sl') },
     kanitBicimi: { c: ['c', 'zamanMs', 'fiyat'], a: ['a', 'T', 'fiyat', 'aggId', 'adet'], m: ['m', 'openTime', 'open', 'high', 'low', 'close', 'volume', 'closeTime'] },
@@ -503,7 +505,7 @@ function yaz(o) {
     ad: 'P05 vektörü — çıkış = ilk gerçek örnek; pilotun kendi fonksiyonları (sayfa kaynağından birebir)',
     kalip: 'tp-sl-tur', ders: 'P05',
     pilot: { dosya: 'icerik/pilotlar/P05-T030-gec-giris.html', sha256: sha(path.join(PIL, 'P05-T030-gec-giris.html')), fonksiyonlar: Object.fromEntries(Object.entries(KS).map(([k, v]) => [k, `satır ${v.satir}`])), disaAcik: 'window.P05.hesap/basabas', sayfaHatalari: h5 },
-    karar: 'Ders metni: ilk dokunan işlem kapatır (KARAR 10) · KARAR 33 aggTrades/VOID · KARAR 34 Wilder (`tarama.sma` denetim izi) · “işaretin ötesi” işaret fiyatından (`kayitMetin`; pilot :425 eşikten — `kayit`) · işaret anı = veri anı',
+    karar: 'Ders metni: ilk dokunan işlem kapatır (KARAR 10) · KARAR 42 c: TP dolumu SEVİYEDEN, SL tetikleyen işlemden · KARAR 33 aggTrades/VOID · KARAR 34 Wilder (`tarama.sma` denetim izi) · “işaretin ötesi” işaret fiyatından (`kayitMetin`; pilot :425 eşikten — `kayit`) · işaret anı = veri anı',
     kaynak: { cekildi: new Date().toISOString(), istekler: istekOzeti(cekilenler), not: 'Binance geçmiş kaydı. Kanıt biçimi P01 ile aynı. Tarama: 2026-09-29…10-01 her 15m kapanışında üç sembol (kurulum taşınır, açık tur/bekleme yok sayılır). Karar fiyatı = karar saniyesinin 1s örneği.' },
     pilotSabitleri: p05Sabit,
     kanitBicimi: { c: ['c', 'zamanMs', 'fiyat'], a: ['a', 'T', 'fiyat', 'aggId', 'adet'], m: ['m', 'openTime', 'open', 'high', 'low', 'close', 'volume', 'closeTime'] },

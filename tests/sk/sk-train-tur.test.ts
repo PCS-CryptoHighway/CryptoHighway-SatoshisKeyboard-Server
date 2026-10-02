@@ -890,7 +890,7 @@ describe('U · /sk/train uçları', () => {
       id: 'X01', baslik: 'Test lesson X01', vaat: 'Two rounds on BTC, 15m candles', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'deneme-yolu',
       sure: { aralik: '15m', tur: 2 }, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null,
     });
-    expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Opens after the Test path closing campaign' });
+    expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Finish “Test lesson X01” in Test path to open — a loss counts too' });
     const tr = await request(app).get('/sk/train/dersler?yol=deneme-yolu').set('Authorization', tok).set('Accept-Language', 'tr-TR');
     expect(tr.body.data.map((d: { id: string; baslik: string }) => [d.id, d.baslik])).toEqual([['X01', 'Deneme dersi X01'], ['X02', 'Deneme dersi X02']]);
     expect((await request(app).get('/sk/train/dersler?yol=Kotu Yol').set('Authorization', tok)).status).toBe(400);
@@ -913,7 +913,7 @@ describe('U · /sk/train uçları', () => {
     expect(b.body.data.id).toBe(a.body.data.id);
     const k = await request(app).post('/sk/train/dersler/X04/sefer').set('Authorization', tok).set('Accept-Language', 'tr');
     expect(k.status).toBe(409);
-    expect(k.body).toMatchObject({ code: 'LESSON_LOCKED', details: { kosul: 'Deneme yolu kapanış seferinden sonra açılır' } });
+    expect(k.body).toMatchObject({ code: 'LESSON_LOCKED', details: { kosul: 'Deneme yolu yolunda “Deneme dersi X01” seferini bitir — zararla bitmek de sayılır' } });
     await prisma.skTrainSefer.update({ where: { id: a.body.data.id }, data: { durum: 'IFLAS', bitti: new Date() } }); // kâr şartı yok: IFLAS da bitiş
     const l = await request(app).get('/sk/train/dersler').set('Authorization', tok);
     expect(l.body.data.find((d: { id: string }) => d.id === 'X04').oyuncuDurumu).toBe('acik');

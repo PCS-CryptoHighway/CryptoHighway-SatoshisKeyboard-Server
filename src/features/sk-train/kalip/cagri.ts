@@ -408,7 +408,7 @@ function bitir(c: CagriSabitleri, tur: TurGorunumu<CagriAcilisi, CagriDurumu>, d
   const cfCikis = dolumUcretiP1x(cikis, c.size / dv.kirilimFiyati, c.fee)
   const sayilir = dv.secim !== 'YOK'
   const sonuc = {
-    sonucTuru: tuttu ? 'tuttu' : 'geri-dondu',
+    sonucTuru: tuttu ? 'tuttu' : 'geriDondu', // TS-K: cümle sözleşmesi `<dal>` + `<dal>-N` (tire yalnız devam satırı)
     sayilir,
     secim: dv.secim,
     yon: k.yon,
