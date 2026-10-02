@@ -1,0 +1,11 @@
+SK LFK/ARENA/ROYALE UÇLARI · MUTASYON KARNESİ (M4, 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-lfk-uclar.test.ts → YEŞİL  (Tests:       9 passed, 9 total)
+R8 · görünümde koltuk klavyesi yok
+    ✓ KIRMIZI — Tests:       3 failed, 6 passed, 9 total
+    kendi testi kırıldı mı ('U5a'): EVET
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U4 · bayrak kapalı: Paragon +3 kuşanılı olsa da Fun 1,0× / 1 gold; anlık görüntü yazılır; kalkış iadesi 1 gold
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5a · bayrak açık: Paragon +3 koltuğu 2,3× / 2 gold, klavyesiz 1,0× / 1 gold; kalkış iadesi ÖDENEN batarya; görünümde klavyeler
+      ● U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kural) › U5b · maç başlar: terminal royale pozisyonunu koltuğun kaldıracıyla açar (2,3× ↔ 1,0×); klavye değişse de donmuş
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

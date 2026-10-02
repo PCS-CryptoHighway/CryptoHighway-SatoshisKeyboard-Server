@@ -107,7 +107,7 @@ MUTASYONLAR = [
      "  const k = await kusanilmisKilitli(tx, uid, now);", "U4"),
     ("R8 · görünümde koltuk klavyesi yok", ROYALE,
      "      keyboard: koltukKlavyesi(k),\n",
-     "", "U5a"),
+     "      keyboard: null as unknown as MacKlavyesi,\n", "U5a"),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", ROYALE,
      "/** Koltuğun klavyesi (koltuk alınırkenki anlık görüntü; eski satırda Fun 1,0× / K1) — düello `you.keyboard` biçimi. */",
      "/** Koltuğun klavyesi [kontrol mutasyonu]. */", None),
