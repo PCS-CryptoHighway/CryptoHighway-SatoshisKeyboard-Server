@@ -44,7 +44,7 @@ import { skBakiyeleri } from '../sk-cuzdan/cuzdan.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
 import { PACK_BY_ID, pickCosmetic, pickOdds, type PackDef } from '../sk-klavye/packs.rules';
 import { atisDTO, zarAt } from '../sk-zar/zar.service';
-import { isRewardEligible } from '../user/account-link.guard';
+import { bagliMi, hesapGerekli } from '../sk-ilerleme/hesap';
 import type { ItemOrigin } from '../user/item/user.item.service';
 import { addUserItemByCode, consumeUserItemByCode } from '../user/item/user.item.service';
 import {
@@ -106,17 +106,12 @@ type AcilisSatiri = Prisma.SkPackOpeningGetPayload<{ include: typeof ACILIS_ILIS
 
 /**
  * Paket yalnız BAĞLI hesapta açılır (h.34 "bağlama şartı durur"; prototip
- * "Connect a wallet to open packs"). Hesap yok · misafir · doğrulanmamış
- * bağlama · cüzdan bağlanmamış → 409 `ACCOUNT_REQUIRED`.
+ * "Connect a wallet to open packs"). "Bağlı" tek tanım (KARAR 36,
+ * `sk-ilerleme/hesap.ts`): Apple/Google kanıtı; misafir ve e-posta hesabı
+ * → 409 `ACCOUNT_REQUIRED`.
  */
 async function bagliHesap(uid: string): Promise<void> {
-  const [hesap, cuzdan] = await Promise.all([
-    prisma.user.findUnique({ where: { id: uid }, select: { isGuest: true, linkedAt: true, isVerified: true } }),
-    prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true } }),
-  ]);
-  if (!hesap || !isRewardEligible(hesap) || !cuzdan?.connectedAt) {
-    throw new HttpError(409, 'Link your account to open packs', undefined, 'ACCOUNT_REQUIRED');
-  }
+  if (!(await bagliMi(uid))) throw hesapGerekli();
 }
 
 async function kilitle(tx: TxOnly, uid: string): Promise<void> {

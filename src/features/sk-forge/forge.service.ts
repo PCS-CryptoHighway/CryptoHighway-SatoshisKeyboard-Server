@@ -36,8 +36,9 @@
  *  kilidini alır → döngü yok.
  *
  * ═══ HESAP ═══════════════════════════════════════════════════════════════
- *  h.34 "bağlama şartı durur": bağlanmamış hesapta (SkWallet.connectedAt
- *  boş) her forge ucu 409 `ACCOUNT_REQUIRED`.
+ *  h.34 "bağlama şartı durur": bağlanmamış hesapta (KARAR 36 tek tanım,
+ *  `sk-ilerleme/hesap.ts` — Apple/Google kanıtı) her forge ucu 409
+ *  `ACCOUNT_REQUIRED`.
  *
  * Saat: yazmalar sunucu saati; testler `now` enjekte eder.
  */
@@ -49,6 +50,7 @@ import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
+import { bagliMi, hesapGerekli } from '../sk-ilerleme/hesap';
 import { globalLevel, type ForgeStep, type Forgeable } from '../sk-klavye/forge.rules';
 import { ENUM_TIER, TIER_ENUM, kayipBekciNolari, klavyeDTO, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import type { Tier } from '../sk-klavye/keyboard.rules';
@@ -134,12 +136,8 @@ export interface VurusGirdisi {
 
 // ── yardımcılar ─────────────────────────────────────────────────────────────
 
-const hesapGerekli = () =>
-  new HttpError(409, 'Connect your account with Apple or Google before Quantum Reforge', undefined, 'ACCOUNT_REQUIRED');
-
 async function bagliHesap(uid: string): Promise<void> {
-  const w = await prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true } });
-  if (!w?.connectedAt) throw hesapGerekli();
+  if (!(await bagliMi(uid))) throw hesapGerekli();
 }
 
 async function kilitle(tx: TxOnly, uid: string): Promise<void> {

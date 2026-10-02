@@ -56,9 +56,41 @@
  * "Not now" ve misafir kit ALMAZ (bağlama şartı durur).
  *
  * ═══ DTO (§4.5) ══════════════════════════════════════════════════════════
- * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti}` (100 P1X =
- * 1 $ ⇒ P1X = cent) · `keyboard {equipped}` · `starterKit {grantedAt}` ·
- * `activity` (son 30 `SK_*` geçit kaydı). KEYS alanı M3'te.
+ * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti, keyUnits}`
+ * (100 P1X = 1 $ ⇒ P1X = cent; KEYS `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
+ * `keyboard {equipped}` · `starterKit {grantedAt}` · `activity` (son 30
+ * `SK_*` geçit kaydı) · `connectPrompt {canAsk, asksLeft}`.
+ *
+ * ═══ ÜÇ YOL, TEK BAĞLAMA (S2-e' 2026-10-01 · KARAR 36 2026-10-02) ═══════
+ * "Bağlı"nın tek tanımı `sk-ilerleme/hesap.ts`: Apple ya da Google'ı token
+ * ile KANITLAMIŞ hesap (DERSLER KARAR 36 — h.34'ün "hesap bağlanınca"sı
+ * böyle okunur). Kanıt hangi yoldan gelirse gelsin TEK fonksiyon
+ * (`baglamayiYaz`) aynı anda yazar: `connectedAt` + `provider`, h.34 paketi,
+ * G4 kiti, trial — AYNI iki idempotent anahtarla ⇒ hesap başına BİR paket,
+ * BİR kit; oyuncu ikinci kez bağlama ekranı görmez:
+ *   (1) uyanış sheet'i `POST /sk/wallet/link` (`cuzdanBagla`) — kanıt yoksa
+ *       403 `PROVIDER_PROOF_REQUIRED`;
+ *   (2) CH'nin `POST /users/me/link`i (`chBaglamaKancasi`);
+ *   (3) yeni kalıcı hesap `POST /users` (`yeniHesapKancasi`).
+ * (2) ve (3)'te token Apple/Google'ı kanıtlamıyorsa kanca HİÇBİR ŞEY yazmaz:
+ * e-posta yolu (OTP kanıtlı misafir bağlama, e-posta/şifre kaydı) paket,
+ * kit, trial ALMAZ ve "bağlı" sayılmaz — posta kutusu kanıtı bedava çoğalır,
+ * 10.000 $'lık kesiği tutmaz. E-posta hesabı oyundan atılmaz: CH hesabıdır,
+ * Classic'i ve uyanışı oynar; para basan kapılar Apple/Google bağlanınca
+ * açılır (sheet `connectPrompt` ile iki kez önerir).
+ * (2) ve (3) CH uçlarıdır: kanca `/sk/wallet` ile AYNI kapının (şemsiye +
+ * `SK_WALLET_ENABLED`, kullanıcı-bazlı) arkasındadır; kapalıyken hiçbir şey
+ * yazmaz — 1.3 sözleşmesi bayrak açılana dek birebir aynı. Kanca hatası
+ * yükselir: istemcinin tekrar denemesi (`alreadyLinked` / idempotent 200)
+ * kancayı yeniden koşar ve eksik kalanı tamamlar.
+ * Yalnız ileriye dönük: KARAR 36'dan önce yazılmış kayıtlara dokunulmaz
+ * (dal birleşmedi, canlı veri yok).
+ *
+ * ═══ YENİDEN SORMA (plan §0.3 Hesap, Reader KARAR 2026-09-24) ════════════
+ * *"zorlama yok, trial biterken bir kez daha sorulur (sunucu erteleme
+ * sayısını tutar, kararı istemci verir)"* ⇒ soru hakkı İKİ: strike sonu +
+ * trial bitişi. Sunucu sayar ve hakkı söyler (`connectPrompt`); ne zaman
+ * soracağına istemci karar verir. Bağlı hesapta hak 0.
  *
  * ⚠ SAHTE ADRES YOK: prototipin `demoAddress`/`makeHandle` üretimi taşınmadı
  *   (`sk_saf_kural_guard` K4). Oyuncunun görünen adı CH kullanıcı adıdır.
@@ -72,14 +104,27 @@ import { applyMutation, applyMutationTx } from '../memoryCore/economy.service';
 import { createMemoryCore } from '../memoryCore/memoryCore.service';
 import { BASLANGIC_PAKETI_DOLAR, dolardanP1x, h2odanCenti } from '../sk-cekirdek/para.rules';
 import { DEMO } from '../sk-cekirdek/sk.config';
+import { skAcikMi, skModulAcikMi } from '../sk/sk.service';
 import { klavyeDTO, klavyeYarat, kusanilmisKlavye, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import { skCuzdanDurt } from './cuzdan.socket';
 import { trialBaslat } from '../sk-ilerleme/deneme.service';
+import { bagliSatir } from '../sk-ilerleme/hesap';
 import { isRewardEligible } from '../user/account-link.guard';
 import { linkGuestAccount } from '../user/guest.service';
 
 export const PAKET_ANAHTARI = (uid: string) => `sk-starter-pack:${uid}`;
 export const KIT_ANAHTARI = (uid: string) => `sk-starter-kit:${uid}`;
+
+/**
+ * `/sk/wallet`in modül bayrağı — `sk.kimlikli.route.ts` `SK_CUZDAN_BAYRAGI`
+ * ile AYNI dize (eşitliği `sk-cuzdan-paket` testi sınar). Route dosyası
+ * buradan ithal edilmez: CH'nin `user.controller`ı bu servisi ithal ediyor,
+ * route ithali bütün `/sk` router'ını o grafa çekerdi.
+ */
+export const CUZDAN_MODUL_BAYRAGI = 'SK_WALLET_ENABLED';
+
+/** Plan §0.3 Hesap KARAR: strike sonu + trial bitişi = iki soru (dosya başlığı). */
+export const BAGLAMA_SORU_HAKKI = 2;
 
 /** G4 kiti — sayılar `sk.config`ten (M0 KARARI), burada yalnız okunur. */
 export const BASLANGIC_KITI = {
@@ -117,11 +162,13 @@ export interface CuzdanDurumu {
   account: { guest: boolean; linked: boolean };
   /** h.34 başlangıç paketi: sanal $ ve verildiği an (henüz verilmediyse null). */
   starterPack: { usd: number; grantedAt: string | null };
+  /** Kalan soru hakkı (plan §0.3 Hesap); ne zaman sorulacağı istemcinin kararı. */
+  connectPrompt: { canAsk: boolean; asksLeft: number };
 }
 
 /** §4.5 genişlemesi — bakiye, kuşanılmış klavye, kit, SK etkinliği. */
 export interface CuzdanGovdesi extends CuzdanDurumu {
-  balances: { usdCents: number; gold: number; h2oCenti: number };
+  balances: { usdCents: number; gold: number; h2oCenti: number; keyUnits: number };
   keyboard: { equipped: SkKeyboardDTO | null };
   starterKit: { grantedAt: string | null };
   activity: Array<{
@@ -142,15 +189,23 @@ type CuzdanSatiri = {
 
 type HesapSatiri = { isGuest: boolean; linkedAt: Date | null; isVerified: boolean };
 
+/** Soru hakkı — bağlıysa 0, değilse iki haktan ertelemeler düşülür. */
+export function soruHakki(connected: boolean, deferCount: number): CuzdanDurumu['connectPrompt'] {
+  const asksLeft = connected ? 0 : Math.max(0, BAGLAMA_SORU_HAKKI - deferCount);
+  return { canAsk: asksLeft > 0, asksLeft };
+}
+
 function durum(satir: CuzdanSatiri, hesap: HesapSatiri, paketAni: Date | null): CuzdanDurumu {
+  const connected = bagliSatir(satir);
   return {
-    connected: satir?.connectedAt != null,
+    connected,
     provider: satir?.provider ?? null,
     connectedAt: satir?.connectedAt?.toISOString() ?? null,
     deferCount: satir?.deferCount ?? 0,
     lastDeferredAt: satir?.lastDeferredAt?.toISOString() ?? null,
     account: { guest: hesap.isGuest, linked: isRewardEligible(hesap) },
     starterPack: { usd: BASLANGIC_PAKETI_DOLAR, grantedAt: paketAni?.toISOString() ?? null },
+    connectPrompt: soruHakki(connected, satir?.deferCount ?? 0),
   };
 }
 
@@ -161,10 +216,11 @@ async function paketAni(uid: string): Promise<Date | null> {
 }
 
 /**
- * h.34 paketi — yalnız BAĞLI (ödül-yeterli) hesaba, bir kez. MemoryCore yoksa
+ * h.34 paketi — yalnız BAĞLI (Apple/Google kanıtlı) hesaba, bir kez; tek
+ * çağıran `baglamayiYaz`. MemoryCore yoksa
  * açılır (kalıcı hesaplarda eksik olabilir; `createMemoryCore` varsa dokunmaz).
  */
-async function paketVer(uid: string): Promise<void> {
+async function paketVer(uid: string): Promise<boolean> {
   await createMemoryCore(uid);
   const { replayed } = await applyMutation({
     userId: uid,
@@ -176,10 +232,12 @@ async function paketVer(uid: string): Promise<void> {
     description: `SK starter pack $${BASLANGIC_PAKETI_DOLAR} (h.34)`,
   });
   if (!replayed) logger.info('sk.wallet.starter_pack_granted', { userId: uid, usd: BASLANGIC_PAKETI_DOLAR });
+  return !replayed;
 }
 
 /**
- * G4 kiti — yalnız BAĞLI hesaba, bir kez. Anahtar geçitte sahiplenilir;
+ * G4 kiti — yalnız BAĞLI hesaba, bir kez (`baglamayiYaz` + geriye dönük
+ * okuma + uyanışın sonu; üçü de `bagliSatir`a bakar). Anahtar geçitte sahiplenilir;
  * replay ise hiçbir şey yazılmaz. Klavye ancak kuşanılmış klavye yoksa
  * kuşanılır (trial klavyesi önce geldiyse ona dokunulmaz).
  */
@@ -232,12 +290,20 @@ function kalemler(json: Prisma.JsonValue | null): Array<{ itemCode: string; quan
  * aynı biçimi buradan okur (100 P1X = 1 $ ⇒ P1X = cent; H2O centi).
  */
 export async function skBakiyeleri(uid: string): Promise<CuzdanGovdesi['balances']> {
-  const [core, gold, h2oCenti] = await Promise.all([
+  const [core, gold, h2oCenti, cuzdan] = await Promise.all([
     prisma.memoryCore.findUnique({ where: { userId: uid }, select: { p1xBalance: true } }),
     esyaMiktari(uid, 'GOLD'),
     esyaMiktari(uid, 'H2O'),
+    prisma.skWallet.findUnique({ where: { userId: uid }, select: { keyUnits: true } }),
   ]);
-  return { usdCents: core ? Math.round(Number(core.p1xBalance)) : 0, gold, h2oCenti };
+  return {
+    usdCents: core ? Math.round(Number(core.p1xBalance)) : 0,
+    gold,
+    h2oCenti,
+    // KEYS defteri (M3 S3-A): yalnız kesim basar, Legend harcar; 1 KEYS = 1e8
+    // keyUnits. `Number` — `/sk/legend` `haveKeyUnits` ile aynı biçim.
+    keyUnits: cuzdan ? Number(cuzdan.keyUnits) : 0,
+  };
 }
 
 /** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
@@ -289,7 +355,7 @@ export async function cuzdanDurumu(uid: string): Promise<CuzdanGovdesi> {
   const hesap = await hesabiOku(uid);
   const satir = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
   // G4 geriye dönük bir kez: M2'den önce bağlanmış hesap kiti burada alır.
-  if (satir?.connectedAt && !satir.kitGrantedAt) await kitVer(uid);
+  if (bagliSatir(satir) && !satir!.kitGrantedAt) await kitVer(uid);
   return govde(uid, durum(satir, hesap, await paketAni(uid)));
 }
 
@@ -302,10 +368,67 @@ export function saglayiciKanitli(token: BaglamaTokeni, provider: SkWalletProvide
   return token.signInProvider === kimlik;
 }
 
+/**
+ * Token hangi sağlayıcıyı kanıtlıyor — giriş sağlayıcısı önce, sonra
+ * kimlikler (APPLE, GOOGLE sırasıyla). E-posta/şifre ya da anonim token: null.
+ */
+export function kanitlananSaglayici(token: BaglamaTokeni): SkWalletProvider | null {
+  const hepsi = Object.keys(FIREBASE_SAGLAYICI) as SkWalletProvider[];
+  return hepsi.find((p) => token.signInProvider === FIREBASE_SAGLAYICI[p])
+    ?? hepsi.find((p) => saglayiciKanitli(token, p))
+    ?? null;
+}
+
+/**
+ * BAĞLAMA — TEK YAZIM (KARAR 36 b). Üç yol Apple/Google kanıtını kendi
+ * kapısında okur, hesabın kalıcı ve ödül-yeterli olduğunu doğrular, sonra
+ * BUNU çağırır: aynı anda `connectedAt` + `provider`, h.34 paketi, G4 kiti,
+ * trial. Hepsi idempotent: kaç yoldan, kaç kez gelirse gelsin bir kez.
+ *
+ * İLK YAZAN KAZANIR: satır zaten bağlıysa ona dokunulmaz (sağlayıcı
+ * değişmez); yalnız eksik kalan paket/kit/trial tamamlanır.
+ * Yarış: satır yoksa `create`, varsa (yalnız "Not now" satırı) koşullu
+ * `updateMany` — `connectedAt: null` koşulu eşzamanlı isteklerden yalnız
+ * birine yazdırır. ⚠ Transaction İÇİNDE değil: P2002 bir Postgres
+ * transaction'ını düşürür ve ardından gelen sorgu da ölürdü. Paket bağlama
+ * yazımından ayrı transaction'dır: düşerse bir sonraki çağrı tamamlar.
+ */
+async function baglamayiYaz(
+  uid: string,
+  provider: SkWalletProvider,
+  yol: 'sheet' | 'ch-link' | 'signup',
+  now: Date,
+): Promise<{ satir: CuzdanSatiri; yazilan: boolean }> {
+  const once = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
+  let yazilan = false;
+  if (!bagliSatir(once)) {
+    try {
+      await prisma.skWallet.create({ data: { userId: uid, provider, connectedAt: now } });
+      yazilan = true;
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
+      const r = await prisma.skWallet.updateMany({
+        where: { userId: uid, connectedAt: null },
+        data: { provider, connectedAt: now },
+      });
+      yazilan = r.count === 1;
+    }
+  }
+  if (yazilan) logger.info('sk.wallet.connected', { userId: uid, provider, yol });
+  const paketIndi = await paketVer(uid); // h.34: bağlanınca, bir kez
+  await kitVer(uid, now); // G4: aynı olay, ikinci mutasyon, bir kez (kendi dürtüsünü atar)
+  await trialBaslat(uid, now); // S2-d: uyanış bittiyse trial bağlanınca başlar
+  if (yazilan || paketIndi) skCuzdanDurt(uid, 'starterPack');
+  const satir = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
+  return { satir, yazilan };
+}
+
 export async function cuzdanBagla(
   token: BaglamaTokeni,
   provider: SkWalletProvider,
   now: Date = new Date(),
+  /** Ham doğum tarihi — yalnız doğum tarihsiz (WEB) misafirde okunur (S-web-1). */
+  birthDate?: unknown,
 ): Promise<CuzdanGovdesi & { created: boolean }> {
   if (!saglayiciKanitli(token, provider)) {
     throw new HttpError(
@@ -327,6 +450,9 @@ export async function cuzdanBagla(
       emailVerified: token.emailVerified,
       provider: FIREBASE_SAGLAYICI[provider],
       identities: (token.identities as Record<string, string[]> | null) ?? null,
+      // S-web-1: doğum tarihsiz misafir bu yoldan da yaş kapısından geçer
+      // (yoksa 400 BIRTH_DATE_REQUIRED, 17 altı 403) — `/users/me/link` ile aynı.
+      birthDate,
     });
     hesap = await hesabiOku(token.uid);
   }
@@ -336,38 +462,7 @@ export async function cuzdanBagla(
     throw new HttpError(403, 'Link your account to continue', undefined, 'ACCOUNT_LINK_REQUIRED');
   }
 
-  // İLK YAZAN KAZANIR: `connectedAt` doluysa satıra dokunulmaz.
-  const once = await prisma.skWallet.findUnique({ where: { userId: token.uid }, select: CUZDAN_SECIMI });
-  if (once?.connectedAt) {
-    await paketVer(token.uid); // idempotent: daha önce düşmüş paket burada tamamlanır
-    await kitVer(token.uid); // G4: aynı olay, ikinci mutasyon (idempotent)
-    await trialBaslat(token.uid, now); // S2-d: uyanış bittiyse trial bağlanınca başlar
-    return { ...(await govde(token.uid, durum(once, hesap, await paketAni(token.uid)))), created: false };
-  }
-
-  // Yarış: satır yoksa `create`, varsa (yalnız "Not now" satırı) koşullu
-  // `updateMany` — `connectedAt: null` koşulu iki eşzamanlı istekten yalnız
-  // birine yazdırır. ⚠ Transaction İÇİNDE değil: P2002 bir Postgres
-  // transaction'ını düşürür ve ardından gelen sorgu da ölürdü.
-  let yazilan: boolean;
-  try {
-    await prisma.skWallet.create({ data: { userId: token.uid, provider, connectedAt: now } });
-    yazilan = true;
-  } catch (error) {
-    if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002')) throw error;
-    const r = await prisma.skWallet.updateMany({
-      where: { userId: token.uid, connectedAt: null },
-      data: { provider, connectedAt: now },
-    });
-    yazilan = r.count === 1;
-  }
-
-  const satir = await prisma.skWallet.findUnique({ where: { userId: token.uid }, select: CUZDAN_SECIMI });
-  if (yazilan) logger.info('sk.wallet.connected', { userId: token.uid, provider });
-  await paketVer(token.uid); // h.34: bağlanınca, bir kez
-  await kitVer(token.uid); // G4: aynı olay, ikinci mutasyon, bir kez
-  await trialBaslat(token.uid, now); // S2-d: uyanış bittiyse trial bağlanınca başlar
-  if (yazilan) skCuzdanDurt(token.uid, 'starterPack');
+  const { satir, yazilan } = await baglamayiYaz(token.uid, provider, 'sheet', now);
   return { ...(await govde(token.uid, durum(satir, hesap, await paketAni(token.uid)))), created: yazilan };
 }
 
@@ -379,7 +474,7 @@ export async function cuzdanBagla(
 export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise<CuzdanGovdesi> {
   const hesap = await hesabiOku(uid);
   const once = await prisma.skWallet.findUnique({ where: { userId: uid }, select: CUZDAN_SECIMI });
-  if (once?.connectedAt) return govde(uid, durum(once, hesap, await paketAni(uid)));
+  if (bagliSatir(once)) return govde(uid, durum(once, hesap, await paketAni(uid)));
 
   const satir = await prisma.skWallet.upsert({
     where: { userId: uid },
@@ -388,4 +483,36 @@ export async function cuzdanErtele(uid: string, now: Date = new Date()): Promise
     select: CUZDAN_SECIMI,
   });
   return govde(uid, durum(satir, hesap, null)); // "Not now" paket/kit vermez (h.34: bağlama şartı durur)
+}
+
+/** CH yolunun kapısı: `/sk/wallet` ile aynı (şemsiye + modül, kullanıcı-bazlı). */
+async function cuzdanAcikMi(uid: string): Promise<boolean> {
+  return (await skAcikMi()) && (await skModulAcikMi(uid, CUZDAN_MODUL_BAYRAGI));
+}
+
+/**
+ * (2) ve (3)'ün ortak gövdesi: token Apple/Google'ı KANITLAMIYORSA (e-posta,
+ * OTP, şifre) hiçbir şey yazmaz; kanıtlıyorsa kalıcı + ödül-yeterli hesapta
+ * sheet ile AYNI bağlamayı yazar. Kapı kapalıysa hiçbir şey yazmaz.
+ */
+async function kanitliBaglama(token: BaglamaTokeni, yol: 'ch-link' | 'signup', now: Date): Promise<boolean> {
+  const provider = kanitlananSaglayici(token);
+  if (provider == null || !(await cuzdanAcikMi(token.uid))) return false;
+  const hesap = await prisma.user.findUnique({ where: { id: token.uid }, select: HESAP_SECIMI });
+  if (!hesap || hesap.isGuest || !isRewardEligible(hesap)) return false;
+  await baglamayiYaz(token.uid, provider, yol, now);
+  return true;
+}
+
+/**
+ * (2) CH `POST /users/me/link` kancası — `linkGuestAccount` başarıyla döndükten
+ * sonra (ilk geçiş YA DA `alreadyLinked` tekrarı).
+ */
+export async function chBaglamaKancasi(token: BaglamaTokeni, now: Date = new Date()): Promise<boolean> {
+  return kanitliBaglama(token, 'ch-link', now);
+}
+
+/** (3) Yeni kalıcı hesap `POST /users` kancası — kayıt doğduktan (ya da idempotent tekrar) sonra. */
+export async function yeniHesapKancasi(token: BaglamaTokeni, now: Date = new Date()): Promise<boolean> {
+  return kanitliBaglama(token, 'signup', now);
 }

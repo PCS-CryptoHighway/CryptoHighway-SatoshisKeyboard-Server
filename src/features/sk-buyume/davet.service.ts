@@ -5,13 +5,17 @@
  * Sözleşme: M3-MIMARI-NOTU §4.1 `sk-buyume` · DURUM.md "M3-E" tablosu; alan
  * alan `tests/sk/sk-buyume.test.ts` I1–I6. Kural `davet.rules.ts`.
  *
- *  · KOD YALNIZ BAĞLI HESABA: misafir kod alamaz (`linkRequired: true`). CH'nin
- *    çeken ödül kapısıyla aynı gerekçe (`account-link.guard.ts`): misafir
- *    hesaplar bedavadır, davet ödülü onlardan toplanırsa sınırsız basılır.
+ *  · "BAĞLI" TEK TANIM (KARAR 36, 2026-10-02): `sk-ilerleme/hesap.ts` —
+ *    Apple/Google token kanıtı. Modülün eski kendi tanımı (CH
+ *    `isRewardEligible`, e-postayı bağlı sayıyordu) bırakıldı.
+ *  · KOD YALNIZ BAĞLI HESABA: misafir ve e-posta hesabı kod alamaz
+ *    (`linkRequired: true`). Gerekçe: misafir hesap da e-posta da bedavadır,
+ *    davet ödülü onlardan toplanırsa sınırsız basılır.
  *  · KABUL misafire AÇIK (davetli uygulamayı yeni kurmuştur); bir hesap
  *    ömründe BİR davet kabul eder, kendi kodunu kabul edemez (409 INVITE_SELF).
- *  · AŞAMA olgudan: JOINED = davetli hesabı bağlı (`isRewardEligible` + misafir
- *    değil), PLAYING = bağlı davetli kabulden SONRA gerçek ilk oyununu oynadı
+ *  · AŞAMA olgudan: JOINED = davetli hesabı bağlı (tek tanım; `joinedAt` =
+ *    `SkWallet.connectedAt`, kabulden önceye düşmez), PLAYING = bağlı davetli
+ *    kabulden SONRA gerçek ilk oyununu oynadı
  *    (`ilkOyunAni`: arcade girişi · strike · pozisyon). Saat uydurulmaz
  *    (prototipin `inviteStage` demo zamanları GİRMEZ).
  *  · ÖDÜL YALNIZ PLAYING'de, iki tarafa 100'er gold, ekonomi geçidinden BİR
@@ -28,7 +32,7 @@ import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
-import { isRewardEligible } from '../user/account-link.guard';
+import { BAGLI_SECIMI, bagliMi, bagliSatir } from '../sk-ilerleme/hesap';
 import {
   DAVET_ODULU,
   davetAsamasi,
@@ -60,7 +64,7 @@ export interface DavetKalemi {
 export interface DavetDurumu {
   code: string | null;
   link: string | null;
-  /** Misafir hesap kod alamaz; önce hesap bağlanır. */
+  /** Bağlı olmayan (misafir · e-posta) hesap kod alamaz; önce Apple/Google bağlanır. */
   linkRequired: boolean;
   reward: { inviterGold: number; inviteeGold: number; stage: 'PLAYING' };
   invites: DavetKalemi[];
@@ -74,16 +78,11 @@ export interface DavetKabulu {
   inviter: { username: string | null };
 }
 
-const HESAP_SECIMI = { id: true, isGuest: true, linkedAt: true, isVerified: true } as const;
-
 async function hesap(uid: string) {
-  const u = await prisma.user.findUnique({ where: { id: uid }, select: HESAP_SECIMI });
+  const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });
   if (!u) throw new HttpError(409, 'Create the account first', undefined, 'ACCOUNT_REQUIRED');
   return u;
 }
-
-const bagliMi = (u: { isGuest: boolean | null; linkedAt: Date | null; isVerified: boolean | null } | null) =>
-  u != null && u.isGuest !== true && isRewardEligible(u);
 
 /** Kodu okur; yoksa doğurur. Çakışmada (iki kimlik aynı koda) sonraki türev denenir. */
 export async function kodunuAl(uid: string): Promise<string> {
@@ -130,8 +129,9 @@ export async function ilkOyunAni(uid: string, since: Date): Promise<Date | null>
  */
 async function ilerlet(satir: DavetSatiri, now: Date): Promise<boolean> {
   if (satir.stage === 'PLAYING' && satir.rewardedAt) return false;
-  const davetli = await prisma.user.findUnique({ where: { id: satir.inviteeId }, select: HESAP_SECIMI });
-  const bagli = bagliMi(davetli);
+  // KARAR 36: davet altını yalnız tek tanımla bağlı davetliye.
+  const cuzdan = await prisma.skWallet.findUnique({ where: { userId: satir.inviteeId }, select: BAGLI_SECIMI });
+  const bagli = bagliSatir(cuzdan);
   const oyun = bagli ? await ilkOyunAni(satir.inviteeId, satir.acceptedAt) : null;
   const hedef = ileriAsama(
     satir.stage,
@@ -139,9 +139,9 @@ async function ilerlet(satir: DavetSatiri, now: Date): Promise<boolean> {
   );
   if (hedef === satir.stage && hedef !== 'PLAYING') return false;
 
-  // Bağlanma anı gerçek: misafirden bağlandıysa `linkedAt`, hiç misafir
-  // olmamışsa kabul anı (hesap zaten bağlıydı). Kabulden önceye düşmez.
-  const baglanma = davetli?.linkedAt && davetli.linkedAt > satir.acceptedAt ? davetli.linkedAt : satir.acceptedAt;
+  // Bağlanma anı gerçek: kabulden sonra bağlandıysa `connectedAt`, önce
+  // bağlıydıysa kabul anı. Kabulden önceye düşmez.
+  const baglanma = cuzdan?.connectedAt && cuzdan.connectedAt > satir.acceptedAt ? cuzdan.connectedAt : satir.acceptedAt;
 
   const odendi = await prisma.$transaction(async (tx) => {
     // Koşullu geçiş: aynı satırı iki süreç ilerletirse yalnız biri yazar.
@@ -213,10 +213,10 @@ const iso = (d: Date | null) => d?.toISOString() ?? null;
 const kazanc = (s: { rewardedAt: Date | null }, gold: number) => (s.rewardedAt ? gold : 0);
 
 export async function davetDurumu(uid: string, now: Date = new Date()): Promise<DavetDurumu> {
-  const ben = await hesap(uid);
+  await hesap(uid);
   await davetleriIlerlet(now, uid);
 
-  const bagli = bagliMi(ben);
+  const bagli = await bagliMi(uid);
   const code = bagli ? await kodunuAl(uid) : null;
 
   const [satirlar, sayim, beniDavetEden] = await Promise.all([
