@@ -18,6 +18,8 @@
  *       tikte o anla kapatır.
  *  E3 — tekrar: ikinci süpürme ve ikinci çağrı hiçbir şeyi iki kez ödemez.
  *  E4 — bekçi olmayan / ilk devir: boş tahttan devir hiçbir pozisyona dokunmaz.
+ *  E5 — devir sonrası adım düşerse gözcü nabzı SONRADAN aynı sonucu yazar:
+ *       fiyat ve saat yine kayıp anınınki (süpürme anının tiki kullanılmaz).
  *
  * ⚠ CANLI ANAHTARA YAZILMAZ: tikler süreç başına test önekine (`sk-terminal.test` kalıbı).
  */
@@ -33,6 +35,7 @@ import type { MarketId } from '../../src/features/sk-cekirdek/sk.config';
 import { tahtiAl } from '../../src/features/sk-efsane/efsane.service';
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
 import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../../src/features/sk-klavye/kusanma.service';
+import * as efsaneKapanis from '../../src/features/sk-terminal/terminal.efsane';
 import { efsaneKaybindaKapat } from '../../src/features/sk-terminal/terminal.efsane';
 import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fiyat';
 import { TerminalGozcusu } from '../../src/features/sk-terminal/terminal.gozcu';
@@ -56,6 +59,7 @@ const PRICE = 21_000_000n; // 0,21 KEYS (keyUnits)
 const A = 'sk_efkayip_a_000000000001';
 const B = 'sk_efkayip_b_000000000001';
 const C = 'sk_efkayip_c_000000000001';
+const D = 'sk_efkayip_d_000000000001';
 let anahtarNo = 0;
 
 async function bayrak(key: string, enabled: boolean) {
@@ -132,7 +136,7 @@ beforeAll(async () => {
   await bayrak(SK_TERMINAL_KLAVYE_BAYRAGI, true);
   const k = generateKeyPairSync('ed25519');
   imzaAnahtariniKur(k.privateKey.export({ type: 'pkcs8', format: 'pem' }).toString());
-  for (const u of [A, B, C]) await hesapAc(u);
+  for (const u of [A, B, C, D]) await hesapAc(u);
 }, 60_000);
 
 afterAll(async () => {
@@ -236,5 +240,32 @@ describe('E3 · tekrar iki kez ödemez', () => {
     expect([await p1x(A), await p1x(B)]).toEqual([a0, b0]);
     expect(await prisma.activeMission.count({ where: { closeReason: 'LEGEND_LOST' } })).toBe(2);
     expect((await satir(posKendiA)).status).toBe('OPEN'); // kendi klavyesindeki hâlâ açık
+  });
+});
+
+describe('E5 · devir sonrası adım düşerse gözcü sonradan aynı sonucu yazar', () => {
+  it('süpürme anının tiki değil, kayıp anının tiki ve saati', async () => {
+    const legendC = (await prisma.skKeyboard.findFirstOrThrow({ where: { userId: C, legend: true, status: 'ACTIVE' } })).id;
+    await tikYaz('JUP', 0.5, T + 22 * DK);
+    const pos = (await pozisyonAc(C, govde('JUP', 'short', 10, 'e5-legend-000001'), kaynak, new Date(T + 22 * DK))).dto.id;
+    expect((await satir(pos)).keyboardRef).toBe(legendC);
+
+    // D devralır; devir sonrası kapanış adımı bir kez düşer (ör. süreç kesildi).
+    const kayip = T + 30 * DK;
+    await tikYaz('JUP', 0.499, kayip - 1_000);
+    const palD = await klavye(D, 'pal');
+    const casus = jest.spyOn(efsaneKapanis, 'efsaneKaybindaKapat').mockResolvedValueOnce(0);
+    await tahtiAl(D, palD.id, new Date(kayip));
+    casus.mockRestore();
+    expect((await satir(pos)).status).toBe('OPEN');
+
+    const simdi = Date.now();
+    await tikYaz('JUP', 0.6, simdi); // süpürme anının tiki: KULLANILMAZ
+    const g = new TerminalGozcusu();
+    g.ekle({ ...(await satir(pos)) });
+    expect(await g.denemeTara(simdi)).toBe(1);
+    const s = await satir(pos);
+    expect([s.status, s.closeReason, Number(s.closePrice), s.closedAt?.getTime()]).toEqual(['CLOSED', 'LEGEND_LOST', 0.499, kayip]);
+    expect(s.signature).not.toBeNull();
   });
 });
