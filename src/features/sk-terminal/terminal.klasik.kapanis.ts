@@ -31,6 +31,7 @@ import { recordActivity } from '../mission/mission.progress.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { tickTme } from '../tme/tme.service';
 import type { TerminalKapanisSebebi } from './terminal.adapter';
+import { ikiDilde, sayiDizesiMetni } from '../sk-cekirdek/sayi.rules';
 
 type Satir = Pick<
   ActiveMission,
@@ -41,7 +42,8 @@ type Satir = Pick<
 export const klasikSatirMi = (r: Pick<Satir, 'rulesVersion' | 'source' | 'skMode' | 'matchId'>): boolean =>
   r.rulesVersion === 'SK_1' && r.source === 'MARKETPLACE' && r.skMode == null && r.matchId == null;
 
-const fiyat = (n: number) => n.toFixed(2);
+/** Bildirim fiyatı: 2 hane (eski şekil), dilin ayracıyla, iki dilli harita (KARAR 52 i). */
+const fiyat = (n: number) => ikiDilde(dil => sayiDizesiMetni(n.toFixed(2), dil));
 
 export function klasikKapanisYanEtkileri(r: Satir, sebep: TerminalKapanisSebebi, price: number, toplu: boolean): void {
   if (!klasikSatirMi(r)) return;
@@ -80,7 +82,7 @@ export function klasikKapanisYanEtkileri(r: Satir, sebep: TerminalKapanisSebebi,
       userId: r.userId,
       topic: NotificationTopic.TRADE,
       templateKey: tp ? 'trade_tp_hit' : 'trade_sl_hit',
-      data: { symbol: r.symbol, price: fiyat(price), level: seviye != null ? new Prisma.Decimal(seviye).toFixed(2) : fiyat(price) },
+      data: { symbol: r.symbol, price: fiyat(price), level: seviye != null ? ikiDilde(dil => sayiDizesiMetni(new Prisma.Decimal(seviye).toFixed(2), dil)) : fiyat(price) },
     });
   }
 }

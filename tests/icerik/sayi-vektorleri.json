@@ -1,0 +1,36 @@
+{
+  "surum": 1,
+  "karar": "DERSLER.md KARAR 52 (a, d, i) · KARAR-NOTU-SANAL-DOLAR-2026-10-02.md §3 · ikinci dilim (fiyat, Gold, KEYS, adet, yüzde)",
+  "aciklama": "Sayı biçiminin ORTAK vektör tablosu: Server sk-cekirdek/sayi.rules (sayiMetni · fiyatSayisi · yuzdeMetni · sayiDizesiMetni); iOS/RN/web aynı girdiyle aynı çıktıyı verir. Beklenenler node Intl (CLDR) ile ölçüldü: sayi = Intl(dil, {minimumFractionDigits: min, maximumFractionDigits: max}); fiyat = min=max=fiyatBasamagi (≥1000→2 · ≥1→3 · ≥0,01→5 · altı 8); yuzde = Intl(dil, {style: percent, signDisplay: exceptZero, 2 hane}) — TR'de % önde. Tek fark (bilerek): sıfıra yuvarlanan negatif '-' taşımaz (Intl '-0' basar). Eksi ASCII '-'. Fiyat sayısında $ yok (cümle koyar).",
+  "sayi": [
+    { "n": 1234567.891, "min": 0, "max": 3, "en": "1,234,567.891", "tr": "1.234.567,891" },
+    { "n": 1000, "min": 0, "max": 2, "en": "1,000", "tr": "1.000" },
+    { "n": 0.5, "min": 0, "max": 2, "en": "0.5", "tr": "0,5" },
+    { "n": -0.004, "min": 0, "max": 2, "en": "0", "tr": "0" },
+    { "n": -1234.5, "min": 2, "max": 2, "en": "-1,234.50", "tr": "-1.234,50" },
+    { "n": 12.3456, "min": 4, "max": 4, "en": "12.3456", "tr": "12,3456" },
+    { "n": 0.672, "min": 4, "max": 4, "en": "0.6720", "tr": "0,6720" },
+    { "n": 3000, "min": 0, "max": 0, "en": "3,000", "tr": "3.000" }
+  ],
+  "fiyat": [
+    { "n": 81108.114, "en": "81,108.11", "tr": "81.108,11" },
+    { "n": 101.19, "en": "101.190", "tr": "101,190" },
+    { "n": 0.23257, "en": "0.23257", "tr": "0,23257" },
+    { "n": 0.00123456, "en": "0.00123456", "tr": "0,00123456" },
+    { "n": -150, "en": "-150.000", "tr": "-150,000" }
+  ],
+  "yuzde": [
+    { "n": 9.38, "en": "+9.38%", "tr": "+%9,38" },
+    { "n": -9.38, "en": "-9.38%", "tr": "-%9,38" },
+    { "n": 0.3, "en": "+0.30%", "tr": "+%0,30" },
+    { "n": 0, "en": "0.00%", "tr": "%0,00" },
+    { "n": -1.2, "en": "-1.20%", "tr": "-%1,20" }
+  ],
+  "dize": [
+    { "s": "84409.83", "en": "84,409.83", "tr": "84.409,83" },
+    { "s": "1234.56789012", "en": "1,234.56789012", "tr": "1.234,56789012" },
+    { "s": "3000", "en": "3,000", "tr": "3.000" },
+    { "s": "-0.00", "en": "0.00", "tr": "0,00" },
+    { "s": "never", "en": "never", "tr": "never" }
+  ]
+}

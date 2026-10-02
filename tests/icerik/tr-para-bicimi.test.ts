@@ -20,6 +20,9 @@ import path from 'path';
  *      dolar` — TR "sanal $10.000", KARAR 52 g) YOK.
  * T2 · EN metinde TR grubu (`$1.000`), TR ondalığı (`$0,10`), TR kısa harfi
  *      ve sonda `$` YOK.
+ * T1b/T2b · (ikinci dilim, KARAR 52 i) birimli sayı — gold/KEYS/H2O/coin —
+ *      karşı dilin grubu ya da ondalığıyla yazılmaz (yalnız belirsiz olmayan
+ *      şekiller; `1.250 KEYS` TR binlik ile EN `1.25` ayrımı 3 haneden).
  * T3 · Kaynaklar: ⓘ JSON (`info-tr` · `info`), i18n JSON (`i18n/tr` ·
  *      `i18n/en`), kaynak izi balonu (`balon.*.tr|en`), TS içerik alanları
  *      (`tr:` · `…TR:` · `…Tr:` / `en:` · `…EN:` · `…En:` literalleri).
@@ -37,12 +40,21 @@ const SRC = path.join(KOK, 'src');
 
 type Desen = Readonly<Record<string, RegExp>>;
 
+/** Birimli sayının birimi (oyun içi para ve coin; sözcük sınırıyla). */
+const BIRIM = '(?:gold|Gold|GOLD|KEYS|H2O|SOL|ETH|BTC|JUP|token)\\b';
+
 export const TR_YASAK: Desen = {
   enGrup: /\$\d{1,3}(?:,\d{3})+/,
   enOndalik: /\$\d+\.\d{1,2}(?!\d)/,
   enKisa: /\$\d+(?:[.,]\d+)?[KMB]\b/,
   sondaDolar: /\d \$(?![\w{])/,
   ciftBirim: /\$\d[\d.,]*\s+sanal\s+(?:dolar|\$)|sanal \$ olarak \$/i,
+  // KARAR 52 (i) · ikinci dilim: birimli sayı (gold/KEYS/H2O/coin). Yalnız
+  // belirsiz olmayan şekiller: grup 1–9 ile başlar (`0,002 SOL` TR ondalık),
+  // ondalık 1–2 hane (`1.250 KEYS` TR binlik). Komut örneği (`swap 0.5 SOL`)
+  // ve sürüm adı (`CryptoHighway 1.3`) sayı değil, ayrık.
+  enGrupBirim: new RegExp(`(?<![\\d.,])[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?\\s?${BIRIM}`),
+  enOndalikBirim: new RegExp(`(?<![\\d.,]|swap |CryptoHighway )\\d+\\.\\d{1,2}(?!\\d)\\s?${BIRIM}`),
 };
 
 export const EN_YASAK: Desen = {
@@ -50,6 +62,8 @@ export const EN_YASAK: Desen = {
   trOndalik: /\$\d+,\d{1,2}(?!\d)/,
   trKisa: /\$\d+(?:[.,]\d+)?[\s ](?:B|Mn|Mr|Tn)\b/,
   sondaDolar: /\d \$(?![\w{])/,
+  trGrupBirim: new RegExp(`(?<![\\d.,])[1-9]\\d{0,2}(?:\\.\\d{3})+(?:,\\d+)?\\s?${BIRIM}`),
+  trOndalikBirim: new RegExp(`(?<![\\d.,])\\d+,\\d{1,2}(?!\\d)\\s?${BIRIM}`),
 };
 
 function dosyalar(d: string): string[] {
@@ -151,7 +165,10 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(TR_YASAK, '1.000 $ bakiye')).toEqual(['sondaDolar']);
     expect(yakalar(TR_YASAK, 'bir kerelik $10.000 sanal dolar')).toEqual(['ciftBirim']);
     expect(yakalar(TR_YASAK, 'her gün sanal $ olarak $0,10')).toEqual(['ciftBirim']);
-    for (const iyi of ['$10.000', '$1.000.000', '$2,56', '$0,10', '$2,5 Mn', '$150 B', '$1,2 Mn', 'sanal $10.000', '+%{n} Sanal $ öder', 'Sanal $ burada satılmaz']) {
+    expect(yakalar(TR_YASAK, 'şerit başına 1,250 KEYS')).toEqual(['enGrupBirim']);
+    expect(yakalar(TR_YASAK, 'ikiye 12.5 gold')).toEqual(['enOndalikBirim']);
+    for (const iyi of ['$10.000', '$1.000.000', '$2,56', '$0,10', '$2,5 Mn', '$150 B', '$1,2 Mn', 'sanal $10.000', '+%{n} Sanal $ öder', 'Sanal $ burada satılmaz',
+      '1.250 KEYS', '~0,002 SOL', '2.486 KEYS', '12,5 gold', '"swap 0.5 SOL to KEYS"', 'CryptoHighway 1.3 BTC Fall']) {
       expect(`${iyi}:${yakalar(TR_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });
@@ -161,7 +178,9 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(EN_YASAK, 'pays $2,56')).toEqual(['trOndalik']);
     expect(yakalar(EN_YASAK, '$1,2 Mn')).toEqual(['trOndalik', 'trKisa']);
     expect(yakalar(EN_YASAK, 'risk 100 $')).toEqual(['sondaDolar']);
-    for (const iyi of ['$10,000', '$2.56', '$0.10', '$2.5M', '$150K', '$3.4B', 'in virtual $']) {
+    expect(yakalar(EN_YASAK, 'per lane 1.250 KEYS')).toEqual(['trGrupBirim']);
+    expect(yakalar(EN_YASAK, 'pays 12,5 gold')).toEqual(['trOndalikBirim']);
+    for (const iyi of ['$10,000', '$2.56', '$0.10', '$2.5M', '$150K', '$3.4B', 'in virtual $', '1,250 KEYS', '~0.002 SOL', '12.5 gold']) {
       expect(`${iyi}:${yakalar(EN_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });

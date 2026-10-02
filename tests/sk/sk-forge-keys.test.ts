@@ -198,7 +198,8 @@ describe('Quantum Reforge KEYS (S2-k)', () => {
     expect(o.body.blockerText.en).toBe(
       `This step needs ${keysMetni}. You have 0.0000 KEYS. KEYS come only from ranking rewards at the cutoff; they can’t be bought.`,
     );
-    expect(o.body.blockerText.tr).toContain(`Bu adım ${keysMetni} ister.`);
+    // KARAR 52 (i): TR cümlede KEYS TR ayracıyla (`0,6723 KEYS`).
+    expect(o.body.blockerText.tr).toContain(`Bu adım ${keysMetni.replace('.', ',')} ister. Sende 0,0000 KEYS var.`);
     expect(JSON.stringify(o.body)).not.toMatch(/not in the game|aren’t in the game|NFT|mint/i);
 
     const once = await durum(K);

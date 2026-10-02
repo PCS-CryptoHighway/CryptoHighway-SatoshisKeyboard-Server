@@ -241,7 +241,8 @@ describe('T24 — TP/SL kapanışının yan etkileri: itibar YOK, liderlik VAR, 
       expect.objectContaining({
         userId: u,
         templateKey: 'trade_sl_hit',
-        data: expect.objectContaining({ symbol: 'BTCUSDT', price: '95.00', level: '95.00' }),
+        // KARAR 52 (i): fiyat yuvası iki dilli harita.
+        data: expect.objectContaining({ symbol: 'BTCUSDT', price: { 'en-US': '95.00', 'tr-TR': '95,00' }, level: { 'en-US': '95.00', 'tr-TR': '95,00' } }),
       }),
     );
   });

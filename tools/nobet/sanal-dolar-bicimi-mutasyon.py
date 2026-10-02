@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SANAL $ BİÇİMİ NÖBETİ — mutasyon koşumu (KARAR 52 · 2026-10-02).
+"""SANAL $ + SAYI BİÇİMİ NÖBETİ — mutasyon koşumu (KARAR 52 a–i · 2026-10-02).
 
 Nöbetler: `tests/icerik/sanal-dolar-bicimi.test.ts` (ortak vektör + Intl
 taraması), `tests/icerik/tr-para-bicimi.test.ts` (el yazısı TR/EN biçim),
@@ -29,12 +29,14 @@ NOBETLER = [
     "tests/icerik/p1x-oyuncu-metni.test.ts",
     "tests/kunye/kunye-uc-blok.test.ts",
     "tests/reward/odul-haberi.test.ts",
+    "tests/icerik/sayi-bicimi.test.ts",
 ]
+SAYI = "src/features/sk-cekirdek/sayi.rules.ts"
 PARA = "src/features/sk-cekirdek/para.rules.ts"
 
 # (ad, beklenen, kural, dosya, eski, yeni)
 MUTASYONLAR = [
-    ("M1", "KIRMIZI", "a · TR ayraçları en-US", PARA,
+    ("M1", "KIRMIZI", "a · TR ayraçları en-US", SAYI,
      "tr: { binlik: '.', ondalik: ',' },", "tr: { binlik: ',', ondalik: '.' },"),
     ("M2", "KIRMIZI", "a · dil yok sayıldı (hep EN)", PARA,
      "const { binlik, ondalik } = AYRAC[dil]\n  const cent = Math.round(Math.abs(p1x))",
@@ -78,6 +80,43 @@ MUTASYONLAR = [
      "a one-time $10,000 in virtual dollars", "a one-time $10.000 in virtual dollars"),
     ("M21", "KIRMIZI", "T3 · TS TR alanı en-US", "src/content/av-defteri/av-defteri.icerik.ts",
      "ornekTR: '$24.000,00 kaldı',", "ornekTR: '$24,000.00 kaldı',"),
+    # ── ikinci dilim (KARAR 52 i): fiyat, Gold, KEYS, adet, yüzde ──
+    ("M22", "KIRMIZI", "i · sayı ayracı dili yok sayıyor", SAYI,
+     "  const { binlik, ondalik } = AYRAC[dil]\n  return isaret + grupla(tam, binlik)",
+     "  const { binlik, ondalik } = AYRAC.en\n  return isaret + grupla(tam, binlik)"),
+    ("M23", "KIRMIZI", "i · TR yüzdede % sonda", SAYI,
+     "return dil === 'tr' ? `${isaret}%${govde}` : `${isaret}${govde}%`", "return `${isaret}${govde}%`"),
+    ("M24", "KIRMIZI", "i · sıfıra yuvarlanan negatif '-' taşıyor", SAYI,
+     "const isaret = sifir ? '' : n < 0 ? '-' : isaretli ? '+' : ''", "const isaret = n < 0 ? '-' : isaretli && !sifir ? '+' : ''"),
+    ("M25", "KIRMIZI", "i · fiyat hanesi bozuk", SAYI, "if (p >= 1) return 3", "if (p >= 1) return 2"),
+    ("M26", "KIRMIZI", "i · dize biçimleyici ondalığı çevirmiyor", SAYI,
+     "grupla(tam.replace(/^0+(?=\\d)/, ''), binlik) + (kesir ? ondalik + kesir : '')",
+     "grupla(tam.replace(/^0+(?=\\d)/, ''), binlik) + (kesir ? '.' + kesir : '')"),
+    ("M27", "KIRMIZI", "i · ajan TR fiyatı EN", "src/features/sk-ajan/ajan.rules.ts",
+     "pozisyonun likidasyona yakın: $${fmtPrice(price, 'tr')}", "pozisyonun likidasyona yakın: $${fmtPrice(price, 'en')}"),
+    ("M28", "KIRMIZI", "i · ajan TR yüzdesi EN", "src/features/sk-ajan/ajan.rules.ts",
+     "beş dakikada ${fmtPct(pct, 'tr')} oynadı", "beş dakikada ${fmtPct(pct, 'en')} oynadı"),
+    ("M29", "KIRMIZI", "i · kesim özeti TR KEYS EN", "src/features/sk-ajan/ajan.rules.ts",
+     "`+${fmtNum(v.keys, 'tr', 2)} KEYS`", "`+${fmtNum(v.keys, 'en', 2)} KEYS`"),
+    ("M30", "KIRMIZI", "i · ajan bildirim fiyatı tek dil", "src/features/sk-ajan/ajan.bildirim.ts",
+     "price: { 'en-US': fmtPrice(d.price, 'en'), 'tr-TR': fmtPrice(d.price, 'tr') },",
+     "price: { 'en-US': fmtPrice(d.price, 'en'), 'tr-TR': fmtPrice(d.price, 'en') },"),
+    ("M31", "KIRMIZI", "i · forge TR gold EN", "src/features/sk-forge/engel.rules.ts",
+     "tr: `Bu adım ${para(e.gold ?? 0, 'tr')} gold ister.`", "tr: `Bu adım ${para(e.gold ?? 0, 'en')} gold ister.`"),
+    ("M32", "KIRMIZI", "i · forge TR KEYS EN", "src/features/sk-forge/engel.rules.ts",
+     "tr: `Bu adım ${k(e.keys, 'tr')} ister.", "tr: `Bu adım ${k(e.keys, 'en')} ister."),
+    ("M33", "KIRMIZI", "i · ödül özeti Gold ham sayı", "src/features/leaderboard/reward/odul-ozeti.ts",
+     "typeof o.amount === 'number' ? sayiMetni(o.amount, dil) : (o.amount ?? '?')} Gold`",
+     "o.amount ?? '?'} Gold`"),
+    ("M34", "KIRMIZI", "i · kesim fmtKeys toFixed kopyasına döndü", "src/features/sk-kesim/kesim.rules.ts",
+     "return `${sayiMetni(keyUnits / KEY_PER_KEYS, 'en', { min: digits, max: digits })} KEYS`",
+     "return `${(keyUnits / KEY_PER_KEYS).toFixed(digits)} KEYS`"),
+    ("M35", "KIRMIZI", "T1b · ⓘ TR birimli sayı en-US", "src/content/sk/info-tr/boards.icerik.tr.json",
+     "şerit başına 1.250 KEYS", "şerit başına 1,250 KEYS"),
+    ("M36", "KIRMIZI", "T2b · ⓘ EN birimli sayı TR", "src/content/sk/info/boards.icerik.json",
+     "(1,250 KEYS per lane)", "(1.250 KEYS per lane)"),
+    ("K3", "YESIL", "KONTROL: TR komut örneği (swap 0.5 SOL) sayı kuralı dışı", "src/content/sk/info-tr/agent.icerik.tr.json",
+     "swap 0.5 SOL to KEYS on-chain", "swap 0.25 SOL to KEYS on-chain"),
     ("K1", "YESIL", "KONTROL: yorumdaki en-US tutar oyuncuya gitmez", PARA,
      "export const P1X_PER_DOLAR = 100\n", "export const P1X_PER_DOLAR = 100\n// kontrol: '$10,000' yorumda\n"),
     ("K2", "YESIL", "KONTROL: EN metinde EN kısa biçim serbest", "src/content/sk/info/wallet.icerik.json",

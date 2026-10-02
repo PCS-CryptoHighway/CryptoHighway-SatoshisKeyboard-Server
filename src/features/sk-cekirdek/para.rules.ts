@@ -11,6 +11,8 @@
  *   (`tools/nobet/sk_saf_kural_guard.py`).
  */
 
+import { AYRAC, grupla, type SayiDili } from './sayi.rules'
+
 export const P1X_PER_DOLAR = 100
 
 /** h.34: hesap bağlanınca verilen başlangıç paketi, sanal $. */
@@ -30,17 +32,10 @@ export function p1xtenDolar(p1x: number): number {
 }
 
 /**
- * Oyuncunun seçili dili (KARAR 52 b): uygulamanın dili, cihaz bölgesi değil.
- * Sunucuda istekteki `req.locale` (`resolveLocale.ts` › `AppLocale`) ile aynı
- * iki değer; saf dosya oradan import etmez (express yok).
+ * Oyuncunun seçili dili (KARAR 52 b) ve CLDR ayraçları — tek kaynak
+ * `sayi.rules.ts` (sanal $ ile öteki sayılar aynı ayraçla yazılır).
  */
-export type ParaDili = 'en' | 'tr'
-
-/** CLDR ayraçları (KARAR 52 a): EN `10,000.50` · TR `10.000,50`. */
-const AYRAC: Readonly<Record<ParaDili, { binlik: string; ondalik: string }>> = {
-  en: { binlik: ',', ondalik: '.' },
-  tr: { binlik: '.', ondalik: ',' },
-}
+export type ParaDili = SayiDili
 
 /**
  * CLDR kısa biçim harfleri (KARAR 52 f): EN `$1.2K` · TR `$1,2 B`. TR'de
@@ -50,10 +45,6 @@ const AYRAC: Readonly<Record<ParaDili, { binlik: string; ondalik: string }>> = {
 const KISA_HARF: Readonly<Record<ParaDili, readonly string[]>> = {
   en: ['', 'K', 'M', 'B', 'T'],
   tr: ['', '\u00A0B', '\u00A0Mn', '\u00A0Mr', '\u00A0Tn'],
-}
-
-function grupla(tamsayi: number, binlik: string): string {
-  return tamsayi.toString().replace(/\B(?=(\d{3})+(?!\d))/g, binlik)
 }
 
 /** Tamsayı bölme, −∞'a doğru (negatif tutar küçük görünmez). `%` tamsayıda kesin. */

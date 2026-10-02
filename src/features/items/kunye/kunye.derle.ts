@@ -22,6 +22,7 @@ import {
 } from '../../refinement/refinement.service';
 import { kazanilmisMi, kokenEtiketiGosterilir } from '../../user/item/kazanim';
 import { sanalDolarMetni } from '../../sk-cekirdek/para.rules';
+import { sayiMetni } from '../../sk-cekirdek/sayi.rules';
 import {
   DAL_KAYDI,
   DEGER_DILI,
@@ -41,8 +42,9 @@ import type {
 } from './kunye.types';
 
 // ─── Biçim ───────────────────────────────────────────────────────────────────
+// Tek biçimleyici (KARAR 52 i); eski `Intl` varsayılanıyla aynı şekil: 0–3 hane.
 const grupla = (n: number, dil: 'EN' | 'TR'): string =>
-  new Intl.NumberFormat(dil === 'EN' ? 'en-US' : 'tr-TR').format(n);
+  sayiMetni(n, dil === 'EN' ? 'en' : 'tr', { min: 0, max: 3 });
 
 const doldur = (sablon: string, alanlar: Record<string, string>): string =>
   sablon.replace(/\{(\w+)\}/g, (tam, ad: string) => alanlar[ad] ?? tam);

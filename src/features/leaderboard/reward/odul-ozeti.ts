@@ -1,4 +1,5 @@
 import { sanalDolarMetni, type ParaDili } from '../../sk-cekirdek/para.rules';
+import { sayiMetni } from '../../sk-cekirdek/sayi.rules';
 
 /** Özetin kendi sözcükleri, oyuncunun dilinde (KARAR 52 h). */
 const SOZ: Readonly<Record<ParaDili, { tanimsiz: string; bilinmeyenTutar: string; bilinmeyenTip: string }>> = {
@@ -49,12 +50,13 @@ export function odulOzeti(rewards: unknown, dil: ParaDili, adlar?: ReadonlyMap<s
     const o = (r ?? {}) as { type?: unknown; amount?: unknown; itemCode?: unknown };
     // ⚠ `adet` YALNIZ item'a: para birimlerinde miktar zaten SATIRIN KENDİSİ.
     // İlk yazımda ikisine de uygulanmıştı → "500× 500 Gold". M0 yakaladı.
-    const adet = typeof o.amount === 'number' && o.amount > 1 ? `${o.amount}× ` : '';
+    // Sayılar oyuncunun dilinde (KARAR 52 i): TR `1.000 Gold` · `1.200× …`.
+    const adet = typeof o.amount === 'number' && o.amount > 1 ? `${sayiMetni(o.amount, dil)}× ` : '';
     if (o.type === 'ITEM' && typeof o.itemCode === 'string') {
       const ad = adlar?.get(o.itemCode);
       return `${adet}${ad && ad.trim() ? ad : o.itemCode}`;
     }
-    if (o.type === 'GOLD') return `${o.amount ?? '?'} Gold`;
+    if (o.type === 'GOLD') return `${typeof o.amount === 'number' ? sayiMetni(o.amount, dil) : (o.amount ?? '?')} Gold`;
     // P1X adı oyuncuya görünmez (h.34): tutar sanal $ olarak yazılır (÷100).
     if (o.type === 'P1X' || o.type === 'PCS') {
       const p1x = o.amount == null ? NaN : Number(o.amount);

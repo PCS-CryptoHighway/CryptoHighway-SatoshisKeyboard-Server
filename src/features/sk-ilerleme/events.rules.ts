@@ -10,6 +10,7 @@
  */
 
 import { createRng } from '../sk-cekirdek/rng.rules'
+import { sayiMetni } from '../sk-cekirdek/sayi.rules'
 import { DAY_MS, utcMidnight } from '../sk-topluluk/competition.rules'
 
 // YES or NO contracts on real-world events, the way Jupiter Predict runs them: the price is the chance,
@@ -66,7 +67,8 @@ export function cryptoMarket(symbol: (typeof CRYPTO_LINES)[number]['symbol'], pr
   return {
     id: `crypto-${symbol}-${closesAt}`,
     category: 'crypto',
-    title: `${def.name} above $${line.toLocaleString('en-US')} at ${hour} UTC?`,
+    // Başlık yalnız EN (detail de EN); sayı tek biçimleyiciden (KARAR 52 i).
+    title: `${def.name} above $${sayiMetni(line, 'en', { min: 0, max: 3 })} at ${hour} UTC?`,
     detail: 'Resolves with the Binance price at the close.',
     createdAt: now,
     closesAt,

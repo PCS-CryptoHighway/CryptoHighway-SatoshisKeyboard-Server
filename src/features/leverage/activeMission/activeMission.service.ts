@@ -53,6 +53,7 @@ import { pozisyonuKapat, sk1SatirlariniKapat } from '../../sk-terminal/terminal.
 import { klasikSatirMi } from '../../sk-terminal/terminal.klasik.kapanis';
 import { sk1LikidasyonFiyati, sk1NetP1x } from '../../sk-terminal/terminal.klasik.rules';
 import type { TerminalFiyatKaynagi } from '../../sk-terminal/terminal.fiyat';
+import { ikiDilde, sayiDizesiMetni } from '../../sk-cekirdek/sayi.rules';
 
 const feeCurrencyForMode = (_mode: MissionMode) => 'GOLD' as const;
 const calculateFee = (powerMultiplier: number) => 0;
@@ -568,7 +569,7 @@ export const closeActiveMission = async (data: unknown) => {
           templateKey: 'trade_position_closed',
           data: {
             symbol: position.symbol,
-            price: currentPrice!.toFixed(2),
+            price: ikiDilde(dil => sayiDizesiMetni(currentPrice!.toFixed(2), dil)),
           },
         });
       }
@@ -590,8 +591,9 @@ export const closeActiveMission = async (data: unknown) => {
           templateKey: isTp ? 'trade_tp_hit' : 'trade_sl_hit',
           data: {
             symbol: position.symbol,
-            price: currentPrice!.toFixed(2),
-            level: level ? new Decimal(level).toFixed(2) : currentPrice!.toFixed(2),
+            // KARAR 52 (i): fiyat cihazın dilinde (iki dilli harita).
+            price: ikiDilde(dil => sayiDizesiMetni(currentPrice!.toFixed(2), dil)),
+            level: ikiDilde(dil => sayiDizesiMetni((level ? new Decimal(level) : currentPrice!).toFixed(2), dil)),
           },
         });
       }
@@ -1109,7 +1111,7 @@ export const processBulkClose = async (userId: string, allPositions: ActiveMissi
     templateKey: 'trade_position_closed',
     data: {
       symbol: item.original.symbol,
-      price: item.updates.closePrice.toFixed(2),
+      price: ikiDilde(dil => sayiDizesiMetni(item.updates.closePrice.toFixed(2), dil)),
     },
   }));
   void sendNotificationEventBulk(notificationPayloads);

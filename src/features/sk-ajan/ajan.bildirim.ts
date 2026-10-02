@@ -55,7 +55,13 @@ export function sablonVerisi(kind: UcAn, data: MesajVerisi): SablonVerisi {
   switch (kind) {
     case 'LIQUIDATION_CLOSE': {
       const d = data as LikidasyonVerisi
-      return { market: d.market, side: d.side.toUpperCase(), price: fmtPrice(d.price), liq: fmtPrice(d.liq) }
+      // KARAR 52 (i): fiyat cihazın dilinde — yerel haritası (`summary` gibi).
+      return {
+        market: d.market,
+        side: d.side.toUpperCase(),
+        price: { 'en-US': fmtPrice(d.price, 'en'), 'tr-TR': fmtPrice(d.price, 'tr') },
+        liq: { 'en-US': fmtPrice(d.liq, 'en'), 'tr-TR': fmtPrice(d.liq, 'tr') },
+      }
     }
     case 'CUTOFF_REWARD':
     case 'CUTOFF_NONE': {

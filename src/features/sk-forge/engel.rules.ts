@@ -46,6 +46,7 @@
 
 import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
 import { P1X_PER_DOLAR, sanalDolarMetni, type ParaDili } from '../sk-cekirdek/para.rules'
+import { sayiMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
 import {
   calibrateKeysFirst,
   capProblem,
@@ -103,9 +104,9 @@ export type Engel = {
   haveKeys?: number
 }
 
-/** keyUnits → "0.6720 KEYS" (prototip `fmtKeys(key, 4)`; `en-US` binlik). */
-export function keysMetni(keyUnits: number, hane = 4): string {
-  return `${(keyUnits / KEY_PER_KEYS).toLocaleString('en-US', { minimumFractionDigits: hane, maximumFractionDigits: hane })} KEYS`
+/** keyUnits → EN "0.6720 KEYS" · TR "0,6720 KEYS" (prototip `fmtKeys(key, 4)`; KARAR 52 i). */
+export function keysMetni(keyUnits: number, dil: SayiDili, hane = 4): string {
+  return `${sayiMetni(keyUnits / KEY_PER_KEYS, dil, { min: hane, max: hane })} KEYS`
 }
 
 /**
@@ -135,7 +136,8 @@ export function masterEngeli(kind: ForgeItemKind, step: ForgeStep, master: Forge
   return null
 }
 
-const para = (n: number) => n.toLocaleString('en-US')
+/** Gold adedi (KARAR 52 i): EN `1,000` · TR `1.000`; kesir varsa en çok 3 hane (eski `toLocaleString` şekli). */
+const para = (n: number, dil: SayiDili) => sayiMetni(n, dil, { min: 0, max: 3 })
 
 /** Sanal $ bedeli (KARAR 52): $ → cent, her dil kendi kuralıyla, iki hane. */
 const dolar = (usd: number, dil: ParaDili) => sanalDolarMetni(Math.round(usd * P1X_PER_DOLAR), dil)
@@ -187,7 +189,7 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
     case 'NO_BOOST_SCROLL':
       return { en: 'No Boost Scroll left. Strike without one.', tr: 'Boost Scroll kalmadı. Onsuz vur.' }
     case 'NO_GOLD':
-      return { en: `This step needs ${para(e.gold ?? 0)} gold.`, tr: `Bu adım ${para(e.gold ?? 0)} gold ister.` }
+      return { en: `This step needs ${para(e.gold ?? 0, 'en')} gold.`, tr: `Bu adım ${para(e.gold ?? 0, 'tr')} gold ister.` }
     case 'NO_FUNDS':
       return {
         // KARAR 52 (g): TR'de birim bir kez — "sanal $X", "$X sanal dolar" değil.
@@ -197,11 +199,10 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
     case 'NO_KEYS': {
       // KEYS'in tek kaynağı (h.42): kesimdeki sıralama ödülü (Ranked kulvarları, haftalık,
       // aylık — `sk-kesim/kesim.rules.ts` `tip: 'keys'`); satın alınamaz.
-      const ister = keysMetni(e.keys ?? 0)
-      const var_ = keysMetni(e.haveKeys ?? 0)
+      const k = (u: number | undefined, dil: SayiDili) => keysMetni(u ?? 0, dil)
       return {
-        en: `This step needs ${ister}. You have ${var_}. KEYS come only from ranking rewards at the cutoff; they can’t be bought.`,
-        tr: `Bu adım ${ister} ister. Sende ${var_} var. KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz.`,
+        en: `This step needs ${k(e.keys, 'en')}. You have ${k(e.haveKeys, 'en')}. KEYS come only from ranking rewards at the cutoff; they can’t be bought.`,
+        tr: `Bu adım ${k(e.keys, 'tr')} ister. Sende ${k(e.haveKeys, 'tr')} var. KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz.`,
       }
     }
   }
