@@ -13,11 +13,13 @@ const router = Router();
  * @openapi
  * /market/prices:
  *   get:
- *     summary: Anlık fiyatlar (BTC · ETH · SOL) — Redis önbelleğinden anlık görüntü
+ *     summary: Anlık fiyatlar (BTC · ETH · SOL · PAXG · JUP) — Redis'ten anlık görüntü
  *     description: >
- *       `proxy:price:*` okunur (60 sn TTL, zaman damgası YOK). Yalnız önbellekte
- *       olan sembol döner; hiçbiri yoksa `data` boş nesnedir, fiyat uydurulmaz.
- *       Canlı akış WebSocket `market:price_update`; tazelik bu uçtan ölçülemez.
+ *       BTC · ETH · SOL · PAXG `proxy:price:*`tan okunur (60 sn TTL, zaman damgası
+ *       YOK; tazelikleri bu uçtan ölçülemez). JUP Binance tik kümesinden
+ *       (`market:ticks:JUP:1s`) coin başına tazelik eşiğiyle okunur (Kasa ile
+ *       aynı okuyucu). Yalnız fiyatı olan sembol döner; hiçbiri yoksa `data` boş
+ *       nesnedir, fiyat uydurulmaz. Canlı akış WebSocket `market:price_update`.
  *     tags: [Market]
  *     security: []
  *     responses:
@@ -31,7 +33,7 @@ const router = Router();
  *                 data:
  *                   type: object
  *                   additionalProperties: { type: number }
- *                   example: { BTC: 64000.5, ETH: 3100.2, SOL: 145.7 }
+ *                   example: { BTC: 64000.5, ETH: 3100.2, SOL: 145.7, JUP: 0.52 }
  */
 router.get('/prices', getPricesHandler);
 
