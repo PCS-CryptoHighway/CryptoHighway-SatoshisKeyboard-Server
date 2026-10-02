@@ -372,11 +372,13 @@ router.get('/forge/items', forgeEsyalarHandler);
  * /sk/forge/preview/{keyboardId}:
  *   get:
  *     summary: Sıradaki adım · bedel · şans · engel (saf kural, yazma yok)
+ *     description: "S2-k: + balances {gold, usd (cent), keys (keyUnits)} · material {type copy|item, keyboardId} · copies [{id, tier, plus, serial, equipped, openPosition}] · failNote {en, tr}. KEYS adımı bakiye yetmezse NO_KEYS (KEYS_REQUIRED artık üretilmez)."
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: keyboardId, required: true, schema: { type: string } }
  *       - { in: query, name: boost, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
  *       - { in: query, name: copy, schema: { type: string, enum: ['1', '0', 'true', 'false'] } }
+ *       - { in: query, name: material, schema: { type: string }, description: "S2-k: copy=0 iken harcanacak aynı-eşya kopyasının SkKeyboard.id'si" }
  *     responses:
  *       200: { description: "{ step: {type, from, to, index}, cost: {gold, usd (cent), keys}, chanceBps, blocker (kod|null), blockerText {en, tr}|null, masterOk }" }
  *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
@@ -393,6 +395,8 @@ router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOn
  *       Başarısızlıkta eşya YANMAZ; Copy Scroll (ve boost ise Boost Scroll), gold ve
  *       sanal $ düşer. Scroll'lar CH REFINEMENT_COPY_SCROLL / REFINEMENT_BOOST_SCROLL.
  *       Boost bu motorda şansı %100 yapar. Seri CH kapısından (recordActivity EXECUTE).
+ *       S2-k: Paragon dönüşümünden itibaren KEYS de düşer (deltaKeyUnits; yetmezse 409 NO_KEYS).
+ *       copy=false + materialId = aynı eşya (kopya CONSUMED; MATERIAL_NOT_IDENTICAL · MATERIAL_IN_USE).
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -406,6 +410,7 @@ router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOn
  *               keyboardId: { type: string }
  *               boost: { type: boolean }
  *               copy: { type: boolean }
+ *               materialId: { type: string, nullable: true, description: "S2-k: copy=false iken aynı-eşya kopyası" }
  *     responses:
  *       201: { description: "{ success, roll: {nonce, clientSeed, bps, seedHash, serverSeed|null}, item: SkKeyboardDTO, log: SkForgeLogDTO, seed: {hash, rotated}, streak: {currentStreak}|null }" }
  *       200: { description: Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok }
@@ -492,6 +497,8 @@ router.use('/packs', skModulKapisi(SK_PAKET_BAYRAGI));
  *     description: >
  *       Çıplak dizi. `price`/`chainFee`/`buyback` `{gold, h2o}` (gold tam, H2O centi);
  *       `odds` `[{id, label, weightBps, rarity}]`, toplam 10 000 bps. KEYS yok (M3).
+ *       S2-k (2026-10-02): üstteki "KEYS yok" eskidi — `keys` sütunu döndü (keyUnits, 1 KEYS = 1e8);
+ *       Cosmetic Pack `gift: {available, valueGold, buyback}`, Scroll Pack `gift: null`.
  *     tags: [SK]
  *     responses:
  *       200: { description: Paket listesi }
@@ -504,6 +511,7 @@ router.get('/packs', paketListesiHandler);
  * /sk/packs/open:
  *   post:
  *     summary: Bir paket aç (openingId ile idempotent; ücret = fiyat + zincir ücreti)
+ *     description: "S2-k: currency keys (ücret keyUnits'ten; yetmezse 409 INSUFFICIENT_KEYS) · gift true (Cosmetic Pack, ücretsiz, cüzdan başına bir kez; ikincisi 409 GIFT_PACK_USED; Scroll'da 400 GIFT_PACK_COSMETIC_ONLY). balances + keyUnits."
  *     tags: [SK]
  *     requestBody:
  *       required: true
@@ -516,6 +524,7 @@ router.get('/packs', paketListesiHandler);
  *               openingId: { type: string, description: "İstemci üretir, 8–64 [A-Za-z0-9_-]" }
  *               packId: { type: string, enum: [scroll, cosmetic] }
  *               currency: { type: string, enum: [gold, h2o] }
+ *               gift: { type: boolean, description: "S2-k: cüzdan başına bir kez ücretsiz Cosmetic Pack; currency gerekmez (gold kaydedilir); keys de geçerli para" }
  *     responses:
  *       201: { description: "{opening, balances} — açıldı" }
  *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }

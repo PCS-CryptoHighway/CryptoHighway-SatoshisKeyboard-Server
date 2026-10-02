@@ -16,7 +16,8 @@
  *       eşya aynı, bedel + Copy Scroll gitti; < şans → başarı. Tahmin = sunucu bps.
  *  F6 — Rotasyon + `verifyRoll` GERÇEK defterde: 20. vuruş tohumu döndürür,
  *       cevapta serverSeed dolu; `/log`daki 20 satırın hepsi doğrulanır;
- *       MUTASYON bps±1 / başka nonce → false. Standard +10 → KEYS_REQUIRED.
+ *       MUTASYON bps±1 / başka nonce → false. Standard +10 + Standard Master →
+ *       MASTER_TIER (S2-k: KEYS gerçek; KEYS yolu `sk-forge-keys.test.ts`).
  *  F7 — Yarış: aynı strikeId ×3 eşzamanlı → tek bedel, üç aynı cevap; farklı
  *       kimlikli iki vuruş → ardışık nonce, eşya +2.
  *  F8 — Defter keyset (sayfa sayfa, tekrar/eksik yok, X-Next-Cursor) · kit =
@@ -313,7 +314,7 @@ describe('/sk/forge (Quantum Reforge, SK motoru)', () => {
     expect(s.body).toMatchObject({ success: true, roll: { bps: iyi }, item: { plus: 2 } });
   }, 60_000);
 
-  it('F6 · 20. vuruşta tohum döner; verifyRoll GERÇEK defterde; Standard +10 → KEYS_REQUIRED', async () => {
+  it('F6 · 20. vuruşta tohum döner; verifyRoll GERÇEK defterde; Standard +10 → MASTER_TIER', async () => {
     await ver(R, 'REFINEMENT_COPY_SCROLL', 30);
     await ver(R, 'REFINEMENT_BOOST_SCROLL', 30);
     await ver(R, 'GOLD', 2_000);
@@ -352,9 +353,11 @@ describe('/sk/forge (Quantum Reforge, SK motoru)', () => {
     }
 
     const once = await durum(R);
+    // S2-k: KEYS artık gerçek bakiye — engel sırası prototipe döndü; Paragon
+    // dönüşümü önce Paragon Master ister (KEYS yolu `sk-forge-keys.test.ts`).
     const k = await vurus(R, e.keyboards[0].id, true);
-    expect([k.status, k.body.code]).toEqual([409, 'KEYS_REQUIRED']);
-    expect(k.body.message).toContain('KEYS aren’t in the game yet');
+    expect([k.status, k.body.code]).toEqual([409, 'MASTER_TIER']);
+    expect(k.body.message).toBe('A Paragon keyboard needs a Paragon Master first.');
     expect(await durum(R)).toEqual(once);
   }, 60_000);
 

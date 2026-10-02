@@ -41,7 +41,56 @@ export interface UserItemListView {
   acquisition?: string;
   /** Rozetin altındaki satır ("Sezon 3 · Rütbe 12"). `UNKNOWN` izde YOK. */
   sourceLabel?: string | null;
+  /**
+   * S2-k · SK EŞYASININ GERÇEK HÂLİ (2026-10-02). Yalnız SK satırlarında dolu
+   * (`SK_KEYBOARD` · `SK_MASTER` · `SK_COSMETIC` · `H2O`), öteki her satırda
+   * alan YOK.
+   *
+   * 🔴 NİYE: bu satırlarda `level` kademe DEĞİL, hesap içi SERİ NO'dur
+   * (`UserItem` tekilliği örnekleri onunla ayırır) ve H2O `quantity`si
+   * centi'dir. Genel envanter `level`den kademe/"+N" türetince seri 3 olan
+   * Standard +0 klavye "+3" görünüyordu; 40 H2O 4000 sayılıyordu; her
+   * kozmetik "Keyboard Cosmetic" adını taşıyordu. Doğru sayı burada; `name`
+   * de SK satırlarında eşyanın gerçek adıdır.
+   */
+  sk?: SkEsyaGorunumu;
 }
+
+/** SK eşyasının envanterdeki gerçek hâli — `kind` ile ayrışır. */
+export type SkEsyaGorunumu =
+  | {
+      kind: 'KEYBOARD' | 'MASTER';
+      keyboardId: string;
+      tier: string;
+      plus: number;
+      leverage: number;
+      name: string;
+      /** = `level` (hesap içi seri no; ekranda "No. 7"). */
+      serial: number;
+      season: number;
+      equipped: boolean;
+      trial: boolean;
+      trialEndsAt: string | null;
+      status: string;
+      legend: boolean;
+      /** Aktarılamaz (hediye/takas/mağaza/exchange 409) — `sk-klavye/aktarim.rules`. */
+      transferable: false;
+    }
+  | {
+      kind: 'COSMETIC';
+      cosmeticId: string | null;
+      name: string;
+      rarity: string | null;
+      cosmeticKind: string | null;
+      serial: number;
+    }
+  | {
+      kind: 'CURRENCY';
+      unit: 'H2O';
+      /** H2O birimiyle (iki ondalık); `quantity` centi kalır (tamsayı sözleşmesi). */
+      amount: number;
+      unitScale: number;
+    };
 
 export interface UserItemDetailView extends UserItemListView {
   gameId?: string;

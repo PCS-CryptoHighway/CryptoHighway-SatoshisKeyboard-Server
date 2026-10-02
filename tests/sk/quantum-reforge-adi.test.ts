@@ -62,10 +62,11 @@ const KAYIT = JSON.parse(readFileSync(join(ICERIK, 'kaynak-izi/kayit.json'), 'ut
 const kayit = (kod: string) => KAYIT.kayitlar.find((k) => k.kod === kod)!;
 
 describe('Q1 — katalogda oyuncuya "Forge" denmez (T18 · D1)', () => {
-  it('kapsam: katalog tam (251 sayfa), TR iskeleti aynı', () => {
+  it('kapsam: katalog tam (252 sayfa), TR iskeleti aynı', () => {
     // 191 (sk-forge-ad tabanı) → 203: sk'de ch.* el yazısı + M3/M4 sayfaları (sk-birikim 2026-09-30)
     // → 251: S5-ⓘ (2026-10-02) 36 overlay.* + 12 ch.* el yazısı sayfası.
-    expect(SAYFALAR).toHaveLength(251);
+    // → 252: S2-k `packs.openings` ek sayfası ("Your openings", packs.gift hediye paketine döndü).
+    expect(SAYFALAR).toHaveLength(252);
     expect(Object.keys(TR).sort()).toEqual(SAYFALAR);
   });
   const kapsam = SAYFALAR.filter((k) => !haricMi(k));

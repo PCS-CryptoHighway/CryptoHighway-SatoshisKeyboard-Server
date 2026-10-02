@@ -47,7 +47,7 @@
    "zincir": "both",
    "nedir": "Everything you own sits in one inventory: keyboards, the Master, scrolls, cosmetics and the rest.",
    "nasil": [
-    "Keyboards and the Master sit beside your other items; nothing is kept in a second list.",
+    "Keyboards and the Master sit beside your other items and stay in your account: they can’t be gifted, traded or sold.",
     "Scrolls are one stack each, used by every reforge.",
     "A shelf is drawn only for a tier you actually own."
    ],
@@ -77,7 +77,7 @@
    "zincir": "both",
    "nedir": "Keyboard looks, animations, badges, frames and profile pictures.",
    "nasil": [
-    "From Cosmetic Packs and Daily Streak milestones at days 7, 30 and 100.",
+    "From Cosmetic Packs, the one free gift pack and Daily Streak milestones at days 7, 30 and 100.",
     "Each one has a rarity: Common, Rare, Epic or Relic.",
     "Cosmetics give no competitive power."
    ],

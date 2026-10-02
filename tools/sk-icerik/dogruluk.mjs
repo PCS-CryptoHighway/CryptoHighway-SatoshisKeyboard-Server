@@ -890,9 +890,17 @@ export const DUZELTMELER = {
   // durur (`once`); M3/Faz 3'te o girdi silinince geri gelir — liste Server/DURUM.md'de.
   // `urun` alanı çizilmez ve İ3 gereği düzeltilmez. Test: tests/sk/m2-bilgi-dogrulugu.test.ts.
   // Kaynak izi: tools/kaynak-izi/m2-sabitler.tsv.
+  //
+  // S2-k (dal `sk-forge-keys`, 2026-10-02): KEYS defteri (M3 S3-A `SkWallet.keyUnits`) kuruldu ve
+  // Quantum Reforge + paketler KEYS'i GERÇEKTEN düşüyor; aynı-eşya malzemesi ve hediye paketi
+  // sunucuda. D8'in bu üç konudaki "kurulmamış" gerekçesi kalktı → forge.recipe · forge.copy ·
+  // forge.keys · packs.odds · packs.buyback · packs.currency · packs.gift · inventory.nft ·
+  // inventory.cosmetics bugünkü koda göre yazıldı (kaynak `kod` alanlarında). Core NFT / zincir /
+  // şirket stoku anlatımı (D8 + token stratejisi) ÇİZİLMEZ — o cümleler `urun`da kalır.
+  // "Your openings" sayfası `packs.gift` kimliğinden `packs.openings` ek sayfasına taşındı.
 
   'forge.recipe': {
-    kod: 'sk-klavye/forge.rules.ts stepCost · chanceBps (Boost → 10.000) · sk.config.ts DEMO.forge (goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps · transformChanceBps) · M2 notu §3.4 SkForgeLog (tek $transaction) · h.42: KEYS\'li adım M2\'de çizilmez · T18 ad',
+    kod: 'sk-klavye/forge.rules.ts stepCost · chanceBps (Boost → 10.000) · sk.config.ts DEMO.forge (goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps · transformChanceBps) · M2 notu §3.4 SkForgeLog (tek $transaction) · S2-k: KEYS adımları gerçek (sk-forge/forge.service.ts deltaKeyUnits) → prototipin nasil[3]\'ü doğru, düzeltme kalktı · T18 ad',
     alanlar: {
       baslik: {
         once: 'Forge recipe',
@@ -901,20 +909,6 @@ export const DUZELTMELER = {
       nedir: {
         once: 'gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.',
         sonra: 'On a keyboard or its Master: gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.',
-      },
-      nasil: {
-        once: [
-          'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
-          'On failure the item never burns. Only the materials and the costs are spent.',
-          'Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.',
-          'Standard’s 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS.',
-        ],
-        sonra: [
-          'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
-          'On failure the item never burns. Only the materials and the costs are spent.',
-          'Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.',
-          'Standard’s 10 levels are paid in gold and virtual $ only.',
-        ],
       },
       prototip: {
         once: 'In-game odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. No network fee is charged here.',
@@ -948,15 +942,25 @@ export const DUZELTMELER = {
   },
 
   'forge.copy': {
-    kod: 'sk-klavye/forge.rules.ts (özdeş eşya ya da Copy Scroll) · KARAR 21 tek scroll kodu (REFINEMENT_COPY_SCROLL) · M2 notu §3.1 tek envanter',
+    kod: 'sk-klavye/forge.rules.ts (özdeş eşya ya da Copy Scroll) · KARAR 21 tek scroll kodu (REFINEMENT_COPY_SCROLL) · M2 notu §3.1 tek envanter · S2-k sk-forge/forge.service.ts kopyalar (yalnız KLAVYE, aynı kademe +, deneme değil, ACTIVE) · kopyayiHarca (CONSUMED, batarya + kuşanma geçer) · engel MATERIAL_IN_USE (açık pozisyon)',
     alanlar: {
       nedir: {
         once: 'Every strike needs an identical item, or a Copy Scroll in its place.',
         sonra: 'Every keyboard or Master strike needs an identical item, or a Copy Scroll in its place.',
       },
+      nasil: {
+        once: [
+          'An identical item has the same tier and the same + level. It is used up.',
+          'A Copy Scroll stands in for the identical item.',
+        ],
+        sonra: [
+          'An identical item is another keyboard of yours with the same tier and the same + level, not a trial keyboard. It is used up, and its batteries move to the keyboard you strike.',
+          'A Copy Scroll stands in for the identical item. A Master always uses a Copy Scroll.',
+        ],
+      },
       prototip: {
         once: 'In-game items in this browser.',
-        sonra: 'Items and scrolls come from your one inventory on the game server; every reforge draws from the same Copy Scroll stack.',
+        sonra: 'You pick the material before the strike: a Copy Scroll or one of your identical keyboards. A copy that carries an open position can’t be used. Items and scrolls come from your one inventory on the game server.',
       },
     },
   },
@@ -986,15 +990,11 @@ export const DUZELTMELER = {
   },
 
   'forge.keys': {
-    kod: 'D8 (KEYS M3, h.42): KEYS anlatımı çıktı → sayfa bugünkü adım bedelini anlatır · forge.rules.ts stepCost (gold/usd = taban × growth^adım) · sk.config.ts DEMO.forge goldBase 10 · usdBase 100 · growth 1.0025 · M2 notu §3.4 tek $transaction (yetmezse hiçbir şey alınmaz)',
+    kod: 'S2-k: KEYS gerçek (M3 S3-A SkWallet.keyUnits; sk-forge/forge.service.ts deltaKeyUnits, keysSpent) · forge.rules.ts stepCost (gold/usd = taban × growth^adım; KEYS = keysFirst × keysRatio^(adım−10)) · keyboard.rules.ts KEYS_STEPS 2.486 · sk.config.ts DEMO.forge goldBase 10 · usdBase 100 · growth 1.0025 · targetDaysToPal 317 · topTwoDailyKeys 90 · sk-kesim/kesim.rules.ts tip keys (KEYS yalnız kesim sıralama ödülü, h.42) · harcanan KEYS geçitten düşer, kimseye yatmaz (şirket stoku/zincir anlatımı urun\'da)',
     alanlar: {
       baslik: {
         once: 'KEYS in the forge',
-        sonra: 'Reforge step costs',
-      },
-      nedir: {
-        once: 'From the Paragon transformation on, every step costs KEYS, a fixed ratio more than the step before.',
-        sonra: 'Each keyboard or Master step costs a little more than the one before.',
+        sonra: 'KEYS in the reforge',
       },
       nasil: {
         once: [
@@ -1005,16 +1005,16 @@ export const DUZELTMELER = {
           'KEYS spent on a keyboard’s forge become its governance weight.',
         ],
         sonra: [
-          'The first step costs 10 gold and $100 of virtual dollars.',
-          'Each step after it costs 0.25% more, in gold and in virtual dollars.',
-          'The same rule applies to the keyboard and to the Master, so progress takes two curves.',
-          'The cost is shown before every strike and is spent whether the strike succeeds or not.',
-          'Gold and virtual dollars come from your shared balance; if either is short, nothing is taken.',
+          'Standard’s 10 levels cost only gold and virtual dollars: the first step costs 10 gold and $100, each step after it 0.25% more.',
+          'There are 2,486 KEYS steps from the Paragon transformation to the Primal Ancient Legendary transformation; the ratio per step is very small.',
+          'The same rule applies to the keyboard and the Master. A Primal Ancient Legendary keyboard needs a Primal Ancient Legendary Master, so the real cost is twice one curve.',
+          'The cost is shown before every strike and is spent whether the strike succeeds or not, KEYS included.',
+          'If gold, virtual dollars or KEYS are short, the strike is refused and nothing is taken.',
         ],
       },
       prototip: {
         once: 'In-game curve: calibrated to 317 days at 90 KEYS a day. KEYS here are in-game balances.',
-        sonra: 'Costs are computed on the game server from its rules; nothing is charged beyond the price shown.',
+        sonra: 'KEYS come only from ranking rewards at the cutoff; they can’t be bought. The curve is set so 90 KEYS a day reach Primal Ancient Legendary in about 317 days. Spent KEYS leave your balance for good.',
       },
     },
   },
@@ -1134,7 +1134,7 @@ export const DUZELTMELER = {
   },
 
   'packs.odds': {
-    kod: 'packs.rules.ts PACKS (odds weightBps · chainFee gold 1 / h2o 0.2) · pickCosmetic ikinci atış · M2 notu §4.3 (oranlar yalnız GET /sk/packs) · D8: KEYS fiyatı/sunum modu yok',
+    kod: 'packs.rules.ts PACKS (odds weightBps · chainFee gold 1 / h2o 0.2 / keys 0.01) · pickCosmetic ikinci atış · M2 notu §4.3 (oranlar yalnız GET /sk/packs) · S2-k KEYS sütunu (sk-paket/paket.rules.ts PAKET_PARALARI) · sunum modu yok',
     alanlar: {
       nasil: {
         once: [
@@ -1145,7 +1145,7 @@ export const DUZELTMELER = {
         sonra: [
           'Odds are shown before you buy and add up to 100%.',
           'Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.',
-          'Every opening also has a small fee in the pack’s currency: 1 gold or 0.2 H2O.',
+          'Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.01 KEYS.',
         ],
       },
       prototip: {
@@ -1156,21 +1156,33 @@ export const DUZELTMELER = {
   },
 
   'packs.buyback': {
-    kod: 'packs.rules.ts BUYBACK_RATE 0.85 · buybackAmount · PACKS fiyat (scroll gold 120 · cosmetic gold 200) · M2 notu §3.4 SkPackOpening (yalnız son açılış, buybackUntil) · D4',
+    kod: 'packs.rules.ts BUYBACK_RATE 0.85 · buybackAmount (iki haneye yuvarlar: 25,5 · 38,25 H2O · 1,27 · 2,13 KEYS) · PACKS fiyat · M2 notu §3.4 SkPackOpening (yalnız son açılış, buybackUntil) · D4 · S2-k paket.rules.ts hediyeBedeli (giftPackValueGold 200 × %85) · W5-ekonomi bulgusu (orkestra 2026-10-02): sunucunun "an"ı paket.rules.ts GERI_ALIM_PENCERESI_MS 60 sn + geriAlimSonu (daha yeni açılış pencereyi kapatır) + paket.service.ts odulGeriAl (ödül kullanıldıysa BUYBACK_CLOSED)',
     alanlar: {
+      nasil: {
+        once: [
+          'Only at the moment of opening: once you keep the item, the offer is gone.',
+          'Only for pack items. Drops can’t be cashed.',
+          'So bad luck costs at most 15% of the pack price.',
+        ],
+        sonra: [
+          'Only right after opening: for 60 seconds, and only for your latest pack. Opening another pack or using the item ends the offer.',
+          'Only for pack items. Drops can’t be cashed.',
+          'So bad luck costs at most 15% of the pack price.',
+        ],
+      },
       prototip: {
         once: 'In-game balances.',
-        sonra: 'The refund is paid in the currency you opened with: 102 gold for a Scroll Pack, 170 gold for a Cosmetic Pack.',
+        sonra: 'The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.',
       },
     },
   },
 
   'packs.currency': {
-    kod: 'packs.rules.ts PACKS (gold 120/200 · h2o 30/45) · M2 notu §2.2 (paket = oyun içi parayla açılan açık oranlı sandık; mağaza "Pack"leri ASC adı, sabit içerik) · D4 (yalnız oyun içi para; IAP gold\'u dahil; art arda açma/indirim yok) · D8: KEYS paketi çıktı',
+    kod: 'packs.rules.ts PACKS (gold 120/200 · h2o 30/45 · keys 1,5/2,5) · M2 notu §2.2 (paket = oyun içi parayla açılan açık oranlı sandık; mağaza "Pack"leri ASC adı, sabit içerik) · D4 (yalnız oyun içi para; IAP gold\'u dahil; art arda açma/indirim yok) · S2-k KEYS sütunu (sk-paket/paket.service.ts deltaKeyUnits)',
     alanlar: {
       nedir: {
         once: 'Packs are bought with gold, H2O or KEYS.',
-        sonra: 'Packs here are opened with in-game currency: gold or H2O.',
+        sonra: 'Packs here are opened with in-game currency: gold, H2O or KEYS.',
       },
       nasil: {
         once: [
@@ -1178,7 +1190,7 @@ export const DUZELTMELER = {
           'KEYS packs are priced in key; 1 KEYS is 100 million key.',
         ],
         sonra: [
-          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold or 30 H2O, a Cosmetic Pack 200 gold or 45 H2O.',
+          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS.',
           'These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds.',
         ],
       },
@@ -1200,27 +1212,15 @@ export const DUZELTMELER = {
   },
 
   'packs.gift': {
-    kod: 'D8 (hediye/davet M3): hediye paketi anlatımı çıktı → sayfa açılış defterini anlatır · M2 notu §4.3 GET /sk/packs/openings · §3.4 SkPackOpening (rollId · rewardJson · price)',
+    kod: 'S2-k: hediye paketi sunucuda (sk-paket/paket.service.ts gift · geçit sk-pack-gift:<uid> · SkWallet.giftPackOpenedAt · kısmi tekil SkPackOpening_one_gift_per_user) · paket.rules.ts hediyeBedeli (DEMO.packs.giftPackValueGold 200 × %85 = 170) · prototip nasil aynen doğru · "Your openings" anlatımı ek sayfa packs.openings',
     alanlar: {
-      baslik: {
-        once: 'Gift pack',
-        sonra: 'Your openings',
-      },
       nedir: {
         once: 'One Cosmetic Pack is free, once.',
-        sonra: 'Every pack you open is listed, newest first.',
-      },
-      nasil: {
-        once: [
-          'It opens like any pack, with no price and no chain fee, and sells back like a 200-gold pack: 170 gold.',
-        ],
-        sonra: [
-          'Each line keeps the pack, the price, the result and the dice roll, so any opening can be checked later.',
-        ],
+        sonra: 'One Cosmetic Pack is free, once per account.',
       },
       prototip: {
         once: 'A free gift pack, valued at an in-game 200 gold.',
-        sonra: 'The list is kept on the game server with your account.',
+        sonra: 'The game server opens it once for your connected account; the button goes away after that.',
       },
     },
   },
@@ -1304,7 +1304,7 @@ export const DUZELTMELER = {
   },
 
   'inventory.nft': {
-    kod: 'D8 + token stratejisi: NFT dönüşümü anlatımı çıktı → sayfa tek envanteri anlatır · D2 (tek ekran, tek veri kaynağı) · M2 notu §2.3 (kademe rafı yalnız eşya varsa) · KARAR 21 tek scroll kodu',
+    kod: 'D8 + token stratejisi: NFT dönüşümü anlatımı çıktı → sayfa tek envanteri anlatır · D2 (tek ekran, tek veri kaynağı) · M2 notu §2.3 (kademe rafı yalnız eşya varsa) · KARAR 21 tek scroll kodu · S2-k sk-klavye/aktarim.rules.ts (klavye/Master hediye · takas · mağaza · exchange 409; prototip "Standard and unconverted items … can’t be sold")',
     alanlar: {
       baslik: {
         once: 'In-game item or Core NFT',
@@ -1321,7 +1321,7 @@ export const DUZELTMELER = {
           'Standard and unconverted items don’t show in your wallet, can’t be sold on a market and can’t be collateral.',
         ],
         sonra: [
-          'Keyboards and the Master sit beside your other items; nothing is kept in a second list.',
+          'Keyboards and the Master sit beside your other items and stay in your account: they can’t be gifted, traded or sold.',
           'Scrolls are one stack each, used by every reforge.',
           'A shelf is drawn only for a tier you actually own.',
         ],
@@ -1358,7 +1358,7 @@ export const DUZELTMELER = {
   },
 
   'inventory.cosmetics': {
-    kod: 'cosmetics.rules.ts (dört nadirlik) · growth.rules.ts STREAK_MILESTONES 7/30/100 · packs.rules.ts Cosmetic Pack · D8: KEYS, oy, şampiyon tasarımı, NFT anlatımı çıktı',
+    kod: 'cosmetics.rules.ts (dört nadirlik) · growth.rules.ts STREAK_MILESTONES 7/30/100 · packs.rules.ts Cosmetic Pack · S2-k hediye paketi (paket.service.ts gift) · D8: KEYS, oy, şampiyon tasarımı, NFT anlatımı çıktı',
     alanlar: {
       nasil: {
         once: [
@@ -1367,7 +1367,7 @@ export const DUZELTMELER = {
           'Cosmetics give no competitive power.',
         ],
         sonra: [
-          'From Cosmetic Packs and Daily Streak milestones at days 7, 30 and 100.',
+          'From Cosmetic Packs, the one free gift pack and Daily Streak milestones at days 7, 30 and 100.',
           'Each one has a rarity: Common, Rare, Epic or Relic.',
           'Cosmetics give no competitive power.',
         ],

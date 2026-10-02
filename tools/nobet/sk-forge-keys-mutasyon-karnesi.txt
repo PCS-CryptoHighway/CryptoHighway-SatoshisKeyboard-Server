@@ -1,0 +1,59 @@
+SK FORGE KEYS + EŞYA KİLİDİ · MUTASYON KARNESİ (S2-k, 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-forge-keys.test.ts → YEŞİL  (Tests:       7 passed, 7 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-esya-kilidi.test.ts → YEŞİL  (Tests:       4 passed, 4 total)
+K1 · KEYS düşmedi · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('FK1'): EVET
+      ● Quantum Reforge KEYS (S2-k) › FK1 · KEYS yokken 409 NO_KEYS + dürüst cümle, yazım yok; KEYS gelince tam bedel düşer, keysSpent/costKeys gerçek
+      ● Quantum Reforge KEYS (S2-k) › FK2 · başarısız dönüşümde KEYS yine harcanır, eşya yanmaz
+K2 · keysSpent yazılmaz · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('FK1'): EVET
+      ● Quantum Reforge KEYS (S2-k) › FK1 · KEYS yokken 409 NO_KEYS + dürüst cümle, yazım yok; KEYS gelince tam bedel düşer, keysSpent/costKeys gerçek
+      ● Quantum Reforge KEYS (S2-k) › FK2 · başarısız dönüşümde KEYS yine harcanır, eşya yanmaz
+K3 · KEYS engeli sökülür · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('FK1'): EVET
+      ● Quantum Reforge KEYS (S2-k) › FK1 · KEYS yokken 409 NO_KEYS + dürüst cümle, yazım yok; KEYS gelince tam bedel düşer, keysSpent/costKeys gerçek
+      ● Quantum Reforge KEYS (S2-k) › FK2 · başarısız dönüşümde KEYS yine harcanır, eşya yanmaz
+A1 · aktarım kilidi silindi · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       3 failed, 1 passed, 4 total
+    kendi testi kırıldı mı ('T1'): EVET
+      ● SK eşya aktarım kilidi › T1 · transferUserItem: klavye · deneme · Master 409 SK_ITEM_NOT_TRANSFERABLE, hiçbir şey kımıldamaz
+      ● SK eşya aktarım kilidi › T2 · CH hediyesi gerçek çağrıyla 409; aynı yol sıradan eşyada açık; takas · store · exchange aynı geçitten
+      ● SK eşya aktarım kilidi › T3 · SK hediyesi (/sk/gift emaneti) klavye ve Master için 409
+A2 · SK hediyesi kilidi silindi · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 3 passed, 4 total
+    kendi testi kırıldı mı ('T3'): EVET
+      ● SK eşya aktarım kilidi › T3 · SK hediyesi (/sk/gift emaneti) klavye ve Master için 409
+D1 · seri → kademe · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 3 passed, 4 total
+    kendi testi kırıldı mı ('E1'): EVET
+      ● CH envanter DTO — SK satırlarının gerçek hâli › E1 · kademe/+ seri no DEĞİL; ad gerçek; Master ayrı; H2O birimiyle; kozmetik adı + nadirlik; detay ikizi
+C1 · copy sabit true · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('FM1'): EVET
+      ● Quantum Reforge aynı eşya malzemesi (S2-k) › FM1 · kotasyon adayları + beyan; vuruş kopyayı harcar, Copy Scroll dokunulmaz; batarya + kuşanma geçer
+      ● Quantum Reforge aynı eşya malzemesi (S2-k) › FM2 · özdeş değil · deneme · harcanmış · Master · açık pozisyon → kod, yazım yok
+C2 · kopya CONSUMED olmaz · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('FM1'): EVET
+      ● Quantum Reforge aynı eşya malzemesi (S2-k) › FM1 · kotasyon adayları + beyan; vuruş kopyayı harcar, Copy Scroll dokunulmaz; batarya + kuşanma geçer
+C3 · açık pozisyon engeli sökülür · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('FM2'): EVET
+      ● Quantum Reforge aynı eşya malzemesi (S2-k) › FM2 · özdeş değil · deneme · harcanmış · Master · açık pozisyon → kod, yazım yok
+P1 · paket KEYS düşmedi · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 6 passed, 7 total
+    kendi testi kırıldı mı ('PK1'): EVET
+      ● Paket KEYS + hediye paketi (S2-k) › PK1 · KEYS sütunu; KEYS yokken 409 yazımsız; KEYS ile açılış ve %85 geri alım keyUnits
+P2 · hediye 'bir kez' cevabı sökülür · tests/sk/sk-forge-keys.test.ts
+    ✓ KIRMIZI — Tests:       2 failed, 5 passed, 7 total
+    kendi testi kırıldı mı ('PG1'): EVET
+      ● Paket KEYS + hediye paketi (S2-k) › PG1 · hediye paketi: ücretsiz, bir kez, idempotent; Scroll 400; geri alım 170 gold
+      ● Paket KEYS + hediye paketi (S2-k) › PG2 · eşzamanlı iki hediye isteği (farklı openingId) → tek açılış
+KONTROL · yalnız yorum (yeşil KALMALI) · tests/sk/sk-esya-kilidi.test.ts
+    ✓ YEŞİL — Tests:       4 passed, 4 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

@@ -35,7 +35,7 @@
    "baslik": "Tek envanter",
    "nedir": "Sahip olduğun her şey tek envanterde durur: klavyeler, Master, scroll'lar, kozmetikler ve gerisi.",
    "nasil": [
-    "Klavyeler ve Master öteki eşyalarının yanında durur; ikinci bir liste tutulmaz.",
+    "Klavyeler ve Master öteki eşyalarının yanında durur ve hesabında kalır: hediye edilemez, takas edilemez, satılamaz.",
     "Scroll'lar birer yığındır, her reforge onları kullanır.",
     "Raf yalnız gerçekten sahip olduğun kademe için çizilir."
    ],
@@ -57,7 +57,7 @@
    "baslik": "Kozmetikler",
    "nedir": "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.",
    "nasil": [
-    "Kozmetik paketlerinden ve 7, 30, 100. gün Günlük Seri kilometre taşlarından.",
+    "Kozmetik paketlerinden, tek ücretsiz hediye paketinden ve 7, 30, 100. gün Günlük Seri kilometre taşlarından.",
     "Her birinin nadirliği var: yaygın, nadir, epik ya da kalıntı.",
     "Kozmetikler rekabet gücü vermez."
    ],
