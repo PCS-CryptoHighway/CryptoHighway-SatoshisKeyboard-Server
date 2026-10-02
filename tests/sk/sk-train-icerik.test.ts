@@ -1,0 +1,342 @@
+/**
+ * TRAIN · İÇERİK DEPOSU — başlangıç seti P01…P08 (TS-3, 2026-10-02)
+ * TRAIN-MIMARI-NOTU §3.5 · §3.10 · §9 D2 D3 D4 D8 D9 D10 · DERSLER KARAR 30–35.
+ *
+ * `sk-train-sozlesme` şemayı ve kapıları FİKSTÜRLE sınar; bu süit GERÇEK
+ * içeriği ölçer (DB yok, ağ yok, port yok):
+ *   İ1 yükleyici gerçek depoyu okur; sayaçlar türer; 8 ders `denetimli`, 0 `yayinda`
+ *      (TR onaysız; P02/P07 telif bayrağı → D10: listede yayındaki ders yok)
+ *   İ2 kalıp ↔ ders (§3.6 tablo) · tür ↔ soru biçimi (tür kuralı, §3.5): KARAR →
+ *      karar anı · ALGI → tanıma/tahmin turu · BİLGİ → soru yok
+ *   İ3 sabitler: KARAR 3 ücreti dolumlu her derste `FEE = 0.001 · UCT88WB1`, dolumsuz
+ *      P04'te YOK; ATR periyodu `ATRN = 14 · AT5HM347` (KARAR 34)
+ *   İ4 manifest (D3/D4/D8): yol başına 2–3 ders, her ders tek yolda, kapanış yolun
+ *      içinde, ilk yol sıra 1; ustalık 0 ders ve ön koşulu son yol; rozet yok (KARAR 35)
+ *   İ5 dil: M0'nun ürüne geçmeyen satırları (quiz · TRAIN STREAK · +25 gold · read it
+ *      here) ve M0 örnek adları hiçbir metinde yok; "simulat" / "coming soon" yok;
+ *      metinde gold sayısı yok (KARAR 4/35)
+ *   İ6 i18n `train` grubu: EN = TR anahtar kümesi; her 409/400 kodunun tek satırı;
+ *      her ders türünün etiketi; tek seri adı Daily Streak = ⓘ `bar.streak` (D9)
+ *   İ7 kaynak izi ↔ ders JSON: her (kod, ders) çiftinin `kullanim` satırı ders
+ *      dosyasını ve o kodlu İLK sabitin GERÇEK satırını gösterir (satır kayarsa kırmızı)
+ *   İ8 kaynak izi kapanışları: SZQRR08T artık UYUSMUYOR değil (KARAR 12/14) ·
+ *      EOH8K4VS karar satırı KARAR 32/35 · AT5HM347 KARAR 34 · altı kodsuz gold
+ *      kaynağının kaydı (karar satırı yok, DOGRULANAMADI)
+ *   İ9 nöbetler gerçek depoda yeşil: sk_train_icerik_guard · sk_i18n_parite_guard
+ */
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+
+import kayitDosyasi from '../../src/content/sk/kaynak-izi/kayit.json';
+import { TRAIN_HATA_HTTP } from '../../src/features/sk-train/kalip.arayuz';
+import { trainIcerigiOku, yayindakiDersler } from '../../src/features/sk-train/icerik.yukleyici';
+import { DERS_TURLERI, type TrainDersi } from '../../src/features/sk-train/train.schema';
+
+const KOK = path.resolve(__dirname, '../..');
+const EV = path.join(KOK, 'src/content/sk/train');
+const ic = trainIcerigiOku(EV);
+const DERSLER = [...ic.dersler.values()];
+const ders = (id: string): TrainDersi => {
+  const d = ic.dersler.get(id);
+  if (!d) throw new Error(`ders yok: ${id}`);
+  return d;
+};
+
+type Kullanim = { no: number; kalem: string; deger: string; dosya: string; satir: number | null; not: string | null };
+type Kayit = { kod: string; anahtar: string; durum: string; kaynak: { karar_satiri: string | null }; kullanim: Kullanim[] };
+const KAYIT = (kayitDosyasi as unknown as { kayitlar: Kayit[] }).kayitlar;
+const kayit = (kod: string): Kayit => {
+  const k = KAYIT.find((x) => x.kod === kod);
+  if (!k) throw new Error(`kaynak izi yok: ${kod}`);
+  return k;
+};
+
+/** Dersin bütün oyuncu metinleri (EN + TR), yolu ile. */
+function metinler(d: TrainDersi): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  for (const dil of ['en', 'tr'] as const) {
+    const m = d.metin[dil];
+    out.push([`${d.id}.${dil}.baslik`, m.baslik], [`${d.id}.${dil}.vaat`, m.vaat]);
+    m.nasilCalisir.forEach((s, i) => out.push([`${d.id}.${dil}.nasilCalisir.${i}`, s]));
+    for (const [k, s] of Object.entries(m.sonucCumleleri)) out.push([`${d.id}.${dil}.sonuc.${k}`, s]);
+    for (const q of d.sorular) {
+      out.push([`${d.id}.${q.id}.${dil}.soru`, q.soru[dil]]);
+      if (q.neden) out.push([`${d.id}.${q.id}.${dil}.neden`, q.neden[dil]]);
+      for (const s of q.secenekler) out.push([`${d.id}.${q.id}.${s.id}.${dil}`, s.metin[dil]]);
+    }
+  }
+  return out;
+}
+
+describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
+  it('8 ders (P01…P08), hepsi denetimli; yayında 0 → oyuncu listesi boş (D10)', () => {
+    expect(DERSLER.map((d) => d.id).sort()).toEqual(['P01', 'P02', 'P03', 'P04', 'P05', 'P06', 'P07', 'P08']);
+    expect(ic.sayaclar.durumlar).toEqual({ taslak: 0, denetimli: 8, yayinda: 0 });
+    expect(yayindakiDersler(ic)).toEqual([]);
+  });
+
+  it('telif TT tek koşuyla ölçüldü (2026-10-02), TR onaylanmadı (yazan onaylamaz)', () => {
+    // TT: 6 düzyazı satırı yeniden yazıldı → 0. Kalan bayrak yalnız sayı sabiti
+    // (P02 MULTS, P07 MERDIVEN; KARAR 10 gereği değişmez) — yayın kapısı (T6) bunları tutar.
+    const OLCUM: Record<string, { skor: number; bayrakli: number; adIsabeti: number }> = {
+      P01: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P02: { skor: 0.0068, bayrakli: 1, adIsabeti: 1 },
+      P03: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P04: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P05: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+      P06: { skor: 0.0028, bayrakli: 0, adIsabeti: 0 },
+      P07: { skor: 0.0677, bayrakli: 1, adIsabeti: 0 },
+      P08: { skor: 0, bayrakli: 0, adIsabeti: 0 },
+    };
+    for (const d of DERSLER) {
+      expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: '2026-10-02' }]);
+      expect([d.id, d.durumTr]).toEqual([d.id, 'pending']);
+      expect(d.pilotKaynagi).toMatch(new RegExp(`^icerik/pilotlar/${d.id}-${d.kavramlar[0]}-[a-z-]+\\.html$`));
+    }
+  });
+
+  it('sayaçlar manifestten türer (elle sayı yok)', () => {
+    expect(ic.sayaclar.yollar).toEqual({
+      'risk-yolu': { ders: 3, yayindaki: 0 },
+      'giris-yolu': { ders: 3, yayindaki: 0 },
+      'spot-yolu': { ders: 2, yayindaki: 0 },
+    });
+    expect(ic.sayaclar.ustalik).toEqual({ ders: 0, yayindaki: 0 });
+  });
+});
+
+describe('İ2 · kalıp ve tür', () => {
+  const KALIP: Record<string, string> = {
+    P01: 'tp-sl-tur', P02: 'sinyal-seferi', P03: 'cagri', P04: 'bolge',
+    P05: 'tp-sl-tur', P06: 'zamana-yayma', P07: 'likidite', P08: 'tasfiye',
+  };
+  const KAVRAM: Record<string, [string, string]> = {
+    P01: ['T024', 'KARAR'], P02: ['T022', 'KARAR'], P03: ['T014', 'KARAR'], P04: ['T013', 'ALGI'],
+    P05: ['T030', 'KARAR'], P06: ['Y012', 'KARAR'], P07: ['A017', 'ALGI'], P08: ['T004', 'BILGI'],
+  };
+
+  it.each(Object.keys(KALIP))('%s: kalıp §3.6 tablosundaki · kavram ve tür defterdeki', (id) => {
+    const d = ders(id);
+    expect([d.kalip, d.kavramlar, d.tur]).toEqual([KALIP[id], [KAVRAM[id][0]], KAVRAM[id][1]]);
+  });
+
+  it('tür ↔ soru biçimi: KARAR → karar anı · ALGI → tanıma/tahmin · BİLGİ → soru yok', () => {
+    for (const d of DERSLER) {
+      const bicimler = new Set(d.sorular.map((q) => q.bicim));
+      if (d.tur === 'BILGI') expect([d.id, d.sorular.length]).toEqual([d.id, 0]);
+      else expect([d.id, d.sorular.length > 0]).toEqual([d.id, true]);
+      if (d.tur === 'KARAR') expect([d.id, [...bicimler]]).toEqual([d.id, ['karar-ani']]);
+      if (d.tur === 'ALGI') for (const b of bicimler) expect(['tanima-turu', 'tahmin-turu']).toContain(b);
+    }
+  });
+
+  it('soru kimlikleri ders içinde tekil; seçenek kimlikleri soru içinde tekil', () => {
+    for (const d of DERSLER) {
+      expect(new Set(d.sorular.map((q) => q.id)).size).toBe(d.sorular.length);
+      for (const q of d.sorular) expect(new Set(q.secenekler.map((s) => s.id)).size).toBe(q.secenekler.length);
+    }
+  });
+});
+
+describe('İ3 · sabitler (pilottan aynen, kaynak izli)', () => {
+  it('KARAR 3: dolumlu her derste FEE = 0.001 · UCT88WB1; dolumsuz P04 ücretsiz', () => {
+    for (const d of DERSLER) {
+      if (d.id === 'P04') expect(d.sabitler.FEE).toBeUndefined();
+      else expect([d.id, d.sabitler.FEE]).toEqual([d.id, { deger: 0.001, kaynakIzi: 'UCT88WB1' }]);
+    }
+  });
+
+  it('ATR periyodu varsa 14 ve AT5HM347 (KARAR 34: tanım Wilder, sabit değişmez)', () => {
+    // Ad, dersi okuyan kalıbınkidir (`ATRN`; tasfiye kalıbı `ATR_N` — orkestra 10-02: içerik kalıp adına hizalanır).
+    const atrli = DERSLER.filter((d) => d.sabitler.ATRN ?? d.sabitler.ATR_N);
+    expect(atrli.map((d) => d.id)).toEqual(expect.arrayContaining(['P01', 'P02', 'P04', 'P05', 'P08']));
+    for (const d of atrli) expect([d.id, d.sabitler.ATRN ?? d.sabitler.ATR_N]).toEqual([d.id, { deger: 14, kaynakIzi: 'AT5HM347' }]);
+  });
+
+  it('KARAR 6–7: P01 · P02 · P03 · P05 15 dakikalık mum', () => {
+    for (const id of ['P01', 'P02', 'P03', 'P05']) expect([id, ders(id).sabitler.IV?.deger]).toEqual([id, '15m']);
+  });
+});
+
+describe('İ4 · manifest (D3 · D4 · D8)', () => {
+  const m = ic.manifest;
+
+  it('yol başına 2–3 ders; her ders tek yolda; kapanış yolun içinde; sıra 1…n', () => {
+    const hepsi = m.yollar.flatMap((y) => y.dersler);
+    expect(hepsi.sort()).toEqual(DERSLER.map((d) => d.id).sort());
+    expect(m.yollar.map((y) => y.sira)).toEqual(m.yollar.map((_, i) => i + 1));
+    for (const y of m.yollar) {
+      expect([y.id, y.dersler.length >= 2 && y.dersler.length <= 3]).toEqual([y.id, true]);
+      expect(y.dersler).toContain(y.kapanis);
+    }
+  });
+
+  it('kapanış seferi oyuncu kararıyla biten bir sefer (BİLGİ dersi kapanış olamaz)', () => {
+    for (const y of m.yollar) expect([y.id, ders(y.kapanis).tur]).not.toEqual([y.id, 'BILGI']);
+  });
+
+  it('ustalık bugün 0 ders (D4 → çip kapalı); ön koşulu son yol (KARAR 15: koşul yazılı)', () => {
+    expect(m.ustalik.dersler).toEqual([]);
+    expect(m.ustalik.onKosul).toBe(m.yollar[m.yollar.length - 1].id);
+  });
+
+  it('rozet yok (KARAR 35: sayı/rozet tabloda, bugün null)', () => {
+    for (const y of m.yollar) expect([y.id, y.rozetId]).toEqual([y.id, null]);
+  });
+});
+
+describe('İ5 · dil: M0 satırları ve örnek adları ürüne geçmez', () => {
+  // M0/build/frags.js:60-61 — "örnek" adlar (dosyanın kendi notu, :58); §1.6.
+  const M0_ADLARI = [
+    'Foundations', 'Statistics', 'Risk & Sizing', 'Market Structure', 'Strategy', 'Psychology', 'Masterclass',
+    'What a candle says', 'Timeframes: 1 min to 1 week', 'Order types: market, limit, stop', 'Fees, slippage, funding, borrow',
+    'Standard deviation — volatility is a number', 'Mean, median and the fat tail', 'Correlation: BTC, ETH, SOL',
+    'Position sizing: risk per trade', 'Liquidation math', 'Support, resistance, ranges', 'Mean reversion vs momentum',
+    'Revenge trading and the Still Hand', 'Funding-rate cycles', 'Liquidation cascades',
+  ].map((s) => s.toLowerCase());
+  const YASAK = /\bquiz\b|train streak|read it here|simulat|coming soon|yakında|\+\s*\d+\s*gold|\d+\s*gold\b|\bdemo\b/i;
+
+  it('ders başlıkları ve yol adları M0 örnek adı değil', () => {
+    const adlar = [
+      ...DERSLER.flatMap((d) => [d.metin.en.baslik, d.metin.tr.baslik]),
+      ...ic.manifest.yollar.flatMap((y) => [y.ad.en, y.ad.tr]),
+    ];
+    for (const a of adlar) expect([a, M0_ADLARI.includes(a.toLowerCase())]).toEqual([a, false]);
+  });
+
+  it('hiçbir oyuncu metninde quiz / TRAIN STREAK / read it here / gold sayısı / simulat / coming soon yok', () => {
+    const ihlal = DERSLER.flatMap(metinler).filter(([, s]) => YASAK.test(s));
+    const yol = ic.manifest.yollar.flatMap((y) => [y.ad.en, y.ad.tr]).filter((s) => YASAK.test(s));
+    expect([...ihlal, ...yol]).toEqual([]);
+  });
+
+  it('VAKUM: yasak desen gerçekten yakalıyor', () => {
+    for (const s of ['quiz at the end', 'TRAIN STREAK', '+25 gold on a pass', 'simulated', 'coming soon', '40 gold']) expect(YASAK.test(s)).toBe(true);
+    expect(YASAK.test('Gold · counts for the season')).toBe(false);
+  });
+});
+
+describe('İ6 · i18n train grubu', () => {
+  const oku = (dil: string) => JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8')) as Record<string, string>;
+  const en = oku('en');
+  const tr = oku('tr');
+
+  it('EN = TR anahtar kümesi; Server\'da doğan grup olarak manifestte', () => {
+    expect(Object.keys(tr).sort()).toEqual(Object.keys(en).sort());
+    const i18n = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8')).i18n;
+    expect(i18n.serverDogumlu).toContain('train');
+    expect(i18n.grup.train).toBe(Object.keys(en).length);
+  });
+
+  it('her uç hata kodunun (§3.4) ve her ders türünün tek satırı var', () => {
+    for (const kod of Object.keys(TRAIN_HATA_HTTP)) expect([kod, typeof en[`hata.${kod}`]]).toEqual([kod, 'string']);
+    for (const t of DERS_TURLERI) expect([t, typeof en[`kart.tur.${t}`]]).toEqual([t, 'string']);
+  });
+
+  it('D9: tek seri — Daily Streak; TR adı ⓘ bar.streak başlığıyla aynı', () => {
+    const bilgiTr = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info-tr/bar.icerik.tr.json'), 'utf8'));
+    const trBaslik = JSON.stringify(bilgiTr).match(/"bar\.streak":\s*\{\s*"baslik":\s*"([^"]+)"/)?.[1];
+    expect(en['etiket.seri']).toBe('Daily Streak');
+    expect(tr['etiket.seri']).toBe(trBaslik);
+    const tum = [...Object.values(en), ...Object.values(tr)].join('\n');
+    expect(/TRAIN STREAK|\bQUIZ\b/i.test(tum)).toBe(false);
+  });
+});
+
+describe('İ7 · kaynak izi ↔ ders JSON (dosya:satır)', () => {
+  it('her (kod, ders) çiftinin kullanım satırı ders dosyasını ve o kodlu ilk sabitin gerçek satırını gösterir', () => {
+    const ihlal: string[] = [];
+    for (const d of DERSLER) {
+      const dosya = `Server/src/content/sk/train/dersler/${d.id.toLowerCase()}.json`;
+      const satirlar = fs.readFileSync(path.join(KOK, dosya.slice('Server/'.length)), 'utf8').split('\n');
+      const ilk = new Map<string, number>();
+      for (const [ad, s] of Object.entries(d.sabitler)) {
+        if (ilk.has(s.kaynakIzi)) continue;
+        const n = satirlar.findIndex((l) => new RegExp(`^\\s*"${ad}": \\{ "deger"`).test(l));
+        if (n < 0) ihlal.push(`${d.id}.${ad}: dosyada tek satır biçiminde yok`);
+        ilk.set(s.kaynakIzi, n + 1);
+      }
+      for (const [kod, satir] of ilk) {
+        const u = kayit(kod).kullanim.filter((x) => x.dosya === dosya);
+        if (u.length !== 1) ihlal.push(`${kod} → ${dosya}: ${u.length} satır (1 olmalı)`);
+        else if (u[0].satir !== satir) ihlal.push(`${kod} → ${dosya}: satır ${u[0].satir} ≠ gerçek ${satir}`);
+      }
+    }
+    expect(ihlal).toEqual([]);
+  });
+
+  it('kayıtta ders dosyasını gösterip artık o kodu taşımayan bayat satır yok', () => {
+    const bayat: string[] = [];
+    for (const k of KAYIT) {
+      for (const u of k.kullanim ?? []) {
+        const m = u.dosya?.match(/^Server\/src\/content\/sk\/train\/dersler\/(p\d+)\.json$/);
+        if (!m) continue;
+        const d = ic.dersler.get(m[1].toUpperCase());
+        if (!d || !Object.values(d.sabitler).some((s) => s.kaynakIzi === k.kod)) bayat.push(`${k.kod} → ${u.dosya}`);
+      }
+    }
+    expect(bayat).toEqual([]);
+  });
+});
+
+describe('İ8 · kaynak izi kapanışları (TS-3)', () => {
+  it('SZQRR08T: P02 sinyali işlem açmaz, bekler → UYUSMUYOR değil; karar satırı KARAR 12 + 14', () => {
+    const k = kayit('SZQRR08T');
+    expect(k.durum).toBe('READER_KARARI');
+    expect(k.kaynak.karar_satiri).toMatch(/KARAR 12/);
+    expect(k.kaynak.karar_satiri).toMatch(/KARAR 14/);
+  });
+
+  it('EOH8K4VS: karar satırı KARAR 32 (b) + KARAR 35', () => {
+    const k = kayit('EOH8K4VS');
+    expect(k.durum).toBe('READER_KARARI');
+    expect(k.kaynak.karar_satiri).toMatch(/KARAR 32/);
+    expect(k.kaynak.karar_satiri).toMatch(/KARAR 35/);
+  });
+
+  it('AT5HM347: KARAR 34 karar satırı; ürün ATR\'si Wilder (atr.ts) → DOGRULANDI', () => {
+    const k = kayit('AT5HM347');
+    expect(k.kaynak.karar_satiri).toMatch(/KARAR 34/);
+    expect(k.durum).toBe('DOGRULANDI');
+    expect(k.kullanim.some((u) => u.dosya === 'Server/src/features/sk-train/atr.ts')).toBe(true);
+  });
+
+  it('altı kodsuz gold kaynağı kayıtta: değerler aynen, karar satırı yok (ODUL-TABLOSU-NOTU §7)', () => {
+    const BEKLENEN: Record<string, string> = {
+      'seri-tas-odulleri': 'growth.rules.ts',
+      'sk-gorev-gold-miktarlari': 'growth.rules.ts',
+      'ilk-strike-gold': 'sk.config.ts',
+      'davet-gold': 'sk.config.ts',
+      'lfk-gold-not-ve-dusme': 'lfa.rules.ts',
+      'merge-fall-gold': 'merge-fall.rules.ts',
+    };
+    for (const [anahtar, dosya] of Object.entries(BEKLENEN)) {
+      const k = KAYIT.find((x) => x.anahtar === anahtar);
+      expect([anahtar, k?.durum, k?.kaynak.karar_satiri]).toEqual([anahtar, 'DOGRULANAMADI', null]);
+      expect(k!.kod.startsWith('EO')).toBe(true);
+      expect(k!.kullanim.some((u) => u.dosya.endsWith(dosya))).toBe(true);
+    }
+  });
+
+  it('kayıttaki değerler koddakiyle aynı (aynen; DEMO sayı değişmedi)', () => {
+    const oku = (p: string) => fs.readFileSync(path.join(KOK, p), 'utf8');
+    expect(oku('src/features/sk-ilerleme/growth.rules.ts')).toMatch(/goal: 10, gold: 60[\s\S]*gold: 120[\s\S]*gold: 40[\s\S]*gold: 30[\s\S]*gold: 50[\s\S]*gold: 45/);
+    expect(oku('src/features/sk-cekirdek/sk.config.ts')).toMatch(/rewardGold: \{ win: 50, loss: 25 \}/);
+    expect(oku('src/features/sk-cekirdek/sk.config.ts')).toMatch(/inviterGold: 100, inviteeGold: 100/);
+    expect(oku('src/features/sk-arena/lfa.rules.ts')).toMatch(/GRADE_GOLD: Record<LfaGrade, number> = \{ S: 20, A: 10, B: 5, C: 2 \}/);
+    expect(oku('src/features/sk-arena/merge-fall.rules.ts')).toMatch(/goldPerPoints: 400,\s*goldCap: 25/);
+  });
+});
+
+describe('İ9 · nöbetler gerçek depoda yeşil', () => {
+  it.each(['tools/nobet/sk_train_icerik_guard.py', 'tools/nobet/sk_i18n_parite_guard.py'])('%s → 0', (nobet) => {
+    const r = spawnSync('python3', [path.join(KOK, nobet)], { encoding: 'utf8' });
+    expect({ cikis: r.status, stderr: r.stderr }).toEqual({ cikis: 0, stderr: '' });
+  });
+
+  it('train nöbeti 8 dersi gerçekten denetledi (ders 0 yeşili değil)', () => {
+    const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_train_icerik_guard.py')], { encoding: 'utf8' });
+    expect(r.stdout).toContain('ders 8 (taslak 0 · denetimli 8 · yayinda 0) · yol 3');
+  });
+});

@@ -33,6 +33,18 @@
  *   gösterir). Nöbet I2 yalnız bu listedekileri eksik kabul eder.
  *   Sıra iOS dosyasındaki sıradır (ayna farkı okunur kalsın).
  *
+ * ═══ SERVER'DA DOĞAN GRUPLAR (TS-3, 2026-10-02) ═════════════════════════
+ *   `SERVER_DOGUMLU` gruplarının metni iOS'ta değil BURADA doğar (yön baştan
+ *   Server → iOS; ör. `train` — TRAIN-MIMARI-NOTU §3.10). Betik onları iOS'tan
+ *   OKUMAZ (iOS'a aynalandıktan sonra `sk.train.*` satırları iOS'ta da durur;
+ *   tohum onları yok sayar), diskteki EN/TR dosyasını kaynak alır, silmez,
+ *   yeniden yazmaz; yalnız manifeste sayar. Yer tutucu `{{pN}}` → iOS özgünü
+ *   üretilir: dizede tek yer tutucu varsa `%@`, birden çoksa `%N$@` (sıra
+ *   dizedeki görünüşe göre — TR'de sıra değişebilir). TR eksikse uydurulmaz:
+ *   hata (Server'da doğan grup bekleyen listesine düşmez; iki dil birlikte doğar).
+ *   Manifest › `i18n.serverDogumlu` listesi bu grupları söyler (ayna testi
+ *   iOS sayımından onları ayırır).
+ *
  * ⚠ KAYNAK SALT OKUNUR: iOS deposuna yazılmaz. Kaynak commit'i ve dosyanın
  *   kirli olup olmadığı manifeste yazılır — "hangi TR'den tohumlandı" sorusu
  *   sonradan cevapsız kalmasın (E-0 birleşince iOS TR'si değişebilir).
@@ -56,6 +68,8 @@ const IOS_YER = 'CryptoHighway/Localization';
 const CIKTI = join(KOK, 'src/content/sk/i18n');
 const MANIFEST = join(KOK, 'src/content/sk/index.json');
 const DILLER = ['en', 'tr'];
+/** Metni Server'da doğan gruplar (yukarıdaki bölüm). */
+const SERVER_DOGUMLU = ['train'];
 
 // `"sk.grup.anahtar" = "değer";` — değer kaçışlı tırnak taşıyabilir.
 const SATIR = /^\s*"(sk\.[^"]+)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;\s*$/;
@@ -129,8 +143,9 @@ function cikar() {
     anahtarlar[dil] = new Set();
     for (const [tam, deger] of oku(dil)) {
       if (gorulen.has(tam)) throw new Error(`${dil}: yinelenen anahtar ${tam}`);
-      gorulen.add(tam);
       const [, grup, ...geri] = tam.split('.');
+      if (SERVER_DOGUMLU.includes(grup)) continue; // ayna kopyası; kaynak Server
+      gorulen.add(tam);
       if (!geri.length) throw new Error(`${dil}: grupsuz anahtar ${tam}`);
       const anahtar = geri.join('.');
       const { yeni, ozgun } = yerTutucuya(deger);
@@ -147,7 +162,42 @@ function cikar() {
   const bekleyen = [...anahtarlar.en].filter((k) => !anahtarlar.tr.has(k));
   // TR grup dosyası EN'in grup sırasını izler (EN'de olup TR'de hiç olmayan grup boş dosya olarak yazılır).
   katalog.tr = Object.fromEntries(Object.keys(katalog.en).map((g) => [g, katalog.tr[g] ?? {}]));
+  serverGruplariniEkle(katalog, yerTutucu, sayilar);
   return { katalog, yerTutucu, sayilar, bekleyen };
+}
+
+/** `{{pN}}` → iOS özgün belirteç listesi (dizedeki görünüş sırası). */
+function iosOzgunu(deger) {
+  const sira = [...deger.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => Number(m[1]));
+  if (!sira.length) return null;
+  return new Set(sira).size === 1 && sira.length === 1 ? ['%@'] : sira.map((n) => `%${n}$@`);
+}
+
+/** Server'da doğan grupları diskten okuyup kataloğa ekler (kaynak = disk; iOS değil). */
+function serverGruplariniEkle(katalog, yerTutucu, sayilar) {
+  for (const grup of SERVER_DOGUMLU) {
+    const dosya = {};
+    for (const dil of DILLER) {
+      const yol = join(CIKTI, dil, `${grup}.json`);
+      if (!existsSync(yol)) throw new Error(`${dil}/${grup}.json yok: Server'da doğan grup iki dilde birlikte doğar`);
+      dosya[dil] = JSON.parse(readFileSync(yol, 'utf8'));
+    }
+    const enK = Object.keys(dosya.en);
+    const trK = new Set(Object.keys(dosya.tr));
+    const eksik = enK.filter((k) => !trK.has(k));
+    const fazla = [...trK].filter((k) => !(k in dosya.en));
+    if (eksik.length || fazla.length) {
+      throw new Error(`${grup}: EN/TR anahtar kümesi farklı (TR eksik ${eksik.slice(0, 3)} · TR fazla ${fazla.slice(0, 3)}) — uydurulmaz`);
+    }
+    for (const dil of DILLER) {
+      katalog[dil][grup] = dosya[dil];
+      sayilar[dil] += enK.length;
+      for (const [k, v] of Object.entries(dosya[dil])) {
+        const ozgun = iosOzgunu(v);
+        if (ozgun) (yerTutucu[`${grup}:${k}`] ??= {})[dil] = ozgun;
+      }
+    }
+  }
 }
 
 function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen }) {
@@ -169,6 +219,7 @@ function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen }) {
       bekleyen: 'iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)',
     },
     diller: DILLER,
+    serverDogumlu: SERVER_DOGUMLU,
     anahtar: sayilar.en,
     grup: Object.fromEntries(gruplar.map((g) => [g, Object.keys(katalog.en[g]).length])),
     bekleyen: { tr: bekleyen },
@@ -232,6 +283,7 @@ function main() {
       unlinkSync(join(CIKTI, dil, f));
     }
     for (const [grup, anahtarlar] of Object.entries(katalog[dil])) {
+      if (SERVER_DOGUMLU.includes(grup)) continue; // kaynak dosyanın kendisi; yeniden yazılmaz
       writeFileSync(join(CIKTI, dil, `${grup}.json`), JSON.stringify(anahtarlar, null, 1) + '\n');
     }
   }
@@ -239,7 +291,8 @@ function main() {
   manifest.i18n = yeniI18n;
   writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1) + '\n');
   console.log(
-    `✅ i18n tohumu (${IOS_REF ?? 'çalışma ağacı'}): EN ${sayilar.en} · TR ${sayilar.tr} anahtar · ${gruplar.length} grup · ` +
+    `✅ i18n tohumu (${IOS_REF ?? 'çalışma ağacı'}): EN ${sayilar.en} · TR ${sayilar.tr} anahtar · ${gruplar.length} grup ` +
+      `(Server'da doğan: ${SERVER_DOGUMLU.join(', ')}) · ` +
       `yer tutuculu ${Object.keys(yerTutucu).length} · TR bekleyen ${bekleyen.length}`,
   );
 }

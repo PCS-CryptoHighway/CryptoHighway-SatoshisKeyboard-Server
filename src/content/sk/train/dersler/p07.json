@@ -1,0 +1,188 @@
+{
+ "id": "P07",
+ "kavramlar": ["A017"],
+ "tur": "ALGI",
+ "kalip": "likidite",
+ "yol": "spot-yolu",
+ "durum": "denetimli",
+ "durumTr": "pending",
+ "icerikSurumu": 1,
+ "sabitler": {
+  "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
+  "TUTAR": { "deger": 10000, "kaynakIzi": "BK69CW0G" },
+  "KILIT_SN": { "deger": 3, "kaynakIzi": "EP3NEJB4" },
+  "MERDIVEN": { "deger": "0.001,0.002,0.005,0.01,0.02,0.05,0.1,0.2,0.5,1,2,5,10", "kaynakIzi": "EP3NEJB4" },
+  "PUAN_TAVAN": { "deger": 100, "kaynakIzi": "EP3NEJB4" },
+  "PUAN_EGIM": { "deger": 50, "kaynakIzi": "EP3NEJB4" },
+  "KAYMA_TABAN": { "deger": 0.001, "kaynakIzi": "EP3NEJB4" },
+  "TUR": { "deger": 3, "kaynakIzi": "EP3NEJB4" },
+  "CUMLE_KAT": { "deger": 2, "kaynakIzi": "EP3NEJB4" },
+  "GRUP": { "deger": "BTCUSDT|ATOMUSDT,ALGOUSDT,XTZUSDT|QUICKUSDT,GTCUSDT,DGBUSDT,BNTUSDT", "kaynakIzi": "FKFSJ7D8" },
+  "SECIM_LIMIT": { "deger": 100, "kaynakIzi": "FKPPYCCG" },
+  "SECIM_MIN_ALIS": { "deger": 5, "kaynakIzi": "FKFSJ7D8" },
+  "DOLUM_LIMIT": { "deger": 500, "kaynakIzi": "FKPPYCCG" },
+  "YENILEME_TUR_MS": { "deger": 3000, "kaynakIzi": "FKPPYCCG" },
+  "YENILEME_DERIN_MS": { "deger": 2500, "kaynakIzi": "FKPPYCCG" },
+  "KAYDIRICI_MIN": { "deger": 100, "kaynakIzi": "BK69CW0G" },
+  "KAYDIRICI_MAX": { "deger": 100000, "kaynakIzi": "BK69CW0G" },
+  "MUM_IV": { "deger": "5m", "kaynakIzi": "EP3NEJB4" },
+  "MUM_N": { "deger": 48, "kaynakIzi": "EP3NEJB4" },
+  "MUM_YENILEME_MS": { "deger": 30000, "kaynakIzi": "EP3NEJB4" },
+  "HACIM_YENILEME_MS": { "deger": 60000, "kaynakIzi": "FKQGMQ0F" }
+ },
+ "metin": {
+  "en": {
+   "baslik": "Read the book, price your exit",
+   "vaat": "Sell 10,000. How far does the price fall?",
+   "nasilCalisir": [
+    "Books: live Binance order books, three pairs.",
+    "Column order shuffles every round.",
+    "You sell VIRTUAL $10,000 into each book.",
+    "A sell eats the bids from the top down.",
+    "The deeper the book, the less price gives way.",
+    "Your amount becomes coins at the mid price.",
+    "Mid: halfway between best bid and best ask.",
+    "Slippage: your average fill vs the mid.",
+    "Stair: bids below mid · dashed line: 10,000.",
+    "Books refresh every 3 s until you lock.",
+    "The fill uses the fresh book 3 s after your lock.",
+    "Each book scores up to 100; the round, 300.",
+    "2× off scores 85, 10× off 50, 100× off 0.",
+    "A fill under 0.001% counts as 0.001%.",
+    "Book runs out: the fill is a floor, shown ≥.",
+    "Only slippage is scored; the fee is not.",
+    "Every fill pays a 0.1% fee in VIRTUAL $.",
+    "Depth never cuts the fee.",
+    "Exit cost = slippage + fee.",
+    "A big market value does not sell itself.",
+    "Exit capacity: what the book takes right now.",
+    "Exit slider: sell any amount, 100 to 100,000.",
+    "No book, no number: OFFLINE, no round.",
+    "No book at the fill: OFFLINE, not scored."
+   ],
+   "sonucCumleleri": {
+    "ikiKatIcinde": "All three within 2× of the book.",
+    "ikiKatIcinde-2": "{{ince}} gave {{kayma}} for 10,000.",
+    "ikiKatIcinde-3": "Same money, {{oran}} the push.",
+    "kaymaFazla": "You expected {{tahmin}} on {{kotu}}.",
+    "kaymaFazla-2": "The book gave {{kayma}}, {{kat}} more.",
+    "kaymaFazla-3": "{{toplam}} of your 10,000 lost on the way out.",
+    "kaymaFazla-4": "Fee included.",
+    "kaymaAz": "You expected {{tahmin}} on {{kotu}}.",
+    "kaymaAz-2": "The book gave only {{kayma}}.",
+    "kaymaAz-3": "It held {{kat}} more than you read.",
+    "kalinKipirdamadi": "{{kalin}} barely moved: under 0.001%.",
+    "kalinKayma": "The same 10,000 on {{kalin}}: {{kalinKayma}}.",
+    "ucret": "Its exit still cost {{cikis}}.",
+    "ucret-2": "{{ucret}} of it the fee."
+   }
+  },
+  "tr": {
+   "baslik": "Defteri oku, çıkışın bedelini bil",
+   "vaat": "10.000 sat. Fiyat ne kadar düşer?",
+   "nasilCalisir": [
+    "Üç parite, Binance'ten canlı emir defterleri.",
+    "Sütun sırası her turda karışır.",
+    "Her deftere VIRTUAL $10.000 satarsın.",
+    "Satış, alışları en üstten aşağı doğru yer.",
+    "Defter derinleştikçe fiyat daha az geri çekilir.",
+    "Tutarın orta fiyattan coin'e çevrilir.",
+    "Orta fiyat: en iyi alış ile satışın ortası.",
+    "Kayma: ortalama dolumun orta fiyattan farkı.",
+    "Merdiven: orta altındaki alışlar · kesik: 10.000.",
+    "Kilide dek defterler 3 sn'de bir yenilenir.",
+    "Dolum, kilitten 3 sn sonraki taze defterle olur.",
+    "Her defter en çok 100 puan; tur 300.",
+    "2× sapma 85, 10× sapma 50, 100× sapma 0 puan.",
+    "%0,001 altındaki gerçek %0,001 sayılır.",
+    "Defter biterse gerçek bir alt sınırdır (≥).",
+    "Puan yalnız kaymadan; ücret puanı değiştirmez.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Derinlik ücreti küçültmez.",
+    "Çıkış maliyeti = kayma + ücret.",
+    "Büyük piyasa değeri kendi kendine satılmaz.",
+    "Çıkış kapasitesi: defterin şu an kaldırdığı.",
+    "Çıkış kaydırıcısı: 100 ile 100.000 arası sat.",
+    "Defter yoksa sayı yok: OFFLINE, tur yok.",
+    "Dolumda defter yoksa: OFFLINE, puan yok."
+   ],
+   "sonucCumleleri": {
+    "ikiKatIcinde": "Üçü de defterin 2 katı içinde.",
+    "ikiKatIcinde-2": "{{ince}} 10.000 için {{kayma}} verdi.",
+    "ikiKatIcinde-3": "Aynı para, {{oran}} itiş.",
+    "kaymaFazla": "{{kotu}}'de {{tahmin}} bekledin.",
+    "kaymaFazla-2": "Defter {{kayma}} verdi, {{kat}} fazla.",
+    "kaymaFazla-3": "10.000'inin {{toplam}}'ı çıkarken gitti.",
+    "kaymaFazla-4": "Ücret dahil.",
+    "kaymaAz": "{{kotu}}'de {{tahmin}} bekledin.",
+    "kaymaAz-2": "Defter yalnız {{kayma}} verdi.",
+    "kaymaAz-3": "Okuduğundan {{kat}} daha çok taşıdı.",
+    "kalinKipirdamadi": "{{kalin}} neredeyse kıpırdamadı: %0,001 altı.",
+    "kalinKayma": "Aynı 10.000 {{kalin}}'de: {{kalinKayma}}.",
+    "ucret": "Oradan çıkış yine de {{cikis}} tuttu.",
+    "ucret-2": "Bunun {{ucret}}'ı ücret."
+   }
+  }
+ },
+ "sorular": [
+  {
+   "id": "kayma-derin",
+   "bicim": "tanima-turu",
+   "kurulum": { "aralik": "5m", "kosul": "derin-defter-dolu" },
+   "soru": {
+    "en": "Sell 10,000 into this book. Guess the slippage.",
+    "tr": "Bu deftere 10.000 sat. Kaymayı tahmin et."
+   },
+   "secenekler": [
+    { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
+    { "id": "yuzde-0-1", "metin": { "en": "−0.1%", "tr": "−%0,1" } },
+    { "id": "yuzde-1", "metin": { "en": "−1%", "tr": "−%1" } }
+   ],
+   "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
+   "neden": {
+    "en": "The fresh book 3 s after your lock decides it.",
+    "tr": "Kilitten 3 sn sonraki taze defter karar verir."
+   }
+  },
+  {
+   "id": "kayma-orta",
+   "bicim": "tanima-turu",
+   "kurulum": { "aralik": "5m", "kosul": "orta-defter-dolu" },
+   "soru": {
+    "en": "Sell 10,000 into this book. Guess the slippage.",
+    "tr": "Bu deftere 10.000 sat. Kaymayı tahmin et."
+   },
+   "secenekler": [
+    { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
+    { "id": "yuzde-0-1", "metin": { "en": "−0.1%", "tr": "−%0,1" } },
+    { "id": "yuzde-1", "metin": { "en": "−1%", "tr": "−%1" } }
+   ],
+   "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
+   "neden": {
+    "en": "The fresh book 3 s after your lock decides it.",
+    "tr": "Kilitten 3 sn sonraki taze defter karar verir."
+   }
+  },
+  {
+   "id": "kayma-sig",
+   "bicim": "tanima-turu",
+   "kurulum": { "aralik": "5m", "kosul": "sig-defter-dolu" },
+   "soru": {
+    "en": "Sell 10,000 into this book. Guess the slippage.",
+    "tr": "Bu deftere 10.000 sat. Kaymayı tahmin et."
+   },
+   "secenekler": [
+    { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
+    { "id": "yuzde-0-1", "metin": { "en": "−0.1%", "tr": "−%0,1" } },
+    { "id": "yuzde-1", "metin": { "en": "−1%", "tr": "−%1" } }
+   ],
+   "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
+   "neden": {
+    "en": "The fresh book 3 s after your lock decides it.",
+    "tr": "Kilitten 3 sn sonraki taze defter karar verir."
+   }
+  }
+ ],
+ "telif": { "skor": 0.0677, "bayrakli": 1, "adIsabeti": 0, "olcumTarihi": "2026-10-02" },
+ "pilotKaynagi": "icerik/pilotlar/P07-A017-likidite.html"
+}

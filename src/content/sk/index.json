@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "abf0592b1f01917d303198f618b482a96e07cd32",
-   "dal": "abf0592b",
+   "commit": "92cf005338416db69b76861d5b7384ca61bfa52b",
+   "dal": "sk",
    "kirli": false,
-   "tarih": "2026-09-30"
+   "tarih": "2026-10-01"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -24,7 +24,10 @@
    "en",
    "tr"
   ],
-  "anahtar": 862,
+  "serverDogumlu": [
+   "train"
+  ],
+  "anahtar": 903,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -49,7 +52,8 @@
    "pro": 8,
    "caravan": 7,
    "ors": 84,
-   "paket": 50
+   "paket": 50,
+   "train": 41
   },
   "bekleyen": {
    "tr": []
@@ -891,6 +895,50 @@
     "tr": [
      "%d",
      "%d"
+    ]
+   },
+   "train:kart.sure": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:durum.kilitliYol": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:durum.kilitliUstalik": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:durum.turSayaci": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "train:etiket.ucret": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    }
   }
