@@ -20,6 +20,8 @@ bunu SÖYLEMELİ. Her mutasyon bir bağı bozar ve KENDİ testini kırmalıdır
   C4  "hepsini kapat" toplu bayrağı geçmez             → seri yok, tek tik     → E10
   C5  toplu Classic hareketi TrueMind'a katılmaz       → hacim N, crest 1      → E10
   C6  her SK_1 satırı Classic sayılır                  → kaynak MARKETPLACE    → E11
+  J1  strike dökümü Prisma Json ile yazılır            → ham ::jsonb           → J1 (strike süiti)
+  J2  eski hâl: Prisma Json + imza bellekteki `d`den   → imza satırdan         → J1 (strike süiti)
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 
@@ -46,8 +48,10 @@ DUEL = KOK / "src/features/sk-arena/duel.ts"
 KUSANMA = KOK / "src/features/sk-klavye/kusanma.service.ts"
 KLASIK = KOK / "src/features/sk-terminal/terminal.klasik.kapanis.ts"
 AM = KOK / "src/features/leverage/activeMission/activeMission.service.ts"
-DOSYALAR = (LFK, TERMINAL, MAC, DUEL, KUSANMA, KLASIK, AM)
+STRIKE = KOK / "src/features/sk-onboarding/strike.service.ts"
+DOSYALAR = (LFK, TERMINAL, MAC, DUEL, KUSANMA, KLASIK, AM, STRIKE)
 SUIT = "tests/sk/sk-dalga-s3-entegrasyon.test.ts"
+STRIKE_SUIT = "tests/sk/sk-strike-imza-json.test.ts"
 KARNE = Path(__file__).resolve().parent / "sk-dalga-s3-mutasyon-karnesi.txt"
 SURE_SINIRI_SN = 600
 
@@ -70,11 +74,11 @@ def derlenir() -> tuple[bool, str]:
     return kod == 0 and not hatalar, (hatalar[0] if hatalar else cikti[-200:]).strip()
 
 
-def kos() -> tuple[str, str, list[str]]:
+def kos(suit: str = SUIT) -> tuple[str, str, list[str]]:
     url = os.environ.get("DATABASE_URL", "")
     if not (url.endswith("_test") or "_test?" in url):
         return "ORTAM YOK", "DATABASE_URL bir *_test DB değil", []
-    kod, c = surec(["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", "--verbose=false", SUIT])
+    kod, c = surec(["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", "--verbose=false", suit])
     if kod is None:
         return "ZAMAN AŞIMI", c, []
     if "Tests:" not in c:
@@ -144,6 +148,16 @@ MUTASYONLAR = [
         (KLASIK, "  r.rulesVersion === 'SK_1' && r.source === 'MARKETPLACE' && r.skMode == null && r.matchId == null;\n",
          "  r.rulesVersion === 'SK_1' && r.matchId == null;\n"),
     ], "E11"),
+    ("J1 · strike dökümü Prisma Json ile yazılır", [
+        (STRIKE, "    await tx.$executeRaw`UPDATE \"SkStrike\" SET \"result\" = ${JSON.stringify(d)}::jsonb WHERE \"id\" = ${s.id}`;\n",
+         "    await tx.skStrike.update({ where: { id: s.id }, data: { result: d as unknown as Prisma.InputJsonValue } });\n"),
+    ], "J1", STRIKE_SUIT),
+    ("J2 · eski hâl: Prisma Json + imza bellekteki d'den", [
+        (STRIKE, "    await tx.$executeRaw`UPDATE \"SkStrike\" SET \"result\" = ${JSON.stringify(d)}::jsonb WHERE \"id\" = ${s.id}`;\n",
+         "    await tx.skStrike.update({ where: { id: s.id }, data: { result: d as unknown as Prisma.InputJsonValue } });\n"),
+        (STRIKE, "    const imza = kaydiImzalaVarsa(strikeKaydiSatirdan(yazilan).t);\n",
+         "    const imza = kaydiImzalaVarsa(strikeKaydiSatirdan({ ...yazilan, result: d as unknown as Prisma.JsonValue }).t);\n"),
+    ], "J1", STRIKE_SUIT),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", [
         (MAC, "/** Düelloda bir tarafın kaldıracı (maç başındaki anlık görüntü; eski satırda Fun 1,0×). */",
          "/** Düelloda bir tarafın kaldıracı [kontrol mutasyonu]. */"),
@@ -160,14 +174,17 @@ def main() -> int:
     satirlar, kotu = [], 0
     try:
         durum, ozet, _ = kos()
-        satirlar.append(f"M0 · dokunulmamış ağaç → {durum}  ({ozet})")
+        d2, o2, _ = kos(STRIKE_SUIT)
+        if d2 != "YEŞİL":
+            durum = d2
+        satirlar.append(f"M0 · dokunulmamış ağaç → {durum}  ({ozet} · strike {o2})")
         print(satirlar[-1], flush=True)
         if durum != "YEŞİL":
             satirlar.append("🔴 M0 YEŞİL DEĞİL — mutasyonlar anlamsız, sınav durduruldu.")
             print(satirlar[-1])
             return 1
 
-        for ad, degisimler, beklenen in MUTASYONLAR:
+        for ad, degisimler, beklenen, *ek in MUTASYONLAR:
             for d, y in yedekler.items():
                 shutil.copy2(y, d)
             tutmadi = None
@@ -186,7 +203,7 @@ def main() -> int:
                 satirlar.append(f"{ad}\n    🔴 MUTANT DERLENMEDİ — {hata}")
                 print(satirlar[-1], flush=True); kotu += 1
                 continue
-            durum, ozet, kirilanlar = kos()
+            durum, ozet, kirilanlar = kos(ek[0] if ek else SUIT)
             if beklenen is None:
                 iyi, ek = durum == "YEŞİL", ""
             else:
