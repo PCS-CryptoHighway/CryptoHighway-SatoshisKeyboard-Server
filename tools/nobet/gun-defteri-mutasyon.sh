@@ -95,7 +95,7 @@ perl -0pi -e "s/export const RITIMLER: readonly Ritim\[\] = \['GUN', 'HAFTA', 'S
 kos "M3" "KIRMIZI" "YASA-3 her sayac bir saate bagli"
 
 # ── M4 — YASA-5: sessiz kayipta ETKILENMEYENLER listesi bosaltildi
-perl -0pi -e "s/  etkilenmeyenler: \['score', 'P1X', 'drop'\] as readonly string\[\],/  etkilenmeyenler: [] as readonly string[],/" "$HEDEF"
+perl -0pi -e "s/  etkilenmeyenler: \['score', '\\\$', 'drop'\] as readonly string\[\],/  etkilenmeyenler: [] as readonly string[],/" "$HEDEF"
 kos "M4" "KIRMIZI" "YASA-5 kota sessiz dusmez (etkilenmeyen ADIYLA yazilir)"
 
 # ── M5 — YASA-5b: tavan PUAN sayiyor ilan edildi (x2'de tavan degisir yalani)

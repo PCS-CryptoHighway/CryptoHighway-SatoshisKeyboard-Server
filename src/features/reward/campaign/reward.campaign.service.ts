@@ -16,6 +16,7 @@ import {
   REWARD_CAMPAIGN_SORT_CFG,
   REWARD_CAMPAIGN_CURSOR_DEFAULTS,
 } from './reward.campaign.config';
+import { kampanyaAciklamasi, tekGunlukOdul } from './kampanya-metni';
 
 const DEFAULT_DURATION_DAYS = 30;
 const DEFAULT_DAILY_REWARD_USD = new Prisma.Decimal('100000');
@@ -210,8 +211,13 @@ export const getRewardCampaigns = async (req: ListItemRequest) => {
  * DOKUNULMADI. Bu uç yalnız `isActive: true` döndürür ve admin-only alan
  * taşımaz — oyuncuya gösterilmek üzere yazılmış alanların aynısı.
  */
-export const getActiveRewardCampaignsForPlayer = async () => {
-  return prisma.rewardCampaign.findMany({
+/**
+ * Kayıtlı kampanyanın açıklaması (`KAMPANYA_METINLERI`) oyuncunun diline ve
+ * kampanyanın kendi sayılarına göre kurulur (P1X adı görünmez, sayı sanal $).
+ * Kayıt yoksa ya da görevler tek bir günlük ödül taşımıyorsa DB metni kalır.
+ */
+export const getActiveRewardCampaignsForPlayer = async (locale?: string) => {
+  const satirlar = await prisma.rewardCampaign.findMany({
     where: { isActive: true },
     orderBy: { createdAt: 'desc' },
     select: {
@@ -225,7 +231,16 @@ export const getActiveRewardCampaignsForPlayer = async () => {
       currentParticipants: true,
       description: true,
       createdAt: true,
+      dailyTasks: { select: { rewardUsd: true } },
     },
+  });
+  return satirlar.map(({ dailyTasks, ...kampanya }) => {
+    const gunlukP1x = tekGunlukOdul(dailyTasks.map(t => t.rewardUsd));
+    const aciklama =
+      gunlukP1x == null
+        ? null
+        : kampanyaAciklamasi(kampanya.id, locale, { gunlukP1x, gun: kampanya.durationDays });
+    return aciklama == null ? kampanya : { ...kampanya, description: aciklama };
   });
 };
 

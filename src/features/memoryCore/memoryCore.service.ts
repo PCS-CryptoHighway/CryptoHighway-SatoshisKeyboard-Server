@@ -88,7 +88,7 @@ function p1xTamsayiOlmali(amount: Decimal, islem: string): void {
   if (amount.isInteger()) return;
   throw new HttpError(
     400,
-    `P1X amounts must be whole numbers (${islem} received ${amount.toString()})`,
+    `Virtual $ amounts must be whole cents (${islem} received ${amount.toString()})`,
     undefined,
     'P1X_AMOUNT_NOT_INTEGER',
   );

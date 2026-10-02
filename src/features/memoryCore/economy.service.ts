@@ -364,7 +364,7 @@ export async function applyMutationTx(
     });
     throw new HttpError(
       422,
-      'P1X cannot be granted from purchase sources',
+      'Virtual $ cannot be granted from purchase sources',
       undefined,
       'P1X_NOT_FOR_SALE',
     );

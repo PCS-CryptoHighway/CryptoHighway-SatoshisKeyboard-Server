@@ -15,6 +15,7 @@
 import type { MarketDeployment, MarketExchange, TechNetwork } from '@prisma/client';
 import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
+import { sanalDolarMetni } from '../sk-cekirdek/para.rules';
 import { coinTabaninaCevir, satirMiktari, tabandanCoinMetni, tabanUsdDegeri } from '../market/coin-birimi';
 import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from '../market/coin-kapsami';
 import { coinFiyatKaynagi, type CoinFiyatKaynagi } from './coin-fiyati';
@@ -100,7 +101,7 @@ export async function coinAsgariTutariniDenetle(
   if (tutar.lt(ASGARI_EMIR_P1X)) {
     throw new HttpError(
       400,
-      `Minimum order value is ${ASGARI_EMIR_P1X} P1X ($5.00)`,
+      `Minimum order value is ${sanalDolarMetni(ASGARI_EMIR_P1X)}`,
       {
         minimumP1x: ASGARI_EMIR_P1X,
         notionalP1x: tutar.toDecimalPlaces(2, Decimal.ROUND_DOWN).toString(),

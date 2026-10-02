@@ -206,7 +206,7 @@ describe('Store girdileri — tamsayı sözleşmesi', () => {
   it('🔴 KESİRLİ FİYAT REDDEDİLİR — 10,5 P1X temsil edilemez (satılamaz ilan)', () => {
     const r = createStoreItemRequestSchema.safeParse(govde({ price: '10.5' }));
     expect(r.success).toBe(false);
-    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number of P1X/i);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number of virtual cents/i);
   });
 
   it('🔴 KESİRLİ TEKLİF REDDEDİLİR', () => {
@@ -215,7 +215,7 @@ describe('Store girdileri — tamsayı sözleşmesi', () => {
       body: { bid: '7.25' },
     });
     expect(r.success).toBe(false);
-    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number of P1X/i);
+    expect(JSON.stringify(r.error?.issues)).toMatch(/whole number of virtual cents/i);
   });
 
   it('TAMSAYI GİRDİ REGRESYONSUZ: fiyat 10, adet 3, teklif 7', () => {

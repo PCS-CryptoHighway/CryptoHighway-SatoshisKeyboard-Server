@@ -41,7 +41,7 @@ import { HttpError } from '../../core/types/error';
 import { coinTabaninaCevir, satirMiktari, tabanUsdDegeri, tabandanCoinMetni } from '../market/coin-birimi';
 import { coinKapsamda, type IlanEdilenCoin } from '../market/coin-kapsami';
 import { applyMutationTx } from '../memoryCore/economy.service';
-import { P1X_PER_DOLAR } from '../sk-cekirdek/para.rules';
+import { P1X_PER_DOLAR, sanalDolarMetni } from '../sk-cekirdek/para.rules';
 import { ASGARI_EMIR_P1X, coinAdediniCoz } from './coin-emri';
 import { coinFiyatKaynagi, type CoinFiyatKaynagi } from './coin-fiyati';
 
@@ -214,7 +214,7 @@ export async function kasaTakasi(
     if (tutar.exactP1x.lt(KASA_ASGARI_P1X)) {
       throw new HttpError(
         400,
-        `Minimum trade is ${KASA_ASGARI_P1X} P1X ($${KASA_ASGARI_P1X / P1X_PER_DOLAR})`,
+        `Minimum trade is ${sanalDolarMetni(KASA_ASGARI_P1X)}`,
         { minimumP1x: KASA_ASGARI_P1X, exactP1x: tutar.exactP1x.toString() },
         'COIN_NOTIONAL_BELOW_MINIMUM',
       );

@@ -23,7 +23,7 @@ export const rewardPayloadItemSchema = z
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'ITEM reward requires itemCode' });
     }
     if (r.type === 'P1X' && r.amount == null) {
-      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'P1X reward requires amount' });
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'Virtual $ reward requires amount' });
     }
     if (r.type === 'GOLD' && r.amount == null && r.quantity == null) {
       ctx.addIssue({ code: z.ZodIssueCode.custom, message: 'GOLD reward requires amount or quantity' });

@@ -1,3 +1,5 @@
+import { sanalDolarMetni } from '../../sk-cekirdek/para.rules';
+
 /**
  * Ödül `Json`unu OKUNUR tek satıra çevirir — bildirimin gövdesi budur.
  *
@@ -41,7 +43,11 @@ export function odulOzeti(rewards: unknown, adlar?: ReadonlyMap<string, string>)
       return `${adet}${ad && ad.trim() ? ad : o.itemCode}`;
     }
     if (o.type === 'GOLD') return `${o.amount ?? '?'} Gold`;
-    if (o.type === 'P1X' || o.type === 'PCS') return `${o.amount ?? '?'} P1X`;
+    // P1X adı oyuncuya görünmez (h.34): tutar sanal $ olarak yazılır (÷100).
+    if (o.type === 'P1X' || o.type === 'PCS') {
+      const p1x = o.amount == null ? NaN : Number(o.amount);
+      return Number.isFinite(p1x) ? sanalDolarMetni(p1x) : '? virtual $';
+    }
     // Tanınmayan tip: SÖYLENİR, yutulmaz.
     return `${adet}${String(o.type ?? 'BİLİNMEYEN')}`;
   });

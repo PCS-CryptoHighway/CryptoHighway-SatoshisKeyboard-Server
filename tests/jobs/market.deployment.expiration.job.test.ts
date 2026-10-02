@@ -100,7 +100,7 @@ describe('processExpiredMarketOrders', () => {
       expect.objectContaining({
         userId: 'user-1',
         templateKey: 'marketplace_order_expired',
-        data: expect.objectContaining({ orderId: 'order-1', pair: 'Gold/P1X' }),
+        data: expect.objectContaining({ orderId: 'order-1', pair: 'Gold/$' }),
       }),
     );
   });

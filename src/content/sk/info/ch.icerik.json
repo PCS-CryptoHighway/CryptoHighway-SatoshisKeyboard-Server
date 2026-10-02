@@ -42,7 +42,7 @@
     "The base is 1: your streak, your will days, your mind score and your league never go below it.",
     "What you owe is paid only by moving. Money, ads, VIP or a pass never touch it; no interest, no freeze, no repair.",
     "Nine leagues, from THE WANTING to ETERNITY WITNESS; a league drops at most one step per roll.",
-    "It pays nothing: no Gold, no P1X, no items. Its seals need no claim."
+    "It pays nothing: no Gold, no virtual $, no items. Its seals need no claim."
    ],
    "prototip": "Kept and rolled on the game server. Every entry comes from a movement the server recorded itself; there is no way to report one by hand.",
    "kararRef": "tme.service.ts (TME_MOVEMENT_METRICS · MIND_LEAGUES · değişmezler §0.3) · tme.route.ts (yazma ucu yok) · lfa.socket.ts / market.deployment.service.ts / activeMission.service.ts tickTme · M1E-MIMARI-NOTU §9 D3 · D8"
@@ -82,7 +82,7 @@
     "At most 10 at a time. The Gold is taken and the item delivered in one step, or nothing happens; a retried purchase never charges twice.",
     "Nothing runs out: the store has no stock limit. An item it lists but can’t deliver is reported as unavailable, not hidden.",
     "What you buy can be sold to other players in OFFERS. It is marked as bought with Gold, so it earns no badge.",
-    "P1X is not sold here."
+    "Virtual $ is not sold here."
    ],
    "prototip": "Sold by the game server from one fixed catalog. The store never places orders in the player market (OFFERS). Gold and items are in-game, with no real-world value.",
    "dengeler": [

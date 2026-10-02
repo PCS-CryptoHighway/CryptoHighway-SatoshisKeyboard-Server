@@ -204,8 +204,8 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     sembol: 'p1xBonusPercent',
     oku: level => 20 + Math.min(level, 10) * 5 + Math.max(0, level - 10),
     etkiliMi: () => true,
-    sablonEN: 'Ultimate pays +{n}% P1X.',
-    sablonTR: 'Ultimate +%{n} P1X öder.',
+    sablonEN: 'Ultimate pays +{n}% Virtual $.',
+    sablonTR: 'Ultimate +%{n} Sanal $ öder.',
     uyuyanEN: '',
     uyuyanTR: '',
   },
@@ -284,8 +284,8 @@ export const MERDIVEN_DILI = {
   disaridaEN: 'This one does not climb. The mark it fell with is the mark it keeps.',
   disaridaTR: 'Bu parça tırmanmaz. Düştüğü damgayla kalır.',
   /** Kilitli satır SİLİNMEZ — şartıyla durur. */
-  sartEN: 'Next rung {tier} +{lvl} · {p1x} P1X + {gold} GOLD · Reforge Fire +{fire} or higher',
-  sartTR: 'Sonraki basamak {tier} +{lvl} · {p1x} P1X + {gold} GOLD · Reforge Fire +{fire} ve üzeri',
+  sartEN: 'Next rung {tier} +{lvl} · {dolar} + {gold} GOLD · Reforge Fire +{fire} or higher',
+  sartTR: 'Sonraki basamak {tier} +{lvl} · {dolar} + {gold} GOLD · Reforge Fire +{fire} ve üzeri',
   /** Deterministik yol — "şansla açılır" ASLA yazılmaz. */
   garantiEN: 'Guaranteed path: an equal-rung sacrifice + {boost} Boost Scroll → 100%.',
   garantiTR: 'Garantili yol: eşit basamakta bir kurban + {boost} Boost Scroll → %100.',

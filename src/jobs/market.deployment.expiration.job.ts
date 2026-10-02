@@ -11,7 +11,7 @@ const buildPairLabel = (order: {
   techNetwork: { baseItem: { name: string }; quoteAsset: 'P1X' | 'ITEM'; quoteItem: { name: string } | null };
 }) => {
   const quoteName =
-    order.techNetwork.quoteAsset === 'P1X' ? 'P1X' : order.techNetwork.quoteItem?.name ?? 'ITEM';
+    order.techNetwork.quoteAsset === 'P1X' ? '$' : order.techNetwork.quoteItem?.name ?? 'ITEM'; // P1X adı görünmez (h.34)
   return `${order.techNetwork.baseItem.name}/${quoteName}`;
 };
 
