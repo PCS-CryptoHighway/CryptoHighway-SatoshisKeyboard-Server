@@ -52,6 +52,39 @@ export function utcWeekKey(now: Date): string {
   return monday.toISOString().slice(0, 10);
 }
 
+const HAFTA_MS = 7 * 24 * 60 * 60 * 1000;
+
+/**
+ * `weekKey` haftasının Convergence KESİM anı (ISO 8601, UTC) — `OrderStandings.settlementAt`.
+ *
+ * ═══ KESİM NEREDE (2026-10-02 ölçüldü) ═══════════════════════════════════
+ * Hafta anahtarının TEK kaynağı `utcWeekKey`tir; üç yol da onu okur:
+ *  - katkı `tickOrderContribution` → `utcWeekKey(now)` haftasına yazılır,
+ *  - standings `getOrderStandings` → `utcWeekKey(now)` haftasını gösterir,
+ *  - ödül işi `settleDueConvergences` → `weekKey < utcWeekKey(now)` olan
+ *    haftayı "vadesi gelmiş" sayar.
+ * Yani kesim = anahtarın döndüğü an = bir sonraki Pazartesi 00:00 UTC. O
+ * andan sonraki katkı yeni haftaya akar; sonuç donmuştur. Gold + Crest'i
+ * yazan `orders.settle` cron'u (`jobs/scheduler.ts`, günlük 02:15 UTC)
+ * donmuş sonucu kesimden SONRAKİ ilk tikte öder — o saat ödeme gecikmesidir,
+ * kesim değil. 02:15'i yollamak, son 2 sa 15 dk'da yapılan katkıyı bu haftaya
+ * sayılıyormuş gibi gösterirdi; iOS aynı ekranda "CLOSES IN"i zaten
+ * `weekKey + 7 gün 00:00 UTC`den hesaplıyor (tek rol, tek an).
+ *
+ * Kesim `utcWeekKey`e KARŞI doğrulanır: anahtar tam bu anda dönmüyorsa (geçersiz
+ * anahtar, Pazartesi olmayan tarih, ya da `utcWeekKey`in sınırı kaydırılmış)
+ * `null` döner — iOS kartı karanlık kalır, uydurma geri sayım yok.
+ */
+export function convergenceSettlementAt(weekKey: string): string | null {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(weekKey)) return null;
+  const bas = Date.parse(`${weekKey}T00:00:00.000Z`);
+  if (!Number.isFinite(bas)) return null;
+  const kesim = bas + HAFTA_MS;
+  if (utcWeekKey(new Date(bas)) !== weekKey) return null;
+  if (utcWeekKey(new Date(kesim - 1)) !== weekKey || utcWeekKey(new Date(kesim)) === weekKey) return null;
+  return new Date(kesim).toISOString();
+}
+
 // ── Order türetme (server-authoritative, hafif cache) ────────────────────────
 
 /** Order → halk adı (feed "joined the Stormborn" vb). */
@@ -223,6 +256,11 @@ export interface OrderVanguardItem {
 export interface OrderStandings {
   available: boolean;
   weekKey?: string;
+  /**
+   * `weekKey` haftasının kesim anı, ISO 8601 UTC (`convergenceSettlementAt`).
+   * `null` = türetilemedi → istemci geri sayım göstermez. `available:false`ta yok.
+   */
+  settlementAt?: string | null;
   orders?: OrderStanding[];
   me?: { order: OrderKey; points: number; rank: number | null } | null;
   /** Senin Order'ının son rezonanslı anları (sosyal-kanıt — "yalnız değilsin"). */
@@ -375,7 +413,8 @@ export async function getOrderStandings(userId: string, now: Date = new Date()):
     crests = crestCount;
   }
 
-  return { available: true, weekKey, orders, me, feed, vanguard, lastWin, crests };
+  const settlementAt = convergenceSettlementAt(weekKey);
+  return { available: true, weekKey, settlementAt, orders, me, feed, vanguard, lastWin, crests };
 }
 
 // ── Convergence settlement (Faz 3) ───────────────────────────────────────────
