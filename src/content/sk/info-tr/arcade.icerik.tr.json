@@ -1,7 +1,7 @@
 {
  "grup": "arcade",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "arcade.page": {
    "baslik": "Arcade",
@@ -29,7 +29,7 @@
     "Giriş: 1 gold. Bahis: ortak bakiyenden $10, $50, $100 ya da $500 sanal dolar; biri yetmezse hiçbiri alınmaz.",
     "Geri sayım ve gerçek oyuncular girdikçe oynayan oranlar heyecanı verir."
    ],
-   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold’un geri gelir. Giriş, turu kilitlenince Günlük Seri’ni sürdürür.",
+   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold'un geri gelir. Giriş, turu kilitlenince Günlük Seri'ni sürdürür.",
    "dengeler": [
     "Dengesiz bir havuzda küçük taraf bir dakikada ~10x alabilir.",
     "Alt hesaplar dengesiz turlarda ana hesaba sanal dolar aktarabilir."
@@ -50,7 +50,7 @@
    "baslik": "Ortak havuz",
    "nedir": "Turdaki her gerçek bahis tek potta durur.",
    "nasil": [
-    "Kaybedenlerin bahisleri kazananlara koydukları oranda gider. Kazanan tarafı kimse seçmediyse bahis kurulmamıştır: her bahis geri gelir, giriş gold’u harcanmış kalır.",
+    "Kaybedenlerin bahisleri kazananlara koydukları oranda gider. Kazanan tarafı kimse seçmediyse bahis kurulmamıştır: her bahis geri gelir, giriş gold'u harcanmış kalır.",
     "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, bahis dahil.",
     "Küçük taraf kazanınca ikramiye olur.",
     "Kapanış kilit fiyatına eşitse herkes bahsini geri alır.",

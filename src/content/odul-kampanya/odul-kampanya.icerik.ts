@@ -13,8 +13,9 @@
  *     aynı satırdan okunur, uydurma yok.
  *   · Ad (`name`) çevrilmez (F3.1 [K], `content-hydrate.ts` başlığı); yalnız
  *     açıklama [Ç].
- *   · TR `durum: 'pending'` — yazıldı ama onaylanmadı (KARAR 23 onayı ayrı).
- *     Pending iken TR isteyen oyuncu EN okur; onay `durum: 'onayli'` ile açılır.
+ *   · TR `durum` — `pending` iken TR isteyen oyuncu EN okur; `onayli` iken TR.
+ *     Onay ayrı turda (KARAR 23, yazan onaylamaz): 2026-10-02 `sk-tr-onay`
+ *     onayladı ve "{gunluk} sanal $" çift `$`ını "sanal $ olarak {gunluk}" yaptı.
  *
  * Nöbet: `tests/icerik/p1x-oyuncu-metni.test.ts`.
  */
@@ -34,9 +35,9 @@ export const KAMPANYA_METINLERI: Readonly<Record<string, KampanyaMetni>> = {
         + 'there is nothing to buy here.',
     },
     tr: {
-      durum: 'pending',
+      durum: 'onayli',
       aciklama:
-        'İlk {gun} gün boyunca her gün {gunluk} sanal $. Geri gelerek kazanılır — '
+        'İlk {gun} gün boyunca her gün sanal $ olarak {gunluk}. Geri gelerek kazanılır — '
         + 'burada satın alınacak bir şey yok.',
     },
   },

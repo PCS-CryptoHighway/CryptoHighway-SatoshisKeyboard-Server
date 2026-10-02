@@ -171,7 +171,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     expect(en('ch.pro.edge')).toContain('a +1 Keyboard trades at 2x');
     // P1X adı görünmez (h.34): bedel sanal $ (÷100) — 2 × 1_000_000_000 P1X = $20,000,000.
     expect(en('ch.pro.edge')).toContain('going to +2 costs 2 gold and $20,000,000');
-    expect(tr('ch.pro.edge')).toContain('2 gold ve $20,000,000');
+    expect(tr('ch.pro.edge')).toContain('2 gold ve $20.000.000'); // TR binlik ayıracı (katalogun TR biçimi; tr-denetim sayı kayması 0)
     expect(en('ch.pro.edge')).toMatch(/floor of 25%; Boost Scrolls add 5% each, up to five/);
   });
   it('ch.pro.equipment + ch.activity.loadout: üç yuva (user.item.service)', () => {

@@ -1,7 +1,7 @@
 {
  "grup": "arena",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "arena.page": {
    "baslik": "PvP Arena",
@@ -41,7 +41,7 @@
     "Herkes 1.200'den başlar.",
     "Değişim = 32 × (sonuç − beklenen sonuç); beklenen = 1 ÷ (1 + 10^((onun puanı − seninki) ÷ 400)).",
     "Güçlü rakibi yenmek daha çok kazandırır; zayıfa yenilmek daha çok kaybettirir.",
-    "Ligler: Copper, 1.100'den Iron, 1.300'den Steel, 1.500'den Titanium, 1.700'den Obsidian, 1.900'dan Genesis."
+    "Ligler: Copper, 1.100'den Iron, 1.300'den Steel, 1.500'den Titanium, 1.700'den Obsidian, 1.900'den Genesis."
    ],
    "prototip": "Başlangıç 1.200, K çarpanı 32, lig adları ve eşikler oyun içi değerlerdir. Puanını yalnız düellolar oynatır."
   },
@@ -51,11 +51,11 @@
    "nasil": [
     "Saate hizalı olarak her 10 dakikada bir royale başlar; bir sonrakine başlamadan önce istediğin an oturabilirsin.",
     "Piyasa BTC, ETH ve SOL arasında döner.",
-    "Her dakika ayaktakilerin en düşük PnL'i elenir; tam bir royale 19 dakika sürer.",
+    "Her dakika ayakta kalanlardan PnL'i en düşük olan elenir; tam bir royale 19 dakika sürer.",
     "Elenince pozisyonun kapanır; $1.000'dan kalan ve gold'un hemen ödenir. Sona kadar izleyebilirsin.",
     "Başlamadan çıkmak $1.000'ı ve pili iade eder."
    ],
-   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa royale iptal edilir ve iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve pili geri alır.",
+   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa royale iptal edilir ve girişler iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve pili geri alır.",
    "dengeler": [
     "Pozisyonsuz durmak kayıptan korur ama herkes yukarıdayken en düşük olmaktan korumaz."
    ]
@@ -75,7 +75,7 @@
    "nedir": "Her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablodan H2O ve gold.",
    "nasil": [
     "Düello gold'u: galibiyete 10, beraberliğe 5, mağlubiyete ve çekilmeye yok. Royale gold'u: 1.'ye 50, 2.'ye 30, 3.'ye 20, 4.–10.'ya 5, kalanlara 1 (oyun içi).",
-    "Kazanan epik, 2. ve 3. nadir bir kozmetik alır; royale bitince envantere eklenir.",
+    "Kazanan destansı, 2. ve 3. nadir bir kozmetik alır; royale bitince envantere eklenir.",
     "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; royale'de kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30."
    ],
    "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri royale bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez."

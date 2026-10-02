@@ -173,7 +173,7 @@ describe('E4 — başlangıç paketi: sanal $ (h.34) + kit (M2 G4), bir kez', ()
     expect(metin(TR[k])).toContain(trTutar);
   });
   it('wallet.starter: kit kalemleri koddan, eski "gelmez" cümlesi yok (EN+TR)', () => {
-    for (const [D, klavye] of [[EN, /Satoshi’s Keyboard Standard \+0 \(equipped\)/], [TR, /Satoshi’s Keyboard Standard \+0’ın \(kuşanılı\)/]] as const) {
+    for (const [D, klavye] of [[EN, /Satoshi’s Keyboard Standard \+0 \(equipped\)/], [TR, /Satoshi’s Keyboard Standard \+0'ın \(kuşanılmış\)/]] as const) {
       const m = D['wallet.starter'].prototip ?? '';
       expect(m).toContain(`${KIT_GOLD} gold`);
       expect(m).toContain(`${KIT_H2O} H2O`);

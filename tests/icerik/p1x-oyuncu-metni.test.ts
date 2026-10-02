@@ -302,12 +302,13 @@ describe('Y4 · KURULAN METİN — P1X yok, sayı ÷100', () => {
     expect(en).not.toMatch(P1X);
   });
 
-  it('TR pending iken TR isteyen oyuncu EN okur (onay ayrı · KARAR 23)', () => {
+  it('TR onaylı (KARAR 23 · ayrı tur 2026-10-02): TR isteyen oyuncu TR okur, tek $', () => {
     const metin = KAMPANYA_METINLERI['reward-campaign-new-user-daily'];
-    expect(metin.tr.durum).toBe('pending');
+    expect(metin.tr.durum).toBe('onayli');
     expect(metin.tr.aciklama).not.toMatch(P1X);
-    expect(kampanyaAciklamasi('reward-campaign-new-user-daily', 'tr', { gunlukP1x: 10, gun: 7 }))
-      .toBe(kampanyaAciklamasi('reward-campaign-new-user-daily', 'en', { gunlukP1x: 10, gun: 7 }));
+    const tr = kampanyaAciklamasi('reward-campaign-new-user-daily', 'tr', { gunlukP1x: 10, gun: 7 });
+    expect(tr).toBe('İlk 7 gün boyunca her gün sanal $ olarak $0.10. Geri gelerek kazanılır — burada satın alınacak bir şey yok.');
+    expect(tr?.match(/\$/g)?.length).toBe(2);
   });
 
   it('her kayıtlı kampanya metninde P1X yok (EN + TR)', () => {

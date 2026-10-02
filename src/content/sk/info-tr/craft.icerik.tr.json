@@ -1,7 +1,7 @@
 {
  "grup": "craft",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "craft.mode": {
    "baslik": "Fun ya da Ranked",
@@ -11,7 +11,7 @@
     "Tasarım, henüz oyunda değil: Ranked 1x başına 1 gold + 1 H2O ister; ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Tasarım, henüz oyunda değil: Ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
    ],
-   "prototip": "Bugün FUN | RANKED pili rayı değiştirir; piller, ödüller ve Ranked’in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
+   "prototip": "Bugün FUN | RANKED düğmesi rayı değiştirir; piller, ödüller ve Ranked'in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
   },
   "craft.battery": {
    "baslik": "Ranked pili",
@@ -94,7 +94,7 @@
   },
   "craft.cutoff": {
    "baslik": "Kesim",
-   "nedir": "Her 24 saatte, 00:00 UTC'de, tablolar yeniden başlar; Fun ve Arcade tabloları ödenir.",
+   "nedir": "Her 24 saatte bir, 00:00 UTC'de, tablolar yeniden başlar; Fun ve Arcade tabloları ödenir.",
    "nasil": [
     "Ödüller kesimdeki sıralamayı izler; H2O ve gold oyunun içinde işlenir. Tasarım, henüz oyunda değil: KEYS ve H2O'nun saniyeler içinde kazananın zincirdeki cüzdanına düşmesi (Solana 400 ms ile birkaç saniyede onaylar).",
     "Tasarım, henüz oyunda değil: haftalık ve aylık ödüllerin kendi kesimlerinde ödenmesi; sezon KEYS'inin itirazlar için 7 gün beklemesi.",

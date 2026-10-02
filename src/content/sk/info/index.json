@@ -23,7 +23,13 @@
   "durum": "kismi",
   "onayli": [
    "agent",
+   "arcade",
+   "arena",
+   "bar",
+   "boards",
+   "ch",
    "council",
+   "craft",
    "events",
    "forge",
    "gift",
@@ -33,7 +39,9 @@
    "landing",
    "launch",
    "legend",
+   "lfa",
    "manip",
+   "mf",
    "notify",
    "packs",
    "perps",
@@ -47,21 +55,13 @@
    "transparency",
    "trial",
    "vote",
+   "wallet",
    "week"
   ],
   "bekleyen": [
-   "arcade",
-   "arena",
-   "bar",
-   "boards",
    "btcfall",
-   "ch",
-   "craft",
-   "lfa",
-   "mf",
    "overlay",
-   "train",
-   "wallet"
+   "train"
   ]
  }
 }
