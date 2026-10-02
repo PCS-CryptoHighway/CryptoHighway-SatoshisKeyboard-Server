@@ -632,7 +632,7 @@ describe('J8 · akış, zil, okundu, imleç, dürtme, tercih', () => {
     expect(f.body.unread).toBe(3);
     expect(anahtarlar(f.body.messages[0])).toEqual(['createdAt', 'data', 'id', 'kind', 'notice', 'noticeKind', 'pushed', 'readAt', 'text']);
     const tur = Object.fromEntries(f.body.messages.map((m: { kind: string; text: { en: string; tr: string } }) => [m.kind, m.text]));
-    expect(tur.WATCH_MOVE.en).toBe('SOL moved −9.38% in five minutes. Say "brief sol" for a reading.');
+    expect(tur.WATCH_MOVE.en).toBe('SOL moved -9.38% in five minutes. Say "brief sol" for a reading.');
     expect(tur.CONDITION_HIT.en).toBe('SOL is below $150.000, now $145.000. I filled a SHORT on SOL. Press the key if you still want it.');
     expect(tur.CONDITION_HIT.tr).toBe('SOL $150.000 altında, şimdi $145.000. SOL için SHORT formunu doldurdum. Hâlâ istiyorsan tuşa sen bas.');
     expect(tur.LIQUIDATION_CLOSE.en).toMatch(/^Your BTC long is close to liquidation: \$9\d,\d{3}\.\d{2} against \$9\d,\d{3}\.\d{2}\. Say "close" and I arm the key\.$/);

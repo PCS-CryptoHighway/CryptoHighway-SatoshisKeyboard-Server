@@ -72,6 +72,7 @@ import type { Rarity } from '../sk-klavye/cosmetics.rules';
 import { MARKET_BY_ID, type MarketId } from '../sk-cekirdek/sk.config';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { p1xToUsd, usdToP1x } from '../sk-terminal/p1x';
+import { sanalDolarMetni } from '../sk-cekirdek/para.rules';
 import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import {
   LASER_RUN_TTL_MS,
@@ -607,7 +608,7 @@ export async function odakBasla(
         });
       } catch (e) {
         if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
-          throw new HttpError(409, `A focus session needs $${FOCUS_STAKE_USD} in the wallet`, { stakeUsd: FOCUS_STAKE_USD }, 'NO_FUNDS');
+          throw new HttpError(409, `A focus session needs ${sanalDolarMetni(usdToP1x(FOCUS_STAKE_USD), 'en')} in the wallet`, { stakeUsd: FOCUS_STAKE_USD }, 'NO_FUNDS');
         }
         throw e;
       }

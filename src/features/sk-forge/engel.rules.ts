@@ -45,6 +45,7 @@
  */
 
 import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
+import { P1X_PER_DOLAR, sanalDolarMetni, type ParaDili } from '../sk-cekirdek/para.rules'
 import {
   calibrateKeysFirst,
   capProblem,
@@ -136,6 +137,9 @@ export function masterEngeli(kind: ForgeItemKind, step: ForgeStep, master: Forge
 
 const para = (n: number) => n.toLocaleString('en-US')
 
+/** Sanal $ bedeli (KARAR 52): $ → cent, her dil kendi kuralıyla, iki hane. */
+const dolar = (usd: number, dil: ParaDili) => sanalDolarMetni(Math.round(usd * P1X_PER_DOLAR), dil)
+
 /**
  * Oyuncunun okuduğu tek satır, EN + TR. Master satırlarının EN'i
  * `capProblem`le BİREBİR (test). T18: mekaniğin adı Quantum Reforge; fiil
@@ -186,8 +190,9 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
       return { en: `This step needs ${para(e.gold ?? 0)} gold.`, tr: `Bu adım ${para(e.gold ?? 0)} gold ister.` }
     case 'NO_FUNDS':
       return {
-        en: `This step needs $${para(e.usd ?? 0)} in virtual dollars.`,
-        tr: `Bu adım $${para(e.usd ?? 0)} sanal dolar ister.`,
+        // KARAR 52 (g): TR'de birim bir kez — "sanal $X", "$X sanal dolar" değil.
+        en: `This step needs ${dolar(e.usd ?? 0, 'en')} in virtual dollars.`,
+        tr: `Bu adım sanal ${dolar(e.usd ?? 0, 'tr')} ister.`,
       }
     case 'NO_KEYS': {
       // KEYS'in tek kaynağı (h.42): kesimdeki sıralama ödülü (Ranked kulvarları, haftalık,

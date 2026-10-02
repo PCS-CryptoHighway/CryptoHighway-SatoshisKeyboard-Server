@@ -30,17 +30,89 @@ export function p1xtenDolar(p1x: number): number {
 }
 
 /**
- * Oyuncuya giden METİNDEKİ tutar: P1X → `$81,100.00` (sanal $, P1X adı yok).
- * iOS `SKSanalDolar.metin` ile aynı biçim: en-US gruplama, her zaman iki
- * hane, yarım sıfırdan uzağa, dil değişse de biçim değişmez. Negatif `-$0.75`;
- * sonlu değilse `—` (sayı uydurulmaz). 1 P1X = 1 cent ⇒ bölme yok, kayıp yok.
+ * Oyuncunun seçili dili (KARAR 52 b): uygulamanın dili, cihaz bölgesi değil.
+ * Sunucuda istekteki `req.locale` (`resolveLocale.ts` › `AppLocale`) ile aynı
+ * iki değer; saf dosya oradan import etmez (express yok).
  */
-export function sanalDolarMetni(p1x: number): string {
+export type ParaDili = 'en' | 'tr'
+
+/** CLDR ayraçları (KARAR 52 a): EN `10,000.50` · TR `10.000,50`. */
+const AYRAC: Readonly<Record<ParaDili, { binlik: string; ondalik: string }>> = {
+  en: { binlik: ',', ondalik: '.' },
+  tr: { binlik: '.', ondalik: ',' },
+}
+
+/**
+ * CLDR kısa biçim harfleri (KARAR 52 f): EN `$1.2K` · TR `$1,2 B`. TR'de
+ * sayı ile harf arasındaki boşluk CLDR'deki gibi BÖLÜNMEZ (U+00A0): satır
+ * sonunda `$1,2` ile `Mn` ayrılmaz. Node `Intl('tr-TR')` aynısını basar.
+ */
+const KISA_HARF: Readonly<Record<ParaDili, readonly string[]>> = {
+  en: ['', 'K', 'M', 'B', 'T'],
+  tr: ['', '\u00A0B', '\u00A0Mn', '\u00A0Mr', '\u00A0Tn'],
+}
+
+function grupla(tamsayi: number, binlik: string): string {
+  return tamsayi.toString().replace(/\B(?=(\d{3})+(?!\d))/g, binlik)
+}
+
+/** Tamsayı bölme, −∞'a doğru (negatif tutar küçük görünmez). `%` tamsayıda kesin. */
+function asagiBol(a: number, b: number): number {
+  const kalan = ((a % b) + b) % b
+  return (a - kalan) / b
+}
+
+/**
+ * Oyuncuya giden METİNDEKİ tutar: P1X → sanal $ (P1X adı yok), oyuncunun
+ * dilinin kuralıyla (KARAR 52 · `KARAR-NOTU-SANAL-DOLAR-2026-10-02.md` §3):
+ *   EN `$10,000.00` · `-$0.75`   TR `$10.000,00` · `-$0,75`
+ * `$` iki dilde önde, boşluksuz (c); eksi ASCII `-` (d); her zaman iki hane
+ * (e); sonlu değilse `—` (sayı uydurulmaz). 1 P1X = 1 cent ⇒ bölme yok,
+ * kayıp yok. `dil` ZORUNLU: varsayılan olsaydı TR cümlede sessizce en-US
+ * kalırdı (bulgunun kendisi). Aynı vektör tablosu iOS/RN/web'de (not §4).
+ */
+export function sanalDolarMetni(p1x: number, dil: ParaDili): string {
   if (!Number.isFinite(p1x)) return '—'
+  const { binlik, ondalik } = AYRAC[dil]
   const cent = Math.round(Math.abs(p1x))
-  const dolar = Math.floor(cent / P1X_PER_DOLAR).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',')
+  const dolar = grupla(Math.floor(cent / P1X_PER_DOLAR), binlik)
   const kurus = String(cent % P1X_PER_DOLAR).padStart(2, '0')
-  return (p1x < 0 && cent !== 0 ? '-' : '') + '$' + dolar + '.' + kurus
+  return (p1x < 0 && cent !== 0 ? '-' : '') + '$' + dolar + ondalik + kurus
+}
+
+/**
+ * Kısa büyüklük (KARAR 52 f): EN `$1.2K · $1.2M · $3.4B` · TR `$1,2 B ·
+ * $1,2 Mn · $3,4 Mr`. Yalnız ayraç ve harf CLDR'den; yuvarlama YÖNÜ bizim:
+ * SAYI POLİTİKASI §7b.5 — aşağı (−∞), `Intl`in yuvarlaması kullanılmaz
+ * ($1.25M → `$1.2M`, `$1.3M` değil). iOS `SKSanalDolar.kisa` ile aynı
+ * kurallar: $1000 altı ondalıksız tam sayı (aşağı), bir ondalık, `.0`/`,0`
+ * düşer, negatifte `-$`. Tek fark (bilerek): iOS negatifte 999.9'a kırpar
+ * (`-$999.9K`), burada `Intl` gibi kademe atlar (`-$1M`) — kırpma kaybı
+ * küçük gösterir. Kesin tamsayı aritmetiği (cent), float yuvarlaması yok.
+ */
+export function sanalDolarKisaMetni(p1x: number, dil: ParaDili): string {
+  if (!Number.isFinite(p1x)) return '—'
+  const cent = Math.round(p1x)
+  const dolar = asagiBol(cent, P1X_PER_DOLAR)
+  const isaret = dolar < 0 ? '-' : ''
+  const mutlak = Math.abs(dolar)
+  if (mutlak < 1000) return isaret + '$' + mutlak
+  const harfler = KISA_HARF[dil]
+  let kademe = Math.min(Math.floor((String(mutlak).length - 1) / 3), harfler.length - 1)
+  // Onda birler: cent ÷ 10^(3·kademe + 1), −∞'a.
+  let onda = asagiBol(cent, 10 ** (3 * kademe + 1))
+  // Negatifte −∞'a yuvarlama 1000.0'a varabilir (-$999,950 → -1000.0K):
+  // kademe ATLAR (-$1M). 999.9'a kırpmak kaybı küçük gösterirdi (§7b.5);
+  // pozitif tutar aşağı yuvarlandığından buraya hiç varmaz. `Intl` aynısı.
+  if (Math.abs(onda) >= 10_000 && kademe < harfler.length - 1) {
+    kademe += 1
+    onda = asagiBol(cent, 10 ** (3 * kademe + 1))
+  }
+  const m = Math.abs(onda)
+  const { binlik, ondalik } = AYRAC[dil]
+  const kesir = m % 10
+  return (onda < 0 ? '-' : '') + '$' + grupla(Math.floor(m / 10), binlik)
+    + (kesir ? ondalik + kesir : '') + harfler[kademe]
 }
 
 /**

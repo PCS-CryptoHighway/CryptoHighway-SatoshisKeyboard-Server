@@ -3,7 +3,8 @@ import path from 'path';
 import { sanalDolarMetni } from '../../src/features/sk-cekirdek/para.rules';
 import { kampanyaAciklamasi, tekGunlukOdul } from '../../src/features/reward/campaign/kampanya-metni';
 import { KAMPANYA_METINLERI } from '../../src/content/odul-kampanya/odul-kampanya.icerik';
-import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
+import { odulOzeti, odulOzetiYerel } from '../../src/features/leaderboard/reward/odul-ozeti';
+import { engelMetni } from '../../src/features/sk-forge/engel.rules';
 
 /**
  * P1X ADI OYUNCUYA GİDEN DİZEDE YOK (2026-10-02 · iOS K1–K4 bulgusu).
@@ -18,7 +19,8 @@ import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
  * ═══ ROL KURALI (iOS C8-P1X ile aynı) ═══════════════════════════════════
  *   R1 ad (cümle) → EN "virtual $" · TR "sanal $"
  *   R2 kısa etiket → "$"
- *   R3 metindeki sayı ÷100, `$` önekli, `sanalDolarMetni` (iOS SKSanalDolar.metin)
+ *   R3 metindeki sayı ÷100, `$` önekli, `sanalDolarMetni(p1x, dil)` — her dil
+ *      kendi kuralıyla (KARAR 52; vektörler `sanal-dolar-bicimi.test.ts`)
  *
  * ═══ YASA ════════════════════════════════════════════════════════════════
  * Y1 · İÇERİK JSON — `src/content/sk/{info,info-tr,i18n}` değerlerinde P1X yok
@@ -285,15 +287,21 @@ describe('P1X ADI OYUNCUYA GİDEN DİZEDE YOK', () => {
 });
 
 describe('Y4 · KURULAN METİN — P1X yok, sayı ÷100', () => {
-  it('sanalDolarMetni = iOS SKSanalDolar.metin', () => {
-    expect(sanalDolarMetni(10)).toBe('$0.10');
-    expect(sanalDolarMetni(70)).toBe('$0.70');
-    expect(sanalDolarMetni(500)).toBe('$5.00');
-    expect(sanalDolarMetni(1_000_000)).toBe('$10,000.00');
-    expect(sanalDolarMetni(2_000_000_000)).toBe('$20,000,000.00');
-    expect(sanalDolarMetni(-75)).toBe('-$0.75');
-    expect(sanalDolarMetni(0)).toBe('$0.00');
-    expect(sanalDolarMetni(Number.NaN)).toBe('—');
+  it('sanalDolarMetni: EN = iOS SKSanalDolar.metin · TR CLDR (KARAR 52)', () => {
+    expect(sanalDolarMetni(10, 'en')).toBe('$0.10');
+    expect(sanalDolarMetni(70, 'en')).toBe('$0.70');
+    expect(sanalDolarMetni(500, 'en')).toBe('$5.00');
+    expect(sanalDolarMetni(1_000_000, 'en')).toBe('$10,000.00');
+    expect(sanalDolarMetni(2_000_000_000, 'en')).toBe('$20,000,000.00');
+    expect(sanalDolarMetni(-75, 'en')).toBe('-$0.75');
+    expect(sanalDolarMetni(0, 'en')).toBe('$0.00');
+    expect(sanalDolarMetni(Number.NaN, 'en')).toBe('—');
+    expect(sanalDolarMetni(10, 'tr')).toBe('$0,10');
+    expect(sanalDolarMetni(1_000_000, 'tr')).toBe('$10.000,00');
+    expect(sanalDolarMetni(2_000_000_000, 'tr')).toBe('$20.000.000,00');
+    expect(sanalDolarMetni(-75, 'tr')).toBe('-$0,75');
+    expect(sanalDolarMetni(0, 'tr')).toBe('$0,00');
+    expect(sanalDolarMetni(Number.NaN, 'tr')).toBe('—');
   });
 
   it('kampanya açıklaması: günlük 10 P1X × 7 gün → "$0.10 … 7 days", P1X yok', () => {
@@ -302,13 +310,13 @@ describe('Y4 · KURULAN METİN — P1X yok, sayı ÷100', () => {
     expect(en).not.toMatch(P1X);
   });
 
-  it('TR onaylı (KARAR 23 · ayrı tur 2026-10-02): TR isteyen oyuncu TR okur, tek $', () => {
+  it('TR onaylı (KARAR 23 · ayrı tur 2026-10-02; KARAR 52 g biçimi): TR okur, "sanal $X", tek $', () => {
     const metin = KAMPANYA_METINLERI['reward-campaign-new-user-daily'];
     expect(metin.tr.durum).toBe('onayli');
     expect(metin.tr.aciklama).not.toMatch(P1X);
     const tr = kampanyaAciklamasi('reward-campaign-new-user-daily', 'tr', { gunlukP1x: 10, gun: 7 });
-    expect(tr).toBe('İlk 7 gün boyunca her gün sanal $ olarak $0.10. Geri gelerek kazanılır — burada satın alınacak bir şey yok.');
-    expect(tr?.match(/\$/g)?.length).toBe(2);
+    expect(tr).toBe('İlk 7 gün boyunca her gün sanal $0,10. Geri gelerek kazanılır — burada satın alınacak bir şey yok.');
+    expect(tr?.match(/\$/g)?.length).toBe(1);
   });
 
   it('her kayıtlı kampanya metninde P1X yok (EN + TR)', () => {
@@ -328,9 +336,20 @@ describe('Y4 · KURULAN METİN — P1X yok, sayı ÷100', () => {
   });
 
   it('ödül özeti (bildirim gövdesi): P1X/PCS tutarı sanal $', () => {
-    expect(odulOzeti([{ type: 'P1X', amount: 250 }])).toBe('$2.50');
-    expect(odulOzeti([{ type: 'PCS', amount: 1_000_000 }])).toBe('$10,000.00');
-    expect(odulOzeti([{ type: 'P1X' }])).not.toMatch(P1X);
+    expect(odulOzeti([{ type: 'P1X', amount: 250 }], 'en')).toBe('$2.50');
+    expect(odulOzeti([{ type: 'PCS', amount: 1_000_000 }], 'en')).toBe('$10,000.00');
+    expect(odulOzeti([{ type: 'PCS', amount: 1_000_000 }], 'tr')).toBe('$10.000,00');
+    expect(odulOzeti([{ type: 'P1X' }], 'en')).toBe('? virtual $');
+    expect(odulOzeti([{ type: 'P1X' }], 'tr')).toBe('? sanal $');
+    // Bildirim yuvası iki dili taşır; cihaz kendi dilini okur.
+    expect(odulOzetiYerel([{ type: 'P1X', amount: 1_000_000 }])).toEqual({ 'tr-TR': '$10.000,00', 'en-US': '$10,000.00' });
+  });
+
+  it('forge engeli NO_FUNDS: tutar dilin kuralıyla, TR birim bir kez (KARAR 52 g)', () => {
+    const m = engelMetni({ kod: 'NO_FUNDS', usd: 10_000 });
+    expect(m.en).toBe('This step needs $10,000.00 in virtual dollars.');
+    expect(m.tr).toBe('Bu adım sanal $10.000,00 ister.');
+    expect(m.tr.match(/\$/g)?.length).toBe(1);
   });
 
   it('tohum açıklamayı içerik kaynağından kurar (P1X literali yok)', () => {

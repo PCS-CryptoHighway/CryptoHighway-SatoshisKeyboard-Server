@@ -1,0 +1,150 @@
+#!/usr/bin/env python3
+"""SANAL $ BİÇİMİ NÖBETİ — mutasyon koşumu (KARAR 52 · 2026-10-02).
+
+Nöbetler: `tests/icerik/sanal-dolar-bicimi.test.ts` (ortak vektör + Intl
+taraması), `tests/icerik/tr-para-bicimi.test.ts` (el yazısı TR/EN biçim),
+`tests/icerik/p1x-oyuncu-metni.test.ts` (kurulan metin), `tests/kunye/
+kunye-uc-blok.test.ts`, `tests/reward/odul-haberi.test.ts`.
+
+Her mutasyon kararın bir maddesini bozar; nöbet KIRMIZI olmalı. Kontroller
+(yorum, EN metinde EN biçim) YEŞİL kalmalı. Eşleşmeyen değiştirme
+"UYGULANMADI" yazar ve karne kırmızıdır. Yedek önce diske (`*.MUTYEDEK`).
+
+Koşum (test DB'si + kendi Redis'i ortamda, ORKESTRA.md › Tuzaklar):
+  DATABASE_URL=…_test REDIS_URL=redis://127.0.0.1:<port> \
+    python3 tools/nobet/sanal-dolar-bicimi-mutasyon.py
+"""
+from __future__ import annotations
+
+import os
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+NOBETLER = [
+    "tests/icerik/sanal-dolar-bicimi.test.ts",
+    "tests/icerik/tr-para-bicimi.test.ts",
+    "tests/icerik/p1x-oyuncu-metni.test.ts",
+    "tests/kunye/kunye-uc-blok.test.ts",
+    "tests/reward/odul-haberi.test.ts",
+]
+PARA = "src/features/sk-cekirdek/para.rules.ts"
+
+# (ad, beklenen, kural, dosya, eski, yeni)
+MUTASYONLAR = [
+    ("M1", "KIRMIZI", "a · TR ayraçları en-US", PARA,
+     "tr: { binlik: '.', ondalik: ',' },", "tr: { binlik: ',', ondalik: '.' },"),
+    ("M2", "KIRMIZI", "a · dil yok sayıldı (hep EN)", PARA,
+     "const { binlik, ondalik } = AYRAC[dil]\n  const cent = Math.round(Math.abs(p1x))",
+     "const { binlik, ondalik } = AYRAC.en\n  const cent = Math.round(Math.abs(p1x))"),
+    ("M3", "KIRMIZI", "c · $ sonda", PARA,
+     "return (p1x < 0 && cent !== 0 ? '-' : '') + '$' + dolar + ondalik + kurus",
+     "return (p1x < 0 && cent !== 0 ? '-' : '') + dolar + ondalik + kurus + ' $'"),
+    ("M4", "KIRMIZI", "d · eksi U+2212", PARA,
+     "return (p1x < 0 && cent !== 0 ? '-' : '') + '$'", "return (p1x < 0 && cent !== 0 ? '\u2212' : '') + '$'"),
+    ("M5", "KIRMIZI", "e · iki hane düştü", PARA,
+     "const kurus = String(cent % P1X_PER_DOLAR).padStart(2, '0')", "const kurus = String(cent % P1X_PER_DOLAR)"),
+    ("M6", "KIRMIZI", "f · kısa yuvarlama half-up (Intl gibi)", PARA,
+     "let onda = asagiBol(cent, 10 ** (3 * kademe + 1))", "let onda = Math.round(cent / 10 ** (3 * kademe + 1))"),
+    ("M7", "KIRMIZI", "f · TR kısa harfler EN", PARA,
+     "tr: ['', '\\u00A0B', '\\u00A0Mn', '\\u00A0Mr', '\\u00A0Tn'],", "tr: ['', 'K', 'M', 'B', 'T'],"),
+    ("M8", "KIRMIZI", "f · bölünmez boşluk düz boşluk", PARA,
+     "tr: ['', '\\u00A0B', '\\u00A0Mn', '\\u00A0Mr', '\\u00A0Tn'],", "tr: ['', ' B', ' Mn', ' Mr', ' Tn'],"),
+    ("M9", "KIRMIZI", "f · negatif 999.9'a kırpıldı (kayıp küçük)", PARA,
+     "    kademe += 1\n    onda = asagiBol(cent, 10 ** (3 * kademe + 1))", "    onda = onda < 0 ? -9_999 : 9_999"),
+    ("M10", "KIRMIZI", "h · künye TR bloğu EN tutar", "src/features/items/kunye/kunye.derle.ts",
+     "dolar: sanalDolarMetni(p.p1xCost, 'tr'),", "dolar: sanalDolarMetni(p.p1xCost, 'en'),"),
+    ("M11", "KIRMIZI", "h · ödül özeti TR'de EN söz", "src/features/leaderboard/reward/odul-ozeti.ts",
+     "tr: { tanimsiz: 'ÖDÜL TANIMSIZ', bilinmeyenTutar: '? sanal $',", "tr: { tanimsiz: 'ÖDÜL TANIMSIZ', bilinmeyenTutar: '? virtual $',"),
+    ("M12", "KIRMIZI", "h · bildirim tek dil (yerel harita düştü)", "src/features/leaderboard/reward/odul-ozeti.ts",
+     "return { 'tr-TR': odulOzeti(rewards, 'tr', adlar),", "return { 'tr-TR': odulOzeti(rewards, 'en', adlar),"),
+    ("M13", "KIRMIZI", "g · forge TR çift birim geri geldi", "src/features/sk-forge/engel.rules.ts",
+     "tr: `Bu adım sanal ${dolar(e.usd ?? 0, 'tr')} ister.`,", "tr: `Bu adım ${dolar(e.usd ?? 0, 'tr')} sanal dolar ister.`,"),
+    ("M14", "KIRMIZI", "g · kampanya TR çift birim geri geldi", "src/content/odul-kampanya/odul-kampanya.icerik.ts",
+     "'İlk {gun} gün boyunca her gün sanal {gunluk}.", "'İlk {gun} gün boyunca her gün sanal $ olarak {gunluk}."),
+    ("M15", "KIRMIZI", "b · kampanya tutarı cümlenin dilinde değil", "src/features/reward/campaign/kampanya-metni.ts",
+     ".replace(/\\{gunluk\\}/g, sanalDolarMetni(sayilar.gunlukP1x, dil))", ".replace(/\\{gunluk\\}/g, sanalDolarMetni(sayilar.gunlukP1x, 'en'))"),
+    ("M16", "KIRMIZI", "S7 · ⓘ TR en-US kalıntı geri geldi", "src/content/sk/info-tr/overlay.icerik.tr.json",
+     "yalnız $10.000 ve üstüyle", "yalnız $10,000 ve üstüyle"),
+    ("M17", "KIRMIZI", "S8 · ⓘ TR EN kısa harf geri geldi", "src/content/sk/info-tr/terminal.icerik.tr.json",
+     "$150 B JUP'ta", "$150K JUP'ta"),
+    ("M18", "KIRMIZI", "c · kaynak izi TR $ sonda geri geldi", "src/content/sk/kaynak-izi/kayit.json",
+     "risk $100, başlangıç $10.000", "risk 100 $, başlangıç $10.000"),
+    ("M19", "KIRMIZI", "g · ⓘ TR çift birim geri geldi", "src/content/sk/info-tr/wallet.icerik.tr.json",
+     "bir kerelik sanal $10.000 eklenir", "bir kerelik $10.000 sanal dolar eklenir"),
+    ("M20", "KIRMIZI", "a · ⓘ EN'de TR grubu", "src/content/sk/info/wallet.icerik.json",
+     "a one-time $10,000 in virtual dollars", "a one-time $10.000 in virtual dollars"),
+    ("M21", "KIRMIZI", "T3 · TS TR alanı en-US", "src/content/av-defteri/av-defteri.icerik.ts",
+     "ornekTR: '$24.000,00 kaldı',", "ornekTR: '$24,000.00 kaldı',"),
+    ("K1", "YESIL", "KONTROL: yorumdaki en-US tutar oyuncuya gitmez", PARA,
+     "export const P1X_PER_DOLAR = 100\n", "export const P1X_PER_DOLAR = 100\n// kontrol: '$10,000' yorumda\n"),
+    ("K2", "YESIL", "KONTROL: EN metinde EN kısa biçim serbest", "src/content/sk/info/wallet.icerik.json",
+     "a one-time $10,000 in virtual dollars", "a one-time $10,000 ($10K) in virtual dollars"),
+]
+
+
+def yedek_yolu(p: Path) -> Path:
+    return p.with_name(p.name + ".MUTYEDEK")
+
+
+def artik_geri_yukle() -> None:
+    for p in KOK.rglob("*.MUTYEDEK"):
+        if "node_modules" in p.parts:
+            continue
+        hedef = p.with_name(p.name[: -len(".MUTYEDEK")])
+        shutil.move(str(p), str(hedef))
+        print(f"  ↺ yarım kalan mutasyon geri yüklendi: {hedef.relative_to(KOK)}")
+
+
+def kos() -> tuple[bool, str]:
+    r = subprocess.run(
+        ["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", "--verbose=false", *NOBETLER],
+        cwd=KOK, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+    )
+    cikti = r.stdout + r.stderr
+    sayim = next((l.strip() for l in cikti.splitlines() if l.strip().startswith("Tests:")), "Tests: ?")
+    return r.returncode == 0, sayim
+
+
+def main() -> int:
+    if not os.environ.get("DATABASE_URL", "").split("?")[0].endswith("_test"):
+        print("ÖLÇÜLEMEDİ: DATABASE_URL bir *_test veritabanı değil")
+        return 2
+    artik_geri_yukle()
+    karne: list[str] = []
+    yesil, sayim = kos()
+    karne.append(f"M0    taban                                   bekle=YESIL   sonuc={'YESIL' if yesil else 'KIRMIZI'}  {sayim}")
+    if not yesil:
+        print("\n".join(karne))
+        print("TABAN KIRMIZI — mutasyon karnesi anlamsız")
+        return 1
+    tuttu = kacirdi = uygulanmadi = 0
+    for ad, bekle, kural, dosya, eski, yeni in MUTASYONLAR:
+        p = KOK / dosya
+        metin = p.read_text(encoding="utf-8")
+        if metin.count(eski) != 1:
+            uygulanmadi += 1
+            karne.append(f"{ad:5} {kural:40} bekle={bekle:7} sonuc=UYGULANMADI  !!! ESLESMEDI — KANIT DEGIL !!!")
+            continue
+        shutil.copy2(p, yedek_yolu(p))
+        try:
+            p.write_text(metin.replace(eski, yeni), encoding="utf-8")
+            yesil, sayim = kos()
+        finally:
+            shutil.move(str(yedek_yolu(p)), str(p))
+        sonuc = "YESIL" if yesil else "KIRMIZI"
+        hukum = "TUTTU" if sonuc == bekle else "!!! KACIRDI !!!"
+        if sonuc == bekle:
+            tuttu += 1
+        else:
+            kacirdi += 1
+        karne.append(f"{ad:5} {kural:40} bekle={bekle:7} sonuc={sonuc:7}  {hukum}  {sayim}")
+    karne.append(f"TUTTU {tuttu}/{len(MUTASYONLAR)} · KACIRDI {kacirdi} · UYGULANMADI {uygulanmadi}")
+    print("\n".join(karne))
+    return 0 if kacirdi == 0 and uygulanmadi == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

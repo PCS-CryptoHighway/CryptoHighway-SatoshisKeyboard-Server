@@ -28,9 +28,12 @@ export function kampanyaAciklamasi(
   if (!metin) return null;
   if (!Number.isFinite(sayilar.gunlukP1x) || sayilar.gunlukP1x <= 0) return null;
   if (!Number.isInteger(sayilar.gun) || sayilar.gun <= 0) return null;
-  const sablon = locale === 'tr' && metin.tr.durum === 'onayli' ? metin.tr.aciklama : metin.en.aciklama;
+  // Sayı cümlenin dilinde yazılır (KARAR 52 b): TR `pending` iken cümle EN,
+  // tutar da EN.
+  const dil = locale === 'tr' && metin.tr.durum === 'onayli' ? 'tr' : 'en';
+  const sablon = dil === 'tr' ? metin.tr.aciklama : metin.en.aciklama;
   return sablon
-    .replace(/\{gunluk\}/g, sanalDolarMetni(sayilar.gunlukP1x))
+    .replace(/\{gunluk\}/g, sanalDolarMetni(sayilar.gunlukP1x, dil))
     .replace(/\{gun\}/g, String(sayilar.gun));
 }
 

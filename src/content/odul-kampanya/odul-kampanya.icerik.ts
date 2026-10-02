@@ -16,6 +16,9 @@
  *   · TR `durum` — `pending` iken TR isteyen oyuncu EN okur; `onayli` iken TR.
  *     Onay ayrı turda (KARAR 23, yazan onaylamaz): 2026-10-02 `sk-tr-onay`
  *     onayladı ve "{gunluk} sanal $" çift `$`ını "sanal $ olarak {gunluk}" yaptı.
+ *     KARAR 52 (g) (2026-10-02) TR biçimini sabitledi: "her gün sanal {gunluk}"
+ *     (tutar `$`ı bir kez taşır; ör. "her gün sanal $0,10") — kararın kendi
+ *     örneği, yeni cümle değil.
  *
  * Nöbet: `tests/icerik/p1x-oyuncu-metni.test.ts`.
  */
@@ -37,7 +40,7 @@ export const KAMPANYA_METINLERI: Readonly<Record<string, KampanyaMetni>> = {
     tr: {
       durum: 'onayli',
       aciklama:
-        'İlk {gun} gün boyunca her gün sanal $ olarak {gunluk}. Geri gelerek kazanılır — '
+        'İlk {gun} gün boyunca her gün sanal {gunluk}. Geri gelerek kazanılır — '
         + 'burada satın alınacak bir şey yok.',
     },
   },

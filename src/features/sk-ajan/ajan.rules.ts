@@ -103,9 +103,11 @@ export function odulVarMi(r: { totalKeyUnits: number; h2o: number; gold: number 
 }
 
 // ═══ Biçim (sk-prototype core/format.ts, aynen) ════════════════════════════
-// All numbers render in en-US (format.ts:1).
+// All numbers render in en-US (format.ts:1). Eksi ASCII `-` (KARAR 52 d —
+// CLDR iki dilde de; prototipin U+2212'si bırakıldı). TR fiyat/KEYS biçimi
+// KARAR 52 (i) ikinci dilimde.
 
-const MINUS = '−'
+const MINUS = '-'
 
 export function fmtNum(n: number, digits = 2): string {
   const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })

@@ -1,4 +1,10 @@
-import { sanalDolarMetni } from '../../sk-cekirdek/para.rules';
+import { sanalDolarMetni, type ParaDili } from '../../sk-cekirdek/para.rules';
+
+/** Özetin kendi sözcükleri, oyuncunun dilinde (KARAR 52 h). */
+const SOZ: Readonly<Record<ParaDili, { tanimsiz: string; bilinmeyenTutar: string; bilinmeyenTip: string }>> = {
+  en: { tanimsiz: 'REWARD UNDEFINED', bilinmeyenTutar: '? virtual $', bilinmeyenTip: 'UNKNOWN' },
+  tr: { tanimsiz: 'ÖDÜL TANIMSIZ', bilinmeyenTutar: '? sanal $', bilinmeyenTip: 'BİLİNMEYEN' },
+};
 
 /**
  * Ödül `Json`unu OKUNUR tek satıra çevirir — bildirimin gövdesi budur.
@@ -30,9 +36,15 @@ import { sanalDolarMetni } from '../../sk-cekirdek/para.rules';
  * ⚠ F3.1 YASASI: `Item.name` [K] — oyuncunun kazandığı ad TEK dildedir,
  * çevrilmez (`content-hydrate.ts` başlığı). Bu yüzden harita `kod → ad`dır,
  * `kod → {tr,en}` değil; TR ikizi ÜRETİLMEZ.
+ *
+ * ⚠ KARAR 52 (h · 2026-10-02): özet OYUNCUNUN DİLİNDE kurulur — `dil`
+ * zorunlu. Önceden tek dize iki dile gidiyordu: tutar en-US, boş liste TR
+ * (`ÖDÜL TANIMSIZ`), bilinmeyen tutar EN (`? virtual $`) — aynı satırda iki
+ * dil. Bildirim iki dili birden taşır (`odulOzetiYerel`), uç `req.locale` ile.
  */
-export function odulOzeti(rewards: unknown, adlar?: ReadonlyMap<string, string>): string {
-  if (!Array.isArray(rewards) || rewards.length === 0) return 'ÖDÜL TANIMSIZ';
+export function odulOzeti(rewards: unknown, dil: ParaDili, adlar?: ReadonlyMap<string, string>): string {
+  const soz = SOZ[dil];
+  if (!Array.isArray(rewards) || rewards.length === 0) return soz.tanimsiz;
   const parcalar = rewards.map(r => {
     const o = (r ?? {}) as { type?: unknown; amount?: unknown; itemCode?: unknown };
     // ⚠ `adet` YALNIZ item'a: para birimlerinde miktar zaten SATIRIN KENDİSİ.
@@ -46,12 +58,20 @@ export function odulOzeti(rewards: unknown, adlar?: ReadonlyMap<string, string>)
     // P1X adı oyuncuya görünmez (h.34): tutar sanal $ olarak yazılır (÷100).
     if (o.type === 'P1X' || o.type === 'PCS') {
       const p1x = o.amount == null ? NaN : Number(o.amount);
-      return Number.isFinite(p1x) ? sanalDolarMetni(p1x) : '? virtual $';
+      return Number.isFinite(p1x) ? sanalDolarMetni(p1x, dil) : soz.bilinmeyenTutar;
     }
     // Tanınmayan tip: SÖYLENİR, yutulmaz.
-    return `${adet}${String(o.type ?? 'BİLİNMEYEN')}`;
+    return `${adet}${String(o.type ?? soz.bilinmeyenTip)}`;
   });
   return parcalar.join(' + ');
+}
+
+/**
+ * Bildirim yuvası için iki dilli özet (`periyotEtiketi` deseni): değer yerel
+ * haritasıdır, `renderString` cihazın diline göre çözer.
+ */
+export function odulOzetiYerel(rewards: unknown, adlar?: ReadonlyMap<string, string>): Readonly<Record<string, string>> {
+  return { 'tr-TR': odulOzeti(rewards, 'tr', adlar), 'en-US': odulOzeti(rewards, 'en', adlar) };
 }
 
 /**

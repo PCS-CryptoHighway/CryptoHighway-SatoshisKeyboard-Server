@@ -101,7 +101,7 @@ export async function coinAsgariTutariniDenetle(
   if (tutar.lt(ASGARI_EMIR_P1X)) {
     throw new HttpError(
       400,
-      `Minimum order value is ${sanalDolarMetni(ASGARI_EMIR_P1X)}`,
+      `Minimum order value is ${sanalDolarMetni(ASGARI_EMIR_P1X, 'en')}`,
       {
         minimumP1x: ASGARI_EMIR_P1X,
         notionalP1x: tutar.toDecimalPlaces(2, Decimal.ROUND_DOWN).toString(),

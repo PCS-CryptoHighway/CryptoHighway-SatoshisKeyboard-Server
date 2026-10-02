@@ -174,7 +174,7 @@
    "nedir": "Bir LFA zincirinin beyaz ekranı ve siyah lazeri: dokun, atıl, vur.",
    "nasil": [
     "En çok dört parmak. Dokunuş vurur; yaklaşık 30 puntoluk kaydırma Dash’tir.",
-    "Sağ üçte bir yalnız $10,000 ve üstüyle Onegetsu vurur; yoksa dokunuş sayılır.",
+    "Sağ üçte bir yalnız $10.000 ve üstüyle Onegetsu vurur; yoksa dokunuş sayılır.",
     "Vuruş ve atılma sesleri en çok 80 ms’de bir çalar."
    ],
    "prototip": "Her vuruşu oyun sunucusu sayar."

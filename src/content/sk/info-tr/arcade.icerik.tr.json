@@ -26,7 +26,7 @@
     "Kilide en az 12 saniye kala çağrılan tura girersin; girişten sonra iptal yok.",
     "Giriş kilitte kapanır. Kilit fiyatı o andaki fiyattır; tur, bir tur uzunluğu sonra kapanır.",
     "Turlar saate hizalı ve bütün oyuncuların ortak: BTC ve SOL'de bir dakikalık turlar, listedeki her piyasada 5 ve 15 dakikalık turlar.",
-    "Giriş: 1 gold. Bahis: ortak bakiyenden $10, $50, $100 ya da $500 sanal dolar; biri yetmezse hiçbiri alınmaz.",
+    "Giriş: 1 gold. Bahis: ortak bakiyenden sanal $10, $50, $100 ya da $500; biri yetmezse hiçbiri alınmaz.",
     "Geri sayım ve gerçek oyuncular girdikçe oynayan oranlar heyecanı verir."
    ],
    "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold'un geri gelir. Giriş, turu kilitlenince Günlük Seri'ni sürdürür.",

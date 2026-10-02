@@ -142,15 +142,16 @@ export function blok2Derle(girdi: KunyeGirdi): Blok2Kademe {
   const alanlarEN = {
     tier: p.nextTier,
     lvl: String(p.nextDisplayLevel),
-    // P1X adı görünmez (h.34): maliyet sanal $ (÷100), iki dilde aynı biçim.
-    dolar: sanalDolarMetni(p.p1xCost),
+    // P1X adı görünmez (h.34): maliyet sanal $ (÷100); her blok kendi dilinin
+    // kuralıyla (KARAR 52 — TR cümlede `gold` TR, `dolar` TR: tek ayraç sistemi).
+    dolar: sanalDolarMetni(p.p1xCost, 'en'),
     gold: grupla(p.goldCost, 'EN'),
     fire: String(p.refineFireRequired),
   };
   const alanlarTR = {
     tier: p.nextTier,
     lvl: String(p.nextDisplayLevel),
-    dolar: sanalDolarMetni(p.p1xCost),
+    dolar: sanalDolarMetni(p.p1xCost, 'tr'),
     gold: grupla(p.goldCost, 'TR'),
     fire: String(p.refineFireRequired),
   };

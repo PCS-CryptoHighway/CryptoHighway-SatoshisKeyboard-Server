@@ -214,7 +214,7 @@ export async function kasaTakasi(
     if (tutar.exactP1x.lt(KASA_ASGARI_P1X)) {
       throw new HttpError(
         400,
-        `Minimum trade is ${sanalDolarMetni(KASA_ASGARI_P1X)}`,
+        `Minimum trade is ${sanalDolarMetni(KASA_ASGARI_P1X, 'en')}`,
         { minimumP1x: KASA_ASGARI_P1X, exactP1x: tutar.exactP1x.toString() },
         'COIN_NOTIONAL_BELOW_MINIMUM',
       );

@@ -116,8 +116,9 @@ describe('ÖDÜL HABERİ · iki yolun ikisi de konuşur', () => {
     expect(SERVIS).toContain(SABLON);
     // 09-04 gerçek bildirim: "#1-1 · APS_MASTER is in your inventory." — kod
     // basılıyordu. Artık ad haritasıyla; haritasız çağrı geri gelmez.
-    expect(SERVIS).toMatch(/itemName:\s*odulOzeti\(tier\.rewards,\s*adlar\)/);
-    expect(SERVIS).not.toMatch(/itemName:\s*odulOzeti\(tier\.rewards\)/);
+    // KARAR 52 (h): iki dilli yerel haritası — cihaz kendi dilini okur.
+    expect(SERVIS).toMatch(/itemName:\s*odulOzetiYerel\(tier\.rewards,\s*adlar\)/);
+    expect(SERVIS).not.toMatch(/itemName:\s*odulOzeti(Yerel)?\(tier\.rewards\)/);
     expect(SERVIS).toMatch(/const adlar = await itemAdlari\(/);
     // Ve eski hâl geri gelemez: "received a reward" cümlesi SÖKÜLDÜ.
     expect(SERVIS).not.toContain('received a reward');
@@ -138,17 +139,18 @@ describe('ÖDÜL HABERİ · iki yolun ikisi de konuşur', () => {
 
 describe('ÖDÜL HABERİ · `odulOzeti` — ödülü okunur kılan tek nokta', () => {
   it('🔴 ITEM · GOLD · P1X üçünü de adıyla yazar', () => {
-    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }])).toBe('APS_MASTER');
-    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }])).toBe('3× APS_MASTER');
-    expect(odulOzeti([{ type: 'GOLD', amount: 500 }])).toBe('500 Gold');
-    expect(odulOzeti([{ type: 'PCS', amount: 250 }])).toBe('$2.50');
+    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr')).toBe('APS_MASTER');
+    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], 'tr')).toBe('3× APS_MASTER');
+    expect(odulOzeti([{ type: 'GOLD', amount: 500 }], 'tr')).toBe('500 Gold');
+    expect(odulOzeti([{ type: 'PCS', amount: 250 }], 'tr')).toBe('$2,50');
+    expect(odulOzeti([{ type: 'PCS', amount: 250 }], 'en')).toBe('$2.50');
   });
 
   it('🔴 ÇOKLU ÖDÜL BİRLEŞTİRİLİR — biri yutulmaz', () => {
     const s = odulOzeti([
       { type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' },
       { type: 'GOLD', amount: 500 },
-    ]);
+    ], 'tr');
     expect(s).toContain('APS_MASTER');
     expect(s).toContain('500 Gold');
   });
@@ -158,15 +160,20 @@ describe('ÖDÜL HABERİ · `odulOzeti` — ödülü okunur kılan tek nokta', (
    * tam da düzelttiğimiz hâline — "ödül var ama adı yok" — geri dönerdi.
    */
   it('🔒 BİLİNMEYEN TİP YUTULMAZ, YAZILIR', () => {
-    const s = odulOzeti([{ type: 'YENI_TIP', amount: 2 }]);
+    const s = odulOzeti([{ type: 'YENI_TIP', amount: 2 }], 'tr');
     expect(s).toContain('YENI_TIP');
     expect(s).not.toBe('');
   });
 
   it('🔒 BOŞ/BOZUK ÖDÜL SESSİZ KALMAZ — operasyon görsün', () => {
-    expect(odulOzeti([])).toBe('ÖDÜL TANIMSIZ');
-    expect(odulOzeti(null)).toBe('ÖDÜL TANIMSIZ');
-    expect(odulOzeti(undefined)).toBe('ÖDÜL TANIMSIZ');
+    expect(odulOzeti([], 'tr')).toBe('ÖDÜL TANIMSIZ');
+    expect(odulOzeti(null, 'tr')).toBe('ÖDÜL TANIMSIZ');
+    expect(odulOzeti(undefined, 'tr')).toBe('ÖDÜL TANIMSIZ');
+    // KARAR 52 (h): EN oyuncu EN okur — tek satırda iki dil yok.
+    expect(odulOzeti([], 'en')).toBe('REWARD UNDEFINED');
+    expect(odulOzeti([{ type: 'YENI_TIP' }], 'en')).toBe('YENI_TIP');
+    expect(odulOzeti([{}], 'en')).toBe('UNKNOWN');
+    expect(odulOzeti([{}], 'tr')).toBe('BİLİNMEYEN');
   });
 
   /**
@@ -176,18 +183,18 @@ describe('ÖDÜL HABERİ · `odulOzeti` — ödülü okunur kılan tek nokta', (
    */
   it('🔴 AD HARİTASI VARSA `Item.name` basılır, kod değil', () => {
     const adlar = new Map([['APS_MASTER', 'APS Master']]);
-    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], adlar)).toBe('APS Master');
-    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], adlar)).toBe('3× APS Master');
+    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr', adlar)).toBe('APS Master');
+    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], 'tr', adlar)).toBe('3× APS Master');
     // Kod artık ÇIKTIDA GÖRÜNMEZ.
-    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], adlar)).not.toContain('APS_MASTER');
+    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr', adlar)).not.toContain('APS_MASTER');
   });
 
   it('🔒 HARİTADA OLMAYAN KOD YUTULMAZ — kod basılır, boş bırakılmaz', () => {
     const adlar = new Map([['BASKA', 'Başka']]);
-    const s = odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], adlar);
+    const s = odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr', adlar);
     expect(s).toBe('APS_MASTER');
     // Boş ad da "yok" sayılır — boş dize basılmaz.
-    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'X' }], new Map([['X', '   ']]))).toBe('X');
+    expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'X' }], 'tr', new Map([['X', '   ']]))).toBe('X');
   });
 
   it('🔴 `odulItemKodlari` yalnız ITEM kodlarını, tekil toplar', () => {

@@ -209,7 +209,7 @@ export async function getRewardPreviewHandler(req: AuthRequest, res: Response, n
         tiers: config.tiers.map(t => ({
           minRank: t.minRank,
           maxRank: t.maxRank,
-          summary: odulOzeti(t.rewards, adlar),
+          summary: odulOzeti(t.rewards, req.locale === 'tr' ? 'tr' : 'en', adlar),
           rewards: t.rewards,
         })),
       },
