@@ -5738,6 +5738,10 @@ model SkDuel {
   bPlus        Int?
   bLeverage    Decimal?       @db.Decimal(6, 2)
   bBatteryGold Int?
+  /// LFK/Arena/Royale uçları (2026-10-02): tarafın maça götürdüğü `SkKeyboard.id`
+  /// (FK'siz, odak `keyboardId` gibi); null = varsayılan yuva / eski satır.
+  aKeyboardId  String?
+  bKeyboardId  String?
 
   a User @relation("SkDuelA", fields: [aUserId], references: [id], onDelete: Cascade)
   b User @relation("SkDuelB", fields: [bUserId], references: [id], onDelete: Cascade)
@@ -5787,6 +5791,8 @@ model SkRoyaleSeat {
   plus           Int?
   leverage       Decimal?  @db.Decimal(6, 2)
   batteryGold    Int?
+  /// Maça götürülen klavyenin `SkKeyboard.id`si (FK'siz, odak `keyboardId` gibi); null = varsayılan yuva.
+  keyboardId     String?
 
   royale SkRoyale @relation(fields: [royaleId], references: [id], onDelete: Cascade)
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)

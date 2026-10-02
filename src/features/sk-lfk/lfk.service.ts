@@ -71,9 +71,8 @@ import {
 import type { Rarity } from '../sk-klavye/cosmetics.rules';
 import { MARKET_BY_ID, type MarketId } from '../sk-cekirdek/sk.config';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
-import { klavyeOzeti } from '../sk-terminal/terminal.rules';
 import { pozisyonDto } from '../sk-terminal/terminal.service';
-import { kusanilmisGorunum } from '../sk-klavye/kusanma.service';
+import { macPozisyonKlavyesi } from '../sk-arena/mac.klavye';
 import { p1xToUsd, usdToP1x } from '../sk-terminal/p1x';
 import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import {
@@ -531,7 +530,7 @@ type OdakPozisyonu = Extract<ReturnType<typeof pozisyonDto>, { rulesVersion: 'SK
  * (`matchContext: 'FOCUS'`, `matchId` = seans; maç başına tek açık). Pozisyon
  * varsayılan yuvada açılır (maç bankrolu, klavyenin maç dışı yuvasını doldurmaz)
  * → `pozisyonDto`nun `keyboard`u Standard +0 derdi; burada seansa DONMUŞ klavye
- * yazılır (`kusanma.service` görünümü; seans klavyesizse varsayılan yuva).
+ * yazılır (`mac.klavye.macPozisyonKlavyesi`, düello/royale ile tek kural; seans klavyesizse varsayılan yuva).
  */
 async function odakPozisyonu(s: SkFocusSession, now: Date): Promise<OdakPozisyonu | null> {
   if (s.status !== 'OPEN') return null;
@@ -542,8 +541,7 @@ async function odakPozisyonu(s: SkFocusSession, now: Date): Promise<OdakPozisyon
   if (!r) return null;
   const d = pozisyonDto(r, now.getTime());
   if (d.rulesVersion !== 'SK_1') return null; // maç satırı hep SK_1 (1.3 satırı maça bağlanmaz)
-  const k = s.keyboardId ? await prisma.skKeyboard.findUnique({ where: { id: s.keyboardId } }) : null;
-  return { ...d, keyboard: klavyeOzeti(k ? kusanilmisGorunum(k) : null) };
+  return { ...d, keyboard: await macPozisyonKlavyesi(s.keyboardId) };
 }
 
 type OdakOzeti = { trades: number; wins: number; maxCombo: number; pnlUsd: number; runGold: number; pouchGold: number; drops: LfaDrop[]; items: string[]; steps: unknown[] };

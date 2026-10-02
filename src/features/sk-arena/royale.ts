@@ -39,7 +39,7 @@ import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonDto } from '../sk-terminal/terminal.service';
 import { ARENA, nextOut, placeForOut, royaleCosmetic, royaleGold, royalePoints, royaleSchedule, type Contender } from './arena.rules';
-import { macKlavyesi, macKlavyesiHazirla, type MacKlavyesi } from './mac.klavye';
+import { macKlavyesi, macKlavyesiHazirla, macPozisyonKlavyesi, type MacKlavyesi } from './mac.klavye';
 import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, ROYALE_KOLTUK_SAYISI, pnlYuzdesi, royaleBaslangici } from './mac.rules';
 import { FUN_KALDIRACI } from '../sk-terminal/terminal.rules';
 import {
@@ -145,7 +145,7 @@ export async function koltukAl(uid: string, kaynak: TerminalFiyatKaynagi, now: D
     const k = await macKlavyesi(tx, uid, now);
     await stakeAl(tx, uid, `${r.id}:${now.getTime()}`, `royale ${t.market} ${t.slotAt.toISOString()} ${k.leverage}x`, k.batteryGold);
     await tx.skRoyaleSeat.create({
-      data: { royaleId: r.id, userId: uid, joinedAt: now, tier: k.tier, plus: k.plus, leverage: k.leverage.toFixed(2), batteryGold: k.batteryGold },
+      data: { royaleId: r.id, userId: uid, joinedAt: now, tier: k.tier, plus: k.plus, leverage: k.leverage.toFixed(2), batteryGold: k.batteryGold, keyboardId: k.keyboardId },
     });
     await tx.skRoyale.update({ where: { id: r.id }, data: { seatCount: { increment: 1 } } });
     return r.id;
@@ -206,6 +206,7 @@ export async function royaleGorunum(uid: string, id: string, kaynak: TerminalFiy
       cosmeticRarity: k.cosmeticRarity,
       hasPosition: o.aciklar.length > 0,
       keyboard: koltukKlavyesi(k),
+      _keyboardId: k.keyboardId,
       _o: o,
     };
   });
@@ -231,9 +232,9 @@ export async function royaleGorunum(uid: string, id: string, kaynak: TerminalFiy
     seatCount: koltuklar.length,
     seatsMax: ROYALE_KOLTUK_SAYISI,
     standing: satirDto.filter((s) => !s.out).length,
-    seats: satirDto.map(({ _o, ...s }) => s),
+    seats: satirDto.map(({ _o, _keyboardId, ...s }) => s),
     you: ben
-      ? { userId: ben.userId, place: ben.place, out: ben.out, gold: ben.gold, points: ben.points, cosmeticRarity: ben.cosmeticRarity, cashUsd: ben._o.nakitP1x / 100, keyboard: ben.keyboard, position: ben._o.acikSatir ? pozisyonDto(ben._o.acikSatir, now.getTime()) : null }
+      ? { userId: ben.userId, place: ben.place, out: ben.out, gold: ben.gold, points: ben.points, cosmeticRarity: ben.cosmeticRarity, cashUsd: ben._o.nakitP1x / 100, keyboard: ben.keyboard, position: ben._o.acikSatir ? { ...pozisyonDto(ben._o.acikSatir, now.getTime()), keyboard: await macPozisyonKlavyesi(ben._keyboardId) } : null }
       : null,
   };
 }

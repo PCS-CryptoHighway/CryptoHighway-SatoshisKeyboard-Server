@@ -17,6 +17,10 @@ testin adı denetlenir; "bir şey kırıldı" yetmez).
   R6  `royaleKaldiraci` anlık görüntüyü okumaz   → koltuk satırı              → U5b
   R7  maç klavyesi bayrağa bakmaz                → bayrak kapalı = bugünkü    → U4
   R8  görünümde koltuk klavyesi yok              → `seats[].keyboard`         → U5a
+  P1  pozisyon klavyesi yardımcısı varsayılan    → anlık görüntüdeki klavye   → U1 · U5b · U7
+  D1  düello pozisyonu klavyesiz (eski hâl)      → maça götürülen klavye      → U7
+  D2  düello anlık görüntüsü kimliği yazmaz      → `aKeyboardId/bKeyboardId`  → U7
+  D3  royale pozisyonu klavyesiz (eski hâl)      → koltuğun klavyesi          → U5b
 
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
 
@@ -40,7 +44,8 @@ OKUYUCU = KOK / "src/features/sk-arena/board.reader.ts"
 ROYALE = KOK / "src/features/sk-arena/royale.ts"
 MACKLAVYE = KOK / "src/features/sk-arena/mac.klavye.ts"
 TERMINAL = KOK / "src/features/sk-terminal/terminal.service.ts"
-DOSYALAR = (LFK, OKUYUCU, ROYALE, MACKLAVYE, TERMINAL)
+DUEL = KOK / "src/features/sk-arena/duel.ts"
+DOSYALAR = (LFK, OKUYUCU, ROYALE, MACKLAVYE, TERMINAL, DUEL)
 SUIT = "tests/sk/sk-lfk-uclar.test.ts"
 KARNE = Path(__file__).resolve().parent / "sk-lfk-uclar-mutasyon-karnesi.txt"
 SURE_SINIRI_SN = 900
@@ -73,8 +78,8 @@ MUTASYONLAR = [
      "    position: await odakPozisyonu(s, now),\n",
      "    position: null,\n", "U1"),
     ("O2 · pozisyonun klavyesi varsayılan yuva", LFK,
-     "  return { ...d, keyboard: klavyeOzeti(k ? kusanilmisGorunum(k) : null) };",
-     "  return { ...d, keyboard: klavyeOzeti(null) };", "U1"),
+     "  return { ...d, keyboard: await macPozisyonKlavyesi(s.keyboardId) };",
+     "  return { ...d, keyboard: await macPozisyonKlavyesi(null) };", "U1"),
     ("O3 · kapanmış pozisyon da açık sayılır", LFK,
      "    where: { userId: s.userId, matchContext: 'FOCUS', matchId: s.id, status: 'OPEN' },\n    orderBy: { openedAt: 'asc' },",
      "    where: { userId: s.userId, matchContext: 'FOCUS', matchId: s.id },\n    orderBy: { openedAt: 'asc' },", "U1"),
@@ -108,6 +113,18 @@ MUTASYONLAR = [
     ("R8 · görünümde koltuk klavyesi yok", ROYALE,
      "      keyboard: koltukKlavyesi(k),\n",
      "      keyboard: null as unknown as MacKlavyesi,\n", "U5a"),
+    ("P1 · pozisyon klavyesi yardımcısı varsayılan", MACKLAVYE,
+     "  return klavyeOzeti(k ? kusanilmisGorunum(k) : null);",
+     "  return klavyeOzeti(null);", "U7"),
+    ("D1 · düello pozisyonu klavyesiz", DUEL,
+     "        ? { ...pozisyonDto(ben.o.acikSatir, now.getTime()), keyboard: await macPozisyonKlavyesi(benA ? d.aKeyboardId : d.bKeyboardId) }",
+     "        ? pozisyonDto(ben.o.acikSatir, now.getTime())", "U7"),
+    ("D2 · düello anlık görüntüsü kimliği yazmaz", DUEL,
+     "aBatteryGold: ka.batteryGold, aKeyboardId: ka.keyboardId,",
+     "aBatteryGold: ka.batteryGold, aKeyboardId: null,", "U7"),
+    ("D3 · royale pozisyonu klavyesiz", ROYALE,
+     "position: ben._o.acikSatir ? { ...pozisyonDto(ben._o.acikSatir, now.getTime()), keyboard: await macPozisyonKlavyesi(ben._keyboardId) } : null }",
+     "position: ben._o.acikSatir ? pozisyonDto(ben._o.acikSatir, now.getTime()) : null }", "U5b"),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", ROYALE,
      "/** Koltuğun klavyesi (koltuk alınırkenki anlık görüntü; eski satırda Fun 1,0× / K1) — düello `you.keyboard` biçimi. */",
      "/** Koltuğun klavyesi [kontrol mutasyonu]. */", None),

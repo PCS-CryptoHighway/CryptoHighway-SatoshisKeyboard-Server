@@ -21,6 +21,9 @@
  *       kaldıracıyla açar (2,3× ↔ 1,0×); klavye maç ortasında değişse de
  *       kaldıraç donmuş; oyun ortası iptal ÖDENEN bataryayı iade eder.
  *  U6 — göç add-only, damga tekil.
+ *  U7 — DÜELLO `you.position.keyboard` maça götürülen klavye (anlık görüntüdeki
+ *       kimlik), varsayılan yuva değil; klavyesiz taraf varsayılan yuva. Royale
+ *       `you.position.keyboard` aynı kural (U5b).
  *
  * ⚠ CANLI ANAHTARA YAZILMAZ: fiyat okuyucular süreç başına TEST önekine yönlendirilir.
  * ⚠ Saat: `arena.saat` mock'lanır (royale); LFK uçları gerçek saati okur → tik iki zamana yazılır.
@@ -82,7 +85,9 @@ const KURUL_D = hesap('kurld'); // U3 süresi geçmiş deneme
 const R0 = hesap('royl0'); // U4 bayrak kapalı, Paragon +3
 const RA = hesap('royla'); // U5 Paragon +3
 const RB = hesap('roylb'); // U5 klavyesiz
-const HERKES = [ODAK, YABANCI, ODAK0, KURUL_K, KURUL_S, KURUL_D, R0, RA, RB];
+const DA = hesap('duela'); // U7 Paragon +3
+const DB = hesap('duelb'); // U7 klavyesiz
+const HERKES = [ODAK, YABANCI, ODAK0, KURUL_K, KURUL_S, KURUL_D, R0, RA, RB, DA, DB];
 
 const tok = (uid: string) => `Bearer ${createMockAnonToken(uid)}`;
 const get = (yol: string, uid: string) => request(app).get(yol).set('Authorization', tok(uid));
@@ -326,8 +331,13 @@ describe('U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kura
     const pa = await pozisyonAc(RA, { marketId: t.market, side: 'long', margin: 100, mode: 'fun', clientKey: `uclar-royale-${++anahtarNo}`, matchId: royaleId } as never, kaynak, simdi());
     const pb = await pozisyonAc(RB, { marketId: t.market, side: 'short', margin: 100, mode: 'fun', clientKey: `uclar-royale-${++anahtarNo}`, matchId: royaleId } as never, kaynak, simdi());
     expect([pa.yeni, pa.dto.leverage, pb.yeni, pb.dto.leverage]).toEqual([true, PARAGON3, true, 1]);
+    expect((await prisma.skRoyaleSeat.findUniqueOrThrow({ where: { royaleId_userId: { royaleId, userId: RA } } })).keyboardId).toBe(kbA.id);
     const v = await get(`/sk/arena/royale/${royaleId}`, RA);
     expect(v.body.you.position).toMatchObject({ id: pa.dto.id, leverage: PARAGON3 });
+    expect(v.body.you.position.keyboard).toMatchObject({ id: kbA.id, tier: 'paragon', serial: kbA.serial });
+    const vb = await get(`/sk/arena/royale/${royaleId}`, RB);
+    expect(vb.body.you.position.keyboard).toMatchObject({ id: null, tier: 'standard', plus: 0 });
+    expect(v.body.seats.every((x: Record<string, unknown>) => !('_keyboardId' in x))).toBe(true);
   });
 
   it('U5c · oyun ortası iptal: ayaktaki koltuklara ÖDENEN batarya (RA 2, RB 1) iade edilir', async () => {
@@ -340,6 +350,38 @@ describe('U4–U5 · royale kaldıracı maç klavyesinden (düelloyla aynı kura
   });
 });
 
+describe('U7 · düello pozisyonunun klavyesi maça götürülen klavye', () => {
+  it('Paragon +3 tarafı: anlık görüntüde kimlik, you.position.keyboard o klavye (2,3×); klavyesiz taraf varsayılan yuva', async () => {
+    await bayrak(SK_TERMINAL_KLAVYE_BAYRAGI, true);
+    try {
+      mockSaat.now += 1_000;
+      await tikYaz(100_000);
+      const kb = await klavye(DA, 'paragon', 3);
+      expect((await post('/sk/arena/queue', DA, { durationS: 60, market: 'BTC' })).status).toBe(201);
+      expect((await post('/sk/arena/queue', DB, { durationS: 60, market: 'BTC' })).status).toBe(201);
+      expect((await tikle(kaynak, simdi(), yeniBellek(mockSaat.now))).eslesen).toBe(1);
+      const d = await prisma.skDuel.findFirstOrThrow({ where: { status: 'LIVE', OR: [{ aUserId: DA }, { bUserId: DA }] } });
+      const benA = d.aUserId === DA;
+      expect([benA ? d.aKeyboardId : d.bKeyboardId, benA ? d.bKeyboardId : d.aKeyboardId]).toEqual([kb.id, null]);
+
+      // Maç ortasında kuşanılı klavye güçlenir: pozisyon kaldıracı donmuş, klavye kimliği aynı.
+      await prisma.skKeyboard.update({ where: { id: kb.id }, data: { plus: 8 } });
+      const pa = await pozisyonAc(DA, { marketId: 'BTC', side: 'long', margin: 100, mode: 'fun', clientKey: `uclar-duel-${++anahtarNo}`, matchId: d.id } as never, kaynak, simdi());
+      const pb = await pozisyonAc(DB, { marketId: 'BTC', side: 'short', margin: 100, mode: 'fun', clientKey: `uclar-duel-${++anahtarNo}`, matchId: d.id } as never, kaynak, simdi());
+      expect([pa.dto.leverage, pb.dto.leverage]).toEqual([PARAGON3, 1]);
+
+      const ga = await get(`/sk/arena/duel/${d.id}`, DA);
+      expect(ga.body.you.position).toMatchObject({ id: pa.dto.id, leverage: PARAGON3 });
+      expect(ga.body.you.position.keyboard).toMatchObject({ id: kb.id, tier: 'paragon', serial: kb.serial });
+      expect(ga.body.you.keyboard).toEqual({ tier: 'paragon', plus: 3, leverage: PARAGON3, batteryGold: 2 }); // DTO biçimi değişmedi
+      const gb = await get(`/sk/arena/duel/${d.id}`, DB);
+      expect(gb.body.you.position.keyboard).toMatchObject({ id: null, tier: 'standard', plus: 0, leverage: 1 });
+    } finally {
+      await bayrak(SK_TERMINAL_KLAVYE_BAYRAGI, false);
+    }
+  });
+});
+
 describe('U6 · göç add-only', () => {
   const KOK = join(__dirname, '../..');
   const sql = readFileSync(join(KOK, 'prisma/migrations/20261011200000_sk_royale_klavye/migration.sql'), 'utf8');
@@ -348,8 +390,8 @@ describe('U6 · göç add-only', () => {
   it('yalnız IF NOT EXISTS boş-olabilir sütun; DROP/RENAME/veri yazımı yok; damga tekil', () => {
     expect(kod).not.toMatch(/\bDROP\b|\bRENAME\b|\bALTER\s+COLUMN\b|\bSET\s+NOT\s+NULL\b|\bTRUNCATE\b|\bDELETE\s+FROM\b|\bUPDATE\s+"|NOT NULL/i);
     const eklemeler = kod.match(/ADD COLUMN[^\n;]*/g) ?? [];
-    expect(eklemeler.length).toBe(4);
-    for (const e of eklemeler) expect(e).toMatch(/^ADD COLUMN IF NOT EXISTS "(tier|plus|leverage|batteryGold)"/);
+    expect(eklemeler.length).toBe(7); // SkRoyaleSeat 5 + SkDuel 2
+    for (const e of eklemeler) expect(e).toMatch(/^ADD COLUMN IF NOT EXISTS "(tier|plus|leverage|batteryGold|keyboardId|aKeyboardId|bKeyboardId)"/);
     const damgalar = readdirSync(join(KOK, 'prisma/migrations')).filter((d) => /^\d{14}_/.test(d)).map((d) => d.slice(0, 14));
     expect(new Set(damgalar).size).toBe(damgalar.length);
   });
