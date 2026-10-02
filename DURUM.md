@@ -1,5 +1,32 @@
 # DURUM — Server
 
+## 2026-10-02 · BAĞIMSIZ TR DENETİMİ 2 — overlay + btcfall → `onayli` · TR bekleyen **0** · Arcade havuz sayısı ölçüldü (dal `sk-tr-onay2`, worktree `../Server-tr-onay2`, taban `origin/sk-tr-onay` @ `f7b4404f`; Opus 5.5 · High; orkestra dilimi, KARAR 23 — yazan onaylamaz) · **`sk`ye BİRLEŞMEDİ — Reader**
+- **(1) overlay (198 dize) + btcfall (40 dize):** makine `tr-denetim.mjs` + 238 dizenin hepsi EN–TR yan yana okundu. Düzeltme sonrası: yapı 0 · sayı kayması **0** · tasarım işareti 0 · olumsuzluk adayı 4 (`realize.nasil[1]` "sessiz" · `dojoreturn.nasil[0]` "zincirsiz" · `dojoreturn.nasil[1]` Not now düğmesi · `btcfall.gameover.nasil[3]` "ödülsüz" — okundu, yanlış alarm) · EN ile aynı 2 (LFA Onegetsu, BTC Fall). İki grup `onayli` → `index.json › tr` = `{durum: onayli, bekleyen: []}`; `tr-dil-anahtari` D4 beklenen `[]`.
+- **`overlay.onegetsu.nasil[1]` 10000↔10 — koddan ölçüldü:** sunucu `lfa.service.ts:23` `ONEGETSU_P1X_COST = 1_000_000` P1X = **$10.000** (÷100); iOS `OnegetsuOverlay.swift:112` sağ üçte bir (`oran >= 2/3`) VE bakiye ≥ `LFAStore.onegetsuP1xBedeli` ise Onegetsu, değilse Normal dokunuş. EN doğru; TR yalnız en-US `$10,000` yazıyordu (sayaç virgülü ondalık okudu) → `$10.000 ve üstü bakiyeyle`.
+- **Düzeltmeler (overlay 18 dize + btcfall 8 dize; ayrıca overlay'de 28 ek kesme işareti `’`→`'`):**
+
+| Anahtar | Eski | Yeni | Karar |
+|---|---|---|---|
+| overlay pnl/forge/achievement/tier/purchase (4) · doctrine.nedir/prototip · setcompletion.prototip | giydiğin / giydiğin şey / giydiğinden / giymen | kuşandığın / kuşandıkların / kuşandıklarından / kuşanman | rol: equip = kuşan (ch ile aynı) |
+| overlay.forge.nedir · nasil[1] | ıskada / Iska | başarısızlıkta / Başarısız deneme | anlam (ch.pro.edge ile aynı) |
+| overlay.tier.nasil[0] | ABSOLUTE’e | ABSOLUTE'a | ek uyumu |
+| overlay.onegetsu.nasil[0] | 30 puntoluk | 30 pt'lik | anlam (punto = yazı boyu) |
+| overlay.onegetsu.nasil[1] | $10,000 ve üstüyle | $10.000 ve üstü bakiyeyle | TR binlik + koddaki koşul |
+| overlay.dojohandoff.nasil[1] | kendi kapanır | kendiliğinden kapanır | dilbilgisi |
+| overlay.coachmark.nasil[1] | turu kapatır | turu tamamlanmış sayar | anlam (marks it done) |
+| overlay.ordertoast.baslik | Tarikat katkı bildirimi | Order katkı bildirimi | rol: gövde "Order" der |
+| overlay.trialend.nasil[0] · nasil[1] | köze dönüp / köz | kor olup / kor | rol: `bar.trial` + onaylı `trial` "kor" |
+| btcfall.page.nedir | dokuz kademe. | dokuz kademeye kadar çıkar. | anlam (up nine tiers) |
+| btcfall.tiers.baslik | Kademe | Kademeler | dilbilgisi |
+| btcfall.powers.dengeler[0] | puan da kazandırmaz | hiçbir şey kazandırmaz | anlam (earns nothing) |
+| btcfall score.baslik · score.nedir · page.prototip · score.nasil[3] | Skor / skor | Puan / puan | rol: mf/lfa "Puan" |
+| btcfall.score.nasil[2] · nasil[3] | sıralama(sına/ya) | liderlik tablosu(na) | rol: leaderboard = liderlik tablosu |
+
+- **(2) `arcade.page.dengeler[0]` (ayrı commit `6c28edbc`):** EN "More than twenty pools" tasarım tablosunun 22 config'iydi; yayın `YAYIN_HAVUZLARI` = **12** (`arcade-kapsam` K1). EN `dogruluk.mjs` katmanıyla (`once` = prototip metni, `duzeltilenAlan` 413 → 414) "12 pools are open at once…", TR "Aynı anda 12 havuz açık…"; K5 sayıyı `dengeler`de de çiviler.
+- **Bilerek dokunulmayan:** overlay düğme/afiş adları İngilizce (Skip, See plans, Next, Enter the Dōjō, Not now, YOURS · SEE IT IN INVENTORY, ACHIEVEMENT UNLOCKED …: ekrandaki etiketle aynı) · "doktrin satırı" (ch ile aynı) · `overlay.dailyreturn.nasil[1]` "taç giyer" (giymek burada doğru).
+- **KANIT:** `sk_tr_parite_guard` ✅ 252/252, onaylı **37/37** · `sk_icerik_guard` ✅ · `sk_marka_guard` ✅ · `cikar --denetle` fark 0, bayat 0 · `arcade-kapsam` 9/9 · `tsc` tests 0 · hedef jest (tests/icerik + kampanya-metni-uc + ⓘ/TR'ye dokunan 21 tests/sk süiti) **41/42 süit, 1877/1878** — tek kırmızı O5 `overlay-bilgi-dogrulugu` (`pending` sabitliyordu) → `onayli`ya çekildi, yeniden koşu O5 + D4 **92/92** (yük 150–230, süreler uzun) · Ortam: Redis kendi `127.0.0.1:6432` (PID kayıtlı) · test DB `cryptohighway_sk_tronay_test`.
+- **Birleşimde:** iOS `ayna.py --yaz` (overlay + btcfall TR açılır). **Web TR seçici kapısı (KARAR 23 a): Server ⓘ tarafında pending artık 0** — web'in kendi namespace sayımı ayrı (CryptoHighwayApp `i18n/index.ts`), bu dalda ölçülmedi.
+
 ## 2026-10-02 · BAĞIMSIZ TR DENETİMİ — Server-3 + ⓘ 9 grup + Rewards TR → `onayli` (dal `sk-tr-onay`, worktree `../Server-tr-onay`, taban `origin/sk` @ `3eab805d`; Opus 5.5 · High; orkestra dilimi, KARAR 23 — yazan onaylamaz, bu oturum bu metinlerin hiçbirini yazmadı) · **`sk`ye BİRLEŞMEDİ — orkestra**
 - **Kapsam:** (a) `i18n/tr/paket.json › hata.hesap` + `ors.json › durum.hesap` · (b) ⓘ `arcade · arena · bar · boards · ch · craft · lfa · mf · wallet` (597 dize) · (c) `odul-kampanya.icerik.ts` TR. **Kapsam dışı, `pending` kaldı:** `overlay` (198 dize; sayı kayması adayı `overlay.onegetsu.nasil[1]` 10000↔10) · `btcfall` (40 dize). TR seçici kapısı (KARAR 23 a) bu ikisi onaylanana dek kapalı.
 - **Yöntem:** 1) makine `tools/sk-icerik/tr-denetim.mjs <grup>` (yapı · sayı kayması · tasarım işareti · olumsuzluk) · 2) 597 dizenin hepsi EN–TR yan yana okundu · 3) rol kuralı katalog genelinde (onaylı grupların yerleşik TR'si esas: "Günlük Seri", TR binlik ayıracı `$1.000`, kaldıraç `1.0x`, nadirlik = arayüz sözlüğü `paket.json › nadirlik.*`).

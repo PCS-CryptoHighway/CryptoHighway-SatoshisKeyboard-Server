@@ -13,7 +13,7 @@
  *       "CryptoHighway · Host" kaynağı yalnız `kararRef`te.
  *  O3 — iOS'ta olmayan SK sinematiği işaretli; sunucuda olan kısmı bugünü söyler.
  *  O4 — sayılar koddan: geri alım oranı, kesime bağlı tahtalar, presenter kapısı.
- *  O5 — TR: aynı kimlikler, `pending` (yazan onaylamaz), tasarım işareti aynı dizede.
+ *  O5 — TR: aynı kimlikler, `onayli` (2026-10-02 `sk-tr-onay2` ayrı denetim turu; yazan onaylamadı), tasarım işareti aynı dizede.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -112,10 +112,10 @@ describe('O4 — sayılar ve kapılar koddan', () => {
 });
 
 describe('O5 — TR eşi', () => {
-  it('aynı kimlikler, durum pending (yazan onaylamaz)', () => {
+  it('aynı kimlikler, durum onayli (ayrı denetim turu, KARAR 23)', () => {
     expect(TR.grup).toBe('overlay');
     expect(TR.dil).toBe('tr');
-    expect(TR.durum).toBe('pending');
+    expect(TR.durum).toBe('onayli');
     expect(Object.keys(TR.sayfalar)).toEqual(KIMLIKLER);
   });
   it.each(KIMLIKLER)('%s: tasarım işareti aynı dizede', (k) => {

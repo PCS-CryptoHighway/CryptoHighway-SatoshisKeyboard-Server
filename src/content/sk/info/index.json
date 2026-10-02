@@ -19,13 +19,14 @@
  },
  "dil": "en",
  "tr": {
-  "durum": "kismi",
+  "durum": "onayli",
   "onayli": [
    "agent",
    "arcade",
    "arena",
    "bar",
    "boards",
+   "btcfall",
    "ch",
    "council",
    "craft",
@@ -42,6 +43,7 @@
    "manip",
    "mf",
    "notify",
+   "overlay",
    "packs",
    "perps",
    "profile",
@@ -57,9 +59,6 @@
    "wallet",
    "week"
   ],
-  "bekleyen": [
-   "btcfall",
-   "overlay"
-  ]
+  "bekleyen": []
  }
 }
