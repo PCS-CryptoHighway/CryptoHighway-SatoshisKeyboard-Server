@@ -206,11 +206,19 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     expect(en('ch.activity.streak')).toContain('streak days × 1,000 P1X');
     const g = kaynak('src/features/sk-cekirdek/sk.config.ts').match(/streak: \{ baseGold: (\d+), stepGold: (\d+), capGold: (\d+) \}/)!;
     expect(en('ch.activity.streak')).toContain(`${g[1]} gold on day 1, ${g[2]} more each day, up to ${g[3]}`);
-    // LFK, Merge Fall ve Arena seri işlemez → ⓘ'de tasarım işaretli.
-    for (const f of ['sk-lfk/lfk.service.ts', 'sk-merge-fall/merge-fall.service.ts', 'sk-arena/mac.service.ts', 'sk-arena/duel.ts', 'sk-arena/royale.ts']) {
-      expect([f, /recordActivity\(/.test(kaynak(`src/features/${f}`))]).toEqual([f, false]);
-    }
-    expect(en('ch.activity.streak')).toContain('Design, not in the game yet: LFA runs, Merge Fall games and PvP Arena matches counting.');
-    expect(tr('ch.activity.streak')).toContain('Tasarım, henüz oyunda değil: LFA koşularının');
+    // Server-3 dalgası: terminal açılışı (S2-b′, maç dışı), LASER bitişi + odak başlangıcı (S5-a′),
+    // düello/royale ödemesi + Merge Fall + BTC Fall (S5-c′ `m4.seri`) seriyi işler.
+    expect(kaynak('src/features/sk-terminal/terminal.service.ts')).toMatch(/if \(!mac\) await seriyiIsle\(uid, id\);/);
+    expect(kaynak('src/features/sk-lfk/lfk.service.ts')).toMatch(/seriIsle\(uid, 'laser\.finish'/);
+    expect(kaynak('src/features/sk-lfk/lfk.service.ts')).toMatch(/seriIsle\(uid, 'focus\.start'/);
+    expect(kaynak('src/features/sk-arena/mac.service.ts')).toMatch(/seriyiCommitSonrasinaBirak\(tx, uid/);
+    expect(kaynak('src/features/sk-merge-fall/merge-fall.service.ts')).toMatch(/await seriIlerlet\(/);
+    expect(kaynak('src/features/photon/mergefall/v2.service.ts')).toMatch(/await seriIlerlet\(/);
+    expect(kaynak('src/features/sk-arena/m4.seri.ts')).toMatch(/recordActivity\(uid, 'EXECUTE'\)/);
+    expect(en('ch.activity.streak')).toContain('a terminal position you open, an Arcade round');
+    expect(en('ch.activity.streak')).toContain('a finished LASER run, a focus session’s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn’t count again.');
+    expect(en('ch.activity.streak')).not.toContain('Design, not in the game yet: LFA runs');
+    expect(tr('ch.activity.streak')).toContain('biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale');
+    expect(tr('ch.activity.streak')).toContain('Maç içindeki pozisyon ayrıca sayılmaz.');
   });
 });

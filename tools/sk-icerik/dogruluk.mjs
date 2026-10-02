@@ -122,7 +122,7 @@ export const DUZELTMELER = {
           'Your match balance never touches your shared balance.',
         ],
         sonra: [
-          'Same market (BTC, ETH or SOL, turning every 10 minutes), same $1,000 balance. Both trade at 1x today. Design, not in the game yet: each with their own keyboard’s leverage.',
+          'Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard’s leverage.',
           'The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.',
           'The opponent’s PnL bar runs live across from yours.',
           'Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.',
@@ -404,14 +404,14 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Opening one position a day keeps it. Winning isn’t required.',
-          'Design, not in the game yet: longer streaks earning more daily gold, 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 adding a streak cosmetic and a badge.',
+          'A daily gold claim after you play: 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 add a streak cosmetic and a badge.',
           'Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.',
           'Days roll over at 00:00 UTC (in-game value).',
         ],
       },
       prototip: {
         once: 'Stored in this browser. A terminal position, an Arcade entry, a manipulation position, an LFA focus session, a duel or a royale seat all keep it.',
-        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks. Design, not in the game yet: manipulation positions, LFA focus sessions, duels and royale seats keeping it too.',
+        sonra: 'Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks, and a terminal position, a manipulation fill, an LFA run or focus session, a finished duel or royale and a finished Merge Fall or BTC Fall game keep it too.',
       },
     },
   },
@@ -811,7 +811,7 @@ export const DUZELTMELER = {
   },
 
   'lfa.reforge': {
-    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen) · S5-ⓘ: lfk.service.ts esyaDemirci → 409 FORGE_NOT_OPEN (LFA eşyası reforge kapalı; zar bağlı değil, gold alınmaz)',
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen) · Server-3 (S5-a′): lfk.service.ts esyaDemirci — gold → sk-zar zarAt ×2 (LFK_REFORGE) → reforges +1 → SkLfkForgeLog; FORGE_NOT_OPEN kalktı',
     alanlar: {
       nasil: {
         once: [
@@ -827,17 +827,17 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: 'Reforging LFA items isn’t in the game yet: the game server refuses it, and nothing is charged or rolled.',
+        sonra: 'On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its forge log.',
       },
       nedir: {
         once: 'Rerolls an item’s secondary power.',
-        sonra: 'Design, not in the game yet: rerolls an item’s secondary power.',
+        sonra: 'Rerolls an item’s secondary power.',
       },
     },
   },
 
   'lfa.plus': {
-    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen) · S5-ⓘ: lfk.service.ts esyaDemirci → 409 FORGE_NOT_OPEN (+ kapalı; zar bağlı değil, gold alınmaz)',
+    kod: 'T18 · M2 notu §9 D1 (tek ad Quantum Reforge; yalnız ad, anlam aynen) · Server-3 (S5-a′): lfk.service.ts esyaDemirci — gold → sk-zar zarAt ×1 (LFK_PLUS), başarısızlıkta eşya yanmaz, +10 MAX_PLUS → SkLfkForgeLog; FORGE_NOT_OPEN kalktı',
     alanlar: {
       nasil: {
         once: [
@@ -855,11 +855,11 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'The same dice as the forge.',
-        sonra: '+ levels for LFA items aren’t in the game yet: the game server refuses them, and nothing is charged or rolled.',
+        sonra: 'On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its forge log.',
       },
       nedir: {
         once: 'Each + makes the passive and secondary powers 4% stronger.',
-        sonra: 'Design, not in the game yet: each + makes the passive and secondary powers 4% stronger.',
+        sonra: 'Each + makes the passive and secondary powers 4% stronger.',
       },
     },
   },
@@ -1494,7 +1494,7 @@ export const DUZELTMELER = {
         sonra: [
           'Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.',
           'No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.',
-          'Design, not in the game yet: spending KEYS on reforges from the Paragon transformation on and on packs; spent KEYS never burn but join the company’s stock for sale.',
+          'Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Design, not in the game yet: spent KEYS joining the company’s stock for sale.',
           'Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
       },
@@ -1508,7 +1508,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game balance at an in-game price of $1. No token exists here.',
-        sonra: 'Your KEYS are a balance on the game server, counted in key. Only the daily cutoff can add them, and no KEYS lane is connected yet, so no one has earned KEYS so far.',
+        sonra: 'Your KEYS are a balance on the game server, counted in key. Only the daily cutoff creates them, and no KEYS lane is connected yet, so no one has earned KEYS so far. Selling back a pack opened with KEYS returns 85% in KEYS.',
       },
     },
   },
@@ -1983,7 +1983,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.',
-          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend plays, leaderboard rewards and purchases. Design, not in the game yet: quests, the Daily Streak’s gold, Quantum Reforge milestones, LFA combo quality, session time and events.',
+          'Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend connects with Apple or Google and plays, the Daily Streak’s daily claim, leaderboard rewards and purchases. Design, not in the game yet: quests, Quantum Reforge milestones, LFA combo quality, session time and events.',
           'No daily login gold, because that is what feeds bot farms.',
         ],
       },
@@ -2259,7 +2259,7 @@ export const DUZELTMELER = {
           'Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
           'Focus: a timed, intense trading session locked onto one coin.',
           'The better the combo, the higher the drop chance: gold and LFA items fall.',
-          'LFA items have passive and active powers that work only inside LFA. Design, not in the game yet: reforging them, + levels and converting them to NFTs with H2O.',
+          'LFA items have passive and active powers that work only inside LFA; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
           'Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting.',
         ],
       },
@@ -2366,7 +2366,7 @@ export const DUZELTMELER = {
           'Every match trades at 1x today. Design, not in the game yet: each player’s own keyboard leverage, trial keyboards included, like in every Fun module.',
           'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.',
           'You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
-          'Rewards today: gold for every match. Design, not in the game yet: cosmetics and the daily board’s H2O and gold.',
+          'Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board’s H2O and gold.',
         ],
       },
       dengeler: {
@@ -2445,11 +2445,11 @@ export const DUZELTMELER = {
   },
 
   'mf.drops': {
-    kod: 'replay.rules.ts zar (sunucu tohumu) · merge-fall.service.ts dropsGrant PENDING_M2 (dropTier yalnız oyun satırında; envantere kozmetik basılmıyor)',
+    kod: 'replay.rules.ts zar (sunucu tohumu) · merge-fall.service.ts + sk-arena/m4.kozmetik.ts (Server-3, S5-c′): DONE oyunun düşüşleri bitişte SK_COSMETIC (EARNED_DROP) basılır; katalog yoksa PENDING_M2 bekler, okumada aynı kozmetikle basılır; VOID düşüşsüz',
     alanlar: {
       prototip: {
         once: 'Seeded rolls; the cosmetics are the same set packs use.',
-        sonra: 'On the game server: the roll happens while your game is replayed, from the server’s seed, and its rarity is recorded with the game. The cosmetic isn’t given to your inventory yet.',
+        sonra: 'On the game server: the roll happens while your game is replayed, from the server’s seed, and the cosmetic is added to your inventory when the game ends. A void game drops nothing.',
       },
       nedir: {
         once: 'Big merges can drop cosmetics.',
@@ -2466,7 +2466,7 @@ export const DUZELTMELER = {
           'A merge that makes Ancient or higher can drop one: 2% for Ancient, 5% Legendary, 12% Ancient Legendary, 25% Primal, 60% Primal Ancient Legendary (in-game).',
           'Higher tiers roll rarer cosmetics.',
           'Your first merge that makes Ancient or higher always drops one (in-game rule).',
-          'Design, not in the game yet: the cosmetic landing in your inventory as an in-game item, and converting it to an NFT with H2O.',
+          'The cosmetic lands in your inventory as an in-game item when the game ends. Design, not in the game yet: converting it to an NFT with H2O.',
         ],
       },
     },
@@ -2813,13 +2813,13 @@ export const DUZELTMELER = {
           'A bot that never plays earns nothing.',
         ],
         sonra: [
-          'The reward is born when the invited player actually starts playing, not when they sign up: their account is linked and they play their first real game after accepting your code.',
-          'A bot that never plays earns nothing, and a guest account gets no code of its own until it links.',
+          'The reward is born when the invited player actually starts playing, not when they sign up: their account is connected with Apple or Google and they play their first real game after accepting your code.',
+          'A bot that never plays earns nothing, and an account gets no code of its own until it is connected with Apple or Google.',
         ],
       },
       prototip: {
         once: 'In-game friends sign up after 6 seconds and start playing after 14; then you both get 100 gold (in-game amount).',
-        sonra: 'On the game server: your code arrives once your account is linked. A friend enters it once. They count as joined when their account is linked, and as playing after their first arcade round, strike or position. Then you both get 100 gold, once. No purchase is ever required.',
+        sonra: 'On the game server: your code arrives once your account is connected with Apple or Google. A friend enters it once. They count as joined when they connect with Apple or Google, and as playing after their first arcade round, strike or position; an email-only account stays invited. Then you both get 100 gold, once. No purchase is ever required.',
       },
     },
   },
@@ -2839,7 +2839,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: from your own wallet with Jupiter Send, as a link or a QR code.',
-          'Design, not in the game yet: your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes when they start playing.',
+          'Design, not in the game yet: your friend claims it in Jupiter Mobile, which creates their wallet, and enters the game with it. Invite gold still comes once they connect with Apple or Google and start playing.',
           'Design, not in the game yet: if nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O.',
         ],
       },
@@ -3961,7 +3961,7 @@ export const DUZELTMELER = {
           'Each has a passive power, an active power and a secondary power.',
           'Rarity multiplies the passive: common 1x, rare 1.25x, epic 1.5x, relic 2x. Each + makes the passive and secondary powers 4% stronger; the active doesn’t change.',
           'Three slots. A new item goes into the first free slot.',
-          'Design, not in the game yet: a season and a serial number set when the item drops and carried into the NFT.',
+          'A dropped item carries its season and a serial number, counted together with your keyboards and cosmetics. Design, not in the game yet: both carried into the NFT.',
         ],
       },
     },
@@ -3986,11 +3986,11 @@ export const DUZELTMELER = {
   },
 
   'arena.rewards': {
-    kod: 'arena.rules.ts duelGold · royaleGold · royaleCosmetic · duelPoints · royalePoints · mac.service.ts odemeYap (gold gerçek) · royale.ts cosmeticRarity yalnız kayıt (kozmetik basılmıyor) · arena kesim kulvarı bağlı değil',
+    kod: 'arena.rules.ts duelGold · royaleGold · royaleCosmetic · duelPoints · royalePoints · mac.service.ts odemeYap (gold gerçek) · sk-arena/m4.kozmetik.ts royaleKursuKozmetigi (Server-3, S5-c′): 1. epic, 2.–3. rare SK_COSMETIC (EARNED_RANK) royale bitişinde · arena kesim kulvarı bağlı değil',
     alanlar: {
       nedir: {
         once: 'Gold per match, cosmetics for the royale podium, H2O and gold from the daily board.',
-        sonra: 'Gold for every match today. Design, not in the game yet: cosmetics for the royale podium, and H2O and gold from the daily board.',
+        sonra: 'Gold for every match and cosmetics for the royale podium. Design, not in the game yet: H2O and gold from the daily board.',
       },
       nasil: {
         once: [
@@ -4000,13 +4000,13 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Duel gold: 10 for a win, 5 for a draw, none for a loss or a forfeit. Royale gold: 50 for 1st, 30 for 2nd, 20 for 3rd, 5 for 4th to 10th, 1 for the rest (in-game).',
-          'Design, not in the game yet: the winner rolls an epic cosmetic, 2nd and 3rd a rare one. Today the rarity is recorded with the royale, and no cosmetic is given.',
+          'The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.',
           'Arena points: a duel win is 100 × their rating ÷ yours (between 50 and 200), a draw 40, a loss 10, a forfeit 0; royale 600, 400 and 300 for the podium, 120 for 4th to 10th, 30 for the rest.',
         ],
       },
       prototip: {
         once: 'In-game amounts; cosmetics from the same set as packs.',
-        sonra: 'On the game server: gold is credited the moment your match ends or you are out. Podium cosmetics and the daily board’s H2O and gold aren’t paid yet.',
+        sonra: 'On the game server: gold is credited the moment your match ends or you are out, and podium cosmetics when the royale ends. The daily board’s H2O and gold aren’t paid yet.',
       },
     },
   },

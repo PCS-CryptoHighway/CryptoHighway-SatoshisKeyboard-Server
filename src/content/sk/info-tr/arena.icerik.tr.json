@@ -11,7 +11,7 @@
     "Bugün her maç 1x oynanır. Tasarım, henüz oyunda değil: her Fun modülü gibi her oyuncunun kendi klavye kaldıracı, deneme klavyeleri dahil.",
     "Bir maçı tek pil besler: kaldıracın 1x'i başına 1 gold, H2O yok; bugün 1 gold.",
     "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
-    "Bugünkü ödül: her maça gold. Tasarım, henüz oyunda değil: kozmetikler ve günlük tablonun H2O ve gold'u."
+    "Bugünkü ödül: her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u."
    ],
    "prototip": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
    "dengeler": [
@@ -22,7 +22,7 @@
    "baslik": "Düello",
    "nedir": "1, 3 ya da 5 dakika birebir.",
    "nasil": [
-    "Aynı piyasa (BTC, ETH ya da SOL, 10 dakikada bir döner), aynı $1.000 bakiye; bugün ikisi de 1x. Tasarım, henüz oyunda değil: herkesin kendi klavye kaldıracı.",
+    "Aynı piyasa, aynı $1.000 bakiye: kuyruğa girerken BTC, ETH ya da SOL seç ya da 10 dakikada bir dönen piyasayı al; bugün ikisi de 1x. Tasarım, henüz oyunda değil: herkesin kendi klavye kaldıracı.",
     "Sonunda yüzde PnL'i yüksek olan kazanır; 0,01 yüzde puan içindeyse berabere.",
     "Rakibin PnL çubuğu seninkinin karşısında canlı akar.",
     "Gold: galibiyete 10, beraberliğe 5, mağlubiyete yok (oyun içi). Günlük tabloya arena puanı.",
@@ -72,13 +72,13 @@
   },
   "arena.rewards": {
    "baslik": "Arena ödülleri",
-   "nedir": "Bugün her maça gold. Tasarım, henüz oyunda değil: royale kürsüsüne kozmetik, günlük tablodan H2O ve gold.",
+   "nedir": "Her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablodan H2O ve gold.",
    "nasil": [
     "Düello gold'u: galibiyete 10, beraberliğe 5, mağlubiyete ve çekilmeye yok. Royale gold'u: 1.'ye 50, 2.'ye 30, 3.'ye 20, 4.–10.'ya 5, kalanlara 1 (oyun içi).",
-    "Tasarım, henüz oyunda değil: kazanan epik, 2. ve 3. nadir bir kozmetik çeker. Bugün nadirlik royale ile kaydedilir, kozmetik verilmez.",
+    "Kazanan epik, 2. ve 3. nadir bir kozmetik alır; royale bitince envantere eklenir.",
     "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; royale'de kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30."
    ],
-   "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında işlenir. Kürsü kozmetikleri ve günlük tablonun H2O ve gold'u henüz ödenmez."
+   "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri royale bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez."
   },
   "arena.board": {
    "baslik": "PvP Arena tablosu",

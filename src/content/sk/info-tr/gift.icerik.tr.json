@@ -8,7 +8,7 @@
    "nedir": "Tasarım, henüz oyunda değil: henüz cüzdanı olmayan bir arkadaşına H2O gönder.",
    "nasil": [
     "Tasarım, henüz oyunda değil: kendi cüzdanından hediye gönderimiyle, bağlantı ya da QR kodu olarak.",
-    "Tasarım, henüz oyunda değil: arkadaşın mobil cüzdanda talep eder, cüzdanı orada oluşur ve oyuna onunla girer. Oynamaya başlayınca davet gold'u yine gelir.",
+    "Tasarım, henüz oyunda değil: arkadaşın mobil cüzdanda talep eder, cüzdanı orada oluşur ve oyuna onunla girer. Apple ya da Google ile bağlanıp oynamaya başlayınca davet gold'u yine gelir.",
     "Tasarım, henüz oyunda değil: kimse talep etmezse süresi dolunca sana döner. Ağ ücreti dışında ücret yok, o da H2O'dan alınır."
    ],
    "prototip": "Oyun sunucusunda bugün eşya hediye edersin; H2O ve gold değil, yalnız bir arkadaşına. Eşya envanterinden hemen düşer; arkadaşın hediye koduyla alır. 7 gün içinde alınmazsa sana geri döner.",

@@ -89,9 +89,9 @@
     "A merge that makes Ancient or higher can drop one: 2% for Ancient, 5% Legendary, 12% Ancient Legendary, 25% Primal, 60% Primal Ancient Legendary (in-game).",
     "Higher tiers roll rarer cosmetics.",
     "Your first merge that makes Ancient or higher always drops one (in-game rule).",
-    "Design, not in the game yet: the cosmetic landing in your inventory as an in-game item, and converting it to an NFT with H2O."
+    "The cosmetic lands in your inventory as an in-game item when the game ends. Design, not in the game yet: converting it to an NFT with H2O."
    ],
-   "prototip": "On the game server: the roll happens while your game is replayed, from the server’s seed, and its rarity is recorded with the game. The cosmetic isn’t given to your inventory yet.",
+   "prototip": "On the game server: the roll happens while your game is replayed, from the server’s seed, and the cosmetic is added to your inventory when the game ends. A void game drops nothing.",
    "urun": "Game server rolls the drops.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics"

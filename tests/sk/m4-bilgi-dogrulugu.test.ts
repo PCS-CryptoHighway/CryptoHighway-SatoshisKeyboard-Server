@@ -17,8 +17,10 @@
  *       kopuş süreleri, royale koltukları, 1x ve pil, odak seansı, havuzlar.
  *  B3 — kesim kaynağı ↔ ⓘ: yalnız play + arcade bağlı → iki tahta ödenir,
  *       LFA/MF/Arena tahtaları sıralar ama ödenmez.
- *  B4 — kurulmamış parça işaretli ve koda bağlı: LFA + / reforge (409),
- *       MF kozmetiği (PENDING_M2), royale kozmetiği, klavye kaldıracı, zincir.
+ *  B4 — kurulmamış parça işaretli ve koda bağlı: klavye kaldıracı, zincir.
+ *       Server-3 dalgası (2026-10-02) kurulanları gerçeğe çevirdi ve burada
+ *       koda bağlar: LFA + / reforge (S5-a′ M2 zarı), MF + royale kozmetiği
+ *       (S5-c′ `m4.kozmetik`), KEYS harcaması (S2-k).
  *  B5 — H2O: paketlerde harcanır, IAP ile satılır, reklam miktarı koddan.
  *  B6 — TR: her "Design, not in the game yet:" TR'de "Tasarım, henüz oyunda
  *       değil:" olarak aynı dizede durur.
@@ -29,7 +31,9 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 
-import { ARENA } from '../../src/features/sk-arena/arena.rules';
+import { ARENA, royaleCosmetic } from '../../src/features/sk-arena/arena.rules';
+import { BUYBACK_RATE, PACK_BY_ID } from '../../src/features/sk-klavye/packs.rules';
+import { STANDARD_STEPS } from '../../src/features/sk-klavye/forge.rules';
 import { FOCUS_DURATIONS_S, FOCUS_OFFLINE_VOID_MS, FOCUS_STAKE_USD } from '../../src/features/sk-lfk/focus.rules';
 import {
   KOPUS_VOID_MS,
@@ -120,8 +124,8 @@ describe('B2 — sayılar koddan (EN + TR)', () => {
     expect(EN['arena.duel'].prototip).toContain(`no live price for ${KOPUS_VOID_MS / 1000} seconds`);
     expect(TR['arena.duel'].prototip).toContain(`${KUYRUK_SURESI_MS / 60_000} dakikada düşer`);
     expect(TR['arena.duel'].prototip).toContain(`${KOPUS_VOID_MS / 1000} saniye canlı fiyat yoksa`);
-    // piyasa dönüşü royale ile aynı saat (duel.ts duelloPiyasasi = royaleMarket)
-    expect(EN['arena.duel'].nasil![0]).toContain(`${ARENA.royaleMarkets.join(', ').replace(/, (\w+)$/, ' or $1')}, turning every ${ARENA.royaleEveryMs / 60_000} minutes`);
+    // piyasa dönüşü royale ile aynı saat (duel.ts duelloPiyasasi = royaleMarket); S5-c′: kuyrukta seçim de var
+    expect(EN['arena.duel'].nasil![0]).toContain(`pick ${ARENA.royaleMarkets.join(', ').replace(/, (\w+)$/, ' or $1')} when you queue, or take the one turning every ${ARENA.royaleEveryMs / 60_000} minutes`);
   });
 
   it('royale: koltuklar, takvim, en az oyuncu, kopuş', () => {
@@ -182,25 +186,45 @@ describe('B3 — kesim kaynağı ↔ ⓘ', () => {
 
 // ── B4 ────────────────────────────────────────────────────────────────────
 describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
-  it('LFA + / reforge örsü kapalı (409 FORGE_NOT_OPEN)', () => {
-    expect(kaynak('src/features/sk-lfk/lfk.service.ts')).toMatch(/'FORGE_NOT_OPEN'/);
+  it('LFA + / reforge gerçek: gold önce, M2 zarı (LFK_PLUS ×1 · LFK_REFORGE ×2), adalet kaydı (S5-a′)', () => {
+    const lfk = kaynak('src/features/sk-lfk/lfk.service.ts');
+    expect(lfk).not.toMatch(/'FORGE_NOT_OPEN'/);
+    expect(lfk).toMatch(/LFK_PLUS/);
+    expect(lfk).toMatch(/LFK_REFORGE/);
+    expect(lfk).toMatch(/skLfkForgeLog/);
     for (const k of ['lfa.reforge', 'lfa.plus']) {
-      expect(EN[k].nedir.startsWith(EN_TASARIM)).toBe(true);
-      expect(TR[k].nedir.startsWith(TR_TASARIM)).toBe(true);
-      expect(EN[k].prototip).toMatch(/(isn’t|aren’t) in the game yet: the game server refuses (it|them), and nothing is charged or rolled\./);
+      expect(EN[k].nedir.startsWith(EN_TASARIM)).toBe(false);
+      expect(TR[k].nedir.startsWith(TR_TASARIM)).toBe(false);
+      expect(metin(EN[k])).not.toMatch(/refuses/);
     }
+    expect(EN['lfa.plus'].prototip).toMatch(/^On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was/);
+    expect(EN['lfa.reforge'].prototip).toMatch(/^On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one/);
+    expect(TR['lfa.plus'].prototip).toMatch(/^Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı bir kez atılır/);
+    expect(TR['lfa.reforge'].prototip).toMatch(/^Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı iki kez atılır/);
+    // Sayfada yalnız NFT tasarım kalır; + / reforge ve seri no gerçek.
+    expect(EN['lfa.page'].nasil![3].split(EN_TASARIM)[1]).toBe(' converting them to NFTs with H2O.');
+    expect(EN['lfa.items'].nasil![4]).toMatch(/^A dropped item carries its season and a serial number/);
+    expect(kaynak('src/features/sk-lfk/lfk.service.ts')).toMatch(/serialCounter/);
   });
-  it('Merge Fall kozmetiği basılmıyor (PENDING_M2)', () => {
-    expect(kaynak('src/features/sk-merge-fall/merge-fall.service.ts')).toMatch(/PENDING_M2/);
-    expect(EN['mf.drops'].prototip).toMatch(/The cosmetic isn’t given to your inventory yet\.$/);
-    expect(EN['mf.drops'].nasil![3].startsWith(EN_TASARIM)).toBe(true);
+  it('Merge Fall kozmetiği bitişte basılır (EARNED_DROP; katalog yoksa PENDING_M2 bekler)', () => {
+    expect(kaynak('src/features/sk-merge-fall/merge-fall.service.ts')).toMatch(/kozmetikleriBas/);
+    expect(kaynak('src/features/sk-arena/m4.kozmetik.ts')).toMatch(/EARNED_DROP/);
+    expect(EN['mf.drops'].prototip).toMatch(/the cosmetic is added to your inventory when the game ends\. A void game drops nothing\.$/);
+    expect(EN['mf.drops'].nasil![3]).toBe('The cosmetic lands in your inventory as an in-game item when the game ends. Design, not in the game yet: converting it to an NFT with H2O.');
+    expect(TR['mf.drops'].nasil![3]).toMatch(/^Kozmetik oyun bitince envanterine oyun içi eşya olarak iner\./);
   });
-  it('royale kozmetiği yalnız kayıt (sk-arena SK_COSMETIC basmaz)', () => {
-    for (const f of ['royale.ts', 'mac.service.ts', 'duel.ts']) {
-      expect(kaynak(`src/features/sk-arena/${f}`)).not.toMatch(/SK_COSMETIC/);
-    }
-    expect(EN['arena.rewards'].nasil![1].startsWith(EN_TASARIM)).toBe(true);
-    expect(EN['arena.rewards'].nasil![1]).toMatch(/no cosmetic is given/);
+  it('royale kürsüsü kozmetiği basılır: 1. epic, 2.–3. rare (EARNED_RANK)', () => {
+    expect([1, 2, 3, 4].map(royaleCosmetic)).toEqual(['epic', 'rare', 'rare', null]);
+    expect(kaynak('src/features/sk-arena/m4.kozmetik.ts')).toMatch(/EARNED_RANK/);
+    expect(EN['arena.rewards'].nasil![1]).toBe('The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.');
+    expect(EN['arena.rewards'].nedir).toMatch(/^Gold for every match and cosmetics for the royale podium\./);
+    expect(EN['arena.page'].nasil![4]).toMatch(/^Rewards today: gold for every match and cosmetics for the royale podium\./);
+    for (const k of ['arena.rewards', 'arena.page']) expect(metin(EN[k])).not.toMatch(/no cosmetic is given|Podium cosmetics .* aren’t paid/);
+  });
+  it('düello piyasası: kuyrukta BTC/ETH/SOL seçimi ya da 10 dk rotasyon; rövanş (S5-c′)', () => {
+    expect(kaynak('src/features/sk-arena/queue.ts')).toMatch(/DUELLO_PIYASALARI/);
+    expect(EN['arena.duel'].nasil![0]).toMatch(/^Same market, same \$1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes\./);
+    expect(TR['arena.duel'].nasil![0]).toMatch(/kuyruğa girerken BTC, ETH ya da SOL seç/);
   });
   it('klavye kaldıracı tasarım (FUN_KALDIRACI sabit)', () => {
     for (const [k, i] of [['arena.page', 1], ['arena.duel', 0], ['lfa.focus', 1]] as const) {
@@ -225,7 +249,17 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect(EN['wallet.keys'].nedir).toMatch(/earned only from leaderboard rewards\.$/);
     expect(EN['wallet.keys'].nasil![1]).toMatch(/^No purchase, ad or shop can add KEYS, and no lane pays KEYS today\./);
     expect(EN['wallet.keys'].prototip).toMatch(/no KEYS lane is connected yet/);
-    for (const i of [2, 3]) expect(EN['wallet.keys'].nasil![i].startsWith(EN_TASARIM)).toBe(true);
+    // S2-k: KEYS bugün harcanır — Paragon dönüşümünden itibaren reforge + paketler; geri alım KEYS'te.
+    expect(STANDARD_STEPS).toBe(10);
+    const [sc, co] = [PACK_BY_ID.scroll, PACK_BY_ID.cosmetic];
+    expect(EN['wallet.keys'].nasil![2]).toBe(
+      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s ${STANDARD_STEPS} levels cost none) and on packs: ${sc.price.keys} KEYS for a ${sc.name}, ${co.price.keys} for a ${co.name}, plus a ${sc.chainFee.keys} KEYS fee; spent KEYS leave your balance for good. Design, not in the game yet: spent KEYS joining the company’s stock for sale.`,
+    );
+    expect(co.chainFee.keys).toBe(sc.chainFee.keys);
+    expect(TR['wallet.keys'].nasil![2]).toMatch(/^Bugün Paragon dönüşümünden itibaren Quantum Reforge adımlarına/);
+    expect(EN['wallet.keys'].prototip).toContain(`returns ${Math.round(BUYBACK_RATE * 100)}% in KEYS`);
+    expect(kaynak('src/features/sk-paket/paket.service.ts')).toMatch(/deltaKeyUnits/);
+    expect(EN['wallet.keys'].nasil![3].startsWith(EN_TASARIM)).toBe(true);
     expect(metin(EN['wallet.keys'])).not.toMatch(/H2O/);
   });
 });

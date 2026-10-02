@@ -10,7 +10,7 @@
     "Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
     "Focus: a timed, intense trading session locked onto one coin.",
     "The better the combo, the higher the drop chance: gold and LFA items fall.",
-    "LFA items have passive and active powers that work only inside LFA. Design, not in the game yet: reforging them, + levels and converting them to NFTs with H2O.",
+    "LFA items have passive and active powers that work only inside LFA; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.",
     "Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting."
    ],
    "prototip": "On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.",
@@ -117,7 +117,7 @@
     "Each has a passive power, an active power and a secondary power.",
     "Rarity multiplies the passive: common 1x, rare 1.25x, epic 1.5x, relic 2x. Each + makes the passive and secondary powers 4% stronger; the active doesn’t change.",
     "Three slots. A new item goes into the first free slot.",
-    "Design, not in the game yet: a season and a serial number set when the item drops and carried into the NFT."
+    "A dropped item carries its season and a serial number, counted together with your keyboards and cosmetics. Design, not in the game yet: both carried into the NFT."
    ],
    "prototip": "In-game item kinds and values.",
    "urun": "In-game items; converted to Metaplex Core NFTs with H2O when you want to sell or hold them in your wallet.",
@@ -146,13 +146,13 @@
   "lfa.reforge": {
    "baslik": "Reforge",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: rerolls an item’s secondary power.",
+   "nedir": "Rerolls an item’s secondary power.",
    "nasil": [
     "Two rolls of Quantum Reforge’s verifiable dice pick the power and how strong it is.",
     "Costs 25 gold × the rarity multiplier (in-game).",
     "The item never burns."
    ],
-   "prototip": "Reforging LFA items isn’t in the game yet: the game server refuses it, and nothing is charged or rolled.",
+   "prototip": "On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one, and every attempt is kept in its forge log.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
@@ -160,14 +160,14 @@
   "lfa.plus": {
    "baslik": "+ levels",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: each + makes the passive and secondary powers 4% stronger.",
+   "nedir": "Each + makes the passive and secondary powers 4% stronger.",
    "nasil": [
     "Up to +10. The chance falls from 90% at +0 to 22% at +9.",
     "Cost: 15 gold, times 1.5 for each level already reached: 15 at +0, 23 at +1, 577 at +9 (in-game).",
     "A failed attempt keeps the item as it was: nothing burns.",
     "One roll of Quantum Reforge’s verifiable dice."
    ],
-   "prototip": "+ levels for LFA items aren’t in the game yet: the game server refuses them, and nothing is charged or rolled.",
+   "prototip": "On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was, and every attempt is kept in its forge log.",
    "urun": "Game server with the committed server seed.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
