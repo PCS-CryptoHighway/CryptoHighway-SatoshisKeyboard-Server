@@ -60,6 +60,7 @@ import { KLAVYE_BAG_BAYRAGI, odakKaldiraci } from '../../src/features/sk-lfk/lfk
 import type { OdakTerminalKoprusu } from '../../src/features/sk-lfk/lfk.odak-koprusu';
 import { seedSkItems } from '../../src/seed/sk-items.seed';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
+import { hamJsonlar, sutundaOnYediHane } from '../utils/kesin-json';
 import { resetDatabase } from '../utils/resetDatabase';
 
 jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
@@ -432,5 +433,36 @@ describe('B8 · göç add-only + taban aynası', () => {
     expect(ayna).toMatch(/CREATE TYPE "SkLfkForgeAction"/);
     expect(ayna).toMatch(/CREATE TABLE "SkLfkForgeLog"/);
     expect(ayna).not.toMatch(/ADD COLUMN/);
+  });
+});
+
+/** Satır metni (`::text`) ile Prisma okuması aynı değer; 17 haneli sayı adedi döner. */
+async function kesinDenetle(tablo: 'SkLfkRun' | 'SkFocusSession' | 'SkLfkForgeLog' | 'SkCutoff', sutun: 'resultJson' | 'beforeJson' | 'afterJson' | 'lines'): Promise<{ satir: number; hane17: number }> {
+  const hamlar = await hamJsonlar(tablo as never, sutun as never);
+  const okuyucu = { SkLfkRun: prisma.skLfkRun, SkFocusSession: prisma.skFocusSession, SkLfkForgeLog: prisma.skLfkForgeLog, SkCutoff: prisma.skCutoff }[tablo] as unknown as {
+    findUniqueOrThrow: (a: { where: { id: string } }) => Promise<Record<string, unknown>>;
+  };
+  for (const h of hamlar) expect((await okuyucu.findUniqueOrThrow({ where: { id: h.id } }))[sutun]).toEqual(h.deger);
+  return sutundaOnYediHane(tablo as never, sutun as never);
+}
+
+describe('PJ · kesin Json (sk-prisma-kesin): demirci adillik defteri', () => {
+  // DENETIM-PRISMA-JSON-2026-10-02 › B: `affixRoll = rollBps/9999`. Defter yazımı artık ham
+  // `::jsonb`; ama `once`/`sonra` eşyanın `Float` sütunundan OKUNUR → kök kırpma orada
+  // (denetim › C, ayrı iş) ve bugün deftere 17 haneli sayı ulaşmaz (ölçüldü: 0). Bu yüzden
+  // nöbet: metin = Prisma okuması + defterin son hâli = eşya satırı (adillik kanıtı tutarlı).
+  // Prisma nesnesiyle yazıma dönüşü statik nöbet yakalar (prisma-json-kesinlik › PJ1).
+  it('SkLfkForgeLog before/after/resultJson: metin = Prisma okuması; son afterJson = eşya satırı', async () => {
+    await kesinDenetle('SkLfkForgeLog', 'beforeJson');
+    await kesinDenetle('SkLfkForgeLog', 'afterJson');
+    const sonuc = await kesinDenetle('SkLfkForgeLog', 'resultJson');
+    expect(sonuc.satir).toBeGreaterThan(0);
+    const loglar = await prisma.skLfkForgeLog.findMany({ orderBy: [{ createdAt: 'asc' }, { id: 'asc' }] });
+    const son = new Map(loglar.map((l) => [l.itemId, l]));
+    expect(son.size).toBeGreaterThan(0);
+    for (const [itemId, l] of son) {
+      const e = await prisma.skLfkItem.findUniqueOrThrow({ where: { id: itemId } });
+      expect(l.afterJson).toEqual({ plus: e.plus, affix: e.affixId, affixRoll: e.affixRoll, reforges: e.reforges });
+    }
   });
 });

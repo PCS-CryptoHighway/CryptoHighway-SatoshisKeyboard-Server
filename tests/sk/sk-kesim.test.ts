@@ -64,6 +64,7 @@ import { SAAT_OFSET_DEGISKENI } from '../../src/features/sk-kesim/kesim.saat';
 import { KESIM_DEFTERI, KESIM_IMZA_SURUMU, ODEME_ANAHTARI, bagimliliklariKur, bagimliliklariSifirla, kesimKanonu, kesimTik } from '../../src/features/sk-kesim/kesim.service';
 import { SK_KESIM_BAYRAGI } from '../../src/features/sk-kesim/kesim.route';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
+import { hamJsonlar, kirpilir, sutundaOnYediHane } from '../utils/kesin-json';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const A = 'sk_kesim_player_a_00000000001';
@@ -591,5 +592,41 @@ describe('K12 · imza, history, kayıt ucu, anahtarsız', () => {
     expect(k.mutationId).not.toBeNull();
     expect(k.h2oCenti).toBe(Math.round(iki(laneReward(1, 1_000)) * 100));
     imzaAnahtariniKur(pem);
+  });
+});
+
+/** Satır metni (`::text`) ile Prisma okuması aynı değer; 17 haneli sayı adedi döner. */
+async function kesinDenetle(tablo: 'SkLfkRun' | 'SkFocusSession' | 'SkLfkForgeLog' | 'SkCutoff', sutun: 'resultJson' | 'beforeJson' | 'afterJson' | 'lines'): Promise<{ satir: number; hane17: number }> {
+  const hamlar = await hamJsonlar(tablo as never, sutun as never);
+  const okuyucu = { SkLfkRun: prisma.skLfkRun, SkFocusSession: prisma.skFocusSession, SkLfkForgeLog: prisma.skLfkForgeLog, SkCutoff: prisma.skCutoff }[tablo] as unknown as {
+    findUniqueOrThrow: (a: { where: { id: string } }) => Promise<Record<string, unknown>>;
+  };
+  for (const h of hamlar) expect((await okuyucu.findUniqueOrThrow({ where: { id: h.id } }))[sutun]).toEqual(h.deger);
+  return sutundaOnYediHane(tablo as never, sutun as never);
+}
+
+describe('PJ · kesin Json (sk-prisma-kesin): kesim satırları', () => {
+  // DENETIM-PRISMA-JSON-2026-10-02 › B: `lines[].value` (PnL ortalaması, hesap %) Prisma Json yazımında kırpılıyordu.
+  it('kırpmaya duyarlı kulvar değeri (KEYS tradeAvg skoru): satır metni birebir, Prisma okuması aynı', async () => {
+    // `value` = kulvar skoru, yuvarlanmadan (keysBoard). Play kulvarı yüzdeyi yuvarlar; KEYS
+    // kulvarı (K10–K12'nin test kaynağı) ham PnL ortalamasını taşır.
+    const skor = (0.1 + 0.2) * 7;
+    expect(kirpilir(skor)).toBe(true); // Prisma Json yazımı bu sayıyı değiştirirdi
+    KEYS_FIXTURE[D0 + 9 * DAY_MS] = [{ userId: A, score: skor }];
+    await funKapanis(A, 100, 120, gun(9));
+    ofset(10);
+    const r = await kesimTik();
+    expect(r.islenen.map((p) => p.windowStart)).toEqual([D0 + 9 * DAY_MS]);
+    const k = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: A, windowStart: new Date(D0 + 9 * DAY_MS) } } });
+    const satir = (k.lines as Array<{ lane: string; value: number | null }>).find((l) => l.lane === 'tradeAvg')!;
+    expect(satir.value).toBe(skor);
+    const ham = (await hamJsonlar('SkCutoff', 'lines')).find((x) => x.id === k.id)!;
+    expect(ham.deger).toEqual(k.lines);
+  });
+
+  it('SkCutoff.lines: metin = Prisma okuması; 17 haneli değer var', async () => {
+    const k = await kesinDenetle('SkCutoff', 'lines');
+    expect(k.satir).toBeGreaterThan(0);
+    expect(k.hane17).toBeGreaterThan(0);
   });
 });
