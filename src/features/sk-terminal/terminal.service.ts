@@ -33,6 +33,7 @@ import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { publisher } from '../../core/config/redis';
 import { HttpError } from '../../core/types/error';
+import { kesinJsonYaz } from '../../utils/kesinJson';
 import { remapSideForClient } from '../leverage/sanitize-side';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
@@ -488,11 +489,12 @@ export async function pozisyonAc(
             userId: uid,
             source: 'SK_TERMINAL',
             ...alanlar,
-            feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue,
+            feeSnapshot: Prisma.DbNull,
             matchContext: mac.context,
             matchId: mac.matchId,
           },
         });
+        await kesinJsonYaz(tx, 'ActiveMission', id, { feeSnapshot: alanlar.feeSnapshot });
         return;
       }
       // S2-b': kuşanılı klavye kilit altında yeniden okunur (FOR SHARE: forge/kuşanma
@@ -543,9 +545,12 @@ export async function pozisyonAc(
           userId: uid,
           source: 'SK_TERMINAL',
           ...alanlar,
-          feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue,
+          feeSnapshot: Prisma.DbNull,
         },
       });
+      // `feeSnapshot` kapanış imzasına ve PnL'e girer (`terminal.adapter` › `anlikOku`) →
+      // HAM `::jsonb`; Prisma Json yazımı double'ı 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › C).
+      await kesinJsonYaz(tx, 'ActiveMission', id, { feeSnapshot: alanlar.feeSnapshot });
     });
   } catch (e) {
     // Aynı clientKey ile eşzamanlı iki istek: kaybedenin parası geri sarıldı.

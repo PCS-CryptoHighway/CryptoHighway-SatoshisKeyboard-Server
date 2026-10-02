@@ -26,6 +26,7 @@ import { Prisma, SkStrikeDurum } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
+import { kesinJsonYaz } from '../../utils/kesinJson';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import type { Position, Side } from '../sk-piyasa/perps.rules';
 import { kaydiImzalaVarsa } from '../sk-terminal/terminal.imza'; // S2-b'
@@ -264,20 +265,27 @@ export async function strikeBaslat(
   const id = randomUUID();
   const pos = kuralAc({ id, side, markPrice: f.price, now: now.getTime() });
   try {
-    const s = await prisma.skStrike.create({
-      data: {
-        id,
-        userId: uid,
-        side,
-        marketId: pos.marketId,
-        position: pos as unknown as Prisma.InputJsonValue,
-        entryPrice: pos.entryPrice,
-        markAtOpen: pos.markAtOpen,
-        margin: pos.margin,
-        leverage: pos.leverage,
-        openedAt: now,
-        endsAt: new Date(now.getTime() + STRIKE_SURE_MS),
-      },
+    // Konum (kapanış ve işaretleme onu okur) HAM `::jsonb` ile — Prisma Json yazımı
+    // double'ı 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › B; 3 000 açılışın
+    // 1 830'unda en az bir alan). Yer tutucu + kesin yazım aynı transaction'da.
+    const s = await prisma.$transaction(async (tx) => {
+      await tx.skStrike.create({
+        data: {
+          id,
+          userId: uid,
+          side,
+          marketId: pos.marketId,
+          position: {},
+          entryPrice: pos.entryPrice,
+          markAtOpen: pos.markAtOpen,
+          margin: pos.margin,
+          leverage: pos.leverage,
+          openedAt: now,
+          endsAt: new Date(now.getTime() + STRIKE_SURE_MS),
+        },
+      });
+      await kesinJsonYaz(tx, 'SkStrike', id, { position: pos });
+      return tx.skStrike.findUniqueOrThrow({ where: { id } });
     });
     return acilisGovdesi(s);
   } catch (e) {

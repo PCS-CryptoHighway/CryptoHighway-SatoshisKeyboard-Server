@@ -47,6 +47,7 @@ import { Prisma, SkFocusSession, SkLfkForgeLog, SkLfkItem, SkLfkItemMode, SkLfkR
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
+import { kesinJsonYaz } from '../../utils/kesinJson';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
 import { atisDTO, tohumDurumu, zarAt, type AtisSonucu } from '../sk-zar/zar.service';
@@ -392,8 +393,7 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
     if (r.status === 'VOID') return { tur: 'void' as const, r };
 
     if (now.getTime() - r.startedAt.getTime() >= LASER_RUN_TTL_MS) {
-      const ozet = { reason: 'RUN_EXPIRED', atMs: null, detail: `not finished within ${LASER_RUN_TTL_MS} ms` };
-      const v = await tx.skLfkRun.update({ where: { id: r.id }, data: { status: 'VOID', voidReason: 'RUN_EXPIRED', finishedAt: now, hitsJson: defter as unknown as Prisma.InputJsonValue, resultJson: ozet } });
+      const v = await tx.skLfkRun.update({ where: { id: r.id }, data: { status: 'VOID', voidReason: 'RUN_EXPIRED', finishedAt: now, hitsJson: defter as unknown as Prisma.InputJsonValue, resultJson: { reason: 'RUN_EXPIRED', atMs: null, detail: `not finished within ${LASER_RUN_TTL_MS} ms` } } });
       return { tur: 'void' as const, r: v };
     }
 
@@ -408,11 +408,12 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
     });
     if (!rep.ok) {
       const ozet = { reason: rep.reason, atMs: rep.atMs, detail: rep.detail };
-      const v = await tx.skLfkRun.update({
+      await tx.skLfkRun.update({
         where: { id: r.id },
-        data: { status: 'VOID', voidReason: rep.reason, finishedAt: now, hitsJson: defter as unknown as Prisma.InputJsonValue, resultJson: ozet },
+        data: { status: 'VOID', voidReason: rep.reason, finishedAt: now, hitsJson: defter as unknown as Prisma.InputJsonValue },
       });
-      return { tur: 'void' as const, r: v };
+      await kesinJsonYaz(tx, 'SkLfkRun', r.id, { resultJson: ozet });
+      return { tur: 'void' as const, r: await tx.skLfkRun.findUniqueOrThrow({ where: { id: r.id } }) };
     }
 
     const esyalar = await droplariYaz(tx, uid, rep.drops, now);
@@ -437,7 +438,7 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
       drops: rep.drops,
       items: esyalar.map((e) => e.id),
     };
-    const d = await tx.skLfkRun.update({
+    await tx.skLfkRun.update({
       where: { id: r.id },
       data: {
         status: 'DONE',
@@ -448,10 +449,12 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
         grade: rep.grade,
         gold,
         dropItemId: esyalar[0]?.id ?? null,
-        resultJson: ozet as unknown as Prisma.InputJsonValue,
       },
     });
-    return { tur: 'yeni' as const, r: d };
+    // Özet (`avgReactionRatio`, drop `chance/roll`) HAM `::jsonb` — Prisma Json yazımı
+    // double'ı 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › B).
+    await kesinJsonYaz(tx, 'SkLfkRun', r.id, { resultJson: ozet });
+    return { tur: 'yeni' as const, r: await tx.skLfkRun.findUniqueOrThrow({ where: { id: r.id } }) };
   });
   if (sonuc.tur === 'void') {
     const o = (sonuc.r.resultJson ?? {}) as { reason?: string; atMs?: number | null; detail?: string };
@@ -761,7 +764,7 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
       items: esyalar.map((e) => e.id),
       steps: res.steps,
     };
-    return tx.skFocusSession.update({
+    await tx.skFocusSession.update({
       where: { id: s.id },
       data: {
         status: 'DONE',
@@ -772,9 +775,11 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
         grade: res.grade,
         gold,
         dropItemId: esyalar[0]?.id ?? null,
-        resultJson: ozet as unknown as Prisma.InputJsonValue,
       },
     });
+    // Özet (`pnlUsd`, `steps[].pnlNetUsd`) HAM `::jsonb` (DENETIM-PRISMA-JSON-2026-10-02 › B).
+    await kesinJsonYaz(tx, 'SkFocusSession', s.id, { resultJson: ozet });
+    return tx.skFocusSession.findUniqueOrThrow({ where: { id: s.id } });
   });
 
   let sonuc: Awaited<ReturnType<typeof yaz>> = null;
@@ -821,10 +826,12 @@ async function odakIptal(sessionId: string, now: Date): Promise<'VOID' | null> {
       pool: 'MAIN',
       description: `SK focus session ${s.market} VOID (no live price for ${FOCUS_OFFLINE_VOID_MS / 1_000}s): bankroll ${bankrol} P1X + battery ${battery} gold back`,
     });
-    return tx.skFocusSession.update({
+    await tx.skFocusSession.update({
       where: { id: s.id },
-      data: { status: 'VOID', voidReason: 'MARKET_OFFLINE', equityEndP1x: bankrol, gold: 0, resultJson: { reason: 'MARKET_OFFLINE', refundedBatteryGold: battery } },
+      data: { status: 'VOID', voidReason: 'MARKET_OFFLINE', equityEndP1x: bankrol, gold: 0 },
     });
+    await kesinJsonYaz(tx, 'SkFocusSession', s.id, { resultJson: { reason: 'MARKET_OFFLINE', refundedBatteryGold: battery } });
+    return tx.skFocusSession.findUniqueOrThrow({ where: { id: s.id } });
   });
   if (!s1) return null;
   logger.warn('sk.lfk.focus.void', { sessionId, userId: s1.userId, reason: 'MARKET_OFFLINE' });
@@ -995,7 +1002,7 @@ export async function esyaDemirci(
         item: esyaDto(sonra),
         createdAt: now.toISOString(),
       };
-      await tx.skLfkForgeLog.create({
+      const log = await tx.skLfkForgeLog.create({
         data: {
           userId: uid,
           itemId: e.id,
@@ -1004,13 +1011,17 @@ export async function esyaDemirci(
           costGold,
           chanceBps,
           success,
-          beforeJson: once as unknown as Prisma.InputJsonValue,
-          afterJson: hal(sonra) as unknown as Prisma.InputJsonValue,
+          beforeJson: {},
+          afterJson: {},
           rollIds: atislar.map((a) => a.rollId),
-          resultJson: sonuc as unknown as Prisma.InputJsonValue,
+          resultJson: {},
           createdAt: now,
         },
+        select: { id: true },
       });
+      // Adillik defteri (`affixRoll = rollBps/9999`) HAM `::jsonb` — Prisma Json yazımı
+      // double'ı 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › B). Aynı transaction.
+      await kesinJsonYaz(tx, 'SkLfkForgeLog', log.id, { beforeJson: once, afterJson: hal(sonra), resultJson: sonuc });
       logger.info('sk.lfk.forge', { userId: uid, itemId: e.id, action: is, success, costGold, attemptId });
       return { yeni: true, sonuc };
     });

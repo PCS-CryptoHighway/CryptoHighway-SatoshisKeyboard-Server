@@ -44,6 +44,7 @@ import { Prisma } from '@prisma/client'
 import prisma from '../../core/config/db'
 import logger from '../../core/config/logger'
 import { HttpError } from '../../core/types/error'
+import { kesinJsonYaz } from '../../utils/kesinJson'
 import { applyMutationTx } from '../memoryCore/economy.service'
 import { redisFiyatKaynagi, type StrikeFiyatKaynagi } from '../sk-onboarding/strike.fiyat'
 import { imzaAnahtari } from '../sk-terminal/terminal.imza'
@@ -277,13 +278,15 @@ async function oyuncuyaOde(uid: string, windowStart: number, record: CutoffRecor
       })
       mutationId = r.mutationId
     }
-    await tx.skCutoff.create({
+    // `lines` (PnL ortalaması, hesap %) HAM `::jsonb` — Prisma Json yazımı double'ı
+    // 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › B). Yer tutucu + kesin yazım.
+    const kesim = await tx.skCutoff.create({
       data: {
         userId: uid,
         windowStart: new Date(windowStart),
         cutoffAt: new Date(record.cutoffAt),
         scheduled: record.scheduled,
-        lines: record.lines as unknown as Prisma.InputJsonValue,
+        lines: [],
         grossKey: BigInt(record.grossKey),
         rentKey: BigInt(record.rentKey),
         shieldKey: BigInt(record.protectionKey),
@@ -300,7 +303,9 @@ async function oyuncuyaOde(uid: string, windowStart: number, record: CutoffRecor
         mutationId,
         paidAt: odenecek ? now : null,
       },
+      select: { id: true },
     })
+    await kesinJsonYaz(tx, 'SkCutoff', kesim.id, { lines: record.lines })
     return { keyUnits, h2oCenti: centi, gold, odendi: odenecek }
   })
 }

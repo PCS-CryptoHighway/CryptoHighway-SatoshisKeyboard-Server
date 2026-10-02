@@ -20,6 +20,7 @@ import { Prisma } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
+import { kesinJsonYaz } from '../../utils/kesinJson';
 import { imzaAnahtari } from '../sk-terminal/terminal.imza';
 import {
   GUN_MS,
@@ -160,14 +161,30 @@ export async function rollup(now: Date = new Date()): Promise<{ yazilan: string[
     const gun = new Date(t);
     if (yazili.has(gunAdi(gun))) continue;
     const g = await gunuTopla(gun);
-    const imza = gunuImzala(g);
-    const veri = satirVerisi(g, imza);
-    // Yarış: iki süreç aynı günü yazarsa ikinci yazma hiçbir şey değiştirmez (ON CONFLICT DO
-    // NOTHING). Boş update'li upsert bunu SAĞLAMAZ: SELECT + INSERT koşar, ikinci P2002 atardı.
-    await prisma.skTreasuryDaily.createMany({ data: veri, skipDuplicates: true });
+    await gunuYaz(g);
     yazilan.push(gunAdi(gun));
   }
   return { yazilan, atlanan: yazili.size };
+}
+
+/**
+ * Günü yazar. Yarış: iki süreç aynı günü yazarsa ikinci yazma hiçbir şey değiştirmez
+ * (ON CONFLICT DO NOTHING). Boş update'li upsert bunu SAĞLAMAZ: SELECT + INSERT koşar,
+ * ikinci P2002 atardı. `byKind` Ed25519 kanonundadır → HAM `::jsonb` (Prisma Json yazımı
+ * double'ı 16 haneye kırpar; DENETIM-PRISMA-JSON-2026-10-02 › C/M6: `gold: 0.1+0.2`
+ * Prisma yolunda imzayı düşürür). Yer tutucu + kesin yazım aynı transaction'da: imzalı
+ * satır `{}` gövdeyle hiç görünmez. Yalnız BU transaction'ın eklediği satır yazılır.
+ * Dönüş: bu çağrı satırı yazdı mı.
+ */
+export async function gunuYaz(g: GunToplami): Promise<boolean> {
+  const imza = gunuImzala(g);
+  return prisma.$transaction(async (tx) => {
+    const r = await tx.skTreasuryDaily.createMany({ data: satirVerisi(g, imza), skipDuplicates: true });
+    if (r.count === 0) return false;
+    const { id } = await tx.skTreasuryDaily.findUniqueOrThrow({ where: { day: g.day }, select: { id: true } });
+    await kesinJsonYaz(tx, 'SkTreasuryDaily', id, { byKind: g.byKind });
+    return true;
+  });
 }
 
 function satirVerisi(g: GunToplami, imza: GunImzasi | null): Prisma.SkTreasuryDailyCreateInput {
@@ -181,7 +198,7 @@ function satirVerisi(g: GunToplami, imza: GunImzasi | null): Prisma.SkTreasuryDa
     keysMintedUnits: g.keysMintedUnits,
     h2oPaid: mikrodanDize(g.h2oPaid),
     goldPaid: g.goldPaid,
-    byKind: g.byKind as unknown as Prisma.InputJsonValue,
+    byKind: {}, // gerçek değer `gunuYaz` › kesinJsonYaz
     signature: imza?.signature ?? null,
     signatureKeyId: imza?.signatureKeyId ?? null,
     signatureVersion: imza?.signatureVersion ?? null,
