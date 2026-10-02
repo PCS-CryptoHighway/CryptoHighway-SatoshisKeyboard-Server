@@ -21,6 +21,15 @@ export const runPortfolioSnapshot = async () => {
   for (const memoryCore of memoryCores) {
     try {
       const netWorth = await calculateCurrentNetWorth(memoryCore.userId);
+      // Elde tutulan coinin canlı fiyatı yoksa net değer ÖLÇÜLEMEDİ: eksik
+      // toplamı yazmak sahte bir PnL düşüşü üretirdi → bu tur görüntü yok.
+      if (netWorth.offlineCoins.length > 0) {
+        logger.warn('netWorth.snapshot.skipped.coinPriceOffline', {
+          memoryCoreId: memoryCore.id,
+          offlineCoins: netWorth.offlineCoins,
+        });
+        continue;
+      }
 
       await prisma.memoryCoreSnapshot.create({
         data: {

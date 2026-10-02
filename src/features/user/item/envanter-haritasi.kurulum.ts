@@ -38,6 +38,8 @@ export interface SahipSatiri {
   sourceLabel: string | null;
   /** 22.1 — oyuncunun kozmetik varyant seçimi; `null`/yok = base görünüm. */
   cosmeticVariant?: string | null;
+  /** Coin satırında adet (taban birim, 1 coin = 10⁸); genel satırda `null`/yok. */
+  quantityE8?: bigint | null;
 }
 
 /** Kartın boş/eksik hâli — hangi dürüst cümle basılacak. */
@@ -50,6 +52,12 @@ export interface HaritaKarti {
   imageUrl: string;
   sahip: boolean;
   adet: number;
+  /**
+   * COİN KARTI (Server COIN dilimi, 2026-10-02): elde tutulan coin adedi, E8
+   * tamsayı METNİ ("50000000" = 0,5). Yalnız sahip olunan coin kartında var;
+   * coin kartında `adet` 0'dır (DB kilidi) — adet buradan okunur.
+   */
+  adetE8?: string;
   /** Sahip olunan kopyanın izi — sahip değilse `null`. */
   acquisition: string | null;
   /** Rozetin altındaki satır — sunucunun ürettiği köken etiketi. */
@@ -84,6 +92,7 @@ export function haritaKur(
       continue;
     }
     mevcut.quantity += satir.quantity;
+    if (satir.quantityE8 != null) mevcut.quantityE8 = (mevcut.quantityE8 ?? 0n) + satir.quantityE8;
     // KANIT MERDİVENİ: birden çok kopya varsa kartta EN GÜÇLÜ iz durur.
     // Satın alınmış ikinci bir kopya, kazanılmış birincinin izini SİLMEZ
     // (`kazanim.ts` çökme kuralının kart tarafındaki aynası).
@@ -96,7 +105,9 @@ export function haritaKur(
   return katalog.map(item => {
     const kanallar = kanallariCoz(item, ctx);
     const sahiplikSatiri = sahiplik.get(item.id);
-    const sahip = sahiplikSatiri !== undefined && sahiplikSatiri.quantity > 0;
+    // Coin satırında adet E8'dedir (`quantity` 0); E8 > 0 coin de sahip olunandır.
+    const sahip =
+      sahiplikSatiri !== undefined && (sahiplikSatiri.quantity > 0 || (sahiplikSatiri.quantityE8 ?? 0n) > 0n);
     const acquisition = sahip && sahiplikSatiri ? sahiplikSatiri.acquisition : null;
     const sourceLabel = sahip && sahiplikSatiri ? sahiplikSatiri.sourceLabel : null;
     const kanitRozeti = acquisition !== null && kazanilmisMi(acquisition);
@@ -119,6 +130,7 @@ export function haritaKur(
       imageUrl: item.imageUrl,
       sahip,
       adet: sahip && sahiplikSatiri ? sahiplikSatiri.quantity : 0,
+      ...(sahip && sahiplikSatiri?.quantityE8 != null ? { adetE8: sahiplikSatiri.quantityE8.toString() } : {}),
       acquisition,
       sourceLabel,
       cosmeticVariant: sahip && sahiplikSatiri ? (sahiplikSatiri.cosmeticVariant ?? null) : null,

@@ -46,10 +46,12 @@ export async function envanterHaritasi(
       orderBy: { itemCode: 'asc' },
     }),
     prisma.userItem.findMany({
-      where: { userId, quantity: { gt: 0 } },
+      // Coin satırı (Server COIN dilimi, 2026-10-02): adet `quantityE8`de,
+      // `quantity` DB kilidiyle 0 — E8 > 0 olan coin de "sahip"tir.
+      where: { userId, OR: [{ quantity: { gt: 0 } }, { quantityE8: { gt: 0n } }] },
       // `cosmeticVariant` (22.1): oyuncunun seçtiği KOZMETİK varyant — harita kartı
       // taşır, hiçbir güç hesabına girmez (kozmetik-varyant-stat-kapisi nöbeti).
-      select: { itemId: true, quantity: true, acquisition: true, sourceLabel: true, cosmeticVariant: true },
+      select: { itemId: true, quantity: true, quantityE8: true, acquisition: true, sourceLabel: true, cosmeticVariant: true },
     }),
     evaluateFlagsForUser(userId),
     prisma.caravanItem.findMany({

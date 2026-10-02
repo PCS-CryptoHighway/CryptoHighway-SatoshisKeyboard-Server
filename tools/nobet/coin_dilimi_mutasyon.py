@@ -24,13 +24,22 @@ import subprocess
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-SUITLER = ["tests/marketplace/coin-envanter-ve-bant.test.ts", "tests/marketplace/coin-tazelik.test.ts"]
+SUITLER = [
+    "tests/marketplace/coin-envanter-ve-bant.test.ts",
+    "tests/marketplace/coin-tazelik.test.ts",
+    "tests/marketplace/coin-sahiplik.test.ts",
+]
 ONEK = shlex.split(os.environ.get("SK_JEST_ONEK", "npm run test:izole --"))
 
 EMIR = "src/features/marketplace/coin-emri.ts"
 SERVIS = "src/features/marketplace/deployment/market.deployment.service.ts"
 ENVANTER = "src/features/user/item/user.item.service.ts"
 FIYAT = "src/features/marketplace/coin-fiyati.ts"
+HARITA_SERVIS = "src/features/user/item/envanter-haritasi.service.ts"
+HARITA_KURULUM = "src/features/user/item/envanter-haritasi.kurulum.ts"
+NET_DEGER = "src/features/p1xelScore/p1xelScore.service.ts"
+GORUNTU_IS = "src/jobs/memoryCore.job.ts"
+GORUNTU_ISCI = "src/workers/portfolio.worker.ts"
 
 
 def kos() -> tuple[str, str]:
@@ -82,6 +91,28 @@ MUTASYONLAR = [
     ("M12 · okuyucu coin başına eşiği yok saysın", "(c) eşik coin başına", FIYAT,
      "      const [son] = await r.zRange(`${onek}:${sembol}:1s`, t, t - coinTazeMs(sembol), {",
      "      const [son] = await r.zRange(`${onek}:${sembol}:1s`, t, t - TAZE_MS, {"),
+    # ── 2. commit: aynı roldeki sahiplik okuyucuları (harita + net değer) ──
+    ("M13 · harita sorgusu coin dalını düşürsün", "(d) harita coin satırını okur", HARITA_SERVIS,
+     "      where: { userId, OR: [{ quantity: { gt: 0 } }, { quantityE8: { gt: 0n } }] },",
+     "      where: { userId, OR: [{ quantity: { gt: 0 } }] },"),
+    ("M14 · harita 'sahip' yüklemi E8'i saymasın", "(d) E8 > 0 coin sahiptir", HARITA_KURULUM,
+     "      sahiplikSatiri !== undefined && (sahiplikSatiri.quantity > 0 || (sahiplikSatiri.quantityE8 ?? 0n) > 0n);",
+     "      sahiplikSatiri !== undefined && (sahiplikSatiri.quantity > 0 || (sahiplikSatiri.quantityE8 ?? 0n) > 999_999_999_999n);"),
+    ("M15 · harita aynı coinin iki satırını toplamasın", "(d) adetE8 = Σ satır", HARITA_KURULUM,
+     "    if (satir.quantityE8 != null) mevcut.quantityE8 = (mevcut.quantityE8 ?? 0n) + satir.quantityE8;",
+     "    if (satir.quantityE8 != null && satir.quantity < 0) mevcut.quantityE8 = (mevcut.quantityE8 ?? 0n) + satir.quantityE8;"),
+    ("M16 · net değer sorgusu coin dalını düşürsün", "(e) coin net değere girer", NET_DEGER,
+     "    where: { userId, OR: [{ quantity: { gt: 0 } }, { quantityE8: { gt: 0n } }] },",
+     "    where: { userId, OR: [{ quantity: { gt: 0 } }] },"),
+    ("M17 · fiyatsız coin sessizce 0 sayılsın", "(e) fiyat yoksa ölçülemedi", NET_DEGER,
+     "        offlineCoins.push(sembol ?? userItem.item.itemCode);",
+     "        void sembol;"),
+    ("M18 · günlük görüntü işi offline'da da yazsın", "(e) eksik toplam görüntüye girmez", GORUNTU_IS,
+     "        if (netWorth.offlineCoins.length > 0) {",
+     "        if (netWorth.offlineCoins.length < 0) {"),
+    ("M19 · portföy işçisi offline'da da yazsın", "(e) ikinci yazıcı aynı kural", GORUNTU_ISCI,
+     "      if (netWorth.offlineCoins.length > 0) {",
+     "      if (netWorth.offlineCoins.length < 0) {"),
 ]
 
 KONTROL = ("KONTROL · yalnız yorum değişir", EMIR,
@@ -103,7 +134,7 @@ def main() -> None:
     global MUTASYONLAR
     if sec:
         MUTASYONLAR = [m for m in MUTASYONLAR if m[0].split(" ")[0] in sec.split(",")]
-    dosyalar = {EMIR, SERVIS, ENVANTER, FIYAT}
+    dosyalar = {EMIR, SERVIS, ENVANTER, FIYAT, HARITA_SERVIS, HARITA_KURULUM, NET_DEGER, GORUNTU_IS, GORUNTU_ISCI}
     yedekler = {d: (KOK / d).read_text(encoding="utf-8") for d in dosyalar}
     karne: list[str] = []
     try:
@@ -142,6 +173,10 @@ def main() -> None:
     ozet = f"KARNE: {isirdi}/{len(MUTASYONLAR)} mutasyon kendi yasasını kırdı · kontrol {karne[-1][0]}"
     print("\n" + ozet)
     if sec:
+        # Seçili koşu karneye EK BÖLÜM olarak yazılır (önceki bölümler silinmez).
+        k = KOK / "tools/nobet/coin-dilimi-mutasyon-karnesi.txt"
+        onceki = k.read_text(encoding="utf-8") if k.exists() else ""
+        k.write_text(onceki.rstrip("\n") + f"\n\n── Seçili koşu ({sec}) ──\n" + "\n".join(karne) + "\n" + ozet + "\n", encoding="utf-8")
         return
     (KOK / "tools/nobet/coin-dilimi-mutasyon-karnesi.txt").write_text(
         "COIN DİLİMİ — MUTASYON KARNESİ (Server COIN dilimi, 2026-10-02)\n"
