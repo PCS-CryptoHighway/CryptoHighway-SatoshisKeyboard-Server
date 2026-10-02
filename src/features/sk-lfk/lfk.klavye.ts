@@ -25,10 +25,7 @@
  *   maç dalı FOCUS pozisyonunu `odakKaldiraci(matchId)` ile açar (seansa donmuş
  *   kaldıraç; `terminal.service` `macKaldiraci`).
  */
-import { SkKeyboardStatus, type SkKeyboard } from '@prisma/client';
-
 import prisma, { type TxOnly } from '../../core/config/db';
-import { ENUM_TIER } from '../sk-klavye/klavye.service';
 import { kusanilmisKlavye, SK_TERMINAL_KLAVYE_BAYRAGI, type KusanilmisKlavye } from '../sk-klavye/kusanma.service';
 import { displayName, leverageOf, type Tier } from '../sk-klavye/keyboard.rules';
 import { FUN_KALDIRACI, funBataryasi, type Batarya } from '../sk-terminal/terminal.rules';
@@ -46,9 +43,6 @@ export interface OdakKlavyesi {
   leverage: number;
   battery: Batarya;
 }
-
-const kullanilabilir = (k: Pick<SkKeyboard, 'kind' | 'status' | 'trialEndsAt'>, now: Date) =>
-  k.kind === 'KEYBOARD' && k.status === SkKeyboardStatus.ACTIVE && (k.trialEndsAt == null || k.trialEndsAt > now);
 
 function varsayilan(): OdakKlavyesi {
   return {
@@ -87,20 +81,12 @@ export async function odakKlavyesi(uid: string, now: Date): Promise<OdakKlavyesi
   return k ? klavyeden(k) : varsayilan();
 }
 
-/**
- * Kurul satırlarının kademesi: her oyuncunun kullanılabilir kuşanılmış
- * klavyesi, yoksa Standard +0 (prototip `kb?.tier ?? 'standard'`, `plus ?? 0`).
- * LASER'da puanı refleks belirler, klavye değil (prototip `lfaBoard` yorumu) —
- * kademe yalnız kimlik; bu yüzden bayrağa bağlı değildir.
+/*
+ * Kurul satırlarının kademesi artık `sk-arena/kurul.kademe.kurulaKademe`de
+ * (`board.reader` `lfkBoard` onu çağırır; Merge Fall/Arena da aynı yardımcı —
+ * LFK/Arena/Royale uçları, 2026-10-02). LASER'da puanı refleks belirler, klavye
+ * değil (prototip `lfaBoard` yorumu): kademe yalnız kimlik, bayrağa bağlı değil.
  */
-export async function kurulKlavyeleri(userIds: readonly string[], now: Date): Promise<Map<string, { tier: Tier; plus: number }>> {
-  const m = new Map<string, { tier: Tier; plus: number }>();
-  if (userIds.length === 0) return m;
-  const satirlar = await prisma.skKeyboard.findMany({ where: { userId: { in: [...new Set(userIds)] }, equipped: true } });
-  for (const k of satirlar) if (kullanilabilir(k, now)) m.set(k.userId, { tier: ENUM_TIER[k.tier], plus: k.plus });
-  for (const id of userIds) if (!m.has(id)) m.set(id, { tier: 'standard', plus: 0 });
-  return m;
-}
 
 /**
  * Terminalin maç dalı için: FOCUS maçının donmuş kaldıracı (seans yoksa null).

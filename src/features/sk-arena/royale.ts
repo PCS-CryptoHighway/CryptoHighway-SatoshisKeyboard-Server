@@ -23,6 +23,12 @@
  *  · Oyun ortası kopuş ≥ 60 s → CANCELLED: henüz elenmemiş koltuklara stake
  *    + batarya iade; elenmiş koltuklar zaten ödenmiştir (ikinci ödeme yok).
  *  · ELO OYNAMAZ (prototip: royale lige dokunmaz).
+ *  · KLAVYE (LFK/Arena/Royale uçları, 2026-10-02): kaldıraç ve batarya
+ *    düelloyla AYNI kural — `mac.klavye.macKlavyesi` (kuşanılmış klavye,
+ *    `SK_TERMINAL_KLAVYE_ENABLED` kapalıyken Fun 1,0× / 1 gold = bugünkü K1).
+ *    Koltuk alınırken anlık görüntü `SkRoyaleSeat.{tier,plus,leverage,
+ *    batteryGold}`; terminal royale pozisyonunu bu kaldıraçla açar
+ *    (`royaleKaldiraci`), iadeler ÖDENEN bataryayı verir (eski koltuk null → K1).
  */
 import { Prisma, type SkRoyale, type SkRoyaleSeat } from '@prisma/client';
 
@@ -33,7 +39,9 @@ import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonDto } from '../sk-terminal/terminal.service';
 import { ARENA, nextOut, placeForOut, royaleCosmetic, royaleGold, royalePoints, royaleSchedule, type Contender } from './arena.rules';
-import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, ROYALE_KOLTUK_SAYISI, pnlYuzdesi, royaleBaslangici } from './mac.rules';
+import { macKlavyesi, macKlavyesiHazirla, type MacKlavyesi } from './mac.klavye';
+import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, ROYALE_KOLTUK_SAYISI, pnlYuzdesi, royaleBaslangici } from './mac.rules';
+import { FUN_KALDIRACI } from '../sk-terminal/terminal.rules';
 import {
   acikKaldiysaDur,
   acikPozisyonlariKapat,
@@ -77,6 +85,13 @@ async function lobiSatiri(tx: Prisma.TransactionClient, now: Date): Promise<SkRo
 }
 
 const aktifKoltuk = (k: Koltuk) => !k.refunded;
+/** Koltuğun klavyesi (koltuk alınırkenki anlık görüntü; eski satırda Fun 1,0× / K1) — düello `you.keyboard` biçimi. */
+const koltukKlavyesi = (k: Koltuk): MacKlavyesi => ({
+  tier: (k.tier as MacKlavyesi['tier']) ?? null,
+  plus: k.plus ?? null,
+  leverage: dec(k.leverage) ?? FUN_KALDIRACI,
+  batteryGold: k.batteryGold ?? MAC_BATARYASI_GOLD,
+});
 const ayaktaMi = (k: Koltuk) => !k.refunded && k.outAt == null;
 
 // ── GET /royale ──────────────────────────────────────────────────────────────
@@ -114,6 +129,7 @@ export async function koltukAl(uid: string, kaynak: TerminalFiyatKaynagi, now: D
   if (m.queue || m.duelId || m.royaleId) throw mesgulHatasi(m);
   const t = royaleTakvimi(now);
   if ((await canliFiyat(kaynak, t.market, now.getTime())) == null) throw piyasaKapali(t.market);
+  await macKlavyesiHazirla(uid, now);
 
   const royaleId = await prisma.$transaction(async (tx) => {
     const r = await lobiSatiri(tx, now);
@@ -126,8 +142,11 @@ export async function koltukAl(uid: string, kaynak: TerminalFiyatKaynagi, now: D
     if (guncel.seatCount >= ROYALE_KOLTUK_SAYISI) throw new HttpError(409, 'Every seat is taken', { seats: ROYALE_KOLTUK_SAYISI }, 'ROYALE_FULL');
     const eski = await tx.skRoyaleSeat.findUnique({ where: { royaleId_userId: { royaleId: r.id, userId: uid } } });
     if (eski) throw new HttpError(409, 'You already have a seat', { royaleId: r.id }, 'ALREADY_SEATED');
-    await stakeAl(tx, uid, `${r.id}:${now.getTime()}`, `royale ${t.market} ${t.slotAt.toISOString()}`);
-    await tx.skRoyaleSeat.create({ data: { royaleId: r.id, userId: uid, joinedAt: now } });
+    const k = await macKlavyesi(tx, uid, now);
+    await stakeAl(tx, uid, `${r.id}:${now.getTime()}`, `royale ${t.market} ${t.slotAt.toISOString()} ${k.leverage}x`, k.batteryGold);
+    await tx.skRoyaleSeat.create({
+      data: { royaleId: r.id, userId: uid, joinedAt: now, tier: k.tier, plus: k.plus, leverage: k.leverage.toFixed(2), batteryGold: k.batteryGold },
+    });
     await tx.skRoyale.update({ where: { id: r.id }, data: { seatCount: { increment: 1 } } });
     return r.id;
   });
@@ -149,7 +168,7 @@ export async function koltuktanKalk(uid: string, now: Date) {
     const w = await tx.skRoyaleSeat.deleteMany({ where: { royaleId: koltuk.royaleId, userId: uid, refunded: false, outAt: null } });
     if (w.count === 0) return;
     await tx.skRoyale.update({ where: { id: koltuk.royaleId }, data: { seatCount: { decrement: 1 } } });
-    await iadeEt(tx, uid, `${koltuk.royaleId}:${koltuk.joinedAt.getTime()}`, 'royale seat left before the start');
+    await iadeEt(tx, uid, `${koltuk.royaleId}:${koltuk.joinedAt.getTime()}`, 'royale seat left before the start', koltuk.batteryGold);
   });
   await skDegisti('sk:arena', { matchId: koltuk.royaleId, kind: 'royale_lobby' }, { room: skOdasi(koltuk.royaleId), to: [uid] }, now);
   return { removed: true, refunded: true };
@@ -186,6 +205,7 @@ export async function royaleGorunum(uid: string, id: string, kaynak: TerminalFiy
       points: k.points,
       cosmeticRarity: k.cosmeticRarity,
       hasPosition: o.aciklar.length > 0,
+      keyboard: koltukKlavyesi(k),
       _o: o,
     };
   });
@@ -213,7 +233,7 @@ export async function royaleGorunum(uid: string, id: string, kaynak: TerminalFiy
     standing: satirDto.filter((s) => !s.out).length,
     seats: satirDto.map(({ _o, ...s }) => s),
     you: ben
-      ? { userId: ben.userId, place: ben.place, out: ben.out, gold: ben.gold, points: ben.points, cosmeticRarity: ben.cosmeticRarity, cashUsd: ben._o.nakitP1x / 100, position: ben._o.acikSatir ? pozisyonDto(ben._o.acikSatir, now.getTime()) : null }
+      ? { userId: ben.userId, place: ben.place, out: ben.out, gold: ben.gold, points: ben.points, cosmeticRarity: ben.cosmeticRarity, cashUsd: ben._o.nakitP1x / 100, keyboard: ben.keyboard, position: ben._o.acikSatir ? pozisyonDto(ben._o.acikSatir, now.getTime()) : null }
       : null,
   };
 }
@@ -358,7 +378,7 @@ export async function royaleIptal(id: string, now: Date, sebep: string): Promise
     const koltuklar = await tx.skRoyaleSeat.findMany({ where: { royaleId: id, refunded: false, outAt: null } });
     for (const k of koltuklar) {
       await tx.skRoyaleSeat.update({ where: { royaleId_userId: { royaleId: id, userId: k.userId } }, data: { refunded: true } });
-      await iadeEt(tx, k.userId, `${id}:${k.joinedAt.getTime()}`, `royale cancelled: ${sebep}`);
+      await iadeEt(tx, k.userId, `${id}:${k.joinedAt.getTime()}`, `royale cancelled: ${sebep}`, k.batteryGold);
     }
     return koltuklar.map((k) => k.userId);
   });

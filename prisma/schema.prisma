@@ -5778,6 +5778,15 @@ model SkRoyaleSeat {
   /// `royaleCosmetic(place)` sonucu (Rarity) ya da null.
   cosmeticRarity String?
   refunded       Boolean   @default(false)
+  /// LFK/Arena/Royale uçları (2026-10-02): kuşanılmış klavyenin koltuk
+  /// alınırkenki anlık görüntüsü (düello `SkDuel.aTier`… ile aynı kural) —
+  /// kademe, plus, kaldıraç, ödenen batarya (gold). Klavye yoksa ya da
+  /// `SK_TERMINAL_KLAVYE_ENABLED` kapalıysa kademe/plus null, kaldıraç Fun 1,0×.
+  /// İade bataryayı BURADAN öder (eski satırda null → K1 sabiti).
+  tier           String?
+  plus           Int?
+  leverage       Decimal?  @db.Decimal(6, 2)
+  batteryGold    Int?
 
   royale SkRoyale @relation(fields: [royaleId], references: [id], onDelete: Cascade)
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)

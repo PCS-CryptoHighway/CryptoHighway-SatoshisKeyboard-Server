@@ -63,7 +63,7 @@ import {
 import { kaydiImzalaVarsa } from './terminal.imza';
 import { klasikKapanisYanEtkileri } from './terminal.klasik.kapanis'; // Server-3: Classic SK_1 kapanışının 1.3 yan etkileri
 import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
-import { duelloKaldiraci } from '../sk-arena/mac.klavye'; // Server-3: düello kaldıracı anlık görüntüden
+import { duelloKaldiraci, royaleKaldiraci } from '../sk-arena/mac.klavye'; // Server-3: düello kaldıracı anlık görüntüden · royale koltuğundan (LFK/Arena/Royale uçları)
 import { odakKaldiraci } from '../sk-lfk/lfk.klavye'; // Server-3: FOCUS kaldıracı seanstan
 import { EN_AZ_TEMINAT_P1X } from '../sk-arena/mac.rules'; // M4 · S5-c
 import { akisOlayi } from '../sk-akis/akis.service'; // M3-S4-D
@@ -396,13 +396,13 @@ export async function kotasyon(uid: string, b: KotasyonGovdesi, kaynak: Terminal
  * Maç pozisyonunun kaldıracı — maçın başında donmuş anlık görüntü (Server-3
  * birleşimi, 2026-10-02): FOCUS seansın `leverage`ı (S5-a′ `odakKaldiraci`),
  * DUEL oyuncunun tarafı (S5-c′ `duelloKaldiraci`). Kuşanılı klavyeyi maç
- * ortasında değiştirmek kaldıracı değiştirmez. ROYALE bugün K1 (`royale.ts`
- * sabit — ayrı dilim). Satır yoksa Fun 1,0×.
+ * ortasında değiştirmek kaldıracı değiştirmez. ROYALE koltuğun anlık
+ * görüntüsü (`royaleKaldiraci`, 2026-10-02; düelloyla aynı kural). Satır yoksa Fun 1,0×.
  */
 async function macKaldiraci(uid: string, mac: MacBaglami): Promise<number> {
   if (mac.context === 'FOCUS') return (await odakKaldiraci(mac.matchId)) ?? FUN_KALDIRACI;
   if (mac.context === 'DUEL') return (await duelloKaldiraci(mac.matchId, uid)) ?? FUN_KALDIRACI;
-  return FUN_KALDIRACI;
+  return (await royaleKaldiraci(mac.matchId, uid)) ?? FUN_KALDIRACI;
 }
 
 // ── POST /positions ─────────────────────────────────────────────────────────

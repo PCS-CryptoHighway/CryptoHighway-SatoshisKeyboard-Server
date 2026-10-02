@@ -71,6 +71,9 @@ import {
 import type { Rarity } from '../sk-klavye/cosmetics.rules';
 import { MARKET_BY_ID, type MarketId } from '../sk-cekirdek/sk.config';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
+import { klavyeOzeti } from '../sk-terminal/terminal.rules';
+import { pozisyonDto } from '../sk-terminal/terminal.service';
+import { kusanilmisGorunum } from '../sk-klavye/kusanma.service';
 import { p1xToUsd, usdToP1x } from '../sk-terminal/p1x';
 import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import {
@@ -93,7 +96,7 @@ import {
 } from './focus.rules';
 import { AcikPozisyonKaldi, MAC_BITIS_DENEME, acikKaldiysaDur, macMesgul } from '../sk-arena/mac.service';
 import { odakNakdi, type OdakTerminalKoprusu } from './lfk.odak-koprusu';
-import { kurulKlavyeleri, odakKlavyesi, type OdakKlavyesi } from './lfk.klavye';
+import { odakKlavyesi, type OdakKlavyesi } from './lfk.klavye';
 
 /** Bayrak adı (`sk.config.ts` › `MODULE_FLAG.lfa`). */
 export const SK_LFK_BAYRAGI = 'SK_LFK_ENABLED';
@@ -498,6 +501,13 @@ export interface OdakSeansi {
   keyboardId: string | null;
   loadout: LfkEsya[];
   powers: FocusPower[];
+  /**
+   * Seansın AÇIK pozisyonu (web W8, 2026-10-02): terminalin `PositionDTO`su
+   * (düello/royale `you.position` ile aynı biçim); `leverage` seansa donmuş
+   * kaldıraç (`odakKaldiraci`), `keyboard` seansın klavyesi. Açık yoksa ya da
+   * seans bittiyse null.
+   */
+  position: OdakPozisyonu | null;
   /** Yalnız DONE/VOID. */
   result: {
     points: number;
@@ -512,6 +522,28 @@ export interface OdakSeansi {
     items: LfkEsya[];
     voidReason: string | null;
   } | null;
+}
+
+type OdakPozisyonu = Extract<ReturnType<typeof pozisyonDto>, { rulesVersion: 'SK_1' }>;
+
+/**
+ * Odak seansının açık pozisyonu. Satır terminalin maç dalının yazdığı satırdır
+ * (`matchContext: 'FOCUS'`, `matchId` = seans; maç başına tek açık). Pozisyon
+ * varsayılan yuvada açılır (maç bankrolu, klavyenin maç dışı yuvasını doldurmaz)
+ * → `pozisyonDto`nun `keyboard`u Standard +0 derdi; burada seansa DONMUŞ klavye
+ * yazılır (`kusanma.service` görünümü; seans klavyesizse varsayılan yuva).
+ */
+async function odakPozisyonu(s: SkFocusSession, now: Date): Promise<OdakPozisyonu | null> {
+  if (s.status !== 'OPEN') return null;
+  const r = await prisma.activeMission.findFirst({
+    where: { userId: s.userId, matchContext: 'FOCUS', matchId: s.id, status: 'OPEN' },
+    orderBy: { openedAt: 'asc' },
+  });
+  if (!r) return null;
+  const d = pozisyonDto(r, now.getTime());
+  if (d.rulesVersion !== 'SK_1') return null; // maç satırı hep SK_1 (1.3 satırı maça bağlanmaz)
+  const k = s.keyboardId ? await prisma.skKeyboard.findUnique({ where: { id: s.keyboardId } }) : null;
+  return { ...d, keyboard: klavyeOzeti(k ? kusanilmisGorunum(k) : null) };
 }
 
 type OdakOzeti = { trades: number; wins: number; maxCombo: number; pnlUsd: number; runGold: number; pouchGold: number; drops: LfaDrop[]; items: string[]; steps: unknown[] };
@@ -537,6 +569,7 @@ async function odakDto(s: SkFocusSession, now: Date): Promise<OdakSeansi> {
     keyboardId: s.keyboardId,
     loadout: gor.map((x) => bul(x.id)).filter((e): e is SkLfkItem => e != null).map(esyaDto),
     powers: Array.isArray(s.powersJson) ? (s.powersJson as unknown as FocusPower[]) : [],
+    position: await odakPozisyonu(s, now),
     result:
       s.status === 'OPEN'
         ? null
@@ -1096,8 +1129,8 @@ export async function ben(uid: string, now: Date = new Date()): Promise<LfkBen> 
     tohumDurumu(uid),
     odakKlavyesi(uid, now),
   ]);
-  const kademe = await kurulKlavyeleri([...kurul.rows.map((r) => r.userId), ...(kurul.you ? [kurul.you.userId] : [])], now);
-  const kademeli = (r: LfkBoardRow): LfkBoardRow => ({ ...r, ...(kademe.get(r.userId) ?? { tier: 'standard', plus: 0 }) });
+  // Kademe `lfkBoard`ın kendisinden (`kurulaKademe`); klavyesiz satır Standard +0 (prototip `kb?.tier ?? 'standard'`).
+  const kademeli = (r: LfkBoardRow): LfkBoardRow => ({ ...r, tier: r.tier ?? 'standard', plus: r.plus ?? 0 });
   const kosular: LfkKosuOzeti[] = [
     ...laser.map((r): LfkKosuOzeti => {
       const o = (r.resultJson ?? {}) as Partial<KosuOzeti>;

@@ -52,3 +52,14 @@ export async function duelloKaldiraci(duelId: string, uid: string, tx: Tx = pris
   const k = d.aUserId === uid ? d.aLeverage : d.bLeverage;
   return k == null ? FUN_KALDIRACI : Number(k);
 }
+
+/**
+ * Royale koltuğunun kaldıracı (LFK/Arena/Royale uçları, 2026-10-02): koltuk
+ * alınırken donan anlık görüntü (`SkRoyaleSeat.leverage`, düelloyla aynı kural).
+ * Koltuk yoksa null; eski koltukta (sütun null) Fun 1,0×.
+ */
+export async function royaleKaldiraci(royaleId: string, uid: string, tx: Tx = prisma): Promise<number | null> {
+  const k = await tx.skRoyaleSeat.findUnique({ where: { royaleId_userId: { royaleId, userId: uid } }, select: { leverage: true } });
+  if (!k) return null;
+  return k.leverage == null ? FUN_KALDIRACI : Number(k.leverage);
+}
