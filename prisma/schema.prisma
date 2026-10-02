@@ -219,6 +219,7 @@ model User {
   skStrikes              SkStrike[]
   skArcadeEntries        SkArcadeEntry[]
   skEventPositions       SkEventPosition[] // M3-S4-B
+  skTerminalPrivacy      SkTerminalPrivacy? // S2-b' · tahta gizliliği (hideLive · blockCopy)
   /// SK (2.0) · M3-C — manipülasyon + launchpad (gerçek oyuncu piyasası).
   skTokenLaunches        SkTokenLaunch[]         @relation("SkTokenLaunchCreator")
   skTokenTrades          SkTokenTrade[]
@@ -2454,6 +2455,8 @@ enum ActiveMissionCloseReason {
   MANUAL
   SIGNAL_CLOSE
   TRAILING_STOP
+  /// S2-b' (2026-10-01): deneme klavyesi EMBER olunca açık SK_1 pozisyonu (prototip `trial-ended`).
+  TRIAL_ENDED
 }
 
 /// M1-D · h.30: pozisyonun hangi kural setiyle açıldığı. CH_13 = 1.3 formülü
@@ -4632,6 +4635,11 @@ model SkStrike {
   gold        Int           @default(0)
   /// KARAR 10 dökümü: brüt · maliyetler · başa baş · piyasa hareketi.
   result      Json?
+  /// S2-b' (2026-10-01): sonuçlanan strike'ın imzalı kaydı (terminalle AYNI kanon V2,
+  /// Ed25519). Anahtar yoksa üçü birlikte null (K4); geriye dönük imza yok.
+  signature        String?
+  signatureKeyId   String?
+  signatureVersion String?
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
 
@@ -6001,4 +6009,18 @@ model SkSunumKaydi {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt])
+}
+
+// ── S2-b' · terminal ↔ kuşanılmış klavye + Fun tahtası gerçeği (2026-10-01, YALNIZ EKLEME) ──
+// Prototip `craftPrivacy {hideLive, blockCopy}` (`store.ts:489`, `CraftPanel.tsx:120-131`).
+// Satır yoksa ikisi de kapalı (göç veri yazmaz). `hideLive`: tahta satırı canlı
+// pozisyonun piyasasını/yönünü/girişini TAŞIMAZ; `blockCopy`: kopya ucu 409.
+model SkTerminalPrivacy {
+  userId    String   @id
+  hideLive  Boolean  @default(false)
+  blockCopy Boolean  @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }

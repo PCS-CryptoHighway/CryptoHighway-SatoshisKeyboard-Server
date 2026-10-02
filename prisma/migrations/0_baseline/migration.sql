@@ -5153,3 +5153,18 @@ ALTER TABLE "SkKumHavuzu" ADD CONSTRAINT "SkKumHavuzu_userId_fkey"
 
 ALTER TABLE "SkSunumKaydi" ADD CONSTRAINT "SkSunumKaydi_userId_fkey"
     FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · S2-b' · Fun tahtası gizliliği (2026-10-01) — taban aynası.
+-- Göç `20261011120000_sk_terminal_klavye` aynı tabloyu `IF NOT EXISTS` ile kurar (çakışmaz).
+CREATE TABLE "SkTerminalPrivacy" (
+    "userId" TEXT NOT NULL,
+    "hideLive" BOOLEAN NOT NULL DEFAULT false,
+    "blockCopy" BOOLEAN NOT NULL DEFAULT false,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SkTerminalPrivacy_pkey" PRIMARY KEY ("userId")
+);
+
+ALTER TABLE "SkTerminalPrivacy" ADD CONSTRAINT "SkTerminalPrivacy_userId_fkey"
+    FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

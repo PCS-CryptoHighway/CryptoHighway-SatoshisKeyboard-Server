@@ -11,6 +11,9 @@ import { validator } from '../../core/middlewares/validator';
 import {
   acilisHandler,
   akisHandler,
+  gizlilikOkuHandler,
+  gizlilikYazHandler,
+  kopyaHandler,
   imzaAnahtariHandler,
   islemlerHandler,
   kapanisHandler,
@@ -22,7 +25,7 @@ import {
   tetikHandler,
   tokenKartiHandler,
 } from './terminal.controller';
-import { acilisSchema, islemlerSchema, kapanisSchema, kotasyonSchema, tetikSchema } from './terminal.schema';
+import { acilisSchema, gizlilikSchema, islemlerSchema, kapanisSchema, kopyaSchema, kotasyonSchema, tetikSchema } from './terminal.schema';
 
 export const SK_TERMINAL_BAYRAGI = 'SK_TERMINAL_ENABLED';
 
@@ -80,8 +83,8 @@ router.get('/markets', pazarlarHandler);
  *               margin: { type: number, description: sanal $ (cent'e iner) }
  *               mode: { type: string, enum: [fun, ranked] }
  *     responses:
- *       200: { description: "Quote (size, qty, entryPrice, openFee, impactFee, slippageUsd, closeFee, borrowPerHour, collateral, liqPrice, openCosts) + leverage + battery{gold,h2o,networkFeeH2o} + markPrice + priceAt" }
- *       409: { description: "PRICE_OFFLINE · RANKED_NOT_OPEN · ACCOUNT_REQUIRED" }
+ *       200: { description: "Quote (size, qty, entryPrice, openFee, impactFee, slippageUsd, closeFee, borrowPerHour, collateral, liqPrice, openCosts) + leverage + battery{gold,h2o,networkFeeH2o} + markPrice + priceAt + keyboard{id|null, name, tier, plus, leverage, serial, legend, trialEndsAt} (S2-b': kuşanılmış klavye; id null = varsayılan yuva Standard +0)" }
+ *       409: { description: "PRICE_OFFLINE · RANKED_NOT_OPEN · TRIAL_IN_RANKED · ACCOUNT_REQUIRED" }
  */
 router.post('/quote', validator(kotasyonSchema), kotasyonHandler);
 
@@ -108,10 +111,10 @@ router.post('/quote', validator(kotasyonSchema), kotasyonHandler);
  *               trailPct: { type: number, nullable: true }
  *               clientKey: { type: string, description: idempotent açılış anahtarı }
  *     responses:
- *       201: { description: "PositionDTO (id, marketId, side, mode, rulesVersion, leverage, marginUsd, collateralUsd, sizeUsd, qty, entryPrice, markAtOpen, openedAt, tp, sl, trailPct, trailAnchor, feeSnapshot, costsSoFar{open, impact, slipEntry}, liqPrice, status)" }
+ *       201: { description: "PositionDTO (id, marketId, side, mode, rulesVersion, leverage, marginUsd, collateralUsd, sizeUsd, qty, entryPrice, markAtOpen, openedAt, tp, sl, trailPct, trailAnchor, feeSnapshot, costsSoFar{open, impact, slipEntry}, liqPrice, status, keyboard{id|null, name, tier, plus, leverage, serial, legend, trialEndsAt}|null). S2-b': kaldıraç kuşanılmış klavyeden (SK_TERMINAL_KLAVYE_ENABLED), yuva o klavye; her yeni açılış seriyi işler (recordActivity EXECUTE)." }
  *       200: { description: "aynı clientKey — aynı satırın PositionDTO'su" }
  *       402: { description: "NO_FUNDS" }
- *       409: { description: "PRICE_OFFLINE · POSITION_OPEN · NO_BATTERY · RANKED_NOT_OPEN · ACCOUNT_REQUIRED" }
+ *       409: { description: "PRICE_OFFLINE · POSITION_OPEN (bu klavyede açık var) · NO_BATTERY · RANKED_NOT_OPEN · TRIAL_IN_RANKED (deneme klavyesi Fun'da kalır) · KEYBOARD_CHANGED (kuşanma/forge arada değişti) · ACCOUNT_REQUIRED" }
  *       422: { description: "TRIGGER_INVALID { field: tp|sl|trailPct } · MARGIN_TOO_SMALL" }
  *   get:
  *     summary: Açık pozisyonlar — tek liste (SK_1 + CH_13; her satır rulesVersion taşır)
@@ -175,7 +178,7 @@ router.post('/positions/:id/close', validator(kapanisSchema), kapanisHandler);
  *       - { in: query, name: cursor, schema: { type: string, format: uuid } }
  *       - { in: query, name: limit, schema: { type: integer, minimum: 1, maximum: 50 } }
  *     responses:
- *       200: { description: "{ items: ClosedTradeDTO[], next, monthCostsUsd }" }
+ *       200: { description: "{ items: ClosedTradeDTO[], next, monthCostsUsd } — S2-b': ClosedTradeDTO + source (terminal|first-strike) + costsGifted; First Strike (SETTLED) aynı listede, reason strike-timer|manual, imzalı (kanon V2); deneme bitişi reason trial-ended. monthCostsUsd yalnız cüzdanın ödediği (hediye maliyet hariç)" }
  */
 router.get('/trades', validator(islemlerSchema), islemlerHandler);
 
@@ -197,9 +200,54 @@ router.get('/flow', akisHandler);
  *     summary: Fun tahtası — bugünkü pencere (00:00 UTC), yalnız gerçek oyuncular
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ players, rows: [{ id, handle, pnlPct, marketId, rank }], me } — boşsa players 0" }
+ *       200: { description: "{ players, rows: [{ id, handle, pnlPct, marketId, rank, side, state, position, copyable, keyboard }], me } — boşsa players 0. S2-b': marketId = oyuncunun ŞU AN tuttuğu pozisyonun piyasası, flat/gizli ise null (son kapanan sembol DEĞİL); state live|flat|hidden; position {marketId, side, entryPrice, leverage, keyboard{tier,plus,name}, openedAt, ageMs, pnlPct|null}; hideLive → hidden (piyasa/yön/giriş yok); blockCopy → copyable false" }
  */
 router.get('/board', tahtaHandler);
+
+/**
+ * @openapi
+ * /sk/terminal/board/{userId}/copy:
+ *   post:
+ *     summary: Tahtadan kopya (S2-b') — oyuncunun CANLI pozisyonunun piyasası + yönü
+ *     description: >
+ *       Prototip BoardPanel: kopya yalnız piyasa ve yönü forma yazar; kaldıraç kopyalayanın
+ *       kuşanılı klavyesinden (keyboard), teminatı ve tuşu oyuncu seçer. Pozisyon açmaz.
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: userId, required: true, schema: { type: string } }
+ *     responses:
+ *       200: { description: "{ marketId, side, from: { id, handle }, keyboard: KlavyeOzeti }" }
+ *       404: { description: PLAYER_NOT_FOUND · SK_TERMINAL_ENABLED kapalı }
+ *       409: { description: COPY_BLOCKED (oyuncu gizli ya da kopyayı kapattı) · NOTHING_TO_COPY (flat) }
+ */
+router.post('/board/:userId/copy', validator(kopyaSchema), kopyaHandler);
+
+/**
+ * @openapi
+ * /sk/terminal/privacy:
+ *   get:
+ *     summary: Tahta gizliliği (S2-b'; prototip craftPrivacy)
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: "{ hideLive, blockCopy } — satır yoksa ikisi de false" }
+ *   put:
+ *     summary: Tahta gizliliğini yaz — hideLive satırı canlı pozisyonun piyasasını/yönünü/girişini taşımaz; blockCopy kopyayı 409'a düşürür
+ *     tags: [SK]
+ *     requestBody:
+ *       required: true
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               hideLive: { type: boolean }
+ *               blockCopy: { type: boolean }
+ *     responses:
+ *       200: { description: "{ hideLive, blockCopy } (yeni hâl)" }
+ *       400: { description: alan yok ya da bilinmeyen alan }
+ */
+router.get('/privacy', gizlilikOkuHandler);
+router.put('/privacy', validator(gizlilikSchema), gizlilikYazHandler);
 
 /**
  * @openapi

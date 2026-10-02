@@ -76,7 +76,11 @@ const IOS = {
 } as const;
 
 /** Sunucu fazlası (iOS okumaz, bilerek eklendi): kotasyonda tikin kendisi. */
-const KOTASYON_EK = ['markPrice', 'priceAt'];
+const KOTASYON_EK = ['markPrice', 'priceAt', 'keyboard'];
+/** S2-b' (2026-10-01) ekleri — iOS kısılmaz, alan sunucuya eklenir (sözleşme add-only). */
+const POZISYON_EK = ['keyboard'];
+const KAPANIS_EK = ['source', 'costsGifted'];
+const TAHTA_SATIRI_EK = ['side', 'state', 'position', 'copyable', 'keyboard'];
 
 const anahtarlar = (o: object) => Object.keys(o).sort();
 const kume = (a: readonly string[]) => [...a].sort();
@@ -294,7 +298,7 @@ describe('T4 · açılış', () => {
     const p0 = await p1x(A);
     const r = await ac(A, { marketId: 'BTC', side: 'long', margin: 20, mode: 'fun', tp: 110_000, sl: 95_000, trailPct: 2, clientKey: 'acilis-a-0001' });
     expect(r.status).toBe(201);
-    expect(anahtarlar(r.body)).toEqual(kume(IOS.pozisyon));
+    expect(anahtarlar(r.body)).toEqual(kume([...IOS.pozisyon, ...POZISYON_EK]));
     expect(anahtarlar(r.body.costsSoFar)).toEqual(kume(IOS.maliyetSimdiye));
     expect(r.body).toMatchObject({ marketId: 'BTC', side: 'long', mode: 'fun', rulesVersion: 'SK_1', leverage: 1, marginUsd: 20, tp: 110_000, sl: 95_000, trailPct: 2, status: 'OPEN' });
     expect(r.body.entryPrice).toBeCloseTo(q.entryPrice, 6);
@@ -481,7 +485,7 @@ describe('T7 · manuel kapanış + imza', () => {
     const p0 = await p1x(A);
     const r = await kapat(A, id);
     expect(r.status).toBe(200);
-    expect(anahtarlar(r.body)).toEqual(kume(IOS.kapanis));
+    expect(anahtarlar(r.body)).toEqual(kume([...IOS.kapanis, ...KAPANIS_EK]));
     expect(anahtarlar(r.body.costs)).toEqual(kume(IOS.maliyet));
     expect(r.body).toMatchObject({ id, marketId: 'JUP', side: 'long', mode: 'fun', reason: 'manual', marginUsd: 25, signatureVersion: 'v2-ed25519', atr15m: null });
     expect(r.body.pnlNetUsd).toBeCloseTo(r.body.payoutUsd - 25, 10);
@@ -563,7 +567,7 @@ describe('T9 · K4 anahtar yokken kapanış', () => {
       expect(r.body.signature).toBeNull();
       expect(r.body.signatureKeyId).toBeNull();
       expect(r.body.signatureVersion).toBeNull();
-      expect(anahtarlar(r.body)).toEqual(kume(IOS.kapanis)); // alanlar gövdede, null
+      expect(anahtarlar(r.body)).toEqual(kume([...IOS.kapanis, ...KAPANIS_EK])); // alanlar gövdede, null
       expect(await p1x(B)).toBe(p0 + Math.round(r.body.payoutUsd * 100));
     } finally {
       const k = generateKeyPairSync('ed25519');
@@ -614,7 +618,7 @@ describe('T10 · kayıt, akış, tahta, kulvar, token, tek liste', () => {
     expect(r.status).toBe(200);
     expect(anahtarlar(r.body)).toEqual(kume(IOS.tahta));
     expect(r.body.players).toBe(2); // A ve B işlem kapattı; Y ve G kapatmadı
-    for (const s of r.body.rows) expect(anahtarlar(s)).toEqual(kume(IOS.tahtaSatiri));
+    for (const s of r.body.rows) expect(anahtarlar(s)).toEqual(kume([...IOS.tahtaSatiri, ...TAHTA_SATIRI_EK]));
     expect(r.body.me.id).toBe(A);
     expect(r.body.rows.map((x: any) => x.rank)).toEqual([1, 2]);
     expect((await tahta(Y)).me).toBeNull();
@@ -643,8 +647,8 @@ describe('T10 · kayıt, akış, tahta, kulvar, token, tek liste', () => {
     expect(r.status).toBe(200);
     const sk = r.body.open.find((p: any) => p.id === acilis.body.id);
     const ch = r.body.open.find((p: any) => p.id === eski.id);
-    expect(anahtarlar(sk)).toEqual(kume(IOS.pozisyon));
-    expect(anahtarlar(ch)).toEqual(kume(IOS.pozisyon));
+    expect(anahtarlar(sk)).toEqual(kume([...IOS.pozisyon, ...POZISYON_EK]));
+    expect(anahtarlar(ch)).toEqual(kume([...IOS.pozisyon, ...POZISYON_EK]));
     expect(ch).toMatchObject({ rulesVersion: 'CH_13', mode: 'classic', side: 'short', leverage: 3, marginUsd: 10, sizeUsd: 30, entryPrice: 95_000, collateralUsd: null, feeSnapshot: null, costsSoFar: null, liqPrice: null });
     await prisma.activeMission.delete({ where: { id: eski.id } });
     await acikKapat(B);

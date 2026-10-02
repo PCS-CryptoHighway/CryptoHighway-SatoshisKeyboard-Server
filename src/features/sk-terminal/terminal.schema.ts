@@ -62,6 +62,23 @@ export const islemlerSchema = z.object({
   }),
 });
 
+// ── S2-b' (2026-10-01) ─────────────────────────────────────────────────────
+/** Tahta gizliliği: alan yok = dokunma; en az biri gerekli. */
+export const gizlilikSchema = z.object({
+  body: z
+    .object({ hideLive: z.boolean().optional(), blockCopy: z.boolean().optional() })
+    .strict()
+    .refine((b) => b.hideLive !== undefined || b.blockCopy !== undefined, {
+      message: 'at least one of hideLive, blockCopy is required',
+    }),
+});
+
+/** Tahtadan kopya: hedef oyuncunun kimliği (yol parametresi). */
+export const kopyaSchema = z.object({
+  params: z.object({ userId: z.string().trim().min(1).max(128) }),
+});
+
 export type KotasyonGovdesi = z.infer<typeof kotasyonSchema>['body'];
+export type GizlilikGovdesi = z.infer<typeof gizlilikSchema>['body'];
 export type AcilisGovdesi = z.infer<typeof acilisSchema>['body'];
 export type TetikGovdesi = z.infer<typeof tetikSchema>['body'];
