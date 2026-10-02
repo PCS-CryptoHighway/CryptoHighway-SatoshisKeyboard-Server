@@ -1,4 +1,5 @@
 import { LeaderboardJobPayload, leaderboardQueue } from './../../leaderboard/leaderboard.queue';
+import { pnlYuzdesi } from '../../leaderboard/pnl-yuzdesi';
 import { HttpError } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
@@ -534,14 +535,12 @@ export const closeActiveMission = async (data: unknown) => {
           logger.error('CRITICAL: Failed to publish position closed event', { error });
         });
       if (position.mode === MissionMode.MARKET && position.baseEnergy.gt(0)) {
-        const pnlPercent = position.craftedP1x.div(position.baseEnergy).mul(100);
-
         await leaderboardQueue.add('entry', {
           kind: 'MARKET' as const,
           userId: position.userId,
           positionId: position.id,
           closedAt: position.closedAt!.toISOString(),
-          pnlPercent: Number(pnlPercent.toString()),
+          pnlPercent: pnlYuzdesi(position.craftedP1x, position.baseEnergy),
         });
       }
       if (closeReason === ActiveMissionCloseReason.MANUAL) {
@@ -1087,7 +1086,6 @@ export const processBulkClose = async (userId: string, allPositions: ActiveMissi
     redisPromises.push(publisher.publish('activeMissions:change', redisPayload));
 
     if (finalPosition.mode === MissionMode.MARKET && finalPosition.baseEnergy.gt(0)) {
-      const pnlPercent = finalPosition.craftedP1x.div(finalPosition.baseEnergy).mul(100);
       leaderboardJobs.push({
         name: 'entry',
         data: {
@@ -1095,7 +1093,7 @@ export const processBulkClose = async (userId: string, allPositions: ActiveMissi
           userId: finalPosition.userId,
           positionId: finalPosition.id,
           closedAt: nowIso,
-          pnlPercent: Number(pnlPercent.toFixed(2)),
+          pnlPercent: pnlYuzdesi(finalPosition.craftedP1x, finalPosition.baseEnergy),
         },
       });
     }

@@ -72,6 +72,7 @@ import {
   ARCADE_VARSAYILAN_MIKTAR,
   VARSAYILAN_HAVUZ,
   YAYIN_HAVUZLARI,
+  arcadeKarToplami,
   cagriTuru,
   havuzBul,
   havuzlar,
@@ -816,14 +817,15 @@ export async function board(uid: string, kaynak: ArcadeFiyatKaynagi, now: Date =
   await turleriIsle(kaynak, now);
   const windowStart = bugununBasi(now);
 
-  const toplamlar = await prisma.skArcadeEntry.groupBy({
-    by: ['userId'],
+  // Σ kâr kesim kulvarıyla AYNI kuralla (`arcadeKarToplami`, tamsayı P1X) — SQL SUM double'ı sıraya bağlı.
+  const girisler = await prisma.skArcadeEntry.findMany({
     where: { settledAt: { gte: windowStart, lte: now }, profit: { not: null } },
-    _sum: { profit: true },
-    _count: { _all: true },
+    select: { userId: true, profit: true },
   });
-  const sirali = toplamlar
-    .map((t) => ({ userId: t.userId, profit: t._sum.profit ?? 0, rounds: t._count._all }))
+  const karlar = new Map<string, number[]>();
+  for (const g of girisler) karlar.set(g.userId, [...(karlar.get(g.userId) ?? []), g.profit ?? 0]);
+  const sirali = [...karlar]
+    .map(([userId, l]) => ({ userId, profit: arcadeKarToplami(l), rounds: l.length }))
     .sort((a, b) => b.profit - a.profit || a.userId.localeCompare(b.userId))
     .map((t, i) => ({ ...t, rank: i + 1 }));
 

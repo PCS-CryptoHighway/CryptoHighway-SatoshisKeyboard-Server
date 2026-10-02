@@ -322,7 +322,18 @@ describe('K2 — trailing alanı (LongShortSheet, add-only)', () => {
     expect(Number((await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } })).trailPct)).toBe(2);
   });
 
-  it.each([0, 100, -1, 150])('trailPct %p → 422 TRIGGER_INVALID, para oynamaz', async (t) => {
+  it('istemci float\'ı sütun ölçeğine (6 hane) normalleşir: emir = satır = sunucunun kullandığı sayı (DENETIM-FLOAT C)', async () => {
+    const u = await oyuncu(4);
+    tikVer(100);
+    const order = await createOrder(emir(u, { trailPct: 1.23456789 }));
+    const r = await tekSatir(u);
+    expect(r.trailPct?.toString()).toBe('1.234568');
+    expect((await prisma.deployment.findUniqueOrThrow({ where: { id: order.id } })).trailPct?.toString()).toBe('1.234568');
+  });
+
+  // 0.0000004: 6 haneye 0 olur → (0, 100) dışında. Normalleşme olmadan açılış bellekteki
+  // 4e-7'yi kabul edip satıra 0.000000 trailing yazıyordu.
+  it.each([0, 100, -1, 150, 0.0000004])('trailPct %p → 422 TRIGGER_INVALID, para oynamaz', async (t) => {
     const u = await oyuncu(4);
     tikVer(100);
     await expect(createOrder(emir(u, { trailPct: t }))).rejects.toMatchObject({ statusCode: 422, code: 'TRIGGER_INVALID', details: { field: 'trailPct' } });

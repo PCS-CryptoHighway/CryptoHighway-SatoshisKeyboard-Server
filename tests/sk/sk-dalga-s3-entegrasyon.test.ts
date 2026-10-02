@@ -57,6 +57,8 @@ import * as seriKapisi from '../../src/features/mission/mission.progress.service
 import * as tme from '../../src/features/tme/tme.service';
 import { closeActiveMission, closeAllActiveMissions } from '../../src/features/leverage/activeMission/activeMission.service';
 import { pozisyonuKapat } from '../../src/features/sk-terminal/terminal.service';
+import { klasikKapanisYanEtkileri } from '../../src/features/sk-terminal/terminal.klasik.kapanis';
+import { pnlYuzdesi } from '../../src/features/leaderboard/pnl-yuzdesi';
 import { resetDatabase } from '../utils/resetDatabase';
 
 jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
@@ -341,7 +343,7 @@ describe('E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur', ()
     const k = lbKayitlari(id);
     expect(k).toHaveLength(1);
     expect(k[0]![1]).toMatchObject({ kind: 'MARKET', userId: CL1, positionId: id });
-    expect((k[0]![1] as { pnlPercent: number }).pnlPercent).toBeCloseTo(Number(satir.craftedP1x) / Number(satir.baseEnergy) * 100, 6);
+    expect((k[0]![1] as { pnlPercent: string }).pnlPercent).toBe(pnlYuzdesi(satir.craftedP1x, satir.baseEnergy));
   });
 
   it('E9 · Classic TP kapanışı: trade_tp_hit (seviyeyle) + liderlik; seri ve TrueMind yok', async () => {
@@ -369,6 +371,19 @@ describe('E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur', ()
     expect(bildirimler(CL3, 'trade_position_closed')).toHaveLength(2);
     expect(lbKayitlari(a)).toHaveLength(1);
     expect(lbKayitlari(p.dto.id)).toHaveLength(1);
+    // DENETIM-FLOAT A: toplu yol da tekil kuralla, saklanmış satırdan (2 haneye kırpmadan).
+    const topluIsler = new Map([a, p.dto.id].map((id) => [id, lbKayitlari(id)[0]![1] as { pnlPercent: string }]));
+    for (const id of [a, p.dto.id]) {
+      const satir = await prisma.activeMission.findUniqueOrThrow({ where: { id } });
+      expect(topluIsler.get(id)!.pnlPercent).toBe(pnlYuzdesi(satir.craftedP1x, satir.baseEnergy));
+      // Tekil = toplu: aynı satır iki biçimle aynı işi üretir.
+      lb.mockClear();
+      // `liquidation`: yan etkisi yalnız liderlik işi (bildirim/seri dalları `manual`/TP/SL'ye ait).
+      klasikKapanisYanEtkileri(satir, 'liquidation', 100_000, true);
+      klasikKapanisYanEtkileri(satir, 'liquidation', 100_000, false);
+      const [t, s] = lbKayitlari(id).map(([, d]) => d);
+      expect(t).toEqual(s);
+    }
     expect(seriCagrilari(CL3)).toHaveLength(0);
     expect(tikler(CL3)).toEqual([[CL3, 'POSITION_CLOSE', { volume: 2, crestSteps: 1 }]]);
   });

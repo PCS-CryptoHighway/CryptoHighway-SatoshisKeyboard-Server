@@ -27,6 +27,7 @@ import { NotificationTopic, Prisma } from '@prisma/client';
 
 import logger from '../../core/config/logger';
 import { leaderboardQueue } from '../leaderboard/leaderboard.queue';
+import { pnlYuzdesi } from '../leaderboard/pnl-yuzdesi';
 import { recordActivity } from '../mission/mission.progress.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { tickTme } from '../tme/tme.service';
@@ -46,14 +47,13 @@ const fiyat = (n: number) => n.toFixed(2);
 export function klasikKapanisYanEtkileri(r: Satir, sebep: TerminalKapanisSebebi, price: number, toplu: boolean): void {
   if (!klasikSatirMi(r)) return;
   if (r.mode === 'MARKET' && new Prisma.Decimal(r.baseEnergy).gt(0)) {
-    const pnlPercent = new Prisma.Decimal(r.craftedP1x).div(r.baseEnergy).mul(100);
     leaderboardQueue
       .add('entry', {
         kind: 'MARKET' as const,
         userId: r.userId,
         positionId: r.id,
         closedAt: (r.closedAt ?? new Date()).toISOString(),
-        pnlPercent: Number(toplu ? pnlPercent.toFixed(2) : pnlPercent.toString()),
+        pnlPercent: pnlYuzdesi(r.craftedP1x, r.baseEnergy), // tekil = toplu (DENETIM-FLOAT A)
       })
       .catch((err) => logger.error('sk-terminal:klasik.leaderboard_failed', { positionId: r.id, err: String(err) }));
   }

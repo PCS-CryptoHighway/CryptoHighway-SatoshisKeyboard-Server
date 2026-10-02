@@ -93,7 +93,9 @@ import {
   closeOrder,
   getOrders,
 } from '../../src/features/leverage/deployment/deployment.service';
-import { closeActiveMission } from '../../src/features/leverage/activeMission/activeMission.service';
+import { closeActiveMission, closeAllActiveMissions } from '../../src/features/leverage/activeMission/activeMission.service';
+import { leaderboardQueue } from '../../src/features/leaderboard/leaderboard.queue';
+import { pnlYuzdesi } from '../../src/features/leaderboard/pnl-yuzdesi';
 import {
   getCurrentPrice,
   getQuotedPrice,
@@ -536,5 +538,50 @@ describe('emir listesi', () => {
     const res = await getOrders({ query: {} } as never, a);
     expect(res.data).toHaveLength(1);
     expect(res.data[0].userId).toBe(a);
+  });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// DENETIM-FLOAT-2026-10-02 › A: tekil kapanış tam yüzde, "hepsini kapat"
+// `toFixed(2)` gönderiyordu → ödül sıralaması kapanış biçimine bağlıydı.
+describe('Pro liderlik yüzdesi — tekil = toplu (CH_13)', () => {
+  it('aynı pozisyon tekil ve "hepsini kapat" ile AYNI pnlPercent dizesini gönderir; 2 haneye kırpılmaz', async () => {
+    // Teminat 33, 10x, giriş 100 → kapanış 100.123457: PnL 0.4074081 (7 hane) —
+    // sütun 6 haneye yuvarlar; toplu yol bellekteki 7 haneliyi taşır.
+    const KAPANIS = '100.123457';
+    const tek = await mkUser('pnltek');
+    const toplu = await mkUser('pnltop');
+    for (const u of [tek, toplu]) {
+      await mkCore(u);
+      await createOrder(baseOrder(u, { symbol: CH13_SEMBOL, type: 'MARKET', price: undefined, baseEnergy: '33' }));
+    }
+    const add = leaderboardQueue.add as unknown as jest.Mock;
+    const addBulk = leaderboardQueue.addBulk as unknown as jest.Mock;
+    addBulk.mockResolvedValue(undefined);
+
+    const pTek = await prisma.activeMission.findFirstOrThrow({ where: { userId: tek } });
+    await closeActiveMission({ positionId: pTek.id, userId: tek, closePrice: KAPANIS, closeReason: 'MANUAL' });
+    mockedQuoted.mockResolvedValue({ price: new Decimal(KAPANIS), source: 'PROXY' });
+    await closeAllActiveMissions(toplu);
+
+    const tekIs = add.mock.calls.map(([, d]) => d).find((d) => d.positionId === pTek.id);
+    const topluIs = addBulk.mock.calls.flatMap(([jobs]) => jobs.map((j: { data: unknown }) => j.data)).find((d) => d.userId === toplu);
+    expect(tekIs).toBeDefined();
+    expect(topluIs).toBeDefined();
+
+    const satir = await prisma.activeMission.findFirstOrThrow({ where: { userId: toplu } });
+    expect(satir.craftedP1x.toString()).toBe('0.407408');
+    expect(topluIs.pnlPercent).toBe(pnlYuzdesi(satir.craftedP1x, satir.baseEnergy));
+    expect(tekIs.pnlPercent).toBe(topluIs.pnlPercent);
+    // 2 haneye kırpılmadı (eski toplu yol: 1.23)
+    expect(new Decimal(topluIs.pnlPercent).toDecimalPlaces(4).toString()).toBe('1.2346');
+  });
+
+  it('pnlYuzdesi: craftedP1x sütun ölçeğine (6 hane, yarım sıfırdan uzağa) getirilir, dize döner', () => {
+    expect(pnlYuzdesi('0.4074081', '33')).toBe(pnlYuzdesi('0.407408', '33'));
+    expect(pnlYuzdesi('0.0000005', '1')).toBe('0.0001');
+    expect(pnlYuzdesi('-0.0000005', '1')).toBe('-0.0001');
+    expect(typeof pnlYuzdesi(new Decimal(50), new Decimal(100))).toBe('string');
+    expect(pnlYuzdesi(50, 100)).toBe('50');
   });
 });
