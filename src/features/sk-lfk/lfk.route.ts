@@ -10,6 +10,8 @@ import { Router } from 'express';
 import { validator } from '../../core/middlewares/validator';
 import { skModulKapisi } from '../sk/sk.controller';
 import {
+  esyaDemirciDefteriHandler,
+  esyaDemirciSchema,
   esyaPlusHandler,
   esyaReforgeHandler,
   esyaTakHandler,
@@ -38,10 +40,12 @@ router.use(skModulKapisi(SK_LFK_BAYRAGI));
  *     summary: LFK sayfası — eşyalar, takılı yuvalar, son koşular, açık koşu/seans, bugünün kurulu
  *     description: >
  *       Kurul yalnız gerçek DONE koşu ve seanslardan (bot yok); kimse yoksa rows boş, total 0.
- *       forge.open=false — `+` ve reforge M2 zarını bekler (FORGE_NOT_OPEN).
+ *       S5-a′: forge.open=true (M2 zarı; seed = sıradaki atışın taahhüdü, clientSeed); board satırları
+ *       tier/plus taşır (kuşanılmış klavye, yoksa Standard +0); focusKeyboard = sıradaki LSA seansının
+ *       klavyesi/kaldıracı/bataryası; eşyalar serial/season/reforges taşır.
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ data: { items, loadout, slots, runs, openRun, openFocus, board:{windowStart,rows,you,total}, forge } }" }
+ *       200: { description: "{ data: { items, loadout, slots, runs, openRun, openFocus, board:{windowStart,rows,you,total}, forge, focusKeyboard } }" }
  *       404: { description: SK_LFK_ENABLED kapalı }
  *       409: { description: ACCOUNT_REQUIRED }
  */
@@ -83,7 +87,7 @@ router.post('/laser/start', laserBaslaHandler);
  *               endedMs: { type: number }
  *     tags: [SK]
  *     responses:
- *       200: { description: "{ data: { runId, status:DONE, points, quality, grade, gold, runGold, pouchGold, hits, misses, wrong, maxCombo, avgReactionRatio, drops, items, finishedAt } } — tekrar çağrı aynı sonucu döner" }
+ *       200: { description: "{ data: { runId, status:DONE, points, quality, grade, gold, runGold, pouchGold, hits, misses, wrong, maxCombo, avgReactionRatio, drops, items, finishedAt, streak } } — tekrar çağrı aynı sonucu döner (streak yalnız ilk bitişte dolu, S5-a′)" }
  *       404: { description: RUN_NOT_FOUND }
  *       409: { description: RUN_EXPIRED (10 dk) }
  *       422: { description: "LASER_REPLAY_MISMATCH — details.reason: DEAD_TARGET · PAST_CLOCK · WALL_CLOCK · UNKNOWN_POWER · BAD_LEDGER; koşu VOID, ödül yok" }
@@ -108,7 +112,7 @@ router.post('/laser/finish', validator(laserBitisSchema), laserBitirHandler);
  *               clientKey: { type: string, description: Ağ tekrarı ikinci seans açmaz }
  *     tags: [SK]
  *     responses:
- *       201: { description: "{ data: { sessionId, status, market, durationS, startedAt, endsAt, remainingMs, bankrollP1x, stakeP1x, battery, loadout, powers, result:null } }" }
+ *       201: { description: "{ data: { sessionId, status, market, durationS, startedAt, endsAt, remainingMs, bankrollP1x, stakeP1x, battery, leverage, keyboardId, loadout, powers, result:null, streak } } — S5-a′: kaldıraç/batarya kuşanılmış klavyeden (SK_TERMINAL_KLAVYE_ENABLED), streak = tek Daily Streak" }
  *       200: { description: Aynı clientKey — aynı seans }
  *       400: { description: durationS/market geçersiz }
  *       409: { description: MARKET_OFFLINE · FOCUS_OPEN · NO_BATTERY · NO_FUNDS · ACCOUNT_REQUIRED }
@@ -186,28 +190,75 @@ router.post('/items/:id/equip', validator(esyaTakSchema), esyaTakHandler);
  * @openapi
  * /sk/lfk/items/{id}/plus:
  *   post:
- *     summary: "+ denemesi — M2 doğrulanabilir zarını bekler"
+ *     summary: "+ denemesi — M2 doğrulanabilir zarıyla (S5-a′)"
+ *     description: >
+ *       Bedel plusCostGold(plus) gold, tek atış (SkRoll purpose LFK_PLUS); bps < plusChanceBps(plus) ⇒ +1.
+ *       Başarısızlıkta eşya olduğu gibi kalır, bedel gider. Adalet kaydı SkLfkForgeLog.
+ *       attemptId verilirse aynı kimlik aynı cevabı alır (ikinci bedel yok).
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               attemptId: { type: string, description: "8–64 harf/rakam/-/_ — idempotent deneme kimliği" }
  *     responses:
+ *       201: { description: "{ data: { attemptId, action:'plus', success, costGold, chanceBps, rolls:[{nonce,clientSeed,bps,seedHash,serverSeed|null}], seed:{hash,rotated}, item, createdAt } }" }
+ *       200: { description: Aynı attemptId — ilk cevap aynen }
+ *       400: { description: INVALID_ATTEMPT_ID }
+ *       402: { description: "NO_GOLD — details { costGold, action }" }
  *       404: { description: ITEM_NOT_FOUND }
- *       409: { description: "FORGE_NOT_OPEN — details { action, plus, maxPlus, costGold, chanceBps, requires }" }
+ *       409: { description: "MAX_PLUS — details { plus, maxPlus } · ATTEMPT_ID_REUSED" }
  */
-router.post('/items/:id/plus', esyaPlusHandler);
+router.post('/items/:id/plus', validator(esyaDemirciSchema), esyaPlusHandler);
 
 /**
  * @openapi
  * /sk/lfk/items/{id}/reforge:
  *   post:
- *     summary: İkincil gücü yeniden zarla — M2 doğrulanabilir zarını bekler
+ *     summary: İkincil gücü yeniden zarla — M2 doğrulanabilir zarıyla (S5-a′)
+ *     description: >
+ *       Bedel reforgeCostGold(rarity) gold, iki atış (SkRoll purpose LFK_REFORGE) → reforgeAffix(a, b):
+ *       yeni ikincil güç + aralıktaki yeri; eşyanın reforges sayısı +1. Eşya yanmaz.
+ *     tags: [SK]
+ *     parameters:
+ *       - { in: path, name: id, required: true, schema: { type: string } }
+ *     requestBody:
+ *       required: false
+ *       content:
+ *         application/json:
+ *           schema:
+ *             type: object
+ *             properties:
+ *               attemptId: { type: string }
+ *     responses:
+ *       201: { description: "{ data: { attemptId, action:'reforge', success:true, costGold, chanceBps:null, rolls:[2], seed, item, createdAt } }" }
+ *       200: { description: Aynı attemptId — ilk cevap aynen }
+ *       402: { description: "NO_GOLD — details { costGold, action }" }
+ *       404: { description: ITEM_NOT_FOUND }
+ *       409: { description: ATTEMPT_ID_REUSED }
+ */
+router.post('/items/:id/reforge', validator(esyaDemirciSchema), esyaReforgeHandler);
+
+/**
+ * @openapi
+ * /sk/lfk/items/{id}/forge-log:
+ *   get:
+ *     summary: Eşyanın demirci geçmişi — adalet kaydı (S5-a′)
+ *     description: >
+ *       Yeniden eskiye en çok 20 deneme; atışlar tazelenir (tohum o günden beri açığa çıktıysa serverSeed dolu,
+ *       verifyRoll ile yeniden hesaplanabilir).
  *     tags: [SK]
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string } }
  *     responses:
+ *       200: { description: "{ data: DemirciSonucu[] }" }
  *       404: { description: ITEM_NOT_FOUND }
- *       409: { description: "FORGE_NOT_OPEN — details { action, costGold, requires }" }
  */
-router.post('/items/:id/reforge', esyaReforgeHandler);
+router.get('/items/:id/forge-log', esyaDemirciDefteriHandler);
 
 export default router;

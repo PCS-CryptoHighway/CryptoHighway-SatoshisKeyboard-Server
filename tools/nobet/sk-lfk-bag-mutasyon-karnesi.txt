@@ -1,0 +1,55 @@
+SK LFK/LSA BAĞLARI · MUTASYON KARNESİ (M4 · S5-a′, 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-lfk-bag.test.ts → YEŞİL  (Tests:       11 passed, 11 total)
+S1 · LASER bitişinde seri çağrısı silinir
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B1'): EVET
+      ● B1–B2 · tek Daily Streak (CH kapısı) › B1 · LASER: ilk bitiş seriyi işler (0→1, cevapta streak); tekrar null; VOID dokunmaz
+S2 · odak başlangıcında seri çağrısı silinir
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B2'): EVET
+      ● B1–B2 · tek Daily Streak (CH kapısı) › B2 · LSA: seans BAŞLANGICI seriyi işler; clientKey tekrarı streak null
+Z1 · `+` zarı yerine sabit
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B3'): EVET
+      ● B3–B4 · demirci M2 zarıyla (adalet kaydı) › B3 · `+`: SkRoll + yeniden hesaplanan zar; başarıda +1, başarısızlıkta yanmaz; bedel + iz + kayıt; idempotent; MAX_PLUS; verifyRoll
+Z2 · `+` eşiği ters
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B3'): EVET
+      ● B3–B4 · demirci M2 zarıyla (adalet kaydı) › B3 · `+`: SkRoll + yeniden hesaplanan zar; başarıda +1, başarısızlıkta yanmaz; bedel + iz + kayıt; idempotent; MAX_PLUS; verifyRoll
+Z3 · reforge zarı yerine sabit
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B4'): EVET
+      ● B3–B4 · demirci M2 zarıyla (adalet kaydı) › B4 · reforge: iki atış → reforgeAffix(r1, r2); reforges +1; bedel rarity'den
+N1 · seri no yazılmaz
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B5'): EVET
+      ● B5 · seri no + sezon › drop eşyası 1_000 + ortak sayaç (klavye #1 → No. 1002); sezon başlamış en son SkSeason; /me alanları
+N2 · sezon sabit 1
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B5'): EVET
+      ● B5 · seri no + sezon › drop eşyası 1_000 + ortak sayaç (klavye #1 → No. 1002); sezon başlamış en son SkSeason; /me alanları
+N3 · reforge sayısı artmaz
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B4'): EVET
+      ● B3–B4 · demirci M2 zarıyla (adalet kaydı) › B4 · reforge: iki atış → reforgeAffix(r1, r2); reforges +1; bedel rarity'den
+K1 · kaldıraç sabit 1
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B6'): EVET
+      ● B6 · LSA kaldıracı ve bataryası kuşanılmış klavyeden › bayrak açık → Paragon +3 = 2,3× · 2 gold; seansa donar; VOID iadesi alınan bataryayı yazar
+K2 · batarya sabit 1 gold
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B6'): EVET
+      ● B6 · LSA kaldıracı ve bataryası kuşanılmış klavyeden › bayrak açık → Paragon +3 = 2,3× · 2 gold; seansa donar; VOID iadesi alınan bataryayı yazar
+K3 · VOID iadesi sabit 1 gold
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B6'): EVET
+      ● B6 · LSA kaldıracı ve bataryası kuşanılmış klavyeden › bayrak açık → Paragon +3 = 2,3× · 2 gold; seansa donar; VOID iadesi alınan bataryayı yazar
+R1 · kurul satırı kademesiz
+    ✓ KIRMIZI — Tests:       1 failed, 10 passed, 11 total
+    kendi testi kırıldı mı ('B7'): EVET
+      ● B7 · kurul satırında klavye kademesi › kuşanılmış klavye tier/plus; klavyesiz Standard +0
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       11 passed, 11 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

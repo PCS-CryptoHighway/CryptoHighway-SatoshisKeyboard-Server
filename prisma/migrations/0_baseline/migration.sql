@@ -4864,6 +4864,29 @@ CREATE INDEX "SkRoyaleSeat_userId_joinedAt_idx" ON "SkRoyaleSeat"("userId", "joi
 ALTER TABLE "SkLfkItem" ADD CONSTRAINT "SkLfkItem_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkLfkRun" ADD CONSTRAINT "SkLfkRun_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkFocusSession" ADD CONSTRAINT "SkFocusSession_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- SK (2.0) · M4 · S5-a′ · LFK demirci adalet kaydı (2026-10-02) — taban aynası (göç `20261011170000_sk_lfk_bag`)
+CREATE TYPE "SkLfkForgeAction" AS ENUM ('PLUS', 'REFORGE');
+CREATE TABLE "SkLfkForgeLog" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "itemId" TEXT NOT NULL,
+    "attemptId" TEXT NOT NULL,
+    "action" "SkLfkForgeAction" NOT NULL,
+    "costGold" INTEGER NOT NULL,
+    "chanceBps" INTEGER,
+    "success" BOOLEAN NOT NULL,
+    "beforeJson" JSONB NOT NULL,
+    "afterJson" JSONB NOT NULL,
+    "rollIds" TEXT[],
+    "resultJson" JSONB NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT "SkLfkForgeLog_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "SkLfkForgeLog_userId_attemptId_key" ON "SkLfkForgeLog"("userId", "attemptId");
+CREATE INDEX "SkLfkForgeLog_itemId_createdAt_idx" ON "SkLfkForgeLog"("itemId", "createdAt");
+ALTER TABLE "SkLfkForgeLog" ADD CONSTRAINT "SkLfkForgeLog_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+ALTER TABLE "SkLfkForgeLog" ADD CONSTRAINT "SkLfkForgeLog_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "SkLfkItem"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+-- (S5-a′ ayna sonu)
 ALTER TABLE "SkMergeFallGame" ADD CONSTRAINT "SkMergeFallGame_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkArenaRating" ADD CONSTRAINT "SkArenaRating_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 ALTER TABLE "SkArenaQueue" ADD CONSTRAINT "SkArenaQueue_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

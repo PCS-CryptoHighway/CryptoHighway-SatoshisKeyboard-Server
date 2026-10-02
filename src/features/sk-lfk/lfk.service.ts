@@ -27,22 +27,31 @@
  *    açıklar kapanır, bankrol MAIN'e döner + gold (`SK_FOCUS_PAYOUT`),
  *    `sk:lfk ended` yayını. Fiyat yoksa bitiş BEKLER; `endsAt`ten 60 s sonra
  *    hâlâ yoksa `VOID` + iade (bankrol + batarya; not §4.5).
- *  · Eşya `plus`/`reforge` M2'nin doğrulanabilir zarını ister (`sk-forge`
- *    `rollBps` + `advanceDice`); bu tabanda YOK → 409 `FORGE_NOT_OPEN`,
- *    koşul ve fiyat gövdede (ekranda kilit + koşul yazılı).
+ *  · Eşya `plus`/`reforge` M2'nin doğrulanabilir zarıyla (S5-a′, 2026-10-02;
+ *    `sk-zar` `zarAt` = `rollBps` + nonce ilerlemesi, prototip `advanceDice`):
+ *    bedel gold, atış(lar) `SkRoll`, deneme `SkLfkForgeLog` (adalet kaydı).
+ *    409 `FORGE_NOT_OPEN` kalktı.
+ *  · S5-a′ bağları: LASER bitişi (DONE) ve odak seansı başlangıcı tek Daily
+ *    Streak'i CH kapısından işler (`recordActivity(uid, 'EXECUTE')`,
+ *    transaction SONRASI; ölçülemezse `streak: null`, uydurulmaz). Eşya seri
+ *    no (No. 1001…) + sezon + reforge sayısı taşır. LSA kaldıracı ve bataryası
+ *    kuşanılmış klavyeden (`lfk.klavye.ts`, tek okuma noktası). Kurul
+ *    satırları klavye kademesini (tier + plus) taşır.
  *
  * Saat: her yazma sunucu saatidir; testler `now` enjekte eder.
  */
 import { randomBytes } from 'crypto';
 
-import { Prisma, SkFocusSession, SkLfkItem, SkLfkItemMode, SkLfkRun } from '@prisma/client';
+import { Prisma, SkFocusSession, SkLfkForgeLog, SkLfkItem, SkLfkItemMode, SkLfkRun, SkRollPurpose } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
+import { recordActivity } from '../mission/mission.progress.service';
+import { atisDTO, tohumDurumu, zarAt, type AtisSonucu } from '../sk-zar/zar.service';
 import { consumeUserItemByCode } from '../user/item/user.item.service';
-import { lfkBoard } from '../sk-arena/board.reader';
+import { lfkBoard, type LfkBoardRow } from '../sk-arena/board.reader';
 import {
   LFA_AFFIXES,
   LFA_BASE_BY_ID,
@@ -52,6 +61,7 @@ import {
   passiveValue,
   plusChanceBps,
   plusCostGold,
+  reforgeAffix,
   reforgeCostGold,
   type LfaAffixId,
   type LfaBaseId,
@@ -60,7 +70,6 @@ import {
 } from '../sk-arena/lfa.rules';
 import type { Rarity } from '../sk-klavye/cosmetics.rules';
 import { MARKET_BY_ID, type MarketId } from '../sk-cekirdek/sk.config';
-import { FUN_KALDIRACI, funBataryasi } from '../sk-terminal/terminal.rules';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { p1xToUsd, usdToP1x } from '../sk-terminal/p1x';
 import { skDegisti, skOdasi } from '../sk/sk.yayin';
@@ -84,6 +93,7 @@ import {
 } from './focus.rules';
 import { AcikPozisyonKaldi, MAC_BITIS_DENEME, acikKaldiysaDur, macMesgul } from '../sk-arena/mac.service';
 import { odakNakdi, type OdakTerminalKoprusu } from './lfk.odak-koprusu';
+import { kurulKlavyeleri, odakKlavyesi, type OdakKlavyesi } from './lfk.klavye';
 
 /** Bayrak adı (`sk.config.ts` › `MODULE_FLAG.lfa`). */
 export const SK_LFK_BAYRAGI = 'SK_LFK_ENABLED';
@@ -95,6 +105,11 @@ export const LFK_SON_KOSU = 20;
 export const ODUL_ANAHTARI = (runId: string) => `sk-lfk-reward:${runId}`;
 export const ODAK_STAKE_ANAHTARI = (id: string) => `sk-focus-stake:${id}`;
 export const ODAK_ODEME_ANAHTARI = (id: string) => `sk-focus-payout:${id}`;
+export const DEMIRCI_ANAHTARI = (uid: string, attemptId: string) => `sk-lfk-forge:${uid}:${attemptId}`;
+/** Prototip `grantLfaDrop`: `serial = 1_000 + serialCounter + 1` ("No. 1001"). */
+export const SERI_TABANI = 1_000;
+/** İstemcinin deneme kimliği (forge `strikeId` kalıbı). */
+export const DENEME_DESENI = /^[A-Za-z0-9_-]{8,64}$/;
 
 const ODAK_BANKROL_P1X = usdToP1x(FOCUS_STAKE_USD);
 
@@ -125,6 +140,12 @@ export interface LfkEsya {
   equipped: boolean;
   nftItemId: string | null;
   acquiredAt: string;
+  /** S5-a′: "No. 1001…" (göçten önce doğan eşyada null). */
+  serial: number | null;
+  /** S5-a′: düştüğü sezon. */
+  season: number;
+  /** S5-a′: yapılan reforge sayısı. */
+  reforges: number;
 }
 
 const istatistik = (e: SkLfkItem): LfaItemStats => ({
@@ -156,6 +177,9 @@ export function esyaDto(e: SkLfkItem): LfkEsya {
     equipped: e.equipped,
     nftItemId: e.nftItemId,
     acquiredAt: e.createdAt.toISOString(),
+    serial: e.serial,
+    season: e.season,
+    reforges: e.reforges,
   };
 }
 
@@ -172,18 +196,39 @@ function goruntuOku(j: Prisma.JsonValue | null): LaserLoadoutItem[] {
   return Array.isArray(j) ? (j as unknown as LaserLoadoutItem[]) : [];
 }
 
+/** Eşyanın sezonu: `now`a kadar başlamış en son sezon; sezon hiç doğmadıysa 1 (prototip `season: 1`). */
+async function sezonNo(tx: Prisma.TransactionClient, now: Date): Promise<number> {
+  const s = await tx.skSeason.findFirst({ where: { from: { lte: now } }, orderBy: { no: 'desc' }, select: { no: true } });
+  return s?.no ?? 1;
+}
+
+/** Hesap içi seri sayacından bir numara (klavye/kozmetikle ORTAK sayaç; prototip tek `serialCounter`). */
+async function seriAl(tx: Prisma.TransactionClient, uid: string): Promise<number> {
+  const { serialCounter } = await tx.skWallet.upsert({
+    where: { userId: uid },
+    create: { userId: uid, serialCounter: 1 },
+    update: { serialCounter: { increment: 1 } },
+    select: { serialCounter: true },
+  });
+  return SERI_TABANI + serialCounter;
+}
+
 /**
- * Drop'ları yazar: eşyalar `SkLfkItem` (boş yuva varsa takılı), gold toplamı
- * döner. Transaction içinde; çağıran ödemeyi aynı transaction'da yapar.
+ * Drop'ları yazar: eşyalar `SkLfkItem` (boş yuva varsa takılı; seri no +
+ * sezon), gold toplamı döner. Transaction içinde; çağıran ödemeyi aynı
+ * transaction'da yapar.
  */
-async function droplariYaz(tx: Prisma.TransactionClient, uid: string, drops: readonly LfaDrop[]): Promise<SkLfkItem[]> {
+async function droplariYaz(tx: Prisma.TransactionClient, uid: string, drops: readonly LfaDrop[], now: Date): Promise<SkLfkItem[]> {
   const yeni: SkLfkItem[] = [];
   let takili = await tx.skLfkItem.count({ where: { userId: uid, equipped: true } });
+  const sezon = drops.some((d) => d.kind === 'item') ? await sezonNo(tx, now) : 1;
   for (const d of drops) {
     if (d.kind !== 'item') continue;
     const e = await tx.skLfkItem.create({
       data: {
         userId: uid,
+        serial: await seriAl(tx, uid),
+        season: sezon,
         baseId: d.baseId,
         rarity: d.rarity,
         roll: d.roll,
@@ -279,9 +324,14 @@ export interface LaserSonucu {
   drops: LfaDrop[];
   items: LfkEsya[];
   finishedAt: string;
+  /**
+   * S5-a′: bu bitişin işlediği tek Daily Streak (CH `recordActivity`). Yalnız
+   * ilk (ödenen) bitişte dolu; tekrar çağrı ve ölçülemeyen yazım null.
+   */
+  streak: { currentStreak: number } | null;
 }
 
-type KosuOzeti = Omit<LaserSonucu, 'runId' | 'status' | 'points' | 'quality' | 'grade' | 'gold' | 'items' | 'finishedAt'> & { items: string[] };
+type KosuOzeti = Omit<LaserSonucu, 'runId' | 'status' | 'points' | 'quality' | 'grade' | 'gold' | 'items' | 'finishedAt' | 'streak'> & { items: string[] };
 
 async function sonucDto(r: SkLfkRun): Promise<LaserSonucu> {
   const o = (r.resultJson ?? {}) as unknown as KosuOzeti;
@@ -303,7 +353,23 @@ async function sonucDto(r: SkLfkRun): Promise<LaserSonucu> {
     drops: o.drops,
     items: (o.items ?? []).map((id) => esyalar.find((e) => e.id === id)).filter((e): e is SkLfkItem => e != null).map(esyaDto),
     finishedAt: r.finishedAt!.toISOString(),
+    streak: null,
   };
+}
+
+/**
+ * Tek Daily Streak — CH'nin kendi kapısı (`recordActivity(uid, 'EXECUTE')`,
+ * kendi Serializable transaction'ı; forge/arcade deseni). Para yazımı çoktan
+ * commit oldu; seri yazılamazsa oyun bozulmaz, `null` döner (uydurulmaz).
+ */
+async function seriIsle(uid: string, olay: string, refId: string): Promise<{ currentStreak: number } | null> {
+  try {
+    const s = await recordActivity(uid, 'EXECUTE');
+    return { currentStreak: s.progress.currentStreak };
+  } catch (error) {
+    logger.warn('sk.lfk.streak_failed', { userId: uid, event: olay, refId, error: String((error as Error)?.message ?? error) });
+    return null;
+  }
 }
 
 const replayHatasi = (runId: string, o: { reason: string; atMs: number | null; detail: string }) =>
@@ -349,7 +415,7 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
       return { tur: 'void' as const, r: v };
     }
 
-    const esyalar = await droplariYaz(tx, uid, rep.drops);
+    const esyalar = await droplariYaz(tx, uid, rep.drops, now);
     const gold = altin(rep.gold);
     await applyMutationTx(tx, {
       userId: uid,
@@ -394,8 +460,12 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
     }
     throw replayHatasi(sonuc.r.id, { reason: o.reason ?? sonuc.r.voidReason ?? 'UNKNOWN', atMs: o.atMs ?? null, detail: o.detail ?? '' });
   }
-  if (sonuc.tur === 'yeni') logger.info('sk.lfk.laser.finished', { runId: sonuc.r.id, userId: uid, points: sonuc.r.points, grade: sonuc.r.grade, gold: sonuc.r.gold });
-  return sonucDto(sonuc.r);
+  const dto = await sonucDto(sonuc.r);
+  if (sonuc.tur === 'yeni') {
+    logger.info('sk.lfk.laser.finished', { runId: sonuc.r.id, userId: uid, points: sonuc.r.points, grade: sonuc.r.grade, gold: sonuc.r.gold });
+    dto.streak = await seriIsle(uid, 'laser.finish', sonuc.r.id);
+  }
+  return dto;
 }
 
 /** Worker: 10 dk'yı geçmiş açık LASER koşularını VOID eder. Dönüş: süpürülen sayı. */
@@ -420,7 +490,12 @@ export interface OdakSeansi {
   /** Bankrolun nakit kısmı (açık pozisyonların teminatı hariç), P1X. */
   bankrollP1x: number;
   stakeP1x: number;
+  /** Girişte alınan batarya (S5-a′: kaldıraç × 1 gold, kesir aşağı, en az 1). */
   battery: { gold: number };
+  /** S5-a′: seansa donmuş kaldıraç (kuşanılmış klavye; yoksa Standard +0 = 1,0). */
+  leverage: number;
+  /** S5-a′: kaldıracın geldiği `SkKeyboard.id` (null = varsayılan yuva). */
+  keyboardId: string | null;
   loadout: LfkEsya[];
   powers: FocusPower[];
   /** Yalnız DONE/VOID. */
@@ -457,7 +532,9 @@ async function odakDto(s: SkFocusSession, now: Date): Promise<OdakSeansi> {
     remainingMs: s.status === 'OPEN' ? Math.max(0, s.endsAt.getTime() - now.getTime()) : 0,
     bankrollP1x: await odakNakdi(s),
     stakeP1x: ODAK_BANKROL_P1X,
-    battery: { gold: funBataryasi(FUN_KALDIRACI).gold },
+    battery: { gold: s.batteryGold },
+    leverage: Number(s.leverage),
+    keyboardId: s.keyboardId,
     loadout: gor.map((x) => bul(x.id)).filter((e): e is SkLfkItem => e != null).map(esyaDto),
     powers: Array.isArray(s.powersJson) ? (s.powersJson as unknown as FocusPower[]) : [],
     result:
@@ -481,18 +558,25 @@ async function odakDto(s: SkFocusSession, now: Date): Promise<OdakSeansi> {
 
 export type OdakBaslatGovdesi = { durationS: number; market: MarketId; clientKey?: string };
 
-export async function odakBasla(uid: string, b: OdakBaslatGovdesi, kaynak: TerminalFiyatKaynagi, now: Date = new Date()): Promise<{ yeni: boolean; dto: OdakSeansi }> {
+export async function odakBasla(
+  uid: string,
+  b: OdakBaslatGovdesi,
+  kaynak: TerminalFiyatKaynagi,
+  now: Date = new Date(),
+): Promise<{ yeni: boolean; dto: OdakSeansi; streak: { currentStreak: number } | null }> {
   await hesapVarMi(uid);
   if (!FOCUS_DURATIONS_S.includes(b.durationS)) throw new HttpError(400, `durationS must be one of ${FOCUS_DURATIONS_S.join(', ')}`, { field: 'durationS' });
   const market = MARKET_BY_ID[b.market];
   if (!market) throw new HttpError(400, 'market is not a terminal market', { field: 'market' });
   if (b.clientKey) {
     const onceki = await prisma.skFocusSession.findUnique({ where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } } });
-    if (onceki) return { yeni: false, dto: await odakDto(onceki, now) };
+    if (onceki) return { yeni: false, dto: await odakDto(onceki, now), streak: null };
   }
   const f = await kaynak.olc(market.id, now.getTime());
   if (!f) throw new HttpError(409, `Live ${market.id} price is not available`, { market: market.id }, 'MARKET_OFFLINE');
-  const gold = funBataryasi(FUN_KALDIRACI).gold;
+  // S5-a′: kaldıraç + batarya kuşanılmış klavyeden (prototip `startFocus`); seansa donar.
+  const klavye = await odakKlavyesi(uid, now);
+  const gold = klavye.battery.gold;
   const id = `focus_${randomBytes(12).toString('hex')}`;
 
   let s: SkFocusSession;
@@ -519,7 +603,7 @@ export async function odakBasla(uid: string, b: OdakBaslatGovdesi, kaynak: Termi
           idempotencyKey: ODAK_STAKE_ANAHTARI(id),
           refId: id,
           pool: 'MAIN',
-          description: `SK focus session ${market.id} ${b.durationS}s bankroll $${FOCUS_STAKE_USD} (battery ${gold} gold)`,
+          description: `SK focus session ${market.id} ${b.durationS}s bankroll $${FOCUS_STAKE_USD} ${klavye.leverage}x (battery ${gold} gold)`,
         });
       } catch (e) {
         if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
@@ -540,17 +624,22 @@ export async function odakBasla(uid: string, b: OdakBaslatGovdesi, kaynak: Termi
           clientKey: b.clientKey ?? null,
           loadoutJson: goruntu(esyalar) as unknown as Prisma.InputJsonValue,
           powersJson: [],
+          leverage: new Prisma.Decimal(klavye.leverage.toFixed(1)),
+          batteryGold: gold,
+          keyboardId: klavye.keyboardId,
         },
       });
     });
   } catch (e) {
     if (b.clientKey && e instanceof Prisma.PrismaClientKnownRequestError && e.code === 'P2002') {
       const kazanan = await prisma.skFocusSession.findUnique({ where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } } });
-      if (kazanan) return { yeni: false, dto: await odakDto(kazanan, now) };
+      if (kazanan) return { yeni: false, dto: await odakDto(kazanan, now), streak: null };
     }
     throw e;
   }
-  return { yeni: true, dto: await odakDto(s, now) };
+  // Tek Daily Streak: prototip `startFocus` → `markStreak(now)` (seans BAŞLANGICI).
+  const streak = await seriIsle(uid, 'focus.start', s.id);
+  return { yeni: true, dto: await odakDto(s, now), streak };
 }
 
 /** Lock-on ya da Lucky Strike: seansta eşya başına bir kez, sunucu saatiyle yazılır. */
@@ -648,7 +737,7 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
       powers: Array.isArray(s.powersJson) ? (s.powersJson as unknown as FocusPower[]) : [],
       loadout: goruntuOku(s.loadoutJson) as FocusLoadoutItem[],
     });
-    const esyalar = await droplariYaz(tx, s.userId, res.drops);
+    const esyalar = await droplariYaz(tx, s.userId, res.drops, now);
     const gold = altin(res.gold);
     await applyMutationTx(tx, {
       userId: s.userId,
@@ -720,7 +809,7 @@ async function odakIptal(sessionId: string, now: Date): Promise<'VOID' | null> {
     const s = await tx.skFocusSession.findUniqueOrThrow({ where: { id: sessionId } });
     if (s.status !== 'OPEN') return null;
     const bankrol = Number(s.bankrollP1x);
-    const battery = funBataryasi(FUN_KALDIRACI).gold;
+    const battery = s.batteryGold; // S5-a′: girişte ALINAN batarya (kaldıraçla)
     await applyMutationTx(tx, {
       userId: s.userId,
       kind: 'SK_FOCUS_PAYOUT',
@@ -775,20 +864,184 @@ export async function esyaTak(uid: string, itemId: string, tak: boolean): Promis
   return { item: esyaDto(e), loadout: takili.map(esyaDto) };
 }
 
+// ═══ DEMİRCİ · `+` ve REFORGE (S5-a′) ═══════════════════════════════════════
+
+export type AtisYuzeyi = ReturnType<typeof atisDTO>;
+
+export interface DemirciSonucu {
+  attemptId: string;
+  action: 'plus' | 'reforge';
+  /** `+`: zar eşiğin altına düştü mü · reforge: her zaman true (eşya yeni ikincil gücü aldı). */
+  success: boolean;
+  costGold: number;
+  /** `+`: eşik (bps) · reforge: null. */
+  chanceBps: number | null;
+  /** Atışlar, sırayla (`+` 1 · reforge 2). `serverSeed` yalnız tohum açığa çıktıysa dolu. */
+  rolls: AtisYuzeyi[];
+  /** Sıradaki atışın taahhüdü (dönüş olduysa YENİ tohumun hash'i). */
+  seed: { hash: string; rotated: boolean };
+  item: LfkEsya;
+  createdAt: string;
+}
+
+type EsyaHali = { plus: number; affix: string; affixRoll: number; reforges: number };
+const hal = (e: SkLfkItem): EsyaHali => ({ plus: e.plus, affix: e.affixId, affixRoll: e.affixRoll, reforges: e.reforges });
+
+const ISLEM: Record<'plus' | 'reforge', { action: 'PLUS' | 'REFORGE'; purpose: SkRollPurpose }> = {
+  plus: { action: 'PLUS', purpose: SkRollPurpose.LFK_PLUS },
+  reforge: { action: 'REFORGE', purpose: SkRollPurpose.LFK_REFORGE },
+};
+
+function tekrarDenemesi(l: SkLfkForgeLog, itemId: string, is: 'plus' | 'reforge'): DemirciSonucu {
+  if (l.itemId !== itemId || l.action !== ISLEM[is].action) {
+    throw new HttpError(409, 'This attemptId belongs to another attempt', { attemptId: l.attemptId }, 'ATTEMPT_ID_REUSED');
+  }
+  return l.resultJson as unknown as DemirciSonucu;
+}
+
 /**
- * `+` ve reforge M2'nin doğrulanabilir zarını ister (`sk-forge`); bu tabanda
- * YOK. Eşya gerçekse 409 `FORGE_NOT_OPEN` — koşul ve (zar gelince geçerli
- * olacak) fiyat/şans gövdede, ekranda kilit ve koşul yazılır.
+ * `POST /sk/lfk/items/:id/{plus,reforge}` — prototip `plusLfa` / `reforgeLfa`
+ * (`store.ts` 1637-1673) sunucuda, M2'nin doğrulanabilir zarıyla:
+ *  · `+`: bedel `plusCostGold(plus)`, tek atış; `bps < plusChanceBps(plus)` ⇒
+ *    +1. Başarısızlıkta eşya OLDUĞU GİBİ kalır (yanmaz); bedel gider. +10'da 409 `MAX_PLUS`.
+ *  · reforge: bedel `reforgeCostGold(rarity)`, iki atış `reforgeAffix(a, b)` →
+ *    yeni ikincil güç + aralıktaki yeri; `reforges` +1. Eşya yanmaz.
+ *  · Tek transaction: kilit → gold (`consumeUserItemByCode`, yetmezse 402
+ *    `NO_GOLD`) → bedelin izi (`SK_LFK_FORGE_COST`) → zar (`SkRoll`) → eşya →
+ *    adalet kaydı (`SkLfkForgeLog`). Biri düşerse hepsi geri sarılır.
+ *  · İdempotent: `attemptId` (istemci) aynıysa aynı cevap, ikinci bedel yok;
+ *    başka bir deneme için yeniden kullanılırsa 409 `ATTEMPT_ID_REUSED`.
+ *    Kimlik gelmezse sunucu üretir (ağ tekrarı o zaman ikinci denemedir).
+ *  · Yarış: oyuncuya özel `sk-lfk-forge:` kilidi ilk iş; sıra hep
+ *    demirci → zar (`zarAt` kendi `sk-zar:` kilidini alır), forge ile aynı.
  */
-export async function esyaDemirci(uid: string, itemId: string, is: 'plus' | 'reforge'): Promise<never> {
+export async function esyaDemirci(
+  uid: string,
+  itemId: string,
+  is: 'plus' | 'reforge',
+  girdi: { attemptId?: string | null } = {},
+  now: Date = new Date(),
+): Promise<{ yeni: boolean; sonuc: DemirciSonucu }> {
+  const attemptId = girdi.attemptId ?? `lfk_${randomBytes(12).toString('hex')}`;
+  if (!DENEME_DESENI.test(attemptId)) {
+    throw new HttpError(400, 'attemptId must be 8 to 64 letters, digits, - or _', { field: 'attemptId' }, 'INVALID_ATTEMPT_ID');
+  }
   await hesapVarMi(uid);
-  const e = await prisma.skLfkItem.findUnique({ where: { id: itemId } });
+  const onceki = await prisma.skLfkForgeLog.findUnique({ where: { userId_attemptId: { userId: uid, attemptId } } });
+  if (onceki) return { yeni: false, sonuc: tekrarDenemesi(onceki, itemId, is) };
+
+  try {
+    return await prisma.$transaction(async (tx) => {
+      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`sk-lfk-forge:${uid}`}::text))`;
+      const yarisan = await tx.skLfkForgeLog.findUnique({ where: { userId_attemptId: { userId: uid, attemptId } } });
+      if (yarisan) return { yeni: false, sonuc: tekrarDenemesi(yarisan, itemId, is) };
+
+      const e = await tx.skLfkItem.findUnique({ where: { id: itemId } });
+      if (!e || e.userId !== uid) throw esyaYok();
+      if (is === 'plus' && e.plus >= LFA_MAX_PLUS) {
+        throw new HttpError(409, `This item is already at +${LFA_MAX_PLUS}`, { plus: e.plus, maxPlus: LFA_MAX_PLUS }, 'MAX_PLUS');
+      }
+      const costGold = is === 'plus' ? plusCostGold(e.plus) : reforgeCostGold(e.rarity as Rarity);
+      const chanceBps = is === 'plus' ? plusChanceBps(e.plus) : null;
+
+      await consumeUserItemByCode(tx, uid, 'GOLD', costGold);
+      const gecit = await applyMutationTx(tx, {
+        userId: uid,
+        kind: 'SK_LFK_FORGE_COST',
+        source: 'GAMEPLAY',
+        deltaGold: 0,
+        // Harcanan gold iz için (negatif miktar grant DEĞİL; düşüm yukarıda).
+        items: [{ itemCode: 'GOLD', quantity: -costGold }],
+        idempotencyKey: DEMIRCI_ANAHTARI(uid, attemptId),
+        refId: e.id,
+        description: `SK LFK ${is} ${e.baseId} +${e.plus} (${costGold} gold)`,
+      });
+      if (gecit.replayed) {
+        throw new HttpError(409, 'Attempt cost already claimed', { attemptId }, 'ECONOMY_CLAIM_LOST');
+      }
+
+      const once = hal(e);
+      const atislar: AtisSonucu[] = [];
+      const at = async () => {
+        const a = await zarAt(tx, uid, { purpose: ISLEM[is].purpose, refId: attemptId, now });
+        atislar.push(a);
+        return a.bps;
+      };
+      let success: boolean;
+      let sonra: SkLfkItem;
+      if (is === 'plus') {
+        success = (await at()) < (chanceBps as number);
+        sonra = success ? await tx.skLfkItem.update({ where: { id: e.id }, data: { plus: e.plus + 1 } }) : e; // eşya YANMAZ
+      } else {
+        const next = reforgeAffix(await at(), await at());
+        success = true;
+        sonra = await tx.skLfkItem.update({
+          where: { id: e.id },
+          data: { affixId: next.affix, affixRoll: next.affixRoll, reforges: e.reforges + 1 },
+        });
+      }
+
+      const tohumlar = await tx.skSeed.findMany({ where: { id: { in: [...new Set(atislar.map((a) => a.seedId))] } } });
+      const tohum = (id: string) => tohumlar.find((t) => t.id === id)!;
+      const son = atislar[atislar.length - 1]!;
+      const sonuc: DemirciSonucu = {
+        attemptId,
+        action: is,
+        success,
+        costGold,
+        chanceBps,
+        rolls: atislar.map((a) => atisDTO(a, tohum(a.seedId))),
+        seed: { hash: son.nextSeedHash, rotated: atislar.some((a) => a.rotated) },
+        item: esyaDto(sonra),
+        createdAt: now.toISOString(),
+      };
+      await tx.skLfkForgeLog.create({
+        data: {
+          userId: uid,
+          itemId: e.id,
+          attemptId,
+          action: ISLEM[is].action,
+          costGold,
+          chanceBps,
+          success,
+          beforeJson: once as unknown as Prisma.InputJsonValue,
+          afterJson: hal(sonra) as unknown as Prisma.InputJsonValue,
+          rollIds: atislar.map((a) => a.rollId),
+          resultJson: sonuc as unknown as Prisma.InputJsonValue,
+          createdAt: now,
+        },
+      });
+      logger.info('sk.lfk.forge', { userId: uid, itemId: e.id, action: is, success, costGold, attemptId });
+      return { yeni: true, sonuc };
+    });
+  } catch (err) {
+    if (err instanceof HttpError && err.code === 'INSUFFICIENT_GOLD') {
+      const e = await prisma.skLfkItem.findUnique({ where: { id: itemId } });
+      const costGold = e ? (is === 'plus' ? plusCostGold(e.plus) : reforgeCostGold(e.rarity as Rarity)) : null;
+      throw new HttpError(402, `Not enough gold (${costGold ?? '?'})`, { costGold, action: is }, 'NO_GOLD');
+    }
+    if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
+      const kazanan = await prisma.skLfkForgeLog.findUnique({ where: { userId_attemptId: { userId: uid, attemptId } } });
+      if (kazanan) return { yeni: false, sonuc: tekrarDenemesi(kazanan, itemId, is) };
+    }
+    throw err;
+  }
+}
+
+/** Bir eşyanın demirci geçmişi (yeniden eskiye, en çok 20) — adalet kaydının okunuşu. */
+export async function esyaDemirciDefteri(uid: string, itemId: string): Promise<DemirciSonucu[]> {
+  await hesapVarMi(uid);
+  const e = await prisma.skLfkItem.findUnique({ where: { id: itemId }, select: { userId: true } });
   if (!e || e.userId !== uid) throw esyaYok();
-  const detay =
-    is === 'plus'
-      ? { action: 'plus', plus: e.plus, maxPlus: LFA_MAX_PLUS, costGold: e.plus >= LFA_MAX_PLUS ? null : plusCostGold(e.plus), chanceBps: plusChanceBps(e.plus) }
-      : { action: 'reforge', costGold: reforgeCostGold(e.rarity as Rarity) };
-  throw new HttpError(409, 'The forge dice are not open yet', { ...detay, requires: 'sk-forge verifiable dice (M2)' }, 'FORGE_NOT_OPEN');
+  const satirlar = await prisma.skLfkForgeLog.findMany({ where: { userId: uid, itemId }, orderBy: [{ createdAt: 'desc' }, { id: 'desc' }], take: 20 });
+  // Atış yüzeyi tazelenir: o günden beri açığa çıkan tohumun `serverSeed`i artık görünür.
+  const rollIds = satirlar.flatMap((l) => l.rollIds);
+  const atislar = rollIds.length ? await prisma.skRoll.findMany({ where: { id: { in: rollIds } }, include: { seed: true } }) : [];
+  return satirlar.map((l) => {
+    const r = l.resultJson as unknown as DemirciSonucu;
+    const tazeler = l.rollIds.map((id) => atislar.find((a) => a.id === id)).filter((a): a is (typeof atislar)[number] => a != null);
+    return { ...r, rolls: tazeler.length === l.rollIds.length ? tazeler.map((a) => atisDTO(a, a.seed)) : r.rolls };
+  });
 }
 
 export interface LfkKosuOzeti {
@@ -815,8 +1068,16 @@ export interface LfkBen {
   runs: LfkKosuOzeti[];
   openRun: { runId: string; startedAt: string; expiresAt: string } | null;
   openFocus: OdakSeansi | null;
-  board: { windowStart: string; rows: unknown[]; you: unknown; total: number };
-  forge: { open: false; code: 'FORGE_NOT_OPEN'; requires: string };
+  /** Satırlar `board.reader` `LfkBoardRow`; S5-a′: `tier`/`plus` kuşanılmış klavyeden (yoksa Standard +0). */
+  board: { windowStart: string; rows: LfkBoardRow[]; you: LfkBoardRow | null; total: number };
+  /**
+   * S5-a′: demirci açık (M2 zarı). `seed` = sıradaki atışın taahhüdü (hash,
+   * atıştan ÖNCE yüzeyde), `clientSeed` oyuncunun tohumu. `code`/`requires`
+   * yalnız kapalıyken doluydu (geriye uyum: alan kalır, null).
+   */
+  forge: { open: true; code: null; requires: null; seed: { hash: string; nonceCount: number; rotateAt: number }; clientSeed: string };
+  /** S5-a′: sıradaki LSA seansının klavyesi, kaldıracı ve bataryası (prototip başlatma kartı). */
+  focusKeyboard: OdakKlavyesi;
 }
 
 const gunBasi = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
@@ -824,7 +1085,7 @@ const gunBasi = (now: Date) => new Date(Date.UTC(now.getUTCFullYear(), now.getUT
 export async function ben(uid: string, now: Date = new Date()): Promise<LfkBen> {
   await hesapVarMi(uid);
   const dayStart = gunBasi(now);
-  const [esyalar, takili, laser, odak, acikKosu, acikOdak, kurul] = await Promise.all([
+  const [esyalar, takili, laser, odak, acikKosu, acikOdak, kurul, zar, odakKlavye] = await Promise.all([
     prisma.skLfkItem.findMany({ where: { userId: uid }, orderBy: [{ createdAt: 'desc' }, { id: 'asc' }] }),
     takililar(prisma, uid),
     prisma.skLfkRun.findMany({ where: { userId: uid, status: { in: ['DONE', 'VOID'] } }, orderBy: { finishedAt: 'desc' }, take: LFK_SON_KOSU }),
@@ -832,7 +1093,11 @@ export async function ben(uid: string, now: Date = new Date()): Promise<LfkBen> 
     prisma.skLfkRun.findFirst({ where: { userId: uid, status: 'OPEN', startedAt: { gt: new Date(now.getTime() - LASER_RUN_TTL_MS) } }, orderBy: { startedAt: 'desc' } }),
     prisma.skFocusSession.findFirst({ where: { userId: uid, status: 'OPEN' } }),
     lfkBoard({ dayStart, now, viewerId: uid }),
+    tohumDurumu(uid),
+    odakKlavyesi(uid, now),
   ]);
+  const kademe = await kurulKlavyeleri([...kurul.rows.map((r) => r.userId), ...(kurul.you ? [kurul.you.userId] : [])], now);
+  const kademeli = (r: LfkBoardRow): LfkBoardRow => ({ ...r, ...(kademe.get(r.userId) ?? { tier: 'standard', plus: 0 }) });
   const kosular: LfkKosuOzeti[] = [
     ...laser.map((r): LfkKosuOzeti => {
       const o = (r.resultJson ?? {}) as Partial<KosuOzeti>;
@@ -884,7 +1149,8 @@ export async function ben(uid: string, now: Date = new Date()): Promise<LfkBen> 
       ? { runId: acikKosu.id, startedAt: acikKosu.startedAt.toISOString(), expiresAt: new Date(acikKosu.startedAt.getTime() + LASER_RUN_TTL_MS).toISOString() }
       : null,
     openFocus: acikOdak ? await odakDto(acikOdak, now) : null,
-    board: { windowStart: dayStart.toISOString(), rows: kurul.rows, you: kurul.you, total: kurul.total },
-    forge: { open: false, code: 'FORGE_NOT_OPEN', requires: 'sk-forge verifiable dice (M2)' },
+    board: { windowStart: dayStart.toISOString(), rows: kurul.rows.map(kademeli), you: kurul.you ? kademeli(kurul.you) : null, total: kurul.total },
+    forge: { open: true, code: null, requires: null, seed: zar.seed, clientSeed: zar.clientSeed },
+    focusKeyboard: odakKlavye,
   };
 }
