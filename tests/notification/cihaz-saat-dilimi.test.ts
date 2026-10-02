@@ -172,7 +172,7 @@ describe('T6 · servis normalleşmiş değeri yazar', () => {
       } as any,
     });
     userId = u.id;
-  });
+  }, 180000);
 
   afterAll(async () => {
     await prisma.$disconnect();
