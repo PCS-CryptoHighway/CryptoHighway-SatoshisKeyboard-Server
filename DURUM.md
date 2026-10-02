@@ -1,5 +1,54 @@
 # DURUM — Server
 
+## 2026-10-02 · TRAIN · TS-1b motor eki — B1–B8 (dal `sk-train-tur`, worktree `../Server-train-tur`, taban `origin/sk-train-tur` @ `32fb519e`; Opus 5.5 · High) · **`sk-train`e BİRLEŞMEDİ — TS-K / orkestra**
+Kaynak: aşağıdaki TS-1 "EK · 7 kalıp/ilerleme devri" tablosunun B grubu + TS-2b (Prisma Json bulgusu) + TS-5 (kancalar) + TS-2a WIP (örnek arayüzü) + DERSLER KARAR 33. Dokunulan yalnız `sk-train/{tur.service,mum.service,canli.fiyat}.ts` · `workers/sk-train.worker.ts` · `tests/sk/sk-train-tur.test.ts` · bu bölüm (`bildirim.ts`, `tur.controller.ts` değişmedi). Göç YOK. **B9 (TurDto `durum`) YAPILMADI — TS-K'de TS-0 şemasına.**
+
+| | Ne yapıldı | Yer |
+|---|---|---|
+| **B1** | `kararJson` + `sonucJson` (iç durum `_motor` dahil) artık ham SQL `${JSON.stringify(x)}::jsonb` (`jsonbYaz`); Prisma Json yazımı hiç kullanılmıyor. Test: `0.1+0.2` ve `291.57555175935573` + `5e-324` / `1.797…e308` açılışta ve kapanışta birebir döner; jsonb metni 17 haneyi taşır | `tur.service.ts › jsonbYaz` |
+| **B2** | `KalipEki.kararCanliFiyatGerekir?: boolean \| (karar) => boolean`. İstemiyorsa bayat fiyat 409 değil: taze varsa verilir, yoksa `null` | `kararVer` |
+| **B3** | `TurOrtami.kancalar {turKapanisi, seferSonu}`: commit'ten SONRA, geçişi yapan işlem bir kez (`yaz` dönüşü `turKapandi` / `seferSonu`). `kosulTuttu` kalıptan (`KalipEki.kosulTuttu?(sabitler, turlar)`, TS-2a `TpSlTurOzeti` biçimi). Kanca hatası geçişi geri almaz, loglanır. Varsayılan: bu klasörde `ilerleme.service` varsa onun fonksiyonları (**TS-5 birleşince kendiliğinden bağlanır**), yoksa no-op + uyarı | `varsayilanKancalar` |
+| **B4** | `KalipEki.kopusVoidEdilirMi?(sabitler, tur, simdiMs, canliTaze)` her tikte bütün açık turlara ("-" aralık dahil) → `voidEt('offline', {canliTaze})`. Yüklemi olan kalıp yoksa sorgu atılmaz | `TurServisi.kopusTara` · `MumHatti.tikle` |
+| **B5** | `sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak?)`: önbelleksiz, en yeni mum = `sonHazirMumMs` (sınır + 5 sn); `n` mum boşluksuz gelmezse `null` | `mum.service.ts` |
+| **B6** | `seferTanimi` **`null` = ders sayıyı vermiyor**: ders liste dışı, `GET /dersler/:id` ve `POST /dersler/:id/sefer` → 409 `LESSON_NOT_READY` (HttpError kodu, TS-0 enum'u değişmedi). Hata atmak hâlâ kalıp kusuru (404) | `hazirlik` |
+| **B7** | 1m worker testi gerçek BTCUSDT 1m mumlarla (aşağıda): sınır + 5 sn, mum mum, ikizle birebir; kopuşta 60 sn arayla 3 deneme → 2 dk'da VOID | test W |
+| **B8** | (a) **Örnek akışı** (`aralik = '1s'`, TS-2a): canlı `market:ticks:<SYM>:1s` örnekleri; iki kanıt arasında `TAZE_MS`ten uzun boşluk → o aralığın Binance **aggTrades** kaydı araya girer (boş = gerçekten işlem yok). Kayıt yoksa kanıt boşluğun başında durur → 60 sn arayla 3 deneme → VOID "veri yok". Kısa kuyruk (< 5 sn) beklenir. İmleç (`sonIslenenMumMs`) = kanıtın eksiksiz olduğu son an. (b) **Mum içi sıra**: `KalipEki.islemKaydiGerekir?(sabitler, tur, mum)` evet derse o mum YERİNE aggTrades örnekleri gerçek sırayla verilir (HTTP işlem DIŞINDA; satır kilidi beklemez); alınamazsa `IslemKaydiYok` → mum aralığıyla 3 deneme → VOID `{kaynak: 'aggTrades'}`. (c) `binanceIslemKaydi`: zaman penceresi ≤ 1 saat, dolu sayfadan sonra `fromId`; dolu sayfanın son ms'i bölünmez | `mum.service.ts` › ÖRNEK AKIŞI · `canli.fiyat.ts › redisCanliOrnekler` |
+
+**Ölçüm (KARAR 33 "sayıyı TS-1 ölçer"; 2026-10-02 01:32–01:35 UTC, data-api.binance.vision, betik scratchpad `agg-olc.cjs`)**
+| Ölçüm | Sonuç |
+|---|---|
+| aggTrades istek süresi (BTCUSDT 1 dk pencere, n = 30) | p50 **274 ms** · p95 **344 ms** · en çok 359 ms |
+| İstek ağırlığı (`x-mbx-used-weight-1m` farkı) | **4** / istek (tavan 6000/dk, IP) |
+| 10 dk işlem sayısı | BTC 4.873 (≈ 487/dk, 5 sayfa) · ETH 3.475 · SOL 906 · JUP 152 · PAXG 203 |
+| İşlemler arası en uzun süre (ilk 1000 işlem) | BTC 2,2 sn · ETH 3,7 · SOL 8,7 · PAXG 31,5 · JUP 47,8 sn → az işlemli coinde 5 sn'lik doğal boşluk olağan; aggTrades "boş" diye doğrular |
+| Aynı ms'de birden çok işlem | BTC son 1000'de 68 ms'de, en çok **19** · PAXG 10 dk'da 17 ms'de, en çok 5 |
+| Geçmiş derinliği | 2024-10-01 · 2025-10-01 · 2026-09-04 dakikaları dönüyor (200) |
+| aggTrades ↔ kline | PAXG 22:00–22:09: **9/9 dakikada** işlemlerden kurulan O/H/L/C = mum; 22:09'da işlem yok, mum önceki kapanışı taşıyor |
+⇒ Sabitler (kaynak izi SZ1ZSKQ8, kod yorumunda): `ORNEK_GECIKME_MS = 1000` (yazıcı 500 ms'de bir yazar: bir periyot + eşit pay) · `ORNEK_DENEME_ARALIGI_MS = 60 s` (mum hattının "deneme aralığı = aralık" kuralı en küçük muma; tavan 2 dk, 1m turuyla aynı) · `ORNEK_TIK_BASI_SAYFA = 5` (≤ 20 ağırlık/tik/sembol; kalan sonraki tik, eksik sayılmaz) · `ISLEM_KAYDI_SAYFA_TAVANI = 30` (30.000 işlem: 1m mum 1 sayfa, 15m ≈ 8) · boşluk eşiği = `TAZE_MS`. **Gerçek sıra vakası (testte):** PAXG 22:00 mumu iki çizgiye de değdi; mum kuralı "aynı mumda SL" derdi, gerçek kayıtta ÜST çizgi girişten 0,15 sn sonra geçildi → kapanış o işlemden (`gecmis-aggTrades:<a>`).
+
+**Kanıt** (test DB `cryptohighway_sk_train1_test`; Redis kalıcılıksız `127.0.0.1:6422` PID **36501** (`--save '' --appendonly no`, ilk dbsize 0; koşular sonrası 286 bağlantı · 7.282 komut ölçüldü); API portu 3052 env'de, sunucu açılmadı; `.env.test` `../Server`dan süreçte, yalnız db adı + Redis + port ezildi, değer basılmadı)
+- `tests/sk/sk-train-tur.test.ts` **62/62** (TS-1'in 38'i + J 1 · D 1 · H 5 · O 2 · S 2 · W 2 · A 10 + U'ya B6 HTTP 1). Gerçek veri test dosyasının içinde (`GERCEK_1M`: BTCUSDT 40×1m + PAXGUSDT 10×1m + 187 aggTrade, kaynak ve alınma anı yorumda); canlı örnekler gerçek işlemlerden yazıcının kuralıyla türetildi (500 ms yuvası başına son işlem). Kalıp/ders fikstürleri test ikizi.
+- Komşu süitler `tests/sk` + `tests/core` + `tests/ops` + `tests/schema` + `tests/notification` + `user/fksiz-tablo-kapsami` → **112/112 süit · 1798/1798** (95 s, yük 19–23). Tam süit KOŞULMADI (TS-K'nin işi).
+- **Mutasyon 13/13 öldü** (her mutant önce `tsc` 0, sonra süit kırmızı; dosyalar sha ile geri yüklendi; betik scratchpad `mutasyon.py`): B1 jsonb yerine Prisma Json yazımı · B2 karar bayrağı yok sayılır · B3 turKapanisi VOID'de de · B3 seferSonu ACIK olmayan seferde de · B4 kopuş "-" aralığı atlar · B4 canlı tazelik hep "taze" · B5 +5 sn hizası yok · B6 hazır değil → 404 · B8 aynı ms sayfa sınırında bölünür · B8 islemKaydiGerekir sorulmaz · B8 iç boşluk doldurulmaz · B8 kısa kuyruk da doldurulur · B8 örnek boşluğu VOID olmaz.
+- `tsc` src **0** · tests **0** · eslint (4 src dosyası) **0** · ad taraması **0** (eklenen satırlar). Silinen satırlar yalnız TS-1'in kendi satırlarının yeniden yazımı (Prisma Json yazımı → `jsonbYaz`, `yaz`/`sonrasi`/`mumlariIsle` gövdesi); davranış kaldırılmadı, TS-1'in 38 testi aynen yeşil.
+
+**Devir — sözleşme (TS-2x · TS-5 · TS-3 · TS-K)**
+- **TS-2a:** `tp-sl-tur` turu `aralik = '1s'` açınca motor onu örnek akışıyla besler; kalıbın `FiyatOrnegi` biçimi `mum.service.ts › FiyatOrnegi` ile AYNI (`ornek: 'canli-1s' | 'gecmis-aggTrades'`, `sira`; kanıt sırası `kanitSirasi` = TS-2a `kanitSirala`). TS-K'de kalıp bu dosyanın tiplerini/yapıcılarını (`canliOrnegi`, `aggTradeOrnegi`) içe aktarabilir — çift tanım kalkar. Mum yedeği gerekmiyor: motor ya örnek verir ya VOID eder. İlk kanıt kapsamı açılıştan `TAZE_MS` önce başlar → kalıp girişten (dolumlar[0].zamanMs) öncekini kendisi eler. `tpSlIslemKaydiGerekir` → `islemKaydiGerekir: (s, tur, m) => tpSlIslemKaydiGerekir(tur.durumVerisi, m)` (1m mumla beslenen kalıplar için).
+- **TS-2b (P06):** bırakma kararı → `kararCanliFiyatGerekir: (k) => k.secim !== 'birak'` (biçim kalıbın).
+- **TS-2c (P03):** `kopusVoidEdilirMi: (s, tur, simdi, taze) => !taze && kopusVoidEdilirMi(tur, simdi)`. **TS-2f (P07):** kilit–dolum arası askı yüklemi aynı yuvada (`tur.durumVerisi.kilitMs` + pay). **P08/P05:** mum içi "açılıştan önce değme" / "başlangıca dönüş" artık ölçülebilir: kalıp `islemKaydiGerekir` derse o dakika aggTrades ile gerçek sırayla gelir.
+- **P03 · P04 · P06 başlangıç değeri:** kalıbın `seferTanimi` sayıyı derste bulamazsa `null` döner → ders 409 `LESSON_NOT_READY`; sayı ders karar diliminden gelir.
+- **P01/P02/P08 bağlamı · P04 tazelik:** `sonKapanmisMumlar(sembol, aralik, n, simdi)` (P04'ün 150 sn önbelleği yerine).
+- **TS-5:** `ilerleme.service.ts` bu klasöre girince `varsayilanKancalar` onu bulur (`turKapanisi(turId)`, `seferSonu(seferId, {kosulTuttu?})`); `kosulTuttu` yalnız kalıp `KalipEki.kosulTuttu` verirse geçer. Test K/H "kaynak" iddiası birleşimde `ilerleme.service`e döner (dosya varlığına bakar).
+- **TS-3 (`kayit.json`):** SZ1ZSKQ8 kullanım satırları — `ORNEK_GECIKME_MS`, `ORNEK_DENEME_ARALIGI_MS`, `ORNEK_TIK_BASI_SAYFA`, `ISLEM_KAYDI_SAYFA_TAVANI` (`mum.service.ts`). Balon önerisi: *"If the live feed drops, the server reads the exchange's own trade record for that gap; if that is unavailable for three tries a minute apart, the round is void."* / *"Canlı akış koparsa sunucu o aralığı borsanın kendi işlem kaydından okur; o da bir dakika arayla üç denemede gelmezse tur geçersiz olur."*
+- **TS-K:** B9 (`TurDto.durum` / `gorunurDurum`) şemada. Uç dağıtımı (kalıba göre) ve kalıpların `KalipEki` alanlarını bağlamak.
+
+**Açık / ölçülemedi**
+- **Ölçülemedi:** canlı `market:ticks:*:1s` akışının gerçek boşluk sıklığı (yerel/üretim Redis'e bakılmadı) → örnek akışının aggTrades'e ne sıklıkla düşeceği bilinmiyor; tavan ölçüldü (≤ 20 ağırlık/tik/sembol).
+- Tek mumda 30.000'den çok işlem (BTC'de ≈ 1 saatlik mum; ölçülen ortalama 29k/saat) → kayıt "alınamadı" sayılır → 3 deneme → VOID. Bugün mum içi sıra isteyen kalıplar 1m mumla beslenir (1 sayfa); 1h mumla sıra isteyen kalıp gelirse tavan yeniden ölçülmeli.
+- Kanca kaybı: kanca commit'ten sonra çağrıldığı için süreç tam o anda düşerse çağrı kaybolur (outbox yok — göç yasak); hata ve kayıp `sk.train.kanca_failed` ile loglanır.
+- Örnek akışlı turda DB yazımı her tikte (imleç ilerler); `siradakiTur` saati bu turları içermez (mum sınırı yok).
+- Test DB `cryptohighway_sk_train1_test` yerinde bırakıldı (silme yapılmadı).
+
 ## 2026-10-02 · TRAIN · TS-1 tur makinesi + worker + mum hattı + bildirim (dal `sk-train-tur`, worktree `../Server-train-tur`, taban `origin/sk-train` @ `40d71c71`; Opus 5.5 · High) · **`sk-train`e BİRLEŞMEDİ — TS-K / orkestra**
 Kaynak: `TRAIN-MIMARI-NOTU.md` §3.4 · §3.6–§3.8 · §8.1 TS-1 · §8.3 [TS-1] + orkestra ekleri (a)–(h) · DERSLER KARAR 5 · 9 · 12 · 14c · 32 · 33. Göç YOK (yalnız TS-0'ın `20261011160000_sk_train`).
 

@@ -18,10 +18,12 @@
  * Okuyucu Redis istemcisini ve öneki PARAMETRE alır: testler canlı
  * `market:ticks:*` anahtarına yazmaz, kendi önekini kullanır.
  */
+import logger from '../../core/config/logger';
 import redisClient from '../../core/config/redis';
 import { coinKapsamda } from '../market/coin-kapsami';
 import { tikCoz } from '../sk-onboarding/strike.fiyat';
 import type { CanliFiyat } from './kalip.arayuz';
+import { canliOrnegi, type CanliOrnekKaynagi, type FiyatOrnegi } from './mum.service';
 
 export const TIK_ONEKI = 'market:ticks';
 const PARITE = 'USDT';
@@ -48,6 +50,34 @@ export function redisCanliFiyat(r: ZRangeIstemcisi = redisClient, onek: string =
       const [son] = await r.zRange(`${onek}:${taban}:1s`, simdiMs, '-inf', { BY: 'SCORE', REV: true, LIMIT: { offset: 0, count: 1 } });
       const tik = son ? tikCoz(son) : null;
       return tik ? { sembol, fiyat: tik.price, zamanMs: tik.at } : null;
+    },
+  };
+}
+
+/**
+ * Canlı örnek AKIŞI (TS-1b · B8): [basMs, sonMs] içindeki bütün `1s`
+ * örnekleri, zaman sırasıyla. Bu küme 10 dk saklanır (`binance.service.ts`
+ * › TICK_RETENTION) — daha eskisi yoktur; boşluğu hat Binance aggTrades ile
+ * doldurur (KARAR 33). Bozuk üye atlanır (boşluk olarak görünür, uydurulmaz);
+ * Redis hatası → null.
+ */
+type AralikIstemcisi = Pick<typeof redisClient, 'zRange'>;
+export function redisCanliOrnekler(r: AralikIstemcisi = redisClient, onek: string = TIK_ONEKI): CanliOrnekKaynagi {
+  return {
+    async ornekler(sembol, basMs, sonMs) {
+      const taban = sembolTabani(sembol);
+      if (!taban || sonMs < basMs) return [];
+      try {
+        const uyeler = await r.zRange(`${onek}:${taban}:1s`, basMs, sonMs, { BY: 'SCORE' });
+        return uyeler
+          .map(tikCoz)
+          .filter((t): t is NonNullable<typeof t> => !!t && t.at >= basMs && t.at <= sonMs)
+          .map((t): FiyatOrnegi => canliOrnegi(t.at, t.price))
+          .sort((a, b) => a.openTime - b.openTime);
+      } catch (error) {
+        logger.warn('sk.train.canli_ornek_failed', { sembol, error: String((error as Error)?.message ?? error) });
+        return null;
+      }
     },
   };
 }

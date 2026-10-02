@@ -13,10 +13,15 @@
  * Bayrak kapısı YOK: testçinin (`allowUserIds`) açtığı tur da yürümeli;
  * açık tur yoksa tik tek bir indeksli sorgudur, kaynağa istek gitmez.
  *
+ * TS-1b: tik başında kopuş taraması (kalıp yüklemi, "-" aralık dahil) ·
+ * örnek akışlı turlar (`1s`) canlı `1s` örnekleri + boşlukta Binance
+ * aggTrades ile · mum içi sıra isteyen mum yerine aggTrades (`mum.service.ts`).
+ *
  * Ölçüm: iş yapan tik `sk.train.tick.duration` basar; boş tik sessiz.
  */
 import logger from '../core/config/logger';
-import { MumHatti, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
+import { redisCanliOrnekler } from '../features/sk-train/canli.fiyat';
+import { MumHatti, binanceIslemKaydi, binanceMumKaynagi, type TikSonucu } from '../features/sk-train/mum.service';
 import { turServisi } from '../features/sk-train/tur.service';
 
 export const SK_TRAIN_TIK_MS = 1_000;
@@ -25,11 +30,14 @@ export const SK_TRAIN_TIK_MS = 1_000;
 export async function tikle(hat: MumHatti, now: Date = new Date()): Promise<TikSonucu> {
   const bas = Date.now();
   const s = await hat.tikle(now);
-  if (s.sorgu > 0) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s });
+  if (s.sorgu > 0 || s.kopusVoid > 0) logger.info('sk.train.tick.duration', { durationMs: Date.now() - bas, ...s });
   return s;
 }
 
-export function startSkTrainWorker(hat: MumHatti = new MumHatti(turServisi(), binanceMumKaynagi()), periyotMs = SK_TRAIN_TIK_MS): () => void {
+export const varsayilanHat = (): MumHatti =>
+  new MumHatti(turServisi(), binanceMumKaynagi(), { canli: redisCanliOrnekler(), islemKaydi: binanceIslemKaydi() });
+
+export function startSkTrainWorker(hat: MumHatti = varsayilanHat(), periyotMs = SK_TRAIN_TIK_MS): () => void {
   let mesgul = false;
   let ustUsteHata = 0;
   const zamanlayici = setInterval(() => {
