@@ -17,22 +17,31 @@
  * işlem sırasında yazıldı → aynı girdide bit bit aynı sonuç (vektör testi
  * `toBe` ile karşılaştırır). Pilot alan adları iç durumda aynen yaşar.
  *
- * OYUNCU YOKKEN (KARAR 5, §3.6 satırı): parçaları ve bitişi SUNUCU yürütür;
- * sonuç gerçek mumdan. Besleme = KAPANMIŞ **1m** mumlar (plan aralığı 1m/1h/
- * 4h/1d hepsi 1 dakikanın katı):
- *   · parça k'nın plan saati T_k = START + k × aralık; parça, açılışı T_k'ya
- *     eşit ya da sonra olan İLK 1m mumun AÇILIŞ fiyatından dolar (o dakikanın
- *     ilk gerçek işlemi; kaynak `mum-1m:<openTime>`). Bitiş aynı kuralla
- *     T_n'den. START dakika sınırında değilse bütün takvim aynı δ < 60 sn
- *     kadar kayar, aralıklar birebir korunur. Kesintiden sonra birden çok parça
- *     aynı muma düşerse hepsi o mumun açılışından dolar (pilotun "uyanınca
- *     her tikte bir parça" davranışı; geçmiş mum yoksa ilk gerçek fiyat).
- *   · en kötü / en iyi an ve dip–tepe her mumun O·H·L·C'sinden (pilot: 1 sn
- *     miniTicker; mumun dibi/tepesi gerçek işlem uçlarıdır). START'ı içeren
- *     mum ATLANIR (START'tan önceki fiyatları da taşır).
- *   · Kapanmamış mum hiç gelmez (motor süzer); ileriye bakan fiyat yok.
- * START dolumları canlı fiyattan (`canli-1s`, §3.6 · `TAZE_MS`; bayatsa motor
- * MARKET_OFFLINE verir). START anı = canlı fiyatın zamanı.
+ * DOLUM FİYATI = O ANIN CANLI FİYATI. Ders metni (`dersler/p06.json`
+ * `nasilCalisir` 20 · 28): "Each slice buys at the live price of that moment" ·
+ * "Leave the app: the server buys every slice". Parça k'nın plan saati
+ * T_k = START + k × aralık; bitiş T_n. Parça/bitiş, zamanı T'ye eşit ya da
+ * sonra olan İLK gerçek FİYAT ÖRNEĞİNDEN dolar:
+ *   · oyuncu olsun olmasın sunucu yürütür (KARAR 5): worker T anında canlı
+ *     `market:ticks:<SYM>:1s` örneğini verir (`kaynak: 'canli-1s'`);
+ *   · kopuşta (KARAR 33) aynı borsanın gerçek geçmiş kaydı: Binance aggTrades,
+ *     T'ye eşit/sonraki ilk işlem (`kaynak: 'aggTrade:<id>'`); kayıt
+ *     alınamazsa tur VOID (worker `voidEt`, tavan TS-1). Tahmin/ara değer yok.
+ *   · Borsada T_k ile sonraki plan saati arasında hiç işlem yoksa ilk kayıt
+ *     birden çok parçayı doldurur (her biri ayrı ücretle; pilotun "uyanınca her
+ *     tikte bir parça" davranışı).
+ * Fiyat örneği = `fiyatOrnegi()` biçimli `Mum` (openTime = closeTime = işlem
+ * anı, O=H=L=C, `kaynak` zorunlu). START dolumları `ac`ta canlı fiyattan
+ * (`canli-1s`, `TAZE_MS`; bayatsa MARKET_OFFLINE); START anı = örneğin zamanı.
+ *
+ * YOL (en kötü / en iyi an, dip–tepe): kapanmış dakika hizalı **1m** mumların
+ * O·H·L·C'si + dolum fiyatları + parça olmayan örnekler (pilot 1 sn miniTicker
+ * işaretler). Bir dolum anını İÇEREN 1m mum yola KATILMAZ: içindeki fiyatın
+ * dolumdan önce mi sonra mı olduğu bilinmez (yanlış eşleme yok); START'ı içeren
+ * mum da atlanır (START öncesi fiyat taşır). Mum, dolum anını kapsama ihtimali
+ * varken bekletilir (`bekleyen`); sonraki kayıt hükmü verir. Daha ince yol için
+ * worker o dakikaya örnek (1s) verebilir; kalıp onları yol fiyatı sayar.
+ * Kapanmamış mum/örnek hiç gelmez (motor süzer); ileriye bakan fiyat yok.
  *
  * DEFTER: tur = bütün plan (seri plan tamamlanınca BİR kez sayar, §3.6). Turun
  * dolumları (KARAR 2 defter) = oyuncunun SEÇTİĞİ planın dolumları; öteki plan
@@ -67,9 +76,18 @@ import {
 
 export const ZAMANA_YAYMA = 'zamana-yayma' as const
 
-/** Yürütme beslemesi: kapanmış 1m mumlar (yukarıda "OYUNCU YOKKEN"). */
+/** Yol beslemesi: kapanmış 1m mumlar (+ dolum için fiyat örnekleri; yukarıda "DOLUM FİYATI"). */
 export const YURUTME_ARALIGI = '1m'
 const DAKIKA_MS = 60_000
+
+/** Tek gerçek fiyat kaydı: canlı 1s tik ya da aggTrade. `Mum` biçimi (motor süzgeci + sıralaması aynen işler). */
+export interface FiyatOrnegi extends Mum {
+  kaynak: string
+}
+/** Fiyat örneği kur (worker ve testler için TEK biçim). */
+export function fiyatOrnegi(zamanMs: number, fiyat: number, kaynak: string): FiyatOrnegi {
+  return { openTime: zamanMs, closeTime: zamanMs, open: fiyat, high: fiyat, low: fiyat, close: fiyat, volume: 0, kaynak }
+}
 
 /** Pilot plan anahtarları (`PLAN={now,spread}`, satır 326). */
 export const PLANLAR = ['now', 'spread'] as const
@@ -160,6 +178,8 @@ export interface ZamanaYaymaDurumu {
   B: { qty: number; spent: number; fee: number; worst: number; best: number; fills: ParcaDolumu[] }
   low: number
   high: number
+  /** Dolum anını kapsayabilecek, hükmü bekleyen 1m mum (yol için). */
+  bekleyen: { openTime: number; closeTime: number; open: number; high: number; low: number; close: number } | null
 }
 
 /** Pilot `yeniSefer` (satır 370): A tutarın tamamını, B ilk parçayı p'den alır; sonra `isaretle`. */
@@ -170,7 +190,7 @@ function yeniSefer(c: ZamanaYaymaKarari, ivMs: number, fee: number, p: number, t
     slice: c.tutar / c.parca, fee,
     A: { qty: qtyA, entry: p, fee: c.tutar * fee, worst: 0, best: 0, fill: { t, p, usd: c.tutar, q: qtyA, fee: c.tutar * fee, ucretP1x: dolumUcretiP1x(p, qtyA, fee), kaynak } },
     B: { qty: 0, spent: 0, fee: 0, worst: 0, best: 0, fills: [] },
-    low: p, high: p,
+    low: p, high: p, bekleyen: null,
   }
   parcaAl(r, p, t, kaynak)
   isaretle(r, p)
@@ -287,9 +307,11 @@ export interface ZamanaYaymaSonucu {
   baslangicMs: number
   /** Plan bitişi (START + n × aralık). */
   planBitisMs: number
-  /** Bitiş fiyatının alındığı an (ilk 1m mum açılışı ≥ planBitisMs). */
+  /** Bitiş fiyatının alındığı an (planBitisMs'e eşit/sonraki ilk gerçek fiyat örneği). */
   bitisMs: number
   bitisFiyati: number
+  /** Bitiş fiyatının kaydı (`canli-1s` ya da `aggTrade:<id>`). */
+  bitisKaynagi: string
   dip: number
   tepe: number
   dipTepeYuzde: number
@@ -307,7 +329,7 @@ export interface ZamanaYaymaSonucu {
 }
 
 /** Pilot `ozetle` + `karneCiz` + `cumle` hesapları (satır 393-397, 556-557, 607). */
-function sonucla(r: ZamanaYaymaDurumu, p: number, t: number, berabereOrani: number): ZamanaYaymaSonucu {
+function sonucla(r: ZamanaYaymaDurumu, p: number, t: number, kaynak: string, berabereOrani: number): ZamanaYaymaSonucu {
   const o = ozetle(r, p)
   const now = planSonucu(o.A, p, r.amount, [r.A.fill])
   const spread = planSonucu(o.B, p, r.amount, r.B.fills)
@@ -317,7 +339,7 @@ function sonucla(r: ZamanaYaymaDurumu, p: number, t: number, berabereOrani: numb
   return {
     kalip: ZAMANA_YAYMA,
     plan: { sembol: r.sym, tutar: r.amount, parca: r.n, aralik: r.iv, secim: r.pick },
-    baslangicMs: r.startAt, planBitisMs: r.endAt, bitisMs: t, bitisFiyati: p,
+    baslangicMs: r.startAt, planBitisMs: r.endAt, bitisMs: t, bitisFiyati: p, bitisKaynagi: kaynak,
     dip: r.low, tepe: r.high, dipTepeYuzde: (r.high / r.low - 1) * 100,
     planlar: { now, spread },
     fark: d, berabereEsigi: tie, onde, yumusatti: r2(o.B.worst - o.A.worst) > 0,
@@ -363,13 +385,29 @@ export function zamanaYaymaAnlik(durum: ZamanaYaymaDurumu, fiyat: number): Zaman
 
 // ─── KALIP ──────────────────────────────────────────────────────────────────
 
-function mumuDenetle(m: Mum): void {
+/** Kayıt türü: dakika hizalı kapanmış 1m mum ya da tek fiyat örneği (kaynaklı). Başka biçim hata (sessiz yanlış takvim yok). */
+function kayitTuru(m: Mum): 'mum' | 'ornek' {
   for (const v of [m.open, m.high, m.low, m.close]) {
-    if (!Number.isFinite(v) || v <= 0) throw new RangeError(`train: bozuk mum ${m.openTime}`)
+    if (!Number.isFinite(v) || v <= 0) throw new RangeError(`train: bozuk kayıt ${m.openTime}`)
+  }
+  if (m.closeTime === m.openTime) {
+    const k = (m as Partial<FiyatOrnegi>).kaynak
+    if (typeof k !== 'string' || k === '') throw new RangeError(`train: kaynaksız fiyat örneği ${m.openTime}`)
+    if (!(m.open === m.high && m.high === m.low && m.low === m.close)) throw new RangeError(`train: fiyat örneği tek fiyat ister ${m.openTime}`)
+    return 'ornek'
   }
   if (m.closeTime - m.openTime + 1 !== DAKIKA_MS || m.openTime % DAKIKA_MS !== 0) {
-    throw new RangeError(`train: zamana-yayma 1m mum ister (${m.openTime})`)
+    throw new RangeError(`train: zamana-yayma 1m mum ya da fiyat örneği ister (${m.openTime})`)
   }
+  return 'mum'
+}
+
+/** Sıradaki olayın plan saati: parça k (START + k × aralık) ya da bitiş. */
+const siradakiOlay = (r: ZamanaYaymaDurumu) => (r.B.fills.length < r.n ? r.startAt + r.B.fills.length * r.ivMs : r.endAt)
+
+/** Bir 1m mumun fiyatlarını yola işler (dolum anını içermediği bilinen mum). */
+function yolaIsle(r: ZamanaYaymaDurumu, m: { open: number; high: number; low: number; close: number }): void {
+  for (const p of [m.open, m.high, m.low, m.close]) isaretle(r, p)
 }
 
 export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu> = {
@@ -398,25 +436,43 @@ export const zamanaYaymaKalibi: TrainKalibi<ZamanaYaymaKarari, ZamanaYaymaDurumu
     return { durum: 'ACIK', sembol: karar.sembol, aralik: YURUTME_ARALIGI, dolumlar: planDolumlari(r, r.pick).map(dolum), durumVerisi: r }
   },
 
-  ilerlet(sabitler, tur, mumlar): KalipAdimi<ZamanaYaymaDurumu> {
+  ilerlet(sabitler, tur, kayitlar): KalipAdimi<ZamanaYaymaDurumu> {
     const r = kopya(tur.durumVerisi)
     const yeni: ParcaDolumu[] = []
-    for (const m of mumlar) {
-      mumuDenetle(m)
-      if (m.openTime < r.startAt) continue // START'ı içeren (ya da önceki) mum: START öncesi fiyat taşır
+    // aynı anda örnek önce (dakika sınırındaki işlem o dakikanın mumundan önce/eşit)
+    const sirali = kayitlar.map((m) => ({ m, tur: kayitTuru(m) }))
+      .sort((a, b) => a.m.openTime - b.m.openTime || (a.tur === b.tur ? 0 : a.tur === 'ornek' ? -1 : 1))
+    for (const { m, tur: kt } of sirali) {
+      if (m.openTime < r.startAt) continue // START öncesi kayıt ya da START'ı içeren mum
+      if (kt === 'mum') {
+        // bekleyen mumdan sonra yeni mum geldi, dolum gelmedi → dolum bundan sonra olacak: bekleyen tümüyle dolumdan önce
+        if (r.bekleyen) yolaIsle(r, r.bekleyen)
+        r.bekleyen = null
+        const { openTime, closeTime, open, high, low, close } = m
+        if (siradakiOlay(r) <= closeTime) r.bekleyen = { openTime, closeTime, open, high, low, close }
+        else yolaIsle(r, m)
+        continue
+      }
+      if (m.openTime < siradakiOlay(r)) {
+        isaretle(r, m.open) // olay beklemeyen örnek: yol fiyatı
+        continue
+      }
+      // olay: bekleyen mum dolum anını içeriyorsa yola katılmaz, içermiyorsa önce işlenir
+      if (r.bekleyen && m.openTime > r.bekleyen.closeTime) yolaIsle(r, r.bekleyen)
+      r.bekleyen = null
+      const kaynak = (m as FiyatOrnegi).kaynak
       while (r.B.fills.length < r.n && m.openTime >= r.startAt + r.B.fills.length * r.ivMs) {
-        yeni.push(parcaAl(r, m.open, m.openTime, `mum-1m:${m.openTime}`))
+        yeni.push(parcaAl(r, m.open, m.openTime, kaynak))
         isaretle(r, m.open)
       }
       if (r.B.fills.length === r.n && m.openTime >= r.endAt) {
         isaretle(r, m.open)
-        const sonuc = sonucla(r, m.open, m.openTime, sayiSabiti(sabitler, 'BERABERE'))
+        const sonuc = sonucla(r, m.open, m.openTime, kaynak, sayiSabiti(sabitler, 'BERABERE'))
         return {
           durum: 'KAPANDI', durumVerisi: r, netP1x: sonuc.netP1x, sonuc: sonuc as unknown as Record<string, unknown>,
           dolumlar: r.pick === 'spread' ? yeni.map(dolum) : [],
         }
       }
-      for (const p of [m.open, m.high, m.low, m.close]) isaretle(r, p)
     }
     return { durum: 'ACIK', durumVerisi: r, dolumlar: r.pick === 'spread' ? yeni.map(dolum) : [] }
   },
