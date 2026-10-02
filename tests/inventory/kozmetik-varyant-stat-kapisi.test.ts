@@ -77,6 +77,10 @@ const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {
     'seri kilometre taşı kozmetiği (7·30·100) — yeni SK_COSMETIC satırına kozmetik kimliğini yazar',
   'src/features/sk-paket/paket.service.ts':
     'paket kozmetik ödülü — yeni SK_COSMETIC satırına çekilen kozmetiğin kimliğini yazar',
+  // 2026-10-02 — Train TS-5 (TS-K birleşiminde tam süit yakaladı): seri.service ile aynı
+  // YAZICI kalıbı — rozet = `SK_COSMETIC` satırı, varyant = rozetId; okumaz, güç kökü yok.
+  'src/features/sk-train/odul.ts':
+    'Train rozeti (KARAR 4 tablosu satırı varsa) — yeni SK_COSMETIC satırına rozet kimliğini yazar',
 };
 
 /** Yorumları boşlukla doldurur; satır yapısı korunur, string içleri dokunulmaz. */
