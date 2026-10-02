@@ -21,7 +21,8 @@ import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
  *   R3 metindeki sayı ÷100, `$` önekli, `sanalDolarMetni` (iOS SKSanalDolar.metin)
  *
  * ═══ YASA ════════════════════════════════════════════════════════════════
- * Y1 · İÇERİK JSON — `src/content/sk/{info,info-tr,i18n}` değerlerinde P1X yok
+ * Y1 · İÇERİK JSON — `src/content/sk/{info,info-tr,i18n,train}` değerlerinde P1X yok
+ *      (`train` = Train ders JSON'u, metin oyuncuya gider; Server-T 2026-10-02)
  *      (iç alanlar `kararRef`·`kaynak`·`urun` ve ISTISNALAR hariç).
  * Y2 · TS OYUNCU ALANLARI — oyuncuya giden alanların (`enMetin`, `sablonEN`,
  *      `sartEN`, `ornekEN`, …) literal değerlerinde P1X yok; tohum ve içerik
@@ -55,7 +56,7 @@ const OYUNCU_ALANLARI = [
 /** `description` yalnız bu köklerde oyuncu alanıdır (tohum → DB → ekran). */
 const DESCRIPTION_KOKLERI = ['src/seed/', 'src/content/'];
 
-const JSON_KOKLERI = ['src/content/sk/info', 'src/content/sk/info-tr', 'src/content/sk/i18n'];
+const JSON_KOKLERI = ['src/content/sk/info', 'src/content/sk/info-tr', 'src/content/sk/i18n', 'src/content/sk/train'];
 const JSON_IC_ALANLAR = new Set(['kararRef', 'kaynak', 'urun']);
 
 /**
