@@ -12,6 +12,8 @@ import {
 import { getStorefrontAudit } from '../purchase/storefront-guard';
 import { checkAppleReadiness } from './health.servise';
 import { fiyatYazariDurumu } from '../market/binance.service';
+// Hafif modül (db + logger): `jobs/scheduler`ı ve kesim servisini ÇEKMEZ.
+import { kesimTohumDurumu } from '../sk-kesim/kesim.tohum';
 
 // ═══════════════════════════════════════════════════════════════════════════
 // METRİK KATMANI (2026-08-22)
@@ -237,8 +239,15 @@ export async function health(_req: Request, res: Response) {
   // düşürmez, gövdede ADIYLA görünür. Eşik okuyucuların OFFLINE eşiğidir.
   const fiyatMetrik = fiyatYazariDurumu();
   const metricsOk = cronMetrik.status !== 'slow' && fiyatMetrik.status !== 'stale';
+  // KESİM TOHUMU (2026-10-02, `kesim.tohum`): `mail`/`season` ile AYNI
+  // sözleşme — HTTP 200 kalır, ÖLÇÜLMÜŞ eksik (`seed_missing`) üst `status`u
+  // düşürür: kazanılmış günlük ödül o eşya gelene dek ödenemez. `unknown`
+  // (denetim bu süreçte koşmadı; yalnız `server.ts` açılışı koşturur)
+  // `cron` gibi DÜŞÜRMEZ, gövdede ADIYLA görünür.
+  const kesimTohum = kesimTohumDurumu();
+  const kesimTohumOk = kesimTohum.status !== 'seed_missing';
   const status = allOk
-    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk ? 'degraded' : 'ok')
+    ? (storefrontViolations > 0 || !storefrontRan || !mailOk || !seasonOk || !appleOk || !metricsOk || !kesimTohumOk ? 'degraded' : 'ok')
     : coreOk ? 'degraded' : 'error';
 
   res.status(allOk ? 200 : 503).json({
@@ -287,6 +296,11 @@ export async function health(_req: Request, res: Response) {
         : apple.status === 'sandbox'
           ? { status: 'sandbox', env: apple.env, not: apple.not, ranAt: apple.ranAt }
           : { status: 'issues', env: apple.env, eksikler: apple.eksikler, ranAt: apple.ranAt },
+    // `eksik` ve `cozum` ADIYLA: "seed_missing" demek müdahale ettirmez, HANGİ
+    // eşyanın eksik olduğunu ve onu doğuran komutu söylemek ettirir.
+    skCutoff: kesimTohum.status === 'unknown'
+      ? { status: 'unknown', why: 'tohum denetimi bu süreçte koşmadı (server.ts açılışı koşturur)' }
+      : kesimTohum,
     // ═══ METRİKLER — gözlem artık `pm2` + üç dize DEĞİL ═══════════════════
     // Her metrik KENDİ `status`unu taşır ve `status` HER BLOĞUN İLK ALANIDIR:
     // deploy kapısı bash `case` ile `*'"cron":{"status":"slow"'*` arıyor,

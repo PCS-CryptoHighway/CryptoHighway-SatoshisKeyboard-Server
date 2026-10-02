@@ -77,6 +77,13 @@ async function bootstrap() {
     .then(m => m.acilistaBayraklariTohumla())
     .catch(err => logger.error('❌ Failed to seed feature flags', { err }));
 
+  // KESİM TOHUMU (2026-10-02) — günlük kesimin ödeyeceği eşya satırları
+  // (GOLD · H2O) DB'de var mı; eksikse TEK satır + /health `skCutoff`.
+  // Açılışı DURDURMAZ, hiçbir şey YAZMAZ (`kesim.tohum` başlığı).
+  void import('./features/sk-kesim/kesim.tohum')
+    .then(m => m.acilistaKesimTohumunuDenetle())
+    .catch(err => logger.error('❌ Failed to check cutoff seed', { err }));
+
   if (process.env.BINANCE_WS_ENABLED === 'true') {
     startBinancePriceStream();
   }

@@ -28,7 +28,7 @@ import { etkinlikFiyatKaynagi } from '../features/sk-etkinlik/etkinlik.fiyat'; /
 import { davetleriIlerlet } from '../features/sk-buyume/davet.service';
 import { hediyeleriIadeEt } from '../features/sk-buyume/hediye.service';
 import { rollupKostur } from '../features/sk-seffaflik/seffaflik.service'; // M3-S4-D
-import { kesimTik } from '../features/sk-kesim/kesim.service'; // M3-A
+import { kesimTik, kesimTikHatasiniLogla } from '../features/sk-kesim/kesim.service'; // M3-A
 // LFA cycle reset is now handled by lfa-leaderboard-reward.worker.ts cron jobs
 
 // ═══════════════════════════════════════════════════════════════════════════
@@ -691,7 +691,9 @@ export const initializeJobs = () => {
         const r = await kesimTik();
         if (r.islenen.length > 0) logger.info('cron:sk.cutoff.tick.completed', { pencere: r.islenen.length, atlanan: r.atlanan });
       } catch (err) {
-        logger.error('cron:sk.cutoff.tick.failed', { error: err instanceof Error ? err.message : String(err) });
+        // Pencere düşüşünü servis zaten logladıysa ikinci kez `error` basılmaz
+        // (2026-10-02 · `kesim.tohum` başlığındaki olay); öteki hata yazılır.
+        kesimTikHatasiniLogla(err);
       }
     }),
     { timezone: 'UTC' },
