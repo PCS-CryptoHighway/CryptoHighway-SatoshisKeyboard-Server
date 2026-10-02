@@ -210,7 +210,8 @@ export interface BellekSefer {
   durum: TrainSeferDurumu
   baslangicP1x: number
   bakiyeP1x: number
-  hedefTur: number
+  /** null = ders sayı vermiyor; sefer kalıpla biter (KARAR 39: P08). */
+  hedefTur: number | null
   bitenTur: number
   sabitler: DersSabitleri
 }
@@ -273,12 +274,13 @@ export class BellekTurMotoru {
   }
 
   /** Sefer aç (idempotent: aynı oyuncu + ders için açık sefer varsa onu döner — §3.2 tek açık sefer). */
-  seferAc(g: { userId: string; dersId: string; icerikSurumu: number; baslangicP1x: number; hedefTur: number; sabitler: DersSabitleri }): BellekSefer {
+  seferAc(g: { userId: string; dersId: string; icerikSurumu: number; baslangicP1x: number; hedefTur: number | null; sabitler: DersSabitleri }): BellekSefer {
     for (const s of this.seferler.values()) {
       if (s.userId === g.userId && s.dersId === g.dersId && s.durum === 'ACIK') return s
     }
-    if (!Number.isInteger(g.baslangicP1x) || g.baslangicP1x <= 0) throw new RangeError('train: başlangıç bakiyesi pozitif tamsayı P1X olmalı')
-    if (!Number.isInteger(g.hedefTur) || g.hedefTur < 1) throw new RangeError('train: hedef tur ≥ 1')
+    // KARAR 39: bakiye pilotta yoksa 0 = kararlaşmış sıfır (bakiyeP1x = Σ tur net); hedefTur null = kalıp bitirir.
+    if (!Number.isSafeInteger(g.baslangicP1x) || g.baslangicP1x < 0) throw new RangeError('train: başlangıç bakiyesi ≥ 0 tamsayı P1X olmalı')
+    if (g.hedefTur !== null && (!Number.isInteger(g.hedefTur) || g.hedefTur < 1)) throw new RangeError('train: hedef tur ≥ 1 ya da null')
     const s: BellekSefer = { id: this.yeniId('sefer'), durum: 'ACIK', bakiyeP1x: g.baslangicP1x, bitenTur: 0, ...g }
     this.seferler.set(s.id, s)
     return s
@@ -303,6 +305,11 @@ export class BellekTurMotoru {
     const karar = kalip.dogrula(sefer.sabitler, g.karar)
     if (kalip.canliFiyatGerekir && !canliTazeMi(g.canli, simdi, this.ayar.tazeMs)) {
       throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { yasMs: g.canli ? simdi - g.canli.zamanMs : null })
+    }
+    // TS-K: DB ile hizalı (TS-1 farkı 3) — biten + açık tur hedefi doldurduysa yeni tur yok (DB sırası: gövde + canlı fiyat önce).
+    const acikTur = [...this.turlar.values()].filter((t) => t.seferId === sefer.id && (t.durum === 'BEKLIYOR' || t.durum === 'ACIK')).length
+    if (sefer.hedefTur !== null && sefer.bitenTur + acikTur >= sefer.hedefTur) {
+      throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign has all its rounds', { neden: 'hedef-tur', hedefTur: sefer.hedefTur })
     }
     const acilis = kalip.ac(sefer.sabitler, karar, g.canli)
     if (acilis.durum !== 'ACIK' && acilis.durum !== 'BEKLIYOR') throw new RangeError(`train: açılış durumu ${acilis.durum as string}`)
@@ -345,8 +352,10 @@ export class BellekTurMotoru {
       sefer.bakiyeP1x += adim.netP1x!
       sefer.bitenTur += 1
     }
+    // TS-K: DB ile hizalı (TS-1 farkı 1) — sefer durumu yalnız ACIK'tan değişir.
+    if (sefer.durum !== 'ACIK') return tur
     if (adim.seferSonu) sefer.durum = adim.seferSonu
-    else if (sefer.bitenTur >= sefer.hedefTur) sefer.durum = 'BITTI'
+    else if (sefer.hedefTur !== null && sefer.bitenTur >= sefer.hedefTur) sefer.durum = 'BITTI'
     return tur
   }
 

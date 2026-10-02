@@ -119,8 +119,8 @@ import {
 export interface TrainSeferTanimi {
   /** Dersin başlangıç bakiyesi (P1X; MAIN'den rezerv yok, KARAR 11). */
   baslangicP1x: number;
-  /** Seferi bitiren biten tur sayısı (P01 10 tur …). */
-  hedefTur: number;
+  /** Seferi bitiren biten tur sayısı (P01 10 tur …); null = ders sayı vermiyor, sefer kalıpla biter (KARAR 39: P08). */
+  hedefTur: number | null;
   /** Mum aralığı ("15m" …) ya da anlık kalıpta "-" (kart süresi = aralık × tur). */
   aralik: string;
   /** Sefer açılışında piyasa tazeliği bu sembolde ölçülür (yoksa ölçülmez; tur açılışı yine ölçer). */
@@ -416,7 +416,8 @@ export class TurServisi implements HatServisi {
     }
     if (tanim === null) return HAZIR_DEGIL;
     const gecerli =
-      Number.isSafeInteger(tanim.baslangicP1x) && tanim.baslangicP1x > 0 && Number.isInteger(tanim.hedefTur) && tanim.hedefTur >= 1 &&
+      // KARAR 39: başlangıç ≥ 0 (pilotta bakiye yoksa 0) · hedefTur ≥ 1 ya da null (kalıp bitirir).
+      Number.isSafeInteger(tanim.baslangicP1x) && tanim.baslangicP1x >= 0 && (tanim.hedefTur === null || (Number.isInteger(tanim.hedefTur) && tanim.hedefTur >= 1)) &&
       (tanim.aralik === '-' || aralikMs(tanim.aralik) !== null) && (tanim.sembol === undefined || sembolTabani(tanim.sembol) !== null);
     if (!gecerli) {
       logger.warn('sk.train.sefer_tanimi_gecersiz', { dersId });
@@ -457,7 +458,7 @@ export class TurServisi implements HatServisi {
       kalip: ders.kalip,
       tur: ders.tur,
       yol: ders.yol,
-      sure: { aralik: tanim.aralik, tur: tanim.hedefTur },
+      sure: tanim.hedefTur === null ? null : { aralik: tanim.aralik, tur: tanim.hedefTur }, // KARAR 39: null → kart süresi yok
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul![dil] : null,
@@ -643,7 +644,7 @@ export class TurServisi implements HatServisi {
         const s = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: sefer.id } });
         if (s.durum !== 'ACIK') throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign is closed', { durum: s.durum });
         const acik = await tx.skTrainTur.count({ where: { seferId: s.id, durum: { in: ACIK_DURUMLAR } } });
-        if (s.bitenTur + acik >= s.hedefTur) throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign has all its rounds', { neden: 'hedef-tur', hedefTur: s.hedefTur });
+        if (s.hedefTur !== null && s.bitenTur + acik >= s.hedefTur) throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign has all its rounds', { neden: 'hedef-tur', hedefTur: s.hedefTur });
         const son = await tx.skTrainTur.aggregate({ where: { seferId: s.id }, _max: { sira: true } });
         const sira = (son._max.sira ?? 0) + 1;
         const acilis = o.kalip.ac(sabitler, karar, canli);
@@ -921,7 +922,7 @@ export class TurServisi implements HatServisi {
         seferVeri.bitenTur = { increment: 1 };
       }
       if (sefer.durum === 'ACIK') {
-        const son = b.seferSonu ?? (bitenTur >= sefer.hedefTur ? 'BITTI' : null);
+        const son = b.seferSonu ?? (sefer.hedefTur !== null && bitenTur >= sefer.hedefTur ? 'BITTI' : null);
         if (son) {
           seferVeri.durum = son;
           seferVeri.bitti = new Date(simdi);

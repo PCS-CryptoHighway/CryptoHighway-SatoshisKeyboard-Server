@@ -6056,7 +6056,8 @@ model SkTrainSefer {
   /// Dersin başlangıç bakiyesi (ders sabiti; MAIN'den rezerv YOK).
   baslangicP1x BigInt
   bakiyeP1x    BigInt
-  hedefTur     Int
+  /// Seferi bitiren biten tur sayısı; null = ders sayı vermiyor, sefer kalıpla biter (KARAR 39: P08).
+  hedefTur     Int?
   bitenTur     Int               @default(0)
   acildi       DateTime          @default(now())
   bitti        DateTime?

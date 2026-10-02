@@ -304,7 +304,7 @@ async function acikSeferSuresi(uid: string, dersId: string): Promise<{ aralik: s
     select: { hedefTur: true, turlar: { select: { aralik: true }, orderBy: { sira: 'desc' }, take: 1 } },
   });
   const aralik = s?.turlar[0]?.aralik;
-  return s && aralik ? { aralik, tur: s.hedefTur } : null;
+  return s && aralik && s.hedefTur !== null ? { aralik, tur: s.hedefTur } : null;
 }
 
 /** Bugünün dersi: açık sefer varsa o; yoksa açık yollarda sıradaki oynanmamış yayındaki ders. */

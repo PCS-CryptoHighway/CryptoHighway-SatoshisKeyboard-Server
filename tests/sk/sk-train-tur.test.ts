@@ -1765,3 +1765,81 @@ describe('A · olay saatli kalıp (P06): olaydan sonraki ilk gerçek fiyat örne
     expect(herkeseAcikSonuc((await turSatiri(tur.id)).sonucJson)).toMatchObject({ void: VOID_NEDENI, eksikMumMs: OLAYLAR[0], kaynak: 'aggTrades', deneme: 3 });
   });
 });
+
+// ═══ Z · TS-K · KARAR 39 — başlangıç 0 (kararlaşmış sıfır) · hedefTur null (kalıp bitirir) ══════
+
+describe('Z · TS-K · KARAR 39 sefer değerleri (DB + ikiz aynı kural)', () => {
+  /** Ders bakiyesi yok (0) ve tur sayısı yok (null): P01/P03/P04/P06/P07 başlangıcı, P08 hedefi. */
+  const sifirNull = (ayar: Parameters<typeof denemeKalibi>[0] = {}): KayitliKalip => ({
+    ...denemeKalibi(ayar),
+    seferTanimi: () => ({ baslangicP1x: 0, hedefTur: null, aralik: '15m', sembol: 'BTCUSDT' }),
+  });
+
+  it('0 / null: sefer açılır (409/404 değil), DB hedefTur NULL, kart süresi yok; turlar kapanınca otomatik BITTI YOK; bakiye = Σ net', async () => {
+    kaliplar = [sifirNull(), cagriKalibi()];
+    const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'X06')!;
+    expect(kart.sure).toBeNull();
+    const { sefer } = await svc.seferAc(UID, 'X06', 'en');
+    expect(sefer).toMatchObject({ baslangicP1x: 0, bakiyeP1x: 0, hedefTur: null, durum: 'ACIK' });
+    expect((await seferSatiri(sefer.id)).hedefTur).toBeNull();
+    let toplam = 0n;
+    for (let i = 0; i < 3; i++) {
+      canliAt(20 + i * 10);
+      const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { esik: 0.002 } });
+      simdi = C(20 + i * 10 + 9).closeTime + 1;
+      await svc.mumlariIsle(tur.id, MUMLAR.slice(20 + i * 10, 30 + i * 10), new Date(simdi));
+      const t = await turSatiri(tur.id);
+      expect(t.durum).toBe('KAPANDI');
+      toplam += t.netP1x!;
+    }
+    const sf = await seferSatiri(sefer.id);
+    expect([sf.durum, sf.bitenTur, sf.bakiyeP1x]).toEqual(['ACIK', 3, toplam]); // hedef yok → tavan yok, BITTI yok
+  });
+
+  it('null hedefte sefer yalnız kalıpla biter (seferSonu IFLAS); IFLAS seferi sonraki adımla BITTI olmaz', async () => {
+    kaliplar = [sifirNull({ iflasAltiP1x: 1e12 }), cagriKalibi()];
+    const { sefer } = await svc.seferAc(UID, 'X06', 'en');
+    const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tp-sl-tur', karar: { esik: 0.002 } });
+    simdi = C(40).closeTime + 1;
+    await svc.mumlariIsle(tur.id, MUMLAR.slice(20, 41), new Date(simdi));
+    expect((await seferSatiri(sefer.id)).durum).toBe('IFLAS');
+  });
+
+  it('negatif başlangıç ya da hedefTur 0 → kalıp kusuru: ders oynanamaz (listede yok)', async () => {
+    for (const t of [{ baslangicP1x: -1, hedefTur: null }, { baslangicP1x: 0, hedefTur: 0 }, { baslangicP1x: 0.5, hedefTur: 1 }]) {
+      kaliplar = [{ ...denemeKalibi(), seferTanimi: () => ({ ...t, aralik: '15m', sembol: 'BTCUSDT' }) }, cagriKalibi()];
+      expect((await svc.dersler(UID, 'en')).map((d) => d.id)).not.toContain('X06');
+    }
+  });
+
+  it('ikiz aynı kuralı taşır: 0 / null kabul · otomatik BITTI yok · IFLAS → BITTI olmaz · biten + açık ≥ hedef → CAMPAIGN_CLOSED', () => {
+    const m = new BellekTurMotoru({ saat: () => simdi, tazeMs: TAZE_MS, kaliplar: [denemeKalibi({ iflasAltiP1x: 1e12 })] });
+    const s = m.seferAc({ userId: 'u', dersId: 'X06', icerikSurumu: 1, baslangicP1x: 0, hedefTur: null, sabitler: SABITLER });
+    expect(() => m.seferAc({ userId: 'v', dersId: 'X06', icerikSurumu: 1, baslangicP1x: -1, hedefTur: null, sabitler: SABITLER })).toThrow(/≥ 0/);
+    expect(() => m.seferAc({ userId: 'v', dersId: 'X06', icerikSurumu: 1, baslangicP1x: 0, hedefTur: 0, sabitler: SABITLER })).toThrow(/hedef tur/);
+    canliAt(20);
+    const t = m.turAc({ seferId: s.id, kalip: 'tp-sl-tur', karar: { esik: 0.002 }, canli: canliFiyat, idemKey: 'z1', oyuncuKarari: true });
+    simdi = C(40).closeTime + 1;
+    m.mumlariIsle(t.id, MUMLAR.slice(20, 41));
+    expect(s.durum).toBe('IFLAS');
+    // IFLAS kalıcıdır (DB farkı 1 hizalandı): IFLAS'tan önce açılmış turlar sonra kapanınca hedefe varsa da BITTI olmaz
+    const m3 = new BellekTurMotoru({ saat: () => simdi, tazeMs: TAZE_MS, kaliplar: [denemeKalibi()] });
+    const s3 = m3.seferAc({ userId: 'u', dersId: 'X01', icerikSurumu: 1, baslangicP1x: 0, hedefTur: 2, sabitler: SABITLER });
+    canliAt(20);
+    const a3 = m3.turAc({ seferId: s3.id, kalip: 'tp-sl-tur', karar: { esik: 0.002 }, canli: canliFiyat, idemKey: 'z4', oyuncuKarari: true });
+    const b3 = m3.turAc({ seferId: s3.id, kalip: 'tp-sl-tur', karar: { esik: 0.002 }, canli: canliFiyat, idemKey: 'z5', oyuncuKarari: true });
+    s3.durum = 'IFLAS';
+    simdi = C(60).closeTime + 1;
+    m3.mumlariIsle(a3.id, MUMLAR.slice(20, 61));
+    m3.mumlariIsle(b3.id, MUMLAR.slice(20, 61));
+    expect([a3.durum, b3.durum, s3.bitenTur, s3.durum]).toEqual(['KAPANDI', 'KAPANDI', 2, 'IFLAS']);
+    const m2 = new BellekTurMotoru({ saat: () => simdi, tazeMs: TAZE_MS, kaliplar: [denemeKalibi()] });
+    const s2 = m2.seferAc({ userId: 'u', dersId: 'X01', icerikSurumu: 1, baslangicP1x: 0, hedefTur: 1, sabitler: SABITLER });
+    canliAt(20);
+    m2.turAc({ seferId: s2.id, kalip: 'tp-sl-tur', karar: { esik: 0.02 }, canli: canliFiyat, idemKey: 'z2', oyuncuKarari: true });
+    let h: unknown = null;
+    try { m2.turAc({ seferId: s2.id, kalip: 'tp-sl-tur', karar: { esik: 0.02 }, canli: canliFiyat, idemKey: 'z3', oyuncuKarari: true }); } catch (e) { h = e; }
+    expect(h).toBeInstanceOf(TrainHatasi);
+    expect((h as TrainHatasi).ayrinti?.neden).toBe('hedef-tur');
+  });
+});

@@ -193,7 +193,8 @@ export const DersKartiDtoSemasi = z
     tur: z.enum(DERS_TURLERI),
     yol: z.string().nullable(),
     /** Süre = gerçek: mum aralığı × tur (uydurma dakika yok). */
-    sure: z.object({ aralik: z.string(), tur: z.number().int().min(1) }).strict(),
+    /** Gerçek süre: mum aralığı × tur. null = sefer kalıpla biter, süre yok (KARAR 39: P08). */
+    sure: z.object({ aralik: z.string(), tur: z.number().int().min(1) }).strict().nullable(),
     kaynakIzleri: z.array(z.string()),
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
@@ -251,7 +252,8 @@ export const SeferDtoSemasi = z
     durum: z.enum(['ACIK', 'BITTI', 'IFLAS', 'VOID']),
     baslangicP1x: p1x,
     bakiyeP1x: p1x,
-    hedefTur: z.number().int(),
+    /** null = sefer kalıpla biter (KARAR 39). `baslangicP1x == 0` → istemci bakiye satırı çizmez, `bakiyeP1x` = NET. */
+    hedefTur: z.number().int().nullable(),
     bitenTur: z.number().int(),
     acildi: zaman,
     bitti: zaman.nullable(),

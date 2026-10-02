@@ -5166,7 +5166,7 @@ CREATE TABLE "SkTrainSefer" (
     "durum" "SkTrainSeferDurum" NOT NULL DEFAULT 'ACIK',
     "baslangicP1x" BIGINT NOT NULL,
     "bakiyeP1x" BIGINT NOT NULL,
-    "hedefTur" INTEGER NOT NULL,
+    "hedefTur" INTEGER,
     "bitenTur" INTEGER NOT NULL DEFAULT 0,
     "acildi" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "bitti" TIMESTAMP(3),
