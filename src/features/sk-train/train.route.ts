@@ -20,10 +20,12 @@
 import { Router } from 'express';
 
 import { dersHandler, derslerHandler, kararHandler, seferAcHandler, seferHandler, turAcHandler } from './tur.controller';
+import { sinyallerUcu } from './sinyal.service'; // TS-2b
 
 export const SK_TRAIN_BAYRAGI = 'SK_TRAIN_ENABLED';
 
 const router = Router();
+router.get('/sinyaller', sinyallerUcu); // TS-2b · P02 açık sinyal pencereleri
 
 /**
  * @openapi
