@@ -18,47 +18,47 @@
  * (13/14)^485 ≈ 3e-16: yakınsamış standart değer; sayı ders sabiti değil, tanımın
  * hesaplanma koşuludur).
  *
- * SUNUCU ÇEVİRİSİ (pilot tarayıcıda canlı işlem akışıyla yürür; sunucu yalnız
- * KAPANMIŞ mumla karar verir, §3.6):
+ * SUNUCU ÇEVİRİSİ — ders metni (P01 `nasilCalisir`, soru `cikis-cifti`):
+ * "The first trade that touches TP or SL closes it." KARAR 10: metin değil
+ * KALIP düzelir. Pilot canlı işlem akışında ilk `p >= tp` / `p <= sl` tikinde,
+ * o tikin fiyatıyla kapatır.
  *  · Giriş = canlı fiyat (`market:ticks:<SYM>:1s`, taze), giriş anı = o örneğin
  *    zamanı. ATR = girişten önce KAPANMIŞ 15m mumlar (KARAR 6, `MAVJMJWV`).
- *  · Çıkış izleme aralığı `TP_SL_IZLEME_ARALIGI` = 1m. Ölçüm (2026-10-02, gerçek
- *    BTCUSDT 15m son 1000 mum, giriş mum açılışında, Wilder): 15m mumla izlenseydi
- *    TP ve SL'nin AYNI mumda kaldığı tur 0,5×/0,5×'te %6,1 · 1×/1×'te %0,9 ·
- *    1×/2×'te %0,5 · 3×/3×'te %0 — sıra bilinmez, sonuç uydurulurdu; ayrıca
- *    tur ortasında açılan girişin mumu 15 dakikaya kadar görülmeyen fiyat taşır.
- *    1m mumla bu belirsizlik dakikaya iner. Kalıp mum aralığından BAĞIMSIZDIR:
- *    ardışık her kapanmış mumu (karışık aralık dahil) aynı kuralla işler.
- *  · Seviye dolumu (trading kampüsü, White Belt "Prof Backtesting Demo Live"
- *    [630–690 sn, 2400–2460 sn]: TP/SL emirdir, fitil değince seviyeden dolar;
- *    mum içeri dönse de kazanç sayılır; kayıpta çıkış = stop seviyesi): mum
- *    seviyeye değdiyse çıkış = seviye. Mum seviyenin ÖTESİNDE açıldıysa çıkış =
- *    açılış (o mumun ilk gerçek işlemi; pilotun "tetikleyen işlem" fiyatı,
- *    `EK1N4HZ1`). Pilot tetikleyen işlemin fiyatını alıyordu (kayma); sunucunun
- *    mumda bildiği alt sınır seviyedir → vektörde `cikisFiyatiKurali` alanı.
- *  · Aynı mumda TP ve SL ikisi de (sıra mumda yok): ders sessiz; KARAR 10
- *    (sonuç oyuncu lehine yumuşatılmaz) → SL, sonuçta `belirsiz: true`.
- *  · Girişi kapsayan mum (açılışı girişten önce): giriş öncesi fiyatı taşır →
- *    yalnız KAPANIŞI kesin giriş-sonrası fiyattır. Kapanış seviyenin ötesindeyse
- *    o seviye girişten sonra kesin geçilmiştir (karşı seviye de mumda varsa SL,
- *    belirsiz); değilse karar yok, `yaklasik: true` (1m'de ≤ 1 dakika).
- *  · P05 süre kuralı (2 saat): süre dolduktan sonra açılan İLK mumun açılışı =
- *    süre anındaki gerçek fiyat (pilot: süre dolunca o anki fiyat). Süreyi kapsayan
- *    mumun dokunuşları öncesi/sonrası ayrılamaz → kullanılmaz (`yaklasik`), açılışı
- *    seviyenin ötesindeyse o fiyattan kapanır.
+ *  · ÇIKIŞ KANITI = gerçek fiyat ÖRNEKLERİ, zaman sırasıyla (`FiyatOrnegi`;
+ *    arayüzün `Mum[]` yuvasından nokta olarak girer): `canli-1s` (fiyat yazıcısının
+ *    500 ms'lik son-işlem örneği) ve canlı akış boşluğunda aynı borsanın gerçek
+ *    kaydı `gecmis-aggTrades` (KARAR 33; sıra = aggTrade kimliği). TP/SL'nin
+ *    ötesindeki İLK örnek turu kapatır, dolum O ÖRNEĞİN fiyatından — kayma
+ *    görünür. Ara değer/tahmin yok. Bu yüzden eski "aynı mumda TP+SL → SL" alt
+ *    kuralı YOK: sıra gerçek kayıttan gelir.
+ *  · Kapanmış mum yalnız YEDEK (TS-1 örnek veremediği dönem için): seviyeye
+ *    değmediyse "dokunuş yok" kesindir; girişten sonra açılıp seviyenin ötesinde
+ *    açıldıysa çıkış = açılış (o mumun ilk işlemi); TEK seviyeye değdiyse sıra
+ *    belirsiz değildir → çıkış = seviye (trading kampüsü, White Belt "Prof
+ *    Backtesting Demo Live" [630–690, 2400–2460 sn]: emir seviyeden dolar),
+ *    `yaklasik: true`. İKİ seviyeye birden değdiyse ya da giriş/süre/pencere
+ *    anını kapsayan mumda seviye varsa sıra mumda YOK → tur VOID "veri yok".
+ *    `tpSlIslemKaydiGerekir` bunu TS-1'e mumu vermeden ÖNCE söyler (o dakikanın
+ *    aggTrades'ini çeksin). Ölçüm (2026-10-02, gerçek BTCUSDT 15m son 1000 mum):
+ *    15m mumla izlense TP ve SL aynı mumda kalan tur 0,5×/0,5×'te %6,1 · 1×/1×
+ *    %0,9 · 1×/2× %0,5 · 3×/3× %0 — mum çıkış kanıtı olamaz.
+ *  · Süre (P05 2 saat): süre anından sonraki ilk örnek; pilot sırası korunur
+ *    (önce stop, hedef, sonra süre). İşaret penceresi (15:00): önce "geri", sonra
+ *    "süre doldu".
  *  · P05 işareti `p05IsaretAra` (pilot `detect()` + `maybeFlag()` birebir; ATR
  *    Wilder). Çağıran (TS-1 worker) son mumu ister KAPANMIŞ (o mumun son anı)
  *    ister 1m mumlardan birleştirilmiş OLUŞAN mum olarak verir (`mumBirlestir`).
  *    15 dk karar penceresi oyuncunundur (KARAR 5, `SZ9YJ698`): karar yoksa tur
  *    `KACIRILDI_GECERLI` ("karar yok"), seriye/ödüle sayılmaz (§3.9).
- *  · Oyuncu yokken (§3.6 satırı): açık tur mum mum izlenir; TP/SL/süre
+ *  · Oyuncu yokken (§3.6 satırı): açık tur örnek örnek izlenir; TP/SL/süre
  *    kapanışını sunucu yazar (`kapatan: SUNUCU`).
  *
  * Para: P1X tamsayı (1 P1X = 1 cent). Dolum ücreti = `dolumUcretiP1x` (her
  * dolum ayrı yuvarlanır, KARAR 3 `UCT88WB1`). Tur NET'i pilotun net'inin
- * cent'e yuvarlanmışıdır (sıfırdan uzağa) → P01'de stop'ta kayıp TAM `RISK`
- * (`UCVGN0WK`); brüt = net + ücretler (defter özdeşliği; brütte ≤ 1 cent fark
- * vektörde ölçülür).
+ * cent'i (sıfırdan uzağa); örnek fiyatıyla dolan stop'ta kayma görünür (net
+ * −RISK'ten kötü olabilir), seviyeden dolumda tam −RISK (`UCVGN0WK`); brüt =
+ * net + ücretler. ⚠ `durumVerisi`/`sonuc` double taşır: DB'ye ham SQL `::jsonb`
+ * ile yazılır (Prisma Json double'ı 16 haneye kırpar; TS-1).
  *
  * ⚠ SAF: prisma/express/redis yok, `Date.now()` yok (saat enjekte). Uç
  * işleyicileri (`tpSlTurAcUcu`, `tpSlKararUcu`, `p05IsaretUcu`) motoru ve
@@ -123,8 +123,8 @@ export const P05_SABITLERI: DersSabitleri = {
   START_BAL: { deger: 10_000, kaynakIzi: 'BK69CW0G' },
 }
 
-/** Çıkış izleme aralığı (yukarıdaki ölçüm). `ac` bunu tur aralığı olarak verir. */
-export const TP_SL_IZLEME_ARALIGI = '1m'
+/** Tur aralığı = çıkış kanıtı: canlı 1s örnek akışı (`market:ticks:<SYM>:1s`); boşlukta aggTrades. */
+export const TP_SL_IZLEME_ARALIGI = '1s'
 /** Wilder ATR için kapanmış mum geçmişi (= `KLINE_LIMIT_VARSAYILAN`). */
 export const TP_SL_ATR_GECMISI = 500
 
@@ -177,6 +177,71 @@ export function mumBirlestir(ince: readonly Mum[], baslangicMs: number, aralikMs
     volume: ic.reduce((a, m) => a + m.volume, 0),
     closeTime: baslangicMs + aralikMs - 1,
   }
+}
+
+// ─── FİYAT ÖRNEKLERİ (çıkış kanıtı) ──────────────────────────────────────────
+
+export type OrnekKaynagi = 'canli-1s' | 'gecmis-aggTrades'
+/**
+ * Gerçek fiyat örneği. Arayüzün `kapanmisMumlar: Mum[]` yuvasından NOKTA olarak
+ * girer: açılış = kapanış zamanı = örnek anı, OHLC = fiyat. `volume` örnekte
+ * kullanılmaz (canlı örnekte 0, aggTrade'de işlem adedi). `sira` aynı ms'deki
+ * örneklerin gerçek sırası (aggTrade kimliği `a`; canlı örnekte yazım anı).
+ * ⚠ Motor `openTime > sonIslenen` süzer: aynı ms'deki aggTrade'ler bir partide verilir.
+ */
+export interface FiyatOrnegi extends Mum { ornek: OrnekKaynagi; sira: number }
+
+export function ornekMi(m: Mum): m is FiyatOrnegi {
+  const o = (m as Partial<FiyatOrnegi>).ornek
+  return o === 'canli-1s' || o === 'gecmis-aggTrades'
+}
+function nokta(zamanMs: number, fiyat: number, ornek: OrnekKaynagi, sira: number, adet: number): FiyatOrnegi {
+  if (!Number.isInteger(zamanMs) || !Number.isFinite(fiyat) || !(fiyat > 0)) throw new RangeError('train: geçersiz fiyat örneği')
+  return { openTime: zamanMs, closeTime: zamanMs, open: fiyat, high: fiyat, low: fiyat, close: fiyat, volume: adet, ornek, sira }
+}
+/** `market:ticks:<SYM>:1s` üyesi ("<ms>:<fiyat>"; `strike.fiyat.ts › tikCoz` biçimi). */
+export function canliOrnegi(zamanMs: number, fiyat: number): FiyatOrnegi {
+  return nokta(zamanMs, fiyat, 'canli-1s', zamanMs, 0)
+}
+/** Binance `GET /api/v3/aggTrades` satırı ({a, p, q, T}). */
+export function aggTradeOrnegi(r: { a: number; p: string | number; q: string | number; T: number }): FiyatOrnegi {
+  return nokta(r.T, Number(r.p), 'gecmis-aggTrades', r.a, Number(r.q))
+}
+
+/** Kanıtı zaman sırasına koy: aynı ms'de örnekler `sira`yla (gerçek işlem sırası); tekrar eden kanıt elenir. */
+export function kanitSirala(k: readonly Mum[]): Mum[] {
+  const s = k.slice().sort((a, b) => {
+    if (a.openTime !== b.openTime) return a.openTime - b.openTime
+    if (ornekMi(a) && ornekMi(b)) return a.sira - b.sira
+    return ornekMi(a) ? -1 : ornekMi(b) ? 1 : 0
+  })
+  const gorulen = new Set<string>()
+  return s.filter((m) => {
+    const anahtar = ornekMi(m) ? `${m.ornek}:${m.sira}:${m.openTime}` : `mum:${m.openTime}:${m.closeTime}`
+    if (gorulen.has(anahtar)) return false
+    gorulen.add(anahtar)
+    return true
+  })
+}
+
+/** Dolum kaynağı: `canli-1s` · `gecmis-aggTrades:<a>` · `mum-<aralık>:<açılış>`. */
+export function kanitKaynagi(m: Mum): string {
+  if (!ornekMi(m)) return `mum-${mumAraligi(m)}:${m.openTime}`
+  return m.ornek === 'canli-1s' ? 'canli-1s' : `gecmis-aggTrades:${m.sira}`
+}
+
+/**
+ * Canlı örnek akışındaki boşluklar: `[basMs, sonMs]` içinde ardışık iki
+ * `canli-1s` örneği (ya da aralık başı/sonu) arasında `esikMs`'ten uzun süre.
+ * TS-1 bu aralıkları Binance aggTrades ile doldurur (KARAR 33); dolduramazsa tur
+ * VOID "veri yok". `esikMs` = canlı fiyat tazelik sınırı (`TAZE_MS`, çağıran verir).
+ */
+export function canliBosluklari(ornekler: readonly Mum[], basMs: number, sonMs: number, esikMs: number): Array<[number, number]> {
+  const t = kanitSirala(ornekler).filter((m) => ornekMi(m) && m.ornek === 'canli-1s' && m.openTime >= basMs && m.openTime <= sonMs).map((m) => m.openTime)
+  const noktalar = [basMs, ...t, sonMs]
+  const out: Array<[number, number]> = []
+  for (let i = 1; i < noktalar.length; i++) if (noktalar[i]! - noktalar[i - 1]! > esikMs) out.push([noktalar[i - 1]!, noktalar[i]!])
+  return out
 }
 
 /**
@@ -447,70 +512,99 @@ export interface IsaretDurumu extends Ortak {
 export interface P05Izi { isaret: P05Isareti; decT: number; decP: number }
 export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
 
-// ─── MUM YÜRÜTÜCÜSÜ ─────────────────────────────────────────────────────────
+// ─── ÖRNEK YÜRÜTÜCÜSÜ ───────────────────────────────────────────────────────
 
 type CikisNedeni = 'TP' | 'SL' | 'SURE'
-interface Cikis { neden: CikisNedeni; fiyat: number; zamanMs: number; mum: Mum; kural: 'seviye' | 'acilis-bosluk' | 'kapanis-kesin' | 'sure-acilis'; belirsiz: boolean }
+/** `ornek`: örneğin fiyatı · `acilis`: mumun açılışı (ilk işlem) · `seviye-mum-yedek`: tek seviyeye değen mum. */
+type CikisKurali = 'ornek' | 'acilis' | 'seviye-mum-yedek'
+interface Cikis { neden: CikisNedeni; fiyat: number; zamanMs: number; kanit: Mum; kural: CikisKurali }
+interface Yurutme { cikis: Cikis | null; voidNeden?: string; voidKanit?: Mum; zirve: number; yaklasik: boolean }
+
+/** Seviye testi: `yonu` yönünde seviyeye vardı ya da geçti. */
+const otesinde = (f: number, seviye: number, yonu: Yon) => yonu * (f - seviye) >= 0
 
 /**
- * Pozisyonu kapanmış mumlarla yürüt (yukarıdaki çeviri kuralları).
- * `zirve` = hareketin işaretten beri yön ucu (pilot `close()` › `seg` + `hiP/loP`):
- * işlenen HER mumun tam ucu sayılır (giriş öncesi P05 mumları da — zirve
- * başlangıçtan ölçülür), yalnız AÇILIŞTA kapanan mumun açılışı. `yaklasik`:
- * kısmi mumun aralığı seviyeye değdi ama zamanı ayrılamadı.
+ * Pozisyonu gerçek kanıtla yürüt (yukarıdaki kurallar). `zirve` = hareketin
+ * işaretten beri yön ucu (pilot `close()` › `seg` + `hiP/loP`; P01'de girişten).
  */
-function pozisyonuYurut(d: PozisyonDurumu, mumlar: readonly Mum[]): { cikis: Cikis | null; zirve: number; yaklasik: boolean } {
+function pozisyonuYurut(d: PozisyonDurumu, kanit: readonly Mum[]): Yurutme {
   const y = d.yon
-  const otesinde = (fiyat: number, seviye: number, yonu: Yon) => yonu * (fiyat - seviye) >= 0 // yonu yönünde seviyeye vardı/geçti
   const slOtesi = (f: number) => otesinde(f, d.sl, (-y) as Yon)
   const tpOtesi = (f: number) => otesinde(f, d.tp, y)
   const zirveBasMs = d.p05 ? d.p05.isaret.flagT : d.girisMs
   let zirve = d.zirve
   let yaklasik = d.yaklasik
-  const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
-  const tamUc = (m: Mum) => zirveyeKat(y > 0 ? m.high : m.low)
-  const sonuc = (neden: CikisNedeni, fiyat: number, m: Mum, kural: Cikis['kural'], belirsiz = false) => {
-    if (kural === 'acilis-bosluk' || kural === 'sure-acilis') zirveyeKat(m.open)
-    else tamUc(m)
-    const zamanMs = kural === 'acilis-bosluk' || kural === 'sure-acilis' ? m.openTime : m.closeTime
-    return { cikis: { neden, fiyat, zamanMs, mum: m, kural, belirsiz }, zirve, yaklasik }
-  }
-  for (const m of siraliMumlar(mumlar)) {
-    if (m.closeTime < zirveBasMs) continue
-    if (m.closeTime < d.girisMs) { tamUc(m); continue } // P05: işaretten karara kadar — yalnız zirve
-    if (d.bitisMs !== null && m.openTime >= d.bitisMs) return sonuc('SURE', m.open, m, 'sure-acilis')
+  const kat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
+  const tamUc = (m: Mum) => kat(y > 0 ? m.high : m.low)
+  const bitti = (neden: CikisNedeni, fiyat: number, k: Mum, kural: CikisKurali, zamanMs: number): Yurutme => ({ cikis: { neden, fiyat, zamanMs, kanit: k, kural }, zirve, yaklasik })
+  const bos = (neden: string, k: Mum): Yurutme => ({ cikis: null, voidNeden: neden, voidKanit: k, zirve, yaklasik })
+  for (const k of kanitSirala(kanit)) {
+    if (ornekMi(k)) {
+      const t = k.openTime
+      const p = k.close
+      if (t <= zirveBasMs) continue
+      kat(p)
+      if (t <= d.girisMs) continue // işaretten karara kadar (P05): yalnız zirve
+      if (slOtesi(p)) return bitti('SL', p, k, 'ornek', t)
+      if (tpOtesi(p)) return bitti('TP', p, k, 'ornek', t)
+      if (d.bitisMs !== null && t >= d.bitisMs) return bitti('SURE', p, k, 'ornek', t)
+      continue
+    }
+    const m = k
+    if (m.closeTime <= zirveBasMs) continue
+    if (m.closeTime <= d.girisMs) { tamUc(m); continue }
+    if (d.bitisMs !== null && m.openTime >= d.bitisMs) {
+      kat(m.open)
+      if (slOtesi(m.open)) return bitti('SL', m.open, m, 'acilis', m.openTime)
+      if (tpOtesi(m.open)) return bitti('TP', m.open, m, 'acilis', m.openTime)
+      return bitti('SURE', m.open, m, 'acilis', m.openTime)
+    }
     const slDegdi = y > 0 ? m.low <= d.sl : m.high >= d.sl
     const tpDegdi = y > 0 ? m.high >= d.tp : m.low <= d.tp
-    if (m.openTime < d.girisMs) {
-      // girişi kapsayan mum: yalnız KAPANIŞ kesin giriş-sonrası; aralığı seviyeye
-      // değip kapanışı değmiyorsa görülmeyen dokunuş olabilir → yaklasik
-      if (slOtesi(m.close)) return sonuc('SL', d.sl, m, 'kapanis-kesin', tpDegdi)
-      if (tpOtesi(m.close)) return slDegdi ? sonuc('SL', d.sl, m, 'kapanis-kesin', true) : sonuc('TP', d.tp, m, 'kapanis-kesin')
-      if (slDegdi || tpDegdi) yaklasik = true
+    const girisiKapsar = m.openTime <= d.girisMs
+    const bitisiKapsar = d.bitisMs !== null && m.closeTime >= d.bitisMs
+    if (!girisiKapsar) {
+      if (slOtesi(m.open)) { kat(m.open); return bitti('SL', m.open, m, 'acilis', m.openTime) }
+      if (tpOtesi(m.open)) { kat(m.open); return bitti('TP', m.open, m, 'acilis', m.openTime) }
+    }
+    if (girisiKapsar || bitisiKapsar || (slDegdi && tpDegdi)) {
+      // sıra mumda yok → işlem kaydı gerekir; verilmediyse VOID (tahmin yok)
+      if (slDegdi || tpDegdi) return bos(girisiKapsar ? 'giris-anini-kapsayan-mum' : bitisiKapsar ? 'sure-anini-kapsayan-mum' : 'ayni-mumda-tp-ve-sl', m)
       tamUc(m)
       continue
     }
-    if (slOtesi(m.open)) return sonuc('SL', m.open, m, 'acilis-bosluk')
-    if (tpOtesi(m.open)) return sonuc('TP', m.open, m, 'acilis-bosluk')
-    if (d.bitisMs !== null && m.closeTime >= d.bitisMs) {
-      // süreyi kapsayan mum: dokunuş süreden önce mi sonra mı ayrılamaz → kullanılmaz
-      if (slDegdi || tpDegdi) yaklasik = true
+    if (slDegdi || tpDegdi) {
       tamUc(m)
-      continue
+      yaklasik = true
+      return slDegdi ? bitti('SL', d.sl, m, 'seviye-mum-yedek', m.closeTime) : bitti('TP', d.tp, m, 'seviye-mum-yedek', m.closeTime)
     }
-    // tamamı pencerede · aynı mumda TP de varsa sıra bilinmez → SL (KARAR 10), belirsiz
-    if (slDegdi) return sonuc('SL', d.sl, m, 'seviye', tpDegdi)
-    if (tpDegdi) return sonuc('TP', d.tp, m, 'seviye')
     tamUc(m)
   }
   return { cikis: null, zirve, yaklasik }
+}
+
+/**
+ * TS-1 sorar: bu kapanmış mum açık tur için işlem kaydı (aggTrades) ister mi?
+ * Mumda ilgili seviyeye (TP/SL; işaret penceresinde başlangıç) dokunuş varsa
+ * evet — doğru sıra ve dolum fiyatı yalnız işlem kaydındadır. Bırakılan hareket
+ * yalnız gösterim değeri taşır → hayır.
+ */
+export function tpSlIslemKaydiGerekir(d: TpSlDurumu, m: Mum): boolean {
+  if (d.faz === 'birak') return false
+  if (d.faz === 'isaret') return d.yon > 0 ? m.low <= d.isaret.origin : m.high >= d.isaret.origin
+  return (d.yon > 0 ? m.low <= d.sl || m.high >= d.tp : m.high >= d.sl || m.low <= d.tp) && m.closeTime > d.girisMs
 }
 
 function dolum(zamanMs: number, fiyat: number, adet: number, alis: boolean, fee: number, kaynak: string): KalipDolumu {
   return { zamanMs, fiyat, adet, yon: alis ? 'BUY' : 'SELL', ucretP1x: dolumUcretiP1x(fiyat, adet, fee), kaynak }
 }
 
-const mumKaynagi = (m: Mum) => `mum-${mumAraligi(m)}:${m.openTime}`
+function voidAdimi(d: TpSlDurumu, zirve: number, yaklasik: boolean, neden: string, k: Mum): KalipAdimi<TpSlDurumu> {
+  return {
+    durum: 'VOID', dolumlar: [], durumVerisi: { ...d, zirve, yaklasik },
+    sonuc: { void: 'veri yok', neden, kanitMs: k.openTime, kanitKaynagi: kanitKaynagi(k), ders: d.ders },
+  }
+}
 
 // ─── P05 KAYIT (pilot `close()` alanları) ───────────────────────────────────
 
@@ -549,10 +643,10 @@ function p05Kaydi(s: DersSabitleri, iz: P05Izi | null, isaret: P05Isareti, zirve
 
 function pozisyonKapat(s: DersSabitleri, tur: TurGorunumu<TpSlKarari, TpSlDurumu>, d: PozisyonDurumu, c: Cikis, zirve: number, yaklasik: boolean): KalipAdimi<TpSlDurumu> {
   const FEE = sayiSabiti(s, 'FEE')
-  const cikisDolumu = dolum(c.zamanMs, c.fiyat, d.adet, d.yon < 0, FEE, mumKaynagi(c.mum))
+  const cikisDolumu = dolum(c.zamanMs, c.fiyat, d.adet, d.yon < 0, FEE, kanitKaynagi(c.kanit))
   const girisUcreti = tur.dolumlar.reduce((a, x) => a + x.ucretP1x, 0)
   const sonDurum: PozisyonDurumu = { ...d, zirve, yaklasik }
-  const ortak = { cikis: c.fiyat, cikisNedeni: c.neden, cikisMumMs: c.mum.openTime, cikisMumAraligi: mumAraligi(c.mum), cikisFiyatiKurali: c.kural, belirsiz: c.belirsiz, yaklasik, cikisMs: c.zamanMs }
+  const ortak = { cikis: c.fiyat, cikisNedeni: c.neden, cikisKaynagi: kanitKaynagi(c.kanit), cikisFiyatiKurali: c.kural, yaklasik, cikisMs: c.zamanMs }
   if (d.ders === 'P01') {
     const k = p01Kapanis(s, { qty: d.adet, entry: d.giris }, c.fiyat)
     const netP1x = isaretliP1x(k.net)
@@ -620,10 +714,11 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     }
   },
 
-  ilerlet(s, tur, mumlar): KalipAdimi<TpSlDurumu> {
+  ilerlet(s, tur, kanit): KalipAdimi<TpSlDurumu> {
     const d = tur.durumVerisi
     if (d.faz === 'pozisyon') {
-      const r = pozisyonuYurut(d, mumlar)
+      const r = pozisyonuYurut(d, kanit)
+      if (r.voidNeden) return voidAdimi(d, r.zirve, r.yaklasik, r.voidNeden, r.voidKanit!)
       if (!r.cikis) return { durum: 'ACIK', dolumlar: [], durumVerisi: { ...d, zirve: r.zirve, yaklasik: r.yaklasik } }
       return pozisyonKapat(s, tur, d, r.cikis, r.zirve, r.yaklasik)
     }
@@ -636,26 +731,35 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
       let yaklasik = d.yaklasik
       const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
       const enIyiyeKat = (f: number) => { enIyi = y > 0 ? Math.max(enIyi, f) : Math.min(enIyi, f) }
-      for (const m of siraliMumlar(mumlar)) {
-        const uc = y > 0 ? m.high : m.low
-        if (m.closeTime < d.p05.isaret.flagT) continue
-        if (m.closeTime < d.girisMs) { zirveyeKat(uc); continue }
-        if (m.openTime >= d.bitisMs) {
-          zirveyeKat(m.open)
-          enIyiyeKat(m.open)
-          const after = (y * (enIyi - d.giris)) / d.atr
-          const endATR = (y * (m.open - d.giris)) / d.atr
-          return {
-            durum: 'KAPANDI', dolumlar: [], netP1x: 0, durumVerisi: { ...d, enIyi, zirve, yaklasik },
-            sonuc: { ...p05Kaydi(s, d.p05, d.p05.isaret, zirve, m.openTime), ders: 'P05', mode: 'pass', reason: 'time', exitP: m.open, after, endATR, yaklasik, cikisMumMs: m.openTime, cikisMumAraligi: mumAraligi(m), cikisFiyatiKurali: 'sure-acilis' },
-          }
+      const kapat = (fiyat: number, k: Mum, zamanMs: number): KalipAdimi<TpSlDurumu> => ({
+        durum: 'KAPANDI', dolumlar: [], netP1x: 0, durumVerisi: { ...d, enIyi, zirve, yaklasik },
+        sonuc: {
+          ...p05Kaydi(s, d.p05, d.p05.isaret, zirve, zamanMs), ders: 'P05', mode: 'pass', reason: 'time', exitP: fiyat,
+          after: (y * (enIyi - d.giris)) / d.atr, endATR: (y * (fiyat - d.giris)) / d.atr,
+          yaklasik, cikisKaynagi: kanitKaynagi(k), cikisFiyatiKurali: ornekMi(k) ? 'ornek' : 'acilis', cikisMs: zamanMs,
+        },
+      })
+      for (const k of kanitSirala(kanit)) {
+        if (ornekMi(k)) {
+          const t = k.openTime
+          if (t <= d.p05.isaret.flagT) continue
+          zirveyeKat(k.close)
+          if (t <= d.girisMs) continue
+          enIyiyeKat(k.close)
+          if (t >= d.bitisMs) return kapat(k.close, k, t)
+          continue
         }
+        const m = k
+        const uc = y > 0 ? m.high : m.low
+        if (m.closeTime <= d.p05.isaret.flagT) continue
+        if (m.closeTime <= d.girisMs) { zirveyeKat(uc); continue }
+        if (m.openTime >= d.bitisMs) { zirveyeKat(m.open); enIyiyeKat(m.open); return kapat(m.open, m, m.openTime) }
         zirveyeKat(uc)
-        const kismiBas = m.openTime < d.girisMs
-        if (kismiBas || m.closeTime >= d.bitisMs) {
+        const girisiKapsar = m.openTime <= d.girisMs
+        if (girisiKapsar || m.closeTime >= d.bitisMs) {
           // kısmi mumun ucu karar öncesinde / süre sonrasında olabilir: yalnız kesin fiyat
           if (y * (uc - enIyi) > 0) yaklasik = true
-          enIyiyeKat(kismiBas ? m.close : m.open)
+          enIyiyeKat(girisiKapsar ? m.close : m.open)
           continue
         }
         enIyiyeKat(uc)
@@ -666,26 +770,42 @@ export const tpSlKalibi: TrainKalibi<TpSlKarari, TpSlDurumu> = {
     const i = d.isaret
     const sonMs = i.flagT + sayiSabiti(s, 'FLAG_MS')
     const y = i.dir
+    const geriMi = (f: number) => otesinde(f, i.origin, (-y) as Yon)
     let zirve = d.zirve
     let yaklasik = d.yaklasik
     const zirveyeKat = (f: number) => { zirve = y > 0 ? Math.max(zirve, f) : Math.min(zirve, f) }
-    const kacirildi = (alt: 'back' | 'expired', bitisMs: number, exitP: number | null): KalipAdimi<TpSlDurumu> => ({
+    const kacirildi = (alt: 'back' | 'expired', zamanMs: number, exitP: number | null, k: Mum | null, kural: CikisKurali | null): KalipAdimi<TpSlDurumu> => ({
       durum: 'KACIRILDI_GECERLI', dolumlar: [], durumVerisi: { ...d, zirve, yaklasik },
-      sonuc: { ...p05Kaydi(s, null, i, zirve, bitisMs), ders: 'P05', mode: 'missed', reason: alt, exitP, yaklasik },
+      sonuc: { ...p05Kaydi(s, null, i, zirve, zamanMs), ders: 'P05', mode: 'missed', reason: alt, exitP, yaklasik, cikisKaynagi: k ? kanitKaynagi(k) : null, cikisFiyatiKurali: kural, cikisMs: zamanMs },
     })
-    for (const m of siraliMumlar(mumlar)) {
-      if (m.closeTime < i.flagT) continue
-      if (m.openTime >= sonMs) break
-      const kismiBas = m.openTime < i.flagT
-      const kismiSon = m.closeTime >= sonMs
+    for (const k of kanitSirala(kanit)) {
+      if (ornekMi(k)) {
+        const t = k.openTime
+        if (t <= i.flagT) continue
+        zirveyeKat(k.close)
+        if (geriMi(k.close)) return kacirildi('back', t, k.close, k, 'ornek')
+        if (t >= sonMs) return kacirildi('expired', sonMs, null, null, null)
+        continue
+      }
+      const m = k
+      if (m.closeTime <= i.flagT) continue
+      if (m.openTime >= sonMs) {
+        zirveyeKat(m.open)
+        return geriMi(m.open) ? kacirildi('back', m.openTime, m.open, m, 'acilis') : kacirildi('expired', sonMs, null, null, null)
+      }
       const degdi = y > 0 ? m.low <= i.origin : m.high >= i.origin
-      if (!kismiBas && y * (m.open - i.origin) <= 0) { zirveyeKat(m.open); return kacirildi('back', m.openTime, m.open) }
-      const geri = kismiBas ? y * (m.close - i.origin) <= 0 : degdi
+      const basiKapsar = m.openTime <= i.flagT
+      const sonuKapsar = m.closeTime >= sonMs
+      if (!basiKapsar && geriMi(m.open)) { zirveyeKat(m.open); return kacirildi('back', m.openTime, m.open, m, 'acilis') }
       zirveyeKat(y > 0 ? m.high : m.low)
-      if (geri && !kismiSon) return kacirildi('back', m.closeTime, i.origin)
-      if ((kismiBas || kismiSon) && degdi) yaklasik = true
+      if (basiKapsar || sonuKapsar) {
+        if (degdi) return voidAdimi(d, zirve, yaklasik, basiKapsar ? 'isaret-anini-kapsayan-mum' : 'pencere-sonunu-kapsayan-mum', m)
+        if (sonuKapsar) return kacirildi('expired', sonMs, null, null, null)
+        continue
+      }
+      if (degdi) { yaklasik = true; return kacirildi('back', m.closeTime, i.origin, m, 'seviye-mum-yedek') }
+      if (m.closeTime >= sonMs - 1) return kacirildi('expired', sonMs, null, null, null)
     }
-    if (siraliMumlar(mumlar).some((m) => m.closeTime >= sonMs - 1)) return kacirildi('expired', sonMs, null)
     return { durum: 'BEKLIYOR', dolumlar: [], durumVerisi: { ...d, zirve, yaklasik } }
   },
 
@@ -751,7 +871,7 @@ export function p01Karne(turlar: readonly TpSlTurOzeti[]) {
     aw, al, be, beNo, hr: n ? TP.length / n : null,
     atrAvg: ort(r.map((x) => sayi(x.atr))), rr: ort(r.map((x) => sayi(x.rrG))), rrN: ort(r.map((x) => sayi(x.rrN))),
     beAvg: n ? { d: top(bes.map((b) => b.d)) / n, p: top(bes.map((b) => b.p)) / n, x: top(bes.map((b) => b.x ?? 0)) / n } : null,
-    belirsiz: r.filter((x) => x.belirsiz === true).length, yaklasik: r.filter((x) => x.yaklasik === true).length,
+    yaklasik: r.filter((x) => x.yaklasik === true).length,
   }
 }
 

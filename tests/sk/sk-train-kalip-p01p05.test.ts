@@ -3,13 +3,20 @@
  * TRAIN-MIMARI-NOTU §3.6 · §7 · DERSLER KARAR 3, 5, 6, 7, 9, 10, 34.
  *
  * Vektör = pilot sayfasının KENDİ fonksiyonu başsız Chrome'da gerçek Binance
- * mumlarıyla çağrıldı (`tests/sk/train/vektorler/{p01,p05}.json`; pilot dosya
- * özetleri vektörde). ATR: kalıp Wilder (KARAR 34); pilotun SMA'sı vektörde
- * ayrı alan (`atr.sma`, `beklenen.planSma`, `tarama.sma`) — kural değişmez.
+ * kaydıyla çağrıldı (`tests/sk/train/vektorler/{p01,p05}.json`, üretici
+ * `tests/sk/train/uretec/vektor-uret.cjs`; pilot dosya özetleri vektörde). ATR:
+ * kalıp Wilder (KARAR 34); pilotun SMA'sı vektörde ayrı alan (`atr.sma`,
+ * `beklenen.planSma`, `tarama.sma`) — kural değişmez.
+ * ÇIKIŞ = TP/SL'ye dokunan İLK GERÇEK ÖRNEK (ders metni "The first trade that
+ * touches TP or SL closes it."; KARAR 10 · 33). Kanıt: `c` canlı 1s örnek (1s
+ * kline kapanışı = o saniyenin son işlemi) · `a` Binance aggTrade (gerçek sıra) ·
+ * `m` kapanmış 1m mum (yedek).
  *
  *  S — sabitler pilottan aynen, her biri kayıtlı kaynak izi kodlu
  *  A — ATR: yalnız kapanmış mum, Wilder = vektör; SMA farkı kayıtlı
- *  P — P01 vakaları motor + uç işleyicisi üzerinden: plan, giriş, çıkış kuralı, net cent
+ *  P — P01 vakaları motor + uç işleyicisi üzerinden: plan, giriş, ilk örnek çıkışı (kayma), mum yedeği, VOID, net cent
+ *  Ö — örnek kuralları: aynı dakikada TP+SL (mum → VOID · aggTrades → gerçek sıra · 1s → ilk örnek),
+ *      aynı ms sırası, `canliBosluklari`, `tpSlIslemKaydiGerekir`, örnek biçimi
  *  F — P01 10 turluk sefer → karne = pilot `stats()` (+ cümle dalı)
  *  T — P05 işaret taraması = pilot `detect()+maybeFlag()` (Wilder) birebir
  *  V — P05 vakaları (hedef/stop/süre/kovalama/bırak/geri/süre doldu) gerçek akışla
@@ -17,7 +24,7 @@
  *  V2 — "işaretin ötesi" ders metnine göre işaret fiyatından (pilot :425 eşikten; KARAR 10)
  *  K — P05 karnesi = pilot `stats()`
  *  U — uç işleyicileri: Zod gövde, 400/409 kodları, işaret ucu (idempotent, bekleme)
- *  B — sınırlar: kapanmamış mum ATR'ye girmez, mum mum = toplu, biten deneyim
+ *  B — sınırlar: kapanmamış mum ATR'ye girmez, örnek örnek = toplu (+ JSON gidiş-dönüş), biten deneyim
  */
 import fs from 'fs'
 import path from 'path'
@@ -36,7 +43,14 @@ import {
   P01_SABITLERI,
   P05_SABITLERI,
   TP_SL_IZLEME_ARALIGI,
+  aggTradeOrnegi,
+  canliBosluklari,
+  canliOrnegi,
   isaretliP1x,
+  kanitKaynagi,
+  kanitSirala,
+  ornekMi,
+  tpSlIslemKaydiGerekir,
   kapanmisAtr,
   mumBirlestir,
   p01Karne,
@@ -46,6 +60,7 @@ import {
   tpSlKalibi,
   tpSlKararUcu,
   tpSlTurAcUcu,
+  type FiyatOrnegi,
   type P05Isareti,
   type P05Kurulum,
   type TpSlUcBaglami,
@@ -62,10 +77,6 @@ const KAYIT = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content
 
 const yakin = (a: number, b: number, bagil = 1e-9) => expect(Math.abs(a - b)).toBeLessThanOrEqual(bagil * Math.max(1, Math.abs(b)))
 const cent = (usd: number) => isaretliP1x(usd)
-function hata(f: () => unknown): TrainHatasi {
-  try { f() } catch (h) { if (h instanceof TrainHatasi) return h; throw h }
-  throw new Error('hata beklenirdi')
-}
 async function hataAsync(f: () => Promise<unknown>): Promise<TrainHatasi> {
   try { await f() } catch (h) { if (h instanceof TrainHatasi) return h; throw h }
   throw new Error('hata beklenirdi')
@@ -86,6 +97,24 @@ function kur(sabitler: typeof P01_SABITLERI, dersId: 'P01' | 'P05', hedefTur: nu
 }
 
 const P01_15M: Mum[] = (P01V.atrMumlari.mumlar as Satir[]).map(mum)
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Ham = any[]
+/** Vektör kanıtı → kalıp girdisi: `c` canlı örnek · `a` aggTrade · `m` mum. */
+const kanitCoz = (x: Ham): Mum =>
+  x[0] === 'c' ? canliOrnegi(x[1], x[2]) : x[0] === 'a' ? aggTradeOrnegi({ a: x[3], p: x[2], q: x[4], T: x[1] }) : mum(x.slice(1) as Satir)
+/** Beklenen dolum kaynağı (vektör kanıtından). */
+const beklenenKaynak = (x: Ham) => (x[0] === 'c' ? 'canli-1s' : x[0] === 'a' ? `gecmis-aggTrades:${x[3]}` : `mum-1m:${x[1]}`)
+/** Kanıtı aynı ms gruplarıyla sırayla ver (motor `openTime > sonIslenen` süzer; aynı ms tek partide). */
+function grupla(k: readonly Mum[]): Mum[][] {
+  const out: Mum[][] = []
+  for (const m of k) {
+    const son = out[out.length - 1]
+    if (son && son[0]!.openTime === m.openTime && son[0]!.closeTime === m.closeTime) son.push(m)
+    else out.push([m])
+  }
+  return out
+}
 
 // ─── S ──────────────────────────────────────────────────────────────────────
 describe('S · sabitler pilottan aynen, kaynak izi kodlu', () => {
@@ -134,7 +163,7 @@ describe('S · sabitler pilottan aynen, kaynak izi kodlu', () => {
 describe('A · ATR: kapanmış 15m mumdan Wilder; pilot SMA ayrı alan', () => {
   it('her P01 vakasında Wilder = vektör; SMA farkı kayıtlı ve sıfır değil', () => {
     for (const v of [...P01V.vakalar, ...P01V.sefer.turVakalari]) {
-      const o = kapanmisAtr(P01_15M, v.giris.zamanMs, 14)!
+      const o = kapanmisAtr(v.atrMumlari ? (v.atrMumlari as Satir[]).map(mum) : P01_15M, v.giris.zamanMs, 14)!
       yakin(o.atr, v.atr.wilder)
       expect(o.mumSayisi).toBe(v.atr.mumSayisi)
       expect(o.sonMumMs).toBe(v.atr.sonMumMs)
@@ -145,22 +174,50 @@ describe('A · ATR: kapanmış 15m mumdan Wilder; pilot SMA ayrı alan', () => {
 })
 
 // ─── P ──────────────────────────────────────────────────────────────────────
-/** Bir P01 vakasını uç işleyicisi + motor üzerinden oynat. */
-async function p01Oyna(v: any, k = kur(P01_SABITLERI, 'P01', 10, { BTCUSDT: P01_15M }), tekTek = false): Promise<BellekTur> {
-  k.saat(v.giris.zamanMs + 400)
-  k.canli({ sembol: 'BTCUSDT', fiyat: v.giris.fiyat, zamanMs: v.giris.zamanMs })
-  const tur = await tpSlTurAcUcu(k.b, k.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: v.a, slAtr: v.b } }, `idem-${v.ad}`)
-  const besl = (v.besleme as Satir[]).map(mum)
+/** Bir P01 vakasını uç işleyicisi + motor üzerinden oynat. `tekTek`: kanıt gruplar hâlinde (worker gibi); `jsonTur`: her partide durumVerisi JSON gidiş-dönüşü (DB). */
+async function p01Oyna(v: any, k?: ReturnType<typeof kur>, tekTek = false, kanitHam?: Ham[], jsonTur = false): Promise<BellekTur> {
+  const kk = k ?? kur(P01_SABITLERI, 'P01', 10, { BTCUSDT: v.atrMumlari ? (v.atrMumlari as Satir[]).map(mum) : P01_15M })
+  kk.saat(v.giris.zamanMs + 400)
+  kk.canli({ sembol: 'BTCUSDT', fiyat: v.giris.fiyat, zamanMs: v.giris.zamanMs })
+  const tur = await tpSlTurAcUcu(kk.b, kk.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: v.a, slAtr: v.b } }, `idem-${v.ad}`)
+  const kanit = (kanitHam ?? v.kanit).map(kanitCoz).sort((a: Mum, b: Mum) => a.openTime - b.openTime || (ornekMi(a) && ornekMi(b) ? a.sira - b.sira : 0))
   if (tekTek) {
-    for (const m of besl) { k.saat(m.closeTime + 5_000); k.motor.mumlariIsle(tur.id, [m]) }
+    for (const g of grupla(kanit)) {
+      kk.saat(g[0]!.closeTime + 5_000)
+      kk.motor.mumlariIsle(tur.id, g)
+      if (jsonTur) { const t = kk.motor.turlar.get(tur.id)!; t.durumVerisi = JSON.parse(JSON.stringify(t.durumVerisi)) }
+    }
   } else {
-    k.saat(besl[besl.length - 1]!.closeTime + 5_000)
-    k.motor.mumlariIsle(tur.id, besl)
+    kk.saat(kanit[kanit.length - 1]!.closeTime + 5_000)
+    kk.motor.mumlariIsle(tur.id, kanit)
   }
-  return k.motor.turlar.get(tur.id)!
+  return kk.motor.turlar.get(tur.id)!
 }
 
-describe('P · P01 vakaları (pilot plan/settle, gerçek mum)', () => {
+/** Kapanan tur vektörün beklenen çıkışı ve pilot `settle()` parası ile aynı mı. */
+function cikisDenetle(t: BellekTur, v: any, c: any, kap: any) {
+  const pl = v.beklenen.plan
+  expect(t.durum).toBe('KAPANDI')
+  expect(t.kapatan).toBe('SUNUCU')
+  const s = t.sonuc!
+  expect({ neden: s.cikisNedeni, fiyat: s.cikis, kural: s.cikisFiyatiKurali, kaynak: s.cikisKaynagi, ms: s.cikisMs, yaklasik: s.yaklasik }).toEqual({
+    neden: c.neden, fiyat: c.fiyat, kural: c.kural, kaynak: beklenenKaynak(c.kanit), ms: c.t, yaklasik: c.kural === 'seviye-mum-yedek',
+  })
+  expect(t.netP1x).toBe(cent(kap.net))
+  const cikisUcreti = cent(0.001 * pl.qty * c.fiyat)
+  expect(t.dolumlar[1]).toMatchObject({ yon: 'SELL', fiyat: c.fiyat, ucretP1x: cikisUcreti, kaynak: beklenenKaynak(c.kanit), zamanMs: c.t })
+  expect(t.ucretP1x).toBe(t.dolumlar[0]!.ucretP1x + cikisUcreti)
+  expect(s.brutP1x).toBe(t.netP1x! + t.ucretP1x)
+  expect(Math.abs((s.brutP1x as number) - cent(kap.gross))).toBeLessThanOrEqual(1) // brüt: ≤ 1 cent yuvarlama
+  // kayma görünür: örnek/açılış fiyatıyla dolan stop −RISK'ten kötü, seviyeden dolan tam −RISK
+  if (c.neden === 'SL') {
+    if (c.fiyat < pl.sl) expect(t.netP1x!).toBeLessThan(-10_000)
+    if (c.fiyat === pl.sl) expect(t.netP1x).toBe(-10_000)
+  }
+  expect(bitenDeneyimMi(t)).toBe(true)
+}
+
+describe('P · P01 vakaları (pilot plan/settle, ilk gerçek örnek)', () => {
   for (const v of P01V.vakalar) {
     it(`${v.ad} — ${v.aciklama}`, async () => {
       const t = await p01Oyna(v)
@@ -171,47 +228,111 @@ describe('P · P01 vakaları (pilot plan/settle, gerçek mum)', () => {
       yakin(d.adet, pl.qty)
       expect(t.aralik).toBe(TP_SL_IZLEME_ARALIGI)
       expect(t.dolumlar[0]).toMatchObject({ yon: 'BUY', fiyat: v.giris.fiyat, kaynak: 'canli-1s', ucretP1x: cent(0.001 * pl.qty * pl.entry) })
-      // pilot SMA ile plan farklı (KARAR 34 tek istisna; kural aynı)
-      expect(v.beklenen.planSma.tp).not.toBeCloseTo(pl.tp, 6)
+      expect(v.beklenen.planSma.tp).not.toBeCloseTo(pl.tp, 6) // KARAR 34: SMA ile plan farklı, kural aynı
       const c = v.beklenen.cikis
       if (!c) {
         expect(t.durum).toBe('ACIK')
         expect(t.dolumlar).toHaveLength(1)
         return
       }
-      expect(t.durum).toBe('KAPANDI')
-      expect(t.kapatan).toBe('SUNUCU')
-      const s = t.sonuc!
-      expect({ neden: s.cikisNedeni, fiyat: s.cikis, kural: s.cikisFiyatiKurali, mum: s.cikisMumMs, belirsiz: s.belirsiz }).toEqual({
-        neden: c.neden, fiyat: c.fiyat, kural: c.kural, mum: c.mum, belirsiz: c.belirsiz,
-      })
-      expect(s.yaklasik).toBe(c.yaklasik)
-      const kap = v.beklenen.kapanis
-      expect(t.netP1x).toBe(cent(kap.net))
-      if (c.neden === 'SL' && c.kural !== 'acilis-bosluk') expect(t.netP1x).toBe(-10_000) // stop'ta tam RISK (UCVGN0WK)
-      const cikisUcreti = cent(0.001 * pl.qty * c.fiyat)
-      expect(t.dolumlar[1]).toMatchObject({ yon: 'SELL', fiyat: c.fiyat, ucretP1x: cikisUcreti })
-      expect(t.ucretP1x).toBe(t.dolumlar[0]!.ucretP1x + cikisUcreti)
-      expect(s.brutP1x).toBe(t.netP1x! + t.ucretP1x)
-      expect(Math.abs((s.brutP1x as number) - cent(kap.gross))).toBeLessThanOrEqual(1) // brüt: ≤ 1 cent yuvarlama
-      expect(s.nTpP1x).toBe(cent(pl.nTp))
-      expect(s.nSlP1x).toBe(cent(pl.nSl))
-      yakin(s.rrN as number, pl.rrN)
-      const be = s.basaBas as { d: number; p: number; x: number }
+      if (c.void) {
+        expect([t.durum, t.netP1x, bitenDeneyimMi(t)]).toEqual(['VOID', null, false])
+        expect(t.sonuc).toMatchObject({ void: 'veri yok', neden: c.void, kanitMs: c.kanit[1] })
+        expect(t.dolumlar).toHaveLength(1) // giriş kayıtta kalır, çıkış uydurulmaz
+        return
+      }
+      cikisDenetle(t, v, c, v.beklenen.kapanis)
+      expect(t.sonuc!.nTpP1x).toBe(cent(pl.nTp))
+      expect(t.sonuc!.nSlP1x).toBe(cent(pl.nSl))
+      yakin(t.sonuc!.rrN as number, pl.rrN)
+      const be = t.sonuc!.basaBas as { d: number; x: number }
       yakin(be.d, v.beklenen.basaBas.d)
       yakin(be.x, v.beklenen.basaBas.x)
-      expect(bitenDeneyimMi(t)).toBe(true)
     })
   }
-  it('KARAR 10 · aynı 15m mumda TP+SL → SL (belirsiz); gerçek sıra ince mumda TP → 15m izleme sahte kayıp üretirdi', () => {
-    const v = P01V.vakalar.find((x: any) => x.ad === 'p01-ayni-mum-15m-belirsiz')
-    expect(v.beklenen.cikis).toMatchObject({ neden: 'SL', belirsiz: true })
-    expect(v.gercekSira.neden).toBe('TP')
+  it('kayma görünür: örnekle dolan çıkışlar seviyeden farklı fiyatta', () => {
+    const ornekli = P01V.vakalar.filter((x: any) => x.beklenen.cikis?.kural === 'ornek')
+    expect(ornekli.length).toBeGreaterThanOrEqual(5)
+    expect(ornekli.filter((x: any) => x.beklenen.cikis.fiyat !== (x.beklenen.cikis.neden === 'TP' ? x.beklenen.plan.tp : x.beklenen.plan.sl)).length).toBe(ornekli.length)
   })
-  it('TP geldi, net yine eksi (ücret; KARAR 10 — ayar kolaylaştırılmaz)', () => {
-    const v = P01V.vakalar.find((x: any) => x.ad === 'p01-giris-mumu-kapanis-kesin')
-    expect(v.beklenen.cikis.neden).toBe('TP')
-    expect(v.beklenen.kapanis.net).toBeLessThan(0)
+})
+
+// ─── Ö ──────────────────────────────────────────────────────────────────────
+describe('Ö · örnek kuralları (ilk gerçek örnek; KARAR 33)', () => {
+  const ad = P01V.vakalar.find((x: any) => x.ad === 'p01-ayni-dakika-tp-sl-aggTrades')
+  it('aynı 1m mumda TP ve SL: mum tek başına → VOID (sıra mumda yok)', async () => {
+    expect(ad.beklenen.mumCikis.void).toBe('ayni-mumda-tp-ve-sl')
+    const t = await p01Oyna(ad, undefined, false, ad.kanitMum)
+    expect(t.durum).toBe('VOID')
+    expect(t.sonuc).toMatchObject({ void: 'veri yok', neden: 'ayni-mumda-tp-ve-sl', kanitKaynagi: `mum-1m:${ad.kanitMum[0][1]}` })
+  })
+  it('aynı dakika, Binance aggTrades (gerçek işlem sırası) → ilk dokunan işlem kapatır, dolum o işlemin fiyatından', async () => {
+    const t = await p01Oyna(ad)
+    cikisDenetle(t, ad, ad.beklenen.cikis, ad.beklenen.kapanis)
+    expect(t.sonuc!.cikisKaynagi).toMatch(/^gecmis-aggTrades:\d+$/)
+    expect(ad.beklenen.cikis.neden).toBe('TP')
+    expect(t.netP1x!).toBeLessThan(0) // TP geldi, net yine eksi (ücret; KARAR 10)
+  })
+  it('aynı dakika, canlı 1s örnek → ilk dokunan örnek (fiyat aggTrade dolumundan farklı: örnekleme)', async () => {
+    const t = await p01Oyna(ad, undefined, false, ad.kanit1s)
+    cikisDenetle(t, ad, ad.beklenen.cikis1s, ad.beklenen.kapanis1s)
+    expect(ad.beklenen.cikis1s.fiyat).not.toBe(ad.beklenen.cikis.fiyat)
+  })
+  it('aynı ms\'deki aggTrade\'ler kimlik sırasıyla: parti ters verilse de sonuç aynı', async () => {
+    const ters = [...ad.kanit].reverse()
+    const a = await p01Oyna(ad)
+    const b = await p01Oyna(ad, undefined, false, ters)
+    expect([b.sonuc!.cikis, b.sonuc!.cikisKaynagi, b.netP1x]).toEqual([a.sonuc!.cikis, a.sonuc!.cikisKaynagi, a.netP1x])
+    const ayniMs = new Map<number, number>()
+    for (const x of ad.kanit) ayniMs.set(x[1], (ayniMs.get(x[1]) ?? 0) + 1)
+    expect([...ayniMs.values()].some((n) => n > 1)).toBe(true) // gerçek kayıtta aynı ms'de birden çok işlem var
+  })
+  it('sıra sözleşmesi: gerçek aggTrade\'ler karıştırılıp verilse de zaman, sonra kimlik (a) sırasına döner', () => {
+    const gercek = (ad.kanit as Ham[]).map(kanitCoz)
+    const karisik = gercek.map((m, i) => [((i * 7919) % gercek.length), m] as const).sort((x, y) => x[0] - y[0]).map((x) => x[1])
+    const sirali = kanitSirala(karisik)
+    expect(sirali.map((m) => [m.openTime, (m as FiyatOrnegi).sira])).toEqual(gercek.map((m) => [m.openTime, (m as FiyatOrnegi).sira]))
+    for (let i = 1; i < sirali.length; i++) {
+      const a = sirali[i - 1] as FiyatOrnegi
+      const b = sirali[i] as FiyatOrnegi
+      expect(a.openTime < b.openTime || (a.openTime === b.openTime && a.sira < b.sira)).toBe(true)
+    }
+  })
+  it('tpSlIslemKaydiGerekir: seviyeye değen mum → true (aggTrades çek), seviyesiz mum → false', async () => {
+    const k = kur(P01_SABITLERI, 'P01', 10, { BTCUSDT: (ad.atrMumlari as Satir[]).map(mum) })
+    k.saat(ad.giris.zamanMs + 400)
+    k.canli({ sembol: 'BTCUSDT', fiyat: ad.giris.fiyat, zamanMs: ad.giris.zamanMs })
+    const t = await tpSlTurAcUcu(k.b, k.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 0.5, slAtr: 0.5 } }, 'q')
+    expect(tpSlIslemKaydiGerekir(t.durumVerisi as never, mum(ad.kanitMum[0].slice(1)))).toBe(true)
+    const acik = P01V.vakalar.find((x: any) => x.ad === 'p01-acik-kalir-3x3x')
+    const k2 = kur(P01_SABITLERI, 'P01', 10, { BTCUSDT: P01_15M })
+    k2.saat(acik.giris.zamanMs + 400)
+    k2.canli({ sembol: 'BTCUSDT', fiyat: acik.giris.fiyat, zamanMs: acik.giris.zamanMs })
+    const t2 = await tpSlTurAcUcu(k2.b, k2.sefer.id, { kalip: 'tp-sl-tur', karar: { tpAtr: 3, slAtr: 3 } }, 'r')
+    const mumlar = (acik.kanit as Ham[]).filter((x) => x[0] === 'm').map(kanitCoz)
+    expect(mumlar.length).toBeGreaterThan(20)
+    for (const m of mumlar) expect(tpSlIslemKaydiGerekir(t2.durumVerisi as never, m)).toBe(false)
+  })
+  it('canliBosluklari: gerçek 1s örneklerde TAZE_MS boşluğu yok; 30 sn çıkarılınca tek boşluk (→ aggTrades)', () => {
+    const v = P01V.vakalar.find((x: any) => x.ad === 'p01-sl-1x1x')
+    const ornek = (v.kanit as Ham[]).filter((x) => x[0] === 'c').map(kanitCoz)
+    const bas = ornek[0]!.openTime
+    const son = ornek[ornek.length - 1]!.openTime
+    const tam = canliBosluklari(ornek, bas, son, TAZE_MS).filter(([a, b]) => b - a < 60_000) // dakika arası (mumla verilen dakikalar) hariç
+    expect(tam).toEqual([])
+    const delik = ornek.filter((m) => m.openTime < bas + 10_000 || m.openTime > bas + 40_000)
+    expect(canliBosluklari(ornek, bas, bas + 50_000, TAZE_MS)).toEqual([]) // giriş dakikası içinde kesintisiz
+    const bos = canliBosluklari(delik, bas, bas + 50_000, TAZE_MS)
+    expect(bos).toHaveLength(1)
+    expect(bos[0]![1] - bos[0]![0]).toBeGreaterThan(30_000)
+  })
+  it('örnek biçimi: nokta (açılış = kapanış = an), kaynak adları', () => {
+    const c = canliOrnegi(1_000, 84_000.5)
+    const a = aggTradeOrnegi({ a: 42, p: '84000.10', q: '0.5', T: 2_000 })
+    expect([c.openTime, c.closeTime, c.high, c.low, kanitKaynagi(c)]).toEqual([1_000, 1_000, 84_000.5, 84_000.5, 'canli-1s'])
+    expect([a.openTime, a.close, a.sira, a.volume, kanitKaynagi(a)]).toEqual([2_000, 84_000.1, 42, 0.5, 'gecmis-aggTrades:42'])
+    expect(() => canliOrnegi(1, Number.NaN)).toThrow()
+    expect(ornekMi(P01_15M[0]!)).toBe(false)
   })
 })
 
@@ -301,15 +422,15 @@ async function p05Oyna(v: any, k = kur(P05_SABITLERI, 'P05', 5, {})): Promise<Be
   const tur = k.motor.turAc({ seferId: k.sefer.id, kalip: 'tp-sl-tur', karar: { ders: 'P05', isaret: is }, canli: { sembol: is.sembol, fiyat: is.flagP, zamanMs: is.flagT + 4_000 }, idemKey: `p05-${v.ad}`, oyuncuKarari: false })
   expect(tur.durum).toBe('BEKLIYOR')
   expect(tur.oyuncuKarari).toBe(false)
-  const besl = (v.besleme as Satir[]).map(mum)
+  const besl = (v.kanit as Ham[]).map(kanitCoz).sort((a, b) => a.openTime - b.openTime)
   const decT: number | null = v.karar ? v.karar.decT : null
-  for (const m of besl.filter((x) => decT === null || x.closeTime < decT)) { k.saat(m.closeTime + 5_000); k.motor.mumlariIsle(tur.id, [m]) }
+  for (const g of grupla(besl.filter((x) => decT === null || x.closeTime < decT))) { k.saat(g[0]!.closeTime + 5_000); k.motor.mumlariIsle(tur.id, g) }
   if (v.karar) {
     expect(k.motor.turlar.get(tur.id)!.durum).toBe('BEKLIYOR')
     k.saat(decT!)
     k.canli({ sembol: is.sembol, fiyat: v.karar.decP, zamanMs: decT! })
     await tpSlKararUcu(k.b, tur.id, { karar: { secim: v.karar.secim } })
-    for (const m of besl.filter((x) => x.closeTime >= decT!)) { k.saat(m.closeTime + 5_000); k.motor.mumlariIsle(tur.id, [m]) }
+    for (const g of grupla(besl.filter((x) => x.closeTime >= decT!))) { k.saat(g[0]!.closeTime + 5_000); k.motor.mumlariIsle(tur.id, g) }
   }
   return k.motor.turlar.get(tur.id)!
 }
@@ -323,10 +444,12 @@ describe('V · P05 vakaları = pilot close() kaydı + hesap() parası', () => {
       const s = t.sonuc!
       expect(s.mode).toBe(r.mode)
       expect(s.reason).toBe(r.reason)
+      expect(s.cikisFiyatiKurali ?? null).toBe(v.beklenen.olay === 'expired' ? null : v.beklenen.cikisKurali)
       for (const a of ALANLAR) {
         if (r[a] === undefined || r[a] === null) { expect([a, s[a] ?? null]).toEqual([a, r[a] ?? null]); continue }
         expect(typeof s[a]).toBe('number')
-        yakin(s[a] as number, r[a])
+        const fark = Math.abs((s[a] as number) - r[a])
+        expect([a, fark <= 1e-9 * Math.max(1, Math.abs(r[a])) ? 'tamam' : `${s[a]} ≠ ${r[a]}`]).toEqual([a, 'tamam'])
       }
       if (r.mode === 'missed') {
         expect(t.durum).toBe('KACIRILDI_GECERLI')
@@ -345,7 +468,7 @@ describe('V · P05 vakaları = pilot close() kaydı + hesap() parası', () => {
       }
       expect(t.netP1x).toBe(cent(r.pnl))
       expect(s.riskP1x).toBe(cent(r.risk))
-      if (r.reason === 'stop') yakin(s.R as number, -1)
+      if (r.reason === 'stop') expect(s.R as number).toBeLessThanOrEqual(-1) // stop örnekle dolar: kayma kadar −1R'den kötü
       const giris = t.dolumlar[0]!
       expect(giris).toMatchObject({ yon: r.dir > 0 ? 'BUY' : 'SELL', fiyat: r.decP, ucretP1x: cent(0.001 * r.qty * r.decP), kaynak: 'canli-1s' })
       expect(t.dolumlar[1]).toMatchObject({ yon: r.dir > 0 ? 'SELL' : 'BUY', fiyat: r.exitP, ucretP1x: cent(0.001 * r.qty * r.exitP) })
@@ -525,19 +648,23 @@ describe('B · sınırlar', () => {
     expect(kapanmisAtr([...kapali, olusan], T, 14)!.atr).toBe(kapanmisAtr(kapali, T, 14)!.atr)
     yakin(kapanmisAtr([...kapali, olusan], T, 14)!.atr, v.atr.wilder)
   })
-  it('mum mum besleme = toplu besleme (worker dakikada bir verir)', async () => {
+  it('örnek örnek besleme = toplu besleme; durumVerisi her partide JSON gidiş-dönüşünden geçse de (DB) aynı', async () => {
     for (const v of P01V.vakalar.filter((x: any) => x.beklenen.cikis)) {
       const a = await p01Oyna(v)
-      const b = await p01Oyna(v, undefined, true)
+      const b = await p01Oyna(v, undefined, true, undefined, true)
       expect([v.ad, b.durum, b.netP1x, b.sonuc?.cikis, b.sonuc?.cikisFiyatiKurali]).toEqual([v.ad, a.durum, a.netP1x, a.sonuc?.cikis, a.sonuc?.cikisFiyatiKurali])
+    }
+    for (const v of P05V.vakalar) {
+      const a = await p05Oyna(v)
+      expect([v.ad, a.sonuc?.reason]).toEqual([v.ad, v.beklenen.kayit.reason])
     }
   })
   it('mumBirlestir: 1m mumlardan oluşan 15m = gerçek 15m (aynı OHLC)', () => {
-    const v = P01V.vakalar.find((x: any) => x.ad === 'p01-sl-1x1x-tam-risk')
-    const birler = (v.besleme as Satir[]).map(mum)
+    const v = P01V.vakalar.find((x: any) => x.ad === 'p01-acik-kalir-3x3x')
+    const birler = (v.kanit as Ham[]).filter((x) => x[0] === 'm').map(kanitCoz)
     const bas = Math.ceil(birler[0]!.openTime / 900_000) * 900_000
     const on5 = birler.filter((m) => m.openTime >= bas && m.openTime < bas + 900_000)
-    if (on5.length < 15) return
+    expect(on5).toHaveLength(15)
     const g = P01_15M.find((m) => m.openTime === bas)!
     expect(mumBirlestir(on5, bas, 900_000)).toMatchObject({ openTime: g.openTime, open: g.open, high: g.high, low: g.low, close: g.close, closeTime: g.closeTime })
   })
