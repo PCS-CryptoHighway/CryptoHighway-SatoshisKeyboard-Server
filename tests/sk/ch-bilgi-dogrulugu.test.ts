@@ -169,8 +169,9 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     expect(r).toMatch(/MAX_BOOST_SCROLLS = 5;/);
     expect(r).toMatch(/Math\.max\(chance, 25\)/);
     expect(en('ch.pro.edge')).toContain('a +1 Keyboard trades at 2x');
-    expect(en('ch.pro.edge')).toContain('going to +2 costs 2 gold and 2,000,000,000 P1X');
-    expect(tr('ch.pro.edge')).toContain('2 gold ve 2.000.000.000 P1X');
+    // P1X adı görünmez (h.34): bedel sanal $ (÷100) — 2 × 1_000_000_000 P1X = $20,000,000.
+    expect(en('ch.pro.edge')).toContain('going to +2 costs 2 gold and $20,000,000');
+    expect(tr('ch.pro.edge')).toContain('2 gold ve $20,000,000');
     expect(en('ch.pro.edge')).toMatch(/floor of 25%; Boost Scrolls add 5% each, up to five/);
   });
   it('ch.pro.equipment + ch.activity.loadout: üç yuva (user.item.service)', () => {
@@ -189,7 +190,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     const carpan = [...c.matchAll(/bonusMultiplier: ([\d.]+)/g)].map((m) => +m[1]);
     expect(hedef).toHaveLength(7);
     expect(kaynak('src/features/daily-challenge/daily-challenge.service.ts')).toMatch(/DAILY_REWARD_BASE_P1X = 100;/);
-    expect(en('ch.activity.dailyop')).toContain(`Seven ops rotate with the UTC day. Each sets a chain target from ${Math.min(...hedef)} to ${Math.max(...hedef)} and a purse of 100 P1X × its multiplier, from ${Math.min(...carpan)}× to ${Math.max(...carpan)}×.`);
+    expect(en('ch.activity.dailyop')).toContain(`Seven ops rotate with the UTC day. Each sets a chain target from ${Math.min(...hedef)} to ${Math.max(...hedef)} and a purse of $1 × its multiplier, from ${Math.min(...carpan)}× to ${Math.max(...carpan)}×.`);
   });
   it('ch.activity.setbonus: üç eşya ve çerçeve eşikleri (v3-badge)', () => {
     const b = kaynak('src/features/v3-badge/badge.service.ts');
@@ -203,7 +204,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     const m = kaynak('src/features/mission/mission.progress.service.ts');
     expect(m).toMatch(/DAILY_STREAK_P1X_PER_DAY = 1000;/);
     expect(m).toMatch(/isFirstChainOfDay = type === 'EXECUTE';/);
-    expect(en('ch.activity.streak')).toContain('streak days × 1,000 P1X');
+    expect(en('ch.activity.streak')).toContain('streak days × $10'); // 1000 P1X ÷ 100
     const g = kaynak('src/features/sk-cekirdek/sk.config.ts').match(/streak: \{ baseGold: (\d+), stepGold: (\d+), capGold: (\d+) \}/)!;
     expect(en('ch.activity.streak')).toContain(`${g[1]} gold on day 1, ${g[2]} more each day, up to ${g[3]}`);
     // Server-3 dalgası: terminal açılışı (S2-b′, maç dışı), LASER bitişi + odak başlangıcı (S5-a′),

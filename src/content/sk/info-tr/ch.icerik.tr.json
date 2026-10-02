@@ -88,16 +88,16 @@
     "Action · Realize All açık pozisyonların hepsini birden kapatır ve PnL’i yazar; kayıp pozisyonun teminatından fazlasını asla almaz.",
     "Canlı fiyatı olmayan pozisyon açık kalır: Realize All onu yedek bir fiyatla kapatmak yerine atlar."
    ],
-   "prototip": "Oyun sunucusu her pozisyonu oyunun sanal parası P1X ile açar ve kapatır; gerçek para hareket etmez. Pro işlem ücreti almaz."
+   "prototip": "Oyun sunucusu her pozisyonu sanal $ ile açar ve kapatır; gerçek para hareket etmez. Pro işlem ücreti almaz."
   },
   "ch.pro.edge": {
    "baslik": "Avantajın",
    "nedir": "Keyboard’unun seviyesi her Pro pozisyonunun kaldıracını belirler; Quantum Reforge onu yükseltir.",
    "nasil": [
     "Kaldıraç = Keyboard seviyesi + 1: +1 bir Keyboard 2x işlem yapar, her seviye 1x ekler.",
-    "Keyboard’u N seviyesine çıkarmak N gold ve N × 1.000.000.000 P1X tutar: +2’ye çıkmak 2 gold ve 2.000.000.000 P1X.",
+    "Keyboard’u N seviyesine çıkarmak N gold ve N × $10,000,000 tutar: +2’ye çıkmak 2 gold ve $20,000,000.",
     "Standard seviyeler her zaman tutar. Paragon’dan itibaren şans %99’la başlar, her seviyede düşer, tabanı %25; her Boost Scroll %5 ekler, en çok beş.",
-    "Iskada Keyboard seviyesini korur; harcanan gold, P1X ve malzeme gider."
+    "Iskada Keyboard seviyesini korur; harcanan gold, sanal $ ve malzeme gider."
    ],
    "prototip": "Oyun sunucusu pozisyonu açtığın an seviyeyi okur ve her Quantum Reforge denemesinin zarını atar."
   },
@@ -115,9 +115,9 @@
    "baslik": "Eşya ve fiyat akışı",
    "nedir": "İşlem yaptığın eşya ve oyuncu piyasasındaki fiyatı.",
    "nasil": [
-    "Eşyalar gerçek oyuncular arasında gold karşılığı el değiştirir; coin eşyaları (BTC, ETH, SOL, JUP ve PAXG) P1X karşılığı.",
+    "Eşyalar gerçek oyuncular arasında gold karşılığı el değiştirir; coin eşyaları (BTC, ETH, SOL, JUP ve PAXG) sanal $ karşılığı.",
     "Oyun bu defterde hiçbir şey satmaz: kendi sabit fiyatlı eşyaları CARAVAN · OFFICIAL’da.",
-    "Bir coin eşyası emri canlı fiyatla en az 500 P1X etmeli; canlı fiyat yoksa verilemez.",
+    "Bir coin eşyası emri canlı fiyatla en az $5 etmeli; canlı fiyat yoksa verilemez.",
     "Grafik yalnız gerçek işlemlerden kurulur; 1 dakikalıktan 1 günlüğe mumlar."
    ],
    "prototip": "Bu ekrandaki her fiyat oyun sunucusundaki gerçek işlemlerden gelir; canlı coin fiyatı yalnız referanstır."
@@ -147,14 +147,14 @@
   },
   "ch.activity.dailyop": {
    "baslik": "Günlük Görev",
-   "nedir": "Bugünün görevi: P1X ödüllü bir LFA zincir hedefi.",
+   "nedir": "Bugünün görevi: sanal $ ödüllü bir LFA zincir hedefi.",
    "nasil": [
-    "Yedi görev UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve 100 P1X × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
+    "Yedi görev UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve $1 × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
     "Bugünün hedefine biten LFA zincirleriyle ulaş, sonra ödülü bir kez al; bağlı hesap gerekir.",
     "Görevin adı oyunun kurallarını değiştirmez; yalnız hedef ve ödül farklıdır.",
     "Almak günü Daily Streak’ine sayar."
    ],
-   "prototip": "Oyun sunucusu bugün kaydettiği zincirlerden sayar ve öder; ödül oyunun sanal parası P1X’tir."
+   "prototip": "Oyun sunucusu bugün kaydettiği zincirlerden sayar ve öder; ödül sanal $ ile ödenir."
   },
   "ch.activity.dojo": {
    "baslik": "İşe başla",
@@ -205,7 +205,7 @@
    "nasil": [
     "CryptoHighway’de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Görev ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
     "Satoshi’s Keyboard’da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
-    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse bağlı hesaba seri günü × 1.000 P1X öder; kapanış ya da Günlük Görev ödülü günü sayar ama ödemez.",
+    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse bağlı hesaba seri günü × $10 öder; kapanış ya da Günlük Görev ödülü günü sayar ama ödemez.",
     "Satoshi’s Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
    ],
    "prototip": "Oyun sunucusunun kendi kaydettiği eylemlerden sayılır; yalnız giriş yapmak sayılmaz."

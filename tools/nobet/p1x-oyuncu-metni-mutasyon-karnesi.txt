@@ -19,3 +19,6 @@ K1    KONTROL: yorumdaki P1X oyuncuya gitmez                    YESIL    TUTTU
 K2    KONTROL: iç defter açıklaması oyuncuya gitmez             YESIL    TUTTU
 TUTTU 16/16 · KACIRDI 0 · UYGULANMADI 0
 (ilk koşu: M11 KAÇIRDI — Y5 JSON anahtar adını da sayıyordu; M12 derlenmeyen mutasyondu. İkisi onarıldı, ikinci koşu yukarıda.)
+── İKİNCİ TUR (origin/sk 6c49776c birleşimi 40242d10 sonrası; Redis 6426) ──
+Server-3'ün getirdiği 31 isabet (ⓘ ch/overlay EN+TR, terminal.klasik HttpError) sanal $'a çevrildi; taban yeşil.
+TUTTU 16/16 · KACIRDI 0 · UYGULANMADI 0

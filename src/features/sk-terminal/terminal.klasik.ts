@@ -52,7 +52,7 @@ function acilisiKur(a: Omit<KlasikSk1Girdisi, 'userId' | 'orderId' | 'keyboardLe
   if (!a.baseEnergyP1x.isInteger()) {
     throw new HttpError(
       400,
-      `P1X amounts must be whole numbers (open received ${a.baseEnergyP1x.toString()})`,
+      `Virtual $ amounts must be whole cents (open received ${a.baseEnergyP1x.toString()})`,
       undefined,
       'P1X_AMOUNT_NOT_INTEGER',
     );
