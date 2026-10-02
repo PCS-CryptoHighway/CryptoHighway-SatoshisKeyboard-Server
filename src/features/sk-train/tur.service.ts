@@ -91,12 +91,14 @@ import {
   binanceIslemKaydi,
   ilkMumMs,
   kanitSirasi,
+  kaynakBicimi,
   ornekAraligiMi,
   ornekMi,
   type HatServisi,
   type HatTuru,
   type IslemKaydiKaynagi,
   type MumIsleSecenegi,
+  type OrnekKipi,
 } from './mum.service';
 import {
   DersDetayDtoSemasi,
@@ -155,6 +157,18 @@ export interface KalipEki {
    * gerçek sırayla verilir; kayıt alınamazsa deneme, sonra VOID "veri yok".
    */
   islemKaydiGerekir?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>, mum: Mum): boolean;
+  /**
+   * B8 · Örnek akışlı (`1s`) turun kanıtı: `canli` (varsayılan; canlı 1s +
+   * boşlukta aggTrades) ya da `islem` (yalnız aggTrades — ders "ilk işlem"
+   * diyorsa: P01/P05 "The first trade that touches TP or SL closes it").
+   */
+  ornekKaynagi?: OrnekKipi;
+  /**
+   * B8 · Olay saatli kalıp (P06 `zamanaYaymaSiradakiOlayMs`): sıradaki olayın
+   * anı (yoksa null). Worker o an geçince olaydan sonraki İLK gerçek fiyat
+   * örneğini (canlı 1s, yoksa aggTrades) mumlarla zaman sırasında verir.
+   */
+  siradakiOlayMs?(sabitler: DersSabitleri, durumVerisi: unknown): number | null;
   /** Sefer BITTI|IFLAS olurken dersin kendi başarı koşulu (TS-5 T4 `kosulTuttu`); yoksa söylenmez. */
   kosulTuttu?(sabitler: DersSabitleri, turlar: readonly SeferTurOzeti[]): boolean;
 }
@@ -705,20 +719,26 @@ export class TurServisi implements HatServisi {
   private siradaki(aralik: string, m: MotorDurumu): number {
     if (ornekAraligiMi(aralik)) return (m.sonIslenenMumMs ?? m.acilisAniMs - this.o.tazeMs) + 1;
     const ms = aralikMs(aralik)!;
-    return m.sonIslenenMumMs !== null ? m.sonIslenenMumMs + ms : ilkMumMs(aralik, m.acilisAniMs);
+    // İmleç bir örnekte (olay saatli kalıp) durabilir: sıradaki mum, imleçten SONRA açılan ilk mumdur.
+    return m.sonIslenenMumMs !== null ? Math.floor(m.sonIslenenMumMs / ms) * ms + ms : ilkMumMs(aralik, m.acilisAniMs);
   }
 
   /** Açık (BEKLIYOR/ACIK) turlar + sıradaki mumları. */
   async acikTurlar(): Promise<HatTuru[]> {
     const satirlar = await this.o.db.skTrainTur.findMany({
       where: { durum: { in: ACIK_DURUMLAR } },
-      select: { id: true, sembol: true, aralik: true, sonucJson: true },
+      select: { id: true, sembol: true, aralik: true, kalip: true, sonucJson: true },
     });
     const out: HatTuru[] = [];
     for (const t of satirlar) {
       if (aralikMs(t.aralik) === null) continue;
       try {
-        out.push({ id: t.id, sembol: t.sembol, aralik: t.aralik, siradakiMumMs: this.siradaki(t.aralik, motorOku(t.sonucJson)) });
+        const m = motorOku(t.sonucJson);
+        const kalip = this.kalip(t.kalip);
+        out.push({
+          id: t.id, sembol: t.sembol, aralik: t.aralik, siradakiMumMs: this.siradaki(t.aralik, m),
+          ornekKaynagi: kalip?.ornekKaynagi ?? 'canli', olayMs: kalip?.siradakiOlayMs ? kalip.siradakiOlayMs(m.sabitler, m.durumVerisi) : null,
+        });
       } catch (error) {
         logger.error('sk.train.tur_ic_durum_yok', { turId: t.id, error: String((error as Error)?.message ?? error) });
       }
@@ -1049,7 +1069,7 @@ function dolumDogrula(d: KalipDolumu): KalipDolumu {
     (d.yon === 'BUY' || d.yon === 'SELL') && Number.isSafeInteger(d.ucretP1x) && d.ucretP1x >= 0 && typeof d.kaynak === 'string' && d.kaynak.length > 0;
   if (!ok) throw new RangeError('train: geçersiz dolum');
   if (!altiOndalik(d.fiyat) || !altiOndalik(d.adet)) throw new RangeError('train: dolum fiyat/adet 6 ondalığı aşıyor (Dec(36,6))');
-  return d;
+  return { ...d, kaynak: kaynakBicimi(d.kaynak) }; // tek biçim: `aggTrade:<id>` → `gecmis-aggTrades:<id>`
 }
 
 const dolumVerisi = (d: KalipDolumu) => ({

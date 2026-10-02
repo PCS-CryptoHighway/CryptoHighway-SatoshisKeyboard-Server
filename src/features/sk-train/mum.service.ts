@@ -189,6 +189,18 @@ export type OrnekKaynagi = 'canli-1s' | 'gecmis-aggTrades';
 export interface FiyatOrnegi extends Mum {
   ornek: OrnekKaynagi;
   sira: number;
+  /** Dolum kaynağı adı (TEK biçim): `canli-1s` · `gecmis-aggTrades:<a>` (P06'nın `aggTrade:<id>`i `kaynakBicimi` ile buna iner). */
+  kaynak: string;
+}
+
+/**
+ * Kaynak adını tek biçime indir: P06 (`zamana-yayma.ts › fiyatOrnegi`)
+ * `aggTrade:<id>`, P01/P05 `gecmis-aggTrades:<a>` yazıyordu → DB'ye yalnız
+ * `gecmis-aggTrades:<a>` gider. Öteki adlar aynen.
+ */
+export function kaynakBicimi(kaynak: string): string {
+  const m = /^aggTrade:(\d+)$/.exec(kaynak);
+  return m ? `gecmis-aggTrades:${m[1]}` : kaynak;
 }
 
 export function ornekMi(m: Mum): m is FiyatOrnegi {
@@ -198,6 +210,7 @@ export function ornekMi(m: Mum): m is FiyatOrnegi {
 
 const nokta = (zamanMs: number, fiyat: number, ornek: OrnekKaynagi, sira: number, adet: number): FiyatOrnegi => ({
   openTime: zamanMs, closeTime: zamanMs, open: fiyat, high: fiyat, low: fiyat, close: fiyat, volume: adet, ornek, sira,
+  kaynak: ornek === 'canli-1s' ? 'canli-1s' : `gecmis-aggTrades:${sira}`,
 });
 
 /** `market:ticks:<TABAN>:1s` üyesi (yazım anı, son işlem fiyatı). */
@@ -312,7 +325,13 @@ export interface HatTuru {
   aralik: string;
   /** Bu tura verilecek sıradaki mumun açılışı (örnek akışında: kanıt kapsamı + 1 ms). */
   siradakiMumMs: number;
+  /** Örnek akışının kanıtı: `canli` (canlı 1s + boşlukta aggTrades) · `islem` (yalnız aggTrades — "ilk işlem" kuralı). */
+  ornekKaynagi?: OrnekKipi;
+  /** Olay saatli kalıp (P06): sıradaki olayın anı; o andan sonraki ilk gerçek fiyat örneği verilir. */
+  olayMs?: number | null;
 }
+
+export type OrnekKipi = 'canli' | 'islem';
 
 export interface MumIsleSecenegi {
   /** Örnek akışı: kanıtın eksiksiz olduğu son an — tur kapanmadıysa imleç buraya ilerler (örnek gelmese de). */
@@ -403,8 +422,8 @@ export class MumHatti {
   }
 
   /** Test/ölçüm: grubun bekleyen deneme durumu. */
-  grupDurumu(sembol: string, aralik: string): Readonly<GrupDurumu> | undefined {
-    return this.gruplar.get(`${sembol}|${aralik}`);
+  grupDurumu(sembol: string, aralik: string, kip: OrnekKipi = 'canli'): Readonly<GrupDurumu> | undefined {
+    return this.gruplar.get(ornekAraligiMi(aralik) ? `${sembol}|${aralik}|${kip}` : `${sembol}|${aralik}`);
   }
 
   /** Test/ölçüm: işlem kaydı bekleyen turun deneme durumu. */
@@ -423,10 +442,11 @@ export class MumHatti {
       if (aralikMs(tur.aralik) === null || this.hataliTurlar.has(tur.id)) continue; // anlık kalıp (P07) mum beklemez
       const kb = this.kayitBekleyen.get(tur.id);
       if (kb && t < kb.sonrakiDenemeMs) continue;
-      const k = `${tur.sembol}|${tur.aralik}`;
+      const k = ornekAraligiMi(tur.aralik) ? `${tur.sembol}|${tur.aralik}|${tur.ornekKaynagi ?? 'canli'}` : `${tur.sembol}|${tur.aralik}`;
       gruplar.set(k, [...(gruplar.get(k) ?? []), tur]);
     }
 
+    const W = t - ORNEK_GECIKME_MS;
     for (const [anahtar, turlar] of gruplar) {
       if (ornekAraligiMi(turlar[0]!.aralik)) {
         await this.ornekGrubu(anahtar, turlar, simdi, sonuc);
@@ -436,17 +456,39 @@ export class MumHatti {
       const ms = iv(aralik);
       const sonHazir = sonHazirMumMs(aralik, t);
       const gerekli = Math.min(...turlar.map((x) => x.siradakiMumMs));
-      if (gerekli > sonHazir) continue;
+      const olayVar = turlar.some((x) => x.olayMs !== undefined && x.olayMs !== null && x.olayMs <= W);
+      if (gerekli > sonHazir && !olayVar) continue;
       const durum = this.gruplar.get(anahtar);
       if (durum && t < durum.sonrakiDenemeMs) continue;
 
-      sonuc.sorgu += 1;
-      const { mumlar, eksikMs } = await kapanmisMumlar(this.kaynak, sembol, aralik, gerekli, sonHazir, t);
+      let mumlar: Mum[] = [];
+      let eksikMs: number | null = null;
+      if (gerekli <= sonHazir) {
+        sonuc.sorgu += 1;
+        ({ mumlar, eksikMs } = await kapanmisMumlar(this.kaynak, sembol, aralik, gerekli, sonHazir, t));
+      }
       const sonraki = new Map<string, number>();
       for (const tur of turlar) {
         const bas = (tur.siradakiMumMs - gerekli) / ms;
-        const kendi = Number.isInteger(bas) && bas >= 0 ? mumlar.slice(bas) : [];
+        let kendi: Mum[] = Number.isInteger(bas) && bas >= 0 ? mumlar.slice(bas) : [];
         sonraki.set(tur.id, tur.siradakiMumMs + kendi.length * ms);
+        if (tur.olayMs !== undefined && tur.olayMs !== null && tur.olayMs <= W) {
+          // Olay saatli kalıp (P06): olaydan sonraki İLK gerçek fiyat örneği; ondan sonraki mumlar bu tikte verilmez
+          // (kalıp örneği işleyince sıradaki olay değişir — sıra bozulmasın).
+          const o = await this.olayOrnegi(sembol, tur.olayMs, W, sonuc);
+          if (o === null) {
+            await this.kayitEksigi(tur, tur.olayMs, simdi, sonuc);
+            continue;
+          }
+          if (o === 'yok') {
+            kendi = kendi.filter((m) => m.openTime <= tur.olayMs!); // olaya dek mumlar; olay bekler
+          } else {
+            // Örnek, kendinden ÖNCE kapanan bütün mumlar verilmeden gitmez (sonra gelen mum imleç süzgecine takılırdı).
+            const once = kendi.filter((m) => m.openTime <= o.openTime);
+            const kapsam = tur.siradakiMumMs + once.filter((m) => m.closeTime < o.openTime).length * ms;
+            kendi = kapsam >= Math.floor(o.openTime / ms) * ms ? [...once, o] : once;
+          }
+        }
         if (kendi.length === 0) continue;
         await this.turuIsle(tur, kendi, simdi, sonuc);
       }
@@ -473,6 +515,29 @@ export class MumHatti {
     return sonuc;
   }
 
+  /**
+   * Olay anından (dahil) sonraki İLK gerçek fiyat örneği (P06 "o anın canlı
+   * fiyatı"): olaydan sonra `tazeMs` içinde canlı `1s` örneği varsa o; yoksa
+   * (kopuş, ya da 10 dk saklamanın gerisi) Binance aggTrades'te olaydan
+   * sonraki ilk işlem. Henüz işlem yoksa 'yok' (beklenir — gerçek); kaynak
+   * cevap vermezse null (deneme, sonra VOID).
+   */
+  private async olayOrnegi(sembol: string, olayMs: number, W: number, sonuc: TikSonucu): Promise<FiyatOrnegi | 'yok' | null> {
+    const canli = this.ek.canli ? await this.ek.canli.ornekler(sembol, olayMs, Math.min(W, olayMs + this.tazeMs)) : null;
+    if (canli && canli.length > 0) return canli[0]!;
+    if (!this.ek.islemKaydi) return null;
+    let bas = olayMs;
+    for (let i = 0; i < ORNEK_TIK_BASI_SAYFA && bas <= W; i++) {
+      sonuc.sorgu += 1;
+      const k = await this.ek.islemKaydi.getir(sembol, bas, W, 1);
+      if (!k) return null;
+      if (k.ornekler.length > 0) return k.ornekler[0]!;
+      if (k.tamamMs >= W) return 'yok';
+      bas = k.tamamMs + 1;
+    }
+    return 'yok'; // bu tikin bütçesi bitti: sonraki tik (eksik sayılmaz)
+  }
+
   private async voidEt(turId: string, ayrinti: Record<string, unknown>, simdi: Date, sonuc: TikSonucu): Promise<void> {
     try {
       await this.servis.voidEt(turId, VOID_NEDENI, ayrinti, simdi);
@@ -480,6 +545,23 @@ export class MumHatti {
     } catch (error) {
       logger.error('sk.train.void_failed', { turId, error: String((error as Error)?.message ?? error) });
     }
+  }
+
+  /** Turun işlem kaydı / olay örneği alınamadı: deneme sayacı (KARAR 33), tavanda VOID. */
+  private async kayitEksigi(tur: HatTuru, mumMs: number, simdi: Date, sonuc: TikSonucu): Promise<void> {
+    const t = simdi.getTime();
+    const onceki = this.kayitBekleyen.get(tur.id);
+    const d: GrupDurumu = onceki && onceki.eksikMs === mumMs ? { ...onceki } : { eksikMs: mumMs, denemeler: 0, sonrakiDenemeMs: 0 };
+    d.denemeler += 1;
+    sonuc.dusenDeneme += 1;
+    logger.warn('sk.train.islem_kaydi_eksik', { turId: tur.id, sembol: tur.sembol, aralik: tur.aralik, mumMs, deneme: d.denemeler });
+    if (d.denemeler < GERI_DOLUM_DENEME) {
+      d.sonrakiDenemeMs = t + denemeAraligiMs(tur.aralik);
+      this.kayitBekleyen.set(tur.id, d);
+      return;
+    }
+    this.kayitBekleyen.delete(tur.id);
+    await this.voidEt(tur.id, { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: mumMs, kaynak: 'aggTrades', deneme: d.denemeler }, simdi, sonuc);
   }
 
   /** Bir tura girdi ver; kalıp kusuru → bekleme, işlem kaydı yok → deneme sayacı (sonra VOID). */
@@ -491,18 +573,7 @@ export class MumHatti {
       sonuc.islenen += 1;
     } catch (error) {
       if (error instanceof IslemKaydiYok) {
-        const onceki = this.kayitBekleyen.get(tur.id);
-        const d: GrupDurumu = onceki && onceki.eksikMs === error.mumMs ? { ...onceki } : { eksikMs: error.mumMs, denemeler: 0, sonrakiDenemeMs: 0 };
-        d.denemeler += 1;
-        sonuc.dusenDeneme += 1;
-        logger.warn('sk.train.islem_kaydi_eksik', { turId: tur.id, sembol: tur.sembol, aralik: tur.aralik, mumMs: error.mumMs, deneme: d.denemeler });
-        if (d.denemeler < GERI_DOLUM_DENEME) {
-          d.sonrakiDenemeMs = t + denemeAraligiMs(tur.aralik);
-          this.kayitBekleyen.set(tur.id, d);
-          return;
-        }
-        this.kayitBekleyen.delete(tur.id);
-        await this.voidEt(tur.id, { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: error.mumMs, kaynak: 'aggTrades', deneme: d.denemeler }, simdi, sonuc);
+        await this.kayitEksigi(tur, error.mumMs, simdi, sonuc);
         return;
       }
       this.hataliTurlar.set(tur.id, t + denemeAraligiMs(tur.aralik));
@@ -511,31 +582,37 @@ export class MumHatti {
   }
 
   /**
-   * ÖRNEK AKIŞI (B8; TS-2a arayüzü). Kanıt = zaman sırasıyla gerçek fiyat
-   * örnekleri: canlı `1s` örnekleri; ardışık iki kanıt arasında `tazeMs`ten
-   * uzun boşluk varsa (canlı akış koptu, ya da 10 dk saklamanın gerisinde
-   * kalındı) o aralığın Binance aggTrades kaydı araya girer (boş cevap = o
-   * aralıkta işlem YOK, gerçek). Kayıt alınamazsa kanıt boşluğun başında durur
-   * → `GERI_DOLUM_DENEME` deneme, `ORNEK_DENEME_ARALIGI_MS` arayla → boşluğu
-   * bekleyen turlar VOID "veri yok". Kısa kuyruk (< tazeMs) kanıtsızdır:
-   * imleç son kanıtta kalır, bir sonraki tik bakar. Ara değer/tahmin yok.
+   * ÖRNEK AKIŞI (B8; TS-2a arayüzü). İki kip (kalıp seçer, `KalipEki.ornekKaynagi`):
+   *  · `canli` (varsayılan): kanıt = canlı `1s` örnekleri; ardışık iki kanıt
+   *    arasında `tazeMs`ten uzun boşluk varsa (canlı akış koptu, ya da 10 dk
+   *    saklamanın gerisinde kalındı) o aralığın Binance aggTrades kaydı araya
+   *    girer (boş cevap = o aralıkta işlem YOK, gerçek). Kısa kuyruk (< tazeMs)
+   *    kanıtsızdır: imleç son kanıtta kalır, bir sonraki tik bakar.
+   *  · `islem`: kanıt = YALNIZ aggTrades ("ilk işlem" kuralı, P01/P05: canlı
+   *    örnek 500 ms'nin SON fiyatıdır; ölçüm 2026-10-02: 30 dk'da BTC
+   *    yuvalarının %43'ünde yuva içinde son fiyattan farklı işlem var, en çok
+   *    2,8 bps — ETH 5,9 · SOL 6,7 — güvenli bir "yakınlık" eşiği yok).
+   *    İstek yalnız kapsam `tazeMs`ten uzun açılınca (≤ 12 istek/dk/sembol).
+   * Kayıt alınamazsa kanıt boşluğun başında durur → `GERI_DOLUM_DENEME`
+   * deneme, `ORNEK_DENEME_ARALIGI_MS` arayla → bekleyen turlar VOID "veri yok".
+   * Ara değer/tahmin yok.
    */
   private async ornekGrubu(anahtar: string, turlar: HatTuru[], simdi: Date, sonuc: TikSonucu): Promise<void> {
     const t = simdi.getTime();
     const { sembol } = turlar[0]!;
+    const kip: OrnekKipi = turlar[0]!.ornekKaynagi ?? 'canli';
     const { canli, islemKaydi } = this.ek;
-    if (!canli || !islemKaydi) {
-      logger.error('sk.train.ornek_kaynagi_yok', { sembol }); // yapılandırma kusuru: tur bekler, VOID edilmez
+    if (!islemKaydi || (kip === 'canli' && !canli)) {
+      logger.error('sk.train.ornek_kaynagi_yok', { sembol, kip }); // yapılandırma kusuru: tur bekler, VOID edilmez
       return;
     }
     const durum = this.gruplar.get(anahtar);
     if (durum && t < durum.sonrakiDenemeMs) return;
     const W = t - ORNEK_GECIKME_MS;
     const K0 = Math.min(...turlar.map((x) => x.siradakiMumMs - 1));
-    if (W <= K0) return;
+    if (W <= K0 || (kip === 'islem' && W - K0 <= this.tazeMs)) return;
 
     sonuc.sorgu += 1;
-    const canliOrnekler = (await canli.ornekler(sembol, K0 + 1, W)) ?? [];
     const akis: FiyatOrnegi[] = [];
     let K = K0;
     let butce = ORNEK_TIK_BASI_SAYFA;
@@ -563,13 +640,18 @@ export class MumHatti {
       }
       return true;
     };
-    for (const o of canliOrnekler) {
-      if (o.openTime <= K) continue;
-      if (o.openTime - K > this.tazeMs && !(await doldur(K, o.openTime - 1))) break;
-      akis.push(o);
-      K = o.openTime;
+    if (kip === 'islem') {
+      await doldur(K0, W);
+    } else {
+      const canliOrnekler = (await canli!.ornekler(sembol, K0 + 1, W)) ?? [];
+      for (const o of canliOrnekler) {
+        if (o.openTime <= K) continue;
+        if (o.openTime - K > this.tazeMs && !(await doldur(K, o.openTime - 1))) break;
+        akis.push(o);
+        K = o.openTime;
+      }
+      if (!dur && W - K > this.tazeMs) await doldur(K, W);
     }
-    if (!dur && W - K > this.tazeMs) await doldur(K, W);
 
     for (const tur of turlar) {
       const kt = tur.siradakiMumMs - 1;
@@ -586,7 +668,7 @@ export class MumHatti {
     const yeni: GrupDurumu = durum && durum.eksikMs === e.bas ? { ...durum } : { eksikMs: e.bas, denemeler: 0, sonrakiDenemeMs: 0 };
     yeni.denemeler += 1;
     sonuc.dusenDeneme += 1;
-    logger.warn('sk.train.ornek_eksik', { sembol, basMs: e.bas, sonMs: e.son, deneme: yeni.denemeler });
+    logger.warn('sk.train.ornek_eksik', { sembol, kip, basMs: e.bas, sonMs: e.son, deneme: yeni.denemeler });
     if (yeni.denemeler < GERI_DOLUM_DENEME) {
       yeni.sonrakiDenemeMs = t + ORNEK_DENEME_ARALIGI_MS;
       this.gruplar.set(anahtar, yeni);
