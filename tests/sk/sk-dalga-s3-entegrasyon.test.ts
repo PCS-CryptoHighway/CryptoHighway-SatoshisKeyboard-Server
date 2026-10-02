@@ -36,6 +36,7 @@
 import request from 'supertest';
 
 import app from '../../src/app';
+import { Prisma } from '@prisma/client';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { applyMutation } from '../../src/features/memoryCore/economy.service';
@@ -379,10 +380,15 @@ describe('E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur', ()
       // Tekil = toplu: aynı satır iki biçimle aynı işi üretir.
       lb.mockClear();
       // `liquidation`: yan etkisi yalnız liderlik işi (bildirim/seri dalları `manual`/TP/SL'ye ait).
-      klasikKapanisYanEtkileri(satir, 'liquidation', 100_000, true);
-      klasikKapanisYanEtkileri(satir, 'liquidation', 100_000, false);
-      const [t, s] = lbKayitlari(id).map(([, d]) => d);
-      expect(t).toEqual(s);
+      // Gerçek satır + yüzdesi 2 haneyi aşan ekonomi (−12.3456789 %): eski toplu yol 2 haneye kırpıyordu.
+      for (const r of [satir, { ...satir, craftedP1x: new Prisma.Decimal('-123.456789'), baseEnergy: new Prisma.Decimal('1000') }]) {
+        lb.mockClear();
+        klasikKapanisYanEtkileri(r, 'liquidation', 100_000, true);
+        klasikKapanisYanEtkileri(r, 'liquidation', 100_000, false);
+        const [t, s] = lbKayitlari(id).map(([, d]) => d);
+        expect(t).toEqual(s);
+        expect((t as { pnlPercent: string }).pnlPercent).toBe(pnlYuzdesi(r.craftedP1x, r.baseEnergy));
+      }
     }
     expect(seriCagrilari(CL3)).toHaveLength(0);
     expect(tikler(CL3)).toEqual([[CL3, 'POSITION_CLOSE', { volume: 2, crestSteps: 1 }]]);
