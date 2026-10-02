@@ -116,8 +116,8 @@ MUTASYONLAR = [
     ("P2 · hediye 'bir kez' cevabı sökülür", PAKET,
      "        if (gift) throw hediyeKullanildi();\n", "", SUIT_FORGE, "PG1"),
     ("KONTROL · yalnız yorum (yeşil KALMALI)", KURAL,
-     "/** Başka oyuncuya geçemeyen SK eşya kodları (klavye — deneme dahil — ve Master). */",
-     "/** Başka oyuncuya geçemeyen SK eşya kodları (klavye — deneme dahil — ve Master) [kontrol]. */",
+     "/** Başka oyuncuya geçemeyen SK eşya kodları (klavye — deneme dahil —, Master ve kozmetik). */",
+     "/** Başka oyuncuya geçemeyen SK eşya kodları (klavye — deneme dahil —, Master ve kozmetik) [kontrol]. */",
      SUIT_ESYA, None),
 ]
 

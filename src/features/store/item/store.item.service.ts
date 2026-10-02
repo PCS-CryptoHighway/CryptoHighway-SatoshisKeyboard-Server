@@ -24,6 +24,7 @@ import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { hydrateRows } from '../../../core/i18n/content-hydrate';
 import { paraBirimiMi } from '../../sk-cekirdek/para.rules';
+import { skAktarimKapisi } from '../../user/item/user.item.service';
 
 export const createStoreItem = async (command: unknown) => {
   try {
@@ -61,6 +62,10 @@ export const createStoreItem = async (command: unknown) => {
         'PURCHASED_ITEM_NOT_TRADABLE',
       );
     }
+
+    // SK klavye/Master/kozmetik ilan edilemez — erken cevap; asıl kapı
+    // `transferUserItem`de (DERSLER KARAR 46, `sk-klavye/aktarim.rules`).
+    skAktarimKapisi(userItem.item?.itemCode);
     
     ensurePermission('storeItem/OWN_CREATE', { allowRoles: ['USER'], ownerId: userItem.userId });
     

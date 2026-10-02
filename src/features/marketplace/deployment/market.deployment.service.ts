@@ -53,6 +53,7 @@ import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.de
 import { marketOrderQueue } from './market.deployment.queue';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { validate } from '../../../utils/validate';
+import { skAktarimKapisi } from '../../user/item/user.item.service';
 
 type MarketDeploymentWithTechNetwork = Prisma.MarketDeploymentGetPayload<{
   include: { techNetwork: true };
@@ -173,6 +174,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             level: 0, // Only level 0 items can be traded on marketplace
             ...(coin ? { quantityE8: { gte: tabanE8! } } : { quantity: { gte: adet } }),
           },
+          include: { item: { select: { itemCode: true } } },
         });
 
         if (!userItem) {
@@ -214,6 +216,8 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             'PURCHASED_ITEM_NOT_TRADABLE',
           );
         }
+        // SK klavye/Master/kozmetik ilan edilemez — erken cevap (DERSLER KARAR 46).
+        skAktarimKapisi(userItem.item.itemCode);
 
         // 🔴 SATIR KİLİDİ — ÖLÇÜLDÜ (2026-08-17). Aşağıdaki "oku-hesapla-yaz"
         // dizisi bir transaction İÇİNDE olmakla korunmuş DEĞİLDİ: PostgreSQL'in

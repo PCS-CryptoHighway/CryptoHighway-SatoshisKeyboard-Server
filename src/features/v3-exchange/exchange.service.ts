@@ -55,7 +55,7 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
 import { applyMutationTx } from '../memoryCore/economy.service';
-import { transferUserItem } from '../user/item/user.item.service';
+import { skAktarimKapisi, transferUserItem } from '../user/item/user.item.service';
 
 const TAX_RATE = 0.1; // %10 yakım — enflasyon kontrolü
 
@@ -78,7 +78,7 @@ export const listObject = async (userId: string, userItemId: string, priceP1x: n
 
   const userItem = await prisma.userItem.findFirst({
     where: { id: userItemId, userId },
-    select: { id: true, itemId: true, level: true, quantity: true, origin: true },
+    select: { id: true, itemId: true, level: true, quantity: true, origin: true, item: { select: { itemCode: true } } },
   });
   if (!userItem) throw new HttpError(404, 'item_not_found');
   if (userItem.quantity < 1) throw new HttpError(400, 'insufficient_quantity');
@@ -94,6 +94,8 @@ export const listObject = async (userId: string, userItemId: string, priceP1x: n
       'PURCHASED_ITEM_NOT_TRANSFERABLE',
     );
   }
+  // SK klavye/Master/kozmetik: aynı erken cevap (DERSLER KARAR 46).
+  skAktarimKapisi(userItem.item.itemCode);
 
   // ⚠ ITEM SİLİNMEZ. Eski kod `userItem.delete()` ile TÜM YIĞINI siliyordu;
   // emanet kurmadığımız için ilan artık yalnız bir NİYET kaydıdır.
