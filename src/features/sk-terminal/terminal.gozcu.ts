@@ -28,6 +28,9 @@
  *    fiyat bitiş anının tiki). Oyuncu hiç dönmese de pozisyon bitişte kapanır.
  *    Boot penceresi bunu da bekletir. Sorgu yalnız klavyeli izlenen
  *    pozisyonlar için (birincil anahtar listesi).
+ *  · Efsane #8 (2026-10-02) TAHT KAYBI: aynı nabız kaybedilen Satoshi's
+ *    Keyboard'daki açık pozisyonu `legend-lost` ile kapatır (`terminal.efsane`;
+ *    fiyat kayıp anının tiki).
  */
 import { NotificationTopic } from '@prisma/client';
 
@@ -38,6 +41,7 @@ import { sendNotificationEvent } from '../notification/notification.queue';
 import { checkTriggers, nextTrailAnchor, type Position } from '../sk-piyasa/perps.rules';
 import { klavyeRefi, satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
 import { denemesiBitenleriKapat } from './terminal.deneme';
+import { efsaneKaybindaKapat } from './terminal.efsane';
 import { TAZE_MS } from './terminal.fiyat';
 import { pozisyonuKapat } from './terminal.service';
 
@@ -73,7 +77,9 @@ export class TerminalGozcusu {
 
   constructor(
     private readonly kapat: Kapatici = pozisyonuKapat,
-    private readonly denemeKapat: DenemeKapatici = (now, secim) => denemesiBitenleriKapat(now, secim),
+    // Efsane #8: aynı nabız kaybedilen Satoshi's Keyboard'daki pozisyonu da kapatır (`legend-lost`).
+    private readonly denemeKapat: DenemeKapatici = async (now, secim) =>
+      (await denemesiBitenleriKapat(now, secim)) + (await efsaneKaybindaKapat(now, secim)),
   ) {}
 
   /** Watcher `start()`'ında: pencereyi paylaşır, nabzı başlatır. */

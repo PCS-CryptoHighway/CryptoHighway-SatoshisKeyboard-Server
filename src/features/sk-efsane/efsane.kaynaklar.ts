@@ -91,9 +91,10 @@ export interface EfsaneKaynaklari {
 // forge edilemez (`LEGEND_LOST`), PAL ve oy ağırlığı sayılmaz. Devirde yeni
 // bekçi Satoshi's Keyboard'u kuşanır (prototip `store.ts` `claimThrone`
 // `equippedId`); kaybeden kendi klavyesini kuşanır (`loseThrone`; aynı adım
-// `deneme.service.ts` `trialIsle`). ERTELENDİ: kayıpta o klavyedeki açık
-// pozisyonların kapanıp teminatın iadesi (prototip `loseThrone`) — terminal
-// klavye yuvası gerçek klavyeye bağlanınca (Server `DURUM.md` açık istisnalar).
+// `deneme.service.ts` `trialIsle`). Kayıpta o klavyedeki açık pozisyon
+// (prototip `loseThrone`) kayıp anının tikiyle `legend-lost` kapanır ve
+// teminat sonucuyla oyuncuya döner — `sk-terminal/terminal.efsane.ts`
+// (devirden hemen sonra + gözcü nabzı; efsane #8, 2026-10-02).
 
 /** KEYS: `SkWallet.keyUnits` okunur, hareket façade'dan (`deltaKeyUnits`). */
 const KEYS_URETIM: KeysKaynagi = {
