@@ -1,0 +1,44 @@
+SK AÇIK KARARLAR · MUTASYON KARNESİ (DERSLER KARAR 45 + 46, 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-esya-kilidi.test.ts → YEŞİL  (Tests:       6 passed, 6 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-ajan.test.ts → YEŞİL  (Tests:       28 passed, 28 total)
+Z1 · kozmetik kilit kümesinden çıkar · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       3 failed, 3 passed, 6 total
+    kendi testi kırıldı mı ('K1'): EVET
+      ● SK eşya aktarım kilidi › T1 · transferUserItem: klavye · deneme · Master 409 SK_ITEM_NOT_TRANSFERABLE, hiçbir şey kımıldamaz
+      ● SK kozmetik kilidi (DERSLER KARAR 46) › K1 · kazanılmış kozmetik üç aktarım yolunda 409; kimlik ve adet göndericide, alıcıda satır yok; EN + TR metin
+      ● SK kozmetik kilidi (DERSLER KARAR 46) › K2 · ilan noktaları erken 409: user store + v3-exchange kozmetik ve klavye; marketplace kaynakta aynı kapı
+Z2 · TR metni boşalır · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 5 passed, 6 total
+    kendi testi kırıldı mı ('K1'): EVET
+      ● SK kozmetik kilidi (DERSLER KARAR 46) › K1 · kazanılmış kozmetik üç aktarım yolunda 409; kimlik ve adet göndericide, alıcıda satır yok; EN + TR metin
+Z3 · user store ilan kapısı silinir · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 5 passed, 6 total
+    kendi testi kırıldı mı ('K2'): EVET
+      ● SK kozmetik kilidi (DERSLER KARAR 46) › K2 · ilan noktaları erken 409: user store + v3-exchange kozmetik ve klavye; marketplace kaynakta aynı kapı
+Z4 · v3-exchange ilan kapısı silinir · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 5 passed, 6 total
+    kendi testi kırıldı mı ('K2'): EVET
+      ● SK kozmetik kilidi (DERSLER KARAR 46) › K2 · ilan noktaları erken 409: user store + v3-exchange kozmetik ve klavye; marketplace kaynakta aynı kapı
+Z5 · marketplace ilan kapısı silinir · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 5 passed, 6 total
+    kendi testi kırıldı mı ('K2'): EVET
+      ● SK kozmetik kilidi (DERSLER KARAR 46) › K2 · ilan noktaları erken 409: user store + v3-exchange kozmetik ve klavye; marketplace kaynakta aynı kapı
+Z6 · kozmetik DTO transferable silinir · tests/sk/sk-esya-kilidi.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 5 passed, 6 total
+    kendi testi kırıldı mı ('E1'): EVET
+      ● CH envanter DTO — SK satırlarının gerçek hâli › E1 · kademe/+ seri no DEĞİL; ad gerçek; Master ayrı; H2O birimiyle; kozmetik adı + nadirlik; detay ikizi
+Z7 · izleyiciye Classic süzgeci · tests/sk/sk-ajan.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 27 passed, 28 total
+    kendi testi kırıldı mı ('KARAR 45'): EVET
+      ● J5 · likidasyon yakın (üç anın biri) › KARAR 45 · Classic SK_1 satırı (MARKETPLACE, skMode null) da ¾ uyarısı alır; push yalnız opt-in ile
+Z8 · push opt-in kapısı sökülür · tests/sk/sk-ajan.test.ts
+    ✓ KIRMIZI — Tests:       3 failed, 25 passed, 28 total
+    kendi testi kırıldı mı ('KARAR 45'): EVET
+      ● J5 · likidasyon yakın (üç anın biri) › kalan yol %26 → yok; %24 → zil mesajı; pozisyon başına TEK; opt-out → push YOK
+      ● J5 · likidasyon yakın (üç anın biri) › KARAR 45 · Classic SK_1 satırı (MARKETPLACE, skMode null) da ¾ uyarısı alır; push yalnız opt-in ile
+      ● J6 · kesim haberi (sk:cutoff aboneliği) › gerçek yayın (`yayinla sk:cutoff`) → abone izleyici yazar: ödül indi / ödül yok; push yalnız opt-in
+KONTROL · yalnız yorum (yeşil KALMALI) · tests/sk/sk-esya-kilidi.test.ts
+    ✓ YEŞİL — Tests:       6 passed, 6 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

@@ -1,5 +1,24 @@
 # DURUM — Server
 
+## 2026-10-02 · AÇIK KARARLAR — DERSLER KARAR 45 (Classic SK_1 likidasyon uyarısı) + KARAR 46 (SK kozmetik aktarım kilidi) (dal `sk-acik-karar`, worktree `../Server-acik-karar`, taban `origin/sk` @ `3eab805d`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+Karar notu: `KARAR-NOTU-ACIK-2026-10-02.md` (proje kökü). KARAR 47 (efsane `keysSpent`) bu dalda DEĞİL — efsane dosyalarının yazarı `local_0c225e44`.
+
+- **KARAR 46 · kozmetik kilidi:** `sk-klavye/aktarim.rules.ts` kümesi `SK_KEYBOARD · SK_MASTER · SK_COSMETIC`; metin EN + TR (`SK_AKTARIM_METNI_TR`), 409 gövdesi `details.text {en,tr}`. Kapı yerleri: `transferUserItem` (CH hediye · takas · user store satışı · v3-exchange satışı) + SK hediyesi (değişmedi, kümeyi okur) + **ilan noktalarında erken cevap** (yeni; klavye/Master için de eksikti, aynı rol): `store/item/store.item.service.ts` `createStoreItem` · `v3-exchange/exchange.service.ts` `listObject` · `marketplace/deployment/market.deployment.service.ts` SELL. Envanter DTO kozmetik satırı `transferable: false` (yalnız ekleme).
+- **KARAR 45 · izleyici:** süzgeç DEĞİŞMEDİ (Classic `MARKETPLACE`/`skMode null` satırları bilerek dâhil); `ajan.izleyici.ts` yorum satırı + nöbet.
+- **F3 (dev DB, salt okuma `BEGIN READ ONLY … ROLLBACK`):** `cryptohighway_sk`te `SK_COSMETIC` satırı **0**, kimliksiz (`cosmeticVariant` null) **0**, `SkGift` kozmetik **0** → onarılacak veri yok.
+- **F1 (push şablonlarında "Simulated." / "Simülasyon.") — YAPILMADI:** `src/seed/notification-templates.data.ts` değişikliği izin sınıflandırıcısınca reddedildi (gerekçe verilmedi); dosyaya dokunulmadı. Ölçüm: 6 şablon × 2 dil = **12 gövde** (`trade_tp_hit` · `trade_sl_hit` · `trade_order_filled` · `trade_position_opened` · `trade_position_closed` · `sk_liquidation_close`); yorum 5.3.1'i (kilit ekranında gerçek işlem gibi okunma) gerekçe gösteriyor. Push metni **DB'den** okunur (`notification/template/template.service.ts:190` `notificationTemplate.findUnique` + `variants`); DB'ye `seedNotificationTemplates` upsert'üyle iner, uygulama açılışında otomatik seed YOK → metin değişse de dev DB'ye ancak seed koşusu (dev DB yazması, Reader) taşır. Nöbet `tests/sk/sk-ajan.test.ts` J9 bugün "Simulated|Simülasyon" İSTİYOR — metin değişirse o satır da değişir.
+
+### Kanıt
+- `tsc --noEmit` **0**.
+- Jest (boş `cryptohighway_sk_acikkarar_test`, `CREATE DATABASE` + `migrate deploy` tüm zincir; kalıcılıksız kendi Redis `127.0.0.1:6437`, koşudan önce dbsize 0; `.env.test` ana `Server/`den süreçte, değer basılmadı): `sk-esya-kilidi` **6/6** (T1–T3 · K1 · K2 · E1) · `sk-ajan` **28/28** (yeni "KARAR 45" dâhil).
+- Mutasyon `tools/nobet/sk_acik_karar_mutasyon.py` → karne `tools/nobet/sk-acik-karar-mutasyon-karnesi.txt`: **8/8** mutasyon kendi testini kırdı (Z1 kilit kümesi · Z2 TR metni · Z3 store ilanı · Z4 exchange ilanı · Z5 marketplace ilanı · Z6 DTO `transferable` · Z7 izleyiciye Classic süzgeci · Z8 push opt-in kapısı) + KONTROL yeşil; M0 iki süit yeşil. İlk koşuda Z6 derlenmedi (alan tipte zorunlu → silmek tsc'de düşer); çapa derlenen biçime çevrildi, karne ikinci tam koşudan.
+- `sk_forge_keys_mutasyon.py` KONTROL çapası değişen yorum satırına taşındı (aynı satır, `[kontrol]` eki).
+
+### Açık / ölçülemedi
+- iOS envanter kozmetik kartında "gönder/sat" eylemi var mı: **ölçülemedi** (iOS okunmadı); yeni `transferable: false` alanı kararı iOS'a taşır.
+- `/terminal` push bağlantısının Classic kabuğunda nereye açıldığı: iOS kabul kümesinde (`sk-ajan` J9) — ekranı **ölçülemedi**.
+
 ## 2026-10-02 · ÖDÜL METNİ — Rewards kampanyası ve oyuncuya giden P1X dizeleri sanal $ (dal `sk-odul-metin`, worktree `../Server-odul-metin`, taban `origin/sk` @ `d0a4f1dc`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
 - **Bulgu (iOS K1–K4):** Rewards kartı *"Ten P1X a day for your first seven days."* okuyordu. Kaynak: `src/seed/start.ts` › `seedRewardCampaigns` → `RewardCampaign.description` (dev DB satırı `reward-campaign-new-user-daily`, salt okundu) → `GET /rewards/campaigns/active` → iOS `RewardsView` `campaign.description` (istemcide çeviri yok).
 - **Onarım:** metin `src/content/odul-kampanya/odul-kampanya.icerik.ts` (EN + TR `pending`, KARAR 23 onayı ayrı); sayı gömülmez — `{gunluk}` görevlerin TEK günlük ödülünden `sanalDolarMetni` (iOS `SKSanalDolar.metin` biçimi, `para.rules.ts`), `{gun}` süreden. Uç `req.locale` ile kurar (TR pending → EN); görevler tek ödül taşımıyorsa DB metni kalır (ortalama uydurulmaz). Tohum aynı kapıdan yazar: `$0.10 a day in virtual $ for your first 7 days. …`. Dev DB'ye yazılmadı → tohum yeniden koşana dek DB eski metni taşır, uç onu oyuncuya geçirmez.

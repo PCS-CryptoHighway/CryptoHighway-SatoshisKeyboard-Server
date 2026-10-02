@@ -11,7 +11,9 @@ testin adı denetlenir; "bir şey kırıldı" yetmez).
   Z3  user store ilan kapısı silinir               → createStoreItem 409        → K2
   Z4  v3-exchange ilan kapısı silinir              → listObject 409             → K2
   Z5  marketplace ilan kapısı silinir              → kaynakta tek çağrı         → K2
-  Z6  kozmetik DTO `transferable` silinir          → envanter DTO               → E1
+  Z6  kozmetik DTO `transferable` düşer            → envanter DTO               → E1
+      (alanı silmek tsc'de düşer — tip zorunlu tutar; mutasyon derlenen biçimde
+      alanı çalışma anında düşürür)
   Z7  izleyiciye Classic süzgeci eklenir           → Classic satırı uyarı alır  → KARAR 45
   Z8  push opt-in kapısı sökülür                   → opt-in'siz push yok        → KARAR 45
 KONTROL: yalnız yorum değişir — yeşil KALMALI.
@@ -98,7 +100,9 @@ MUTASYONLAR = [
     ("Z5 · marketplace ilan kapısı silinir", PAZAR,
      "        skAktarimKapisi(userItem.item.itemCode);\n", "", SUIT_ESYA, "K2"),
     ("Z6 · kozmetik DTO transferable silinir", ESYA,
-     "        transferable: false, // DERSLER KARAR 46 — `sk-klavye/aktarim.rules`\n", "", SUIT_ESYA, "E1"),
+     "        transferable: false, // DERSLER KARAR 46 — `sk-klavye/aktarim.rules`\n",
+     # Tip alanı zorunlu tutar (silmek tsc'de düşer); derlenen mutasyon alanı çalışma anında düşürür.
+     "        ...(Object.fromEntries([]) as { transferable: false }),\n", SUIT_ESYA, "E1"),
     ("Z7 · izleyiciye Classic süzgeci", IZLEYICI,
      "prisma.activeMission.findMany({ where: { rulesVersion: 'SK_1', status: 'OPEN' } })",
      "prisma.activeMission.findMany({ where: { rulesVersion: 'SK_1', status: 'OPEN', skMode: { not: null } } })",
