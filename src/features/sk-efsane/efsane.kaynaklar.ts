@@ -58,7 +58,9 @@ export interface KlavyeKaynagi {
   /**
    * Oy ağırlığının klavye payı: oyuncunun klavyelerine forge'da harcanan
    * KEYS (başarısız strike'lar ve yakılıp Satoshi's Keyboard'a dönen PAL'in
-   * forge KEYS'i dâhil; Master sayılmaz — ⓘ `vote.weight`).
+   * forge KEYS'i dâhil; Master sayılmaz — ⓘ `vote.weight`). Malzeme olarak
+   * harcanan kopya (`CONSUMED`) sayılmaz ve KEYS'i hayatta kalana taşınmaz
+   * (DERSLER KARAR 47).
    */
   forgeKeyUnits(tx: Tx, userId: string): Promise<bigint>;
 }
@@ -181,9 +183,15 @@ const KLAVYE_URETIM: KlavyeKaynagi = {
     }
   },
   async forgeKeyUnits(tx, userId) {
-    // Master sayılmaz; kaybedilmiş Satoshi's Keyboard (legend + EMBER) sayılmaz.
+    // Master sayılmaz; kaybedilmiş Satoshi's Keyboard (legend + EMBER) sayılmaz;
+    // malzeme olarak harcanan kopya (CONSUMED) sayılmaz (KARAR 47).
     const r = await tx.skKeyboard.aggregate({
-      where: { userId, kind: SkForgeKind.KEYBOARD, NOT: { legend: true, status: SkKeyboardStatus.EMBER } },
+      where: {
+        userId,
+        kind: SkForgeKind.KEYBOARD,
+        status: { not: SkKeyboardStatus.CONSUMED },
+        NOT: { legend: true, status: SkKeyboardStatus.EMBER },
+      },
       _sum: { keysSpent: true },
     });
     return BigInt((r._sum.keysSpent ?? new Prisma.Decimal(0)).toFixed(0));
