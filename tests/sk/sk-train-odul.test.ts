@@ -52,12 +52,15 @@ const IZ = 'UCT88WB1';
 const BAGLI = 'sk_train_odul_bagli_00000001';
 const BAGLI2 = 'sk_train_odul_bagli_00000002';
 const MISAFIR = 'sk_train_odul_misafir_000001';
+/** KARAR 36: e-posta yolu `connectedAt` yazmış ama Apple/Google kanıtı (`provider`) yok → bağlı DEĞİL. */
+const EPOSTA = 'sk_train_odul_eposta_0000001';
 
 async function kullanici(uid: string, bagli: boolean) {
   await prisma.user.create({
     data: { id: uid, username: uid.slice(-20), email: null, isGuest: !bagli, identities: { anonymous: [uid] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') },
   });
-  if (bagli) await prisma.skWallet.create({ data: { userId: uid, connectedAt: new Date() } });
+  // "Bağlı" tek tanımı (KARAR 36, `sk-ilerleme/hesap.ts`): `connectedAt` + `provider` (APPLE|GOOGLE).
+  if (bagli) await prisma.skWallet.create({ data: { userId: uid, connectedAt: new Date(), provider: 'APPLE' } });
 }
 
 /** Depo tablosunun satırları (dört sabit + TS-K içerik satırları, hepsi null) + verilen satırlar (aynı olay ezilir). */
@@ -124,6 +127,8 @@ beforeAll(async () => {
   await kullanici(BAGLI, true);
   await kullanici(BAGLI2, true);
   await kullanici(MISAFIR, false);
+  await kullanici(EPOSTA, false);
+  await prisma.skWallet.create({ data: { userId: EPOSTA, connectedAt: new Date() } });
 }, 180_000);
 
 afterAll(async () => {
@@ -202,6 +207,13 @@ describe('S · satır varken (test tablosu)', () => {
     await expect(odulYaz(MISAFIR, { olay: TRAIN_ODUL_OLAYLARI.turKapandi, anahtar: ODUL_ANAHTARI('m1'), refId: 'm1' }, t)).resolves.toBeUndefined();
     expect(await mutasyonlar(MISAFIR)).toHaveLength(0);
     expect(await kozmetikler(MISAFIR)).toHaveLength(0);
+  });
+
+  it('KARAR 36: yalnız e-posta bağlı (connectedAt var, provider yok) → hiçbir şey', async () => {
+    const t = tablo({ olay: TRAIN_ODUL_OLAYLARI.turKapandi, gold: 9, rozetId: 'train-test-eposta', sezon: null });
+    await expect(odulYaz(EPOSTA, { olay: TRAIN_ODUL_OLAYLARI.turKapandi, anahtar: ODUL_ANAHTARI('e1'), refId: 'e1' }, t)).resolves.toBeUndefined();
+    expect(await mutasyonlar(EPOSTA)).toHaveLength(0);
+    expect(await kozmetikler(EPOSTA)).toHaveLength(0);
   });
 
   it('rozet: SK_COSMETIC + varyant; aynı rozet ikinci olayda basılmaz', async () => {
