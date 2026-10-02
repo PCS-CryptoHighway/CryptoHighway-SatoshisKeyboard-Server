@@ -62,11 +62,14 @@ import {
 } from './terminal.adapter';
 import { kaydiImzalaVarsa } from './terminal.imza';
 import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
+import { duelloKaldiraci } from '../sk-arena/mac.klavye'; // Server-3: düello kaldıracı anlık görüntüden
+import { odakKaldiraci } from '../sk-lfk/lfk.klavye'; // Server-3: FOCUS kaldıracı seanstan
 import { EN_AZ_TEMINAT_P1X } from '../sk-arena/mac.rules'; // M4 · S5-c
 import { akisOlayi } from '../sk-akis/akis.service'; // M3-S4-D
 import { AKIS_ESIK_USD, AKIS_PENCERE_MS } from '../sk-akis/akis.rules'; // M3-S4-D
 import { terminalFiyatKaynagi, type TerminalFiyatKaynagi } from './terminal.fiyat';
 import {
+  FUN_KALDIRACI,
   GIZLILIK_YOK,
   VARSAYILAN_KLAVYE,
   ayBasi,
@@ -388,6 +391,19 @@ export async function kotasyon(uid: string, b: KotasyonGovdesi, kaynak: Terminal
   return { ...q, leverage, battery, markPrice: f.price, priceAt: new Date(f.at).toISOString(), keyboard: klavyeOzeti(kb) };
 }
 
+/**
+ * Maç pozisyonunun kaldıracı — maçın başında donmuş anlık görüntü (Server-3
+ * birleşimi, 2026-10-02): FOCUS seansın `leverage`ı (S5-a′ `odakKaldiraci`),
+ * DUEL oyuncunun tarafı (S5-c′ `duelloKaldiraci`). Kuşanılı klavyeyi maç
+ * ortasında değiştirmek kaldıracı değiştirmez. ROYALE bugün K1 (`royale.ts`
+ * sabit — ayrı dilim). Satır yoksa Fun 1,0×.
+ */
+async function macKaldiraci(uid: string, mac: MacBaglami): Promise<number> {
+  if (mac.context === 'FOCUS') return (await odakKaldiraci(mac.matchId)) ?? FUN_KALDIRACI;
+  if (mac.context === 'DUEL') return (await duelloKaldiraci(mac.matchId, uid)) ?? FUN_KALDIRACI;
+  return FUN_KALDIRACI;
+}
+
 // ── POST /positions ─────────────────────────────────────────────────────────
 export async function pozisyonAc(
   uid: string,
@@ -401,8 +417,9 @@ export async function pozisyonAc(
   const onceki = await prisma.activeMission.findUnique({ where: { userId_clientKey: { userId: uid, clientKey: b.clientKey } }, include: KLAVYELI });
   if (onceki) return { yeni: false, dto: pozisyonDto(onceki, now.getTime()) };
 
-  // S2-b': terminal açılışı kuşanılmış klavyeyle (maç pozisyonu bugün varsayılan
-  // yuvada kalır — maç kaldıracı M4 dilimlerinin işi, `mac.rules` bankrolü 1,0× ölçer).
+  // S2-b': terminal açılışı kuşanılmış klavyeyle. Maç pozisyonu varsayılan YUVADA
+  // kalır (klavyenin maç dışı tek açık pozisyonunu doldurmaz); kaldıracı maçın
+  // anlık görüntüsünden (`macKaldiraci`).
   const kb = b.matchId ? null : await kusanilmisKlavye(uid, now);
   if (modKlavyeSorunu(b.mode, kb)) throw denemeRankedde();
   modKapisi(b.mode);
@@ -423,7 +440,9 @@ export async function pozisyonAc(
 
   const margin = centTeminat(b.margin);
   const id = randomUUID();
-  const leverage = klavyeKaldiraci(kb);
+  // Server-3 birleşimi: maç pozisyonu maçın DONMUŞ kaldıracıyla açılır (batarya maç
+  // girişinde o kaldıraçla alındı); maç dışı açılış kuşanılmış klavyeden (S2-b').
+  const leverage = mac ? await macKaldiraci(uid, mac) : klavyeKaldiraci(kb);
   const keyboardId = kb?.id ?? VARSAYILAN_KLAVYE;
   const pos = openPosition({
     id,
@@ -482,8 +501,11 @@ export async function pozisyonAc(
       // S1-h30: Classic'in SK_1 satırı (kaynak MARKETPLACE, SK klavyesi yok)
       // bu yuvayı DOLDURMAZ — Classic'in çoklu pozisyonu klavyeye bağlı değil
       // (not §3.5). Kural yalnız terminalin kendi satırlarını sayar.
+      // Server-3 birleşimi: maç pozisyonu da yuvayı doldurmaz (`matchId: null`) — maç
+      // bankrolundan açılır, bataryası maç girişinde alındı; kuşanma ekranı
+      // (`kusanma.service` › `acikPozisyonlar`) aynı yuvayı aynı kuralla gösterir.
       const acik = await tx.activeMission.findFirst({
-        where: { userId: uid, rulesVersion: 'SK_1', source: 'SK_TERMINAL', status: 'OPEN', ...klavyeYuvasiKosulu(keyboardId) },
+        where: { userId: uid, rulesVersion: 'SK_1', source: 'SK_TERMINAL', status: 'OPEN', matchId: null, ...klavyeYuvasiKosulu(keyboardId) },
         select: { id: true },
       });
       if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
@@ -537,7 +559,10 @@ export async function pozisyonAc(
   }
   const s = await prisma.activeMission.findUniqueOrThrow({ where: { id }, include: KLAVYELI });
   terminalOlayiYayinla('CREATED', s);
-  await seriyiIsle(uid, id);
+  // Server-3 birleşimi (KARAR 3 · arşiv KARAR 23 "biten deneyim tek Daily Streak'i
+  // tetikler"): maç pozisyonu seriyi AYRICA işlemez — maçın kendisi tek tetiktir
+  // (düello/royale bitişi `m4.seri`, odak seansı başlangıcı `lfk.service`).
+  if (!mac) await seriyiIsle(uid, id);
   return { yeni: true, dto: pozisyonDto(s, now.getTime()) };
 }
 

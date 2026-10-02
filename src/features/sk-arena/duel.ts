@@ -57,7 +57,7 @@ import {
   stakeAl,
 } from './mac.service';
 import { bekleyenSerileriIsle } from './m4.seri';
-import { macKlavyesi, type MacKlavyesi } from './mac.klavye';
+import { macKlavyesi, macKlavyesiHazirla, type MacKlavyesi } from './mac.klavye';
 import { dereceYaz, dereceler, duelloDeltalari } from './rating';
 
 const bulunamadi = () => new HttpError(404, 'Duel not found', undefined, 'DUEL_NOT_FOUND');
@@ -72,6 +72,7 @@ export type Bekleyen = { userId: string; elo: number };
 /** İki bekleyenden LIVE düello. Ödeyemeyen tarafın kimliği hatanın `details.userId`sindedir. */
 export async function duelloKur(a: Bekleyen, b: Bekleyen, durationS: number, market: MarketId, now: Date): Promise<SkDuel> {
   const endsAt = new Date(now.getTime() + durationS * 1000);
+  await Promise.all([macKlavyesiHazirla(a.userId, now), macKlavyesiHazirla(b.userId, now)]);
   const duel = await prisma.$transaction(async (tx) => {
     const [ka, kb] = [await macKlavyesi(tx, a.userId, now), await macKlavyesi(tx, b.userId, now)];
     const d = await tx.skDuel.create({

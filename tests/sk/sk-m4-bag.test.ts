@@ -45,6 +45,7 @@ import type { BtcFallEvent } from '../../src/features/photon/mergefall/v2.deneti
 import { SK_BTC_FALL_BAYRAGI } from '../../src/features/photon/mergefall/v2.route';
 import { finishBtcFall, startBtcFall } from '../../src/features/photon/mergefall/v2.service';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
+import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../../src/features/sk-klavye/kusanma.service';
 import { SK_ARENA_BAYRAGI } from '../../src/features/sk-arena/arena.route';
 import { ARENA } from '../../src/features/sk-arena/arena.rules';
 import { BTC_FALL, dropTier, mergePoints, openingTier } from '../../src/features/sk-arena/btc-fall.rules';
@@ -229,7 +230,8 @@ beforeAll(async () => {
   await klavyeTak(A, 'paragon', 3);
   await klavyeTak(P, 'paragon', 3);
   await klavyeTak(D, 'standard', 2);
-  for (const b of [SK_KAPI_BAYRAGI, SK_TERMINAL_BAYRAGI, SK_ARENA_BAYRAGI, 'SK_MERGE_FALL_ENABLED', SK_BTC_FALL_BAYRAGI, PHOTON_FLAG]) await bayrak(b, true);
+  // Server-3 birleşimi: maçın klavyesi S2-b′ bayrağına bağlı (`mac.klavye`); kapalıyken herkes Fun 1,0×.
+  for (const b of [SK_KAPI_BAYRAGI, SK_TERMINAL_BAYRAGI, SK_ARENA_BAYRAGI, 'SK_MERGE_FALL_ENABLED', SK_BTC_FALL_BAYRAGI, PHOTON_FLAG, SK_TERMINAL_KLAVYE_BAYRAGI]) await bayrak(b, true);
   publishSpy = jest.spyOn(publisher, 'publish').mockImplementation(async () => 0);
   lbSpy = jest.spyOn(leaderboardQueue, 'add').mockImplementation(async () => ({}) as never);
 }, 120_000);

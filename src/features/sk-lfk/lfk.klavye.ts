@@ -19,23 +19,22 @@
  *    Kapalıyken LSA bugünkü gibi Standard +0 — terminal pozisyonu klavyeye
  *    bağlanmadan bataryayı kaldıraçla almak oyuncuya bedelsiz yük olurdu.
  *
- * ⚠ BİRLEŞİM (orkestra): S2-b′ `kusanma.service` `kusanilmisKlavye(uid, now)`
- *   (bayrak + `trialIsle` + aynı kullanılabilirlik kuralı) `sk`ye inince
- *   `odakKlavyesi`nin gövdesi ona bağlanır — tek satır, burada. Terminalin maç
- *   dalı FOCUS pozisyonunu `odakKaldiraci(matchId)` ile açar (S2-b′ maç
- *   pozisyonunu bilerek varsayılan yuvada bıraktı: "maç kaldıracı M4 dilimlerinin
- *   işi"); bayrak o satır inmeden açılmaz.
+ * BİRLEŞİM (Server-3 dalgası, 2026-10-02): `odakKlavyesi` S2-b′'nin
+ *   `kusanma.service` `kusanilmisKlavye(uid, now)`una bağlandı (bayrak +
+ *   `trialIsle` + aynı kullanılabilirlik kuralı — terminalle TEK cevap). Terminalin
+ *   maç dalı FOCUS pozisyonunu `odakKaldiraci(matchId)` ile açar (seansa donmuş
+ *   kaldıraç; `terminal.service` `macKaldiraci`).
  */
 import { SkKeyboardStatus, type SkKeyboard } from '@prisma/client';
 
 import prisma, { type TxOnly } from '../../core/config/db';
-import { skModulAcikMi } from '../sk/sk.service';
 import { ENUM_TIER } from '../sk-klavye/klavye.service';
+import { kusanilmisKlavye, SK_TERMINAL_KLAVYE_BAYRAGI, type KusanilmisKlavye } from '../sk-klavye/kusanma.service';
 import { displayName, leverageOf, type Tier } from '../sk-klavye/keyboard.rules';
 import { FUN_KALDIRACI, funBataryasi, type Batarya } from '../sk-terminal/terminal.rules';
 
-/** S2-b′'nin bayrağı (`kusanma.service` `SK_TERMINAL_KLAVYE_BAYRAGI` ile aynı ad). */
-export const KLAVYE_BAG_BAYRAGI = 'SK_TERMINAL_KLAVYE_ENABLED';
+/** S2-b′'nin bayrağı (`kusanma.service` `SK_TERMINAL_KLAVYE_BAYRAGI`; tek tanım orada). */
+export const KLAVYE_BAG_BAYRAGI = SK_TERMINAL_KLAVYE_BAYRAGI;
 
 export interface OdakKlavyesi {
   /** `SkKeyboard.id`; null = varsayılan yuva (Standard +0). */
@@ -47,8 +46,6 @@ export interface OdakKlavyesi {
   leverage: number;
   battery: Batarya;
 }
-
-type KlavyeAlani = Pick<SkKeyboard, 'id' | 'kind' | 'status' | 'trialEndsAt' | 'tier' | 'plus' | 'serial' | 'legend'>;
 
 const kullanilabilir = (k: Pick<SkKeyboard, 'kind' | 'status' | 'trialEndsAt'>, now: Date) =>
   k.kind === 'KEYBOARD' && k.status === SkKeyboardStatus.ACTIVE && (k.trialEndsAt == null || k.trialEndsAt > now);
@@ -65,8 +62,8 @@ function varsayilan(): OdakKlavyesi {
   };
 }
 
-function klavyeden(k: KlavyeAlani): OdakKlavyesi {
-  const tier = ENUM_TIER[k.tier];
+function klavyeden(k: KusanilmisKlavye): OdakKlavyesi {
+  const tier = k.tier;
   const leverage = leverageOf(tier, k.plus);
   return {
     keyboardId: k.id,
@@ -80,13 +77,14 @@ function klavyeden(k: KlavyeAlani): OdakKlavyesi {
 }
 
 /**
- * LSA seansının klavyesi. `db` verilirse (odak başlatma transaction'ı) okuma
- * onun içinde koşar; seans okunanı dondurur.
+ * LSA seansının klavyesi — terminalin `kusanilmisKlavye`siyle aynı cevap
+ * (bayrak kapalı / kuşanılı yok / kullanılamaz → varsayılan yuva). Seans
+ * okunanı dondurur. Transaction DIŞINDA çağrılır (`trialIsle` kendi
+ * transaction'ını açar).
  */
-export async function odakKlavyesi(uid: string, now: Date, db: TxOnly | typeof prisma = prisma): Promise<OdakKlavyesi> {
-  if (!(await skModulAcikMi(uid, KLAVYE_BAG_BAYRAGI))) return varsayilan();
-  const k = await db.skKeyboard.findFirst({ where: { userId: uid, equipped: true } });
-  return k && kullanilabilir(k, now) ? klavyeden(k) : varsayilan();
+export async function odakKlavyesi(uid: string, now: Date): Promise<OdakKlavyesi> {
+  const k = await kusanilmisKlavye(uid, now);
+  return k ? klavyeden(k) : varsayilan();
 }
 
 /**
@@ -106,7 +104,7 @@ export async function kurulKlavyeleri(userIds: readonly string[], now: Date): Pr
 
 /**
  * Terminalin maç dalı için: FOCUS maçının donmuş kaldıracı (seans yoksa null).
- * Bugün çağıran yok — S2-b′ birleşince terminal FOCUS pozisyonunu bununla açar.
+ * Terminalin maç dalı FOCUS pozisyonunu bununla açar (`terminal.service` `macKaldiraci`).
  */
 export async function odakKaldiraci(matchId: string, db: TxOnly | typeof prisma = prisma): Promise<number | null> {
   const s = await db.skFocusSession.findUnique({ where: { id: matchId }, select: { leverage: true } });

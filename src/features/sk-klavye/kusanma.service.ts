@@ -98,10 +98,14 @@ export interface KusanmaDurumu {
   openPositionId: string | null;
 }
 
-/** Açık terminal pozisyonları (maç dışı), klavye başına: `keyboardRef` → pozisyon id. null anahtar = varsayılan yuva. */
+/**
+ * Açık terminal pozisyonları (maç dışı), klavye başına: `keyboardRef` → pozisyon id. null anahtar = varsayılan yuva.
+ * Yalnız terminalin kendi satırları (`source: 'SK_TERMINAL'`): S1-h30'un Classic SK_1 satırı (kaynak
+ * MARKETPLACE, klavyesiz) yuvayı doldurmaz — terminal açılışının "klavye başına tek açık" kuralıyla aynı.
+ */
 async function acikPozisyonlar(uid: string): Promise<Map<string | null, string>> {
   const acik = await prisma.activeMission.findMany({
-    where: { userId: uid, rulesVersion: 'SK_1', status: 'OPEN', matchId: null },
+    where: { userId: uid, rulesVersion: 'SK_1', source: 'SK_TERMINAL', status: 'OPEN', matchId: null },
     select: { id: true, keyboardRef: true },
     orderBy: { openedAt: 'asc' },
   });

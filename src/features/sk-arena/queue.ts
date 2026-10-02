@@ -31,7 +31,7 @@ import { skDegisti } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { duelloKur, duelloPiyasasi, type Bekleyen } from './duel';
 import type { MarketId } from '../sk-cekirdek/sk.config';
-import { macKlavyesi } from './mac.klavye';
+import { macKlavyesi, macKlavyesiHazirla } from './mac.klavye';
 import { DUELLO_PIYASALARI, KUYRUK_SURESI_MS, MAC_BANKROLU_P1X, duelloPiyasasiGecerliMi, duelloSuresiGecerliMi, eslesmeAraligi, etkinPiyasa } from './mac.rules';
 import { canliFiyat, hesapVarMi, mesgulHatasi, mesgulMu, piyasaKapali } from './mac.service';
 import { derece } from './rating';
@@ -95,6 +95,7 @@ export async function rovans(uid: string, duelId: string, kaynak: TerminalFiyatK
 
 /** Kuyruğa girmeden para ve batarya sınanır — kör bekleme yok. Batarya kuşanılmış klavyeden. */
 async function onKontrol(uid: string, now: Date): Promise<void> {
+  await macKlavyesiHazirla(uid, now);
   const [core, gold, klavye] = await Promise.all([
     prisma.memoryCore.findUnique({ where: { userId: uid }, select: { p1xBalance: true } }),
     prisma.userItem.aggregate({ where: { userId: uid, item: { itemCode: 'GOLD' } }, _sum: { quantity: true } }),

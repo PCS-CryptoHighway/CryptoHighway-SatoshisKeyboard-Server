@@ -10,28 +10,39 @@
  *  · Kuşanılmış klavye yoksa (ya da deneme süresi bitmiş / EMBER) maç Fun
  *    varsayılanıyla oynanır: Standard +0 = 1,0×, 1 gold (K3) — kademe/plus
  *    `null` döner, uydurulmaz.
- *  · ⚠ Okuma bugün `sk-klavye/klavye.service.kusanilmisKlavye`dan; S2-b'nin
- *    `kusanma.service`i `sk`ye inince bu fonksiyonun gövdesi ona bağlanır
- *    (tek satır). Terminalin maç dalındaki pozisyon kaldıracı (`terminal.service`
- *    `FUN_KALDIRACI`) S2-b''nindir; o dal maç kaldıracını `duelloKaldiraci`
- *    ile okur.
+ *  · BİRLEŞİM (Server-3 dalgası, 2026-10-02): okuma S2-b'nin `kusanma.service`
+ *    kuralından — terminalle TEK cevap: `SK_TERMINAL_KLAVYE_ENABLED` kapalıyken
+ *    maç Fun varsayılanıyla kurulur (bataryayı kaldıraçla alıp pozisyonu 1,0×
+ *    açmak oyuncuya bedelsiz yük olurdu); açıkken kuşanılı klavye kuruluş
+ *    transaction'ında `FOR SHARE` kilidiyle okunur (`kusanilmisKilitli`).
+ *    Biten deneme önce işlenir (`macKlavyesiHazirla` → `trialIsle`, transaction
+ *    DIŞINDA): kuşanılı deneme düştüyse oyuncunun kendi klavyesi gelir.
+ *  · Terminalin maç dalı pozisyon kaldıracını anlık görüntüden okur
+ *    (`duelloKaldiraci`, `terminal.service` `macKaldiraci`): düello ortasında
+ *    klavye değiştirmek kaldıracı değiştirmez — batarya maç başında o
+ *    kaldıraçla alındı.
  */
 import prisma, { type Tx, type TxOnly } from '../../core/config/db';
+import { skModulAcikMi } from '../sk/sk.service';
+import { trialIsle } from '../sk-ilerleme/deneme.service';
 import { leverageOf, type Tier } from '../sk-klavye/keyboard.rules';
-import { ENUM_TIER, kusanilmisKlavye } from '../sk-klavye/klavye.service';
+import { kusanilmisKilitli, SK_TERMINAL_KLAVYE_BAYRAGI } from '../sk-klavye/kusanma.service';
 import { FUN_KALDIRACI } from '../sk-terminal/terminal.rules';
 import { macBataryasi } from './mac.rules';
 
 export type MacKlavyesi = { tier: Tier | null; plus: number | null; leverage: number; batteryGold: number };
 
-/** Oyuncunun maça götürdüğü klavye (yoksa Fun varsayılanı). */
+/** Maç okumasından ÖNCE, transaction DIŞINDA: biten deneme EMBER (terminalin `kusanilmisKlavye` sırası). */
+export async function macKlavyesiHazirla(uid: string, now: Date): Promise<void> {
+  if (await skModulAcikMi(uid, SK_TERMINAL_KLAVYE_BAYRAGI)) await trialIsle(uid, now);
+}
+
+/** Oyuncunun maça götürdüğü klavye (bayrak kapalı / kuşanılı yok / kullanılamaz → Fun varsayılanı). */
 export async function macKlavyesi(tx: TxOnly, uid: string, now: Date): Promise<MacKlavyesi> {
-  const k = await kusanilmisKlavye(tx, uid);
-  const gecerli = k && k.status === 'ACTIVE' && (k.trialEndsAt == null || k.trialEndsAt.getTime() > now.getTime());
-  if (!gecerli) return { tier: null, plus: null, leverage: FUN_KALDIRACI, batteryGold: macBataryasi(FUN_KALDIRACI) };
-  const tier = ENUM_TIER[k.tier];
-  const leverage = leverageOf(tier, k.plus);
-  return { tier, plus: k.plus, leverage, batteryGold: macBataryasi(leverage) };
+  const k = (await skModulAcikMi(uid, SK_TERMINAL_KLAVYE_BAYRAGI)) ? await kusanilmisKilitli(tx, uid, now) : null;
+  if (!k) return { tier: null, plus: null, leverage: FUN_KALDIRACI, batteryGold: macBataryasi(FUN_KALDIRACI) };
+  const leverage = leverageOf(k.tier, k.plus);
+  return { tier: k.tier, plus: k.plus, leverage, batteryGold: macBataryasi(leverage) };
 }
 
 /** Düelloda bir tarafın kaldıracı (maç başındaki anlık görüntü; eski satırda Fun 1,0×). */
