@@ -106,6 +106,55 @@ POST /sk/wallet/link gövdesi += birthDate?: "YYYY-MM-DD"    // yalnız doğum t
 - CH yolundan bağlanan hesap SK'de "bağlı" sayılmaz (`connectedAt` boş) ⇒ trial başlamaz, `bagliMi` kapıları (paket açma, görev) `ACCOUNT_REQUIRED` der; oyuncu sheet'ten Apple/Google bağlayınca açılır. `SkWalletProvider` yalnız APPLE/GOOGLE — e-posta bağlamasını "bağlı" saymak ayrı karar (öneri: dersle karara bağlanmalı; bu dalda dokunulmadı). **→ KAPANDI 2026-10-02: DERSLER KARAR 36 (e-posta bağlı DEĞİL; tek tanım Apple/Google), uygulama üstteki bölümde.**
 - `tools/nobet/sk_arcade_mutasyon.py` **W1** çapası tabanda zaten tutmuyor (`return durum(satir, hesap, null)` → kod M2'de `return govde(uid, durum(…))` oldu); bu dalda dokunulmadı.
 
+## 2026-10-01 · PLAY-PARA · Google Play paket sahipliği (dal `sk-play-paket` ← `origin/sk` @ `07838f36`, worktree `../Server-play-paket`; Opus 5.5 · High) · **`sk`ye BİRLEŞMEDİ — orkestra**
+
+**Ölçüm (önce):** yeni test `tests/purchase/google-paket-sahipligi.test.ts` taban kodda **9/11 kırmızı**; çekirdek iddia: aynı oyuncunun İKİNCİ Google PACK makbuzu `200 delivered:true` (Expected false · Received true) — RN A-16 bulgu 2'nin sunucu yarısı. Kök: sunucu her teslimden sonra `storeProviderService.consume` çağırıyor; GOOGLE adapter'ında bu `purchases.products.consume` ⇒ paket Play'de tükeniyor, oyuncu yeniden alabiliyor; Google `originalTransactionId` vermediği için 21.300 kapısı (`redownload.noRegrant`) hiç tetiklenmiyor.
+
+**Plan (uygulama sırası; her adım commit + bu satır):**
+- S1 · adapter: `IStoreAdapter.acknowledgePurchase?` (add-only, isteğe bağlı) · Google `purchases.products.acknowledge` · Mock log · `storeProviderService.acknowledge()` (adapter'da yoksa no-op). Apple adapter'ına dokunulmaz.
+- S2 · `purchase.service`: Play'de bitirme tek yardımcıdan — **GOOGLE + PACK → acknowledge**, gerisi (Apple dahil) AYNEN consume. İki yer: yeni teslim + idempotent tekrar.
+- S3 · GOOGLE PACK sahiplik kapısı (idempotency + 21.300'den SONRA, 410 kapılarından ÖNCE): oyuncunun bu pakette geri alınmamış `COMPLETED` satırı varsa (sağlayıcı fark etmez) yeni makbuz teslim edilmez → `200 {…öncekiSatır, delivered:false, outcome:'ALREADY_OWNED'}`; sunucu o makbuzu ne consume ne acknowledge eder (Play 3 günde iade eder — teslim edilmeyen ödeme tutulmaz); kalıcı iz `PurchaseIncident` stage `google_pack_already_owned` (aynı makbuz için tek satır). Dayanak KARAR 19 (a)+(c): bozuk/eksik durum başarı gibi gösterilmez, ödeme sessizce kaybolmaz, kalıcı kayıt.
+- S4 · `GET /purchases/packs/catalog` her pakete `owned` (add-only; oturumdaki oyuncunun geri alınmamış `COMPLETED` satırı).
+- S5 · kanıt: yeni test yeşil · Apple PACK testleri yeşil · REFUNDED/`status` sözleşmesi (`geri-alinmis-satin-alma`) yeşil · mutasyon (sahiplik kapısı silinir → kırmızı) · `tsc` 0 · tam süit (`node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`; `--runInBand` ORKESTRA Tuzaklar'da YASAK — OOM) taban ile karşılaştırmalı · pre-push `< /dev/null`.
+
+**Ortam:** test DB `cryptohighway_sk_playpara_test` (`-T cryptohighway_sk_test` + `migrate deploy`) · kendi Redis'im `127.0.0.1:6407` `--save ''` (PID kayıtlı; iş bitince yalnız o PID) · `node_modules` APFS klonu + `prisma generate` · Google adapter test modunda mock (gerçek Play çağrısı yok).
+
+**Uygulandı** — `c1723b6f` (S1–S4 + test) · `855e91cc` (iz yardımcısı `purchase()`ın altına: `tests/purchase/purchase-incident.test.ts` dosyadaki İLK `prisma.purchaseIncident`i "para alındı, ürün yok" kaydı sayıp yapısını çiviliyor) · `e6abe26c` (orkestra isteğiyle `origin/sk` 24b2d3c7 birleşti; çakışma yalnız DURUM; `prisma generate` + test DB'ye `20261010120000_sk_m5`) · `a5b52e86` (katalog `select`i AYNEN kaldı — RN A-16 `sunucu-aynasi/uret.mjs` o bloğu okuyor, `id` eklemek birleşimde mağaza nöbetini kırardı; sahiplik ayrı sorguda paket `key`iyle).
+
+| Parça | Ne |
+|---|---|
+| `store-provider` | `IStoreAdapter.acknowledgePurchase?` (isteğe bağlı) · Google `purchases.products.acknowledge` · Mock log · `storeProviderService.acknowledge()` (karşılığı olmayan sağlayıcıda no-op). Apple adapter'ı değişmedi. |
+| `purchase.service` › `saglayicidaBitir` | GOOGLE + PACK → acknowledge; Apple (her tip) ve Google ITEM/TOPUP → AYNEN consume. Yeni teslim + idempotent tekrar aynı yardımcıdan. |
+| `purchase.service` › Google sahiplik kapısı | idempotency + 21.300'den sonra, 410 kapılarından önce: oyuncunun bu pakette geri alınmamış `COMPLETED` satırı varsa (sağlayıcı fark etmez) yeni Google makbuzu → `200 {…sahip olunan satır, delivered:false, outcome:'ALREADY_OWNED'}`; satır doğmaz, Gold değişmez, makbuz ne consume ne acknowledge (Play 3 günde iade eder); iz `PurchaseIncident` stage `google_pack_already_owned` (`resolvedAt` + not; aynı makbuz için tek satır; yazım hatası cevabı düşürmez). |
+| `GET /purchases/packs/catalog` | her pakete `owned` (add-only; oturumdaki oyuncu, geri alınmamış `COMPLETED`). Mevcut alanlar ve `select` aynı. |
+
+| Kanıt | Sonuç |
+|---|---|
+| Kırmızı önce (taban 07838f36) | `tests/purchase/google-paket-sahipligi.test.ts` **9/11 kırmızı**; çekirdek: ikinci Google makbuzu `delivered` Expected false · Received **true** |
+| Yeni test (son ağaç) | **11/11** — ikinci makbuz teslim yok (satır/Gold/iz) · aynı onaylanmamış makbuz tekrar → tek iz · ikinci makbuzda consume/ack 0 · kullanıcı başına · REFUNDED sahiplik değil · iOS'ta alınan paket Play'de ikinci kez verilmez · GOOGLE PACK ack (consume 0) · idempotent tekrar ack · **APPLE: consume 2, ack 0, yeni ilk işlem yine teslim** · katalog `owned` true/false/REFUNDED |
+| Mutasyon (son ağaç `a5b52e86`) | **6/6 kırmızı**: sahiplik kapısı kapalı (4) · Google PACK yine consume (2) · REFUNDED'i de sayar (1) · iz tekilliği yok (1) · katalog owned hep false (1) · ikinci makbuz Play'de acknowledge (1); `git diff` temiz |
+| Apple / REFUNDED sözleşmesi | `pack-purchase` · `geri-alinmis-satin-alma` (O-4 `status`) · `purchase-incident` · `bekleyen-teslim` · `season-orphan-incident` · `sk-h2o` yeşil |
+| `tsc` | **0** |
+| RN A-16 mağaza aynası (`uret.mjs --dogrula --server ../Server-play-paket`) | 🟢 birebir |
+| iOS `para_yolu_plan_guard` | dizin düzeyinde türetir; `purchase/` zaten kapsamda, yeni dizin yok → etkisi yok (kod okundu; koşulmadı) |
+| **Tam süit** (`a5b52e86`; `node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js --verbose=false`, 2573 s, yük 236 iken başladı) | `Test Suites: 3 failed, 573 passed, 576 total` · `Tests: 17 failed, 6806 passed, 6823 total` |
+| 3 kırmızı süit | `apple-hazirlik` · `apple-iki-ortam` · `apple-jws-butunlugu` — **saf `origin/sk` 24b2d3c7'de (ayrı worktree `Server-play-taban`) aynı 17 kırmızı / 3 süit**: worktree'lerde `secrets/apple-root-ca` yok (ortam; `secrets/` gizli değer taşıdığı için bağlanmadı) ⇒ **dal kaynaklı kırmızı 0** |
+| pre-push (`bash tools/hooks/pre-push < /dev/null`, 162 s) | tsc src/scripts ✅ · nöbetler ✅ · **plan kapıları 24'ten 1 🔴 `kaynak_haritasi_kapisi`**: `~/.claude/plans/fazlar/00-INDEKS-2.0.md` diskte olmayan 2 belgeye işaret ediyor (`YERLESIM-TABLOSU.md` · `anatomi-tuvali/SPEC.md` — 1.3 belgeleri, CLAUDE.md'ye göre girdi değil). **Saf `origin/sk` 24b2d3c7'de de aynı kırmızı** ⇒ dal kaynaklı değil; plan deposu orkestranın — şu an HER Server dalının pre-push'u bu kapıda durur. Push yapılmadı (`--no-verify` kullanılmadı). |
+
+**Sözleşme (istemciler için, bağlayıcı):**
+```
+POST /purchases  (provider GOOGLE, type PACK)
+  200 {…satır, delivered:true}                                  teslim · sunucu Play'de ACKNOWLEDGE eder · istemci bitirir (isConsumable:false)
+  200 {…aynı satır, delivered:false}                            aynı makbuz (idempotent) · bitir, tören yok
+  200 {…satır, delivered:false, status:REFUNDED|CANCELED}       geri alınmış · bitir, tören yok, "iade edildi" (iOS O-4 ile aynı)
+  200 {…sahip olunan satır, delivered:false, outcome:'ALREADY_OWNED'}
+                                                                paket oyuncuda zaten var · bu ödeme teslim edilmedi, sunucu onaylamadı
+                                                                · istemci BİTİRMEZ → Play 3 günde iade eder
+GET /purchases/packs/catalog → data[i].owned: boolean            (add-only; oturumdaki oyuncu, geri alınmamış COMPLETED)
+APPLE yolu: değişmedi (consume = no-op; acknowledge çağrılmaz; `outcome` hiç dönmez)
+```
+RN eşi: `sk-play-para` (`teslimKarari` bu tabloyu okur). iOS: değişiklik gerekmez; `owned` iOS kataloğunda da kullanılabilir (öneri, iş değil).
+
 ## 2026-10-01 · AJAN arayüz metninde marka sızıntısı (dal `sk-birlesim2`, worktree `../Server-birlesim2`, taban `0ac07240` = origin/sk 07838f36 + `sk-marka` + `sk-i18n-2`; Opus 5.5 · High) · **push YOK — orkestra iter** · iOS eşi `sk-i18n-ayna` (`../IOS-i18n`)
 - **Bulgu (orkestra):** pre-push `sk_marka_guard` K1 SIZINTI ×2 — `i18n/{en,tr}/ajan.json › gercekTakasSoyle` örnek komutu "buy 10 H2O on Jupiter" (KARAR 22 a).
 - **Ayrıştırıcı okundu:** Server'da ajan komut ayrıştırıcısı YOK (istemcide kalır: iOS `SKAjan.komut` + `SKAjanKomut.takasAyristir`, kaynak prototip `agent.ts`). Gerçek-takas dalı takas fiili + `\bjupiter\b|\bon-?chain\b|\bmy wallet\b|\breal\b` niteleyicisi ister → niteleyici GEREKLİ, ama sözlüğün rol kelimesi (`onChainSwap` "on-chain") zaten tanınıyor → **ayrıştırıcı değişmedi, yalnız örnek metin**. Ölçüldü (iOS çekirdek dosyaları `swiftc` ile, scratchpad harness): "buy 10 H2O on-chain" → `gercekTakasHazir(SOL→H2O, 10, to)` = "on Jupiter" ile birebir · niteleyicisiz "buy 10 H2O" → `oyunMuGercekMi`.

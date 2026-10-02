@@ -154,6 +154,30 @@ void _teslimKapsamKaniti;
 
 export type TransactionPayload = TransactionPayloadByType[PurchaseType];
 
+/**
+ * 🔴 SAĞLAYICIDA BİTİRME TEK YERDEN (PLAY-PARA · 2026-10-01 · RN A-16 bulgu 2).
+ *
+ * Sunucu her teslimden sonra `consume` çağırıyordu. Apple'da bu no-op; ama
+ * Google'da `purchases.products.consume` ⇒ tek seferlik PAKET Play'de
+ * tükeniyor, oyuncu aynı paketi yeniden satın alabiliyordu. Google'da tek
+ * seferlik ürün ACKNOWLEDGE edilir: Play sahipliği tutar ve ikinci satın
+ * alma Play'de hiç açılmaz.
+ *
+ * ⚠ Yalnız GOOGLE + PACK değişir. Apple (her tip) ve Google ITEM/TOPUP
+ *   (tekrar alınabilir) AYNEN consume ile kalır — iOS yolu değişmez.
+ */
+export const GOOGLE_PAKET_SAHIPLIGI_STAGE = 'google_pack_already_owned';
+
+const saglayicidaBitir = (
+  provider: PaymentProvider,
+  receipt: string,
+  providerProductId: string,
+  type: PurchaseType,
+): Promise<void> =>
+  provider === PaymentProvider.GOOGLE && type === PurchaseType.PACK
+    ? storeProviderService.acknowledge(provider, receipt, providerProductId)
+    : storeProviderService.consume(provider, receipt, providerProductId);
+
 export const purchase = async (data: unknown) => {
   try {
     ensurePermission('purchase/CREATE', { allowRoles: ['USER'] });
@@ -595,7 +619,12 @@ export const purchase = async (data: unknown) => {
       );
 
       try {
-        await storeProviderService.consume(command.provider, command.receipt, providerProductId);
+        await saglayicidaBitir(
+          command.provider,
+          command.receipt,
+          providerProductId,
+          existingPurchase.type,
+        );
         logger.info('purchase.consume.retry.success', {
           transactionId: validationResult.transactionId,
         });
@@ -665,6 +694,56 @@ export const purchase = async (data: unknown) => {
           status: oncekiHak.status,
         });
         return { ...oncekiHak, delivered: false };
+      }
+    }
+
+    // ═══ 🔴 GOOGLE · TEK SEFERLİK PAKET OYUNCU BAŞINA BİR KEZ ═══════════════
+    //     (PLAY-PARA · 2026-10-01 · RN A-16 bulgu 2, ÖLÇÜLDÜ)
+    //
+    // Yukarıdaki 21.300 kapısı Apple'ın "ilk işlem" bağına dayanır; Google
+    // böyle bir bağ VERMEZ (`google.adapter` `originalTransactionId`
+    // döndürmez) ve paket eskiden Play'de consume edildiği için oyuncu onu
+    // yeniden satın alabiliyordu: her alım yeni bir makbuz, her makbuz YENİ
+    // SATIŞ ⇒ `200 delivered:true` ⇒ tek seferlik paket iki kez verildi.
+    //
+    // KURAL: bu oyuncu bu paketi geri alınmamış (COMPLETED) bir satırla zaten
+    // taşıyorsa — sağlayıcı fark etmez — yeni Google makbuzu TESLİM EDİLMEZ.
+    // Satır doğmaz, sunucu bu makbuzu ne consume ne acknowledge eder:
+    // onaylanmayan Play alımını Google 3 gün içinde iade eder (teslim
+    // edilmeyen ödeme tutulmaz). Cevap `delivered:false` + `outcome:
+    // 'ALREADY_OWNED'` — istemci tören oynatmaz, işlemi BİTİRMEZ ve oyuncuya
+    // "paket zaten sende, bu ödeme iade edilecek" der.
+    //
+    // ⚠ REFUNDED/CANCELED satır sahiplik SAYILMAZ (iade sonrası yeniden alım
+    //   teslim edilir). ⚠ APPLE bu kapıya hiç girmez — iOS yolu değişmez.
+    if (
+      command.provider === PaymentProvider.GOOGLE &&
+      transactionPayload.type === PurchaseType.PACK
+    ) {
+      const sahipOlunan = await prisma.purchase.findFirst({
+        where: {
+          userId: command.userId,
+          type: PurchaseType.PACK,
+          packId: transactionPayload.packId,
+          status: PurchaseStatus.COMPLETED,
+        },
+        orderBy: { createdAt: 'asc' },
+      });
+      if (sahipOlunan) {
+        logger.warn('purchase.pack.google.alreadyOwned', {
+          transactionId: validationResult.transactionId,
+          ownedPurchaseId: sahipOlunan.id,
+          ownedProvider: sahipOlunan.provider,
+          packKey: transactionPayload.packKey,
+        });
+        await googlePaketSahipligiIziniYaz({
+          userId: command.userId,
+          transactionId: validationResult.transactionId,
+          productRef: providerProductId,
+          ownedPurchaseId: sahipOlunan.id,
+          packKey: transactionPayload.packKey,
+        });
+        return { ...sahipOlunan, delivered: false, outcome: 'ALREADY_OWNED' as const };
       }
     }
 
@@ -866,7 +945,12 @@ export const purchase = async (data: unknown) => {
     );
 
     try {
-      await storeProviderService.consume(command.provider, command.receipt, providerProductId);
+      await saglayicidaBitir(
+        command.provider,
+        command.receipt,
+        providerProductId,
+        transactionPayload.type,
+      );
       logger.info('purchase.consume.success', { transactionId: validationResult.transactionId });
     } catch (consumeError) {
       logger.error('purchase.consume.failed', {
@@ -879,6 +963,60 @@ export const purchase = async (data: unknown) => {
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'Purchase');
+  }
+};
+
+/**
+ * Sahip olunan paketin İKİNCİ Google ödemesi için kalıcı iz (KARAR 19 a+c:
+ * ödenmiş ama verilmemiş şey sessizce kaybolmaz). Satır doğar doğmaz
+ * `resolvedAt` taşır: karar o anda verilmiştir — sunucu ödemeyi onaylamadı,
+ * Google onaylanmamış alımı 3 gün içinde kendisi iade eder. Aynı makbuz
+ * (istemci her açılışta yeniden yollar) ikinci satır doğurmaz. Yazım hatası
+ * asıl cevabı düşürmez.
+ *
+ * ⚠ `purchase()`in ALTINDA durur: `tests/purchase/purchase-incident.test.ts`
+ *   dosyadaki İLK `prisma.purchaseIncident`i "para alındı, ürün yok" kaydı
+ *   sayar ve yapısını çiviler — bu iz o kayıt değildir.
+ */
+const googlePaketSahipligiIziniYaz = async (iz: {
+  userId: string;
+  transactionId: string;
+  productRef: string;
+  ownedPurchaseId: string;
+  packKey: string;
+}): Promise<void> => {
+  try {
+    const varMi = await prisma.purchaseIncident.findFirst({
+      where: {
+        provider: PaymentProvider.GOOGLE,
+        transactionId: iz.transactionId,
+        stage: GOOGLE_PAKET_SAHIPLIGI_STAGE,
+      },
+      select: { id: true },
+    });
+    if (varMi) return;
+    await prisma.purchaseIncident.create({
+      data: {
+        userId: iz.userId,
+        provider: PaymentProvider.GOOGLE,
+        transactionId: iz.transactionId,
+        originalTransactionId: null,
+        productRef: iz.productRef,
+        stage: GOOGLE_PAKET_SAHIPLIGI_STAGE,
+        errorCode: 'ALREADY_OWNED',
+        errorMessage:
+          'One-time pack already owned by this player; this Google payment was not acknowledged.',
+        payloadJson: { ownedPurchaseId: iz.ownedPurchaseId, packKey: iz.packKey },
+        resolvedAt: new Date(),
+        resolutionNote:
+          'Not acknowledged on purpose: Google Play refunds unacknowledged purchases within 3 days.',
+      },
+    });
+  } catch (izHatasi) {
+    logger.error('purchase.pack.google.alreadyOwned.incident_write_failed', {
+      transactionId: iz.transactionId,
+      error: izHatasi instanceof Error ? izHatasi.message : String(izHatasi),
+    });
   }
 };
 

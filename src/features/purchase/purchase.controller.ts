@@ -1,5 +1,5 @@
 import { AuthRequest } from '../../core/types/request';
-import { Request, Response, NextFunction } from 'express';
+import { Response, NextFunction } from 'express';
 import { getAllPurchases, purchase } from './purchase.service';
 import prisma from '../../core/config/db';
 import { isPackBlocked } from './storefront-guard';
@@ -37,8 +37,15 @@ export const getAllPurchasesHandler = async (
 };
 
 // Aktif PackDefinition kataloğu — vitrin kalkanının bloklamadıkları.
+//
+// `owned` (PLAY-PARA · 2026-10-01, add-only): oturumdaki oyuncunun bu paketi
+// geri alınmamış (COMPLETED) bir satırla taşıyıp taşımadığı — sağlayıcı fark
+// etmez; `purchase.service` Google sahiplik kapısıyla AYNI kural. Mağaza
+// "Owned" çizgisini UYDURMADAN buradan çizer. Mevcut alanlar ve aşağıdaki
+// `select` DEĞİŞMEZ (RN mağaza aynası `select` bloğunu okur — A-16
+// `sunucu-aynasi/uret.mjs`); sahiplik ayrı sorguda, paket `key`iyle eşlenir.
 export const getPackCatalogHandler = async (
-  _req: Request,
+  req: AuthRequest,
   res: Response,
   next: NextFunction,
 ): Promise<void> => {
@@ -52,7 +59,23 @@ export const getPackCatalogHandler = async (
       orderBy: { priceUsd: 'asc' },
     });
     const visible = packs.filter(p => !isPackBlocked(p.key));
-    res.status(200).json({ data: visible });
+    const userId = req.user?.uid;
+    const sahipOlunan = new Set<string>();
+    if (userId && visible.length > 0) {
+      const satirlar = await prisma.purchase.findMany({
+        where: {
+          userId,
+          type: 'PACK',
+          status: 'COMPLETED',
+          pack: { key: { in: visible.map(p => p.key) } },
+        },
+        select: { pack: { select: { key: true } } },
+      });
+      for (const s of satirlar) if (s.pack) sahipOlunan.add(s.pack.key);
+    }
+    res.status(200).json({
+      data: visible.map(p => ({ ...p, owned: sahipOlunan.has(p.key) })),
+    });
   } catch (error) {
     next(error);
   }
