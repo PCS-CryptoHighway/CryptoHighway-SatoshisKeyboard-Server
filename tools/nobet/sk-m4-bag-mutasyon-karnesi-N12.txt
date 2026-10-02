@@ -1,0 +1,12 @@
+SK M4 BAĞLARI · MUTASYON KARNESİ (S5-c', 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-m4-bag.test.ts → YEŞİL  (Tests:       15 passed, 15 total)
+N12 · basımın idempotent kapısı sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 14 passed, 15 total
+    kendi testi kırıldı mı ('B5 ·'): EVET
+      ● B5 · geriye dönük basım, idempotent › S5-f dönemi kürsü kaydı /me okumasında basılır; ikinci okuma basmaz
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       15 passed, 15 total
+SON · geri yüklenmiş ağaç → ✓ YEŞİL  (Tests:       15 passed, 15 total)
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

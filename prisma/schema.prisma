@@ -5688,6 +5688,9 @@ model SkArenaQueue {
   durationS  Int
   elo        Int
   enqueuedAt DateTime @default(now())
+  /// S5-c' (2026-10-02): oyuncunun seçtiği piyasa (BTC · ETH · SOL); null =
+  /// sunucu rotasyonu (`duelloPiyasasi`). Eşleşme anahtarı süre + ETKİN piyasa.
+  market     String?
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -5717,6 +5720,18 @@ model SkDuel {
   /// Sonuç yazımının tek-sefer anahtarı (worker ile forfeit yarışır).
   idempotency String?        @unique
   voidReason  String?
+  /// S5-c' (2026-10-02): taraf başına kuşanılmış klavyenin maç başındaki
+  /// anlık görüntüsü — kademe (`standard`…), plus, kaldıraç, ödenen batarya
+  /// (gold). Kuşanılmış klavye yoksa kademe/plus null, kaldıraç Fun 1,0×.
+  /// VOID iadesi bataryayı BURADAN öder (eski satırda null → K1 sabiti).
+  aTier        String?
+  aPlus        Int?
+  aLeverage    Decimal?       @db.Decimal(6, 2)
+  aBatteryGold Int?
+  bTier        String?
+  bPlus        Int?
+  bLeverage    Decimal?       @db.Decimal(6, 2)
+  bBatteryGold Int?
 
   a User @relation("SkDuelA", fields: [aUserId], references: [id], onDelete: Cascade)
   b User @relation("SkDuelB", fields: [bUserId], references: [id], onDelete: Cascade)

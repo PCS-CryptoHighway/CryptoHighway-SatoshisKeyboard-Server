@@ -20,6 +20,8 @@
  *
  * ⚠ SAF KURAL DOSYASI: `prisma`/`express` yok, saat dışarıdan.
  */
+import type { MarketId } from '../sk-cekirdek/sk.config'
+import { seedHash, unitHash } from '../sk-cekirdek/hash.rules'
 import { markPosition, type Position } from '../sk-piyasa/perps.rules'
 import { FUN_KALDIRACI, funBataryasi } from '../sk-terminal/terminal.rules'
 import { ARENA } from './arena.rules'
@@ -121,4 +123,39 @@ export type MacFiyatHukmu = { durum: 'CANLI'; price: number } | { durum: 'MARKET
 export function macFiyatHukmu(tik: { price: number; at: number } | null, now: number, tazeMs: number): MacFiyatHukmu {
   if (!tik || !(tik.price > 0) || tik.at > now || now - tik.at > tazeMs) return { durum: 'MARKET_OFFLINE', http: 409 }
   return { durum: 'CANLI', price: tik.price }
+}
+
+// ── S5-c' bağları (2026-10-02): klavye bataryası · düello piyasası · kürsü kozmetiği ──
+
+/** Maç bataryası kaldıraçtan (K1, prototip `batteryCost('play', leverage).gold`): kaldıraç × 1 gold, en az 1. */
+export function macBataryasi(leverage: number): number {
+  return funBataryasi(leverage).gold
+}
+
+/** Düelloda seçilebilen piyasalar (prototip `ArenaDuel.tsx:205-210` seçici; royale rotasyonuyla aynı küme). */
+export const DUELLO_PIYASALARI: readonly MarketId[] = ARENA.royaleMarkets
+
+export function duelloPiyasasiGecerliMi(m: string): m is MarketId {
+  return (DUELLO_PIYASALARI as readonly string[]).includes(m)
+}
+
+/**
+ * Kuyruk satırının ETKİN piyasası: oyuncu seçtiyse o, seçmediyse o anki
+ * sunucu rotasyonu (`rotasyon`, `royaleMarket(now)`). Eşleşme anahtarı
+ * süre + etkin piyasa — seçmeyen oyuncu rotasyondaki piyasayı seçen
+ * oyuncuyla eşleşir (ikisi de aynı piyasada oynar).
+ */
+export function etkinPiyasa(secim: string | null | undefined, rotasyon: MarketId): MarketId {
+  return secim != null && duelloPiyasasiGecerliMi(secim) ? secim : rotasyon
+}
+
+/**
+ * Royale kürsü kozmetiğinin seçim zarı (baz puan, 0…9.999): prototip
+ * `store.ts:2053` `unitHash(seedHash(`${worldSeed}:${r.id}:podium`), place)`.
+ * Sunucuda dünya tohumu yok; tohum royale kimliğinin kendisidir (sunucu
+ * üretir, istemci seçemez). Aynı royale + aynı yer → aynı kozmetik (geriye
+ * dönük basım aynı sonucu verir).
+ */
+export function royaleKursuBps(royaleId: string, place: number): number {
+  return Math.floor(unitHash(seedHash(`${royaleId}:podium`), place) * 10_000)
 }

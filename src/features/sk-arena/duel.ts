@@ -20,6 +20,14 @@
  *  · OFFLINE (D5): tik yoksa equity yazılmaz, süre UZAMAZ; kopuş ≥ 60 s →
  *    VOID + iki tarafa iade; VOID maçın açık pozisyonları ilk canlı tikte
  *    kapanır (worker süpürmesi), sonucu ödenmez.
+ *  · KLAVYE (S5-c', 2026-10-02; prototip `startDuel` store.ts:1863-1866):
+ *    her taraf kuşanılmış klavyesiyle girer — kaldıraç `leverageOf(tier,
+ *    plus)`, batarya kaldıraç × 1 gold (`mac.klavye`). Anlık görüntü maç
+ *    satırına yazılır (`aTier`…`bBatteryGold`); VOID iadesi ÖDENEN bataryayı geri verir.
+ *    Görünüm iki tarafın kademesini ve kaldıracını taşır (prototip
+ *    ArenaDuel.tsx:295,315-328).
+ *  · PİYASA: kuyrukta oyuncunun seçtiği (BTC · ETH · SOL) ya da sunucu
+ *    rotasyonu — kuyruk etkin piyasayı verir (`queue.ts`).
  */
 import { Prisma, type SkDuel } from '@prisma/client';
 
@@ -31,7 +39,8 @@ import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonDto } from '../sk-terminal/terminal.service';
 import { ARENA, duelGold, duelOutcome, duelPoints, royaleMarket, type ArenaOutcome } from './arena.rules';
-import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, pnlYuzdesi } from './mac.rules';
+import { FUN_KALDIRACI } from '../sk-terminal/terminal.rules';
+import { KOPUS_VOID_MS, MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, pnlYuzdesi } from './mac.rules';
 import {
   acikKaldiysaDur,
   acikPozisyonlariKapat,
@@ -47,6 +56,8 @@ import {
   piyasaKapali,
   stakeAl,
 } from './mac.service';
+import { bekleyenSerileriIsle } from './m4.seri';
+import { macKlavyesi, type MacKlavyesi } from './mac.klavye';
 import { dereceYaz, dereceler, duelloDeltalari } from './rating';
 
 const bulunamadi = () => new HttpError(404, 'Duel not found', undefined, 'DUEL_NOT_FOUND');
@@ -62,12 +73,17 @@ export type Bekleyen = { userId: string; elo: number };
 export async function duelloKur(a: Bekleyen, b: Bekleyen, durationS: number, market: MarketId, now: Date): Promise<SkDuel> {
   const endsAt = new Date(now.getTime() + durationS * 1000);
   const duel = await prisma.$transaction(async (tx) => {
+    const [ka, kb] = [await macKlavyesi(tx, a.userId, now), await macKlavyesi(tx, b.userId, now)];
     const d = await tx.skDuel.create({
-      data: { aUserId: a.userId, bUserId: b.userId, durationS, market, bankrollP1x: String(MAC_BANKROLU_P1X), startedAt: now, endsAt, status: 'LIVE' },
+      data: {
+        aUserId: a.userId, bUserId: b.userId, durationS, market, bankrollP1x: String(MAC_BANKROLU_P1X), startedAt: now, endsAt, status: 'LIVE',
+        aTier: ka.tier, aPlus: ka.plus, aLeverage: ka.leverage.toFixed(2), aBatteryGold: ka.batteryGold,
+        bTier: kb.tier, bPlus: kb.plus, bLeverage: kb.leverage.toFixed(2), bBatteryGold: kb.batteryGold,
+      },
     });
-    for (const p of [a, b]) {
+    for (const [p, k] of [[a, ka], [b, kb]] as const) {
       try {
-        await stakeAl(tx, p.userId, d.id, `duel ${market} ${durationS}s`);
+        await stakeAl(tx, p.userId, d.id, `duel ${market} ${durationS}s ${k.leverage}x`, k.batteryGold);
       } catch (e) {
         if (e instanceof HttpError) throw new HttpError(e.statusCode, e.message, { ...(e.details ?? {}), userId: p.userId }, e.code);
         throw e;
@@ -134,11 +150,21 @@ async function duelloDto(uid: string, d: SkDuel, kaynak: TerminalFiyatKaynagi, n
       pnlPct: ben.pnlPct,
       cashUsd: ben.o.nakitP1x / 100,
       position: ben.o.acikSatir ? pozisyonDto(ben.o.acikSatir, now.getTime()) : null,
+      keyboard: klavyeDto(d, benA),
     },
-    them: { userId: rakip.userId, handle: rakip.handle, elo: rakip.elo, equityUsd: rakip.equityUsd, pnlPct: rakip.pnlPct, hasPosition: rakip.o.aciklar.length > 0 },
+    them: { userId: rakip.userId, handle: rakip.handle, elo: rakip.elo, equityUsd: rakip.equityUsd, pnlPct: rakip.pnlPct, hasPosition: rakip.o.aciklar.length > 0, keyboard: klavyeDto(d, !benA) },
     result: sonuc,
     voidReason: d.voidReason,
   };
+}
+
+/** Tarafın maça götürdüğü klavye (anlık görüntü). Eski satır: kademe null, Fun 1,0×, K1 bataryası. */
+export function klavyeDto(d: SkDuel, aTarafi: boolean): MacKlavyesi {
+  const tier = aTarafi ? d.aTier : d.bTier;
+  const plus = aTarafi ? d.aPlus : d.bPlus;
+  const leverage = dec(aTarafi ? d.aLeverage : d.bLeverage);
+  const battery = aTarafi ? d.aBatteryGold : d.bBatteryGold;
+  return { tier: (tier as MacKlavyesi['tier']) ?? null, plus: plus ?? null, leverage: leverage ?? FUN_KALDIRACI, batteryGold: battery ?? MAC_BATARYASI_GOLD };
 }
 
 function sonucDto(benA: boolean, d: SkDuel) {
@@ -264,8 +290,8 @@ export async function duelloVoid(id: string, now: Date, sebep: string): Promise<
     if (!d || d.status !== 'LIVE') return null;
     const w = await tx.skDuel.updateMany({ where: { id, status: 'LIVE' }, data: { status: 'VOID', voidReason: sebep.slice(0, 120), idempotency: `sk-arena-result:${id}` } });
     if (w.count === 0) return null;
-    await iadeEt(tx, d.aUserId, id, `duel void: ${sebep}`);
-    await iadeEt(tx, d.bUserId, id, `duel void: ${sebep}`);
+    await iadeEt(tx, d.aUserId, id, `duel void: ${sebep}`, d.aBatteryGold);
+    await iadeEt(tx, d.bUserId, id, `duel void: ${sebep}`, d.bBatteryGold);
     return d;
   });
   if (!yazildi) return false;
@@ -283,6 +309,7 @@ export async function pesEt(uid: string, id: string, kaynak: TerminalFiyatKaynag
   const price = await canliFiyat(kaynak, d.market, now.getTime());
   if (price == null) throw piyasaKapali(d.market); // açık pozisyonlar tik fiyatı ister; maç açık kalır
   const sonuc = await duelloBitir(id, price, now, d.aUserId === uid ? 'A' : 'B');
+  await bekleyenSerileriIsle(); // S5-c': ödemenin seri işi yanıt dönmeden biter
   return duelloDto(uid, sonuc ?? (await prisma.skDuel.findUniqueOrThrow({ where: { id } })), kaynak, now);
 }
 

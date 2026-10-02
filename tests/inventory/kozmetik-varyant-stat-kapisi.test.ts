@@ -81,6 +81,9 @@ const IZINLI_OKUYUCULAR: Readonly<Record<string, string>> = {
   // koyar (`sk{}` görünürlük alanı); yalnız OKUR, güç sözlüğünden kök taşımaz.
   'src/features/user/item/user.item.service.ts':
     'SK_COSMETIC satırının adı + nadirliği (DTO `sk{}`) — salt görünüm; kuşanma/güç hesabına girmez',
+  // 2026-10-02 — M4 bağları (S5-c') üçüncü YAZICI: Merge Fall drop'u + royale kürsüsü.
+  'src/features/sk-arena/m4.kozmetik.ts':
+    'M4 kozmetik basımı (Merge Fall drop · royale kürsüsü) — yeni SK_COSMETIC satırına kozmetik kimliğini yazar',
 };
 
 /** Yorumları boşlukla doldurur; satır yapısı korunur, string içleri dokunulmaz. */

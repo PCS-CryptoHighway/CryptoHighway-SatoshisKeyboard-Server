@@ -11,6 +11,12 @@
  *    oyuncunun equity'si `null` (uydurulmaz).
  *  · Zorla kapanış terminalin TEK kapanış yolundan (`pozisyonuKapat`):
  *    formül, imza ve `activeMissions:change` yayını aynıdır.
+ *  · S5-c' (2026-10-02): batarya çağırandan gelebilir (düello: kuşanılmış
+ *    klavyenin kaldıracı, `mac.klavye`); verilmezse K1 sabiti (royale).
+ *    Ödeme İLK kez yazılınca (`replayed: false`) aynı transaction'da royale
+ *    kürsü kozmetiği basılır (`m4.kozmetik`) ve tek Daily Streak işi commit
+ *    sonrası için kuyruğa yazılır (`m4.seri`; worker tur sonunda / pes etme
+ *    ucunda işlenir) — düello ve royale aynı yoldan geçer.
  */
 import { Prisma, type ActiveMission } from '@prisma/client';
 
@@ -24,6 +30,8 @@ import { satirdanPozisyon } from '../sk-terminal/terminal.adapter';
 import { TAZE_MS, type TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonuKapat } from '../sk-terminal/terminal.service';
 import type { Position } from '../sk-piyasa/perps.rules';
+import { royaleKursuBas } from './m4.kozmetik';
+import { seriyiCommitSonrasinaBirak } from './m4.seri';
 import { MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, equityP1x, macFiyatHukmu, macIadesi, nakitP1x } from './mac.rules';
 
 type Tx = Prisma.TransactionClient;
@@ -36,13 +44,13 @@ export async function hesapVarMi(uid: string): Promise<void> {
   if (!u) throw new HttpError(409, 'Create the account before playing', undefined, 'ACCOUNT_REQUIRED');
 }
 
-/** Batarya + bankrol, tek transaction (çağıran `tx` açar). */
-export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: string): Promise<void> {
+/** Batarya + bankrol, tek transaction (çağıran `tx` açar). `batteryGold` verilmezse K1 sabiti (Standard 1,0×). */
+export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: string, batteryGold: number = MAC_BATARYASI_GOLD): Promise<void> {
   try {
-    await consumeUserItemByCode(tx, uid, 'GOLD', MAC_BATARYASI_GOLD);
+    await consumeUserItemByCode(tx, uid, 'GOLD', batteryGold);
   } catch (e) {
     if (e instanceof HttpError && (e.code === 'INSUFFICIENT_GOLD' || e.statusCode === 404)) {
-      throw new HttpError(409, `Not enough gold to load the battery (${MAC_BATARYASI_GOLD})`, { gold: MAC_BATARYASI_GOLD }, 'NO_BATTERY');
+      throw new HttpError(409, `Not enough gold to load the battery (${batteryGold})`, { gold: batteryGold }, 'NO_BATTERY');
     }
     throw e;
   }
@@ -55,7 +63,7 @@ export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: st
       idempotencyKey: `sk-arena-stake:${matchId}:${uid}`,
       refId: matchId,
       pool: 'MAIN',
-      description: `SK arena stake ${aciklama} $${MAC_BANKROLU_P1X / 100} (battery ${MAC_BATARYASI_GOLD} gold)`,
+      description: `SK arena stake ${aciklama} $${MAC_BANKROLU_P1X / 100} (battery ${batteryGold} gold)`,
     });
   } catch (e) {
     if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
@@ -65,15 +73,15 @@ export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: st
   }
 }
 
-/** İptal / VOID: bankrol ve batarya geri (iki tarafa aynı). */
-export async function iadeEt(tx: Tx, uid: string, matchId: string, sebep: string): Promise<void> {
+/** İptal / VOID: bankrol ve ÖDENEN batarya geri (`batteryGold` verilmezse K1 sabiti). */
+export async function iadeEt(tx: Tx, uid: string, matchId: string, sebep: string, batteryGold?: number | null): Promise<void> {
   const iade = macIadesi();
   await applyMutationTx(tx, {
     userId: uid,
     kind: 'SK_ARENA_REFUND',
     source: 'GAMEPLAY',
     deltaP1x: iade.p1x,
-    deltaGold: iade.gold,
+    deltaGold: batteryGold ?? iade.gold,
     idempotencyKey: `sk-arena-refund:${matchId}:${uid}`,
     refId: matchId,
     pool: 'MAIN',
@@ -81,20 +89,30 @@ export async function iadeEt(tx: Tx, uid: string, matchId: string, sebep: string
   });
 }
 
-/** Sonuç: kalan nakit MAIN'e + ödül gold'u (kozmetik M2 gelince basılır). */
+export const ODEME_ANAHTARI = (matchId: string, uid: string) => `sk-arena-payout:${matchId}:${uid}`;
+
+/**
+ * Sonuç: kalan nakit MAIN'e + ödül gold'u. İlk yazımda (replay değil):
+ * royale kürsü kozmetiği aynı transaction'da basılır (düelloda koltuk yok →
+ * iş yok) ve tek Daily Streak commit sonrasına bırakılır.
+ */
 export async function odemeYap(tx: Tx, uid: string, matchId: string, nakit: number, gold: number, aciklama: string): Promise<void> {
   const p1x = Math.max(0, Math.round(nakit));
-  await applyMutationTx(tx, {
+  const anahtar = ODEME_ANAHTARI(matchId, uid);
+  const { replayed } = await applyMutationTx(tx, {
     userId: uid,
     kind: 'SK_ARENA_PAYOUT',
     source: 'GAMEPLAY',
     deltaP1x: p1x,
     deltaGold: Math.max(0, gold),
-    idempotencyKey: `sk-arena-payout:${matchId}:${uid}`,
+    idempotencyKey: anahtar,
     refId: matchId,
     pool: 'MAIN',
     description: `SK arena payout ${aciklama} $${p1x / 100} + ${gold} gold`,
   });
+  if (replayed) return;
+  await royaleKursuBas(tx, matchId, uid);
+  await seriyiCommitSonrasinaBirak(tx, uid, anahtar);
 }
 
 // ── Defter okumaları ─────────────────────────────────────────────────────────

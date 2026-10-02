@@ -27,7 +27,8 @@
  *        süren oyun VOID (TOO_SLOW); sınırın içindeki DONE; OFFLINE süre
  *        sınırı uzatır (istemci o arada durur).
  *  MF9 — DROP: ilk drop garantili (prototip), `dropTier` yazılır,
- *        `dropsGrant: PENDING_M2` (kozmetik envanteri bu tabanda yok).
+ *        `dropsGrant: PENDING_M2` (bu süitte `SK_COSMETIC` tohumlanmaz →
+ *        basım bekler; basımın kendisi `sk-m4-bag.test.ts` B-süitinde).
  *  MF10 — games · board: yalnız gerçek satırlar; boş kurul dürüst boş;
  *         VOID sayılmaz; başkasının oyunu 404.
  *
@@ -65,7 +66,7 @@ const YOK = 'sk_mf_player_nohesap_000001';
 
 const SOZLESME = {
   start: ['id', 'seed', 'startedAt', 'cols', 'rows', 'market', 'price', 'abandoned', 'volSamples'],
-  sonuc: ['id', 'status', 'seed', 'startedAt', 'finishedAt', 'voidReason', 'score', 'merges', 'chainMax', 'tierMax', 'pals', 'keycaps', 'overflow', 'gold', 'drops', 'dropsGrant', 'speed'],
+  sonuc: ['id', 'status', 'seed', 'startedAt', 'finishedAt', 'voidReason', 'score', 'merges', 'chainMax', 'tierMax', 'pals', 'keycaps', 'overflow', 'gold', 'drops', 'dropsGrant', 'dropsMinted', 'speed'],
   speed: ['volPctMax', 'fallMsMin', 'fallMsMax', 'offlineMs', 'samples'],
   oyun: ['id', 'status', 'startedAt', 'finishedAt', 'score', 'chainMax', 'tierMax', 'gold', 'dropTier', 'voidReason'],
   kurul: ['rows', 'you', 'total', 'dayStart'],
@@ -384,7 +385,7 @@ describe('SK Merge Fall — drop · games · board', () => {
     const aday = mfReplay(Number(PAL.seed), PAL.moves as MfMove[]);
     expect(aday.ok).toBe(true);
     const garantisiz = mfDrops({ seed: String(PAL.seed), gameId: id2, candidates: (aday as any).dropCandidates, firstDropDone: true });
-    expect(r2.body.drops).toEqual(garantisiz);
+    expect(r2.body.drops.map(({ cosmetic: _k, ...d }: any) => d)).toEqual(garantisiz);
     // ve aynı oyun ilk oyun olsaydı garanti ilk uygun adayı düşürürdü — fark yalnız garanti bayrağından
     const garantili = mfDrops({ seed: String(PAL.seed), gameId: id2, candidates: (aday as any).dropCandidates, firstDropDone: false });
     expect(garantili.length).toBeGreaterThanOrEqual(1);
