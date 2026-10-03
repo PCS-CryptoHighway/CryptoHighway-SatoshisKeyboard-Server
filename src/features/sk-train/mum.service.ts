@@ -338,7 +338,7 @@ export interface HatTuru {
  * parametre): turun sıradaki girdileri (1m mark mumları + funding olayı) ya da eksik/bekleyen an.
  */
 export interface PerpHatKaynagi {
-  girdi(sembol: string, siradakiMs: number, olayMs: number | null, simdiMs: number): Promise<{ girdi: Mum[]; eksikMs: number | null; fundingBekliyorMs: number | null }>;
+  girdi(sembol: string, siradakiMs: number, olayMs: number | null, simdiMs: number): Promise<{ girdi: Mum[]; eksikMs: number | null; fundingBekliyorMs: number | null; eksikKaynak?: string }>;
 }
 
 export type OrnekKipi = 'canli' | 'islem';
@@ -548,7 +548,7 @@ export class MumHatti {
     const g = await this.ek.perp.girdi(tur.sembol, tur.siradakiMumMs, tur.olayMs ?? null, t);
     if (g.girdi.length > 0) await this.turuIsle(tur, g.girdi, simdi, sonuc);
     const eksik = g.eksikMs ?? g.fundingBekliyorMs;
-    if (eksik !== null) await this.kayitEksigi(tur, eksik, simdi, sonuc);
+    if (eksik !== null) await this.kayitEksigi(tur, eksik, simdi, sonuc, g.eksikKaynak ?? 'markPriceKlines');
   }
 
   /**
@@ -584,7 +584,7 @@ export class MumHatti {
   }
 
   /** Turun işlem kaydı / olay örneği alınamadı: deneme sayacı (KARAR 33), tavanda VOID. */
-  private async kayitEksigi(tur: HatTuru, mumMs: number, simdi: Date, sonuc: TikSonucu): Promise<void> {
+  private async kayitEksigi(tur: HatTuru, mumMs: number, simdi: Date, sonuc: TikSonucu, kaynak = 'aggTrades'): Promise<void> {
     const t = simdi.getTime();
     const onceki = this.kayitBekleyen.get(tur.id);
     const d: GrupDurumu = onceki && onceki.eksikMs === mumMs ? { ...onceki } : { eksikMs: mumMs, denemeler: 0, sonrakiDenemeMs: 0 };
@@ -597,7 +597,7 @@ export class MumHatti {
       return;
     }
     this.kayitBekleyen.delete(tur.id);
-    await this.voidEt(tur.id, { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: mumMs, kaynak: 'aggTrades', deneme: d.denemeler }, simdi, sonuc);
+    await this.voidEt(tur.id, { sembol: tur.sembol, aralik: tur.aralik, eksikMumMs: mumMs, kaynak, deneme: d.denemeler }, simdi, sonuc);
   }
 
   /** Bir tura girdi ver; kalıp kusuru → bekleme, işlem kaydı yok → deneme sayacı (sonra VOID). */

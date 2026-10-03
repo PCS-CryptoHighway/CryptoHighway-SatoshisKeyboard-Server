@@ -145,6 +145,8 @@ export interface PerpGirdisi {
   eksikMs: number | null;
   /** Funding anı geçti, anı biten mum işlendi ama kayıt henüz yayımlanmadı (deneme sayılır). */
   fundingBekliyorMs: number | null;
+  /** Eksik/bekleyen anın kaynağı (VOID ayrıntısı): `markPriceKlines` · `fundingRate` · `premiumIndex`. */
+  eksikKaynak?: 'markPriceKlines' | 'fundingRate' | 'premiumIndex';
 }
 
 /**
@@ -164,22 +166,22 @@ export async function perpGirdisi(
     const r = await kapanmisMumlar(k.markMumlari, sembol, '1m', sirada, ust, simdiMs);
     girdi.push(...r.mumlar);
     sirada += r.mumlar.length * DK;
-    if (r.eksikMs !== null) return { girdi, eksikMs: r.eksikMs, fundingBekliyorMs: null };
+    if (r.eksikMs !== null) return { girdi, eksikMs: r.eksikMs, fundingBekliyorMs: null, eksikKaynak: 'markPriceKlines' };
   }
   if (olayMs === null || olayMs > simdiMs || sirada < olayMs) return { girdi, eksikMs: null, fundingBekliyorMs: null };
 
   const kayitlar = await k.fundingKayitlari(sembol, olayMs, simdiMs);
-  if (!kayitlar) return { girdi, eksikMs: olayMs, fundingBekliyorMs: null };
+  if (!kayitlar) return { girdi, eksikMs: olayMs, fundingBekliyorMs: null, eksikKaynak: 'fundingRate' };
   const i = kayitlar.findIndex((x) => x.anMs === olayMs);
   if (i < 0) {
     // İlan edilen anda kayıt yok ama sonrası var → aralık borsada değişmiş; uydurulmaz (deneme, sonra VOID).
-    if (kayitlar.some((x) => x.anMs > olayMs)) return { girdi, eksikMs: olayMs, fundingBekliyorMs: null };
-    return { girdi, eksikMs: null, fundingBekliyorMs: olayMs };
+    if (kayitlar.some((x) => x.anMs > olayMs)) return { girdi, eksikMs: olayMs, fundingBekliyorMs: null, eksikKaynak: 'fundingRate' };
+    return { girdi, eksikMs: null, fundingBekliyorMs: olayMs, eksikKaynak: 'fundingRate' };
   }
   let sonraki: number | null = kayitlar[i + 1]?.anMs ?? null;
   if (sonraki === null) {
     const m = await k.mark(sembol);
-    if (!m || !(m.sonrakiFundingMs > olayMs)) return { girdi, eksikMs: olayMs, fundingBekliyorMs: null };
+    if (!m || !(m.sonrakiFundingMs > olayMs)) return { girdi, eksikMs: olayMs, fundingBekliyorMs: null, eksikKaynak: 'premiumIndex' };
     sonraki = m.sonrakiFundingMs;
   }
   girdi.push(fundingOlayi(kayitlar[i]!, sonraki));
@@ -187,7 +189,7 @@ export async function perpGirdisi(
   if (olayMs <= ust2) {
     const r = await kapanmisMumlar(k.markMumlari, sembol, '1m', olayMs, ust2, simdiMs);
     girdi.push(...r.mumlar);
-    if (r.eksikMs !== null) return { girdi, eksikMs: r.eksikMs, fundingBekliyorMs: null };
+    if (r.eksikMs !== null) return { girdi, eksikMs: r.eksikMs, fundingBekliyorMs: null, eksikKaynak: 'markPriceKlines' };
   }
   return { girdi, eksikMs: null, fundingBekliyorMs: null };
 }

@@ -263,6 +263,9 @@ const tasfiyeEki: KalipEki = {
     const aralik = metin(b.sabitler, 'ATR_ARALIK');
     const kapanmis = await mumlarYaDaKapali(b, sym, aralik, tamsayi(b.sabitler, 'ATR_LIMIT') - 1);
     const olusan = await b.olusanMum(sym, aralik);
+    // Saat başından sonraki ilk MUM_GECIKME_MS'te biten saat henüz "kapanmış" okunmaz (+5 sn kuralı): oluşan saat
+    // son kapanmışa bitişik değilse ATR bütün pozisyon boyunca donardı → açılış birkaç saniye sonra (409, sessiz donma yok).
+    if (olusan && olusan.openTime !== kapanmis[kapanmis.length - 1]!.closeTime + 1) throw kapali('Hourly candle is settling', { sembol: sym, aralik });
     const baglam = p08Baglami(b.sabitler, b.bakiyeP1x, olusan ? [...kapanmis, olusan] : kapanmis, b.simdiMs);
     return { eylem: 'ac', karar: p08AcisKarari(b.karar, baglam) };
   },
