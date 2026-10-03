@@ -5744,6 +5744,10 @@ model SkDuel {
   bPlus        Int?
   bLeverage    Decimal?       @db.Decimal(6, 2)
   bBatteryGold Int?
+  /// LFK/Arena/Royale uçları (2026-10-02): tarafın maça götürdüğü `SkKeyboard.id`
+  /// (FK'siz, odak `keyboardId` gibi); null = varsayılan yuva / eski satır.
+  aKeyboardId  String?
+  bKeyboardId  String?
 
   a User @relation("SkDuelA", fields: [aUserId], references: [id], onDelete: Cascade)
   b User @relation("SkDuelB", fields: [bUserId], references: [id], onDelete: Cascade)
@@ -5784,6 +5788,17 @@ model SkRoyaleSeat {
   /// `royaleCosmetic(place)` sonucu (Rarity) ya da null.
   cosmeticRarity String?
   refunded       Boolean   @default(false)
+  /// LFK/Arena/Royale uçları (2026-10-02): kuşanılmış klavyenin koltuk
+  /// alınırkenki anlık görüntüsü (düello `SkDuel.aTier`… ile aynı kural) —
+  /// kademe, plus, kaldıraç, ödenen batarya (gold). Klavye yoksa ya da
+  /// `SK_TERMINAL_KLAVYE_ENABLED` kapalıysa kademe/plus null, kaldıraç Fun 1,0×.
+  /// İade bataryayı BURADAN öder (eski satırda null → K1 sabiti).
+  tier           String?
+  plus           Int?
+  leverage       Decimal?  @db.Decimal(6, 2)
+  batteryGold    Int?
+  /// Maça götürülen klavyenin `SkKeyboard.id`si (FK'siz, odak `keyboardId` gibi); null = varsayılan yuva.
+  keyboardId     String?
 
   royale SkRoyale @relation(fields: [royaleId], references: [id], onDelete: Cascade)
   user   User     @relation(fields: [userId], references: [id], onDelete: Cascade)

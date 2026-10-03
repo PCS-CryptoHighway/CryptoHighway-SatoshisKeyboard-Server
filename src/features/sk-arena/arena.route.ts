@@ -148,7 +148,7 @@ router.get('/royale', royaleDurumuHandler);
  * /sk/arena/royale/join:
  *   post:
  *     summary: Sonraki royale'de koltuk al — bankrol 1.000 $ + batarya, tek transaction
- *     description: Başlangıçta 2'den az gerçek koltuk varsa maç iptal, herkese iade (bot yok).
+ *     description: Başlangıçta 2'den az gerçek koltuk varsa maç iptal, herkese iade (bot yok). Kaldıraç ve batarya kuşanılmış klavyeden (düelloyla aynı kural, SK_TERMINAL_KLAVYE_ENABLED kapalıyken 1,0× / 1 gold); koltukta donar, iade ödenen bataryayı verir.
  *     tags: [SK]
  *     responses:
  *       201: { description: royale görünümü }
@@ -177,7 +177,7 @@ router.post('/royale/leave', royaleAyrilHandler);
  *     tags: [SK]
  *     parameters: [{ in: path, name: id, required: true, schema: { type: string } }]
  *     responses:
- *       200: { description: "{ id, status, market, slotAt, lobbyOpenAt, startsInMs, nextOutAt, nextOutInMs, eliminationMs, bankrollUsd, live, seatCount, seatsMax, standing, seats:[{userId, handle, you, joinedAt, equityUsd, pnlPct, out, outAt, place, gold, points, cosmeticRarity, hasPosition}], you }" }
+ *       200: { description: "{ id, status, market, slotAt, lobbyOpenAt, startsInMs, nextOutAt, nextOutInMs, eliminationMs, bankrollUsd, live, seatCount, seatsMax, standing, seats:[{userId, handle, you, joinedAt, equityUsd, pnlPct, out, outAt, place, gold, points, cosmeticRarity, hasPosition, keyboard:{tier, plus, leverage, batteryGold}}], you:{…, keyboard, position} }" }
  *       404: { description: ROYALE_NOT_FOUND }
  */
 router.get('/royale/:id', validator(kimlikSchema), royaleHandler);

@@ -57,7 +57,7 @@ import {
   stakeAl,
 } from './mac.service';
 import { bekleyenSerileriIsle } from './m4.seri';
-import { macKlavyesi, macKlavyesiHazirla, type MacKlavyesi } from './mac.klavye';
+import { macKlavyesi, macKlavyesiHazirla, macPozisyonKlavyesi, type MacKlavyesi } from './mac.klavye';
 import { dereceYaz, dereceler, duelloDeltalari } from './rating';
 
 const bulunamadi = () => new HttpError(404, 'Duel not found', undefined, 'DUEL_NOT_FOUND');
@@ -78,8 +78,8 @@ export async function duelloKur(a: Bekleyen, b: Bekleyen, durationS: number, mar
     const d = await tx.skDuel.create({
       data: {
         aUserId: a.userId, bUserId: b.userId, durationS, market, bankrollP1x: String(MAC_BANKROLU_P1X), startedAt: now, endsAt, status: 'LIVE',
-        aTier: ka.tier, aPlus: ka.plus, aLeverage: ka.leverage.toFixed(2), aBatteryGold: ka.batteryGold,
-        bTier: kb.tier, bPlus: kb.plus, bLeverage: kb.leverage.toFixed(2), bBatteryGold: kb.batteryGold,
+        aTier: ka.tier, aPlus: ka.plus, aLeverage: ka.leverage.toFixed(2), aBatteryGold: ka.batteryGold, aKeyboardId: ka.keyboardId,
+        bTier: kb.tier, bPlus: kb.plus, bLeverage: kb.leverage.toFixed(2), bBatteryGold: kb.batteryGold, bKeyboardId: kb.keyboardId,
       },
     });
     for (const [p, k] of [[a, ka], [b, kb]] as const) {
@@ -150,7 +150,10 @@ async function duelloDto(uid: string, d: SkDuel, kaynak: TerminalFiyatKaynagi, n
       equityUsd: ben.equityUsd,
       pnlPct: ben.pnlPct,
       cashUsd: ben.o.nakitP1x / 100,
-      position: ben.o.acikSatir ? pozisyonDto(ben.o.acikSatir, now.getTime()) : null,
+      // Pozisyonun klavyesi maça götürülen klavye (anlık görüntü), varsayılan yuva değil.
+      position: ben.o.acikSatir
+        ? { ...pozisyonDto(ben.o.acikSatir, now.getTime()), keyboard: await macPozisyonKlavyesi(benA ? d.aKeyboardId : d.bKeyboardId) }
+        : null,
       keyboard: klavyeDto(d, benA),
     },
     them: { userId: rakip.userId, handle: rakip.handle, elo: rakip.elo, equityUsd: rakip.equityUsd, pnlPct: rakip.pnlPct, hasPosition: rakip.o.aciklar.length > 0, keyboard: klavyeDto(d, !benA) },

@@ -128,7 +128,7 @@ router.post('/focus/start', validator(odakBaslatSchema), odakBaslaHandler);
  *     parameters:
  *       - { in: path, name: id, required: true, schema: { type: string } }
  *     responses:
- *       200: { description: "{ data: OdakSeansi } — DONE/VOID'de result dolu" }
+ *       200: { description: "{ data: OdakSeansi } — DONE/VOID'de result dolu; OPEN'da position = açık odak pozisyonu (terminal PositionDTO, seansa donmuş kaldıraç + seansın klavyesi) ya da null" }
  *       404: { description: SESSION_NOT_FOUND }
  */
 router.get('/focus/:id', odakDurumHandler);

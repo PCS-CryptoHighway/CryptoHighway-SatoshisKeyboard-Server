@@ -402,8 +402,9 @@ describe('F · LSA odak seansı', () => {
     const sa = await post('/sk/lfk/focus/start', A, { durationS: 60, market: 'BTC', clientKey: 'focus-key-A-0001' });
     expect(sa.status).toBe(201);
     const a = sa.body.data;
-    expect(Object.keys(a).sort()).toEqual(['bankrollP1x', 'battery', 'durationS', 'endsAt', 'keyboardId', 'leverage', 'loadout', 'market', 'powers', 'remainingMs', 'result', 'sessionId', 'stakeP1x', 'startedAt', 'status', 'streak']);
+    expect(Object.keys(a).sort()).toEqual(['bankrollP1x', 'battery', 'durationS', 'endsAt', 'keyboardId', 'leverage', 'loadout', 'market', 'position', 'powers', 'remainingMs', 'result', 'sessionId', 'stakeP1x', 'startedAt', 'status', 'streak']);
     expect([a.leverage, a.keyboardId]).toEqual([1, null]); // SK_TERMINAL_KLAVYE_ENABLED kapalı → Standard +0
+    expect(a.position).toBeNull(); // LFK uçları (2026-10-02): açık odak pozisyonu; henüz emir yok
     expect([a.status, a.bankrollP1x, a.stakeP1x, a.battery, a.durationS, a.result]).toEqual(['OPEN', 100_000, 100_000, { gold: 1 }, 60, null]);
     expect(new Date(a.endsAt).getTime() - new Date(a.startedAt).getTime()).toBe(60_000);
     expect(a.loadout.map((x: { id: string }) => x.id)).toContain(scope.id);

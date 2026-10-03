@@ -9,8 +9,9 @@
  *     piyasa yapıcı yok"): satırlar yalnız bitmiş (DONE) gerçek koşulardır.
  *     Kimse oynamadıysa `rows: []`, `total: 0` — dürüst boş.
  *   • Satır `userId` taşır (kesim ödülü kişiye yazılır); `tier`/`plus`
- *     klavyenin (M2 `SkKeyboard`) — o tablo bu tabanda yok → `null`
- *     ("ölçülemedi"; uydurulmaz, M2 birleşince okunur).
+ *     klavyenin (M2 `SkKeyboard`). LFK kurulu onları burada doldurur
+ *     (`kurul.kademe.kurulaKademe`, 2026-10-02); Merge Fall/Arena aynı
+ *     yardımcıyı uç katmanında çağırır. Kuşanılmış klavyesi olmayan → `null`.
  * Puan anlamı prototip `screens/Leaderboards.tsx:103-123` ile aynı:
  *   LFK = günün EN İYİ koşu puanı (LASER + LSA), `runs` = koşu sayısı ·
  *   Merge Fall = EN İYİ skor, `games` · Arena = maç puanlarının TOPLAMI
@@ -19,6 +20,7 @@
  */
 import prisma from '../../core/config/db';
 import { disla } from '../sk-sunum/sunum.kumHavuzu';
+import { kurulaKademe } from './kurul.kademe';
 import type { Tier } from '../sk-klavye/keyboard.rules';
 
 /** Kurul penceresi: [dayStart, now). */
@@ -80,7 +82,7 @@ export async function lfkBoard(args: BoardArgs): Promise<Board<LfkBoardRow>> {
     ],
     false,
   );
-  return kurul(ham, args, (o, h) => ({ ...o, score: h.deger, runs: h.adet }));
+  return kurulaKademe(await kurul(ham, args, (o, h) => ({ ...o, score: h.deger, runs: h.adet })), args.now);
 }
 
 /** SK Merge Fall kurulu (`SkMergeFallGame`, DONE; VOID sayılmaz). */
