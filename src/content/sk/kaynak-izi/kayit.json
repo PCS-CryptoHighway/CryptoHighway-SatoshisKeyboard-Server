@@ -6572,7 +6572,7 @@
    "balon": {
     "kisa": {
      "en": "Jupiter Perps has no funding on its main markets; it charges an hourly borrow fee that rises with pool usage.",
-     "tr": "Jupiter Perps ana piyasalarında funding yok; havuz kullanımıyla artan saatlik borrow ücreti alır."
+     "tr": "Jupiter Perps ana piyasalarında fonlama yok; havuz kullanımıyla artan saatlik borrow ücreti alır."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · fees",
@@ -7558,7 +7558,7 @@
    "balon": {
     "kisa": {
      "en": "Liquidation lesson: the 0.1% exit fee comes out of the lost margin; real funding is paid or received at funding times.",
-     "tr": "Likidasyon dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; funding anlarında gerçek funding ödenir ya da alınır."
+     "tr": "Likidasyon dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; fonlama anlarında gerçek fonlama ödenir ya da alınır."
     },
     "kaynak": {
      "en": "Game rule",
@@ -9070,7 +9070,7 @@
     },
     "gercekte": {
      "en": "Jupiter JUP: taker 0.035%, maker 0.005%, funding",
-     "tr": "Jupiter JUP: taker %0,035, maker %0,005, funding"
+     "tr": "Jupiter JUP: taker %0,035, maker %0,005, fonlama"
     }
    }
   },
@@ -11534,11 +11534,11 @@
    "balon": {
     "kisa": {
      "en": "Funding: size × mark price × the real rate at each funding time; above 0 longs pay. From your balance first, then margin. No fee.",
-     "tr": "Funding: her funding anında adet × mark fiyatı × gerçek oran; 0'dan büyükse long öder. Önce bakiyeden, sonra teminattan. Ücret yok."
+     "tr": "Fonlama: her fonlama anında adet × mark fiyatı × gerçek oran; 0'dan büyükse long öder. Önce bakiyeden, sonra teminattan. Ücret yok."
     },
     "kaynak": {
      "en": "Binance Futures FAQ · funding rates",
-     "tr": "Binance Vadeli SSS · funding oranları"
+     "tr": "Binance Vadeli SSS · fonlama oranları"
     },
     "oyunda": null,
     "gercekte": null

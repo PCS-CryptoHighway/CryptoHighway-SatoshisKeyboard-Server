@@ -80,7 +80,7 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız `train`: Train-2 satırlarında C (funding ↔ fonlama rol sözü, karar orkestrada) → `sk-tr-onay4` grubu pending\'e döndürdü (2026-10-03); packs + wallet `sk-tr-onay3`, dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2` onaylı', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['train']);
+  it('D4 — bekleyen YOK: train `sk-tr-onay4` (Train-2 satırları; funding ↔ fonlama KARAR 49 uygulamasıyla kapandı, 2026-10-03), packs + wallet `sk-tr-onay3`, dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2`', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual([]);
   });
 });

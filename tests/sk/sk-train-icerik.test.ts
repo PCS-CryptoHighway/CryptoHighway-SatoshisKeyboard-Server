@@ -91,9 +91,9 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     };
     for (const d of DERSLER) {
       expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: '2026-10-02' }]);
-      // TR denetimi `sk-tr-onay3` 2026-10-03 (KARAR 23: yazan onaylamaz). `sk-tr-onay4`: P08'in
-      // Train-2 satırlarında C (funding ↔ fonlama rol sözü, karar orkestrada) → P08 `pending`e döndü.
-      expect([d.id, d.durumTr]).toEqual([d.id, d.id === 'P08' ? 'pending' : 'onayli']);
+      // TR denetimi `sk-tr-onay3` 2026-10-03 (KARAR 23: yazan onaylamaz); Train-2 satırları `sk-tr-onay4`
+      // (P08 bir tur `pending`e döndü: funding ↔ fonlama; KARAR 49 uygulamasıyla "fonlama", onay geri).
+      expect([d.id, d.durumTr]).toEqual([d.id, 'onayli']);
       expect(d.pilotKaynagi).toMatch(new RegExp(`^icerik/pilotlar/${d.id}-${d.kavramlar[0]}-[a-z-]+\\.html$`));
     }
   });
