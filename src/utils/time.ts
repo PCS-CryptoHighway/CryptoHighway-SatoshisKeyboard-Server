@@ -27,16 +27,74 @@ export const todayUtc00 = (): Date => {
 
 export const tomorrowUtc00 = (): Date => new Date(todayUtc00().getTime() + DAY_MS);
 
-export const timezoneSchema = z
-  .string()
-  .regex(
-    /^[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?$/,
-    'Invalid timezone format (use IANA TZ, e.g. Europe/Istanbul)',
-  );
+// Cihaz/tercih kaydı (2026-10-02): istemciler saat dilimini ve dili işletim
+// sisteminden HAM okur — iOS `TimeZone.current.identifier`, RN
+// `RNLocalize.getTimeZone()`. Cihaz sabit ofsete ayarlıysa bu `GMT`,
+// `GMT+03:00` (Android) ya da `+03:00` döner; dil `en_US`, `zh-Hans-CN`,
+// `es-419` gelebilir. Eski regex bunları VE geçerli IANA adlarını
+// (`America/Port-au-Prince`, `Etc/GMT-3`, `UTC`) 400'le düşürüyordu → push
+// kaydı sessizce kayboluyordu. Düzeltme sunucuda: App Store'daki 1.3 istemcisi
+// değiştirilemez. Eski regex'ten geçen her girdi AYNEN geçer; uydurma
+// varsayılan yok — okunamayan değer hâlâ 400.
+const ESKI_TZ = /^[A-Za-z_]+\/[A-Za-z_]+(?:\/[A-Za-z_]+)?$/;
+const OFSET_TZ = /^(?:GMT|UTC)?\s*([+-])(\d{1,2})(?::?(\d{2}))?$/i;
+const iki = (n: number) => String(n).padStart(2, '0');
 
-export const localeSchema = z
-  .string()
-  .regex(/^[a-z]{2,3}(-[A-Z]{2})?$/, 'Invalid locale format (use BCP-47, e.g. tr-TR, en-US)');
+export const normalizeTimezone = (ham: string): string | null => {
+  const tz = ham.trim();
+  if (ESKI_TZ.test(tz)) return tz;
+  const o = OFSET_TZ.exec(tz);
+  if (o) {
+    const saat = Number(o[2]);
+    const dk = Number(o[3] ?? 0);
+    if (saat > 14 || dk > 59) return null;
+    if (saat === 0 && dk === 0) return 'Etc/UTC';
+    // POSIX `Etc/GMT±h` işareti TERS: UTC+3 = Etc/GMT-3. Aralığı -14…+12.
+    const etc = `Etc/GMT${o[1] === '+' ? '-' : '+'}${saat}`;
+    if (dk === 0 && isValidTimeZone(etc)) return etc;
+    const ofset = `${o[1]}${iki(saat)}:${iki(dk)}`;
+    return isValidTimeZone(ofset) ? ofset : null;
+  }
+  return tz.length > 0 && isValidTimeZone(tz) ? tz : null;
+};
+
+const ESKI_LOCALE = /^[a-z]{2,3}(-[A-Z]{2})?$/;
+
+export const normalizeLocale = (ham: string): string | null => {
+  const l = ham.trim().replace(/_/g, '-');
+  if (ESKI_LOCALE.test(l)) return l;
+  try {
+    const loc = new Intl.Locale(l);
+    if (!/^[a-z]{2,3}$/.test(loc.language)) return null;
+    return loc.region && /^[A-Z]{2}$/.test(loc.region) ? `${loc.language}-${loc.region}` : loc.language;
+  } catch {
+    return null;
+  }
+};
+
+export const timezoneSchema = z.string().transform((ham, ctx) => {
+  const tz = normalizeTimezone(ham);
+  if (tz === null) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Invalid timezone format (use IANA TZ, e.g. Europe/Istanbul, or a UTC offset)',
+    });
+    return z.NEVER;
+  }
+  return tz;
+});
+
+export const localeSchema = z.string().transform((ham, ctx) => {
+  const l = normalizeLocale(ham);
+  if (l === null) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: 'Invalid locale format (use BCP-47, e.g. tr-TR, en-US)',
+    });
+    return z.NEVER;
+  }
+  return l;
+});
 
 export const isValidTimeZone = (tz: string | undefined): boolean => {
   if (!tz) return true;

@@ -1,0 +1,13 @@
+ÖLDÜ        M1 POSIX işareti ters çevrilmez
+ÖLDÜ        M2 eski regex geriye uyumu düşer
+ÖLDÜ        M3 sıfır ofset Etc/UTC olmaz
+ÖLDÜ        M4 14 saat sınırı düşer
+ÖLDÜ        M5 Intl yedeği her şeyi kabul eder
+ÖLDÜ        M6 ofset biçimi tanınmaz
+ÖLDÜ        M7 dil alt çizgisi düzeltilmez
+ÖLDÜ        M8 dil bölgesi düşer
+ÖLDÜ        M9 şema ham değeri döner
+ÖLDÜ        M10 cihaz şeması eski regex'e döner
+ÖLDÜ        M11 servis komut şeması normalleştirmez (DB'ye ham yazar)
+ÖLDÜ        M12 tercih şeması normalleştirmez
+karne: 12/12 mutasyon öldü

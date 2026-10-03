@@ -76,13 +76,18 @@ const ISTISNALAR: ReadonlyArray<{ dosya: string; neden: string; kapanis: string 
   },
   {
     dosya: 'src/content/sk/i18n/en/birim.json',
-    neden: '`sk.birim.p1x` iOS aynası; iOS C8-P1X bilerek dokunmadı, hiçbir yerde çağrılmıyor',
-    kapanis: 'iOS anahtarı kaldırınca ayna ile birlikte',
+    // 2026-10-02 ölçüldü: anahtar ÇAĞRILIYOR — iOS `SeferView.swift` toplam satırı
+    // `SKParaCipi(birim: .p1x)` ile P1X adedine "P1X" soneki basar (Sefer ekranı,
+    // `MainFlowRouter` `.sefer`). RN/web/Server kodu çağırmaz. Değer burada tek
+    // başına `$`a çevrilemez: sayı P1X adedidir (÷100 değil) ve `i18n-tohum-ayna`
+    // A4 değeri iOS ile bayt bayt eşit ister.
+    neden: '`sk.birim.p1x` iOS aynası; iOS Sefer toplam satırı (`SeferView` `SKParaCipi(.p1x)`) hâlâ çağırıyor — sayı P1X adedi, sonek tek başına değişirse yanlış tutar okunur',
+    kapanis: 'iOS P1X → sanal $ çipi Sefer satırını `.dolar` + ÷100’e geçirince, iOS anahtarıyla aynı dalgada',
   },
   {
     dosya: 'src/content/sk/i18n/tr/birim.json',
-    neden: '`sk.birim.p1x` iOS aynası (TR)',
-    kapanis: 'iOS anahtarı kaldırınca ayna ile birlikte',
+    neden: '`sk.birim.p1x` iOS aynası (TR); EN satırıyla aynı çağıran (iOS Sefer toplam satırı)',
+    kapanis: 'iOS P1X → sanal $ çipi Sefer satırını `.dolar` + ÷100’e geçirince, iOS anahtarıyla aynı dalgada',
   },
   {
     dosya: 'src/features/app/disclaimer.config.ts',
