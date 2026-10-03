@@ -68,6 +68,7 @@ import type { DerinlikSonucu } from './kalip/likidite';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
 import { bekleyenPushuIptalEt, bildir, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.fiyat';
+import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { trainKalipKaydi } from './kalip.kayit';
@@ -203,6 +204,12 @@ export interface KalipEki {
   kararSonrasi?(b: KararSonrasiBaglami): Promise<void>;
   /** TS-K · Karardan ÖNCE turun kapanmış mumları işlenir (P08: oyuncu yokken çizgiye değdiyse tur zaten tasfiye olmuştur). */
   kararOncesiMumlar?: boolean;
+  /**
+   * P08-perp · KARAR 40/41: kalıbın piyasası Binance USDⓈ-M perpetual. Canlı fiyat = perp son işlem + mark
+   * (`perp.kaynak.ts`), bütün mumlar (bağlam, hat, karar öncesi) 1m/1h MARK mumu, `siradakiOlayMs` = funding
+   * anı (olay = gerçek funding kaydı). Spot `market:ticks` bu kalıba hiç gitmez.
+   */
+  piyasa?: 'usdm-perp';
   /**
    * TS-K · Sefer karnesi (BITTI|IFLAS anında, `karneJson`; istemci hesaplamaz §3.11).
    * `dersTurlari` = oyuncunun bu dersteki BÜTÜN turları (P04 ana cümlesi bütün bölgelerden).
@@ -400,6 +407,8 @@ export interface TurOrtami {
   islemKaydi: IslemKaydiKaynagi;
   /** TS-K · uç bağlamı: kapanmış mum kaynağı (varsayılan Binance geçmiş kaydı, önbelleksiz). */
   mumlar?: MumKaynagi;
+  /** P08-perp · USDⓈ-M perp kaynağı (varsayılan Binance fapi, anahtarsız). */
+  perp?: PerpKaynagi;
   /** TS-K · P07 defteri (varsayılan `derinlik.ts › derinlikAl`). */
   derinlik?: (sembol: string, limit: number, secenek: { enErkenMs?: number }) => Promise<DerinlikSonucu>;
   uyu?: (ms: number) => Promise<void>;
@@ -674,7 +683,7 @@ export class TurServisi implements HatServisi {
     }
     const mevcut = await this.o.db.skTrainSefer.findFirst({ where: { userId, dersId, durum: 'ACIK' }, select: { id: true } });
     if (mevcut) return { sefer: await this.seferDtosu(mevcut.id), yeni: false };
-    if (o.kalip.canliFiyatGerekir && o.tanim.sembol) await this.canliTaze(o.tanim.sembol, simdi);
+    if (o.kalip.canliFiyatGerekir && o.tanim.sembol) await this.canliTaze(o.tanim.sembol, simdi, o.kalip.piyasa);
     try {
       const s = await this.o.db.skTrainSefer.create({
         data: {
@@ -717,7 +726,32 @@ export class TurServisi implements HatServisi {
 
   // ── Tur ─────────────────────────────────────────────────────────────────
 
-  private async canliTaze(sembol: string, simdi: number): Promise<CanliFiyat> {
+  private perpOnbellegi: PerpKaynagi | null = null;
+  private perp(): PerpKaynagi {
+    return this.o.perp ?? (this.perpOnbellegi ??= binancePerpKaynagi());
+  }
+
+  /**
+   * P08-perp canlı fiyatı: borsanın son perp işlemi (dolum) + canlı mark (tetik, sıradaki funding anı);
+   * ikisi de `tazeMs` içinde olmalı. `araBasMs` verilirse (tur içi karar) işlenmemiş dakikaların mark
+   * aralığı da okunur — okunamazsa durum bilinmeden karar yok: 409.
+   */
+  private async perpCanliTaze(sembol: string, simdi: number, araBasMs: number | null): Promise<CanliFiyat> {
+    const k = this.perp();
+    const [islem, mark, aralik] = await Promise.all([
+      k.sonIslem(sembol), k.mark(sembol), araBasMs === null ? Promise.resolve(null) : markAraligi(k, sembol, araBasMs, simdi),
+    ]);
+    const c: CanliFiyat | null = islem ? { sembol, fiyat: islem.fiyat, zamanMs: islem.zamanMs, kaynak: `perp-son-islem:${islem.kimlik}` } : null;
+    const m: CanliFiyat | null = mark ? { sembol, fiyat: mark.fiyat, zamanMs: mark.zamanMs } : null;
+    if (!canliTazeMi(c, simdi, this.o.tazeMs) || !canliTazeMi(m, simdi, this.o.tazeMs)) {
+      throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { yasMs: c ? simdi - c.zamanMs : null, markYasMs: m ? simdi - m.zamanMs : null });
+    }
+    if (araBasMs !== null && !aralik) throw new TrainHatasi('MARKET_OFFLINE', 'Mark price candles are unavailable', { basMs: araBasMs });
+    return { ...c!, mark: { fiyat: mark!.fiyat, zamanMs: mark!.zamanMs, sonrakiFundingMs: mark!.sonrakiFundingMs, ...(araBasMs !== null ? { aralik } : {}) } };
+  }
+
+  private async canliTaze(sembol: string, simdi: number, piyasa?: KalipEki['piyasa'], araBasMs: number | null = null): Promise<CanliFiyat> {
+    if (piyasa === 'usdm-perp') return this.perpCanliTaze(sembol, simdi, araBasMs);
     const c = await this.o.canli.son(sembol, simdi);
     if (!canliTazeMi(c, simdi, this.o.tazeMs)) {
       throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale', { yasMs: c ? simdi - c.zamanMs : null });
@@ -781,7 +815,8 @@ export class TurServisi implements HatServisi {
   /** Uç bağlamı: sunucunun ölçtüğü veri (kapanmış mum, defter, bakiye, sefer turları). İstemci bunları veremez. */
   private istemciBaglami(o: OynanabilirDers, sefer: SkTrainSefer, karar: Record<string, unknown>, anahtar: string | null): IstemciTurBaglami {
     const simdi = this.o.saat();
-    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    // P08-perp: ATR bağlamı da MARK mumlarından (tetik ve uyarı aynı fiyatla ölçülür).
+    const kaynak = o.kalip.piyasa === 'usdm-perp' ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());
     return {
       dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), anahtar,
       kapanmisMumlar: (sembol, aralik, n) => sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak),
@@ -826,7 +861,7 @@ export class TurServisi implements HatServisi {
     const sabitler = o.ders.sabitler;
     const karar = o.kalip.dogrula(sabitler, g.karar);
     if (!nesneMi(karar)) throw new RangeError('train: kalıbın kararı düz nesne olmalı (kararJson)');
-    const canli = o.kalip.canliFiyatGerekir ? await this.canliTaze(this.canliSembol(o, karar), simdi) : null;
+    const canli = o.kalip.canliFiyatGerekir ? await this.canliTaze(this.canliSembol(o, karar), simdi, o.kalip.piyasa) : null;
 
     try {
       const turId = await this.o.db.$transaction(async (tx) => {
@@ -887,16 +922,18 @@ export class TurServisi implements HatServisi {
     const kalip = this.kalip(t0.kalip);
     if (!kalip?.kararVer) throw new TrainHatasi('INVALID_DECISION', 'This round takes no in-round decision');
     const karar = ayar.oyuncu && kalip.istemciKarari ? kalip.istemciKarari(kararGovdesi) : kararGovdesi;
+    let araBasMs: number | null = null;
     if (ayar.oyuncu && kalip.kararOncesiMumlar) {
-      await this.kararOncesiIsle(t0);
+      await this.kararOncesiIsle(t0, kalip);
       const t1 = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: t0.id } });
       if (TERMINAL_TUR_DURUMLARI.has(t1.durum)) throw new TrainHatasi('ROUND_CLOSED', 'Round is closed', { durum: t1.durum });
+      if (kalip.piyasa === 'usdm-perp') araBasMs = this.siradaki(t1.aralik, motorOku(t1.sonucJson));
     }
     const simdi = this.o.saat();
     const k = kalip.kararCanliFiyatGerekir;
     const gerekir = k === undefined ? kalip.canliFiyatGerekir : typeof k === 'function' ? k(karar) : k;
     // B2: gerekmiyorsa bayat fiyat 409 değildir — taze varsa verilir, yoksa null.
-    const canli = gerekir ? await this.canliTaze(t0.sembol, simdi) : await this.canliVarsa(t0.sembol, simdi);
+    const canli = gerekir ? await this.canliTaze(t0.sembol, simdi, kalip.piyasa, araBasMs) : await this.canliVarsa(t0.sembol, simdi);
 
     const sonuc = await this.o.db.$transaction(async (tx) => {
       await this.kilitle(tx, t0.seferId, t0.id);
@@ -936,8 +973,9 @@ export class TurServisi implements HatServisi {
    * (oyuncu yokken çizgiye değdiyse tur kapanır → karar ROUND_CLOSED). Kaynak
    * eksiksiz veremezse karar verilmez: 409 MARKET_OFFLINE (durum bilinmeden yok).
    */
-  private async kararOncesiIsle(t0: SkTrainTur): Promise<void> {
+  private async kararOncesiIsle(t0: SkTrainTur, kalip: KayitliKalip): Promise<void> {
     if (aralikMs(t0.aralik) === null || ornekAraligiMi(t0.aralik)) return;
+    if (kalip.piyasa === 'usdm-perp') return this.perpOncesiIsle(t0, kalip);
     const simdi = this.o.saat();
     const m = motorOku(t0.sonucJson);
     const bas = this.siradaki(t0.aralik, m);
@@ -946,6 +984,27 @@ export class TurServisi implements HatServisi {
     const r = await kapanmisMumAraligi(this.o.mumlar ?? binanceMumKaynagi(), t0.sembol, t0.aralik, bas, son, simdi);
     if (r.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { eksikMs: r.eksikMs });
     await this.mumlariIsle(t0.id, r.mumlar, new Date(simdi));
+  }
+
+  /**
+   * P08-perp karar öncesi: kapanmış 1m MARK mumları + geçmiş funding anları (gerçek kayıt) sırayla
+   * işlenir (`perpGirdisi`, hatla aynı yol). Mum ya da kayıt eksikse ya da funding kaydı henüz
+   * yayımlanmadıysa karar verilmez: 409 MARKET_OFFLINE (durum bilinmeden yok; KARAR 33 bekle).
+   */
+  private async perpOncesiIsle(t0: SkTrainTur, kalip: KayitliKalip): Promise<void> {
+    const simdi = this.o.saat();
+    for (let adim = 0; adim < PERP_ONCESI_ADIM; adim++) {
+      const t = await this.o.db.skTrainTur.findUniqueOrThrow({ where: { id: t0.id } });
+      if (TERMINAL_TUR_DURUMLARI.has(t.durum)) return;
+      const m = motorOku(t.sonucJson);
+      const olayMs = kalip.siradakiOlayMs ? kalip.siradakiOlayMs(m.sabitler, m.durumVerisi) : null;
+      const g = await perpGirdisi(this.perp(), t.sembol, this.siradaki(t.aralik, m), olayMs, simdi);
+      if (g.girdi.length > 0) await this.mumlariIsle(t.id, g.girdi, new Date(simdi));
+      if (g.eksikMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Candles before the decision are unavailable', { eksikMs: g.eksikMs });
+      if (g.fundingBekliyorMs !== null) throw new TrainHatasi('MARKET_OFFLINE', 'Funding record is pending', { fundingMs: g.fundingBekliyorMs });
+      if (g.girdi.length === 0 || !g.girdi.some((x) => (x as { olay?: unknown }).olay === 'funding')) return;
+    }
+    throw new TrainHatasi('MARKET_OFFLINE', 'Too much unprocessed history before the decision');
   }
 
   /** DTO + kalıbın görünür durumu (B9). */
@@ -995,6 +1054,7 @@ export class TurServisi implements HatServisi {
         out.push({
           id: t.id, sembol: t.sembol, aralik: t.aralik, siradakiMumMs: this.siradaki(t.aralik, m),
           ornekKaynagi: kalip?.ornekKaynagi ?? 'canli', olayMs: kalip?.siradakiOlayMs ? kalip.siradakiOlayMs(m.sabitler, m.durumVerisi) : null,
+          ...(kalip?.piyasa ? { piyasa: kalip.piyasa } : {}),
         });
       } catch (error) {
         logger.error('sk.train.tur_ic_durum_yok', { turId: t.id, error: String((error as Error)?.message ?? error) });
@@ -1285,6 +1345,8 @@ interface Yazim {
 
 /** B4 kopuş VOID nedeni. */
 export const KOPUS_VOID_NEDENI = 'offline';
+/** P08-perp karar öncesi: bir istekte en çok kaç funding anı geri doldurulur (8 sa aralıkta 8 = 64 saatlik yokluk); fazlası hattın işi. */
+export const PERP_ONCESI_ADIM = 8;
 
 async function kancaGuvenli(ad: string, turId: string, f: () => Promise<unknown>): Promise<void> {
   try {

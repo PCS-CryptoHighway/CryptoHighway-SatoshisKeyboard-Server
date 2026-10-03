@@ -50,7 +50,7 @@ import {
   type LikiditeDurumu,
 } from './kalip/likidite';
 import { p02Ayari, p02Karnesi, sinyalSeferiKalibi, type P02KarneIslemi } from './kalip/sinyal-seferi';
-import { p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi } from './kalip/tasfiye';
+import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
 import { p01KararKur, p01Karne, p05Karne, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
@@ -260,7 +260,7 @@ const likiditeEki: KalipEki = {
 // ─── P08 (tasfiye) ──────────────────────────────────────────────────────────
 
 const tasfiyeEki: KalipEki = {
-  // KARAR 39: hedefTur null — sefer kalıpla biter (IFLAS; BITTI koşulu P08-perp diliminde).
+  // KARAR 39: hedefTur null — sefer kalıpla biter (IFLAS · BITTI = canlı açılış ∧ açıkken kaldıraç değişti ∧ kapandı).
   seferTanimi: (s) => ({ baslangicP1x: p08BaslangicP1x(s), hedefTur: null, aralik: metin(s, 'MUM_ARALIK'), sembol: metin(s, 'SYM') }),
   async istemciTurAc(b) {
     if ((await b.turlar()).some((t) => !TERMINAL_TUR_DURUMLARI.has(t.durum))) throw gecersiz('A position is already open');
@@ -268,11 +268,26 @@ const tasfiyeEki: KalipEki = {
     const aralik = metin(b.sabitler, 'ATR_ARALIK');
     const kapanmis = await mumlarYaDaKapali(b, sym, aralik, tamsayi(b.sabitler, 'ATR_LIMIT') - 1);
     const olusan = await b.olusanMum(sym, aralik);
+    // Saat başından sonraki ilk MUM_GECIKME_MS'te biten saat henüz "kapanmış" okunmaz (+5 sn kuralı): oluşan saat
+    // son kapanmışa bitişik değilse ATR bütün pozisyon boyunca donardı → açılış birkaç saniye sonra (409, sessiz donma yok).
+    if (olusan && olusan.openTime !== kapanmis[kapanmis.length - 1]!.closeTime + 1) throw kapali('Hourly candle is settling', { sembol: sym, aralik });
     const baglam = p08Baglami(b.sabitler, b.bakiyeP1x, olusan ? [...kapanmis, olusan] : kapanmis, b.simdiMs);
     return { eylem: 'ac', karar: p08AcisKarari(b.karar, baglam) };
   },
-  // Oyuncu yokken çizgiye değdiyse tur zaten tasfiye olmuştur: karardan önce kapanmış 1m mumlar.
+  // Oyuncu yokken çizgiye değdiyse tur zaten tasfiye olmuştur: karardan önce kapanmış 1m MARK mumları + funding anları.
   kararOncesiMumlar: true,
+  // KARAR 40/41: USDⓈ-M perp (dolum son işlem, tetik mark, funding gerçek kayıt).
+  piyasa: 'usdm-perp',
+  siradakiOlayMs: (_s, dv) => (dv as P08Durum).sonrakiFundingMs,
+  /** Açık pozisyonun oyuncuya görünen hâli (§3.11: istemci hesaplamaz): çizgi, kaldıraç, teminat, funding defteri. */
+  gorunurDurum(_s, tur) {
+    const d = tur.durumVerisi as P08Durum;
+    return {
+      tasfiyeFiyati: d.tasfiye, kaldirac: d.kaldirac, teminatP1x: dolardanP1x(d.teminat), markAcilis: d.markAcilis,
+      uyarildi: d.uyarildi, enYakinAtr: d.enYakinAtr, ogrenildi: ogrenildiMi(d),
+      funding: { netP1x: d.fundingNetP1x, teminattanP1x: d.fundingTeminattanP1x, satirlar: d.fundingSatirlari, sonrakiMs: d.sonrakiFundingMs },
+    };
+  },
 };
 
 // ─── KAYIT ──────────────────────────────────────────────────────────────────

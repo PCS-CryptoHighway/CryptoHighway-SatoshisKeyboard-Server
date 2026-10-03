@@ -21,15 +21,31 @@
  *     kaldıraç düşürmek "erken davrandın" (pilot kare 6).
  *   · Başa baş (gösterim): LONG E(1+FEE)/(1−FEE), SHORT E(1−FEE)/(1+FEE).
  *
- * Oyuncu yokken (§3.6 KARAR 5): sunucu açık pozisyonu KAPANMIŞ 1m mumlarla
- * izler; mumun düşüğü (LONG) / yükseği (SHORT) çizgiye değerse borsa tam
- * çizgide kapatır (`EK1N4HZ1`), kapatan SUNUCU. 1m = pilotun kendi kaçan-süre
- * yolu (`gapCheck`: `CK.klines(SYM,'1m')`, `c.T < lastTick` atlanır, zaman
- * `max(c.t, lastTick)`); canlıda pilot her işlemde bakar — oyuncu karar
- * verirken canlı fiyat çizgiyi geçmişse önce tasfiye olur (pilot `onTick`).
+ * PİYASA (DERSLER KARAR 40, P08-perp): Binance USDⓈ-M BTCUSDT PERPETUAL.
+ *   · Dolum (açılış, oyuncunun kapanışı) = perp SON İŞLEM (`canli.fiyat`,
+ *     kaynak `perp-son-islem:<a>`); spot fiyat P08'e giremez.
+ *   · Tasfiye tetiği = MARK PRICE: oyuncu yokken kapanmış 1m MARK mumu
+ *     (`markPriceKlines`), karar anında canlı mark + işlenmemiş dakikaların
+ *     mark aralığı (`canli.mark.aralik`). Mark çizgiye değerse borsa tam
+ *     çizgide kapatır (`EK1N4HZ1`), kapatan SUNUCU (karardan önce gelir).
+ *     Mesafe/uyarı da mark'tan (tetiği ölçen sayı).
+ *   · 1m = pilotun kendi kaçan-süre yolu (`gapCheck`: `c.T < lastTick`
+ *     atlanır, zaman `max(c.t, lastTick)`); pilot `onTick` → karar anı.
+ *   · FUNDING (KARAR 41): pozisyon bir funding anında açıksa ödeme = adet ×
+ *     kayıttaki markPrice × gerçek `fundingRate`; oran > 0 LONG öder SHORT
+ *     alır, < 0 tersi. Dolum DEĞİL (ücret yok, KARAR 3 dışı); net'e ve
+ *     bakiyeye girer. Kaynak: Binance FAQ 360033525031 ("Introduction to
+ *     Binance Futures Funding Rates", güncelleme 2026-03-06, erişim
+ *     2026-10-03; kaynak izi FNV27F6M): ödeme Futures hesabının
+ *     KULLANILABİLİR bakiyesinden düşer; yetmezse pozisyon teminatından →
+ *     ancak o zaman çizgi kayar; Binance funding'den ücret almaz; tutar =
+ *     mark × adet × oran. An `nextFundingTime`/kayıttan (uydurulmaz).
+ *   · BITTI (KARAR 39): canlı fiyatla açılmış VE açıkken kaldıracı değişmiş
+ *     pozisyon KAPANINCA (oyuncu ya da tasfiye) sefer biter; IFLAS önce gelir.
  *
  * ATR (yalnız gösterim/uyarı; para hesabına girmez): pilot 1h mum, 14, son
  * 60 mumluk çekimin kapanmış 59'u (`boot`), her kapanan saatte yenilenir.
+ * P08-perp: mumlar MARK mumları (uyarı mark mesafesini ölçer; aynı birim).
  * Tanım Wilder (KARAR 34, `atr.ts`); pilotun SMA'sı yalnız vektörde ayrı
  * alan. Açık turda saatlik mum 1m'lerden toplanır (Binance 1h = 1m toplamı;
  * vektörde gerçek mumla ölçüldü); toplanamayan saat varsa ATR donar ve
@@ -65,11 +81,13 @@ import {
   TERMINAL_TUR_DURUMLARI,
   TrainHatasi,
   dolumUcretiP1x,
+  fundingOlayiMi,
   sayiSabiti,
   type BellekTur,
   type BellekTurMotoru,
   type CanliFiyat,
   type DersSabitleri,
+  type FundingOlayi,
   type KalipAdimi,
   type KalipDolumu,
   type TrainKalibi,
@@ -105,6 +123,8 @@ export const P08_SABITLERI: DersSabitleri = {
 /** Sonuçta oyuncuya gösterilen kural izleri (ⓘ ikinci dokunuş). */
 export const P08_KURAL_IZLERI = {
   ucret: 'UCT88WB1',
+  funding: 'FNV27F6M',
+  piyasa: 'FK0Z4763',
   tasfiyeCikisUcreti: 'LKQGRXRH',
   tasfiyeFormulu: 'LKP727M5',
   bakimOrani: 'MJDHV22M',
@@ -154,6 +174,19 @@ export function tasfiyeFiyati(yon: P08Yon, giris: number, kaldirac: number, mmr:
     return p > 0 ? p : 0
   }
   return (giris * (1 + 1 / kaldirac)) / (1 + mmr)
+}
+
+/**
+ * Aynı izole formül, teminat açık (funding teminattan düştüğünde; teminat =
+ * N/L iken `tasfiyeFiyati` ile aynı): LONG (Q·E − M) / (Q·(1 − m)), SHORT
+ * (Q·E + M) / (Q·(1 + m)). Kaynak `LKP727M5`.
+ */
+export function tasfiyeFiyatiTeminatla(yon: P08Yon, giris: number, adet: number, teminat: number, mmr: number): number {
+  if (yon === 'long') {
+    const p = (adet * giris - teminat) / (adet * (1 - mmr))
+    return p > 0 ? p : 0
+  }
+  return (adet * giris + teminat) / (adet * (1 + mmr))
 }
 
 export interface Mesafe {
@@ -263,9 +296,32 @@ interface SaatToplami {
   tam: boolean
 }
 
+/** Defterdeki funding satırı (dolum değil; ücret yok). */
+export interface FundingSatiri {
+  anMs: number
+  kayitMs: number
+  oran: number
+  markPrice: number
+  /** Oyuncuya etkisi (P1X; + aldı, − ödedi). */
+  tutarP1x: number
+  /** Ödemenin teminattan düşen kısmı (bakiye yetmediyse; ≥ 0). */
+  teminattanP1x: number
+  kaynak: string
+}
+
 export interface P08Durum {
   yon: P08Yon
   giris: number
+  /** Açılış dolumunun kaynağı (`perp-son-islem:<a>`); BITTI koşulunun "canlı fiyatla açıldı" izi. */
+  acilisKaynagi: string
+  /** Açılış anındaki mark price. */
+  markAcilis: number
+  /** Sıradaki funding anı (borsanın ilanı / kayıt). */
+  sonrakiFundingMs: number
+  /** Funding toplamı (P1X; + aldı, − ödedi). */
+  fundingNetP1x: number
+  fundingTeminattanP1x: number
+  fundingSatirlari: FundingSatiri[]
   adet: number
   kaldirac: number
   /** $ (kaldıraç değişince N/L, kesirli olabilir — pilot gibi). */
@@ -349,8 +405,10 @@ function kapanisAdimi(
   const fee = sayiSabiti(sabitler, 'FEE')
   const cikisUcretiP1x = dolumUcretiP1x(g.cikis, d.adet, fee)
   const brutP1x = isaretliP1x(brutKz(d.yon, d.giris, d.adet, g.cikis))
-  const teminatP1x = dolardanP1x(d.teminat)
-  const netP1x = g.tasfiye ? -teminatP1x - d.acilisUcretiP1x : brutP1x - d.acilisUcretiP1x - cikisUcretiP1x
+  const teminatP1x = dolardanP1x(Math.max(0, d.teminat))
+  // Funding (KARAR 41) dolum değil: ayrı satır, net'e girer (+ aldı, − ödedi). Teminattan düşen kısım
+  // teminatı zaten küçülttü (tasfiyede kaybedilen teminat o kadar az) — toplam akış: FNV27F6M.
+  const netP1x = (g.tasfiye ? -teminatP1x : brutP1x - cikisUcretiP1x) - d.acilisUcretiP1x + d.fundingNetP1x
   const kalanBakiyeP1x = d.seferBakiyeP1x + netP1x
   const dolum: KalipDolumu = {
     zamanMs: g.zamanMs, fiyat: g.cikis, adet: d.adet, yon: d.yon === 'long' ? 'SELL' : 'BUY', ucretP1x: cikisUcretiP1x, kaynak: g.kaynak,
@@ -361,6 +419,8 @@ function kapanisAdimi(
     yon: d.yon, kaldirac: d.kaldirac, teminatP1x, buyuklukP1x: dolardanP1x(d.buyukluk),
     giris: d.giris, cikis: g.cikis, tasfiyeFiyati: d.tasfiye,
     brutP1x, acilisUcretiP1x: d.acilisUcretiP1x, cikisUcretiP1x, ucretP1x: d.acilisUcretiP1x + cikisUcretiP1x, netP1x,
+    funding: { netP1x: d.fundingNetP1x, teminattanP1x: d.fundingTeminattanP1x, satirlar: d.fundingSatirlari },
+    piyasa: 'usdm-perp', acilisKaynagi: d.acilisKaynagi, cikisKaynagi: g.kaynak, markAcilis: d.markAcilis,
     /** Tasfiyede teminatın borsada kalan bakım payı (= teminat + brüt − çıkış ücreti); kapanışta 0. */
     kalanBakimP1x: g.tasfiye ? teminatP1x + brutP1x - cikisUcretiP1x : 0,
     /** Bakiyeye dönen (kapanış: teminat + brüt − çıkış ücreti; tasfiye: 0). */
@@ -373,10 +433,68 @@ function kapanisAdimi(
     sureMs: g.zamanMs - d.acilisMs,
     kaynakIzleri: P08_KURAL_IZLERI,
   }
-  return {
-    durum: 'KAPANDI', dolumlar: [dolum], durumVerisi: son, netP1x, sonuc,
-    ...(kalanBakiyeP1x < enUcuzAcmaP1x(sabitler) ? { seferSonu: 'IFLAS' as const } : {}),
+  // Sefer sonu: IFLAS (bakiye en ucuz açılışın altında) önce; değilse BITTI (KARAR 39) = canlı fiyatla
+  // açılmış ∧ açıkken kaldıracı değişmiş pozisyon kapandı (oyuncu ya da tasfiye).
+  const seferSonu = kalanBakiyeP1x < enUcuzAcmaP1x(sabitler) ? 'IFLAS' as const : ogrenildiMi(d) ? 'BITTI' as const : undefined
+  return { durum: 'KAPANDI', dolumlar: [dolum], durumVerisi: son, netP1x, sonuc: { ...sonuc, seferSonu: seferSonu ?? null }, ...(seferSonu ? { seferSonu } : {}) }
+}
+
+/** Açılış canlı (perp son işlem) bir dolumdan mı? (mum/yedek kaynaklı açılış BITTI saymaz.) */
+export const canliAcilisMi = (kaynak: string): boolean => /^perp-son-islem:\d+$/.test(kaynak)
+
+/** KARAR 39 BITTI izi (pilotun ÖĞRENİLDİ koşulunun sunucuda ölçülen iki parçası). */
+export function ogrenildiMi(d: Pick<P08Durum, 'acilisKaynagi' | 'kaldiracDegisimleri'>): boolean {
+  return canliAcilisMi(d.acilisKaynagi) && d.kaldiracDegisimleri.some((k) => k.onceki !== k.sonraki)
+}
+
+/** Kullanılabilir bakiye (P1X): sefer bakiyesi − kilitli teminat − açılış ücreti ± funding (FNV27F6M). */
+function serbestP1x(d: P08Durum): number {
+  return d.seferBakiyeP1x - d.acilisUcretiP1x + d.fundingNetP1x - dolardanP1x(d.teminat)
+}
+
+/**
+ * Funding anı (KARAR 41 · FNV27F6M): tutar = adet × kayıttaki markPrice × oran
+ * ($; > 0 LONG öder SHORT alır). Ödeme önce kullanılabilir bakiyeden; yetmezse
+ * kalanı TEMİNATTAN → çizgi `tasfiyeFiyatiTeminatla` ile kayar; kayan çizgi
+ * o anın markını geçmişse borsa tasfiye eder. Alınan funding bakiyeye gider
+ * (teminata değil). Dolum değil: ücret yok. Olay yolundan sapma (beklenmeyen
+ * an) kalıp kusurudur — sessiz geçilmez.
+ */
+function fundingUygula(sabitler: DersSabitleri, karar: P08AcisKarari, d: P08Durum, o: FundingOlayi): KalipAdimi<P08Durum> | null {
+  if (o.anMs !== d.sonrakiFundingMs || o.anMs < d.acilisMs) {
+    throw new RangeError(`train: P08 funding anı ${o.anMs} beklenen ${d.sonrakiFundingMs} değil`)
   }
+  const tutar = d.adet * o.markPrice * o.oran
+  const etkiP1x = isaretliP1x(d.yon === 'long' ? -tutar : tutar)
+  const teminattanP1x = etkiP1x < 0 ? Math.max(0, -etkiP1x - Math.max(0, serbestP1x(d))) : 0
+  d.fundingNetP1x += etkiP1x
+  d.fundingSatirlari.push({ anMs: o.anMs, kayitMs: o.kayitMs, oran: o.oran, markPrice: o.markPrice, tutarP1x: etkiP1x, teminattanP1x, kaynak: o.kaynak })
+  d.sonrakiFundingMs = o.sonrakiFundingMs
+  if (teminattanP1x === 0) return null
+  d.fundingTeminattanP1x += teminattanP1x
+  d.teminat -= teminattanP1x / 100
+  d.tasfiye = tasfiyeFiyatiTeminatla(d.yon, d.giris, d.adet, Math.max(0, d.teminat), sayiSabiti(sabitler, 'MMR'))
+  if (d.teminat <= 0 || cizgiyeDegdi(d.yon, d.tasfiye, o.markPrice)) {
+    return kapanisAdimi(sabitler, karar, d, { tasfiye: true, cikis: d.tasfiye, zamanMs: o.anMs, kaynak: o.kaynak })
+  }
+  return null
+}
+
+/** Mark mesafesi uyarı izine (pilot `onTick`): en yakın ATR + < UYARI_ATR uyarısı. */
+function uyariIzi(sabitler: DersSabitleri, d: P08Durum, enKotu: number): void {
+  const ms = mesafe(d.yon, enKotu, d.tasfiye, d.atr)
+  if (ms.atr === null) return
+  d.enYakinAtr = d.enYakinAtr === null ? ms.atr : Math.min(d.enYakinAtr, ms.atr)
+  if (ms.atr < sayiSabiti(sabitler, 'UYARI_ATR')) d.uyarildi = true
+}
+
+/** P08 canlı fiyatı perp'tir (KARAR 40): son işlem + mark. Değilse OFFLINE (spot fiyat P08'e giremez). */
+function perpCanli(canli: CanliFiyat | null): CanliFiyat & { kaynak: string; mark: NonNullable<CanliFiyat['mark']> } {
+  if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale')
+  if (!canli.kaynak || !canliAcilisMi(canli.kaynak) || !canli.mark || !(canli.mark.fiyat > 0)) {
+    throw new TrainHatasi('MARKET_OFFLINE', 'Perpetual last trade and mark price are required', { kaynak: canli.kaynak ?? null })
+  }
+  return canli as CanliFiyat & { kaynak: string; mark: NonNullable<CanliFiyat['mark']> }
 }
 
 // ─── KALIP ──────────────────────────────────────────────────────────────────
@@ -394,9 +512,9 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
   },
 
   ac(sabitler, karar, canli) {
-    if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale')
+    const c = perpCanli(canli)
     const sym = metinSabiti(sabitler, 'SYM')
-    if (canli.sembol !== sym) throw new RangeError(`train: P08 canlı fiyat sembolü ${canli.sembol} ≠ ${sym}`)
+    if (c.sembol !== sym) throw new RangeError(`train: P08 canlı fiyat sembolü ${c.sembol} ≠ ${sym}`)
     const fee = sayiSabiti(sabitler, 'FEE')
     let atr: number | null
     try {
@@ -406,7 +524,7 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
     }
     // pilot `openPos`: canlı fiyat ve ATR yoksa açılmaz.
     if (atr === null) throw new TrainHatasi('MARKET_OFFLINE', 'Volatility (ATR) is unavailable')
-    const E = canli.fiyat
+    const E = c.fiyat
     const { yon, kaldirac: L, teminat: M } = karar
     const N = M * L
     const adet = N / E
@@ -415,16 +533,21 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
       throw gecersiz('Not enough VIRTUAL $ for this margin and fee', { bakiyeP1x: karar.baglam.bakiyeP1x })
     }
     const tasfiye = tasfiyeFiyati(yon, E, L, sayiSabiti(sabitler, 'MMR'))
-    const acilisMesafesi = mesafe(yon, E, tasfiye, atr)
+    // Tetik mark'tır: mark daha şimdiden çizginin ötesindeyse pozisyon açılır açılmaz tasfiye olurdu → RED (kaldıraç değişimiyle aynı kural).
+    if (cizgiyeDegdi(yon, tasfiye, c.mark.fiyat)) throw gecersiz('That leverage would liquidate you now', { kaldirac: L, tasfiyeFiyati: tasfiye })
+    const acilisMesafesi = mesafe(yon, c.mark.fiyat, tasfiye, atr)
+    if (!(c.mark.sonrakiFundingMs > c.zamanMs)) throw new TrainHatasi('MARKET_OFFLINE', 'Next funding time is unavailable')
     const sonKapanmis = karar.baglam.atrMumlari[karar.baglam.atrMumlari.length - 1]!
     const sm = karar.baglam.saatMumu
     // Oluşan saatin açılıştaki hâli: yalnız son kapanmış saatin ardılıysa ve açılış anını kapsıyorsa (yoksa o saat toplanamaz).
     const saat: SaatToplami | null =
-      sm && sm[0] === sonKapanmis[5] + 1 && sm[0] <= canli.zamanMs && canli.zamanMs <= sm[5]
+      sm && sm[0] === sonKapanmis[5] + 1 && sm[0] <= c.zamanMs && c.zamanMs <= sm[5]
         ? { openTime: sm[0], open: sm[1], high: sm[2], low: sm[3], close: sm[4], tam: true }
         : null
     const durumVerisi: P08Durum = {
-      yon, giris: E, adet, kaldirac: L, teminat: M, buyukluk: N, acilisUcretiP1x, tasfiye, acilisMs: canli.zamanMs,
+      yon, giris: E, acilisKaynagi: c.kaynak, markAcilis: c.mark.fiyat, sonrakiFundingMs: c.mark.sonrakiFundingMs,
+      fundingNetP1x: 0, fundingTeminattanP1x: 0, fundingSatirlari: [],
+      adet, kaldirac: L, teminat: M, buyukluk: N, acilisUcretiP1x, tasfiye, acilisMs: c.zamanMs,
       seferBakiyeP1x: karar.baglam.bakiyeP1x, atrAcilis: atr, atr, atrMumMs: sonKapanmis[0], atrKesik: false,
       yeniSaatler: [], saat, acilisMesafesi, enYakinAtr: acilisMesafesi.atr,
       uyarildi: acilisMesafesi.atr !== null && acilisMesafesi.atr < sayiSabiti(sabitler, 'UYARI_ATR'),
@@ -432,28 +555,28 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
     }
     return {
       durum: 'ACIK', sembol: sym, aralik: aralikSabiti(sabitler, 'MUM_ARALIK'), durumVerisi,
-      dolumlar: [{ zamanMs: canli.zamanMs, fiyat: E, adet, yon: yon === 'long' ? 'BUY' : 'SELL', ucretP1x: acilisUcretiP1x, kaynak: 'canli-1s' }],
+      dolumlar: [{ zamanMs: c.zamanMs, fiyat: E, adet, yon: yon === 'long' ? 'BUY' : 'SELL', ucretP1x: acilisUcretiP1x, kaynak: c.kaynak }],
     }
   },
 
   ilerlet(sabitler, tur, mumlar) {
     const d: P08Durum = structuredClone(tur.durumVerisi)
     const aralik = aralikSabiti(sabitler, 'MUM_ARALIK')
-    const uyari = sayiSabiti(sabitler, 'UYARI_ATR')
     for (const m of mumlar) {
-      // pilot `gapCheck`: açılıştan önce kapanmış mum atlanır (yalnız saat toplamına girer).
+      if (fundingOlayiMi(m)) {
+        const adim = fundingUygula(sabitler, tur.karar, d, m)
+        if (adim) return adim
+        continue
+      }
+      // pilot `gapCheck`: açılıştan önce kapanmış mum atlanır (yalnız saat toplamına girer). Mum = 1m MARK mumu.
       if (m.closeTime >= d.acilisMs) {
         const enKotu = d.yon === 'long' ? m.low : m.high
         if (cizgiyeDegdi(d.yon, d.tasfiye, enKotu)) {
           return kapanisAdimi(sabitler, tur.karar, d, {
-            tasfiye: true, cikis: d.tasfiye, zamanMs: Math.max(m.openTime, d.acilisMs), kaynak: `mum-${aralik}:${m.openTime}`,
+            tasfiye: true, cikis: d.tasfiye, zamanMs: Math.max(m.openTime, d.acilisMs), kaynak: `mark-${aralik}:${m.openTime}`,
           })
         }
-        const ms = mesafe(d.yon, enKotu, d.tasfiye, d.atr)
-        if (ms.atr !== null) {
-          d.enYakinAtr = d.enYakinAtr === null ? ms.atr : Math.min(d.enYakinAtr, ms.atr)
-          if (ms.atr < uyari) d.uyarildi = true
-        }
+        uyariIzi(sabitler, d, enKotu)
       }
       // ATR saatlik mumla yenilenir: bu dakikaya kadar eski ATR (pilot: 1h mum kapanınca).
       saateKat(sabitler, tur.karar, d, m)
@@ -464,21 +587,34 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
   kararVer(sabitler, tur, karar, canli, simdiMs) {
     const k = P08IstemciKararSemasi.safeParse(karar)
     if (!k.success) throw gecersiz('Invalid decision', { sorunlar: k.error.issues.map((i) => i.path.join('.')) })
-    if (!canli) throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale')
+    const c = perpCanli(canli)
     const d: P08Durum = structuredClone(tur.durumVerisi)
-    const p = canli.fiyat
-    // pilot `onTick`: fiyat çizgiyi geçmişse borsa önce kapatır — oyuncunun kararı gelmez.
-    if (cizgiyeDegdi(d.yon, d.tasfiye, p)) {
-      return kapanisAdimi(sabitler, tur.karar, d, { tasfiye: true, cikis: d.tasfiye, zamanMs: canli.zamanMs, kaynak: 'canli-1s' })
+    // Funding anı geçti ama olay işlenmediyse karar verilmez (pozisyon o anda açıktı; kayıt beklenir — KARAR 33).
+    if (d.sonrakiFundingMs <= c.zamanMs) throw new TrainHatasi('MARKET_OFFLINE', 'Funding record is pending', { fundingMs: d.sonrakiFundingMs })
+    const mark = c.mark
+    // pilot `onTick` → mark: işlenmemiş dakikalarda ya da şimdi mark çizgiyi geçtiyse borsa önce kapatır — oyuncunun kararı gelmez.
+    const ar = mark.aralik
+    if (ar && ar.mumlar.length > 0) {
+      const enKotu = d.yon === 'long' ? ar.low : ar.high
+      if (cizgiyeDegdi(d.yon, d.tasfiye, enKotu)) {
+        return kapanisAdimi(sabitler, tur.karar, d, {
+          tasfiye: true, cikis: d.tasfiye, zamanMs: Math.max(ar.basMs, d.acilisMs), kaynak: `mark-1m:${ar.mumlar.join(',')}`,
+        })
+      }
+      uyariIzi(sabitler, d, enKotu)
     }
+    if (cizgiyeDegdi(d.yon, d.tasfiye, mark.fiyat)) {
+      return kapanisAdimi(sabitler, tur.karar, d, { tasfiye: true, cikis: d.tasfiye, zamanMs: mark.zamanMs, kaynak: 'mark-canli' })
+    }
+    uyariIzi(sabitler, d, mark.fiyat)
     if (k.data.islem === 'kapat') {
-      return kapanisAdimi(sabitler, tur.karar, d, { tasfiye: false, cikis: p, zamanMs: canli.zamanMs, kaynak: 'canli-1s' })
+      return kapanisAdimi(sabitler, tur.karar, d, { tasfiye: false, cikis: c.fiyat, zamanMs: c.zamanMs, kaynak: c.kaynak })
     }
     // pilot `changeLev`
     const istenen = k.data.kaldirac
     kaldiracAraligi(sabitler, istenen)
     if (istenen === d.kaldirac) return { durum: 'ACIK', dolumlar: [], durumVerisi: d }
-    const serbest = d.seferBakiyeP1x / 100 - d.teminat - d.acilisUcretiP1x / 100
+    const serbest = serbestP1x(d) / 100
     let L = istenen
     let M = d.buyukluk / L
     let kisildi = false
@@ -488,14 +624,14 @@ export const tasfiyeKalibi: TrainKalibi<P08AcisKarari, P08Durum> = {
       kisildi = true
     }
     const yeniTasfiye = tasfiyeFiyati(d.yon, d.giris, L, sayiSabiti(sabitler, 'MMR'))
-    if (cizgiyeDegdi(d.yon, yeniTasfiye, p)) {
+    if (cizgiyeDegdi(d.yon, yeniTasfiye, mark.fiyat)) {
       throw gecersiz('That leverage would liquidate you now', { kaldirac: L, tasfiyeFiyati: yeniTasfiye })
     }
     if (L === d.kaldirac) return { durum: 'ACIK', dolumlar: [], durumVerisi: d }
     d.kaldiracDegisimleri.push({
       zamanMs: simdiMs, onceki: d.kaldirac, sonraki: L, kisildi, istenen,
       teminatOnce: d.teminat, teminatSonra: M, tasfiyeOnce: d.tasfiye, tasfiyeSonra: yeniTasfiye,
-      mesafeOnce: mesafe(d.yon, p, d.tasfiye, d.atr), mesafeSonra: mesafe(d.yon, p, yeniTasfiye, d.atr),
+      mesafeOnce: mesafe(d.yon, mark.fiyat, d.tasfiye, d.atr), mesafeSonra: mesafe(d.yon, mark.fiyat, yeniTasfiye, d.atr),
     })
     if (d.uyarildi && L < d.kaldirac) d.erken = true
     d.teminat = M

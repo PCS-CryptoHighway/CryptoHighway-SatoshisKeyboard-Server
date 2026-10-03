@@ -242,15 +242,16 @@
    "nedir": "Margin is the VIRTUAL $ you lock into this one position. If losses shrink it to the maintenance level, the exchange closes the position for you. That forced close is liquidation.",
    "nasil": [
     "Isolated margin: only this margin can be lost.",
-    "m = 0.5% maintenance, assumed.",
+    "m = 0.4% maintenance (Binance tier 1).",
     "Liquidation price, long: entry × (1 − 1/L) ÷ (1 − m); short: entry × (1 + 1/L) ÷ (1 + m).",
     "Quick read: distance ≈ 1/L − m.",
     "Every fill pays a 0.1% fee in VIRTUAL $: opening fee from your balance, not your margin; closing fee from P&L.",
-    "Liquidation takes all margin, exit fee inside. No funding.",
-    "Price = last BTCUSDT trade. ATR(14) = Wilder-smoothed average true range of closed 1h candles."
+    "Liquidation takes all margin, exit fee inside.",
+    "Funding at each funding time: size × mark price × the real rate; above 0 longs pay shorts, below 0 the reverse. It comes from your balance first, then from margin. No fee.",
+    "Fills = last BTCUSDT perpetual trade; liquidation = mark price. ATR(14) = Wilder-smoothed average true range of closed 1h mark candles."
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
-   "kararRef": "Pilot P08 · T004 ⓘ sheet (icerik/pilotlar/P08-T004-tasfiye.html sheetHTML(): tanım + HESABI GÖSTER formülleri + NASIL ÇALIŞIR; tek paragraf maddelere bölündü) · ATR tanımı DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot basit ortalama diyordu) · tasfiye çıkış ücreti LKQGRXRH · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tasfiye"
+   "kararRef": "Pilot P08 · T004 ⓘ sheet (icerik/pilotlar/P08-T004-tasfiye.html sheetHTML(): tanım + HESABI GÖSTER formülleri + NASIL ÇALIŞIR; tek paragraf maddelere bölündü) · ATR tanımı DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot basit ortalama diyordu) · tasfiye çıkış ücreti LKQGRXRH · DERSLER KARAR 3, 10 · TRAIN-MIMARI-NOTU §3.6 tasfiye · P08-perp 2026-10-03: MMR 0.004 metni sabitten (DERSLER KARAR 40, MJDHV22M) · funding gerçek kayıtla (KARAR 41, FNV27F6M; Binance FAQ 360033525031) · fiyat USDⓈ-M perp: dolum son işlem, tetik mark (FK0Z4763)"
   }
  }
 }

@@ -32,14 +32,14 @@
   "READER_KARARI": "oyunun kendi kuralı; kaynak = Reader KARARI + dosya:satır"
  },
  "olcum": {
-  "kayit": 168,
+  "kayit": 170,
   "kod_cakismasi": 0,
   "govde_cakismasi_oneksiz": 0,
   "anahtar_cakismasi": 0
  },
  "sayim": {
   "UYUSMUYOR": 20,
-  "DOGRULANDI": 58,
+  "DOGRULANDI": 60,
   "DOGRULANAMADI": 56,
   "READER_KARARI": 34
  },
@@ -7525,16 +7525,16 @@
    "kategori": "likidasyon",
    "tur": "OYUN_KURALI",
    "durum": "READER_KARARI",
-   "olgu": "P08: tasfiyede %0,1 çıkış ücreti kaybedilen teminatın İÇİNDEN alınır, net değişmez (−teminat − açılış ücreti); funding yok (ders ayarı)",
+   "olgu": "P08: tasfiyede %0,1 çıkış ücreti kaybedilen teminatın İÇİNDEN alınır, net değişmez (−teminat − açılış ücreti); funding GERÇEK kayıtla işler (KARAR 41; kural FNV27F6M)",
    "gercek_deger": null,
    "kaynak": {
     "ad": null,
     "url": null,
-    "erisim_tarihi": "2026-10-02",
+    "erisim_tarihi": "2026-10-03",
     "canli_olcum": null,
-    "karar_satiri": "DERSLER.md:39 KARAR 3 + DERSLER.md:218 KAYNAK İZİ tablosu (orkestra 2026-09-25, KARAR 13: gerçek borsa kuralı, tasfiyede %0,1 çıkış ücreti teminatın içinden; kapandı)"
+    "karar_satiri": "DERSLER.md KARAR 3 + orkestra 2026-09-25 (KAYNAK İZİ tablosu, KARAR 13: tasfiyede %0,1 çıkış ücreti teminatın içinden) + DERSLER.md KARAR 41 (funding gerçek kayıtla; 'funding yok' kalktı)"
    },
-   "kanit": "Eski satır (2026-09-25, UYUSMUYOR): tasfiye çıkışı ücretsizdi (fc=liq?0). 2026-10-02 (TS-3) pilotun güncel kodu ölçüldü: resultOf (:207-208) tasfiyede closeFee'yi hesaplar ve teminatın içinden düşer (share = M + gross − fc), net = −M − açılış ücreti; örnek 64,000 LONG 50× $100 → 75,38 + 4,92 + 19,70 = 100,00 teminat, net −105,00 (önce = sonra, DERSLER:218). ⓘ: 'Liquidation takes all margin, exit fee inside. No funding.' (:312). Ücret kısmı KARAR 3 + orkestra kararıyla aynı → READER_KARARI. Funding yokluğu için ayrı karar satırı YOK: ders ayarı olarak yazılı (açık; bu satır onu karar saymaz).",
+   "kanit": "Eski satır (2026-09-25, UYUSMUYOR): tasfiye çıkışı ücretsizdi (fc=liq?0). 2026-10-02 (TS-3) pilotun güncel kodu ölçüldü: resultOf (:207-208) tasfiyede closeFee'yi hesaplar ve teminatın içinden düşer (share = M + gross − fc), net = −M − açılış ücreti; örnek 64,000 LONG 50× $100 → 75,38 + 4,92 + 19,70 = 100,00 teminat, net −105,00 (önce = sonra, DERSLER:218). ⓘ: 'Liquidation takes all margin, exit fee inside. No funding.' (:312). Ücret kısmı KARAR 3 + orkestra kararıyla aynı → READER_KARARI. Funding yokluğu için ayrı karar satırı YOK: ders ayarı olarak yazılı (açık; bu satır onu karar saymaz). · 2026-10-03 (P08-perp): KARAR 41 funding parçasını kapattı → READER_KARARI (ücret: KARAR 3 + 09-25; funding: KARAR 41). Kod: Server src/features/sk-train/kalip/tasfiye.ts fundingUygula (adet × kayıt.markPrice × fundingRate; > 0 LONG öder; önce kullanılabilir bakiye, yetmezse teminat → çizgi kayar; ücret yok). Ders ⓘ 'No funding.' / 'Funding yok.' kalktı → gerçek cümleler (EN+TR). Gerçek dünya kuralı ayrı kayıt: FNV27F6M.",
    "kullanim": [
     {
      "no": 176,
@@ -7552,13 +7552,13 @@
      "dosya": "icerik/pilotlar/P08-T004-tasfiye.html",
      "satir": 312,
      "oyuncu_gordugu_yer": "Kare 1/4 ⓘ HOW IT WORKS",
-     "not": "Kodda funding sabiti veya aralığı hiç yok; karar satırı yok (ders ayarı)."
+     "not": "Kodda funding sabiti veya aralığı hiç yok; karar satırı yok (ders ayarı). · 2026-10-03: ürün (Server p08.json + info) bu cümleyi taşımıyor; funding KARAR 41 ile gerçek (FNV27F6M). Pilot satırı salt okunur referans."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "Liquidation lesson: the 0.1% exit fee comes out of the lost margin, so you lose the margin plus the opening fee; no funding.",
-     "tr": "Tasfiye dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; kayıp teminat artı açılış ücretidir; funding yok."
+     "en": "Liquidation lesson: the 0.1% exit fee comes out of the lost margin; real funding is paid or received at funding times.",
+     "tr": "Tasfiye dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; funding anlarında gerçek funding ödenir ya da alınır."
     },
     "kaynak": {
      "en": "Game rule",
@@ -7623,7 +7623,7 @@
    "kategori": "marj",
    "tur": "GERCEK_DUNYA",
    "durum": "DOGRULANDI",
-   "olgu": "P08 BTCUSDT bakım teminatı oranı %0,4 (MMR = 0.004; 1. kademe). Pilot %0,5 idi (0,995 / 1,005; 25x'te ≈ %3,5) — DERSLER KARAR 40 ile ürün gerçeğe indi",
+   "olgu": "P08 BTCUSDT bakım teminatı oranı %0,4 (MMR = 0.004; 1. kademe). Pilot %0,5 idi (0,995 / 1,005; 25x'te ≈ %3,5) — DERSLER KARAR 40 ile ürün gerçeğe indi; ⓘ metni sabitten (P08-perp)",
    "gercek_deger": "BTCUSDT 1. kademe (0-300.000 USDT): bakım oranı %0,4; %0,5 yalnız 2. kademe (300.000-800.000 USDT)",
    "kaynak": {
     "ad": "Binance Futures Leverage & Margin tablosu (sitenin kamu bracket verisi)",
@@ -7640,7 +7640,7 @@
     },
     "karar_satiri": "DERSLER.md KARAR 40 (P08 MMR = 0,004 ölçülen gerçek; KARAR-NOTU-TRAIN-2026-10-02.md §2)"
    },
-   "kanit": "Sayfa tabloyu dinamik yüklüyor; aynı sayfanın kamu verisi okundu. 1. kademe %0,4, en çok 150x. 25x'te gerçek mesafe ≈ %4 − %0,4 = %3,6. · 2026-10-02 (TS-K): KARAR 40 ile ders sabiti MMR = 0.004 (Server src/content/sk/train/dersler/p08.json + kalip/tasfiye.ts P08_SABITLERI); 2026-10-02 06:16:08Z yeniden ölçüldü: kademe 1 tavanı 300000, MMR 0.004, cum 0. Ürün kaynakla aynı → DOGRULANDI. Pilot değeri 0.005 vektörde ayrı alan (pilot.sabitler.MMR). ⓘ'deki 'assumed' · 0.995/1.005 · %3,5 literalleri P08-perp diliminde kalkar.",
+   "kanit": "Sayfa tabloyu dinamik yüklüyor; aynı sayfanın kamu verisi okundu. 1. kademe %0,4, en çok 150x. 25x'te gerçek mesafe ≈ %4 − %0,4 = %3,6. · 2026-10-02 (TS-K): KARAR 40 ile ders sabiti MMR = 0.004 (Server src/content/sk/train/dersler/p08.json + kalip/tasfiye.ts P08_SABITLERI); 2026-10-02 06:16:08Z yeniden ölçüldü: kademe 1 tavanı 300000, MMR 0.004, cum 0. Ürün kaynakla aynı → DOGRULANDI. Pilot değeri 0.005 vektörde ayrı alan (pilot.sabitler.MMR). ⓘ'deki 'assumed' · 0.995/1.005 · %3,5 literalleri P08-perp diliminde kalkar. · 2026-10-03 (P08-perp): ders nasilCalisir + ⓘ (info EN/TR) 'assumed/varsayım', '0.5%' literalleri kalktı; metin 'm = 0.4% … (Binance tier 1)' MMR sabitinden (sk-train-k N nöbeti sayıyı sabit türevi olarak ölçer); 0.995/1.005 ve ≈%3,5 yalnız pilotta kaldı (pilot salt okunur). Vektör (tests/sk/train/vektorler/p08.json) MMR 0.004 ile yeniden üretildi; pilot 0.005 ayrı alan (sabitler.pilotMmr).",
    "kullanim": [
     {
      "no": 177,
@@ -7672,25 +7672,25 @@
     {
      "no": 771,
      "kalem": "Train P08 ders sabiti (tasfiye)",
-     "deger": "MMR = 0.005",
+     "deger": "MMR = 0.004",
      "dosya": "Server/src/content/sk/train/dersler/p08.json",
      "satir": 12,
      "oyuncu_gordugu_yer": "Train ders kartı ve ⓘ HOW IT WORKS (sunucu sabiti; kalıp bu değeri okur)",
-     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02)."
+     "not": "Pilottan aynen: icerik/pilotlar/P08-T004-tasfiye.html (TS-3 2026-10-02). · KARAR 40 (TS-K 2026-10-02): 0.005 → 0.004; ⓘ/ders metni P08-perp 2026-10-03'te sabitle aynı."
     }
    ],
    "balon": {
     "kisa": {
-     "en": "Liquidation lesson uses a fixed 0.5% maintenance rate for BTCUSDT (about 3.5% distance at 25×).",
-     "tr": "Tasfiye dersi BTCUSDT için sabit %0,5 bakım oranı kullanır (25×'te yaklaşık %3,5 mesafe)."
+     "en": "Liquidation lesson uses Binance's real BTCUSDT tier-1 maintenance rate, 0.4% (about 3.6% distance at 25×).",
+     "tr": "Tasfiye dersi Binance'in gerçek BTCUSDT 1. kademe bakım oranını kullanır: %0,4 (25×'te yaklaşık %3,6 mesafe)."
     },
     "kaynak": {
      "en": "Binance Futures leverage & margin table",
      "tr": "Binance vadeli kaldıraç ve teminat tablosu"
     },
     "oyunda": {
-     "en": "In game 0.5%",
-     "tr": "Oyunda %0,5"
+     "en": "In game 0.4%",
+     "tr": "Oyunda %0,4"
     },
     "gercekte": {
      "en": "Binance tier 1: 0.4%",
@@ -11491,6 +11491,102 @@
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",
      "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "FNV27F6M",
+   "anahtar": "binance-usdm-funding-odemesi",
+   "kategori": "funding",
+   "tur": "GERCEK_DUNYA",
+   "durum": "DOGRULANDI",
+   "olgu": "P08 funding (KARAR 41): pozisyon funding anında açıksa tutar = adet × kayıttaki markPrice × fundingRate; oran > 0 LONG öder SHORT alır, < 0 tersi; önce kullanılabilir bakiyeden, yetmezse teminattan (çizgi kayar); dolum değil, ücret yok; an ve aralık borsadan (nextFundingTime / kayıt)",
+   "gercek_deger": "Binance USDⓈ-M: Funding Amount = Nominal Value (Mark Price × size) × Funding Rate; ödeme Futures hesabının kullanılabilir bakiyesinden, yetmezse pozisyon teminatından (tasfiye fiyatını etkileyebilir); Binance funding'den ücret almaz; varsayılan aralık 8 saat (00:00 · 08:00 · 16:00 UTC), borsa değiştirebilir",
+   "kaynak": {
+    "ad": "Binance FAQ — Introduction to Binance Futures Funding Rates (360033525031; güncelleme 2026-03-06) + fapi kamu funding kaydı",
+    "url": "https://www.binance.com/en/support/faq/introduction-to-binance-futures-funding-rates-360033525031",
+    "erisim_tarihi": "2026-10-03",
+    "canli_olcum": {
+     "endpoint": "GET https://fapi.binance.com/fapi/v1/fundingRate?symbol=BTCUSDT · GET https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT (anahtarsız)",
+     "saat_utc": "2026-10-02 18:58:16",
+     "sonuc": "6 kayıt 8 saat arayla; fundingTime nominal anın +0 ile +5 ms sonrası; nextFundingTime tam saat; kayıt markPrice taşır",
+     "sonuc_dil": {
+      "en": "6 records 8 hours apart; fundingTime is +0 to +5 ms after the nominal time; nextFundingTime is on the hour; each record carries markPrice",
+      "tr": "6 kayıt 8 saat arayla; fundingTime nominal anın +0 ile +5 ms sonrası; nextFundingTime tam saat; kayıt markPrice taşır"
+     }
+    },
+    "karar_satiri": "DERSLER.md KARAR 41 (P08 funding gerçek kayıtla; KARAR-NOTU-TRAIN-2026-10-02.md §3)"
+   },
+   "kanit": "Resmi FAQ sayfası uygulama içi tarayıcıda okundu (2026-10-03): 'Funding fees (if any) will be deducted from the available balance in your Futures Account. If your account balance is insufficient … deducted from your position margin, which may affect your liquidation price.' · 'Funding Amount = Nominal Value of Positions * Funding Rate (Nominal Value of Positions = Mark Price * Size of a Contract)' · 'Binance does not charge fees on Funding Payments.' · 'The default funding interval is every 8 hours … Binance reserves the right to update the funding interval'. KARAR 41'in ölçülemedi dediği (izole teminattan mı?) böylece kaynaklandı: önce kullanılabilir bakiye, ancak yetmezse teminat. Kod: Server src/features/sk-train/kalip/tasfiye.ts fundingUygula · perp.kaynak.ts perpGirdisi (kayıt; an nextFundingTime/kayıttan, kayıt yoksa KARAR 33). Vektör: tests/sk/train/vektorler/p08.json (funding anını geçen 6 vektör, biri teminattan).",
+   "kullanim": [
+    {
+     "no": 786,
+     "kalem": "P08 funding ödemesi",
+     "deger": "adet × kayıt.markPrice × fundingRate; bakiye → teminat; ücret yok",
+     "dosya": "Server/src/features/sk-train/kalip/tasfiye.ts",
+     "satir": 463,
+     "oyuncu_gordugu_yer": "P08 sonuç dökümü funding satırları + ⓘ HOW IT WORKS funding cümleleri",
+     "not": "P08-perp 2026-10-03"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "Funding: size × mark price × the real rate at each funding time; above 0 longs pay. From your balance first, then margin. No fee.",
+     "tr": "Funding: her funding anında adet × mark price × gerçek oran; 0'dan büyükse long öder. Önce bakiyeden, sonra teminattan. Ücret yok."
+    },
+    "kaynak": {
+     "en": "Binance Futures FAQ · funding rates",
+     "tr": "Binance Vadeli SSS · funding oranları"
+    },
+    "oyunda": null,
+    "gercekte": null
+   }
+  },
+  {
+   "kod": "FK0Z4763",
+   "anahtar": "p08-usdm-perp-fiyat-kaynagi",
+   "kategori": "fiyat_kaynagi",
+   "tur": "GERCEK_DUNYA",
+   "durum": "DOGRULANDI",
+   "olgu": "P08 piyasası Binance USDⓈ-M BTCUSDT perpetual (KARAR 40): dolum perp son işlem (aggTrades limit 1), tasfiye tetiği mark price (canlı premiumIndex; oyuncu yokken kapanmış 1m markPriceKlines), ATR mark 1h; spot fiyat P08'e girmez",
+   "gercek_deger": "Binance vadeli tasfiyeyi mark price ile tetikler; dolum son işlemdir; mark 1h mumu 1m mark mumlarının toplamıdır",
+   "kaynak": {
+    "ad": "Binance USDⓈ-M kamu piyasa verisi (fapi v1: aggTrades · premiumIndex · markPriceKlines · klines)",
+    "url": "https://fapi.binance.com/fapi/v1/premiumIndex?symbol=BTCUSDT",
+    "erisim_tarihi": "2026-10-03",
+    "canli_olcum": {
+     "endpoint": "GET fapi/v1/premiumIndex + fapi/v1/aggTrades?limit=1 + fapi/v1/time (12 örnek) · fapi/v1/markPriceKlines 1h ve 1m (48 saat)",
+     "saat_utc": "2026-10-03 01:13:53",
+     "sonuc": "istek p50 347 ms; mark yaşı p50 838 ms en çok 1081 ms; son işlem yaşı p50 556 ms en çok 1716 ms; saat farkı p50 -21.5 ms; mark 1h = 1m toplamı 48/48; OHLC tutarsız 0/2928",
+     "sonuc_dil": {
+      "en": "request p50 347 ms; mark age p50 838 ms, max 1081 ms; last trade age p50 556 ms, max 1716 ms; clock offset p50 -21.5 ms; mark 1h = sum of 1m 48/48; OHLC inconsistent 0/2928",
+      "tr": "istek p50 347 ms; mark yaşı p50 838 ms, en çok 1081 ms; son işlem yaşı p50 556 ms, en çok 1716 ms; saat farkı p50 -21.5 ms; mark 1h = 1m toplamı 48/48; OHLC tutarsız 0/2928"
+     }
+    },
+    "karar_satiri": "DERSLER.md KARAR 40 (P08 fiyatı vadeli piyasanınki: dolum perp son işlem, tetik mark, yedek markPriceKlines 1m; KARAR-NOTU-TRAIN-2026-10-02.md §2)"
+   },
+   "kanit": "Kod: Server src/features/sk-train/perp.kaynak.ts (binancePerpKaynagi, perpGirdisi, markAraligi) · tur.service.ts perpCanliTaze (son işlem + mark ikisi de TAZE_MS 5 sn içinde) · kalip/tasfiye.ts (perpCanli: kaynak perp-son-islem:<a> ve mark zorunlu). Canlı 1s perp akışı sistemde yok → 'o anın fiyatı' karar anında borsanın son perp işlemi (KARAR 42 a'nın aggTrades yedeğiyle aynı sınıf). fapi aggTrades zaman araması yalnız son 2 gün (ölçüldü: kod -4166) — ürün yalnız son işlemi okur; vektör penceresi 1,85 gün.",
+   "kullanim": [
+    {
+     "no": 787,
+     "kalem": "P08 fiyat kaynağı",
+     "deger": "dolum perp-son-islem · tetik mark · mum markPriceKlines 1m/1h",
+     "dosya": "Server/src/features/sk-train/perp.kaynak.ts",
+     "satir": 87,
+     "oyuncu_gordugu_yer": "P08 dolum satırları (kaynak) + ⓘ 'Fills: last BTCUSDT perpetual trade' / 'Liquidation is triggered by the mark price'",
+     "not": "P08-perp 2026-10-03"
+    }
+   ],
+   "balon": {
+    "kisa": {
+     "en": "P08 trades the BTCUSDT perpetual: fills at the last perp trade, liquidation triggered by the mark price, as on Binance Futures.",
+     "tr": "P08 BTCUSDT perpetual'da işler: dolum son perp işleminden, tasfiyeyi mark price tetikler — Binance Vadeli'deki gibi."
+    },
+    "kaynak": {
+     "en": "Binance USDⓈ-M public market data",
+     "tr": "Binance USDⓈ-M kamu piyasa verisi"
     },
     "oyunda": null,
     "gercekte": null

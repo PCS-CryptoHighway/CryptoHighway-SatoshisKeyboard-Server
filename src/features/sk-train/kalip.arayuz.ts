@@ -113,6 +113,49 @@ export interface CanliFiyat {
   sembol: string
   fiyat: number
   zamanMs: number
+  /** Dolum kaynağı adı (P08: `perp-son-islem:<a>`); yoksa "canli-1s". */
+  kaynak?: string
+  /** USDⓈ-M perp (P08, KARAR 40/41): canlı mark price, sıradaki funding anı, karar anının mark aralığı. */
+  mark?: CanliMark
+}
+
+/** Karar anının mark aralığı (`perp.kaynak.ts › markAraligi`): kapanmış son mumdan sonraki 1m mark mumları. */
+export interface MarkAraligi {
+  basMs: number
+  high: number
+  low: number
+  /** Aralığın mumları (açılış ms). */
+  mumlar: number[]
+}
+
+export interface CanliMark {
+  fiyat: number
+  zamanMs: number
+  /** Borsanın ilan ettiği sıradaki funding anı. */
+  sonrakiFundingMs: number
+  /** Yalnız tur içi kararda: işlenmemiş dakikaların mark uçları. */
+  aralik?: MarkAraligi | null
+}
+
+/**
+ * Funding olayı (KARAR 41): kalıba mumlarla zaman sırasında verilen NOKTA
+ * (`perp.kaynak.ts › fundingOlayi`). `openTime` = nominal an − 1 ms (an tam
+ * dakika sınırı; olay anı biten mumdan sonra, anda açılan mumdan önce). Gerçek
+ * an `anMs`, kaydın ham zamanı `kayitMs`.
+ */
+export interface FundingOlayi extends Mum {
+  olay: 'funding'
+  anMs: number
+  kayitMs: number
+  oran: number
+  markPrice: number
+  /** Bu olaydan sonraki funding anı (kayıttan; yoksa canlı `nextFundingTime`). */
+  sonrakiFundingMs: number
+  kaynak: string
+}
+
+export function fundingOlayiMi(m: Mum): m is FundingOlayi {
+  return (m as Partial<FundingOlayi>).olay === 'funding'
 }
 
 export type DolumYonu = 'BUY' | 'SELL'

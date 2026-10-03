@@ -36,7 +36,8 @@ import { BOLGE_SABITLERI } from '../../src/features/sk-train/kalip/bolge';
 import { P03_SABITLERI, cagriKalibi } from '../../src/features/sk-train/kalip/cagri';
 import { likiditeKalibi, type DerinlikSonucu, type LikiditeTurSonucu } from '../../src/features/sk-train/kalip/likidite';
 import { P02_SABITLERI } from '../../src/features/sk-train/kalip/sinyal-seferi';
-import { P08_SABITLERI, p08Karar, p08TurAc, tasfiyeKalibi } from '../../src/features/sk-train/kalip/tasfiye';
+import { P08_SABITLERI, tasfiyeKalibi } from '../../src/features/sk-train/kalip/tasfiye';
+import type { FundingKaydi, PerpKaynagi } from '../../src/features/sk-train/perp.kaynak';
 import { P01_SABITLERI, P05_SABITLERI, tpSlKalibi } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import { P06_SABITLERI } from '../../src/features/sk-train/kalip/zamana-yayma';
 import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
@@ -220,10 +221,20 @@ describe('N · ⓘ HOW IT WORKS ↔ ders nasilCalisir (sayı eşliği, EN + TR)'
       expect({ id, dil, disari }).toEqual({ id, dil, disari: ACIK[id] ?? [] });
     }
   });
-  it('BİLİNEN AÇIK → P08-perp dilimi: ders + ⓘ metni MMR\'yi hâlâ %0,5 yazıyor, sabit 0,004 (KARAR 40; metin literalleri bu dilimde değil)', () => {
-    expect(sabitler('P08').MMR!.deger).toBe(0.004);
-    expect(DERSLER.P08.metin.en.nasilCalisir.join(' ')).toMatch(/0\.5%/);
-    expect(INFO.en['train.ders.p08'].nasil.join(' ')).toMatch(/0\.5%/);
+  it('P08-perp KAPANDI: ders + ⓘ metni MMR\'yi sabitten yazar (0,4); "assumed"/"varsayım", 0,5, "No funding"/"Funding yok" yok; funding cümlesi var (EN + TR)', () => {
+    const mmrYuzde = (sabitler('P08').MMR!.deger as number) * 100;
+    expect(mmrYuzde).toBeCloseTo(0.4, 12);
+    const metinler = {
+      en: [...DERSLER.P08.metin.en.nasilCalisir, ...INFO.en['train.ders.p08'].nasil].join(' '),
+      tr: [...DERSLER.P08.metin.tr.nasilCalisir, ...INFO.tr['train.ders.p08'].nasil].join(' '),
+    };
+    expect(metinler.en).toContain(`m = ${mmrYuzde}%`);
+    expect(metinler.tr).toContain(`m = %${String(mmrYuzde).replace('.', ',')}`);
+    for (const t of Object.values(metinler)) {
+      expect(t).not.toMatch(/assumed|varsayım|0[.,]5\s?%|%0,5|No funding|Funding yok|0\.995|1\.005|3[.,]5\s?%/i);
+      expect(t).toMatch(/[Ff]unding/);
+      expect(t).toMatch(/mark price/);
+    }
   });
 });
 
@@ -307,6 +318,18 @@ const mumKaynagi: MumKaynagi = {
     return (seriler[`${sembol}|${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit);
   },
 };
+/** P08-perp sahte kaynağı (gerçek vektör verisiyle beslenir): son işlem + mark + mark mumları (`mark|<aralık>`) + funding kaydı. */
+let perpIslem: { fiyat: number; zamanMs: number; kimlik: number } | null = null;
+let perpMark: { fiyat: number; zamanMs: number; sonrakiFundingMs: number } | null = null;
+let fundingKayitlari: FundingKaydi[] | null = [];
+/** Borsanın `nextFundingTime`ı sorulduğu ANA göredir: kayıt listesinde şimdiden sonraki ilk an (yoksa açılıştaki değer). */
+const perpSonrakiFunding = () => fundingKayitlari?.find((f) => f.anMs > simdi)?.anMs;
+const perpKaynagi: PerpKaynagi = {
+  sonIslem: async () => perpIslem,
+  mark: async () => (perpMark ? { ...perpMark, sonrakiFundingMs: perpSonrakiFunding() ?? perpMark.sonrakiFundingMs } : null),
+  markMumlari: { getir: async (sembol, aralik, bas, limit) => (seriler[`${sembol}|mark-${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit) },
+  fundingKayitlari: async (_s, bas, son) => (fundingKayitlari === null ? null : fundingKayitlari.filter((f) => f.kayitMs >= bas && f.kayitMs <= son)),
+};
 const ortam = (): TurOrtami => ({
   db: prisma,
   saat: () => simdi,
@@ -320,6 +343,7 @@ const ortam = (): TurOrtami => ({
   kancalar: { kaynak: 'test', turKapanisi: async () => undefined, seferSonu: async () => undefined },
   islemKaydi: { getir: async () => null },
   mumlar: mumKaynagi,
+  perp: perpKaynagi,
   derinlik: (s, l, o) => derinlik(s, l, o),
   uyu: async (ms) => {
     simdi += ms;
@@ -363,6 +387,9 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
   it('ders kartı süresi + sefer açılış değerleri = KARAR 39 (P08 süre yok, hedef null)', async () => {
     simdi = Date.parse('2026-10-01T12:00:10Z');
     canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
+    // P08 sefer açılışı tazeliği PERP'te ölçer (KARAR 40): son işlem + mark (spot `canli` P08'e girmez)
+    perpIslem = { fiyat: 84000, zamanMs: simdi - 500, kimlik: 1 };
+    perpMark = { fiyat: 84000, zamanMs: simdi - 500, sonrakiFundingMs: Date.parse('2026-10-01T16:00:00Z') };
     const kart = Object.fromEntries((await svc.dersler(UID, 'en')).map((d) => [d.id, d.sure]));
     expect(kart).toEqual({
       P01: { aralik: '15m', tur: 10 }, P02: { aralik: '15m', tur: 30 }, P03: { aralik: '15m', tur: 5 }, P04: { aralik: '5m', tur: 1 },
@@ -486,66 +513,103 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(kalipSuresi(ICERIK.dersler.get('P04')!)).toEqual({ aralik: '5m', tur: 1 });
   });
 
-  it('P08: bağlam sunucuda (bakiye + 59 kapanmış 1h + oluşan saat); açıkken ikinci pozisyon 400; kapat öncesi kapanmış 1m işlenir; net = ikiz', async () => {
-    const V = VEKTOR('p08.json');
-    const v = V.vektorler.find((x: Herhangi) => x.ad === 'long-25x-250-kapat-kar');
+  /** P08-perp vektör ortamı: mark 1m (yalnız kapanmış — açık dakikanın kısmi uçları kayıtta yok) · mark 1h (kapanmış + oluşan saatin o anki hâli) · funding kaydı. */
+  const p08V = () => VEKTOR('p08.json');
+  function p08An(V: Herhangi, g: Herhangi, M0: number): void {
+    const tr = V.islemler[String(M0)];
+    const m1: Mum[] = V.markMumlari1m.map(mum);
+    const ac = m1.find((x) => x.openTime === M0)!;
+    simdi = tr.T + 1000;
+    perpIslem = { fiyat: tr.p, zamanMs: tr.T, kimlik: tr.a };
+    perpMark = { fiyat: ac.open, zamanMs: M0, sonrakiFundingMs: (V.funding.find((f: Herhangi) => f.anMs > tr.T) ?? V.funding[V.funding.length - 1]).anMs };
+    const hs = Math.floor(g.girisMs / 3_600_000) * 3_600_000;
+    const once = m1.filter((x) => x.openTime >= hs && x.openTime < g.girisMs);
+    const markAc = m1.find((x) => x.openTime === g.girisMs)!.open;
+    const olusan: Mum = { openTime: hs, open: once.length ? once[0]!.open : markAc, high: Math.max(markAc, ...once.map((x) => x.high)), low: Math.min(markAc, ...once.map((x) => x.low)), close: markAc, volume: 0, closeTime: hs + 3_599_999 };
+    const h1 = V.markMumlari1h.map(mum).filter((x: Mum) => x.closeTime < simdi);
+    seriler = { 'BTCUSDT|mark-1h': [...h1, olusan], 'BTCUSDT|mark-1m': m1.filter((x) => x.closeTime < simdi) };
+    fundingKayitlari = V.funding.map((f: Herhangi) => ({ kayitMs: f.kayitMs, anMs: f.anMs, oran: f.oran, markPrice: f.markPrice }));
+  }
+
+  it('P08-perp: bağlam sunucuda (bakiye + 59 kapanmış MARK 1h + oluşan saat); açıkken ikinci pozisyon 400; kapat öncesi kapanmış mark 1m + funding (teminattan) işlenir; net = kâhin', async () => {
+    const V = p08V();
+    const v = V.vektorler.find((x: Herhangi) => x.ad === 'funding-teminattan-cizgi-kayar');
     const g = v.girdi;
-    const H1: Mum[] = V.mumlar1h.map(mum);
-    const kapanmis = H1.filter((m) => m.closeTime < g.giris.zamanMs);
-    const olusan = mum(g.saatMumu);
-    seriler = { 'BTCUSDT|1h': [...kapanmis, olusan], 'BTCUSDT|1m': V.mumlar1m.map(mum) };
-    simdi = g.giris.zamanMs + 1000;
-    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: g.giris.fiyat, zamanMs: g.giris.zamanMs } };
+    p08An(V, g, g.girisMs);
     const { sefer } = await svc.seferAc(UID, 'P08', 'en');
+    expect(Number((await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: sefer.id } })).bakiyeP1x)).toBe(100_000);
+    await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { bakiyeP1x: BigInt(g.bakiyeP1x) } }); // kâhinin sefer bakiyesi (kullanılabilir bakiye 10 P1X)
     const karar = { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat };
     expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar: { ...karar, baglam: {} } }))).kod).toBe('INVALID_DECISION');
     const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar });
     expect(tur.durum).toBe('ACIK');
-    expect(tur.karar.baglam).toMatchObject({ bakiyeP1x: 100_000 });
+    expect(tur.karar.baglam).toMatchObject({ bakiyeP1x: g.bakiyeP1x });
     expect((tur.karar.baglam as Herhangi).atrMumlari).toHaveLength(59);
+    expect([Number(tur.dolumlar[0]!.fiyat), tur.dolumlar[0]!.kaynak]).toEqual([perpIslem!.fiyat, `perp-son-islem:${perpIslem!.kimlik}`]);
+    expect(tur.gorunurDurum).toMatchObject({ kaldirac: g.kaldirac, ogrenildi: false, funding: { netP1x: 0, sonrakiMs: perpMark!.sonrakiFundingMs } });
     expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar }))).kod).toBe('INVALID_DECISION'); // pozisyon açık
-    simdi = g.kapat.zamanMs + 1000;
-    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: g.kapat.fiyat, zamanMs: g.kapat.zamanMs } };
+    // hat: P08 turu perp yoluna gider (mark mumu + funding olayı), olay anı = sıradaki funding
+    expect((await svc.acikTurlar()).find((x) => x.id === tur.id)).toMatchObject({ piyasa: 'usdm-perp', aralik: '1m', olayMs: perpMark!.sonrakiFundingMs });
+    const k = g.kararlar[0];
+    p08An(V, g, k.ms);
+    // tazelik İKİ fiyatta da ölçülür: bayat mark (son işlem taze) → 409, tur açık kalır
+    const markTaze = perpMark!;
+    perpMark = { ...markTaze, zamanMs: simdi - TAZE_MS - 1 };
+    expect((await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }))).kod).toBe('MARKET_OFFLINE');
+    perpMark = markTaze;
     const son = await svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } });
     expect([son.durum, son.kapatan]).toEqual(['KAPANDI', 'OYUNCU']);
-    // ikiz: aynı gerçek veri, aynı ürün sabitleri (MMR 0.004) → aynı net
-    let ts = g.giris.zamanMs + 1000;
-    const m = new BellekTurMotoru({ saat: () => ts, tazeMs: TAZE_MS, kaliplar: [tasfiyeKalibi] });
-    const s2 = m.seferAc({ userId: 'u', dersId: 'P08', icerikSurumu: 1, baslangicP1x: 100_000, hedefTur: null, sabitler: sabitler('P08') });
-    const t2 = p08TurAc(m, { seferId: s2.id, govde: { kalip: 'tasfiye', karar }, canli: { sembol: 'BTCUSDT', fiyat: g.giris.fiyat, zamanMs: g.giris.zamanMs }, saatlikMumlar: [...kapanmis.slice(-59), olusan], simdiMs: ts, idemKey: 'k' });
-    ts = g.kapat.zamanMs + 1000;
-    const dk = V.mumlar1m.map(mum).filter((x: Mum) => x.openTime >= Math.floor(g.giris.zamanMs / 60_000) * 60_000 && x.closeTime + 5_000 <= ts);
-    const t3 = p08Karar(m, { turId: t2.id, govde: { karar: { islem: 'kapat' } }, canli: { sembol: 'BTCUSDT', fiyat: g.kapat.fiyat, zamanMs: g.kapat.zamanMs }, dakikaMumlari: dk });
-    expect(son.netP1x).toBe(t3.netP1x);
-    expect(son.ucretP1x).toBe(t3.ucretP1x);
+    expect(son.netP1x).toBe(v.beklenen.netP1x);
+    expect((son.sonuc as Herhangi).funding).toEqual(v.beklenen.funding);
+    expect((son.sonuc as Herhangi).funding.teminattanP1x).toBeGreaterThan(0);
+    expect(son.ucretP1x).toBe(v.beklenen.acilisUcretiP1x + v.beklenen.cikisUcretiP1x);
+    expect(Number((await prisma.skTrainSefer.findUniqueOrThrow({ where: { id: sefer.id } })).bakiyeP1x)).toBe(v.beklenen.kalanBakiyeP1x);
+    const dolum = await prisma.skTrainDolum.findMany({ where: { turId: tur.id } });
+    expect(dolum.map((d) => d.kaynak).sort()).toEqual([`perp-son-islem:${perpIslem!.kimlik}`, `perp-son-islem:${V.islemler[String(g.girisMs)].a}`].sort());
   });
 
-  it('P08 karar öncesi mumlar: oyuncu yokken çizgiye değildiyse kapat isteği tasfiyeyi işler → ROUND_CLOSED (tur sunucuda kapandı)', async () => {
-    const V = VEKTOR('p08.json');
+  it('P08-perp karar öncesi: oyuncu yokken MARK çizgiye değdiyse (aradaki funding anları gerçek kayıtla) kapat isteği tasfiyeyi işler → ROUND_CLOSED; mum/kayıt eksikse 409; saat başı +5 sn içinde açılış 409', async () => {
+    const V = p08V();
     const v = V.vektorler.find((x: Herhangi) => x.ad === 'short-50x-250-tasfiye');
     const g = v.girdi;
-    const H1: Mum[] = V.mumlar1h.map(mum);
-    seriler = { 'BTCUSDT|1h': [...H1.filter((m) => m.closeTime < g.giris.zamanMs), mum(g.saatMumu)], 'BTCUSDT|1m': V.mumlar1m.map(mum) };
-    simdi = g.giris.zamanMs + 1000;
-    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: g.giris.fiyat, zamanMs: g.giris.zamanMs } };
+    p08An(V, g, g.girisMs);
     const { sefer } = await svc.seferAc(UID, 'P08', 'en');
     const { tur } = await svc.turAc(UID, sefer.id, { kalip: 'tasfiye', karar: { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat } });
-    simdi = g.giris.zamanMs + 45 * 60_000; // ölçüm: çizgiye 35. dakikada değildi (MMR 0,004 ve 0,005'te aynı dakika)
-    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: g.giris.fiyat, zamanMs: simdi - 500 } };
-    const h = await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }));
-    expect(h.kod).toBe('ROUND_CLOSED');
+    const tasfiyeDk = Math.floor(v.beklenen.cikisMs / 60_000) * 60_000;
+    simdi = tasfiyeDk + 3 * 60_000 + 1_000;
+    seriler['BTCUSDT|mark-1m'] = V.markMumlari1m.map(mum).filter((x: Mum) => x.closeTime < simdi);
+    expect((await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }))).kod).toBe('ROUND_CLOSED');
     const t = await prisma.skTrainTur.findUniqueOrThrow({ where: { id: tur.id } });
-    expect([t.durum, t.kapatan]).toEqual(['KAPANDI', 'SUNUCU']);
+    expect([t.durum, t.kapatan, Number(t.netP1x)]).toEqual(['KAPANDI', 'SUNUCU', v.beklenen.netP1x]);
     expect((t.sonucJson as Herhangi).kapanis).toBe('tasfiye');
-    // kaynak eksiksiz değilse karar verilmez (durum bilinmeden yok)
-    seriler['BTCUSDT|1m'] = [];
-    const s2 = (await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { durum: 'VOID' } }), (await svc.seferAc(UID, 'P08', 'en')).sefer);
-    simdi = g.giris.zamanMs + 1000;
-    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: g.giris.fiyat, zamanMs: g.giris.zamanMs } };
+    expect((t.sonucJson as Herhangi).funding).toEqual(v.beklenen.funding);
+    expect(v.beklenen.funding.satirlar.length).toBeGreaterThanOrEqual(2);
+    // funding anı geçti, kaydı yok → karar verilmez (KARAR 33 bekle); mark mumu yok → 409
+    await prisma.skTrainSefer.updateMany({ where: { id: sefer.id }, data: { durum: 'VOID' } });
+    p08An(V, g, g.girisMs);
+    const s2 = (await svc.seferAc(UID, 'P08', 'en')).sefer;
     const t2 = (await svc.turAc(UID, s2.id, { kalip: 'tasfiye', karar: { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat } })).tur;
-    simdi += 10 * 60_000;
-    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: g.giris.fiyat, zamanMs: simdi - 500 } };
+    const ilkF = V.funding.find((f: Herhangi) => f.anMs > Date.parse(t2.dolumlar[0]!.zaman));
+    simdi = ilkF.anMs + 2 * 60_000 + 6_000;
+    seriler['BTCUSDT|mark-1m'] = V.markMumlari1m.map(mum).filter((x: Mum) => x.closeTime < simdi);
+    fundingKayitlari = [];
+    const h1 = await hata(() => svc.kararVer(UID, t2.id, { karar: { islem: 'kapat' } }));
+    expect([h1.kod, h1.message]).toEqual(['MARKET_OFFLINE', 'Funding record is pending']);
+    fundingKayitlari = null;
     expect((await hata(() => svc.kararVer(UID, t2.id, { karar: { islem: 'kapat' } }))).kod).toBe('MARKET_OFFLINE');
+    seriler['BTCUSDT|mark-1m'] = [];
+    expect((await hata(() => svc.kararVer(UID, t2.id, { karar: { islem: 'kapat' } }))).kod).toBe('MARKET_OFFLINE');
+    expect((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: t2.id } })).durum).toBe('ACIK');
+    // saat başı +2 sn: biten saat henüz "kapanmış" okunmaz → oluşan saat bitişik değil → 409 (ATR sessizce donmaz)
+    await prisma.skTrainSefer.updateMany({ where: { id: s2.id }, data: { durum: 'VOID' } });
+    const hs = V.markMumlari1h[V.markMumlari1h.length - 1][0] + 3_600_000;
+    simdi = hs + 2_000;
+    perpIslem = { fiyat: 84000, zamanMs: simdi - 300, kimlik: 2 };
+    perpMark = { fiyat: 84000, zamanMs: simdi - 300, sonrakiFundingMs: hs + 8 * 3_600_000 };
+    const s3 = (await svc.seferAc(UID, 'P08', 'en')).sefer;
+    seriler['BTCUSDT|mark-1h'] = [...V.markMumlari1h.map(mum), { openTime: hs, open: 1, high: 1, low: 1, close: 1, volume: 0, closeTime: hs + 3_599_999 }];
+    const h3 = await hata(() => svc.turAc(UID, s3.id, { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 10, teminat: 50 } }));
+    expect([h3.kod, h3.message]).toEqual(['MARKET_OFFLINE', 'Hourly candle is settling']);
   });
 
   it('P05 görüldü izi (KARAR 42 d): işaret penceresi açıkken GET /sefer/:id gorulduMs yazar (bir kez); kapalıyken yazmaz', async () => {
