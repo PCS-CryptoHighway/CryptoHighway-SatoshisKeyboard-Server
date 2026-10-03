@@ -288,6 +288,43 @@ export function netPnlYuzdesi(toplamPnl: number, toplamMargin: number): number {
   return toplamMargin > 0 ? (toplamPnl / toplamMargin) * 100 : 0
 }
 
+// ═══ Craft (Ranked) ölçüsü — TEK KURAL, İKİ YÜZEY (sk-craft-kulvar, 2026-10-02) ══
+
+/** Kapanmış bir Ranked pozisyonu: teminat ve ödeme $ (cent değil). */
+export type RankedKapanis = { userId: string; marginUsd: number; payoutUsd: number }
+export type CraftOlcusu = { userId: string; tradeAvg: number; account: number; trades: number }
+
+/**
+ * Ranked'ın iki bireysel KEYS kulvarı, `GET /sk/terminal/lanes` (iOS
+ * `SKKulvarPaneli` "TRADE PNL AVERAGE · ACCOUNT %") ile AYNI ölçü — kesim ve
+ * terminal bu fonksiyonu paylaşır (rol kuralı: iki yüzey, bir söz).
+ *
+ *  · tradeAvg = Σ( (payout − margin) / margin × 100 ) / n   — prototip
+ *    `craft-field.ts` › `playerStat` `tradeAvg = Σ pnlPct / n` ile aynı.
+ *  · account  = Σ net / Σ teminat × 100 (`netPnlYuzdesi`) — prototip
+ *    `net / startBalance × 100` diyor; sunucu bakiye anlık görüntüsü tutmaz,
+ *    `startBalance` ÖLÇÜLEMEDİ → yazılı sapma (Server DURUM 1778, `kulvar()`
+ *    S1-b.2'den beri böyle). Sayı uydurulmaz.
+ *  · teminatı 0 ya da negatif satır (defterde oluşmaz) iki ölçüye de girmez.
+ *  Satır sırası sonucu değiştirmez; çıktı `userId` artan.
+ */
+export function craftOlculeri(satirlar: readonly RankedKapanis[]): CraftOlcusu[] {
+  const m = new Map<string, { yuzdeler: number; n: number; pnl: number; margin: number }>()
+  for (const s of satirlar) {
+    if (!(s.marginUsd > 0)) continue
+    const pnl = s.payoutUsd - s.marginUsd
+    const o = m.get(s.userId) ?? { yuzdeler: 0, n: 0, pnl: 0, margin: 0 }
+    o.yuzdeler += (pnl / s.marginUsd) * 100
+    o.n += 1
+    o.pnl += pnl
+    o.margin += s.marginUsd
+    m.set(s.userId, o)
+  }
+  return [...m.entries()]
+    .sort(([a], [b]) => (a < b ? -1 : a > b ? 1 : 0))
+    .map(([userId, o]) => ({ userId, tradeAvg: o.yuzdeler / o.n, account: netPnlYuzdesi(o.pnl, o.margin), trades: o.n }))
+}
+
 /**
  * İşlenmesi gereken pencereler: `sonIslenenBitis` (son işlenen pencerenin
  * bitişi = bir sonraki pencerenin başı; hiç yoksa `ilkKayitMs`in UTC gün

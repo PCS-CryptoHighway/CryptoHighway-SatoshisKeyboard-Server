@@ -6024,7 +6024,8 @@ model SkPackOpening {
 /// `SkArcadeEntry.profit`, …). Kaynağı kurulmamış kulvar için satır DOĞMAZ (D7).
 model SkLaneEntry {
   id          String   @id @default(cuid())
-  /// `play` · `arcade` · `craft` · `manip` · `lfa` · `merge` · `arena` · `weekly` · `monthly`
+  /// `KulvarId` (kesim.rules): `tradeAvg` · `account` · `team` · `play` · `arcade` · `manip` ·
+  /// `lfa` · `mergeFall` · `arena` · `weeklyTradeAvg` · … (Craft = tradeAvg/account, sk-craft-kulvar)
   lane        String
   windowStart DateTime
   userId      String
@@ -6066,6 +6067,9 @@ model SkCutoff {
   goldPaid         Int       @default(0)
   /// Kira hesabında kullanılan SOL/USD (ödeme anının canlı tiki); kira yoksa null.
   solUsd           Float?
+  /// Pencere içindeki kapanmış Ranked işlem sayısı (prototip `craftTrades`;
+  /// sk-craft-kulvar 2026-10-02, göç `20261011210000`). Craft kapalıyken 0.
+  craftTrades      Int       @default(0)
   summary          String
   /// sha256(`<id>:<totalKey>:<h2o>:<gold>`) — imzanın konusu.
   digest           String

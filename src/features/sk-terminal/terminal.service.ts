@@ -62,6 +62,8 @@ import {
   type TerminalKapanisSebebi,
 } from './terminal.adapter';
 import { kaydiImzalaVarsa } from './terminal.imza';
+import { rankedAcikMi } from './terminal.kapi'; // sk-craft-kulvar: Ranked kapısı tek yüklem
+import { craftOlculeri } from '../sk-kesim/kesim.rules'; // sk-craft-kulvar: Craft ölçüsü tek kural
 import { klasikKapanisYanEtkileri } from './terminal.klasik.kapanis'; // Server-3: Classic SK_1 kapanışının 1.3 yan etkileri
 import { macBaglami, macKilidi, macNakdi, type MacBaglami } from '../sk-arena/mac.baglam'; // M4 · S5-c
 import { duelloKaldiraci, royaleKaldiraci } from '../sk-arena/mac.klavye'; // Server-3: düello kaldıracı anlık görüntüden · royale koltuğundan (LFK/Arena/Royale uçları)
@@ -371,8 +373,9 @@ export async function pazarlar(kaynak: TerminalFiyatKaynagi, now: Date = new Dat
 }
 
 // ── POST /quote ─────────────────────────────────────────────────────────────
-function modKapisi(mode: TerminalModu): void {
-  if (mode === 'ranked') throw rankedKapali();
+// sk-craft-kulvar: tek yüklem `terminal.kapi` › `rankedAcikMi` (bugün false = K2); kesimin Craft kulvarı aynı kapıyı okur.
+async function modKapisi(mode: TerminalModu): Promise<void> {
+  if (mode === 'ranked' && !(await rankedAcikMi())) throw rankedKapali();
 }
 
 /** Teminat tamsayı cent'e iner (defter cent tutar); kural o cent'le hesaplar. */
@@ -383,7 +386,7 @@ export async function kotasyon(uid: string, b: KotasyonGovdesi, kaynak: Terminal
   // S2-b': kaldıraç kuşanılmış klavyeden; deneme klavyesi Ranked'e giremez (önce sorulur).
   const kb = await kusanilmisKlavye(uid, now);
   if (modKlavyeSorunu(b.mode, kb)) throw denemeRankedde();
-  modKapisi(b.mode);
+  await modKapisi(b.mode);
   const market = MARKET_BY_ID[b.marketId as MarketId];
   const f = await kaynak.olc(market.id, now.getTime());
   if (!f) throw fiyatYok(market.id);
@@ -424,7 +427,7 @@ export async function pozisyonAc(
   // anlık görüntüsünden (`macKaldiraci`).
   const kb = b.matchId ? null : await kusanilmisKlavye(uid, now);
   if (modKlavyeSorunu(b.mode, kb)) throw denemeRankedde();
-  modKapisi(b.mode);
+  await modKapisi(b.mode);
   const market = MARKET_BY_ID[b.marketId as MarketId];
   // M4 · S5-c: maç bağlamı — piyasa maçın piyasasıdır; teminat cüzdandan değil maç bankrolundan.
   const mac: MacBaglami | null = b.matchId ? await macBaglami(uid, b.matchId, now) : null;
@@ -1084,14 +1087,11 @@ export async function kulvar(uid: string, now: Date = new Date()) {
   });
   const cutoffAt = new Date(sonrakiKesim(now.getTime())).toISOString();
   if (satirlar.length === 0) return { tradePnlAvg: null, accountPct: null, cutoffAt };
-  const yuzdeler = satirlar.map((s) => {
-    const margin = (sayi(s.baseEnergy) ?? 0) / 100;
-    return (((sayi(s.payoutP1x) ?? 0) / 100 - margin) / margin) * 100;
-  });
-  const o = oyuncuOzeti(satirlar).get(uid);
+  // sk-craft-kulvar: kesimin Craft kulvarlarıyla AYNI kural (`kesim.rules` › `craftOlculeri`), iki yüzey tek söz.
+  const o = craftOlculeri(satirlar.map((s) => ({ userId: s.userId, marginUsd: (sayi(s.baseEnergy) ?? 0) / 100, payoutUsd: (sayi(s.payoutP1x) ?? 0) / 100 })))[0];
   return {
-    tradePnlAvg: yuzdeler.reduce((a, b) => a + b, 0) / yuzdeler.length,
-    accountPct: o && o.margin > 0 ? (o.pnl / o.margin) * 100 : null,
+    tradePnlAvg: o?.tradeAvg ?? null,
+    accountPct: o?.account ?? null,
     cutoffAt,
   };
 }

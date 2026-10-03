@@ -200,8 +200,10 @@ const KLAVYE_URETIM: KlavyeKaynagi = {
 
 /**
  * ÜRETİM. `sampiyon` hâlâ kurulu DEĞİL: sezon kulvarları (tradeAvg · account)
- * S3-A kesiminde kaynaksız (yalnız play · arcade kurulu) — sezon şampiyonsuz
- * kapanır ve nedeni yazılır; kaynak takılınca bu satır dolar.
+ * sk-craft-kulvar (2026-10-02) ile kesime TAKILDI ama girişleri Ranked kapısına
+ * bağlı (`terminal.kapi` › `rankedAcikMi`, bugün false — K2) → `SkLaneEntry`
+ * satırı doğmuyor; sezon şampiyonsuz kapanır ve nedeni yazılır. Ranked açılıp
+ * kulvar bir sezonun TAMAMINDA koşunca (KARAR 28 d) bu satır dolar.
  */
 export const URETIM_KAYNAKLARI: EfsaneKaynaklari = {
   keys: KEYS_URETIM, // M3-A: façade `deltaKeyUnits` + `SkWallet.keyUnits`

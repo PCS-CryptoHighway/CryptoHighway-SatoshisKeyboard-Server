@@ -157,10 +157,13 @@ describe('B2 — sayılar koddan (EN + TR)', () => {
 
 // ── B3 ────────────────────────────────────────────────────────────────────
 describe('B3 — kesim kaynağı ↔ ⓘ', () => {
-  const bagli = [...kaynak('src/features/sk-kesim/kesim.kaynak.ts').matchAll(/^kaynakTak\((\w+)\)/gm)].map((m) => m[1]).sort();
+  // sk-craft-kulvar: takma yalnız kesim.kaynak.ts'de değil; her `*.kaynak.ts` okunur (kör kalmasın).
+  const bagli = ['kesim.kaynak.ts', 'kesim.craft.kaynak.ts'].flatMap((d) => [...kaynak(`src/features/sk-kesim/${d}`).matchAll(/^kaynakTak\((\w+)\)/gm)].map((m) => m[1])).sort();
+  const craftKapili = /girisAcik: rankedAcikMi,/.test(kaynak('src/features/sk-kesim/kesim.craft.kaynak.ts'));
 
-  it('kesime bağlı kaynaklar yalnız play + arcade (değişirse ⓘ yeniden yazılır)', () => {
-    expect(bagli).toEqual(['ARCADE_KAYNAGI', 'PLAY_KAYNAGI']);
+  it('kesime bağlı kaynaklar play + arcade + Craft (tradeAvg · account, girişi Ranked kapısına bağlı — kapalıyken ⓘ "Fun ve Arcade ödenir" doğru kalır; Ranked açılış dilimi ⓘ\'yi yeniden yazar)', () => {
+    expect(bagli).toEqual(['ACCOUNT_KAYNAGI', 'ARCADE_KAYNAGI', 'PLAY_KAYNAGI', 'TRADE_AVG_KAYNAGI']);
+    expect(craftKapili).toBe(true);
   });
   it('Fun + Arcade ödenir (craft.cutoff · arcade.* · boards.play)', () => {
     expect(EN['craft.cutoff'].nedir).toMatch(/the Fun and Arcade boards are paid/);

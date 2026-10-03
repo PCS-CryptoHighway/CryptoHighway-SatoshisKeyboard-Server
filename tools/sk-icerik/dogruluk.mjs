@@ -2215,7 +2215,7 @@ export const DUZELTMELER = {
   },
 
   'craft.cutoff': {
-    kod: 'kesim.service.ts kesimTik (her dakika, biten günü bir kez, sırayla; ödül oyun içi bakiyeye SK_CUTOFF_REWARD) · kesim.kaynak.ts kaynakTak(PLAY) + kaynakTak(ARCADE) → H2O + gold · KEYS kulvarları (tradeAvg · account · team) ve haftalık/aylık bağlı değil · zincir aktarım ucu YOK',
+    kod: 'kesim.service.ts kesimTik (her dakika, biten günü bir kez, sırayla; ödül oyun içi bakiyeye SK_CUTOFF_REWARD) · kesim.kaynak.ts kaynakTak(PLAY) + kaynakTak(ARCADE) → H2O + gold · kesim.craft.kaynak.ts kaynakTak(TRADE_AVG) + kaynakTak(ACCOUNT) → KEYS, girişi Ranked kapısına bağlı (terminal.kapi rankedAcikMi, bugün false = K2 RANKED_NOT_OPEN; kapalıyken listelenmez/ödemez) · team ve haftalık/aylık bağlı değil · zincir aktarım ucu YOK',
     alanlar: {
       nedir: {
         once: 'Every 24 hours the boards freeze and rewards go out; this prototype cuts off at 00:00 UTC (in-game value).',

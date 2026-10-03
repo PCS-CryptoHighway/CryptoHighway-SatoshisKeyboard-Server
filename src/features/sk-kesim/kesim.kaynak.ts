@@ -10,6 +10,8 @@
  * Kaydolma: `kaynakTak(kaynak)`. Üretimde bu dosya yalnız play ve arcade'i
  * takar; M2/M4 dilimleri kendi kaynağını kendi dosyasından takar (bu dosyaya
  * satır eklemez — `SkLaneEntry.source` hangi kaynağın yazdığını söyler).
+ * Craft (tradeAvg · account) `kesim.craft.kaynak.ts`'den takılır (2026-10-02),
+ * girişi Ranked kapısına bağlı (`girisAcik`): kapı kapalıyken listelenmez.
  *
  *  · play   = `ActiveMission` `rulesVersion SK_1` · `skMode FUN` · CLOSED,
  *             `closedAt` pencerede; skor = Σ net / Σ teminat × 100 — Fun
@@ -22,7 +24,7 @@
 import prisma from '../../core/config/db'
 import { disla } from '../sk-sunum/sunum.kumHavuzu'
 import type { KulvarId, SkorSatiri } from './kesim.rules'
-import { netPnlYuzdesi } from './kesim.rules'
+import { kulvarTanimi, netPnlYuzdesi } from './kesim.rules'
 import { arcadeKarToplami } from '../sk-arcade/arcade-tur.rules'
 
 export interface LaneSource {
@@ -33,6 +35,12 @@ export interface LaneSource {
   skorlar(windowStart: number, cutoffAt: number): Promise<SkorSatiri[]>
   /** Kaynağın en eski kaydı (ms) — ilk kesim penceresi bundan başlar; kayıt yoksa null. */
   enEskiKayit(): Promise<number | null>
+  /**
+   * Kulvara BUGÜN girilebilir mi? (sk-craft-kulvar, 2026-10-02.) Tanımsız = açık.
+   * Takılı ama girişi kapalı kulvar (Craft ↔ Ranked K2) listelenmez ve ödemez:
+   * kimsenin giremediği kulvar "hazır" değildir (M3 §9 D7; KARAR 55 b).
+   */
+  girisAcik?(): Promise<boolean>
 }
 
 const kayitli = new Map<KulvarId, LaneSource>()
@@ -48,6 +56,28 @@ export function kurulu(lane: KulvarId): LaneSource | undefined {
 }
 export function kuruluKaynaklar(): LaneSource[] {
   return [...kayitli.values()]
+}
+
+/** Takılı VE girişi açık kaynaklar — kesim, board ve `boards/me` bunları okur. */
+export async function acikKaynaklar(): Promise<LaneSource[]> {
+  const out: LaneSource[] = []
+  for (const k of kayitli.values()) if (!k.girisAcik || (await k.girisAcik())) out.push(k)
+  return out
+}
+export async function acik(lane: KulvarId): Promise<LaneSource | undefined> {
+  const k = kayitli.get(lane)
+  if (!k) return undefined
+  return !k.girisAcik || (await k.girisAcik()) ? k : undefined
+}
+
+/**
+ * KARAR 55 (b): KEYS gerçekten kazanılabilir mi? = KEYS ödeyen en az bir kulvar
+ * takılı VE girişi açık. Sync `kurulu()` üstünden yazılsaydı Ranked kapalıyken
+ * yanlış yere doğru dönerdi. `sk-keys-paket` (katalog / 409 PACK_CURRENCY_CLOSED /
+ * `keysEarnable`) yalnız bunu çağırır.
+ */
+export async function keysKazanilir(): Promise<boolean> {
+  return (await acikKaynaklar()).some((k) => kulvarTanimi(k.lane).odul.tip === 'keys')
 }
 
 const sayi = (d: { toNumber(): number } | null | undefined) => (d == null ? null : d.toNumber())
