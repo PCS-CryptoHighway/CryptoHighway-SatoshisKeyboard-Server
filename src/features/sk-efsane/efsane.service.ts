@@ -213,7 +213,9 @@ export async function tahtiAl(
   k: EfsaneKaynaklari = URETIM_KAYNAKLARI,
 ): Promise<DevirSonucu> {
   await hesapVarMi(uid);
+  let kaybeden = null as string | null;
   const sonuc = await prisma.$transaction(async (tx) => {
+    kaybeden = null;
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('sk-legend-throne'))`;
     const d = await devirDurumu(tx, uid, k, now, keyboardId);
     if (d.block) {
@@ -239,7 +241,10 @@ export async function tahtiAl(
     });
     const yanan = await klavyeK.yak(tx, uid, pal.keyboardId);
     if (d.aktif) {
-      if (d.aktif.userId) await klavyeK.efsaneyiDusur(tx, d.aktif.userId);
+      if (d.aktif.userId) {
+        await klavyeK.efsaneyiDusur(tx, d.aktif.userId);
+        kaybeden = d.aktif.userId;
+      }
       await tx.skKeeper.update({ where: { id: d.aktif.id }, data: { status: SkKeeperDurumu.HANDED, until: now } });
     }
     const how = d.aktif
@@ -252,6 +257,17 @@ export async function tahtiAl(
     return { no, since: now.toISOString(), paidKeyUnits: LEGEND_PRICE_KEY, palSerial: yanan.serial, fromNo: d.aktif?.no ?? null };
   });
   await yayinla('sk:legend', { no: sonuc.no }, now); // M3 birleşim: S4-A `sk` konusu
+  // Efsane #8 (DERSLER KARAR 28): kaybedilen klavyedeki açık pozisyon kayıp
+  // anının tikiyle kapanır (`terminal.efsane`). Devir geri alınmaz; adım
+  // düşerse terminal gözcüsü 2 sn içinde aynı sonucu yazar.
+  if (kaybeden) {
+    try {
+      const { efsaneKaybindaKapat } = await import('../sk-terminal/terminal.efsane');
+      await efsaneKaybindaKapat(now, { uid: kaybeden });
+    } catch (e) {
+      logger.error('sk.legend.lost_close_failed', { no: sonuc.no, err: String(e) });
+    }
+  }
   return sonuc;
 }
 

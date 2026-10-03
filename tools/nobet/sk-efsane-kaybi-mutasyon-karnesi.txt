@@ -1,0 +1,46 @@
+EFSANE #8 · TAHT KAYBINDA AÇIK POZİSYON · MUTASYON KARNESİ (2026-10-02)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       5 passed, 5 total)
+M1 · devir kancası silindi
+    ✓ KIRMIZI — Tests:       2 failed, 3 passed, 5 total
+    kendi testi kırıldı mı ('E1 ·'): EVET
+      ● E1 · kayıp anının tikiyle legend-lost; başka klavyedeki pozisyon açık kalır › kapanır, ödenir, imzalanır, maliyet gerçek; kaybeden kendi klavyesini kuşanır
+      ● E3 · tekrar iki kez ödemez › ikinci süpürme ve ikinci çağrı 0; bakiye aynı
+M2 · kapanış fiyatı kayıp anı yerine şimdi
+    ✓ KIRMIZI — Tests:       2 failed, 3 passed, 5 total
+    kendi testi kırıldı mı ('E5 ·'): EVET
+      ● E2 · zarar silinmez; kayıp anında fiyat yoksa gözcü ilk canlı tikte kapatır › fiyatsız kayıpta açık kalır → gözcü nabzı o anla kapatır, ödeme < teminat
+      ● E5 · devir sonrası adım düşerse gözcü sonradan aynı sonucu yazar › süpürme anının tiki değil, kayıp anının tiki ve saati
+M3 · sebep trial-ended
+    ✓ KIRMIZI — Tests:       3 failed, 2 passed, 5 total
+    kendi testi kırıldı mı ('E1 ·'): EVET
+      ● E1 · kayıp anının tikiyle legend-lost; başka klavyedeki pozisyon açık kalır › kapanır, ödenir, imzalanır, maliyet gerçek; kaybeden kendi klavyesini kuşanır
+      ● E3 · tekrar iki kez ödemez › ikinci süpürme ve ikinci çağrı 0; bakiye aynı
+      ● E5 · devir sonrası adım düşerse gözcü sonradan aynı sonucu yazar › süpürme anının tiki değil, kayıp anının tiki ve saati
+M4 · klavye ayrımı sökülür (süzgeç + seri eşleşmesi)
+    ✓ KIRMIZI — Tests:       2 failed, 3 passed, 5 total
+    kendi testi kırıldı mı ('E1 ·'): EVET
+      ● E1 · kayıp anının tikiyle legend-lost; başka klavyedeki pozisyon açık kalır › kapanır, ödenir, imzalanır, maliyet gerçek; kaybeden kendi klavyesini kuşanır
+      ● E3 · tekrar iki kez ödemez › ikinci süpürme ve ikinci çağrı 0; bakiye aynı
+M5 · gözcü nabzı efsaneyi süpürmez
+    ✓ KIRMIZI — Tests:       3 failed, 2 passed, 5 total
+    kendi testi kırıldı mı ('E2 ·'): EVET
+      ● E2 · zarar silinmez; kayıp anında fiyat yoksa gözcü ilk canlı tikte kapatır › fiyatsız kayıpta açık kalır → gözcü nabzı o anla kapatır, ödeme < teminat
+      ● E3 · tekrar iki kez ödemez › ikinci süpürme ve ikinci çağrı 0; bakiye aynı
+      ● E5 · devir sonrası adım düşerse gözcü sonradan aynı sonucu yazar › süpürme anının tiki değil, kayıp anının tiki ve saati
+M6 · canlı tik yedeği silindi
+    ✓ KIRMIZI — Tests:       2 failed, 3 passed, 5 total
+    kendi testi kırıldı mı ('E2 ·'): EVET
+      ● E2 · zarar silinmez; kayıp anında fiyat yoksa gözcü ilk canlı tikte kapatır › fiyatsız kayıpta açık kalır → gözcü nabzı o anla kapatır, ödeme < teminat
+      ● E3 · tekrar iki kez ödemez › ikinci süpürme ve ikinci çağrı 0; bakiye aynı
+M7 · kayıp anı yanlış bekçilikten
+    ✓ KIRMIZI — Tests:       4 failed, 1 passed, 5 total
+    kendi testi kırıldı mı ('E1 ·'): EVET
+      ● E1 · kayıp anının tikiyle legend-lost; başka klavyedeki pozisyon açık kalır › kapanır, ödenir, imzalanır, maliyet gerçek; kaybeden kendi klavyesini kuşanır
+      ● E2 · zarar silinmez; kayıp anında fiyat yoksa gözcü ilk canlı tikte kapatır › fiyatsız kayıpta açık kalır → gözcü nabzı o anla kapatır, ödeme < teminat
+      ● E3 · tekrar iki kez ödemez › ikinci süpürme ve ikinci çağrı 0; bakiye aynı
+      ● E5 · devir sonrası adım düşerse gözcü sonradan aynı sonucu yazar › süpürme anının tiki değil, kayıp anının tiki ve saati
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       5 passed, 5 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

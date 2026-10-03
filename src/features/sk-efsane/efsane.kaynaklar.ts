@@ -58,7 +58,9 @@ export interface KlavyeKaynagi {
   /**
    * Oy ağırlığının klavye payı: oyuncunun klavyelerine forge'da harcanan
    * KEYS (başarısız strike'lar ve yakılıp Satoshi's Keyboard'a dönen PAL'in
-   * forge KEYS'i dâhil; Master sayılmaz — ⓘ `vote.weight`).
+   * forge KEYS'i dâhil; Master sayılmaz — ⓘ `vote.weight`). Malzeme olarak
+   * harcanan kopya (`CONSUMED`) sayılmaz ve KEYS'i hayatta kalana taşınmaz
+   * (DERSLER KARAR 47).
    */
   forgeKeyUnits(tx: Tx, userId: string): Promise<bigint>;
 }
@@ -91,9 +93,10 @@ export interface EfsaneKaynaklari {
 // forge edilemez (`LEGEND_LOST`), PAL ve oy ağırlığı sayılmaz. Devirde yeni
 // bekçi Satoshi's Keyboard'u kuşanır (prototip `store.ts` `claimThrone`
 // `equippedId`); kaybeden kendi klavyesini kuşanır (`loseThrone`; aynı adım
-// `deneme.service.ts` `trialIsle`). ERTELENDİ: kayıpta o klavyedeki açık
-// pozisyonların kapanıp teminatın iadesi (prototip `loseThrone`) — terminal
-// klavye yuvası gerçek klavyeye bağlanınca (Server `DURUM.md` açık istisnalar).
+// `deneme.service.ts` `trialIsle`). Kayıpta o klavyedeki açık pozisyon
+// (prototip `loseThrone`) kayıp anının tikiyle `legend-lost` kapanır ve
+// teminat sonucuyla oyuncuya döner — `sk-terminal/terminal.efsane.ts`
+// (devirden hemen sonra + gözcü nabzı; efsane #8, 2026-10-02).
 
 /** KEYS: `SkWallet.keyUnits` okunur, hareket façade'dan (`deltaKeyUnits`). */
 const KEYS_URETIM: KeysKaynagi = {
@@ -180,9 +183,15 @@ const KLAVYE_URETIM: KlavyeKaynagi = {
     }
   },
   async forgeKeyUnits(tx, userId) {
-    // Master sayılmaz; kaybedilmiş Satoshi's Keyboard (legend + EMBER) sayılmaz.
+    // Master sayılmaz; kaybedilmiş Satoshi's Keyboard (legend + EMBER) sayılmaz;
+    // malzeme olarak harcanan kopya (CONSUMED) sayılmaz (KARAR 47).
     const r = await tx.skKeyboard.aggregate({
-      where: { userId, kind: SkForgeKind.KEYBOARD, NOT: { legend: true, status: SkKeyboardStatus.EMBER } },
+      where: {
+        userId,
+        kind: SkForgeKind.KEYBOARD,
+        status: { not: SkKeyboardStatus.CONSUMED },
+        NOT: { legend: true, status: SkKeyboardStatus.EMBER },
+      },
       _sum: { keysSpent: true },
     });
     return BigInt((r._sum.keysSpent ?? new Prisma.Decimal(0)).toFixed(0));

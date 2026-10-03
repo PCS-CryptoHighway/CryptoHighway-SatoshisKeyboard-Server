@@ -257,10 +257,11 @@ export const SATIR_TURLERI: readonly SatirTuru[] = [
  * Terminal kapanış sebepleri — şemadaki enum'un BİREBİR aynası (YASA-5 karşılaştırır).
  * `TRAILING_STOP`: M1-D S1-a göçü (2026-09-27, yalnız ekleme) — SK_1 satırının trailing kapanışı.
  * `TRIAL_ENDED`: S2-b' göçü (2026-10-01, yalnız ekleme) — deneme klavyesi bitince SK_1 kapanışı.
+ * `LEGEND_LOST`: efsane #8 göçü (2026-10-02, yalnız ekleme) — taht kaybında Satoshi's Keyboard'daki SK_1 kapanışı.
  */
 export const KAPANIS_SEBEPLERI: readonly string[] = [
   'TAKE_PROFIT', 'STOP_LOSS', 'LIQUIDATION', 'MANUAL', 'SIGNAL_CLOSE', 'TRAILING_STOP',
-  'TRIAL_ENDED',
+  'TRIAL_ENDED', 'LEGEND_LOST',
 ] as const;
 
 // ═══════════════════════════════════════════════════════════════════════════

@@ -17,6 +17,9 @@
  *      forge `LEGEND_LOST` (TRIAL değil), DTO `legend`/`lost`/`lostToKeeperNo`
  *      ve ad "Satoshi's Keyboard"; devirde yeni bekçi onu kuşanır, kaybeden
  *      kendi kalıcı klavyesini (seri no'su en küçük, deneme değil) kuşanır.
+ *   Q5 DERSLER KARAR 47: malzeme olarak harcanan kopya (`CONSUMED`) oy
+ *      ağırlığına girmez; KEYS'i hayatta kalana taşınmaz (o satırın
+ *      `keysSpent`i aynı kalır), harcanan satır defter için kalır.
  */
 import type { Prisma } from '@prisma/client';
 import prisma from '../../src/core/config/db';
@@ -33,6 +36,7 @@ const A = 'sk_efkay_a_00000000000001';
 const B = 'sk_efkay_b_00000000000001';
 const C = 'sk_efkay_c_00000000000001';
 const D = 'sk_efkay_d_00000000000001';
+const E = 'sk_efkay_e_00000000000001';
 const T0 = new Date('2026-10-05T12:00:00Z');
 
 const keys = URETIM_KAYNAKLARI.keys!;
@@ -76,7 +80,7 @@ async function reddi(p: Promise<unknown>): Promise<{ status: number; code?: stri
 
 beforeAll(async () => {
   await resetDatabase();
-  for (const id of [A, B, C, D]) await hesapAc(id);
+  for (const id of [A, B, C, D, E]) await hesapAc(id);
   const game = await prisma.game.create({ data: { name: 'gefk', slug: 'gefk', description: 'efsane kaynak', status: 'ACTIVE', icon: '', gameCode: 'GEFK' } });
   for (const [itemCode, name] of [['SK_KEYBOARD', 'Keyboard'], ['SK_MASTER', 'Master']] as const) {
     await prisma.item.create({ data: { name, itemCode, gameId: game.id, description: 'efsane kaynak', imageUrl: '', status: 'ACTIVE' } });
@@ -210,5 +214,21 @@ describe('Q4 · KARAR 28 — kaybedilen Satoshi\'s Keyboard (üretim kaynakları
     expect((await onizleme(C, denemeC.id, false, true)).blocker).toBe('TRIAL');
     expect(await reddi(vur(C, { keyboardId: palC.id, strikeId: 'efkay-lost-0001', boost: false, copy: true }))).toEqual({ status: 409, code: 'LEGEND_LOST' });
     expect(await prisma.skForgeLog.count({ where: { userId: C } })).toBe(0);
+  });
+});
+
+describe('Q5 · KARAR 47 — harcanan kopyanın KEYS\'i ağırlıkta yok', () => {
+  it('iki aynı klavye, biri malzeme → ağırlık yalnız hayatta kalanın keysSpent\'i; taşınmaz', async () => {
+    const hayatta = await klavyeAc(E, { tier: 'primal', keysSpent: 2n * KEYS });
+    const kopya = await klavyeAc(E, { tier: 'primal', keysSpent: 3n * KEYS });
+    expect(await tx((t) => klavye.forgeKeyUnits(t, E))).toBe(5n * KEYS);
+
+    // Aynı-eşya malzemesi: forge `kopyayiHarca`nın yazdığı (kopya CONSUMED, kuşanma çıkar).
+    await prisma.skKeyboard.update({ where: { id: kopya.id }, data: { status: 'CONSUMED', equipped: false } });
+
+    expect(await tx((t) => klavye.forgeKeyUnits(t, E))).toBe(2n * KEYS);
+    const [h, k] = await Promise.all([hayatta.id, kopya.id].map((id) => prisma.skKeyboard.findUniqueOrThrow({ where: { id } })));
+    expect(h.keysSpent.toFixed(0)).toBe((2n * KEYS).toString()); // taşınmadı
+    expect([k.status, k.keysSpent.toFixed(0)]).toEqual(['CONSUMED', (3n * KEYS).toString()]); // satır ve değer kalır
   });
 });

@@ -1,0 +1,15 @@
+KARAR 47 · HARCANAN KOPYA OY AĞIRLIĞINDA YOK · MUTASYON KARNESİ (2026-10-02)
+
+M0 · dokunulmamış ağaç → YEŞİL  (Tests:       5 passed, 5 total)
+M1 · CONSUMED süzgeci sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('Q5 ·'): EVET
+      ● Q5 · KARAR 47 — harcanan kopyanın KEYS'i ağırlıkta yok › iki aynı klavye, biri malzeme → ağırlık yalnız hayatta kalanın keysSpent'i; taşınmaz
+M2 · kaybedilmiş efsane süzgeci sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('Q2 ·'): EVET
+      ● Q2 · klavye üretim kaynağı (SkKeyboard) › PAL sahipleri yalnız kalıcı ACTIVE PAL; yak → legend; düşür → EMBER; ağırlık keysSpent
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       5 passed, 5 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

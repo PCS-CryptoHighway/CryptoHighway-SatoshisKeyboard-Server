@@ -21,7 +21,7 @@ export type Side = 'long' | 'short'
 export const MAINTENANCE_RATE = 0.002
 
 export type TriggerReason = 'liquidation' | 'stop-loss' | 'take-profit' | 'trailing-stop'
-export type CloseReason = TriggerReason | 'manual' | 'strike-timer' | 'trial-ended'
+export type CloseReason = TriggerReason | 'manual' | 'strike-timer' | 'trial-ended' | 'legend-lost'
 
 export type Position = {
   id: string
