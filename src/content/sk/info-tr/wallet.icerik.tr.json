@@ -1,7 +1,7 @@
 {
  "grup": "wallet",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "wallet.connect": {
    "baslik": "Hesabını bağla",
@@ -78,14 +78,14 @@
   },
   "wallet.keys": {
    "baslik": "KEYS · Satoshi’s Keys",
-   "nedir": "En kıt para: Satoshi’s Keyboard'un anahtarları; yalnız liderlik ödüllerinden kazanılır.",
+   "nedir": "En kıt para: Satoshi’s Keyboard'un anahtarları; yalnız liderlik tablosu ödüllerinden kazanılır.",
    "nasil": [
     "Birimi key: 1 KEYS = 100.000.000 key (8 ondalık). Tasarım, henüz oyunda değil: tam 21.000.000 KEYS'lik sabit arz.",
-    "Hiçbir satın alma, reklam ya da dükkân KEYS ekleyemez ve bugün KEYS ödeyen şerit yok. Tasarım, henüz oyunda değil: Ranked'in üç kripto piyasası şeridinin her birinin günde 625 KEYS, ayrıca haftalık, aylık ve sezon ödülleri ödemesi.",
-    "Bugün Paragon dönüşümünden itibaren Quantum Reforge adımlarına (Standard'ın 10 seviyesi KEYS istemez) ve paketlere harcanır: Scroll Pack 1,5 KEYS, Cosmetic Pack 2,5 KEYS, artı 0,01 KEYS ücret; harcanan KEYS bakiyenden kalıcı çıkar. Paketler KEYS sütununu yalnız KEYS ödeyen bir sıralama açıkken gösterir. Tasarım, henüz oyunda değil: harcanan KEYS'in şirketin satış stoğuna katılması.",
+    "Hiçbir satın alma, reklam ya da dükkân KEYS ekleyemez ve bugün KEYS ödeyen kulvar yok. Tasarım, henüz oyunda değil: Ranked'in üç kripto piyasası kulvarının her birinin günde 625 KEYS, ayrıca haftalık, aylık ve sezon ödülleri ödemesi.",
+    "Bugün Paragon dönüşümünden itibaren Quantum Reforge adımlarına (Standard'ın 10 seviyesi KEYS istemez) ve paketlere harcanır: Scroll paketi 1,5 KEYS, kozmetik paketi 2,5 KEYS, artı 0,01 KEYS ücret; harcanan KEYS bakiyenden kalıcı çıkar. Paketler KEYS sütununu yalnız KEYS ödeyen bir sıralama açıkken gösterir. Tasarım, henüz oyunda değil: harcanan KEYS'in şirketin satış stoğuna katılması.",
     "Tasarım, henüz oyunda değil: şirketin her gün, dağıtılan kadar KEYS için o günün açıklanan bütçesine kadar 1 USDC teklif vermesi."
    ],
-   "prototip": "KEYS'in oyun sunucusunda key ile sayılan bir bakiyedir. Yalnız günlük kesim basar ve henüz KEYS şeridi bağlı değil; bu yüzden şimdiye dek kimse KEYS kazanmadı. KEYS ile açılan paketi geri satmak %85'ini KEYS olarak iade eder.",
+   "prototip": "KEYS'in oyun sunucusunda key ile sayılan bir bakiyedir. Yalnız günlük kesim basar ve henüz KEYS kulvarı bağlı değil; bu yüzden şimdiye dek kimse KEYS kazanmadı. KEYS ile açılan paketi geri satmak %85'ini KEYS olarak iade eder.",
    "dengeler": [
     "Kurallar kilitlenene dek şirketin sözüne dayanır."
    ]
@@ -103,7 +103,7 @@
    "baslik": "Canlı veri, sanal $",
    "nedir": "Fiyatlar canlı; para sanal.",
    "nasil": [
-    "Piyasa fiyatları borsadan canlı gelir; fiyat okunamazsa oyun OFFLINE gösterir, hiçbir şey uydurmaz.",
+    "Piyasa fiyatları borsadan canlı gelir; fiyat okunamazsa oyun ÇEVRİMDIŞI gösterir, hiçbir şey uydurmaz.",
     "Oyundaki her pozisyon ve her bakiye sanaldır.",
     "Sanal dolar asla satılmaz, mağazada bile."
    ],

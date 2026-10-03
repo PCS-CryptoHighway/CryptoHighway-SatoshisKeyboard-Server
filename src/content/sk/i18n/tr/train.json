@@ -1,6 +1,6 @@
 {
  "bolum.bugun": "BUGÜNÜN DERSİ",
- "bolum.dersler": "LESSONS",
+ "bolum.dersler": "DERSLER",
  "bolum.yollar": "YOLLAR",
  "bolum.ustalik": "USTALIK DERSİ",
  "bolum.ilerleme": "İLERLEME",
@@ -34,7 +34,7 @@
  "etiket.seri": "Günlük Seri",
  "eylem.basla": "BAŞLAT",
  "eylem.yeniSefer": "YENİ SEFER BAŞLAT",
- "hata.MARKET_OFFLINE": "OFFLINE · canlı fiyat yok, tur açılmaz.",
+ "hata.MARKET_OFFLINE": "ÇEVRİMDIŞI · canlı fiyat yok, tur açılmaz.",
  "hata.LESSON_LOCKED": "Kilitli: koşul yukarıda yazılı.",
  "hata.WINDOW_CLOSED": "Karar penceresi kapandı.",
  "hata.ROUND_CLOSED": "Bu tur zaten kapandı.",

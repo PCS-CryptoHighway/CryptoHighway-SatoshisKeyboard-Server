@@ -5,7 +5,7 @@
  "kalip": "zamana-yayma",
  "yol": "spot-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -131,7 +131,7 @@
     "Sonunda karne ikisini karşılaştırır.",
     "Fark tutarın %0,1'ine kadarsa berabere sayılır.",
     "Geçmiş tarih oynatılmaz.",
-    "Bağlantı yoksa: OFFLINE, sefer başlamaz."
+    "Bağlantı yoksa: ÇEVRİMDIŞI, sefer başlamaz."
    ],
    "sonucCumleleri": {
     "parcaliOnde": "Parçalı alım {{gap}} önde bitti.",

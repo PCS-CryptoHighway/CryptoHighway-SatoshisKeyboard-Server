@@ -39,7 +39,7 @@
   },
   "craft.trial": {
    "baslik": "Deneme klavyeleri Fun'da kalır",
-   "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS şeritlerine sayılmaz.",
+   "nedir": "Deneme klavyeleri Ranked pozisyonu açamaz ve KEYS kulvarlarına sayılmaz.",
    "nasil": [
     "Sybil savunması reforge maliyetidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
     "Binlerce sahte hesap binlerce reforge demek olurdu."
@@ -47,8 +47,8 @@
    "prototip": "Emir panelinde engellidir."
   },
   "craft.lanes": {
-   "baslik": "Ranked KEYS şeritleri",
-   "nedir": "Her biri 625 KEYS olan üç günlük KEYS şeridi: iki bireysel şerit ilk 100 oyuncuya, takım şeridi ilk 100 takıma öder.",
+   "baslik": "Ranked KEYS kulvarları",
+   "nedir": "Her biri 625 KEYS olan üç günlük KEYS kulvarı: iki bireysel kulvar ilk 100 oyuncuya, takım kulvarı ilk 100 takıma öder.",
    "nasil": [
     "İşlem PnL ortalaması: Ranked işlemlerinin yüzde ortalaması.",
     "Hesap %: günün kapanmış Ranked işlemlerinin net PnL'i ÷ son kesimdeki sanal bakiyen.",
@@ -56,13 +56,13 @@
     "Ödül = 625 ÷ (5,187 × sıra); 5,187 = 1 + 1/2 + … + 1/100: 1. ~120,5, 10. ~12,05, 100. ~1,2 KEYS.",
     "En az işlem sayısı yok. Yalnız Ranked kripto piyasası işlemleri sayılır; Arcade, manipülasyon modu ve etkinlikler sayılmaz."
    ],
-   "prototip": "Bugün oyun sunucusu iki bireysel şerit için 00:00 UTC'den beri kapanan kendi Ranked işlemlerini okur: işlem başına ortalama PnL yüzdesi ve kullandığın teminata göre net PnL yüzdesi. Sıralama, takım şeridi ve KEYS ödemeleri henüz oyunda değil.",
+   "prototip": "Bugün oyun sunucusu iki bireysel kulvar için 00:00 UTC'den beri kapanan kendi Ranked işlemlerini okur: işlem başına ortalama PnL yüzdesi ve kullandığın teminata göre net PnL yüzdesi. Sıralama, takım kulvarı ve KEYS ödemeleri henüz oyunda değil.",
    "dengeler": [
     "Şanslı tek bir yüksek kaldıraçlı pozisyon günü ve KEYS'ini alabilir."
    ]
   },
   "craft.team": {
-   "baslik": "Takım şeridi",
+   "baslik": "Takım kulvarı",
    "nedir": "Takımın puanı, gün sonunda seçilen en iyi beş üyesinin ortalamasıdır.",
    "nasil": [
     "Takımın KEYS'i o beş kişiye katkıya göre bölünür.",
@@ -100,7 +100,7 @@
     "Tasarım, henüz oyunda değil: haftalık ve aylık ödüllerin kendi kesimlerinde ödenmesi; sezon KEYS'inin itirazlar için 7 gün beklemesi.",
     "Tasarım, henüz oyunda değil: ilk KEYS ödülünün bir token hesabı açması; ~0,002 SOL kirasının o ödülden çıkması."
    ],
-   "prototip": "Oyun sunucusunda: kesim 00:00 UTC'den sonra her dakika koşar ve biten her günü sırayla bir kez öder. Bugün Fun tablosuna ve Arcade tablosuna H2O ve gold öder; Ranked şeritleri işlemlerini sayar ama henüz KEYS ödemez. Tasarım, henüz oyunda değil: haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde öder; kira asla ödülden fazlasını almaz.",
+   "prototip": "Oyun sunucusunda: kesim 00:00 UTC'den sonra her dakika koşar ve biten her günü sırayla bir kez öder. Bugün Fun tablosuna ve Arcade tablosuna H2O ve gold öder; Ranked kulvarları işlemlerini sayar ama henüz KEYS ödemez. Tasarım, henüz oyunda değil: haftalık tablolar Pazartesi 00:00 UTC'de, aylık tablolar ayın 1'inde öder; kira asla ödülden fazlasını almaz.",
    "dengeler": [
     "Günde yüzlerce aktarım. Alt sıralarda kira, simgesel bir ödülün çoğunu yiyebilir."
    ]

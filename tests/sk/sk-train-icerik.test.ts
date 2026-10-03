@@ -91,7 +91,7 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
     };
     for (const d of DERSLER) {
       expect([d.id, d.telif]).toEqual([d.id, { ...OLCUM[d.id], olcumTarihi: '2026-10-02' }]);
-      expect([d.id, d.durumTr]).toEqual([d.id, 'pending']);
+      expect([d.id, d.durumTr]).toEqual([d.id, 'onayli']); // TR denetimi `sk-tr-onay3` 2026-10-03 (KARAR 23: yazan onaylamaz)
       expect(d.pilotKaynagi).toMatch(new RegExp(`^icerik/pilotlar/${d.id}-${d.kavramlar[0]}-[a-z-]+\\.html$`));
     }
   });

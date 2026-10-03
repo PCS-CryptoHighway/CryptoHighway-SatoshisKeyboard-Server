@@ -5,7 +5,7 @@
  "kalip": "sinyal-seferi",
  "yol": "risk-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -110,7 +110,7 @@
     "Short: kapanış son 20 mumun dibinin altında.",
     "Stop: 1 ATR uzakta. Hedef: 1,5 ATR uzakta.",
     "2 saatte (8 mum) ikisi de yoksa piyasadan çıkış.",
-    "Boyut = risk ÷ (stop mesafesi + ücret).",
+    "Büyüklük = risk ÷ (stop mesafesi + ücret).",
     "Buradaki ücret: giriş ve stop ücreti.",
     "Stop yine tam senin %'ni götürür.",
     "VIRTUAL $10.000 ile başlarsın.",
@@ -135,7 +135,7 @@
     "Sonuç = brüt − ücret. Kayma yok.",
     "Kural kaydı: henüz ölçülmedi.",
     "Seferin bunu canlı sayar.",
-    "Bağlantı yoksa: OFFLINE, işlem açılmaz."
+    "Bağlantı yoksa: ÇEVRİMDIŞI, işlem açılmaz."
    ],
    "sonucCumleleri": {
     "riskHerIslem": "Her işlemde {{r}} riske attın.",

@@ -5,7 +5,7 @@
  "kalip": "cagri",
  "yol": "giris-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -89,14 +89,14 @@
     "Süre içinde seçim yoksa fırsat geçer.",
     "Defterinde kalır.",
     "5 seçimli kırılım bir tur eder.",
-    "Süre doldu: tura ve Daily Streak'e sayılmaz.",
+    "Süre doldu: tura ve Günlük Seri'ye sayılmaz.",
     "Puan: kırılım mumu kapandıktan sonraki 5 mum.",
     "Yani 75 dakika.",
     "5. kapanış kırılan seviyenin ötesinde: TUTTU.",
     "Değilse: GERİ DÖNDÜ.",
     "Pozisyon orada kapanır; sen yokken de.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
-    "Bağlantı yoksa: OFFLINE, aralık da çağrı da yok.",
+    "Bağlantı yoksa: ÇEVRİMDIŞI, aralık ve çağrı yok.",
     "Veri gelince nöbet sürer."
    ],
    "sonucCumleleri": {

@@ -1,7 +1,7 @@
 {
  "grup": "train",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "kaynak": "el — train.icerik.json'un Türkçesi; aynı turda yazıldı (TS-4). train.ders.* TR'si pilotların data-tr metninden. Onay yazanın işi değil: TR denetimi M5 S6-b'.",
  "sayfalar": {
   "train.page": {
@@ -11,9 +11,9 @@
     "Tur tek denemedir. Sefer, günlere yayılabilen tur dizisidir. Defter her turu ve ücreti listeler; karne biten seferi özetler.",
     "Her dersin kendi VIRTUAL $ bakiyesi vardır. Cüzdanına hiç dokunulmaz.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
-    "Kendin açtığın ve gerçek mumla kapanan tur, kazansan da kaybetsen de Daily Streak'ine sayılır.",
+    "Kendin açtığın ve gerçek mumla kapanan tur, kazansan da kaybetsen de Günlük Seri'ne sayılır.",
     "Seri günü, kararı verdiğin UTC günüdür; bir gün bir kez sayılır.",
-    "Canlı fiyat yoksa: OFFLINE, yeni bir şey açılmaz. Açık tur bekler; kaçan mumlar borsanın gerçek geçmiş kaydından okunur.",
+    "Canlı fiyat yoksa: ÇEVRİMDIŞI, yeni bir şey açılmaz. Açık tur bekler; kaçan mumlar borsanın gerçek geçmiş kaydından okunur.",
     "O kayıt da okunamazsa tur VOID olur: defterinde kalır, hiçbir şeye sayılmaz.",
     "Train'de tur, sefer ya da yol için gold ve rozet verilmez: miktar kararlaşmadı."
    ],
@@ -29,7 +29,7 @@
    "nasil": [
     "Karttaki süre gerçek mum zamanından gelir: mum boyu × tur.",
     "Bir derste aynı anda tek sefer açık olabilir.",
-    "Başlamak canlı fiyat ister. Fiyat yoksa ders OFFLINE gösterir, başlamaz.",
+    "Başlamak canlı fiyat ister. Fiyat yoksa ders ÇEVRİMDIŞI gösterir, başlamaz.",
     "Dersin ana cümlesi seferin sonunda, kendi sayılarından yazılarak gelir."
    ],
    "prototip": "Bu dersi oyun sunucusu seferlerinden seçer ve her turu tutar; hiçbir şey yalnız telefonunda durmaz."
@@ -68,7 +68,7 @@
    "nedir": "TRUE MIND'ın, kendi ekranında tutulan aynı puan: gün be gün gelip hareket etmenin ölçüsü.",
    "nasil": [
     "Hareket: biten bir LFA zinciri (Omegatsu), Item Terminal'de piyasa fiyatından bir işlem ya da kapanan bir Pro pozisyonu.",
-    "Train turları burada hareket sayılmaz: Daily Streak'ine sayılır, TRUE MIND'a değil.",
+    "Train turları burada hareket sayılmaz: Günlük Seri'ne sayılır, TRUE MIND'a değil.",
     "Taban 1. Asla altına inmez.",
     "Hiçbir şey ödemez: Gold yok, eşya yok."
    ],
@@ -86,7 +86,7 @@
    "prototip": "Her yer kendi kaydını oyun sunucusunda tutar; bu bölüm yalnız onları açar."
   },
   "train.masterclass": {
-   "baslik": "Masterclass",
+   "baslik": "Ustalık dersi",
    "nedir": "Zor katman: tek seferde birden çok fikir, her dersle aynı kurallarla.",
    "nasil": [
     "Zorlaştırmak için hiçbir ayar değişmez: ücret, mum ve sınırlar derslerinkidir.",
@@ -112,17 +112,17 @@
     "TP'ye ya da SL'ye dokunan ilk işlem turu kapatır.",
     "Bir tur saatler sürebilir. Uygulamadan çık: turu sunucu sürdürür.",
     "On tur bir seferdir. Günlere yayılır.",
-    "Bağlantı yoksa: OFFLINE, tur açılmaz."
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz."
    ],
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p02": {
-   "baslik": "Pozisyon boyutu seferi",
+   "baslik": "Pozisyon büyüklüğü seferi",
    "nedir": "Kural sabit ve yazılı. Yönü ve zamanı sen seçmezsin. Tek seçimin: bir stopun bakiyenden ne kadar götüreceği.",
    "nasil": [
     "BTCUSDT 15m. Son 20 mumun tepesinin üstünde kapanış long sinyalidir; dibinin altında short.",
-    "Stop 1 ATR(14) uzakta, hedef 1.5 ATR. 2 saatte (8 mum) ikisi de olmazsa piyasadan çıkış.",
-    "Boyut = riskteki tutar ÷ (stop mesafesi + giriş ve stop ücreti). Stop yine tam senin %'ni götürür.",
+    "Stop 1 ATR(14) uzakta, hedef 1,5 ATR. 2 saatte (8 mum) ikisi de olmazsa piyasadan çıkış.",
+    "Büyüklük = riskteki tutar ÷ (stop mesafesi + giriş ve stop ücreti). Stop yine tam senin %'ni götürür.",
     "30 işlem, günde en çok 5. Başlangıcın yarısının altında sefer biter.",
     "Sinyaller 7/24 gelir, bir sonraki 15m kapanışa dek seni bekler. Yüzdeni seç, Aç'a bas: canlı fiyattan girersin; sinyalden girişe süren kaydedilir.",
     "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5×, 2× ya da 2,5×'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
@@ -140,7 +140,7 @@
     "Kırılım: canlı fiyat aralığın tepesini aşar ya da tabanını deler. 60 saniyen var, mumun kapanışını hiç geçmez.",
     "Hemen gir: kırılım yönünde, canlı fiyattan VIRTUAL $1.000.",
     "Bekle: kırılım mumu dışarıda kapanır VE hacmi 20 mum ortalamasını aşarsa girersin. Giriş o kapanıştan.",
-    "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Daily Streak'e sayılmaz.",
+    "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Günlük Seri'ye sayılmaz.",
     "Puan: kırılım mumundan 5 mum (75 dakika) sonra. Kapanış seviyenin ötesindeyse TUTTU, değilse GERİ DÖNDÜ. Pozisyon orada kapanır; sen yokken de.",
     "Her dolum %0,1 ücret öder (VIRTUAL $)."
    ],
@@ -166,7 +166,7 @@
    "baslik": "Geç giriş",
    "nedir": "BTC, ETH ya da SOL hızlı hareket etmeye başlayınca terminal bunu işaretler. Peşinden gidersin ya da bırakırsın. Hangisinin doğru olduğunu kimse söylemez. Her tur bir geri gösterimle biter: hareketin tamamı, üstünde senin girişin. Üç girişten sonra kendi sayıların sana döner.",
    "nasil": [
-    "İşaret: son 3 adet 15 dakikalık mumda en dipten (ya da en tepeden) canlı fiyata mesafe ≥ 2.5× ATR(14). ATR(14) kapanmış 15 dakikalık mumlardan, Wilder yumuşatmasıyla gelir.",
+    "İşaret: son 3 adet 15 dakikalık mumda en dipten (ya da en tepeden) canlı fiyata mesafe ≥ 2,5× ATR(14). ATR(14) kapanmış 15 dakikalık mumlardan, Wilder yumuşatmasıyla gelir.",
     "İşaretten sonra peşinden gitmek ya da bırakmak için 15:00 var.",
     "Hareketin başı = o dip ya da tepe. Stop'un oradadır.",
     "Hedef: girişinden aynı mesafe ötede (1:1). Tur stop, hedef ya da 2 saat dolunca biter.",
@@ -198,7 +198,7 @@
    "baslik": "Çıkış kapasitesi",
    "nedir": "Satış, alışları en üstten aşağı doğru yer. Defter ne kadar derinse fiyat o kadar az geri çekilir. Büyük piyasa değeri kendi kendine satılmaz. Çıkış kapasitesi, defterin şu an ne kadarını kaldırabildiğidir.",
    "nasil": [
-    "Her birinde 10.000 VIRTUAL $ sat. Defterleri oku. Kaymayı tahmin et.",
+    "Her birinde VIRTUAL $10.000 sat. Defterleri oku. Kaymayı tahmin et.",
     "Dolum, kilitten sonraki defterle hesaplanır.",
     "Canlı borsa emir defteri, 2,5 sn'de bir yenilenir.",
     "Tutarın orta fiyattan coin'e çevrilir ve kademe kademe satılır.",
@@ -210,15 +210,15 @@
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p08": {
-   "baslik": "Teminat ve tasfiye",
-   "nedir": "Teminat, bu tek pozisyona kilitlediğin VIRTUAL $. Zarar onu bakım seviyesine indirirse borsa pozisyonu senin yerine kapatır. Bu zorunlu kapanışa tasfiye denir.",
+   "baslik": "Teminat ve likidasyon",
+   "nedir": "Teminat, bu tek pozisyona kilitlediğin VIRTUAL $. Zarar onu bakım seviyesine indirirse borsa pozisyonu senin yerine kapatır. Bu zorunlu kapanışa likidasyon denir.",
    "nasil": [
     "İzole teminat: yalnız bu teminat kaybedilebilir.",
     "m = %0,5 bakım teminatı, varsayım.",
-    "Tasfiye fiyatı, long: giriş × (1 − 1/L) ÷ (1 − m); short: giriş × (1 + 1/L) ÷ (1 + m).",
+    "Likidasyon fiyatı, long: giriş × (1 − 1/L) ÷ (1 − m); short: giriş × (1 + 1/L) ÷ (1 + m).",
     "Kısa yol: mesafe ≈ 1/L − m.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti K/Z'den düşer.",
-    "Tasfiye tüm teminatı alır, çıkış ücreti içinde. Funding yok.",
+    "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti kâr/zarardan düşer.",
+    "Likidasyon tüm teminatı alır, çıkış ücreti içinde. Funding yok.",
     "Fiyat = son BTCUSDT işlemi. ATR(14) = kapanmış saatlik mumların Wilder yumuşatmalı ortalama gerçek aralığı."
    ],
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."

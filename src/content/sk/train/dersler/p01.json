@@ -5,7 +5,7 @@
  "kalip": "tp-sl-tur",
  "yol": "risk-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -76,7 +76,7 @@
     "Bir tur saatler sürebilir.",
     "Uygulamadan çık: turu sunucu sürdürür.",
     "On tur bir seferdir, günlere yayılır.",
-    "Bağlantı yoksa: OFFLINE, tur açılmaz."
+    "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz."
    ],
    "sonucCumleleri": {
     "hicKazanc": "{{n}} turun hiçbiri kârla bitmedi.",

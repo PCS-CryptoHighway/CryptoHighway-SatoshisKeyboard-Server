@@ -5,7 +5,7 @@
  "kalip": "bolge",
  "yol": "giris-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "SYM": { "deger": "BTCUSDT", "kaynakIzi": "FKM9T2E7" },
@@ -112,7 +112,7 @@
     "Bir tur 3 bölgedir. Puanlanan bölge yer açar.",
     "Bölge çizmek işlem değildir: emir yok, ücret yok.",
     "Çıksan da bölgeler gerçek mumlarla puanlanır.",
-    "Bağlantı yoksa: OFFLINE, çizim kilitlenir."
+    "Bağlantı yoksa: ÇEVRİMDIŞI, çizim kilitlenir."
    ],
    "sonucCumleleri": {
     "tuttu": "{{zone}} tuttu: fiyat 1 ATR uzaklaştı.",
