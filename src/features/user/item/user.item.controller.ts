@@ -47,7 +47,7 @@ export async function getUserItemsHandler(req: AuthRequest, res: Response, next:
 export async function getUserItemByIdHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const { userItemId } = req.params;
-    const result = await getUserItemById(undefined, userItemId, req.locale);
+    const result = await getUserItemById(undefined, userItemId, req.locale, true);
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);

@@ -105,10 +105,18 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
       searchFields: [], // istersen item.name vb. ekleyebiliriz
     });
 
+    // 🔴 SIFIR BAKİYE "YOK" DEĞİL "0" (Server COIN dilimi, 2026-10-02; iOS K3 ölçtü).
+    // `quantity > 0` süzgeci iki satırı yutuyordu: (1) coin satırı — adet
+    // `quantityE8`dedir, `quantity` DB kilidiyle daima 0 ⇒ Kasa'dan alınan
+    // coin envanterde HİÇ görünmüyordu; (2) GOLD 0 — çip `itemCode==GOLD`
+    // sorgusu boş döner, oyuncu "-" görür. Coin satırı (E8 dolu, 0 dahil) ve
+    // GOLD satırı her bakiyede döner; öteki eşyalar bayt bayt eski kural.
     const where: Prisma.UserItemWhereInput = {
-      ...baseWhere,
-      userId,
-      quantity: { gt: 0 },
+      AND: [
+        baseWhere,
+        { userId },
+        { OR: [{ quantity: { gt: 0 } }, { quantityE8: { not: null } }, { item: { itemCode: 'GOLD' } }] },
+      ],
     };
 
     const orderByRaw = buildOrderBy(sort, USER_ITEM_SORT_CFG, USER_ITEM_CURSOR_DEFAULTS);
@@ -184,6 +192,14 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
          */
         acquisition: userItem.acquisition,
         sourceLabel: userItem.sourceLabel,
+        // Coin satırında adet E8 tamsayı METNİ; genel satırda alan YOK (bayt bayt eski).
+        ...(userItem.quantityE8 != null
+          ? {
+              coinSymbol: userItem.item.coinSymbol,
+              quantityE8: userItem.quantityE8.toString(),
+              availableQuantityE8: userItem.quantityE8.toString(),
+            }
+          : {}),
       }),
     });
 
@@ -214,6 +230,8 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
         _sum: {
           quantity: true,
           consumedQuantity: true,
+          quantityE8: true,
+          consumedQuantityE8: true,
         },
       });
 
@@ -240,6 +258,16 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
         const marketHold = marketHoldMap.get(row.id) ?? 0;
         const totalHold = storeHold + marketHold;
         row.availableQuantity = Math.max(row.quantity - totalHold, 0);
+      }
+
+      // Coin satırı: kullanılabilir = quantityE8 − (rezerve − tüketilen) E8 (emir yolu ile aynı formül).
+      const marketHoldE8 = new Map<string, bigint>(
+        marketHolds.map(h => [h.userItemId, (h._sum.quantityE8 ?? 0n) - (h._sum.consumedQuantityE8 ?? 0n)]),
+      );
+      for (const row of page.data) {
+        if (row.quantityE8 == null) continue;
+        const kalan = BigInt(row.quantityE8) - (marketHoldE8.get(row.id) ?? 0n);
+        row.availableQuantityE8 = (kalan < 0n ? 0n : kalan).toString();
       }
     }
 
@@ -269,17 +297,27 @@ export const getUserItemById = async (
   db: Tx = prisma,
   userItemId: string,
   locale?: string,
+  /**
+   * İKİZ EKRAN (Server COIN dilimi, 2026-10-02): oyuncu detay ucu liste ile
+   * aynı satırları görür — coin satırı (E8 dolu, 0 dahil) ve GOLD 0. İç
+   * çağıranlar (rezerv, oda kuşanma) bayrağı vermez: onlar için 0 bakiye
+   * eskisi gibi "yok" (404), davranışları bayt bayt aynı.
+   */
+  sifirBakiyeGorunur = false,
 ): Promise<UserItemDetailView> => {
   try {
     logger.debug('userItem.get.start', { userItemId });
 
     // userItem temel bilgileri
     const userItem = await db.userItem.findUnique({
-      where: { id: userItemId, quantity: { gt: 0 } },
+      where: sifirBakiyeGorunur
+        ? { id: userItemId, OR: [{ quantity: { gt: 0 } }, { quantityE8: { not: null } }, { item: { itemCode: 'GOLD' } }] }
+        : { id: userItemId, quantity: { gt: 0 } },
       select: {
         userId: true,
         itemId: true,
         quantity: true,
+        quantityE8: true,
         level: true,
         // KÖKEN ALANLARI — `select` onları taşımazsa detay ucu KÖR kalır ve
         // liste ile detay AYNI nesne için FARKLI şey söyler
@@ -300,6 +338,7 @@ export const getUserItemById = async (
             game: { select: { name: true } },
             category: { select: { name: true } },
             metadata: true,
+            coinSymbol: true,
           },
         },
       },
@@ -323,7 +362,7 @@ export const getUserItemById = async (
     // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
     const marketHoldAgg = await db.marketItemReservation.aggregate({
       where: { userItemId, status: MarketItemReservationStatus.ACTIVE },
-      _sum: { quantity: true, consumedQuantity: true },
+      _sum: { quantity: true, consumedQuantity: true, quantityE8: true, consumedQuantityE8: true },
     });
 
     const storeHold = Math.max(
@@ -366,6 +405,14 @@ export const getUserItemById = async (
       acquisition: userItem.acquisition,
       sourceLabel: userItem.sourceLabel,
     };
+    // İKİZ EKRAN — coin satırında liste ile aynı E8 alanları (genel satırda YOK).
+    if (userItem.quantityE8 != null) {
+      const kalan =
+        userItem.quantityE8 - ((marketHoldAgg._sum.quantityE8 ?? 0n) - (marketHoldAgg._sum.consumedQuantityE8 ?? 0n));
+      view.coinSymbol = userItem.item.coinSymbol;
+      view.quantityE8 = userItem.quantityE8.toString();
+      view.availableQuantityE8 = (kalan < 0n ? 0n : kalan).toString();
+    }
 
     // S2-k — ikiz ekran: detay da liste ile aynı SK alanını taşır.
     await skAlanlariniGiydir(db, [view]);

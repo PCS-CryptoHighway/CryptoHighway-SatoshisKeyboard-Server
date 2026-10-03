@@ -4,12 +4,20 @@ import { NetWorthBreakdown, PnLResponse, PnlPeriod, UnifiedPnlStatsResponse } fr
 import { getMemoryCoreByUserId } from '../memoryCore/memoryCore.service';
 import { getActiveMissionsWithPnl } from '../leverage/activeMission/activeMission.service';
 import { ActiveMissionStatus } from '@prisma/client';
+import { Decimal } from '@prisma/client/runtime/library';
+import { coinFiyatKaynagi, type CoinFiyatKaynagi } from '../marketplace/coin-fiyati';
+import { coinKapsamda } from '../market/coin-kapsami';
+import { tabanUsdDegeri } from '../market/coin-birimi';
 
 /**
  * Calculates the current Net Worth of a user.
  * Formula: Memory Core Balance + Memory Core Reserved + Inventory (Items * Last Price)
  */
-export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorthBreakdown> => {
+export const calculateCurrentNetWorth = async (
+  userId: string,
+  coinKaynagi: CoinFiyatKaynagi = coinFiyatKaynagi(),
+  t = Date.now(),
+): Promise<NetWorthBreakdown> => {
   // 1. Get Memory Core Balance
   const memoryCore = await prisma.memoryCore.findUnique({
     where: { userId },
@@ -23,8 +31,12 @@ export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorth
   // 2. Calculate Inventory Value
   // We need to fetch all user items and their corresponding TradePair lastPrice
   // Also include reserved quantities (Store Service, Market V2 Orders etc.)
+  // 🔴 COİN SATIRI (Server COIN dilimi, 2026-10-02): adet `quantityE8`de,
+  // `quantity` DB kilidiyle 0 ⇒ `quantity > 0` süzgeci coini hiç saymıyordu.
+  // Kasa'dan coin almak P1X'i düşürüp karşılığını envantere koymadığı için
+  // PnL'de TAM ZARAR görünüyordu ("Net Worth sabit kalır" sözü bozuktu).
   const userItems = await prisma.userItem.findMany({
-    where: { userId, quantity: { gt: 0 } },
+    where: { userId, OR: [{ quantity: { gt: 0 } }, { quantityE8: { gt: 0n } }] },
     include: {
       item: {
         include: {
@@ -49,8 +61,25 @@ export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorth
   });
 
   let inventoryValue = 0;
+  const offlineCoins: string[] = [];
 
   for (const userItem of userItems) {
+    // Coin: değer = E8 × CANLI Binance fiyatı (Kasa'nın aynı okuyucusu, aynı
+    // tazelik). Pazar `lastPrice`ı DEĞİL — coinin gerçek fiyatı canlıdır.
+    // Tik yoksa değer UYDURULMAZ: coin `offlineCoins`e yazılır, toplam eksik
+    // ölçülmüş sayılır (çağıran anlık görüntü yazmaz).
+    if (userItem.quantityE8 != null) {
+      if (userItem.quantityE8 <= 0n) continue;
+      const sembol = userItem.item.coinSymbol;
+      const tik = coinKapsamda(sembol) ? await coinKaynagi.olc(sembol, t) : null;
+      if (!tik) {
+        offlineCoins.push(sembol ?? userItem.item.itemCode);
+        continue;
+      }
+      const fiyatP1x = new Decimal(String(tik.price)).mul(100);
+      inventoryValue += tabanUsdDegeri(userItem.quantityE8, fiyatP1x).toNumber();
+      continue;
+    }
     const tradePair = userItem.item.techNetworksAsBase[0];
     const price = tradePair?.lastPrice ? Number(tradePair.lastPrice) : 0;
 
@@ -88,6 +117,7 @@ export const calculateCurrentNetWorth = async (userId: string): Promise<NetWorth
     p1xReserved,
     inventoryValue,
     total,
+    offlineCoins,
   };
 };
 
@@ -183,6 +213,7 @@ export const getPnlStats = async (userId: string): Promise<PnLResponse> => {
 
   return {
     currentNetWorth: current.total,
+    offlineCoins: current.offlineCoins,
     pnl24h,
     pnl7d,
   };
@@ -314,6 +345,7 @@ export const getUnifiedPnlStats = async (
   };
 
   return {
+    offlineCoins: current.offlineCoins,
     balance: {
       value: balanceValue,
       goldValue: goldValue,

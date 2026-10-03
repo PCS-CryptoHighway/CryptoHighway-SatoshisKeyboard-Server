@@ -88,7 +88,7 @@ export async function coinAsgariTutariniDenetle(
   taban: bigint,
   kaynak: CoinFiyatKaynagi = coinFiyatKaynagi(),
   t = Date.now(),
-): Promise<void> {
+): Promise<CoinReferansi> {
   if (!(ILAN_EDILEN_COINLER as readonly string[]).includes(sembol)) {
     throw new HttpError(409, 'Coin is not in the announced set', { sembol }, 'COIN_RAIL_NOT_OPEN');
   }
@@ -109,6 +109,61 @@ export async function coinAsgariTutariniDenetle(
         priceAt: tik.at,
       },
       'COIN_NOTIONAL_BELOW_MINIMUM',
+    );
+  }
+  return { fiyatP1x, at: tik.at };
+}
+
+/** Kabulde ölçülen canlı referans (P1X/coin) — asgari tutar ve bant AYNI tikten. */
+export interface CoinReferansi {
+  fiyatP1x: Decimal;
+  at: number;
+}
+
+/**
+ * FİYAT BANDI (plan §0.4 h.31 KARAR · kaynak izi `BA57ZPK3`) — Binance spot
+ * `PERCENT_PRICE_BY_SIDE` süzgecinin dört çarpanı, canlı `exchangeInfo`
+ * (BTCUSDT, 2026-09-25 02:57:57 UTC) ile birebir:
+ *   alış (BUY)  : referans × 0,5 ≤ fiyat ≤ referans × 1,2
+ *   satış (SELL): referans × 0,8 ≤ fiyat ≤ referans × 2
+ * Sınırlar DAHİL (Binance "price <= …" / ">= …"). Referans = kabul anındaki
+ * canlı Binance tiki (asgari tutarla aynı okuma; tik yoksa emir zaten 409
+ * PRICE_OFFLINE — bant yedek fiyatla ASLA hesaplanmaz). Binance referansı
+ * `avgPriceMins 5` ağırlıklı ortalamadır; tik kümesinde hacim yok, bu yüzden
+ * referans son canlı tiktir (ekranda görünen = denetlenen sayı) — fark kayıtta.
+ * Yalnız emir AÇILIRKEN (LIMIT fiyatı); defterde duran emir yeniden
+ * denetlenmez (Binance da yalnız kabulde süzer). MARKET emrinin fiyatı yok,
+ * dolumu defterdeki (bantlı) emirlerden gelir. Canlı fiyatsız eşyada bant YOK
+ * (genel ağ bu yola girmez).
+ */
+export const COIN_FIYAT_BANDI = {
+  BUY: { alt: new Decimal('0.5'), ust: new Decimal('1.2') },
+  SELL: { alt: new Decimal('0.8'), ust: new Decimal('2') },
+} as const;
+
+export const BANT_KAYNAK_IZI = 'BA57ZPK3';
+
+export function coinFiyatBandiniDenetle(
+  side: 'BUY' | 'SELL',
+  fiyat: Decimal,
+  referans: CoinReferansi,
+): void {
+  const bant = COIN_FIYAT_BANDI[side];
+  const alt = referans.fiyatP1x.mul(bant.alt);
+  const ust = referans.fiyatP1x.mul(bant.ust);
+  if (fiyat.lt(alt) || fiyat.gt(ust)) {
+    throw new HttpError(
+      400,
+      `${side === 'BUY' ? 'Buy' : 'Sell'} price must be between ${alt.toDecimalPlaces(2, Decimal.ROUND_UP).toString()} and ${ust.toDecimalPlaces(2, Decimal.ROUND_DOWN).toString()} (live price band)`,
+      {
+        side,
+        minPriceP1x: alt.toString(),
+        maxPriceP1x: ust.toString(),
+        referencePriceP1x: referans.fiyatP1x.toString(),
+        referenceAt: referans.at,
+        sourceTrace: BANT_KAYNAK_IZI,
+      },
+      'COIN_PRICE_OUT_OF_BAND',
     );
   }
 }

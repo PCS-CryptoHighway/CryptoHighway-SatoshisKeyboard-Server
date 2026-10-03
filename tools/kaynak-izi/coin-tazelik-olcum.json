@@ -1,0 +1,69 @@
+{
+ "ad": "coin-tazelik-olcum",
+ "uc": "https://data-api.binance.vision/api/v3/aggTrades",
+ "olcum_utc": "2026-10-02 19:07:21",
+ "pencere": "son 24 saatin her saati, saat başından en çok 5000 aggTrade",
+ "kural": "esik_ms = max(5000, ceil(p99_ms / 1000) * 1000)",
+ "coinler": {
+  "BTC": {
+   "aralik_sayisi": 119976,
+   "kapsanan_dk": 208.9,
+   "p50_ms": 1,
+   "p90_ms": 337,
+   "p99_ms": 1139,
+   "p999_ms": 2045,
+   "en_buyuk_ms": 3559,
+   "bos_pay_5sn": 0.0,
+   "esik_ms": 5000,
+   "bos_pay_esikte": 0.0
+  },
+  "ETH": {
+   "aralik_sayisi": 119976,
+   "kapsanan_dk": 324.6,
+   "p50_ms": 0,
+   "p90_ms": 491,
+   "p99_ms": 2487,
+   "p999_ms": 5009,
+   "en_buyuk_ms": 12672,
+   "bos_pay_5sn": 0.0088,
+   "esik_ms": 5000,
+   "bos_pay_esikte": 0.0088
+  },
+  "SOL": {
+   "aralik_sayisi": 117155,
+   "kapsanan_dk": 867.7,
+   "p50_ms": 72,
+   "p90_ms": 1368,
+   "p99_ms": 3881,
+   "p999_ms": 6823,
+   "en_buyuk_ms": 19554,
+   "bos_pay_5sn": 0.0114,
+   "esik_ms": 5000,
+   "bos_pay_esikte": 0.0114
+  },
+  "JUP": {
+   "aralik_sayisi": 23677,
+   "kapsanan_dk": 1430.5,
+   "p50_ms": 113,
+   "p90_ms": 11164,
+   "p99_ms": 38760,
+   "p999_ms": 79577,
+   "en_buyuk_ms": 139814,
+   "bos_pay_5sn": 0.5753,
+   "esik_ms": 39000,
+   "bos_pay_esikte": 0.0498
+  },
+  "PAXG": {
+   "aralik_sayisi": 35475,
+   "kapsanan_dk": 1403.1,
+   "p50_ms": 2,
+   "p90_ms": 6866,
+   "p99_ms": 32464,
+   "p999_ms": 66888,
+   "en_buyuk_ms": 111426,
+   "bos_pay_5sn": 0.5256,
+   "esik_ms": 33000,
+   "bos_pay_esikte": 0.0595
+  }
+ }
+}
