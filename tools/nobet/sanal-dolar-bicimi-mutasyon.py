@@ -69,7 +69,7 @@ MUTASYONLAR = [
     ("M15", "KIRMIZI", "b · kampanya tutarı cümlenin dilinde değil", "src/features/reward/campaign/kampanya-metni.ts",
      ".replace(/\\{gunluk\\}/g, sanalDolarMetni(sayilar.gunlukP1x, dil))", ".replace(/\\{gunluk\\}/g, sanalDolarMetni(sayilar.gunlukP1x, 'en'))"),
     ("M16", "KIRMIZI", "S7 · ⓘ TR en-US kalıntı geri geldi", "src/content/sk/info-tr/overlay.icerik.tr.json",
-     "yalnız $10.000 ve üstüyle", "yalnız $10,000 ve üstüyle"),
+     "yalnız $10.000 ve üstü bakiyeyle", "yalnız $10,000 ve üstü bakiyeyle"),
     ("M17", "KIRMIZI", "S8 · ⓘ TR EN kısa harf geri geldi", "src/content/sk/info-tr/terminal.icerik.tr.json",
      "$150 B JUP'ta", "$150K JUP'ta"),
     ("M18", "KIRMIZI", "c · kaynak izi TR $ sonda geri geldi", "src/content/sk/kaynak-izi/kayit.json",
