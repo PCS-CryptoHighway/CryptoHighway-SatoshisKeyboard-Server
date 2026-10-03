@@ -17,24 +17,24 @@
    "baslik": "Ranked pili",
    "nedir": "Bir Ranked pili bir Ranked pozisyonu açar.",
    "nasil": [
-    "Maliyet: kaldıraç × 1 gold + kaldıraç × 1 H2O.",
-    "Her Ranked pili ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
-    "H2O tek bir zincir işlemiyle hazineye döner; sonrasında pozisyon açmak anlıktır.",
-    "Fun pilleri ile Ranked pilleri ayrı tutulur."
+    "Tasarım, henüz oyunda değil: maliyet kaldıraç × 1 gold + kaldıraç × 1 H2O.",
+    "Tasarım, henüz oyunda değil: her Ranked pili ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
+    "Tasarım, henüz oyunda değil: H2O tek bir zincir işlemiyle hazineye döner; sonrasında pozisyon açmak anlıktır.",
+    "Tasarım, henüz oyunda değil: Fun pilleri ile Ranked pilleri ayrı tutulur."
    ],
-   "prototip": "Oyun içi bakiyeler."
+   "prototip": "Ranked henüz açık değil, bu yüzden bugün hiçbir Ranked pili ödenmez. Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz."
   },
   "craft.fee": {
    "baslik": "H2O ile ağ ücreti",
-   "nedir": "SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini ağ ücreti ödeyicisi üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
+   "nedir": "Tasarım, henüz oyunda değil: SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini ağ ücreti ödeyicisi üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
    "nasil": [
-    "Ranked pili ve hediye H2O: ücret H2O ile çıkar.",
-    "Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan pil: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
-    "Tutar canlı fiyat artı küçük bir paydır. Her onay ekranı onu kendi satırında gösterir."
+    "Tasarım, henüz oyunda değil: Ranked pili ve hediye H2O için ücret H2O ile çıkar.",
+    "Tasarım, henüz oyunda değil: Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan pil: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
+    "Tasarım, henüz oyunda değil: tutar canlı fiyat artı küçük bir paydır ve her onay ekranı onu kendi satırında gösterir."
    ],
-   "prototip": "Canlı SOL fiyatından 0,000015 SOL (yoksa $150), oyun içi $0,10 artı %5 ile H2O olarak alınır, 0,01 H2O'ya yukarı yuvarlanır.",
+   "prototip": "Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz. Oyun sunucusu ücreti 0 H2O olarak yollar.",
    "dengeler": [
-    "Ücret olarak alınan H2O hazineye değil şirkete gider; SOL'e satılması satış baskısı ekler."
+    "Tasarım, henüz oyunda değil: ücret olarak alınan H2O hazineye değil şirkete gider; SOL'e satılması satış baskısı ekler."
    ]
   },
   "craft.trial": {

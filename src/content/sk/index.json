@@ -27,7 +27,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 905,
+  "anahtar": 908,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -45,7 +45,7 @@
    "arcade": 47,
    "events": 23,
    "rozet": 6,
-   "terminal": 122,
+   "terminal": 125,
    "klavye": 1,
    "zaman": 1,
    "ajan": 129,

@@ -35,6 +35,7 @@ import {
 } from '../../src/features/sk-onboarding/arcade-tur.rules';
 import { BASLANGIC_PAKETI_DOLAR } from '../../src/features/sk-cekirdek/para.rules';
 import { DEMO } from '../../src/features/sk-cekirdek/sk.config';
+import { funBataryasi } from '../../src/features/sk-terminal/terminal.rules';
 
 type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
 
@@ -231,5 +232,55 @@ describe('E5 — Arcade girişi seriyi sürdürür (recordActivity EXECUTE)', ()
     const en = EN['bar.usd'].nedir;
     expect(en.split(EN_TASARIM)[0]).toMatch(/Arcade/);
     expect(TR['bar.usd'].nedir.split(TR_TASARIM)[0]).toMatch(/Arcade/);
+  });
+});
+
+// ── E6 ────────────────────────────────────────────────────────────────────
+/** Ranked açılışı ⓘ (C-R · DERSLER KARAR 56 (c)(e) · RANKED-ACILIS-MIMARI-NOTU §2.2):
+ *  oyunda zincir işlemi yok → ağ ücreti alınmaz, sunucu `networkFeeH2o: 0` yollar;
+ *  Ranked kapalı (409 RANKED_NOT_OPEN) → Ranked bataryası bugün ödenmez. Ağ ücreti ve
+ *  Ranked bataryası anlatısı tasarım önekini taşır; demo H2O fiyatı hesaba girmez. */
+describe('E6 — Ranked bataryası ve ağ ücreti: oyunda zincir işlemi yok', () => {
+  const I18N = join(KOK, 'i18n');
+  const ui = (dil: string) => JSON.parse(readFileSync(join(I18N, dil, 'terminal.json'), 'utf8')) as Record<string, string>;
+
+  it('sunucu ağ ücretini 0 yollar (sabitler değişirse bu test metni yeniden ölçtürür)', () => {
+    for (const lev of [1, 1.5, 2, 10]) expect(funBataryasi(lev).networkFeeH2o).toBe(0);
+  });
+  it('craft.fee: bütün ücret anlatısı tasarım; "in this game" satırı ücret alınmadığını söyler (EN+TR)', () => {
+    for (const [S, T] of [[EN, EN_TASARIM], [TR, TR_TASARIM]] as const) {
+      const f = S['craft.fee'];
+      for (const s of [f.nedir, ...(f.nasil ?? []), ...(f.dengeler ?? [])]) expect(s.startsWith(T)).toBe(true);
+    }
+    expect(EN['craft.fee'].prototip).toMatch(/no on-chain step, so no network fee is taken/);
+    expect(EN['craft.fee'].prototip).toMatch(/\b0 H2O\b/);
+    expect(TR['craft.fee'].prototip).toMatch(/zincir işlemi yok, bu yüzden ağ ücreti alınmaz/);
+    expect(TR['craft.fee'].prototip).toMatch(/\b0 H2O\b/);
+  });
+  it('craft.battery: maliyet ve ücret satırları tasarım; Ranked kapalı, pil ödenmez (EN+TR)', () => {
+    for (const s of EN['craft.battery'].nasil ?? []) expect(s.startsWith(EN_TASARIM)).toBe(true);
+    for (const s of TR['craft.battery'].nasil ?? []) expect(s.startsWith(TR_TASARIM)).toBe(true);
+    expect(EN['craft.battery'].prototip).toMatch(/Ranked isn’t open yet, so no Ranked battery is paid today/);
+    expect(EN['craft.battery'].prototip).toMatch(/no on-chain step, so no network fee is taken/);
+    expect(TR['craft.battery'].prototip).toMatch(/Ranked henüz açık değil/);
+    expect(TR['craft.battery'].prototip).toMatch(/ağ ücreti alınmaz/);
+  });
+  it('demo H2O fiyatı ve SOL ücret formülü ⓘ craft sayfalarında yok (uydurma sayı)', () => {
+    for (const S of [EN, TR]) {
+      for (const k of ['craft.fee', 'craft.battery', 'craft.mode']) {
+        expect(metin(S[k])).not.toMatch(/\$0[.,]10\b|0[.,]000015 SOL|\$150\b/);
+      }
+    }
+  });
+  it('ret cümleleri gerçek sonraki adımı söyler: deneme bitince Ranked açılmaz (EN+TR)', () => {
+    const en = ui('en');
+    const tr = ui('tr');
+    expect(en['hata.deneme']).not.toMatch(/opens after the trial/i);
+    expect(tr['hata.deneme']).not.toMatch(/deneme bitince açılır/i);
+    expect(en['hata.rankedKapali']).not.toMatch(/H2O/);
+    for (const k of ['hata.rankedKapali', 'hata.hesapBagla', 'hata.deneme', 'hata.kendiKlavye', 'hata.macModu']) {
+      expect(en[k]).toBeTruthy();
+      expect(tr[k]).toBeTruthy();
+    }
   });
 });
