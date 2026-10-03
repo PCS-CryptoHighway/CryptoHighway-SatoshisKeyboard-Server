@@ -23,7 +23,7 @@ import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
 import { invalidateEquippedEffectsCache } from '../../lfa/lfa.service';
 import { hydrateRows } from '../../../core/i18n/content-hydrate';
-import { SK_AKTARIM_HATA_KODU, SK_AKTARIM_METNI, skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
+import { SK_AKTARIM_HATA_KODU, SK_AKTARIM_METNI, SK_AKTARIM_METNI_TR, skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
 import { COSMETIC_BY_ID } from '../../sk-klavye/cosmetics.rules';
 import { klavyeDTO } from '../../sk-klavye/klavye.service';
 import { H2O_UNIT_SCALE } from '../../sk-cekirdek/para.rules';
@@ -84,6 +84,7 @@ async function skAlanlariniGiydir(
         rarity: def?.rarity ?? null,
         cosmeticKind: def?.kind ?? null,
         serial: r.level ?? 0,
+        transferable: false, // DERSLER KARAR 46 — `sk-klavye/aktarim.rules`
       };
     } else if (r.itemCode === 'H2O') {
       r.sk = { kind: 'CURRENCY', unit: 'H2O', amount: r.quantity / H2O_UNIT_SCALE, unitScale: H2O_UNIT_SCALE };
@@ -634,9 +635,14 @@ export async function soldoutUserItemReservation(tx: TxOnly, storeItemId: string
   }
 }
 
-/** SK klavye/Master aktarılamaz → 409 `SK_ITEM_NOT_TRANSFERABLE` (emanet yazan SK hediyesi de çağırır). */
+/**
+ * SK klavye/Master/kozmetik aktarılamaz → 409 `SK_ITEM_NOT_TRANSFERABLE` (emanet
+ * yazan SK hediyesi ve ilan noktaları da çağırır; DERSLER KARAR 46).
+ */
 export function skAktarimKapisi(itemCode: string | null | undefined): void {
-  if (skAktarilamazMi(itemCode)) throw new HttpError(409, SK_AKTARIM_METNI, { itemCode }, SK_AKTARIM_HATA_KODU);
+  if (skAktarilamazMi(itemCode)) {
+    throw new HttpError(409, SK_AKTARIM_METNI, { itemCode, text: { en: SK_AKTARIM_METNI, tr: SK_AKTARIM_METNI_TR } }, SK_AKTARIM_HATA_KODU);
+  }
 }
 
 export async function transferUserItem(tx: TxOnly, cmd: unknown) {

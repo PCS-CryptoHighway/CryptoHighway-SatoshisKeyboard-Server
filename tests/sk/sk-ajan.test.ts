@@ -54,6 +54,8 @@ import { utcMidnight, type SkorSatiri } from '../../src/features/sk-kesim/kesim.
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
 import { markPosition, openPosition } from '../../src/features/sk-piyasa/perps.rules';
 import { pozisyondanSatir } from '../../src/features/sk-terminal/terminal.adapter';
+import { klasikSatirMi } from '../../src/features/sk-terminal/terminal.klasik.kapanis';
+import { klasikSatiri } from '../../src/features/sk-terminal/terminal.klasik.rules';
 import { VARSAYILAN_KLAVYE } from '../../src/features/sk-terminal/terminal.rules';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_YAYIN_KANALI, yayinla } from '../../src/features/sk/sk.yayin';
@@ -470,6 +472,40 @@ describe('J5 · likidasyon yakın (üç anın biri)', () => {
     const m = await mesajlar(B, 'LIQUIDATION_CLOSE');
     expect(m[0]!.eventKey).toBe(`liq:${id}`);
     expect(m[0]!.pushedAt).not.toBeNull();
+  });
+
+  // DERSLER KARAR 45: Classic'te açılan SK_1 pozisyonu (h.30 tek defter) aynı ¾
+  // kuralıyla uyarı alır; kanal SK·AI'nin kendisi, push yalnız oyuncunun
+  // "three moments" anahtarıyla. Süzgeç bilerek YOK.
+  it('KARAR 45 · Classic SK_1 satırı (MARKETPLACE, skMode null) da ¾ uyarısı alır; push yalnız opt-in ile', async () => {
+    const classicAc = async (uid: string, m: MarketId, openedAt: number) => {
+      const id = `classic-${uid}-${m}-${openedAt}`;
+      const pos = openPosition({ id, market: MARKET_BY_ID[m], side: 'long', margin: 100, leverage: 10, markPrice: 100_000, now: openedAt, keyboardId: VARSAYILAN_KLAVYE });
+      const alanlar = klasikSatiri(pos, MARKET_BY_ID[m]);
+      const row = await prisma.activeMission.create({ data: { id, userId: uid, source: 'MARKETPLACE', ...alanlar, feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue } });
+      expect(klasikSatirMi(row)).toBe(true);
+      return { id, pos, liq: markPosition(pos, 100_000, openedAt).liqPrice };
+    };
+    const a = await classicAc(A, 'BTC', t0); // tercih yok → push yok
+    await prisma.skAgentPreference.create({ data: { userId: B, notifyOptIn: true } });
+    await classicAc(B, 'BTC', t0); // opt-in → tek push
+    const iz = izleyiciKur();
+    tikEkle('BTC', fiyatPayda(a.pos.entryPrice, a.liq, 0.24), t0);
+    expect((await iz.fiyatTik(new Date(t0))).likidasyon).toBe(2);
+    expect((await izleyiciKur().fiyatTik(new Date(t0))).likidasyon).toBe(0);
+
+    const mA = await mesajlar(A, 'LIQUIDATION_CLOSE');
+    expect(mA).toHaveLength(1);
+    expect(mA[0]!).toMatchObject({ notice: true, eventKey: `liq:${a.id}`, pushedAt: null });
+    const mB = await mesajlar(B, 'LIQUIDATION_CLOSE');
+    expect(mB).toHaveLength(1);
+    expect(mB[0]!.pushedAt).not.toBeNull();
+    expect(pushMock).toHaveBeenCalledTimes(1);
+    expect(pushMock.mock.calls[0]![0]).toMatchObject({ userId: B, templateKey: 'sk_liquidation_close' });
+
+    // Süzgeç kaynakta da yok: izleyici yalnız `rulesVersion SK_1` + OPEN okur.
+    const kaynak = readFileSync(join(__dirname, '../../src/features/sk-ajan/ajan.izleyici.ts'), 'utf8');
+    expect(kaynak).toContain("prisma.activeMission.findMany({ where: { rulesVersion: 'SK_1', status: 'OPEN' } })");
   });
 });
 

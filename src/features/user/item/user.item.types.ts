@@ -94,6 +94,8 @@ export type SkEsyaGorunumu =
       rarity: string | null;
       cosmeticKind: string | null;
       serial: number;
+      /** Aktarılamaz (hediye/takas/mağaza/exchange 409) — DERSLER KARAR 46. */
+      transferable: false;
     }
   | {
       kind: 'CURRENCY';

@@ -145,6 +145,8 @@ export class AjanIzleyici {
     const t = now.getTime()
     const acik = this.acikOnbellek()
 
+    // Classic'te açılan SK_1 satırları (MARKETPLACE, skMode null) BİLEREK dâhil:
+    // uyarı pozisyona aittir, ekrana değil (DERSLER KARAR 45; h.30 tek defter).
     const [izlemeler, kosullar, pozisyonlar] = await Promise.all([
       prisma.skAgentWatch.findMany({ select: { userId: true, market: true } }),
       prisma.skAgentCondition.findMany({ where: { status: 'PENDING' } }),

@@ -14,6 +14,15 @@
  *       çağrıyla 409, aynı yol sıradan eşyada açık (vakum); takas · user store ·
  *       v3-exchange kaynaklarında aktarım tek çağrı `transferUserItem(`.
  *  T3 — SK'nin kendi hediyesi (`/sk/gift`, emaneti kendi yazar) de 409.
+ *  K1 — DERSLER KARAR 46: `SK_COSMETIC` aynı kilitte. Kazanılmış (`EARNED`)
+ *       kozmetik `transferUserItem` · CH hediyesi · SK hediyesi yollarında 409;
+ *       kozmetiğin kimliği (`cosmeticVariant`) ve adedi göndericide kalır,
+ *       alıcıda satır doğmaz. Hata gövdesi EN + TR metni taşır.
+ *  K2 — İlan noktaları (user store `createStoreItem` · v3-exchange
+ *       `listObject`) aynı kapıyı ERKEN cevap olarak sorar: kozmetik ve
+ *       klavye 409, ilan satırı yazılmaz; marketplace ilanı kaynakta aynı
+ *       kapıyı çağırır (SK eşyası `level` = seri no ≥ 1 olduğundan o yolun
+ *       `level: 0` süzgecine gerçek çağrıyla ulaşılamaz).
  *  E1 — CH envanter listesi SK satırlarında GERÇEK sayı: kademe/+ `SkKeyboard`dan
  *       (seri no DEĞİL), ad gerçek ("Satoshi's Keyboard Paragon +3"), Master
  *       ayrı tür, H2O birimiyle (centi değil), kozmetik adı + nadirlik; SK
@@ -28,10 +37,12 @@ import app from '../../src/app';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { sendGift } from '../../src/features/gift/gift.service';
+import { createStoreItem } from '../../src/features/store/item/store.item.service';
+import { listObject } from '../../src/features/v3-exchange/exchange.service';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { SK_CUZDAN_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
 import { hediyeGonder } from '../../src/features/sk-buyume/hediye.service';
-import { SK_AKTARILAMAZ_KODLAR } from '../../src/features/sk-klavye/aktarim.rules';
+import { SK_AKTARILAMAZ_KODLAR, SK_AKTARIM_METNI, SK_AKTARIM_METNI_TR } from '../../src/features/sk-klavye/aktarim.rules';
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
 import {
   addUserItemByCode,
@@ -123,7 +134,7 @@ afterAll(async () => {
 
 describe('SK eşya aktarım kilidi', () => {
   it('T1 · transferUserItem: klavye · deneme · Master 409 SK_ITEM_NOT_TRANSFERABLE, hiçbir şey kımıldamaz', async () => {
-    expect([...SK_AKTARILAMAZ_KODLAR].sort()).toEqual(['SK_KEYBOARD', 'SK_MASTER']);
+    expect([...SK_AKTARILAMAZ_KODLAR].sort()).toEqual(['SK_COSMETIC', 'SK_KEYBOARD', 'SK_MASTER']);
     const deneme = await prisma.$transaction((tx) =>
       klavyeYarat(tx, A, {
         kind: 'KEYBOARD', tier: 'paragon', plus: 30, trialEndsAt: new Date(Date.now() + 3_600_000),
@@ -177,6 +188,51 @@ describe('SK eşya aktarım kilidi', () => {
   });
 });
 
+describe('SK kozmetik kilidi (DERSLER KARAR 46)', () => {
+  async function kozmetikVer(uid: string, seri: number, varyant: string) {
+    const ui = await prisma.$transaction((tx) => addUserItemByCode(tx, uid, 'SK_COSMETIC', 1, seri, 'EARNED', 'UNKNOWN'));
+    await prisma.userItem.update({ where: { id: ui.id }, data: { cosmeticVariant: varyant } });
+    return ui;
+  }
+
+  it('K1 · kazanılmış kozmetik üç aktarım yolunda 409; kimlik ve adet göndericide, alıcıda satır yok; EN + TR metin', async () => {
+    const ui = await kozmetikVer(A, 41, 'caps-genesis');
+    const aliciOnce = await prisma.userItem.count({ where: { userId: B, item: { itemCode: 'SK_COSMETIC' } } });
+    const hata = { statusCode: 409, code: 'SK_ITEM_NOT_TRANSFERABLE' };
+
+    await expect(
+      prisma.$transaction((tx) => transferUserItem(tx, { fromUserItemId: ui.id, toUserId: B, itemId: ui.itemId, quantity: 1 })),
+    ).rejects.toMatchObject({ ...hata, details: { itemCode: 'SK_COSMETIC', text: { en: SK_AKTARIM_METNI, tr: SK_AKTARIM_METNI_TR } } });
+    await expect(sendGift({ fromUserId: A, toUserId: B, userItemId: ui.id, quantity: 1 })).rejects.toMatchObject(hata);
+    await expect(hediyeGonder(A, { toUserId: B, itemCode: 'SK_COSMETIC', qty: 1, level: 41 })).rejects.toMatchObject(hata);
+
+    const sonra = await prisma.userItem.findUniqueOrThrow({ where: { id: ui.id } });
+    expect([sonra.userId, sonra.quantity, sonra.cosmeticVariant]).toEqual([A, 1, 'caps-genesis']);
+    expect(await prisma.userItem.count({ where: { userId: B, item: { itemCode: 'SK_COSMETIC' } } })).toBe(aliciOnce);
+    expect(await prisma.skGift.count({ where: { fromId: A } })).toBe(0);
+    expect(SK_AKTARIM_METNI).toMatch(/cosmetics/);
+    expect(SK_AKTARIM_METNI_TR).toMatch(/kozmetik/);
+  });
+
+  it('K2 · ilan noktaları erken 409: user store + v3-exchange kozmetik ve klavye; marketplace kaynakta aynı kapı', async () => {
+    const kozmetik = await kozmetikVer(A, 42, 'caps-genesis');
+    const { ui: klavye } = await skSatiri(A, 'KEYBOARD');
+    const hata = { statusCode: 409, code: 'SK_ITEM_NOT_TRANSFERABLE' };
+    const ilanOnce = [await prisma.storeItem.count(), await prisma.exchangeOrder.count()];
+    for (const ui of [kozmetik, klavye]) {
+      await expect(createStoreItem({ userItemId: ui.id, sellerId: A, price: '100', quantity: 1 })).rejects.toMatchObject(hata);
+      await expect(listObject(A, ui.id, 100)).rejects.toMatchObject(hata);
+    }
+    expect([await prisma.storeItem.count(), await prisma.exchangeOrder.count()]).toEqual(ilanOnce);
+    // Vakum: aynı iki ilan yolu sıradan, kazanılmış eşyada bu kapıya takılmaz.
+    const siradan = await prisma.$transaction((tx) => addUserItemByCode(tx, A, KOD, 1, 0, 'EARNED', 'UNKNOWN'));
+    await expect(listObject(A, siradan.id, 100)).resolves.toBeTruthy();
+
+    const pazar = readFileSync(join(KOK, 'src/features/marketplace/deployment/market.deployment.service.ts'), 'utf8');
+    expect((pazar.match(/skAktarimKapisi\(userItem\.item\.itemCode\)/g) ?? []).length).toBe(1);
+  });
+});
+
 describe('CH envanter DTO — SK satırlarının gerçek hâli', () => {
   it('E1 · kademe/+ seri no DEĞİL; ad gerçek; Master ayrı; H2O birimiyle; kozmetik adı + nadirlik; detay ikizi', async () => {
     // Seri no ile kademe/+ birbirinden AYRI seçilir: seri 3+ bir Standard +0 ve bir Paragon +3.
@@ -216,7 +272,7 @@ describe('CH envanter DTO — SK satırlarının gerçek hâli', () => {
 
     const c = bul(kozmetik.id);
     expect(c.name).toBe('Genesis Block');
-    expect(c.sk).toEqual({ kind: 'COSMETIC', cosmeticId: 'caps-genesis', name: 'Genesis Block', rarity: 'relic', cosmeticKind: 'keycaps', serial: 9 });
+    expect(c.sk).toEqual({ kind: 'COSMETIC', cosmeticId: 'caps-genesis', name: 'Genesis Block', rarity: 'relic', cosmeticKind: 'keycaps', serial: 9, transferable: false });
 
     const gold = satirlar.find((x) => x.itemCode === 'GOLD')!;
     expect('sk' in gold).toBe(false);
