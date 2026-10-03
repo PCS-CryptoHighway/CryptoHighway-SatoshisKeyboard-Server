@@ -23,8 +23,9 @@
  *    tik yoksa pencere DÜŞER (`RENT_PRICE_OFFLINE`), değer uydurulmaz. Keeper
  *    kalkanı S3-B'nin `SkKeeper`ından okunur; takılana dek `false`.
  *  · Ödeme: façade `sk-cutoff:<uid>:<windowStart>` — KEYS `deltaKeyUnits`,
- *    H2O `items[] 'H2O'` centi (M2 §8.3a; `Item 'H2O'` yoksa 404 → pencere
- *    düşer, KEYS/gold da ödenmez: kısmi ödeme yok), gold `deltaGold` tam sayı
+ *    H2O `items[] 'H2O'` centi (M2 §8.3a; `Item 'H2O'`/`'GOLD'` yoksa pencere
+ *    ödemeden ÖNCE `SK_ITEM_NOT_SEEDED` ile düşer — `kesim.tohum`; KEYS/gold
+ *    da ödenmez: kısmi ödeme yok), gold `deltaGold` tam sayı
  *    (kuralın ondalıklı sonucu `goldQty`, verilen `goldPaid`). Oyuncuya pencere
  *    başına TEK `SkCutoff` satırı (tekil indeks) — tekrar koşu 0 öder.
  *  · İmza: `digest` (prototipin sha256'sı) sunucu Ed25519 anahtarıyla
@@ -72,6 +73,7 @@ import {
   type SiraliSatir,
 } from './kesim.rules'
 import { simdi } from './kesim.saat'
+import { kesimEsyalariniGerektir, type KesimEsyasi } from './kesim.tohum'
 import { kalkanUygula } from '../sk-efsane/efsane.service' // dalga 3: S3-B bekçi kalkanı
 import { yayinla } from '../sk/sk.yayin' // dalga 3: S4-A `sk:cutoff`
 
@@ -128,6 +130,48 @@ export function kesimKaydiniImzalaVarsa(digest: string): KesimImzasi | null {
   return { signature: imza.toString('base64'), signatureKeyId: k.keyId, signatureVersion: KESIM_IMZA_SURUMU }
 }
 
+// ── Log sesi (2026-10-02, `kesim.tohum` başlığındaki olay) ───────────────────
+// Düşen pencere her dakika yeniden denenir; bu DOĞRU. Ama aynı pencere aynı
+// sebeple düştükçe `error` yalnız İLK kez ve sonra saatte bir yazılır, arada
+// `debug`. Süreç yeniden açılınca ilk düşüş yine sesli (bellek süreç-içi).
+// Yazılan hata işaretlenir ki zamanlayıcı (`jobs/scheduler` › `sk.cutoff.tick`)
+// aynı düşüşü ikinci kez `error` diye basmasın.
+export const KESIM_SESLI_ARALIK_MS = 3_600_000
+const sonSesli = new Map<string, number>()
+const loglananHatalar = new WeakSet<object>()
+
+function sesliMi(anahtar: string, t: number): boolean {
+  const son = sonSesli.get(anahtar)
+  if (son != null && t - son < KESIM_SESLI_ARALIK_MS) return false
+  sonSesli.set(anahtar, t)
+  return true
+}
+
+function pencereSesiniUnut(windowStart: number): void {
+  for (const k of [...sonSesli.keys()]) if (k.startsWith(`${windowStart}:`)) sonSesli.delete(k)
+}
+
+/** Zamanlayıcı için: bu hata kesim servisinde zaten loglandı mı (sesli ya da sessiz). */
+export function kesimHatasiLoglandiMi(err: unknown): boolean {
+  return typeof err === 'object' && err !== null && loglananHatalar.has(err)
+}
+
+/**
+ * Zamanlayıcının `catch`i (`jobs/scheduler` › `sk.cutoff.tick`): pencere
+ * düşüşünü servis zaten logladıysa (ilk kez + saatte bir; arası debug) ikinci
+ * kez `error` basılmaz. Servisin görmediği hata (ör. bekleyen pencere
+ * sorgusu) her zamanki gibi yazılır.
+ */
+export function kesimTikHatasiniLogla(err: unknown): void {
+  if (kesimHatasiLoglandiMi(err)) return
+  logger.error('cron:sk.cutoff.tick.failed', { error: err instanceof Error ? err.message : String(err) })
+}
+
+/** Yalnız test: süreç başı hâli (hiçbir düşüş görülmemiş). */
+export function __kesimSesiniSifirla(): void {
+  sonSesli.clear()
+}
+
 // ── İddia (LeaderboardRewardDistribution) ────────────────────────────────────
 type Iddia = 'alindi' | 'tamam' | 'mesgul'
 
@@ -151,7 +195,8 @@ async function pencereyiIddiaEt(windowStart: number, now: Date): Promise<Iddia> 
       data: { status: 'IN_PROGRESS', processedAt: now },
     })
     if (yeniden.count === 1) {
-      logger.warn('sk.cutoff.window_reclaimed', { windowStart, onceki: var_.status })
+      if (sesliMi(`${windowStart}:reclaim:${var_.status}`, now.getTime())) logger.warn('sk.cutoff.window_reclaimed', { windowStart, onceki: var_.status })
+      else logger.debug('sk.cutoff.window_reclaimed', { windowStart, onceki: var_.status })
       return 'alindi'
     }
   }
@@ -329,6 +374,19 @@ async function pencereyiIsle(windowStart: number, now: Date): Promise<PencereOze
     lanes[lane] = { players: satirlar.length, paid: { key: 0, h2o: 0, gold: 0 }, pool, paidPct: { key: 0, h2o: 0, gold: 0 } }
   }
 
+  // Tohum denetimi ÖDEMEDEN ÖNCE (kesim.tohum): oyuncusu olan kulvarların
+  // havuzları hangi eşyayı ödeyecekse o satır DB'de olmalı. Yoksa pencere
+  // kimseye ödeme yapılmadan SK_ITEM_NOT_SEEDED ile düşer (kısmi ödeme yok).
+  const gereken = new Set<KesimEsyasi>()
+  for (const [lane, satirlar] of siralar) {
+    if (satirlar.length === 0) continue
+    const odul = kulvarTanimi(lane).odul
+    if (odul.tip === 'keys') continue
+    if (odul.h2oPool > 0) gereken.add('H2O')
+    if (odul.goldPool > 0) gereken.add('GOLD')
+  }
+  await kesimEsyalariniGerektir([...gereken], now)
+
   for (const uid of [...oyuncular].sort()) {
     const firstKeysPaid = await dahaOnceKeysAldiMi(uid)
     const keeper = await bagimlilik.keeperMi(uid)
@@ -400,14 +458,18 @@ export async function kesimTik(now: Date = simdi()): Promise<{ islenen: PencereO
     try {
       const ozet = await pencereyiIsle(w, now)
       await iddiayiKapat(w, 'COMPLETED', ozet as unknown as Prisma.InputJsonValue, now)
+      pencereSesiniUnut(w)
       logger.info('sk.cutoff.window_completed', ozet)
       // Kare gizli veri taşımaz; istemci kendi kaydını REST'ten okur (en iyi çaba).
       await yayinla('sk:cutoff', { windowStart: new Date(w).toISOString() }, now)
       islenen.push(ozet)
     } catch (error) {
       const sebep = error instanceof Error ? error.message : String(error)
-      await iddiayiKapat(w, 'FAILED', { error: sebep, code: (error as HttpError)?.code ?? null }, now).catch(() => undefined)
-      logger.error('sk.cutoff.window_failed', { windowStart: w, error: sebep })
+      const kod = (error as HttpError)?.code ?? null
+      await iddiayiKapat(w, 'FAILED', { error: sebep, code: kod }, now).catch(() => undefined)
+      if (sesliMi(`${w}:fail:${kod ?? sebep}`, now.getTime())) logger.error('sk.cutoff.window_failed', { windowStart: w, error: sebep, code: kod })
+      else logger.debug('sk.cutoff.window_failed', { windowStart: w, error: sebep, code: kod })
+      if (typeof error === 'object' && error !== null) loglananHatalar.add(error)
       throw error
     }
   }
