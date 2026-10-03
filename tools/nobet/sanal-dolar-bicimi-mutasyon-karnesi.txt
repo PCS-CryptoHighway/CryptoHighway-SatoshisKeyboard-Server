@@ -41,3 +41,11 @@ K3    KONTROL: TR komut örneği (swap 0.5 SOL) sayı kuralı dışı bekle=YESI
 K1    KONTROL: yorumdaki en-US tutar oyuncuya gitmez bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       125 passed, 125 total
 K2    KONTROL: EN metinde EN kısa biçim serbest bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       125 passed, 125 total
 TUTTU 39/39 · KACIRDI 0 · UYGULANMADI 0
+
+# alt küme · 2026-10-03 · dal sk-tr-para-kok @ f772947a + nöbet Train kökü · MUT_SADECE=M37,M38,K4 · test DB cryptohighway_sk_test
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       127 passed, 127 total
+M37   T3 · Train ders TR alanı en-US grup      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 126 passed, 127 total
+M38   T3 · Train ders EN alanı TR grup         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 126 passed, 127 total
+K4    KONTROL: Train ders EN'de EN grup serbest bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       127 passed, 127 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       127 passed, 127 total
+TUTTU 3/3 · KACIRDI 0 · UYGULANMADI 0

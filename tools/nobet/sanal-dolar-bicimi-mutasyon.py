@@ -115,6 +115,13 @@ MUTASYONLAR = [
      "şerit başına 1.250 KEYS", "şerit başına 1,250 KEYS"),
     ("M36", "KIRMIZI", "T2b · ⓘ EN birimli sayı TR", "src/content/sk/info/boards.icerik.json",
      "(1,250 KEYS per lane)", "(1.250 KEYS per lane)"),
+    # ── Train ders JSON'u (sk-tr-para-kok · 10-03): iki dil tek dosyada ──
+    ("M37", "KIRMIZI", "T3 · Train ders TR alanı en-US grup", "src/content/sk/train/dersler/p05.json",
+     "Büyüklük: giriş başına VIRTUAL $1.000.", "Büyüklük: giriş başına VIRTUAL $1,000."),
+    ("M38", "KIRMIZI", "T3 · Train ders EN alanı TR grup", "src/content/sk/train/dersler/p05.json",
+     "Size: VIRTUAL $1,000 per entry.", "Size: VIRTUAL $1.000 per entry."),
+    ("K4", "YESIL", "KONTROL: Train ders EN'de EN grup serbest", "src/content/sk/train/dersler/p02.json",
+     "You start with VIRTUAL $10,000.", "You start with VIRTUAL $10,000 ($10K)."),
     ("K3", "YESIL", "KONTROL: TR komut örneği (swap 0.5 SOL) sayı kuralı dışı", "src/content/sk/info-tr/agent.icerik.tr.json",
      "swap 0.5 SOL to KEYS on-chain", "swap 0.25 SOL to KEYS on-chain"),
     ("K1", "YESIL", "KONTROL: yorumdaki en-US tutar oyuncuya gitmez", PARA,
@@ -160,7 +167,10 @@ def main() -> int:
         print("TABAN KIRMIZI — mutasyon karnesi anlamsız")
         return 1
     tuttu = kacirdi = uygulanmadi = 0
-    for ad, bekle, kural, dosya, eski, yeni in MUTASYONLAR:
+    # MUT_SADECE=M37,M38,K4 → yalnız adı verilen mutasyonlar (alt küme karnesi)
+    sadece = {a for a in os.environ.get("MUT_SADECE", "").split(",") if a}
+    secili = [m for m in MUTASYONLAR if not sadece or m[0] in sadece]
+    for ad, bekle, kural, dosya, eski, yeni in secili:
         p = KOK / dosya
         metin = p.read_text(encoding="utf-8")
         if metin.count(eski) != 1:
@@ -180,7 +190,12 @@ def main() -> int:
         else:
             kacirdi += 1
         karne.append(f"{ad:5} {kural:40} bekle={bekle:7} sonuc={sonuc:7}  {hukum}  {sayim}")
-    karne.append(f"TUTTU {tuttu}/{len(MUTASYONLAR)} · KACIRDI {kacirdi} · UYGULANMADI {uygulanmadi}")
+    # GERİ AL: mutasyonlar geri yüklendikten sonra taban yeniden yeşil olmalı
+    yesil_son, sayim_son = kos()
+    karne.append(f"M0'   geri alındı, taban                       bekle=YESIL   sonuc={'YESIL' if yesil_son else 'KIRMIZI'}  {sayim_son}")
+    if not yesil_son:
+        kacirdi += 1
+    karne.append(f"TUTTU {tuttu}/{len(secili)} · KACIRDI {kacirdi} · UYGULANMADI {uygulanmadi}")
     print("\n".join(karne))
     return 0 if kacirdi == 0 and uygulanmadi == 0 else 1
 

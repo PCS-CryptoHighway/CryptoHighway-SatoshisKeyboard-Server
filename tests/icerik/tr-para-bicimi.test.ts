@@ -25,9 +25,13 @@ import path from 'path';
  *      şekiller; `1.250 KEYS` TR binlik ile EN `1.25` ayrımı 3 haneden).
  * T3 · Kaynaklar: ⓘ JSON (`info-tr` · `info`), i18n JSON (`i18n/tr` ·
  *      `i18n/en`), kaynak izi balonu (`balon.*.tr|en`), TS içerik alanları
- *      (`tr:` · `…TR:` · `…Tr:` / `en:` · `…EN:` · `…En:` literalleri).
+ *      (`tr:` · `…TR:` · `…Tr:` / `en:` · `…EN:` · `…En:` literalleri),
+ *      Train JSON'u (`train`: dersler + index; iki dil tek dosyada; yolunda `tr`
+ *      ya da `…Tr`/`…TR` anahtarı olan değer TR, `en`/`…En`/`…EN` EN). Ders
+ *      TR'sindeki `$1,000` elle bulundu (56bd9b7e); bu kök o açığı kapatır.
  * T4 · VAKUM — her kaynakta en az `EN_AZ` değer görülmeden yeşil denmez
- *      (10-02 ölçümü: TR JSON 2685 · EN JSON 3393 · balon 2×~170 · TS 383/410).
+ *      (10-02 ölçümü: TR JSON 2685 · EN JSON 3393 · balon 2×~170 · TS 383/410;
+ *      10-03: Train ders TR 487 · EN 476).
  * T5 · ÖZ-SINAV — her desen kendi örneğini yakalar, doğru biçimi geçer.
  *
  * Kapsam: sanal $ ve aynı işaretle yazılan $ tutarları. Gold/KEYS/adet ve
@@ -89,6 +93,16 @@ function jsonKokleri(kokler: string[]): Array<[string, string]> {
   return out;
 }
 
+/** Tek dosyada iki dil: değerin dili yolundaki ilk dil anahtarından okunur. */
+function dilliJson(kok: string, dil: 'tr' | 'en'): Array<[string, string]> {
+  const dilAnahtari = (k: string): 'tr' | 'en' | null =>
+    k === 'tr' || /[a-z](?:Tr|TR)$/.test(k) ? 'tr' : k === 'en' || /[a-z](?:En|EN)$/.test(k) ? 'en' : null;
+  return jsonKokleri([kok]).filter(([y]) => {
+    const ilk = y.split('.').map(dilAnahtari).find(d => d !== null);
+    return ilk === dil;
+  });
+}
+
 function balonlar(dil: 'tr' | 'en'): Array<[string, string]> {
   const kayit = JSON.parse(fs.readFileSync(path.join(SRC, 'content/sk/kaynak-izi/kayit.json'), 'utf-8'));
   return [...jsonDegerleri(kayit)].filter(([y]) => y.includes('.balon.') && y.endsWith(`.${dil}`));
@@ -116,12 +130,17 @@ function ihlaller(degerler: Array<[string, string]>, desen: Desen): string[] {
   return out;
 }
 
-const EN_AZ = { jsonTR: 2500, jsonEN: 3000, balon: 150, ts: 300 };
+const EN_AZ = { jsonTR: 2500, jsonEN: 3000, balon: 150, ts: 300, train: 450 };
 
 describe('T1–T4 · TR metin TR kuralıyla', () => {
   it('ⓘ + i18n JSON', () => {
     const d = jsonKokleri(['content/sk/info-tr', 'content/sk/i18n/tr']);
     expect(d.length).toBeGreaterThanOrEqual(EN_AZ.jsonTR);
+    expect(ihlaller(d, TR_YASAK)).toEqual([]);
+  });
+  it('Train ders JSON', () => {
+    const d = dilliJson('content/sk/train', 'tr');
+    expect(d.length).toBeGreaterThanOrEqual(EN_AZ.train);
     expect(ihlaller(d, TR_YASAK)).toEqual([]);
   });
   it('kaynak izi balonu', () => {
@@ -140,6 +159,11 @@ describe('T2–T4 · EN metin EN kuralıyla', () => {
   it('ⓘ + i18n JSON', () => {
     const d = jsonKokleri(['content/sk/info', 'content/sk/i18n/en']);
     expect(d.length).toBeGreaterThanOrEqual(EN_AZ.jsonEN);
+    expect(ihlaller(d, EN_YASAK)).toEqual([]);
+  });
+  it('Train ders JSON', () => {
+    const d = dilliJson('content/sk/train', 'en');
+    expect(d.length).toBeGreaterThanOrEqual(EN_AZ.train);
     expect(ihlaller(d, EN_YASAK)).toEqual([]);
   });
   it('kaynak izi balonu', () => {
