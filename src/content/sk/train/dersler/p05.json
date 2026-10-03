@@ -5,7 +5,7 @@
  "kalip": "tp-sl-tur",
  "yol": "giris-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -107,7 +107,7 @@
     "Hangisinin doğru olduğunu kimse söylemez.",
     "Günde 5 karar: gir ya da bırak.",
     "Tur kapanınca 15:00 boyunca işaret gelmez.",
-    "Canlı fiyat yoksa: OFFLINE, düğmeler kilitli."
+    "Canlı fiyat yoksa: ÇEVRİMDIŞI, düğmeler kilitli."
    ],
    "sonucCumleleri": {
     "gecikme": "{{n}} giriş, işaretten ortalama {{d}} sonra.",

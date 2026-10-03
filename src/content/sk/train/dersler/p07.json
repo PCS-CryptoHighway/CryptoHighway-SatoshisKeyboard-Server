@@ -5,7 +5,7 @@
  "kalip": "likidite",
  "yol": "spot-yolu",
  "durum": "denetimli",
- "durumTr": "pending",
+ "durumTr": "onayli",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -94,8 +94,8 @@
     "Dolum kilitten 3 sn sonraki emir defteriyle olur.",
     "Her emir defteri en çok 100 puan; tur 300.",
     "2× sapma 85, 10× sapma 50, 100× sapma 0 puan.",
-    "%0,001 altındaki gerçek %0,001 sayılır.",
-    "Emir defteri biterse gerçek bir alt sınırdır (≥).",
+    "%0,001 altındaki dolum %0,001 sayılır.",
+    "Emir defteri biterse dolum bir alt sınırdır (≥).",
     "Puan yalnız kaymadan; ücret puanı değiştirmez.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
     "Derinlik ücreti küçültmez.",
@@ -103,8 +103,8 @@
     "Büyük piyasa değeri kendi kendine satılmaz.",
     "Çıkış kapasitesi: emir defterinin şimdi aldığı.",
     "Çıkış kaydırıcısı: 100 ile 100.000 arası sat.",
-    "Emir defteri yoksa sayı yok: OFFLINE, tur yok.",
-    "Dolumda emir defteri yoksa: OFFLINE, puan yok."
+    "Emir defteri yoksa sayı yok: ÇEVRİMDIŞI, tur yok.",
+    "Dolumda emir defteri yoksa: ÇEVRİMDIŞI, puan yok."
    ],
    "sonucCumleleri": {
     "ikiKatIcinde": "Üçü de emir defterinin 2 katı içinde.",

@@ -1,7 +1,7 @@
 {
  "grup": "packs",
  "dil": "tr",
- "durum": "pending",
+ "durum": "onayli",
  "sayfalar": {
   "packs.odds": {
    "baslik": "Açık ihtimaller",
@@ -44,7 +44,7 @@
    "baslik": "Hediye paketi",
    "nedir": "Bir kozmetik paketi ücretsizdir, hesap başına bir kez.",
    "nasil": [
-    "Her paket gibi açılır; fiyatı ve ücreti yoktur, 200 gold'luk paket gibi geri satılır: 170 gold."
+    "Her paket gibi açılır; fiyatı ve zincir ücreti yoktur, 200 gold'luk paket gibi geri satılır: 170 gold."
    ],
    "prototip": "Oyun sunucusu onu bağlı hesabın için bir kez açar; sonra düğme kalkar."
   },

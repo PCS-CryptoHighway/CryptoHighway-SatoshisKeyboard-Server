@@ -80,9 +80,7 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız packs + train + wallet (dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2` ayrı turunda onaylandı, 2026-10-02; train TS-4 TR onayı M5 S6-b\' bekliyor; packs/wallet KARAR 55 cümlesiyle döndü)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
-      ['packs', 'train', 'wallet'],
-    );
+  it('D4 — bekleyen YOK: packs + wallet + train `sk-tr-onay3` ayrı turunda onaylandı (2026-10-03; dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2`, 2026-10-02)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual([]);
   });
 });
