@@ -23,6 +23,7 @@ import prisma from '../../core/config/db'
 import { disla } from '../sk-sunum/sunum.kumHavuzu'
 import type { KulvarId, SkorSatiri } from './kesim.rules'
 import { netPnlYuzdesi } from './kesim.rules'
+import { arcadeKarToplami } from '../sk-arcade/arcade-tur.rules'
 
 export interface LaneSource {
   lane: KulvarId
@@ -95,9 +96,9 @@ export const ARCADE_KAYNAGI: LaneSource = {
       where: { settledAt: { gte: new Date(windowStart), lt: new Date(cutoffAt) }, profit: { not: null } },
       select: { userId: true, profit: true },
     })
-    const m = new Map<string, number>()
-    for (const s of satirlar) m.set(s.userId, (m.get(s.userId) ?? 0) + (s.profit ?? 0))
-    return [...m.entries()].map(([userId, score]) => ({ userId, score }))
+    const m = new Map<string, number[]>()
+    for (const s of satirlar) m.set(s.userId, [...(m.get(s.userId) ?? []), s.profit ?? 0])
+    return [...m.entries()].map(([userId, karlar]) => ({ userId, score: arcadeKarToplami(karlar) }))
   },
   async enEskiKayit() {
     const r = await prisma.skArcadeEntry.findFirst({

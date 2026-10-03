@@ -555,6 +555,13 @@ describe('K12 · imza, history, kayıt ucu, anahtarsız', () => {
     const ws = Date.parse(kayit.windowStart);
     const id = `cutoff-${ws}-${nextCutoffAt(ws)}`;
     expect(kayit.digest).toBe(sha256Hex(`${id}:${Number(kayit.totalKeyUnits)}:${kayit.h2o}:${kayit.goldQty}`));
+    // DENETIM-FLOAT C: süitin yazdığı BÜTÜN kesim satırlarında digest saklanan sütunlardan yeniden kurulur.
+    const satirlar = await prisma.skCutoff.findMany({ select: { windowStart: true, cutoffAt: true, totalKey: true, h2oCenti: true, goldQty: true, digest: true } });
+    expect(satirlar.length).toBeGreaterThan(3);
+    for (const s of satirlar) {
+      const sid = `cutoff-${s.windowStart.getTime()}-${s.cutoffAt.getTime()}`;
+      expect(sha256Hex(`${sid}:${Number(s.totalKey)}:${s.h2oCenti / 100}:${s.goldQty.toNumber()}`)).toBe(s.digest);
+    }
 
     // ikinci sayfa imleçle; geçersiz imleç 400
     const h2 = await request(app).get(`/sk/cutoff/history?cursor=${h.body.nextCursor}&limit=50`).set('Authorization', tok(A));

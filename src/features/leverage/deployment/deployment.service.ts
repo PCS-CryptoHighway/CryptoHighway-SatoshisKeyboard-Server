@@ -166,7 +166,10 @@ export const createOrder = async (
 
     // ── S1-h30 · h.30 tek kural seti ─────────────────────────────────────
     const skPazar = cmd.source === DeploymentSource.MISSION ? null : klasikPazari(cmd.symbol);
-    const trailPct = cmd.trailPct ?? null;
+    // İstemcinin float'ı sütun ölçeğine (`Decimal(36,6)`) burada getirilir: MARKET yolu
+    // bu sayıyı bellekten, LIMIT dolumu saklanan sütundan okur — ikisi aynı sayı olsun
+    // (DENETIM-FLOAT-2026-10-02 › C).
+    const trailPct = cmd.trailPct == null ? null : Number(cmd.trailPct.toFixed(6));
     if (!skPazar && trailPct != null) {
       throw new HttpError(
         422,

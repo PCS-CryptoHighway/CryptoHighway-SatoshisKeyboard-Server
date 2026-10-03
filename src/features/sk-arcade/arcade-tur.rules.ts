@@ -93,6 +93,7 @@ import {
   type ArcadePool,
 } from '../sk-cekirdek/sk.config'
 import { usMarketOpen } from '../sk-piyasa/us-market.rules'
+import { P1X_PER_DOLAR } from '../sk-cekirdek/para.rules'
 
 export const ARCADE_PAZARI: ArcadeMarketId = 'BTC'
 export const ARCADE_TUR_MS: number = DEMO.arcade.roundMs
@@ -224,4 +225,15 @@ export function uzlas(finalPools: Pools, side: ArcadeSide, stake: number, lockPr
     if (winPool === 0) return { outcome: 'refund', winningSide: s.winningSide, payout: stake, profit: 0, jackpot: false }
   }
   return s
+}
+
+/**
+ * Tahta ve kesim kulvarının ORTAK skoru: Σ kâr, tamsayı P1X (sent) toplamı → $.
+ * Her girişin kârı ödenen P1X'e eşit yuvarlanır (`dolardanP1x(payout) − stake`),
+ * toplama sırası sonucu değiştirmez. Önce: double toplamı satır sırasına göre
+ * son bitte değişiyor, "eşit skor → userId" kuralını gürültü atlatabiliyordu
+ * (DENETIM-FLOAT-2026-10-02 › C, ölçüldü: aynı kâr çokluğu 3 935/10 000 eşit değil).
+ */
+export function arcadeKarToplami(karlar: readonly number[]): number {
+  return karlar.reduce((n, k) => n + Math.round(k * P1X_PER_DOLAR), 0) / P1X_PER_DOLAR
 }

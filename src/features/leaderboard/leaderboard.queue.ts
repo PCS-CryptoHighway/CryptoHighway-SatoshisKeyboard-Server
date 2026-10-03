@@ -34,7 +34,8 @@ export type MarketLeaderboardJob = {
   userId: string;
   positionId: string;
   closedAt: string;
-  pnlPercent: number;
+  /** Decimal dizesi (`pnlYuzdesi`). `number`: bu değişiklikten önce kuyruğa girmiş işler. */
+  pnlPercent: string | number;
 };
 
 export type LfaLeaderboardJob = {
