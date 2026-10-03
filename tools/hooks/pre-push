@@ -33,6 +33,38 @@
 #            bash tools/hooks/pre-push < /dev/null    (elle sınamak için)
 # Çıkış   :  herhangi bir kapı kırmızıysa 1 — push REDDEDİLİR.
 
+#
+# ═══ HIZ (2026-10-03 · dal sk-kanca-hiz) ════════════════════════════════════
+# Bütçe 40 s idi; ölçülen 58–76 s (yük ~20), yük altında 176–718 s. Kanca
+# kendi uyarısını yazıyordu: yavaş kapı, atlanan kapıya dönüşür. HİÇBİR kapı
+# kaldırılmadı ya da gevşetilmedi; aynı kapılar daha az tekrarla koşar:
+#   1. Her tsc TEK GEÇİŞ: `--listFilesOnly` + `--noEmit` iki ayrı programdı;
+#      sıcak önbellekte tek geçişin yarısı yalnız liste kurmaktı (ölçülen 5,2 s
+#      + 5,3 s). Artık sayım, denetlenen programın KENDİ `--listFiles`
+#      dökümünden okunur — sayılan program denetlenen programdır (önceden
+#      iki ayrı programdı).
+#   2. `--incremental` önbelleği worktree başına `dist/.chw-prepush/` altında
+#      (gitignore'da; `npm run build`ün `dist/tsconfig.tsbuildinfo`suna
+#      dokunmaz). `node_modules` OLAMAZ: 127 worktree'nin 23'ünde o bir
+#      symlink, önbellek paylaşılır ve yarışırdı. Yeni worktree'de yoksa ana
+#      ağacınkinden tohumlanır (buildinfo yolları kendi konumuna göreli,
+#      kökle aynı derinlikte durduğu için geçerli). Doğruluk TS'nin kendi
+#      dosya özeti (sha256) denetimindedir — değişen dosya ve onu etkileyen
+#      her dosya yeniden denetlenir; sürüm ya da ayar farkında önbellek yok
+#      sayılır.
+#   3. Dört kapı PARALEL koşar (birbirinin çıktısını okumazlar); çıktılar
+#      bitince ESKİ SIRAYLA ve eski hükümlerle basılır. Plan koşucusu
+#      (`kapilar.sh`) da kendi HIZLI kapılarını paralel koşar (gerekçe orada).
+#   4. DB'siz nöbetler `--runInBand`: süre süit gövdelerinde değil, ts-jest'in
+#      HER jest işçisinde TypeScript'i baştan kurmasındaydı (profil: tek
+#      dosyada ~10 s TS, testlerin kendisi 2,4 s). Aynı yükte ölçüldü —
+#      runInBand 17–19 s / CPU 21 s · 1 işçi 27–32 s / CPU 33 s · 4 işçi
+#      25–27 s / CPU 65 s; üçünde de 26/26 süit, 860/860 test.
+#      `jest.config.js`teki `workerIdleMemoryLimit` (Prisma sızıntısı) DB
+#      paylaşan tam süit içindir; bu 26 dosya DB'ye ULAŞAMAZ (aşağıda).
+# Tam kapsam (`kapilar.sh --tam`, `test:full`) yerinde kalır; kanca hiçbir
+# kapıyı değişen dosyalara DARALTMAZ.
+
 set -uo pipefail
 
 SECONDS=0
@@ -50,8 +82,11 @@ cd "$KOK" || exit 1
 # ağacını denetler, hangi ref'in itildiği hükmü değiştirmez; ama boru
 # okunmadan dolarsa git bekleyebilir. Terminalden elle koşuluyorsa (TTY)
 # boşaltmaya kalkmak kancayı asardı — o yüzden yalnız boru hâlinde boşaltılır.
+# ⚠ SÜRE SINIRLI (2026-10-03): eskiden `cat` idi; kapanmayan bir boruyla
+# (stdin'siz elle koşu, 09-29 Kasa 26 dk) sonsuza beklerdi. git refleri
+# hemen yazıp boruyu kapatır; 5 s içinde satır gelmezse boşaltma biter.
 if [ ! -t 0 ]; then
-  cat > /dev/null 2>&1 || true
+  while IFS= read -r -t 5 _ref 2>/dev/null; do :; done
 fi
 
 TSC="./node_modules/typescript/bin/tsc"
@@ -64,63 +99,7 @@ if [ ! -f "$TSC" ]; then
   exit 1
 fi
 
-echo "══ PRE-PUSH: TİP DENETİMİ ══  (atlamak için: git push --no-verify)"
-
-# ── 🔴 BİRİNCİ KAPI — VAKUM: tsc'nin PROGRAMI boş olmamalı.
-# `tsconfig.json` içindeki `include`/`exclude` sessizce bozulursa tsc SIFIR
-# dosya yükler, hiçbir şey denetlemez ve ÇIKIŞ 0 verir. O yeşil, "tip hatası
-# yok" değil "hiç bakılmadı" demektir — aracın başarısızlığı başarısıyla
-# aynı şekle sahiptir ([[feedback-vakum-basari]]). O yüzden ÖNCE programın
-# gerçekten bu deponun kaynağını kapsadığı ölçülür.
-# NOT: aşağıdaki 200, bir KAPSAM hedefi değil VAKUM tabanıdır (bugün 1461).
-PROGRAM="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-program.XXXXXX")" || {
-  echo "🔴 PRE-PUSH VAKUM: geçici dosya açılamadı."
-  exit 1
-}
-trap 'rm -f "$PROGRAM"' EXIT
-
-node --max-old-space-size=4096 "$TSC" --noEmit --listFilesOnly > "$PROGRAM" 2>&1
-LISTE_KOD=$?
-if [ $LISTE_KOD -ne 0 ]; then
-  cat "$PROGRAM"
-  echo
-  echo "🔴 PRE-PUSH REDDETTİ — tsc programı KURULAMADI (çıkış $LISTE_KOD)."
-  echo "   Bu bir tip hatası değil, yapılandırma hatasıdır (tsconfig.json)."
-  exit $LISTE_KOD
-fi
-
-# `grep -c` isabet yoksa 0 basıp çıkış 1 verir; `set -e` yok, kod yutulmuyor,
-# sayı DOĞRUDAN okunuyor — boş liste burada sessizce "geçti" olamaz.
-# `-F` sabit dize: depo yolu regex olarak yorumlanmaz (bir gün yolda `.`
-# ya da `+` bulunursa sayım sessizce şişerdi). tsc mutlak yol basar, o yüzden
-# "$KOK/src/" alt dizesi yalnız bu deponun kendi kaynağıyla eşleşir —
-# node_modules altındaki `/src/` klasörleri bu önekle başlamaz.
-KAPSANAN=$(grep -cF -- "$KOK/src/" "$PROGRAM")
-if [ "${KAPSANAN:-0}" -lt 200 ]; then
-  echo "🔴 PRE-PUSH VAKUM: tsc programı bu deponun src/ ağacından yalnız"
-  echo "   ${KAPSANAN:-0} dosya yükledi (taban 200). Denetim BOŞA koşuyor;"
-  echo "   'hata yok' burada iyi haber DEĞİLDİR. tsconfig.json'a bak."
-  exit 1
-fi
-
-# ── 🔴 İKİNCİ KAPI — HÜKÜM: yalnız ÇIKIŞ KODU okunur.
-# Çıktı metninde 'error' ARANMAZ: tsc'nin metni sürüme/locale'e göre değişir,
-# ve bir dosya yolunda geçen "error" kelimesi sahte kırmızı üretirdi.
-node --max-old-space-size=4096 "$TSC" --noEmit
-KOD=$?
-T_SRC=$SECONDS
-
-# ── 🔴 ÜÇÜNCÜ KAPI — `scripts/` AĞACI (2026-09-07'de eklendi) ──────────────
-# NİYE: `tsconfig.scripts.json` 2026-08-24'te YAZILDI ve kendi başlığında şunu
-# söylüyor: *"Kapı yoktu değil — kapı VARDI (tsc) ve bu dizinde
-# KOŞTURULMUYORDU."* Bugün AYNI ŞEY TEKRAR OLDU: yapılandırma vardı ama onu
-# koşturan bir kanca yoktu. Sabah `addUserItemByCode`in imzası değişti ve
-# `scripts/` altındaki BEŞ dosya derlenmez hâle geldi — kimse görmedi, çünkü
-# `npm run typecheck:scripts`i elle yazan olmadı.
-#
-# ⇒ Ders ikinci kez ısırdıysa ilk çözüm bir YORUMDU
-#   ([[feedback_hatirlamak_mekanizma_degil]]). Yorum artık bir KAPI.
-# Ölçülen süre: 4s (kök geçişin üstüne; bütçe aşağıda buna göre).
+# ── ÜÇÜNCÜ KAPININ yapılandırması (gerekçe aşağıda, kapının yanında).
 SCFG="$KOK/tsconfig.scripts.json"
 if [ ! -f "$SCFG" ]; then
   echo "🔴 PRE-PUSH REDDETTİ — tsconfig.scripts.json YOK."
@@ -129,44 +108,7 @@ if [ ! -f "$SCFG" ]; then
   exit 1
 fi
 
-# VAKUM: `scripts/` ağacı gerçekten programa girdi mi. `include` bir gün
-# daralırsa tsc SIFIR script yükler ve çıkış 0 verir — o yeşil "hata yok"
-# değil "hiç bakılmadı" demektir ([[feedback_vakum_basari]]).
-# NOT: 40 bir KAPSAM hedefi değil VAKUM tabanıdır (bugün 85+).
-SPROGRAM="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-scripts.XXXXXX")" || {
-  echo "🔴 PRE-PUSH VAKUM: geçici dosya açılamadı (scripts kapısı)."
-  exit 1
-}
-node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit --listFilesOnly \
-  > "$SPROGRAM" 2>&1
-SLISTE_KOD=$?
-if [ $SLISTE_KOD -ne 0 ]; then
-  cat "$SPROGRAM"
-  rm -f "$SPROGRAM"
-  echo
-  echo "🔴 PRE-PUSH REDDETTİ — scripts tsc programı KURULAMADI (çıkış $SLISTE_KOD)."
-  exit $SLISTE_KOD
-fi
-SKAPSANAN=$(grep -cF -- "$KOK/scripts/" "$SPROGRAM")
-rm -f "$SPROGRAM"
-if [ "${SKAPSANAN:-0}" -lt 40 ]; then
-  echo "🔴 PRE-PUSH VAKUM: scripts programı yalnız ${SKAPSANAN:-0} dosya"
-  echo "   yükledi (taban 40). Denetim BOŞA koşuyor; tsconfig.scripts.json'a bak."
-  exit 1
-fi
-
-node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit
-SKOD=$?
-T_SCR=$SECONDS
-
-# ── 🔴 DÖRDÜNCÜ KAPI — PLAN KAPILARI (2026-09-08 · PK-surec-17'nin sunucu yarısı)
-# NİYE: `tools/plan/` altında SEKİZ kapı/sınav var ve HİÇBİRİ kendiliğinden
-# koşmuyordu — hepsi opt-in'di. Ölçüm bunu KANITLADI: `indeks_kapisi.py` bu
-# turda elle koşulduğunda KIRMIZI çıktı (plan damgası günün kod
-# commit'lerinden ESKİYDİ) ve kimse görmemişti. Koşulmayan kapı YOKTUR
-# ([[feedback_arac_kapsami]]).
-# Ölçülen süre: 0,8 s (altı hızlı kapı). İki yavaş kapı BİLEREK dışarıda ve
-# gerekçesi koşucunun başlığında yazılı — muafiyet BASILIR, gizlenmez.
+# ── DÖRDÜNCÜ KAPININ koşucusu (gerekçe aşağıda).
 PKAPI="$KOK/tools/plan/kapilar.sh"
 if [ ! -f "$PKAPI" ]; then
   echo "🔴 PRE-PUSH REDDETTİ — tools/plan/kapilar.sh YOK."
@@ -174,37 +116,64 @@ if [ ! -f "$PKAPI" ]; then
   echo "   plan kapıları sessizce hiç koşmaz."
   exit 1
 fi
-PKOUT=$(bash "$PKAPI" 2>&1)
-PKOD=$?
-T_PLAN=$SECONDS
-# VAKUM: koşucu 0 döndü ama SAYILABİLİR hüküm basmadıysa hiçbir şey ölçmemiştir.
-if [ $PKOD -eq 0 ] && ! printf '%s' "$PKOUT" | grep -q 'KAPI, KIRMIZI YOK'; then
-  echo "🔴 VAKUM: plan koşucusu 0 ile döndü ama sayılabilir hüküm basmadı."
-  echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR."
-  PKOD=1
+
+echo "══ PRE-PUSH: TİP DENETİMİ ══  (atlamak için: git push --no-verify)"
+
+IS="$(mktemp -d "${TMPDIR:-/tmp}/chw-prepush.XXXXXX")" || {
+  echo "🔴 PRE-PUSH VAKUM: geçici dizin açılamadı."
+  exit 1
+}
+trap 'rm -rf "$IS"' EXIT
+
+# ── tsc ARTIMLI ÖNBELLEĞİ (worktree başına). Gerekçe dosya başında (HIZ 2).
+ONBELLEK="$KOK/dist/.chw-prepush"
+mkdir -p "$ONBELLEK" 2>/dev/null
+ANA_KOK="$(cd "$(git rev-parse --git-common-dir 2>/dev/null)/.." 2>/dev/null && pwd -P)"
+if [ -n "$ANA_KOK" ] && [ "$ANA_KOK" != "$(pwd -P)" ]; then
+  for ad in src scripts; do
+    TOHUM="$ANA_KOK/dist/.chw-prepush/$ad.tsbuildinfo"
+    if [ ! -f "$ONBELLEK/$ad.tsbuildinfo" ] && [ -f "$TOHUM" ]; then
+      cp "$TOHUM" "$ONBELLEK/$ad.tsbuildinfo.$$" 2>/dev/null \
+        && mv "$ONBELLEK/$ad.tsbuildinfo.$$" "$ONBELLEK/$ad.tsbuildinfo"
+    fi
+  done
 fi
-if [ $PKOD -ne 0 ]; then
-  echo
-  printf '%s\n' "$PKOUT" | tail -12
-  echo "🔴 KIRMIZI: PLAN KAPILARI (src/ ve scripts/ ayrı okunur)."
-fi
-[ $KOD -eq 0 ] && [ $SKOD -eq 0 ] && KOD=$PKOD
-# Hangi kapının düştüğü KAYBOLMAZ: iki kod ayrı okunur, sonra birleşir
-# ([[feedback_kapi_kanit_imha]] — kapı düşünce SEBEP basar).
-if [ $KOD -eq 0 ] && [ $SKOD -ne 0 ]; then
-  echo
-  echo "🔴 KIRMIZI: scripts/ AĞACINDA (src/ temiz)."
-  echo "   Tam bu sınıf bugün sessizce kaçtı: imza değişti, 5 script derlenmez"
-  echo "   oldu ve hiçbir kapı bakmıyordu."
-fi
-[ $KOD -eq 0 ] && KOD=$SKOD
+
+# Arka planda bir kapı koşar: çıktı `<ad>.out`, çıkış kodu `<ad>.kod`,
+# süresi `<ad>.sure` (saniye). Kod dosyası yazılmadıysa kapı KOŞMAMIŞTIR ve
+# aşağıda kırmızı sayılır (boş dosya "0" okunmaz).
+kos() {
+  local ad="$1"; shift
+  (
+    bas=$SECONDS
+    "$@" > "$IS/$ad.out" 2>&1
+    echo $? > "$IS/$ad.kod"
+    echo $((SECONDS - bas)) > "$IS/$ad.sure"
+  ) < /dev/null &
+}
+kod_oku() { local k; k="$(cat "$IS/$1.kod" 2>/dev/null)"; echo "${k:-1}"; }
+sure_oku() { local s; s="$(cat "$IS/$1.sure" 2>/dev/null)"; echo "${s:-?}"; }
+# `--listFiles` dökümü mutlak yollardır; tanılar (`src/x.ts(1,2): error …`)
+# göreli basılır. Hüküm basarken yalnız tanılar gösterilir.
+tanilar() { grep -vE '^/.*\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json)$' "$IS/$1.out"; }
+
+# ── 🔴 BİRİNCİ + İKİNCİ KAPI (src/) ve ÜÇÜNCÜ KAPI (scripts/) — tek geçiş,
+# artımlı, paralel. Hükümleri aşağıda, eski sırayla okunur.
+kos src node --max-old-space-size=4096 "$TSC" --noEmit --pretty false --listFiles \
+  --tsBuildInfoFile "$ONBELLEK/src.tsbuildinfo"
+kos scripts node --max-old-space-size=4096 "$TSC" -p "$SCFG" --noEmit --pretty false --listFiles \
+  --tsBuildInfoFile "$ONBELLEK/scripts.tsbuildinfo"
+
+# ── 🔴 DÖRDÜNCÜ KAPI paralel başlar (gerekçe hükmünün yanında).
+kos plan bash "$PKAPI"
 
 # ── 🔴 BEŞİNCİ KAPI — DB İSTEMEYEN NÖBETLER (2026-10-01 · dal sk-hijyen2)
 # NİYE: tam süit onarımı (DURUM 2026-09-29, "Pre-push için ÖNERİ") on gerçek
 # kırmızı buldu ve HİÇBİRİ dalga kapılarının koştuğu klasörlerde değildi
 # (`icerik` · `utils` · `user` · `schema` …): o nöbetleri kimse koşmuyordu,
 # kırmızı haftalarca oturdu. DB istemeyenler buraya, HER push'a alındı.
-# Ölçüm (2026-10-01): 26 dosya · 860 test · jest ~30 s.
+# Ölçüm (2026-10-01): 26 dosya · 860 test · jest ~30 s (tek işçi).
+# (2026-10-03: `--runInBand` — aynı yükte 27–32 s → 17–19 s; HIZ 4.)
 #
 # YALITIM: nöbetlere `.env.test` VERİLMEZ. DATABASE_URL ve REDIS_URL kimsenin
 # dinlemediği bir porta (127.0.0.1:9) bakar; DB adı `_test` ile biter, çünkü
@@ -263,32 +232,143 @@ if [ -z "$NOBET_IOS" ] && [ -d "$(dirname "$KOK")/IOS" ]; then
   NOBET_IOS="$(cd "$(dirname "$KOK")/IOS" && pwd -P)"
 fi
 NEKSIK=0
+NOBET_ON=""
 for f in "${NOBETLER[@]}"; do
   if [ ! -f "$KOK/$f" ]; then
-    echo "🔴 PRE-PUSH VAKUM: nöbet dosyası YOK — $f"
-    echo "   Jest eksik yolu SESSİZCE atlar, öteki dosyaları koşup yeşil derdi."
+    NOBET_ON="${NOBET_ON}🔴 PRE-PUSH VAKUM: nöbet dosyası YOK — $f
+   Jest eksik yolu SESSİZCE atlar, öteki dosyaları koşup yeşil derdi.
+"
     NEKSIK=1
   fi
 done
+NOBET_KOSTU=0
 if [ $NEKSIK -ne 0 ]; then
   :
 elif [ -z "$NOBET_IOS" ] || [ ! -d "$NOBET_IOS" ]; then
-  echo "🔴 PRE-PUSH VAKUM: iOS kökü bulunamadı ('${NOBET_IOS}')."
-  echo "   CHW_IOS_KOK ver ya da depo kökünün yanında IOS/ olsun."
+  NOBET_ON="🔴 PRE-PUSH VAKUM: iOS kökü bulunamadı ('${NOBET_IOS}').
+   CHW_IOS_KOK ver ya da depo kökünün yanında IOS/ olsun.
+"
 else
-  NJSON="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-nobet-json.XXXXXX")"
-  NOUT="$(mktemp "${TMPDIR:-/tmp}/chw-prepush-nobet-out.XXXXXX")"
-  trap 'rm -f "$PROGRAM" "$NJSON" "$NOUT"' EXIT
-  env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DIR \
+  NJSON="$IS/nobet.json"
+  NOBET_KOSTU=1
+  kos nobet env -u GIT_DIR -u GIT_WORK_TREE -u GIT_INDEX_FILE -u GIT_PREFIX -u GIT_COMMON_DIR \
     -u CHW_IOS_ATLA \
     DATABASE_URL='postgresql://prepush@127.0.0.1:9/chw_prepush_dbsiz_test' \
     REDIS_URL='redis://127.0.0.1:9/0' \
     CHW_IOS_KOK="$NOBET_IOS" CRYPTOHIGHWAY_IOS_KOK="$NOBET_IOS" CHW_IOS_DIR="$NOBET_IOS" \
     perl -e 'alarm shift; exec @ARGV' "$NOBET_TAVAN" \
     node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js \
-      --ci --silent --reporters=default --json --outputFile="$NJSON" \
-      "${NOBETLER[@]}" > "$NOUT" 2>&1
-  JKOD=$?
+      --ci --silent --reporters=default --runInBand \
+      --json --outputFile="$NJSON" \
+      "${NOBETLER[@]}"
+fi
+
+# ── Bütün kapılar bitene dek beklenir; hükümler AŞAĞIDA eski sırayla okunur.
+wait
+
+# ── 🔴 BİRİNCİ KAPI — VAKUM: tsc'nin PROGRAMI boş olmamalı.
+# `tsconfig.json` içindeki `include`/`exclude` sessizce bozulursa tsc SIFIR
+# dosya yükler, hiçbir şey denetlemez ve ÇIKIŞ 0 verir. O yeşil, "tip hatası
+# yok" değil "hiç bakılmadı" demektir — aracın başarısızlığı başarısıyla
+# aynı şekle sahiptir ([[feedback-vakum-basari]]). O yüzden programın
+# gerçekten bu deponun kaynağını kapsadığı ölçülür.
+# NOT: aşağıdaki 200, bir KAPSAM hedefi değil VAKUM tabanıdır (bugün 839).
+#
+# `grep -c` isabet yoksa 0 basıp çıkış 1 verir; `set -e` yok, kod yutulmuyor,
+# sayı DOĞRUDAN okunuyor — boş liste burada sessizce "geçti" olamaz.
+# `-F` sabit dize: depo yolu regex olarak yorumlanmaz (bir gün yolda `.`
+# ya da `+` bulunursa sayım sessizce şişerdi). tsc mutlak yol basar, o yüzden
+# "$KOK/src/" alt dizesi yalnız bu deponun kendi kaynağıyla eşleşir —
+# node_modules altındaki `/src/` klasörleri bu önekle başlamaz.
+KOD=$(kod_oku src)
+KAPSANAN=$(grep -cF -- "$KOK/src/" "$IS/src.out")
+if [ "${KAPSANAN:-0}" -lt 200 ]; then
+  if [ "$KOD" -ne 0 ]; then
+    # Program kurulamadıysa tsc dosya listesi BASMAZ: yapılandırma hatası.
+    cat "$IS/src.out"
+    echo
+    echo "🔴 PRE-PUSH REDDETTİ — tsc programı KURULAMADI (çıkış $KOD)."
+    echo "   Bu bir tip hatası değil, yapılandırma hatasıdır (tsconfig.json)."
+    exit "$KOD"
+  fi
+  echo "🔴 PRE-PUSH VAKUM: tsc programı bu deponun src/ ağacından yalnız"
+  echo "   ${KAPSANAN:-0} dosya yükledi (taban 200). Denetim BOŞA koşuyor;"
+  echo "   'hata yok' burada iyi haber DEĞİLDİR. tsconfig.json'a bak."
+  exit 1
+fi
+
+# ── 🔴 İKİNCİ KAPI — HÜKÜM: yalnız ÇIKIŞ KODU okunur.
+# Çıktı metninde 'error' ARANMAZ: tsc'nin metni sürüme/locale'e göre değişir,
+# ve bir dosya yolunda geçen "error" kelimesi sahte kırmızı üretirdi.
+tanilar src
+
+# ── 🔴 ÜÇÜNCÜ KAPI — `scripts/` AĞACI (2026-09-07'de eklendi) ──────────────
+# NİYE: `tsconfig.scripts.json` 2026-08-24'te YAZILDI ve kendi başlığında şunu
+# söylüyor: *"Kapı yoktu değil — kapı VARDI (tsc) ve bu dizinde
+# KOŞTURULMUYORDU."* Bugün AYNI ŞEY TEKRAR OLDU: yapılandırma vardı ama onu
+# koşturan bir kanca yoktu. Sabah `addUserItemByCode`in imzası değişti ve
+# `scripts/` altındaki BEŞ dosya derlenmez hâle geldi — kimse görmedi, çünkü
+# `npm run typecheck:scripts`i elle yazan olmadı.
+#
+# ⇒ Ders ikinci kez ısırdıysa ilk çözüm bir YORUMDU
+#   ([[feedback_hatirlamak_mekanizma_degil]]). Yorum artık bir KAPI.
+#
+# VAKUM: `scripts/` ağacı gerçekten programa girdi mi. `include` bir gün
+# daralırsa tsc SIFIR script yükler ve çıkış 0 verir — o yeşil "hata yok"
+# değil "hiç bakılmadı" demektir ([[feedback_vakum_basari]]).
+# NOT: 40 bir KAPSAM hedefi değil VAKUM tabanıdır (bugün 113).
+SKOD=$(kod_oku scripts)
+SKAPSANAN=$(grep -cF -- "$KOK/scripts/" "$IS/scripts.out")
+if [ "${SKAPSANAN:-0}" -lt 40 ]; then
+  if [ "$SKOD" -ne 0 ]; then
+    cat "$IS/scripts.out"
+    echo
+    echo "🔴 PRE-PUSH REDDETTİ — scripts tsc programı KURULAMADI (çıkış $SKOD)."
+    exit "$SKOD"
+  fi
+  echo "🔴 PRE-PUSH VAKUM: scripts programı yalnız ${SKAPSANAN:-0} dosya"
+  echo "   yükledi (taban 40). Denetim BOŞA koşuyor; tsconfig.scripts.json'a bak."
+  exit 1
+fi
+tanilar scripts
+
+# ── 🔴 DÖRDÜNCÜ KAPI — PLAN KAPILARI (2026-09-08 · PK-surec-17'nin sunucu yarısı)
+# NİYE: `tools/plan/` altında SEKİZ kapı/sınav var ve HİÇBİRİ kendiliğinden
+# koşmuyordu — hepsi opt-in'di. Ölçüm bunu KANITLADI: `indeks_kapisi.py` bu
+# turda elle koşulduğunda KIRMIZI çıktı (plan damgası günün kod
+# commit'lerinden ESKİYDİ) ve kimse görmemişti. Koşulmayan kapı YOKTUR
+# ([[feedback_arac_kapsami]]).
+# İki yavaş kapı BİLEREK dışarıda ve gerekçesi koşucunun başlığında yazılı —
+# muafiyet BASILIR, gizlenmez.
+PKOUT="$(cat "$IS/plan.out" 2>/dev/null)"
+PKOD=$(kod_oku plan)
+# VAKUM: koşucu 0 döndü ama SAYILABİLİR hüküm basmadıysa hiçbir şey ölçmemiştir.
+if [ "$PKOD" -eq 0 ] && ! printf '%s' "$PKOUT" | grep -q 'KAPI, KIRMIZI YOK'; then
+  echo "🔴 VAKUM: plan koşucusu 0 ile döndü ama sayılabilir hüküm basmadı."
+  echo "   'Sıfır kırmızı' burada iyi haber DEĞİLDİR."
+  PKOD=1
+fi
+if [ "$PKOD" -ne 0 ]; then
+  echo
+  printf '%s\n' "$PKOUT" | tail -12
+  echo "🔴 KIRMIZI: PLAN KAPILARI (src/ ve scripts/ ayrı okunur)."
+fi
+[ "$KOD" -eq 0 ] && [ "$SKOD" -eq 0 ] && KOD=$PKOD
+# Hangi kapının düştüğü KAYBOLMAZ: iki kod ayrı okunur, sonra birleşir
+# ([[feedback_kapi_kanit_imha]] — kapı düşünce SEBEP basar).
+if [ "$KOD" -eq 0 ] && [ "$SKOD" -ne 0 ]; then
+  echo
+  echo "🔴 KIRMIZI: scripts/ AĞACINDA (src/ temiz)."
+  echo "   Tam bu sınıf bugün sessizce kaçtı: imza değişti, 5 script derlenmez"
+  echo "   oldu ve hiçbir kapı bakmıyordu."
+fi
+[ "$KOD" -eq 0 ] && KOD=$SKOD
+
+# ── 🔴 BEŞİNCİ KAPI'nın hükmü.
+printf '%s' "$NOBET_ON"
+if [ $NOBET_KOSTU -eq 1 ]; then
+  JKOD=$(kod_oku nobet)
+  NOUT="$IS/nobet.out"
   # HÜKÜM çıkış koduyla YETİNMEZ: koşulan süit sayısı listeyle birebir olmalı
   # ve hiçbir test atlanmamalı (atlanan iddia ölçülmemiş iddiadır).
   NSAYIM=$(node -e '
@@ -297,7 +377,7 @@ else
       r.numPassedTests, r.numFailedTests, r.numPendingTests + r.numTodoTests].join(" "));
   ' "$NJSON" 2>/dev/null)
   read -r N_SUIT N_SUIT_OK N_TEST N_TEST_OK N_TEST_KIRMIZI N_ATLANAN <<< "${NSAYIM:-x x x x x x}"
-  if [ $JKOD -eq 0 ]; then
+  if [ "$JKOD" -eq 0 ]; then
     if [ "$N_SUIT" != "${#NOBETLER[@]}" ] || [ "$N_SUIT_OK" != "${#NOBETLER[@]}" ] \
       || [ "${N_TEST:-0}" = "0" ] || [ "$N_TEST_OK" != "$N_TEST" ] || [ "$N_ATLANAN" != "0" ]; then
       echo "🔴 PRE-PUSH VAKUM: jest 0 döndü ama sayım tutmuyor —"
@@ -305,31 +385,37 @@ else
       JKOD=1
     fi
   fi
-  if [ $JKOD -ne 0 ]; then
+  if [ "$JKOD" -ne 0 ]; then
     echo
     grep -E '^(FAIL|  ●)' "$NOUT" | grep -v '● Console' | head -40
     echo '…'
     tail -8 "$NOUT"
-    [ $JKOD -eq 142 ] && echo "   (${NOBET_TAVAN}s tavanı aşıldı — nöbet asılı kaldı)"
+    [ "$JKOD" -eq 142 ] && echo "   (${NOBET_TAVAN}s tavanı aşıldı — nöbet asılı kaldı)"
     echo "🔴 KIRMIZI: DB'SİZ NÖBETLER (çıkış $JKOD; iOS kökü $NOBET_IOS)."
     echo "   DB/Redis'e uzanan nöbet bu listeden dalga kapısına taşınır; atlanmaz."
   fi
 fi
-T_NOBET=$SECONDS
-[ $KOD -eq 0 ] && KOD=$JKOD
+[ "$KOD" -eq 0 ] && KOD=$JKOD
 
 # ── SÜRE BÜTÇESİ, İDDİA DEĞİL ÖLÇÜM olarak basılır.
-# Bütçe bir sayı olarak durur; geçilirse kancanın KENDİSİ söyler. Bu kapı iki
-# tsc geçişi yapıyor (biri program listesi, biri tip denetimi), o yüzden süre
-# tek geçişin iki katına yakındır — ölçülen 6-10s.
+# Bütçe bir sayı olarak durur; geçilirse kancanın KENDİSİ söyler. Kapılar
+# paralel koştuğu için toplam süre = en yavaş kapı (+ kurulum); kapı başına
+# süreler ayrıca basılır ki hangisinin yavaşladığı görünsün.
 # (2026-09-07: üçüncü kapı eklendi, ölçülen +4s ⇒ bütçe 30 → 40.)
 # (2026-09-08: dördüncü kapı — plan kapıları — ölçülen +0,8s ⇒ bütçe DEĞİŞMEDİ.)
-BUTCE=40
+# (2026-10-01: beşinci kapı — nöbetler ~30 s — bütçe güncellenmedi; ölçülen
+#  58–76 s.)
+# (2026-10-03: HIZ 1–4 sonrası, eski/yeni kanca aynı anlarda dönüşümlü,
+#  sıcak önbellek: eski 50 · 128 · 62 s (CPU 70–78 s), yeni 21 · 25 · 16 s
+#  (CPU 46–50 s); yük 33–104. En kötü ölçülen 25 s ⇒ bütçe 40 → 30.
+#  Önbelleksiz İLK koşu (yeni worktree, ana ağaçta tohum yok) bütçeyi
+#  aşabilir — ölçülen 47 s (yük 63); uyarı o koşuda doğrudur.)
+BUTCE=30
 
-SURELER="tsc src ${T_SRC}s · scripts $((T_SCR - T_SRC))s · plan $((T_PLAN - T_SCR))s · nöbet $((T_NOBET - T_PLAN))s"
+SURELER="tsc src $(sure_oku src)s · scripts $(sure_oku scripts)s · plan $(sure_oku plan)s · nöbet $(sure_oku nobet)s (paralel)"
 
 echo
-if [ $KOD -eq 0 ]; then
+if [ "$KOD" -eq 0 ]; then
   echo "✅ PRE-PUSH GEÇTİ — ${KAPSANAN} src/ + ${SKAPSANAN} scripts/ dosyası tip-denetlendi"
   echo "   + $(printf '%s' "$PKOUT" | grep -o '[0-9]* KAPI, KIRMIZI YOK' || echo 'plan kapıları')"
   echo "   + ${N_SUIT} DB'siz nöbet, ${N_TEST_OK}/${N_TEST} test (iOS: ${NOBET_IOS}) , ${SECONDS}s (bütçe ${BUTCE}s)."
@@ -344,4 +430,4 @@ else
   echo "   Düzelt ve tekrar dene; bilerek geçmek gerekiyorsa: git push --no-verify"
 fi
 
-exit $KOD
+exit "$KOD"

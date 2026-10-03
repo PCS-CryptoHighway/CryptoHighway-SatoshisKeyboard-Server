@@ -131,14 +131,44 @@ fi
 echo "== SUNUCU PLAN KAPILARI (${#KOSULACAK[@]} kapı$([ "$TAM" -eq 1 ] && echo ", --tam"))"
 KIRMIZI=0
 KOSAN=0
+
+# ── HIZLI kapılar PARALEL koşar (2026-10-03 · dal sk-kanca-hiz). Sıralı
+# toplam yük altında 25–40 s idi ve pre-push'un kritik yolu buydu; en yavaş
+# tek kapı ~2,7 s. Paralel güvenli: hiçbiri öbürünün dosyasını okumaz, her
+# biri yalnız KENDİ taban dosyasını (o da yalnız mandal/ilk koşuda) yazar
+# (ölçüldü: `write_text`/`open(…,"w")` taraması, çapraz okuma 0).
+# YAVAŞ kapılar (`--tam`) eskisi gibi SIRALI: kendi sentetik git depolarını
+# ve mutasyon kopyalarını kuruyorlar. Hüküm ve çıktı sırası DEĞİŞMEDİ —
+# sonuçlar aşağıda liste sırasıyla okunur.
+PDIZIN="$(mktemp -d "${TMPDIR:-/tmp}/chw-kapilar.XXXXXX")" || {
+  echo "🔴 VAKUM: geçici dizin açılamadı — kapılar KOŞULAMADI"
+  exit 1
+}
+trap 'rm -rf "$PDIZIN"' EXIT
+i=0
+for k in "${HIZLI[@]}"; do
+  i=$((i + 1))
+  [ -f "$k" ] || continue
+  ( python3 "$k" > "$PDIZIN/$i.out" 2>&1; echo $? > "$PDIZIN/$i.kod" ) < /dev/null &
+done
+wait
+
+i=0
 for k in "${KOSULACAK[@]}"; do
+  i=$((i + 1))
   if [ ! -f "$k" ]; then
     echo "🔴 $k YOK — kapı KOŞULAMADI (eksik dosya da KIRMIZI'dır)"
     KIRMIZI=$((KIRMIZI + 1))
     continue
   fi
-  OUT=$(python3 "$k" 2>&1)
-  RC=$?
+  if [ "$i" -le "${#HIZLI[@]}" ]; then
+    OUT=$(cat "$PDIZIN/$i.out" 2>/dev/null)
+    RC=$(cat "$PDIZIN/$i.kod" 2>/dev/null)
+    RC=${RC:-1}   # kod dosyası yoksa kapı KOŞMAMIŞTIR — kırmızı
+  else
+    OUT=$(python3 "$k" 2>&1)
+    RC=$?
+  fi
   KOSAN=$((KOSAN + 1))
   if [ "$RC" -ne 0 ]; then
     echo "🔴 $(basename "$k") (çıkış $RC)"
