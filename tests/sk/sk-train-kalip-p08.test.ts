@@ -1,18 +1,16 @@
 /**
- * TRAIN · TS-2g KALIP `tasfiye` (P08 · T004) NÖBETİ (2026-10-02, dal `sk-train-p08`)
- * TRAIN-MIMARI-NOTU §3.6 (tablo satırı `tasfiye`) · §7 · DERSLER KARAR 3 / 10 / 34 · LKQGRXRH.
+ * TRAIN · KALIP `tasfiye` (P08 · T004) NÖBETİ — TS-2g (2026-10-02) + P08-perp (2026-10-03)
+ * TRAIN-MIMARI-NOTU §3.6 · DERSLER KARAR 3 / 10 / 33 / 34 / 39 / 40 / 41 · LKQGRXRH · FNV27F6M · FK0Z4763.
  *
- *  V — vektörler (`tests/sk/train/vektorler/p08.json`): beklenen = PİLOT
- *      SAYFASININ KENDİ hesabı (başsız Chrome, gerçek BTCUSDT mumları). Para
- *      (çizgi, ücretler, brüt, net, kalan bakım) pilotla cent cent; ATR'ye
- *      bağlı alanlar Wilder (KARAR 34) — pilotun SMA14'ü vektörde ayrı alan,
- *      denetim izi; kural değişmez.
- *  S — iflas seferi: ardışık 5 gerçek tasfiye → $2,50 < en ucuz açılış → IFLAS.
- *  T — saat toplama: açık turda 1m → 1h = Binance 1h (gerçek), ATR `atr.ts`ten
- *      yenilenir; toplanamayan saat ATR'yi DONDURUR (`kesik`), uydurmaz.
- *  U — uç işleyicisi: katı gövde, MARKET_OFFLINE, tek pozisyon, idemKey,
- *      oyuncu yokken sunucu kapatır, karar öncesi mum işlenir (ROUND_CLOSED),
- *      canlı fiyat çizgiyi geçmişse önce tasfiye.
+ *  V — vektörler (`tests/sk/train/vektorler/p08.json`, üretici `uretec/p08-vektor-uret.cjs`):
+ *      gerçek Binance USDⓈ-M BTCUSDT verisi (mark 1m/1h, funding kaydı, karar anının ilk perp
+ *      işlemi); beklenen = üreticinin kalıptan BAĞIMSIZ kâhini (pilot formülleri, MMR 0.004;
+ *      pilot 0.005 ayrı alan). Dolum son işlem, tetik mark, funding gerçek, BITTI/IFLAS.
+ *  S — sefer sonları: gerçek iflas zinciri (5 tasfiye → IFLAS) · BITTI (kaldıraç değişip kapanan).
+ *  T — saat toplama: açık turda 1m mark → 1h = Binance mark 1h; toplanamayan saat ATR'yi DONDURUR.
+ *  F — funding kuralı (FNV27F6M): yön, bakiye → teminat sırası, çizgi kayması, olay sırası.
+ *  U — uç işleyicisi: katı gövde, OFFLINE (spot fiyat, mark yok, funding bekliyor), tek pozisyon,
+ *      karar öncesi mumlar, mark aralığı ve canlı mark tasfiyesi (son işlem değil).
  *  K — kural sınırları + sabitlerin kaynak izi.
  */
 import fs from 'fs'
@@ -20,128 +18,166 @@ import path from 'path'
 
 import type { Mum } from '../../src/features/market/klines.service'
 import { TAZE_MS } from '../../src/features/sk-onboarding/strike.fiyat'
-import { BellekTurMotoru, TrainHatasi, bitenDeneyimMi, type BellekTur, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz'
 import {
+  BellekTurMotoru,
+  TrainHatasi,
+  bitenDeneyimMi,
+  type BellekTur,
+  type CanliFiyat,
+  type FundingOlayi,
+} from '../../src/features/sk-train/kalip.arayuz'
+import {
+  P08_KURAL_IZLERI,
   P08_SABITLERI,
+  canliAcilisMi,
   enUcuzAcmaP1x,
+  ogrenildiMi,
   p08BaslangicP1x,
   p08Karar,
   p08TurAc,
+  tasfiyeFiyati,
+  tasfiyeFiyatiTeminatla,
   tasfiyeKalibi,
   type P08Durum,
 } from '../../src/features/sk-train/kalip/tasfiye'
 
 const KOK = path.join(__dirname, '../..')
-type Satir = [number, string, string, string, string, number]
-interface Vektor {
-  ad: string
-  girdi: {
-    yon: 'long' | 'short'
-    kaldirac: number
-    teminat: number
-    bakiyeP1x: number
-    giris: { zamanMs: number; fiyat: number }
-    kaldiracDegisimi?: { zamanMs: number; kaldirac: number; fiyat: number }
-    kapat?: { zamanMs: number; fiyat: number }
-    saatMumu: [number, number, number, number, number, number]
-    atrPenceresiSonMs: number
-  }
-  pilot: {
-    tasfiyeFiyati: number
-    sonTasfiyeFiyati: number
-    kaldirac: number
-    teminat: number
-    openFee: number
-    closeFee: number
-    gross: number
-    share: number
-    net: number
-    kapanis: 'tasfiye' | 'kapat'
-    cikis: number
-    cikisMs: number
-    tasfiyeMumuMs: number | null
-    basaBas: { x: number; d: number; p: number; atr: number }
-    kaldiracDegisimi: { sonra: { L: number; M: number; liq: number }; kisildi: boolean } | null
-  }
-  atr: Record<'acilis' | 'son' | 'enYakinAtr' | 'uyarildi' | 'erken' | 'basaBasAtr', { pilotSma14: number | boolean; wilder14: number | boolean }> & {
-    acilisMesafesi: { pilotSma14: { abs: number; pct: number; atr: number }; wilder14: { abs: number; pct: number; atr: number } }
-  }
+type Satir = [number, number, number, number, number, number]
+interface Karar { ms: number; islem: 'kapat' | 'kaldirac'; kaldirac?: number }
+interface Girdi { ad: string; yon: 'long' | 'short'; kaldirac: number; teminat: number; bakiyeP1x: number; girisMs: number; kararlar: Karar[] }
+interface FundingKaydi { kayitMs: number; anMs: number; oran: number; markPrice: number; sonrakiAnMs: number }
+interface Beklenen {
+  kapanis: 'tasfiye' | 'oyuncu'
+  kapatan: 'SUNUCU' | 'OYUNCU'
+  cikis: number
+  cikisMs: number
+  cikisKaynak: string
+  tasfiyeFiyati: number
+  kaldirac: number
+  teminat: number
+  acilisUcretiP1x: number
+  cikisUcretiP1x: number
+  brutP1x: number
+  netP1x: number
+  kalanBakimP1x: number
+  geriOdemeP1x: number
+  kalanBakiyeP1x: number
+  funding: { netP1x: number; teminattanP1x: number; satirlar: Array<Record<string, unknown>> }
+  basaBas: { fiyat: number; yuzde: number; atr: number }
+  atr: { acilis: number; son: number; kesik: boolean }
+  acilisMesafesi: { abs: number; pct: number; atr: number }
+  enYakinAtr: number
+  uyarildi: boolean
+  erken: boolean
+  kaldiracDegisimi: { onceki: number; sonraki: number; istenen: number; kisildi: boolean; teminatSonra: number; tasfiyeSonra: number } | null
+  seferSonu: 'IFLAS' | 'BITTI' | null
+  sureMs: number
+  pilotMmr: { mmr: number; tasfiyeFiyatiAcilis: number }
 }
-const VEKTOR = JSON.parse(fs.readFileSync(path.join(KOK, 'tests/sk/train/vektorler/p08.json'), 'utf8')) as {
-  pilot: { sabitler: { FEE: number; MMR: number } }
-  mumlar1h: Satir[]
-  mumlar1m: Satir[]
+interface Vektor { ad: string; girdi: Girdi; beklenen: Beklenen }
+const V = JSON.parse(fs.readFileSync(path.join(KOK, 'tests/sk/train/vektorler/p08.json'), 'utf8')) as {
+  sabitler: { FEE: number; MMR: number; pilotMmr: number; BAL0: number }
+  kaynak: { uclar: string[] }
+  markMumlari1h: Satir[]
+  markMumlari1m: Satir[]
+  funding: FundingKaydi[]
+  islemler: Record<string, { a: number; p: number; T: number }>
   vektorler: Vektor[]
   iflasSeferi: { baslangicP1x: number; turlar: Vektor[]; beklenenBakiyeP1x: number }
 }
-const mum = (r: Satir): Mum => ({ openTime: r[0], open: +r[1], high: +r[2], low: +r[3], close: +r[4], volume: 0, closeTime: r[5] })
-const H1 = VEKTOR.mumlar1h.map(mum)
-const M1 = VEKTOR.mumlar1m.map(mum)
 const DK = 60_000
 const SAAT = 3_600_000
-
-/** Pilot $ → cent (simetrik; testin kendi dönüşümü, modülden alınmaz). */
-const cent = (usd: number) => {
-  const v = Math.sign(usd) * Math.round(Math.abs(usd) * 100)
-  return v === 0 ? 0 : v
+const mum = (r: Satir): Mum => ({ openTime: r[0], open: r[1], high: r[2], low: r[3], close: r[4], volume: 0, closeTime: r[5] })
+const H1 = V.markMumlari1h.map(mum)
+const M1 = new Map(V.markMumlari1m.map((r) => [r[0], mum(r)]))
+const dk = (ms: number) => {
+  const m = M1.get(ms)
+  if (!m) throw new Error(`vektörde mark mumu yok: ${ms}`)
+  return m
 }
+const vektor = (ad: string) => {
+  const v = [...V.vektorler, ...V.iflasSeferi.turlar].find((x) => x.ad === ad)
+  if (!v) throw new Error(`vektör yok: ${ad}`)
+  return v
+}
+/** Funding olayı (üretimdeki `perp.kaynak.ts › fundingOlayi` ile aynı biçim; burada bağımsız kurulur). */
+const olay = (f: FundingKaydi): FundingOlayi => ({
+  openTime: f.anMs - 1, closeTime: f.anMs - 1, open: f.markPrice, high: f.markPrice, low: f.markPrice, close: f.markPrice, volume: 0,
+  olay: 'funding', anMs: f.anMs, kayitMs: f.kayitMs, oran: f.oran, markPrice: f.markPrice, sonrakiFundingMs: f.sonrakiAnMs, kaynak: `funding:${f.kayitMs}`,
+})
+/** Girişten sonra [basMs, sonAcilisMs] açılışlı mark mumları + aradaki funding olayları (girişten sonraki anlar), zaman sırasında. */
+function girdiler(girisT: number, basMs: number, sonAcilisMs: number): Mum[] {
+  const out: Mum[] = []
+  for (let t = basMs; t <= sonAcilisMs; t += DK) out.push(dk(t))
+  for (const f of V.funding) if (f.anMs > girisT && f.anMs - 1 >= basMs && f.anMs - 1 <= sonAcilisMs) out.push(olay(f))
+  return out.sort((a, b) => a.openTime - b.openTime)
+}
+/** `ms` anında borsanın ilan ettiği sıradaki funding anı (geçmişte = sonraki kayıt). */
+const sonrakiFunding = (ms: number) => V.funding.find((f) => f.anMs > ms)?.anMs ?? V.funding[V.funding.length - 1]!.sonrakiAnMs
 
-/** Giriş anında: kapanmış son 59 saat (gerçek Binance 1h) + oluşan saatin o anki hâli. */
-function saatlikMumlar(v: Vektor, ozet = true): Mum[] {
-  const t = v.girdi.giris.zamanMs
-  const kapanmis = H1.filter((m) => m.closeTime < t).slice(-59)
+/** Karar anı (dakika başı M0): canlı = M0'ın ilk perp işlemi + mark (M0 açılışı); aralık = işlenmemiş kapanmış dakika (M0 − 1 dk). */
+function canliAn(M0: number, o: { aralik?: boolean } = {}): CanliFiyat {
+  const tr = V.islemler[String(M0)]
+  if (!tr) throw new Error(`vektörde işlem yok: ${M0}`)
+  const ar = dk(M0 - DK)
+  return {
+    sembol: 'BTCUSDT', fiyat: tr.p, zamanMs: tr.T, kaynak: `perp-son-islem:${tr.a}`,
+    mark: {
+      fiyat: dk(M0).open, zamanMs: M0, sonrakiFundingMs: sonrakiFunding(tr.T),
+      ...(o.aralik ? { aralik: { basMs: M0 - DK, high: ar.high, low: ar.low, mumlar: [M0 - DK] } } : {}),
+    },
+  }
+}
+/** Giriş anının saatlik bağlamı: kapanmış son 59 mark 1h + oluşan saatin o anki hâli (dakika toplamı + o anın markı). */
+function saatlikMumlar(g: Girdi, kararMs: number, olusanla = true): Mum[] {
+  const kapanmis = H1.filter((m) => m.closeTime < kararMs).slice(-59)
   expect(kapanmis).toHaveLength(59)
-  expect(kapanmis[kapanmis.length - 1]!.openTime).toBe(v.girdi.atrPenceresiSonMs)
-  const s = v.girdi.saatMumu
-  return ozet ? [...kapanmis, { openTime: s[0], open: s[1], high: s[2], low: s[3], close: s[4], volume: 0, closeTime: s[5] }] : kapanmis
+  const hs = Math.floor(g.girisMs / SAAT) * SAAT
+  const markAc = dk(g.girisMs).open
+  const once: Mum[] = []
+  for (let t = hs; t < g.girisMs; t += DK) once.push(dk(t))
+  const olusan: Mum = {
+    openTime: hs, open: once.length ? once[0]!.open : markAc, high: Math.max(markAc, ...once.map((x) => x.high)),
+    low: Math.min(markAc, ...once.map((x) => x.low)), close: markAc, volume: 0, closeTime: hs + SAAT - 1,
+  }
+  return olusanla ? [...kapanmis, olusan] : kapanmis
 }
-const dakikalar = (bas: number, son: number) => M1.filter((m) => m.openTime >= bas && m.openTime <= son)
 
 let simdi = 0
 const yeniMotor = () => new BellekTurMotoru({ saat: () => simdi, tazeMs: TAZE_MS, kaliplar: [tasfiyeKalibi] })
-const canli = (fiyat: number, zamanMs: number): CanliFiyat => ({ sembol: 'BTCUSDT', fiyat, zamanMs })
-/** Sefer uzunluğu (hedefTur) içeriğin işi (TS-3, pilotta yok) — burada sınırsız. */
-/**
- * Vektörler pilotun KENDİ sabitleriyle üretildi (MMR 0.005). Ürün sabiti KARAR 40 ile 0.004 (ölçülen
- * gerçek); vektör yeniden üretimi P08-perp diliminde (perp + mark + funding). O güne dek vektör
- * oynatımı pilotun MMR'siyle (`pilotMmr`, KARAR 34 emsali ayrı alan) — kural/formül aynı.
- */
-const PILOT_SABITLERI: DersSabitleri = { ...P08_SABITLERI, MMR: { deger: VEKTOR.pilot.sabitler.MMR, kaynakIzi: 'MJDHV22M' } }
 const seferAc = (m: BellekTurMotoru, baslangicP1x: number) =>
-  m.seferAc({ userId: 'u1', dersId: 'P08', icerikSurumu: 1, baslangicP1x, hedefTur: 1000, sabitler: PILOT_SABITLERI })
+  m.seferAc({ userId: 'u1', dersId: 'P08', icerikSurumu: 1, baslangicP1x, hedefTur: null, sabitler: P08_SABITLERI })
 
-/** Vektörü uçtan uca koş: aç → (kaldıraç) → kapat | sunucu tasfiyesi. */
+function ac(m: BellekTurMotoru, seferId: string, g: Girdi, idemKey = `${g.ad}:ac`, olusanla = true): BellekTur {
+  const c = canliAn(g.girisMs)
+  simdi = c.zamanMs + 1_000
+  return p08TurAc(m, {
+    seferId, govde: { kalip: 'tasfiye', karar: { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat } },
+    canli: c, saatlikMumlar: saatlikMumlar(g, simdi, olusanla), simdiMs: simdi, idemKey,
+  })
+}
+
+/** Vektörü uçtan uca koş: aç → kararlar (karar öncesi mumlar + aralık + canlı mark) → sunucu (mark mumları + funding). */
 function kos(v: Vektor, m = yeniMotor(), seferId?: string, parcali = false): BellekTur {
   const g = v.girdi
   const sefer = seferId ? m.seferler.get(seferId)! : seferAc(m, g.bakiyeP1x)
-  simdi = g.giris.zamanMs + 1_000
-  const tur = p08TurAc(m, {
-    seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: g.yon, kaldirac: g.kaldirac, teminat: g.teminat } },
-    canli: canli(g.giris.fiyat, g.giris.zamanMs), saatlikMumlar: saatlikMumlar(v), simdiMs: simdi, idemKey: `${v.ad}:ac`,
-  })
+  const tur = ac(m, sefer.id, g)
   expect(tur.durum).toBe('ACIK')
-  const hs = g.saatMumu[0]
-  if (g.kaldiracDegisimi) {
-    simdi = g.kaldiracDegisimi.zamanMs + 1_000
-    p08Karar(m, {
-      turId: tur.id, govde: { karar: { islem: 'kaldirac', kaldirac: g.kaldiracDegisimi.kaldirac } },
-      canli: canli(g.kaldiracDegisimi.fiyat, g.kaldiracDegisimi.zamanMs), dakikaMumlari: dakikalar(hs, g.kaldiracDegisimi.zamanMs - DK),
+  const T0 = tur.dolumlar[0]!.zamanMs
+  for (const k of g.kararlar) {
+    const c = canliAn(k.ms, { aralik: true })
+    simdi = c.zamanMs + 1_000
+    const t = p08Karar(m, {
+      turId: tur.id, govde: { karar: k.islem === 'kapat' ? { islem: 'kapat' } : { islem: 'kaldirac', kaldirac: k.kaldirac } },
+      canli: c, dakikaMumlari: girdiler(T0, g.girisMs, k.ms - 2 * DK),
     })
-    expect(tur.durum).toBe('ACIK')
+    if (t.durum === 'KAPANDI') return t
   }
-  if (g.kapat) {
-    simdi = g.kapat.zamanMs + 1_000
-    return p08Karar(m, {
-      turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: canli(g.kapat.fiyat, g.kapat.zamanMs),
-      dakikaMumlari: dakikalar(hs, g.kapat.zamanMs - DK),
-    })
-  }
-  // Oyuncu yok: sunucu kapanmış 1m mumlarla yürütür (KARAR 5).
-  const son = v.pilot.tasfiyeMumuMs!
-  const liste = dakikalar(hs, son)
+  const son = Math.floor(v.beklenen.cikisMs / DK) * DK
+  const liste = girdiler(T0, g.girisMs, son)
   if (parcali) {
     for (const x of liste) {
-      simdi = x.closeTime + 5_001
+      simdi = Math.max(x.closeTime + 5_001, simdi)
       m.mumlariIsle(tur.id, [x])
     }
   } else {
@@ -151,370 +187,456 @@ function kos(v: Vektor, m = yeniMotor(), seferId?: string, parcali = false): Bel
   return tur
 }
 
-function sonucu(t: BellekTur) {
-  return t.sonuc as Record<string, any>
-}
+const sonucu = (t: BellekTur) => t.sonuc as Record<string, any>
 
 // ─── V · vektörler ──────────────────────────────────────────────────────────
 
-describe('V · P08 vektörleri = pilot sayfasının kendi hesabı (gerçek mumlar)', () => {
-  it('vektör seti: ≥ 5, sınır durumları dahil; pilot sabitleri = ders sabitleri', () => {
-    expect(VEKTOR.vektorler.length).toBeGreaterThanOrEqual(5)
-    const ad = VEKTOR.vektorler.map((v) => v.ad)
-    for (const parca of ['tasfiye', 'kapat', 'kaldirac', 'cizgisiz', 'kil-payi', 'kisilan']) expect(ad.some((a) => a.includes(parca))).toBe(true)
-    expect(VEKTOR.pilot.sabitler.FEE).toBe(P08_SABITLERI.FEE!.deger)
-    expect(VEKTOR.pilot.sabitler.MMR).toBe(0.005) // pilotMmr (ayrı alan)
-    expect(P08_SABITLERI.MMR!.deger).toBe(0.004) // KARAR 40 · MJDHV22M DOGRULANDI
+describe('V · P08 vektörleri — gerçek USDⓈ-M perp verisi, bağımsız kâhin', () => {
+  it('vektör seti: perp + mark + funding + BITTI sınırları; sabitler = ürün (MMR 0.004), pilot ayrı alan', () => {
+    const ad = V.vektorler.map((v) => v.ad)
+    for (const parca of ['tasfiye', 'kapat-kar', 'kapat-zarar', 'kaldirac', 'cizgisiz', 'kil-payi', 'kisilan', 'funding', 'iki-funding', 'teminattan']) {
+      expect({ parca, var: ad.some((a) => a.includes(parca)) }).toEqual({ parca, var: true })
+    }
+    expect(V.sabitler.MMR).toBe(P08_SABITLERI.MMR!.deger)
+    expect(V.sabitler.MMR).toBe(0.004) // KARAR 40 · MJDHV22M DOGRULANDI
+    expect(V.sabitler.pilotMmr).toBe(0.005) // pilot değeri ayrı alan (KARAR 34 emsali)
+    expect(V.sabitler.FEE).toBe(P08_SABITLERI.FEE!.deger)
+    for (const u of V.kaynak.uclar) expect(u).toMatch(/^https:\/\/fapi\.binance\.com\/fapi\/v1\/(markPriceKlines|fundingRate|premiumIndex|klines|aggTrades)\?/)
+    // funding anını geçen ≥ 5 gerçek vektör; biri teminattan; ikisi BITTI
+    expect(V.vektorler.filter((v) => v.beklenen.funding.satirlar.length > 0).length).toBeGreaterThanOrEqual(5)
+    expect(V.vektorler.some((v) => v.beklenen.funding.teminattanP1x > 0)).toBe(true)
+    expect(V.vektorler.filter((v) => v.beklenen.seferSonu === 'BITTI').length).toBeGreaterThanOrEqual(2)
   })
 
-  for (const v of (VEKTOR.vektorler as Vektor[])) {
+  for (const v of V.vektorler) {
     it(`${v.ad}`, () => {
       const m = yeniMotor()
       const tur = kos(v, m)
-      const p = v.pilot
+      const b = v.beklenen
       const s = sonucu(tur)
       const d = tur.durumVerisi as P08Durum
       expect(tur.durum).toBe('KAPANDI')
-      expect(s.kapanis).toBe(p.kapanis === 'tasfiye' ? 'tasfiye' : 'oyuncu')
-      expect(tur.kapatan).toBe(p.kapanis === 'tasfiye' ? 'SUNUCU' : 'OYUNCU')
-      // çizgi ve kaldıraç (pilot `liqOf` / `changeLev`)
-      expect(s.tasfiyeFiyati).toBe(p.sonTasfiyeFiyati)
-      expect(s.kaldirac).toBe(p.kaldirac)
-      expect(d.teminat).toBeCloseTo(p.teminat, 9)
-      // dolumlar: giriş canlı fiyattan, çıkış (kapanış fiyatı | tam çizgi); her biri %0,1 (KARAR 3)
+      expect([s.kapanis, tur.kapatan]).toEqual([b.kapanis, b.kapatan])
+      expect(s.piyasa).toBe('usdm-perp')
+      // çizgi, kaldıraç, teminat (pilot `liqOf` / `changeLev`; funding teminattan düştüyse açık formül)
+      expect(s.tasfiyeFiyati).toBeCloseTo(b.tasfiyeFiyati, 8)
+      expect(s.kaldirac).toBe(b.kaldirac)
+      expect(d.teminat).toBeCloseTo(b.teminat, 9)
+      // dolumlar: giriş perp son işlem, çıkış (son işlem | tam çizgi); her biri %0,1 (KARAR 3)
       expect(tur.dolumlar).toHaveLength(2)
       const [giris, cikis] = tur.dolumlar
-      expect(giris!.fiyat).toBe(v.girdi.giris.fiyat)
-      expect(giris!.adet).toBeCloseTo((v.girdi.teminat * v.girdi.kaldirac) / v.girdi.giris.fiyat, 12)
+      const tr = V.islemler[String(v.girdi.girisMs)]!
+      expect([giris!.fiyat, giris!.zamanMs, giris!.kaynak]).toEqual([tr.p, tr.T, `perp-son-islem:${tr.a}`])
+      expect(giris!.adet).toBeCloseTo((v.girdi.teminat * v.girdi.kaldirac) / tr.p, 12)
       expect(giris!.yon).toBe(v.girdi.yon === 'long' ? 'BUY' : 'SELL')
-      expect(giris!.ucretP1x).toBe(cent(p.openFee))
-      expect(cikis!.fiyat).toBe(p.cikis)
-      expect(cikis!.zamanMs).toBe(p.cikisMs)
+      expect(giris!.ucretP1x).toBe(b.acilisUcretiP1x)
+      expect(cikis!.fiyat).toBeCloseTo(b.cikis, 8)
+      expect([cikis!.zamanMs, cikis!.kaynak, cikis!.ucretP1x]).toEqual([b.cikisMs, b.cikisKaynak, b.cikisUcretiP1x])
       expect(cikis!.yon).toBe(v.girdi.yon === 'long' ? 'SELL' : 'BUY')
-      expect(cikis!.ucretP1x).toBe(cent(p.closeFee))
-      expect(cikis!.kaynak).toBe(p.kapanis === 'tasfiye' ? `mum-1m:${p.tasfiyeMumuMs}` : 'canli-1s')
-      expect(tur.ucretP1x).toBe(cent(p.openFee) + cent(p.closeFee))
-      // döküm: brüt − ücretler = net; tasfiyede net = −teminat − açılış ücreti, teminat = kayıp + çıkış ücreti + kalan bakım
-      expect(s.brutP1x).toBe(cent(p.gross))
-      expect(s.cikisUcretiP1x).toBe(cent(p.closeFee))
-      if (p.kapanis === 'tasfiye') {
-        expect(tur.netP1x).toBe(cent(p.net))
-        expect(tur.netP1x).toBe(-cent(p.teminat) - cent(p.openFee))
-        expect(Math.abs(s.kalanBakimP1x - p.share * 100)).toBeLessThanOrEqual(1)
+      expect(tur.ucretP1x).toBe(b.acilisUcretiP1x + b.cikisUcretiP1x) // funding ücret değil
+      // döküm: brüt − ücretler ± funding = net; tasfiyede −teminat − açılış ücreti ± funding
+      expect([s.brutP1x, s.cikisUcretiP1x, s.kalanBakimP1x, s.geriOdemeP1x]).toEqual([b.brutP1x, b.cikisUcretiP1x, b.kalanBakimP1x, b.geriOdemeP1x])
+      expect(tur.netP1x).toBe(b.netP1x)
+      if (b.kapanis === 'tasfiye') {
+        expect(tur.netP1x).toBe(-s.teminatP1x - s.acilisUcretiP1x + s.funding.netP1x)
         expect(-s.brutP1x + s.cikisUcretiP1x + s.kalanBakimP1x).toBe(s.teminatP1x)
-        expect(s.geriOdemeP1x).toBe(0)
-        expect(s.enYakinAtr).toBe(0)
       } else {
-        expect(tur.netP1x).toBe(s.brutP1x - s.acilisUcretiP1x - s.cikisUcretiP1x)
-        expect(Math.abs(tur.netP1x! - p.net * 100)).toBeLessThanOrEqual(1)
-        expect(s.kalanBakimP1x).toBe(0)
+        expect(tur.netP1x).toBe(s.brutP1x - s.acilisUcretiP1x - s.cikisUcretiP1x + s.funding.netP1x)
       }
-      expect(m.seferler.get(tur.seferId)!.bakiyeP1x).toBe(v.girdi.bakiyeP1x + tur.netP1x!)
-      // başa baş (pilot `beOf`; ATR biriminde Wilder)
-      expect(s.basaBas.fiyat).toBe(p.basaBas.x)
-      expect(s.basaBas.yuzde).toBeCloseTo(p.basaBas.p, 12)
-      expect(s.basaBas.atr).toBeCloseTo(v.atr.basaBasAtr.wilder14 as number, 9)
-      // ATR (KARAR 34): Wilder; pilot SMA ayrı alan, farklı (denetim izi)
-      expect(s.atr.acilis).toBeCloseTo(v.atr.acilis.wilder14 as number, 9)
-      expect(s.atr.son).toBeCloseTo(v.atr.son.wilder14 as number, 9)
-      expect(s.atr.kesik).toBe(false)
-      expect(s.atr.acilis).not.toBeCloseTo(v.atr.acilis.pilotSma14 as number, 2)
-      expect(s.acilisMesafesi.abs).toBeCloseTo(v.atr.acilisMesafesi.wilder14.abs, 9)
-      expect(s.acilisMesafesi.pct).toBeCloseTo(v.atr.acilisMesafesi.wilder14.pct, 12)
-      expect(s.acilisMesafesi.atr).toBeCloseTo(v.atr.acilisMesafesi.wilder14.atr, 9)
-      expect(s.enYakinAtr).toBeCloseTo(v.atr.enYakinAtr.wilder14 as number, 9)
-      expect(s.uyarildi).toBe(v.atr.uyarildi.wilder14)
-      expect(s.erken).toBe(v.atr.erken.wilder14)
-      // kaldıraç değişimi (pilot `changeLev`: kısma, yeni çizgi, teminat bakiyeye)
-      if (p.kaldiracDegisimi) {
+      // funding defteri (KARAR 41): ayrı satırlar, gerçek kayıt
+      expect(s.funding).toEqual(b.funding)
+      expect(m.seferler.get(tur.seferId)!.bakiyeP1x).toBe(b.kalanBakiyeP1x)
+      // başa baş + ATR (mark 1h, Wilder) + mark mesafesi + uyarı izi
+      expect(s.basaBas.fiyat).toBeCloseTo(b.basaBas.fiyat, 8)
+      expect(s.basaBas.yuzde).toBeCloseTo(b.basaBas.yuzde, 12)
+      expect(s.basaBas.atr).toBeCloseTo(b.basaBas.atr, 9)
+      expect(s.atr.acilis).toBeCloseTo(b.atr.acilis, 9)
+      expect(s.atr.son).toBeCloseTo(b.atr.son, 9)
+      expect(s.atr.kesik).toBe(b.atr.kesik)
+      expect(s.acilisMesafesi.abs).toBeCloseTo(b.acilisMesafesi.abs, 8)
+      expect(s.acilisMesafesi.pct).toBeCloseTo(b.acilisMesafesi.pct, 12)
+      expect(s.acilisMesafesi.atr).toBeCloseTo(b.acilisMesafesi.atr, 9)
+      expect(s.enYakinAtr).toBeCloseTo(b.enYakinAtr, 9)
+      expect([s.uyarildi, s.erken]).toEqual([b.uyarildi, b.erken])
+      // kaldıraç değişimi (pilot `changeLev`)
+      if (b.kaldiracDegisimi) {
         expect(s.kaldiracDegisti).toBe(true)
         const k = d.kaldiracDegisimleri[0]!
-        expect(k.sonraki).toBe(p.kaldiracDegisimi.sonra.L)
-        expect(k.kisildi).toBe(p.kaldiracDegisimi.kisildi)
-        expect(k.teminatSonra).toBeCloseTo(p.kaldiracDegisimi.sonra.M, 9)
-        expect(k.tasfiyeSonra).toBe(p.kaldiracDegisimi.sonra.liq)
+        expect([k.onceki, k.sonraki, k.istenen, k.kisildi]).toEqual([b.kaldiracDegisimi.onceki, b.kaldiracDegisimi.sonraki, b.kaldiracDegisimi.istenen, b.kaldiracDegisimi.kisildi])
+        expect(k.teminatSonra).toBeCloseTo(b.kaldiracDegisimi.teminatSonra, 9)
+        expect(k.tasfiyeSonra).toBeCloseTo(b.kaldiracDegisimi.tasfiyeSonra, 8)
       } else {
         expect(s.kaldiracDegisti).toBe(false)
       }
-      expect(s.sureMs).toBe(p.cikisMs - v.girdi.giris.zamanMs)
-      expect(s.kaynakIzleri.tasfiyeCikisUcreti).toBe('LKQGRXRH')
-      // seri/ödül: oyuncunun açtığı ve gerçek mumla kapanan tur biter (§3.9)
+      // sefer sonu (KARAR 39): IFLAS önce; BITTI = canlı açılış ∧ kaldıraç değişti ∧ kapandı
+      expect(s.seferSonu).toBe(b.seferSonu)
+      expect(m.seferler.get(tur.seferId)!.durum).toBe(b.seferSonu ?? 'ACIK')
+      expect(s.sureMs).toBe(b.sureMs)
+      expect(s.kaynakIzleri).toEqual(P08_KURAL_IZLERI)
       expect(bitenDeneyimMi(tur)).toBe(true)
+      // pilot MMR (0.005) ayrı alan: çizgi ürünle farklı (denetim izi)
+      expect(tasfiyeFiyati(v.girdi.yon, tr.p, v.girdi.kaldirac, b.pilotMmr.mmr)).toBeCloseTo(b.pilotMmr.tasfiyeFiyatiAcilis, 8)
+      if (v.girdi.kaldirac > 1) expect(b.pilotMmr.tasfiyeFiyatiAcilis).not.toBeCloseTo(tasfiyeFiyati(v.girdi.yon, tr.p, v.girdi.kaldirac, 0.004), 2)
     })
   }
 
-  it('sınır durumları vektörde: çizgisiz 1× (çizgi 0), kıl payı (değmeden < 1 ATR, ERKEN), kısılan kaldıraç (13×)', () => {
-    const v = (ad: string) => VEKTOR.vektorler.find((x) => x.ad.includes(ad))!
-    expect(v('cizgisiz').pilot.tasfiyeFiyati).toBe(0)
-    const kil = v('kil-payi')
-    expect(kil.pilot.kapanis).toBe('kapat')
-    expect(kil.atr.uyarildi.wilder14).toBe(true)
-    expect(kil.atr.erken.wilder14).toBe(true)
-    expect(kil.atr.enYakinAtr.wilder14 as number).toBeGreaterThan(0)
-    expect(kil.atr.enYakinAtr.wilder14 as number).toBeLessThan(0.1)
-    expect(v('kisilan').pilot.kaldiracDegisimi!.kisildi).toBe(true)
-    expect(v('kisilan').pilot.kaldiracDegisimi!.sonra.L).toBe(13)
+  it('sınır durumları vektörde: çizgisiz 1× (çizgi 0), kıl payı (değmeden < 1 ATR → ERKEN), kısılan kaldıraç, funding teminattan', () => {
+    const v = (p: string) => V.vektorler.find((x) => x.ad.includes(p))!
+    expect(v('cizgisiz').beklenen.tasfiyeFiyati).toBe(0)
+    const kil = v('kil-payi').beklenen
+    expect([kil.kapanis, kil.uyarildi, kil.erken]).toEqual(['oyuncu', true, true])
+    expect(kil.enYakinAtr).toBeGreaterThan(0)
+    expect(kil.enYakinAtr).toBeLessThan(1)
+    const k = v('kisilan').beklenen.kaldiracDegisimi!
+    expect(k.kisildi).toBe(true)
+    expect(k.sonraki).toBeGreaterThan(k.istenen)
+    const t = v('teminattan').beklenen
+    expect(t.funding.teminattanP1x).toBeGreaterThan(0)
+    expect(t.teminat).toBeLessThan(v('teminattan').girdi.teminat)
   })
 })
 
-// ─── S · iflas seferi ───────────────────────────────────────────────────────
+// ─── S · sefer sonları ──────────────────────────────────────────────────────
 
-describe('S · iflas seferi (ardışık gerçek tasfiyeler)', () => {
-  it('BAL0 1000 → 737,50 → 475 → 212,50 → 107,50 → 2,50 → IFLAS; sonra yeni tur CAMPAIGN_CLOSED', () => {
+describe('S · sefer sonları: gerçek iflas zinciri · BITTI', () => {
+  it('BAL0 1000 → ardışık gerçek 50× tasfiyeler → IFLAS (bakiye < en ucuz açılış); sonra yeni tur CAMPAIGN_CLOSED', () => {
     const m = yeniMotor()
     const sefer = seferAc(m, p08BaslangicP1x(P08_SABITLERI))
-    expect(sefer.bakiyeP1x).toBe(VEKTOR.iflasSeferi.baslangicP1x)
+    expect(sefer.bakiyeP1x).toBe(V.iflasSeferi.baslangicP1x)
     let beklenen = sefer.bakiyeP1x
-    VEKTOR.iflasSeferi.turlar.forEach((v, i) => {
+    V.iflasSeferi.turlar.forEach((v, i) => {
       expect(v.girdi.bakiyeP1x).toBe(beklenen)
+      if (i > 0) expect(v.girdi.girisMs).toBeGreaterThan(V.iflasSeferi.turlar[i - 1]!.beklenen.cikisMs) // gerçek zaman sırası
       const tur = kos(v, m, sefer.id)
-      expect(tur.durum).toBe('KAPANDI')
-      expect(sonucu(tur).kapanis).toBe('tasfiye')
-      expect(tur.netP1x).toBe(cent(v.pilot.net))
+      expect([tur.durum, sonucu(tur).kapanis]).toEqual(['KAPANDI', 'tasfiye'])
+      expect(tur.netP1x).toBe(v.beklenen.netP1x)
       beklenen += tur.netP1x!
       expect(sefer.bakiyeP1x).toBe(beklenen)
-      expect(sefer.durum).toBe(i < VEKTOR.iflasSeferi.turlar.length - 1 ? 'ACIK' : 'IFLAS')
+      expect(sefer.durum).toBe(i < V.iflasSeferi.turlar.length - 1 ? 'ACIK' : 'IFLAS')
     })
-    expect(sefer.bakiyeP1x).toBe(VEKTOR.iflasSeferi.beklenenBakiyeP1x)
+    expect(sefer.bakiyeP1x).toBe(V.iflasSeferi.beklenenBakiyeP1x)
     expect(sefer.bakiyeP1x).toBeLessThan(enUcuzAcmaP1x(P08_SABITLERI))
     expect(enUcuzAcmaP1x(P08_SABITLERI)).toBe(5_005)
-    const v = VEKTOR.vektorler[0]!
-    simdi = v.girdi.giris.zamanMs + 1_000
-    expect(() =>
-      p08TurAc(m, {
-        seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 1, teminat: 50 } },
-        canli: canli(v.girdi.giris.fiyat, v.girdi.giris.zamanMs), saatlikMumlar: saatlikMumlar(v), simdiMs: simdi, idemKey: 'iflas-sonrasi',
-      }),
-    ).toThrow(expect.objectContaining({ kod: 'CAMPAIGN_CLOSED' }))
+    expect(() => ac(m, sefer.id, { ...V.vektorler[0]!.girdi, kaldirac: 1, teminat: 50 }, 'iflas-sonrasi')).toThrow(expect.objectContaining({ kod: 'CAMPAIGN_CLOSED' }))
   })
 
-  it('bakiye seçilen teminat + ücreti karşılamıyorsa açılmaz (pilot `openPos`), daha küçüğü açılır', () => {
+  it('BITTI: canlı açılmış + açıkken kaldıracı değişmiş pozisyon kapanınca (oyuncu ya da tasfiye) sefer BITTI; sonra yeni tur yok', () => {
+    for (const ad of ['long-10x-kaldirac-40x-tasfiye', 'long-50x-250-kisilan-kaldirac']) {
+      const m = yeniMotor()
+      const v = vektor(ad)
+      const tur = kos(v, m)
+      const sefer = m.seferler.get(tur.seferId)!
+      expect([ad, sefer.durum, ogrenildiMi(tur.durumVerisi as P08Durum)]).toEqual([ad, 'BITTI', true])
+      expect(() => ac(m, sefer.id, V.vektorler[0]!.girdi, 'bitti-sonrasi')).toThrow(expect.objectContaining({ kod: 'CAMPAIGN_CLOSED' }))
+    }
+  })
+
+  it('BITTI değil: kaldıraç değişmeden kapanan pozisyon seferi açık bırakır; kaldıraç aynı değere "değişirse" iz yok', () => {
     const m = yeniMotor()
-    const sefer = seferAc(m, 21_250) // $212,50: $250 teminat + $12,50 ücret = 262,50 > 212,50
-    const v = VEKTOR.vektorler[0]!
-    simdi = v.girdi.giris.zamanMs + 1_000
-    const ac = (teminat: number, idemKey: string) =>
-      p08TurAc(m, {
-        seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 50, teminat } },
-        canli: canli(v.girdi.giris.fiyat, v.girdi.giris.zamanMs), saatlikMumlar: saatlikMumlar(v), simdiMs: simdi, idemKey,
-      })
-    expect(() => ac(250, 'a')).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
-    expect(m.turlar.size).toBe(0)
-    expect(ac(100, 'b').durum).toBe('ACIK')
+    const tur = kos(vektor('long-25x-250-kapat-kar'), m)
+    expect(m.seferler.get(tur.seferId)!.durum).toBe('ACIK')
+    expect(ogrenildiMi(tur.durumVerisi as P08Durum)).toBe(false)
+    const d = tur.durumVerisi as P08Durum
+    expect(ogrenildiMi({ ...d, kaldiracDegisimleri: [{ ...({} as P08Durum['kaldiracDegisimleri'][number]), onceki: 10, sonraki: 10 }] })).toBe(false)
+    // canlı açılış izi: yalnız perp son işlem kimliği; mum/spot kaynaklı açılış BITTI saymaz
+    expect(canliAcilisMi('perp-son-islem:3473920107')).toBe(true)
+    for (const k of ['canli-1s', 'mark-1m:1', 'perp-son-islem:', 'gecmis-aggTrades:5']) expect([k, canliAcilisMi(k)]).toEqual([k, false])
+    const kd = [{ ...({} as P08Durum['kaldiracDegisimleri'][number]), onceki: 10, sonraki: 40 }]
+    expect(ogrenildiMi({ acilisKaynagi: 'canli-1s', kaldiracDegisimleri: kd })).toBe(false)
+    expect(ogrenildiMi({ acilisKaynagi: 'perp-son-islem:7', kaldiracDegisimleri: kd })).toBe(true)
   })
 })
 
 // ─── T · saat toplama + ATR yenileme ────────────────────────────────────────
 
-describe('T · açık turda 1m → 1h toplama = Binance 1h; ATR atr.ts', () => {
-  const v = VEKTOR.vektorler.find((x) => x.ad === 'long-50x-100-tasfiye')!
+describe('T · açık turda 1m mark → 1h toplama = Binance mark 1h; ATR atr.ts', () => {
+  const v = V.vektorler.filter((x) => x.beklenen.cikisMs - x.girdi.girisMs > 3 * SAAT)[0]!
 
-  it('iki saat sınırı: toplanan saatler Binance 1h ile birebir (OHLC), ATR yenilenir', () => {
+  it('saat sınırları: toplanan saatler Binance mark 1h ile birebir (OHLC), ATR yenilenir', () => {
     const tur = kos(v)
     const d = tur.durumVerisi as P08Durum
-    expect(d.yeniSaatler.length).toBe(2)
+    expect(d.yeniSaatler.length).toBeGreaterThanOrEqual(2)
     for (const s of d.yeniSaatler) {
       const b = H1.find((h) => h.openTime === s[0])!
       expect([s[1], s[2], s[3], s[4], s[5]]).toEqual([b.open, b.high, b.low, b.close, b.closeTime])
     }
     expect(d.atr).not.toBe(d.atrAcilis)
-    expect(d.atrMumMs).toBe(d.yeniSaatler[1]![0])
   })
 
   it('dakika dakika işlemek (worker) tek seferde işlemekle aynı sonucu verir', () => {
-    const tek = kos(v)
-    const parca = kos(v, yeniMotor(), undefined, true)
-    expect(parca.sonuc).toEqual(tek.sonuc)
-    expect(parca.dolumlar).toEqual(tek.dolumlar)
-    expect(parca.netP1x).toBe(tek.netP1x)
-  })
-
-  it('mumlar yalnız açılış dakikasından gelse de oluşan saatin açılış hâli (1h çekimi) saati tamamlar → ATR yenilenir', () => {
-    const m = yeniMotor()
-    const sefer = seferAc(m, 100_000)
-    simdi = v.girdi.giris.zamanMs + 1_000
-    const tur = p08TurAc(m, {
-      seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 50, teminat: 100 } },
-      canli: canli(v.girdi.giris.fiyat, v.girdi.giris.zamanMs), saatlikMumlar: saatlikMumlar(v), simdiMs: simdi, idemKey: 't',
-    })
-    simdi = v.pilot.tasfiyeMumuMs! + DK + 5_000
-    m.mumlariIsle(tur.id, dakikalar(v.girdi.giris.zamanMs, v.pilot.tasfiyeMumuMs!))
-    const s = sonucu(tur)
-    expect(s.atr.kesik).toBe(false)
-    expect(s.atr.son).toBeCloseTo(v.atr.son.wilder14 as number, 9)
-    const ilkSaat = (tur.durumVerisi as P08Durum).yeniSaatler[0]!
-    const b = H1.find((h) => h.openTime === ilkSaat[0])!
-    expect([ilkSaat[1], ilkSaat[2], ilkSaat[3], ilkSaat[4]]).toEqual([b.open, b.high, b.low, b.close])
+    for (const x of V.vektorler.filter((y) => y.girdi.kararlar.length === 0)) {
+      const tek = kos(x)
+      const parca = kos(x, yeniMotor(), undefined, true)
+      expect(parca.sonuc).toEqual(tek.sonuc)
+      expect(parca.dolumlar).toEqual(tek.dolumlar)
+      expect(parca.netP1x).toBe(tek.netP1x)
+    }
   })
 
   it('oluşan saatin açılış hâli yoksa o saat toplanamaz → ATR DONAR, `kesik` (uydurma mum yok); para aynı', () => {
+    const x = vektor('long-50x-100-tasfiye')
     const m = yeniMotor()
-    const sefer = seferAc(m, 100_000)
-    simdi = v.girdi.giris.zamanMs + 1_000
-    const tur = p08TurAc(m, {
-      seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 50, teminat: 100 } },
-      canli: canli(v.girdi.giris.fiyat, v.girdi.giris.zamanMs), saatlikMumlar: saatlikMumlar(v, false), simdiMs: simdi, idemKey: 'k',
-    })
-    simdi = v.pilot.tasfiyeMumuMs! + DK + 5_000
-    m.mumlariIsle(tur.id, dakikalar(v.girdi.giris.zamanMs, v.pilot.tasfiyeMumuMs!))
+    const sefer = seferAc(m, x.girdi.bakiyeP1x)
+    const tur = ac(m, sefer.id, x.girdi, 'k', false)
+    const son = Math.floor(x.beklenen.cikisMs / DK) * DK
+    simdi = son + DK + 5_000
+    m.mumlariIsle(tur.id, girdiler(tur.dolumlar[0]!.zamanMs, x.girdi.girisMs, son))
     const s = sonucu(tur)
-    expect(s.atr.kesik).toBe(true)
-    expect(s.atr.son).toBe(s.atr.acilis)
-    expect(tur.netP1x).toBe(cent(v.pilot.net))
+    if (Math.floor(x.beklenen.cikisMs / SAAT) > Math.floor(x.girdi.girisMs / SAAT)) {
+      expect(s.atr.kesik).toBe(true)
+      expect(s.atr.son).toBe(s.atr.acilis)
+    }
+    expect(tur.netP1x).toBe(x.beklenen.netP1x)
+  })
+})
+
+// ─── F · funding (KARAR 41 · FNV27F6M) ──────────────────────────────────────
+
+describe('F · funding kuralı', () => {
+  it('yön: oran > 0 LONG öder, SHORT alır (tutar = adet × kayıt markPrice × oran, cent); ödeme dolum değil, ücret yok', () => {
+    for (const v of V.vektorler.filter((x) => x.beklenen.funding.satirlar.length > 0)) {
+      const tur = kos(v)
+      const d = tur.durumVerisi as P08Durum
+      for (const f of d.fundingSatirlari) {
+        const tutar = d.adet * f.markPrice * f.oran
+        const beklenen = Math.sign(v.girdi.yon === 'long' ? -tutar : tutar) * Math.round(Math.abs(tutar) * 100)
+        expect(f.tutarP1x).toBe(beklenen === 0 ? 0 : beklenen)
+        expect(f.anMs % DK).toBe(0)
+        expect(f.kayitMs - f.anMs).toBeLessThan(1_000) // kayıt nominal anın ms'leri içinde (ölçüm +0…+5)
+        expect(f.anMs).toBeGreaterThan(d.acilisMs)
+      }
+      expect(tur.dolumlar.every((x) => !x.kaynak.startsWith('funding:'))).toBe(true)
+    }
+  })
+
+  it('bakiye yetmezse kalan TEMİNATTAN düşer → çizgi açık formülle kayar; bakiye yetiyorsa çizgi yerinde', () => {
+    const v = vektor('funding-teminattan-cizgi-kayar')
+    const tur = kos(v)
+    const d = tur.durumVerisi as P08Durum
+    const f = d.fundingSatirlari[0]!
+    expect(f.teminattanP1x).toBeGreaterThan(0)
+    expect(f.teminattanP1x).toBeLessThan(-f.tutarP1x)
+    // serbest bakiye ödeme öncesi = sefer bakiyesi − açılış ücreti − teminat (P1X)
+    const serbest = v.girdi.bakiyeP1x - d.acilisUcretiP1x - Math.round(v.girdi.teminat * 100)
+    expect(f.teminattanP1x).toBe(-f.tutarP1x - serbest)
+    expect(d.teminat).toBeCloseTo(v.girdi.teminat - f.teminattanP1x / 100, 12)
+    expect(d.tasfiye).toBe(tasfiyeFiyatiTeminatla(d.yon, d.giris, d.adet, d.teminat, 0.004))
+    expect(d.tasfiye).not.toBe(tasfiyeFiyati(d.yon, d.giris, d.kaldirac, 0.004))
+    // bakiyeden ödenen funding çizgiyi oynatmaz
+    const b = vektor('long-1x-50-cizgisiz-funding')
+    const t2 = kos(b).durumVerisi as P08Durum
+    expect(t2.fundingTeminattanP1x).toBe(0)
+    expect(t2.tasfiye).toBe(tasfiyeFiyati(t2.yon, t2.giris, t2.kaldirac, 0.004))
+    // açık formül, teminat = N/L iken pilot formülüyle aynı çizgi
+    expect(tasfiyeFiyatiTeminatla('long', 80_000, 0.0625, 100, 0.004)).toBeCloseTo(tasfiyeFiyati('long', 80_000, 50, 0.004), 6)
+    expect(tasfiyeFiyatiTeminatla('short', 80_000, 0.0625, 100, 0.004)).toBeCloseTo(tasfiyeFiyati('short', 80_000, 50, 0.004), 6)
+  })
+
+  it('kayan çizgi o anın markını geçerse borsa funding anında tasfiye eder (kural sınırı)', () => {
+    const v = vektor('funding-teminattan-cizgi-kayar')
+    const g = v.girdi
+    const m = yeniMotor()
+    const sefer = seferAc(m, g.bakiyeP1x)
+    const tur = ac(m, sefer.id, g)
+    const d0 = tur.durumVerisi as P08Durum
+    const f = V.funding.find((x) => x.anMs === d0.sonrakiFundingMs)!
+    // kural sınırı: o anın markı kayan çizginin hemen ötesinde (kayıt markPrice'ı)
+    const kayan = tasfiyeFiyatiTeminatla(d0.yon, d0.giris, d0.adet, d0.teminat - 0.25, 0.004) // ≥ 25 P1X teminattan
+    const sinir = { ...f, oran: (d0.yon === 'long' ? 1 : -1) * (0.0035 + 25 / 100 / (d0.adet * f.markPrice)), markPrice: d0.yon === 'long' ? kayan * 0.9999 : kayan * 1.0001 }
+    simdi = f.anMs + 10_000
+    m.mumlariIsle(tur.id, [...girdiler(d0.acilisMs, g.girisMs, f.anMs - 2 * DK), olay(sinir)])
+    expect([tur.durum, sonucu(tur).kapanis, tur.dolumlar[1]!.kaynak, tur.dolumlar[1]!.zamanMs]).toEqual(['KAPANDI', 'tasfiye', `funding:${f.kayitMs}`, f.anMs])
+    expect(tur.netP1x).toBe(-sonucu(tur).teminatP1x - d0.acilisUcretiP1x + sonucu(tur).funding.netP1x)
+  })
+
+  it('beklenmeyen funding anı (sıra dışı olay) kalıp kusurudur — sessiz geçilmez', () => {
+    const v = vektor('long-1x-50-cizgisiz-funding')
+    const m = yeniMotor()
+    const sefer = seferAc(m, v.girdi.bakiyeP1x)
+    const tur = ac(m, sefer.id, v.girdi)
+    const d0 = tur.durumVerisi as P08Durum
+    const f = V.funding.find((x) => x.anMs === d0.sonrakiFundingMs)!
+    simdi = f.anMs + 8 * SAAT + 10_000
+    expect(() => m.mumlariIsle(tur.id, [olay({ ...f, anMs: f.anMs + 8 * SAAT })])).toThrow(RangeError)
   })
 })
 
 // ─── U · uç işleyicisi ──────────────────────────────────────────────────────
 
 describe('U · uç işleyicisi (gövde Zod) — bellek içi tur motoruna karşı', () => {
-  const v = VEKTOR.vektorler.find((x) => x.ad === 'long-50x-100-tasfiye')!
+  const v = vektor('long-50x-100-tasfiye')
   const kur = () => {
     const m = yeniMotor()
     const sefer = seferAc(m, 100_000)
-    simdi = v.girdi.giris.zamanMs + 1_000
-    const ac = (karar: unknown, o: { idemKey?: string; kalip?: string; canliFiyat?: CanliFiyat | null; saatlik?: Mum[] } = {}) =>
+    const c0 = canliAn(v.girdi.girisMs)
+    simdi = c0.zamanMs + 1_000
+    const acil = (karar: unknown, o: { idemKey?: string; kalip?: string; canliFiyat?: CanliFiyat | null; saatlik?: Mum[] } = {}) =>
       p08TurAc(m, {
         seferId: sefer.id, govde: { kalip: o.kalip ?? 'tasfiye', karar },
-        canli: o.canliFiyat === undefined ? canli(v.girdi.giris.fiyat, v.girdi.giris.zamanMs) : o.canliFiyat,
-        saatlikMumlar: o.saatlik ?? saatlikMumlar(v), simdiMs: simdi, idemKey: o.idemKey ?? 'u',
+        canli: o.canliFiyat === undefined ? c0 : o.canliFiyat,
+        saatlikMumlar: o.saatlik ?? saatlikMumlar(v.girdi, simdi), simdiMs: simdi, idemKey: o.idemKey ?? 'u',
       })
-    return { m, sefer, ac }
+    return { m, sefer, acil, c0 }
   }
   const GECERLI = { yon: 'long', kaldirac: 50, teminat: 100 }
 
   it('katı gövde: istemci `baglam` gönderemez; kaldıraç 1–50 tamsayı; teminat yalnız 50/100/250; yön; kalıp', () => {
-    const { m, ac } = kur()
+    const { m, acil } = kur()
     const kotu: unknown[] = [
       { ...GECERLI, baglam: { bakiyeP1x: 99_999_999, atrMumlari: [], saatMumu: null } },
-      { ...GECERLI, kaldirac: 51 },
-      { ...GECERLI, kaldirac: 0 },
-      { ...GECERLI, kaldirac: 2.5 },
-      { ...GECERLI, teminat: 75 },
-      { ...GECERLI, yon: 'up' },
-      { yon: 'long', kaldirac: 50 },
+      { ...GECERLI, kaldirac: 51 }, { ...GECERLI, kaldirac: 0 }, { ...GECERLI, kaldirac: 2.5 },
+      { ...GECERLI, teminat: 75 }, { ...GECERLI, yon: 'up' }, { yon: 'long', kaldirac: 50 },
     ]
-    kotu.forEach((k, i) => expect(() => ac(k, { idemKey: `k${i}` })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' })))
-    expect(() => ac(GECERLI, { kalip: 'tp-sl-tur' })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
-    expect(() => p08TurAc(m, { seferId: [...m.seferler.keys()][0]!, govde: { karar: GECERLI }, canli: null, saatlikMumlar: [], simdiMs: simdi, idemKey: 'z' }))
-      .toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
+    kotu.forEach((k, i) => expect(() => acil(k, { idemKey: `k${i}` })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' })))
+    expect(() => acil(GECERLI, { kalip: 'tp-sl-tur' })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
     expect(m.turlar.size).toBe(0)
   })
 
-  it('MARKET_OFFLINE: canlı fiyat yok/bayat · ATR için kapanmış saat yetmez · saatler ardışık değil', () => {
-    const { m, ac } = kur()
-    expect(() => ac(GECERLI, { canliFiyat: null })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
-    expect(() => ac(GECERLI, { canliFiyat: canli(v.girdi.giris.fiyat, simdi - TAZE_MS - 1) })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
-    expect(() => ac(GECERLI, { saatlik: saatlikMumlar(v).slice(-15) })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' })) // 14 kapanmış + oluşan
-    const delikli = saatlikMumlar(v)
+  it('MARKET_OFFLINE: canlı yok/bayat · SPOT fiyat (perp son işlem değil) · mark yok · ATR için kapanmış saat yetmez/delikli', () => {
+    const { m, acil, c0 } = kur()
+    expect(() => acil(GECERLI, { canliFiyat: null })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    expect(() => acil(GECERLI, { canliFiyat: { ...c0, zamanMs: simdi - TAZE_MS - 1 } })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    const { kaynak: _k, mark: _m, ...spot } = c0
+    expect(() => acil(GECERLI, { canliFiyat: spot })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    expect(() => acil(GECERLI, { canliFiyat: { ...c0, kaynak: 'canli-1s' } })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    expect(() => acil(GECERLI, { canliFiyat: { ...c0, mark: undefined } })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    expect(() => acil(GECERLI, { saatlik: saatlikMumlar(v.girdi, simdi).slice(-15) })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    const delikli = saatlikMumlar(v.girdi, simdi)
     delikli.splice(30, 1)
-    expect(() => ac(GECERLI, { saatlik: delikli })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    expect(() => acil(GECERLI, { saatlik: delikli })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
     expect(m.turlar.size).toBe(0)
-    expect(ac(GECERLI, { saatlik: saatlikMumlar(v).slice(-16) }).durum).toBe('ACIK') // 15 kapanmış: Wilder(14) var
+    expect(acil(GECERLI, { saatlik: saatlikMumlar(v.girdi, simdi).slice(-16) }).durum).toBe('ACIK')
+  })
+
+  it('açılış: mark çizginin ötesindeyse RED (açılır açılmaz tasfiye olurdu); mesafe mark\'tan', () => {
+    const { acil, c0 } = kur()
+    const liq = tasfiyeFiyati('long', c0.fiyat, 50, 0.004)
+    expect(() => acil(GECERLI, { canliFiyat: { ...c0, mark: { ...c0.mark!, fiyat: liq } }, idemKey: 'r' })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
+    const t = acil(GECERLI, { idemKey: 'ok' })
+    const d = t.durumVerisi as P08Durum
+    expect(d.acilisMesafesi.abs).toBeCloseTo(c0.mark!.fiyat - d.tasfiye, 9)
+    expect(d.markAcilis).toBe(c0.mark!.fiyat)
+    expect(d.sonrakiFundingMs).toBe(c0.mark!.sonrakiFundingMs)
   })
 
   it('tek pozisyon: açıkken ikincisi açılmaz; aynı idemKey ilk turu döner (yan etki yok)', () => {
-    const { m, ac } = kur()
-    const t1 = ac(GECERLI, { idemKey: 'bir' })
-    expect(ac({ yon: 'short', kaldirac: 5, teminat: 50 }, { idemKey: 'bir' })).toBe(t1)
-    expect(() => ac({ yon: 'short', kaldirac: 5, teminat: 50 }, { idemKey: 'iki' })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', ayrinti: { acikTurId: t1.id } }))
+    const { m, acil } = kur()
+    const t1 = acil(GECERLI, { idemKey: 'bir' })
+    expect(acil({ yon: 'short', kaldirac: 5, teminat: 50 }, { idemKey: 'bir' })).toBe(t1)
+    expect(() => acil({ yon: 'short', kaldirac: 5, teminat: 50 }, { idemKey: 'iki' })).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION', ayrinti: { acikTurId: t1.id } }))
     expect(m.turlar.size).toBe(1)
   })
 
-  it('oyuncu yokken çizgiye değildiyse karar gelmez: önce mumlar işlenir → sunucu tasfiyesi, sonra ROUND_CLOSED', () => {
-    const { m, ac } = kur()
-    const tur = ac(GECERLI)
-    const son = v.pilot.tasfiyeMumuMs!
-    simdi = son + 2 * DK + 1_000
-    const sonraki = M1.find((x) => x.openTime === son)! // tasfiye mumunun kapanışı canlı fiyat olarak (gerçek işlem fiyatı)
-    expect(() =>
-      p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: canli(sonraki.close, son + 2 * DK), dakikaMumlari: dakikalar(v.girdi.saatMumu[0], son + DK) }),
-    ).toThrow(expect.objectContaining({ kod: 'ROUND_CLOSED' }))
-    expect(tur.durum).toBe('KAPANDI')
-    expect(tur.kapatan).toBe('SUNUCU')
-    expect(sonucu(tur).kapanis).toBe('tasfiye')
-    expect(tur.netP1x).toBe(cent(v.pilot.net))
+  const tasfiyeDakikasi = () => Math.floor(v.beklenen.cikisMs / DK) * DK
+
+  it('oyuncu yokken mark çizgiye değdiyse karar gelmez: önce mumlar işlenir → sunucu tasfiyesi, sonra ROUND_CLOSED', () => {
+    const { m, acil } = kur()
+    const tur = acil(GECERLI)
+    const son = tasfiyeDakikasi()
+    const M0 = son + 2 * DK
+    // M0'ın gerçek işlemi vektörde yok → canlı fiyat vektördeki ilk işlemle (karar zaten mumla kapanır)
+    const c = { ...canliAn(v.girdi.girisMs), zamanMs: M0, mark: { fiyat: dk(M0).open, zamanMs: M0, sonrakiFundingMs: sonrakiFunding(M0) } }
+    simdi = M0 + 1_000
+    expect(() => p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: c, dakikaMumlari: girdiler(tur.dolumlar[0]!.zamanMs, v.girdi.girisMs, son) }))
+      .toThrow(expect.objectContaining({ kod: 'ROUND_CLOSED' }))
+    expect([tur.durum, tur.kapatan, sonucu(tur).kapanis, tur.netP1x]).toEqual(['KAPANDI', 'SUNUCU', 'tasfiye', v.beklenen.netP1x])
   })
 
-  it('canlı fiyat çizgiyi geçmişse oyuncunun "kapat"ı değil borsanın tasfiyesi olur (pilot `onTick`), tam çizgide', () => {
-    const { m, ac } = kur()
-    const tur = ac(GECERLI)
-    const son = v.pilot.tasfiyeMumuMs!
-    const degen = M1.find((x) => x.openTime === son)!
-    simdi = son + 31_000
-    const s = p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: canli(degen.low, son + 30_000), dakikaMumlari: dakikalar(v.girdi.saatMumu[0], son - DK) })
-    expect(degen.low).toBeLessThanOrEqual(v.pilot.sonTasfiyeFiyati)
-    expect(sonucu(s).kapanis).toBe('tasfiye')
-    expect(s.dolumlar[1]!.fiyat).toBe(v.pilot.sonTasfiyeFiyati)
-    expect(s.dolumlar[1]!.kaynak).toBe('canli-1s')
-    expect(s.netP1x).toBe(cent(v.pilot.net))
+  it('işlenmemiş dakikanın MARK aralığı çizgiye değdiyse karar anında borsa kapatır (kaynak mark-1m, tam çizgide)', () => {
+    const { m, acil, c0 } = kur()
+    const tur = acil(GECERLI)
+    const son = tasfiyeDakikasi()
+    const M0 = son + DK // aralık = tasfiye dakikası (henüz işlenmedi)
+    const ar = dk(son)
+    const c = { ...c0, zamanMs: M0 + 10, mark: { fiyat: dk(M0).open, zamanMs: M0, sonrakiFundingMs: sonrakiFunding(M0), aralik: { basMs: son, high: ar.high, low: ar.low, mumlar: [son] } } }
+    simdi = M0 + 1_000
+    const t = p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: c, dakikaMumlari: girdiler(tur.dolumlar[0]!.zamanMs, v.girdi.girisMs, son - DK) })
+    expect([t.durum, t.kapatan, sonucu(t).kapanis]).toEqual(['KAPANDI', 'OYUNCU', 'tasfiye'])
+    expect(t.dolumlar[1]!.kaynak).toBe(`mark-1m:${son}`)
+    expect(t.dolumlar[1]!.fiyat).toBe((t.durumVerisi as P08Durum).tasfiye)
+    expect(t.netP1x).toBe(v.beklenen.netP1x)
   })
 
-  it('kaldıraç: aynı değer no-op · aralık dışı red · çizgi şimdiki fiyatı geçecekse RED, durum değişmez', () => {
-    const v3 = VEKTOR.vektorler.find((x) => x.ad.includes('kaldirac-tasfiye'))!
+  it('tetik MARK\'tır, son işlem değil: son işlem çizginin ötesinde ama mark değil → tasfiye YOK, oyuncu son işlemden kapatır; mark ötede → tasfiye (mark-canli)', () => {
+    const { m, acil, c0 } = kur()
+    const tur = acil(GECERLI)
+    const d = tur.durumVerisi as P08Durum
+    simdi = c0.zamanMs + 20_000
+    const kural = { ...c0, zamanMs: simdi - 1_000, fiyat: d.tasfiye - 5, mark: { ...c0.mark!, zamanMs: simdi - 1_000, fiyat: d.tasfiye + 5 } } // kural sınırı
+    const t = p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: kural, dakikaMumlari: [] })
+    expect([sonucu(t).kapanis, t.dolumlar[1]!.fiyat, t.dolumlar[1]!.kaynak]).toEqual(['oyuncu', d.tasfiye - 5, c0.kaynak])
+    const k2 = kur()
+    const t2 = k2.acil(GECERLI)
+    const d2 = t2.durumVerisi as P08Durum
+    simdi = c0.zamanMs + 20_000
+    const s2 = p08Karar(k2.m, { turId: t2.id, govde: { karar: { islem: 'kapat' } }, canli: { ...kural, fiyat: d2.tasfiye + 5, mark: { ...kural.mark, fiyat: d2.tasfiye } }, dakikaMumlari: [] })
+    expect([sonucu(s2).kapanis, s2.dolumlar[1]!.fiyat, s2.dolumlar[1]!.kaynak]).toEqual(['tasfiye', d2.tasfiye, 'mark-canli'])
+  })
+
+  it('funding anı geçti ama olay işlenmediyse karar verilmez: MARKET_OFFLINE (kayıt beklenir, KARAR 33)', () => {
+    const { m, acil, c0 } = kur()
+    const tur = acil(GECERLI)
+    const d = tur.durumVerisi as P08Durum
+    simdi = d.sonrakiFundingMs + 3_000
+    const c = { ...c0, zamanMs: d.sonrakiFundingMs + 2_000, mark: { ...c0.mark!, zamanMs: d.sonrakiFundingMs + 2_000 } }
+    expect(() => p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: c, dakikaMumlari: [] })).toThrow(expect.objectContaining({ kod: 'MARKET_OFFLINE' }))
+    expect(tur.durum).toBe('ACIK')
+  })
+
+  it('kaldıraç: aynı değer no-op · aralık dışı red · çizgi şimdiki MARKı geçecekse RED, durum değişmez', () => {
+    const x = vektor('long-10x-kaldirac-40x-tasfiye')
     const m = yeniMotor()
     const sefer = seferAc(m, 100_000)
-    simdi = v3.girdi.giris.zamanMs + 1_000
-    const tur = p08TurAc(m, {
-      seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 10, teminat: 100 } },
-      canli: canli(v3.girdi.giris.fiyat, v3.girdi.giris.zamanMs), saatlikMumlar: saatlikMumlar(v3), simdiMs: simdi, idemKey: 'k',
-    })
-    const d0 = tur.durumVerisi as P08Durum
-    const liq50 = (v3.girdi.giris.fiyat * (1 - 1 / 50)) / (1 - 0.005)
-    // gerçek bir dakika: açılışı 50× çizgisinin altında, 10× çizgisinin üstünde
-    const an = M1.find((x) => x.openTime > v3.girdi.giris.zamanMs && x.openTime < v3.pilot.tasfiyeMumuMs! && x.open <= liq50 && x.open > d0.tasfiye)!
-    expect(an).toBeDefined()
-    const karar = (kaldirac: number) => {
-      simdi = an.openTime + 1_000
-      return p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kaldirac', kaldirac } }, canli: canli(an.open, an.openTime), dakikaMumlari: dakikalar(v3.girdi.saatMumu[0], an.openTime - DK) })
-    }
-    expect(() => karar(50)).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
+    const tur = ac(m, sefer.id, x.girdi)
+    const k = x.girdi.kararlar[0]!
+    const c = canliAn(k.ms, { aralik: true })
+    simdi = c.zamanMs + 1_000
+    const karar = (kaldirac: number, mark = c.mark!.fiyat) =>
+      p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kaldirac', kaldirac } }, canli: { ...c, mark: { ...c.mark!, fiyat: mark } }, dakikaMumlari: girdiler(tur.dolumlar[0]!.zamanMs, x.girdi.girisMs, k.ms - 2 * DK) })
     expect(() => karar(51)).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
+    expect(() => karar(50, tasfiyeFiyati('long', (tur.durumVerisi as P08Durum).giris, 50, 0.004))).toThrow(expect.objectContaining({ kod: 'INVALID_DECISION' }))
     expect(karar(10).durum).toBe('ACIK')
     const d = tur.durumVerisi as P08Durum
-    expect(d.kaldirac).toBe(10)
-    expect(d.kaldiracDegisimleri).toHaveLength(0)
-    expect(tur.dolumlar).toHaveLength(1) // kaldıraç değişimi dolum değil, ücret yok
+    expect([d.kaldirac, d.kaldiracDegisimleri.length, tur.dolumlar.length]).toEqual([10, 0, 1]) // değişim dolum değil, ücret yok
   })
 })
 
 // ─── K · kural sınırları + kaynak izi ───────────────────────────────────────
 
 describe('K · kural sınırları ve sabitler', () => {
-  const v = VEKTOR.vektorler.find((x) => x.ad === 'long-50x-100-tasfiye')!
-
-  it('kural sınırı: canlı fiyat TAM çizgide → tasfiye (pilot `p<=P.liq` / `c.l<=P.liq`)', () => {
+  it('kural sınırı: mark TAM çizgide → tasfiye (pilot `p<=P.liq`)', () => {
+    const v = vektor('long-50x-100-tasfiye')
     const m = yeniMotor()
     const sefer = seferAc(m, 100_000)
-    simdi = v.girdi.giris.zamanMs + 1_000
-    const tur = p08TurAc(m, {
-      seferId: sefer.id, govde: { kalip: 'tasfiye', karar: { yon: 'long', kaldirac: 50, teminat: 100 } },
-      canli: canli(v.girdi.giris.fiyat, v.girdi.giris.zamanMs), saatlikMumlar: saatlikMumlar(v), simdiMs: simdi, idemKey: 'e',
-    })
-    const cizgi = (tur.durumVerisi as P08Durum).tasfiye
+    const tur = ac(m, sefer.id, v.girdi)
+    const d = tur.durumVerisi as P08Durum
+    const c0 = canliAn(v.girdi.girisMs)
     simdi += 10_000
-    p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: canli(cizgi, simdi - 1_000), dakikaMumlari: [] })
+    p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kapat' } }, canli: { ...c0, zamanMs: simdi - 1_000, mark: { ...c0.mark!, fiyat: d.tasfiye, zamanMs: simdi - 1_000 } }, dakikaMumlari: [] })
     expect(sonucu(tur).kapanis).toBe('tasfiye')
   })
 
-  it('her sabit kaynak izi taşır ve kod kayıtta var; tasfiye çıkış ücreti izi LKQGRXRH', () => {
-    const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/kaynak-izi/kayit.json'), 'utf8')) as { kayitlar: Array<{ kod: string }> }
-    const kodlar = new Set(kayit.kayitlar.map((k) => k.kod))
+  it('her sabit ve kural izi kayıtta; funding FNV27F6M + perp FK0Z4763 GERCEK_DUNYA DOGRULANDI; LKQGRXRH READER_KARARI (KARAR 41)', () => {
+    const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/kaynak-izi/kayit.json'), 'utf8')) as { kayitlar: Array<{ kod: string; tur: string; durum: string; kaynak: { url: string | null; karar_satiri: string | null } }> }
+    const k = new Map(kayit.kayitlar.map((x) => [x.kod, x]))
     for (const [ad, s] of Object.entries(P08_SABITLERI)) {
       expect(s.kaynakIzi).toMatch(/^[A-Z]{2}[0-9A-HJKMNP-TV-Z]{6}$/)
-      expect({ ad, var: kodlar.has(s.kaynakIzi) }).toEqual({ ad, var: true })
+      expect({ ad, var: k.has(s.kaynakIzi) }).toEqual({ ad, var: true })
     }
-    for (const kod of ['LKQGRXRH', 'LKP727M5', 'MJDHV22M', 'EK1N4HZ1', 'UCT88WB1', 'AT5HM347']) expect(kodlar.has(kod)).toBe(true)
+    for (const kod of Object.values(P08_KURAL_IZLERI)) expect({ kod, var: k.has(kod) }).toEqual({ kod, var: true })
+    for (const kod of ['FNV27F6M', 'FK0Z4763']) expect([k.get(kod)!.tur, k.get(kod)!.durum]).toEqual(['GERCEK_DUNYA', 'DOGRULANDI'])
+    expect(k.get('FNV27F6M')!.kaynak.url).toMatch(/binance\.com\/en\/support\/faq\/.*360033525031/)
+    expect(k.get('LKQGRXRH')!.durum).toBe('READER_KARARI')
+    expect(k.get('LKQGRXRH')!.kaynak.karar_satiri).toMatch(/KARAR 41/)
     expect(P08_SABITLERI.BAL0!.deger).toBe(1000) // KARAR 10: P08 başlangıç bakiyesi olduğu gibi kalır
   })
 
-  it('kalıp `TrainKalibi` sözleşmesi: id, canlı fiyat ister, 1m aralık, giriş dolumu canlıdan', () => {
+  it('kalıp sözleşmesi: id, canlı fiyat ister, 1m aralık, giriş dolumu perp son işlemden', () => {
     expect(tasfiyeKalibi.id).toBe('tasfiye')
     expect(tasfiyeKalibi.canliFiyatGerekir).toBe(true)
-    const tur = kos(VEKTOR.vektorler.find((x) => x.ad.includes('cizgisiz'))!)
-    expect(tur.aralik).toBe('1m')
-    expect(tur.sembol).toBe('BTCUSDT')
-    expect(tur.dolumlar[0]!.kaynak).toBe('canli-1s')
-    expect(tur).toBeInstanceOf(Object)
+    const tur = kos(vektor('long-1x-50-cizgisiz-funding'))
+    expect([tur.aralik, tur.sembol]).toEqual(['1m', 'BTCUSDT'])
+    expect(tur.dolumlar[0]!.kaynak).toMatch(/^perp-son-islem:\d+$/)
     expect(new TrainHatasi('ROUND_CLOSED', 'x').http).toBe(409)
   })
 })

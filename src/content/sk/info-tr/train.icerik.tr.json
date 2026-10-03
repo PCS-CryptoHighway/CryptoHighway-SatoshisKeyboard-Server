@@ -214,12 +214,13 @@
    "nedir": "Teminat, bu tek pozisyona kilitlediğin VIRTUAL $. Zarar onu bakım seviyesine indirirse borsa pozisyonu senin yerine kapatır. Bu zorunlu kapanışa tasfiye denir.",
    "nasil": [
     "İzole teminat: yalnız bu teminat kaybedilebilir.",
-    "m = %0,5 bakım teminatı, varsayım.",
+    "m = %0,4 bakım teminatı (Binance 1. kademe).",
     "Tasfiye fiyatı, long: giriş × (1 − 1/L) ÷ (1 − m); short: giriş × (1 + 1/L) ÷ (1 + m).",
     "Kısa yol: mesafe ≈ 1/L − m.",
     "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti K/Z'den düşer.",
-    "Tasfiye tüm teminatı alır, çıkış ücreti içinde. Funding yok.",
-    "Fiyat = son BTCUSDT işlemi. ATR(14) = kapanmış saatlik mumların Wilder yumuşatmalı ortalama gerçek aralığı."
+    "Tasfiye tüm teminatı alır, çıkış ücreti içinde.",
+    "Her funding anında funding: adet × mark price × gerçek oran; oran 0'dan büyükse long short'a öder, küçükse tersi. Önce bakiyeden, yetmezse teminattan düşer. Ücret yok.",
+    "Dolum = son BTCUSDT perpetual işlemi; tasfiye = mark price. ATR(14) = kapanmış saatlik mark mumlarının Wilder yumuşatmalı ortalama gerçek aralığı."
    ],
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   }

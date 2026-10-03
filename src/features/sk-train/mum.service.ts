@@ -329,6 +329,16 @@ export interface HatTuru {
   ornekKaynagi?: OrnekKipi;
   /** Olay saatli kalıp (P06): sıradaki olayın anı; o andan sonraki ilk gerçek fiyat örneği verilir. */
   olayMs?: number | null;
+  /** P08-perp (KARAR 40/41): USDⓈ-M perp turu — mark mumları + funding olayı `HatEki.perp`ten (`perpTuru`). */
+  piyasa?: 'usdm-perp';
+}
+
+/**
+ * P08-perp hat kaynağı (`perp.kaynak.ts › perpGirdisi` — döngüsel içe aktarım olmasın diye
+ * parametre): turun sıradaki girdileri (1m mark mumları + funding olayı) ya da eksik/bekleyen an.
+ */
+export interface PerpHatKaynagi {
+  girdi(sembol: string, siradakiMs: number, olayMs: number | null, simdiMs: number): Promise<{ girdi: Mum[]; eksikMs: number | null; fundingBekliyorMs: number | null }>;
 }
 
 export type OrnekKipi = 'canli' | 'islem';
@@ -402,6 +412,8 @@ export interface HatEki {
   islemKaydi?: IslemKaydiKaynagi;
   /** Boşluk eşiği; varsayılan `strike.fiyat.ts › TAZE_MS`. */
   tazeMs?: number;
+  /** P08-perp: USDⓈ-M mark mumları + funding kaydı. */
+  perp?: PerpHatKaynagi;
 }
 
 export class MumHatti {
@@ -442,6 +454,10 @@ export class MumHatti {
       if (aralikMs(tur.aralik) === null || this.hataliTurlar.has(tur.id)) continue; // anlık kalıp (P07) mum beklemez
       const kb = this.kayitBekleyen.get(tur.id);
       if (kb && t < kb.sonrakiDenemeMs) continue;
+      if (tur.piyasa === 'usdm-perp') {
+        await this.perpTuru(tur, simdi, sonuc); // tur başına (P08: oyuncu başına tek pozisyon)
+        continue;
+      }
       const k = ornekAraligiMi(tur.aralik) ? `${tur.sembol}|${tur.aralik}|${tur.ornekKaynagi ?? 'canli'}` : `${tur.sembol}|${tur.aralik}`;
       gruplar.set(k, [...(gruplar.get(k) ?? []), tur]);
     }
@@ -513,6 +529,26 @@ export class MumHatti {
       }
     }
     return sonuc;
+  }
+
+  /**
+   * P08-perp turu (KARAR 40/41 · 33): kapanmış 1m MARK mumları sırayla; funding anı geldiyse anı biten
+   * mumdan sonra gerçek funding kaydı (olay), sonra anın ötesindeki mumlar. Mum ya da kayıt alınamazsa
+   * (ya da kayıt yayımlanmadıysa) tur başına deneme (`kayitEksigi`: aralık arayla, GERI_DOLUM_DENEME),
+   * tavanda VOID "veri yok". Kaynak yapılandırılmadıysa tur bekler (VOID edilmez).
+   */
+  private async perpTuru(tur: HatTuru, simdi: Date, sonuc: TikSonucu): Promise<void> {
+    if (!this.ek.perp) {
+      logger.error('sk.train.perp_kaynagi_yok', { turId: tur.id });
+      return;
+    }
+    const t = simdi.getTime();
+    if (tur.siradakiMumMs > sonHazirMumMs(tur.aralik, t) && (tur.olayMs === undefined || tur.olayMs === null || tur.olayMs > t)) return;
+    sonuc.sorgu += 1;
+    const g = await this.ek.perp.girdi(tur.sembol, tur.siradakiMumMs, tur.olayMs ?? null, t);
+    if (g.girdi.length > 0) await this.turuIsle(tur, g.girdi, simdi, sonuc);
+    const eksik = g.eksikMs ?? g.fundingBekliyorMs;
+    if (eksik !== null) await this.kayitEksigi(tur, eksik, simdi, sonuc);
   }
 
   /**
