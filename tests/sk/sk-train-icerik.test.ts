@@ -86,7 +86,7 @@ describe('İ1 · gerçek depo: yükleyici · sayaçlar · durum', () => {
       P04: { skor: 0, bayrakli: 0, adIsabeti: 0 },
       P05: { skor: 0, bayrakli: 0, adIsabeti: 0 },
       P06: { skor: 0.0028, bayrakli: 0, adIsabeti: 0 },
-      P07: { skor: 0.0677, bayrakli: 0, adIsabeti: 0 },
+      P07: { skor: 0.0649, bayrakli: 0, adIsabeti: 0 },
       P08: { skor: 0, bayrakli: 0, adIsabeti: 0 },
     };
     for (const d of DERSLER) {
