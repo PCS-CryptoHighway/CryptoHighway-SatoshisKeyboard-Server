@@ -1114,6 +1114,31 @@ describe('H · TS-5 kancaları: commit sonrası, geçişi yapan işlem bir kez (
     expect(gorulen).toEqual([[expect.objectContaining({ durum: 'KAPANDI', oyuncuKarari: true }), expect.objectContaining({ durum: 'ACIK', netP1x: null })]]);
   });
 
+  it('KARAR 48: koşula bu dersteki biten sefer sayısı gider (bu sefer dahil, aynı işlemde); VOID tur ve başka ders saymaz', async () => {
+    const gecmis: Array<[string, number]> = [];
+    kaliplar = [{ ...denemeKalibi({ iflasAltiP1x: 10_000_000 }), kosulTuttu: (s, _t, g) => (gecmis.push([String(s.N!.deger), g.bitenSefer]), g.bitenSefer === 3) }];
+    const bitir = async (dersId: string, voidOnce = false) => {
+      canliAt(20);
+      const s = (await svc.seferAc(UID, dersId, 'en')).sefer;
+      if (voidOnce) {
+        const v = (await svc.turAc(UID, s.id, { kalip: 'tp-sl-tur', karar: { esik: 0.002 } })).tur;
+        await svc.voidEt(v.id, VOID_NEDENI, {}, new Date(simdi)); // VOID seferi bitirmez
+        expect((await seferSatiri(s.id)).durum).toBe('ACIK');
+      }
+      const a = (await svc.turAc(UID, s.id, { kalip: 'tp-sl-tur', karar: { esik: 0.002 } })).tur;
+      simdi = C(78).closeTime + 1;
+      await svc.mumlariIsle(a.id, MUMLAR.slice(20), new Date(simdi)); // IFLAS → sefer biter
+      return s.id;
+    };
+    const x06 = await bitir('X06'); // başka ders (N = 5): X01 sayımına girmez
+    const ids = [await bitir('X01', true), await bitir('X01'), await bitir('X01'), await bitir('X01')];
+    expect(gecmis).toEqual([['5', 1], ['2', 1], ['2', 2], ['2', 3], ['2', 4]]);
+    expect(kancaCagrilari.filter((c) => c[0] === 'seferSonu')).toEqual([
+      ['seferSonu', x06, { kosulTuttu: false }],
+      ...ids.map((id, i) => ['seferSonu', id, { kosulTuttu: i === 2 }]),
+    ]);
+  });
+
   it('eşzamanlı üç işleme (iki mum işleme + VOID), 4 kez: KAPANDI kazanırsa turKapanisi + seferSonu TAM bir kez, VOID kazanırsa hiç', async () => {
     for (let i = 0; i < 4; i++) {
       await temizle();

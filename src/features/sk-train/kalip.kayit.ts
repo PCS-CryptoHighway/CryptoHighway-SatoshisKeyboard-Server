@@ -172,6 +172,11 @@ const bolgeEki: KalipEki = {
     return { baslangicP1x: 0, hedefTur: 1, aralik: metin(s, 'IV'), sembol: metin(s, 'SYM') };
   },
   /**
+   * KARAR 48: pilotun "5 tur" koşulu seferler arası — P04'te tur = sefer (KARAR 39). Yalnız
+   * sayının ROZET_SEFER'e EŞİT olduğu seferde tutar → T4 ömürde bir (KARAR 35 K5).
+   */
+  kosulTuttu: (s, _turlar, g) => g.bitenSefer === tamsayi(s, 'ROZET_SEFER'),
+  /**
    * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona
    * eklenir, değilse yeni tur) — istemci tur hesabı yapmaz (§3.11). ATR ve
    * dönüş sayımı kapanmış 5m mumdan; bölge kimliği = istemcinin tekrar anahtarı.

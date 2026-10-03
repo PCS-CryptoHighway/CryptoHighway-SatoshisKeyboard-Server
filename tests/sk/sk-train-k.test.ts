@@ -115,8 +115,16 @@ describe('E · KalipEki bağları (TS-1b B2/B4/B8 · B9 · T4)', () => {
   });
   it('P02 koşul (T4 · EP3G0FAK) = karnenin `dusukDusus` alanı: BITTI ve en derin düşüş ≤ DD_OK', () => {
     const tur = (net: number, bakiye: number) => ({ durum: 'KAPANDI', oyuncuKarari: true, netP1x: net, sonuc: { riskYuzde: 2, bakiyeSonrasiP1x: bakiye, ucretP1x: 10, brutP1x: net + 10, neden: 'TP', gecikmeMs: 1000 } }) as Herhangi;
-    expect(ek('sinyal-seferi').kosulTuttu!(sabitler('P02'), [tur(10_000, 1_010_000), tur(-150_000, 860_000)])).toBe(true); // %14,9 düşüş
-    expect(ek('sinyal-seferi').kosulTuttu!(sabitler('P02'), [tur(10_000, 1_010_000), tur(-250_000, 760_000)])).toBe(false); // %24,8
+    expect(ek('sinyal-seferi').kosulTuttu!(sabitler('P02'), [tur(10_000, 1_010_000), tur(-150_000, 860_000)], { bitenSefer: 1 })).toBe(true); // %14,9 düşüş
+    expect(ek('sinyal-seferi').kosulTuttu!(sabitler('P02'), [tur(10_000, 1_010_000), tur(-250_000, 760_000)], { bitenSefer: 1 })).toBe(false); // %24,8
+  });
+  it('P04 koşul (T4 · KARAR 48 · EOXH6TD0): seferler arası, yalnız 5. biten seferde — 4 hayır, 5 evet, 6 hayır (bir kez)', () => {
+    const k = ek('bolge');
+    expect(sabitler('P04').ROZET_SEFER).toEqual({ deger: 5, kaynakIzi: 'EOXH6TD0' });
+    expect([1, 4, 5, 6, 50].map((bitenSefer) => k.kosulTuttu!(sabitler('P04'), [], { bitenSefer }))).toEqual([false, false, true, false, false]);
+    const kayit = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/kaynak-izi/kayit.json'), 'utf8'));
+    const m = kayit.kayitlar.find((x: Herhangi) => x.kod === 'EOXH6TD0');
+    expect([m.durum, /KARAR 48/.test(m.kaynak.karar_satiri)]).toEqual(['READER_KARARI', true]);
   });
 });
 
@@ -154,7 +162,7 @@ describe('S · sabit adı eşlemesi (kalıp ↔ ders JSON ↔ vektör)', () => {
     P01: [],
     P02: ['KAYIP_SERISI', 'RISK_ARTIS_ORANI'],
     P03: ['IV_MS'],
-    P04: ['ATRN'],
+    P04: ['ATRN', 'ROZET_SEFER'],
     P05: ['IV_MS'],
     P06: ['CFG_AMOUNT', 'CFG_IV', 'CFG_N', 'CFG_SYM', 'KUR_MUM_IV', 'KUR_MUM_N'],
     P08: ['KALDIRAC_ADIM', 'KALDIRAC_VARSAYILAN', 'MARGIN_KIPI', 'MINT_ATR', 'SCALE', 'TEMINAT_VARSAYILAN'],
@@ -626,6 +634,8 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect(await prisma.skTrainTur.count({ where: { seferId: sefer.id } })).toBe(1);
   });
 
+  /** 288 kapanışlık tam tarama: tek başına 13,1 sn ölçüldü (yük ~120); yük > 100'de genel 15 sn sınırını aşıyordu → ~4 katı. İddialar aynı. */
+  const P05_TARAMA_SINIRI_MS = 60_000;
   it('P05: 3 gün × 96 kapanış boyunca kanca = pilot taraması birebir (kurulum tikler arası kalıcı; açık tur varken işaret yok)', async () => {
     const V = VEKTOR('p05.json');
     const M: Record<string, Mum[]> = Object.fromEntries(Object.entries(V.degerlendirme.mumlar15m as Record<string, Satir[]>).map(([sym, a]) => [sym, a.map(mum)]));
@@ -660,7 +670,7 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     simdi = w0[1].flagT + 5_001;
     canli = fiyatlar(w0[1].flagT);
     expect((await w2.tikle(new Date(simdi))).p05).toBe(0); // ilk tur hâlâ BEKLIYOR
-  });
+  }, P05_TARAMA_SINIRI_MS);
 
   it('P03: canlı fiyat aralıktan çıkınca (gerçek saniyeler) çağrı açılır = pilot olayı; oyuncu yokken, tek kez', async () => {
     const V = VEKTOR('p03.json');
