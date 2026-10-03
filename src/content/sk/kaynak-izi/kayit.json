@@ -775,7 +775,7 @@
     },
     "gercekte": {
      "en": "Game rule: 100 credits = VIRTUAL $1",
-     "tr": "Oyun kuralı: 100 kredi = 1 VIRTUAL $"
+     "tr": "Oyun kuralı: 100 kredi = VIRTUAL $1"
     }
    }
   },
@@ -818,7 +818,7 @@
    "balon": {
     "kisa": {
      "en": "In-game price: KEYS VIRTUAL $1, H2O VIRTUAL $0.10; a game setting, not a market price.",
-     "tr": "Oyun içi fiyat: KEYS 1 VIRTUAL $, H2O 0,10 VIRTUAL $; oyun ayarı, piyasa fiyatı değil."
+     "tr": "Oyun içi fiyat: KEYS VIRTUAL $1, H2O VIRTUAL $0,10; oyun ayarı, piyasa fiyatı değil."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -965,7 +965,7 @@
    "balon": {
     "kisa": {
      "en": "Starter pack when you link an account: VIRTUAL $10,000, plus 300 gold and 40 H2O.",
-     "tr": "Hesap bağlanınca başlangıç paketi: 10.000 VIRTUAL $, yanında 300 gold ve 40 H2O."
+     "tr": "Hesap bağlanınca başlangıç paketi: VIRTUAL $10.000, yanında 300 gold ve 40 H2O."
     },
     "kaynak": {
      "en": "Game rule",
@@ -1229,7 +1229,7 @@
    "balon": {
     "kisa": {
      "en": "Arena: equal VIRTUAL $1,000 balance, 60/180/300 s duels, rating 1200 with K = 32, a 20-player royale every 10 min.",
-     "tr": "Arena: eşit 1.000 VIRTUAL $ bakiye, 60/180/300 sn düello, 1200 puan ve K = 32, her 10 dk'da 20 oyunculu royale."
+     "tr": "Arena: eşit VIRTUAL $1.000 bakiye, 60/180/300 sn düello, 1200 puan ve K = 32, her 10 dk'da 20 oyunculu royale."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -2179,7 +2179,7 @@
    "balon": {
     "kisa": {
      "en": "Launchpad split: 75% on the curve, 25% to the pool; a token graduates after raising VIRTUAL $60,000.",
-     "tr": "Launchpad bölüşümü: %75 eğride, %25 havuzda; token 60.000 VIRTUAL $ toplayınca mezun olur."
+     "tr": "Launchpad bölüşümü: %75 eğride, %25 havuzda; token VIRTUAL $60.000 toplayınca mezun olur."
     },
     "kaynak": {
      "en": "Jupiter Studio docs",
@@ -2937,7 +2937,7 @@
    "balon": {
     "kisa": {
      "en": "Lesson settings stay as they are: target/stop slider 0.5–3× ATR (default 1), 1× ATR stop, VIRTUAL $1,000 start.",
-     "tr": "Ders ayarları olduğu gibi kalır: hedef/stop kaydırıcısı 0,5–3× ATR (varsayılan 1), 1× ATR stop, 1.000 VIRTUAL $ başlangıç."
+     "tr": "Ders ayarları olduğu gibi kalır: hedef/stop kaydırıcısı 0,5–3× ATR (varsayılan 1), 1× ATR stop, VIRTUAL $1.000 başlangıç."
     },
     "kaynak": {
      "en": "Game rule",
@@ -7804,7 +7804,7 @@
    "balon": {
     "kisa": {
      "en": "First Strike: VIRTUAL $1,000 margin on a trial Paragon +30 = 5.0× makes a VIRTUAL $5,000 position, for 15 seconds.",
-     "tr": "First Strike: deneme Paragon +30 = 5,0× ile 1.000 VIRTUAL $ teminat 5.000 VIRTUAL $ pozisyon eder, 15 saniye."
+     "tr": "First Strike: deneme Paragon +30 = 5,0× ile VIRTUAL $1.000 teminat VIRTUAL $5.000 pozisyon eder, 15 saniye."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -8342,7 +8342,7 @@
    "balon": {
     "kisa": {
      "en": "Buy-in-parts lesson: every 1m/1h/4h/1d, 4/7/10/14 parts, default 7 × 1 day with VIRTUAL $5,000; tie within 0.1%.",
-     "tr": "Parça parça alım dersi: 1 dk/1 sa/4 sa/1 gün aralık, 4/7/10/14 parça, varsayılan 7 × 1 gün 5.000 VIRTUAL $; %0,1 içi berabere."
+     "tr": "Parça parça alım dersi: 1 dk/1 sa/4 sa/1 gün aralık, 4/7/10/14 parça, varsayılan 7 × 1 gün VIRTUAL $5.000; %0,1 içi berabere."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -9292,7 +9292,7 @@
    "balon": {
     "kisa": {
      "en": "Quantum Reforge odds: Standard 90% down to Primal 30%, transformation 50%; first step 10 gold + VIRTUAL $100, then +0.25% each step.",
-     "tr": "Quantum Reforge şansı: Standard %90'dan Primal %30'a, dönüşüm %50; ilk adım 10 gold + 100 VIRTUAL $, sonra her adımda +%0,25."
+     "tr": "Quantum Reforge şansı: Standard %90'dan Primal %30'a, dönüşüm %50; ilk adım 10 gold + VIRTUAL $100, sonra her adımda +%0,25."
     },
     "kaynak": {
      "en": "Game rule",
