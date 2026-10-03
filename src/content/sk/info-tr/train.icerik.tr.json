@@ -138,7 +138,7 @@
    "nasil": [
     "Aralık: kapanmış son 20 adet 15 dakikalık mumun (5 saat) en yüksek ve en düşük değeri. Her 15 dakikada yeniden çizilir.",
     "Kırılım: canlı fiyat aralığın tepesini aşar ya da tabanını deler. 60 saniyen var, mumun kapanışını hiç geçmez.",
-    "Hemen gir: kırılım yönünde, canlı fiyattan VIRTUAL $1,000.",
+    "Hemen gir: kırılım yönünde, canlı fiyattan VIRTUAL $1.000.",
     "Bekle: kırılım mumu dışarıda kapanır VE hacmi 20 mum ortalamasını aşarsa girersin. Giriş o kapanıştan.",
     "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Daily Streak'e sayılmaz.",
     "Puan: kırılım mumundan 5 mum (75 dakika) sonra. Kapanış seviyenin ötesindeyse TUTTU, değilse GERİ DÖNDÜ. Pozisyon orada kapanır; sen yokken de.",
@@ -171,7 +171,7 @@
     "Hareketin başı = o dip ya da tepe. Stop'un oradadır.",
     "Hedef: girişinden aynı mesafe ötede (1:1). Tur stop, hedef ya da 2 saat dolunca biter.",
     "Uygulamayı kapatsan da tur sürer. Gerçek mumla biter; geri gösterim seni bekler.",
-    "Büyüklük: giriş başına VIRTUAL $1,000. Geç giriş, geniş stop, daha çok risk.",
+    "Büyüklük: giriş başına VIRTUAL $1.000. Geç giriş, geniş stop, daha çok risk.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
     "R = net sonuç ÷ risk. Risk = stop'ta kaybın, giriş ve stop ücretleri dahil.",
     "Hareketteki yer = (giriş − baş) ÷ (zirve − baş); zirve = baştan sonra, tur bitene dek en uç fiyat."
