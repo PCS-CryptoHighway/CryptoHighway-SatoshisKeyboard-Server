@@ -16,6 +16,7 @@ import type { MarketDeployment, MarketExchange, TechNetwork } from '@prisma/clie
 import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
 import { sanalDolarMetni } from '../sk-cekirdek/para.rules';
+import { ikiDilde, sayiDizesiMetni } from '../sk-cekirdek/sayi.rules';
 import { coinTabaninaCevir, satirMiktari, tabandanCoinMetni, tabanUsdDegeri } from '../market/coin-birimi';
 import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from '../market/coin-kapsami';
 import { coinFiyatKaynagi, type CoinFiyatKaynagi } from './coin-fiyati';
@@ -101,7 +102,7 @@ export async function coinAsgariTutariniDenetle(
   if (tutar.lt(ASGARI_EMIR_P1X)) {
     throw new HttpError(
       400,
-      `Minimum order value is ${sanalDolarMetni(ASGARI_EMIR_P1X)}`,
+      `Minimum order value is ${sanalDolarMetni(ASGARI_EMIR_P1X, 'en')}`,
       {
         minimumP1x: ASGARI_EMIR_P1X,
         notionalP1x: tutar.toDecimalPlaces(2, Decimal.ROUND_DOWN).toString(),
@@ -183,6 +184,20 @@ export function emirMiktarMetni(emir: Pick<MarketDeployment, 'quantity' | 'quant
 
 export function emirDolanMetni(emir: Pick<MarketDeployment, 'filledQuantity' | 'filledQuantityE8'>): string {
   return emir.filledQuantityE8 != null ? tabandanCoinMetni(emir.filledQuantityE8) : String(emir.filledQuantity);
+}
+
+/**
+ * Bildirim yuvası (KARAR 52 i): adet cihazın dilinde — EN `1,234.5` · TR
+ * `1.234,5`; dize bayt bayt korunur (float yok), yalnız ayraç değişir.
+ */
+export function emirMiktarYerel(emir: Pick<MarketDeployment, 'quantity' | 'quantityE8'>) {
+  const dize = emirMiktarMetni(emir);
+  return ikiDilde(dil => sayiDizesiMetni(dize, dil));
+}
+
+export function emirDolanYerel(emir: Pick<MarketDeployment, 'filledQuantity' | 'filledQuantityE8'>) {
+  const dize = emirDolanMetni(emir);
+  return ikiDilde(dil => sayiDizesiMetni(dize, dil));
 }
 
 /** Görünüm alanı: coin emrinde METİN, genel emirde SAYI (bayt bayt eski). */

@@ -98,9 +98,10 @@ describe('ÖDÜL ÖNİZLEMESİ · oyuncu ne kazanacağını görebilir', () => {
     // Harita TEK sorguyla, TÜM kademeler için gelir (kademe başına sorgu değil).
     expect(govde).toMatch(/const adlar = await itemAdlari\(/);
     expect(govde).toMatch(/config\.tiers\.flatMap\(t => odulItemKodlari\(t\.rewards\)\)/);
-    expect(govde).toMatch(/summary:\s*odulOzeti\(t\.rewards,\s*adlar\)/);
+    // KARAR 52 (h): özet oyuncunun dilinde (`req.locale`).
+    expect(govde).toMatch(/summary:\s*odulOzeti\(t\.rewards,\s*req\.locale === 'tr' \? 'tr' : 'en',\s*adlar\)/);
     // Haritasız çağrı (ham kod yolu) GERİ GELMEZ.
-    expect(govde).not.toMatch(/summary:\s*odulOzeti\(t\.rewards\)/);
+    expect(govde).not.toMatch(/summary:\s*odulOzeti\(t\.rewards(,\s*[^,)]+)?\)/);
   });
 
   /**

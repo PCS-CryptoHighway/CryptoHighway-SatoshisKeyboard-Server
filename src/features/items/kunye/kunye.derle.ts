@@ -22,6 +22,7 @@ import {
 } from '../../refinement/refinement.service';
 import { kazanilmisMi, kokenEtiketiGosterilir } from '../../user/item/kazanim';
 import { sanalDolarMetni } from '../../sk-cekirdek/para.rules';
+import { sayiMetni } from '../../sk-cekirdek/sayi.rules';
 import {
   DAL_KAYDI,
   DEGER_DILI,
@@ -41,8 +42,9 @@ import type {
 } from './kunye.types';
 
 // ─── Biçim ───────────────────────────────────────────────────────────────────
+// Tek biçimleyici (KARAR 52 i); eski `Intl` varsayılanıyla aynı şekil: 0–3 hane.
 const grupla = (n: number, dil: 'EN' | 'TR'): string =>
-  new Intl.NumberFormat(dil === 'EN' ? 'en-US' : 'tr-TR').format(n);
+  sayiMetni(n, dil === 'EN' ? 'en' : 'tr', { min: 0, max: 3 });
 
 const doldur = (sablon: string, alanlar: Record<string, string>): string =>
   sablon.replace(/\{(\w+)\}/g, (tam, ad: string) => alanlar[ad] ?? tam);
@@ -142,15 +144,16 @@ export function blok2Derle(girdi: KunyeGirdi): Blok2Kademe {
   const alanlarEN = {
     tier: p.nextTier,
     lvl: String(p.nextDisplayLevel),
-    // P1X adı görünmez (h.34): maliyet sanal $ (÷100), iki dilde aynı biçim.
-    dolar: sanalDolarMetni(p.p1xCost),
+    // P1X adı görünmez (h.34): maliyet sanal $ (÷100); her blok kendi dilinin
+    // kuralıyla (KARAR 52 — TR cümlede `gold` TR, `dolar` TR: tek ayraç sistemi).
+    dolar: sanalDolarMetni(p.p1xCost, 'en'),
     gold: grupla(p.goldCost, 'EN'),
     fire: String(p.refineFireRequired),
   };
   const alanlarTR = {
     tier: p.nextTier,
     lvl: String(p.nextDisplayLevel),
-    dolar: sanalDolarMetni(p.p1xCost),
+    dolar: sanalDolarMetni(p.p1xCost, 'tr'),
     gold: grupla(p.goldCost, 'TR'),
     fire: String(p.refineFireRequired),
   };

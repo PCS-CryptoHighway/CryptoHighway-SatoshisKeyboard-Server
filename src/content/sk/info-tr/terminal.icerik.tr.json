@@ -104,7 +104,7 @@
    "nedir": "Bu pozisyonun maliyeti, sen açmadan önce.",
    "nasil": [
     "Açılış ücreti büyüklüğün %0,1'i; kapanış ücreti kapanıştaki pozisyon değerinin %0,1'i. Likidasyonda kapanış ücreti kaybedilen teminattan çıkar.",
-    "Fiyat etkisi: BTC'de her $2,5M büyüklük başına 1 baz puan ($1,5M ETH'de, $1M SOL'de, $150K JUP'ta), bütün büyüklükten alınır.",
+    "Fiyat etkisi: BTC'de her $2,5 Mn büyüklük başına 1 baz puan ($1,5 Mn ETH'de, $1 Mn SOL'de, $150 B JUP'ta), bütün büyüklükten alınır.",
     "Açılış ve kapanışta aleyhine kayma: BTC ve ETH'de 1 baz puan, SOL'de 2, JUP'ta 6 (oyun içi).",
     "Borçlanma, zincir üstü kaldıraçlı borsanın fonlama sürümü, sürekli işler: BTC'de saatte büyüklüğün %0,0012'si, ETH'de %0,0014, SOL'de %0,0018, JUP'ta %0,003 (oyun içi).",
     "Yeni trader'ları batıran yön tahmini değil; hiç görmedikleri maliyetlerdir."

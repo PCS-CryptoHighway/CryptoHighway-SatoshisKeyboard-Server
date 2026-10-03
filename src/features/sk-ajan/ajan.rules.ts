@@ -31,6 +31,7 @@
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ.
  */
 import { MARKETS, type MarketId } from '../sk-cekirdek/sk.config'
+import { fiyatBasamagi, fiyatSayisi, sayiMetni, yuzdeMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
 import type { Tier } from '../sk-klavye/keyboard.rules'
 
 // ═══ Kapsam (agent.ts:12-27) ═══════════════════════════════════════════════
@@ -102,33 +103,31 @@ export function odulVarMi(r: { totalKeyUnits: number; h2o: number; gold: number 
   return r.totalKeyUnits > 0 || r.h2o > 0 || r.gold > 0
 }
 
-// ═══ Biçim (sk-prototype core/format.ts, aynen) ════════════════════════════
-// All numbers render in en-US (format.ts:1).
+// ═══ Biçim (sk-prototype core/format.ts şekli; KARAR 52) ════════════════════
+// Prototip her sayıyı en-US yazıyordu (format.ts:1). KARAR 52 (a, i): her dil
+// kendi kuralıyla — TR cümlede TR sayı; tek biçimleyici `sk-cekirdek/sayi.rules`.
+// Eksi ASCII `-` (d). Şekil aynı: fiyat `priceDigits` hane, yüzde 2 hane işaretli.
 
-const MINUS = '−'
-
-export function fmtNum(n: number, digits = 2): string {
-  const s = Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: digits, maximumFractionDigits: digits })
-  return n < 0 ? MINUS + s : s
+/** Prototip `fmtNum(n, digits)` — sabit hane, gruplu, dilin ayracıyla. */
+export function fmtNum(n: number, dil: SayiDili, digits = 2): string {
+  return sayiMetni(n, dil, { min: digits, max: digits })
 }
 
-export function fmtPct(n: number, digits = 2): string {
-  const s = Math.abs(n).toFixed(digits) + '%'
-  if (n > 0) return '+' + s
-  if (n < 0) return MINUS + s
-  return s
+/** Prototip `fmtPct`: EN `+9.38%` · TR `+%9,38`; sıfır işaretsiz. */
+export function fmtPct(n: number, dil: SayiDili, digits = 2): string {
+  return yuzdeMetni(n, dil, digits)
 }
 
-export function priceDigits(price: number): number {
-  const p = Math.abs(price)
-  if (p >= 1000) return 2
-  if (p >= 1) return 3
-  if (p >= 0.01) return 5
-  return 8
+export const priceDigits = fiyatBasamagi
+
+/** Prototip `fmtPrice` (`$` cümlede): EN `81,108.11` · TR `81.108,11`. */
+export function fmtPrice(price: number, dil: SayiDili): string {
+  return fiyatSayisi(price, dil)
 }
 
-export function fmtPrice(price: number): string {
-  return fmtNum(price, priceDigits(price))
+/** Prototip `fmtAmount(n, 2)`: 0–2 hane, gruplu. */
+function fmtAmount(n: number, dil: SayiDili): string {
+  return sayiMetni(n, dil, { min: 0, max: 2 })
 }
 
 // ═══ Metin ═════════════════════════════════════════════════════════════════
@@ -161,20 +160,20 @@ const opTr = (op: KosulYonu) => (op === 'above' ? 'üstünde' : 'altında')
 // agent.ts:494-502 (EN aynen).
 export const AGENT_SAYS = {
   liquidationClose: (market: MarketId, side: Yon, price: number, liq: number): Iki => ({
-    en: `Your ${market} ${side} is close to liquidation: $${fmtPrice(price)} against $${fmtPrice(liq)}. Say "close" and I arm the key.`,
-    tr: `${market} ${side} pozisyonun likidasyona yakın: $${fmtPrice(price)}, likidasyon $${fmtPrice(liq)}. "close" de, tuşu kurayım.`,
+    en: `Your ${market} ${side} is close to liquidation: $${fmtPrice(price, 'en')} against $${fmtPrice(liq, 'en')}. Say "close" and I arm the key.`,
+    tr: `${market} ${side} pozisyonun likidasyona yakın: $${fmtPrice(price, 'tr')}, likidasyon $${fmtPrice(liq, 'tr')}. "close" de, tuşu kurayım.`,
   }),
   rankDropped: (label: string, before: number, after: number): Iki => ({
     en: `We slipped out of the top 100 on ${label}: #${before} to #${after}. One good trade climbs back.`,
     tr: `${label} kulvarında ilk 100'ün dışına düştük: #${before} → #${after}. İyi bir işlem geri çıkarır.`,
   }),
   watchMove: (market: MarketId, pct: number): Iki => ({
-    en: `${market} moved ${fmtPct(pct)} in five minutes. Say "brief ${market.toLowerCase()}" for a reading.`,
-    tr: `${market} beş dakikada ${fmtPct(pct)} oynadı. Okuma için "brief ${market.toLowerCase()}" de.`,
+    en: `${market} moved ${fmtPct(pct, 'en')} in five minutes. Say "brief ${market.toLowerCase()}" for a reading.`,
+    tr: `${market} beş dakikada ${fmtPct(pct, 'tr')} oynadı. Okuma için "brief ${market.toLowerCase()}" de.`,
   }),
   conditionHit: (c: { market: MarketId; op: KosulYonu; price: number; then: Yon | null }, price: number): Iki => ({
-    en: `${c.market} is ${c.op} $${fmtPrice(c.price)}, now $${fmtPrice(price)}.${c.then ? ` I filled a ${c.then.toUpperCase()} on ${c.market}. Press the key if you still want it.` : ''}`,
-    tr: `${c.market} $${fmtPrice(c.price)} ${opTr(c.op)}, şimdi $${fmtPrice(price)}.${c.then ? ` ${c.market} için ${c.then.toUpperCase()} formunu doldurdum. Hâlâ istiyorsan tuşa sen bas.` : ''}`,
+    en: `${c.market} is ${c.op} $${fmtPrice(c.price, 'en')}, now $${fmtPrice(price, 'en')}.${c.then ? ` I filled a ${c.then.toUpperCase()} on ${c.market}. Press the key if you still want it.` : ''}`,
+    tr: `${c.market} $${fmtPrice(c.price, 'tr')} ${opTr(c.op)}, şimdi $${fmtPrice(price, 'tr')}.${c.then ? ` ${c.market} için ${c.then.toUpperCase()} formunu doldurdum. Hâlâ istiyorsan tuşa sen bas.` : ''}`,
   }),
   /** Kesim haberi ajanda da söylenir (zildekiyle aynı cümle). */
   cutoff: (rewarded: boolean, summary: Iki): Iki => ({
@@ -185,8 +184,7 @@ export const AGENT_SAYS = {
 
 /** Kesim özeti TR — `kesim.rules` › `buildCutoffRecord` özetinin aynı şekli. */
 export function kesimOzeti(v: Pick<KesimVerisi, 'summary' | 'keys' | 'h2o' | 'gold'>): Iki {
-  const amount = (n: number) => Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })
-  const parts = [v.keys > 0 ? `+${fmtNum(v.keys, 2)} KEYS` : '', v.h2o > 0 ? `+${amount(v.h2o)} H2O` : '', v.gold > 0 ? `+${amount(v.gold)} gold` : ''].filter(Boolean)
+  const parts = [v.keys > 0 ? `+${fmtNum(v.keys, 'tr', 2)} KEYS` : '', v.h2o > 0 ? `+${fmtAmount(v.h2o, 'tr')} H2O` : '', v.gold > 0 ? `+${fmtAmount(v.gold, 'tr')} gold` : ''].filter(Boolean)
   return { en: v.summary, tr: parts.length ? parts.join(' · ') : 'Bu sefer ödenen bir ilk 100\'de sıran yok.' }
 }
 
@@ -222,7 +220,7 @@ export function bildirimMetni(kind: MesajTuru, data: MesajVerisi): { title: Iki;
       const d = data as LikidasyonVerisi
       return {
         title: { en: `Liquidation is close · ${d.market} ${d.side.toUpperCase()}`, tr: `Likidasyon yakın · ${d.market} ${d.side.toUpperCase()}` },
-        body: { en: `Price $${fmtPrice(d.price)}, liquidation at $${fmtPrice(d.liq)}.`, tr: `Fiyat $${fmtPrice(d.price)}, likidasyon $${fmtPrice(d.liq)}.` },
+        body: { en: `Price $${fmtPrice(d.price, 'en')}, liquidation at $${fmtPrice(d.liq, 'en')}.`, tr: `Fiyat $${fmtPrice(d.price, 'tr')}, likidasyon $${fmtPrice(d.liq, 'tr')}.` },
       }
     }
     case 'CUTOFF_REWARD':

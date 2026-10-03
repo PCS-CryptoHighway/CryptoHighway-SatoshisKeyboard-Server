@@ -391,14 +391,21 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       // 2026-10-02 (h.34): bedel oyuncuya sanal $ yazılır (P1X adı görünmez) —
       // `$` YALNIZ şart cümlesindeki o bedeldir ve bedelin kendisine eşittir;
       // başka hiçbir alanda `$` (fiyat etiketi) yok.
-      const bedel = sanalDolarMetni(2_000_000_000);
+      // KARAR 52: her blok kendi dilinin kuralıyla — EN `$20,000,000.00`, TR
+      // `$20.000.000,00` (TR cümlede gold da TR: tek ayraç sistemi).
+      const bedel = sanalDolarMetni(2_000_000_000, 'en');
+      const bedelTR = sanalDolarMetni(2_000_000_000, 'tr');
+      expect(bedel).toBe('$20,000,000.00');
+      expect(bedelTR).toBe('$20.000.000,00');
       expect(k.blok2.kilitli?.sartEN).toContain(`· ${bedel} +`);
-      expect(k.blok2.kilitli?.sartTR).toContain(`· ${bedel} +`);
+      expect(k.blok2.kilitli?.sartTR).toContain(`· ${bedelTR} +`);
+      expect(k.blok2.kilitli?.sartTR).not.toMatch(/\d,\d{3}/);
       const sartsiz = JSON.parse(JSON.stringify(k));
       delete sartsiz.blok2.kilitli.sartEN;
       delete sartsiz.blok2.kilitli.sartTR;
       expect(JSON.stringify(sartsiz)).not.toMatch(/\$\d/);
-      expect(`${k.blok2.kilitli?.sartEN}${k.blok2.kilitli?.sartTR}`.split(bedel).join('')).not.toMatch(/\$\d/);
+      expect(`${k.blok2.kilitli?.sartEN}`.split(bedel).join('')).not.toMatch(/\$\d/);
+      expect(`${k.blok2.kilitli?.sartTR}`.split(bedelTR).join('')).not.toMatch(/\$\d/);
     });
 
     it('mantra bir vaat değil bir SÖZLEŞME cümlesidir', () => {

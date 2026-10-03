@@ -1,0 +1,28 @@
+{
+  "surum": 1,
+  "karar": "DERSLER.md KARAR 52 · KARAR-NOTU-SANAL-DOLAR-2026-10-02.md §3 (a–f) · §4 ortak vektör tablosu",
+  "aciklama": "Sanal $ biçiminin ORTAK vektör tablosu: Server sanalDolarMetni/sanalDolarKisaMetni, iOS SKSanalDolar, RN bicim, web format.ts aynı girdiyle aynı çıktıyı verir. Girdi P1X (1 P1X = 1 cent); istemci $ ile çalışıyorsa girdi/100. Beklenenler node Intl (CLDR) ile ölçüldü: metin = Intl(dil, currency USD); kisa = Intl(dil, currency USD, compact, maximumFractionDigits 1, roundingMode floor), $1000 altı maximumFractionDigits 0. 'NaN' sonlu olmayan girdidir; çıktı '—'. TR kısa biçimde sayı ile harf arasında U+00A0 (bölünmez boşluk) vardır; dosyada karakterin kendisi durur. Negatifte −∞ yuvarlaması kademe atlatır (-99999900 → -$1M), 999.9'a kırpılmaz.",
+  "metin": [
+    { "p1x": 0, "en": "$0.00", "tr": "$0,00" },
+    { "p1x": 10, "en": "$0.10", "tr": "$0,10" },
+    { "p1x": 75, "en": "$0.75", "tr": "$0,75" },
+    { "p1x": -75, "en": "-$0.75", "tr": "-$0,75" },
+    { "p1x": 500, "en": "$5.00", "tr": "$5,00" },
+    { "p1x": 100000, "en": "$1,000.00", "tr": "$1.000,00" },
+    { "p1x": 1000000, "en": "$10,000.00", "tr": "$10.000,00" },
+    { "p1x": 2000000000, "en": "$20,000,000.00", "tr": "$20.000.000,00" },
+    { "p1x": "NaN", "en": "—", "tr": "—" }
+  ],
+  "kisa": [
+    { "p1x": 99900, "en": "$999", "tr": "$999" },
+    { "p1x": -75, "en": "-$1", "tr": "-$1" },
+    { "p1x": 125000, "en": "$1.2K", "tr": "$1,2 B" },
+    { "p1x": -125000, "en": "-$1.3K", "tr": "-$1,3 B" },
+    { "p1x": 125000000, "en": "$1.2M", "tr": "$1,2 Mn" },
+    { "p1x": 99999995, "en": "$999.9K", "tr": "$999,9 B" },
+    { "p1x": -99999900, "en": "-$1M", "tr": "-$1 Mn" },
+    { "p1x": 340000000000, "en": "$3.4B", "tr": "$3,4 Mr" },
+    { "p1x": 100000000000000, "en": "$1T", "tr": "$1 Tn" },
+    { "p1x": "NaN", "en": "—", "tr": "—" }
+  ]
+}

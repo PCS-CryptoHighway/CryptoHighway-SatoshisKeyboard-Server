@@ -353,7 +353,7 @@ export const HEDEF_TURLERI: readonly HedefTuru[] = [
     adTR: 'Kervan ilanı',
     dil: 'P1X',
     ornekEN: '$24,000.00 to go',
-    ornekTR: '$24,000.00 kaldı',
+    ornekTR: '$24.000,00 kaldı',
     ilerlemeCubugu: true,
     hatirlatma: true,
     nakitle: false,

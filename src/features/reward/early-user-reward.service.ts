@@ -12,6 +12,7 @@ import { sendNotificationEvent } from '../notification/notification.queue';
 import { NotificationTopic, PaymentProvider, SubscriptionGrantReason, SubscriptionStatus } from '@prisma/client';
 import { addUserItemByCode } from '../user/item/user.item.service';
 import { grantTierRewards } from '../subscription/grant/subscription-grant.service';
+import { ikiDilde, sayiDizesiMetni, sayiMetni } from '../sk-cekirdek/sayi.rules';
 
 /**
  * Early User Reward — İlk 10.000 kullanıcıya **Basic subscription ömür boyu hediye**
@@ -370,9 +371,11 @@ export const tryGrantEarlyUserReward = async (userId: string) => {
         topic: NotificationTopic.SYSTEM,
         templateKey: 'early_user_reward',
         data: {
-          amountGold: EARLY_USER_REWARD_GOLD.toString(),
+          // KARAR 52 (i): sayı cihazın dilinde (TR `3.000 Gold`, `10.000 kişilik`);
+          // `#{{playerNumber}}` bir sıra etiketidir, gruplanmaz.
+          amountGold: ikiDilde(dil => sayiDizesiMetni(EARLY_USER_REWARD_GOLD.toString(), dil)),
           playerNumber: playerNumber.toString(),
-          cap: EARLY_USER_TOTAL_SLOTS.toString(),
+          cap: ikiDilde(dil => sayiMetni(EARLY_USER_TOTAL_SLOTS, dil)),
           tier: 'Basic',
         },
       });

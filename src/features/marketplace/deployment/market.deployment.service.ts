@@ -39,7 +39,7 @@ import {
   coinAsgariTutariniDenetle,
   coinFiyatBandiniDenetle,
   coinTutariP1x,
-  emirMiktarMetni,
+  emirMiktarYerel,
   genelAdediCoz,
   gorunumAdedi,
   tabandanCoinMetni,
@@ -566,7 +566,8 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
           orderId: result.id,
           techNetworkId: result.techNetworkId,
           side: result.side,
-          quantity: emirMiktarMetni(result),
+          // KARAR 52 (i): adet cihazın dilinde (dize korunur, float yok).
+          quantity: emirMiktarYerel(result),
           price: result.price?.toString() ?? '',
           expiresAt: result.expiresAt?.toISOString() ?? 'never',
         },
@@ -624,7 +625,7 @@ export async function cancelMarketDeployment(cmd: unknown): Promise<void> {
         orderId: order.id,
         techNetworkId: order.techNetworkId,
         side: order.side,
-        quantity: emirMiktarMetni(order),
+        quantity: emirMiktarYerel(order),
         cancelledAt: cancelledAt.toISOString(),
       },
     }).catch(error => {

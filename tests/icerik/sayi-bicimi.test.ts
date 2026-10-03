@@ -1,0 +1,217 @@
+import fs from 'fs';
+import path from 'path';
+import {
+  fiyatBasamagi,
+  fiyatSayisi,
+  ikiDilde,
+  sayiDizesiMetni,
+  sayiMetni,
+  yuzdeMetni,
+  type SayiDili,
+} from '../../src/features/sk-cekirdek/sayi.rules';
+import { fmtNum, fmtPct, fmtPrice, kesimOzeti, mesajMetni, bildirimMetni } from '../../src/features/sk-ajan/ajan.rules';
+import { sablonVerisi } from '../../src/features/sk-ajan/ajan.bildirim';
+import { engelMetni, keysMetni } from '../../src/features/sk-forge/engel.rules';
+import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
+import { fmtAmount, fmtKeys } from '../../src/features/sk-kesim/kesim.rules';
+
+/**
+ * SAYI BİÇİMİ — fiyat, Gold, KEYS, adet, yüzde her dilde o dilin kuralıyla
+ * (KARAR 52 i · ikinci dilim · 2026-10-02).
+ *
+ * ═══ NİYE VAR ════════════════════════════════════════════════════════════
+ * İlk dilim sanal $'ı dile bağladı; aynı TR cümlede fiyat, KEYS ve gold
+ * hâlâ en-US yazılıyordu (ajan "SOL $150.000 altında" — TR okur yüz elli
+ * bin okur; kesim özeti "+12.50 KEYS"). Bir TR cümlesinde iki ayraç sistemi
+ * olmaz (not §2 D5).
+ *
+ * ═══ YASA ════════════════════════════════════════════════════════════════
+ * S1 · ORTAK VEKTÖR — `sayi-vektorleri.json` satır satır tutar; tablo boş değil.
+ * S2 · CLDR ÖLÇÜMÜ — tablonun beklenenleri Intl ile yeniden basılır.
+ * S3 · TARAMA — 20.000 girdi × 2 dil: `sayiMetni` = Intl decimal (min/max
+ *      hane), `fiyatSayisi` = Intl (fiyatBasamagi hane), `yuzdeMetni` =
+ *      Intl percent exceptZero (yarım komşuları hariç: Intl %'yi ×100 float
+ *      ile kurar), `sayiDizesiMetni` = `sayiMetni` (dize ile sayı aynı yazı).
+ * S4 · KURULAN METİN — ajan, kesim, forge engeli, ödül özeti ve bildirim
+ *      yuvaları TR'de TR, EN'de EN sayı taşır; bir cümlede iki sistem yok.
+ */
+
+type S = { n: number; min?: number; max?: number; en: string; tr: string };
+type D = { s: string; en: string; tr: string };
+const TABLO = JSON.parse(fs.readFileSync(path.join(__dirname, 'sayi-vektorleri.json'), 'utf-8')) as {
+  sayi: S[];
+  fiyat: S[];
+  yuzde: S[];
+  dize: D[];
+};
+const DILLER: readonly SayiDili[] = ['en', 'tr'];
+const YEREL: Record<SayiDili, string> = { en: 'en-US', tr: 'tr-TR' };
+const eksiSifirsiz = (s: string) => s.replace(/^-(?=[%]?0(?:[.,]0+)?%?$)/, '');
+
+const intlSayi = (n: number, d: SayiDili, min: number, max: number) =>
+  eksiSifirsiz(new Intl.NumberFormat(YEREL[d], { minimumFractionDigits: min, maximumFractionDigits: max }).format(n));
+const intlYuzde = (n: number, d: SayiDili) =>
+  new Intl.NumberFormat(YEREL[d], {
+    style: 'percent',
+    signDisplay: 'exceptZero',
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(n / 100);
+
+function girdiler(adet: number): number[] {
+  let x = 0x51d3_a2b7;
+  const rnd = () => {
+    x = (Math.imul(x, 1_103_515_245) + 12_345) >>> 0;
+    return x / 0x1_0000_0000;
+  };
+  const out: number[] = [];
+  for (let i = 0; i < adet; i++) {
+    const v = rnd() * 10 ** Math.floor(rnd() * 13 - 6);
+    out.push(rnd() < 0.3 ? -v : v);
+  }
+  for (const k of [0, 1, 999.995, 1000, 0.01, 0.009999, 1234567.891]) out.push(k, -k);
+  return out.filter(v => !Object.is(v, -0));
+}
+
+describe('S1 · ortak vektör tablosu', () => {
+  it('tablo dolu', () => {
+    expect(TABLO.sayi.length + TABLO.fiyat.length + TABLO.yuzde.length + TABLO.dize.length).toBeGreaterThanOrEqual(20);
+  });
+  it.each(TABLO.sayi.map(s => [`${s.n}/${s.min}-${s.max}`, s] as const))('sayi %s', (_a, s) => {
+    for (const d of DILLER) expect(sayiMetni(s.n, d, { min: s.min, max: s.max })).toBe(s[d]);
+  });
+  it.each(TABLO.fiyat.map(s => [String(s.n), s] as const))('fiyat %s', (_a, s) => {
+    for (const d of DILLER) expect(fiyatSayisi(s.n, d)).toBe(s[d]);
+  });
+  it.each(TABLO.yuzde.map(s => [String(s.n), s] as const))('yuzde %s', (_a, s) => {
+    for (const d of DILLER) expect(yuzdeMetni(s.n, d)).toBe(s[d]);
+  });
+  it.each(TABLO.dize.map(s => [s.s, s] as const))('dize %s', (_a, s) => {
+    for (const d of DILLER) expect(sayiDizesiMetni(s.s, d)).toBe(s[d]);
+  });
+  it('sonlu olmayan sayı uydurulmaz', () => {
+    for (const d of DILLER) {
+      expect(sayiMetni(Number.NaN, d)).toBe('—');
+      expect(yuzdeMetni(Number.POSITIVE_INFINITY, d)).toBe('—');
+    }
+  });
+});
+
+describe('S2 · tablo CLDR ile ölçülmüş', () => {
+  it('Intl her satırı yeniden basar', () => {
+    for (const d of DILLER) {
+      for (const s of TABLO.sayi) expect(`${s.n}:${intlSayi(s.n, d, s.min ?? 0, s.max ?? 2)}`).toBe(`${s.n}:${s[d]}`);
+      for (const s of TABLO.fiyat) {
+        const b = fiyatBasamagi(s.n);
+        expect(`${s.n}:${intlSayi(s.n, d, b, b)}`).toBe(`${s.n}:${s[d]}`);
+      }
+      for (const s of TABLO.yuzde) expect(`${s.n}:${intlYuzde(s.n, d)}`).toBe(`${s.n}:${s[d]}`);
+    }
+  });
+});
+
+describe('S3 · tarama (20.000 girdi × 2 dil)', () => {
+  const G = girdiler(20_000);
+  const HANE: Array<[number, number]> = [[0, 0], [0, 2], [0, 3], [2, 2], [4, 4], [0, 8]];
+
+  it('sayiMetni = Intl decimal', () => {
+    const fark: string[] = [];
+    G.forEach((n, i) => {
+      const [min, max] = HANE[i % HANE.length];
+      for (const d of DILLER) {
+        const a = sayiMetni(n, d, { min, max });
+        const b = intlSayi(n, d, min, max);
+        if (a !== b && fark.length < 5) fark.push(`${n}/${d}/${min}-${max}: ${a} ≠ ${b}`);
+      }
+    });
+    expect(fark).toEqual([]);
+  });
+
+  it('fiyatSayisi = Intl (fiyatBasamagi hane)', () => {
+    const fark: string[] = [];
+    for (const n of G) for (const d of DILLER) {
+      const b = fiyatBasamagi(n);
+      const x = fiyatSayisi(n, d);
+      const y = intlSayi(n, d, b, b);
+      if (x !== y && fark.length < 5) fark.push(`${n}/${d}: ${x} ≠ ${y}`);
+    }
+    expect(fark).toEqual([]);
+  });
+
+  it('yuzdeMetni = Intl percent (yarım komşuları hariç)', () => {
+    const fark: string[] = [];
+    let olculen = 0;
+    for (const n of G) {
+      const yuz = Math.abs(n) * 100;
+      if (Math.abs(yuz - Math.floor(yuz) - 0.5) < 1e-6 || Math.abs(n) > 1e9) continue;
+      olculen++;
+      for (const d of DILLER) {
+        const x = yuzdeMetni(n, d);
+        const y = intlYuzde(n, d);
+        if (x !== y && fark.length < 5) fark.push(`${n}/${d}: ${x} ≠ ${y}`);
+      }
+    }
+    expect(olculen).toBeGreaterThan(15_000);
+    expect(fark).toEqual([]);
+  });
+
+  it('sayiDizesiMetni(toFixed) = sayiMetni (dize ve sayı aynı yazı)', () => {
+    for (const n of G.slice(0, 5_000)) for (const d of DILLER) {
+      expect(sayiDizesiMetni(n.toFixed(2), d)).toBe(sayiMetni(n, d, { min: 2, max: 2 }));
+    }
+  });
+});
+
+describe('S4 · kurulan metin dilin kuralıyla', () => {
+  it('ajan: fiyat ve yüzde TR cümlede TR', () => {
+    const k = mesajMetni('CONDITION_HIT', { conditionId: 'c', market: 'SOL', op: 'below', price: 150, now: 145, then: null });
+    expect(k.en).toContain('$150.000, now $145.000');
+    expect(k.tr).toContain('$150,000 altında, şimdi $145,000');
+    const lq = mesajMetni('LIQUIDATION_CLOSE', { positionId: 'p', market: 'BTC', side: 'long', price: 81108.11, liq: 80000 });
+    expect(lq.en).toContain('liquidation: $81,108.11 against $80,000.00.');
+    expect(lq.tr).toContain('likidasyona yakın: $81.108,11, likidasyon $80.000,00.');
+    const w = mesajMetni('WATCH_MOVE', { market: 'SOL', pct: -9.38 });
+    expect(w.en).toContain('moved -9.38% in');
+    expect(w.tr).toContain('beş dakikada -%9,38 oynadı');
+    const l = bildirimMetni('LIQUIDATION_CLOSE', { positionId: 'p', market: 'BTC', side: 'long', price: 81108.11, liq: 80000 });
+    expect(l?.body.en).toBe('Price $81,108.11, liquidation at $80,000.00.');
+    expect(l?.body.tr).toBe('Fiyat $81.108,11, likidasyon $80.000,00.');
+    expect(fmtNum(1234.5, 'tr', 2)).toBe('1.234,50');
+    expect(fmtPct(0.3, 'tr')).toBe('+%0,30');
+    expect(fmtPrice(0.23257, 'tr')).toBe('0,23257');
+  });
+
+  it('ajan bildirim yuvası fiyatı iki dilde taşır', () => {
+    const v = sablonVerisi('LIQUIDATION_CLOSE', { positionId: 'p', market: 'BTC', side: 'long', price: 81108.11, liq: 80000 });
+    expect(v.price).toEqual({ 'en-US': '81,108.11', 'tr-TR': '81.108,11' });
+    expect(v.liq).toEqual({ 'en-US': '80,000.00', 'tr-TR': '80.000,00' });
+  });
+
+  it('kesim özeti: EN gruplu (prototip fmtKeys/fmtAmount) · TR aynı şekil TR ayraçla', () => {
+    expect(fmtKeys(112_049_000_000)).toBe('1,120.49 KEYS');
+    expect(fmtAmount(1234.5)).toBe('1,234.5');
+    expect(fmtAmount(40)).toBe('40');
+    const o = kesimOzeti({ summary: '+1,234.50 KEYS · +40 H2O · +1,200 gold', keys: 1234.5, h2o: 40, gold: 1200 });
+    expect(o.tr).toBe('+1.234,50 KEYS · +40 H2O · +1.200 gold');
+  });
+
+  it('forge engeli: gold ve KEYS TR cümlede TR', () => {
+    const g = engelMetni({ kod: 'NO_GOLD', gold: 12_500 });
+    expect(g.en).toBe('This step needs 12,500 gold.');
+    expect(g.tr).toBe('Bu adım 12.500 gold ister.');
+    expect(keysMetni(6_720, 'tr')).toMatch(/^0,\d{4} KEYS$/);
+    const k = engelMetni({ kod: 'NO_KEYS', keys: 67_000_000, haveKeys: 0 });
+    expect(k.tr).not.toMatch(/\d\.\d{4} KEYS/);
+    expect(k.en).not.toMatch(/\d,\d{4} KEYS/);
+  });
+
+  it('ödül özeti: Gold ve adet oyuncunun dilinde', () => {
+    expect(odulOzeti([{ type: 'GOLD', amount: 12_000 }], 'tr')).toBe('12.000 Gold');
+    expect(odulOzeti([{ type: 'GOLD', amount: 12_000 }], 'en')).toBe('12,000 Gold');
+    expect(odulOzeti([{ type: 'ITEM', amount: 1_200, itemCode: 'X' }], 'tr')).toBe('1.200× X');
+  });
+
+  it('ikiDilde: bildirim haritası', () => {
+    expect(ikiDilde(d => sayiMetni(10_000, d))).toEqual({ 'en-US': '10,000', 'tr-TR': '10.000' });
+  });
+});

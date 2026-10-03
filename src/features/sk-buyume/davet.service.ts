@@ -41,6 +41,7 @@ import {
   ileriAsama,
   kodBicimiGecerli,
 } from './davet.rules';
+import { ikiDilde, sayiMetni } from '../sk-cekirdek/sayi.rules';
 
 export const ODUL_ANAHTARI = (inviteId: string, taraf: 'inviter' | 'invitee') =>
   `sk-invite-reward:${inviteId}:${taraf}`;
@@ -177,7 +178,7 @@ async function ilerlet(satir: DavetSatiri, now: Date): Promise<boolean> {
       userId: satir.inviterId,
       topic: NotificationTopic.SOCIAL,
       templateKey: 'sk_invite_playing',
-      data: { gold: String(DAVET_ODULU.davetEden) },
+      data: { gold: ikiDilde(dil => sayiMetni(DAVET_ODULU.davetEden, dil)) },
     }).catch((error) => logger.error('sk.invite.notify_failed', { inviteId: satir.id, error: String(error) }));
   }
   return odendi;

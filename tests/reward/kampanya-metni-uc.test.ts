@@ -60,7 +60,7 @@ describe('Rewards kartı açıklaması — P1X adı görünmez, sayı sanal $', 
     await kur([10, 10, 10, 10, 10, 10, 10]);
     const en = await kart('en');
     expect((await kart('tr'))?.description).toBe(
-      'İlk 7 gün boyunca her gün sanal $ olarak $0.10. Geri gelerek kazanılır — burada satın alınacak bir şey yok.',
+      'İlk 7 gün boyunca her gün sanal $0,10. Geri gelerek kazanılır — burada satın alınacak bir şey yok.',
     );
     expect((await kart(undefined))?.description).toBe(en?.description);
   });

@@ -8,7 +8,7 @@ import { resolvePeriodDates } from '../../../utils/time';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { withoutBots } from '../../bots/bot.identity';
 import { getExcludedRewardUserIds } from '../../user/account-link.guard';
-import { odulOzeti, odulItemKodlari } from './odul-ozeti';
+import { odulOzetiYerel, odulItemKodlari } from './odul-ozeti';
 import { periyotEtiketi } from './periyot-etiketi';
 
 /**
@@ -538,7 +538,8 @@ export const distributeLeaderboardRewards = async (
               // F25.13: yerel haritası — cihaz TR ise "GÜNLÜK", EN ise "DAILY".
               period: periyotEtiketi(periodType),
               // F25.14: `Item.name` (kod değil).
-              itemName: odulOzeti(tier.rewards, adlar),
+              // KARAR 52 (h): tutar cihazın dilinde — yerel haritası (`period` gibi).
+              itemName: odulOzetiYerel(tier.rewards, adlar),
               tierName: `#${tier.minRank}-${tier.maxRank}`,
             },
           });

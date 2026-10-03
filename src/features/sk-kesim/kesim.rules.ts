@@ -32,6 +32,7 @@
  * saat dışarıdan (`now`).
  */
 import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
+import { sayiMetni } from '../sk-cekirdek/sayi.rules'
 import { sha256Hex } from '../sk-cekirdek/sha256.rules'
 import { LANE_POOL_KEYS, laneReward, rentInKeys } from '../sk-ilerleme/rewards.rules'
 import { protectionFor } from '../sk-topluluk/legend.rules'
@@ -106,13 +107,17 @@ export type CutoffInput = {
 const toKey = (keys: number) => Math.round(keys * KEY_PER_KEYS)
 const iki = (n: number) => Math.round(n * 100) / 100
 
-/** `fmtKeys(n, 2)` karşılığı: keyUnits → "120.49 KEYS". */
+/**
+ * Prototip `fmtKeys(n, 2)`: keyUnits → "1,120.49 KEYS" (sabit hane, gruplu).
+ * `summary` EN'dir; TR'si ajan `kesimOzeti`nde aynı biçimleyiciyle (KARAR 52).
+ * Önceki `toFixed` kopyası gruplamıyordu (prototipten sapma).
+ */
 export function fmtKeys(keyUnits: number, digits = 2): string {
-  return `${(keyUnits / KEY_PER_KEYS).toFixed(digits)} KEYS`
+  return `${sayiMetni(keyUnits / KEY_PER_KEYS, 'en', { min: digits, max: digits })} KEYS`
 }
-/** `fmtAmount(n, 2)` karşılığı. */
+/** Prototip `fmtAmount(n, 2)`: 0–2 hane, gruplu ("40 H2O", "12.5 gold"). */
 export function fmtAmount(n: number, digits = 2): string {
-  return n.toFixed(digits)
+  return sayiMetni(n, 'en', { min: 0, max: digits })
 }
 
 // Pure: final boards in, the lines and totals that land in the wallet out.

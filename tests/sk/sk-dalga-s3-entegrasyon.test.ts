@@ -354,7 +354,9 @@ describe('E8–E11 · (f) Classic SK_1 kapanışı 1.3 yan etkilerini korur', ()
     expect(k).toBeTruthy();
     const b = bildirimler(CL2, 'trade_tp_hit');
     expect(b).toHaveLength(1);
-    expect(b[0]![0].data).toMatchObject({ symbol: 'BTC', price: '105000.00', level: '105000.00' });
+    // KARAR 52 (i): fiyat yuvası iki dilli harita, her dil kendi ayracıyla.
+    const f = { 'en-US': '105,000.00', 'tr-TR': '105.000,00' };
+    expect(b[0]![0].data).toMatchObject({ symbol: 'BTC', price: f, level: f });
     expect(lbKayitlari(id)).toHaveLength(1);
     expect(seriCagrilari(CL2)).toHaveLength(0);
     expect(tikler(CL2)).toHaveLength(0);

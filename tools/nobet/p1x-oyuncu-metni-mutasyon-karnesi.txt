@@ -1,26 +1,21 @@
-P1X OYUNCU METNİ — MUTASYON KARNESİ · 2026-10-02 (dal sk-odul-metin, test DB cryptohighway_sk_odulmetin_test, Redis 6424)
-nöbet: tests/icerik/p1x-oyuncu-metni.test.ts + tests/reward/kampanya-metni-uc.test.ts
-M0    taban                                                     YESIL    16/16
-M1    Y2/Y4 tohum açıklaması P1X literaline döndü               KIRMIZI  TUTTU
-M2    Y1 ⓘ EN sayfasında P1X                                    KIRMIZI  TUTTU
-M3    Y1 ⓘ TR sayfasında P1X                                    KIRMIZI  TUTTU
-M4    Y2 künye şablonu P1X                                      KIRMIZI  TUTTU
-M5    Y2 gün defteri cümlesi (birleştirilmiş dize) P1X          KIRMIZI  TUTTU
-M6    Y3 HttpError mesajı P1X                                   KIRMIZI  TUTTU
-M7    Y4 kampanya içerik metni P1X                              KIRMIZI  TUTTU
-M8    Y4 ödül özeti P1X yazıyor                                 KIRMIZI  TUTTU
-M9    Y4 biçimleyici ÷100 yapmıyor (sayı 100 kat)               KIRMIZI  TUTTU
-M10   Y4 TR onaysız açıldı (KARAR 23 onayı ayrı)                KIRMIZI  TUTTU
-M11   Y5 istisna bayat (birim artık P1X değil)                  KIRMIZI  TUTTU
-M12   Y6 vakum: tarayıcı oyuncu alanı görmüyor                  KIRMIZI  TUTTU
-M13   uç eski DB metnini geçiriyor (içerik kaynağı atlandı)     KIRMIZI  TUTTU
-M14   uç günlük ödülü uyduruyor (ortalama)                      KIRMIZI  TUTTU
-K1    KONTROL: yorumdaki P1X oyuncuya gitmez                    YESIL    TUTTU
-K2    KONTROL: iç defter açıklaması oyuncuya gitmez             YESIL    TUTTU
-TUTTU 16/16 · KACIRDI 0 · UYGULANMADI 0
-(ilk koşu: M11 KAÇIRDI — Y5 JSON anahtar adını da sayıyordu; M12 derlenmeyen mutasyondu. İkisi onarıldı, ikinci koşu yukarıda.)
-── İKİNCİ TUR (origin/sk 6c49776c birleşimi 40242d10 sonrası; Redis 6426) ──
-Server-3'ün getirdiği 31 isabet (ⓘ ch/overlay EN+TR, terminal.klasik HttpError) sanal $'a çevrildi; taban yeşil.
+# p1x-oyuncu-metni-mutasyon.py · 2026-10-03 · dal sk-sanal-dolar-2 @ 4d8c528c · test DB cryptohighway_sk_sanaldolar_test + Redis 6443
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       17 passed, 17 total
+M1    Y2/Y4 tohum açıklaması P1X literaline döndü bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 15 passed, 17 total
+M2    Y1 ⓘ EN sayfasında P1X                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M3    Y1 ⓘ TR sayfasında P1X                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M4    Y2 künye şablonu P1X                     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M5    Y2 gün defteri cümlesi (birleştirilmiş dize) P1X bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M6    Y3 HttpError mesajı P1X                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M7    Y4 kampanya içerik metni P1X             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 12 passed, 17 total
+M8    Y4 ödül özeti P1X yazıyor                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M9    Y4 biçimleyici ÷100 yapmıyor (sayı 100 kat) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       8 failed, 9 passed, 17 total
+M10   Y4 TR onayı düştü (TR oyuncu EN okur)    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 15 passed, 17 total
+M11   Y5 istisna bayat (birim artık P1X değil) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M12   Y6 vakum: tarayıcı oyuncu alanı görmüyor bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 16 passed, 17 total
+M13   uç eski DB metnini geçiriyor (içerik kaynağı atlandı) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 14 passed, 17 total
+M14   uç günlük ödülü uyduruyor (ortalama)     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 15 passed, 17 total
+K1    KONTROL: yorumdaki P1X oyuncuya gitmez   bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       17 passed, 17 total
+K2    KONTROL: iç defter açıklaması (description) oyuncuya gitmez bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       17 passed, 17 total
 TUTTU 16/16 · KACIRDI 0 · UYGULANMADI 0
 
 ── 2026-10-02 · Server-T dalgası (dal sk-dalga-t, test DB cryptohighway_sk_dalgat_test, Redis 6428) ──

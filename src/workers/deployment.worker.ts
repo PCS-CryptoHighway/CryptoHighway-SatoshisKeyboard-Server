@@ -20,6 +20,7 @@ import {
 import { terminalFiyatKaynagi, type TerminalFiyatKaynagi } from '../features/sk-terminal/terminal.fiyat';
 import { klasikPazari } from '../features/sk-terminal/terminal.klasik.pazar';
 import { klasikSk1Doldur } from '../features/sk-terminal/terminal.klasik';
+import { ikiDilde, sayiDizesiMetni } from '../features/sk-cekirdek/sayi.rules';
 
 type Deps = {
   prisma: any;
@@ -391,7 +392,7 @@ export class DeploymentWorker {
           // ama iOS 2026-04-28'den beri kartı `direction`dan yazıyor ⇒ mühür
           // kendi amacının tersini üretiyordu. Tek kaynak: sanitize-side.ts.
           side: yonKelimesi ?? '',
-          price: filled.toFixed(2),
+          price: ikiDilde(dil => sayiDizesiMetni(filled.toFixed(2), dil)),
           path: 'market',
         },
       });
