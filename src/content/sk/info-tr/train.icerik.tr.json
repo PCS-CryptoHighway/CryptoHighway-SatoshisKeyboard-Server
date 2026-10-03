@@ -1,7 +1,7 @@
 {
  "grup": "train",
  "dil": "tr",
- "durum": "onayli",
+ "durum": "pending",
  "kaynak": "el — train.icerik.json'un Türkçesi; aynı turda yazıldı (TS-4). train.ders.* TR'si pilotların data-tr metninden. Onay yazanın işi değil: TR denetimi M5 S6-b'.",
  "sayfalar": {
   "train.page": {
@@ -219,8 +219,8 @@
     "Kısa yol: mesafe ≈ 1/L − m.",
     "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti kâr/zarardan düşer.",
     "Likidasyon tüm teminatı alır, çıkış ücreti içinde.",
-    "Her funding anında funding: adet × mark price × gerçek oran; oran 0'dan büyükse long short'a öder, küçükse tersi. Önce bakiyeden, yetmezse teminattan düşer. Ücret yok.",
-    "Dolum = son BTCUSDT perpetual işlemi; likidasyon = mark price. ATR(14) = kapanmış saatlik mark mumlarının Wilder yumuşatmalı ortalama gerçek aralığı."
+    "Her funding anında funding: adet × mark fiyatı × gerçek oran; oran 0'dan büyükse long short'a öder, küçükse tersi. Önce bakiyeden, yetmezse teminattan düşer. Ücret yok.",
+    "Dolum = son BTCUSDT perpetual işlemi; likidasyon = mark fiyatı. ATR(14) = kapanmış saatlik mark mumlarının Wilder yumuşatmalı ortalama gerçek aralığı."
    ],
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   }

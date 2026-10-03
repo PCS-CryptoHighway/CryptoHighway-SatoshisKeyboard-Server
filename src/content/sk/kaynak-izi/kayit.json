@@ -2730,7 +2730,7 @@
    "balon": {
     "kisa": {
      "en": "Liquidation lesson: leverage 1–50× (start 25×), danger at 1 ATR from liquidation, colors change at 1 and 3 ATR.",
-     "tr": "Tasfiye dersi: kaldıraç 1–50× (başlangıç 25×), tasfiyeye 1 ATR kala tehlike, renkler 1 ve 3 ATR'de değişir."
+     "tr": "Likidasyon dersi: kaldıraç 1–50× (başlangıç 25×), likidasyona 1 ATR kala tehlike, renkler 1 ve 3 ATR'de değişir."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -4840,7 +4840,7 @@
    "balon": {
     "kisa": {
      "en": "App internals: liquidation price comes from the server, prices pass through the game's proxy, ticks every 1 s, 1 m or 1 h.",
-     "tr": "Uygulamanın iç yapısı: tasfiye fiyatı sunucudan, fiyatlar oyunun ara sunucusundan, tick'ler 1 sn, 1 dk ya da 1 saat."
+     "tr": "Uygulamanın iç yapısı: likidasyon fiyatı sunucudan, fiyatlar oyunun ara sunucusundan, tick'ler 1 sn, 1 dk ya da 1 saat."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -7105,11 +7105,11 @@
    "balon": {
     "kisa": {
      "en": "Jupiter Perps liquidation price shown as entry × (1 ∓ (1/leverage − 0.2%)).",
-     "tr": "Jupiter Perps tasfiye fiyatı giriş × (1 ∓ (1/kaldıraç − %0,2)) diye gösterilir."
+     "tr": "Jupiter Perps likidasyon fiyatı giriş × (1 ∓ (1/kaldıraç − %0,2)) diye gösterilir."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · liquidation",
-     "tr": "Jupiter Perps belgesi · tasfiye"
+     "tr": "Jupiter Perps belgesi · likidasyon"
     },
     "oyunda": {
      "en": "In game: fees and borrow left out",
@@ -7214,7 +7214,7 @@
    "balon": {
     "kisa": {
      "en": "Manipulation mode: liquidation at 90% of margin, checked 4 times a second; no fees; 1-minute candles, last 2 hours.",
-     "tr": "Manipülasyon modu: tasfiye teminatın %90'ında, saniyede 4 kontrol; ücret yok; 1 dakikalık mum, son 2 saat."
+     "tr": "Manipülasyon modu: likidasyon teminatın %90'ında, saniyede 4 kontrol; ücret yok; 1 dakikalık mum, son 2 saat."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -7285,7 +7285,7 @@
     },
     "kaynak": {
      "en": "Jupiter Perps docs · liquidation",
-     "tr": "Jupiter Perps belgesi · tasfiye"
+     "tr": "Jupiter Perps belgesi · likidasyon"
     },
     "oyunda": null,
     "gercekte": null
@@ -7339,11 +7339,11 @@
    "balon": {
     "kisa": {
      "en": "Liquidation hits when margin minus closing fee and borrow falls to size ÷ 500; borrow slowly pulls the line closer, as on Jupiter.",
-     "tr": "Teminattan kapanış ücreti ve borrow düşülünce büyüklük ÷ 500'e inerse tasfiye olur; borrow çizgiyi yaklaştırır, Jupiter'deki gibi."
+     "tr": "Teminattan kapanış ücreti ve borrow düşülünce büyüklük ÷ 500'e inerse likide olur; borrow çizgiyi yaklaştırır, Jupiter'deki gibi."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · liquidation",
-     "tr": "Jupiter Perps belgesi · tasfiye"
+     "tr": "Jupiter Perps belgesi · likidasyon"
     },
     "oyunda": null,
     "gercekte": null
@@ -7451,7 +7451,7 @@
    "balon": {
     "kisa": {
      "en": "CryptoHighway liquidates when the loss equals your margin (100%), with no maintenance buffer; you never lose more than it.",
-     "tr": "CryptoHighway, zarar teminata eşit olunca (%100) tasfiye eder, bakım payı yok; teminattan fazlasını kaybetmezsin."
+     "tr": "CryptoHighway, zarar teminata eşit olunca (%100) likide eder, bakım payı yok; teminattan fazlasını kaybetmezsin."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -7509,11 +7509,11 @@
    "balon": {
     "kisa": {
      "en": "Isolated liquidation price uses Binance's formula: only this position's margin is at risk.",
-     "tr": "İzole tasfiye fiyatı Binance'in formülüyle hesaplanır: yalnız bu pozisyonun teminatı risktedir."
+     "tr": "İzole likidasyon fiyatı Binance'in formülüyle hesaplanır: yalnız bu pozisyonun teminatı risktedir."
     },
     "kaynak": {
      "en": "Binance Support · futures liquidation price",
-     "tr": "Binance Destek · vadeli tasfiye fiyatı"
+     "tr": "Binance Destek · vadeli likidasyon fiyatı"
     },
     "oyunda": null,
     "gercekte": null
@@ -7558,7 +7558,7 @@
    "balon": {
     "kisa": {
      "en": "Liquidation lesson: the 0.1% exit fee comes out of the lost margin; real funding is paid or received at funding times.",
-     "tr": "Tasfiye dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; funding anlarında gerçek funding ödenir ya da alınır."
+     "tr": "Likidasyon dersi: %0,1 çıkış ücreti kaybedilen teminattan çıkar; funding anlarında gerçek funding ödenir ya da alınır."
     },
     "kaynak": {
      "en": "Game rule",
@@ -7682,7 +7682,7 @@
    "balon": {
     "kisa": {
      "en": "Liquidation lesson uses Binance's real BTCUSDT tier-1 maintenance rate, 0.4% (about 3.6% distance at 25×).",
-     "tr": "Tasfiye dersi Binance'in gerçek BTCUSDT 1. kademe bakım oranını kullanır: %0,4 (25×'te yaklaşık %3,6 mesafe)."
+     "tr": "Likidasyon dersi Binance'in gerçek BTCUSDT 1. kademe bakım oranını kullanır: %0,4 (25×'te yaklaşık %3,6 mesafe)."
     },
     "kaynak": {
      "en": "Binance Futures leverage & margin table",
@@ -10038,7 +10038,7 @@
    "balon": {
     "kisa": {
      "en": "Satoshi's Keyboard perps: triggers run liquidation → SL → TP → trailing; slippage BTC/ETH 1 bp, SOL 2, JUP 6.",
-     "tr": "Satoshi's Keyboard perps: tetik sırası tasfiye → SL → TP → trailing; kayma BTC/ETH 1 bp, SOL 2, JUP 6."
+     "tr": "Satoshi's Keyboard perps: tetik sırası likidasyon → SL → TP → trailing; kayma BTC/ETH 1 bp, SOL 2, JUP 6."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -11534,7 +11534,7 @@
    "balon": {
     "kisa": {
      "en": "Funding: size × mark price × the real rate at each funding time; above 0 longs pay. From your balance first, then margin. No fee.",
-     "tr": "Funding: her funding anında adet × mark price × gerçek oran; 0'dan büyükse long öder. Önce bakiyeden, sonra teminattan. Ücret yok."
+     "tr": "Funding: her funding anında adet × mark fiyatı × gerçek oran; 0'dan büyükse long öder. Önce bakiyeden, sonra teminattan. Ücret yok."
     },
     "kaynak": {
      "en": "Binance Futures FAQ · funding rates",
@@ -11582,7 +11582,7 @@
    "balon": {
     "kisa": {
      "en": "P08 trades the BTCUSDT perpetual: fills at the last perp trade, liquidation triggered by the mark price, as on Binance Futures.",
-     "tr": "P08 BTCUSDT perpetual'da işler: dolum son perp işleminden, tasfiyeyi mark price tetikler — Binance Vadeli'deki gibi."
+     "tr": "P08 BTCUSDT perpetual'da işler: dolum son perp işleminden, likidasyonu mark fiyatı tetikler — Binance Vadeli'deki gibi."
     },
     "kaynak": {
      "en": "Binance USDⓈ-M public market data",

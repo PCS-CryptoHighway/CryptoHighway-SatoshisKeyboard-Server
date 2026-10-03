@@ -5,7 +5,7 @@
  "kalip": "tasfiye",
  "yol": "risk-yolu",
  "durum": "denetimli",
- "durumTr": "onayli",
+ "durumTr": "pending",
  "icerikSurumu": 1,
  "sabitler": {
   "FEE": { "deger": 0.001, "kaynakIzi": "UCT88WB1" },
@@ -113,10 +113,10 @@
     "Likidasyonda kaybın: teminat + açılış ücreti.",
     "Funding: funding anlarında gerçek oranla ödenir.",
     "Oran > 0: long öder, short alır; < 0 ise tersi.",
-    "Funding = adet × mark price × oran. Ücret yok.",
+    "Funding = adet × mark fiyatı × oran. Ücret yok.",
     "Önce bakiyeden, yetmezse teminattan düşer.",
     "Dolum: son BTCUSDT perpetual işlemi.",
-    "Likidasyonu mark price tetikler.",
+    "Likidasyonu mark fiyatı tetikler.",
     "Likidasyon tam çizgi fiyatından dolar.",
     "ÇEVRİMDIŞI: açılış kilitlenir, mesafe durur.",
     "Öğrenildi: aç, açıkken kaldıracı oynat, ⓘ'yi oku."
