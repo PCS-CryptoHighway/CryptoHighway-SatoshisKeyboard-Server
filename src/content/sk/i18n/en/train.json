@@ -35,7 +35,7 @@
  "eylem.basla": "START",
  "eylem.yeniSefer": "START A NEW CAMPAIGN",
  "hata.MARKET_OFFLINE": "OFFLINE · no live price, no round opens.",
- "hata.LESSON_LOCKED": "Locked: the condition is written above.",
+ "hata.LESSON_LOCKED": "Not yet: the condition is written above.",
  "hata.WINDOW_CLOSED": "The decision window has closed.",
  "hata.ROUND_CLOSED": "This round is already closed.",
  "hata.CAMPAIGN_CLOSED": "This campaign has already ended.",

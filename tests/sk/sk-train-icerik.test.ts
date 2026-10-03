@@ -236,11 +236,11 @@ describe('İ6 · i18n train grubu', () => {
     for (const t of DERS_TURLERI) expect([t, typeof en[`kart.tur.${t}`]]).toEqual([t, 'string']);
   });
 
-  it('D9: tek seri — Daily Streak; TR adı ⓘ bar.streak başlığıyla aynı', () => {
-    const bilgiTr = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info-tr/bar.icerik.tr.json'), 'utf8'));
-    const trBaslik = JSON.stringify(bilgiTr).match(/"bar\.streak":\s*\{\s*"baslik":\s*"([^"]+)"/)?.[1];
+  it('D9: tek seri — Daily Streak; kanonik ad iki dilde aynı (KARAR 60)', () => {
+    // KARAR 60 (a)(b): rolün adı her yüzeyde Daily Streak, EN = TR. ⓘ `bar.streak` TR başlığı
+    // ("Günlük Seri") aynı karara RC2 D2 diliminde çekilir; o gelince bu satır başlıkla da eşlenir.
     expect(en['etiket.seri']).toBe('Daily Streak');
-    expect(tr['etiket.seri']).toBe(trBaslik);
+    expect(tr['etiket.seri']).toBe('Daily Streak');
     const tum = [...Object.values(en), ...Object.values(tr)].join('\n');
     expect(/TRAIN STREAK|\bQUIZ\b/i.test(tum)).toBe(false);
   });

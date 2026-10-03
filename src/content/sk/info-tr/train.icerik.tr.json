@@ -11,7 +11,7 @@
     "Tur tek denemedir. Sefer, günlere yayılabilen tur dizisidir. Defter her turu ve ücreti listeler; karne biten seferi özetler.",
     "Her dersin kendi VIRTUAL $ bakiyesi vardır. Cüzdanına hiç dokunulmaz.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
-    "Kendin açtığın ve gerçek mumla kapanan tur, kazansan da kaybetsen de Günlük Seri'ne sayılır.",
+    "Kendin açtığın ve gerçek mumla kapanan tur, kazansan da kaybetsen de Daily Streak'ine sayılır.",
     "Seri günü, kararı verdiğin UTC günüdür; bir gün bir kez sayılır.",
     "Canlı fiyat yoksa: ÇEVRİMDIŞI, yeni bir şey açılmaz. Açık tur bekler; kaçan mumlar borsanın gerçek geçmiş kaydından okunur.",
     "O kayıt da okunamazsa tur VOID olur: defterinde kalır, hiçbir şeye sayılmaz.",
@@ -68,7 +68,7 @@
    "nedir": "TRUE MIND'ın, kendi ekranında tutulan aynı puan: gün be gün gelip hareket etmenin ölçüsü.",
    "nasil": [
     "Hareket: biten bir LFA zinciri (Omegatsu), Item Terminal'de piyasa fiyatından bir işlem ya da kapanan bir Pro pozisyonu.",
-    "Train turları burada hareket sayılmaz: Günlük Seri'ne sayılır, TRUE MIND'a değil.",
+    "Train turları burada hareket sayılmaz: Daily Streak'ine sayılır, TRUE MIND'a değil.",
     "Taban 1. Asla altına inmez.",
     "Hiçbir şey ödemez: Gold yok, eşya yok."
    ],
@@ -140,7 +140,7 @@
     "Kırılım: canlı fiyat aralığın tepesini aşar ya da tabanını deler. 60 saniyen var, mumun kapanışını hiç geçmez.",
     "Hemen gir: kırılım yönünde, canlı fiyattan VIRTUAL $1.000.",
     "Bekle: kırılım mumu dışarıda kapanır VE hacmi 20 mum ortalamasını aşarsa girersin. Giriş o kapanıştan.",
-    "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Günlük Seri'ye sayılmaz.",
+    "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Daily Streak'e sayılmaz.",
     "Puan: kırılım mumundan 5 mum (75 dakika) sonra. Kapanış seviyenin ötesindeyse TUTTU, değilse GERİ DÖNDÜ. Pozisyon orada kapanır; sen yokken de.",
     "Her dolum %0,1 ücret öder (VIRTUAL $)."
    ],
