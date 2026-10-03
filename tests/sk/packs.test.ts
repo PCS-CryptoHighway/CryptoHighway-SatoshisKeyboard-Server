@@ -76,8 +76,8 @@ describe('SK paketleri (saf)', () => {
     }
   })
 
-  it('P4 · katalog aynası + geri alım penceresi', () => {
-    const k = paketKatalogu()
+  it('P4 · katalog aynası + geri alım penceresi; KEYS sütunu yalnız keysAcik (KARAR 55)', () => {
+    const k = paketKatalogu(false, true)
     expect(k.map((p) => p.id)).toEqual(['scroll', 'cosmetic'])
     for (const p of k) {
       const kaynak = PACK_BY_ID[p.id]
@@ -88,6 +88,12 @@ describe('SK paketleri (saf)', () => {
         h2o: paketBedeli(kaynak, 'h2o').buyback,
         keys: paketBedeli(kaynak, 'keys').buyback,
       })
+    }
+    // KARAR 55 (b–c): varsayılan ve keysAcik=false → `keys` anahtarı HİÇ yok (üç kayıtta da).
+    for (const kapali of [paketKatalogu(), paketKatalogu(true, false)]) {
+      for (const p of kapali) {
+        for (const kayit of [p.price, p.chainFee, p.buyback]) expect(Object.keys(kayit).sort()).toEqual(['gold', 'h2o'])
+      }
     }
     expect(GERI_ALIM_PENCERESI_MS).toBe(60_000)
     const t = 1_000_000

@@ -39,7 +39,7 @@
    "zincir": "both",
    "nedir": "Packs here are opened with in-game currency: gold, H2O or KEYS.",
    "nasil": [
-    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS.",
+    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS. Packs show the KEYS column only while a ranking that pays KEYS is open.",
     "These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds."
    ],
    "prototip": "Prices and odds come from the game server; if your balance is short, the opening is refused and nothing is taken.",

@@ -28,6 +28,9 @@
  *       sayfası alınca `pending`e döndü; `wallet` da (`wallet.keys` yeniden KEYS, orkestra W5-ekonomi).
  *       `train` (TS-4, 2026-10-02): Train ⓘ el yazısı grubu (15 sayfa) `pending` doğdu;
  *       TR onayı M5 S6-b' (yazan onaylamaz).
+ *       KARAR 55 (2026-10-02, `sk-keys-paket`): `packs.currency` + `wallet.keys`
+ *       "KEYS sütunu yalnız KEYS ödeyen sıralama açıkken" cümlesini aldı → `packs`
+ *       ve `wallet` `pending`e döndü; onay KARAR 23 bağımsız TR denetiminde.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -77,7 +80,9 @@ describe('TR dil anahtarı', () => {
     expect(index.tr).toEqual({ durum, onayli, bekleyen });
   });
 
-  it('D4 — bekleyen yalnız train (dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2` ayrı turunda onaylandı, 2026-10-02; train TS-4 TR onayı M5 S6-b\' bekliyor)', () => {
-    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(['train']);
+  it('D4 — bekleyen yalnız packs + train + wallet (dokuz S5-ⓘ grubu `sk-tr-onay`, overlay + btcfall `sk-tr-onay2` ayrı turunda onaylandı, 2026-10-02; train TS-4 TR onayı M5 S6-b\' bekliyor; packs/wallet KARAR 55 cümlesiyle döndü)', () => {
+    expect(TR.filter((d) => d.durum !== 'onayli').map((d) => d.grup).sort()).toEqual(
+      ['packs', 'train', 'wallet'],
+    );
   });
 });

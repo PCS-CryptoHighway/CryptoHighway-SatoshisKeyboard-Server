@@ -37,6 +37,15 @@
  *  %85'i; satın alma yolu değil, h.42 invaryantı yerinde). KEYS yalnız
  *  kazanılır → ödül kökeni `EARNED`.
  *
+ * ═══ KEYS SÜTUNU YÜKLEMİ (DERSLER KARAR 55, 2026-10-02) ═══════════════════
+ *  Tek yüklem `keysKazanilir()` (`sk-kesim/kesim.kaynak`, async; sahibi
+ *  `sk-craft-kulvar`: KEYS ödeyen bir kulvar açık mı). Katalog `keys`i yalnız doğruyken taşır;
+ *  yanlışken `currency: 'keys'` → 409 `PACK_CURRENCY_CLOSED` — kilit altında,
+ *  aynı `openingId`in eski cevabından SONRA, geçide gitmeden: hiçbir şey
+ *  yazılmaz, `keyUnits` ve `EconomyMutation` değişmez. Sunucu göstermediği
+ *  parayı kabul etmez (gizlemek istemcinin yumuşak sınırı; ret sert sınır).
+ *  Geri alım yüklemden bağımsızdır: oyuncunun kendi KEYS'idir.
+ *
  * ═══ HEDİYE PAKETİ (S2-k) ════════════════════════════════════════════════
  *  Cüzdan başına BİR KEZ ücretsiz Cosmetic Pack (prototip `openPack({gift})`).
  *  Tekillik üç katlı: geçit anahtarı `sk-pack-gift:<uid>` (ilk yazı; ikinci
@@ -64,6 +73,8 @@ import { atisDTO, zarAt } from '../sk-zar/zar.service';
 import { bagliMi, hesapGerekli } from '../sk-ilerleme/hesap';
 import type { ItemOrigin } from '../user/item/user.item.service';
 import { addUserItemByCode, consumeUserItemByCode } from '../user/item/user.item.service';
+import { keysKaynakSatiri } from '../sk-forge/engel.rules';
+import { keysKazanilir } from '../sk-kesim/kesim.kaynak';
 import {
   GERI_ALIM_PENCERESI_MS,
   HEDIYE_PAKETI,
@@ -214,8 +225,11 @@ async function sonrakiAcilisMs(uid: string, o: { createdAt: Date; id: string }):
  * döner; hediye `available: false` (açılış zaten `ACCOUNT_REQUIRED` der).
  */
 export async function paketListesi(uid: string): Promise<PaketDTO[]> {
-  const w = await prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true, giftPackOpenedAt: true } });
-  return paketKatalogu(w?.connectedAt != null && w.giftPackOpenedAt == null);
+  const [w, keysAcik] = await Promise.all([
+    prisma.skWallet.findUnique({ where: { userId: uid }, select: { connectedAt: true, giftPackOpenedAt: true } }),
+    keysKazanilir(),
+  ]);
+  return paketKatalogu(w?.connectedAt != null && w.giftPackOpenedAt == null, keysAcik);
 }
 
 export interface AcGirdisi {
@@ -224,6 +238,16 @@ export interface AcGirdisi {
   currency: PaketParasi;
   /** S2-k · hediye paketi (yalnız Cosmetic; ücretsiz; cüzdan başına bir kez). */
   gift?: boolean;
+}
+
+/**
+ * KARAR 55 (d): yüklem yanlışken KEYS ile açılış reddedilir. Cümle KEYS'in
+ * kaynak satırıyla aynı (`keysKaynakSatiri`, rol kuralı); TR KARAR 23 denetimini bekler.
+ */
+function keysKapali(): HttpError {
+  const kaynak = keysKaynakSatiri(false);
+  const metin = { en: `KEYS can’t open packs yet. ${kaynak.en}`, tr: `KEYS ile henüz paket açılamaz. ${kaynak.tr}` };
+  return new HttpError(409, metin.en, { currency: 'keys', ...metin }, 'PACK_CURRENCY_CLOSED');
 }
 
 const hediyeKullanildi = () =>
@@ -268,6 +292,8 @@ export async function paketAc(
   }
   // Hediye açılışı gold diye kaydedilir (prototip); istekteki para yok sayılır.
   const para: PaketParasi = gift ? 'gold' : g.currency;
+  // KARAR 55: yüklem transaction DIŞINDA okunur (kendi sorgusu var); ret kilit altında, tekrardan sonra.
+  const keysKapaliMi = para === 'keys' && !(await keysKazanilir());
 
   let sonuc: { satir: AcilisSatiri; created: boolean };
   try {
@@ -278,6 +304,8 @@ export async function paketAc(
         include: ACILIS_ILISKILERI,
       });
       if (once) return { satir: once, created: false };
+      // KARAR 55 (d): katalog göstermediği parayı kabul etmez — geçitten ÖNCE, yazım yok.
+      if (keysKapaliMi) throw keysKapali();
 
       const bedel = gift ? { price: 0, chainFee: 0, buyback: hediyeBedeli().buyback } : paketBedeli(pack, para);
       const toplam = bedel.price + bedel.chainFee;

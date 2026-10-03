@@ -1,0 +1,37 @@
+SK KEYS İLE PAKET · TEK YÜKLEM · MUTASYON KARNESİ (KARAR 55, 2026-10-02)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-keys-paket.test.ts → YEŞİL  (Tests:       5 passed, 5 total)
+M0 · dokunulmamış ağaç · tests/sk/sk-kesim.test.ts → YEŞİL  (Tests:       24 passed, 24 total)
+Y1 · katalog yüklemi okumaz · tests/sk/sk-keys-paket.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('KY1'): EVET
+      ● KARAR 55 · paket + cüzdan + forge (gerçek DB) › KY1 · yüklem yanlış: katalogda keys yok, keysEarnable false, POST keys 409 PACK_CURRENCY_CLOSED yazımsız
+Y2 · POST yüklemi okumaz · tests/sk/sk-keys-paket.test.ts
+    ✓ KIRMIZI — Tests:       2 failed, 3 passed, 5 total
+    kendi testi kırıldı mı ('KY1'): EVET
+      ● KARAR 55 · paket + cüzdan + forge (gerçek DB) › KY1 · yüklem yanlış: katalogda keys yok, keysEarnable false, POST keys 409 PACK_CURRENCY_CLOSED yazımsız
+      ● KARAR 55 · paket + cüzdan + forge (gerçek DB) › KY4 · yüklem sonradan kapanırsa: aynı openingId eski cevap, geri alım çalışır
+Y3 · cüzdan keysEarnable sabit false · tests/sk/sk-keys-paket.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('KY2'): EVET
+      ● KARAR 55 · paket + cüzdan + forge (gerçek DB) › KY2 · yüklem doğru + 0 KEYS: sütun var, keysEarnable true, POST 409 INSUFFICIENT_KEYS yazımsız
+Y4 · forge kaynak satırı yüklemi okumaz · tests/sk/sk-keys-paket.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('KY1'): EVET
+      ● KARAR 55 · paket + cüzdan + forge (gerçek DB) › KY1 · yüklem yanlış: katalogda keys yok, keysEarnable false, POST keys 409 PACK_CURRENCY_CLOSED yazımsız
+Y5 · katalog paraları süzülmez · tests/sk/sk-keys-paket.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('KY1'): EVET
+      ● KARAR 55 · paket + cüzdan + forge (gerçek DB) › KY1 · yüklem yanlış: katalogda keys yok, keysEarnable false, POST keys 409 PACK_CURRENCY_CLOSED yazımsız
+Y6 · KEYS_FORBIDDEN_SOURCES'tan IAP çıkarılır · tests/sk/sk-kesim.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 23 passed, 24 total
+    kendi testi kırıldı mı ('K10c'): EVET
+      ● K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı › K10c · façade: IAP/AD_SSV pozitif KEYS 422 KEYS_NOT_FOR_SALE; bakiye üstü 409 NO_KEYS; bakiye içi düşer
+Y7 · geçici yüklem bugün doğru der · tests/sk/sk-keys-paket.test.ts
+    ✓ KIRMIZI — Tests:       1 failed, 4 passed, 5 total
+    kendi testi kırıldı mı ('KY0'): EVET
+      ● KARAR 55 · yüklem › KY0 · bugün yanlış (mock yok): hiçbir KEYS kulvarı açık değil
+KONTROL · yalnız yorum (yeşil KALMALI) · tests/sk/sk-keys-paket.test.ts
+    ✓ YEŞİL — Tests:       5 passed, 5 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil

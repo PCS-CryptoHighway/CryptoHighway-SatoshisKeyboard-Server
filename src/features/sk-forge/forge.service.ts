@@ -75,6 +75,7 @@ import {
 } from '../sk-zar/zar.service';
 import { consumeUserItemByCode } from '../user/item/user.item.service';
 import { BAKIYE_ENGELLERI, KAYIP_BEYANI, engelMetni, onizle, type Engel, type Onizleme } from './engel.rules';
+import { keysKazanilir } from '../sk-kesim/kesim.kaynak';
 
 export const COPY_SCROLL = 'REFINEMENT_COPY_SCROLL';
 export const BOOST_SCROLL = 'REFINEMENT_BOOST_SCROLL';
@@ -291,13 +292,14 @@ async function onizlemeHesapla(
   copy: boolean,
   materialId: string | null,
 ): Promise<OnizlemeHali> {
-  const [scrolls, gold, usdCents, keyUnits, master, copies] = await Promise.all([
+  const [scrolls, gold, usdCents, keyUnits, master, copies, keysEarnable] = await Promise.all([
     kitOku(db, uid),
     goldOku(db, uid),
     usdCentOku(db, uid),
     keyUnitsOku(db, uid),
     enIyiMaster(db, uid),
     kopyalar(db, uid, k),
+    keysKazanilir(), // KARAR 55 (f); sahibi sk-craft-kulvar
   ]);
   const kopya = !copy && materialId ? (copies.find((c) => c.id === materialId) ?? null) : null;
   const balances = { gold, usdCents, keyUnits };
@@ -309,6 +311,7 @@ async function onizlemeHesapla(
     master,
     scrolls,
     balances,
+    keysEarnable, // KARAR 55 (f): NO_KEYS kaynak satırı
     boost,
     copy,
     // Kimlik verildi ama aday değilse (başka kademe, deneme, başka oyuncu, kendisi): özdeş DEĞİL.

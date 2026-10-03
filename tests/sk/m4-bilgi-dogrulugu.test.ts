@@ -256,8 +256,12 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect(STANDARD_STEPS).toBe(10);
     const [sc, co] = [PACK_BY_ID.scroll, PACK_BY_ID.cosmetic];
     expect(EN['wallet.keys'].nasil![2]).toBe(
-      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s ${STANDARD_STEPS} levels cost none) and on packs: ${sc.price.keys} KEYS for a ${sc.name}, ${co.price.keys} for a ${co.name}, plus a ${sc.chainFee.keys} KEYS fee; spent KEYS leave your balance for good. Design, not in the game yet: spent KEYS joining the company’s stock for sale.`,
+      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s ${STANDARD_STEPS} levels cost none) and on packs: ${sc.price.keys} KEYS for a ${sc.name}, ${co.price.keys} for a ${co.name}, plus a ${sc.chainFee.keys} KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.`,
     );
+    // KARAR 55: "yalnız KEYS ödeyen sıralama açıkken" cümlesi koda bağlı — tek yüklem, katalog onu okur.
+    expect(kaynak('src/features/sk-kesim/kesim.kaynak.ts')).toMatch(/export async function keysKazanilir\(\): Promise<boolean>/);
+    expect(kaynak('src/features/sk-paket/paket.service.ts')).toMatch(/keysKazanilir\(\),\n  \]\);\n  return paketKatalogu\([^)]*, keysAcik\);/);
+    expect(TR['wallet.keys'].nasil![2]).toContain('Paketler KEYS sütununu yalnız KEYS ödeyen bir sıralama açıkken gösterir.');
     expect(co.chainFee.keys).toBe(sc.chainFee.keys);
     expect(TR['wallet.keys'].nasil![2]).toMatch(/^Bugün Paragon dönüşümünden itibaren Quantum Reforge adımlarına/);
     expect(EN['wallet.keys'].prototip).toContain(`returns ${Math.round(BUYBACK_RATE * 100)}% in KEYS`);

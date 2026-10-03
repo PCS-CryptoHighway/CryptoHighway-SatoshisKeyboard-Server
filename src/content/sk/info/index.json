@@ -45,7 +45,6 @@
    "mf",
    "notify",
    "overlay",
-   "packs",
    "perps",
    "profile",
    "quests",
@@ -57,11 +56,12 @@
    "transparency",
    "trial",
    "vote",
-   "wallet",
    "week"
   ],
   "bekleyen": [
-   "train"
+   "packs",
+   "train",
+   "wallet"
   ]
  }
 }

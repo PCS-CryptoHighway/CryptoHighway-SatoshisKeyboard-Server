@@ -108,6 +108,7 @@ import { skAcikMi, skModulAcikMi } from '../sk/sk.service';
 import { klavyeDTO, klavyeYarat, kusanilmisKlavye, type SkKeyboardDTO } from '../sk-klavye/klavye.service';
 import { skCuzdanDurt } from './cuzdan.socket';
 import { trialBaslat } from '../sk-ilerleme/deneme.service';
+import { keysKazanilir } from '../sk-kesim/kesim.kaynak';
 import { bagliSatir } from '../sk-ilerleme/hesap';
 import { isRewardEligible } from '../user/account-link.guard';
 import { linkGuestAccount } from '../user/guest.service';
@@ -169,6 +170,13 @@ export interface CuzdanDurumu {
 /** §4.5 genişlemesi — bakiye, kuşanılmış klavye, kit, SK etkinliği. */
 export interface CuzdanGovdesi extends CuzdanDurumu {
   balances: { usdCents: number; gold: number; h2oCenti: number; keyUnits: number };
+  /**
+   * DERSLER KARAR 55 (c, f): KEYS bugün kazanılabilir mi — KEYS ödeyen bir
+   * kesim kulvarı açık mı (`sk-kesim/kesim.kaynak` › `keysKazanilir`, sahibi `sk-craft-kulvar`;
+   * paket kataloğunun `keys` sütunuyla AYNI yüklem). İstemci KEYS kaynak
+   * satırını buradan seçer. Add-only.
+   */
+  keysEarnable: boolean;
   keyboard: { equipped: SkKeyboardDTO | null };
   starterKit: { grantedAt: string | null };
   activity: Array<{
@@ -308,7 +316,7 @@ export async function skBakiyeleri(uid: string): Promise<CuzdanGovdesi['balances
 
 /** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
 async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
-  const [balances, klavye, cuzdan, etkinlik] = await Promise.all([
+  const [balances, klavye, cuzdan, etkinlik, keysEarnable] = await Promise.all([
     skBakiyeleri(uid),
     prisma.skKeyboard.findFirst({ where: { userId: uid, equipped: true } }),
     prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
@@ -319,10 +327,12 @@ async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
       take: ETKINLIK_SAYISI,
       select: { kind: true, deltaP1x: true, deltaGold: true, itemsJson: true, createdAt: true },
     }),
+    keysKazanilir(),
   ]);
   return {
     ...taban,
     balances,
+    keysEarnable,
     keyboard: { equipped: klavye ? klavyeDTO(klavye) : null },
     starterKit: { grantedAt: cuzdan?.kitGrantedAt?.toISOString() ?? null },
     activity: etkinlik.map((m) => ({

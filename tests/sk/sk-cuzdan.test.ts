@@ -160,6 +160,8 @@ describe('/sk/wallet', () => {
       connectPrompt: { canAsk: true, asksLeft: 2 },
       // §4.5 (M2): misafirde kit yok, klavye yok, SK etkinliği yok · S2-e': KEYS 0
       balances: { usdCents: 3_000, gold: r.body.balances.gold, h2oCenti: 0, keyUnits: 0 },
+      // KARAR 55 (c): KEYS ödeyen kulvar takılı değil → false (açık hâl: sk-keys-paket KY2)
+      keysEarnable: false,
       keyboard: { equipped: null },
       starterKit: { grantedAt: null },
       activity: [],
