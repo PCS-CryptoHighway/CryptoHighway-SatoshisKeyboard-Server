@@ -16,10 +16,11 @@ import path from 'path';
  * ═══ YASA ════════════════════════════════════════════════════════════════
  * T1 · TR metinde en-US grubu (`$10,000`), en-US ondalığı (`$0.10`), EN kısa
  *      harfi (`$2,5M` · `$150K` — TR `$2,5 Mn` · `$150 B`), sonda `$`
- *      (`1.000 $` — `$` önde, KARAR 52 c) ve çift birim (`$10.000 sanal
- *      dolar` — TR "sanal $10.000", KARAR 52 g) YOK.
- * T2 · EN metinde TR grubu (`$1.000`), TR ondalığı (`$0,10`), TR kısa harfi
- *      ve sonda `$` YOK.
+ *      (`1.000 $` — `$` önde, KARAR 52 c), sayı önünde sonda rol terimi
+ *      (`1.000 VIRTUAL $` — `VIRTUAL $1.000`; çıplak `(VIRTUAL $)` serbest) ve
+ *      çift birim (`$10.000 sanal dolar` — TR "sanal $10.000", KARAR 52 g) YOK.
+ * T2 · EN metinde TR grubu (`$1.000`), TR ondalığı (`$0,10`), TR kısa harfi,
+ *      sonda `$` ve sonda `VIRTUAL $` (`10,000 VIRTUAL $`) YOK.
  * T1b/T2b · (ikinci dilim, KARAR 52 i) birimli sayı — gold/KEYS/H2O/coin —
  *      karşı dilin grubu ya da ondalığıyla yazılmaz (yalnız belirsiz olmayan
  *      şekiller; `1.250 KEYS` TR binlik ile EN `1.25` ayrımı 3 haneden).
@@ -52,6 +53,11 @@ export const TR_YASAK: Desen = {
   enOndalik: /\$\d+\.\d{1,2}(?!\d)/,
   enKisa: /\$\d+(?:[.,]\d+)?[KMB]\b/,
   sondaDolar: /\d \$(?![\w{])/,
+  // KARAR 52 (c) · sayı önde, rol terimi sonda (`1.000 VIRTUAL $`): `$` tutarın
+  // önüne gelir (`VIRTUAL $1.000`). Çıplak `(VIRTUAL $)` rol terimi serbest.
+  // Train-2 (10-03) kaynak izi balonunda 9 satırı elle buldu; `sondaDolar`
+  // `\d \$` istediği için görmemişti (kök zaten kapsamdaydı, desen eksikti).
+  sondaSanal: /\d\s+VIRTUAL \$(?![\d{])/,
   ciftBirim: /\$\d[\d.,]*\s+sanal\s+(?:dolar|\$)|sanal \$ olarak \$/i,
   // KARAR 52 (i) · ikinci dilim: birimli sayı (gold/KEYS/H2O/coin). Yalnız
   // belirsiz olmayan şekiller: grup 1–9 ile başlar (`0,002 SOL` TR ondalık),
@@ -66,6 +72,7 @@ export const EN_YASAK: Desen = {
   trOndalik: /\$\d+,\d{1,2}(?!\d)/,
   trKisa: /\$\d+(?:[.,]\d+)?[\s ](?:B|Mn|Mr|Tn)\b/,
   sondaDolar: /\d \$(?![\w{])/,
+  sondaSanal: /\d\s+VIRTUAL \$(?![\d{])/,
   trGrupBirim: new RegExp(`(?<![\\d.,])[1-9]\\d{0,2}(?:\\.\\d{3})+(?:,\\d+)?\\s?${BIRIM}`),
   trOndalikBirim: new RegExp(`(?<![\\d.,])\\d+,\\d{1,2}(?!\\d)\\s?${BIRIM}`),
 };
@@ -187,12 +194,15 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(TR_YASAK, 'her $2,5M büyüklük')).toEqual(['enKisa']);
     expect(yakalar(TR_YASAK, '$150K JUP')).toEqual(['enKisa']);
     expect(yakalar(TR_YASAK, '1.000 $ bakiye')).toEqual(['sondaDolar']);
+    expect(yakalar(TR_YASAK, 'eşit 1.000 VIRTUAL $ bakiye')).toEqual(['sondaSanal']);
+    expect(yakalar(TR_YASAK, '100 kredi = 1 VIRTUAL $')).toEqual(['sondaSanal']);
     expect(yakalar(TR_YASAK, 'bir kerelik $10.000 sanal dolar')).toEqual(['ciftBirim']);
     expect(yakalar(TR_YASAK, 'her gün sanal $ olarak $0,10')).toEqual(['ciftBirim']);
     expect(yakalar(TR_YASAK, 'şerit başına 1,250 KEYS')).toEqual(['enGrupBirim']);
     expect(yakalar(TR_YASAK, 'ikiye 12.5 gold')).toEqual(['enOndalikBirim']);
     for (const iyi of ['$10.000', '$1.000.000', '$2,56', '$0,10', '$2,5 Mn', '$150 B', '$1,2 Mn', 'sanal $10.000', '+%{n} Sanal $ öder', 'Sanal $ burada satılmaz',
-      '1.250 KEYS', '~0,002 SOL', '2.486 KEYS', '12,5 gold', '"swap 0.5 SOL to KEYS"', 'CryptoHighway 1.3 BTC Fall']) {
+      '1.250 KEYS', '~0,002 SOL', '2.486 KEYS', '12,5 gold', '"swap 0.5 SOL to KEYS"', 'CryptoHighway 1.3 BTC Fall',
+      'eşit VIRTUAL $1.000 bakiye', 'Her dolum %0,1 ücret öder (VIRTUAL $).', 'Teminat (VIRTUAL $): 50, 100 ya da 250.']) {
       expect(`${iyi}:${yakalar(TR_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });
@@ -202,9 +212,11 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(EN_YASAK, 'pays $2,56')).toEqual(['trOndalik']);
     expect(yakalar(EN_YASAK, '$1,2 Mn')).toEqual(['trOndalik', 'trKisa']);
     expect(yakalar(EN_YASAK, 'risk 100 $')).toEqual(['sondaDolar']);
+    expect(yakalar(EN_YASAK, 'Sell 10,000 VIRTUAL $ in each')).toEqual(['sondaSanal']);
     expect(yakalar(EN_YASAK, 'per lane 1.250 KEYS')).toEqual(['trGrupBirim']);
     expect(yakalar(EN_YASAK, 'pays 12,5 gold')).toEqual(['trOndalikBirim']);
-    for (const iyi of ['$10,000', '$2.56', '$0.10', '$2.5M', '$150K', '$3.4B', 'in virtual $', '1,250 KEYS', '~0.002 SOL', '12.5 gold']) {
+    for (const iyi of ['$10,000', '$2.56', '$0.10', '$2.5M', '$150K', '$3.4B', 'in virtual $', '1,250 KEYS', '~0.002 SOL', '12.5 gold',
+      'Sell VIRTUAL $10,000 in each', 'Every fill pays a 0.1% fee in VIRTUAL $.']) {
       expect(`${iyi}:${yakalar(EN_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });

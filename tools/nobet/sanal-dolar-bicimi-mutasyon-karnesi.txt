@@ -49,3 +49,12 @@ M38   T3 · Train ders EN alanı TR grup         bekle=KIRMIZI sonuc=KIRMIZI  TU
 K4    KONTROL: Train ders EN'de EN grup serbest bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       127 passed, 127 total
 M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       127 passed, 127 total
 TUTTU 3/3 · KACIRDI 0 · UYGULANMADI 0
+
+# alt küme · 2026-10-03 · dal sk-tr-onay4 @ 42883e90 + nöbet `sondaSanal` deseni (sayı önde, `VIRTUAL $` sonda) · MUT_SADECE=M39,M40,M41,K5 · test DB cryptohighway_sk_tronay4_test
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       127 passed, 127 total
+M39   T1 · balon TR sonda $                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 126 passed, 127 total
+M40   T1 · balon TR sayı önde VIRTUAL $ sonda  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 126 passed, 127 total
+M41   T2 · balon EN sayı önde VIRTUAL $ sonda  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 126 passed, 127 total
+K5    KONTROL: çıplak (VIRTUAL $) rol terimi serbest bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       127 passed, 127 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       127 passed, 127 total
+TUTTU 4/4 · KACIRDI 0 · UYGULANMADI 0
