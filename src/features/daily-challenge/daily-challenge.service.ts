@@ -33,7 +33,7 @@ import prisma from '../../core/config/db';
 import { Decimal } from '@prisma/client/runtime/library';
 import { HttpError } from '../../core/types/error';
 import { getProgress, recordActivity } from '../mission/mission.progress.service';
-import { assertLinkedAccount } from '../user/account-link.guard';
+import { classicOdulKapisi, classicOdulUygunMu } from '../sk-ilerleme/hesap';
 import { directionOf } from '../leverage/sanitize-side';
 import { DAY_MS } from '../../utils/time';
 
@@ -128,6 +128,8 @@ export interface UserChallengeStatus {
   hasMet: boolean;          // chain >= target
   claimed: boolean;         // already claimed today
   rewardP1x: number;        // amount granted on claim
+  /** KARAR 53 (d) — claim kapısıyla aynı Classic ödül yüklemi; false → bağlama yolu. */
+  rewardEligible: boolean;
 }
 
 export interface ClaimResult {
@@ -291,6 +293,7 @@ export const getUserChallengeStatus = async (
     hasMet,
     claimed,
     rewardP1x: Math.round(DAILY_REWARD_BASE_P1X * today.modifier.bonusMultiplier),
+    rewardEligible: await classicOdulUygunMu(userId),
   };
 };
 
@@ -303,7 +306,8 @@ export const claimDailyReward = async (userId: string): Promise<ClaimResult> => 
   // burada YOKTU (2026-08-11 denetimi). Kapının doktrini: "kalıcı kimliğe
   // bağlanmamış hesap parayla/ödülle temas edemez." Daily Challenge P1X ÖDER;
   // aynı sınıfa girer. Kapı olmadan bağlanmamış hesap günlük P1X musluğu açıyordu.
-  await assertLinkedAccount(userId);
+  // KARAR 53: para basan Classic kapısı → Apple/Google bağlaması (`hesap.ts`).
+  await classicOdulKapisi(userId);
   const today = await getTodayChallenge();
   const date = today.date;
   const key = claimRedisKey(userId, date);

@@ -174,7 +174,7 @@
    "nedir": "Today’s operation: an LFA chain target with a virtual $ purse.",
    "nasil": [
     "Seven ops rotate with the UTC day. Each sets a chain target from 50 to 100 and a purse of $1 × its multiplier, from 0.5× to 1.5×.",
-    "Reach today’s target in finished LFA chains, then claim the purse once; it needs a connected account.",
+    "Reach today’s target in finished LFA chains, then claim the purse once; collecting needs an account connected with Apple or Google.",
     "The op’s name doesn’t change the game’s rules; only the target and the purse differ.",
     "Claiming counts the day for your Daily Streak."
    ],
@@ -239,7 +239,7 @@
    "nasil": [
     "In CryptoHighway a day counts with a finished LFA chain, a position you close by hand or a Daily Op claim. Realize All, take profit, stop loss and liquidations don’t count.",
     "In Satoshi’s Keyboard a terminal position you open, an Arcade round, a Quantum Reforge strike, a pack opening, the trial’s start, a launch trade, a manipulation fill, an event position, a finished LASER run, a focus session’s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn’t count again.",
-    "When the day’s first counted action is an LFA chain or a Satoshi’s Keyboard action, it pays streak days × $10 to a connected account; a close or a Daily Op claim counts the day without paying.",
+    "When the day’s first counted action is an LFA chain or a Satoshi’s Keyboard action, it pays streak days × $10 to an account connected with Apple or Google; a close or a Daily Op claim counts the day without paying.",
     "Satoshi’s Keyboard adds a daily gold claim after you play: 10 gold on day 1, 2 more each day, up to 60. Days 7, 30 and 100 give a cosmetic and a badge."
    ],
    "prototip": "Counted on the game server from actions it recorded itself; logging in alone doesn’t count.",

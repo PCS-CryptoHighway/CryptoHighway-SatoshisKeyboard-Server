@@ -26,7 +26,7 @@
     "Day 1: 10 gold, then 2 more each day, up to 60 gold a day.",
     "Breaking the streak starts again at day 1."
    ],
-   "prototip": "You claim it yourself; it isn’t paid automatically, and there is one claim per UTC day.",
+   "prototip": "You claim it yourself with an account connected with Apple or Google; it isn’t paid automatically, and there is one claim per UTC day.",
    "urun": "Game server, off-chain; the amounts can always be tuned.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"

@@ -27,6 +27,12 @@ export interface DailyHomeDto {
     claimable: boolean;
     claimed: boolean;
     nextClaimAt: string | null;
+    /**
+     * KARAR 53 (d) — bugünün ödülü bu hesapta TOPLANABİLİR mi (Classic ödül
+     * yüklemi, `claimDaily` kapısıyla aynı kaynak). `claimable` takvim
+     * gerçeğidir (bugün alınmadı); bu alan kapı gerçeğidir.
+     */
+    rewardEligible: boolean;
   };
   streak?: { current: number; longest: number };
   /** 28 satır — takvim istemciye TAM görünür (loot box yok). */

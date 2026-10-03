@@ -20,7 +20,7 @@
 
 import { Prisma } from '@prisma/client';
 import { sendRewardEvent } from '../reward/reward.queue';
-import { assertLinkedAccount } from '../user/account-link.guard';
+import { classicOdulKapisi, classicOdulUygunMu } from '../sk-ilerleme/hesap';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -112,6 +112,7 @@ export async function getDailyHome(userId: string, now: Date = new Date()): Prom
       claimable: !todayClaimed,
       claimed: todayClaimed,
       nextClaimAt: todayClaimed ? new Date(todayKey.getTime() + DAY_MS).toISOString() : null,
+      rewardEligible: await classicOdulUygunMu(userId),
     },
     streak: { current: currentStreak, longest: longestAgg._max.streak ?? 0 },
     track,
@@ -130,8 +131,8 @@ export async function claimDaily(
   if (!(await isDailyEnabled(userId))) {
     throw new HttpError(403, 'Daily return is not available', undefined, 'NOT_AVAILABLE');
   }
-  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
-  await assertLinkedAccount(userId);
+  // MİSAFİR S2 — ÇEKEN ödül kapısı; KARAR 53: Apple/Google bağlaması (`hesap.ts`).
+  await classicOdulKapisi(userId);
 
   const todayKey = toUtcMidnight(now);
   const yesterdayKey = new Date(todayKey.getTime() - DAY_MS);

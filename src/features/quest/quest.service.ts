@@ -14,7 +14,7 @@
  */
 
 import { Prisma } from '@prisma/client';
-import { assertLinkedAccount } from '../user/account-link.guard';
+import { classicOdulKapisi, classicOdulUygunMu } from '../sk-ilerleme/hesap';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
@@ -59,6 +59,12 @@ export interface QuestHomeResult {
   serverNow: string;
   dayKey?: string;
   quests?: QuestHomeEntry[];
+  /**
+   * KARAR 53 (d) — günün CH (`DAILY`) görevleri bu hesapta TOPLANABİLİR mi
+   * (Classic ödül yüklemi, `claimQuest` kapısıyla aynı kaynak). `false` →
+   * istemci "Topla" yerine bağlama yolunu çizer; ilerleme yine akar.
+   */
+  rewardEligible?: boolean;
 }
 
 /** Günün deterministik seti: aktif DAILY havuzu code-sıralı, dayNumber
@@ -111,11 +117,13 @@ export async function getQuestHome(
     where: { userId, dayKeyUtc: dayKey, questId: { in: defs.map(d => d.id) } },
   });
   const byQuest = new Map(assignments.map(a => [a.questId, a]));
+  const rewardEligible = await classicOdulUygunMu(userId);
 
   return {
     available: true,
     serverNow,
     dayKey: dateKeyOf(dayKey),
+    rewardEligible,
     quests: defs.map((d): QuestHomeEntry => {
       const a = byQuest.get(d.id);
       return {
@@ -274,8 +282,8 @@ export async function claimQuest(
   if (skGoreviMi(questCode)) return skGorevOdulu(userId, questCode, now);
   const flags = await evaluateFlagsForUser(userId);
   if (!flags.QUESTS_ENABLED?.enabled) throw new HttpError(404, 'Quests not available');
-  // MİSAFİR S2 — ÇEKEN ödül kapısı (bugün no-op).
-  await assertLinkedAccount(userId);
+  // MİSAFİR S2 — ÇEKEN ödül kapısı; KARAR 53: Apple/Google bağlaması (`hesap.ts`).
+  await classicOdulKapisi(userId);
 
   const def = await prisma.questDefinition.findUnique({ where: { code: questCode } });
   if (!def || !def.active) throw new HttpError(404, 'Quest not found');

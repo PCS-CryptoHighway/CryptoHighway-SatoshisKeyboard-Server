@@ -1760,7 +1760,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game amounts; the design leaves them open.',
-        sonra: 'You claim it yourself; it isn’t paid automatically, and there is one claim per UTC day.',
+        sonra: 'You claim it yourself with an account connected with Apple or Google; it isn’t paid automatically, and there is one claim per UTC day.',
       },
     },
   },
@@ -1873,7 +1873,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Six quests: close your first 10 positions, three profitable days in a row, your first reforge, open a pack, close a Ranked trade and keep a 3-day streak.',
-          'Claim the gold when the bar fills.',
+          'Claim the gold when the bar fills; collecting needs an account connected with Apple or Google.',
         ],
       },
       prototip: {
