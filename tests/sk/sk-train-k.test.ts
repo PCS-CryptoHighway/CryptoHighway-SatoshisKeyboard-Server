@@ -544,6 +544,11 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect((await svc.acikTurlar()).find((x) => x.id === tur.id)).toMatchObject({ piyasa: 'usdm-perp', aralik: '1m', olayMs: perpMark!.sonrakiFundingMs });
     const k = g.kararlar[0];
     p08An(V, g, k.ms);
+    // tazelik İKİ fiyatta da ölçülür: bayat mark (son işlem taze) → 409, tur açık kalır
+    const markTaze = perpMark!;
+    perpMark = { ...markTaze, zamanMs: simdi - TAZE_MS - 1 };
+    expect((await hata(() => svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } }))).kod).toBe('MARKET_OFFLINE');
+    perpMark = markTaze;
     const son = await svc.kararVer(UID, tur.id, { karar: { islem: 'kapat' } });
     expect([son.durum, son.kapatan]).toEqual(['KAPANDI', 'OYUNCU']);
     expect(son.netP1x).toBe(v.beklenen.netP1x);

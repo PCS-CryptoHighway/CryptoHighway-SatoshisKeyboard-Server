@@ -432,6 +432,27 @@ describe('F · funding kuralı', () => {
     expect(tasfiyeFiyatiTeminatla('short', 80_000, 0.0625, 100, 0.004)).toBeCloseTo(tasfiyeFiyati('short', 80_000, 50, 0.004), 6)
   })
 
+  it('funding sonrası kaldıraç: kullanılabilir bakiye funding\'i sayar (bakiye − açılış ücreti ± funding − teminat); kısma ona göre', () => {
+    const v = vektor('funding-teminattan-cizgi-kayar')
+    const g = v.girdi
+    const m = yeniMotor()
+    const sefer = seferAc(m, g.bakiyeP1x)
+    const tur = ac(m, sefer.id, g)
+    const T0 = tur.dolumlar[0]!.zamanMs
+    const k = g.kararlar[0]!
+    const c = canliAn(k.ms, { aralik: true })
+    simdi = c.zamanMs + 1_000
+    const t = p08Karar(m, { turId: tur.id, govde: { karar: { islem: 'kaldirac', kaldirac: 1 } }, canli: c, dakikaMumlari: girdiler(T0, g.girisMs, k.ms - 2 * DK) })
+    const d = t.durumVerisi as P08Durum
+    expect(d.fundingSatirlari).toHaveLength(1)
+    const once = d.kaldiracDegisimleri[0]!
+    const serbest = (g.bakiyeP1x - d.acilisUcretiP1x + d.fundingNetP1x - Math.round(once.teminatOnce * 100)) / 100
+    expect(serbest).toBeGreaterThanOrEqual(0)
+    expect(once.kisildi).toBe(true)
+    expect(once.sonraki).toBe(Math.ceil(d.buyukluk / (once.teminatOnce + serbest)))
+    expect(once.sonraki).not.toBe(Math.ceil(d.buyukluk / (once.teminatOnce + serbest - d.fundingNetP1x / 100)))
+  })
+
   it('kayan çizgi o anın markını geçerse borsa funding anında tasfiye eder (kural sınırı)', () => {
     const v = vektor('funding-teminattan-cizgi-kayar')
     const g = v.girdi
