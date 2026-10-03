@@ -13,6 +13,11 @@
  *       kanonu değişen fiyatlar önceden seçilir) gerçek kapanış yolundan
  *       geçer: satırdaki döküm bellektekiyle bayt bayt aynı, kanon aynı,
  *       DTO'nun kanonu imzayı doğrular.
+ *  J2 — (sk-prisma-kesin, DENETIM-FLOAT-2026-10-02 › B) aynı kapanışların strike
+ *       uçları (`strikeBaslat` açılış gövdesi, `strikeKapatUc` sonuç gövdesi)
+ *       sayıları imzanın kaynağından gösterir: giriş = `position`, çıkış/PnL =
+ *       `result` = imzalı `/sk/terminal/trades` DTO'su. Float sütunu (16 haneye
+ *       kırpılmış) gösterimde yok.
  */
 import { generateKeyPairSync } from 'crypto';
 
@@ -27,7 +32,8 @@ import type { Position } from '../../src/features/sk-piyasa/perps.rules';
 import { canonicalTrade } from '../../src/features/sk-piyasa/trade-log.rules';
 import { acikAnahtarGovdesi, imzaAnahtariniKur, kaydiDogrula } from '../../src/features/sk-terminal/terminal.imza';
 import { strikeKaydi } from '../../src/features/sk-terminal/terminal.rules';
-import { strikeKaydiSatirdan } from '../../src/features/sk-terminal/terminal.service';
+import { strikeKapanisDto, strikeKaydiSatirdan } from '../../src/features/sk-terminal/terminal.service';
+import { kirpilir } from '../utils/kesin-json';
 import { resetDatabase } from '../utils/resetDatabase';
 
 const UID = 'sk_strike_imza_json_0000000001';
@@ -80,12 +86,15 @@ describe('J1 · First Strike imzası yazılan satırla doğrulanır', () => {
     const r = rng(2026_10_02);
     const pub = acikAnahtarGovdesi().publicKey;
     let duyarli = 0;
+    let kirpilanSonuc = 0;
     for (let i = 0; i < N; i++) {
       const acilis = new Date(Date.UTC(2026, 9, 2, 10, i, 0));
       const p0 = 100_000 + r() * 50_000;
       const a = await strikeBaslat(UID, i % 2 ? 'long' : 'short', kaynak(() => p0), acilis);
       const satir = await prisma.skStrike.findUniqueOrThrow({ where: { id: a.strikeId } });
       const pos = satir.position as unknown as Position;
+      // J2: açılış gövdesi = position (imza kanonunun girdisi)
+      expect([a.entryPrice, a.markAtOpen, a.margin, a.leverage]).toEqual([pos.entryPrice, pos.markAtOpen, pos.margin, pos.leverage]);
       const kapanis = new Date(acilis.getTime() + Math.floor(STRIKE_SURE_MS / 2)); // elle, süre içinde
       // 16 haneye kırpılınca kanonu DEĞİŞEN bir kapanış fiyatı ara (eski yolu kırmızıya düşürecek girdi).
       let secilen: number | null = null;
@@ -97,7 +106,7 @@ describe('J1 · First Strike imzası yazılan satırla doğrulanır', () => {
       }
       expect(secilen).not.toBeNull();
       duyarli++;
-      await strikeKapatUc(UID, a.strikeId, kaynak(() => secilen as number), kapanis);
+      const govde = await strikeKapatUc(UID, a.strikeId, kaynak(() => secilen as number), kapanis);
 
       const son = await prisma.skStrike.findUniqueOrThrow({ where: { id: a.strikeId } });
       const beklenen = strikeKapat(pos, secilen as number, kapanis.getTime(), 'manual');
@@ -107,7 +116,18 @@ describe('J1 · First Strike imzası yazılan satırla doğrulanır', () => {
       const { t } = strikeKaydiSatirdan(son);
       expect(son.signature).toBeTruthy();
       expect(kaydiDogrula(t, son.signature as string, pub)).toBe(true);
+      // J2: sonuç gövdesi = result = imzalı DTO; Float sütunu kırpılmış (duyarlılık)
+      const dto = strikeKapanisDto(son);
+      const g = govde as { entryPrice: number; exitPrice: number; pnlNet: number; pnlPct: number };
+      expect([g.entryPrice, g.exitPrice, g.pnlNet, g.pnlPct]).toEqual([pos.entryPrice, beklenen.exitPrice, beklenen.pnlNet, beklenen.pnlPct]);
+      expect([g.entryPrice, g.exitPrice, g.pnlNet, g.pnlPct]).toEqual([dto.entryPrice, dto.exitPrice, dto.pnlNetUsd, dto.pnlPct]);
+      const sutunlar = [son.exitPrice, son.pnlNet, son.pnlPct];
+      if ([beklenen.exitPrice, beklenen.pnlNet, beklenen.pnlPct].some(kirpilir)) {
+        kirpilanSonuc++;
+        expect(sutunlar).not.toEqual([beklenen.exitPrice, beklenen.pnlNet, beklenen.pnlPct]);
+      }
     }
     expect(duyarli).toBe(N);
+    expect(kirpilanSonuc).toBeGreaterThan(0); // J2'nin duyarlılığı: Float gösterim bu kapanışlarda farklı olurdu
   }, 300_000);
 });

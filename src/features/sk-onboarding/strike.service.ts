@@ -26,6 +26,7 @@ import { Prisma, SkStrikeDurum } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
+import { kesinJsonYaz } from '../../utils/kesinJson';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import type { Position, Side } from '../sk-piyasa/perps.rules';
 import { kaydiImzalaVarsa } from '../sk-terminal/terminal.imza'; // S2-b'
@@ -107,6 +108,12 @@ async function hesapVarMi(uid: string): Promise<void> {
 const fiyatYok = () =>
   new HttpError(409, 'Live BTC price is not available', undefined, 'PRICE_OFFLINE');
 
+/*
+ * Gösterim sayıları İMZANIN KAYNAĞINDAN (DENETIM-FLOAT-2026-10-02 › B): `position` ve
+ * `result` ham `::jsonb` (kayıpsız); `strikeKaydiSatirdan` kanonu aynı alanlardan kurar.
+ * `Float` sütunlar (`entryPrice`, `exitPrice`, `pnlNet`, `pnlPct` …) 16 haneye kırpılır →
+ * yalnız sorgu ve sıralama (`alanOlc`) için kalır. Böylece DTO = imza = gösterim.
+ */
 function acilisGovdesi(s: Satir): StrikeAcilisi {
   const p = s.position as unknown as Position;
   return {
@@ -115,10 +122,10 @@ function acilisGovdesi(s: Satir): StrikeAcilisi {
     marketId: s.marketId,
     openedAt: s.openedAt.toISOString(),
     endsAt: s.endsAt.toISOString(),
-    entryPrice: s.entryPrice,
-    markAtOpen: s.markAtOpen,
-    margin: s.margin,
-    leverage: s.leverage,
+    entryPrice: p.entryPrice,
+    markAtOpen: p.markAtOpen,
+    margin: p.margin,
+    leverage: p.leverage,
     size: p.size,
     openFee: p.openFee,
     feeBps: SK_UCRET_BPS,
@@ -146,6 +153,7 @@ async function alanOlc(uid: string, pnlPct: number, t: Date): Promise<Alan> {
 async function sonucGovdesi(s: Satir): Promise<StrikeSonucu> {
   const d = (s.result ?? null) as unknown as SonucDokumu | null;
   const settled = s.status === SkStrikeDurum.SETTLED && d != null && s.pnlPct != null;
+  const p = s.position as unknown as Position;
   return {
     strikeId: s.id,
     status: s.status as 'SETTLED' | 'VOID',
@@ -153,10 +161,11 @@ async function sonucGovdesi(s: Satir): Promise<StrikeSonucu> {
     openedAt: s.openedAt.toISOString(),
     closedAt: (s.closedAt as Date).toISOString(),
     reason: s.closeReason ?? '',
-    entryPrice: s.entryPrice,
-    exitPrice: s.exitPrice,
-    pnlNet: s.pnlNet,
-    pnlPct: s.pnlPct,
+    entryPrice: p.entryPrice,
+    // Sayılar `result`tan (imzanın kaynağı); VOID'de döküm yok → sütunlar (null).
+    exitPrice: settled ? d.exitPrice : s.exitPrice,
+    pnlNet: settled ? d.pnlNet : s.pnlNet,
+    pnlPct: settled ? d.pnlPct : s.pnlPct,
     won: s.won,
     gold: s.gold,
     gross: settled ? d.gross : null,
@@ -264,20 +273,27 @@ export async function strikeBaslat(
   const id = randomUUID();
   const pos = kuralAc({ id, side, markPrice: f.price, now: now.getTime() });
   try {
-    const s = await prisma.skStrike.create({
-      data: {
-        id,
-        userId: uid,
-        side,
-        marketId: pos.marketId,
-        position: pos as unknown as Prisma.InputJsonValue,
-        entryPrice: pos.entryPrice,
-        markAtOpen: pos.markAtOpen,
-        margin: pos.margin,
-        leverage: pos.leverage,
-        openedAt: now,
-        endsAt: new Date(now.getTime() + STRIKE_SURE_MS),
-      },
+    // Konum (kapanış ve işaretleme onu okur) HAM `::jsonb` ile — Prisma Json yazımı
+    // double'ı 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › B; 3 000 açılışın
+    // 1 830'unda en az bir alan). Yer tutucu + kesin yazım aynı transaction'da.
+    const s = await prisma.$transaction(async (tx) => {
+      await tx.skStrike.create({
+        data: {
+          id,
+          userId: uid,
+          side,
+          marketId: pos.marketId,
+          position: {},
+          entryPrice: pos.entryPrice,
+          markAtOpen: pos.markAtOpen,
+          margin: pos.margin,
+          leverage: pos.leverage,
+          openedAt: now,
+          endsAt: new Date(now.getTime() + STRIKE_SURE_MS),
+        },
+      });
+      await kesinJsonYaz(tx, 'SkStrike', id, { position: pos });
+      return tx.skStrike.findUniqueOrThrow({ where: { id } });
     });
     return acilisGovdesi(s);
   } catch (e) {

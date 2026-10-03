@@ -21,6 +21,7 @@ import { Decimal } from '@prisma/client/runtime/library';
 
 import type { TxOnly } from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
+import { kesinJsonYaz } from '../../utils/kesinJson';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { releaseFunds } from '../memoryCore/memoryCore.service';
 import { getPoolByDeploymentSource } from '../memoryCore/memoryCore.pool-map';
@@ -108,7 +109,7 @@ export async function klasikSk1Ac(
     description: `Classic open ${a.market.id} ${pos.side} $${pos.margin} ${a.leverage}x (SK_1)`,
   });
   const alanlar = klasikSatiri(pos, a.market);
-  const satir = await tx.activeMission.create({
+  await tx.activeMission.create({
     data: {
       id,
       userId: a.userId,
@@ -117,9 +118,12 @@ export async function klasikSk1Ac(
       mode: 'MARKET',
       keyboardLevel: a.keyboardLevel,
       ...alanlar,
-      feeSnapshot: alanlar.feeSnapshot as unknown as Prisma.InputJsonValue,
+      feeSnapshot: Prisma.DbNull,
     },
   });
+  // `feeSnapshot` kapanış imzasına ve PnL'e girer → HAM `::jsonb` (DENETIM-PRISMA-JSON-2026-10-02 › C).
+  await kesinJsonYaz(tx, 'ActiveMission', id, { feeSnapshot: alanlar.feeSnapshot });
+  const satir = await tx.activeMission.findUniqueOrThrow({ where: { id } });
   return { satir, pos };
 }
 

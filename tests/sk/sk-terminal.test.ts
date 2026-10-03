@@ -45,6 +45,7 @@ import { terminalFiyatKaynagi } from '../../src/features/sk-terminal/terminal.fi
 import { akis, islemler, kulvar, pozisyonuKapat, tahta } from '../../src/features/sk-terminal/terminal.service';
 import { FUN_KALDIRACI, funBataryasi, imzaliKayit, tetikSorunu } from '../../src/features/sk-terminal/terminal.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
+import { hamJsonlar, kirpilir } from '../utils/kesin-json';
 import { resetDatabase } from '../utils/resetDatabase';
 
 jest.mock('../../src/features/sk-terminal/terminal.fiyat', () => {
@@ -694,5 +695,34 @@ describe('T11 · saf kurallar (K1 · K3 · tetik · kayıt)', () => {
     expect(t.costs.total).toBe(0.02022350);
     expect(t.waived).toBe(false);
     expect(t.pnlPct).toBeCloseTo(0.7, 12);
+  });
+});
+
+describe('PJ · kesin Json (sk-prisma-kesin): feeSnapshot', () => {
+  // DENETIM-PRISMA-JSON-2026-10-02 › C: feeSnapshot kapanış PnL'ine ve imzasına girer.
+  // Pazar parametresi 17 hane gerektirirse Prisma Json yazımı onu kırpardı.
+  it('17 haneli pazar parametresi → satır metni birebir, Prisma okuması ve DTO aynı', async () => {
+    const U = 'sk_terminal_player_pj_000001';
+    await hesapAc(U);
+    await goldVer(U, 5);
+    await tikYaz('BTC', 100_000);
+    const m = MARKET_BY_ID.BTC as { borrowPctPerHour: number };
+    const eski = m.borrowPctPerHour;
+    let v = eski;
+    for (let k = 1; !kirpilir(v); k++) v = eski * (1 + k * Number.EPSILON);
+    m.borrowPctPerHour = v;
+    try {
+      const r = await ac(U, { marketId: 'BTC', side: 'long', margin: 5, mode: 'fun', clientKey: 'pj-fee-00001' });
+      expect(r.status).toBe(201);
+      const ham = (await hamJsonlar('ActiveMission', 'feeSnapshot')).find((x) => x.id === r.body.id)!;
+      expect((ham.deger as { borrowPctPerHour: number }).borrowPctPerHour).toBe(v);
+      const satir = await prisma.activeMission.findUniqueOrThrow({ where: { id: r.body.id } });
+      expect((satir.feeSnapshot as { borrowPctPerHour: number }).borrowPctPerHour).toBe(v);
+      expect(r.body.feeSnapshot.borrowPctPerHour).toBe(v);
+      expect(Number(v.toPrecision(16))).not.toBe(v); // duyarlılık: Prisma yolu başka sayı yazardı
+    } finally {
+      m.borrowPctPerHour = eski;
+      await acikKapat(U);
+    }
   });
 });

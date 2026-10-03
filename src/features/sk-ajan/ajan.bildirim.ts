@@ -19,6 +19,7 @@ import { NotificationTopic, Prisma } from '@prisma/client'
 
 import prisma from '../../core/config/db'
 import logger from '../../core/config/logger'
+import { kesinJsonYaz } from '../../utils/kesinJson'
 import { publisher } from '../../core/config/redis'
 import { sendNotificationEvent } from '../notification/notification.queue'
 import type { SablonVerisi } from '../notification/render-string'
@@ -96,11 +97,17 @@ export async function mesajYaz(g: MesajGirdisi): Promise<MesajSonucu | null> {
   const notice = UC_AN.has(g.kind)
   let id: string
   try {
-    const row = await prisma.skAgentMessage.create({
-      data: { userId: g.userId, kind: g.kind, eventKey: g.eventKey, notice, data: g.data as unknown as Prisma.InputJsonValue, createdAt: now },
-      select: { id: true },
+    // `data` (yuvarlanmamış `pct`, `liq`) HAM `::jsonb` — Prisma Json yazımı double'ı
+    // 16 haneye kırpar (DENETIM-PRISMA-JSON-2026-10-02 › B). Yer tutucu + kesin yazım
+    // aynı transaction'da: besleme `{}` gövdeli mesajı hiç görmez.
+    id = await prisma.$transaction(async (tx) => {
+      const row = await tx.skAgentMessage.create({
+        data: { userId: g.userId, kind: g.kind, eventKey: g.eventKey, notice, data: {}, createdAt: now },
+        select: { id: true },
+      })
+      await kesinJsonYaz(tx, 'SkAgentMessage', row.id, { data: g.data })
+      return row.id
     })
-    id = row.id
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') return null
     throw error

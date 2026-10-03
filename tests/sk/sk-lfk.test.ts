@@ -80,6 +80,7 @@ import type { TerminalFiyatKaynagi } from '../../src/features/sk-terminal/termin
 import { tikle } from '../../src/workers/sk-lfk.worker';
 import { tikle as arenaTikle, yeniBellek as arenaBellek } from '../../src/workers/sk-arena.worker';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
+import { hamJsonlar, sutundaOnYediHane } from '../utils/kesin-json';
 import { resetDatabase } from '../utils/resetDatabase';
 
 jest.mock('../../src/features/sk-onboarding/strike.fiyat', () => {
@@ -754,5 +755,29 @@ describe('S · saf ve servis sınırları', () => {
     const kayit = readFileSync(join(process.cwd(), 'src/features/sk/sk.kimlikli.route.ts'), 'utf-8');
     expect(kayit.match(/lfkRouter/g)?.length).toBe(2); // import + tek router.use
     expect(kayit).toMatch(/router\.use\('\/lfk', lfkRouter\)/);
+  });
+});
+
+/** Satır metni (`::text`) ile Prisma okuması aynı değer; 17 haneli sayı adedi döner. */
+async function kesinDenetle(tablo: 'SkLfkRun' | 'SkFocusSession' | 'SkLfkForgeLog' | 'SkCutoff', sutun: 'resultJson' | 'beforeJson' | 'afterJson' | 'lines'): Promise<{ satir: number; hane17: number }> {
+  const hamlar = await hamJsonlar(tablo as never, sutun as never);
+  const okuyucu = { SkLfkRun: prisma.skLfkRun, SkFocusSession: prisma.skFocusSession, SkLfkForgeLog: prisma.skLfkForgeLog, SkCutoff: prisma.skCutoff }[tablo] as unknown as {
+    findUniqueOrThrow: (a: { where: { id: string } }) => Promise<Record<string, unknown>>;
+  };
+  for (const h of hamlar) expect((await okuyucu.findUniqueOrThrow({ where: { id: h.id } }))[sutun]).toEqual(h.deger);
+  return sutundaOnYediHane(tablo as never, sutun as never);
+}
+
+describe('PJ · kesin Json (sk-prisma-kesin): LASER ve odak özetleri', () => {
+  // DENETIM-PRISMA-JSON-2026-10-02 › B: `avgReactionRatio`, drop `chance/roll`, `pnlUsd`,
+  // `steps[].pnlNetUsd` Prisma Json yazımında 16 haneye kırpılıyordu. Bu süitin GERÇEK
+  // turlarının yazdığı satırlarda 17 haneli sayı bulunması = yazım Prisma'dan geçmedi.
+  it('SkLfkRun.resultJson ve SkFocusSession.resultJson: metin = Prisma okuması; 17 haneli değer var', async () => {
+    const kosu = await kesinDenetle('SkLfkRun', 'resultJson');
+    const odak = await kesinDenetle('SkFocusSession', 'resultJson');
+    expect(kosu.satir).toBeGreaterThan(0);
+    expect(odak.satir).toBeGreaterThan(0);
+    expect(kosu.hane17).toBeGreaterThan(0);
+    expect(odak.hane17).toBeGreaterThan(0);
   });
 });
