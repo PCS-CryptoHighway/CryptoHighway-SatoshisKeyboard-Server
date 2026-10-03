@@ -24,6 +24,7 @@ Kaynak: DERSLER KARAR 10 · 33 · 39 · 40 · 41 + `KARAR-NOTU-TRAIN-2026-10-02.
 - Açılış dakikasının açılıştan önceki mark ucu sayılır (pilot `gapCheck` semantiği, TS-2g'den aynen).
 - Telif: P08'e eklenen 8 satır kendi cümlemiz; telif aracı KOŞULMADI → TT yeniden koşusuna (orkestra).
 - Test DB `cryptohighway_sk_p08perp_test` yerinde bırakıldı (silme Reader'ın).
+- **Kapanış:** commit `a3f59cc3` → `git push -u origin sk-train-p08perp < /dev/null` **pre-push ✅** (844 src + 113 scripts tip-denetlendi · 26 KAPI kırmızısız · 26 DB'siz nöbet 860/860; 59 s, bütçe 40 s uyarısı — kırmızı değil). Ad taraması eklenen satırlarda 0. Redis 6429 PID 44605 → `kill 44605`, port boş. `sk-train`e birleştirme orkestranın.
 
 ## 2026-10-02 · TRAIN · TS-K birleşim (dal `sk-train-k`, worktree `../Server-train-k`, taban `origin/sk-train` @ `40d71c71`; Opus 5.5 · High) — BİTTİ, `origin/sk-train-k` (sk'ye birleştirme Reader'ın; Server-3'ten sonra)
 Birleşen (sırayla, `--no-ff`, çakışmada iki taraf kalır — yalnız `DURUM.md` ve `train.route.ts` ithal satırı çakıştı, ikisi de birleşim): sk-train-tur 966ffa62 · p01 a3348a86 · p02 d0b0d365 · p03 f004e6c6 · p04 e7bf1615 · p06 aa3ce1ff · p07 d3070acb · p08 8a057cd8 · ilerleme 1a987d6b · icerik 5c21152f · bilgi 209ad03d → tsc 0.
