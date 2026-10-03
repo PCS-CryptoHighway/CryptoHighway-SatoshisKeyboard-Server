@@ -1,6 +1,8 @@
 import axios from 'axios';
 import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
+import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from './coin-kapsami';
+import { coinFiyatKaynagi, type CoinFiyatKaynagi } from '../marketplace/coin-fiyati';
 
 const COINGECKO_BASE = 'https://api.coingecko.com/api/v3';
 const CACHE_TTL = 30; // 30 saniye cache
@@ -30,9 +32,31 @@ function isTickInterval(interval: string): interval is TickInterval {
 }
 
 /**
- * Tüm coinlerin anlık fiyatları — Redis cache'ten
+ * Önbellek haritasında (`SYMBOL_TO_COINGECKO`) OLMAYAN ilan edilen coinler —
+ * bugün yalnız JUP (web-6 bulgusu, 2026-10-02: `/market/prices` JUP'u hiç
+ * taşımıyordu; oturumsuz istemcide JUP kalıcı OFFLINE, Kasa'da tuş kapalı).
+ *
+ * Bunlar `proxy:price:*`tan DEĞİL, Binance tik kümesinden okunur:
+ *   · `proxy:price:*` zaman damgası taşımaz (60 sn TTL) → coin başına
+ *     tazelik uygulanamaz; tik kümesi ölçüm anını taşır.
+ *   · JUP'u `SYMBOL_TO_COINGECKO`ya eklemek `/tickers`, uzun aralık grafiği ve
+ *     `/coins/:symbol`i de CoinGecko'ya bağlardı (bu dilimin dışı; Binance'in
+ *     `jupiter` anahtarının CoinGecko kimliği olduğu ölçülmedi).
+ * Okuyucu Kasa'nınkiyle AYNI (`coinFiyatKaynagi`): tazelik oradan gelir, ikinci
+ * sayı yok. Tik yoksa ya da eşikten eskiyse anahtar yanıtta YOKTUR (OFFLINE);
+ * yedek/önbellek fiyat uydurulmaz. Eski dört coinin yolu değişmedi.
  */
-export async function getPrices(): Promise<Record<string, number>> {
+export const TIK_KAYNAKLI_COINLER: readonly IlanEdilenCoin[] = ILAN_EDILEN_COINLER.filter(
+  (c) => !(c in SYMBOL_TO_COINGECKO),
+);
+
+/**
+ * Tüm coinlerin anlık fiyatları — Redis cache'ten (+ tik kaynaklı coinler, yukarıda)
+ */
+export async function getPrices(
+  tikKaynagi: CoinFiyatKaynagi = coinFiyatKaynagi(),
+  simdi: number = Date.now(),
+): Promise<Record<string, number>> {
   const prices: Record<string, number> = {};
 
   for (const [symbol, coinId] of Object.entries(SYMBOL_TO_COINGECKO)) {
@@ -40,6 +64,11 @@ export async function getPrices(): Promise<Record<string, number>> {
     if (cached) {
       prices[symbol] = parseFloat(cached);
     }
+  }
+
+  for (const symbol of TIK_KAYNAKLI_COINLER) {
+    const olculen = await tikKaynagi.olc(symbol, simdi);
+    if (olculen) prices[symbol] = olculen.price;
   }
 
   return prices;
