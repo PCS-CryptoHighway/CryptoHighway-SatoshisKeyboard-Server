@@ -56,7 +56,7 @@
   },
   "bar.streak": {
    "baslik": "Daily Streak",
-   "nedir": "Oyunun tamamına yayılan bir Daily Streak.",
+   "nedir": "Tüm oyuna yayılan bir Daily Streak.",
    "nasil": [
     "Günde bir pozisyon açmak sürdürür. Kazanmak gerekmez.",
     "Oynadıktan sonra günlük gold talebi: 1. gün 10, günde +2, 60'a kadar (oyun içi değerler); 7, 30 ve 100. günler bir Daily Streak kozmetiği ve bir rozet ekler.",

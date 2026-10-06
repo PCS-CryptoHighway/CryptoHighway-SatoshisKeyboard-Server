@@ -25,10 +25,10 @@
    "prototip": "Onu Apple ya da Google ile bağlı hesabınla kendin alırsın; kendiliğinden ödenmez ve UTC günü başına bir alış vardır."
   },
   "streak.milestones": {
-   "baslik": "Daily Streak kilometre taşları",
+   "baslik": "Streak taşları",
    "nedir": "Yalnızca gelmeye devam ederek alabileceğin kozmetikler ve rozetler.",
    "nasil": [
-    "7, 30 ve 100. günlerin her biri bir Daily Streak kozmetiği ve bir rozet verir.",
+    "7, 30 ve 100. günler birer Daily Streak kozmetiği ve rozet verir.",
     "Envanterine eşya olarak iner; kutlama yalnız bu günlerde gelir."
    ],
    "prototip": "Daily Streak'in o güne varınca oyun sunucusu verir, hesap başına bir kez."
