@@ -337,7 +337,7 @@ export const DUZELTMELER = {
     alanlar: {
       baslik: {
         once: 'Prototype',
-        sonra: 'Live data · Virtual $',
+        sonra: 'Live Data · Virtual $',
       },
       nedir: {
         once: 'A clickable presentation prototype of Satoshi\'s Keyboard.',

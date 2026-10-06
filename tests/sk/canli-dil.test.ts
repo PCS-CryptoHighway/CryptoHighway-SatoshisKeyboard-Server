@@ -138,3 +138,80 @@ describe('Canlı dil — oyuncuya giden Server metninde simulated/simülasyon/si
     expect(YASAK.test(yorumsuz(legal))).toBe(true);
   });
 });
+
+/* ═══ ROL KURALI: SLOGAN ve "CANLI VERİ · SANAL $" TEK BİÇİM (orkestra 2026-10-06) ═══
+ * Plan §0.3 satır 31: logo sloganı "Live Data · Virtual Money · Real Discipline";
+ * TR karşılığı depoda yoktu → "Canlı Veri · Sanal Para · Gerçek Disiplin".
+ * Slogan parçası ("real discipline" · "virtual money ·" ve TR'leri) geçen her
+ * oyuncu dizesi kanonik sloganı BİREBİR taşır. Para çipi rolü EN "Live Data ·
+ * Virtual $", TR "Canlı veri · Sanal $" (`info-tr/landing.icerik.tr.json:7`);
+ * büyük harfli çip biçimi (LIVE DATA · VIRTUAL $ / CANLI VERİ · SANAL $) dışında
+ * başka büyük/küçük harf karışımı yok — feragat başlığı dahil. */
+const SLOGAN = { en: 'Live Data · Virtual Money · Real Discipline', tr: 'Canlı Veri · Sanal Para · Gerçek Disiplin' };
+const SLOGAN_PARCASI = /real discipline|gerçek disiplin|virtual money ·|sanal para ·/i;
+const CIP_EN = /live data · virtual \$/gi;
+const CIP_TR = /canl[ıiIİ] ver[iİI] · sanal \$/giu;
+const CIP_IZINLI = new Set(['Live Data · Virtual $', 'LIVE DATA · VIRTUAL $', 'Canlı veri · Sanal $', 'CANLI VERİ · SANAL $']);
+
+function hepsiniTopla(o: unknown, yol: string, out: Bulgu[], atla: (yol: string) => boolean): void {
+  if (atla(yol)) return;
+  if (typeof o === 'string') out.push([yol, o]);
+  else if (Array.isArray(o)) o.forEach((v, i) => hepsiniTopla(v, `${yol}[${i}]`, out, atla));
+  else if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) hepsiniTopla(v, `${yol}.${k}`, out, atla);
+}
+
+/** Yukarıdaki tarama ile aynı yüzeyler: şablon · feragat · kaynak izi yükü · JSON · kaynak dizeleri. */
+function oyuncuDizeleri(): Bulgu[] {
+  const out: Bulgu[] = [];
+  const hic = () => false;
+  for (const t of NOTIFICATION_TEMPLATES) hepsiniTopla(t, t.key, out, hic);
+  hepsiniTopla(DEFAULT_DISCLAIMERS, 'disclaimer.en', out, hic);
+  hepsiniTopla(DEFAULT_DISCLAIMERS_TR, 'disclaimer.tr', out, hic);
+  hepsiniTopla(oyuncuYuku(), 'kaynak-izi', out, hic);
+  const IC_KAYIT = path.join(KOK, 'content/sk/kaynak-izi/kayit.json');
+  for (const f of [...jsonDosyalari(path.join(KOK, 'content')), ...jsonDosyalari(path.join(KOK, 'seed'))]) {
+    if (f === IC_KAYIT) continue;
+    const ad = path.relative(KOK, f);
+    hepsiniTopla(JSON.parse(fs.readFileSync(f, 'utf8')), ad, out, yol =>
+      /\.(kararRef|urun)$/.test(yol) || (ad === 'content/sk/marka/sozluk.json' && yol.startsWith(`${ad}.hakkinda`)),
+    );
+  }
+  const app = path.join(KOK, 'features/app');
+  const DISARIDA = new Set(['legal.route.ts', 'magaza-dili.ts']);
+  const kaynaklar = [
+    ...fs.readdirSync(app).filter(f => f.endsWith('.ts') && !DISARIDA.has(f)).map(f => path.join(app, f)),
+    ...fs.readdirSync(path.join(KOK, 'seed')).filter(f => f.endsWith('.ts')).map(f => path.join(KOK, 'seed', f)),
+    path.join(KOK, 'features/leverage/activeMission/tp-sl.band.ts'),
+  ];
+  for (const f of kaynaklar) {
+    yorumsuz(fs.readFileSync(f, 'utf8'))
+      .split('\n')
+      .forEach((satir, i) => out.push([`${path.relative(KOK, f)}:~${i + 1}`, satir]));
+  }
+  return out;
+}
+
+describe('Canlı dil — rol kuralı: slogan kanonik, çip tek biçim', () => {
+  const dizeler = oyuncuDizeleri();
+
+  it('slogan parçası geçen her dize kanonik sloganı birebir taşır (EN + TR)', () => {
+    const bulgu = dizeler
+      .filter(([, s]) => SLOGAN_PARCASI.test(s) && !s.includes(SLOGAN.en) && !s.includes(SLOGAN.tr))
+      .map(([y, s]): Bulgu => [y, s.trim().slice(0, 160)]);
+    expect(bulgu).toEqual([]);
+    // Kanonik slogan gerçekten oyuncuya gidiyor (landing başlığı + konum + MARKET açıklaması).
+    expect(dizeler.filter(([, s]) => s.includes(SLOGAN.en)).length).toBeGreaterThanOrEqual(3);
+    expect(dizeler.filter(([, s]) => s.includes(SLOGAN.tr)).length).toBeGreaterThanOrEqual(3);
+  });
+
+  it('"Live Data · Virtual $" / "Canlı veri · Sanal $" her yerde tek biçim (feragat başlığı dahil)', () => {
+    const bulgu: Bulgu[] = [];
+    for (const [y, s] of dizeler) {
+      for (const m of [...s.matchAll(CIP_EN), ...s.matchAll(CIP_TR)]) {
+        if (!CIP_IZINLI.has(m[0])) bulgu.push([y, m[0]]);
+      }
+    }
+    expect(bulgu).toEqual([]);
+    expect(DEFAULT_DISCLAIMERS_TR.firstLaunch.title).toBe('Canlı veri · Sanal $');
+  });
+});

@@ -10,8 +10,8 @@
  *     vaadiyle bıkmış oyuncu [HİPOTEZ — 0 görüşme; test: form dönüşümü].
  * S2  SEVİYE/AŞAMA: pazar Aşama 5 (16 başlık ölçümü, §4.5 ADIM 2 kararı) →
  *     karşı-kutup + kimlik + yeni mekanizma (LFA). Konum cümlesi KANONİK:
- *     "Real prices. Virtual money. Real discipline." (2026-10-06 canlı dil:
- *     "Fake money" → "Virtual money", aynı şeye tek ad — disclaimer ile aynı)
+ *     "Live Data · Virtual Money · Real Discipline" (2026-10-06 canlı dil: plan §0.3 logo sloganı,
+ *     kanonik; TR "Canlı Veri · Sanal Para · Gerçek Disiplin". Eski "Real prices. Fake money." bitti)
  * S3  EYLEM: e-posta bırak (düşük taahhüt). Karşılık GERÇEK ve sayılabilir
  *     kap: ilk 10.000 kurucu, sunucu-sayaçlı (early-user-reward.service)
  *     [KANIT]. Sayı EKRANDA UYDURULMAZ — 2026-09-10'a (11.2 D5) kadar canlı
@@ -47,12 +47,12 @@ const router = Router();
 const COPY = {
   en: {
     htmlLang: 'en',
-    title: 'CryptoHighway — Real prices. Virtual money. Real discipline.',
+    title: 'CryptoHighway — Live Data · Virtual Money · Real Discipline',
     metaDesc:
       'A focus-training game on live crypto prices. Live Data · Virtual $. First 10,000 founders arrive with 3,000 Gold + full gear.',
     ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
-    position: 'Real prices. Virtual money. Real discipline.',
+    position: 'Live Data · Virtual Money · Real Discipline',
     sub: 'CryptoHighway is a focus-training game set on the live crypto market. Live BTC, ETH, SOL, JUP and PAXG prices — and not a single real dollar.',
     founderHead: 'THE FIRST TEN THOUSAND',
     founderLine:
@@ -99,12 +99,12 @@ const COPY = {
   },
   tr: {
     htmlLang: 'tr',
-    title: 'CryptoHighway — Gerçek fiyatlar. Sanal para. Gerçek disiplin.',
+    title: 'CryptoHighway — Canlı Veri · Sanal Para · Gerçek Disiplin',
     metaDesc:
       'Canlı kripto fiyatlarında odak antrenmanı oyunu. Canlı veri · Sanal $. İlk 10.000 kurucu 3.000 Gold + tam teçhizatla gelir.',
     ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
-    position: 'Gerçek fiyatlar. Sanal para. Gerçek disiplin.',
+    position: 'Canlı Veri · Sanal Para · Gerçek Disiplin',
     sub: 'CryptoHighway, canlı kripto piyasasında geçen bir odak antrenmanı oyunu. Canlı BTC, ETH, SOL, JUP ve PAXG fiyatları — ve tek bir gerçek dolar bile yok.',
     founderHead: 'THE FIRST TEN THOUSAND',
     founderLine:

@@ -91,7 +91,7 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
     expect(k.kod).toBe(200);
     const d = k.govde!.data as { firstLaunch: { title: string }; locale: string };
     expect(d.locale).toBe('tr');
-    expect(d.firstLaunch.title).toBe('Canlı Veri · Sanal $');
+    expect(d.firstLaunch.title).toBe('Canlı veri · Sanal $');
     // Türkçe diakritikler KAYBOLMAMIŞ olmalı (kayıp = yarım yerelleştirme).
     expect(d.firstLaunch.title).toMatch(/ı/);
   });
@@ -184,6 +184,6 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
   it('bozuk/eksik override → STATİK varsayılana düşer, çökmez', async () => {
     await prisma.configuration.create({ data: { key: KEY, data: { sacma: true } as never } });
     const d = (await cagir('tr')).govde!.data as { firstLaunch: { title: string } };
-    expect(d.firstLaunch.title).toBe('Canlı Veri · Sanal $');
+    expect(d.firstLaunch.title).toBe('Canlı veri · Sanal $');
   });
 });

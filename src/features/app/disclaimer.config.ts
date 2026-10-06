@@ -90,7 +90,7 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
 export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {
   // 2.0 METNİ — EN ile aynı kaynak, aynı iki düzeltme (bkz. EN bloğu).
   firstLaunch: {
-    title: 'Canlı Veri · Sanal $',
+    title: 'Canlı veri · Sanal $',
     body: [
       'Burası bir antrenman ortamı. Tüm pozisyonlar ve bakiyeler sanaldır.',
       'Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek piyasayı izler — yalnızca sanal parayla. Burada hiçbir şey gerçek dünya değeri ödemez.',
