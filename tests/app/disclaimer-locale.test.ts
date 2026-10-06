@@ -131,10 +131,17 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
     expect(en).toContain("follow the game's published rules, modeled on real exchange rules; each real-world number carries its source code (Source Trace)");
     expect(tr).toContain('oyunun yayımlanmış kurallarını izler; kurallar gerçek borsa kurallarından alınmıştır ve gerçek dünyadan gelen her sayı kaynak kodunu taşır (Kaynak İzi)');
     expect(en).not.toMatch(/follow real exchange rules/i);
-    // Canlı dil: P1X adı görünmez (h.34); "simülasyon" yalnız OLUMSUZ cümlede.
+    // Canlı dil: P1X adı görünmez (h.34). Reader 2026-10-06: simulated /
+    // simüle / replayed price hiç geçmez, inkâr cümlesi de kurulmaz — ne olduğu
+    // söylenir (Live Data · Virtual $ / Canlı veri · Sanal $).
     expect(`${en}\n${tr}`).not.toMatch(/P1X/);
-    expect(en.match(/simulat/gi)).toEqual(['simulat']); // "never a simulated or replayed price"
-    expect(tr.match(/simüle/gi)).toEqual(['simüle']); // "asla simüle ya da tekrar oynatılmış"
+    expect(en).toContain('If the connection drops, the app shows OFFLINE until the live price returns.');
+    expect(tr).toContain('Bağlantı koparsa uygulama canlı fiyat dönene dek OFFLINE gösterir.');
+    for (const p of [DEFAULT_DISCLAIMERS, DEFAULT_DISCLAIMERS_TR]) {
+      const metin = [p.firstLaunch.title, p.firstLaunch.body, p.tradingFooter.text, p.priceTag].join('\n');
+      expect(metin).not.toMatch(/simulat|simül|simule|replayed|tekrar oynatılmış|\bdemo\b|\bstale\b|bayat/i);
+    }
+    expect([DEFAULT_DISCLAIMERS.priceTag, DEFAULT_DISCLAIMERS_TR.priceTag]).toEqual(['Live Data · Virtual $', 'Canlı veri · Sanal $']);
   });
 
   it('İKİ DİL AYNI MADDE SAYISI — bir hüküm tek dilde düşemez', () => {

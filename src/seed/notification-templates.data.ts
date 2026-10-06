@@ -277,12 +277,12 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       {
         locale: 'tr-TR',
         title: 'Kâr al seviyesi çalıştı',
-        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandı (dolum {{price}}). Simülasyon.',
+        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandı (dolum {{price}}). Canlı veri · Sanal $.',
       },
       {
         locale: 'en-US',
         title: 'Take profit hit',
-        body: 'Your {{symbol}} position closed at your {{level}} level (filled at {{price}}). Simulated.',
+        body: 'Your {{symbol}} position closed at your {{level}} level (filled at {{price}}). Live Data · Virtual $.',
       },
     ],
   },
@@ -293,12 +293,12 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       {
         locale: 'tr-TR',
         title: 'Zarar durdur çalıştı',
-        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandı (dolum {{price}}). Simülasyon.',
+        body: '{{symbol}} pozisyonun {{level}} seviyesinde kapandı (dolum {{price}}). Canlı veri · Sanal $.',
       },
       {
         locale: 'en-US',
         title: 'Stop loss hit',
-        body: 'Your {{symbol}} position closed at your {{level}} level (filled at {{price}}). Simulated.',
+        body: 'Your {{symbol}} position closed at your {{level}} level (filled at {{price}}). Live Data · Virtual $.',
       },
     ],
   },
@@ -336,8 +336,8 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'trade_order_filled',
     deepLink: '/terminal',
     variants: [
-      { locale: 'tr-TR', title: 'Emir doldu', body: '{{symbol}} {{side}} emrin {{price}} fiyattan doldu. Simülasyon.' },
-      { locale: 'en-US', title: 'Order filled', body: 'Your {{symbol}} {{side}} order filled at {{price}}. Simulated.' }
+      { locale: 'tr-TR', title: 'Emir doldu', body: '{{symbol}} {{side}} emrin {{price}} fiyattan doldu. Canlı veri · Sanal $.' },
+      { locale: 'en-US', title: 'Order filled', body: 'Your {{symbol}} {{side}} order filled at {{price}}. Live Data · Virtual $.' }
     ]
   },
   {
@@ -429,8 +429,8 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'trade_position_opened',
     deepLink: '/pro',
     variants: [
-      { locale: 'tr-TR', title: 'Pozisyon açıldı', body: '{{symbol}} {{side}} pozisyonun açıldı. Simülasyon.' },
-      { locale: 'en-US', title: 'Position opened', body: 'Your {{symbol}} {{side}} position is open. Simulated.' }
+      { locale: 'tr-TR', title: 'Pozisyon açıldı', body: '{{symbol}} {{side}} pozisyonun açıldı. Canlı veri · Sanal $.' },
+      { locale: 'en-US', title: 'Position opened', body: 'Your {{symbol}} {{side}} position is open. Live Data · Virtual $.' }
     ]
   },
   {
@@ -439,8 +439,8 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     variants: [
       // SUBMISSION DENETİMİ (2026-08-09): fiyat taşıyan tek işaretsiz şablondu —
       // kilit ekranında gerçek işlem bildirimi gibi okunuyordu (5.3.1 riski).
-      { locale: 'tr-TR', title: 'Pozisyon kapandı', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandı. Simülasyon.' },
-      { locale: 'en-US', title: 'Position closed', body: 'Your {{symbol}} position closed at {{price}}. Simulated.' }
+      { locale: 'tr-TR', title: 'Pozisyon kapandı', body: '{{symbol}} pozisyonun {{price}} fiyattan kapandı. Canlı veri · Sanal $.' },
+      { locale: 'en-US', title: 'Position closed', body: 'Your {{symbol}} position closed at {{price}}. Live Data · Virtual $.' }
     ]
   },
   {
@@ -461,14 +461,14 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
   // S6 · sk-ajan (2026-10-01): SK'nin "üç an" push'u — yalnız oyuncu
   // "On · three moments only" anahtarını açtıysa (kapalı doğar). Başlık ve
   // gövde prototipin zil satırları (`store/engine.ts:122-123, :358-359`,
-  // `store/store.ts:1137`); fiyat taşıyan gövde "Simulated" işaretini taşır
+  // `store/store.ts:1137`); fiyat taşıyan gövde "Live Data · Virtual $" işaretini taşır
   // (5.3.1, `trade_position_closed` emsali). Kaynak: `sk-ajan/ajan.bildirim.ts`.
   {
     key: 'sk_liquidation_close',
     deepLink: '/terminal',
     variants: [
-      { locale: 'tr-TR', title: 'Likidasyon yakın · {{market}} {{side}}', body: 'Fiyat ${{price}}, likidasyon ${{liq}}. Simülasyon.' },
-      { locale: 'en-US', title: 'Liquidation is close · {{market}} {{side}}', body: 'Price ${{price}}, liquidation at ${{liq}}. Simulated.' }
+      { locale: 'tr-TR', title: 'Likidasyon yakın · {{market}} {{side}}', body: 'Fiyat ${{price}}, likidasyon ${{liq}}. Canlı veri · Sanal $.' },
+      { locale: 'en-US', title: 'Liquidation is close · {{market}} {{side}}', body: 'Price ${{price}}, liquidation at ${{liq}}. Live Data · Virtual $.' }
     ]
   },
   {

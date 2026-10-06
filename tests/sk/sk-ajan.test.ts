@@ -770,14 +770,14 @@ describe('J9 · saf kurallar ve şablonlar', () => {
     expect(bildirimMetni('WATCH_MOVE', { market: 'BTC', pct: 1 })).toBeNull();
   });
 
-  it('push şablonları seed\'de: dört anahtar, EN + TR, deepLink iOS kabul kümesinde, fiyatlı gövde "Simulated"', () => {
+  it('push şablonları seed\'de: dört anahtar, EN + TR, deepLink iOS kabul kümesinde, fiyatlı gövde "Live Data · Virtual $" (canlı dil, Reader 10-06)', () => {
     const IOS_KABUL = new Set(['/terminal', '/pro', '/lfa', '/friends', '/dm-inbox', '/activity', '/store', '/signals', '/market/deployments', '/inventory', '/invite']);
     for (const { templateKey } of Object.values(PUSH_SABLONU)) {
       const s = NOTIFICATION_TEMPLATES.find((t) => t.key === templateKey);
       expect(s).toBeDefined();
       expect(s!.variants.map((v) => v.locale).sort()).toEqual(['en-US', 'tr-TR']);
       expect(IOS_KABUL.has(s!.deepLink ?? '')).toBe(true);
-      for (const v of s!.variants) if (v.body.includes('{{price}}')) expect(v.body).toMatch(/Simulated|Simülasyon/);
+      for (const v of s!.variants) if (v.body.includes('{{price}}')) expect(v.body.endsWith(v.locale === 'tr-TR' ? 'Canlı veri · Sanal $.' : 'Live Data · Virtual $.')).toBe(true);
     }
   });
 });
