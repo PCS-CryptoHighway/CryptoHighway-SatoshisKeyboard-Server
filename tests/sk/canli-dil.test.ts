@@ -215,3 +215,92 @@ describe('Canlı dil — rol kuralı: slogan kanonik, çip tek biçim', () => {
     expect(DEFAULT_DISCLAIMERS_TR.firstLaunch.title).toBe('Canlı veri · Sanal $');
   });
 });
+
+/* ═══ ROL KURALI 2 (orkestra 2026-10-06, iOS dil-rol diliminin Server bulguları) ═══
+ *  · Train çipleri TR: LESSONS / YOLLAR → DERSLER / PATİKALAR (KARAR 49; Train
+ *    bölümü `train.json` zaten DERSLER · PATİKALAR).
+ *  · KARAR 60: Daily Streak rolünün adı iki dilde Daily Streak (kısa STREAK);
+ *    bu rolde TR'de "Günlük Seri" / "seri" 0. Başka anlamlar kalır: Arcade
+ *    "Tur serileri" (round streaks) · "seri numarası" (serial number).
+ *    Rol EN eşinden okunur: EN dizesi "streak" diyorsa (round streak hariç) TR
+ *    eşi "seri" demez; EN "Daily Streak" diyorsa TR de "Daily Streak" der.
+ *  · SK eşyalarının TR açıklaması var (ad çevrilmez). */
+const SK_KOK = path.join(KOK, 'content/sk');
+
+function eslesikDizeler(en: unknown, tr: unknown, yol: string, out: Array<[string, string, string]>): void {
+  if (typeof en === 'string' && typeof tr === 'string') out.push([yol, en, tr]);
+  else if (Array.isArray(en) && Array.isArray(tr)) en.forEach((v, i) => eslesikDizeler(v, tr[i], `${yol}[${i}]`, out));
+  else if (en && tr && typeof en === 'object' && typeof tr === 'object') {
+    for (const [k, v] of Object.entries(en)) eslesikDizeler(v, (tr as Record<string, unknown>)[k], `${yol}.${k}`, out);
+  }
+}
+
+function enTrCiftleri(): Array<[string, string, string]> {
+  const out: Array<[string, string, string]> = [];
+  for (const ad of fs.readdirSync(path.join(SK_KOK, 'info-tr'))) {
+    const grup = ad.replace('.icerik.tr.json', '');
+    const enYol = path.join(SK_KOK, 'info', `${grup}.icerik.json`);
+    if (!fs.existsSync(enYol)) continue;
+    eslesikDizeler(
+      JSON.parse(fs.readFileSync(enYol, 'utf8')).sayfalar,
+      JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info-tr', ad), 'utf8')).sayfalar,
+      `info-tr/${grup}`,
+      out,
+    );
+  }
+  for (const ad of fs.readdirSync(path.join(SK_KOK, 'i18n/tr'))) {
+    const enYol = path.join(SK_KOK, 'i18n/en', ad);
+    if (!fs.existsSync(enYol)) continue;
+    eslesikDizeler(
+      JSON.parse(fs.readFileSync(enYol, 'utf8')),
+      JSON.parse(fs.readFileSync(path.join(SK_KOK, 'i18n/tr', ad), 'utf8')),
+      `i18n/${ad}`,
+      out,
+    );
+  }
+  return out;
+}
+
+describe('Canlı dil — rol kuralı 2: Train çipleri TR · Daily Streak (KARAR 60) · SK eşya TR açıklaması', () => {
+  const tr = (ad: string) => JSON.parse(fs.readFileSync(path.join(SK_KOK, 'i18n/tr', ad), 'utf8')) as Record<string, string>;
+
+  it('Train çipleri TR: DERSLER · PATİKALAR · TRAIN · DERSLER; TR i18n\'de LESSONS / YOLLAR 0', () => {
+    expect([tr('pil.json').lessons, tr('cip.json').lessons, tr('cekmece.json').lessons]).toEqual(['DERSLER', 'DERSLER', 'DERSLER']);
+    expect([tr('cip.json').paths, tr('cekmece.json').paths]).toEqual(['PATİKALAR', 'PATİKALAR']);
+    expect(tr('bolum.json')['train.lessons']).toBe('TRAIN · DERSLER');
+    expect([tr('train.json')['bolum.dersler'], tr('train.json')['bolum.yollar']]).toEqual(['DERSLER', 'PATİKALAR']);
+    const bulgu: Bulgu[] = [];
+    for (const ad of fs.readdirSync(path.join(SK_KOK, 'i18n/tr'))) {
+      for (const [k, v] of Object.entries(tr(ad))) if (/\bLESSONS\b|\bYOLLAR\b/.test(v)) bulgu.push([`${ad}:${k}`, v]);
+    }
+    expect(bulgu).toEqual([]);
+  });
+
+  it('Daily Streak rolü: TR "Günlük Seri" 0; EN "streak" diyen her TR eş "seri" demez; EN "Daily Streak" → TR "Daily Streak"', () => {
+    const ciftler = enTrCiftleri();
+    expect(ciftler.length).toBeGreaterThan(500);
+    const bulgu: Bulgu[] = [];
+    for (const [yol, en, trd] of ciftler) {
+      if (/günlük seri/i.test(trd)) bulgu.push([yol, trd]);
+      const rol = /streak/i.test(en) && !/round streak/i.test(en);
+      if (rol && /\bseri(?!\s*numara)/i.test(trd)) bulgu.push([yol, trd]);
+      if (/Daily Streak/.test(en) && !/Daily Streak/.test(trd)) bulgu.push([yol, trd]);
+    }
+    // SK görev başlığı (quest ⓘ'si ile aynı görev) — TS'te duran TR metin.
+    const ilerleme = fs.readFileSync(path.join(KOK, 'features/sk-ilerleme/ilerleme.metin.tr.ts'), 'utf8');
+    for (const satir of yorumsuz(ilerleme).split('\n')) if (/günlük seri|\bseriyi\b/i.test(satir)) bulgu.push(['ilerleme.metin.tr.ts', satir.trim()]);
+    expect(bulgu.map(([y, s]) => [y, s.slice(0, 120)])).toEqual([]);
+    // Başka anlamlar kalır (rol kuralı onları yemesin).
+    const arcade = JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info-tr/arcade.icerik.tr.json'), 'utf8')).sayfalar;
+    expect(arcade['arcade.streak'].baslik).toBe('Tur serileri');
+  });
+
+  it('her SK eşyasının TR açıklaması var (content-translation ITEM_TR)', () => {
+    const kaynak = fs.readFileSync(path.join(KOK, 'seed/sk-items.seed.ts'), 'utf8');
+    const kodlar = [...kaynak.matchAll(/itemCode: '([A-Z0-9_]+)'/g)].map(m => m[1]);
+    expect(kodlar).toEqual(expect.arrayContaining(['SK_KEYBOARD', 'SK_MASTER', 'SK_COSMETIC', 'H2O']));
+    const ceviri = yorumsuz(fs.readFileSync(path.join(KOK, 'seed/content-translation.seed.ts'), 'utf8'));
+    expect(kodlar.filter(k => !new RegExp(`\\n\\s+${k}:\\s`).test(ceviri))).toEqual([]);
+    expect(kaynak).not.toMatch(/\bCraft\b/);
+  });
+});

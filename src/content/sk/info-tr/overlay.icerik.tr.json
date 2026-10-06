@@ -71,7 +71,7 @@
     "Giydiğin doktrinin imza sesini ya da nadir sesini çalar; kilometre taşları sarsıntı ve kazanç sesi ekler.",
     "Zincir sonucu, satın alma, paket açılışı ya da günlük dönüş sahnesi ekrandayken bekler; birkaçı açılırsa sonuncusu görünür."
    ],
-   "prototip": "Bakiyen, eşyaların ya da serin değişince yeni başarımlara en çok saniyede bir bakar."
+   "prototip": "Bakiyen, eşyaların ya da Daily Streak'in değişince yeni başarımlara en çok saniyede bir bakar."
   },
   "overlay.dailyreturn": {
    "baslik": "Günlük dönüş sahnesi",
@@ -163,11 +163,11 @@
    "baslik": "LFA Omegatsu sonucu",
    "nedir": "CHAIN COMPLETE: bir LFA zincirinin sonuç kartı.",
    "nasil": [
-    "Düşüş kademesini, zincir numarasını, puanı, saniyedeki en yüksek saldırıyı, günlük seri bonusunu ve düşüşü gösterir.",
+    "Düşüş kademesini, zincir numarasını, puanı, saniyedeki en yüksek saldırıyı, Daily Streak bonusunu ve düşüşü gösterir.",
     "Primal ve Ancient düşüşler nadir sesiyle parlar; 100 ve üstü puan doktrinin imza sesini ya da mantra sesini ekler.",
     "Açıkken öbür törenler bekler ya da susar, arkadaki ekran kararır."
    ],
-   "prototip": "Puan, düşüş ve seri bonusu oyun sunucusundan gelir."
+   "prototip": "Puan, düşüş ve Daily Streak bonusu oyun sunucusundan gelir."
   },
   "overlay.onegetsu": {
    "baslik": "LFA Onegetsu",
@@ -201,10 +201,10 @@
    "baslik": "Mantra kasası",
    "nedir": "Kazanılmış bir mantra: satırı ve onu kazandıranı söyleyen bildirim.",
    "nasil": [
-    "Beş mantra: 10 LFA zinciri, 25 zincir, 7 günlük seri, ilk kazançlı işlem ve 30 günlük seri.",
+    "Beş mantra: 10 LFA zinciri, 25 zincir, 7 günlük Daily Streak, ilk kazançlı işlem ve 30 günlük Daily Streak.",
     "Bildirimle mantra sesi çalar."
    ],
-   "prototip": "Zincirlerinden, serinden ve işlemlerinden cihazda açılır."
+   "prototip": "Zincirlerinden, Daily Streak'inden ve işlemlerinden cihazda açılır."
   },
   "overlay.coachmark": {
    "baslik": "Yol gösterici",

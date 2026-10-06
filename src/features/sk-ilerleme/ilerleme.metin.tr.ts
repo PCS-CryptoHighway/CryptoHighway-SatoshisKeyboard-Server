@@ -26,7 +26,7 @@ export const GOREV_TR: Record<string, Metin> = {
   'first-forge': { title: 'İlk Quantum Reforge’un', body: 'Örste tek vuruş; başarılı olsun olmasın.' },
   'first-pack': { title: 'Bir paket aç', body: 'Açık oranlar; açıldığı anda %85 geri alım.' },
   'craft-taste': { title: 'Bir Ranked işlemi kapat', body: 'Ranked modunda kapanmış tek bir işlem.' },
-  'streak-3': { title: '3 günlük seriyi koru', body: 'Günde bir kez oyna, her mod sayılır. Kazanmak gerekmez.' },
+  'streak-3': { title: "Daily Streak'i 3 gün koru", body: 'Günde bir kez oyna, her mod sayılır. Kazanmak gerekmez.' },
 };
 
 export const YOL_TR: Record<string, Metin> = {

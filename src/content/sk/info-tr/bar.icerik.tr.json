@@ -21,7 +21,7 @@
    "nedir": "Evrensel yakıt. Zincir dışı ve devredilemez.",
    "nasil": [
     "Tasarım, henüz oyunda değil: Fun pili 1x kaldıraç başına 1 gold; Ranked pili 1x başına 1 gold + 1 H2O.",
-    "Bugünkü kaynaklar: bir kerelik başlangıç paketi (300 gold), First Strike'ın, davetler (arkadaşın Apple ya da Google ile bağlanıp oynayınca), Günlük Seri'nin günlük talebi, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Quantum Reforge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
+    "Bugünkü kaynaklar: bir kerelik başlangıç paketi (300 gold), First Strike'ın, davetler (arkadaşın Apple ya da Google ile bağlanıp oynayınca), Daily Streak'in günlük talebi, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Quantum Reforge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
     "Günlük giriş gold'u yok, çünkü bot çiftliklerini o besler."
    ],
    "prototip": "Oyun sunucusundaki bakiye. First Strike kazanırsan +50, kazanmazsan +25 gold öder (oyun içi değerler); bir Arcade girişi 1 gold alır. Başlangıç paketi bir kerelik 300 gold ekler."
@@ -55,15 +55,15 @@
    ]
   },
   "bar.streak": {
-   "baslik": "Günlük Seri",
-   "nedir": "Oyunun tamamına yayılan bir seri.",
+   "baslik": "Daily Streak",
+   "nedir": "Oyunun tamamına yayılan bir Daily Streak.",
    "nasil": [
     "Günde bir pozisyon açmak sürdürür. Kazanmak gerekmez.",
-    "Oynadıktan sonra günlük gold talebi: 1. gün 10, günde +2, 60'a kadar (oyun içi değerler); 7, 30 ve 100. günler bir seri kozmetiği ve bir rozet ekler.",
-    "Tasarım, henüz oyunda değil: aynı seri Primal Ancient Legendary sahipleri arasındaki 21 konsey koltuğunu belirler.",
+    "Oynadıktan sonra günlük gold talebi: 1. gün 10, günde +2, 60'a kadar (oyun içi değerler); 7, 30 ve 100. günler bir Daily Streak kozmetiği ve bir rozet ekler.",
+    "Tasarım, henüz oyunda değil: aynı Daily Streak Primal Ancient Legendary sahipleri arasındaki 21 konsey koltuğunu belirler.",
     "Günler 00:00 UTC'de döner (oyun içi değer)."
    ],
-   "prototip": "Oyun sunucusunda CryptoHighway'in Günlük Seri'si tutar. Bir Arcade girişi turu kilitlenince sürdürür; bir terminal pozisyonu, bir manipülasyon dolumu, bir LFA koşusu ya da odak seansı, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu da sürdürür."
+   "prototip": "Oyun sunucusunda CryptoHighway'in Daily Streak'i tutar. Bir Arcade girişi turu kilitlenince sürdürür; bir terminal pozisyonu, bir manipülasyon dolumu, bir LFA koşusu ya da odak seansı, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu da sürdürür."
   },
   "bar.wallet": {
    "baslik": "Cüzdanın",

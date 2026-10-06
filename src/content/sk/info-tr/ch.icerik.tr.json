@@ -35,7 +35,7 @@
    "nedir": "Gün be gün gelip hareket etmenin ölçüsü. Asla sıfıra inmez.",
    "nasil": [
     "Hareket sayılır: biten bir LFA zinciri (Omegatsu), Item Terminal'de piyasa fiyatından bir işlem ya da kapanan bir Pro pozisyonu.",
-    "Taban 1: serin, irade günlerin, akıl puanın ve ligin asla altına inmez.",
+    "Taban 1: Daily Streak'in, irade günlerin, akıl puanın ve ligin asla altına inmez.",
     "Borcun yalnız hareketle ödenir. Para, reklam, VIP ya da pass ona dokunmaz; faiz yok, dondurma yok, onarım yok.",
     "Dokuz lig, THE WANTING'den ETERNITY WITNESS'a; bir lig her roll'da en çok bir basamak düşer.",
     "Hiçbir şey ödemez: Gold yok, sanal $ yok, eşya yok. Mühürleri talep istemez."
@@ -152,7 +152,7 @@
     "Yedi görev UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve $1 × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
     "Bugünün hedefine biten LFA zincirleriyle ulaş, sonra ödülü bir kez al; toplamak için hesabın Apple ya da Google ile bağlı olmalı.",
     "Görevin adı oyunun kurallarını değiştirmez; yalnız hedef ve ödül farklıdır.",
-    "Ödülü almak günü Günlük Seri'ne sayar."
+    "Ödülü almak günü Daily Streak'ine sayar."
    ],
    "prototip": "Oyun sunucusu bugün kaydettiği zincirlerden sayar ve öder; ödül sanal $ ile ödenir."
   },
@@ -200,12 +200,12 @@
    "prototip": "Oyun sunucusu üç yuvayı denetler ve rozeti tutar."
   },
   "ch.activity.streak": {
-   "baslik": "Günlük Seri",
-   "nedir": "Bütün oyun için tek seri, UTC günleriyle sayılır.",
+   "baslik": "Daily Streak",
+   "nedir": "Bütün oyun için tek Daily Streak, UTC günleriyle sayılır.",
    "nasil": [
     "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Görev ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
     "Satoshi’s Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
-    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse Apple ya da Google ile bağlı hesaba seri günü × $10 öder; kapanış ya da Günlük Görev ödülü günü sayar ama ödemez.",
+    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Görev ödülü günü sayar ama ödemez.",
     "Satoshi’s Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
    ],
    "prototip": "Oyun sunucusunun kendi kaydettiği eylemlerden sayılır; yalnız giriş yapmak sayılmaz."
