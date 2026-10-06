@@ -2,6 +2,8 @@
  "durum.offline": "OFFLINE · NOT CONNECTED",
  "durum.bos": "EMPTY · NO ENTRIES YET",
  "durum.kapali": "NOT OPEN ON THIS SERVER",
+ "durum.soruluyor": "CONNECTING…",
+ "durum.acik": "CONNECTED · OPEN ON THIS SERVER",
  "piyasa.acik": "ON",
  "piyasa.akis": "LIVE LAUNCHES",
  "piyasa.akis.bos": "EMPTY · NO LAUNCH IN THE LAST 90 MIN · BE THE FIRST",
