@@ -221,7 +221,7 @@ describe('N · ⓘ HOW IT WORKS ↔ ders nasilCalisir (sayı eşliği, EN + TR)'
       expect({ id, dil, disari }).toEqual({ id, dil, disari: ACIK[id] ?? [] });
     }
   });
-  it('P08-perp KAPANDI: ders + ⓘ metni MMR\'yi sabitten yazar (0,4); "assumed"/"varsayım", 0,5, "No funding"/"Funding yok" yok; funding cümlesi var (EN + TR)', () => {
+  it('P08-perp KAPANDI: ders + ⓘ metni MMR\'yi sabitten yazar (0,4); "assumed"/"varsayım", 0,5, "No funding"/"Funding yok"/"Fonlama yok" yok; funding cümlesi var (EN funding + mark price · TR fonlama + mark fiyatı — KARAR 49, TR onayı 4b)', () => {
     const mmrYuzde = (sabitler('P08').MMR!.deger as number) * 100;
     expect(mmrYuzde).toBeCloseTo(0.4, 12);
     const metinler = {
@@ -231,10 +231,15 @@ describe('N · ⓘ HOW IT WORKS ↔ ders nasilCalisir (sayı eşliği, EN + TR)'
     expect(metinler.en).toContain(`m = ${mmrYuzde}%`);
     expect(metinler.tr).toContain(`m = %${String(mmrYuzde).replace('.', ',')}`);
     for (const t of Object.values(metinler)) {
-      expect(t).not.toMatch(/assumed|varsayım|0[.,]5\s?%|%0,5|No funding|Funding yok|0\.995|1\.005|3[.,]5\s?%/i);
-      expect(t).toMatch(/[Ff]unding/);
-      expect(t).toMatch(/mark price/);
+      expect(t).not.toMatch(/assumed|varsayım|0[.,]5\s?%|%0,5|No funding|Funding yok|Fonlama yok|0\.995|1\.005|3[.,]5\s?%/i);
     }
+    // Rol adı dil başına tek söz: EN funding · mark price; TR fonlama · mark
+    // fiyatı (KARAR 49 + KARAR 57 · TR onayı 4b, `DURUM.md` 2026-10-03).
+    expect(metinler.en).toMatch(/[Ff]unding/);
+    expect(metinler.en).toMatch(/mark price/);
+    expect(metinler.tr).toMatch(/[Ff]onlama/);
+    expect(metinler.tr).toMatch(/mark fiyat/);
+    expect(metinler.tr).not.toMatch(/[Ff]unding|mark price/);
   });
 });
 
