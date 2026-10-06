@@ -22,8 +22,11 @@
  *    çerçeve işaretidir), oyuncuya giden metin değil.
  *  · kaynak izi `kayit.json` iç alanları (kanit · olgu · kullanim …) — yük
  *    alan alan kurulur, oyuncuya gitmez; nöbet OYUNCU YÜKÜNÜ tarar.
- *  · ⓘ `kararRef` — inşaatçı notu (belge başlığı atfı), iOS okumaz
- *    (`SKBilgiKatalog.swift` "İNŞAATÇI NOTLARI OYUNCUYA GÖSTERİLMEZ").
+ *  · ⓘ `urun` · `kararRef` — inşaatçı notu, iOS okumaz (`SKBilgiKatalog.swift`
+ *    "İNŞAATÇI NOTLARI OYUNCUYA GÖSTERİLMEZ"); ⓘ dosyaları prototipten
+ *    `tools/sk-icerik/cikar.mjs` ile ÜRETİLİR (İ1 TAZELİK kapısı), elle
+ *    düzeltilmez — `launch.graduation.urun` · `manip.page.urun` "simulated"
+ *    taşır, kaynağı kilitli prototip.
  *  · `marka/sozluk.json` `hakkinda` — motorun kendi açıklaması.
  */
 import fs from 'fs';
@@ -103,7 +106,7 @@ describe('Canlı dil — oyuncuya giden Server metninde simulated/simülasyon/si
       if (f === IC_KAYIT) continue; // oyuncu yükü yukarıda taranır
       const ad = path.relative(KOK, f);
       dizeleriTara(JSON.parse(fs.readFileSync(f, 'utf8')), ad, bulgu, yol =>
-        /\.kararRef$/.test(yol) || (ad === 'content/sk/marka/sozluk.json' && yol.startsWith(`${ad}.hakkinda`)),
+        /\.(kararRef|urun)$/.test(yol) || (ad === 'content/sk/marka/sozluk.json' && yol.startsWith(`${ad}.hakkinda`)),
       );
     }
     expect(bulgu).toEqual([]);

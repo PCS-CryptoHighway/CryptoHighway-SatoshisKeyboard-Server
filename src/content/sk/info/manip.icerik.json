@@ -14,7 +14,7 @@
     "Virtual token launches on bonding-curve launch rules are part of the mode."
    ],
    "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale.",
-   "urun": "Game server, off-chain: the in-game order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
+   "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
