@@ -10,7 +10,8 @@
  *     vaadiyle bıkmış oyuncu [HİPOTEZ — 0 görüşme; test: form dönüşümü].
  * S2  SEVİYE/AŞAMA: pazar Aşama 5 (16 başlık ölçümü, §4.5 ADIM 2 kararı) →
  *     karşı-kutup + kimlik + yeni mekanizma (LFA). Konum cümlesi KANONİK:
- *     "Real prices. Fake money. Real discipline."
+ *     "Real prices. Virtual money. Real discipline." (2026-10-06 canlı dil:
+ *     "Fake money" → "Virtual money", aynı şeye tek ad — disclaimer ile aynı)
  * S3  EYLEM: e-posta bırak (düşük taahhüt). Karşılık GERÇEK ve sayılabilir
  *     kap: ilk 10.000 kurucu, sunucu-sayaçlı (early-user-reward.service)
  *     [KANIT]. Sayı EKRANDA UYDURULMAZ — 2026-09-10'a (11.2 D5) kadar canlı
@@ -46,13 +47,13 @@ const router = Router();
 const COPY = {
   en: {
     htmlLang: 'en',
-    title: 'CryptoHighway — Real prices. Fake money. Real discipline.',
+    title: 'CryptoHighway — Real prices. Virtual money. Real discipline.',
     metaDesc:
-      'A focus-training game in a simulated crypto world. Live prices, 100% simulated money. First 10,000 founders arrive with 3,000 Gold + full gear.',
+      'A focus-training game on live crypto prices. Live Data · Virtual $. First 10,000 founders arrive with 3,000 Gold + full gear.',
     ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
-    position: 'Real prices. Fake money. Real discipline.',
-    sub: 'CryptoHighway is a focus-training game set in a simulated crypto world. Live BTC, ETH, SOL, JUP and PAXG prices — and not a single real dollar.',
+    position: 'Real prices. Virtual money. Real discipline.',
+    sub: 'CryptoHighway is a focus-training game set on the live crypto market. Live BTC, ETH, SOL, JUP and PAXG prices — and not a single real dollar.',
     founderHead: 'THE FIRST TEN THOUSAND',
     founderLine:
       'First 10,000 founders arrive with 3,000 Gold + full gear. Your seat is counted — on the server, not on a banner.',
@@ -69,7 +70,7 @@ const COPY = {
     howHead: 'ONE GAME. THREE ROOMS.',
     how: [
       ['TRAIN', 'LFA — a tap-chain dōjō. Combos, drops, rank. Focus is earned, never bought.'],
-      ['TEST', 'Terminal — trade simulated positions on live BTC / ETH / SOL / JUP / PAXG prices. The mechanics are real; the money never is.'],
+      ['TEST', 'Terminal — trade virtual-dollar positions on live BTC / ETH / SOL / JUP / PAXG prices. The mechanics are real; the money is virtual.'],
       ['FEEL', 'Then you notice the difference the real prices make. That is the whole lesson — and the First Rule above.'],
     ],
     howMore: 'Read the mechanism, step by step →',
@@ -79,7 +80,7 @@ const COPY = {
     // bu yüzden TR alt EN'in kopyası değildir (TR kare LFA'da combo sayacı gösterir).
     howShots: [
       ['/site-assets/en/lfa.jpg', 'LFA Core, the tap-chain dōjō: the Begin-the-work ring, the score line and the ULTI / TAP / ONE keys'],
-      ['/site-assets/en/terminal.jpg', 'Terminal: a simulated buy order for an item at market price, paid in Gold, with the SIMULATED chip in frame'],
+      ['/site-assets/en/terminal.jpg', 'Terminal: a buy order for an item at market price, paid in Gold'],
       ['/site-assets/en/p1x.jpg', 'The rule sheet Two currencies, one rule: P1X is never sold, Gold is bought or won'],
     ],
     // D5 — sayaç satırı: "<seatsLine> N <seatsOf> 10,000". Sayı DAİMA tam, kısaltma yok.
@@ -87,7 +88,7 @@ const COPY = {
     seatsOf: 'of',
     honestHead: 'THE HONEST PART',
     honest:
-      'No real money. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is simulated.',
+      'No real money. No deposits, no withdrawals, no cash-out — nothing to invest and nothing to lose but your excuses. Every chart is live, every balance is virtual.',
     honestMore: 'The full honest part →',
     status: 'Live on the App Store — <a href="https://apps.apple.com/app/id6758083635">open the listing</a>.',
     links: [
@@ -98,13 +99,13 @@ const COPY = {
   },
   tr: {
     htmlLang: 'tr',
-    title: 'CryptoHighway — Gerçek fiyatlar. Sahte para. Gerçek disiplin.',
+    title: 'CryptoHighway — Gerçek fiyatlar. Sanal para. Gerçek disiplin.',
     metaDesc:
-      'Simüle bir kripto dünyasında odak antrenmanı oyunu. Canlı fiyatlar, %100 simüle para. İlk 10.000 kurucu 3.000 Gold + tam teçhizatla gelir.',
+      'Canlı kripto fiyatlarında odak antrenmanı oyunu. Canlı veri · Sanal $. İlk 10.000 kurucu 3.000 Gold + tam teçhizatla gelir.',
     ogTitle: 'CryptoHighway — It is going to hurt more.',
     rule: 'It is going to hurt more.',
-    position: 'Gerçek fiyatlar. Sahte para. Gerçek disiplin.',
-    sub: 'CryptoHighway, simüle bir kripto dünyasında geçen bir odak antrenmanı oyunu. Canlı BTC, ETH, SOL, JUP ve PAXG fiyatları — ve tek bir gerçek dolar bile yok.',
+    position: 'Gerçek fiyatlar. Sanal para. Gerçek disiplin.',
+    sub: 'CryptoHighway, canlı kripto piyasasında geçen bir odak antrenmanı oyunu. Canlı BTC, ETH, SOL, JUP ve PAXG fiyatları — ve tek bir gerçek dolar bile yok.',
     founderHead: 'THE FIRST TEN THOUSAND',
     founderLine:
       'İlk 10.000 kurucu 3.000 Gold + tam teçhizatla gelir. Koltuğun sayılıyor — bir afişte değil, sunucuda.',
@@ -119,21 +120,21 @@ const COPY = {
     howHead: 'TEK OYUN. ÜÇ ODA.',
     how: [
       ['ANTRENMAN', 'LFA — bir tap-chain dōjō’su. Combo, drop, sıralama. Odak kazanılır, asla satın alınmaz.'],
-      ['TEST', 'Terminal — canlı BTC / ETH / SOL / JUP / PAXG fiyatlarında simüle pozisyonlar. Mekanik gerçek; para asla.'],
+      ['TEST', 'Terminal — canlı BTC / ETH / SOL / JUP / PAXG fiyatlarında sanal dolarla pozisyonlar. Mekanik gerçek; para sanal.'],
       ['FARK', 'Sonra gerçek fiyatların yarattığı farkı hissedersin. Dersin tamamı bu — ve yukarıdaki 1. Kural.'],
     ],
     howMore: 'Mekanizmayı adım adım oku →',
     // Kaynak: .../screenshots-6.9-tr/{01-lfa,02-terminal,03-p1x}.png (TR arayüz; bakıldı 2026-09-10).
     howShots: [
       ['/site-assets/tr/lfa.jpg', 'LFA Core, tap-chain dōjō: combo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları'],
-      ['/site-assets/tr/terminal.jpg', 'Terminal: piyasa fiyatından, Gold ile ödenen simüle bir eşya alım emri; SIMULATED çipi kadrajda'],
+      ['/site-assets/tr/terminal.jpg', 'Terminal: piyasa fiyatından, Gold ile ödenen bir eşya alım emri'],
       ['/site-assets/tr/p1x.jpg', 'Kural kartı İki para, tek kural: P1X asla satılmaz, Gold alınır ya da kazanılır'],
     ],
     seatsLine: 'Sunucuda şimdiye dek sayılan koltuk:',
     seatsOf: '/',
     honestHead: 'DÜRÜST KISIM',
     honest:
-      'Gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye simüle.',
+      'Gerçek para yok. Yatırma, çekme, nakde çevirme yok — yatıracak bir şey de yok, bahanelerin dışında kaybedecek bir şey de. Her grafik canlı, her bakiye sanal.',
     honestMore: 'Dürüst kısmın tamamı →',
     status: 'App Store\'da yayında — <a href="https://apps.apple.com/app/id6758083635">mağaza sayfası</a>.',
     links: [

@@ -9,8 +9,8 @@
 import app from '../../src/app';
 import request from 'supertest';
 
-const EN_MARKER = 'Real prices. Fake money. Real discipline.';
-const TR_MARKER = 'Gerçek fiyatlar. Sahte para. Gerçek disiplin.';
+const EN_MARKER = 'Real prices. Virtual money. Real discipline.';
+const TR_MARKER = 'Gerçek fiyatlar. Sanal para. Gerçek disiplin.';
 
 describe('landing — kök sayfa', () => {
   it('GET / → 200, EN varsayılan, 1. Kural kancası sayfada', async () => {

@@ -54,12 +54,12 @@ const HOW = {
       [
         '02',
         'TEST — the market',
-        'Now take that attention to live BTC, ETH, SOL, JUP and PAXG prices. The chart is real and it does not care about your plan. The positions are simulated, so the only thing at risk is the belief that you were disciplined.',
+        'Now take that attention to live BTC, ETH, SOL, JUP and PAXG prices. The chart is real and it does not care about your plan. The positions are in virtual dollars, so the only thing at risk is the belief that you were disciplined.',
       ],
       [
         '03',
         'FEEL — it hurts more',
-        'This is the turn the other games skip. A red candle on fake money still teaches, because you watched yourself react to it. That flinch is the lesson. The First Rule is not a slogan — it is a prediction, and it comes true on schedule.',
+        'This is the turn the other games skip. A red candle on virtual money still teaches, because you watched yourself react to it. That flinch is the lesson. The First Rule is not a slogan — it is a prediction, and it comes true on schedule.',
       ],
       [
         '04',
@@ -91,12 +91,12 @@ const HOW = {
       [
         '02',
         'TEST — piyasa',
-        'Şimdi o dikkati canlı BTC, ETH, SOL, JUP ve PAXG fiyatlarına götür. Grafik gerçek ve senin planını umursamıyor. Pozisyonlar simüle, yani risk altındaki tek şey disiplinli olduğuna dair inancın.',
+        'Şimdi o dikkati canlı BTC, ETH, SOL, JUP ve PAXG fiyatlarına götür. Grafik gerçek ve senin planını umursamıyor. Pozisyonlar sanal dolarla, yani risk altındaki tek şey disiplinli olduğuna dair inancın.',
       ],
       [
         '03',
         'FARK — daha çok acıtır',
-        'Diğer oyunların atladığı dönüş bu. Sahte parada kırmızı bir mum bile öğretir, çünkü ona nasıl tepki verdiğini izledin. O irkilme dersin kendisi. 1. Kural bir slogan değil — bir öngörü, ve zamanı gelince tutuyor.',
+        'Diğer oyunların atladığı dönüş bu. Sanal parada kırmızı bir mum bile öğretir, çünkü ona nasıl tepki verdiğini izledin. O irkilme dersin kendisi. 1. Kural bir slogan değil — bir öngörü, ve zamanı gelince tutuyor.',
       ],
       [
         '04',
@@ -142,7 +142,7 @@ const HONEST = {
       'Money buys <b>Gold</b> and subscriptions: convenience, cosmetics, faster paths. Money does not buy <b>virtual $</b> — it is earned in play and never sold, in any pack, in any tier. And money does not buy <b>rank</b>: the leaderboard counts raw taps, so the board cannot be purchased.',
     lastHead: 'IF THAT SOUNDS LIKE A BAD DEAL',
     last:
-      'It might be. The whole product is a bet that training attention is worth more than a fake balance going up. If you wanted the balance, there are sixteen other games and all of them will let you win.',
+      'It might be. The whole product is a bet that training attention is worth more than a virtual balance going up. If you wanted the balance, there are sixteen other games and all of them will let you win.',
     ctaNote: 'Fine. Then take a seat.',
     ctaLabel: 'COUNT MY SEAT',
     ctaHref: '/founders',
@@ -172,7 +172,7 @@ const HONEST = {
       'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>sanal $</b> ALMAZ — o yalnız oynayarak kazanılır ve hiçbir pakette, hiçbir kademede satılmaz. Ve para <b>sıralama</b> almaz: lider tablosu çiğ dokunuş sayar, yani tahta satın alınamaz.',
     lastHead: 'BU KÖTÜ BİR TEKLİF GİBİ GELDİYSE',
     last:
-      'Olabilir. Bu ürünün tamamı şu bahse dayanıyor: dikkati antrene etmek, yükselen sahte bir bakiyeden daha değerlidir. Bakiyeyi istiyorsan on altı başka oyun var ve hepsi kazanmana izin verir.',
+      'Olabilir. Bu ürünün tamamı şu bahse dayanıyor: dikkati antrene etmek, yükselen sanal bir bakiyeden daha değerlidir. Bakiyeyi istiyorsan on altı başka oyun var ve hepsi kazanmana izin verir.',
     ctaNote: 'Peki. O hâlde koltuğunu al.',
     ctaLabel: 'KOLTUĞUMU SAY',
     ctaHref: '/founders',

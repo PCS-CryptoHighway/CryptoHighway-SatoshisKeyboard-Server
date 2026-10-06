@@ -42,7 +42,7 @@ const GAME_TR: Record<string, string> = {
   MINERIFT: 'Taşı kır. Ritmi koru.',
   FIGHTARENA: 'Arenada dur. Darbe takas et.',
   MERGEFALL: 'Parçalar düşer. Sen onları tek parçaya döversin.',
-  MARKET: 'Simüle piyasa. Gerçek disiplin.',
+  MARKET: 'Canlı veri · Sanal $. Gerçek disiplin.',
   LFA: 'Laser Focus Again — combo için vur, laser geliştir, ödülünü topla!',
 };
 
