@@ -252,7 +252,7 @@ describe('bant kabul kuralları — sunucu son otorite, mesaj RAKAMLI', () => {
     expect(thrown).toMatchObject({ statusCode: 400, code: 'STOP_LOSS_OUT_OF_BAND' });
     expect(thrown!.message).toContain('90,000.000001');
     expect(thrown!.message).toContain('99,999.999999');
-    expect(thrown!.message).toContain('in this simulation');
+    expect(thrown!.message).toContain('in the game');
     expect((await row(pos.id))!.stopLoss).toBeNull();
   });
 
