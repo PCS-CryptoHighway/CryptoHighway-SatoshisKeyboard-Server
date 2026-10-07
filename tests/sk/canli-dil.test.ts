@@ -372,8 +372,10 @@ describe('Canlı dil — rol kuralı 3: CH defterlerinde Streak (KARAR 64) · Da
     const ciftler = enTrCiftleri();
     const bulgu: Bulgu[] = [];
     for (const [yol, en, tr] of ciftler) {
-      if (/Daily Challenge|daily challenge|Daily Ops\b|DAILY OPS\b/.test(en)) bulgu.push([yol, en]);
-      if (/Günlük Görev(?!ler)/.test(tr)) bulgu.push([yol, tr]);
+      // Büyük/küçük harf bağımsız: çip ve çekmece "DAILY CHALLENGE" yazıyordu ve
+      // ilk sürüm yalnız "Daily Challenge"ı arıyordu (2026-10-07, tur 6).
+      if (/daily challenge|daily ops\b/i.test(en)) bulgu.push([yol, en]);
+      if (/Günlük Görev(?!ler)|GÜNLÜK GÖREV(?!LER)|günlük meydan|GÜNLÜK MEYDAN/i.test(tr)) bulgu.push([yol, tr]);
       if (/Daily Op(eration)?\b|DAILY OP\b/.test(en)) {
         if (!/Günlük Operasyon|GÜNLÜK OP/.test(tr)) bulgu.push([yol, tr]);
         if (/görev/i.test(tr)) bulgu.push([yol, tr]);
@@ -382,5 +384,9 @@ describe('Canlı dil — rol kuralı 3: CH defterlerinde Streak (KARAR 64) · Da
     expect(bulgu.map(([y, s]) => [y, s.slice(0, 120)])).toEqual([]);
     const ch = JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info-tr/ch.icerik.tr.json'), 'utf8')).sayfalar;
     expect(ch['ch.activity.dailyop'].baslik).toBe('Günlük Operasyon');
+    // Çip kısa ad, çekmece tam ad (RN ca75ed2 ile aynı); anahtar adı (slug) kalır.
+    const i18n = (dil: string, ad: string) => JSON.parse(fs.readFileSync(path.join(SK_KOK, 'i18n', dil, ad), 'utf8'));
+    expect([i18n('en', 'cip.json')['daily.challenge'], i18n('tr', 'cip.json')['daily.challenge']]).toEqual(['DAILY OP', 'GÜNLÜK OP']);
+    expect([i18n('en', 'cekmece.json')['daily.challenge'], i18n('tr', 'cekmece.json')['daily.challenge']]).toEqual(['DAILY OPERATION', 'GÜNLÜK OPERASYON']);
   });
 });
