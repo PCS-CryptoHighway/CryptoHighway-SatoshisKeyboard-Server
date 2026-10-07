@@ -103,10 +103,15 @@ const LAST_UPDATED = '2026-10-07';
 // oyuncunun kabul ettiği metnin SÖZÜ değişti ⇒ yeni metin bir kez gösterilir,
 // kabul edilen metin ile ekrandaki metin tek gerçek kalır. Ders gerekçesi
 // `Server/DURUM.md` 2026-10-07 girdisinde (Strategic Marketing, tam yol).
+// Aynı gün, v6 yayınlanmadan (Reader 2026-10-07 "Şartlar §2'yi düzelt"): Şartlar
+// §3 "Virtual currencies" maddesi gerçeğe çekildi — P1X adı → sanal $ (h.34) ve
+// "earned only through gameplay" yerine sanal $'ın gerçek ücretsiz kaynakları
+// (hesap bağlama başlangıç tutarı · oynama ödülleri · ödüllü reklam). "Never sold"
+// ölçüldü ve doğru (hiçbir ürün sanal $ vermiyor). Sürüm 6'da kalır, hash güncel.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '01043bc610606b48';
+export const POLICY_CONTENT_HASH = '8c4b1627bc4c5522';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -436,7 +441,7 @@ On first launch, the App also presents a mandatory in-app disclaimer (in English
     content: `CryptoHighway is a mobile strategy and focus game. Its heart is "LFA" (Laser Focus Again), a focus, patience, and skill tapping game with combos, drops, tiers, and a leaderboard. The crypto-trading theme is a wrapper around this gameplay.
 
 • Live data, virtual money. All trading mechanics inside the App are virtual. There is no real money, no real cryptocurrency, no real trades, and no deposits or withdrawals.
-• Virtual currencies and items. The App uses in-game units such as "P1X" and "Gold," together with virtual items. P1X is the primary reward currency, earned only through gameplay; it is never sold and is not included in any purchase or subscription. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
+• Virtual currencies and items. The App uses in-game units, virtual dollars (virtual $) and Gold, together with virtual items. Virtual $ is the primary in-game currency. It is never sold and is not included in any purchase or subscription; you receive it only free of charge: a one-time starter amount when you connect your account with Apple or Google, rewards for playing, and rewarded ads where offered. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
 • No real-world value. All virtual currencies, balances, and items are entirely fictional in-game values. They have no monetary equivalent in the real world, cannot be exchanged for real money, real cryptocurrency, or any real-world asset, and cannot be transferred outside the App.
 • Market data is for context only. Real cryptocurrency names and live price data (such as BTC, ETH, SOL) are sourced from public market data feeds (e.g. Binance) and shown only as live context for in-game play with virtual money. Displaying this data gives you no ownership of any real cryptocurrency, and the Company holds no real cryptocurrency on your behalf.
 • Player marketplace. The App includes an in-game marketplace where players may list, buy, and sell virtual items using in-game currency only. Listings, bids, and settlements happen entirely inside the App. No real money is involved on either side of a trade, nothing bought or sold there can leave the App, and no virtual item can be exchanged for real money, real cryptocurrency, or any real-world asset.`,
@@ -462,7 +467,7 @@ An in-app purchase grants only a limited, revocable, non-transferable license to
 • The subscription automatically renews at the price and interval shown on the App Store unless auto-renew is turned off at least 24 hours before the end of the current period.
 • Your Apple Account is charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
 • You can manage or cancel your subscription, and turn off auto-renewal, at any time in your device's Settings → Apple Account → Subscriptions. Cancellation takes effect at the end of the current billing period.
-• Subscription benefits are virtual in-game content only and have no real-world monetary value. P1X is never included in any subscription.`,
+• Subscription benefits are virtual in-game content only and have no real-world monetary value. Virtual $ is never included in any subscription.`,
   },
   {
     number: '6.',
@@ -482,7 +487,7 @@ This App is licensed, not sold, to you. In addition to these Terms, your use of 
     content: `You agree to use the App only for its intended entertainment and focus-training purposes, and you are responsible for the security of your account credentials and for activity through your account. You agree that you will not:
 • Use exploits, cheats, bots, scripts, or automation to gain an unfair advantage or interfere with normal gameplay;
 • Manipulate, tamper with, or attempt to alter game data, balances, or the in-game economy;
-• Attempt to buy, sell, or exchange in-game virtual currency or items (such as Gold or P1X) for real money or real-world value with any third party (Real World Trading);
+• Attempt to buy, sell, or exchange in-game virtual currency or items (such as Gold or virtual $) for real money or real-world value with any third party (Real World Trading);
 • Reverse-engineer, decompile, or attempt to extract source code from the App, except as permitted by law;
 • Access the App through unauthorized means, disrupt our servers, or attempt to gain unauthorized access to other accounts or systems;
 • Use the App for any unlawful purpose or in violation of these Terms or applicable law.`,
@@ -555,7 +560,7 @@ export const TERMS_TR: Section[] = [
     content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); combolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
 
 • Canlı veri, sanal para. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
-• Sanal para birimleri ve eşyalar. Uygulama "P1X" ve "Gold" gibi oyun-içi birimlerle birlikte sanal eşyalar kullanır. P1X birincil ödül para birimidir, yalnızca oynayarak kazanılır; asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
+• Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
 • Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi size gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket sizin adınıza gerçek kripto para tutmaz.
 • Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir takasın hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
@@ -581,7 +586,7 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
 • Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.
 • Apple Hesabınız, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
 • Aboneliğinizi ve otomatik yenilemeyi istediğiniz zaman cihazınızın Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
-• Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. P1X hiçbir aboneliğe dahil değildir.`,
+• Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. Sanal $ hiçbir aboneliğe dahil değildir.`,
   },
   {
     number: '6.',
@@ -601,7 +606,7 @@ Bu Uygulama size satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı ku
     content: `Uygulamayı yalnızca amaçlanan eğlence ve odak-antrenman amaçlarıyla kullanmayı kabul edersiniz; hesap bilgilerinizin güvenliğinden ve hesabınız üzerinden yapılan işlemlerden siz sorumlusunuz. Şunları yapmayacağınızı kabul edersiniz:
 • Haksız avantaj sağlamak veya normal oynanışı bozmak için açık, hile, bot, script veya otomasyon kullanmak;
 • Oyun verilerini, bakiyeleri veya oyun-içi ekonomiyi manipüle etmek, kurcalamak veya değiştirmeye çalışmak;
-• Oyun-içi sanal para veya eşyaları (Gold veya P1X gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
+• Oyun-içi sanal para veya eşyaları (Gold veya sanal $ gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
 • Yasanın izin verdiği haller dışında Uygulamayı tersine mühendislemek, kaynak kodunu çıkarmaya çalışmak;
 • Uygulamaya yetkisiz yollarla erişmek, sunucularımızı aksatmak veya başka hesap/sistemlere yetkisiz erişmeye çalışmak;
 • Uygulamayı herhangi bir yasa dışı amaçla veya bu Şartlara ya da geçerli yasaya aykırı kullanmak.`,

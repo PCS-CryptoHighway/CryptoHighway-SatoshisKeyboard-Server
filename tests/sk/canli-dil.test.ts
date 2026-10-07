@@ -415,3 +415,44 @@ describe('Canlı dil — rol kuralı 4: eşya fiyatı = son işlem (LAST TRADE /
     expect(tr).toContain('24 saatten eski');
   });
 });
+
+/* ═══ ROL KURALI 5 (Reader 2026-10-07 "Şartlar §2'yi düzelt") — sanal $ satılmaz ═══
+ * Ölçüldü: hiçbir ücretli ürün sanal $ (iç ad P1X) vermez — economy fasadı
+ * `P1X_FORBIDDEN_SOURCES` {IAP, TOPUP, CARAVAN} · abonelik `refuseP1xGrant` +
+ * `p1x: '0'` · paket/sezon teslimi yalnız Gold + eşya. Ücretsiz kaynaklar: hesap
+ * bağlama başlangıç tutarı (sk-cuzdan), oynama ödülleri (streak, Daily Operation,
+ * LFA), ödüllü reklam (caravan ad-reward). Bu yüzden:
+ *  · "never sold / asla satılmaz" hukuki metinde ve feragatte durur;
+ *  · "sanal $ / USD / P1X uygulama içi satın almayla edinilebilir" HİÇBİR yerde
+ *    geçemez (RN Şartlar §2 böyle diyordu — ikisi birden yazılamaz);
+ *  · "earned only in play / yalnızca oynayarak kazanılır" geçemez (eksik iddia);
+ *  · hukuki metinde ve feragatte "P1X" adı görünmez (h.34). */
+describe('Canlı dil — rol kuralı 5: sanal $ satılmaz ve ücretsiz kaynakları doğru anlatılır', () => {
+  const SATIN_ALINIR = [
+    /(virtual \$|virtual dollars?|\bUSD\b|P1X)[^.;]{0,80}\b(can|may) be (acquired|bought|purchased)/i,
+    /(sanal \$|sanal dolar|\bUSD\b|P1X)[^.;]{0,80}(satın alınabilir|satın alma ile edinilebilir|satın alınarak edinilebilir)/i,
+  ];
+  const EKSIK_IDDIA = /earned only in play|only through gameplay|yalnızca oynayarak kazanılır|yalnız oynayarak kazanılır/i;
+
+  it('hukuki metin + feragat: "never sold" iki dilde var; P1X adı 0', () => {
+    const terms = JSON.stringify([TERMS_EN, TERMS_TR, PRIVACY_EN, PRIVACY_TR]);
+    // currencySymbol/currencyName ('P1X') ekrana basılmaz (tur 2 ölçümü: iOS VM'de
+    // okuyan görünüm 0, RN yalnız tip, web 0) — oyuncunun gördüğü alanlar taranır.
+    const gorunen = (d: typeof DEFAULT_DISCLAIMERS) => [d.firstLaunch, d.tradingFooter, d.priceTag];
+    const feragat = JSON.stringify([gorunen(DEFAULT_DISCLAIMERS), gorunen(DEFAULT_DISCLAIMERS_TR)]);
+    expect(terms).toContain('Virtual $ is the primary in-game currency. It is never sold and is not included in any purchase or subscription');
+    expect(terms).toContain('Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir');
+    expect(feragat).toMatch(/Virtual \$ is never sold/);
+    expect(feragat).toMatch(/Sanal \$ asla satılmaz/);
+    expect(`${terms}\n${feragat}`).not.toMatch(/P1X/);
+  });
+
+  it('hiçbir oyuncu dizesi sanal $\'ın satın alınabildiğini ya da "yalnız oynayarak" kazanıldığını söylemez', () => {
+    const bulgu: Bulgu[] = [];
+    const tum: Bulgu[] = [...oyuncuDizeleri(), ...enTrCiftleri().flatMap(([y, en, tr]): Bulgu[] => [[y, en], [y, tr]])];
+    for (const [y, metin] of tum) {
+      if (SATIN_ALINIR.some(r => r.test(metin)) || EKSIK_IDDIA.test(metin)) bulgu.push([y, metin.trim().slice(0, 140)]);
+    }
+    expect(bulgu).toEqual([]);
+  });
+});

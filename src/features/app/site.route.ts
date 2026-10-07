@@ -139,7 +139,7 @@ const HONEST = {
     ],
     moneyHead: 'WHAT MONEY BUYS — AND WHAT IT DOES NOT',
     money:
-      'Money buys <b>Gold</b> and subscriptions: convenience, cosmetics, faster paths. Money does not buy <b>virtual $</b> — it is earned in play and never sold, in any pack, in any tier. And money does not buy <b>rank</b>: the leaderboard counts raw taps, so the board cannot be purchased.',
+      'Money buys <b>Gold</b> and subscriptions: convenience, cosmetics, faster paths. Money does not buy <b>virtual $</b> — it is never sold, in any pack, in any tier; it comes only free: by playing, a one-time starter amount and rewarded ads where offered. And money does not buy <b>rank</b>: the leaderboard counts raw taps, so the board cannot be purchased.',
     lastHead: 'IF THAT SOUNDS LIKE A BAD DEAL',
     last:
       'It might be. The whole product is a bet that training attention is worth more than a virtual balance going up. If you wanted the balance, there are sixteen other games and all of them will let you win.',
@@ -169,7 +169,7 @@ const HONEST = {
     ],
     moneyHead: 'PARA NEYİ ALIR — NEYİ ALMAZ',
     money:
-      'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>sanal $</b> ALMAZ — o yalnız oynayarak kazanılır ve hiçbir pakette, hiçbir kademede satılmaz. Ve para <b>sıralama</b> almaz: lider tablosu çiğ dokunuş sayar, yani tahta satın alınamaz.',
+      'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>sanal $</b> ALMAZ — hiçbir pakette, hiçbir kademede satılmaz; yalnız ücretsiz gelir: oynayarak, bir kerelik başlangıç tutarıyla ve sunulduğu yerde ödüllü reklamla. Ve para <b>sıralama</b> almaz: lider tablosu çiğ dokunuş sayar, yani tahta satın alınamaz.',
     lastHead: 'BU KÖTÜ BİR TEKLİF GİBİ GELDİYSE',
     last:
       'Olabilir. Bu ürünün tamamı şu bahse dayanıyor: dikkati antrene etmek, yükselen sanal bir bakiyeden daha değerlidir. Bakiyeyi istiyorsan on altı başka oyun var ve hepsi kazanmana izin verir.',

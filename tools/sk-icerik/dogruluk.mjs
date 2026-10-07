@@ -1614,7 +1614,7 @@ export const DUZELTMELER = {
           'Near rank 100 the rent eats a large part of the first reward.',
         ],
         sonra: [
-          'Virtual dollars can’t be bought, so a lost balance is rebuilt only by playing.',
+          'Virtual dollars can’t be bought, so a lost balance is rebuilt only through free rewards: playing, and rewarded ads where offered.',
         ],
       },
       prototip: {

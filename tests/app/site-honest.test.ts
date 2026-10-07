@@ -188,7 +188,7 @@ const HUKUMLER: Hukum[] = [
     // 2.0 (2026-09-25): P1X adı görünmez, oyuncunun gördüğü ad "virtual $"
     // (plan h.34: 100 P1X = 1 $). Kural aynı: TIER_GRANTS p1x '0' (aşağıda).
     ad: 'Sanal $ asla satılmaz',
-    yasa: { en: [/Virtual \$ is earned only in play and is never sold/i], tr: [/Sanal \$ yalnızca oynayarak kazanılır ve asla satılmaz/i] },
+    yasa: { en: [/Virtual \$ is never sold/i], tr: [/Sanal \$ asla satılmaz/i] }, // 2026-10-07: "yalnız oynayarak" eksikti (başlangıç tutarı + ödüllü reklam da ücretsiz kaynak)
     sayfa: { en: [/virtual \$/i, /never sold/i], tr: [/sanal \$/i, /satılmaz/i] },
   },
   {
