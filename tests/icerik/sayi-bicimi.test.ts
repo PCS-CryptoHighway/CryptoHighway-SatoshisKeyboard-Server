@@ -1,8 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import {
+  carpanMetni,
+  eksenSayisi,
   fiyatBasamagi,
   fiyatSayisi,
+  kaldiracMetni,
   ikiDilde,
   sayiDizesiMetni,
   sayiMetni,
@@ -14,6 +17,7 @@ import { sablonVerisi } from '../../src/features/sk-ajan/ajan.bildirim';
 import { engelMetni, keysMetni } from '../../src/features/sk-forge/engel.rules';
 import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
 import { fmtAmount, fmtKeys } from '../../src/features/sk-kesim/kesim.rules';
+import { fmtLeverage } from '../../src/features/sk-klavye/keyboard.rules';
 
 /**
  * SAYI BİÇİMİ — fiyat, Gold, KEYS, adet, yüzde her dilde o dilin kuralıyla
@@ -34,15 +38,24 @@ import { fmtAmount, fmtKeys } from '../../src/features/sk-kesim/kesim.rules';
  *      ile kurar), `sayiDizesiMetni` = `sayiMetni` (dize ile sayı aynı yazı).
  * S4 · KURULAN METİN — ajan, kesim, forge engeli, ödül özeti ve bildirim
  *      yuvaları TR'de TR, EN'de EN sayı taşır; bir cümlede iki sistem yok.
+ * S5 · KALDIRAÇ · ÇARPAN · EKSEN (KARAR 62 · K6 notu §3.2, S-K6 dilimi) —
+ *      `kaldiracMetni`/`carpanMetni` sayı + sonda ASCII `x` (× yok, önde x
+ *      yok); `eksenSayisi` hane sabit, `$` yok; tablo Intl ile yeniden
+ *      basılır; ikilide TAM YARIM satırlar (0.125, -2.5) sıfırdan uzağa
+ *      (istemcinin printf'i çifte yuvarlar — vektör bunu yakalar).
  */
 
 type S = { n: number; min?: number; max?: number; en: string; tr: string };
 type D = { s: string; en: string; tr: string };
+type H = { n: number; hane: number; en: string; tr: string };
 const TABLO = JSON.parse(fs.readFileSync(path.join(__dirname, 'sayi-vektorleri.json'), 'utf-8')) as {
   sayi: S[];
   fiyat: S[];
   yuzde: S[];
   dize: D[];
+  kaldirac: H[];
+  carpan: S[];
+  eksen: H[];
 };
 const DILLER: readonly SayiDili[] = ['en', 'tr'];
 const YEREL: Record<SayiDili, string> = { en: 'en-US', tr: 'tr-TR' };
@@ -213,5 +226,53 @@ describe('S4 · kurulan metin dilin kuralıyla', () => {
 
   it('ikiDilde: bildirim haritası', () => {
     expect(ikiDilde(d => sayiMetni(10_000, d))).toEqual({ 'en-US': '10,000', 'tr-TR': '10.000' });
+  });
+});
+
+describe('S5 · kaldıraç, çarpan, eksen (KARAR 62 · K6)', () => {
+  it('tablolar dolu (kaldıraç 6 · çarpan 4 · eksen 5 · tam yarım 2)', () => {
+    expect(TABLO.kaldirac.length).toBeGreaterThanOrEqual(6);
+    expect(TABLO.carpan.length).toBeGreaterThanOrEqual(4);
+    expect(TABLO.eksen.length).toBeGreaterThanOrEqual(5);
+    const yarim = TABLO.sayi.filter(s => {
+      const k = Math.abs(s.n) * 10 ** (s.max ?? 2);
+      return k - Math.trunc(k) === 0.5;
+    });
+    expect(yarim.length).toBeGreaterThanOrEqual(2);
+  });
+  it.each(TABLO.kaldirac.map(s => [`${s.n}/${s.hane}`, s] as const))('kaldirac %s', (_a, s) => {
+    for (const d of DILLER) expect(kaldiracMetni(s.n, d, s.hane)).toBe(s[d]);
+  });
+  it.each(TABLO.carpan.map(s => [`${s.n}/${s.min}-${s.max}`, s] as const))('carpan %s', (_a, s) => {
+    for (const d of DILLER) expect(carpanMetni(s.n, d, { min: s.min, max: s.max })).toBe(s[d]);
+  });
+  it.each(TABLO.eksen.map(s => [`${s.n}/${s.hane}`, s] as const))('eksen %s', (_a, s) => {
+    for (const d of DILLER) expect(eksenSayisi(s.n, d, s.hane)).toBe(s[d]);
+  });
+  it('Intl her satırı yeniden basar (x eki hariç)', () => {
+    for (const d of DILLER) {
+      for (const s of TABLO.kaldirac) expect(`${s.n}:${intlSayi(s.n, d, s.hane, s.hane)}x`).toBe(`${s.n}:${s[d]}`);
+      for (const s of TABLO.carpan) expect(`${s.n}:${intlSayi(s.n, d, s.min ?? 0, s.max ?? 2)}x`).toBe(`${s.n}:${s[d]}`);
+      for (const s of TABLO.eksen) expect(`${s.n}:${intlSayi(s.n, d, s.hane, s.hane)}`).toBe(`${s.n}:${s[d]}`);
+    }
+  });
+  it('glif: sonda küçük ASCII x; × ve önde x yok; eksende $ yok', () => {
+    for (const d of DILLER) {
+      for (const s of [...TABLO.kaldirac, ...TABLO.carpan]) expect(s[d]).toMatch(/^\d[\d.,]*x$/);
+      for (const s of TABLO.eksen) expect(s[d]).not.toMatch(/[$×x%]/);
+    }
+  });
+  it('fmtLeverage tek biçimleyiciye devreder; EN prototiple aynı', () => {
+    for (const x of [1, 2, 5.5, 10.1, 125, 250]) {
+      expect(fmtLeverage(x, 'en')).toBe(`${x.toFixed(1)}x`);
+      expect(fmtLeverage(x, 'tr')).toBe(kaldiracMetni(x, 'tr', 1));
+    }
+    expect(fmtLeverage(1, 'tr')).toBe('1,0x');
+  });
+  it('sonlu olmayan kaldıraç uydurulmaz', () => {
+    for (const d of DILLER) {
+      expect(kaldiracMetni(Number.NaN, d)).toBe('—');
+      expect(carpanMetni(Number.POSITIVE_INFINITY, d)).toBe('—');
+    }
   });
 });

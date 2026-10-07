@@ -129,6 +129,20 @@ MUTASYONLAR = [
      "Arena: eşit VIRTUAL $1.000 bakiye", "Arena: eşit 1.000 VIRTUAL $ bakiye"),
     ("M41", "KIRMIZI", "T2 · balon EN sayı önde VIRTUAL $ sonda", "src/content/sk/kaynak-izi/kayit.json",
      "Arena: equal VIRTUAL $1,000 balance", "Arena: equal 1,000 VIRTUAL $ balance"),
+    # ── S-K6 (KARAR 62 · K6 notu §3.2 · 10-07): kaldıraç, çarpan, eksen, tam yarım ──
+    ("M42", "KIRMIZI", "62a · kaldıraç dili yok sayıyor (hep EN)", SAYI,
+     "  return sayiMetni(x, dil, { min: hane, max: hane }) + 'x'", "  return x.toFixed(hane) + 'x'"),
+    ("M43", "KIRMIZI", "62b · kaldıraç glifi ×", SAYI,
+     "  return sayiMetni(x, dil, { min: hane, max: hane }) + 'x'", "  return sayiMetni(x, dil, { min: hane, max: hane }) + '×'"),
+    ("M44", "KIRMIZI", "62c · çarpan önde x", SAYI,
+     "  return sayiMetni(x, dil, hane) + 'x'", "  return 'x' + sayiMetni(x, dil, hane)"),
+    ("M45", "KIRMIZI", "K6-b · eksen hanesi etiket başına (fiyatBasamagi)", SAYI,
+     "  return sayiMetni(n, dil, { min: hane, max: hane })\n}", "  return fiyatSayisi(n, dil)\n}"),
+    ("M46", "KIRMIZI", "tam yarım çifte yuvarlandı (printf gibi)", SAYI,
+     "Math.abs(n).toFixed(max).split('.')",
+     "(Math.abs(n) * 10 ** max % 1 === 0.5 && Math.floor(Math.abs(n) * 10 ** max) % 2 === 0 ? Math.floor(Math.abs(n) * 10 ** max) / 10 ** max : Math.abs(n)).toFixed(max).split('.')"),
+    ("M47", "KIRMIZI", "62d · fmtLeverage dili yok sayıyor", "src/features/sk-klavye/keyboard.rules.ts",
+     "  return kaldiracMetni(x, dil, 1)", "  return kaldiracMetni(x, 'en', 1)"),
     ("K5", "YESIL", "KONTROL: çıplak (VIRTUAL $) rol terimi serbest", "src/content/sk/train/dersler/p08.json",
      "Her dolum %0,1 ücret öder (VIRTUAL $).", "Her dolum %0,1 ücret öder (yalnız VIRTUAL $)."),
     ("K3", "YESIL", "KONTROL: TR komut örneği (swap 0.5 SOL) sayı kuralı dışı", "src/content/sk/info-tr/agent.icerik.tr.json",
@@ -154,8 +168,10 @@ def artik_geri_yukle() -> None:
 
 
 def kos() -> tuple[bool, str]:
+    # MUT_NOBET=tests/icerik/sayi-bicimi.test.ts → yalnız o nöbet (DB'siz alt küme; paylaşılan test DB'sine dokunmaz)
+    nobetler = [n for n in os.environ.get("MUT_NOBET", "").split(",") if n] or NOBETLER
     r = subprocess.run(
-        ["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", "--verbose=false", *NOBETLER],
+        ["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", "--verbose=false", *nobetler],
         cwd=KOK, capture_output=True, text=True, stdin=subprocess.DEVNULL,
     )
     cikti = r.stdout + r.stderr

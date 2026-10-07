@@ -9,6 +9,8 @@
  * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
  */
 
+import { kaldiracMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
+
 // The keyboard ladder from the design doc. Leverage is equipment: the equipped keyboard fixes it.
 // Each + adds 0.1x. At the end of a band no + is pressed; the keyboard transforms into the next tier,
 // the transformation adds no leverage and the counter resets (Ancient +1 is 10.1x).
@@ -65,6 +67,8 @@ export function batteryCost(mode: Mode, leverage: number): { gold: number; h2o: 
   return { gold: leverage, h2o: mode === 'craft' ? leverage : 0 }
 }
 
-export function fmtLeverage(x: number): string {
-  return `${x.toFixed(1)}x`
+// KARAR 62 (2026-10-03): leverage follows the player's language — EN `1.0x`, TR `1,0x`.
+// The prototype's `toFixed(1)` + `x` is kept as the EN output; the one formatter is sk-cekirdek.
+export function fmtLeverage(x: number, dil: SayiDili): string {
+  return kaldiracMetni(x, dil, 1)
 }

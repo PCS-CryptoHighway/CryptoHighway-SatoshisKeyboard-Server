@@ -80,6 +80,36 @@ export function yuzdeMetni(yuzde: number, dil: SayiDili, hane = 2): string {
 }
 
 /**
+ * Grafik EKSENİ sayısı (K6 notu §3.2): hane grafik başına SABİT (çağıran
+ * `fiyatBasamagi(son kapanış)` verir) — etiket başına değişmez; `$` yok
+ * (eksen ölçektir, K6-a). İstemcilerin eksen JS biçimleyicisi bu vektörü tutar.
+ */
+export function eksenSayisi(n: number, dil: SayiDili, hane: number): string {
+  return sayiMetni(n, dil, { min: hane, max: hane })
+}
+
+/**
+ * KALDIRAÇ (KARAR 62 a, b): sayı + küçük ASCII `x`, sonda, boşluksuz. EN
+ * `1.0x` · `250x` · TR `1,0x` · `250x`. `hane` bugünkü hane sayısını korur
+ * (kesirli kaldıraç 1, tam sayı yazan yer 0). Sonlu değilse `—`.
+ */
+export function kaldiracMetni(x: number, dil: SayiDili, hane = 1): string {
+  if (!Number.isFinite(x)) return '—'
+  return sayiMetni(x, dil, { min: hane, max: hane }) + 'x'
+}
+
+/**
+ * Kaldıraç DIŞI ÇARPAN (KARAR 62 c): adet, kombo/zincir, Arcade kazanırsa,
+ * seri, ödül/gün çarpanı, ATR katı, nadirlik — aynı glif, sonda `x`; `×` ve
+ * önde x yazılmaz. Varsayılan 0–2 hane (sondaki sıfır düşer): EN `1.47x` ·
+ * `3x` · TR `1,47x` · `3x`. Aritmetik "a × b" bu işlevin işi değildir.
+ */
+export function carpanMetni(x: number, dil: SayiDili, hane: Hane = { min: 0, max: 2 }): string {
+  if (!Number.isFinite(x)) return '—'
+  return sayiMetni(x, dil, hane) + 'x'
+}
+
+/**
  * Ondalık DİZE (`'84409.83'`, `Decimal.toFixed`, coin miktarı `'1234.56789012'`)
  * → dilin ayracıyla, float'a çevirmeden (hane ve değer bayt bayt korunur):
  * EN `84,409.83` · TR `84.409,83`. Sayı biçiminde değilse olduğu gibi döner
