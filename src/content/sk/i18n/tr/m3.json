@@ -2,6 +2,8 @@
  "durum.offline": "ÇEVRİMDIŞI · BAĞLI DEĞİL",
  "durum.bos": "BOŞ · HENÜZ KAYIT YOK",
  "durum.kapali": "BU SUNUCUDA AÇIK DEĞİL",
+ "durum.soruluyor": "BAĞLANIYOR…",
+ "durum.acik": "BAĞLI · BU SUNUCUDA AÇIK",
  "piyasa.acik": "AÇIK",
  "piyasa.akis": "CANLI LANSMANLAR",
  "piyasa.akis.bos": "BOŞ · SON 90 DK'DA LANSMAN YOK · İLK SEN OL",
