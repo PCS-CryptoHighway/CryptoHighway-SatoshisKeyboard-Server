@@ -16,8 +16,9 @@
  * yalnız "replayed price"ı yakalar.
  *
  * İstisnalar (aşağıda tek tek, gerekçeli):
- *  · `legal.route.ts` — Terms/Privacy hukuki metindir, Reader onaylar
- *    (öneri DURUM'da); nöbet onu TARAMAZ, kapsam dışı olduğu burada yazılı.
+ *  · (2026-10-07: `legal.route.ts` istisnası KALKTI — Terms/Privacy de canlı
+ *    dilde; nöbet onu da tarar. Apple'ın yaş kategorisi adı "Simulated
+ *    Gambling" cümlede anılırsa Apple'ın adıdır — bugün metinde geçmiyor.)
  *  · `magaza-dili.ts` — mağaza metni DENETÇİSİNİN sözlüğü ("simulat" bir
  *    çerçeve işaretidir), oyuncuya giden metin değil.
  *  · kaynak izi `kayit.json` iç alanları (kanit · olgu · kullanim …) — yük
@@ -35,9 +36,12 @@ import path from 'path';
 import { NOTIFICATION_TEMPLATES } from '../../src/seed/notification-templates.data';
 import { DEFAULT_DISCLAIMERS, DEFAULT_DISCLAIMERS_TR } from '../../src/features/app/disclaimer.config';
 import { oyuncuYuku } from '../../src/features/sk/kaynak-izi.service';
+import { PRIVACY_EN, PRIVACY_TR, TERMS_EN, TERMS_TR } from '../../src/features/app/legal.route';
 
+// TR büyük harf ayrıca yazılır: JS `/i` "İ"yi "i"ye katlamaz — `/simüle/i`
+// "SİMÜLE"yi KAÇIRIYORDU (2026-10-07, Şartlar TR başlığı "SİMÜLE OYUN" ölçüldü).
 const YASAK =
-  /simulat|simülasyon|simulasyon|simüle|\bsimule|\bdemo\b|\bstale\b|bayat|replayed price|tekrar oynatılmış/i;
+  /simulat|simülasyon|simulasyon|simüle|\bsimule|SİMÜL|SIMÜL|\bdemo\b|\bstale\b|bayat|BAYAT|replayed price|tekrar oynatılmış/i;
 
 const KOK = path.join(__dirname, '../../src');
 
@@ -112,9 +116,9 @@ describe('Canlı dil — oyuncuya giden Server metninde simulated/simülasyon/si
     expect(bulgu).toEqual([]);
   });
 
-  it('oyuncu metni taşıyan kaynak dosyalar (landing · site · feragat · tohum · TP/SL hata cümlesi) — yorumlar hariç', () => {
+  it('oyuncu metni taşıyan kaynak dosyalar (landing · site · feragat · Gizlilik/Şartlar · tohum · TP/SL hata cümlesi) — yorumlar hariç', () => {
     const app = path.join(KOK, 'features/app');
-    const DISARIDA = new Set(['legal.route.ts', 'magaza-dili.ts']);
+    const DISARIDA = new Set(['magaza-dili.ts']);
     const dosyalar = [
       ...fs.readdirSync(app).filter(f => f.endsWith('.ts') && !DISARIDA.has(f)).map(f => path.join(app, f)),
       ...fs.readdirSync(path.join(KOK, 'seed')).filter(f => f.endsWith('.ts')).map(f => path.join(KOK, 'seed', f)),
@@ -131,11 +135,13 @@ describe('Canlı dil — oyuncuya giden Server metninde simulated/simülasyon/si
     expect(bulgu).toEqual([]);
   });
 
-  it('istisna listesi yaşıyor: legal.route.ts bugün hâlâ eski dili taşıyor (Reader onayı bekliyor)', () => {
-    // Bu test KIRMIZIYA düştüğünde hukuki metin canlı dile geçmiş demektir:
-    // DISARIDA'dan legal.route.ts çıkarılır ve bu test silinir.
-    const legal = fs.readFileSync(path.join(KOK, 'features/app/legal.route.ts'), 'utf8');
-    expect(YASAK.test(yorumsuz(legal))).toBe(true);
+  it('Gizlilik + Şartlar (legal.route.ts) dört bölüm dizisi, iki dil — istisnasız', () => {
+    const bulgu: Bulgu[] = [];
+    for (const [ad, dizi] of Object.entries({ PRIVACY_EN, PRIVACY_TR, TERMS_EN, TERMS_TR })) {
+      dizeleriTara(dizi, ad, bulgu, () => false);
+    }
+    expect(bulgu).toEqual([]);
+    expect(PRIVACY_EN.length + PRIVACY_TR.length + TERMS_EN.length + TERMS_TR.length).toBeGreaterThan(40);
   });
 });
 
@@ -177,7 +183,7 @@ function oyuncuDizeleri(): Bulgu[] {
     );
   }
   const app = path.join(KOK, 'features/app');
-  const DISARIDA = new Set(['legal.route.ts', 'magaza-dili.ts']);
+  const DISARIDA = new Set(['magaza-dili.ts']);
   const kaynaklar = [
     ...fs.readdirSync(app).filter(f => f.endsWith('.ts') && !DISARIDA.has(f)).map(f => path.join(app, f)),
     ...fs.readdirSync(path.join(KOK, 'seed')).filter(f => f.endsWith('.ts')).map(f => path.join(KOK, 'seed', f)),
