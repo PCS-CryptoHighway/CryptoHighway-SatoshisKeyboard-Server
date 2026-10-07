@@ -72,7 +72,7 @@
  "pozisyonYok": "Açık pozisyon yok. Serinim, bekliyorum.",
  "pozisyonSatiri": "{{p1}} {{p2}} {{p3}} · likidasyon {{p4}}, %{{p5}} uzakta",
  "pozisyonDar": "Dar: \"close\" de, tuşu kurayım.",
- "gorevler": "Görevlerin ve Günlük Operasyonlar Streak merkezinde.",
+ "gorevler": "Görevlerin Streak merkezinde.",
  "deneme": "Deneme bir süreliğine üst bir klavye ödünç verir; saati cüzdan sayfasında.",
  "bakiyeYok": "Giriş yap, senin için sayayım.",
  "bakiye": "{{p1}} sanal · {{p2}} gold · {{p3}} H2O.",

@@ -146,12 +146,12 @@
    "prototip": "İlanlar ve teklifler oyun sunucusunda gerçek oyuncuların emirleridir; sistem satıcısı da uydurma teklif de yok."
   },
   "ch.activity.dailyop": {
-   "baslik": "Günlük Görev",
-   "nedir": "Bugünün görevi: sanal $ ödüllü bir LFA zincir hedefi.",
+   "baslik": "Günlük Operasyon",
+   "nedir": "Bugünün operasyonu: sanal $ ödüllü bir LFA zincir hedefi.",
    "nasil": [
-    "Yedi görev UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve $1 × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
+    "Yedi operasyon UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve $1 × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
     "Bugünün hedefine biten LFA zincirleriyle ulaş, sonra ödülü bir kez al; toplamak için hesabın Apple ya da Google ile bağlı olmalı.",
-    "Görevin adı oyunun kurallarını değiştirmez; yalnız hedef ve ödül farklıdır.",
+    "Operasyonun adı oyunun kurallarını değiştirmez; yalnız hedef ve ödül farklıdır.",
     "Ödülü almak günü Daily Streak'ine sayar."
    ],
    "prototip": "Oyun sunucusu bugün kaydettiği zincirlerden sayar ve öder; ödül sanal $ ile ödenir."
@@ -203,9 +203,9 @@
    "baslik": "Daily Streak",
    "nedir": "Bütün oyun için tek Daily Streak, UTC günleriyle sayılır.",
    "nasil": [
-    "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Görev ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
+    "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Operasyon ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
     "Satoshi’s Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
-    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Görev ödülü günü sayar ama ödemez.",
+    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Operasyon ödülü günü sayar ama ödemez.",
     "Satoshi’s Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
    ],
    "prototip": "Oyun sunucusunun kendi kaydettiği eylemlerden sayılır; yalnız giriş yapmak sayılmaz."

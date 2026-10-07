@@ -447,7 +447,7 @@ export const DEFTER_SATIRLARI: readonly DefterSatiri[] = [
     kimlik: 'kalici.enUzunSeri',
     ritim: 'KALICI',
     enAd: 'Longest streak',
-    trAd: 'En uzun seri',
+    trAd: 'En uzun Streak',
     kaynakDosyasi: 'src/features/mission/mission.progress.service.ts',
     kaynakSembolu: 'recordActivity',
     kaynakAlani: 'longestStreak',
@@ -869,7 +869,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'MISSED — you did not play on this day. It is written here because the ledger writes what ' +
       'happened. Your streak restarted at one. The permanent layer below did not move.',
     trMetin:
-      'KAÇIRILDI — bu gün oynamadın. Burada yazıyor çünkü defter olanı yazar. Serin birden ' +
+      'KAÇIRILDI — bu gün oynamadın. Burada yazıyor çünkü defter olanı yazar. Streak\'in birden ' +
       'yeniden başladı. Aşağıdaki kalıcı katman yerinden oynamadı.',
     kanal: 'STREAK',
     gorselDil: 'KAZANIM',
@@ -882,7 +882,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest ' +
       'chain, peak effort, sealed ranks. Whatever passed its record kept it.',
     trMetin:
-      'GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun seri, en uzun zincir, ' +
+      'GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun Streak, en uzun zincir, ' +
       'tepe efor, mühürlü sıralar. Rekorunu geçen ne varsa onu tuttu.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
@@ -979,6 +979,9 @@ export const YASAK_SAKINLESTIRME: readonly string[] = [
 export const YASAK_ERTELEME: readonly string[] = [
   'streak freeze',
   'seri dondur',
+  // KARAR 64 (d): rolün TR adı Streak oldu — yasak liste genişler, eksilmez.
+  'Streak dondur',
+  "Streak'i dondur",
   'freeze your streak',
   'repair',
   'onar',

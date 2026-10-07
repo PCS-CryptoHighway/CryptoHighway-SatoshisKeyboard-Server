@@ -310,3 +310,77 @@ describe('Canlı dil — rol kuralı 2: Train çipleri TR · Daily Streak (KARAR
     expect(kaynak).not.toMatch(/\bCraft\b/);
   });
 });
+
+/* ═══ ROL KURALI 3 (orkestra 2026-10-07 · DERSLER KARAR 64 + 65) ═══════════════
+ *  · KARAR 64: CH 1.3 içerik defterlerinde Daily Streak sayacını, kesesini,
+ *    kalkanını, tablosunu anlatan TR "seri" → Streak. Koşu serisi (CHAINS, EN
+ *    "series") "seri" kalır; `neYapar` iç bağ metni oyuncuya çıkmaz, taranmaz.
+ *    Kural EN eşinden okunur (aynı nesnede enX ↔ trX / xEn ↔ xTr / x ↔ xTR).
+ *  · KARAR 64 (d): YASAK_ERTELEME genişler, eksilmez: "Streak dondur".
+ *  · KARAR 65: günün tek LFA hedefi EN Daily Operation (kısa DAILY OP / Daily Op),
+ *    TR Günlük Operasyon (GÜNLÜK OP); bu rolde TR "görev" ve EN "Daily Challenge"
+ *    / "Daily Ops" 0. Görev şeridi TR GÜNLÜK GÖREVLER kalır ("görev" = quest). */
+import * as GUN_DEFTERI from '../../src/content/gun-defteri/gun-defteri.icerik';
+import * as PARALEL_KULVAR from '../../src/content/paralel-kulvar/paralel-kulvar.icerik';
+import * as ASILI_TABELA from '../../src/content/asili-tabela/asili-tabela.icerik';
+import * as DEFTER_KATALOGU from '../../src/features/defter/defter.katalogu';
+import * as SEFER_ICERIK from '../../src/features/sefer/sefer.icerik';
+
+const TR_ANAHTAR = /^tr[A-Z]|^tr$|Tr$|TR$/;
+function enEsi(o: Record<string, unknown>, k: string): string | undefined {
+  const adaylar = [k.replace(/^tr/, 'en'), k.replace(/Tr$/, 'En'), k.replace(/TR$/, 'EN'), k.replace(/Tr$/, ''), k.replace(/TR$/, '')];
+  for (const a of adaylar) if (a !== k && typeof o[a] === 'string') return o[a] as string;
+  return undefined;
+}
+function defterCiftleri(o: unknown, yol: string, out: Array<[string, string, string]>, gorulen = new Set<unknown>()): void {
+  if (!o || typeof o !== 'object' || gorulen.has(o)) return;
+  gorulen.add(o);
+  if (Array.isArray(o)) { o.forEach((v, i) => defterCiftleri(v, `${yol}[${i}]`, out, gorulen)); return; }
+  const r = o as Record<string, unknown>;
+  for (const [k, v] of Object.entries(r)) {
+    if (k === 'neYapar') continue; // iç bağ metni — oyuncuya çıkmaz (KARAR 64 d)
+    if (typeof v === 'string' && TR_ANAHTAR.test(k)) {
+      const en = enEsi(r, k);
+      if (en !== undefined) out.push([`${yol}.${k}`, en, v]);
+    } else defterCiftleri(v, `${yol}.${k}`, out, gorulen);
+  }
+}
+
+describe('Canlı dil — rol kuralı 3: CH defterlerinde Streak (KARAR 64) · Daily Operation (KARAR 65)', () => {
+  it('CH 1.3 içerik defterleri: EN "streak" diyen TR eş "seri" demez; CHAINS "series" seri kalır', () => {
+    const ciftler: Array<[string, string, string]> = [];
+    for (const [ad, mod] of Object.entries({ GUN_DEFTERI, PARALEL_KULVAR, ASILI_TABELA, DEFTER_KATALOGU, SEFER_ICERIK })) {
+      for (const [ihr, deger] of Object.entries(mod)) defterCiftleri(deger, `${ad}.${ihr}`, ciftler);
+    }
+    expect(ciftler.length).toBeGreaterThan(100);
+    const bulgu = ciftler
+      .filter(([, en, tr]) => /streak/i.test(en) && /\bseri(?!\s*numara)/i.test(tr))
+      .map(([y, , tr]) => [y, tr.slice(0, 120)]);
+    expect(bulgu).toEqual([]);
+    // Ayrı rol korunur: koşu serisi (EN series) TR'de "seri" kalır.
+    expect(ciftler.some(([, en, tr]) => /\bseries\b/.test(en) && /Seriyi kırmadan/.test(tr))).toBe(true);
+    // Sefer slot 1 kanalı STREAK (currentStreak) → TR Streak (KARAR 64 c).
+    const slot1 = SEFER_ICERIK.SEFER_SLOTLARI.find(s => s.kod === 'SLOT_1')!;
+    expect([slot1.kanal, slot1.acilisTr]).toEqual(['STREAK', "Streak'in ilk gününde açılır."]);
+  });
+
+  it('YASAK_ERTELEME genişledi: "Streak dondur" + "Streak\'i dondur", eski "seri dondur" de kalır', () => {
+    expect(GUN_DEFTERI.YASAK_ERTELEME).toEqual(expect.arrayContaining(['seri dondur', 'Streak dondur', "Streak'i dondur", 'streak freeze']));
+  });
+
+  it('Daily Operation: EN "Daily Challenge"/"Daily Ops" 0; EN "Daily Op" diyen TR eş Günlük Operasyon der, "görev" demez', () => {
+    const ciftler = enTrCiftleri();
+    const bulgu: Bulgu[] = [];
+    for (const [yol, en, tr] of ciftler) {
+      if (/Daily Challenge|daily challenge|Daily Ops\b|DAILY OPS\b/.test(en)) bulgu.push([yol, en]);
+      if (/Günlük Görev(?!ler)/.test(tr)) bulgu.push([yol, tr]);
+      if (/Daily Op(eration)?\b|DAILY OP\b/.test(en)) {
+        if (!/Günlük Operasyon|GÜNLÜK OP/.test(tr)) bulgu.push([yol, tr]);
+        if (/görev/i.test(tr)) bulgu.push([yol, tr]);
+      }
+    }
+    expect(bulgu.map(([y, s]) => [y, s.slice(0, 120)])).toEqual([]);
+    const ch = JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info-tr/ch.icerik.tr.json'), 'utf8')).sayfalar;
+    expect(ch['ch.activity.dailyop'].baslik).toBe('Günlük Operasyon');
+  });
+});
