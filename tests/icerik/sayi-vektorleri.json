@@ -1,7 +1,7 @@
 {
-  "surum": 2,
-  "karar": "DERSLER.md KARAR 52 (a, d, i) · KARAR-NOTU-SANAL-DOLAR-2026-10-02.md §3 · ikinci dilim (fiyat, Gold, KEYS, adet, yüzde) · KARAR 62 (kaldıraç/çarpan, sonda ASCII x) · K6-TR-BICIM-MIMARI-NOTU-2026-10-07.md §3.2 (eksen) — S-K6 dilimi",
-  "aciklama": "Sayı biçiminin ORTAK vektör tablosu: Server sk-cekirdek/sayi.rules (sayiMetni · fiyatSayisi · yuzdeMetni · sayiDizesiMetni); iOS/RN/web aynı girdiyle aynı çıktıyı verir. Beklenenler node Intl (CLDR) ile ölçüldü: sayi = Intl(dil, {minimumFractionDigits: min, maximumFractionDigits: max}); fiyat = min=max=fiyatBasamagi (≥1000→2 · ≥1→3 · ≥0,01→5 · altı 8); yuzde = Intl(dil, {style: percent, signDisplay: exceptZero, 2 hane}) — TR'de % önde. Tek fark (bilerek): sıfıra yuvarlanan negatif '-' taşımaz (Intl '-0' basar). Eksi ASCII '-'. Fiyat sayısında $ yok (cümle koyar). S-K6 ekleri: kaldirac = kaldiracMetni (Intl min=max=hane + \"x\"); carpan = carpanMetni (Intl min/max + \"x\"); eksen = eksenSayisi (Intl min=max=hane; hane grafik başına sabit, $ yok); sayi tablosunun son iki satırı İKİLİDE TAM YARIM (0.125, -2.5) — Intl/toFixed sıfırdan uzağa yuvarlar, printf %.Nf çifte yuvarlar: istemci bu iki satırı tutmalı.",
+  "surum": 3,
+  "karar": "DERSLER.md KARAR 52 (a, d, i) · KARAR-NOTU-SANAL-DOLAR-2026-10-02.md §3 · ikinci dilim (fiyat, Gold, KEYS, adet, yüzde) · KARAR 62 (kaldıraç/çarpan, sonda ASCII x) · K6-TR-BICIM-MIMARI-NOTU-2026-10-07.md §3.2 (eksen) — S-K6 dilimi · v3: kesin değer kenarı (1.005, 0.000012345)",
+  "aciklama": "Sayı biçiminin ORTAK vektör tablosu: Server sk-cekirdek/sayi.rules (sayiMetni · fiyatSayisi · yuzdeMetni · sayiDizesiMetni · kaldiracMetni · carpanMetni · eksenSayisi); iOS/RN/web aynı girdiyle aynı çıktıyı verir. Yuvarlama sayının KESİN ikili değeri üzerinde, yarım sıfırdan uzağa (SANAL-DOLAR-ISTEMCI-KURALI; JS toFixed bunu yapar). Ayraçlar CLDR: EN 1,234.5 · TR 1.234,5; TR yüzdede % önde. Intl (CLDR) rakamı en kısa ondalık yazımdan yuvarladığı için yalnız ikili-yarım kenarında ayrılır: 1.005 → Intl 1.01, kural 1.00 (kesin değer 1.00499…); 0.000012345 → Intl …235, kural …234. Swift %.Nf ise ikilide TAM yarımı (0.125, -2.5) çifte yuvarlar — istemci iki kenarı da tutmalı. sayi = min/max hane; fiyat = min=max=fiyatBasamagi (≥1000→2 · ≥1→3 · ≥0,01→5 · altı 8), $ yok; yuzde 2 hane, sıfır işaretsiz; kaldirac = hane + \"x\"; carpan = min/max + \"x\"; eksen = hane grafik başına sabit, $ yok. Sıfıra yuvarlanan negatif \"-\" taşımaz. Eksi ASCII \"-\".",
   "sayi": [
     { "n": 1234567.891, "min": 0, "max": 3, "en": "1,234,567.891", "tr": "1.234.567,891" },
     { "n": 1000, "min": 0, "max": 2, "en": "1,000", "tr": "1.000" },
@@ -12,14 +12,16 @@
     { "n": 0.672, "min": 4, "max": 4, "en": "0.6720", "tr": "0,6720" },
     { "n": 3000, "min": 0, "max": 0, "en": "3,000", "tr": "3.000" },
     { "n": 0.125, "min": 2, "max": 2, "en": "0.13", "tr": "0,13" },
-    { "n": -2.5, "min": 0, "max": 0, "en": "-3", "tr": "-3" }
+    { "n": -2.5, "min": 0, "max": 0, "en": "-3", "tr": "-3" },
+    { "n": 1.005, "min": 2, "max": 2, "en": "1.00", "tr": "1,00" }
   ],
   "fiyat": [
     { "n": 81108.114, "en": "81,108.11", "tr": "81.108,11" },
     { "n": 101.19, "en": "101.190", "tr": "101,190" },
     { "n": 0.23257, "en": "0.23257", "tr": "0,23257" },
     { "n": 0.00123456, "en": "0.00123456", "tr": "0,00123456" },
-    { "n": -150, "en": "-150.000", "tr": "-150,000" }
+    { "n": -150, "en": "-150.000", "tr": "-150,000" },
+    { "n": 0.000012345, "en": "0.00001234", "tr": "0,00001234" }
   ],
   "yuzde": [
     { "n": 9.38, "en": "+9.38%", "tr": "+%9,38" },

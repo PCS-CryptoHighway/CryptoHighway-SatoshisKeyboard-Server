@@ -9,7 +9,10 @@
  *   · Ayraç CLDR: EN `1,234.5` · TR `1.234,5`. Eksi ASCII `-` (d). Yüzde EN
  *     `+9.38%` · TR `+%9,38` (CLDR tr'de `%` önde).
  *   · Yuvarlama: yarım sıfırdan uzağa, sayının KESİN ikili değeri üzerinde
- *     (`toFixed` = `Intl` halfExpand). Sıfıra yuvarlanan negatif `-` taşımaz.
+ *     (`toFixed`). `Intl` ayraçta aynıdır ama rakamı en kısa ondalık yazımdan
+ *     yuvarlar; ikisi yalnız ikili-yarım kenarında ayrılır (1.005 → kural
+ *     `1.00`, Intl `1.01`) — kural kesin değerdir, vektör bunu sabitler.
+ *     Sıfıra yuvarlanan negatif `-` taşımaz.
  *
  * ⚠ SAF KURAL DOSYASI: `prisma`/`express` yok, saat yok
  *   (`tools/nobet/sk_saf_kural_guard.py`).

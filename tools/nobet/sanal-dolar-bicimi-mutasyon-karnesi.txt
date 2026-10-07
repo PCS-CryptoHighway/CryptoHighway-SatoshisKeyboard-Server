@@ -70,3 +70,16 @@ M46   tam yarım çifte yuvarlandı (printf gibi) bekle=KIRMIZI sonuc=KIRMIZI  T
 M47   62d · fmtLeverage dili yok sayıyor       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 57 passed, 58 total
 M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       58 passed, 58 total
 TUTTU 7/7 · KACIRDI 0 · UYGULANMADI 0
+
+# S-K6 v3 · 2026-10-07 · dal sk-k6-sayi · kesin değer kenarı (1.005 → 1.00, 0.000012345 → …234) · S3 yarım komşularını atlamıyor · MUT_NOBET=tests/icerik/sayi-bicimi.test.ts · MUT_SADECE=M22,M42…M48
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       62 passed, 62 total
+M22   i · sayı ayracı dili yok sayıyor         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       45 failed, 17 passed, 62 total
+M42   62a · kaldıraç dili yok sayıyor (hep EN) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 56 passed, 62 total
+M43   62b · kaldıraç glifi ×                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       7 failed, 55 passed, 62 total
+M44   62c · çarpan önde x                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 58 passed, 62 total
+M45   K6-b · eksen hanesi etiket başına (fiyatBasamagi) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 60 passed, 62 total
+M46   tam yarım çifte yuvarlandı (printf gibi) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 58 passed, 62 total
+M47   62d · fmtLeverage dili yok sayıyor       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 61 passed, 62 total
+M48   kesin değer yerine en kısa yazım (Intl gibi) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 56 passed, 62 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       62 passed, 62 total
+TUTTU 8/8 · KACIRDI 0 · UYGULANMADI 0
