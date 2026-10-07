@@ -67,11 +67,6 @@ const JSON_IC_ALANLAR = new Set(['kararRef', 'kaynak', 'urun']);
  */
 const ISTISNALAR: ReadonlyArray<{ dosya: string; neden: string; kapanis: string }> = [
   {
-    dosya: 'src/features/app/legal.route.ts',
-    neden: 'hukuki metin (Kullanım Koşulları EN/TR) — hukuki metin Reader’da',
-    kapanis: 'Reader hukuki metni onaylayınca',
-  },
-  {
     dosya: 'src/features/app/landing.route.ts',
     neden: 'site görseli `p1x.jpg` alt metni; görselin kendisi P1X yazıyor, alt metin görseli anlatır',
     kapanis: 'görsel sanal $ diliyle yeniden üretilince',
