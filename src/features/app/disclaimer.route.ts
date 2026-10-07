@@ -7,7 +7,7 @@ const router = Router();
  * @openapi
  * /app-disclaimer:
  *   get:
- *     summary: Get simulation disclaimers & currency config
+ *     summary: Get Live Data · Virtual $ disclaimers & currency config
  *     description: >
  *       Public endpoint. Returns disclaimer texts the client must display
  *       (first-launch modal, trading footer) and currency display settings.
@@ -29,10 +29,10 @@ const router = Router();
  *                       properties:
  *                         title:
  *                           type: string
- *                           example: Welcome to Laser Focus Again
+ *                           example: Live Data · Virtual $
  *                         body:
  *                           type: string
- *                           example: Laser Focus Again (LFA) is a simulated sci-fi focus-training game...
+ *                           example: This is a practice environment. All positions and balances are virtual...
  *                         acceptLabel:
  *                           type: string
  *                           example: I Understand
@@ -41,10 +41,10 @@ const router = Router();
  *                       properties:
  *                         text:
  *                           type: string
- *                           example: Simulated prices for gameplay only. No real transactions are executed. Price data powered by Binance.
+ *                           example: Live prices, virtual money — for gameplay only. No real transactions are executed. Price data via public market data feeds (e.g. Binance).
  *                     priceTag:
  *                       type: string
- *                       example: Simulated
+ *                       example: Live Data · Virtual $
  *                     currencySymbol:
  *                       type: string
  *                       example: P1X

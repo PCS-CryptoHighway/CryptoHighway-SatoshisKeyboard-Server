@@ -10,21 +10,21 @@
     "Yeni bir şey çıkmadan önce konseye danışılır ve üyeleri tasarım aşamasındaki sürümleri dener.",
     "Denemek tasarım sürecinin parçasıdır, erken erişim değil: üyeler yayımlanan içeriği herkesle aynı anda oynar."
    ],
-   "prototip": "Koltuklar oyun sunucusunda gerçek Primal Ancient Legendary sahiplerinden ve gerçek Günlük Seri'lerinden gelir. O klavyeler oyuna girene dek 21 koltuğun hepsi boştur ve koşul görünür.",
+   "prototip": "Koltuklar oyun sunucusunda gerçek Primal Ancient Legendary sahiplerinden ve gerçek Daily Streak'lerinden gelir. O klavyeler oyuna girene dek 21 koltuğun hepsi boştur ve koşul görünür.",
    "dengeler": [
     "Üyeler de yarışan oyunculardır; bir diskalifiyeyi onaylamak bir rakibi yargılamak anlamına gelebilir."
    ]
   },
   "council.seats": {
    "baslik": "Kim oturur",
-   "nedir": "Koltuklar, en uzun kesintisiz Günlük Seri'ye sahip Primal Ancient Legendary sahiplerine gider.",
+   "nedir": "Koltuklar, en uzun kesintisiz Daily Streak'e sahip Primal Ancient Legendary sahiplerine gider.",
    "nasil": [
     "21 koltuk sabittir.",
-    "Serini bozarsan koltuğu anında kaybedersin.",
-    "Koltuk, sırada en uzun seriye sahip Primal Ancient Legendary sahibine geçer; koltuk yalnız dolduracak sahip kalmadığında boş kalır.",
-    "Bir Primal Ancient Legendary satın alınabilir ama bir seri satın alınamaz; bu yüzden koltuk tek başına satın alınamaz."
+    "Daily Streak'ini bozarsan koltuğu anında kaybedersin.",
+    "Koltuk, sırada en uzun Daily Streak'e sahip Primal Ancient Legendary sahibine geçer; koltuk yalnız dolduracak sahip kalmadığında boş kalır.",
+    "Bir Primal Ancient Legendary satın alınabilir ama bir Daily Streak satın alınamaz; bu yüzden koltuk tek başına satın alınamaz."
    ],
-   "prototip": "Uydurma sahip yok: en uzun canlı Günlük Seri'ye sahip gerçek sahipler oturur; son eylemi dünden önce olan seri kırılmış sayılır. Konsey her gün 00:05 UTC'de kaydedilir; koltuk değişimi olduğu gün görünür."
+   "prototip": "Uydurma sahip yok: en uzun canlı Daily Streak'e sahip gerçek sahipler oturur; son eylemi dünden önce olan Daily Streak kırılmış sayılır. Konsey her gün 00:05 UTC'de kaydedilir; koltuk değişimi olduğu gün görünür."
   },
   "council.power": {
    "baslik": "Konsey ne yapabilir",

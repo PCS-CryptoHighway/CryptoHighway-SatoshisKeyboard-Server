@@ -3,7 +3,7 @@
  *
  * iOS/Android clients fetch this at launch via GET /app-disclaimer and display
  * (a) a first-launch modal (non-dismissible until accepted) and (b) inline
- * footer notices on any screen showing simulated market data.
+ * footer notices on any screen showing live market data with virtual money.
  *
  * Apple review hitlerini kapsayan hükümler:
  *   - 3.1.5(a) crypto: "no real trading, transfer, custody, or mining"
@@ -43,9 +43,9 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
       'Real prices. Virtual money. The decisions are yours.',
       '— Full notice —',
       '• All balances — virtual dollars (virtual $) and Gold — and all items are virtual. They have no real-world monetary value, cannot be exchanged for real money, cryptocurrency or any real-world asset, and cannot be transferred outside this app.',
-      '• Virtual $ is earned only in play and is never sold. It is not part of any subscription or in-app purchase.',
+      '• Virtual $ is never sold and is not part of any subscription or in-app purchase. You receive it only free of charge: a one-time starter amount when you connect your account with Apple or Google, rewards for playing, and rewarded ads where offered.',
       '• Gold can be earned in play or bought as virtual content. It is used only inside the game (Quantum Reforge upgrades and the player marketplace).',
-      "• BTC, ETH, SOL, JUP and PAXG prices come from Binance's public market data stream, relayed live by our servers. If the connection drops, the app shows OFFLINE — never a simulated or replayed price. No real trading, transfer, custody or mining takes place.",
+      "• BTC, ETH, SOL, JUP and PAXG prices come from Binance's public market data stream, relayed live by our servers. If the connection drops, the app shows OFFLINE until the live price returns. No real trading, transfer, custody or mining takes place.",
       '• Binance is a trademark of its owner. CryptoHighway is not affiliated with, endorsed by, sponsored by or licensed by Binance. We only read its public market data.',
       '• BTC, ETH, SOL, JUP and PAXG appear only as live price references for gameplay. CryptoHighway is not affiliated with Jupiter or any other crypto project, and it does not sell, hold or transfer any crypto asset.',
       "• Trades, PnL, fees and liquidations follow the game's published rules, modeled on real exchange rules; each real-world number carries its source code (Source Trace). The discipline you practice is real; the money is not. There are no deposits, withdrawals or real orders.",
@@ -58,10 +58,10 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
   },
 
   tradingFooter: {
-    text: 'Simulated prices for gameplay only. No real transactions are executed. Price data via public market data feeds (e.g. Binance).',
+    text: 'Live prices, virtual money — for gameplay only. No real transactions are executed. Price data via public market data feeds (e.g. Binance).',
   },
 
-  priceTag: 'Simulated',
+  priceTag: 'Live Data · Virtual $',
   currencySymbol: 'P1X',
   currencyName: 'P1X',
 };
@@ -90,16 +90,16 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
 export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {
   // 2.0 METNİ — EN ile aynı kaynak, aynı iki düzeltme (bkz. EN bloğu).
   firstLaunch: {
-    title: 'Canlı Veri · Sanal $',
+    title: 'Canlı veri · Sanal $',
     body: [
       'Burası bir antrenman ortamı. Tüm pozisyonlar ve bakiyeler sanaldır.',
       'Fiyatlar canlıdır ve gerçek zamanlı güncellenir; işlemler ve PnL gerçek piyasayı izler — yalnızca sanal parayla. Burada hiçbir şey gerçek dünya değeri ödemez.',
       'Gerçek fiyatlar. Sanal para. Kararlar senin.',
       '— Tam bildirim —',
       '• Tüm bakiyeler — sanal dolar (sanal $) ve Gold — ve tüm eşyalar sanaldır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya ya da herhangi bir gerçek varlığa dönüştürülemez ve bu uygulamanın dışına aktarılamaz.',
-      '• Sanal $ yalnızca oynayarak kazanılır ve asla satılmaz. Hiçbir aboneliğe ya da uygulama içi satın almaya dahil değildir.',
+      '• Sanal $ asla satılmaz; hiçbir aboneliğe ya da uygulama içi satın almaya dahil değildir. Yalnızca ücretsiz edinilir: Apple ya da Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar.',
       '• Gold oynayarak kazanılabilir ya da sanal içerik olarak satın alınabilir. Yalnızca oyunun içinde kullanılır (Quantum Reforge yükseltmeleri ve oyuncu pazarı).',
-      "• BTC, ETH, SOL, JUP ve PAXG fiyatları Binance'in herkese açık piyasa veri akışından gelir ve sunucularımızca canlı iletilir. Bağlantı koparsa uygulama OFFLINE gösterir — asla simüle ya da tekrar oynatılmış fiyat göstermez. Gerçek ticaret, transfer, saklama ya da madencilik yapılmaz.",
+      "• BTC, ETH, SOL, JUP ve PAXG fiyatları Binance'in herkese açık piyasa veri akışından gelir ve sunucularımızca canlı iletilir. Bağlantı koparsa uygulama canlı fiyat dönene dek OFFLINE gösterir. Gerçek ticaret, transfer, saklama ya da madencilik yapılmaz.",
       '• Binance, sahibinin ticari markasıdır. CryptoHighway, Binance ile bağlantılı değildir; Binance tarafından onaylanmamış, desteklenmemiş ya da lisanslanmamıştır. Yalnızca herkese açık piyasa verisini okuruz.',
       "• BTC, ETH, SOL, JUP ve PAXG yalnızca oynanış için canlı fiyat referansı olarak görünür. CryptoHighway'in Jupiter ya da başka bir kripto projesiyle bağı yoktur; hiçbir kripto varlığı satmaz, tutmaz ya da aktarmaz.",
       '• İşlemler, PnL, ücretler ve likidasyonlar oyunun yayımlanmış kurallarını izler; kurallar gerçek borsa kurallarından alınmıştır ve gerçek dünyadan gelen her sayı kaynak kodunu taşır (Kaynak İzi). Çalıştığın disiplin gerçektir; para değildir. Para yatırma, çekme ya da gerçek emir yoktur.',
@@ -115,10 +115,10 @@ export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {
     // "Binance ile sağlanır" TEDARİK/İŞ BİRLİĞİ gibi okunuyordu ve İngilizce
     // muadilinden ("via public market data feeds") sapıyordu. Böyle bir ilişki
     // yok: yalnız herkese açık veriyi okuyoruz. (Gerekçe iOS'tan taşındı.)
-    text: 'Fiyatlar yalnızca oynanış için simüledir. Gerçek işlem yapılmaz. Fiyat verisi kamuya açık piyasa veri akışlarından alınır (ör. Binance).',
+    text: 'Canlı fiyatlar, sanal para — yalnızca oynanış için. Gerçek işlem yapılmaz. Fiyat verisi kamuya açık piyasa veri akışlarından alınır (ör. Binance).',
   },
 
-  priceTag: 'Simüle',
+  priceTag: 'Canlı veri · Sanal $',
   currencySymbol: 'P1X',
   currencyName: 'P1X',
 };

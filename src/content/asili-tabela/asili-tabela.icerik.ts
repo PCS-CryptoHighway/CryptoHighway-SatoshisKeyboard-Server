@@ -308,7 +308,7 @@ export const TABELA: readonly TabelaSatiri[] = [
     kapaliSebebiEn: null,
     kapaliSebebiTr: null,
     tabelaEn: '60 chains past today\'s target → one day\'s streak purse. Three times a day.',
-    tabelaTr: 'Günün hedefini aşan 60 zincir → bir günlük seri kesesi. Günde üç kez.',
+    tabelaTr: 'Günün hedefini aşan 60 zincir → bir günlük Streak kesesi. Günde üç kez.',
     kanal: 'ZINCIR',
     token: 'brandMuted',
   },
@@ -331,7 +331,7 @@ export const TABELA: readonly TabelaSatiri[] = [
       'Bu satır, günün hedefini ilk kez bitirdiğin gün açılır. Bir sayaç ' +
       'değildir ve onu açan satın alınabilir hiçbir şey yoktur.',
     tabelaEn: '240 chains past today\'s target → five days\' streak purse. Once a day.',
-    tabelaTr: 'Günün hedefini aşan 240 zincir → beş günlük seri kesesi. Günde bir kez.',
+    tabelaTr: 'Günün hedefini aşan 240 zincir → beş günlük Streak kesesi. Günde bir kez.',
     kanal: 'ZINCIR',
     token: 'brandMuted',
   },

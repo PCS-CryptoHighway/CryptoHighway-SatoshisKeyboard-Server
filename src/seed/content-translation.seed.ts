@@ -36,13 +36,19 @@ const ITEM_TR: Record<string, string> = {
   CRITICAL_OVERDRIVE: '%5 ihtimalle x10 kritik vuruş!',
   KEYBOARD:
     "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.",
+  // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,
+  // rol sözleri KARAR 57/59: klavye · kademe · batarya; mod adı Ranked).
+  SK_KEYBOARD: 'İşlem klavyen. Kademesi ve seviyesi kaldıracını belirler.',
+  SK_MASTER: "Klavye merdiveninin Master'ı. Quantum Reforge onu bir klavye gibi yükseltir.",
+  SK_COSMETIC: 'Klavyen için bir kozmetik. Yalnız görünüşü değiştirir, gücü asla.',
+  H2O: 'Paketler ve Ranked bataryaları için oyun içi para birimi. Yüzde birlik birimlerle tutulur.',
 };
 
 const GAME_TR: Record<string, string> = {
   MINERIFT: 'Taşı kır. Ritmi koru.',
   FIGHTARENA: 'Arenada dur. Darbe takas et.',
   MERGEFALL: 'Parçalar düşer. Sen onları tek parçaya döversin.',
-  MARKET: 'Simüle piyasa. Gerçek disiplin.',
+  MARKET: 'Canlı Veri · Sanal Para · Gerçek Disiplin',
   LFA: 'Laser Focus Again — combo için vur, laser geliştir, ödülünü topla!',
 };
 

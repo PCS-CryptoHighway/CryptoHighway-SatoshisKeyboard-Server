@@ -486,7 +486,7 @@ export const YUKSEK_SU_OLCULERI: readonly YuksekSuOlcusu[] = [
       'It does not fall when a streak does.',
     tanimTR:
       'Şimdiye kadar tuttuğun en uzun nöbet: en iyi hâlinde üst üste ' +
-      'döndüğün gün sayısı. Bir seri kırılınca bu düşmez.',
+      'döndüğün gün sayısı. Streak kırılınca bu düşmez.',
     basamaklar: [2, 5, 14, 50],
   },
 ];
@@ -1053,7 +1053,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'This is your longest watch, not your current one. A broken streak ' +
       'changes the board. It does not change this.',
     trMetin:
-      'Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir seri tahtayı ' +
+      'Bu senin EN UZUN nöbetin, şu anki değil. Kırılan bir Streak tabloyu ' +
       'değiştirir. Bunu değiştirmez.',
     kanal: 'STREAK',
     gorselDil: 'KAZANIM',
@@ -1129,7 +1129,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'measures whether you came back, and paying you for that would change ' +
       'why you came back.',
     trMetin:
-      'Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: seri tahtası ' +
+      'Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu ' +
       'geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme ' +
       'sebebini değiştirir.',
     kanal: 'STREAK',

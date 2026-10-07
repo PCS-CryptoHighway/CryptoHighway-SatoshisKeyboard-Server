@@ -371,7 +371,7 @@ export const DEFTER_BASAMAKLARI: DefterBasamak[] = [
     esik: 4000,
     adEn: 'NO ONE ASKED YOU TO',
     satirEn: 'Four thousand. No streak shield protected this and no purchase shortened it.',
-    satirTr: 'Dört bin. Bunu hiçbir seri kalkanı korumadı, hiçbir satın alma kısaltmadı.',
+    satirTr: 'Dört bin. Bunu hiçbir Streak kalkanı korumadı, hiçbir satın alma kısaltmadı.',
     odulGold: 8000,
     odulP1x: 0,
     odulItemKodlari: [],

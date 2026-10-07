@@ -42,7 +42,7 @@ export const SK_ITEMS = [
   {
     itemCode: 'H2O',
     name: 'H2O',
-    description: 'In-game currency for packs and Craft batteries. Stored in hundredths.',
+    description: 'In-game currency for packs and Ranked batteries. Stored in hundredths.',
     consumable: true,
     metadata: { sk: true, kind: 'CURRENCY', unitScale: 100 },
   },

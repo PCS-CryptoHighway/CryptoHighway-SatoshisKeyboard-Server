@@ -57,11 +57,11 @@
    "baslik": "Kozmetikler",
    "nedir": "Klavye görünümleri, animasyonlar, rozetler, çerçeveler ve profil resimleri.",
    "nasil": [
-    "Kozmetik paketlerinden, tek ücretsiz hediye paketinden ve 7, 30, 100. gün Günlük Seri kilometre taşlarından.",
+    "Kozmetik paketlerinden, tek ücretsiz hediye paketinden ve 7, 30, 100. gün Daily Streak kilometre taşlarından.",
     "Her birinin nadirliği var: sıradan, nadir, destansı ya da kalıntı.",
     "Kozmetikler rekabet gücü vermez."
    ],
-   "prototip": "Dört nadirlikte 20 paket kozmetiği, ayrıca 7, 30, 100. günlerde Günlük Seri kozmetikleri ve rozetleri; oyun sunucusunda eşya olarak tutulur."
+   "prototip": "Dört nadirlikte 20 paket kozmetiği, ayrıca 7, 30, 100. günlerde Daily Streak kozmetikleri ve rozetleri; oyun sunucusunda eşya olarak tutulur."
   }
  }
 }

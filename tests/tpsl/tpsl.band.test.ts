@@ -115,11 +115,12 @@ describe('T4 — bandın GERÇEKTEN boş olduğu sentetik senaryo', () => {
     expect(isWithinStopLossBand(band, D('0.009'))).toBe(false);
   });
 
-  it('mesaj kaldıracı ve yüzdeyi RAKAMLA taşır + simülasyon kapsamı', () => {
+  it('mesaj kaldıracı ve yüzdeyi RAKAMLA taşır + oyun kapsamı (canlı dil: simulation yok)', () => {
     const msg = stopLossUnavailableMessage(band);
     expect(msg).toContain('11011x');
     expect(msg).toContain('%');
-    expect(msg.toLowerCase()).toContain('in this simulation');
+    expect(msg.toLowerCase()).toContain('in the game');
+    expect(msg.toLowerCase()).not.toContain('simulat');
   });
 });
 

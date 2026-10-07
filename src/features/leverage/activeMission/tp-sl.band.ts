@@ -26,7 +26,7 @@
  * DİKKAT — bu ders BU SİMÜLASYONUN dersidir, piyasa gerçeği değil: burada
  * komisyon yok (`calculateFee` → 0), funding yok, maintenance margin yok,
  * likidasyon teminatın TAM %100'ünde ve kaldıraç 11011x'e çıkabiliyor.
- * Oyuncuya giden her metin bu yüzden "in this simulation" ile künyelenir.
+ * Oyuncuya giden her metin bu yüzden "in the game" ile künyelenir.
  *
  * ─────────────────────────────────────────────────────────────────────────────
  * YÖN — `directionOf()` TEK KAYNAK
@@ -240,7 +240,7 @@ export const toWireBand = (band: TpSlBandNumbers): TpSlBandWire => ({
 export const stopLossOutOfBandMessage = (band: TpSlBandNumbers): string =>
   `Stop loss must be between ${formatLevel(band.stopLossMin!)} and ${formatLevel(
     band.stopLossMax!,
-  )} for this ${band.direction}. Beyond that, liquidation happens first in this simulation — the stop could never fire.`;
+  )} for this ${band.direction}. Beyond that, liquidation happens first in the game — the stop could never fire.`;
 
 export const takeProfitOutOfBandMessage = (band: TpSlBandNumbers): string =>
   band.direction === 'LONG'
@@ -250,4 +250,4 @@ export const takeProfitOutOfBandMessage = (band: TpSlBandNumbers): string =>
 export const stopLossUnavailableMessage = (band: TpSlBandNumbers): string =>
   `At ${band.leverage}x, your liquidation sits ${formatRoomPct(
     band.stopLossRoomPct,
-  )}% from entry in this simulation. There is no room for a stop inside it — at this leverage, liquidation IS your stop.`;
+  )}% from entry in the game. There is no room for a stop inside it — at this leverage, liquidation IS your stop.`;

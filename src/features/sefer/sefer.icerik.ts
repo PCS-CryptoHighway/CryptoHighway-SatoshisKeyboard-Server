@@ -299,7 +299,7 @@ export const SEFER_SLOTLARI: readonly SeferSlotu[] = [
     kanal: 'STREAK',
     kanalKaniti: 'mission.progress.service.ts#recordActivity → currentStreak ≥ 1',
     acilisEn: 'Open on your first day of the chain.',
-    acilisTr: 'Serinin ilk gününde açılır.',
+    acilisTr: "Streak'in ilk gününde açılır.",
   },
   {
     kod: 'SLOT_2',

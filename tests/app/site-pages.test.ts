@@ -119,7 +119,7 @@ describe('site — derin sayfalar', () => {
     const res = await request(app).get('/');
     expect(res.status).toBe(200);
     expect(res.text).toContain('It is going to hurt more.');
-    expect(res.text).toContain('Real prices. Fake money. Real discipline.');
+    expect(res.text).toContain('Live Data · Virtual Money · Real Discipline');
     expect(res.text).toContain('/pre-registrations/request');
   });
 

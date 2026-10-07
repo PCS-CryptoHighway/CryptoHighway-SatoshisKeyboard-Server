@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-09-25';
+const LAST_UPDATED = '2026-10-07';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -94,10 +94,24 @@ const LAST_UPDATED = '2026-09-25';
 // sanal para, işlem kuralları "oyunun yayımlanmış kuralları + Kaynak İzi".
 // Oyuncunun kabul ettiği metin değişti ⇒ MATERYAL: modal yeniden açılır.
 // Gizlilik/şartlar bölümleri DEĞİŞMEDİ (içerik hash'i aynı).
-export const POLICY_VERSION = 5;
+// 2026-10-07 · v6 — canlı dil (plan §0.3 satır 31; Reader 2026-10-06 "Live Data -
+// Virtual $"): Gizlilik + Şartlar EN/TR'de "simulated/simülasyon/simüle" 20 yerde
+// ne olduğunu söyleyen dile geçti (Live Data · Virtual $ / Canlı veri · Sanal $;
+// oyun içi; sanal parayla). Hiçbir hak, yükümlülük, veri kategorisi eklenmedi ya
+// da düşmedi. Aynı turda ilk açılış uyarısının OFFLINE maddesi inkâr cümlesinden
+// ("never a simulated or replayed price") olanı söyleyen cümleye geçti. v5 emsali:
+// oyuncunun kabul ettiği metnin SÖZÜ değişti ⇒ yeni metin bir kez gösterilir,
+// kabul edilen metin ile ekrandaki metin tek gerçek kalır. Ders gerekçesi
+// `Server/DURUM.md` 2026-10-07 girdisinde (Strategic Marketing, tam yol).
+// Aynı gün, v6 yayınlanmadan (Reader 2026-10-07 "Şartlar §2'yi düzelt"): Şartlar
+// §3 "Virtual currencies" maddesi gerçeğe çekildi — P1X adı → sanal $ (h.34) ve
+// "earned only through gameplay" yerine sanal $'ın gerçek ücretsiz kaynakları
+// (hesap bağlama başlangıç tutarı · oynama ödülleri · ödüllü reklam). "Never sold"
+// ölçüldü ve doğru (hiçbir ürün sanal $ vermiyor). Sürüm 6'da kalır, hash güncel.
+export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = 'd6acad147093d149';
+export const POLICY_CONTENT_HASH = '8c4b1627bc4c5522';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -114,7 +128,7 @@ export const PRIVACY_EN: Section[] = [
   {
     number: '1.',
     title: 'INTRODUCTION',
-    content: `CryptoHighway is a crypto-trading-THEMED mobile game — not a real exchange and not a real-money service. All trading inside the app is simulated using virtual in-game currency only. There is no real money, no real cryptocurrency, no cash-out, and no real-money trading between users. Real coin tickers (such as BTC, ETH, SOL) and live prices may be displayed for an authentic feel, but every transaction in the game is virtual. Nothing in the app is financial advice.
+    content: `CryptoHighway is a crypto-trading-THEMED mobile game — not a real exchange and not a real-money service. All trading inside the app runs on live market data with virtual in-game currency only (Live Data · Virtual $). There is no real money, no real cryptocurrency, no cash-out, and no real-money trading between users. Real coin tickers (such as BTC, ETH, SOL) and live prices may be displayed for an authentic feel, but every transaction in the game is virtual. Nothing in the app is financial advice.
 
 This Privacy Policy explains how ${COMPANY_DISPLAY_NAME} ("Company", "we", "us") collects, uses, shares, and protects information when you use the CryptoHighway mobile app (bundle id com.pcs.cryptohighway, the "App"). By using the App you agree to the practices described here.`,
   },
@@ -129,7 +143,7 @@ A. Account identity
 
 B. Gameplay data
 • Your in-game progress, including LFA (Laser Focus Again) scores, combos, drops, tiers, streaks, and leaderboard standing.
-• Your simulated trading activity and virtual in-game currency balance. These figures represent virtual game state only and have no real-world monetary value.
+• Your in-game trading activity and virtual in-game currency balance. These figures represent virtual game state only and have no real-world monetary value.
 • In-app settings and preferences.
 
 C. Purchase records
@@ -163,7 +177,7 @@ We do not collect precise location, contacts, photos, or health data, and we do 
     number: '3.',
     title: 'HOW WE USE YOUR DATA',
     content: `• First-party analytics: understanding how features are used, balancing the in-game economy, and improving stability — processed only on our own servers.
-• App functionality: providing core game features, running the simulation, and saving your progress across sessions and devices.
+• App functionality: providing core game features, running the game, and saving your progress across sessions and devices.
 • Account management: creating your account, authenticating you, and managing preferences.
 • Purchases: validating in-app purchases and granting the corresponding in-game virtual benefits and subscription entitlements.
 • Notifications: sending push notifications related to gameplay and your account.
@@ -214,7 +228,7 @@ Note: in-app subscriptions are managed through your Apple ID. Deleting your acco
   {
     number: '7.',
     title: 'CHILDREN AND AGE RATING',
-    content: `CryptoHighway is rated 17+ because of its simulated-trading / gambling-style theme. The App is not directed to children under 13, and we do not knowingly collect personal data from children under 13. If you believe a child under 13 has provided us with personal data, please contact us at ${SUPPORT_EMAIL} and we will delete it.`,
+    content: `CryptoHighway is rated 17+ because of its virtual-money trading / gambling-style theme. The App is not directed to children under 13, and we do not knowingly collect personal data from children under 13. If you believe a child under 13 has provided us with personal data, please contact us at ${SUPPORT_EMAIL} and we will delete it.`,
   },
   {
     number: '8.',
@@ -263,7 +277,7 @@ export const PRIVACY_TR: Section[] = [
   {
     number: '1.',
     title: 'GİRİŞ',
-    content: `CryptoHighway, kripto-ticaret TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler yalnızca sanal oyun-içi para birimiyle simüle edilir. Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
+    content: `CryptoHighway, kripto-ticaret TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler canlı piyasa verisiyle ve yalnızca sanal oyun-içi para birimiyle yapılır (Canlı veri · Sanal $). Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
 
 Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersiniz.`,
   },
@@ -278,7 +292,7 @@ A. Hesap Kimliği
 
 B. Oynanış Verileri
 • LFA (Laser Focus Again) skorları, combolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemeniz.
-• Simüle ticaret aktiviteniz ve sanal oyun-içi para bakiyeniz. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
+• Oyun içi ticaret aktiviteniz ve sanal oyun-içi para bakiyeniz. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
 • Uygulama-içi ayarlar ve tercihler.
 
 C. Satın Alma Kayıtları
@@ -312,7 +326,7 @@ Kesin konum, rehber, fotoğraf veya sağlık verisi toplamayız ve üçüncü ta
     number: '3.',
     title: 'VERİLERİN KULLANIM AMACI',
     content: `• Birinci-Parti Analitik: özelliklerin nasıl kullanıldığını anlamak, oyun-içi ekonomiyi dengelemek ve kararlılığı artırmak — yalnızca kendi sunucularımızda işlenir.
-• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, simülasyonu çalıştırmak ve ilerlemenizi oturumlar/cihazlar arasında kaydetmek.
+• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, oyunu çalıştırmak ve ilerlemenizi oturumlar/cihazlar arasında kaydetmek.
 • Hesap Yönetimi: hesabınızı oluşturmak, kimliğinizi doğrulamak ve tercihlerinizi yönetmek.
 • Satın Almalar: uygulama-içi satın almaları doğrulamak ve ilgili sanal fayda ile abonelik haklarını vermek.
 • Bildirimler: oynanış ve hesabınızla ilgili push bildirimleri göndermek.
@@ -363,7 +377,7 @@ Not: uygulama-içi abonelikler Apple Kimliğiniz üzerinden yönetilir. Hesabın
   {
     number: '7.',
     title: 'ÇOCUKLAR VE YAŞ SINIRI',
-    content: `CryptoHighway, simüle-ticaret / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsanız ${SUPPORT_EMAIL} adresinden bize ulaşın, sileceğiz.`,
+    content: `CryptoHighway, sanal parayla ticaret / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsanız ${SUPPORT_EMAIL} adresinden bize ulaşın, sileceğiz.`,
   },
   {
     number: '8.',
@@ -419,17 +433,17 @@ On first launch, the App also presents a mandatory in-app disclaimer (in English
   {
     number: '2.',
     title: 'ELIGIBILITY (17+)',
-    content: `The App is rated 17+ because of its simulated trading and gambling-themed content. You must be at least 17 years old to use the App. By using the App you represent that you are 17 or older and legally permitted to enter into these Terms. If you use the App in a jurisdiction where such use is restricted, you are responsible for compliance with applicable local laws.`,
+    content: `The App is rated 17+ because of its virtual-money trading and gambling-themed content. You must be at least 17 years old to use the App. By using the App you represent that you are 17 or older and legally permitted to enter into these Terms. If you use the App in a jurisdiction where such use is restricted, you are responsible for compliance with applicable local laws.`,
   },
   {
     number: '3.',
-    title: 'SERVICE DESCRIPTION (SIMULATED GAME)',
+    title: 'SERVICE DESCRIPTION (LIVE DATA · VIRTUAL $)',
     content: `CryptoHighway is a mobile strategy and focus game. Its heart is "LFA" (Laser Focus Again), a focus, patience, and skill tapping game with combos, drops, tiers, and a leaderboard. The crypto-trading theme is a wrapper around this gameplay.
 
-• Everything is simulated. All trading mechanics inside the App are virtual. There is no real money, no real cryptocurrency, no real trades, and no deposits or withdrawals.
-• Virtual currencies and items. The App uses in-game units such as "P1X" and "Gold," together with virtual items. P1X is the primary reward currency, earned only through gameplay; it is never sold and is not included in any purchase or subscription. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
+• Live data, virtual money. All trading mechanics inside the App are virtual. There is no real money, no real cryptocurrency, no real trades, and no deposits or withdrawals.
+• Virtual currencies and items. The App uses in-game units, virtual dollars (virtual $) and Gold, together with virtual items. Virtual $ is the primary in-game currency. It is never sold and is not included in any purchase or subscription; you receive it only free of charge: a one-time starter amount when you connect your account with Apple or Google, rewards for playing, and rewarded ads where offered. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
 • No real-world value. All virtual currencies, balances, and items are entirely fictional in-game values. They have no monetary equivalent in the real world, cannot be exchanged for real money, real cryptocurrency, or any real-world asset, and cannot be transferred outside the App.
-• Market data is for context only. Real cryptocurrency names and live price data (such as BTC, ETH, SOL) are sourced from public market data feeds (e.g. Binance) and shown only as authentic-feeling context for simulated gameplay. Displaying this data gives you no ownership of any real cryptocurrency, and the Company holds no real cryptocurrency on your behalf.
+• Market data is for context only. Real cryptocurrency names and live price data (such as BTC, ETH, SOL) are sourced from public market data feeds (e.g. Binance) and shown only as live context for in-game play with virtual money. Displaying this data gives you no ownership of any real cryptocurrency, and the Company holds no real cryptocurrency on your behalf.
 • Player marketplace. The App includes an in-game marketplace where players may list, buy, and sell virtual items using in-game currency only. Listings, bids, and settlements happen entirely inside the App. No real money is involved on either side of a trade, nothing bought or sold there can leave the App, and no virtual item can be exchanged for real money, real cryptocurrency, or any real-world asset.`,
   },
   {
@@ -453,7 +467,7 @@ An in-app purchase grants only a limited, revocable, non-transferable license to
 • The subscription automatically renews at the price and interval shown on the App Store unless auto-renew is turned off at least 24 hours before the end of the current period.
 • Your Apple Account is charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
 • You can manage or cancel your subscription, and turn off auto-renewal, at any time in your device's Settings → Apple Account → Subscriptions. Cancellation takes effect at the end of the current billing period.
-• Subscription benefits are virtual in-game content only and have no real-world monetary value. P1X is never included in any subscription.`,
+• Subscription benefits are virtual in-game content only and have no real-world monetary value. Virtual $ is never included in any subscription.`,
   },
   {
     number: '6.',
@@ -472,8 +486,8 @@ This App is licensed, not sold, to you. In addition to these Terms, your use of 
     title: 'ACCEPTABLE USE',
     content: `You agree to use the App only for its intended entertainment and focus-training purposes, and you are responsible for the security of your account credentials and for activity through your account. You agree that you will not:
 • Use exploits, cheats, bots, scripts, or automation to gain an unfair advantage or interfere with normal gameplay;
-• Manipulate, tamper with, or attempt to alter simulation data, balances, or the in-game economy;
-• Attempt to buy, sell, or exchange in-game virtual currency or items (such as Gold or P1X) for real money or real-world value with any third party (Real World Trading);
+• Manipulate, tamper with, or attempt to alter game data, balances, or the in-game economy;
+• Attempt to buy, sell, or exchange in-game virtual currency or items (such as Gold or virtual $) for real money or real-world value with any third party (Real World Trading);
 • Reverse-engineer, decompile, or attempt to extract source code from the App, except as permitted by law;
 • Access the App through unauthorized means, disrupt our servers, or attempt to gain unauthorized access to other accounts or systems;
 • Use the App for any unlawful purpose or in violation of these Terms or applicable law.`,
@@ -493,7 +507,7 @@ Because all in-game items are virtual, licensed (not owned), and carry no real-w
   {
     number: '11.',
     title: 'DISCLAIMERS',
-    content: `Not financial advice; not a real exchange. CryptoHighway is a game intended for entertainment and focus-training purposes only. It is not a real cryptocurrency exchange, broker, wallet, or financial service. Nothing in the App constitutes financial, investment, trading, tax, or legal advice, an offer, a solicitation, or a recommendation, and nothing in the App guarantees any real-world trading or investment outcome. Real price data shown in the App is provided "as is" for simulated, aesthetic context and may be delayed, inaccurate, or interrupted.
+    content: `Not financial advice; not a real exchange. CryptoHighway is a game intended for entertainment and focus-training purposes only. It is not a real cryptocurrency exchange, broker, wallet, or financial service. Nothing in the App constitutes financial, investment, trading, tax, or legal advice, an offer, a solicitation, or a recommendation, and nothing in the App guarantees any real-world trading or investment outcome. Real price data shown in the App is provided "as is" as live context for in-game play and may be delayed, inaccurate, or interrupted.
 
 "As is." To the maximum extent permitted by law, the App is provided on an "as is" and "as available" basis without warranties of any kind, whether express or implied, including implied warranties of merchantability, fitness for a particular purpose, and non-infringement. We do not warrant that the App will be uninterrupted, error-free, or secure, or that virtual balances and data will always be preserved without error.`,
   },
@@ -538,17 +552,17 @@ export const TERMS_TR: Section[] = [
   {
     number: '2.',
     title: 'UYGUNLUK (17+)',
-    content: `Uygulama, simüle ticaret ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısınız. Uygulamayı kullanarak 17 yaş veya üzeri olduğunuzu ve bu Şartlara girmeye yasal olarak yetkili olduğunuzu beyan edersiniz. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsanız, geçerli yerel yasalara uymaktan siz sorumlusunuz.`,
+    content: `Uygulama, sanal parayla ticaret ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısınız. Uygulamayı kullanarak 17 yaş veya üzeri olduğunuzu ve bu Şartlara girmeye yasal olarak yetkili olduğunuzu beyan edersiniz. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsanız, geçerli yerel yasalara uymaktan siz sorumlusunuz.`,
   },
   {
     number: '3.',
-    title: 'HİZMETİN TANIMI (SİMÜLE OYUN)',
+    title: 'HİZMETİN TANIMI (CANLI VERİ · SANAL $)',
     content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); combolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
 
-• Her şey simülasyondur. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
-• Sanal para birimleri ve eşyalar. Uygulama "P1X" ve "Gold" gibi oyun-içi birimlerle birlikte sanal eşyalar kullanır. P1X birincil ödül para birimidir, yalnızca oynayarak kazanılır; asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
+• Canlı veri, sanal para. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
+• Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
-• Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca simüle oynanış için otantik his veren bir bağlam olarak gösterilir. Bu verinin gösterilmesi size gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket sizin adınıza gerçek kripto para tutmaz.
+• Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi size gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket sizin adınıza gerçek kripto para tutmaz.
 • Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir takasın hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
   },
   {
@@ -572,7 +586,7 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
 • Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.
 • Apple Hesabınız, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
 • Aboneliğinizi ve otomatik yenilemeyi istediğiniz zaman cihazınızın Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
-• Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. P1X hiçbir aboneliğe dahil değildir.`,
+• Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. Sanal $ hiçbir aboneliğe dahil değildir.`,
   },
   {
     number: '6.',
@@ -591,8 +605,8 @@ Bu Uygulama size satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı ku
     title: 'KABUL EDİLEBİLİR KULLANIM',
     content: `Uygulamayı yalnızca amaçlanan eğlence ve odak-antrenman amaçlarıyla kullanmayı kabul edersiniz; hesap bilgilerinizin güvenliğinden ve hesabınız üzerinden yapılan işlemlerden siz sorumlusunuz. Şunları yapmayacağınızı kabul edersiniz:
 • Haksız avantaj sağlamak veya normal oynanışı bozmak için açık, hile, bot, script veya otomasyon kullanmak;
-• Simülasyon verilerini, bakiyeleri veya oyun-içi ekonomiyi manipüle etmek, kurcalamak veya değiştirmeye çalışmak;
-• Oyun-içi sanal para veya eşyaları (Gold veya P1X gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
+• Oyun verilerini, bakiyeleri veya oyun-içi ekonomiyi manipüle etmek, kurcalamak veya değiştirmeye çalışmak;
+• Oyun-içi sanal para veya eşyaları (Gold veya sanal $ gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
 • Yasanın izin verdiği haller dışında Uygulamayı tersine mühendislemek, kaynak kodunu çıkarmaya çalışmak;
 • Uygulamaya yetkisiz yollarla erişmek, sunucularımızı aksatmak veya başka hesap/sistemlere yetkisiz erişmeye çalışmak;
 • Uygulamayı herhangi bir yasa dışı amaçla veya bu Şartlara ya da geçerli yasaya aykırı kullanmak.`,
@@ -612,7 +626,7 @@ Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya pa
   {
     number: '11.',
     title: 'FERAGATLER',
-    content: `Finansal tavsiye değildir; gerçek borsa değildir. CryptoHighway yalnızca eğlence ve odak-antrenman amaçlı bir oyundur. Gerçek bir kripto para borsası, aracı, cüzdan veya finansal hizmet değildir. Uygulamadaki hiçbir şey finansal, yatırım, ticaret, vergi veya hukuki tavsiye, teklif, davet veya öneri teşkil etmez ve hiçbir şey gerçek dünya ticaret veya yatırım sonucu garanti etmez. Uygulamada gösterilen gerçek fiyat verisi, simüle ve estetik bağlam için "olduğu gibi" sağlanır; gecikmeli, hatalı veya kesintili olabilir.
+    content: `Finansal tavsiye değildir; gerçek borsa değildir. CryptoHighway yalnızca eğlence ve odak-antrenman amaçlı bir oyundur. Gerçek bir kripto para borsası, aracı, cüzdan veya finansal hizmet değildir. Uygulamadaki hiçbir şey finansal, yatırım, ticaret, vergi veya hukuki tavsiye, teklif, davet veya öneri teşkil etmez ve hiçbir şey gerçek dünya ticaret veya yatırım sonucu garanti etmez. Uygulamada gösterilen gerçek fiyat verisi, oyun içi canlı bağlam olarak "olduğu gibi" sağlanır; gecikmeli, hatalı veya kesintili olabilir.
 
 "Olduğu gibi." Yasanın izin verdiği azami ölçüde Uygulama, satılabilirlik, belirli bir amaca uygunluk ve ihlal-etmeme zımni garantileri dahil olmak üzere açık ya da zımni hiçbir garanti olmaksızın "olduğu gibi" ve "mevcut olduğu şekilde" sunulur. Uygulamanın kesintisiz, hatasız veya güvenli olacağını ya da sanal bakiye ve verilerin her zaman hatasız korunacağını garanti etmeyiz.`,
   },

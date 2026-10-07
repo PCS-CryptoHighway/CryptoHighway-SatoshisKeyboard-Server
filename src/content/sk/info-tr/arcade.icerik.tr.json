@@ -29,7 +29,7 @@
     "Giriş: 1 gold. Bahis: ortak bakiyenden sanal $10, $50, $100 ya da $500; biri yetmezse hiçbiri alınmaz.",
     "Geri sayım ve gerçek oyuncular girdikçe oynayan oranlar heyecanı verir."
    ],
-   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold'un geri gelir. Giriş, turu kilitlenince Günlük Seri'ni sürdürür.",
+   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold'un geri gelir. Giriş, turu kilitlenince Daily Streak'ini sürdürür.",
    "dengeler": [
     "Dengesiz bir havuzda küçük taraf bir dakikada ~10x alabilir.",
     "Alt hesaplar dengesiz turlarda ana hesaba sanal dolar aktarabilir."
