@@ -390,3 +390,28 @@ describe('Canlı dil — rol kuralı 3: CH defterlerinde Streak (KARAR 64) · Da
     expect([i18n('en', 'cekmece.json')['daily.challenge'], i18n('tr', 'cekmece.json')['daily.challenge']]).toEqual(['DAILY OPERATION', 'GÜNLÜK OPERASYON']);
   });
 });
+
+/* ═══ ROL KURALI 4 (orkestra 2026-10-07, web bulgusu) — eşya pazarının fiyatı ═══
+ * Gösterilen fiyat eşya pazarının son işlemidir (`trade.pair.service` lastPrice;
+ * 24 sa işlem yoksa lastPriceStale). iOS aynı rolde "LAST TRADE / SON İŞLEM" +
+ * a11y "Last trade over 24 hours ago / Son işlem 24 saatten eski" (sk-dil-rol).
+ * "old price / eski fiyat" bu rolde 0 — fiyat eskimez, son işlemin yaşı söylenir. */
+describe('Canlı dil — rol kuralı 4: eşya fiyatı = son işlem (LAST TRADE / SON İŞLEM)', () => {
+  it('ⓘ + i18n: "old price / marked as old / eski fiyat / eski diye" 0; ch.item.price iOS sözünü taşır', () => {
+    const bulgu: Bulgu[] = [];
+    for (const [yol, en, tr] of enTrCiftleri()) {
+      // Kelime sınırı: "Gold prices" bu rol değil. TR'de canlı akışın tazelik
+      // cümlesi ("5 saniyeden eski fiyat hiç kullanılmaz", terminal.feed) başka
+      // roldür; yalnız gösterilen fiyatı "eski" diye adlandıran kalıp yakalanır.
+      if (/\bold price\b|marked as old/i.test(en)) bulgu.push([yol, en]);
+      if (/eski fiyattır|eski diye işaret/i.test(tr)) bulgu.push([yol, tr]);
+    }
+    expect(bulgu.map(([y, s]) => [y, s.slice(0, 120)])).toEqual([]);
+    const en = JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info/ch.icerik.json'), 'utf8')).sayfalar['ch.item.price'].nasil[2];
+    const tr = JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info-tr/ch.icerik.tr.json'), 'utf8')).sayfalar['ch.item.price'].nasil[2];
+    expect(en).toContain('LAST TRADE');
+    expect(en).toContain('over 24 hours ago');
+    expect(tr).toContain('SON İŞLEM');
+    expect(tr).toContain('24 saatten eski');
+  });
+});

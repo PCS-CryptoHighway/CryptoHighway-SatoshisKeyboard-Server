@@ -148,7 +148,7 @@
    "nasil": [
     "Market price: buy or sell now against the best waiting orders; a trade fills at the waiting order’s price.",
     "Limit price: your own price waits on the book until someone meets it, you cancel it or it expires, from 10 minutes to 31 days, or never.",
-    "The price shown is the last trade. With no trades in the last 24 hours it is the old price, marked as old.",
+    "The price shown is the last trade. With no trade in the last 24 hours it is marked LAST TRADE: the last trade was over 24 hours ago.",
     "Orders meet by price first, then by time."
    ],
    "prototip": "Matched on the game server between real players; no system seller sits on the book.",

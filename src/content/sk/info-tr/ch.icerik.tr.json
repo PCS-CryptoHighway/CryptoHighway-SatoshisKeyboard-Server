@@ -128,7 +128,7 @@
    "nasil": [
     "Piyasa fiyatı: bekleyen en iyi emirlere karşı hemen al ya da sat; işlem bekleyen emrin fiyatından dolar.",
     "Limit fiyat: kendi fiyatın biri karşılayana, sen iptal edene ya da süresi dolana dek defterde bekler; 10 dakikadan 31 güne ya da süresiz.",
-    "Gösterilen fiyat son işlemdir. Son 24 saatte işlem yoksa eski fiyattır ve eski diye işaretlenir.",
+    "Gösterilen fiyat son işlemdir. Son 24 saatte işlem yoksa SON İŞLEM diye işaretlenir: son işlem 24 saatten eski.",
     "Emirler önce fiyata, sonra zamana göre eşleşir."
    ],
    "prototip": "Oyun sunucusunda gerçek oyuncular arasında eşleşir; defterde sistem satıcısı yoktur."
