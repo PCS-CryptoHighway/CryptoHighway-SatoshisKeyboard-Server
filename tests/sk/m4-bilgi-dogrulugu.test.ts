@@ -43,6 +43,7 @@ import {
   ROYALE_EN_AZ_KOLTUK,
 } from '../../src/features/sk-arena/mac.rules';
 import { DEMO, KEY_PER_KEYS } from '../../src/features/sk-cekirdek/sk.config';
+import { keysMetni } from '../../src/features/sk-forge/engel.rules';
 import { FUN_KALDIRACI } from '../../src/features/sk-terminal/terminal.rules';
 
 type Sayfa = { baslik: string; nedir: string; nasil?: string[]; prototip?: string; dengeler?: string[] };
@@ -255,8 +256,10 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     // S2-k: KEYS bugün harcanır — Paragon dönüşümünden itibaren reforge + paketler; geri alım KEYS'te.
     expect(STANDARD_STEPS).toBe(10);
     const [sc, co] = [PACK_BY_ID.scroll, PACK_BY_ID.cosmetic];
+    // KARAR 79 (c): kesirli KEYS tutarı ⓘ'de tek biçimleyicinin 4 hanesiyle
+    const keys = (k: number) => keysMetni(Math.round(k * KEY_PER_KEYS), 'en');
     expect(EN['wallet.keys'].nasil![2]).toBe(
-      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s ${STANDARD_STEPS} levels cost none) and on packs: ${sc.price.keys} KEYS for a ${sc.name}, ${co.price.keys} for a ${co.name}, plus a ${sc.chainFee.keys} KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.`,
+      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s ${STANDARD_STEPS} levels cost none) and on packs: ${keys(sc.price.keys)} for a ${sc.name}, ${keys(co.price.keys).replace(' KEYS', '')} for a ${co.name}, plus a ${keys(sc.chainFee.keys)} fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.`,
     );
     // KARAR 55: "yalnız KEYS ödeyen sıralama açıkken" cümlesi koda bağlı — tek yüklem, katalog onu okur.
     expect(kaynak('src/features/sk-kesim/kesim.kaynak.ts')).toMatch(/export async function keysKazanilir\(\): Promise<boolean>/);
