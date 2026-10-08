@@ -1,8 +1,11 @@
 import fs from 'fs';
 import path from 'path';
 import {
+  carpanMetni,
+  eksenSayisi,
   fiyatBasamagi,
   fiyatSayisi,
+  kaldiracMetni,
   ikiDilde,
   sayiDizesiMetni,
   sayiMetni,
@@ -14,6 +17,7 @@ import { sablonVerisi } from '../../src/features/sk-ajan/ajan.bildirim';
 import { engelMetni, keysMetni } from '../../src/features/sk-forge/engel.rules';
 import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
 import { fmtAmount, fmtKeys } from '../../src/features/sk-kesim/kesim.rules';
+import { fmtLeverage } from '../../src/features/sk-klavye/keyboard.rules';
 
 /**
  * SAYI BİÇİMİ — fiyat, Gold, KEYS, adet, yüzde her dilde o dilin kuralıyla
@@ -27,27 +31,76 @@ import { fmtAmount, fmtKeys } from '../../src/features/sk-kesim/kesim.rules';
  *
  * ═══ YASA ════════════════════════════════════════════════════════════════
  * S1 · ORTAK VEKTÖR — `sayi-vektorleri.json` satır satır tutar; tablo boş değil.
- * S2 · CLDR ÖLÇÜMÜ — tablonun beklenenleri Intl ile yeniden basılır.
- * S3 · TARAMA — 20.000 girdi × 2 dil: `sayiMetni` = Intl decimal (min/max
- *      hane), `fiyatSayisi` = Intl (fiyatBasamagi hane), `yuzdeMetni` =
- *      Intl percent exceptZero (yarım komşuları hariç: Intl %'yi ×100 float
- *      ile kurar), `sayiDizesiMetni` = `sayiMetni` (dize ile sayı aynı yazı).
+ * S2 · KESİN DEĞER ÖLÇÜMÜ — tablonun beklenenleri sayının KESİN ikili değeri
+ *      üzerinde, yarım sıfırdan uzağa yeniden basılır (`kesinSayi`: ECMA-262
+ *      `toFixed(100)` kesin açılımı + elle yuvarlama). Intl (CLDR) ayraçları
+ *      tutar; Intl'in RAKAMI yalnız ikili-yarım kenarında ayrılır (Intl en kısa
+ *      ondalık yazımı yuvarlar: 1.005 → 1.01; kural kesin değer: 1.00).
+ * S3 · TARAMA — 20.000 girdi × 2 dil, yarım komşuları ATLANMADAN: `sayiMetni`,
+ *      `fiyatSayisi`, `yuzdeMetni` = kesin değer ölçüsü; `sayiDizesiMetni` =
+ *      `sayiMetni` (dize ile sayı aynı yazı).
  * S4 · KURULAN METİN — ajan, kesim, forge engeli, ödül özeti ve bildirim
  *      yuvaları TR'de TR, EN'de EN sayı taşır; bir cümlede iki sistem yok.
+ * S5 · KALDIRAÇ · ÇARPAN · EKSEN (KARAR 62 · K6 notu §3.2, S-K6 dilimi) —
+ *      `kaldiracMetni`/`carpanMetni` sayı + sonda ASCII `x` (× yok, önde x
+ *      yok); `eksenSayisi` hane sabit, `$` yok; tablo Intl ile yeniden
+ *      basılır; ikilide TAM YARIM satırlar (0.125, -2.5) sıfırdan uzağa
+ *      (istemcinin printf'i çifte yuvarlar — vektör bunu yakalar).
  */
 
 type S = { n: number; min?: number; max?: number; en: string; tr: string };
 type D = { s: string; en: string; tr: string };
+type H = { n: number; hane: number; en: string; tr: string };
 const TABLO = JSON.parse(fs.readFileSync(path.join(__dirname, 'sayi-vektorleri.json'), 'utf-8')) as {
   sayi: S[];
   fiyat: S[];
   yuzde: S[];
   dize: D[];
+  kaldirac: H[];
+  carpan: S[];
+  eksen: H[];
 };
 const DILLER: readonly SayiDili[] = ['en', 'tr'];
 const YEREL: Record<SayiDili, string> = { en: 'en-US', tr: 'tr-TR' };
 const eksiSifirsiz = (s: string) => s.replace(/^-(?=[%]?0(?:[.,]0+)?%?$)/, '');
 
+/**
+ * KESİN DEĞER ÖLÇÜSÜ (kural: SANAL-DOLAR-ISTEMCI-KURALI "yarım sıfırdan uzağa,
+ * sayının kesin değeri üzerinde"). `toFixed(100)` ECMA-262 gereği kesin
+ * açılımdır (|n| < 1e21); h haneye yuvarlama burada ELLE yapılır, biçimleyicinin
+ * kendi `toFixed(h)`ından bağımsız.
+ */
+const kesinGovde = (n: number, h: number): string => {
+  const [t, k = ''] = Math.abs(n).toFixed(100).split('.');
+  const rakam = (t + k.slice(0, h)).split('').map(Number);
+  if ((k[h] ?? '0') >= '5') {
+    let i = rakam.length - 1;
+    while (i >= 0 && rakam[i] === 9) rakam[i--] = 0;
+    if (i < 0) rakam.unshift(1);
+    else rakam[i] += 1;
+  }
+  const s = rakam.join('');
+  return h ? `${s.slice(0, s.length - h)}.${s.slice(s.length - h)}` : s;
+};
+const kesinSayi = (n: number, d: SayiDili, min: number, max: number, isaretli = false): string => {
+  const [tam, kesirHam = ''] = kesinGovde(n, max).split('.');
+  let kesir = kesirHam;
+  while (kesir.length > min && kesir.endsWith('0')) kesir = kesir.slice(0, -1);
+  const sifir = /^0*$/.test(tam + kesir);
+  const isaret = sifir ? '' : n < 0 ? '-' : isaretli ? '+' : '';
+  const [b, o] = d === 'tr' ? ['.', ','] : [',', '.'];
+  return isaret + tam.replace(/\B(?=(\d{3})+(?!\d))/g, b) + (kesir ? o + kesir : '');
+};
+const kesinYuzde = (n: number, d: SayiDili): string => {
+  const g = kesinSayi(Math.abs(n), d, 2, 2);
+  const i = /[1-9]/.test(g) ? (n < 0 ? '-' : '+') : '';
+  return d === 'tr' ? `${i}%${g}` : `${i}${g}%`;
+};
+/** En kısa ondalık yazım (String(n)) h+1. hanede tam '5' ile bitiyor mu — Intl'in ayrıldığı tek yer. */
+const ikiliYarimKenari = (n: number, h: number): boolean => {
+  const [, k = ''] = String(Math.abs(n)).split('.');
+  return !String(n).includes('e') && k.length === h + 1 && k.endsWith('5');
+};
 const intlSayi = (n: number, d: SayiDili, min: number, max: number) =>
   eksiSifirsiz(new Intl.NumberFormat(YEREL[d], { minimumFractionDigits: min, maximumFractionDigits: max }).format(n));
 const intlYuzde = (n: number, d: SayiDili) =>
@@ -97,62 +150,84 @@ describe('S1 · ortak vektör tablosu', () => {
   });
 });
 
-describe('S2 · tablo CLDR ile ölçülmüş', () => {
-  it('Intl her satırı yeniden basar', () => {
+describe('S2 · tablo kesin değerle ölçülmüş', () => {
+  it('kesin değer ölçüsü her satırı yeniden basar', () => {
     for (const d of DILLER) {
-      for (const s of TABLO.sayi) expect(`${s.n}:${intlSayi(s.n, d, s.min ?? 0, s.max ?? 2)}`).toBe(`${s.n}:${s[d]}`);
+      for (const s of TABLO.sayi) expect(`${s.n}:${kesinSayi(s.n, d, s.min ?? 0, s.max ?? 2)}`).toBe(`${s.n}:${s[d]}`);
       for (const s of TABLO.fiyat) {
         const b = fiyatBasamagi(s.n);
-        expect(`${s.n}:${intlSayi(s.n, d, b, b)}`).toBe(`${s.n}:${s[d]}`);
+        expect(`${s.n}:${kesinSayi(s.n, d, b, b)}`).toBe(`${s.n}:${s[d]}`);
+      }
+      for (const s of TABLO.yuzde) expect(`${s.n}:${kesinYuzde(s.n, d)}`).toBe(`${s.n}:${s[d]}`);
+    }
+  });
+  it('Intl ayraçları tutar; rakamı yalnız ikili-yarım kenarında ayrılır (kenar satırları var)', () => {
+    let kenar = 0;
+    for (const d of DILLER) {
+      for (const s of TABLO.sayi) {
+        const h = s.max ?? 2;
+        const intl = intlSayi(s.n, d, s.min ?? 0, h);
+        if (intl === s[d]) continue;
+        expect(`${s.n}:${ikiliYarimKenari(s.n, h)}`).toBe(`${s.n}:true`);
+        kenar++;
+      }
+      for (const s of TABLO.fiyat) {
+        const b = fiyatBasamagi(s.n);
+        if (intlSayi(s.n, d, b, b) === s[d]) continue;
+        expect(`${s.n}:${ikiliYarimKenari(s.n, b)}`).toBe(`${s.n}:true`);
+        kenar++;
       }
       for (const s of TABLO.yuzde) expect(`${s.n}:${intlYuzde(s.n, d)}`).toBe(`${s.n}:${s[d]}`);
     }
+    expect(kenar).toBeGreaterThanOrEqual(4); // 1.005 ve 0.000012345, iki dilde
   });
 });
 
-describe('S3 · tarama (20.000 girdi × 2 dil)', () => {
-  const G = girdiler(20_000);
+describe('S3 · tarama (20.000 girdi × 2 dil + ikili-yarım kenarları)', () => {
+  const G = [...girdiler(20_000), 1.005, -1.005, 2.675, 0.285, 1.045, 0.000012345, 8.345];
   const HANE: Array<[number, number]> = [[0, 0], [0, 2], [0, 3], [2, 2], [4, 4], [0, 8]];
 
-  it('sayiMetni = Intl decimal', () => {
+  it('sayiMetni = kesin değer (yarım komşuları dâhil)', () => {
     const fark: string[] = [];
     G.forEach((n, i) => {
       const [min, max] = HANE[i % HANE.length];
       for (const d of DILLER) {
         const a = sayiMetni(n, d, { min, max });
-        const b = intlSayi(n, d, min, max);
+        const b = kesinSayi(n, d, min, max);
         if (a !== b && fark.length < 5) fark.push(`${n}/${d}/${min}-${max}: ${a} ≠ ${b}`);
       }
     });
     expect(fark).toEqual([]);
   });
 
-  it('fiyatSayisi = Intl (fiyatBasamagi hane)', () => {
+  it('fiyatSayisi = kesin değer (fiyatBasamagi hane)', () => {
     const fark: string[] = [];
     for (const n of G) for (const d of DILLER) {
       const b = fiyatBasamagi(n);
       const x = fiyatSayisi(n, d);
-      const y = intlSayi(n, d, b, b);
+      const y = kesinSayi(n, d, b, b);
       if (x !== y && fark.length < 5) fark.push(`${n}/${d}: ${x} ≠ ${y}`);
     }
     expect(fark).toEqual([]);
   });
 
-  it('yuzdeMetni = Intl percent (yarım komşuları hariç)', () => {
+  it('yuzdeMetni = kesin değer (hiçbir girdi atlanmaz)', () => {
     const fark: string[] = [];
-    let olculen = 0;
-    for (const n of G) {
-      const yuz = Math.abs(n) * 100;
-      if (Math.abs(yuz - Math.floor(yuz) - 0.5) < 1e-6 || Math.abs(n) > 1e9) continue;
-      olculen++;
-      for (const d of DILLER) {
-        const x = yuzdeMetni(n, d);
-        const y = intlYuzde(n, d);
-        if (x !== y && fark.length < 5) fark.push(`${n}/${d}: ${x} ≠ ${y}`);
-      }
+    for (const n of G) for (const d of DILLER) {
+      const x = yuzdeMetni(n, d);
+      const y = kesinYuzde(n, d);
+      if (x !== y && fark.length < 5) fark.push(`${n}/${d}: ${x} ≠ ${y}`);
     }
-    expect(olculen).toBeGreaterThan(15_000);
     expect(fark).toEqual([]);
+  });
+
+  it('tarama ikili-yarım kenarını gerçekten içerir (vakum değil)', () => {
+    const ek = [1.005, 2.675, 0.285, 1.045, 0.000012345, 8.345];
+    for (const n of ek) for (const d of DILLER) {
+      expect(sayiMetni(n, d, { min: 2, max: 2 })).toBe(kesinSayi(n, d, 2, 2));
+      expect(fiyatSayisi(n, d)).toBe(kesinSayi(n, d, fiyatBasamagi(n), fiyatBasamagi(n)));
+    }
+    expect(ek.filter(n => ikiliYarimKenari(n, 2) || ikiliYarimKenari(n, 8)).length).toBeGreaterThanOrEqual(5);
   });
 
   it('sayiDizesiMetni(toFixed) = sayiMetni (dize ve sayı aynı yazı)', () => {
@@ -213,5 +288,53 @@ describe('S4 · kurulan metin dilin kuralıyla', () => {
 
   it('ikiDilde: bildirim haritası', () => {
     expect(ikiDilde(d => sayiMetni(10_000, d))).toEqual({ 'en-US': '10,000', 'tr-TR': '10.000' });
+  });
+});
+
+describe('S5 · kaldıraç, çarpan, eksen (KARAR 62 · K6)', () => {
+  it('tablolar dolu (kaldıraç 6 · çarpan 4 · eksen 5 · tam yarım 2)', () => {
+    expect(TABLO.kaldirac.length).toBeGreaterThanOrEqual(6);
+    expect(TABLO.carpan.length).toBeGreaterThanOrEqual(4);
+    expect(TABLO.eksen.length).toBeGreaterThanOrEqual(5);
+    const yarim = TABLO.sayi.filter(s => {
+      const k = Math.abs(s.n) * 10 ** (s.max ?? 2);
+      return k - Math.trunc(k) === 0.5;
+    });
+    expect(yarim.length).toBeGreaterThanOrEqual(2);
+  });
+  it.each(TABLO.kaldirac.map(s => [`${s.n}/${s.hane}`, s] as const))('kaldirac %s', (_a, s) => {
+    for (const d of DILLER) expect(kaldiracMetni(s.n, d, s.hane)).toBe(s[d]);
+  });
+  it.each(TABLO.carpan.map(s => [`${s.n}/${s.min}-${s.max}`, s] as const))('carpan %s', (_a, s) => {
+    for (const d of DILLER) expect(carpanMetni(s.n, d, { min: s.min, max: s.max })).toBe(s[d]);
+  });
+  it.each(TABLO.eksen.map(s => [`${s.n}/${s.hane}`, s] as const))('eksen %s', (_a, s) => {
+    for (const d of DILLER) expect(eksenSayisi(s.n, d, s.hane)).toBe(s[d]);
+  });
+  it('Intl her satırı yeniden basar (x eki hariç)', () => {
+    for (const d of DILLER) {
+      for (const s of TABLO.kaldirac) expect(`${s.n}:${intlSayi(s.n, d, s.hane, s.hane)}x`).toBe(`${s.n}:${s[d]}`);
+      for (const s of TABLO.carpan) expect(`${s.n}:${intlSayi(s.n, d, s.min ?? 0, s.max ?? 2)}x`).toBe(`${s.n}:${s[d]}`);
+      for (const s of TABLO.eksen) expect(`${s.n}:${intlSayi(s.n, d, s.hane, s.hane)}`).toBe(`${s.n}:${s[d]}`);
+    }
+  });
+  it('glif: sonda küçük ASCII x; × ve önde x yok; eksende $ yok', () => {
+    for (const d of DILLER) {
+      for (const s of [...TABLO.kaldirac, ...TABLO.carpan]) expect(s[d]).toMatch(/^\d[\d.,]*x$/);
+      for (const s of TABLO.eksen) expect(s[d]).not.toMatch(/[$×x%]/);
+    }
+  });
+  it('fmtLeverage tek biçimleyiciye devreder; EN prototiple aynı', () => {
+    for (const x of [1, 2, 5.5, 10.1, 125, 250]) {
+      expect(fmtLeverage(x, 'en')).toBe(`${x.toFixed(1)}x`);
+      expect(fmtLeverage(x, 'tr')).toBe(kaldiracMetni(x, 'tr', 1));
+    }
+    expect(fmtLeverage(1, 'tr')).toBe('1,0x');
+  });
+  it('sonlu olmayan kaldıraç uydurulmaz', () => {
+    for (const d of DILLER) {
+      expect(kaldiracMetni(Number.NaN, d)).toBe('—');
+      expect(carpanMetni(Number.POSITIVE_INFINITY, d)).toBe('—');
+    }
   });
 });
