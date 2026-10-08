@@ -33,7 +33,7 @@ M=[
  ('M12 ödeme tabanı yok', MR, 'return Math.max(0, saleP1x - borrowed)', 'return saleP1x - borrowed', T),
  ('M13 ödünç = büyüklük', MR, 'positionSizeP1x(marginP1x, leverage) - marginP1x)', 'positionSizeP1x(marginP1x, leverage))', T),
  ('M14 varsayılan yuva özeti null', MS, 'if (p.keyboardId === VARSAYILAN_KLAVYE) return klavyeOzeti(null);', 'if (p.keyboardId === VARSAYILAN_KLAVYE) return null;', T),
- ('M15 deneme kapanışı manual', MS, "const r = await pozisyonuKapatTx(tx, id, now, 'trial-ended');", "const r = await pozisyonuKapatTx(tx, id, now, 'position-close');", T),
+ ('M15 deneme kapanışı manual', MS, "return pozisyonuSistemKapat(id, now, 'trial-ended');", "return pozisyonuSistemKapat(id, now, 'legend-lost');", T),  # sk-manip-efsane: kapanış tek yola (pozisyonuSistemKapat) taşındı
 ]
 sonuc=[]
 for ad,f,a,b,t in M:

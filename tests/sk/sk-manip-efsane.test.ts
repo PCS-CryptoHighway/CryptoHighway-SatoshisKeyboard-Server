@@ -20,6 +20,8 @@
  *        dokunmaz; ikinci tur hiçbir şeyi iki kez kapatmaz.
  *  ME3 — tekrar: doğrudan ikinci süpürme 0; ödeme tek.
  *  ME4 — boş tahttan ilk devir hiçbir manip pozisyonuna dokunmaz.
+ *  ME5 — efsane olmayan EMBER klavye (deneme dışı yakılmış) taht kaybı sayılmaz:
+ *        `legend-lost` süpürmesi ona dokunmaz (sebep yalnız efsaneye).
  */
 import request from 'supertest';
 
@@ -227,5 +229,19 @@ describe('ME2 · gözcü nabzı: devir sonrası adım düşse de kapanır', () =
     const odeme = Math.max(0, satis.quoteP1x - (positionSizeP1x(100 * P1X, o.leverage) - 100 * P1X));
     expect(await p1x(C)).toBe(p0 + odeme);
     expect(await g.manipDenemeTara(Date.now())).toBe(0);
+  });
+});
+
+describe('ME5 · efsane olmayan EMBER klavye taht kaybı sayılmaz', () => {
+  it('legend-lost süpürmesi yalnız legend && EMBER klavyeye dokunur', async () => {
+    const kb = await klavye(C, 'paragon', 10);
+    await kusan(C, kb.id);
+    const inst = await lansman();
+    const o = await pozisyonAc(C, inst, { side: 'long', margin: 100 });
+    expect(o.keyboard?.id).toBe(kb.id);
+    await prisma.skKeyboard.update({ where: { id: kb.id }, data: { status: 'EMBER', equipped: false } });
+    expect(await efsaneKaybindaManipleriKapat(new Date(), { uid: C })).toBe(0);
+    const s = await satir(o.id);
+    expect(s.closeReason).not.toBe('legend-lost');
   });
 });
