@@ -11,7 +11,8 @@
  *      bir anlam) → "bu kez" kazanır; ajan/zil başlığı "Kesim: bu sefer ödül yok"
  *      aynı rol, aynı söz.
  *  S1 — `kesimOzetMetni` boş kesimde (iki dil) = i18n `kesimKayit:odulYok`;
- *       `BOS_KESIM_OZETI` o anahtardan okunur (kodda ikinci kopya yok).
+ *       `BOS_KESIM_OZETI` (saf kural dosyası JSON ithal edemez — `sk_saf_kural_guard`
+ *       K1) o anahtarın bayt bayt aynası.
  *  S2 — ödülsüz kesim başlığı TR "Kesim: bu kez ödül yok" (ajan cümlesi, zil
  *       satırı, bildirim şablonu aynı söz).
  *  S3 — Train dışı TR metinde "bu sefer" (= bu kez) 0: kod dizgesi, i18n, ⓘ.
@@ -57,14 +58,12 @@ function iosDoldur(s: string, ozgun: string[], p: string[]): string {
 describe('Blok 118 (1) — ödülsüz kesim: aynı rol, tek TR cümlesi', () => {
   const odulYok = { en: i18n('en', 'kesimKayit').odulYok, tr: i18n('tr', 'kesimKayit').odulYok };
 
-  it('S1: boş kesim özeti iki dilde = i18n kesimKayit:odulYok (kodda ikinci kopya yok)', () => {
+  it('S1: boş kesim özeti iki dilde = i18n kesimKayit:odulYok bayt bayt (kural dosyasındaki ayna kilitli)', () => {
     for (const dil of ['en', 'tr'] as const) {
       expect(kesimOzetMetni({ keyUnits: 0, h2o: 0, gold: 0 }, dil)).toBe(odulYok[dil]);
       expect(BOS_KESIM_OZETI[dil]).toBe(odulYok[dil]);
     }
     expect(odulYok.tr).toBe("Bu kez ödüllü bir ilk 100'de sıran yok.");
-    const kural = readFileSync(join(KOK, 'src/features/sk-kesim/kesim.rules.ts'), 'utf-8');
-    expect(kural).not.toMatch(/ilk 100'?\\?'de sıran yok|No rank in a paid top 100/);
   });
 
   it('S2: ödülsüz kesim başlığı TR "Kesim: bu kez ödül yok" — ajan, zil, bildirim şablonu aynı söz', () => {

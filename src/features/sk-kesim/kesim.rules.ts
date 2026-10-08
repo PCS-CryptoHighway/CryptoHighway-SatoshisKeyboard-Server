@@ -38,8 +38,6 @@ import { keysMetni } from '../sk-forge/engel.rules'
 import { sha256Hex } from '../sk-cekirdek/sha256.rules'
 import { LANE_POOL_KEYS, laneReward, rentInKeys } from '../sk-ilerleme/rewards.rules'
 import { protectionFor } from '../sk-topluluk/legend.rules'
-import kesimKayitEn from '../../content/sk/i18n/en/kesimKayit.json'
-import kesimKayitTr from '../../content/sk/i18n/tr/kesimKayit.json'
 import { DAY_MS, closesMonth, closesWeek, nextCutoffAt, utcMidnight } from '../sk-topluluk/competition.rules'
 
 export { DAY_MS, closesMonth, closesWeek, nextCutoffAt, utcMidnight }
@@ -117,12 +115,14 @@ export function fmtAmount(n: number, dil: SayiDili): string {
 }
 
 /**
- * Ödenen bir sıra yokken özet (ajan ve zil de aynı cümleyi söyler). Tek kaynak i18n
- * `kesimKayit:odulYok` (web zil ve Profil aynı anahtarı çizer; Blok 118).
+ * Ödenen bir sıra yokken özet (ajan ve zil de aynı cümleyi söyler). Metnin evi i18n
+ * `kesimKayit:odulYok` (web zil ve Profil aynı anahtarı çizer); kural dosyası saf
+ * kaldığı için (ithal çemberi) burada aynası durur, `sk-tr-tek-cumle` S1 bayt bayt
+ * eşitliği kilitler (Blok 118; "sefer" Train'in adı, KARAR 44 → "bu kez").
  */
 export const BOS_KESIM_OZETI: Readonly<Record<SayiDili, string>> = {
-  en: kesimKayitEn.odulYok,
-  tr: kesimKayitTr.odulYok,
+  en: 'No rank in a paid top 100 this time.',
+  tr: 'Bu kez ödüllü bir ilk 100\'de sıran yok.',
 }
 
 /**

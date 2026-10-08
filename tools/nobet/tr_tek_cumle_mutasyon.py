@@ -35,10 +35,10 @@ AJAN = "src/features/sk-ajan/ajan.rules.ts"
 SABLON = "src/seed/notification-templates.data.ts"
 
 MUTASYONLAR = [
-    ("T1", "KIRMIZI", "tek cümle · kodda TR kopyası geri", KESIM,
-     "  tr: kesimKayitTr.odulYok,", "  tr: 'Bu sefer ödenen bir ilk 100\\'de sıran yok.',"),
-    ("T2", "KIRMIZI", "tek cümle · kodda EN kopyası (aynı söz)", KESIM,
-     "  en: kesimKayitEn.odulYok,", "  en: 'No rank in a paid top 100 this time.',"),
+    ("T1", "KIRMIZI", "tek cümle · kod aynası eski TR", KESIM,
+     "  tr: 'Bu kez ödüllü bir ilk 100\\'de sıran yok.',", "  tr: 'Bu sefer ödenen bir ilk 100\\'de sıran yok.',"),
+    ("T2", "KIRMIZI", "tek cümle · kod aynası EN sapar", KESIM,
+     "  en: 'No rank in a paid top 100 this time.',", "  en: 'No rank in a paid top 100 today.',"),
     ("T3", "KIRMIZI", "K44 · i18n odulYok bu sefer", f"{SK}/i18n/tr/kesimKayit.json",
      "\"odulYok\": \"Bu kez ödüllü", "\"odulYok\": \"Bu sefer ödüllü"),
     ("T4", "KIRMIZI", "K44 · başlık sabiti bu sefer", AJAN,
@@ -60,8 +60,8 @@ MUTASYONLAR = [
     ("T12", "KIRMIZI", "ayna · TR Server'da değişti iOS'ta değil", f"{SK}/i18n/tr/events.json",
      "\"soru\": \"{{p1}}, {{p3}} UTC'de {{p2}} üstünde mi?\"", "\"soru\": \"{{p1}} {{p3}} UTC'de {{p2}} üstünde mi?\""),
     ("C1", "YESIL", "kontrol · BOS_KESIM_OZETI yorumu", KESIM,
-     " * `kesimKayit:odulYok` (web zil ve Profil aynı anahtarı çizer; Blok 118).",
-     " * `kesimKayit:odulYok` (web zili ve Profil aynı anahtarı çizer · Blok 118)."),
+     " * `kesimKayit:odulYok` (web zil ve Profil aynı anahtarı çizer); kural dosyası saf",
+     " * `kesimKayit:odulYok` (web zili ve Profil aynı anahtarı çizer) — kural dosyası saf"),
     ("C2", "YESIL", "kontrol · yorumda bu sefer serbest", KESIM,
      "// Pure: final boards in, the lines and totals that land in the wallet out.",
      "// Pure (bu sefer de): final boards in, the lines and totals that land in the wallet out."),

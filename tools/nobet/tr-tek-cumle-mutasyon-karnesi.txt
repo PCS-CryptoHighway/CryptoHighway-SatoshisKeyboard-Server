@@ -1,6 +1,6 @@
 M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       80 passed, 80 total
-T1    tek cümle · kodda TR kopyası geri        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
-T2    tek cümle · kodda EN kopyası (aynı söz)  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
+T1    tek cümle · kod aynası eski TR           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
+T2    tek cümle · kod aynası EN sapar          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
 T3    K44 · i18n odulYok bu sefer              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 75 passed, 80 total
 T4    K44 · başlık sabiti bu sefer             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 77 passed, 80 total
 T5    tek söz · zil başlığı ayrı kopya         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 78 passed, 80 total
