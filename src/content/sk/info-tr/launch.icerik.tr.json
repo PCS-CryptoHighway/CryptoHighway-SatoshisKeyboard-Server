@@ -5,7 +5,7 @@
  "sayfalar": {
   "launch.page": {
    "baslik": "Sanal token lansmanı",
-   "nedir": "Manipülasyon modunun içinde, bağlanma eğrisiyle çıkış kurallarıyla sanal token çıkar.",
+   "nedir": "Manipülasyon modunun içinde, bağlanma eğrisi lansman kurallarıyla sanal token piyasaya sür.",
    "nasil": [
     "Bir ad (en çok 24 karakter) ve bir ticker (2–8 harf ve rakam) seç, istersen dev alımı ($0, $250, $1.000 ya da $5.000), anti-sniper koruması ve vesting (%0–80).",
     "Alımlar fiyatı eğride yukarı iter; belli bir büyüklükte token havuza mezun olur.",
@@ -13,9 +13,9 @@
     "Pump, sniper ve rug dinamikleri, gerçek token basmadan öğrenilir; yalnız gerçek oyunculara karşı.",
     "Lansman ücreti: 20 gold (oyun içi değer). Gerçek tokenların ve oyunun tokenlarının ticker'ları alınmıştır."
    ],
-   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse çıkarmaz, kimse almaz. 6 saat işlem görmeyen tokenın süresi dolar: yeni alım yok, geri satış açık.",
+   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse piyasaya sürmez, kimse almaz. 6 saat işlem görmeyen tokenın süresi dolar: yeni alım yok, geri satış açık.",
    "dengeler": [
-    "Token çıkarıp onu alan oyunculara karşı işlem yapmak kârı çok kolay taşır.",
+    "Token piyasaya sürüp onu alan oyunculara karşı işlem yapmak kârı çok kolay taşır.",
     "Kapalı beta öncesi Jupiter'dan sanal token lansmanı için yazılı onay istenir (lisans maddeleri 3.2 ve 3.3)."
    ]
   },
@@ -27,7 +27,7 @@
     "ANTI-SNIPER ve VESTED etiketleri yaratıcının lansmanda seçtiğini gösterir.",
     "Grafiğini görmek ve işlem yapmak için bir kart seç."
    ],
-   "prototip": "Oyun sunucusu: tam olarak son 90 dakikanın lansmanları ve kendi lansmanların; kimse çıkarmadıysa boş."
+   "prototip": "Oyun sunucusu: tam olarak son 90 dakikanın lansmanları ve kendi lansmanların; kimse piyasaya sürmediyse boş."
   },
   "launch.status": {
    "baslik": "Durum ve sahipler",

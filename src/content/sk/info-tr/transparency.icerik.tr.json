@@ -34,7 +34,7 @@
    "baslik": "Geri alım rezervi",
    "nedir": "Tasarım, henüz oyunda değil: KEYS geri almayı bekleyen USDC.",
    "nasil": [
-    "gold ve H2O satışları, USDC pilleri, paketler, yönlendirme ücretleri ve platform ücretiyle dolar.",
+    "gold ve H2O satışları, USDC bataryaları, paketler, yönlendirme ücretleri ve platform ücretiyle dolar.",
     "KEYS başına 1 USDC ile günlük geri alımda harcanır.",
     "Hiçbir protokole yatırılmaz."
    ],
@@ -59,7 +59,7 @@
    "nedir": "Tasarım, henüz oyunda değil: Ödül arzını tutan programlar.",
    "nasil": [
     "KEYS hazinesi 21 milyon KEYS'in dağıtılmamış kısmını tutar ve her kesimde Ranked kulvarı başına 625 öder.",
-    "H2O hazinesi H2O satar ve H2O ödülü öder; Ranked pillerine ve paketlere harcanan H2O ona döner, ücret ve basım için alınan H2O şirkete gider."
+    "H2O hazinesi H2O satar ve H2O ödülü öder; Ranked bataryalarına ve paketlere harcanan H2O ona döner, ücret ve basım için alınan H2O şirkete gider."
    ],
    "prototip": "Bu oyunda henüz yok: hazine programları yok, bu yüzden rakam gösterilmez."
   },

@@ -59,36 +59,36 @@
    "baslik": "Klavyelerin",
    "nedir": "Hangi klavyeyi kuşanacağını seç. Her klavye kendi karakteridir.",
    "nasil": [
-    "Her klavye kendi pozisyonunu, kendi pillerini ve kendi kaldıracını taşır.",
-    "Kuşandığın klavye sonraki pozisyonunun kaldıracını ve pillerini belirler.",
+    "Her klavye kendi pozisyonunu, kendi bataryalarını ve kendi kaldıracını taşır.",
+    "Kuşandığın klavye sonraki pozisyonunun kaldıracını ve bataryalarını belirler.",
     "Değiştirdiğinde açık pozisyonlar onları açan klavyede kalır.",
     "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun'da kullanılır ve deneme bitince forge'a döner."
    ],
-   "prototip": "Klavyelerin oyun sunucusunda tutulur, ama terminal onları henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile açılır; burada değiştirecek bir şey yok. Tasarım, henüz oyunda değil: kuşandığın klavyenin burada kaldıracı ve pilleri belirlemesi, deneme klavyelerinin terminalde kullanılması ve klavyenin tek pozisyon tavanını yükselten su bloğu."
+   "prototip": "Klavyelerin oyun sunucusunda tutulur, ama terminal onları henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile açılır; burada değiştirecek bir şey yok. Tasarım, henüz oyunda değil: kuşandığın klavyenin burada kaldıracı ve bataryaları belirlemesi, deneme klavyelerinin terminalde kullanılması ve klavyenin tek pozisyon tavanını yükselten su bloğu."
   },
   "terminal.side": {
    "baslik": "Long ya da short",
    "nedir": "Pozisyonunun yönü.",
    "nasil": [
     "Long fiyat yükselince, short düşünce kazanır: PnL, maliyet öncesi büyüklük × yüzde fiyat hareketidir.",
-    "İkisi de kuşandığın klavyenin kaldıracını kullanır ve her açılış bir pil harcar.",
+    "İkisi de kuşandığın klavyenin kaldıracını kullanır ve her açılış bir batarya harcar.",
     "Kâr al long'da fiyatın üstünde, short'ta altında olmalı; zarar durdur tersi.",
-    "Tuşa basmak pozisyonu anında açar; pil takılı değilse onun yerine pil penceresi açılır."
+    "Tuşa basmak pozisyonu anında açar; batarya yüklü değilse onun yerine batarya penceresi açılır."
    ],
    "prototip": "Oyun sunucusu pozisyonu canlı Binance fiyatından, kayma ve ücretlerle, Fun'da 1,0x açar; Ranked henüz açık değil. Fiyat 5 saniyeden eskiyse açılış reddedilir."
   },
   "terminal.battery": {
-   "baslik": "Pil · AI Token Credit",
-   "nedir": "Bir pil bir pozisyondur.",
+   "baslik": "Batarya · AI Token Credit",
+   "nedir": "Bir batarya bir pozisyondur.",
    "nasil": [
-    "Fun: kaldıraç × 1 gold. Ranked: kaldıraç × 1 gold + kaldıraç × 1 H2O. 250x Ranked pili 250 gold + 250 H2O'dur.",
-    "Pil, pozisyonu açılınca harcanır ve sonuç ne olursa olsun geri gelmez. Likidasyon onu yakar.",
-    "Klavyeyi yükseltmek takılı pilleri korur; o piller yeni kaldıraçla açılır.",
-    "Forge malzemesi olarak tüketilen klavyedeki piller onunla gider.",
-    "Fiyat token cinsinden sabittir: H2O kaçtan işlem görürse görsün aynı H2O aynı pilleri alır.",
-    "Piller bitince küçük bir pencere onları yerinde doldurur."
+    "Fun: kaldıraç × 1 gold. Ranked: kaldıraç × 1 gold + kaldıraç × 1 H2O. 250x Ranked bataryası 250 gold + 250 H2O'dur.",
+    "Batarya, pozisyonu açılınca harcanır ve sonuç ne olursa olsun geri gelmez. Likidasyon onu yakar.",
+    "Klavyeyi yükseltmek yüklü bataryaları korur; o bataryalar yeni kaldıraçla açılır.",
+    "Forge malzemesi olarak tüketilen klavyedeki bataryalar onunla gider.",
+    "Fiyat token cinsinden sabittir: H2O kaçtan işlem görürse görsün aynı H2O aynı bataryaları alır.",
+    "Bataryalar bitince küçük bir pencere onları yerinde doldurur."
    ],
-   "prototip": "Bugün bir Fun pili 1 gold'dur, çünkü kaldıraç 1,0x (kaldıraç aşağı yuvarlanır, 1'in altına inmez). Gold pozisyon açıldığı an alınır ve geri gelmez. Ranked henüz açık değil, bu yüzden H2O harcanmaz."
+   "prototip": "Bugün bir Fun bataryası 1 gold'dur, çünkü kaldıraç 1,0x (kaldıraç aşağı yuvarlanır, 1'in altına inmez). Gold pozisyon açıldığı an alınır ve geri gelmez. Ranked henüz açık değil, bu yüzden H2O harcanmaz."
   },
   "terminal.margin": {
    "baslik": "Teminat",
@@ -116,7 +116,7 @@
    "nedir": "Fiyat bu çizgiye ulaşırsa pozisyon likide edilir.",
    "nasil": [
     "Özkaynak pozisyon büyüklüğünün %0,2'sine düşünce likidasyon olur (oyun içi sürdürme teminatı).",
-    "Teminat gider, pil yanar ve kayıp liderlik tablosuna sayılır. Kaybı gizlemek imkânsızdır.",
+    "Teminat gider, batarya yanar ve kayıp liderlik tablosuna sayılır. Kaybı gizlemek imkânsızdır.",
     "Yüksek kaldıraç çizgiyi fiyata yaklaştırır.",
     "Pozisyon açık kaldıkça borçlanma çizgiyi fiyata çeker.",
     "Fiyat girişten likidasyona giden yolun dörtte üçünü aldığında pozisyon kartında bir uyarı çıkar."
@@ -154,7 +154,7 @@
    "nasil": [
     "Mark fiyatından, aleyhine kayma ve kapanış ücretiyle dolar.",
     "Teminattan kalanı artı ya da eksi PnL ile geri alırsın; sonuç sanal bakiyene ve imzalı işlem kaydına düşer.",
-    "Pil geri gelmez.",
+    "Batarya geri gelmez.",
     "Tasarım, henüz oyunda değil: AI bir kapanış hazırladığında tuş 8 saniye atar ve pozisyonu yalnız senin basışın kapatır."
    ],
    "prototip": "Oyun sunucusu pozisyonu canlı fiyattan kapatır, sonucu sanal bakiyene öder ve kaydı kendi anahtarıyla imzalar. Fiyat 5 saniyeden eskiyse kapanış reddedilir ve pozisyon açık kalır."

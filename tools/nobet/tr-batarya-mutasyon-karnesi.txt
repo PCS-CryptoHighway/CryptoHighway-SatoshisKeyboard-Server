@@ -1,0 +1,16 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       6 passed, 6 total
+M1    B1 · TR ⓘ cümlesine pil döndü            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M2    B1 · çekimli pillerini                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M3    B1 · kesmeli Pil'i                       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M4    B1+B5 · Terminal ⓘ başlığı Pil           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 4 passed, 6 total
+M5    B2 · TR i18n değerine pil                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M6    B3 · TR alanına pil                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M7    B4+B5 · lansman çantası → çıkış torbası  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 4 passed, 6 total
+M8    B4 · token çıkar- fiili döndü            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M9    B4 · çıkış kuralları döndü               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M10   B4 · çıkardığı sanal token               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+K1    KONTROL: EN ⓘ battery                    bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       6 passed, 6 total
+K2    KONTROL: başka sözcük (pilot)            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       6 passed, 6 total
+K3    KONTROL: yorum satırında pil             bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       6 passed, 6 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       6 passed, 6 total
+TUTTU 13/13 · KACIRDI 0 · UYGULANMADI 0

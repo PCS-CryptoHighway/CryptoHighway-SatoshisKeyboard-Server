@@ -11,25 +11,25 @@
     "Tasarım, henüz oyunda değil: Ranked 1x başına 1 gold + 1 H2O ister; ödül KEYS'tir ve KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Tasarım, henüz oyunda değil: Ranked'e geçmek ekranı karartır, arayüzü sadeleştirir ve sosyal gürültüyü keser."
    ],
-   "prototip": "Bugün FUN | RANKED düğmesi rayı değiştirir; piller, ödüller ve Ranked'in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
+   "prototip": "Bugün FUN | RANKED düğmesi rayı değiştirir; bataryalar, ödüller ve Ranked'in sade ekranı henüz oyunda yok. Sanal $ bakiyesini iki mod paylaşır."
   },
   "craft.battery": {
-   "baslik": "Ranked pili",
-   "nedir": "Bir Ranked pili bir Ranked pozisyonu açar.",
+   "baslik": "Ranked bataryası",
+   "nedir": "Bir Ranked bataryası bir Ranked pozisyonu açar.",
    "nasil": [
     "Tasarım, henüz oyunda değil: maliyet kaldıraç × 1 gold + kaldıraç × 1 H2O.",
-    "Tasarım, henüz oyunda değil: her Ranked pili ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
+    "Tasarım, henüz oyunda değil: her Ranked bataryası ayrıca ağ ücretini H2O ile, kendi satırında öder; o H2O şirkete gider.",
     "Tasarım, henüz oyunda değil: H2O tek bir zincir işlemiyle hazineye döner; sonrasında pozisyon açmak anlıktır.",
-    "Tasarım, henüz oyunda değil: Fun pilleri ile Ranked pilleri ayrı tutulur."
+    "Tasarım, henüz oyunda değil: Fun bataryaları ile Ranked bataryaları ayrı tutulur."
    ],
-   "prototip": "Ranked henüz açık değil, bu yüzden bugün hiçbir Ranked pili ödenmez. Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz."
+   "prototip": "Ranked henüz açık değil, bu yüzden bugün hiçbir Ranked bataryası ödenmez. Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz."
   },
   "craft.fee": {
    "baslik": "H2O ile ağ ücreti",
    "nedir": "Tasarım, henüz oyunda değil: SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini ağ ücreti ödeyicisi üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
    "nasil": [
-    "Tasarım, henüz oyunda değil: Ranked pili ve hediye H2O için ücret H2O ile çıkar.",
-    "Tasarım, henüz oyunda değil: Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan pil: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
+    "Tasarım, henüz oyunda değil: Ranked bataryası ve hediye H2O için ücret H2O ile çıkar.",
+    "Tasarım, henüz oyunda değil: Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan batarya: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
     "Tasarım, henüz oyunda değil: tutar canlı fiyat artı küçük bir paydır ve her onay ekranı onu kendi satırında gösterir."
    ],
    "prototip": "Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz. Oyun sunucusu ücreti 0 H2O olarak yollar.",
