@@ -47,7 +47,7 @@ export const TRAIN_BILDIRIM_ONEKI = 'train:';
  * Train bildiriminin varışı (S-train-link, 2026-10-08): iOS `DeepLinkRouter.acceptedPaths`
  * `/train` → Train LESSONS kökü (`PushDeepLinkHost.route`, TI-5 85ca8997). Push `data.deepLink`
  * ve zil satırı YOL taşır (seed şablonları gibi `/terminal`, `/store`); `cryptohighway://train`
- * URL'si de aynı yola iner. iOS `deeplink_sahipligi_guard` R7 bu dizindeki `deepLink: '…'`
+ * URL'si de aynı yola iner. iOS `deeplink_sahipligi_guard` R7 bu dizindeki deepLink alanının dize
  * literalini kabul kümesine karşı sayar → değer burada literal kalır, çağıranlar yayar.
  */
 export const TRAIN_VARISI = { deepLink: '/train' } as const;
