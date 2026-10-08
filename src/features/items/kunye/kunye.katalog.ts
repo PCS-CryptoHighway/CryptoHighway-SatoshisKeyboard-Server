@@ -191,21 +191,23 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
   },
 
   /**
-   * `effects.p1xBonusPercent += stats.usdMultiplier` ve ödeme
-   * `hamOdul.mul(100 + effects.p1xBonusPercent).div(100).floor()`.
+   * KARAR 66 (2026-10-07): `effects.goldBonusPercent += stats.usdMultiplier`
+   * ve ödeme — sanal $ HAM (`earnedAmount = hamOdul`), üstüne
+   * `hamOdul.mul(goldBonusPercent).div(100).floor()` GOLD, aynı transaction.
    * ⚖ YÜZDE okunur, düz çarpan değil (Reader kararı 2026-08-22; gerekçe
-   * `lfa.service.ts` içinde tam yazılı, VETO hakkı saklı).
+   * `lfa.service.ts` içinde tam yazılı, VETO hakkı saklı). Kod adı
+   * `usdMultiplier` KALIR; oyuncuya giden cümle Gold der.
    * Formül: 20 + min(l,10)×5 + max(0,l−10) ⇒ level 0'da bile %20 CANLI.
    */
   ULTIMATE_MASTER: {
     statAnahtari: 'usdMultiplier',
     blueprintAnahtari: 'usdMultiplier',
     dosya: 'src/features/lfa/lfa.service.ts',
-    sembol: 'p1xBonusPercent',
+    sembol: 'goldBonusPercent',
     oku: level => 20 + Math.min(level, 10) * 5 + Math.max(0, level - 10),
     etkiliMi: () => true,
-    sablonEN: 'Ultimate pays +{n}% Virtual $.',
-    sablonTR: 'Ultimate +%{n} Sanal $ öder.',
+    sablonEN: 'Ultimate pays +{n}% Gold on top of your Virtual $.',
+    sablonTR: 'Ultimate, Sanal $’ının üstüne +%{n} Gold öder.',
     uyuyanEN: '',
     uyuyanTR: '',
   },

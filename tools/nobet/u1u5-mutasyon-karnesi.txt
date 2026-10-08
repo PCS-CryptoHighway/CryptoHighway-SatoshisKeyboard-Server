@@ -1,0 +1,25 @@
+## U1U5 mutasyon karnesi — C1 (2026-10-08)
+M1 derlendi
+### M1 sanal $ çarpanı geri konuldu
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G2 ULTIMATE_MASTER lvl 10 KUŞANILI: P1X HAM (+1000), Gold +700, tek mutasyon kaydı
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G3 AŞAĞI YUVARLAMA: 15 combo × %70 = 10,5 → 10 Gold; P1X 15
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G4 ROZET PASİFİ olarak ULTIMATE (sahip lvl 10, kuşanılı değil): yine Gold, yine ham P1X
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5b DAYANIKLILIK: ilk deneme düşer, ikincisi P1X + Gold'u BİRLİKTE öder
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       5 failed, 3 passed, 8 total
+M2 derlendi
+### M2 Gold transaction dışına alındı (prisma, ayrı işlem)
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5 ATOMİKLİK: Gold adımı iki kez düşerse P1X de ÖDENMEZ (yarım ödeme yok)
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5b DAYANIKLILIK: ilk deneme düşer, ikincisi P1X + Gold'u BİRLİKTE öder
+Tests:       2 failed, 6 passed, 8 total
+M3 derlendi
+### M3 ULTIMATE_GOLD_ORAN = 0
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G2 ULTIMATE_MASTER lvl 10 KUŞANILI: P1X HAM (+1000), Gold +700, tek mutasyon kaydı
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G3 AŞAĞI YUVARLAMA: 15 combo × %70 = 10,5 → 10 Gold; P1X 15
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G4 ROZET PASİFİ olarak ULTIMATE (sahip lvl 10, kuşanılı değil): yine Gold, yine ham P1X
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5 ATOMİKLİK: Gold adımı iki kez düşerse P1X de ÖDENMEZ (yarım ödeme yok)
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5b DAYANIKLILIK: ilk deneme düşer, ikincisi P1X + Gold'u BİRLİKTE öder
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       6 failed, 2 passed, 8 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       8 passed, 8 total

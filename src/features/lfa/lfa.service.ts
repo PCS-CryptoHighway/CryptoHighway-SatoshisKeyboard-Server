@@ -5,9 +5,22 @@ import { LFAWaterfallService } from "./lfa.waterfall";
 import { LFALeaderboardService } from "./lfa.leaderboard";
 import { calculateItemStats } from "../items/item.blueprint";
 import { depositFunds, withDrawFunds } from "../memoryCore/memoryCore.service";
+import { applyMutationTx } from "../memoryCore/economy.service";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { Decimal } from "@prisma/client/runtime/library";
+import { randomUUID } from "crypto";
+
+/**
+ * KARAR 66 (2026-10-07) — ULTIMATE_MASTER bonusu sanal $ yerine GOLD.
+ *
+ * Satın alınan ya da abonelikle gelen hiçbir şey sanal $ ödemesini doğrudan
+ * çarpmaz; Ultimate aboneliğinin verdiği ULTIMATE_MASTER (lvl 10 = %70) aynı
+ * yüzdeyle Gold öder: `floor(hamOdul × yüzde / 100 × ULTIMATE_GOLD_ORAN)`.
+ * `hamOdul` P1X birimidir (1 combo = 1 P1X). Oran TEK SABİTTİR: ölçek kararı
+ * (ayrı dilim) gelirse yalnız bu satır değişir; testler sabitten okur.
+ */
+export const ULTIMATE_GOLD_ORAN = 1;
 
 /**
  * Onegetsu cost — Plan §60 PASS 22 REVERT (2026-04-28).
@@ -58,6 +71,8 @@ export interface LFAPendingStateResponse {
     isOmegatsuActive: boolean;
     isOmegatsuTriggered: boolean;
     p1xEarned: string;
+    /// KARAR 66 — Ultimate bonusu Gold (tamsayı dize). Bonus yoksa "0".
+    goldEarned: string;
     fireStacks: number;
     actionRejected?: boolean;
     rejectionReason?: string;
@@ -97,9 +112,11 @@ interface EquippedItemEffects {
      *   başarısızlığı başarısıyla aynı şekle sahip olamaz.
      */
     ciplak: boolean;
-    /// ULTIMATE_MASTER — Ultimate ödülüne uygulanan P1X bonusu, YÜZDE olarak.
-    /// (Reader kararı 2026-08-22: "işlensin, gösterimden kalkmasın".)
-    p1xBonusPercent: number;
+    /// ULTIMATE_MASTER — Ultimate ödülünün ÜSTÜNE ödenen GOLD bonusu, YÜZDE
+    /// olarak (KARAR 66). Sanal $ ödemesi HAM kalır; bu alan onu çarpmaz.
+    /// (Reader kararı 2026-08-22 "işlensin, gösterimden kalkmasın" korunur:
+    /// stat işlenir, yalnız ödediği para birimi Gold'dur.)
+    goldBonusPercent: number;
 }
 
 async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffects> {
@@ -110,7 +127,7 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
         hasFireItem: false,
         fireStackLimit: 0,
         phaseMultiplierBonus: 0,
-        p1xBonusPercent: 0,
+        goldBonusPercent: 0,
         // Varsayılan KAPALI: aşağıdaki sorgu düşerse (catch) çentik doğmaz.
         ciplak: false,
     };
@@ -239,27 +256,32 @@ function applyItemEffect(effects: EquippedItemEffects, itemCode: string, level: 
     }
 
     // 🔴 ULTIMATE_MASTER — statı ARTIK İŞLENİYOR (Reader kararı 2026-08-22:
-    // *"işlensin, gösterimden kalkmasın"*). Bu tarihe kadar `usdMultiplier`
-    // istemciye gidiyor ve *"P1X Multiplier"* diye basılıyordu ama HİÇBİR
-    // hesaba girmiyordu — $44.99'luk Ultimate aboneliğin verdiği masterın
-    // statı işlevsizdi.
+    // *"işlensin, gösterimden kalkmasın"*) ve KARAR 66 (2026-10-07) ile
+    // ödediği para birimi GOLD'dur, sanal $ değil. Gerekçe: oyuncuya yedi
+    // yüzeyde "sanal $ satılmaz, aboneliğe dahil değil" sözü verilmişken
+    // $44.99'luk Ultimate aboneliğinin masterı sanal $ kazancını %70
+    // hızlandırıyordu — söz harfiyen tutuluyor, anlamca tutulmuyordu.
+    // Satın alınan ya da abonelikle gelen hiçbir şey sanal $ ödemesini
+    // doğrudan çarpmaz; eşya kalır, statı çalışır ve görünür.
     //
-    // ⚖ ÖLÇEK BELİRSİZDİ ve ÖLÇÜMLE ÇÖZÜLDÜ. `calculateItemStats` şunu üretir:
+    // ⚖ ÖLÇEK (2026-08-22 ölçümü, aynen geçerli). `calculateItemStats`:
     //     usdMultiplier = 20 + min(lvl,10)×5 + max(0,lvl−10)×1
-    //     level 0 → 20 · level 10 → 70 · paragon 1000 → 1060
+    //     level 0 → 20 · level 10 → 70
     // İki okuma vardı:
     //   (a) DÜZ ÇARPAN → level 0'da bile **20×**. Bir çarpanın tabanı 1
-    //       olmalıdır; 20 nötr değildir. Ayrıca 10.000 combo'luk bir Ultimate
-    //       paragon 1000'de **10,6 MİLYON P1X** öderdi.
-    //   (b) YÜZDE BONUSU → level 0 %20 (1,2×) · level 10 %70 (1,7×) ·
-    //       paragon 1000 %1060 (11,6×). Kademeli ve tabanla tutarlı.
-    // (b) seçildi: tabanın 20 olması ancak yüzde okumasıyla anlamlı. Deponun
-    // kendi emsali de bunu destekler — `phaseMultiplierBonus` adı "multiplier"
-    // olduğu hâlde EKLENEN bir değerdir (10 tabanına).
+    //       olmalıdır; 20 nötr değildir.
+    //   (b) YÜZDE BONUSU → level 0 %20 · level 10 %70. Kademeli ve tabanla
+    //       tutarlı. Deponun kendi emsali de bunu destekler —
+    //       `phaseMultiplierBonus` adı "multiplier" olduğu hâlde EKLENEN bir
+    //       değerdir (10 tabanına).
+    // (b) seçildi ve KARAR 66 yüzdeyi Gold'a taşıdı: `floor(ham × p / 100)`.
+    // Pasif olarak çalışırken seviye artık paragon değil, sahip olunan en
+    // yüksek kopyanın seviyesidir (KARAR 67; `getEquippedItemEffects`).
     //
-    // ⚖ Reader'ın VETO hakkı saklıdır: ölçek tek satırdır (yüzde ↔ çarpan).
+    // ⚖ Reader'ın VETO hakkı saklıdır: ölçek tek satırdır
+    //   (`ULTIMATE_GOLD_ORAN`, dosyanın başında).
     if (itemCode === 'ULTIMATE_MASTER' && stats?.usdMultiplier) {
-        effects.p1xBonusPercent += stats.usdMultiplier;
+        effects.goldBonusPercent += stats.usdMultiplier;
     }
 }
 
@@ -364,7 +386,7 @@ export class LFAService {
                 logger.warn(`LFA Onegetsu rejected for ${userId}: insufficient P1X`);
                 return {
                     rawCombo: "0", displayCombo: "0", rawScore: "0", displayScore: "0",
-                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", fireStacks: 0,
+                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", goldEarned: "0", fireStacks: 0,
                     actionRejected: true, rejectionReason: "INSUFFICIENT_P1X_FOR_ONEGETSU",
                 };
             }
@@ -455,6 +477,7 @@ export class LFAService {
 
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
             let p1xEarned = "0";
+            let goldEarned = "0";
             if (payload.action === "Ultimate" && updatedState.consumed_combo && updatedState.consumed_combo !== "0") {
                 // 🔴 COMBO YANDI AMA ÖDEME DÜŞERSE SESSİZCE 0 ÖDENİYORDU
                 // (2026-08-22)
@@ -478,16 +501,20 @@ export class LFAService {
                 //
                 // ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier değerleri
                 // değişmedi; yalnız ödeme dayanıklılığı eklendi.
-                // ULTIMATE_MASTER bonusu — yüzde olarak, TAMSAYIYA aşağı yuvarlanır.
-                // P1X tamsayı olmak ZORUNDA (`memoryCore` tamsayı kapısı);
-                // yuvarlama YUKARI olsaydı her ödemede bir kuruş yoktan para
-                // basılırdı.
+                // KARAR 66 — sanal $ ödemesi HAM: tüketilen combo kadar P1X,
+                // hiçbir çarpan yok. ULTIMATE_MASTER bonusu aynı yüzdeyle GOLD
+                // olarak, AYNI transaction'da ödenir: `floor(ham × p / 100)`.
+                // Aşağı yuvarlama: yuvarlama YUKARI olsaydı her ödemede bir
+                // birim yoktan para basılırdı. P1X ve Gold birlikte düşer ya da
+                // birlikte kalır — yarım ödeme yok.
                 const hamOdul = new Decimal(updatedState.consumed_combo);
-                const earnedAmount = (
-                    effects.p1xBonusPercent > 0
-                        ? hamOdul.mul(100 + effects.p1xBonusPercent).div(100).floor()
-                        : hamOdul
-                ).toFixed(0);
+                const earnedAmount = hamOdul.toFixed(0);
+                const goldBonus = effects.goldBonusPercent > 0
+                    ? hamOdul.mul(effects.goldBonusPercent).div(100).mul(ULTIMATE_GOLD_ORAN).floor().toNumber()
+                    : 0;
+                // Replay anahtarı iki denemede de AYNI: ilk deneme commit edip
+                // hata döndüyse ikinci deneme Gold'u iki kez basmaz.
+                const goldAnahtari = `lfa-ultimate-gold:${userId}:${randomUUID()}`;
                 const odemeyiDene = async () => {
                     await prisma.$transaction(async tx => {
                         await depositFunds(tx,
@@ -498,23 +525,36 @@ export class LFAService {
                                 referenceType: 'LFA_ULTIMATE',
                             }
                         );
+                        if (goldBonus > 0) {
+                            await applyMutationTx(tx, {
+                                userId,
+                                kind: 'LFA_ULTIMATE_GOLD',
+                                source: 'GAMEPLAY',
+                                deltaGold: goldBonus,
+                                idempotencyKey: goldAnahtari,
+                                description: `LFA Ultimate Gold bonus +${effects.goldBonusPercent}%: ${goldBonus} Gold on ${earnedAmount} P1X`,
+                            });
+                        }
                     });
                 };
 
                 try {
                     await odemeyiDene();
                     p1xEarned = earnedAmount;
-                    logger.info(`💰 LFA Ultimate P1X Reward: ${earnedAmount} P1X for ${userId}`);
+                    goldEarned = String(goldBonus);
+                    logger.info(`💰 LFA Ultimate Reward: ${earnedAmount} P1X + ${goldBonus} Gold for ${userId}`);
                 } catch (ilkHata) {
                     logger.warn('lfa.ultimate.deposit.retry', {
                         userId,
                         amount: earnedAmount,
+                        goldBonus,
                         ilkHata: String(ilkHata),
                     });
                     try {
                         await odemeyiDene();
                         p1xEarned = earnedAmount;
-                        logger.info(`💰 LFA Ultimate P1X Reward (retry): ${earnedAmount} P1X for ${userId}`);
+                        goldEarned = String(goldBonus);
+                        logger.info(`💰 LFA Ultimate Reward (retry): ${earnedAmount} P1X + ${goldBonus} Gold for ${userId}`);
                     } catch (ikinciHata) {
                         // Combo GERİ ALINAMAZ (Redis'te tüketildi) ⇒ telafi
                         // otomatik yapılamaz. Kayıp artık SESSİZ DEĞİL: elle
@@ -522,8 +562,10 @@ export class LFAService {
                         logger.error('lfa.ultimate.deposit.failed', {
                             userId,
                             amount: earnedAmount,
+                            goldBonus,
+                            goldAnahtari,
                             ikinciHata: String(ikinciHata),
-                            not: 'COMBO YANDI, P1X ÖDENMEDİ — combo geri alınamaz, ELLE TELAFİ gerekir',
+                            not: 'COMBO YANDI, P1X ve GOLD ÖDENMEDİ — combo geri alınamaz, ELLE TELAFİ gerekir',
                         });
                     }
                 }
@@ -539,6 +581,7 @@ export class LFAService {
                 isOmegatsuActive,
                 isOmegatsuTriggered: payload.action === "Omegatsu",
                 p1xEarned,
+                goldEarned,
                 fireStacks,
             };
         } catch (error) {

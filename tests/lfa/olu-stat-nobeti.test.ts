@@ -133,9 +133,12 @@ describe('Ölü stat nöbeti — gösterilen stat işleniyor mu', () => {
   it('🔴 `ULTIMATE_MASTER` GERÇEKTEN İŞLENİYOR — stat artık ölü değil', () => {
     expect(servisIsabetleri('ULTIMATE_MASTER').length).toBeGreaterThan(0);
     // Ve bonus YÜZDE olarak okunuyor (düz çarpan değil): ölçek gerekçesi
-    // kaynakta yazılı ve `p1xBonusPercent` adı bunu taşıyor.
-    expect(lfa).toMatch(/p1xBonusPercent\s*\+=\s*stats\.usdMultiplier/);
-    expect(lfa).toMatch(/mul\(100 \+ effects\.p1xBonusPercent\)\.div\(100\)\.floor\(\)/);
+    // kaynakta yazılı ve `goldBonusPercent` adı bunu taşıyor. KARAR 66:
+    // yüzde GOLD'a uygulanır, sanal $ ödemesi HAM kalır (nöbet
+    // `tests/lfa/ultimate-gold-bonusu.test.ts`).
+    expect(lfa).toMatch(/goldBonusPercent\s*\+=\s*stats\.usdMultiplier/);
+    expect(lfa).toMatch(/hamOdul\.mul\(effects\.goldBonusPercent\)\.div\(100\)\.mul\(ULTIMATE_GOLD_ORAN\)\.floor\(\)/);
+    expect(lfa).not.toMatch(/p1xBonusPercent/);
   });
 
   it('🔴 ÖLÇEK GEREKÇESİ KAYNAKTA DURUYOR — "neden yüzde" bir daha sorulmasın', () => {
