@@ -2,7 +2,7 @@
 
 ## 2026-10-08 · SERVER 4. DALGA BİRLEŞİMİ — dal `sk-birlesim-4`, worktree `../Server-birlesim-4`, taban `origin/sk-birlesim-3` @ `c06b6bc2` (Blok 13 ucu) · Opus 5.5 · High · orkestra dilimi (595b1194) · **`sk`ye BİRLEŞMEDİ — Reader (`BIRLESIM-BETIGI-2.md` Blok 28)**
 - **Ortam:** test DB `cryptohighway_sk_b4_test` (`migrate deploy`), Redis kalıcılıksız 6442 (kendi PID), `node_modules` `Server-birlesim-3`ten APFS klon, `.env.test` ana `Server/`a sembolik bağ.
-- **Adım 1 (sürüyor):** `origin/sk-tr-info-rol` 53d59e06 merge; tek çakışma `DURUM.md` (iki taraf korundu).
+- **Adım 1 ✅:** `origin/sk-tr-info-rol` 53d59e06 merge `9aaefffb`; tek çakışma `DURUM.md` (iki taraf korundu). `tsc` src 0 · tests 0 · nöbetler `tests/sk/tr-bilgi-dugme-adi` **75/75** · `daily-challenge/modifier-iki-dil` + `mission/egilim-etiketi` (üçü birlikte 90/90) · **tam süit 636 süit · 631 ✓ · 5 ✕ (8381 test · 8360 ✓ · 21 ✕)**: Apple×3 (sertifika yalnız ana `Server/`da) + `i18n-tohum-ayna` (iOS aynası) beklenen; `bonjour-yayini` B7 (gerçek `dns-sd` koşusu, yük 140) tek başına **8/8** — dal `src/core`/`tests/core`a dokunmuyor → dal kaynaklı 0. `envanter-haritasi` bu koşuda yeşil.
 
 ## 2026-10-08 · SERVER 3. DALGA BİRLEŞİMİ — dal `sk-birlesim-3`, worktree `../Server-birlesim-3`, taban `origin/sk-temizlik` @ `ca59b906` · Opus 5.5 · High · orkestra dilimi · **`sk`ye BİRLEŞMEDİ — Reader (`BIRLESIM-BETIGI-2.md` Blok 13)**
 - **Adım 1 ✅:** `origin/sk-streak-chain` 63654e05 merge (`17d8703c`); tek çakışma `DURUM.md` (iki taraf korundu). Kod: `sefer.icerik.ts` + `tests/sk/canli-dil.test.ts` otomatik birleşti.
