@@ -63,9 +63,17 @@ async function gorunurGorevler(uid: string): Promise<SkGorevTanimi[]> {
   });
 }
 
+/**
+ * Bu sunucuda SAYACI OLMAYAN alanlar (`GOREV_BAYRAGI` `false` satırlarıyla aynı
+ * gerçek): `craftTrades` — Ranked sayacı yok (D8). `skAnlik` bunları 0 yazar;
+ * okuyan (`/sk/path` `week`, sk-streak-gunler) 0'ı "yok" diye değil "bilinmiyor"
+ * diye çizer (`haftaDurumu` → `done: null`).
+ */
+export const SAYACI_OLMAYAN: ReadonlySet<keyof QuestSnapshot> = new Set<keyof QuestSnapshot>(['craftTrades']);
+
 /** Oyuncunun SK sayaçları — yalnız gerçek satırlardan. */
 export async function skAnlik(uid: string, now: Date = new Date()): Promise<QuestSnapshot> {
-  const [closedTrades, gunler, forges, packs, ilerleme] = await Promise.all([
+  const [closedTrades, gunler, forges, packs, ilerleme, rewards] = await Promise.all([
     prisma.activeMission.count({ where: { userId: uid, status: 'CLOSED' } }),
     prisma.$queryRaw<Array<{ gun: Date; pnl: string }>>`
       SELECT date_trunc('day', "closedAt") AS gun, SUM("craftedP1x" + "settledP1x")::text AS pnl
@@ -78,15 +86,18 @@ export async function skAnlik(uid: string, now: Date = new Date()): Promise<Ques
       where: { userId: uid },
       select: { currentStreak: true, lastActiveDate: true, skGoldClaimedDay: true, skMilestone7At: true, skMilestone30At: true, skMilestone100At: true },
     }),
+    // rewards — ÖDEMELİ kesim kaydı (sk-streak-gunler; web `serverCounts` ile aynı tanım:
+    // KEYS ya da H2O ya da gold inmiş `SkCutoff`). Hiçbir görev okumuyor; ilk hafta gün 4 okur.
+    prisma.skCutoff.count({ where: { userId: uid, OR: [{ totalKey: { gt: 0 } }, { h2oCenti: { gt: 0 } }, { goldPaid: { gt: 0 } }] } }),
   ]);
   return {
     closedTrades,
     profitableDayRun: profitableDayRun(gunler.map((g) => ({ closedAt: g.gun.getTime(), pnlNet: Number(g.pnl), waived: false }))),
     forges,
     packs,
-    craftTrades: 0,
+    craftTrades: 0, // sayacı yok → `SAYACI_OLMAYAN`
     streakDays: etkinSeri(ilerleme, now).currentStreak,
-    rewards: 0,
+    rewards,
   };
 }
 

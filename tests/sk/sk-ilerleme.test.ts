@@ -44,6 +44,23 @@
  *       (GUIDE n/N); TR metin.
  *  P3 — Trial bölümü sunucu saatiyle: kalan süre, açılan/sıradaki kademe,
  *       eldeki deneme klavyesi, replay hakkı.
+ *
+ *  ═══ GÜN DEFTERİ · İLK HAFTA · TAM LİSTE (dal `sk-streak-gunler`, 2026-10-08;
+ *      `PLAN-STREAK-GUNLER-2026-10-08.md` K1–K5) ═══
+ *  G1 — `/sk/streak` `days` 28 öğe, eskiden yeniye, sonuncusu `claimDay`;
+ *       `daysSince` ölçülen gün (göç anı); kapsam öncesi gün `null`,
+ *       kapsamda oynanmamış gün `false` — türetilmiş kutu yok.
+ *  G2 — Defter TEK yazardan: `recordActivity` (EXECUTE ve REACTION) günü
+ *       bir satırla yazar; aynı gün ikinci çağrı ikinci satır yazmaz.
+ *  G3 — Sayaç penceresi `kept:true` (kazanılmış günler defter öncesinde de
+ *       görünür); kırık seri pencere vermez.
+ *  G4 — Train geçmiş gün: sayaç günü sayarsa defter yazılır; no-op kalan
+ *       geçmiş gün defter de almaz (defter = sayılan günler).
+ *  G5 — `/sk/path` `all` = görünür TÜM adımlar TRIAL_PATH sırasıyla, `done`
+ *       gerçek, `current` pencerenin ilki; `steps` (≤3) ve `progress` aynen.
+ *  G6 — `/sk/path` `week` 4 satır; sayacı olmayan sistem (Ranked) `done:null`;
+ *       kapanmış pozisyon gün 1'i bitirir; TR başlık.
+ *  G7 — Gün 4 (Leaderboard reward) yalnız ödemeli `SkCutoff` satırıyla.
  */
 import request from 'supertest';
 
@@ -172,7 +189,11 @@ describe('/sk/streak', () => {
       ],
       next: { day: 7, cosmeticId: 'caps-pilot-light', badgeId: 'badge-streak-7', daysLeft: 7 },
       serverNow: r.body.serverNow,
+      // Gün defteri (G1–G4): 28 kutu, biçimi orada ölçülür.
+      days: r.body.days,
+      daysSince: r.body.daysSince,
     });
+    expect(r.body.days).toHaveLength(28);
   });
 
   it('S3 · oynamadan 409 NOT_PLAYED_TODAY; misafir 409 ACCOUNT_REQUIRED', async () => {
@@ -550,5 +571,154 @@ describe('/sk/path (tek rehber)', () => {
     });
     expect(t.keyboards.map((k: { tier: string; plus: number; equipped: boolean }) => [k.tier, k.plus, k.equipped])).toEqual([['paragon', 30, true]]);
     expect((await yol(I)).body.trial).toBeNull(); // uyanışı bitmemiş: başlamadı
+  });
+});
+
+// ── Gün defteri · ilk hafta · tam liste (sk-streak-gunler) ──────────────────
+const J = 'sk_ilerleme_j_000000000000001';
+const K = 'sk_ilerleme_k_000000000000001';
+const L = 'sk_ilerleme_l_000000000000001';
+const M_ = 'sk_ilerleme_m_000000000000001';
+const utcGunNo = (ms: number) => Math.floor(ms / DAY);
+const gunAnahtari = (ms: number) => new Date(utcGunNo(ms) * DAY).toISOString().slice(0, 10);
+type Gun = { day: string; kept: boolean | null };
+
+describe('gün defteri (/sk/streak days)', () => {
+  const seri = (uid: string) => request(app).get('/sk/streak').set('Authorization', anon(uid));
+
+  beforeAll(async () => {
+    await bayrak(SK_SERI_BAYRAGI, true);
+    await misafirYarat(J);
+    await misafirYarat(K);
+    await misafirYarat(L);
+    await misafirYarat(M_);
+  });
+
+  it('G1 · 28 öğe eskiden yeniye, sonuncusu claimDay; daysSince ölçülen gün; kapsam öncesi null, kapsamda oynanmamış false', async () => {
+    const r = await seri(J);
+    expect(r.status).toBe(200);
+    const days: Gun[] = r.body.days;
+    expect(days).toHaveLength(28);
+    expect(days.map((d) => d.day)).toEqual([...Array(28)].map((_, i) => gunAnahtari(Date.now() - (27 - i) * DAY)));
+    expect(days[27]!.day).toBe(r.body.claimDay);
+    // Defter göç anından beri var: kos.sh `migrate reset` bu koşuda uygulandı → kapsam bugün (ya da daha önce).
+    expect(r.body.daysSince).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+    expect(r.body.daysSince <= r.body.claimDay).toBe(true);
+    for (const d of days) {
+      if (d.day < r.body.daysSince) expect(d.kept).toBeNull(); // ölçülemedi — türetilmiş kutu yok
+      else expect(d.kept).toBe(false); // J hiç oynamadı
+    }
+    expect(days[27]!.kept).toBe(false);
+  });
+
+  it('G2 · recordActivity günü bir satırla yazar (EXECUTE ve REACTION); aynı gün ikinci satır yok', async () => {
+    await recordActivity(J, 'EXECUTE');
+    await recordActivity(J, 'EXECUTE');
+    const bugun = utcGunNo(Date.now());
+    const satirlar = await prisma.userStreakDay.findMany({ where: { userId: J } });
+    expect(satirlar.map((s) => [s.day, s.source])).toEqual([[bugun, 'EXECUTE']]);
+    const r = await seri(J);
+    expect((r.body.days as Gun[])[27]).toEqual({ day: r.body.claimDay, kept: true });
+    expect((r.body.days as Gun[]).slice(0, 27).every((d) => d.kept !== true)).toBe(true);
+
+    await recordActivity(K, 'REACTION');
+    expect((await prisma.userStreakDay.findMany({ where: { userId: K } })).map((s) => [s.day, s.source])).toEqual([[bugun, 'REACTION']]);
+    expect(((await seri(K)).body.days as Gun[])[27]!.kept).toBe(true);
+  });
+
+  it('G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez', async () => {
+    // L: dün biten 3 günlük canlı seri, defter satırı yok (defter öncesi kazanım).
+    await seriKur(L, Date.now() - DAY, 3);
+    expect(await prisma.userStreakDay.count({ where: { userId: L } })).toBe(0);
+    const r = await seri(L);
+    const days: Gun[] = r.body.days;
+    expect(r.body).toMatchObject({ currentStreak: 3, todayCounted: false });
+    expect(days.slice(24, 27).map((d) => d.kept)).toEqual([true, true, true]); // -3 · -2 · -1
+    expect(days[27]!.kept).toBe(false); // bugün kapsamda, oynanmadı
+    expect(days[23]!.kept).toBe(r.body.daysSince <= days[23]!.day ? false : null); // -4: pencere dışı
+    expect(days[0]!.kept).toBe(r.body.daysSince <= days[0]!.day ? false : null);
+
+    // Kırık seri (3 gün önce bitti, 9 gün): okunan sayaç 0, pencere yok.
+    await seriKur(L, Date.now() - 3 * DAY, 9);
+    const k = await seri(L);
+    expect(k.body.currentStreak).toBe(0);
+    expect((k.body.days as Gun[]).every((d) => d.kept !== true)).toBe(true);
+  });
+
+  it('G4 · Train geçmiş gün: sayılan gün deftere girer; no-op kalan geçmiş gün girmez', async () => {
+    const simdi = Date.now();
+    await recordActivity(M_, 'EXECUTE', 0, new Date(simdi - 2 * DAY)); // sayılır (ilk kayıt)
+    await recordActivity(M_, 'EXECUTE'); // bugün sayılır (seri kırılıp 1'e döner)
+    await recordActivity(M_, 'EXECUTE', 0, new Date(simdi - DAY)); // no-op: bugün zaten sayıldı
+    const gunler = (await prisma.userStreakDay.findMany({ where: { userId: M_ }, orderBy: { day: 'asc' } })).map((s) => s.day);
+    expect(gunler).toEqual([utcGunNo(simdi - 2 * DAY), utcGunNo(simdi)]);
+    const days: Gun[] = (await seri(M_)).body.days;
+    expect(days[25]!.kept).toBe(true);
+    expect(days[26]!.kept).not.toBe(true);
+    expect(days[27]!.kept).toBe(true);
+  });
+});
+
+describe('/sk/path all + week', () => {
+  const yol = (uid: string, tr = false) => {
+    const q = request(app).get('/sk/path').set('Authorization', anon(uid));
+    return tr ? q.set('Accept-Language', 'tr') : q;
+  };
+  type Adim = { id: string; done: boolean; current: boolean; title: string };
+  type Hafta = { day: number; id: string; title: string; done: boolean | null };
+
+  beforeAll(async () => {
+    await bayrak(SK_REHBER_BAYRAGI, true);
+    await bayrak(SK_SERI_BAYRAGI, true);
+    for (const b of ['SK_ARCADE_ENABLED', 'SK_FORGE_ENABLED', 'SK_PACKS_ENABLED', 'SK_TERMINAL_ENABLED']) await bayrak(b, true);
+  });
+
+  it('G5 · all = görünür tüm adımlar sırayla, done gerçek, current pencerenin ilki; steps ≤3 ve progress aynen', async () => {
+    const r = await yol(I); // P2: arcade bitti
+    const all: Adim[] = r.body.all;
+    expect(all.map((a) => a.id)).toEqual(['arcade', 'forge', 'pack', 'terminal', 'ancient', 'legendary', 'end']);
+    expect(all).toHaveLength(r.body.progress.total);
+    expect(all.filter((a) => a.done)).toHaveLength(r.body.progress.done);
+    expect(all.map((a) => [a.done, a.current])).toEqual([[true, false], [false, true], [false, false], [false, false], [false, false], [false, false], [false, false]]);
+    expect(r.body.steps.map((s: Adim) => s.id)).toEqual(['forge', 'pack', 'terminal']);
+    expect(r.body.progress).toEqual({ done: 1, total: 7 });
+    const tr = await yol(I, true);
+    expect((tr.body.all as Adim[])[0]!.title).toBe('Arcade sonucu');
+    expect((tr.body.all as Adim[])[1]).toMatchObject({ title: 'İlk Quantum Reforge’un', current: true });
+  });
+
+  it('G6 · week 4 satır; Ranked sayacı yok → null; kapanmış pozisyon gün 1; TR başlık', async () => {
+    const r = await yol(I);
+    const week: Hafta[] = r.body.week;
+    expect(week.map((w) => [w.day, w.id, w.title, w.done])).toEqual([
+      [1, 'week-1', 'First position', false],
+      [2, 'week-2', 'Quantum Reforge', false],
+      [3, 'week-3', 'Ranked', null],
+      [4, 'week-4', 'Leaderboard reward', false],
+    ]);
+    await prisma.activeMission.create({
+      data: { userId: I, symbol: 'BTC', side: 'REINFORCE', deploymentIndex: '100000', energyP1x: '500000000', baseEnergy: '5000000', status: 'CLOSED', closedAt: new Date() },
+    });
+    const tr = await yol(I, true);
+    expect((tr.body.week as Hafta[]).map((w) => [w.title, w.done])).toEqual([
+      ['İlk pozisyon', true],
+      ['Quantum Reforge', false],
+      ['Ranked', null],
+      ['Liderlik tablosu ödülü', false],
+    ]);
+    await prisma.activeMission.deleteMany({ where: { userId: I, status: 'CLOSED' } });
+  });
+
+  it('G7 · gün 4 yalnız ödemeli SkCutoff satırıyla', async () => {
+    const W = Date.parse('2026-09-30T00:00:00Z');
+    await prisma.skCutoff.create({
+      data: { userId: I, windowStart: new Date(W), cutoffAt: new Date(W + DAY), lines: [], totalKey: 0n, h2oCenti: 0, goldPaid: 0, goldQty: '0', summary: 'No rank in a paid top 100 this time.', digest: `d-${I}-0` },
+    });
+    expect(((await yol(I)).body.week as Hafta[])[3]!.done).toBe(false);
+    await prisma.skCutoff.create({
+      data: { userId: I, windowStart: new Date(W + DAY), cutoffAt: new Date(W + 2 * DAY), lines: [], totalKey: 0n, h2oCenti: 0, goldPaid: 10, goldQty: '10', summary: '+10 gold', digest: `d-${I}-1`, paidAt: new Date() },
+    });
+    expect(((await yol(I)).body.week as Hafta[])[3]!.done).toBe(true);
+    await prisma.skCutoff.deleteMany({ where: { userId: I } });
   });
 });

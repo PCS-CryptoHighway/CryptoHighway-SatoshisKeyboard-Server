@@ -5375,3 +5375,18 @@ ALTER TABLE "SkTrainTur" ADD CONSTRAINT "SkTrainTur_sinyalId_fkey" FOREIGN KEY (
 ALTER TABLE "SkTrainDolum" ADD CONSTRAINT "SkTrainDolum_turId_fkey" FOREIGN KEY ("turId") REFERENCES "SkTrainTur"("id") ON DELETE CASCADE ON UPDATE CASCADE;
 
 ALTER TABLE "SkTrainIlerleme" ADD CONSTRAINT "SkTrainIlerleme_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SK (2.0) · sk-streak-gunler (göç 20261011230000 aynası): Daily Streak gün defteri.
+CREATE TABLE "UserStreakDay" (
+    "id" TEXT NOT NULL,
+    "userId" TEXT NOT NULL,
+    "day" INTEGER NOT NULL,
+    "source" TEXT NOT NULL,
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT "UserStreakDay_pkey" PRIMARY KEY ("id")
+);
+CREATE UNIQUE INDEX "UserStreakDay_userId_day_key" ON "UserStreakDay"("userId", "day");
+CREATE INDEX "UserStreakDay_day_idx" ON "UserStreakDay"("day");
+
+ALTER TABLE "UserStreakDay" ADD CONSTRAINT "UserStreakDay_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

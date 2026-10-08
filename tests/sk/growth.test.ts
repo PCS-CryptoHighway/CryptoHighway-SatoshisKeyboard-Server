@@ -22,7 +22,8 @@
 import { DEMO, KEY_PER_KEYS, MODULE_BUILT } from '../../src/features/sk-cekirdek/sk.config'
 import { COUNCIL_SEATS, council, playerSeat, voteWeek, voteWeightKey, type PalOwner } from '../../src/features/sk-topluluk/community.rules'
 import { FIRST_WEEK, QUESTS, giftCode, inviteCode, inviteStage, nextMilestone, profitableDayRun, streakGold, type QuestSnapshot } from '../../src/features/sk-ilerleme/growth.rules'
-import { GOREV_TR, YOL_TR } from '../../src/features/sk-ilerleme/ilerleme.metin.tr'
+import { GOREV_TR, HAFTA_TR, YOL_TR } from '../../src/features/sk-ilerleme/ilerleme.metin.tr'
+import { SON_GUN_SAYISI, gunTablosu, haftaDurumu } from '../../src/features/sk-ilerleme/gunler.rules'
 import { leverageOf } from '../../src/features/sk-klavye/keyboard.rules'
 import { LEGEND_PRICE_KEY, PROTECTION_KEY, protectionFor } from '../../src/features/sk-topluluk/legend.rules'
 import { TRIAL_PATH, TRIAL_UNLOCKS, trialPhase, visiblePath } from '../../src/features/sk-ilerleme/trial.rules'
@@ -170,6 +171,55 @@ describe('catalog (M2 §7)', () => {
     expect(FIRST_WEEK.every((d) => !d.done(bos))).toBe(true)
     expect(FIRST_WEEK.map((d) => d.done({ ...bos, closedTrades: 1, forges: 1 }))).toEqual([true, true, false, false])
   })
+
+  // sk-streak-gunler (K4): sayacı bu sunucuda olmayan sistem "bilinmiyor" döner, false değil.
+  it('first week on the server: done, not done, or unknown counter', () => {
+    const yok = new Set<keyof QuestSnapshot>(['craftTrades'])
+    expect(haftaDurumu(bos, yok).map((w) => [w.day, w.id, w.done])).toEqual([[1, 'week-1', false], [2, 'week-2', false], [3, 'week-3', null], [4, 'week-4', false]])
+    expect(haftaDurumu({ ...bos, closedTrades: 2, rewards: 1 }, yok).map((w) => w.done)).toEqual([true, false, null, true])
+    expect(haftaDurumu({ ...bos, craftTrades: 1 }, new Set()).map((w) => w.done)).toEqual([false, false, true, false])
+    expect(haftaDurumu(bos, yok).map((w) => w.title)).toEqual(FIRST_WEEK.map((d) => d.title))
+  })
+})
+
+// sk-streak-gunler (K1–K3): 28 gün — defter satırı ya da sayaç penceresi `true`, kapsamda boş gün `false`,
+// kapsam öncesi `null` (ölçülemedi). Hiçbir kutu istemcide türetilmez.
+describe('last 28 days', () => {
+  const GUN = 86_400_000
+  const now = Date.parse('2026-10-08T15:00:00Z')
+  const bugun = Math.floor(now / GUN)
+  const anahtar = (gun: number) => new Date(gun * GUN).toISOString().slice(0, 10)
+
+  it('28 entries, oldest first, ending today', () => {
+    const t = gunTablosu({ now, currentStreak: 0, lastActiveDate: null, alive: false, kayitliGunler: [], kapsamBaslangici: null })
+    expect(SON_GUN_SAYISI).toBe(28)
+    expect(t).toHaveLength(28)
+    expect(t[0]!.day).toBe(anahtar(bugun - 27))
+    expect(t[27]!.day).toBe('2026-10-08')
+    expect(t.every((d) => d.kept === null)).toBe(true) // defter yok, pencere yok → hepsi ölçülemedi
+  })
+
+  it('ledger rows are kept; covered empty days are missed; days before the ledger are unknown', () => {
+    const t = gunTablosu({ now, currentStreak: 0, lastActiveDate: null, alive: false, kayitliGunler: [bugun - 1, bugun - 3], kapsamBaslangici: bugun - 3 })
+    expect(t.slice(23).map((d) => d.kept)).toEqual([null, true, false, true, false]) // -4 · -3 · -2 · -1 · bugün
+    expect(t.slice(0, 24).every((d) => d.kept === null)).toBe(true)
+  })
+
+  it('the live counter window counts as kept even before the ledger; a broken streak gives no window', () => {
+    // Dün biten 3 günlük canlı seri: -3 · -2 · -1 true; bugün kapsamda ve boş → false.
+    const canli = gunTablosu({ now, currentStreak: 3, lastActiveDate: now - GUN, alive: true, kayitliGunler: [], kapsamBaslangici: bugun })
+    expect(canli.slice(23).map((d) => d.kept)).toEqual([null, true, true, true, false])
+    // Bugün sayılmış 2 günlük seri: -1 · bugün.
+    const bugunku = gunTablosu({ now, currentStreak: 2, lastActiveDate: now, alive: true, kayitliGunler: [bugun], kapsamBaslangici: bugun })
+    expect(bugunku.slice(25).map((d) => d.kept)).toEqual([null, true, true])
+    // Kırık seri (sayaç 0 okunur): pencere yok.
+    const kirik = gunTablosu({ now, currentStreak: 0, lastActiveDate: now - 3 * GUN, alive: false, kayitliGunler: [], kapsamBaslangici: bugun - 1 })
+    expect(kirik.every((d) => d.kept !== true)).toBe(true)
+    expect(kirik.slice(26).map((d) => d.kept)).toEqual([false, false])
+    // 40 günlük seri: 28 kutunun hepsi true.
+    const uzun = gunTablosu({ now, currentStreak: 40, lastActiveDate: now, alive: true, kayitliGunler: [], kapsamBaslangici: null })
+    expect(uzun.every((d) => d.kept === true)).toBe(true)
+  })
 })
 
 // ── Oyuncu dizeleri (S2-f bulgusu): T18 · D8 · S2-f adı, EN + TR ────────────
@@ -189,7 +239,7 @@ describe('oyuncu dizeleri (T18 · D8)', () => {
   })
 
   it('TR: her kimliğin karşılığı var, yasak kelime 0, sayılar EN ile aynı', () => {
-    for (const [tablo, en] of [[GOREV_TR, EN_GOREV], [YOL_TR, EN_YOL]] as const) {
+    for (const [tablo, en] of [[GOREV_TR, EN_GOREV], [YOL_TR, EN_YOL], [HAFTA_TR, EN_HAFTA]] as const) {
       expect(Object.keys(tablo).sort()).toEqual(en.map((m) => m.id).sort())
       for (const m of en) {
         const tr = tablo[m.id]!

@@ -47,6 +47,17 @@ export const YOL_TR: Record<string, Metin> = {
   end: { title: 'Deneme biter', body: 'Deneme klavyeleri köze dönüşür ve Quantum Reforge’a akar.' },
 };
 
+/**
+ * İlk hafta (`growth.rules` `FIRST_WEEK`, `/sk/path` `week`; sk-streak-gunler).
+ * Kimlik `week-<gün>`; gövde yok. "Leaderboard" = liderlik tablosu (board = tablo, KARAR 59 n / 64 a).
+ */
+export const HAFTA_TR: Record<string, Metin> = {
+  'week-1': { title: 'İlk pozisyon', body: '' },
+  'week-2': { title: 'Quantum Reforge', body: '' },
+  'week-3': { title: 'Ranked', body: '' },
+  'week-4': { title: 'Liderlik tablosu ödülü', body: '' },
+};
+
 /** Kimliğin metni: TR istenip varsa TR, yoksa EN (kural dosyasındaki). */
 export function metin(dil: Dil, tablo: Record<string, Metin>, id: string, en: Metin): Metin {
   return dil === 'tr' ? (tablo[id] ?? en) : en;

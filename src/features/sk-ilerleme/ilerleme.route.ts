@@ -32,6 +32,9 @@ router.use('/path', skModulKapisi(SK_REHBER_BAYRAGI));
  *       `currentStreak` CH'nin `UserMissionProgress` sayacıdır (UTC gün; kırık seri 0). `goldToday` =
  *       streakGold (10 + 2/gün, tavan 60) — bugün oynanınca alınacak tutar. `claimedToday` · `claimDay`
  *       (sunucunun UTC günü) · `milestones [{day, cosmeticId, badgeId, reachedAt}]` · `next`.
+ *       `days [{day, kept}]` (sk-streak-gunler): son 28 UTC günü eskiden yeniye, sonuncusu `claimDay`;
+ *       `kept` true = sayılan gün (gün defteri ya da canlı sayaç penceresi) · false = defter kapsıyordu,
+ *       oynanmadı · null = ölçülemedi (defter o gün yoktu; istemci "—"). `daysSince` = defterin ilk günü.
  *     tags: [SK]
  *     responses:
  *       200: { description: Seri kartı }
@@ -86,6 +89,9 @@ router.post('/trial/replay', validator(replaySchema), replayHandler);
  *       (`current` yalnız ilki); `progress {done, total}` (GUIDE n/N). `trial` (SK_TRIAL_ENABLED açıksa;
  *       başlamadıysa null): `{startedAt, endsAt, remainingMs, ending, ended, unlocked, next, keyboards,
  *       replay {allowedToday, tier, tiers}}` — sunucu saati. `tutorials [{id}]` (iOS TutorialHub kimlikleri).
+ *       `all` (sk-streak-gunler): görünür TÜM adımlar sırayla, `done` gerçek, `current` pencerenin ilki
+ *       (`all.length === progress.total`; `steps` penceresi aynen). `week [{day, id, title, done}]`:
+ *       ilk hafta, `done` görev sayaçlarından; sayacı olmayan sistem (Ranked) `null`.
  *       Accept-Language tr → TR metin.
  *     tags: [SK]
  *     responses:
