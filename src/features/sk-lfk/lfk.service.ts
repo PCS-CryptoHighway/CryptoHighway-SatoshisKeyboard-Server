@@ -638,7 +638,7 @@ export async function odakBasla(
           idempotencyKey: ODAK_STAKE_ANAHTARI(id),
           refId: id,
           pool: 'MAIN',
-          description: `SK focus session ${market.id} ${b.durationS}s bankroll $${FOCUS_STAKE_USD} ${klavye.leverage}x (battery ${gold} gold)`,
+          description: `SK focus session ${market.id} ${b.durationS}s stake $${FOCUS_STAKE_USD} ${klavye.leverage}x (battery ${gold} gold)`,
         });
       } catch (e) {
         if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
@@ -783,7 +783,7 @@ export async function odakBitir(sessionId: string, kopru: OdakTerminalKoprusu, n
       idempotencyKey: ODAK_ODEME_ANAHTARI(s.id),
       refId: s.id,
       pool: 'MAIN',
-      description: `SK focus session ${s.market} end: bankroll ${bankrol} P1X back, ${res.points} pts grade ${res.grade} (${gold} gold)`,
+      description: `SK focus session ${s.market} end: stake ${bankrol} P1X back, ${res.points} pts grade ${res.grade} (${gold} gold)`,
     });
     const ozet: OdakOzeti = {
       trades: res.trades,
@@ -856,7 +856,7 @@ async function odakIptal(sessionId: string, now: Date): Promise<'VOID' | null> {
       idempotencyKey: ODAK_ODEME_ANAHTARI(s.id),
       refId: s.id,
       pool: 'MAIN',
-      description: `SK focus session ${s.market} VOID (no live price for ${FOCUS_OFFLINE_VOID_MS / 1_000}s): bankroll ${bankrol} P1X + battery ${battery} gold back`,
+      description: `SK focus session ${s.market} VOID (no live price for ${FOCUS_OFFLINE_VOID_MS / 1_000}s): stake ${bankrol} P1X + battery ${battery} gold back`,
     });
     await tx.skFocusSession.update({
       where: { id: s.id },

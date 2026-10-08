@@ -67,7 +67,7 @@ export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: st
     });
   } catch (e) {
     if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
-      throw new HttpError(402, 'Not enough virtual dollars for the match bankroll', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
+      throw new HttpError(402, 'Not enough virtual dollars for the match stake', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
     }
     throw e;
   }

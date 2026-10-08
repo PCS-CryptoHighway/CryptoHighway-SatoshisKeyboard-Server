@@ -483,7 +483,7 @@ export async function pozisyonAc(
         if (macAcik) throw new HttpError(409, 'You already have an open position in this match', { positionId: macAcik.id }, 'POSITION_OPEN');
         const nakit = await macNakdi(tx, uid, mac.matchId, mac.bankrollP1x);
         if (nakit < EN_AZ_TEMINAT_P1X || usdToP1x(margin) > nakit) {
-          throw new HttpError(402, 'Not enough match bankroll for this margin', { availableUsd: Math.max(0, nakit) / 100 }, 'NO_FUNDS');
+          throw new HttpError(402, 'Not enough of your match stake left for this margin', { availableUsd: Math.max(0, nakit) / 100 }, 'NO_FUNDS');
         }
         const alanlar = pozisyondanSatir(pos, market, b.clientKey);
         await tx.activeMission.create({
