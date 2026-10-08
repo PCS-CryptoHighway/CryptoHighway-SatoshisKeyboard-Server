@@ -14,7 +14,8 @@
  *  (2) `GET /sk/packs` oran `label`ı ("Common cosmetic") yalnız EN; istemci onu
  *      `Text(verbatim:)` çiziyor (iOS `SKOranTablosu`, web `Packs.tsx`).
  *  O1 — her oran satırı i18n `paket:oran.<paket>.<oran>`: EN = katalog `label`
- *       bayt bayt; TR dolu, bekleyen değil, onaysız defterinde (KARAR 81).
+ *       bayt bayt; TR dolu, bekleyen değil; yazıldığında onaysız defterindeydi
+ *       (KARAR 81), Blok 124 okudu ve onayladı, Blok 127 listeden çıkardı.
  *  O2 — TR aynı sözlükten: kozmetik = `nadirlik.<r>` TR + " kozmetik"; scroll =
  *       "<n> Copy Scroll" / "<n> Boost Scroll" (TR'de Scroll çoğul eki almaz,
  *       `copyScrolls` TR ile aynı).
@@ -141,7 +142,7 @@ export const paketAdiTr = (tr: string) => /scroll paket|kozmetik paket/.test(kuc
 export const enPaketAdi = (s: string) => /\b(Scroll|Cosmetic) Packs?\b/.test(s);
 
 describe('(2) Paket oran etiketi TR (istemcinin okuyacağı anahtar)', () => {
-  it('O1: her oran satırı paket:oran.<paket>.<oran> — EN = katalog label; TR dolu, bekleyen değil, onaysız', () => {
+  it('O1: her oran satırı paket:oran.<paket>.<oran> — EN = katalog label; TR dolu, bekleyen değil, onaylı (Blok 124 → 127)', () => {
     const en = paketEn();
     const tr = paketTr();
     const m = manifest();
@@ -151,7 +152,7 @@ describe('(2) Paket oran etiketi TR (istemcinin okuyacağı anahtar)', () => {
       expect([k, en[k]]).toEqual([k, r.label]);
       expect([k, typeof tr[k] === 'string' && tr[k].trim().length > 0]).toEqual([k, true]);
       expect(m.bekleyen.tr).not.toContain(`paket:${k}`);
-      expect(m.onaysiz.tr).toContain(`paket:${k}`);
+      expect(m.onaysiz.tr).not.toContain(`paket:${k}`); // yazıldığında onaysız (KARAR 81); Blok 124 okudu, 127 çıkardı
     }
   });
   it('O2: TR aynı sözlükten — kozmetik = nadirlik TR + kozmetik · scroll = <n> Copy/Boost Scroll', () => {
@@ -161,14 +162,14 @@ describe('(2) Paket oran etiketi TR (istemcinin okuyacağı anahtar)', () => {
 });
 
 describe('(3) Paket adı TR (tanım, çevrilir)', () => {
-  it('A1: her paket paket:ad.<id> — EN = katalog name; TR = başlık hâli; onaysız defterinde', () => {
+  it('A1: her paket paket:ad.<id> — EN = katalog name; TR = başlık hâli; onaylı (Blok 124 → 127)', () => {
     const en = paketEn();
     const tr = paketTr();
     const m = manifest();
     for (const p of PACKS) {
       expect([p.id, en[`ad.${p.id}`]]).toEqual([p.id, p.name]);
       expect([p.id, tr[`ad.${p.id}`]]).toEqual([p.id, AD_TR[p.id]]);
-      expect(m.onaysiz.tr).toContain(`paket:ad.${p.id}`);
+      expect(m.onaysiz.tr).not.toContain(`paket:ad.${p.id}`); // Blok 124 okudu, 127 çıkardı
     }
   });
   it('A2: EN paket adı diyen her TR satır adı çevirir; TR\'de "… Pack" 0', () => {
