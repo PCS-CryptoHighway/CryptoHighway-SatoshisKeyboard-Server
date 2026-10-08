@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """ÇARPAN GLİFİ NÖBETİ — mutasyon koşumu (DERSLER KARAR 62 · S-info-x · 2026-10-08).
 
-Nöbet: `tests/icerik/carpan-glifi-nobet.test.ts` (DB'siz). Her mutasyon
+Nöbetler (DB'siz): `tests/icerik/carpan-glifi-nobet.test.ts` + Train zili
+`tests/sk/train-zil-metni.test.ts` (K6 sanal $: `tur.service` `dolar()` →
+`sanalDolarMetni`, aynı dilim). Her mutasyon
 kuralın bir maddesini bir kökte bozar; nöbet KIRMIZI olmalı. Kontroller
 (oyuncuya gitmeyen alan, boşluklu aritmetik) YEŞİL kalmalı. Eşleşmeyen
 değiştirme "UYGULANMADI" yazar ve karne kırmızıdır. Yedek önce diske
@@ -20,7 +22,7 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-NOBETLER = ["tests/icerik/carpan-glifi-nobet.test.ts"]
+NOBETLER = ["tests/icerik/carpan-glifi-nobet.test.ts", "tests/sk/train-zil-metni.test.ts"]
 KUNYE = "src/features/items/kunye/kunye.katalog.ts"
 BALON = "src/content/sk/kaynak-izi/kayit.json"
 
@@ -54,6 +56,12 @@ MUTASYONLAR = [
      "efficiency by 1.5x.", "efficiency by x1.5."),
     ("M16", "KIRMIZI", "c · ödül özeti adedi × (kurulan metin)", "src/features/leaderboard/reward/odul-ozeti.ts",
      "${carpanMetni(o.amount, dil)} `", "${sayiMetni(o.amount, dil)}× `"),
+    ("M17", "KIRMIZI", "K6 · Train zili TR'de en-US tutar", "src/features/sk-train/zil.metni.ts",
+     "${net('tr')}", "${net('en')}"),
+    ("M18", "KIRMIZI", "K6 · Train zili eski yerel dolar() geri geldi", "src/features/sk-train/zil.metni.ts",
+     "const m = sanalDolarMetni(p1x, dil);", "const m = `${p1x < 0 ? '-' : ''}$${(Math.abs(p1x) / 100).toFixed(2)}`; void dil;"),
+    ("M19", "KIRMIZI", "K6 · Train zili $ iki kez (KARAR 52 g)", "src/features/sk-train/zil.metni.ts",
+     "isaretliSanalDolar(Number(tur.netP1x), dil)} · VIRTUAL $`", "isaretliSanalDolar(Number(tur.netP1x), dil)} VIRTUAL $`"),
     ("K1", "YESIL", "KONTROL: kararRef (oyuncu dışı) yapışık ×", "src/content/sk/info/overlay.icerik.json",
      "12 × 0,5 s", "12×0,5 s"),
     ("K2", "YESIL", "KONTROL: boşluklu aritmetik serbest", "src/content/sk/info-tr/terminal.icerik.tr.json",
