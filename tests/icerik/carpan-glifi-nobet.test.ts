@@ -23,7 +23,10 @@ import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
  *      EN'de tersi: virgüllü `1,0x` YOK (KARAR 62 a).
  * C3 · Kaynaklar `tr-para-bicimi.test.ts` T3'ün kökleri: ⓘ JSON, i18n JSON,
  *      Train JSON (iki dil tek dosyada), kaynak izi balonu, TS içerik alanları
- *      (`tr:`/`…TR:`/`…Tr:` · `en:`/`…EN:`/`…En:` — künye şablonları dâhil).
+ *      (`tr:`/`…TR:`/`…Tr:` · `en:`/`…EN:`/`…En:` — künye şablonları dâhil;
+ *      dil önekli `trMetin`/`enMetin`/`…Ad`/`…Saat`/`…Etiket` ve `'a' + 'b'`
+ *      birleştirmesi dâhil — Blok 75: Gün Defteri "During a ×2 window" bu
+ *      kör noktadan geçmişti, iOS canlı `2x` yazıyordu).
  *      Eski CH eşya açıklaması: EN `item/game.seed.json` · TR
  *      `content-translation.seed.ts` ("x1.5" → "1.5x", KARAR 62 c).
  *      Oyuncuya gitmeyen alanlar taranmaz: ⓘ `kaynak`/`kararRef`, Train
@@ -100,13 +103,22 @@ function balonlar(dil: 'tr' | 'en'): Array<[string, string]> {
   return [...jsonDegerleri(kayit)].filter(([y]) => y.includes('.balon.') && y.endsWith(`.${dil}`));
 }
 
+/** Dil önekli içerik alanları (`gun-defteri` deseni: `enMetin`/`trMetin`, `enAd`/`trAd` …). TR'de `en` "en çok" demek
+ * olduğundan önek AÇIK listeyle okunur (`enFazla`, `enIyi` sayıdır, metin değil). */
+const ONEKLI_ALAN = '(?:Metin|Ad|Saat|Etiket)';
+const TS_DIZE = `'(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*"|\`(?:[^\`\\\\]|\\\\.)*\``;
+
 function tsLiteralleri(dil: 'tr' | 'en'): Array<[string, string]> {
-  const ad = dil === 'tr' ? '(?:tr|[a-zA-Z]+TR|[a-zA-Z]+Tr)' : '(?:en|[a-zA-Z]+EN|[a-zA-Z]+En)';
-  const re = new RegExp(`\\b${ad}\\s*:\\s*('(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*"|\`(?:[^\`\\\\]|\\\\.)*\`)`, 'g');
+  const ad = dil === 'tr' ? `(?:tr|[a-zA-Z]+TR|[a-zA-Z]+Tr|tr${ONEKLI_ALAN})` : `(?:en|[a-zA-Z]+EN|[a-zA-Z]+En|en${ONEKLI_ALAN})`;
+  // `'a' +\n 'b'` birleştirmesi tek değerdir: zincirin tamamı okunur, tırnaklar düşer.
+  const re = new RegExp(`\\b${ad}\\s*:\\s*((?:${TS_DIZE})(?:\\s*\\+\\s*(?:${TS_DIZE}))*)`, 'g');
+  const parca = new RegExp(TS_DIZE, 'g');
   const out: Array<[string, string]> = [];
   for (const f of dosyalar(SRC).filter(f => f.endsWith('.ts'))) {
     const s = fs.readFileSync(f, 'utf-8');
-    for (const m of s.matchAll(re)) out.push([path.relative(KOK, f), m[1]]);
+    for (const m of s.matchAll(re)) {
+      out.push([path.relative(KOK, f), [...m[1].matchAll(parca)].map(p => p[0].slice(1, -1)).join('')]);
+    }
   }
   return out;
 }
@@ -158,6 +170,7 @@ describe('C1–C3, C5 · TR metin', () => {
     const d = tsLiteralleri('tr');
     expect(d.length).toBeGreaterThanOrEqual(EN_AZ.ts);
     expect(d.some(([y]) => y.endsWith('kunye.katalog.ts'))).toBe(true);
+    expect(d.some(([y]) => y.endsWith('gun-defteri.icerik.ts'))).toBe(true);
     expect(ihlaller(d, TR_YASAK)).toEqual([]);
   });
   it('eski CH tohum açıklaması (TR çeviri)', () => {
@@ -187,6 +200,7 @@ describe('C1–C3, C5 · EN metin', () => {
     const d = tsLiteralleri('en');
     expect(d.length).toBeGreaterThanOrEqual(EN_AZ.ts);
     expect(d.some(([y]) => y.endsWith('kunye.katalog.ts'))).toBe(true);
+    expect(d.some(([y]) => y.endsWith('gun-defteri.icerik.ts'))).toBe(true);
     expect(ihlaller(d, EN_YASAK)).toEqual([]);
   });
   it('eski CH tohum açıklaması (EN kaynak)', () => {
@@ -215,10 +229,11 @@ describe('C6 · öz-sınav', () => {
     expect(yakalar(TR_YASAK, 'Laser verimliliğini x1.5 artırır.')).toEqual(['ondeX']);
     expect(yakalar(TR_YASAK, '{{p1}} x{{p2}}')).toEqual(['ondeX']);
     expect(yakalar(TR_YASAK, 'Afiş × çarpanı kombo sesiyle')).toEqual(['glifAd']);
+    expect(yakalar(TR_YASAK, '×2 penceresinde her olayın değeri')).toEqual(['yapisikGlif']);
     expect(yakalar(TR_YASAK, "First Strike 5.0x'te açar")).toEqual(['noktaliCarpan']);
     for (const iyi of ['1,5x, 2x ya da 2,5x', "3x'ten itibaren", 'Pozisyonları {n}x ile açar.', 'UP 3x', '2,5x ATR(14)',
       '$1.000 teminat × 5,0x = $5.000', 'kaldıraç × 1 gold', '$1 × çarpanı kadar ödül', '250x Ranked', '1.000x X',
-      'CryptoHighway 1.3', 'Afiş çarpanı kombo sesiyle', '{{p1}} {{p2}}x', 'Boost Scroll {{p1}}x']) {
+      'CryptoHighway 1.3', 'Afiş çarpanı kombo sesiyle', '2x penceresinde', '{{p1}} {{p2}}x', 'Boost Scroll {{p1}}x']) {
       expect(`${iyi}:${yakalar(TR_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });
@@ -227,11 +242,12 @@ describe('C6 · öz-sınav', () => {
     expect(yakalar(EN_YASAK, 'from 0.5× to 1.5×')).toEqual(['yapisikGlif']);
     expect(yakalar(EN_YASAK, 'span ≥ 2.5×ATR(14)')).toEqual(['yapisikGlif']);
     expect(yakalar(EN_YASAK, 'shown from ×3.')).toEqual(['yapisikGlif']);
+    expect(yakalar(EN_YASAK, 'During a ×2 window each event')).toEqual(['yapisikGlif']);
     expect(yakalar(EN_YASAK, '“UP x3” means')).toEqual(['ondeX']);
     expect(yakalar(EN_YASAK, 'The banner counts up the × multiplier')).toEqual(['glifAd']);
     expect(yakalar(EN_YASAK, 'Standard +1, 1,1x.')).toEqual(['virgulluCarpan']);
     for (const iyi of ['from 0.5x to 1.5x', 'span ≥ 2.5x ATR(14)', 'shown from 3x.', 'UP 3x', '$1,000 margin × 5.0x = $5,000',
-      'leverage × 1 gold', 'a purse of $1 × its multiplier', 'A 250x Ranked battery', '1,200x X', '0x0 address', 'Box x-axis']) {
+      'leverage × 1 gold', 'a purse of $1 × its multiplier', 'A 250x Ranked battery', '1,200x X', '0x0 address', 'Box x-axis', 'During a 2x window']) {
       expect(`${iyi}:${yakalar(EN_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });
