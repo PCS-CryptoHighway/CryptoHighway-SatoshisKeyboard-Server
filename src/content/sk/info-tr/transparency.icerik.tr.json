@@ -5,7 +5,7 @@
  "sayfalar": {
   "transparency.page": {
    "baslik": "Şeffaflık paneli",
-   "nedir": "Bugün: oyunun kendi defteri, gün gün toplanmış: basılan ve alınan sanal dolar, Arcade stake’leri ve ödemeleri, pozisyonlar, ödenen gold ve H2O. Tasarım, henüz oyunda değil: “her gün açıklanan bütçeyle $1’den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
+   "nedir": "Bugün: oyunun kendi defteri, gün gün toplanmış: basılan ve alınan sanal dolar, Arcade’de yatırılan ve ödenen tutarlar, pozisyonlar, ödenen gold ve H2O. Tasarım, henüz oyunda değil: “her gün açıklanan bütçeyle $1’den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
    "nasil": [
     "Bugünün rakamları ve son 30 gün, her biri arkasındaki defter satırlarından toplanır: her satır kaydın türünü ve kaç satır saydığını söyler. Tasarım, henüz oyunda değil: geri alım rezervi, bugünün geri alımı, satıştaki KEYS, KEYS ve H2O hazineleri, yönlendirme ücreti geliri ve oy için kilitli KEYS.",
     "Kapanan her gün oyun sunucusunun anahtarıyla imzalanır; işlem kaydını imzalayan anahtarla aynı. Tasarım, henüz oyunda değil: her rakamın kendi zincir adresini göstermesi.",
@@ -58,7 +58,7 @@
    "baslik": "KEYS ve H2O hazineleri",
    "nedir": "Tasarım, henüz oyunda değil: Ödül arzını tutan programlar.",
    "nasil": [
-    "KEYS hazinesi 21 milyon KEYS'in dağıtılmamış kısmını tutar ve her kesimde Ranked şeridi başına 625 öder.",
+    "KEYS hazinesi 21 milyon KEYS'in dağıtılmamış kısmını tutar ve her kesimde Ranked kulvarı başına 625 öder.",
     "H2O hazinesi H2O satar ve H2O ödülü öder; Ranked pillerine ve paketlere harcanan H2O ona döner, ücret ve basım için alınan H2O şirkete gider."
    ],
    "prototip": "Bu oyunda henüz yok: hazine programları yok, bu yüzden rakam gösterilmez."
@@ -104,7 +104,7 @@
    "baslik": "Emisyon ve geri alım yükü",
    "nedir": "Tasarım, henüz oyunda değil: Kaç KEYS çıkıyor ve geri almak neye mal oluyor.",
    "nasil": [
-    "Üç Ranked şeridi (işlem PnL ortalaması, hesap % ve takım) her biri 625 KEYS öder: günde en az 1.875 KEYS.",
+    "Üç Ranked kulvarı (işlem PnL ortalaması, hesap % ve takım) her biri 625 KEYS öder: günde en az 1.875 KEYS.",
     "Yılda 684.375 KEYS; yani 21 milyon yaklaşık 31 yıl sürer (11.200 gün).",
     "1 USDC'den geri alım yükü: günde 1.875 USDC, ayda 56.250, yılda 684.375.",
     "Haftalık, aylık ve sezon ödülleri üstüne gelir."

@@ -152,10 +152,10 @@ describe('E3 — arcade turu kuruldu: sayılar koddan', () => {
     expect(m).toMatch(/BTC ve SOL'de bir dakikalık turlar/);
     expect(m).toMatch(/geçersiz/i);
   });
-  it('arcade.pool: kazanan tarafta kimse yoksa bahis kurulmamıştır — stake iade, gold kalır (M3 D1, sınır yazılı)', () => {
+  it('arcade.pool: kazanan tarafta kimse yoksa tur kurulmamıştır — yatırılan iade, gold kalır (M3 D1, sınır yazılı; TR söz KARAR 57 e)', () => {
     expect(metin(EN['arcade.pool'])).toMatch(/no one picked the winning side, no bet was made: every stake comes back/);
     expect(metin(EN['arcade.pool'])).not.toMatch(/paid to no one/);
-    expect(metin(TR['arcade.pool'])).toMatch(/kazanan tarafı kimse seçmediyse bahis kurulmamıştır/i);
+    expect(metin(TR['arcade.pool'])).toMatch(/kazanan tarafı kimse seçmediyse tur kurulmamıştır: yatırılan her tutar geri gelir/i);
   });
 });
 

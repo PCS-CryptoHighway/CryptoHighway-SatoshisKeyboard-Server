@@ -264,7 +264,7 @@
   },
   "overlay.cutoff": {
    "baslik": "Kesim sinematiği",
-   "nedir": "Tasarım, henüz oyunda değil: 00:00 UTC'de şeritlerin donması, ödüllerin ödenmesi ve bir sinematik.",
+   "nedir": "Tasarım, henüz oyunda değil: 00:00 UTC'de kulvarların donması, ödüllerin ödenmesi ve bir sinematik.",
    "nasil": [
     "Tasarım, henüz oyunda değil: günlük, haftalık ve aylık kesim tek sinematikte.",
     "Bugün günlük kesim oyun sunucusunda koşar; Fun ve Arcade tablolarına H2O ve gold öder, doğrudan oyun içi bakiyene."

@@ -8,20 +8,20 @@
    "nedir": "Her tablo dört saatle birden çalışır; bugün günlük olanı oyun sunucusunda.",
    "nasil": [
     "Günlük her gün 00:00 UTC kesiminde sıfırlanır; kaçan bir kesim sırayla yakalanır, asla atlanmaz.",
-    "Tasarım, henüz oyunda değil: dönem bitene kadar biriken haftalık ve aylık şeritler.",
+    "Tasarım, henüz oyunda değil: dönem bitene kadar biriken haftalık ve aylık kulvarlar.",
     "Tasarım, henüz oyunda değil: hiç sıfırlanmayan tüm zamanlar.",
-    "Tasarım, henüz oyunda değil: şerit başına günlük 625'in üstüne gelen haftalık, aylık ve sezon KEYS'i."
+    "Tasarım, henüz oyunda değil: kulvar başına günlük 625'in üstüne gelen haftalık, aylık ve sezon KEYS'i."
    ],
-   "prototip": "Günlük kesim oyun sunucusunda 00:00 UTC'den sonra her dakika koşar ve biten her günü bir kez öder. Tasarım, henüz oyunda değil: Ranked şeritlerinin kaynağını bekleyen haftalık (şerit başına 1.250 KEYS) ve aylık (2.500) şeritler; tüm zamanlar hiçbir şey ödemez."
+   "prototip": "Günlük kesim oyun sunucusunda 00:00 UTC'den sonra her dakika koşar ve biten her günü bir kez öder. Tasarım, henüz oyunda değil: Ranked kulvarlarının kaynağını bekleyen haftalık (kulvar başına 1.250 KEYS) ve aylık (2.500) kulvarlar; tüm zamanlar hiçbir şey ödemez."
   },
   "boards.unrewarded": {
    "baslik": "Hacim ve kazanma oranı",
-   "nedir": "Tasarım, henüz oyunda değil: ödülsüz sekmeler; ödüllü şeritlerden açıkça ayrı durur.",
+   "nedir": "Tasarım, henüz oyunda değil: ödülsüz sekmeler; ödüllü kulvarlardan açıkça ayrı durur.",
    "nasil": [
     "Hacim: son kesimden beri kapatılan Ranked işlemlerinin toplam büyüklüğü.",
     "Kazanma oranı: o işlemlerin net kârla kapananlarının payı; tek kazançlı işlem %100 eder."
    ],
-   "prototip": "Henüz oyunda değil: Ranked işlemler oyun sunucusunda kaydediliyor, ama Ranked şeritler kurulana kadar hiçbir tablo hacimlerini ya da kazanma oranlarını okumuyor."
+   "prototip": "Henüz oyunda değil: Ranked işlemler oyun sunucusunda kaydediliyor, ama Ranked kulvarlar kurulana kadar hiçbir tablo hacimlerini ya da kazanma oranlarını okumuyor."
   },
   "boards.play": {
    "baslik": "Fun liderlik tabloları",
