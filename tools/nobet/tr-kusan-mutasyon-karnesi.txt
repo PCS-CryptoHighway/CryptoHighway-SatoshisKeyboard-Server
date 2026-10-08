@@ -1,0 +1,15 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       5 passed, 5 total
+M1    T3+T4 · yaldız kuralı takılıyken (birleştirmenin ilk satırı) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 3 passed, 5 total
+M2    T3+T4 · boş durum emir tak (birleştirmenin İKİNCİ satırı)  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 3 passed, 5 total
+M3    T3 · büyük harf TAKILI (TR katlama)                        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 3 passed, 5 total
+M4    T1+T4 · overlay ⓘ Giydiğin                                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 3 passed, 5 total
+M5    T1 · ⓘ taktığın                                            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 3 passed, 5 total
+M6    T2 · TR i18n KUŞANILI → TAKILI                             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 4 passed, 5 total
+M7    T3 · trMetin hat-ocağı kuşanırken → takarken               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 4 passed, 5 total
+M8    T3 · TR alanında giy emri                                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 3 passed, 5 total
+K1    KONTROL: EN metinde 'tak' benzeri (take)                   bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       5 passed, 5 total
+K2    KONTROL: stuck anlamı takıldı                              bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       5 passed, 5 total
+K3    KONTROL: takma ad (nickname)                               bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       5 passed, 5 total
+K4    KONTROL: yorum satırında tak                               bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       5 passed, 5 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       5 passed, 5 total
+TUTTU 12/12 · KACIRDI 0 · UYGULANMADI 0

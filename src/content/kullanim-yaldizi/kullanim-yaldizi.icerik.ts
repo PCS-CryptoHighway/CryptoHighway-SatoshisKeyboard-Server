@@ -443,7 +443,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'Gilding is written by use: Twenty-five Omegatsu chains completed while ' +
       'this piece is equipped. It cannot be bought, gifted, traded or reset.',
     trMetin:
-      'Yaldız kullanımla yazılır: bu parça takılıyken tamamlanan yirmi beş ' +
+      'Yaldız kullanımla yazılır: bu parça kuşanılıyken tamamlanan yirmi beş ' +
       'Omegatsu zinciri. Satın alınamaz, hediye edilemez, takas edilemez, ' +
       'sıfırlanamaz.',
     kanal: 'ZINCIR',
@@ -468,7 +468,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'counts what you took into the chain. Equip a piece and the count starts.',
     trMetin:
       'TOPLANDI, HİÇ TAŞINMADI. Raf sahip olduğunu sayar. Bu satır zincire ' +
-      'yanında götürdüğünü sayar. Bir parçayı tak, sayaç başlar.',
+      'yanında götürdüğünü sayar. Bir parçayı kuşan, sayaç başlar.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
     token: 'brandGold',
@@ -480,7 +480,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'NOTHING WORN YET. No identity piece is equipped, so nothing is being ' +
       'counted. The count belongs to the piece, not to the account.',
     trMetin:
-      'HENÜZ TAŞINAN YOK. Takılı bir kimlik parçası yok, dolayısıyla sayılan ' +
+      'HENÜZ TAŞINAN YOK. Kuşanılı bir kimlik parçası yok, dolayısıyla sayılan ' +
       'da yok. Sayaç hesabın değil, parçanın üstündedir.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
