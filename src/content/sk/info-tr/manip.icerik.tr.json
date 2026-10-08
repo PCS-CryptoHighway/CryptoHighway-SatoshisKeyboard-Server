@@ -30,7 +30,7 @@
     "Bir tokenın fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
     "Süresi dolan tokenlar (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olanlar kalır."
    ],
-   "prototip": "Oyun sunucusu: enstrüman listesi tam olarak ACTIVE, GRADUATED ya da RUGGED lansmanlardır. Kimse token çıkarmadıysa boştur.",
+   "prototip": "Oyun sunucusu: enstrüman listesi tam olarak aktif, MEZUN ya da RUG lansmanlardır. Kimse token çıkarmadıysa boştur.",
    "dengeler": [
     "Sığ bir tokenın fiyatı tek gerçek emirle çok oynayabilir."
    ]
@@ -53,7 +53,7 @@
    "baslik": "Oyun içi emir defteri",
    "nedir": "Gerçek oyuncuların fiyatın iki yanında bekleyen limit emirleri. Yeni emir onlara karşı, kendi fiyatlarından, en iyisinden başlayarak dolar.",
    "nasil": [
-    "BUY emri fiyat × büyüklük sanal doları rezerve eder; SELL emri tokenları çantandan ayırır.",
+    "AL emri fiyat × büyüklük sanal doları rezerve eder; SAT emri tokenları çantandan ayırır.",
     "Dolum bekleyen emrin fiyatından olur; önce fiyata, sonra zamana göre. Emrin asla kendi emrine karşı dolmaz.",
     "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da tokenları geri verir.",
     "Derinlik uydurulmaz: kimse emir vermediyse iki taraf da boştur. Sekiz kademe gösterilir.",

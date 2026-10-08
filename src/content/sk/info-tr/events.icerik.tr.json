@@ -7,7 +7,7 @@
    "baslik": "Olay piyasaları",
    "nedir": "Arcade'in içinde kripto çizgi olayları: BTC, ETH ya da SOL bir çizginin üstünde mi kapanacak? Jupiter Predict'in spor ve ekonomi olayları tasarım, henüz oyunda değil.",
    "nasil": [
-    "Sanal dolarla YES ya da NO'ya koy: $10, $50, $100 ya da $250.",
+    "Sanal dolarla EVET ya da HAYIR'a koy: $10, $50, $100 ya da $250.",
     "Fiyat yok: her stake tek bir havuza girer, kazanan taraf bütün havuzu koyduğu oranda bölüşür; Arcade turlarıyla aynı kural.",
     "Her çizgi bir işlemle değil, kapanıştaki canlı Binance fiyatıyla sonuçlanır.",
     "Kazanan tarafta stake yoksa, fiyat tam çizgiye denk gelirse ya da fiyat ölçülemezse her stake geri döner."
@@ -19,10 +19,10 @@
    ]
   },
   "events.contract": {
-   "baslik": "YES ve NO sözleşmeleri",
+   "baslik": "EVET ve HAYIR sözleşmeleri",
    "nedir": "Tasarım, henüz oyunda değil: tarafı doğruysa $1 ödeyen, değilse hiçbir şey ödemeyen bir pay.",
    "nasil": [
-    "YES fiyatı + NO fiyatı = $1.",
+    "EVET fiyatı + HAYIR fiyatı = $1.",
     "Pay = harcadığın ÷ fiyat.",
     "Haklıysan kârın: pay × $1 - harcadığın."
    ],

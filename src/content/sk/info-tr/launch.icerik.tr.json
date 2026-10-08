@@ -33,10 +33,10 @@
    "baslik": "Durum ve sahipler",
    "nedir": "Bir lansmanın nerede durduğunun tek sözcüklük okuması ve kaç hesabın tuttuğu.",
    "nasil": [
-    "NEW: 2 dakikadan kısa süre önce çıktı.",
+    "YENİ: 2 dakikadan kısa süre önce çıktı.",
     "PUMPING ya da DUMPING: son 5 dakikada %15'ten çok yukarı ya da aşağı.",
-    "ON THE CURVE: büyük hareket olmadan hâlâ bonding curve'de satıyor. EXPIRED: 6 saat işlem yok; alım kapalı, geri satış açık.",
-    "GRADUATED: eğrisini doldurdu ve havuzda işlem görüyor. RUGGED: yaratıcı lansman çantasını kalabalığa sattı; öteki her durumu ezer.",
+    "EĞRİDE: büyük hareket olmadan hâlâ bonding curve'de satıyor. SÜRESİ DOLDU: 6 saat işlem yok; alım kapalı, geri satış açık.",
+    "MEZUN: eğrisini doldurdu ve havuzda işlem görüyor. RUG: yaratıcı lansman çantasını kalabalığa sattı; öteki her durumu ezer.",
     "Sahipler, alıp hâlâ tutan hesapları sayar."
    ],
    "prototip": "Durum gerçek mumlardan gelir; sahipler çantasında token olan gerçek hesaplardır."
@@ -125,7 +125,7 @@
     "Fiyattan en az beşte bir götüren lansman çantası satışı rug'dır (oyun içi kural). Kimse senin yerine satmaz: öteki sahipler kendileri harekete geçene dek çantalarını tutar.",
     "Tek seferde satılan küçük çanta sadece bir satıştır; dev alımı büyüdükçe rug sertleşir.",
     "Sana kazandırır, alan herkese kaybettirir.",
-    "Satış şeritte RUG olarak durur ve token kalıcı olarak RUGGED işaretlenir."
+    "Satış şeritte RUG olarak durur ve token kalıcı olarak RUG işaretlenir."
    ],
    "prototip": "Oyun sunucusu: rug, gerçek bir yaratıcının gerçek bir olayıdır; hakkında hiçbir şey varsayılmaz. RUG etiketi işlemde ve tokendadır.",
    "dengeler": [

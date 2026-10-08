@@ -71,12 +71,12 @@
     "6 ile 90 Gold arası 24 ekipman ve 25.000 ile 120.000 Gold arası 15 doktrin eşyası.",
     "Tek seferde en çok 10 adet. Gold alınır ve eşya aynı adımda teslim edilir ya da hiçbir şey olmaz; yinelenen alım iki kez ödetmez.",
     "Hiçbir şey tükenmez: mağazanın stok sınırı yok. Listelenip teslim edilemeyen eşya gizlenmez, kullanılamaz diye bildirilir.",
-    "Aldığın eşyayı OFFERS'ta başka oyunculara satabilirsin. Gold ile alındığı işaretlenir, bu yüzden rozet kazandırmaz.",
+    "Aldığın eşyayı TEKLİFLER'de başka oyunculara satabilirsin. Gold ile alındığı işaretlenir, bu yüzden rozet kazandırmaz.",
     "Sanal $ burada satılmaz."
    ],
-   "prototip": "Oyun sunucusu tek bir sabit katalogdan satar. Mağaza oyuncu pazarına (OFFERS) hiç emir koymaz. Gold ve eşyalar oyun içidir, gerçek dünyada değeri yoktur.",
+   "prototip": "Oyun sunucusu tek bir sabit katalogdan satar. Mağaza oyuncu pazarına (TEKLİFLER) hiç emir koymaz. Gold ve eşyalar oyun içidir, gerçek dünyada değeri yoktur.",
    "dengeler": [
-    "Sabit fiyatlar talebe göre değişmez; OFFERS'taki fiyatlar değişir."
+    "Sabit fiyatlar talebe göre değişmez; TEKLİFLER'deki fiyatlar değişir."
    ]
   },
   "ch.pro.actions": {
