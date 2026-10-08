@@ -17,6 +17,7 @@ import {
 } from './leaderboard.reward.service';
 import { LeaderboardPeriodType } from '@prisma/client';
 import { odulOzeti, odulItemKodlari } from './odul-ozeti';
+import { odulTahtasiDogrula, odulTahtasiMi, odulsuzTahtaOlc } from './odul-tahtasi';
 
 /**
  * Creates a new reward configuration for a leaderboard and period.
@@ -110,6 +111,9 @@ export async function manualDistributionHandler(
 ) {
   try {
     const { body } = manualDistributionSchema.parse(req);
+    // KAPI 2 (KARAR 74): ödülsüz tahta 400 — eskiden 200 + `SKIPPED_NO_DATA`
+    // dönüyor, admin "tahta boş" sanıyordu.
+    odulTahtasiDogrula(body.leaderboardId, 'distribute');
     // Asynchronously trigger distribution? OR await it?
     // For admin manual trigger, awaiting is usually fine if process is not huge.
     // If huge, we should offload to queue. For now, let's await.
@@ -185,10 +189,17 @@ export async function getRewardPreviewHandler(req: AuthRequest, res: Response, n
       return res.status(400).json({ error: 'leaderboardId and periodType are required' });
     }
 
+    // KAPI 3 (KARAR 74): ödülsüz tahtada VAAT YOK — eski bir yanlış tanım
+    // satırı dursa bile `active:false`. Oyuncuya "ödül var" deyip hiç
+    // ödememek, teslimsiz vaattir (KARAR 73 ruhu: kutlama gerçekleşene bağlı).
+    // Ölçüm satırı yalnız tanım VARKEN atılır: iOS her sekmede bu ucu çağırır,
+    // tanımsız streak/mindleague isteği normal akıştır, gürültü değil.
     const config = await getRewardConfig(leaderboardId, periodType as LeaderboardPeriodType);
+    const odulsuzTahtadaTanim = config !== null && !odulTahtasiMi(leaderboardId);
+    if (odulsuzTahtadaTanim) odulsuzTahtaOlc(leaderboardId, 'preview');
 
     // Konfigürasyon yok ya da pasif ⇒ ödül YOK. Bu bir hata değil bir CEVAP.
-    if (!config || !config.isActive) {
+    if (!config || !config.isActive || odulsuzTahtadaTanim) {
       return res.status(200).json({
         data: { leaderboardId, periodType, active: false, tiers: [] },
       });

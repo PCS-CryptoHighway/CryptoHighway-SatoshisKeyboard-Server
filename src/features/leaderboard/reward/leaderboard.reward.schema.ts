@@ -16,6 +16,9 @@ export const rewardTierSchema = z.object({
 
 export const createRewardConfigSchema = z.object({
   body: z.object({
+    // Tahta kümesi burada değil serviste denetlenir (`odul-tahtasi.ts`,
+    // KARAR 74): tek kaynak `ACTIVE_LEADERBOARDS`; kümede olmayan ad 400
+    // `BOARD_NOT_REWARDABLE`. zod `enum` tuple ister, kopya liste doğururdu.
     leaderboardId: z.string().min(1),
     periodType: z.nativeEnum(LeaderboardPeriodType),
     isActive: z.boolean().optional(),

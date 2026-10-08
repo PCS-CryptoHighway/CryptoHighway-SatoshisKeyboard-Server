@@ -10,6 +10,7 @@ import { withoutBots } from '../../bots/bot.identity';
 import { getExcludedRewardUserIds } from '../../user/account-link.guard';
 import { odulOzetiYerel, odulItemKodlari } from './odul-ozeti';
 import { periyotEtiketi } from './periyot-etiketi';
+import { odulTahtasiDogrula, odulTahtasiMi, odulsuzTahtaOlc } from './odul-tahtasi';
 
 /**
  * 🔴 F25.14 — ödül kodlarını OYUNCU ADINA çevirir (`Item.name`, [K] tek dil).
@@ -54,6 +55,11 @@ export const createRewardConfig = async (data: {
   }[];
 }) => {
   try {
+    // KAPI 1 (KARAR 74): ödülsüz tahtaya tanım AÇILMAZ — 400, satır yok.
+    // Eskiden her dize geçiyordu; cron o tahtayı hiç gezmediği için tanım
+    // sessizce ölüyor, oyuncu önizlemesi ise onu "ödül var" diye gösteriyordu.
+    odulTahtasiDogrula(data.leaderboardId, 'config');
+
     const existing = await prisma.leaderboardRewardConfig.findUnique({
       where: {
         leaderboardId_periodType: {
@@ -263,6 +269,14 @@ export const distributeLeaderboardRewards = async (
   hedefPeriodStart?: Date,
 ) => {
   const processId = `${leaderboardId}_${periodType}_${Date.now()}`;
+  // KAPI 2 (KARAR 74): ödülsüz tahta DAĞITILMAZ ve deftere YAZILMAZ. Eski yol
+  // `fetchLeaderboardRankings → []` ile `SKIPPED_NO_DATA · leaderboard_empty`
+  // yazıyordu — tahta boş değil, desteklenmiyor; defter yalan söylüyordu.
+  // Bu fonksiyon fırlatmaz (cron sözleşmesi): durum döner, çağıran karar verir.
+  if (!odulTahtasiMi(leaderboardId)) {
+    odulsuzTahtaOlc(leaderboardId, 'distribute');
+    return { status: 'SKIPPED_NOT_REWARDABLE' };
+  }
   try {
     logger.info('leaderboard.reward.distribute.start', { leaderboardId, periodType, offsetDays });
 
@@ -645,7 +659,12 @@ async function fetchLeaderboardRankings(
       });
       break;
     default:
-      return [];
+      // SON KAPI (KARAR 74): bilinmeyen tahta boş liste DEĞİL hatadır. `[]`
+      // dönseydi çağıran "tahta boş" sanır ve deftere öyle yazardı (sessiz
+      // yanlış sonuç). Kapı 2 buraya düşürmez; düşerse `catch` → FAILED + log.
+      // ⚠ RN nöbeti K9 (`tools/nobet/tahta_sekme.py`) bu switch'in `case`
+      //   listesini regex ile okur — biçim korunur, map'e çevrilmez.
+      throw new Error(`BOARD_NOT_REWARDABLE:${leaderboardId}`);
   }
 
   type LeaderboardItem = {
