@@ -66,7 +66,7 @@ import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 import { derinlikAl } from './derinlik';
 import type { DerinlikSonucu } from './kalip/likidite';
 import { SK_WS_KARE_TURU, SK_YAYIN_KANALI } from '../sk/sk.yayin';
-import { bekleyenPushuIptalEt, bildir, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
+import { TRAIN_VARISI, bekleyenPushuIptalEt, bildir, type TrainBildirimi, type TrainBildirimMetni, type TrainDil } from './bildirim';
 import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.fiyat';
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
@@ -498,6 +498,21 @@ function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: string, 
   };
 }
 
+/** Sunucunun kapattığı (oyuncu kararlı) turun zil kaydı: aksiyon değil → push yok (§9 D6); varış Train kökü. */
+export function turZilBildirimi(
+  tur: { id: string; userId: string; seferId: string; durum: TrainTurDurumu; sira: number; netP1x: bigint | null },
+  dersId: string,
+): TrainBildirimi {
+  return {
+    userId: tur.userId,
+    olay: `tur:${tur.id}:${tur.durum === 'VOID' ? 'void' : 'sonuc'}`,
+    aksiyon: false, // tur sonucu eylem istemez → push yok (§9 D6)
+    konu: NotificationTopic.TRADE,
+    metin: zilMetni(tur, dersId, tur.durum),
+    veri: { turId: tur.id, seferId: tur.seferId },
+    ...TRAIN_VARISI,
+  };
+}
 
 // ─── Servis ─────────────────────────────────────────────────────────────────
 
@@ -1309,17 +1324,7 @@ export class TurServisi implements HatServisi {
     const zil = tur.kapatan === 'SUNUCU' && tur.oyuncuKarari && (tur.durum === 'KAPANDI' || tur.durum === 'VOID');
     if (zil) {
       try {
-        await this.o.bildir(
-          {
-            userId: tur.userId,
-            olay: `tur:${tur.id}:${tur.durum === 'VOID' ? 'void' : 'sonuc'}`,
-            aksiyon: false, // tur sonucu eylem istemez → push yok (§9 D6)
-            konu: NotificationTopic.TRADE,
-            metin: zilMetni(tur, s.dersId, tur.durum),
-            veri: { turId: tur.id, seferId: tur.seferId },
-          },
-          an,
-        );
+        await this.o.bildir(turZilBildirimi(tur, s.dersId), an);
       } catch (error) {
         logger.error('sk.train.zil_failed', { turId: tur.id, error: String((error as Error)?.message ?? error) });
       }

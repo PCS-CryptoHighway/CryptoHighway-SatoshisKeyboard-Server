@@ -328,6 +328,13 @@ export const IlerlemeDersDtoSemasi = z
   .object({ dersId: z.string(), bitenSefer: z.number().int().min(0), enIyiKarne: z.record(z.unknown()).nullable(), sonOynama: zaman.nullable() })
   .strict();
 
+/**
+ * P02 kişisel süre (tetikten girişe, KARAR 14) — `GET /ilerleme` ve `GET /sinyaller`
+ * aynı şekli ve aynı ölçümü taşır (`kalip/sinyal-seferi.ts` › `girisGecikmesiMs`).
+ * 5 ölçümden önce alan null'dır (istemci "—"); sayı uydurulmaz.
+ */
+export const KisiselSureDtoSemasi = z.object({ olcum: z.number().int().min(5), ortalamaMs: z.number(), medyanMs: z.number() }).strict();
+
 export const IlerlemeDtoSemasi = z
   .object({
     seferler: z.array(
@@ -338,7 +345,7 @@ export const IlerlemeDtoSemasi = z
     /** Ders başına: biten sefer, en iyi karne, son oynama (`SkTrainIlerleme`). */
     dersler: z.array(IlerlemeDersDtoSemasi),
     /** P02 kişisel süre (sinyalden girişe) — ≥ 5 ölçümden sonra; öncesi null (KARAR 14). */
-    kisiselSure: z.object({ olcum: z.number().int().min(5), ortalamaMs: z.number(), medyanMs: z.number() }).strict().nullable(),
+    kisiselSure: KisiselSureDtoSemasi.nullable(),
   })
   .strict();
 

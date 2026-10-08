@@ -1,0 +1,119 @@
+/**
+ * TRAIN · S-train-etiket + S-train-link (2026-10-08) — iOS istemci dilimlerinin
+ * (TI-2 · TI-3b · TI-4 · TI-5) Server'da bulamadığı etiketler ve bildirim varışı.
+ *
+ *  E — i18n `train` grubu: P02 karar kartı (risk · giriş sınırı · ölçüm n/5 ·
+ *      kural girdileri), kişisel süre, yol rozeti (durum + dipnot + a11y),
+ *      FUNDING defter satırı. EN + TR birlikte doğar; TR terimi KARAR 49
+ *      (fonlama · PATİKA); yasak sözcük yok (KARAR 60/61, canlı dil).
+ *  L — Train bildirimleri `deepLink: '/train'` taşır: P02 sinyal push'u ve tur
+ *      sonucu zili. Değer iOS `DeepLinkRouter.acceptedPaths` biçimidir (yol;
+ *      `PushDeepLinkHost.route` switch'i ham yolu eşler — `cryptohighway://train`
+ *      URL'si aynı yere iner, push alanı yol taşır, seed şablonları gibi).
+ */
+import fs from 'fs';
+import path from 'path';
+
+import prisma from '../../src/core/config/db';
+import redisClient from '../../src/core/config/redis';
+import { TRAIN_VARISI } from '../../src/features/sk-train/bildirim';
+import { trainSinyalBildirici } from '../../src/features/sk-train/sunucu.isleri';
+import { turZilBildirimi } from '../../src/features/sk-train/tur.service';
+import { resetDatabase } from '../utils/resetDatabase';
+
+const KOK = path.resolve(__dirname, '../..');
+const oku = (dil: 'en' | 'tr') => JSON.parse(fs.readFileSync(path.join(KOK, `src/content/sk/i18n/${dil}/train.json`), 'utf8')) as Record<string, string>;
+const EN = oku('en');
+const TR = oku('tr');
+const yer = (s: string) => [...s.matchAll(/\{\{\s*(p\d+)\s*\}\}/g)].map((m) => m[1]).join(',');
+
+/** İstemcinin (TI-2/3b/4) sunucudan beklediği anahtarlar → yer tutucu sayısı. */
+const BEKLENEN: Record<string, number> = {
+  'etiket.funding': 0,
+  'etiket.teminattan': 0,
+  'etiket.kisiselSure': 0,
+  'etiket.ortalama': 0,
+  'etiket.medyan': 0,
+  'etiket.olcum': 1,
+  'p02.risk': 0,
+  'p02.kesme': 0,
+  'p02.kesme.kapanis': 0,
+  'p02.olcum': 3,
+  'p02.kural': 1,
+  'p02.kural.kanalTepe': 0,
+  'p02.kural.kanalDip': 0,
+  'p02.kural.seviye': 0,
+  'p02.kural.kapanis': 0,
+  'p02.kural.atr': 1,
+  'yol.rozet': 0,
+  'yol.rozet.kazanildi': 0,
+  'yol.rozet.bekliyor': 0,
+  'yol.rozet.dipnot': 0,
+  'yol.rozet.a11y': 1,
+};
+
+describe('E · train i18n etiketleri (S-train-etiket)', () => {
+  it.each(Object.entries(BEKLENEN))('%s: EN + TR dolu, yer tutucu sayısı %i, iki dilde aynı', (k, n) => {
+    expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
+    expect(EN[k]!.trim().length * TR[k]!.trim().length).toBeGreaterThan(0);
+    expect([k, yer(EN[k]!).split(',').filter(Boolean).length]).toEqual([k, n]);
+    expect([k, yer(TR[k]!)]).toEqual([k, yer(EN[k]!)]);
+  });
+
+  it('TR çeviridir: etiketler EN kopyası değil; KARAR 49 terimleri (fonlama · patika)', () => {
+    const kopya = Object.keys(BEKLENEN).filter((k) => TR[k] === EN[k]);
+    expect(kopya).toEqual([]);
+    expect(TR['etiket.funding']).toBe('FONLAMA');
+    expect(EN['etiket.funding']).toBe('FUNDING');
+    expect(TR['yol.rozet']).toMatch(/^PATİKA /);
+  });
+
+  it('yasak sözcük yok: LOCKED/QUIZ/TRAIN STREAK (KARAR 60/61) · simulated/stale/bayat (canlı dil)', () => {
+    const tum = Object.keys(BEKLENEN).flatMap((k) => [EN[k]!, TR[k]!]).join('\n');
+    expect(tum).not.toMatch(/\bLOCKED\b|\bQUIZ\b|TRAIN STREAK|simulat|\bstale\b|bayat|kilitli/i);
+  });
+
+  it('TR büyük harf İ: büyük harfli TR etiketinde noktasız I yalnız I/ı sözcüklerinde (WAKE İT kusuru yok)', () => {
+    for (const k of Object.keys(BEKLENEN)) {
+      const t = TR[k]!;
+      if (t !== t.toLocaleUpperCase('tr')) continue; // yalnız büyük harfli etiketler
+      expect([k, t]).toEqual([k, t.toLocaleUpperCase('tr')]);
+    }
+  });
+});
+
+describe('L · Train bildirimleri /train varışı taşır (S-train-link)', () => {
+  const UID = 'te_link_u1';
+
+  beforeAll(async () => {
+    if (!redisClient.isOpen) await redisClient.connect();
+    await resetDatabase();
+    await prisma.user.create({
+      data: { id: UID, username: UID, email: null, isGuest: true, identities: { anonymous: [UID] }, provider: 'anonymous', platform: 'IOS', isVerified: false, status: 'ACTIVE', birthDate: new Date('2000-01-01') },
+    });
+  }, 120_000);
+
+  afterAll(async () => {
+    if (redisClient.isOpen) await redisClient.close();
+    await prisma.$disconnect();
+  });
+
+  it('varış değeri iOS kabul kümesi biçiminde: "/train"', () => {
+    expect(TRAIN_VARISI).toEqual({ deepLink: '/train' });
+  });
+
+  it('P02 sinyal penceresi: zil satırı (cihaz yok → push yok) deepLink "/train" taşır', async () => {
+    await trainSinyalBildirici().sinyalPenceresiAcildi({
+      userId: UID, turId: 't1', sinyalId: 'sg1', dersId: 'P02', yon: 'LONG', sembol: 'BTCUSDT', kisiselBitis: new Date('2026-10-08T10:15:00Z'),
+    });
+    const r = await prisma.notificationDelivery.findFirstOrThrow({ where: { userId: UID, dedupeKey: { endsWith: ':sinyal:sg1' } } });
+    expect([r.deepLink, r.deviceTokenId]).toEqual(['/train', null]);
+  });
+
+  it('tur sonucu / VOID zili deepLink "/train" taşır (aksiyon değil → push yok)', () => {
+    for (const durum of ['KAPANDI', 'VOID'] as const) {
+      const b = turZilBildirimi({ id: 't9', userId: UID, seferId: 's9', durum, sira: 3, netP1x: null }, 'P01');
+      expect([b.olay, b.aksiyon, b.deepLink]).toEqual([`tur:t9:${durum === 'VOID' ? 'void' : 'sonuc'}`, false, '/train']);
+    }
+  });
+});
