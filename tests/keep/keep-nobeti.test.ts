@@ -84,9 +84,22 @@ type IosOrtam = Record<string, string | undefined>;
 function verilenIosKoku(env: IosOrtam): string | undefined {
   return env.CHW_IOS_KOK || env.CRYPTOHIGHWAY_IOS_KOK || env.CHW_IOS_DIR || undefined;
 }
-/** İSKELET (kırmızı adım): eski arama — ortamı okumaz, iki/beş seviye yukarı bakar. */
-function iosKoku(_env: IosOrtam): string | undefined {
-  const adaylar = [path.resolve(KOK, '../../../../..', 'CryptoHighwayIOS'), path.resolve(KOK, '../..', 'CryptoHighwayIOS')];
+/**
+ * iOS kökü. Sıra pre-push kancasıyla (ve `set-merdiveni-nobet`le) aynı:
+ * CHW_IOS_KOK → CRYPTOHIGHWAY_IOS_KOK → CHW_IOS_DIR → depo kökünün kardeşi
+ * (`IOS` · `CryptoHighwayIOS`). ⚠ 10-08 ölçüldü: eski sürüm ortamı okumuyor ve
+ * iki/beş seviye yukarıda `CryptoHighwayIOS` arıyordu → bu düzende K14b HER
+ * koşuda "atlandı" basıp yeşil geçiyordu. Ortam bir kök VERDİYSE ve orada ağaç
+ * yoksa atlama değil KIRMIZI.
+ */
+function iosKoku(env: IosOrtam): string | undefined {
+  const verilen = verilenIosKoku(env);
+  if (verilen) {
+    const tam = path.resolve(KOK, verilen);
+    if (!fs.existsSync(path.join(tam, IOS_VM))) throw new Error(`iOS kökü verildi ama ağaç yok: ${tam}`);
+    return tam;
+  }
+  const adaylar = [path.resolve(KOK, '..', 'IOS'), path.resolve(KOK, '..', 'CryptoHighwayIOS')];
   return adaylar.find((a) => fs.existsSync(path.join(a, IOS_VM)));
 }
 const oku = (goreli: string): string => fs.readFileSync(path.join(KOK, goreli), 'utf8');
@@ -537,6 +550,9 @@ describe('THE KEEP — toplama hattı nöbeti', () => {
       // sıra: CHW_IOS_KOK önce
       expect(iosKoku({ CHW_IOS_KOK: gecici, CHW_IOS_DIR: '/yok' })).toBe(gecici);
       expect(() => iosKoku({ CHW_IOS_KOK: path.join(gecici, 'yok') })).toThrow(/iOS kökü verildi ama ağaç yok/);
+      // ortamsız: depo kökünün kardeşi `IOS/` (bu düzen; CI'da yoksa ölçülmez, K14b çivisi kalır)
+      const kardes = path.resolve(KOK, '..', 'IOS');
+      if (fs.existsSync(path.join(kardes, IOS_VM))) expect(iosKoku({})).toBe(kardes);
     } finally {
       fs.rmSync(gecici, { recursive: true, force: true });
     }
