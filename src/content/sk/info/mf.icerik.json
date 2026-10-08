@@ -55,7 +55,7 @@
    "zincir": "off-chain",
    "nedir": "BTC’s last minute sets how fast keycaps fall.",
    "nasil": [
-    "Range = (highest − lowest) ÷ last price over the last 60 seconds.",
+    "Range = (highest - lowest) ÷ last price over the last 60 seconds.",
     "One row takes 760 ms ÷ (1 + 10 × range in %), between 160 and 760 ms.",
     "A calm 0.02% minute: about 0.63 seconds a row. A 0.3% minute: 0.19 seconds."
    ],

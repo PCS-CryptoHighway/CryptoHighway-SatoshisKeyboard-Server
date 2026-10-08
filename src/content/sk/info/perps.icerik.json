@@ -8,7 +8,7 @@
    "nedir": "Big positions opening and liquidations among this game’s players, beside the chart. Design, not in the game yet: the same flow read from an on-chain perps exchange.",
    "nasil": [
     "Positions of $1,000 or more on BTC, ETH, SOL and JUP: a tenth of the biggest position a new player can open today (the $10,000 starter pack at 1x). Each row shows market, side, leverage and a size band, never a name or an account.",
-    "A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.",
+    "A position is liquidated when the price crosses its liquidation price: entry × (1 - (1 ÷ leverage - 0.2%)) for a long, entry × (1 + (1 ÷ leverage - 0.2%)) for a short.",
     "The header adds up the size of every position liquidated on each side over the last 10 minutes, big or small.",
     "Everyone sees the same flow, so it is information, not an edge. A big liquidation also appears in world chat as a system line."
    ],

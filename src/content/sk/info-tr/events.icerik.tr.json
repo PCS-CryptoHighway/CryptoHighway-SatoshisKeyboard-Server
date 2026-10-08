@@ -24,7 +24,7 @@
    "nasil": [
     "YES fiyatı + NO fiyatı = $1.",
     "Pay = harcadığın ÷ fiyat.",
-    "Haklıysan kârın: pay × $1 − harcadığın."
+    "Haklıysan kârın: pay × $1 - harcadığın."
    ],
    "prototip": "Olay sözleşmeleri henüz oyunda değil; bu sayfa tasarımı anlatır."
   }

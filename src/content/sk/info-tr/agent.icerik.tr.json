@@ -41,7 +41,7 @@
    "nasil": [
     "Kısa, her kademede: fiyat, 1 saatlik ve 15 dakikalık değişim, saatin aralığı ve bir eğilim: yukarı, aşağı ya da yatay.",
     "Saat %0,25'ten az hareket ettiyse ve EMA 20 ile EMA 50 birbirine %0,04 yakınsa yatay.",
-    "Derin, Ancient'tan: bir dakikalık kapanışlarda EMA 20 ile EMA 50, bir dakikalık oynaklık (son 60 getirinin standart sapması), son 14 dakikanın ortalama gerçek aralığı, destek ve direnç olarak saatin dibi ve tepesi ve kaldıracındaki likidasyon mesafesi (100 ÷ kaldıraç − %0,2).",
+    "Derin, Ancient'tan: bir dakikalık kapanışlarda EMA 20 ile EMA 50, bir dakikalık oynaklık (son 60 getirinin standart sapması), son 14 dakikanın ortalama gerçek aralığı, destek ve direnç olarak saatin dibi ve tepesi ve kaldıracındaki likidasyon mesafesi (100 ÷ kaldıraç - %0,2).",
     "Okuma betimler. Asla işlem önermez, asla işlem açmaz."
    ],
    "prototip": "SK·AI piyasa okuması henüz oyunda değil; bu sayfa tasarımı anlatır.",

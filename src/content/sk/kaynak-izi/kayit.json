@@ -7104,8 +7104,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Jupiter Perps liquidation price shown as entry × (1 ∓ (1/leverage − 0.2%)).",
-     "tr": "Jupiter Perps likidasyon fiyatı giriş × (1 ∓ (1/kaldıraç − %0,2)) diye gösterilir."
+     "en": "Jupiter Perps liquidation price shown as entry × (1 ∓ (1/leverage - 0.2%)).",
+     "tr": "Jupiter Perps likidasyon fiyatı giriş × (1 ∓ (1/kaldıraç - %0,2)) diye gösterilir."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · liquidation",

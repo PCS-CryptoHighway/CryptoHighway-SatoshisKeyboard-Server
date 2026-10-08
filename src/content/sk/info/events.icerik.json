@@ -28,7 +28,7 @@
    "nasil": [
     "YES price + NO price = $1.",
     "Shares = what you spend ÷ the price.",
-    "Your profit if right: shares × $1 − what you spent."
+    "Your profit if right: shares × $1 - what you spent."
    ],
    "prototip": "Event contracts aren’t in the game yet; this page describes the design.",
    "urun": "Jupiter Predict order book.",

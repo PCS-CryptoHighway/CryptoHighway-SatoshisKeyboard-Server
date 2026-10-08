@@ -39,7 +39,7 @@
    "nedir": "Galibiyetle yükselen, mağlubiyetle düşen bir puan.",
    "nasil": [
     "Herkes 1.200'den başlar.",
-    "Değişim = 32 × (sonuç − beklenen sonuç); beklenen = 1 ÷ (1 + 10^((onun puanı − seninki) ÷ 400)).",
+    "Değişim = 32 × (sonuç - beklenen sonuç); beklenen = 1 ÷ (1 + 10^((onun puanı - seninki) ÷ 400)).",
     "Güçlü rakibi yenmek daha çok kazandırır; zayıfa yenilmek daha çok kaybettirir.",
     "Ligler: Copper, 1.100'den Iron, 1.300'den Steel, 1.500'den Titanium, 1.700'den Obsidian, 1.900'den Genesis."
    ],

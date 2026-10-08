@@ -144,7 +144,7 @@
     "After 5 trades your own cutoff opens: 1.5×, 2× or 2.5× your average, never past the close. Reliable around 100 trades.",
     "No % in time: logged as missed. Away from the app: valid, not an error. App open: error, counted in the scorecard.",
     "Rule record: not measured yet. Your campaign counts it live.",
-    "Every fill pays a 0.1% fee in VIRTUAL $. Result = gross − fees. No slippage."
+    "Every fill pays a 0.1% fee in VIRTUAL $. Result = gross - fees. No slippage."
    ],
    "prototip": "Education · VIRTUAL $ · not investment advice.",
    "kararRef": "Pilot P02 · T022 ⓘ sheet (icerik/pilotlar/P02-T022-pozisyon-boyutu.html k6(), HOLD 2 sa · 8 mum; data-en/data-tr) · DERSLER KARAR 3, 6, 7(b), 10, 12, 14 · ilk madde KARAR 12 ile netleşti (sinyal işlem açmaz: 'opens a long' → 'is a long signal') · TRAIN-MIMARI-NOTU §3.6 sinyal-seferi"
@@ -196,7 +196,7 @@
     "Size: VIRTUAL $1,000 per entry. Later entry, wider stop, more at risk.",
     "Every fill pays a 0.1% fee in VIRTUAL $.",
     "R = net result ÷ risk. Risk = loss at your stop, entry and stop fees included.",
-    "Point in move = (entry − start) ÷ (peak − start); peak = furthest price after the start, until the round ends."
+    "Point in move = (entry - start) ÷ (peak - start); peak = furthest price after the start, until the round ends."
    ],
    "prototip": "Live Binance prices. Education · VIRTUAL $ · not investment advice.",
    "kararRef": "Pilot P05 · T030 ⓘ sheet (icerik/pilotlar/P05-T030-gec-giris.html kare 6; data-en/data-tr) · ATR tanımı DERSLER KARAR 34 ile Wilder (kaynak izi AT5HM347; pilot 'son 14 kapanmış mum' diyordu) · DERSLER KARAR 3, 6, 10 · TRAIN-MIMARI-NOTU §3.6 tp-sl-tur"
@@ -243,8 +243,8 @@
    "nasil": [
     "Isolated margin: only this margin can be lost.",
     "m = 0.4% maintenance (Binance tier 1).",
-    "Liquidation price, long: entry × (1 − 1/L) ÷ (1 − m); short: entry × (1 + 1/L) ÷ (1 + m).",
-    "Quick read: distance ≈ 1/L − m.",
+    "Liquidation price, long: entry × (1 - 1/L) ÷ (1 - m); short: entry × (1 + 1/L) ÷ (1 + m).",
+    "Quick read: distance ≈ 1/L - m.",
     "Every fill pays a 0.1% fee in VIRTUAL $: opening fee from your balance, not your margin; closing fee from P&L.",
     "Liquidation takes all margin, exit fee inside.",
     "Funding at each funding time: size × mark price × the real rate; above 0 longs pay shorts, below 0 the reverse. It comes from your balance first, then from margin. No fee.",

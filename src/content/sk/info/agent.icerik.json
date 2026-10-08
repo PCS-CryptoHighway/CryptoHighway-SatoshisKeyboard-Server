@@ -49,7 +49,7 @@
    "nasil": [
     "Brief, every tier: price, change over 1 hour and over 15 minutes, the hour’s range, and a lean: up, down or sideways.",
     "Sideways when the hour moved less than 0.25% and EMA 20 and EMA 50 sit within 0.04% of each other.",
-    "Deep, from Ancient: EMA 20 against EMA 50 on one-minute closes, one-minute volatility (the standard deviation of the last 60 returns), the average true range of the last 14 minutes, the hour’s low and high as support and resistance, and the liquidation distance at your leverage (100 ÷ leverage − 0.2%).",
+    "Deep, from Ancient: EMA 20 against EMA 50 on one-minute closes, one-minute volatility (the standard deviation of the last 60 returns), the average true range of the last 14 minutes, the hour’s low and high as support and resistance, and the liquidation distance at your leverage (100 ÷ leverage - 0.2%).",
     "A reading describes. It never recommends a trade and never opens one."
    ],
    "prototip": "The SK·AI market reading isn’t in the game yet; this page describes the design.",

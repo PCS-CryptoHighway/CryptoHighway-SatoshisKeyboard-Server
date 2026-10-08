@@ -251,7 +251,7 @@
     "Loss dims it and lets off steam.",
     "Visual only: effects never change the rules."
    ],
-   "prototip": "Drawn on your device from your position’s live PnL; below −1% the keyboard lets off steam. It changes nothing on the game server.",
+   "prototip": "Drawn on your device from your position’s live PnL; below -1% the keyboard lets off steam. It changes nothing on the game server.",
    "urun": "Client-side effect.",
    "urunKarari": true,
    "kararRef": "First presentation · fun on every screen"

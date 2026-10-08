@@ -47,7 +47,7 @@
    "nedir": "A rating that rises with wins and falls with losses.",
    "nasil": [
     "Everyone starts at 1,200.",
-    "Change = 32 × (result − expected result); expected = 1 ÷ (1 + 10^((their rating − yours) ÷ 400)).",
+    "Change = 32 × (result - expected result); expected = 1 ÷ (1 + 10^((their rating - yours) ÷ 400)).",
     "Beating a stronger opponent gains more; losing to a weaker one costs more.",
     "Leagues: Copper, Iron from 1,100, Steel from 1,300, Titanium from 1,500, Obsidian from 1,700, Genesis from 1,900."
    ],

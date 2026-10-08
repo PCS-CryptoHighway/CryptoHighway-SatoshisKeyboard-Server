@@ -128,7 +128,7 @@
     "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5×, 2× ya da 2,5×'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
     "Süre dolarsa deftere kaçırıldı yazılır. Uygulama dışındayken: geçerli, hataya sayılmaz. Uygulama açıkken: hata, karnede sayılır.",
     "Kural kaydı: henüz ölçülmedi. Seferin bunu canlı sayar.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $). Sonuç = brüt − ücret. Kayma yok."
+    "Her dolum %0,1 ücret öder (VIRTUAL $). Sonuç = brüt - ücret. Kayma yok."
    ],
    "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   },
@@ -174,7 +174,7 @@
     "Büyüklük: giriş başına VIRTUAL $1.000. Geç giriş, geniş stop, daha çok risk.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
     "R = net sonuç ÷ risk. Risk = stop'ta kaybın, giriş ve stop ücretleri dahil.",
-    "Hareketteki yer = (giriş − baş) ÷ (zirve − baş); zirve = baştan sonra, tur bitene dek en uç fiyat."
+    "Hareketteki yer = (giriş - baş) ÷ (zirve - baş); zirve = baştan sonra, tur bitene dek en uç fiyat."
    ],
    "prototip": "Canlı Binance fiyatı. Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
   },
@@ -215,8 +215,8 @@
    "nasil": [
     "İzole teminat: yalnız bu teminat kaybedilebilir.",
     "m = %0,4 bakım teminatı (Binance 1. kademe).",
-    "Likidasyon fiyatı, long: giriş × (1 − 1/L) ÷ (1 − m); short: giriş × (1 + 1/L) ÷ (1 + m).",
-    "Kısa yol: mesafe ≈ 1/L − m.",
+    "Likidasyon fiyatı, long: giriş × (1 - 1/L) ÷ (1 - m); short: giriş × (1 + 1/L) ÷ (1 + m).",
+    "Kısa yol: mesafe ≈ 1/L - m.",
     "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti kâr/zarardan düşer.",
     "Likidasyon tüm teminatı alır, çıkış ücreti içinde.",
     "Her fonlama anında fonlama: adet × mark fiyatı × gerçek oran; oran 0'dan büyükse long short'a öder, küçükse tersi. Önce bakiyeden, yetmezse teminattan düşer. Ücret yok.",

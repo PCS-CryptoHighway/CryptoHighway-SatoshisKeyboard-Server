@@ -191,7 +191,7 @@
     "Zarar onu karartır ve buhar salar.",
     "Yalnız görsel: efektler kuralları asla değiştirmez."
    ],
-   "prototip": "Pozisyonunun canlı PnL'inden, cihazında çizilir; PnL %−1'in altına inince klavye buhar salar. Oyun sunucusunda hiçbir şeyi değiştirmez."
+   "prototip": "Pozisyonunun canlı PnL'inden, cihazında çizilir; PnL %-1'in altına inince klavye buhar salar. Oyun sunucusunda hiçbir şeyi değiştirmez."
   }
  }
 }

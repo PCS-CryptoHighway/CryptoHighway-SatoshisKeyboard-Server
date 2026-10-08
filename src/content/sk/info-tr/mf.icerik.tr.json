@@ -43,7 +43,7 @@
    "baslik": "Düşme hızı",
    "nedir": "Tuşların düşme hızını BTC'nin son dakikası belirler.",
    "nasil": [
-    "Aralık = son 60 saniyede (en yüksek − en düşük) ÷ son fiyat.",
+    "Aralık = son 60 saniyede (en yüksek - en düşük) ÷ son fiyat.",
     "Bir sıra 760 ms ÷ (1 + 10 × yüzde aralık) sürer, 160–760 ms arası.",
     "Sakin bir %0,02 dakikası: sıra başına ~0,63 saniye. %0,3 dakikası: 0,19 saniye."
    ],

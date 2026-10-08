@@ -42,7 +42,7 @@ export const BADGE_SETS: BadgeSetDefinition[] = [
       paragonLevel: 1000,
       displayName: 'Ultimate Master Badge',
       description:
-        'Equip all 3 core LFA items to unlock this badge. Grants ULTIMATE_MASTER passive at Paragon 1000 level.',
+        'Equip any 3 LFA items to unlock this badge; Paragon 1000 is its rank and frame. The passive comes only from an item you own and runs at your highest owned copy\'s level (no copy: it sleeps). ULTIMATE_MASTER pays its bonus as Gold, up to 1,000 Gold a day.',
     },
   },
 ];

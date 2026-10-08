@@ -71,7 +71,7 @@
     "Default: at most 1 push a day; rest to the bell.",
     "Leave the app: the server runs your open trade.",
     "Every fill pays a 0.1% fee in VIRTUAL $.",
-    "Result = gross − fees. No slippage.",
+    "Result = gross - fees. No slippage.",
     "Rule record: not measured yet.",
     "Your campaign counts it live.",
     "No connection: OFFLINE, nothing opens."
@@ -132,7 +132,7 @@
     "Varsayılan: günde en çok 1 push; gerisi zile.",
     "Uygulamadan çık: açık işlemini sunucu sürdürür.",
     "Her dolum %0,1 ücret öder (VIRTUAL $).",
-    "Sonuç = brüt − ücret. Kayma yok.",
+    "Sonuç = brüt - ücret. Kayma yok.",
     "Kural kaydı: henüz ölçülmedi.",
     "Seferin bunu canlı sayar.",
     "Bağlantı yoksa: ÇEVRİMDIŞI, işlem açılmaz."

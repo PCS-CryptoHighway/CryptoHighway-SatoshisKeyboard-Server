@@ -134,9 +134,9 @@
     "tr": "Bu emir defterine 10.000 sat. Kaymayı tahmin et."
    },
    "secenekler": [
-    { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
-    { "id": "yuzde-0-1", "metin": { "en": "−0.1%", "tr": "−%0,1" } },
-    { "id": "yuzde-1", "metin": { "en": "−1%", "tr": "−%1" } }
+    { "id": "yuzde-0-01", "metin": { "en": "-0.01%", "tr": "-%0,01" } },
+    { "id": "yuzde-0-1", "metin": { "en": "-0.1%", "tr": "-%0,1" } },
+    { "id": "yuzde-1", "metin": { "en": "-1%", "tr": "-%1" } }
    ],
    "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
    "neden": {
@@ -153,9 +153,9 @@
     "tr": "Bu emir defterine 10.000 sat. Kaymayı tahmin et."
    },
    "secenekler": [
-    { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
-    { "id": "yuzde-0-1", "metin": { "en": "−0.1%", "tr": "−%0,1" } },
-    { "id": "yuzde-1", "metin": { "en": "−1%", "tr": "−%1" } }
+    { "id": "yuzde-0-01", "metin": { "en": "-0.01%", "tr": "-%0,01" } },
+    { "id": "yuzde-0-1", "metin": { "en": "-0.1%", "tr": "-%0,1" } },
+    { "id": "yuzde-1", "metin": { "en": "-1%", "tr": "-%1" } }
    ],
    "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
    "neden": {
@@ -172,9 +172,9 @@
     "tr": "Bu emir defterine 10.000 sat. Kaymayı tahmin et."
    },
    "secenekler": [
-    { "id": "yuzde-0-01", "metin": { "en": "−0.01%", "tr": "−%0,01" } },
-    { "id": "yuzde-0-1", "metin": { "en": "−0.1%", "tr": "−%0,1" } },
-    { "id": "yuzde-1", "metin": { "en": "−1%", "tr": "−%1" } }
+    { "id": "yuzde-0-01", "metin": { "en": "-0.01%", "tr": "-%0,01" } },
+    { "id": "yuzde-0-1", "metin": { "en": "-0.1%", "tr": "-%0,1" } },
+    { "id": "yuzde-1", "metin": { "en": "-1%", "tr": "-%1" } }
    ],
    "puanlama": { "kural": "kilit-sonrasi-kayma-log-puan" },
    "neden": {

@@ -482,7 +482,7 @@ export function varsayilanOrtam(): TurOrtami {
 
 // ─── Metin (zil satırları; ders metni değil — i18n `train.json` TS-3'te) ────
 
-const dolar = (p1x: number) => `${p1x < 0 ? '−' : '+'}$${(Math.abs(p1x) / 100).toFixed(2)}`;
+const dolar = (p1x: number) => `${p1x < 0 ? '-' : '+'}$${(Math.abs(p1x) / 100).toFixed(2)}`;
 
 function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: string, durum: TrainTurDurumu): Record<TrainDil, TrainBildirimMetni> {
   if (durum === 'VOID') {
