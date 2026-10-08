@@ -4,8 +4,8 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "c521a8a66d3c0c3b162860544cd6267adebb1093",
-   "dal": "origin/sk-k6-birlesim-6",
+   "commit": "b6ae46b14f6ee20584a57b84d73123c311a183b6",
+   "dal": "b6ae46b1",
    "kirli": false,
    "tarih": "2026-10-08"
   },
@@ -18,7 +18,8 @@
    "anahtar": "düz; `sk.<grup>.` ön eki atılır; keySeparator: false (iç içe olamaz: önek çakışması)",
    "yerTutucu": "{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)",
    "yuzde": "yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen",
-   "bekleyen": "iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)"
+   "bekleyen": "iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)",
+   "onaysiz": "TR'si var ama onayı yok (yazan onaylamaz, KARAR 23/79): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez"
   },
   "diller": [
    "en",
@@ -27,7 +28,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 942,
+  "anahtar": 998,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -49,6 +50,8 @@
    "klavye": 1,
    "zaman": 1,
    "ajan": 131,
+   "boards": 31,
+   "kesimKayit": 25,
    "pro": 8,
    "caravan": 7,
    "ors": 84,
@@ -57,6 +60,66 @@
   },
   "bekleyen": {
    "tr": []
+  },
+  "onaysiz": {
+   "tr": [
+    "boards:grup.ranked",
+    "boards:grup.fun",
+    "boards:grup.odulsuz",
+    "boards:kulvar.tradeAvg",
+    "boards:kulvar.account",
+    "boards:kulvar.team",
+    "boards:kulvar.play",
+    "boards:kulvar.arcade",
+    "boards:kulvar.manip",
+    "boards:kulvar.lfa",
+    "boards:kulvar.mergeFall",
+    "boards:kulvar.arena",
+    "boards:kulvar.volume",
+    "boards:kulvar.winRate",
+    "boards:donem.gunluk",
+    "boards:donem.haftalik",
+    "boards:donem.aylik",
+    "boards:donem.tumZamanlar",
+    "boards:puan",
+    "boards:sirada",
+    "boards:odul.h2oGold",
+    "boards:katil.ranked",
+    "boards:katil.play",
+    "boards:katil.arcade",
+    "boards:katil.manip",
+    "boards:katil.lfa",
+    "boards:katil.mergeFall",
+    "boards:katil.arena",
+    "boards:kurulmamis",
+    "boards:tahtaYok",
+    "boards:okunamadi",
+    "kesimKayit:kayitlarAcik",
+    "kesimKayit:baslik",
+    "kesimKayit:keys",
+    "kesimKayit:h2o",
+    "kesimKayit:gold",
+    "kesimKayit:h2oDeger",
+    "kesimKayit:goldDeger",
+    "kesimKayit:enIyi",
+    "kesimKayit:yok",
+    "kesimKayit:odulYok",
+    "kesimKayit:h2oArti",
+    "kesimKayit:goldArti",
+    "kesimKayit:kulvar.tradeAvg",
+    "kesimKayit:kulvar.account",
+    "kesimKayit:kulvar.team",
+    "kesimKayit:kulvar.play",
+    "kesimKayit:kulvar.arcade",
+    "kesimKayit:kulvar.manip",
+    "kesimKayit:kulvar.lfa",
+    "kesimKayit:kulvar.mergeFall",
+    "kesimKayit:kulvar.arena",
+    "kesimKayit:kulvar.weeklyTradeAvg",
+    "kesimKayit:kulvar.weeklyAccount",
+    "kesimKayit:kulvar.monthlyTradeAvg",
+    "kesimKayit:kulvar.monthlyAccount"
+   ]
   },
   "yerTutucu": {
    "iz:sonOlcum": {
@@ -740,6 +803,64 @@
     ]
    },
    "terminal:klavye.batarya": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "boards:puan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "boards:sirada": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "boards:odul.h2oGold": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
+    ]
+   },
+   "kesimKayit:h2oDeger": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "kesimKayit:goldDeger": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "kesimKayit:h2oArti": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "kesimKayit:goldArti": {
     "en": [
      "%@"
     ],

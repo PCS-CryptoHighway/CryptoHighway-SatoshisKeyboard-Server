@@ -6,7 +6,7 @@ mutasyon DEPO AĞACINDA yapılır ve her adımdan sonra `git checkout HEAD --`
 ile geri alınır. Başlamadan önce ilgili yollar temiz olmalıdır (commit'siz iş
 kaybolmasın) — değilse sınav 2 döner.
 
-  T0 KONTROL — dokunulmamış ağaç                           → 6/6 yeşil
+  T0 KONTROL — dokunulmamış ağaç                           → 7/7 yeşil (A6 ile, Blok 104)
   T1 eski 244'lük katalog (origin/sk 6df614c7)              → A1 A2 A3 A4
   T2 bir TR değeri değişir                                  → A1 A4
   T3 manifest özgün belirteci `%@` → `%d`                   → A1 A4
@@ -17,6 +17,9 @@ kaybolmasın) — değilse sınav 2 döner.
   T8 iOS okunamaz (CHW_IOS_KOK yok)                         → süit kırmızı (atlanmaz)
   T9 Server'da doğan grubun (manifest `serverDogumlu`, ör. `train`) TR anahtarı silinir → A1
      (TS-K 2026-10-02; TS-3 açığı: iOS'ta karşılığı olmayan grubun TR'si de denetlenir)
+  T10 onaysız anahtarın TR JSON satırı silinir (defter "TR var" der)    → A1 A2 A4 A6  (Blok 104)
+  T11 onaysız anahtar bekleyen'e de yazılır (iki defter kesişir)        → A1 A5 A6
+  T12 onaysız defterine iOS'ta olmayan anahtar girer (bayat defter)     → A1 A6
 
 Koşum (test ortamı, `_test` DB kilidi için): python3 tools/nobet/sk_i18n_ayna_mutasyon.py
 Karne: tools/nobet/sk-i18n-ayna-mutasyon-karnesi.txt
@@ -104,6 +107,27 @@ def t8_ios_yok(env):
     env.pop("CHW_IOS_REF", None)
 
 
+def _onaysiz_ilk():
+    liste = json.loads(MANIFEST.read_text(encoding="utf-8"))["i18n"]["onaysiz"]["tr"]
+    assert liste, "T10–T12 çapası: onaysiz.tr boş"
+    g, k = liste[0].split(":", 1)
+    return liste[0], g, k
+
+
+def t10_onaysiz_tr_silinir(_):
+    _, g, k = _onaysiz_ilk()
+    js(EV / "tr" / f"{g}.json", lambda d: d.pop(k))
+
+
+def t11_onaysiz_bekleyen(_):
+    o, _, _ = _onaysiz_ilk()
+    js(MANIFEST, lambda m: m["i18n"].__setitem__("bekleyen", {"tr": [o]}))
+
+
+def t12_onaysiz_bayat(_):
+    js(MANIFEST, lambda m: m["i18n"]["onaysiz"]["tr"].append("bar:yok.boyle.anahtar"))
+
+
 MUTASYONLAR = [
     ("T1", "eski 244'lük katalog geri döner", t1_eski, {"A1", "A2", "A3", "A4"}),
     ("T2", "bir TR değeri değişir", t2_tr, {"A1", "A4"}),
@@ -114,6 +138,9 @@ MUTASYONLAR = [
     ("T7", "üreticinin %% onarımı geri alınır", t7_uretici, {"A1"}),
     ("T8", "iOS okunamaz", t8_ios_yok, {"SÜİT"}),
     ("T9", "Server'da doğan grubun TR anahtarı silinir", t9_server_dogan_tr, {"A1"}),
+    ("T10", "onaysız anahtarın TR JSON satırı silinir", t10_onaysiz_tr_silinir, {"A1", "A2", "A4", "A6"}),
+    ("T11", "onaysız anahtar bekleyen'e de yazılır", t11_onaysiz_bekleyen, {"A1", "A5", "A6"}),
+    ("T12", "onaysız defterine iOS'ta olmayan anahtar girer", t12_onaysiz_bayat, {"A1", "A6"}),
 ]
 
 
@@ -147,9 +174,9 @@ def main():
     yakalanan = 0
     try:
         gecen, kirmizi, _ = kos(dict(os.environ))
-        ok = gecen == 6 and not kirmizi
+        ok = gecen == 7 and not kirmizi
         kacak += not ok
-        satirlar.append(f"T0 · KONTROL dokunulmamış ağaç → {'YEŞİL 6/6' if ok else f'KIRMIZI ✕ {sorted(kirmizi)}'}")
+        satirlar.append(f"T0 · KONTROL dokunulmamış ağaç → {'YEŞİL 7/7' if ok else f'KIRMIZI ✕ {sorted(kirmizi)}'}")
         for ad, tarif, fn, beklenen in MUTASYONLAR:
             env = dict(os.environ)
             try:

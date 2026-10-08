@@ -29,6 +29,11 @@ dosyalarda yaşar.
   I6 MANİFEST — `src/content/sk/index.json` › `i18n`: toplam anahtar ve grup
      başına sayı dosyalardan sayılanla birebir (elle yazılmış sayı
      dosyalarla ayrışırsa kırmızı).
+  I7 ONAYSIZ — manifest › `i18n.onaysiz.tr` (Blok 104, KARAR 79): TR'si var
+     ama onayı olmayan anahtarın defteri (yazan onaylamaz). Her girdi
+     `grup:anahtar`, EN'de VE TR'de var (TR'si yoksa bu defter değil,
+     bekleyen'dir), yinelenmez, bekleyen ile kesişmez. Liste tüketiciyi
+     değiştirmez (TR gösterilir); onay = okuyanın satırı listeden çıkarması.
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: EN klasörü ya da manifest yoksa nöbet 2 döner.
 ⚠ iOS ile fark bu nöbetin değil: `tests/sk/i18n-tohum-ayna.test.ts` (A1–A5)
@@ -103,6 +108,27 @@ def main() -> int:
         elif k in katalog["tr"].get(g, {}):
             ihlaller.append(f"I2 PARİTE: bekleyen {b} TR'de var (bayat bekleyen)")
 
+    # ── I7 · onaysız defteri ─────────────────────────────────────────────
+    try:
+        onaysiz_tr = list(((_m.get("onaysiz") or {}).get("tr")) or [])
+    except AttributeError:
+        onaysiz_tr = []
+    gorulen: set[str] = set()
+    for o in onaysiz_tr:
+        if not isinstance(o, str) or ":" not in o or o.startswith(":"):
+            ihlaller.append(f"I7 ONAYSIZ: {o!r} `grup:anahtar` değil")
+            continue
+        if o in gorulen:
+            ihlaller.append(f"I7 ONAYSIZ: {o} yineleniyor")
+        gorulen.add(o)
+        g, _, k = o.partition(":")
+        if k not in katalog["en"].get(g, {}):
+            ihlaller.append(f"I7 ONAYSIZ: {o} EN'de yok (bayat defter)")
+        elif k not in katalog["tr"].get(g, {}):
+            ihlaller.append(f"I7 ONAYSIZ: {o} TR'de yok (TR'si olmayan anahtar bekleyen'dir, onaysız değil)")
+        if o in bekleyen_tr:
+            ihlaller.append(f"I7 ONAYSIZ: {o} bekleyen'de de var (iki defter kesişemez)")
+
     yer_tutuculu: set[str] = set()
     for g in sorted(en_g | tr_g):
         en = katalog["en"].get(g, {})
@@ -166,7 +192,7 @@ def main() -> int:
 
     toplam = sum(len(d) for d in katalog["en"].values())
     print(f"✅ SK I18N PARİTE TUTUYOR — {toplam - len(bekleyen_tr)}/{toplam} anahtar EN+TR · "
-          f"TR bekleyen {len(bekleyen_tr)} · {len(en_g)} grup · "
+          f"TR bekleyen {len(bekleyen_tr)} · TR onaysız {len(onaysiz_tr)} · {len(en_g)} grup · "
           f"boş 0 · yer tutuculu {len(yer_tutuculu)} (EN=TR).")
     return 0
 

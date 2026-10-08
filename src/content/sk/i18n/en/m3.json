@@ -119,11 +119,9 @@
  "piyasa.mezun.toplandi": "RAISED OF",
  "piyasa.once": "AGO",
  "piyasa.pozisyon.bedel": "COST",
- "piyasa.pozisyon.denemeBitti": "TRIAL ENDED",
  "piyasa.pozisyon.giris": "ENTRY",
  "piyasa.pozisyon.kapandi": "CLOSED",
  "piyasa.pozisyon.kapat": "CLOSE",
- "piyasa.pozisyon.klavyeKaybedildi": "KEYBOARD LOST",
  "piyasa.pozisyon.likide": "LIQUIDATED",
  "piyasa.pozisyon.liq": "LIQUIDATION",
  "piyasa.pozisyon.mark": "MARK",
@@ -140,5 +138,7 @@
  "piyasa.vested": "VESTED",
  "piyasa.emir.eksik": "ENTER A PRICE AND A SIZE FIRST",
  "piyasa.form.eksik": "NAME 2–24 · TICKER 2–8 FIRST",
- "piyasa.serit.defter": "BOOK"
+ "piyasa.serit.defter": "BOOK",
+ "piyasa.pozisyon.denemeBitti": "TRIAL ENDED",
+ "piyasa.pozisyon.klavyeKaybedildi": "KEYBOARD LOST"
 }
