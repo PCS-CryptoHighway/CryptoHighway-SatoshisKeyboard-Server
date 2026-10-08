@@ -2,6 +2,8 @@
  "grafik.baslik": "{{p1}} / USDT · 1 DK",
  "sonGorulen": "son görülen {{p1}} · {{p2}} sn",
  "grafik.canliYok": "ÇEVRİMDIŞI · canlı fiyat yok",
+ "grafik.bekliyor": "Grafik yükleniyor…",
+ "grafik.cizimYok": "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte",
  "sonGorulenKisa": "son görülen · {{p1}} sn",
  "baglaniyor": "Canlı fiyata bağlanıyor · en çok 8 sn",
  "kapali": "Terminal bu sunucuda henüz açık değil.",

@@ -2,6 +2,8 @@
  "grafik.baslik": "{{p1}} / USDT · 1 MIN",
  "sonGorulen": "last seen {{p1}} · {{p2}} s",
  "grafik.canliYok": "OFFLINE · no live price",
+ "grafik.bekliyor": "Loading the chart…",
+ "grafik.cizimYok": "CHART OFFLINE · live price above",
  "sonGorulenKisa": "last seen · {{p1}} s",
  "baglaniyor": "Connecting to live prices · up to 8 s",
  "kapali": "The terminal is not open on this server yet.",

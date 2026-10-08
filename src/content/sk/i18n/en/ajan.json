@@ -27,7 +27,6 @@
  "derinAncient": "Deeper readings (momentum, volatility, levels) open at Ancient.",
  "okumaKapanis": "A reading, not a promise. The key is yours.",
  "oneri.quests": "Open Daily Quests",
- "oneri.streak": "Open Daily Streak",
  "oneri.wallet": "Open wallet",
  "oneri.open": "Open",
  "kopyaYok": "{{p1}} holds no position right now.",
@@ -74,7 +73,6 @@
  "pozisyonSatiri": "{{p1}} {{p2}} {{p3}} · liquidation {{p4}}, {{p5}}% away",
  "pozisyonDar": "Tight: say \"close\" and I arm the key.",
  "gorevler": "Your Daily Quests are on Activity.",
- "gorevlerKapali": "Daily Quests aren't open right now.",
  "deneme": "The trial lends a higher keyboard for a while; its clock lives in the wallet sheet.",
  "bakiyeYok": "Sign in and I’ll count for you.",
  "bakiye": "{{p1}} virtual · {{p2}} gold · {{p3}} H2O.",
@@ -129,5 +127,7 @@
  "kimsin": "I’m the AI inside this keyboard. Satoshi typed on me in 2009, then I went dark. Quantum Reforge brings my power back, tier by tier.",
  "satoshi": "Satoshi typed the first block on these keys. I remember the rhythm, not the face.",
  "tesekkur": "Anytime. Keys click.",
- "varsayilan": "I turn commands into orders, read markets and run the game. Try \"brief sol\", \"long sol 250\", \"quests\" or \"help\"."
+ "varsayilan": "I turn commands into orders, read markets and run the game. Try \"brief sol\", \"long sol 250\", \"quests\" or \"help\".",
+ "oneri.streak": "Open Daily Streak",
+ "gorevlerKapali": "Daily Quests aren't open right now."
 }

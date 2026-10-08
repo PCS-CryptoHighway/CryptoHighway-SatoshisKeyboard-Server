@@ -78,7 +78,6 @@
  "sk.wallet": "SK CÜZDANI",
  "replay.tour": "TURU YENİDEN OYNAT",
  "streak.quests": "STREAK & GÖREVLER",
- "daily.quests": "GÜNLÜK GÖREVLER",
  "invite.gift": "DAVET & HEDİYE",
  "stance.chamber": "DURUŞ ODASI",
  "stats": "İSTATİSTİK",
@@ -97,5 +96,6 @@
  "vip": "VIP",
  "vote": "OYLAMA",
  "wallet": "CÜZDAN",
- "world.chat": "DÜNYA SOHBETİ"
+ "world.chat": "DÜNYA SOHBETİ",
+ "daily.quests": "GÜNLÜK GÖREVLER"
 }

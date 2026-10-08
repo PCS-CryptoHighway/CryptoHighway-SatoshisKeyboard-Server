@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "edf9a92605ad7f8107e8fae9214951ec72f39c1e",
-   "dal": "sk",
+   "commit": "c521a8a66d3c0c3b162860544cd6267adebb1093",
+   "dal": "origin/sk-k6-birlesim-6",
    "kirli": false,
-   "tarih": "2026-10-06"
+   "tarih": "2026-10-08"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -27,7 +27,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 936,
+  "anahtar": 938,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -45,7 +45,7 @@
    "arcade": 47,
    "events": 23,
    "rozet": 6,
-   "terminal": 127,
+   "terminal": 129,
    "klavye": 1,
    "zaman": 1,
    "ajan": 131,

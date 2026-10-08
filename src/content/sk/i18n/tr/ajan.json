@@ -27,7 +27,6 @@
  "derinAncient": "Derin okuma (momentum, oynaklık, seviyeler) Ancient'ta açılır.",
  "okumaKapanis": "Bir okuma, söz değil. Tuş senin.",
  "oneri.quests": "Günlük Görevleri aç",
- "oneri.streak": "Daily Streak'i aç",
  "oneri.wallet": "Cüzdanı aç",
  "oneri.open": "Aç",
  "kopyaYok": "{{p1}} şu an pozisyon tutmuyor.",
@@ -74,7 +73,6 @@
  "pozisyonSatiri": "{{p1}} {{p2}} {{p3}} · likidasyon {{p4}}, %{{p5}} uzakta",
  "pozisyonDar": "Dar: \"close\" de, tuşu kurayım.",
  "gorevler": "Günlük Görevlerin Activity'de.",
- "gorevlerKapali": "Günlük Görevler şu an açık değil.",
  "deneme": "Deneme bir süreliğine üst bir klavye ödünç verir; saati cüzdan sayfasında.",
  "bakiyeYok": "Giriş yap, senin için sayayım.",
  "bakiye": "{{p1}} sanal · {{p2}} gold · {{p3}} H2O.",
@@ -129,5 +127,7 @@
  "kimsin": "Bu klavyenin içindeki AI'yım. Satoshi 2009'da benimle yazdı, sonra karardım. Quantum Reforge gücümü kademe kademe geri getirir.",
  "satoshi": "Satoshi ilk bloğu bu tuşlarda yazdı. Ritmi hatırlıyorum, yüzü değil.",
  "tesekkur": "Ne zaman istersen. Tuşlar tıklar.",
- "varsayilan": "Komutları emre çeviririm, piyasa okurum, oyunu yürütürüm. \"brief sol\", \"long sol 250\", \"quests\" ya da \"help\" dene."
+ "varsayilan": "Komutları emre çeviririm, piyasa okurum, oyunu yürütürüm. \"brief sol\", \"long sol 250\", \"quests\" ya da \"help\" dene.",
+ "oneri.streak": "Daily Streak'i aç",
+ "gorevlerKapali": "Günlük Görevler şu an açık değil."
 }

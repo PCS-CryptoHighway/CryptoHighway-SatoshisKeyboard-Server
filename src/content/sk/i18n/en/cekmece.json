@@ -78,7 +78,6 @@
  "sk.wallet": "SK WALLET",
  "replay.tour": "REPLAY TOUR",
  "streak.quests": "STREAK & QUESTS",
- "daily.quests": "DAILY QUESTS",
  "invite.gift": "INVITE & GIFT",
  "stance.chamber": "STANCE CHAMBER",
  "stats": "STATS",
@@ -97,5 +96,6 @@
  "vip": "VIP",
  "vote": "VOTE",
  "wallet": "WALLET",
- "world.chat": "WORLD CHAT"
+ "world.chat": "WORLD CHAT",
+ "daily.quests": "DAILY QUESTS"
 }
