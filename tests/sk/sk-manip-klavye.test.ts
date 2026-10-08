@@ -22,6 +22,8 @@
  *  MK8 — eski satır (klavye/sebep sütunu boş) → DTO `keyboard: null`,
  *        `closeReason: null`; uydurulmaz.
  *  MK9 — kilit altında klavye değiştiyse 409 KEYBOARD_CHANGED; para/gold aynı.
+ *  MK0 — saf sınırlar: büyüklük = teminat × kaldıraç (kesirli dahil), ödeme
+ *        1×'te satışın tamamı, ödünç = satış → 0, altı → 0 (eksi ödeme yok).
  */
 import request from 'supertest';
 
@@ -38,7 +40,7 @@ import { leverageOf } from '../../src/features/sk-klavye/keyboard.rules';
 import { klavyeYarat } from '../../src/features/sk-klavye/klavye.service';
 import * as kusanma from '../../src/features/sk-klavye/kusanma.service';
 import { SK_TERMINAL_KLAVYE_BAYRAGI } from '../../src/features/sk-klavye/kusanma.service';
-import { positionGold } from '../../src/features/sk-piyasa/manip-market.rules';
+import { MANIP_KAPANIS_SEBEPLERI, closePayoutP1x, positionGold, positionSizeP1x } from '../../src/features/sk-piyasa/manip-market.rules';
 import { pozisyonAc, pozisyonKapat } from '../../src/features/sk-piyasa/manip.service';
 import { SK_LAUNCH_BAYRAGI, SK_MANIP_BAYRAGI } from '../../src/features/sk-piyasa/piyasa.route';
 import { AKIS_ANAHTARI, lansmanYap } from '../../src/features/sk-piyasa/piyasa.service';
@@ -129,6 +131,23 @@ afterAll(async () => {
     await redisClient.close();
   }
   await prisma.$disconnect();
+});
+
+describe('MK0 · saf sınırlar', () => {
+  it('positionSizeP1x · closePayoutP1x · sebepler', () => {
+    expect(positionSizeP1x(100 * P1X, 1)).toBe(10_000);
+    expect(positionSizeP1x(100 * P1X, 1.3)).toBe(13_000);
+    expect(positionSizeP1x(5_000 * P1X, 250)).toBe(125_000_000);
+    expect(closePayoutP1x(9_800, 10_000, 1)).toBe(9_800); // 1×: satışın tamamı (eski davranış)
+    expect(closePayoutP1x(12_345, 10_000, 1)).toBe(12_345);
+    expect(closePayoutP1x(49_000, 10_000, 5)).toBe(9_000); // 5×: 40.000 ödünç geri
+    expect(closePayoutP1x(40_001, 10_000, 5)).toBe(1);
+    expect(closePayoutP1x(40_000, 10_000, 5)).toBe(0); // satış = ödünç → 0
+    expect(closePayoutP1x(30_000, 10_000, 5)).toBe(0); // altı → 0, eksi ödeme yok
+    expect(closePayoutP1x(0, 10_000, 1)).toBe(0);
+    expect(closePayoutP1x(13_500, 10_000, 1.3)).toBe(10_500);
+    expect([...MANIP_KAPANIS_SEBEPLERI]).toEqual(['manual', 'liquidation', 'trial-ended']);
+  });
 });
 
 describe('MK1 · kaldıraç kuşanılmış klavyeden', () => {
