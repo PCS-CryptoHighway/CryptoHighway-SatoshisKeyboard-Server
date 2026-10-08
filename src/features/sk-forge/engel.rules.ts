@@ -52,7 +52,7 @@
 
 import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
 import { P1X_PER_DOLAR, sanalDolarMetni, type ParaDili } from '../sk-cekirdek/para.rules'
-import { sayiMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
+import { AYRAC, grupla, sayiMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
 import {
   calibrateKeysFirst,
   capProblem,
@@ -112,9 +112,26 @@ export type Engel = {
   keysEarnable?: boolean
 }
 
-/** keyUnits → EN "0.6720 KEYS" · TR "0,6720 KEYS" (prototip `fmtKeys(key, 4)`; KARAR 52 i). */
-export function keysMetni(keyUnits: number, dil: SayiDili, hane = 4): string {
-  return `${sayiMetni(keyUnits / KEY_PER_KEYS, dil, { min: hane, max: hane })} KEYS`
+/** 4 sabit hane: 1 KEYS = 1e8 keyUnits → 0,0001 KEYS = 1e4 keyUnits. */
+const KEYS_ADIMI = KEY_PER_KEYS / 10_000
+
+/**
+ * Server'ın TEK KEYS biçimleyicisi (DERSLER KARAR 79; KARAR 52 i): keyUnits →
+ * EN "1,120.4900 KEYS" · TR "1.120,4900 KEYS". Hane parametresi YOK — 4 sabit.
+ * Yuvarlama iOS `SKKeysBicim.metin` ile bayt bayt: tam sayıyla 0,0001 KEYS'e,
+ * yarım sıfırdan uzağa (kayan nokta `toFixed` 15.000 keyUnits'i 0,0001'e
+ * indiriyordu, iOS 0,0002); sıfıra yuvarlanan negatif işaretsiz.
+ */
+export function keysMetni(keyUnits: number, dil: SayiDili): string {
+  if (!Number.isFinite(keyUnits)) return '— KEYS'
+  const m = Math.abs(Math.trunc(keyUnits))
+  const n = m + KEYS_ADIMI / 2
+  const onBinde = (n - (n % KEYS_ADIMI)) / KEYS_ADIMI // tam sayı bölmesi (`%` kesin)
+  const tam = (onBinde - (onBinde % 10_000)) / 10_000
+  const kesir = String(onBinde % 10_000).padStart(4, '0')
+  const isaret = keyUnits < 0 && onBinde !== 0 ? '-' : ''
+  const { binlik, ondalik } = AYRAC[dil]
+  return `${isaret}${grupla(tam, binlik)}${ondalik}${kesir} KEYS`
 }
 
 /**

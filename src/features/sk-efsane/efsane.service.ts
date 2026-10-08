@@ -37,6 +37,7 @@ import { playerSeat, voteWeek, voteWeightKey, type PalOwner, type PlayerSeat } f
 import { DAY_MS, nextCutoffAt, utcMidnight } from '../sk-topluluk/competition.rules';
 import { daysHeld, LEGEND_PRICE_KEY, PROTECTION_KEY, protectionFor } from '../sk-topluluk/legend.rules';
 import { KEY_PER_KEYS } from '../sk-cekirdek/sk.config';
+import { keysMetni } from '../sk-forge/engel.rules'; // KARAR 79: KEYS tek biçimleyiciden
 import { bagliMi, HESAP_GEREKLI_METNI } from '../sk-ilerleme/hesap';
 import {
   claimCheck,
@@ -144,7 +145,7 @@ async function devirDurumu(tx: Tx, uid: string, k: EfsaneKaynaklari, now: Date, 
 
 const SEBEP: Record<ClaimBlock, string> = {
   ALREADY_KEEPER: 'You already hold it.',
-  NO_KEYS: 'Not enough KEYS: the handoff costs 21,000,000 key (0.21 KEYS).',
+  NO_KEYS: `Not enough KEYS: the handoff costs 21,000,000 key (${keysMetni(LEGEND_PRICE_KEY, 'en')}).`,
   WALLET_REQUIRED: `${HESAP_GEREKLI_METNI}.`,
   KEEPER_PROTECTED: 'The keeper is shielded until the next cutoff.',
   NOT_PAL_OWNER: 'A Primal Ancient Legendary keyboard is needed.',
@@ -237,7 +238,7 @@ export async function tahtiAl(
       kind: 'SK_LEGEND_CLAIM',
       idempotencyKey: DEVIR_ANAHTARI(no),
       refId: `keeper-${no}`,
-      description: `SK legend: Keeper No. ${no} pays 0.21 KEYS (for-sale stock)`,
+      description: `SK legend: Keeper No. ${no} pays ${keysMetni(LEGEND_PRICE_KEY, 'en')} (for-sale stock)`,
     });
     const yanan = await klavyeK.yak(tx, uid, pal.keyboardId);
     if (d.aktif) {

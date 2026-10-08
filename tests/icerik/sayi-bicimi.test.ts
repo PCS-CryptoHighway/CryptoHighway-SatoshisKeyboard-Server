@@ -16,7 +16,7 @@ import { fmtNum, fmtPct, fmtPrice, kesimOzeti, mesajMetni, bildirimMetni } from 
 import { sablonVerisi } from '../../src/features/sk-ajan/ajan.bildirim';
 import { engelMetni, keysMetni } from '../../src/features/sk-forge/engel.rules';
 import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
-import { fmtAmount, fmtKeys } from '../../src/features/sk-kesim/kesim.rules';
+import { fmtAmount, kesimOzetMetni } from '../../src/features/sk-kesim/kesim.rules';
 import { fmtLeverage } from '../../src/features/sk-klavye/keyboard.rules';
 
 /**
@@ -262,12 +262,14 @@ describe('S4 · kurulan metin dilin kuralıyla', () => {
     expect(v.liq).toEqual({ 'en-US': '80,000.00', 'tr-TR': '80.000,00' });
   });
 
-  it('kesim özeti: EN gruplu (prototip fmtKeys/fmtAmount) · TR aynı şekil TR ayraçla', () => {
-    expect(fmtKeys(112_049_000_000)).toBe('1,120.49 KEYS');
-    expect(fmtAmount(1234.5)).toBe('1,234.5');
-    expect(fmtAmount(40)).toBe('40');
-    const o = kesimOzeti({ summary: '+1,234.50 KEYS · +40 H2O · +1,200 gold', keys: 1234.5, h2o: 40, gold: 1200 });
-    expect(o.tr).toBe('+1.234,50 KEYS · +40 H2O · +1.200 gold');
+  it('kesim özeti: EN gruplu · TR aynı şekil TR ayraçla; KEYS 4 sabit hane (KARAR 79)', () => {
+    expect(kesimOzetMetni({ keyUnits: 112_049_000_000, h2o: 0, gold: 0 }, 'en')).toBe('+1,120.4900 KEYS');
+    expect(fmtAmount(1234.5, 'en')).toBe('1,234.5');
+    expect(fmtAmount(1234.5, 'tr')).toBe('1.234,5');
+    expect(fmtAmount(40, 'en')).toBe('40');
+    const o = kesimOzeti({ keys: 1234.5, h2o: 40, gold: 1200 });
+    expect(o.en).toBe('+1,234.5000 KEYS · +40 H2O · +1,200 gold');
+    expect(o.tr).toBe('+1.234,5000 KEYS · +40 H2O · +1.200 gold');
   });
 
   it('forge engeli: gold ve KEYS TR cümlede TR', () => {

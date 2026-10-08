@@ -144,7 +144,8 @@ describe('H3 · kesim özeti tek fonksiyon, dil parametreli', () => {
   });
 
   it('ajan kesim özeti EN + TR aynı fonksiyondan (saklı 2 haneli eski summary EN\'e sızmaz)', () => {
-    const o = kesimOzeti({ summary: '+0.12 KEYS · +4 H2O · +10 gold', keys: 0.12, h2o: 4, gold: 10 });
+    const sakli = { summary: '+0.12 KEYS · +4 H2O · +10 gold', keys: 0.12, h2o: 4, gold: 10 };
+    const o = kesimOzeti(sakli);
     expect(o).toEqual({ en: '+0.1200 KEYS · +4 H2O · +10 gold', tr: '+0,1200 KEYS · +4 H2O · +10 gold' });
   });
 

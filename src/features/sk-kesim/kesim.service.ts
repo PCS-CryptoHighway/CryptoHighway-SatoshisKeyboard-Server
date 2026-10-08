@@ -51,6 +51,7 @@ import { applyMutationTx } from '../memoryCore/economy.service'
 import { redisFiyatKaynagi, type StrikeFiyatKaynagi } from '../sk-onboarding/strike.fiyat'
 import { imzaAnahtari } from '../sk-terminal/terminal.imza'
 import { KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
+import type { SayiDili } from '../sk-cekirdek/sayi.rules'
 import { LANE_POOL_KEYS, laneReward } from '../sk-ilerleme/rewards.rules'
 import { acik, acikKaynaklar, type LaneSource } from './kesim.kaynak'
 import './kesim.craft.kaynak' // sk-craft-kulvar: Craft (tradeAvg · account) kaynağı takılır; girişi Ranked kapısına bağlı
@@ -64,6 +65,7 @@ import {
   closesWeek,
   goldTamSayi,
   h2oCenti,
+  kesimOzetMetni,
   kulvarOnizleme,
   kulvarTanimi,
   nextCutoffAt,
@@ -600,7 +602,8 @@ export async function sonrakiKesim(uid: string, now: Date = simdi()) {
 }
 
 type KesimSatiri = Prisma.SkCutoffGetPayload<object>
-const kesimDto = (r: KesimSatiri) => ({
+/** `summary` isteğin dilinde, kaydın sayılarından (KARAR 79 b); saklı EN `summary` yeni kayıtta EN ile bayt bayt aynı. */
+const kesimDto = (r: KesimSatiri, dil: SayiDili) => ({
   windowStart: r.windowStart.toISOString(),
   cutoffAt: r.cutoffAt.toISOString(),
   scheduled: r.scheduled,
@@ -616,7 +619,7 @@ const kesimDto = (r: KesimSatiri) => ({
   solUsd: r.solUsd,
   /** Pencere içindeki Ranked işlem sayısı (sk-craft-kulvar; Craft kapalıyken 0). */
   craftTrades: r.craftTrades,
-  summary: r.summary,
+  summary: kesimOzetMetni({ keyUnits: Number(r.totalKey), h2o: r.h2oCenti / 100, gold: r.goldQty.toNumber() }, dil),
   digest: r.digest,
   signature: r.signature,
   signatureKeyId: r.signatureKeyId,
@@ -627,7 +630,7 @@ const kesimDto = (r: KesimSatiri) => ({
 export type KesimKaydiDto = ReturnType<typeof kesimDto>
 
 export const GECMIS_SAYFA = 20
-export async function kesimGecmisi(uid: string, cursor: string | undefined, limit = GECMIS_SAYFA) {
+export async function kesimGecmisi(uid: string, dil: SayiDili, cursor: string | undefined, limit = GECMIS_SAYFA) {
   await hesapVarMi(uid)
   const take = Math.min(Math.max(1, limit), 50)
   const once = cursor ? Number(cursor) : null
@@ -638,14 +641,14 @@ export async function kesimGecmisi(uid: string, cursor: string | undefined, limi
     take: take + 1,
   })
   const sayfa = rows.slice(0, take)
-  return { records: sayfa.map(kesimDto), nextCursor: rows.length > take ? String(sayfa[sayfa.length - 1]!.windowStart.getTime()) : null }
+  return { records: sayfa.map((r) => kesimDto(r, dil)), nextCursor: rows.length > take ? String(sayfa[sayfa.length - 1]!.windowStart.getTime()) : null }
 }
 
-export async function kesimKaydi(uid: string, windowStart: string) {
+export async function kesimKaydi(uid: string, windowStart: string, dil: SayiDili) {
   await hesapVarMi(uid)
   const ms = /^\d+$/.test(windowStart) ? Number(windowStart) : Date.parse(windowStart)
   if (!Number.isFinite(ms)) throw new HttpError(400, 'windowStart must be epoch ms or an ISO date')
   const r = await prisma.skCutoff.findUnique({ where: { userId_windowStart: { userId: uid, windowStart: new Date(utcMidnight(ms)) } } })
   if (!r) throw new HttpError(404, 'No cutoff record for this window', undefined, 'CUTOFF_NOT_FOUND')
-  return { ...kesimDto(r), canon: kesimKanonu(r.digest) }
+  return { ...kesimDto(r, dil), canon: kesimKanonu(r.digest) }
 }

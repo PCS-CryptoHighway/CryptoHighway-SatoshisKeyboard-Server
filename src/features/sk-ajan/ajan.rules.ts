@@ -30,9 +30,10 @@
  *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ.
  */
-import { MARKETS, type MarketId } from '../sk-cekirdek/sk.config'
+import { KEY_PER_KEYS, MARKETS, type MarketId } from '../sk-cekirdek/sk.config'
 import { fiyatBasamagi, fiyatSayisi, sayiMetni, yuzdeMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
 import type { Tier } from '../sk-klavye/keyboard.rules'
+import { kesimOzetMetni } from '../sk-kesim/kesim.rules'
 
 // ═══ Kapsam (agent.ts:12-27) ═══════════════════════════════════════════════
 
@@ -125,11 +126,6 @@ export function fmtPrice(price: number, dil: SayiDili): string {
   return fiyatSayisi(price, dil)
 }
 
-/** Prototip `fmtAmount(n, 2)`: 0–2 hane, gruplu. */
-function fmtAmount(n: number, dil: SayiDili): string {
-  return sayiMetni(n, dil, { min: 0, max: 2 })
-}
-
 // ═══ Metin ═════════════════════════════════════════════════════════════════
 
 export type Iki = { en: string; tr: string }
@@ -182,10 +178,14 @@ export const AGENT_SAYS = {
   }),
 } as const
 
-/** Kesim özeti TR — `kesim.rules` › `buildCutoffRecord` özetinin aynı şekli. */
-export function kesimOzeti(v: Pick<KesimVerisi, 'summary' | 'keys' | 'h2o' | 'gold'>): Iki {
-  const parts = [v.keys > 0 ? `+${fmtNum(v.keys, 'tr', 2)} KEYS` : '', v.h2o > 0 ? `+${fmtAmount(v.h2o, 'tr')} H2O` : '', v.gold > 0 ? `+${fmtAmount(v.gold, 'tr')} gold` : ''].filter(Boolean)
-  return { en: v.summary, tr: parts.length ? parts.join(' · ') : 'Bu sefer ödenen bir ilk 100\'de sıran yok.' }
+/**
+ * Kesim özeti EN + TR — `kesim.rules` › `kesimOzetMetni` (tek fonksiyon, KARAR 79 b).
+ * İki dil de kaydın SAYILARINDAN kurulur; saklı `summary` (eski kayıtlarda 2 haneli
+ * KEYS) cümleye girmez, EN ile TR aynı haneyi taşır.
+ */
+export function kesimOzeti(v: Pick<KesimVerisi, 'keys' | 'h2o' | 'gold'>): Iki {
+  const t = { keyUnits: Math.round(v.keys * KEY_PER_KEYS), h2o: v.h2o, gold: v.gold }
+  return { en: kesimOzetMetni(t, 'en'), tr: kesimOzetMetni(t, 'tr') }
 }
 
 /** Ajan akışındaki cümle (her tür). */

@@ -551,7 +551,7 @@ describe('J6 · kesim haberi (sk:cutoff aboneliği)', () => {
     expect((await mesajlar(B)).map((x) => x.kind)).toEqual(['CUTOFF_NONE']);
     expect(await mesajlar(C)).toHaveLength(0);
     expect(pushMock).toHaveBeenCalledTimes(1);
-    expect(pushMock.mock.calls[0]![0]).toMatchObject({ userId: A, topic: 'SYSTEM', templateKey: 'sk_cutoff_reward', data: { summary: { 'en-US': '+0.12 KEYS · +4 H2O · +10 gold', 'tr-TR': '+0,12 KEYS · +4 H2O · +10 gold' } } });
+    expect(pushMock.mock.calls[0]![0]).toMatchObject({ userId: A, topic: 'SYSTEM', templateKey: 'sk_cutoff_reward', data: { summary: { 'en-US': '+0.1200 KEYS · +4 H2O · +10 gold', 'tr-TR': '+0,1200 KEYS · +4 H2O · +10 gold' } } });
   });
 
   it('yedek tarama aynı olayı yeniden yazmaz; yönlü/başka kare yok sayılır', async () => {

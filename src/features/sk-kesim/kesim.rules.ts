@@ -16,7 +16,8 @@
  *  2. `presenterTopRanks` (sunum modu: oyuncuyu ilk 3'e YERLEŞTİRİR) taşınmadı —
  *     sıra uydurmaktır. `forced` alanı okunur ama her zaman `false` gelir.
  *  3. `fmtKeys`/`fmtAmount` (arayüz biçimi, `core/format.ts`) taşınmadı;
- *     `summary` için asgari biçimleyici burada (aynı metin şekli).
+ *     `summary` `kesimOzetMetni`den: KEYS Server'ın tek biçimleyicisi
+ *     `keysMetni` (4 sabit hane, KARAR 79), H2O/gold `fmtAmount` (aynı şekil).
  *  4. `DEMO.rewards` havuzları `sk.config.ts`ten okunur (DEĞİŞMEDİ; kaynak
  *     izi `EO3FX7NX` 625 KEYS/gün · harmonik eğri; `SZAYXQBK` 00:00 UTC;
  *     `UC704WC1` token hesabı kirası). KARAR 10: ayar oynatılmaz.
@@ -32,7 +33,8 @@
  * saat dışarıdan (`now`).
  */
 import { DEMO, KEY_PER_KEYS } from '../sk-cekirdek/sk.config'
-import { sayiMetni } from '../sk-cekirdek/sayi.rules'
+import { sayiMetni, type SayiDili } from '../sk-cekirdek/sayi.rules'
+import { keysMetni } from '../sk-forge/engel.rules'
 import { sha256Hex } from '../sk-cekirdek/sha256.rules'
 import { LANE_POOL_KEYS, laneReward, rentInKeys } from '../sk-ilerleme/rewards.rules'
 import { protectionFor } from '../sk-topluluk/legend.rules'
@@ -107,17 +109,31 @@ export type CutoffInput = {
 const toKey = (keys: number) => Math.round(keys * KEY_PER_KEYS)
 const iki = (n: number) => Math.round(n * 100) / 100
 
-/**
- * Prototip `fmtKeys(n, 2)`: keyUnits → "1,120.49 KEYS" (sabit hane, gruplu).
- * `summary` EN'dir; TR'si ajan `kesimOzeti`nde aynı biçimleyiciyle (KARAR 52).
- * Önceki `toFixed` kopyası gruplamıyordu (prototipten sapma).
- */
-export function fmtKeys(keyUnits: number, digits = 2): string {
-  return `${sayiMetni(keyUnits / KEY_PER_KEYS, 'en', { min: digits, max: digits })} KEYS`
+/** Prototip `fmtAmount(n, 2)`: 0–2 hane, gruplu ("40 H2O", "12.5 gold"); dil oyuncunun (KARAR 52 b). */
+export function fmtAmount(n: number, dil: SayiDili): string {
+  return sayiMetni(n, dil, { min: 0, max: 2 })
 }
-/** Prototip `fmtAmount(n, 2)`: 0–2 hane, gruplu ("40 H2O", "12.5 gold"). */
-export function fmtAmount(n: number, digits = 2): string {
-  return sayiMetni(n, 'en', { min: 0, max: digits })
+
+/** Ödenen bir sıra yokken özet (ajan ve zil de aynı cümleyi söyler). */
+export const BOS_KESIM_OZETI: Readonly<Record<SayiDili, string>> = {
+  en: 'No rank in a paid top 100 this time.',
+  tr: 'Bu sefer ödenen bir ilk 100\'de sıran yok.',
+}
+
+/**
+ * Kesim özeti — TEK fonksiyon (DERSLER KARAR 79 b): "+1,120.4900 KEYS · +40 H2O ·
+ * +12.5 gold". Kayıt `summary`si EN saklanır (`buildCutoffRecord`, defter
+ * açıklaması); oyuncuya giden özet (`GET /sk/cutoff*`, ajan, zil) aynı
+ * sayılardan isteğin dilinde kurulur. KEYS yalnız `keysMetni`den (4 sabit hane);
+ * prototipin 2 haneli `fmtKeys`i kalktı.
+ */
+export function kesimOzetMetni(t: { keyUnits: number; h2o: number; gold: number }, dil: SayiDili): string {
+  const parts = [
+    t.keyUnits > 0 ? `+${keysMetni(t.keyUnits, dil)}` : '',
+    t.h2o > 0 ? `+${fmtAmount(t.h2o, dil)} H2O` : '',
+    t.gold > 0 ? `+${fmtAmount(t.gold, dil)} gold` : '',
+  ].filter(Boolean)
+  return parts.length ? parts.join(' · ') : BOS_KESIM_OZETI[dil]
 }
 
 // Pure: final boards in, the lines and totals that land in the wallet out.
@@ -187,7 +203,6 @@ export function buildCutoffRecord(a: CutoffInput): CutoffRecord {
   const totalKey = afterRent - shield.feeKey
   const h2o = iki(lines.reduce((n, l) => n + l.h2o, 0))
   const gold = iki(lines.reduce((n, l) => n + l.gold, 0))
-  const parts = [totalKey > 0 ? `+${fmtKeys(totalKey, 2)}` : '', h2o > 0 ? `+${fmtAmount(h2o, 2)} H2O` : '', gold > 0 ? `+${fmtAmount(gold, 2)} gold` : ''].filter(Boolean)
   const digest = sha256Hex(`${a.id}:${totalKey}:${h2o}:${gold}`)
 
   return {
@@ -201,7 +216,7 @@ export function buildCutoffRecord(a: CutoffInput): CutoffRecord {
     totalKey,
     h2o,
     gold,
-    summary: parts.length ? parts.join(' · ') : 'No rank in a paid top 100 this time.',
+    summary: kesimOzetMetni({ keyUnits: totalKey, h2o, gold }, 'en'),
     digest,
     tradeAvg: a.craft?.tradeAvg.you?.value ?? null,
     account: a.craft?.account.you?.value ?? null,

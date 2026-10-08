@@ -76,7 +76,7 @@ import { kaynakSok, kaynakTak, keysKazanilir, type LaneSource } from '../../src/
 import { ACCOUNT_KAYNAGI, TRADE_AVG_KAYNAGI } from '../../src/features/sk-kesim/kesim.craft.kaynak';
 import { rankedKapisiniKur, rankedKapisiniSifirla } from '../../src/features/sk-terminal/terminal.kapi';
 import { kulvar } from '../../src/features/sk-terminal/terminal.service';
-import { DAY_MS, KULVARLAR, kulvarOnizleme, nextCutoffAt, utcMidnight, type SkorSatiri } from '../../src/features/sk-kesim/kesim.rules';
+import { DAY_MS, KULVARLAR, kesimOzetMetni, kulvarOnizleme, nextCutoffAt, utcMidnight, type SkorSatiri } from '../../src/features/sk-kesim/kesim.rules';
 import { SAAT_OFSET_DEGISKENI } from '../../src/features/sk-kesim/kesim.saat';
 import { KESIM_DEFTERI, KESIM_IMZA_SURUMU, ODEME_ANAHTARI, bagimliliklariKur, bagimliliklariSifirla, kesimKanonu, kesimTik } from '../../src/features/sk-kesim/kesim.service';
 import { SK_KESIM_BAYRAGI } from '../../src/features/sk-kesim/kesim.route';
@@ -507,7 +507,7 @@ describe('K10 · K11 · KEYS: kira ilk ödülde, façade, keeper kalkanı', () =
     const m = (await mutasyonlar(A)).find((x) => x.idempotencyKey === ODEME_ANAHTARI(A, D5))!;
     expect(m.deltaKeyUnits).toBe(BigInt(brut - kira));
     expect(k.mutationId).toBe(m.id);
-    expect(k.summary).toMatch(/^\+\d+\.\d\d KEYS$/);
+    expect(k.summary).toMatch(/^\+\d+\.\d{4} KEYS$/); // KARAR 79: 4 sabit hane
     expect(((await defter()).find((x) => x.periodStart.getTime() === D5))!.status).toBe('COMPLETED');
   });
 
@@ -590,6 +590,17 @@ describe('K12 · imza, history, kayıt ucu, anahtarsız', () => {
     const kayit = h.body.records[0];
     expect(anahtarlar(kayit)).toEqual([...SOZLESME.kayit].sort());
     expect(kayit.signatureVersion).toBe(KESIM_IMZA_SURUMU);
+    // KARAR 79 b: `summary` isteğin dilinde, kaydın sayılarından; EN yeni kayıtta saklı summary ile bayt bayt.
+    const ozet = (r: { totalKeyUnits: string; h2o: number; goldQty: number }, dil: 'en' | 'tr') => kesimOzetMetni({ keyUnits: Number(r.totalKeyUnits), h2o: r.h2o, gold: r.goldQty }, dil);
+    for (const r of h.body.records) {
+      const satir = await prisma.skCutoff.findUniqueOrThrow({ where: { userId_windowStart: { userId: A, windowStart: new Date(r.windowStart) } } });
+      expect(r.summary).toBe(satir.summary);
+      expect(r.summary).toBe(ozet(r, 'en'));
+    }
+    const trH = await request(app).get('/sk/cutoff/history?limit=3').set('Authorization', tok(A)).set('Accept-Language', 'tr-TR,tr;q=0.9');
+    expect(trH.body.records.map((r: { summary: string }) => r.summary)).toEqual(h.body.records.map((r: Parameters<typeof ozet>[0]) => ozet(r, 'tr')));
+    expect(trH.body.records[0].summary).not.toBe(kayit.summary);
+    expect(trH.body.records[0].summary).toMatch(/\d,\d/);
     expect(cVerify(null, Buffer.from(kesimKanonu(kayit.digest), 'utf8'), createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), acikHam]), format: 'der', type: 'spki' }), Buffer.from(kayit.signature, 'base64'))).toBe(true);
     const ws = Date.parse(kayit.windowStart);
     const id = `cutoff-${ws}-${nextCutoffAt(ws)}`;
@@ -613,6 +624,7 @@ describe('K12 · imza, history, kayıt ucu, anahtarsız', () => {
     const t = await request(app).get(`/sk/cutoff/${ws}`).set('Authorization', tok(A));
     expect(t.status).toBe(200);
     expect(t.body).toMatchObject({ digest: kayit.digest, canon: kesimKanonu(kayit.digest) });
+    expect((await request(app).get(`/sk/cutoff/${ws}`).set('Authorization', tok(A)).set('Accept-Language', 'tr')).body.summary).toBe(ozet(kayit, 'tr'));
     expect((await request(app).get(`/sk/cutoff/${new Date(ws).toISOString()}`).set('Authorization', tok(A))).body.digest).toBe(kayit.digest);
     const yok = await request(app).get(`/sk/cutoff/${D0 + 4 * DAY_MS}`).set('Authorization', tok(A)); // D4'te yalnız B
     expect(yok.status).toBe(404);

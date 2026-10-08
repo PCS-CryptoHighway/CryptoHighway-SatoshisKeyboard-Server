@@ -29,6 +29,9 @@ function uidOf(req: AuthRequest): string {
   return uid;
 }
 
+/** Oyuncunun seçili dili (`Accept-Language` → `req.locale`; KARAR 52 b) — `summary` bu dilde. */
+const dilOf = (req: AuthRequest): 'en' | 'tr' => (req.locale === 'tr' ? 'tr' : 'en');
+
 const tek = (v: unknown): string | undefined => (typeof v === 'string' ? v : undefined);
 
 export async function boardHandler(req: AuthRequest, res: Response, next: NextFunction) {
@@ -58,7 +61,7 @@ export async function sonrakiKesimHandler(req: AuthRequest, res: Response, next:
 export async function kesimGecmisiHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
     const limit = req.query.limit ? Number(req.query.limit) : undefined;
-    res.json(await kesimGecmisi(uidOf(req), tek(req.query.cursor), limit));
+    res.json(await kesimGecmisi(uidOf(req), dilOf(req), tek(req.query.cursor), limit));
   } catch (error) {
     next(error);
   }
@@ -66,7 +69,7 @@ export async function kesimGecmisiHandler(req: AuthRequest, res: Response, next:
 
 export async function kesimKaydiHandler(req: AuthRequest, res: Response, next: NextFunction) {
   try {
-    res.json(await kesimKaydi(uidOf(req), req.params.windowStart));
+    res.json(await kesimKaydi(uidOf(req), req.params.windowStart, dilOf(req)));
   } catch (error) {
     next(error);
   }
