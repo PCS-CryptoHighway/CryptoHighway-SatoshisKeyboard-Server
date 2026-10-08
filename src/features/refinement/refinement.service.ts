@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { invalidateEquippedEffectsCache } from "../lfa/lfa.service";
 import { HttpError } from '../../core/types/error';
 import { RefineItemDto } from './refinement.schema';
 import { ItemTier, RefinementPreview, RefinementResult, TierInfo } from './refinement.types';
@@ -184,7 +185,10 @@ export function calcBaseChance(level: number): number {
  *   istemci çift-gönderimi bir istemci-anahtarı ister ve o AYRI bir kalemdir
  *   (rapor 08 §9b `:421`).
  */
-const burnItem = async (tx: any, itemId: string, qty = 1) => {
+const burnItem = async (tx: any, itemId: string, qty = 1, sahipUserId?: string) => {
+  // KARAR 67: yakılan kopya bir rozet pasifinin SON kopyası olabilir → LFA
+  // etki önbelleği düşer ki pasif bir sonraki tap'te uyusun. Sahip ÇAĞIRANDAN
+  // gelir (okuma yok: guard ile yazım aynı ifadede kalır, §9b-3).
   const sonuc = await tx.userItem.updateMany({
     where: { id: itemId, quantity: { gte: qty } },
     data: { quantity: { decrement: qty } },
@@ -192,6 +196,7 @@ const burnItem = async (tx: any, itemId: string, qty = 1) => {
   if (sonuc.count === 0) {
     throw new HttpError(400, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEM');
   }
+  if (sahipUserId) invalidateEquippedEffectsCache(sahipUserId);
   // Tam tüketilen satır silinir — eski `else` dalının davranışı.
   // ⚠ `quantity: 0` (mutlak), `lte: 0` DEĞİL: iade yolu negatif satırları
   // BİLEREK yaratıyor ve onları silmek askı makinesini kör ederdi.
@@ -322,7 +327,7 @@ export const refineItem = async (
           'COPY_SCROLL_INSUFFICIENT',
         );
       }
-      await burnItem(tx, userScroll.id, 1);
+      await burnItem(tx, userScroll.id, 1, userId);
       sacrificeBurnId = userScroll.id;
     } else {
       if (!payload.sacrificeUserItemId) {
@@ -426,7 +431,7 @@ export const refineItem = async (
         }
       }
 
-      await burnItem(tx, sacrificeItem.id, 1);
+      await burnItem(tx, sacrificeItem.id, 1, userId);
       sacrificeBurnId = sacrificeItem.id;
     }
 
@@ -457,7 +462,7 @@ export const refineItem = async (
         );
       }
       totalBoostChance = boostCount * BOOST_CHANCE_PER_SCROLL;
-      await burnItem(tx, userBoost.id, boostCount);
+      await burnItem(tx, userBoost.id, boostCount, userId);
       boostItemsUsed = boostCount;
     }
 
@@ -493,7 +498,7 @@ export const refineItem = async (
         'INSUFFICIENT_GOLD',
       );
     }
-    await burnItem(tx, userGold.id, goldCost);
+    await burnItem(tx, userGold.id, goldCost); // GOLD pasif olamaz: önbellek düşürülmez (KARAR 67 kavşağı eşya kopyaları için)
 
     // 8. Chance
     const baseChance = calcBaseChance(currentLevel);
@@ -553,7 +558,7 @@ export const refineItem = async (
         select: { userId: true, gameSlug: true, slot: true },
       });
 
-      await burnItem(tx, targetItem.id, 1);
+      await burnItem(tx, targetItem.id, 1, userId);
       // 🔴 SATIR GERÇEKTEN ÖLDÜ MÜ — ÇIKARIM DEĞİL, ÖLÇÜM (2026-08-19).
       //
       // Aşağıdaki kapı `targetItem.quantity === 1` ile yazılmıştı ve BAYAT bir

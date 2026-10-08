@@ -41,6 +41,9 @@ export type EconomyMutationKind =
   | 'GENERIC_REWARD'
   | 'IAP_GRANT'
   | 'LFA_HARVEST'
+  // KARAR 66 (2026-10-07): ULTIMATE_MASTER bonusu sanal $ yerine Gold — LFA
+  // Ultimate ödemesinin üstüne, aynı transaction'da (`lfa.service.ts`).
+  | 'LFA_ULTIMATE_GOLD'
   | 'AD_REWARD'
   | 'MINIGAME_REWARD'
   | 'SEASON_REWARD'

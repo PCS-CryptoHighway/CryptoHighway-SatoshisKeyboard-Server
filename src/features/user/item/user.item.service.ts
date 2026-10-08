@@ -732,7 +732,29 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
     quantity,
   });
 
+  // KARAR 67: rozet pasifi envantere bağlı — satan uyuyabilir, alan uyanabilir.
+  envanterDegisti(seller.userId, seller.item.itemCode);
+  envanterDegisti(toUserId, seller.item.itemCode);
+
   return { transferred: true, quantity };
+}
+
+/**
+ * KARAR 67 (2026-10-07) — ENVANTER DEĞİŞİNCE LFA ETKİ ÖNBELLEĞİ DÜŞER.
+ *
+ * Rozet pasifi artık sahipliğe ve sahip olunan en yüksek kopyanın
+ * seviyesine bağlı (`v3-badge/pasif.sahiplik.ts`); etkiler 30 sn önbellekte.
+ * Bu kavşaklar (`transferUserItem` · `consumeUserItemByCode` ·
+ * `addUserItemByCode`) adedi değiştirir → önbellek düşer ki satılan pasif
+ * bir sonraki tap'te uyusun, edinilen uyansın. Para birimi satırları
+ * (GOLD · H2O) pasif olamaz ve her Ultimate ödemesinde yazılır — onlar için
+ * düşürülmez (gereksiz DB turu). Kalan boşluk: transaction commit'inden
+ * önce gelen tap eski durumu yeniden önbellekleyebilir → en çok 30 sn.
+ */
+const PARA_BIRIMI_SATIRLARI = new Set(['GOLD', 'H2O']);
+function envanterDegisti(userId: string, itemCode: string | null | undefined): void {
+  if (!itemCode || PARA_BIRIMI_SATIRLARI.has(itemCode)) return;
+  invalidateEquippedEffectsCache(userId);
 }
 
 export async function getUserGameItems(
@@ -884,10 +906,12 @@ export async function consumeUserItemByCode(
       throw new HttpError(400, errorCode, undefined, errorCode);
     }
 
-    return await tx.userItem.update({
+    const sonuc = await tx.userItem.update({
       where: { id: userItem.id },
       data: { quantity: { decrement: quantity } },
     });
+    envanterDegisti(userId, itemCode); // KARAR 67 — pasif uyuyabilir
+    return sonuc;
   } catch (error) {
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'UserItem');
@@ -990,6 +1014,7 @@ export async function addUserItemByCode(
     // Yükseltme cümlesi TEK YERDE (`kazanim.db.ts`) — `UserItem` satırı üreten
     // öteki yollar da AYNI cümleyi çağırır, kopyalamaz.
     await kazanimIziniYukselt(tx, satir.id, acquisition, sourceLabel);
+    envanterDegisti(userId, itemCode); // KARAR 67 — uyuyan pasif uyanabilir
     return satir;
   } catch (error) {
     if (error instanceof HttpError) throw error;

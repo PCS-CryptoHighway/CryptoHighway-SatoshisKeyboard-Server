@@ -17,6 +17,7 @@
  */
 
 import { Prisma, SubscriptionGrantReason } from '@prisma/client';
+import { invalidateEquippedEffectsCache } from "../../lfa/lfa.service";
 import logger from '../../../core/config/logger';
 import { addUserItemByCode } from '../../user/item/user.item.service';
 import { TIER_GRANTS, TierGrantContent } from './tier-grant.config';
@@ -355,6 +356,9 @@ async function clawbackItem(
     where: { userId, itemId: item.id, level },
     data: { quantity: { decrement: quantity } },
   });
+  // KARAR 67: geri alınan kopya bir rozet pasifinin son kopyası olabilir →
+  // LFA etki önbelleği düşer, pasif bir sonraki tap'te uyur.
+  invalidateEquippedEffectsCache(userId);
   if (etkilenen.count === 0) {
     // Satır hiç yok: oyuncu bu item'ı hiç tutmamış (ya da silinmiş). Borç
     // yine de yazılır — aksi hâlde iade edilen ürün bedelsiz kalırdı.

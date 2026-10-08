@@ -11,7 +11,7 @@
  * Oyuncu KAZANDIĞI bir parçayı aktif kurulumundan ÇEKER ve süreli bir yola
  * yollar (4/8/12 saat). O süre boyunca parça kurulumda YOKTUR — vuruş gücü
  * gerçekten düşer (`lfa.service.ts#getEquippedItemEffects`: comboDamageBonus ·
- * mugetsuMultiplier · phaseMultiplierBonus · p1xBonusPercent). Dönüşte gelen
+ * mugetsuMultiplier · phaseMultiplierBonus · goldBonusPercent). Dönüşte gelen
  * P1X ÜÇ KAZANILMIŞ girdiden türer ve üçü de ekranda rakamla yazılır.
  *
  * ⚠ SEFER, LFA PASİFİNİN İÇİNE DEĞİL ETRAFINA KURULUR. `tycoon.service.ts`

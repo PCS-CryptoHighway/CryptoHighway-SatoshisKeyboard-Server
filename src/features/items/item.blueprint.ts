@@ -7,19 +7,21 @@ export interface ItemStatBlueprint {
 }
 
 export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
-  // UltimateMaster: P1X claim çarpanı (Badge passive olarak)
+  // UltimateMaster: Ultimate ödemesinin ÜSTÜNE Gold bonusu (KARAR 66).
   // ✅ `usdMultiplier` ARTIK İŞLENİYOR (2026-08-22, Reader kararı).
   //
   // 2026-08-22 sabahına kadar bu stat istemciye gidiyor ve *"P1X Multiplier"*
   // diye basılıyordu ama `lfa.service.ts`te HİÇBİR dalı yoktu — $44.99'luk
   // Ultimate aboneliğin verdiği masterın statı işlevsizdi. Reader kararı:
-  // *"işlensin, gösterimden kalkmasın"*.
+  // *"işlensin, gösterimden kalkmasın"*. KARAR 66 (2026-10-07): bonus sanal $
+  // yerine aynı yüzdeyle GOLD öder — satın alınan hiçbir şey sanal $
+  // ödemesini çarpmaz. Kod adı `usdMultiplier` KALIR (göç yok).
   //
   // ⚖ ÖLÇEK YÜZDE OLARAK OKUNUR, düz çarpan olarak değil. Formül
   // `20 + min(lvl,10)×5 + max(0,lvl−10)×1` level 0'da **20** üretir; bir
-  // çarpanın tabanı 1 olmalıdır, 20 nötr değildir. Düz çarpan okuması
-  // 10.000 combo'luk bir Ultimate'ı paragon 1000'de 10,6 MİLYON P1X yapardı.
-  // Yüzde okumasıyla: level 0 → 1,2× · level 10 → 1,7× · paragon 1000 → 11,6×.
+  // çarpanın tabanı 1 olmalıdır, 20 nötr değildir. Yüzde okumasıyla:
+  // level 0 → +%20 Gold · level 10 → +%70 Gold. Pasif olarak paragon değil,
+  // sahip olunan en yüksek kopyanın seviyesiyle çalışır (KARAR 67).
   // Uygulama yeri `lfa.service.ts#applyItemEffect`; gerekçe orada tam yazılı.
   ULTIMATE_MASTER: {
     itemCode: 'ULTIMATE_MASTER',

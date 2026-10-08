@@ -28,6 +28,10 @@ export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
       displayName: `${slot.selectedPassive} Badge`,
       description: `Paragon ${slot.paragon} — Frame Level ${slot.frameLevel}`,
       passives: slot.passives ?? {},
+      // KARAR 67: pasifin çalıştığı seviye + uyku durumu (ekleme; iOS eski
+      // alanları aynen okur).
+      passiveLevel: slot.passiveLevel,
+      passiveState: slot.passiveState ?? 'DORMANT',
     } : null,
   };
 }

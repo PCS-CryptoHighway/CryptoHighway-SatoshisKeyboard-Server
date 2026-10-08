@@ -1,0 +1,94 @@
+## U1U5 mutasyon karnesi — C1 (2026-10-08)
+M1 derlendi
+### M1 sanal $ çarpanı geri konuldu
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G2 ULTIMATE_MASTER lvl 10 KUŞANILI: P1X HAM (+1000), Gold +700, tek mutasyon kaydı
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G3 AŞAĞI YUVARLAMA: 15 combo × %70 = 10,5 → 10 Gold; P1X 15
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G4 ROZET PASİFİ olarak ULTIMATE (sahip lvl 10, kuşanılı değil): yine Gold, yine ham P1X
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5b DAYANIKLILIK: ilk deneme düşer, ikincisi P1X + Gold'u BİRLİKTE öder
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       5 failed, 3 passed, 8 total
+M2 derlendi
+### M2 Gold transaction dışına alındı (prisma, ayrı işlem)
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5 ATOMİKLİK: Gold adımı iki kez düşerse P1X de ÖDENMEZ (yarım ödeme yok)
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5b DAYANIKLILIK: ilk deneme düşer, ikincisi P1X + Gold'u BİRLİKTE öder
+Tests:       2 failed, 6 passed, 8 total
+M3 derlendi
+### M3 ULTIMATE_GOLD_ORAN = 0
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G2 ULTIMATE_MASTER lvl 10 KUŞANILI: P1X HAM (+1000), Gold +700, tek mutasyon kaydı
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G3 AŞAĞI YUVARLAMA: 15 combo × %70 = 10,5 → 10 Gold; P1X 15
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G4 ROZET PASİFİ olarak ULTIMATE (sahip lvl 10, kuşanılı değil): yine Gold, yine ham P1X
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5 ATOMİKLİK: Gold adımı iki kez düşerse P1X de ÖDENMEZ (yarım ödeme yok)
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G5b DAYANIKLILIK: ilk deneme düşer, ikincisi P1X + Gold'u BİRLİKTE öder
+  ● KARAR 66 — Ultimate bonusu Gold, sanal $ ham › 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       6 failed, 2 passed, 8 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       8 passed, 8 total
+
+## C2 (sahiplik + seviye)
+N1 derlendi
+### N1 seçimde sahiplik sınavı söküldü
+  ● 🔴 S2 sahipsiz eşya seçilemez: 400 passive_not_owned, UserBadge doğmaz
+  ● 🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor
+Tests:       2 failed, 6 passed, 8 total
+N2 derlendi
+### N2 LFA etkisi paragon seviyesine döndü
+  ● 🔴 S3b LFA etkisi de sahip olunan seviyeyle: ULTIMATE pasifi lvl 10 → %70 Gold, %1063 değil
+  ● 🔴 S4 kopya gidince pasif UYUR: seçim durur, passives null, DORMANT, LFA etkisi 0
+  ● 🔴 S6 kopya geri gelince pasif kendiliğinden UYANIR (yeniden seçim gerekmez)
+  ● 🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor
+Tests:       4 failed, 4 passed, 8 total
+N3 derlendi
+### N3 görünüm statı paragon ile, uyku yok
+  ● 🔴 S3 pasif seviyesi = sahip olunan EN YÜKSEK kopya (3 ve 7 → 7), paragon değil
+  ● 🔴 S4 kopya gidince pasif UYUR: seçim durur, passives null, DORMANT, LFA etkisi 0
+  ● 🔴 S6 kopya geri gelince pasif kendiliğinden UYANIR (yeniden seçim gerekmez)
+Tests:       3 failed, 5 passed, 8 total
+N4 derlendi
+### N4 aday havuzu modülün bütün eşyalarına döndü
+  ● 🔴 S1 availablePassives yalnız SAHİP OLUNAN havuz eşyaları (kuşanılı hariç)
+  ● 🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor
+Tests:       2 failed, 6 passed, 8 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       8 passed, 8 total
+
+## C3 (uyuyan pasif bildirimi + kavşak geçersizlemesi)
+P1 derlendi
+### P1 bildirim işareti sorgusuz (her okumada bildirir)
+  ● 🔴 S5 uyuyan pasif BİR KEZ bildirilir (zil); uyanıp yeniden kaybolunca yeniden bir kez
+Tests:       1 failed, 10 passed, 11 total
+P2 derlendi
+### P2 uyanınca işaret silinmiyor
+  ● 🔴 S5 uyuyan pasif BİR KEZ bildirilir (zil); uyanıp yeniden kaybolunca yeniden bir kez
+Tests:       1 failed, 10 passed, 11 total
+P3 derlendi
+### P3 tüketim kavşağı geçersizlemesi söküldü
+  ● 🔴 S7 envanter kavşakları önbelleği düşürür: kazanım uyandırır, tüketim uyutur (30 sn bekl
+Tests:       1 failed, 10 passed, 11 total
+P4 derlendi
+### P4 kazanım kavşağı geçersizlemesi söküldü
+  ● 🔴 S7 envanter kavşakları önbelleği düşürür: kazanım uyandırır, tüketim uyutur (30 sn bekl
+Tests:       1 failed, 10 passed, 11 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       11 passed, 11 total
+
+## C5 (KARAR 68 günlük tavan)
+Q1 derlendi
+### Q1 tavan kesmiyor (odenenGold = goldBonus)
+  ● 🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikin
+  ● 🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300'ü
+  ● 🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)
+  ● 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       4 failed, 8 passed, 12 total
+Q2 derlendi
+### Q2 UTC gün penceresi kalktı (tüm zaman toplamı)
+  ● 🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)
+  ● 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       2 failed, 10 passed, 12 total
+Q3 derlendi
+### Q3 tavan bayrağı hep false (sessiz kesinti)
+  ● 🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikin
+  ● 🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300'ü
+  ● 🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)
+Tests:       3 failed, 9 passed, 12 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       12 passed, 12 total

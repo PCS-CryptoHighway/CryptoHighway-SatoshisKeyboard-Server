@@ -419,7 +419,7 @@ export async function seedMasterItems() {
     {
       itemCode: 'ULTIMATE_MASTER',
       name: 'Ultimate Master',
-      description: 'The supreme artifact for LFA. Massive USD multiplier on every claim.',
+      description: 'The supreme artifact for LFA. Gold bonus on every Ultimate.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433048.png',
       consumable: false,
     },

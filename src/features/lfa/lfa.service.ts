@@ -5,9 +5,36 @@ import { LFAWaterfallService } from "./lfa.waterfall";
 import { LFALeaderboardService } from "./lfa.leaderboard";
 import { calculateItemStats } from "../items/item.blueprint";
 import { depositFunds, withDrawFunds } from "../memoryCore/memoryCore.service";
+import { applyMutationTx } from "../memoryCore/economy.service";
+import { pasifUykuDurumunuIsle, sahipOlunanEnYuksekSeviye } from "../v3-badge/pasif.sahiplik";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { Decimal } from "@prisma/client/runtime/library";
+import { randomUUID } from "crypto";
+
+/**
+ * KARAR 66 (2026-10-07) — ULTIMATE_MASTER bonusu sanal $ yerine GOLD.
+ *
+ * Satın alınan ya da abonelikle gelen hiçbir şey sanal $ ödemesini doğrudan
+ * çarpmaz; Ultimate aboneliğinin verdiği ULTIMATE_MASTER (lvl 10 = %70) aynı
+ * yüzdeyle Gold öder: `floor(hamOdul × yüzde / 100 × ULTIMATE_GOLD_ORAN)`.
+ * `hamOdul` P1X birimidir (1 combo = 1 P1X). Oran TEK SABİTTİR: ölçek kararı
+ * (ayrı dilim) gelirse yalnız bu satır değişir; testler sabitten okur.
+ */
+export const ULTIMATE_GOLD_ORAN = 1;
+/**
+ * KARAR 68 (2026-10-08) — oyuncu başına UTC GÜNLÜK TAVAN. Kuşanılı eşya ve
+ * rozet pasifi AYNI tavanı paylaşır (tek defter: `EconomyMutation`
+ * `kind = 'LFA_ULTIMATE_GOLD'`, UTC gün penceresi). Tavan dolunca kalan
+ * SESSİZ DÜŞMEZ: yanıtta `goldBonusTavan: true` ("Bugünün Gold bonusu
+ * doldu"). Yeniden bakış: üretim `hamOdul` dağılımı ölçülünce yeni KARAR.
+ */
+export const ULTIMATE_GOLD_GUNLUK_TAVAN = 1_000;
+
+/** UTC gününün başlangıcı — tavan penceresi. */
+export function utcGunBaslangici(now: Date = new Date()): Date {
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
 
 /**
  * Onegetsu cost — Plan §60 PASS 22 REVERT (2026-04-28).
@@ -58,6 +85,11 @@ export interface LFAPendingStateResponse {
     isOmegatsuActive: boolean;
     isOmegatsuTriggered: boolean;
     p1xEarned: string;
+    /// KARAR 66 — Ultimate bonusu Gold (tamsayı dize). Bonus yoksa "0".
+    goldEarned: string;
+    /// KARAR 68 — bu ödemede günlük tavan (1.000 Gold/UTC gün) kesti mi.
+    /// true ⇒ ekran "Bugünün Gold bonusu doldu"; `goldEarned` kesilmiş tutar.
+    goldBonusTavan: boolean;
     fireStacks: number;
     actionRejected?: boolean;
     rejectionReason?: string;
@@ -97,9 +129,11 @@ interface EquippedItemEffects {
      *   başarısızlığı başarısıyla aynı şekle sahip olamaz.
      */
     ciplak: boolean;
-    /// ULTIMATE_MASTER — Ultimate ödülüne uygulanan P1X bonusu, YÜZDE olarak.
-    /// (Reader kararı 2026-08-22: "işlensin, gösterimden kalkmasın".)
-    p1xBonusPercent: number;
+    /// ULTIMATE_MASTER — Ultimate ödülünün ÜSTÜNE ödenen GOLD bonusu, YÜZDE
+    /// olarak (KARAR 66). Sanal $ ödemesi HAM kalır; bu alan onu çarpmaz.
+    /// (Reader kararı 2026-08-22 "işlensin, gösterimden kalkmasın" korunur:
+    /// stat işlenir, yalnız ödediği para birimi Gold'dur.)
+    goldBonusPercent: number;
 }
 
 async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffects> {
@@ -110,7 +144,7 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
         hasFireItem: false,
         fireStackLimit: 0,
         phaseMultiplierBonus: 0,
-        p1xBonusPercent: 0,
+        goldBonusPercent: 0,
         // Varsayılan KAPALI: aşağıdaki sorgu düşerse (catch) çentik doğmaz.
         ciplak: false,
     };
@@ -135,9 +169,20 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
             const isAlreadyEquipped = equipped.some(
                 eq => eq.userItem.item.itemCode === badge.selectedPassive
             );
-            // Equipped değilse badge passive olarak uygula (paragon seviyesinde)
+            // KARAR 67 (2026-10-07): pasif, SAHİP OLUNAN en yüksek kopyanın
+            // seviyesinde çalışır — paragon (1000 + kuşanılı seviyeler) eşya
+            // seviyesi yerine geçmez. Eski kural Omegatsu'yu ×1000, Prism'i
+            // ×1010, Ultimate'ı %1060 yapıyordu; sahip lvl 10 ×10 / ×20 / %70.
+            // Kopya yoksa pasif UYUR: `selectedPassive` durur, etki 0.
+            // Paragon rozetin rütbesi ve çerçevesi olarak aynen kalır.
             if (!isAlreadyEquipped) {
-                applyItemEffect(effects, badge.selectedPassive, badge.paragon);
+                const seviye = await sahipOlunanEnYuksekSeviye(userId, badge.selectedPassive);
+                if (seviye !== null) {
+                    applyItemEffect(effects, badge.selectedPassive, seviye);
+                }
+                // Uyuyorsa BİR KEZ zil; uyanınca işaret silinir. Hata yutulur,
+                // tap düşmez. 30 sn önbellek: tap başına değil, yenilemede koşar.
+                await pasifUykuDurumunuIsle(userId, badge.slot, badge.selectedPassive, seviye);
             }
         }
 
@@ -239,27 +284,32 @@ function applyItemEffect(effects: EquippedItemEffects, itemCode: string, level: 
     }
 
     // 🔴 ULTIMATE_MASTER — statı ARTIK İŞLENİYOR (Reader kararı 2026-08-22:
-    // *"işlensin, gösterimden kalkmasın"*). Bu tarihe kadar `usdMultiplier`
-    // istemciye gidiyor ve *"P1X Multiplier"* diye basılıyordu ama HİÇBİR
-    // hesaba girmiyordu — $44.99'luk Ultimate aboneliğin verdiği masterın
-    // statı işlevsizdi.
+    // *"işlensin, gösterimden kalkmasın"*) ve KARAR 66 (2026-10-07) ile
+    // ödediği para birimi GOLD'dur, sanal $ değil. Gerekçe: oyuncuya yedi
+    // yüzeyde "sanal $ satılmaz, aboneliğe dahil değil" sözü verilmişken
+    // $44.99'luk Ultimate aboneliğinin masterı sanal $ kazancını %70
+    // hızlandırıyordu — söz harfiyen tutuluyor, anlamca tutulmuyordu.
+    // Satın alınan ya da abonelikle gelen hiçbir şey sanal $ ödemesini
+    // doğrudan çarpmaz; eşya kalır, statı çalışır ve görünür.
     //
-    // ⚖ ÖLÇEK BELİRSİZDİ ve ÖLÇÜMLE ÇÖZÜLDÜ. `calculateItemStats` şunu üretir:
+    // ⚖ ÖLÇEK (2026-08-22 ölçümü, aynen geçerli). `calculateItemStats`:
     //     usdMultiplier = 20 + min(lvl,10)×5 + max(0,lvl−10)×1
-    //     level 0 → 20 · level 10 → 70 · paragon 1000 → 1060
+    //     level 0 → 20 · level 10 → 70
     // İki okuma vardı:
     //   (a) DÜZ ÇARPAN → level 0'da bile **20×**. Bir çarpanın tabanı 1
-    //       olmalıdır; 20 nötr değildir. Ayrıca 10.000 combo'luk bir Ultimate
-    //       paragon 1000'de **10,6 MİLYON P1X** öderdi.
-    //   (b) YÜZDE BONUSU → level 0 %20 (1,2×) · level 10 %70 (1,7×) ·
-    //       paragon 1000 %1060 (11,6×). Kademeli ve tabanla tutarlı.
-    // (b) seçildi: tabanın 20 olması ancak yüzde okumasıyla anlamlı. Deponun
-    // kendi emsali de bunu destekler — `phaseMultiplierBonus` adı "multiplier"
-    // olduğu hâlde EKLENEN bir değerdir (10 tabanına).
+    //       olmalıdır; 20 nötr değildir.
+    //   (b) YÜZDE BONUSU → level 0 %20 · level 10 %70. Kademeli ve tabanla
+    //       tutarlı. Deponun kendi emsali de bunu destekler —
+    //       `phaseMultiplierBonus` adı "multiplier" olduğu hâlde EKLENEN bir
+    //       değerdir (10 tabanına).
+    // (b) seçildi ve KARAR 66 yüzdeyi Gold'a taşıdı: `floor(ham × p / 100)`.
+    // Pasif olarak çalışırken seviye artık paragon değil, sahip olunan en
+    // yüksek kopyanın seviyesidir (KARAR 67; `getEquippedItemEffects`).
     //
-    // ⚖ Reader'ın VETO hakkı saklıdır: ölçek tek satırdır (yüzde ↔ çarpan).
+    // ⚖ Reader'ın VETO hakkı saklıdır: ölçek tek satırdır
+    //   (`ULTIMATE_GOLD_ORAN`, dosyanın başında).
     if (itemCode === 'ULTIMATE_MASTER' && stats?.usdMultiplier) {
-        effects.p1xBonusPercent += stats.usdMultiplier;
+        effects.goldBonusPercent += stats.usdMultiplier;
     }
 }
 
@@ -364,7 +414,7 @@ export class LFAService {
                 logger.warn(`LFA Onegetsu rejected for ${userId}: insufficient P1X`);
                 return {
                     rawCombo: "0", displayCombo: "0", rawScore: "0", displayScore: "0",
-                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", fireStacks: 0,
+                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", goldEarned: "0", goldBonusTavan: false, fireStacks: 0,
                     actionRejected: true, rejectionReason: "INSUFFICIENT_P1X_FOR_ONEGETSU",
                 };
             }
@@ -455,6 +505,8 @@ export class LFAService {
 
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
             let p1xEarned = "0";
+            let goldEarned = "0";
+            let goldBonusTavan = false;
             if (payload.action === "Ultimate" && updatedState.consumed_combo && updatedState.consumed_combo !== "0") {
                 // 🔴 COMBO YANDI AMA ÖDEME DÜŞERSE SESSİZCE 0 ÖDENİYORDU
                 // (2026-08-22)
@@ -478,16 +530,26 @@ export class LFAService {
                 //
                 // ⚠ LFA MEKANİĞİNE SIFIR TEMAS: combo/drop/tier değerleri
                 // değişmedi; yalnız ödeme dayanıklılığı eklendi.
-                // ULTIMATE_MASTER bonusu — yüzde olarak, TAMSAYIYA aşağı yuvarlanır.
-                // P1X tamsayı olmak ZORUNDA (`memoryCore` tamsayı kapısı);
-                // yuvarlama YUKARI olsaydı her ödemede bir kuruş yoktan para
-                // basılırdı.
+                // KARAR 66 — sanal $ ödemesi HAM: tüketilen combo kadar P1X,
+                // hiçbir çarpan yok. ULTIMATE_MASTER bonusu aynı yüzdeyle GOLD
+                // olarak, AYNI transaction'da ödenir: `floor(ham × p / 100)`.
+                // Aşağı yuvarlama: yuvarlama YUKARI olsaydı her ödemede bir
+                // birim yoktan para basılırdı. P1X ve Gold birlikte düşer ya da
+                // birlikte kalır — yarım ödeme yok.
                 const hamOdul = new Decimal(updatedState.consumed_combo);
-                const earnedAmount = (
-                    effects.p1xBonusPercent > 0
-                        ? hamOdul.mul(100 + effects.p1xBonusPercent).div(100).floor()
-                        : hamOdul
-                ).toFixed(0);
+                const earnedAmount = hamOdul.toFixed(0);
+                const goldBonus = effects.goldBonusPercent > 0
+                    ? hamOdul.mul(effects.goldBonusPercent).div(100).mul(ULTIMATE_GOLD_ORAN).floor().toNumber()
+                    : 0;
+                // Replay anahtarı iki denemede de AYNI: ilk deneme commit edip
+                // hata döndüyse ikinci deneme Gold'u iki kez basmaz.
+                const goldAnahtari = `lfa-ultimate-gold:${userId}:${randomUUID()}`;
+                // KARAR 68 — günlük tavan: bu UTC gününde ödenmiş bonus Gold aynı
+                // transaction içinde defterden okunur; kalan hak kadar ödenir.
+                // Kuşanılı + rozet pasifi aynı defteri paylaşır. Eşzamanlı iki
+                // Ultimate per-userId kuyrukta seri koşar (handleAction).
+                let odenenGold = 0;
+                let tavanKesti = false;
                 const odemeyiDene = async () => {
                     await prisma.$transaction(async tx => {
                         await depositFunds(tx,
@@ -498,23 +560,49 @@ export class LFAService {
                                 referenceType: 'LFA_ULTIMATE',
                             }
                         );
+                        odenenGold = 0;
+                        tavanKesti = false;
+                        if (goldBonus > 0) {
+                            const bugun = await tx.economyMutation.aggregate({
+                                where: { userId, kind: 'LFA_ULTIMATE_GOLD', createdAt: { gte: utcGunBaslangici() } },
+                                _sum: { deltaGold: true },
+                            });
+                            const kalanHak = Math.max(0, ULTIMATE_GOLD_GUNLUK_TAVAN - (bugun._sum.deltaGold ?? 0));
+                            odenenGold = Math.min(goldBonus, kalanHak);
+                            tavanKesti = odenenGold < goldBonus;
+                            if (odenenGold > 0) {
+                                await applyMutationTx(tx, {
+                                    userId,
+                                    kind: 'LFA_ULTIMATE_GOLD',
+                                    source: 'GAMEPLAY',
+                                    deltaGold: odenenGold,
+                                    idempotencyKey: goldAnahtari,
+                                    description: `LFA Ultimate Gold bonus +${effects.goldBonusPercent}%: ${odenenGold} Gold on ${earnedAmount} P1X${tavanKesti ? ` (daily cap ${ULTIMATE_GOLD_GUNLUK_TAVAN}, ${goldBonus - odenenGold} withheld)` : ''}`,
+                                });
+                            }
+                        }
                     });
                 };
 
                 try {
                     await odemeyiDene();
                     p1xEarned = earnedAmount;
-                    logger.info(`💰 LFA Ultimate P1X Reward: ${earnedAmount} P1X for ${userId}`);
+                    goldEarned = String(odenenGold);
+                    goldBonusTavan = tavanKesti;
+                    logger.info(`💰 LFA Ultimate Reward: ${earnedAmount} P1X + ${odenenGold} Gold for ${userId}${tavanKesti ? ' (daily Gold cap)' : ''}`);
                 } catch (ilkHata) {
                     logger.warn('lfa.ultimate.deposit.retry', {
                         userId,
                         amount: earnedAmount,
+                        goldBonus,
                         ilkHata: String(ilkHata),
                     });
                     try {
                         await odemeyiDene();
                         p1xEarned = earnedAmount;
-                        logger.info(`💰 LFA Ultimate P1X Reward (retry): ${earnedAmount} P1X for ${userId}`);
+                        goldEarned = String(odenenGold);
+                        goldBonusTavan = tavanKesti;
+                        logger.info(`💰 LFA Ultimate Reward (retry): ${earnedAmount} P1X + ${goldBonus} Gold for ${userId}`);
                     } catch (ikinciHata) {
                         // Combo GERİ ALINAMAZ (Redis'te tüketildi) ⇒ telafi
                         // otomatik yapılamaz. Kayıp artık SESSİZ DEĞİL: elle
@@ -522,8 +610,10 @@ export class LFAService {
                         logger.error('lfa.ultimate.deposit.failed', {
                             userId,
                             amount: earnedAmount,
+                            goldBonus,
+                            goldAnahtari,
                             ikinciHata: String(ikinciHata),
-                            not: 'COMBO YANDI, P1X ÖDENMEDİ — combo geri alınamaz, ELLE TELAFİ gerekir',
+                            not: 'COMBO YANDI, P1X ve GOLD ÖDENMEDİ — combo geri alınamaz, ELLE TELAFİ gerekir',
                         });
                     }
                 }
@@ -539,6 +629,8 @@ export class LFAService {
                 isOmegatsuActive,
                 isOmegatsuTriggered: payload.action === "Omegatsu",
                 p1xEarned,
+                goldEarned,
+                goldBonusTavan,
                 fireStacks,
             };
         } catch (error) {

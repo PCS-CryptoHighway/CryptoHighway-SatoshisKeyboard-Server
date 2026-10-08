@@ -439,7 +439,7 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       },
       ULTIMATE_MASTER: {
         dosya: 'src/features/lfa/lfa.service.ts',
-        desen: /mul\(100\s*\+\s*effects\.p1xBonusPercent\)/,
+        desen: /hamOdul\.mul\(effects\.goldBonusPercent\)\.div\(100\)/,
       },
       KEYBOARD: {
         dosya: 'src/features/leverage/deployment/deployment.service.ts',

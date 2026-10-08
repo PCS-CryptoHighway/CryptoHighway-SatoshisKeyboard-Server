@@ -41,4 +41,11 @@ export interface ActiveBadgeView {
   description: string;
   /** Badge'in sağladığı pasif efektler */
   passives: Record<string, number>;
+  /**
+   * KARAR 67 (2026-10-07): pasifin ÇALIŞTIĞI seviye = sahip olunan en yüksek
+   * kopyanın seviyesi (paragon değil). Kopya yoksa `null` ve `passiveState`
+   * `DORMANT` (pasif uyur: seçim durur, etki 0; edinilince uyanır).
+   */
+  passiveLevel: number | null;
+  passiveState: 'ACTIVE' | 'DORMANT';
 }

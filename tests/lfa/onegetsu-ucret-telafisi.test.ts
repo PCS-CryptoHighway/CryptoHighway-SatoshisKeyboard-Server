@@ -143,6 +143,26 @@ const saglikliDurum = {
   omegatsu_end_ts: '0',
 };
 
+beforeAll(async () => {
+  // KARAR 66: Ultimate ödemesi P1X + Gold'u TEK transaction'da yazar; Gold
+  // `Item{GOLD}` satırı ister (üretimde tohumdan gelir). Zemin onu taşımalı,
+  // yoksa "Item GOLD not found" ödemenin tamamını düşürür — bu da sözleşmenin
+  // kendisidir (yarım ödeme yok), test kusuru değil.
+  const gold = await prisma.item.findFirst({ where: { itemCode: 'GOLD' } });
+  if (!gold) {
+    await prisma.item.create({
+      data: {
+        name: 'Gold',
+        imageUrl: 'https://example.com/gold.png',
+        itemCode: 'GOLD',
+        consumable: false,
+        description: 'fixture GOLD',
+        status: 'ACTIVE',
+      },
+    });
+  }
+});
+
 beforeEach(() => {
   jest.clearAllMocks();
   mockedState.mockResolvedValue(saglikliDurum);
@@ -210,27 +230,32 @@ describe('Onegetsu ücreti — tuş işlenmezse iade edilir', () => {
       expect(await bakiye(u)).toBe(1_500);
     }, 30000);
 
-    it('🔴 ULTIMATE_MASTER BONUSU ÖDEMEYE GİRİYOR — yüzde olarak', async () => {
+    it('🔴 ULTIMATE_MASTER BONUSU ÖDEMEYE GİRİYOR — yüzde olarak, GOLD cinsinden (KARAR 66)', async () => {
       // Reader kararı (2026-08-22): stat İŞLENSİN. Ölçek YÜZDE — düz çarpan
       // okuması level 0'da bile 20× verirdi ve bir çarpanın tabanı 1 olmalıdır.
+      // KARAR 66 (2026-10-07): yüzde sanal $'ı değil GOLD'u öder; sanal $ HAM.
+      // Tam nöbet: `tests/lfa/ultimate-gold-bonusu.test.ts`.
       const u = await kur(1_000);
       // level 10 (Ultimate abonelik grant'ı) ⇒ usdMultiplier = 20 + 10×5 = 70
-      // ⇒ ödül × (1 + 70/100) = ×1,7
+      // ⇒ P1X 1000 (ham) + Gold floor(1000 × 70 / 100) = 700
       await itemKus(u, 'ULTIMATE_MASTER', 10);
       mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '1000' });
 
       const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
-      expect(r?.p1xEarned).toBe('1700');
-      expect(await bakiye(u)).toBe(1_000 + 1_700);
+      expect(r?.p1xEarned).toBe('1000');
+      expect(r?.goldEarned).toBe('700');
+      expect(await bakiye(u)).toBe(1_000 + 1_000);
     }, 30000);
 
     it('🔴 BONUS AŞAĞI YUVARLANIR — yukarı yuvarlama yoktan para basardı', async () => {
       const u = await kur(1_000);
-      await itemKus(u, 'ULTIMATE_MASTER', 0); // usdMultiplier = 20 ⇒ ×1,2
-      // 1 combo × 1,2 = 1,2 ⇒ 1 (aşağı). Yukarı olsaydı her ödemede +1 P1X.
+      await itemKus(u, 'ULTIMATE_MASTER', 0); // usdMultiplier = 20 ⇒ +%20 Gold
+      // KARAR 66: 1 combo → 1 P1X (ham); Gold floor(1 × 20 / 100) = 0,2 ⇒ 0.
+      // Yukarı yuvarlansaydı her ödemede 1 Gold yoktan basılırdı.
       mockedInput.mockResolvedValue({ ...saglikliDurum, consumed_combo: '1' });
       const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
       expect(r?.p1xEarned).toBe('1');
+      expect(r?.goldEarned).toBe('0');
       expect(await bakiye(u)).toBe(1_001);
     }, 30000);
 

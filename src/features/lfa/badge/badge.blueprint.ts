@@ -1,8 +1,12 @@
 /**
  * LFA Badge Blueprint — Diablo 3 Kanai's Cube Mekaniği
  *
- * Belirli bir item set'i equipped olunca badge otomatik aktifleşir.
- * Badge, ilgili item'in Paragon seviyesindeki gücünü pasif olarak verir.
+ * Herhangi 3 LFA eşyası kuşanılınca badge aktifleşir (canlı kural
+ * `v3-badge/badge.service.ts REQUIRED_ITEMS`; aşağıdaki `BADGE_SETS` üçlüsü
+ * çalışma zamanında okunmaz). KARAR 67 (2026-10-07): pasif yalnız oyuncunun
+ * SAHİP OLDUĞU bir eşyadan seçilir ve o eşyanın sahip olunan en yüksek
+ * kopyasının seviyesinde çalışır; paragon rozetin rütbesi ve çerçevesidir,
+ * eşya seviyesi yerine geçmez. Kopya yoksa pasif uyur (silinmez).
  */
 
 export interface BadgeSetDefinition {
