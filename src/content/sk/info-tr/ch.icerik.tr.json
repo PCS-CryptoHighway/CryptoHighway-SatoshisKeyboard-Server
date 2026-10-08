@@ -74,7 +74,7 @@
     "Aldığın eşyayı TEKLİFLER'de başka oyunculara satabilirsin. Gold ile alındığı işaretlenir, bu yüzden rozet kazandırmaz.",
     "Sanal $ burada satılmaz."
    ],
-   "prototip": "Oyun sunucusu tek bir sabit katalogdan satar. Mağaza oyuncu pazarına (TEKLİFLER) hiç emir koymaz. Gold ve eşyalar oyun içidir, gerçek dünyada değeri yoktur.",
+   "prototip": "Oyun sunucusu tek bir sabit katalogdan satar. Mağaza pazara (TEKLİFLER) hiç emir koymaz. Gold ve eşyalar oyun içidir, gerçek dünyada değeri yoktur.",
    "dengeler": [
     "Sabit fiyatlar talebe göre değişmez; TEKLİFLER'deki fiyatlar değişir."
    ]
@@ -113,7 +113,7 @@
   },
   "ch.item.item": {
    "baslik": "Eşya ve fiyat akışı",
-   "nedir": "İşlem yaptığın eşya ve oyuncu piyasasındaki fiyatı.",
+   "nedir": "İşlem yaptığın eşya ve pazardaki fiyatı.",
    "nasil": [
     "Eşyalar gerçek oyuncular arasında gold karşılığı el değiştirir; coin eşyaları (BTC, ETH, SOL, JUP ve PAXG) sanal $ karşılığı.",
     "Oyun bu defterde hiçbir şey satmaz: kendi sabit fiyatlı eşyaları CARAVAN · OFFICIAL'da.",

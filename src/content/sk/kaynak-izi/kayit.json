@@ -1607,7 +1607,7 @@
    "balon": {
     "kisa": {
      "en": "Items trade royalty-free on Magic Eden and Tensor; those markets' support could not be confirmed.",
-     "tr": "Eşyalar Magic Eden ve Tensor'da telifsiz alınıp satılır; bu pazarların desteği teyit edilemedi."
+     "tr": "Eşyalar Magic Eden ve Tensor'da telifsiz alınıp satılır; bu platformların desteği teyit edilemedi."
     },
     "kaynak": {
      "en": "Not verified · Metaplex Core docs",
@@ -3053,7 +3053,7 @@
    "balon": {
     "kisa": {
      "en": "Item market: orders last 10 min to 7 days or never expire, 6-decimal precision, whole-number prices, no commission.",
-     "tr": "Eşya pazarı: emirler 10 dk'dan 7 güne ya da süresiz, 6 ondalık hassasiyet, tam sayı fiyat, komisyon yok."
+     "tr": "Pazar: emirler 10 dk'dan 7 güne ya da süresiz, 6 ondalık hassasiyet, tam sayı fiyat, komisyon yok."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -9551,7 +9551,7 @@
    "balon": {
     "kisa": {
      "en": "Old CryptoHighway gold fee fields: fee scale 0–1000, leverage ÷ 100 gold in the old market; carried over, not shown.",
-     "tr": "Eski CryptoHighway gold ücret alanları: ücret ölçeği 0–1000, eski pazarda kaldıraç ÷ 100 gold; devralındı, görünmez."
+     "tr": "Eski CryptoHighway gold ücret alanları: ücret ölçeği 0–1000, eski piyasada kaldıraç ÷ 100 gold; devralındı, görünmez."
     },
     "kaynak": {
      "en": "Game setting · no decision record",

@@ -29,7 +29,7 @@
    "nedir": "Tasarım, henüz oyunda değil: SOL'e hiç ihtiyacın olmaz. Şirket Solana ücretini ağ ücreti ödeyicisi üzerinden öder ve aynı değeri işlemin kendi para biriminden alır.",
    "nasil": [
     "Tasarım, henüz oyunda değil: Ranked bataryası ve hediye H2O için ücret H2O ile çıkar.",
-    "Tasarım, henüz oyunda değil: Paragon sonrası reforge, pazar yeri, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan batarya: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
+    "Tasarım, henüz oyunda değil: Paragon sonrası reforge, pazar, KEYS ilanı ve oy kilidi: key ile. Yalnız gold'lu reforge: gold ile. USDC ile alınan batarya: USDC ile. Zincir üstü swap'lar: swap'ın içinde.",
     "Tasarım, henüz oyunda değil: tutar canlı fiyat artı küçük bir paydır ve her onay ekranı onu kendi satırında gösterir."
    ],
    "prototip": "Oyunda zincir işlemi yok, bu yüzden ağ ücreti alınmaz. Oyun sunucusu ücreti 0 H2O olarak yollar.",
