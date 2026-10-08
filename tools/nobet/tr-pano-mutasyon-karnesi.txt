@@ -1,0 +1,16 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       4 passed, 4 total
+M1    P1+P2+P3 · Daily Pano → Tahta            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 1 passed, 4 total
+M2    P1+P2 · Daily panodaki → tahtadaki       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 2 passed, 4 total
+M3    P2 · Daily pano yerine tablo             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+M4    P1 · i18n JSON değeri TAHTASI (İ/ı)      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+M5    P1+P3 · defter yenilgi tahtası           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 2 passed, 4 total
+M6    P1 · iç not alanı kanal                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+M7    P1 · kaynak izi kalem (JSON)             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+M8    P1 · büyük TAHTAYA (İ/ı)                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+M9    P1 · istisna dar: komşu seed tahta       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+M10   P4 · ölü istisna (Merge Fall)            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 3 passed, 4 total
+K1    KONTROL: yorum satırında tahta           bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       4 passed, 4 total
+K2    KONTROL: boşluksuz kimlik                bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       4 passed, 4 total
+K3    KONTROL: oyun alanı istisnası            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       4 passed, 4 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       4 passed, 4 total
+TUTTU 13/13 · KACIRDI 0 · UYGULANMADI 0
