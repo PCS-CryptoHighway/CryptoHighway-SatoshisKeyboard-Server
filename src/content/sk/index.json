@@ -65,7 +65,16 @@
    "tr": [
     "boards:kulvar.play",
     "boards:sirada",
-    "events:soru"
+    "events:soru",
+    "ors:defter.klavye",
+    "ors:durum.kapali",
+    "ors:durum.oturum",
+    "ors:engel.kayip",
+    "ors:engel.trial",
+    "ors:merdiven.sizinki",
+    "ors:secici.baslik",
+    "ors:secici.klavyeler",
+    "ors:secici.klavyeyok"
    ]
   },
   "yerTutucu": {

@@ -187,17 +187,19 @@ const dolar = (usd: number, dil: ParaDili) => sanalDolarMetni(Math.round(usd * P
 /**
  * Oyuncunun okuduğu tek satır, EN + TR. Master satırlarının EN'i
  * `capProblem`le BİREBİR (test). T18: mekaniğin adı Quantum Reforge; fiil
- * "reforge". TR'de Keyboard/Master/Scroll adları çevrilmez (kanonik ad).
+ * "reforge". TR'de Master/Scroll adları çevrilmez (kanonik ad); eşya TR'de
+ * klavye, "Deneme klavyeleri" (KARAR 57 d) — nadirlik sözlü özel ad
+ * ("Paragon Keyboard", MASTER_TIER) ve Satoshi's Keyboard kalır.
  */
 export function engelMetni(e: Engel): { en: string; tr: string } {
   switch (e.kod) {
     case 'LEGEND_LOST':
       return {
         en: "This Satoshi's Keyboard was lost to the next keeper. A lost keyboard can’t be reforged.",
-        tr: "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen Keyboard reforge edilemez.",
+        tr: "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen klavye reforge edilemez.",
       }
     case 'TRIAL':
-      return { en: 'Trial keyboards can’t be reforged.', tr: 'Trial Keyboard reforge edilemez.' }
+      return { en: 'Trial keyboards can’t be reforged.', tr: 'Deneme klavyeleri reforge edilemez.' }
     case 'MAX':
       return {
         en: 'Primal Ancient Legendary is the top of the ladder.',
