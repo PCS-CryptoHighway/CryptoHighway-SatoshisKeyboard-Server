@@ -634,7 +634,7 @@ export const UX_YUZEYLERI: readonly UXYuzeyi[] = [
     voiceOverRolu: 'DUGME',
     voiceOverEtiketi: 'Line depth details. Rungs, ceiling and contributing relics.',
     bosDurumEN: 'NO CHAINS ON THIS LINE YET. WEAR A PIECE AND RUN ONE.',
-    bosDurumTR: 'BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA TAK VE BİR KOŞU KAPAT.',
+    bosDurumTR: 'BU HATTA HENÜZ ZİNCİR YOK. BİR PARÇA KUŞAN VE BİR KOŞU KAPAT.',
   },
   {
     kimlik: 'ux.katki-listesi',
@@ -645,7 +645,7 @@ export const UX_YUZEYLERI: readonly UXYuzeyi[] = [
     voiceOverRolu: 'METIN',
     voiceOverEtiketi: 'Contribution list. Earned pieces are gold, bought pieces are neutral.',
     bosDurumEN: 'NOTHING WORN ON THIS LINE',
-    bosDurumTR: 'BU HATTA TAKILI PARÇA YOK',
+    bosDurumTR: 'BU HATTA KUŞANILI PARÇA YOK',
   },
 ] as const;
 
@@ -681,7 +681,7 @@ export const METINLER: readonly Metin[] = [
   {
     kimlik: 'yakit',
     enMetin: 'Every chain you close while wearing this line adds one. Twenty-five make a node.',
-    trMetin: 'Bu hattı takarken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.',
+    trMetin: 'Bu hattı kuşanırken kapattığın her zincir bir ekler. Yirmi beşi bir düğüm eder.',
     ceviriMuhru: null, kanal: 'ZINCIR', gorselDil: 'KAZANIM', token: 'brandGold',
   },
   {

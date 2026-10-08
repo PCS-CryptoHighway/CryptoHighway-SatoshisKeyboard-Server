@@ -86,7 +86,7 @@ const HOW = {
       [
         '01',
         'ANTRENMAN — LFA',
-        'Bir tap-chain dōjō’su. Ritmi tuttuğun sürece combo’n tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir item ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.',
+        'Bir tap-chain dōjō’su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir item ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.',
       ],
       [
         '02',

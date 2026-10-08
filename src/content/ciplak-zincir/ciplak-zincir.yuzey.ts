@@ -467,7 +467,7 @@ export const YUZEY_METINLERI: readonly YuzeyMetni[] = [
     kimlik: 'notaKarsilik',
     rol: 'NOTA_KARSILIK',
     en: 'No score, no combo, no drop, no rank. What comes back is a record.',
-    tr: 'Skor yok, combo yok, drop yok, sıra yok. Geri gelen bir kayıttır.',
+    tr: 'Skor yok, kombo yok, drop yok, sıra yok. Geri gelen bir kayıttır.',
     kanal: KANAL_YUZEY as KazanimKanali,
     token: 'brandMuted',
     satilir: false,

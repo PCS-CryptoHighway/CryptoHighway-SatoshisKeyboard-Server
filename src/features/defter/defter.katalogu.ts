@@ -290,7 +290,7 @@ export const DEFTER_SAYACLARI: DefterSayacTanimi[] = [
   {
     kod: 'PEAK_COMBO',
     adEn: 'PEAK COMBO',
-    adTr: 'ZİRVE COMBO',
+    adTr: 'ZİRVE KOMBO',
     tur: 'ZIRVE',
     kanal: 'LFA combo — zincirin derinliği',
     kanit:
