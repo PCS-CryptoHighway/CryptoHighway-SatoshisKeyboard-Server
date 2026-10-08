@@ -120,7 +120,7 @@ describe('Q4 — iki kayıt kararla kapandı, balon sayıları koddan', () => {
     const tr = (n: number) => String(n).replace('.', ',');
     expect(k.balon.kisa.tr).toBe(
       `Quantum Reforge şansı: Standard %${yuzde(f.chanceBps.standard)}'dan Primal %${yuzde(f.chanceBps.primal)}'a, ` +
-        `dönüşüm %${yuzde(f.transformChanceBps)}; ilk adım ${f.goldBase} gold + VIRTUAL $${f.usdBase}, sonra her adımda +%${tr(artis)}.`,
+        `dönüşüm %${yuzde(f.transformChanceBps)}; ilk adım ${f.goldBase} gold + sanal $${f.usdBase}, sonra her adımda +%${tr(artis)}.`,
     );
   });
   it('EO7R71Z3: READER_KARARI · M2 notu §9 D4 · balon %85 = BUYBACK_RATE', () => {

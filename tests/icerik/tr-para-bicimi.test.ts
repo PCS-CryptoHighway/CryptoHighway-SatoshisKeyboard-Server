@@ -1,5 +1,7 @@
 import fs from 'fs';
 import path from 'path';
+import { zilMetni } from '../../src/features/sk-train/zil.metni';
+import { NOTIFICATION_TEMPLATES } from '../../src/seed/notification-templates.data';
 
 /**
  * EL YAZISI PARA BİÇİMİ — her dil kendi kuralıyla (KARAR 52 · 2026-10-02).
@@ -19,6 +21,12 @@ import path from 'path';
  *      (`1.000 $` — `$` önde, KARAR 52 c), sayı önünde sonda rol terimi
  *      (`1.000 VIRTUAL $` — `VIRTUAL $1.000`; çıplak `(VIRTUAL $)` serbest) ve
  *      çift birim (`$10.000 sanal dolar` — TR "sanal $10.000", KARAR 52 g) YOK.
+ * T1c · (10-08) TR metinde para biriminin İngilizce adı (`VIRTUAL $`,
+ *      `virtual dollars`) YOK: TR adı rozetle aynı, SANAL $ / sanal $ (KARAR 57
+ *      bir rol her TR yüzeyde tek kelime). iOS kare turu Train ekranında
+ *      künyede VIRTUAL $, rozette SANAL $ gördü; Train ailesi (ders, ⓘ, i18n,
+ *      kaynak izi balonu, zil) 55 değerde İngilizce kalmıştı. Kurulan TR metin
+ *      (Train zili, `tr-TR` bildirim şablonları) da taranır. EN'e dokunulmaz.
  * T2 · EN metinde TR grubu (`$1.000`), TR ondalığı (`$0,10`), TR kısa harfi,
  *      sonda `$` ve sonda `VIRTUAL $` (`10,000 VIRTUAL $`) YOK.
  * T1b/T2b · (ikinci dilim, KARAR 52 i) birimli sayı — gold/KEYS/H2O/coin —
@@ -53,11 +61,13 @@ export const TR_YASAK: Desen = {
   enOndalik: /\$\d+\.\d{1,2}(?!\d)/,
   enKisa: /\$\d+(?:[.,]\d+)?[KMB]\b/,
   sondaDolar: /\d \$(?![\w{])/,
-  // KARAR 52 (c) · sayı önde, rol terimi sonda (`1.000 VIRTUAL $`): `$` tutarın
-  // önüne gelir (`VIRTUAL $1.000`). Çıplak `(VIRTUAL $)` rol terimi serbest.
+  // KARAR 52 (c) · sayı önde, rol terimi sonda (`1.000 sanal $`): `$` tutarın
+  // önüne gelir (`sanal $1.000`). Çıplak `(sanal $)` rol terimi serbest.
   // Train-2 (10-03) kaynak izi balonunda 9 satırı elle buldu; `sondaDolar`
   // `\d \$` istediği için görmemişti (kök zaten kapsamdaydı, desen eksikti).
-  sondaSanal: /\d\s+VIRTUAL \$(?![\d{])/,
+  sondaSanal: /\d\s+(?:VIRTUAL|SANAL|[Ss]anal) \$(?![\d{])/,
+  // T1c · TR'de para biriminin adı TR (rozet SANAL $); İngilizce ad yok.
+  enRolAdi: /\bvirtual\b/i,
   ciftBirim: /\$\d[\d.,]*\s+sanal\s+(?:dolar|\$)|sanal \$ olarak \$/i,
   // KARAR 52 (i) · ikinci dilim: birimli sayı (gold/KEYS/H2O/coin). Yalnız
   // belirsiz olmayan şekiller: grup 1–9 ile başlar (`0,002 SOL` TR ondalık),
@@ -166,6 +176,21 @@ describe('T1–T4 · TR metin TR kuralıyla', () => {
   });
 });
 
+describe('T1c · kurulan TR metin (kodun yazdığı) TR adıyla', () => {
+  it('Train zili TR gövdesi', () => {
+    const tr = zilMetni({ sira: 3, netP1x: BigInt(-123_450) }, 'P02', 'KAPANDI').tr;
+    expect(ihlaller([['zil.metni · tr', `${tr.baslik} ${tr.govde}`]], TR_YASAK)).toEqual([]);
+    expect(tr.govde).toMatch(/sanal \$$/);
+  });
+  it('tr-TR bildirim şablonları', () => {
+    const d: Array<[string, string]> = NOTIFICATION_TEMPLATES.flatMap(t =>
+      t.variants.filter(v => v.locale === 'tr-TR').map(v => [`${t.key} · tr-TR`, `${v.title} ${v.body}`] as [string, string]),
+    );
+    expect(d.length).toBeGreaterThanOrEqual(30);
+    expect(ihlaller(d, { enRolAdi: TR_YASAK.enRolAdi })).toEqual([]);
+  });
+});
+
 describe('T2–T4 · EN metin EN kuralıyla', () => {
   it('ⓘ + i18n JSON', () => {
     const d = jsonKokleri(['content/sk/info', 'content/sk/i18n/en']);
@@ -198,8 +223,12 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(TR_YASAK, 'her $2,5M büyüklük')).toEqual(['enKisa']);
     expect(yakalar(TR_YASAK, '$150K JUP')).toEqual(['enKisa']);
     expect(yakalar(TR_YASAK, '1.000 $ bakiye')).toEqual(['sondaDolar']);
-    expect(yakalar(TR_YASAK, 'eşit 1.000 VIRTUAL $ bakiye')).toEqual(['sondaSanal']);
-    expect(yakalar(TR_YASAK, '100 kredi = 1 VIRTUAL $')).toEqual(['sondaSanal']);
+    expect(yakalar(TR_YASAK, 'eşit 1.000 sanal $ bakiye')).toEqual(['sondaSanal']);
+    expect(yakalar(TR_YASAK, '100 kredi = 1 SANAL $')).toEqual(['sondaSanal']);
+    expect(yakalar(TR_YASAK, 'eşit 1.000 VIRTUAL $ bakiye')).toEqual(['sondaSanal', 'enRolAdi']);
+    expect(yakalar(TR_YASAK, 'Eğitim · VIRTUAL $ · yatırım tavsiyesi değil')).toEqual(['enRolAdi']);
+    expect(yakalar(TR_YASAK, 'Her dolum %0,1 ücret öder (VIRTUAL $).')).toEqual(['enRolAdi']);
+    expect(yakalar(TR_YASAK, 'bakiyen virtual dollars')).toEqual(['enRolAdi']);
     expect(yakalar(TR_YASAK, 'bir kerelik $10.000 sanal dolar')).toEqual(['ciftBirim']);
     expect(yakalar(TR_YASAK, 'her gün sanal $ olarak $0,10')).toEqual(['ciftBirim']);
     expect(yakalar(TR_YASAK, 'şerit başına 1,250 KEYS')).toEqual(['enGrupBirim']);
@@ -208,7 +237,8 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(TR_YASAK, 'ücret 0,1% öder')).toEqual(['sondaYuzde']);
     for (const iyi of ['$10.000', '$1.000.000', '$2,56', '$0,10', '$2,5 Mn', '$150 B', '$1,2 Mn', 'sanal $10.000', '+%{n} Sanal $ öder', 'Sanal $ burada satılmaz',
       '1.250 KEYS', '~0,002 SOL', '2.486 KEYS', '12,5 gold', '"swap 0.5 SOL to KEYS"', 'CryptoHighway 1.3 BTC Fall',
-      'eşit VIRTUAL $1.000 bakiye', 'Her dolum %0,1 ücret öder (VIRTUAL $).', 'Teminat (VIRTUAL $): 50, 100 ya da 250.',
+      'eşit sanal $1.000 bakiye', 'Her dolum %0,1 ücret öder (sanal $).', 'Teminat (sanal $): 50, 100 ya da 250.',
+      'Eğitim · SANAL $ · yatırım tavsiyesi değil', 'Canlı veri · Sanal $.', 'Sanal $10.000 ile başlarsın.',
       "SAKLA'nın yanında %85 GERİ SAT durur", '+%{n} Gold', 'trail 1% · close', '%%85']) {
       expect(`${iyi}:${yakalar(TR_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }

@@ -83,7 +83,7 @@
    "nasilCalisir": [
     "Üç parite, Binance'ten canlı emir defterleri.",
     "Sütun sırası her turda karışır.",
-    "Her emir defterine VIRTUAL $10.000 satarsın.",
+    "Her emir defterine sanal $10.000 satarsın.",
     "Satış, alışları en üstten aşağı doğru yer.",
     "Emir defteri derinse fiyat daha az geri çekilir.",
     "Tutarın orta fiyattan coin'e çevrilir.",
@@ -97,7 +97,7 @@
     "%0,001 altındaki dolum %0,001 sayılır.",
     "Emir defteri biterse dolum bir alt sınırdır (≥).",
     "Puan yalnız kaymadan; ücret puanı değiştirmez.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Her dolum %0,1 ücret öder (sanal $).",
     "Derinlik ücreti küçültmez.",
     "Çıkış maliyeti = kayma + ücret.",
     "Büyük piyasa değeri kendi kendine satılmaz.",

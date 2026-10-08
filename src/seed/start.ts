@@ -929,59 +929,14 @@ async function seedLeaderboardRewards() {
   }
 }
 
-async function seedSignals() {
-  const signalId = 'seed-signal-1';
-  const existingSignal = await prisma.mission.findUnique({ where: { id: signalId } });
-
-  if (!existingSignal) {
-    await prisma.mission.create({
-      data: {
-        id: signalId,
-        // 🔴 'ATTACK' → 'LONG' (2026-08-21). Bu satır `BULLISH`/`UPTREND` bir
-        // sinyalde "doğru cevap" olarak ATTACK yazıyordu — ve ATTACK
-        // matematiksel olarak SHORT'tur (`sanitize-side.ts`). Yani oyun,
-        // piyasa YÜKSELİRKEN düşüşten kazanan pozisyonu doğru cevap diye
-        // öğretiyordu (`Doctrine/LONG_SHORT_INVERSION.md` bulgu F).
-        // ⚠ PROD'DAKİ SATIR BU DEĞİŞİKLİKLE GÜNCELLENMEZ (seed create-only):
-        // orası bir İÇERİK kararıdır ve ayrıca raporlanır.
-        truePositionLabel: 'LONG',
-        currentMarket: 'BULLISH',
-        marketTrend: 'UPTREND',
-        trendValue: 0.72,
-        mediumTermProbability: 'HIGH',
-        mtpiValue: 0.68,
-        longTermProbability: 'MEDIUM',
-        ltpiValue: 0.55,
-        description: 'Development signal snapshot for integration tests.',
-      },
-    });
-  }
-
-  const assets = [
-    { symbol: 'BTCUSD', percentage: 55 },
-    { symbol: 'ETHUSD', percentage: 30 },
-    { symbol: 'SOLUSD', percentage: 15 },
-  ];
-
-  for (const asset of assets) {
-    const existingAsset = await prisma.missionAsset.findFirst({
-      where: {
-        missionId: signalId,
-        symbol: asset.symbol,
-      },
-    });
-
-    if (!existingAsset) {
-      await prisma.missionAsset.create({
-        data: {
-          missionId: signalId,
-          symbol: asset.symbol,
-          percentage: asset.percentage,
-        },
-      });
-    }
-  }
-}
+// seedSignals KALDIRILDI (2026-10-08, "her şey gerçek"): tam tohum `Mission`
+// tablosuna uydurma bir sinyal yazıyordu (`seed-signal-1` · BULLISH / UPTREND ·
+// 0,72 / 0,68 / 0,55 · "Development signal snapshot for integration tests.").
+// `GET /intel/current` en yeni satırı döndürdüğü için oyuncu o cümleyi ve
+// değerleri gördü (iOS kare turu, dev DB tek satır). Gerçek sinyal intel
+// panelinden (`POST /intel`) gelir; yoksa uç 404 = dürüst boş hâl. Nöbet:
+// `tests/seed/tohum-gelistirici-cumlesi.test.ts`. Dev DB'deki satır Reader'da
+// (`BIRLESIM-BETIGI-2.md` Blok 25).
 
 async function seedTradePairs() {
   const pairs = [
@@ -1475,7 +1430,6 @@ export async function startSeed() {
   await seedUserItemReservations();
 
   await seedMemoryCores();
-  await seedSignals();
   await seedNotificationTemplates(prisma);
   await seedRewardCampaigns();
   await seedAppInfo();
@@ -1491,8 +1445,8 @@ export async function startSeed() {
  *   · seedUserItems / seedStoreItems / seedUserItemReservations — o hesapların
  *     envanteri ve pazar ilanları (placehold.co görselli satıcılar).
  *   · seedMemoryCores — o hesapların P1X bakiyeleri.
- *   · seedSignals — "Development signal snapshot for integration tests":
- *     uydurma trend/olasılık değerleri taşıyan bir sinyal.
+ *   · (seedSignals 10-08'de iki tohumdan da kalktı — uydurma sinyal; bkz.
+ *     `seedTradePairs` üstündeki not.)
  *   · seedCaravanItems — Basic abonelik ürününe Demolition Ram bağlayan
  *     geliştirme eşlemesi; kervan rafının gerçek üreticisi
  *     `scripts/seed-caravan-rafi.ts`.
