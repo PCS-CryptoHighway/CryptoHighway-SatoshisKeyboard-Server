@@ -96,12 +96,24 @@ function yorumsuz(kaynak: string): string {
     .join('\n');
 }
 
-/** iOS ağacı — yan yana duruyorsa. Worktree 5 seviye, ana kopya 3 seviye yukarıda. */
+/**
+ * iOS ağacı. Sıra pre-push kancasıyla aynı: CHW_IOS_KOK → CRYPTOHIGHWAY_IOS_KOK
+ * → CHW_IOS_DIR → depo kökünün kardeşi (`IOS` · `CryptoHighwayIOS`).
+ * ⚠ 10-08 ölçüldü: eski sürüm ortamı okumuyor ve iki seviye yukarı bakıyordu →
+ * bu düzende iOS dalları (YASA-5/8/13/14) HER koşuda sessizce atlanıyordu.
+ * Ortam bir kök VERDİYSE ve orada ağaç yoksa atlama değil KIRMIZI: verilen kök
+ * ölçülmeden yeşil denmez.
+ */
 function iosKok(): string | null {
-  const adaylar = [
-    path.resolve(KOK, '../../../../..', 'CryptoHighwayIOS'),
-    path.resolve(KOK, '../..', 'CryptoHighwayIOS'),
-  ];
+  const verilen = process.env.CHW_IOS_KOK || process.env.CRYPTOHIGHWAY_IOS_KOK || process.env.CHW_IOS_DIR;
+  if (verilen) {
+    const tam = path.resolve(KOK, verilen);
+    if (!fs.existsSync(path.join(tam, 'CryptoHighway'))) {
+      throw new Error(`iOS kökü verildi ama ağaç yok: ${tam}`);
+    }
+    return tam;
+  }
+  const adaylar = [path.resolve(KOK, '..', 'IOS'), path.resolve(KOK, '..', 'CryptoHighwayIOS')];
   return adaylar.find((a) => fs.existsSync(path.join(a, 'CryptoHighway'))) ?? null;
 }
 
