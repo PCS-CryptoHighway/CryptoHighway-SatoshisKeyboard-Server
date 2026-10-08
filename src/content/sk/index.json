@@ -118,7 +118,8 @@
     "kesimKayit:kulvar.weeklyTradeAvg",
     "kesimKayit:kulvar.weeklyAccount",
     "kesimKayit:kulvar.monthlyTradeAvg",
-    "kesimKayit:kulvar.monthlyAccount"
+    "kesimKayit:kulvar.monthlyAccount",
+    "paket:blurb.cosmetic"
    ]
   },
   "yerTutucu": {

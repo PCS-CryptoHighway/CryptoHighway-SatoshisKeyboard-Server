@@ -27,7 +27,10 @@
  *  B1 — `i18n/en/paket.json` › `blurb.<id>` her pakette var ve kataloğun
  *       (`PACKS`) EN tanıtımıyla bayt bayt aynı.
  *  B2 — `i18n/tr/paket.json` › `blurb.<id>` dolu, bekleyen değil, EN'den farklı;
- *       Cosmetic Pack tanıtımı onaylı ⓘ `inventory.cosmetics.nedir` ile aynı.
+ *       Cosmetic Pack tanıtımının tür listesi onaylı ⓘ `inventory.cosmetics.nedir`
+ *       ile aynı sözlerle biter (Blok 113: ilk öğe EN'de ayrı — paket "Keycaps" =
+ *       nesne → tuş kapakları, ⓘ "Keyboard looks" = tür adı → Klavye görünümleri;
+ *       KARAR 77 b).
  *  Ö  — vakum tabanı + öz-sınav: kurallar bozuk örneği yakalar, doğruyu geçirir.
  *
  * Taranan TR: ⓘ (`info-tr`), i18n (`i18n/tr`), kaynak izi balonu
@@ -193,7 +196,7 @@ describe('Paket tanıtımı (pack.blurb) TR\'de de var', () => {
     expect(PACKS.length).toBeGreaterThanOrEqual(2);
     for (const p of PACKS) expect([p.id, en[`blurb.${p.id}`]]).toEqual([p.id, p.blurb]);
   });
-  it('B2: her paketin TR tanıtımı dolu, bekleyen değil, EN\'den farklı; Cosmetic Pack = onaylı ⓘ cümlesi', () => {
+  it('B2: her paketin TR tanıtımı dolu, bekleyen değil, EN\'den farklı; Cosmetic Pack tür listesi = onaylı ⓘ sözleri', () => {
     for (const p of PACKS) {
       const k = `blurb.${p.id}`;
       expect([k, typeof tr[k] === 'string' && tr[k].trim().length > 0]).toEqual([k, true]);
@@ -202,7 +205,8 @@ describe('Paket tanıtımı (pack.blurb) TR\'de de var', () => {
     }
     const envanter = oku(join(SK, 'info-tr', 'inventory.icerik.tr.json'));
     expect(envanter.durum).toBe('onayli');
-    expect(tr['blurb.cosmetic']).toBe(envanter.sayfalar['inventory.cosmetics'].nedir);
+    const kuyruk = (x: string) => x.slice(x.indexOf(',')); // ilk öğeden sonrası: animasyonlar … profil resimleri
+    expect(kuyruk(tr['blurb.cosmetic'])).toBe(kuyruk(envanter.sayfalar['inventory.cosmetics'].nedir));
   });
 });
 

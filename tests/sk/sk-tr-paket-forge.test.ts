@@ -3,13 +3,14 @@
  * ══════════════════════════════════════════════════════════════════════════
  *
  * Ölçülen (DURUM.md Blok 113):
- *  (1) `paket:blurb.cosmetic` TR "Klavye görünümleri…" — EN "Keycaps…" kozmetik
- *      tuş kapağı rolüdür (KARAR 77 b: tuş kapağı; "Klavye görünümü" yalnız tür
- *      etiketi). Aynı cümle onaylı ⓘ `inventory.cosmetics.nedir`te de.
+ *  (1) `paket:blurb.cosmetic` TR "Klavye görünümleri…" — EN "Keycaps…" takılan
+ *      kozmetik NESNEdir (KARAR 77 b: tuş kapağı). Onaylı ⓘ
+ *      `inventory.cosmetics.nedir` EN "Keyboard looks…" TÜR ADIdır → TR
+ *      "Klavye görünümleri" kalır (KARAR 77 b: tür etiketi Klavye görünümü).
  *
- *  K1 — kozmetik tür listesi ("Keycaps, animations, …") diyen her EN satırın TR'si
- *       "tuş kapakları" der; Server TR yüzeyinde "klavye görünüm…" 0.
- *  K2 — `paket:blurb.cosmetic` TR = onaylı ⓘ `inventory.cosmetics.nedir` (tek cümle).
+ *  K1 — EN "keycaps" diyen kozmetik listesinin TR'si "tuş kapakları" der; TR
+ *       "klavye görünüm…" yalnız EN "keyboard look…" (tür adı) diyen satırda.
+ *  K2 — paket tanıtımı ile ⓘ aynı dört öğeyi aynı sözlerle sayar (tek sözlük).
  *
  * Taranan TR: ⓘ (`info-tr`), i18n (`i18n/tr`), kaynak izi balonu.
  * EN ve kod adları değişmez. Saf test: veritabanı ve Redis yok.
@@ -66,18 +67,21 @@ export const klavyeGorunumu = (tr: string) => /klavye görünüm/.test(kucuk(tr)
 describe('(1) Kozmetik tuş kapağı TR (KARAR 77 b)', () => {
   const tum = ciftler();
 
-  it('K1: kozmetik tür listesi diyen her TR satır "tuş kapakları" der; "klavye görünüm…" 0', () => {
+  it('K1: EN keycaps listesi TR\'de "tuş kapakları"; "klavye görünüm…" yalnız EN tür adı satırında', () => {
     const liste = tum.filter((c) => kozmetikListesi(c.en));
-    expect(liste.length).toBeGreaterThanOrEqual(2); // i18n paket blurb + ⓘ inventory.cosmetics
-    expect(liste.filter((c) => !tusKapagiDer(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
-    expect(tum.filter((c) => klavyeGorunumu(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
+    expect(liste.length).toBeGreaterThanOrEqual(1); // i18n paket blurb
+    expect(liste.filter((c) => !tusKapagiDer(c.tr) || klavyeGorunumu(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
+    const gorunum = tum.filter((c) => klavyeGorunumu(c.tr));
+    expect(gorunum.length).toBeGreaterThanOrEqual(1); // ⓘ inventory.cosmetics (tür adı)
+    expect(gorunum.filter((c) => !/\bkeyboard looks?\b/i.test(c.en)).map((c) => `${c.yer}: ${c.en} → ${c.tr}`)).toEqual([]);
   });
 
-  it('K2: paket tanıtımı TR = onaylı ⓘ inventory.cosmetics.nedir (tek cümle, iki yerde aynı)', () => {
+  it('K2: paket tanıtımı ile ⓘ inventory.cosmetics aynı dört öğeyi aynı sözlerle sayar', () => {
     const tr = oku(join(SK, 'i18n', 'tr', 'paket.json')) as Record<string, string>;
     const envanter = oku(join(SK, 'info-tr', 'inventory.icerik.tr.json'));
-    expect(tr['blurb.cosmetic']).toBe(envanter.sayfalar['inventory.cosmetics'].nedir);
-    expect(tusKapagiDer(tr['blurb.cosmetic'])).toBe(true);
+    const kuyruk = (x: string) => x.slice(x.indexOf(','));
+    expect(kuyruk(tr['blurb.cosmetic'])).toBe(kuyruk(envanter.sayfalar['inventory.cosmetics'].nedir));
+    expect(tr['blurb.cosmetic'].startsWith('Tuş kapakları,')).toBe(true);
   });
 });
 
