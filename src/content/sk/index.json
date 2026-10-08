@@ -27,11 +27,11 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 933,
+  "anahtar": 936,
   "grup": {
    "bar": 6,
    "birim": 3,
-   "cekmece": 98,
+   "cekmece": 99,
    "pending": 1,
    "rail": 2,
    "sekme": 7,
@@ -48,7 +48,7 @@
    "terminal": 127,
    "klavye": 1,
    "zaman": 1,
-   "ajan": 129,
+   "ajan": 131,
    "pro": 8,
    "caravan": 7,
    "ors": 84,
