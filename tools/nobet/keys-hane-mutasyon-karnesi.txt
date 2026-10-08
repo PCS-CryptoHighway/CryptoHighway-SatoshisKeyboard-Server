@@ -1,0 +1,22 @@
+# keys_hane_mutasyon.py · 2026-10-08 · dal sk-keys-hane @ 8716b79a + nöbet sıkılaştırması (DERSLER KARAR 79) · test DB cryptohighway_sk_keyshane_test + Redis 6461 · CHW_IOS_KOK=IOS-ayna-101
+# ilk koşu: 15/17 — K2 (varsayılanlı hane parametresi Function.length'i değiştirmez) ve K15 (TR'de nokta ondalıklı 0.2100 tam sayı sanıldı) KAÇTI → H1 imzayı AST'den, H4 tutarı dilin sayı dilbilgisinden ölçer; aşağıdaki ikinci koşu.
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       126 passed, 126 total
+K1    a · keysMetni kayan nokta toFixed        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K2    a · hane parametresi geri geldi          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K3    a · 2 hane                               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       25 failed, 101 passed, 126 total
+K4    a · yarım sıfıra doğru                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 120 passed, 126 total
+K5    a · kesim özeti kendi 2 haneli kopyası   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 120 passed, 126 total
+K6    b · saklı summary TR'de de EN            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 122 passed, 126 total
+K7    b · DTO summary dili sabit EN            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K8    b · DTO saklı summary'yi döndürür        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K9    b · denetleyici dili okumaz              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K10   b · ajan TR eski fmtNum 2 hane           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 123 passed, 126 total
+K11   a · efsane gerekçesi elle 0.21           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K12   c · ⓘ EN legend 2 hane                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 124 passed, 126 total
+K13   c · ⓘ TR paket 1 hane                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K14   c · ⓘ EN birimsiz devam 2.5              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+K15   c · ⓘ TR ayraç EN (0.2100)               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 125 passed, 126 total
+C1    kontrol · keysMetni yorumu               bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       126 passed, 126 total
+C2    kontrol · ~ yaklaşık değer kendi hanesinde bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       126 passed, 126 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       126 passed, 126 total
+TUTTU 17/17 · KACIRDI 0 · UYGULANMADI 0

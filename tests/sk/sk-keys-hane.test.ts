@@ -44,8 +44,12 @@ const VEKTOR = [
 ];
 
 describe('H1 · keysMetni: 4 sabit hane, iOS SKKeysBicim ile aynı', () => {
-  it('hane parametresi yok (tek biçim)', () => {
+  it('hane parametresi yok (tek biçim): imza tam iki parametre, varsayılanlı üçüncü de yok', () => {
     expect(keysMetni.length).toBe(2);
+    const kaynak = readFileSync(join(ROOT, 'src/features/sk-forge/engel.rules.ts'), 'utf8');
+    const f = ts.createSourceFile('engel.rules.ts', kaynak, ts.ScriptTarget.Latest, true);
+    const bildirim = f.statements.find((n): n is ts.FunctionDeclaration => ts.isFunctionDeclaration(n) && n.name?.text === 'keysMetni');
+    expect(bildirim?.parameters.map((p) => p.name.getText(f))).toEqual(['keyUnits', 'dil']);
   });
   it.each(VEKTOR)('keyUnits %p → iOS ile bayt bayt (EN + TR)', (ku) => {
     expect(keysMetni(ku, 'en')).toBe(iosKeys(ku, 'en'));
@@ -170,16 +174,18 @@ export function infoKeysIhlalleri(dosyalar: Array<{ dosya: string; dil: 'en' | '
   for (const { dosya, dil, json } of dosyalar) {
     const ondalik = dil === 'en' ? '\\.' : ',';
     const binlik = dil === 'en' ? ',' : '\\.';
-    // tutar + isteğe bağlı birim: "1.5 KEYS", "0,21 KEYS'ini"; ayrıca "1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack" gibi birimsiz devam
-    const re = new RegExp(`(~)?\\b(\\d{1,3}(?:${binlik}\\d{3})+|\\d+)(?:${ondalik}(\\d+))?(?= KEYS\\b)`, 'g');
+    // dilin sayı dilbilgisi: gruplu ya da düz tam kısım + isteğe bağlı ondalık
+    const dilbilgisi = new RegExp(`^(?:\\d{1,3}(?:${binlik}\\d{3})+|\\d+)(?:${ondalik}(\\d+))?$`);
+    const kontrol = (ham: string) => {
+      const m = dilbilgisi.exec(ham);
+      if (!m) bad.push({ dosya, tutar: ham }); // ayraç başka dilin (TR'de 0.2100, EN'de 0,2100)
+      else if (m[1] != null && m[1].length !== 4) bad.push({ dosya, tutar: ham });
+    };
     for (const s of dizeler(json)) {
-      for (const m of s.matchAll(re)) {
-        if (m[1]) continue; // yaklaşık değer
-        if (m[3] != null && m[3].length !== 4) bad.push({ dosya, tutar: m[0] });
-      }
+      // "1.5 KEYS", "0,21 KEYS'ini"; "~" yaklaşık değer kendi hanesinde kalır (KARAR 79 c)
+      for (const m of s.matchAll(/(~)?(?<![\d.,])(\d[\d.,]*\d|\d)(?= KEYS\b)/g)) if (!m[1]) kontrol(m[2]!);
       // birimi önceki tutardan devralan liste: "1.5 KEYS for …, 2.5 for a Cosmetic Pack"
-      const liste = new RegExp(`KEYS[^.;:]*?, (\\d+${ondalik}\\d+) (?:for|için)`, 'g');
-      for (const m of s.matchAll(liste)) if (m[1]!.split(dil === 'en' ? '.' : ',')[1]!.length !== 4) bad.push({ dosya, tutar: m[1]! });
+      for (const m of s.matchAll(/KEYS[^;:]*?, (\d[\d.,]*\d) (?:for|için)/g)) kontrol(m[1]!);
     }
   }
   return bad;
@@ -195,6 +201,8 @@ describe('H4 · ⓘ: kesirli KEYS tutarı 4 hane (KARAR 79 c)', () => {
     expect(infoKeysIhlalleri([{ dosya: 'x', dil: 'en', json: { a: 'costs 0.21 KEYS and 625 KEYS, ~1.2 KEYS' } }])).toEqual([{ dosya: 'x', tutar: '0.21' }]);
     expect(infoKeysIhlalleri([{ dosya: 'x', dil: 'tr', json: ['0,2100 KEYS · 1.875 KEYS · 0,21 KEYS\'ini'] }])).toEqual([{ dosya: 'x', tutar: '0,21' }]);
     expect(infoKeysIhlalleri([{ dosya: 'x', dil: 'en', json: '1.5000 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack' }])).toEqual([{ dosya: 'x', tutar: '2.5' }]);
+    expect(infoKeysIhlalleri([{ dosya: 'x', dil: 'tr', json: 'koruyucu 0.2100 KEYS ekler; 1.875 KEYS' }])).toEqual([{ dosya: 'x', tutar: '0.2100' }]);
+    expect(infoKeysIhlalleri([{ dosya: 'x', dil: 'en', json: 'adds 0,2100 KEYS; 1,875 KEYS; 684,375 KEYS' }])).toEqual([{ dosya: 'x', tutar: '0,2100' }]);
   });
 
   it('EN + TR ⓘ dosyalarında 4 haneli olmayan kesirli KEYS tutarı yok', () => {

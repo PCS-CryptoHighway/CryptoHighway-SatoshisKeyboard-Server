@@ -90,3 +90,10 @@ M49   i · ⓘ TR sonda yüzde geri geldi          bekle=KIRMIZI sonuc=KIRMIZI  
 K6    KONTROL: TR ajan komut örneği (trail 1%) etiket bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       10 passed, 10 total
 M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       10 passed, 10 total
 TUTTU 2/2 · KACIRDI 0 · UYGULANMADI 0
+
+# alt küme · 2026-10-08 · dal sk-keys-hane @ 8716b79a (Blok 105, KARAR 79: fmtKeys kalktı, ajan özeti kesimOzetMetni'den → M29 + M34 çapaları taşındı) · MUT_SADECE=M29,M34 MUT_NOBET=tests/icerik/sayi-bicimi.test.ts · test DB cryptohighway_sk_keyshane_test + Redis 6461
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       62 passed, 62 total
+M29   i · kesim özeti TR KEYS EN               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 61 passed, 62 total
+M34   i · kesim KEYS toFixed kopyasına döndü   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 61 passed, 62 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       62 passed, 62 total
+TUTTU 2/2 · KACIRDI 0 · UYGULANMADI 0

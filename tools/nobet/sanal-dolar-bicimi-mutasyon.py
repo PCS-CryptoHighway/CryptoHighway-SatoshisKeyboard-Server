@@ -97,7 +97,8 @@ MUTASYONLAR = [
     ("M28", "KIRMIZI", "i · ajan TR yüzdesi EN", "src/features/sk-ajan/ajan.rules.ts",
      "beş dakikada ${fmtPct(pct, 'tr')} oynadı", "beş dakikada ${fmtPct(pct, 'en')} oynadı"),
     ("M29", "KIRMIZI", "i · kesim özeti TR KEYS EN", "src/features/sk-ajan/ajan.rules.ts",
-     "`+${fmtNum(v.keys, 'tr', 2)} KEYS`", "`+${fmtNum(v.keys, 'en', 2)} KEYS`"),
+     # Blok 105 (KARAR 79): ajan özeti iki dilde `kesimOzetMetni`den — çapa oraya taşındı
+     "tr: kesimOzetMetni(t, 'tr') }", "tr: kesimOzetMetni(t, 'en') }"),
     ("M30", "KIRMIZI", "i · ajan bildirim fiyatı tek dil", "src/features/sk-ajan/ajan.bildirim.ts",
      "price: { 'en-US': fmtPrice(d.price, 'en'), 'tr-TR': fmtPrice(d.price, 'tr') },",
      "price: { 'en-US': fmtPrice(d.price, 'en'), 'tr-TR': fmtPrice(d.price, 'en') },"),
@@ -108,9 +109,10 @@ MUTASYONLAR = [
     ("M33", "KIRMIZI", "i · ödül özeti Gold ham sayı", "src/features/leaderboard/reward/odul-ozeti.ts",
      "typeof o.amount === 'number' ? sayiMetni(o.amount, dil) : (o.amount ?? '?')} Gold`",
      "o.amount ?? '?'} Gold`"),
-    ("M34", "KIRMIZI", "i · kesim fmtKeys toFixed kopyasına döndü", "src/features/sk-kesim/kesim.rules.ts",
-     "return `${sayiMetni(keyUnits / KEY_PER_KEYS, 'en', { min: digits, max: digits })} KEYS`",
-     "return `${(keyUnits / KEY_PER_KEYS).toFixed(digits)} KEYS`"),
+    # Blok 105 (KARAR 79): `fmtKeys` kalktı; kesim özeti KEYS'i `keysMetni`den alır — kopya geri gelirse kırmızı
+    ("M34", "KIRMIZI", "i · kesim KEYS toFixed kopyasına döndü", "src/features/sk-kesim/kesim.rules.ts",
+     "t.keyUnits > 0 ? `+${keysMetni(t.keyUnits, dil)}` : '',",
+     "t.keyUnits > 0 ? `+${(t.keyUnits / KEY_PER_KEYS).toFixed(2)} KEYS` : '',"),
     ("M35", "KIRMIZI", "T1b · ⓘ TR birimli sayı en-US", "src/content/sk/info-tr/boards.icerik.tr.json",
      "kulvar başına 1.250 KEYS", "kulvar başına 1,250 KEYS"),
     ("M36", "KIRMIZI", "T2b · ⓘ EN birimli sayı TR", "src/content/sk/info/boards.icerik.json",
