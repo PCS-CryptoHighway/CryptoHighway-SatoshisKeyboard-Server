@@ -156,7 +156,7 @@ export const KANALLAR: readonly KanalKaniti[] = [
     dosya: 'src/features/user/item/identity-mastery.service.ts',
     kanit: 'GILD_THRESHOLD = 25',
     en: 'Twenty-five chains finished while you wore it.',
-    tr: 'Sen takarken bitmiş yirmi beş zincir.',
+    tr: 'Sen kuşanırken bitmiş yirmi beş zincir.',
   },
 ] as const;
 
