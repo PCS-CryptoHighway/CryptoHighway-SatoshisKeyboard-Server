@@ -6,6 +6,7 @@ import { LFALeaderboardService } from "./lfa.leaderboard";
 import { calculateItemStats } from "../items/item.blueprint";
 import { depositFunds, withDrawFunds } from "../memoryCore/memoryCore.service";
 import { applyMutationTx } from "../memoryCore/economy.service";
+import { sahipOlunanEnYuksekSeviye } from "../v3-badge/pasif.sahiplik";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { Decimal } from "@prisma/client/runtime/library";
@@ -152,9 +153,17 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
             const isAlreadyEquipped = equipped.some(
                 eq => eq.userItem.item.itemCode === badge.selectedPassive
             );
-            // Equipped değilse badge passive olarak uygula (paragon seviyesinde)
+            // KARAR 67 (2026-10-07): pasif, SAHİP OLUNAN en yüksek kopyanın
+            // seviyesinde çalışır — paragon (1000 + kuşanılı seviyeler) eşya
+            // seviyesi yerine geçmez. Eski kural Omegatsu'yu ×1000, Prism'i
+            // ×1010, Ultimate'ı %1060 yapıyordu; sahip lvl 10 ×10 / ×20 / %70.
+            // Kopya yoksa pasif UYUR: `selectedPassive` durur, etki 0.
+            // Paragon rozetin rütbesi ve çerçevesi olarak aynen kalır.
             if (!isAlreadyEquipped) {
-                applyItemEffect(effects, badge.selectedPassive, badge.paragon);
+                const seviye = await sahipOlunanEnYuksekSeviye(userId, badge.selectedPassive);
+                if (seviye !== null) {
+                    applyItemEffect(effects, badge.selectedPassive, seviye);
+                }
             }
         }
 

@@ -3,6 +3,7 @@ import { HttpError } from '../../core/types/error';
 import { calculateItemStats, ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import logger from '../../core/config/logger';
 import { invalidateEquippedEffectsCache } from '../lfa/lfa.service';
+import { PasifDurumu, sahipOlunanEnYuksekSeviye, sahipOlunanKodlar } from './pasif.sahiplik';
 
 // ============================================================
 // SLOT → MODULE MAPPING
@@ -56,9 +57,19 @@ export interface BadgeSlotView {
   paragon: number;
   frameLevel: number;
   equippedItems: EquippedBadgeItem[];
+  /** KARAR 67: yalnız oyuncunun SAHİP OLDUĞU (quantity > 0) havuz eşyaları. */
   availablePassives: string[];
   selectedPassive: string | null;
+  /** Pasifin statı — `passiveLevel` ile hesaplanır; DORMANT'ta `null`. */
   passives: Record<string, number> | null;
+  /**
+   * KARAR 67 (2026-10-07): pasifin ÇALIŞTIĞI seviye = sahip olunan en yüksek
+   * kopyanın seviyesi (paragon DEĞİL). Kopya yoksa `null` + `DORMANT`:
+   * seçim durur, etki 0, kopya edinilince kendiliğinden ACTIVE. Pasif
+   * seçili değilse ikisi de `null`.
+   */
+  passiveLevel: number | null;
+  passiveState: PasifDurumu | null;
 }
 
 interface EquippedBadgeItem {
@@ -105,19 +116,20 @@ export const getBadgeSlot = async (userId: string, slot: number): Promise<BadgeS
   const paragon = setComplete ? BADGE_BASE_PARAGON + totalLevel : 0;
   const frameLevel = setComplete ? getFrameLevel(paragon) : 0;
 
-  // O modüle ait TÜM item kodları (pasif seçimi için havuz)
-  const allModuleItems = await prisma.item.findMany({
-    where: { game: { slug: gameSlug } },
-    select: { itemCode: true },
-  });
+  // Pasif havuzu — KARAR 67: modülün BÜTÜN eşyaları değil, oyuncunun
+  // ENVANTERİNDE `quantity > 0` kopyası olan havuz eşyaları (kuşanılı hariç).
+  // Tek doğruluk kaynağı envanterdir (`pasif.sahiplik.ts`).
+  const sahipOlunan = await sahipOlunanKodlar(userId, gameSlug);
   const equippedCodes = new Set(equippedItems.map(i => i.itemCode));
-  const availablePassives = allModuleItems
-    .map(i => i.itemCode)
-    .filter(code => code in ITEM_BLUEPRINTS && !equippedCodes.has(code));
+  const availablePassives = [...sahipOlunan]
+    .filter(code => code in ITEM_BLUEPRINTS && !equippedCodes.has(code))
+    .sort();
 
   // selectedPassive ve passives
   let selectedPassive: string | null = null;
   let passives: Record<string, number> | null = null;
+  let passiveLevel: number | null = null;
+  let passiveState: PasifDurumu | null = null;
 
   if (setComplete) {
     const badge = await prisma.userBadge.findUnique({
@@ -127,7 +139,12 @@ export const getBadgeSlot = async (userId: string, slot: number): Promise<BadgeS
     selectedPassive = badge?.selectedPassive ?? null;
 
     if (selectedPassive) {
-      passives = calculateItemStats(selectedPassive, paragon);
+      // KARAR 67: stat, sahip olunan en yüksek kopyanın SEVİYESİYLE hesaplanır
+      // (eskiden `paragon` idi → Omegatsu ×1000, Ultimate %1060). Kopya yoksa
+      // pasif UYUR: seçim silinmez, stat yok.
+      passiveLevel = await sahipOlunanEnYuksekSeviye(userId, selectedPassive);
+      passiveState = passiveLevel === null ? 'DORMANT' : 'ACTIVE';
+      passives = passiveLevel === null ? null : calculateItemStats(selectedPassive, passiveLevel);
     }
   }
 
@@ -141,6 +158,8 @@ export const getBadgeSlot = async (userId: string, slot: number): Promise<BadgeS
     availablePassives,
     selectedPassive,
     passives,
+    passiveLevel,
+    passiveState,
   };
 };
 
@@ -159,8 +178,10 @@ export const getAllBadgeSlots = async (userId: string): Promise<BadgeSlotView[]>
 
 /**
  * Kullanıcı bir slot için hangi pasifi aktif edeceğini seçer.
- * Seçilen itemCode, o MODÜLÜN ITEM HAVUZUNDA olmalı (sadece equipped 3'ten değil).
- * Doküman: "sistem sana sadece o modüle ait (tüm LFA eşyaları arasından) hangi gücü sorar"
+ * Seçilen itemCode, o MODÜLÜN ITEM HAVUZUNDA olmalı (sadece equipped 3'ten değil)
+ * VE — KARAR 67 (2026-10-07) — oyuncunun ENVANTERİNDE `quantity > 0` kopyası
+ * olmalı: pasif, sahip olunmayan eşyadan seçilemez (`passive_not_owned`).
+ * Eski doküman "tüm LFA eşyaları arasından" diyordu; canlı kural sahipliktir.
  */
 export const selectBadgePassive = async (
   userId: string,
@@ -201,6 +222,13 @@ export const selectBadgePassive = async (
   // itemCode'un blueprint'i var mı?
   if (!(itemCode in ITEM_BLUEPRINTS)) {
     throw new HttpError(400, 'item_has_no_passive_stats');
+  }
+
+  // KARAR 67 — SAHİPLİK: envanterde `quantity > 0` kopyası yoksa seçilemez.
+  // Sunucu iki yerde sınar: burada (seçim) ve `lfa.service.ts` (etki).
+  const sahipSeviye = await sahipOlunanEnYuksekSeviye(userId, itemCode);
+  if (sahipSeviye === null) {
+    throw new HttpError(400, 'passive_not_owned', undefined, 'PASSIVE_NOT_OWNED');
   }
 
   // Paragon hesapla

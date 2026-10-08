@@ -23,3 +23,30 @@ M3 derlendi
 Tests:       6 failed, 2 passed, 8 total
 ### KONTROL (geri yüklenmiş ağaç)
 Tests:       8 passed, 8 total
+
+## C2 (sahiplik + seviye)
+N1 derlendi
+### N1 seçimde sahiplik sınavı söküldü
+  ● 🔴 S2 sahipsiz eşya seçilemez: 400 passive_not_owned, UserBadge doğmaz
+  ● 🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor
+Tests:       2 failed, 6 passed, 8 total
+N2 derlendi
+### N2 LFA etkisi paragon seviyesine döndü
+  ● 🔴 S3b LFA etkisi de sahip olunan seviyeyle: ULTIMATE pasifi lvl 10 → %70 Gold, %1063 değil
+  ● 🔴 S4 kopya gidince pasif UYUR: seçim durur, passives null, DORMANT, LFA etkisi 0
+  ● 🔴 S6 kopya geri gelince pasif kendiliğinden UYANIR (yeniden seçim gerekmez)
+  ● 🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor
+Tests:       4 failed, 4 passed, 8 total
+N3 derlendi
+### N3 görünüm statı paragon ile, uyku yok
+  ● 🔴 S3 pasif seviyesi = sahip olunan EN YÜKSEK kopya (3 ve 7 → 7), paragon değil
+  ● 🔴 S4 kopya gidince pasif UYUR: seçim durur, passives null, DORMANT, LFA etkisi 0
+  ● 🔴 S6 kopya geri gelince pasif kendiliğinden UYANIR (yeniden seçim gerekmez)
+Tests:       3 failed, 5 passed, 8 total
+N4 derlendi
+### N4 aday havuzu modülün bütün eşyalarına döndü
+  ● 🔴 S1 availablePassives yalnız SAHİP OLUNAN havuz eşyaları (kuşanılı hariç)
+  ● 🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor
+Tests:       2 failed, 6 passed, 8 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       8 passed, 8 total
