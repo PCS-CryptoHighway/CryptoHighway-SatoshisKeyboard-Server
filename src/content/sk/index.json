@@ -27,7 +27,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 938,
+  "anahtar": 940,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -41,7 +41,7 @@
    "pil": 13,
    "cip": 56,
    "bolum": 16,
-   "m3": 140,
+   "m3": 142,
    "arcade": 47,
    "events": 23,
    "rozet": 6,
