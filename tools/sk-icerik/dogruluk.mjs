@@ -681,7 +681,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'CSS variables on the keyboard art, updated with the price.',
-        sonra: 'Drawn on your device from your position’s live PnL; below −1% the keyboard lets off steam. It changes nothing on the game server.',
+        sonra: 'Drawn on your device from your position’s live PnL; below -1% the keyboard lets off steam. It changes nothing on the game server.',
       },
     },
   },
@@ -3302,13 +3302,13 @@ export const DUZELTMELER = {
       nasil: {
         once: [
           'Opens of $100,000 and more on SOL, ETH and BTC, with side, leverage up to 250x and size.',
-          'A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.',
+          'A position is liquidated when the price crosses its liquidation price: entry × (1 - (1 ÷ leverage - 0.2%)) for a long, entry × (1 + (1 ÷ leverage - 0.2%)) for a short.',
           'The header adds up the size liquidated on each side over the last 10 minutes.',
           'Everyone sees the same flow, so it is information, not an edge.',
         ],
         sonra: [
           'Positions of $1,000 or more on BTC, ETH, SOL and JUP: a tenth of the biggest position a new player can open today (the $10,000 starter pack at 1x). Each row shows market, side, leverage and a size band, never a name or an account.',
-          'A position is liquidated when the price crosses its liquidation price: entry × (1 − (1 ÷ leverage − 0.2%)) for a long, entry × (1 + (1 ÷ leverage − 0.2%)) for a short.',
+          'A position is liquidated when the price crosses its liquidation price: entry × (1 - (1 ÷ leverage - 0.2%)) for a long, entry × (1 + (1 ÷ leverage - 0.2%)) for a short.',
           'The header adds up the size of every position liquidated on each side over the last 10 minutes, big or small.',
           'Everyone sees the same flow, so it is information, not an edge. A big liquidation also appears in world chat as a system line.',
         ],
@@ -3630,7 +3630,7 @@ export const DUZELTMELER = {
             ]
       },
       "prototip": {
-            "once": "In-game start prices: sKEYS $1.04, sH2O $0.10, 100 virtual gold $1, sPARAGON $120, sPAL $14,000, sRELIC $45. The crowd’s valuation swings in a band around them (sKEYS about −15% to +17%, sRELIC about −32% to +46%), with fading pushes on top.",
+            "once": "In-game start prices: sKEYS $1.04, sH2O $0.10, 100 virtual gold $1, sPARAGON $120, sPAL $14,000, sRELIC $45. The crowd’s valuation swings in a band around them (sKEYS about -15% to +17%, sRELIC about -32% to +46%), with fading pushes on top.",
             "sonra": "Game server: the instrument list is exactly the launches that are ACTIVE, GRADUATED or RUGGED. Empty when nobody has launched anything."
       },
       "dengeler": {

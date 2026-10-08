@@ -164,6 +164,9 @@ const KURALLAR = [
   // Dilbilgisi (TR denetimi 2026-09-28): "a simulated" → "a in-game" oluyordu
   // (manip.copies · launch.status). Süpürmenin kendi ürettiği hatayı süpürme düzeltir.
   R(/\ba in-game\b/, 'an in-game'),
+  // Eksi ASCII `-` (DERSLER KARAR 52 d · CLDR iki dilde): prototip U+2212
+  // yazıyor; oyuncu metninde tek eksi biçimi olur. `urun` yine süpürülmez.
+  R(/\u2212/, '-'),
 ];
 
 /**
