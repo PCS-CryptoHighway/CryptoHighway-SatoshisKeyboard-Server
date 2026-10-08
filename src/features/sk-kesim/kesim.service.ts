@@ -491,7 +491,8 @@ async function handlelar(ids: string[]): Promise<Map<string, string>> {
   return new Map(u.map((x) => [x.id, x.username]))
 }
 
-export type BoardSatiri = { rank: number; userId: string; handle: string; score: number; you: boolean }
+/** `reward`: o sıranın kulvar ödülü, `boards/me` önizlemesiyle aynı kaynak (`kulvarOnizleme`; KEYS anahtar birimi). KARAR 76 b. */
+export type BoardSatiri = { rank: number; userId: string; handle: string; score: number; you: boolean; reward: { key: number; h2o: number; gold: number } }
 export type BoardDto = {
   lane: KulvarId
   lanes: KulvarId[]
@@ -540,7 +541,7 @@ export async function board(uid: string, laneParam: string | undefined, window: 
   const ust = sirali.slice(0, BOARD_SATIR)
   const benim = sirali.find((s) => s.userId === uid) ?? null
   const ad = await handlelar([...new Set([...ust.map((s) => s.userId), ...(benim ? [benim.userId] : [])])])
-  const satir = (s: SiraliSatir): BoardSatiri => ({ rank: s.rank, userId: s.userId, handle: ad.get(s.userId) ?? '', score: s.score, you: s.userId === uid })
+  const satir = (s: SiraliSatir): BoardSatiri => ({ rank: s.rank, userId: s.userId, handle: ad.get(s.userId) ?? '', score: s.score, you: s.userId === uid, reward: kulvarOnizleme(lane, s.rank) })
   return {
     lane,
     lanes,

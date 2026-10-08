@@ -37,7 +37,7 @@ const router = Router();
  *       - { in: query, name: lane, schema: { type: string }, description: "play · arcade · … (varsayılan ilk kurulu)" }
  *       - { in: query, name: window, schema: { type: string }, description: "today (varsayılan) · epoch ms · ISO tarih" }
  *     responses:
- *       200: { description: "{ lane, lanes, window, windowStart, cutoffAt, frozen, source, players, rows:[{rank,userId,handle,score,you}], me }" }
+ *       200: { description: "{ lane, lanes, window, windowStart, cutoffAt, frozen, source, players, rows:[{rank,userId,handle,score,you,reward:{key,h2o,gold}}], me }" }
  *       404: { description: "SK_CUTOFF_ENABLED kapalı ya da LANE_NOT_INSTALLED" }
  *       409: { description: "ACCOUNT_REQUIRED" }
  */
