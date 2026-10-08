@@ -13,6 +13,8 @@
  * Scroll / PnL özel ad, çevrilmez. T18: oyuncuya "forge" denmez.
  */
 
+import terminalTr from '../../content/sk/i18n/tr/terminal.json';
+
 export type Dil = 'en' | 'tr';
 
 export interface Metin {
@@ -56,6 +58,19 @@ export const HAFTA_TR: Record<string, Metin> = {
   'week-2': { title: 'Quantum Reforge', body: '' },
   'week-3': { title: 'Ranked', body: '' },
   'week-4': { title: 'Liderlik tablosu ödülü', body: '' },
+};
+
+/**
+ * `POST /sk/streak/claim` 409 cümleleri — TR (birlesim-6, 2026-10-08). `code`
+ * değişmez (istemci onunla sınıflar); yalnız `message` TR olur. Cümleler iOS
+ * `SKIlerleme.strings` `ilerleme.hata.*` TR'siyle bir (aynı rol, tek metin);
+ * ödül duvarı (`ACCOUNT_REQUIRED`, KARAR 36/53) i18n `terminal.hata.hesapBagla`.
+ */
+export const SERI_HATA_TR: Record<string, string> = {
+  CLAIM_DAY_CLOSED: 'O gün bitti. Yarının hakkı sıfırlanınca açılır.',
+  NOT_PLAYED_TODAY: 'Önce bugün bir kez oyna.',
+  ALREADY_CLAIMED: 'Bugün zaten alındı.',
+  ACCOUNT_REQUIRED: terminalTr['hata.hesapBagla'],
 };
 
 /** Kimliğin metni: TR istenip varsa TR, yoksa EN (kural dosyasındaki). */

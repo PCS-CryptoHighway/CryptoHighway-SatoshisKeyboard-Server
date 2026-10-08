@@ -8,7 +8,7 @@ import { z } from 'zod';
 import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import { denemeReplay } from './deneme.service';
-import { dilOf } from './ilerleme.metin.tr';
+import { dilOf, SERI_HATA_TR } from './ilerleme.metin.tr';
 import { seriDurumu, seriTalep } from './seri.service';
 import { yolDurumu } from './yol.service';
 
@@ -36,8 +36,15 @@ export async function seriTalepHandler(req: AuthRequest, res: Response, next: Ne
   try {
     res.status(201).json(await seriTalep(uidOf(req), req.body.claimDay as string));
   } catch (error) {
-    next(error);
+    next(dilOf(req.locale) === 'tr' ? seriHatasiTr(error) : error);
   }
+}
+
+/** Claim 409'unun TR cümlesi (`code` aynen); tabloda olmayan hata dokunulmadan geçer. */
+function seriHatasiTr(error: unknown): unknown {
+  if (!(error instanceof HttpError) || error.statusCode !== 409 || !error.code) return error;
+  const tr = SERI_HATA_TR[error.code];
+  return tr ? new HttpError(409, tr, error.details, error.code) : error;
 }
 
 export const replaySchema = z.object({

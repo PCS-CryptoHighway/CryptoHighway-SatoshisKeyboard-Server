@@ -9,6 +9,8 @@
  *  S1 — Seri kapalı doğar: SK_STREAK_ENABLED kapalı 404, açık 200.
  *  S2 — Taze hesap: seri 0, bugün sayılmadı, günün gold'u 10, taşlar boş.
  *  S3 — Oynamadan claim 409 NOT_PLAYED_TODAY; misafir 409 ACCOUNT_REQUIRED.
+ *  S8 — Claim 409 TR: `Accept-Language: tr` gövdeye TR cümle (iOS `ilerleme.hata.*`
+ *       ile bir; ödül duvarı = i18n `terminal.hata.hesapBagla`); `code` ve EN aynen.
  *  S4 — Oynadıktan sonra (CH `recordActivity` EXECUTE) claim 201 gold 10,
  *       geçitten (`sk-streak:<uid>:<gün>`, SK_STREAK_REWARD), ikinci 409
  *       ALREADY_CLAIMED; eşzamanlı iki claim → tek ödeme.
@@ -62,6 +64,8 @@
  *       kapanmış pozisyon gün 1'i bitirir; TR başlık.
  *  G7 — Gün 4 (Leaderboard reward) yalnız ödemeli `SkCutoff` satırıyla.
  */
+import fs from 'fs';
+import path from 'path';
 import request from 'supertest';
 
 import app from '../../src/app';
@@ -279,6 +283,31 @@ describe('/sk/streak', () => {
     const r = await request(app).get('/sk/streak').set('Authorization', anon(C));
     expect(r.body).toMatchObject({ currentStreak: 0, todayCounted: false, goldToday: 10 });
     expect((await prisma.userMissionProgress.findUnique({ where: { userId: C } }))!.currentStreak).toBe(9);
+  });
+
+  it('S8 · claim 409 TR: Accept-Language tr gövdeye TR cümle; kod ve EN aynen', async () => {
+    const N_ = 'sk_ilerleme_n_000000000000001';
+    await bagliYarat(N_);
+    const talep = (uid: string, gun: string, tr: boolean) => {
+      const q = request(app).post('/sk/streak/claim').set('Authorization', anon(uid));
+      return (tr ? q.set('Accept-Language', 'tr-TR') : q).send({ claimDay: gun });
+    };
+    const iki = async (uid: string, gun: string) => {
+      const tr = await talep(uid, gun, true);
+      const en = await talep(uid, gun, false);
+      return [tr.status, tr.body.code, tr.body.message, en.status, en.body.code, en.body.message];
+    };
+    const dun = new Date(Date.now() - DAY).toISOString().slice(0, 10);
+    // iOS `SKIlerleme.strings` `ilerleme.hata.*` TR ile aynı cümle (aynı rol, tek metin).
+    expect(await iki(N_, dun)).toEqual([409, 'CLAIM_DAY_CLOSED', 'O gün bitti. Yarının hakkı sıfırlanınca açılır.', 409, 'CLAIM_DAY_CLOSED', 'That day is over']);
+    expect(await iki(N_, bugunAnahtari())).toEqual([409, 'NOT_PLAYED_TODAY', 'Önce bugün bir kez oyna.', 409, 'NOT_PLAYED_TODAY', 'Play once today first']);
+    await recordActivity(N_, 'EXECUTE');
+    expect((await talep(N_, bugunAnahtari(), true)).status).toBe(201);
+    expect(await iki(N_, bugunAnahtari())).toEqual([409, 'ALREADY_CLAIMED', 'Bugün zaten alındı.', 409, 'ALREADY_CLAIMED', 'Already claimed today']);
+    // Ödül duvarı (KARAR 36/53): tek metin Server i18n `terminal.hata.hesapBagla`.
+    const katalog = JSON.parse(fs.readFileSync(path.join(__dirname, '../../src/content/sk/i18n/tr/terminal.json'), 'utf8'));
+    expect(await iki(MISAFIR, bugunAnahtari())).toEqual([409, 'ACCOUNT_REQUIRED', katalog['hata.hesapBagla'], 409, 'ACCOUNT_REQUIRED', 'Connect your account with Apple or Google first']);
+    expect(katalog['hata.hesapBagla']).toBe('Oynamaya devam edebilirsin. Toplamak için hesabını Apple ya da Google ile bağla.');
   });
 });
 
