@@ -184,7 +184,7 @@
     "name": "Prism Refractor",
     "imageUrl": "https://placehold.co/200x200?text=Prism",
     "itemCode": "PRISM_REFRACTOR",
-    "description": "Increases laser efficiency by x1.5.",
+    "description": "Increases laser efficiency by 1.5x.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -207,7 +207,7 @@
     "name": "Critical Overdrive",
     "imageUrl": "https://placehold.co/200x200?text=Critical",
     "itemCode": "CRITICAL_OVERDRIVE",
-    "description": "5% chance of a x10 critical hit.",
+    "description": "5% chance of a 10x critical hit.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {

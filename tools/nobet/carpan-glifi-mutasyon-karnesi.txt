@@ -1,0 +1,21 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       13 passed, 13 total
+M1    b · ⓘ TR sonda × geri geldi              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M2    b · ⓘ EN önde × geri geldi               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M3    c · Arcade seri etiketi önde x           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M4    c · i18n TR adet önde ×                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M5    b · Train TR kaldıraç ×                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M6    c · Train EN şablon ATR katı ×           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M7    b · balon TR ×                           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M8    b · balon EN ×                           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M9    b · künye TR önde ×{n}                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M10   c · künye EN önde ×                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M11   a · ⓘ TR noktalı kaldıraç                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M12   a · ⓘ EN virgüllü kaldıraç               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M13   b · glif ad olarak (the × multiplier)    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M14   c · eski CH TR önde x                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M15   c · eski CH EN önde x                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+M16   c · ödül özeti adedi × (kurulan metin)   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 12 passed, 13 total
+K1    KONTROL: kararRef (oyuncu dışı) yapışık × bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       13 passed, 13 total
+K2    KONTROL: boşluklu aritmetik serbest      bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       13 passed, 13 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       13 passed, 13 total
+TUTTU 18/18 · KACIRDI 0 · UYGULANMADI 0

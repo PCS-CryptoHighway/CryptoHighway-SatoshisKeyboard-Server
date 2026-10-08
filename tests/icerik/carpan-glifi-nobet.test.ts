@@ -24,6 +24,8 @@ import { odulOzeti } from '../../src/features/leaderboard/reward/odul-ozeti';
  * C3 · Kaynaklar `tr-para-bicimi.test.ts` T3'ün kökleri: ⓘ JSON, i18n JSON,
  *      Train JSON (iki dil tek dosyada), kaynak izi balonu, TS içerik alanları
  *      (`tr:`/`…TR:`/`…Tr:` · `en:`/`…EN:`/`…En:` — künye şablonları dâhil).
+ *      Eski CH eşya açıklaması: EN `item/game.seed.json` · TR
+ *      `content-translation.seed.ts` ("x1.5" → "1.5x", KARAR 62 c).
  *      Oyuncuya gitmeyen alanlar taranmaz: ⓘ `kaynak`/`kararRef`, Train
  *      `sabitler`/`kaynakIzi`/`telif`/`pilotKaynagi` (KARAR 62 f: kod adı ve
  *      defter notu kalır).
@@ -109,6 +111,20 @@ function tsLiteralleri(dil: 'tr' | 'en'): Array<[string, string]> {
   return out;
 }
 
+/** Eski CH eşya/oyun açıklaması: EN `*.seed.json` · TR `content-translation.seed.ts` (KARAR 62 c "eski CH efektleri"). */
+function tohumMetinleri(dil: 'tr' | 'en'): Array<[string, string]> {
+  if (dil === 'en') {
+    return ['item.seed.json', 'game.seed.json'].flatMap(f =>
+      (JSON.parse(fs.readFileSync(path.join(SRC, 'seed', f), 'utf-8')) as Array<{ description?: unknown }>)
+        .map((r, i): [string, unknown] => [`src/seed/${f}[${i}].description`, r.description])
+        .filter((x): x is [string, string] => typeof x[1] === 'string'),
+    );
+  }
+  const f = path.join(SRC, 'seed/content-translation.seed.ts');
+  const s = fs.readFileSync(f, 'utf-8');
+  return [...s.matchAll(/\b[A-Z][A-Z0-9_]+:\s*('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*")/g)].map(m => [path.relative(KOK, f), m[1]]);
+}
+
 function ihlaller(degerler: Array<[string, string]>, desen: Desen): string[] {
   const out: string[] = [];
   for (const [yer, v] of degerler) {
@@ -120,7 +136,7 @@ function ihlaller(degerler: Array<[string, string]>, desen: Desen): string[] {
   return out;
 }
 
-const EN_AZ = { jsonTR: 2000, jsonEN: 2500, balon: 150, ts: 300, train: 450 };
+const EN_AZ = { jsonTR: 2000, jsonEN: 2500, balon: 150, ts: 300, train: 450, tohum: 20 };
 
 describe('C1–C3, C5 · TR metin', () => {
   it('ⓘ + i18n JSON', () => {
@@ -142,6 +158,11 @@ describe('C1–C3, C5 · TR metin', () => {
     const d = tsLiteralleri('tr');
     expect(d.length).toBeGreaterThanOrEqual(EN_AZ.ts);
     expect(d.some(([y]) => y.endsWith('kunye.katalog.ts'))).toBe(true);
+    expect(ihlaller(d, TR_YASAK)).toEqual([]);
+  });
+  it('eski CH tohum açıklaması (TR çeviri)', () => {
+    const d = tohumMetinleri('tr');
+    expect(d.length).toBeGreaterThanOrEqual(EN_AZ.tohum);
     expect(ihlaller(d, TR_YASAK)).toEqual([]);
   });
 });
@@ -166,6 +187,11 @@ describe('C1–C3, C5 · EN metin', () => {
     const d = tsLiteralleri('en');
     expect(d.length).toBeGreaterThanOrEqual(EN_AZ.ts);
     expect(d.some(([y]) => y.endsWith('kunye.katalog.ts'))).toBe(true);
+    expect(ihlaller(d, EN_YASAK)).toEqual([]);
+  });
+  it('eski CH tohum açıklaması (EN kaynak)', () => {
+    const d = tohumMetinleri('en');
+    expect(d.length).toBeGreaterThanOrEqual(EN_AZ.tohum);
     expect(ihlaller(d, EN_YASAK)).toEqual([]);
   });
 });
