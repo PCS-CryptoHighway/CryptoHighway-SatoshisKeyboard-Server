@@ -1,0 +1,15 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       7 passed, 7 total
+M1    K1 · TR ⓘ cümlesine combo döndü          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M2    K1+K6 · ⓘ unvan istisnası bozuldu        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
+M3    K2 · TR i18n değerine combo              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M4    K3 · Künye sablonTR combo                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M5    K3 · Çıplak Zincir tr: combo             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M6    K3 · Rekor Defteri adTr COMBO            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M7    K4 · eski CH TR tohumu combo             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M8    K5 · tanıtım TR Combo                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M9    K5 · site TR combo’n                     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
+M10   K5+K6 · hukuki istisna değeri kaydı      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
+K1    KONTROL: EN Künye şablonu combo          bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       7 passed, 7 total
+K2    KONTROL: yorum satırında combo           bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       7 passed, 7 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       7 passed, 7 total
+TUTTU 12/12 · KACIRDI 0 · UYGULANMADI 0

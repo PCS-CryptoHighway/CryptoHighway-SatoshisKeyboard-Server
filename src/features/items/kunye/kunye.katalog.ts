@@ -121,7 +121,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     oku: level => level,
     etkiliMi: level => level > 0,
     sablonEN: 'Every strike carries +{n} combo.',
-    sablonTR: 'Her vuruş +{n} combo taşır.',
+    sablonTR: 'Her vuruş +{n} kombo taşır.',
     uyuyanEN: 'At this rung it adds nothing to a strike. The next rung does.',
     uyuyanTR: 'Bu basamakta vuruşa hiçbir şey eklemiyor. Sonraki basamak ekliyor.',
   },

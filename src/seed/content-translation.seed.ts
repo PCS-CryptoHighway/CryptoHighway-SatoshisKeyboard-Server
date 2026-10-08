@@ -28,10 +28,10 @@ const ITEM_TR: Record<string, string> = {
   REFINE_MASTER:
     'Refinement seviye kilidini açar. O olmadan hedef seviye dövülemez. Kendisi kilitten muaftır.',
   ITM_013: 'Karşı sinyali karıştırır.',
-  ATACK_MASTER: 'Tüm combo hasarını geliştirme seviyesi kadar yükseltir.',
+  ATACK_MASTER: 'Tüm kombo hasarını geliştirme seviyesi kadar yükseltir.',
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
   GOLD: 'Oyun içi para birimi.',
-  MOMENTUM_LENS: 'Her 10 manuel combo +1 APS bonusu kazandırır.',
+  MOMENTUM_LENS: 'Her 10 manuel kombo +1 APS bonusu kazandırır.',
   PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
   CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
   KEYBOARD:
@@ -49,7 +49,7 @@ const GAME_TR: Record<string, string> = {
   FIGHTARENA: 'Arenada dur. Darbe takas et.',
   MERGEFALL: 'Parçalar düşer. Sen onları tek parçaya döversin.',
   MARKET: 'Canlı Veri · Sanal Para · Gerçek Disiplin',
-  LFA: 'Laser Focus Again — combo için vur, laser geliştir, ödülünü topla!',
+  LFA: 'Laser Focus Again — kombo için vur, laser geliştir, ödülünü topla!',
 };
 
 export async function seedContentTranslations() {
