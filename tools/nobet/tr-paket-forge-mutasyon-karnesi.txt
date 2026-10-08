@@ -1,0 +1,22 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       75 passed, 75 total
+T1    77b · paket TR yine Klavye görünümleri   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
+T2    77b · ⓘ tür adı tuş kapağına döndü       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T3    82b · katalog oran label i18n'den sapar  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T4    82b · TR oran başka nadirlik sözü        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T5    82b · TR Scroll çoğul eki                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T6    82e · oran onaysız defterinden düştü     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T7    82a · TR paket adı EN kaldı              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
+T8    82c · ⓘ TR cümlede EN paket adı          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T9    83a · NO_COPY_SCROLL kaynaksız           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
+T10   83d · katalog boostyok sapar             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
+T11   83c · NO_GOLD bedelsiz                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T12   84b · gerekçe TR = EN                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T13   84b · NO_KEYS TR EN ayracı               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T14   84b · DTO reasonText düştü               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T15   84a · DTO özeti goldQty                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T16   84a · saklı özet ondalıklı gold          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
+T17   84a · verilen gold aşağı yuvarlanır      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
+C1    kontrol · engelMetni yorumu              bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       75 passed, 75 total
+C2    kontrol · efsane yedek yorumu            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       75 passed, 75 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       75 passed, 75 total
+TUTTU 19/19 · KACIRDI 0 · UYGULANMADI 0

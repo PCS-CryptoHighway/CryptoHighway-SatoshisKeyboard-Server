@@ -21,7 +21,7 @@ Süit: tests/sk/tr-info-tpsl-pazar.test.ts
 ✅ M18 · EN i18n Scroll Pack tanıtımı katalogdan sapar [B1] → KIRMIZI ['B1'] · Tests:       1 failed, 13 passed, 14 total
 ✅ M19 · katalog (PACKS) tanıtımı i18n'den sapar [B1] → KIRMIZI ['B1'] · Tests:       1 failed, 13 passed, 14 total
 ✅ M20 · TR Scroll Pack tanıtımı EN'in kopyası [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ cümlesinden sapar [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 13 passed, 14 total
+✅ M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ tür listesinden sapar (Blok 113: kuyruk eşitliği) [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 13 passed, 14 total
 ✅ KONTROL · ⓘ cümlesi anlamı aynı yeniden yazılır (yatır… korunur) → YEŞİL · Tests:       14 passed, 14 total
 
 KARNE: 21/21 mutasyon kendi yasasını kırdı · kontrol ✅

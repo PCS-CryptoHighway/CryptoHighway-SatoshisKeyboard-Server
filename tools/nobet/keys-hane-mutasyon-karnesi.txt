@@ -42,3 +42,6 @@ C1    kontrol · keysMetni yorumu               bekle=YESIL   sonuc=YESIL    TUT
 C2    kontrol · ~ yaklaşık değer kendi hanesinde bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       126 passed, 126 total
 M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       126 passed, 126 total
 TUTTU 17/17 · KACIRDI 0 · UYGULANMADI 0
+
+# Blok 113 (2026-10-08 gece): K6/K7/K8/K11 çapaları KARAR 84'e taşındı (goldPaid · goldTamSayi · sebepMetni EN+TR) — alt küme MUT_SADECE=K6,K7,K8,K11
+K6 TUTTU · K7 TUTTU · K8 TUTTU · K11 TUTTU — TUTTU 4/4 · KACIRDI 0 · UYGULANMADI 0 (taban 126/126, geri alındı 126/126)

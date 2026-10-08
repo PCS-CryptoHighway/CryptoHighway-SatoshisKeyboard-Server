@@ -82,8 +82,8 @@ MUTASYONLAR = [
     ("M20 · TR Scroll Pack tanıtımı EN'in kopyası", "B2", f"{SK}/i18n/tr/paket.json",
      '"blurb.scroll": "Quantum Reforge malzemeleri: Copy Scroll ve Boost Scroll."',
      '"blurb.scroll": "Quantum Reforge materials: Copy Scrolls and Boost Scrolls."'),
-    ("M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ cümlesinden sapar", "B2", f"{SK}/i18n/tr/paket.json",
-     '"blurb.cosmetic": "Klavye görünümleri,', '"blurb.cosmetic": "Tuş kapakları,'),
+    ("M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ tür listesinden sapar (Blok 113: kuyruk eşitliği)", "B2", f"{SK}/i18n/tr/paket.json",
+     '"blurb.cosmetic": "Tuş kapakları, animasyonlar,', '"blurb.cosmetic": "Tuş kapakları, animasyon,'),
 ]
 
 KONTROL = ("KONTROL · ⓘ cümlesi anlamı aynı yeniden yazılır (yatır… korunur)", f"{I}/arena.icerik.tr.json",
