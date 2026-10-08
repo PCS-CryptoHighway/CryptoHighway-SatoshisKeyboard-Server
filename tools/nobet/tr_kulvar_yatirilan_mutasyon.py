@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""TR KULVAR · YATIRILAN NÖBETİ — mutasyon koşumu (DERSLER KARAR 57 a · e · 2026-10-08).
+"""TR KULVAR · YATIRILAN NÖBETİ — mutasyon koşumu (DERSLER KARAR 57 a · b · e · 2026-10-08).
 
 Nöbet (DB'siz): `tests/sk/tr-kulvar-yatirilan.test.ts`. Her mutasyon bir TR
 yüzeye eski sözü (ranked lane "şerit", stake "bahis/miktar/stake/ayırır") geri
-koyar; nöbet KIRMIZI olmalı. Kontroller (fiyat şeridi = tape, kripto staking)
+koyar (creator "kurucu" dâhil); nöbet KIRMIZI olmalı. Kontroller (fiyat şeridi = tape, kripto staking)
 YEŞİL kalmalı. Eşleşmeyen değiştirme "UYGULANMADI" yazar ve karne kırmızıdır.
 Yedek önce diske (`*.MUTYEDEK`).
 
@@ -54,6 +54,10 @@ MUTASYONLAR = [
      "eşitse yatırılan iade edilir.", "eşitse iade."),
     ("M13", "KIRMIZI", "e · bildirim şablonu TR bahis", SABLON,
      "{{quantity}} adet grid konuşlandırman aktif.", "{{quantity}} adet grid bahsin aktif."),
+    ("M14", "KIRMIZI", "b · Launch i18n KURUCU ÜCRETİ", N + "m3.json",
+     '"YARATICI ÜCRETİ"', '"KURUCU ÜCRETİ"'),
+    ("M15", "KIRMIZI", "b · manip ⓘ boşaltan kurucu", I + "manip.icerik.tr.json",
+     "boşaltan yaratıcı eğriyi", "boşaltan kurucu eğriyi"),
     ("K1", "YESIL", "KONTROL: manip tape şeridi kalır", I + "manip.icerik.tr.json",
      "Gün içinde şerit fiyat", "Gün boyunca şerit fiyat"),
     ("K2", "YESIL", "KONTROL: kripto staking kalır", I + "vote.icerik.tr.json",

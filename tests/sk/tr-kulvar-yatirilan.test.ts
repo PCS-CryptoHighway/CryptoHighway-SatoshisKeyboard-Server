@@ -1,5 +1,5 @@
 /**
- * TR'de sıralama lane'i KULVAR, stake YATIRILAN (DERSLER KARAR 57 a · e)
+ * TR'de sıralama lane'i KULVAR, stake YATIRILAN, creator YARATICI (DERSLER KARAR 57 a · b · e)
  * ══════════════════════════════════════════════════════════════════════════
  *
  * 10-08: Arcade TR ⓘ ve i18n stake'i "bahis" / "miktar" diye, Hall ⓘ Ranked
@@ -16,6 +16,8 @@
  *       der; "bahis", "miktar", "bankrol", "ayrılan/ayırır", "stake" demez (KARAR 57 e).
  *  Y2 — TR içeriğin hiçbir yerinde "bahis" yok (mağaza yasak listesindeki söz).
  *  Y3 — TR "stake" yalnız kripto staking'de ("stake edilen JUP").
+ *  C1 — EN "creator" karşılığı her TR cümle "yaratıcı" der, "kurucu" demez
+ *       (KARAR 57 b; KURUCU yalnız founder — Kurucu hediyesi, KURUCU DESTEKÇİ).
  *  Ö  — vakum tabanı + öz-sınav: kurallar bozuk örneği yakalar.
  *
  * Kod adları (`ARCADE_MIKTARLAR`, `stake` alanı, `kulvar.*` anahtarları) KALIR (KARAR 57 g).
@@ -79,6 +81,10 @@ const TR_STAKE_YASAK = sozBasi('bahi|bahs|miktar|bankrol|ayrılan|ayırır|stake
 const TR_BAHIS = sozBasi('bahi|bahs');
 const TR_STAKE_KELIME = /stake(?! edil)/u;
 
+const EN_CREATOR = /\bcreators?\b|\bcreator['’]s\b/i;
+const TR_YARATICI = /yaratıcı/u;
+const TR_KURUCU = /kurucu/u;
+
 export function k1(c: Cift[]): string[] {
   return c
     .filter((x) => EN_LANE.test(x.en) && !EN_SOSYAL.test(x.en))
@@ -99,6 +105,13 @@ export function y2(metinler: { yer: string; tr: string }[]): string[] {
 }
 export function y3(metinler: { yer: string; tr: string }[]): string[] {
   return metinler.filter((x) => TR_STAKE_KELIME.test(kucuk(x.tr))).map((x) => `${x.yer}: "${x.tr}"`);
+}
+
+export function c1(c: Cift[]): string[] {
+  return c
+    .filter((x) => EN_CREATOR.test(x.en))
+    .filter((x) => !TR_YARATICI.test(kucuk(x.tr)) || TR_KURUCU.test(kucuk(x.tr)))
+    .map((x) => `${x.yer}: "${x.tr}"`);
 }
 
 const CIFTLER = ciftler();
@@ -130,11 +143,18 @@ describe('KARAR 57 e — stake TR\'de YATIRILAN', () => {
   });
 });
 
+describe('KARAR 57 b — creator TR\'de YARATICI', () => {
+  it('C1: EN "creator" karşılığı her TR cümle "yaratıcı" der, "kurucu" demez', () => {
+    expect(c1(CIFTLER)).toEqual([]);
+  });
+});
+
 describe('Ö — vakum tabanı ve öz-sınav', () => {
   it('taranan çift sayısı tabanın altına düşmez (ⓘ + i18n + balon)', () => {
     expect(CIFTLER.length).toBeGreaterThan(2000);
     expect(CIFTLER.filter((x) => EN_LANE.test(x.en)).length).toBeGreaterThanOrEqual(30);
     expect(CIFTLER.filter((x) => EN_STAKE.test(x.en)).length).toBeGreaterThanOrEqual(20);
+    expect(CIFTLER.filter((x) => EN_CREATOR.test(x.en)).length).toBeGreaterThanOrEqual(15);
     expect(SABLON_SATIRLARI.length).toBeGreaterThan(100);
   });
   it('kurallar bozuk örneği yakalar', () => {
@@ -154,5 +174,8 @@ describe('Ö — vakum tabanı ve öz-sınav', () => {
     expect(y2([{ yer: 'öz', tr: 'kumarbaz değil' }])).toHaveLength(0);
     expect(y3([{ yer: 'öz', tr: "Arcade stake'leri" }])).toHaveLength(1);
     expect(y3([{ yer: 'öz', tr: 'stake edilen JUP' }])).toHaveLength(0);
+    expect(c1(c('CREATOR FEES', 'KURUCU ÜCRETİ'))).toHaveLength(1);
+    expect(c1(c('CREATOR FEES', 'YARATICI ÜCRETİ'))).toHaveLength(0);
+    expect(c1(c('Founder gift', 'Kurucu hediyesi'))).toHaveLength(0);
   });
 });

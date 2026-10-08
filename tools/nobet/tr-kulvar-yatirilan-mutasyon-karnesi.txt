@@ -1,18 +1,20 @@
-M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       7 passed, 7 total
-M1    a · Hall ⓘ sezon şeridi                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M2    a · Arcade ⓘ KEYS şeridi                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M3    a · Legend ⓘ şeridinde                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M4    a · balon 3 şerit                        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M5    a · lane TR'de çevrilmeden               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
-M6    e · Arcade i18n iade bahis               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M7    e · Arcade i18n Miktar sabit             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
-M8    e · Arcade ⓘ Bahis:                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M9    e · Events ⓘ her stake                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M10   e · LFA ⓘ ayırır                         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
-M11   e · Şeffaflık ⓘ stake'leri               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 5 passed, 7 total
-M12   e · balon iade (yatırılan düştü)         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
-M13   e · bildirim şablonu TR bahis            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 6 passed, 7 total
-K1    KONTROL: manip tape şeridi kalır         bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       7 passed, 7 total
-K2    KONTROL: kripto staking kalır            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       7 passed, 7 total
-M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       7 passed, 7 total
-TUTTU 15/15 · KACIRDI 0 · UYGULANMADI 0
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       8 passed, 8 total
+M1    a · Hall ⓘ sezon şeridi                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M2    a · Arcade ⓘ KEYS şeridi                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M3    a · Legend ⓘ şeridinde                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M4    a · balon 3 şerit                        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M5    a · lane TR'de çevrilmeden               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+M6    e · Arcade i18n iade bahis               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M7    e · Arcade i18n Miktar sabit             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+M8    e · Arcade ⓘ Bahis:                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M9    e · Events ⓘ her stake                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M10   e · LFA ⓘ ayırır                         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+M11   e · Şeffaflık ⓘ stake'leri               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 6 passed, 8 total
+M12   e · balon iade (yatırılan düştü)         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+M13   e · bildirim şablonu TR bahis            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+M14   b · Launch i18n KURUCU ÜCRETİ            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+M15   b · manip ⓘ boşaltan kurucu              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 7 passed, 8 total
+K1    KONTROL: manip tape şeridi kalır         bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       8 passed, 8 total
+K2    KONTROL: kripto staking kalır            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       8 passed, 8 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       8 passed, 8 total
+TUTTU 17/17 · KACIRDI 0 · UYGULANMADI 0
