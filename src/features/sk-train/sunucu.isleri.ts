@@ -28,7 +28,7 @@ import { NotificationTopic, type PrismaClient } from '@prisma/client';
 import logger from '../../core/config/logger';
 import type { Mum } from '../market/klines.service';
 import { ATR_GECMISI } from './atr';
-import { bildir } from './bildirim';
+import { TRAIN_VARISI, bildir } from './bildirim';
 import type { CanliFiyatKaynagi } from './canli.fiyat';
 import type { TrainIcerigi } from './icerik.yukleyici';
 import { TERMINAL_TUR_DURUMLARI, TrainHatasi, canliTazeMi, type DersSabitleri } from './kalip.arayuz';
@@ -85,6 +85,7 @@ export function trainSinyalBildirici(): TrainSinyalBildirici {
         userId: b.userId, olay: `sinyal:${b.sinyalId}`, aksiyon: true, konu: NotificationTopic.SIGNAL,
         metin: sinyalPushMetni(ders, b.yon, b.sembol, b.kisiselBitis),
         veri: { turId: b.turId, sinyalId: b.sinyalId, dersId: ders },
+        ...TRAIN_VARISI,
       });
     },
   };

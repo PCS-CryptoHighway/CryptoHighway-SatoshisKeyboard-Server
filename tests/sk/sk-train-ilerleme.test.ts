@@ -93,6 +93,12 @@ async function tur(uid: string, o: { dersId?: string; kalip?: string; durum?: Du
   return { seferId, turId: t.id };
 }
 
+/** P02 teklifi (`P02TeklifSemasi`, strict) — kişisel sürenin tetiği `sinyalKapanisMs`. */
+const p02Teklif = (sinyalId: string, sinyalKapanisMs: number) => ({
+  sinyalId, yon: 'LONG', sinyalMumMs: sinyalKapanisMs - 900_000 + 1, sinyalKapanisMs, kapanis: 60000, seviye: 59900, atr: 120,
+  pencereBitisMs: sinyalKapanisMs + 900_000, kesme: 'close', kisiselBitisMs: sinyalKapanisMs + 900_000, bakiyeP1x: 1_000_000, gorulduMs: null,
+});
+
 async function sefer(uid: string, dersId: string, durum: 'ACIK' | 'BITTI' | 'IFLAS' | 'VOID', bitti: Date | null = durum === 'ACIK' ? null : new Date()) {
   return prisma.skTrainSefer.create({ data: { userId: uid, dersId, icerikSurumu: 1, baslangicP1x: 1_000_000n, bakiyeP1x: 1_000_000n, hedefTur: 10, durum, bitti } });
 }
@@ -371,18 +377,23 @@ describe('H · GET /home', () => {
 });
 
 describe('İ · GET /ilerleme', () => {
-  it('kişisel süre: 5. ölçümden önce null, sonra ortalama + medyan (sinyal → giriş kararı); kararsız tur sayılmaz', async () => {
+  it('kişisel süre: 5. ölçümden önce null, sonra ortalama + medyan (TETİKTEN girişe = 15m kapanışı → giriş kararı, KARAR 14); kararsız tur sayılmaz', async () => {
     const u = await kullanici('i1');
     const s = await sefer(u, 'PA1', 'ACIK');
     const t0 = Date.now() - 3_600_000;
     const ms = [4000, 1000, 9000, 2000, 5000];
     for (let i = 0; i < ms.length; i++) {
+      const kapanis = t0 + i * 60_000;
+      // Sinyal satırı kapanıştan 5 sn SONRA yazılır (worker MUM_GECIKME); ölçüm satırın yazıldığı andan değil
+      // tetikten (kapanış) başlar — /sinyaller kişisel süresi, kesme ve karne gecikmesi ile AYNI sayı (S-train-etiket).
       const sinyal = await prisma.skTrainSinyal.create({
-        data: { dersId: 'P02', sembol: 'BTCUSDT', aralik: '15m', mumMs: BigInt(1000 + i), yon: 'LONG', pencereBitis: new Date(), kuralJson: {}, olusturuldu: new Date(t0 + i * 60_000) },
+        data: { dersId: 'P02', sembol: 'BTCUSDT', aralik: '15m', mumMs: BigInt(1000 + i), yon: 'LONG', pencereBitis: new Date(), kuralJson: {}, olusturuldu: new Date(kapanis + 5000) },
       });
-      await tur(u, { seferId: s.id, durum: 'KAPANDI', sinyalId: sinyal.id, kararAni: new Date(t0 + i * 60_000 + ms[i]!) });
+      const g = await tur(u, { seferId: s.id, kalip: 'sinyal-seferi', durum: 'KAPANDI', sinyalId: sinyal.id, kararAni: new Date(kapanis + ms[i]!) });
+      await prisma.skTrainTur.update({ where: { id: g.turId }, data: { kararJson: p02Teklif(sinyal.id, kapanis) } });
       // Oyuncu kararı olmayan (kaçırılmış) sinyal turu ölçüme girmez.
-      await tur(u, { seferId: s.id, durum: 'KACIRILDI_GECERLI', oyuncuKarari: false, kararAni: null, sinyalId: sinyal.id });
+      const k = await tur(u, { seferId: s.id, kalip: 'sinyal-seferi', durum: 'KACIRILDI_GECERLI', oyuncuKarari: false, kararAni: null, sinyalId: sinyal.id });
+      await prisma.skTrainTur.update({ where: { id: k.turId }, data: { kararJson: p02Teklif(sinyal.id, kapanis) } });
       const r = await trainIlerleme(u);
       if (i + 1 < KISISEL_SURE_ESIGI) expect(r.kisiselSure).toBeNull();
     }

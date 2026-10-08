@@ -46,6 +46,7 @@ import {
   P02TeklifSemasi,
   girisOnizlemesi,
   kesmeSecenekleri,
+  kisiselSureOzeti,
   oyuncuDurumu,
   p02Ayari,
   sinyalBul,
@@ -55,7 +56,7 @@ import {
   utcGun,
   type P02OyuncuDurumu,
 } from './kalip/sinyal-seferi';
-import { SinyalDtoSemasi, TurDtoSemasi, guvenliSayi, sinyalDto } from './train.schema';
+import { KisiselSureDtoSemasi, SinyalDtoSemasi, TurDtoSemasi, guvenliSayi, sinyalDto } from './train.schema';
 import { motorBaslangicSonucu, turDtoTemiz } from './tur.service';
 
 export const P02_KALIP = 'sinyal-seferi';
@@ -238,10 +239,14 @@ export const AcikSinyalDtoSemasi = z
     canli: z.object({ fiyat: z.number(), zaman }).strict().nullable(),
     /** Çipler (+ son risk) için karar kartı sayıları; canlı fiyat yoksa null. */
     onizleme: z.array(P02OnizlemeDtoSemasi).nullable(),
-    risk: z.object({ min: z.number(), max: z.number(), adim: z.number(), cipler: z.array(z.number()), son: z.number() }).strict(),
+    /** Ders sabitleri okunamazsa null (uydurma 0 yok; S-train-etiket). */
+    risk: z.object({ min: z.number(), max: z.number(), adim: z.number(), cipler: z.array(z.number()), son: z.number() }).strict().nullable(),
     /** KARAR 14 b: ≥ MIN_N ölçümden sonra kişisel sınır seçenekleri; öncesi boş + sayaç. */
     kesmeSecenekleri: z.array(z.object({ kesme: z.string(), carpan: z.number(), dakika: z.number().int() }).strict()),
-    olcum: z.object({ n: z.number().int().min(0), gereken: z.number().int() }).strict(),
+    /** `n` gerçek giriş sayısı; `gereken` ders sabiti MIN_N (okunamazsa null). */
+    olcum: z.object({ n: z.number().int().min(0), gereken: z.number().int().nullable() }).strict(),
+    /** Bu dersteki kişisel süre (tetikten girişe; `n ≥ gereken` olunca) — kesmeyle AYNI ölçüm. */
+    kisiselSure: KisiselSureDtoSemasi.nullable(),
   })
   .strict();
 export type AcikSinyalDto = z.infer<typeof AcikSinyalDtoSemasi>;
@@ -302,9 +307,10 @@ export async function acikSinyaller(
         bakiyeP1x: teklif.bakiyeP1x,
         canli: canli ? { fiyat: canli.fiyat, zaman: new Date(canli.zamanMs).toISOString() } : null,
         onizleme: canli && sabitler ? riskler.map((r) => girisOnizlemesi(sabitler, teklif, r, canli.fiyat)) : null,
-        risk: a ? { min: a.riskMin, max: a.riskMax, adim: a.riskAdim, cipler: a.chips, son: son ?? a.risk0 } : { min: 0, max: 0, adim: 0, cipler: [], son: 0 },
+        risk: a ? { min: a.riskMin, max: a.riskMax, adim: a.riskAdim, cipler: a.chips, son: son ?? a.risk0 } : null,
         kesmeSecenekleri: sabitler ? kesmeSecenekleri(sabitler, oyuncu.lags) : [],
-        olcum: { n: oyuncu.lags.length, gereken: a ? a.minN : 0 },
+        olcum: { n: oyuncu.lags.length, gereken: a ? a.minN : null },
+        kisiselSure: a ? kisiselSureOzeti(oyuncu.lags, a.minN) : null,
       }),
     );
   }

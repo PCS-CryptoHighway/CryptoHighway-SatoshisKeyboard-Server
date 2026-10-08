@@ -49,6 +49,7 @@ import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
 import { trainKalipKaydi } from './kalip.kayit';
+import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
 import {
@@ -421,25 +422,19 @@ export async function trainIlerleme(uid: string): Promise<IlerlemeDto> {
   const [seferler, dersler, girisler] = await Promise.all([
     prisma.skTrainSefer.findMany({ where: { userId: uid }, orderBy: { acildi: 'desc' }, select: { id: true, dersId: true, durum: true, bitti: true, karneJson: true } }),
     prisma.skTrainIlerleme.findMany({ where: { userId: uid }, orderBy: { dersId: 'asc' } }),
-    // Kişisel süre = sinyalin doğduğu an → oyuncunun giriş kararı (iki gerçek sütun; tahmin yok).
+    // Kişisel süre = TETİKTEN girişe (KARAR 14): teklifin `sinyalKapanisMs`i → oyuncunun giriş kararı.
+    // Kalıbın tek tanımı (`girisGecikmesiMs`) — kesme, karne ve /sinyaller ile aynı sayı; sinyal
+    // satırının yazıldığı an (worker gecikmesi) tetik DEĞİL.
     prisma.skTrainTur.findMany({
-      where: { userId: uid, oyuncuKarari: true, kararAni: { not: null }, sinyalId: { not: null } },
-      select: { kararAni: true, sinyal: { select: { olusturuldu: true } } },
+      where: { userId: uid, kalip: 'sinyal-seferi', oyuncuKarari: true, kararAni: { not: null } },
+      select: { kararAni: true, kararJson: true },
     }),
   ]);
-  const sureler = girisler
-    .flatMap((t) => (t.kararAni && t.sinyal ? [t.kararAni.getTime() - t.sinyal.olusturuldu.getTime()] : []))
-    .filter((ms) => ms >= 0)
-    .sort((a, b) => a - b);
-  const n = sureler.length;
-  const kisiselSure =
-    n >= KISISEL_SURE_ESIGI
-      ? {
-          olcum: n,
-          ortalamaMs: sureler.reduce((a, b) => a + b, 0) / n,
-          medyanMs: n % 2 ? sureler[(n - 1) / 2]! : (sureler[n / 2 - 1]! + sureler[n / 2]!) / 2,
-        }
-      : null;
+  const sureler = girisler.flatMap((t) => {
+    const teklif = P02TeklifSemasi.safeParse(t.kararJson);
+    return t.kararAni && teklif.success ? [girisGecikmesiMs(t.kararAni.getTime(), teklif.data.sinyalKapanisMs)] : [];
+  });
+  const kisiselSure = kisiselSureOzeti(sureler, KISISEL_SURE_ESIGI);
   return IlerlemeDtoSemasi.parse({
     seferler: seferler.map((s) => ({
       id: s.id,

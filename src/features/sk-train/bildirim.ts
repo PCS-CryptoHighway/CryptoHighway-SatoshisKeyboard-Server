@@ -43,6 +43,14 @@ import { getActiveDeviceTokensByUserId } from '../notification/device/device.ser
 import { checkUserNotificationPreference } from '../notification/preference/preference.service';
 
 export const TRAIN_BILDIRIM_ONEKI = 'train:';
+/**
+ * Train bildiriminin varışı (S-train-link, 2026-10-08): iOS `DeepLinkRouter.acceptedPaths`
+ * `/train` → Train LESSONS kökü (`PushDeepLinkHost.route`, TI-5 85ca8997). Push `data.deepLink`
+ * ve zil satırı YOL taşır (seed şablonları gibi `/terminal`, `/store`); `cryptohighway://train`
+ * URL'si de aynı yola iner. iOS `deeplink_sahipligi_guard` R7 bu dizindeki deepLink alanının dize
+ * literalini kabul kümesine karşı sayar → değer burada literal kalır, çağıranlar yayar.
+ */
+export const TRAIN_VARISI = { deepLink: '/train' } as const;
 /** Kullanıcı başına UTC günde en çok push (DERSLER KARAR 14c · AI "Law 1"). Kaynak izi SZXQEVMV (kayıt satırı TS-3'e devredildi, DURUM). */
 export const GUNLUK_PUSH_BUTCESI = 1;
 /** `dataJson` işareti: bu satır push hakkı harcadı (cihaz satırı sonradan silinse de sayılır). */

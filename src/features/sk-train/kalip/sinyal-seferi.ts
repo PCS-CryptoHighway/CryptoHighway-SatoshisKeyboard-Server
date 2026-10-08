@@ -335,6 +335,23 @@ export function gecikmeIstatistigi(lags: readonly (number | null | undefined)[])
   return { n, ortalamaMs: a.reduce((p, q) => p + q, 0) / n, medyanMs: n % 2 ? a[(n - 1) / 2]! : (a[n / 2 - 1]! + a[n / 2]!) / 2 };
 }
 
+/**
+ * KARAR 14 (2) "tetikten girişe" süresi — TEK TANIM (pilot :343): giriş anı −
+ * sinyal mumunun kapanışı. Kişisel sınır (`kesmeDakikasi`), karne gecikmesi,
+ * `GET /sinyaller` › `kisiselSure` ve `GET /ilerleme` › `kisiselSure` bu sayıyı
+ * okur (S-train-etiket, 2026-10-08: `/ilerleme` sinyal SATIRININ yazıldığı
+ * andan ölçüyordu — worker gecikmesi kadar kısa, iki ekranda iki sayı).
+ */
+export function girisGecikmesiMs(kararAniMs: number, sinyalKapanisMs: number): number {
+  return Math.max(0, kararAniMs - sinyalKapanisMs);
+}
+
+/** Oyuncuya gösterilen kişisel süre: `esik` ölçümden önce YOK (null; KARAR 14 b "5 işlemden sonra"). */
+export function kisiselSureOzeti(lags: readonly number[], esik: number): { olcum: number; ortalamaMs: number; medyanMs: number } | null {
+  const g = gecikmeIstatistigi(lags);
+  return g && g.n >= esik ? { olcum: g.n, ortalamaMs: g.ortalamaMs, medyanMs: g.medyanMs } : null;
+}
+
 /** KARAR 14 (a): pencere dolunca görüldüyse "hata" (karnede), görülmediyse "geçerli" (hataya sayılmaz). */
 export function kacirmaTuru(teklif: Pick<P02Teklifi, 'gorulduMs' | 'kisiselBitisMs'>): 'KACIRILDI_HATA' | 'KACIRILDI_GECERLI' {
   return teklif.gorulduMs != null && teklif.gorulduMs < teklif.kisiselBitisMs ? 'KACIRILDI_HATA' : 'KACIRILDI_GECERLI';
@@ -385,7 +402,7 @@ export function oyuncuDurumu(
   const sirali = [...girilenler].sort((a, b) => a.kararAniMs - b.kararAniMs);
   let kesme = 'close';
   for (const g of sirali) if (g.kesme !== null) kesme = g.kesme;
-  return { kesme, lags: sirali.map((g) => Math.max(0, g.kararAniMs - g.sinyalKapanisMs)), bakiyeP1x };
+  return { kesme, lags: sirali.map((g) => girisGecikmesiMs(g.kararAniMs, g.sinyalKapanisMs)), bakiyeP1x };
 }
 
 export function teklifKarari(sabitler: DersSabitleri, sinyal: P02Sinyali & { sinyalId: string }, oyuncu: P02OyuncuDurumu): P02Teklifi {

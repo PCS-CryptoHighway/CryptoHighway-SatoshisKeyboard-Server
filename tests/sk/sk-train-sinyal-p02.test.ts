@@ -186,12 +186,23 @@ describe('TS-2b · P02 sinyal servisi (DB)', () => {
     expect(d.risk).toEqual({ min: 0.5, max: 50, adim: 0.5, cipler: A.chips, son: A.risk0 });
     expect(d.onizleme).toEqual(A.chips.map((r) => girisOnizlemesi(P02_SABITLERI, k, r, fiyat.fiyat)));
     expect([d.kesmeSecenekleri, d.olcum]).toEqual([[], { n: 0, gereken: 5 }]);
+    // S-train-etiket: 5 ölçümden önce kişisel süre YOK (null; istemci "—"), sayı uydurulmaz.
+    expect(d.kisiselSure).toBeNull();
     // İkinci okuma ilk damgayı ezmez.
     await acikSinyaller(U.teklif, S0.t + 120000, ayar);
     expect(((await prisma.skTrainTur.findFirstOrThrow({ where: { seferId: seferId.teklif } })).kararJson as P02Teklifi).gorulduMs).toBe(S0.t + 61000);
     // U6: son risk 7,5 çiplere eklenir; kişisel sınır seçenekleri açık (5 ölçüm).
     const g = await acikSinyaller(U.gecmis, S0.t + 30000, { ...ayar, fiyatOku: async () => null });
-    expect([g[0]!.risk.son, g[0]!.onizleme, g[0]!.canli, g[0]!.kesmeSecenekleri.map((o) => o.dakika), g[0]!.olcum.n]).toEqual([7.5, null, null, [6, 8, 10], 5]);
+    expect([g[0]!.risk?.son, g[0]!.onizleme, g[0]!.canli, g[0]!.kesmeSecenekleri.map((o) => o.dakika), g[0]!.olcum.n]).toEqual([7.5, null, null, [6, 8, 10], 5]);
+    // S-train-etiket: kişisel süre = tetikten (15m kapanışı) girişe, kesmeyle AYNI ölçüm (5 × 240000+k ms).
+    expect(g[0]!.kisiselSure).toEqual({ olcum: 5, ortalamaMs: 240003, medyanMs: 240003 });
+  });
+
+  it('G · ders sabitleri okunamazsa risk/gereken/kişisel süre UYDURULMAZ (null; eskiden 0 basıyordu)', async () => {
+    const g = await acikSinyaller(U.gecmis, S0.t + 30000, { fiyatOku: async () => null, sabitlerGetir: () => null });
+    expect(g).toHaveLength(1);
+    const d = AcikSinyalDtoSemasi.parse(g[0]);
+    expect([d.risk, d.olcum, d.kisiselSure, d.kesmeSecenekleri, d.onizleme]).toEqual([null, { n: 5, gereken: null }, null, [], null]);
   });
 
   it('G · pencere dolduktan sonra liste boş ve damga yazılmaz', async () => {
