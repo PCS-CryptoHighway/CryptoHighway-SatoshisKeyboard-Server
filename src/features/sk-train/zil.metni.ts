@@ -15,11 +15,15 @@ export function isaretliSanalDolar(p1x: number, dil: TrainDil): string {
   return m.startsWith('-') || m === '—' ? m : `+${m}`;
 }
 
+/** Canlı dil rol terimi, oyuncunun dilinde (TR rozeti `SANAL $` ile aynı ad). */
+const ROL_TERIMI: Record<TrainDil, string> = { en: 'VIRTUAL $', tr: 'sanal $' };
+
 /**
- * Tur kapanış zili. Tutar `$`ı bir kez taşır (KARAR 52 g); "VIRTUAL $" rol
- * terimi (KARAR 23 b) Canlı dil eki olarak `·` ile ayrı durur — eski
- * `+$12.50 VIRTUAL $` hem birimi iki kez yazıyordu hem sonda rol terimi
- * (`tr-para-bicimi` `sondaSanal`) taşıyordu.
+ * Tur kapanış zili. Tutar `$`ı bir kez taşır (KARAR 52 g); rol terimi Canlı
+ * dil eki olarak `·` ile ayrı durur — eski `+$12.50 VIRTUAL $` hem birimi iki
+ * kez yazıyordu hem sonda rol terimi (`tr-para-bicimi` `sondaSanal`) taşıyordu.
+ * Rol terimi oyuncunun dilinde: EN "VIRTUAL $", TR "sanal $" (TR rozeti SANAL $
+ * ile aynı ad; KARAR 57 bir rol her TR yüzeyde tek kelime · 10-08).
  */
 export function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: string, durum: TrainTurDurumu): Record<TrainDil, TrainBildirimMetni> {
   if (durum === 'VOID') {
@@ -28,7 +32,7 @@ export function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: s
       tr: { baslik: 'VOID · piyasa verisi alınamadı', govde: `${dersId} · tur ${tur.sira}` },
     };
   }
-  const net = (dil: TrainDil) => (tur.netP1x === null ? '' : ` · net ${isaretliSanalDolar(Number(tur.netP1x), dil)} · VIRTUAL $`);
+  const net = (dil: TrainDil) => (tur.netP1x === null ? '' : ` · net ${isaretliSanalDolar(Number(tur.netP1x), dil)} · ${ROL_TERIMI[dil]}`);
   return {
     en: { baslik: 'Train · round closed', govde: `${dersId} · round ${tur.sira}${net('en')}` },
     tr: { baslik: 'Train · tur kapandı', govde: `${dersId} · tur ${tur.sira}${net('tr')}` },

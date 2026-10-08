@@ -9,8 +9,8 @@
    "nedir": "Canlı piyasa verisinde, sanal parayla oynanan dersler. Öğretmen piyasanın kendisi: kurallar oynarken anlatılır, dersin ana cümlesi kendi turlarından sonra gelir.",
    "nasil": [
     "Tur tek denemedir. Sefer, günlere yayılabilen tur dizisidir. Defter her turu ve ücreti listeler; karne biten seferi özetler.",
-    "Her dersin kendi VIRTUAL $ bakiyesi vardır. Cüzdanına hiç dokunulmaz.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Her dersin kendi sanal $ bakiyesi vardır. Cüzdanına hiç dokunulmaz.",
+    "Her dolum %0,1 ücret öder (sanal $).",
     "Kendin açtığın ve gerçek mumla kapanan tur, kazansan da kaybetsen de Daily Streak'ine sayılır.",
     "Daily Streak günü, kararı verdiğin UTC günüdür; bir gün bir kez sayılır.",
     "Canlı fiyat yoksa: ÇEVRİMDIŞI, yeni bir şey açılmaz. Açık tur bekler; kaçan mumlar borsanın gerçek geçmiş kaydından okunur.",
@@ -79,7 +79,7 @@
    "nedir": "Derslerin öğrettiğini canlı fiyatta kullandığın üç yere kısayol.",
    "nasil": [
     "DŌJŌ: LFA pratiği.",
-    "CRYPTOTERMINAL: Fun terminali, canlı fiyat ve VIRTUAL $.",
+    "CRYPTOTERMINAL: Fun terminali, canlı fiyat ve sanal $.",
     "ARCADE: canlı fiyatta yukarı ya da aşağı turları.",
     "Orada o yerin kendi kurallarıyla oynarsın. Ders turu değildir; derse ya da patikaya sayılmaz."
    ],
@@ -107,14 +107,14 @@
     "Grafik ve ATR: 15 dakikalık mumlar.",
     "Her tur canlı fiyattan long açılır.",
     "Yalnız TP ve SL'yi seçersin, 0,5–3 ATR arası.",
-    "Her tur SL'de, ücret dahil VIRTUAL $100 riske eder. Büyüklük buna göre.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Her tur SL'de, ücret dahil sanal $100 riske eder. Büyüklük buna göre.",
+    "Her dolum %0,1 ücret öder (sanal $).",
     "TP'ye ya da SL'ye dokunan ilk işlem turu kapatır.",
     "Bir tur saatler sürebilir. Uygulamadan çık: turu sunucu sürdürür.",
     "On tur bir seferdir. Günlere yayılır.",
     "Bağlantı yoksa: ÇEVRİMDIŞI, tur açılmaz."
    ],
-   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p02": {
    "baslik": "Pozisyon büyüklüğü seferi",
@@ -128,9 +128,9 @@
     "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5x, 2x ya da 2,5x'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
     "Süre dolarsa deftere kaçırıldı yazılır. Uygulama dışındayken: geçerli, hataya sayılmaz. Uygulama açıkken: hata, karnede sayılır.",
     "Kural kaydı: henüz ölçülmedi. Seferin bunu canlı sayar.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $). Sonuç = brüt - ücret. Kayma yok."
+    "Her dolum %0,1 ücret öder (sanal $). Sonuç = brüt - ücret. Kayma yok."
    ],
-   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p03": {
    "baslik": "Kırılım: gerçek mi, sahte mi?",
@@ -138,13 +138,13 @@
    "nasil": [
     "Aralık: kapanmış son 20 adet 15 dakikalık mumun (5 saat) en yüksek ve en düşük değeri. Her 15 dakikada yeniden çizilir.",
     "Kırılım: canlı fiyat aralığın tepesini aşar ya da tabanını deler. 60 saniyen var, mumun kapanışını hiç geçmez.",
-    "Hemen gir: kırılım yönünde, canlı fiyattan VIRTUAL $1.000.",
+    "Hemen gir: kırılım yönünde, canlı fiyattan sanal $1.000.",
     "Bekle: kırılım mumu dışarıda kapanır VE hacmi 20 mum ortalamasını aşarsa girersin. Giriş o kapanıştan.",
     "Geç: dışarıda kal. Süre içinde seçim yoksa fırsat geçer. Defterinde kalır ama tura ve Daily Streak'e sayılmaz.",
     "Puan: kırılım mumundan 5 mum (75 dakika) sonra. Kapanış seviyenin ötesindeyse TUTTU, değilse GERİ DÖNDÜ. Pozisyon orada kapanır; sen yokken de.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $)."
+    "Her dolum %0,1 ücret öder (sanal $)."
    ],
-   "prototip": "Canlı Binance fiyatı. Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+   "prototip": "Canlı Binance fiyatı. Eğitim · SANAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p04": {
    "baslik": "Destek ve direnç bölgeleri",
@@ -157,7 +157,7 @@
     "İlk değme puanı başlatır. TUTTU: 6 mum içinde fiyat 1 ATR uzaklaşır. KIRILDI: önce bir mum uzak kenarın ötesinde kapanır. TEPKİSİZ: ikisi de olmaz.",
     "24 saatte ulaşılmazsa: SINANMADI, puan yok."
    ],
-   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil.",
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
    "dengeler": [
     "Fiyat geri gelene kadar bölge yalnızca bir tahmindir."
    ]
@@ -171,12 +171,12 @@
     "Hareketin başı = o dip ya da tepe. Stop'un oradadır.",
     "Hedef: girişinden aynı mesafe ötede (1:1). Tur stop, hedef ya da 2 saat dolunca biter.",
     "Uygulamayı kapatsan da tur sürer. Gerçek mumla biter; geri gösterim seni bekler.",
-    "Büyüklük: giriş başına VIRTUAL $1.000. Geç giriş, geniş stop, daha çok risk.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $).",
+    "Büyüklük: giriş başına sanal $1.000. Geç giriş, geniş stop, daha çok risk.",
+    "Her dolum %0,1 ücret öder (sanal $).",
     "R = net sonuç ÷ risk. Risk = stop'ta kaybın, giriş ve stop ücretleri dahil.",
     "Hareketteki yer = (giriş - baş) ÷ (zirve - baş); zirve = baştan sonra, tur bitene dek en uç fiyat."
    ],
-   "prototip": "Canlı Binance fiyatı. Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+   "prototip": "Canlı Binance fiyatı. Eğitim · SANAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p06": {
    "baslik": "Şimdi mi, parçalı mı?",
@@ -185,10 +185,10 @@
     "Coin, tutar, parça sayısı ve aralığı seç.",
     "Gerçekte seçeceğin planı işaretle. İkisi de yürür.",
     "Hepsi şimdi: tutarın tamamını canlı fiyattan alır. Parçalı, ilk parçayı şimdi, kalanını takvimle alır; her biri o anın canlı fiyatından.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $). Ücret nakitten, dolum tutarının üstüne ödenir.",
+    "Her dolum %0,1 ücret öder (sanal $). Ücret nakitten, dolum tutarının üstüne ödenir.",
     "Sonunda karne ikisini karşılaştırır. Geçmiş tarih oynatılmaz."
    ],
-   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil.",
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil.",
    "dengeler": [
     "Parçalı alım daha iyi fiyat sözü vermez. Sefer boyunca fiyat yükselirse sonraki parçalar pahalıya gelir ve hepsi-şimdi önde biter.",
     "Küçültebildiği şey: tek bir kötü giriş anının pişmanlığı ve sonucunun ne kadar geniş salındığı; çünkü paranın bir kısmı nakitte bekler."
@@ -198,31 +198,31 @@
    "baslik": "Çıkış kapasitesi",
    "nedir": "Satış, alışları en üstten aşağı doğru yer. Emir defteri ne kadar derinse fiyat o kadar az geri çekilir. Büyük piyasa değeri kendi kendine satılmaz. Çıkış kapasitesi, emir defterinin şu an ne kadarını kaldırabildiğidir.",
    "nasil": [
-    "Her birinde VIRTUAL $10.000 sat. Emir defterlerini oku. Kaymayı tahmin et.",
+    "Her birinde sanal $10.000 sat. Emir defterlerini oku. Kaymayı tahmin et.",
     "Dolum, kilitten sonraki emir defteriyle hesaplanır.",
     "Canlı borsa emir defteri, 2,5 sn'de bir yenilenir.",
     "Tutarın orta fiyattan coin'e çevrilir ve kademe kademe satılır.",
     "Kayma = ort. dolum ile orta fiyat farkı.",
     "Çıkış maliyeti = kayma + ücret.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $); derinlik onu küçültmez.",
+    "Her dolum %0,1 ücret öder (sanal $); derinlik onu küçültmez.",
     "Puan yalnız kaymadan. Emir defteri yoksa sayı da yok."
    ],
-   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
   },
   "train.ders.p08": {
    "baslik": "Teminat ve likidasyon",
-   "nedir": "Teminat, bu tek pozisyona kilitlediğin VIRTUAL $. Zarar onu bakım seviyesine indirirse borsa pozisyonu senin yerine kapatır. Bu zorunlu kapanışa likidasyon denir.",
+   "nedir": "Teminat, bu tek pozisyona kilitlediğin sanal $. Zarar onu bakım seviyesine indirirse borsa pozisyonu senin yerine kapatır. Bu zorunlu kapanışa likidasyon denir.",
    "nasil": [
     "İzole teminat: yalnız bu teminat kaybedilebilir.",
     "m = %0,4 bakım teminatı (Binance 1. kademe).",
     "Likidasyon fiyatı, long: giriş × (1 - 1/L) ÷ (1 - m); short: giriş × (1 + 1/L) ÷ (1 + m).",
     "Kısa yol: mesafe ≈ 1/L - m.",
-    "Her dolum %0,1 ücret öder (VIRTUAL $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti kâr/zarardan düşer.",
+    "Her dolum %0,1 ücret öder (sanal $): açılış ücreti teminattan değil bakiyeden, kapanış ücreti kâr/zarardan düşer.",
     "Likidasyon tüm teminatı alır, çıkış ücreti içinde.",
     "Her fonlama anında fonlama: adet × mark fiyatı × gerçek oran; oran 0'dan büyükse long short'a öder, küçükse tersi. Önce bakiyeden, yetmezse teminattan düşer. Ücret yok.",
     "Dolum = son BTCUSDT perpetual işlemi; likidasyon = mark fiyatı. ATR(14) = kapanmış saatlik mark mumlarının Wilder yumuşatmalı ortalama gerçek aralığı."
    ],
-   "prototip": "Eğitim · VIRTUAL $ · yatırım tavsiyesi değil."
+   "prototip": "Eğitim · SANAL $ · yatırım tavsiyesi değil."
   }
  }
 }

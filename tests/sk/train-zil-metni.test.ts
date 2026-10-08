@@ -6,8 +6,9 @@ import { isaretliSanalDolar, zilMetni } from '../../src/features/sk-train/zil.me
  * Z1 · net `sanalDolarMetni`den, işaretli: EN `+$1,234.50` · TR `+$1.234,50`
  *      · `-$0,75`; sıfırda `+` (istemci kuralı `isaretli`). Eski yerel
  *      `dolar()` iki dilde `+$1234.50` basıyordu.
- * Z2 · `$` bir kez (KARAR 52 g); rol terimi "VIRTUAL $" `·` ekiyle ayrı,
- *      tutarın arkasında değil (`tr-para-bicimi` `sondaSanal` deseni geçer).
+ * Z2 · `$` bir kez (KARAR 52 g); rol terimi `·` ekiyle ayrı, tutarın
+ *      arkasında değil (`tr-para-bicimi` `sondaSanal` deseni geçer). Rol
+ *      terimi oyuncunun dilinde: EN "VIRTUAL $", TR "sanal $" (10-08).
  * Z3 · VOID ve henüz net'i olmayan tur tutar uydurmaz.
  */
 describe('Train zili', () => {
@@ -23,9 +24,10 @@ describe('Train zili', () => {
   it('Z1–Z2 · tur kapanış gövdesi', () => {
     const m = zilMetni({ sira: 3, netP1x: BigInt(-123_450) }, 'P02', 'KAPANDI');
     expect(m.en).toEqual({ baslik: 'Train · round closed', govde: 'P02 · round 3 · net -$1,234.50 · VIRTUAL $' });
-    expect(m.tr).toEqual({ baslik: 'Train · tur kapandı', govde: 'P02 · tur 3 · net -$1.234,50 · VIRTUAL $' });
+    expect(m.tr).toEqual({ baslik: 'Train · tur kapandı', govde: 'P02 · tur 3 · net -$1.234,50 · sanal $' });
     // `tr-para-bicimi` T1/T2'nin iki deseni: sonda rol terimi ve karşı dilin ondalığı yok.
-    for (const g of [m.en.govde, m.tr.govde]) expect(g).not.toMatch(/\d\s+VIRTUAL \$/);
+    for (const g of [m.en.govde, m.tr.govde]) expect(g).not.toMatch(/\d\s+(?:VIRTUAL|sanal) \$/);
+    expect(m.tr.govde).not.toMatch(/virtual/i);
     expect(m.tr.govde).not.toMatch(/\$\d+\.\d{1,2}(?!\d)/);
     expect(m.tr.govde.match(/\$/g)).toHaveLength(2); // tutar + rol terimi; tutarın arkasında ikinci $ yok
   });
