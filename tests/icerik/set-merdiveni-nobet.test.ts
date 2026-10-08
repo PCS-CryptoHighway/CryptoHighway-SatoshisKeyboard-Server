@@ -258,11 +258,11 @@ describe('SET MERDİVENİ NÖBETİ', () => {
       for (const cron of KANAL_KANITI.cronlar) expect(govde.includes(`'${cron}'`)).toBe(true);
     });
 
-    it('kanal cümlesi oyuncuya TAHTAYI söyler (EN "board" · TR "tahta") ve prod kanıtı yazılı', () => {
+    it('kanal cümlesi oyuncuya TABLOYU söyler (EN "board" · TR "tablo", KARAR 59 n) ve prod kanıtı yazılı', () => {
       const k = metin('identity.ladder.channel');
       expect(k).toBeDefined();
       expect(k!.enMetin.toLowerCase()).toContain('board');
-      expect(k!.trMetin.toLowerCase()).toContain('tahta');
+      expect(k!.trMetin.toLowerCase()).toContain('tablo');
       expect(KANAL_KANITI.prodKullanimKaniti).toMatch(/verildi/);
     });
   });
@@ -582,7 +582,7 @@ describe('SET MERDİVENİ NÖBETİ', () => {
       expect(bos!.enMetin.toLowerCase()).toContain('board');
       expect(bos!.enMetin.toLowerCase()).toMatch(/no step here is sold/);
       expect(bos!.trMetin.toLowerCase()).toMatch(/hiçbir basamak satılmaz/);
-      expect(bos!.trMetin.toLowerCase()).toContain('tahta');
+      expect(bos!.trMetin.toLowerCase()).toContain('tablo');
       expect(metin(UX.bosDurum.ikinciSatir)).toBeDefined();
     });
 
