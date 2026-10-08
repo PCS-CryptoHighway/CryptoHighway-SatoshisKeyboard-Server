@@ -32,6 +32,10 @@
  *  T5 ÇAPA — karar sözleri kendi yerinde: `arcade.tahta` "ARCADE TABLOSU ·
  *     BUGÜN", `cip/cekmece.leaderboards` "LİDERLİK TABLOLARI", m3
  *     `piyasa.manip.lansmanaGit` "BİR TOKEN PİYASAYA SÜR".
+ *  T7 PANO = CANLI PANEL — EN board eşinin TR'si "pano" diyorsa EN canlı
+ *     paneldir (SIGNAL BOARD); sıralama tabloları (çekmece BOARDS) "pano"
+ *     demez (KARAR 59 n, Server `sk-manip-efsane` 2026-10-08; RN 77 · web 78
+ *     aynı düzeltmeyi yaptı).
  *  T6 VAKUM + İSTİSNA CANLI — taranan eş sayıları tabanın altına düşmez (ölçüm
  *     10-08: 24 defter modülü · 112 EN board eşi · 48 EN launch eşi); her
  *     istisna hâlâ var ve EN'i hâlâ board diyor (ölü satır kırmızı).
@@ -70,6 +74,12 @@ const ISTISNA: Record<string, string> = {
     '59 n — oyun alanı (BTC Fall kutusu) tahta kalır',
   'info:btcfall.icerik.json:sayfalar.btcfall.score.prototip':
     '59 n — oyun alanı (BTC Fall kutusu) tahta kalır',
+};
+
+/** T7: EN board ↔ TR "pano" eşi, canlı panel olduğu için (yüzey → KARAR). Eklemek karardır. */
+const PANO_ISTISNA: Record<string, string> = {
+  'defter:content/av-defteri/av-defteri.icerik.ts.METINLER.4.§Metin':
+    '59 n — Av Defteri panosu hedef mesafelerini canlı gösterir (canlı panel), sıralama değil',
 };
 
 /** EN/TR eşi taşıyan defter modülleri (src'ye göre; içerik dizinleri bütünüyle). */
@@ -226,7 +236,23 @@ describe('TR tablo + lansman — KARAR 59 n + 59 h', () => {
     expect(oku('arcade.json').tahta).toBe('ARCADE TABLOSU · BUGÜN');
     expect(oku('cip.json').leaderboards).toBe('LİDERLİK TABLOLARI');
     expect(oku('cekmece.json').leaderboards).toBe('LİDERLİK TABLOLARI');
+    expect(oku('cekmece.json').boards).toBe('TABLOLAR'); // 59 n: çekmece BOARDS = tablolar, pano değil
     expect(oku('m3.json')['piyasa.manip.lansmanaGit']).toBe('BİR TOKEN PİYASAYA SÜR');
+  });
+
+  it('T7 EN board eşinin TR değerinde "pano" yalnız canlı panelde (SIGNAL BOARD)', () => {
+    const i = ihlaller(es, (e) =>
+      EN_BOARD.test(e.en) && /pano/.test(trKucuk(e.tr)) && !/signal board/i.test(e.en) && !(e.yuzey in PANO_ISTISNA) ? 'pano' : null,
+    );
+    expect(i).toEqual([]);
+    const yuzeyler = new Map(es.map((e) => [e.yuzey, e]));
+    const olu = Object.keys(PANO_ISTISNA).filter((k) => {
+      const e = yuzeyler.get(k);
+      return !e || !EN_BOARD.test(e.en) || !/pano/.test(trKucuk(e.tr));
+    });
+    expect(olu).toEqual([]);
+    // vakum: canlı panel eşleri taranıyor (cip + cekmece `signal.board`)
+    expect(es.filter((e) => /signal board/i.test(e.en) && /pano/.test(trKucuk(e.tr))).length).toBeGreaterThanOrEqual(2);
   });
 
   it('T6 vakum: taranan eşler tabanın altına düşmez; istisna tablosu canlı', () => {
