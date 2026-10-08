@@ -1005,7 +1005,7 @@
    "balon": {
     "kisa": {
      "en": "Live badge: LIVE DATA, OFFLINE or CONNECTING, always with VIRTUAL $; the game's money is only VIRTUAL $.",
-     "tr": "Canlı rozet: LIVE DATA, OFFLINE ya da CONNECTING, hep SANAL $ ile; oyunun parası yalnız sanal $."
+     "tr": "Canlı rozet: CANLI, ÇEVRİMDIŞI ya da BAĞLANIYOR, hep SANAL $ ile; oyunun parası yalnız sanal $."
     },
     "kaynak": {
      "en": "Game rule",
@@ -4773,7 +4773,7 @@
    "balon": {
     "kisa": {
      "en": "No live connection, no round: the game shows OFFLINE and never makes up a price.",
-     "tr": "Canlı bağlantı yoksa tur açılmaz: oyun OFFLINE der, asla fiyat uydurmaz."
+     "tr": "Canlı bağlantı yoksa tur açılmaz: oyun ÇEVRİMDIŞI der, asla fiyat uydurmaz."
     },
     "kaynak": {
      "en": "Game rule",
@@ -5022,7 +5022,7 @@
    "balon": {
     "kisa": {
      "en": "Without a price feed, some screens still carry stand-in prices (BTC 50,000, ETH 3,000, SOL 140) instead of OFFLINE.",
-     "tr": "Fiyat akışı yokken bazı ekranlar OFFLINE yerine yedek fiyat taşıyor (BTC 50.000, ETH 3.000, SOL 140)."
+     "tr": "Fiyat akışı yokken bazı ekranlar ÇEVRİMDIŞI yerine yedek fiyat taşıyor (BTC 50.000, ETH 3.000, SOL 140)."
     },
     "kaynak": {
      "en": "Game rule",
@@ -5034,7 +5034,7 @@
     },
     "gercekte": {
      "en": "Game rule: live price or OFFLINE",
-     "tr": "Oyun kuralı: canlı fiyat ya da OFFLINE"
+     "tr": "Oyun kuralı: canlı fiyat ya da ÇEVRİMDIŞI"
     }
    }
   },
@@ -8727,7 +8727,7 @@
    "balon": {
     "kisa": {
      "en": "The badge turns OFFLINE after about 10 seconds with no data and retries, waiting at most 15 seconds between tries.",
-     "tr": "Yaklaşık 10 saniye veri gelmezse rozet OFFLINE olur ve yeniden dener; denemeler arası en çok 15 saniye."
+     "tr": "Yaklaşık 10 saniye veri gelmezse rozet ÇEVRİMDIŞI olur ve yeniden dener; denemeler arası en çok 15 saniye."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
