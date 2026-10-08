@@ -47,6 +47,7 @@ import { curvePrice, marketCap } from './bonding-curve.rules';
 import { balinalar, defterOlustur, dolumP1x, enIyiFiyatlar, eslestir, kalanAdet, rezervP1x, type AcikEmir, type Defter } from './manip-defter.rules';
 import { MANIP_LEVERAGE_STANDARD, liquidationPrice, positionGold, type ManipSide } from './manip-market.rules';
 import { recentChange } from './launchpad.rules';
+import type { KlavyeOzeti } from '../sk-terminal/terminal.rules';
 import {
   egri,
   egriIslemi,
@@ -403,6 +404,8 @@ export interface PozisyonDto {
   /** Açıkken: şu anki eğri fiyatıyla kapansa ne olur (bilgi; kapanış eğriyi yürütür). */
   markPrice: number | null;
   unrealizedUsd: number | null;
+  keyboard: KlavyeOzeti | null;
+  closeReason: string | null;
 }
 
 function pozisyonDto(p: PozisyonSatiri, mark: number | null): PozisyonDto {
@@ -424,6 +427,8 @@ function pozisyonDto(p: PozisyonSatiri, mark: number | null): PozisyonDto {
     pnlUsd: p.pnlP1x == null ? null : p1xtenDolar(p.pnlP1x),
     markPrice: acik ? mark : null,
     unrealizedUsd: acik && mark != null ? (p.side === 'long' ? p.qty * (mark - p.entry) : p.qty * (p.entry - mark)) : null,
+    keyboard: null,
+    closeReason: null,
   };
 }
 

@@ -119,6 +119,11 @@ export class TerminalGozcusu {
     }
   }
 
+  async manipDenemeTara(now: number): Promise<number> {
+    void now;
+    return 0;
+  }
+
   durdur(): void {
     if (this.nabizZamanlayici) clearInterval(this.nabizZamanlayici);
     this.nabizZamanlayici = null;
