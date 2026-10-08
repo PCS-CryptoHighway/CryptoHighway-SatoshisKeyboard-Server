@@ -10,7 +10,7 @@
    "nasil": [
     "Pozisyonun PnL %'sine göre dört boy: %5'in altı, %50'nin altı, %200'ün altı ve %200 ya da üstü. Likidasyon hep en büyüğünü oynar.",
     "Kazançlar artan seslerle çıkar ve müziği bir an kısar; en büyüğü kuşandığın doktrinin imza sesini çalar. Kayıp kayıp sesini, likidasyon iki ağır titreşimle nadir sesini çalar.",
-    "Kart kapanışı adlandırır: TAKE PROFIT, STOP LOSS, LIQUIDATED; ilk kazanç ya da kayıpta THE FIRST EDGE ya da THE FIRST FALL.",
+    "Kart kapanışı adlandırır: TAKE PROFIT, STOP LOSS, LİKİDE OLDUN; ilk kazanç ya da kayıpta İLK ÜSTÜNLÜK ya da İLK DÜŞÜŞ.",
     "Aynı anda tek kart: yeni kapanış ekrandakinin yerini alır. Hepsini birden kapatmak tek kartları bir an susturur; likidasyon hiç susmaz."
    ],
    "prototip": "Her ekranda oynar. PnL oyun sunucusunun kendi kapanışıdır."
@@ -40,7 +40,7 @@
    "nasil": [
     "Dört kademe: Standard, Paragon, Ancient ve Primal Ancient. Kademe yükseldikçe açılış daha çok adımla büyür ve daha uzun bekler.",
     "Standard ve Paragon başarı sesini, Ancient ve Primal Ancient nadir sesini çalar; Primal üç ağır titreşimle.",
-    "Eşya zaten senin: kapatmak için dokun ya da envanteri açmak için YOURS · SEE IT IN INVENTORY satırına dokun."
+    "Eşya zaten senin: kapatmak için dokun ya da envanteri açmak için SENİN · ENVANTERDE GÖR satırına dokun."
    ],
    "prototip": "LFA zincir sonucu kartından sonra açılır; düşüşü oyun sunucusu atar ve verir."
   },
@@ -105,11 +105,11 @@
   },
   "overlay.identityreveal": {
    "baslik": "Kimlik açılışı",
-   "nedir": "A NEW PATH REVEALED: derin bir LFA zincirinden sonra oyun sana henüz sahip olmadığın bir doktrin satırını tanıtır.",
+   "nedir": "YENİ BİR YOL AÇILDI: derin bir LFA zincirinden sonra oyun sana henüz sahip olmadığın bir doktrin satırını tanıtır.",
    "nasil": [
     "Ancient ya da Primal bir zincir kapandıktan birkaç saniye sonra gelir; LFA ekranında asla.",
     "Her satır için bir kez, o satırın imza sesiyle.",
-    "EXPLORE THE LINE Item Terminal'i satırın amiral parçasında açar; NOT NOW kapatır. Süre yok."
+    "HATTI KEŞFET Item Terminal'i satırın amiral parçasında açar; ŞİMDİ DEĞİL kapatır. Süre yok."
    ],
    "prototip": "Cihazda oynar; satırlar Bushidō, Tempest ve Tetsu."
   },
@@ -117,7 +117,7 @@
    "baslik": "Doktrin töreni",
    "nedir": "THE PATH IS WORN: kuşandıkların doktrin satırını değiştirince oynar.",
    "nasil": [
-    "YOU NOW WALK THE … satırı adlandırır; unvan beş parçanın hepsine sahip olunca görünür.",
+    "ARTIK … YOLUNDASIN satırı adlandırır; unvan beş parçanın hepsine sahip olunca görünür.",
     "Her satırın kendi imza sesi var: Bushidō taiko, Tempest davul, Tetsu örs."
    ],
    "prototip": "Kuşanınca oynar; satır kuşandıklarından okunur."
@@ -152,7 +152,7 @@
   },
   "overlay.dropmult": {
    "baslik": "Düşüş çarpanı kilitlendi",
-   "nedir": "DROP LOCKED: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
+   "nedir": "DROP KİLİTLİ: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
    "nasil": [
     "Afiş çarpanı kombo sesiyle sayarak gösterir.",
     "Birkaç saniyede solar ya da zincir tamamlanınca kapanır."
@@ -218,7 +218,7 @@
   },
   "overlay.founderpeak": {
    "baslik": "Founder zirve kartı",
-   "nedir": "FIRST WIN — GENESIS WINDOW OPEN: ilk kârlı kapanıştan sonra geri sayımıyla Genesis teklifi.",
+   "nedir": "İLK ZAFER — GENESIS PENCERESİ AÇIK: ilk kârlı kapanıştan sonra geri sayımıyla Genesis teklifi.",
    "nasil": [
     "Bir kez, giriş sesiyle; LFA ekranında asla.",
     "GET GENESIS teklifi açar; geri sayım pencerenin ne kadar açık kalacağını gösterir."
@@ -322,7 +322,7 @@
    "nedir": "Çıkışı yapılmış bir token'ın kartı, seçtiğin token'ın altında açılır: eğri, sahipler, ücretler, rug ya da mezuniyet.",
    "nasil": [
     "Fiyat, piyasa değeri ve sahip sayısı.",
-    "Eğri tamamlanana dek mezuniyet çubuğu, sonra GRADUATED; mumlar ve bağlanma eğrisi.",
+    "Eğri tamamlanana dek mezuniyet çubuğu, sonra MEZUN; mumlar ve bağlanma eğrisi.",
     "Şu anki ücret, yarısı yaratıcıya.",
     "Yaratıcı ücretleri alabilir ya da çıkış torbasını satabilir; satmak rug'dır ve önce onay ister. Rug'lı işlemler RUG rozeti taşır."
    ],

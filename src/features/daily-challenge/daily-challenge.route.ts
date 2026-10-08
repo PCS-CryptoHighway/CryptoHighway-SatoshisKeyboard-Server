@@ -31,6 +31,12 @@ const router = Router();
  *                         id: { type: string, example: 'FIRE_ONLY' }
  *                         title: { type: string, example: 'Fire Only' }
  *                         description: { type: string }
+ *                         tr:
+ *                           type: object
+ *                           description: TR title (canonical name, same as EN) and body
+ *                           properties:
+ *                             title: { type: string, example: 'Short Watch' }
+ *                             description: { type: string }
  *                         bonusMultiplier: { type: number, example: 0.5 }
  *                         targetScore: { type: number, example: 50 }
  *                     resetsAt: { type: string, format: date-time }

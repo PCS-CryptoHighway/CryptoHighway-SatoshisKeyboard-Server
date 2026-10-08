@@ -8,10 +8,10 @@
    "nedir": "Seçili piyasa için bir dakikalık mumlar.",
    "nasil": [
     "Geçmiş, oyun sunucusunun Binance'teki canlı işlemlerden tuttuğu kendi kaydından gelir; sonra her yeni işlem canlı mumu günceller.",
-    "Girişin düz çizgi; likidasyon ve take-profit kesik; stop-loss ve trailing stop noktalıdır.",
+    "Girişin düz çizgi; likidasyon ve kâr al kesik; zarar durdur ve izleyen stop noktalıdır.",
     "Yükselen mumlar soğuk mavi, düşenler köz. Hiçbir yerde yeşil yok."
    ],
-   "prototip": "Binance'in canlı işlem akışı, oyun sunucusunun kaydettiği hâliyle; çizim TradingView'ın açık kaynaklı Lightweight Charts'ıyla. Akış durunca fiyat OFFLINE görünür ve hiçbir mum uydurulmaz.",
+   "prototip": "Binance'in canlı işlem akışı, oyun sunucusunun kaydettiği hâliyle; çizim TradingView'ın açık kaynaklı Lightweight Charts'ıyla. Akış durunca fiyat ÇEVRİMDIŞI görünür ve hiçbir mum uydurulmaz.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz."
    ]
@@ -23,16 +23,16 @@
     "Fun'da likidite tabanı var: belli hacim ve havuz derinliğinin altındaki tokenlar işlem göremez.",
     "Ranked'in piyasa takımı her hafta oyla değişir; ölçütleri geçen her piyasa adaydır."
    ],
-   "prototip": "Dört piyasa var: BTC, ETH, SOL ve JUP; hepsi Binance'in canlı akışından. Ranked henüz açık değil; likidite tabanı ve haftalık oylama da henüz yok. Hiçbir piyasa yedek fiyatla çalışmaz: canlı fiyat yoksa OFFLINE görünür."
+   "prototip": "Dört piyasa var: BTC, ETH, SOL ve JUP; hepsi Binance'in canlı akışından. Ranked henüz açık değil; likidite tabanı ve haftalık oylama da henüz yok. Hiçbir piyasa yedek fiyatla çalışmaz: canlı fiyat yoksa ÇEVRİMDIŞI görünür."
   },
   "terminal.feed": {
-   "baslik": "LIVE ve OFFLINE fiyatlar",
+   "baslik": "CANLI ve ÇEVRİMDIŞI fiyatlar",
    "nedir": "Ekrandaki fiyatın şu an nereden geldiği.",
    "nasil": [
-    "LIVE: Binance'in ücretsiz açık akışındaki her işlem fiyatı milisaniyeler içinde günceller.",
+    "CANLI: Binance'in ücretsiz açık akışındaki her işlem fiyatı milisaniyeler içinde günceller.",
     "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı uygulamaya yollar; cihazındaki hiçbir şey Binance'e bağlanmaz.",
-    "CONNECTING ilk fiyat için en çok 8 saniye bekler. OFFLINE: son fiyat 5 saniyeden eski. Hiçbir şey uydurulmaz; sunucu 5 saniyede bir yeniden bağlanır.",
-    "OFFLINE'da pozisyonun donar: tetik çalışmaz, açma ve kapatma reddedilir. LIVE dönünce tetikler o anın fiyatına bakar; aradaki boşluk yeniden oynatılmaz."
+    "BAĞLANIYOR ilk fiyat için en çok 8 saniye bekler. ÇEVRİMDIŞI: son fiyat 5 saniyeden eski. Hiçbir şey uydurulmaz; sunucu 5 saniyede bir yeniden bağlanır.",
+    "ÇEVRİMDIŞI iken pozisyonun donar: tetik çalışmaz, açma ve kapatma reddedilir. CANLI dönünce tetikler o anın fiyatına bakar; aradaki boşluk yeniden oynatılmaz."
    ],
    "prototip": "BTC, ETH, SOL ve JUP için Binance'in canlı işlem akışı; oyun sunucusu 500 ms'de bir okur. 5 saniyeden eski fiyat hiç kullanılmaz; oyun içi yedek fiyat yoktur.",
    "dengeler": [
@@ -72,7 +72,7 @@
    "nasil": [
     "Long fiyat yükselince, short düşünce kazanır: PnL, maliyet öncesi büyüklük × yüzde fiyat hareketidir.",
     "İkisi de kuşandığın klavyenin kaldıracını kullanır ve her açılış bir pil harcar.",
-    "Take-profit long'da fiyatın üstünde, short'ta altında olmalı; stop-loss tersi.",
+    "Kâr al long'da fiyatın üstünde, short'ta altında olmalı; zarar durdur tersi.",
     "Tuşa basmak pozisyonu anında açar; pil takılı değilse onun yerine pil penceresi açılır."
    ],
    "prototip": "Oyun sunucusu pozisyonu canlı Binance fiyatından, kayma ve ücretlerle, Fun'da 1,0x açar; Ranked henüz açık değil. Fiyat 5 saniyeden eskiyse açılış reddedilir."
@@ -121,20 +121,20 @@
     "Pozisyon açık kaldıkça borçlanma çizgiyi fiyata çeker.",
     "Fiyat girişten likidasyona giden yolun dörtte üçünü aldığında pozisyon kartında bir uyarı çıkar."
    ],
-   "prototip": "Oyun sunucusu, uygulama açık olsun olmasın, her canlı fiyatı denetler ve bir pozisyon likide olunca sana bildirim yollar. Fiyat OFFLINE iken hiçbir şey denetlenmez."
+   "prototip": "Oyun sunucusu, uygulama açık olsun olmasın, her canlı fiyatı denetler ve bir pozisyon likide olunca sana bildirim yollar. Fiyat ÇEVRİMDIŞI iken hiçbir şey denetlenmez."
   },
   "terminal.orders": {
-   "baslik": "Stop-loss, take-profit, trailing stop",
+   "baslik": "Zarar durdur, kâr al, izleyen stop",
    "nedir": "Zincir üstü kaldıraçlı borsadaki sanal emir türlerinin aynısı.",
    "nasil": [
-    "Stop-loss, fiyat aleyhine seviyene gelince kapatır.",
-    "Take-profit, fiyat hedefine ulaşınca kapatır.",
-    "Trailing stop en iyi fiyatı belirlediğin mesafeyle izler ve fiyat o kadar geri dönerse kapatır."
+    "Zarar durdur, fiyat aleyhine seviyene gelince kapatır.",
+    "Kâr al, fiyat hedefine ulaşınca kapatır.",
+    "İzleyen stop en iyi fiyatı belirlediğin mesafeyle izler ve fiyat o kadar geri dönerse kapatır."
    ],
-   "prototip": "Oyun sunucusu, uygulama açık olsun olmasın, bunları her canlı fiyatta denetler ve trailing stop'un en iyi fiyatını kendisi tutar. Fiyat OFFLINE iken hiçbiri tetiklenmez.",
+   "prototip": "Oyun sunucusu, uygulama açık olsun olmasın, bunları her canlı fiyatta denetler ve izleyen stop'un en iyi fiyatını kendisi tutar. Fiyat ÇEVRİMDIŞI iken hiçbiri tetiklenmez.",
    "dengeler": [
     "Üst kademelerde AI'ın koşul kurmasıyla örtüşürler.",
-    "Oynak piyasada trailing stop erken satabilir."
+    "Oynak piyasada izleyen stop erken satabilir."
    ]
   },
   "terminal.position": {

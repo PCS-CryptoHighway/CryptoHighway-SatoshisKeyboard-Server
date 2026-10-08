@@ -46,7 +46,7 @@
  "kapatKuruldu": "Pozisyonundaki CLOSE tuşu kuruldu. Sonucu almak için bas. Tetiği ben çekmem.",
  "tetikSayiIste": "Bir sayı ver, \"{{p1}} {{p2}}\" gibi.",
  "tetikFormda": "{{p1}} emir formunda.",
- "trailingEtiketi": "Trailing stop %{{p1}}",
+ "trailingEtiketi": "İzleyen stop %{{p1}}",
  "modZaten": "Zaten {{p1}} modundayız.",
  "modGecis": "{{p1}} moduna geçiliyor.",
  "modNot.deneme": "Deneme klavyeleri Fun'da kalır: KEYS için kendi klavyeni kuşan.",

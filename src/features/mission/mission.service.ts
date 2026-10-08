@@ -26,6 +26,7 @@ import { closeAllActiveMissions } from '../leverage/activeMission/activeMission.
 import { withDrawFunds } from '../memoryCore/memoryCore.service';
 import { sendRewardEvent } from '../reward/reward.queue';
 import { sendNotificationEventBulk } from '../notification/notification.queue';
+import { egilimEtiketi } from './egilim-etiketi';
 import { Decimal } from '@prisma/client/runtime/library';
 import { decodeCursor, encodeCursor } from '../../utils/keyset-helpers';
 import {
@@ -353,7 +354,7 @@ export const createSignal = async (data: unknown) => {
         topic: NotificationTopic.SIGNAL,
         templateKey: 'signal_created',
         data: {
-          marketTrend: result.marketTrend ?? 'N/A',
+          marketTrend: egilimEtiketi(result.marketTrend),
         },
       }));
       sendNotificationEventBulk(payloads).catch(err => logger.error('signal.create.notif.failed', { err }));
@@ -457,7 +458,7 @@ export const updateCurrentSignal = async (data: unknown) => {
         topic: NotificationTopic.SIGNAL,
         templateKey: 'signal_updated',
         data: {
-          marketTrend: result.marketTrend ?? 'N/A',
+          marketTrend: egilimEtiketi(result.marketTrend),
         },
       }));
       sendNotificationEventBulk(payloads).catch(err => logger.error('signal.update.notif.failed', { err }));
@@ -857,7 +858,7 @@ export const executeSignal = async (userId: string, allocations?: OyuncuDagitimi
       userId,
       topic: NotificationTopic.SIGNAL,
       templateKey: 'signal_executed',
-      data: { marketTrend: signal.marketTrend ?? 'N/A' },
+      data: { marketTrend: egilimEtiketi(signal.marketTrend) },
     }]).catch(err => logger.error('signal.execute.notif.failed', { err }));
 
     // Socket.IO: signal executed for this user

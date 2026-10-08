@@ -38,7 +38,7 @@
     "Klavye kârda kehribara ısınır, zararda buhar salar.",
     "Üst üste lehine tikler kombo kurar, 3x'ten itibaren gösterilir. Efektler kuralları asla değiştirmez."
    ],
-   "prototip": "Binance BTC işlem akışı, oyun sunucusunda 500 ms'de bir örneklenir ve PnL'ini sunucu hesaplar. Taze fiyat yoksa kart sayı değil OFFLINE gösterir."
+   "prototip": "Binance BTC işlem akışı, oyun sunucusunda 500 ms'de bir örneklenir ve PnL'ini sunucu hesaplar. Taze fiyat yoksa kart sayı değil ÇEVRİMDIŞI gösterir."
   },
   "strike.costs": {
    "baslik": "Gerçek maliyet",
