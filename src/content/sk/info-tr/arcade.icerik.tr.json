@@ -26,10 +26,10 @@
     "Kilide en az 12 saniye kala çağrılan tura girersin; girişten sonra iptal yok.",
     "Giriş kilitte kapanır. Kilit fiyatı o andaki fiyattır; tur, bir tur uzunluğu sonra kapanır.",
     "Turlar saate hizalı ve bütün oyuncuların ortak: BTC ve SOL'de bir dakikalık turlar, listedeki her piyasada 5 ve 15 dakikalık turlar.",
-    "Giriş: 1 gold. Bahis: ortak bakiyenden sanal $10, $50, $100 ya da $500; biri yetmezse hiçbiri alınmaz.",
+    "Giriş: 1 gold. Yatırılan: ortak bakiyenden sanal $10, $50, $100 ya da $500; biri yetmezse hiçbiri alınmaz.",
     "Geri sayım ve gerçek oyuncular girdikçe oynayan oranlar heyecanı verir."
    ],
-   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, bahsin ve gold'un geri gelir. Giriş, turu kilitlenince Daily Streak'ini sürdürür.",
+   "prototip": "Turlar oyun sunucusunda koşar; kilitte ve kapanışta piyasanın canlı fiyatı okunur. İkisinden biri okunamazsa tur geçersiz sayılır, yatırdığın tutar ve gold'un geri gelir. Giriş, turu kilitlenince Daily Streak'ini sürdürür.",
    "dengeler": [
     "Dengesiz bir havuzda küçük taraf bir dakikada ~10x alabilir.",
     "Alt hesaplar dengesiz turlarda ana hesaba sanal dolar aktarabilir."
@@ -41,28 +41,28 @@
    "nasil": [
     "Hareket eden çizgi canlı fiyat, düz çizgi kilit fiyatıdır.",
     "“YUKARI önde” demek fiyat şu an kilidin üstünde demektir; sonuç yalnız kapanışta kesinleşir.",
-    "Koşan bir tura girilmez, çıkılmaz: bahisler kilitten önce girdi.",
+    "Koşan bir tura girilmez, çıkılmaz: yatırılanlar kilitten önce girdi.",
     "Kilit fiyatı, oyun sunucusu turu kilitleyince görünür."
    ],
    "prototip": "Kilit ve kapanış fiyatları oyun sunucusunda kilit ve kapanış anında okunur; tur koşarken girişin kilit fiyatını ve canlı fiyatı gösterir."
   },
   "arcade.pool": {
    "baslik": "Ortak havuz",
-   "nedir": "Turdaki her gerçek bahis tek potta durur.",
+   "nedir": "Turda gerçekten yatırılan her tutar tek potta durur.",
    "nasil": [
-    "Kaybedenlerin bahisleri kazananlara koydukları oranda gider. Kazanan tarafı kimse seçmediyse bahis kurulmamıştır: her bahis geri gelir, giriş gold'u harcanmış kalır.",
-    "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, bahis dahil.",
+    "Kaybedenlerin yatırdıkları kazananlara koydukları oranda gider. Kazanan tarafı kimse seçmediyse tur kurulmamıştır: yatırılan her tutar geri gelir, giriş gold'u harcanmış kalır.",
+    "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, yatırılan dahil.",
     "Küçük taraf kazanınca ikramiye olur.",
-    "Kapanış kilit fiyatına eşitse herkes bahsini geri alır.",
+    "Kapanış kilit fiyatına eşitse herkes yatırdığı tutarı geri alır.",
     "Kazançtan ücret kesilmez (Jupiter %1 alır; bu oyun almaz)."
    ],
-   "prototip": "Oyun sunucusunda yalnız gerçek oyuncuların bahisleri: kalabalık eklenmez, kimsenin seçmediği taraf 0 gösterir. Havuz kilitte donar, her katsayı ondan yazılır."
+   "prototip": "Oyun sunucusunda yalnız gerçek oyuncuların yatırdıkları: kalabalık eklenmez, kimsenin seçmediği taraf 0 gösterir. Havuz kilitte donar, her katsayı ondan yazılır."
   },
   "arcade.feed": {
    "baslik": "Canlı girişler",
    "nedir": "Tasarım, henüz oyunda değil: sıradaki tura giren öteki oyuncular, o anda.",
    "nasil": [
-    "Her satır bir oyuncu, bir taraf ve bir bahis.",
+    "Her satır bir oyuncu, bir taraf ve yatırılan tutar.",
     "Gerçek toplamlar üstteki havuz çubuğunda; akış yalnız kalabalığın hareketini gösterir."
    ],
    "prototip": "Canlı giriş akışı henüz oyunda değil; havuz çubuğu oyun sunucusundaki gerçek toplamları gösterir."
@@ -71,8 +71,8 @@
    "baslik": "Turların",
    "nedir": "Son Arcade girişlerin ve sonuçları.",
    "nasil": [
-    "Her satır havuzu, tarafını ve bahsini, sonra “kilit bekliyor”, “koşuyor” ya da kârı gösterir.",
-    "Kâr, ödemeden bahsin düşülmüş hâlidir; 1 gold giriş içinde değildir, iade $0,00 görünür.",
+    "Her satır havuzu, tarafını ve yatırdığın tutarı, sonra “kilit bekliyor”, “koşuyor” ya da kârı gösterir.",
+    "Kâr, ödemeden yatırdığın tutarın düşülmüş hâlidir; 1 gold giriş içinde değildir, iade $0,00 görünür.",
     "“Üst üste galibiyet”, son kapanmış turlarını ilk kayba ya da iadeye kadar sayar.",
     "Havuzunu açmak için satıra dokun."
    ],
@@ -118,7 +118,7 @@
    "nasil": [
     "Pencere UTC günüdür; 00:00 UTC kesiminde yeniden başlar.",
     "Aynı dik 1/sıra eğrisiyle H2O ve gold, kesimde ilk 100'e: günde 400 H2O ve 250 gold. Tasarım, henüz oyunda değil: her Fun modülü gibi kozmetik ve prestij NFT'si.",
-    "Arcade kârı asla Ranked'in KEYS şeritlerine sayılmaz."
+    "Arcade kârı asla Ranked'in KEYS kulvarlarına sayılmaz."
    ],
    "prototip": "Oyun sunucusunda: gerçek oyuncular bugünün kapanmış kârına göre sıralı, ilk 100; günlük kesim onlara H2O ve gold öder."
   }

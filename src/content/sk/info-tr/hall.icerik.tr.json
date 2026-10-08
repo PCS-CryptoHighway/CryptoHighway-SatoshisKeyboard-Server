@@ -5,24 +5,24 @@
  "sayfalar": {
   "hall.page": {
    "baslik": "Şampiyonlar Salonu",
-   "nedir": "İki bireysel şeridin sezon kazananları, kalıcı olarak yazılır.",
+   "nedir": "İki bireysel kulvarın sezon kazananları, kalıcı olarak yazılır.",
    "nasil": [
     "İşlem PnL ortalaması ve hesap %: her sezonun birincisi salona yazılır. Tasarım, henüz oyunda değil: zincirdeki kayıt.",
     "Takım şampiyonu giremez; salon bireysel beceriyi onurlandırır.",
     "Güç ya da erişim vermez, yalnız tanınma."
    ],
-   "prototip": "Oyun sunucusunda 60 günlük sezonlar; Sezon 1 salonun ilk koştuğu gün başlar. Şampiyonlar yalnız gerçek sıralama şeritlerinden gelir; o şeritler koşana dek sezon şampiyonsuz kapanır ve nedenini yazar."
+   "prototip": "Oyun sunucusunda 60 günlük sezonlar; Sezon 1 salonun ilk koştuğu gün başlar. Şampiyonlar yalnız gerçek sıralama kulvarlarından gelir; o kulvarlar koşana dek sezon şampiyonsuz kapanır ve nedenini yazar."
   },
   "hall.season": {
    "baslik": "Sezonlar",
-   "nedir": "Sezonlar günlük, haftalık, aylık ve tüm zamanlar şeritlerinin üstünde koşar.",
+   "nedir": "Sezonlar günlük, haftalık, aylık ve tüm zamanlar kulvarlarının üstünde koşar.",
    "nasil": [
     "Bir sezon iki ya da üç ay sürer.",
     "Tasarım, henüz oyunda değil: sonunda günlük dağıtımın üstüne büyük bir KEYS ödülü, özel bir NFT ve kalıcı bir rozet.",
     "Sezon KEYS ödülü itirazlar için yedi gün bekler; günlük, haftalık ve aylık ödüller kesimde ödenir.",
-    "İki bireysel şeridin kazananları Şampiyonlar Salonu'na girer."
+    "İki bireysel kulvarın kazananları Şampiyonlar Salonu'na girer."
    ],
-   "prototip": "Oyun sunucusunda Sezon 1'den başlayan 60 günlük sezonlar; iki bireysel şeridin birincileri salona girer."
+   "prototip": "Oyun sunucusunda Sezon 1'den başlayan 60 günlük sezonlar; iki bireysel kulvarın birincileri salona girer."
   },
   "hall.record": {
    "baslik": "Kayıtlar asla silinmez",

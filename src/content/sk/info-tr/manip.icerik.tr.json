@@ -110,7 +110,7 @@
     "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan tokenları ve alınan yaratıcı ücretlerini sayar.",
     "UTC gece yarısı sıfırlanır; günün satırları gerçekleşen sanal dolara göre sıralanır.",
     "Tasarım, henüz oyunda değil: 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik ve prestij NFT'si ödemek. KEYS yok.",
-    "Ranked'in KEYS şeritlerine asla sayılmaz."
+    "Ranked'in KEYS kulvarlarına asla sayılmaz."
    ],
    "prototip": "Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimse bir şey gerçekleştirmediyse boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).",
    "dengeler": [

@@ -2103,7 +2103,7 @@
    "balon": {
     "kisa": {
      "en": "Ranked hands out 625 KEYS a day per lane over 3 lanes, split by rank; KEYS are bought back daily at 1 USDC each.",
-     "tr": "Ranked 3 şeritte şerit başına günde 625 KEYS dağıtır, sıraya göre bölünür; KEYS her gün 1 USDC'den geri alınır."
+     "tr": "Ranked 3 kulvarda kulvar başına günde 625 KEYS dağıtır, sıraya göre bölünür; KEYS her gün 1 USDC'den geri alınır."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -2484,7 +2484,7 @@
    "balon": {
     "kisa": {
      "en": "Arcade rounds work like Jupiter's: shared pot, winners split the losing side; if the close equals the start, stakes return.",
-     "tr": "Arcade turları Jupiter'deki gibi: ortak havuz, kazananlar kaybeden tarafı paylaşır; kapanış başlangıca eşitse iade."
+     "tr": "Arcade turları Jupiter'deki gibi: ortak havuz, kazananlar kaybeden tarafı paylaşır; kapanış başlangıca eşitse yatırılan iade edilir."
     },
     "kaynak": {
      "en": "Jupiter Predict docs · Arcade",
