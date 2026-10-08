@@ -22,6 +22,19 @@ import { randomUUID } from "crypto";
  * (ayrı dilim) gelirse yalnız bu satır değişir; testler sabitten okur.
  */
 export const ULTIMATE_GOLD_ORAN = 1;
+/**
+ * KARAR 68 (2026-10-08) — oyuncu başına UTC GÜNLÜK TAVAN. Kuşanılı eşya ve
+ * rozet pasifi AYNI tavanı paylaşır (tek defter: `EconomyMutation`
+ * `kind = 'LFA_ULTIMATE_GOLD'`, UTC gün penceresi). Tavan dolunca kalan
+ * SESSİZ DÜŞMEZ: yanıtta `goldBonusTavan: true` ("Bugünün Gold bonusu
+ * doldu"). Yeniden bakış: üretim `hamOdul` dağılımı ölçülünce yeni KARAR.
+ */
+export const ULTIMATE_GOLD_GUNLUK_TAVAN = 1_000;
+
+/** UTC gününün başlangıcı — tavan penceresi. */
+export function utcGunBaslangici(now: Date = new Date()): Date {
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+}
 
 /**
  * Onegetsu cost — Plan §60 PASS 22 REVERT (2026-04-28).
@@ -74,6 +87,9 @@ export interface LFAPendingStateResponse {
     p1xEarned: string;
     /// KARAR 66 — Ultimate bonusu Gold (tamsayı dize). Bonus yoksa "0".
     goldEarned: string;
+    /// KARAR 68 — bu ödemede günlük tavan (1.000 Gold/UTC gün) kesti mi.
+    /// true ⇒ ekran "Bugünün Gold bonusu doldu"; `goldEarned` kesilmiş tutar.
+    goldBonusTavan: boolean;
     fireStacks: number;
     actionRejected?: boolean;
     rejectionReason?: string;
@@ -398,7 +414,7 @@ export class LFAService {
                 logger.warn(`LFA Onegetsu rejected for ${userId}: insufficient P1X`);
                 return {
                     rawCombo: "0", displayCombo: "0", rawScore: "0", displayScore: "0",
-                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", goldEarned: "0", fireStacks: 0,
+                    isOmegatsuActive: false, isOmegatsuTriggered: false, p1xEarned: "0", goldEarned: "0", goldBonusTavan: false, fireStacks: 0,
                     actionRejected: true, rejectionReason: "INSUFFICIENT_P1X_FOR_ONEGETSU",
                 };
             }
@@ -490,6 +506,7 @@ export class LFAService {
             // 5. Ultimate P1X Reward — deposit consumed_combo x 1 P1X instantly
             let p1xEarned = "0";
             let goldEarned = "0";
+            let goldBonusTavan = false;
             if (payload.action === "Ultimate" && updatedState.consumed_combo && updatedState.consumed_combo !== "0") {
                 // 🔴 COMBO YANDI AMA ÖDEME DÜŞERSE SESSİZCE 0 ÖDENİYORDU
                 // (2026-08-22)
@@ -527,6 +544,12 @@ export class LFAService {
                 // Replay anahtarı iki denemede de AYNI: ilk deneme commit edip
                 // hata döndüyse ikinci deneme Gold'u iki kez basmaz.
                 const goldAnahtari = `lfa-ultimate-gold:${userId}:${randomUUID()}`;
+                // KARAR 68 — günlük tavan: bu UTC gününde ödenmiş bonus Gold aynı
+                // transaction içinde defterden okunur; kalan hak kadar ödenir.
+                // Kuşanılı + rozet pasifi aynı defteri paylaşır. Eşzamanlı iki
+                // Ultimate per-userId kuyrukta seri koşar (handleAction).
+                let odenenGold = 0;
+                let tavanKesti = false;
                 const odemeyiDene = async () => {
                     await prisma.$transaction(async tx => {
                         await depositFunds(tx,
@@ -537,15 +560,26 @@ export class LFAService {
                                 referenceType: 'LFA_ULTIMATE',
                             }
                         );
+                        odenenGold = 0;
+                        tavanKesti = false;
                         if (goldBonus > 0) {
-                            await applyMutationTx(tx, {
-                                userId,
-                                kind: 'LFA_ULTIMATE_GOLD',
-                                source: 'GAMEPLAY',
-                                deltaGold: goldBonus,
-                                idempotencyKey: goldAnahtari,
-                                description: `LFA Ultimate Gold bonus +${effects.goldBonusPercent}%: ${goldBonus} Gold on ${earnedAmount} P1X`,
+                            const bugun = await tx.economyMutation.aggregate({
+                                where: { userId, kind: 'LFA_ULTIMATE_GOLD', createdAt: { gte: utcGunBaslangici() } },
+                                _sum: { deltaGold: true },
                             });
+                            const kalanHak = Math.max(0, ULTIMATE_GOLD_GUNLUK_TAVAN - (bugun._sum.deltaGold ?? 0));
+                            odenenGold = Math.min(goldBonus, kalanHak);
+                            tavanKesti = odenenGold < goldBonus;
+                            if (odenenGold > 0) {
+                                await applyMutationTx(tx, {
+                                    userId,
+                                    kind: 'LFA_ULTIMATE_GOLD',
+                                    source: 'GAMEPLAY',
+                                    deltaGold: odenenGold,
+                                    idempotencyKey: goldAnahtari,
+                                    description: `LFA Ultimate Gold bonus +${effects.goldBonusPercent}%: ${odenenGold} Gold on ${earnedAmount} P1X${tavanKesti ? ` (daily cap ${ULTIMATE_GOLD_GUNLUK_TAVAN}, ${goldBonus - odenenGold} withheld)` : ''}`,
+                                });
+                            }
                         }
                     });
                 };
@@ -553,8 +587,9 @@ export class LFAService {
                 try {
                     await odemeyiDene();
                     p1xEarned = earnedAmount;
-                    goldEarned = String(goldBonus);
-                    logger.info(`💰 LFA Ultimate Reward: ${earnedAmount} P1X + ${goldBonus} Gold for ${userId}`);
+                    goldEarned = String(odenenGold);
+                    goldBonusTavan = tavanKesti;
+                    logger.info(`💰 LFA Ultimate Reward: ${earnedAmount} P1X + ${odenenGold} Gold for ${userId}${tavanKesti ? ' (daily Gold cap)' : ''}`);
                 } catch (ilkHata) {
                     logger.warn('lfa.ultimate.deposit.retry', {
                         userId,
@@ -565,7 +600,8 @@ export class LFAService {
                     try {
                         await odemeyiDene();
                         p1xEarned = earnedAmount;
-                        goldEarned = String(goldBonus);
+                        goldEarned = String(odenenGold);
+                        goldBonusTavan = tavanKesti;
                         logger.info(`💰 LFA Ultimate Reward (retry): ${earnedAmount} P1X + ${goldBonus} Gold for ${userId}`);
                     } catch (ikinciHata) {
                         // Combo GERİ ALINAMAZ (Redis'te tüketildi) ⇒ telafi
@@ -594,6 +630,7 @@ export class LFAService {
                 isOmegatsuTriggered: payload.action === "Omegatsu",
                 p1xEarned,
                 goldEarned,
+                goldBonusTavan,
                 fireStacks,
             };
         } catch (error) {

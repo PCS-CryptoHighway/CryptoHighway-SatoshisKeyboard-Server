@@ -53,8 +53,11 @@ import prisma from '../../src/core/config/db';
 import {
   LFAService,
   ULTIMATE_GOLD_ORAN,
+  ULTIMATE_GOLD_GUNLUK_TAVAN,
+  utcGunBaslangici,
   invalidateEquippedEffectsCache,
 } from '../../src/features/lfa/lfa.service';
+import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
 import * as ekonomi from '../../src/features/memoryCore/economy.service';
 import { calculateItemStats } from '../../src/features/items/item.blueprint';
 import { getLFAState, processBiologicalInput } from '../../src/features/lfa/lfa.redis';
@@ -239,6 +242,69 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
     expect(await gold(u)).toBe(700);
   }, 30000);
 
+  // ─── KARAR 68 · GÜNLÜK TAVAN ────────────────────────────────────────────
+  it('🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikinci → 0, yine tavan', async () => {
+    const u = await kur();
+    await kusan(u, 'ULTIMATE_MASTER', 10);
+    ultimateTuketir('2000');
+    const r1 = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+    expect(r1?.p1xEarned).toBe('2000'); // sanal $ ham, tavandan etkilenmez
+    expect(r1?.goldEarned).toBe(String(ULTIMATE_GOLD_GUNLUK_TAVAN));
+    expect(r1?.goldBonusTavan).toBe(true);
+    expect(await gold(u)).toBe(1000);
+    const r2 = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+    expect(r2?.p1xEarned).toBe('2000');
+    expect(r2?.goldEarned).toBe('0');
+    expect(r2?.goldBonusTavan).toBe(true);
+    expect(await gold(u)).toBe(1000);
+    // Tavan altı ödemede bayrak false.
+    const v = await kur();
+    await kusan(v, 'ULTIMATE_MASTER', 10);
+    ultimateTuketir('100');
+    const r3 = await LFAService.handleAction(v, { action: 'Ultimate' } as never);
+    expect(r3?.goldEarned).toBe('70');
+    expect(r3?.goldBonusTavan).toBe(false);
+  }, 30000);
+
+  it('🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300\'ü alır', async () => {
+    const u = await kur();
+    const ui = await kusan(u, 'ULTIMATE_MASTER', 10);
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('700');
+    // Kuşanımı kaldır, üçlü set + ULTIMATE rozet pasifi (sahip olunan lvl 10 kopya).
+    await prisma.userItemEquipment.deleteMany({ where: { userId: u } });
+    await kusan(u, 'APS_MASTER', 1, 0);
+    await kusan(u, 'FIRE_MASTER', 1, 1);
+    await kusan(u, 'OMEGATSU_MASTER', 1, 2);
+    await prisma.userBadge.create({ data: { userId: u, slot: 1, paragon: 1003, selectedPassive: 'ULTIMATE_MASTER' } });
+    invalidateEquippedEffectsCache(u);
+    void ui;
+    const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+    expect(r?.goldEarned).toBe('300');
+    expect(r?.goldBonusTavan).toBe(true);
+    expect(await gold(u)).toBe(1000);
+  }, 30000);
+
+  it('🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)', async () => {
+    const u = await kur();
+    await kusan(u, 'ULTIMATE_MASTER', 10);
+    ultimateTuketir('2000');
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('1000');
+    // Defteri düne taşı (UTC gün başlangıcının 1 sn öncesi).
+    const dun = new Date(utcGunBaslangici().getTime() - 1000);
+    await prisma.economyMutation.updateMany({ where: { userId: u, kind: 'LFA_ULTIMATE_GOLD' }, data: { createdAt: dun } });
+    const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
+    expect(r?.goldEarned).toBe('1000');
+    expect(r?.goldBonusTavan).toBe(true); // 1400 > 1000, yine kesildi
+    expect(await gold(u)).toBe(2000);
+  }, 30000);
+
+  it('🔴 T4 METİN: künye cümlesi tavanı sabitle AYNI sayıyla yazar (iki dil)', () => {
+    const dal = DAL_KAYDI.ULTIMATE_MASTER;
+    expect(ULTIMATE_GOLD_GUNLUK_TAVAN).toBe(1000);
+    expect(dal.sablonEN).toContain('up to 1,000 Gold a day');
+    expect(dal.sablonTR).toContain('günde en çok 1.000 Gold');
+  });
+
   it('🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı', () => {
     const kaynak = fs
       .readFileSync(KAYNAK, 'utf-8')
@@ -251,6 +317,10 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
     expect(kaynak).not.toMatch(/hamOdul\.mul\(100/);
     // Gold bonusu TEK sabitten ölçeklenir (ölçek kararı gelirse tek satır).
     expect(kaynak).toMatch(/export const ULTIMATE_GOLD_ORAN = 1;/);
+    // KARAR 68: tavan tek sabit, defter penceresi UTC günü, bayrak yanıtta.
+    expect(kaynak).toMatch(/export const ULTIMATE_GOLD_GUNLUK_TAVAN = 1_000;/);
+    expect(kaynak).toMatch(/createdAt: \{ gte: utcGunBaslangici\(\) \}/);
+    expect(kaynak).toMatch(/Math\.min\(goldBonus, kalanHak\)/);
     expect(kaynak).toMatch(/kind: 'LFA_ULTIMATE_GOLD'/);
     expect(kaynak).toMatch(/source: 'GAMEPLAY'/);
   });

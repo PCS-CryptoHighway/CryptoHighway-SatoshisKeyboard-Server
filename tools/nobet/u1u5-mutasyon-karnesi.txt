@@ -70,3 +70,25 @@ P4 derlendi
 Tests:       1 failed, 10 passed, 11 total
 ### KONTROL (geri yüklenmiş ağaç)
 Tests:       11 passed, 11 total
+
+## C5 (KARAR 68 günlük tavan)
+Q1 derlendi
+### Q1 tavan kesmiyor (odenenGold = goldBonus)
+  ● 🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikin
+  ● 🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300'ü
+  ● 🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)
+  ● 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       4 failed, 8 passed, 12 total
+Q2 derlendi
+### Q2 UTC gün penceresi kalktı (tüm zaman toplamı)
+  ● 🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)
+  ● 🔴 G6 KAYNAK: sanal $ ödemesini çarpan HİÇBİR yol kalmadı
+Tests:       2 failed, 10 passed, 12 total
+Q3 derlendi
+### Q3 tavan bayrağı hep false (sessiz kesinti)
+  ● 🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikin
+  ● 🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300'ü
+  ● 🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)
+Tests:       3 failed, 9 passed, 12 total
+### KONTROL (geri yüklenmiş ağaç)
+Tests:       12 passed, 12 total

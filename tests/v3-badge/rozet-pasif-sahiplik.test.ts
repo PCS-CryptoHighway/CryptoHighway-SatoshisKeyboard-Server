@@ -293,11 +293,14 @@ describe('KARAR 67 — rozet pasifi sahiplik + sahip olunan seviye', () => {
     await getBadgeSlot(u, LFA_SLOT); // ikinci görüş → yok
     await LFAService.handleAction(u, { action: 'Normal' } as never); // LFA yolu → yok
     expect(mockedSend).toHaveBeenCalledTimes(1);
+    // `item` = oyuncuya görünen ad (`Item.name`; tohumlu DB'de "Omegatsu Master",
+    // çıplak zeminde fixture adı) — kod değil.
+    const omegatsu = await prisma.item.findFirstOrThrow({ where: { itemCode: 'OMEGATSU_MASTER' }, select: { name: true } });
     expect(mockedSend.mock.calls[0][0]).toMatchObject({
       userId: u,
       topic: 'SYSTEM',
       templateKey: 'lfa_badge_passive_dormant',
-      data: { item: 'OMEGATSU_MASTER', itemCode: 'OMEGATSU_MASTER' },
+      data: { item: omegatsu.name, itemCode: 'OMEGATSU_MASTER' },
     });
     const b1 = await prisma.userBadge.findUniqueOrThrow({ where: { userId_slot: { userId: u, slot: LFA_SLOT } } });
     expect(b1.dormantNoticedAt).not.toBeNull();
@@ -320,14 +323,17 @@ describe('KARAR 67 — rozet pasifi sahiplik + sahip olunan seviye', () => {
     await setKur(u);
     await kopya(u, 'ULTIMATE_MASTER', 10);
     await selectBadgePassive(u, LFA_SLOT, 'ULTIMATE_MASTER');
+    // 100 combo: günlük tavanın (KARAR 68, 1.000 Gold) altında kalsın — bu
+    // testin konusu önbellek, tavan değil (`ultimate-gold-bonusu` T1–T3).
+    mockedInput.mockResolvedValue({ ...durum, combo: '0', consumed_combo: '100' });
     // Önbelleği ısıt: pasif ACTIVE, %70 Gold.
-    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('700');
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('70');
     // Tüketim kavşağı (satış/yakma ile aynı yol) — elle geçersizleme YOK.
     await consumeUserItemByCode(prisma, u, 'ULTIMATE_MASTER', 1, 10);
     expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('0');
     // Kazanım kavşağı — elle geçersizleme YOK; lvl 4 kopya → %40.
     await addUserItemByCode(prisma, u, 'ULTIMATE_MASTER', 1, 4, 'EARNED', 'EARNED_DROP');
-    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('400');
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('40');
   }, 30000);
 
   it('🔴 GÖÇ: `dormantNoticedAt` yalnız ekler ve `0_baseline` aynası aynı sütunu taşır', () => {
