@@ -161,7 +161,7 @@ export function buildCutoffRecord(a: CutoffInput): CutoffRecord {
   }
   if (a.lfa?.rank) {
     const rank = a.lfa.rank
-    lines.push({ lane: 'lfa', label: 'Play · LFA', rank, value: null, key: 0, h2o: iki(laneReward(rank, DEMO.rewards.lfaH2OPool)), gold: iki(laneReward(rank, DEMO.rewards.lfaGoldPool)), share: null })
+    lines.push({ lane: 'lfa', label: 'Play · LFK', rank, value: null, key: 0, h2o: iki(laneReward(rank, DEMO.rewards.lfaH2OPool)), gold: iki(laneReward(rank, DEMO.rewards.lfaGoldPool)), share: null })
   }
   if (a.mergeFall?.rank) {
     const rank = a.mergeFall.rank
@@ -245,7 +245,7 @@ export const KULVARLAR: readonly KulvarTanimi[] = [
   { id: 'play', grup: 'play', label: 'Play · cryptomarket', odul: { tip: 'h2o-gold', h2oPool: R.playH2OPool, goldPool: R.playGoldPool } },
   { id: 'arcade', grup: 'play', label: 'Play · Arcade', odul: { tip: 'h2o-gold', h2oPool: R.arcadeH2OPool, goldPool: R.arcadeGoldPool } },
   { id: 'manip', grup: 'play', label: 'Play · manipulation mode', odul: { tip: 'h2o-gold', h2oPool: R.manipH2OPool, goldPool: R.manipGoldPool } },
-  { id: 'lfa', grup: 'play', label: 'Play · LFA', odul: { tip: 'h2o-gold', h2oPool: R.lfaH2OPool, goldPool: R.lfaGoldPool } },
+  { id: 'lfa', grup: 'play', label: 'Play · LFK', odul: { tip: 'h2o-gold', h2oPool: R.lfaH2OPool, goldPool: R.lfaGoldPool } },
   { id: 'mergeFall', grup: 'play', label: 'Play · Merge Fall', odul: { tip: 'h2o-gold', h2oPool: R.mergeH2OPool, goldPool: R.mergeGoldPool } },
   { id: 'arena', grup: 'play', label: 'Play · PvP Arena', odul: { tip: 'h2o-gold', h2oPool: R.arenaH2OPool, goldPool: R.arenaGoldPool } },
   { id: 'weeklyTradeAvg', grup: 'weekly', label: 'Weekly · trade PnL average', odul: { tip: 'keys', pool: R.weeklyPool } },

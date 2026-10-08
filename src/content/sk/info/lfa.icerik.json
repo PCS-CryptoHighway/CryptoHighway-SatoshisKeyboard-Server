@@ -3,14 +3,14 @@
  "dil": "en",
  "sayfalar": {
   "lfa.page": {
-   "baslik": "Laser Focus Again",
+   "baslik": "LFK",
    "zincir": "both",
    "nedir": "A Fun module in two parts: a reflex game on the keycaps and a focus session on one coin.",
    "nasil": [
     "Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
     "Focus: a timed, intense trading session locked onto one coin.",
-    "The better the combo, the higher the drop chance: gold and LFA items fall.",
-    "LFA items have passive and active powers that work only inside LFA; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.",
+    "The better the combo, the higher the drop chance: gold and LFK items fall.",
+    "LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.",
     "Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting."
    ],
    "prototip": "On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.",
@@ -19,7 +19,7 @@
    "kararRef": "Design doc · Modes and modules (LFA)",
    "dengeler": [
     "A script presses keys faster than any hand: reflex rewards invite bots, so drops and the board need anti-bot checks.",
-    "Better items score more, inside LFA only."
+    "Better items score more, inside LFK only."
    ]
   },
   "lfa.reflex": {
@@ -59,14 +59,14 @@
   "lfa.drops": {
    "baslik": "Drops",
    "zincir": "off-chain",
-   "nedir": "Gold pouches and LFA items, better with a better combo.",
+   "nedir": "Gold pouches and LFK items, better with a better combo.",
    "nasil": [
     "Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.",
     "Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.",
     "Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.",
-    "Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
+    "Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
    ],
-   "prototip": "On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFA items; pouch gold is added to the run’s gold.",
+   "prototip": "On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFK items; pouch gold is added to the run’s gold.",
    "urun": "Game server rolls the drops.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)",
@@ -109,9 +109,9 @@
    ]
   },
   "lfa.items": {
-   "baslik": "LFA items",
+   "baslik": "LFK items",
    "zincir": "both",
-   "nedir": "Items with powers that work only inside LFA.",
+   "nedir": "Items with powers that work only inside LFK.",
    "nasil": [
     "Five kinds: Focus Lens, Laser Diode, Keycap Sigil, Heat Sink and Steady Scope.",
     "Each has a passive power, an active power and a secondary power.",
@@ -173,9 +173,9 @@
    "kararRef": "Design doc · NFTs, items and cosmetics (LFA items)"
   },
   "lfa.board": {
-   "baslik": "LFA board",
+   "baslik": "LFK board",
    "zincir": "both",
-   "nedir": "Today’s best LFA score.",
+   "nedir": "Today’s best LFK score.",
    "nasil": [
     "Your best reflex run or focus session of the day.",
     "Counts from 00:00 UTC and starts over at the next 00:00 UTC.",
