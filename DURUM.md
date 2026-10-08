@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-08 · TS-Y — Train P01–P07 `durum: denetimli → yayinda`; P08 kalır (KARAR 41)
+- **Dayanak:** `IOS-TRAIN-ISTEMCI-PLAN-2026-10-07.md` §3.1 TS-Y + §4 K-4 (kalıcı çözüm); orkestra işi, Reader 10-07 "ilerle bütün bekleyen çipleri paralel". Dal `sk-train-yayin` ← `origin/sk` 2676bc5e.
+- **Değişen:** `src/content/sk/train/dersler/p0{1-7}.json` yalnız `durum` alanı (7 satır). P08 `denetimli` (izole teminat funding resmi belgesi ölçülemedi). `tests/sk/sk-train-icerik.test.ts` İ1/İ9 gerçek sayılara: durumlar `{taslak 0, denetimli 1, yayinda 7}` · oyuncu listesi P01–P07 · yollar risk 2/3 · giriş 3/3 · spot 2/2 · ustalık 0/0.
+- **Kapı ölçümü:** `sk_train_icerik_guard` ✅ `ders 8 (taslak 0 · denetimli 1 · yayinda 7) · yol 3` (T6 yayın kapısı: telif ölçülmüş, bayraklı 0, ad isabeti 0, TR onaylı — 7/7) · `sk_i18n_parite_guard` ✅ 912/912.
+- **Kanıt:** hedefli jest (`.env.test`) `tests/sk/sk-train-*` **15 suite / 622 test yeşil** (önce 3 kırmızı: eski "yayında 0" beklentileri) · `tsc --noEmit` 0. Tam süit koşulmadı (hedefli iş).
+- **Açık:** `sk` birleşimi Reader. Üretimde `SK_TRAIN_ENABLED` kapalı kalır (hukuk görüşü önce, DERSLER:23).
+
 ## 2026-10-06 · CANLI DİL SÜPÜRMESİ — oyuncuya giden Server metninde simulated/simülasyon/simüle/demo/stale/bayat/replayed price 0 (istisnalar gerekçeli) · yeni nöbet `tests/sk/canli-dil.test.ts` (dal `sk-canli-dil`, worktree `../Server-canli-dil`, taban `origin/sk` @ `935f55a2`; Opus 5.5 · High; orkestra dilimi, Reader 10-02 "durmadan ilerle" + 10-06 "Live Data - Virtual $ yazacaktı") · **`sk`ye BİRLEŞMEDİ, dev DB tohumlanmadı — ikisi Reader**
 - **Dayanak:** Reader 2026-10-06 aynen: "bu konuyu konuşmuştuk Live Data - Virtual $ yazacaktı, bayat fiyat ne dostum simülasyondan daha iğrenç bir kelime · canlı ve gerçek dünyada olduklarını hissetmeleri gerekiyor · zaten gerçekte de bayat değiliz ki canlı ve virtual'ız." · plan §0.3 satır 31 "Canlı dil" · TR biçim `info-tr/landing.icerik.tr.json:7` "Canlı veri · Sanal $".
 - **Değişen (oyuncu metni):**
