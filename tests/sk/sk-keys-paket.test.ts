@@ -179,8 +179,9 @@ describe('KARAR 55 · paket + cüzdan + forge (gerçek DB)', () => {
     for (const packId of ['scroll', 'cosmetic']) {
       const r = await ac(A, { openingId: `keyspaket-ky1-${packId}`, packId, currency: 'keys' });
       expect([r.status, r.body.code]).toEqual([409, 'PACK_CURRENCY_CLOSED']);
-      // Gövde `message` (EN) + `code` taşır; istemci TR'yi koddan okur (hata ara katmanı `details` göndermez).
+      // Gövde `message` (EN) + `code` + istemciye açık `details {currency, en, tr}` (DERSLER KARAR 85).
       expect(r.body.message).toBe('KEYS can’t open packs yet. Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.');
+      expect(r.body.details).toEqual({ currency: 'keys', en: r.body.message, tr: expect.stringMatching(/^KEYS ile henüz paket açılamaz\. /) });
     }
     expect(await iz(A)).toEqual(once);
 

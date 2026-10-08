@@ -14,7 +14,7 @@ import {
   UserItemListView,
 } from './user.item.types';
 import { prismaProblems } from '../../../utils/problems';
-import { ErrorCode, HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError, oyuncuHatasi } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
 import { ItemAcquisition } from './kazanim';
 import { kazanimIziniYukselt } from './kazanim.db';
@@ -637,11 +637,12 @@ export async function soldoutUserItemReservation(tx: TxOnly, storeItemId: string
 
 /**
  * SK klavye/Master/kozmetik aktarılamaz → 409 `SK_ITEM_NOT_TRANSFERABLE` (emanet
- * yazan SK hediyesi ve ilan noktaları da çağırır; DERSLER KARAR 46).
+ * yazan SK hediyesi ve ilan noktaları da çağırır; DERSLER KARAR 46). Oyuncu
+ * cümlesi `details: {itemCode, en, tr}` düz, istemciye açık (DERSLER KARAR 85 c).
  */
 export function skAktarimKapisi(itemCode: string | null | undefined): void {
   if (skAktarilamazMi(itemCode)) {
-    throw new HttpError(409, SK_AKTARIM_METNI, { itemCode, text: { en: SK_AKTARIM_METNI, tr: SK_AKTARIM_METNI_TR } }, SK_AKTARIM_HATA_KODU);
+    throw oyuncuHatasi(409, SK_AKTARIM_HATA_KODU, { itemCode }, { en: SK_AKTARIM_METNI, tr: SK_AKTARIM_METNI_TR });
   }
 }
 

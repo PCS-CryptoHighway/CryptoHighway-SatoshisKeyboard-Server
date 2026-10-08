@@ -202,6 +202,8 @@ describe('Quantum Reforge malzemesi · açık manip pozisyonu (Blok 89)', () => 
     const once = await durum(M);
     const r = await vurus(M, { keyboardId: hedef, materialId: kopya });
     expect([r.status, r.body.code, r.body.message]).toEqual([409, 'MATERIAL_IN_USE', 'That copy carries an open position.']);
+    // KARAR 85 (d): vuruş reddi önizlemenin cümlesini gövdede taşır (`details`, istemciye açık).
+    expect(r.body.details).toEqual({ blocker: 'MATERIAL_IN_USE', ...o.body.blockerText });
     expect(await durum(M)).toEqual(once);
     expect(await prisma.skKeyboard.findUniqueOrThrow({ where: { id: kopya } })).toMatchObject({ status: 'ACTIVE', equipped: true });
     expect((await prisma.skManipPosition.findUniqueOrThrow({ where: { id: pozisyon } })).status).toBe('OPEN');

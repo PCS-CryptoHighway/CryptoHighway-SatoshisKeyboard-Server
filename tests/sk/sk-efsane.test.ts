@@ -237,7 +237,9 @@ describe('S3-B efsane · konsey · oy · hall', () => {
 
     const c = await request(app).post('/sk/legend/claim').set('Authorization', tok(A)).send({});
     expect([c.status, c.body.code]).toEqual([409, 'NOT_PAL_OWNER']);
-    expect(c.body.message).toBe('A Primal Ancient Legendary keyboard is needed.'); // EN; TR `claim.reasonText`ten
+    expect(c.body.message).toBe('A Primal Ancient Legendary keyboard is needed.'); // EN = details.en
+    // KARAR 85 (d): gerekçe EN + TR gövdede, `claim.reasonText` ile aynı fonksiyondan.
+    expect(c.body.details).toMatchObject({ reason: 'NOT_PAL_OWNER', en: c.body.message, tr: 'Bir Primal Ancient Legendary klavye gerekir.' });
     const s = await request(app).post('/sk/legend/shield').set('Authorization', tok(A)).send({});
     expect([s.status, s.body.code]).toEqual([409, 'SHIELD_FROM_CRAFT_ONLY']);
     expect(await prisma.skKeeper.count()).toBe(0);

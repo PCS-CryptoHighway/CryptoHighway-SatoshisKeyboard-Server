@@ -202,7 +202,7 @@ describe('SK kozmetik kilidi (DERSLER KARAR 46)', () => {
 
     await expect(
       prisma.$transaction((tx) => transferUserItem(tx, { fromUserItemId: ui.id, toUserId: B, itemId: ui.itemId, quantity: 1 })),
-    ).rejects.toMatchObject({ ...hata, details: { itemCode: 'SK_COSMETIC', text: { en: SK_AKTARIM_METNI, tr: SK_AKTARIM_METNI_TR } } });
+    ).rejects.toMatchObject({ ...hata, istemciyeAcik: true, details: { itemCode: 'SK_COSMETIC', en: SK_AKTARIM_METNI, tr: SK_AKTARIM_METNI_TR } }); // KARAR 85 c: düz
     await expect(sendGift({ fromUserId: A, toUserId: B, userItemId: ui.id, quantity: 1 })).rejects.toMatchObject(hata);
     await expect(hediyeGonder(A, { toUserId: B, itemCode: 'SK_COSMETIC', qty: 1, level: 41 })).rejects.toMatchObject(hata);
 

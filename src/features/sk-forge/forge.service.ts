@@ -56,7 +56,7 @@ import { Prisma, SkRollPurpose, type SkForgeLog, type SkKeyboard, type SkRoll, t
 
 import prisma, { type TxOnly } from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { HttpError, oyuncuHatasi } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
@@ -351,9 +351,9 @@ function onizlemeDTO(o: OnizlemeHali, copy: boolean, materialId: string | null):
   };
 }
 
-function engelHatasi(e: Engel): HttpError {
-  const metin = engelMetni(e);
-  return new HttpError(BAKIYE_ENGELLERI.has(e.kod) ? 402 : 409, metin.en, { blocker: e.kod, ...metin }, e.kod);
+/** Vuruş reddi: oyuncu cümlesi `details: {blocker, en, tr}` istemciye açık (DERSLER KARAR 83 + 85). */
+export function engelHatasi(e: Engel): HttpError {
+  return oyuncuHatasi(BAKIYE_ENGELLERI.has(e.kod) ? 402 : 409, e.kod, { blocker: e.kod }, engelMetni(e));
 }
 
 type DefterSatiri = SkForgeLog & { roll: SkRoll & { seed: SkSeed }; keyboard: Pick<SkKeyboard, 'kind'> };

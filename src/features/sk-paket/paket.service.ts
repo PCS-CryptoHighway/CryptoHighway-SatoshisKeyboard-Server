@@ -63,7 +63,7 @@ import { Prisma, SkPackCurrency, SkPackId } from '@prisma/client';
 
 import prisma, { type TxOnly } from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { HttpError, oyuncuHatasi } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
 import { skBakiyeleri } from '../sk-cuzdan/cuzdan.service';
@@ -243,11 +243,12 @@ export interface AcGirdisi {
 /**
  * KARAR 55 (d): yüklem yanlışken KEYS ile açılış reddedilir. Cümle KEYS'in
  * kaynak satırıyla aynı (`keysKaynakSatiri`, rol kuralı); TR KARAR 23 denetimini bekler.
+ * Oyuncu cümlesi `details: {currency, en, tr}` istemciye açık (DERSLER KARAR 85).
  */
-function keysKapali(): HttpError {
+export function keysKapali(): HttpError {
   const kaynak = keysKaynakSatiri(false);
   const metin = { en: `KEYS can’t open packs yet. ${kaynak.en}`, tr: `KEYS ile henüz paket açılamaz. ${kaynak.tr}` };
-  return new HttpError(409, metin.en, { currency: 'keys', ...metin }, 'PACK_CURRENCY_CLOSED');
+  return oyuncuHatasi(409, 'PACK_CURRENCY_CLOSED', { currency: 'keys' }, metin);
 }
 
 const hediyeKullanildi = () =>

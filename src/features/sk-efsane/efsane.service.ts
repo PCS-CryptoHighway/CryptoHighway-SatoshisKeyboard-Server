@@ -32,7 +32,7 @@ import { Prisma, SkKeeperDurumu, SkOneriDurumu, SkSezonDurumu } from '@prisma/cl
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { HttpError, oyuncuHatasi } from '../../core/types/error';
 import { playerSeat, voteWeek, voteWeightKey, type PalOwner, type PlayerSeat } from '../sk-topluluk/community.rules';
 import { DAY_MS, nextCutoffAt, utcMidnight } from '../sk-topluluk/competition.rules';
 import { daysHeld, LEGEND_PRICE_KEY, PROTECTION_KEY, protectionFor } from '../sk-topluluk/legend.rules';
@@ -178,6 +178,19 @@ export function sebepMetni(block: ClaimBlock | null, k: EfsaneKaynaklari): Iki |
   return block ? SEBEP[block] : null;
 }
 
+/**
+ * Devir reddi (409, kod = engel): oyuncu cümlesi `details: {reason, requirements,
+ * protectedUntil, en, tr}` istemciye açık (DERSLER KARAR 84 b + 85 d). `requirements`
+ * ve `protectedUntil` `GET /sk/legend`in zaten gösterdiği değerlerdir (iç bilgi yok).
+ */
+export function devirReddi(
+  block: ClaimBlock,
+  k: EfsaneKaynaklari,
+  ek: { requirements: unknown; protectedUntil: string | null },
+): HttpError {
+  return oyuncuHatasi(409, block, { reason: block, requirements: ek.requirements, protectedUntil: ek.protectedUntil }, sebepMetni(block, k)!);
+}
+
 export async function efsaneyiOku(uid: string, now: Date = new Date(), k: EfsaneKaynaklari = URETIM_KAYNAKLARI): Promise<EfsaneGovdesi> {
   await hesapVarMi(uid);
   const [kayit, d] = await Promise.all([
@@ -243,12 +256,9 @@ export async function tahtiAl(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('sk-legend-throne'))`;
     const d = await devirDurumu(tx, uid, k, now, keyboardId);
     if (d.block) {
-      // Hata gövdesi yalnız {status, message, code} taşır (`core/middlewares/error.ts`);
-      // TR gerekçe istemciye `GET /sk/legend` › `claim.reasonText` ile gider, kod aynı.
-      throw ret(409, d.block, sebepMetni(d.block, k)?.en ?? d.block, {
-        requirements: d.requirements,
-        protectedUntil: iso(d.aktif?.protectedUntil),
-      });
+      // KARAR 85: gerekçe EN + TR hata gövdesinde (`details.en/tr`); `GET /sk/legend`
+      // › `claim.reasonText` aynı fonksiyondan (`sebepMetni`).
+      throw devirReddi(d.block, k, { requirements: d.requirements, protectedUntil: iso(d.aktif?.protectedUntil) });
     }
     // `claimCheck` geçtiyse iki kaynak da kurulu ve PAL var.
     const keysK = k.keys!;
