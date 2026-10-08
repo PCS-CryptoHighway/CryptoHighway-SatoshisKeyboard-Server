@@ -121,6 +121,10 @@ describe('B1 · Server kataloğu çiftleri', () => {
     expect(typeof c.tr).toBe('string');
     expect(c.tr).not.toBe(c.en);
   });
+  it('KARAR 57 c: VESTED rozeti TR\'de de VESTED (ⓘ onu böyle anar; süreç adı vesting kalır)', () => {
+    expect(TR_KAT['m3.piyasa.vested']).toBe('VESTED');
+    expect(TR_BILGI.some(([, m]) => sozDeseni('VESTED').test(m))).toBe(true);
+  });
   it('Arcade seri rozeti TR düğme sözünü taşır (arcade.serix)', () => {
     expect(TR_KAT['arcade.serix']).toBe('{{p1}} {{p2}}x');
   });
