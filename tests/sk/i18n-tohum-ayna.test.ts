@@ -14,7 +14,7 @@
  *   A4 geri çevirim (üreticiden BAĞIMSIZ): JSON + manifest özgün belirteç →
  *      iOS ham değeri, anahtar anahtar, EN ve TR, bayt bayt
  *   A5 bekleyen TR uydurulmaz: listedeki anahtar iOS TR'de de TR JSON'da da yok
- *   A6 onaysız TR gerçektir (Blok 104, KARAR 79): `onaysiz.tr`deki anahtar iOS
+ *   A6 onaysız TR gerçektir (Blok 104, KARAR 81): `onaysiz.tr`deki anahtar iOS
  *      EN'de, iOS TR'de ve TR JSON'da VAR; bekleyen'de YOK (onaysız = "TR var,
  *      onay yok"; bekleyen = "TR yok" — iki defter kesişmez, yazan onaylamaz)
  *

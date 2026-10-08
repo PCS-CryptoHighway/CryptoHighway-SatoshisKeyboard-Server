@@ -19,7 +19,7 @@
    "yerTutucu": "{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)",
    "yuzde": "yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen",
    "bekleyen": "iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)",
-   "onaysiz": "TR'si var ama onayı yok (yazan onaylamaz, KARAR 23/79): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez"
+   "onaysiz": "TR'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez"
   },
   "diller": [
    "en",

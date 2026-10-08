@@ -6,7 +6,7 @@
  * doğdu (iOS Blok 87-ayna / kesim-kayıt), Server evinde yoktu (ayna FAZLA 56).
  * TR'si VAR ama onayı yok: yazan onaylamaz (KARAR 23'ün dil kapısı). Mevcut
  * `bekleyen.tr` "TR yok" demektir (A5: bekleyen anahtar iOS TR'de de olmaz);
- * bu 56 oraya yazılamaz. Karar (DERSLER KARAR 79): TR satırı TR dosyasına
+ * bu 56 oraya yazılamaz. Karar (DERSLER KARAR 81): TR satırı TR dosyasına
  * yazılır (tüketici TR gösterir, iOS = Server bayt bayt), onay durumu AYRI
  * defterde durur: manifest › `i18n.onaysiz.tr` = [`grup:anahtar`…]. Onay bir
  * satırı listeden ÇIKARMAKTIR (yazan değil, okuyan); liste iOS'tan türemez,

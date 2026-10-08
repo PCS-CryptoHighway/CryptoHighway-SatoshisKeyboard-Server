@@ -32,7 +32,7 @@
  *   uydurulmaz; manifest › `i18n.bekleyen.tr` listesine girer (tüketici EN
  *   gösterir). Nöbet I2 yalnız bu listedekileri eksik kabul eder.
  *   Sıra iOS dosyasındaki sıradır (ayna farkı okunur kalsın).
- *   TR ONAYSIZ (Blok 104, 2026-10-08, DERSLER KARAR 79): iOS'ta TR'si VAR ama
+ *   TR ONAYSIZ (Blok 104, 2026-10-08, DERSLER KARAR 81): iOS'ta TR'si VAR ama
  *   onayı olmayan anahtar (yazan onaylamaz — KARAR 23 dil kapısı) `bekleyen`e
  *   GİRMEZ (bekleyen = "TR yok"; A5 onu iOS TR'de de arar). TR satırı TR
  *   dosyasına yazılır (tüketici TR gösterir, iOS = Server bayt bayt), onay
@@ -245,7 +245,7 @@ function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz }) {
       yerTutucu: '{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)',
       yuzde: 'yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen',
       bekleyen: 'iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)',
-      onaysiz: 'TR\'si var ama onayı yok (yazan onaylamaz, KARAR 23/79): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS\'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez',
+      onaysiz: 'TR\'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS\'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez',
     },
     diller: DILLER,
     serverDogumlu: SERVER_DOGUMLU,

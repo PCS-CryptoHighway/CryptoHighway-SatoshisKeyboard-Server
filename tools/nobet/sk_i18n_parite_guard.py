@@ -29,7 +29,7 @@ dosyalarda yaşar.
   I6 MANİFEST — `src/content/sk/index.json` › `i18n`: toplam anahtar ve grup
      başına sayı dosyalardan sayılanla birebir (elle yazılmış sayı
      dosyalarla ayrışırsa kırmızı).
-  I7 ONAYSIZ — manifest › `i18n.onaysiz.tr` (Blok 104, KARAR 79): TR'si var
+  I7 ONAYSIZ — manifest › `i18n.onaysiz.tr` (Blok 104, KARAR 81): TR'si var
      ama onayı olmayan anahtarın defteri (yazan onaylamaz). Her girdi
      `grup:anahtar`, EN'de VE TR'de var (TR'si yoksa bu defter değil,
      bekleyen'dir), yinelenmez, bekleyen ile kesişmez. Liste tüketiciyi
