@@ -1,0 +1,12 @@
+ÖDÜLSÜZ TAHTA KAPISI — MUTASYON KARNESİ (2026-10-08 · Blok 51 · KARAR 74)
+Hedefler: leaderboard.reward.service.ts · leaderboard.reward.controller.ts · odul-tahtasi.ts · leaderboard.config.ts · Süitler: tests/reward/odulsuz-tahta-kapisi.test.ts tests/tme/tme.leaderboard.test.ts
+Her mutasyon eski sessiz hatayı geri getirir: tanım açılır, ödenmez, defter yalan söyler.
+
+✅ M1 · Kapı 1 kalkar — ödülsüz tahtaya tanım açılır [KAPI-1 · tanım 400] → KIRMIZI · Tests:       3 failed, 11 passed, 14 total
+✅ M2 · switch `default` yine `[]` döner — 'tahta boş' yalanı geri gelir [SON-KAPI · bilinmeyen tahta hatadır] → KIRMIZI · Tests:       1 failed, 13 passed, 14 total
+✅ M3 · ACTIVE_LEADERBOARDS'a 'streak' eklenir — ödülsüz tasarım bozulur [TEK-KAYNAK · streak/mindleague ödülsüz] → KIRMIZI · Tests:       6 failed, 8 passed, 14 total
+✅ M4 · Kapı 3 kalkar — önizleme yanlış tanımı 'ödül var' diye gösterir [KAPI-3 · vaat yok] → KIRMIZI · Tests:       1 failed, 13 passed, 14 total
+✅ M5 · ODUL_TAHTALARI kopya liste olur (ACTIVE'den türemez) [TEK-KAYNAK · kopya liste yok] → KIRMIZI · Tests:       1 failed, 13 passed, 14 total
+✅ M6 · Kapı 2 kalkar — ham tanım dağıtıma girer, defter 'leaderboard_empty' yazar [KAPI-2 · defter yalan söylemez] → KIRMIZI · Tests:       1 failed, 13 passed, 14 total
+✅ KONTROL · yalnız yorum değişir → YEŞİL · Tests:       14 passed, 14 total
+KARNE: 6/6 mutasyon kendi yasasını kırdı · kontrol ✅

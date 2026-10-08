@@ -59,6 +59,24 @@ Oyun sunucuları veya servisler, skor güncellemelerini asenkron olarak kuyruğa
   1. Gelen skoru ilgili veritabanı tablosuna (örn. `MineriftLeaderboard`) yazar veya günceller.
   2. Gerekirse kümülatif skorları günceller.
 
+### Ödül verebilen tahtalar — tek kaynak (KARAR 74, 2026-10-08)
+
+Sıralama ödülü yalnız `ACTIVE_LEADERBOARDS` kümesindeki tahtalara tanımlanır ve dağıtılır
+(`src/features/leaderboard/reward/odul-tahtasi.ts` → `ODUL_TAHTALARI`, kopya liste yok).
+`streak` ve `mindleague` tahtaları **görünür ama ödülsüzdür** (Mind League TME tasarımında para yok;
+streak'in parası günlük streak P1X + milestone ödülünde). Kümede olmayan tahta üç kapıda yüksek sesle
+reddedilir — eskiden sessizce ölüyordu:
+
+| Kapı | Eski davranış | Şimdi |
+|---|---|---|
+| `POST /leaderboards/rewards/config` | her `leaderboardId` kabul, tanım hiç ödenmiyor | **400 `BOARD_NOT_REWARDABLE`**, satır yazılmaz |
+| `POST /leaderboards/rewards/distribute-manual` | 200 + deftere `SKIPPED_NO_DATA · leaderboard_empty` (yalan: tahta boş değil, desteklenmiyor) | **400 `BOARD_NOT_REWARDABLE`**, defter satırı yok; servis düzeyi `SKIPPED_NOT_REWARDABLE` |
+| `GET /leaderboards/rewards/preview` | yanlış tanım varsa `active:true` (vaat var, teslim yok) | `active:false, tiers:[]` |
+
+Her ret tek yapısal log satırı: `leaderboard.reward.board_not_rewardable { leaderboardId, kapi }` (PII yok) —
+"saha bunu istiyor mu" ölçülür. `fetchLeaderboardRankings` bilinmeyen tahtada `[]` değil hata döner.
+Nöbet: `tests/reward/odulsuz-tahta-kapisi.test.ts` · mutasyon `tools/nobet/odulsuz_tahta_mutasyon.py`.
+
 ### Reward Distribution
 
 Şu an için ödül dağıtımı **Synchronous** (Senkron) olarak tetiklenmektedir (`/distribute-manual` endpointi üzerinden).
