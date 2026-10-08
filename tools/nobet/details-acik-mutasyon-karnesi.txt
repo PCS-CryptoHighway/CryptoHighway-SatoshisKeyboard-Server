@@ -1,0 +1,21 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       188 passed, 188 total
+T1    kör açma · merkez işarete bakmaz         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 184 passed, 188 total
+T2    merkez işaretliyi de yazmaz              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       47 failed, 141 passed, 188 total
+T3    HttpError açık doğar                     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 183 passed, 188 total
+T4    işaret düşer · Arena ARENA_BUSY          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 183 passed, 188 total
+T5    işaret düşer · LFK NO_GOLD               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 186 passed, 188 total
+T6    işaret düşer · Terminal TRIGGER_INVALID  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       9 failed, 179 passed, 188 total
+T7    işaret düşer · TrainHatasi               bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 184 passed, 188 total
+T8    sızıntı · izin 403 rolleri açılır        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 186 passed, 188 total
+T9    sızıntı · düello rakip userId açılır     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 187 passed, 188 total
+T10   sızıntı · kesim tohumu komutu açılır     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 187 passed, 188 total
+T11   erişim · Classic TRIGGER_INVALID açılır  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 187 passed, 188 total
+T12   erişim · terminal NO_FUNDS (listede yok) açılır bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 187 passed, 188 total
+T13   oyuncu cümlesi · tr = EN                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       30 failed, 158 passed, 188 total
+T14   oyuncu cümlesi · message = TR            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       29 failed, 159 passed, 188 total
+T15   biçim · aktarım iç içe text geri         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 185 passed, 188 total
+T16   tek yer · Train kendi gövdesini yazar    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 185 passed, 188 total
+C1    kontrol · HttpError yorumu               bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       188 passed, 188 total
+C2    kontrol · düello yorumu                  bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       188 passed, 188 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       188 passed, 188 total
+TUTTU 18/18 · KACIRDI 0 · UYGULANMADI 0
