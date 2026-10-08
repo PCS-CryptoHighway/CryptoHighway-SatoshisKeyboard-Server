@@ -138,8 +138,9 @@ kos "M17" "KIRMIZI" "YASA-13 AYNA — CANLI anahtar tabloyla birebir"
 perl -0pi -e "s/durum: 'KAPANDI' as 'ACIK' \| 'KAPANDI',/durum: 'ACIK' as 'ACIK' | 'KAPANDI',/" "$HEDEF"
 kos "M18" "KIRMIZI" "YASA-14 sevk borcu mandali (KAPANDI yonu)"
 
-# ── M19 — YASA-13: emekli bekleyen blok diskte dururken SILINDI ilan edildi
-perl -0pi -e "s/bekleyenBlokDurum: 'SILINECEK' as/bekleyenBlokDurum: 'SILINDI' as/" "$HEDEF"
+# ── M19 — YASA-13: emekli bekleyen blok iOS'ta silinmişken SILINECEK ilan edildi
+#    (iki yönlü mandal; iOS c6f6edd2 sildi → Server SILINDI, sk-birlesim-7)
+perl -0pi -e "s/bekleyenBlokDurum: 'SILINDI' as/bekleyenBlokDurum: 'SILINECEK' as/" "$HEDEF"
 kos "M19" "KIRMIZI" "YASA-13 emekli blok mandali iki yonlu"
 
 # ── M20 — YASA-13: borç kapalıyken bir satır DEGISTI'ye döndü (ikinci gerçek)
@@ -154,9 +155,10 @@ kos "M21" "KIRMIZI" "YASA-13 CANLI tempo satiri birebir"
 perl -0pi -e "s/enMetin: \"FROM THE LFA BOARD'S ITEM RANKS · OR CARAVAN · OFFICIAL FOR GOLD\",/enMetin: 'EARNED IN LFA · OR BY STANDING IN THE TOP 25',/" "$HEDEF"
 kos "M22" "KIRMIZI" "YASA-15 kusanma kanali olu kanali soylemez"
 
-# ── M23 — YASA-15: iOS hâlâ ölü iddiayı taşırken kuşanma kanalı CANLI ilan edildi
-perl -0pi -e "s/(yuzey: 'Dōjō › WEAR YOUR STATE \(WornStateRail\)',\n  iosDurum: )'DEGISTI'/\1'CANLI'/" "$HEDEF"
-kos "M23" "KIRMIZI" "YASA-15 iOS mandali (DEGISTI yonu)"
+# ── M23 — YASA-15: iOS Server metnini taşırken kuşanma kanalı DEGISTI ilan edildi
+#    (iki yönlü mandal; iOS c6f6edd2 aldı → Server CANLI, sk-birlesim-7)
+perl -0pi -e "s/(yuzey: 'Dōjō › WEAR YOUR STATE \(WornStateRail\)',\n  iosDurum: )'CANLI'/\1'DEGISTI'/" "$HEDEF"
+kos "M23" "KIRMIZI" "YASA-15 iOS mandali (CANLI yonu)"
 
 # ── M24 — YASA-15: TR kanal "tablo" rolünü kaybetti (KARAR 59 n)
 perl -0pi -e "s/trMetin: \"LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN/trMetin: \"LFA SIRALAMASININ EŞYA VEREN YERLERİNDEN/" "$HEDEF"

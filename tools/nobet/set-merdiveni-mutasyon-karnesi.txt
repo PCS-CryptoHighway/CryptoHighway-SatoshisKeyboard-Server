@@ -1,4 +1,4 @@
-# SET MERDİVENİ — mutasyon karnesi · 2026-10-08 16:24 · yedek: tools/nobet/set-merdiveni.icerik.ts.YEDEK
+# SET MERDİVENİ — mutasyon karnesi · 2026-10-08 17:09 · yedek: tools/nobet/set-merdiveni.icerik.ts.YEDEK
 M0       Tests:       52 passed, 52 total               bekle=YESIL    sonuc=YESIL    TUTTU [derlendi]
         kural: mutasyonsuz taban
         kirilan: —
@@ -65,22 +65,22 @@ M20      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIR
 M21      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
         kural: YASA-13 CANLI tempo satiri birebir
         kirilan: YASA-13 |
-M22      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+M22      Tests:       2 failed, 50 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
         kural: YASA-15 kusanma kanali olu kanali soylemez
         kirilan: YASA-15 |
 M23      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
-        kural: YASA-15 iOS mandali (DEGISTI yonu)
+        kural: YASA-15 iOS mandali (CANLI yonu)
         kirilan: YASA-15 |
-M24      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+M24      Tests:       2 failed, 50 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
         kural: YASA-15 TR tablo
         kirilan: YASA-15 |
-M25      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+M25      Tests:       2 failed, 50 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
         kural: YASA-15 iki gercek kanal (kervan)
         kirilan: YASA-15 |
-M26      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+M26      Tests:       2 failed, 50 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
         kural: YASA-15 sira sayisi yazilmaz
         kirilan: YASA-15 |
-M27      Tests:       2 failed, 50 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
+M27      Tests:       3 failed, 49 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
         kural: YASA-2/15 olu kanal dili (duser)
         kirilan: YASA-15 |YASA-2 |
 M28      Tests:       1 failed, 51 passed, 52 total     bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU [derlendi]
