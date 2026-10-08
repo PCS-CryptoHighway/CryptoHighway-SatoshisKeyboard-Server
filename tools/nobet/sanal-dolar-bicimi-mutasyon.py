@@ -146,6 +146,11 @@ MUTASYONLAR = [
     ("M48", "KIRMIZI", "kesin değer yerine en kısa yazım (Intl gibi)", SAYI,
      "Math.abs(n).toFixed(max).split('.')",
      "new Intl.NumberFormat('en-US', { minimumFractionDigits: max, maximumFractionDigits: max, useGrouping: false }).format(Math.abs(n)).split('.')"),
+    # ── TR yüzde önde (KARAR 52 i · sk-k6-ek 10-08): ⓘ TR'de sonda `85%` ──
+    ("M49", "KIRMIZI", "i · ⓘ TR sonda yüzde geri geldi", "src/content/sk/info-tr/overlay.icerik.tr.json",
+     "SAKLA'nın yanında %85 GERİ SAT durur", "KEEP'in yanında SELL BACK 85% durur"),
+    ("K6", "YESIL", "KONTROL: TR ajan komut örneği (trail 1%) etiket", "src/content/sk/i18n/tr/ajan.json",
+     "trail 1% · close", "trail 2% · close"),
     ("K5", "YESIL", "KONTROL: çıplak (VIRTUAL $) rol terimi serbest", "src/content/sk/train/dersler/p08.json",
      "Her dolum %0,1 ücret öder (VIRTUAL $).", "Her dolum %0,1 ücret öder (yalnız VIRTUAL $)."),
     ("K3", "YESIL", "KONTROL: TR komut örneği (swap 0.5 SOL) sayı kuralı dışı", "src/content/sk/info-tr/agent.icerik.tr.json",

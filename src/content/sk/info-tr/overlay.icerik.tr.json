@@ -313,7 +313,7 @@
    "nasil": [
     "Oyun sunucusu paketi açarken yarım saniyelik tek sarsıntı; nadirlik ancak sunucu yanıt verince görünür.",
     "Nadirlik kartın rengini ve kenarını, sesin perdesini ve kıvılcımları belirler.",
-    "Geri alım penceresi açıkken KEEP'in yanında SELL BACK 85% durur."
+    "Geri alım penceresi açıkken SAKLA'nın yanında %85 GERİ SAT durur."
    ],
    "prototip": "Bir paket açılınca oynar; içerik ve geri alım oyun sunucusundan gelir."
   },

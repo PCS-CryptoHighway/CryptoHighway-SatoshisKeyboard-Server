@@ -95,7 +95,11 @@ describe('O4 — sayılar ve kapılar koddan', () => {
   it('sandık: geri alım oranı (packs.rules BUYBACK_RATE)', () => {
     const yuzde = Math.round(BUYBACK_RATE * 100);
     expect(EN.sayfalar['overlay.crate'].nasil![2]).toContain(`SELL BACK ${yuzde}%`);
-    expect(TR.sayfalar['overlay.crate'].nasil![2]).toContain(`SELL BACK ${yuzde}%`);
+    // TR ⓘ, TR düğmenin kendi etiketini anar (i18n `paket.geriSat` · KARAR 52 i: yüzde önde).
+    expect(TR.sayfalar['overlay.crate'].nasil![2]).toContain(`%${yuzde} GERİ SAT`);
+    const paketTr = JSON.parse(readFileSync(join(__dirname, '../../src/content/sk/i18n/tr/paket.json'), 'utf-8'));
+    expect(paketTr.geriSat).toBe(`%${yuzde} GERİ SAT`);
+    expect(TR.sayfalar['overlay.crate'].nasil![2]).toContain(paketTr.tut);
   });
   it('kesim: bağlı tahtalar (kesim.kaynak play + arcade)', () => {
     // sk-craft-kulvar: takma yalnız kesim.kaynak.ts'de değil; her `*.kaynak.ts` okunur (kör kalmasın).
