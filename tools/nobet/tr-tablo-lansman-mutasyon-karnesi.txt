@@ -1,0 +1,19 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       6 passed, 6 total
+M1    T1+T5 · i18n ARCADE TAHTASI döndü        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 4 passed, 6 total
+M2    T1+T5 · TR çipte EN LEADERBOARDS         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 4 passed, 6 total
+M3    T1+T5 · büyük harf KURULU (İ/ı)          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 4 passed, 6 total
+M4    T1 · ⓘ başlığına tahta                   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M5    T1 · defter trMetin tahta                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M6    T1 · defter en/tr alt nesnesi            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M7    T1 · kanıt şartı büyük TAHTADA           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M8    T2 · EN leaderboard → TR sıralama        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M9    T3+T5 · BİR TOKEN ÇIKAR (I/ı)            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 4 passed, 6 total
+M10   T3 · launch durumu çıktı                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M11   T3 · LANSMAN TORBASI                     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M12   T4 · web sitesi tahta                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+M13   T6 · ölü istisna (BTC Fall)              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 5 passed, 6 total
+K1    KONTROL: EN launch demeyen çıkar         bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       6 passed, 6 total
+K2    KONTROL: yorum satırında tahta           bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       6 passed, 6 total
+K3    KONTROL: oyun alanı istisnası            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       6 passed, 6 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       6 passed, 6 total
+TUTTU 16/16 · KACIRDI 0 · UYGULANMADI 0
