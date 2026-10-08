@@ -423,9 +423,9 @@ router.get('/forge/preview/:keyboardId', validator(forgeOnizlemeSchema), forgeOn
  *       201: { description: "{ success, roll: {nonce, clientSeed, bps, seedHash, serverSeed|null}, item: SkKeyboardDTO, log: SkForgeLogDTO, seed: {hash, rotated}, streak: {currentStreak}|null }" }
  *       200: { description: Aynı strikeId — ilk cevabın aynısı, ikinci bedel yok }
  *       400: { description: Gövde geçersiz · INVALID_STRIKE_ID }
- *       402: { description: NO_GOLD · NO_FUNDS — hiçbir şey yazılmadı }
+ *       402: { description: "NO_GOLD · NO_FUNDS — hiçbir şey yazılmadı; details {blocker, en, tr} (message = details.en; DERSLER KARAR 85)" }
  *       404: { description: KEYBOARD_NOT_FOUND · bayrak kapalı }
- *       409: { description: "Engel kodu (TRIAL · MAX · KEYS_REQUIRED · MASTER_MISSING · MASTER_LEVEL · MASTER_TIER · MATERIAL_REQUIRED · NO_COPY_SCROLL · NO_BOOST_SCROLL) · STRIKE_ID_REUSED · ACCOUNT_REQUIRED" }
+ *       409: { description: "Engel kodu (TRIAL · MAX · KEYS_REQUIRED · MASTER_MISSING · MASTER_LEVEL · MASTER_TIER · MATERIAL_REQUIRED · MATERIAL_IN_USE · NO_COPY_SCROLL · NO_BOOST_SCROLL · NO_KEYS) → details {blocker, en, tr} (message = details.en; DERSLER KARAR 85) — yalnız bakiye yarışının sayısız yedeğinde details yok · STRIKE_ID_REUSED · ACCOUNT_REQUIRED" }
  */
 router.post('/forge/strike', validator(forgeVurusSchema), forgeVurusHandler);
 
@@ -544,7 +544,7 @@ router.get('/packs', paketListesiHandler);
  *       200: { description: Aynı openingId — aynı açılış, ikinci ücret yok }
  *       400: { description: Gövde geçersiz }
  *       404: { description: Bayrak kapalı }
- *       409: { description: INSUFFICIENT_GOLD · INSUFFICIENT_H2O · INSUFFICIENT_KEYS · PACK_CURRENCY_CLOSED · GIFT_PACK_USED · ACCOUNT_REQUIRED }
+ *       409: { description: "INSUFFICIENT_GOLD · INSUFFICIENT_H2O · INSUFFICIENT_KEYS · PACK_CURRENCY_CLOSED (details {currency, en, tr}; message = details.en; DERSLER KARAR 85) · GIFT_PACK_USED · ACCOUNT_REQUIRED" }
  */
 router.post('/packs/open', validator(paketAcSchema), paketAcHandler);
 

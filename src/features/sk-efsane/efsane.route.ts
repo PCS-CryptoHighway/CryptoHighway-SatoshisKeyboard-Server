@@ -62,7 +62,7 @@ router.get('/legend', efsaneHandler);
  *     responses:
  *       201: { description: "{ no, since, paidKeyUnits, palSerial, fromNo }" }
  *       404: { description: Bayrak kapalı }
- *       409: { description: NO_KEYS · WALLET_REQUIRED · KEEPER_PROTECTED · NOT_PAL_OWNER · ALREADY_KEEPER · ACCOUNT_REQUIRED }
+ *       409: { description: "NO_KEYS · WALLET_REQUIRED · KEEPER_PROTECTED · NOT_PAL_OWNER · ALREADY_KEEPER → details {reason, requirements, protectedUntil, en, tr} (message = details.en = claim.reasonText.en; DERSLER KARAR 85) · ACCOUNT_REQUIRED" }
  */
 router.post('/legend/claim', validator(tahtSchema), tahtHandler);
 
