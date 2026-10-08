@@ -1,0 +1,17 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       80 passed, 80 total
+T1    tek cümle · kodda TR kopyası geri        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
+T2    tek cümle · kodda EN kopyası (aynı söz)  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
+T3    K44 · i18n odulYok bu sefer              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 75 passed, 80 total
+T4    K44 · başlık sabiti bu sefer             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 77 passed, 80 total
+T5    tek söz · zil başlığı ayrı kopya         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 78 passed, 80 total
+T6    tek söz · bildirim şablonu bu sefer      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 78 passed, 80 total
+T7    K44 · Train dışı yeni bu sefer           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
+T8    sıra · events:soru TR eski sıra          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
+T9    sıra · yerTutucu sırasız %@              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 75 passed, 80 total
+T10   K81 · events:soru onaysızdan düştü       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
+T11   sıra · batarya TR yer değişti            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 77 passed, 80 total
+T12   ayna · TR Server'da değişti iOS'ta değil bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
+C1    kontrol · BOS_KESIM_OZETI yorumu         bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       80 passed, 80 total
+C2    kontrol · yorumda bu sefer serbest       bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       80 passed, 80 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       80 passed, 80 total
+TUTTU 14/14 · KACIRDI 0 · UYGULANMADI 0
