@@ -131,7 +131,7 @@ export const SUBSTRAT_KANITI: readonly Halka[] = [
   {
     dosya: 'src/workers/lfa-leaderboard-reward.worker.ts',
     sembol: 'startLFALeaderboardRewardWorker',
-    rol: 'haftalık tahta kapanışı — İKİNCİ düzenin kanıtı (cron canlı)',
+    rol: 'haftalık tablo kapanışı — İKİNCİ düzenin kanıtı (cron canlı)',
     bayrak: null,
   },
   {

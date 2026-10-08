@@ -43,9 +43,8 @@
  * Sınır (ölçülemeyen): yorumlar, iç not alanları (`kanal`, `rol`, `neden`,
  * `kanit` …) ve EN eşi olmayan TR-yalnız dizeler T1–T3'e girmez.
  * `daily-challenge.config.ts` EN'i üst alanda, TR'si `tr` alt nesnesinde
- * tutar ve bu modülde taranmaz: oradaki "tahta" günün hedef+kese düzenidir,
- * sıralama değil (iOS `daily.ch.subtitle` istisnasının aynası, 59 n kapsamı
- * dışı). `content-translation.seed.ts` ITM_009 "Tahtadan item siler" oyun
+ * tutar ve bu modülde taranmaz; oradaki EN "board" haftanın hedef + kese
+ * listesidir = görev panosu → "pano" (59 n; `tr-pano.test.ts` P2 sınar). `content-translation.seed.ts` ITM_009 "Tahtadan item siler" oyun
  * alanıdır (seed modülü import edilmez — yan etkili).
  *
  * Saf test: veritabanı ve Redis yok.

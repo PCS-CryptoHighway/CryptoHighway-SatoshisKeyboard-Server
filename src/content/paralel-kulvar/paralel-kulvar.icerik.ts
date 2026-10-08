@@ -295,7 +295,7 @@ export const KULVARLAR: readonly Kulvar[] = [
     durum: 'KARANLIK',
     karanlikSebebi:
       'TME_ENABLED bayrağı KAPALI DOĞUYOR (seedPhaseFlags → enabled: false) ' +
-      've bu turda açılmadı. Karanlık bir tahta bir kulvar olarak SAYILMAZ: ' +
+      've bu turda açılmadı. Karanlık bir tablo bir kulvar olarak SAYILMAZ: ' +
       'kulvar sayısı metne çivilenmez, CANLI olanlardan türetilir.',
     kanal: 'SIRALAMA',
   },
@@ -775,7 +775,7 @@ export const ALMADIKLARIMIZ: readonly Almadigimiz[] = [
       'İnsan kılığı ALINMADI: bu deponun mühürlü kararı (bot.identity.ts, ' +
       '2026-08-17) sistem aktörünün SİSTEM ADI + ROZET taşımasını şart koşar. ' +
       'Çapraz-sunucu havuzu hiç yok. Az kişi varsa az kişi gösterilir; boş ' +
-      'tahta bir hata değil, doldurulacak raftır. VE İDDİA ÖLÇÜLDÜĞÜ KADAR: ' +
+      'tablo bir hata değil, doldurulacak raftır. VE İDDİA ÖLÇÜLDÜĞÜ KADAR: ' +
       'lfa/market LİSTELERİ sistem aktörünü süzmüyor, ama SIRA · ÜSTÜNDEKİ ' +
       'KİŞİ · ÖDÜL üçü de süzüyor — metin de tam bu üçünü söylüyor.',
   },

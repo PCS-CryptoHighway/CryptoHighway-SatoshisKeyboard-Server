@@ -136,14 +136,16 @@ export type MarketOffer = {
  * ⚠ Metinler burada hardcoded EN — backend içerik i18n'i yok (§4.12.D, yazılı
  * borç). Bu kalem o borcu kapatmaz; yalan söyleyen cümleyi kapatır.
  * 2026-10-08: her değiştirici `tr` taşır (ad aynı, gövde TR; sözler iOS TR'nin
- * "kese" ve "tahta"sı). Nöbet `tests/daily-challenge/modifier-iki-dil.test.ts`.
+ * "kese"si; EN "board" = haftanın hedef + kese listesi → KARAR 59 n görev
+ * panosu → "pano"). Nöbet `tests/daily-challenge/modifier-iki-dil.test.ts`
+ * + `tests/sk/tr-pano.test.ts`.
  * ══════════════════════════════════════════════════════════════════════════ */
 export const DAILY_CHALLENGE_MODIFIERS: DailyChallengeModifier[] = [
   {
     id: 'FIRE_ONLY',
     title: 'Short Watch',
     description: 'A short target — and the lightest purse on the board.',
-    tr: { title: 'Short Watch', description: 'Kısa bir hedef — ve tahtadaki en hafif kese.' },
+    tr: { title: 'Short Watch', description: 'Kısa bir hedef — ve panodaki en hafif kese.' },
     bonusMultiplier: 0.5,
     targetScore: 50,
   },
@@ -159,7 +161,7 @@ export const DAILY_CHALLENGE_MODIFIERS: DailyChallengeModifier[] = [
     id: 'BOSS_RUSH',
     title: 'Even Ground',
     description: 'No edge, no penalty. The board pays exactly what it says.',
-    tr: { title: 'Even Ground', description: 'Ne üstünlük ne ceza. Tahta tam yazdığını öder.' },
+    tr: { title: 'Even Ground', description: 'Ne üstünlük ne ceza. Pano tam yazdığını öder.' },
     bonusMultiplier: 1.0,
     targetScore: 80,
   },
@@ -175,7 +177,7 @@ export const DAILY_CHALLENGE_MODIFIERS: DailyChallengeModifier[] = [
     id: 'TIMED_FRENZY',
     title: 'Deep Water',
     description: 'A long target — and the richest purse on the board.',
-    tr: { title: 'Deep Water', description: 'Uzun bir hedef — ve tahtadaki en zengin kese.' },
+    tr: { title: 'Deep Water', description: 'Uzun bir hedef — ve panodaki en zengin kese.' },
     bonusMultiplier: 1.5,
     targetScore: 90,
   },
@@ -183,7 +185,7 @@ export const DAILY_CHALLENGE_MODIFIERS: DailyChallengeModifier[] = [
     id: 'PRECISION',
     title: 'The Long Road',
     description: 'The longest target on the board. Plain pay, no bonus.',
-    tr: { title: 'The Long Road', description: 'Tahtadaki en uzun hedef. Düz ödeme, ek yok.' },
+    tr: { title: 'The Long Road', description: 'Panodaki en uzun hedef. Düz ödeme, ek yok.' },
     bonusMultiplier: 1.0,
     targetScore: 100,
   },

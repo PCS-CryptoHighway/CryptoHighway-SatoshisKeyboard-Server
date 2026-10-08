@@ -4047,7 +4047,7 @@
    "kategori": "esik_parametre",
    "tur": "OYUN_KURALI",
    "durum": "UYUSMUYOR",
-   "olgu": "Üretilmiş oyuncu/pozisyon: arena bot maliyeti, First Strike 1.800 oyun içi oyuncu, Fun tahtasında 3.000 oyun içi oyuncu, perps akışında üretilmiş pozisyon ve cüzdanlar. (Launchpad kalabalığı ve rug paniği M3-C'de kapandı: gerçek oyuncular, kimse senin yerine satmaz.)",
+   "olgu": "Üretilmiş oyuncu/pozisyon: arena bot maliyeti, First Strike 1.800 oyun içi oyuncu, Fun tablosunda 3.000 oyun içi oyuncu, perps akışında üretilmiş pozisyon ve cüzdanlar. (Launchpad kalabalığı ve rug paniği M3-C'de kapandı: gerçek oyuncular, kimse senin yerine satmaz.)",
    "gercek_deger": "Sahte oyuncu yok; manipülasyon ve launchpad gerçek oyuncular arasında; perps akışı gerçek büyük pozisyonlardan; boş piyasada dürüst boş hâl; perps-flow üreticisi ve launchpad kalabalığı taşınmaz",
    "kaynak": {
     "ad": "Reader KARARI",
@@ -4087,7 +4087,7 @@
     },
     {
      "no": 438,
-     "kalem": "Fun günlük tahta ödül havuzu",
+     "kalem": "Fun günlük tablo ödül havuzu",
      "deger": "3,000 in-game players ... top 100 share 1,000 H2O and 500 gold a day on the 1/rank curve (in-game)",
      "dosya": "IOS/CryptoHighway/SK/Bilgi/icerik/terminal.icerik.json",
      "satir": 237,

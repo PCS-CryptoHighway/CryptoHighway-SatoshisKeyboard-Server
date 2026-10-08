@@ -974,7 +974,7 @@ export const KOPYALANMAYANLAR: readonly Kopyalanmayan[] = [
   },
   {
     kimlik: 'baskasinin-defteri',
-    ne: 'Başkalarının ıska/düşüş sıralaması, herkese açık yenilgi tahtası',
+    ne: 'Başkalarının ıska/düşüş sıralaması, herkese açık yenilgi tablosu',
     niye: 'Defter SENIN. Baskasinin dususunu vitrine koymak bag degil utanc uretir.',
   },
   {

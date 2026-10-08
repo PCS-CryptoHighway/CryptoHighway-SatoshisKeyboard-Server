@@ -249,7 +249,7 @@ const FORGE_MARK: KanitRafi = {
     'Σ(1..10) = 55.000.000.000 P1X + 55 Gold + on eşit-seviye kurban ve sunucuda ' +
     'bir "P1X/koşu" sabiti YOK — birikim LFA skor tarafında oluşuyor; tek sunucu ' +
     'musluğu DAILY_STREAK_P1X_PER_DAY = 1000 (mission.progress.service.ts), asıl ' +
-    'musluk değil. (b) Tahta ödülü: sıra 4–10 DAILY ⇒ en erken 2. gün AMA sıra bir ' +
+    'musluk değil. (b) Tablo ödülü: sıra 4–10 DAILY ⇒ en erken 2. gün AMA sıra bir ' +
     'garanti değil, rekabet sonucudur — koşula bağlı sayı ekrana gün diye yazılmaz. ' +
     '(c) Kademeli düşüş: tier zarı (LFA DONUK) — beklenen değer bu depoda ' +
     'ölçülmedi. Ölçülmemiş gün sayısı ekrana YAZILMAZ.',
@@ -265,7 +265,7 @@ const FORGE_MARK: KanitRafi = {
         en: 'CARRY ONE EARNED PIECE TO PARAGON.',
         tr: 'KAZANILMIŞ BİR PARÇAYI PARAGON’A TAŞI.',
       },
-      kanal: 'Quantum Reforge · Paragon +0 | LFA kademeli düşüş · Paragon | Tahta ödülü · sıra 4–10',
+      kanal: 'Quantum Reforge · Paragon +0 | LFA kademeli düşüş · Paragon | Tablo ödülü · sıra 4–10',
       capalar: [
         { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'STANDARD_MAX', rol: 'tanim' },
         { dosya: 'src/features/lfa/lfa.drop.ts', sembol: 'TIER_LEVEL_MAP', rol: 'tanim' },
@@ -284,7 +284,7 @@ const FORGE_MARK: KanitRafi = {
         en: 'CARRY ONE EARNED PIECE TO ANCIENT.',
         tr: 'KAZANILMIŞ BİR PARÇAYI ANCIENT’A TAŞI.',
       },
-      kanal: 'Quantum Reforge · Ancient +0 | LFA kademeli düşüş · Ancient | Tahta ödülü · sıra 2–3',
+      kanal: 'Quantum Reforge · Ancient +0 | LFA kademeli düşüş · Ancient | Tablo ödülü · sıra 2–3',
       capalar: [
         { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'PARAGON_MAX', rol: 'tanim' },
         { dosya: 'src/features/lfa/lfa.drop.ts', sembol: 'resolveTieredDrop', rol: 'tanim' },
@@ -303,7 +303,7 @@ const FORGE_MARK: KanitRafi = {
         en: 'CARRY ONE EARNED PIECE TO PRIMAL.',
         tr: 'KAZANILMIŞ BİR PARÇAYI PRIMAL’A TAŞI.',
       },
-      kanal: 'Quantum Reforge · Primal +0 | LFA kademeli düşüş · Primal | Tahta ödülü · sıra 1',
+      kanal: 'Quantum Reforge · Primal +0 | LFA kademeli düşüş · Primal | Tablo ödülü · sıra 1',
       capalar: [
         { dosya: 'src/features/refinement/refinement.service.ts', sembol: 'ANCIENT_MAX', rol: 'tanim' },
         { dosya: 'src/workers/lfa-leaderboard-reward.worker.ts', sembol: 'kazanimIziniYukselt', rol: 'cagri' },

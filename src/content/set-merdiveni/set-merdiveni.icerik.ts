@@ -506,14 +506,14 @@ export const KAZANIM_EGRISI = {
     hatParca: HAT_PARCA_SAYISI,
     relikToplam: 15,
     /** Bugün gerçek rakip 25'in çok altında: prod haftalık 3 gerçek + 4 bot elendi. */
-    rakipDurumu: 'tahtaya giren HER gerçek oyuncu her dönem 1 çekiliş alır (2026-08-31 prod)',
+    rakipDurumu: 'tabloya giren HER gerçek oyuncu her dönem 1 çekiliş alır (2026-08-31 prod)',
   },
   cekilis: {
     gunluk: 1,
     haftalik: 1 / 7,
     aylik: 1 / 30,
     toplamGunde: 1 + 1 / 7 + 1 / 30,
-    sart: 'her dönem eşya veren sıralarda (REWARD_TABLE rank 1-25) olmak; tahtaya giriş = 1 flagsiz LFA oturumu',
+    sart: 'her dönem eşya veren sıralarda (REWARD_TABLE rank 1-25) olmak; tabloya giriş = 1 flagsiz LFA oturumu',
   },
   /** BELİRLİ bir hat (ör. TETSU) — analitik. */
   belirliHat: [
@@ -937,7 +937,7 @@ export const ALMADIKLARIMIZ: readonly { madde: string; neden: string }[] = [
   },
   {
     madde: 'Günlük yenilenen vitrin / "auto refresh" dili (ref. 154/155)',
-    neden: 'Tahtanın kapanışı bir vitrin yenilemesi değil bir HESAP KAPANIŞIDIR; vitrin dili sahte kıtlıktır',
+    neden: 'Tablonun kapanışı bir vitrin yenilemesi değil bir HESAP KAPANIŞIDIR; vitrin dili sahte kıtlıktır',
   },
   {
     madde: 'Yeni bir "ladder" sözcüğü oyuncu diline sokmak',

@@ -12,7 +12,8 @@
  *  3. TR gövde Türkçedir (EN sözcük yok) ve EN'in iddiasını veriyle taşır:
  *     "en hafif kese" / "en zengin kese" / "en uzun hedef" yalnız uç değerde
  *     (modifier-durustlugu 2 · 3'ün TR ikizi). Sözler iOS TR ile aynı:
- *     kese (`daily.ch.reachTarget`), tahta (`daily.ch.subtitle`).
+ *     kese (`daily.ch.reachTarget`); EN "board" = haftanın hedef + kese
+ *     listesi → pano (KARAR 59 n görev panosu; `tests/sk/tr-pano.test.ts`).
  */
 import { DAILY_CHALLENGE_MODIFIERS } from '../../src/features/daily-challenge/daily-challenge.config';
 
