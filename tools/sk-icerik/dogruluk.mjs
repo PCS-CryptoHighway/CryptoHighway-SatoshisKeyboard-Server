@@ -2286,8 +2286,19 @@ export const DUZELTMELER = {
   },
 
   'lfa.page': {
-    kod: 'sk-lfk lfk.service.ts (laser/start·finish · focus/start·end·power · SkLfkItem düşüşü envantere) · laser-replay.rules.ts (koşu sunucuda yeniden oynanır, uymazsa VOID) · esyaDemirci + ve reforge kapalı: 409 FORGE_NOT_OPEN · NFT dönüşüm ucu YOK · kesim.kaynak.ts yalnız play + arcade (lfa kulvarının kesim kaynağı bağlı değil → ödeme yok) · S5-ⓘ 2026-10-02',
+    kod: 'sk-lfk lfk.service.ts (laser/start·finish · focus/start·end·power · SkLfkItem düşüşü envantere) · laser-replay.rules.ts (koşu sunucuda yeniden oynanır, uymazsa VOID) · esyaDemirci + ve reforge kapalı: 409 FORGE_NOT_OPEN · NFT dönüşüm ucu YOK · kesim.kaynak.ts yalnız play + arcade (lfa kulvarının kesim kaynağı bağlı değil → ödeme yok) · S5-ⓘ 2026-10-02 · KARAR 57 K1/K3 + 73 (b′): SK /lfk koşusu (sk-lfk, SkLfkItem) her yüzeyde LFK — M0 "SK › LFK", iOS, web w-tr-ayna 0c24919; "Laser Focus Again"/"LFA" CH 1.3’ün ayrı oyunu',
     alanlar: {
+      baslik: { once: 'Laser Focus Again', sonra: 'LFK' },
+      dengeler: {
+        once: [
+          'A script presses keys faster than any hand: reflex rewards invite bots, so drops and the board need anti-bot checks.',
+          'Better items score more, inside LFA only.',
+        ],
+        sonra: [
+          'A script presses keys faster than any hand: reflex rewards invite bots, so drops and the board need anti-bot checks.',
+          'Better items score more, inside LFK only.',
+        ],
+      },
       prototip: {
         once: 'Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.',
         sonra: 'On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.',
@@ -2303,8 +2314,8 @@ export const DUZELTMELER = {
         sonra: [
           'Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
           'Focus: a timed, intense trading session locked onto one coin.',
-          'The better the combo, the higher the drop chance: gold and LFA items fall.',
-          'LFA items have passive and active powers that work only inside LFA; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
+          'The better the combo, the higher the drop chance: gold and LFK items fall.',
+          'LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
           'Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting.',
         ],
       },
@@ -2312,11 +2323,29 @@ export const DUZELTMELER = {
   },
 
   'lfa.drops': {
-    kod: 'lfa.rules.ts rollDrop (tohum + kombo; force = ilk eşya kesin) · laser-replay.rules.ts (10’un katında, koşu başına en çok 4) · lfk.service.ts SkLfkItem yaratır, kese gold SK_LFK_REWARD’a eklenir',
+    kod: 'lfa.rules.ts rollDrop (tohum + kombo; force = ilk eşya kesin) · laser-replay.rules.ts (10’un katında, koşu başına en çok 4) · lfk.service.ts SkLfkItem yaratır, kese gold SK_LFK_REWARD’a eklenir · KARAR 57 K1/K3 + 73 (b′): SK /lfk koşusu (sk-lfk, SkLfkItem) her yüzeyde LFK — M0 "SK › LFK", iOS, web w-tr-ayna 0c24919; "Laser Focus Again"/"LFA" CH 1.3’ün ayrı oyunu',
     alanlar: {
+      nedir: {
+        once: 'Gold pouches and LFA items, better with a better combo.',
+        sonra: 'Gold pouches and LFK items, better with a better combo.',
+      },
+      nasil: {
+        once: [
+          'Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
+          'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
+          'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
+          'Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
+        ],
+        sonra: [
+          'Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
+          'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
+          'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
+          'Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
+        ],
+      },
       prototip: {
         once: 'Seeded rolls you can’t choose; the presenter can force a relic.',
-        sonra: 'On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFA items; pouch gold is added to the run’s gold.',
+        sonra: 'On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFK items; pouch gold is added to the run’s gold.',
       },
     },
   },
@@ -2466,8 +2495,10 @@ export const DUZELTMELER = {
   },
 
   'lfa.board': {
-    kod: 'board.reader.ts (bugün 00:00 UTC’den; en iyi DONE koşu ya da seans; ilk 20; /sk/lfk/me › board) · kesim.kaynak.ts yalnız play + arcade (lfa kulvarının kesim kaynağı bağlı değil → ödeme yok)',
+    kod: 'board.reader.ts (bugün 00:00 UTC’den; en iyi DONE koşu ya da seans; ilk 20; /sk/lfk/me › board) · kesim.kaynak.ts yalnız play + arcade (lfa kulvarının kesim kaynağı bağlı değil → ödeme yok) · KARAR 57 K1/K3 + 73 (b′): SK /lfk koşusu (sk-lfk, SkLfkItem) her yüzeyde LFK — M0 "SK › LFK", iOS, web w-tr-ayna 0c24919; "Laser Focus Again"/"LFA" CH 1.3’ün ayrı oyunu',
     alanlar: {
+      baslik: { once: 'LFA board', sonra: 'LFK board' },
+      nedir: { once: 'Today’s best LFA score.', sonra: 'Today’s best LFK score.' },
       prototip: {
         once: 'In-game pools: 400 H2O and 250 gold a day; in-game players. The cutoff pays H2O and gold only; board cosmetics aren’t included here.',
         sonra: 'On the game server: real players ranked by their best run or session today; the top 20 are shown. The daily cutoff doesn’t pay this board yet.',
@@ -4005,8 +4036,10 @@ export const DUZELTMELER = {
   // Test: tests/sk/m4-bilgi-dogrulugu.test.ts.
 
   'lfa.items': {
-    kod: 'prisma SkLfkItem (sezon/seri alanı YOK · nftItemId boş) · NFT dönüşüm ucu YOK',
+    kod: 'prisma SkLfkItem (sezon/seri alanı YOK · nftItemId boş) · NFT dönüşüm ucu YOK · KARAR 57 K1/K3 + 73 (b′): SK /lfk koşusu (sk-lfk, SkLfkItem) her yüzeyde LFK — M0 "SK › LFK", iOS, web w-tr-ayna 0c24919; "Laser Focus Again"/"LFA" CH 1.3’ün ayrı oyunu',
     alanlar: {
+      baslik: { once: 'LFA items', sonra: 'LFK items' },
+      nedir: { once: 'Items with powers that work only inside LFA.', sonra: 'Items with powers that work only inside LFK.' },
       nasil: {
         once: [
           'Five kinds: Focus Lens, Laser Diode, Keycap Sigil, Heat Sink and Steady Scope.',

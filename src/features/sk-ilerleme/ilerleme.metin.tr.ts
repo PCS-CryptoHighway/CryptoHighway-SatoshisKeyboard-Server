@@ -37,7 +37,7 @@ export const YOL_TR: Record<string, Metin> = {
   'merge-fall': { title: 'Kısa bir Merge Fall', body: 'Düşen tuş kapakları birleşir. İlk kozmetik düşüşü.' },
   ancient: { title: 'Deneme Ancient açılır', body: 'Aşınmış koyu metal, sabit bir ışık, 25x’e kadar.' },
   duel: { title: 'PvP düellosu', body: 'Bire bir, üç dakika, ELO ortada.' },
-  lfa: { title: 'Laser Focus Again', body: 'Tuş kapaklarında yanan hedefler, ardından bir odak seansı.' },
+  lfa: { title: 'LFK', body: 'Tuş kapaklarında yanan hedefler, ardından bir odak seansı.' },
   craft: { title: 'Ranked’den bir tat', body: 'Ekran sessizleşir. Deneme klavyeleri burada sayılmaz.' },
   legendary: { title: 'Deneme Legendary açılır', body: 'Parlayan kazınmış kod satırları, 50x’e kadar.' },
   manipulation: { title: 'Manipülasyon modu', body: 'Sanal bir token lansmanı, bir balina pompası, bir rug.' },
