@@ -22,6 +22,11 @@ dokunulmaz.
   M16 bekleyen listesinde EN'de olmayan anahtar   → I2 PARİTE
   M17 biçim dizesinde iOS `%%` kaçışı geri döner  → I4 BİÇİM
   M18 `%%d`: kaçışın ardındaki harf belirteç sanılmasın, `%%` yine yakalansın → I4 BİÇİM
+  M19 onaysiz girdisinin TR'si silinir (TR yok → bekleyen'dir)  → I7 ONAYSIZ   (Blok 104)
+  M20 onaysiz girdisi bekleyen'e de yazılır (iki defter kesişir) → I7 ONAYSIZ
+  M21 onaysiz'de EN'de olmayan anahtar (bayat defter)             → I7 ONAYSIZ
+  M22 onaysiz girdisi yinelenir                                   → I7 ONAYSIZ
+  M23 onaysiz'de EN+TR'si olan anahtar (izinli)                   → YEŞİL değil KONTROL
 
 KONTROL: dokunulmamış kopya YEŞİL kalmalı.
 
@@ -126,6 +131,36 @@ def m_bekleyen_yetim(k):
     _bekleyen(k, ["bar:yok.boyle.anahtar"])
 
 
+def _onaysiz(k, liste):
+    js(k / "index.json", lambda d: d["i18n"].__setitem__("onaysiz", {"tr": liste}))
+
+
+def m_onaysiz_tr_yok(k):
+    anahtar = ilk(js(k / "i18n/tr/bar.json"))
+    js(k / "i18n/tr/bar.json", lambda d: d.pop(anahtar))
+    _onaysiz(k, [f"bar:{anahtar}"])
+
+
+def m_onaysiz_bekleyen(k):
+    anahtar = ilk(js(k / "i18n/tr/bar.json"))
+    js(k / "i18n/tr/bar.json", lambda d: d.pop(anahtar))
+    _bekleyen(k, [f"bar:{anahtar}"])
+    _onaysiz(k, [f"bar:{anahtar}"])
+
+
+def m_onaysiz_yetim(k):
+    _onaysiz(k, ["bar:yok.boyle.anahtar"])
+
+
+def m_onaysiz_yinele(k):
+    anahtar = ilk(js(k / "i18n/tr/bar.json"))
+    _onaysiz(k, [f"bar:{anahtar}", f"bar:{anahtar}"])
+
+
+def m_onaysiz_izinli(k):  # kontrol: EN+TR'si olan anahtar defterde yeşil kalmalı
+    _onaysiz(k, [f"bar:{ilk(js(k / 'i18n/tr/bar.json'))}"])
+
+
 def m_yuzde(k):
     js(k / "i18n/tr/ajan.json", lambda d: d.__setitem__("trailingEtiketi", "Trailing stop %%{{p1}}"))
 
@@ -153,6 +188,11 @@ MUTASYONLAR = [
     ("M16", "bekleyen EN'de olmayan anahtar", m_bekleyen_yetim, 1, "I2 PARİTE"),
     ("M17", "biçim dizesinde iOS %% kaçışı", m_yuzde, 1, "I4 BİÇİM"),
     ("M18", "%%d kaçışı (belirteç sanılmadan) yakalanır", m_yuzde_d, 1, "iOS yüzde kaçışı"),
+    ("M19", "onaysiz girdisinin TR'si yok", m_onaysiz_tr_yok, 1, "I7 ONAYSIZ"),
+    ("M20", "onaysiz girdisi bekleyen'de de", m_onaysiz_bekleyen, 1, "I7 ONAYSIZ"),
+    ("M21", "onaysiz EN'de olmayan anahtar", m_onaysiz_yetim, 1, "I7 ONAYSIZ"),
+    ("M22", "onaysiz girdisi yinelenir", m_onaysiz_yinele, 1, "I7 ONAYSIZ"),
+    ("M23", "onaysiz EN+TR'si olan anahtar (izinli, KONTROL)", m_onaysiz_izinli, 0, "TR onaysız 1"),
 ]
 
 

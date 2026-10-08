@@ -1,13 +1,13 @@
 SK I18N EVİ · MUTASYON KARNESİ (S-A2 2026-09-28 · yeniden tohum 862 anahtar 2026-09-30)
 
-M0 · dokunulmamış kopya → YEŞİL  (✅ SK I18N PARİTE TUTUYOR — 864/864 anahtar EN+TR · TR bekleyen 0 · 24 grup · boş 0 · yer tutuculu 93 (EN=TR).)
+M0 · dokunulmamış kopya → YEŞİL  (✅ SK I18N PARİTE TUTUYOR — 998/998 anahtar EN+TR · TR bekleyen 0 · TR onaysız 56 · 27 grup · boş 0 · yer tutuculu 110 (EN=TR).)
 M1 · TR'den bir anahtar silinir
     ✓ çıkış 1 (beklenen 1) · 'I2 PARİTE' adıyla: EVET
       ✕ I2 PARİTE: bar:menu TR'de yok (bekleyen listesinde de değil)
 M2 · EN'e fazladan anahtar
     ✓ çıkış 1 (beklenen 1) · 'I2 PARİTE' adıyla: EVET
       ✕ I2 PARİTE: bar:yeni.anahtar TR'de yok (bekleyen listesinde de değil)
-      ✕ I6 MANİFEST: anahtar 864 ≠ dosyalarda 865
+      ✕ I6 MANİFEST: anahtar 998 ≠ dosyalarda 999
 M3 · TR değeri boş
     ✓ çıkış 1 (beklenen 1) · 'I3 BOŞ' adıyla: EVET
       ✕ I3 BOŞ: tr/cip:achievements
@@ -33,7 +33,7 @@ M9 · TR yer tutucusu düşer
       ✕ I5 YER TUTUCU: iz:sonOlcum EN ['p1'] ≠ TR []
 M10 · manifest toplamı elle
     ✓ çıkış 1 (beklenen 1) · 'I6 MANİFEST' adıyla: EVET
-      ✕ I6 MANİFEST: anahtar 245 ≠ dosyalarda 864
+      ✕ I6 MANİFEST: anahtar 245 ≠ dosyalarda 998
 M11 · manifest grup sayısı elle
     ✓ çıkış 1 (beklenen 1) · 'I6 MANİFEST' adıyla: EVET
       ✕ I6 MANİFEST: grup sayıları dosyalarla ayrışıyor [('bar', 6), ('bar', 7)]
@@ -42,7 +42,7 @@ M12 · manifest yerTutucu eksik
       ✕ I5 YER TUTUCU: manifest ['iz:sonOlcum'] dosyalarla ayrışıyor
 M13 · EN klasörü yok
     ✓ çıkış 2 (beklenen 2) · 'ÖLÇÜLEMEDİ' adıyla: EVET
-      ⚠️  ÖLÇÜLEMEDİ — /private/var/folders/c8/29ktcdbx5916x5_r5b0q95b00000gq/T/tmpfflrjsio/kok/src/content/sk/i18n/en ya da index.json yok. Temiz DEĞİL.
+      ⚠️  ÖLÇÜLEMEDİ — /private/var/folders/c8/29ktcdbx5916x5_r5b0q95b00000gq/T/tmpihxvovv_/kok/src/content/sk/i18n/en ya da index.json yok. Temiz DEĞİL.
 M14 · TR eksik ama bekleyen listesinde (izinli, KONTROL)
     ✓ çıkış 0 (beklenen 0) · 'TR bekleyen 1' adıyla: EVET
 M15 · bekleyen listede ama TR'de duruyor
@@ -57,5 +57,21 @@ M17 · biçim dizesinde iOS %% kaçışı
 M18 · %%d kaçışı (belirteç sanılmadan) yakalanır
     ✓ çıkış 1 (beklenen 1) · 'iOS yüzde kaçışı' adıyla: EVET
       ✕ I4 BİÇİM: tr/ajan:trailingEtiketi iOS yüzde kaçışı %% kalmış “Trailing stop %%done {{p1}}”
+M19 · onaysiz girdisinin TR'si yok
+    ✓ çıkış 1 (beklenen 1) · 'I7 ONAYSIZ' adıyla: EVET
+      ✕ I7 ONAYSIZ: bar:menu TR'de yok (TR'si olmayan anahtar bekleyen'dir, onaysız değil)
+      ✕ I2 PARİTE: bar:menu TR'de yok (bekleyen listesinde de değil)
+M20 · onaysiz girdisi bekleyen'de de
+    ✓ çıkış 1 (beklenen 1) · 'I7 ONAYSIZ' adıyla: EVET
+      ✕ I7 ONAYSIZ: bar:menu TR'de yok (TR'si olmayan anahtar bekleyen'dir, onaysız değil)
+      ✕ I7 ONAYSIZ: bar:menu bekleyen'de de var (iki defter kesişemez)
+M21 · onaysiz EN'de olmayan anahtar
+    ✓ çıkış 1 (beklenen 1) · 'I7 ONAYSIZ' adıyla: EVET
+      ✕ I7 ONAYSIZ: bar:yok.boyle.anahtar EN'de yok (bayat defter)
+M22 · onaysiz girdisi yinelenir
+    ✓ çıkış 1 (beklenen 1) · 'I7 ONAYSIZ' adıyla: EVET
+      ✕ I7 ONAYSIZ: bar:menu yineleniyor
+M23 · onaysiz EN+TR'si olan anahtar (izinli, KONTROL)
+    ✓ çıkış 0 (beklenen 0) · 'TR onaysız 1' adıyla: EVET
 
-SONUÇ: 18/18 mutasyon yakalandı · kontrol + mutasyon kaçağı 0
+SONUÇ: 23/23 mutasyon yakalandı · kontrol + mutasyon kaçağı 0

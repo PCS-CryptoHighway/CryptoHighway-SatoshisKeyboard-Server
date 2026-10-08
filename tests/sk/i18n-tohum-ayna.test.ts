@@ -14,6 +14,9 @@
  *   A4 geri çevirim (üreticiden BAĞIMSIZ): JSON + manifest özgün belirteç →
  *      iOS ham değeri, anahtar anahtar, EN ve TR, bayt bayt
  *   A5 bekleyen TR uydurulmaz: listedeki anahtar iOS TR'de de TR JSON'da da yok
+ *   A6 onaysız TR gerçektir (Blok 104, KARAR 81): `onaysiz.tr`deki anahtar iOS
+ *      EN'de, iOS TR'de ve TR JSON'da VAR; bekleyen'de YOK (onaysız = "TR var,
+ *      onay yok"; bekleyen = "TR yok" — iki defter kesişmez, yazan onaylamaz)
  *
  * Server'da doğan gruplar (manifest › `i18n.serverDogumlu`, ör. `train` — TS-3
  * 2026-10-02): metin iOS'ta değil Server'da doğar; A2/A3 iOS sayımını onlarsız
@@ -87,6 +90,7 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
   const katalog: Record<Dil, Record<string, Record<string, string>>> = { en: {}, tr: {} };
   for (const dil of DILLER) for (const g of grupDosyalari(dil)) katalog[dil][g] = json(path.join(EV, dil, `${g}.json`));
   const bekleyen: string[] = manifest.bekleyen?.tr ?? [];
+  const onaysiz: string[] = manifest.onaysiz?.tr ?? [];
   const say = (dil: Dil) => Object.values(katalog[dil]).reduce((t, d) => t + Object.keys(d).length, 0);
   const serverDogumlu: string[] = manifest.serverDogumlu ?? [];
   const iosGrubu = (tam: string) => !serverDogumlu.includes(tam.split('.')[1]);
@@ -142,5 +146,17 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
       const [g, k] = [b.slice(0, b.indexOf(':')), b.slice(b.indexOf(':') + 1)];
       expect([b, ios.en.has(`sk.${g}.${k}`), ios.tr.has(`sk.${g}.${k}`), k in (katalog.tr[g] ?? {})]).toEqual([b, true, false, false]);
     }
+  });
+
+  it('A6 · onaysız TR gerçektir: iOS EN + iOS TR + TR JSON\'da var, bekleyen\'de yok', () => {
+    const ayrisan = onaysiz
+      .map((o) => {
+        const [g, k] = [o.slice(0, o.indexOf(':')), o.slice(o.indexOf(':') + 1)];
+        const tam = `sk.${g}.${k}`;
+        const iosGrubuDegil = !iosGrubu(tam);
+        return [o, iosGrubuDegil || ios.en.has(tam), iosGrubuDegil || ios.tr.has(tam), k in (katalog.tr[g] ?? {}), bekleyen.includes(o)];
+      })
+      .filter((s) => s.slice(1).join() !== 'true,true,true,false');
+    expect(ayrisan).toEqual([]);
   });
 });

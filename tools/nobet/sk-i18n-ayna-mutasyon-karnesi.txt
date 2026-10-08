@@ -1,7 +1,7 @@
 SK I18N TOHUMU ↔ iOS · MUTASYON KARNESİ (2026-09-30)
 süit: tests/sk/i18n-tohum-ayna.test.ts
 
-T0 · KONTROL dokunulmamış ağaç → YEŞİL 6/6
+T0 · KONTROL dokunulmamış ağaç → YEŞİL 7/7
 T1 · eski 244'lük katalog geri döner
     ✓ kırmızı ['A1', 'A2', 'A3', 'A4'] (beklenen ⊇ ['A1', 'A2', 'A3', 'A4'])
       SyntaxError: Unexpected end of JSON input
@@ -21,7 +21,14 @@ T8 · iOS okunamaz
     ✓ kırmızı ['SÜİT'] (beklenen ⊇ ['SÜİT'])
       ölçülemedi: /yok/boyle/bir/ios/CryptoHighway/Localization/en.lproj/Localizable.strings yok (CHW_IOS_KOK?) — temiz DEĞİL
 T9 · Server'da doğan grubun TR anahtarı silinir
-    ✓ kırmızı ['A1', 'A2'] (beklenen ⊇ ['A1'])
+    ✓ kırmızı ['A1', 'A2', 'A4'] (beklenen ⊇ ['A1'])
+      SyntaxError: Unexpected end of JSON input
+T10 · onaysız anahtarın TR JSON satırı silinir
+    ✓ kırmızı ['A1', 'A2', 'A4', 'A6'] (beklenen ⊇ ['A1', 'A2', 'A4', 'A6'])
+T11 · onaysız anahtar bekleyen'e de yazılır
+    ✓ kırmızı ['A1', 'A2', 'A5', 'A6'] (beklenen ⊇ ['A1', 'A5', 'A6'])
+T12 · onaysız defterine iOS'ta olmayan anahtar girer
+    ✓ kırmızı ['A1', 'A6'] (beklenen ⊇ ['A1', 'A6'])
       SyntaxError: Unexpected end of JSON input
 
-SONUÇ: 9/9 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET
+SONUÇ: 12/12 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET

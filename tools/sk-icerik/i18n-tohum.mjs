@@ -32,6 +32,14 @@
  *   uydurulmaz; manifest › `i18n.bekleyen.tr` listesine girer (tüketici EN
  *   gösterir). Nöbet I2 yalnız bu listedekileri eksik kabul eder.
  *   Sıra iOS dosyasındaki sıradır (ayna farkı okunur kalsın).
+ *   TR ONAYSIZ (Blok 104, 2026-10-08, DERSLER KARAR 81): iOS'ta TR'si VAR ama
+ *   onayı olmayan anahtar (yazan onaylamaz — KARAR 23 dil kapısı) `bekleyen`e
+ *   GİRMEZ (bekleyen = "TR yok"; A5 onu iOS TR'de de arar). TR satırı TR
+ *   dosyasına yazılır (tüketici TR gösterir, iOS = Server bayt bayt), onay
+ *   durumu AYRI defterde durur: manifest › `i18n.onaysiz.tr` = [`grup:anahtar`].
+ *   Bu liste iOS'tan TÜREMEZ: betik onu mevcut manifestten TAŞIR ve denetler
+ *   (her girdi EN'de ve TR'de olmalı, bekleyen'le kesişmemeli; bayat girdi
+ *   hata — sessizce budanmaz). Onay = okuyan oturumun satırı listeden çıkarması.
  *
  * ═══ SERVER'DA DOĞAN GRUPLAR (TS-3, 2026-10-02) ═════════════════════════
  *   `SERVER_DOGUMLU` gruplarının metni iOS'ta değil BURADA doğar (yön baştan
@@ -163,7 +171,27 @@ function cikar() {
   // TR grup dosyası EN'in grup sırasını izler (EN'de olup TR'de hiç olmayan grup boş dosya olarak yazılır).
   katalog.tr = Object.fromEntries(Object.keys(katalog.en).map((g) => [g, katalog.tr[g] ?? {}]));
   serverGruplariniEkle(katalog, yerTutucu, sayilar);
-  return { katalog, yerTutucu, sayilar, bekleyen };
+  const onaysiz = onaysizDefteri(katalog, bekleyen);
+  return { katalog, yerTutucu, sayilar, bekleyen, onaysiz };
+}
+
+/** `i18n.onaysiz.tr` mevcut manifestten taşınır (iOS'tan türemez) ve denetlenir; bayat girdi hatadır. */
+function onaysizDefteri(katalog, bekleyen) {
+  const mevcut = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')).i18n?.onaysiz?.tr : undefined;
+  const liste = Array.isArray(mevcut) ? mevcut : [];
+  const bekleyenKume = new Set(bekleyen);
+  const gorulen = new Set();
+  for (const girdi of liste) {
+    const i = typeof girdi === 'string' ? girdi.indexOf(':') : -1;
+    if (i <= 0) throw new Error(`onaysiz.tr: \`grup:anahtar\` değil: ${JSON.stringify(girdi)}`);
+    const [grup, anahtar] = [girdi.slice(0, i), girdi.slice(i + 1)];
+    if (gorulen.has(girdi)) throw new Error(`onaysiz.tr: yinelenen girdi ${girdi}`);
+    gorulen.add(girdi);
+    if (!(anahtar in (katalog.en[grup] ?? {}))) throw new Error(`onaysiz.tr: EN'de olmayan anahtar ${girdi} (bayat defter)`);
+    if (!(anahtar in (katalog.tr[grup] ?? {}))) throw new Error(`onaysiz.tr: TR'si olmayan anahtar ${girdi} — onaysız ≠ bekleyen (TR yok)`);
+    if (bekleyenKume.has(girdi)) throw new Error(`onaysiz.tr: ${girdi} bekleyen'de de var — iki defter kesişemez`);
+  }
+  return liste;
 }
 
 /** `{{pN}}` → iOS özgün belirteç listesi (dizedeki görünüş sırası). */
@@ -200,7 +228,7 @@ function serverGruplariniEkle(katalog, yerTutucu, sayilar) {
   }
 }
 
-function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen }) {
+function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz }) {
   const gruplar = Object.keys(katalog.en);
   return {
     uretim: 'tools/sk-icerik/i18n-tohum.mjs',
@@ -217,12 +245,14 @@ function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen }) {
       yerTutucu: '{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)',
       yuzde: 'yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen',
       bekleyen: 'iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)',
+      onaysiz: 'TR\'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS\'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez',
     },
     diller: DILLER,
     serverDogumlu: SERVER_DOGUMLU,
     anahtar: sayilar.en,
     grup: Object.fromEntries(gruplar.map((g) => [g, Object.keys(katalog.en[g]).length])),
     bekleyen: { tr: bekleyen },
+    onaysiz: { tr: onaysiz },
     yerTutucu,
   };
 }
@@ -233,7 +263,7 @@ const icerik = (m) => JSON.stringify({ ...m, kaynakIzi: undefined });
 function main() {
   const denetle = process.argv.includes('--denetle');
   const cikti = cikar();
-  const { katalog, yerTutucu, sayilar, bekleyen } = cikti;
+  const { katalog, yerTutucu, sayilar, bekleyen, onaysiz } = cikti;
   const gruplar = Object.keys(katalog.en);
   const manifest = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')) : {};
   const yeniI18n = manifestI18n(cikti);
@@ -267,11 +297,11 @@ function main() {
       }
     }
     if (icerik(manifest.i18n ?? {}) !== icerik(yeniI18n)) {
-      console.error('  ≠ index.json › i18n (sayılar / yerTutucu / bekleyen iOS ile aynı değil)');
+      console.error('  ≠ index.json › i18n (sayılar / yerTutucu / bekleyen / onaysiz iOS ile aynı değil)');
       fark++;
     }
     process.stdout.write(
-      JSON.stringify({ kaynak: IOS_REF ?? 'çalışma ağacı', anahtar: sayilar, grup: gruplar.length, bekleyen: { tr: bekleyen.length }, fark, anahtarFarki }) + '\n',
+      JSON.stringify({ kaynak: IOS_REF ?? 'çalışma ağacı', anahtar: sayilar, grup: gruplar.length, bekleyen: { tr: bekleyen.length }, onaysiz: { tr: onaysiz.length }, fark, anahtarFarki }) + '\n',
     );
     process.exit(fark === 0 ? 0 : 1);
   }
@@ -293,7 +323,7 @@ function main() {
   console.log(
     `✅ i18n tohumu (${IOS_REF ?? 'çalışma ağacı'}): EN ${sayilar.en} · TR ${sayilar.tr} anahtar · ${gruplar.length} grup ` +
       `(Server'da doğan: ${SERVER_DOGUMLU.join(', ')}) · ` +
-      `yer tutuculu ${Object.keys(yerTutucu).length} · TR bekleyen ${bekleyen.length}`,
+      `yer tutuculu ${Object.keys(yerTutucu).length} · TR bekleyen ${bekleyen.length} · TR onaysız ${onaysiz.length}`,
   );
 }
 

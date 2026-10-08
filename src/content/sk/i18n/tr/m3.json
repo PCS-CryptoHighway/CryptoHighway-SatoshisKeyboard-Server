@@ -119,11 +119,9 @@
  "piyasa.mezun.toplandi": "TOPLANDI /",
  "piyasa.once": "ÖNCE",
  "piyasa.pozisyon.bedel": "BEDEL",
- "piyasa.pozisyon.denemeBitti": "DENEME BİTTİ",
  "piyasa.pozisyon.giris": "GİRİŞ",
  "piyasa.pozisyon.kapandi": "KAPANDI",
  "piyasa.pozisyon.kapat": "KAPAT",
- "piyasa.pozisyon.klavyeKaybedildi": "KLAVYE KAYBEDİLDİ",
  "piyasa.pozisyon.likide": "LİKİDE EDİLDİ",
  "piyasa.pozisyon.liq": "LİKİDASYON",
  "piyasa.pozisyon.mark": "MARK",
@@ -140,5 +138,7 @@
  "piyasa.vested": "VESTED",
  "piyasa.emir.eksik": "ÖNCE FİYAT VE ADET GİR",
  "piyasa.form.eksik": "ÖNCE AD 2–24 · TICKER 2–8",
- "piyasa.serit.defter": "DEFTER"
+ "piyasa.serit.defter": "DEFTER",
+ "piyasa.pozisyon.denemeBitti": "DENEME BİTTİ",
+ "piyasa.pozisyon.klavyeKaybedildi": "KLAVYE KAYBEDİLDİ"
 }
