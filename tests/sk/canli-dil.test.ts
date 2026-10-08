@@ -233,6 +233,9 @@ describe('Canlı dil — rol kuralı: slogan kanonik, çip tek biçim', () => {
  *  · SK eşyalarının TR açıklaması var (ad çevrilmez). */
 const SK_KOK = path.join(KOK, 'content/sk');
 
+/** TR harf kuralıyla küçült: JS'in `/i` bayrağı "İ"yi "i" saymaz, "SERİ" kaçardı. */
+const trKucuk = (s: string): string => s.toLocaleLowerCase('tr');
+
 function eslesikDizeler(en: unknown, tr: unknown, yol: string, out: Array<[string, string, string]>): void {
   if (typeof en === 'string' && typeof tr === 'string') out.push([yol, en, tr]);
   else if (Array.isArray(en) && Array.isArray(tr)) en.forEach((v, i) => eslesikDizeler(v, tr[i], `${yol}[${i}]`, out));
@@ -287,14 +290,14 @@ describe('Canlı dil — rol kuralı 2: Train çipleri TR · Daily Streak (KARAR
     expect(ciftler.length).toBeGreaterThan(500);
     const bulgu: Bulgu[] = [];
     for (const [yol, en, trd] of ciftler) {
-      if (/günlük seri/i.test(trd)) bulgu.push([yol, trd]);
+      if (/günlük seri/.test(trKucuk(trd))) bulgu.push([yol, trd]);
       const rol = /streak/i.test(en) && !/round streak/i.test(en);
-      if (rol && /\bseri(?!\s*numara)/i.test(trd)) bulgu.push([yol, trd]);
+      if (rol && /\bseri(?!\s*numara)/.test(trKucuk(trd))) bulgu.push([yol, trd]);
       if (/Daily Streak/.test(en) && !/Daily Streak/.test(trd)) bulgu.push([yol, trd]);
     }
     // SK görev başlığı (quest ⓘ'si ile aynı görev) — TS'te duran TR metin.
     const ilerleme = fs.readFileSync(path.join(KOK, 'features/sk-ilerleme/ilerleme.metin.tr.ts'), 'utf8');
-    for (const satir of yorumsuz(ilerleme).split('\n')) if (/günlük seri|\bseriyi\b/i.test(satir)) bulgu.push(['ilerleme.metin.tr.ts', satir.trim()]);
+    for (const satir of yorumsuz(ilerleme).split('\n')) if (/günlük seri|\bseriyi\b/.test(trKucuk(satir))) bulgu.push(['ilerleme.metin.tr.ts', satir.trim()]);
     expect(bulgu.map(([y, s]) => [y, s.slice(0, 120)])).toEqual([]);
     // Başka anlamlar kalır (rol kuralı onları yemesin).
     const arcade = JSON.parse(fs.readFileSync(path.join(SK_KOK, 'info-tr/arcade.icerik.tr.json'), 'utf8')).sayfalar;
@@ -354,7 +357,7 @@ describe('Canlı dil — rol kuralı 3: CH defterlerinde Streak (KARAR 64) · Da
     }
     expect(ciftler.length).toBeGreaterThan(100);
     const bulgu = ciftler
-      .filter(([, en, tr]) => /streak/i.test(en) && /\bseri(?!\s*numara)/i.test(tr))
+      .filter(([, en, tr]) => /streak/i.test(en) && /\bseri(?!\s*numara)/.test(trKucuk(tr)))
       .map(([y, , tr]) => [y, tr.slice(0, 120)]);
     expect(bulgu).toEqual([]);
     // Ayrı rol korunur: koşu serisi (EN series) TR'de "seri" kalır.
@@ -362,6 +365,14 @@ describe('Canlı dil — rol kuralı 3: CH defterlerinde Streak (KARAR 64) · Da
     // Sefer slot 1 kanalı STREAK (currentStreak) → TR Streak (KARAR 64 c).
     const slot1 = SEFER_ICERIK.SEFER_SLOTLARI.find(s => s.kod === 'SLOT_1')!;
     expect([slot1.kanal, slot1.acilisTr]).toEqual(['STREAK', "Streak'in ilk gününde açılır."]);
+    // Streak kanalının EN cümlesi sayacı "chain" diye anmaz: CH'de chain zincir
+    // sayacıdır (SLOT_3, kalibrasyon). Denetim 2026-10-08 (b).
+    for (const s of SEFER_ICERIK.SEFER_SLOTLARI.filter(x => x.kanal === 'STREAK')) {
+      expect([s.kod, /\bchains?\b/i.test(s.acilisEn), /\bstreak\b/i.test(s.acilisEn)]).toEqual([s.kod, false, true]);
+    }
+    expect(SEFER_ICERIK.SEFER_SLOTLARI.find(x => x.kod === 'SLOT_1')!.acilisEn).toBe('Open on the first day of your streak.');
+    // Kısa ad STREAK iki dilde (KARAR 60): Sefer kırılım etiketi.
+    expect([SEFER_ICERIK.SEFER_METINLERI.kirilimSeriEn, SEFER_ICERIK.SEFER_METINLERI.kirilimSeriTr]).toEqual(['STREAK', 'STREAK']);
   });
 
   it('YASAK_ERTELEME genişledi: "Streak dondur" + "Streak\'i dondur", eski "seri dondur" de kalır', () => {

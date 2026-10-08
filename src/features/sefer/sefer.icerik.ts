@@ -298,7 +298,7 @@ export const SEFER_SLOTLARI: readonly SeferSlotu[] = [
     tr: 'BİRİNCİ SLOT',
     kanal: 'STREAK',
     kanalKaniti: 'mission.progress.service.ts#recordActivity → currentStreak ≥ 1',
-    acilisEn: 'Open on your first day of the chain.',
+    acilisEn: 'Open on the first day of your streak.',
     acilisTr: "Streak'in ilk gününde açılır.",
   },
   {
@@ -366,7 +366,7 @@ export const SEFER_METINLERI = {
   kirilimKademeEn: 'TIER',
   kirilimKademeTr: 'KADEME',
   kirilimSeriEn: 'STREAK',
-  kirilimSeriTr: 'SERİ',
+  kirilimSeriTr: 'STREAK',
   kirilimSiralamaEn: 'RANK',
   kirilimSiralamaTr: 'SIRALAMA',
   kirilimTabanEn: 'BASE RATE',
