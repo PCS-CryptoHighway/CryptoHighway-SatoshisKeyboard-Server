@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""ÇARPAN GLİFİ NÖBETİ — mutasyon koşumu (DERSLER KARAR 62 · S-info-x · 2026-10-08).
+"""ÇARPAN GLİFİ NÖBETİ — mutasyon koşumu (DERSLER KARAR 62 · S-info-x · 2026-10-08;
+M20–M26 + K3–K4 Blok 75 `sk-carpan-x`: dil önekli alanlar ve `'a' + 'b'`).
 
 Nöbetler (DB'siz): `tests/icerik/carpan-glifi-nobet.test.ts` + Train zili
 `tests/sk/train-zil-metni.test.ts` (K6 sanal $: `tur.service` `dolar()` →
@@ -25,6 +26,7 @@ KOK = Path(__file__).resolve().parents[2]
 NOBETLER = ["tests/icerik/carpan-glifi-nobet.test.ts", "tests/sk/train-zil-metni.test.ts"]
 KUNYE = "src/features/items/kunye/kunye.katalog.ts"
 BALON = "src/content/sk/kaynak-izi/kayit.json"
+GUN_DEFTERI = "src/content/gun-defteri/gun-defteri.icerik.ts"
 
 # (ad, beklenen, kural, dosya, eski, yeni)
 MUTASYONLAR = [
@@ -62,10 +64,28 @@ MUTASYONLAR = [
      "const m = sanalDolarMetni(p1x, dil);", "const m = `${p1x < 0 ? '-' : ''}$${(Math.abs(p1x) / 100).toFixed(2)}`; void dil;"),
     ("M19", "KIRMIZI", "K6 · Train zili $ iki kez (KARAR 52 g)", "src/features/sk-train/zil.metni.ts",
      "isaretliSanalDolar(Number(tur.netP1x), dil)} · ${ROL_TERIMI[dil]}`", "isaretliSanalDolar(Number(tur.netP1x), dil)} ${ROL_TERIMI[dil]}`"),
+    ("M20", "KIRMIZI", "b · Gün Defteri enMetin önde × (Blok 75)", GUN_DEFTERI,
+     "During a 2x window", "During a ×2 window"),
+    ("M21", "KIRMIZI", "b · Gün Defteri trMetin önde × (Blok 75)", GUN_DEFTERI,
+     "2x penceresinde", "×2 penceresinde"),
+    ("M22", "KIRMIZI", "b · enMetin 2. parça ('a' + 'b')", GUN_DEFTERI,
+     "'cap stays exactly where it was.'", "'cap stays at ×1 exactly where it was.'"),
+    ("M23", "KIRMIZI", "b · trMetin 2. parça ('a' + 'b')", GUN_DEFTERI,
+     "'tavan olduğu yerde kalır.'", "'tavan 1× olduğu yerde kalır.'"),
+    ("M24", "KIRMIZI", "c · enSaat önde x", GUN_DEFTERI,
+     "enSaat: 'Turns at 00:00 UTC.'", "enSaat: 'Turns x2 at 00:00 UTC.'"),
+    ("M25", "KIRMIZI", "b · trEtiket sonda ×", GUN_DEFTERI,
+     "trEtiket: 'KAÇIRILDI'", "trEtiket: 'KAÇIRILDI 2×'"),
+    ("M26", "KIRMIZI", "b · başka içerik dosyasında trMetin ×", "src/content/agirlik-kapisi/agirlik-kapisi.icerik.ts",
+     "trMetin: 'AĞIRLIK KAPISI'", "trMetin: 'AĞIRLIK KAPISI ×2'"),
     ("K1", "YESIL", "KONTROL: kararRef (oyuncu dışı) yapışık ×", "src/content/sk/info/overlay.icerik.json",
      "12 × 0,5 s", "12×0,5 s"),
     ("K2", "YESIL", "KONTROL: boşluklu aritmetik serbest", "src/content/sk/info-tr/terminal.icerik.tr.json",
      "Fun: kaldıraç × 1 gold", "Fun: kaldıraç × 2 gold"),
+    ("K3", "YESIL", "KONTROL: dilsiz kod alanı (kaynakSembolu) ×", GUN_DEFTERI,
+     "kaynakSembolu: 'bugunkuZincir'", "kaynakSembolu: 'bugunkuZincir×2'"),
+    ("K4", "YESIL", "KONTROL: kod yorumu ×", GUN_DEFTERI,
+     "olayın DEĞERİ değişir.", "olayın DEĞERİ ×2 değişir."),
 ]
 
 
