@@ -20,7 +20,7 @@
    "baslik": "gold",
    "nedir": "Evrensel yakıt. Zincir dışı ve devredilemez.",
    "nasil": [
-    "Tasarım, henüz oyunda değil: Fun pili 1x kaldıraç başına 1 gold; Ranked pili 1x başına 1 gold + 1 H2O.",
+    "Tasarım, henüz oyunda değil: Fun bataryası 1x kaldıraç başına 1 gold; Ranked bataryası 1x başına 1 gold + 1 H2O.",
     "Bugünkü kaynaklar: bir kerelik başlangıç paketi (300 gold), First Strike'ın, davetler (arkadaşın Apple ya da Google ile bağlanıp oynayınca), Daily Streak'in günlük talebi, liderlik tablosu ödülleri ve satın almalar. Tasarım, henüz oyunda değil: görevler, Quantum Reforge kilometre taşları, LFA kombo niteliği, seans süresi ve etkinlikler.",
     "Günlük giriş gold'u yok, çünkü bot çiftliklerini o besler."
    ],
@@ -30,7 +30,7 @@
    "baslik": "H2O · Su",
    "nedir": "Tasarım, henüz oyunda değil: klavyendeki AI'ı soğutan su, Solana'da sabit arzlı bir SPL token.",
    "nasil": [
-    "Bugün Scroll ve kozmetik paketlerine harcanır. Tasarım, henüz oyunda değil: Ranked pilleri ve eşyaları NFT olarak basmak.",
+    "Bugün Scroll ve kozmetik paketlerine harcanır. Tasarım, henüz oyunda değil: Ranked bataryalarını ve eşyaları NFT olarak basmak.",
     "Tasarım, henüz oyunda değil: harcanan H2O'nun hazineye dönüp yeniden satılması ya da Fun ödülü olarak ödenmesi; ağ ücretleri ve NFT basım maliyetinin şirkete gitmesi.",
     "Bugün başlangıç paketinden (40 H2O), günlük kesimin Fun ve Arcade tablolarından, ödüllü reklamdan (2 H2O, günde en çok 3) ve App Store satın almalarından (üç paket) kazanılır. Tasarım, henüz oyunda değil: öteki Fun modülü tabloları ve lansmanın Rewards Hub kampanyası."
    ],

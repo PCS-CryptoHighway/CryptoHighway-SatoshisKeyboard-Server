@@ -5,17 +5,17 @@
  "sayfalar": {
   "manip.page": {
    "baslik": "Manipülasyon modu",
-   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların çıkardığı sanal tokenları alıp sattığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
+   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal tokenları alıp sattığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
    "nasil": [
-    "Enstrümanlar bu oyunda gerçek oyuncuların çıkardığı sanal tokenlardır; burada başka hiçbir şey işlem görmez.",
+    "Enstrümanlar bu oyunda gerçek oyuncuların piyasaya sürdüğü sanal tokenlardır; burada başka hiçbir şey işlem görmez.",
     "Gerçek token ya da NFT el değiştirmez, canlı veri modlarına dokunulmaz.",
     "Herkes aynı piyasada işlem yapar. Kurgusal piyasa yapıcı yok: kimse emir vermediyse defter boştur ve bunu söyler.",
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
-    "Bağlanma eğrisiyle çıkış kurallarıyla sanal token lansmanları modun parçasıdır."
+    "Bağlanma eğrisi lansman kurallarıyla sanal token lansmanları modun parçasıdır."
    ],
    "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: emir defteri gerçek limit emirlerini taşır, şerit gerçek işlemleri gösterir, balina alarmı en büyük gerçek işlemlerdir. Uydurma kalabalık, piyasa yapıcı ya da balina yok.",
    "dengeler": [
-    "Örgütlü gruplar oyun içi fiyatı yönlendirip kârı birbirine taşıyabilir; token çıkarıp onu alan oyunculara karşı işlem yapmak bunu çok kolaylaştırır ve o kâr modülün H2O tablosuna ulaşabilir.",
+    "Örgütlü gruplar oyun içi fiyatı yönlendirip kârı birbirine taşıyabilir; token piyasaya sürüp onu alan oyunculara karşı işlem yapmak bunu çok kolaylaştırır ve o kâr modülün H2O tablosuna ulaşabilir.",
     "Yeni oyuncu Primal Ancient Legendary sahipleri arasında ezilebilir.",
     "Oyun içi fiyatlar gerçeklikten sapabilir.",
     "İlk sürümü büyütür."
@@ -23,14 +23,14 @@
   },
   "manip.copies": {
    "baslik": "Enstrümanlar",
-   "nedir": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların çıkardığı sanal tokenlar. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
+   "nedir": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların piyasaya sürdüğü sanal tokenlar. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
    "nasil": [
     "sKEYS, sH2O, sGOLD, sPAL ve öteki sanal kopyalar oyunda yok: karar yalnız gerçek oyuncu piyasaları, kasa fiyatlı enstrüman yok.",
     "Lansman tokenı almak KEYS'ine, gold'una, H2O'na ya da klavyelerine dokunmaz.",
     "Bir tokenın fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
     "Süresi dolan tokenlar (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olanlar kalır."
    ],
-   "prototip": "Oyun sunucusu: enstrüman listesi tam olarak aktif, MEZUN ya da RUG lansmanlardır. Kimse token çıkarmadıysa boştur.",
+   "prototip": "Oyun sunucusu: enstrüman listesi tam olarak aktif, MEZUN ya da RUG lansmanlardır. Kimse token piyasaya sürmediyse boştur.",
    "dengeler": [
     "Sığ bir tokenın fiyatı tek gerçek emirle çok oynayabilir."
    ]

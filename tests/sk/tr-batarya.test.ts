@@ -20,7 +20,7 @@
  *     alanın dize değerinde "pil" yok (yorum satırı bakılmaz).
  *  B4 LANSMAN — B1–B3 yüzeylerinde launch rolünün eski sözleri yok.
  *  B5 ÇAPA — iki karar sözü kendi yerinde durur: Terminal ⓘ başlığı
- *     "Batarya · AI Token Credit", overlay `tokendetail.how` "lansman çantası".
+ *     "Batarya · AI Token Credit", overlay `overlay.tokendetail` nasıl "lansman çantası".
  *  B6 VAKUM — taranan yüzey sayıları tabanın altına düşmez.
  *
  * "pil" büyük/küçük harf, çekim ekiyle (pili, pilleri, pillerini, Pil'i …);
@@ -148,7 +148,7 @@ describe('TR batarya + lansman — KARAR 59 a + 59 h', () => {
     const basliklar = jsonDegerleri(terminal).map(([, v]) => v);
     expect(basliklar).toContain('Batarya · AI Token Credit');
     const overlay = JSON.parse(readFileSync(join(BILGI, 'overlay.icerik.tr.json'), 'utf-8'));
-    const how = jsonDegerleri(overlay).filter(([k]) => k.startsWith('tokendetail.how'));
+    const how = jsonDegerleri(overlay).filter(([k]) => k.startsWith('sayfalar.overlay.tokendetail.nasil.'));
     expect(how.some(([, v]) => v.includes('lansman çantasını'))).toBe(true);
   });
 
