@@ -1398,7 +1398,7 @@ model ActiveMission {
   /// idempotent ekler (`IF NOT EXISTS`) ve FK'yi bağlar. Null serbest: CH_13
   /// satırları ve klavyesiz açılışlar null kalır; klavye silinirse SET NULL.
   /// (Birleşim: sütunun kendisi yukarıdaki M1-D bloğunda tanımlı — iki kez tanımlanamaz.)
-  skKeyboard  SkKeyboard? @relation(fields: [keyboardRef], references: [id], onDelete: SetNull)
+  skKeyboard SkKeyboard? @relation(fields: [keyboardRef], references: [id], onDelete: SetNull)
 
   @@unique([orderId])
   @@unique([userId, clientKey])
@@ -3082,17 +3082,17 @@ model LeaderboardRewardDistribution {
 // ===================== V3 MODELS =====================
 
 model UserBadge {
-  id              String   @id @default(uuid())
-  userId          String
-  slot            Int // 1=LFA, 2=Prompt, 3=CryptoHighway
-  paragon         Int      @default(1000)
-  sourceItemIds   String[] // Deprecated — artık kullanılmıyor
-  selectedPassive String? // Kullanıcının seçtiği pasif itemCode (sahip olunan havuz eşyası — KARAR 67)
+  id               String    @id @default(uuid())
+  userId           String
+  slot             Int // 1=LFA, 2=Prompt, 3=CryptoHighway
+  paragon          Int       @default(1000)
+  sourceItemIds    String[] // Deprecated — artık kullanılmıyor
+  selectedPassive  String? // Kullanıcının seçtiği pasif itemCode (sahip olunan havuz eşyası — KARAR 67)
   /// KARAR 67 (2026-10-07): pasif sahipsiz kalınca uyur; "uyuyor" bildirimi
   /// BİR KEZ atılır ve anı buraya yazılır. Pasif uyanınca NULL'a döner.
   dormantNoticedAt DateTime?
-  createdAt       DateTime @default(now())
-  updatedAt       DateTime @updatedAt
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -4593,36 +4593,36 @@ enum SkWalletProvider {
 ///   (sanal $ · gold · H2O) h.34 kararına bağlı — karar gelene kadar bu
 ///   tablo para taşımaz, SK bağlaması paket VERMEZ.
 model SkWallet {
-  userId         String            @id
+  userId           String            @id
   /// Bağlanan kimlik. `null` = henüz bağlanmadı.
-  provider       SkWalletProvider?
+  provider         SkWalletProvider?
   /// İlk bağlanma anı (sunucu saati). İLK YAZAN KAZANIR — ikinci bağlama
   /// bu satırı değiştirmez.
-  connectedAt    DateTime?
+  connectedAt      DateTime?
   /// "Not now" kaç kez seçildi — plan §0.3 önerisi: trial biterken bir kez
   /// daha sor. Kararı istemci verir; sayıyı sunucu tutar.
-  deferCount      Int               @default(0)
-  lastDeferredAt  DateTime?
+  deferCount       Int               @default(0)
+  lastDeferredAt   DateTime?
   /// SK (2.0) · M2 — zarın OYUNCU tohumu (commit-reveal). Boşsa ilk atışta
   /// `randomSeedHex(8)` yazılır; oyuncu değiştirirse sunucu tohumu zorla döner.
-  clientSeed      String?
+  clientSeed       String?
   /// Trial klavyelerin başladığı an (bağlanmada; S2-d yazar).
-  trialStartedAt  DateTime?
+  trialStartedAt   DateTime?
   /// Günlük tek replay'in UTC günü (epoch gün) ve kademesi.
-  trialReplayDay  Int?
-  trialReplayTier SkTier?
+  trialReplayDay   Int?
+  trialReplayTier  SkTier?
   /// G4 başlangıç kiti (`SK_STARTER_KIT`) verildiği an — hesap başına bir kez.
-  kitGrantedAt    DateTime?
+  kitGrantedAt     DateTime?
   /// S2-k hediye paketi: cüzdan başına bir kez ücretsiz Cosmetic Pack açıldığı an.
   giftPackOpenedAt DateTime?
   /// Hesap başına artan seri no sayacı (klavye/Master `#0001`).
-  serialCounter   Int               @default(0)
+  serialCounter    Int               @default(0)
   // M3-A (S3-A kesim, 2026-09-28; M2 §8.3a KARAR): KEYS bakiyesi, 1 KEYS = 1e8
   // keyUnits. Yalnız kesim basar (`SK_CUTOFF_REWARD`); el değiştirme M3-B/M2
   // yollarından `deltaKeyUnits` negatif/pozitif çiftiyle geçer.
-  keyUnits        BigInt            @default(0)
-  createdAt       DateTime          @default(now())
-  updatedAt       DateTime          @updatedAt
+  keyUnits         BigInt            @default(0)
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
@@ -4659,37 +4659,37 @@ enum SkStrikeDurum {
 /// ve hesap bakiyesinden DÜŞÜLMEZ (başlangıç paketi h.34'le ayrı gelir).
 /// Oyuncu başına aynı anda tek `OPEN` satır: göçteki kısmi tekil indeks.
 model SkStrike {
-  id          String        @id @default(cuid())
-  userId      String
-  side        String
-  marketId    String
-  status      SkStrikeDurum @default(OPEN)
+  id               String        @id @default(cuid())
+  userId           String
+  side             String
+  marketId         String
+  status           SkStrikeDurum @default(OPEN)
   /// `perps.rules` Position'ının tamamı — işaretleme ve kapanış onu okur.
-  position    Json
-  entryPrice  Float
-  markAtOpen  Float
-  margin      Float
-  leverage    Float
-  openedAt    DateTime
-  endsAt      DateTime
-  closedAt    DateTime?
+  position         Json
+  entryPrice       Float
+  markAtOpen       Float
+  margin           Float
+  leverage         Float
+  openedAt         DateTime
+  endsAt           DateTime
+  closedAt         DateTime?
   /// `manual` · `strike-timer` · (VOID'de) `price-offline`.
-  closeReason String?
-  exitPrice   Float?
-  pnlNet      Float?
-  pnlPct      Float?
-  won         Boolean?
+  closeReason      String?
+  exitPrice        Float?
+  pnlNet           Float?
+  pnlPct           Float?
+  won              Boolean?
   /// Bu strike'ın ödediği gold (hesabın yalnız ilk sonuçlanan strike'ı öder).
-  gold        Int           @default(0)
+  gold             Int           @default(0)
   /// KARAR 10 dökümü: brüt · maliyetler · başa baş · piyasa hareketi.
-  result      Json?
+  result           Json?
   /// S2-b' (2026-10-01): sonuçlanan strike'ın imzalı kaydı (terminalle AYNI kanon V2,
   /// Ed25519). Anahtar yoksa üçü birlikte null (K4); geriye dönük imza yok.
   signature        String?
   signatureKeyId   String?
   signatureVersion String?
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
+  createdAt        DateTime      @default(now())
+  updatedAt        DateTime      @updatedAt
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
@@ -4753,29 +4753,29 @@ model SkArcadeRound {
 /// iade (`sk-arcade-refund:<id>`). Oyuncu başına turda TEK giriş: tekil
 /// indeks (`ALREADY_IN`).
 model SkArcadeEntry {
-  id          String    @id @default(cuid())
-  roundId     String
-  userId      String
+  id           String    @id @default(cuid())
+  roundId      String
+  userId       String
   /// `up` · `down`
-  side        String
-  stake       Float
-  entryGold   Int
+  side         String
+  stake        Float
+  entryGold    Int
   /// Kilitte son havuzdan: kazanırsa 1 $ ne döner (kendi stake'i dâhil).
-  multiple    Float?
+  multiple     Float?
   /// `win` · `loss` · `refund` (beraberlik ya da VOID iadesi)
-  outcome     String?
-  winningSide String?
-  payout      Float?
-  profit      Float?
-  jackpot     Boolean?
+  outcome      String?
+  winningSide  String?
+  payout       Float?
+  profit       Float?
+  jackpot      Boolean?
   /// M3-A (add-only): giriş gold'u geri verildi mi. Yalnız VOID (tur koşmadı) true;
   /// beraberlik ve tek taraflı tur (D1 `refund`) stake'i iade eder, gold KALIR.
-  refundedGold Boolean  @default(false)
+  refundedGold Boolean   @default(false)
   /// Kilit anında CH seri kapısından (`recordActivity`) dönen gün; ölçülemezse null.
-  streakDays  Int?
-  settledAt   DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  streakDays   Int?
+  settledAt    DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
 
   round SkArcadeRound @relation(fields: [roundId], references: [id], onDelete: Cascade)
   user  User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -4864,7 +4864,7 @@ enum SkOneriDurumu {
 /// "no proposal this week" der. Sonuç TAVSİYEDİR: topluluk oylar, uygulamak
 /// karar sahibinindir.
 model SkProposal {
-  id                  String        @id @default(cuid())
+  id                  String            @id @default(cuid())
   /// theme · cosmetic · module · markets
   topic               String
   title               String
@@ -4873,20 +4873,20 @@ model SkProposal {
   endsAt              DateTime
   /// Tasarımın uygulama biçimi: `code` · `promise` (bilgi; bugün hepsi tavsiye).
   appliedBy           String
-  authoredBy          String        @default("reader")
+  authoredBy          String            @default("reader")
   /// Kaynak izi: hangi Reader kararı bu öneriyi yazdı.
   kararRef            String
-  status              SkOneriDurumu @default(OPEN)
+  status              SkOneriDurumu     @default(OPEN)
   /// Kapanışta: en ağır seçenek; beraberlikte null + `tie`.
   winnerOptionId      String?
   /// FK (2026-09-29): kazanan kendi seçeneklerinden biridir; seçenek giderse null.
   winnerOption        SkProposalOption? @relation("OneriKazanani", fields: [winnerOptionId], references: [id], onDelete: SetNull)
-  tie                 Boolean       @default(false)
+  tie                 Boolean           @default(false)
   totalWeightKeyUnits BigInt?
   voters              Int?
   settledAt           DateTime?
-  createdAt           DateTime      @default(now())
-  updatedAt           DateTime      @updatedAt
+  createdAt           DateTime          @default(now())
+  updatedAt           DateTime          @updatedAt
 
   options SkProposalOption[] @relation("OneriSecenekleri")
   votes   SkVote[]
@@ -4910,8 +4910,8 @@ model SkProposalOption {
   voters         Int?
   createdAt      DateTime @default(now())
 
-  proposal SkProposal @relation("OneriSecenekleri", fields: [proposalId], references: [id], onDelete: Cascade)
-  votes    SkVote[]
+  proposal     SkProposal   @relation("OneriSecenekleri", fields: [proposalId], references: [id], onDelete: Cascade)
+  votes        SkVote[]
   /// Bu seçeneğin kazandığı öneri (en çok bir; `SkProposal.winnerOptionId`).
   wonProposals SkProposal[] @relation("OneriKazanani")
 
@@ -5008,39 +5008,39 @@ enum SkEventDurumu {
 /// olayları gerçek çözüm kaynağı bağlanmadan bu tabloya girmez.
 model SkEventMarket {
   /// `crypto-line-<SYMBOL>-<resolvesAt ms>` — `etkinlik.rules.ts` › `piyasaKimligi`.
-  id           String        @id
+  id             String        @id
   /// M3'te yalnız `crypto-line`.
-  kind         String
+  kind           String
   /// `BTC` · `ETH` · `SOL` (canlı akış `market:ticks:<SYMBOL>:1s`).
-  symbol       String
+  symbol         String
   /// Binance çifti (`BTCUSDT`) — çözüm kaynağının adı.
-  pair         String
+  pair           String
   /// Çizgi: YES = `resolvesAt` fiyatı çizginin ÜSTÜNDE.
-  line         Float
+  line           Float
   /// Çizginin türediği canlı fiyat ve ölçüldüğü an (kaynak izi).
-  listPrice    Float
-  listPriceAt  DateTime
-  openAt       DateTime
-  lockAt       DateTime
-  resolvesAt   DateTime
-  status       SkEventDurumu @default(OPEN)
+  listPrice      Float
+  listPriceAt    DateTime
+  openAt         DateTime
+  lockAt         DateTime
+  resolvesAt     DateTime
+  status         SkEventDurumu @default(OPEN)
   /// `resolvesAt` ANININ canlı fiyatı (geç işlense bile) ve ölçüm anı.
   resolvePrice   Float?
   resolvePriceAt DateTime?
   /// Olayın sonucu: `yes` (çizginin üstü) · `no` (altı) · `flat` (tam çizgi).
   /// Pozisyonların iadesi (tam çizgi ya da kazanan tarafta stake yok) pozisyonda.
-  outcome      String?
+  outcome        String?
   /// Havuzlar P1X (100 P1X = 1 $, h.34): açıkken gerçek stake toplamı,
   /// kilitte DONAR.
-  poolYes      Int           @default(0)
-  poolNo       Int           @default(0)
+  poolYes        Int           @default(0)
+  poolNo         Int           @default(0)
   /// Kaynak izi: kuran (`system`) ve dayandığı kayıt kodları.
-  createdBy    String        @default("system")
-  sourceCodes  String[]
-  lockedAt     DateTime?
-  resolvedAt   DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
+  createdBy      String        @default("system")
+  sourceCodes    String[]
+  lockedAt       DateTime?
+  resolvedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
   positions SkEventPosition[]
 
@@ -5240,19 +5240,19 @@ model SkFeeClaim {
 /// `price × size` sanal $'ı rezerve eder (`reservedP1x`), SELL emri tokenı
 /// çantadan ayırır; eşleşme fiyat-zaman önceliğiyle, maker fiyatından.
 model SkManipOrder {
-  id          String            @id @default(cuid())
-  instrument  String
-  userId      String
-  side        SkTokenIslemYonu
-  price       Float
-  size        Float
-  filled      Float             @default(0)
-  reservedP1x Int               @default(0)
+  id           String            @id @default(cuid())
+  instrument   String
+  userId       String
+  side         SkTokenIslemYonu
+  price        Float
+  size         Float
+  filled       Float             @default(0)
+  reservedP1x  Int               @default(0)
   /// SELL emrinde çantadan emre taşınan orantılı maliyet (gerçekleşen kâr için; iptalde çantaya döner).
-  costBasisP1x Int              @default(0)
-  status      SkManipEmirDurumu @default(OPEN)
-  createdAt   DateTime          @default(now())
-  updatedAt   DateTime          @updatedAt
+  costBasisP1x Int               @default(0)
+  status       SkManipEmirDurumu @default(OPEN)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
 
   launch SkTokenLaunch @relation(fields: [instrument], references: [id], onDelete: Cascade)
   user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
@@ -5266,31 +5266,39 @@ model SkManipOrder {
 /// `openKey` = `<userId>:<instrument>` açıkken, kapanınca null (Prisma'nın
 /// kendi tekilliği; kısmi indeks gerekmez).
 model SkManipPosition {
-  id         String                @id @default(cuid())
-  instrument String
-  userId     String
+  id          String                @id @default(cuid())
+  instrument  String
+  userId      String
   /// `long` · `short`
-  side       String
-  marginP1x  Int
-  leverage   Float
-  qty        Float
-  entry      Float
-  liq        Float
-  gold       Int
-  status     SkManipPozisyonDurumu @default(OPEN)
-  openKey    String?               @unique
-  openedAt   DateTime
-  closedAt   DateTime?
-  closePrice Float?
-  pnlP1x     Int?
-  createdAt  DateTime              @default(now())
-  updatedAt  DateTime              @updatedAt
+  side        String
+  marginP1x   Int
+  leverage    Float
+  qty         Float
+  entry       Float
+  liq         Float
+  gold        Int
+  status      SkManipPozisyonDurumu @default(OPEN)
+  openKey     String?               @unique
+  openedAt    DateTime
+  closedAt    DateTime?
+  closePrice  Float?
+  pnlP1x      Int?
+  /// KARAR 75 (b): açılıştaki kuşanılmış klavye (`SkKeyboard.id`) ya da
+  /// `std-default` (klavye yokken K3 varsayılan yuvası, 1,0×). Bu sütundan
+  /// önce açılan satırlarda NULL — uydurulmaz. FK yok: varsayılan yuva bir
+  /// `SkKeyboard` değildir (terminalin `keyboardId` kavramı).
+  keyboardId  String?
+  /// KARAR 75 (b): `manual` · `liquidation` · `trial-ended`; eski satırlarda NULL.
+  closeReason String?
+  createdAt   DateTime              @default(now())
+  updatedAt   DateTime              @updatedAt
 
   launch SkTokenLaunch @relation(fields: [instrument], references: [id], onDelete: Cascade)
   user   User          @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([instrument, status])
   @@index([userId, status, openedAt])
+  @@index([status, keyboardId])
 }
 
 /// Gerçekleşen kâr/zarar (P1X): kapanan pozisyon, likidasyon, eğriye satış,
@@ -5609,22 +5617,22 @@ model SkLfkForgeLog {
 /// LASER koşusu: sunucu tohumu verir, istemci vuruş defterini yollar, sunucu
 /// koşuyu hedef tohumundan YENİDEN OYNAR (M4 §4.1); skor sunucu hesabıdır.
 model SkLfkRun {
-  id         String       @id @default(cuid())
-  userId     String
-  mode       SkLfkRunMode @default(LASER)
-  seed       String
-  startedAt  DateTime     @default(now())
-  finishedAt DateTime?
+  id          String       @id @default(cuid())
+  userId      String
+  mode        SkLfkRunMode @default(LASER)
+  seed        String
+  startedAt   DateTime     @default(now())
+  finishedAt  DateTime?
   /// `{ hits:[{i,tMs}], misses:[tMs], endedMs }` — istemci defteri, aynen.
-  hitsJson   Json?
-  points     Int?
-  quality    Float?
+  hitsJson    Json?
+  points      Int?
+  quality     Float?
   /// S · A · B · C (`LfaGrade`).
-  grade      String?
-  gold       Int?
-  dropItemId String?
-  status     SkRunStatus  @default(OPEN)
-  voidReason String?
+  grade       String?
+  gold        Int?
+  dropItemId  String?
+  status      SkRunStatus  @default(OPEN)
+  voidReason  String?
   /// S5-a: koşu BAŞINDA takılı eşyaların anlık görüntüsü (replay bunu okur; koşu içinde takas etkisiz).
   loadoutJson Json?
   /// S5-a: sunucu replay özeti `{hits, misses, wrong, maxCombo, avgReactionRatio, runGold, pouchGold, drops[], items[]}`; VOID'de `{reason, atMs, detail}`.
@@ -5740,27 +5748,27 @@ model SkArenaQueue {
 
 /// Düello: iki GERÇEK hesap; pozisyonlar `ActiveMission(matchContext=DUEL)`.
 model SkDuel {
-  id          String         @id @default(cuid())
-  aUserId     String
-  bUserId     String
-  durationS   Int
-  market      String
-  bankrollP1x Decimal        @db.Decimal(36, 6)
-  startedAt   DateTime       @default(now())
-  endsAt      DateTime
-  aEquityP1x  Decimal?       @db.Decimal(36, 6)
-  bEquityP1x  Decimal?       @db.Decimal(36, 6)
-  outcome     SkDuelOutcome?
-  eloDeltaA   Int?
-  eloDeltaB   Int?
-  goldA       Int?
-  goldB       Int?
-  pointsA     Int?
-  pointsB     Int?
-  status      SkDuelStatus   @default(LIVE)
+  id           String         @id @default(cuid())
+  aUserId      String
+  bUserId      String
+  durationS    Int
+  market       String
+  bankrollP1x  Decimal        @db.Decimal(36, 6)
+  startedAt    DateTime       @default(now())
+  endsAt       DateTime
+  aEquityP1x   Decimal?       @db.Decimal(36, 6)
+  bEquityP1x   Decimal?       @db.Decimal(36, 6)
+  outcome      SkDuelOutcome?
+  eloDeltaA    Int?
+  eloDeltaB    Int?
+  goldA        Int?
+  goldB        Int?
+  pointsA      Int?
+  pointsB      Int?
+  status       SkDuelStatus   @default(LIVE)
   /// Sonuç yazımının tek-sefer anahtarı (worker ile forfeit yarışır).
-  idempotency String?        @unique
-  voidReason  String?
+  idempotency  String?        @unique
+  voidReason   String?
   /// S5-c' (2026-10-02): taraf başına kuşanılmış klavyenin maç başındaki
   /// anlık görüntüsü — kademe (`standard`…), plus, kaldıraç, ödenen batarya
   /// (gold). Kuşanılmış klavye yoksa kademe/plus null, kaldıraç Fun 1,0×.
@@ -5981,28 +5989,28 @@ model SkRoll {
 /// Forge vuruşu kaydı. `strikeId` istemcinin idempotency anahtarı: aynı
 /// anahtar aynı cevabı döner (`resultJson`). Başarısızlıkta eşya yanmaz.
 model SkForgeLog {
-  id         String   @id @default(uuid())
-  userId     String
-  strikeId   String
-  keyboardId String
-  stepIndex  Int
-  fromTier   SkTier
-  fromPlus   Int
-  toTier     SkTier
-  toPlus     Int
-  boost      Boolean  @default(false)
-  copy       Boolean  @default(false)
-  costGold   Int      @default(0)
-  costP1x    Decimal  @default(0) @db.Decimal(36, 6)
-  costKeys   Decimal  @default(0) @db.Decimal(36, 0)
-  chanceBps  Int
-  rollId     String   @unique
+  id                 String   @id @default(uuid())
+  userId             String
+  strikeId           String
+  keyboardId         String
+  stepIndex          Int
+  fromTier           SkTier
+  fromPlus           Int
+  toTier             SkTier
+  toPlus             Int
+  boost              Boolean  @default(false)
+  copy               Boolean  @default(false)
+  costGold           Int      @default(0)
+  costP1x            Decimal  @default(0) @db.Decimal(36, 6)
+  costKeys           Decimal  @default(0) @db.Decimal(36, 0)
+  chanceBps          Int
+  rollId             String   @unique
   /// S2-k: harcanan aynı-eşya kopyasının `SkKeyboard.id`si; null = Copy Scroll.
   materialKeyboardId String?
-  success    Boolean
+  success            Boolean
   /// Vuruşun istemciye dönen cevabı — aynı `strikeId` bunu aynen alır.
-  resultJson Json?
-  createdAt  DateTime @default(now())
+  resultJson         Json?
+  createdAt          DateTime @default(now())
 
   user     User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   keyboard SkKeyboard @relation(fields: [keyboardId], references: [id], onDelete: Cascade)

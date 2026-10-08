@@ -4556,6 +4556,8 @@ CREATE TABLE "SkManipPosition" (
     "closedAt" TIMESTAMP(3),
     "closePrice" DOUBLE PRECISION,
     "pnlP1x" INTEGER,
+    "keyboardId" TEXT,
+    "closeReason" TEXT,
     "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
     "updatedAt" TIMESTAMP(3) NOT NULL,
 
@@ -4601,6 +4603,7 @@ CREATE INDEX "SkManipOrder_userId_createdAt_idx" ON "SkManipOrder"("userId", "cr
 CREATE UNIQUE INDEX "SkManipPosition_openKey_key" ON "SkManipPosition"("openKey");
 CREATE INDEX "SkManipPosition_instrument_status_idx" ON "SkManipPosition"("instrument", "status");
 CREATE INDEX "SkManipPosition_userId_status_openedAt_idx" ON "SkManipPosition"("userId", "status", "openedAt");
+CREATE INDEX "SkManipPosition_status_keyboardId_idx" ON "SkManipPosition"("status", "keyboardId");
 CREATE INDEX "SkManipRealized_day_userId_idx" ON "SkManipRealized"("day", "userId");
 CREATE INDEX "SkManipRealized_instrument_at_idx" ON "SkManipRealized"("instrument", "at");
 CREATE INDEX "SkManipImpact_instrument_at_idx" ON "SkManipImpact"("instrument", "at");

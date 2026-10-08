@@ -28,6 +28,12 @@
  *    fiyat bitiş anının tiki). Oyuncu hiç dönmese de pozisyon bitişte kapanır.
  *    Boot penceresi bunu da bekletir. Sorgu yalnız klavyeli izlenen
  *    pozisyonlar için (birincil anahtar listesi).
+ *  · KARAR 75 (b) (2026-10-08) MANİPÜLASYON DENEME BİTİŞİ: aynı nabızla
+ *    `manipDenemeTara` — deneme klavyesiyle açılmış manipülasyon pozisyonu
+ *    `trial-ended` ile kapanır (`sk-piyasa/manip.deneme`; eğriye gerçek satış).
+ *    İzlenen terminal pozisyonu olmasa da koşar (manip pozisyonu gözcüde izlenmez).
+ *    Aynı tur taht kaybını da kapatır: kaybedilen Satoshi's Keyboard'la açılmış
+ *    manipülasyon pozisyonu `legend-lost` (terminalle aynı kural).
  *  · Efsane #8 (2026-10-02) TAHT KAYBI: aynı nabız kaybedilen Satoshi's
  *    Keyboard'daki açık pozisyonu `legend-lost` ile kapatır (`terminal.efsane`;
  *    fiyat kayıp anının tiki).
@@ -40,6 +46,7 @@ import { publisher } from '../../core/config/redis';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { checkTriggers, nextTrailAnchor, type Position } from '../sk-piyasa/perps.rules';
 import { klavyeRefi, satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
+import { denemesiBitenManipleriKapat, efsaneKaybindaManipleriKapat } from '../sk-piyasa/manip.deneme';
 import { denemesiBitenleriKapat } from './terminal.deneme';
 import { efsaneKaybindaKapat } from './terminal.efsane';
 import { TAZE_MS } from './terminal.fiyat';
@@ -63,6 +70,7 @@ type Izlenen = {
 
 type Kapatici = typeof pozisyonuKapat;
 type DenemeKapatici = (now: Date, secim: { ids: string[] }) => Promise<number>;
+type ManipDenemeKapatici = (now: Date) => Promise<number>;
 type Pencere = { startedAt: number; windowMs: number };
 
 export class TerminalGozcusu {
@@ -74,12 +82,17 @@ export class TerminalGozcusu {
   private nabizZamanlayici: NodeJS.Timeout | null = null;
   private pencere: Pencere = { startedAt: 0, windowMs: 0 };
   private denemeTaraniyor = false;
+  private manipTaraniyor = false;
 
   constructor(
     private readonly kapat: Kapatici = pozisyonuKapat,
     // Efsane #8: aynı nabız kaybedilen Satoshi's Keyboard'daki pozisyonu da kapatır (`legend-lost`).
     private readonly denemeKapat: DenemeKapatici = async (now, secim) =>
       (await denemesiBitenleriKapat(now, secim)) + (await efsaneKaybindaKapat(now, secim)),
+    // KARAR 75 (b): deneme klavyesiyle açılmış manipülasyon pozisyonu (`trial-ended`) ve
+    // kaybedilen Satoshi's Keyboard'la açılmış olan (`legend-lost`) — terminalle aynı kural.
+    private readonly manipDenemeKapat: ManipDenemeKapatici = async (now) =>
+      (await denemesiBitenManipleriKapat(now)) + (await efsaneKaybindaManipleriKapat(now)),
   ) {}
 
   /** Watcher `start()`'ında: pencereyi paylaşır, nabzı başlatır. */
@@ -91,6 +104,7 @@ export class TerminalGozcusu {
       const t = Date.now();
       this.nabiz(t);
       void this.denemeTara(t);
+      void this.manipDenemeTara(t);
     }, NABIZ_MS);
     this.nabizZamanlayici.unref?.();
   }
@@ -119,6 +133,25 @@ export class TerminalGozcusu {
     }
   }
 
+  /**
+   * KARAR 75 (b) — deneme klavyesi biten açık manipülasyon pozisyonlarını kapatır
+   * (prototip `engine.ts:188-192`). Boot penceresi içinde kapatmaz; üst üste binmez.
+   * Kapanan sayısını döner.
+   */
+  async manipDenemeTara(now: number): Promise<number> {
+    if (this.manipTaraniyor) return 0;
+    if (this.pencere.windowMs > 0 && now - this.pencere.startedAt < this.pencere.windowMs) return 0;
+    this.manipTaraniyor = true;
+    try {
+      return await this.manipDenemeKapat(new Date(now));
+    } catch (e) {
+      logger.error('sk-manip:trial_sweep.failed', { err: String(e) });
+      return 0;
+    } finally {
+      this.manipTaraniyor = false;
+    }
+  }
+
   durdur(): void {
     if (this.nabizZamanlayici) clearInterval(this.nabizZamanlayici);
     this.nabizZamanlayici = null;
@@ -133,6 +166,7 @@ export class TerminalGozcusu {
     this.durum = null;
     this.pencere = { startedAt: 0, windowMs: 0 };
     this.denemeTaraniyor = false;
+    this.manipTaraniyor = false;
   }
 
   get izlenenSayisi(): number {

@@ -66,7 +66,7 @@ const SOZLESME = {
   enstruman: ['id', 'ticker', 'name', 'glyph', 'status', 'priceUsd', 'marketCapUsd', 'change1h', 'volumeUsd', 'openOrders', 'bestBid', 'bestAsk', 'emptyBook', 'myOpenOrders', 'myPosition'],
   defter: ['instrument', 'ticker', 'bids', 'asks', 'curvePriceUsd', 'bestBid', 'bestAsk', 'spread', 'empty', 'openOrders'],
   emir: ['id', 'instrument', 'side', 'price', 'size', 'filled', 'remaining', 'status', 'reservedUsd', 'createdAt'],
-  pozisyon: ['id', 'instrument', 'side', 'marginUsd', 'leverage', 'qty', 'entry', 'liq', 'gold', 'status', 'openedAt', 'closedAt', 'closePrice', 'pnlUsd', 'markPrice', 'unrealizedUsd'],
+  pozisyon: ['id', 'instrument', 'side', 'marginUsd', 'leverage', 'qty', 'entry', 'liq', 'gold', 'status', 'openedAt', 'closedAt', 'closePrice', 'pnlUsd', 'markPrice', 'unrealizedUsd', 'keyboard', 'closeReason'],
   balina: ['at', 'kind', 'sizeUsd', 'priceBefore', 'priceAfter', 'movePct'],
   boardSatiri: ['rank', 'username', 'pnlUsd', 'trades'],
 } as const;

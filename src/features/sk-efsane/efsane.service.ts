@@ -267,6 +267,15 @@ export async function tahtiAl(
     } catch (e) {
       logger.error('sk.legend.lost_close_failed', { no: sonuc.no, err: String(e) });
     }
+    // KARAR 75 (b): manipülasyon pozisyonu terminalle aynı klavye kuralı — kaybedilen
+    // klavyeyle açılmış manip pozisyonu da `legend-lost` kapanır (`manip.deneme`).
+    // Ayrı adım: biri düşerse öteki yine koşar; gözcü nabzı ikisini de 2 sn içinde tamamlar.
+    try {
+      const { efsaneKaybindaManipleriKapat } = await import('../sk-piyasa/manip.deneme');
+      await efsaneKaybindaManipleriKapat(now, { uid: kaybeden });
+    } catch (e) {
+      logger.error('sk.legend.lost_manip_close_failed', { no: sonuc.no, err: String(e) });
+    }
   }
   return sonuc;
 }
