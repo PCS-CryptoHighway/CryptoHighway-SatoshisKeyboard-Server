@@ -24,7 +24,7 @@
  *    kuyruk — bot yok, rakip yine gerçek kuyruktan.
  *  · Batarya ön kontrolü kuşanılmış klavyenin kaldıracından (`mac.klavye`).
  */
-import { HttpError } from '../../core/types/error';
+import { HttpError, istemciHatasi } from '../../core/types/error';
 import logger from '../../core/config/logger';
 import prisma from '../../core/config/db';
 import { skDegisti } from '../sk/sk.yayin';
@@ -64,9 +64,9 @@ export async function kuyrukDurumu(uid: string, now: Date) {
 /** `market` verilmezse (null/undefined) sunucu rotasyonu. Geçersiz piyasa 422. */
 export async function kuyrugaGir(uid: string, durationS: number, kaynak: TerminalFiyatKaynagi, now: Date, secim: string | null = null) {
   await hesapVarMi(uid);
-  if (!duelloSuresiGecerliMi(durationS)) throw new HttpError(422, 'durationS must be 60, 180 or 300', { field: 'durationS' }, 'DURATION_INVALID');
+  if (!duelloSuresiGecerliMi(durationS)) throw istemciHatasi(422, 'durationS must be 60, 180 or 300', { field: 'durationS' }, 'DURATION_INVALID');
   if (secim != null && !duelloPiyasasiGecerliMi(secim)) {
-    throw new HttpError(422, `market must be one of ${DUELLO_PIYASALARI.join(', ')}`, { field: 'market', markets: DUELLO_PIYASALARI }, 'MARKET_INVALID');
+    throw istemciHatasi(422, `market must be one of ${DUELLO_PIYASALARI.join(', ')}`, { field: 'market', markets: DUELLO_PIYASALARI }, 'MARKET_INVALID');
   }
   const m = await mesgulMu(uid);
   if (m.duelId || m.royaleId) throw mesgulHatasi(m);
@@ -89,7 +89,7 @@ export async function rovans(uid: string, duelId: string, kaynak: TerminalFiyatK
   await hesapVarMi(uid);
   const d = await prisma.skDuel.findUnique({ where: { id: duelId }, select: { aUserId: true, bUserId: true, status: true, market: true, durationS: true } });
   if (!d || (d.aUserId !== uid && d.bUserId !== uid)) throw new HttpError(404, 'Duel not found', undefined, 'DUEL_NOT_FOUND');
-  if (d.status === 'LIVE') throw new HttpError(409, 'The duel is still running', { status: d.status }, 'DUEL_LIVE');
+  if (d.status === 'LIVE') throw istemciHatasi(409, 'The duel is still running', { status: d.status }, 'DUEL_LIVE');
   return kuyrugaGir(uid, d.durationS, kaynak, now, duelloPiyasasiGecerliMi(d.market) ? d.market : null);
 }
 
@@ -102,10 +102,10 @@ async function onKontrol(uid: string, now: Date): Promise<void> {
     macKlavyesi(prisma, uid, now),
   ]);
   if ((gold._sum.quantity ?? 0) < klavye.batteryGold) {
-    throw new HttpError(409, `Not enough gold to load the battery (${klavye.batteryGold})`, { gold: klavye.batteryGold }, 'NO_BATTERY');
+    throw istemciHatasi(409, `Not enough gold to load the battery (${klavye.batteryGold})`, { gold: klavye.batteryGold }, 'NO_BATTERY');
   }
   if (Number(core?.p1xBalance ?? 0) < MAC_BANKROLU_P1X) {
-    throw new HttpError(402, 'Not enough virtual dollars for the match stake', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
+    throw istemciHatasi(402, 'Not enough virtual dollars for the match stake', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
   }
 }
 

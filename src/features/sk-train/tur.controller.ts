@@ -2,8 +2,9 @@
  * `/sk/train` ders · sefer · tur denetleyicileri (TS-1, 2026-10-02) —
  * TRAIN-MIMARI-NOTU §3.4. Kural `tur.service.ts`te; burası yalnız HTTP'ye
  * çevirir. Cevap `{ data }` zarfı; dil `Accept-Language` (`req.locale`).
- * `TrainHatasi` → kendi HTTP'si + `code` + `details` (arena `sar` emsali;
- * istemci tek satır gösterir, hata ekranı yok).
+ * `TrainHatasi` istemciye açık bir `HttpError`dir → kendi HTTP'si + `code` +
+ * `details` merkez katmandan (DERSLER KARAR 85; istemci tek satır gösterir,
+ * hata ekranı yok).
  */
 import { NextFunction, Response } from 'express';
 import { z } from 'zod';
@@ -11,7 +12,6 @@ import { z } from 'zod';
 import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import type { TrainDil } from './bildirim';
-import { TrainHatasi } from './kalip.arayuz';
 import { DerslerSorgusuSemasi } from './train.schema';
 import { turServisi } from './tur.service';
 
@@ -33,10 +33,6 @@ const sar =
     try {
       await f(req, res);
     } catch (error) {
-      if (error instanceof TrainHatasi) {
-        res.status(error.http).json({ status: 'error', message: error.message, code: error.kod, ...(error.ayrinti ? { details: error.ayrinti } : {}) });
-        return;
-      }
       next(error);
     }
   };

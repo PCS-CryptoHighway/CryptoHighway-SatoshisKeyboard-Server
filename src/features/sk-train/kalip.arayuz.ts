@@ -29,6 +29,7 @@
  */
 import type { SkTrainKapatan, SkTrainSeferDurum, SkTrainTurDurum } from '@prisma/client'
 
+import { HttpError } from '../../core/types/error'
 import type { Mum } from '../market/klines.service'
 import { dolardanP1x } from '../sk-cekirdek/para.rules'
 
@@ -77,11 +78,15 @@ export const TRAIN_HATA_HTTP = {
 } as const
 export type TrainHataKodu = keyof typeof TRAIN_HATA_HTTP
 
-export class TrainHatasi extends Error {
+/**
+ * Train'in istemciye açık hatası (DERSLER KARAR 85): `HttpError` + işaret;
+ * gövde `{status, message, code: kod, details: ayrinti}` merkez katmandan.
+ */
+export class TrainHatasi extends HttpError {
   readonly kod: TrainHataKodu
   readonly ayrinti?: Record<string, unknown>
   constructor(kod: TrainHataKodu, mesaj: string, ayrinti?: Record<string, unknown>) {
-    super(mesaj)
+    super(TRAIN_HATA_HTTP[kod], mesaj, ayrinti, kod, { istemciyeAcik: true })
     this.name = 'TrainHatasi'
     this.kod = kod
     this.ayrinti = ayrinti

@@ -33,7 +33,7 @@ import { Prisma, type SkDuel } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { HttpError, istemciHatasi } from '../../core/types/error';
 import type { MarketId } from '../sk-cekirdek/sk.config';
 import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
@@ -69,6 +69,15 @@ export function duelloPiyasasi(now: Date): MarketId {
 
 export type Bekleyen = { userId: string; elo: number };
 
+/**
+ * Ödeyemeyen tarafın hatası: kimliği `details.userId`de (eşleştirme döngüsü onu
+ * kuyruktan düşürür). Başka oyuncunun kimliği taşıdığı için İŞARETSİZ yeniden
+ * kurulur — girdi istemciye açık olsa bile gövdeye `details` gitmez (KARAR 85).
+ */
+export function odeyemeyenHatasi(e: HttpError, userId: string): HttpError {
+  return new HttpError(e.statusCode, e.message, { ...(e.details ?? {}), userId }, e.code);
+}
+
 /** İki bekleyenden LIVE düello. Ödeyemeyen tarafın kimliği hatanın `details.userId`sindedir. */
 export async function duelloKur(a: Bekleyen, b: Bekleyen, durationS: number, market: MarketId, now: Date): Promise<SkDuel> {
   const endsAt = new Date(now.getTime() + durationS * 1000);
@@ -86,7 +95,7 @@ export async function duelloKur(a: Bekleyen, b: Bekleyen, durationS: number, mar
       try {
         await stakeAl(tx, p.userId, d.id, `duel ${market} ${durationS}s ${k.leverage}x`, k.batteryGold);
       } catch (e) {
-        if (e instanceof HttpError) throw new HttpError(e.statusCode, e.message, { ...(e.details ?? {}), userId: p.userId }, e.code);
+        if (e instanceof HttpError) throw odeyemeyenHatasi(e, p.userId);
         throw e;
       }
     }
@@ -309,7 +318,7 @@ export async function pesEt(uid: string, id: string, kaynak: TerminalFiyatKaynag
   await hesapVarMi(uid);
   const d = await prisma.skDuel.findUnique({ where: { id } });
   if (!d || (d.aUserId !== uid && d.bUserId !== uid)) throw bulunamadi();
-  if (d.status !== 'LIVE') throw new HttpError(409, 'The duel is already over', { status: d.status }, 'DUEL_OVER');
+  if (d.status !== 'LIVE') throw istemciHatasi(409, 'The duel is already over', { status: d.status }, 'DUEL_OVER');
   const price = await canliFiyat(kaynak, d.market, now.getTime());
   if (price == null) throw piyasaKapali(d.market); // açık pozisyonlar tik fiyatı ister; maç açık kalır
   const sonuc = await duelloBitir(id, price, now, d.aUserId === uid ? 'A' : 'B');

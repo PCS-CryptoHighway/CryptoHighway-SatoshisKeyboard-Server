@@ -67,35 +67,16 @@ function uidOf(req: AuthRequest): string {
 }
 
 /**
- * Merkezi hata katmanı `details`ı gövdeye koymaz (iç ayrıntı sızmasın diye).
- * Terminal emsali (`terminal.controller.ts` ACIK_AYRINTILI): yalnız bu
- * modülün kendi ürettiği, iç bilgi taşımayan kodların ayrıntısı eklenir —
- * VOID nedeni (istemci "koşu doğrulanamadı" satırını yazar) ve demirci
- * kilidinin koşulu/fiyatı (ekranda kilit + koşul yazılı).
+ * Merkezi hata katmanı `details`ı yalnız "istemciye açık" işaretli hatada yazar
+ * (DERSLER KARAR 85). Bu modülün iç bilgi taşımayan ayrıntıları — VOID nedeni
+ * (istemci "koşu doğrulanamadı" satırını yazar), demirci bedel / tavan / kimlik
+ * çakışması — `lfk.service`te atıldıkları yerde `istemciHatasi` ile işaretlidir.
  */
-const ACIK_AYRINTILI = new Set([
-  'LASER_REPLAY_MISMATCH',
-  'RUN_EXPIRED',
-  'LOADOUT_FULL',
-  'NO_BATTERY',
-  'NO_FUNDS',
-  'MARKET_OFFLINE',
-  'FOCUS_OPEN',
-  // S5-a′ demirci: bedel / tavan / kimlik çakışması (iç bilgi yok).
-  'NO_GOLD',
-  'MAX_PLUS',
-  'ATTEMPT_ID_REUSED',
-]);
-
 type Isleyici = (req: AuthRequest, res: Response) => Promise<void>;
 const sar = (f: Isleyici) => async (req: AuthRequest, res: Response, next: NextFunction) => {
   try {
     await f(req, res);
   } catch (error) {
-    if (error instanceof HttpError && error.code && ACIK_AYRINTILI.has(error.code) && error.details) {
-      res.status(error.statusCode).json({ status: 'error', message: error.message, code: error.code, details: error.details });
-      return;
-    }
     next(error);
   }
 };

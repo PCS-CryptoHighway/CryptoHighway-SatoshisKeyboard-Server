@@ -38,19 +38,17 @@ function uidOf(req: AuthRequest): string {
 
 type Isleyici = (req: AuthRequest, res: Response) => Promise<void> | void;
 
-/** Terminalle aynı: istemciye ayrıntı taşıyan arena kodları gövdeye `details` ekler. */
-const ACIK_AYRINTILI = new Set(['ARENA_BUSY', 'MARKET_OFFLINE', 'NO_BATTERY', 'NO_FUNDS', 'ROYALE_FULL', 'ROYALE_STARTED', 'ALREADY_SEATED', 'DUEL_OVER', 'DURATION_INVALID', 'MARKET_INVALID', 'DUEL_LIVE']);
-
+/**
+ * İstemciye ayrıntı taşıyan arena hataları (`ARENA_BUSY {queue, duelId, royaleId}`,
+ * `NO_BATTERY {gold}` …) atıldıkları yerde `istemciHatasi` ile işaretlidir;
+ * gövdeyi merkez katman yazar (DERSLER KARAR 85).
+ */
 const sar =
   (f: Isleyici) =>
   async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
     try {
       await f(req, res);
     } catch (error) {
-      if (error instanceof HttpError && error.code && ACIK_AYRINTILI.has(error.code) && error.details) {
-        res.status(error.statusCode).json({ status: 'error', message: error.message, code: error.code, details: error.details });
-        return;
-      }
       next(error);
     }
   };

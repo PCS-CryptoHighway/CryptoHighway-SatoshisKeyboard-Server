@@ -32,7 +32,7 @@ import { ActiveMission, Prisma, SkStrikeDurum, type SkKeyboard, type SkStrike } 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { publisher } from '../../core/config/redis';
-import { HttpError } from '../../core/types/error';
+import { HttpError, istemciHatasi } from '../../core/types/error';
 import { kesinJsonYaz } from '../../utils/kesinJson';
 import { remapSideForClient } from '../leverage/sanitize-side';
 import { applyMutationTx } from '../memoryCore/economy.service';
@@ -105,11 +105,11 @@ const KLAVYELI = { skKeyboard: true } as const;
 
 // ── Hatalar (not §4.2) ──────────────────────────────────────────────────────
 const fiyatYok = (m: MarketId) =>
-  new HttpError(409, `Live ${m} price is not available`, { marketId: m }, 'PRICE_OFFLINE');
+  istemciHatasi(409, `Live ${m} price is not available`, { marketId: m }, 'PRICE_OFFLINE');
 const rankedKapali = () =>
   new HttpError(409, 'Ranked is not open yet', undefined, 'RANKED_NOT_OPEN');
 const tetikGecersiz = (field: string) =>
-  new HttpError(422, `Trigger ${field} is not valid for this side and price`, { field }, 'TRIGGER_INVALID');
+  istemciHatasi(422, `Trigger ${field} is not valid for this side and price`, { field }, 'TRIGGER_INVALID');
 const bulunamadi = () => new HttpError(404, 'Position not found', undefined, 'POSITION_NOT_FOUND');
 // S2-b'
 const denemeRankedde = () =>
@@ -464,7 +464,7 @@ export async function pozisyonAc(
     trailPct,
   });
   if (!(pos.collateral > 0)) {
-    throw new HttpError(422, 'Margin does not cover the opening costs', { field: 'margin' }, 'MARGIN_TOO_SMALL');
+    throw istemciHatasi(422, 'Margin does not cover the opening costs', { field: 'margin' }, 'MARGIN_TOO_SMALL');
   }
   const gold = funBataryasi(leverage).gold;
 
@@ -480,7 +480,7 @@ export async function pozisyonAc(
         // nakdinden (bankrol − Σ teminat + Σ ödeme); cüzdana ve bataryaya
         // DOKUNULMAZ (maç girişinde alındı). Kalan nakit < 1 $ ise açılamaz.
         const macAcik = await tx.activeMission.findFirst({ where: { userId: uid, matchId: mac.matchId, status: 'OPEN' }, select: { id: true } });
-        if (macAcik) throw new HttpError(409, 'You already have an open position in this match', { positionId: macAcik.id }, 'POSITION_OPEN');
+        if (macAcik) throw istemciHatasi(409, 'You already have an open position in this match', { positionId: macAcik.id }, 'POSITION_OPEN');
         const nakit = await macNakdi(tx, uid, mac.matchId, mac.bankrollP1x);
         if (nakit < EN_AZ_TEMINAT_P1X || usdToP1x(margin) > nakit) {
           throw new HttpError(402, 'Not enough of your match stake left for this margin', { availableUsd: Math.max(0, nakit) / 100 }, 'NO_FUNDS');
@@ -514,13 +514,13 @@ export async function pozisyonAc(
         where: { userId: uid, rulesVersion: 'SK_1', source: 'SK_TERMINAL', status: 'OPEN', matchId: null, ...klavyeYuvasiKosulu(keyboardId) },
         select: { id: true },
       });
-      if (acik) throw new HttpError(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
+      if (acik) throw istemciHatasi(409, 'This keyboard already has an open position', { positionId: acik.id }, 'POSITION_OPEN');
 
       try {
         await consumeUserItemByCode(tx, uid, 'GOLD', gold);
       } catch (e) {
         if (e instanceof HttpError && (e.code === 'INSUFFICIENT_GOLD' || e.statusCode === 404)) {
-          throw new HttpError(409, `Not enough gold to load the battery (${gold})`, { gold }, 'NO_BATTERY');
+          throw istemciHatasi(409, `Not enough gold to load the battery (${gold})`, { gold }, 'NO_BATTERY');
         }
         throw e;
       }
@@ -651,7 +651,7 @@ export async function tetikleriGuncelle(
     },
   });
   if (u.count === 0) {
-    throw new HttpError(409, 'The position closed before the change', { positionId: id }, 'POSITION_STATE_CHANGED');
+    throw istemciHatasi(409, 'The position closed before the change', { positionId: id }, 'POSITION_STATE_CHANGED');
   }
   const guncel = await prisma.activeMission.findUniqueOrThrow({ where: { id }, include: KLAVYELI });
   terminalOlayiYayinla('UPDATED', guncel);
@@ -770,7 +770,7 @@ export async function pozisyonuKapatUc(
   const r = await acikSk1(uid, id);
   const kapaliyken = (s: Satir) => {
     if (s.closeClientKey != null && s.closeClientKey === clientKey) return kapanisDto(s);
-    throw new HttpError(409, 'The position was closed elsewhere', { positionId: id, reason: s.closeReason }, 'POSITION_STATE_CHANGED');
+    throw istemciHatasi(409, 'The position was closed elsewhere', { positionId: id, reason: s.closeReason }, 'POSITION_STATE_CHANGED');
   };
   if (r.status !== 'OPEN') return kapaliyken(r);
 

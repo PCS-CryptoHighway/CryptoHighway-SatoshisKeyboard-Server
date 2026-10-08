@@ -34,7 +34,7 @@ import { Prisma, type SkRoyale, type SkRoyaleSeat } from '@prisma/client';
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { HttpError, istemciHatasi } from '../../core/types/error';
 import { skDegisti, skOdasi } from '../sk/sk.yayin';
 import type { TerminalFiyatKaynagi } from '../sk-terminal/terminal.fiyat';
 import { pozisyonDto } from '../sk-terminal/terminal.service';
@@ -137,11 +137,11 @@ export async function koltukAl(uid: string, kaynak: TerminalFiyatKaynagi, now: D
     await tx.$queryRaw`SELECT 1 FROM "SkRoyale" WHERE "id" = ${r.id} FOR UPDATE`;
     const guncel = await tx.skRoyale.findUniqueOrThrow({ where: { id: r.id } });
     if (guncel.status !== 'LOBBY' || now.getTime() >= guncel.slotAt.getTime()) {
-      throw new HttpError(409, 'The royale has already started', { slotAt: guncel.slotAt.toISOString() }, 'ROYALE_STARTED');
+      throw istemciHatasi(409, 'The royale has already started', { slotAt: guncel.slotAt.toISOString() }, 'ROYALE_STARTED');
     }
-    if (guncel.seatCount >= ROYALE_KOLTUK_SAYISI) throw new HttpError(409, 'Every seat is taken', { seats: ROYALE_KOLTUK_SAYISI }, 'ROYALE_FULL');
+    if (guncel.seatCount >= ROYALE_KOLTUK_SAYISI) throw istemciHatasi(409, 'Every seat is taken', { seats: ROYALE_KOLTUK_SAYISI }, 'ROYALE_FULL');
     const eski = await tx.skRoyaleSeat.findUnique({ where: { royaleId_userId: { royaleId: r.id, userId: uid } } });
-    if (eski) throw new HttpError(409, 'You already have a seat', { royaleId: r.id }, 'ALREADY_SEATED');
+    if (eski) throw istemciHatasi(409, 'You already have a seat', { royaleId: r.id }, 'ALREADY_SEATED');
     const k = await macKlavyesi(tx, uid, now);
     await stakeAl(tx, uid, `${r.id}:${now.getTime()}`, `royale ${t.market} ${t.slotAt.toISOString()} ${k.leverage}x`, k.batteryGold);
     await tx.skRoyaleSeat.create({
@@ -161,7 +161,7 @@ export async function koltuktanKalk(uid: string, now: Date) {
   if (!koltuk) return { removed: false, refunded: false };
   if (koltuk.royale.status !== 'LOBBY' || now.getTime() >= koltuk.royale.slotAt.getTime()) {
     // Başladıktan sonra koltuk bırakılmaz: pozisyon açıksa elenene dek oyundasın (prototip `leaveRoyale`).
-    throw new HttpError(409, 'The royale has started; you keep your seat until you are out', { royaleId: koltuk.royaleId }, 'ROYALE_STARTED');
+    throw istemciHatasi(409, 'The royale has started; you keep your seat until you are out', { royaleId: koltuk.royaleId }, 'ROYALE_STARTED');
   }
   await prisma.$transaction(async (tx) => {
     // Koltuk satırı SİLİNİR: yeniden oturmak yeni satır + yeni stake'tir (`refunded` yalnız iptalin izidir).

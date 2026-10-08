@@ -39,23 +39,16 @@ type Isleyici = (req: AuthRequest, res: Response) => Promise<void> | void;
 
 /**
  * Sözleşmenin istemciye AYRINTI taşıyan hataları (not §4.2: `TRIGGER_INVALID
- * {field}` vb.). Merkezi hata ara katmanı `details`i yalnız günlüğe yazar
- * (iç ayrıntı sızmasın diye); burada yalnız bu kodların ayrıntısı — terminalin
- * kendi ürettiği, iç bilgi taşımayan alanlar — gövdeye eklenir. Gövde biçimi
- * merkezi katmanla aynı (`status`, `message`, `code`) + `details`.
+ * {field}` vb.) `terminal.service`te atıldıkları yerde `istemciHatasi` ile
+ * işaretlidir; gövdeyi (`status`, `message`, `code` + `details`) merkez katman
+ * yazar (DERSLER KARAR 85). İşaretsiz hatanın ayrıntısı yalnız günlüğe gider.
  */
-const ACIK_AYRINTILI = new Set(['TRIGGER_INVALID', 'MARGIN_TOO_SMALL', 'POSITION_OPEN', 'POSITION_STATE_CHANGED', 'NO_BATTERY', 'PRICE_OFFLINE']);
-
 const sar =
   (f: Isleyici) =>
   async (req: AuthRequest, res: Response, next: NextFunction): Promise<void> => {
     try {
       await f(req, res);
     } catch (error) {
-      if (error instanceof HttpError && error.code && ACIK_AYRINTILI.has(error.code) && error.details) {
-        res.status(error.statusCode).json({ status: 'error', message: error.message, code: error.code, details: error.details });
-        return;
-      }
       next(error);
     }
   };

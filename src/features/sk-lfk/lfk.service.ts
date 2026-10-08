@@ -46,7 +46,7 @@ import { Prisma, SkFocusSession, SkLfkForgeLog, SkLfkItem, SkLfkItemMode, SkLfkR
 
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
-import { HttpError } from '../../core/types/error';
+import { HttpError, istemciHatasi } from '../../core/types/error';
 import { kesinJsonYaz } from '../../utils/kesinJson';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { recordActivity } from '../mission/mission.progress.service';
@@ -377,7 +377,7 @@ async function seriIsle(uid: string, olay: string, refId: string): Promise<{ cur
 }
 
 const replayHatasi = (runId: string, o: { reason: string; atMs: number | null; detail: string }) =>
-  new HttpError(422, 'The hit ledger does not replay', { runId, ...o }, 'LASER_REPLAY_MISMATCH');
+  istemciHatasi(422, 'The hit ledger does not replay', { runId, ...o }, 'LASER_REPLAY_MISMATCH');
 
 export type LaserBitisGovdesi = { runId: string } & LaserLedger;
 
@@ -462,7 +462,7 @@ export async function laserBitir(uid: string, b: LaserBitisGovdesi, now: Date = 
   if (sonuc.tur === 'void') {
     const o = (sonuc.r.resultJson ?? {}) as { reason?: string; atMs?: number | null; detail?: string };
     if (sonuc.r.voidReason === 'RUN_EXPIRED') {
-      throw new HttpError(409, 'This LASER run expired before it was finished', { runId: sonuc.r.id }, 'RUN_EXPIRED');
+      throw istemciHatasi(409, 'This LASER run expired before it was finished', { runId: sonuc.r.id }, 'RUN_EXPIRED');
     }
     throw replayHatasi(sonuc.r.id, { reason: o.reason ?? sonuc.r.voidReason ?? 'UNKNOWN', atMs: o.atMs ?? null, detail: o.detail ?? '' });
   }
@@ -608,7 +608,7 @@ export async function odakBasla(
     if (onceki) return { yeni: false, dto: await odakDto(onceki, now), streak: null };
   }
   const f = await kaynak.olc(market.id, now.getTime());
-  if (!f) throw new HttpError(409, `Live ${market.id} price is not available`, { market: market.id }, 'MARKET_OFFLINE');
+  if (!f) throw istemciHatasi(409, `Live ${market.id} price is not available`, { market: market.id }, 'MARKET_OFFLINE');
   // S5-a′: kaldıraç + batarya kuşanılmış klavyeden (prototip `startFocus`); seansa donar.
   const klavye = await odakKlavyesi(uid, now);
   const gold = klavye.battery.gold;
@@ -620,12 +620,12 @@ export async function odakBasla(
       // Para yolunun kilidi (terminal emsali): aynı oyuncunun başlatmaları sıraya girer.
       await tx.$queryRaw`SELECT 1 FROM "MemoryCore" WHERE "userId" = ${uid} FOR UPDATE`;
       const acik = await tx.skFocusSession.findFirst({ where: { userId: uid, status: 'OPEN' }, select: { id: true } });
-      if (acik) throw new HttpError(409, 'A focus session is already running', { sessionId: acik.id }, 'FOCUS_OPEN');
+      if (acik) throw istemciHatasi(409, 'A focus session is already running', { sessionId: acik.id }, 'FOCUS_OPEN');
       try {
         await consumeUserItemByCode(tx, uid, 'GOLD', gold);
       } catch (e) {
         if (e instanceof HttpError && (e.code === 'INSUFFICIENT_GOLD' || e.statusCode === 404)) {
-          throw new HttpError(409, `Not enough gold to load the battery (${gold})`, { gold }, 'NO_BATTERY');
+          throw istemciHatasi(409, `Not enough gold to load the battery (${gold})`, { gold }, 'NO_BATTERY');
         }
         throw e;
       }
@@ -642,7 +642,7 @@ export async function odakBasla(
         });
       } catch (e) {
         if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
-          throw new HttpError(409, `A focus session needs ${sanalDolarMetni(usdToP1x(FOCUS_STAKE_USD), 'en')} in the wallet`, { stakeUsd: FOCUS_STAKE_USD }, 'NO_FUNDS');
+          throw istemciHatasi(409, `A focus session needs ${sanalDolarMetni(usdToP1x(FOCUS_STAKE_USD), 'en')} in the wallet`, { stakeUsd: FOCUS_STAKE_USD }, 'NO_FUNDS');
         }
         throw e;
       }
@@ -725,7 +725,7 @@ export async function odakErkenBitir(uid: string, sessionId: string, kopru: Odak
   if (s0.status === 'OPEN') await odakBitir(s0.id, kopru, now, { erken: true });
   const s = await prisma.skFocusSession.findUniqueOrThrow({ where: { id: sessionId } });
   if (s.status === 'OPEN') {
-    throw new HttpError(409, `Live ${s.market} price is not available to close the open position`, { market: s.market, sessionId }, 'MARKET_OFFLINE');
+    throw istemciHatasi(409, `Live ${s.market} price is not available to close the open position`, { market: s.market, sessionId }, 'MARKET_OFFLINE');
   }
   return odakDto(s, now);
 }
@@ -895,7 +895,7 @@ export async function esyaTak(uid: string, itemId: string, tak: boolean): Promis
     if (!e || e.userId !== uid) throw esyaYok();
     if (e.equipped === tak) return;
     if (tak && (await tx.skLfkItem.count({ where: { userId: uid, equipped: true } })) >= LFK_YUVA) {
-      throw new HttpError(409, `All ${LFK_YUVA} slots are full — take an item off first`, { slots: LFK_YUVA }, 'LOADOUT_FULL');
+      throw istemciHatasi(409, `All ${LFK_YUVA} slots are full — take an item off first`, { slots: LFK_YUVA }, 'LOADOUT_FULL');
     }
     await tx.skLfkItem.update({ where: { id: itemId }, data: { equipped: tak } });
   });
@@ -933,7 +933,7 @@ const ISLEM: Record<'plus' | 'reforge', { action: 'PLUS' | 'REFORGE'; purpose: S
 
 function tekrarDenemesi(l: SkLfkForgeLog, itemId: string, is: 'plus' | 'reforge'): DemirciSonucu {
   if (l.itemId !== itemId || l.action !== ISLEM[is].action) {
-    throw new HttpError(409, 'This attemptId belongs to another attempt', { attemptId: l.attemptId }, 'ATTEMPT_ID_REUSED');
+    throw istemciHatasi(409, 'This attemptId belongs to another attempt', { attemptId: l.attemptId }, 'ATTEMPT_ID_REUSED');
   }
   return l.resultJson as unknown as DemirciSonucu;
 }
@@ -978,7 +978,7 @@ export async function esyaDemirci(
       const e = await tx.skLfkItem.findUnique({ where: { id: itemId } });
       if (!e || e.userId !== uid) throw esyaYok();
       if (is === 'plus' && e.plus >= LFA_MAX_PLUS) {
-        throw new HttpError(409, `This item is already at +${LFA_MAX_PLUS}`, { plus: e.plus, maxPlus: LFA_MAX_PLUS }, 'MAX_PLUS');
+        throw istemciHatasi(409, `This item is already at +${LFA_MAX_PLUS}`, { plus: e.plus, maxPlus: LFA_MAX_PLUS }, 'MAX_PLUS');
       }
       const costGold = is === 'plus' ? plusCostGold(e.plus) : reforgeCostGold(e.rarity as Rarity);
       const chanceBps = is === 'plus' ? plusChanceBps(e.plus) : null;
@@ -1061,7 +1061,7 @@ export async function esyaDemirci(
     if (err instanceof HttpError && err.code === 'INSUFFICIENT_GOLD') {
       const e = await prisma.skLfkItem.findUnique({ where: { id: itemId } });
       const costGold = e ? (is === 'plus' ? plusCostGold(e.plus) : reforgeCostGold(e.rarity as Rarity)) : null;
-      throw new HttpError(402, `Not enough gold (${costGold ?? '?'})`, { costGold, action: is }, 'NO_GOLD');
+      throw istemciHatasi(402, `Not enough gold (${costGold ?? '?'})`, { costGold, action: is }, 'NO_GOLD');
     }
     if (err instanceof Prisma.PrismaClientKnownRequestError && err.code === 'P2002') {
       const kazanan = await prisma.skLfkForgeLog.findUnique({ where: { userId_attemptId: { userId: uid, attemptId } } });

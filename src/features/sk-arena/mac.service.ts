@@ -21,7 +21,7 @@
 import { Prisma, type ActiveMission } from '@prisma/client';
 
 import prisma from '../../core/config/db';
-import { HttpError } from '../../core/types/error';
+import { HttpError, istemciHatasi } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { consumeUserItemByCode } from '../user/item/user.item.service';
 import type { MarketId } from '../sk-cekirdek/sk.config';
@@ -37,7 +37,7 @@ import { MAC_BANKROLU_P1X, MAC_BATARYASI_GOLD, equityP1x, macFiyatHukmu, macIade
 type Tx = Prisma.TransactionClient;
 
 export const piyasaKapali = (m: string) =>
-  new HttpError(409, `Live ${m} price is not available`, { marketId: m }, 'MARKET_OFFLINE');
+  istemciHatasi(409, `Live ${m} price is not available`, { marketId: m }, 'MARKET_OFFLINE');
 
 export async function hesapVarMi(uid: string): Promise<void> {
   const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });
@@ -50,7 +50,7 @@ export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: st
     await consumeUserItemByCode(tx, uid, 'GOLD', batteryGold);
   } catch (e) {
     if (e instanceof HttpError && (e.code === 'INSUFFICIENT_GOLD' || e.statusCode === 404)) {
-      throw new HttpError(409, `Not enough gold to load the battery (${batteryGold})`, { gold: batteryGold }, 'NO_BATTERY');
+      throw istemciHatasi(409, `Not enough gold to load the battery (${batteryGold})`, { gold: batteryGold }, 'NO_BATTERY');
     }
     throw e;
   }
@@ -67,7 +67,7 @@ export async function stakeAl(tx: Tx, uid: string, matchId: string, aciklama: st
     });
   } catch (e) {
     if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') {
-      throw new HttpError(402, 'Not enough virtual dollars for the match stake', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
+      throw istemciHatasi(402, 'Not enough virtual dollars for the match stake', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
     }
     throw e;
   }
@@ -195,7 +195,7 @@ export async function mesgulMu(uid: string): Promise<{ queue: boolean; duelId: s
 }
 
 export function mesgulHatasi(m: { queue: boolean; duelId: string | null; royaleId: string | null }): HttpError {
-  return new HttpError(409, 'You are already in the arena', { queue: m.queue, duelId: m.duelId, royaleId: m.royaleId }, 'ARENA_BUSY');
+  return istemciHatasi(409, 'You are already in the arena', { queue: m.queue, duelId: m.duelId, royaleId: m.royaleId }, 'ARENA_BUSY');
 }
 
 export const p1xUsd = (p: number | null | undefined): number | null => (p == null ? null : Math.round(p) / 100);
