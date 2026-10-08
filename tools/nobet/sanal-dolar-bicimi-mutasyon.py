@@ -112,7 +112,7 @@ MUTASYONLAR = [
      "return `${sayiMetni(keyUnits / KEY_PER_KEYS, 'en', { min: digits, max: digits })} KEYS`",
      "return `${(keyUnits / KEY_PER_KEYS).toFixed(digits)} KEYS`"),
     ("M35", "KIRMIZI", "T1b · ⓘ TR birimli sayı en-US", "src/content/sk/info-tr/boards.icerik.tr.json",
-     "şerit başına 1.250 KEYS", "şerit başına 1,250 KEYS"),
+     "kulvar başına 1.250 KEYS", "kulvar başına 1,250 KEYS"),
     ("M36", "KIRMIZI", "T2b · ⓘ EN birimli sayı TR", "src/content/sk/info/boards.icerik.json",
      "(1,250 KEYS per lane)", "(1.250 KEYS per lane)"),
     # ── Train ders JSON'u (sk-tr-para-kok · 10-03): iki dil tek dosyada ──
