@@ -7,7 +7,7 @@
    "baslik": "PvP Arena",
    "nedir": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu battle royale. Bir Fun modülü.",
    "nasil": [
-    "Maçtaki herkes aynı piyasayı aynı sanal bakiyeyle oynar: maç başında ortak bakiyenden alınan $1.000; kalan sonda geri döner.",
+    "Maçtaki herkes aynı piyasayı aynı yatırılanla oynar: maç başında ortak bakiyenden yatırılan $1.000; kalan sonda geri döner.",
     "Bugün her maç 1x oynanır. Tasarım, henüz oyunda değil: her Fun modülü gibi her oyuncunun kendi klavye kaldıracı, deneme klavyeleri dahil.",
     "Bir maçı tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok; bugün 1 gold.",
     "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
@@ -15,19 +15,19 @@
    ],
    "prototip": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
    "dengeler": [
-    "Kaldıraç klavyeden gelince (henüz oyunda değil) bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı bakiyeyle bile eşit başlamaz."
+    "Kaldıraç klavyeden gelince (henüz oyunda değil) bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı yatırılanla bile eşit başlamaz."
    ]
   },
   "arena.duel": {
    "baslik": "Düello",
    "nedir": "1, 3 ya da 5 dakika birebir.",
    "nasil": [
-    "Aynı piyasa, aynı $1.000 bakiye: kuyruğa girerken BTC, ETH ya da SOL seç ya da 10 dakikada bir dönen piyasayı al; bugün ikisi de 1x. Tasarım, henüz oyunda değil: herkesin kendi klavye kaldıracı.",
+    "Aynı piyasa, aynı yatırılan $1.000: kuyruğa girerken BTC, ETH ya da SOL seç ya da 10 dakikada bir dönen piyasayı al; bugün ikisi de 1x. Tasarım, henüz oyunda değil: herkesin kendi klavye kaldıracı.",
     "Sonunda yüzde PnL'i yüksek olan kazanır; 0,01 yüzde puan içindeyse berabere.",
     "Rakibin PnL çubuğu seninkinin karşısında canlı akar.",
     "Gold: galibiyete 10, beraberliğe 5, mağlubiyete yok (oyun içi). Günlük tabloya arena puanı.",
     "Oyuncular saati erken durduramaz. Çekilme (iki kez bas) mağlubiyet sayılır: puanın düşer, gold ve arena puanı ödenmez.",
-    "$1.000 düello başında ortak bakiyenden çıkar, kalan sonda geri döner: düellonun kârı ya da zararı senindir."
+    "Yatırılan $1.000 düello başında ortak bakiyenden çıkar, kalan sonda geri döner: düellonun kârı ya da zararı senindir."
    ],
    "prototip": "Oyun sunucusunda: yalnız gerçek oyuncular; süreye göre kuyruk, en yakın puanla eşleşme. Bekledikçe puan aralığı genişler, eşleşmeyen giriş 10 dakikada düşer. 60 saniye canlı fiyat yoksa düello geçersiz olur; ikisi de $1.000 ve bataryayı geri alır.",
    "dengeler": [
