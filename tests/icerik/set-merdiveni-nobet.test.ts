@@ -72,6 +72,8 @@ import {
   YASAK_REFERANS_IP,
   ALMADIKLARIMIZ,
   SEVK_BORCU,
+  KUSANMA_KANALI,
+  KUSANMA_OLU_IDDIA,
   DOKUNULAN_DOSYALAR,
   LFA_TEMASI,
   oyuncuMetinleri,
@@ -96,12 +98,24 @@ function yorumsuz(kaynak: string): string {
     .join('\n');
 }
 
-/** iOS ağacı — yan yana duruyorsa. Worktree 5 seviye, ana kopya 3 seviye yukarıda. */
+/**
+ * iOS ağacı. Sıra pre-push kancasıyla aynı: CHW_IOS_KOK → CRYPTOHIGHWAY_IOS_KOK
+ * → CHW_IOS_DIR → depo kökünün kardeşi (`IOS` · `CryptoHighwayIOS`).
+ * ⚠ 10-08 ölçüldü: eski sürüm ortamı okumuyor ve iki seviye yukarı bakıyordu →
+ * bu düzende iOS dalları (YASA-5/8/13/14) HER koşuda sessizce atlanıyordu.
+ * Ortam bir kök VERDİYSE ve orada ağaç yoksa atlama değil KIRMIZI: verilen kök
+ * ölçülmeden yeşil denmez.
+ */
 function iosKok(): string | null {
-  const adaylar = [
-    path.resolve(KOK, '../../../../..', 'CryptoHighwayIOS'),
-    path.resolve(KOK, '../..', 'CryptoHighwayIOS'),
-  ];
+  const verilen = process.env.CHW_IOS_KOK || process.env.CRYPTOHIGHWAY_IOS_KOK || process.env.CHW_IOS_DIR;
+  if (verilen) {
+    const tam = path.resolve(KOK, verilen);
+    if (!fs.existsSync(path.join(tam, 'CryptoHighway'))) {
+      throw new Error(`iOS kökü verildi ama ağaç yok: ${tam}`);
+    }
+    return tam;
+  }
+  const adaylar = [path.resolve(KOK, '..', 'IOS'), path.resolve(KOK, '..', 'CryptoHighwayIOS')];
   return adaylar.find((a) => fs.existsSync(path.join(a, 'CryptoHighway'))) ?? null;
 }
 
@@ -643,14 +657,39 @@ describe('SET MERDİVENİ NÖBETİ', () => {
         expect(`${m.anahtar}=${tr.get(m.anahtar)}`).toBe(`${m.anahtar}=${m.trMetin}`);
       }
       const bekleyenKok = path.join(ios, 'ContentPacks/set-merdiveni/rank-slice');
-      const bEn = stringsKayitlari(fs.readFileSync(path.join(bekleyenKok, 'SetLadder.en.strings.pending'), 'utf8'));
-      const bTr = stringsKayitlari(fs.readFileSync(path.join(bekleyenKok, 'SetLadder.tr.strings.pending'), 'utf8'));
-      for (const m of [...degisti, ...yeni]) {
-        expect(`${m.anahtar}=${bEn.get(m.anahtar)}`).toBe(`${m.anahtar}=${m.enMetin}`);
-        expect(`${m.anahtar}=${bTr.get(m.anahtar)}`).toBe(`${m.anahtar}=${m.trMetin}`);
+      const bYolEn = path.join(bekleyenKok, 'SetLadder.en.strings.pending');
+      const bYolTr = path.join(bekleyenKok, 'SetLadder.tr.strings.pending');
+      const bekleyenVar = fs.existsSync(bYolEn) || fs.existsSync(bYolTr);
+      if (SEVK_BORCU.durum === 'KAPANDI') {
+        // Borç kapalı ⇒ bekleyen blok EMEKLİ. Mandal iki yönlü: dosya duruyorsa
+        // 'SILINECEK', silindiyse 'SILINDI' (istisna kendiliğinden kapanır).
+        expect(`bekleyen:${SEVK_BORCU.bekleyenBlokDurum}`).toBe(bekleyenVar ? 'bekleyen:SILINECEK' : 'bekleyen:SILINDI');
+        expect(degisti.length + yeni.length).toBe(0);
+        if (bekleyenVar) {
+          // Emekli blok ikinci bir gerçek taşıyamaz: her satırı canlıyla BAYT BAYT aynı.
+          for (const [yol, canliTablo, alan] of [
+            [bYolEn, en, 'enMetin'],
+            [bYolTr, tr, 'trMetin'],
+          ] as const) {
+            const blok = stringsKayitlari(fs.readFileSync(yol, 'utf8'));
+            for (const [anahtar, deger] of blok) {
+              const sunucu = metin(anahtar);
+              expect(`${anahtar}:sunucuda=${Boolean(sunucu)}`).toBe(`${anahtar}:sunucuda=true`);
+              expect(`${anahtar}=${deger}`).toBe(`${anahtar}=${sunucu![alan]}`);
+              expect(`${anahtar}=${canliTablo.get(anahtar)}`).toBe(`${anahtar}=${deger}`);
+            }
+          }
+        }
+      } else {
+        const bEn = stringsKayitlari(fs.readFileSync(bYolEn, 'utf8'));
+        const bTr = stringsKayitlari(fs.readFileSync(bYolTr, 'utf8'));
+        for (const m of [...degisti, ...yeni]) {
+          expect(`${m.anahtar}=${bEn.get(m.anahtar)}`).toBe(`${m.anahtar}=${m.enMetin}`);
+          expect(`${m.anahtar}=${bTr.get(m.anahtar)}`).toBe(`${m.anahtar}=${m.trMetin}`);
+        }
+        // bekleyen blok CANLI'yı YENİDEN yazmaz (çift kaynak doğmaz)
+        for (const m of canli) expect(bEn.has(m.anahtar)).toBe(false);
       }
-      // bekleyen blok CANLI'yı YENİDEN yazmaz (çift kaynak doğmaz)
-      for (const m of canli) expect(bEn.has(m.anahtar)).toBe(false);
       const serit = yorumsuz(fs.readFileSync(path.join(ios, 'CryptoHighway/Components/Identity/IdentityLadderRail.swift'), 'utf8'));
       for (const m of canli) expect(`${m.anahtar}:${serit.includes(`"${m.anahtar}"`)}`).toBe(`${m.anahtar}:true`);
       expect(serit).toContain(MANTRA.metin);
@@ -678,6 +717,53 @@ describe('SET MERDİVENİ NÖBETİ', () => {
         }
         expect(METINLER.filter((m) => m.iosDurum === 'DEGISTI').length).toBeGreaterThanOrEqual(1);
       }
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────
+  describe('YASA-15 — KUŞANMA KANALI (Dōjō › WEAR YOUR STATE)', () => {
+    it('kanal satırı ölü kanalı söylemez; tabloyu ve kervanı söyler (EN board · TR tablo, KARAR 59 n)', () => {
+      const k = KUSANMA_KANALI;
+      expect(k.anahtar).toBe('dojo.worn.channel');
+      expect(k.kanal).toBe(KULLANILAN_KANAL);
+      expect(k.enMetin).toMatch(/\bBOARD\b/);
+      expect(k.trMetin).toMatch(/TABLO/);
+      expect(k.enMetin).toContain(ODEME_KANALI.kanit.vendor);
+      expect(k.trMetin).toContain(ODEME_KANALI.kanit.vendor);
+      for (const m of [k.enMetin, k.trMetin]) {
+        expect(m).not.toContain(KUSANMA_OLU_IDDIA.en);
+        expect(m).not.toContain(KUSANMA_OLU_IDDIA.tr);
+        // sıra sayısı yazılmaz (ödül tablosu değişince yalan söylerdi)
+        expect(m).not.toMatch(/\d/);
+      }
+      expect(sozcukIsabetleri([k.enMetin, k.trMetin], OLU_KANAL.yasakSozluk)).toEqual([]);
+      // aciliyet / zar / güç / referans sözlükleri bu satırı oyuncuMetinleri() üzerinden görür
+      expect(oyuncuMetinleri()).toEqual(expect.arrayContaining([k.enMetin, k.trMetin]));
+    });
+
+    it('iOS mandalı iki yönlü: canlı satır ölü iddiayı taşıyorsa DEGISTI; Server metnine eşitse CANLI', () => {
+      const ios = iosKok();
+      if (!ios) {
+        console.warn('YASA-15 atlandı — CryptoHighwayIOS ağacı yan yana değil');
+        expect(['CANLI', 'DEGISTI']).toContain(KUSANMA_KANALI.iosDurum);
+        return;
+      }
+      const en = stringsKayitlari(fs.readFileSync(path.join(ios, 'CryptoHighway/Localization/en.lproj/Localizable.strings'), 'utf8'));
+      const tr = stringsKayitlari(fs.readFileSync(path.join(ios, 'CryptoHighway/Localization/tr.lproj/Localizable.strings'), 'utf8'));
+      const cEn = en.get(KUSANMA_KANALI.anahtar);
+      const cTr = tr.get(KUSANMA_KANALI.anahtar);
+      expect(`canli:${cEn !== undefined && cTr !== undefined}`).toBe('canli:true');
+      const ayni = cEn === KUSANMA_KANALI.enMetin && cTr === KUSANMA_KANALI.trMetin;
+      const oluIddia = cEn!.includes(KUSANMA_OLU_IDDIA.en) || cTr!.includes(KUSANMA_OLU_IDDIA.tr);
+      if (ayni) {
+        expect(`dojo:${KUSANMA_KANALI.iosDurum}`).toBe('dojo:CANLI');
+      } else {
+        // aynı değilse borç açık OLMAK zorunda ve canlı satır gerçekten ölü iddiayı taşımalı
+        // (üçüncü bir metin ne Server ne borçtur — sessiz kayma)
+        expect(`dojo:${KUSANMA_KANALI.iosDurum}:oluIddia=${oluIddia}`).toBe('dojo:DEGISTI:oluIddia=true');
+      }
+      const serit = yorumsuz(fs.readFileSync(path.join(ios, 'CryptoHighway/NewComponents/Common/WornStateRail.swift'), 'utf8'));
+      expect(serit).toContain(`"${KUSANMA_KANALI.anahtar}"`);
     });
   });
 });

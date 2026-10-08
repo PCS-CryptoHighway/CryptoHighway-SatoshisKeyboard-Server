@@ -652,7 +652,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     gorselDil: 'KAZANIM',
     token: 'brandGold',
     yuzey: YUZEY,
-    iosDurum: 'DEGISTI',
+    iosDurum: 'CANLI',
   },
   {
     // 5/5 KANITSIZ — sessizlik paritesi: satın alanı SUÇLAMAZ, yalnız altının
@@ -665,7 +665,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     gorselDil: 'SATIN_ALIM',
     token: 'HAT_AKSANI',
     yuzey: YUZEY,
-    iosDurum: 'YENI',
+    iosDurum: 'CANLI',
   },
   {
     kimlik: 'sart-bir',
@@ -703,7 +703,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     gorselDil: 'NOTR',
     token: 'colorTextMutedDark2',
     yuzey: YUZEY,
-    iosDurum: 'DEGISTI',
+    iosDurum: 'CANLI',
   },
   {
     // TEMPO — eğri gün cinsinden, zar dili yok, teselli yok: tutmadığın gün
@@ -718,7 +718,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     gorselDil: 'NOTR',
     token: 'colorTextMutedDark2',
     yuzey: YUZEY,
-    iosDurum: 'YENI',
+    iosDurum: 'CANLI',
   },
   {
     // BOŞ DURUM — kervan gerçeğiyle çelişmemek için "hiçbir şey satılmaz"
@@ -733,7 +733,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     gorselDil: 'NOTR',
     token: 'colorTextDark',
     yuzey: `${YUZEY} (0 parça)`,
-    iosDurum: 'DEGISTI',
+    iosDurum: 'CANLI',
   },
   {
     // LORE — yalnız 0 parçada, boş durumun ikinci satırı: oda fakirleşmez,
@@ -752,7 +752,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     gorselDil: 'NOTR',
     token: 'colorTextDark',
     yuzey: `${YUZEY} (0 parça · boş durumun altı)`,
-    iosDurum: 'YENI',
+    iosDurum: 'CANLI',
   },
 ] as const;
 
@@ -960,7 +960,9 @@ export const ALMADIKLARIMIZ: readonly { madde: string; neden: string }[] = [
  *   · tablo temizlenmişse `durum` 'KAPANDI' olmak ZORUNDA (bildirim bayatlamaz).
  */
 export const SEVK_BORCU = {
-  durum: 'ACIK' as 'ACIK' | 'KAPANDI',
+  // KAPANDI 2026-10-08: iOS 674cdc36 (tur 13) canlı EN+TR'yi bu tablodan
+  // betikle yazdı; canlı tablo ölü cümleyi taşımıyor (YASA-14 iOS ucuyla ölçer).
+  durum: 'KAPANDI' as 'ACIK' | 'KAPANDI',
   oluCumleEN: 'Pieces fall in LFA',
   oluCumleTR: "Parçalar LFA'da düşer",
   dosyalar: [
@@ -973,8 +975,44 @@ export const SEVK_BORCU = {
     'CryptoHighwayIOS/tools/numbers/set_merdiveni_guard.py',
   ] as readonly string[],
   bekleyenBlok: 'CryptoHighwayIOS/ContentPacks/set-merdiveni/rank-slice/SetLadder.{en,tr}.strings.pending',
+  /**
+   * Borç kapanınca bekleyen blok EMEKLİDİR: iOS bir sonraki turda siler.
+   * Silinene dek 'SILINECEK' ve içindeki her satır canlıyla BAYT BAYT aynı
+   * olmak zorunda (ikinci gerçek doğmaz); silinince 'SILINDI' (YASA-13 iki
+   * yönlü ölçer — bu istisna kendiliğinden kapanır).
+   */
+  bekleyenBlokDurum: 'SILINECEK' as 'SILINECEK' | 'SILINDI',
   sevkNotu: 'CryptoHighwayIOS/ContentPacks/set-merdiveni/rank-slice/SEVK-NOTU.md',
   neden: 'yedi dosya başka ajan tarafından STAGED-değişik (git status "M "); dokunulmadı, raporlandı',
+} as const;
+
+/**
+ * Dōjō › WEAR YOUR STATE şeridinin KANAL SATIRI (iOS `WornStateRail.kanalSatiri`).
+ * Canlı iOS metni "EARNED IN LFA · OR BY STANDING IN THE TOP 25" ölü kanalı
+ * (LFA düşüşü — `OLU_KANAL`, havuz relikleri dışlar) söylüyordu; Server'da
+ * karşılığı yoktu. Gerçek iki kanal, Server'ın kendi ⓘ'siyle aynı
+ * (`sk/info/ch.icerik.json` › `ch.activity.loadout`): tablo (rank-slice,
+ * `EARNED_RANK`) ve CARAVAN · OFFICIAL (Gold, ödeme kanalı). Hâl 3/5'te köken
+ * sormadan açılır (iOS `IdentityAppearanceSlot`), kervanı saklamak eksik kanal
+ * olurdu. Sıra sayısı (25) `identity.ladder.channel` ile aynı sebeple yazılmaz.
+ * TR "tablo" KARAR 59 n; canlı dil KARAR 52.
+ */
+export const KUSANMA_KANALI: IcerikParcasi = {
+  kimlik: 'kusanma-kanal',
+  anahtar: 'dojo.worn.channel',
+  enMetin: "FROM THE LFA BOARD'S ITEM RANKS · OR CARAVAN · OFFICIAL FOR GOLD",
+  trMetin: "LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN · YA DA GOLD İLE CARAVAN · OFFICIAL'DAN",
+  kanal: 'SIRALAMA',
+  gorselDil: 'NOTR',
+  token: 'rdlSolukIkincil',
+  yuzey: 'Dōjō › WEAR YOUR STATE (WornStateRail)',
+  iosDurum: 'DEGISTI',
+};
+
+/** Kuşanma kanalı borcu: canlı iOS satırı bu ölü iddiayı taşıdıkça DEGISTI. */
+export const KUSANMA_OLU_IDDIA = {
+  en: 'EARNED IN LFA',
+  tr: "LFA'DA KAZANILIR",
 } as const;
 
 /** Bu turda YAZILAN dosyalar — hepsi YENİ; LFA altında hiçbiri yok. */
@@ -995,6 +1033,7 @@ export const LFA_TEMASI = 'YOK' as 'YOK' | string;
 export function oyuncuMetinleri(): string[] {
   const cikti: string[] = [];
   for (const m of METINLER) cikti.push(m.enMetin, m.trMetin);
+  cikti.push(KUSANMA_KANALI.enMetin, KUSANMA_KANALI.trMetin);
   cikti.push(MANTRA.metin);
   return cikti;
 }
