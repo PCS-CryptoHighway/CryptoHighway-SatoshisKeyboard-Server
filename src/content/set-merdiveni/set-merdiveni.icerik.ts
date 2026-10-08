@@ -698,7 +698,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin:
       "Pieces come from the board. Close the day inside the LFA board's item ranks and one piece of the pool is handed to you. The weekly and monthly closes hand out more.",
     trMetin:
-      'Parçalar tahtadan gelir. Günü LFA tahtasının eşya veren sıralarında kapat; havuzdan bir parça sana verilir. Haftalık ve aylık kapanışlar da verir.',
+      'Parçalar tablodan gelir. Günü LFA tablosunun eşya veren sıralarında kapat; havuzdan bir parça sana verilir. Haftalık ve aylık kapanışlar da verir.',
     kanal: 'SIRALAMA',
     gorselDil: 'NOTR',
     token: 'colorTextMutedDark2',
@@ -728,7 +728,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     enMetin:
       'No piece of this line yet. The first step opens at two. No step here is sold — pieces come from the board.',
     trMetin:
-      'Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir basamak satılmaz — parçalar tahtadan gelir.',
+      'Bu hattan henüz parça yok. İlk basamak ikide açılır. Burada hiçbir basamak satılmaz — parçalar tablodan gelir.',
     kanal: 'SIRALAMA',
     gorselDil: 'NOTR',
     token: 'colorTextDark',
@@ -745,7 +745,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'A piece is not a prize for a good run; it is the receipt for a day you held a place. ' +
       'Five receipts, and the line stops being a collection and starts being a name.',
     trMetin:
-      'Tahta kimin gürültülü olduğunu hatırlamaz. Kapanırken kimin orada olduğunu hatırlar. ' +
+      'Tablo kimin gürültülü olduğunu hatırlamaz. Kapanırken kimin orada olduğunu hatırlar. ' +
       'Parça iyi bir koşunun ödülü değildir; bir yer tuttuğun günün makbuzudur. ' +
       'Beş makbuz — ve hat bir koleksiyon olmaktan çıkıp bir ad olmaya başlar.',
     kanal: 'SIRALAMA',

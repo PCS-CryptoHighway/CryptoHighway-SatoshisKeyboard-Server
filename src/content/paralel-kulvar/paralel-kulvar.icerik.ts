@@ -552,7 +552,7 @@ export const MESAFE_GRAMERI: readonly MesafeCumlesi[] = [
     hal: 'TAHTADA_DEGILSIN',
     gerektirir: null,
     enMetin: 'You are not on this board yet. %@',
-    trMetin: 'Bu tahtada henüz yoksun. %@',
+    trMetin: 'Bu tabloda henüz yoksun. %@',
     token: 'brandCyan',
   },
   {
@@ -617,14 +617,14 @@ export const MESAFE_GRAMERI: readonly MesafeCumlesi[] = [
     hal: 'ODUL_YOK',
     gerektirir: null,
     enMetin: 'No reward on this board. The rank here is a mirror, not a prize.',
-    trMetin: 'Bu tahtada ödül yok. Buradaki sıra bir ödül değil, bir ayna.',
+    trMetin: 'Bu tabloda ödül yok. Buradaki sıra bir ödül değil, bir ayna.',
     token: 'brandCyan',
   },
   {
     hal: 'KULVAR_KARANLIK',
     gerektirir: null,
     enMetin: 'This board is not open yet. It is not counted, and it is not sold.',
-    trMetin: 'Bu tahta henüz açık değil. Ne sayılıyor, ne satılıyor.',
+    trMetin: 'Bu tablo henüz açık değil. Ne sayılıyor, ne satılıyor.',
     token: 'brandCyan',
   },
 ];
@@ -1012,7 +1012,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'Change the measure and the same session tells a different truth — ' +
       'both are true.',
     trMetin:
-      'Bir tahtada sonuncu olmak bir hüküm değildir. Bir ölçümdür. Ölçüyü ' +
+      'Bir tabloda sonuncu olmak bir hüküm değildir. Bir ölçümdür. Ölçüyü ' +
       'değiştir, aynı seans başka bir doğruyu söyler — ikisi de doğrudur.',
     kanal: 'SIRALAMA',
     gorselDil: 'KAZANIM',
@@ -1026,7 +1026,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'can stand above you, and nothing that is not a player can take a ' +
       'reward. An empty row is a shelf waiting, not an error.',
     trMetin:
-      'BU TAHTA HENÜZ DOLU DEĞİL. Sıran şişirilmez, üstünde sahte biri ' +
+      'BU TABLO HENÜZ DOLU DEĞİL. Sıran şişirilmez, üstünde sahte biri ' +
       'duramaz, oyuncu olmayan hiçbir şey ödül alamaz. Boş bir satır bir ' +
       'hata değil, bekleyen bir raftır.',
     kanal: 'SIRALAMA',
@@ -1115,7 +1115,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'One board is still dark. We are not counting it, we are not selling ' +
       'early access to it, and we are not pretending it is full.',
     trMetin:
-      'Bir tahta hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ' +
+      'Bir tablo hâlâ karanlık. Ne sayıyoruz, ne erken erişimini satıyoruz, ' +
       'ne de doluymuş gibi gösteriyoruz.',
     kanal: 'SIRALAMA',
     gorselDil: 'KAZANIM',
@@ -1129,7 +1129,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'measures whether you came back, and paying you for that would change ' +
       'why you came back.',
     trMetin:
-      'Bazı tahtalar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu ' +
+      'Bazı tablolar hiçbir şey ödemez. Bu bir eksiklik değil: Streak tablosu ' +
       'geri dönüp dönmediğini ölçer, ve bunun için ödeme yapmak geri dönme ' +
       'sebebini değiştirir.',
     kanal: 'STREAK',

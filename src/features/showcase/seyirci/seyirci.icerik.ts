@@ -135,7 +135,7 @@ export const KANALLAR: readonly KanalKaniti[] = [
     dosya: 'src/workers/lfa-leaderboard-reward.worker.ts',
     kanit: "acquisition: 'EARNED_RANK'",
     en: 'Stand inside the ranked hundred on a period board.',
-    tr: 'Dönem tahtasında sıralı yüzün içinde dur.',
+    tr: 'Dönem tablosunda sıralı yüzün içinde dur.',
   },
   {
     kod: 'LFA_DROP',
@@ -215,7 +215,7 @@ export const SEYIRCI_METINLERI: readonly IcerikParcasi[] = [
   {
     kod: 'witness.subtitle',
     en: 'Witnessed — this showcase stands on a period board.',
-    tr: 'Görüldü — bu vitrin bir dönem tahtasında duruyor.',
+    tr: 'Görüldü — bu vitrin bir dönem tablosunda duruyor.',
     kanal: 'LFA_PERIOD_BOARD',
   },
   {
@@ -228,7 +228,7 @@ export const SEYIRCI_METINLERI: readonly IcerikParcasi[] = [
     // Kural AÇIKÇA ilan edilir: kapı şeffaftır, geri sayımsızdır, satılamaz.
     kod: 'unwitnessed.body',
     en: 'A showcase opens to watchers by standing, not by paying. Stand inside the ranked hundred on the daily, weekly or monthly board and this face becomes visible.',
-    tr: 'Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tahtada sıralı yüzün içinde dur — bu yüz o zaman görünür olur.',
+    tr: 'Vitrin izleyiciye ödeyerek değil DURARAK açılır. Günlük, haftalık ya da aylık tabloda sıralı yüzün içinde dur — bu yüz o zaman görünür olur.',
     kanal: 'LFA_PERIOD_BOARD',
   },
   {

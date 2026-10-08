@@ -219,7 +219,7 @@ const FORGE_MARK: KanitRafi = {
     'Basamak bir yerdir, ödül değil. Orada duran her parça çerçeveyi açar — ' +
     'hiç kazanılmamış olsa bile; raf, basamağın boş olduğunu iddia etmez. ' +
     'Yapmayacağı tek şey o parçaya kanıt demektir. Kanıt bir köken kaydıdır: ' +
-    'biten bir zincir, kapanan bir tahta. Öyle bir parçayı basamaklara taşı, ' +
+    'biten bir zincir, kapanan bir tablo. Öyle bir parçayı basamaklara taşı, ' +
     'çerçeve altına döner. Başka herhangi bir parçayı taşı, çerçeve sessiz ' +
     'kalır. Bu bir hakaret değildir. Bir yerde durmakla oraya yürümüş olmak ' +
     'arasındaki farktır.',
@@ -358,7 +358,7 @@ const PERIOD_SEAL: KanitRafi = {
   adEN: 'PERIOD SEAL',
   adTR: 'DÖNEM MÜHRÜ',
   aciklamaEN: 'A closed board keeps the number you left on it.',
-  aciklamaTR: 'Kapanan tahta, üzerinde bıraktığın sayıyı saklar.',
+  aciklamaTR: 'Kapanan tablo, üzerinde bıraktığın sayıyı saklar.',
   mantraEN: 'THE BOARD CLOSED. THE NUMBER STAYED.',
   loreEN:
     'A rank is a rumour while the board is open. It becomes a record the ' +
@@ -367,7 +367,7 @@ const PERIOD_SEAL: KanitRafi = {
     'the date. The plate is not a reward for winning. It is the receipt of ' +
     'a day you actually showed up for.',
   loreTR:
-    'Tahta açıkken bir sıra yalnızca bir söylentidir. Dönem kapanıp sunucu ' +
+    'Tablo açıkken bir sıra yalnızca bir söylentidir. Dönem kapanıp sunucu ' +
     'saati yazdığı an bir kayda dönüşür. Düzeltemezsin, o günü tekrar ' +
     'edemezsin, o tarihe hiçbir cüzdan ulaşamaz. Plaka kazanmanın ödülü ' +
     'değildir; gerçekten göründüğün bir günün makbuzudur.',
@@ -404,7 +404,7 @@ const PERIOD_SEAL: KanitRafi = {
       mantraEN: 'ONE DAY IS ENOUGH TO BE COUNTED.',
       sart: {
         en: 'BE ON THE BOARD WHEN A DAY CLOSES.',
-        tr: 'BİR GÜN KAPANIRKEN TAHTADA OL.',
+        tr: 'BİR GÜN KAPANIRKEN TABLODA OL.',
       },
       kanal: 'DAILY dönem kapanışı',
       capalar: [
@@ -418,7 +418,7 @@ const PERIOD_SEAL: KanitRafi = {
       mantraEN: 'SEVEN DAYS DECIDE WHAT ONE DAY GUESSED.',
       sart: {
         en: 'BE ON THE BOARD WHEN A WEEK CLOSES.',
-        tr: 'BİR HAFTA KAPANIRKEN TAHTADA OL.',
+        tr: 'BİR HAFTA KAPANIRKEN TABLODA OL.',
       },
       kanal: 'WEEKLY dönem kapanışı',
       capalar: [
@@ -432,7 +432,7 @@ const PERIOD_SEAL: KanitRafi = {
       mantraEN: 'A MONTH DOES NOT ASK HOW YOU FELT.',
       sart: {
         en: 'BE ON THE BOARD WHEN A MONTH CLOSES.',
-        tr: 'BİR AY KAPANIRKEN TAHTADA OL.',
+        tr: 'BİR AY KAPANIRKEN TABLODA OL.',
       },
       kanal: 'MONTHLY dönem kapanışı',
       capalar: [

@@ -180,9 +180,9 @@ geri
 
 # ── KONTROL — hiçbir yasayı kırmayan değişiklik YEŞİL kalmalı ─────────────
 yama "
-eski=\"    trMetin: 'Bu tahtada henüz yoksun. %@',\"
+eski=\"    trMetin: 'Bu tabloda henüz yoksun. %@',\"
 assert s.count(eski)==1
-s=s.replace(eski,\"    trMetin: 'Bu tahtada henüz bir satırın yok. %@',\")
+s=s.replace(eski,\"    trMetin: 'Bu tabloda henüz bir satırın yok. %@',\")
 "
 kos "KONTROL  TR ifade değişikliği (yasa kırmaz)" "GREEN" "—"
 geri

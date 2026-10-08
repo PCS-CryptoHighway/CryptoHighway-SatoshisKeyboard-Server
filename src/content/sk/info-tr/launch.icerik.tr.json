@@ -21,7 +21,7 @@
   },
   "launch.feed": {
    "baslik": "Canlı lansmanlar",
-   "nedir": "Son 90 dakikada çıkan sanal tokenlar, en yenisi başta. Kendi lansmanların listede kalır.",
+   "nedir": "Son 90 dakikada piyasaya sürülen sanal tokenlar, en yenisi başta. Kendi lansmanların listede kalır.",
    "nasil": [
     "Her kart piyasa değerini, sahipleri, 5 dakikalık değişimi ve eğrinin ne kadarının dolduğunu gösterir.",
     "ANTI-SNIPER ve VESTED etiketleri yaratıcının lansmanda seçtiğini gösterir.",
@@ -33,7 +33,7 @@
    "baslik": "Durum ve sahipler",
    "nedir": "Bir lansmanın nerede durduğunun tek sözcüklük okuması ve kaç hesabın tuttuğu.",
    "nasil": [
-    "YENİ: 2 dakikadan kısa süre önce çıktı.",
+    "YENİ: 2 dakikadan az önce piyasaya sürüldü.",
     "PUMPING ya da DUMPING: son 5 dakikada %15'ten çok yukarı ya da aşağı.",
     "EĞRİDE: büyük hareket olmadan hâlâ bonding curve'de satıyor. SÜRESİ DOLDU: 6 saat işlem yok; alım kapalı, geri satış açık.",
     "MEZUN: eğrisini doldurdu ve havuzda işlem görüyor. RUG: yaratıcı lansman çantasını kalabalığa sattı; öteki her durumu ezer.",
@@ -43,7 +43,7 @@
   },
   "launch.bags": {
    "baslik": "Tokenların",
-   "nedir": "Çıkardığın ya da aldığın sanal tokenlar ve şimdi satsan ne getirecekleri.",
+   "nedir": "Piyasaya sürdüğün ya da aldığın sanal tokenlar ve şimdi satsan ne getirecekleri.",
    "nasil": [
     "Şimdi satılsa değeri: bütün çantayı tek seferde satmak eğriyi (ya da havuzu) aşağı yürütür ve işlem ücretini öder.",
     "Yanında, ödediğine göre kâr ya da zarar.",

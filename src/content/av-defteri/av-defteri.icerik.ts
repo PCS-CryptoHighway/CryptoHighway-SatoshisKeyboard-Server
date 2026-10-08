@@ -283,7 +283,7 @@ export const SLOTLAR: readonly HedefSlotu[] = [
       'close one monthly board with your name on it. Either one is enough.',
     kilitTR:
       'İkinci hedef iki yoldan açılır: {seriGun} gün üst üste dön, ya da bir ' +
-      'aylık tahtayı adınla kapat. Biri yeter.',
+      'aylık tabloyu adınla kapat. Biri yeter.',
     token: 'brandGold',
   },
   {
@@ -298,7 +298,7 @@ export const SLOTLAR: readonly HedefSlotu[] = [
       'monthly board closed with your name on it.',
     kilitTR:
       'Üçüncü hedef ikisini birden tuttuğunda açılır: {seriGun} gün üst üste ' +
-      'VE adınla kapanmış bir aylık tahta.',
+      'VE adınla kapanmış bir aylık tablo.',
     token: 'brandGold',
   },
 ];
@@ -929,7 +929,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     trMetin:
       'HENÜZ HEDEF YOK. Şu an ulaşamadığın her şey buraya girebilir: kilitli bir ' +
       'relic, gücünün yetmediği bir ilan, kuşanamadığın bir klavye. Birini koy, ' +
-      'mesafe tahtanın üstünde görünmeye başlasın.',
+      'mesafe panonun üstünde görünmeye başlasın.',
     kanal: 'ZINCIR',
     gorselDil: 'KAZANIM',
     token: 'brandGold',

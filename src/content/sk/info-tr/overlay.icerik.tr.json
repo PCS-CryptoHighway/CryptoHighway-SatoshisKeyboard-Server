@@ -319,7 +319,7 @@
   },
   "overlay.tokendetail": {
    "baslik": "Token ayrıntısı",
-   "nedir": "Çıkışı yapılmış bir token'ın kartı, seçtiğin token'ın altında açılır: eğri, sahipler, ücretler, rug ya da mezuniyet.",
+   "nedir": "Piyasaya sürülmüş bir token'ın kartı, seçtiğin token'ın altında açılır: eğri, sahipler, ücretler, rug ya da mezuniyet.",
    "nasil": [
     "Fiyat, piyasa değeri ve sahip sayısı.",
     "Eğri tamamlanana dek mezuniyet çubuğu, sonra MEZUN; mumlar ve bağlanma eğrisi.",

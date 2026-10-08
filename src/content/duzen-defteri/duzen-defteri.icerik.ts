@@ -495,7 +495,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'The second row opens on the weekly board, top one hundred. Rank is raw ' +
       'taps on the server; no item and no subscription moves it.',
     trMetin:
-      'İkinci sıra haftalık tahtada, ilk yüzde açılır. Sıralama sunucudaki çiğ ' +
+      'İkinci sıra haftalık tabloda, ilk yüzde açılır. Sıralama sunucudaki çiğ ' +
       'vuruştur; ne bir eşya ne bir abonelik onu oynatır.',
     kanal: 'RANK_SLICE',
     token: altin('RANK_SLICE'),

@@ -106,7 +106,7 @@ const HOW = {
     ],
     factHead: 'Herkesin sorduğu kısım',
     fact:
-      'Sıralama <b>çiğ dokunuş sayısıdır</b>. Bir skor formülü değil, çarpan değil — sunucu girdilerini tek tek sayar. Ödeyen oyuncuyla ödemeyen oyuncunun aynı tahtada durmasının sebebi budur.',
+      'Sıralama <b>çiğ dokunuş sayısıdır</b>. Bir skor formülü değil, çarpan değil — sunucu girdilerini tek tek sayar. Ödeyen oyuncuyla ödemeyen oyuncunun aynı tabloda durmasının sebebi budur.',
     ctaNote: 'Hâlâ şüpheli mi? İyi. Dürüst kısmı oku.',
     ctaLabel: 'DÜRÜST KISIM',
     ctaHref: '/honest',
@@ -169,7 +169,7 @@ const HONEST = {
     ],
     moneyHead: 'PARA NEYİ ALIR — NEYİ ALMAZ',
     money:
-      'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>sanal $</b> ALMAZ — hiçbir pakette, hiçbir kademede satılmaz; yalnız ücretsiz gelir: oynayarak, bir kerelik başlangıç tutarıyla ve sunulduğu yerde ödüllü reklamla. Ve para <b>sıralama</b> almaz: lider tablosu çiğ dokunuş sayar, yani tahta satın alınamaz.',
+      'Para <b>Gold</b> ve abonelik alır: kolaylık, kozmetik, daha hızlı yollar. Para <b>sanal $</b> ALMAZ — hiçbir pakette, hiçbir kademede satılmaz; yalnız ücretsiz gelir: oynayarak, bir kerelik başlangıç tutarıyla ve sunulduğu yerde ödüllü reklamla. Ve para <b>sıralama</b> almaz: liderlik tablosu çiğ dokunuş sayar, yani tablo satın alınamaz.',
     lastHead: 'BU KÖTÜ BİR TEKLİF GİBİ GELDİYSE',
     last:
       'Olabilir. Bu ürünün tamamı şu bahse dayanıyor: dikkati antrene etmek, yükselen sanal bir bakiyeden daha değerlidir. Bakiyeyi istiyorsan on altı başka oyun var ve hepsi kazanmana izin verir.',
@@ -235,7 +235,7 @@ const FOUNDERS = {
     not: [
       'Ödeme değil. Kurucu koltuğu için ne şimdi ne sonra bir ücret alınıyor.',
       'Tarih vaadi değil. Uygulama App Store\'da yayında; adres bırakmak koltuğunu yine de sayar.',
-      'Sıralama değil. Kurucular teçhizatla başlar, tahtada bir yerle değil — tahta hâlâ çiğ dokunuş.',
+      'Sıralama değil. Kurucular teçhizatla başlar, tabloda bir yerle değil — tablo hâlâ çiğ dokunuş.',
     ],
     ctaNote: 'Bir adres bırak. Taahhüdün tamamı bu.',
     ctaLabel: 'KOLTUĞUMU SAY',

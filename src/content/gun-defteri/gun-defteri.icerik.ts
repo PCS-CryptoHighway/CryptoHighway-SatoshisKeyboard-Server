@@ -914,7 +914,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'ledger keeps no secrets, sells no shortcuts, and never asks you to be quicker than you ' +
       'are. It only writes down what happened, and one day the writing is long enough to read.',
     trMetin:
-      'Defter bir skor tahtası değildir. Skor tahtası herkese karşı nerede durduğunu söyler; ' +
+      'Defter bir skor tablosu değildir. Skor tablosu herkese karşı nerede durduğunu söyler; ' +
       'defter gerçekte ne harcadığını söyler. Bu saatlerin üçü sana sormadan dönecek: gün gece ' +
       'yarısı, hafta pazartesi, sezon ise sen gelmeden önce belirlenmiş ve kimse için ' +
       'oynatılmayacak bir tarihte. Dördüncü saat yoktur. Kalıcı katmana koyduğun şeyi orada bir ' +
