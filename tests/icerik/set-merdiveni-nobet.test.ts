@@ -737,6 +737,8 @@ describe('SET MERDİVENİ NÖBETİ', () => {
         expect(m).not.toMatch(/\d/);
       }
       expect(sozcukIsabetleri([k.enMetin, k.trMetin], OLU_KANAL.yasakSozluk)).toEqual([]);
+      // aciliyet / zar / güç / referans sözlükleri bu satırı oyuncuMetinleri() üzerinden görür
+      expect(oyuncuMetinleri()).toEqual(expect.arrayContaining([k.enMetin, k.trMetin]));
     });
 
     it('iOS mandalı iki yönlü: canlı satır ölü iddiayı taşıyorsa DEGISTI; Server metnine eşitse CANLI', () => {

@@ -7,7 +7,13 @@
 # (yoksa nöbet "her düzenleme kırmızı" makinesidir, kural nöbeti değil).
 set -u
 
-KOK="$HOME/Documents/CryptoH1/CryptoHighwayServer/.claude/worktrees/kusak-0"
+# 10-08: KOK eskiden başka bir makinenin worktree yoluna çiviliydi → betik
+# bu düzende hiç koşamıyordu. Artık betiğin kendi deposu.
+KOK="$(cd "$(dirname "$0")/../.." && pwd -P)"
+# iOS dalları (YASA-5/8/13/14/15) ancak iOS kökü verilirse ölçülür; verilmezse
+# mutasyon karnesi o yasalar için kanıt DEĞİLDİR → koşu reddedilir.
+: "${CHW_IOS_KOK:?CHW_IOS_KOK ver (ör. ../IOS-k6-birlesim-6) — iOS kökü olmadan YASA-13/14/15 atlanır}"
+export CHW_IOS_KOK
 HEDEF="$KOK/src/content/set-merdiveni/set-merdiveni.icerik.ts"
 YEDEK="$KOK/tools/nobet/set-merdiveni.icerik.ts.YEDEK"
 KARNE="$KOK/tools/nobet/set-merdiveni-mutasyon-karnesi.txt"
@@ -15,7 +21,7 @@ NOBET="tests/icerik/set-merdiveni-nobet.test.ts"
 
 cp "$HEDEF" "$YEDEK" || exit 1
 : > "$KARNE"
-echo "# SET MERDİVENİ — mutasyon karnesi · $(date '+%Y-%m-%d %H:%M') · yedek: $YEDEK" >> "$KARNE"
+echo "# SET MERDİVENİ — mutasyon karnesi · $(date '+%Y-%m-%d %H:%M') · yedek: tools/nobet/$(basename "$YEDEK")" >> "$KARNE"
 
 kos() { # $1=ad $2=beklenen(KIRMIZI|YESIL) $3=kural
   local ham kod cikti
@@ -30,7 +36,12 @@ kos() { # $1=ad $2=beklenen(KIRMIZI|YESIL) $3=kural
     return
   fi
   # ⚠ Ajan/paralel koşumda test YALNIZ izole betikle (CLAUDE.md güvenlik çiti).
-  ham=$(cd "$KOK" && bash scripts/test-izole.sh "$NOBET" 2>&1)
+  # Kendi `_test` DB'si ortamda verildiyse (dilim DB'si) doğrudan; yoksa izole betik.
+  if [ -n "${DATABASE_URL:-}" ] && [[ "$DATABASE_URL" == *_test* ]]; then
+    ham=$(cd "$KOK" && npx dotenv -e .env.test -- node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js "$NOBET" 2>&1)
+  else
+    ham=$(cd "$KOK" && bash scripts/test-izole.sh "$NOBET" 2>&1)
+  fi
   kod=$?
   cikti=$(printf '%s' "$ham" | sed -E 's/'$'\x1b''\[[0-9;]*m//g')
   local sonuc="YESIL"; [ $kod -ne 0 ] && sonuc="KIRMIZI"
@@ -122,9 +133,50 @@ kos "M16" "KIRMIZI" "YASA-12 referans IP yok"
 perl -0pi -e "s/enMetin: 'THE LINE ANSWERS',/enMetin: 'THE LINE REPLIES',/" "$HEDEF"
 kos "M17" "KIRMIZI" "YASA-13 AYNA — CANLI anahtar tabloyla birebir"
 
-# ── M18 — YASA-14: borç KAPANDI ilan edildi ama canlı tablo hâlâ yalan söylüyor
-perl -0pi -e "s/durum: 'ACIK' as 'ACIK' \| 'KAPANDI',/durum: 'KAPANDI' as 'ACIK' | 'KAPANDI',/" "$HEDEF"
-kos "M18" "KIRMIZI" "YASA-14 sevk borcu mandali"
+# ── M18 — YASA-14: canlı tablo temiz ama borç yeniden AÇIK ilan edildi (bildirim bayatlar)
+#    (10-08: borç KAPANDI; mandalın öbür yönü)
+perl -0pi -e "s/durum: 'KAPANDI' as 'ACIK' \| 'KAPANDI',/durum: 'ACIK' as 'ACIK' | 'KAPANDI',/" "$HEDEF"
+kos "M18" "KIRMIZI" "YASA-14 sevk borcu mandali (KAPANDI yonu)"
+
+# ── M19 — YASA-13: emekli bekleyen blok diskte dururken SILINDI ilan edildi
+perl -0pi -e "s/bekleyenBlokDurum: 'SILINECEK' as/bekleyenBlokDurum: 'SILINDI' as/" "$HEDEF"
+kos "M19" "KIRMIZI" "YASA-13 emekli blok mandali iki yonlu"
+
+# ── M20 — YASA-13: borç kapalıyken bir satır DEGISTI'ye döndü (ikinci gerçek)
+perl -0pi -e "s/(kimlik: 'lore',[\s\S]*?iosDurum: )'CANLI'/\1'DEGISTI'/" "$HEDEF"
+kos "M20" "KIRMIZI" "YASA-13 borc kapali = DEGISTI/YENI 0"
+
+# ── M21 — YASA-13: yeni CANLI satırın (tempo) Server metni canlıdan koptu
+perl -0pi -e "s/A day you do not hold hands you nothing\./A day you miss hands you nothing./" "$HEDEF"
+kos "M21" "KIRMIZI" "YASA-13 CANLI tempo satiri birebir"
+
+# ── M22 — YASA-15: kuşanma kanalı ölü kanala döndü (canlı iOS'un eski cümlesi)
+perl -0pi -e "s/enMetin: \"FROM THE LFA BOARD'S ITEM RANKS · OR CARAVAN · OFFICIAL FOR GOLD\",/enMetin: 'EARNED IN LFA · OR BY STANDING IN THE TOP 25',/" "$HEDEF"
+kos "M22" "KIRMIZI" "YASA-15 kusanma kanali olu kanali soylemez"
+
+# ── M23 — YASA-15: iOS hâlâ ölü iddiayı taşırken kuşanma kanalı CANLI ilan edildi
+perl -0pi -e "s/(yuzey: 'Dōjō › WEAR YOUR STATE \(WornStateRail\)',\n  iosDurum: )'DEGISTI'/\1'CANLI'/" "$HEDEF"
+kos "M23" "KIRMIZI" "YASA-15 iOS mandali (DEGISTI yonu)"
+
+# ── M24 — YASA-15: TR kanal "tablo" rolünü kaybetti (KARAR 59 n)
+perl -0pi -e "s/trMetin: \"LFA TABLOSUNUN EŞYA VEREN SIRALARINDAN/trMetin: \"LFA SIRALAMASININ EŞYA VEREN YERLERİNDEN/" "$HEDEF"
+kos "M24" "KIRMIZI" "YASA-15 TR tablo"
+
+# ── M25 — YASA-15: kervan kanalı sessizce düştü (hâl sahiplikten açılır — eksik kanal)
+perl -0pi -e "s/ITEM RANKS · OR CARAVAN · OFFICIAL FOR GOLD/ITEM RANKS/" "$HEDEF"
+kos "M25" "KIRMIZI" "YASA-15 iki gercek kanal (kervan)"
+
+# ── M26 — YASA-15: sıra sayısı yazıldı (ödül tablosu değişince yalan)
+perl -0pi -e "s/FROM THE LFA BOARD'S ITEM RANKS/FROM THE LFA BOARD'S TOP 25/" "$HEDEF"
+kos "M26" "KIRMIZI" "YASA-15 sira sayisi yazilmaz"
+
+# ── M27 — YASA-2/15: TR kuşanma kanalına düşüş dili girdi
+perl -0pi -e "s/YA DA GOLD İLE CARAVAN · OFFICIAL'DAN/YA DA LFA'DA DÜŞER/" "$HEDEF"
+kos "M27" "KIRMIZI" "YASA-2/15 olu kanal dili (duser)"
+
+# ── M28 — YASA-15: kuşanma satırı oyuncu metni taramasından çıktı (YASA-7/11/12 sözlükleri körleşir)
+perl -0pi -e "s/  cikti\.push\(KUSANMA_KANALI\.enMetin, KUSANMA_KANALI\.trMetin\);\n//" "$HEDEF"
+kos "M28" "KIRMIZI" "YASA-15 kusanma satiri oyuncu metni taramasinda"
 
 # ── KONTROL-1 — zararsız: gerekçe metni değişti (oyuncu görmez): nöbet YEŞİL KALMALI
 perl -0pi -e "s/adları fiildir',/adları fiildir (kontrol)',/" "$HEDEF"
@@ -133,6 +185,19 @@ kos "K1" "YESIL" "zararsiz gerekce metni degisikligi kurali kirmaz"
 # ── KONTROL-2 — zararsız: kutlama notu ifadesi değişti: nöbet YEŞİL KALMALI
 perl -0pi -e "s/izole ses konmadı; tören dosyasına dokunulmadı/izole ses konmadı — tören dosyasına dokunulmadı/" "$HEDEF"
 kos "K2" "YESIL" "zararsiz not degisikligi kurali kirmaz"
+
+# ── KONTROL-3 — zararsız: kuşanma kanalının iç gerekçe yorumu değişti: YEŞİL KALMALI
+perl -0pi -e "s/Kuşanma kanalı borcu: canlı iOS satırı bu ölü iddiayı taşıdıkça DEGISTI\./Kuşanma kanalı borcu — canlı iOS satırı bu ölü iddiayı taşıdıkça DEGISTI./" "$HEDEF"
+kos "K3" "YESIL" "zararsiz yorum degisikligi kurali kirmaz"
+
+# ── M29 — iOS kökü: verilen kök bozuk ⇒ atlama değil KIRMIZI (10-08 kör noktası)
+#    Dosya mutasyonu değil ortam mutasyonu: hedef yedeğe eşittir, cmp kapısı atlanır.
+ham=$(cd "$KOK" && CHW_IOS_KOK="$KOK/yok-boyle-ios" npx dotenv -e .env.test -- node --max-old-space-size=4096 ./node_modules/jest/bin/jest.js "$NOBET" 2>&1)
+kod=$?
+sonuc="YESIL"; [ $kod -ne 0 ] && sonuc="KIRMIZI"
+hukum="TUTTU"; [ "$sonuc" != "KIRMIZI" ] && hukum="!!! KACIRDI !!!"
+printf '%-8s %-46s bekle=%-8s sonuc=%-8s %s [ortam]\n        kural: %s\n' \
+  "M29" "$(echo "$ham" | grep -oE 'Tests:.*' | head -1)" "KIRMIZI" "$sonuc" "$hukum" "verilen iOS koku yoksa atlanmaz" >> "$KARNE"
 
 cp "$YEDEK" "$HEDEF"
 echo "── KARNE ──"; cat "$KARNE"
