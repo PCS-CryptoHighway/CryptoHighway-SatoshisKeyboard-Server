@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-10-08 · Forge malzemesi + açık manip pozisyonu — Blok 89 · dal `sk-forge-manip`, worktree `../Server-forge-manip`, taban `sk-birlesim-7` a0034aa2 (Blok 83) · Opus 5.5 · High · orkestra local_fc0343a3 · **`sk`ye BİRLEŞMEDİ**
+- **Ortam:** test DB `cryptohighway_sk_forgemanip_test` (`migrate deploy`), Redis kalıcılıksız **6451** (kendi PID), `node_modules` `Server-birlesim-7`den APFS klon + `prisma generate`; `.env.test` kopyalanmadı/okunmadı → ana `Server/.env.test` `dotenv -e` ile, DB adı + `REDIS_URL` süreç ortamında (`scripts/test-izole.sh` deseni).
+- **Adım 1 · kırmızı** `d309c8f0`: `tests/sk/sk-forge-manip.test.ts` FMP1–FMP3 → **2 ✕ / 1 ✓** (FMP2 kapanmış pozisyon sonrası, iskelette de doğru). FMP1: manip pozisyonlu kopya kotasyonda `openPosition: false`, engel yok. FMP3: vuruş **201** — kopya `CONSUMED`, manip pozisyonu harcanmış klavyede OPEN kaldı.
+
 ## 2026-10-08 · Server 7. dalga `sk-birlesim-7` (tek yazar) — Blok 83 · worktree `../Server-birlesim-7`, taban `origin/sk-tr-pano` c5edca1b (= Blok 71 ucu; c87231b6 ⊂) · Opus 5.5 · High · orkestra local_0c43c830 · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 83; Reader: 71 → 60 → 83)
 - **Ortam:** test DB `cryptohighway_sk_b7_test` (`migrate deploy`), Redis kalıcılıksız 6441 (A ile aynı, kendi PID 81858, iş bitince kapatıldı), `node_modules` `Server-tr-pano`dan APFS klon + `prisma generate`; `.env.test` okunmadı/kopyalanmadı (A ile aynı sarmalayıcı). `CHW_IOS_KOK=../IOS-k6-birlesim-6`.
 - **Bekleme:** `origin/sk-carpan-x` 5ae5b2b9 (Blok 75) ve `origin/sk-merdiven-canli` 2619d98f (Blok 81) push'lu + DURUM kapanış satırlı (ls-remote nöbeti, 10-08 ~16:5x).
