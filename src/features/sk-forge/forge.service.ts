@@ -236,11 +236,7 @@ async function kopyalar(db: TxOnly, uid: string, k: SkKeyboard): Promise<KopyaDT
     select: { id: true, tier: true, plus: true, serial: true, equipped: true },
   });
   if (satirlar.length === 0) return [];
-  const acik = await db.activeMission.findMany({
-    where: { userId: uid, status: 'OPEN', keyboardRef: { in: satirlar.map((x) => x.id) } },
-    select: { keyboardRef: true },
-  });
-  const pozisyonlu = new Set(acik.map((a) => a.keyboardRef));
+  const pozisyonlu = await pozisyonluKlavyeler(db, uid, satirlar.map((x) => x.id));
   return satirlar.map((x) => ({
     id: x.id,
     tier: ENUM_TIER[x.tier],
@@ -249,6 +245,22 @@ async function kopyalar(db: TxOnly, uid: string, k: SkKeyboard): Promise<KopyaDT
     equipped: x.equipped,
     openPosition: pozisyonlu.has(x.id),
   }));
+}
+
+/**
+ * Açık pozisyon taşıyan klavyeler — ⓘ `forge.copy`: "A copy that carries an open
+ * position can’t be used." Açık pozisyon iki yerde durur: terminal
+ * (`ActiveMission.keyboardRef`) ve manipülasyon (`SkManipPosition.keyboardId`,
+ * KARAR 75 b). Blok 89: kapı yalnız terminale bakıyordu; manip pozisyonlu kopya
+ * harcanınca pozisyon `CONSUMED` klavyede açık kalıyordu.
+ */
+async function pozisyonluKlavyeler(db: TxOnly, uid: string, ids: string[]): Promise<Set<string>> {
+  if (ids.length === 0) return new Set();
+  const [terminal, manip] = await Promise.all([
+    db.activeMission.findMany({ where: { userId: uid, status: 'OPEN', keyboardRef: { in: ids } }, select: { keyboardRef: true } }),
+    db.skManipPosition.findMany({ where: { userId: uid, status: 'OPEN', keyboardId: { in: ids } }, select: { keyboardId: true } }),
+  ]);
+  return new Set([...terminal.map((a) => a.keyboardRef), ...manip.map((m) => m.keyboardId)].filter((x): x is string => x != null));
 }
 
 /** Oyuncunun en yüksek etkin (trial olmayan) Master'ı. */
@@ -592,6 +604,7 @@ async function yarisEngeli(uid: string, g: VurusGirdisi, kod: Engel['kod']): Pro
 /**
  * Aynı-eşya kopyasını harca (S2-k): kopya `CONSUMED`, kuşanılmışsa kuşanma
  * hayatta kalana geçer, bataryaları ona eklenir, `UserItem` adedi 0'a iner.
+ * Kilit altında açık pozisyon (terminal ya da manip) çıkarsa 409 `MATERIAL_IN_USE`.
  * Koşullu güncelleme: kopya bu arada değiştiyse (başka vuruş, deneme bitişi)
  * 409 `MATERIAL_GONE` — transaction geri sarılır.
  */
@@ -605,6 +618,10 @@ async function kopyayiHarca(tx: TxOnly, uid: string, hayattaKalanId: string, kop
     data: { status: 'CONSUMED', equipped: false },
   });
   if (!kopya || dus.count !== 1) throw new HttpError(409, 'That copy is no longer available', { kopyaId }, 'MATERIAL_GONE');
+  // Blok 89 · yarış: kotasyon satır kilidinden ÖNCE okudu. Pozisyon açılışı kuşanılı
+  // satırı FOR SHARE tutarken (`kusanilmisKilitli`) pozisyon arada doğmuş olabilir;
+  // satır kilidi artık bizde — yeniden bak, varsa hepsi geri sarılır.
+  if ((await pozisyonluKlavyeler(tx, uid, [kopyaId])).size > 0) throw engelHatasi({ kod: 'MATERIAL_IN_USE' });
   const adet = await tx.userItem.updateMany({
     where: { id: kopya.userItemId, userId: uid, quantity: { gte: 1 } },
     data: { quantity: { decrement: 1 } },

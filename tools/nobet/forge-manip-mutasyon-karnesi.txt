@@ -1,0 +1,6 @@
+Blok 89 · forge_manip_mutasyon.py · 2026-10-08 · taban 73bace12 · tests: sk-forge-manip + sk-forge-keys (10 test)
+('F1 kapı manip pozisyonunu okumaz', 'TUTTU Tests:       2 failed, 8 passed, 10 total', [])
+('F2 kapı terminal pozisyonunu okumaz', 'TUTTU Tests:       1 failed, 9 passed, 10 total', [])
+('F3 manip durum filtresi ters', 'TUTTU Tests:       3 failed, 7 passed, 10 total', [])
+('F4 kilit altı yeniden bakış yok', 'TUTTU Tests:       1 failed, 9 passed, 10 total', [])
+('F5 yeniden bakış satır kilidinden ÖNCE', 'TUTTU Tests:       1 failed, 9 passed, 10 total', [])
