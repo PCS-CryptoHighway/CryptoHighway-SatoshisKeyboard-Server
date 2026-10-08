@@ -76,6 +76,19 @@ const BEKLENEN_KAYNAK = 6;
 const BEKLENEN_SAYAC = 22;
 
 const KOK = path.resolve(__dirname, '../..');
+
+/** iOS'ta sayaç listesinin kaynağı (iOS kökünden göreli). */
+const IOS_VM = 'CryptoHighway/ViewModel/AchievementsViewModel.swift';
+type IosOrtam = Record<string, string | undefined>;
+/** Ortamın verdiği iOS kökü (pre-push zinciri). */
+function verilenIosKoku(env: IosOrtam): string | undefined {
+  return env.CHW_IOS_KOK || env.CRYPTOHIGHWAY_IOS_KOK || env.CHW_IOS_DIR || undefined;
+}
+/** İSKELET (kırmızı adım): eski arama — ortamı okumaz, iki/beş seviye yukarı bakar. */
+function iosKoku(_env: IosOrtam): string | undefined {
+  const adaylar = [path.resolve(KOK, '../../../../..', 'CryptoHighwayIOS'), path.resolve(KOK, '../..', 'CryptoHighwayIOS')];
+  return adaylar.find((a) => fs.existsSync(path.join(a, IOS_VM)));
+}
 const oku = (goreli: string): string => fs.readFileSync(path.join(KOK, goreli), 'utf8');
 
 /**
@@ -492,19 +505,18 @@ describe('THE KEEP — toplama hattı nöbeti', () => {
     }
   });
 
-  it('K14b · sayaç listesi iOS kaynağının AYNASI (depo yan yana duruyorsa birebir; yoksa sayı çivili)', () => {
-    // Çapraz depo: sunucu testi iOS ağacına BAĞIMLI olamaz (CI'da yok). Yan
-    // yana duruyorsa birebir ölçülür; durmuyorsa yukarıdaki 22 çivisi kalır ve
-    // bu dal atlandığı GÖRÜNÜR (sessiz vakum değil).
-    // Worktree (`.claude/worktrees/<ad>`) 5 seviye, ana kopya 3 seviye yukarıda.
-    const goreli = 'CryptoHighwayIOS/CryptoHighway/ViewModel/AchievementsViewModel.swift';
-    const adaylar = [
-      path.resolve(KOK, '../../../../..', goreli),
-      path.resolve(KOK, '../..', goreli),
-    ];
-    const iosVm = adaylar.find(a => fs.existsSync(a));
-    if (!iosVm) {
-      console.warn(`K14b atlandı — iOS ağacı bulunamadı: ${adaylar.join(' | ')}`);
+  it('K14b · sayaç listesi iOS kaynağının AYNASI (iOS kökü varsa birebir; yoksa sayı çivili)', () => {
+    // Çapraz depo: sunucu testi iOS ağacına BAĞIMLI olamaz (CI'da yok). Kök
+    // bulunursa birebir ölçülür; bulunmazsa yukarıdaki 22 çivisi kalır ve bu
+    // dal atlandığı GÖRÜNÜR (sessiz vakum değil). Kök sırası: `iosKoku`.
+    const kok = iosKoku(process.env);
+    const verilen = verilenIosKoku(process.env);
+    // Ortam bir kök verdiyse atlama YOK: verilen kök ölçülmeden yeşil denmez.
+    if (verilen) expect(kok).toBe(path.resolve(KOK, verilen));
+    const iosVm = kok ? path.join(kok, IOS_VM) : undefined;
+    if (!iosVm || !fs.existsSync(iosVm)) {
+      expect(verilen).toBeUndefined();
+      console.warn(`K14b atlandı — iOS ağacı bulunamadı (CHW_IOS_KOK yok; kardeş IOS/ · CryptoHighwayIOS/ yok)`);
       expect(KEEP_SAYAC_BAGI.length).toBe(BEKLENEN_SAYAC);
       return;
     }
@@ -512,5 +524,21 @@ describe('THE KEEP — toplama hattı nöbeti', () => {
     const iosIdler = Array.from(swift.matchAll(/id:\s*"([a-z0-9-]+)"/g)).map(m => m[1]).sort();
     const bizim = KEEP_SAYAC_BAGI.map(s => s.id).sort();
     expect(bizim).toEqual(iosIdler);
+  });
+
+  it('K14c · iOS kökü pre-push zinciriyle bulunur; verilen kök bozuksa KIRMIZI (atlama değil)', () => {
+    const gecici = fs.mkdtempSync(path.join(require('os').tmpdir(), 'k14c-'));
+    fs.mkdirSync(path.join(gecici, path.dirname(IOS_VM)), { recursive: true });
+    fs.writeFileSync(path.join(gecici, IOS_VM), '');
+    try {
+      expect(iosKoku({ CHW_IOS_KOK: gecici })).toBe(gecici);
+      expect(iosKoku({ CRYPTOHIGHWAY_IOS_KOK: gecici })).toBe(gecici);
+      expect(iosKoku({ CHW_IOS_DIR: gecici })).toBe(gecici);
+      // sıra: CHW_IOS_KOK önce
+      expect(iosKoku({ CHW_IOS_KOK: gecici, CHW_IOS_DIR: '/yok' })).toBe(gecici);
+      expect(() => iosKoku({ CHW_IOS_KOK: path.join(gecici, 'yok') })).toThrow(/iOS kökü verildi ama ağaç yok/);
+    } finally {
+      fs.rmSync(gecici, { recursive: true, force: true });
+    }
   });
 });
