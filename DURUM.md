@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-10-08 gece · Packs/Forge TR + KARAR 79 F-1/F-2 — Blok 113 · dal `sk-tr-paket-forge`, worktree `../Server-tr-paket-forge`, taban `origin/sk-keys-hane` 67f42daf (Blok 105 ⊇ 104 ⊇ 101) · Opus 5.5 · High · orkestra local_8d536373 · **`sk`ye BİRLEŞMEDİ**
+- **Ortam:** test DB `cryptohighway_sk_trpaketforge_test` (`createdb` + `migrate deploy`), Redis kalıcılıksız **6462** (kendi PID), `node_modules` `Server-keys-hane`den APFS klon; `.env.test` okunmadı (ana `Server/.env.test` `dotenv -e` ile, DB adı + `REDIS_URL` + PORT süreç ortamında). Göç yok (damga `20261012040000` kullanılmadı). Taban: `i18n-tohum-ayna` + `i18n-boards-onaysiz` + `tr-info-tpsl-pazar` 26/26 (`CHW_IOS_KOK=IOS-ayna-104` ebcd7751).
+- **(1) 🔴** `tests/sk/sk-tr-paket-forge.test.ts` K1–K2 kırmızı 2/3 (`paket:blurb.cosmetic` + ⓘ `inventory.cosmetics.nedir` TR "Klavye görünümleri…" — KARAR 77 b: kozmetik keycaps = tuş kapağı).
+
 ## 2026-10-08 · Server KEYS 4 hane + kesim `summary` dili + ⓘ KEYS — Blok 105 · dal `sk-keys-hane`, worktree `../Server-keys-hane`, taban `origin/sk-tr-info-3` 75524aee (Blok 101) · Opus 5.5 · High · orkestra local_1593f526 · **`sk`ye BİRLEŞMEDİ** (`BIRLESIM-BETIGI-2.md` Blok 105)
 - **Ortam:** test DB `cryptohighway_sk_keyshane_test` (`createdb` + `migrate deploy`), Redis kalıcılıksız **6461** (kendi PID), `node_modules` `Server-tr-info-3`ten APFS klon; `.env.test` okunmadı (ana `Server/.env.test` süreç sarmalayıcısında, yalnız DB adı + Redis + PORT ezildi).
 - **KARAR:** DERSLER **KARAR 79** (KEYS tek kural: kod 4 sabit hane · ⓘ kesirli 4 hane, tam hanesiz, "~" kendi hanesinde · `summary` isteğin dilinde).
