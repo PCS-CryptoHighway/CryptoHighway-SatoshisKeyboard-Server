@@ -33,11 +33,12 @@ NOBETLER = [
 ]
 SK = "src/content/sk"
 MAN = f"{SK}/index.json"
-DEFTER = '    "boards:kulvar.play",\n    "boards:sirada",\n    "events:soru"\n'
+# Çapa sonu açık (virgülsüz, satır sonusuz): Blok 128 defterin sonuna satır ekler, çapa iki hâlde de eşleşir.
+DEFTER = '    "boards:kulvar.play",\n    "boards:sirada",\n    "events:soru"'
 
 MUTASYONLAR = [
     ("T1", "KIRMIZI", "K81c · onaylı satır deftere geri girdi", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada",\n    "kesimKayit:odulYok",\n    "events:soru"\n'),
+     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada",\n    "kesimKayit:odulYok",\n    "events:soru"'),
     ("T2", "KIRMIZI", "K81c · onaylı TR değişti, deftere girmedi", f"{SK}/i18n/tr/kesimKayit.json",
      '"baslik": "KESİM ÖDÜLLERİ"', '"baslik": "KESİM ÖDÜLÜ"'),
     ("T3", "KIRMIZI", "DÜZELT-1 geri · CryptoMarket", f"{SK}/i18n/tr/boards.json",
@@ -47,19 +48,19 @@ MUTASYONLAR = [
     ("T5", "KIRMIZI", "DÜZELT-2 geri · {{p1}} SIRADA", f"{SK}/i18n/tr/boards.json",
      '"sirada": "{{p1}} SIRALANDI"', '"sirada": "{{p1}} SIRADA"'),
     ("T6", "KIRMIZI", "K81 · yazılan DÜZELT defterden düştü", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "events:soru"\n'),
+     DEFTER, '    "boards:kulvar.play",\n    "events:soru"'),
     ("T7", "KIRMIZI", "K81 · events:soru defterden düştü", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada"\n'),
+     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada"'),
     ("T8", "KIRMIZI", "K81c · onaylı ors TR değişti", f"{SK}/i18n/tr/ors.json",
      '"engel.copyyok": "Copy Scroll kalmadı. Bir Scroll paketi aç."', '"engel.copyyok": "Copy Scroll yok. Bir Scroll paketi aç."'),
     ("T9", "KIRMIZI", "B2 · onaylı boards satırı deftere girdi", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "boards:kulvar.team",\n    "boards:sirada",\n    "events:soru"\n'),
+     DEFTER, '    "boards:kulvar.play",\n    "boards:kulvar.team",\n    "boards:sirada",\n    "events:soru"'),
     ("T10", "KIRMIZI", "K81c · onaylı paket adı deftere girdi", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada",\n    "paket:ad.scroll",\n    "events:soru"\n'),
+     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada",\n    "paket:ad.scroll",\n    "events:soru"'),
     ("C1", "YESIL", "kontrol · defter sırası değişir", MAN,
-     DEFTER, '    "boards:sirada",\n    "boards:kulvar.play",\n    "events:soru"\n'),
+     DEFTER, '    "boards:sirada",\n    "boards:kulvar.play",\n    "events:soru"'),
     ("C2", "YESIL", "kontrol · 124 dışı yeni satır deftere girer", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada",\n    "events:soru",\n    "bar:menu"\n'),
+     DEFTER, '    "boards:kulvar.play",\n    "boards:sirada",\n    "events:soru",\n    "bar:menu"'),
 ]
 def yedek_yolu(p: Path) -> Path:
     return p.with_name(p.name + ".MUTYEDEK")

@@ -1,0 +1,26 @@
+# Blok 128 · TR eşya Keyboard → klavye — mutasyon karnesi (2026-10-09, sk-tr-keyboard @ 607a6aa1; CHW_IOS_KOK=IOS-olcum-128)
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       34 passed, 34 total
+T1    57d · KLAVYELER → KEYBOARD'LAR           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 30 passed, 34 total
+T2    57d · ⓘ ch Keyboard'unun geri            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 33 passed, 34 total
+T3    57d · engelMetni TRIAL Trial Keyboard    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 32 passed, 34 total
+T4    tek söz · ors engel.kayip ≠ engelMetni   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 31 passed, 34 total
+T5    K58 · ⓘ prototip ekran cümlesinden sapar bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 33 passed, 34 total
+T6    bayat istisna · sekme adı değişti        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 31 passed, 34 total
+T7    bayat istisna · MASTER_TIER kademe adı   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 33 passed, 34 total
+T8    K81 · değişen satır defterden düştü      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 33 passed, 34 total
+T9    57d · i18n yeni eşya Keyboard            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 31 passed, 34 total
+T10   57d · kod TR Keyboard'lar (ek)           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 33 passed, 34 total
+T11   57d · ⓘ forge Trial Keyboard             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 33 passed, 34 total
+C1    kontrol · ⓘ Satoshi's (düz kesme)        bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       34 passed, 34 total
+C2    kontrol · ⓘ doğru klavye biçimi          bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       34 passed, 34 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       34 passed, 34 total
+TUTTU 13/13 · KACIRDI 0 · UYGULANMADI 0
+
+# Çapası sonu açık hâle getirilen eski karneler (128 ağacında yeniden koşum)
+T6    K81 · yazılan DÜZELT defterden düştü     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
+T10   K81c · onaylı paket adı deftere girdi    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
+TUTTU 12/12 · KACIRDI 0 · UYGULANMADI 0
+T10   K81 · events:soru onaysızdan düştü       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
+TUTTU 1/1 · KACIRDI 0 · UYGULANMADI 0
+T6    82e/K81c · onaylı oran deftere geri girdi bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+TUTTU 1/1 · KACIRDI 0 · UYGULANMADI 0
