@@ -48,6 +48,12 @@ jest.mock('../../src/features/lfa/lfa.leaderboard', () => ({
   LFALeaderboardService: { updateScore: jest.fn().mockResolvedValue(undefined) },
 }));
 
+// Zil bildirimi: bu suitin konusu TESLİMAT değil "bir kez" kuralı — gönderim
+// sayılır, cihaz/şablon katmanı (`tests/notification`) ayrı nöbettedir.
+jest.mock('../../src/features/notification/notification.service', () => ({
+  sendNotification: jest.fn().mockResolvedValue(undefined),
+}));
+
 import fs from 'fs';
 import path from 'path';
 import prisma from '../../src/core/config/db';
@@ -55,9 +61,12 @@ import { getBadgeSlot, selectBadgePassive } from '../../src/features/v3-badge/ba
 import { LFAService, invalidateEquippedEffectsCache } from '../../src/features/lfa/lfa.service';
 import { calculateItemStats } from '../../src/features/items/item.blueprint';
 import { getLFAState, processBiologicalInput } from '../../src/features/lfa/lfa.redis';
+import { sendNotification } from '../../src/features/notification/notification.service';
+import { addUserItemByCode, consumeUserItemByCode } from '../../src/features/user/item/user.item.service';
 
 const mockedState = getLFAState as jest.Mock;
 const mockedInput = processBiologicalInput as jest.Mock;
+const mockedSend = sendNotification as jest.Mock;
 const LFA_SLOT = 1;
 
 let seq = 0;
@@ -270,6 +279,71 @@ describe('KARAR 67 — rozet pasifi sahiplik + sahip olunan seviye', () => {
     const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
     expect(r?.goldEarned).toBe('400'); // 20 + 4×5 = %40
   }, 30000);
+
+  it('🔴 S5 uyuyan pasif BİR KEZ bildirilir (zil); uyanıp yeniden kaybolunca yeniden bir kez', async () => {
+    const u = await kur();
+    await setKur(u);
+    const ui = await kopya(u, 'OMEGATSU_MASTER', 5);
+    await selectBadgePassive(u, LFA_SLOT, 'OMEGATSU_MASTER');
+    expect(mockedSend).not.toHaveBeenCalled();
+
+    await prisma.userItem.update({ where: { id: ui.id }, data: { quantity: 0 } });
+    invalidateEquippedEffectsCache(u);
+    await getBadgeSlot(u, LFA_SLOT); // ilk görüş → bildirim
+    await getBadgeSlot(u, LFA_SLOT); // ikinci görüş → yok
+    await LFAService.handleAction(u, { action: 'Normal' } as never); // LFA yolu → yok
+    expect(mockedSend).toHaveBeenCalledTimes(1);
+    expect(mockedSend.mock.calls[0][0]).toMatchObject({
+      userId: u,
+      topic: 'SYSTEM',
+      templateKey: 'lfa_badge_passive_dormant',
+      data: { item: 'OMEGATSU_MASTER', itemCode: 'OMEGATSU_MASTER' },
+    });
+    const b1 = await prisma.userBadge.findUniqueOrThrow({ where: { userId_slot: { userId: u, slot: LFA_SLOT } } });
+    expect(b1.dormantNoticedAt).not.toBeNull();
+    expect(b1.selectedPassive).toBe('OMEGATSU_MASTER');
+
+    // Uyanış: işaret silinir; yeniden kayıp → yeniden BİR bildirim.
+    const ui2 = await kopya(u, 'OMEGATSU_MASTER', 2);
+    expect((await getBadgeSlot(u, LFA_SLOT)).passiveState).toBe('ACTIVE');
+    const b2 = await prisma.userBadge.findUniqueOrThrow({ where: { userId_slot: { userId: u, slot: LFA_SLOT } } });
+    expect(b2.dormantNoticedAt).toBeNull();
+    await prisma.userItem.update({ where: { id: ui2.id }, data: { quantity: 0 } });
+    invalidateEquippedEffectsCache(u);
+    await getBadgeSlot(u, LFA_SLOT);
+    await getBadgeSlot(u, LFA_SLOT);
+    expect(mockedSend).toHaveBeenCalledTimes(2);
+  }, 30000);
+
+  it('🔴 S7 envanter kavşakları önbelleği düşürür: kazanım uyandırır, tüketim uyutur (30 sn beklemeden)', async () => {
+    const u = await kur();
+    await setKur(u);
+    await kopya(u, 'ULTIMATE_MASTER', 10);
+    await selectBadgePassive(u, LFA_SLOT, 'ULTIMATE_MASTER');
+    // Önbelleği ısıt: pasif ACTIVE, %70 Gold.
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('700');
+    // Tüketim kavşağı (satış/yakma ile aynı yol) — elle geçersizleme YOK.
+    await consumeUserItemByCode(prisma, u, 'ULTIMATE_MASTER', 1, 10);
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('0');
+    // Kazanım kavşağı — elle geçersizleme YOK; lvl 4 kopya → %40.
+    await addUserItemByCode(prisma, u, 'ULTIMATE_MASTER', 1, 4, 'EARNED', 'EARNED_DROP');
+    expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('400');
+  }, 30000);
+
+  it('🔴 GÖÇ: `dormantNoticedAt` yalnız ekler ve `0_baseline` aynası aynı sütunu taşır', () => {
+    const goc = fs.readFileSync(
+      path.join(process.cwd(), 'prisma/migrations/20261011220000_sk_rozet_pasif_uyku/migration.sql'),
+      'utf-8',
+    );
+    const kod = goc.split('\n').filter(l => !l.trim().startsWith('--')).join('\n');
+    expect(kod).toMatch(/ALTER TABLE "UserBadge" ADD COLUMN IF NOT EXISTS "dormantNoticedAt" TIMESTAMP\(3\);/);
+    expect(kod).not.toMatch(/\bDROP\b|\bRENAME\b|\bALTER\s+COLUMN\b|\bSET\s+NOT\s+NULL\b|\bDELETE\s+FROM\b|\bUPDATE\s+"/i);
+    const taban = fs.readFileSync(path.join(process.cwd(), 'prisma/migrations/0_baseline/migration.sql'), 'utf-8');
+    const tablo = taban.slice(taban.indexOf('CREATE TABLE "UserBadge" ('), taban.indexOf('CONSTRAINT "UserBadge_pkey"'));
+    expect(tablo).toContain('"dormantNoticedAt" TIMESTAMP(3),');
+    const sema = fs.readFileSync(path.join(process.cwd(), 'prisma/schema.prisma'), 'utf-8');
+    expect(sema).toMatch(/model UserBadge \{[\s\S]*dormantNoticedAt DateTime\?[\s\S]*@@unique\(\[userId, slot\]\)/);
+  });
 
   it('🔴 KAYNAK: etki yolu paragon ile ÇAĞRILMIYOR; iki sınav da envanteri okuyor', () => {
     const oku = (p: string) =>

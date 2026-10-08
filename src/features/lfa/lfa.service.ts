@@ -6,7 +6,7 @@ import { LFALeaderboardService } from "./lfa.leaderboard";
 import { calculateItemStats } from "../items/item.blueprint";
 import { depositFunds, withDrawFunds } from "../memoryCore/memoryCore.service";
 import { applyMutationTx } from "../memoryCore/economy.service";
-import { sahipOlunanEnYuksekSeviye } from "../v3-badge/pasif.sahiplik";
+import { pasifUykuDurumunuIsle, sahipOlunanEnYuksekSeviye } from "../v3-badge/pasif.sahiplik";
 import prisma from "../../core/config/db";
 import logger from "../../core/config/logger";
 import { Decimal } from "@prisma/client/runtime/library";
@@ -164,6 +164,9 @@ async function getEquippedItemEffects(userId: string): Promise<EquippedItemEffec
                 if (seviye !== null) {
                     applyItemEffect(effects, badge.selectedPassive, seviye);
                 }
+                // Uyuyorsa BİR KEZ zil; uyanınca işaret silinir. Hata yutulur,
+                // tap düşmez. 30 sn önbellek: tap başına değil, yenilemede koşar.
+                await pasifUykuDurumunuIsle(userId, badge.slot, badge.selectedPassive, seviye);
             }
         }
 

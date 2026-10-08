@@ -1,4 +1,5 @@
 import prisma from '../../core/config/db';
+import { invalidateEquippedEffectsCache } from "../lfa/lfa.service";
 import { HttpError } from '../../core/types/error';
 import { RefineItemDto } from './refinement.schema';
 import { ItemTier, RefinementPreview, RefinementResult, TierInfo } from './refinement.types';
@@ -185,6 +186,10 @@ export function calcBaseChance(level: number): number {
  *   (rapor 08 §9b `:421`).
  */
 const burnItem = async (tx: any, itemId: string, qty = 1) => {
+  // KARAR 67: yakılan kopya bir rozet pasifinin SON kopyası olabilir → LFA
+  // etki önbelleği düşer ki pasif bir sonraki tap'te uyusun. Sahibi satırdan
+  // okunur (bu yardımcı yalnız satır kimliğini bilir).
+  const sahip = await tx.userItem.findUnique({ where: { id: itemId }, select: { userId: true } });
   const sonuc = await tx.userItem.updateMany({
     where: { id: itemId, quantity: { gte: qty } },
     data: { quantity: { decrement: qty } },
@@ -192,6 +197,7 @@ const burnItem = async (tx: any, itemId: string, qty = 1) => {
   if (sonuc.count === 0) {
     throw new HttpError(400, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEM');
   }
+  if (sahip?.userId) invalidateEquippedEffectsCache(sahip.userId);
   // Tam tüketilen satır silinir — eski `else` dalının davranışı.
   // ⚠ `quantity: 0` (mutlak), `lte: 0` DEĞİL: iade yolu negatif satırları
   // BİLEREK yaratıyor ve onları silmek askı makinesini kör ederdi.

@@ -235,7 +235,19 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
       { locale: 'en-US', title: '🏆 {{period}} · RANK {{rank}}', body: '{{tierName}} · {{itemName}} is in your inventory.' }
     ]
   },
-  
+  // KARAR 67 (2026-10-07): rozet pasifi sahip olunmayan eşyaya düşünce
+  // SİLİNMEZ, UYUR — oyuncuya BİR KEZ söylenir (zil kaydı; KARAR 37 katmanı).
+  // Varış `/inventory`: uyanmanın yolu eşyayı yeniden edinmektir.
+  // Metin kaynak: `KARAR-NOTU-ROZET-PASIF-2026-10-07.md` §4.
+  {
+    key: 'lfa_badge_passive_dormant',
+    deepLink: '/inventory',
+    variants: [
+      { locale: 'tr-TR', title: 'Rozet pasifin uyuyor', body: 'Rozet pasifin {{item}} uyuyor: bu eşya sende yok. Edindiğinde uyanır.' },
+      { locale: 'en-US', title: 'Your badge passive is asleep', body: 'Your badge passive {{item}} is asleep: you don\'t own it. It wakes when you do.' }
+    ]
+  },
+
   // 7. Active Missions (Operations)
   {
     key: 'mission_deployed',

@@ -3,7 +3,12 @@ import { HttpError } from '../../core/types/error';
 import { calculateItemStats, ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import logger from '../../core/config/logger';
 import { invalidateEquippedEffectsCache } from '../lfa/lfa.service';
-import { PasifDurumu, sahipOlunanEnYuksekSeviye, sahipOlunanKodlar } from './pasif.sahiplik';
+import {
+  PasifDurumu,
+  pasifUykuDurumunuIsle,
+  sahipOlunanEnYuksekSeviye,
+  sahipOlunanKodlar,
+} from './pasif.sahiplik';
 
 // ============================================================
 // SLOT → MODULE MAPPING
@@ -145,6 +150,9 @@ export const getBadgeSlot = async (userId: string, slot: number): Promise<BadgeS
       passiveLevel = await sahipOlunanEnYuksekSeviye(userId, selectedPassive);
       passiveState = passiveLevel === null ? 'DORMANT' : 'ACTIVE';
       passives = passiveLevel === null ? null : calculateItemStats(selectedPassive, passiveLevel);
+      // Uyuyorsa BİR KEZ zil bildirimi; uyanınca işaret silinir. Hata
+      // yutulur ve loglanır — rozet okuması düşmez (`pasif.sahiplik.ts`).
+      await pasifUykuDurumunuIsle(userId, slot, selectedPassive, passiveLevel);
     }
   }
 

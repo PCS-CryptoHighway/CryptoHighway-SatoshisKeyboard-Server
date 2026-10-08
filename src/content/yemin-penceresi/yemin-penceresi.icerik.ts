@@ -348,8 +348,14 @@ export const ORTA_UC = {
     'src/features/user/item/user.item.service.ts',
     'src/features/v3-badge/badge.service.ts',
   ] as readonly string[],
-  /** Ölçülmüş çağrı sayısı (import satırları hariç, `grep -n`). */
-  cagriSayisi: 4,
+  /**
+   * Ölçülmüş çağrı sayısı (import satırları hariç, `grep -n`).
+   * 2026-10-08 (KARAR 67, dal `sk-u1u5-ekonomi`): `user.item.service.ts`te
+   * envanter kavşakları (transfer · tüketim · kazanım) tek yardımcıdan
+   * (`envanterDegisti`) boğazı çağırır → o dosyada 3 (equip · unequip ·
+   * yardımcı), `badge.service.ts`te 2 = **5**.
+   */
+  cagriSayisi: 5,
   kapatmaMaliyeti: 'tek boğazda bir işaret (arma → KUSANIM_DEGISTI)',
   nedenBuTurdaDegil:
     'Boğaz bir SERVİS dosyasıdır; bu kalem içerik bildirimidir. Kod, içerik ' +

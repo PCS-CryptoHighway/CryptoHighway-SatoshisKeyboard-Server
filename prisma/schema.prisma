@@ -3061,7 +3061,10 @@ model UserBadge {
   slot            Int // 1=LFA, 2=Prompt, 3=CryptoHighway
   paragon         Int      @default(1000)
   sourceItemIds   String[] // Deprecated — artık kullanılmıyor
-  selectedPassive String? // Kullanıcının seçtiği pasif itemCode (modül havuzundan)
+  selectedPassive String? // Kullanıcının seçtiği pasif itemCode (sahip olunan havuz eşyası — KARAR 67)
+  /// KARAR 67 (2026-10-07): pasif sahipsiz kalınca uyur; "uyuyor" bildirimi
+  /// BİR KEZ atılır ve anı buraya yazılır. Pasif uyanınca NULL'a döner.
+  dormantNoticedAt DateTime?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
