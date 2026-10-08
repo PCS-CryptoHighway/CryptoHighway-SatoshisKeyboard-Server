@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-08 · Server TR leaderboard "tablo / liderlik tablosu" + launch "piyasaya sür-" kalanı (KARAR 59 n + 59 h) — dal `sk-tr-tablo-launch`, worktree `../Server-tr-tablo-launch`, taban `sk-birlesim-5` 975a0351 · Opus 5.5 · High · orkestra local_65c93b6f · `sk-birlesim-6`ya `--no-ff` katılır (Blok 61, TASLAK)
+- **Neden:** iOS `sk-tr-terim-buyuk` 44f81dba leaderboard'u kendi tablolarında "tablo" yaptı (`tr_tablo_adi_guard`), `sk.*` + ⓘ + defter aynalarını Server'a bıraktı; `sk-tr-batarya` B4 deseni "BİR TOKEN ÇIKAR"ı JS `/i` I/ı katlamadığı için görmedi, "çıkan / çıktı / Çıkışı yapılmış / Çıkardığın" desende yoktu.
+- **Ortam:** node_modules birlesim-5'ten APFS klon · `.env.test` ana `Server/`a sembolik bağ (değer okunmadı; `DATABASE_URL`/`REDIS_URL` süreç ortamında ezilir) · test DB `cryptohighway_sk_trtablo_test` (`create database` + `migrate deploy`) · Redis kalıcılıksız 6451 (kendi PID).
+- **Adım 1 · kırmızı nöbet** `tests/sk/tr-tablo-lansman.test.ts` (EN↔TR eşleri: i18n · ⓘ · 24 defter modülü; karşılaştırma `toLocaleLowerCase('tr')`): T1 EN board → TR tahta/kurul/leaderboard 0 · T2 EN leaderboard → TR "sıralama" 0 · T3 EN launch → TR çıkar-/çıkış/çıktı/çıkan/torba 0 · T4 web sitesi TR "tahta" 0 · T5 çapa · T6 vakum + istisna canlı. Taban 975a0351'de **6/6 kırmızı**: T1 32 · T2 3 · T3 5 · T4 3. İstisna adıyla: BTC Fall ⓘ iki satır (oyun alanı, 59 n).
+
 ## 2026-10-08 · Server LFK adı (KARAR 57 K1/K3 + 73 b′) — dal `sk-tr-lfk-ad`, worktree `../Server-tr-lfk-ad`, taban `sk-birlesim-5` ec69b00f (batarya katlı) · Opus 5.5 · High · orkestra local_9c7e1221 · birlesim-5'e `--no-ff` katılır (Blok 55)
 - **Neden:** SK'nin `/lfk` koşusu (LASER refleks + LSA odak, `sk-lfk`, `SkLfkItem`) M0'da, iOS'ta, web'de (w-tr-ayna 0c24919) ve beslediği kulvarda **LFK**; Server'ın aynı yüzeye verdiği ⓘ (`lfa.*`), ajan rota/sözlük, Trial adımı ve kesim kulvar etiketi "Laser Focus Again" / "LFA" diyordu = CH 1.3'ün kendi oyununun adı. Web karesi: sayfa "LFK", ⓘ başlığı "Laser Focus Again".
 - **Ortam:** node_modules birlesim-5'ten APFS klon; testler birlesim-5 ile aynı DB `cryptohighway_sk_b5_test` + Redis 6447, sırayla (aynı anda değil).
