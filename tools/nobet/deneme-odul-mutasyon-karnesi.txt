@@ -1,0 +1,11 @@
+TUTTU · M1 satır ödülsüz (eski hâl): KIRMIZI · Tests:       4 failed, 33 passed, 37 total
+TUTTU · M2 ödül başka kulvarın havuzundan: KIRMIZI · Tests:       2 failed, 35 passed, 37 total
+TUTTU · M3 ödül kaymış sırayla: KIRMIZI · Tests:       4 failed, 33 passed, 37 total
+TUTTU · M4 ödül sıfır: KIRMIZI · Tests:       4 failed, 33 passed, 37 total
+TUTTU · M5 TR denemeBitti küçük harf: KIRMIZI · Tests:       2 failed, 35 passed, 37 total
+TUTTU · M6 TR büyütme yerelsiz (DENEME BITTI): KIRMIZI · Tests:       1 failed, 36 passed, 37 total
+TUTTU · M7 EN klavyeKaybedildi başka söz: KIRMIZI · Tests:       1 failed, 36 passed, 37 total
+TUTTU · M8 TR'de anahtar yok: KIRMIZI · Tests:       2 failed, 35 passed, 37 total
+TUTTU · M9 manifest sayımı eski: KIRMIZI · Tests:       1 failed, 36 passed, 37 total
+TUTTU · KONTROL yalnız yorum: YEŞİL · Tests:       37 passed, 37 total
+SONUÇ 10/10
