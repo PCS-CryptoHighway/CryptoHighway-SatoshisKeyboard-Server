@@ -95,7 +95,7 @@ const iki = (n: number) => Math.round(n * 100) / 100;
 /** Sözleşme tablosu (DURUM.md › S3-A sözleşme) — anahtar kümeleri, birebir. */
 const SOZLESME = {
   board: ['lane', 'lanes', 'window', 'windowStart', 'cutoffAt', 'frozen', 'source', 'players', 'rows', 'me'],
-  boardSatiri: ['rank', 'userId', 'handle', 'score', 'you'],
+  boardSatiri: ['rank', 'userId', 'handle', 'score', 'you', 'reward'],
   me: ['windowStart', 'cutoffAt', 'lanes', 'notInstalled'],
   meKulvar: ['lane', 'label', 'rank', 'score', 'players', 'preview'],
   next: ['nextCutoffAt', 'windowStart', 'remainingMs', 'closesWeek', 'closesMonth', 'lanes', 'notInstalled', 'rentDue', 'lastCutoffAt', 'kaynakIzi'],
@@ -269,6 +269,14 @@ describe('K2 · K3 · boards (bugün canlı)', () => {
     expect(r.body.rows[0]).toMatchObject({ rank: 1, handle: A.slice(0, 20), score: 30, you: false });
     expect(r.body.rows[1].score).toBeCloseTo(2.5, 9); // (10 − 5) / 200 × 100 — Σ net / Σ teminat
     expect(r.body.me).toMatchObject({ rank: 2, userId: B, you: true });
+    // Blok 87 · satır kendi ödülünü taşır (KARAR 76 b): play havuzu 1.000 H2O / 500 Gold, harmonik eğri
+    expect(r.body.rows.map((x: { reward: unknown }) => x.reward)).toEqual([
+      { key: 0, h2o: iki(laneReward(1, 1_000)), gold: iki(laneReward(1, 500)) },
+      { key: 0, h2o: iki(laneReward(2, 1_000)), gold: iki(laneReward(2, 500)) },
+    ]);
+    expect(r.body.me.reward).toEqual(r.body.rows[1].reward);
+    const mePlay = (await request(app).get('/sk/boards/me').set('Authorization', tok(B))).body.lanes.find((x: { lane: string }) => x.lane === 'play');
+    expect(mePlay.preview).toEqual(r.body.me.reward); // tek kaynak: boards/me önizlemesi = satır ödülü
 
     // Varsayılan kulvar ilk kurulu (play); kurulmamış kulvar LİSTELENMEZ → 404
     expect((await request(app).get('/sk/boards').set('Authorization', tok(A))).body.lane).toBe('play');
@@ -288,6 +296,7 @@ describe('K2 · K3 · boards (bugün canlı)', () => {
     expect(r.status).toBe(200);
     expect(r.body).toMatchObject({ lane: 'arcade', source: 'SkArcadeEntry.profit', players: 2 });
     expect(r.body.rows.map((x: { userId: string; score: number; rank: number }) => [x.userId, x.score, x.rank])).toEqual([[A, 5, 1], [B, 5, 2]]);
+    expect(r.body.rows[0].reward).toEqual({ key: 0, h2o: iki(laneReward(1, 400)), gold: iki(laneReward(1, 250)) }); // arcade havuzu, play'inki değil
     expect(r.body.me).toMatchObject({ rank: 1, you: true });
   });
 });
@@ -615,6 +624,10 @@ describe('K12 · imza, history, kayıt ucu, anahtarsız', () => {
     expect(b.status).toBe(200);
     expect(b.body).toMatchObject({ frozen: true, window: new Date(D0 + DAY_MS).toISOString(), players: 2 });
     expect(b.body.rows.map((x: { userId: string }) => x.userId)).toEqual([A, B]);
+    // Donmuş satırın ödülü = o pencerede o sıraya gerçekten ödenen play satırı
+    const odenen = (await request(app).get(`/sk/cutoff/${D0 + DAY_MS}`).set('Authorization', tok(A))).body.lines.find((x: { lane: string }) => x.lane === 'play');
+    expect(odenen.rank).toBe(1);
+    expect(b.body.rows[0].reward).toEqual({ key: odenen.key, h2o: odenen.h2o, gold: odenen.gold });
   });
 
   it('anahtar yokken üç imza alanı null, ödeme YİNE olur', async () => {
@@ -703,6 +716,10 @@ describe('K13–K16 · Craft (Ranked) kulvarları: kapı, tek ölçü, KEYS öde
     expect(t.body).toMatchObject({ lane: 'tradeAvg', frozen: false, source: 'ActiveMission:SK_1:RANKED:CLOSED:tradeAvg', players: 2 });
     expect(t.body.rows.map((x: { userId: string; score: number; rank: number }) => [x.userId, x.score, x.rank])).toEqual([[B, 20, 1], [C, 6, 2]]);
     expect(t.body.me).toMatchObject({ rank: 2, userId: C, you: true });
+    expect(t.body.rows.map((x: { reward: unknown }) => x.reward)).toEqual([
+      { key: birim(laneReward(1, 625)), h2o: 0, gold: 0 },
+      { key: birim(laneReward(2, 625)), h2o: 0, gold: 0 },
+    ]); // KEYS kulvarı: 625 KEYS havuzu, anahtar birimiyle
     const a = await kulvarSira('account', C);
     expect(a.body).toMatchObject({ lane: 'account', source: 'ActiveMission:SK_1:RANKED:CLOSED:account', players: 2 });
     expect(a.body.rows.map((x: { userId: string; score: number; rank: number }) => [x.userId, x.score, x.rank])).toEqual([[B, 20, 1], [C, 4, 2]]);
