@@ -57,7 +57,7 @@
    "nedir": "Her birleşme yaptığı kademenin puanını öder.",
    "nasil": [
     "Bir kademe yapmak Paragon için 20 puan öder, üstündeki her kademe için üç katı: Ancient 60, Legendary 180, Ancient Legendary 540, Primal 1.620, Primal Ancient Legendary 4.860.",
-    "Tek düşüşün tetiklediği birleşmeler katlanır: ikincisi 1.5x, üçüncüsü 2x öder ve böyle sürer.",
+    "Tek düşüşün tetiklediği birleşmeler katlanır: ikincisi 1,5x, üçüncüsü 2x öder ve böyle sürer.",
     "Sonda gold: 400 puana 1, oyun başına 25'e kadar (oyun içi değerler)."
    ],
    "prototip": "Oyun içi değerler."

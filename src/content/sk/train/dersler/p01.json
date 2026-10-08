@@ -113,9 +113,9 @@
     "tr": "Tur şimdi açılıyor. Nereden çıkarsın?"
    },
    "secenekler": [
-    { "id": "tp2-sl1", "metin": { "en": "TP 2× · SL 1× ATR", "tr": "TP 2× · SL 1× ATR" } },
-    { "id": "tp1-sl1", "metin": { "en": "TP 1× · SL 1× ATR", "tr": "TP 1× · SL 1× ATR" } },
-    { "id": "tp1-sl2", "metin": { "en": "TP 1× · SL 2× ATR", "tr": "TP 1× · SL 2× ATR" } }
+    { "id": "tp2-sl1", "metin": { "en": "TP 2x · SL 1x ATR", "tr": "TP 2x · SL 1x ATR" } },
+    { "id": "tp1-sl1", "metin": { "en": "TP 1x · SL 1x ATR", "tr": "TP 1x · SL 1x ATR" } },
+    { "id": "tp1-sl2", "metin": { "en": "TP 1x · SL 2x ATR", "tr": "TP 1x · SL 2x ATR" } }
    ],
    "puanlama": { "kural": "tp-sl-ilk-dokunus-net" },
    "neden": {

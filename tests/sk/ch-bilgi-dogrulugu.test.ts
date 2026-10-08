@@ -190,7 +190,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     const carpan = [...c.matchAll(/bonusMultiplier: ([\d.]+)/g)].map((m) => +m[1]);
     expect(hedef).toHaveLength(7);
     expect(kaynak('src/features/daily-challenge/daily-challenge.service.ts')).toMatch(/DAILY_REWARD_BASE_P1X = 100;/);
-    expect(en('ch.activity.dailyop')).toContain(`Seven ops rotate with the UTC day. Each sets a chain target from ${Math.min(...hedef)} to ${Math.max(...hedef)} and a purse of $1 × its multiplier, from ${Math.min(...carpan)}× to ${Math.max(...carpan)}×.`);
+    expect(en('ch.activity.dailyop')).toContain(`Seven ops rotate with the UTC day. Each sets a chain target from ${Math.min(...hedef)} to ${Math.max(...hedef)} and a purse of $1 × its multiplier, from ${Math.min(...carpan)}x to ${Math.max(...carpan)}x.`);
   });
   it('ch.activity.setbonus: üç eşya ve çerçeve eşikleri (v3-badge)', () => {
     const b = kaynak('src/features/v3-badge/badge.service.ts');

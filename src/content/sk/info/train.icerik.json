@@ -141,7 +141,7 @@
     "Size = amount at risk ÷ (stop distance + entry and stop fees). A stop still costs exactly your %.",
     "30 trades, up to 5 a day. Below half of the start, the campaign ends.",
     "Signals run 24/7 and wait for you until the next 15m close. Pick a %, tap Open: you enter at the live price; your signal-to-entry time is logged.",
-    "After 5 trades your own cutoff opens: 1.5×, 2× or 2.5× your average, never past the close. Reliable around 100 trades.",
+    "After 5 trades your own cutoff opens: 1.5x, 2x or 2.5x your average, never past the close. Reliable around 100 trades.",
     "No % in time: logged as missed. Away from the app: valid, not an error. App open: error, counted in the scorecard.",
     "Rule record: not measured yet. Your campaign counts it live.",
     "Every fill pays a 0.1% fee in VIRTUAL $. Result = gross - fees. No slippage."
@@ -188,7 +188,7 @@
    "zincir": "off-chain",
    "nedir": "When BTC, ETH or SOL starts moving fast, the terminal flags it. You follow the move or let it go. Nobody tells you which is right. Each round ends with a replay: the whole move, your entry marked on it. After three entries your own numbers come back to you.",
    "nasil": [
-    "Flag: last 3 fifteen-minute candles, from lowest low (or highest high) to live price, span ≥ 2.5× ATR(14). ATR(14) comes from closed 15m candles, Wilder-smoothed.",
+    "Flag: last 3 fifteen-minute candles, from lowest low (or highest high) to live price, span ≥ 2.5x ATR(14). ATR(14) comes from closed 15m candles, Wilder-smoothed.",
     "After a flag you have 15:00 to follow it or let it go.",
     "Move start = that low or high. Your stop sits there.",
     "Target: same distance past your entry (1:1). Round ends at stop, target or after 2 hours.",

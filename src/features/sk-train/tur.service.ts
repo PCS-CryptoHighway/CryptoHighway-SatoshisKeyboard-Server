@@ -72,6 +72,7 @@ import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from '
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { trainKalipKaydi } from './kalip.kayit';
+import { zilMetni } from './zil.metni';
 import {
   TERMINAL_TUR_DURUMLARI,
   TRAIN_KALIPLARI,
@@ -477,24 +478,6 @@ export function varsayilanOrtam(): TurOrtami {
     derinlik: (sembol, limit, secenek) => derinlikAl(sembol, limit, secenek),
     uyu: (ms) => new Promise((r) => setTimeout(r, ms)),
     rastgele: Math.random,
-  };
-}
-
-// ─── Metin (zil satırları; ders metni değil — i18n `train.json` TS-3'te) ────
-
-const dolar = (p1x: number) => `${p1x < 0 ? '-' : '+'}$${(Math.abs(p1x) / 100).toFixed(2)}`;
-
-function zilMetni(tur: { sira: number; netP1x: bigint | null }, dersId: string, durum: TrainTurDurumu): Record<TrainDil, TrainBildirimMetni> {
-  if (durum === 'VOID') {
-    return {
-      en: { baslik: 'VOID · market data unavailable', govde: `${dersId} · round ${tur.sira}` },
-      tr: { baslik: 'VOID · piyasa verisi alınamadı', govde: `${dersId} · tur ${tur.sira}` },
-    };
-  }
-  const net = tur.netP1x === null ? '' : ` · net ${dolar(Number(tur.netP1x))} VIRTUAL $`;
-  return {
-    en: { baslik: 'Train · round closed', govde: `${dersId} · round ${tur.sira}${net}` },
-    tr: { baslik: 'Train · tur kapandı', govde: `${dersId} · tur ${tur.sira}${net}` },
   };
 }
 

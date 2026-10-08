@@ -149,7 +149,7 @@
    "baslik": "Günlük Operasyon",
    "nedir": "Bugünün operasyonu: sanal $ ödüllü bir LFA zincir hedefi.",
    "nasil": [
-    "Yedi operasyon UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve $1 × çarpanı kadar ödül koyar: 0,5× ile 1,5× arası.",
+    "Yedi operasyon UTC gününe göre döner. Her biri 50 ile 100 arası bir zincir hedefi ve $1 × çarpanı kadar ödül koyar: 0,5x ile 1,5x arası.",
     "Bugünün hedefine biten LFA zincirleriyle ulaş, sonra ödülü bir kez al; toplamak için hesabın Apple ya da Google ile bağlı olmalı.",
     "Operasyonun adı oyunun kurallarını değiştirmez; yalnız hedef ve ödül farklıdır.",
     "Ödülü almak günü Daily Streak'ine sayar."

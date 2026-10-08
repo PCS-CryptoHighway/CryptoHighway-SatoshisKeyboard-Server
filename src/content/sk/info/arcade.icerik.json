@@ -139,7 +139,7 @@
    "zincir": "off-chain",
    "nedir": "The last results of each pool, and how many in a row went the same way.",
    "nasil": [
-    "“UP x3” means the last three rounds all closed higher than they locked.",
+    "“UP 3x” means the last three rounds all closed higher than they locked.",
     "Past rounds don’t change the next one’s odds; the crowd often thinks they do."
    ],
    "prototip": "The game server’s own settled rounds: only rounds real players entered count, and a void round counts for nothing.",

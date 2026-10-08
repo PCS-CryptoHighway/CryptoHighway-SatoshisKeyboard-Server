@@ -44,7 +44,7 @@
     "PnL = position size × percent price change since entry, minus costs; a SHORT gains when the price falls. The percent shown is PnL ÷ your $1,000 margin.",
     "Size here = $1,000 margin × 5.0x = $5,000, so a 0.1% move is $5.",
     "The keyboard warms amber in profit and vents steam in loss.",
-    "Price ticks in your favor in a row build a combo, shown from ×3. Effects never change the rules."
+    "Price ticks in your favor in a row build a combo, shown from 3x. Effects never change the rules."
    ],
    "prototip": "Binance BTC trade stream, sampled every 500 ms by the game server, which computes your PnL. With no fresh price the card shows OFFLINE, not a number.",
    "urun": "Off-chain: prices change many times a second and every tick can’t be written on-chain.",

@@ -30,6 +30,7 @@ import { readFileSync } from 'fs';
 import { join } from 'path';
 
 import { DEMO, MARKET_BY_ID, SK_UCRET_BPS } from '../../src/features/sk-cekirdek/sk.config';
+import { kaldiracMetni } from '../../src/features/sk-cekirdek/sayi.rules';
 import { TAZE_MS } from '../../src/features/sk-terminal/terminal.fiyat';
 import { IMZA_SURUMU } from '../../src/features/sk-terminal/terminal.imza';
 import { FUN_KALDIRACI, TERMINAL_PAZARLARI, funBataryasi } from '../../src/features/sk-terminal/terminal.rules';
@@ -98,11 +99,12 @@ describe('terminal ⓘ koda uyar', () => {
   });
 
   it('B5 kaldıraç, yön, pil: FUN_KALDIRACI ve funBataryasi koddan; Ranked kapalı', () => {
-    const x = `${FUN_KALDIRACI.toFixed(1)}x`;
-    expect(x).toBe('1.0x');
+    // KARAR 62 a: kaldıraç tek biçimleyiciden, oyuncunun dilinde (TR ondalık virgül).
+    const x = { en: kaldiracMetni(FUN_KALDIRACI, 'en'), tr: kaldiracMetni(FUN_KALDIRACI, 'tr') };
+    expect(x).toEqual({ en: '1.0x', tr: '1,0x' });
     for (const k of ['terminal.leverage', 'terminal.side', 'terminal.battery']) {
-      expect(EN[k].prototip).toContain(x);
-      expect(TR[k].prototip).toContain(x);
+      expect(EN[k].prototip).toContain(x.en);
+      expect(TR[k].prototip).toContain(x.tr);
     }
     const gold = funBataryasi(FUN_KALDIRACI).gold;
     expect(EN['terminal.battery'].prototip).toContain(`a Fun battery is ${gold} gold`);

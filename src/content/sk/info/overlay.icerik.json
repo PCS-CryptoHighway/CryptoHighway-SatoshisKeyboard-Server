@@ -184,7 +184,7 @@
    "zincir": "off-chain",
    "nedir": "DROP LOCKED: an Ultimate locks the combo it burns in as this chain’s drop multiplier.",
    "nasil": [
-    "The banner counts up the × multiplier with the combo cue.",
+    "The banner counts up the multiplier with the combo cue.",
     "It fades after a few seconds, or closes when the chain completes."
    ],
    "prototip": "Plays in LFA when a chain locks its multiplier.",

@@ -9,7 +9,7 @@
    "nasil": [
     "Boost Scroll yoksa başarı şansı düşer. İhtimaller her vuruştan önce gösterilir.",
     "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler ve maliyetler harcanır.",
-    "Her + 0.1x ekler. Bandın sonunda klavye onun yerine bir üst kademeye dönüşür.",
+    "Her + 0,1x ekler. Bandın sonunda klavye onun yerine bir üst kademeye dönüşür.",
     "Standard'ın 10 seviyesi KEYS istemez. Paragon dönüşümünden itibaren her adım KEYS de ister."
    ],
    "prototip": "Boost Scroll'suz ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar."
@@ -80,7 +80,7 @@
    "baslik": "Dönüşüm",
    "nedir": "Bandın sonunda + basılmaz; eşya bir üst kademeye dönüşür.",
    "nasil": [
-    "Dönüşüm kaldıraç eklemez ve sayaç sıfırlanır: Ancient +1, 10.1x'tir.",
+    "Dönüşüm kaldıraç eklemez ve sayaç sıfırlanır: Ancient +1, 10,1x'tir.",
     "Primal Ancient Legendary klavye 250x'tir ve + seviyesi yoktur.",
     "Siluet kalır; malzeme ve ışık kademeyle değişir."
    ],

@@ -154,7 +154,7 @@
    "baslik": "Düşüş çarpanı kilitlendi",
    "nedir": "DROP LOCKED: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
    "nasil": [
-    "Afiş × çarpanı kombo sesiyle sayarak gösterir.",
+    "Afiş çarpanı kombo sesiyle sayarak gösterir.",
     "Birkaç saniyede solar ya da zincir tamamlanınca kapanır."
    ],
    "prototip": "Bir zincir çarpanını kilitleyince LFA'da oynar."
@@ -313,7 +313,7 @@
    "nasil": [
     "Oyun sunucusu paketi açarken yarım saniyelik tek sarsıntı; nadirlik ancak sunucu yanıt verince görünür.",
     "Nadirlik kartın rengini ve kenarını, sesin perdesini ve kıvılcımları belirler.",
-    "Geri alım penceresi açıkken KEEP'in yanında SELL BACK 85% durur."
+    "Geri alım penceresi açıkken SAKLA'nın yanında %85 GERİ SAT durur."
    ],
    "prototip": "Bir paket açılınca oynar; içerik ve geri alım oyun sunucusundan gelir."
   },

@@ -107,7 +107,7 @@
    "baslik": "Tur serileri",
    "nedir": "Her havuzun son sonuçları ve üst üste kaçının aynı yöne gittiği.",
    "nasil": [
-    "“UP x3”, son üç turun da kilitlendiğinden yüksek kapandığı demektir.",
+    "“UP 3x”, son üç turun da kilitlendiğinden yüksek kapandığı demektir.",
     "Geçmiş turlar sıradakinin oranını değiştirmez; kalabalık çoğu zaman öyle sanır."
    ],
    "prototip": "Oyun sunucusunun kendi kapanmış turları: yalnız gerçek oyuncuların girdiği turlar sayılır; geçersiz tur hiçbir şey saymaz."

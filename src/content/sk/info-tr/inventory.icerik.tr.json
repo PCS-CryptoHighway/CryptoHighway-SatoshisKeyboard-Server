@@ -24,7 +24,7 @@
   },
   "inventory.weight": {
    "baslik": "Kaldıraç",
-   "nedir": "Klavyenin kademesi ve seviyesi getirdiği kaldıracı belirler: Standard +1, 1.1x.",
+   "nedir": "Klavyenin kademesi ve seviyesi getirdiği kaldıracı belirler: Standard +1, 1,1x.",
    "nasil": [
     "Aynı anda tek klavye kuşanılır; terminal onun kaldıracını kullanır.",
     "Master kuşanılmaz; yalnız klavyelerinin ne kadar ilerleyebileceğini belirler."

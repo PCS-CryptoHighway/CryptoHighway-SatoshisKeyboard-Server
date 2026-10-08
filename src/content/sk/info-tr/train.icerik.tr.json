@@ -125,7 +125,7 @@
     "Büyüklük = riskteki tutar ÷ (stop mesafesi + giriş ve stop ücreti). Stop yine tam senin %'ni götürür.",
     "30 işlem, günde en çok 5. Başlangıcın yarısının altında sefer biter.",
     "Sinyaller 7/24 gelir, bir sonraki 15m kapanışa dek seni bekler. Yüzdeni seç, Aç'a bas: canlı fiyattan girersin; sinyalden girişe süren kaydedilir.",
-    "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5×, 2× ya da 2,5×'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
+    "5 işlemden sonra kendi sınırın açılır: ortalamanın 1,5x, 2x ya da 2,5x'i, kapanışı aşmaz. Dağılım ~100 işlemde güvenilir.",
     "Süre dolarsa deftere kaçırıldı yazılır. Uygulama dışındayken: geçerli, hataya sayılmaz. Uygulama açıkken: hata, karnede sayılır.",
     "Kural kaydı: henüz ölçülmedi. Seferin bunu canlı sayar.",
     "Her dolum %0,1 ücret öder (VIRTUAL $). Sonuç = brüt - ücret. Kayma yok."
@@ -166,7 +166,7 @@
    "baslik": "Geç giriş",
    "nedir": "BTC, ETH ya da SOL hızlı hareket etmeye başlayınca terminal bunu işaretler. Peşinden gidersin ya da bırakırsın. Hangisinin doğru olduğunu kimse söylemez. Her tur bir geri gösterimle biter: hareketin tamamı, üstünde senin girişin. Üç girişten sonra kendi sayıların sana döner.",
    "nasil": [
-    "İşaret: son 3 adet 15 dakikalık mumda en dipten (ya da en tepeden) canlı fiyata mesafe ≥ 2,5× ATR(14). ATR(14) kapanmış 15 dakikalık mumlardan, Wilder yumuşatmasıyla gelir.",
+    "İşaret: son 3 adet 15 dakikalık mumda en dipten (ya da en tepeden) canlı fiyata mesafe ≥ 2,5x ATR(14). ATR(14) kapanmış 15 dakikalık mumlardan, Wilder yumuşatmasıyla gelir.",
     "İşaretten sonra peşinden gitmek ya da bırakmak için 15:00 var.",
     "Hareketin başı = o dip ya da tepe. Stop'un oradadır.",
     "Hedef: girişinden aynı mesafe ötede (1:1). Tur stop, hedef ya da 2 saat dolunca biter.",

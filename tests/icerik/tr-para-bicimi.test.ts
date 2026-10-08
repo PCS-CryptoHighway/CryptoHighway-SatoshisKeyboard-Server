@@ -65,6 +65,10 @@ export const TR_YASAK: Desen = {
   // ve sürüm adı (`CryptoHighway 1.3`) sayı değil, ayrık.
   enGrupBirim: new RegExp(`(?<![\\d.,])[1-9]\\d{0,2}(?:,\\d{3})+(?:\\.\\d+)?\\s?${BIRIM}`),
   enOndalikBirim: new RegExp(`(?<![\\d.,]|swap |CryptoHighway )\\d+\\.\\d{1,2}(?!\\d)\\s?${BIRIM}`),
+  // KARAR 52 (i) · yüzde TR'de önde (`%85`, CLDR tr). Sonda `85%` EN biçimidir
+  // (10-08: ⓘ `overlay.crate` "SELL BACK 85%" — TR düğme `%85 GERİ SAT`).
+  // Ajan komut örneği (`trail 1%`) sayı değil etiket, ayrık (KARAR 52 i).
+  sondaYuzde: /(?<![%\w]|trail )\d+(?:[.,]\d+)?\s?%(?![\w{])/,
 };
 
 export const EN_YASAK: Desen = {
@@ -200,9 +204,12 @@ describe('T5 · öz-sınav', () => {
     expect(yakalar(TR_YASAK, 'her gün sanal $ olarak $0,10')).toEqual(['ciftBirim']);
     expect(yakalar(TR_YASAK, 'şerit başına 1,250 KEYS')).toEqual(['enGrupBirim']);
     expect(yakalar(TR_YASAK, 'ikiye 12.5 gold')).toEqual(['enOndalikBirim']);
+    expect(yakalar(TR_YASAK, "KEEP'in yanında SELL BACK 85% durur")).toEqual(['sondaYuzde']);
+    expect(yakalar(TR_YASAK, 'ücret 0,1% öder')).toEqual(['sondaYuzde']);
     for (const iyi of ['$10.000', '$1.000.000', '$2,56', '$0,10', '$2,5 Mn', '$150 B', '$1,2 Mn', 'sanal $10.000', '+%{n} Sanal $ öder', 'Sanal $ burada satılmaz',
       '1.250 KEYS', '~0,002 SOL', '2.486 KEYS', '12,5 gold', '"swap 0.5 SOL to KEYS"', 'CryptoHighway 1.3 BTC Fall',
-      'eşit VIRTUAL $1.000 bakiye', 'Her dolum %0,1 ücret öder (VIRTUAL $).', 'Teminat (VIRTUAL $): 50, 100 ya da 250.']) {
+      'eşit VIRTUAL $1.000 bakiye', 'Her dolum %0,1 ücret öder (VIRTUAL $).', 'Teminat (VIRTUAL $): 50, 100 ya da 250.',
+      "SAKLA'nın yanında %85 GERİ SAT durur", '+%{n} Gold', 'trail 1% · close', '%%85']) {
       expect(`${iyi}:${yakalar(TR_YASAK, iyi).join(',')}`).toBe(`${iyi}:`);
     }
   });

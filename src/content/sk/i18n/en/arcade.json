@@ -23,7 +23,7 @@
  "kazaniyor": "Winning right now",
  "kaybediyor": "Losing right now",
  "sonTurlar": "LAST ROUNDS",
- "serix": "{{p1}} x{{p2}}",
+ "serix": "{{p1}} {{p2}}x",
  "turlar": "YOUR ROUNDS",
  "turlar.bos": "EMPTY · NO ROUNDS YET",
  "seri": "{{p1}} WINS IN A ROW",

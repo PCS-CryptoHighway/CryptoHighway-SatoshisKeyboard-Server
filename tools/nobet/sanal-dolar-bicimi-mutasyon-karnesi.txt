@@ -83,3 +83,10 @@ M47   62d · fmtLeverage dili yok sayıyor       bekle=KIRMIZI sonuc=KIRMIZI  TU
 M48   kesin değer yerine en kısa yazım (Intl gibi) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 56 passed, 62 total
 M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       62 passed, 62 total
 TUTTU 8/8 · KACIRDI 0 · UYGULANMADI 0
+
+# 2026-10-08 · sk-k6-ek · TR yüzde önde (alt küme: MUT_SADECE=M49,K6 MUT_NOBET=tests/icerik/tr-para-bicimi.test.ts, DB'siz)
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       10 passed, 10 total
+M49   i · ⓘ TR sonda yüzde geri geldi          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 9 passed, 10 total
+K6    KONTROL: TR ajan komut örneği (trail 1%) etiket bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       10 passed, 10 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       10 passed, 10 total
+TUTTU 2/2 · KACIRDI 0 · UYGULANMADI 0
