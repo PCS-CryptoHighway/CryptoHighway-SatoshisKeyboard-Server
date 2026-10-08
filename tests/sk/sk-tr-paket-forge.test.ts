@@ -11,12 +11,26 @@
  *  K1 — EN "keycaps" diyen kozmetik listesinin TR'si "tuş kapakları" der; TR
  *       "klavye görünüm…" yalnız EN "keyboard look…" (tür adı) diyen satırda.
  *  K2 — paket tanıtımı ile ⓘ aynı dört öğeyi aynı sözlerle sayar (tek sözlük).
+ *  (2) `GET /sk/packs` oran `label`ı ("Common cosmetic") yalnız EN; istemci onu
+ *      `Text(verbatim:)` çiziyor (iOS `SKOranTablosu`, web `Packs.tsx`).
+ *  O1 — her oran satırı i18n `paket:oran.<paket>.<oran>`: EN = katalog `label`
+ *       bayt bayt; TR dolu, bekleyen değil, onaysız defterinde (KARAR 81).
+ *  O2 — TR aynı sözlükten: kozmetik = `nadirlik.<r>` TR + " kozmetik"; scroll =
+ *       "<n> Copy Scroll" / "<n> Boost Scroll" (TR'de Scroll çoğul eki almaz,
+ *       `copyScrolls` TR ile aynı).
+ *  (3) `pack.name` ("Scroll Pack", "Cosmetic Pack") yalnız EN. Onaylı ⓘ ve
+ *      i18n TR cümleleri adı çeviriyor ("Scroll paketi", "kozmetik paketi") →
+ *      ad bir ürün adı değil, tanım; TR başlık "Scroll Paketi" / "Kozmetik Paketi".
+ *  A1 — her paket i18n `paket:ad.<id>`: EN = katalog `name`; TR = başlık hâli.
+ *  A2 — EN "Scroll Pack"/"Cosmetic Pack" diyen her TR satır "Scroll paket…" /
+ *       "kozmetik paket…" der; TR'de EN ad ("… Pack") 0 (aynı rol, tek söz).
  *
  * Taranan TR: ⓘ (`info-tr`), i18n (`i18n/tr`), kaynak izi balonu.
  * EN ve kod adları değişmez. Saf test: veritabanı ve Redis yok.
  */
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
+import { PACKS } from '../../src/features/sk-klavye/packs.rules';
 
 const SK = join(__dirname, '../../src/content/sk');
 const oku = (p: string) => JSON.parse(readFileSync(p, 'utf-8'));
@@ -85,6 +99,62 @@ describe('(1) Kozmetik tuş kapağı TR (KARAR 77 b)', () => {
   });
 });
 
+const paketEn = () => oku(join(SK, 'i18n', 'en', 'paket.json')) as Record<string, string>;
+const paketTr = () => oku(join(SK, 'i18n', 'tr', 'paket.json')) as Record<string, string>;
+const manifest = () => oku(join(SK, 'index.json')).i18n as { bekleyen: { tr: string[] }; onaysiz: { tr: string[] } };
+
+/** O2: oran satırının TR'si — paket kataloğunun kendi sözlüğünden (nadirlik · Scroll adı). */
+export function oranTr(row: (typeof PACKS)[number]['odds'][number], tr: Record<string, string>): string {
+  if (row.reward.type === 'cosmetic') return `${tr[`nadirlik.${row.reward.rarity}`]} kozmetik`;
+  const { copy, boost } = row.reward;
+  return copy > 0 ? `${copy} ${tr.copyScroll}` : `${boost} ${tr.boostScroll}`;
+}
+/** A1: paket adının TR başlık hâli. */
+export const AD_TR: Record<(typeof PACKS)[number]['id'], string> = { scroll: 'Scroll Paketi', cosmetic: 'Kozmetik Paketi' };
+/** A2: TR cümlede paket adı tanımdır (çevrilir). */
+export const paketAdiTr = (tr: string) => /scroll paket|kozmetik paket/.test(kucuk(tr));
+export const enPaketAdi = (s: string) => /\b(Scroll|Cosmetic) Packs?\b/.test(s);
+
+describe('(2) Paket oran etiketi TR (istemcinin okuyacağı anahtar)', () => {
+  it('O1: her oran satırı paket:oran.<paket>.<oran> — EN = katalog label; TR dolu, bekleyen değil, onaysız', () => {
+    const en = paketEn();
+    const tr = paketTr();
+    const m = manifest();
+    const satirlar = PACKS.flatMap((p) => p.odds.map((r) => ({ k: `oran.${p.id}.${r.id}`, r })));
+    expect(satirlar.length).toBe(9);
+    for (const { k, r } of satirlar) {
+      expect([k, en[k]]).toEqual([k, r.label]);
+      expect([k, typeof tr[k] === 'string' && tr[k].trim().length > 0]).toEqual([k, true]);
+      expect(m.bekleyen.tr).not.toContain(`paket:${k}`);
+      expect(m.onaysiz.tr).toContain(`paket:${k}`);
+    }
+  });
+  it('O2: TR aynı sözlükten — kozmetik = nadirlik TR + kozmetik · scroll = <n> Copy/Boost Scroll', () => {
+    const tr = paketTr();
+    for (const p of PACKS) for (const r of p.odds) expect([r.id, tr[`oran.${p.id}.${r.id}`]]).toEqual([r.id, oranTr(r, tr)]);
+  });
+});
+
+describe('(3) Paket adı TR (tanım, çevrilir)', () => {
+  it('A1: her paket paket:ad.<id> — EN = katalog name; TR = başlık hâli; onaysız defterinde', () => {
+    const en = paketEn();
+    const tr = paketTr();
+    const m = manifest();
+    for (const p of PACKS) {
+      expect([p.id, en[`ad.${p.id}`]]).toEqual([p.id, p.name]);
+      expect([p.id, tr[`ad.${p.id}`]]).toEqual([p.id, AD_TR[p.id]]);
+      expect(m.onaysiz.tr).toContain(`paket:ad.${p.id}`);
+    }
+  });
+  it('A2: EN paket adı diyen her TR satır adı çevirir; TR\'de "… Pack" 0', () => {
+    const tum = ciftler();
+    const adli = tum.filter((c) => enPaketAdi(c.en));
+    expect(adli.length).toBeGreaterThanOrEqual(6); // ⓘ packs ×4 + wallet + bar + i18n ad ×2
+    expect(adli.filter((c) => !paketAdiTr(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
+    expect(tum.filter((c) => enPaketAdi(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
+  });
+});
+
 describe('Ö — öz-sınav', () => {
   it('kurallar bozuk örneği yakalar, doğruyu geçirir', () => {
     expect(kozmetikListesi('Keycaps, animations, badges, frames and profile pictures.')).toBe(true);
@@ -92,5 +162,13 @@ describe('Ö — öz-sınav', () => {
     expect(tusKapagiDer('Tuş kapakları, animasyonlar')).toBe(true);
     expect(tusKapagiDer('Klavye görünümleri, animasyonlar')).toBe(false);
     expect(klavyeGorunumu('KLAVYE GÖRÜNÜMLERİ')).toBe(true);
+    expect(paketAdiTr('Scroll paketi 120 gold')).toBe(true);
+    expect(paketAdiTr('KOZMETİK PAKETİ')).toBe(true);
+    expect(paketAdiTr('Hediye paketi yalnız Cosmetic Pack olabilir.')).toBe(false);
+    expect(enPaketAdi('Hediye paketi yalnız Cosmetic Pack olabilir.')).toBe(true);
+    expect(enPaketAdi('Open a Scroll Pack.')).toBe(true);
+    const tr = { 'nadirlik.rare': 'Nadir', copyScroll: 'Copy Scroll', boostScroll: 'Boost Scroll' };
+    expect(oranTr({ id: 'rare', label: '', weightBps: 0, rarity: 'rare', reward: { type: 'cosmetic', rarity: 'rare' } }, tr)).toBe('Nadir kozmetik');
+    expect(oranTr({ id: 'b', label: '', weightBps: 0, rarity: 'epic', reward: { type: 'scrolls', copy: 0, boost: 2 } }, tr)).toBe('2 Boost Scroll');
   });
 });
