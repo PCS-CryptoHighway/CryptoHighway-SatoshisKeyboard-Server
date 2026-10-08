@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-08 · D-a — ajan görev cümlesi Activity › DAILY QUESTS (dal `sk-ajan-gorev`, worktree `../Server-ajan-gorev`, taban `origin/sk-birlesim-3` @ `c06b6bc2`; Fable 5.1 · High; orkestra `local_595b1194`) · **`sk`ye BİRLEŞİM-BETİĞİ-2 Blok 31 ile girer (önkoşul Blok 28, `sk-birlesim-4` tek yazar local_8a5afb30)**
+- **Değişen (`c6d9f9a8`, yalnız i18n JSON + manifest):** `ajan.json` EN/TR `gorevler` → "Your Daily Quests are on Activity." / "Günlük Görevlerin Activity'de." · yeni `gorevlerKapali` (görevler kapalıyken dürüst cümle, KARAR 61) · `oneri.quests` → "Open Daily Quests" / "Günlük Görevleri aç" · yeni `oneri.streak` "Open Daily Streak" / "Daily Streak'i aç" (KARAR 60 b) · `rehber` Günlük Görevler anar · `cekmece.json` yeni `daily.quests` "DAILY QUESTS" / "GÜNLÜK GÖREVLER" · `index.json` i18n 933 → 936 (cekmece 99, ajan 131). Yer tutucu yok; `streak.quests` anahtarı kalır.
+- **Kanıt:** `sk_i18n_parite_guard` ✅ 936/936 · iOS `ayna.py --i18n --dogrula` (IOS-ajan-gorev) fark 0 · iOS tam nöbet 413/0 bu Server dalıyla. **Tam jest süiti ölçülemedi:** `.env.test`e kendi DB adı/Redis portu yazma izni bu oturuma verilmedi; başka dalın DB'sinde koşulmadı. Blok 31 öncesi birlesim-4 oturumu kendi süitinde ölçer.
+- **Çakışma:** `git merge-tree --write-tree --name-only sk-birlesim-4 HEAD` (9aaefffb) → 0 dosya.
+- **RN:** `ajan.*` ve `cekmece.*` RN aynası RN oturumunda (`ayna` RN'ye koşulunca); yalnız not.
+
 ## 2026-10-08 · SERVER 3. DALGA BİRLEŞİMİ — dal `sk-birlesim-3`, worktree `../Server-birlesim-3`, taban `origin/sk-temizlik` @ `ca59b906` · Opus 5.5 · High · orkestra dilimi · **`sk`ye BİRLEŞMEDİ — Reader (`BIRLESIM-BETIGI-2.md` Blok 13)**
 - **Adım 1 ✅:** `origin/sk-streak-chain` 63654e05 merge (`17d8703c`); tek çakışma `DURUM.md` (iki taraf korundu). Kod: `sefer.icerik.ts` + `tests/sk/canli-dil.test.ts` otomatik birleşti.
 - **Ortam:** test DB `cryptohighway_sk_b3_test` (`createdb` + `migrate deploy`; orkestranın verdiği `cryptohighway_sk_test_b3` adı test DB kilidini geçmedi — ad `_test` ile bitmeli), Redis kalıcılıksız 6437 (kendi PID), `node_modules` `Server-temizlik`ten APFS klon, `.env.test` ana `Server/`a sembolik bağ.
