@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-08 · SERVER 3. DALGA BİRLEŞİMİ — dal `sk-birlesim-3`, worktree `../Server-birlesim-3`, taban `origin/sk-temizlik` @ `ca59b906` · Opus 5.5 · High · orkestra dilimi · **`sk`ye BİRLEŞMEDİ — Reader (`BIRLESIM-BETIGI-2.md` Blok 13)**
+- **Adım 1 ✅:** `origin/sk-streak-chain` 63654e05 merge (`17d8703c`); tek çakışma `DURUM.md` (iki taraf korundu). Kod: `sefer.icerik.ts` + `tests/sk/canli-dil.test.ts` otomatik birleşti.
+- **Ortam:** test DB `cryptohighway_sk_b3_test` (`createdb` + `migrate deploy`; orkestranın verdiği `cryptohighway_sk_test_b3` adı test DB kilidini geçmedi — ad `_test` ile bitmeli), Redis kalıcılıksız 6437 (kendi PID), `node_modules` `Server-temizlik`ten APFS klon, `.env.test` ana `Server/`a sembolik bağ.
+- **Kanıt (adım 1):** `tsc --noEmit` src 0 · tests 0 · **tam süit 630 süit · 627 ✓ · 3 ✕ (8247 test · 8230 ✓ · 17 ✕)**. Üç kırmızı `apple-iki-ortam` · `apple-jws-butunlugu` · `apple-hazirlik` = Apple sertifikası yalnız ana `Server/`da; taban `ca59b906`te aynı üç süit aynı **17 ✕** → dal kaynaklı kırmızı **0**.
+- **Sıradaki:** `sk-train-etiket` + `sk-k6-ek` origin'e çıkınca merge + tsc + tam süit + push; Blok 13.
+
 ## 2026-10-08 · U1+U5 EKONOMİ — KARAR 66 (Ultimate bonusu sanal $ yerine Gold) + KARAR 67 (rozet pasifi sahiplik + sahip olunan seviye; sahipsiz pasif uyur) · dal `sk-u1u5-ekonomi`, worktree `../Server-u1u5`, taban `origin/sk` @ `2676bc5e` · Fable 5.1 · High · orkestra dilimi (Reader 10-07 "ilerle bütün bekleyen çipleri paralel") · **`sk`ye BİRLEŞMEDİ — Reader** · plan `PLAN-U1U5-2026-10-08.md`
 - **Dayanak:** `DERSLER.md` KARAR 66 · 67; `KARAR-NOTU-ULTIMATE-LFA-2026-10-07.md` §4 U1 · `KARAR-NOTU-ROZET-PASIF-2026-10-07.md` §4 U1+U5. Orkestra onayı (10-08): ek sütun `UserBadge.dormantNoticedAt` · yeni `kind` `LFA_ULTIMATE_GOLD` · oran tek sabit · `ciplak` dokunulmaz.
 - **Commit'ler (push'landı):** `0ff2e387` C1 Gold bonusu · `8612baee` C2 sahiplik + seviye · `8ee0dbcb` C3 uyuyan pasif bildirimi + kavşak geçersizlemesi + yemin penceresi sayımı (4→5) · `eaf7911a` C5 **KARAR 68** günlük tavan (orkestra 10-08 ek: `KARAR-NOTU-ULTIMATE-GOLD-ORAN-2026-10-08.md` §4) · C4 bu DURUM.
