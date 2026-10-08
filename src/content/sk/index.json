@@ -27,7 +27,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 940,
+  "anahtar": 942,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -52,7 +52,7 @@
    "pro": 8,
    "caravan": 7,
    "ors": 84,
-   "paket": 50,
+   "paket": 52,
    "train": 62
   },
   "bekleyen": {
