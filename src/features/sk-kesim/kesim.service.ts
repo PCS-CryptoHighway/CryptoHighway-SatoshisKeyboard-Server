@@ -603,7 +603,7 @@ export async function sonrakiKesim(uid: string, now: Date = simdi()) {
 
 type KesimSatiri = Prisma.SkCutoffGetPayload<object>
 /** `summary` isteğin dilinde, kaydın sayılarından (KARAR 79 b); saklı EN `summary` yeni kayıtta EN ile bayt bayt aynı. */
-const kesimDto = (r: KesimSatiri, dil: SayiDili) => ({
+export const kesimDto = (r: KesimSatiri, dil: SayiDili) => ({
   windowStart: r.windowStart.toISOString(),
   cutoffAt: r.cutoffAt.toISOString(),
   scheduled: r.scheduled,

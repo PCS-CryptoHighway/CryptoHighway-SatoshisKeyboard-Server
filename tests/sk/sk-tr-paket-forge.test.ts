@@ -34,6 +34,15 @@
  *       EN "Open a Scroll Pack", TR "bir Scroll paketi aç" (KARAR 82 adı).
  *  F3 — bakiye engelleri bedeli iki dilde aynı sayıyla söyler; `NO_KEYS` bedel ·
  *       bakiye · kaynak satırı (KARAR 55 e–f, 79 a).
+ *  (5) KARAR 79 F-1: efsane devir gerekçesi (`claim.reason`, devir 409) yalnız EN.
+ *  E1 — `sebepMetni` her engel için EN + TR döndürür (tek fonksiyon); EN bugünkü
+ *       cümleyle bayt bayt; TR'de KEYS `keysMetni(…, 'tr')` ve key adedi TR
+ *       ayracıyla; hesap satırı i18n `paket:hata.hesap` ile aynı.
+ *      KARAR 79 F-2: ajan kesim özeti gold'u `goldPaid` (verilen), geçmiş
+ *      `summary`si `goldQty` (kuralın ondalıklı sonucu) ile yazıyordu.
+ *  G1 — oyuncuya giden her kesim özeti VERİLEN gold'u söyler: `kesimDto`
+ *       (`summary` iki dilde) ve saklı `summary` (`buildCutoffRecord`) gold'u
+ *       `goldTamSayi` ile; `goldQty` kayıtta ve DTO'da veri olarak kalır.
  *
  * Taranan TR: ⓘ (`info-tr`), i18n (`i18n/tr`), kaynak izi balonu.
  * EN ve kod adları değişmez. Saf test: veritabanı ve Redis yok.
@@ -42,6 +51,11 @@ import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { PACKS } from '../../src/features/sk-klavye/packs.rules';
 import { engelMetni, keysKaynakSatiri, keysMetni } from '../../src/features/sk-forge/engel.rules';
+import { sebepMetni } from '../../src/features/sk-efsane/efsane.service';
+import type { EfsaneKaynaklari } from '../../src/features/sk-efsane/efsane.kaynaklar';
+import { LEGEND_PRICE_KEY } from '../../src/features/sk-topluluk/legend.rules';
+import { kesimDto } from '../../src/features/sk-kesim/kesim.service';
+import { buildCutoffRecord, goldTamSayi, type CutoffInput } from '../../src/features/sk-kesim/kesim.rules';
 
 const SK = join(__dirname, '../../src/content/sk');
 const oku = (p: string) => JSON.parse(readFileSync(p, 'utf-8'));
@@ -193,6 +207,77 @@ describe('(4) Quantum Reforge ret cümlesi — tek kaynak Server', () => {
       expect(k.en).toBe(`This step needs ${keysMetni(150_000_000, 'en')}. You have ${keysMetni(2_500_000, 'en')}. ${keysKaynakSatiri(acik).en}`);
       expect(k.tr).toBe(`Bu adım ${keysMetni(150_000_000, 'tr')} ister. Sende ${keysMetni(2_500_000, 'tr')} var. ${keysKaynakSatiri(acik).tr}`);
     }
+  });
+});
+
+describe('(5) KARAR 79 F-1 — efsane devir gerekçesi EN + TR tek fonksiyondan', () => {
+  /** EN + TR çifti (dönüş tipi bu dilimden önce `string`ti; nöbet tipe değil değere bakar). */
+  const sebep = (...a: Parameters<typeof sebepMetni>) => sebepMetni(...a) as unknown as { en: string; tr: string } | null;
+  const tam = { keys: {}, klavye: {}, sampiyon: null } as unknown as EfsaneKaynaklari;
+  const bos = { keys: null, klavye: null, sampiyon: null } as unknown as EfsaneKaynaklari;
+  const EN = {
+    ALREADY_KEEPER: 'You already hold it.',
+    NO_KEYS: 'Not enough KEYS: the handoff costs 21,000,000 key (0.2100 KEYS).',
+    WALLET_REQUIRED: 'Connect your account with Apple or Google first.',
+    KEEPER_PROTECTED: 'The keeper is shielded until the next cutoff.',
+    NOT_PAL_OWNER: 'A Primal Ancient Legendary keyboard is needed.',
+  } as const;
+
+  it('E1: her engel EN + TR; EN bugünkü cümle; TR dolu ve EN\'den farklı; engel yoksa null', () => {
+    expect(sebep(null, tam)).toBeNull();
+    for (const [b, en] of Object.entries(EN)) {
+      const m = sebep(b as keyof typeof EN, tam)!;
+      expect([b, m.en]).toEqual([b, en]);
+      expect([b, typeof m.tr === 'string' && m.tr.length > 0 && m.tr !== m.en]).toEqual([b, true]);
+    }
+  });
+  it('E2: NO_KEYS TR — KEYS tek biçimleyiciden (4 hane, TR ayracı), key adedi TR ayracıyla', () => {
+    const m = sebep('NO_KEYS', tam)!;
+    expect(m.tr).toContain(keysMetni(LEGEND_PRICE_KEY, 'tr')); // 0,2100 KEYS
+    expect(m.tr).toContain('21.000.000 key');
+    expect(m.en).toContain(keysMetni(LEGEND_PRICE_KEY, 'en'));
+  });
+  it('E3: kaynaksız yol (KEYS / klavye kurulu değil) da iki dilde; hesap satırı = i18n paket:hata.hesap', () => {
+    for (const b of ['NO_KEYS', 'NOT_PAL_OWNER'] as const) {
+      const m = sebep(b, bos)!;
+      expect([b, /not in the game yet/.test(m.en), /henüz oyunda değil/.test(m.tr)]).toEqual([b, true, true]);
+    }
+    const tr = paketTr();
+    expect(sebep('WALLET_REQUIRED', tam)).toEqual({ en: paketEn()['hata.hesap'], tr: tr['hata.hesap'] });
+  });
+});
+
+describe('(5) KARAR 79 F-2 — kesim özeti verilen gold\'u söyler', () => {
+  const satir = (goldQty: number, goldPaid: number) =>
+    ({
+      windowStart: new Date(Date.UTC(2026, 9, 1)), cutoffAt: new Date(Date.UTC(2026, 9, 2)), scheduled: true, lines: [],
+      grossKey: 0n, rentKey: 0n, shieldKey: 0n, totalKey: 0n, h2oCenti: 1250,
+      goldQty: { toNumber: () => goldQty }, goldPaid, solUsd: null, craftTrades: 0, summary: 'x',
+      digest: 'd', signature: null, signatureKeyId: null, signatureVersion: null, mutationId: null, paidAt: null,
+    }) as unknown as Parameters<typeof kesimDto>[0];
+
+  it('G1a: DTO summary iki dilde goldPaid; goldQty veri olarak kalır', () => {
+    const en = kesimDto(satir(12.5, 13), 'en');
+    const tr = kesimDto(satir(12.5, 13), 'tr');
+    expect(en.summary).toBe('+12.5 H2O · +13 gold');
+    expect(tr.summary).toBe('+12,5 H2O · +13 gold');
+    expect([en.goldQty, en.goldPaid]).toEqual([12.5, 13]);
+  });
+  it('G1b: saklı summary (buildCutoffRecord) gold\'u verilecek tam sayıyla yazar', () => {
+    let kesirli = 0;
+    for (let rank = 1; rank <= 120; rank++) {
+      const ws = Date.UTC(2026, 9, 1);
+      const a: CutoffInput = {
+        id: `cutoff-${ws}`, cutoffAt: ws + 86_400_000, windowStart: ws, scheduled: true,
+        craft: null, play: { rank, value: null }, arcade: { rank: null }, manip: { rank: null }, lfa: { rank: null }, mergeFall: { rank: null }, arena: { rank: null },
+        weekly: null, monthly: null, firstKeysPaid: true, solUsd: 0, craftTrades: 0,
+      };
+      const k = buildCutoffRecord(a);
+      if (k.gold <= 0) continue;
+      if (!Number.isInteger(k.gold)) kesirli++;
+      expect([rank, k.summary.match(/\+([\d.,]+) gold/)?.[1]]).toEqual([rank, String(goldTamSayi(k.gold))]);
+    }
+    expect(kesirli).toBeGreaterThan(0); // vakum: kesirli gold gerçekten var
   });
 });
 

@@ -151,7 +151,7 @@ const SEBEP: Record<ClaimBlock, string> = {
   NOT_PAL_OWNER: 'A Primal Ancient Legendary keyboard is needed.',
 };
 
-function sebepMetni(block: ClaimBlock | null, k: EfsaneKaynaklari): string | null {
+export function sebepMetni(block: ClaimBlock | null, k: EfsaneKaynaklari): string | null {
   if (block === 'NO_KEYS' && !k.keys) return KOSUL.noKeys;
   if (block === 'NOT_PAL_OWNER' && !k.klavye) return KOSUL.noKeyboards;
   return block ? SEBEP[block] : null;
