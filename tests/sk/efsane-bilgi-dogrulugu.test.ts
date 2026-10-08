@@ -22,6 +22,7 @@ import { DEMO, KEY_PER_KEYS } from '../../src/features/sk-cekirdek/sk.config';
 import { COUNCIL_SEATS } from '../../src/features/sk-topluluk/community.rules';
 import { LEGEND_PRICE_KEY, PROTECTION_KEY } from '../../src/features/sk-topluluk/legend.rules';
 import { KOSUL } from '../../src/features/sk-efsane/efsane.service';
+import { keysMetni } from '../../src/features/sk-forge/engel.rules';
 
 const KOK = process.cwd();
 const GRUPLAR = ['legend', 'council', 'vote', 'hall'] as const;
@@ -63,10 +64,10 @@ describe('ⓘ efsane · konsey · oy · hall', () => {
     expect(EN['council.page']!.prototip).toContain(`all ${COUNCIL_SEATS} seats`);
     expect(TR['council.page']!.prototip).toContain(`${COUNCIL_SEATS} koltuğun`);
 
-    const bedel = LEGEND_PRICE_KEY / KEY_PER_KEYS; // 0.21
-    expect(EN['legend.handoff']!.prototip).toContain(`${bedel} KEYS`);
-    expect(TR['legend.handoff']!.prototip).toContain(`${String(bedel).replace('.', ',')} KEYS`);
-    expect(EN['legend.weight']!.prototip).toContain(`${bedel} KEYS`);
+    // KARAR 79 (c): kesirli KEYS tutarı ⓘ'de de tek biçimleyicinin 4 hanesiyle (0.2100 · 0,2100)
+    expect(EN['legend.handoff']!.prototip).toContain(keysMetni(LEGEND_PRICE_KEY, 'en'));
+    expect(TR['legend.handoff']!.prototip).toContain(keysMetni(LEGEND_PRICE_KEY, 'tr'));
+    expect(EN['legend.weight']!.prototip).toContain(keysMetni(LEGEND_PRICE_KEY, 'en'));
     expect(EN['legend.shield']!.prototip).toContain(`${PROTECTION_KEY / KEY_PER_KEYS} KEYS, or the whole reward`);
 
     expect(SCHEDULER).toMatch(/cron\.schedule\('0 0 \* \* 1', olcumlu\('sk\.vote\.settle'/);

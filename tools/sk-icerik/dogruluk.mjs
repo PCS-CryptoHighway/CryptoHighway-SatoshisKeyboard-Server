@@ -1190,7 +1190,7 @@ export const DUZELTMELER = {
         sonra: [
           'Odds are shown before you buy and add up to 100%.',
           'Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.',
-          'Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.01 KEYS.',
+          'Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.0100 KEYS.',
         ],
       },
       prototip: {
@@ -1217,7 +1217,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game balances.',
-        sonra: 'The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.',
+        sonra: 'The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.2700 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.1300 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.',
       },
     },
   },
@@ -1235,7 +1235,7 @@ export const DUZELTMELER = {
           'KEYS packs are priced in key; 1 KEYS is 100 million key.',
         ],
         sonra: [
-          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS. Packs show the KEYS column only while a ranking that pays KEYS is open.',
+          'Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5000 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5000 KEYS. Packs show the KEYS column only while a ranking that pays KEYS is open.',
           'These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds.',
         ],
       },
@@ -1539,7 +1539,7 @@ export const DUZELTMELER = {
         sonra: [
           'Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.',
           'No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.',
-          'Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5 KEYS for a Scroll Pack, 2.5 for a Cosmetic Pack, plus a 0.01 KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.',
+          'Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5000 KEYS for a Scroll Pack, 2.5000 for a Cosmetic Pack, plus a 0.0100 KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.',
           'Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.',
         ],
       },
@@ -2589,6 +2589,19 @@ export const DUZELTMELER = {
   'legend.page': {
     kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
     alanlar: {
+      // KARAR 79 (c): ⓘ'de kesirli KEYS tutarı ekrandaki gibi 4 hane (`keysMetni`).
+      nasil: {
+        once: [
+          'Any Primal Ancient Legendary keyboard plus 21,000,000 key (0.21 KEYS) takes it.',
+          'The Primal Ancient Legendary transforms into Satoshi’s Keyboard. The next player who pays on a day the keeper has no shield takes it, and the previous keeper loses it completely.',
+          'Even the keeper never counts the goal as finished.',
+        ],
+        sonra: [
+          'Any Primal Ancient Legendary keyboard plus 21,000,000 key (0.2100 KEYS) takes it.',
+          'The Primal Ancient Legendary transforms into Satoshi’s Keyboard. The next player who pays on a day the keeper has no shield takes it, and the previous keeper loses it completely.',
+          'Even the keeper never counts the goal as finished.',
+        ],
+      },
       prototip: {
         once: 'In-game keepers and an in-game claim; nothing is on chain.',
         sonra: 'The keeper and every handoff live on the game server; nothing is on chain. Until KEYS and Primal Ancient Legendary keyboards are in the game, the throne stays empty and can’t be claimed, but its price and rules show.',
@@ -2599,9 +2612,24 @@ export const DUZELTMELER = {
   'legend.handoff': {
     kod: 'efsane.service.ts (efsaneyiOku · tahtiAl tek transaction + danışma kilidi · kalkanIstegi 409 SHIELD_FROM_CRAFT_ONLY · kalkanUygula protectionFor, kesim başına bir kez, sonraki kesime dek) · efsane.rules.ts claimCheck (KEYS kaynağı yoksa NO_KEYS) · efsane.kaynaklar.ts (KEYS M3-A, PAL M2: bu dalda null) · M3 S3-B (2026-09-28)',
     alanlar: {
+      // KARAR 79 (c): ⓘ'de kesirli KEYS tutarı ekrandaki gibi 4 hane (`keysMetni`).
+      nasil: {
+        once: [
+          'Bring a Primal Ancient Legendary and 21,000,000 key on a day the keeper has no shield.',
+          'The Primal Ancient Legendary is burned into Satoshi’s Keyboard; the paid KEYS go to the company’s for-sale stock.',
+          'The KEYS price is symbolic. The real price is the burned Primal Ancient Legendary: every handoff destroys one.',
+          'Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.21 KEYS.',
+        ],
+        sonra: [
+          'Bring a Primal Ancient Legendary and 21,000,000 key on a day the keeper has no shield.',
+          'The Primal Ancient Legendary is burned into Satoshi’s Keyboard; the paid KEYS go to the company’s for-sale stock.',
+          'The KEYS price is symbolic. The real price is the burned Primal Ancient Legendary: every handoff destroys one.',
+          'Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.2100 KEYS.',
+        ],
+      },
       prototip: {
         once: 'The claim runs in this browser; the boss fight is a cinematic, the payment decides.',
-        sonra: 'The claim runs on the game server in one step: the Primal Ancient Legendary burns, 0.21 KEYS is paid and the old keeper’s line closes. It stays closed until KEYS and Primal Ancient Legendary keyboards are in the game.',
+        sonra: 'The claim runs on the game server in one step: the Primal Ancient Legendary burns, 0.2100 KEYS is paid and the old keeper’s line closes. It stays closed until KEYS and Primal Ancient Legendary keyboards are in the game.',
       },
     },
   },
@@ -2641,7 +2669,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'Added to your weight on the vote page.',
-        sonra: 'On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ reforge KEYS.',
+        sonra: 'On the game server the keeper’s vote weight adds the 0.2100 KEYS handoff price to their keyboards’ reforge KEYS.',
       },
       nasil: {
         once: [
@@ -2649,7 +2677,7 @@ export const DUZELTMELER = {
           'So the keeper weighs almost exactly what that Primal Ancient Legendary weighed.',
         ],
         sonra: [
-          'The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.',
+          'The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.2100 KEYS handoff price.',
           'So the keeper weighs almost exactly what that Primal Ancient Legendary weighed.',
         ],
       },
@@ -2729,7 +2757,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'Your keyboards’ forge KEYS, failed strikes and Satoshi’s Keyboard’s 0.21 KEYS included, plus what you lock here. The Master doesn’t count (in-game assumption).',
-        sonra: 'Your keyboards’ reforge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.21 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and reforged keyboards, so no one has weight today.',
+        sonra: 'Your keyboards’ reforge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.2100 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and reforged keyboards, so no one has weight today.',
       },
       nasil: {
         once: [

@@ -9,7 +9,7 @@
    "nasil": [
     "Odds are shown before you buy and add up to 100%.",
     "Scroll packs and cosmetic packs open with verifiable randomness: nobody can pick the result.",
-    "Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.01 KEYS."
+    "Every opening also has a small fee in the pack’s currency: 1 gold, 0.2 H2O or 0.0100 KEYS."
    ],
    "prototip": "The same verifiable dice as the keyboard reforge, on the game server. A cosmetic pack takes a second roll to pick one cosmetic within its rarity. The odds you see are the ones the game server rolls against.",
    "urun": "On-chain verifiable randomness. Results are checkable by anyone.",
@@ -25,7 +25,7 @@
     "Only for pack items. Drops can’t be cashed.",
     "So bad luck costs at most 15% of the pack price."
    ],
-   "prototip": "The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.27 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.13 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.",
+   "prototip": "The refund is paid in the currency you opened with: 102 gold, 25.5 H2O or 1.2700 KEYS for a Scroll Pack, 170 gold, 38.25 H2O or 2.1300 KEYS for a Cosmetic Pack. The gift pack sells back for 170 gold.",
    "urun": "gold packs pay back gold. KEYS packs are priced in key: spent key go to the for-sale stock and the 85% is paid in key from that stock, never from the treasury. H2O packs return H2O to the treasury and pay back from treasury H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Packs",
@@ -39,7 +39,7 @@
    "zincir": "both",
    "nedir": "Packs here are opened with in-game currency: gold, H2O or KEYS.",
    "nasil": [
-    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5 KEYS. Packs show the KEYS column only while a ranking that pays KEYS is open.",
+    "Each currency has its own price and its own sell-back: a Scroll Pack is 120 gold, 30 H2O or 1.5000 KEYS, a Cosmetic Pack 200 gold, 45 H2O or 2.5000 KEYS. Packs show the KEYS column only while a ranking that pays KEYS is open.",
     "These aren’t the Store’s packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds."
    ],
    "prototip": "Prices and odds come from the game server; if your balance is short, the opening is refused and nothing is taken.",

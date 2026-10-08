@@ -7,7 +7,7 @@
    "zincir": "on-chain",
    "nedir": "The one keyboard Satoshi wrote Bitcoin on. There is exactly one, and it changes hands.",
    "nasil": [
-    "Any Primal Ancient Legendary keyboard plus 21,000,000 key (0.21 KEYS) takes it.",
+    "Any Primal Ancient Legendary keyboard plus 21,000,000 key (0.2100 KEYS) takes it.",
     "The Primal Ancient Legendary transforms into Satoshi’s Keyboard. The next player who pays on a day the keeper has no shield takes it, and the previous keeper loses it completely.",
     "Even the keeper never counts the goal as finished."
    ],
@@ -27,9 +27,9 @@
     "Bring a Primal Ancient Legendary and 21,000,000 key on a day the keeper has no shield.",
     "The Primal Ancient Legendary is burned into Satoshi’s Keyboard; the paid KEYS go to the company’s for-sale stock.",
     "The KEYS price is symbolic. The real price is the burned Primal Ancient Legendary: every handoff destroys one.",
-    "Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.21 KEYS."
+    "Why key: 21 million KEYS would be the entire supply, so the price is 21 million key, 0.2100 KEYS."
    ],
-   "prototip": "The claim runs on the game server in one step: the Primal Ancient Legendary burns, 0.21 KEYS is paid and the old keeper’s line closes. It stays closed until KEYS and Primal Ancient Legendary keyboards are in the game.",
+   "prototip": "The claim runs on the game server in one step: the Primal Ancient Legendary burns, 0.2100 KEYS is paid and the old keeper’s line closes. It stays closed until KEYS and Primal Ancient Legendary keyboards are in the game.",
    "urun": "Vault program: transfer right to whoever pays.",
    "urunKarari": true,
    "kararRef": "Design doc · Satoshi’s Keyboard and Satoshi’s Keys",
@@ -105,10 +105,10 @@
    "zincir": "both",
    "nedir": "How much Satoshi’s Keyboard weighs in the player vote.",
    "nasil": [
-    "The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.21 KEYS handoff price.",
+    "The reforge KEYS of the burned Primal Ancient Legendary, plus the 0.2100 KEYS handoff price.",
     "So the keeper weighs almost exactly what that Primal Ancient Legendary weighed."
    ],
-   "prototip": "On the game server the keeper’s vote weight adds the 0.21 KEYS handoff price to their keyboards’ reforge KEYS.",
+   "prototip": "On the game server the keeper’s vote weight adds the 0.2100 KEYS handoff price to their keyboards’ reforge KEYS.",
    "urun": "Vote count.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"

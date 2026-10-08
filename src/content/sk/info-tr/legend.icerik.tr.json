@@ -7,7 +7,7 @@
    "baslik": "Satoshi’s Keyboard",
    "nedir": "Satoshi'nin Bitcoin'i yazdığı tek klavye. Tam bir tane var ve el değiştirir.",
    "nasil": [
-    "Herhangi bir Primal Ancient Legendary klavye artı 21.000.000 key (0,21 KEYS) onu alır.",
+    "Herhangi bir Primal Ancient Legendary klavye artı 21.000.000 key (0,2100 KEYS) onu alır.",
     "Primal Ancient Legendary, Satoshi’s Keyboard'a dönüşür. Koruyucunun kalkanı olmadığı bir günde ödeyen sonraki oyuncu onu alır, önceki koruyucu tamamen kaybeder.",
     "Koruyucu bile hedefi bitmiş saymaz."
    ],
@@ -23,9 +23,9 @@
     "Koruyucunun kalkanı olmadığı bir günde Primal Ancient Legendary ve 21.000.000 key getir.",
     "Primal Ancient Legendary, Satoshi’s Keyboard'a yakılır; ödenen KEYS şirketin satıştaki stoğuna gider.",
     "KEYS fiyatı simgeseldir. Gerçek fiyat yakılan Primal Ancient Legendary'dir: her devir bir tane yok eder.",
-    "Neden key: 21 milyon KEYS bütün arz olurdu; bu yüzden fiyat 21 milyon key, 0,21 KEYS."
+    "Neden key: 21 milyon KEYS bütün arz olurdu; bu yüzden fiyat 21 milyon key, 0,2100 KEYS."
    ],
-   "prototip": "Talep oyun sunucusunda tek adımda koşar: Primal Ancient Legendary yanar, 0,21 KEYS ödenir ve eski koruyucunun satırı kapanır. KEYS ve Primal Ancient Legendary klavyeler oyuna girene dek kapalıdır.",
+   "prototip": "Talep oyun sunucusunda tek adımda koşar: Primal Ancient Legendary yanar, 0,2100 KEYS ödenir ve eski koruyucunun satırı kapanır. KEYS ve Primal Ancient Legendary klavyeler oyuna girene dek kapalıdır.",
    "dengeler": [
     "Her devir bir Primal Ancient Legendary yok eder."
    ]
@@ -81,10 +81,10 @@
    "baslik": "Oy ağırlığı",
    "nedir": "Satoshi’s Keyboard'ın oyuncu oylamasında ne ağırlık taşıdığı.",
    "nasil": [
-    "Yakılan Primal Ancient Legendary'nin reforge KEYS'i, artı 0,21 KEYS devir fiyatı.",
+    "Yakılan Primal Ancient Legendary'nin reforge KEYS'i, artı 0,2100 KEYS devir fiyatı.",
     "Yani koruyucu, o Primal Ancient Legendary'nin ağırlığının neredeyse aynısını taşır."
    ],
-   "prototip": "Oyun sunucusunda koruyucunun oy ağırlığı, klavyelerinin reforge KEYS'ine 0,21 KEYS devir bedelini ekler."
+   "prototip": "Oyun sunucusunda koruyucunun oy ağırlığı, klavyelerinin reforge KEYS'ine 0,2100 KEYS devir bedelini ekler."
   }
  }
 }
