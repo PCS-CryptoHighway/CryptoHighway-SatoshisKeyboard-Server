@@ -140,7 +140,7 @@ describe('ÖDÜL HABERİ · iki yolun ikisi de konuşur', () => {
 describe('ÖDÜL HABERİ · `odulOzeti` — ödülü okunur kılan tek nokta', () => {
   it('🔴 ITEM · GOLD · P1X üçünü de adıyla yazar', () => {
     expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr')).toBe('APS_MASTER');
-    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], 'tr')).toBe('3× APS_MASTER');
+    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], 'tr')).toBe('3x APS_MASTER');
     expect(odulOzeti([{ type: 'GOLD', amount: 500 }], 'tr')).toBe('500 Gold');
     expect(odulOzeti([{ type: 'PCS', amount: 250 }], 'tr')).toBe('$2,50');
     expect(odulOzeti([{ type: 'PCS', amount: 250 }], 'en')).toBe('$2.50');
@@ -184,7 +184,7 @@ describe('ÖDÜL HABERİ · `odulOzeti` — ödülü okunur kılan tek nokta', (
   it('🔴 AD HARİTASI VARSA `Item.name` basılır, kod değil', () => {
     const adlar = new Map([['APS_MASTER', 'APS Master']]);
     expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr', adlar)).toBe('APS Master');
-    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], 'tr', adlar)).toBe('3× APS Master');
+    expect(odulOzeti([{ type: 'ITEM', amount: 3, itemCode: 'APS_MASTER' }], 'tr', adlar)).toBe('3x APS Master');
     // Kod artık ÇIKTIDA GÖRÜNMEZ.
     expect(odulOzeti([{ type: 'ITEM', amount: 1, itemCode: 'APS_MASTER' }], 'tr', adlar)).not.toContain('APS_MASTER');
   });

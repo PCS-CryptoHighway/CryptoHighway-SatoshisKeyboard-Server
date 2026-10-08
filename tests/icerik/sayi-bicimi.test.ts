@@ -283,7 +283,7 @@ describe('S4 · kurulan metin dilin kuralıyla', () => {
   it('ödül özeti: Gold ve adet oyuncunun dilinde', () => {
     expect(odulOzeti([{ type: 'GOLD', amount: 12_000 }], 'tr')).toBe('12.000 Gold');
     expect(odulOzeti([{ type: 'GOLD', amount: 12_000 }], 'en')).toBe('12,000 Gold');
-    expect(odulOzeti([{ type: 'ITEM', amount: 1_200, itemCode: 'X' }], 'tr')).toBe('1.200× X');
+    expect(odulOzeti([{ type: 'ITEM', amount: 1_200, itemCode: 'X' }], 'tr')).toBe('1.200x X');
   });
 
   it('ikiDilde: bildirim haritası', () => {

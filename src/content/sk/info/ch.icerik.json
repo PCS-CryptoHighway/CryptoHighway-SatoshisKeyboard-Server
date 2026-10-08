@@ -173,7 +173,7 @@
    "zincir": "off-chain",
    "nedir": "Today’s operation: an LFA chain target with a virtual $ purse.",
    "nasil": [
-    "Seven ops rotate with the UTC day. Each sets a chain target from 50 to 100 and a purse of $1 × its multiplier, from 0.5× to 1.5×.",
+    "Seven ops rotate with the UTC day. Each sets a chain target from 50 to 100 and a purse of $1 × its multiplier, from 0.5x to 1.5x.",
     "Reach today’s target in finished LFA chains, then claim the purse once; collecting needs an account connected with Apple or Google.",
     "The op’s name doesn’t change the game’s rules; only the target and the purse differ.",
     "Claiming counts the day for your Daily Streak."

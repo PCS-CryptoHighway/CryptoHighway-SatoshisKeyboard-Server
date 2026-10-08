@@ -23,7 +23,7 @@
  "kazaniyor": "Şu an kazanıyorsun",
  "kaybediyor": "Şu an kaybediyorsun",
  "sonTurlar": "SON TURLAR",
- "serix": "{{p1}} x{{p2}}",
+ "serix": "{{p1}} {{p2}}x",
  "turlar": "TURLARIN",
  "turlar.bos": "BOŞ · HENÜZ TUR YOK",
  "seri": "{{p1}} ÜST ÜSTE KAZANÇ",

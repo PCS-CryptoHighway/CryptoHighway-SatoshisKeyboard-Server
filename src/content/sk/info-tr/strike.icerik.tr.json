@@ -8,7 +8,7 @@
    "nedir": "Kayıt olmadan önce 15 saniyelik bir pozisyon.",
    "nasil": [
     "LONG (fiyat çıkar) ya da SHORT (fiyat iner) seç.",
-    "Deneme Paragon +30 onu $1.000 sanal parayla 5.0x'te açar; pozisyon büyüklüğü $5.000 olur.",
+    "Deneme Paragon +30 onu $1.000 sanal parayla 5,0x'te açar; pozisyon büyüklüğü $5.000 olur.",
     "15 saniye sonra kapanır, sen kapatırsan daha erken.",
     "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, yatay dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
     "gold’u her cihazda tutmak için hesabını Apple ya da Google ile bağla."
@@ -20,11 +20,11 @@
    "nedir": "First Strike’ın için ödünç bir Paragon klavye.",
    "nasil": [
     "Paragon: metal kenar ve tuşlar arasında soluk kehribar sızıntısı.",
-    "Paragon +30 kaldıracı 5.0x'te sabitler. Kaldıraç klavyeden gelir, kaydırıcıdan değil.",
+    "Paragon +30 kaldıracı 5,0x'te sabitler. Kaldıraç klavyeden gelir, kaydırıcıdan değil.",
     "Yalnız bu strike için ödünç: senin değil; satılamaz, reforge edilemez.",
     "Tasarım, henüz oyunda değil: 10. dakikada Ancient, 20. dakikada Legendary’li 30 dakikalık deneme."
    ],
-   "prototip": "Oyun sunucusu First Strike'ı Paragon +30'un sabit 5.0x'iyle açar. 30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz oyunda değil.",
+   "prototip": "Oyun sunucusu First Strike'ı Paragon +30'un sabit 5,0x'iyle açar. 30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz oyunda değil.",
    "dengeler": [
     "Tasarım, henüz oyunda değil: yeni oyuncu Ranked’e yine Standard klavyeyle, en çok 2x ile girer."
    ]
@@ -34,9 +34,9 @@
    "nedir": "Maliyetler düşülmüş kâr ya da zararın; oyun sunucusu canlı Bitcoin fiyatından yeniden hesaplar.",
    "nasil": [
     "PnL = pozisyon büyüklüğü × girişten beri yüzde fiyat değişimi, eksi maliyetler; SHORT fiyat düşünce kazanır. Gösterilen yüzde, PnL ÷ $1.000 teminatındır.",
-    "Buradaki büyüklük = $1.000 teminat × 5.0x = $5.000; yani %0,1 hareket $5.",
+    "Buradaki büyüklük = $1.000 teminat × 5,0x = $5.000; yani %0,1 hareket $5.",
     "Klavye kârda kehribara ısınır, zararda buhar salar.",
-    "Üst üste lehine tikler kombo kurar, ×3'ten itibaren gösterilir. Efektler kuralları asla değiştirmez."
+    "Üst üste lehine tikler kombo kurar, 3x'ten itibaren gösterilir. Efektler kuralları asla değiştirmez."
    ],
    "prototip": "Binance BTC işlem akışı, oyun sunucusunda 500 ms'de bir örneklenir ve PnL'ini sunucu hesaplar. Taze fiyat yoksa kart sayı değil OFFLINE gösterir."
   },

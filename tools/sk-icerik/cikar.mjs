@@ -167,6 +167,14 @@ const KURALLAR = [
   // Eksi ASCII `-` (DERSLER KARAR 52 d · CLDR iki dilde): prototip U+2212
   // yazıyor; oyuncu metninde tek eksi biçimi olur. `urun` yine süpürülmez.
   R(/\u2212/, '-'),
+  // \u00c7arpan glifi (DERSLER KARAR 62 b, c): say\u0131 + k\u00fc\u00e7\u00fck ASCII `x`, sonda,
+  // bo\u015fluksuz; `\u00d7` ve \u00f6nde x/\u00d7 yaz\u0131lmaz ("\u00d73" \u2192 "3x", "UP x3" \u2192 "UP 3x",
+  // "2.5\u00d7ATR" \u2192 "2.5x ATR"). Aritmetik "a \u00d7 b" (bo\u015fluklu) de\u011fi\u015fmez.
+  R(/\bthe \u00d7 multiplier\b/, 'the multiplier'),
+  R(/(\d+(?:\.\d+)?)\u00d7([A-Za-z])/, '$1x $2'),
+  R(/(\d+(?:\.\d+)?)\u00d7/, '$1x'),
+  R(/\u00d7(\d+(?:\.\d+)?)/, '$1x'),
+  R(/(?<![A-Za-z0-9#_])x(\d+(?:\.\d+)?)(?![A-Za-z0-9_])/, '$1x'),
 ];
 
 /**

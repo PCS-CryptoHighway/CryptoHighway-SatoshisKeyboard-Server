@@ -1,5 +1,5 @@
 import { sanalDolarMetni, type ParaDili } from '../../sk-cekirdek/para.rules';
-import { sayiMetni } from '../../sk-cekirdek/sayi.rules';
+import { carpanMetni, sayiMetni } from '../../sk-cekirdek/sayi.rules';
 
 /** Özetin kendi sözcükleri, oyuncunun dilinde (KARAR 52 h). */
 const SOZ: Readonly<Record<ParaDili, { tanimsiz: string; bilinmeyenTutar: string; bilinmeyenTip: string }>> = {
@@ -50,8 +50,8 @@ export function odulOzeti(rewards: unknown, dil: ParaDili, adlar?: ReadonlyMap<s
     const o = (r ?? {}) as { type?: unknown; amount?: unknown; itemCode?: unknown };
     // ⚠ `adet` YALNIZ item'a: para birimlerinde miktar zaten SATIRIN KENDİSİ.
     // İlk yazımda ikisine de uygulanmıştı → "500× 500 Gold". M0 yakaladı.
-    // Sayılar oyuncunun dilinde (KARAR 52 i): TR `1.000 Gold` · `1.200× …`.
-    const adet = typeof o.amount === 'number' && o.amount > 1 ? `${sayiMetni(o.amount, dil)}× ` : '';
+    // Sayılar oyuncunun dilinde (KARAR 52 i): TR `1.000 Gold` · adet `1.200x …` (KARAR 62 c).
+    const adet = typeof o.amount === 'number' && o.amount > 1 ? `${carpanMetni(o.amount, dil)} ` : '';
     if (o.type === 'ITEM' && typeof o.itemCode === 'string') {
       const ad = adlar?.get(o.itemCode);
       return `${adet}${ad && ad.trim() ? ad : o.itemCode}`;

@@ -32,8 +32,8 @@ const ITEM_TR: Record<string, string> = {
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
   GOLD: 'Oyun içi para birimi.',
   MOMENTUM_LENS: 'Her 10 manuel combo +1 APS bonusu kazandırır.',
-  PRISM_REFRACTOR: 'Laser verimliliğini x1.5 artırır.',
-  CRITICAL_OVERDRIVE: '%5 ihtimalle x10 kritik vuruş!',
+  PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
+  CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
   KEYBOARD:
     "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.",
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,

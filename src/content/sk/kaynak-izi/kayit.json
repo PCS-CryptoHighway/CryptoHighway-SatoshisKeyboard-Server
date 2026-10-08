@@ -1268,8 +1268,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Risk/reward lesson EXAMPLE: target 1× ATR, stop 2× ATR; 6 targets and 4 stops in 10 rounds.",
-     "tr": "Risk/ödül dersi ÖRNEĞİ: hedef 1× ATR, stop 2× ATR; 10 turda 6 hedef, 4 stop."
+     "en": "Risk/reward lesson EXAMPLE: target 1x ATR, stop 2x ATR; 6 targets and 4 stops in 10 rounds.",
+     "tr": "Risk/ödül dersi ÖRNEĞİ: hedef 1x ATR, stop 2x ATR; 10 turda 6 hedef, 4 stop."
     },
     "kaynak": {
      "en": "Game rule",
@@ -1365,7 +1365,7 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Order band for coin items follows Binance spot: buys 0.5–1.2× the average price, sells 0.8–2×.",
+     "en": "Order band for coin items follows Binance spot: buys 0.5–1.2x the average price, sells 0.8–2x.",
      "tr": "Coin eşyalarda emir bandı Binance spot kuralını izler: alış ortalama fiyatın 0,5–1,2 katı, satış 0,8–2 katı."
     },
     "kaynak": {
@@ -2729,8 +2729,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Liquidation lesson: leverage 1–50× (start 25×), danger at 1 ATR from liquidation, colors change at 1 and 3 ATR.",
-     "tr": "Likidasyon dersi: kaldıraç 1–50× (başlangıç 25×), likidasyona 1 ATR kala tehlike, renkler 1 ve 3 ATR'de değişir."
+     "en": "Liquidation lesson: leverage 1–50x (start 25x), danger at 1 ATR from liquidation, colors change at 1 and 3 ATR.",
+     "tr": "Likidasyon dersi: kaldıraç 1–50x (başlangıç 25x), likidasyona 1 ATR kala tehlike, renkler 1 ve 3 ATR'de değişir."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -2936,8 +2936,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Lesson settings stay as they are: target/stop slider 0.5–3× ATR (default 1), 1× ATR stop, VIRTUAL $1,000 start.",
-     "tr": "Ders ayarları olduğu gibi kalır: hedef/stop kaydırıcısı 0,5–3× ATR (varsayılan 1), 1× ATR stop, VIRTUAL $1.000 başlangıç."
+     "en": "Lesson settings stay as they are: target/stop slider 0.5–3x ATR (default 1), 1x ATR stop, VIRTUAL $1,000 start.",
+     "tr": "Ders ayarları olduğu gibi kalır: hedef/stop kaydırıcısı 0,5–3x ATR (varsayılan 1), 1x ATR stop, VIRTUAL $1.000 başlangıç."
     },
     "kaynak": {
      "en": "Game rule",
@@ -3489,8 +3489,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Support/resistance lesson: 5-minute candles, zones scored over 6 candles, held if price turns 1× ATR, up to 3 zones for 24h.",
-     "tr": "Destek/direnç dersi: 5 dakikalık mum, bölge 6 mumda puanlanır, fiyat 1× ATR dönerse tuttu, en çok 3 bölge, 24 saat."
+     "en": "Support/resistance lesson: 5-minute candles, zones scored over 6 candles, held if price turns 1x ATR, up to 3 zones for 24h.",
+     "tr": "Destek/direnç dersi: 5 dakikalık mum, bölge 6 mumda puanlanır, fiyat 1x ATR dönerse tuttu, en çok 3 bölge, 24 saat."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -4030,8 +4030,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Late-entry lesson: a 3-candle move of 2.5× ATR raises the flag; 15-minute decision window, 2-hour rounds, 5 calls a day.",
-     "tr": "Geç giriş dersi: 3 mumda 2,5× ATR'lik hareket işaret verir; 15 dakikalık karar penceresi, 2 saatlik tur, günde 5 karar."
+     "en": "Late-entry lesson: a 3-candle move of 2.5x ATR raises the flag; 15-minute decision window, 2-hour rounds, 5 calls a day.",
+     "tr": "Geç giriş dersi: 3 mumda 2,5x ATR'lik hareket işaret verir; 15 dakikalık karar penceresi, 2 saatlik tur, günde 5 karar."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -6647,8 +6647,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Satoshi's Keyboard leverage ladder: 1× to 250× in 0.1× steps (2,490 levels); one position per keyboard.",
-     "tr": "Satoshi's Keyboard kaldıraç merdiveni: 0,1× adımlarla 1×'ten 250×'e (2.490 seviye); klavye başına tek pozisyon."
+     "en": "Satoshi's Keyboard leverage ladder: 1x to 250x in 0.1x steps (2,490 levels); one position per keyboard.",
+     "tr": "Satoshi's Keyboard kaldıraç merdiveni: 0,1x adımlarla 1x'ten 250x'e (2.490 seviye); klavye başına tek pozisyon."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -6763,8 +6763,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Top leverage 250× matches Jupiter Perps, which offers up to 250× on SOL, ETH and BTC.",
-     "tr": "250× tavanı Jupiter Perps'le aynı; Jupiter SOL, ETH ve BTC'de 250×'e kadar kaldıraç verir."
+     "en": "Top leverage 250x matches Jupiter Perps, which offers up to 250x on SOL, ETH and BTC.",
+     "tr": "250x tavanı Jupiter Perps'le aynı; Jupiter SOL, ETH ve BTC'de 250x'e kadar kaldıraç verir."
     },
     "kaynak": {
      "en": "Jupiter Perps docs",
@@ -6820,20 +6820,20 @@
    ],
    "balon": {
     "kisa": {
-     "en": "125× is described as the leverage cap of Binance, OKX and Bitget perpetuals.",
-     "tr": "125×, Binance, OKX ve Bitget vadeli işlemlerinin kaldıraç tavanı diye anlatılır."
+     "en": "125x is described as the leverage cap of Binance, OKX and Bitget perpetuals.",
+     "tr": "125x, Binance, OKX ve Bitget vadeli işlemlerinin kaldıraç tavanı diye anlatılır."
     },
     "kaynak": {
      "en": "Binance, OKX, Bitget leverage data",
      "tr": "Binance, OKX, Bitget kaldıraç verisi"
     },
     "oyunda": {
-     "en": "In game: 125× for all three",
-     "tr": "Oyunda: üçü için 125×"
+     "en": "In game: 125x for all three",
+     "tr": "Oyunda: üçü için 125x"
     },
     "gercekte": {
-     "en": "BTC: Binance 150×, OKX 100×, Bitget 150×",
-     "tr": "BTC: Binance 150×, OKX 100×, Bitget 150×"
+     "en": "BTC: Binance 150x, OKX 100x, Bitget 150x",
+     "tr": "BTC: Binance 150x, OKX 100x, Bitget 150x"
     }
    }
   },
@@ -6992,8 +6992,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "CryptoHighway leverage = keyboard level + 1, up to 11,011×; the upgrade cost in gold equals the level.",
-     "tr": "CryptoHighway kaldıracı = klavye seviyesi + 1, en çok 11.011×; yükseltme bedeli gold olarak seviyeye eşit."
+     "en": "CryptoHighway leverage = keyboard level + 1, up to 11,011x; the upgrade cost in gold equals the level.",
+     "tr": "CryptoHighway kaldıracı = klavye seviyesi + 1, en çok 11.011x; yükseltme bedeli gold olarak seviyeye eşit."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -7049,20 +7049,20 @@
    ],
    "balon": {
     "kisa": {
-     "en": "50× is described as Hyperliquid's top leverage.",
-     "tr": "50×, Hyperliquid'in en yüksek kaldıracı diye anlatılır."
+     "en": "50x is described as Hyperliquid's top leverage.",
+     "tr": "50x, Hyperliquid'in en yüksek kaldıracı diye anlatılır."
     },
     "kaynak": {
      "en": "Hyperliquid docs · margin tiers",
      "tr": "Hyperliquid belgesi · teminat kademeleri"
     },
     "oyunda": {
-     "en": "In game: 50×",
-     "tr": "Oyunda: 50×"
+     "en": "In game: 50x",
+     "tr": "Oyunda: 50x"
     },
     "gercekte": {
-     "en": "Hyperliquid: 40× (BTC)",
-     "tr": "Hyperliquid: 40× (BTC)"
+     "en": "Hyperliquid: 40x (BTC)",
+     "tr": "Hyperliquid: 40x (BTC)"
     }
    }
   },
@@ -7681,8 +7681,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "Liquidation lesson uses Binance's real BTCUSDT tier-1 maintenance rate, 0.4% (about 3.6% distance at 25×).",
-     "tr": "Likidasyon dersi Binance'in gerçek BTCUSDT 1. kademe bakım oranını kullanır: %0,4 (25×'te yaklaşık %3,6 mesafe)."
+     "en": "Liquidation lesson uses Binance's real BTCUSDT tier-1 maintenance rate, 0.4% (about 3.6% distance at 25x).",
+     "tr": "Likidasyon dersi Binance'in gerçek BTCUSDT 1. kademe bakım oranını kullanır: %0,4 (25x'te yaklaşık %3,6 mesafe)."
     },
     "kaynak": {
      "en": "Binance Futures leverage & margin table",
@@ -7803,8 +7803,8 @@
    ],
    "balon": {
     "kisa": {
-     "en": "First Strike: VIRTUAL $1,000 margin on a trial Paragon +30 = 5.0× makes a VIRTUAL $5,000 position, for 15 seconds.",
-     "tr": "First Strike: deneme Paragon +30 = 5,0× ile VIRTUAL $1.000 teminat VIRTUAL $5.000 pozisyon eder, 15 saniye."
+     "en": "First Strike: VIRTUAL $1,000 margin on a trial Paragon +30 = 5.0x makes a VIRTUAL $5,000 position, for 15 seconds.",
+     "tr": "First Strike: deneme Paragon +30 = 5,0x ile VIRTUAL $1.000 teminat VIRTUAL $5.000 pozisyon eder, 15 saniye."
     },
     "kaynak": {
      "en": "Game setting · no decision record",

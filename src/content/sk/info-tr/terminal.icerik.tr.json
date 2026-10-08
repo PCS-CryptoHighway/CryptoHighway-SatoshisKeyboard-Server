@@ -51,9 +51,9 @@
     "Ancient Legendary 50x–125x · 750 seviye (50x Hyperliquid'in tavanı)",
     "Primal 125x–250x · 1.250 seviye (125x Binance, OKX ve Bitget tavanı)",
     "Primal Ancient Legendary 250x (Jupiter Perps'in tavanı)",
-    "Her + 0.1x ekler: 1x'ten 250x'e 2.490 seviye."
+    "Her + 0,1x ekler: 1x'ten 250x'e 2.490 seviye."
    ],
-   "prototip": "Terminal klavyelerini henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile 1.0x açılır. Tasarım, henüz oyunda değil: kaldıracın kuşandığın klavyeden gelmesi."
+   "prototip": "Terminal klavyelerini henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile 1,0x açılır. Tasarım, henüz oyunda değil: kaldıracın kuşandığın klavyeden gelmesi."
   },
   "terminal.equip": {
    "baslik": "Klavyelerin",
@@ -75,7 +75,7 @@
     "Take-profit long'da fiyatın üstünde, short'ta altında olmalı; stop-loss tersi.",
     "Tuşa basmak pozisyonu anında açar; pil takılı değilse onun yerine pil penceresi açılır."
    ],
-   "prototip": "Oyun sunucusu pozisyonu canlı Binance fiyatından, kayma ve ücretlerle, Fun'da 1.0x açar; Ranked henüz açık değil. Fiyat 5 saniyeden eskiyse açılış reddedilir."
+   "prototip": "Oyun sunucusu pozisyonu canlı Binance fiyatından, kayma ve ücretlerle, Fun'da 1,0x açar; Ranked henüz açık değil. Fiyat 5 saniyeden eskiyse açılış reddedilir."
   },
   "terminal.battery": {
    "baslik": "Pil · AI Token Credit",
@@ -88,7 +88,7 @@
     "Fiyat token cinsinden sabittir: H2O kaçtan işlem görürse görsün aynı H2O aynı pilleri alır.",
     "Piller bitince küçük bir pencere onları yerinde doldurur."
    ],
-   "prototip": "Bugün bir Fun pili 1 gold'dur, çünkü kaldıraç 1.0x (kaldıraç aşağı yuvarlanır, 1'in altına inmez). Gold pozisyon açıldığı an alınır ve geri gelmez. Ranked henüz açık değil, bu yüzden H2O harcanmaz."
+   "prototip": "Bugün bir Fun pili 1 gold'dur, çünkü kaldıraç 1,0x (kaldıraç aşağı yuvarlanır, 1'in altına inmez). Gold pozisyon açıldığı an alınır ve geri gelmez. Ranked henüz açık değil, bu yüzden H2O harcanmaz."
   },
   "terminal.margin": {
    "baslik": "Teminat",
