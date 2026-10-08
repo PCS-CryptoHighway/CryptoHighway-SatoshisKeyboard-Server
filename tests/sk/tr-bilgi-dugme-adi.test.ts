@@ -12,8 +12,9 @@
  *  B2 — TR ⓘ'nin hiçbir satırı çiftin EN sözünü taşımaz (büyük harf, sözcük sınırı).
  *  B3 — TR ⓘ çiftin TR sözünü en az bir kez anar (anma kaybolmaz).
  *  B4 — KARAR 58 c: TR cümlede emir adı kâr al · zarar durdur · izleyen stop;
- *       "take-profit", "stop-loss", "trailing stop" TR ⓘ ve TR i18n'de 0
- *       (dar etiket TP · SL · TRAIL iki dilde aynı, bu desenin dışında).
+ *       "take-profit", "stop-loss", "trailing stop" TR ⓘ, TR i18n ve sunucunun
+ *       TR metin dosyalarında (`src` altı `.tr.ts`, yorum dışı) 0 (dar etiket
+ *       TP · SL · TRAIL iki dilde aynı, bu desenin dışında).
  *
  * iOS'ta yaşayan tören etiketleri (PnL kartı, kimlik açılışı, düşüş, Genesis)
  * Server kataloğunda yok; TR değerleri iOS `tr.lproj/Localizable.strings`ten
@@ -21,9 +22,10 @@
  *
  * Bilerek EN kalan (bu nöbetin konusu değil): VIRTUAL $ (KARAR 23 b), VOID (Train
  * TR rozeti `train.durum.void` "VOID · VERİ YOK"), VESTED (KARAR 57 c), PUMPING ·
- * DUMPING (TR rozet aynı), CARAVAN (TR başlık aynı), TAKE PROFIT · STOP LOSS
- * (iOS PnL kartı bugün iki dilde EN basar — KARAR 58 c ile iOS'ta açık, rapor),
- * komut sözdizimi ("close", "trail %1").
+ * DUMPING (TR rozet aynı), CARAVAN (TR başlık aynı), komut sözdizimi ("close",
+ * "trail %1"). 10-08 `sk-tr-overlay-ad`: iOS PnL kartı TR'de KÂR AL · ZARAR
+ * DURDUR basar (iOS `sk-k6-y7`, KARAR 58 c) → TAKE PROFIT · STOP LOSS artık
+ * muaf değil, çift olarak B2/B3'te.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -75,6 +77,8 @@ export const CIFTLER: Cift[] = [
   k('iz.offline'),
   k('iz.etiket.canli'),
   k('rozet.baglaniyor'),
+  ios('pnl.header.tp', 'TAKE PROFIT', 'KÂR AL'),
+  ios('pnl.header.sl', 'STOP LOSS', 'ZARAR DURDUR'),
   ios('pnl.liquidated', 'LIQUIDATED', 'LİKİDE OLDUN'),
   ios('pnl.first.edge', 'THE FIRST EDGE', 'İLK ÜSTÜNLÜK'),
   ios('pnl.first.fall', 'THE FIRST FALL', 'İLK DÜŞÜŞ'),
@@ -147,14 +151,25 @@ describe('B3 · TR ⓘ TR etiket sözünü anar', () => {
 
 describe('B4 · KARAR 58 c — TR cümlede emir adı TR', () => {
   const EN_EMIR = /take[- ]profit|stop[- ]loss|trailing stop/i;
-  // iOS PnL kartının bugünkü EN şeridini anan tek satır (dosya başı notu).
-  const PNL_SERIDI = /TAKE PROFIT, STOP LOSS/;
-  it('TR ⓘ', () => {
-    const bulunan = TR_BILGI.filter(([, m]) => EN_EMIR.test(m.replace(PNL_SERIDI, ''))).map(([y, m]) => `${y} → ${m.slice(0, 90)}`);
+  it('TR ⓘ (muafsız: PnL kartı şeridi dahil)', () => {
+    const bulunan = TR_BILGI.filter(([, m]) => EN_EMIR.test(m)).map(([y, m]) => `${y} → ${m.slice(0, 90)}`);
     expect(bulunan).toEqual([]);
   });
   it('TR i18n', () => {
     const bulunan = Object.entries(TR_KAT).filter(([, m]) => EN_EMIR.test(m)).map(([a, m]) => `${a} → ${m}`);
+    expect(bulunan).toEqual([]);
+  });
+  it('sunucunun TR metin dosyaları (*.tr.ts, yorum dışı)', () => {
+    const SRC = join(__dirname, '../../src');
+    const dosyalar = (readdirSync(SRC, { recursive: true }) as string[]).filter((f) => f.endsWith('.tr.ts'));
+    expect(dosyalar.length).toBeGreaterThan(0);
+    const bulunan = dosyalar.flatMap((f) =>
+      readFileSync(join(SRC, f), 'utf-8')
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('\n')
+        .filter((s) => !/^\s*\/\//.test(s) && EN_EMIR.test(s))
+        .map((s) => `${f} → ${s.trim().slice(0, 90)}`),
+    );
     expect(bulunan).toEqual([]);
   });
   it('TR terminal etiketleri KARAR 58 c sözünü taşır', () => {

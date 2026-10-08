@@ -33,7 +33,7 @@ export const YOL_TR: Record<string, Metin> = {
   arcade: { title: 'Arcade sonucu', body: 'Küçük taraf kazanırsa jackpot’u o alır.' },
   forge: { title: 'İlk Quantum Reforge’un', body: 'Hediye Boost Scroll, Standard +0 → +1’i kesinleştirir.' },
   pack: { title: 'Bir paket aç', body: 'Açık oranlar. Açıldığı anda %85’ten geri sat.' },
-  terminal: { title: 'Deneme Paragon ile işlem yap', body: 'Stop-loss ve take-profit, 5x’e kadar.' },
+  terminal: { title: 'Deneme Paragon ile işlem yap', body: 'Zarar durdur ve kâr al, 5x’e kadar.' },
   'merge-fall': { title: 'Kısa bir Merge Fall', body: 'Düşen tuş kapakları birleşir. İlk kozmetik düşüşü.' },
   ancient: { title: 'Deneme Ancient açılır', body: 'Aşınmış koyu metal, sabit bir ışık, 25x’e kadar.' },
   duel: { title: 'PvP düellosu', body: 'Bire bir, üç dakika, ELO ortada.' },

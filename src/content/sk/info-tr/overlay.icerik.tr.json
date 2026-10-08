@@ -10,7 +10,7 @@
    "nasil": [
     "Pozisyonun PnL %'sine göre dört boy: %5'in altı, %50'nin altı, %200'ün altı ve %200 ya da üstü. Likidasyon hep en büyüğünü oynar.",
     "Kazançlar artan seslerle çıkar ve müziği bir an kısar; en büyüğü kuşandığın doktrinin imza sesini çalar. Kayıp kayıp sesini, likidasyon iki ağır titreşimle nadir sesini çalar.",
-    "Kart kapanışı adlandırır: TAKE PROFIT, STOP LOSS, LİKİDE OLDUN; ilk kazanç ya da kayıpta İLK ÜSTÜNLÜK ya da İLK DÜŞÜŞ.",
+    "Kart kapanışı adlandırır: KÂR AL, ZARAR DURDUR, LİKİDE OLDUN; ilk kazanç ya da kayıpta İLK ÜSTÜNLÜK ya da İLK DÜŞÜŞ.",
     "Aynı anda tek kart: yeni kapanış ekrandakinin yerini alır. Hepsini birden kapatmak tek kartları bir an susturur; likidasyon hiç susmaz."
    ],
    "prototip": "Her ekranda oynar. PnL oyun sunucusunun kendi kapanışıdır."
