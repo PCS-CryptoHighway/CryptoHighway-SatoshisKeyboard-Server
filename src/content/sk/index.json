@@ -132,7 +132,8 @@
     "paket:oran.cosmetic.epic",
     "paket:oran.cosmetic.relic",
     "ors:engel.copyyok",
-    "ors:engel.boostyok"
+    "ors:engel.boostyok",
+    "events:soru"
    ]
   },
   "yerTutucu": {
@@ -319,9 +320,9 @@
      "%@"
     ],
     "tr": [
-     "%@",
-     "%@",
-     "%@"
+     "%1$@",
+     "%3$@",
+     "%2$@"
     ]
    },
    "events:simdi": {
