@@ -133,7 +133,7 @@ describe('H3 · kesim özeti tek fonksiyon, dil parametreli', () => {
     expect(kesimOzetMetni(t, 'en')).toBe('+1,120.4900 KEYS · +1,234.5 H2O · +1,200 gold');
     expect(kesimOzetMetni(t, 'tr')).toBe('+1.120,4900 KEYS · +1.234,5 H2O · +1.200 gold');
     expect(kesimOzetMetni({ keyUnits: 0, h2o: 0, gold: 0 }, 'en')).toBe('No rank in a paid top 100 this time.');
-    expect(kesimOzetMetni({ keyUnits: 0, h2o: 0, gold: 0 }, 'tr')).toBe('Bu sefer ödenen bir ilk 100\'de sıran yok.');
+    expect(kesimOzetMetni({ keyUnits: 0, h2o: 0, gold: 0 }, 'tr')).toBe('Bu kez ödüllü bir ilk 100\'de sıran yok.');
   });
 
   it('buildCutoffRecord summary = kesimOzetMetni(…, en)', () => {

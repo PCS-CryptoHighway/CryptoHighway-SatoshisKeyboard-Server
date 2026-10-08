@@ -563,7 +563,7 @@ describe('J6 · kesim haberi (sk:cutoff aboneliği)', () => {
     expect(await prisma.skAgentMessage.count()).toBe(2);
     expect(pushMock).not.toHaveBeenCalled(); // yeni olay yok → yeni push yok
     const z = await request(app).get('/sk/agent/notices').set('Authorization', tok(B));
-    expect(z.body.notices[0]).toMatchObject({ kind: 'reward', title: { en: 'Cutoff: no reward this time', tr: 'Kesim: bu sefer ödül yok' }, body: { en: 'No rank in a paid top 100 this time.' } });
+    expect(z.body.notices[0]).toMatchObject({ kind: 'reward', title: { en: 'Cutoff: no reward this time', tr: 'Kesim: bu kez ödül yok' }, body: { en: 'No rank in a paid top 100 this time.' } });
   });
 
   it('ödül satırı ödenmemişse (paidAt null) "ödül indi" denmez', async () => {

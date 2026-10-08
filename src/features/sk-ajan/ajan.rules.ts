@@ -151,6 +151,9 @@ export type DususVerisi = { lane: string; label: string; windowStart: string; be
 
 export type MesajVerisi = WatchMoveVerisi | KosulVerisi | LikidasyonVerisi | KesimVerisi | DususVerisi
 
+/** Ödülsüz kesim başlığı — ajan cümlesi, zil satırı ve bildirim şablonu aynı söz ("sefer" Train'in adı, KARAR 44). */
+export const KESIM_ODULSUZ: Iki = { en: 'Cutoff: no reward this time', tr: 'Kesim: bu kez ödül yok' }
+
 const opTr = (op: KosulYonu) => (op === 'above' ? 'üstünde' : 'altında')
 
 // agent.ts:494-502 (EN aynen).
@@ -173,8 +176,8 @@ export const AGENT_SAYS = {
   }),
   /** Kesim haberi ajanda da söylenir (zildekiyle aynı cümle). */
   cutoff: (rewarded: boolean, summary: Iki): Iki => ({
-    en: `${rewarded ? 'Rewards landed in your wallet' : 'Cutoff: no reward this time'}. ${summary.en}`,
-    tr: `${rewarded ? 'Ödüller cüzdanına indi' : 'Kesim: bu sefer ödül yok'}. ${summary.tr}`,
+    en: `${rewarded ? 'Rewards landed in your wallet' : KESIM_ODULSUZ.en}. ${summary.en}`,
+    tr: `${rewarded ? 'Ödüller cüzdanına indi' : KESIM_ODULSUZ.tr}. ${summary.tr}`,
   }),
 } as const
 
@@ -228,7 +231,7 @@ export function bildirimMetni(kind: MesajTuru, data: MesajVerisi): { title: Iki;
       const ozet = kesimOzeti(data as KesimVerisi)
       return kind === 'CUTOFF_REWARD'
         ? { title: { en: 'Rewards landed in your wallet', tr: 'Ödüller cüzdanına indi' }, body: ozet }
-        : { title: { en: 'Cutoff: no reward this time', tr: 'Kesim: bu sefer ödül yok' }, body: ozet }
+        : { title: { en: KESIM_ODULSUZ.en, tr: KESIM_ODULSUZ.tr }, body: ozet }
     }
     case 'RANK_DROPPED': {
       const d = data as DususVerisi

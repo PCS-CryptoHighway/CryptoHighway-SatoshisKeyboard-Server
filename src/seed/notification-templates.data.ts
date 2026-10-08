@@ -495,7 +495,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     key: 'sk_cutoff_none',
     deepLink: '/signals',
     variants: [
-      { locale: 'tr-TR', title: 'Kesim: bu sefer ödül yok', body: '{{summary}}' },
+      { locale: 'tr-TR', title: 'Kesim: bu kez ödül yok', body: '{{summary}}' },
       { locale: 'en-US', title: 'Cutoff: no reward this time', body: '{{summary}}' }
     ]
   },
