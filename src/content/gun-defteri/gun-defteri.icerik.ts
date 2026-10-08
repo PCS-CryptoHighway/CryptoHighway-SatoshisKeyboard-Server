@@ -853,10 +853,10 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'tavan-neyi-sayar',
     enMetin:
-      'A cap counts events, not points. During a ×2 window each event is worth double, and the ' +
+      'A cap counts events, not points. During a 2x window each event is worth double, and the ' +
       'cap stays exactly where it was.',
     trMetin:
-      'Tavan olayları sayar, puanları değil. ×2 penceresinde her olayın değeri iki katına çıkar, ' +
+      'Tavan olayları sayar, puanları değil. 2x penceresinde her olayın değeri iki katına çıkar, ' +
       'tavan olduğu yerde kalır.',
     kanal: 'ETKINLIK',
     gorselDil: 'KAZANIM',
