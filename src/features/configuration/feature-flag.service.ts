@@ -172,7 +172,7 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
     key: 'SK_LFK_ENABLED',
     description:
       'SK LFK (/sk/lfk: LASER koşusu · LSA odak seansı · eşyalar) — KAPALI DOĞAR. Kapalıyken 404. ' +
-      'LASER skoru sunucu tohumundan yeniden oynanır (tutmazsa VOID, ödül yok); odak seansı 1.000 $ maç bankrolu.',
+      'LASER skoru sunucu tohumundan yeniden oynanır (tutmazsa VOID, ödül yok); odak seansında yatırılan tutar 1.000 $.',
   },
   {
     key: 'SK_MERGE_FALL_ENABLED',

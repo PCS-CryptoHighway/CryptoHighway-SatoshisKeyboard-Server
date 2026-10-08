@@ -105,7 +105,7 @@ async function onKontrol(uid: string, now: Date): Promise<void> {
     throw new HttpError(409, `Not enough gold to load the battery (${klavye.batteryGold})`, { gold: klavye.batteryGold }, 'NO_BATTERY');
   }
   if (Number(core?.p1xBalance ?? 0) < MAC_BANKROLU_P1X) {
-    throw new HttpError(402, 'Not enough virtual dollars for the match bankroll', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
+    throw new HttpError(402, 'Not enough virtual dollars for the match stake', { usd: MAC_BANKROLU_P1X / 100 }, 'NO_FUNDS');
   }
 }
 
