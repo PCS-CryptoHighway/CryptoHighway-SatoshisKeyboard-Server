@@ -130,7 +130,9 @@
     "paket:oran.cosmetic.common",
     "paket:oran.cosmetic.rare",
     "paket:oran.cosmetic.epic",
-    "paket:oran.cosmetic.relic"
+    "paket:oran.cosmetic.relic",
+    "ors:engel.copyyok",
+    "ors:engel.boostyok"
    ]
   },
   "yerTutucu": {

@@ -226,10 +226,12 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
       return { en: 'That item isn’t an identical copy.', tr: 'O eşya özdeş bir kopya değil.' }
     case 'MATERIAL_IN_USE':
       return { en: 'That copy carries an open position.', tr: 'O kopyada açık bir pozisyon var.' }
+    // DERSLER KARAR 83: eksik + kaynak (KARAR 55 e kalıbı); tek kaynak bu fonksiyon —
+    // i18n `ors:engel.copyyok/boostyok` (iOS yedek kataloğu) bununla bayt bayt aynı.
     case 'NO_COPY_SCROLL':
-      return { en: 'No Copy Scroll left.', tr: 'Copy Scroll kalmadı.' }
+      return { en: 'No Copy Scroll left. Open a Scroll Pack.', tr: 'Copy Scroll kalmadı. Bir Scroll paketi aç.' }
     case 'NO_BOOST_SCROLL':
-      return { en: 'No Boost Scroll left. Strike without one.', tr: 'Boost Scroll kalmadı. Onsuz vur.' }
+      return { en: 'No Boost Scroll left. Strike without one or open a Scroll Pack.', tr: 'Boost Scroll kalmadı. Onsuz vur ya da bir Scroll paketi aç.' }
     case 'NO_GOLD':
       return { en: `This step needs ${para(e.gold ?? 0, 'en')} gold.`, tr: `Bu adım ${para(e.gold ?? 0, 'tr')} gold ister.` }
     case 'NO_FUNDS':

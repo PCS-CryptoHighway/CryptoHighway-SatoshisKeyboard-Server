@@ -178,7 +178,7 @@ describe('(4) Quantum Reforge ret cümlesi — tek kaynak Server', () => {
     for (const kod of ['NO_COPY_SCROLL', 'NO_BOOST_SCROLL'] as const) {
       const m = engelMetni({ kod });
       expect([kod, /open a Scroll Pack\.$/i.test(m.en)]).toEqual([kod, true]);
-      expect([kod, /bir Scroll paketi aç\.$/.test(m.tr)]).toEqual([kod, true]);
+      expect([kod, /[Bb]ir Scroll paketi aç\.$/.test(m.tr)]).toEqual([kod, true]);
     }
     expect(engelMetni({ kod: 'NO_BOOST_SCROLL' }).tr).toMatch(/^Boost Scroll kalmadı\. Onsuz vur/);
   });
