@@ -48,8 +48,9 @@ MUTASYONLAR = [
      '"oran.cosmetic.common": "Sıradan kozmetik"', '"oran.cosmetic.common": "Yaygın kozmetik"'),
     ("T5", "KIRMIZI", "82b · TR Scroll çoğul eki", f"{SK}/i18n/tr/paket.json",
      '"oran.scroll.copy-3": "3 Copy Scroll"', '"oran.scroll.copy-3": "3 Copy Scrolls"'),
-    ("T6", "KIRMIZI", "82e · oran onaysız defterinden düştü", f"{SK}/index.json",
-     '"paket:oran.cosmetic.relic",', ''),
+    # Blok 127: 124 onayladı, defterden çıktı → mutasyon tersine döndü (onaylı satır deftere geri girer).
+    ("T6", "KIRMIZI", "82e/K81c · onaylı oran deftere geri girdi", f"{SK}/index.json",
+     '    "boards:sirada",\n', '    "boards:sirada",\n    "paket:oran.cosmetic.relic",\n'),
     ("T7", "KIRMIZI", "82a · TR paket adı EN kaldı", f"{SK}/i18n/tr/paket.json",
      '"ad.cosmetic": "Kozmetik Paketi"', '"ad.cosmetic": "Cosmetic Pack"'),
     ("T8", "KIRMIZI", "82c · ⓘ TR cümlede EN paket adı", f"{SK}/info-tr/packs.icerik.tr.json",

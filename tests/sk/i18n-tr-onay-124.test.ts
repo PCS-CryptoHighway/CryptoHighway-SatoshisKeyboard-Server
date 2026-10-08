@@ -10,7 +10,8 @@
  * yazılan satır listede KALIR (sonraki okuma çıkarır). `events:soru` 124'ün
  * okuduğu ağaçta (b59befa4) yoktu → listede kalır.
  *
- *   O1 defter tam olarak 3 satır: iki DÜZELT + `events:soru`
+ *   O1 defterde 124'ün ONAY'ı 0; iki DÜZELT + `events:soru` defterde (sonraki
+ *      dilimlerin yazdığı yeni satır deftere girebilir — onu bu nöbet kırmaz)
  *   O2 onay okunan cümleyi bağlar: 68 satırın TR'si 124'ün okuduğu cümleyle
  *      bayt bayt aynı (bugün ya da ileride TR değişirse satır deftere geri
  *      girmelidir — değişen onaylı satır kırmızıdır)
@@ -116,9 +117,11 @@ export const DUZELT_124 = { 'boards:kulvar.play': 'Kripto piyasası', 'boards:si
 export const SONRADAN = ['events:soru'] as const;
 
 describe('SK i18n · TR onay uygulaması (Blok 127, KARAR 81 c)', () => {
-  it('O1 · defter tam olarak iki DÜZELT + events:soru', () => {
+  it('O1 · defterde 124 ONAY\'ı 0; iki DÜZELT + events:soru defterde', () => {
     expect(ONAY_124.length).toBe(68);
-    expect([...onaysiz()].sort()).toEqual([...Object.keys(DUZELT_124), ...SONRADAN].sort());
+    const d = onaysiz();
+    expect(ONAY_124.map(([b]) => b).filter((b) => d.includes(b))).toEqual([]);
+    expect([...Object.keys(DUZELT_124), ...SONRADAN].filter((b) => !d.includes(b))).toEqual([]);
   });
 
   it('O2 · onay okunan cümleyi bağlar: 68 onaylı satır deftere değil, okunan TR\'ye eşit', () => {

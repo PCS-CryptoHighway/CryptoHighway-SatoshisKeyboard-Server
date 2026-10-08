@@ -54,7 +54,7 @@ MUTASYONLAR = [
     ("T9", "KIRMIZI", "sıra · yerTutucu sırasız %@", f"{SK}/index.json",
      "     \"%1$@\",\n     \"%3$@\",\n     \"%2$@\"\n", "     \"%@\",\n     \"%@\",\n     \"%@\"\n"),
     ("T10", "KIRMIZI", "K81 · events:soru onaysızdan düştü", f"{SK}/index.json",
-     "    \"ors:engel.boostyok\",\n    \"events:soru\"\n", "    \"ors:engel.boostyok\"\n"),
+     "    \"boards:sirada\",\n    \"events:soru\"\n", "    \"boards:sirada\"\n"),  # çapa Blok 127 defterine taşındı
     ("T11", "KIRMIZI", "sıra · batarya TR yer değişti", f"{SK}/i18n/tr/ajan.json",
      "\"bataryaTek\": \"Bu gold {{p2}} kaldıraçla {{p1}} Fun", "\"bataryaTek\": \"Bu gold {{p1}} kaldıraçla {{p2}} Fun"),
     ("T12", "KIRMIZI", "ayna · TR Server'da değişti iOS'ta değil", f"{SK}/i18n/tr/events.json",
