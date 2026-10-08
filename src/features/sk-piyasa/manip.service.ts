@@ -16,11 +16,17 @@
  *    BUY emri `price × size` sanal $ rezerve eder (SK_MANIP_OPEN), SELL emri
  *    tokenı çantadan ayırır; dolumda alıcıya token, satıcıya $ (SK_MANIP_CLOSE);
  *    iptal/tamamlanmada kalan rezerv iade.
- *  · POZİSYON: M1-D K3 (KARAR 16) Fun = Standard 1,0× (klavye M2'de) →
- *    `leverage` 1. Long = teminat kadar sanal $ ile eğriden gerçek alım
- *    (token pozisyonda tutulur, çantaya girmez); kapanış eğriye satış;
- *    kâr/zarar = satış − teminat (hiçbir şey basılmaz: para eğriden geçer).
- *    Gold 1 gold/1× (ⓘ manip.position). Likidasyon: eğri fiyatı `liq`i
+ *  · POZİSYON: KARAR 75 (b) (2026-10-08) kaldıraç terminalle AYNI kuraldan:
+ *    kuşanılmış klavye (`kusanilmisKlavye` → `klavyeKaldiraci`), klavye yoksa
+ *    K3 varsayılan yuvası 1,0× (M1-D K3 istisnası kapandı). Long = teminat ×
+ *    kaldıraç kadar eğriden gerçek alım (token pozisyonda tutulur, çantaya
+ *    girmez); cüzdandan yalnız teminat düşer. Kapanış eğriye satış; ödeme =
+ *    satış − ödünç kısım (büyüklük − teminat), en az 0 (`closePayoutP1x`;
+ *    prototip `teminat + PnL`) — hiçbir şey basılmaz. Gold 1 gold/1×, yukarı
+ *    yuvarlı (ⓘ manip.position). Satır klavyeyi (`keyboardId`) ve kapanış
+ *    sebebini (`closeReason`: manual · liquidation · trial-ended) taşır;
+ *    deneme bitince deneme klavyesindeki pozisyon `trial-ended` kapanır
+ *    (`manip.deneme`). Likidasyon: eğri fiyatı `liq`i
  *    geçtiyse zorunlu kapanış, her eğri işleminden sonra aynı transaction'da.
  *    SHORT: ödünç token veren yok → `SHORT_NOT_AVAILABLE` (kapsam sınırı
  *    ⓘ'de yazılı; D5 kalıbı "dahil/hariç yazılır"). Oyuncu + enstrüman
@@ -45,9 +51,10 @@ import { DEMO } from '../sk-cekirdek/sk.config';
 import { P1X_PER_DOLAR, dolardanP1x, p1xtenDolar } from '../sk-cekirdek/para.rules';
 import { curvePrice, marketCap } from './bonding-curve.rules';
 import { balinalar, defterOlustur, dolumP1x, enIyiFiyatlar, eslestir, kalanAdet, rezervP1x, type AcikEmir, type Defter } from './manip-defter.rules';
-import { MANIP_LEVERAGE_STANDARD, liquidationPrice, positionGold, type ManipSide } from './manip-market.rules';
+import { closePayoutP1x, liquidationPrice, positionGold, positionSizeP1x, type ManipKapanisSebebi, type ManipSide } from './manip-market.rules';
 import { recentChange } from './launchpad.rules';
-import type { KlavyeOzeti } from '../sk-terminal/terminal.rules';
+import { kusanilmisGorunum, kusanilmisKilitli, kusanilmisKlavye } from '../sk-klavye/kusanma.service';
+import { VARSAYILAN_KLAVYE, klavyeKaldiraci, klavyeOzeti, type KlavyeOzeti } from '../sk-terminal/terminal.rules';
 import {
   egri,
   egriIslemi,
@@ -90,6 +97,7 @@ const shortYok = () =>
 const paraYok = () => new HttpError(409, 'Not enough virtual dollars', undefined, 'NO_FUNDS');
 const goldYok = (n: number) => new HttpError(409, `Not enough gold (${n})`, undefined, 'NO_GOLD');
 const suresiDolmus = () => new HttpError(409, 'This launch expired: no new positions or buy orders', undefined, 'LAUNCH_EXPIRED');
+const klavyeDegisti = () => new HttpError(409, 'Your equipped keyboard changed; check the leverage and open again', undefined, 'KEYBOARD_CHANGED');
 
 const ENSTRUMAN_DURUMLARI: SkTokenLaunchDurumu[] = [SkTokenLaunchDurumu.ACTIVE, SkTokenLaunchDurumu.GRADUATED, SkTokenLaunchDurumu.RUGGED];
 
@@ -404,11 +412,27 @@ export interface PozisyonDto {
   /** Açıkken: şu anki eğri fiyatıyla kapansa ne olur (bilgi; kapanış eğriyi yürütür). */
   markPrice: number | null;
   unrealizedUsd: number | null;
+  /** Açılıştaki klavye (terminalin `klavyeOzeti`; varsayılan yuvada `id: null`). KARAR 75'ten önceki satırda null. */
   keyboard: KlavyeOzeti | null;
-  closeReason: string | null;
+  /** `manual` · `liquidation` · `trial-ended`; açıkken ve KARAR 75'ten önceki satırda null. */
+  closeReason: ManipKapanisSebebi | null;
 }
 
-function pozisyonDto(p: PozisyonSatiri, mark: number | null): PozisyonDto {
+/** Satırların klavye özetleri (tek sorgu). Satır klavyesi artık kuşanılı olmasa da (EMBER) açılıştaki klavye budur. */
+async function klavyeOzetleri(rows: Pick<PozisyonSatiri, 'keyboardId'>[]): Promise<Map<string, KlavyeOzeti>> {
+  const ids = [...new Set(rows.map((p) => p.keyboardId).filter((k): k is string => k != null && k !== VARSAYILAN_KLAVYE))];
+  if (ids.length === 0) return new Map();
+  const kbs = await prisma.skKeyboard.findMany({ where: { id: { in: ids } } });
+  return new Map(kbs.map((k) => [k.id, klavyeOzeti(kusanilmisGorunum(k))]));
+}
+
+function satirKlavyesi(p: Pick<PozisyonSatiri, 'keyboardId'>, harita: Map<string, KlavyeOzeti>): KlavyeOzeti | null {
+  if (p.keyboardId == null) return null; // KARAR 75'ten önce açıldı — uydurulmaz
+  if (p.keyboardId === VARSAYILAN_KLAVYE) return klavyeOzeti(null);
+  return harita.get(p.keyboardId) ?? null;
+}
+
+function pozisyonDto(p: PozisyonSatiri, mark: number | null, harita: Map<string, KlavyeOzeti>): PozisyonDto {
   const acik = p.status === SkManipPozisyonDurumu.OPEN;
   return {
     id: p.id,
@@ -427,8 +451,8 @@ function pozisyonDto(p: PozisyonSatiri, mark: number | null): PozisyonDto {
     pnlUsd: p.pnlP1x == null ? null : p1xtenDolar(p.pnlP1x),
     markPrice: acik ? mark : null,
     unrealizedUsd: acik && mark != null ? (p.side === 'long' ? p.qty * (mark - p.entry) : p.qty * (p.entry - mark)) : null,
-    keyboard: null,
-    closeReason: null,
+    keyboard: satirKlavyesi(p, harita),
+    closeReason: (p.closeReason as ManipKapanisSebebi | null) ?? null,
   };
 }
 
@@ -437,14 +461,23 @@ export async function pozisyonAc(uid: string, instrument: string, g: { side: Man
   await suresiDolanlariIsle(now);
   if (g.side === 'short') throw shortYok();
   if (!MARGINLER.includes(g.margin)) throw new HttpError(400, `margin must be one of ${MARGINLER.join(', ')}`);
-  const leverage = MANIP_LEVERAGE_STANDARD;
+  // KARAR 75 (b): terminalle AYNI yardımcı — önce `trialIsle` (bitmiş deneme
+  // kuşanılı sayılmaz), bayrak kapalı ya da klavye yoksa K3 varsayılan yuvası.
+  const kb = await kusanilmisKlavye(uid, now);
+  const leverage = klavyeKaldiraci(kb);
+  const keyboardId = kb?.id ?? VARSAYILAN_KLAVYE;
   const gold = positionGold(leverage);
   const id = randomUUID();
   const marginP1x = dolardanP1x(g.margin);
+  const sizeP1x = positionSizeP1x(marginP1x, leverage);
 
   const sonuc = await prisma.$transaction(async (tx) => {
     const r = await lansmaniTut(tx, instrument);
     if (!ENSTRUMAN_DURUMLARI.includes(r.status)) throw enstrumanYok();
+    // Kuşanılı klavye kilit altında yeniden okunur (FOR SHARE; terminal deseni):
+    // arada değiştiyse kaldıraç ve gold yanlış olurdu.
+    const kilitli = kb ? await kusanilmisKilitli(tx, uid, now) : null;
+    if (kb && (kilitli?.id !== kb.id || kilitli.tier !== kb.tier || kilitli.plus !== kb.plus)) throw klavyeDegisti();
     const zaten = await tx.skManipPosition.findUnique({ where: { openKey: `${uid}:${instrument}` }, select: { id: true } });
     if (zaten) throw zatenPozisyon(zaten.id);
     // Önce gold (NO_GOLD), sonra $ (NO_FUNDS) — arcade sırası; ikisi de bu transaction'da.
@@ -469,9 +502,10 @@ export async function pozisyonAc(uid: string, instrument: string, g: { side: Man
       if (e instanceof HttpError && e.code === 'INSUFFICIENT_USD') throw paraYok();
       throw e;
     }
-    // Teminat eğriden gerçek alım (token pozisyonda kalır; para yukarıda düştü).
-    const s = await egriIslemi(tx, { launchId: instrument, userId: uid, side: 'buy', quoteUsd: g.margin * leverage, kind: 'position-open', cantayaDokunma: true, paraDisarida: true, now });
-    const entry = s.tokens > 0 ? (g.margin * leverage) / s.tokens : s.priceAfter;
+    // Büyüklük (teminat × kaldıraç) eğriden gerçek alım (token pozisyonda kalır; cüzdandan
+    // yalnız teminat düştü, kalanı kapanışta satıştan geri ödenir — `closePayoutP1x`).
+    const s = await egriIslemi(tx, { launchId: instrument, userId: uid, side: 'buy', quoteUsd: p1xtenDolar(sizeP1x), kind: 'position-open', cantayaDokunma: true, paraDisarida: true, now });
+    const entry = s.tokens > 0 ? p1xtenDolar(sizeP1x) / s.tokens : s.priceAfter;
     const p = await tx.skManipPosition.create({
       data: {
         id,
@@ -484,6 +518,7 @@ export async function pozisyonAc(uid: string, instrument: string, g: { side: Man
         entry,
         liq: liquidationPrice(g.side, entry, leverage),
         gold,
+        keyboardId,
         openKey: `${uid}:${instrument}`,
         openedAt: now,
       },
@@ -494,16 +529,24 @@ export async function pozisyonAc(uid: string, instrument: string, g: { side: Man
   await islemSonrasi(sonuc.trade);
   yayinla({ tur: 'sk:manip', instrument });
   const guncel = await prisma.skManipPosition.findUniqueOrThrow({ where: { id } });
-  return pozisyonDto(guncel, sonuc.mark);
+  return pozisyonDto(guncel, sonuc.mark, await klavyeOzetleri([guncel]));
 }
 
-/** Kapanış (manuel ya da likidasyon): eğriye satış, teminat vs. satış → gerçekleşen. Transaction içinde. */
-async function pozisyonuKapatTx(tx: Tx, id: string, now: Date, kind: 'position-close' | 'liquidation'): Promise<{ p: PozisyonSatiri; tradeId: string }> {
+type KapanisTuru = 'position-close' | 'liquidation' | 'trial-ended';
+const KAPANIS_SEBEBI: Record<KapanisTuru, ManipKapanisSebebi> = { 'position-close': 'manual', liquidation: 'liquidation', 'trial-ended': 'trial-ended' };
+
+/**
+ * Kapanış (manuel, likidasyon ya da deneme bitişi): eğriye satış; ödeme = satış − ödünç
+ * kısım (`closePayoutP1x`), gerçekleşen = ödeme − teminat. Transaction içinde. Deneme
+ * kapanışı eğride sıradan bir kapanış satışıdır (`position-close`); sebep satırda.
+ */
+async function pozisyonuKapatTx(tx: Tx, id: string, now: Date, kind: KapanisTuru): Promise<{ p: PozisyonSatiri; tradeId: string }> {
   const p = await tx.skManipPosition.findUnique({ where: { id } });
   if (!p) throw pozisyonYok();
   if (p.status !== SkManipPozisyonDurumu.OPEN) throw pozisyonAcikDegil();
-  const s = await egriIslemi(tx, { launchId: p.instrument, userId: p.userId, side: 'sell', tokens: p.qty, kind, cantayaDokunma: true, paraDisarida: true, now });
-  const payoutP1x = s.quoteP1x;
+  const egriTuru = kind === 'liquidation' ? 'liquidation' : 'position-close';
+  const s = await egriIslemi(tx, { launchId: p.instrument, userId: p.userId, side: 'sell', tokens: p.qty, kind: egriTuru, cantayaDokunma: true, paraDisarida: true, now });
+  const payoutP1x = closePayoutP1x(s.quoteP1x, p.marginP1x, p.leverage);
   if (payoutP1x > 0) {
     await applyMutationTx(tx, {
       userId: p.userId,
@@ -519,7 +562,7 @@ async function pozisyonuKapatTx(tx: Tx, id: string, now: Date, kind: 'position-c
   const pnlP1x = payoutP1x - p.marginP1x;
   const guncel = await tx.skManipPosition.update({
     where: { id },
-    data: { status: kind === 'liquidation' ? SkManipPozisyonDurumu.LIQUIDATED : SkManipPozisyonDurumu.CLOSED, openKey: null, closedAt: now, closePrice: s.priceAfter, pnlP1x },
+    data: { status: kind === 'liquidation' ? SkManipPozisyonDurumu.LIQUIDATED : SkManipPozisyonDurumu.CLOSED, openKey: null, closedAt: now, closePrice: s.priceAfter, pnlP1x, closeReason: KAPANIS_SEBEBI[kind] },
   });
   await tx.skManipRealized.create({ data: { instrument: p.instrument, userId: p.userId, kind: kind === 'liquidation' ? 'liquidation' : 'position', refId: id, pnlP1x, day: gunAnahtari(now), at: now } });
   if (kind === 'liquidation') logger.warn('sk.manip.liquidated', { positionId: id, instrument: p.instrument, liq: p.liq, price: s.priceAfter });
@@ -540,7 +583,30 @@ export async function pozisyonKapat(uid: string, id: string, now: Date = new Dat
   const trade = await prisma.skTokenTrade.findUniqueOrThrow({ where: { id: sonuc.tradeId } });
   await islemSonrasi(trade);
   yayinla({ tur: 'sk:manip', instrument: sonuc.p.instrument });
-  return pozisyonDto(sonuc.p, null);
+  return pozisyonDto(sonuc.p, null, await klavyeOzetleri([sonuc.p]));
+}
+
+/**
+ * Deneme bitişi (KARAR 75 b; `manip.deneme` çağırır): pozisyon eğriye gerçek satışla
+ * `trial-ended` kapanır — manuel kapanışla aynı ödeme, aynı gerçekleşen kaydı, aynı yayın.
+ * Başka yol (oyuncu, likidasyon) önce kapattıysa `false`.
+ */
+export async function pozisyonuDenemeIleKapat(id: string, now: Date): Promise<boolean> {
+  const sonuc = await prisma.$transaction(async (tx) => {
+    const on = await tx.skManipPosition.findUnique({ where: { id }, select: { instrument: true } });
+    if (!on) return null;
+    await lansmaniTut(tx, on.instrument);
+    const p = await tx.skManipPosition.findUniqueOrThrow({ where: { id }, select: { status: true } });
+    if (p.status !== SkManipPozisyonDurumu.OPEN) return null;
+    const r = await pozisyonuKapatTx(tx, id, now, 'trial-ended');
+    await likidasyonlariDenetle(tx, on.instrument, r.p.closePrice ?? 0, now);
+    return r;
+  });
+  if (!sonuc) return false;
+  const trade = await prisma.skTokenTrade.findUniqueOrThrow({ where: { id: sonuc.tradeId } });
+  await islemSonrasi(trade);
+  yayinla({ tur: 'sk:manip', instrument: sonuc.p.instrument });
+  return true;
 }
 
 // ── OKUMALAR ────────────────────────────────────────────────────────────────
@@ -639,7 +705,7 @@ export async function benimDurumum(uid: string, instrument: string): Promise<Ben
     instrument,
     bag: bag && bag.amount > 1e-9 ? { amount: bag.amount, devAmount: bag.devAmount, costUsd: p1xtenDolar(bag.costBasisP1x) } : null,
     openOrders: orders.map(emirDto),
-    position: position ? pozisyonDto(position, f.price) : null,
+    position: position ? pozisyonDto(position, f.price, await klavyeOzetleri([position])) : null,
     markPrice: f.price,
   };
 }
@@ -650,5 +716,6 @@ export async function pozisyonlarim(uid: string): Promise<{ positions: PozisyonD
   const ids = [...new Set(rows.map((p) => p.instrument))];
   const launches = await prisma.skTokenLaunch.findMany({ where: { id: { in: ids } } });
   const mark = new Map(launches.map((l) => [l.id, curvePrice(egri(l))]));
-  return { positions: rows.map((p) => pozisyonDto(p, mark.get(p.instrument) ?? null)) };
+  const klavyeler = await klavyeOzetleri(rows);
+  return { positions: rows.map((p) => pozisyonDto(p, mark.get(p.instrument) ?? null, klavyeler)) };
 }

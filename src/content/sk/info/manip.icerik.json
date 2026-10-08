@@ -84,8 +84,8 @@
    "zincir": "off-chain",
    "nedir": "A long position on a launch token: your margin buys tokens on the curve, held apart from your bag until you close.",
    "nasil": [
-    "Cost: 1 gold per 1x of leverage and no H2O. Today every position is 1.0x (Standard) until keyboards arrive, so 1 gold.",
-    "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage.",
+    "Cost: 1 gold per 1x of leverage, rounded up, and no H2O. The leverage comes from the keyboard you have equipped, the same rule as the terminal; with no keyboard equipped it is 1.0x (Standard), so 1 gold. Trial keyboards count too: a position opened with one closes when the trial ends, selling on the curve at that moment.",
+    "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage. Only the margin leaves your balance; the rest of the size is lent and paid back out of the sale when you close.",
     "Opening buys on the curve and closing sells on it, so a big position moves the price twice — and pays the curve fee both ways.",
     "Liquidation when the curve price crosses the point where 90% of the margin is lost: the forced sale hits the curve in the same transaction as the trade that pushed it there.",
     "Short needs a lender of tokens; there is none in the game yet, so short is refused (SHORT_NOT_AVAILABLE). One open position per token."

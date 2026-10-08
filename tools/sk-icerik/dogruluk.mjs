@@ -3739,7 +3739,7 @@ export const DUZELTMELER = {
 },
   },
   "manip.position": {
-    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon 1,0x (K3), likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
+    kod: "piyasa.service.ts / manip.service.ts (M3-C): enstrüman = SkTokenLaunch (ACTIVE/GRADUATED/RUGGED); defter = SkManipOrder OPEN gerçek emirler, eslestir() maker fiyatı, self-trade yok; pozisyon kaldıracı kuşanılmış klavyeden (KARAR 75 b; kusanilmisKlavye → klavyeKaldiraci, klavye yoksa 1,0x), ödeme closePayoutP1x, deneme bitişi manip.deneme trial-ended, likidasyon egriIslemi sonrası aynı transaction; SHORT_NOT_AVAILABLE; balina = SkManipImpact en büyük 5 / 30 dk; board = SkManipRealized günlük toplam; ad servis edilmez",
     alanlar: {
       "nedir": {
             "once": "Long or short a virtual copy with your equipped keyboard’s leverage.",
@@ -3754,8 +3754,8 @@ export const DUZELTMELER = {
                   "Trial keyboards count here, like in every Fun module; their positions close when the trial ends."
             ],
             "sonra": [
-                  "Cost: 1 gold per 1x of leverage and no H2O. Today every position is 1.0x (Standard) until keyboards arrive, so 1 gold.",
-                  "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage.",
+                  "Cost: 1 gold per 1x of leverage, rounded up, and no H2O. The leverage comes from the keyboard you have equipped, the same rule as the terminal; with no keyboard equipped it is 1.0x (Standard), so 1 gold. Trial keyboards count too: a position opened with one closes when the trial ends, selling on the curve at that moment.",
+                  "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage. Only the margin leaves your balance; the rest of the size is lent and paid back out of the sale when you close.",
                   "Opening buys on the curve and closing sells on it, so a big position moves the price twice — and pays the curve fee both ways.",
                   "Liquidation when the curve price crosses the point where 90% of the margin is lost: the forced sale hits the curve in the same transaction as the trade that pushed it there.",
                   "Short needs a lender of tokens; there is none in the game yet, so short is refused (SHORT_NOT_AVAILABLE). One open position per token."

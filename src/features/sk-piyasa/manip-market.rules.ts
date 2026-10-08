@@ -25,7 +25,10 @@ import { DEMO } from '../sk-cekirdek/sk.config'
 export type ManipSide = 'long' | 'short'
 
 // Leveraged position on a real player token: 1 gold per 1x to open, margin in virtual dollars.
-// M1-D K3 (KARAR 16): Fun = Standard 1.0x until keyboards arrive with M2; `leverage` stays a field.
+// KARAR 75 (b), 2026-10-08: leverage comes from the equipped keyboard, by the terminal's own
+// rule (`terminal.rules` › `klavyeKaldiraci`); with no keyboard equipped it is K3's Standard
+// 1.0x. The M1-D K3 exception ("Standard 1.0x until keyboards arrive with M2") is closed:
+// keyboards arrived, the terminal switched on 2026-10-01 (S2-b'), manipulation follows.
 export type ManipPosition = {
   id: string
   instrumentId: string
@@ -40,7 +43,33 @@ export type ManipPosition = {
   gold: number
 }
 
+/** K3 default slot (no keyboard equipped): Standard +0 = 1.0x, the terminal's `FUN_KALDIRACI`. */
 export const MANIP_LEVERAGE_STANDARD = 1
+
+/** Why a position closed (`SkManipPosition.closeReason`); rows from before KARAR 75 carry null. */
+export const MANIP_KAPANIS_SEBEPLERI = ['manual', 'liquidation', 'trial-ended'] as const
+export type ManipKapanisSebebi = (typeof MANIP_KAPANIS_SEBEPLERI)[number]
+
+/**
+ * Position size in P1X (cents): margin × leverage, the amount bought on the curve at open.
+ * One definition for both ends — the open buys exactly this, the close repays exactly
+ * `size − margin` out of it.
+ */
+export function positionSizeP1x(marginP1x: number, leverage: number): number {
+  return Math.round(marginP1x * leverage)
+}
+
+/**
+ * What the player gets back when the position closes (P1X): the curve sale minus the
+ * borrowed part (`size − margin`), never below 0 — prototype `closeManip`
+ * (`payout = max(0, margin + PnL)`). At 1.0x nothing is borrowed and the whole sale
+ * comes back, as before. Paying the whole sale at higher leverage would hand out the
+ * borrowed dollars as profit: virtual dollars minted from nothing.
+ */
+export function closePayoutP1x(saleP1x: number, marginP1x: number, leverage: number): number {
+  const borrowed = Math.max(0, positionSizeP1x(marginP1x, leverage) - marginP1x)
+  return Math.max(0, saleP1x - borrowed)
+}
 
 /** Gold cost of opening: 1 gold per 1x, rounded up so a fractional leverage never pays 0 (ⓘ manip.position). */
 export function positionGold(leverage: number): number {

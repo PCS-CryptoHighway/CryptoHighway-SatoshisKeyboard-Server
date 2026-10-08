@@ -172,6 +172,15 @@ export async function trialIsle(uid: string, now: Date = new Date()): Promise<vo
     } catch (e) {
       logger.error('sk.trial.position_close_failed', { userId: uid, err: String(e) });
     }
+    // KARAR 75 (b): deneme klavyesiyle açılmış manipülasyon pozisyonu da
+    // `trial-ended` ile kapanır (eğriye gerçek satış; `sk-piyasa/manip.deneme`).
+    // Aynı ilke: çağrı anında yüklenir, hata EMBER'i geri almaz, gözcü yeniden dener.
+    try {
+      const { denemesiBitenManipleriKapat } = await import('../sk-piyasa/manip.deneme');
+      await denemesiBitenManipleriKapat(now, { uid });
+    } catch (e) {
+      logger.error('sk.trial.manip_close_failed', { userId: uid, err: String(e) });
+    }
   }
 }
 

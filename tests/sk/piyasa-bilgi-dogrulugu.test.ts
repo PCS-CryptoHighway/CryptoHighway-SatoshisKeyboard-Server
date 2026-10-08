@@ -118,10 +118,19 @@ describe('P2 — sayılar koddan', () => {
     expect(metin(EN['launch.feed']!)).toMatch(/90 minutes/);
     expect(metin(TR['launch.feed']!)).toMatch(/90 dakika/);
   });
-  it('pozisyon: 1 gold/1x, 1,0× bugün, teminat listesi, %90 likidasyon, short yok (manip.position)', () => {
+  it('pozisyon: 1 gold/1x, kuşanılmış klavye (yoksa 1,0×), deneme bitişi, teminat listesi, %90 likidasyon, short yok (manip.position)', () => {
     const m = metin(EN['manip.position']!);
     expect(MANIP_LEVERAGE_STANDARD).toBe(1);
     expect(m).toMatch(/1\.0x \(Standard\)/);
+    // KARAR 75 (b): K3 istisnası kapandı — "until keyboards arrive" sözü ödendi.
+    expect(m).not.toMatch(/until keyboards arrive/);
+    expect(m).toMatch(/keyboard you have equipped, the same rule as the terminal/);
+    expect(m).toMatch(/Trial keyboards count too: a position opened with one closes when the trial ends/);
+    expect(m).toMatch(/Only the margin leaves your balance/);
+    const t = metin(TR['manip.position']!);
+    expect(t).not.toMatch(/Klavyeler gelene dek/);
+    expect(t).toMatch(/kuşandığın klavyeden gelir/);
+    expect(t).toMatch(/deneme bitince kapanır/);
     for (const x of DEMO.manipulation.margins) expect(m).toContain(`$${x.toLocaleString('en-US')}`);
     expect(m).toContain(`${DEMO.manipulation.liquidationLossPct}% of the margin`);
     expect(m).toMatch(/SHORT_NOT_AVAILABLE/);

@@ -183,7 +183,7 @@ describe('MK2 · klavye yok / bayrak kapalı → K3 1,0×', () => {
 
   it('bayrak kapalı: kuşanılı Paragon +30 olsa da 1,0×', async () => {
     await bayrak(SK_TERMINAL_KLAVYE_BAYRAGI, false);
-    const V = 'sk_mklavye_mk2_00000000002';
+    const V = 'sk_mklavye_mk2b_0000000001';
     await hesapAc(V);
     await klavye(V, 'paragon', 30, true);
     const inst = await lansman();
@@ -272,7 +272,7 @@ describe('MK5 · deneme bitince manip pozisyonu trial-ended (trialIsle)', () => 
   });
 
   it('kalıcı klavyedeki pozisyon deneme bitişinde AÇIK kalır', async () => {
-    const V = 'sk_mklavye_mk5_00000000002';
+    const V = 'sk_mklavye_mk5b_0000000001';
     await hesapAc(V);
     const { bitis } = await denemeKur(V);
     // kendi klavyesini kuşan (deneme klavyesi kuşanılı değil)
