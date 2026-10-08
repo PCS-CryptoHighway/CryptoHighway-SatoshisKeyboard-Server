@@ -27,7 +27,7 @@
    "baslik": "Aynı eşya ya da Copy Scroll",
    "nedir": "Her klavye ya da Master vuruşu özdeş bir eşya ister, ya da yerine bir Copy Scroll.",
    "nasil": [
-    "Özdeş eşya, aynı kademe ve aynı + seviyedeki başka bir klavyendir; Trial Keyboard olamaz. Tüketilir ve bataryaları vurduğun klavyeye geçer.",
+    "Özdeş eşya, aynı kademe ve aynı + seviyedeki başka bir klavyendir; deneme klavyesi olamaz. Tüketilir ve bataryaları vurduğun klavyeye geçer.",
     "Copy Scroll özdeş eşyanın yerine geçer. Master her zaman Copy Scroll kullanır."
    ],
    "prototip": "Malzemeyi vuruştan önce seçersin: bir Copy Scroll ya da özdeş klavyelerinden biri. Açık pozisyon taşıyan kopya kullanılamaz. Eşyalar ve scroll'lar oyun sunucusundaki tek envanterinden gelir."
@@ -110,14 +110,14 @@
    "prototip": "Şu anki başarı serini sayar."
   },
   "forge.trial": {
-   "baslik": "Reforge denemesi ve Trial Keyboard",
-   "nedir": "Quantum Reforge’da “deneme” iki ayrı şey demek. Reforge denemesi, Keyboard’unun birkaç kullanım boyunca daha yüksek bir seviye sayılmasını sağlar. Trial Keyboard ise bitiş anı olan bir Keyboard’dur.",
+   "baslik": "Reforge denemesi ve deneme klavyesi",
+   "nedir": "Quantum Reforge’da “deneme” iki ayrı şey demek. Reforge denemesi, klavyenin birkaç kullanım boyunca daha yüksek bir seviye sayılmasını sağlar. Deneme klavyesi ise bitiş anı olan bir klavyedir.",
    "nasil": [
-    "Reforge denemesi (Classic eşya merdiveni): belirli sayıda kullanım boyunca Keyboard’un, kendi seviyesiyle deneme seviyesinden yüksek olanı sayılır. Gold, sanal $ ya da eşya vermez; bitişi hiç kaymaz.",
-    "Trial Keyboard (Satoshi’s Keyboard): bitiş anını sunucu koyar. Quantum Reforge onu hiçbir bedel alınmadan geri çevirir: yalnız kalıcı Keyboard’lar reforge edilir.",
+    "Reforge denemesi (Classic eşya merdiveni): belirli sayıda kullanım boyunca klavyenin, kendi seviyesiyle deneme seviyesinden yüksek olanı sayılır. Gold, sanal $ ya da eşya vermez; bitişi hiç kaymaz.",
+    "Deneme klavyesi (Satoshi’s Keyboard): bitiş anını sunucu koyar. Quantum Reforge onu hiçbir bedel alınmadan geri çevirir: yalnız kalıcı klavyeler reforge edilir.",
     "İkisini de telefonunun saati değil sunucu sayar."
    ],
-   "prototip": "Bu oyunda Quantum Reforge’da bir Trial Keyboard seçilince “Trial Keyboard reforge edilemez.” yazar ve hiçbir şey harcanmaz. Reforge denemesi, sunucu açmadıkça kapalıdır."
+   "prototip": "Bu oyunda Quantum Reforge’da bir deneme klavyesi seçilince “Deneme klavyeleri reforge edilemez.” yazar ve hiçbir şey harcanmaz. Reforge denemesi, sunucu açmadıkça kapalıdır."
   }
  }
 }
