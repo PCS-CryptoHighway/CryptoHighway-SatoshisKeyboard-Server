@@ -4,7 +4,8 @@
 - **Adım 1 ✅:** `origin/sk-streak-chain` 63654e05 merge (`17d8703c`); tek çakışma `DURUM.md` (iki taraf korundu). Kod: `sefer.icerik.ts` + `tests/sk/canli-dil.test.ts` otomatik birleşti.
 - **Ortam:** test DB `cryptohighway_sk_b3_test` (`createdb` + `migrate deploy`; orkestranın verdiği `cryptohighway_sk_test_b3` adı test DB kilidini geçmedi — ad `_test` ile bitmeli), Redis kalıcılıksız 6437 (kendi PID), `node_modules` `Server-temizlik`ten APFS klon, `.env.test` ana `Server/`a sembolik bağ.
 - **Kanıt (adım 1):** `tsc --noEmit` src 0 · tests 0 · **tam süit 630 süit · 627 ✓ · 3 ✕ (8247 test · 8230 ✓ · 17 ✕)**. Üç kırmızı `apple-iki-ortam` · `apple-jws-butunlugu` · `apple-hazirlik` = Apple sertifikası yalnız ana `Server/`da; taban `ca59b906`te aynı üç süit aynı **17 ✕** → dal kaynaklı kırmızı **0**.
-- **Sıradaki:** `sk-train-etiket` + `sk-k6-ek` origin'e çıkınca merge + tsc + tam süit + push; Blok 13.
+- **Adım 3a ✅ `sk-train-etiket` e77dfac5** (sahip local_befe0872 DURUM'u tam) merge `aab5def0`; tek çakışma `DURUM.md` (iki taraf). Göç yok. `tsc` src 0 · tests 0 · **tam süit 631 süit · 628 ✓ · 3 ✕ (8275 test · 8258 ✓ · 17 ✕)** = aynı üç Apple süiti, aynı 17 (taban ölçümü yukarıda) → dal kaynaklı 0.
+- **Sıradaki:** `sk-k6-ek` 35b1ec0f merge (çakışma `tur.service.ts`: k6-ek `zilMetni`yi `zil.metni.ts`e taşıdı, train-etiket onu çağıran `turZilBildirimi`yi ekledi) + tsc + tam süit + push; Blok 13.
 
 ## 2026-10-08 · S-train-etiket + S-train-link — P02 kişisel değerler, Train etiketleri, `/train` bildirim varışı · dal `sk-train-etiket`, worktree `../Server-train-etiket`, taban `origin/sk-temizlik` @ `ca59b906` (⊇ Train yayın a1b81e98) · Opus 5.5 · High · orkestra dilimi (local_c0a2c8fd) · **`sk-birlesim-3`e birleşecek (orkestra)**
 - **Commit'ler:** `6ac3ae5f` kod + test · `342698cf` yorum R7 taramasına takılmasın · bu DURUM.
