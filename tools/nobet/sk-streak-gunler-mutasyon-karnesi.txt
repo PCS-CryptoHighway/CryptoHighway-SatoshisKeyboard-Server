@@ -1,0 +1,55 @@
+SK STREAK GÜN DEFTERİ · MUTASYON KARNESİ (sk-streak-gunler, 2026-10-08)
+
+M0 · dokunulmamış ağaç · tests/sk/sk-ilerleme.test.ts → YEŞİL  (Tests:       27 passed, 27 total)
+M1 · defter yazımı sökülür
+    ✓ KIRMIZI — Tests:       2 failed, 25 passed, 27 total
+    kendi testi kırıldı mı ('G2'): EVET
+      ✕ G2 · recordActivity günü bir satırla yazar (EXECUTE ve REACTION); aynı gün ikinci satır yok (7 ms)
+      ✕ G4 · Train geçmiş gün: sayılan gün deftere girer; no-op kalan geçmiş gün girmez (7 ms)
+      ● gün defteri (/sk/streak days) › G2 · recordActivity günü bir satırla yazar (EXECUTE ve REACTION); aynı gün ikinci satır yok
+      ● gün defteri (/sk/streak days) › G4 · Train geçmiş gün: sayılan gün deftere girer; no-op kalan geçmiş gün girmez
+M2 · bilinmeyen gün false olur
+    ✓ KIRMIZI — Tests:       2 failed, 25 passed, 27 total
+    kendi testi kırıldı mı ('G1'): EVET
+      ✕ G1 · 28 öğe eskiden yeniye, sonuncusu claimDay; daysSince ölçülen gün; kapsam öncesi null, kapsamda oynanmamış false (4 ms)
+      ✕ G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez (5 ms)
+      ● gün defteri (/sk/streak days) › G1 · 28 öğe eskiden yeniye, sonuncusu claimDay; daysSince ölçülen gün; kapsam öncesi null, kapsamda oynanmamış false
+      ● gün defteri (/sk/streak days) › G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez
+M3 · sayaç penceresi sökülür
+    ✓ KIRMIZI — Tests:       1 failed, 26 passed, 27 total
+    kendi testi kırıldı mı ('G3'): EVET
+      ✕ G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez (5 ms)
+      ● gün defteri (/sk/streak days) › G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez
+M4 · all pencereye düşer
+    ✓ KIRMIZI — Tests:       1 failed, 26 passed, 27 total
+    kendi testi kırıldı mı ('G5'): EVET
+      ✕ G5 · all = görünür tüm adımlar sırayla, done gerçek, current pencerenin ilki; steps ≤3 ve progress aynen (7 ms)
+      ● /sk/path all + week › G5 · all = görünür tüm adımlar sırayla, done gerçek, current pencerenin ilki; steps ≤3 ve progress aynen
+M5 · sayacı olmayan sistem false olur
+    ✓ KIRMIZI — Tests:       1 failed, 26 passed, 27 total
+    kendi testi kırıldı mı ('G6'): EVET
+      ✕ G6 · week 4 satır; Ranked sayacı yok → null; kapanmış pozisyon gün 1; TR başlık (8 ms)
+      ● /sk/path all + week › G6 · week 4 satır; Ranked sayacı yok → null; kapanmış pozisyon gün 1; TR başlık
+M6 · 28 → 27
+    ✓ KIRMIZI — Tests:       5 failed, 22 passed, 27 total
+    kendi testi kırıldı mı ('G1'): EVET
+      ✕ S2 · taze hesap: seri 0, günün gold’u 10, taşlar boş (9 ms)
+      ✕ G1 · 28 öğe eskiden yeniye, sonuncusu claimDay; daysSince ölçülen gün; kapsam öncesi null, kapsamda oynanmamış false (6 ms)
+      ✕ G2 · recordActivity günü bir satırla yazar (EXECUTE ve REACTION); aynı gün ikinci satır yok (17 ms)
+      ✕ G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez (9 ms)
+M7 · sıra ters
+    ✓ KIRMIZI — Tests:       4 failed, 23 passed, 27 total
+    kendi testi kırıldı mı ('G1'): EVET
+      ✕ G1 · 28 öğe eskiden yeniye, sonuncusu claimDay; daysSince ölçülen gün; kapsam öncesi null, kapsamda oynanmamış false (5 ms)
+      ✕ G2 · recordActivity günü bir satırla yazar (EXECUTE ve REACTION); aynı gün ikinci satır yok (11 ms)
+      ✕ G3 · sayaç penceresi kept:true (defter öncesi de); pencere dışı kapsam öncesi null; kırık seri pencere vermez (4 ms)
+      ✕ G4 · Train geçmiş gün: sayılan gün deftere girer; no-op kalan geçmiş gün girmez (11 ms)
+M8 · rewards gerçek satırdan değil
+    ✓ KIRMIZI — Tests:       1 failed, 26 passed, 27 total
+    kendi testi kırıldı mı ('G7'): EVET
+      ✕ G7 · gün 4 yalnız ödemeli SkCutoff satırıyla (12 ms)
+      ● /sk/path all + week › G7 · gün 4 yalnız ödemeli SkCutoff satırıyla
+KONTROL · yalnız yorum (yeşil KALMALI)
+    ✓ YEŞİL — Tests:       27 passed, 27 total
+
+SONUÇ: ✓ tüm mutasyonlar kendi testini kırdı, kontrol yeşil
