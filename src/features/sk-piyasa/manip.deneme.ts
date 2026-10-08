@@ -54,3 +54,8 @@ export async function denemesiBitenManipleriKapat(now: Date, secim: { uid?: stri
   }
   return n;
 }
+
+/** İSKELET (kırmızı adım): kaybedilmiş Satoshi's Keyboard'daki açık manipülasyon pozisyonları. */
+export async function efsaneKaybindaManipleriKapat(_now: Date, _secim: { uid?: string } = {}): Promise<number> {
+  return 0;
+}
