@@ -981,7 +981,7 @@ export const SEVK_BORCU = {
    * olmak zorunda (ikinci gerçek doğmaz); silinince 'SILINDI' (YASA-13 iki
    * yönlü ölçer — bu istisna kendiliğinden kapanır).
    */
-  bekleyenBlokDurum: 'SILINECEK' as 'SILINECEK' | 'SILINDI',
+  bekleyenBlokDurum: 'SILINDI' as 'SILINECEK' | 'SILINDI', // iOS c6f6edd2 (tur 14b) sildi
   sevkNotu: 'CryptoHighwayIOS/ContentPacks/set-merdiveni/rank-slice/SEVK-NOTU.md',
   neden: 'yedi dosya başka ajan tarafından STAGED-değişik (git status "M "); dokunulmadı, raporlandı',
 } as const;
@@ -1006,7 +1006,7 @@ export const KUSANMA_KANALI: IcerikParcasi = {
   gorselDil: 'NOTR',
   token: 'rdlSolukIkincil',
   yuzey: 'Dōjō › WEAR YOUR STATE (WornStateRail)',
-  iosDurum: 'DEGISTI',
+  iosDurum: 'CANLI', // iOS c6f6edd2 (tur 14b) EN+TR bayt bayt aldı
 };
 
 /** Kuşanma kanalı borcu: canlı iOS satırı bu ölü iddiayı taşıdıkça DEGISTI. */
