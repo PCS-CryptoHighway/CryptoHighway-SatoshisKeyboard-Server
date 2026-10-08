@@ -172,6 +172,15 @@ export const recordActivity = async (
               newlySealed: [] as number[],
             };
           }
+          // SK (2.0) · gün defteri (sk-streak-gunler, `UserStreakDay`): sayaç bu
+          // günü SAYIYOR (erken dönüş geçildi) → günde BİR satır, aynı işlemde.
+          // Tek yazar burasıdır; `/sk/streak` `days[]` buradan okur. Sayaç,
+          // ödül ve mühür mantığına dokunmaz.
+          await tx.userStreakDay.createMany({
+            data: [{ userId, day: Math.floor(today.getTime() / DAY_MS), source: type }],
+            skipDuplicates: true,
+          });
+
           const yesterday = new Date(today);
           yesterday.setUTCDate(yesterday.getUTCDate() - 1);
 

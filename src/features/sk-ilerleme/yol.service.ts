@@ -30,7 +30,9 @@ import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { MODULE_BUILT, MODULE_FLAG, type ModuleId } from '../sk-cekirdek/sk.config';
 import { denemeDurumu, SK_DENEME_BAYRAGI, type DenemeDurumu } from './deneme.service';
 import { rehberPenceresi } from './deneme.rules';
-import { YOL_TR, metin, type Dil } from './ilerleme.metin.tr';
+import { SAYACI_OLMAYAN, skAnlik } from './gorev.service';
+import { haftaDurumu, type HaftaSatiri } from './gunler.rules';
+import { HAFTA_TR, YOL_TR, metin, type Dil } from './ilerleme.metin.tr';
 import { TRIAL_PATH, type PathCheck, type PathStep } from './trial.rules';
 
 /** Modül → bu sunucuda onu açan bayrak(lar). Listede olmayan = oyunda yok. */
@@ -61,8 +63,20 @@ export interface YolAdimi {
 
 export interface YolDurumu {
   trial: DenemeDurumu | null;
+  /** Pencere (D7): bitmemişlerden en çok üçü, ilki `current`. Üst çubuk çipi bunu okur. */
   steps: YolAdimi[];
+  /**
+   * Tam liste (sk-streak-gunler, K5): bu sunucuda görünür TÜM adımlar `TRIAL_PATH`
+   * sırasıyla, `done` gerçek, `current` pencerenin ilki. M0 Streak sayfası
+   * "YOUR FIRST STEPS · N OF total" bunu çizer; `all.length === progress.total`.
+   */
+  all: YolAdimi[];
   progress: { done: number; total: number };
+  /**
+   * İlk hafta (sk-streak-gunler, K4): `FIRST_WEEK` satırları, `done` görev
+   * sayaçlarından (`skAnlik`); sayacı olmayan sistem `null` (Ranked, D8).
+   */
+  week: HaftaSatiri[];
   tutorials: Array<{ id: (typeof TUTORIALS)[number] }>;
   serverNow: string;
 }
@@ -102,17 +116,22 @@ export async function yolDurumu(uid: string, now: Date = new Date(), dil: Dil = 
     MODULE_BUILT[m] === true && (MODUL_BAYRAKLARI[m]?.every((b) => flags[b]?.enabled === true) ?? false);
   const trial = flags[SK_DENEME_BAYRAGI]?.enabled === true ? await denemeDurumu(uid, now) : null;
   const gecenDk = trial ? (now.getTime() - Date.parse(trial.startedAt)) / 60_000 : 0;
-  const kontrol = await yolKontrolu(uid);
+  const [kontrol, anlik] = await Promise.all([yolKontrolu(uid), skAnlik(uid, now)]);
 
   const gorunur = TRIAL_PATH.filter((s) => acik(s.module));
-  const { pencere, done, total } = rehberPenceresi(gorunur, (s: PathStep) => s.done(kontrol, gecenDk));
+  const bitti = (s: PathStep) => s.done(kontrol, gecenDk);
+  const { pencere, done, total } = rehberPenceresi(gorunur, bitti);
+  const siradaki = pencere[0]?.adim.id ?? null;
+  const satir = (adim: PathStep, current: boolean, done: boolean): YolAdimi => {
+    const m = metin(dil, YOL_TR, adim.id, { title: adim.title, body: adim.body });
+    return { id: adim.id, title: m.title, body: m.body, route: adim.route, done, current, replay: adim.replay ?? null };
+  };
   return {
     trial,
-    steps: pencere.map(({ adim, current }) => {
-      const m = metin(dil, YOL_TR, adim.id, { title: adim.title, body: adim.body });
-      return { id: adim.id, title: m.title, body: m.body, route: adim.route, done: false, current, replay: adim.replay ?? null };
-    }),
+    steps: pencere.map(({ adim, current }) => satir(adim, current, false)),
+    all: gorunur.map((adim) => satir(adim, adim.id === siradaki, bitti(adim))),
     progress: { done, total },
+    week: haftaDurumu(anlik, SAYACI_OLMAYAN).map((w) => ({ ...w, title: metin(dil, HAFTA_TR, w.id, { title: w.title, body: '' }).title })),
     tutorials: TUTORIALS.map((id) => ({ id })),
     serverNow: now.toISOString(),
   };

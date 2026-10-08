@@ -187,6 +187,8 @@ model User {
   missionProgress        UserMissionProgress?
   /// THE ROAD — mühürlenen streak basamakları (F04 §5.1).
   streakMilestones       UserStreakMilestone[]
+  /// SK (2.0) · streak gün defteri — `recordActivity`nin saydığı günler (sk-streak-gunler).
+  streakDays             UserStreakDay[]
   badges                 UserBadge[]
   memoryCoreLedger       MemoryCoreLedger[]
   exchangeOrdersSelling  ExchangeOrder[]         @relation("ExchangeSeller")
@@ -1610,6 +1612,30 @@ model UserMissionProgress {
 
   @@index([currentStreak])
   @@index([longestStreak])
+}
+
+/// SK (2.0) · Daily Streak GÜN DEFTERİ (dal `sk-streak-gunler`, 2026-10-08; göç
+/// `20261011230000`; `PLAN-STREAK-GUNLER-2026-10-08.md` K1). `UserMissionProgress`
+/// yalnız sayacı taşır (`currentStreak`, `lastActiveDate`); hangi günlerin
+/// sayıldığı hiçbir yerde durmuyordu → M0 "LAST 28 DAYS" ızgarası istemcide
+/// türetiliyordu. Bu tablo onu KAYDEDER: `recordActivity` sayaç bir günü SAYDIĞI
+/// anda, aynı Serializable işlemde, günde BİR satır (tek yazar; no-op kalan
+/// geçmiş gün satır almaz). `GET /sk/streak` `days[]` buradan okur. Satır
+/// silinmez; `resetStreak` dokunmaz (tarih tarihtir).
+model UserStreakDay {
+  id        String   @id @default(uuid())
+  userId    String
+  /// UTC epoch gün sayısı (`utcGun`; `skGoldClaimedDay` ile aynı birim — tarih
+  /// sütununun oturum saat dilimi tuzağı yok).
+  day       Int
+  /// Günü ilk sayan çağrının türü: 'EXECUTE' | 'REACTION'.
+  source    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, day])
+  @@index([day])
 }
 
 model MissionCycleSnapshot {

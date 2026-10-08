@@ -32,9 +32,13 @@ import { HttpError } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { cuzdanDurumu } from '../sk-cuzdan/cuzdan.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
-import { utcGun, utcGunAnahtari } from './deneme.rules';
+import { DAY_MS, utcGun, utcGunAnahtari } from './deneme.rules';
+import { SON_GUN_SAYISI, gunTablosu, type GunKaydi } from './gunler.rules';
 import { bagliMi, hesapGerekli } from './hesap';
 import { STREAK_MILESTONES, nextMilestone, streakGold, type Milestone } from './growth.rules';
+
+/** Gün defterini doğuran göç — kapsam başlangıcı Prisma'nın kendi defterinden okunur. */
+export const SERI_DEFTERI_GOCU = '20261011230000_sk_streak_gunler';
 
 export const SERI_ANAHTARI = (uid: string, gun: number) => `sk-streak:${uid}:${gun}`;
 export const TAS_ANAHTARI = (uid: string, gun: number) => `sk-streak-milestone:${uid}:${gun}`;
@@ -85,7 +89,51 @@ export interface SeriDurumu {
   claimDay: string;
   milestones: SeriTasi[];
   next: (Omit<SeriTasi, 'reachedAt'> & { daysLeft: number }) | null;
+  /**
+   * LAST 28 DAYS (sk-streak-gunler, K1–K3): eskiden yeniye, sonuncusu `claimDay`.
+   * `kept` true = gün defteri satırı ya da canlı sayaç penceresi · false = defter
+   * kapsıyordu, satır yok · null = ölçülemedi (defter o gün yoktu) → istemci "—".
+   */
+  days: GunKaydi[];
+  /** Defterin kapsamaya başladığı UTC gün (göç anı); ölçülemediyse null. */
+  daysSince: string | null;
   serverNow: string;
+}
+
+let kapsamOnbellek: number | null = null;
+
+/**
+ * Gün defterinin kapsam başlangıcı (`utcGun`): göçün uygulandığı an
+ * (`_prisma_migrations.finished_at` — Prisma'nın kendi defteri, ölçülen değer);
+ * o satır yoksa (taban kurulumu) defterin ilk satırının günü; o da yoksa null.
+ * Bir kez bulununca değişmez (süreç içi önbellek).
+ */
+export async function defterKapsami(): Promise<number | null> {
+  if (kapsamOnbellek != null) return kapsamOnbellek;
+  try {
+    const goc = await prisma.$queryRaw<Array<{ finished_at: Date | null }>>`
+      SELECT finished_at FROM "_prisma_migrations" WHERE migration_name = ${SERI_DEFTERI_GOCU} LIMIT 1`;
+    const an = goc[0]?.finished_at ?? null;
+    if (an) {
+      kapsamOnbellek = utcGun(an.getTime());
+      return kapsamOnbellek;
+    }
+  } catch (err) {
+    logger.warn('sk.streak.ledger.migrationRowUnreadable', { err: err instanceof Error ? err.message : String(err) });
+  }
+  const ilk = await prisma.userStreakDay.aggregate({ _min: { day: true } });
+  if (ilk._min.day != null) kapsamOnbellek = ilk._min.day;
+  return kapsamOnbellek;
+}
+
+/** Son 28 günün defter satırları (UTC gün sayıları). */
+async function kayitliGunler(uid: string, now: Date): Promise<number[]> {
+  const bugun = utcGun(now.getTime());
+  const satirlar = await prisma.userStreakDay.findMany({
+    where: { userId: uid, day: { gte: bugun - (SON_GUN_SAYISI - 1), lte: bugun } },
+    select: { day: true },
+  });
+  return satirlar.map((s) => s.day);
 }
 
 function taslar(p: Ilerleme): SeriTasi[] {
@@ -98,11 +146,23 @@ function taslar(p: Ilerleme): SeriTasi[] {
 }
 
 export async function seriDurumu(uid: string, now: Date = new Date()): Promise<SeriDurumu> {
-  const p = await prisma.userMissionProgress.findUnique({ where: { userId: uid }, select: ILERLEME_SECIMI });
+  const [p, gunler, kapsam] = await Promise.all([
+    prisma.userMissionProgress.findUnique({ where: { userId: uid }, select: ILERLEME_SECIMI }),
+    kayitliGunler(uid, now),
+    defterKapsami(),
+  ]);
   const e = etkinSeri(p, now);
   // Bugün henüz sayılmadıysa, oynayınca seri bir artar (canlıysa) ya da 1'den başlar.
   const bugunkuSeri = e.todayCounted ? e.currentStreak : e.alive ? e.currentStreak + 1 : 1;
   const sonraki = nextMilestone(e.currentStreak);
+  const days = gunTablosu({
+    now: now.getTime(),
+    currentStreak: e.currentStreak,
+    lastActiveDate: p?.lastActiveDate?.getTime() ?? null,
+    alive: e.alive,
+    kayitliGunler: gunler,
+    kapsamBaslangici: kapsam,
+  });
   return {
     currentStreak: e.currentStreak,
     todayCounted: e.todayCounted,
@@ -113,6 +173,8 @@ export async function seriDurumu(uid: string, now: Date = new Date()): Promise<S
     next: sonraki
       ? { day: sonraki.day, cosmeticId: sonraki.cosmeticId, badgeId: sonraki.badgeId, daysLeft: sonraki.day - e.currentStreak }
       : null,
+    days,
+    daysSince: kapsam == null ? null : utcGunAnahtari(kapsam * DAY_MS),
     serverNow: now.toISOString(),
   };
 }
