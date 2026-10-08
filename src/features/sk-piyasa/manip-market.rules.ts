@@ -47,7 +47,7 @@ export type ManipPosition = {
 export const MANIP_LEVERAGE_STANDARD = 1
 
 /** Why a position closed (`SkManipPosition.closeReason`); rows from before KARAR 75 carry null. */
-export const MANIP_KAPANIS_SEBEPLERI = ['manual', 'liquidation', 'trial-ended'] as const
+export const MANIP_KAPANIS_SEBEPLERI = ['manual', 'liquidation', 'trial-ended', 'legend-lost'] as const
 export type ManipKapanisSebebi = (typeof MANIP_KAPANIS_SEBEPLERI)[number]
 
 /**

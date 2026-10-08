@@ -1,5 +1,6 @@
 /**
- * Deneme bitince manipülasyon pozisyonu da kapanır — `trial-ended` (KARAR 75 b, 2026-10-08)
+ * Deneme bitince ya da taht kaybında manipülasyon pozisyonu da kapanır — `trial-ended` ·
+ * `legend-lost` (KARAR 75 b, 2026-10-08)
  * ══════════════════════════════════════════════════════════════════════════
  *
  * Prototip `store/engine.ts:188-192`: klavyesi düşen manipülasyon pozisyonu
@@ -20,11 +21,17 @@
  * (oyuncuya özel; modül çağrı anında yüklenir, döngüsel ithal yok); (2)
  * terminal gözcüsünün nabzı (`terminal.gozcu` › `manipDenemeTara`, 2 sn) —
  * oyuncu hiç dönmese de pozisyon kapanır.
+ *
+ * TAHT KAYBI (`legend-lost`, aynı gün): prototip `engine.ts:188-192` klavyesi düşen HER
+ * manip pozisyonunu kapatır; taht el değiştirince Satoshi's Keyboard LOST olur. Terminal
+ * aynı pozisyonu `legend-lost` ile kapatır → manip de (KARAR 75 b "aynı klavye kuralı").
+ * ÇAĞIRANLAR: (1) `efsane.service` › `tahtiAl` devirden hemen sonra (kaybeden için);
+ * (2) aynı gözcü nabzı (`manipDenemeTara`) — devir sonrası adım düşse de kapanır.
  */
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { VARSAYILAN_KLAVYE } from '../sk-terminal/terminal.rules';
-import { pozisyonuDenemeIleKapat } from './manip.service';
+import { pozisyonuDenemeIleKapat, pozisyonuEfsaneKaybiIleKapat } from './manip.service';
 
 /** Bitişi geçmiş deneme klavyesiyle açılmış OPEN pozisyonlar. `uid` verilirse yalnız onun. */
 async function bitenler(now: Date, uid?: string): Promise<string[]> {
@@ -55,7 +62,40 @@ export async function denemesiBitenManipleriKapat(now: Date, secim: { uid?: stri
   return n;
 }
 
-/** İSKELET (kırmızı adım): kaybedilmiş Satoshi's Keyboard'daki açık manipülasyon pozisyonları. */
-export async function efsaneKaybindaManipleriKapat(_now: Date, _secim: { uid?: string } = {}): Promise<number> {
-  return 0;
+/**
+ * Kaybedilmiş Satoshi's Keyboard'la (`legend && EMBER`, DERSLER KARAR 28 b) açılmış OPEN
+ * pozisyonlar. `uid` verilirse yalnız onun. Seçim terminalin `terminal.efsane` › `kaybedilenler`iyle
+ * aynı ölçüt; deneme klavyesi (`trialEndsAt`) efsane değildir, iki küme ayrıktır.
+ */
+async function kaybedilenler(uid?: string): Promise<string[]> {
+  const acik = await prisma.skManipPosition.findMany({
+    where: { ...(uid ? { userId: uid } : {}), status: 'OPEN', keyboardId: { not: null } },
+    select: { id: true, keyboardId: true },
+  });
+  const kbIds = [...new Set(acik.map((p) => p.keyboardId!).filter((k) => k !== VARSAYILAN_KLAVYE))];
+  if (kbIds.length === 0) return [];
+  const kayip = await prisma.skKeyboard.findMany({
+    where: { id: { in: kbIds }, legend: true, status: 'EMBER' },
+    select: { id: true },
+  });
+  const set = new Set(kayip.map((k) => k.id));
+  return acik.filter((p) => set.has(p.keyboardId!)).map((p) => p.id);
+}
+
+/**
+ * Taht kaybında manipülasyon pozisyonu da kapanır — `legend-lost` (KARAR 75 b: manip,
+ * terminalle aynı klavye kuralı; terminal tarafı efsane #8 `terminal.efsane`). Deneme
+ * bitişiyle AYNI yol (`pozisyonuEfsaneKaybiIleKapat` → eğriye gerçek satış,
+ * `closePayoutP1x`); fiyat eğrinin o anki gerçek fiyatı (yukarıdaki gerekçe). Kapanan sayısı.
+ */
+export async function efsaneKaybindaManipleriKapat(now: Date, secim: { uid?: string } = {}): Promise<number> {
+  let n = 0;
+  for (const id of await kaybedilenler(secim.uid)) {
+    try {
+      if (await pozisyonuEfsaneKaybiIleKapat(id, now)) n++;
+    } catch (e) {
+      logger.error('sk-manip:legend_close.failed', { positionId: id, err: String(e) });
+    }
+  }
+  return n;
 }

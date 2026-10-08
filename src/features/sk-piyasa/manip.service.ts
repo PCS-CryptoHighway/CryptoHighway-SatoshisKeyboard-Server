@@ -24,9 +24,10 @@
  *    satış − ödünç kısım (büyüklük − teminat), en az 0 (`closePayoutP1x`;
  *    prototip `teminat + PnL`) — hiçbir şey basılmaz. Gold 1 gold/1×, yukarı
  *    yuvarlı (ⓘ manip.position). Satır klavyeyi (`keyboardId`) ve kapanış
- *    sebebini (`closeReason`: manual · liquidation · trial-ended) taşır;
- *    deneme bitince deneme klavyesindeki pozisyon `trial-ended` kapanır
- *    (`manip.deneme`). Likidasyon: eğri fiyatı `liq`i
+ *    sebebini (`closeReason`: manual · liquidation · trial-ended · legend-lost) taşır;
+ *    deneme bitince deneme klavyesindeki pozisyon `trial-ended`, taht el
+ *    değiştirince kaybedilen Satoshi's Keyboard'daki pozisyon `legend-lost`
+ *    kapanır (`manip.deneme`; terminalle aynı kural). Likidasyon: eğri fiyatı `liq`i
  *    geçtiyse zorunlu kapanış, her eğri işleminden sonra aynı transaction'da.
  *    SHORT: ödünç token veren yok → `SHORT_NOT_AVAILABLE` (kapsam sınırı
  *    ⓘ'de yazılı; D5 kalıbı "dahil/hariç yazılır"). Oyuncu + enstrüman
@@ -414,7 +415,7 @@ export interface PozisyonDto {
   unrealizedUsd: number | null;
   /** Açılıştaki klavye (terminalin `klavyeOzeti`; varsayılan yuvada `id: null`). KARAR 75'ten önceki satırda null. */
   keyboard: KlavyeOzeti | null;
-  /** `manual` · `liquidation` · `trial-ended`; açıkken ve KARAR 75'ten önceki satırda null. */
+  /** `manual` · `liquidation` · `trial-ended` · `legend-lost`; açıkken ve KARAR 75'ten önceki satırda null. */
   closeReason: ManipKapanisSebebi | null;
 }
 
@@ -532,13 +533,13 @@ export async function pozisyonAc(uid: string, instrument: string, g: { side: Man
   return pozisyonDto(guncel, sonuc.mark, await klavyeOzetleri([guncel]));
 }
 
-type KapanisTuru = 'position-close' | 'liquidation' | 'trial-ended';
-const KAPANIS_SEBEBI: Record<KapanisTuru, ManipKapanisSebebi> = { 'position-close': 'manual', liquidation: 'liquidation', 'trial-ended': 'trial-ended' };
+type KapanisTuru = 'position-close' | 'liquidation' | 'trial-ended' | 'legend-lost';
+const KAPANIS_SEBEBI: Record<KapanisTuru, ManipKapanisSebebi> = { 'position-close': 'manual', liquidation: 'liquidation', 'trial-ended': 'trial-ended', 'legend-lost': 'legend-lost' };
 
 /**
- * Kapanış (manuel, likidasyon ya da deneme bitişi): eğriye satış; ödeme = satış − ödünç
- * kısım (`closePayoutP1x`), gerçekleşen = ödeme − teminat. Transaction içinde. Deneme
- * kapanışı eğride sıradan bir kapanış satışıdır (`position-close`); sebep satırda.
+ * Kapanış (manuel, likidasyon, deneme bitişi ya da taht kaybı): eğriye satış; ödeme = satış − ödünç
+ * kısım (`closePayoutP1x`), gerçekleşen = ödeme − teminat. Transaction içinde. Deneme ve
+ * taht kaybı kapanışı eğride sıradan bir kapanış satışıdır (`position-close`); sebep satırda.
  */
 async function pozisyonuKapatTx(tx: Tx, id: string, now: Date, kind: KapanisTuru): Promise<{ p: PozisyonSatiri; tradeId: string }> {
   const p = await tx.skManipPosition.findUnique({ where: { id } });
@@ -592,13 +593,27 @@ export async function pozisyonKapat(uid: string, id: string, now: Date = new Dat
  * Başka yol (oyuncu, likidasyon) önce kapattıysa `false`.
  */
 export async function pozisyonuDenemeIleKapat(id: string, now: Date): Promise<boolean> {
+  return pozisyonuSistemKapat(id, now, 'trial-ended');
+}
+
+/**
+ * Taht kaybı (KARAR 75 b + efsane #8; `manip.deneme` › `efsaneKaybindaManipleriKapat` çağırır):
+ * kaybedilen Satoshi's Keyboard'la açılmış pozisyon eğriye gerçek satışla `legend-lost`
+ * kapanır — deneme bitişiyle aynı yol, aynı ödeme formülü. Başka yol önce kapattıysa `false`.
+ */
+export async function pozisyonuEfsaneKaybiIleKapat(id: string, now: Date): Promise<boolean> {
+  return pozisyonuSistemKapat(id, now, 'legend-lost');
+}
+
+/** Oyuncunun eylemi olmayan kapanış (deneme bitişi · taht kaybı): tek yol. */
+async function pozisyonuSistemKapat(id: string, now: Date, kind: 'trial-ended' | 'legend-lost'): Promise<boolean> {
   const sonuc = await prisma.$transaction(async (tx) => {
     const on = await tx.skManipPosition.findUnique({ where: { id }, select: { instrument: true } });
     if (!on) return null;
     await lansmaniTut(tx, on.instrument);
     const p = await tx.skManipPosition.findUniqueOrThrow({ where: { id }, select: { status: true } });
     if (p.status !== SkManipPozisyonDurumu.OPEN) return null;
-    const r = await pozisyonuKapatTx(tx, id, now, 'trial-ended');
+    const r = await pozisyonuKapatTx(tx, id, now, kind);
     await likidasyonlariDenetle(tx, on.instrument, r.p.closePrice ?? 0, now);
     return r;
   });

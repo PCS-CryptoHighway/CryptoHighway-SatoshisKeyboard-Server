@@ -32,6 +32,8 @@
  *    `manipDenemeTara` — deneme klavyesiyle açılmış manipülasyon pozisyonu
  *    `trial-ended` ile kapanır (`sk-piyasa/manip.deneme`; eğriye gerçek satış).
  *    İzlenen terminal pozisyonu olmasa da koşar (manip pozisyonu gözcüde izlenmez).
+ *    Aynı tur taht kaybını da kapatır: kaybedilen Satoshi's Keyboard'la açılmış
+ *    manipülasyon pozisyonu `legend-lost` (terminalle aynı kural).
  *  · Efsane #8 (2026-10-02) TAHT KAYBI: aynı nabız kaybedilen Satoshi's
  *    Keyboard'daki açık pozisyonu `legend-lost` ile kapatır (`terminal.efsane`;
  *    fiyat kayıp anının tiki).
@@ -44,7 +46,7 @@ import { publisher } from '../../core/config/redis';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { checkTriggers, nextTrailAnchor, type Position } from '../sk-piyasa/perps.rules';
 import { klavyeRefi, satirdanPozisyon, type TerminalKapanisSebebi, type TerminalSatiri } from './terminal.adapter';
-import { denemesiBitenManipleriKapat } from '../sk-piyasa/manip.deneme';
+import { denemesiBitenManipleriKapat, efsaneKaybindaManipleriKapat } from '../sk-piyasa/manip.deneme';
 import { denemesiBitenleriKapat } from './terminal.deneme';
 import { efsaneKaybindaKapat } from './terminal.efsane';
 import { TAZE_MS } from './terminal.fiyat';
@@ -87,8 +89,10 @@ export class TerminalGozcusu {
     // Efsane #8: aynı nabız kaybedilen Satoshi's Keyboard'daki pozisyonu da kapatır (`legend-lost`).
     private readonly denemeKapat: DenemeKapatici = async (now, secim) =>
       (await denemesiBitenleriKapat(now, secim)) + (await efsaneKaybindaKapat(now, secim)),
-    // KARAR 75 (b): deneme klavyesiyle açılmış manipülasyon pozisyonu (`trial-ended`).
-    private readonly manipDenemeKapat: ManipDenemeKapatici = (now) => denemesiBitenManipleriKapat(now),
+    // KARAR 75 (b): deneme klavyesiyle açılmış manipülasyon pozisyonu (`trial-ended`) ve
+    // kaybedilen Satoshi's Keyboard'la açılmış olan (`legend-lost`) — terminalle aynı kural.
+    private readonly manipDenemeKapat: ManipDenemeKapatici = async (now) =>
+      (await denemesiBitenManipleriKapat(now)) + (await efsaneKaybindaManipleriKapat(now)),
   ) {}
 
   /** Watcher `start()`'ında: pencereyi paylaşır, nabzı başlatır. */

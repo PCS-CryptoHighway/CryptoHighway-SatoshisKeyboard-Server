@@ -259,7 +259,7 @@ router.delete('/manip/order/:id', emirIptalHandler);
  *               side: { type: string, enum: [long, short] }
  *               margin: { type: number, enum: [100, 500, 1000, 5000] }
  *     responses:
- *       201: { description: "PozisyonDto { id, instrument, side, marginUsd, leverage, qty, entry, liq, gold, status, openedAt, closedAt, closePrice, pnlUsd, markPrice, unrealizedUsd, keyboard, closeReason } — kaldıraç kuşanılmış klavyeden (KARAR 75 b; klavye yoksa 1,0×), keyboard = terminalin KlavyeOzeti (eski satırda null), closeReason manual · liquidation · trial-ended" }
+ *       201: { description: "PozisyonDto { id, instrument, side, marginUsd, leverage, qty, entry, liq, gold, status, openedAt, closedAt, closePrice, pnlUsd, markPrice, unrealizedUsd, keyboard, closeReason } — kaldıraç kuşanılmış klavyeden (KARAR 75 b; klavye yoksa 1,0×), keyboard = terminalin KlavyeOzeti (eski satırda null), closeReason manual · liquidation · trial-ended · legend-lost" }
  *       404: { description: INSTRUMENT_NOT_FOUND · bayrak kapalı }
  *       409: { description: SHORT_NOT_AVAILABLE · POSITION_OPEN · NO_GOLD · NO_FUNDS · LAUNCH_EXPIRED · KEYBOARD_CHANGED }
  */

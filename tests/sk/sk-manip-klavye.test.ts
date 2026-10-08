@@ -146,7 +146,7 @@ describe('MK0 · saf sınırlar', () => {
     expect(closePayoutP1x(30_000, 10_000, 5)).toBe(0); // altı → 0, eksi ödeme yok
     expect(closePayoutP1x(0, 10_000, 1)).toBe(0);
     expect(closePayoutP1x(13_500, 10_000, 1.3)).toBe(10_500);
-    expect([...MANIP_KAPANIS_SEBEPLERI]).toEqual(['manual', 'liquidation', 'trial-ended']);
+    expect([...MANIP_KAPANIS_SEBEPLERI]).toEqual(['manual', 'liquidation', 'trial-ended', 'legend-lost']); // legend-lost: sk-manip-efsane
   });
 });
 
