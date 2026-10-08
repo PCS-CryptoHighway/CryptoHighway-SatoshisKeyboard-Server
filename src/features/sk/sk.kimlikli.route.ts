@@ -511,6 +511,8 @@ router.use('/packs', skModulKapisi(SK_PAKET_BAYRAGI));
  *       = KEYS ödeyen bir kesim kulvarı açık; `/sk/wallet` `keysEarnable` ile aynı yüklem);
  *       yokken `price/chainFee/buyback` yalnız `{gold, h2o}` taşır. İstemci sabit para listesi
  *       tutmaz, kataloğun verdiği paraları çizer.
+ *       KARAR 82 (Blok 113): `name`, `blurb`, `odds[].label` EN kod metni; oyuncuya
+ *       giden metin i18n `paket:ad.<id>` · `paket:blurb.<id>` · `paket:oran.<id>.<odds.id>`.
  *     tags: [SK]
  *     responses:
  *       200: { description: Paket listesi }

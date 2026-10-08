@@ -50,5 +50,16 @@
  "bakiye": "Bakiye",
  "geriAlimTutari": "açılışta geri satış",
  "blurb.scroll": "Quantum Reforge malzemeleri: Copy Scroll ve Boost Scroll.",
- "blurb.cosmetic": "Tuş kapakları, animasyonlar, rozetler, çerçeveler ve profil resimleri."
+ "blurb.cosmetic": "Tuş kapakları, animasyonlar, rozetler, çerçeveler ve profil resimleri.",
+ "ad.scroll": "Scroll Paketi",
+ "ad.cosmetic": "Kozmetik Paketi",
+ "oran.scroll.copy-1": "1 Copy Scroll",
+ "oran.scroll.copy-3": "3 Copy Scroll",
+ "oran.scroll.boost-1": "1 Boost Scroll",
+ "oran.scroll.boost-2": "2 Boost Scroll",
+ "oran.scroll.boost-5": "5 Boost Scroll",
+ "oran.cosmetic.common": "Sıradan kozmetik",
+ "oran.cosmetic.rare": "Nadir kozmetik",
+ "oran.cosmetic.epic": "Destansı kozmetik",
+ "oran.cosmetic.relic": "Kalıntı kozmetik"
 }

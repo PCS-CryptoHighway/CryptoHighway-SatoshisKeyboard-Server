@@ -9,6 +9,11 @@
  *   (T18 mühürlü, M2 §9 D1) — prototipin "Forge materials" cümlesi bu ada
  *   çekildi. Sayılar ve kimlikler aynen.
  *
+ * OYUNCU METNİ DİLİ (Blok 113, DERSLER KARAR 82): `name`, `blurb` ve oran
+ *   `label` EN kod metnidir; istemci seçili dilde i18n `paket:ad.<id>`,
+ *   `paket:blurb.<id>`, `paket:oran.<paket>.<oran>` okur. EN değerleri bu
+ *   dosyayla bayt bayt aynı (`tests/sk/sk-tr-paket-forge.test.ts` O1/A1).
+ *
  * ⚠ SAF KURAL DOSYASI: `prisma` ya da `express` İTHAL EDEMEZ
  * (`tools/nobet/sk_saf_kural_guard.py`). Uç yok, veritabanı yok, yan etki yok.
  */

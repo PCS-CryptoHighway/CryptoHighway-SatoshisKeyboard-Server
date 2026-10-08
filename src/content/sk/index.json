@@ -28,7 +28,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 998,
+  "anahtar": 1009,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -55,7 +55,7 @@
    "pro": 8,
    "caravan": 7,
    "ors": 84,
-   "paket": 52,
+   "paket": 63,
    "train": 62
   },
   "bekleyen": {
@@ -119,7 +119,18 @@
     "kesimKayit:kulvar.weeklyAccount",
     "kesimKayit:kulvar.monthlyTradeAvg",
     "kesimKayit:kulvar.monthlyAccount",
-    "paket:blurb.cosmetic"
+    "paket:blurb.cosmetic",
+    "paket:ad.scroll",
+    "paket:ad.cosmetic",
+    "paket:oran.scroll.copy-1",
+    "paket:oran.scroll.copy-3",
+    "paket:oran.scroll.boost-1",
+    "paket:oran.scroll.boost-2",
+    "paket:oran.scroll.boost-5",
+    "paket:oran.cosmetic.common",
+    "paket:oran.cosmetic.rare",
+    "paket:oran.cosmetic.epic",
+    "paket:oran.cosmetic.relic"
    ]
   },
   "yerTutucu": {

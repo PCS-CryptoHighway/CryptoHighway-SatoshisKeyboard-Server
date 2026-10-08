@@ -50,5 +50,16 @@
  "bakiye": "Balance",
  "geriAlimTutari": "sell-back at opening",
  "blurb.scroll": "Quantum Reforge materials: Copy Scrolls and Boost Scrolls.",
- "blurb.cosmetic": "Keycaps, animations, badges, frames and profile pictures."
+ "blurb.cosmetic": "Keycaps, animations, badges, frames and profile pictures.",
+ "ad.scroll": "Scroll Pack",
+ "ad.cosmetic": "Cosmetic Pack",
+ "oran.scroll.copy-1": "1 Copy Scroll",
+ "oran.scroll.copy-3": "3 Copy Scrolls",
+ "oran.scroll.boost-1": "1 Boost Scroll",
+ "oran.scroll.boost-2": "2 Boost Scrolls",
+ "oran.scroll.boost-5": "5 Boost Scrolls",
+ "oran.cosmetic.common": "Common cosmetic",
+ "oran.cosmetic.rare": "Rare cosmetic",
+ "oran.cosmetic.epic": "Epic cosmetic",
+ "oran.cosmetic.relic": "Relic cosmetic"
 }
