@@ -602,7 +602,11 @@ export async function sonrakiKesim(uid: string, now: Date = simdi()) {
 }
 
 type KesimSatiri = Prisma.SkCutoffGetPayload<object>
-/** `summary` isteğin dilinde, kaydın sayılarından (KARAR 79 b); saklı EN `summary` yeni kayıtta EN ile bayt bayt aynı. */
+/**
+ * `summary` isteğin dilinde, kaydın sayılarından (KARAR 79 b); saklı EN `summary` yeni kayıtta EN ile bayt bayt aynı.
+ * Gold VERİLEN tam sayıdır (`goldPaid`, cüzdana giden `deltaGold`; KARAR 79 F-2, Blok 113) — ajan özetiyle aynı alan.
+ * `goldQty` (kuralın ondalıklı sonucu, imzanın konusu) veri olarak kalır.
+ */
 export const kesimDto = (r: KesimSatiri, dil: SayiDili) => ({
   windowStart: r.windowStart.toISOString(),
   cutoffAt: r.cutoffAt.toISOString(),
@@ -619,7 +623,7 @@ export const kesimDto = (r: KesimSatiri, dil: SayiDili) => ({
   solUsd: r.solUsd,
   /** Pencere içindeki Ranked işlem sayısı (sk-craft-kulvar; Craft kapalıyken 0). */
   craftTrades: r.craftTrades,
-  summary: kesimOzetMetni({ keyUnits: Number(r.totalKey), h2o: r.h2oCenti / 100, gold: r.goldQty.toNumber() }, dil),
+  summary: kesimOzetMetni({ keyUnits: Number(r.totalKey), h2o: r.h2oCenti / 100, gold: r.goldPaid }, dil),
   digest: r.digest,
   signature: r.signature,
   signatureKeyId: r.signatureKeyId,

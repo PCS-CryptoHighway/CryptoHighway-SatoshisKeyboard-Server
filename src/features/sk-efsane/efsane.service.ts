@@ -38,7 +38,8 @@ import { DAY_MS, nextCutoffAt, utcMidnight } from '../sk-topluluk/competition.ru
 import { daysHeld, LEGEND_PRICE_KEY, PROTECTION_KEY, protectionFor } from '../sk-topluluk/legend.rules';
 import { KEY_PER_KEYS } from '../sk-cekirdek/sk.config';
 import { keysMetni } from '../sk-forge/engel.rules'; // KARAR 79: KEYS tek biçimleyiciden
-import { bagliMi, HESAP_GEREKLI_METNI } from '../sk-ilerleme/hesap';
+import { sayiMetni, type SayiDili } from '../sk-cekirdek/sayi.rules';
+import { bagliMi, HESAP_GEREKLI_METNI, HESAP_GEREKLI_METNI_TR } from '../sk-ilerleme/hesap';
 import {
   claimCheck,
   councilSeats,
@@ -120,7 +121,10 @@ export interface EfsaneGovdesi {
     canClaim: boolean;
     haveKeyUnits: number | null;
     needKeyUnits: number;
+    /** EN (eski istemciler); `reasonText.en` ile aynı. */
     reason: string | null;
+    /** KARAR 79 F-1 (Blok 113): gerekçe EN + TR, tek fonksiyondan (`sebepMetni`). */
+    reasonText: Iki | null;
   };
   sources: { keys: boolean; keyboards: boolean };
 }
@@ -143,17 +147,34 @@ async function devirDurumu(tx: Tx, uid: string, k: EfsaneKaynaklari, now: Date, 
   return { aktif, shielded, pal, bakiye, ...c };
 }
 
-const SEBEP: Record<ClaimBlock, string> = {
-  ALREADY_KEEPER: 'You already hold it.',
-  NO_KEYS: `Not enough KEYS: the handoff costs 21,000,000 key (${keysMetni(LEGEND_PRICE_KEY, 'en')}).`,
-  WALLET_REQUIRED: `${HESAP_GEREKLI_METNI}.`,
-  KEEPER_PROTECTED: 'The keeper is shielded until the next cutoff.',
-  NOT_PAL_OWNER: 'A Primal Ancient Legendary keyboard is needed.',
+type Iki = { en: string; tr: string };
+
+/** Devrin bedeli: key adedi (tam sayı) + KEYS karşılığı (tek biçimleyici, KARAR 79 a); her dil kendi ayracıyla. */
+const devirBedeli = (dil: SayiDili) => `${sayiMetni(LEGEND_PRICE_KEY, dil, { max: 0 })} key (${keysMetni(LEGEND_PRICE_KEY, dil)})`;
+
+/**
+ * Devir gerekçesi EN + TR (DERSLER KARAR 79 F-1, Blok 113): oyuncuya giden her
+ * gerekçe bu tek fonksiyondan; EN eski cümleyle bayt bayt. TR terimleri onaylı
+ * ⓘ `legend` ile (koruyucu · kalkan · kesim · klavye — KARAR 57 d).
+ * TR: KARAR 23 bağımsız TR denetimini bekler (yazan onaylamaz).
+ */
+const SEBEP: Record<ClaimBlock, Iki> = {
+  ALREADY_KEEPER: { en: 'You already hold it.', tr: 'Zaten senin elinde.' },
+  NO_KEYS: { en: `Not enough KEYS: the handoff costs ${devirBedeli('en')}.`, tr: `KEYS yetmiyor: devir ${devirBedeli('tr')} tutar.` },
+  WALLET_REQUIRED: { en: `${HESAP_GEREKLI_METNI}.`, tr: HESAP_GEREKLI_METNI_TR },
+  KEEPER_PROTECTED: { en: 'The keeper is shielded until the next cutoff.', tr: 'Koruyucu sonraki kesime dek kalkanlı.' },
+  NOT_PAL_OWNER: { en: 'A Primal Ancient Legendary keyboard is needed.', tr: 'Bir Primal Ancient Legendary klavye gerekir.' },
 };
 
-export function sebepMetni(block: ClaimBlock | null, k: EfsaneKaynaklari): string | null {
-  if (block === 'NO_KEYS' && !k.keys) return KOSUL.noKeys;
-  if (block === 'NOT_PAL_OWNER' && !k.klavye) return KOSUL.noKeyboards;
+/** Kaynak kurulu değilken (S3-B'nin doğduğu hâl) gerekçe; EN `KOSUL`la aynı. */
+const KAYNAKSIZ: Record<'noKeys' | 'noKeyboards', Iki> = {
+  noKeys: { en: KOSUL.noKeys, tr: 'KEYS henüz oyunda değil, bu yüzden taht el değiştiremez.' },
+  noKeyboards: { en: KOSUL.noKeyboards, tr: 'Primal Ancient Legendary klavyeler henüz oyunda değil, bu yüzden her koltuk boş.' },
+};
+
+export function sebepMetni(block: ClaimBlock | null, k: EfsaneKaynaklari): Iki | null {
+  if (block === 'NO_KEYS' && !k.keys) return KAYNAKSIZ.noKeys;
+  if (block === 'NOT_PAL_OWNER' && !k.klavye) return KAYNAKSIZ.noKeyboards;
   return block ? SEBEP[block] : null;
 }
 
@@ -176,6 +197,7 @@ export async function efsaneyiOku(uid: string, now: Date = new Date(), k: Efsane
   });
   const record = kayit.map(satir);
   const aktif = kayit.find((r) => r.status === SkKeeperDurumu.ACTIVE) ?? null;
+  const gerekce = sebepMetni(d.block, k);
   return {
     keeper: aktif ? { ...satir(aktif), protected: d.shielded, protectedUntil: iso(aktif.protectedUntil) } : null,
     price: { keyUnits: LEGEND_PRICE_KEY, keys: keys(LEGEND_PRICE_KEY) },
@@ -188,7 +210,8 @@ export async function efsaneyiOku(uid: string, now: Date = new Date(), k: Efsane
       canClaim: d.block == null,
       haveKeyUnits: d.bakiye == null ? null : Number(d.bakiye),
       needKeyUnits: LEGEND_PRICE_KEY,
-      reason: sebepMetni(d.block, k),
+      reason: gerekce?.en ?? null,
+      reasonText: gerekce,
     },
     sources: { keys: k.keys != null, keyboards: k.klavye != null },
   };
@@ -220,7 +243,9 @@ export async function tahtiAl(
     await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext('sk-legend-throne'))`;
     const d = await devirDurumu(tx, uid, k, now, keyboardId);
     if (d.block) {
-      throw ret(409, d.block, sebepMetni(d.block, k) ?? d.block, {
+      // Hata gövdesi yalnız {status, message, code} taşır (`core/middlewares/error.ts`);
+      // TR gerekçe istemciye `GET /sk/legend` › `claim.reasonText` ile gider, kod aynı.
+      throw ret(409, d.block, sebepMetni(d.block, k)?.en ?? d.block, {
         requirements: d.requirements,
         protectedUntil: iso(d.aktif?.protectedUntil),
       });

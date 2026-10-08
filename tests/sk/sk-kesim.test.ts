@@ -385,7 +385,9 @@ describe('K6 · K7 · K8 · üç pencere tek ödeme, kaçan pencereler, kurulmam
     expect(kayitlarA[1]).toMatchObject({ h2oCenti: Math.round(playH2o * 100), goldPaid: Math.round(playGold), totalKey: 0n, grossKey: 0n, rentKey: 0n });
     expect(kayitlarA[1]!.goldQty.toNumber()).toBe(playGold);
     expect(kayitlarA[0]!.h2oCenti).toBe(Math.round(iki(playH2o + iki(laneReward(1, 400))) * 100));
-    expect(kayitlarA[0]!.summary).toBe(`+${(playH2o + iki(laneReward(1, 400))).toFixed(2)} H2O · +${(playGold + iki(laneReward(1, 250))).toFixed(2)} gold`);
+    // Blok 113 (KARAR 79 F-2): özet VERİLEN gold'u söyler (`goldPaid` = `Math.round`), `goldQty` ondalıklı kalır.
+    expect(kayitlarA[0]!.summary).toBe(`+${(playH2o + iki(laneReward(1, 400))).toFixed(2)} H2O · +${Math.round(playGold + iki(laneReward(1, 250)))} gold`);
+    expect(kayitlarA[0]!.summary.endsWith(`+${kayitlarA[0]!.goldPaid} gold`)).toBe(true);
     const satirlar = kayitlarA[1]!.lines as Array<{ lane: string; rank: number | null; key: number; h2o: number; gold: number }>;
     expect(satirlar.find((l) => l.lane === 'play')).toMatchObject({ rank: 1, key: 0, h2o: playH2o, gold: playGold });
     expect(satirlar.some((l) => l.lane === 'arcade')).toBe(false); // D1'de A arcade oynamadı

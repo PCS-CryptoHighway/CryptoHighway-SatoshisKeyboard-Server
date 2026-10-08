@@ -50,6 +50,8 @@ export async function bagliMi(uid: string, db: Tx = prisma): Promise<boolean> {
 
 /** `ACCOUNT_REQUIRED`ın tek metni (EN; TR istemcide, beklemede). */
 export const HESAP_GEREKLI_METNI = 'Connect your account with Apple or Google first';
+/** TR karşılığı = i18n `paket:hata.hesap` TR (tek cümle; `sk-tr-paket-forge` E3). */
+export const HESAP_GEREKLI_METNI_TR = 'Önce hesabını Apple ya da Google ile bağla.';
 
 export function hesapGerekli(): HttpError {
   return new HttpError(409, HESAP_GEREKLI_METNI, undefined, 'ACCOUNT_REQUIRED');

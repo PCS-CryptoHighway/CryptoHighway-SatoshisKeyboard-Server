@@ -226,6 +226,7 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     // Dalga 3: üretim kaynakları bağlı (KEYS façade + M2 SkKeyboard) — A'nın PAL'i yok, KEYS'i 0.
     expect(r.body.claim).toMatchObject({ block: 'NOT_PAL_OWNER', canClaim: false, haveKeyUnits: 0 });
     expect(r.body.claim.reason).toBe('A Primal Ancient Legendary keyboard is needed.');
+    expect(r.body.claim.reasonText).toEqual({ en: 'A Primal Ancient Legendary keyboard is needed.', tr: 'Bir Primal Ancient Legendary klavye gerekir.' });
     expect(r.body.sources).toEqual({ keys: true, keyboards: true });
     expect(r.body.nextCutoffAt).toMatch(/T00:00:00\.000Z$/);
     // Kaynaksız yol (S3-B'nin doğduğu hâl) aynen: KEYS yok → NO_KEYS, bakiye ölçülmedi.
@@ -236,6 +237,7 @@ describe('S3-B efsane · konsey · oy · hall', () => {
 
     const c = await request(app).post('/sk/legend/claim').set('Authorization', tok(A)).send({});
     expect([c.status, c.body.code]).toEqual([409, 'NOT_PAL_OWNER']);
+    expect(c.body.message).toBe('A Primal Ancient Legendary keyboard is needed.'); // EN; TR `claim.reasonText`ten
     const s = await request(app).post('/sk/legend/shield').set('Authorization', tok(A)).send({});
     expect([s.status, s.body.code]).toEqual([409, 'SHIELD_FROM_CRAFT_ONLY']);
     expect(await prisma.skKeeper.count()).toBe(0);
@@ -477,7 +479,8 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     expect(anahtarlar(lg.body)).toEqual(['claim', 'keeper', 'nextCutoffAt', 'price', 'record', 'shield', 'sources']);
     expect(anahtarlar(lg.body.keeper)).toEqual(['daysHeld', 'handle', 'how', 'no', 'palSerial', 'protected', 'protectedUntil', 'since', 'until', 'you']);
     expect(anahtarlar(lg.body.record[0])).toEqual(['daysHeld', 'handle', 'how', 'no', 'palSerial', 'since', 'until', 'you']);
-    expect(anahtarlar(lg.body.claim)).toEqual(['block', 'canClaim', 'haveKeyUnits', 'needKeyUnits', 'reason', 'requirements']);
+    // Blok 113 (KARAR 79 F-1): + reasonText {en, tr} — `reason` EN olarak kalır.
+    expect(anahtarlar(lg.body.claim)).toEqual(['block', 'canClaim', 'haveKeyUnits', 'needKeyUnits', 'reason', 'reasonText', 'requirements']);
     expect(anahtarlar(lg.body.claim.requirements)).toEqual(['keys', 'pal', 'shieldDown', 'wallet']);
 
     const co = await request(app).get('/sk/council').set('Authorization', tok(A));

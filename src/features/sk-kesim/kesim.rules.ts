@@ -216,7 +216,9 @@ export function buildCutoffRecord(a: CutoffInput): CutoffRecord {
     totalKey,
     h2o,
     gold,
-    summary: kesimOzetMetni({ keyUnits: totalKey, h2o, gold }, 'en'),
+    // Oyuncuya ve deftere giden cümle VERİLEN gold'u söyler (`goldTamSayi`; KARAR 79 F-2, Blok 113);
+    // `gold` (ondalıklı) imzanın konusu olarak kayıtta kalır.
+    summary: kesimOzetMetni({ keyUnits: totalKey, h2o, gold: goldTamSayi(gold) }, 'en'),
     digest,
     tradeAvg: a.craft?.tradeAvg.you?.value ?? null,
     account: a.craft?.account.you?.value ?? null,
