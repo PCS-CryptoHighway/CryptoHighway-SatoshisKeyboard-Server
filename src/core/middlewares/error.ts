@@ -87,10 +87,14 @@ export default function errorMiddleware(
 
   const code = getCodeFromHttpStatus(httpError.statusCode);
 
+  // KARAR 85: `details` yalnız hatanın kendisi "istemciye açık" işaretliyse gövdeye
+  // girer (Arena/LFK/Terminal `ACIK_AYRINTILI` ve Train `TrainHatasi` kopyalarının
+  // yerine tek yer). İşaretsiz hatanın ayrıntısı yukarıda yalnız log'a yazıldı.
   res.status(httpError.statusCode).json({
     status: 'error',
     message: httpError.message,
     code: httpError.code ?? code,
+    ...(httpError.istemciyeAcik && httpError.details ? { details: httpError.details } : {}),
   });
 }
 

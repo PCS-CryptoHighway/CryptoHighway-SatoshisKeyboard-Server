@@ -3,23 +3,31 @@ import { en } from 'zod/v4/locales';
 /**
  * HTTP uyumlu hata tipi.
  * Status kodu ve isteğe bağlı detay nesnesi taşır.
+ *
+ * `details` varsayılan olarak yalnız log'a gider (iç ayrıntı sızmasın). İstemciye
+ * gitmesi hatanın KENDİ işaretiyle olur: `istemciyeAcik` (DERSLER KARAR 85; tek
+ * yer). Gövdeye yazan tek yer merkez katman `core/middlewares/error.ts`.
  */
 export class HttpError extends Error {
   public statusCode: number;
   public details?: Record<string, unknown>;
   public code?: string;
+  /** KARAR 85: `details` istemciye açık mı (yalnız `istemciHatasi` / `oyuncuHatasi` ile). */
+  public readonly istemciyeAcik: boolean;
 
   constructor(
     statusCode: number,
     message: string,
     details?: Record<string, unknown>,
     code?: string,
+    secenek?: { istemciyeAcik?: boolean },
   ) {
     super(message);
     this.name = 'HttpError';
     this.statusCode = statusCode;
     this.details = details;
     this.code = code;
+    this.istemciyeAcik = secenek?.istemciyeAcik === true;
 
     // Prototip zincirini düzeltmek için (özellikle transpile edilmiş kodda)
     Object.setPrototypeOf(this, new.target.prototype);
@@ -29,6 +37,33 @@ export class HttpError extends Error {
       Error.captureStackTrace(this, this.constructor);
     }
   }
+}
+
+/**
+ * KARAR 85 (b): `details`ı istemciye açık hata. Ayrıntı yalnız istemcinin çizdiği,
+ * iç bilgi taşımayan alanlardır (oyuncunun kendi kimlikleri, bedel, alan adı…);
+ * rol listesi, başka oyuncunun kimliği, sunucu komutu buraya girmez.
+ */
+export function istemciHatasi(
+  statusCode: number,
+  message: string,
+  details: Record<string, unknown> | undefined,
+  code: string,
+): HttpError {
+  return new HttpError(statusCode, message, details, code, { istemciyeAcik: true });
+}
+
+/**
+ * KARAR 85 (c): oyuncu cümlesi taşıyan hata — `details: {<bağlam>, en, tr}` düz,
+ * `message` = `en`. EN + TR tek fonksiyondan gelir (çağıranın metin kaynağı).
+ */
+export function oyuncuHatasi(
+  statusCode: number,
+  code: string,
+  baglam: Record<string, unknown>,
+  metin: { en: string; tr: string },
+): HttpError {
+  return istemciHatasi(statusCode, metin.en, { ...baglam, en: metin.en, tr: metin.tr }, code);
 }
 
 export enum ErrorCode {
