@@ -24,6 +24,16 @@
  *  A1 — her paket i18n `paket:ad.<id>`: EN = katalog `name`; TR = başlık hâli.
  *  A2 — EN "Scroll Pack"/"Cosmetic Pack" diyen her TR satır "Scroll paket…" /
  *       "kozmetik paket…" der; TR'de EN ad ("… Pack") 0 (aynı rol, tek söz).
+ *  (4) Quantum Reforge ret cümlesi (`NO_*`) üç yerde üç biçimdeydi: Server
+ *      `engelMetni` ("No Copy Scroll left."), Server i18n `ors:engel.*` (iOS
+ *      kataloğu; "— switch Boost off"), web `forge:strike.refused.*` ("… Open a
+ *      Scroll Pack."). Tek kaynak Server `engelMetni` (önizleme `blockerText`,
+ *      vuruş hatası `details.en/tr`); katalog satırı ona bayt bayt eşit.
+ *  F1 — `NO_COPY_SCROLL` / `NO_BOOST_SCROLL` EN+TR = `ors:engel.copyyok/boostyok`.
+ *  F2 — Scroll yokluğu cümlesi kaynağı söyler (KARAR 55 e kalıbı: eksik · kaynak):
+ *       EN "Open a Scroll Pack", TR "bir Scroll paketi aç" (KARAR 82 adı).
+ *  F3 — bakiye engelleri bedeli iki dilde aynı sayıyla söyler; `NO_KEYS` bedel ·
+ *       bakiye · kaynak satırı (KARAR 55 e–f, 79 a).
  *
  * Taranan TR: ⓘ (`info-tr`), i18n (`i18n/tr`), kaynak izi balonu.
  * EN ve kod adları değişmez. Saf test: veritabanı ve Redis yok.
@@ -31,6 +41,7 @@
 import { existsSync, readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { PACKS } from '../../src/features/sk-klavye/packs.rules';
+import { engelMetni, keysKaynakSatiri, keysMetni } from '../../src/features/sk-forge/engel.rules';
 
 const SK = join(__dirname, '../../src/content/sk');
 const oku = (p: string) => JSON.parse(readFileSync(p, 'utf-8'));
@@ -152,6 +163,36 @@ describe('(3) Paket adı TR (tanım, çevrilir)', () => {
     expect(adli.length).toBeGreaterThanOrEqual(6); // ⓘ packs ×4 + wallet + bar + i18n ad ×2
     expect(adli.filter((c) => !paketAdiTr(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
     expect(tum.filter((c) => enPaketAdi(c.tr)).map((c) => `${c.yer}: ${c.tr}`)).toEqual([]);
+  });
+});
+
+describe('(4) Quantum Reforge ret cümlesi — tek kaynak Server', () => {
+  const orsEn = oku(join(SK, 'i18n', 'en', 'ors.json')) as Record<string, string>;
+  const orsTr = oku(join(SK, 'i18n', 'tr', 'ors.json')) as Record<string, string>;
+
+  it('F1: NO_COPY_SCROLL / NO_BOOST_SCROLL EN+TR = i18n ors:engel.copyyok / boostyok (bayt bayt)', () => {
+    expect(engelMetni({ kod: 'NO_COPY_SCROLL' })).toEqual({ en: orsEn['engel.copyyok'], tr: orsTr['engel.copyyok'] });
+    expect(engelMetni({ kod: 'NO_BOOST_SCROLL' })).toEqual({ en: orsEn['engel.boostyok'], tr: orsTr['engel.boostyok'] });
+  });
+  it('F2: Scroll yokluğu cümlesi kaynağı söyler — EN "Open a Scroll Pack" / TR "bir Scroll paketi aç"', () => {
+    for (const kod of ['NO_COPY_SCROLL', 'NO_BOOST_SCROLL'] as const) {
+      const m = engelMetni({ kod });
+      expect([kod, /open a Scroll Pack\.$/i.test(m.en)]).toEqual([kod, true]);
+      expect([kod, /bir Scroll paketi aç\.$/.test(m.tr)]).toEqual([kod, true]);
+    }
+    expect(engelMetni({ kod: 'NO_BOOST_SCROLL' }).tr).toMatch(/^Boost Scroll kalmadı\. Onsuz vur/);
+  });
+  it('F3: bakiye engelleri bedeli iki dilde söyler; NO_KEYS bedel · bakiye · kaynak', () => {
+    const g = engelMetni({ kod: 'NO_GOLD', gold: 1500 });
+    expect(g).toEqual({ en: 'This step needs 1,500 gold.', tr: 'Bu adım 1.500 gold ister.' });
+    const f = engelMetni({ kod: 'NO_FUNDS', usd: 12.5 });
+    expect(f.en).toContain('$12.50');
+    expect(f.tr).toContain('$12,50');
+    for (const acik of [true, false]) {
+      const k = engelMetni({ kod: 'NO_KEYS', keys: 150_000_000, haveKeys: 2_500_000, keysEarnable: acik });
+      expect(k.en).toBe(`This step needs ${keysMetni(150_000_000, 'en')}. You have ${keysMetni(2_500_000, 'en')}. ${keysKaynakSatiri(acik).en}`);
+      expect(k.tr).toBe(`Bu adım ${keysMetni(150_000_000, 'tr')} ister. Sende ${keysMetni(2_500_000, 'tr')} var. ${keysKaynakSatiri(acik).tr}`);
+    }
   });
 });
 
