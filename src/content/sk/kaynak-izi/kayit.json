@@ -2591,11 +2591,11 @@
    "balon": {
     "kisa": {
      "en": "A trailing stop follows the best price at a set % distance and closes if price pulls back that far, as on Binance.",
-     "tr": "Trailing stop en iyi fiyatı belirli bir % mesafeyle izler, fiyat o kadar geri dönerse kapatır; Binance'teki gibi."
+     "tr": "İzleyen stop en iyi fiyatı belirli bir % mesafeyle izler, fiyat o kadar geri dönerse kapatır; Binance'teki gibi."
     },
     "kaynak": {
      "en": "Binance Support · trailing stop",
-     "tr": "Binance Destek · trailing stop"
+     "tr": "Binance Destek · izleyen stop"
     },
     "oyunda": null,
     "gercekte": null
@@ -3093,7 +3093,7 @@
    "balon": {
     "kisa": {
      "en": "Stop-loss, take-profit and trailing stop orders, described as the same order types as Jupiter Perps.",
-     "tr": "Stop-loss, take-profit ve trailing stop emirleri; Jupiter Perps'teki emir türleriyle aynı diye anlatılır."
+     "tr": "Zarar durdur, kâr al ve izleyen stop emirleri; Jupiter Perps'teki emir türleriyle aynı diye anlatılır."
     },
     "kaynak": {
      "en": "Jupiter Perps docs",
@@ -3101,11 +3101,11 @@
     },
     "oyunda": {
      "en": "In game: SL, TP, trailing stop",
-     "tr": "Oyunda: SL, TP, trailing stop"
+     "tr": "Oyunda: SL, TP, izleyen stop"
     },
     "gercekte": {
      "en": "Jupiter Perps: limit, TP/SL; no trailing",
-     "tr": "Jupiter Perps: limit, TP/SL; trailing yok"
+     "tr": "Jupiter Perps: limit, TP/SL; izleyen stop yok"
     }
    }
   },
@@ -10038,7 +10038,7 @@
    "balon": {
     "kisa": {
      "en": "Satoshi's Keyboard perps: triggers run liquidation → SL → TP → trailing; slippage BTC/ETH 1 bp, SOL 2, JUP 6.",
-     "tr": "Satoshi's Keyboard perps: tetik sırası likidasyon → SL → TP → trailing; kayma BTC/ETH 1 bp, SOL 2, JUP 6."
+     "tr": "Satoshi's Keyboard perps: tetik sırası likidasyon → SL → TP → izleyen stop; kayma BTC/ETH 1 bp, SOL 2, JUP 6."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
