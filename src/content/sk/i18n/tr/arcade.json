@@ -42,7 +42,7 @@
  "iade.tekTaraf": "Karşı tarafta kimse yoktu: yatırılan iade, giriş gold'u kaldı.",
  "void.metin": "Fiyat ölçülemedi: yatırılan ve gold iade edildi.",
  "kilitten": "kilit {{p1}} → kapanış {{p2}}",
- "tahta": "ARCADE TAHTASI · BUGÜN",
+ "tahta": "ARCADE TABLOSU · BUGÜN",
  "tahta.bos": "BOŞ · BUGÜN OYUNCU YOK",
  "tahta.oyuncu": "bugün {{p1}} oyuncu",
  "tahta.tur": "{{p1}} tur"

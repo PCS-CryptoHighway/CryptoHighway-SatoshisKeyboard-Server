@@ -291,7 +291,7 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
     },
     tr: {
       ad: 'Sıralama Dilimi',
-      satir: 'Tahta kapanırken sıralamada bir yer tut. Bu satın alınamaz.',
+      satir: 'Tablo kapanırken sıralamada bir yer tut. Bu satın alınamaz.',
     },
   },
   QUEST_REWARD: {

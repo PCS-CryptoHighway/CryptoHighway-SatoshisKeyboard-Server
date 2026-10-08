@@ -64,7 +64,7 @@
    "prototip": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan strike'larından hesaplanır. Kimse vurmadıysa bunu söyler; uydurma oyuncu yok."
   },
   "strike.leaderboard": {
-   "baslik": "Canlı sıralama",
+   "baslik": "Canlı tablo",
    "nedir": "Son 24 saatte vuran oyuncular, net yüzde PnL'e göre sıralı.",
    "nasil": [
     "Yalnız gerçek oyuncular, her biri en iyi strike'ıyla; senin strike'ın kapandığı ana kadar ölçülür. Senden başka vuran yoksa tablo bunu söyler.",

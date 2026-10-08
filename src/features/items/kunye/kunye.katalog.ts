@@ -328,7 +328,7 @@ export interface KanalKaydi {
 export const KANAL_KAYDI = {
   SIRALAMA_DILIMI: {
     adEN: 'Leaderboard slice',
-    adTR: 'Sıralama dilimi',
+    adTR: 'Liderlik tablosu dilimi',
     dosya: 'src/workers/lfa-leaderboard-reward.worker.ts',
     sembol: 'startLFALeaderboardRewardWorker',
     kazanimMi: true,

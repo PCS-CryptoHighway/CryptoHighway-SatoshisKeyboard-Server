@@ -36,8 +36,8 @@ MUTASYONLAR: list[tuple[str, str, list[tuple[str, str]]]] = [
          "  esik: 24,\n  esikSembolu: 'GILD_THRESHOLD',"),
     ]),
     ("M2 · rafa 'yenilenir' eklenir (kaçırma korkusu)", "YASA-K5", [
-        ("  aciklamaTR: 'Kapanan tahta, üzerinde bıraktığın sayıyı saklar.',",
-         "  aciklamaTR: 'Kapanan tahta saklar. Bu raf her gün yenilenir.',"),
+        ("  aciklamaTR: 'Kapanan tablo, üzerinde bıraktığın sayıyı saklar.',",
+         "  aciklamaTR: 'Kapanan tablo saklar. Bu raf her gün yenilenir.',"),
     ]),
     ("M3 · ölçülmemiş gün sayısı ölçülmüş gibi yazılır", "YASA-K7", [
         ("  gunSayisi: null,\n  gunSayisiGerekce:\n    'ÖLÇÜLEMEDİ:",

@@ -354,7 +354,7 @@ export const ISKELET: readonly IskeletMetni[] = [
     'harita.a11y.opens.LEADERBOARD',
     'A11Y_IPUCU',
     'Opens the leaderboard',
-    'Sıralama tahtasını açar',
+    'Liderlik tablosunu açar',
     'RANK_SLICE',
   ),
   iskelet('harita.a11y.opens.TERMINAL', 'A11Y_IPUCU', 'Opens the Terminal caravan', 'Terminal kervanını açar'),
