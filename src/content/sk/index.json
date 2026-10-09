@@ -19,7 +19,8 @@
    "yerTutucu": "{{pN}} ← iOS %@ / %N$@ (özgünü aşağıda)",
    "yuzde": "yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen",
    "bekleyen": "iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)",
-   "onaysiz": "TR'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez"
+   "onaysiz": "TR'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez",
+   "cogul": "i18next v4 çoğul (Blok 166): `K_one` + `K_other`, çıplak K yok; `cogul` = {\"grup:K\": \"pN\"} sayıyı söyleyen yer tutucu, tüketici t(K, { pN: n, count: n }) çağırır. iOS karşılığı: `.strings` K = `_other`, stringsdict one/other — ayna yazar. `_one` iOS'tan tohumlanmaz, Server'da doğar (tohum diskten taşır). TR one = other (Türkçede sayıdan sonra ad tekil); TR `_one` yeni satırdır → `onaysiz.tr`, TR `_other` okunmuş eski TR ile bayt bayt aynı → deftere girmez"
   },
   "diller": [
    "en",
@@ -28,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1009,
+  "anahtar": 1017,
   "grup": {
    "bar": 6,
    "birim": 3,
@@ -43,28 +44,46 @@
    "cip": 56,
    "bolum": 16,
    "m3": 142,
-   "arcade": 47,
+   "arcade": 49,
    "events": 23,
    "rozet": 6,
    "terminal": 129,
    "klavye": 1,
    "zaman": 1,
    "ajan": 131,
-   "boards": 31,
+   "boards": 32,
    "kesimKayit": 25,
    "pro": 8,
    "caravan": 7,
-   "ors": 84,
+   "ors": 88,
    "paket": 63,
-   "train": 62
+   "train": 63
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
    "tr": [
-    "ors:secici.trial"
+    "ors:secici.trial",
+    "arcade:tahta.oyuncu_one",
+    "arcade:tahta.tur_one",
+    "boards:puan_one",
+    "ors:adalet.atis_one",
+    "ors:adalet.tutuyor_one",
+    "ors:adalet.tutmuyor_one",
+    "ors:merdiven.seviye_one",
+    "train:p02.olcum_one"
    ]
+  },
+  "cogul": {
+   "arcade:tahta.oyuncu": "p1",
+   "arcade:tahta.tur": "p1",
+   "boards:puan": "p1",
+   "ors:adalet.atis": "p1",
+   "ors:adalet.tutuyor": "p2",
+   "ors:adalet.tutmuyor": "p2",
+   "ors:merdiven.seviye": "p1",
+   "train:p02.olcum": "p1"
   },
   "yerTutucu": {
    "iz:sonOlcum": {
@@ -211,7 +230,7 @@
      "%@"
     ]
    },
-   "arcade:tahta.oyuncu": {
+   "arcade:tahta.oyuncu_one": {
     "en": [
      "%@"
     ],
@@ -219,7 +238,23 @@
      "%@"
     ]
    },
-   "arcade:tahta.tur": {
+   "arcade:tahta.oyuncu_other": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:tahta.tur_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "arcade:tahta.tur_other": {
     "en": [
      "%@"
     ],
@@ -755,7 +790,15 @@
      "%@"
     ]
    },
-   "boards:puan": {
+   "boards:puan_one": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "boards:puan_other": {
     "en": [
      "%@"
     ],
@@ -813,7 +856,15 @@
      "%@"
     ]
    },
-   "ors:adalet.atis": {
+   "ors:adalet.atis_one": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:adalet.atis_other": {
     "en": [
      "%d"
     ],
@@ -829,7 +880,7 @@
      "%@"
     ]
    },
-   "ors:adalet.tutmuyor": {
+   "ors:adalet.tutmuyor_one": {
     "en": [
      "%d",
      "%d"
@@ -839,7 +890,7 @@
      "%d"
     ]
    },
-   "ors:adalet.tutuyor": {
+   "ors:adalet.tutmuyor_other": {
     "en": [
      "%d",
      "%d"
@@ -849,7 +900,35 @@
      "%d"
     ]
    },
-   "ors:merdiven.seviye": {
+   "ors:adalet.tutuyor_one": {
+    "en": [
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%d",
+     "%d"
+    ]
+   },
+   "ors:adalet.tutuyor_other": {
+    "en": [
+     "%d",
+     "%d"
+    ],
+    "tr": [
+     "%d",
+     "%d"
+    ]
+   },
+   "ors:merdiven.seviye_one": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "ors:merdiven.seviye_other": {
     "en": [
      "%d"
     ],
@@ -1015,7 +1094,19 @@
      "%@"
     ]
    },
-   "train:p02.olcum": {
+   "train:p02.olcum_one": {
+    "en": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@",
+     "%3$@"
+    ]
+   },
+   "train:p02.olcum_other": {
     "en": [
      "%1$@",
      "%2$@",

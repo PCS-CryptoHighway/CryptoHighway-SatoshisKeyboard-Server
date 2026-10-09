@@ -62,7 +62,9 @@ export const ONAY_124: ReadonlyArray<readonly [string, string]> = [
   ["boards:donem.haftalik", "HAFTALIK"],
   ["boards:donem.aylik", "AYLIK"],
   ["boards:donem.tumZamanlar", "TÜM ZAMANLAR"],
-  ["boards:puan", "{{p1}} puan"],
+  // Blok 166 çoğul: `boards:puan` → `puan_one` + `puan_other`; okunan cümle `_other`da bayt bayt
+  // (TR one = other; yeni `_one` satırı yazanındır → onaysiz.tr, `tr-dilim-166` C4).
+  ["boards:puan_other", "{{p1}} puan"],
   ["boards:odul.h2oGold", "{{p1}} H2O · {{p2}} gold"],
   ["boards:katil.ranked", "Burada görünmek için bir Ranked işlem kapat."],
   ["boards:katil.play", "Burada görünmek için Fun'da işlem yap."],

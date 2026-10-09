@@ -13,7 +13,7 @@
  */
 import fs from 'fs';
 import path from 'path';
-import { SEFER_SLOTLARI, SEFER_METINLERI } from '../../src/features/sefer/sefer.icerik';
+import { SEFER_SLOTLARI, SEFER_METINLERI, SEFER_COGUL } from '../../src/features/sefer/sefer.icerik';
 import { YUZEY_METINLERI } from '../../src/content/ciplak-zincir/ciplak-zincir.yuzey';
 import { METINLER as AV_METINLER, SLOTLAR as AV_SLOTLAR } from '../../src/content/av-defteri/av-defteri.icerik';
 import { CINS_AD, cinsAd } from '../../src/core/i18n/content-hydrate';
@@ -123,5 +123,112 @@ describe('Blok 166 · K — katalog cins adı TR klavye', () => {
     expect(cinsAd('ITM_011', 'Spear of Dawn', 'tr')).toBe('Spear of Dawn');
     expect(cinsAd('SK_KEYBOARD', "Satoshi's Keyboard Standard +9", 'tr')).toBe("Satoshi's Keyboard Standard +9");
     expect(cinsAd(null, 'Keyboard', 'tr')).toBe('Keyboard');
+  });
+});
+
+/**
+ * C  Çoğul (iOS Blok 156 SERVER işi): 8 `sk.*` anahtarında EN tekil yoktu
+ *    ("1 relics" kusuru). Katalog i18next v4 `_one/_other` taşır; manifest ›
+ *    `i18n.cogul` sayıyı hangi `{{pN}}`nin söylediğini yazar; tüketici
+ *    `t(k, { pN: n, count: n })` çağırır. TR: Türkçede sayıdan sonra ad tekildir
+ *    → TR one = other, bayt bayt eski TR (okunmuş cümle; yeni `_one` satırı
+ *    yine de yazanın onayı değildir → `onaysiz.tr` defterinde, KARAR 81).
+ *    Sefer içerik modülü (ham sözlük, `/sefer/durum` › `katalog.metinler`)
+ *    aynı kuralı `…Bir…` alanlarıyla taşır; mevcut alanlar `other` biçimidir.
+ *
+ *    ⚠ `i18next` bu depoda kurulu DEĞİL (node_modules/i18next yok): çözüm
+ *    i18next v4'ün kuralıyla elle yapılır — `Intl.PluralRules(dil).select(count)`
+ *    → `K_<kategori>`, sonra `{{pN}}` yerleştirme.
+ */
+const katalog = (dil: 'en' | 'tr', g: string): Record<string, string> =>
+  JSON.parse(fs.readFileSync(path.join(SK, 'i18n', dil, `${g}.json`), 'utf8'));
+/** i18next v4 çoğul çözümü (compatibilityJSON v4, keySeparator false, nsSeparator ':'). */
+function t(dil: 'en' | 'tr', gk: string, ops: Record<string, number>): string {
+  const [g, k] = [gk.slice(0, gk.indexOf(':')), gk.slice(gk.indexOf(':') + 1)];
+  const d = katalog(dil, g);
+  const kat = new Intl.PluralRules(dil).select(ops.count);
+  const deger = d[`${k}_${kat}`] ?? d[`${k}_other`] ?? d[k];
+  if (deger === undefined) return gk; // i18next eksik anahtarda adı basar
+  return deger.replace(/\{\{(\w+)\}\}/g, (_, p: string) => String(ops[p]));
+}
+const COGUL_BEKLENEN: Record<string, string> = {
+  'arcade:tahta.oyuncu': 'p1',
+  'arcade:tahta.tur': 'p1',
+  'boards:puan': 'p1',
+  'ors:adalet.atis': 'p1',
+  'ors:adalet.tutuyor': 'p2',
+  'ors:adalet.tutmuyor': 'p2',
+  'ors:merdiven.seviye': 'p1',
+  'train:p02.olcum': 'p1',
+};
+
+describe('Blok 166 · C — çoğul', () => {
+  const man = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8')).i18n;
+
+  it('C1 manifest cogul = 8 anahtar + sayı yer tutucusu; bicim.cogul açıklaması', () => {
+    expect(man.cogul).toEqual(COGUL_BEKLENEN);
+    expect(man.bicim.cogul).toMatch(/_one/);
+    expect(man.bicim.cogul).toMatch(/stringsdict/);
+  });
+
+  it('C2 EN tekil/çoğul (count = ilan edilen pN)', () => {
+    const tablo: Array<[string, Record<string, number>, string]> = [
+      ['arcade:tahta.oyuncu', { p1: 1, count: 1 }, '1 player today'],
+      ['arcade:tahta.oyuncu', { p1: 5, count: 5 }, '5 players today'],
+      ['arcade:tahta.tur', { p1: 1, count: 1 }, '1 round'],
+      ['arcade:tahta.tur', { p1: 3, count: 3 }, '3 rounds'],
+      ['boards:puan', { p1: 1, count: 1 }, '1 pt'],
+      ['boards:puan', { p1: 0, count: 0 }, '0 pts'],
+      ['ors:adalet.atis', { p1: 1, count: 1 }, '1 roll'],
+      ['ors:adalet.atis', { p1: 12, count: 12 }, '12 rolls'],
+      ['ors:adalet.tutuyor', { p1: 1, p2: 1, count: 1 }, '1 of 1 revealed roll matches ✓'],
+      ['ors:adalet.tutuyor', { p1: 1, p2: 4, count: 4 }, '1 of 4 revealed rolls match ✓'],
+      ['ors:adalet.tutmuyor', { p1: 0, p2: 1, count: 1 }, '0 of 1 revealed roll matches ✗'],
+      ['ors:adalet.tutmuyor', { p1: 2, p2: 3, count: 3 }, '2 of 3 revealed rolls match ✗'],
+      ['ors:merdiven.seviye', { p1: 1, count: 1 }, '1 level'],
+      ['ors:merdiven.seviye', { p1: 7, count: 7 }, '7 levels'],
+      ['train:p02.olcum', { p1: 1, p2: 0, p3: 1, count: 1 }, 'Opens after 1 trade · now 0/1'],
+      ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, 'Opens after 5 trades · now 2/5'],
+    ];
+    expect(tablo.map(([k, o]) => t('en', k, o))).toEqual(tablo.map(([, , b]) => b));
+  });
+
+  it('C3 TR: count 1 ve çok aynı tekil ad (eski TR bayt bayt)', () => {
+    const tablo: Array<[string, Record<string, number>, string]> = [
+      ['arcade:tahta.oyuncu', { p1: 1, count: 1 }, 'bugün 1 oyuncu'],
+      ['arcade:tahta.oyuncu', { p1: 5, count: 5 }, 'bugün 5 oyuncu'],
+      ['arcade:tahta.tur', { p1: 1, count: 1 }, '1 tur'],
+      ['boards:puan', { p1: 1, count: 1 }, '1 puan'],
+      ['ors:adalet.atis', { p1: 1, count: 1 }, '1 atış'],
+      ['ors:adalet.tutuyor', { p1: 1, p2: 1, count: 1 }, '1 / 1 açık atış tutuyor ✓'],
+      ['ors:adalet.tutmuyor', { p1: 2, p2: 3, count: 3 }, '2 / 3 açık atış tutuyor ✗'],
+      ['ors:merdiven.seviye', { p1: 1, count: 1 }, '1 seviye'],
+      ['train:p02.olcum', { p1: 1, p2: 0, p3: 1, count: 1 }, '1 işlemde açılır · şu an 0/1'],
+      ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, '5 işlemde açılır · şu an 2/5'],
+    ];
+    expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
+  });
+
+  it('C4 TR `_one` satırları onaysız defterinde (yazan onaylamaz); `_other` = okunmuş eski TR, defterde değil', () => {
+    const d: string[] = man.onaysiz.tr;
+    const bir = Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_one`);
+    expect(bir.filter((b) => !d.includes(b))).toEqual([]);
+    expect(Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
+  });
+
+  it('C5 Sefer: Bir (one) alanları; sayıyı söyleyen yer tutucu; TR one = other', () => {
+    const M = SEFER_METINLERI as unknown as Record<string, string>;
+    expect(SEFER_COGUL).toEqual({ donusAlt: 'saat', kalibrasyonSayac: 'hedef' });
+    expect(M.donusAltBirEn).toBe('{saat} hour without it. This is what the absence paid.');
+    expect(M.donusAltEn).toBe('{saat} hours without it. This is what the absence paid.');
+    expect(M.kalibrasyonSayacBirEn).toBe('{atilan} / {hedef} chain');
+    expect(M.kalibrasyonSayacEn).toBe('{atilan} / {hedef} chains');
+    for (const [ad, p] of Object.entries(SEFER_COGUL)) {
+      expect([ad, M[`${ad}BirTr`]]).toEqual([ad, M[`${ad}Tr`]]);
+      expect([ad, M[`${ad}BirEn`] !== M[`${ad}En`], M[`${ad}BirEn`].includes(`{${p}}`)]).toEqual([ad, true, true]);
+    }
+    // one ⇔ değer === 1 (EN kuralı, Intl ile aynı)
+    expect(new Intl.PluralRules('en').select(1)).toBe('one');
+    expect(new Intl.PluralRules('en').select(2)).toBe('other');
   });
 });

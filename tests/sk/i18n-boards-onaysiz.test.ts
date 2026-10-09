@@ -12,11 +12,13 @@
  * satırı listeden ÇIKARMAKTIR (yazan değil, okuyan); liste iOS'tan türemez,
  * tohum onu taşır.
  *
- *   B1 iki grup Server'da: EN 31 + 25, TR aynı küme, manifest sayıları, toplam
+ *   B1 iki grup Server'da: EN 31 + 25 (Blok 166 çoğul `puan_one/_other` → 32 + 25),
+ *      TR aynı küme, manifest sayıları, toplam
  *   B2 defter: 56'nın onaylanmayanı `onaysiz.tr`de (Blok 104'te 56/56; Blok
  *      124 okudu 54 ONAY · 2 DÜZELT, Blok 127 uyguladı → kalan `kulvar.play` +
  *      `sirada`, düzeltilen TR'leriyle; Blok 140 ikisini okudu, Blok 146
- *      çıkardı → iki grupta onaysız 0); her girdi EN'de ve TR'de VAR,
+ *      çıkardı → iki grupta onaysız 0; Blok 166 çoğulun TR `boards:puan_one`
+ *      satırını yazdı → defterde, okunana kadar); her girdi EN'de ve TR'de VAR,
  *      yinelenmez, `grup:anahtar` biçiminde (onay kilidi: `i18n-tr-onay-124`,
  *      `i18n-tr-onay-140`)
  *   B3 `onaysiz` ∩ `bekleyen` = ∅ (biri "onay yok", öteki "TR yok" — aynı
@@ -35,7 +37,8 @@ import path from 'path';
 const KOK = path.resolve(__dirname, '../..');
 const EV = path.join(KOK, 'src/content/sk/i18n');
 const MANIFEST = path.join(KOK, 'src/content/sk/index.json');
-const GRUPLAR = { boards: 31, kesimKayit: 25 } as const;
+// Blok 166 çoğul: `boards:puan` → `puan_one` + `puan_other` (31 → 32; eksiltme yok).
+const GRUPLAR = { boards: 32, kesimKayit: 25 } as const;
 
 const oku = (dil: 'en' | 'tr', g: string): Record<string, string> => {
   const yol = path.join(EV, dil, `${g}.json`);
@@ -56,23 +59,25 @@ describe('SK i18n · boards + kesimKayit grupları ve onaysiz.tr defteri (Blok 1
     fs.readdirSync(path.join(EV, 'tr')).filter((f) => f.endsWith('.json')).map((f) => [f.slice(0, -5), oku('tr', f.slice(0, -5))]),
   );
 
-  it('B1 · iki grup Server evinde: EN 31 + 25, TR aynı küme, manifest sayıları', () => {
+  it('B1 · iki grup Server evinde: EN 32 + 25, TR aynı küme, manifest sayıları', () => {
     const sayim = Object.fromEntries(
       Object.entries(GRUPLAR).map(([g]) => [g, { en: Object.keys(en[g]).length, tr: Object.keys(tr[g]).length, manifest: m.grup?.[g] }]),
     );
     expect(sayim).toEqual(Object.fromEntries(Object.entries(GRUPLAR).map(([g, n]) => [g, { en: n, tr: n, manifest: n }])));
     for (const g of Object.keys(GRUPLAR)) expect(Object.keys(tr[g]).sort()).toEqual(Object.keys(en[g]).sort());
-    // Toplam = öteki grupların toplamı + 56 (eksiltme yok).
+    // Toplam = öteki grupların toplamı + 57 (56 + Blok 166 `puan_one`; eksiltme yok).
     expect(m.anahtar).toBe(Object.values(tumEn).reduce((t, d) => t + Object.keys(d).length, 0));
     expect(m.anahtar).toBeGreaterThanOrEqual(942 + 56);
   });
 
-  it('B2 · defter: iki grupta onaysız 0 (Blok 124 → 127 → 140 → 146); her girdi EN+TR\'de var, yinelenmez', () => {
+  it('B2 · defter: iki grupta onaysız yalnız Blok 166 `boards:puan_one` (124 → 127 → 140 → 146 sonrası 0); her girdi EN+TR\'de var, yinelenmez', () => {
     const tum = Object.keys(GRUPLAR).flatMap((g) => Object.keys(en[g]).map((k) => `${g}:${k}`));
-    expect(tum.length).toBe(56);
+    expect(tum.length).toBe(57);
     // Blok 124 54'ünü onayladı (DENETIM-TR-ONAY-2026-10-09 §A–§B); DÜZELT 2'si yeniden yazıldı (127),
     // Blok 140 okudu (DENETIM-TR-ONAY-2-2026-10-09 §D: ONAY), Blok 146 defterden çıkardı.
-    expect(onaysiz.filter((b) => b.startsWith('boards:') || b.startsWith('kesimKayit:')).sort()).toEqual([]);
+    // Blok 166: çoğulun yeni EN tekil karşısındaki TR `_one` satırı yazanındır (KARAR 81) → defterde;
+    // `puan_other` okunmuş eski TR ile bayt bayt aynı → defterde değil.
+    expect(onaysiz.filter((b) => b.startsWith('boards:') || b.startsWith('kesimKayit:')).sort()).toEqual(['boards:puan_one']);
     expect(new Set(onaysiz).size).toBe(onaysiz.length);
     const yetim = onaysiz.filter((b) => {
       const i = b.indexOf(':');

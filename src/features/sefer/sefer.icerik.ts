@@ -361,6 +361,9 @@ export const SEFER_METINLERI = {
   donusBaslikTr: 'SEFERDEN DÖNDÜ',
   donusAltEn: '{saat} hours without it. This is what the absence paid.',
   donusAltTr: '{saat} saat onsuz. Yokluğun ödediği bu.',
+  /** Çoğul `one` biçimi (Blok 166; `SEFER_COGUL`): {saat} === 1. TR'de sayıdan sonra ad tekil → TR aynı. */
+  donusAltBirEn: '{saat} hour without it. This is what the absence paid.',
+  donusAltBirTr: '{saat} saat onsuz. Yokluğun ödediği bu.',
 
   /** Kırılım satırları — üç kazanılmış girdi, üçü de rakamla. */
   kirilimKademeEn: 'TIER',
@@ -381,8 +384,23 @@ export const SEFER_METINLERI = {
   kalibrasyonBaslikTr: 'KALİBRASYON',
   kalibrasyonSayacEn: '{atilan} / {hedef} chains',
   kalibrasyonSayacTr: '{atilan} / {hedef} zincir',
+  /** Çoğul `one` biçimi (Blok 166; `SEFER_COGUL`): {hedef} === 1. */
+  kalibrasyonSayacBirEn: '{atilan} / {hedef} chain',
+  kalibrasyonSayacBirTr: '{atilan} / {hedef} zincir',
   kalibrasyonGoldRetEn: 'Gold does not move this counter. Chains do.',
   kalibrasyonGoldRetTr: 'Bu sayacı altın ilerletmez. Zincir ilerletir.',
+} as const;
+
+/**
+ * ÇOĞUL (Blok 166; i18n kataloğundaki `_one/_other` kuralının ham sözlük hâli).
+ * Ad → sayıyı söyleyen yer tutucu. `<ad>En/Tr` = `other` biçimi (iOS bugün
+ * onu okur, alan adları değişmez); `<ad>BirEn/BirTr` = `one` biçimi, yer
+ * tutucunun değeri === 1 iken gösterilir (EN `Intl.PluralRules('en')` 'one').
+ * TR'de sayıdan sonra ad tekildir: `BirTr` = `Tr` bayt bayt.
+ */
+export const SEFER_COGUL = {
+  donusAlt: 'saat',
+  kalibrasyonSayac: 'hedef',
 } as const;
 
 // ─── Kopyalanmayanlar ────────────────────────────────────────────────────────

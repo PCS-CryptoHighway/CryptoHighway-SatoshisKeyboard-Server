@@ -37,18 +37,19 @@ SK = "src/content/sk"
 MAN = f"{SK}/index.json"
 ORS = f"{SK}/i18n/tr/ors.json"
 ENGEL = "src/features/sk-forge/engel.rules.ts"
-# Blok 146 defteri: tek satır (bu dilimin yazdığı secici.trial).
-DEFTER = '    "ors:secici.trial"\n'
+# Blok 146 defteri: secici.trial (146'nın yazdığı); Blok 166 ardına 8 çoğul `_one` satırı ekledi
+# (satır artık virgülle biter — çapa onu taşır).
+DEFTER = '    "ors:secici.trial",\n'
 
 MUTASYONLAR = [
     ("T1", "KIRMIZI", "K81c · 140 onaylı ors satırı deftere döndü", MAN,
-     DEFTER, '    "ors:secici.baslik",\n    "ors:secici.trial"\n'),
+     DEFTER, '    "ors:secici.baslik",\n    "ors:secici.trial",\n'),
     ("T2", "KIRMIZI", "K81c · 140 onaylı boards satırı deftere", MAN,
-     DEFTER, '    "boards:sirada",\n    "ors:secici.trial"\n'),
+     DEFTER, '    "boards:sirada",\n    "ors:secici.trial",\n'),
     ("T3", "KIRMIZI", "K81c · 140 onaylı events:soru deftere", MAN,
-     DEFTER, '    "events:soru",\n    "ors:secici.trial"\n'),
+     DEFTER, '    "events:soru",\n    "ors:secici.trial",\n'),
     ("T4", "KIRMIZI", "K81 · yazılan secici.trial defterden düştü", MAN,
-     '   "tr": [\n    "ors:secici.trial"\n   ]', '   "tr": []'),
+     DEFTER, ''),
     ("T5", "KIRMIZI", "K81c · onaylı TR değişti, deftere girmedi", ORS,
      '"durum.oturum": "Klavyelerini görmek için giriş yap."', '"durum.oturum": "Klavyelerini görmek için oturum aç."'),
     ("T6", "KIRMIZI", "SOR-2 geri · MASTER_TIER Keyboard için", ENGEL,
@@ -68,7 +69,7 @@ MUTASYONLAR = [
     ("T13", "KIRMIZI", "Not-3 geri · LEGEND_LOST EN tipografik", ENGEL,
      "A lost keyboard can't be reforged.\",", "A lost keyboard can’t be reforged.\","),
     ("C1", "YESIL", "kontrol · 140 dışı yeni satır deftere girer", MAN,
-     DEFTER, '    "ors:secici.trial",\n    "bar:menu"\n'),
+     DEFTER, '    "ors:secici.trial",\n    "bar:menu",\n'),
     ("C2", "YESIL", "kontrol · ors'ta olmayan engel EN tipografik", ENGEL,
      "{ en: 'That item isn’t an identical copy.',", "{ en: \"That item isn't an identical copy.\","),
 ]

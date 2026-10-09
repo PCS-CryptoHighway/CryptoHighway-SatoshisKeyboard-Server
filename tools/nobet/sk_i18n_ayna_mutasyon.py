@@ -6,7 +6,7 @@ mutasyon DEPO AĞACINDA yapılır ve her adımdan sonra `git checkout HEAD --`
 ile geri alınır. Başlamadan önce ilgili yollar temiz olmalıdır (commit'siz iş
 kaybolmasın) — değilse sınav 2 döner.
 
-  T0 KONTROL — dokunulmamış ağaç                           → 7/7 yeşil (A6 ile, Blok 104)
+  T0 KONTROL — dokunulmamış ağaç                           → 8/8 yeşil (A6 Blok 104 · A7 çoğul Blok 166)
   T1 eski 244'lük katalog (origin/sk 6df614c7)              → A1 A2 A3 A4
   T2 bir TR değeri değişir                                  → A1 A4
   T3 manifest özgün belirteci `%@` → `%d`                   → A1 A4
@@ -174,9 +174,9 @@ def main():
     yakalanan = 0
     try:
         gecen, kirmizi, _ = kos(dict(os.environ))
-        ok = gecen == 7 and not kirmizi
+        ok = gecen == 8 and not kirmizi
         kacak += not ok
-        satirlar.append(f"T0 · KONTROL dokunulmamış ağaç → {'YEŞİL 7/7' if ok else f'KIRMIZI ✕ {sorted(kirmizi)}'}")
+        satirlar.append(f"T0 · KONTROL dokunulmamış ağaç → {'YEŞİL 8/8' if ok else f'KIRMIZI ✕ {sorted(kirmizi)}'}")
         for ad, tarif, fn, beklenen in MUTASYONLAR:
             env = dict(os.environ)
             try:

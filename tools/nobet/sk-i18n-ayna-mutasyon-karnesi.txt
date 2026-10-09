@@ -1,9 +1,9 @@
 SK I18N TOHUMU ↔ iOS · MUTASYON KARNESİ (2026-09-30)
 süit: tests/sk/i18n-tohum-ayna.test.ts
 
-T0 · KONTROL dokunulmamış ağaç → YEŞİL 7/7
+T0 · KONTROL dokunulmamış ağaç → YEŞİL 8/8
 T1 · eski 244'lük katalog geri döner
-    ✓ kırmızı ['A1', 'A2', 'A3', 'A4'] (beklenen ⊇ ['A1', 'A2', 'A3', 'A4'])
+    ✓ kırmızı ['A1', 'A2', 'A3', 'A4', 'A7'] (beklenen ⊇ ['A1', 'A2', 'A3', 'A4'])
       SyntaxError: Unexpected end of JSON input
 T2 · bir TR değeri değişir
     ✓ kırmızı ['A1', 'A4'] (beklenen ⊇ ['A1', 'A4'])

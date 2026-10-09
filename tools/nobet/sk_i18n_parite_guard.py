@@ -11,7 +11,7 @@ bir anahtar üç uygulamada birden kaybolur — ve i18next eksik anahtarda
 sessizce anahtarın adını ekrana basar. Kimse fark etmez, çünkü iki dil ayrı
 dosyalarda yaşar.
 
-═══ ALTI YASA ════════════════════════════════════════════════════════════════
+═══ SEKİZ YASA ════════════════════════════════════════════════════════════════
   I1 DOSYA — EN ve TR aynı grup dosyalarını taşır; her dosya düz bir
      {anahtar: dize} nesnesidir (iç içe nesne yok: 14 anahtar başka bir
      anahtarın önekidir, `keySeparator: false`).
@@ -34,6 +34,12 @@ dosyalarda yaşar.
      `grup:anahtar`, EN'de VE TR'de var (TR'si yoksa bu defter değil,
      bekleyen'dir), yinelenmez, bekleyen ile kesişmez. Liste tüketiciyi
      değiştirmez (TR gösterilir); onay = okuyanın satırı listeden çıkarması.
+  I8 ÇOĞUL — manifest › `i18n.cogul` = {"grup:K": "pN"} (Blok 166, i18next
+     v4): her girdi için EN ve TR'de `K_one` + `K_other` var, çıplak K yok;
+     `{{pN}}` iki biçimde de geçer; one/other aynı `{{pN}}` kümesi; EN one ≠
+     other (tekil gerçek), TR one = other (Türkçede sayıdan sonra ad tekil).
+     `_one`/`_other` ile biten her anahtar `cogul`da ilanlıdır (ilansız çoğul
+     eki, i18next'in sessizce seçtiği yetim biçimdir).
 
 ⚠ ÖLÇÜLEMEDİ ≠ TEMİZ: EN klasörü ya da manifest yoksa nöbet 2 döner.
 ⚠ iOS ile fark bu nöbetin değil: `tests/sk/i18n-tohum-ayna.test.ts` (A1–A5)
@@ -129,6 +135,42 @@ def main() -> int:
         if o in bekleyen_tr:
             ihlaller.append(f"I7 ONAYSIZ: {o} bekleyen'de de var (iki defter kesişemez)")
 
+    # ── I8 · çoğul ───────────────────────────────────────────────────────
+    try:
+        cogul = dict(_m.get("cogul") or {})
+    except (AttributeError, TypeError, ValueError):
+        cogul = {}
+        ihlaller.append("I8 ÇOĞUL: manifest › i18n.cogul nesne değil")
+    for gk, p in sorted(cogul.items()):
+        g, _, k = gk.partition(":")
+        if not g or not k or not isinstance(p, str) or not re.fullmatch(r"p\d+", p):
+            ihlaller.append(f"I8 ÇOĞUL: {gk!r} → {p!r} `grup:anahtar` → `pN` değil")
+            continue
+        bicim = {}
+        for dil in DILLER:
+            d = katalog[dil].get(g, {})
+            if k in d:
+                ihlaller.append(f"I8 ÇOĞUL: {dil}/{gk} çıplak anahtar duruyor (yalnız _one/_other)")
+            bir, cok = d.get(f"{k}_one"), d.get(f"{k}_other")
+            if not isinstance(bir, str) or not isinstance(cok, str):
+                ihlaller.append(f"I8 ÇOĞUL: {dil}/{gk} _one/_other eksik")
+                continue
+            bicim[dil] = (bir, cok)
+            if sorted(set(YER.findall(bir))) != sorted(set(YER.findall(cok))):
+                ihlaller.append(f"I8 ÇOĞUL: {dil}/{gk} one/other yer tutucu kümesi farklı")
+            if "{{" + p + "}}" not in bir or "{{" + p + "}}" not in cok:
+                ihlaller.append(f"I8 ÇOĞUL: {dil}/{gk} sayı yer tutucusu {{{{{p}}}}} yok")
+        if "en" in bicim and bicim["en"][0] == bicim["en"][1]:
+            ihlaller.append(f"I8 ÇOĞUL: en/{gk} one = other (EN tekil yok)")
+        if "tr" in bicim and bicim["tr"][0] != bicim["tr"][1]:
+            ihlaller.append(f"I8 ÇOĞUL: tr/{gk} one ≠ other (TR sayıdan sonra ad tekil)")
+    for dil in DILLER:
+        for g, d in sorted(katalog[dil].items()):
+            for k in d:
+                m = re.fullmatch(r"(.*)_(one|other)", k)
+                if m and f"{g}:{m.group(1)}" not in cogul:
+                    ihlaller.append(f"I8 ÇOĞUL: {dil}/{g}:{k} çoğul eki cogul'da ilansız")
+
     yer_tutuculu: set[str] = set()
     for g in sorted(en_g | tr_g):
         en = katalog["en"].get(g, {})
@@ -192,7 +234,7 @@ def main() -> int:
 
     toplam = sum(len(d) for d in katalog["en"].values())
     print(f"✅ SK I18N PARİTE TUTUYOR — {toplam - len(bekleyen_tr)}/{toplam} anahtar EN+TR · "
-          f"TR bekleyen {len(bekleyen_tr)} · TR onaysız {len(onaysiz_tr)} · {len(en_g)} grup · "
+          f"TR bekleyen {len(bekleyen_tr)} · TR onaysız {len(onaysiz_tr)} · çoğul {len(cogul)} · {len(en_g)} grup · "
           f"boş 0 · yer tutuculu {len(yer_tutuculu)} (EN=TR).")
     return 0
 

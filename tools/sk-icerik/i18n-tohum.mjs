@@ -41,6 +41,21 @@
  *   (her girdi EN'de ve TR'de olmalı, bekleyen'le kesişmemeli; bayat girdi
  *   hata — sessizce budanmaz). Onay = okuyan oturumun satırı listeden çıkarması.
  *
+ * ═══ ÇOĞUL (Blok 166, 2026-10-09) ═══════════════════════════════════════
+ *   iOS `.strings` tekil/çoğul ayıramaz ("1 relics"). Sayı taşıyan anahtar
+ *   katalogda i18next v4 çifti olarak durur: `K_one` + `K_other`, çıplak K
+ *   YOK. Liste manifest › `i18n.cogul` = {"grup:K": "pN"} (pN = sayıyı söyleyen
+ *   yer tutucu; tüketici `t(K, { pN: n, count: n })`). `cogul` iOS'tan TÜREMEZ:
+ *   betik onu mevcut manifestten TAŞIR ve denetler (her girdi için diskte EN
+ *   ve TR'de `K_one` + `K_other` var, K yok, `{{pN}}` iki biçimde de geçer;
+ *   bayat girdi hata). Tohumda iOS `sk.<grup>.K` → `K_other` (aynı yer tutucu
+ *   çevirimi; yerTutucu girdisi `grup:K_other`); `K_one` iOS'ta YOK, Server'da
+ *   doğar: diskten alınır, yerTutucu listesi `_other`ınkiyle aynıdır (dizedeki
+ *   `{{pN}}` sırası aynı olmalı, değilse hata). iOS'ta K hiç yoksa
+ *   "ölçülemedi" hatası (sessiz geçiş yok). Server'da doğan grupta (`train`)
+ *   çift sıradan disk anahtarıdır; girdi yine `cogul`da durur ve denetlenir.
+ *   Ayna (iOS) yönü: `.strings` K = `_other`, stringsdict one/other.
+ *
  * ═══ SERVER'DA DOĞAN GRUPLAR (TS-3, 2026-10-02) ═════════════════════════
  *   `SERVER_DOGUMLU` gruplarının metni iOS'ta değil BURADA doğar (yön baştan
  *   Server → iOS; ör. `train` — TRAIN-MIMARI-NOTU §3.10). Betik onları iOS'tan
@@ -140,11 +155,46 @@ function kaynakIzi() {
   }
 }
 
+/** `{{pN}}` görünüş sırası (yerTutucu listesi bu sırayla eşlenir). */
+const pSirasi = (v) => [...v.matchAll(/\{\{p(\d+)\}\}/g)].map((m) => m[1]).join(',');
+
+/** `i18n.cogul` mevcut manifestten taşınır (iOS'tan türemez) ve diske karşı denetlenir; bayat girdi hatadır. */
+function cogulDefteri() {
+  const mevcut = existsSync(MANIFEST) ? JSON.parse(readFileSync(MANIFEST, 'utf8')).i18n?.cogul : undefined;
+  const defter = mevcut && typeof mevcut === 'object' && !Array.isArray(mevcut) ? mevcut : {};
+  const disk = {}; // dil → grup → içerik
+  const oku = (dil, grup) => {
+    const yol = join(CIKTI, dil, `${grup}.json`);
+    return ((disk[dil] ??= {})[grup] ??= existsSync(yol) ? JSON.parse(readFileSync(yol, 'utf8')) : {});
+  };
+  for (const [girdi, p] of Object.entries(defter)) {
+    const i = girdi.indexOf(':');
+    if (i <= 0) throw new Error(`cogul: \`grup:anahtar\` değil: ${JSON.stringify(girdi)}`);
+    if (!/^p\d+$/.test(p)) throw new Error(`cogul: ${girdi} sayı yer tutucusu \`pN\` değil: ${JSON.stringify(p)}`);
+    const [grup, anahtar] = [girdi.slice(0, i), girdi.slice(i + 1)];
+    for (const dil of DILLER) {
+      const d = oku(dil, grup);
+      if (anahtar in d) throw new Error(`cogul: ${dil}/${girdi} çıplak anahtar diskte duruyor (yalnız _one/_other olur)`);
+      for (const ek of ['_one', '_other']) {
+        const v = d[`${anahtar}${ek}`];
+        if (typeof v !== 'string') throw new Error(`cogul: ${dil}/${girdi}${ek} diskte yok (bayat defter)`);
+        if (!v.includes(`{{${p}}}`)) throw new Error(`cogul: ${dil}/${girdi}${ek} sayı yer tutucusu {{${p}}} geçmiyor`);
+      }
+      if (pSirasi(d[`${anahtar}_one`]) !== pSirasi(d[`${anahtar}_other`])) {
+        throw new Error(`cogul: ${dil}/${girdi} _one ile _other yer tutucu sırası farklı (özgün liste ortak)`);
+      }
+    }
+  }
+  return { defter, disk };
+}
+
 function cikar() {
+  const cogul = cogulDefteri();
   const katalog = {}; // dil → grup → {anahtar: değer}
   const yerTutucu = {}; // "grup:anahtar" → {en: [...], tr: [...]}
   const sayilar = {};
-  const anahtarlar = {}; // dil → Set("grup:anahtar")
+  const anahtarlar = {}; // dil → Set("grup:anahtar") — iOS adıyla (çoğulda K)
+  const cogulBir = { en: 0, tr: 0 }; // iOS gruplarında Server'da doğan `_one` sayısı
   for (const dil of DILLER) {
     katalog[dil] = {};
     const gorulen = new Set();
@@ -156,12 +206,35 @@ function cikar() {
       gorulen.add(tam);
       if (!geri.length) throw new Error(`${dil}: grupsuz anahtar ${tam}`);
       const anahtar = geri.join('.');
+      if (/_(one|other)$/.test(anahtar) && `${grup}:${anahtar.replace(/_(one|other)$/, '')}` in cogul.defter) {
+        throw new Error(`${dil}: iOS ${tam} çoğul eki taşıyor — iOS'ta yalnız K durur (stringsdict ayna işidir)`);
+      }
       const { yeni, ozgun } = yerTutucuya(deger);
-      if (ozgun.length) (yerTutucu[`${grup}:${anahtar}`] ??= {})[dil] = ozgun;
-      (katalog[dil][grup] ??= {})[anahtar] = yeni;
+      if (`${grup}:${anahtar}` in cogul.defter) {
+        // ÇOĞUL: iOS K → `K_other`; `K_one` Server'da doğar (diskten), özgün liste ortak.
+        const bir = cogul.disk[dil][grup][`${anahtar}_one`];
+        if (ozgun.length) {
+          (yerTutucu[`${grup}:${anahtar}_one`] ??= {})[dil] = ozgun;
+          (yerTutucu[`${grup}:${anahtar}_other`] ??= {})[dil] = ozgun;
+        }
+        if (pSirasi(bir) !== pSirasi(yeni)) throw new Error(`cogul: ${dil}/${grup}:${anahtar}_one yer tutucu sırası iOS K ile farklı`);
+        (katalog[dil][grup] ??= {})[`${anahtar}_one`] = bir;
+        katalog[dil][grup][`${anahtar}_other`] = yeni;
+        cogulBir[dil]++;
+      } else {
+        if (ozgun.length) (yerTutucu[`${grup}:${anahtar}`] ??= {})[dil] = ozgun;
+        (katalog[dil][grup] ??= {})[anahtar] = yeni;
+      }
       anahtarlar[dil].add(`${grup}:${anahtar}`);
     }
-    sayilar[dil] = gorulen.size;
+    // iOS'tan tohumlanan grupta ilanlı çoğulun K'si iOS'ta yoksa: sessiz geçiş yok.
+    for (const girdi of Object.keys(cogul.defter)) {
+      const grup = girdi.slice(0, girdi.indexOf(':'));
+      if (!SERVER_DOGUMLU.includes(grup) && !anahtarlar[dil].has(girdi)) {
+        throw new Error(`ölçülemedi: cogul ${girdi} iOS ${dil} \`.strings\`te yok (sk.${girdi.replace(':', '.')})`);
+      }
+    }
+    sayilar[dil] = gorulen.size + cogulBir[dil];
   }
   // EN kaynaktır: TR'de olup EN'de olmayan anahtar kusurdur (uydurma ya da yetim).
   const yetim = [...anahtarlar.tr].filter((k) => !anahtarlar.en.has(k));
@@ -172,7 +245,7 @@ function cikar() {
   katalog.tr = Object.fromEntries(Object.keys(katalog.en).map((g) => [g, katalog.tr[g] ?? {}]));
   serverGruplariniEkle(katalog, yerTutucu, sayilar);
   const onaysiz = onaysizDefteri(katalog, bekleyen);
-  return { katalog, yerTutucu, sayilar, bekleyen, onaysiz };
+  return { katalog, yerTutucu, sayilar, bekleyen, onaysiz, cogul: cogul.defter };
 }
 
 /** `i18n.onaysiz.tr` mevcut manifestten taşınır (iOS'tan türemez) ve denetlenir; bayat girdi hatadır. */
@@ -228,7 +301,7 @@ function serverGruplariniEkle(katalog, yerTutucu, sayilar) {
   }
 }
 
-function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz }) {
+function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz, cogul }) {
   const gruplar = Object.keys(katalog.en);
   return {
     uretim: 'tools/sk-icerik/i18n-tohum.mjs',
@@ -246,6 +319,8 @@ function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz }) {
       yuzde: 'yerTutucu listesindeki anahtarlarda iOS `%%` ↔ JSON `%`; yer tutucusuz dizede `%` aynen',
       bekleyen: 'iOS TR karşılığı yoksa TR dosyasına yazılmaz; `bekleyen.tr` listesinde durur (tüketici EN gösterir)',
       onaysiz: 'TR\'si var ama onayı yok (yazan onaylamaz, KARAR 23/81): TR dosyasında durur, tüketici TR gösterir; `onaysiz.tr` defteri iOS\'tan türemez, tohum taşır; onay = okuyanın satırı listeden çıkarması; bekleyen ile kesişmez',
+      cogul:
+        "i18next v4 çoğul (Blok 166): `K_one` + `K_other`, çıplak K yok; `cogul` = {\"grup:K\": \"pN\"} sayıyı söyleyen yer tutucu, tüketici t(K, { pN: n, count: n }) çağırır. iOS karşılığı: `.strings` K = `_other`, stringsdict one/other — ayna yazar. `_one` iOS'tan tohumlanmaz, Server'da doğar (tohum diskten taşır). TR one = other (Türkçede sayıdan sonra ad tekil); TR `_one` yeni satırdır → `onaysiz.tr`, TR `_other` okunmuş eski TR ile bayt bayt aynı → deftere girmez",
     },
     diller: DILLER,
     serverDogumlu: SERVER_DOGUMLU,
@@ -253,6 +328,7 @@ function manifestI18n({ katalog, yerTutucu, sayilar, bekleyen, onaysiz }) {
     grup: Object.fromEntries(gruplar.map((g) => [g, Object.keys(katalog.en[g]).length])),
     bekleyen: { tr: bekleyen },
     onaysiz: { tr: onaysiz },
+    cogul,
     yerTutucu,
   };
 }

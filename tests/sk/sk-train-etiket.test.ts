@@ -38,7 +38,9 @@ const BEKLENEN: Record<string, number> = {
   'p02.risk': 0,
   'p02.kesme': 0,
   'p02.kesme.kapanis': 0,
-  'p02.olcum': 3,
+  // Blok 166 çoğul: i18next v4 `_one/_other` (manifest › i18n.cogul, sayı = p1).
+  'p02.olcum_one': 3,
+  'p02.olcum_other': 3,
   'p02.kural': 1,
   'p02.kural.kanalTepe': 0,
   'p02.kural.kanalDip': 0,

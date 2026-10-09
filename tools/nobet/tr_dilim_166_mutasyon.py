@@ -1,0 +1,184 @@
+"""TR DİLİMİ · Blok 166 — mutasyon koşumu (2026-10-09; KARAR 57, 81, 52 · iOS Blok 156 çoğul işi).
+
+Dilimin dört parçası (`tests/sk/tr-dilim-166.test.ts`):
+  Y  TR "slot" → yuva (Sefer yuva adları …)
+  Q  ⓘ terminal "forge" → Quantum Reforge (EN + TR)
+  K  Classic KEYBOARD cins adı TR "Klavye" (`CINS_AD` · `cinsAd`)
+  C  çoğul: 8 i18n anahtarı i18next v4 `_one/_other` (manifest › `i18n.cogul`),
+     TR `_one` onaysız defterinde, Sefer `…Bir…` alanları (`SEFER_COGUL`)
+
+Nöbetler: jest süitleri (aşağıda) + `tools/nobet/sk_i18n_parite_guard.py` (I8 çoğul).
+`tests/sk/i18n-tohum-ayna.test.ts` iOS aynasını okur → `CHW_IOS_KOK` ortamda olmalı.
+
+Her mutasyon kararın bir maddesini bozar; BEKLENEN nöbet(ler)in HEPSİ kırmızı
+olmalı (yalnız "bir şey kırmızı" yetmez). Kontroller YEŞİL kalmalı. Eşleşmeyen
+değiştirme "UYGULANMADI" yazar ve karne kırmızıdır. Ağaç git ile DEĞİL yedekle
+geri alınır (commit'siz iş kaybolmasın): yedek önce diske (`*.MUTYEDEK`), her
+adımda `finally` ile geri; yarım kalan koşudan artık yedek açılışta geri yüklenir.
+
+Koşum (kendi test DB'si + kendi Redis'i + aynalanmış iOS kökü ortamda):
+  DATABASE_URL=…_test REDIS_URL=redis://127.0.0.1:<port> CHW_IOS_KOK=<iOS kökü> \\
+    python3 tools/nobet/tr_dilim_166_mutasyon.py
+  MUT_SADECE=M1,M2 yalnız seçilenleri koşar. Karne: tools/nobet/tr-dilim-166-mutasyon-karnesi.txt
+"""
+from __future__ import annotations
+
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+KARNE = Path(__file__).resolve().parent / "tr-dilim-166-mutasyon-karnesi.txt"
+NOBETLER = [
+    "tests/sk/tr-dilim-166.test.ts",
+    "tests/sk/i18n-tohum-ayna.test.ts",
+    "tests/sefer/sefer-hatti.test.ts",
+    "tests/i18n/content-hydrate.test.ts",
+    "tests/sk/i18n-boards-onaysiz.test.ts",
+    "tests/sk/i18n-tr-onay-124.test.ts",
+]
+GUARD = "tools/nobet/sk_i18n_parite_guard.py"
+SK = "src/content/sk"
+MAN = f"{SK}/index.json"
+SEFER = "src/features/sefer/sefer.icerik.ts"
+TOHUM = "tools/sk-icerik/i18n-tohum.mjs"
+HYDRATE = "src/core/i18n/content-hydrate.ts"
+
+# (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
+MUTASYONLAR = [
+    ("M1", "KIRMIZI", "C · EN _one = _other (tekil yok)", f"{SK}/i18n/en/arcade.json",
+     '"tahta.oyuncu_one": "{{p1}} player today"', '"tahta.oyuncu_one": "{{p1}} players today"',
+     {"tr-dilim-166", "i18n-tohum-ayna", "guard"}),
+    ("M2", "KIRMIZI", "C · çıplak K geri döner", f"{SK}/i18n/en/boards.json",
+     ' "puan_one": "{{p1}} pt",\n', ' "puan": "{{p1}} pts",\n "puan_one": "{{p1}} pt",\n',
+     {"guard", "i18n-tohum-ayna"}),
+    ("M3", "KIRMIZI", "C · cogul girdisi manifestten düşer", MAN,
+     '   "ors:merdiven.seviye": "p1",\n', '',
+     {"tr-dilim-166", "i18n-tohum-ayna", "guard"}),
+    ("M4", "KIRMIZI", "C · TR one ≠ other", f"{SK}/i18n/tr/ors.json",
+     '"merdiven.seviye_one": "{{p1}} seviye"', '"merdiven.seviye_one": "{{p1}} seviyeler"',
+     {"i18n-tohum-ayna", "guard"}),
+    ("M5", "KIRMIZI", "C · tohum iOS K'yi _one'a yazar", TOHUM,
+     "(katalog[dil][grup] ??= {})[`${anahtar}_one`] = bir;\n        katalog[dil][grup][`${anahtar}_other`] = yeni;",
+     "(katalog[dil][grup] ??= {})[`${anahtar}_one`] = yeni;\n        katalog[dil][grup][`${anahtar}_other`] = bir;",
+     {"i18n-tohum-ayna"}),
+    ("M6", "KIRMIZI", "C · Sefer donusAltBirEn silinir", SEFER,
+     "  donusAltBirEn: '{saat} hour without it. This is what the absence paid.',\n", "",
+     {"tr-dilim-166"}),
+    ("M7", "KIRMIZI", "C · K81 TR _one defterden düşer", MAN,
+     '    "arcade:tahta.oyuncu_one",\n', '',
+     {"tr-dilim-166"}),
+    ("M8", "KIRMIZI", "C · boards puan_one defterden düşer", MAN,
+     '    "boards:puan_one",\n', '',
+     {"tr-dilim-166", "i18n-boards-onaysiz"}),
+    ("M9", "KIRMIZI", "Y · Sefer SLOT_1 TR 'BİRİNCİ SLOT'", SEFER,
+     "tr: 'BİRİNCİ YUVA',", "tr: 'BİRİNCİ SLOT',",
+     {"tr-dilim-166"}),
+    ("M10", "KIRMIZI", "Q · terminal TR forge'a döner", f"{SK}/info-tr/terminal.icerik.tr.json",
+     "Quantum Reforge'a döner", "forge'a döner",
+     {"tr-dilim-166"}),
+    ("M11", "KIRMIZI", "K · CINS_AD boşalır", HYDRATE,
+     "  KEYBOARD: { tr: 'Klavye' },\n};", "};",
+     {"tr-dilim-166", "content-hydrate"}),
+    ("M12", "KIRMIZI", "K · cinsAd kaynak adı döner", HYDRATE,
+     "  return CINS_AD[itemCode]?.[dil] ?? name;", "  return name;",
+     {"tr-dilim-166", "content-hydrate"}),
+    ("C1", "YESIL", "kontrol · deftere çoğul dışı yeni satır", MAN,
+     '    "train:p02.olcum_one"\n', '    "train:p02.olcum_one",\n    "bar:menu"\n',
+     set()),
+    ("C2", "YESIL", "kontrol · Sefer çoğul dışı EN metin", SEFER,
+     "kalibrasyonGoldRetEn: 'Gold does not move this counter. Chains do.'",
+     "kalibrasyonGoldRetEn: 'Gold does not move this counter. Only chains do.'",
+     set()),
+]
+
+
+def yedek_yolu(p: Path) -> Path:
+    return p.with_name(p.name + ".MUTYEDEK")
+
+
+def artik_geri_yukle() -> None:
+    for p in KOK.rglob("*.MUTYEDEK"):
+        if "node_modules" in p.parts:
+            continue
+        hedef = p.with_name(p.name[: -len(".MUTYEDEK")])
+        shutil.move(str(p), str(hedef))
+        print(f"  ↺ yarım kalan mutasyon geri yüklendi: {hedef.relative_to(KOK)}")
+
+
+def kos() -> tuple[set[str], str]:
+    """Kırmızı nöbet adları + jest `Tests:` satırı."""
+    r = subprocess.run(
+        ["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", "--verbose=false", *NOBETLER],
+        cwd=KOK, capture_output=True, text=True, stdin=subprocess.DEVNULL,
+    )
+    cikti = r.stdout + r.stderr
+    kirmizi = {Path(m).name.removesuffix(".test.ts") for m in re.findall(r"^FAIL\s+(\S+)", cikti, re.M)}
+    if r.returncode != 0 and not kirmizi:
+        kirmizi.add("jest?")
+    sayim = next((l.strip() for l in cikti.splitlines() if l.strip().startswith("Tests:")), "Tests: ?")
+    g = subprocess.run([sys.executable, str(KOK / GUARD)], cwd=KOK, capture_output=True, text=True)
+    if g.returncode != 0:
+        kirmizi.add("guard")
+    return kirmizi, sayim
+
+
+def main() -> int:
+    if not os.environ.get("DATABASE_URL", "").split("?")[0].endswith("_test"):
+        print("ÖLÇÜLEMEDİ: DATABASE_URL bir *_test veritabanı değil")
+        return 2
+    if not os.environ.get("CHW_IOS_KOK"):
+        print("ÖLÇÜLEMEDİ: CHW_IOS_KOK yok (ayna nöbeti bu dalın aynasıyla koşmalı)")
+        return 2
+    artik_geri_yukle()
+    karne: list[str] = ["TR DİLİMİ · Blok 166 · MUTASYON KARNESİ", f"nöbetler: {', '.join(NOBETLER)} + {GUARD}", ""]
+    kirmizi, sayim = kos()
+    karne.append(f"M0    taban                                         bekle=YESIL   sonuc={'YESIL' if not kirmizi else 'KIRMIZI ' + str(sorted(kirmizi))}  {sayim}")
+    if kirmizi:
+        karne.append("TABAN KIRMIZI — mutasyon karnesi anlamsız")
+        KARNE.write_text("\n".join(karne) + "\n", encoding="utf-8")
+        print("\n".join(karne))
+        return 1
+    tuttu = kacirdi = uygulanmadi = 0
+    sadece = {a for a in os.environ.get("MUT_SADECE", "").split(",") if a}
+    secili = [m for m in MUTASYONLAR if not sadece or m[0] in sadece]
+    for ad, bekle, kural, dosya, eski, yeni, beklenen in secili:
+        p = KOK / dosya
+        metin = p.read_text(encoding="utf-8")
+        if metin.count(eski) != 1:
+            uygulanmadi += 1
+            karne.append(f"{ad:5} {kural:44} bekle={bekle:7} sonuc=UYGULANMADI  !!! ESLESMEDI — KANIT DEGIL !!!")
+            continue
+        shutil.copy2(p, yedek_yolu(p))
+        try:
+            p.write_text(metin.replace(eski, yeni), encoding="utf-8")
+            kirmizi, sayim = kos()
+        finally:
+            shutil.move(str(yedek_yolu(p)), str(p))
+        if bekle == "YESIL":
+            ok = not kirmizi
+        else:
+            ok = bool(kirmizi) and beklenen <= kirmizi
+        sonuc = "YESIL" if not kirmizi else "KIRMIZI"
+        tuttu += ok
+        kacirdi += not ok
+        eksik = sorted(beklenen - kirmizi) if bekle == "KIRMIZI" else []
+        karne.append(
+            f"{ad:5} {kural:44} bekle={bekle:7} sonuc={sonuc:7}  {'TUTTU' if ok else '!!! KACIRDI !!!'}  "
+            f"kırmızı {sorted(kirmizi)}{f' · beklenen eksik {eksik}' if eksik else ''}  {sayim}"
+        )
+    kirmizi, sayim = kos()
+    karne.append(f"M0'   geri alındı, taban                             bekle=YESIL   sonuc={'YESIL' if not kirmizi else 'KIRMIZI ' + str(sorted(kirmizi))}  {sayim}")
+    if kirmizi:
+        kacirdi += 1
+    karne += ["", f"TUTTU {tuttu}/{len(secili)} · KACIRDI {kacirdi} · UYGULANMADI {uygulanmadi}"]
+    KARNE.write_text("\n".join(karne) + "\n", encoding="utf-8")
+    print("\n".join(karne))
+    return 0 if kacirdi == 0 and uygulanmadi == 0 else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -17,6 +17,16 @@
  *   A6 onaysız TR gerçektir (Blok 104, KARAR 81): `onaysiz.tr`deki anahtar iOS
  *      EN'de, iOS TR'de ve TR JSON'da VAR; bekleyen'de YOK (onaysız = "TR var,
  *      onay yok"; bekleyen = "TR yok" — iki defter kesişmez, yazan onaylamaz)
+ *   A7 çoğul (Blok 166): manifest › `i18n.cogul` = {"grup:K": "pN"}. Katalogda
+ *      K yok; `K_one` + `K_other` EN'de ve TR'de var (i18next v4). EN one ≠
+ *      other (tekil gerçek: "1 roll"), TR one = other (Türkçe sayıdan sonra ad
+ *      tekildir), one/other aynı `{{pN}}` kümesi, ilan edilen pN değerde var;
+ *      `_one`/`_other` ile biten her anahtar `cogul`da ilanlı.
+ *
+ * Çoğul eşlemesi (A2/A4/A6): iOS `.strings` K = katalog `K_other` (ayna K'yi
+ * `.strings`e `_other` olarak, one/other'ı stringsdict'e yazar). `K_one`
+ * iOS'tan tohumlanmaz, Server'da doğar: A2 sayımı iOS'tan tohumlanan
+ * gruplardaki her çoğul için +1 (Server'da doğan grupta zaten disk sayımında).
  *
  * Server'da doğan gruplar (manifest › `i18n.serverDogumlu`, ör. `train` — TS-3
  * 2026-10-02): metin iOS'ta değil Server'da doğar; A2/A3 iOS sayımını onlarsız
@@ -96,6 +106,11 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
   const iosGrubu = (tam: string) => !serverDogumlu.includes(tam.split('.')[1]);
   const iosSay = (dil: Dil) => [...ios[dil].keys()].filter(iosGrubu).length;
   const serverSay = serverDogumlu.reduce((t, g) => t + Object.keys(katalog.en[g] ?? {}).length, 0);
+  const cogul: Record<string, string> = manifest.cogul ?? {};
+  /** iOS'tan tohumlanan gruplarda Server'da doğan `_one` sayısı (Server'da doğan grup disk sayımında). */
+  const birSay = Object.keys(cogul).filter((gk) => !serverDogumlu.includes(gk.slice(0, gk.indexOf(':')))).length;
+  /** iOS K → katalog anahtarı: çoğulsa `K_other` (ayna K'yi `.strings`e `_other`dan yazar). */
+  const katalogAnahtari = (g: string, k: string) => (`${g}:${k}` in cogul ? `${k}_other` : k);
 
   it('A1 · üretici --denetle: çıkış 0, fark 0, anahtar farkı 0', () => {
     const argv = [TOHUM, '--denetle', ...(IOS_REF ? ['--ref', IOS_REF] : [])];
@@ -112,8 +127,11 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
   it('A2 · sayım: iOS (+ Server\'da doğan) = manifest = EN JSON; TR JSON + bekleyen = EN', () => {
     expect(iosSay('en')).toBeGreaterThan(0);
     // Server'da doğan grup iki dilde birlikte doğar (bekleyen yok): TR sayımına da aynen eklenir.
-    expect({ manifest: manifest.anahtar, enJson: say('en'), trJsonArtiBekleyen: say('tr') + bekleyen.length, iosTr: iosSay('tr') + serverSay })
-      .toEqual({ manifest: iosSay('en') + serverSay, enJson: iosSay('en') + serverSay, trJsonArtiBekleyen: iosSay('en') + serverSay, iosTr: say('tr') });
+    // Çoğul (Blok 166): iOS K → `K_one` + `K_other`; `_one` Server'da doğar (+birSay, iki dilde).
+    expect(birSay).toBeGreaterThan(0);
+    const beklenen = iosSay('en') + serverSay + birSay;
+    expect({ manifest: manifest.anahtar, enJson: say('en'), trJsonArtiBekleyen: say('tr') + bekleyen.length, iosTr: iosSay('tr') + serverSay + birSay })
+      .toEqual({ manifest: beklenen, enJson: beklenen, trJsonArtiBekleyen: beklenen, iosTr: say('tr') });
   });
 
   it('A3 · grup kümesi: iOS (+ Server\'da doğan) = EN dosyaları = TR dosyaları = manifest', () => {
@@ -129,7 +147,7 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
     const ayrisan: string[] = [];
     for (const [tam, ham] of ios[dil]) {
       const [, g, ...geri] = tam.split('.');
-      const k = geri.join('.');
+      const k = katalogAnahtari(g, geri.join('.'));
       const deger = katalog[dil][g]?.[k];
       if (deger === undefined) {
         ayrisan.push(`${tam}: JSON'da yok`);
@@ -152,11 +170,43 @@ describe('SK i18n tohumu ↔ iOS sk.* (fark 0)', () => {
     const ayrisan = onaysiz
       .map((o) => {
         const [g, k] = [o.slice(0, o.indexOf(':')), o.slice(o.indexOf(':') + 1)];
-        const tam = `sk.${g}.${k}`;
+        // Çoğul `K_one`/`K_other` iOS'ta K adıyla durur (stringsdict ayna işidir).
+        const taban = k.replace(/_(one|other)$/, '');
+        const tam = `sk.${g}.${`${g}:${taban}` in cogul ? taban : k}`;
         const iosGrubuDegil = !iosGrubu(tam);
         return [o, iosGrubuDegil || ios.en.has(tam), iosGrubuDegil || ios.tr.has(tam), k in (katalog.tr[g] ?? {}), bekleyen.includes(o)];
       })
       .filter((s) => s.slice(1).join() !== 'true,true,true,false');
+    expect(ayrisan).toEqual([]);
+  });
+
+  it('A7 · çoğul: K yok; K_one + K_other EN/TR; EN one ≠ other; TR one = other; aynı {{pN}}; pN ilanlı; ilansız _one/_other yok', () => {
+    const girdiler = Object.entries(cogul);
+    expect(girdiler.length).toBeGreaterThan(0);
+    const yer = (s: string | undefined) => [...new Set((s ?? '').match(/\{\{p\d+\}\}/g) ?? [])].sort();
+    const ayrisan: string[] = [];
+    for (const [gk, p] of girdiler) {
+      const [g, k] = [gk.slice(0, gk.indexOf(':')), gk.slice(gk.indexOf(':') + 1)];
+      for (const dil of DILLER) {
+        const d = katalog[dil][g] ?? {};
+        if (k in d) ayrisan.push(`${dil}/${gk}: çıplak K duruyor`);
+        const [bir, cok] = [d[`${k}_one`], d[`${k}_other`]];
+        if (bir === undefined || cok === undefined) {
+          ayrisan.push(`${dil}/${gk}: _one/_other eksik`);
+          continue;
+        }
+        if (yer(bir).join() !== yer(cok).join()) ayrisan.push(`${dil}/${gk}: one ${yer(bir)} ≠ other ${yer(cok)}`);
+        if (!/^p\d+$/.test(p) || !bir.includes(`{{${p}}}`) || !cok.includes(`{{${p}}}`)) ayrisan.push(`${dil}/${gk}: sayı yer tutucusu {{${p}}} yok`);
+        if (dil === 'en' && bir === cok) ayrisan.push(`en/${gk}: one = other (tekil yok)`);
+        if (dil === 'tr' && bir !== cok) ayrisan.push(`tr/${gk}: one ≠ other (TR sayıdan sonra tekil)`);
+      }
+    }
+    for (const dil of DILLER)
+      for (const [g, d] of Object.entries(katalog[dil]))
+        for (const k of Object.keys(d)) {
+          const m = k.match(/^(.*)_(one|other)$/);
+          if (m && !(`${g}:${m[1]}` in cogul)) ayrisan.push(`${dil}/${g}:${k}: cogul'da ilansız`);
+        }
     expect(ayrisan).toEqual([]);
   });
 });

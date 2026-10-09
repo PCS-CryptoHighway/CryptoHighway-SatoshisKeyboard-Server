@@ -44,6 +44,8 @@
  "kilitten": "lock {{p1}} → close {{p2}}",
  "tahta": "ARCADE BOARD · TODAY",
  "tahta.bos": "EMPTY · NO PLAYERS TODAY",
- "tahta.oyuncu": "{{p1}} players today",
- "tahta.tur": "{{p1}} rounds"
+ "tahta.oyuncu_one": "{{p1}} player today",
+ "tahta.oyuncu_other": "{{p1}} players today",
+ "tahta.tur_one": "{{p1}} round",
+ "tahta.tur_other": "{{p1}} rounds"
 }
