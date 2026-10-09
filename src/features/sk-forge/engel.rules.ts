@@ -188,8 +188,10 @@ const dolar = (usd: number, dil: ParaDili) => sanalDolarMetni(Math.round(usd * P
  * Oyuncunun okuduğu tek satır, EN + TR. Master satırlarının EN'i
  * `capProblem`le BİREBİR (test). T18: mekaniğin adı Quantum Reforge; fiil
  * "reforge". TR'de Master/Scroll adları çevrilmez (kanonik ad); eşya TR'de
- * klavye, "Deneme klavyeleri" (KARAR 57 d) — nadirlik sözlü özel ad
- * ("Paragon Keyboard", MASTER_TIER) ve Satoshi's Keyboard kalır.
+ * klavye, "Deneme klavyeleri" (KARAR 57 d); Satoshi's Keyboard kalır.
+ * MASTER_TIER cümlesi de klavye der ("Paragon klavye için…"): EN cins isim
+ * ("A Paragon keyboard"), eşya adı olarak basılmaz — RC-I9 istisnası bu satır
+ * için kalktı (Blok 140 denetimi SOR-2, Blok 146).
  */
 export function engelMetni(e: Engel): { en: string; tr: string } {
   switch (e.kod) {
@@ -217,7 +219,7 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
       }
     case 'MASTER_TIER': {
       const t = tierName(e.kademe as Tier)
-      return { en: `A ${t} keyboard needs a ${t} Master first.`, tr: `${t} Keyboard için önce ${t} Master gerekir.` }
+      return { en: `A ${t} keyboard needs a ${t} Master first.`, tr: `${t} klavye için önce ${t} Master gerekir.` }
     }
     case 'MATERIAL_REQUIRED':
       return {
