@@ -1,0 +1,18 @@
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       49 passed, 49 total
+T1    K81c · 140 onaylı ors satırı deftere döndü bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 46 passed, 49 total
+T2    K81c · 140 onaylı boards satırı deftere  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 44 passed, 49 total
+T3    K81c · 140 onaylı events:soru deftere    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 45 passed, 49 total
+T4    K81 · yazılan secici.trial defterden düştü bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 48 passed, 49 total
+T5    K81c · onaylı TR değişti, deftere girmedi bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 46 passed, 49 total
+T6    SOR-2 geri · MASTER_TIER Keyboard için   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 47 passed, 49 total
+T7    SOR-2 · MASTER_TIER EN değişti           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 48 passed, 49 total
+T8    SOR-3 geri · secici.trial edilmez        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 46 passed, 49 total
+T9    SOR-3 · kardeş i18n satırı edilmez       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 46 passed, 49 total
+T10   SOR-3 · ⓘ satırı edilmez                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 48 passed, 49 total
+T11   SOR-3 · engelMetni TRIAL edilmez         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 47 passed, 49 total
+T12   Not-3 geri · TRIAL EN tipografik         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 48 passed, 49 total
+T13   Not-3 geri · LEGEND_LOST EN tipografik   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 48 passed, 49 total
+C1    kontrol · 140 dışı yeni satır deftere girer bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       49 passed, 49 total
+C2    kontrol · ors'ta olmayan engel EN tipografik bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       49 passed, 49 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       49 passed, 49 total
+TUTTU 15/15 · KACIRDI 0 · UYGULANMADI 0

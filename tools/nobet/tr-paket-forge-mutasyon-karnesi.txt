@@ -4,7 +4,7 @@ T2    77b · ⓘ tür adı tuş kapağına döndü       bekle=KIRMIZI sonuc=KIR
 T3    82b · katalog oran label i18n'den sapar  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
 T4    82b · TR oran başka nadirlik sözü        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
 T5    82b · TR Scroll çoğul eki                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
-T6    82e · oran onaysız defterinden düştü     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
+T6    82e/K81c · onaylı oran deftere geri girdi bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
 T7    82a · TR paket adı EN kaldı              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total
 T8    82c · ⓘ TR cümlede EN paket adı          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
 T9    83a · NO_COPY_SCROLL kaynaksız           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 73 passed, 75 total

@@ -8,7 +8,7 @@ T6    tek söz · bildirim şablonu bu sefer      bekle=KIRMIZI sonuc=KIRMIZI  T
 T7    K44 · Train dışı yeni bu sefer           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
 T8    sıra · events:soru TR eski sıra          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
 T9    sıra · yerTutucu sırasız %@              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       5 failed, 75 passed, 80 total
-T10   K81 · events:soru onaysızdan düştü       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
+T10   K81c · onaylı events:soru deftere döndü  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
 T11   sıra · batarya TR yer değişti            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 77 passed, 80 total
 T12   ayna · TR Server'da değişti iOS'ta değil bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 76 passed, 80 total
 C1    kontrol · BOS_KESIM_OZETI yorumu         bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       80 passed, 80 total

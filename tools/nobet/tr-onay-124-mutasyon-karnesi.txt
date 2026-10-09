@@ -1,30 +1,15 @@
-# Blok 127 · TR onay uygulaması — mutasyon karnesi (2026-10-09, sk-tr-onay-124 @ 0fefae7b + nöbet O1 gevşetmesi; CHW_IOS_KOK=IOS-olcum-127)
 M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       38 passed, 38 total
 T1    K81c · onaylı satır deftere geri girdi   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
 T2    K81c · onaylı TR değişti, deftere girmedi bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
-T3    DÜZELT-1 geri · CryptoMarket             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
+T3    DÜZELT-1 geri · CryptoMarket             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 34 passed, 38 total
 T4    K57 · kardeş satır başka söz             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 34 passed, 38 total
-T5    DÜZELT-2 geri · {{p1}} SIRADA            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
-T6    K81 · yazılan DÜZELT defterden düştü     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
-T7    K81 · events:soru defterden düştü        bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 36 passed, 38 total
+T5    DÜZELT-2 geri · {{p1}} SIRADA            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 34 passed, 38 total
+T6    K81c · 140 onaylı DÜZELT deftere döndü   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
+T7    K81c · 140 onaylı events:soru deftere    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 36 passed, 38 total
 T8    K81c · onaylı ors TR değişti             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 34 passed, 38 total
 T9    B2 · onaylı boards satırı deftere girdi  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
 T10   K81c · onaylı paket adı deftere girdi    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 35 passed, 38 total
-C1    kontrol · defter sırası değişir          bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       38 passed, 38 total
+C1    kontrol · 124 dışı yeni satır öne girer  bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       38 passed, 38 total
 C2    kontrol · 124 dışı yeni satır deftere girer bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       38 passed, 38 total
 M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       38 passed, 38 total
 TUTTU 12/12 · KACIRDI 0 · UYGULANMADI 0
-
-# Çapası taşınan eski karneler (alt küme)
-== tr_tek_cumle T10
-T10   K81 · events:soru onaysızdan düştü       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 79 passed, 80 total
-TUTTU 1/1 · KACIRDI 0 · UYGULANMADI 0
-== tr_paket_forge T6
-T6    82e/K81c · onaylı oran deftere geri girdi bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 74 passed, 75 total
-TUTTU 1/1 · KACIRDI 0 · UYGULANMADI 0
-== sk_i18n_mutasyon (I7)
-SONUÇ: 23/23 mutasyon yakalandı · kontrol + mutasyon kaçağı 0
-== sk_i18n_ayna_mutasyon (A6)
-T6 · iOS TR'si olan anahtar bekleyen'e alınır
-T10 · onaysız anahtarın TR JSON satırı silinir
-SONUÇ: 12/12 mutasyon yakalandı · kontrol + mutasyon kaçağı 0 · ağaç geri alındı: EVET
