@@ -45,7 +45,7 @@ import { SK_TRAIN_BAYRAGI } from '../../src/features/sk-train/train.route';
 import { HomeDtoSemasi, IlerlemeDtoSemasi, YollarDtoSemasi, zarf } from '../../src/features/sk-train/train.schema';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 const DAY = 86_400_000;
 const IZ = 'UCT88WB1';
@@ -402,7 +402,7 @@ describe('İ · GET /ilerleme', () => {
     expect(r.kisiselSure).toEqual({ olcum: 5, ortalamaMs: 4200, medyanMs: 4000 });
   });
 
-  itGercekSaat('sefer geçmişi (yeniden eskiye, VOID dahil gerçek kayıt) + ders başına ilerleme', async () => {
+  it('sefer geçmişi (yeniden eskiye, VOID dahil gerçek kayıt) + ders başına ilerleme', async () => {
     const u = await kullanici('i2');
     const bitti = new Date(Date.now() - 7_200_000);
     const a = await sefer(u, 'PA1', 'BITTI', bitti);
@@ -411,8 +411,10 @@ describe('İ · GET /ilerleme', () => {
     const v = await sefer(u, 'PB1', 'VOID');
     const r = await trainIlerleme(u);
     expect(IlerlemeDtoSemasi.parse(r)).toEqual(r);
-    expect(r.seferler.map((s) => [s.id, s.durum])).toEqual([[v.id, 'VOID'], [a.id, 'BITTI']]);
-    expect(r.seferler[1]!.karne).toEqual({ ozet: 'karne' });
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(r.seferler.map((s) => [s.id, s.durum])).toEqual([[v.id, 'VOID'], [a.id, 'BITTI']]);
+      expect(r.seferler[1]!.karne).toEqual({ ozet: 'karne' });
+    });
     expect(r.dersler).toEqual([{ dersId: 'PA1', bitenSefer: 1, enIyiKarne: null, sonOynama: bitti.toISOString() }]);
     expect(r.kisiselSure).toBeNull();
   });

@@ -1,7 +1,7 @@
 import prisma from '../../src/core/config/db';
 import { rollupUserSegments } from '../../src/features/analytics/segment.service';
 import { resetDatabase } from '../utils/resetDatabase';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 /**
  * MONEY IN guardrail — spendVelocityFlag rollup'ının GERÇEK çalıştığının
@@ -153,14 +153,16 @@ afterAll(async () => {
 });
 
 describe('spendVelocityFlag rollup — gerçek USD üç bacaktan', () => {
-  itGercekSaat('TOPUP+PACK 7g içinde eşiği aşınca flag true; lifetime doğru', async () => {
+  it('TOPUP+PACK 7g içinde eşiği aşınca flag true; lifetime doğru', async () => {
     const { updated } = await rollupUserSegments();
     expect(updated).toBeGreaterThanOrEqual(2);
 
     const hot = await prisma.userSegment.findUnique({ where: { userId: USER_HOT } });
     expect(hot).not.toBeNull();
     expect(Number(hot!.lifetimeSpendUsd)).toBeCloseTo(110, 1);
-    expect(hot!.spendVelocityFlag).toBe(true);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(hot!.spendVelocityFlag).toBe(true);
+    });
   });
 
   it('9 gün önceki abonelik ödemesi: lifetime sayılır, 7g penceresi DEĞİL → flag false', async () => {

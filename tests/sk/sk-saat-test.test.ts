@@ -21,9 +21,11 @@
  *       yalnız `GORELI_OFSET`te dosya + sayı + gerekçe ile (saati "şimdi" olarak
  *       okumayan yerler). Yeni ya da büyüyen 🔴; sayısı tutmayan/kalkan ad bayat 🔴;
  *       gerekçesiz 🔴.
- *  S4 — gerçek saat istisnası: kaydırılamayan saate (Postgres `now()`, Redis TTL)
- *       bağlı test `itGercekSaat` ile yazılır ve kaydırmada ATLANIR (ölçülmedi, yeşil
- *       değil); her kullanım `GERCEK_SAAT`te dosya + sayı + gerekçe ile; bayat 🔴.
+ *  S4 — gerçek saat istisnası: kaydırılamayan saate (Postgres `now()`) bağlı İDDİA
+ *       `gercekSaatte(() => …)` içinde yazılır ve kaydırmada KOŞMAZ (ölçülmedi, yeşil
+ *       değil); testin geri kalanı ve yan etkileri koşar (bütün testi atlamak sonraki
+ *       testleri düşürdü: sk-buyume H2–H5, segment-rollup). Her kullanım `GERCEK_SAAT`te
+ *       dosya + sayı + gerekçe ile; yeni, büyüyen ya da bayat 🔴.
  *  S5 — sentetik ısırma: dedektörler göreli ofseti yakalar, mutlak ofseti geçer.
  *  S6 — sabit ileri tarih: testte bugünden (Blok 136: 2026-10-09) ileri bir takvim günü
  *       yazan dize `GELECEK_TARIH`te dosya + sayı + gerekçe ile — o gün gelince
@@ -48,7 +50,9 @@ function testDosyalari(d: string): string[] {
   });
 }
 const BU = 'tests/sk/sk-saat-test.test.ts';
-const dosyalar = () => testDosyalari(join(KOK, 'tests')).filter((f) => f !== BU && f !== 'tests/setup/saat.ts').sort();
+/** Düzeneğin kendi tanımları sayılmaz (saat kurucusu, `gercekSaatte` işlevi). */
+const TANIMLAR = new Set([BU, 'tests/setup/saat.ts', 'tests/utils/gercek-saat.ts']);
+const dosyalar = () => testDosyalari(join(KOK, 'tests')).filter((f) => !TANIMLAR.has(f)).sort();
 
 const yorumsuz = (s: string) =>
   s.replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' ')).replace(/(^|[^:'"`])\/\/[^\n]*/g, (m, p) => p + ' '.repeat(m.length - p.length));
@@ -63,7 +67,7 @@ export function goreliOfsetler(metin: string): number {
   for (const m of yorumsuz(metin).matchAll(OFSET_YAZIMI)) if (!MUTLAK.test(m[1])) n++;
   return n;
 }
-export const GERCEK_SAAT_KULLANIMI = /\bitGercekSaat\s*\(/g;
+export const GERCEK_SAAT_KULLANIMI = /\bgercekSaatte\s*\(/g;
 
 /** dosya → [sayı, gerekçe] */
 export const GORELI_OFSET: Record<string, [number, string]> = {
@@ -75,7 +79,7 @@ const DB = 'kaydırmada ölçülmez (tests/utils/gercek-saat.ts)';
 export const GERCEK_SAAT: Record<string, [number, string]> = {
   'tests/analytics/funnel-apple.test.ts': [1, `olay satırı createdAt = ${PG}; 30 günlük huni penceresi süreç şimdisinden — ${DB}`],
   'tests/clash/eslestirme.test.ts': [1, `kuyruk joinedAt = ${PG}; eşleşme penceresi bekleme süresinden (süreç şimdisi) — ${DB}`],
-  'tests/core/saat-dilimi-ham-sql.test.ts': [2, `ham SQL NOW() ile yazılan createdAt/updatedAt süreç şimdisiyle karşılaştırılır — ${DB}`],
+  'tests/core/saat-dilimi-ham-sql.test.ts': [3, `ham SQL NOW() ile yazılan createdAt/updatedAt süreç şimdisiyle karşılaştırılır — ${DB}`],
   'tests/faz0/segment-rollup.test.ts': [1, `ödeme createdAt = ${PG}; 7 günlük pencere süreç şimdisinden — ${DB}`],
   'tests/faz1/founder-offer.test.ts': [2, `founder penceresi kullanıcı createdAt'ten (${PG}), açıklık süreç şimdisinden — ${DB}`],
   'tests/lfa/ultimate-gold-bonusu.test.ts': [2, `günlük tavan EconomyMutation.createdAt (${PG}) ≥ süreç saatinin UTC gün başı — ${DB}`],
@@ -198,7 +202,7 @@ describe('S3 — gerçek saate göreli saat ofseti (gerçek saate bağlı fikst�
 });
 
 describe('S4 — kaydırılamayan saat istisnası', () => {
-  it('itGercekSaat kullanımı yalnız GERCEK_SAAT listesinde, sayısı ve gerekçesiyle', () => {
+  it('gercekSaatte kullanımı yalnız GERCEK_SAAT listesinde, sayısı ve gerekçesiyle', () => {
     expect(fark(say((m) => (yorumsuz(m).match(GERCEK_SAAT_KULLANIMI) ?? []).length), GERCEK_SAAT)).toEqual([]);
   });
 });

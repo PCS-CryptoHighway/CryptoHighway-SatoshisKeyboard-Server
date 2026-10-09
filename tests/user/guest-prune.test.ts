@@ -6,7 +6,7 @@ import {
   FKLESS_USER_TABLES,
 } from '../../src/features/user/guest-prune.service';
 import { deletedMockUids } from '../../src/test-support/firebase-auth.mock';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 /**
  * MİSAFİR S10 — BUDAMA SÖZLEŞMESİ (§2.8). Araç Faz 1'de KOŞTURULMAZ;
@@ -51,7 +51,7 @@ beforeAll(async () => {
 }, 60000);
 
 describe('findPrunableGuests — aday seçimi', () => {
-  itGercekSaat('sessiz + parasız + ödülsüz eski misafir ADAYDIR; taraflılar DEĞİLDİR', async () => {
+  it('sessiz + parasız + ödülsüz eski misafir ADAYDIR; taraflılar DEĞİLDİR', async () => {
     await createGuest('prune_silent_000000000001', 'silent_guest_1');
     await createGuest('prune_fresh_0000000000001', 'fresh_guest_1', {
       lastLoginAt: new Date(), // taze giriş — aday değil
@@ -83,7 +83,9 @@ describe('findPrunableGuests — aday seçimi', () => {
     expect(ids).not.toContain('prune_fresh_0000000000001');
     expect(ids).not.toContain('prune_linked_000000000001');
     expect(ids).not.toContain('prune_early_0000000000001');
-    expect(ids).not.toContain('prune_active_000000000001');
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(ids).not.toContain('prune_active_000000000001');
+    });
   }, 30000);
 });
 

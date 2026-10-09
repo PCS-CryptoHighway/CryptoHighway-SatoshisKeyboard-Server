@@ -79,7 +79,7 @@ import {
 import { SK_AJAN_BAYRAGI, ajanAcikMi } from '../../src/features/sk-ajan/ajan.service';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 const A = 'sk_ajan_player_a_000000000001';
 const B = 'sk_ajan_player_b_000000000001';
@@ -567,11 +567,13 @@ describe('J6 · kesim haberi (sk:cutoff aboneliği)', () => {
     expect(z.body.notices[0]).toMatchObject({ kind: 'reward', title: { en: 'Cutoff: no reward this time', tr: 'Kesim: bu kez ödül yok' }, body: { en: 'No rank in a paid top 100 this time.' } });
   });
 
-  itGercekSaat('ödül satırı ödenmemişse (paidAt null) "ödül indi" denmez', async () => {
+  it('ödül satırı ödenmemişse (paidAt null) "ödül indi" denmez', async () => {
     await prisma.skAgentMessage.deleteMany({});
     await prisma.skCutoff.update({ where: { userId_windowStart: { userId: A, windowStart: new Date(W) } }, data: { paidAt: null } });
-    expect(await izleyiciKur().kesimTara(new Date())).toEqual({ odul: 0, bos: 2 });
-    expect((await mesajlar(A)).map((x) => x.kind)).toEqual(['CUTOFF_NONE']);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(await izleyiciKur().kesimTara(new Date())).toEqual({ odul: 0, bos: 2 });
+      expect((await mesajlar(A)).map((x) => x.kind)).toEqual(['CUTOFF_NONE']);
+    });
   });
 });
 

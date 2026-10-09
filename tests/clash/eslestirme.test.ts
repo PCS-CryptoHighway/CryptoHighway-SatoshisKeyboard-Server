@@ -24,7 +24,7 @@ import {
   ESLESME_BASLANGIC_ARALIGI,
   ESLESME_GENISLEME_SN,
 } from '../../src/features/clash/clash.matchmaking';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 let a = '';
 let b = '';
@@ -126,13 +126,15 @@ describe('kuyruk', () => {
 });
 
 describe('eşleştirme — puan ve engelleme', () => {
-  itGercekSaat('🔴 PUANI UZAK OLAN EŞLEŞMEZ (pencere dar iken)', async () => {
+  it('🔴 PUANI UZAK OLAN EŞLEŞMEZ (pencere dar iken)', async () => {
     await prisma.clashRank.create({ data: { userId: a, points: 0 } as never });
     await prisma.clashRank.create({ data: { userId: b, points: 500 } as never });
     await joinQueue(a);
     await joinQueue(b);
     // Taze kuyruk ⇒ pencere 4 puan; fark 500.
-    expect(await matchmakeOnce()).toEqual([]);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(await matchmakeOnce()).toEqual([]);
+    });
     expect(await prisma.clashQueue.count()).toBe(2);
   });
 

@@ -61,7 +61,7 @@ import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
 import * as ekonomi from '../../src/features/memoryCore/economy.service';
 import { calculateItemStats } from '../../src/features/items/item.blueprint';
 import { getLFAState, processBiologicalInput } from '../../src/features/lfa/lfa.redis';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 const mockedState = getLFAState as jest.Mock;
 const mockedInput = processBiologicalInput as jest.Mock;
@@ -244,7 +244,7 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
   }, 30000);
 
   // ─── KARAR 68 · GÜNLÜK TAVAN ────────────────────────────────────────────
-  itGercekSaat('🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikinci → 0, yine tavan', async () => {
+  it('🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikinci → 0, yine tavan', async () => {
     const u = await kur();
     await kusan(u, 'ULTIMATE_MASTER', 10);
     ultimateTuketir('2000');
@@ -255,9 +255,11 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
     expect(await gold(u)).toBe(1000);
     const r2 = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
     expect(r2?.p1xEarned).toBe('2000');
-    expect(r2?.goldEarned).toBe('0');
-    expect(r2?.goldBonusTavan).toBe(true);
-    expect(await gold(u)).toBe(1000);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(r2?.goldEarned).toBe('0');
+      expect(r2?.goldBonusTavan).toBe(true);
+      expect(await gold(u)).toBe(1000);
+    });
     // Tavan altı ödemede bayrak false.
     const v = await kur();
     await kusan(v, 'ULTIMATE_MASTER', 10);
@@ -267,7 +269,7 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
     expect(r3?.goldBonusTavan).toBe(false);
   }, 30000);
 
-  itGercekSaat('🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300\'ü alır', async () => {
+  it('🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300\'ü alır', async () => {
     const u = await kur();
     const ui = await kusan(u, 'ULTIMATE_MASTER', 10);
     expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('700');
@@ -280,9 +282,11 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
     invalidateEquippedEffectsCache(u);
     void ui;
     const r = await LFAService.handleAction(u, { action: 'Ultimate' } as never);
-    expect(r?.goldEarned).toBe('300');
-    expect(r?.goldBonusTavan).toBe(true);
-    expect(await gold(u)).toBe(1000);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(r?.goldEarned).toBe('300');
+      expect(r?.goldBonusTavan).toBe(true);
+      expect(await gold(u)).toBe(1000);
+    });
   }, 30000);
 
   it('🔴 T3 GÜN DÖNÜMÜ: dünkü ödemeler bugünün tavanını doldurmaz (UTC)', async () => {

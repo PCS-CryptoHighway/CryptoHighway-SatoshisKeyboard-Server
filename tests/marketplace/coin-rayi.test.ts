@@ -99,7 +99,7 @@ import { coinTabaninaCevir, coinTutariP1x, tabandanCoinMetni, tabanUsdDegeri } f
 import { coinFiyatKaynagi } from '../../src/features/marketplace/coin-fiyati';
 import { ASGARI_EMIR_P1X } from '../../src/features/marketplace/coin-emri';
 import { coinKilidiIhlali } from '../../src/utils/problems';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 type Vektor = {
   fiyat: Record<string, string>;
@@ -263,7 +263,7 @@ describe('T6 · gidiş-dönüş — coin emri metin girer, E8 durur, metin çık
 
 // ─────────────────────────────────────────────────────────────────────────────
 describe('T4 · korunum — dolumda satıcı −E8, alıcı +E8, toplam 0; $ borç = alacak', () => {
-  itGercekSaat('tam dolum 0,5 SOL: alıcı 5982 öder, satıcı 5982 alır; alıcı coin satırı quantity 0 + E8', async () => {
+  it('tam dolum 0,5 SOL: alıcı 5982 öder, satıcı 5982 alır; alıcı coin satırı quantity 0 + E8', async () => {
     const maker = await mkUser('m');
     const taker = await mkUser('t');
     await mkCore(maker);
@@ -298,7 +298,9 @@ describe('T4 · korunum — dolumda satıcı −E8, alıcı +E8, toplam 0; $ bor
     const tape = await listMarketTrades({ query: {} } as never, solPair.id);
     expect(tape.data[0]).toMatchObject({ quantity: '0.5' });
     const ohlc = await getOHLCData(solPair.id, '1h', 2);
-    expect(ohlc.data[0].volume).toBe('0.5');
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(ohlc.data[0].volume).toBe('0.5');
+    });
   });
 
   it('kısmi dolum 1 SOL emri, 0,3 + 0,25 dolum: her adımda filledE8 + remainingE8 = quantityE8 (vektör)', async () => {

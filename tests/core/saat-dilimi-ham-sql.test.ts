@@ -23,7 +23,7 @@ import { yuksekSuIsaretiYaz, REKOR_ANAHTARLARI } from '../../src/features/user/u
 import { createClash, acceptClash, retreat, CLASH_FLAG } from '../../src/features/clash/clash.service';
 import { getUsdMemoryCoreLeaderboard } from '../../src/features/memoryCore/memoryCore.service';
 import { founderHunisi } from '../../scripts/report-founder-funnel.core';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 const DILIM = 'Europe/Istanbul';
 const SAAT_MS = 60 * 60 * 1000;
@@ -83,20 +83,24 @@ beforeEach(() => {
 afterEach(() => spy.mockRestore());
 
 describe('ham SQL saat dilimi (oturum Europe/Istanbul)', () => {
-  itGercekSaat('UserRecord: yuksekSuIsaretiYaz createdAt/updatedAt UTC şimdi', async () => {
+  it('UserRecord: yuksekSuIsaretiYaz createdAt/updatedAt UTC şimdi', async () => {
     const key = REKOR_ANAHTARLARI.find(k => k !== 'vow.bareChain')!;
     await yuksekSuIsaretiYaz(kullanicilar[0], key, '7');
     let r = await prisma.userRecord.findUniqueOrThrow({ where: { userId_key: { userId: kullanicilar[0], key } } });
-    expect(yakinMi(r.createdAt)).toBe(true);
-    expect(yakinMi(r.updatedAt)).toBe(true);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(yakinMi(r.createdAt)).toBe(true);
+      expect(yakinMi(r.updatedAt)).toBe(true);
+    });
     // ON CONFLICT dalı da (güncelleme) UTC yazmalı.
     await prisma.userRecord.update({ where: { id: r.id }, data: { updatedAt: new Date(0) } });
     await yuksekSuIsaretiYaz(kullanicilar[0], key, '9');
     r = await prisma.userRecord.findUniqueOrThrow({ where: { id: r.id } });
-    expect(yakinMi(r.updatedAt)).toBe(true);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(yakinMi(r.updatedAt)).toBe(true);
+    });
   });
 
-  itGercekSaat('ClashRank: maç kapanışı updatedAt UTC şimdi (INSERT + UPDATE yolları)', async () => {
+  it('ClashRank: maç kapanışı updatedAt UTC şimdi (INSERT + UPDATE yolları)', async () => {
     await prisma.clashRank.deleteMany({});
     const [a, b] = kullanicilar;
     const c = await createClash({ challengerId: a, opponentId: b, seed: 'tz-tohum-1' });
@@ -104,7 +108,9 @@ describe('ham SQL saat dilimi (oturum Europe/Istanbul)', () => {
     await retreat({ clashId: c.id, userId: a });
     const satirlar = await prisma.clashRank.findMany({ where: { userId: { in: [a, b] } } });
     expect(satirlar).toHaveLength(2);
-    for (const s of satirlar) expect(yakinMi(s.updatedAt)).toBe(true);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      for (const s of satirlar) expect(yakinMi(s.updatedAt)).toBe(true);
+    });
   });
 
   it('MemoryCore sıralaması: imleçle sayfalama her kaydı bir kez verir', async () => {

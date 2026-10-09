@@ -50,7 +50,7 @@ import { hediyeleriIadeEt, hediyeAl } from '../../src/features/sk-buyume/hediye.
 import { HEDIYE_IADE_MS } from '../../src/features/sk-buyume/hediye.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 /** Sözleşme tablosu (DURUM.md › M3-E) — anahtar kümeleri, birebir. */
 const SOZLESME = {
@@ -346,15 +346,17 @@ describe('/sk/gift (hediye)', () => {
   const gonder = (from: string, b: object) => request(app).post('/sk/gift').set('Authorization', tok(from)).send(b);
   const al = (uid: string, code: string) => request(app).post('/sk/gift/claim').set('Authorization', tok(uid)).send({ code });
 
-  itGercekSaat('H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede', async () => {
+  it('H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede', async () => {
     const r = await gonder(DAVET_EDEN, { toUserId: ARKADAS, itemCode: ESYA, qty: 3 });
     expect(r.status).toBe(201);
     expect(anahtarlar(r.body)).toEqual(kume(SOZLESME.gift201));
     expect(r.body).toMatchObject({ toUserId: ARKADAS, itemCode: ESYA, level: 0, qty: 3, status: 'WAITING' });
     expect(r.body.code).toMatch(/^[1-9A-HJ-NP-Za-km-z]{16}$/);
     const h = await prisma.skGift.findUniqueOrThrow({ where: { id: r.body.id } });
-    expect(h.expiresAt.getTime() - h.createdAt.getTime()).toBeGreaterThanOrEqual(HEDIYE_IADE_MS - 5_000);
-    expect(h.expiresAt.getTime() - h.createdAt.getTime()).toBeLessThanOrEqual(HEDIYE_IADE_MS + 5_000);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(h.expiresAt.getTime() - h.createdAt.getTime()).toBeGreaterThanOrEqual(HEDIYE_IADE_MS - 5_000);
+      expect(h.expiresAt.getTime() - h.createdAt.getTime()).toBeLessThanOrEqual(HEDIYE_IADE_MS + 5_000);
+    });
     expect(HEDIYE_IADE_MS).toBe(7 * 86_400_000);
     expect(await adet(DAVET_EDEN, ESYA)).toBe(7);
     expect(await adet(ARKADAS, ESYA)).toBe(0);

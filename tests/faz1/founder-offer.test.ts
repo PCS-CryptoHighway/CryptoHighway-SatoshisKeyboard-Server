@@ -2,7 +2,7 @@ import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { getFounderOffer } from '../../src/features/store-offer/store-offer.service';
 import { resetDatabase } from '../utils/resetDatabase';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 /**
  * MONEY IN — founder teklifi servis testleri:
@@ -85,11 +85,13 @@ afterAll(async () => {
 });
 
 describe('Founder teklifi — guardrail + pack-spesifik kontrol', () => {
-  itGercekSaat('taze kullanıcı: available:true + gerçek pencere', async () => {
+  it('taze kullanıcı: available:true + gerçek pencere', async () => {
     const offer = await getFounderOffer(USER_A);
-    expect(offer.available).toBe(true);
-    expect(offer.pack?.key).toBe('genesis_founder');
-    expect(offer.windowEndsAt).toBeTruthy();
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(offer.available).toBe(true);
+      expect(offer.pack?.key).toBe('genesis_founder');
+      expect(offer.windowEndsAt).toBeTruthy();
+    });
   });
 
   it('GUARDRAIL #6: spendVelocityFlag yüksek → teklif BASTIRILIR', async () => {
@@ -103,7 +105,7 @@ describe('Founder teklifi — guardrail + pack-spesifik kontrol', () => {
     expect(offer.pack).toBeUndefined();
   });
 
-  itGercekSaat('starter_099 alımı founder hakkını YAKMAZ (pack-spesifik kontrol)', async () => {
+  it('starter_099 alımı founder hakkını YAKMAZ (pack-spesifik kontrol)', async () => {
     await prisma.purchase.create({
       data: {
         userId: USER_STARTER,
@@ -115,7 +117,9 @@ describe('Founder teklifi — guardrail + pack-spesifik kontrol', () => {
       },
     });
     const offer = await getFounderOffer(USER_STARTER);
-    expect(offer.available).toBe(true); // founder hâlâ teklif edilir
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(offer.available).toBe(true); // founder hâlâ teklif edilir
+    });
   });
 
   it("founder'ın kendi alımı → unavailable (non-consumable)", async () => {

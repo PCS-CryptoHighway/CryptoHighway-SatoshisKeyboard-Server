@@ -12,7 +12,7 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { computeFunnel } from '../../src/features/analytics/funnel.service';
-import { itGercekSaat } from '../utils/gercek-saat';
+import { gercekSaatte } from '../utils/gercek-saat';
 
 const satir = (install: string, event: string, ek: Record<string, unknown> = {}) =>
   prisma.uiErrorLog.create({
@@ -27,13 +27,15 @@ describe("K1'' — huni Apple inceleme kimliklerini düşer", () => {
     await resetDatabase();
   }, 120_000);
 
-  itGercekSaat('🔴 T1 src=apple satırı taşıyan kimlik hiçbir adımda sayılmaz; excludedApple onu sayar', async () => {
+  it('🔴 T1 src=apple satırı taşıyan kimlik hiçbir adımda sayılmaz; excludedApple onu sayar', async () => {
     await satir('INSAN-0001-xxxx', 'app_launch');
     await satir('APPLE-0001-xxxx', 'app_launch', { src: 'apple' });
     await satir('APPLE-0001-xxxx', 'reached_game'); // damgasız satır — kimlik yine dışlanır
     const r = await computeFunnel(30);
-    expect(r.excludedApple).toBe(1);
-    expect(r.base).toBe(1);
+    await gercekSaatte(async () => { // Postgres now() ↔ süreç saati: kaydırmada ölçülmez (Blok 136)
+      expect(r.excludedApple).toBe(1);
+      expect(r.base).toBe(1);
+    });
     const reached = r.steps.find((s) => s.event === 'reached_game');
     expect(reached?.people ?? 0).toBe(0);
   });
