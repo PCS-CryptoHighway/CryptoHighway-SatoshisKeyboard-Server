@@ -432,7 +432,8 @@ export async function pozisyonAc(
   // M4 · S5-c: maç bağlamı — piyasa maçın piyasasıdır; teminat cüzdandan değil maç bankrolundan.
   const mac: MacBaglami | null = b.matchId ? await macBaglami(uid, b.matchId, now) : null;
   if (mac && mac.market !== market.id) {
-    throw new HttpError(409, `This match is played on ${mac.market}`, { marketId: mac.market }, 'MATCH_MARKET');
+    // KARAR 85 (Blok 136): istemci "Bu maç {{market}} üzerinde oynanıyor." der — açılan yalnız maçın piyasa adı.
+    throw istemciHatasi(409, `This match is played on ${mac.market}`, { marketId: mac.market }, 'MATCH_MARKET');
   }
   const f = await kaynak.olc(market.id, now.getTime());
   if (!f) throw fiyatYok(market.id);

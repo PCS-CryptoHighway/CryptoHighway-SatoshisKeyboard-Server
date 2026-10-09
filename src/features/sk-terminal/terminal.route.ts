@@ -114,7 +114,7 @@ router.post('/quote', validator(kotasyonSchema), kotasyonHandler);
  *       201: { description: "PositionDTO (id, marketId, side, mode, rulesVersion, leverage, marginUsd, collateralUsd, sizeUsd, qty, entryPrice, markAtOpen, openedAt, tp, sl, trailPct, trailAnchor, feeSnapshot, costsSoFar{open, impact, slipEntry}, liqPrice, status, keyboard{id|null, name, tier, plus, leverage, serial, legend, trialEndsAt}|null). S2-b': kaldıraç kuşanılmış klavyeden (SK_TERMINAL_KLAVYE_ENABLED), yuva o klavye; her yeni açılış seriyi işler (recordActivity EXECUTE)." }
  *       200: { description: "aynı clientKey — aynı satırın PositionDTO'su" }
  *       402: { description: "NO_FUNDS" }
- *       409: { description: "PRICE_OFFLINE · POSITION_OPEN (bu klavyede açık var) · NO_BATTERY · RANKED_NOT_OPEN · TRIAL_IN_RANKED (deneme klavyesi Fun'da kalır) · KEYBOARD_CHANGED (kuşanma/forge arada değişti) · ACCOUNT_REQUIRED" }
+ *       409: { description: "PRICE_OFFLINE · POSITION_OPEN (bu klavyede açık var) · NO_BATTERY · RANKED_NOT_OPEN · TRIAL_IN_RANKED (deneme klavyesi Fun'da kalır) · KEYBOARD_CHANGED (kuşanma/forge arada değişti) · ACCOUNT_REQUIRED · MATCH_MARKET { marketId } (matchId verildi, maç bu piyasada oynanıyor)" }
  *       422: { description: "TRIGGER_INVALID { field: tp|sl|trailPct } · MARGIN_TOO_SMALL" }
  *   get:
  *     summary: Açık pozisyonlar — tek liste (SK_1 + CH_13; her satır rulesVersion taşır)
