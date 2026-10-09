@@ -21,21 +21,23 @@
  */
 export const TEST_SAATI_DEGISKENI = 'SK_TEST_NOW';
 
-/** `hedef`ten başlayan ve işleyen bir `Date` kurucusu (gerçek `Date` üstünde Proxy). */
+/**
+ * `hedef`ten başlayan ve işleyen bir `Date` kurucusu. Proxy DEĞİL düz işlev: `now` kendi
+ * (yazılabilir) özelliği — `jest.spyOn(Date, 'now')` onu değiştirip geri koyabilir; saat
+ * gerçek `now`un BAĞLI kopyasını okur, `Date.now`u değil (taklit kendini çağırmaz).
+ */
 export function kaydirilmisDate(Gercek: DateConstructor, hedefMs: number): DateConstructor {
-  const ofset = hedefMs - Gercek.now();
-  const simdi = () => Gercek.now() + ofset;
-  return new Proxy(Gercek, {
-    construct(t, args, yeni) {
-      return Reflect.construct(t, args.length === 0 ? [simdi()] : args, yeni);
-    },
-    apply() {
-      return new Gercek(simdi()).toString();
-    },
-    get(t, p, r) {
-      return p === 'now' ? simdi : Reflect.get(t, p, r);
-    },
-  });
+  const gercekNow = Gercek.now.bind(Gercek);
+  const ofset = hedefMs - gercekNow();
+  const simdi = () => gercekNow() + ofset;
+  function SaatliDate(this: unknown, ...args: unknown[]): unknown {
+    if (!new.target) return new Gercek(simdi()).toString();
+    return Reflect.construct(Gercek, args.length === 0 ? [simdi()] : args, new.target);
+  }
+  Object.setPrototypeOf(SaatliDate, Gercek); // UTC, parse ve öteki statikler
+  SaatliDate.prototype = Gercek.prototype; // instanceof iki yönde aynı
+  (SaatliDate as unknown as { now: () => number }).now = simdi;
+  return SaatliDate as unknown as DateConstructor;
 }
 
 /** `SK_TEST_NOW` → ms; boş/yok → null; tarih değilse koşu başlamaz. */
