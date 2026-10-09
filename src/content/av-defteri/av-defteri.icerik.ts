@@ -942,7 +942,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'takes the day’s right, and that right is born from the first clean ' +
       'chain you finish that day. It cannot be bought.',
     trMetin:
-      'Boş bir slota koyduğun ilk hedef bedelsizdir. Hedefi DEĞİŞTİRMEK günün ' +
+      'Boş bir yuvaya koyduğun ilk hedef bedelsizdir. Hedefi DEĞİŞTİRMEK günün ' +
       'hakkını harcar; o hak da o gün bitirdiğin ilk temiz zincirden doğar. ' +
       'Satın alınamaz.',
     kanal: 'ZINCIR',

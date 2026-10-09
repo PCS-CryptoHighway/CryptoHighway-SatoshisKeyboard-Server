@@ -458,7 +458,7 @@ export const YUZEY_METINLERI: readonly YuzeyMetni[] = [
     kimlik: 'notaDogrulama',
     rol: 'NOTA_DOGRULAMA',
     en: 'Read by the server from what it already sees: the three slots and the badge passive. Nothing to declare.',
-    tr: 'Sunucu zaten gördüğünden okur: üç slot ve rozet pasifi. Beyan edecek bir şey yok.',
+    tr: 'Sunucu zaten gördüğünden okur: üç yuva ve rozet pasifi. Beyan edecek bir şey yok.',
     kanal: KANAL_YUZEY as KazanimKanali,
     token: 'brandMuted',
     satilir: false,
