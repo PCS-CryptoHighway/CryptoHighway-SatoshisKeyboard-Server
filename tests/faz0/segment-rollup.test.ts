@@ -1,6 +1,7 @@
 import prisma from '../../src/core/config/db';
 import { rollupUserSegments } from '../../src/features/analytics/segment.service';
 import { resetDatabase } from '../utils/resetDatabase';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 /**
  * MONEY IN guardrail — spendVelocityFlag rollup'ının GERÇEK çalıştığının
@@ -152,7 +153,7 @@ afterAll(async () => {
 });
 
 describe('spendVelocityFlag rollup — gerçek USD üç bacaktan', () => {
-  it('TOPUP+PACK 7g içinde eşiği aşınca flag true; lifetime doğru', async () => {
+  itGercekSaat('TOPUP+PACK 7g içinde eşiği aşınca flag true; lifetime doğru', async () => {
     const { updated } = await rollupUserSegments();
     expect(updated).toBeGreaterThanOrEqual(2);
 

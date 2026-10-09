@@ -50,6 +50,7 @@ import { hediyeleriIadeEt, hediyeAl } from '../../src/features/sk-buyume/hediye.
 import { HEDIYE_IADE_MS } from '../../src/features/sk-buyume/hediye.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 /** Sözleşme tablosu (DURUM.md › M3-E) — anahtar kümeleri, birebir. */
 const SOZLESME = {
@@ -345,7 +346,7 @@ describe('/sk/gift (hediye)', () => {
   const gonder = (from: string, b: object) => request(app).post('/sk/gift').set('Authorization', tok(from)).send(b);
   const al = (uid: string, code: string) => request(app).post('/sk/gift/claim').set('Authorization', tok(uid)).send({ code });
 
-  it('H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede', async () => {
+  itGercekSaat('H1 · gönderim: 201, eşya düşer, WAITING, 7 gün, SK_GIFT_SEND izi; iki listede', async () => {
     const r = await gonder(DAVET_EDEN, { toUserId: ARKADAS, itemCode: ESYA, qty: 3 });
     expect(r.status).toBe(201);
     expect(anahtarlar(r.body)).toEqual(kume(SOZLESME.gift201));

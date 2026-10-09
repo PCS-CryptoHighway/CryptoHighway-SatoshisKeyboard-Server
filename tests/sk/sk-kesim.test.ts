@@ -168,7 +168,8 @@ async function arcadeSonuc(uid: string, profit: number, settledAt: Date) {
 
 const D0 = utcMidnight(Date.now());
 const gun = (n: number, saat = 1) => new Date(D0 + n * DAY_MS + saat * 3_600_000);
-const ofset = (gunSayisi: number) => { process.env[SAAT_OFSET_DEGISKENI] = String(gunSayisi * DAY_MS + 60_000); };
+/** Kesim "şimdi"si = D0 + n gün + 1 dk — MUTLAK an (Blok 136; eskiden gerçek ana göreli: UTC 23:59'da bir pencere fazla). */
+const ofset = (gunSayisi: number) => { process.env[SAAT_OFSET_DEGISKENI] = String(D0 + gunSayisi * DAY_MS + 60_000 - Date.now()); };
 const ofsetKaldir = () => { delete process.env[SAAT_OFSET_DEGISKENI]; };
 
 /** Test-only KEYS kulvarı: pencereye göre sabit satırlar (gerçek craft kaynağı M2 ile takılır). */
@@ -250,7 +251,15 @@ describe('K1 · kapalı doğar', () => {
 
 // ── K2 · K3 ──────────────────────────────────────────────────────────────────
 describe('K2 · K3 · boards (bugün canlı)', () => {
-  const simdiEksi = (sn: number) => new Date(Date.now() - sn * 1000);
+  /**
+   * `sn` saniye önce — ama bugünün penceresinden (D0) önce değil (Blok 136): UTC 00:00–00:01:30'da
+   * kapanış dünkü pencereye düşüyordu. O dakikada D0'ın ilk saniyesine sıralı ms'lerle yerleşir
+   * (arcade turu kimliği ms'dir; eşit an olmaz).
+   */
+  const simdiEksi = (sn: number) => {
+    const t = Date.now() - sn * 1000;
+    return new Date(t >= D0 ? t : Math.min(Date.now(), D0 + 1_000 - sn));
+  };
 
   it('K2 · play: sözleşme anahtarları, yalnız kurulu kulvarlar, Fun tahtasıyla aynı ölçü, me', async () => {
     // A: 100 $ teminat → 130 $ ödeme (+%30) · B: 100 → 110 ve 100 → 95 (+%7,5) · C oynamaz

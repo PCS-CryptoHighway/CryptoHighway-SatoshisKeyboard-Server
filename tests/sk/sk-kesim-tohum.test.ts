@@ -48,8 +48,12 @@ import { resetDatabase } from '../utils/resetDatabase';
 const A = 'sk_kesim_tohum_player_a_0001';
 
 const D0 = utcMidnight(Date.now());
-/** Saat ofseti: D0'dan `ms` sonrası "şimdi" (D0 + 1 gün + 1 dk ile başlar). */
-const simdiyiKur = (ms: number) => { process.env[SAAT_OFSET_DEGISKENI] = String(DAY_MS + 60_000 + ms); };
+/**
+ * Kesim "şimdi"si = D0 + 1 gün + 1 dk + `ms` — MUTLAK an (Blok 136). Eskiden ofset gerçek
+ * ana eklenirdi ("gerçek an + 1 gün + 1 dk + ms"): UTC 22:57'den sonra T5'in "şimdi"si
+ * D0 + 2 güne taştı, ikinci pencere de kapandı (T5/T6 gece kırmızısı, Blok 125/128).
+ */
+const simdiyiKur = (ms: number) => { process.env[SAAT_OFSET_DEGISKENI] = String(D0 + DAY_MS + 60_000 + ms - Date.now()); };
 
 async function defter() {
   return prisma.leaderboardRewardDistribution.findMany({ where: { leaderboardId: KESIM_DEFTERI }, orderBy: { periodStart: 'asc' } });

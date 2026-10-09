@@ -99,6 +99,7 @@ import { coinTabaninaCevir, coinTutariP1x, tabandanCoinMetni, tabanUsdDegeri } f
 import { coinFiyatKaynagi } from '../../src/features/marketplace/coin-fiyati';
 import { ASGARI_EMIR_P1X } from '../../src/features/marketplace/coin-emri';
 import { coinKilidiIhlali } from '../../src/utils/problems';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 type Vektor = {
   fiyat: Record<string, string>;
@@ -262,7 +263,7 @@ describe('T6 · gidiş-dönüş — coin emri metin girer, E8 durur, metin çık
 
 // ─────────────────────────────────────────────────────────────────────────────
 describe('T4 · korunum — dolumda satıcı −E8, alıcı +E8, toplam 0; $ borç = alacak', () => {
-  it('tam dolum 0,5 SOL: alıcı 5982 öder, satıcı 5982 alır; alıcı coin satırı quantity 0 + E8', async () => {
+  itGercekSaat('tam dolum 0,5 SOL: alıcı 5982 öder, satıcı 5982 alır; alıcı coin satırı quantity 0 + E8', async () => {
     const maker = await mkUser('m');
     const taker = await mkUser('t');
     await mkCore(maker);

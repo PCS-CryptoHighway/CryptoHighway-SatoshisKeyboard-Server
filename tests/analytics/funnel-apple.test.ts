@@ -12,6 +12,7 @@
 import prisma from '../../src/core/config/db';
 import { resetDatabase } from '../utils/resetDatabase';
 import { computeFunnel } from '../../src/features/analytics/funnel.service';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 const satir = (install: string, event: string, ek: Record<string, unknown> = {}) =>
   prisma.uiErrorLog.create({
@@ -26,7 +27,7 @@ describe("K1'' — huni Apple inceleme kimliklerini düşer", () => {
     await resetDatabase();
   }, 120_000);
 
-  it('🔴 T1 src=apple satırı taşıyan kimlik hiçbir adımda sayılmaz; excludedApple onu sayar', async () => {
+  itGercekSaat('🔴 T1 src=apple satırı taşıyan kimlik hiçbir adımda sayılmaz; excludedApple onu sayar', async () => {
     await satir('INSAN-0001-xxxx', 'app_launch');
     await satir('APPLE-0001-xxxx', 'app_launch', { src: 'apple' });
     await satir('APPLE-0001-xxxx', 'reached_game'); // damgasız satır — kimlik yine dışlanır

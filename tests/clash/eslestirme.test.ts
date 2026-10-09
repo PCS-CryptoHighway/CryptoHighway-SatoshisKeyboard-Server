@@ -24,6 +24,7 @@ import {
   ESLESME_BASLANGIC_ARALIGI,
   ESLESME_GENISLEME_SN,
 } from '../../src/features/clash/clash.matchmaking';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 let a = '';
 let b = '';
@@ -125,7 +126,7 @@ describe('kuyruk', () => {
 });
 
 describe('eşleştirme — puan ve engelleme', () => {
-  it('🔴 PUANI UZAK OLAN EŞLEŞMEZ (pencere dar iken)', async () => {
+  itGercekSaat('🔴 PUANI UZAK OLAN EŞLEŞMEZ (pencere dar iken)', async () => {
     await prisma.clashRank.create({ data: { userId: a, points: 0 } as never });
     await prisma.clashRank.create({ data: { userId: b, points: 500 } as never });
     await joinQueue(a);

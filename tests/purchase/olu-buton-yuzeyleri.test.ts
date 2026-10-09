@@ -11,6 +11,7 @@ import {
 } from '../../src/features/purchase/storefront-guard';
 import { getFounderOffer } from '../../src/features/store-offer/store-offer.service';
 import { getEventDetail } from '../../src/features/events/events.service';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 /**
  * ÖLÜ BUTON YÜZEYLERİ — D1 kapısının OKUNMADIĞI yerler (2026-08-28).
@@ -214,7 +215,7 @@ describe('ÖLÜ BUTON — D1 kapısı yüzeylerde okunuyor mu (DB gerekir)', () 
     expect(packYuzeyiCizilebilir({ key: 'sifir_fiyatli_pack', appleProductId: 'com.test.sifir' })).toBe(false);
   }, 60000);
 
-  it('🔴 MB — getFounderOffer engelli paketi ÇİZMEZ (pack.active bunu kapatmaz)', async () => {
+  itGercekSaat('🔴 MB — getFounderOffer engelli paketi ÇİZMEZ (pack.active bunu kapatmaz)', async () => {
     await bayrak('OFFERS_ENABLED');
     const u = await kullanici('u-olu-founder');
     const p = await urun('com.test.founder', 4.99);

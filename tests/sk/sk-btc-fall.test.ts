@@ -52,6 +52,7 @@ import { join } from 'path';
 import { BTC_FALL_TIERS, tierPoints } from '../../src/features/sk-arena/btc-fall.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 const A = 'sk_btcfall_player_a_00000001';
 const B = 'sk_btcfall_player_b_00000001';
@@ -200,7 +201,7 @@ describe('BTC Fall v2 (HTTP)', () => {
     expect(r2.body.data.seed).not.toBe(r.body.data.seed);
   });
 
-  it('B3 · temiz bitiş: serverScore = Σ, bir kez ödenir (sk-btc-fall:<id>), stok düşer, sıralama + şeffaflık', async () => {
+  itGercekSaat('B3 · temiz bitiş: serverScore = Σ, bir kez ödenir (sk-btc-fall:<id>), stok düşer, sıralama + şeffaflık', async () => {
     const s = (await baslat()).body.data;
     const { events, skor } = temizDefter(s.seed);
     expect(skor).toBeGreaterThan(0);

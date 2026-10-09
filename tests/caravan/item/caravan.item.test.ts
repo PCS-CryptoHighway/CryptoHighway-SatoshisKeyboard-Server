@@ -4,6 +4,7 @@ import { seed } from '../../seed/seed.start';
 import { resetDatabase } from '../../utils/resetDatabase';
 import { itemSeed } from './seed/caravan.item.start';
 import request from 'supertest';
+import prisma from '../../../src/core/config/db';
 
 let adminUser: {
   idToken: string;
@@ -29,10 +30,23 @@ type UpdateCaravanItem = {
   endsAt?: string;
 };
 
+/**
+ * Bugünün UTC gün başından `gun` gün sonra, 00:`dk` UTC (Blok 136). Eskiden sabit
+ * `2026-11-02` / `2027-01-01` yazılıydı: "gelecekteki pencere SCHEDULED" iddiası o gün
+ * gelince kendiliğinden kırmızıya dönerdi (kaydırılmış saatte 2026-11-03 ve 2027-01-02'de ölçüldü).
+ */
+const GUN0 = Math.floor(Date.now() / 86_400_000) * 86_400_000;
+const ileri = (gun: number, dk: number) => new Date(GUN0 + gun * 86_400_000 + dk * 60_000).toISOString();
+
 beforeAll(async () => {
   await resetDatabase();
   await seed();
   await itemSeed();
+  // Seed'in SCHEDULED satırı sabit 2027 penceresi taşır (paylaşılan JSON): bu dosyada şimdiye göre ileri alınır.
+  await prisma.caravanItem.update({
+    where: { id: 'scheduled-caravan-item-1' },
+    data: { startsAt: new Date(ileri(450, 0)), endsAt: new Date(ileri(810, 0)) },
+  });
 
   adminUser = await signInTestUser('adminuser@cryptohighway.com', 'Test1234!');
   user = await signInTestUser('user@cryptohighway.com', 'Test1234!');
@@ -69,35 +83,35 @@ describe('POST /caravan/items', () => {
     const res = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2026-11-02T00:05:00.000Z',
-      endsAt: '2026-11-03T00:06:00.000Z',
+      startsAt: ileri(30, 5),
+      endsAt: ileri(31, 6),
     });
     expect(res.status).toBe(201);
     expect(res.body.data.storeProductId).toBe('create-caravan-item-store-product-001');
     expect(res.body.data.status).toBe('SCHEDULED');
     // 8b5b874 sonrası: startsAt/endsAt UTC-gece-yarısına YUVARLANMAZ, verilen
     // damga aynen saklanır (toUtcMidnight transform kaldırıldı).
-    expect(res.body.data.startsAt).toBe('2026-11-02T00:05:00.000Z');
-    expect(res.body.data.endsAt).toBe('2026-11-03T00:06:00.000Z');
+    expect(res.body.data.startsAt).toBe(ileri(30, 5));
+    expect(res.body.data.endsAt).toBe(ileri(31, 6));
 
     const resCreate = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2026-11-04T00:05:00.000Z',
-      endsAt: '2026-11-05T00:06:00.000Z',
+      startsAt: ileri(32, 5),
+      endsAt: ileri(33, 6),
     });
     expect(resCreate.status).toBe(201);
     expect(resCreate.body.data.storeProductId).toBe('create-caravan-item-store-product-001');
     expect(resCreate.body.data.status).toBe('SCHEDULED');
-    expect(resCreate.body.data.startsAt).toBe('2026-11-04T00:05:00.000Z');
+    expect(resCreate.body.data.startsAt).toBe(ileri(32, 5));
   });
 
   it('should not create a caravan item if store product is not found', async () => {
     const res = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'invalid-caravan-item-store-product-id',
-      startsAt: '2026-11-02T00:05:00.000Z',
-      endsAt: '2026-11-03T00:06:00.000Z',
+      startsAt: ileri(30, 5),
+      endsAt: ileri(31, 6),
     });
     expect(res.status).toBe(404);
   });
@@ -120,8 +134,8 @@ describe('POST /caravan/items', () => {
     const res = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2026-11-02T00:05:00.000Z',
-      endsAt: '2026-11-01T00:06:00.000Z',
+      startsAt: ileri(30, 5),
+      endsAt: ileri(29, 6),
     });
     expect(res.status).toBe(400);
   });
@@ -130,8 +144,8 @@ describe('POST /caravan/items', () => {
     const res = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2026-11-03T00:05:00.000Z',
-      endsAt: '2026-11-03T00:07:00.000Z',
+      startsAt: ileri(31, 5),
+      endsAt: ileri(31, 7),
     });
     expect(res.status).toBe(400);
   });
@@ -140,8 +154,8 @@ describe('POST /caravan/items', () => {
     const res = await createCaravanItem(adminUser, {
       itemId: 'item-001',
       storeProductId: 'create-caravan-item-store-product-001',
-      startsAt: '2026-11-02T00:05:00.000Z',
-      endsAt: '2026-11-03T00:06:00.000Z',
+      startsAt: ileri(30, 5),
+      endsAt: ileri(31, 6),
     });
     expect(res.status).toBe(409);
   });
@@ -152,13 +166,13 @@ describe('PUT /caravan/items', () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'SCHEDULED',
-      startsAt: '2027-01-01T00:05:00.000Z',
-      endsAt: '2027-12-31T00:06:00.000Z',
+      startsAt: ileri(450, 5),
+      endsAt: ileri(810, 6),
     });
     expect(res.status).toBe(200);
     expect(res.body.data.status).toBe('SCHEDULED');
-    expect(res.body.data.startsAt).toBe('2027-01-01T00:05:00.000Z');
-    expect(res.body.data.endsAt).toBe('2027-12-31T00:06:00.000Z');
+    expect(res.body.data.startsAt).toBe(ileri(450, 5));
+    expect(res.body.data.endsAt).toBe(ileri(810, 6));
   });
 
   it('should update a caravan item with status ACTIVE with startsAt and endsAt', async () => {
@@ -220,7 +234,7 @@ describe('PUT /caravan/items', () => {
       id: 'update-caravan-item-1',
       status: 'INVALID',
       startsAt: '2026-10-02T00:05:00.000Z',
-      endsAt: '2026-11-03T00:06:00.000Z',
+      endsAt: ileri(31, 6),
     });
     expect(res.status).toBe(400);
   });
@@ -229,8 +243,8 @@ describe('PUT /caravan/items', () => {
     const res = await updateCaravanItem(adminUser, {
       id: 'update-caravan-item-1',
       status: 'ACTIVE',
-      startsAt: '2026-11-02T00:05:00.000Z',
-      endsAt: '2026-11-01T00:06:00.000Z',
+      startsAt: ileri(30, 5),
+      endsAt: ileri(29, 6),
     });
     expect(res.status).toBe(400);
   });

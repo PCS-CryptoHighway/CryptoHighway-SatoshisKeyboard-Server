@@ -23,6 +23,7 @@ import { yuksekSuIsaretiYaz, REKOR_ANAHTARLARI } from '../../src/features/user/u
 import { createClash, acceptClash, retreat, CLASH_FLAG } from '../../src/features/clash/clash.service';
 import { getUsdMemoryCoreLeaderboard } from '../../src/features/memoryCore/memoryCore.service';
 import { founderHunisi } from '../../scripts/report-founder-funnel.core';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 const DILIM = 'Europe/Istanbul';
 const SAAT_MS = 60 * 60 * 1000;
@@ -82,7 +83,7 @@ beforeEach(() => {
 afterEach(() => spy.mockRestore());
 
 describe('ham SQL saat dilimi (oturum Europe/Istanbul)', () => {
-  it('UserRecord: yuksekSuIsaretiYaz createdAt/updatedAt UTC şimdi', async () => {
+  itGercekSaat('UserRecord: yuksekSuIsaretiYaz createdAt/updatedAt UTC şimdi', async () => {
     const key = REKOR_ANAHTARLARI.find(k => k !== 'vow.bareChain')!;
     await yuksekSuIsaretiYaz(kullanicilar[0], key, '7');
     let r = await prisma.userRecord.findUniqueOrThrow({ where: { userId_key: { userId: kullanicilar[0], key } } });
@@ -95,7 +96,7 @@ describe('ham SQL saat dilimi (oturum Europe/Istanbul)', () => {
     expect(yakinMi(r.updatedAt)).toBe(true);
   });
 
-  it('ClashRank: maç kapanışı updatedAt UTC şimdi (INSERT + UPDATE yolları)', async () => {
+  itGercekSaat('ClashRank: maç kapanışı updatedAt UTC şimdi (INSERT + UPDATE yolları)', async () => {
     await prisma.clashRank.deleteMany({});
     const [a, b] = kullanicilar;
     const c = await createClash({ challengerId: a, opponentId: b, seed: 'tz-tohum-1' });

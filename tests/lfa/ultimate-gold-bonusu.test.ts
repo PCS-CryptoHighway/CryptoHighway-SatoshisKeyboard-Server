@@ -61,6 +61,7 @@ import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
 import * as ekonomi from '../../src/features/memoryCore/economy.service';
 import { calculateItemStats } from '../../src/features/items/item.blueprint';
 import { getLFAState, processBiologicalInput } from '../../src/features/lfa/lfa.redis';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 const mockedState = getLFAState as jest.Mock;
 const mockedInput = processBiologicalInput as jest.Mock;
@@ -243,7 +244,7 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
   }, 30000);
 
   // ─── KARAR 68 · GÜNLÜK TAVAN ────────────────────────────────────────────
-  it('🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikinci → 0, yine tavan', async () => {
+  itGercekSaat('🔴 T1 TAVAN: 2000 combo lvl 10 → bonus 1400, ödenen 1000, goldBonusTavan; aynı gün ikinci → 0, yine tavan', async () => {
     const u = await kur();
     await kusan(u, 'ULTIMATE_MASTER', 10);
     ultimateTuketir('2000');
@@ -266,7 +267,7 @@ describe('KARAR 66 — Ultimate bonusu Gold, sanal $ ham', () => {
     expect(r3?.goldBonusTavan).toBe(false);
   }, 30000);
 
-  it('🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300\'ü alır', async () => {
+  itGercekSaat('🔴 T2 ORTAK TAVAN: kuşanılı 700 öder, sonra rozet pasifi aynı gün yalnız kalan 300\'ü alır', async () => {
     const u = await kur();
     const ui = await kusan(u, 'ULTIMATE_MASTER', 10);
     expect((await LFAService.handleAction(u, { action: 'Ultimate' } as never))?.goldEarned).toBe('700');

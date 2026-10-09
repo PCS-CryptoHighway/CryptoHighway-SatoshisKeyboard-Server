@@ -2,6 +2,7 @@ import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { getFounderOffer } from '../../src/features/store-offer/store-offer.service';
 import { resetDatabase } from '../utils/resetDatabase';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 /**
  * MONEY IN — founder teklifi servis testleri:
@@ -84,7 +85,7 @@ afterAll(async () => {
 });
 
 describe('Founder teklifi — guardrail + pack-spesifik kontrol', () => {
-  it('taze kullanıcı: available:true + gerçek pencere', async () => {
+  itGercekSaat('taze kullanıcı: available:true + gerçek pencere', async () => {
     const offer = await getFounderOffer(USER_A);
     expect(offer.available).toBe(true);
     expect(offer.pack?.key).toBe('genesis_founder');
@@ -102,7 +103,7 @@ describe('Founder teklifi — guardrail + pack-spesifik kontrol', () => {
     expect(offer.pack).toBeUndefined();
   });
 
-  it('starter_099 alımı founder hakkını YAKMAZ (pack-spesifik kontrol)', async () => {
+  itGercekSaat('starter_099 alımı founder hakkını YAKMAZ (pack-spesifik kontrol)', async () => {
     await prisma.purchase.create({
       data: {
         userId: USER_STARTER,

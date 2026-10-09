@@ -477,34 +477,45 @@ describe('S3-B efsane · konsey · oy · hall', () => {
   });
 
   it('G10 · DTO anahtar kümeleri birebir (iOS I4-C sözleşmesi)', async () => {
-    const lg = await request(app).get('/sk/legend').set('Authorization', tok(A));
-    expect(anahtarlar(lg.body)).toEqual(['claim', 'keeper', 'nextCutoffAt', 'price', 'record', 'shield', 'sources']);
-    expect(anahtarlar(lg.body.keeper)).toEqual(['daysHeld', 'handle', 'how', 'no', 'palSerial', 'protected', 'protectedUntil', 'since', 'until', 'you']);
-    expect(anahtarlar(lg.body.record[0])).toEqual(['daysHeld', 'handle', 'how', 'no', 'palSerial', 'since', 'until', 'you']);
-    // Blok 113 (KARAR 79 F-1): + reasonText {en, tr} — `reason` EN olarak kalır.
-    expect(anahtarlar(lg.body.claim)).toEqual(['block', 'canClaim', 'haveKeyUnits', 'needKeyUnits', 'reason', 'reasonText', 'requirements']);
-    expect(anahtarlar(lg.body.claim.requirements)).toEqual(['keys', 'pal', 'shieldDown', 'wallet']);
+    // Uçlar "şimdi"yi parametre almaz: HTTP okuması fikstürün kendi anında (T0 + 4 gün) — gerçek
+    // saatte değil (Blok 136). Gerçek saat G9'un canlı sezonunu (T0 + 185 gün) geçince `/sk/hall`
+    // aradaki sezonları açıyor, G11'in T0 + 245 günlük devri boş dönüyordu (2027-06-07'den sonra kırmızı).
+    jest.useFakeTimers({
+      now: gun(4),
+      doNotFake: ['hrtime', 'nextTick', 'performance', 'queueMicrotask', 'setImmediate', 'clearImmediate', 'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout'],
+    });
+    try {
+      const lg = await request(app).get('/sk/legend').set('Authorization', tok(A));
+      expect(anahtarlar(lg.body)).toEqual(['claim', 'keeper', 'nextCutoffAt', 'price', 'record', 'shield', 'sources']);
+      expect(anahtarlar(lg.body.keeper)).toEqual(['daysHeld', 'handle', 'how', 'no', 'palSerial', 'protected', 'protectedUntil', 'since', 'until', 'you']);
+      expect(anahtarlar(lg.body.record[0])).toEqual(['daysHeld', 'handle', 'how', 'no', 'palSerial', 'since', 'until', 'you']);
+      // Blok 113 (KARAR 79 F-1): + reasonText {en, tr} — `reason` EN olarak kalır.
+      expect(anahtarlar(lg.body.claim)).toEqual(['block', 'canClaim', 'haveKeyUnits', 'needKeyUnits', 'reason', 'reasonText', 'requirements']);
+      expect(anahtarlar(lg.body.claim.requirements)).toEqual(['keys', 'pal', 'shieldDown', 'wallet']);
 
-    const co = await request(app).get('/sk/council').set('Authorization', tok(A));
-    expect(anahtarlar(co.body)).toEqual(['available', 'changes', 'condition', 'filled', 'seats', 'waitlist']);
-    expect(anahtarlar(co.body.seats[0])).toEqual(['empty', 'seat']);
-    const me = await request(app).get('/sk/council/me').set('Authorization', tok(A));
-    expect(anahtarlar(me.body)).toEqual(['available', 'condition', 'eligible', 'reason']);
+      const co = await request(app).get('/sk/council').set('Authorization', tok(A));
+      expect(anahtarlar(co.body)).toEqual(['available', 'changes', 'condition', 'filled', 'seats', 'waitlist']);
+      expect(anahtarlar(co.body.seats[0])).toEqual(['empty', 'seat']);
+      const me = await request(app).get('/sk/council/me').set('Authorization', tok(A));
+      expect(anahtarlar(me.body)).toEqual(['available', 'condition', 'eligible', 'reason']);
 
-    const vo = await request(app).get('/sk/vote').set('Authorization', tok(A));
-    expect(anahtarlar(vo.body)).toEqual(['advisory', 'empty', 'message', 'myWeight', 'proposals', 'week']);
-    const vr = await request(app).get('/sk/vote/results').set('Authorization', tok(A));
-    expect(anahtarlar(vr.body)).toEqual(['advisory', 'results']);
-    expect(anahtarlar(vr.body.results[0])).toEqual(['endsAt', 'id', 'kararRef', 'options', 'tie', 'title', 'topic', 'totalWeightKeyUnits', 'voters', 'weekStart', 'winner', 'appliedBy'].sort());
-    const post = await request(app).post('/sk/vote').set('Authorization', tok(A)).send({ optionId: 'yok' });
-    expect([post.status, post.body.code]).toEqual([404, 'OPTION_NOT_FOUND']);
-    const kotu = await request(app).post('/sk/vote').set('Authorization', tok(A)).send({ optionId: 'x', lockKeyUnits: -1 });
-    expect(kotu.status).toBe(400);
+      const vo = await request(app).get('/sk/vote').set('Authorization', tok(A));
+      expect(anahtarlar(vo.body)).toEqual(['advisory', 'empty', 'message', 'myWeight', 'proposals', 'week']);
+      const vr = await request(app).get('/sk/vote/results').set('Authorization', tok(A));
+      expect(anahtarlar(vr.body)).toEqual(['advisory', 'results']);
+      expect(anahtarlar(vr.body.results[0])).toEqual(['endsAt', 'id', 'kararRef', 'options', 'tie', 'title', 'topic', 'totalWeightKeyUnits', 'voters', 'weekStart', 'winner', 'appliedBy'].sort());
+      const post = await request(app).post('/sk/vote').set('Authorization', tok(A)).send({ optionId: 'yok' });
+      expect([post.status, post.body.code]).toEqual([404, 'OPTION_NOT_FOUND']);
+      const kotu = await request(app).post('/sk/vote').set('Authorization', tok(A)).send({ optionId: 'x', lockKeyUnits: -1 });
+      expect(kotu.status).toBe(400);
 
-    const ha = await request(app).get('/sk/hall').set('Authorization', tok(A));
-    expect(anahtarlar(ha.body)).toEqual(['lanes', 'live', 'message', 'seasons']);
-    expect(anahtarlar(ha.body.seasons[0])).toEqual(['champions', 'from', 'no', 'note', 'to']);
-    expect(anahtarlar(ha.body.seasons[0].champions[0])).toEqual(['handle', 'lane', 'rank', 'score', 'you']);
+      const ha = await request(app).get('/sk/hall').set('Authorization', tok(A));
+      expect(anahtarlar(ha.body)).toEqual(['lanes', 'live', 'message', 'seasons']);
+      expect(anahtarlar(ha.body.seasons[0])).toEqual(['champions', 'from', 'no', 'note', 'to']);
+      expect(anahtarlar(ha.body.seasons[0].champions[0])).toEqual(['handle', 'lane', 'rank', 'score', 'you']);
+    } finally {
+      jest.useRealTimers();
+    }
   });
 
   it('G11 · KARAR 28 (d): kulvarlar sezonun yalnız bir kısmında koştuysa şampiyonsuz kapanır, not bunu söyler', async () => {

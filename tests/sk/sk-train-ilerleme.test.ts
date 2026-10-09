@@ -45,6 +45,7 @@ import { SK_TRAIN_BAYRAGI } from '../../src/features/sk-train/train.route';
 import { HomeDtoSemasi, IlerlemeDtoSemasi, YollarDtoSemasi, zarf } from '../../src/features/sk-train/train.schema';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
+import { itGercekSaat } from '../utils/gercek-saat';
 
 const DAY = 86_400_000;
 const IZ = 'UCT88WB1';
@@ -401,7 +402,7 @@ describe('İ · GET /ilerleme', () => {
     expect(r.kisiselSure).toEqual({ olcum: 5, ortalamaMs: 4200, medyanMs: 4000 });
   });
 
-  it('sefer geçmişi (yeniden eskiye, VOID dahil gerçek kayıt) + ders başına ilerleme', async () => {
+  itGercekSaat('sefer geçmişi (yeniden eskiye, VOID dahil gerçek kayıt) + ders başına ilerleme', async () => {
     const u = await kullanici('i2');
     const bitti = new Date(Date.now() - 7_200_000);
     const a = await sefer(u, 'PA1', 'BITTI', bitti);
