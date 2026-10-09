@@ -198,10 +198,10 @@ router.post('/wallet/defer', cuzdanErteleHandler);
  * @openapi
  * /sk/onboarding:
  *   get:
- *     summary: Uyanış ilerlemesi (13 beat sırası, ulaşılan en ileri beat, bitti mi)
+ *     summary: Uyanış ilerlemesi (13 beat sırası, ulaşılan en ileri beat, bitti mi) + ilk strike gold'u ödendi mi
  *     tags: [SK]
  *     responses:
- *       200: { description: Kayıt yoksa lastBeat/startedAt null }
+ *       200: { description: "Kayıt yoksa lastBeat/startedAt null. firstStrikeRewarded (boolean) + firstStrikeGold (number|null): ekonomi defterindeki ilk strike gold satırı (Blok 166)" }
  *       404: { description: SK_BOOTSTRAP_ENABLED ya da SK_ONBOARDING_ENABLED kapalı }
  */
 router.get('/onboarding', onboardingDurumuHandler);

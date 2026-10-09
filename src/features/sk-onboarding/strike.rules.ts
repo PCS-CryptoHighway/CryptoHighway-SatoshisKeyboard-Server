@@ -107,6 +107,13 @@ export function strikeKapat(pos: Position, price: number, now: number, reason: C
   }
 }
 
+/**
+ * İlk strike gold'unun defter anahtarı (`EconomyMutation.idempotencyKey`).
+ * Yazan `strike.service` (kapanış transaction'ı), okuyan `onboarding.service`
+ * (`GET /sk/onboarding` › firstStrikeRewarded) — tek kaynak, iki ucu bağlar.
+ */
+export const ilkStrikeAltinAnahtari = (uid: string): string => `sk-first-strike:${uid}`
+
 /** İlk sonuçlanan strike'a gold; sonrakiler 0. */
 export function strikeGoldu(ilkMi: boolean, won: boolean): number {
   if (!ilkMi) return 0

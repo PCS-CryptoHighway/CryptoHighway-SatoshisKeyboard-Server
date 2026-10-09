@@ -43,6 +43,7 @@ import {
   strikeKapat,
   type Alan,
   type SonucDokumu,
+  ilkStrikeAltinAnahtari,
 } from './strike.rules';
 
 type Satir = Prisma.SkStrikeGetPayload<object>;
@@ -98,7 +99,7 @@ export interface StrikeSonucu {
   field: (Alan & { playersLive: number | null }) | null;
 }
 
-const ALTIN_ANAHTARI = (uid: string) => `sk-first-strike:${uid}`;
+const ALTIN_ANAHTARI = ilkStrikeAltinAnahtari;
 
 async function hesapVarMi(uid: string): Promise<void> {
   const u = await prisma.user.findUnique({ where: { id: uid }, select: { id: true } });

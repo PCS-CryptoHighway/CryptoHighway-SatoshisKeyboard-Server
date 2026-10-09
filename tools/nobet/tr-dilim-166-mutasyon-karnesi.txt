@@ -1,21 +1,25 @@
 TR DİLİMİ · Blok 166 · MUTASYON KARNESİ
-nöbetler: tests/sk/tr-dilim-166.test.ts, tests/sk/i18n-tohum-ayna.test.ts, tests/sefer/sefer-hatti.test.ts, tests/i18n/content-hydrate.test.ts, tests/sk/i18n-boards-onaysiz.test.ts, tests/sk/i18n-tr-onay-124.test.ts + tools/nobet/sk_i18n_parite_guard.py
+nöbetler: tests/sk/tr-dilim-166.test.ts, tests/sk/i18n-tohum-ayna.test.ts, tests/sefer/sefer-hatti.test.ts, tests/i18n/content-hydrate.test.ts, tests/sk/i18n-boards-onaysiz.test.ts, tests/sk/i18n-tr-onay-124.test.ts, tests/sk/sk-onboarding.test.ts + tools/nobet/sk_i18n_parite_guard.py
 
-M0    taban                                         bekle=YESIL   sonuc=YESIL  Tests:       75 passed, 75 total
-M1    C · EN _one = _other (tekil yok)             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       2 failed, 73 passed, 75 total
-M2    C · çıplak K geri döner                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-boards-onaysiz', 'i18n-tohum-ayna']  Tests:       7 failed, 68 passed, 75 total
-M3    C · cogul girdisi manifestten düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       7 failed, 68 passed, 75 total
-M4    C · TR one ≠ other                           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       2 failed, 73 passed, 75 total
-M5    C · tohum iOS K'yi _one'a yazar              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-tohum-ayna']  Tests:       1 failed, 74 passed, 75 total
-M6    C · Sefer donusAltBirEn silinir              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 74 passed, 75 total
-M7    C · K81 TR _one defterden düşer              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 74 passed, 75 total
-M8    C · boards puan_one defterden düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-boards-onaysiz', 'tr-dilim-166']  Tests:       2 failed, 73 passed, 75 total
-M9    Y · Sefer SLOT_1 TR 'BİRİNCİ SLOT'           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       2 failed, 73 passed, 75 total
-M10   Q · terminal TR forge'a döner                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 74 passed, 75 total
-M11   K · CINS_AD boşalır                          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['content-hydrate', 'tr-dilim-166']  Tests:       3 failed, 72 passed, 75 total
-M12   K · cinsAd kaynak adı döner                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['content-hydrate', 'tr-dilim-166']  Tests:       2 failed, 73 passed, 75 total
-C1    kontrol · deftere çoğul dışı yeni satır      bekle=YESIL   sonuc=YESIL    TUTTU  kırmızı []  Tests:       75 passed, 75 total
-C2    kontrol · Sefer çoğul dışı EN metin          bekle=YESIL   sonuc=YESIL    TUTTU  kırmızı []  Tests:       75 passed, 75 total
-M0'   geri alındı, taban                             bekle=YESIL   sonuc=YESIL  Tests:       75 passed, 75 total
+M0    taban                                         bekle=YESIL   sonuc=YESIL  Tests:       83 passed, 83 total
+M1    C · EN _one = _other (tekil yok)             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       2 failed, 81 passed, 83 total
+M2    C · çıplak K geri döner                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-boards-onaysiz', 'i18n-tohum-ayna']  Tests:       7 failed, 76 passed, 83 total
+M3    C · cogul girdisi manifestten düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       7 failed, 76 passed, 83 total
+M4    C · TR one ≠ other                           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       2 failed, 81 passed, 83 total
+M5    C · tohum iOS K'yi _one'a yazar              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-tohum-ayna']  Tests:       1 failed, 82 passed, 83 total
+M6    C · Sefer donusAltBirEn silinir              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 82 passed, 83 total
+M7    C · K81 TR _one defterden düşer              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 82 passed, 83 total
+M8    C · boards puan_one defterden düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-boards-onaysiz', 'tr-dilim-166']  Tests:       2 failed, 81 passed, 83 total
+M9    Y · Sefer SLOT_1 TR 'BİRİNCİ SLOT'           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       2 failed, 81 passed, 83 total
+M10   Q · terminal TR forge'a döner                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 82 passed, 83 total
+M11   K · CINS_AD boşalır                          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['content-hydrate', 'tr-dilim-166']  Tests:       3 failed, 80 passed, 83 total
+M12   K · cinsAd kaynak adı döner                  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['content-hydrate', 'tr-dilim-166']  Tests:       2 failed, 81 passed, 83 total
+M13   O · ödendi bilgisi hep false                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['sk-onboarding']  Tests:       1 failed, 82 passed, 83 total
+M14   O · okuyan başka anahtara bakar              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['sk-onboarding']  Tests:       1 failed, 82 passed, 83 total
+M15   O · beat (geri) yanıtı alanı taşımaz         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['sk-onboarding']  Tests:       1 failed, 82 passed, 83 total
+M16   O · başka ödül ilk strike sayılır            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['sk-onboarding']  Tests:       1 failed, 82 passed, 83 total
+C1    kontrol · deftere çoğul dışı yeni satır      bekle=YESIL   sonuc=YESIL    TUTTU  kırmızı []  Tests:       83 passed, 83 total
+C2    kontrol · Sefer çoğul dışı EN metin          bekle=YESIL   sonuc=YESIL    TUTTU  kırmızı []  Tests:       83 passed, 83 total
+M0'   geri alındı, taban                             bekle=YESIL   sonuc=YESIL  Tests:       83 passed, 83 total
 
-TUTTU 14/14 · KACIRDI 0 · UYGULANMADI 0
+TUTTU 18/18 · KACIRDI 0 · UYGULANMADI 0

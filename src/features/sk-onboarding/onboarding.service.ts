@@ -13,6 +13,12 @@
  *   (h.34); sonuçları da sunucunun canlı fiyatla hesaplaması gerekir —
  *   istemcinin "kazandım" demesiyle gold verilmez. Burada yalnız ilerleme var.
  *
+ * İLK STRIKE GOLD'U (Blok 166): bu modül ödül YAZMAZ, ama ödendiğini OKUR —
+ *   `firstStrikeRewarded` / `firstStrikeGold` tek kaynaktan, strike kapanışının
+ *   yazdığı ekonomi defteri satırından (`EconomyMutation`, anahtar
+ *   `ilkStrikeAltinAnahtari`). İstemci (web 151) yerel bayrağı yerine bunu okur:
+ *   cihaz değişince ya da yerel kayıt silinince "gold'u aldın" bilgisi kaybolmaz.
+ *
  * Saat: her yazma sunucu saatidir; testler `now` enjekte eder.
  */
 import prisma from '../../core/config/db';
@@ -21,6 +27,7 @@ import { advanceBeat, isSkBeat, SK_BEATS, type SkBeat } from './onboarding.rules
 import { kitVer } from '../sk-cuzdan/cuzdan.service';
 import { trialBaslat } from '../sk-ilerleme/deneme.service';
 import { bagliMi } from '../sk-ilerleme/hesap';
+import { ilkStrikeAltinAnahtari } from './strike.rules';
 
 export interface OnboardingDurumu {
   /** Beat sırası — istemci kendi listesini buna karşı doğrulayabilir. */
@@ -29,11 +36,25 @@ export interface OnboardingDurumu {
   startedAt: string | null;
   completedAt: string | null;
   completed: boolean;
+  /** İlk strike gold'u ödendi mi (ekonomi defterinde satır var mı). */
+  firstStrikeRewarded: boolean;
+  /** Ödenen gold (defter satırının `deltaGold`'u); ödenmediyse null. */
+  firstStrikeGold: number | null;
+}
+
+type IlkStrike = Pick<OnboardingDurumu, 'firstStrikeRewarded' | 'firstStrikeGold'>;
+
+async function ilkStrike(uid: string): Promise<IlkStrike> {
+  const m = await prisma.economyMutation.findUnique({
+    where: { idempotencyKey: ilkStrikeAltinAnahtari(uid) },
+    select: { deltaGold: true },
+  });
+  return { firstStrikeRewarded: m != null, firstStrikeGold: m?.deltaGold ?? null };
 }
 
 type Satir = { lastBeat: string; startedAt: Date; completedAt: Date | null } | null;
 
-function durum(satir: Satir): OnboardingDurumu {
+function durum(satir: Satir, ilk: IlkStrike): OnboardingDurumu {
   // DB'de tanınmayan bir beat varsa (liste gelecekte değişirse) uydurulmaz:
   // `null` döner, kayıt ise olduğu gibi kalır.
   const last = satir && isSkBeat(satir.lastBeat) ? satir.lastBeat : null;
@@ -43,6 +64,7 @@ function durum(satir: Satir): OnboardingDurumu {
     startedAt: satir?.startedAt.toISOString() ?? null,
     completedAt: satir?.completedAt?.toISOString() ?? null,
     completed: satir?.completedAt != null,
+    ...ilk,
   };
 }
 
@@ -57,7 +79,7 @@ async function hesapVarMi(uid: string): Promise<void> {
 
 export async function onboardingDurumu(uid: string): Promise<OnboardingDurumu> {
   await hesapVarMi(uid);
-  return durum(await prisma.skOnboarding.findUnique({ where: { userId: uid }, select: SECIM }));
+  return durum(await prisma.skOnboarding.findUnique({ where: { userId: uid }, select: SECIM }), await ilkStrike(uid));
 }
 
 /**
@@ -79,13 +101,13 @@ export async function beatKaydet(
     await prisma.skOnboarding.createMany({ data: { userId: uid, lastBeat: beat, startedAt: now }, skipDuplicates: true });
     const yeni = await prisma.skOnboarding.findUniqueOrThrow({ where: { userId: uid }, select: SECIM });
     // İlk kaydı başka bir istek kazandıysa, bu beat onun üstüne ileri mi?
-    if (yeni.lastBeat === beat) return { ...durum(yeni), advanced: true };
+    if (yeni.lastBeat === beat) return { ...durum(yeni, await ilkStrike(uid)), advanced: true };
     return beatKaydet(uid, beat, now);
   }
 
   const mevcut = isSkBeat(once.lastBeat) ? once.lastBeat : null;
   const { advanced } = advanceBeat(mevcut, beat);
-  if (!advanced) return { ...durum(once), advanced: false };
+  if (!advanced) return { ...durum(once, await ilkStrike(uid)), advanced: false };
 
   // Koşullu yazma: satır hâlâ okuduğumuz beat'te ise ilerlet.
   const r = await prisma.skOnboarding.updateMany({
@@ -94,7 +116,7 @@ export async function beatKaydet(
   });
   if (r.count === 0) return beatKaydet(uid, beat, now); // araya biri girdi: yeniden ölç
   const son = await prisma.skOnboarding.findUnique({ where: { userId: uid }, select: SECIM });
-  return { ...durum(son), advanced: true };
+  return { ...durum(son, await ilkStrike(uid)), advanced: true };
 }
 
 /**
@@ -119,5 +141,5 @@ export async function onboardingTamamla(
   // getirir — ikisi de idempotent; bağlanmamışsa bağlama anı getirir.
   if (await bagliMi(uid)) await kitVer(uid, now);
   await trialBaslat(uid, now);
-  return { ...durum(satir), created: r.count === 1 };
+  return { ...durum(satir, await ilkStrike(uid)), created: r.count === 1 };
 }

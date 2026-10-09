@@ -24,6 +24,8 @@ import { SK_ONBOARDING_BAYRAGI } from '../../src/features/sk/sk.kimlikli.route';
 import { advanceBeat, SK_BEATS } from '../../src/features/sk-onboarding/onboarding.rules';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
+import { applyMutation } from '../../src/features/memoryCore/economy.service';
+import { ilkStrikeAltinAnahtari, STRIKE_GOLD } from '../../src/features/sk-onboarding/strike.rules';
 
 const OYUNCU = 'sk_onb_player_000000000000001';
 const BASLAMAMIS = 'sk_onb_fresh_0000000000000001';
@@ -118,6 +120,8 @@ describe('/sk/onboarding', () => {
       startedAt: null,
       completedAt: null,
       completed: false,
+      firstStrikeRewarded: false,
+      firstStrikeGold: null,
     });
   });
 
@@ -160,5 +164,35 @@ describe('/sk/onboarding', () => {
     const c2 = await request(app).post('/sk/onboarding/complete').set('Authorization', tok(OYUNCU));
     expect(c2.status).toBe(200);
     expect(c2.body.completedAt).toBe(c1.body.completedAt);
+  });
+
+  it("O8 · ilk strike gold'u (Blok 166): kaynak ekonomi defteri; GET + beat + complete aynı alanı taşır", async () => {
+    // Defter satırı GOLD envanter kalemine yazar (kapanıştaki aynı yol): katalogda GOLD olmalı.
+    await prisma.item.create({ data: { name: 'Gold', itemCode: 'GOLD', description: 'onboarding test', imageUrl: '', status: 'ACTIVE' } });
+    const oku = async (uid: string) =>
+      (await request(app).get('/sk/onboarding').set('Authorization', tok(uid))).body as Record<string, unknown>;
+    expect(await oku(OYUNCU)).toMatchObject({ firstStrikeRewarded: false, firstStrikeGold: null });
+
+    // Başkasının anahtarıyla, ya da aynı oyuncunun BAŞKA bir ödülü sayılmaz.
+    await applyMutation({ userId: OYUNCU, kind: 'MINIGAME_REWARD', source: 'GAMEPLAY', deltaGold: 7, idempotencyKey: `sk-arcade-x:${OYUNCU}` });
+    await applyMutation({ userId: BASLAMAMIS, kind: 'MINIGAME_REWARD', source: 'GAMEPLAY', deltaGold: 9, idempotencyKey: ilkStrikeAltinAnahtari(BASLAMAMIS) });
+    expect(await oku(OYUNCU)).toMatchObject({ firstStrikeRewarded: false, firstStrikeGold: null });
+    expect(await oku(BASLAMAMIS)).toMatchObject({ firstStrikeRewarded: true, firstStrikeGold: 9 });
+
+    // Strike kapanışının yazdığı satır (aynı anahtar fonksiyonu, aynı kalem).
+    await applyMutation({
+      userId: OYUNCU,
+      kind: 'MINIGAME_REWARD',
+      source: 'GAMEPLAY',
+      deltaGold: STRIKE_GOLD.loss,
+      idempotencyKey: ilkStrikeAltinAnahtari(OYUNCU),
+      description: 'SK first strike (loss)',
+    });
+    expect(await oku(OYUNCU)).toMatchObject({ firstStrikeRewarded: true, firstStrikeGold: STRIKE_GOLD.loss });
+    // İkiz uçlar: beat ve complete yanıtı da aynı iki alanı taşır.
+    const b = await beat(OYUNCU, 'intro');
+    expect(b.body).toMatchObject({ firstStrikeRewarded: true, firstStrikeGold: STRIKE_GOLD.loss });
+    const c = await request(app).post('/sk/onboarding/complete').set('Authorization', tok(OYUNCU));
+    expect(c.body).toMatchObject({ firstStrikeRewarded: true, firstStrikeGold: STRIKE_GOLD.loss });
   });
 });

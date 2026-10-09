@@ -4,6 +4,7 @@ Dilimin dört parçası (`tests/sk/tr-dilim-166.test.ts`):
   Y  TR "slot" → yuva (Sefer yuva adları …)
   Q  ⓘ terminal "forge" → Quantum Reforge (EN + TR)
   K  Classic KEYBOARD cins adı TR "Klavye" (`CINS_AD` · `cinsAd`)
+  O  `GET /sk/onboarding` › firstStrikeRewarded/firstStrikeGold ← ekonomi defteri
   C  çoğul: 8 i18n anahtarı i18next v4 `_one/_other` (manifest › `i18n.cogul`),
      TR `_one` onaysız defterinde, Sefer `…Bir…` alanları (`SEFER_COGUL`)
 
@@ -39,6 +40,7 @@ NOBETLER = [
     "tests/i18n/content-hydrate.test.ts",
     "tests/sk/i18n-boards-onaysiz.test.ts",
     "tests/sk/i18n-tr-onay-124.test.ts",
+    "tests/sk/sk-onboarding.test.ts",
 ]
 GUARD = "tools/nobet/sk_i18n_parite_guard.py"
 SK = "src/content/sk"
@@ -86,6 +88,22 @@ MUTASYONLAR = [
     ("M12", "KIRMIZI", "K · cinsAd kaynak adı döner", HYDRATE,
      "  return CINS_AD[itemCode]?.[dil] ?? name;", "  return name;",
      {"tr-dilim-166", "content-hydrate"}),
+    ("M13", "KIRMIZI", "O · ödendi bilgisi hep false", "src/features/sk-onboarding/onboarding.service.ts",
+     "return { firstStrikeRewarded: m != null, firstStrikeGold: m?.deltaGold ?? null };",
+     "return { firstStrikeRewarded: false, firstStrikeGold: null };",
+     {"sk-onboarding"}),
+    ("M14", "KIRMIZI", "O · okuyan başka anahtara bakar", "src/features/sk-onboarding/onboarding.service.ts",
+     "where: { idempotencyKey: ilkStrikeAltinAnahtari(uid) },",
+     "where: { idempotencyKey: `sk-first-strike-x:${uid}` },",
+     {"sk-onboarding"}),
+    ("M15", "KIRMIZI", "O · beat (geri) yanıtı alanı taşımaz", "src/features/sk-onboarding/onboarding.service.ts",
+     "return { ...durum(once, await ilkStrike(uid)), advanced: false };",
+     "return { ...durum(once, { firstStrikeRewarded: false, firstStrikeGold: null }), advanced: false };",
+     {"sk-onboarding"}),
+    ("M16", "KIRMIZI", "O · başka ödül ilk strike sayılır", "src/features/sk-onboarding/onboarding.service.ts",
+     "where: { idempotencyKey: ilkStrikeAltinAnahtari(uid) },",
+     "where: { idempotencyKey: `sk-arcade-x:${uid}` },",
+     {"sk-onboarding"}),
     ("C1", "YESIL", "kontrol · deftere çoğul dışı yeni satır", MAN,
      '    "train:p02.olcum_one"\n', '    "train:p02.olcum_one",\n    "bar:menu"\n',
      set()),
