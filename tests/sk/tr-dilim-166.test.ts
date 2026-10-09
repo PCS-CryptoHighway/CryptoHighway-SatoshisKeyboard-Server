@@ -76,3 +76,27 @@ describe('Blok 166 · Y — TR "slot" → yuva', () => {
     expect(hak.trMetin.startsWith('Boş bir yuvaya koyduğun ilk hedef bedelsizdir.')).toBe(true);
   });
 });
+
+/**
+ * Q  ⓘ terminal: deneme klavyesinin döndüğü yer ve tüketilen klavye malzemesi
+ *    ekranın adıyla anılır (KARAR 57 f; `paket.blurb.scroll` emsali "Quantum
+ *    Reforge materials"). EN + TR aynı rol, 4 satır.
+ */
+describe('Blok 166 · Q — ⓘ terminal "forge" → Quantum Reforge', () => {
+  const sayfa = (dil: 'info' | 'info-tr', d: string) =>
+    JSON.parse(fs.readFileSync(path.join(SK, dil, d), 'utf8')).sayfalar as Record<string, { nasil: string[] }>;
+  const EN = sayfa('info', 'terminal.icerik.json');
+  const TR = sayfa('info-tr', 'terminal.icerik.tr.json');
+  it('Q1 terminal.equip deneme dönüşü', () => {
+    expect(EN['terminal.equip'].nasil[3]).toBe(
+      'Trial keyboards are marked trial: Fun only, and they go back to the Quantum Reforge when the trial ends.',
+    );
+    expect(TR['terminal.equip'].nasil[3]).toBe(
+      "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun'da kullanılır ve deneme bitince Quantum Reforge'a döner.",
+    );
+  });
+  it('Q2 terminal.battery malzeme', () => {
+    expect(EN['terminal.battery'].nasil).toContain('Batteries on a keyboard used up as Quantum Reforge material are lost with it.');
+    expect(TR['terminal.battery'].nasil).toContain('Quantum Reforge malzemesi olarak tüketilen klavyedeki bataryalar onunla gider.');
+  });
+});

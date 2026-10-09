@@ -62,7 +62,7 @@
     "Her klavye kendi pozisyonunu, kendi bataryalarını ve kendi kaldıracını taşır.",
     "Kuşandığın klavye sonraki pozisyonunun kaldıracını ve bataryalarını belirler.",
     "Değiştirdiğinde açık pozisyonlar onları açan klavyede kalır.",
-    "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun'da kullanılır ve deneme bitince forge'a döner."
+    "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun'da kullanılır ve deneme bitince Quantum Reforge'a döner."
    ],
    "prototip": "Klavyelerin oyun sunucusunda tutulur, ama terminal onları henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile açılır; burada değiştirecek bir şey yok. Tasarım, henüz oyunda değil: kuşandığın klavyenin burada kaldıracı ve bataryaları belirlemesi, deneme klavyelerinin terminalde kullanılması ve klavyenin tek pozisyon tavanını yükselten su bloğu."
   },
@@ -84,7 +84,7 @@
     "Fun: kaldıraç × 1 gold. Ranked: kaldıraç × 1 gold + kaldıraç × 1 H2O. 250x Ranked bataryası 250 gold + 250 H2O'dur.",
     "Batarya, pozisyonu açılınca harcanır ve sonuç ne olursa olsun geri gelmez. Likidasyon onu yakar.",
     "Klavyeyi yükseltmek yüklü bataryaları korur; o bataryalar yeni kaldıraçla açılır.",
-    "Forge malzemesi olarak tüketilen klavyedeki bataryalar onunla gider.",
+    "Quantum Reforge malzemesi olarak tüketilen klavyedeki bataryalar onunla gider.",
     "Fiyat token cinsinden sabittir: H2O kaçtan işlem görürse görsün aynı H2O aynı bataryaları alır.",
     "Bataryalar bitince küçük bir pencere onları yerinde doldurur."
    ],

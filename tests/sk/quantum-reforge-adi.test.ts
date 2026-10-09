@@ -7,8 +7,10 @@
  * "Forge" diyordu. Bu süit kataloğun HEPSİNE bakar.
  *
  *  Q1 — 267 sayfanın çizilen alanları (EN + TR): "Forge" 0, hariç tutulanlar dışında.
- *  Q2 — hariç tutulanlar dar: yalnız `terminal.*` (sk-terminal dalının dosyası) ve
- *       `landing.*`'da `landing.keyboard` dışı (E-S'nin); kalan eşleşme bu önekler dışında 0.
+ *  Q2 — hariç tutulanlar dar: yalnız `landing.*`'da `landing.keyboard` dışı (E-S'nin);
+ *       kalan eşleşme bu önek dışında 0. `terminal.*` hariçliği (sk-terminal dalının
+ *       dosyası) Blok 166'da kalktı: `terminal.equip` + `terminal.battery` EN+TR 4 satır
+ *       "forge" → Quantum Reforge (KARAR 57 f).
  *  Q3 — `kayit.json` balonları (kisa · kaynak · oyunda · gercekte, EN + TR): "Forge" 0.
  *  Q4 — UC7DCPHD (oran/bedel) ve EO7R71Z3 (%85) READER_KARARI; karar satırı arşiv:193 /
  *       M2 notu D4; balondaki sayılar KODDAN ölçülür.
@@ -54,7 +56,7 @@ const cizilen = (s: Sayfa) => [s.baslik, s.nedir, ...(s.nasil ?? []), ...(s.prot
 
 // `reforge` serbest: "re"den sonra "forge" kelime sınırında başlamaz.
 const FORGE = /\bforg(e|es|ed|ing)\b/i;
-const haricMi = (k: string) => k.startsWith('terminal.') || (k.startsWith('landing.') && k !== 'landing.keyboard');
+const haricMi = (k: string) => k.startsWith('landing.') && k !== 'landing.keyboard';
 const forgeDiyen = (sayfalar: Record<string, Sayfa>, anahtarlar: string[]) =>
   anahtarlar.flatMap((k) => cizilen(sayfalar[k]).filter((s) => FORGE.test(s)).map((s) => `${k}: ${s}`));
 
@@ -83,7 +85,7 @@ describe('Q1 — katalogda oyuncuya "Forge" denmez (T18 · D1)', () => {
 });
 
 describe('Q2 — hariç tutulanlar dar', () => {
-  it('kalan "Forge" yalnız terminal.* ya da landing.keyboard dışı landing.* sayfalarında (EN+TR)', () => {
+  it('kalan "Forge" yalnız landing.keyboard dışı landing.* sayfalarında (EN+TR)', () => {
     const disarida = (s: Record<string, Sayfa>) => SAYFALAR.filter((k) => forgeDiyen(s, [k]).length > 0 && !haricMi(k));
     expect(disarida(EN)).toEqual([]);
     expect(disarida(TR)).toEqual([]);
@@ -140,8 +142,9 @@ describe('Q5 — vakum', () => {
     expect(FORGE.test("forge'a geri akarlar")).toBe(true);
     expect(FORGE.test('Quantum Reforge · reforge · reforged · reforging')).toBe(false);
   });
-  it('hariç süzgeci yalnız terminal.* ve landing.keyboard dışı landing.*i bırakır', () => {
-    expect(haricMi('terminal.equip')).toBe(true);
+  it('hariç süzgeci yalnız landing.keyboard dışı landing.*i bırakır', () => {
+    expect(haricMi('terminal.equip')).toBe(false);
+    expect(haricMi('terminal.battery')).toBe(false);
     expect(haricMi('landing.price')).toBe(true);
     expect(haricMi('landing.keyboard')).toBe(false);
     expect(haricMi('bar.trial')).toBe(false);

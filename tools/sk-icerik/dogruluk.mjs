@@ -519,6 +519,21 @@ export const DUZELTMELER = {
   'terminal.equip': {
     kod: 'M2 sk-klavye/klavye.service.ts (SkKeyboard, equipped) · terminal.service.ts pozisyonAc VARSAYILAN_KLAVYE sabit, kusanilmisKlavye ÇAĞRILMAZ · deneme klavyesi terminalde yok · su bloğu ucu YOK',
     alanlar: {
+      // Blok 166 (KARAR 57 f): ekranın adı Quantum Reforge; "the forge" / "forge material" → Quantum Reforge.
+      nasil: {
+        once: [
+          "Each keyboard carries its own position, its own batteries and its own leverage.",
+          "The equipped keyboard sets the leverage and the batteries of your next position.",
+          "Open positions stay on the keyboard that opened them when you switch.",
+          "Trial keyboards are marked trial: Fun only, and they go back to the forge when the trial ends.",
+        ],
+        sonra: [
+          "Each keyboard carries its own position, its own batteries and its own leverage.",
+          "The equipped keyboard sets the leverage and the batteries of your next position.",
+          "Open positions stay on the keyboard that opened them when you switch.",
+          "Trial keyboards are marked trial: Fun only, and they go back to the Quantum Reforge when the trial ends.",
+        ],
+      },
       prototip: {
         once: 'Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.',
         sonra: 'Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.',
@@ -539,6 +554,25 @@ export const DUZELTMELER = {
   'terminal.battery': {
     kod: 'terminal.rules.ts K1 funBataryasi = max(1, floor(kaldıraç)) gold, H2O 0 · terminal.service.ts pozisyonAc consumeUserItemByCode GOLD aynı transaction\'da (409 NO_BATTERY) · K2 Ranked kapalı',
     alanlar: {
+      // Blok 166 (KARAR 57 f): ekranın adı Quantum Reforge; "the forge" / "forge material" → Quantum Reforge.
+      nasil: {
+        once: [
+          "Fun: leverage × 1 gold. Ranked: leverage × 1 gold + leverage × 1 H2O. A 250x Ranked battery is 250 gold + 250 H2O.",
+          "A battery is spent when its position opens and never comes back, whatever the result. Liquidation burns it.",
+          "Upgrading a keyboard keeps loaded batteries; they open at the new leverage.",
+          "Batteries on a keyboard used up as forge material are lost with it.",
+          "The price is fixed in tokens: the same H2O buys the same batteries whatever H2O trades at.",
+          "When batteries run out, a small window refills them on the spot.",
+        ],
+        sonra: [
+          "Fun: leverage × 1 gold. Ranked: leverage × 1 gold + leverage × 1 H2O. A 250x Ranked battery is 250 gold + 250 H2O.",
+          "A battery is spent when its position opens and never comes back, whatever the result. Liquidation burns it.",
+          "Upgrading a keyboard keeps loaded batteries; they open at the new leverage.",
+          "Batteries on a keyboard used up as Quantum Reforge material are lost with it.",
+          "The price is fixed in tokens: the same H2O buys the same batteries whatever H2O trades at.",
+          "When batteries run out, a small window refills them on the spot.",
+        ],
+      },
       prototip: {
         once: 'Batteries are paid from in-game balances. Spending one on every position, not only on liquidation, is a prototype assumption.',
         sonra: 'Today a Fun battery is 1 gold, because leverage is 1.0x (leverage rounded down, never below 1). The gold is taken the moment the position opens and never comes back. Ranked isn’t open yet, so no H2O is spent.',
