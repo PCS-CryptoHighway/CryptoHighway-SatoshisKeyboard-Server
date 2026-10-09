@@ -53,8 +53,9 @@ MUTASYONLAR = [
      "\"soru\": \"{{p1}}, {{p3}} UTC'de {{p2}} üstünde mi?\"", "\"soru\": \"{{p1}}, {{p2}} UTC'de {{p3}} üstünde mi?\""),
     ("T9", "KIRMIZI", "sıra · yerTutucu sırasız %@", f"{SK}/index.json",
      "     \"%1$@\",\n     \"%3$@\",\n     \"%2$@\"\n", "     \"%@\",\n     \"%@\",\n     \"%@\"\n"),
-    ("T10", "KIRMIZI", "K81 · events:soru onaysızdan düştü", f"{SK}/index.json",
-     "    \"boards:sirada\",\n    \"events:soru\"", "    \"boards:sirada\""),  # çapa Blok 127 defterine taşındı; sonu açık (128 satır ekler)
+    # Blok 146: events:soru Blok 140'ta onaylandı, defterden çıktı → mutasyon tersine: deftere geri girer.
+    ("T10", "KIRMIZI", "K81c · onaylı events:soru deftere döndü", f"{SK}/index.json",
+     "    \"ors:secici.trial\"", "    \"events:soru\",\n    \"ors:secici.trial\""),
     ("T11", "KIRMIZI", "sıra · batarya TR yer değişti", f"{SK}/i18n/tr/ajan.json",
      "\"bataryaTek\": \"Bu gold {{p2}} kaldıraçla {{p1}} Fun", "\"bataryaTek\": \"Bu gold {{p1}} kaldıraçla {{p2}} Fun"),
     ("T12", "KIRMIZI", "ayna · TR Server'da değişti iOS'ta değil", f"{SK}/i18n/tr/events.json",
