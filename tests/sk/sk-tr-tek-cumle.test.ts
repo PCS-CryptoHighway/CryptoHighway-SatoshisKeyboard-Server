@@ -110,8 +110,9 @@ describe('Blok 118 (2) — çok yer tutuculu TR satırında sıra anlamı taşı
     expect(doldur(tr, p)).toBe("Bitcoin, 23:00 UTC'de $81.750 üstünde mi?");
     expect(yerTutucu['events:soru']?.tr).toEqual(['%1$@', '%3$@', '%2$@']);
     expect(iosDoldur(tr, yerTutucu['events:soru']!.tr!, p)).toBe("Bitcoin, 23:00 UTC'de $81.750 üstünde mi?");
-    // Değişen TR satırı yazanın onayı değildir (KARAR 23/81): onaysız defterinde.
-    expect(oku(join(SK, 'index.json')).i18n.onaysiz.tr).toContain('events:soru');
+    // Değişen TR satırı yazanın onayı değildir (KARAR 23/81): onaysız defterine girdi; Blok 140 okudu
+    // (DENETIM-TR-ONAY-2-2026-10-09 §D3 ONAY), Blok 146 çıkardı — TR yukarıdaki cümleye kilitli.
+    expect(oku(join(SK, 'index.json')).i18n.onaysiz.tr).not.toContain('events:soru');
   });
 
   it('Y2: anlam vektörleri — TR sırası EN\'den farklı satırlarda her değer kendi sözünün yanında', () => {

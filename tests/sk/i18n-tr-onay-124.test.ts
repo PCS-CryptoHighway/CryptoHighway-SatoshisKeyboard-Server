@@ -10,8 +10,9 @@
  * yazılan satır listede KALIR (sonraki okuma çıkarır). `events:soru` 124'ün
  * okuduğu ağaçta (b59befa4) yoktu → listede kalır.
  *
- *   O1 defterde 124'ün ONAY'ı 0; iki DÜZELT + `events:soru` defterde (sonraki
- *      dilimlerin yazdığı yeni satır deftere girebilir — onu bu nöbet kırmaz)
+ *   O1 defterde 124'ün ONAY'ı 0; iki DÜZELT + `events:soru` yazıldığında
+ *      defterdeydi, Blok 140 okudu (ONAY), Blok 146 çıkardı → defterde değil
+ *      (sonraki dilimlerin yazdığı yeni satır deftere girebilir — onu bu nöbet kırmaz)
  *   O2 onay okunan cümleyi bağlar: 68 satırın TR'si 124'ün okuduğu cümleyle
  *      bayt bayt aynı (bugün ya da ileride TR değişirse satır deftere geri
  *      girmelidir — değişen onaylı satır kırmızıdır)
@@ -20,7 +21,8 @@
  *      kesimKayit TR'de "CryptoMarket" 0 (iOS Classic modül adı başka rol)
  *   O4 DÜZELT-2 `boards:sirada` TR "{{p1}} SIRALANDI" — EN sayımdır ("12
  *      ranked"); TR "12 SIRADA" sıra numarası okunur → yalın "SIRADA" 0
- *   O5 yazan onaylamaz: değişen iki satır defterde
+ *   O5 yazan onaylamaz: değişen iki satırı yazan (127) değil okuyan (Blok 140)
+ *      onayladı; TR = 140'ın okuduğu cümle (`i18n-tr-onay-140.test.ts` P2)
  *
  * Kaynak: `DENETIM-TR-ONAY-2026-10-09.md` (Blok 124, Fable 5.1 · High,
  * orkestra local_b0792b2c). Okunan cümle tablosu aşağıda, denetim
@@ -117,11 +119,11 @@ export const DUZELT_124 = { 'boards:kulvar.play': 'Kripto piyasası', 'boards:si
 export const SONRADAN = ['events:soru'] as const;
 
 describe('SK i18n · TR onay uygulaması (Blok 127, KARAR 81 c)', () => {
-  it('O1 · defterde 124 ONAY\'ı 0; iki DÜZELT + events:soru defterde', () => {
+  it('O1 · defterde 124 ONAY\'ı 0; iki DÜZELT + events:soru Blok 140 okudu, defterde değil', () => {
     expect(ONAY_124.length).toBe(68);
     const d = onaysiz();
     expect(ONAY_124.map(([b]) => b).filter((b) => d.includes(b))).toEqual([]);
-    expect([...Object.keys(DUZELT_124), ...SONRADAN].filter((b) => !d.includes(b))).toEqual([]);
+    expect([...Object.keys(DUZELT_124), ...SONRADAN].filter((b) => d.includes(b))).toEqual([]);
   });
 
   it('O2 · onay okunan cümleyi bağlar: 68 onaylı satır deftere değil, okunan TR\'ye eşit', () => {
@@ -143,7 +145,7 @@ describe('SK i18n · TR onay uygulaması (Blok 127, KARAR 81 c)', () => {
     expect(/\bSIRADA\b/.test(tr('boards:sirada'))).toBe(false);
   });
 
-  it('O5 · yazan onaylamaz: değişen iki satır defterde', () => {
-    for (const b of Object.keys(DUZELT_124)) expect([b, onaysiz().includes(b)]).toEqual([b, true]);
+  it('O5 · yazan onaylamaz: değişen iki satırı okuyan (Blok 140) onayladı, TR okunan cümle', () => {
+    for (const b of Object.keys(DUZELT_124)) expect([b, onaysiz().includes(b), tr(b)]).toEqual([b, false, DUZELT_124[b as keyof typeof DUZELT_124]]);
   });
 });

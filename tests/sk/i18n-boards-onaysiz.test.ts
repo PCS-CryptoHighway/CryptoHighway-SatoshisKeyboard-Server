@@ -15,8 +15,10 @@
  *   B1 iki grup Server'da: EN 31 + 25, TR aynı küme, manifest sayıları, toplam
  *   B2 defter: 56'nın onaylanmayanı `onaysiz.tr`de (Blok 104'te 56/56; Blok
  *      124 okudu 54 ONAY · 2 DÜZELT, Blok 127 uyguladı → kalan `kulvar.play` +
- *      `sirada`, düzeltilen TR'leriyle); her girdi EN'de ve TR'de VAR,
- *      yinelenmez, `grup:anahtar` biçiminde (onay kilidi: `i18n-tr-onay-124`)
+ *      `sirada`, düzeltilen TR'leriyle; Blok 140 ikisini okudu, Blok 146
+ *      çıkardı → iki grupta onaysız 0); her girdi EN'de ve TR'de VAR,
+ *      yinelenmez, `grup:anahtar` biçiminde (onay kilidi: `i18n-tr-onay-124`,
+ *      `i18n-tr-onay-140`)
  *   B3 `onaysiz` ∩ `bekleyen` = ∅ (biri "onay yok", öteki "TR yok" — aynı
  *      anahtar ikisinde olamaz); `bicim.onaysiz` açıklaması manifestte
  *   B4 KARAR 59 (n)/(o): TR'de leaderboard anlamında tahta/kurul/sıralama/
@@ -65,11 +67,12 @@ describe('SK i18n · boards + kesimKayit grupları ve onaysiz.tr defteri (Blok 1
     expect(m.anahtar).toBeGreaterThanOrEqual(942 + 56);
   });
 
-  it('B2 · defter: iki grubun onaylanmayan 2 anahtarı onaysiz.tr\'de (Blok 124 → 127); her girdi EN+TR\'de var, yinelenmez', () => {
+  it('B2 · defter: iki grupta onaysız 0 (Blok 124 → 127 → 140 → 146); her girdi EN+TR\'de var, yinelenmez', () => {
     const tum = Object.keys(GRUPLAR).flatMap((g) => Object.keys(en[g]).map((k) => `${g}:${k}`));
     expect(tum.length).toBe(56);
-    // Blok 124 54'ünü onayladı (DENETIM-TR-ONAY-2026-10-09 §A–§B); DÜZELT 2'si yeniden yazıldı, onay bekler.
-    expect(onaysiz.filter((b) => b.startsWith('boards:') || b.startsWith('kesimKayit:')).sort()).toEqual(['boards:kulvar.play', 'boards:sirada']);
+    // Blok 124 54'ünü onayladı (DENETIM-TR-ONAY-2026-10-09 §A–§B); DÜZELT 2'si yeniden yazıldı (127),
+    // Blok 140 okudu (DENETIM-TR-ONAY-2-2026-10-09 §D: ONAY), Blok 146 defterden çıkardı.
+    expect(onaysiz.filter((b) => b.startsWith('boards:') || b.startsWith('kesimKayit:')).sort()).toEqual([]);
     expect(new Set(onaysiz).size).toBe(onaysiz.length);
     const yetim = onaysiz.filter((b) => {
       const i = b.indexOf(':');

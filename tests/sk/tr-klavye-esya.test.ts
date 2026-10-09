@@ -15,16 +15,22 @@
  *      ya da aşağıdaki istisna satırı (dünya/bölüm/çip/çekmece/sekme adı)
  *   K2 istisna bayat değil: her istisna anahtarı var, TR'si listelenen değer,
  *      "Keyboard" taşır ve EN ile aynı (ad EN = TR)
+ *      (Blok 146: MASTER_TIER kademe istisnası DÜŞTÜ — Blok 140 SOR-2)
  *   K3 ⓘ TR: "Satoshi's Keyboard" dışında "Keyboard" 0
  *   K4 kod TR: `engelMetni` (her engel, her kademe) + `src` `tr:` dizeleri 0;
- *      istisna `MASTER_TIER` "<Kademe> Keyboard için önce <Kademe> Master
- *      gerekir." — nadirlik sözlü özel eşya adı (KARAR-NOTU-ROL-CATISMA RC-I9:
- *      "Primal Ancient Keyboard" kalır; Master da çevrilmez), bayat olursa 🔴
+ *      istisnasız. Blok 128 `MASTER_TIER` "<Kademe> Keyboard için…"u RC-I9
+ *      nadirlik sözlü özel ad saydı; Blok 140 denetimi (`DENETIM-TR-ONAY-2-
+ *      2026-10-09.md` §B SOR-2) hükmetti: EN cins isim ("A <tier> keyboard"),
+ *      RC-I9 yalnız eşya ADI olarak basılan satır içindir → "<Kademe> klavye
+ *      için…" (Blok 146; K4 kod sayımı LEGEND_LOST · TRIAL · MASTER_TIER = 3)
  *   K5 KARAR 57 d'nin adıyla andığı biçimler yerinde
- *   K6 aynı rol aynı söz: `engelMetni` TRIAL / LEGEND_LOST TR = i18n
- *      `ors:engel.trial` / `ors:engel.kayip`; ⓘ forge.trial.prototip ekrandaki
+ *   K6 aynı rol aynı söz: `engelMetni` TRIAL / LEGEND_LOST TR **ve EN** = i18n
+ *      `ors:engel.trial` / `ors:engel.kayip` bayt bayt (EN: Blok 146, denetim
+ *      Not-3 — kod tipografik ’, ors düz '); ⓘ forge.trial.prototip ekrandaki
  *      cümleyi aynen anar (KARAR 58)
- *   K7 değişen i18n satırları `onaysiz.tr`de (yazan onaylamaz, KARAR 81)
+ *   K7 değişen i18n satırları yazıldığında `onaysiz.tr`deydi (yazan onaylamaz,
+ *      KARAR 81); Blok 140 okudu (9 ONAY), Blok 146 çıkardı → defterde değil,
+ *      TR'leri okunan cümleye kilitli (`i18n-tr-onay-140.test.ts` P2)
  */
 import fs from 'fs';
 import path from 'path';
@@ -52,10 +58,7 @@ export const ISTISNA: Readonly<Record<string, string>> = {
   'sekme:keyboard': 'Keyboard',
 };
 
-/** Nadirlik sözlü özel eşya adı (RC-I9): kademe adı + Keyboard, Master ile koşut. */
-export const ISTISNA_KADEME = (ad: string) => `${ad} Keyboard için önce ${ad} Master gerekir.`;
-
-/** Bu dilimin değiştirdiği i18n satırları (KARAR 81: onaysız defterine girer). */
+/** Bu dilimin değiştirdiği i18n satırları (KARAR 81: onaysız defterine girdi; Blok 140 okudu, 146 çıkardı). */
 export const DEGISEN = [
   'ors:defter.klavye',
   'ors:durum.kapali',
@@ -100,9 +103,7 @@ describe('SK TR · eşya Keyboard → klavye (Blok 128, KARAR 57 d)', () => {
     expect(ihlal).toEqual([]);
   });
 
-  it('K2 · istisna bayat değil: anahtar var, TR = listelenen ad, Keyboard taşır, EN = TR; MASTER_TIER kademe adı', () => {
-    const kademe = TIERS.filter((t) => engelMetni({ kod: 'MASTER_TIER', kademe: t.id as Tier }).tr !== ISTISNA_KADEME(t.name)).map((t) => t.id);
-    expect(kademe).toEqual([]);
+  it('K2 · istisna bayat değil: anahtar var, TR = listelenen ad, Keyboard taşır, EN = TR', () => {
     const bayat = Object.entries(ISTISNA).flatMap(([b, deger]) => {
       const [g, k] = [b.slice(0, b.indexOf(':')), b.slice(b.indexOf(':') + 1)];
       const tr = fs.existsSync(path.join(SK, 'i18n/tr', `${g}.json`)) ? grup('tr', g)[k] : undefined;
@@ -121,11 +122,16 @@ describe('SK TR · eşya Keyboard → klavye (Blok 128, KARAR 57 d)', () => {
     expect(ihlal).toEqual([]);
   });
 
-  it('K4 · kod TR: engelMetni her engel/kademe + src tr: dizeleri — Keyboard 0', () => {
+  it('K4 · kod TR: engelMetni her engel/kademe + src tr: dizeleri — Keyboard 0 (istisnasız)', () => {
     const engel = engelTrleri()
-      .filter(([k, tr]) => esyaKeyboard(tr).length > 0 && !(k.startsWith('MASTER_TIER/') && TIERS.some((t) => tr === ISTISNA_KADEME(t.name))))
+      .filter(([, tr]) => esyaKeyboard(tr).length > 0)
       .map(([k, tr]) => `${k}: «${tr}»`);
     expect(engel).toEqual([]);
+    // Blok 128'de düzeltilen 2 (LEGEND_LOST · TRIAL) + Blok 146'da MASTER_TIER = 3 kod; üçü de klavye der.
+    const klavye = (['LEGEND_LOST', 'TRIAL', 'MASTER_TIER'] as const).filter((kod) =>
+      engelTrleri().filter(([k]) => k === kod || k.startsWith(`${kod}/`)).every(([, tr]) => /klavye/.test(tr)),
+    );
+    expect(klavye).toEqual(['LEGEND_LOST', 'TRIAL', 'MASTER_TIER']);
     // engel.rules.ts yukarıda çağrıyla ölçülür (şablon dizesi kademe adını çalışırken alır).
     const kod = tsDosyalari(path.join(KOK, 'src')).filter((p) => !p.endsWith('sk-forge/engel.rules.ts')).flatMap((p) =>
       fs
@@ -158,16 +164,19 @@ describe('SK TR · eşya Keyboard → klavye (Blok 128, KARAR 57 d)', () => {
     expect(forge.baslik).toMatch(/deneme klavyesi/);
   });
 
-  it('K6 · aynı söz: engelMetni TRIAL/LEGEND_LOST = ors:engel.trial/kayip; ⓘ ekrandaki cümleyi anar', () => {
+  it('K6 · aynı söz: engelMetni TRIAL/LEGEND_LOST TR + EN = ors:engel.trial/kayip; ⓘ ekrandaki cümleyi anar', () => {
     const ors = grup('tr', 'ors');
+    const orsEn = grup('en', 'ors');
     expect(engelMetni({ kod: 'TRIAL' }).tr).toBe(ors['engel.trial']);
     expect(engelMetni({ kod: 'LEGEND_LOST' }).tr).toBe(ors['engel.kayip']);
+    expect(engelMetni({ kod: 'TRIAL' }).en).toBe(orsEn['engel.trial']);
+    expect(engelMetni({ kod: 'LEGEND_LOST' }).en).toBe(orsEn['engel.kayip']);
     const prototip: string = json(path.join(SK, 'info-tr/forge.icerik.tr.json')).sayfalar['forge.trial'].prototip;
     expect(prototip).toContain(`“${engelMetni({ kod: 'TRIAL' }).tr}”`);
   });
 
-  it('K7 · değişen i18n satırları onaysız defterinde (yazan onaylamaz)', () => {
+  it('K7 · değişen i18n satırları Blok 140 okudu, defterden çıktı (onay okuyanındır)', () => {
     const onaysiz: string[] = json(path.join(SK, 'index.json')).i18n.onaysiz.tr;
-    expect(DEGISEN.filter((b) => !onaysiz.includes(b))).toEqual([]);
+    expect(DEGISEN.filter((b) => onaysiz.includes(b))).toEqual([]);
   });
 });
