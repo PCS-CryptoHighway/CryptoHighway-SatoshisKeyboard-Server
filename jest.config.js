@@ -16,7 +16,10 @@ module.exports = {
    * hiç başlamaz (tests/utils/test-db-kilidi.ts). DEV `cryptohighway_sk` 09-26 gecesi
    * tohumsuz boşaldı; testler yalnız *_test üstünde koşar. */
   globalSetup: '<rootDir>/tests/setup/test-db-kilidi.global.ts',
-  setupFiles: ['<rootDir>/tests/setup/test-env.ts'],
+  /* TEST SAATİ (Blok 136, 2026-10-09): `SK_TEST_NOW=<ISO an>` verilirse her test dosyası o andan
+   * başlar ve saat işler; verilmezse hiçbir şey yapmaz. İLK sırada — test modülleri yüklenmeden
+   * önce (tests/setup/saat.ts; nöbet tests/sk/sk-saat-test.test.ts; 5 an tools/nobet/saat_noktalari.sh). */
+  setupFiles: ['<rootDir>/tests/setup/saat.ts', '<rootDir>/tests/setup/test-env.ts'],
   setupFilesAfterEnv: ['<rootDir>/tests/setup/test-teardown.ts'],
   moduleFileExtensions: ['ts', 'js'],
   maxWorkers: 1,
