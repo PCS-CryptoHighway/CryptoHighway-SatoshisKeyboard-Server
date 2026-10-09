@@ -160,6 +160,18 @@ describe('S1 — tek test saati', () => {
     expect(new Date(0)).toBeInstanceOf(K);
     expect(Date.parse((K as unknown as () => string)()) - hedef).toBeLessThan(2_000);
   });
+
+  it('jest.spyOn(Date, "now") kaydırılmış saatte de çalışır; geri alınınca saat yine işler (Proxy kusuru, Blok 136)', () => {
+    const hedef = Date.UTC(2026, 9, 9, 23, 59, 30);
+    const K = kaydirilmisDate(Date, hedef);
+    const casus = jest.spyOn(K, 'now').mockReturnValue(1_234);
+    expect(K.now()).toBe(1_234);
+    casus.mockImplementation(() => 5_678);
+    expect(K.now()).toBe(5_678);
+    casus.mockRestore();
+    expect(K.now() - hedef).toBeLessThan(1_000);
+    expect(K.now() - hedef).toBeGreaterThanOrEqual(0);
+  });
 });
 
 describe('S2 — bu koşunun saati', () => {

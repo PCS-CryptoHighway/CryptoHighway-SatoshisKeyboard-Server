@@ -1,0 +1,25 @@
+SK_TEST_NOW=2026-10-09T23:59:30Z
+M0    taban                                   bekle=YESIL   sonuc=YESIL  Tests:       1 skipped, 156 passed, 157 total
+T1    düzenek sökülür (setupFiles)             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T2    düzenek ikinci sırada                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T3    kaydırma ofsetsiz (gerçek saat)          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 1 skipped, 153 passed, 157 total
+T4    argümanlı kurucu da kayar                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       71 failed, 1 skipped, 85 passed, 157 total
+T5    saat durur (işlemez)                     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 1 skipped, 152 passed, 157 total
+T5b   now yazılamaz getter (Proxy kusuru geri) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T6    tohum testi göreli ofsete döner          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 1 skipped, 153 passed, 157 total
+T7    kesim testi göreli ofsete döner          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       14 failed, 1 skipped, 142 passed, 157 total
+T8    yeni göreli ofset yazımı                 bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T9    bayat istisna (dosya yok)                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T10   gerekçesiz istisna                       bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T11   MATCH_MARKET işaret düşer                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       8 failed, 1 skipped, 148 passed, 157 total
+T12   MATCH_MARKET yanlış piyasa (istenen)     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       7 failed, 1 skipped, 149 passed, 157 total
+T13   MATCH_MARKET iç bilgi sızar              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       7 failed, 1 skipped, 149 passed, 157 total
+T14   envanter satırı düşer                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 1 skipped, 154 passed, 157 total
+T15   DB saati istisnası listeden düşer (bayat) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 1 skipped, 155 passed, 157 total
+T16   sabit ileri tarih geri gelir (caravan)   bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 1 skipped, 154 passed, 157 total
+T17   efsane G10 gerçek saatte (2027-06-10'da) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 1 skipped, 154 passed, 157 total  @2027-06-10T00:00:00Z
+T18   kesim K2 fikstürü dünkü pencereye (00:00:30'da) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       6 failed, 1 skipped, 150 passed, 157 total  @2026-10-10T00:00:30Z
+C1    kontrol · düzenekte yorum                bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       1 skipped, 156 passed, 157 total
+C2    kontrol · yorumda göreli ofset           bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       1 skipped, 156 passed, 157 total
+M0'   geri alındı, taban                       bekle=YESIL   sonuc=YESIL  Tests:       1 skipped, 156 passed, 157 total
+TUTTU 21/21 · KACIRDI 0 · UYGULANMADI 0
