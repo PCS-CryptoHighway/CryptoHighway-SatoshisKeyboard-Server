@@ -453,6 +453,18 @@ export const DUZELTMELER = {
         once: 'stream.binance.com, then data-stream.binance.vision, then OFFLINE; after both streams fail it retries in 10 seconds. SpaceX, KEYS and H2O are always in-game prices: no Jupiter calls are made.',
         sonra: 'Binance’s live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.',
       },
+      // SOR-J (Blok 180, KARAR 22 c · 90): Jupiter okunmuyor → dengenin ikinci satırı
+      // okunmayan kaynağın planını değil, okunan akışın gerçek bedelini söyler.
+      dengeler: {
+        once: [
+          'Binance prices can’t be verified on-chain, and Binance’s API is closed to US IP addresses.',
+          'Jupiter prices update every few seconds, and the free plan may not keep up as traffic grows.',
+        ],
+        sonra: [
+          'Binance prices can’t be verified on-chain, and Binance’s API is closed to US IP addresses.',
+          'If Binance goes quiet for 5 seconds, the price shows OFFLINE and trading waits: there is no backup source.',
+        ],
+      },
     },
   },
 

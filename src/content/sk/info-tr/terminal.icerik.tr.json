@@ -37,7 +37,7 @@
    "prototip": "BTC, ETH, SOL ve JUP için Binance'in canlı işlem akışı; oyun sunucusu 500 ms'de bir okur. 5 saniyeden eski fiyat hiç kullanılmaz; oyun içi yedek fiyat yoktur.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz ve Binance'in API'si ABD IP adreslerine kapalıdır.",
-    "Jupiter fiyatları birkaç saniyede bir güncellenir ve trafik büyüdükçe ücretsiz plan yetişemeyebilir."
+    "Binance 5 saniye sessiz kalırsa fiyat ÇEVRİMDIŞI görünür ve işlem bekler: yedek kaynak yoktur."
    ]
   },
   "terminal.leverage": {

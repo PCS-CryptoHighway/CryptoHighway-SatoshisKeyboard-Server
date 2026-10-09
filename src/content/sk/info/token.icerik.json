@@ -12,7 +12,7 @@
     "Information only: it doesn’t filter markets. You learn to spot scam tokens while you play."
    ],
    "prototip": "The token report card isn’t in the game yet; this page describes the design.",
-   "urun": "Jupiter Tokens API, reporting on-chain mint, freeze and holder data.",
+   "urun": "Planned, not read by the game server today: a swap router’s token data, reporting on-chain mint, freeze and holder data.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (token report card)"
   }

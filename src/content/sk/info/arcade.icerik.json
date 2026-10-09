@@ -127,7 +127,7 @@
     "The company’s for-sale KEYS stock also moves the KEYS price."
    ],
    "prototip": "These pools aren’t in the game yet: KEYS and H2O have no live price, and the Arcade lists only coins the game declares as live price references.",
-   "urun": "Jupiter prices from thin on-chain pools.",
+   "urun": "Planned, not read by the game server today: prices from thin on-chain pools through a swap router.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
    "dengeler": [

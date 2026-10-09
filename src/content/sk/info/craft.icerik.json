@@ -41,7 +41,7 @@
     "Design, not in the game yet: the amount is the live price plus a small margin, and each confirmation screen shows it on its own line."
    ],
    "prototip": "In the game there is no on-chain step, so no network fee is taken. The game server sends the fee as 0 H2O.",
-   "urun": "Network-fee payer; KEYS and H2O prices from Jupiter. The fee and its deduction settle in the same on-chain transaction.",
+   "urun": "Network-fee payer; KEYS and H2O prices are planned from a swap router and not read by the game server today. The fee and its deduction settle in the same on-chain transaction.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (network fee)",
    "dengeler": [

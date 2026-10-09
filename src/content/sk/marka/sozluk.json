@@ -377,79 +377,6 @@
  ],
  "koru": {
   "en": {
-   "arcade.thin.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter prices"
-    ]
-   },
-   "craft.fee.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "prices from Jupiter"
-    ]
-   },
-   "landing.price.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter for KEYS"
-    ]
-   },
-   "terminal.chart.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter for KEYS"
-    ]
-   },
-   "terminal.markets.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter for the rest"
-    ]
-   },
-   "terminal.feed.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter’s free plan",
-     "fall back to Jupiter"
-    ]
-   },
-   "terminal.feed.dengeler.1": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter prices"
-    ]
-   },
-   "wallet.value.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "prices from Jupiter"
-    ]
-   },
-   "events.page.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter Predict"
-    ]
-   },
-   "events.contract.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter Predict"
-    ]
-   },
-   "token.card.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter Tokens API"
-    ]
-   },
-   "vote.markets.urun": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter Tokens API"
-    ]
-   },
    "arcade.page.dengeler.2": {
     "neden": "legal",
     "izin": [
@@ -474,12 +401,6 @@
     "neden": "legal",
     "izin": [
      "Jupiter'dan sanal token lansmanı için yazılı onay"
-    ]
-   },
-   "terminal.feed.dengeler.1": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter fiyatları"
     ]
    }
   }

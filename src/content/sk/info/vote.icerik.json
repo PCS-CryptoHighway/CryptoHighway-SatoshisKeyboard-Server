@@ -77,7 +77,7 @@
     "Nobody builds the list by hand."
    ],
    "prototip": "Design, not in the game yet: scored candidates. A market proposal can only come from the owner’s written list, and its result is advice.",
-   "urun": "Jupiter Tokens API and on-chain pools.",
+   "urun": "Planned, not read by the game server today: a swap router’s token data and on-chain pools.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting",
    "dengeler": [

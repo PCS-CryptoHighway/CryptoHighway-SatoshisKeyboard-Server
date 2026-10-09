@@ -99,7 +99,7 @@
     "None of them turns back into real money, so no total is drawn."
    ],
    "prototip": "Amounts come straight from the game server.",
-   "urun": "Balances read from Solana; KEYS and H2O prices from Jupiter.",
+   "urun": "Planned, not read by the game server today: balances read from Solana; KEYS and H2O prices from a swap router.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (live price)"
   },

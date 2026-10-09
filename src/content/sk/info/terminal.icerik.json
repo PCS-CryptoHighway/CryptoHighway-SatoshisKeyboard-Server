@@ -12,7 +12,7 @@
     "Up candles are cool blue, down candles are ember. No green anywhere."
    ],
    "prototip": "Binance’s live trade stream as the game server records it, drawn with TradingView’s open-source Lightweight Charts. When the stream stops, the price shows OFFLINE and no candle is invented.",
-   "urun": "Binance for every market it lists; Jupiter for KEYS, H2O and long-tail tokens.",
+   "urun": "Binance for every market it lists; KEYS, H2O and long-tail tokens are planned from a swap router and have no chart until then.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version, live price",
    "dengeler": [
@@ -28,7 +28,7 @@
     "Ranked’s market set changes every week by vote; every market that passes the criteria is a candidate."
    ],
    "prototip": "Four markets, BTC, ETH, SOL and JUP, all on Binance’s live stream. Ranked isn’t open yet, and there is no liquidity floor or weekly vote yet. No market runs on a stand-in price: without a live price it shows OFFLINE.",
-   "urun": "Binance stream for BTC, ETH, SOL, JUP and PAXG; Jupiter for the rest. The weekly Craft set follows an on-chain KEYS vote lock.",
+   "urun": "Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. The weekly Craft set follows an on-chain KEYS vote lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (market list)"
   },
@@ -43,12 +43,12 @@
     "While OFFLINE your position is frozen: no trigger fires, and opening or closing is refused. When LIVE returns, triggers check that moment’s price; the gap isn’t replayed."
    ],
    "prototip": "Binance’s live trade stream for BTC, ETH, SOL and JUP, read by the game server every 500 ms. A price older than 5 seconds is never used; there is no in-game stand-in price.",
-   "urun": "Binance’s free websocket for everything Binance lists; Jupiter’s free plan for KEYS, H2O and long-tail tokens. If the Binance stream drops, prices fall back to Jupiter.",
+   "urun": "Binance’s free websocket for everything Binance lists; KEYS, H2O and long-tail tokens are planned from a swap router. If no Binance trade arrives for 5 seconds, the price shows OFFLINE and opening or closing waits: there is no fallback source.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version (live price: Binance + on-chain prices)",
    "dengeler": [
     "Binance prices can’t be verified on-chain, and Binance’s API is closed to US IP addresses.",
-    "Jupiter prices update every few seconds, and the free plan may not keep up as traffic grows."
+    "If Binance goes quiet for 5 seconds, the price shows OFFLINE and trading waits: there is no backup source."
    ]
   },
   "terminal.leverage": {

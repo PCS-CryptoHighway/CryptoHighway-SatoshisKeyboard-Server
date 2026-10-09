@@ -13,7 +13,7 @@
     "If the winning side has no stakes, the price lands exactly on the line, or the price can’t be measured, every stake comes back."
    ],
    "prototip": "Lines for BTC, ETH and SOL are listed at 00:00 UTC, one step above the live Binance price; entries close at 12:00 UTC and each line resolves at 00:00 UTC the next day. A symbol without a live price gets no line. Sports and economics events aren’t in the game yet: they need a real result source.",
-   "urun": "Jupiter Predict (Prediction API).",
+   "urun": "Planned, not read by the game server today: a prediction market’s API.",
    "urunKarari": true,
    "kararRef": "Design doc · Event markets",
    "dengeler": [
@@ -31,7 +31,7 @@
     "Your profit if right: shares × $1 - what you spent."
    ],
    "prototip": "Event contracts aren’t in the game yet; this page describes the design.",
-   "urun": "Jupiter Predict order book.",
+   "urun": "Planned, not read by the game server today: a prediction market’s order book.",
    "urunKarari": true,
    "kararRef": "Design doc · Event markets"
   }

@@ -44,7 +44,7 @@
     "No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back."
    ],
    "prototip": "Binance aggregated trades, read by the game server and sampled every 500 ms for your strike’s PnL.",
-   "urun": "Binance for every market it lists (BTC, ETH, SOL, JUP, PAXG for gold). Jupiter for KEYS, H2O and long-tail tokens, and as the fallback when Binance drops. Pyth on-chain prices as a public anchor.",
+   "urun": "Binance for every market it lists (BTC, ETH, SOL, JUP, PAXG for gold). KEYS, H2O and long-tail tokens are planned from a swap router and an on-chain price oracle as a public anchor; neither is read by the game server today. When Binance drops, the price shows OFFLINE: there is no fallback source.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version, live price",
    "dengeler": [
