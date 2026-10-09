@@ -1,0 +1,109 @@
+# Blok 136 · a46fd013 · tam süit gerçek saatte + 5 kaydırılmış anda (SK_TEST_NOW) · Apple×3 (17) yalnız ana Server/'da yeşil
+gercek                 süit 659 · ✕ 3 · test geçti 8612 · atlandı 1 · ✕ 17 / 8630 · 505 sn
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir 🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir PRODUCTION + tam yapılandırma → gerçekten `ok`
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede ayardaki ortamın yükü TEK doğrulayıcıyla geçer; öteki ortam hiç kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede adaptör iki StoreKit ucunu da kurar; ayardaki uç cevap verirse öteki uca DOKUNULMAZ
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul eder (bugünkü canlı vaka)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcılar BİR kez kurulur
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) ayar production · sandbox işlemi → sandbox doğrulayıcı kabul eder
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER sandbox bildirimi (appAppleId yok) birincilde KİMLİK hatası verir, sandbox doğrulayıcıda geçer
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ başka uygulamanın imzalı yükü iki ortamda da REDDEDİLİR (kimlik)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma olarak kalır
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALID_ENVIRONMENT + HATA günlüğü
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hatası kalır ("yanlış ortam" diye maskelenmez)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİK hükmü döner
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → teslim edilir, isTest=false (uçtan uca)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar production · production ucu 404 · sandbox ucu işlemi verir → teslim edilir, isTest=true
+    ✕ tests/store-provider/apple-jws-butunlugu.test.ts › APPLE JWS BÜTÜNLÜĞÜ — GEREK-1272 / GEREK-1273 5 — Apple Root CA sertifikaları (G2 + G3) diskte
+2026-10-09T23:59:30Z   süit 659 · ✕ 3 · test geçti 8612 · atlandı 1 · ✕ 17 / 8630 · 548 sn
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir 🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir PRODUCTION + tam yapılandırma → gerçekten `ok`
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede ayardaki ortamın yükü TEK doğrulayıcıyla geçer; öteki ortam hiç kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede adaptör iki StoreKit ucunu da kurar; ayardaki uç cevap verirse öteki uca DOKUNULMAZ
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul eder (bugünkü canlı vaka)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcılar BİR kez kurulur
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) ayar production · sandbox işlemi → sandbox doğrulayıcı kabul eder
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER sandbox bildirimi (appAppleId yok) birincilde KİMLİK hatası verir, sandbox doğrulayıcıda geçer
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ başka uygulamanın imzalı yükü iki ortamda da REDDEDİLİR (kimlik)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma olarak kalır
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALID_ENVIRONMENT + HATA günlüğü
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hatası kalır ("yanlış ortam" diye maskelenmez)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİK hükmü döner
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → teslim edilir, isTest=false (uçtan uca)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar production · production ucu 404 · sandbox ucu işlemi verir → teslim edilir, isTest=true
+    ✕ tests/store-provider/apple-jws-butunlugu.test.ts › APPLE JWS BÜTÜNLÜĞÜ — GEREK-1272 / GEREK-1273 5 — Apple Root CA sertifikaları (G2 + G3) diskte
+2026-10-10T00:00:30Z   süit 659 · ✕ 3 · test geçti 8612 · atlandı 1 · ✕ 17 / 8630 · 544 sn
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir 🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir PRODUCTION + tam yapılandırma → gerçekten `ok`
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede ayardaki ortamın yükü TEK doğrulayıcıyla geçer; öteki ortam hiç kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede adaptör iki StoreKit ucunu da kurar; ayardaki uç cevap verirse öteki uca DOKUNULMAZ
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul eder (bugünkü canlı vaka)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcılar BİR kez kurulur
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) ayar production · sandbox işlemi → sandbox doğrulayıcı kabul eder
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER sandbox bildirimi (appAppleId yok) birincilde KİMLİK hatası verir, sandbox doğrulayıcıda geçer
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ başka uygulamanın imzalı yükü iki ortamda da REDDEDİLİR (kimlik)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma olarak kalır
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALID_ENVIRONMENT + HATA günlüğü
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hatası kalır ("yanlış ortam" diye maskelenmez)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİK hükmü döner
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → teslim edilir, isTest=false (uçtan uca)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar production · production ucu 404 · sandbox ucu işlemi verir → teslim edilir, isTest=true
+    ✕ tests/store-provider/apple-jws-butunlugu.test.ts › APPLE JWS BÜTÜNLÜĞÜ — GEREK-1272 / GEREK-1273 5 — Apple Root CA sertifikaları (G2 + G3) diskte
+2026-10-31T23:59:30Z   süit 659 · ✕ 3 · test geçti 8612 · atlandı 1 · ✕ 17 / 8630 · 505 sn
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir 🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir PRODUCTION + tam yapılandırma → gerçekten `ok`
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede ayardaki ortamın yükü TEK doğrulayıcıyla geçer; öteki ortam hiç kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede adaptör iki StoreKit ucunu da kurar; ayardaki uç cevap verirse öteki uca DOKUNULMAZ
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul eder (bugünkü canlı vaka)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcılar BİR kez kurulur
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) ayar production · sandbox işlemi → sandbox doğrulayıcı kabul eder
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER sandbox bildirimi (appAppleId yok) birincilde KİMLİK hatası verir, sandbox doğrulayıcıda geçer
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ başka uygulamanın imzalı yükü iki ortamda da REDDEDİLİR (kimlik)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma olarak kalır
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALID_ENVIRONMENT + HATA günlüğü
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hatası kalır ("yanlış ortam" diye maskelenmez)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİK hükmü döner
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → teslim edilir, isTest=false (uçtan uca)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar production · production ucu 404 · sandbox ucu işlemi verir → teslim edilir, isTest=true
+    ✕ tests/store-provider/apple-jws-butunlugu.test.ts › APPLE JWS BÜTÜNLÜĞÜ — GEREK-1272 / GEREK-1273 5 — Apple Root CA sertifikaları (G2 + G3) diskte
+2026-12-31T23:59:30Z   süit 659 · ✕ 3 · test geçti 8612 · atlandı 1 · ✕ 17 / 8630 · 508 sn
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir 🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir PRODUCTION + tam yapılandırma → gerçekten `ok`
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede ayardaki ortamın yükü TEK doğrulayıcıyla geçer; öteki ortam hiç kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede adaptör iki StoreKit ucunu da kurar; ayardaki uç cevap verirse öteki uca DOKUNULMAZ
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul eder (bugünkü canlı vaka)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcılar BİR kez kurulur
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) ayar production · sandbox işlemi → sandbox doğrulayıcı kabul eder
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER sandbox bildirimi (appAppleId yok) birincilde KİMLİK hatası verir, sandbox doğrulayıcıda geçer
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ başka uygulamanın imzalı yükü iki ortamda da REDDEDİLİR (kimlik)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma olarak kalır
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALID_ENVIRONMENT + HATA günlüğü
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hatası kalır ("yanlış ortam" diye maskelenmez)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİK hükmü döner
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → teslim edilir, isTest=false (uçtan uca)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar production · production ucu 404 · sandbox ucu işlemi verir → teslim edilir, isTest=true
+    ✕ tests/store-provider/apple-jws-butunlugu.test.ts › APPLE JWS BÜTÜNLÜĞÜ — GEREK-1272 / GEREK-1273 5 — Apple Root CA sertifikaları (G2 + G3) diskte
+2026-10-19T12:00:00Z   süit 659 · ✕ 3 · test geçti 8612 · atlandı 1 · ✕ 17 / 8630 · 506 sn
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir 🔴 SANDBOX "ok" DİYE OKUNAMAZ — ayrı hâl + uyarı taşır
+    ✕ tests/app/apple-hazirlik.test.ts › Apple hazırlığı — ilk ödeyen müşteriden ÖNCE cevap verir PRODUCTION + tam yapılandırma → gerçekten `ok`
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede ayardaki ortamın yükü TEK doğrulayıcıyla geçer; öteki ortam hiç kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ VAKUM — sahte katmanlar gerçekten devrede adaptör iki StoreKit ucunu da kurar; ayardaki uç cevap verirse öteki uca DOKUNULMAZ
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · App Store (production) işlemi → production doğrulayıcı kabul eder (bugünkü canlı vaka)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-1 — CANLI SATIN ALMA SANDBOX AYARINDA DÜŞMEZ ayar sandbox · production bildirimi ve yenileme bilgisi de geçer; doğrulayıcılar BİR kez kurulur
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-2 — SANDBOX SATIN ALMA PRODUCTION AYARINDA DÜŞMEZ (TestFlight + Apple incelemesi) ayar production · sandbox işlemi → sandbox doğrulayıcı kabul eder
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-3 — PRODUCTION AYARINDA SANDBOX BİLDİRİMİ KİMLİK HATASIYLA DA ÖTEKİ ORTAMA DÜŞER sandbox bildirimi (appAppleId yok) birincilde KİMLİK hatası verir, sandbox doğrulayıcıda geçer
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ sahte imzalı yük → VERIFICATION_FAILURE; öteki doğrulayıcı HİÇ kurulmaz
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-4 — İMZA HATASI ÖTEKİ ORTAMA DÜŞMEZ başka uygulamanın imzalı yükü iki ortamda da REDDEDİLİR (kimlik)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-5 — KURULUM HATASI ÖTEKİ ORTAMA KAÇMAZ ayar production · APPLE_APP_ID YOK → sandbox yükü de reddedilir; sebep yapılandırma olarak kalır
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-6 — ÖTEKİ DOĞRULAYICI KURULAMAZSA YÜKÜN HÜKMÜ KALIR VE SUSMAZ ayar sandbox · APPLE_APP_ID YOK · production işlemi → INVALID_ENVIRONMENT + HATA günlüğü
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar production · production bildiriminde YANLIŞ appAppleId → KİMLİK hatası kalır ("yanlış ortam" diye maskelenmez)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-7 — HÜKÜM YÜKÜN ORTAMINI TUTAN DOĞRULAYICININDIR ayar sandbox · production bildiriminde YANLIŞ appAppleId → ötekinin KİMLİK hükmü döner
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar sandbox · sandbox ucu 404 · production ucu işlemi verir → teslim edilir, isTest=false (uçtan uca)
+    ✕ tests/store-provider/apple-iki-ortam.test.ts › İKİ ORTAM NÖBETİ YASA-8 — İŞLEM AYARDAKİ UÇTA YOKSA (404) ÖTEKİ UÇTA ARANIR ayar production · production ucu 404 · sandbox ucu işlemi verir → teslim edilir, isTest=true
+    ✕ tests/store-provider/apple-jws-butunlugu.test.ts › APPLE JWS BÜTÜNLÜĞÜ — GEREK-1272 / GEREK-1273 5 — Apple Root CA sertifikaları (G2 + G3) diskte
