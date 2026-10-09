@@ -51,6 +51,7 @@ let userId = '';
 let userItemId = '';
 let translatedItemId = '';
 let untranslatedItemId = '';
+let klavyeUserItemId = '';
 
 const LIST_QUERY = { query: { limit: 50 } } as never;
 
@@ -113,6 +114,21 @@ beforeAll(async () => {
   await prisma.userItem.create({
     data: { userId, itemId: untranslatedItemId, quantity: 1, level: 0 },
   });
+
+  // Blok 166 (KARAR 57 d): Classic `KEYBOARD` cins adı TR'de "Klavye"; aynı oyunda
+  // (crypto yuvası seed'de game-4; burada LFA_I18N yeter — ad oyundan bağımsız).
+  const klavye = await prisma.item.create({
+    data: {
+      name: 'Keyboard',
+      itemCode: 'KEYBOARD',
+      imageUrl: '',
+      description: 'Equip in slot 3 to unlock trading.',
+      status: 'ACTIVE',
+      gameId: game.id,
+    },
+  });
+  const kui = await prisma.userItem.create({ data: { userId, itemId: klavye.id, quantity: 1, level: 9 } });
+  klavyeUserItemId = kui.id;
 
   // Gerçek seed fonksiyonu koşar — çeviri satırları itemCode'dan çözülür.
   const summary = await seedContentTranslations();
@@ -182,5 +198,24 @@ describe('içerik i18n — envanter uçları', () => {
     await seedContentTranslations();
     const after = await prisma.contentTranslation.count();
     expect(after).toBe(before);
+  });
+});
+
+describe('içerik i18n — Blok 166 cins ad (KARAR 57 d: eşya TR "klavye")', () => {
+  it('liste · detay · oyun teçhizatı: Classic KEYBOARD TR "Klavye", EN "Keyboard"; özel ad [K] kalır', async () => {
+    const tr = await getUserItems(LIST_QUERY, userId, 'tr');
+    expect(tr.data.find(r => r.itemCode === 'KEYBOARD')!.name).toBe('Klavye');
+    expect(tr.data.find(r => r.itemId === translatedItemId)!.name).toBe('Spear of Dawn');
+    const en = await getUserItems(LIST_QUERY, userId, 'en');
+    expect(en.data.find(r => r.itemCode === 'KEYBOARD')!.name).toBe('Keyboard');
+
+    expect((await getUserItemById(undefined, klavyeUserItemId, 'tr')).name).toBe('Klavye');
+    expect((await getUserItemById(undefined, klavyeUserItemId, 'en')).name).toBe('Keyboard');
+
+    const oyun = await getUserGameItems(userId, 'lfa-i18n', 'tr');
+    expect(oyun.find(r => r.itemCode === 'KEYBOARD')!.name).toBe('Klavye');
+    expect(oyun.find(r => r.itemCode === 'ITM_011')!.name).toBe('Spear of Dawn');
+    const oyunEn = await getUserGameItems(userId, 'lfa-i18n', 'en');
+    expect(oyunEn.find(r => r.itemCode === 'KEYBOARD')!.name).toBe('Keyboard');
   });
 });

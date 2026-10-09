@@ -13,7 +13,7 @@ import { rulesService } from '../../core/services/rules.service';
 import { UserItemRemoveCtx } from './item.rule';
 import { ItemOrigin } from '../user/item/user.item.service';
 import { ItemAcquisition } from '../user/item/kazanim';
-import { hydrateRows } from '../../core/i18n/content-hydrate';
+import { cinsAd, hydrateRows } from '../../core/i18n/content-hydrate';
 
 /** Item oluşturma use-case'i. */
 export const createItem = async (data: unknown) => {
@@ -97,6 +97,7 @@ export const getItem = async (id: string, locale?: string) => {
     await hydrateRows('ITEM', locale, [view],
       v => v.id,
       (v, tr) => { if (tr.description) v.description = tr.description; });
+    view.name = cinsAd(view.itemCode, view.name, locale); // Blok 166 · KARAR 57 d
 
     return view;
   } catch (error) {
@@ -131,6 +132,7 @@ export const listItem = async (
     await hydrateRows('ITEM', locale, items,
       it => it.id,
       (it, tr) => { if (tr.description) it.description = tr.description; });
+    for (const it of items) it.name = cinsAd(it.itemCode, it.name, locale); // Blok 166 · KARAR 57 d
 
     if (isPaged) {
       const safeSize = Math.max(size!, 1);

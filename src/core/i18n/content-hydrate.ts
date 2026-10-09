@@ -74,3 +74,28 @@ export async function hydrateRows<T>(
   }
   return rows;
 }
+
+/**
+ * CİNS AD — [K] yasasının TEK istisnası (Blok 166, DERSLER KARAR 57 d).
+ *
+ * Classic katalogdaki Standard klavyenin adı özel ad değil, cins addır
+ * ("Keyboard"); iOS envanteri onu `formatItemName` ile "+9 Keyboard" diye
+ * basıyordu. KARAR 57 d: eşya TR **klavye**; "Keyboard" yalnız dünya/çip/
+ * çekmece/sekme adında, "Satoshi's Keyboard"da ve nadirlik sözlü özel eşya
+ * adında kalır (Blok 128 ayrımı). Özel adlar (Spear of Dawn, RefineMaster…)
+ * çevrilmez — harita yalnız itemCode'u sayılan cins adları taşır.
+ *
+ * DB'ye yazılmaz (ContentTranslation `name` satırı hydrate'te hâlâ uygulanmaz):
+ * kod sabiti, dağıtımla gelir; göç ve seed yok.
+ */
+export const CINS_AD: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  KEYBOARD: { tr: 'Klavye' },
+};
+
+/** itemCode'un o dildeki cins adı; yoksa kaynak ad aynen. */
+export function cinsAd(itemCode: string | null | undefined, name: string, locale: string | undefined): string {
+  if (!itemCode || !locale) return name;
+  const dil = locale.toLowerCase().split(/[-_]/)[0];
+  return CINS_AD[itemCode]?.[dil] ?? name;
+}
+

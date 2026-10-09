@@ -22,7 +22,7 @@ import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item
 import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
 import { invalidateEquippedEffectsCache } from '../../lfa/lfa.service';
-import { hydrateRows } from '../../../core/i18n/content-hydrate';
+import { cinsAd, hydrateRows } from '../../../core/i18n/content-hydrate';
 import { SK_AKTARIM_HATA_KODU, SK_AKTARIM_METNI, SK_AKTARIM_METNI_TR, skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
 import { COSMETIC_BY_ID } from '../../sk-klavye/cosmetics.rules';
 import { klavyeDTO } from '../../sk-klavye/klavye.service';
@@ -285,6 +285,7 @@ export async function getUserItems(req: ListItemRequest, userId: string, locale?
         if (tr.description) row.description = tr.description;
       },
     );
+    for (const row of page.data) row.name = cinsAd(row.itemCode, row.name, locale); // Blok 166 · KARAR 57 d
 
     logger.info('user.items.list.success.cursor', { count: page.data.length });
     return page;
@@ -428,6 +429,7 @@ export const getUserItemById = async (
         if (tr.description) v.description = tr.description;
       },
     );
+    view.name = cinsAd(view.itemCode, view.name, locale); // Blok 166 · KARAR 57 d
 
     logger.info('userItem.get.success', { userItemId });
     return view;
@@ -822,6 +824,7 @@ export async function getUserGameItems(
         if (tr.description) it.item.description = tr.description;
       },
     );
+    for (const it of availableItems) it.item.name = cinsAd(it.item.itemCode, it.item.name, locale); // Blok 166 · KARAR 57 d
 
     return availableItems.map(item => ({
       id: item.id,

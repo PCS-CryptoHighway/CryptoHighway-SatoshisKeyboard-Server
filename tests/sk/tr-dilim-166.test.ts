@@ -16,6 +16,7 @@ import path from 'path';
 import { SEFER_SLOTLARI, SEFER_METINLERI } from '../../src/features/sefer/sefer.icerik';
 import { YUZEY_METINLERI } from '../../src/content/ciplak-zincir/ciplak-zincir.yuzey';
 import { METINLER as AV_METINLER, SLOTLAR as AV_SLOTLAR } from '../../src/content/av-defteri/av-defteri.icerik';
+import { CINS_AD, cinsAd } from '../../src/core/i18n/content-hydrate';
 
 const KOK = path.resolve(__dirname, '../..');
 const SK = path.join(KOK, 'src/content/sk');
@@ -98,5 +99,29 @@ describe('Blok 166 · Q — ⓘ terminal "forge" → Quantum Reforge', () => {
   it('Q2 terminal.battery malzeme', () => {
     expect(EN['terminal.battery'].nasil).toContain('Batteries on a keyboard used up as Quantum Reforge material are lost with it.');
     expect(TR['terminal.battery'].nasil).toContain('Quantum Reforge malzemesi olarak tüketilen klavyedeki bataryalar onunla gider.');
+  });
+});
+
+/**
+ * K  Classic katalog eşyası "Keyboard" (Standard klavye; iOS envanteri
+ *    `formatItemName` ile "+9 Keyboard" basıyordu) TR'de **Klavye** (KARAR 57 d:
+ *    eşya TR klavye). [K] yasası (adlar çevrilmez) özel adlar için kalır
+ *    (Blok 128 ayrımı: Spear of Dawn, RefineMaster, Satoshi's Keyboard <Kademe>);
+ *    istisna yalnız cins ad haritasıdır ve kodda yaşar (DB yazması yok).
+ *    Uç kanıtı `tests/i18n/content-hydrate.test.ts` "Blok 166 cins ad".
+ */
+
+describe('Blok 166 · K — katalog cins adı TR klavye', () => {
+  it('K1 harita dar: yalnız Classic KEYBOARD', () => {
+    expect(CINS_AD).toEqual({ KEYBOARD: { tr: 'Klavye' } });
+  });
+  it('K2 tr/tr-TR → Klavye; en/boş → kaynak; başka kod → kaynak', () => {
+    expect(cinsAd('KEYBOARD', 'Keyboard', 'tr')).toBe('Klavye');
+    expect(cinsAd('KEYBOARD', 'Keyboard', 'tr-TR')).toBe('Klavye');
+    expect(cinsAd('KEYBOARD', 'Keyboard', 'en')).toBe('Keyboard');
+    expect(cinsAd('KEYBOARD', 'Keyboard', undefined)).toBe('Keyboard');
+    expect(cinsAd('ITM_011', 'Spear of Dawn', 'tr')).toBe('Spear of Dawn');
+    expect(cinsAd('SK_KEYBOARD', "Satoshi's Keyboard Standard +9", 'tr')).toBe("Satoshi's Keyboard Standard +9");
+    expect(cinsAd(null, 'Keyboard', 'tr')).toBe('Keyboard');
   });
 });

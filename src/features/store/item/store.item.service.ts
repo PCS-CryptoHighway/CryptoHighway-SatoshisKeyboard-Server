@@ -22,7 +22,7 @@ import { STORE_ITEM_CURSOR_DEFAULTS, STORE_ITEM_SORT_CFG } from './store.item.co
 import { emitPurchaseCompleted } from './store.item.event';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { sendNotificationEvent } from '../../notification/notification.queue';
-import { hydrateRows } from '../../../core/i18n/content-hydrate';
+import { cinsAd, hydrateRows } from '../../../core/i18n/content-hydrate';
 import { paraBirimiMi } from '../../sk-cekirdek/para.rules';
 import { skAktarimKapisi } from '../../user/item/user.item.service';
 
@@ -166,6 +166,7 @@ export const getStoreItem = async (id: string, locale?: string) => {
     await hydrateRows('ITEM', locale, [view],
       v => v.itemId,
       (v, tr) => { if (tr.description) v.item.description = tr.description; });
+    view.item.name = cinsAd(d.techNetwork.baseItem.itemCode, view.item.name, locale); // Blok 166 · KARAR 57 d
 
     return view;
   } catch (error) {
@@ -487,6 +488,7 @@ export const listStoreItem = async (req: ListItemRequest, locale?: string) => {
     await hydrateRows('ITEM', locale, filteredData,
       row => row.itemId,
       (row, tr) => { if (tr.description) row.description = tr.description; });
+    for (const row of filteredData) row.name = cinsAd(row.itemCode, row.name, locale); // Blok 166 · KARAR 57 d
 
     // Tavan artık SORGUDA: bellek defterden bağımsız. Kalan tek risk
     // GÖRÜNÜRLÜK: tavana DEĞİLDİK anlamına gelen satır sayısı, "liste
