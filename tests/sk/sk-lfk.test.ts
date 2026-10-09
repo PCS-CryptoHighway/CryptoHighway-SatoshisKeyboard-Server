@@ -420,7 +420,8 @@ describe('F · LSA odak seansı', () => {
 
     // Maç dalının kapıları: yanlış piyasa · başkasının seansı
     await tikYaz('ETH', 3_000);
-    expect((await odakEmri(A, a.sessionId, { marketId: 'ETH', side: 'long', margin: 10 })).body.code).toBe('MATCH_MARKET');
+    const yanlisPiyasa = (await odakEmri(A, a.sessionId, { marketId: 'ETH', side: 'long', margin: 10 })).body;
+    expect([yanlisPiyasa.code, yanlisPiyasa.details]).toEqual(['MATCH_MARKET', { marketId: 'BTC' }]); // Blok 136: maçın piyasası açık
     expect((await odakEmri(B, a.sessionId, { marketId: 'BTC', side: 'long', margin: 10 })).body.code).toBe('MATCH_NOT_FOUND');
 
     // A: Lock-on, sonra long 200 $ → 101.000'de kapat (kazanç, Lock-on penceresinde)

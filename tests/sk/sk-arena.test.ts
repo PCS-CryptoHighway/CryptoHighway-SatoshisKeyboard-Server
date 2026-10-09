@@ -260,6 +260,8 @@ describe('R4 · matchId köprüsü (terminal)', () => {
     const baska = PIYASALAR.find((p) => p !== PIYASA())!;
     const yanlis = await pozisyonAcRest(B, { marketId: baska, side: 'short', margin: 10, matchId: duelId });
     expect([yanlis.status, yanlis.body.code]).toEqual([409, 'MATCH_MARKET']);
+    // Blok 136 (KARAR 85): istemci "Bu maç {{market}} üzerinde oynanıyor." der — piyasa adı gövdede, iç bilgi yok.
+    expect(yanlis.body.details).toEqual({ marketId: PIYASA() });
     const yabanci = await pozisyonAcRest(C, { marketId: PIYASA(), side: 'short', margin: 10, matchId: duelId });
     expect([yabanci.status, yabanci.body.code]).toEqual([404, 'MATCH_NOT_FOUND']);
     const fazla = await pozisyonAcRest(B, { marketId: PIYASA(), side: 'short', margin: 1_000.01, matchId: duelId });

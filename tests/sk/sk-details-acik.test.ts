@@ -224,9 +224,9 @@ const ENVANTER: Record<string, string[]> = {
     'ATTEMPT_ID_REUSED', 'FOCUS_OPEN', 'LASER_REPLAY_MISMATCH', 'LOADOUT_FULL', 'MARKET_OFFLINE', 'MARKET_OFFLINE',
     'MAX_PLUS', 'NO_BATTERY', 'NO_FUNDS', 'NO_GOLD', 'RUN_EXPIRED',
   ],
-  // Terminal — eski `terminal.controller › ACIK_AYRINTILI` (6 kod)
+  // Terminal — eski `terminal.controller › ACIK_AYRINTILI` (6 kod) + Blok 136 `MATCH_MARKET {marketId}` (YENI_ACILAN)
   'features/sk-terminal/terminal.service.ts': [
-    'MARGIN_TOO_SMALL', 'NO_BATTERY', 'POSITION_OPEN', 'POSITION_OPEN', 'POSITION_STATE_CHANGED', 'POSITION_STATE_CHANGED',
+    'MARGIN_TOO_SMALL', 'MATCH_MARKET', 'NO_BATTERY', 'POSITION_OPEN', 'POSITION_OPEN', 'POSITION_STATE_CHANGED', 'POSITION_STATE_CHANGED',
     'PRICE_OFFLINE', 'TRIGGER_INVALID',
   ],
   // Train — eski `tur.controller › TrainHatasi` dalı (sınıfın kendisi işaretli)
@@ -242,6 +242,12 @@ const ESKI_LISTE: Record<string, string[]> = {
   lfk: ['LASER_REPLAY_MISMATCH', 'RUN_EXPIRED', 'LOADOUT_FULL', 'NO_BATTERY', 'NO_FUNDS', 'MARKET_OFFLINE', 'FOCUS_OPEN', 'NO_GOLD', 'MAX_PLUS', 'ATTEMPT_ID_REUSED'],
   terminal: ['TRIGGER_INVALID', 'MARGIN_TOO_SMALL', 'POSITION_OPEN', 'POSITION_STATE_CHANGED', 'NO_BATTERY', 'PRICE_OFFLINE'],
 };
+/**
+ * Eski listenin dışında sonradan açılan kodlar (KARAR 85 sözleşmesiyle, envanter satırı + gerekçe).
+ * Blok 136: `MATCH_MARKET` — web `OrderPanel` "Bu maç {{market}} üzerinde oynanıyor." için `details.marketId`
+ * okuyordu, gövdede yoktu → oyuncu "—" görüyordu. Açılan yalnız maçın piyasa adı (BTC/ETH/SOL/JUP); iç bilgi değil.
+ */
+const YENI_ACILAN: Record<string, string[]> = { terminal: ['MATCH_MARKET'] };
 /** Eski `sar`ın HTTP yolundan erişilen atış dosyaları (erişim ölçüldü: DURUM Blok 125). */
 const MODUL_DOSYALARI: Record<string, string[]> = {
   arena: ['features/sk-arena/duel.ts', 'features/sk-arena/mac.service.ts', 'features/sk-arena/queue.ts', 'features/sk-arena/royale.ts'],
@@ -266,10 +272,10 @@ describe('D3 — beyan: işaret tek yerde, envanter aynen', () => {
     expect(bulunan).toEqual(ENVANTER);
   });
 
-  it('dört modülün eski kod kümesi aynen açık (kod başına en az bir işaretli yer)', () => {
+  it('dört modülün eski kod kümesi aynen açık (kod başına en az bir işaretli yer); sonradan açılan yalnız YENI_ACILAN', () => {
     for (const [modul, kodlar] of Object.entries(ESKI_LISTE)) {
       const acik = new Set(MODUL_DOSYALARI[modul].flatMap((d) => ENVANTER[d]));
-      expect([modul, [...kodlar].sort()]).toEqual([modul, [...acik].sort()]);
+      expect([modul, [...kodlar, ...(YENI_ACILAN[modul] ?? [])].sort()]).toEqual([modul, [...acik].sort()]);
     }
   });
 
