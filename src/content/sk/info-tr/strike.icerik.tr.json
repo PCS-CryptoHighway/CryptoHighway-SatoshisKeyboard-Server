@@ -10,8 +10,8 @@
     "LONG (fiyat çıkar) ya da SHORT (fiyat iner) seç.",
     "Deneme Paragon +30 onu $1.000 sanal parayla 5,0x'te açar; pozisyon büyüklüğü $5.000 olur.",
     "15 saniye sonra kapanır, sen kapatırsan daha erken.",
-    "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, yatay dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
-    "gold’u her cihazda tutmak için hesabını Apple ya da Google ile bağla."
+    "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
+    "Gold'u her cihazda tutmak için hesabını Apple ya da Google ile bağla."
    ],
    "prototip": "Bitcoin fiyatı Binance'in canlı işlem akışından; taze fiyat yoksa tuşlar bekler. Tablodaki herkes gerçek oyuncu; uydurma oyuncu yok. Gold miktarları oyun içi değerlerdir."
   },

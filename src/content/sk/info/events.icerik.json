@@ -5,7 +5,7 @@
   "events.page": {
    "baslik": "Event markets",
    "zincir": "off-chain",
-   "nedir": "Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Jupiter Predict’s sports and economics events are a design, not in the game yet.",
+   "nedir": "Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Sports and economics events from a prediction market are a design, not in the game yet.",
    "nasil": [
     "Back YES or NO with virtual dollars: $10, $50, $100 or $250.",
     "There is no price: every stake joins one pool, and the winning side splits the whole pool in proportion to what each put in, the same rule as Arcade rounds.",

@@ -60,8 +60,9 @@ MUTASYONLAR = [
      "boşaltan yaratıcı eğriyi", "boşaltan kurucu eğriyi"),
     ("K1", "YESIL", "KONTROL: manip tape şeridi kalır", I + "manip.icerik.tr.json",
      "Gün içinde şerit fiyat", "Gün boyunca şerit fiyat"),
+    # Blok 166 (KARAR 90): satır "…bitince döner, stake edilen JUP gibi." oldu (üçüncü taraf adı düştü).
     ("K2", "YESIL", "KONTROL: kripto staking kalır", I + "vote.icerik.tr.json",
-     "Jupiter'da stake edilen JUP gibi", "Jupiter'de stake edilen JUP gibi"),
+     "bitince döner, stake edilen JUP gibi.", "bitince geri döner, stake edilen JUP gibi."),
 ]
 
 

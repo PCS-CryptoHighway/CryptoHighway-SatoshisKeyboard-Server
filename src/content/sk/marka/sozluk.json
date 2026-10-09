@@ -41,7 +41,8 @@
    "swapRouter": "swap router",
    "swapPlugin": "swap plugin",
    "onChainSwap": "on-chain swap",
-   "predictionArcade": "prediction arcade"
+   "predictionArcade": "prediction arcade",
+   "predictionMarket": "prediction market"
   },
   "tr": {
    "browserWallet": "tarayıcı eklentisi cüzdanı",
@@ -66,7 +67,8 @@
    "swapRouter": "swap yönlendiricisi",
    "swapPlugin": "swap eklentisi",
    "onChainSwap": "zincir üstü swap",
-   "predictionArcade": "tahmin arcade'i"
+   "predictionArcade": "tahmin arcade'i",
+   "predictionMarket": "tahmin piyasası"
   }
  },
  "kurallar": {
@@ -424,12 +426,6 @@
      "prices from Jupiter"
     ]
    },
-   "events.page.nedir": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter Predict’s"
-    ]
-   },
    "events.page.urun": {
     "neden": "dataSource",
     "izin": [
@@ -442,64 +438,16 @@
      "Jupiter Predict"
     ]
    },
-   "token.card.nasil.1": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter verification"
-    ]
-   },
    "token.card.urun": {
     "neden": "dataSource",
     "izin": [
      "Jupiter Tokens API"
     ]
    },
-   "vote.markets.nasil.0": {
-    "neden": "dataSource",
-    "izin": [
-     "verified on Jupiter"
-    ]
-   },
-   "vote.markets.nasil.1": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter’s 0–100 score"
-    ]
-   },
    "vote.markets.urun": {
     "neden": "dataSource",
     "izin": [
      "Jupiter Tokens API"
-    ]
-   },
-   "terminal.leverage.nasil.6": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter Perps’ cap"
-    ]
-   },
-   "arcade.pool.nasil.4": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter takes 1%"
-    ]
-   },
-   "transparency.referral.nasil.1": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter keeps 20%"
-    ]
-   },
-   "vote.company.nasil.0": {
-    "neden": "sourceTrail",
-    "izin": [
-     "On Jupiter"
-    ]
-   },
-   "vote.weight.nasil.1": {
-    "neden": "sourceTrail",
-    "izin": [
-     "JUP staked on Jupiter"
     ]
    },
    "arcade.page.dengeler.2": {
@@ -516,54 +464,6 @@
    }
   },
   "tr": {
-   "events.page.nedir": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter Predict'in"
-    ]
-   },
-   "token.card.nasil.1": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter doğrulaması"
-    ]
-   },
-   "vote.markets.nasil.0": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter'da doğrulanmış"
-    ]
-   },
-   "vote.markets.nasil.1": {
-    "neden": "dataSource",
-    "izin": [
-     "Jupiter'ın bot ve kopya"
-    ]
-   },
-   "arcade.pool.nasil.4": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter %1 alır"
-    ]
-   },
-   "transparency.referral.nasil.1": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter bunun %20'sini"
-    ]
-   },
-   "vote.company.nasil.0": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter'da takım"
-    ]
-   },
-   "vote.weight.nasil.1": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter'da stake edilen JUP"
-    ]
-   },
    "arcade.page.dengeler.2": {
     "neden": "legal",
     "izin": [
@@ -580,12 +480,6 @@
     "neden": "dataSource",
     "izin": [
      "Jupiter fiyatları"
-    ]
-   },
-   "terminal.leverage.nasil.6": {
-    "neden": "sourceTrail",
-    "izin": [
-     "Jupiter Perps'in tavanı"
     ]
    }
   }

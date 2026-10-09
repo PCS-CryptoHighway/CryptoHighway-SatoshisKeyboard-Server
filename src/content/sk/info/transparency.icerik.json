@@ -88,7 +88,7 @@
    "nedir": "Design, not in the game yet: What the game earns when players trade KEYS and H2O inside it.",
    "nasil": [
     "Trades run through the swap plugin embedded in the game, with the wallet you already connected.",
-    "The game’s referral fee is between 50 and 255 basis points; Jupiter keeps 20% of it.",
+    "The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.",
     "It is new revenue for the buyback budget."
    ],
    "prototip": "Not in this game yet: no figure is shown.",

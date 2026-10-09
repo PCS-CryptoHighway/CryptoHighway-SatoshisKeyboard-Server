@@ -68,7 +68,7 @@
    "nedir": "Tasarım, henüz oyunda değil: Oyuncular içeride KEYS ve H2O alıp sattığında oyunun kazandığı.",
    "nasil": [
     "İşlemler oyuna gömülü swap eklentisi üzerinden, zaten bağladığın cüzdanla koşar.",
-    "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; Jupiter bunun %20'sini tutar.",
+    "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; swap yönlendiricisi bunun %20'sini tutar.",
     "Geri alım bütçesi için yeni gelirdir."
    ],
    "prototip": "Bu oyunda henüz yok: hiçbir rakam gösterilmez.",

@@ -12,9 +12,12 @@
  * aynı EN "can't be reforged" iki TR ("edilmez" / "edilemez") → tek söz
  * **edilemez**. Bu dilim okumayı UYGULAR, onay vermez: ONAY'lar listeden
  * çıkar, değişen satır (`ors:secici.trial`) listeye girer (sonraki okuma çıkarır).
+ * Blok 166 (TR onay okuması 3, `DENETIM-TR-ONAY-3-2026-10-09.md` §C3 R1)
+ * secici.trial'ı okudu → ONAY, defterden çıktı; okunan cümle P2'de bağlanır.
  *
- *   P1 defterde 140'ın ONAY'ı 0; değişen satır defterde (sonraki dilimlerin
- *      yazdığı yeni satır deftere girebilir — onu bu nöbet kırmaz)
+ *   P1 defterde 140'ın ONAY'ı 0; 146'nın yazdığı secici.trial da (166 okudu)
+ *      defterde değil (sonraki dilimlerin yazdığı yeni satır deftere girebilir
+ *      — onu bu nöbet kırmaz)
  *   P2 onay okunan cümleyi bağlar: 12 satırın TR'si 140'ın okuduğu cümleyle
  *      bayt bayt aynı (TR değişirse satır deftere geri girmelidir)
  *   P3 SOR-2: MASTER_TIER TR her kademede "<Kademe> klavye için önce <Kademe>
@@ -58,8 +61,11 @@ export const ONAY_140: ReadonlyArray<readonly [string, string]> = [
   ['boards:sirada', '{{p1}} SIRALANDI'],
   ['events:soru', "{{p1}}, {{p3}} UTC'de {{p2}} üstünde mi?"],
 ];
-/** Bu dilimin yazdığı satır (SOR-3) — yazan onaylamaz, defterde kalır. */
+/** 146'nın yazdığı satır (SOR-3). Yazan onaylamadı; Blok 166 (TR onay okuması 3
+ *  §C3 R1, yazmayan göz) okudu → ONAY: defterden çıktı, okunan cümle bağlıdır. */
 export const DEGISEN_146 = { 'ors:secici.trial': 'Deneme · reforge edilemez' } as const;
+/** Blok 166 okuması (§C3): okunan satır → okunan TR cümle. */
+export const ONAY_166: ReadonlyArray<readonly [string, string]> = Object.entries(DEGISEN_146);
 
 const yapraklar = (o: unknown, out: string[] = []): string[] => {
   if (typeof o === 'string') out.push(o);
@@ -72,16 +78,16 @@ const KODLAR: EngelKodu[] = [
 ];
 
 describe('SK i18n · TR onay okuması 2 uygulaması (Blok 146, KARAR 81 c)', () => {
-  it('P1 · defterde 140 ONAY\'ı 0; değişen satır defterde', () => {
+  it('P1 · defterde 140 ONAY\'ı 0; Blok 166 (TR onay okuması 3 §C3) secici.trial\'ı okudu → defterden çıktı', () => {
     expect(ONAY_140.length).toBe(12);
     const d = onaysiz();
     expect(ONAY_140.map(([b]) => b).filter((b) => d.includes(b))).toEqual([]);
-    expect(Object.keys(DEGISEN_146).filter((b) => !d.includes(b))).toEqual([]);
+    expect(ONAY_166.map(([b]) => b).filter((b) => d.includes(b))).toEqual([]);
   });
 
-  it('P2 · onay okunan cümleyi bağlar: 12 onaylı satır deftere değil, okunan TR\'ye eşit', () => {
+  it('P2 · onay okunan cümleyi bağlar: 12 + 1 (166) onaylı satır deftere değil, okunan TR\'ye eşit', () => {
     const d = onaysiz();
-    const ayrisan = ONAY_140.filter(([b, okunan]) => d.includes(b) || tr(b) !== okunan).map(
+    const ayrisan = [...ONAY_140, ...ONAY_166].filter(([b, okunan]) => d.includes(b) || tr(b) !== okunan).map(
       ([b, okunan]) => `${b}: «${tr(b)}» (okunan «${okunan}»)${d.includes(b) ? ' · defterde' : ''}`,
     );
     expect(ayrisan).toEqual([]);

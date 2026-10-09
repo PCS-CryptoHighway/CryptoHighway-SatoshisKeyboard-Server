@@ -26,7 +26,7 @@
    "nedir": "One unit: KEYS.",
    "nasil": [
     "A keyboard weighs as much as the KEYS spent reforging it.",
-    "KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.",
+    "KEYS locked for the vote add one to one and come back when it ends, like staked JUP.",
     "One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing."
    ],
    "prototip": "Your keyboards’ reforge KEYS plus what you lock here; the keeper adds Satoshi’s Keyboard’s 0.2100 KEYS. The Master doesn’t count. No weight, no vote. Design, not in the game yet: KEYS and reforged keyboards, so no one has weight today.",
@@ -59,7 +59,7 @@
    "zincir": "on-chain",
    "nedir": "The company publicly commits not to vote with the KEYS it buys back.",
    "nasil": [
-    "On Jupiter, team wallets’ voting power broke trust and paused voting.",
+    "On one large on-chain exchange, team wallets’ voting power broke trust and paused voting.",
     "The promise can’t be enforced by code, because KEYS can move, but transfers and votes are on chain for anyone to watch."
    ],
    "prototip": "The company has no weight on the game server: only players’ keyboards and locks count.",
@@ -72,8 +72,8 @@
    "zincir": "both",
    "nedir": "Which markets can enter Ranked’s weekly set.",
    "nasil": [
-    "A Pyth price, verified on Jupiter, above the organic score bar, and enough volume and pool depth.",
-    "Organic score is Jupiter’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.",
+    "A Pyth price, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.",
+    "Organic score is the swap router’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.",
     "Nobody builds the list by hand."
    ],
    "prototip": "Design, not in the game yet: scored candidates. A market proposal can only come from the owner’s written list, and its result is advice.",

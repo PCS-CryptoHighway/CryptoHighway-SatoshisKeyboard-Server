@@ -6,9 +6,17 @@ Dilimin dört parçası (`tests/sk/tr-dilim-166.test.ts`):
   K  Classic KEYBOARD cins adı TR "Klavye" (`CINS_AD` · `cinsAd`)
   O  `GET /sk/onboarding` › firstStrikeRewarded/firstStrikeGold ← ekonomi defteri
   C  çoğul: 8 i18n anahtarı i18next v4 `_one/_other` (manifest › `i18n.cogul`),
-     TR `_one` onaysız defterinde, Sefer `…Bir…` alanları (`SEFER_COGUL`)
+     TR `_one` onaysız defterinde, Sefer `…Bir…` alanları (`SEFER_COGUL`);
+     C6 `ors:secici.trial` TR onay okuması 3 §C3 ile defterden çıktı
+  D  KARAR 89: ⓘ strike "yatay dahil" → "düz dahil"; G-1 "Gold'u" (düz kesme)
+  J  KARAR 90: ⓘ gövdesinde (baslik · nedir · nasil · prototip) üçüncü taraf adı
+     yok; J1–J9 rol adına döndü (EN `dogruluk.mjs` DUZELTMELER → `cikar.mjs`,
+     TR elle); `marka/sozluk.json` dokuz koru yeri silindi, `predictionMarket` rolü
+  G  G-6: EN "can't be reforged" rolü düz kesme (ors EN kıvrık 0)
 
-Nöbetler: jest süitleri (aşağıda) + `tools/nobet/sk_i18n_parite_guard.py` (I8 çoğul).
+Nöbetler: jest süitleri (aşağıda) + `tools/nobet/sk_i18n_parite_guard.py` (I8 çoğul)
++ `sk_marka_guard.py` (K1 sızıntı · K2 bayat istisna · K4 roller) + `sk_icerik_guard.py`
+(İ1 EN üretim tazeliği: `cikar.mjs --denetle`).
 `tests/sk/i18n-tohum-ayna.test.ts` iOS aynasını okur → `CHW_IOS_KOK` ortamda olmalı.
 
 Her mutasyon kararın bir maddesini bozar; BEKLENEN nöbet(ler)in HEPSİ kırmızı
@@ -41,8 +49,11 @@ NOBETLER = [
     "tests/sk/i18n-boards-onaysiz.test.ts",
     "tests/sk/i18n-tr-onay-124.test.ts",
     "tests/sk/sk-onboarding.test.ts",
+    "tests/sk/i18n-tr-onay-140.test.ts",
 ]
 GUARD = "tools/nobet/sk_i18n_parite_guard.py"
+# Blok 166 D/J: marka + içerik nöbetleri (ad → betik); kırmızıysa adıyla sayılır.
+EK_GUARD = {"marka": "tools/nobet/sk_marka_guard.py", "icerik": "tools/nobet/sk_icerik_guard.py"}
 SK = "src/content/sk"
 MAN = f"{SK}/index.json"
 SEFER = "src/features/sefer/sefer.icerik.ts"
@@ -104,6 +115,40 @@ MUTASYONLAR = [
      "where: { idempotencyKey: ilkStrikeAltinAnahtari(uid) },",
      "where: { idempotencyKey: `sk-arcade-x:${uid}` },",
      {"sk-onboarding"}),
+    # ── Blok 166 ek dilim: (6) C6 · (7) D · (8) J · (9) G ──────────────────
+    ("M17", "KIRMIZI", "C6 · okunan secici.trial deftere döner", MAN,
+     '    "arcade:tahta.oyuncu_one",\n', '    "ors:secici.trial",\n    "arcade:tahta.oyuncu_one",\n',
+     {"tr-dilim-166", "i18n-tr-onay-140"}),
+    ("M18", "KIRMIZI", "D · K89 'düz dahil' → 'yatay dahil'", f"{SK}/info-tr/strike.icerik.tr.json",
+     "öder, düz dahil;", "öder, yatay dahil;",
+     {"tr-dilim-166"}),
+    ("M19", "KIRMIZI", "D · G-1 Gold'u → kıvrık gold’u", f"{SK}/info-tr/strike.icerik.tr.json",
+     "\"Gold'u her cihazda", "\"gold’u her cihazda",
+     {"tr-dilim-166"}),
+    ("M20", "KIRMIZI", "J · TR J4 Jupiter'a döner", f"{SK}/info-tr/vote.icerik.tr.json",
+     "Büyük bir zincir üstü borsada takım", "Jupiter'da takım",
+     {"tr-dilim-166", "marka"}),
+    ("M21", "KIRMIZI", "J · EN J8 (üretilen) Jupiter Perps'e döner", f"{SK}/info/terminal.icerik.json",
+     "250x (an on-chain perps exchange’s cap)", "250x (Jupiter Perps’ cap)",
+     {"tr-dilim-166", "marka", "icerik"}),
+    ("M22", "KIRMIZI", "J · EN J1 DUZELTMELER sonra geri", "tools/sk-icerik/dogruluk.mjs",
+     "'The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.',",
+     "'The game’s referral fee is between 50 and 255 basis points; Jupiter keeps 20% of it.',",
+     {"icerik"}),
+    ("M23", "KIRMIZI", "J · koru girdisi geri eklenir", f"{SK}/marka/sozluk.json",
+     '  "en": {\n   "arcade.thin.urun": {',
+     '  "en": {\n   "vote.company.nasil.0": {\n    "neden": "sourceTrail",\n    "izin": [\n     "On Jupiter"\n    ]\n   },\n   "arcade.thin.urun": {',
+     {"tr-dilim-166", "marka"}),
+    ("M24", "KIRMIZI", "J · predictionMarket rolü (EN) düşer", f"{SK}/marka/sozluk.json",
+     '   "predictionArcade": "prediction arcade",\n   "predictionMarket": "prediction market"\n',
+     '   "predictionArcade": "prediction arcade"\n',
+     {"tr-dilim-166", "marka"}),
+    ("M25", "KIRMIZI", "G · ors EN secici.trial kıvrık kesme", f"{SK}/i18n/en/ors.json",
+     '"secici.trial": "Trial · can\'t be reforged"', '"secici.trial": "Trial · can’t be reforged"',
+     {"tr-dilim-166", "i18n-tohum-ayna"}),
+    ("C3", "YESIL", "kontrol · eğilim rolünde 'yatay' kalır", f"{SK}/info-tr/agent.icerik.tr.json",
+     "yukarı, aşağı ya da yatay.", "yukarı, aşağı ya da yatay olarak.",
+     set()),
     ("C1", "YESIL", "kontrol · deftere çoğul dışı yeni satır", MAN,
      '    "train:p02.olcum_one"\n', '    "train:p02.olcum_one",\n    "bar:menu"\n',
      set()),
@@ -141,6 +186,9 @@ def kos() -> tuple[set[str], str]:
     g = subprocess.run([sys.executable, str(KOK / GUARD)], cwd=KOK, capture_output=True, text=True)
     if g.returncode != 0:
         kirmizi.add("guard")
+    for ad, betik in EK_GUARD.items():
+        if subprocess.run([sys.executable, str(KOK / betik)], cwd=KOK, capture_output=True, text=True).returncode != 0:
+            kirmizi.add(ad)
     return kirmizi, sayim
 
 
@@ -152,7 +200,7 @@ def main() -> int:
         print("ÖLÇÜLEMEDİ: CHW_IOS_KOK yok (ayna nöbeti bu dalın aynasıyla koşmalı)")
         return 2
     artik_geri_yukle()
-    karne: list[str] = ["TR DİLİMİ · Blok 166 · MUTASYON KARNESİ", f"nöbetler: {', '.join(NOBETLER)} + {GUARD}", ""]
+    karne: list[str] = ["TR DİLİMİ · Blok 166 · MUTASYON KARNESİ", f"nöbetler: {', '.join(NOBETLER)} + {GUARD} + {', '.join(EK_GUARD.values())}", ""]
     kirmizi, sayim = kos()
     karne.append(f"M0    taban                                         bekle=YESIL   sonuc={'YESIL' if not kirmizi else 'KIRMIZI ' + str(sorted(kirmizi))}  {sayim}")
     if kirmizi:

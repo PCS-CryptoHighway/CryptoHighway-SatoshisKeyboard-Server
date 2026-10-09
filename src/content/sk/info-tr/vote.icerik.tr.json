@@ -22,7 +22,7 @@
    "nedir": "Tek birim: KEYS.",
    "nasil": [
     "Bir klavye reforge'una harcanan KEYS kadar ağırlık taşır.",
-    "Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, Jupiter'da stake edilen JUP gibi.",
+    "Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, stake edilen JUP gibi.",
     "Tek birim, ayarlanacak oran yok demektir; KEYS'i klavyelere bölmek bir şey kazandırmaz."
    ],
    "prototip": "Klavyelerinin reforge KEYS'i artı burada kilitlediğin; koruyucu Satoshi’s Keyboard'ın 0,2100 KEYS'ini ekler. Master sayılmaz. Ağırlık yoksa oy yok. Tasarım, henüz oyunda değil: KEYS ve reforge edilmiş klavyeler; bugün kimsenin ağırlığı yok.",
@@ -47,7 +47,7 @@
    "baslik": "Şirket oy vermez",
    "nedir": "Şirket, geri aldığı KEYS ile oy vermemeyi açıkça taahhüt eder.",
    "nasil": [
-    "Jupiter'da takım cüzdanlarının oy gücü güveni kırdı ve oylamayı durdurdu.",
+    "Büyük bir zincir üstü borsada takım cüzdanlarının oy gücü güveni kırdı ve oylamayı durdurdu.",
     "Söz kodla zorlanamaz, çünkü KEYS taşınabilir; ama transferler ve oylar zincirde, herkesin izlemesine açık."
    ],
    "prototip": "Şirketin oyun sunucusunda ağırlığı yok: yalnız oyuncuların klavyeleri ve kilitleri sayılır."
@@ -56,8 +56,8 @@
    "baslik": "Piyasa takımı adayları",
    "nedir": "Ranked'in haftalık takımına hangi piyasalar girebilir.",
    "nasil": [
-    "Pyth fiyatı, Jupiter'da doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.",
-    "Organik skor, Jupiter'ın bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.",
+    "Pyth fiyatı, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.",
+    "Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.",
     "Listeyi kimse elle kurmaz."
    ],
    "prototip": "Tasarım, henüz oyunda değil: skorlu adaylar. Piyasa önerisi yalnız sahibinin yazılı listesinden gelir; sonucu tavsiyedir.",

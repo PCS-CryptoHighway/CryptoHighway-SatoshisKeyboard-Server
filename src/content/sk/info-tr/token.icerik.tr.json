@@ -8,7 +8,7 @@
    "nedir": "Tasarım, henüz oyunda değil: piyasanın arkasındaki token hakkındaki olgular, her piyasanın yanında.",
    "nasil": [
     "Mint ve freeze yetkisi: kapalı ya da açık.",
-    "En büyük sahiplerin payı, organik alıcılar, organik skor (0–100, bot işlemleri süzülür) ve Jupiter doğrulaması.",
+    "En büyük sahiplerin payı, organik alıcılar, organik skor (0–100, bot işlemleri süzülür) ve swap yönlendiricisi doğrulaması.",
     "Yalnızca bilgi: piyasaları süzmez. Oynarken dolandırıcı tokenları tanımayı öğrenirsin."
    ],
    "prototip": "Token karnesi henüz oyunda değil; bu sayfa tasarımı anlatır."

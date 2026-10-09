@@ -62,7 +62,7 @@
     "Legendary 25x–50x · 250 levels",
     "Ancient Legendary 50x–125x · 750 levels (50x is Hyperliquid’s cap)",
     "Primal 125x–250x · 1,250 levels (125x is the Binance, OKX and Bitget cap)",
-    "Primal Ancient Legendary 250x (Jupiter Perps’ cap)",
+    "Primal Ancient Legendary 250x (an on-chain perps exchange’s cap)",
     "Each + adds 0.1x: 2,490 levels from 1x to 250x."
    ],
    "prototip": "The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.",

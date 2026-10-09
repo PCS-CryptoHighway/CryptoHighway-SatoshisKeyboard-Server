@@ -64,7 +64,6 @@
   },
   "onaysiz": {
    "tr": [
-    "ors:secici.trial",
     "arcade:tahta.oyuncu_one",
     "arcade:tahta.tur_one",
     "boards:puan_one",

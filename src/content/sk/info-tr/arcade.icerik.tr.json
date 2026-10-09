@@ -54,7 +54,7 @@
     "Ödeme katsayısı = bütün havuz ÷ kendi tarafının havuzu, yatırılan dahil.",
     "Küçük taraf kazanınca ikramiye olur.",
     "Kapanış kilit fiyatına eşitse herkes yatırdığı tutarı geri alır.",
-    "Kazançtan ücret kesilmez (Jupiter %1 alır; bu oyun almaz)."
+    "Kazançtan ücret kesilmez (gerçek tahmin piyasaları %1 alır; bu oyun almaz)."
    ],
    "prototip": "Oyun sunucusunda yalnız gerçek oyuncuların yatırdıkları: kalabalık eklenmez, kimsenin seçmediği taraf 0 gösterir. Havuz kilitte donar, her katsayı ondan yazılır."
   },

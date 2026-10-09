@@ -174,6 +174,20 @@ export const DUZELTMELER = {
   'token.card': {
     kod: 'token karnesi ucu YOK (M1-D kapsamı)',
     alanlar: {
+      // Blok 166 (KARAR 90): ⓘ gövdesinde üçüncü taraf adı yok; karşılaştırma sayısı kalır, ad rol
+      // adına döner (adın evi KAYNAK İZİ kaydı). Yalnız bu satır; öteki satırlar prototip metni.
+      nasil: {
+        once: [
+          'Mint and freeze authority: off or on.',
+          'Top holders’ share, organic buyers, organic score (0–100, bot trades filtered) and Jupiter verification.',
+          'Information only: it doesn’t filter markets. You learn to spot scam tokens while you play.',
+        ],
+        sonra: [
+          'Mint and freeze authority: off or on.',
+          'Top holders’ share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.',
+          'Information only: it doesn’t filter markets. You learn to spot scam tokens while you play.',
+        ],
+      },
       nedir: {
         once: 'Facts about the token behind the market, next to every market.',
         sonra: 'Design, not in the game yet: facts about the token behind the market, next to every market.',
@@ -509,6 +523,30 @@ export const DUZELTMELER = {
   'terminal.leverage': {
     kod: 'terminal.rules.ts K3 FUN_KALDIRACI = leverageOf(standard, 0) = 1,0× · VARSAYILAN_KLAVYE (terminal.adapter klavyeRefi → keyboardRef null) · M2 SkKeyboard sunucuda var ama terminal kuşanılmış klavyeyi OKUMAZ · istemci kaldıraç göndermez',
     alanlar: {
+      // Blok 166 (KARAR 90): ⓘ gövdesinde üçüncü taraf adı yok; karşılaştırma sayısı kalır, ad rol
+      // adına döner (adın evi KAYNAK İZİ kaydı). Yalnız bu satır; öteki satırlar prototip metni.
+      nasil: {
+        once: [
+          'Standard 1x–2x · 10 levels',
+          'Paragon 2x–10x · 80 levels',
+          'Ancient 10x–25x · 150 levels',
+          'Legendary 25x–50x · 250 levels',
+          'Ancient Legendary 50x–125x · 750 levels (50x is Hyperliquid’s cap)',
+          'Primal 125x–250x · 1,250 levels (125x is the Binance, OKX and Bitget cap)',
+          'Primal Ancient Legendary 250x (Jupiter Perps’ cap)',
+          'Each + adds 0.1x: 2,490 levels from 1x to 250x.',
+        ],
+        sonra: [
+          'Standard 1x–2x · 10 levels',
+          'Paragon 2x–10x · 80 levels',
+          'Ancient 10x–25x · 150 levels',
+          'Legendary 25x–50x · 250 levels',
+          'Ancient Legendary 50x–125x · 750 levels (50x is Hyperliquid’s cap)',
+          'Primal 125x–250x · 1,250 levels (125x is the Binance, OKX and Bitget cap)',
+          'Primal Ancient Legendary 250x (an on-chain perps exchange’s cap)',
+          'Each + adds 0.1x: 2,490 levels from 1x to 250x.',
+        ],
+      },
       prototip: {
         once: 'In-game keyboards in this browser.',
         sonra: 'The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.',
@@ -2801,7 +2839,8 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'A keyboard weighs as much as the KEYS spent reforging it.',
-          'KEYS locked for the vote add one to one and come back when it ends, like JUP staked on Jupiter.',
+          // Blok 166 (KARAR 90): üçüncü taraf adı → yok; varlık adı JUP kalır (KARAR 22 c).
+          'KEYS locked for the vote add one to one and come back when it ends, like staked JUP.',
           'One unit means no ratio to tune, and splitting KEYS across keyboards gains nothing.',
         ],
       },
@@ -2821,6 +2860,18 @@ export const DUZELTMELER = {
   'vote.company': {
     kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
     alanlar: {
+      // Blok 166 (KARAR 90): ⓘ gövdesinde üçüncü taraf adı yok; karşılaştırma sayısı kalır, ad rol
+      // adına döner (adın evi KAYNAK İZİ kaydı). Yalnız bu satır; öteki satırlar prototip metni.
+      nasil: {
+        once: [
+          'On Jupiter, team wallets’ voting power broke trust and paused voting.',
+          'The promise can’t be enforced by code, because KEYS can move, but transfers and votes are on chain for anyone to watch.',
+        ],
+        sonra: [
+          'On one large on-chain exchange, team wallets’ voting power broke trust and paused voting.',
+          'The promise can’t be enforced by code, because KEYS can move, but transfers and votes are on chain for anyone to watch.',
+        ],
+      },
       prototip: {
         once: 'The company’s weight shows as 0.',
         sonra: 'The company has no weight on the game server: only players’ keyboards and locks count.',
@@ -2831,6 +2882,20 @@ export const DUZELTMELER = {
   'vote.markets': {
     kod: 'efsane.service.ts oneriYaz (authoredBy \'reader\' + kararRef şart) · oyVer (voteWeightKey forge + kilit + bekçinin paidKeyUnits; ağırlık 0 → NO_WEIGHT) · oylariKapat (sayım dondurulur, beraberlikte kazanan yok, SK_VOTE_RETURN bir kez) · KOSUL.advisory · scheduler sk.vote.settle \'0 0 * * 1\' · M3 S3-B',
     alanlar: {
+      // Blok 166 (KARAR 90): ⓘ gövdesinde üçüncü taraf adı yok; karşılaştırma sayısı kalır, ad rol
+      // adına döner (adın evi KAYNAK İZİ kaydı). Yalnız bu satır; öteki satırlar prototip metni.
+      nasil: {
+        once: [
+          'A Pyth price, verified on Jupiter, above the organic score bar, and enough volume and pool depth.',
+          'Organic score is Jupiter’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
+          'Nobody builds the list by hand.',
+        ],
+        sonra: [
+          'A Pyth price, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
+          'Organic score is the swap router’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
+          'Nobody builds the list by hand.',
+        ],
+      },
       prototip: {
         once: 'In-game scores.',
         sonra: 'Design, not in the game yet: scored candidates. A market proposal can only come from the owner’s written list, and its result is advice.',
@@ -3202,7 +3267,8 @@ export const DUZELTMELER = {
     alanlar: {
       nedir: {
         once: 'Jupiter Predict’s sports, economics and crypto events inside the Arcade.',
-        sonra: 'Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Jupiter Predict’s sports and economics events are a design, not in the game yet.',
+        // Blok 166 (KARAR 90): üçüncü taraf adı → rol adı (tahmin piyasası).
+        sonra: 'Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Sports and economics events from a prediction market are a design, not in the game yet.',
       },
       nasil: {
         once: [
@@ -3516,6 +3582,20 @@ export const DUZELTMELER = {
   'transparency.referral': {
     kod: 'M3-MIMARI-NOTU §5.7 · §9 D9: buyback / USDC rezerv / mint adresleri Faz 3 — oyunda yok, ekranda çizilmez (AI Automation S9 L084 · L244)',
     alanlar: {
+      // Blok 166 (KARAR 90): ⓘ gövdesinde üçüncü taraf adı yok; karşılaştırma sayısı kalır, ad rol
+      // adına döner (adın evi KAYNAK İZİ kaydı). Yalnız bu satır; öteki satırlar prototip metni.
+      nasil: {
+        once: [
+          'Trades run through the Jupiter Plugin embedded in the game, with the wallet you already connected.',
+          'The game’s referral fee is between 50 and 255 basis points; Jupiter keeps 20% of it.',
+          'It is new revenue for the buyback budget.',
+        ],
+        sonra: [
+          'Trades run through the Jupiter Plugin embedded in the game, with the wallet you already connected.',
+          'The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.',
+          'It is new revenue for the buyback budget.',
+        ],
+      },
       nedir: {
         once: 'What the game earns when players trade KEYS and H2O inside it.',
         sonra: 'Design, not in the game yet: What the game earns when players trade KEYS and H2O inside it.',
@@ -3655,7 +3735,8 @@ export const DUZELTMELER = {
           'Payout multiple = whole pool ÷ your side’s pool, stake included.',
           'When the smaller side wins, it’s a jackpot.',
           'If the close equals the lock price, everyone gets their stake back.',
-          'No fee comes out of winnings (Jupiter takes 1%; this game takes none).',
+          // Blok 166 (KARAR 90): üçüncü taraf adı → rol adı (tahmin piyasası); karşılaştırma sayısı kalır.
+          'No fee comes out of winnings (real prediction markets take 1%; this game takes none).',
         ],
       },
       prototip: {

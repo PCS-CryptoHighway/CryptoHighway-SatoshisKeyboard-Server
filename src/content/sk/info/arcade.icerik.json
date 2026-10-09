@@ -66,7 +66,7 @@
     "Payout multiple = whole pool ÷ your side’s pool, stake included.",
     "When the smaller side wins, it’s a jackpot.",
     "If the close equals the lock price, everyone gets their stake back.",
-    "No fee comes out of winnings (Jupiter takes 1%; this game takes none)."
+    "No fee comes out of winnings (real prediction markets take 1%; this game takes none)."
    ],
    "prototip": "Only real players’ stakes, pooled on the game server: no crowd is added, and a side no one picked shows 0. The pool freezes at the lock and every multiple is written from it.",
    "urun": "Game server, virtual dollars.",

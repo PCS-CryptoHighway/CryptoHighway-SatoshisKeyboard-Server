@@ -17,6 +17,7 @@ import { SEFER_SLOTLARI, SEFER_METINLERI, SEFER_COGUL } from '../../src/features
 import { YUZEY_METINLERI } from '../../src/content/ciplak-zincir/ciplak-zincir.yuzey';
 import { METINLER as AV_METINLER, SLOTLAR as AV_SLOTLAR } from '../../src/content/av-defteri/av-defteri.icerik';
 import { CINS_AD, cinsAd } from '../../src/core/i18n/content-hydrate';
+import { engelMetni } from '../../src/features/sk-forge/engel.rules';
 
 const KOK = path.resolve(__dirname, '../..');
 const SK = path.join(KOK, 'src/content/sk');
@@ -216,6 +217,12 @@ describe('Blok 166 · C — çoğul', () => {
     expect(Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
   });
 
+  it('C6 Blok 166 (TR onay okuması 3 §C3 R1) secici.trial\'ı okudu → defterden çıktı; defterde yalnız yazılmamış/okunmamış satır', () => {
+    const d: string[] = man.onaysiz.tr;
+    expect(d).not.toContain('ors:secici.trial');
+    expect(katalog('tr', 'ors')['secici.trial']).toBe('Deneme · reforge edilemez');
+  });
+
   it('C5 Sefer: Bir (one) alanları; sayıyı söyleyen yer tutucu; TR one = other', () => {
     const M = SEFER_METINLERI as unknown as Record<string, string>;
     expect(SEFER_COGUL).toEqual({ donusAlt: 'saat', kalibrasyonSayac: 'hedef' });
@@ -230,5 +237,181 @@ describe('Blok 166 · C — çoğul', () => {
     // one ⇔ değer === 1 (EN kuralı, Intl ile aynı)
     expect(new Intl.PluralRules('en').select(1)).toBe('one');
     expect(new Intl.PluralRules('en').select(2)).toBe('other');
+  });
+});
+
+/**
+ * D  KARAR 89 (Denetim Blok 168 `DENETIM-TR-ONAY-3-2026-10-09.md` §D (c) + §G G-1):
+ *    "fiyat kımıldamadı" (First Strike düz sonucu) rolünün TR sözü **düz**;
+ *    ⓘ "yatay dahil" → "düz dahil". "Yatay" yalnız eğilim rolünde kalır (ajan
+ *    piyasa okuması: yukarı / aşağı / yatay — SIDEWAYS, başka rol). G-1: ek
+ *    kesmesi kanonu düz ' (gold'u); satır cümle başı → büyük harf.
+ *    EN değişmez ("flat included" · "Connect your account…"); §D (d) "Nothing
+ *    burns and no real money moves." açıklama cümlesi olarak kalır.
+ */
+describe('Blok 166 · D — KARAR 89', () => {
+  const sayfa = (dil: 'info' | 'info-tr', d: string) =>
+    JSON.parse(fs.readFileSync(path.join(SK, dil, d), 'utf8')).sayfalar as Record<string, { nasil: string[] }>;
+  it('D1 strike.offer TR "düz dahil" + "Gold\'u…"; EN aynen', () => {
+    const tr = sayfa('info-tr', 'strike.icerik.tr.json')['strike.offer'].nasil;
+    const en = sayfa('info', 'strike.icerik.json')['strike.offer'].nasil;
+    expect(tr[3]).toBe(
+      "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
+    );
+    expect(tr[4]).toBe("Gold'u her cihazda tutmak için hesabını Apple ya da Google ile bağla.");
+    expect(en[3]).toBe(
+      'Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.',
+    );
+    expect(en[4]).toBe('Connect your account with Apple or Google to keep the gold on every device.');
+  });
+  it('D2 aynı rol taraması: TR i18n + ⓘ TR\'de "yatay" yalnız eğilim rolünde (ajan okuması)', () => {
+    // Ölçülen (Blok 166): 3 eğilim geçişi; düz-sonuç rolünde 0.
+    const EGILIM = new Set([
+      'i18n/tr/ajan.json.egilim.yatay',
+      'info-tr/agent.icerik.tr.json.sayfalar.agent.reading.nasil[0]',
+      'info-tr/agent.icerik.tr.json.sayfalar.agent.reading.nasil[1]',
+    ]);
+    const aday = [
+      ...jsonDizeleri(path.join(SK, 'i18n/tr')).map(([y, s]) => [`i18n/tr/${y}`, s] as [string, string]),
+      ...jsonDizeleri(path.join(SK, 'info-tr')).map(([y, s]) => [`info-tr/${y}`, s] as [string, string]),
+    ];
+    const yatay = aday.filter(([, s]) => /yatay/i.test(s)).map(([y]) => y);
+    expect(yatay.filter((y) => !EGILIM.has(y))).toEqual([]);
+    expect(aday.filter(([, s]) => /düz dahil/.test(s)).map(([y]) => y)).toEqual([
+      'info-tr/strike.icerik.tr.json.sayfalar.strike.offer.nasil[3]',
+    ]);
+  });
+  it('D3 G-1: TR i18n + ⓘ TR\'de kıvrık "gold’" 0 (kanon düz \')', () => {
+    const aday = [...jsonDizeleri(path.join(SK, 'i18n/tr')), ...jsonDizeleri(path.join(SK, 'info-tr'))];
+    expect(aday.filter(([, s]) => /gold’/i.test(s)).map(([y]) => y)).toEqual([]);
+  });
+});
+
+/**
+ * J  KARAR 90 (Denetim Blok 168 §F; KARAR 22 a · c · d): ⓘ gövdesinde (çizilen
+ *    alanlar: baslik · nedir · nasil · prototip) üçüncü tarafın adı yok —
+ *    karşılaştırma sayısı kalır, ad rol adına döner (swap yönlendiricisi ·
+ *    zincir üstü kaldıraçlı borsa · tahmin piyasası); adın evi KAYNAK İZİ
+ *    kaydıdır (`kaynak-izi/kayit.json`, değişmez). KARAR 22 (c) `dataSource`
+ *    istisnası yalnız build'in gerçekten okuduğu canlı kaynak için (bugün
+ *    Binance; Jupiter okunmuyor). Varlık adı JUP kalır. `urun` (SOR-J ayrı
+ *    ölçüm) ve `dengeler` (lisans metni, Reader) bu kararın DIŞINDA.
+ *    EN kesmesi kataloğun kanonu kıvrık ’ (eski satırlar da kıvrıktı); §F
+ *    tablosu düz ' ile yazılmıştı — EN ⓘ ailesinde kıvrık tutuldu.
+ */
+/** Blok 166 ölçümü: `marka/sozluk.json › koru` silinmeden ÖNCE bu dokuz yerde
+ *  korunan adlar ("Jupiter", "Jupiter Perps", "Jupiter Predict") — hepsi
+ *  "Jupiter" kökünü taşır; marka deseninin geri kalanı (Phantom · MetaMask ·
+ *  Reown · Kora · WalletConnect) çizilen alanda zaten korunmuyordu. */
+const KORU_ONCESI_AD = /\b(Jupiter|Phantom|MetaMask|Reown|Kora|WalletConnect)\b/;
+const CIZILEN = ['baslik', 'nedir', 'nasil', 'prototip'] as const;
+/** J1–J9: [dosya kökü, sayfa, alan, indis | null, EN, TR] (§F tablo · KARAR 90). */
+const J_SATIRLARI: ReadonlyArray<readonly [string, string, string, number | null, string, string]> = [
+  ['transparency', 'transparency.referral', 'nasil', 1,
+    'The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.',
+    "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; swap yönlendiricisi bunun %20'sini tutar."],
+  ['arcade', 'arcade.pool', 'nasil', 4,
+    'No fee comes out of winnings (real prediction markets take 1%; this game takes none).',
+    'Kazançtan ücret kesilmez (gerçek tahmin piyasaları %1 alır; bu oyun almaz).'],
+  ['vote', 'vote.weight', 'nasil', 1,
+    'KEYS locked for the vote add one to one and come back when it ends, like staked JUP.',
+    'Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, stake edilen JUP gibi.'],
+  ['vote', 'vote.company', 'nasil', 0,
+    'On one large on-chain exchange, team wallets’ voting power broke trust and paused voting.',
+    'Büyük bir zincir üstü borsada takım cüzdanlarının oy gücü güveni kırdı ve oylamayı durdurdu.'],
+  ['vote', 'vote.markets', 'nasil', 0,
+    'A Pyth price, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
+    'Pyth fiyatı, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.'],
+  ['vote', 'vote.markets', 'nasil', 1,
+    'Organic score is the swap router’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
+    'Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.'],
+  ['token', 'token.card', 'nasil', 1,
+    'Top holders’ share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.',
+    'En büyük sahiplerin payı, organik alıcılar, organik skor (0–100, bot işlemleri süzülür) ve swap yönlendiricisi doğrulaması.'],
+  ['terminal', 'terminal.leverage', 'nasil', 6,
+    'Primal Ancient Legendary 250x (an on-chain perps exchange’s cap)',
+    'Primal Ancient Legendary 250x (zincir üstü kaldıraçlı borsanın tavanı)'],
+  ['events', 'events.page', 'nedir', null,
+    'Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Sports and economics events from a prediction market are a design, not in the game yet.',
+    "Arcade'in içinde kripto çizgi olayları: BTC, ETH ya da SOL bir çizginin üstünde mi kapanacak? Bir tahmin piyasasının spor ve ekonomi olayları tasarım, henüz oyunda değil."],
+];
+
+describe('Blok 166 · J — KARAR 90', () => {
+  type Sayfa = Record<string, unknown>;
+  const sayfalar = (dil: 'info' | 'info-tr'): Array<[string, string, Sayfa]> =>
+    fs
+      .readdirSync(path.join(SK, dil))
+      .filter((f) => /\.icerik(\.tr)?\.json$/.test(f))
+      .flatMap((f) =>
+        Object.entries(JSON.parse(fs.readFileSync(path.join(SK, dil, f), 'utf8')).sayfalar as Record<string, Sayfa>).map(
+          ([k, s]) => [f, k, s] as [string, string, Sayfa],
+        ),
+      );
+
+  it('J1 her ⓘ sayfası EN + TR çizilen alanda (baslik · nedir · nasil · prototip) üçüncü taraf adı 0', () => {
+    const ihlal: string[] = [];
+    let dize = 0;
+    for (const dil of ['info', 'info-tr'] as const)
+      for (const [f, k, s] of sayfalar(dil))
+        for (const a of CIZILEN) {
+          const v = s[a];
+          if (v == null) continue;
+          (Array.isArray(v) ? v : [v]).forEach((x, i) => {
+            dize++;
+            const m = typeof x === 'string' ? x.match(KORU_ONCESI_AD) : null;
+            if (m) ihlal.push(`${dil}/${f} ${k}.${a}${Array.isArray(v) ? `.${i}` : ''} → ${m[0]}`);
+          });
+        }
+    expect(dize).toBeGreaterThan(3000);
+    expect(ihlal).toEqual([]);
+  });
+
+  it('J2 J1–J9 yeni metin EN + TR bayt bayt', () => {
+    const al = (dil: 'info' | 'info-tr', kok: string, k: string, a: string, i: number | null) => {
+      const d = JSON.parse(fs.readFileSync(path.join(SK, dil, dil === 'info' ? `${kok}.icerik.json` : `${kok}.icerik.tr.json`), 'utf8'));
+      const v = d.sayfalar[k][a];
+      return i == null ? v : v[i];
+    };
+    const sapan = J_SATIRLARI.flatMap(([kok, k, a, i, en, tr]) => [
+      ...(al('info', kok, k, a, i) === en ? [] : [`EN ${k}.${a}.${i}: «${al('info', kok, k, a, i)}»`]),
+      ...(al('info-tr', kok, k, a, i) === tr ? [] : [`TR ${k}.${a}.${i}: «${al('info-tr', kok, k, a, i)}»`]),
+    ]);
+    expect(J_SATIRLARI).toHaveLength(9);
+    expect(sapan).toEqual([]);
+  });
+
+  it('J3 marka sözlüğü: dokuz yerin koru girdisi EN + TR yok; roller.predictionMarket EN + TR', () => {
+    const s = JSON.parse(fs.readFileSync(path.join(SK, 'marka/sozluk.json'), 'utf8'));
+    const yerler = J_SATIRLARI.map(([, k, a, i]) => (i == null ? `${k}.${a}` : `${k}.${a}.${i}`));
+    expect(yerler.filter((y) => y in s.koru.en || y in s.koru.tr)).toEqual([]);
+    expect([s.roller.en.predictionMarket, s.roller.tr.predictionMarket]).toEqual(['prediction market', 'tahmin piyasası']);
+    // Dışarıda kalanlar (KARAR 90 kapsamı dışı): urun (SOR-J) + dengeler (lisans) istisnaları durur.
+    expect(Object.keys(s.koru.en).filter((y) => !/\.(urun|dengeler\.\d+)$/.test(y))).toEqual([]);
+    expect(Object.keys(s.koru.tr).filter((y) => !/\.(urun|dengeler\.\d+)$/.test(y))).toEqual([]);
+  });
+});
+
+/**
+ * G  G-6 (Denetim Blok 168 §G G-6 · Blok 140 Not-3): EN "can't be reforged"
+ *    rolü (deneme/kayıp klavye reforge edilemez) tek kesme taşır — Server kanonu
+ *    düz ' (Blok 146: `engel.rules.ts` ↔ `ors.json` bayt bayt). `ors` EN
+ *    grubunda kıvrık ’ 0 (ölçüm Blok 166: düz 12 · kıvrık 0); aynı rol başka
+ *    EN i18n grubunda da düz. Web'in kendi `forge` grubu (kıvrık) web aynasıdır,
+ *    Server değeri değişmez → iOS aynası etkilenmez.
+ */
+describe('Blok 166 · G — G-6 EN kesme birliği', () => {
+  it('G1 ors EN kıvrık kesme 0; "can\'t be reforged" rolü her EN i18n + engelMetni\'nde düz \'', () => {
+    const ors = katalog('en', 'ors');
+    expect(Object.entries(ors).filter(([, v]) => v.includes('’')).map(([k]) => k)).toEqual([]);
+    const gruplar = fs.readdirSync(path.join(SK, 'i18n/en')).filter((f) => f.endsWith('.json')).map((f) => f.slice(0, -5));
+    const rol = gruplar.flatMap((g) =>
+      Object.entries(katalog('en', g))
+        .filter(([, v]) => /can[’']t be reforged/i.test(v))
+        .map(([k, v]) => [`${g}:${k}`, v] as const),
+    );
+    expect(rol.map(([b]) => b).sort()).toEqual(['ors:engel.kayip', 'ors:engel.trial', 'ors:secici.kayipnosuz', 'ors:secici.trial']);
+    expect(rol.filter(([, v]) => v.includes('’'))).toEqual([]);
+    expect(ors['secici.trial']).toBe("Trial · can't be reforged");
+    expect([engelMetni({ kod: 'TRIAL' }).en, engelMetni({ kod: 'LEGEND_LOST' }).en].filter((v) => v.includes('’'))).toEqual([]);
   });
 });
