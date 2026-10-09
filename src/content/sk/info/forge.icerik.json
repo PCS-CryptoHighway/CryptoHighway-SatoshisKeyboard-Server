@@ -157,7 +157,7 @@
     "Trial keyboard (Satoshi’s Keyboard): the server sets its end time. Quantum Reforge refuses it before any cost is taken: only keyboards you keep can be reforged.",
     "Both are counted by the server, not by your phone’s clock."
    ],
-   "prototip": "In this game, picking a trial keyboard in Quantum Reforge shows “Trial keyboards can’t be reforged.” and nothing is spent. The Reforge trial is off unless the server switches it on.",
+   "prototip": "In this game, picking a trial keyboard in Quantum Reforge shows “Trial keyboards can't be reforged.” and nothing is spent. The Reforge trial is off unless the server switches it on.",
    "urun": "Game server: trial keyboards carry a server end time and the Satoshi’s Keyboard engine refuses them; the Reforge trial stays a Classic-engine level override behind its own flag. The timed keyboard’s player-facing name is TRIAL KEYBOARD (M2 note D6).",
    "urunKarari": true,
    "kararRef": "M2 note §9 D6 · T18 (Quantum Reforge)"
