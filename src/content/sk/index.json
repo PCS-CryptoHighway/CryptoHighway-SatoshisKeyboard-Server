@@ -62,20 +62,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "boards:kulvar.play",
-    "boards:sirada",
-    "events:soru",
-    "ors:defter.klavye",
-    "ors:durum.kapali",
-    "ors:durum.oturum",
-    "ors:engel.kayip",
-    "ors:engel.trial",
-    "ors:merdiven.sizinki",
-    "ors:secici.baslik",
-    "ors:secici.klavyeler",
-    "ors:secici.klavyeyok"
-   ]
+   "tr": []
   },
   "yerTutucu": {
    "iz:sonOlcum": {
