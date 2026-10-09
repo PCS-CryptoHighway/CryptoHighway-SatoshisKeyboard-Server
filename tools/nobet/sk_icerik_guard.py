@@ -93,9 +93,14 @@ def main() -> int:
         ihlaller.append(
             f"İ1 TAZELİK: {ozet['bayatKapsam']} kapsam satırı bayat "
             "→ prototipin ürün satırı değişmiş; `tools/sk-icerik/kapsam.mjs` yeniden karşılaştırılmalı")
-    if ozet.get("fark", 0) - ozet.get("bayatDuzeltme", 0) - ozet.get("bayatKapsam", 0) > 0:
+    if ozet.get("bayatKaynak", 0) > 0:
         ihlaller.append(
-            f"İ1 TAZELİK: {ozet['fark'] - ozet.get('bayatDuzeltme', 0) - ozet.get('bayatKapsam', 0)} grup prototiple aynı değil "
+            f"İ1 TAZELİK: {ozet['bayatKaynak']} SOR-J ürün satırı bayat "
+            "→ prototipin ürün satırı değişmiş; `tools/sk-icerik/urun-kaynak.mjs` yeniden karşılaştırılmalı")
+    bayat_toplam = ozet.get("bayatDuzeltme", 0) + ozet.get("bayatKapsam", 0) + ozet.get("bayatKaynak", 0)
+    if ozet.get("fark", 0) - bayat_toplam > 0:
+        ihlaller.append(
+            f"İ1 TAZELİK: {ozet['fark'] - bayat_toplam} grup prototiple aynı değil "
             "→ `node tools/sk-icerik/cikar.mjs` ile yenile")
     if ozet.get("sayfa", 0) < EN_AZ_SAYFA:
         return olculemedi(f"yalnız {ozet.get('sayfa')} sayfa okundu (en az {EN_AZ_SAYFA})")
