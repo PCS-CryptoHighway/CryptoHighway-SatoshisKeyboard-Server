@@ -196,12 +196,13 @@ const dolar = (usd: number, dil: ParaDili) => sanalDolarMetni(Math.round(usd * P
 export function engelMetni(e: Engel): { en: string; tr: string } {
   switch (e.kod) {
     case 'LEGEND_LOST':
+      // EN = i18n `ors:engel.kayip` / `ors:engel.trial` bayt bayt (düz kesme; Blok 146, denetim Not-3).
       return {
-        en: "This Satoshi's Keyboard was lost to the next keeper. A lost keyboard can’t be reforged.",
+        en: "This Satoshi's Keyboard was lost to the next keeper. A lost keyboard can't be reforged.",
         tr: "Bu Satoshi's Keyboard sonraki koruyucuya kaybedildi. Kaybedilen klavye reforge edilemez.",
       }
     case 'TRIAL':
-      return { en: 'Trial keyboards can’t be reforged.', tr: 'Deneme klavyeleri reforge edilemez.' }
+      return { en: "Trial keyboards can't be reforged.", tr: 'Deneme klavyeleri reforge edilemez.' }
     case 'MAX':
       return {
         en: 'Primal Ancient Legendary is the top of the ladder.',
