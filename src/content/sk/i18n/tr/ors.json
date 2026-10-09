@@ -70,7 +70,7 @@
  "secici.masteryok": "Henüz Master yok.",
  "secici.kayip": "Koruyucu No. {{p1}} aldı",
  "secici.kayipnosuz": "Kaybedildi · reforge edilemez",
- "secici.trial": "Deneme · reforge edilmez",
+ "secici.trial": "Deneme · reforge edilemez",
  "seviye": "seviye {{p1}}",
  "tarif.baslik": "TARİF",
  "tarif.boost": "Boost Scroll {{p1}}x",
