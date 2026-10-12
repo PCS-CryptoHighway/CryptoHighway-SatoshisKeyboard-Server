@@ -2902,8 +2902,10 @@ export const DUZELTMELER = {
           'Organic score is Jupiter’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
           'Nobody builds the list by hand.',
         ],
+        // Blok 206 (TR onay 4 §F F13, KARAR 90): okunmayan fiyat kaynağının adı yok → rol adı
+        // (on-chain price oracle; landing.price `urun` ile tek söz — sözlük roller.priceOracle).
         sonra: [
-          'A Pyth price, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
+          'A price from an on-chain price oracle, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
           'Organic score is the swap router’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
           'Nobody builds the list by hand.',
         ],
@@ -3748,7 +3750,8 @@ export const DUZELTMELER = {
           'When the smaller side wins, it’s a jackpot.',
           'If the close equals the lock price, everyone gets their stake back.',
           // Blok 166 (KARAR 90): üçüncü taraf adı → rol adı (tahmin piyasası); karşılaştırma sayısı kalır.
-          'No fee comes out of winnings (real prediction markets take 1%; this game takes none).',
+          // Blok 206 (TR onay 4 §F F1, KARAR 10): ücret TEK bir piyasanındır, çoğul genelleme yok.
+          'No fee comes out of winnings (a real prediction market takes 1%; this game takes none).',
         ],
       },
       prototip: {

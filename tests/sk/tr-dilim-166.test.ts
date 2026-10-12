@@ -312,8 +312,9 @@ const J_SATIRLARI: ReadonlyArray<readonly [string, string, string, number | null
     'The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.',
     "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; swap yönlendiricisi bunun %20'sini tutar."],
   ['arcade', 'arcade.pool', 'nasil', 4,
-    'No fee comes out of winnings (real prediction markets take 1%; this game takes none).',
-    'Kazançtan ücret kesilmez (gerçek tahmin piyasaları %1 alır; bu oyun almaz).'],
+    // Blok 206 (TR onay 4 §F F1): tek bir piyasanın ücreti.
+    'No fee comes out of winnings (a real prediction market takes 1%; this game takes none).',
+    'Kazançtan ücret kesilmez (gerçek bir tahmin piyasası %1 alır; bu oyun almaz).'],
   ['vote', 'vote.weight', 'nasil', 1,
     'KEYS locked for the vote add one to one and come back when it ends, like staked JUP.',
     'Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, stake edilen JUP gibi.'],
@@ -321,8 +322,9 @@ const J_SATIRLARI: ReadonlyArray<readonly [string, string, string, number | null
     'On one large on-chain exchange, team wallets’ voting power broke trust and paused voting.',
     'Büyük bir zincir üstü borsada takım cüzdanlarının oy gücü güveni kırdı ve oylamayı durdurdu.'],
   ['vote', 'vote.markets', 'nasil', 0,
-    'A Pyth price, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
-    'Pyth fiyatı, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.'],
+    // Blok 206 (TR onay 4 §F F13): okunmayan fiyat kaynağının adı yok (KARAR 90).
+    'A price from an on-chain price oracle, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
+    "Zincir üstü bir fiyat oracle'ından fiyat, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği."],
   ['vote', 'vote.markets', 'nasil', 1,
     'Organic score is the swap router’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
     'Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.'],

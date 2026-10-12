@@ -56,7 +56,7 @@
    "baslik": "Piyasa takımı adayları",
    "nedir": "Ranked'in haftalık takımına hangi piyasalar girebilir.",
    "nasil": [
-    "Pyth fiyatı, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.",
+    "Zincir üstü bir fiyat oracle'ından fiyat, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği.",
     "Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.",
     "Listeyi kimse elle kurmaz."
    ],

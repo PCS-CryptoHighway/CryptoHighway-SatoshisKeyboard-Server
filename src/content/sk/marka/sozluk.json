@@ -12,7 +12,7 @@
  "markaDeseni": "\\b(Phantom|MetaMask|Jupiter|Reown|Kora|WalletConnect)\\b",
  "prototipDeseni": "prototyp|prototip",
  "disarida": {
-  "Binance, Pyth, OKX, Bitget, Hyperliquid": "live price source and real-world numbers (KARAR 22 c)",
+  "Binance, OKX, Bitget, Hyperliquid": "live price source and real-world numbers (KARAR 22 c)",
   "BTC, ETH, SOL, JUP and the asset name Jupiter": "asset codes and names as live price reference (KARAR 22 c)",
   "TradingView": "chart attribution required by the licence (KARAR 22 c, X10)",
   "Google, X, Apple": "sign-in methods named by plan 0.3 (Passkey -> Sign in with Apple, Social -> Google)"
@@ -42,7 +42,8 @@
    "swapPlugin": "swap plugin",
    "onChainSwap": "on-chain swap",
    "predictionArcade": "prediction arcade",
-   "predictionMarket": "prediction market"
+   "predictionMarket": "prediction market",
+   "priceOracle": "on-chain price oracle"
   },
   "tr": {
    "browserWallet": "tarayıcı eklentisi cüzdanı",
@@ -68,7 +69,8 @@
    "swapPlugin": "swap eklentisi",
    "onChainSwap": "zincir üstü swap",
    "predictionArcade": "tahmin arcade'i",
-   "predictionMarket": "tahmin piyasası"
+   "predictionMarket": "tahmin piyasası",
+   "priceOracle": "zincir üstü fiyat oracle'ı"
   }
  },
  "kurallar": {
