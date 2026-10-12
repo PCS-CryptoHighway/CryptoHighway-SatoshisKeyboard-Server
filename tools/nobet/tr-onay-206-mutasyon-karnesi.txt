@@ -1,0 +1,18 @@
+# tr_onay_206_mutasyon — karne (Blok 206, 220fabf4 ağacı, test DB *_s206_test, Redis kalıcılıksız kendi portu)
+🔴 yakalandı · M1 defter puan_one'ı geri alır (O1) 
+🔴 yakalandı · M2 TR _one _other'dan ayrılır (O2) 
+🔴 yakalandı · M3 EN F1 çoğula döner (F1) 
+🔴 yakalandı · M4 TR F13 Pyth'e döner (F13) 
+🔴 yakalandı · M5 dogruluk F13 sonra Pyth (İ1) 
+🔴 yakalandı · M6 disarida Pyth'i geri alır (G7a) 
+🔴 yakalandı · M7 roller.tr.priceOracle başka söz (G7b) 
+🔴 yakalandı · M8 EN ⓘ kıvrık (H1 info ) 
+🔴 yakalandı · M9 TR ⓘ kıvrık (H1 info-tr) 
+🔴 yakalandı · M10 EN i18n kıvrık (H1 i18n/en) 
+🔴 yakalandı · M11 kesmeDuzle sökülür (İ1) 
+🔴 yakalandı · M12 sözlük kalıbı ['’] ikilisi (H3) 
+🔴 yakalandı · M13 ek sayfa kaynağı kıvrık (H2) 
+🔴 yakalandı · M14 el yazısı EN kıvrık (İ1) 
+✅ yeşil kaldı · K1 KONTROL çıkarıcı yorumu
+✅ yeşil kaldı · K2 KONTROL sözlük açıklaması
+16/16 · geri alma sonrası ✅

@@ -35,11 +35,15 @@ SK = "src/content/sk"
 MAN = f"{SK}/index.json"
 # Blok 146: defter tek satır (Blok 140 kalan 12'yi onayladı; secici.trial 146'nın yazdığı).
 # Çapa sonu açık (satır sonusuz): sonraki dilim satır eklerse çapa yine eşleşir.
-DEFTER = '    "ors:secici.trial"'
+DEFTER = '    "ors:secici.trial"'  # Blok 146 defteri (tarihçe)
+# Blok 206: defter boş (TR onay 4 §E 8 `_one`u okudu) → mutasyon boş listeye satır ekler.
+BOS = '"onaysiz": {\n   "tr": []'
+def ekle(*k: str) -> str:
+    return '"onaysiz": {\n   "tr": [\n' + ',\n'.join(f'    "{x}"' for x in k) + '\n   ]'
 
 MUTASYONLAR = [
     ("T1", "KIRMIZI", "K81c · onaylı satır deftere geri girdi", MAN,
-     DEFTER, '    "kesimKayit:odulYok",\n    "ors:secici.trial"'),
+     BOS, ekle("kesimKayit:odulYok")),
     ("T2", "KIRMIZI", "K81c · onaylı TR değişti, deftere girmedi", f"{SK}/i18n/tr/kesimKayit.json",
      '"baslik": "KESİM ÖDÜLLERİ"', '"baslik": "KESİM ÖDÜLÜ"'),
     ("T3", "KIRMIZI", "DÜZELT-1 geri · CryptoMarket", f"{SK}/i18n/tr/boards.json",
@@ -50,19 +54,19 @@ MUTASYONLAR = [
      '"sirada": "{{p1}} SIRALANDI"', '"sirada": "{{p1}} SIRADA"'),
     # Blok 146: DÜZELT'ler + events:soru Blok 140'ta onaylandı, defterden çıktı → mutasyon tersine döndü.
     ("T6", "KIRMIZI", "K81c · 140 onaylı DÜZELT deftere döndü", MAN,
-     DEFTER, '    "boards:kulvar.play",\n    "ors:secici.trial"'),
+     BOS, ekle("boards:kulvar.play")),
     ("T7", "KIRMIZI", "K81c · 140 onaylı events:soru deftere", MAN,
-     DEFTER, '    "events:soru",\n    "ors:secici.trial"'),
+     BOS, ekle("events:soru")),
     ("T8", "KIRMIZI", "K81c · onaylı ors TR değişti", f"{SK}/i18n/tr/ors.json",
      '"engel.copyyok": "Copy Scroll kalmadı. Bir Scroll paketi aç."', '"engel.copyyok": "Copy Scroll yok. Bir Scroll paketi aç."'),
     ("T9", "KIRMIZI", "B2 · onaylı boards satırı deftere girdi", MAN,
-     DEFTER, '    "boards:kulvar.team",\n    "ors:secici.trial"'),
+     BOS, ekle("boards:kulvar.team")),
     ("T10", "KIRMIZI", "K81c · onaylı paket adı deftere girdi", MAN,
-     DEFTER, '    "paket:ad.scroll",\n    "ors:secici.trial"'),
+     BOS, ekle("paket:ad.scroll")),
     ("C1", "YESIL", "kontrol · 124 dışı yeni satır öne girer", MAN,
-     DEFTER, '    "bar:menu",\n    "ors:secici.trial"'),
+     BOS, ekle("bar:menu")),
     ("C2", "YESIL", "kontrol · 124 dışı yeni satır deftere girer", MAN,
-     DEFTER, '    "ors:secici.trial",\n    "bar:menu"'),
+     BOS, ekle("bar:menu", "bar:guide")),
 ]
 def yedek_yolu(p: Path) -> Path:
     return p.with_name(p.name + ".MUTYEDEK")

@@ -34,7 +34,7 @@ MUTASYONLAR = [
     ("M4", "KIRMIZI", "L1+L2 · TR tablo başlığı", TR,
      '"baslik": "LFK tablosu"', '"baslik": "LFA tablosu"'),
     ("M5", "KIRMIZI", "L1 · istisna cümlesi genişledi", EN,
-     "CryptoHighway’s own Laser Focus Again is a separate game.", "CryptoHighway’s own Laser Focus Again is a separate game. Laser Focus Again."),
+     "CryptoHighway's own Laser Focus Again is a separate game.", "CryptoHighway's own Laser Focus Again is a separate game. Laser Focus Again."),
     ("M6", "KIRMIZI", "L3 · TR ajan rotası", "src/content/sk/i18n/tr/ajan.json",
      '"rota.lfa": "LFK"', '"rota.lfa": "Laser Focus Again"'),
     ("M7", "KIRMIZI", "L4 · Trial adımı EN", "src/features/sk-ilerleme/trial.rules.ts",

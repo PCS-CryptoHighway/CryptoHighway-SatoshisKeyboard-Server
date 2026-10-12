@@ -53,15 +53,15 @@ MUTASYONLAR = [
      "tr: `${t} klavye için önce ${t} Master gerekir.`", "tr: `${t} Keyboard için önce ${t} Master gerekir.`"),
     # Blok 146: 9 satır Blok 140'ta onaylandı, defterden çıktı → mutasyon tersine: deftere geri girer.
     ("T8", "KIRMIZI", "K81c · onaylı satır deftere döndü", f"{SK}/index.json",
-     '    "ors:secici.trial"', '    "ors:secici.baslik",\n    "ors:secici.trial"'),
+     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": [\n    "ors:secici.baslik"\n   ]'),  # Blok 206: defter boş
     ("T9", "KIRMIZI", "57d · i18n yeni eşya Keyboard", ORS,
      '"secici.trial": "Deneme · reforge edilemez"', '"secici.trial": "Deneme Keyboard · reforge edilemez"'),
     ("T10", "KIRMIZI", "57d · kod TR Keyboard'lar (ek)", "src/features/sk-efsane/efsane.service.ts",
      "tr: 'Primal Ancient Legendary klavyeler henüz oyunda değil", "tr: 'Primal Ancient Legendary Keyboard\\'lar henüz oyunda değil"),
     ("T11", "KIRMIZI", "57d · ⓘ forge Trial Keyboard", FORGE,
      "başka bir klavyendir; deneme klavyesi olamaz.", "başka bir klavyendir; Trial Keyboard olamaz."),
-    ("C1", "YESIL", "kontrol · ⓘ Satoshi's (düz kesme)", FORGE,
-     '"Deneme klavyesi (Satoshi’s Keyboard): bitiş', '"Deneme klavyesi (Satoshi\'s Keyboard): bitiş'),
+    ("C1", "YESIL", "kontrol · ⓘ Satoshi’s (kesme biçimi bu nöbetin işi değil; KARAR 91 nöbeti tr-onay-206)", FORGE,
+     '"Deneme klavyesi (Satoshi\'s Keyboard): bitiş', '"Deneme klavyesi (Satoshi’s Keyboard): bitiş'),
     ("C2", "YESIL", "kontrol · ⓘ doğru klavye biçimi", CH,
      "kendi klavyen olduğu gibi kalır.", "kendi klavyen aynen kalır."),
 ]

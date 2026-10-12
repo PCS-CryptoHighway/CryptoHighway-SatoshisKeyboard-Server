@@ -40,17 +40,21 @@ ENGEL = "src/features/sk-forge/engel.rules.ts"
 # Blok 146 defteri: secici.trial (146'nın yazdığı); Blok 166 ardına 8 çoğul `_one` satırı ekledi.
 # Blok 166 (TR onay okuması 3 §C3 R1) secici.trial'ı okudu → defterden çıktı; çapa artık
 # defterin ilk satırı (çoğul `_one`, virgülle biter).
-DEFTER = '    "arcade:tahta.oyuncu_one",\n'
+DEFTER = '    "arcade:tahta.oyuncu_one",\n'  # Blok 166 defteri (tarihçe)
+# Blok 206: defter boş (TR onay 4 §E 8 `_one`u okudu) → mutasyon boş listeye satır ekler.
+BOS = '"onaysiz": {\n   "tr": []'
+def ekle(*k: str) -> str:
+    return '"onaysiz": {\n   "tr": [\n' + ',\n'.join(f'    "{x}"' for x in k) + '\n   ]'
 
 MUTASYONLAR = [
     ("T1", "KIRMIZI", "K81c · 140 onaylı ors satırı deftere döndü", MAN,
-     DEFTER, '    "ors:secici.baslik",\n' + DEFTER),
+     BOS, ekle("ors:secici.baslik")),
     ("T2", "KIRMIZI", "K81c · 140 onaylı boards satırı deftere", MAN,
-     DEFTER, '    "boards:sirada",\n' + DEFTER),
+     BOS, ekle("boards:sirada")),
     ("T3", "KIRMIZI", "K81c · 140 onaylı events:soru deftere", MAN,
-     DEFTER, '    "events:soru",\n' + DEFTER),
+     BOS, ekle("events:soru")),
     ("T4", "KIRMIZI", "K81c · 166 onaylı secici.trial deftere döndü", MAN,
-     DEFTER, '    "ors:secici.trial",\n' + DEFTER),
+     BOS, ekle("ors:secici.trial")),
     ("T5", "KIRMIZI", "K81c · onaylı TR değişti, deftere girmedi", ORS,
      '"durum.oturum": "Klavyelerini görmek için giriş yap."', '"durum.oturum": "Klavyelerini görmek için oturum aç."'),
     ("T6", "KIRMIZI", "SOR-2 geri · MASTER_TIER Keyboard için", ENGEL,
@@ -70,7 +74,7 @@ MUTASYONLAR = [
     ("T13", "KIRMIZI", "Not-3 geri · LEGEND_LOST EN tipografik", ENGEL,
      "A lost keyboard can't be reforged.\",", "A lost keyboard can’t be reforged.\","),
     ("C1", "YESIL", "kontrol · 140 dışı yeni satır deftere girer", MAN,
-     DEFTER, '    "bar:menu",\n' + DEFTER),
+     BOS, ekle("bar:menu")),
     ("C2", "YESIL", "kontrol · ors'ta olmayan engel EN tipografik", ENGEL,
      "{ en: 'That item isn’t an identical copy.',", "{ en: \"That item isn't an identical copy.\","),
 ]

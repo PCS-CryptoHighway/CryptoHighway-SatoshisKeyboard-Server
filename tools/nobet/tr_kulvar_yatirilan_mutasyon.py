@@ -49,7 +49,7 @@ MUTASYONLAR = [
     ("M10", "KIRMIZI", "e · LFA ⓘ ayırır", I + "lfa.icerik.tr.json",
      "Seans ortak bakiyenden $1.000 yatırır.", "Seans ortak bakiyenden $1.000 ayırır."),
     ("M11", "KIRMIZI", "e · Şeffaflık ⓘ stake'leri", I + "transparency.icerik.tr.json",
-     "Arcade’de yatırılan ve ödenen tutarlar", "Arcade stake’leri ve ödemeleri"),
+     "Arcade'de yatırılan ve ödenen tutarlar", "Arcade stake'leri ve ödemeleri"),
     ("M12", "KIRMIZI", "e · balon iade (yatırılan düştü)", BALON,
      "eşitse yatırılan iade edilir.", "eşitse iade."),
     ("M13", "KIRMIZI", "e · bildirim şablonu TR bahis", SABLON,

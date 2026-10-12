@@ -4,12 +4,12 @@ nöbetler: tests/sk/tr-dilim-166.test.ts, tests/sk/i18n-tohum-ayna.test.ts, test
 M0    taban                                         bekle=YESIL   sonuc=YESIL  Tests:       95 passed, 95 total
 M1    C · EN _one = _other (tekil yok)             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       2 failed, 93 passed, 95 total
 M2    C · çıplak K geri döner                      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-boards-onaysiz', 'i18n-tohum-ayna']  Tests:       7 failed, 88 passed, 95 total
-M3    C · cogul girdisi manifestten düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       7 failed, 88 passed, 95 total
+M3    C · cogul girdisi manifestten düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       6 failed, 89 passed, 95 total
 M4    C · TR one ≠ other                           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['guard', 'i18n-tohum-ayna', 'tr-dilim-166']  Tests:       2 failed, 93 passed, 95 total
 M5    C · tohum iOS K'yi _one'a yazar              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-tohum-ayna']  Tests:       1 failed, 94 passed, 95 total
 M6    C · Sefer donusAltBirEn silinir              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 94 passed, 95 total
-M7    C · K81 TR _one defterden düşer              bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 94 passed, 95 total
-M8    C · boards puan_one defterden düşer          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-boards-onaysiz', 'tr-dilim-166']  Tests:       2 failed, 93 passed, 95 total
+M7    C · okunan TR _one deftere döner (Blok 206)  bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 94 passed, 95 total
+M8    C · okunan boards puan_one deftere döner (Blok 206) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['i18n-boards-onaysiz', 'tr-dilim-166']  Tests:       2 failed, 93 passed, 95 total
 M9    Y · Sefer SLOT_1 TR 'BİRİNCİ SLOT'           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       2 failed, 93 passed, 95 total
 M10   Q · terminal TR forge'a döner                bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['tr-dilim-166']  Tests:       1 failed, 94 passed, 95 total
 M11   K · CINS_AD boşalır                          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  kırmızı ['content-hydrate', 'tr-dilim-166']  Tests:       3 failed, 92 passed, 95 total
