@@ -7,18 +7,18 @@
    "zincir": "both",
    "nedir": "Head-to-head trading in two formats: a one-on-one duel and a 20-player battle royale. A Fun module.",
    "nasil": [
-    "Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what’s left goes back at the end.",
-    "Every match trades at 1x today. Design, not in the game yet: each player’s own keyboard leverage, trial keyboards included, like in every Fun module.",
+    "Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what's left goes back at the end.",
+    "Every match trades at 1x today. Design, not in the game yet: each player's own keyboard leverage, trial keyboards included, like in every Fun module.",
     "One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.",
-    "You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.",
-    "Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board’s H2O and gold."
+    "You set each position's margin from your match balance, one position at a time, with Fun's costs: fees, price impact, slippage and borrow.",
+    "Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board's H2O and gold."
    ],
    "prototip": "On the game server: duels and battle royales between real players only, on the live price. Only real players fill a queue or a seat.",
    "urun": "Game server matches real players and settles every match on the live price.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
    "dengeler": [
-    "Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won’t start equal even with the same balance."
+    "Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won't start equal even with the same balance."
    ]
   },
   "arena.duel": {
@@ -26,12 +26,12 @@
    "zincir": "off-chain",
    "nedir": "One on one for 1, 3 or 5 minutes.",
    "nasil": [
-    "Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard’s leverage.",
-    "The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.",
-    "The opponent’s PnL bar runs live across from yours.",
+    "Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard's leverage.",
+    "The higher percent PnL at the end wins; within 0.01 percentage points it's a draw.",
+    "The opponent's PnL bar runs live across from yours.",
     "Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.",
-    "Players can’t stop the clock early. Forfeit (press twice) counts as a loss: your rating drops and it pays no gold and no arena points.",
-    "The $1,000 comes out of your shared balance when the duel starts, and what’s left goes back at the end: the duel’s profit or loss is yours."
+    "Players can't stop the clock early. Forfeit (press twice) counts as a loss: your rating drops and it pays no gold and no arena points.",
+    "The $1,000 comes out of your shared balance when the duel starts, and what's left goes back at the end: the duel's profit or loss is yours."
    ],
    "prototip": "On the game server: real players only, queued by length and paired by the closest rating; the rating window widens the longer you wait, and an unmatched entry lapses after 10 minutes. With no live price for 60 seconds, the duel is void and both players get the $1,000 and the battery back.",
    "urun": "Game server matchmaking by ELO.",
@@ -64,7 +64,7 @@
     "A royale starts every 10 minutes on the clock; you can take a seat in the next one any time before it starts.",
     "The market rotates between BTC, ETH and SOL.",
     "Every minute the lowest PnL still standing is out, so a full royale takes 19 minutes.",
-    "Out means your position closes and what’s left of your $1,000 and your gold are paid at once; you can keep watching to the end.",
+    "Out means your position closes and what's left of your $1,000 and your gold are paid at once; you can keep watching to the end.",
     "Leaving before the start refunds the $1,000 and the battery."
    ],
    "prototip": "On the game server with real players only: every seat is a real player. A royale with fewer than 2 players at the start is cancelled and refunded; with no live price for 60 seconds, it is cancelled and everyone still standing gets the $1,000 and the battery back.",
@@ -98,7 +98,7 @@
     "The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.",
     "Arena points: a duel win is 100 × their rating ÷ yours (between 50 and 200), a draw 40, a loss 10, a forfeit 0; royale 600, 400 and 300 for the podium, 120 for 4th to 10th, 30 for the rest."
    ],
-   "prototip": "On the game server: gold is credited the moment your match ends or you are out, and podium cosmetics when the royale ends. The daily board’s H2O and gold aren’t paid yet.",
+   "prototip": "On the game server: gold is credited the moment your match ends or you are out, and podium cosmetics when the royale ends. The daily board's H2O and gold aren't paid yet.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)"
@@ -106,12 +106,12 @@
   "arena.board": {
    "baslik": "PvP Arena board",
    "zincir": "both",
-   "nedir": "Today’s arena points from duels and royales.",
+   "nedir": "Today's arena points from duels and royales.",
    "nasil": [
     "Counts from 00:00 UTC and starts over at the next 00:00 UTC.",
     "Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS."
    ],
-   "prototip": "On the game server: real players ranked by the sum of today’s arena points; the top 20 are shown. The daily cutoff doesn’t pay this board yet.",
+   "prototip": "On the game server: real players ranked by the sum of today's arena points; the top 20 are shown. The daily cutoff doesn't pay this board yet.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)"

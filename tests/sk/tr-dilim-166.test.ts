@@ -297,8 +297,8 @@ describe('Blok 166 · D — KARAR 89', () => {
  *    istisnası yalnız build'in gerçekten okuduğu canlı kaynak için (bugün
  *    Binance; Jupiter okunmuyor). Varlık adı JUP kalır. `urun` (SOR-J ayrı
  *    ölçüm) ve `dengeler` (lisans metni, Reader) bu kararın DIŞINDA.
- *    EN kesmesi kataloğun kanonu kıvrık ’ (eski satırlar da kıvrıktı); §F
- *    tablosu düz ' ile yazılmıştı — EN ⓘ ailesinde kıvrık tutuldu.
+ *    EN kesmesi 166'da kataloğun kanonu kıvrık ’ idi; Blok 206 (KARAR 91) iki dilde
+ *    düz ' yaptı — satırlar düz ' ile kilitli.
  */
 /** Blok 166 ölçümü: `marka/sozluk.json › koru` silinmeden ÖNCE bu dokuz yerde
  *  korunan adlar ("Jupiter", "Jupiter Perps", "Jupiter Predict") — hepsi
@@ -309,7 +309,7 @@ const CIZILEN = ['baslik', 'nedir', 'nasil', 'prototip'] as const;
 /** J1–J9: [dosya kökü, sayfa, alan, indis | null, EN, TR] (§F tablo · KARAR 90). */
 const J_SATIRLARI: ReadonlyArray<readonly [string, string, string, number | null, string, string]> = [
   ['transparency', 'transparency.referral', 'nasil', 1,
-    'The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.',
+    "The game's referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.",
     "Oyunun yönlendirme ücreti 50 ile 255 baz puan arasıdır; swap yönlendiricisi bunun %20'sini tutar."],
   ['arcade', 'arcade.pool', 'nasil', 4,
     // Blok 206 (TR onay 4 §F F1): tek bir piyasanın ücreti.
@@ -319,20 +319,20 @@ const J_SATIRLARI: ReadonlyArray<readonly [string, string, string, number | null
     'KEYS locked for the vote add one to one and come back when it ends, like staked JUP.',
     'Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, stake edilen JUP gibi.'],
   ['vote', 'vote.company', 'nasil', 0,
-    'On one large on-chain exchange, team wallets’ voting power broke trust and paused voting.',
+    "On one large on-chain exchange, team wallets' voting power broke trust and paused voting.",
     'Büyük bir zincir üstü borsada takım cüzdanlarının oy gücü güveni kırdı ve oylamayı durdurdu.'],
   ['vote', 'vote.markets', 'nasil', 0,
     // Blok 206 (TR onay 4 §F F13): okunmayan fiyat kaynağının adı yok (KARAR 90).
-    'A price from an on-chain price oracle, verified on the swap router’s token list, above the organic score bar, and enough volume and pool depth.',
+    "A price from an on-chain price oracle, verified on the swap router's token list, above the organic score bar, and enough volume and pool depth.",
     "Zincir üstü bir fiyat oracle'ından fiyat, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği."],
   ['vote', 'vote.markets', 'nasil', 1,
-    'Organic score is the swap router’s 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.',
+    "Organic score is the swap router's 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.",
     'Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.'],
   ['token', 'token.card', 'nasil', 1,
-    'Top holders’ share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.',
+    "Top holders' share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.",
     'En büyük sahiplerin payı, organik alıcılar, organik skor (0–100, bot işlemleri süzülür) ve swap yönlendiricisi doğrulaması.'],
   ['terminal', 'terminal.leverage', 'nasil', 6,
-    'Primal Ancient Legendary 250x (an on-chain perps exchange’s cap)',
+    "Primal Ancient Legendary 250x (an on-chain perps exchange's cap)",
     'Primal Ancient Legendary 250x (zincir üstü kaldıraçlı borsanın tavanı)'],
   ['events', 'events.page', 'nedir', null,
     'Crypto line events inside the Arcade: will BTC, ETH or SOL finish above a line? Sports and economics events from a prediction market are a design, not in the game yet.',

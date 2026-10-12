@@ -10,10 +10,10 @@
     "Without a Boost Scroll the chance of success drops. The odds are shown before every strike.",
     "On failure the item never burns. Only the materials and the costs are spent.",
     "Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.",
-    "Standard’s 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS."
+    "Standard's 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS."
    ],
    "prototip": "Odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. The game server takes the cost, rolls the dice and writes the result in one step.",
-   "urun": "Game server for levels, odds, gold and virtual $. Each strike pays a network fee through the network-fee payer: in gold for gold-only steps, in key from the Paragon transformation on. Spent KEYS go to the company’s for-sale stock, not burned.",
+   "urun": "Game server for levels, odds, gold and virtual $. Each strike pays a network fee through the network-fee payer: in gold for gold-only steps, in key from the Paragon transformation on. Spent KEYS go to the company's for-sale stock, not burned.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
   },
@@ -38,7 +38,7 @@
     "An identical item is another keyboard of yours with the same tier and the same + level, not a trial keyboard. It is used up, and its batteries move to the keyboard you strike.",
     "A Copy Scroll stands in for the identical item. A Master always uses a Copy Scroll."
    ],
-   "prototip": "You pick the material before the strike: a Copy Scroll or one of your identical keyboards. A copy that carries an open position can’t be used. Items and scrolls come from your one inventory on the game server.",
+   "prototip": "You pick the material before the strike: a Copy Scroll or one of your identical keyboards. A copy that carries an open position can't be used. Items and scrolls come from your one inventory on the game server.",
    "urun": "In-game items and scrolls.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
@@ -54,7 +54,7 @@
     "On failure the item never burns. Only the materials and the costs are spent."
    ],
    "prototip": "Keyboard and Master odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. Other items keep their own Quantum Reforge odds, unchanged.",
-   "urun": "Game server; the odds are public and every roll can be recomputed. The design doesn’t fix the numbers.",
+   "urun": "Game server; the odds are public and every roll can be recomputed. The design doesn't fix the numbers.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge"
   },
@@ -63,13 +63,13 @@
    "zincir": "on-chain",
    "nedir": "From the Paragon transformation on, every step costs KEYS, a fixed ratio more than the step before.",
    "nasil": [
-    "Standard’s 10 levels cost only gold and virtual dollars: the first step costs 10 gold and $100, each step after it 0.25% more.",
+    "Standard's 10 levels cost only gold and virtual dollars: the first step costs 10 gold and $100, each step after it 0.25% more.",
     "There are 2,486 KEYS steps from the Paragon transformation to the Primal Ancient Legendary transformation; the ratio per step is very small.",
     "The same rule applies to the keyboard and the Master. A Primal Ancient Legendary keyboard needs a Primal Ancient Legendary Master, so the real cost is twice one curve.",
     "The cost is shown before every strike and is spent whether the strike succeeds or not, KEYS included.",
     "If gold, virtual dollars or KEYS are short, the strike is refused and nothing is taken."
    ],
-   "prototip": "KEYS come only from ranking rewards at the cutoff; they can’t be bought. The curve is set so 90 KEYS a day reach Primal Ancient Legendary in about 317 days. Spent KEYS leave your balance for good.",
+   "prototip": "KEYS come only from ranking rewards at the cutoff; they can't be bought. The curve is set so 90 KEYS a day reach Primal Ancient Legendary in about 317 days. Spent KEYS leave your balance for good.",
    "urun": "On-chain KEYS transfer; the network fee is taken in key through the network-fee payer.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge; Open items (forge KEYS start and ratio)"
@@ -79,8 +79,8 @@
    "zincir": "both",
    "nedir": "The second progress bar. It caps every other item.",
    "nasil": [
-    "No item can be reforged above the Master’s level, so you alternate: a step on the Master, then a step on the item.",
-    "A keyboard can’t transform into a tier its Master hasn’t reached.",
+    "No item can be reforged above the Master's level, so you alternate: a step on the Master, then a step on the item.",
+    "A keyboard can't transform into a tier its Master hasn't reached.",
     "The Master is reforged with the same recipe and the same costs."
    ],
    "prototip": "Every transformation needs a Master of the new tier first. The Master is never equipped; it only sets how far your keyboards can go.",
@@ -98,7 +98,7 @@
     "After 20 rolls the seed is revealed, and Verify recomputes every roll made with it on your phone.",
     "Rolls cost nothing extra. Changing your own seed reveals the current server seed and starts a new one."
    ],
-   "prototip": "Your server seed is kept on the game server and revealed every 20 rolls. Keyboard and Master strikes and pack openings use these dice and are listed in your log; other items’ reforge doesn’t use them.",
+   "prototip": "Your server seed is kept on the game server and revealed every 20 rolls. Keyboard and Master strikes and pack openings use these dice and are listed in your log; other items' reforge doesn't use them.",
    "urun": "Server seed kept secret until reveal; the published record lets anyone check.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge"
@@ -154,11 +154,11 @@
    "nedir": "In Quantum Reforge, “trial” means two different things. A Reforge trial lets your keyboard count as a higher level for a few uses. A trial keyboard is a keyboard with an end time.",
    "nasil": [
     "Reforge trial (Classic item ladder): for a set number of uses your keyboard counts as the higher of its own level and the trial level. It gives no gold, no virtual $ and no item, and its end never moves.",
-    "Trial keyboard (Satoshi’s Keyboard): the server sets its end time. Quantum Reforge refuses it before any cost is taken: only keyboards you keep can be reforged.",
-    "Both are counted by the server, not by your phone’s clock."
+    "Trial keyboard (Satoshi's Keyboard): the server sets its end time. Quantum Reforge refuses it before any cost is taken: only keyboards you keep can be reforged.",
+    "Both are counted by the server, not by your phone's clock."
    ],
    "prototip": "In this game, picking a trial keyboard in Quantum Reforge shows “Trial keyboards can't be reforged.” and nothing is spent. The Reforge trial is off unless the server switches it on.",
-   "urun": "Game server: trial keyboards carry a server end time and the Satoshi’s Keyboard engine refuses them; the Reforge trial stays a Classic-engine level override behind its own flag. The timed keyboard’s player-facing name is TRIAL KEYBOARD (M2 note D6).",
+   "urun": "Game server: trial keyboards carry a server end time and the Satoshi's Keyboard engine refuses them; the Reforge trial stays a Classic-engine level override behind its own flag. The timed keyboard's player-facing name is TRIAL KEYBOARD (M2 note D6).",
    "urunKarari": true,
    "kararRef": "M2 note §9 D6 · T18 (Quantum Reforge)"
   }

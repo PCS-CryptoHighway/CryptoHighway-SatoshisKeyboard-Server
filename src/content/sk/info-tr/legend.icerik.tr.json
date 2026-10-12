@@ -4,11 +4,11 @@
  "durum": "onayli",
  "sayfalar": {
   "legend.page": {
-   "baslik": "Satoshi’s Keyboard",
+   "baslik": "Satoshi's Keyboard",
    "nedir": "Satoshi'nin Bitcoin'i yazdığı tek klavye. Tam bir tane var ve el değiştirir.",
    "nasil": [
     "Herhangi bir Primal Ancient Legendary klavye artı 21.000.000 key (0,2100 KEYS) onu alır.",
-    "Primal Ancient Legendary, Satoshi’s Keyboard'a dönüşür. Koruyucunun kalkanı olmadığı bir günde ödeyen sonraki oyuncu onu alır, önceki koruyucu tamamen kaybeder.",
+    "Primal Ancient Legendary, Satoshi's Keyboard'a dönüşür. Koruyucunun kalkanı olmadığı bir günde ödeyen sonraki oyuncu onu alır, önceki koruyucu tamamen kaybeder.",
     "Koruyucu bile hedefi bitmiş saymaz."
    ],
    "prototip": "Koruyucu ve her devir oyun sunucusunda tutulur; zincirde hiçbir şey yok. KEYS ve Primal Ancient Legendary klavyeler oyuna girene dek taht boş kalır ve alınamaz; fiyatı ve kuralları yine görünür.",
@@ -21,7 +21,7 @@
    "nedir": "Klavyenin bir koruyucudan ötekine nasıl geçtiği.",
    "nasil": [
     "Koruyucunun kalkanı olmadığı bir günde Primal Ancient Legendary ve 21.000.000 key getir.",
-    "Primal Ancient Legendary, Satoshi’s Keyboard'a yakılır; ödenen KEYS şirketin satıştaki stoğuna gider.",
+    "Primal Ancient Legendary, Satoshi's Keyboard'a yakılır; ödenen KEYS şirketin satıştaki stoğuna gider.",
     "KEYS fiyatı simgeseldir. Gerçek fiyat yakılan Primal Ancient Legendary'dir: her devir bir tane yok eder.",
     "Neden key: 21 milyon KEYS bütün arz olurdu; bu yüzden fiyat 21 milyon key, 0,2100 KEYS."
    ],
@@ -56,7 +56,7 @@
   },
   "legend.record": {
    "baslik": "Her koruyucu, kayıtta",
-   "nedir": "Satoshi’s Keyboard'ın kalıcı tarihi: her koruyucu, sırayla.",
+   "nedir": "Satoshi's Keyboard'ın kalıcı tarihi: her koruyucu, sırayla.",
    "nasil": [
     "Her satır koruyucunun numarasını ve adını, onu nasıl ve ne zaman aldığını, ne kadar tuttuğunu ve yaktığı Primal Ancient Legendary'nin seri numarasını tutar.",
     "Yeni koruyucu bir satır ekler; hiçbir satır silinmez.",
@@ -79,7 +79,7 @@
   },
   "legend.weight": {
    "baslik": "Oy ağırlığı",
-   "nedir": "Satoshi’s Keyboard'ın oyuncu oylamasında ne ağırlık taşıdığı.",
+   "nedir": "Satoshi's Keyboard'ın oyuncu oylamasında ne ağırlık taşıdığı.",
    "nasil": [
     "Yakılan Primal Ancient Legendary'nin reforge KEYS'i, artı 0,2100 KEYS devir fiyatı.",
     "Yani koruyucu, o Primal Ancient Legendary'nin ağırlığının neredeyse aynısını taşır."

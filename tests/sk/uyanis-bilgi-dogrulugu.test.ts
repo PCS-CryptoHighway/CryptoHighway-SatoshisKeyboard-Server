@@ -108,7 +108,7 @@ describe('U2 — gold sayıları koddan', () => {
 
 // ── U3 ────────────────────────────────────────────────────────────────────
 describe('U3 — kurulmamış modülün "IN THIS GAME" satırı bugünü söyler', () => {
-  const EN_ISARET = /not in the game yet|no model runs|aren’t on the game server yet|isn’t in the game yet/i;
+  const EN_ISARET = /not in the game yet|no model runs|aren't on the game server yet|isn't in the game yet/i;
   const TR_ISARET = /henüz oyunda değil|model çalışmaz|henüz oyun sunucusunda değil/i;
   // arcade.round · arcade.pool 2026-09-27'de KURULDU (sk-arcade) → erisilen-bilgi-dogrulugu E3.
   it.each(['landing.ai', 'bar.h2o', 'bar.standard', 'landing.keyboard'])('%s', (k) => {

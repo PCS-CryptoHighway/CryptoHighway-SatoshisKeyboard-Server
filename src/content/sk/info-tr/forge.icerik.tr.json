@@ -111,13 +111,13 @@
   },
   "forge.trial": {
    "baslik": "Reforge denemesi ve deneme klavyesi",
-   "nedir": "Quantum Reforge’da “deneme” iki ayrı şey demek. Reforge denemesi, klavyenin birkaç kullanım boyunca daha yüksek bir seviye sayılmasını sağlar. Deneme klavyesi ise bitiş anı olan bir klavyedir.",
+   "nedir": "Quantum Reforge'da “deneme” iki ayrı şey demek. Reforge denemesi, klavyenin birkaç kullanım boyunca daha yüksek bir seviye sayılmasını sağlar. Deneme klavyesi ise bitiş anı olan bir klavyedir.",
    "nasil": [
     "Reforge denemesi (Classic eşya merdiveni): belirli sayıda kullanım boyunca klavyenin, kendi seviyesiyle deneme seviyesinden yüksek olanı sayılır. Gold, sanal $ ya da eşya vermez; bitişi hiç kaymaz.",
-    "Deneme klavyesi (Satoshi’s Keyboard): bitiş anını sunucu koyar. Quantum Reforge onu hiçbir bedel alınmadan geri çevirir: yalnız kalıcı klavyeler reforge edilir.",
+    "Deneme klavyesi (Satoshi's Keyboard): bitiş anını sunucu koyar. Quantum Reforge onu hiçbir bedel alınmadan geri çevirir: yalnız kalıcı klavyeler reforge edilir.",
     "İkisini de telefonunun saati değil sunucu sayar."
    ],
-   "prototip": "Bu oyunda Quantum Reforge’da bir deneme klavyesi seçilince “Deneme klavyeleri reforge edilemez.” yazar ve hiçbir şey harcanmaz. Reforge denemesi, sunucu açmadıkça kapalıdır."
+   "prototip": "Bu oyunda Quantum Reforge'da bir deneme klavyesi seçilince “Deneme klavyeleri reforge edilemez.” yazar ve hiçbir şey harcanmaz. Reforge denemesi, sunucu açmadıkça kapalıdır."
   }
  }
 }

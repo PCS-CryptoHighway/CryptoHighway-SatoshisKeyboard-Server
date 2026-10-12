@@ -22,7 +22,7 @@
     "Her kapanışta aynı onay: pozisyon listesinden, Realize All'dan, cüzdandan ya da canlı güncellemeden.",
     "Her onay tek ses çalar: sessiz, hafif bir titreşim, ödül sesi ya da PnL merdiveni."
    ],
-   "prototip": "Her ekranda oynar; Classic'te de Satoshi’s Keyboard'da da."
+   "prototip": "Her ekranda oynar; Classic'te de Satoshi's Keyboard'da da."
   },
   "overlay.balance": {
    "baslik": "Bakiye farkı",
@@ -50,7 +50,7 @@
    "nasil": [
     "Sürpriz kutu değil: satın aldığın şeyin içeriği almadan önce gösterilir.",
     "Açılış oynarken müzik bir an kısılır.",
-    "Satın alma bir LFA güçlendirmesi veriyorsa ardından bir kart seni dōjō’ya çağırır."
+    "Satın alma bir LFA güçlendirmesi veriyorsa ardından bir kart seni dōjō'ya çağırır."
    ],
    "prototip": "Satın alma töreninden sonra oynar; başka bir tören ya da sayfa açıkken bekler."
   },
@@ -89,7 +89,7 @@
    "nasil": [
     "Güven: sanal $ asla satılmaz. Kalp: LFA. Tempo: aboneliğin ekledikleri.",
     "Son karta dek Skip var; See plans abonelikleri açar.",
-    "Bir kez, yalnız yeni oyunculara; Satoshi’s Keyboard uyanışıyla başlayan oyuncu görmez."
+    "Bir kez, yalnız yeni oyunculara; Satoshi's Keyboard uyanışıyla başlayan oyuncu görmez."
    ],
    "prototip": "Bir kez, giriş sesiyle gösterilir."
   },
@@ -181,16 +181,16 @@
   },
   "overlay.dojohandoff": {
    "baslik": "Dōjō çağrısı",
-   "nedir": "PROVISIONS LANDED: bir aboneliğin LFA güçlendirmesi seni dōjō’ya çağırır.",
+   "nedir": "PROVISIONS LANDED: bir aboneliğin LFA güçlendirmesi seni dōjō'ya çağırır.",
    "nasil": [
     "LFA güçlendirmesi veren bir aboneliğin paket açılışından sonra gelir.",
-    "Dokununca sekme sesiyle dōjō’ya gidersin; birkaç saniyede kendiliğinden kapanır."
+    "Dokununca sekme sesiyle dōjō'ya gidersin; birkaç saniyede kendiliğinden kapanır."
    ],
    "prototip": "Satın almadan sonra cihazda oynar."
   },
   "overlay.dojoreturn": {
    "baslik": "Dōjō dönüş kartı",
-   "nedir": "THE DŌJŌ WAITS: bir likidasyondan sonra seni dōjō’ya yönelten kart.",
+   "nedir": "THE DŌJŌ WAITS: bir likidasyondan sonra seni dōjō'ya yönelten kart.",
    "nasil": [
     "Likidasyon kartı solunca gelir; iki gün ya da daha uzun zincirsiz kaldıysan ne kadar uzak kaldığını da söyler.",
     "Enter the Dōjō ya da Not now."
@@ -258,7 +258,7 @@
    "nasil": [
     "İlk açılışta ve politika değişince yeniden gösterilir; profilinden yeniden açabilirsin.",
     "Uygulama Türkçeyse Türkçe, değilse İngilizce.",
-    "Satoshi’s Keyboard uyanışı ancak kabul edince başlar."
+    "Satoshi's Keyboard uyanışı ancak kabul edince başlar."
    ],
    "prototip": "Cihazda her şeyden önce oynar."
   },
@@ -291,7 +291,7 @@
   },
   "overlay.throne": {
    "baslik": "Taht",
-   "nedir": "Tasarım, henüz oyunda değil: Satoshi’s Keyboard el değiştirir: taht sinematiği, kalkan yayı ve yeni Keeper numarası.",
+   "nedir": "Tasarım, henüz oyunda değil: Satoshi's Keyboard el değiştirir: taht sinematiği, kalkan yayı ve yeni Keeper numarası.",
    "nasil": [
     "Bugün oyun sunucusu talebi ve Keeper kalkanını kaydeder."
    ],

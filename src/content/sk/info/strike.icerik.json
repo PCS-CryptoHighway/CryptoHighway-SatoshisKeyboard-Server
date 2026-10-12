@@ -13,7 +13,7 @@
     "Your first strike pays +50 gold for a win and +25 gold otherwise, flat included; later strikes pay none. Nothing burns and no real money moves.",
     "Connect your account with Apple or Google to keep the gold on every device."
    ],
-   "prototip": "Bitcoin price from Binance’s live trade stream; with no fresh price the keys wait. Everyone on the board is a real player; none are invented. Gold amounts are in-game values.",
+   "prototip": "Bitcoin price from Binance's live trade stream; with no fresh price the keys wait. Everyone on the board is a real player; none are invented. Gold amounts are in-game values.",
    "urun": "Live price, virtual money; the result lands on the live leaderboard.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (first 60 seconds)"
@@ -28,7 +28,7 @@
     "On loan for this strike only: not yours to keep, trade or reforge.",
     "Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20."
    ],
-   "prototip": "The game server opens First Strike at Paragon +30’s fixed 5.0x. The 30-minute trial clock and the Ancient and Legendary trials aren’t in the game yet.",
+   "prototip": "The game server opens First Strike at Paragon +30's fixed 5.0x. The 30-minute trial clock and the Ancient and Legendary trials aren't in the game yet.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
@@ -47,7 +47,7 @@
     "Price ticks in your favor in a row build a combo, shown from 3x. Effects never change the rules."
    ],
    "prototip": "Binance BTC trade stream, sampled every 500 ms by the game server, which computes your PnL. With no fresh price the card shows OFFLINE, not a number.",
-   "urun": "Off-chain: prices change many times a second and every tick can’t be written on-chain.",
+   "urun": "Off-chain: prices change many times a second and every tick can't be written on-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture; First presentation"
   },
@@ -60,8 +60,8 @@
     "The open fee is 0.1% of the $5,000 fill, $5; the close fee is 0.1% again. The live card shows what you paid to open.",
     "The result card breaks it down: what the market gave, the costs, the net, and the move BTC needed to break even."
    ],
-   "prototip": "First Strike’s fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like an on-chain perps exchange.",
-   "urun": "Fee, price impact and borrow parameters come from the on-chain perps exchange’s custody accounts; slippage from the swap router’s real-time estimate.",
+   "prototip": "First Strike's fee is 0.1% per fill. Price impact, slippage and borrow use in-game parameters shaped like an on-chain perps exchange.",
+   "urun": "Fee, price impact and borrow parameters come from the on-chain perps exchange's custody accounts; slippage from the swap router's real-time estimate.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (positions and costs)",
    "dengeler": [
@@ -77,7 +77,7 @@
     "Everyone ranked here struck with the same trial Paragon +30 and $1,000, and paid costs by the same rule.",
     "Rank moves from where 0% PnL sits to where your result sits."
    ],
-   "prototip": "Computed on the game server from other real players’ settled strikes in the last 24 hours. If nobody else struck, it says so; no players are invented.",
+   "prototip": "Computed on the game server from other real players' settled strikes in the last 24 hours. If nobody else struck, it says so; no players are invented.",
    "urun": "Live leaderboard on the game server.",
    "urunKarari": true,
    "kararRef": "First presentation · demo player field"
@@ -89,9 +89,9 @@
    "nasil": [
     "Only real players, each by their best strike, measured up to the moment your strike closed. If no one else struck, the board says so.",
     "This First Strike board pays nothing. Design, not in the game yet: daily boards paying by rank at the 00:00 UTC cutoff.",
-    "Design, not in the game yet: Fun leaderboards paying H2O, gold and cosmetic and prestige NFTs; KEYS only from Ranked’s cryptomarket."
+    "Design, not in the game yet: Fun leaderboards paying H2O, gold and cosmetic and prestige NFTs; KEYS only from Ranked's cryptomarket."
    ],
-   "prototip": "Computed on the game server from real players’ settled strikes. The players-live count is players connected right now; it is hidden when it can’t be read.",
+   "prototip": "Computed on the game server from real players' settled strikes. The players-live count is players connected right now; it is hidden when it can't be read.",
    "urun": "Redis sorted set on the game server, pushed to screens over a websocket.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"

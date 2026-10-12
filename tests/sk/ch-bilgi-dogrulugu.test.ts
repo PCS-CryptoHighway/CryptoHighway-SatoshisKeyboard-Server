@@ -159,7 +159,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     expect(kaynak('src/features/leverage/deployment/deployment.service.ts')).toMatch(/const calculateFee = \([^)]*\) => 0;/);
     expect(en('ch.pro.actions')).toMatch(/Reinforce opens a long[^.]*\. Attack opens a short/);
     expect(en('ch.pro.actions')).toMatch(/Pro takes no trading fee/);
-    expect(en('ch.pro.actions')).toMatch(/a loss never takes more than the position’s margin/);
+    expect(en('ch.pro.actions')).toMatch(/a loss never takes more than the position's margin/);
   });
   it('ch.pro.edge: seviye + 1 ve reforge bedeli (refinement.service)', () => {
     const r = kaynak('src/features/refinement/refinement.service.ts');
@@ -217,7 +217,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     expect(kaynak('src/features/photon/mergefall/v2.service.ts')).toMatch(/await seriIlerlet\(/);
     expect(kaynak('src/features/sk-arena/m4.seri.ts')).toMatch(/recordActivity\(uid, 'EXECUTE'\)/);
     expect(en('ch.activity.streak')).toContain('a terminal position you open, an Arcade round');
-    expect(en('ch.activity.streak')).toContain('a finished LASER run, a focus session’s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn’t count again.');
+    expect(en('ch.activity.streak')).toContain('a finished LASER run, a focus session\'s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn\'t count again.');
     expect(en('ch.activity.streak')).not.toContain('Design, not in the game yet: LFA runs');
     expect(tr('ch.activity.streak')).toContain('biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale');
     expect(tr('ch.activity.streak')).toContain('Maç içindeki pozisyon ayrıca sayılmaz.');

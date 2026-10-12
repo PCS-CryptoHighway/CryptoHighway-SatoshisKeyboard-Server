@@ -55,7 +55,7 @@
     "Bataryalar için gold ve biraz H2O da gelir: 300 gold ve 40 H2O; yeni oyuncu ilk gün birkaç pozisyon denesin diye.",
     "Hesap başına bir kez; Şimdi değil ve misafir oyun almaz. Tasarım, henüz oyunda değil: başta cömert, zamanla küçülür."
    ],
-   "prototip": "Oyun sunucusunda sanal $10.000; bakiyenin yerine geçmez, üstüne eklenir. Yanında 300 gold, 40 H2O, 3 Copy Scroll ve 1 Boost Scroll, kendi Satoshi’s Keyboard Standard +0'ın (kuşanılmış) ve bir Quantum Reforge Master Standard +0. Hesap başına bir kez; kit gelmeden önce bağlanmış hesap onu bir sonraki cüzdan ziyaretinde bir kez alır."
+   "prototip": "Oyun sunucusunda sanal $10.000; bakiyenin yerine geçmez, üstüne eklenir. Yanında 300 gold, 40 H2O, 3 Copy Scroll ve 1 Boost Scroll, kendi Satoshi's Keyboard Standard +0'ın (kuşanılmış) ve bir Quantum Reforge Master Standard +0. Hesap başına bir kez; kit gelmeden önce bağlanmış hesap onu bir sonraki cüzdan ziyaretinde bir kez alır."
   },
   "wallet.page": {
    "baslik": "Cüzdanın",
@@ -77,8 +77,8 @@
    "prototip": "Miktarlar doğrudan oyun sunucusundan gelir."
   },
   "wallet.keys": {
-   "baslik": "KEYS · Satoshi’s Keys",
-   "nedir": "En kıt para: Satoshi’s Keyboard'un anahtarları; yalnız liderlik tablosu ödüllerinden kazanılır.",
+   "baslik": "KEYS · Satoshi's Keys",
+   "nedir": "En kıt para: Satoshi's Keyboard'un anahtarları; yalnız liderlik tablosu ödüllerinden kazanılır.",
    "nasil": [
     "Birimi key: 1 KEYS = 100.000.000 key (8 ondalık). Tasarım, henüz oyunda değil: tam 21.000.000 KEYS'lik sabit arz.",
     "Hiçbir satın alma, reklam ya da dükkân KEYS ekleyemez ve bugün KEYS ödeyen kulvar yok. Tasarım, henüz oyunda değil: Ranked'in üç kripto piyasası kulvarının her birinin günde 625 KEYS, ayrıca haftalık, aylık ve sezon ödülleri ödemesi.",

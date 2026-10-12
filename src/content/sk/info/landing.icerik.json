@@ -8,7 +8,7 @@
    "nedir": "Real market data, virtual money: what the strip at the top means.",
    "nasil": [
     "No real money moves in this game. Balances, gold and positions are virtual.",
-    "The Bitcoin price is real: the game server reads Binance’s live trade stream and pushes it to your screen.",
+    "The Bitcoin price is real: the game server reads Binance's live trade stream and pushes it to your screen.",
     "Your progress lives on your account on the game server, not on this device."
    ],
    "prototip": "When the feed has no fresh price, the strip says OFFLINE and the keys wait; nothing is invented.",
@@ -29,7 +29,7 @@
     "Leverage is equipment, not a slider. Today: Standard 1x, and the trial Paragon +30 at 5.0x for your First Strike.",
     "Design, not in the game yet: every + level adds 0.1x, 2,490 levels from 1x to 250x."
    ],
-   "prototip": "Your Satoshi’s Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the keyboard reforge aren’t on the game server yet.",
+   "prototip": "Your Satoshi's Keyboard Standard +0 is a real item on the game server, from the starter pack; levels, tiers and the keyboard reforge aren't on the game server yet.",
    "urun": "Keyboards start as in-game items and become Metaplex Core NFTs at the Paragon transformation. The player pays the mint in H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge, Satoshi's Keyboard"
@@ -43,7 +43,7 @@
     "The game server holds the Binance connection and sends every fresh price to the app over its own websocket; no API key, nothing on your device talks to Binance.",
     "No BTC price for 15 s, or a dropped connection, switches the screen to OFFLINE; nothing is invented. The First Strike keys wait until a fresh price is back."
    ],
-   "prototip": "Binance aggregated trades, read by the game server and sampled every 500 ms for your strike’s PnL.",
+   "prototip": "Binance aggregated trades, read by the game server and sampled every 500 ms for your strike's PnL.",
    "urun": "Binance for every market it lists (BTC, ETH, SOL, JUP, PAXG for gold). KEYS, H2O and long-tail tokens are planned from a swap router and an on-chain price oracle as a public anchor; neither is read by the game server today. When Binance drops, the price shows OFFLINE: there is no fallback source.",
    "urunKarari": true,
    "kararRef": "Design doc · Free version, live price",
@@ -53,23 +53,23 @@
    ]
   },
   "landing.ai": {
-   "baslik": "Your keyboard’s AI",
+   "baslik": "Your keyboard's AI",
    "zincir": "off-chain",
-   "nedir": "The voice inside the keyboard. Today it speaks written lines; the model isn’t in the game yet.",
+   "nedir": "The voice inside the keyboard. Today it speaks written lines; the model isn't in the game yet.",
    "nasil": [
     "Today: every SK·AI line you see is written by people, not by a model, and says only what is really happening (live or offline).",
     "Design, not in the game yet: it reads markets, a short take on the last hour, never a promise.",
     "Design, not in the game yet: real swaps prepared unsigned on a separate red screen and signed only in your wallet.",
     "It never opens, closes or signs anything on its own. You always pull the trigger.",
-    "Design, not in the game yet: its scope grows with the keyboard’s tier; its quality stays the same for everyone."
+    "Design, not in the game yet: its scope grows with the keyboard's tier; its quality stays the same for everyone."
    ],
-   "prototip": "No model runs and nothing is sent anywhere: the lines are part of the game’s text.",
+   "prototip": "No model runs and nothing is sent anywhere: the lines are part of the game's text.",
    "urun": "Off-chain, on your device: a small open model runs in your browser with WebLLM (about 0.4 to 2 GB on first open). Your messages reach no server; real swaps are prepared with a hosted swap service.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Free version (AI agent in the browser)",
    "dengeler": [
     "Design, not in the game yet: on a weak device an on-device model may not run.",
-    "A small model can be weak at market analysis; readings describe, they don’t promise."
+    "A small model can be weak at market analysis; readings describe, they don't promise."
    ]
   }
  }

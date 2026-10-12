@@ -72,13 +72,13 @@ describe('O2 — çizilen alanda inşaatçı notu yok', () => {
   });
 });
 
-describe('O3 — iOS’ta olmayan SK sinematiği işaretli', () => {
+describe('O3 — iOS\'ta olmayan SK sinematiği işaretli', () => {
   it.each(['cutoff', 'throne', 'realtx'])('overlay.%s: nedir tasarım', (k) => {
     expect(EN.sayfalar[`overlay.${k}`].nedir.startsWith(EN_TASARIM)).toBe(true);
     expect(TR.sayfalar[`overlay.${k}`].nedir.startsWith(TR_TASARIM)).toBe(true);
   });
   it.each(['cutoff', 'trialunlock', 'trialend', 'throne', 'realtx'])('overlay.%s: IN THIS GAME henüz yok der', (k) => {
-    expect(EN.sayfalar[`overlay.${k}`].prototip).toMatch(/(isn’t|aren’t) in the game yet/);
+    expect(EN.sayfalar[`overlay.${k}`].prototip).toMatch(/(isn't|aren't) in the game yet/);
     expect(TR.sayfalar[`overlay.${k}`].prototip).toMatch(/henüz oyunda değil/);
   });
   it('deneme: sunucu saati koddan (TRIAL_UNLOCKS · 30 dk · köz)', () => {
@@ -114,7 +114,7 @@ describe('O4 — sayılar ve kapılar koddan', () => {
     expect(s).toMatch(/SUNUM_ROLU = 'ADMIN'/);
     expect(s).toMatch(/URETIM_DISI_GUCLER = \['saat', 'zorla'\]/);
     expect(EN.sayfalar['overlay.presenter'].nedir).toMatch(/Admin accounts only; players never see them\./);
-    expect(EN.sayfalar['overlay.presenter'].nasil![1]).toMatch(/can’t move the clock or force a drop; that works only on a test server/);
+    expect(EN.sayfalar['overlay.presenter'].nasil![1]).toMatch(/can't move the clock or force a drop; that works only on a test server/);
   });
 });
 

@@ -132,7 +132,7 @@ describe('P2 — sayılar koddan', () => {
     expect(t).toMatch(/kuşandığın klavyeden gelir/);
     expect(t).toMatch(/deneme bitince kapanır/);
     // KARAR 75 (b) + taht kaybı: kaybedilen Satoshi's Keyboard'la açılan pozisyon `legend-lost` kapanır.
-    expect(m).toMatch(/Satoshi’s Keyboard follows the same rule: when the next keeper takes it, a position opened with it closes/);
+    expect(m).toMatch(/Satoshi's Keyboard follows the same rule: when the next keeper takes it, a position opened with it closes/);
     expect(t).toMatch(/sonraki koruyucu onu alınca, onunla açılan pozisyon kapanır/);
     for (const x of DEMO.manipulation.margins) expect(m).toContain(`$${x.toLocaleString('en-US')}`);
     expect(m).toContain(`${DEMO.manipulation.liquidationLossPct}% of the margin`);
@@ -142,7 +142,7 @@ describe('P2 — sayılar koddan', () => {
   });
   it('defter: gerçek emirler, maker fiyatı, boş defter boş, 8 kademe (manip.book)', () => {
     const m = metin(EN['manip.book']!);
-    expect(m).toMatch(/resting order’s price/);
+    expect(m).toMatch(/resting order's price/);
     expect(m).toMatch(/both sides are empty/);
     expect(DEFTER_KADEME).toBe(8);
     expect(m).toMatch(/Eight levels are shown/);

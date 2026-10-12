@@ -12,7 +12,7 @@
     "When you drop out of the top 100.",
     "Web push, on mobile too."
    ],
-   "prototip": "Design, not in the game yet: the liquidation warning comes once the price has covered three quarters of the way, for terminal positions only; the top-100 alert watches Ranked’s two individual lanes. None of the three is sent today.",
+   "prototip": "Design, not in the game yet: the liquidation warning comes once the price has covered three quarters of the way, for terminal positions only; the top-100 alert watches Ranked's two individual lanes. None of the three is sent today.",
    "urun": "Web push from the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"

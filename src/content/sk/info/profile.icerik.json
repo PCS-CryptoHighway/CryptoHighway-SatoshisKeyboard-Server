@@ -26,7 +26,7 @@
     "Average trade: the mean percent PnL, each trade measured on its own margin.",
     "Volume: the sum of position sizes (margin × leverage). Liquidations: trades a liquidation closed."
    ],
-   "prototip": "Trading stats aren’t in the game yet; this page describes the design.",
+   "prototip": "Trading stats aren't in the game yet; this page describes the design.",
    "urun": "Game server, from signed trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
@@ -55,8 +55,8 @@
     "Percent PnL, the Fun or Ranked label, the gifted-costs flag and the cost total are signed as well.",
     "Only closed trades are listed."
    ],
-   "prototip": "Signed on the game server with Ed25519; your phone checks each signature itself with the server’s public key.",
-   "urun": "Session key signatures; winners’ records open to everyone after each cutoff.",
+   "prototip": "Signed on the game server with Ed25519; your phone checks each signature itself with the server's public key.",
+   "urun": "Session key signatures; winners' records open to everyone after each cutoff.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (profile and PnL card)"
   }

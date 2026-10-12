@@ -5,13 +5,13 @@
   "bar.usd": {
    "baslik": "Virtual dollars",
    "zincir": "off-chain",
-   "nedir": "Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what’s left. Design, not in the game yet: Ranked trading.",
+   "nedir": "Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what's left. Design, not in the game yet: Ranked trading.",
    "nasil": [
     "It accumulates. There is no daily reset.",
-    "If it reaches zero, refilling it with gold isn’t in the game yet.",
+    "If it reaches zero, refilling it with gold isn't in the game yet.",
     "Idle virtual dollars earn no interest."
    ],
-   "prototip": "Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold isn’t in the game yet.",
+   "prototip": "Balance on the game server. Connecting your account with Apple or Google adds a one-time $10,000; refilling it with gold isn't in the game yet.",
    "urun": "Off-chain on the game server: balances change many times a second.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards",
@@ -25,11 +25,11 @@
    "nedir": "The universal fuel. Off-chain and not transferable.",
    "nasil": [
     "Design, not in the game yet: Fun battery 1 gold per 1x of leverage; Ranked battery 1 gold + 1 H2O per 1x.",
-    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend connects with Apple or Google and plays, the Daily Streak’s daily claim, leaderboard rewards and purchases. Design, not in the game yet: quests, Quantum Reforge milestones, LFA combo quality, session time and events.",
+    "Sources today: the one-time starter pack (300 gold), your First Strike, invites once the friend connects with Apple or Google and plays, the Daily Streak's daily claim, leaderboard rewards and purchases. Design, not in the game yet: quests, Quantum Reforge milestones, LFA combo quality, session time and events.",
     "No daily login gold, because that is what feeds bot farms."
    ],
    "prototip": "Balance on the game server. Your First Strike pays +50 gold for a win and +25 gold otherwise (in-game values); an Arcade entry costs 1 gold. The starter pack adds 300 gold, once.",
-   "urun": "Off-chain on the game server. Players don’t trade it, so a chain adds nothing.",
+   "urun": "Off-chain on the game server. Players don't trade it, so a chain adds nothing.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies"
   },
@@ -40,14 +40,14 @@
    "nasil": [
     "Spent today on scroll and cosmetic packs. Design, not in the game yet: Ranked batteries and minting items as NFTs.",
     "Design, not in the game yet: spent H2O returning to the treasury to be sold again or paid out as Fun rewards, with network fees and NFT mint costs going to the company.",
-    "Earned today from the starter pack (40 H2O), the daily cutoff’s Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign."
+    "Earned today from the starter pack (40 H2O), the daily cutoff's Fun and Arcade boards, rewarded ads (2 H2O, up to 3 a day) and App Store purchases of three bundles. Design, not in the game yet: the other Fun module boards and the launch Rewards Hub campaign."
    ],
-   "prototip": "An in-game balance on the game server, kept in hundredths and shown with two decimals, like 1.25 H2O: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it, and a pack opened with H2O sells back in H2O. It stays in your account: it can’t be sold to other players or on the Item Terminal. The Solana token isn’t in the game yet.",
+   "prototip": "An in-game balance on the game server, kept in hundredths and shown with two decimals, like 1.25 H2O: the starter pack adds 40 H2O; the daily cutoff, rewarded ads and App Store purchases add more; scroll and cosmetic packs spend it, and a pack opened with H2O sells back in H2O. It stays in your account: it can't be sold to other players or on the Item Terminal. The Solana token isn't in the game yet.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The treasury program can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies",
    "dengeler": [
-    "H2O costs real money, and the game never offers a discount to buy more. Design, not in the game yet: the treasury’s rules, which rest on the company’s word until they are locked."
+    "H2O costs real money, and the game never offers a discount to buy more. Design, not in the game yet: the treasury's rules, which rest on the company's word until they are locked."
    ]
   },
   "bar.trial": {
@@ -56,12 +56,12 @@
    "nedir": "Keyboards you borrow during your first 30 minutes.",
    "nasil": [
     "Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.",
-    "Valid only in Fun modules. Not NFTs; they can’t be traded or reforged.",
-    "They don’t count in Ranked’s KEYS lanes, because the reforge cost is the sybil defense.",
+    "Valid only in Fun modules. Not NFTs; they can't be traded or reforged.",
+    "They don't count in Ranked's KEYS lanes, because the reforge cost is the sybil defense.",
     "At minute 30 they turn to embers and flow back to Quantum Reforge: “Want them back? Reforge them.”",
     "Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too."
    ],
-   "prototip": "Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.",
+   "prototip": "Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren't in the game yet.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
@@ -74,13 +74,13 @@
    "zincir": "off-chain",
    "nedir": "A streak across the whole game.",
    "nasil": [
-    "Opening one position a day keeps it. Winning isn’t required.",
+    "Opening one position a day keeps it. Winning isn't required.",
     "A daily gold claim after you play: 10 on day 1, +2 a day, up to 60 (in-game values); days 7, 30 and 100 add a streak cosmetic and a badge.",
     "Design, not in the game yet: the same streak deciding the 21 council seats among Primal Ancient Legendary owners.",
     "Days roll over at 00:00 UTC (in-game value)."
    ],
-   "prototip": "Kept on the game server by CryptoHighway’s Daily Streak; an Arcade entry keeps it when its round locks, and a terminal position, a manipulation fill, an LFA run or focus session, a finished duel or royale and a finished Merge Fall or BTC Fall game keep it too.",
-   "urun": "Game server. gold is off-chain, so streak rewards don’t touch KEYS emission or the H2O treasury.",
+   "prototip": "Kept on the game server by CryptoHighway's Daily Streak; an Arcade entry keeps it when its round locks, and a terminal position, a manipulation fill, an LFA run or focus session, a finished duel or royale and a finished Merge Fall or BTC Fall game keep it too.",
+   "urun": "Game server. gold is off-chain, so streak rewards don't touch KEYS emission or the H2O treasury.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
   },
@@ -105,10 +105,10 @@
     "Design, not in the game yet: Standard runs from 1.0x to 2.0x in 10 + levels.",
     "Design, not in the game yet: after +10 the keyboard transforms into Paragon; the transformation adds no leverage and the counter resets.",
     "Design, not in the game yet: reforge = gold + virtual dollars + the same item (or a Copy Scroll) + a Boost Scroll = 100% success; without a Boost Scroll the chance drops (90% for a Standard level, 50% for a transformation, in-game values); on failure the item never burns.",
-    "Design, not in the game yet: reforge your Quantum Reforge Master first, no keyboard goes above its Master’s level; Standard’s 10 levels cost no KEYS, every step from the Paragon transformation on does."
+    "Design, not in the game yet: reforge your Quantum Reforge Master first, no keyboard goes above its Master's level; Standard's 10 levels cost no KEYS, every step from the Paragon transformation on does."
    ],
-   "prototip": "Yours on the game server: the starter pack’s Satoshi’s Keyboard Standard +0, equipped; keyboard levels and the keyboard reforge aren’t on the game server yet.",
-   "urun": "Standard items stay in the game and can’t be sold. At the Paragon transformation the keyboard becomes a Metaplex Core NFT, minted with H2O.",
+   "prototip": "Yours on the game server: the starter pack's Satoshi's Keyboard Standard +0, equipped; keyboard levels and the keyboard reforge aren't on the game server yet.",
+   "urun": "Standard items stay in the game and can't be sold. At the Paragon transformation the keyboard becomes a Metaplex Core NFT, minted with H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"
   }

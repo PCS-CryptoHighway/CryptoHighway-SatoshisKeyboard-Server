@@ -24,7 +24,7 @@
     "Stats that can be pumped say little; the record shows only what the game server counted.",
     "The record stays with the keyboard for good."
    ],
-   "prototip": "Positions count every position opened with this keyboard; reforges count every strike on it. Best rank and seasons won aren’t tracked.",
+   "prototip": "Positions count every position opened with this keyboard; reforges count every strike on it. Best rank and seasons won aren't tracked.",
    "urun": "Recorded by the game server and carried with the NFT.",
    "urunKarari": true,
    "kararRef": "Design doc · Collector value on normal keyboards"
@@ -32,12 +32,12 @@
   "inventory.weight": {
    "baslik": "Leverage",
    "zincir": "both",
-   "nedir": "A keyboard’s tier and level set the leverage it brings: Standard +1 is 1.1x.",
+   "nedir": "A keyboard's tier and level set the leverage it brings: Standard +1 is 1.1x.",
    "nasil": [
     "Only one keyboard is equipped at a time; the terminal uses its leverage.",
     "Your Master is never equipped; it only sets how far your keyboards can go."
    ],
-   "prototip": "Leverage is computed on the game server from the keyboard’s tier and level; a first keyboard at Standard +0 is 1x.",
+   "prototip": "Leverage is computed on the game server from the keyboard's tier and level; a first keyboard at Standard +0 is 1x.",
    "urun": "Counted from on-chain forge spending.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"
@@ -47,7 +47,7 @@
    "zincir": "both",
    "nedir": "Everything you own sits in one inventory: keyboards, the Master, scrolls, cosmetics and the rest.",
    "nasil": [
-    "Keyboards and the Master sit beside your other items and stay in your account: they can’t be gifted, traded or sold.",
+    "Keyboards and the Master sit beside your other items and stay in your account: they can't be gifted, traded or sold.",
     "Scrolls are one stack each, used by every reforge.",
     "A shelf is drawn only for a tier you actually own."
    ],
@@ -64,7 +64,7 @@
    "zincir": "off-chain",
    "nedir": "The system supports any number of slots; only filled ones are shown.",
    "nasil": [
-    "A locked, empty slot reads like something missing, so it isn’t drawn.",
+    "A locked, empty slot reads like something missing, so it isn't drawn.",
     "Today one slot is filled: your equipped keyboard."
    ],
    "prototip": "Keyboards and the Master are shown; nothing empty is drawn.",

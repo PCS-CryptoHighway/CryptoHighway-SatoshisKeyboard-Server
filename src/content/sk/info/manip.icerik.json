@@ -8,17 +8,17 @@
    "nedir": "A Fun module where real players trade the virtual tokens other real players launched: a real limit order book and a bonding curve, and only real orders move the price.",
    "nasil": [
     "Instruments are the virtual tokens launched by real players in this game; nothing else trades here.",
-    "No real token or NFT changes hands, and the live-data modes aren’t touched.",
+    "No real token or NFT changes hands, and the live-data modes aren't touched.",
     "Everyone trades in the same market. There is no house market maker: if nobody has placed an order, the book is empty and says so.",
     "The same virtual dollar balance as Fun and Ranked. A position costs 1 gold per 1x and no H2O.",
     "Virtual token launches on bonding-curve launch rules are part of the mode."
    ],
    "prototip": "Game server, real players only: the order book holds real limit orders, the tape shows real trades, whale alarms are the biggest real trades. No invented crowd, market maker or whale.",
-   "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board’s H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
+   "urun": "Game server, off-chain: the simulated order book, its matching engine and the board. The board's H2O comes on-chain from the H2O program; the reward rule is added before the program is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
-    "Organized groups can steer the in-game price and move profit to each other; launching a token and trading against the players who buy it makes that very easy, and that profit can reach the module’s H2O board.",
+    "Organized groups can steer the in-game price and move profit to each other; launching a token and trading against the players who buy it makes that very easy, and that profit can reach the module's H2O board.",
     "A new player can be crushed among Primal Ancient Legendary owners.",
     "In-game prices can drift away from reality.",
     "It makes the first release bigger."
@@ -29,9 +29,9 @@
    "zincir": "off-chain",
    "nedir": "What trades in manipulation mode: the virtual tokens real players launched. There are no virtual copies of gold, H2O, KEYS or keyboards.",
    "nasil": [
-    "sKEYS, sH2O, sGOLD, sPAL and the other virtual copies are not in the game: the decision is real players’ markets only, no house-priced instruments.",
+    "sKEYS, sH2O, sGOLD, sPAL and the other virtual copies are not in the game: the decision is real players' markets only, no house-priced instruments.",
     "Buying a launch token never touches your KEYS, gold, H2O or keyboards.",
-    "A token’s price comes from its bonding curve and from real players’ limit orders, nothing else.",
+    "A token's price comes from its bonding curve and from real players' limit orders, nothing else.",
     "Expired tokens (6 hours without a trade) leave the instrument list; rugged and graduated ones stay."
    ],
    "prototip": "Game server: the instrument list is exactly the launches that are ACTIVE, GRADUATED or RUGGED. Empty when nobody has launched anything.",
@@ -39,7 +39,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
-    "A thin token’s price can move far on one real order."
+    "A thin token's price can move far on one real order."
    ]
   },
   "manip.market": {
@@ -47,7 +47,7 @@
    "zincir": "off-chain",
    "nedir": "Every player trades the same real books and curves, day after day.",
    "nasil": [
-    "No daily reopen and no reset: a token’s curve and book carry on from the last real trade.",
+    "No daily reopen and no reset: a token's curve and book carry on from the last real trade.",
     "The cutoff resets nothing: open orders stay on the book until filled or cancelled.",
     "No market maker pulls a price back. Only another real trade moves it.",
     "Candles are one minute long, built from real trades; the chart covers the last 240 minutes of trading."
@@ -63,11 +63,11 @@
   "manip.book": {
    "baslik": "In-game order book",
    "zincir": "off-chain",
-   "nedir": "Real players’ resting limit orders on both sides. A new order fills against them at their prices, best first.",
+   "nedir": "Real players' resting limit orders on both sides. A new order fills against them at their prices, best first.",
    "nasil": [
     "A BUY order reserves price × size in virtual dollars; a SELL order sets the tokens aside from your bag.",
-    "Fills happen at the resting order’s price, first by price, then by time. Your order never fills against your own.",
-    "What isn’t filled rests on the book until you cancel it; cancelling returns the reserve or the tokens.",
+    "Fills happen at the resting order's price, first by price, then by time. Your order never fills against your own.",
+    "What isn't filled rests on the book until you cancel it; cancelling returns the reserve or the tokens.",
     "No depth is invented: if nobody has placed an order, both sides are empty. Eight levels are shown.",
     "No trading fee on the book (in-game rule): the spread and your own impact are the cost."
    ],
@@ -84,7 +84,7 @@
    "zincir": "off-chain",
    "nedir": "A long position on a launch token: your margin buys tokens on the curve, held apart from your bag until you close.",
    "nasil": [
-    "Cost: 1 gold per 1x of leverage, rounded up, and no H2O. The leverage comes from the keyboard you have equipped, the same rule as the terminal; with no keyboard equipped it is 1.0x (Standard), so 1 gold. Trial keyboards count too: a position opened with one closes when the trial ends, selling on the curve at that moment. Satoshi’s Keyboard follows the same rule: when the next keeper takes it, a position opened with it closes, selling on the curve.",
+    "Cost: 1 gold per 1x of leverage, rounded up, and no H2O. The leverage comes from the keyboard you have equipped, the same rule as the terminal; with no keyboard equipped it is 1.0x (Standard), so 1 gold. Trial keyboards count too: a position opened with one closes when the trial ends, selling on the curve at that moment. Satoshi's Keyboard follows the same rule: when the next keeper takes it, a position opened with it closes, selling on the curve.",
     "Margin comes from the shared virtual dollar balance: $100, $500, $1,000 or $5,000; size = margin × leverage. Only the margin leaves your balance; the rest of the size is lent and paid back out of the sale when you close.",
     "Opening buys on the curve and closing sells on it, so a big position moves the price twice — and pays the curve fee both ways.",
     "Liquidation when the curve price crosses the point where 90% of the margin is lost: the forced sale hits the curve in the same transaction as the trade that pushed it there.",
@@ -109,7 +109,7 @@
     "Your own big trades appear too — the record is the same for everyone."
    ],
    "prototip": "Game server: ranked from the real impact records; no threshold is invented.",
-   "urun": "Real players’ orders on the game server, off-chain.",
+   "urun": "Real players' orders on the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
   },
@@ -122,7 +122,7 @@
     "Design, not in the game yet: after the cutoff anyone can see who pushed what, and recompute the board.",
     "Design, not in the game yet: coordinated pumps, rugs and profit transfers leave a public trail. Today every impact is recorded on the server, unpublished."
    ],
-   "prototip": "Game server records every order, fill and impact with the account behind it; only the anonymous tape is served. Opening names after the cutoff isn’t in the game yet.",
+   "prototip": "Game server records every order, fill and impact with the account behind it; only the anonymous tape is served. Opening names after the cutoff isn't in the game yet.",
    "urun": "Order and match log published by the game server after the cutoff; off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (price data)",
@@ -133,14 +133,14 @@
   "manip.board": {
    "baslik": "Manipulation board",
    "zincir": "both",
-   "nedir": "Today’s realized profit or loss in virtual dollars, from real trades only.",
+   "nedir": "Today's realized profit or loss in virtual dollars, from real trades only.",
    "nasil": [
     "Counts closed positions, liquidations, tokens sold on the curve or the book, and claimed creator fees.",
-    "Resets at midnight UTC; the day’s rows are ranked by realized virtual dollars.",
+    "Resets at midnight UTC; the day's rows are ranked by realized virtual dollars.",
     "Design, not in the game yet: paying H2O and gold on the 1/rank curve, plus cosmetics and prestige NFTs, like every Fun module. No KEYS.",
-    "It never counts toward Ranked’s KEYS lanes."
+    "It never counts toward Ranked's KEYS lanes."
    ],
-   "prototip": "Game server: the board is the sum of each account’s realized entries for the day; empty when nobody realized anything. Rewards aren’t paid from it yet (the cutoff lane arrives with the boards module).",
+   "prototip": "Game server: the board is the sum of each account's realized entries for the day; empty when nobody realized anything. Rewards aren't paid from it yet (the cutoff lane arrives with the boards module).",
    "urun": "Game server, off-chain; the H2O comes on-chain from the H2O treasury program, with the rule added before its lock. gold stays off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode; Leaderboards and rewards",

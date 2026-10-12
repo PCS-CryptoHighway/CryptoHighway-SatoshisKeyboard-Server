@@ -11,10 +11,10 @@
     "Buys push the price up the curve; at a set size the token graduates to a pool.",
     "The creator earns half of the trading fees, before and after graduation.",
     "Pump, sniper and rug dynamics, learned without minting a real token — against real players only.",
-    "Launch fee: 20 gold (in-game value). Tickers of real tokens and of the game’s tokens are taken."
+    "Launch fee: 20 gold (in-game value). Tickers of real tokens and of the game's tokens are taken."
    ],
    "prototip": "Game server, real players only: nobody launches for you, nobody buys for you. A token with no trade for 6 hours expires: no new buys, selling back stays open.",
-   "urun": "Game server, off-chain, with virtual dollars, following Studio’s rules; Studio itself isn’t called and nothing is minted.",
+   "urun": "Game server, off-chain, with virtual dollars, following Studio's rules; Studio itself isn't called and nothing is minted.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode; API license",
    "dengeler": [
@@ -32,7 +32,7 @@
     "Pick a card to see its chart and trade it."
    ],
    "prototip": "Game server: exactly the launches of the last 90 minutes plus your own; empty when nobody launched.",
-   "urun": "Every player’s launches, from the game server, off-chain.",
+   "urun": "Every player's launches, from the game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
   },
@@ -48,7 +48,7 @@
     "Holders count the accounts that bought and still hold."
    ],
    "prototip": "Status comes from the real candles; holders are real accounts with tokens in their bag.",
-   "urun": "Game server, off-chain; holders are real players’ accounts.",
+   "urun": "Game server, off-chain; holders are real players' accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
   },
@@ -60,7 +60,7 @@
     "Value if sold now: selling the whole bag at once walks down the curve (or the pool) and pays the trading fee.",
     "Next to it, the profit or loss against what you paid.",
     "Your launch bag, bought with your dev buy, is kept apart from tokens you bought later.",
-    "Only a sale counts on today’s manipulation board."
+    "Only a sale counts on today's manipulation board."
    ],
    "prototip": "Game server: your bag is a record per token; its value if sold now is priced by replaying the real trades onto the curve.",
    "urun": "Game server, off-chain, with virtual dollars.",
@@ -79,7 +79,7 @@
     "Vesting shrinks both parts in proportion. Numbers are in-game values."
    ],
    "prototip": "Game server: the same math, replayed from every real trade in order.",
-   "urun": "Game server, off-chain: Studio’s dynamic bonding curve math with virtual dollars.",
+   "urun": "Game server, off-chain: Studio's dynamic bonding curve math with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
@@ -92,25 +92,25 @@
    "nedir": "A token that fills its curve moves to a pool.",
    "nasil": [
     "It happens the moment the curve has raised $60,000.",
-    "The price doesn’t jump: the pool opens at the curve’s last price.",
+    "The price doesn't jump: the pool opens at the curve's last price.",
     "After graduation trades run on the pool. Most launches never get there."
    ],
-   "prototip": "Game server: after graduation the same constant-product math continues on the pool’s reserves; no separate pool exists.",
-   "urun": "Game server, off-chain: Studio’s migration to a pool, simulated with virtual dollars.",
+   "prototip": "Game server: after graduation the same constant-product math continues on the pool's reserves; no separate pool exists.",
+   "urun": "Game server, off-chain: Studio's migration to a pool, simulated with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
   },
   "launch.fees": {
    "baslik": "Creator fees",
    "zincir": "off-chain",
-   "nedir": "Half of every trading fee goes to the token’s creator.",
+   "nedir": "Half of every trading fee goes to the token's creator.",
    "nasil": [
     "Trading fee: 1% of each trade (in-game value), more in the anti-sniper minute.",
     "Half to the creator, before and after graduation.",
     "Fees are claimed into the virtual dollar balance once a day per token, and count on the manipulation board."
    ],
    "prototip": "Game server: accrued on every real trade; the other half of the fee leaves the game.",
-   "urun": "Game server, off-chain: Studio’s creator share of the fee, paid in virtual dollars.",
+   "urun": "Game server, off-chain: Studio's creator share of the fee, paid in virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
@@ -127,7 +127,7 @@
     "The extra fee is a trading fee like any other, so half of it goes to the creator."
    ],
    "prototip": "Game server: the fee schedule is the same; no sniper is invented.",
-   "urun": "Game server, off-chain: modeled on Studio’s anti-sniper fee.",
+   "urun": "Game server, off-chain: modeled on Studio's anti-sniper fee.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
@@ -144,12 +144,12 @@
     "The curve and the pool share the rest, so each token costs more and the market cap is higher for the same raise.",
     "Real buyers see the VESTED tag; whether they trust it is up to them."
    ],
-   "prototip": "Game server: nothing unlocks yet; the vested share simply isn’t for sale.",
-   "urun": "Game server, off-chain: modeled on Studio’s vesting option; nothing is locked on-chain.",
+   "prototip": "Game server: nothing unlocks yet; the vested share simply isn't for sale.",
+   "urun": "Game server, off-chain: modeled on Studio's vesting option; nothing is locked on-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode",
    "dengeler": [
-    "Vesting doesn’t stop a rug: the dev buy is never locked."
+    "Vesting doesn't stop a rug: the dev buy is never locked."
    ]
   },
   "launch.rug": {

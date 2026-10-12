@@ -9,10 +9,10 @@
    "nasil": [
     "Messages up to 140 characters, at most one every 2 seconds.",
     "React with 🔥 🚀 😂 💀 👀 🫡; tap your reaction again to take it back.",
-    "The keeper of Satoshi’s Keyboard carries their title in chat.",
+    "The keeper of Satoshi's Keyboard carries their title in chat.",
     "Ranked has no chat."
    ],
-   "prototip": "Fun chat isn’t in the game yet, and no players are invented to fill it. This page describes the design.",
+   "prototip": "Fun chat isn't in the game yet, and no players are invented to fill it. This page describes the design.",
    "urun": "Off-chain: the game server. Moderation rules are still open in the design.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social; Modes and modules (Play is open, Craft is quiet)"
@@ -27,12 +27,12 @@
     "Copy fills your order form with their market and side. Your keyboard sets your leverage; you choose the margin and press the key.",
     "Ranked players can hide their live positions and block copying."
    ],
-   "prototip": "The live positions board, following and copying aren’t in the game yet, and no players are invented. This page describes the design.",
+   "prototip": "The live positions board, following and copying aren't in the game yet, and no players are invented. This page describes the design.",
    "urun": "Off-chain: the game server shows positions as the privacy rules allow.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (positions on the live board, follow and copy)",
    "dengeler": [
-    "Copying chases someone else’s entry, and their leverage is rarely yours."
+    "Copying chases someone else's entry, and their leverage is rarely yours."
    ]
   }
  }

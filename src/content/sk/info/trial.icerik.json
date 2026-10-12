@@ -10,11 +10,11 @@
     "Trial Paragon at minute 0, Ancient at 10, Legendary at 20.",
     "The steps come from the modules that are open to you; a step for something not in the game is never listed.",
     "At minute 30 the trial keyboards turn to embers; their rows stay in your inventory, marked as ended.",
-    "The list doesn’t go with them: it stays in the GUIDE sheet at the top of the screen, ticked as you go, whether you come back in an hour or in a month.",
+    "The list doesn't go with them: it stays in the GUIDE sheet at the top of the screen, ticked as you go, whether you come back in an hour or in a month.",
     "The GUIDE sheet also lists the tutorials, one tap each.",
     "Once a day, one trial keyboard can come back for five minutes, from the guide. What it earns is yours; Ranked stays closed to it."
    ],
-   "prototip": "Runs on the game server’s clock from the moment your account is connected; the chip at the top shows the real time left.",
+   "prototip": "Runs on the game server's clock from the moment your account is connected; the chip at the top shows the real time left.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",
@@ -28,8 +28,8 @@
    "nedir": "A borrowed keyboard for the rest of your first 30 minutes.",
    "nasil": [
     "Valid only in Fun modules.",
-    "It can’t be traded or reforged. It isn’t the Quantum Reforge trial, which lends a higher level to an item you own for a few positions.",
-    "It doesn’t count in Ranked, because what you reforge yourself is the defense against fake accounts.",
+    "It can't be traded or reforged. It isn't the Quantum Reforge trial, which lends a higher level to an item you own for a few positions.",
+    "It doesn't count in Ranked, because what you reforge yourself is the defense against fake accounts.",
     "Long after the trial, the guide lends one back for five minutes, once a day."
    ],
    "prototip": "Trial Ancient +150 (25x) and trial Legendary +250 (50x), the top of their bands.",
@@ -46,7 +46,7 @@
     "Your own keyboards stay exactly as they are.",
     "“Want them back? Reforge your own.”"
    ],
-   "prototip": "The game server’s clock; the rows stay in your inventory as embers, nothing is deleted.",
+   "prototip": "The game server's clock; the rows stay in your inventory as embers, nothing is deleted.",
    "urun": "Game server, off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)"

@@ -30,7 +30,7 @@
     "A merge scores the tier it makes: T2 2, T3 4, T4 8, T5 16, T6 32, T7 64, T8 128, T9 256.",
     "Two T9 coins stay side by side; nothing is above them."
    ],
-   "prototip": "The order of falling coins comes from the run’s seed, so your phone and the server work out the same order.",
+   "prototip": "The order of falling coins comes from the run's seed, so your phone and the server work out the same order.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
    "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)",
@@ -67,7 +67,7 @@
     "A coin thrown out of the box ends the game at once.",
     "Starting a new run ends an unfinished one with no reward."
    ],
-   "prototip": "When the game ends, your phone sends the run’s move list. It must reach the game server within 10 minutes of your last move.",
+   "prototip": "When the game ends, your phone sends the run's move list. It must reach the game server within 10 minutes of your last move.",
    "urun": "Game server gives each run its seed, checks the move list and pays the score it counts itself.",
    "urunKarari": true,
    "kararRef": "Design doc · M4 BTC Fall v2 (server-owned page, no earlier page; M4 note §2.4 · §4.4 · §9 D2)"
@@ -78,7 +78,7 @@
    "nedir": "The game server counts your score from your moves, never from a number your phone sends.",
    "nasil": [
     "Your phone sends every drop, merge and power with its time. The server keeps count of the coins in each tier.",
-    "A move list that could not happen is void: a merge with too few coins, a coin of the wrong tier, drops too close together, a power too early or beyond your stock, or a clock faster than the server’s.",
+    "A move list that could not happen is void: a merge with too few coins, a coin of the wrong tier, drops too close together, a power too early or beyond your stock, or a clock faster than the server's.",
     "A void run pays nothing and stays off the leaderboard. Its record is kept.",
     "A checked run pays its score in virtual dollars, 100 points = $1: a T9 merge (256 points) pays $2.56. It enters the BTC Fall leaderboard."
    ],

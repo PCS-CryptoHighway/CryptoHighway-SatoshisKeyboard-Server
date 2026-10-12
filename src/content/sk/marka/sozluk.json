@@ -7,6 +7,7 @@
   "kararRef: belge başlıkları; başlıkta ürün adı ve \"prototype\" kalmaz (atıf başlığı değişir, atıfın gösterdiği bölüm aynı).",
   "koru: KARAR 22 (c) istisnaları — `<sayfa>.<alan>[.i]` başına TAM ifade + neden (dataSource: canlı veri kaynağı · sourceTrail: gerçek dünya sayısının kaynağı · legal: lisans/hukuk metni). Kural korunan ifadeye dokunamaz; ifade metinden kaybolursa nöbet BAYAT der.",
   "disarida: marka setinin dışında kalan adlar (hiç eşleşmez).",
+  "kesme (KARAR 91, Blok 206): kesme işareti EN ve TR'de tek karakter, düz ' (U+0027). Kalıplar ikili (kıvrık/düz) yazılmaz; EN katalog `cikar.mjs › kesmeDuzle` ile markadan ÖNCE düzlenir, TR ve elle yazılmış EN dosyaları düz yazılır.",
   "iOS ⓘ çizilen alanlarda (baslik · nedir · nasil · prototip · dengeler) \"browser/tarayıcı\" yasak (tests/sk/prototip-dili T1): rol kelimesi tarayıcı içeriyorsa o cümleye özel kural önce gelir (bar.wallet.nasil.1 → \"cüzdan uygulaman\")."
  ],
  "markaDeseni": "\\b(Phantom|MetaMask|Jupiter|Reown|Kora|WalletConnect)\\b",
@@ -26,7 +27,7 @@
    "mobileWallet.loc": "in a mobile wallet",
    "walletConnector": "wallet connector",
    "walletProvider": "wallet-connection provider",
-   "walletProvider.gen": "the wallet-connection provider’s",
+   "walletProvider.gen": "the wallet-connection provider's",
    "feePayer": "network-fee payer",
    "tokenLock": "token lock",
    "tokenLock.loc": "in the token lock",
@@ -100,11 +101,11 @@
     "the {walletConnector}"
    ],
    [
-    "Reown['’]s WalletConnect infrastructure",
+    "Reown's WalletConnect infrastructure",
     "{walletProvider.gen} infrastructure"
    ],
    [
-    "Reown['’]s",
+    "Reown's",
     "{walletProvider.gen}"
    ],
    [
@@ -140,7 +141,7 @@
     "the {tokenLock}"
    ],
    [
-    "Jupiter Studio['’]s bonding-curve rules",
+    "Jupiter Studio's bonding-curve rules",
     "{bondingLaunch} rules"
    ],
    [
@@ -148,16 +149,16 @@
     "{leveragedFlow}"
    ],
    [
-    "Jupiter Perps['’] on-chain custody",
-    "the {perpsVenue}’s custody"
+    "Jupiter Perps' on-chain custody",
+    "the {perpsVenue}'s custody"
    ],
    [
     "the Jupiter Perps position accounts",
-    "the {perpsVenue}’s position accounts"
+    "the {perpsVenue}'s position accounts"
    ],
    [
-    "Jupiter Perps['’]",
-    "the {perpsVenue}’s"
+    "Jupiter Perps'",
+    "the {perpsVenue}'s"
    ],
    [
     "\\bon Jupiter Perps\\b",
@@ -168,7 +169,7 @@
     "an {perpsVenue}"
    ],
    [
-    "Jupiter['’]s (?:hosted )?Trading MCP(?: \\(mcp\\.jup\\.ag\\))?",
+    "Jupiter's (?:hosted )?Trading MCP(?: \\(mcp\\.jup\\.ag\\))?",
     "a {swapService}"
    ],
    [
@@ -184,8 +185,8 @@
     "{onChainSwap}s"
    ],
    [
-    "Jupiter Swap['’]s",
-    "the {swapRouter}’s"
+    "Jupiter Swap's",
+    "the {swapRouter}'s"
    ],
    [
     "the Jupiter Plugin",
@@ -208,7 +209,7 @@
     "{giftSend}"
    ],
    [
-    "on Jupiter['’]s Prediction Arcade",
+    "on Jupiter's Prediction Arcade",
     "in a {predictionArcade}"
    ],
    [
@@ -254,7 +255,7 @@
     "zincir üstünde"
    ],
    [
-    "Jupiter['’]ın barındırdığı Trading MCP ile \\(mcp\\.jup\\.ag\\)",
+    "Jupiter'ın barındırdığı Trading MCP ile \\(mcp\\.jup\\.ag\\)",
     "{swapService.with}"
    ],
    [
@@ -262,19 +263,19 @@
     "{predictionArcade}"
    ],
    [
-    ", Jupiter['’]daki gibi",
+    ", Jupiter'daki gibi",
     ""
    ],
    [
-    "Jupiter['’]daki",
+    "Jupiter'daki",
     "{perpsVenue}daki"
    ],
    [
-    "Phantom['’]da da\\b",
+    "Phantom'da da\\b",
     "cüzdan uygulamanda da"
    ],
    [
-    "Phantom['’]da",
+    "Phantom'da",
     "{browserWallet.loc}"
    ],
    [
@@ -286,7 +287,7 @@
     "{feePayer}"
    ],
    [
-    "Jupiter swap['’]ları",
+    "Jupiter swap'ları",
     "{onChainSwap}'lar"
    ],
    [
@@ -298,11 +299,11 @@
     "{giftSend}"
    ],
    [
-    "Jupiter Mobile['’]da",
+    "Jupiter Mobile'da",
     "{mobileWallet.loc}"
    ],
    [
-    "Jupiter Studio['’]nun bonding-curve kurallarıyla",
+    "Jupiter Studio'nun bonding-curve kurallarıyla",
     "{bondingLaunch} kurallarıyla"
    ],
    [
@@ -310,11 +311,11 @@
     "{leveragedFlow}"
    ],
    [
-    "Jupiter Perps['’]in",
+    "Jupiter Perps'in",
     "{perpsVenue}nın"
    ],
    [
-    "Jupiter Perps['’]te",
+    "Jupiter Perps'te",
     "{perpsVenue.loc}"
    ],
    [
@@ -326,15 +327,15 @@
     "{swapPlugin} üzerinden"
    ],
    [
-    "Kilit Jupiter Lock['’]tadır",
+    "Kilit Jupiter Lock'tadır",
     "Kilit zincir üstü bir {tokenLock}dir"
    ],
    [
-    "Reown['’]ın WalletConnect altyapısına",
+    "Reown'ın WalletConnect altyapısına",
     "{walletProvider.gen} altyapısına"
    ],
    [
-    "Reown['’]ın",
+    "Reown'ın",
     "{walletProvider.gen}"
    ]
   ]
@@ -382,7 +383,7 @@
    "arcade.page.dengeler.2": {
     "neden": "legal",
     "izin": [
-     "Jupiter’s license"
+     "Jupiter's license"
     ]
    },
    "launch.page.dengeler.1": {

@@ -5,26 +5,26 @@
   "transparency.page": {
    "baslik": "Transparency panel",
    "zincir": "off-chain",
-   "nedir": "Today: the game’s own ledger, added up day by day: virtual dollars created and taken, Arcade stakes and payouts, positions, gold and H2O paid. Design, not in the game yet: a public page that turns “every day we buy back at $1 with the announced budget” into something anyone can check.",
+   "nedir": "Today: the game's own ledger, added up day by day: virtual dollars created and taken, Arcade stakes and payouts, positions, gold and H2O paid. Design, not in the game yet: a public page that turns “every day we buy back at $1 with the announced budget” into something anyone can check.",
    "nasil": [
-    "Today’s figures and the last 30 days, each added up from the ledger rows behind it: every line names the kind of entry and how many rows it counts. Design, not in the game yet: the buyback reserve, today’s buyback, KEYS for sale, the KEYS and H2O treasuries, referral fee revenue and KEYS locked for voting.",
-    "Each closed day is signed with the game server’s key, the same key that signs your trade log. Design, not in the game yet: every figure pointing to its on-chain address.",
+    "Today's figures and the last 30 days, each added up from the ledger rows behind it: every line names the kind of entry and how many rows it counts. Design, not in the game yet: the buyback reserve, today's buyback, KEYS for sale, the KEYS and H2O treasuries, referral fee revenue and KEYS locked for voting.",
+    "Each closed day is signed with the game server's key, the same key that signs your trade log. Design, not in the game yet: every figure pointing to its on-chain address.",
     "Weak days stay visible: a quiet day shows zero, and an Arcade day shows the share of the pool paid back, below 100% when no one picked the winning side."
    ],
-   "prototip": "Figures come only from the game server’s ledger; nothing is invented and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.",
+   "prototip": "Figures come only from the game server's ledger; nothing is invented and no address is shown. Today is still filling in; a day is written once it closes at 00:00 UTC.",
    "urun": "Read directly from Solana accounts.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",
    "dengeler": [
-    "The company’s weak days are visible to everyone."
+    "The company's weak days are visible to everyone."
    ]
   },
   "transparency.buyback": {
    "baslik": "Daily buyback",
    "zincir": "on-chain",
-   "nedir": "Design, not in the game yet: Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day’s announced budget.",
+   "nedir": "Design, not in the game yet: Every day the company bids 1 USDC for as many KEYS as were distributed, up to that day's announced budget.",
    "nasil": [
-    "The buy side is the company’s 1 USDC order on the KEYS market.",
+    "The buy side is the company's 1 USDC order on the KEYS market.",
     "Sellers fill the bid in the order they placed; at the same price nobody jumps the queue, the company included.",
     "The budget is announced every day.",
     "The sentence is “every day we buy back at $1 with the announced budget”, never “the $1 floor is guaranteed”."
@@ -57,12 +57,12 @@
   "transparency.stock": {
    "baslik": "KEYS for sale",
    "zincir": "on-chain",
-   "nedir": "Design, not in the game yet: The game’s own stock of KEYS for sale.",
+   "nedir": "Design, not in the game yet: The game's own stock of KEYS for sale.",
    "nasil": [
-    "Filled by KEYS bought back at 1 USDC, KEYS spent on reforging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.",
+    "Filled by KEYS bought back at 1 USDC, KEYS spent on reforging, Satoshi's Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.",
     "The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.",
     "The company sells at a price it sets; there is no fixed price.",
-    "The company’s sell orders wait in the same queue as players’ orders."
+    "The company's sell orders wait in the same queue as players' orders."
    ],
    "prototip": "Not in this game yet: no figure is shown.",
    "urun": "The KEYS market order book.",
@@ -77,7 +77,7 @@
     "The KEYS treasury holds the undistributed part of the 21 million KEYS and pays 625 per Ranked lane at every cutoff.",
     "The H2O treasury sells H2O and pays H2O rewards; H2O spent on Ranked batteries and packs returns to it, and H2O taken for fees and mints goes to the company."
    ],
-   "prototip": "Not in this game yet: the treasury programs don’t exist, so no figure is shown.",
+   "prototip": "Not in this game yet: the treasury programs don't exist, so no figure is shown.",
    "urun": "Treasury programs: updatable now, audited and locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback"
@@ -88,7 +88,7 @@
    "nedir": "Design, not in the game yet: What the game earns when players trade KEYS and H2O inside it.",
    "nasil": [
     "Trades run through the swap plugin embedded in the game, with the wallet you already connected.",
-    "The game’s referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.",
+    "The game's referral fee is between 50 and 255 basis points; the swap router keeps 20% of it.",
     "It is new revenue for the buyback budget."
    ],
    "prototip": "Not in this game yet: no figure is shown.",
@@ -106,7 +106,7 @@
    "nasil": [
     "The vote unit is KEYS: a keyboard weighs the KEYS spent reforging it, plus locked KEYS one to one.",
     "Locked KEYS return when the vote ends; no early exit.",
-    "The company does not vote: a public pledge the code can’t enforce, though every transfer and vote is on-chain."
+    "The company does not vote: a public pledge the code can't enforce, though every transfer and vote is on-chain."
    ],
    "prototip": "Not in this game yet: no figure is shown.",
    "urun": "The token lock: open source, audited twice by OtterSec and Sec3.",
@@ -116,14 +116,14 @@
   "transparency.history": {
    "baslik": "Last 30 days",
    "zincir": "off-chain",
-   "nedir": "Each bar is one closed day of the game’s ledger. Design, not in the game yet: each bar as one day’s buyback budget against the 1,875 USDC it needed.",
+   "nedir": "Each bar is one closed day of the game's ledger. Design, not in the game yet: each bar as one day's buyback budget against the 1,875 USDC it needed.",
    "nasil": [
     "A day runs from 00:00 to 00:00 UTC and is written once it closes; the day in progress is shown apart and marked as still filling in.",
     "Design, not in the game yet: a dashed line for the need, equal to the KEYS distributed that day.",
-    "A day with no activity shows zero; days before the game’s first ledger entry have no bar. Design, not in the game yet: ember bars for weak buyback days.",
-    "Tap a bar for its breakdown: each kind of ledger entry with its row count, and the day’s signature."
+    "A day with no activity shows zero; days before the game's first ledger entry have no bar. Design, not in the game yet: ember bars for weak buyback days.",
+    "Tap a bar for its breakdown: each kind of ledger entry with its row count, and the day's signature."
    ],
-   "prototip": "Real days from the game server’s ledger, 30 at most.",
+   "prototip": "Real days from the game server's ledger, 30 at most.",
    "urun": "Daily records from the reserve wallet and the KEYS market.",
    "urunKarari": true,
    "kararRef": "Design doc · KEYS distribution and buyback (transparency panel)",
@@ -141,7 +141,7 @@
     "Buyback load at 1 USDC: 1,875 USDC a day, 56,250 a month, 684,375 a year.",
     "Weekly, monthly and season rewards come on top."
    ],
-   "prototip": "The design doc’s figures.",
+   "prototip": "The design doc's figures.",
    "urun": "KEYS treasury program and the daily buyback.",
    "urunKarari": true,
    "kararRef": "Design doc · Emission and buyback load",

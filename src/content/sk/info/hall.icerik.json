@@ -7,8 +7,8 @@
    "zincir": "on-chain",
    "nedir": "The season winners of the two individual lanes, written permanently.",
    "nasil": [
-    "Trade PnL average and account %: each season’s first place is written in the hall. Design, not in the game yet: the on-chain record.",
-    "The team champion doesn’t enter; the hall honors individual skill.",
+    "Trade PnL average and account %: each season's first place is written in the hall. Design, not in the game yet: the on-chain record.",
+    "The team champion doesn't enter; the hall honors individual skill.",
     "It gives no power or access, only recognition."
    ],
    "prototip": "Seasons of 60 days on the game server; Season 1 starts on the first day the hall runs. Champions come only from the real ranked lanes; until those lanes run, a season closes without a champion and says why.",
@@ -34,13 +34,13 @@
   "hall.record": {
    "baslik": "Records are never deleted",
    "zincir": "on-chain",
-   "nedir": "What happens when a champion’s cheating comes out later.",
+   "nedir": "What happens when a champion's cheating comes out later.",
    "nasil": [
     "The record stays in place and a disqualification note is added next to it.",
     "The company proposes the note with evidence from the open records; the council approves it on chain. Neither can add it alone.",
-    "The runner-up is added as that season’s champion."
+    "The runner-up is added as that season's champion."
    ],
-   "prototip": "Hall lines on the game server are never deleted; a champion’s line stays even if the account is deleted. Design, not in the game yet: disqualification notes and council approval.",
+   "prototip": "Hall lines on the game server are never deleted; a champion's line stays even if the account is deleted. Design, not in the game yet: disqualification notes and council approval.",
    "urun": "On-chain note and approval.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
@@ -60,17 +60,17 @@
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
   },
   "hall.design": {
-   "baslik": "The champion’s cosmetic",
+   "baslik": "The champion's cosmetic",
    "zincir": "both",
    "nedir": "The two individual season champions each design a cosmetic for the next season.",
    "nasil": [
-    "Concept, color, name and story are theirs; the game’s designers draw it in amber phosphor.",
-    "It enters the binding cosmetic vote as a candidate next to the council’s options.",
-    "If chosen, everyone can earn it that season, with the champion’s name on it.",
+    "Concept, color, name and story are theirs; the game's designers draw it in amber phosphor.",
+    "It enters the binding cosmetic vote as a candidate next to the council's options.",
+    "If chosen, everyone can earn it that season, with the champion's name on it.",
     "The champion gets no share of sales."
    ],
-   "prototip": "Design, not in the game yet: champions’ designs. A champion’s design can enter a cosmetic vote only through the owner’s written proposal list.",
-   "urun": "Player vote and the season’s cosmetics.",
+   "prototip": "Design, not in the game yet: champions' designs. A champion's design can enter a cosmetic vote only through the owner's written proposal list.",
+   "urun": "Player vote and the season's cosmetics.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment"
   }

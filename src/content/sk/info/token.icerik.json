@@ -8,11 +8,11 @@
    "nedir": "Design, not in the game yet: facts about the token behind the market, next to every market.",
    "nasil": [
     "Mint and freeze authority: off or on.",
-    "Top holders’ share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.",
-    "Information only: it doesn’t filter markets. You learn to spot scam tokens while you play."
+    "Top holders' share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.",
+    "Information only: it doesn't filter markets. You learn to spot scam tokens while you play."
    ],
-   "prototip": "The token report card isn’t in the game yet; this page describes the design.",
-   "urun": "Planned, not read by the game server today: a swap router’s token data, reporting on-chain mint, freeze and holder data.",
+   "prototip": "The token report card isn't in the game yet; this page describes the design.",
+   "urun": "Planned, not read by the game server today: a swap router's token data, reporting on-chain mint, freeze and holder data.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (token report card)"
   }

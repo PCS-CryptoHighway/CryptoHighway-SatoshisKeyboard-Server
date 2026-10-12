@@ -45,7 +45,7 @@ const ESKI = /\bLFA\b|Laser Focus Again/;
 
 /** CH'yi ayrı oyun diye anan cümle — ad burada CH'nindir (KARAR 73 b′). */
 const ISTISNA = [
-  'CryptoHighway’s own Laser Focus Again is a separate game.',
+  'CryptoHighway\'s own Laser Focus Again is a separate game.',
   "CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
 ];
 

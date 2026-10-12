@@ -8,12 +8,12 @@
    "zincir": "off-chain",
    "nedir": "Plays when a position closes: the bigger the move, the bigger the ceremony.",
    "nasil": [
-    "Four sizes by the position’s PnL %: under 5%, under 50%, under 200%, and 200% or more. A liquidation always plays the biggest.",
-    "Gains climb a ladder of sounds and dim the music for a moment; the biggest plays your worn doctrine’s sting. A loss plays the loss cue; a liquidation the rare cue with two heavy taps.",
+    "Four sizes by the position's PnL %: under 5%, under 50%, under 200%, and 200% or more. A liquidation always plays the biggest.",
+    "Gains climb a ladder of sounds and dim the music for a moment; the biggest plays your worn doctrine's sting. A loss plays the loss cue; a liquidation the rare cue with two heavy taps.",
     "The card names the close: TAKE PROFIT, STOP LOSS, LIQUIDATED, and THE FIRST EDGE or THE FIRST FALL for your very first win or loss.",
     "One card at a time: a new close replaces the one on screen. Closing everything at once mutes the single cards for a moment; a liquidation is never muted."
    ],
-   "prototip": "Plays on every screen. The PnL is the game server’s own close.",
+   "prototip": "Plays on every screen. The PnL is the game server's own close.",
    "kararRef": "iOS PnLCelebrationOverlay.swift (RealizePopHost:451; kademe |pnl%| 5 · 50 · 200; tek yuva, aynı pozisyon 30 s, toplu kapamada 2,5 s susar, likidasyon susmaz)"
   },
   "overlay.realize": {
@@ -24,7 +24,7 @@
     "The same pop for every close: from the position list, Realize All, your wallet or a live update.",
     "Each pop plays exactly one sound: none, a light tap, the reward cue or the PnL ladder."
    ],
-   "prototip": "Plays on every screen, in Classic and in Satoshi’s Keyboard.",
+   "prototip": "Plays on every screen, in Classic and in Satoshi's Keyboard.",
    "kararRef": "iOS PnLCelebrationOverlay.swift:451 RealizePopHost (.positionClosed · .realizePop) · SKKokKatmani.swift:114"
   },
   "overlay.balance": {
@@ -68,10 +68,10 @@
    "zincir": "off-chain",
    "nedir": "The result of a Quantum Reforge attempt: a burst for a success, a shake for a miss.",
    "nasil": [
-    "A success bursts with the success cue; reaching Ancient or Primal plays the rare cue, or your worn doctrine’s sting. Primal adds a second chime and heavy taps.",
+    "A success bursts with the success cue; reaching Ancient or Primal plays the rare cue, or your worn doctrine's sting. Primal adds a second chime and heavy taps.",
     "A miss shakes with the error cue: the item keeps its level, and what the attempt cost is spent."
    ],
-   "prototip": "Plays on the Quantum Reforge screen; the roll is the game server’s.",
+   "prototip": "Plays on the Quantum Reforge screen; the roll is the game server's.",
    "kararRef": "iOS ForgeAnimationOverlay.swift:10 (QuantumForgeView.swift:240; \"MISS / The item kept its level.\") · refinement.service.ts (başarısızlık: malzeme yanar, eşya kalır)"
   },
   "overlay.achievement": {
@@ -80,7 +80,7 @@
    "nedir": "A badge card when you unlock an achievement.",
    "nasil": [
     "The card reads ACHIEVEMENT UNLOCKED and stays a few seconds, longer for milestones.",
-    "It plays your worn doctrine’s sting or the rare cue; milestones add a shake and the win cue.",
+    "It plays your worn doctrine's sting or the rare cue; milestones add a shake and the win cue.",
     "It waits while the chain result, a purchase, a pack reveal or the daily return scene is on screen; if several unlock, the latest shows."
    ],
    "prototip": "Checks for new achievements at most once a second when your balance, items or streak change.",
@@ -93,9 +93,9 @@
    "nasil": [
     "Each day shows its gold or an item; days 7 and 14 carry a Paragon frame, days 21 and 28 an Ancient frame.",
     "The gold burst grows toward day 28, which wears a crown.",
-    "The calendar moves forward only when you claim; a missed day doesn’t reset it."
+    "The calendar moves forward only when you claim; a missed day doesn't reset it."
    ],
-   "prototip": "The rewards come from the game server’s calendar.",
+   "prototip": "The rewards come from the game server's calendar.",
    "kararRef": "iOS DailyReturnSceneHost.swift:20,213-219 · DailyReturnCalendarGrid.swift:9,47-50 (7/14 Paragon, 21/28 Ancient; Primal çerçeve kullanılmıyor) · daily-return.config.ts:30-69"
   },
   "overlay.welcome": {
@@ -105,7 +105,7 @@
    "nasil": [
     "Trust: virtual $ is never sold. The heart: LFA. The tempo: what a subscription adds.",
     "Skip is offered until the last card; See plans opens the subscriptions.",
-    "Shown once, to new players only; players who start with Satoshi’s Keyboard’s awakening skip it."
+    "Shown once, to new players only; players who start with Satoshi's Keyboard's awakening skip it."
    ],
    "prototip": "Shown once, with the login cue.",
    "kararRef": "iOS WelcomeCarouselHost.swift:19 · SKUyanisKapisi.swift:97-101 (uyanış welcomeCarouselPending = false) · RootView.swift:29"
@@ -125,11 +125,11 @@
   "overlay.identityreveal": {
    "baslik": "Identity reveal",
    "zincir": "off-chain",
-   "nedir": "A NEW PATH REVEALED: after a deep LFA chain, the game introduces a doctrine line you don’t own yet.",
+   "nedir": "A NEW PATH REVEALED: after a deep LFA chain, the game introduces a doctrine line you don't own yet.",
    "nasil": [
     "It comes a few seconds after an Ancient or Primal chain closes, never on the LFA screen.",
-    "Once per line, ever, with that line’s sting.",
-    "EXPLORE THE LINE opens the Item Terminal on the line’s flagship piece; NOT NOW closes it. No timer."
+    "Once per line, ever, with that line's sting.",
+    "EXPLORE THE LINE opens the Item Terminal on the line's flagship piece; NOT NOW closes it. No timer."
    ],
    "prototip": "Plays on the device; the lines are Bushidō, Tempest and Tetsu.",
    "kararRef": "iOS IdentityRevealHost.swift:28 (4,5 s; satır başına bir kez; navigateToTerminal(.item))"
@@ -150,10 +150,10 @@
    "zincir": "off-chain",
    "nedir": "SET COMPLETE: you own all five pieces of one doctrine line.",
    "nasil": [
-    "The line’s sting, then the win cue.",
+    "The line's sting, then the win cue.",
     "Title earned: it will stand on your profile. Once per set, ever."
    ],
-   "prototip": "Counts the pieces you own on the game server; wearing them isn’t required.",
+   "prototip": "Counts the pieces you own on the game server; wearing them isn't required.",
    "kararRef": "iOS SetCompletionHost.swift:226 · leaderboard.service.ts unvanHesapla (beş parçaya sahip olmak yeter)"
   },
   "overlay.tier": {
@@ -162,7 +162,7 @@
    "nedir": "Announces a new combo tier while you chain in LFA.",
    "nasil": [
     "Tiers climb from COMBO at 10 through HIGH COMBO, MASSIVE, LEGENDARY, PRIMAL, MYTHIC, GODLIKE and TRANSCENDENT to ABSOLUTE at one billion.",
-    "Low tiers play the combo cue, MASSIVE the success cue, LEGENDARY and up the rare cue, plus your worn doctrine’s sting."
+    "Low tiers play the combo cue, MASSIVE the success cue, LEGENDARY and up the rare cue, plus your worn doctrine's sting."
    ],
    "prototip": "Only upward moves are announced, and it stays quiet while the chain result is open.",
    "kararRef": "iOS TierAnnouncerWatcher.swift:32 (10 · 100 · 1K · 10K · 100K · 1M · 10M · 100M · 1B)"
@@ -173,7 +173,7 @@
    "nedir": "After a purchase: the ascension for the rank you bought into.",
    "nasil": [
     "Four ranks: Basic, Premium, Ultimate and Founder; Ultimate and Founder get the stronger version.",
-    "The music dims, the screen shakes, a light pillar and a crown rise; your worn doctrine’s sting or the win cue plays.",
+    "The music dims, the screen shakes, a light pillar and a crown rise; your worn doctrine's sting or the win cue plays.",
     "Other ceremonies wait for it."
    ],
    "prototip": "Plays after a purchase, before the pack reveal.",
@@ -182,7 +182,7 @@
   "overlay.dropmult": {
    "baslik": "Drop multiplier locked",
    "zincir": "off-chain",
-   "nedir": "DROP LOCKED: an Ultimate locks the combo it burns in as this chain’s drop multiplier.",
+   "nedir": "DROP LOCKED: an Ultimate locks the combo it burns in as this chain's drop multiplier.",
    "nasil": [
     "The banner counts up the multiplier with the combo cue.",
     "It fades after a few seconds, or closes when the chain completes."
@@ -196,7 +196,7 @@
    "nedir": "CHAIN COMPLETE: the result card of an LFA chain.",
    "nasil": [
     "Shows the drop tier, the chain number, the score, the peak attacks per second, the daily streak bonus and the drop.",
-    "Primal and Ancient drops flash with the rare cue; a score of 100 or more adds your doctrine’s sting or the mantra cue.",
+    "Primal and Ancient drops flash with the rare cue; a score of 100 or more adds your doctrine's sting or the mantra cue.",
     "While it is open, other ceremonies wait or stay quiet and the screen behind dims."
    ],
    "prototip": "The score, the drop and the streak bonus come from the game server.",
@@ -217,7 +217,7 @@
   "overlay.dojohandoff": {
    "baslik": "Dōjō handoff",
    "zincir": "off-chain",
-   "nedir": "PROVISIONS LANDED: a subscription’s LFA boost calls you back to the dōjō.",
+   "nedir": "PROVISIONS LANDED: a subscription's LFA boost calls you back to the dōjō.",
    "nasil": [
     "Appears after the pack reveal of a subscription that gives an LFA boost.",
     "Tap to go to the dōjō, with the tab cue; it closes by itself after a few seconds."
@@ -230,7 +230,7 @@
    "zincir": "off-chain",
    "nedir": "THE DŌJŌ WAITS: after a liquidation, the card that points you back to the dōjō.",
    "nasil": [
-    "Appears when a liquidation’s card fades; after two or more days without a chain it also says how long you’ve been away.",
+    "Appears when a liquidation's card fades; after two or more days without a chain it also says how long you've been away.",
     "Enter the Dōjō, or Not now."
    ],
    "prototip": "Plays on the device after a real liquidation.",
@@ -278,7 +278,7 @@
     "+1 for each chain, +2 more when it dropped an item; points add up while other cards are on screen.",
     "Shown only when Orders are on and you belong to one."
    ],
-   "prototip": "Counted on the device the same way the game server counts the Order’s points.",
+   "prototip": "Counted on the device the same way the game server counts the Order's points.",
    "kararRef": "iOS OrderContributionToastHost.swift:16 · orders.service.ts"
   },
   "overlay.pushdeeplink": {
@@ -306,11 +306,11 @@
   "overlay.disclaimer": {
    "baslik": "Disclaimer",
    "zincir": "off-chain",
-   "nedir": "Virtual money, live market, no real money. It can’t be closed without accepting.",
+   "nedir": "Virtual money, live market, no real money. It can't be closed without accepting.",
    "nasil": [
     "Shown on first launch and again when the policy changes; you can reopen it from your profile.",
     "In Turkish when the app is in Turkish, otherwise in English.",
-    "Satoshi’s Keyboard’s awakening starts only after you accept."
+    "Satoshi's Keyboard's awakening starts only after you accept."
    ],
    "prototip": "Plays on the device before anything else.",
    "kararRef": "iOS DisclaimerModal.swift:17 · DisclaimerViewModel.swift:27,54-69,188,215-225 · SKUyanisRoot.swift:421-445"
@@ -323,7 +323,7 @@
     "Design, not in the game yet: daily, weekly and monthly cutoffs in one cinematic.",
     "Today the daily cutoff runs on the game server and pays the Fun and Arcade boards in H2O and gold, straight to your in-game balance."
    ],
-   "prototip": "The cinematic isn’t in the game yet; the screens show a countdown to the next cutoff.",
+   "prototip": "The cinematic isn't in the game yet; the screens show a countdown to the next cutoff.",
    "kararRef": "iOS: kesim sinematiği YOK (SKKesimTakvimi.swift yalnız takvim; SKKulvarPaneli.swift:33-43 geri sayım) · kesim.service.ts kesimTik + sk:cutoff yayını · kesim.kaynak.ts play + arcade"
   },
   "overlay.trialunlock": {
@@ -334,7 +334,7 @@
     "Design, not in the game yet: the cinematic showing the new material and the new leverage cap.",
     "Today the game server lends the three trial keyboards on this clock once a connected account finishes the awakening."
    ],
-   "prototip": "The trial unlock cinematic isn’t in the game yet.",
+   "prototip": "The trial unlock cinematic isn't in the game yet.",
    "kararRef": "sk-ilerleme/deneme.service.ts (Paragon +30 · Ancient +150 @ 10 dk · Legendary +250 @ 20 dk · 30 dk) · iOS SKDeneme.swift:57-61 yalnız takvim verisi, sinematik YOK"
   },
   "overlay.trialend": {
@@ -345,17 +345,17 @@
     "Design, not in the game yet: the trial keyboards turning to embers and flowing back to Quantum Reforge on screen.",
     "On the game server a finished trial keyboard is kept as an ember, not deleted."
    ],
-   "prototip": "The trial end cinematic isn’t in the game yet.",
-   "kararRef": "sk-ilerleme/deneme.service.ts (bitince EMBER, silinmez; kendi klavyesi kuşanılır) · iOS SKOrsKlavyeSecici.swift:157,168 \"TRIAL · can’t be reforged\"; sinematik YOK"
+   "prototip": "The trial end cinematic isn't in the game yet.",
+   "kararRef": "sk-ilerleme/deneme.service.ts (bitince EMBER, silinmez; kendi klavyesi kuşanılır) · iOS SKOrsKlavyeSecici.swift:157,168 \"TRIAL · can't be reforged\"; sinematik YOK"
   },
   "overlay.throne": {
    "baslik": "Throne",
    "zincir": "off-chain",
-   "nedir": "Design, not in the game yet: Satoshi’s Keyboard changes hands: the throne cinematic, the shield arc and the new Keeper number.",
+   "nedir": "Design, not in the game yet: Satoshi's Keyboard changes hands: the throne cinematic, the shield arc and the new Keeper number.",
    "nasil": [
-    "Today the game server records the claim and the Keeper’s shield."
+    "Today the game server records the claim and the Keeper's shield."
    ],
-   "prototip": "The throne cinematic isn’t in the game yet.",
+   "prototip": "The throne cinematic isn't in the game yet.",
    "kararRef": "sk-efsane efsane.service.ts (tahtiAl · kalkan) · iOS SKLegendKoku.swift:10-17 iskelet; sinematik YOK"
   },
   "overlay.transform": {
@@ -364,7 +364,7 @@
    "nedir": "A keyboard transforms at Quantum Reforge: the stamp names the new tier and the card pulses.",
    "nasil": [
     "Sparks and a success tap; the card pulses in three beats, under half a second.",
-    "In the awakening’s First Strike, the TRANSFORMING step lasts 900 ms.",
+    "In the awakening's First Strike, the TRANSFORMING step lasts 900 ms.",
     "Design, not in the game yet: a boss title card before the new tier."
    ],
    "prototip": "Plays on the Quantum Reforge anvil when a transform succeeds.",
@@ -373,10 +373,10 @@
   "overlay.crate": {
    "baslik": "Crate",
    "zincir": "off-chain",
-   "nedir": "The pack crate: it shakes, opens and shows what came out in its rarity’s colour.",
+   "nedir": "The pack crate: it shakes, opens and shows what came out in its rarity's colour.",
    "nasil": [
     "One shake of about half a second while the game server opens the pack; the rarity shows only after it answers.",
-    "Rarity sets the card’s colour and border, the sound’s pitch and the sparks.",
+    "Rarity sets the card's colour and border, the sound's pitch and the sparks.",
     "SELL BACK 85% sits next to KEEP while the buyback window is open."
    ],
    "prototip": "Plays when a pack opens; the contents and the buyback come from the game server.",
@@ -385,7 +385,7 @@
   "overlay.tokendetail": {
    "baslik": "Token detail",
    "zincir": "off-chain",
-   "nedir": "A launched token’s card, opened under the token you pick: curve, holders, fees, rug or graduation.",
+   "nedir": "A launched token's card, opened under the token you pick: curve, holders, fees, rug or graduation.",
    "nasil": [
     "Price, market cap and the number of holders.",
     "A graduation bar until the curve completes, then GRADUATED; candles and the bonding curve.",
@@ -402,7 +402,7 @@
    "nasil": [
     "Design, not in the game yet: a red frame means real; everything else in the game is virtual."
    ],
-   "prototip": "Real transactions aren’t in the game yet: SK·AI answers that they aren’t ready, and nothing is prepared, signed or sent.",
+   "prototip": "Real transactions aren't in the game yet: SK·AI answers that they aren't ready, and nothing is prepared, signed or sent.",
    "kararRef": "iOS SKAjan.swift:358-359 · SKAjanDurumu.swift:105-107,219 (sk.ajan.henuz); kırmızı çerçeveli ekran YOK"
   },
   "overlay.presenter": {
@@ -410,8 +410,8 @@
    "zincir": "off-chain",
    "nedir": "Controls for live showings of the game: beat, info mode, mute and latency. Admin accounts only; players never see them.",
    "nasil": [
-    "On the game server, behind an admin role and its own switch; for anyone else they don’t exist.",
-    "On the live game server it can’t move the clock or force a drop; that works only on a test server, for sandbox accounts.",
+    "On the game server, behind an admin role and its own switch; for anyone else they don't exist.",
+    "On the live game server it can't move the clock or force a drop; that works only on a test server, for sandbox accounts.",
     "Design, not in the game yet: a control panel for them inside the app."
    ],
    "prototip": "The controls live on the game server; the app has no panel for them yet.",

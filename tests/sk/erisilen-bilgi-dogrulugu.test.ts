@@ -4,7 +4,7 @@
  *
  * `uyanis-bilgi-dogrulugu` (2026-09-26) uyanışın açtığı sayfaları o günün
  * koduna uydurdu. Sonra `sk-arcade` birleşti (arcade uçları + h.34 başlangıç
- * paketi) ve o günün doğru cümleleri YANLIŞA döndü: "Arcade rounds aren’t on
+ * paketi) ve o günün doğru cümleleri YANLIŞA döndü: "Arcade rounds aren't on
  * the game server yet", "No starter pack is granted". Ayrıca bir ⓘ sayfası
  * KAYNAK İZİ balonundan başka sayfalara açılır (`SKKaynakIziSayfalari`,
  * aynı iz kodunu taşıyan sayfalar) — o zincirle açılan, modülü kurulmamış
@@ -72,7 +72,7 @@ const ULASILAN = [...DOGRUDAN, ...ZINCIR_KURULMAMIS, ...ZINCIR_KURULMUS, 'bar.us
 
 const EN_TASARIM = 'Design, not in the game yet:';
 const TR_TASARIM = 'Tasarım, henüz oyunda değil:';
-const EN_HENUZ = /not in the game yet|aren’t in the game yet|isn’t in the game yet/i;
+const EN_HENUZ = /not in the game yet|aren't in the game yet|isn't in the game yet/i;
 const TR_HENUZ = /henüz oyunda (değil|yok)/i;
 
 // ── E1 ────────────────────────────────────────────────────────────────────
@@ -86,7 +86,7 @@ describe('E1 — ulaşılan sayfada prototipin iddiası yok (EN+TR)', () => {
     [/\bHMAC\b/, 'imza yerine sır'],
     [/\bprototype\b/i, '"prototype"'],
     [/No starter pack is granted|no starter pack\b/i, 'bayat: paket VERİLİYOR (h.34)'],
-    [/Arcade rounds aren’t on the game server yet/i, 'bayat: arcade turu sunucuda'],
+    [/Arcade rounds aren't on the game server yet/i, 'bayat: arcade turu sunucuda'],
   ];
   const TR_YASAK: [RegExp, string][] = [
     [/tarayıcı/i, 'tarayıcı'],
@@ -174,7 +174,7 @@ describe('E4 — başlangıç paketi: sanal $ (h.34) + kit (M2 G4), bir kez', ()
     expect(metin(TR[k])).toContain(trTutar);
   });
   it('wallet.starter: kit kalemleri koddan, eski "gelmez" cümlesi yok (EN+TR)', () => {
-    for (const [D, klavye] of [[EN, /Satoshi’s Keyboard Standard \+0 \(equipped\)/], [TR, /Satoshi’s Keyboard Standard \+0'ın \(kuşanılmış\)/]] as const) {
+    for (const [D, klavye] of [[EN, /Satoshi's Keyboard Standard \+0 \(equipped\)/], [TR, /Satoshi's Keyboard Standard \+0'ın \(kuşanılmış\)/]] as const) {
       const m = D['wallet.starter'].prototip ?? '';
       expect(m).toContain(`${KIT_GOLD} gold`);
       expect(m).toContain(`${KIT_H2O} H2O`);
@@ -203,15 +203,15 @@ describe('E4 — başlangıç paketi: sanal $ (h.34) + kit (M2 G4), bir kez', ()
     expect(EN['bar.h2o'].prototip).toContain(`the starter pack adds ${KIT_H2O} H2O`);
     expect(EN['bar.h2o'].prototip).not.toMatch(/no H2O balance/);
     expect(EN['bar.h2o'].prototip).toMatch(/packs spend it/);
-    expect(EN['bar.h2o'].prototip).toMatch(/token isn’t in the game yet/);
+    expect(EN['bar.h2o'].prototip).toMatch(/token isn't in the game yet/);
     expect(TR['bar.h2o'].prototip).toContain(`başlangıç paketi ${KIT_H2O} H2O ekler`);
     expect(TR['bar.h2o'].prototip).toMatch(/henüz oyunda değil/);
   });
   it('landing.keyboard · bar.standard: Standard +0 gerçek eşya; seviye/forge henüz yok', () => {
     for (const k of ['landing.keyboard', 'bar.standard']) {
       expect(EN[k].prototip).toMatch(/starter pack/);
-      expect(EN[k].prototip).toMatch(/aren’t on the game server yet/);
-      expect(EN[k].prototip).not.toMatch(/keyboard items, levels, tiers and the forge aren’t|Shown as Standard \+0 on your account/);
+      expect(EN[k].prototip).toMatch(/aren't on the game server yet/);
+      expect(EN[k].prototip).not.toMatch(/keyboard items, levels, tiers and the forge aren't|Shown as Standard \+0 on your account/);
       expect(TR[k].prototip).toMatch(/başlangıç paketi/);
       expect(TR[k].prototip).toMatch(/henüz oyun sunucusunda değil/);
     }
@@ -260,7 +260,7 @@ describe('E6 — Ranked bataryası ve ağ ücreti: oyunda zincir işlemi yok', (
   it('craft.battery: maliyet ve ücret satırları tasarım; Ranked kapalı, pil ödenmez (EN+TR)', () => {
     for (const s of EN['craft.battery'].nasil ?? []) expect(s.startsWith(EN_TASARIM)).toBe(true);
     for (const s of TR['craft.battery'].nasil ?? []) expect(s.startsWith(TR_TASARIM)).toBe(true);
-    expect(EN['craft.battery'].prototip).toMatch(/Ranked isn’t open yet, so no Ranked battery is paid today/);
+    expect(EN['craft.battery'].prototip).toMatch(/Ranked isn't open yet, so no Ranked battery is paid today/);
     expect(EN['craft.battery'].prototip).toMatch(/no on-chain step, so no network fee is taken/);
     expect(TR['craft.battery'].prototip).toMatch(/Ranked henüz açık değil/);
     expect(TR['craft.battery'].prototip).toMatch(/ağ ücreti alınmaz/);

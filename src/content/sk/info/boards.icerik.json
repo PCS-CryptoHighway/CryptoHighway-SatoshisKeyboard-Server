@@ -12,7 +12,7 @@
     "Design, not in the game yet: all time, which never resets.",
     "Design, not in the game yet: weekly, monthly and season KEYS on top of the daily 625 per lane."
    ],
-   "prototip": "The daily cutoff runs on the game server every minute after 00:00 UTC and pays each finished day once. Design, not in the game yet: weekly (1,250 KEYS per lane) and monthly (2,500) lanes, which need the Ranked lanes’ source; all time pays nothing.",
+   "prototip": "The daily cutoff runs on the game server every minute after 00:00 UTC and pays each finished day once. Design, not in the game yet: weekly (1,250 KEYS per lane) and monthly (2,500) lanes, which need the Ranked lanes' source; all time pays nothing.",
    "urun": "Game server; the KEYS treasury program pays the weekly, monthly and season rewards.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"
@@ -36,10 +36,10 @@
    "nedir": "Every Fun module has its own board; the game server ranks six today and pays two.",
    "nasil": [
     "Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs such as badges, profile pictures and frames.",
-    "No KEYS: KEYS come only from Ranked’s cryptomarket.",
+    "No KEYS: KEYS come only from Ranked's cryptomarket.",
     "Trial keyboards count here."
    ],
-   "prototip": "On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds’ profit) are paid. Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn’t pay is not minted. The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today’s players but aren’t paid yet. No NFTs are paid at the cutoff.",
+   "prototip": "On the game server today: the cryptomarket board (Fun positions closed since the last cutoff, ranked by net PnL %) and the Arcade board (settled rounds' profit) are paid. Each pays its top 100 at the cutoff on the same 1/rank curve — cryptomarket 1,000 H2O and 500 gold, Arcade 400 H2O and 250 gold; whatever the curve doesn't pay is not minted. The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today's players but aren't paid yet. No NFTs are paid at the cutoff.",
    "urun": "Game server; H2O paid by the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules"
@@ -52,7 +52,7 @@
     "Anyone can recompute the ranking.",
     "Cheating can be proven straight away, and the records become daily study material."
    ],
-   "prototip": "Other winners’ records aren’t browsable yet. Your own cutoff record is signed by the game server (Ed25519) and readable through the cutoff endpoints; the screen that shows it is not in the game yet.",
+   "prototip": "Other winners' records aren't browsable yet. Your own cutoff record is signed by the game server (Ed25519) and readable through the cutoff endpoints; the screen that shows it is not in the game yet.",
    "urun": "Signed records published after the cutoff.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (who decides the winners)"

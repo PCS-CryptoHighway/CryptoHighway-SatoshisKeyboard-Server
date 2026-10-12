@@ -27,7 +27,7 @@
     "Either one attaches to the same game account; the game never sees your password."
    ],
    "prototip": "Sign-in runs through Firebase; no crypto wallet is created.",
-   "urun": "A passkey smart wallet, and Google, X or Apple login through the wallet connector on the wallet-connection provider’s infrastructure.",
+   "urun": "A passkey smart wallet, and Google, X or Apple login through the wallet connector on the wallet-connection provider's infrastructure.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (wallet and login)",
    "dengeler": [
@@ -44,7 +44,7 @@
     "No pop-ups while you play.",
     "It signs every trade with its price and timestamp, so anyone can recompute the record."
    ],
-   "prototip": "Session keys aren’t in the game yet: nothing is signed with one. This page describes the design.",
+   "prototip": "Session keys aren't in the game yet: nothing is signed with one. This page describes the design.",
    "urun": "Session key signs off-chain trade records.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (trade record)"
@@ -71,7 +71,7 @@
     "Gold for batteries and some H2O come with it: 300 gold and 40 H2O, so a new player can try a few positions on the first day.",
     "Once per account; Not now and guest play get none. Design, not in the game yet: generous early on, shrinking gradually over time."
    ],
-   "prototip": "$10,000 in virtual dollars on the game server, added to your balance, not replacing it, plus 300 gold, 40 H2O, 3 Copy Scrolls and 1 Boost Scroll, your own Satoshi’s Keyboard Standard +0 (equipped) and a Quantum Reforge Master Standard +0. Once per account; an account connected before the kit existed gets it once on its next wallet visit.",
+   "prototip": "$10,000 in virtual dollars on the game server, added to your balance, not replacing it, plus 300 gold, 40 H2O, 3 Copy Scrolls and 1 Boost Scroll, your own Satoshi's Keyboard Standard +0 (equipped) and a Quantum Reforge Master Standard +0. Once per account; an account connected before the kit existed gets it once on its next wallet visit.",
    "urun": "Virtual dollars and gold on the game server; the H2O comes from the H2O treasury to your wallet.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (starter pack has H2O); Open questions (starter pack)"
@@ -93,7 +93,7 @@
   "wallet.value": {
    "baslik": "Balances, not prices",
    "zincir": "both",
-   "nedir": "Your wallet lists amounts; it doesn’t add them up into one price.",
+   "nedir": "Your wallet lists amounts; it doesn't add them up into one price.",
    "nasil": [
     "Virtual dollars, gold and H2O each show their own amount.",
     "None of them turns back into real money, so no total is drawn."
@@ -104,21 +104,21 @@
    "kararRef": "Design doc · Free version (live price)"
   },
   "wallet.keys": {
-   "baslik": "KEYS · Satoshi’s Keys",
+   "baslik": "KEYS · Satoshi's Keys",
    "zincir": "on-chain",
-   "nedir": "The scarcest currency: the keys of Satoshi’s Keyboard, earned only from leaderboard rewards.",
+   "nedir": "The scarcest currency: the keys of Satoshi's Keyboard, earned only from leaderboard rewards.",
    "nasil": [
     "Counted in key: 1 KEYS = 100,000,000 key (8 decimals). Design, not in the game yet: a fixed supply of exactly 21,000,000 KEYS.",
-    "No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked’s three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.",
-    "Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s 10 levels cost none) and on packs: 1.5000 KEYS for a Scroll Pack, 2.5000 for a Cosmetic Pack, plus a 0.0100 KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.",
-    "Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day’s announced budget."
+    "No purchase, ad or shop can add KEYS, and no lane pays KEYS today. Design, not in the game yet: Ranked's three cryptomarket lanes paying 625 KEYS each a day, plus weekly, monthly and season rewards.",
+    "Spent today on Quantum Reforge steps from the Paragon transformation on (Standard's 10 levels cost none) and on packs: 1.5000 KEYS for a Scroll Pack, 2.5000 for a Cosmetic Pack, plus a 0.0100 KEYS fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company's stock for sale.",
+    "Design, not in the game yet: every day the company bidding 1 USDC for as many KEYS as were distributed, up to that day's announced budget."
    ],
    "prototip": "Your KEYS are a balance on the game server, counted in key. Only the daily cutoff creates them, and no KEYS lane is connected yet, so no one has earned KEYS so far. Selling back a pack opened with KEYS returns 85% in KEYS.",
    "urun": "On-chain SPL token with mint and freeze authority removed. The KEYS treasury program pays the rewards; it can be updated now and is locked once revenue arrives.",
    "urunKarari": true,
    "kararRef": "Design doc · Three currencies; KEYS distribution and buyback",
    "dengeler": [
-    "Until the rules are locked, they rest on the company’s word."
+    "Until the rules are locked, they rest on the company's word."
    ]
   },
   "wallet.sol": {
@@ -139,7 +139,7 @@
    "zincir": "on-chain",
    "nedir": "Prices are live; the money is virtual.",
    "nasil": [
-    "Market prices come live from the exchange; when a price can’t be read, the game shows OFFLINE and invents nothing.",
+    "Market prices come live from the exchange; when a price can't be read, the game shows OFFLINE and invents nothing.",
     "Every position and every balance in the game is virtual.",
     "Virtual dollars are never sold, not even in the Store."
    ],
@@ -148,7 +148,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Free version (first reward pays the rent)",
    "dengeler": [
-    "Virtual dollars can’t be bought, so a lost balance is rebuilt only through free rewards: playing, and rewarded ads where offered."
+    "Virtual dollars can't be bought, so a lost balance is rebuilt only through free rewards: playing, and rewarded ads where offered."
    ]
   },
   "wallet.nfts": {
@@ -172,7 +172,7 @@
    "nasil": [
     "The starter pack, reforge costs, pack openings and sell-backs, streak gold and H2O purchases each get a line.",
     "Each line shows what changed and when.",
-    "Lines come from the game’s single ledger, so the same change is never counted twice."
+    "Lines come from the game's single ledger, so the same change is never counted twice."
    ],
    "prototip": "The last 30 changes, read from the game server.",
    "urun": "Solana transaction signatures, visible in any explorer.",

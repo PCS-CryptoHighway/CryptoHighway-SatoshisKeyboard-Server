@@ -10,10 +10,10 @@
     "Back YES or NO with virtual dollars: $10, $50, $100 or $250.",
     "There is no price: every stake joins one pool, and the winning side splits the whole pool in proportion to what each put in, the same rule as Arcade rounds.",
     "Each line resolves with the live Binance price at its close, not with a trade.",
-    "If the winning side has no stakes, the price lands exactly on the line, or the price can’t be measured, every stake comes back."
+    "If the winning side has no stakes, the price lands exactly on the line, or the price can't be measured, every stake comes back."
    ],
-   "prototip": "Lines for BTC, ETH and SOL are listed at 00:00 UTC, one step above the live Binance price; entries close at 12:00 UTC and each line resolves at 00:00 UTC the next day. A symbol without a live price gets no line. Sports and economics events aren’t in the game yet: they need a real result source.",
-   "urun": "Planned, not read by the game server today: a prediction market’s API.",
+   "prototip": "Lines for BTC, ETH and SOL are listed at 00:00 UTC, one step above the live Binance price; entries close at 12:00 UTC and each line resolves at 00:00 UTC the next day. A symbol without a live price gets no line. Sports and economics events aren't in the game yet: they need a real result source.",
+   "urun": "Planned, not read by the game server today: a prediction market's API.",
    "urunKarari": true,
    "kararRef": "Design doc · Event markets",
    "dengeler": [
@@ -30,8 +30,8 @@
     "Shares = what you spend ÷ the price.",
     "Your profit if right: shares × $1 - what you spent."
    ],
-   "prototip": "Event contracts aren’t in the game yet; this page describes the design.",
-   "urun": "Planned, not read by the game server today: a prediction market’s order book.",
+   "prototip": "Event contracts aren't in the game yet; this page describes the design.",
+   "urun": "Planned, not read by the game server today: a prediction market's order book.",
    "urunKarari": true,
    "kararRef": "Design doc · Event markets"
   }

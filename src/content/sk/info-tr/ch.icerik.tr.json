@@ -158,7 +158,7 @@
   },
   "ch.activity.dojo": {
    "baslik": "İşe başla",
-   "nedir": "Dōjō’nun kapısı: dokunuşların kombo kurduğu, zinciri bitirmenin düşüş attığı LFA.",
+   "nedir": "Dōjō'nun kapısı: dokunuşların kombo kurduğu, zinciri bitirmenin düşüş attığı LFA.",
    "nasil": [
     "LFA'ya girmek için karta dokun.",
     "Dokunuşlar, Dash'ler ve Onegetsu komboyu kurar; zinciri bitirmek (Omegatsu) komboyu harcar ve bir düşüş atar.",
@@ -182,10 +182,10 @@
    "nedir": "Her oyun tek rafta.",
    "nasil": [
     "Dōjō: CryptoHighway'in kalbi LFA, Pro ve Item Terminal'in yanında.",
-    "Satoshi’s Keyboard'un bugün oyun sunucusundaki modülleri: Arcade, Merge Fall, PvP Arena, manipülasyon modu ve LFA refleks koşuları ile odak seansları.",
+    "Satoshi's Keyboard'un bugün oyun sunucusundaki modülleri: Arcade, Merge Fall, PvP Arena, manipülasyon modu ve LFA refleks koşuları ile odak seansları.",
     "Her modülün, neyin canlı neyin hâlâ tasarım olduğunu söyleyen kendi bilgi sayfası var."
    ],
-   "prototip": "Her Satoshi’s Keyboard modülü ancak oyun sunucusu onu senin için açınca açılır."
+   "prototip": "Her Satoshi's Keyboard modülü ancak oyun sunucusu onu senin için açınca açılır."
   },
   "ch.activity.setbonus": {
    "baslik": "Set bonusu",
@@ -204,9 +204,9 @@
    "nedir": "Bütün oyun için tek Daily Streak, UTC günleriyle sayılır.",
    "nasil": [
     "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Operasyon ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
-    "Satoshi’s Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
-    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi’s Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Operasyon ödülü günü sayar ama ödemez.",
-    "Satoshi’s Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
+    "Satoshi's Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
+    "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi's Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Operasyon ödülü günü sayar ama ödemez.",
+    "Satoshi's Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
    ],
    "prototip": "Oyun sunucusunun kendi kaydettiği eylemlerden sayılır; yalnız giriş yapmak sayılmaz."
   }

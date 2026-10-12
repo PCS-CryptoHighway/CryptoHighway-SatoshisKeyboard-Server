@@ -138,7 +138,7 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
     expect(Object.values(S2K_SAYFASI).flat().every((ad) => adlar.has(ad))).toBe(true);
     expect(Object.keys(S2K_SAYFASI).every((k) => SAYFALAR.includes(k))).toBe(true);
     // KEYS'in tek kaynağı (h.42) ve "satın alınamaz" — EN + TR.
-    expect(EN['forge.keys'].prototip).toMatch(/KEYS come only from ranking rewards at the cutoff; they can’t be bought/);
+    expect(EN['forge.keys'].prototip).toMatch(/KEYS come only from ranking rewards at the cutoff; they can't be bought/);
     expect(TR['forge.keys'].prototip).toMatch(/KEYS yalnız kesimdeki sıralama ödüllerinden gelir; satın alınamaz/);
     // Şirket stoku / zincir anlatımı çizilmez (urun'da kalır).
     for (const k of Object.keys(S2K_SAYFASI)) expect(metin(EN[k])).not.toMatch(/for-sale stock|on-chain|network fee|Kora/i);
@@ -184,7 +184,7 @@ describe('M3 — iki motor, Boost farkı koddan (h.29)', () => {
     expect(tr).toContain(`${artis} puan ekler, en çok ${tavan}`);
   });
   it('forge.dice: zar yalnız klavye/Master ve paket; öteki eşya kullanmaz', () => {
-    expect(EN['forge.dice'].prototip).toMatch(/other items’ reforge doesn’t use them/);
+    expect(EN['forge.dice'].prototip).toMatch(/other items' reforge doesn't use them/);
     expect(TR['forge.dice'].prototip).toMatch(/öteki eşyaların reforge'u kullanmaz/);
   });
 });
@@ -209,7 +209,7 @@ describe('M5 — packs.currency: oyun içi para, mağaza paketleri ayrı', () =>
   it('EN', () => {
     const m = metin(EN['packs.currency']);
     expect(EN['packs.currency'].nedir).toMatch(/in-game currency: gold, H2O or KEYS/); // S2-k: KEYS sütunu
-    expect(m).toMatch(/aren’t the Store’s packs/);
+    expect(m).toMatch(/aren't the Store's packs/);
     expect(m).toMatch(/real money through the App Store/);
     // KARAR 55: KEYS sütunu koşullu — katalog `keys`i yalnız `keysKazanilir()` doğruyken taşır.
     expect(m).toContain('Packs show the KEYS column only while a ranking that pays KEYS is open.');
@@ -311,11 +311,11 @@ describe('M7 — H2O biçimi · replay · rehber · claim', () => {
     expect(TR['trial.path'].nedir).toMatch(/üçer üçer ve biri sıradaki/);
   });
   it('TRIAL KEYBOARD ↔ Quantum Reforge denemesi ayrı (G7 · D6)', () => {
-    expect(metin(EN['trial.unlock'])).toMatch(/isn’t the Quantum Reforge trial/);
+    expect(metin(EN['trial.unlock'])).toMatch(/isn't the Quantum Reforge trial/);
     expect(metin(TR['trial.unlock'])).toMatch(/Quantum Reforge denemesi değildir/);
   });
   it('seri gold: claim, otomatik değil (D3)', () => {
-    expect(EN['streak.gold'].prototip).toMatch(/isn’t paid automatically/);
+    expect(EN['streak.gold'].prototip).toMatch(/isn't paid automatically/);
     expect(TR['streak.gold'].prototip).toMatch(/kendiliğinden ödenmez/);
   });
 });

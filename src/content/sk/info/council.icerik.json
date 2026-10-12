@@ -26,7 +26,7 @@
     "Fixed at 21 seats.",
     "Break your streak and you lose the seat immediately.",
     "The seat passes to the Primal Ancient Legendary owner with the next longest streak; a seat stays empty only when no owner is left to fill it.",
-    "A Primal Ancient Legendary can be bought, but a streak can’t, so a seat can’t be bought on its own."
+    "A Primal Ancient Legendary can be bought, but a streak can't, so a seat can't be bought on its own."
    ],
    "prototip": "No invented owners: the real owners with the longest live Daily Streak sit, and a streak whose last action was before yesterday counts as broken. The council is recorded every day at 00:05 UTC, so a seat change shows on the day it happened.",
    "urun": "Game server.",
@@ -39,7 +39,7 @@
    "nedir": "Advise. The final call stays with the company.",
    "nasil": [
     "Its only binding power: approving disqualification notes the company proposes.",
-    "Scope: new modes and modules, visuals and sound, the AI agent’s behavior, season themes and events.",
+    "Scope: new modes and modules, visuals and sound, the AI agent's behavior, season themes and events.",
     "Outside its scope: the economy, new items and tiers, the Ranked market set, the new-player experience."
    ],
    "prototip": "Design, not in the game yet: consultations and on-chain approvals; the game server only shows who sits.",

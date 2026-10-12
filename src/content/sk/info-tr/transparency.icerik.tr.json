@@ -5,13 +5,13 @@
  "sayfalar": {
   "transparency.page": {
    "baslik": "Şeffaflık paneli",
-   "nedir": "Bugün: oyunun kendi defteri, gün gün toplanmış: basılan ve alınan sanal dolar, Arcade’de yatırılan ve ödenen tutarlar, pozisyonlar, ödenen gold ve H2O. Tasarım, henüz oyunda değil: “her gün açıklanan bütçeyle $1’den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
+   "nedir": "Bugün: oyunun kendi defteri, gün gün toplanmış: basılan ve alınan sanal dolar, Arcade'de yatırılan ve ödenen tutarlar, pozisyonlar, ödenen gold ve H2O. Tasarım, henüz oyunda değil: “her gün açıklanan bütçeyle $1'den geri alıyoruz” cümlesini herkesin denetleyebileceği bir şeye çeviren açık sayfa.",
    "nasil": [
     "Bugünün rakamları ve son 30 gün, her biri arkasındaki defter satırlarından toplanır: her satır kaydın türünü ve kaç satır saydığını söyler. Tasarım, henüz oyunda değil: geri alım rezervi, bugünün geri alımı, satıştaki KEYS, KEYS ve H2O hazineleri, yönlendirme ücreti geliri ve oy için kilitli KEYS.",
     "Kapanan her gün oyun sunucusunun anahtarıyla imzalanır; işlem kaydını imzalayan anahtarla aynı. Tasarım, henüz oyunda değil: her rakamın kendi zincir adresini göstermesi.",
-    "Zayıf günler görünür kalır: sessiz gün sıfır gösterir; Arcade günü havuzun geri ödenen payını gösterir, kazanan tarafı kimse seçmediyse %100’ün altında."
+    "Zayıf günler görünür kalır: sessiz gün sıfır gösterir; Arcade günü havuzun geri ödenen payını gösterir, kazanan tarafı kimse seçmediyse %100'ün altında."
    ],
-   "prototip": "Rakamlar yalnız oyun sunucusunun defterinden gelir; hiçbir şey uydurulmaz ve adres gösterilmez. Bugün hâlâ doluyor; bir gün 00:00 UTC’de kapanınca yazılır.",
+   "prototip": "Rakamlar yalnız oyun sunucusunun defterinden gelir; hiçbir şey uydurulmaz ve adres gösterilmez. Bugün hâlâ doluyor; bir gün 00:00 UTC'de kapanınca yazılır.",
    "dengeler": [
     "Şirketin zayıf günleri herkese görünür."
    ]
@@ -47,7 +47,7 @@
    "baslik": "Satıştaki KEYS",
    "nedir": "Tasarım, henüz oyunda değil: Oyunun satıştaki kendi KEYS stoğu.",
    "nasil": [
-    "1 USDC'den geri alınan KEYS, reforge'a harcanan KEYS, Satoshi’s Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar komisyonları ve key olarak alınan ücretlerle dolar.",
+    "1 USDC'den geri alınan KEYS, reforge'a harcanan KEYS, Satoshi's Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar komisyonları ve key olarak alınan ücretlerle dolar.",
     "KEYS paketlerindeki %85 geri satış bu stoktan ödenir; böylece hazineden KEYS çıkmaz.",
     "Şirket kendi belirlediği fiyattan satar; sabit fiyat yok.",
     "Şirketin satış emirleri oyuncuların emirleriyle aynı sırada bekler."
@@ -88,10 +88,10 @@
   },
   "transparency.history": {
    "baslik": "Son 30 gün",
-   "nedir": "Her çubuk oyun defterinin kapanmış bir günü. Tasarım, henüz oyunda değil: her çubuğun bir günün geri alım bütçesi olması, gereken 1.875 USDC’ye karşı.",
+   "nedir": "Her çubuk oyun defterinin kapanmış bir günü. Tasarım, henüz oyunda değil: her çubuğun bir günün geri alım bütçesi olması, gereken 1.875 USDC'ye karşı.",
    "nasil": [
-    "Bir gün 00:00’dan 00:00’a (UTC) sürer ve kapanınca yazılır; süren gün ayrı gösterilir ve hâlâ dolduğu yazılır.",
-    "Tasarım, henüz oyunda değil: ihtiyaç için kesik çizgi, o gün dağıtılan KEYS’e eşit.",
+    "Bir gün 00:00'dan 00:00'a (UTC) sürer ve kapanınca yazılır; süren gün ayrı gösterilir ve hâlâ dolduğu yazılır.",
+    "Tasarım, henüz oyunda değil: ihtiyaç için kesik çizgi, o gün dağıtılan KEYS'e eşit.",
     "Hiç hareket olmayan gün sıfır gösterir; oyunun ilk defter kaydından önceki günlerin çubuğu yoktur. Tasarım, henüz oyunda değil: zayıf geri alım günleri için köz çubuklar.",
     "Dökümü için bir çubuğa dokun: defter kaydının her türü satır sayısıyla, ve günün imzası."
    ],

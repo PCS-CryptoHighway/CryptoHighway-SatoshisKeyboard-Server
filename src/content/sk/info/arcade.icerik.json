@@ -7,19 +7,19 @@
    "zincir": "both",
    "nedir": "Up or down rounds on live prices, a Fun module in prediction arcade format.",
    "nasil": [
-    "Today 12 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on BTC, ETH, SOL, JUP and PAXG, which appear only as live price references. KEYS and H2O pools aren’t in the game yet, and there are no stock pools.",
+    "Today 12 pools: 1-minute rounds on BTC and SOL, 5- and 15-minute rounds on BTC, ETH, SOL, JUP and PAXG, which appear only as live price references. KEYS and H2O pools aren't in the game yet, and there are no stock pools.",
     "The same virtual dollar balance as Fun and the manipulation mode.",
     "Its own leaderboard pays H2O and gold at the 00:00 UTC cutoff, like the Fun board. Design, not in the game yet: cosmetics and prestige NFTs. No KEYS.",
     "Chance is part of the fun."
    ],
-   "prototip": "On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn’t flowing shows OFFLINE and takes no entries. The Arcade board ranks today’s real profit, and the daily cutoff pays its top 100 in H2O and gold.",
+   "prototip": "On the game server: 12 pools on Binance markets, each on its own clock, shared by every player; a pool whose live price isn't flowing shows OFFLINE and takes no entries. The Arcade board ranks today's real profit, and the daily cutoff pays its top 100 in H2O and gold.",
    "urun": "Game server; the reward rule is written into the H2O program before it is locked.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
    "dengeler": [
-    "12 pools are open at once, and with the first release’s few players most of them stay shallow.",
-    "With no money barrier, many accounts can farm the Arcade’s H2O.",
-    "Jupiter’s license bans promoting gambling; written approval is sought before the closed beta."
+    "12 pools are open at once, and with the first release's few players most of them stay shallow.",
+    "With no money barrier, many accounts can farm the Arcade's H2O.",
+    "Jupiter's license bans promoting gambling; written approval is sought before the closed beta."
    ]
   },
   "arcade.round": {
@@ -33,7 +33,7 @@
     "Entry: 1 gold. Stake: $10, $50, $100 or $500 of virtual dollars from your shared balance; if either one is short, nothing is taken.",
     "The countdown and the odds moving as real players enter are the thrill."
    ],
-   "prototip": "Rounds run on the game server with the market’s live price read at the lock and at the close. If either price can’t be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.",
+   "prototip": "Rounds run on the game server with the market's live price read at the lock and at the close. If either price can't be read, the round is void and your stake and gold come back. An entry keeps your Daily Streak when its round locks.",
    "urun": "Settled with the live price: Binance for BTC, ETH, SOL, JUP and gold (PAXG); on-chain prices for KEYS and H2O.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -49,7 +49,7 @@
    "nasil": [
     "The moving line is the live price; the flat line is the lock price.",
     "“UP is ahead” means the price is above the lock right now; the result is fixed only at the close.",
-    "You can’t enter or leave a running round: stakes went in before the lock.",
+    "You can't enter or leave a running round: stakes went in before the lock.",
     "The lock price shows once the game server has locked the round."
    ],
    "prototip": "Lock and close prices are read on the game server at the lock and the close; while the round runs, your entry shows the lock price and the live price.",
@@ -62,13 +62,13 @@
    "zincir": "off-chain",
    "nedir": "Every real stake in the round sits in one pot.",
    "nasil": [
-    "The losers’ stakes go to the winners in proportion to what they put in. If no one picked the winning side, no bet was made: every stake comes back, and the gold entry stays spent.",
-    "Payout multiple = whole pool ÷ your side’s pool, stake included.",
-    "When the smaller side wins, it’s a jackpot.",
+    "The losers' stakes go to the winners in proportion to what they put in. If no one picked the winning side, no bet was made: every stake comes back, and the gold entry stays spent.",
+    "Payout multiple = whole pool ÷ your side's pool, stake included.",
+    "When the smaller side wins, it's a jackpot.",
     "If the close equals the lock price, everyone gets their stake back.",
     "No fee comes out of winnings (a real prediction market takes 1%; this game takes none)."
    ],
-   "prototip": "Only real players’ stakes, pooled on the game server: no crowd is added, and a side no one picked shows 0. The pool freezes at the lock and every multiple is written from it.",
+   "prototip": "Only real players' stakes, pooled on the game server: no crowd is added, and a side no one picked shows 0. The pool freezes at the lock and every multiple is written from it.",
    "urun": "Game server, virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"
@@ -81,7 +81,7 @@
     "Each line is a player, a side and a stake.",
     "The pool bar above holds the actual totals; the feed only shows the crowd moving."
    ],
-   "prototip": "The live entry feed isn’t in the game yet; the pool bar shows the real totals from the game server.",
+   "prototip": "The live entry feed isn't in the game yet; the pool bar shows the real totals from the game server.",
    "urun": "The game server streams entries, like the live trade feed in a prediction arcade.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module; prediction arcade (live trade feed)"
@@ -92,12 +92,12 @@
    "nedir": "Your latest Arcade entries and their results.",
    "nasil": [
     "Each line shows the pool, your side and stake, then “waiting for lock”, “running” or the profit.",
-    "Profit is the payout minus your stake; the 1 gold entry isn’t in it, and a refund shows $0.00.",
+    "Profit is the payout minus your stake; the 1 gold entry isn't in it, and a refund shows $0.00.",
     "“Wins in a row” counts your latest settled rounds back to the first loss or refund.",
     "Tap a line to open its pool."
    ],
    "prototip": "Your entries from the game server, newest first, 20 a page; “wins in a row” counts back from your latest settled round.",
-   "urun": "The game server’s round history.",
+   "urun": "The game server's round history.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module; First presentation (streaks and jackpot)"
   },
@@ -115,7 +115,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
    "dengeler": [
-    "PAXG’s price can drift from the metal it stands for."
+    "PAXG's price can drift from the metal it stands for."
    ]
   },
   "arcade.thin": {
@@ -124,9 +124,9 @@
    "nedir": "Design, not in the game yet: KEYS and H2O trade in thin pools.",
    "nasil": [
     "One big buy can move the price enough to decide a round.",
-    "The company’s for-sale KEYS stock also moves the KEYS price."
+    "The company's for-sale KEYS stock also moves the KEYS price."
    ],
-   "prototip": "These pools aren’t in the game yet: KEYS and H2O have no live price, and the Arcade lists only coins the game declares as live price references.",
+   "prototip": "These pools aren't in the game yet: KEYS and H2O have no live price, and the Arcade lists only coins the game declares as live price references.",
    "urun": "Planned, not read by the game server today: prices from thin on-chain pools through a swap router.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module",
@@ -140,9 +140,9 @@
    "nedir": "The last results of each pool, and how many in a row went the same way.",
    "nasil": [
     "“UP 3x” means the last three rounds all closed higher than they locked.",
-    "Past rounds don’t change the next one’s odds; the crowd often thinks they do."
+    "Past rounds don't change the next one's odds; the crowd often thinks they do."
    ],
-   "prototip": "The game server’s own settled rounds: only rounds real players entered count, and a void round counts for nothing.",
+   "prototip": "The game server's own settled rounds: only rounds real players entered count, and a void round counts for nothing.",
    "urun": "Game server round history.",
    "urunKarari": true,
    "kararRef": "Design doc · Arcade module"
@@ -150,13 +150,13 @@
   "arcade.board": {
    "baslik": "Arcade leaderboard",
    "zincir": "both",
-   "nedir": "Today’s Arcade profit, ranked.",
+   "nedir": "Today's Arcade profit, ranked.",
    "nasil": [
     "The window is the UTC day; it starts over at the 00:00 UTC cutoff.",
     "H2O and gold on the same steep 1/rank curve, paid to the top 100 at the cutoff: 400 H2O and 250 gold a day. Design, not in the game yet: cosmetics and prestige NFTs, like every Fun module.",
-    "Arcade profit never counts toward Ranked’s KEYS lanes."
+    "Arcade profit never counts toward Ranked's KEYS lanes."
    ],
-   "prototip": "On the game server: real players ranked by today’s settled profit, top 100; the daily cutoff pays them in H2O and gold.",
+   "prototip": "On the game server: real players ranked by today's settled profit, top 100; the daily cutoff pays them in H2O and gold.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Leaderboards and rewards"

@@ -110,7 +110,7 @@ describe('terminal ⓘ koda uyar', () => {
     expect(EN['terminal.battery'].prototip).toContain(`a Fun battery is ${gold} gold`);
     expect(TR['terminal.battery'].prototip).toContain(`Fun bataryası ${gold} gold`); // KARAR 59 a
     for (const k of ['terminal.side', 'terminal.battery']) {
-      expect(EN[k].prototip).toContain('Ranked isn’t open yet');
+      expect(EN[k].prototip).toContain('Ranked isn\'t open yet');
       expect(TR[k].prototip).toContain('Ranked henüz açık değil');
     }
   });

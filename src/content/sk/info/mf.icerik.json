@@ -10,10 +10,10 @@
     "Two keycaps of the same tier that touch become one keycap of the next tier: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
     "The birth of a Primal Ancient Legendary keycap gets a big celebration.",
     "The box is 6 keycaps wide and 9 high. When a keycap no longer fits, the box overflows and the game ends.",
-    "Fall speed follows BTC’s live 1-minute volatility: slow when the market is calm, fast when it moves.",
+    "Fall speed follows BTC's live 1-minute volatility: slow when the market is calm, fast when it moves.",
     "← and → move, ↓ falls faster, Space drops at once. On a phone, tap a column."
    ],
-   "prototip": "On the game server: every game is dealt from the server’s own seed and replayed move by move when it ends, against Binance’s live BTC price. Gold is credited for every finished game.",
+   "prototip": "On the game server: every game is dealt from the server's own seed and replayed move by move when it ends, against Binance's live BTC price. Gold is credited for every finished game.",
    "urun": "Game server checks the game; Binance price for the speed.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)",
@@ -31,7 +31,7 @@
     "Every keycap that moves is checked again, so one drop can set off a chain.",
     "Primal Ancient Legendary is the top tier: two of them just stay side by side."
    ],
-   "prototip": "The game server replays every merge when the game ends; a game whose moves don’t add up pays nothing.",
+   "prototip": "The game server replays every merge when the game ends; a game whose moves don't add up pays nothing.",
    "urun": "Game server.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)"
@@ -43,7 +43,7 @@
    "nasil": [
     "New keycaps fall as Standard 46%, Paragon 30%, Ancient 17% or Legendary 7% (in-game odds).",
     "Ancient Legendary and higher come from merges.",
-    "Each game deals its own seeded order; you can’t choose the next keycap."
+    "Each game deals its own seeded order; you can't choose the next keycap."
    ],
    "prototip": "Dealt by the game server from its own seed.",
    "urun": "Game server deals the keycaps.",
@@ -53,14 +53,14 @@
   "mf.speed": {
    "baslik": "Fall speed",
    "zincir": "off-chain",
-   "nedir": "BTC’s last minute sets how fast keycaps fall.",
+   "nedir": "BTC's last minute sets how fast keycaps fall.",
    "nasil": [
     "Range = (highest - lowest) ÷ last price over the last 60 seconds.",
     "One row takes 760 ms ÷ (1 + 10 × range in %), between 160 and 760 ms.",
     "A calm 0.02% minute: about 0.63 seconds a row. A 0.3% minute: 0.19 seconds."
    ],
-   "prototip": "Binance’s live BTC price, sampled every second. A game starts with the last 60 seconds already measured, and the game server checks your pace against the same samples when the game ends.",
-   "urun": "Binance’s live stream.",
+   "prototip": "Binance's live BTC price, sampled every second. A game starts with the last 60 seconds already measured, and the game server checks your pace against the same samples when the game ends.",
+   "urun": "Binance's live stream.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)",
    "dengeler": [
@@ -91,7 +91,7 @@
     "Your first merge that makes Ancient or higher always drops one (in-game rule).",
     "The cosmetic lands in your inventory as an in-game item when the game ends. Design, not in the game yet: converting it to an NFT with H2O."
    ],
-   "prototip": "On the game server: the roll happens while your game is replayed, from the server’s seed, and the cosmetic is added to your inventory when the game ends. A void game drops nothing.",
+   "prototip": "On the game server: the roll happens while your game is replayed, from the server's seed, and the cosmetic is added to your inventory when the game ends. A void game drops nothing.",
    "urun": "Game server rolls the drops.",
    "urunKarari": true,
    "kararRef": "Design doc · NFTs, items and cosmetics"
@@ -103,7 +103,7 @@
    "nasil": [
     "Two Primal keycaps touching make one.",
     "It pays 4,860 points before the chain multiplier and has a 60% cosmetic drop chance.",
-    "It can’t merge further and stays in the box."
+    "It can't merge further and stays in the box."
    ],
    "prototip": "Checked by the game server when it replays the game.",
    "urun": "Game server.",
@@ -113,14 +113,14 @@
   "mf.board": {
    "baslik": "Merge Fall board",
    "zincir": "both",
-   "nedir": "Today’s best Merge Fall score.",
+   "nedir": "Today's best Merge Fall score.",
    "nasil": [
     "Your best game of the day.",
     "Counts from 00:00 UTC and starts over at the next 00:00 UTC.",
     "Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
-    "Keyboards don’t play a part."
+    "Keyboards don't play a part."
    ],
-   "prototip": "On the game server: real players ranked by their best finished game today; the top 20 are shown. The daily cutoff doesn’t pay this board yet.",
+   "prototip": "On the game server: real players ranked by their best finished game today; the top 20 are shown. The daily cutoff doesn't pay this board yet.",
    "urun": "Game server; H2O from the H2O treasury program.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (Merge Fall)"

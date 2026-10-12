@@ -54,6 +54,14 @@
  * olarak korunur. `urun` satırı da buradan geçer — yalnız ad değişir, karar
  * aynı kalır; süpürme ve doğruluk düzeltmesi `urun`a hâlâ dokunmaz.
  *
+ * ═══ KESME TEK KARAKTER (Blok 206, KARAR 91) ══════════════════════════════
+ * Kesme işareti EN ve TR'de tek karakter: düz ' (U+0027). Prototip EN'i kıvrık
+ * ’ (U+2019) yazıyor; katalog markadan HEMEN ÖNCE `kesmeDuzle`den geçer (her
+ * dize alanı, `urun` dahil — kelime değil karakter değişir). `dogruluk.mjs`,
+ * `kapsam.mjs`, `urun-kaynak.mjs` `once`ları prototip metnine baktığı için
+ * kıvrık kalır; marka sözlüğü düzlenmiş metne bakar, kalıpları tek karakterdir.
+ * Kapsam kesme işaretidir; tırnak “ ” bu kuralın dışında (katalogda ‘ yok).
+ *
  * ⚠ KAYNAK SALT OKUNUR: kilitli klasör ve dondurulmuş klon YAZILMAZ.
  */
 import { register } from 'node:module';
@@ -239,11 +247,31 @@ function elYazisiGruplari(INFO, uretilenGruplar) {
           if (typeof x !== 'string' || !x.trim()) hatalar.push(`${k}.${a}: boş dize`);
           else if (supur(x) !== x) hatalar.push(`${k}.${a}: canlı dil süpürmesinden geçmemiş`);
           else if (markala(x, 'en', `${k}.${a}`) !== x) hatalar.push(`${k}.${a}: marka sözlüğünden geçmemiş`);
+          else if (x.includes(KIVRIK_KESME)) hatalar.push(`${k}.${a}: kıvrık kesme ’ (KARAR 91: düz ')`);
         }
       }
     }
   }
   return { gruplar, sayfa, hatalar };
+}
+
+/** KARAR 91 (Blok 206): kesme işareti tek karakter, düz '. */
+export const KIVRIK_KESME = '\u2019';
+const kesmeDuz = (v) =>
+  typeof v === 'string' ? v.split(KIVRIK_KESME).join("'")
+  : Array.isArray(v) ? v.map(kesmeDuz)
+  : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, kesmeDuz(x)]))
+  : v;
+/** Kataloğun her sayfası, yerinde. Dönen: değişen sayfa sayısı. */
+export function kesmeDuzle(katalog) {
+  let n = 0;
+  for (const kayitlar of Object.values(katalog)) {
+    for (const [k, s] of Object.entries(kayitlar)) {
+      const y = kesmeDuz(s);
+      if (JSON.stringify(y) !== JSON.stringify(s)) { kayitlar[k] = y; n++; }
+    }
+  }
+  return n;
 }
 
 export function supur(s) {
@@ -343,6 +371,9 @@ async function main() {
     urunSatiri++;
   }
 
+  // KARAR 91 (Blok 206): kesme tek karakter — markadan ÖNCE (sözlük kalıpları düz ' bekler).
+  const kesmeSayfa = kesmeDuzle(katalog);
+
   // Marka sözlüğü EN SON: süpürme, doğruluk düzeltmesi ve ek sayfalar bitmiş metne bakar.
   const markalanan = katalogMarkala(katalog, 'en');
 
@@ -363,6 +394,8 @@ async function main() {
     // SOR-J kararının değiştirdiği ürün satırı (Blok 180; `urun-kaynak.mjs`).
     kaynakAlan: kaynak.uygulanan,
     duzeltilenAlan: uygulanan,
+    // KARAR 91 (Blok 206): kıvrık kesmesi düzlenen sayfa.
+    kesmeSayfa,
     // Marka sözlüğünün değiştirdiği alan (KARAR 22 + 24; `marka/sozluk.json`).
     markaAlan: markalanan,
     // Prototipte karşılığı olmayan, elle yazılmış gruplar (çıkarıcı üretmez, denetler).

@@ -8,7 +8,7 @@
    "nedir": "Gerçek piyasa verisi, sanal para: üstteki şeridin anlamı.",
    "nasil": [
     "Bu oyunda gerçek para hareket etmez. Bakiyeler, gold ve pozisyonlar sanaldır.",
-    "Bitcoin fiyatı gerçektir: oyun sunucusu Binance’in canlı işlem akışını okur ve ekranına iter.",
+    "Bitcoin fiyatı gerçektir: oyun sunucusu Binance'in canlı işlem akışını okur ve ekranına iter.",
     "İlerlemen bu cihazda değil, oyun sunucusundaki hesabında durur."
    ],
    "prototip": "Beslemede taze fiyat yoksa şerit ÇEVRİMDIŞI der ve tuşlar bekler; hiçbir şey uydurulmaz.",
@@ -22,20 +22,20 @@
    "nasil": [
     "Efsane: Satoshi Bitcoin'i bu klavyede yazdı. Klavye karardı ve gücünü yitirdi.",
     "Tasarım, henüz oyunda değil: Quantum Reforge o gücü 7 kademede geri verir: Standard, Paragon, Ancient, Legendary, Ancient Legendary, Primal, Primal Ancient Legendary.",
-    "Kaldıraç bir kaydırıcı değil, ekipmandır. Bugün: Standard 1x ve First Strike için 5,0x’lik deneme Paragon +30.",
-    "Tasarım, henüz oyunda değil: her + seviye 0,1x ekler, 1x’ten 250x’e 2.490 seviye."
+    "Kaldıraç bir kaydırıcı değil, ekipmandır. Bugün: Standard 1x ve First Strike için 5,0x'lik deneme Paragon +30.",
+    "Tasarım, henüz oyunda değil: her + seviye 0,1x ekler, 1x'ten 250x'e 2.490 seviye."
    ],
-   "prototip": "Satoshi’s Keyboard Standard +0’ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve klavye reforge'u henüz oyun sunucusunda değil."
+   "prototip": "Satoshi's Keyboard Standard +0'ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve klavye reforge'u henüz oyun sunucusunda değil."
   },
   "landing.price": {
    "baslik": "Canlı BTC fiyatı",
    "nedir": "Gerçek Bitcoin fiyatı, işlem işlem.",
    "nasil": [
     "Kaynak: Binance toplu işlem akışı btcusdt@aggTrade.",
-    "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı kendi websocket’iyle uygulamaya gönderir; API anahtarı yok, cihazındaki hiçbir şey Binance ile konuşmaz.",
+    "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı kendi websocket'iyle uygulamaya gönderir; API anahtarı yok, cihazındaki hiçbir şey Binance ile konuşmaz.",
     "15 sn BTC fiyatı gelmezse ya da bağlantı koparsa ekran ÇEVRİMDIŞI olur; hiçbir şey uydurulmaz. First Strike tuşları taze fiyat dönene kadar bekler."
    ],
-   "prototip": "Binance toplu işlemleri; oyun sunucusu okur ve strike PnL’in için 500 ms’de bir örnekler.",
+   "prototip": "Binance toplu işlemleri; oyun sunucusu okur ve strike PnL'in için 500 ms'de bir örnekler.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz.",
     "Binance'in API'si ABD IP adreslerine kapalı."
@@ -47,7 +47,7 @@
    "nasil": [
     "Bugün: gördüğün her SK·AI satırını bir model değil insanlar yazmıştır ve yalnız gerçekten olanı söyler (canlı ya da çevrimdışı).",
     "Tasarım, henüz oyunda değil: piyasa okur, son bir saate kısa bir bakış, asla bir söz değil.",
-    "Tasarım, henüz oyunda değil: gerçek swap’lar ayrı bir kırmızı ekranda imzasız hazırlanır ve yalnız cüzdanında imzalanır.",
+    "Tasarım, henüz oyunda değil: gerçek swap'lar ayrı bir kırmızı ekranda imzasız hazırlanır ve yalnız cüzdanında imzalanır.",
     "Kendi başına hiçbir şeyi açmaz, kapatmaz, imzalamaz. Tetiği hep sen çekersin.",
     "Tasarım, henüz oyunda değil: kapsamı klavyenin kademesiyle büyür; niteliği herkes için aynı kalır."
    ],

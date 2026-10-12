@@ -17,16 +17,16 @@
   },
   "strike.trial": {
    "baslik": "Deneme Paragon",
-   "nedir": "First Strike’ın için ödünç bir Paragon klavye.",
+   "nedir": "First Strike'ın için ödünç bir Paragon klavye.",
    "nasil": [
     "Paragon: metal kenar ve tuşlar arasında soluk kehribar sızıntısı.",
     "Paragon +30 kaldıracı 5,0x'te sabitler. Kaldıraç klavyeden gelir, kaydırıcıdan değil.",
     "Yalnız bu strike için ödünç: senin değil; satılamaz, reforge edilemez.",
-    "Tasarım, henüz oyunda değil: 10. dakikada Ancient, 20. dakikada Legendary’li 30 dakikalık deneme."
+    "Tasarım, henüz oyunda değil: 10. dakikada Ancient, 20. dakikada Legendary'li 30 dakikalık deneme."
    ],
    "prototip": "Oyun sunucusu First Strike'ı Paragon +30'un sabit 5,0x'iyle açar. 30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz oyunda değil.",
    "dengeler": [
-    "Tasarım, henüz oyunda değil: yeni oyuncu Ranked’e yine Standard klavyeyle, en çok 2x ile girer."
+    "Tasarım, henüz oyunda değil: yeni oyuncu Ranked'e yine Standard klavyeyle, en çok 2x ile girer."
    ]
   },
   "strike.pnl": {
@@ -69,7 +69,7 @@
    "nasil": [
     "Yalnız gerçek oyuncular, her biri en iyi strike'ıyla; senin strike'ın kapandığı ana kadar ölçülür. Senden başka vuran yoksa tablo bunu söyler.",
     "Bu First Strike tablosu hiçbir şey ödemez. Tasarım, henüz oyunda değil: 00:00 UTC kesiminde sıraya göre ödeyen günlük tablolar.",
-    "Tasarım, henüz oyunda değil: H2O, gold, kozmetik ve prestij NFT’si ödeyen Fun liderlik tabloları; KEYS yalnız Ranked’in kripto piyasasından."
+    "Tasarım, henüz oyunda değil: H2O, gold, kozmetik ve prestij NFT'si ödeyen Fun liderlik tabloları; KEYS yalnız Ranked'in kripto piyasasından."
    ],
    "prototip": "Oyun sunucusunda gerçek oyuncuların sonuçlanan strike'larından hesaplanır. Canlı oyuncu sayısı şu an bağlı oyunculardır; okunamazsa gösterilmez."
   }

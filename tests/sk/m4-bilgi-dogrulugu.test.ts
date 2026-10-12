@@ -173,18 +173,18 @@ describe('B3 — kesim kaynağı ↔ ⓘ', () => {
     expect(EN['arcade.board'].prototip).toMatch(/daily cutoff pays them in H2O and gold/);
     expect(EN['boards.play'].nedir).toMatch(/pays two/);
     for (const k of ['craft.cutoff', 'arcade.page', 'arcade.board']) {
-      expect(metin(EN[k])).not.toMatch(/pays nothing|No rewards are paid yet|rewards aren’t in the game yet/);
+      expect(metin(EN[k])).not.toMatch(/pays nothing|No rewards are paid yet|rewards aren't in the game yet/);
       expect(metin(TR[k])).not.toMatch(/ödeme yapmaz|Henüz ödül ödenmez|ödül ödenmez/);
     }
   });
   it.each(['lfa.board', 'mf.board', 'arena.board'])('%s sıralar ama ödenmez', (k) => {
     expect(EN[k].prototip).toMatch(/^On the game server: real players ranked/);
-    expect(EN[k].prototip).toMatch(/The daily cutoff doesn’t pay this board yet\.$/);
+    expect(EN[k].prototip).toMatch(/The daily cutoff doesn't pay this board yet\.$/);
     expect(TR[k].prototip).toMatch(/Günlük kesim bu tabloya henüz ödemez\.$/);
     expect(EN[k].nasil!.filter((s) => /H2O and gold for the top 100/.test(s)).every((s) => s.startsWith(EN_TASARIM))).toBe(true);
   });
   it('boards.play: dört tahta sıralar, ödenmez', () => {
-    expect(EN['boards.play'].prototip).toMatch(/The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today’s players but aren’t paid yet/);
+    expect(EN['boards.play'].prototip).toMatch(/The manipulation mode, LFA, Merge Fall and PvP Arena boards rank today's players but aren't paid yet/);
   });
 });
 
@@ -201,8 +201,8 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
       expect(TR[k].nedir.startsWith(TR_TASARIM)).toBe(false);
       expect(metin(EN[k])).not.toMatch(/refuses/);
     }
-    expect(EN['lfa.plus'].prototip).toMatch(/^On the game server: the gold is taken first, then one roll of Quantum Reforge’s verifiable dice; a failed attempt keeps the item as it was/);
-    expect(EN['lfa.reforge'].prototip).toMatch(/^On the game server: the gold is taken first, then two rolls of Quantum Reforge’s verifiable dice; the item’s reforge count goes up by one/);
+    expect(EN['lfa.plus'].prototip).toMatch(/^On the game server: the gold is taken first, then one roll of Quantum Reforge's verifiable dice; a failed attempt keeps the item as it was/);
+    expect(EN['lfa.reforge'].prototip).toMatch(/^On the game server: the gold is taken first, then two rolls of Quantum Reforge's verifiable dice; the item's reforge count goes up by one/);
     expect(TR['lfa.plus'].prototip).toMatch(/^Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı bir kez atılır/);
     expect(TR['lfa.reforge'].prototip).toMatch(/^Oyun sunucusunda: önce gold alınır, sonra Quantum Reforge'un doğrulanabilir zarı iki kez atılır/);
     // Sayfada yalnız NFT tasarım kalır; + / reforge ve seri no gerçek.
@@ -223,7 +223,7 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect(EN['arena.rewards'].nasil![1]).toBe('The winner gets an epic cosmetic, 2nd and 3rd a rare one, added to the inventory when the royale ends.');
     expect(EN['arena.rewards'].nedir).toMatch(/^Gold for every match and cosmetics for the royale podium\./);
     expect(EN['arena.page'].nasil![4]).toMatch(/^Rewards today: gold for every match and cosmetics for the royale podium\./);
-    for (const k of ['arena.rewards', 'arena.page']) expect(metin(EN[k])).not.toMatch(/no cosmetic is given|Podium cosmetics .* aren’t paid/);
+    for (const k of ['arena.rewards', 'arena.page']) expect(metin(EN[k])).not.toMatch(/no cosmetic is given|Podium cosmetics .* aren't paid/);
   });
   it('düello piyasası: kuyrukta BTC/ETH/SOL seçimi ya da 10 dk rotasyon; rövanş (S5-c′)', () => {
     expect(kaynak('src/features/sk-arena/queue.ts')).toMatch(/DUELLO_PIYASALARI/);
@@ -240,13 +240,13 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect(kaynak('package.json')).not.toMatch(/@solana\/web3\.js|@metaplex/);
     expect(EN['bar.wallet'].nasil![0].startsWith(EN_TASARIM)).toBe(true);
     expect(EN['bar.wallet'].prototip).toMatch(/There is no wallet address yet, and nothing is read or signed on-chain\./);
-    expect(EN['bar.h2o'].prototip).toMatch(/The Solana token isn’t in the game yet\./);
-    expect(EN['craft.cutoff'].nasil![0]).toMatch(new RegExp(`${EN_TASARIM} KEYS and H2O landing in the winner’s on-chain wallet`));
+    expect(EN['bar.h2o'].prototip).toMatch(/The Solana token isn't in the game yet\./);
+    expect(EN['craft.cutoff'].nasil![0]).toMatch(new RegExp(`${EN_TASARIM} KEYS and H2O landing in the winner's on-chain wallet`));
   });
-  it('wallet.keys KEYS’i anlatır (orkestra 2026-10-02): oyun içi key defteri, yalnız kesim basar, KEYS şeridi bağlı değil', () => {
+  it('wallet.keys KEYS\'i anlatır (orkestra 2026-10-02): oyun içi key defteri, yalnız kesim basar, KEYS şeridi bağlı değil', () => {
     expect(KEY_PER_KEYS).toBe(100_000_000);
-    expect(EN['wallet.keys'].baslik).toBe('KEYS · Satoshi’s Keys');
-    expect(TR['wallet.keys'].baslik).toBe('KEYS · Satoshi’s Keys');
+    expect(EN['wallet.keys'].baslik).toBe('KEYS · Satoshi\'s Keys');
+    expect(TR['wallet.keys'].baslik).toBe('KEYS · Satoshi\'s Keys');
     expect(EN['wallet.keys'].nasil![0]).toContain(`1 KEYS = ${KEY_PER_KEYS.toLocaleString('en-US')} key`);
     const yasak = /KEYS_FORBIDDEN_SOURCES[^;]*new Set\(\[([^\]]+)\]/.exec(kaynak('src/features/memoryCore/economy.service.ts'))![1];
     for (const k of ['IAP', 'TOPUP', 'CARAVAN', 'AD_SSV']) expect(yasak).toContain(`'${k}'`);
@@ -259,7 +259,7 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     // KARAR 79 (c): kesirli KEYS tutarı ⓘ'de tek biçimleyicinin 4 hanesiyle
     const keys = (k: number) => keysMetni(Math.round(k * KEY_PER_KEYS), 'en');
     expect(EN['wallet.keys'].nasil![2]).toBe(
-      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard’s ${STANDARD_STEPS} levels cost none) and on packs: ${keys(sc.price.keys)} for a ${sc.name}, ${keys(co.price.keys).replace(' KEYS', '')} for a ${co.name}, plus a ${keys(sc.chainFee.keys)} fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company’s stock for sale.`,
+      `Spent today on Quantum Reforge steps from the Paragon transformation on (Standard's ${STANDARD_STEPS} levels cost none) and on packs: ${keys(sc.price.keys)} for a ${sc.name}, ${keys(co.price.keys).replace(' KEYS', '')} for a ${co.name}, plus a ${keys(sc.chainFee.keys)} fee; spent KEYS leave your balance for good. Packs show the KEYS column only while a ranking that pays KEYS is open. Design, not in the game yet: spent KEYS joining the company's stock for sale.`,
     );
     // KARAR 55: "yalnız KEYS ödeyen sıralama açıkken" cümlesi koda bağlı — tek yüklem, katalog onu okur.
     expect(kaynak('src/features/sk-kesim/kesim.kaynak.ts')).toMatch(/export async function keysKazanilir\(\): Promise<boolean>/);
@@ -276,11 +276,11 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
 
 // ── B5 ────────────────────────────────────────────────────────────────────
 describe('B5 — H2O: paketlerde harcanır, IAP ile satılır', () => {
-  it('iki ondalık (para.rules H2O_UNIT_SCALE) · satılmaz · H2O ile geri alım (wallet.keys’ten taşındı)', () => {
+  it('iki ondalık (para.rules H2O_UNIT_SCALE) · satılmaz · H2O ile geri alım (wallet.keys\'ten taşındı)', () => {
     expect(kaynak('src/features/sk-cekirdek/para.rules.ts')).toMatch(/H2O_UNIT_SCALE = 100/);
     expect(EN['bar.h2o'].prototip).toMatch(/kept in hundredths and shown with two decimals, like 1\.25 H2O/);
     expect(TR['bar.h2o'].prototip).toMatch(/iki ondalıkla gösterilen oyun içi bir bakiye, örneğin 1,25 H2O/);
-    expect(EN['bar.h2o'].prototip).toMatch(/it can’t be sold to other players or on the Item Terminal/);
+    expect(EN['bar.h2o'].prototip).toMatch(/it can't be sold to other players or on the Item Terminal/);
     expect(EN['bar.h2o'].prototip).toMatch(/a pack opened with H2O sells back in H2O/);
   });
   it('harcama yeri koddan (paket ücreti H2O düşer)', () => {
