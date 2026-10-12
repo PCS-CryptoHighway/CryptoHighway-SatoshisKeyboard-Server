@@ -210,10 +210,11 @@ describe('Blok 166 · C — çoğul', () => {
     expect(tablo.map(([k, o]) => t('tr', k, o))).toEqual(tablo.map(([, , b]) => b));
   });
 
-  it('C4 TR `_one` satırları onaysız defterinde (yazan onaylamaz); `_other` = okunmuş eski TR, defterde değil', () => {
+  it('C4 TR `_one` satırları Blok 204 okudu (§E 8/8 ONAY), Blok 206 defterden çıkardı; `_other` hiç defterde değil', () => {
+    // 166'da yazanın satırıydı (KARAR 81) → defterdeydi; taze okuma `DENETIM-TR-ONAY-4-2026-10-12` §E.
     const d: string[] = man.onaysiz.tr;
     const bir = Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_one`);
-    expect(bir.filter((b) => !d.includes(b))).toEqual([]);
+    expect(bir.filter((b) => d.includes(b))).toEqual([]);
     expect(Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
   });
 

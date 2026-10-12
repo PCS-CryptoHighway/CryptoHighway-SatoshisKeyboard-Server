@@ -63,16 +63,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "arcade:tahta.oyuncu_one",
-    "arcade:tahta.tur_one",
-    "boards:puan_one",
-    "ors:adalet.atis_one",
-    "ors:adalet.tutuyor_one",
-    "ors:adalet.tutmuyor_one",
-    "ors:merdiven.seviye_one",
-    "train:p02.olcum_one"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
