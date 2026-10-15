@@ -166,7 +166,7 @@ export const RITIM_TANIMLARI: readonly RitimTanimi[] = [
     saatSembolu: 'getSeasonHome',
     saatDosyasi: 'src/features/season/season.service.ts',
     // `endsAt` bir kez yazılır ve ASLA uzatılmaz (dürüst-pencere kanonu).
-    enSaat: 'Turns at the season’s end date. That date was written once and is never moved.',
+    enSaat: "Turns at the season's end date. That date was written once and is never moved.",
     trSaat: 'Sezonun bitiş tarihinde döner. O tarih bir kez yazıldı ve asla oynatılmaz.',
   },
   {
@@ -882,7 +882,7 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'gun-kapanisi',
     enMetin:
-      'DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest ' +
+      "DAY CLOSED. Today's work was offered to four permanent counters: longest streak, longest " +
       'chain, peak effort, sealed ranks. Whatever passed its record kept it.',
     trMetin:
       'GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun Streak, en uzun zincir, ' +
