@@ -16,7 +16,8 @@ Onay 25 (10/10 ONAY): K12 boş i18n listesine, L7 onay 25 geri alınır. Blok 28
 künye TR (`tests/sk/realize-kunye-289.test.ts` + guard T4–T6) · C6 kontrol; L2 · L6 · L7 · C3 çapası 289'un
 7 alanlı listesine (`"tr": [` başına ekler; C3 ilk iki satırın sırası). Blok 289 eki: Z10–Z13 seed + site
 T5 · T6 · C7 kontrol. Eki 2: Z14–Z17 site T1 · T3 · T7 · C8 kontrol.
-Eki 3: Z18–Z20 site eşya kodu (`tests/app/site-esya-kodu-289.test.ts` + guard T8) · C9 kontrol.
+Onay 32: Z3 · Z8 · C3 yeni hâl, Z22 onay 32 geri alınır; Z23 · Z24 seed T7 item (+ `tr-pano` istisna baytı).
+Eki 3: Z18–Z21 site eşya kodu (`tests/app/site-esya-kodu-289.test.ts` + guard T8) · C9 kontrol.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -44,6 +45,7 @@ JEST = {
     "realize": "tests/sk/realize-kunye-289.test.ts",
     "kod": "tests/app/site-esya-kodu-289.test.ts",
     "sayfa": "tests/app/site-pages.test.ts",
+    "pano": "tests/sk/tr-pano.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -205,7 +207,7 @@ MUTASYONLAR = [
      "yani hiçbir eşya ve", "yani hiçbir ULTIMATE_MASTER ve", {"kod", "realize", "islem", "islemGuard"}),
     # ── onay 32 eki: seed T7 item (KARAR 94) ──
     ("Z23", "KIRMIZI", "seed · ITM_009 item geri", SEED,
-     "ITM_009: 'Tahtadan eşya siler.',", "ITM_009: 'Tahtadan item siler.',", {"realize", "islem", "islemGuard"}),
+     "ITM_009: 'Tahtadan eşya siler.',", "ITM_009: 'Tahtadan item siler.',", {"realize", "islem", "islemGuard", "pano"}),
     ("Z24", "KIRMIZI", "seed · GAME_TR'ye büyük harf Item girer (T7 GAME_TR de tarar)", SEED,
      "'Arenada dur. Darbe al, darbe ver.'", "'Arenada dur. Item al, darbe ver.'", {"realize", "islem", "islemGuard"}),
     ("C9", "YEŞİL", "kontrol: büyük harfli tek sözcük (FUN) kod sayılmaz", SITE,
