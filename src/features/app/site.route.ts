@@ -81,12 +81,12 @@ const HOW = {
     ogTitle: 'CryptoHighway — tek döngü, dört dönüş.',
     h1: 'Tek döngü. Dört dönüş.',
     lede:
-      'Çoğu trading oyunu sana zengin olma hissini satar. Bu oyun, o hissi koruyup koruyamayacağını belirleyen şeyi antrene ediyor: baskı altında dikkat. Mekanizmanın tamamı aşağıda — mecaz yok.',
+      'Çoğu işlem oyunu sana zengin olma hissini satar. Bu oyun, o hissi koruyup koruyamayacağını belirleyen şeyi antrene ediyor: baskı altında dikkat. Mekanizmanın tamamı aşağıda — mecaz yok.',
     steps: [
       [
         '01',
         'ANTRENMAN — LFA',
-        "Bir tap-chain dōjō'su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir item ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.",
+        "Bir tap-chain dōjō'su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir eşya ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.",
       ],
       [
         '02',
@@ -217,15 +217,15 @@ const FOUNDERS = {
   tr: {
     title: 'Kurucular — CryptoHighway',
     metaDesc:
-      'İlk 10.000 hesap 3.000 Gold, üç master item ve ömür boyu Basic ile geliyor. Sunucuda sayılıyor.',
+      'İlk 10.000 hesap 3.000 Gold, üç Master eşya ve ömür boyu Basic ile geliyor. Sunucuda sayılıyor.',
     ogTitle: 'CryptoHighway — ilk on bin.',
     h1: 'İlk on bin.',
     lede:
-      'Üç bin Gold, üç master item ve ömür boyu Basic — bir kurucu hesabı bununla başlıyor. Bir indirim değil, parayla atlanabilen bir sıra hiç değil: sabit sayıda koltuk, kayıt anında sunucu tarafından sayılıyor, sonra bitiyor.',
+      'Üç bin Gold, üç Master eşya ve ömür boyu Basic — bir kurucu hesabı bununla başlıyor. Bir indirim değil, parayla atlanabilen bir sıra hiç değil: sabit sayıda koltuk, kayıt anında sunucu tarafından sayılıyor, sonra bitiyor.',
     getHead: 'SENİNLE BİRLİKTE GELEN',
     get: [
       ['3.000 Gold', 'İlk girişinde doğrudan hesaba.'],
-      ['Üç master item', 'FIRE_MASTER, KEYBOARD ve REFINE_MASTER — döngünün etrafında kurulduğu teçhizat.'],
+      ['Üç Master eşya', 'FIRE_MASTER, KEYBOARD ve REFINE_MASTER — döngünün etrafında kurulduğu teçhizat.'],
       ['Ömür boyu Basic', 'Giriş aboneliği, kalıcı olarak veriliyor. Deneme değil, ilk ay değil.'],
     ],
     countHead: 'SAYIM NASIL İŞLİYOR',

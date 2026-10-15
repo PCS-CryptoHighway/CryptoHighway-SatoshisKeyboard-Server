@@ -15,7 +15,7 @@ Blok 241 eki 3 (KARAR 103 + onay 20): K1–K12 TR işlem sözü (`tests/sk/islem
 Onay 25 (10/10 ONAY): K12 boş i18n listesine, L7 onay 25 geri alınır. Blok 289: Z1–Z9 realize = kapat ·
 künye TR (`tests/sk/realize-kunye-289.test.ts` + guard T4–T6) · C6 kontrol; L2 · L6 · L7 · C3 çapası 289'un
 7 alanlı listesine (`"tr": [` başına ekler; C3 ilk iki satırın sırası). Blok 289 eki: Z10–Z13 seed + site
-T5 · T6 · C7 kontrol.
+T5 · T6 · C7 kontrol. Eki 2: Z14–Z17 site T1 · T3 · T7 · C8 kontrol.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -176,6 +176,18 @@ MUTASYONLAR = [
      "CryptoHighway'de paranın", "CryptoHighway\u2019de paranın", {"realize", "islem", "islemGuard"}),
     ("Z13", "KIRMIZI", "istisna dar · ITM_003 mecaz değeri değişince istisna düşer", SEED,
      "'Sokakta dövülmüş. Sade. Etkili.'", "'Sokakta dövülmüş. Sade.'", {"realize", "islem", "islemGuard"}),
+    # ── Blok 289 eki 2: site TR T1 · T3 · T7 ──
+    ("Z14", "KIRMIZI", "site · giriş trading oyunu geri", SITE,
+     "'Çoğu işlem oyunu sana", "'Çoğu trading oyunu sana", {"realize", "islem", "islemGuard"}),
+    ("Z15", "KIRMIZI", "site · adım 01 hiçbir item geri", SITE,
+     "yani hiçbir eşya ve", "yani hiçbir item ve", {"realize", "islem", "islemGuard"}),
+    ("Z16", "KIRMIZI", "site · founders büyük harf İtem ek takılı (İtemler) yakalanır", SITE,
+     "['Üç Master eşya', ", "['Üç Master İtemler', ", {"realize", "islem", "islemGuard"}),
+    ("Z17", "KIRMIZI", "site · barter dışı takas mecazı girer", SITE,
+     "'Çoğu işlem oyunu sana", "'Çoğu takas oyunu sana", {"realize", "islem", "islemGuard"}),
+    ("C8", "YEŞİL", "kontrol: site EN item serbest (T7 yalnız TR)", SITE,
+     "three master items and Basic for life. Counted on the server.'",
+     "three master items and Basic for life. Counted on the server, item by item.'", set()),
     ("C7", "YEŞİL", "kontrol: site EN forge sözü serbest (T5 · T6 yalnız TR blokları)", SITE,
      "'FEEL — it hurts more',", "'FEEL — it hurts more, forged',", set()),
     ("C6", "YEŞİL", "kontrol: realized sıfatı «gerçekleşen» künye TR'de serbest (T4 dar)", "src/features/items/kunye/kunye.katalog.ts",
