@@ -17,6 +17,8 @@
  *   N4 Blok 241 eki durumu: onay 14'ün 15 ONAY'ı listede yok; 2 DÜZELT + strike
  *      ikinci başlangıç yolu listede ve metinleri §A ile bayt bayt
  *   N5 araç `--denetle` aynı hükmü verir (rc 0)
+ *   N6 onay 20 (`DENETIM-TR-ONAY-20-SERVER-2026-10-15.md` §A, 517c5f9c): defterin 10 alanının 10'u ONAY →
+ *      listede yok, mühürleri yerinde (onay = okuyanın satırı listeden çıkarması; mühür değişmez)
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -46,6 +48,14 @@ function katalog(): Map<string, string> {
   }
   return m;
 }
+
+/** Onay 20 §A #1–#10 — 517c5f9c'deki `onaysiz.tr`nin tamamı, hepsi ONAY. */
+const ONAY_20 = [
+  'agent:agent.realtx.nasil[3]', 'arcade:arcade.board.prototip', 'arcade:arcade.history.nasil[2]',
+  'arcade:arcade.history.prototip', 'arcade:arcade.streak.prototip', 'bar:bar.trial.prototip',
+  'boards:boards.play.prototip', 'lfa:lfa.focus.nasil[1]', 'strike:strike.trial.prototip',
+  'train:train.ders.p02.nasil[4]',
+];
 
 const defter = () => JSON.parse(fs.readFileSync(DEFTER, 'utf8')) as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
 
@@ -77,7 +87,7 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(bozuk).toEqual([]);
   });
 
-  test('N4 onay 14 uygulandı: 15 ONAY çıktı, 2 DÜZELT + strike ikinci yol defterde, metinler §A', () => {
+  test('N4 onay 14 uygulandı: 15 ONAY çıktı; 2 DÜZELT + strike ikinci yol metinleri §A (onay 20\'de ONAY → N6)', () => {
     const liste = defter().onaysiz.tr;
     for (const y of [
       'strike:strike.trial.nasil[3]', 'terminal:terminal.equip.prototip', 'terminal:terminal.leaderboard.nasil[1]',
@@ -86,7 +96,6 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       'overlay:overlay.trialend.prototip', 'arena:arena.page.dengeler[0]', 'arena:arena.duel.nasil[0]',
       'lfa:lfa.focus.dengeler[0]', 'terminal:terminal.leverage.prototip',
     ]) expect(liste).not.toContain(y);
-    for (const y of ['bar:bar.trial.prototip', 'lfa:lfa.focus.nasil[1]', 'strike:strike.trial.prototip']) expect(liste).toContain(y);
     const k = katalog();
     expect(k.get('bar:bar.trial.prototip')).toBe(
       "First Strike, Paragon +30'u yalnız o strike için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
@@ -98,6 +107,14 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(k.get('strike:strike.trial.prototip')).toMatch(/uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa\.$/);
     const en = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info/strike.icerik.json'), 'utf8')).sayfalar['strike.trial'].prototip;
     expect(en).toMatch(/finishes the awakening, or connects after it, and only once the game server has switched the trial on for you\.$/);
+  });
+
+  test('N6 onay 20: 10/10 ONAY listeden çıktı, mühürleri yerinde', () => {
+    const d = defter();
+    for (const y of ONAY_20) {
+      expect(d.onaysiz.tr).not.toContain(y);
+      expect(d.muhur.tr[y]).toMatch(/^[0-9a-f]{12}$/);
+    }
   });
 
   test('N5 araç --denetle yeşil', () => {

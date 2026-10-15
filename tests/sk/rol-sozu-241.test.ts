@@ -8,7 +8,7 @@
  *      kilitli kalır.
  *   R3 KARAR 98 — EN "tap" → TR "dokun" (`train.ders.p02.nasil[4]` "Aç'a dokun")
  *   R4 KARAR 101 — EN "settled" tur/kâr → TR "sonuçlanmış" (arcade 4 + boards.play 1); "kapanmış"/"uzlaşan" o rolde 0
- *   R5 yeni TR satırları ⓘ TR onay defterinde (Blok 241 eki (2))
+ *   R5 yeni TR satırları ⓘ TR onay defterine girdi (Blok 241 eki (2)); onay 20 7/7 ONAY → listeden çıktı, mühür yerinde
  */
 import fs from 'fs';
 import path from 'path';
@@ -57,12 +57,16 @@ describe('Blok 241 eki 2 · ⓘ TR rol sözü (KARAR 98 · 99 · 101)', () => {
     expect(alan('boards', 'boards.play', 'prototip')).toContain('kapanan Fun pozisyonları');
   });
 
-  test('R5 yeni TR satırları onay defterinde', () => {
-    const liste: string[] = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info-tr-onay.json'), 'utf8')).onaysiz.tr;
+  test('R5 yeni TR satırları okundu: onay 20 ONAY → listede yok, mühür yerinde', () => {
+    const d = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info-tr-onay.json'), 'utf8'));
+    const liste: string[] = d.onaysiz.tr;
     for (const y of [
       'agent:agent.realtx.nasil[3]', 'train:train.ders.p02.nasil[4]',
       'arcade:arcade.history.nasil[2]', 'arcade:arcade.history.prototip', 'arcade:arcade.streak.prototip',
       'arcade:arcade.board.prototip', 'boards:boards.play.prototip',
-    ]) expect(liste).toContain(y);
+    ]) {
+      expect(liste).not.toContain(y);
+      expect(d.muhur.tr[y]).toMatch(/^[0-9a-f]{12}$/);
+    }
   });
 });
