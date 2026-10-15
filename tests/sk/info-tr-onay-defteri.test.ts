@@ -176,11 +176,17 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
-    // Blok 352 (KARAR 114) LASER adı 4 TR alanı yazdı → defterde tam bu 4 (`lfk-ad` L7)
+    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı → defterde tam bu 10 (`lfk-ad` L7 · L8)
     expect(d.onaysiz.tr).toEqual([
+      'ch:ch.activity.modules.nasil[1]',
+      'lfa:lfa.board.nasil[0]',
+      'lfa:lfa.board.nasil[3]',
       'lfa:lfa.drops.nasil[0]',
+      'lfa:lfa.drops.nasil[3]',
       'lfa:lfa.grade.nasil[0]',
       'lfa:lfa.page.nasil[0]',
+      'lfa:lfa.page.prototip',
+      'lfa:lfa.powers.nedir',
       'lfa:lfa.reflex.baslik',
     ]);
     expect(k.get('manip:manip.board.prototip')).toBe(

@@ -2385,7 +2385,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.',
-        sonra: 'On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.',
+        sonra: 'On the game server: LASER runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.',
       },
       nasil: {
         once: [
@@ -2424,7 +2424,7 @@ export const DUZELTMELER = {
           'LASER: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
           'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
           'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
-          'Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
+          'Until you get your first LFK item, your next LASER drop roll is a sure item (in-game rule). Focus sessions roll normally.',
         ],
       },
       prototip: {
@@ -2459,6 +2459,16 @@ export const DUZELTMELER = {
           'S from 85%, A from 70%, B from 50%, C below.',
           'Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing.',
         ],
+      },
+    },
+  },
+
+  'lfa.powers': {
+    kod: 'KARAR 114 a: küçük harf "reflex runs" koşunun adı olarak → "LASER runs" (Blok 352 eki)',
+    alanlar: {
+      nedir: {
+        once: 'Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in reflex runs, Lock-on in focus sessions, Lucky Strike in both.',
+        sonra: 'Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in LASER runs, Lock-on in focus sessions, Lucky Strike in both.',
       },
     },
   },
@@ -2624,10 +2634,10 @@ export const DUZELTMELER = {
           'Keyboards don’t change a reflex score; items do. A focus score rides your keyboard’s leverage.',
         ],
         sonra: [
-          'Your best reflex run or focus session of the day.',
+          'Your best LASER run or focus session of the day.',
           'Counts from 00:00 UTC and starts over at the next 00:00 UTC.',
           'Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
-          'Keyboards don’t change a reflex score; items do. Design, not in the game yet: a focus score riding your keyboard’s leverage.',
+          'Keyboards don’t change a LASER score; items do. Design, not in the game yet: a focus score riding your keyboard’s leverage.',
         ],
       },
     },

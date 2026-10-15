@@ -29,6 +29,13 @@
  *     nasil[0]). Bu rolde "REFLEX · REFLEKS · Reflex run · Refleks koşu- · Reflex: · Refleks:" 0 (SK ⓘ +
  *     SK i18n). Küçük harf betimleme ("reflex game" / «refleks oyunu» / "reflex runs") ve cins ad
  *     "laser" / «lazer» KALIR. Yeni 4 TR alanı onaysız defterde (KARAR 81).
+ *  L8 LASER küçük harf rolü (352 eki, KARAR 114 a): gövdede koşunun ADI olarak duran "reflex run(s) / reflex
+ *     drop / reflex score" ve «refleks koşu- / refleks düşüş / refleks puan-» → "LASER …" / «LASER …»
+ *     (`lfa.page.prototip` · `lfa.drops.nasil[3]` · `lfa.powers.nedir` · `lfa.board.nasil[0]` · `nasil[3]` +
+ *     `ch.activity.modules.nasil[1]`; orada "LFA" de SK modülü olarak "LFK" olur, yoksa "LFA LASER" CH oyununun
+ *     adı okunurdu). SK LFK ⓘ + ch ⓘ + SK i18n'de bu rol 0. KALAN (adıyla, betimleme): "a reflex game" /
+ *     «refleks oyunu» (`lfa.page.nedir`, CH `ch.activity.lfa.nedir`) · "reflex rewards" / «refleks ödülleri»
+ *     (`lfa.page.dengeler[0]`: refleks hızını ödüllendiren ödül, bot kıyası) · «reflekslerin» (ajan sözlüğü).
  *
  * Kod adı (`lfa` anahtar/slug/rota, `lfaPlayed`, `lfaH2OPool`) DEĞER değil →
  * bakılmaz; göç yok, eksiltme yok. Hukuki metin (`legal.route.ts`) CH LFA'yı
@@ -48,6 +55,8 @@ const EN_BILGI = 'src/content/sk/info/lfa.icerik.json';
 const TR_BILGI = 'src/content/sk/info-tr/lfa.icerik.tr.json';
 const CIZILEN = ['baslik', 'nedir', 'nasil', 'prototip', 'dengeler'];
 const ESKI = /\bLFA\b|Laser Focus Again/;
+/** KARAR 114 a (352 eki): küçük harfle koşunun adı olarak duran "reflex" — betimleme ("reflex game", "reflex rewards") serbest. */
+const KUCUK_AD = /\breflex (?:runs?|drop|score)\b|\brefleks (?:koşu|düşüş|puan)|\bLFA (?:reflex|refleks)\b/i; // "LFA LASER" CH oyununun adıdır (KARAR 114 a), serbest
 /** KARAR 114: SK koşusunun ikinci adı (büyük harfli ad / başlık / parça etiketi); küçük harf betimleme serbest. */
 const IKINCI_AD = /\bREFLEX\b|\bREFLEKS\b|Reflex run|Refleks koşu|(?:^|\. )Reflex:|(?:^|\. )Refleks:/;
 
@@ -121,6 +130,52 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     expect([enMetin.includes(ISTISNA[0]), trMetin.includes(ISTISNA[1])]).toEqual([true, true]);
   });
 
+  it('L8 küçük harf rol: koşunun adı LASER; betimleme adıyla kalır (KARAR 114 a, 352 eki)', () => {
+    const en = sayfalar(EN_BILGI);
+    const tr = sayfalar(TR_BILGI);
+    const n = (s: Record<string, Sayfa>, k: string, a: string, i?: number) =>
+      String(i === undefined ? s[k][a] : (s[k][a] as string[])[i]);
+    expect(n(en, 'lfa.page', 'prototip')).toMatch(/^On the game server: LASER runs and focus sessions are live\./);
+    expect(n(tr, 'lfa.page', 'prototip')).toMatch(/^Oyun sunucusunda: LASER koşuları ve odak seansları açık\./);
+    expect(n(en, 'lfa.drops', 'nasil', 3)).toContain('your next LASER drop roll is a sure item');
+    expect(n(tr, 'lfa.drops', 'nasil', 3)).toContain('sonraki LASER düşüş atışın kesin eşyadır');
+    expect(n(en, 'lfa.powers', 'nedir')).toContain('Cool Head work in LASER runs, Lock-on in focus sessions');
+    expect(n(tr, 'lfa.powers', 'nedir')).toContain('Cool Head LASER koşularında, Lock-on odak seanslarında');
+    expect(n(en, 'lfa.board', 'nasil', 0)).toBe('Your best LASER run or focus session of the day.');
+    expect(n(tr, 'lfa.board', 'nasil', 0)).toBe('Günün en iyi LASER koşun ya da odak seansın.');
+    expect(n(en, 'lfa.board', 'nasil', 3)).toMatch(/^Keyboards don't change a LASER score; items do\./);
+    expect(n(tr, 'lfa.board', 'nasil', 3)).toMatch(/^Klavyeler LASER puanını değiştirmez, eşyalar değiştirir\./);
+    const chEn = sayfalar('src/content/sk/info/ch.icerik.json')['ch.activity.modules'].nasil as string[];
+    const chTr = sayfalar('src/content/sk/info-tr/ch.icerik.tr.json')['ch.activity.modules'].nasil as string[];
+    expect(chEn[1]).toMatch(/the manipulation mode and LFK LASER runs and focus sessions\.$/);
+    expect(chTr[1]).toMatch(/manipülasyon modu ve LFK LASER koşuları ile odak seansları\.$/);
+    // rol 0: SK LFK ⓘ + ch ⓘ + SK i18n
+    const ihlal: string[] = [];
+    for (const y of [EN_BILGI, TR_BILGI, 'src/content/sk/info/ch.icerik.json', 'src/content/sk/info-tr/ch.icerik.tr.json']) {
+      for (const [k, s] of Object.entries(sayfalar(y))) {
+        for (const alan of CIZILEN) {
+          const v = s[alan];
+          const liste = Array.isArray(v) ? v : v === undefined ? [] : [v];
+          for (const m of liste) if (KUCUK_AD.test(String(m))) ihlal.push(`${y} ${k}.${alan}: ${String(m).slice(0, 80)}`);
+        }
+      }
+    }
+    for (const dil of ['en', 'tr']) {
+      const klasor = join(KOK, 'src/content/sk/i18n', dil);
+      for (const f of readdirSync(klasor).filter((x) => x.endsWith('.json'))) {
+        for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(klasor, f), 'utf-8')) as Record<string, unknown>)) {
+          if (typeof v === 'string' && KUCUK_AD.test(v)) ihlal.push(`i18n/${dil}/${f} ${k}: ${v.slice(0, 80)}`);
+        }
+      }
+    }
+    expect(ihlal).toEqual([]);
+    // betimleme adıyla kalır
+    expect(n(en, 'lfa.page', 'dengeler', 0)).toContain('reflex rewards invite bots');
+    expect(n(tr, 'lfa.page', 'dengeler', 0)).toContain('refleks ödülleri bot çağırır');
+    expect(String(sayfalar('src/content/sk/info/ch.icerik.json')['ch.activity.lfa'].nedir)).toMatch(/^A reflex game on the keycaps/);
+    expect(String(sayfalar('src/content/sk/info-tr/ch.icerik.tr.json')['ch.activity.lfa'].nedir)).toMatch(/^Tuşlar üstünde bir refleks oyunu/);
+  });
+
   it('L7 SK koşusunun tek adı LASER (KARAR 114): başlık + parça etiketi, ikinci ad 0, betimleme kalır', () => {
     const en = sayfalar(EN_BILGI);
     const tr = sayfalar(TR_BILGI);
@@ -167,9 +222,15 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     // yazan onaylamaz (KARAR 81): yeni 4 TR alanı onaysız defterde
     const d = oku('src/content/sk/info-tr-onay.json') as { onaysiz: { tr: string[] } };
     expect(d.onaysiz.tr).toEqual([
+      'ch:ch.activity.modules.nasil[1]',
+      'lfa:lfa.board.nasil[0]',
+      'lfa:lfa.board.nasil[3]',
       'lfa:lfa.drops.nasil[0]',
+      'lfa:lfa.drops.nasil[3]',
       'lfa:lfa.grade.nasil[0]',
       'lfa:lfa.page.nasil[0]',
+      'lfa:lfa.page.prototip',
+      'lfa:lfa.powers.nedir',
       'lfa:lfa.reflex.baslik',
     ]);
   });

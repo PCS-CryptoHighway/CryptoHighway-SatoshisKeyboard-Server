@@ -37,6 +37,8 @@ Blok 346 (onay 47 D-8 + KARAR 109/111): KEYBOARD seed EN+TR = motor (`tests/kuny
 (K6: `metadata.maxLevel` = 11010, docstring/blueprint 1000x 0) → W7–W9; C13 artık yorumun serbest kısmını dener.
 Blok 352 (KARAR 114): SK LFK koşusunun tek adı LASER (`tests/sk/lfk-ad.test.ts` L7; EN `dogruluk.mjs` → `cikar`,
 TR elle + defter) → X1–X6 + C14. Defter çapaları artık defterin o anki biçiminden türer (boş/dolu).
+352 eki (KARAR 114 a): küçük harf "reflex run(s)/drop/score" · «refleks koşu-/düşüş/puan-» koşunun adı olarak
+→ LASER (lfk-ad L8; ch modules satırında LFA → LFK) → X7–X10 + C15.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -344,6 +346,16 @@ MUTASYONLAR = [
      "'Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.',", {"icerik"}),
     ("X6", "KIRMIZI", "yazan onaylar · 352'nin lfa.reflex.baslik alanı listeden çıkar", DEFTER,
      ',\n   "lfa:lfa.reflex.baslik"\n', '\n', {"lfkad", "defter", "r321", "t335"}),  # JSON geçerli kalır
+    ("X7", "KIRMIZI", "laser küçük · EN katalog powers reflex runs geri (elle)", f"{EN}/lfa.icerik.json",
+     "Cool Head work in LASER runs,", "Cool Head work in reflex runs,", {"lfkad", "icerik"}),
+    ("X8", "KIRMIZI", "laser küçük · TR board en iyi refleks koşun geri", f"{TR}/lfa.icerik.tr.json",
+     '"Günün en iyi LASER koşun', '"Günün en iyi refleks koşun', {"lfkad", "defter"}),
+    ("X9", "KIRMIZI", "laser küçük · ch modules LFA reflex runs geri (el yazısı EN)", f"{EN}/ch.icerik.json",
+     "the manipulation mode and LFK LASER runs and focus sessions.", "the manipulation mode and LFA reflex runs and focus sessions.", {"lfkad"}),
+    ("X10", "KIRMIZI", "laser küçük · TR büyük harfle Refleks puanını (rol aynı)", f"{TR}/lfa.icerik.tr.json",
+     '"Klavyeler LASER puanını', '"Klavyeler Refleks puanını', {"lfkad", "defter"}),
+    ("C15", "YEŞİL", "kontrol: «refleks oyunu» betimlemesi SK i18n'de serbest (L8 dar)", "src/content/sk/i18n/en/ajan.json",
+     '"LFK: lit targets on my keycaps for your reflexes,', '"LFK: a reflex game of lit targets on my keycaps for your reflexes,', set()),
     ("C14", "YEŞİL", "kontrol: küçük harf betimleme «refleks» SK i18n'de serbest (KARAR 114 c)", "src/content/sk/i18n/tr/ajan.json",
      '"LFK: reflekslerin için tuşlarımda', '"LFK: refleks oyunu için tuşlarımda', set()),
     ("C12", "YEŞİL", "kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz)", SEED,
