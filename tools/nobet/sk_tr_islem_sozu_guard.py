@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 SK TR İŞLEM SÖZÜ NÖBETİ — KARAR 103 (KARAR 95 ek 2) · Server Blok 241 eki 3 (L3)
+                      + KARAR 104 (c) realize = kapat · künye TR (KARAR 57 f · 91) · Server Blok 289
 ══════════════════════════════════════════════════════════════════════════════
 
 ═══ NEDEN VAR ════════════════════════════════════════════════════════════════
@@ -12,6 +13,12 @@ EN rolün üç ayrı söz taşıdığını saydı: İngilizce kelime ("TRADE",
       (ek takılı biçimler dahil; EN ve kod adı değişmez)
   (d) "alım-satım / alım satım / al-sat" = 0 (fiil tek aile: işlem yap · al ve sat)
   (e) barter dışı "takas" = 0 (mecaz dahil; takas yalnız eşyaya eşya)
+Blok 289 eki (orkestra 571a6c0f 14:5x):
+  T4 KARAR 104 (c) realize rolü mühürlü "kapat": TR oyuncu metninde (aşağıdaki beş
+     kapsamın hepsi) "realize" / "Realize" / "gerçekleştir" ailesi = 0. "gerçekleşen /
+     gerçekleşmiş" (realized sıfatı, iOS «Gerçekleşmiş PnL») bu kuralın dışında.
+  T5 künye TR (`kunye.katalog.ts` *TR alanları) "döv" ailesi = 0 → reforge (KARAR 57 f)
+  T6 künye TR'de kıvrık kesme ’ (U+2019) = 0 → düz ' (KARAR 91)
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -21,6 +28,8 @@ EN rolün üç ayrı söz taşıdığını saydı: İngilizce kelime ("TRADE",
              (`balon.*.tr` · `canli_olcum.sonuc_dil.tr` · `gercek_karsilik.metin.tr`;
              `kaynak-izi.service.ts › oyuncuKaydi` ile aynı liste)
   train      src/content/sk/train/dersler/*.json `tr` alt ağaçları
+  kunye      src/features/items/kunye/kunye.katalog.ts — `<ad>TR:` / `TR:` dize değerleri
+             (yalnız T5 · T6; T1–T4 de koşar)
 ⚠ Kapsam DIŞI (ölçülmedi, nöbet tutmaz): `src/content/*/*.icerik.ts` TR dizeleri
   (alan yapısı EN/TR/iç not karışık; Denetim 274 elle saydı: oyuncu satırı 0).
 
@@ -54,6 +63,7 @@ INFO_TR = KOK / "src/content/sk/info-tr"
 SEED = KOK / "src/seed/content-translation.seed.ts"
 KAYNAK_IZI = KOK / "src/content/sk/kaynak-izi/kayit.json"
 TRAIN = KOK / "src/content/sk/train/dersler"
+KUNYE = KOK / "src/features/items/kunye/kunye.katalog.ts"
 
 ALANLAR = ("baslik", "nedir", "nasil", "prototip", "dengeler")
 
@@ -61,6 +71,10 @@ TRADE = re.compile(r"\btrad(e|ing|er)", re.IGNORECASE)
 ALIM_SATIM = re.compile(r"al[ıiIİ]m[\s\-]*sat[ıiIİ]m|\bal-sat\b", re.IGNORECASE)
 TAKAS = re.compile(r"takas", re.IGNORECASE)
 TAKAS_EDILEMEZ = re.compile(r"takas edilemez", re.IGNORECASE)
+# Türkçe İ, re.IGNORECASE ile i'ye katlanmaz → sınıf elle.
+REALIZE = re.compile(r"realiz|ger[çÇ]ekle[şŞ]t[iİ]r", re.IGNORECASE)
+DOV = re.compile(r"d[öÖ]v", re.IGNORECASE)
+KIVRIK = "\u2019"
 
 MARKA = ("TradingView", "Trading MCP")
 API_SABITI = {
@@ -148,6 +162,16 @@ def train_satirlari():
         yield from _tr_agaci(json.loads(f.read_text(encoding="utf-8")), f"train:{f.stem}", False)
 
 
+def kunye_satirlari():
+    metin = KUNYE.read_text(encoding="utf-8")
+    sayac: dict[str, int] = {}
+    for m in re.finditer(rf"^\s*(\w*TR):\s*({DIZE})", metin, re.M):
+        satir = metin.count("\n", 0, m.start()) + 1
+        ad = m.group(1)
+        sayac[ad] = sayac.get(ad, 0) + 1
+        yield f"kunye:{ad}@{satir}", m.group(2)[1:-1].replace("\\'", "'").replace('\\"', '"')
+
+
 def ihlaller(satirlar):
     out = []
     for yer, v in satirlar:
@@ -160,17 +184,28 @@ def ihlaller(satirlar):
             out.append(("T2 alım-satım", yer, v))
         if TAKAS.search(TAKAS_EDILEMEZ.sub("", v)) and yer not in BARTER and BLOK_251.get(yer) != v:
             out.append(("T3 barter dışı takas", yer, v))
+        if REALIZE.search(v):
+            out.append(("T4 realize = kapat (KARAR 104 c)", yer, v))
+        if yer.startswith("kunye:") and DOV.search(v):
+            out.append(("T5 künye döv → reforge (KARAR 57 f)", yer, v))
+        if yer.startswith("kunye:") and KIVRIK in v:
+            out.append(("T6 künye kıvrık kesme (KARAR 91)", yer, v))
     return out
 
 
 def main() -> int:
-    for p in (I18N_TR, INFO_TR, SEED, KAYNAK_IZI, TRAIN):
+    for p in (I18N_TR, INFO_TR, SEED, KAYNAK_IZI, TRAIN, KUNYE):
         if not p.exists():
             print(f"⚪ ÖLÇÜLEMEDİ: {p.relative_to(KOK)} yok")
             return 2
     satirlar = [
         *i18n_satirlari(), *info_satirlari(), *seed_satirlari(), *kaynak_izi_satirlari(), *train_satirlari(),
+        *kunye_satirlari(),
     ]
+    kunye_say = sum(1 for y, _ in satirlar if y.startswith("kunye:"))
+    if kunye_say < 20:  # ölçüldü 2026-10-15: 28 TR dizesi; ayrıştırıcı kırılırsa sessiz geçmesin
+        print(f"⚪ ÖLÇÜLEMEDİ: künye TR dizesi {kunye_say} (< 20) — ayrıştırıcı kırık")
+        return 2
     yerler = {y for y, _ in satirlar}
     # İstisna adı tuttuğu yeri bulamıyorsa liste bayatlamıştır (yer silinmiş/yeniden adlanmış).
     bayat = sorted((set(API_SABITI) | BARTER) - yerler)
@@ -182,7 +217,7 @@ def main() -> int:
     acik_251 = sorted(y for y, v in satirlar if BLOK_251.get(y) == v)
     print(
         f"{'✅' if not hata and not bayat else '🔴'} TR işlem sözü (KARAR 103): {len(satirlar)} TR satır tarandı · "
-        f"ihlal {len(hata)} · Blok 251 istisnası açık {len(acik_251)}"
+        f"ihlal {len(hata)} · künye TR {kunye_say} · Blok 251 istisnası açık {len(acik_251)}"
     )
     return 0 if not hata and not bayat else 1
 

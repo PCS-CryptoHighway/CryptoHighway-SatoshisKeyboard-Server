@@ -1,0 +1,86 @@
+/**
+ * REALIZE = KAPAT · KÜNYE TR · Server Blok 289 (orkestra 571a6c0f 14:5x; 241 eki 3 "hükme girmeyen bulgu")
+ *
+ *   Z1 nöbet `tools/nobet/sk_tr_islem_sozu_guard.py` T4–T6 (Python re, UTF-8): TR oyuncu metninde
+ *      realize/gerçekleştir 0 (KARAR 104 c) · künye TR'de "döv" 0 (KARAR 57 f) · kıvrık ’ 0 (KARAR 91)
+ *   Z2 ⓘ TR 7 alan bayt bayt: düğme adı iOS onaylı «Tüm Pozisyonları Kapat» (`terminal.realizeAll`
+ *      · `wallet.realizeAll`); pop başlığı "kapanış" (aynı katalogda "Her kapanışta aynı onay")
+ *   Z3 EN ve kod adı değişmez (yalnız TR)
+ *   Z4 7 alan ⓘ TR onay defterinde (yazan onaylamaz, KARAR 81) — `info-tr-onay.mjs --yaz`
+ *   Z5 künye TR bayt bayt (REFINE_MASTER reforge · düz ') · künye EN değişmez
+ */
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
+
+const KOK = path.resolve(__dirname, '../..');
+const SK = path.join(KOK, 'src/content/sk');
+const json = (p: string) => JSON.parse(fs.readFileSync(path.join(SK, p), 'utf8'));
+const sayfa = (dizin: string, g: string, k: string) =>
+  json(`${dizin}/${g}.icerik${dizin === 'info-tr' ? '.tr' : ''}.json`).sayfalar[k] as Record<string, string | string[]>;
+const nasil = (dizin: string, g: string, k: string, i: number) => (sayfa(dizin, g, k).nasil as string[])[i];
+
+const YEDI = [
+  'ch:ch.pro.actions.nasil[2]',
+  'ch:ch.pro.actions.nasil[3]',
+  'ch:ch.activity.streak.nasil[0]',
+  'overlay:overlay.realize.baslik',
+  'overlay:overlay.realize.nedir',
+  'overlay:overlay.realize.nasil[0]',
+  'manip:manip.board.prototip',
+];
+
+describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 91)', () => {
+  test('Z1 nöbet temiz: realize/gerçekleştir 0 · künye döv 0 · künye kıvrık kesme 0', () => {
+    const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_tr_islem_sozu_guard.py')], { encoding: 'utf8' });
+    expect(r.stdout + r.stderr).toMatch(/ihlal 0/);
+    expect(r.status).toBe(0);
+  });
+
+  test('Z2 ⓘ TR 7 alan bayt bayt', () => {
+    expect(nasil('info-tr', 'ch', 'ch.pro.actions', 2)).toBe(
+      "Action · Tüm Pozisyonları Kapat düğmesi açık pozisyonların hepsini birden kapatır ve PnL'i yazar; kayıp pozisyonun teminatından fazlasını asla almaz.",
+    );
+    expect(nasil('info-tr', 'ch', 'ch.pro.actions', 3)).toBe(
+      'Canlı fiyatı olmayan pozisyon açık kalır: Tüm Pozisyonları Kapat düğmesi onu yedek bir fiyatla kapatmak yerine atlar.',
+    );
+    expect(nasil('info-tr', 'ch', 'ch.activity.streak', 0)).toBe(
+      "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Operasyon ödülüyle sayılır. Tüm Pozisyonları Kapat düğmesiyle kapanış, kâr al, zarar durdur ve likidasyon sayılmaz.",
+    );
+    const pop = sayfa('info-tr', 'overlay', 'overlay.realize');
+    expect(pop.baslik).toBe('Kapanış onayı');
+    expect(pop.nedir).toBe('Bir pozisyon kapanınca ya da ödül düşünce oynayan kısa onay.');
+    expect((pop.nasil as string[])[0]).toBe(
+      'Her kapanışta aynı onay: pozisyon listesinden, Tüm Pozisyonları Kapat düğmesinden, cüzdandan ya da canlı güncellemeden.',
+    );
+    expect(sayfa('info-tr', 'manip', 'manip.board').prototip).toBe(
+      'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimse bir şey kapatmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+    );
+  });
+
+  test('Z3 EN ve kod adı değişmez', () => {
+    expect(nasil('info', 'ch', 'ch.pro.actions', 2)).toBe(
+      "Action · Realize All closes every open position at once and books the PnL; a loss never takes more than the position's margin.",
+    );
+    expect(nasil('info', 'ch', 'ch.pro.actions', 3)).toBe(
+      'A position with no live price stays open: Realize All skips it rather than close it on a stand-in price.',
+    );
+    expect(sayfa('info', 'overlay', 'overlay.realize').baslik).toBe('Realize pop');
+    expect(sayfa('info', 'manip', 'manip.board').prototip).toMatch(/empty when nobody realized anything/);
+    expect(DAL_KAYDI.REFINE_MASTER!.sablonEN).toBe('Reforges anything standing at +{n} or below. It is exempt from its own gate.');
+    expect(DAL_KAYDI.REFINE_MASTER!.uyuyanEN).toBe('It reforges only what stands at +0 — and itself, which is exempt.');
+  });
+
+  test('Z4 yeni ⓘ TR alanları onay defterinde (başka göz okuyana dek)', () => {
+    const onaysiz: string[] = json('info-tr-onay.json').onaysiz.tr;
+    for (const y of YEDI) expect(onaysiz).toContain(y);
+  });
+
+  test('Z5 künye TR bayt bayt: reforge sözü · düz kesme', () => {
+    expect(DAL_KAYDI.REFINE_MASTER!.sablonTR).toBe('+{n} ve altındaki her parçayı reforge edebilir. Kendi kapısından muaftır.');
+    expect(DAL_KAYDI.REFINE_MASTER!.uyuyanTR).toBe("Yalnız +0'da duranı reforge eder — bir de kendini, o kapıdan muaf.");
+    expect(DAL_KAYDI.PRISM_REFRACTOR!.sablonTR).toBe("Omegatsu faz tabanı 10x'ten {n}x'e çıkar.");
+    expect(DAL_KAYDI.ULTIMATE_MASTER!.sablonTR).toBe("Ultimate, Sanal $'ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.");
+  });
+});
