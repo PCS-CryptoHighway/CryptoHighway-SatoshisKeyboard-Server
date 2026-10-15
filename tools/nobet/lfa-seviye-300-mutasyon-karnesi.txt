@@ -1,0 +1,14 @@
+Blok 300 · lfa_seviye_300_mutasyon.py · 2026-10-15 · dal sk-server-lfa-300 @ fd31df52
+Ortam: scripts/test-izole.sh (koşu başına chw-test-izole-<pid>_test, düşürüldü) · kalıcılıksız Redis
+🔴 yakalandı · M1 map'ten level düşer (L1) 
+🔴 yakalandı · M2 level sabit 0 (L1) 
+🔴 yakalandı · M3 kuşanılmamışta null (L1) 
+🔴 yakalandı · M4 level başka kolondan (L2) 
+🔴 yakalandı · M5 eski alan düşer (L5) 
+🔴 yakalandı · M6 kontrolcü level ayıklar (L6) 
+🔴 yakalandı · M7 tip beyanı düşer (T1) 
+🔴 yakalandı · M8 openapi level zorunlu değil (T3) 
+🔴 yakalandı · M9 openapi level nullable (T3) 
+✅ yeşil kaldı · K1 KONTROL servis yorumu
+✅ yeşil kaldı · K2 KONTROL openapi açıklaması
+11/11 · geri alma sonrası ✅
