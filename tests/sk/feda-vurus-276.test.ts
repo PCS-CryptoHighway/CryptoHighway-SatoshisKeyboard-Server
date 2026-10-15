@@ -141,7 +141,7 @@ describe('FEDA + VURUŞ rol sözü — Server aynası (KARAR 96 + 98, Blok 276)'
     const m = DENEME_METINLERI.find((x) => x.kimlik === 'duzeltme.oran');
     expect(m?.anahtar).toBe('proving.correction.rate');
     expect(m?.trMetin).toBe(
-      "Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler.",
+      "Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100'e ulaşır — önizleme bunu ödemeden önce söyler.",
     );
     expect(m?.enMetin).toBe(
       'You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.',

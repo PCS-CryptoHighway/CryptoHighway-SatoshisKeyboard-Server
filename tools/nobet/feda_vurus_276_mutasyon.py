@@ -35,8 +35,8 @@ NOBET = F(TEST)
 # (ad, dosya, eski, yeni, kırılması beklenen test adı deseni | None = kontrol)
 MUTASYONLAR = [
     ("M1 proving feda → kurban", DENEME,
-     "Aynı parça eşit seviyeli bir feda ve %2$d boost scroll",
-     "Aynı parça eşit seviyeli bir kurban ve %2$d boost scroll", r"V1 çapa: proving"),
+     "Aynı parça aynı seviye bir feda ve %2$d boost scroll",
+     "Aynı parça aynı seviye bir kurban ve %2$d boost scroll", r"V1 çapa: proving"),
     ("M2 lfa VURUŞ → TIK", KULVAR,
      "'ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE'", "'ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE'", r"V1 çapa: lfa"),
     ("M3 künye garanti feda → kurban", KUNYE,

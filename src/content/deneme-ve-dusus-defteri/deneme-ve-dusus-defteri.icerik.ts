@@ -675,7 +675,7 @@ export const METINLER: readonly Metin[] = [
     kimlik: 'duzeltme.oran',
     anahtar: 'proving.correction.rate',
     enMetin: 'You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.',
-    trMetin: 'Bu denemeye %%%1$d ile girdin. Aynı parça eşit seviyeli bir feda ve %2$d boost scroll ile %%100\'e ulaşır — önizleme bunu ödemeden önce söyler.',
+    trMetin: 'Bu denemeye %%%1$d ile girdin. Aynı parça aynı seviye bir feda ve %2$d boost scroll ile %%100\'e ulaşır — önizleme bunu ödemeden önce söyler.',
     kanal: 'REFORGE',
     token: 'colorTextDark',
     edinim: 'kayit',
