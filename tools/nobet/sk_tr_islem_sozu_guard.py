@@ -31,7 +31,8 @@ Türkçe harf (ı/İ) git grep'te katlanmaz → tarama Python `re` (UTF-8) ile.
   API_SABITI Binance `status` değeri "TRADING" — iki ölçüm sonucunda, değer bayt bayt.
   BARTER     "takas edilemez" üçlüsü + `ch.item.offers` takas satırları (eşyaya eşya).
   BLOK_251   barter dışı "takas"ın 5 satırını Blok 251 (`sk-server-251` f70991a8)
-             "swap" yaptı; bu dal sk'den ayrıldığı için eski metni taşır. İstisna
+             "swap" yaptı; ajan satırı bu dalda da 251 metniyle bayt bayt yazıldı
+             (orkestra 241 eki 3), kalan 4 kaynak izi balonu eski metni taşır. İstisna
              yalnız ESKİ bayt bayt değer için geçer → 251 inince kendiliğinden kapanır
              (değer değişir, istisna hiçbir satıra uymaz).
 
@@ -71,8 +72,6 @@ BARTER = {
     "info:ch:ch.item.offers.nasil[3]",
 }
 BLOK_251 = {
-    "i18n:ajan:oyunMuGercekMi":
-        "Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek takas bu uygulamanın parçası değil.",
     "kaynak-izi:FKZ0F78W.balon.kisa":
         "Ücret, fiyat etkisi ve borrow ayarları Jupiter Perps'in zincir üstü hesaplarında; takas kayması Jupiter'in canlı tahmini.",
     "kaynak-izi:UC6C7ZMC.balon.kisa":

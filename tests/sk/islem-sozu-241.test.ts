@@ -5,7 +5,9 @@
  *      trade/trading/trader 0 · alım-satım 0 · barter dışı takas 0 (istisnalar adıyla, nöbetin başında)
  *   K2 yeni TR bayt bayt: i18n S1 S2 · ⓘ S3–S6 · seed S7 S8 · kaynak izi FKWJ4FXX (defter dışı bulgu)
  *   K3 EN ve kod adı değişmez (KARAR 103: yalnız TR)
- *   K4 yeni TR satırları onay defterlerinde (yazan onaylamaz, KARAR 81): i18n `onaysiz.tr` 2 · ⓘ defter 4
+ *   K4 yeni TR satırları onay defterlerinde (yazan onaylamaz, KARAR 81): i18n `onaysiz.tr` 4 · ⓘ defter 4
+ *   K5 orkestra eki (iOS 266 aynası bekliyor): ajan «Gerçek swap» Blok 251 (1d9f6d22) ile bayt bayt ·
+ *      KARAR 104 (c) realize = kapat: `pro:tus.realizeAll` «Tümünü Kapat»; i18n TR'de "Gerçekleştir"/"Realize Et" 0
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -60,10 +62,25 @@ describe('Blok 241 eki 3 · TR işlem sözü (KARAR 103)', () => {
 
   test('K4 yeni TR satırları onay defterlerinde', () => {
     const i18n: string[] = json('index.json').i18n.onaysiz.tr;
-    for (const y of ['bolum:market.trade', 'cekmece:trade']) expect(i18n).toContain(y);
+    for (const y of ['ajan:oyunMuGercekMi', 'bolum:market.trade', 'cekmece:trade', 'pro:tus.realizeAll']) expect(i18n).toContain(y);
     const info: string[] = json('info-tr-onay.json').onaysiz.tr;
     for (const y of [
       'ch:ch.activity.market.baslik', 'ch:ch.item.offers.nasil[0]', 'mf:mf.speed.dengeler[0]', 'terminal:terminal.costs.nasil[4]',
     ]) expect(info).toContain(y);
+  });
+
+  test('K5 ajan swap (251 bayt bayt) · realize = kapat (KARAR 104 c)', () => {
+    expect(json('i18n/tr/ajan.json').oyunMuGercekMi).toBe(
+      'Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.',
+    );
+    expect(json('i18n/tr/pro.json')['tus.realizeAll']).toBe('Tümünü Kapat');
+    expect(json('i18n/en/pro.json')['tus.realizeAll']).toBe('Realize All');
+    const dir = path.join(SK, 'i18n/tr');
+    const ihlal = fs.readdirSync(dir).flatMap((f) =>
+      Object.entries(JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as Record<string, string>)
+        .filter(([, v]) => /Gerçekleştir|Realize Et/i.test(v))
+        .map(([k]) => `${f}:${k}`),
+    );
+    expect(ihlal).toEqual([]);
   });
 });
