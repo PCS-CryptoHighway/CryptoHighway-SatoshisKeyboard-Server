@@ -247,6 +247,7 @@ const createFakeRedis = (): FakeRedis => {
           if (Number.isFinite(stacks) && Number.isFinite(ts) && stacks > 0 && ts > 0 && now - ts >= ATES_OMRU_MS) {
             h.set('fire_stacks', '0');
             h.set('fire_aps_accumulator', '0');
+            h.set('fire_last_stack_ts', '0'); // KARAR 108 (Blok 311) — Lua'nın aynası
           }
         }
         return 1;
