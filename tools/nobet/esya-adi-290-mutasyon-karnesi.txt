@@ -1,0 +1,15 @@
+# esya_adi_290_mutasyon.py — 2026-10-15 10:08 · dal sk-server-ad-290 · ağaç 69032cc5 + bu betik
+🔴 yakalandı · M1 katalog satırına ad eklenmez (P1) 
+🔴 yakalandı · M2 olmayan koda ad uydurulur (P2) 
+🔴 yakalandı · M3 eski alan düşer (P1) 
+🔴 yakalandı · M4 founder ad taşımaz (P4) 
+🔴 yakalandı · M5 rozet adı koddan (P5) 
+🔴 yakalandı · M6 rozet ham kalıbı (S4) 
+🔴 yakalandı · M7 start.ts Refinement Boost Scroll (S1) 
+🔴 yakalandı · M8 item.seed.json RefineMaster (S2) 
+🔴 yakalandı · M9 migrate-items FireMaster (S2) 
+🔴 yakalandı · M10 master-items Copy Scroll biçimi (S3) 
+🔴 yakalandı · M11 katalog select'e alan (S5) 
+✅ yeşil kaldı · K1 KONTROL yardımcı yorumu
+✅ yeşil kaldı · K2 KONTROL tarihçe yorumu
+13/13 · geri alma sonrası ✅
