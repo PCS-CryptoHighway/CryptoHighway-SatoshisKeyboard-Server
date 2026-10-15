@@ -34,6 +34,11 @@ const ITEM_TR: Record<string, string> = {
   MOMENTUM_LENS: 'Her 10 manuel kombo +1 APS bonusu kazandırır.',
   PRISM_REFRACTOR: "Omegatsu faz tabanı 10x'ten eşya seviyesi başına +1x yükselir.",
   CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
+  // Blok 318 (orkestra eki 3): üç LFA master'ının TR satırı yoktu, TR oyuncu EN görüyordu.
+  // EN kaynak `start.ts › seedMasterItems`; söz künye TR şablonuyla aynı rol (KARAR 107 · 109).
+  APS_MASTER: 'Her APS vuruşun kombosuna +%100 ekler. APS tavanı eşya seviyesine eşittir.',
+  OMEGATSU_MASTER: 'Omegatsu içinde zincir eşya seviyesi kadar katlanır, en az 1x.',
+  FIRE_MASTER: "Her 10 APS bir fire yığını ekler. Her fire yığını 0,1 sn'de bir +1 kombo ekler. Ömür 100 sn.",
   KEYBOARD:
     "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.",
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,
