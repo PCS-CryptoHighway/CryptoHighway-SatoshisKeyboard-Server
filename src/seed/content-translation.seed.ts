@@ -20,9 +20,9 @@ const ITEM_TR: Record<string, string> = {
   ITM_004: 'Yolundaki her şeyi ezer.',
   ITM_005: 'Sahadan doğrudan para kaldırır.',
   ITM_006: 'Sahayı haşereden temizler.',
-  ITM_007: 'Sahadan item taşıyıp getirir.',
+  ITM_007: 'Sahadan eşya taşıyıp getirir.',
   ITM_008: 'Kuvvet, kol ile teslim edilir.',
-  ITM_009: 'Tahtadan item siler.',
+  ITM_009: 'Tahtadan eşya siler.',
   ITM_010: 'Kazığı çakar. İade yok.',
   ITM_011: 'İlk ışığı taşıyan mızrak.',
   REFINE_MASTER:

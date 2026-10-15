@@ -203,6 +203,11 @@ MUTASYONLAR = [
      "'Fire Master, Keyboard and Refine Master", "'Keyboard and Refine Master", {"kod", "sayfa"}),
     ("Z20", "KIRMIZI", "kod · başka sayfaya yeni kod (ULTIMATE_MASTER, /how TR)", SITE,
      "yani hiçbir eşya ve", "yani hiçbir ULTIMATE_MASTER ve", {"kod", "realize", "islem", "islemGuard"}),
+    # ── onay 32 eki: seed T7 item (KARAR 94) ──
+    ("Z23", "KIRMIZI", "seed · ITM_009 item geri", SEED,
+     "ITM_009: 'Tahtadan eşya siler.',", "ITM_009: 'Tahtadan item siler.',", {"realize", "islem", "islemGuard"}),
+    ("Z24", "KIRMIZI", "seed · GAME_TR'ye büyük harf Item girer (T7 GAME_TR de tarar)", SEED,
+     "'Arenada dur. Darbe al, darbe ver.'", "'Arenada dur. Item al, darbe ver.'", {"realize", "islem", "islemGuard"}),
     ("C9", "YEŞİL", "kontrol: büyük harfli tek sözcük (FUN) kod sayılmaz", SITE,
      "'Fire Master, Keyboard and Refine Master — the gear the loop is built around.'",
      "'Fire Master, Keyboard and Refine Master — the gear the loop is built around. FUN.'", set()),

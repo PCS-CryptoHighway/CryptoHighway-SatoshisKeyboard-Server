@@ -64,8 +64,8 @@ const ISTISNA: { dosya: string; parca: string; neden: string }[] = [
   },
   {
     dosya: 'src/seed/content-translation.seed.ts',
-    parca: 'Tahtadan item siler.',
-    neden: '59 n — oyun alanı (ITM_009 EN "Removes items from the board." — LFA sahası) tahta kalır',
+    parca: 'Tahtadan eşya siler.',
+    neden: '59 n — oyun alanı (ITM_009 EN "Removes items from the board." — LFA sahası) tahta kalır; onay 32 eki: item → eşya (KARAR 94)',
   },
   {
     dosya: 'src/content/duzen-defteri/duzen-defteri.icerik.ts',
