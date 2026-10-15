@@ -1,6 +1,7 @@
 import { getBadgeSlot, REQUIRED_ITEMS } from '../../v3-badge/badge.service';
 import logger from '../../../core/config/logger';
 import { BadgeStatusView } from './badge.types';
+import { esyaAdlari } from '../../items/esya-adi';
 
 const LFA_BADGE_SLOT = 1;
 
@@ -10,6 +11,10 @@ const LFA_BADGE_SLOT = 1;
  */
 export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
   const slot = await getBadgeSlot(userId, LFA_BADGE_SLOT);
+  // KARAR 105 · Blok 290: rozet adı katalog adından ("Omegatsu Master Badge");
+  // eskiden koddan kuruluyordu ("OMEGATSU_MASTER Badge"). Katalogda yoksa kod.
+  const pasif = slot.setComplete ? slot.selectedPassive : null;
+  const pasifAdi = pasif ? (await esyaAdlari([pasif])).get(pasif) ?? pasif : null;
 
   return {
     setComplete: slot.setComplete,
@@ -25,7 +30,7 @@ export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
     activeBadge: slot.setComplete && slot.selectedPassive ? {
       setId: 'LFA_CORE_SET',
       itemCode: slot.selectedPassive,
-      displayName: `${slot.selectedPassive} Badge`,
+      displayName: `${pasifAdi} Badge`,
       description: `Paragon ${slot.paragon} — Frame Level ${slot.frameLevel}`,
       passives: slot.passives ?? {},
       // KARAR 67: pasifin çalıştığı seviye + uyku durumu (ekleme; iOS eski

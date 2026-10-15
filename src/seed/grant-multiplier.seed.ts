@@ -10,7 +10,7 @@ import sharedPrisma from '../core/config/db';
 const prisma = sharedPrisma;
 
 /**
- * Grants ATACK_MASTER (AtackMaster) at Primal +0 (internal level: 11010) 
+ * Grants ATACK_MASTER (Attack Master) at Primal +0 (internal level: 11010) 
  * to user 'decision' and equips it for LFA.
  */
 async function main() {
@@ -117,7 +117,7 @@ async function main() {
   
   // Summary
   console.log('\n' + '='.repeat(50));
-  console.log(`🏆 DONE: ${user.username} now has ATACK_MASTER | AtackMaster | Primal +0`);
+  console.log(`🏆 DONE: ${user.username} now has ATACK_MASTER | Attack Master | Primal +0`);
   console.log(`   Internal Level: ${PRIMAL_LEVEL}`);
   console.log(`   comboDamageBonus: ${PRIMAL_LEVEL} (every tap = +${PRIMAL_LEVEL} extra combo)`);
   console.log('='.repeat(50));

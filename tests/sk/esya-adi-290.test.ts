@@ -73,12 +73,14 @@ describe('KARAR 105 · seed eşya adları', () => {
   });
 
   it('S2 seed\'lerde bitişik "<X>Master" yok (oyuncu adı boşluklu; kod `*_MASTER` kalır)', () => {
+    // Değer satırları ölçülür; yorum satırı (tarihçe: "'AtackMaster' → 'Attack Master'") sayılmaz.
     const bitisik = /\b(APS|Aps|Atack|Attack|Fire|Refine|Omegatsu|Ultimate)Master\b/;
+    const yorum = /^\s*(\/\/|\*|\/\*)/;
     const bulunan = SEED_DOSYALARI.flatMap(rel =>
       oku(rel)
         .split('\n')
         .map((satir, i) => ({ yer: `${rel}:${i + 1}`, satir }))
-        .filter(({ satir }) => bitisik.test(satir))
+        .filter(({ satir }) => !yorum.test(satir) && bitisik.test(satir))
         .map(({ yer, satir }) => `${yer} ${satir.trim()}`),
     );
     expect(bulunan).toEqual([]);

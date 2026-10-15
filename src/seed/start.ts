@@ -411,7 +411,7 @@ export async function seedMasterItems() {
     },
     {
       itemCode: 'FIRE_MASTER',
-      name: 'FireMaster',
+      name: 'Fire Master',
       description: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
       consumable: false,
@@ -425,7 +425,7 @@ export async function seedMasterItems() {
     },
     {
       itemCode: 'REFINEMENT_BOOST_SCROLL',
-      name: 'Refinement Boost Scroll',
+      name: 'Boost Scroll',
       description:
         'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
@@ -433,7 +433,7 @@ export async function seedMasterItems() {
     },
     {
       itemCode: 'REFINEMENT_COPY_SCROLL',
-      name: 'Refinement Copy Scroll',
+      name: 'Copy Scroll',
       description:
         'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',

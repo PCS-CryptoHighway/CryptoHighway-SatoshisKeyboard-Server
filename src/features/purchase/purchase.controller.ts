@@ -5,6 +5,7 @@ import prisma from '../../core/config/db';
 import { isPackBlocked } from './storefront-guard';
 import { HttpError } from '../../core/types/error';
 import { listItemRequestSchema } from '../../core/types/schema';
+import { esyaAdlari, paketKodlari, paketSatirlarinaAd } from '../items/esya-adi';
 
 //TODO: production birleşmesinde önce migration test veritabanına uygulanması gerekiyor, store product topup ve caravan-item refactor edildi tablolar tamamen temizlenmeli
 
@@ -44,6 +45,11 @@ export const getAllPurchasesHandler = async (
 // "Owned" çizgisini UYDURMADAN buradan çizer. Mevcut alanlar ve aşağıdaki
 // `select` DEĞİŞMEZ (RN mağaza aynası `select` bloğunu okur — A-16
 // `sunucu-aynasi/uret.mjs`); sahiplik ayrı sorguda, paket `key`iyle eşlenir.
+//
+// `itemsJson[i].name` (KARAR 105 c · Blok 290, add-only): satırdaki eşyanın
+// katalog adı (DB `Item.name`); katalogda yoksa `null`. İstemci adı koddan
+// ÜRETMEZ (`name ?? itemCode`). Eski alanlar (`itemCode`, `quantity`, `level`)
+// aynen; ad ayrı sorguda (`items/esya-adi.ts`), `select` yine değişmez.
 export const getPackCatalogHandler = async (
   req: AuthRequest,
   res: Response,
@@ -73,8 +79,9 @@ export const getPackCatalogHandler = async (
       });
       for (const s of satirlar) if (s.pack) sahipOlunan.add(s.pack.key);
     }
+    const adlar = await esyaAdlari(visible.flatMap(p => paketKodlari(p.itemsJson)));
     res.status(200).json({
-      data: visible.map(p => ({ ...p, owned: sahipOlunan.has(p.key) })),
+      data: visible.map(p => ({ ...p, owned: sahipOlunan.has(p.key), itemsJson: paketSatirlarinaAd(p.itemsJson, adlar) })),
     });
   } catch (error) {
     next(error);

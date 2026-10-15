@@ -14,8 +14,8 @@ const USER_ID = 'UgNBrIcUmjP1TizoNiqbJE7alHz1';
 const MASTER_ITEMS = [
   // LFA Items (game-5 / lfa-core)
   { itemCode: 'APS_MASTER', name: 'APS Master', desc: 'Amplifies damage based on current APS. Limit equals item level.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'ATACK_MASTER', name: 'AttackMaster', desc: 'Amplifies all combo damage by its enhancement level.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'FIRE_MASTER', name: 'FireMaster', desc: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'ATACK_MASTER', name: 'Attack Master', desc: 'Amplifies all combo damage by its enhancement level.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'FIRE_MASTER', name: 'Fire Master', desc: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'OMEGATSU_MASTER', name: 'Omegatsu Master', desc: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'MOMENTUM_LENS', name: 'Momentum Lens', desc: 'Increases combo velocity scaling.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'PRISM_REFRACTOR', name: 'Prism Refractor', desc: 'Splits combo hits into prismatic damage.', consumable: false, gameSlug: 'lfa-core' },
@@ -25,7 +25,7 @@ const MASTER_ITEMS = [
   { itemCode: 'KEYBOARD', name: 'Keyboard', desc: 'Crypto leverage key. Level + 1 = leverage multiplier. Equip in Crypto slot to trade.', consumable: false, gameSlug: 'crypto' },
 
   // Refinement (game-1)
-  { itemCode: 'REFINE_MASTER', name: 'RefineMaster', desc: 'Refinement level kilidini açar. Bu item olmadan hedef seviyeye basılamaz. Kendisi kilitten muaftır.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'REFINE_MASTER', name: 'Refine Master', desc: 'Refinement level kilidini açar. Bu item olmadan hedef seviyeye basılamaz. Kendisi kilitten muaftır.', consumable: false, gameSlug: 'lfa-core' },
 
   // Legacy Items (game-1)
   { itemCode: 'ITM_001', name: 'Chaos Blade', desc: 'Kaotik güçlerle dolu bir kılıç', consumable: false, gameSlug: 'lfa-core' },

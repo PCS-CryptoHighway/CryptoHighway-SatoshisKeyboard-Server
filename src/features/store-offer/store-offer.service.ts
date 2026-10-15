@@ -16,6 +16,7 @@
 import prisma from '../../core/config/db';
 import { evaluateFlagsForUser } from '../configuration/feature-flag.service';
 import { packYuzeyiCizilebilir } from '../purchase/storefront-guard';
+import { esyaAdlari, paketKodlari, paketSatirlarinaAd } from '../items/esya-adi';
 
 const FOUNDER_PACK_KEY = 'genesis_founder';
 
@@ -105,7 +106,8 @@ export async function getFounderOffer(
       name: pack.name,
       description: pack.description,
       gold: pack.gold,
-      items: pack.itemsJson ?? [],
+      // KARAR 105 (c) · Blok 290: satıra add-only `name` (katalog adı; yoksa null).
+      items: paketSatirlarinaAd(pack.itemsJson ?? [], await esyaAdlari(paketKodlari(pack.itemsJson))),
       priceUsd: pack.priceUsd,
     },
   };

@@ -53,7 +53,7 @@ async function main() {
     },
     {
       itemCode: 'REFINEMENT_BOOST_SCROLL',
-      name: 'Refinement Boost Scroll',
+      name: 'Boost Scroll',
       description: 'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
       status: 'ACTIVE',
@@ -62,7 +62,7 @@ async function main() {
     },
     {
       itemCode: 'REFINEMENT_COPY_SCROLL',
-      name: 'Refinement Copy Scroll',
+      name: 'Copy Scroll',
       description: 'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',
       status: 'ACTIVE',
