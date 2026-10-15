@@ -1173,6 +1173,31 @@ export async function initializeRedisSubscriptionsForWs(wss: WebSocketServer) {
   }
 }
 
+/**
+ * Bağlanma anındaki fire ömrü denetimi — istemciye gidecek yığın sayısını döner.
+ * DERSLER KARAR 108 (Blok 311): ömür döngünün İLK yığınından (`fire_last_stack_ts`)
+ * 100 sn; süre dolduysa `fire_stacks`, `fire_aps_accumulator` ve damganın kendisi
+ * Redis'te sıfırlanır — sonraki ilk yığın yeni pencere açar. Aynı kural:
+ * `lfa.redis.ts` · decay Lua · `lfa-fire.worker.ts`. Yazım ateşle-unut (önceki
+ * hâl gibi); dönen değer istemciye o an gider.
+ */
+export function baglantidaFireOmru(
+  userId: string,
+  state: { fire_stacks?: string; fire_last_stack_ts?: string },
+  now: number,
+  istemci: { hSet: (k: string, v: Record<string, string>) => Promise<unknown> } = publisher,
+): number {
+  const fireStacks = parseInt(state.fire_stacks ?? "0", 10);
+  const fireLastStackTs = parseInt(state.fire_last_stack_ts ?? "0", 10);
+  if (fireStacks > 0 && fireLastStackTs > 0 && (now - fireLastStackTs) >= 100_000) {
+    istemci
+      .hSet(`lfa:state:${userId}`, { fire_stacks: "0", fire_aps_accumulator: "0", fire_last_stack_ts: "0" })
+      .catch(() => {});
+    return 0;
+  }
+  return fireStacks;
+}
+
 async function pushCurrentLFAState(userId: string) {
   try {
     await initLFAState(userId);
@@ -1183,15 +1208,8 @@ async function pushCurrentLFAState(userId: string) {
     const omegatsuEndTs = parseInt(state.omegatsu_end_ts ?? "0", 10);
     const isOmegatsuActive = omegatsuEndTs > 0 && now <= omegatsuEndTs;
 
-    // Fire expiry check — 100s geçtiyse stack'ler sönmüş
-    let fireStacks = parseInt(state.fire_stacks ?? "0", 10);
-    const fireLastStackTs = parseInt(state.fire_last_stack_ts ?? "0", 10);
-    if (fireStacks > 0 && fireLastStackTs > 0 && (now - fireLastStackTs) >= 100_000) {
-      fireStacks = 0;
-      // Redis'te de sıfırla
-      const key = `lfa:state:${userId}`;
-      publisher.hSet(key, { fire_stacks: "0", fire_aps_accumulator: "0" }).catch(() => {});
-    }
+    // Fire expiry check — 100s geçtiyse stack'ler sönmüş (KARAR 108, yukarıdaki işlev)
+    const fireStacks = baglantidaFireOmru(userId, state, now);
 
     sendToClient(userId, {
       type: 'lfa:state_update',

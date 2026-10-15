@@ -32,7 +32,7 @@ export interface LFARedisState {
   flatline_streak: string; // Anti-Cheat: Measures continuous identical APS values
   last_aps: string; // Anti-Cheat: The previous APS recorded
   fire_stacks: string; // Fire item: current active burn stacks
-  fire_last_stack_ts: string; // Fire item: last time a stack was added (100s expiry)
+  fire_last_stack_ts: string; // Fire item: first stack of the current window (100s lifetime from it; reset to 0 on expiry/Ultimate — KARAR 108)
   fire_aps_accumulator: string; // Fire item: accumulated APS count toward next stack (10 APS = 1 stack)
   /// OmegatsuMaster pasifi gibi: streak günü = Omegatsu fazı combo çarpanı (max(1, streakDays)).
   /// Omegatsu trigger anında DB'den fetch edilip Redis'e cache'lenir. Phase boyunca per-tap okunur.

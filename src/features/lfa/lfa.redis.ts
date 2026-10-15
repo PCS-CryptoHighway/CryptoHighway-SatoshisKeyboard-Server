@@ -413,10 +413,17 @@ export const processBiologicalInput = async (
           fireLastStackTs = 0;
           redisClient.sRem("lfa:fire_active_users", userId).catch(() => {});
       } else if (hasFireItem) {
-          // 100s expiry check
-          if (fireStacks > 0 && fireLastStackTs > 0 && (nowMs - fireLastStackTs) >= 100000) {
+          // 100s expiry check — DERSLER KARAR 108 (Blok 311): ömür döngünün İLK
+          // yığınından 100 sn; süre dolunca damga da SIFIRLANIR, sonraki ilk yığın
+          // yeni pencere açar. Önceden damga kalıyordu → pencere sonrası yığın eski
+          // damgayla doğup anında sönüyor, hiç kombo eklemiyordu. Koşul yığın
+          // sayısına bakmaz: kuşanma çıkarılıp pencere dışında geri takılınca kalan
+          // eski damga da burada temizlenir. Aynı kural: decay Lua · fire worker ·
+          // wssOnline.
+          if (fireLastStackTs > 0 && (nowMs - fireLastStackTs) >= 100000) {
               fireStacks = 0;
               fireApsAccumulator = 0;
+              fireLastStackTs = 0;
           }
 
           // Her action'da APS accumulator artır
@@ -430,6 +437,7 @@ export const processBiologicalInput = async (
               fireStacks += 1;
               fireApsAccumulator -= 10;
               // Only set timestamp on the FIRST stack so the 100s timer is consistent
+              // (window opens here; expiry above resets it to 0 — KARAR 108)
               if (fireLastStackTs === 0) {
                   fireLastStackTs = nowMs;
               }

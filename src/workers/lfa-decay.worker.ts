@@ -62,9 +62,12 @@ const DECAY_SWEEP_LUA = `
 
 /**
  * Ateş yükü ömür taraması — N anahtar, tek çağrı.
- * `checkFireExpiry`in birebir karşılığı: 100 sn boyunca yeni yük eklenmediyse
- * `fire_stacks` ve `fire_aps_accumulator` sıfırlanır. Koşul da yazılan alanlar
- * da AYNI; JS kopyası kaldırıldı ki donmuş kural iki yerde yaşamasın.
+ * `fire_last_stack_ts` döngünün İLK yığınının anıdır (pencere içindeki yeni yığın
+ * onu yenilemez); o andan 100 sn geçtiyse `fire_stacks`, `fire_aps_accumulator`
+ * ve damganın kendisi sıfırlanır — sonraki ilk yığın yeni pencere açar
+ * (DERSLER KARAR 108, Blok 311). Önceki yorum "100 sn boyunca yeni yük
+ * eklenmediyse" diyordu: kod öyle değildi (Blok 310 D-2 ölçümü). Aynı kural:
+ * `lfa.redis.ts` · `lfa-fire.worker.ts` · `wssOnline.ts`.
  */
 const FIRE_EXPIRY_SWEEP_LUA = `
     local now = tonumber(ARGV[1])
@@ -73,7 +76,7 @@ const FIRE_EXPIRY_SWEEP_LUA = `
         local stacks = tonumber(data[1])
         local lastTs = tonumber(data[2])
         if stacks and lastTs and stacks > 0 and lastTs > 0 and (now - lastTs) >= 100000 then
-            redis.call('HSET', KEYS[i], 'fire_stacks', '0', 'fire_aps_accumulator', '0')
+            redis.call('HSET', KEYS[i], 'fire_stacks', '0', 'fire_aps_accumulator', '0', 'fire_last_stack_ts', '0')
         end
     end
     return 1
@@ -212,7 +215,8 @@ const processDecayFallback = async (userId: string, nowMs: number) => {
 }
 
 // `checkFireExpiry` KALDIRILDI — davranışı FIRE_EXPIRY_SWEEP_LUA'ya taşındı
-// (aynı koşul, aynı iki alan, aynı 100000 eşiği), böylece kullanıcı başına
+// (aynı koşul, aynı 100000 eşiği; Blok 311 / KARAR 108'den beri damga da
+// sıfırlanır), böylece kullanıcı başına
 // `hmGet` gidiş-dönüşü ortadan kalktı. Donmuş kuralın JS'te ikinci bir kopyası
 // bırakılmadı: iki kopya, biri güncellenip diğeri unutulduğunda sessizce
 // ayrışır.
