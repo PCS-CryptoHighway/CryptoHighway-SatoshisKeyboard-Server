@@ -8,6 +8,9 @@ KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
   M4  paket reddi kıvrığa döner                               → E1
   M5  borç defterindeki dosyada sayı defteri aşar (growth)    → E2
   M6  defter dışı dosyada (game.service) yeni kıvrık          → E2
+  M7  Blok 337: künye Ultimate TR kıvrığa döner              → E2 + E4
+  M8  Blok 337: kavşak gerekçesi kıvrığa döner              → E2 + E4
+  M9  algılayıcı satırı değişir (ölü istisna + sayım)        → E2b
 KONTROL: K1 yorum satırına kıvrık (game.service) — yeşil KALMALI.
 Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/kesme_engel_332_mutasyon.py
 Ortam:  her koşu `scripts/test-izole.sh` (kendi `chw-test-izole-<pid>_test` DB'si). 6379 ASLA.
@@ -26,6 +29,9 @@ ENGEL = F("src/features/sk-forge/engel.rules.ts")
 PAKET = F("src/features/sk-paket/paket.service.ts")
 GROWTH = F("src/features/sk-ilerleme/growth.rules.ts")
 GAME = F("src/features/game/game.service.ts")
+KUNYE = F("src/features/items/kunye/kunye.katalog.ts")
+KAVSAK = F("src/features/season/kavsak.katalog.ts")
+GUN = F("src/content/gun-defteri/gun-defteri.icerik.ts")
 K = "\u2019"
 
 # (ad, dosya, eski, yeni, kırılması beklenen test deseni | None = kontrol)
@@ -42,6 +48,12 @@ MUTASYONLAR = [
      "Play once a day, any mode counts.", "Play once a day, any mode" + K + "s counted.", r"E2 "),
     ("M6 defter dışı dosyada yeni kıvrık", GAME,
      "`Game with id: ${id} is not found`", "`Game with id: ${id} isn" + K + "t found`", r"E2 "),
+    ("M7 künye Ultimate TR kıvrık", KUNYE,
+     "\"Ultimate, Sanal $'ının", "\"Ultimate, Sanal $" + K + "ının", r"E4 "),
+    ("M8 kavşak gerekçesi kıvrık", KAVSAK,
+     "season_2'nin ödemeli", "season_2" + K + "nin ödemeli", r"E4 "),
+    ("M9 algılayıcı satırı değişir", GUN,
+     "\n  'don" + K + "t worry',\n", "\n  'don" + K + "t  worry',\n", r"E2b "),
     ("K1 KONTROL yorum satırına kıvrık", GAME,
      "// İmleç satırdan ÖNCE kodlandı", "// İmleç satırdan ÖNCE kodlandı (" + K + ")", None),
 ]
