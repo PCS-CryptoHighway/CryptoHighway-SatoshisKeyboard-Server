@@ -581,7 +581,7 @@ export const MESAFE_GRAMERI: readonly MesafeCumlesi[] = [
     // DEVRALINDI — `lfa.rank.above.line` (F25.6, canlı). ⚠ Sözcük "TAPS",
     // "TICKS" DEĞİL: çiğ tık sayısının oyuncu dilindeki adı ekranda TAPS.
     enMetin: 'ABOVE YOU · %1$@ · %2$d TAPS AHEAD',
-    trMetin: 'ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE',
+    trMetin: 'ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE',
     token: 'brandCyan',
   },
   {
