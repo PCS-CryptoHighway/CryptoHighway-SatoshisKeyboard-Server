@@ -22,7 +22,8 @@
  *   N7 onay 25 (`DENETIM-TR-ONAY-25-SERVER-2026-10-15.md` §A, 6874463d): 241 eki 3'ün 4 alanı 4/4 ONAY →
  *      listede yok, mühürleri yerinde ve değerleri §A ile bayt bayt (onaydan sonra değişen N3 ile 🔴)
  *   N8 onay 32 (`DENETIM-TR-ONAY-32-SERVER-2026-10-15.md` §A, 62ece10c): Blok 289'un 7 realize alanından 6'sı ONAY →
- *      listede yok, mühür = değer; #7 `manip.board.prototip` DÜZELT bayt bayt uygulandı ve listede KALIR (sonraki okuma)
+ *      listede yok, mühür = değer; #7 `manip.board.prototip` DÜZELT bayt bayt uygulandı; onay 37
+ *      (`DENETIM-TR-ONAY-37-SERVER-2026-10-15.md`, 0ed4a289) o baytı ONAY'ladı → listede yok, defter 0
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -145,7 +146,7 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     }
   });
 
-  test('N8 onay 32: 6/6 ONAY listeden çıktı, mühür = değer; #7 DÜZELT bayt bayt ve listede', () => {
+  test('N8 onay 32 + 37: 6/6 ONAY + #7 DÜZELT baytı onay 37 ile ONAY → hepsi listede yok, mühür = değer', () => {
     const d = defter();
     const k = katalog();
     for (const y of ONAY_32) {
@@ -156,7 +157,8 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(k.get(duzelt)).toBe(
       'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimsenin gerçekleşen kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
-    expect(d.onaysiz.tr).toContain(duzelt);
+    expect(d.onaysiz.tr).not.toContain(duzelt);
+    expect(d.onaysiz.tr).toEqual([]);
     expect(d.muhur.tr[duzelt]).toBe(muhur(k.get(duzelt)!));
   });
 

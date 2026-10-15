@@ -7,7 +7,7 @@
  *      · `wallet.realizeAll`); pop başlığı "kapanış" (aynı katalogda "Her kapanışta aynı onay")
  *   Z3 EN ve kod adı değişmez (yalnız TR)
  *   Z4 onay 32 (`DENETIM-TR-ONAY-32-SERVER-2026-10-15.md`): 6 alan ONAY → defterden çıktı, mühür = Z2 baytı;
- *      `manip.board.prototip` DÜZELT uygulandı («kimsenin gerçekleşen kaydı yoksa») → defterde (sonraki okuma)
+ *      `manip.board.prototip` DÜZELT uygulandı («kimsenin gerçekleşen kaydı yoksa»); onay 37 o baytı ONAY'ladı → 7'si de defterde yok
  *   Z5 künye TR bayt bayt (REFINE_MASTER reforge · düz ') · künye EN değişmez
  *   Z6 eki (orkestra 571a6c0f): seed `ITEM_TR.REFINE_MASTER` «Reforge … reforge edilemez» (KARAR 57 f · 105 d; DB upsert
  *      Reader) · site `/how` TR adım 04 «teçhizat reforge edilir» (57 f) · site TR'de kıvrık ’ 0 (KARAR 91) · EN değişmez
@@ -81,7 +81,7 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(DAL_KAYDI.REFINE_MASTER!.uyuyanEN).toBe('It reforges only what stands at +0 — and itself, which is exempt.');
   });
 
-  test('Z4 onay 32: 6 alan ONAY (listede yok, mühür = bayt) · manip DÜZELT listede', () => {
+  test('Z4 onay 32 + 37: 7 alan ONAY (listede yok, mühür = bayt)', () => {
     const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
     const muhur = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
     const deger = (y: string): string => {
@@ -92,8 +92,7 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     };
     for (const y of YEDI) {
       expect(d.muhur.tr[y]).toBe(muhur(deger(y)));
-      if (y === 'manip:manip.board.prototip') expect(d.onaysiz.tr).toContain(y);
-      else expect(d.onaysiz.tr).not.toContain(y);
+      expect(d.onaysiz.tr).not.toContain(y);
     }
   });
 
