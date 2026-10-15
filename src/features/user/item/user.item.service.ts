@@ -836,6 +836,10 @@ export async function getUserGameItems(
       categoryId: item.item.categoryId,
       availableQuantity: item.availableQuantity,
       equippedCount: item.userItemEquipments.length,
+      // KARAR 106 K2 · Blok 300 (add-only): satırın KENDİ seviyesi. `@@unique([userId,
+      // itemId, level])` ⇒ aynı kod farklı seviyede ayrı satırdır; kuşanılmamış kart da
+      // gerçek seviyeyi okur (kolon NOT NULL, default 0 — sunucu seviye uydurmaz).
+      level: item.level,
     }));
   } catch (error) {
     if (error instanceof HttpError) throw error;

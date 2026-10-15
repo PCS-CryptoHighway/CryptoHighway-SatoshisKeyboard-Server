@@ -121,6 +121,12 @@ export interface UserGameItemView {
   metadata: JsonValue;
   availableQuantity: number;
   categoryId?: string | null;
+  /**
+   * KARAR 106 K2 · Blok 300 (add-only): `UserItem.level` aynen (NOT NULL,
+   * default 0). Aynı `itemCode` farklı seviyede ayrı satırdır; sahip olunan
+   * ama kuşanılmamış kart da gerçek seviyeyi bu alandan okur.
+   */
+  level: number;
 }
 
 export interface EquippedGameItemView extends UserGameItemView {

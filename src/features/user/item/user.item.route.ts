@@ -46,6 +46,11 @@ router.get('/', validator(listItemRequestSchema), getUserItemsHandler);
  * /users/{id}/items/game/{gameSlug}:
  *   get:
  *     summary: Kullanıcının oyuna ait itemleri
+ *     description: >-
+ *       Sahip olunan (kullanılabilir adedi > 0) eşya satırları. `UserItem`
+ *       `(userId, itemId, level)` başına tek satırdır; aynı `itemCode` farklı
+ *       seviyede ayrı satır döner. `level` satırın gerçek seviyesi, DB
+ *       `UserItem.level` (KARAR 106 K2, add-only; kuşanılmamış satırda da dolu).
  *     tags: [UserItem]
  *     parameters:
  *       - in: path
@@ -64,7 +69,24 @@ router.get('/', validator(listItemRequestSchema), getUserItemsHandler);
  *         content:
  *           application/json:
  *             schema:
- *               $ref: '#/components/schemas/DataResponse'
+ *               type: object
+ *               properties:
+ *                 data:
+ *                   type: array
+ *                   items:
+ *                     type: object
+ *                     required: [id, itemCode, name, availableQuantity, equippedCount, level]
+ *                     properties:
+ *                       id: { type: string, description: 'UserItem id (satır)' }
+ *                       name: { type: string }
+ *                       description: { type: string }
+ *                       imageUrl: { type: string }
+ *                       metadata: { type: object, nullable: true }
+ *                       itemCode: { type: string }
+ *                       categoryId: { type: string, nullable: true }
+ *                       availableQuantity: { type: integer }
+ *                       equippedCount: { type: integer }
+ *                       level: { type: integer, description: 'Satırın seviyesi (UserItem.level, default 0)' }
  */
 router.get('/game/:gameSlug', getUserGameItemsHandler);
 
