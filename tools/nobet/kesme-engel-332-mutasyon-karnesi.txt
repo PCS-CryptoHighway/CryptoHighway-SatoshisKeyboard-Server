@@ -1,0 +1,9 @@
+# kesme_engel_332_mutasyon.py · 2026-10-15 18:20 · taban 06338d81
+🔴 yakalandı · M1 MATERIAL_NOT_IDENTICAL EN kıvrık (E1 ) 
+🔴 yakalandı · M2 MASTER_LEVEL TR kıvrık (E1 ) 
+🔴 yakalandı · M3 keysKaynakSatiri kapalı EN kıvrık (E1 ) 
+🔴 yakalandı · M4 paket reddi kıvrık (E1 ) 
+🔴 yakalandı · M5 borç dosyası defteri aşar (E2 ) 
+🔴 yakalandı · M6 defter dışı dosyada yeni kıvrık (E2 ) 
+✅ yeşil kaldı · K1 KONTROL yorum satırına kıvrık
+7/7 · geri alma sonrası ✅
