@@ -16,6 +16,10 @@
  *  S3 SAYI = MOTOR — cümledeki her sayı ve kural motor sabitinden okunur.
  *  S4 MOTOR HASAR UYGULAMAZ — `damage` alanını okuyan kod 0 (S1'in gerekçesi ölçülür).
  *  S5 KÜNYE SÖZÜ — seed cümlesi künye şablonunun sözünü taşır; düz kesme (KARAR 91).
+ *  S6 TR SATIRI (orkestra eki 3) — APS · OMEGATSU · FIRE için TR çeviri tohumu satırı var
+ *     (yoksa TR oyuncu EN görür); her sayı motordan, söz künye TR şablonundan
+ *     (KARAR 107 «fire yığını» · KARAR 109 max(1, L) · APS «… +%100 ekler … tavan»);
+ *     TR biçimi: ondalık virgül, süre birimi «sn» (KARAR 57), düz kesme.
  *
  * Saf test: veritabanı ve Redis yok. Seed modülleri import edilmez (yan etkili) — kaynak okunur.
  */
@@ -193,6 +197,40 @@ describe('Blok 318 — seed eşya açıklaması motora bağlı (KARAR 109)', () 
       'src/workers/lfa-decay.worker.ts', 'src/sockets/wssOnline.ts'];
     for (const y of yollar) expect(`${y}:${/\.damage\b|\[['"]damage['"]\]/.test(oku(y))}`).toBe(`${y}:false`);
     expect(SERVIS).toContain('let appliedCombo = baseStats.combo;');
+  });
+
+  it('S6 — APS · OMEGATSU · FIRE TR satırı: sayı motordan, söz künye TR şablonundan', () => {
+    const d = DAL_KAYDI;
+    const aps = sozlukDegeri(TR_TOHUM, 'APS_MASTER').match(/^Her APS vuruşun kombosuna \+%(\d+) ekler\. APS tavanı eşya seviyesine eşittir\.$/u);
+    expect(aps).not.toBeNull();
+    expect(Number(aps![1])).toBe(Number(tek('APS_MASTER').match(/\+(\d+)%/)![1])); // EN ile aynı, EN motordan (S3a)
+    expect(sozlukDegeri(TR_TOHUM, 'APS_MASTER')).toContain(d.APS_MASTER.sablonTR.split(' — tavan')[0]);
+
+    const omg = sozlukDegeri(TR_TOHUM, 'OMEGATSU_MASTER').match(/^Omegatsu içinde zincir eşya seviyesi kadar katlanır, en az (\d+)x\.$/u);
+    expect(omg).not.toBeNull();
+    expect(sayi(REDIS, /const omegatsuItemMulBN = BigInt\(Math\.max\((\d+), omegatsuItemMul\)\);/, 'Omegatsu taban')).toBe(Number(omg![1]));
+    expect(sozlukDegeri(TR_TOHUM, 'OMEGATSU_MASTER')).toContain(d.OMEGATSU_MASTER.sablonTR.split(' {n}x')[0]);
+
+    const fire = sozlukDegeri(TR_TOHUM, 'FIRE_MASTER').match(
+      /^Her (\d+) APS bir fire yığını ekler\. Her fire yığını (\d+(?:,\d+)?) sn'de bir \+(\d+) kombo ekler\. Ömür (\d+) sn\.$/u,
+    );
+    expect(fire).not.toBeNull();
+    const WORKER = oku('src/workers/lfa-fire.worker.ts');
+    expect(sayi(REDIS, /while \(fireApsAccumulator >= (\d+) && fireStacks < fireStackLimit\)/, 'birikim eşiği')).toBe(Number(fire![1]));
+    expect(Math.round(Number(fire![2].replace(',', '.')) * 1000)).toBe(sayi(WORKER, /const FIRE_TICK_MS = (\d+);/, 'FIRE_TICK_MS'));
+    expect(WORKER).toContain('comboBN += BigInt(currentStacks);'); // tick başına yığın başına +1
+    expect(Number(fire![3])).toBe(1);
+    const omurMs = Number((WORKER.match(/const FIRE_EXPIRY_MS = ([\d_]+);/) ?? ['', 'NaN'])[1].replace(/_/g, ''));
+    expect(Number(fire![4]) * 1000).toBe(omurMs);
+    expect(sozlukDegeri(TR_TOHUM, 'FIRE_MASTER')).toContain('fire yığın');
+    expect(sozlukDegeri(TR_TOHUM, 'FIRE_MASTER')).not.toMatch(/köz|hasar|combo/iu);
+    expect(d.FIRE_MASTER.sablonTR).toContain('fire yığın'); // künye aynı söz (KARAR 107)
+
+    for (const kod of ['APS_MASTER', 'OMEGATSU_MASTER', 'FIRE_MASTER']) {
+      const v = sozlukDegeri(TR_TOHUM, kod);
+      expect(`${kod}:${v.includes('\u2019')}`).toBe(`${kod}:false`);
+      expect(`${kod}:${/\d\.\d/.test(v)}`).toBe(`${kod}:false`); // TR ondalık virgül
+    }
   });
 
   it('S5 — seed cümlesi künye sözünü taşır; kıvrık kesme 0 (KARAR 91)', () => {
