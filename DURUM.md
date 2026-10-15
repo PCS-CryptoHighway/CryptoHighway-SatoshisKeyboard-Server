@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-10-15 · Blok 216 eki — KARAR 91 rakam/sembol sonrası kıvrık ’ + K4 "her ’" (orkestra local_571a6c0f, öneri 1) · dal `sk-server-216`, taban **6f7d7cb9** · oturum Server-game-desc-326 (Opus 5.5) · **`sk`ye BİRLEŞME Reader'da** (BIRLESIM "## Blok 216")
+- **Ortam:** `scripts/test-izole.sh` (`.env.test` ana `Server/`a symlink bu ekte kuruldu, okunmadı) · Redis kalıcılıksız **6542** (kendi PID 23845; lsof ile boş ölçüldü).
+- 🔴 `tests/sk/kesme-icerik-216.test.ts` K4 genişledi: harf arası değil HER U+2018/2019 (yorum dışı); ad istisnası algılayıcı 2 satır + adıyla BORÇ `kunye.katalog.ts` `uyuyanTR` (241'in: aynı satırda «döver» → «reforge eder»; yalnız işaret değişseydi 241 ile çakışırdı) · K5 beş düz cümle. Taban **2/6 kırmızı** (K4: künye:212 · kavşak:623 · ilerleme:36 · :37 · kanıt rafı:493 · K5).
+
 ## 2026-10-15 · iOS-kök iki kırmızı + KARAR 91 kesme (içerik modülleri + src) — Blok 216 · dal `sk-server-216`, worktree `../Server-216`, taban **02904ccb** (Blok 206) · Opus 5.5 · High · orkestra local_d359141b → local_60d975c2 · **`sk`ye BİRLEŞME Reader'da** (BIRLESIM "## Blok 216")
 - **Ortam:** test DB `cryptohighway_sk_s216_test` (`createdb` + `migrate deploy`; bağlantı adresi süreç ortamında kuruldu — `.env.test` kopyası izin kuralına takıldı, dosya kullanılmadı/okunmadı; yerel Postgres şifresiz), Redis kalıcılıksız **6471** (kendi PID, iş sonunda kapandı), `node_modules` `Server-tr-onay4-206`'dan APFS klon. iOS kökü ana `IOS/` 2fc7dabd (`CHW_IOS_DIR` + `CHW_IOS_KOK`).
 - **Taban ölçümü:** `streak-merdiveni-parite` P5 (road.* 7 < 8) · `koken-sicili-sozlesmesi` Y0 (sabitAyrinti 0) kırmızı — 206'nın iki iOS-kök kırmızısı birebir.

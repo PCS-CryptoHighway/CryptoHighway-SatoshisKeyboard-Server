@@ -14,6 +14,13 @@
  *   K4 (RN 214 bulgusu, aynı rol): `src/` altındaki her `.ts` dosyasının yorum dışı satırlarında harf arası
  *      ’ 0 — oyuncuya giden hata/ileti gövdeleri (KEYS engeli, paket, deneme,
  *      efsane, ilerleme adımları) dahil. Tek istisna K2'nin iki algılayıcı satırı.
+ *   K4 genişledi (Blok 216 eki, orkestra 10-15; 332/337 ile aynı kural): harf arası değil HER
+ *      U+2018/2019 (yorum dışı) — rakam/sembol sonrası `+1’i` · `%85’ten` · `25’i` · `$’ının` ·
+ *      `season_2’nin` da sayılır. Tek ad istisnası algılayıcı iki satırı. Ayrıca adıyla BORÇ:
+ *      `kunye.katalog.ts` `uyuyanTR` satırı Server Blok 241'indir (aynı satırda söz de değişir;
+ *      burada yalnız işaret değişseydi 241 ile çakışırdı) — 241 inince satır kendiliğinden düşer.
+ *   K5 eki (yalnız işaret): ilerleme `forge`/`pack` gövdeleri · kanıt rafı GILD_COUNT cümlesi ·
+ *      künye Ultimate TR şablonu · kavşak gerekçesi düz ' ile.
  */
 import fs from 'fs';
 import path from 'path';
@@ -66,10 +73,15 @@ describe('Blok 216 · KARAR 91 — içerik modüllerinde kesme tek karakter', ()
     expect(sf.some((s) => s.includes("LFA'da düşen ya da günlük tablonun ödediği bir parça."))).toBe(true);
   });
 
-  it('K4 src/**/*.ts yorum dışı satırlarda harf arası kıvrık ’ 0 (algılayıcı istisnası 2)', () => {
+  it('K4 src/**/*.ts yorum dışı satırlarda HER kıvrık ’ 0 (algılayıcı istisnası 2 + 241 borcu 1)', () => {
     const KOK = path.resolve(__dirname, '../../src');
-    const ISTISNA = new Set(["src/content/gun-defteri/gun-defteri.icerik.ts:  'don’t worry',", "src/content/gun-defteri/gun-defteri.icerik.ts:  'it’s okay',"]);
-    const HARF_ARASI = /\p{L}’\p{L}/u;
+    const ISTISNA = new Set([
+      "src/content/gun-defteri/gun-defteri.icerik.ts:  'don’t worry',",
+      "src/content/gun-defteri/gun-defteri.icerik.ts:  'it’s okay',",
+      // BORÇ (Server Blok 241 düzeltir; o inince satır yok olur):
+      "src/features/items/kunye/kunye.katalog.ts:    uyuyanTR: 'Yalnız +0’da duranı döver — bir de kendini, o kapıdan muaf.',",
+    ]);
+    const HARF_ARASI = /[\u2018\u2019]/u; // eki: harf arası değil, HER kıvrık kesme
     const bul: string[] = [];
     let dosya = 0;
     const yuru = (d: string) => {
@@ -89,5 +101,14 @@ describe('Blok 216 · KARAR 91 — içerik modüllerinde kesme tek karakter', ()
     yuru(KOK);
     expect(dosya).toBeGreaterThan(500); // vakum: ağaç gerçekten yüründü
     expect(bul).toEqual([]);
+  });
+
+  it('K5 eki — rakam/sembol sonrası kesme düz (ilerleme · kanıt rafı · künye · kavşak)', () => {
+    const oku = (f: string) => fs.readFileSync(path.resolve(__dirname, '../..', f), 'utf8');
+    expect(oku('src/features/sk-ilerleme/ilerleme.metin.tr.ts')).toContain(`body: "Hediye Boost Scroll, Standard +0 → +1'i kesinleştirir." }`);
+    expect(oku('src/features/sk-ilerleme/ilerleme.metin.tr.ts')).toContain(`body: "Açık oranlar. Açıldığı anda %85'ten geri sat." }`);
+    expect(oku('src/features/user/item/kanit-raflari.katalog.ts')).toContain(`"diyor ⇒ hedefini tutturan oyuncu 25'i EN HAFİF GÜNÜN YARISINDA geçer. " +`);
+    expect(oku('src/features/items/kunye/kunye.katalog.ts')).toContain(`sablonTR: "Ultimate, Sanal $'ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.",`);
+    expect(oku('src/features/season/kavsak.katalog.ts')).toContain(`"Aktif sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR: season_2'nin ödemeli " +`);
   });
 });
