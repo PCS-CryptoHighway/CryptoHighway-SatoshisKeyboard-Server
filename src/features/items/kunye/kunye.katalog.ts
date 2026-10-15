@@ -292,7 +292,7 @@ export const MERDIVEN_DILI = {
   sartTR: 'Sonraki basamak {tier} +{lvl} · {dolar} + {gold} GOLD · Reforge Fire +{fire} ve üzeri',
   /** Deterministik yol — "şansla açılır" ASLA yazılmaz. */
   garantiEN: 'Guaranteed path: an equal-rung sacrifice + {boost} Boost Scroll → 100%.',
-  garantiTR: 'Garantili yol: eşit basamakta bir feda + {boost} Boost Scroll → %100.',
+  garantiTR: 'Garantili yol: aynı basamakta bir feda + {boost} Boost Scroll → %100.',
   garantiYokEN: 'No 100% path exists at this rung with the legal maximum.',
   garantiYokTR: 'Yasal azamiyle bu basamakta %100 yolu yok.',
 } as const;

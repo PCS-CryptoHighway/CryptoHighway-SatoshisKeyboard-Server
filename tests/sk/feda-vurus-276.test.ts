@@ -9,7 +9,7 @@
  * yani Server satırı eskide kalırsa iOS aynası kırmızı olur. Bu nöbet Server
  * tarafında sözün geri dönmesini yakalar.
  *
- *  V1 ÇAPA — iki ayna satırı bayt bayt: `proving.correction.rate`
+ *  V1 ÇAPA — iki ayna satırı + künye garanti yolu (onay 20 §C #17 «aynı basamakta») bayt bayt: `proving.correction.rate`
  *     (deneme-ve-dusus-defteri `duzeltme.oran`) «feda» · `lfa.rank.above.line`
  *     (paralel-kulvar `USTUNDEKI_INSAN`) «VURUŞ ÖNDE». EN eşleri değişmedi.
  *  V2 FEDA TAM TARAMA — `src` altındaki her TS dize değeri (AST; yorum, özellik
@@ -29,6 +29,7 @@ import { join, relative } from 'path';
 import * as ts from 'typescript';
 import { METINLER as DENEME_METINLERI } from '../../src/content/deneme-ve-dusus-defteri/deneme-ve-dusus-defteri.icerik';
 import { MESAFE_GRAMERI } from '../../src/content/paralel-kulvar/paralel-kulvar.icerik';
+import { MERDIVEN_DILI } from '../../src/features/items/kunye/kunye.katalog';
 
 const KOK = join(__dirname, '../..');
 const SRC = join(KOK, 'src');
@@ -146,6 +147,11 @@ describe('FEDA + VURUŞ rol sözü — Server aynası (KARAR 96 + 98, Blok 276)'
     expect(m?.enMetin).toBe(
       'You committed at %1$d%%. The same item reaches 100%% with an equal-level sacrifice and %2$d boost scrolls — the preview says so before you pay.',
     );
+  });
+
+  it('V1 çapa: künye garanti yolu «aynı basamakta bir feda» bayt bayt (onay 20 §C #17), EN değişmedi', () => {
+    expect(MERDIVEN_DILI.garantiTR).toBe('Garantili yol: aynı basamakta bir feda + {boost} Boost Scroll → %100.');
+    expect(MERDIVEN_DILI.garantiEN).toBe('Guaranteed path: an equal-rung sacrifice + {boost} Boost Scroll → 100%.');
   });
 
   it('V1 çapa: lfa.rank.above.line «VURUŞ ÖNDE» bayt bayt, EN değişmedi', () => {

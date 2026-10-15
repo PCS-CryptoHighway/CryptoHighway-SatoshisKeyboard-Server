@@ -1,13 +1,14 @@
-# feda_vurus_276_mutasyon.py · 2026-10-15 · dal sk-server-feda-266 · onay 17 #18 sonrası (aynı seviye bir feda) · test DB *_test + kendi Redis
+# feda_vurus_276_mutasyon.py · 2026-10-15 · dal sk-server-feda-266 · onay 20 §C #17 sonrası (aynı basamakta bir feda) · test DB *_test + kendi Redis
 🔴 yakalandı · M1 proving feda → kurban (V1 çapa: proving) 
 🔴 yakalandı · M2 lfa VURUŞ → TIK (V1 çapa: lfa) 
 🔴 yakalandı · M3 künye garanti feda → kurban (V2) 
 🔴 yakalandı · M4 kulvar ölçer vuruş → tık (V3) 
 🔴 yakalandı · M5 Copy Scroll betiği Feda → Kurban (V2) 
+🔴 yakalandı · M10 künye garanti «aynı» → «eşit» (onay 20 #17) (V1 çapa: künye) 
 🔴 yakalandı · M6 büyük harf Kurbanla (V2) 
 🔴 yakalandı · M7 başka satıra TIK (V3) 
 🔴 yakalandı · M8 iç not istisnası ölür (V4) 
 🔴 yakalandı · M9 tarama src/content'e daralır (V4) 
 ✅ yeşil kaldı · K1 KONTROL yorumda kurban 
 ✅ yeşil kaldı · K2 KONTROL TR dizede tıklar 
-11/11 · geri alma sonrası ✅
+12/12 · geri alma sonrası ✅

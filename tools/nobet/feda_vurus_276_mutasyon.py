@@ -11,6 +11,7 @@ Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir; "bi
   M7  başka TR satırına sayı birimi «TIK»                         → V3
   M8  iç not istisnası ölür (gerekçe «kurban» kaybeder)           → V4
   M9  tarama src/content'e daralır (vakum)                        → V4
+  M10 künye garanti «aynı basamakta» → «eşit basamakta» (onay 20) → V1 künye
 KONTROL: yeşil KALMALI — K1 yorumda «kurban» (yorum taranmaz) · K2 TR dizede «tıklar» (ayrı sözcük).
 Koşum:  DATABASE_URL=<…_test> REDIS_URL=<kendi Redis'in> python3 tools/nobet/feda_vurus_276_mutasyon.py
 Ortam:  `.env.test` OKUNMAZ; jest süreç ortamını kullanır (test DB kilidi `_test` adı ister).
@@ -40,11 +41,13 @@ MUTASYONLAR = [
     ("M2 lfa VURUŞ → TIK", KULVAR,
      "'ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE'", "'ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE'", r"V1 çapa: lfa"),
     ("M3 künye garanti feda → kurban", KUNYE,
-     "eşit basamakta bir feda + {boost}", "eşit basamakta bir kurban + {boost}", r"V2"),
+     "aynı basamakta bir feda + {boost}", "aynı basamakta bir kurban + {boost}", r"V2"),
     ("M4 kulvar ölçer vuruş → tık", KULVAR,
      "'Bu dönemde inen çiğ vuruş sayısı.", "'Bu dönemde inen çiğ tık sayısı.", r"V3"),
     ("M5 Copy Scroll betiği Feda → Kurban", BETIK,
      "'Feda yerine kullanılır.", "'Kurban yerine kullanılır.", r"V2"),
+    ("M10 künye garanti «aynı» → «eşit» (onay 20 #17)", KUNYE,
+     "aynı basamakta bir feda + {boost}", "eşit basamakta bir feda + {boost}", r"V1 çapa: künye"),
     ("M6 büyük harf Kurbanla", KUNYE,
      "garantiYokTR: 'Yasal azamiyle bu basamakta %100 yolu yok.'",
      "garantiYokTR: 'Kurbanla bile bu basamakta %100 yolu yok.'", r"V2"),
