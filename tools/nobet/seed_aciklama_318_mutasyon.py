@@ -39,6 +39,15 @@ Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
   M34 onaylı Sefer bosDurumTr baytı değişir               → O1 #11 (onay 42 çapası)
   M35 onaylı HAFTA trSaat baytı değişir                   → O1 #9
   M36 onaylı ITEM_TR.ATACK noktalama değişir              → O1 #4
+  — Blok 329 (KARAR 111, `tests/kunye/okuyucusuz-esya-329.test.ts`) —
+  M37 item.seed.json LENS eski "+1 APS" iddiası            → L2
+  M38 TR OVERDRIVE «%5 … kritik» geri                     → L2
+  M39 polish LENS rakamsız ama başka cümle                 → L3
+  M40 OVERDRIVE metadata çarpanı değişir (veri aynen)      → L4
+  M41 motor LENS'i tanır (applyItemEffect dalı)            → L1
+  M42 src metadata türünü okur (CRITICAL_HIT)              → L5
+  M43 ITM lore'una rakam girer                             → L2
+  K4 KONTROL ITM lore'u rakamsız değişir — yeşil kalmalı
 KONTROL: K1 start.ts yorumu değişir · K2 başka eşyanın (ULTIMATE) açıklaması değişir ·
          K3 tasarım notu alanında (parkSebebi) ’ — yeşil KALMALI.
 Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/seed_aciklama_318_mutasyon.py
@@ -58,6 +67,8 @@ SEED_T = "tests/kunye/seed-aciklama-318.test.ts"
 KIVRIK_T = "tests/icerik/kivrik-kesme-318.test.ts"
 DUSUS_T = "tests/icerik/tr-dusus-318.test.ts"
 ONAY_T = "tests/icerik/onay-42-318.test.ts"
+LORE_T = "tests/kunye/okuyucusuz-esya-329.test.ts"
+POLISH = F("scripts/polish-item-content.ts")
 CIPLAK = F("src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 START = F("src/seed/start.ts")
 MIGRATE = F("src/scripts/migrate-items.ts")
@@ -133,6 +144,18 @@ MUTASYONLAR = [
     ("M35 onaylı HAFTA trSaat", GUN, "trSaat: \"Pazartesi 00:00 UTC'de döner.\"", "trSaat: \"Pazartesi günü 00:00 UTC'de döner.\"",
      ONAY_T, r"O1 — #9"),
     ("M36 onaylı ATACK TR", TR_TOHUM, "başına +1 kombo taşır.'", "başına +1 kombo taşır!'", ONAY_T, r"O1 — #4"),
+    ("M37 LENS eski iddia", JSON_SEED, '"description": "Sees the wave before it names itself."',
+     '"description": "Every 10 manual combos grant a +1 APS bonus."', LORE_T, r"L2 —"),
+    ("M38 TR OVERDRIVE kritik", TR_TOHUM, "CRITICAL_OVERDRIVE: 'Kırmızı çizginin ötesinde daha sakin bir akıl yaşar.'",
+     "CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!'", LORE_T, r"L2 —"),
+    ("M39 polish LENS başka cümle", POLISH, "MOMENTUM_LENS: 'Sees the wave before it names itself.'",
+     "MOMENTUM_LENS: 'Sees the wave before it speaks.'", LORE_T, r"L3 —"),
+    ("M40 OVERDRIVE metadata", JSON_SEED, '"multiplier": 10', '"multiplier": 20', LORE_T, r"L4 —"),
+    ("M41 motor LENS dalı", SERVIS, "    if (itemCode === 'PRISM_REFRACTOR') {",
+     "    if (itemCode === 'MOMENTUM_LENS') { effects.phaseMultiplierBonus += 0; }\n    if (itemCode === 'PRISM_REFRACTOR') {", LORE_T, r"L1 —"),
+    ("M42 src CRITICAL_HIT okur", SERVIS, "function applyItemEffect(", "const _M = 'CRITICAL_HIT'; void _M;\nfunction applyItemEffect(", LORE_T, r"L5 —"),
+    ("M43 ITM lore rakam", JSON_SEED, '"Crushes everything in its path."', '"Crushes 3 things in its path."', LORE_T, r"L2 —"),
+    ("K4 KONTROL ITM lore rakamsız", JSON_SEED, '"Crushes everything in its path."', '"Crushes all in its path."', LORE_T, None),
     ("K1 KONTROL start.ts yorumu", START, "  // T0-7 (2026-08-08): ULTIMATE_MASTER ve iki refinement scroll'u buraya",
      "  // T0-7 (2026-08-08) — ULTIMATE_MASTER ve iki refinement scroll'u buraya", SEED_T, None),
     ("K2 KONTROL ULTIMATE açıklaması", START, "Gold bonus on every Ultimate.'", "Gold bonus on each Ultimate.'", SEED_T, None),
@@ -161,7 +184,7 @@ def calis() -> int:
     if not url or url.rstrip("/").endswith(":6379"):
         print("⚪ REDIS_URL yok ya da 6379 — kendi kalıcılıksız Redis'inle koş (6379 ASLA)")
         return 2
-    for h in (SEED_T, KIVRIK_T, DUSUS_T, ONAY_T):
+    for h in (SEED_T, KIVRIK_T, DUSUS_T, ONAY_T, LORE_T):
         rc, c = kos(h)
         if rc != 0:
             print(f"🔴 taban kırmızı ({h}) — mutasyon anlamsız\n{c[-800:]}")
@@ -192,8 +215,9 @@ def calis() -> int:
     rc2, _ = kos(KIVRIK_T)
     rc3, _ = kos(DUSUS_T)
     rc4, _ = kos(ONAY_T)
-    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == rc3 == rc4 == 0 else '🔴'}")
-    return 1 if kotu or rc1 or rc2 or rc3 or rc4 else 0
+    rc5, _ = kos(LORE_T)
+    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == rc3 == rc4 == rc5 == 0 else '🔴'}")
+    return 1 if kotu or rc1 or rc2 or rc3 or rc4 or rc5 else 0
 
 
 if __name__ == "__main__":
