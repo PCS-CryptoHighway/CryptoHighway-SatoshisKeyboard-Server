@@ -19,6 +19,8 @@ Blok 289 eki (orkestra 571a6c0f 14:5x):
      gerçekleşmiş" (realized sıfatı, iOS «Gerçekleşmiş PnL») bu kuralın dışında.
   T5 künye TR (`kunye.katalog.ts` *TR alanları) "döv" ailesi = 0 → reforge (KARAR 57 f)
   T6 künye TR'de kıvrık kesme ’ (U+2019) = 0 → düz ' (KARAR 91)
+Blok 289 eki (orkestra 571a6c0f): T5 · T6 kapsamı seed (ITEM_TR/GAME_TR) + site
+  (`src/features/app/site.route.ts` `tr: {…}` blokları: /how · /honest · /founders) dahil.
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -30,6 +32,8 @@ Blok 289 eki (orkestra 571a6c0f 14:5x):
   train      src/content/sk/train/dersler/*.json `tr` alt ağaçları
   kunye      src/features/items/kunye/kunye.katalog.ts — `<ad>TR:` / `TR:` dize değerleri
              (yalnız T5 · T6; T1–T4 de koşar)
+  site       src/features/app/site.route.ts — `  tr: {` … `  },` bloklarındaki dize değerleri
+             (yalnız T5 · T6; T1–T4 bu kapsamda KOŞMAZ — ölçülmedi, bkz. DURUM bulgusu)
 ⚠ Kapsam DIŞI (ölçülmedi, nöbet tutmaz): `src/content/*/*.icerik.ts` TR dizeleri
   (alan yapısı EN/TR/iç not karışık; Denetim 274 elle saydı: oyuncu satırı 0).
 
@@ -39,6 +43,9 @@ Türkçe harf (ı/İ) git grep'te katlanmaz → tarama Python `re` (UTF-8) ile.
   MARKA      "TradingView" · "Trading MCP" — ürün adı (`marka/sozluk.json`), çevrilmez.
   API_SABITI Binance `status` değeri "TRADING" — iki ölçüm sonucunda, değer bayt bayt.
   BARTER     "takas edilemez" üçlüsü + `ch.item.offers` takas satırları (eşyaya eşya).
+  DOV_MECAZ  T5 "döv" yalnız reforge rolünü bağlar (KARAR 57 f). Rol dışı iki seed betimi bayt
+             bayt geçer: ITM_003 EN "Street-forged." (bıçağın demirci dövmesi, eşya tadı) ·
+             MERGEFALL EN oyunun birleştirme fiili ("tek parçaya döversin"). Değer değişirse istisna düşer.
   BLOK_251   barter dışı "takas"ın 5 satırını Blok 251 (`sk-server-251` f70991a8)
              "swap" yaptı; ajan satırı bu dalda da 251 metniyle bayt bayt yazıldı
              (orkestra 241 eki 3), kalan 4 kaynak izi balonu eski metni taşır. İstisna
@@ -61,6 +68,7 @@ if len(sys.argv) > 2 and sys.argv[1] == "--kok":
 I18N_TR = KOK / "src/content/sk/i18n/tr"
 INFO_TR = KOK / "src/content/sk/info-tr"
 SEED = KOK / "src/seed/content-translation.seed.ts"
+SITE = KOK / "src/features/app/site.route.ts"
 KAYNAK_IZI = KOK / "src/content/sk/kaynak-izi/kayit.json"
 TRAIN = KOK / "src/content/sk/train/dersler"
 KUNYE = KOK / "src/features/items/kunye/kunye.katalog.ts"
@@ -80,6 +88,10 @@ MARKA = ("TradingView", "Trading MCP")
 API_SABITI = {
     "kaynak-izi:FKFSJ7D8.sonuc_dil": "12/12 TRADING",
     "kaynak-izi:FKVERH4C.sonuc_dil": "üçü de TRADING",
+}
+DOV_MECAZ = {
+    "seed:ITEM_TR.ITM_003": "Sokakta dövülmüş. Sade. Etkili.",
+    "seed:GAME_TR.MERGEFALL": "Parçalar düşer. Sen onları tek parçaya döversin.",
 }
 BARTER = {
     "info:ch:ch.item.offers.nedir",
@@ -172,9 +184,26 @@ def kunye_satirlari():
         yield f"kunye:{ad}@{satir}", m.group(2)[1:-1].replace("\\'", "'").replace('\\"', '"')
 
 
+def site_satirlari():
+    metin = SITE.read_text(encoding="utf-8")
+    for blok in re.finditer(r"^  tr: \{\n(.*?)^  \},", metin, re.M | re.S):
+        for m in re.finditer(DIZE, blok.group(1)):
+            satir = metin.count("\n", 0, blok.start(1) + m.start()) + 1
+            yield f"site:{satir}", m.group(0)[1:-1].replace("\\'", "'").replace('\\"', '"')
+
+
+T56_KAPSAM = ("kunye:", "seed:", "site:")
+
+
 def ihlaller(satirlar):
     out = []
     for yer, v in satirlar:
+        if yer.startswith("site:"):  # site yalnız T5 · T6
+            if DOV.search(v):
+                out.append(("T5 site döv → reforge (KARAR 57 f)", yer, v))
+            if KIVRIK in v:
+                out.append(("T6 site kıvrık kesme (KARAR 91)", yer, v))
+            continue
         temiz = v
         for m in MARKA:
             temiz = temiz.replace(m, "")
@@ -186,29 +215,33 @@ def ihlaller(satirlar):
             out.append(("T3 barter dışı takas", yer, v))
         if REALIZE.search(v):
             out.append(("T4 realize = kapat (KARAR 104 c)", yer, v))
-        if yer.startswith("kunye:") and DOV.search(v):
-            out.append(("T5 künye döv → reforge (KARAR 57 f)", yer, v))
-        if yer.startswith("kunye:") and KIVRIK in v:
-            out.append(("T6 künye kıvrık kesme (KARAR 91)", yer, v))
+        if yer.startswith(T56_KAPSAM) and DOV.search(v) and DOV_MECAZ.get(yer) != v:
+            out.append(("T5 döv → reforge (KARAR 57 f)", yer, v))
+        if yer.startswith(T56_KAPSAM) and KIVRIK in v:
+            out.append(("T6 kıvrık kesme (KARAR 91)", yer, v))
     return out
 
 
 def main() -> int:
-    for p in (I18N_TR, INFO_TR, SEED, KAYNAK_IZI, TRAIN, KUNYE):
+    for p in (I18N_TR, INFO_TR, SEED, KAYNAK_IZI, TRAIN, KUNYE, SITE):
         if not p.exists():
             print(f"⚪ ÖLÇÜLEMEDİ: {p.relative_to(KOK)} yok")
             return 2
     satirlar = [
         *i18n_satirlari(), *info_satirlari(), *seed_satirlari(), *kaynak_izi_satirlari(), *train_satirlari(),
-        *kunye_satirlari(),
+        *kunye_satirlari(), *site_satirlari(),
     ]
     kunye_say = sum(1 for y, _ in satirlar if y.startswith("kunye:"))
     if kunye_say < 20:  # ölçüldü 2026-10-15: 28 TR dizesi; ayrıştırıcı kırılırsa sessiz geçmesin
         print(f"⚪ ÖLÇÜLEMEDİ: künye TR dizesi {kunye_say} (< 20) — ayrıştırıcı kırık")
         return 2
+    site_say = sum(1 for y, _ in satirlar if y.startswith("site:"))
+    if site_say < 30:  # ölçüldü 2026-10-15: üç sayfanın TR dizeleri; ayrıştırıcı kırılırsa sessiz geçmesin
+        print(f"⚪ ÖLÇÜLEMEDİ: site TR dizesi {site_say} (< 30) — ayrıştırıcı kırık")
+        return 2
     yerler = {y for y, _ in satirlar}
     # İstisna adı tuttuğu yeri bulamıyorsa liste bayatlamıştır (yer silinmiş/yeniden adlanmış).
-    bayat = sorted((set(API_SABITI) | BARTER) - yerler)
+    bayat = sorted((set(API_SABITI) | BARTER | set(DOV_MECAZ)) - yerler)
     hata = ihlaller(satirlar)
     for kural, yer, v in hata:
         print(f"🔴 {kural} · {yer} · {v}")
@@ -217,7 +250,7 @@ def main() -> int:
     acik_251 = sorted(y for y, v in satirlar if BLOK_251.get(y) == v)
     print(
         f"{'✅' if not hata and not bayat else '🔴'} TR işlem sözü (KARAR 103): {len(satirlar)} TR satır tarandı · "
-        f"ihlal {len(hata)} · künye TR {kunye_say} · Blok 251 istisnası açık {len(acik_251)}"
+        f"ihlal {len(hata)} · künye TR {kunye_say} · site TR {site_say} · Blok 251 istisnası açık {len(acik_251)}"
     )
     return 0 if not hata and not bayat else 1
 

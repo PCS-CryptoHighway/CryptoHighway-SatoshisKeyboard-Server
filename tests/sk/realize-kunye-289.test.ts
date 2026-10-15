@@ -8,6 +8,8 @@
  *   Z3 EN ve kod adı değişmez (yalnız TR)
  *   Z4 7 alan ⓘ TR onay defterinde (yazan onaylamaz, KARAR 81) — `info-tr-onay.mjs --yaz`
  *   Z5 künye TR bayt bayt (REFINE_MASTER reforge · düz ') · künye EN değişmez
+ *   Z6 eki (orkestra 571a6c0f): seed `ITEM_TR.REFINE_MASTER` «Reforge … reforge edilemez» (KARAR 57 f · 105 d; DB upsert
+ *      Reader) · site `/how` TR adım 04 «teçhizat reforge edilir» (57 f) · site TR'de kıvrık ’ 0 (KARAR 91) · EN değişmez
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -19,6 +21,8 @@ const SK = path.join(KOK, 'src/content/sk');
 const json = (p: string) => JSON.parse(fs.readFileSync(path.join(SK, p), 'utf8'));
 const sayfa = (dizin: string, g: string, k: string) =>
   json(`${dizin}/${g}.icerik${dizin === 'info-tr' ? '.tr' : ''}.json`).sayfalar[k] as Record<string, string | string[]>;
+const seed = () => fs.readFileSync(path.join(KOK, 'src/seed/content-translation.seed.ts'), 'utf8');
+const site = () => fs.readFileSync(path.join(KOK, 'src/features/app/site.route.ts'), 'utf8');
 const nasil = (dizin: string, g: string, k: string, i: number) => (sayfa(dizin, g, k).nasil as string[])[i];
 
 const YEDI = [
@@ -82,5 +86,25 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(DAL_KAYDI.REFINE_MASTER!.uyuyanTR).toBe("Yalnız +0'da duranı reforge eder — bir de kendini, o kapıdan muaf.");
     expect(DAL_KAYDI.PRISM_REFRACTOR!.sablonTR).toBe("Omegatsu faz tabanı 10x'ten {n}x'e çıkar.");
     expect(DAL_KAYDI.ULTIMATE_MASTER!.sablonTR).toBe("Ultimate, Sanal $'ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.");
+  });
+
+  test('Z6 eki: seed REFINE_MASTER + site TR reforge sözü · site TR kıvrık ’ 0 · EN değişmez', () => {
+    expect(seed()).toContain(
+      "'Reforge seviye kilidini açar. O olmadan hedef seviye reforge edilemez. Kendisi kilitten muaftır.'",
+    );
+    const s = site();
+    expect(s).toContain(
+      "\"Kazandığın şey soyut kalmaz. Drop'lar teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.\"",
+    );
+    expect(s).toContain("\"Odak LFA'da antrene edilir,");
+    expect(s).toContain("\"Bir tap-chain dōjō'su.");
+    expect(s).toContain("CryptoHighway'de paranın aldığı ve alamadığı şeyler.\"");
+    expect(s.includes('\u2019')).toBe(false);
+    // EN değişmez
+    expect(s).toContain('Drops become gear, gear gets forged, forged gear goes back into the dōjō with you.');
+    const item = JSON.parse(fs.readFileSync(path.join(KOK, 'src/seed/item.seed.json'), 'utf8')) as Array<{ itemCode: string; description: string }>;
+    expect(item.find((i) => i.itemCode === 'REFINE_MASTER')!.description).toBe(
+      'Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.',
+    );
   });
 });
