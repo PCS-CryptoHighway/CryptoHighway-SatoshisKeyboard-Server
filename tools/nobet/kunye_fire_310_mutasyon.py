@@ -65,7 +65,7 @@ MUTASYONLAR = [
     ("M12 kod APS tavanı ×2", SERVIS, "Math.min(recentAps, effects.cpsMasterLimit)",
      "Math.min(recentAps, effects.cpsMasterLimit * 2)", STATIK, r"A1"),
     ("M13 APS TR combosuna", KUNYE, "Her APS vuruşun kombosuna", "Her APS vuruşun combosuna", STATIK, r"A1"),
-    ("M14 APS EN birimsiz tavan", KUNYE, "combo, ceiling {n} APS.'", "combo, ceiling {n}.'", STATIK, r"A1"),
+    ("M14 APS EN birimsiz tavan", KUNYE, 'combo, ceiling {n} APS."', 'combo, ceiling {n}."', STATIK, r"A1"),  # Blok 311: dize çift tırnakta (düz kesme)
     ("M15 süre dolunca damga sıfırlanır", REDIS,
      "              fireStacks = 0;\n              fireApsAccumulator = 0;\n          }\n\n          // Her action'da APS",
      "              fireStacks = 0;\n              fireApsAccumulator = 0;\n              fireLastStackTs = 0;\n          }\n\n          // Her action'da APS",

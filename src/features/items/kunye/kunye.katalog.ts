@@ -140,7 +140,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     sembol: 'cpsMasterLimit',
     oku: level => level,
     etkiliMi: level => level > 0,
-    sablonEN: 'Each APS adds +100% to a strike’s combo, ceiling {n} APS.',
+    sablonEN: "Each APS adds +100% to a strike's combo, ceiling {n} APS.",
     sablonTR: 'Her APS vuruşun kombosuna +%100 ekler — tavan {n} APS.',
     uyuyanEN: 'Its ceiling is closed at this rung. Speed earns nothing extra yet.',
     uyuyanTR: 'Tavanı bu basamakta kapalı. Hız henüz fazladan bir şey kazandırmıyor.',
