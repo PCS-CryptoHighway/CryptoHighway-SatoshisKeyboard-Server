@@ -18,6 +18,18 @@ import { Prisma } from '@prisma/client';
 import { decodeCursor } from '../../utils/keyset-helpers';
 import { buildWhere } from '../../utils/filter-parser';
 import slugify from 'slugify';
+import { hydrateRows } from '../../core/i18n/content-hydrate';
+
+/**
+ * Blok 326 — oyun açıklaması i18n (S-06 ITEM/MISSION kalıbı). Seed GAME_TR
+ * satırlarını `ContentTranslation`a yazıyordu ama hiçbir uç giydirmiyordu.
+ * [K] yasası: `name` çevrilmez, yalnız `description`. EN yolunda sıfır sorgu;
+ * çevirisiz oyun EN kaynakta kalır.
+ */
+const giydirOyunlar = <T extends { id: string; description: string }>(rows: T[], locale?: string) =>
+  hydrateRows('GAME', locale, rows, g => g.id, (g, tr) => {
+    if (tr.description) g.description = tr.description;
+  });
 
 /** Oyun oluşturma use-case'i. */
 export const createGame = async (data: CreateGameCommand) => {
@@ -72,8 +84,8 @@ export const deleteGame = async (id: string) => {
   }
 };
 
-/** Tekil oyun sorgusu. */
-export const getGame = async (id: string) => {
+/** Tekil oyun sorgusu. `locale` verilirse açıklama o dilde (Blok 326). */
+export const getGame = async (id: string, locale?: string) => {
   try {
     logger.debug('game.get.start', { id });
     const result = await prisma.game.findUnique({
@@ -86,6 +98,7 @@ export const getGame = async (id: string) => {
         undefined,
         ErrorCode.ENTITY_NOT_FOUND,
       );
+    await giydirOyunlar([result], locale);
     return result;
   } catch (error) {
     if (error instanceof HttpError) throw error;
@@ -114,7 +127,7 @@ export const getGameBySlug = async (slug: string) => {
   }
 };
 
-export const listGame = async (req: ListItemRequest) => {
+export const listGame = async (req: ListItemRequest, locale?: string) => {
   const { search, query, cursor, limit, sort } = req.query;
   try {
     logger.debug('game.list.start', { search, query, cursor, limit, sort });
@@ -134,6 +147,8 @@ export const listGame = async (req: ListItemRequest) => {
       cursor: cursor ? String(cursor) : undefined,
       limit: take,
     });
+    // İmleç satırdan ÖNCE kodlandı (listWithCursorKeyset) — giydirme imleci bozmaz.
+    await giydirOyunlar(result.data, locale);
     logger.info('game.list.success', {
       count: result.data.length,
       nextCursor: result.cursor,

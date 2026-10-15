@@ -45,7 +45,7 @@ export const deleteGameHandler = async (req: AuthRequest, res: Response, next: N
 export const getGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const { id } = req.params;
   try {
-    const result = await getGame(id);
+    const result = await getGame(id, req.locale); // Blok 326 — Accept-Language
     res.status(200).json({ data: result });
   } catch (error) {
     next(error);
@@ -56,7 +56,7 @@ export const getGameHandler = async (req: AuthRequest, res: Response, next: Next
 export const listGameHandler = async (req: AuthRequest, res: Response, next: NextFunction) => {
   const query = listItemRequestSchema.parse({ query: req.query });
   try {
-    const result = await listGame(query);
+    const result = await listGame(query, req.locale); // Blok 326 — Accept-Language
     res.status(200).json(result);
   } catch (error) {
     next(error);
