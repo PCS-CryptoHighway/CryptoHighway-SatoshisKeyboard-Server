@@ -1,0 +1,14 @@
+TABAN: yeşil
+M1 ✅ KIRMIZI · EN katalog bar.trial bayat söze döner · beklenen ['241', 'icerik'] · kırmızı ['241', 'icerik']
+M2 ✅ KIRMIZI · TR strike.trial.prototip bayat · beklenen ['241'] · kırmızı ['241']
+M3 ✅ KIRMIZI · dogruluk.mjs düzeltmesi bayat (katalog aynı kalır) · beklenen ['icerik'] · kırmızı ['icerik']
+M4 ✅ KIRMIZI · EN overlay (el yazısı) trialend bayat · beklenen ['241'] · kırmızı ['241']
+M5 ✅ KIRMIZI · TR lfa: deneme sözü tasarım işaretine noktalı virgülle döner · beklenen ['241'] · kırmızı ['241']
+M6 ✅ KIRMIZI · EN arena.page 1x today + tasarım · beklenen ['241', 'icerik', 'm4'] · kırmızı ['241', 'icerik', 'm4']
+M7 ✅ KIRMIZI · TR terminal.leaderboard bayat · beklenen ['241', 'terminal'] · kırmızı ['241', 'terminal']
+M8 ✅ KIRMIZI · TR sıra sayısı ("10. dakikada") cümleyi bölmez · beklenen ['241'] · kırmızı ['241']
+M9 ✅ KIRMIZI · EN lfa.focus kaldıraç tasarıma döner · beklenen ['icerik', 'm4'] · kırmızı ['icerik', 'm4']
+C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde · beklenen - · kırmızı -
+C2 ✅ YEŞİL · kontrol: EN sinematik cümlesi deneme sözsüz · beklenen - · kırmızı -
+GERİ ALMA: yeşil
+SONUÇ: 11/11 · ✅ TUTUYOR
