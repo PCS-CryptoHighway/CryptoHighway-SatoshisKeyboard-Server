@@ -18,23 +18,34 @@ R2 ✅ KIRMIZI · rol · TR ⓘ'de buton · beklenen ['defter', 'rol'] · kırm�
 R3 ✅ KIRMIZI · rol · tap yeniden bas · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
 R4 ✅ KIRMIZI · rol · settled yeniden uzlaşan · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
 R5 ✅ KIRMIZI · rol · onaylı satırın mührü defterden düşer · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
-K1 ✅ KIRMIZI · işlem · çekmece TRADE geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard']
-K2 ✅ KIRMIZI · işlem · bölüm yarı çeviri geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard']
-K3 ✅ KIRMIZI · işlem · ⓘ Pro Trading geri · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard']
-K4 ✅ KIRMIZI · işlem · trader'ların (KARAR 94 kalıbı) geri · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard']
-K5 ✅ KIRMIZI · işlem · ek takısız traderlar da yakalanır · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard']
-K6 ✅ KIRMIZI · işlem · seed KEYBOARD betiğine İngilizce Trade döner · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard']
-K7 ✅ KIRMIZI · takas · FIGHTARENA mecazı geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard']
-K8 ✅ KIRMIZI · alım-satım · ⓘ'ye üçüncü aile girer (Türkçe ı, büyük harf) · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard']
-K9 ✅ KIRMIZI · takas · kaynak izi balonuna yeni barter dışı takas · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard']
-K10 ✅ KIRMIZI · takas · ajan 251 öncesi metne döner (istisna bu dalda kapalı) · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard']
-K11 ✅ KIRMIZI · realize · Tümünü Gerçekleştir geri (KARAR 104 c) · beklenen ['islem'] · kırmızı ['islem']
-K12 ✅ KIRMIZI · defter · i18n onaysız satır listeden düşer (yazan onaylamaz) · beklenen ['islem', 'o206'] · kırmızı ['islem', 'o206']
+K1 ✅ KIRMIZI · işlem · çekmece TRADE geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+K2 ✅ KIRMIZI · işlem · bölüm yarı çeviri geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+K3 ✅ KIRMIZI · işlem · ⓘ Pro Trading geri · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+K4 ✅ KIRMIZI · işlem · trader'ların (KARAR 94 kalıbı) geri · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+K5 ✅ KIRMIZI · işlem · ek takısız traderlar da yakalanır · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+K6 ✅ KIRMIZI · işlem · seed KEYBOARD betiğine İngilizce Trade döner · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+K7 ✅ KIRMIZI · takas · FIGHTARENA mecazı geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+K8 ✅ KIRMIZI · alım-satım · ⓘ'ye üçüncü aile girer (Türkçe ı, büyük harf) · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+K9 ✅ KIRMIZI · takas · kaynak izi balonuna yeni barter dışı takas · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+K10 ✅ KIRMIZI · takas · ajan 251 öncesi metne döner (istisna bu dalda kapalı) · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+K11 ✅ KIRMIZI · realize · Tümünü Gerçekleştir geri (KARAR 104 c) · beklenen ['islem'] · kırmızı ['islem', 'islemGuard', 'realize']
+K12 ✅ KIRMIZI · onay 25 geri alınır · onaylı i18n satırı onaysız listesine döner · beklenen ['islem', 'o206'] · kırmızı ['islem', 'o206']
 L6 ✅ KIRMIZI · onay 20 geri alınır · onaylı satır onaysız listesine döner · beklenen ['defter'] · kırmızı ['defter']
+L7 ✅ KIRMIZI · onay 25 geri alınır · onaylı ⓘ alanı onaysız listesine döner · beklenen ['defter', 'islem'] · kırmızı ['defter', 'islem']
+Z1 ✅ KIRMIZI · realize · pop başlığı Realize onayı geri · beklenen ['defter', 'islemGuard', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+Z2 ✅ KIRMIZI · realize · Pro düğme adı Realize All geri · beklenen ['defter', 'islemGuard', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+Z3 ✅ KIRMIZI · realize · manip gerçekleştirmediyse geri · beklenen ['defter', 'islemGuard', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+Z4 ✅ KIRMIZI · realize · büyük harf Türkçe İ (GERÇEKLEŞTİR) yakalanır · beklenen ['defter', 'islemGuard', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'realize']
+Z5 ✅ KIRMIZI · künye · REFINE_MASTER dövebilir geri · beklenen ['islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'realize']
+Z6 ✅ KIRMIZI · künye · kıvrık kesme geri (10x’ten) · beklenen ['islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'realize']
+Z7 ✅ KIRMIZI · künye · büyük harf DÖVER (Ö katlanır) · beklenen ['islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'realize']
+Z8 ✅ KIRMIZI · defter · 289 alanı onaysız listeden düşer (yazan onaylamaz) · beklenen ['realize'] · kırmızı ['realize']
+Z9 ✅ KIRMIZI · realize · i18n TR'ye Realize Et girer (T4 i18n kapsamı) · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'realize']
+C6 ✅ YEŞİL · kontrol: realized sıfatı «gerçekleşen» künye TR'de serbest (T4 dar) · beklenen - · kırmızı -
 C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1) · beklenen - · kırmızı -
 C2 ✅ YEŞİL · kontrol: EN sinematik cümlesi deneme sözsüz · beklenen - · kırmızı -
 C3 ✅ YEŞİL · kontrol: defter onaysız listesinin sırası · beklenen - · kırmızı -
 C4 ✅ YEŞİL · kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch) · beklenen - · kırmızı -
 C5 ✅ YEŞİL · kontrol: marka TradingView TR balonda serbest · beklenen - · kırmızı -
 GERİ ALMA: yeşil
-SONUÇ: 37/37 · ✅ TUTUYOR
+SONUÇ: 48/48 · ✅ TUTUYOR
