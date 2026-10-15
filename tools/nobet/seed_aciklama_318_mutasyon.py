@@ -36,6 +36,9 @@ Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
   M31 TR OMEGATSU en az 2x                                → S6
   M32 TR FIRE noktalı ondalık 0.1                         → S6
   M33 capFull.hxp TR «score» geri (KARAR 57)              → D2
+  M34 onaylı Sefer bosDurumTr baytı değişir               → O1 #11 (onay 42 çapası)
+  M35 onaylı HAFTA trSaat baytı değişir                   → O1 #9
+  M36 onaylı ITEM_TR.ATACK noktalama değişir              → O1 #4
 KONTROL: K1 start.ts yorumu değişir · K2 başka eşyanın (ULTIMATE) açıklaması değişir ·
          K3 tasarım notu alanında (parkSebebi) ’ — yeşil KALMALI.
 Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/seed_aciklama_318_mutasyon.py
@@ -54,6 +57,7 @@ F = lambda yol: KOK / yol  # noqa: E731
 SEED_T = "tests/kunye/seed-aciklama-318.test.ts"
 KIVRIK_T = "tests/icerik/kivrik-kesme-318.test.ts"
 DUSUS_T = "tests/icerik/tr-dusus-318.test.ts"
+ONAY_T = "tests/icerik/onay-42-318.test.ts"
 CIPLAK = F("src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 START = F("src/seed/start.ts")
 MIGRATE = F("src/scripts/migrate-items.ts")
@@ -125,6 +129,10 @@ MUTASYONLAR = [
     ("M31 TR OMEGATSU en az 2x", TR_TOHUM, "kadar katlanır, en az 1x.", "kadar katlanır, en az 2x.", SEED_T, r"S6 —"),
     ("M32 TR FIRE noktalı ondalık", TR_TOHUM, "0,1 sn'de bir +1 kombo", "0.1 sn'de bir +1 kombo", SEED_T, r"S6 —"),
     ("M33 capFull.hxp score geri", GUN, "devam ediyor: skor, Sanal", "devam ediyor: score, Sanal", DUSUS_T, r"D2 —"),
+    ("M34 onaylı sefer baytı", SEFER, "Sefere yollayacak parça yok. Yol yalnız", "Sefere yollayacak parça yok! Yol yalnız", ONAY_T, r"O1 — #11"),
+    ("M35 onaylı HAFTA trSaat", GUN, "trSaat: \"Pazartesi 00:00 UTC'de döner.\"", "trSaat: \"Pazartesi günü 00:00 UTC'de döner.\"",
+     ONAY_T, r"O1 — #9"),
+    ("M36 onaylı ATACK TR", TR_TOHUM, "başına +1 kombo taşır.'", "başına +1 kombo taşır!'", ONAY_T, r"O1 — #4"),
     ("K1 KONTROL start.ts yorumu", START, "  // T0-7 (2026-08-08): ULTIMATE_MASTER ve iki refinement scroll'u buraya",
      "  // T0-7 (2026-08-08) — ULTIMATE_MASTER ve iki refinement scroll'u buraya", SEED_T, None),
     ("K2 KONTROL ULTIMATE açıklaması", START, "Gold bonus on every Ultimate.'", "Gold bonus on each Ultimate.'", SEED_T, None),
@@ -153,7 +161,7 @@ def calis() -> int:
     if not url or url.rstrip("/").endswith(":6379"):
         print("⚪ REDIS_URL yok ya da 6379 — kendi kalıcılıksız Redis'inle koş (6379 ASLA)")
         return 2
-    for h in (SEED_T, KIVRIK_T, DUSUS_T):
+    for h in (SEED_T, KIVRIK_T, DUSUS_T, ONAY_T):
         rc, c = kos(h)
         if rc != 0:
             print(f"🔴 taban kırmızı ({h}) — mutasyon anlamsız\n{c[-800:]}")
@@ -183,8 +191,9 @@ def calis() -> int:
     rc1, _ = kos(SEED_T)
     rc2, _ = kos(KIVRIK_T)
     rc3, _ = kos(DUSUS_T)
-    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == rc3 == 0 else '🔴'}")
-    return 1 if kotu or rc1 or rc2 or rc3 else 0
+    rc4, _ = kos(ONAY_T)
+    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == rc3 == rc4 == 0 else '🔴'}")
+    return 1 if kotu or rc1 or rc2 or rc3 or rc4 else 0
 
 
 if __name__ == "__main__":
