@@ -17,8 +17,8 @@ testin adı denetlenir).
   M12 kod APS tavanı seviye × 2                          → A1
   M13 APS sablonTR «combosuna»                           → A1
   M14 APS sablonEN birimsiz tavan                        → A1
-  M15 kod: süre dolunca damga sıfırlanır (§D-2 seçenek)  → Ö4 (ölçüm davranış değişimini görür)
-  M16 kod: her yığın damgayı yeniler (hareketsizlik)     → Ö2
+  M15 kod: süre dolunca damga sıfırlanMAZ (KARAR 108 öncesi kusur) → S4 (Blok 311: ölçüm sözleşmeye döndü)
+  M16 kod: her yığın damgayı yeniler (hareketsizlik)     → S2
 KONTROL: K1 künye yorumu değişir · K2 başka eşyanın seed açıklaması değişir — yeşil KALMALI.
 Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/kunye_fire_310_mutasyon.py
 Ortam:  her koşu `scripts/test-izole.sh` (kendi `chw-test-izole-<pid>_test` DB'si, koşu sonunda düşer);
@@ -66,13 +66,13 @@ MUTASYONLAR = [
      "Math.min(recentAps, effects.cpsMasterLimit * 2)", STATIK, r"A1"),
     ("M13 APS TR combosuna", KUNYE, "Her APS vuruşun kombosuna", "Her APS vuruşun combosuna", STATIK, r"A1"),
     ("M14 APS EN birimsiz tavan", KUNYE, 'combo, ceiling {n} APS."', 'combo, ceiling {n}."', STATIK, r"A1"),  # Blok 311: dize çift tırnakta (düz kesme)
-    ("M15 süre dolunca damga sıfırlanır", REDIS,
-     "              fireStacks = 0;\n              fireApsAccumulator = 0;\n          }\n\n          // Her action'da APS",
-     "              fireStacks = 0;\n              fireApsAccumulator = 0;\n              fireLastStackTs = 0;\n          }\n\n          // Her action'da APS",
-     OLCUM, r"Ö4"),
+    ("M15 süre dolunca damga sıfırlanmaz (eski kusur)", REDIS,
+     "              fireApsAccumulator = 0;\n              fireLastStackTs = 0;\n          }\n\n          // Her action'da APS",
+     "              fireApsAccumulator = 0;\n          }\n\n          // Her action'da APS",
+     OLCUM, r"S4 —"),
     ("M16 her yığın damgayı yeniler", REDIS,
      "              if (fireLastStackTs === 0) {\n                  fireLastStackTs = nowMs;\n              }",
-     "              fireLastStackTs = nowMs;", OLCUM, r"Ö2"),
+     "              fireLastStackTs = nowMs;", OLCUM, r"S2 —"),
     ("K1 KONTROL künye yorumu", KUNYE,
      "   * Söz: EN \"fire stack(s)\" · TR «fire yığını» (DERSLER KARAR 107 — ekranda görünen söz).",
      "   * Söz: EN \"fire stack(s)\" · TR «fire yığını» (DERSLER KARAR 107; ekranda görünen söz).", STATIK, None),

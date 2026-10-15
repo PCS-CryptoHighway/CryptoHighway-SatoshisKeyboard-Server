@@ -1,0 +1,14 @@
+# Blok 311 · fire ömrü KARAR 108 mutasyon karnesi · 2026-10-15 · taban 4ef88bf2 + çalışma ağacı
+🔴 yakalandı · M1 süre dolunca damga sıfırlanmaz (S[3-6] —) 
+🔴 yakalandı · M2 her yığın damgayı yeniler (S2 —) 
+🔴 yakalandı · M3 süre denetimi yığın sayısına bağlı (S11 —) 
+🔴 yakalandı · M4 Ultimate damgayı sıfırlamaz (S10 —) 
+🔴 yakalandı · M5 Lua damga HSET'ten düşer (S7 —) 
+🔴 yakalandı · M6 Lua eşik 1000 sn (S7 —) 
+🔴 yakalandı · M7 worker damga sıfırlanmaz (S9 —) 
+🔴 yakalandı · M8 worker süre denetimi düşer (S9 —) 
+🔴 yakalandı · M9 wssOnline damga yazımdan düşer (S12 —) 
+🔴 yakalandı · M10 wssOnline eşik 1000 sn (S12 —) 
+✅ yeşil kaldı · K1 KONTROL lfa.redis yorumu
+✅ yeşil kaldı · K2 KONTROL decay yorumu
+12/12 · geri alma sonrası ✅

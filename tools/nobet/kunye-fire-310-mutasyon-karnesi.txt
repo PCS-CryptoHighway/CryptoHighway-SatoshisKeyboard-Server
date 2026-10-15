@@ -12,10 +12,8 @@
 🔴 yakalandı · M12 kod APS tavanı ×2 (A1) 
 🔴 yakalandı · M13 APS TR combosuna (A1) 
 🔴 yakalandı · M14 APS EN birimsiz tavan (A1) 
-🔴 yakalandı · M15 süre dolunca damga sıfırlanır (Ö4) 
-🔴 yakalandı · M16 her yığın damgayı yeniler (Ö2) 
+🔴 yakalandı · M15 süre dolunca damga sıfırlanmaz (eski kusur) (S4 —) 
+🔴 yakalandı · M16 her yığın damgayı yeniler (S2 —) 
 ✅ yeşil kaldı · K1 KONTROL künye yorumu
 ✅ yeşil kaldı · K2 KONTROL başka eşyanın seed açıklaması
 18/18 · geri alma sonrası ✅
-
-[exited with code 0]
