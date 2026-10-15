@@ -18,7 +18,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
    "dengeler": [
-    "Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won't start equal even with the same balance."
+    "Once the game server switches keyboards on, leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don't start equal even with the same balance."
    ]
   },
   "arena.duel": {
@@ -26,7 +26,7 @@
    "zincir": "off-chain",
    "nedir": "One on one for 1, 3 or 5 minutes.",
    "nasil": [
-    "Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard's leverage.",
+    "Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Each player trades at their own equipped keyboard's leverage; until the game server switches keyboards on for you, both trade at 1x.",
     "The higher percent PnL at the end wins; within 0.01 percentage points it's a draw.",
     "The opponent's PnL bar runs live across from yours.",
     "Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.",

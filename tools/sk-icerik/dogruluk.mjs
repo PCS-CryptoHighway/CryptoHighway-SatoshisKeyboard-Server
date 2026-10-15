@@ -122,7 +122,7 @@ export const DUZELTMELER = {
           'Your match balance never touches your shared balance.',
         ],
         sonra: [
-          'Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard’s leverage.',
+          'Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Each player trades at their own equipped keyboard’s leverage; until the game server switches keyboards on for you, both trade at 1x.',
           'The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.',
           'The opponent’s PnL bar runs live across from yours.',
           'Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.',
@@ -154,7 +154,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Pick BTC, ETH, SOL or JUP and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.',
-          'One battery powers it: 1 gold per 1x of leverage, no H2O. Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard’s own leverage.',
+          'One battery powers it: 1 gold per 1x of leverage, no H2O. A session trades at your equipped keyboard’s leverage, fixed when it starts; until the game server switches keyboards on for you, sessions trade at 1x, so it costs 1 gold.',
           'You set each position’s margin from the session balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
           'Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.',
           'At the end, what’s left of the session balance goes back to your shared balance, and profit adds 1,000 points per 1%. The session ends early if its balance falls below $1.',
@@ -165,7 +165,7 @@ export const DUZELTMELER = {
           'High leverage can burn a session in seconds.',
         ],
         sonra: [
-          'Once leverage comes from keyboards (not in the game yet), high leverage can burn a session in seconds.',
+          'Once the game server switches keyboards on, leverage comes from keyboards, and high leverage can burn a session in seconds.',
         ],
       },
     },
@@ -561,7 +561,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game keyboards in this browser.',
-        sonra: 'The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.',
+        sonra: 'Once the game server switches keyboards on for you, every position takes the leverage of your equipped keyboard; until then it opens on one default slot, Standard +0, at 1.0x.',
       },
     },
   },
@@ -2532,7 +2532,7 @@ export const DUZELTMELER = {
           'Leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don’t start equal even with the same balance.',
         ],
         sonra: [
-          'Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won’t start equal even with the same balance.',
+          'Once the game server switches keyboards on, leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don’t start equal even with the same balance.',
         ],
       },
     },

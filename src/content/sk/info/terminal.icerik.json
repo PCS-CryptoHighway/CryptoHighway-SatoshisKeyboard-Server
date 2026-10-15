@@ -65,7 +65,7 @@
     "Primal Ancient Legendary 250x (an on-chain perps exchange's cap)",
     "Each + adds 0.1x: 2,490 levels from 1x to 250x."
    ],
-   "prototip": "The terminal doesn't read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.",
+   "prototip": "Once the game server switches keyboards on for you, every position takes the leverage of your equipped keyboard; until then it opens on one default slot, Standard +0, at 1.0x.",
    "urun": "Keyboards start as in-game items; at the Paragon transformation they become Metaplex Core NFTs.",
    "urunKarari": true,
    "kararRef": "Design doc · Keyboard and forge"

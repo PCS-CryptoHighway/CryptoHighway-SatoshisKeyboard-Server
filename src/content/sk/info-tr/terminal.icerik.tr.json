@@ -53,7 +53,7 @@
     "Primal Ancient Legendary 250x (zincir üstü kaldıraçlı borsanın tavanı)",
     "Her + 0,1x ekler: 1x'ten 250x'e 2.490 seviye."
    ],
-   "prototip": "Terminal klavyelerini henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile 1,0x açılır. Tasarım, henüz oyunda değil: kaldıracın kuşandığın klavyeden gelmesi."
+   "prototip": "Oyun sunucusu klavyeleri senin için açınca her pozisyon kuşandığın klavyenin kaldıracını alır; o zamana dek tek varsayılan yuvada, Standard +0 ile 1,0x açılır."
   },
   "terminal.equip": {
    "baslik": "Klavyelerin",

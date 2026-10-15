@@ -95,7 +95,7 @@
    "nedir": "A timed session locked onto one coin.",
    "nasil": [
     "Pick BTC, ETH, SOL or JUP and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.",
-    "One battery powers it: 1 gold per 1x of leverage, no H2O. Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard's own leverage.",
+    "One battery powers it: 1 gold per 1x of leverage, no H2O. A session trades at your equipped keyboard's leverage, fixed when it starts; until the game server switches keyboards on for you, sessions trade at 1x, so it costs 1 gold.",
     "You set each position's margin from the session balance, one position at a time, with Fun's costs: fees, price impact, slippage and borrow.",
     "Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.",
     "At the end, what's left of the session balance goes back to your shared balance, and profit adds 1,000 points per 1%. The session ends early if its balance falls below $1."
@@ -105,7 +105,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",
    "dengeler": [
-    "Once leverage comes from keyboards (not in the game yet), high leverage can burn a session in seconds."
+    "Once the game server switches keyboards on, leverage comes from keyboards, and high leverage can burn a session in seconds."
    ]
   },
   "lfa.items": {
