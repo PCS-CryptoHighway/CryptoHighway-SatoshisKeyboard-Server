@@ -38,6 +38,11 @@ Blok 321 (KARAR 110 L3; Denetim 316 `DENETIM-ROL-SOZU-2-2026-10-16.md` §A · §
       «kilit / kontrol / geçit» 0 ve «kapı» var (künye REFINE_MASTER zaten «kapı»; aynı eşya, aynı söz).
   Landing (`src/features/app/landing.route.ts` `tr: {…}` bloğu) site kuralıyla taranır
   (T1 · T2 · T3 · T5 · T6 · T7 · T9 · T10 · T11; EN satırında yalnız T8).
+Blok 335 (KARAR 104 b; web Blok 325 açığı): eşyaya verilen teklif «teklif», emir defteri tarafı «alış» —
+  iki rol tek söze kaynaşmaz.
+  T13 TR metinde (bütün kapsamlar + landing) «alış teklif-» ailesi (alış teklifi · alış teklifleri ·
+      ALIŞ TEKLİFİ) = 0. «teklif» tek başına ve «alış emri» serbest (ölçüldü 2026-10-15: kapsamda yalnız
+      ⓘ `ch.item.offers` nedir · nasil[1] taşıyordu).
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -108,6 +113,7 @@ ITEM = re.compile(r"\b[iİ]tem", re.IGNORECASE)
 DROP = re.compile(r"\bdrop", re.IGNORECASE)
 TAP_CHAIN = re.compile(r"tap[\s\-]?chain", re.IGNORECASE)
 GERCEKLESEN = re.compile(r"ger[çÇ]ekle[şŞ](?:en|m[iİ][şŞ]|mem[iİ][şŞ])", re.IGNORECASE)
+ALIS_TEKLIF = re.compile(r"al[ıIiİ][şŞ]\s+tekl[iİıI][fv]", re.IGNORECASE)  # Türkçe ı/İ katlanmaz → açık sınıf
 GATE_EN = re.compile(r"\bgate\b", re.IGNORECASE)
 GATE_YANLIS = re.compile(r"k[iİ]l[iİ][td]|kontrol|ge[çÇ][iİı][td]", re.IGNORECASE)  # kilit · kilidi · geçit · geçidi (ünsüz yumuşaması)
 KAPI = re.compile(r"kap[ıI]", re.IGNORECASE)
@@ -244,6 +250,8 @@ def rol_ihlalleri(yer, v):
         out.append(("T10 tap-chain → dokunuş zinciri (KARAR 110 f)", yer, v))
     if GERCEKLESEN.search(v):
         out.append(("T11 gerçekleşen/gerçekleşmiş → sonuçlanmış (KARAR 110 c)", yer, v))
+    if ALIS_TEKLIF.search(v):
+        out.append(("T13 alış teklifi → teklif · alış emri (KARAR 104 b)", yer, v))
     return out
 
 
