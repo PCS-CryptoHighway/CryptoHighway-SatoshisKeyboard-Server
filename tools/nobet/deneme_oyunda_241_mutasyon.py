@@ -29,6 +29,7 @@ JEST = {
     "m4": "tests/sk/m4-bilgi-dogrulugu.test.ts",
     "terminal": "tests/sk/terminal-bilgi-dogrulugu.test.ts",
     "defter": "tests/sk/info-tr-onay-defteri.test.ts",
+    "rol": "tests/sk/rol-sozu-241.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py"}
 EN = "src/content/sk/info"
@@ -91,6 +92,17 @@ MUTASYONLAR = [
      "finishes the awakening, or connects after it, and only once",
      "finishes the awakening, and only once",
      {"defter", "icerik"}),
+    # ── Blok 241 eki 2: ⓘ TR rol sözü (KARAR 98 · 99 · 101) ──
+    ("R1", "KIRMIZI", "rol · button yeniden tuş", f"{TR}/agent.icerik.tr.json",
+     "İmza düğmesini 1,2", "İmza tuşunu 1,2", {"rol", "defter"}),
+    ("R2", "KIRMIZI", "rol · TR ⓘ'de buton", f"{TR}/agent.icerik.tr.json",
+     "İmza düğmesini 1,2", "İmza butonunu 1,2", {"rol", "defter"}),
+    ("R3", "KIRMIZI", "rol · tap yeniden bas", f"{TR}/train.icerik.tr.json",
+     "Aç'a dokun:", "Aç'a bas:", {"rol", "defter"}),
+    ("R4", "KIRMIZI", "rol · settled yeniden uzlaşan", f"{TR}/boards.icerik.tr.json",
+     "(sonuçlanmış turların kârı)", "(uzlaşan turların kârı)", {"rol", "defter"}),
+    ("R5", "KIRMIZI", "rol · yeni satır defterden düşer", DEFTER,
+     '   "train:train.ders.p02.nasil[4]"', '   "train:train.ders.p02.nasilX[4]"', {"rol", "defter"}),
     ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",
      "flowing back to Quantum Reforge.\"",
      "flowing back to Quantum Reforge. Trial keyboards end on the game server's clock.\"",

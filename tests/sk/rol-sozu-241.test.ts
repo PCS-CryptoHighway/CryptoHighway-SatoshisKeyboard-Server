@@ -3,7 +3,9 @@
  *
  * ⓘ TR'de aynı rol tek söz:
  *   R1 KARAR 99 — EN "button" → TR "düğme" (`agent.realtx.nasil[3]` "İmza düğmesini"); TR ⓘ'de "buton" 0
- *   R2 KARAR 99 (+ orkestra) — EN "pill" → TR "pil" (`craft.mode.prototip` "FUN | RANKED pili"; KARAR 59 kabuk ⓘ kanonu)
+ *   R2 UYGULANMADI — KARAR 99 alt kararı (`craft.mode` pill → "pili") KARAR 59 (a) ile çelişiyor ("UI pill TR
+ *      düğme; 'pil' yalnız cihaz pili", nöbeti `tr-batarya` B1). Karar orkestrada; bugünkü söz KARAR 59'un "düğme"si
+ *      kilitli kalır.
  *   R3 KARAR 98 — EN "tap" → TR "dokun" (`train.ders.p02.nasil[4]` "Aç'a dokun")
  *   R4 KARAR 101 — EN "settled" tur/kâr → TR "sonuçlanmış" (arcade 4 + boards.play 1); "kapanmış"/"uzlaşan" o rolde 0
  *   R5 yeni TR satırları ⓘ TR onay defterinde (Blok 241 eki (2))
@@ -36,9 +38,8 @@ describe('Blok 241 eki 2 · ⓘ TR rol sözü (KARAR 98 · 99 · 101)', () => {
     expect(butonlu).toEqual([]);
   });
 
-  test('R2 pill → pil', () => {
-    expect(alan('craft', 'craft.mode', 'prototip')).toMatch(/^Bugün FUN \| RANKED pili rayı değiştirir;/);
-    expect(alan('craft', 'craft.mode', 'prototip')).not.toMatch(/düğme/);
+  test('R2 pill → düğme (KARAR 59 a; KARAR 99 alt kararı çelişik → orkestra)', () => {
+    expect(alan('craft', 'craft.mode', 'prototip')).toMatch(/^Bugün FUN \| RANKED düğmesi rayı değiştirir;/);
   });
 
   test('R3 tap → dokun', () => {
@@ -59,7 +60,7 @@ describe('Blok 241 eki 2 · ⓘ TR rol sözü (KARAR 98 · 99 · 101)', () => {
   test('R5 yeni TR satırları onay defterinde', () => {
     const liste: string[] = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info-tr-onay.json'), 'utf8')).onaysiz.tr;
     for (const y of [
-      'agent:agent.realtx.nasil[3]', 'craft:craft.mode.prototip', 'train:train.ders.p02.nasil[4]',
+      'agent:agent.realtx.nasil[3]', 'train:train.ders.p02.nasil[4]',
       'arcade:arcade.history.nasil[2]', 'arcade:arcade.history.prototip', 'arcade:arcade.streak.prototip',
       'arcade:arcade.board.prototip', 'boards:boards.play.prototip',
     ]) expect(liste).toContain(y);

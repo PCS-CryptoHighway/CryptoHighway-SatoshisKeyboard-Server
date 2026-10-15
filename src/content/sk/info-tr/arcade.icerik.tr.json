@@ -73,10 +73,10 @@
    "nasil": [
     "Her satır havuzu, tarafını ve yatırdığın tutarı, sonra “kilit bekliyor”, “koşuyor” ya da kârı gösterir.",
     "Kâr, ödemeden yatırdığın tutarın düşülmüş hâlidir; 1 gold giriş içinde değildir, iade $0,00 görünür.",
-    "“Üst üste galibiyet”, son kapanmış turlarını ilk kayba ya da iadeye kadar sayar.",
+    "“Üst üste galibiyet”, son sonuçlanmış turlarını ilk kayba ya da iadeye kadar sayar.",
     "Havuzunu açmak için satıra dokun."
    ],
-   "prototip": "Oyun sunucusundaki girişlerin, yeniden eskiye, sayfada 20; “üst üste galibiyet” son kapanmış turundan geriye sayar."
+   "prototip": "Oyun sunucusundaki girişlerin, yeniden eskiye, sayfada 20; “üst üste galibiyet” son sonuçlanmış turundan geriye sayar."
   },
   "arcade.stocks": {
    "baslik": "Hisse turları",
@@ -110,7 +110,7 @@
     "“YUKARI 3x”, son üç turun da kilitlendiğinden yüksek kapandığı demektir.",
     "Geçmiş turlar sıradakinin oranını değiştirmez; kalabalık çoğu zaman öyle sanır."
    ],
-   "prototip": "Oyun sunucusunun kendi kapanmış turları: yalnız gerçek oyuncuların girdiği turlar sayılır; geçersiz tur hiçbir şey saymaz."
+   "prototip": "Oyun sunucusunun kendi sonuçlanmış turları: yalnız gerçek oyuncuların girdiği turlar sayılır; geçersiz tur hiçbir şey saymaz."
   },
   "arcade.board": {
    "baslik": "Arcade liderlik tablosu",
@@ -120,7 +120,7 @@
     "Aynı dik 1/sıra eğrisiyle H2O ve gold, kesimde ilk 100'e: günde 400 H2O ve 250 gold. Tasarım, henüz oyunda değil: her Fun modülü gibi kozmetik ve prestij NFT'si.",
     "Arcade kârı asla Ranked'in KEYS kulvarlarına sayılmaz."
    ],
-   "prototip": "Oyun sunucusunda: gerçek oyuncular bugünün kapanmış kârına göre sıralı, ilk 100; günlük kesim onlara H2O ve gold öder."
+   "prototip": "Oyun sunucusunda: gerçek oyuncular bugünün sonuçlanmış kârına göre sıralı, ilk 100; günlük kesim onlara H2O ve gold öder."
   }
  }
 }
