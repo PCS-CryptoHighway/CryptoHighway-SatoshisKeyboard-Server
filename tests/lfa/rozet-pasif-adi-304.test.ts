@@ -14,7 +14,7 @@
  *      sorar, katalogu değil
  *   R3 katalogda karşılığı olmayan kod: `passiveName: null` (sunucu ad
  *      UYDURMAZ; koddan geri düşüş yok) — `displayName` eski hâliyle kalır
- *   R4 eski sekiz alan aynen + yalnız `passiveName` eklendi (anahtar kümesi
+ *   R4 eski yedi alan aynen + yalnız `passiveName` eklendi (anahtar kümesi
  *      birebir, değerler eski kuralla)
  *   R5 set tamam değilse `activeBadge` yine `null` (değişmedi)
  *   R6 HTTP kontrolcüsü `{ data: { activeBadge: { passiveName } } }` geçirir
