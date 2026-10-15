@@ -13,6 +13,7 @@
  *      Reader) · site `/how` TR adım 04 «teçhizat reforge edilir» (57 f) · site TR'de kıvrık ’ 0 (KARAR 91) · EN değişmez
  *   Z7 eki 2: site TR giriş «Çoğu işlem oyunu» (KARAR 103 a/d) · «hiçbir eşya» · /founders «üç Master eşya» (KARAR 94;
  *      Master yazımı iOS «Master eşyalar», KARAR 105 e) · EN değişmez
+ *   Z8 onay 32 eki (orkestra KARARI, KARAR 94): seed ITM_007 · ITM_009 "item" → "eşya" (DB upsert Reader) · EN değişmez
  */
 import { spawnSync } from 'child_process';
 import crypto from 'crypto';
@@ -132,5 +133,13 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(s).toContain("['Üç Master eşya', ");
     expect(s).toContain("'Most trading games sell you the feeling of being rich.");
     expect(s).toContain("['Three master items', ");
+  });
+
+  test('Z8 seed TR item 0: ITM_007 · ITM_009 eşya; EN değişmez', () => {
+    expect(seed()).toContain("ITM_007: 'Sahadan eşya taşıyıp getirir.',");
+    expect(seed()).toContain("ITM_009: 'Tahtadan eşya siler.',");
+    const item = JSON.parse(fs.readFileSync(path.join(KOK, 'src/seed/item.seed.json'), 'utf8')) as Array<{ itemCode: string; description: string }>;
+    expect(item.find((i) => i.itemCode === 'ITM_007')!.description).toBe('Brings items back from the field.');
+    expect(item.find((i) => i.itemCode === 'ITM_009')!.description).toBe('Removes items from the board.');
   });
 });

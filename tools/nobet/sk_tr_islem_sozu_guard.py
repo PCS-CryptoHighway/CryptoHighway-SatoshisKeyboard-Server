@@ -26,6 +26,7 @@ Blok 289 eki 2 (orkestra 571a6c0f): site kapsamında T1 · T2 · T3 de koşar (T
 Blok 289 eki 3 (orkestra KARARI, KARAR 105 ruhu): T8 site metninde (EN + TR; `/founders` kartı
   oyuncuya `foundersBody` ile çizilir) eşya KODU `\b[A-Z]+_[A-Z_]+\b` = 0 → katalog adı
   ("Fire Master" · "Keyboard" · "Refine Master"). İstisna yok. EN satırlarında yalnız T8 koşar.
+Onay 32 eki (orkestra KARARI, KARAR 94): T7 "item" = 0 seed (ITEM_TR/GAME_TR) kapsamına da genişler.
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -238,6 +239,8 @@ def ihlaller(satirlar):
             out.append(("T4 realize = kapat (KARAR 104 c)", yer, v))
         if yer.startswith(T56_KAPSAM) and DOV.search(v) and DOV_MECAZ.get(yer) != v:
             out.append(("T5 döv → reforge (KARAR 57 f)", yer, v))
+        if yer.startswith("seed:") and ITEM.search(v):
+            out.append(("T7 seed item → eşya (KARAR 94)", yer, v))
         if yer.startswith(T56_KAPSAM) and KIVRIK in v:
             out.append(("T6 kıvrık kesme (KARAR 91)", yer, v))
     return out
