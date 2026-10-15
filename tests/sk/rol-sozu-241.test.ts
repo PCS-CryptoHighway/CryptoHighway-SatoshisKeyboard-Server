@@ -1,0 +1,67 @@
+/**
+ * ROL SÖZÜ · Server Blok 241 eki 2 (L3) — KARAR 98 · 99 · 101 (Denetim 270 `DENETIM-ROL-SOZU-2026-10-15.md`)
+ *
+ * ⓘ TR'de aynı rol tek söz:
+ *   R1 KARAR 99 — EN "button" → TR "düğme" (`agent.realtx.nasil[3]` "İmza düğmesini"); TR ⓘ'de "buton" 0
+ *   R2 KARAR 99 (+ orkestra) — EN "pill" → TR "pil" (`craft.mode.prototip` "FUN | RANKED pili"; KARAR 59 kabuk ⓘ kanonu)
+ *   R3 KARAR 98 — EN "tap" → TR "dokun" (`train.ders.p02.nasil[4]` "Aç'a dokun")
+ *   R4 KARAR 101 — EN "settled" tur/kâr → TR "sonuçlanmış" (arcade 4 + boards.play 1); "kapanmış"/"uzlaşan" o rolde 0
+ *   R5 yeni TR satırları ⓘ TR onay defterinde (Blok 241 eki (2))
+ */
+import fs from 'fs';
+import path from 'path';
+
+const KOK = path.resolve(__dirname, '../..');
+const TR_DIR = path.join(KOK, 'src/content/sk/info-tr');
+
+const sayfa = (g: string, k: string) =>
+  JSON.parse(fs.readFileSync(path.join(TR_DIR, `${g}.icerik.tr.json`), 'utf8')).sayfalar[k] as Record<string, string | string[]>;
+const alan = (g: string, k: string, a: string, i?: number) => {
+  const v = sayfa(g, k)[a];
+  return i === undefined ? String(v) : String((v as string[])[i]);
+};
+
+const SONUCLANMIS: Array<[string, string, string, number?]> = [
+  ['arcade', 'arcade.history', 'nasil', 2],
+  ['arcade', 'arcade.history', 'prototip'],
+  ['arcade', 'arcade.streak', 'prototip'],
+  ['arcade', 'arcade.board', 'prototip'],
+  ['boards', 'boards.play', 'prototip'],
+];
+
+describe('Blok 241 eki 2 · ⓘ TR rol sözü (KARAR 98 · 99 · 101)', () => {
+  test('R1 button → düğme; TR ⓘ\'de "buton" 0', () => {
+    expect(alan('agent', 'agent.realtx', 'nasil', 3)).toBe('İmza düğmesini 1,2 saniye basılı tut; sonra cüzdanın işlemi gösterir, imzayı orada atarsın.');
+    const butonlu = fs.readdirSync(TR_DIR).filter((f) => /\bbuton/i.test(fs.readFileSync(path.join(TR_DIR, f), 'utf8')));
+    expect(butonlu).toEqual([]);
+  });
+
+  test('R2 pill → pil', () => {
+    expect(alan('craft', 'craft.mode', 'prototip')).toMatch(/^Bugün FUN \| RANKED pili rayı değiştirir;/);
+    expect(alan('craft', 'craft.mode', 'prototip')).not.toMatch(/düğme/);
+  });
+
+  test('R3 tap → dokun', () => {
+    expect(alan('train', 'train.ders.p02', 'nasil', 4)).toContain("Aç'a dokun:");
+    expect(alan('train', 'train.ders.p02', 'nasil', 4)).not.toContain("Aç'a bas");
+  });
+
+  test('R4 settled → sonuçlanmış (arcade 4 + boards 1)', () => {
+    for (const [g, k, a, i] of SONUCLANMIS) {
+      const v = alan(g, k, a, i);
+      expect(v).toMatch(/sonuçlanmış/);
+      expect(v).not.toMatch(/kapanmış tur|kapanmış kâr|uzlaşan/);
+    }
+    // EN closed ≠ settled ayrımı korunur: boards.play "kapanan Fun pozisyonları" kalır
+    expect(alan('boards', 'boards.play', 'prototip')).toContain('kapanan Fun pozisyonları');
+  });
+
+  test('R5 yeni TR satırları onay defterinde', () => {
+    const liste: string[] = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info-tr-onay.json'), 'utf8')).onaysiz.tr;
+    for (const y of [
+      'agent:agent.realtx.nasil[3]', 'craft:craft.mode.prototip', 'train:train.ders.p02.nasil[4]',
+      'arcade:arcade.history.nasil[2]', 'arcade:arcade.history.prototip', 'arcade:arcade.streak.prototip',
+      'arcade:arcade.board.prototip', 'boards:boards.play.prototip',
+    ]) expect(liste).toContain(y);
+  });
+});
