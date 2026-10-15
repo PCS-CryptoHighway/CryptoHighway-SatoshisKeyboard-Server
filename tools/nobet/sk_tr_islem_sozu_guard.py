@@ -23,6 +23,9 @@ Blok 289 eki (orkestra 571a6c0f): T5 · T6 kapsamı seed (ITEM_TR/GAME_TR) + sit
   (`src/features/app/site.route.ts` `tr: {…}` blokları: /how · /honest · /founders) dahil.
 Blok 289 eki 2 (orkestra 571a6c0f): site kapsamında T1 · T2 · T3 de koşar (T4 site'ta yok:
   ölçüldü 0, kapsam dışı) + T7 site TR'de İngilizce "item" = 0 → eşya (KARAR 94).
+Blok 289 eki 3 (orkestra KARARI, KARAR 105 ruhu): T8 site metninde (EN + TR; `/founders` kartı
+  oyuncuya `foundersBody` ile çizilir) eşya KODU `\b[A-Z]+_[A-Z_]+\b` = 0 → katalog adı
+  ("Fire Master" · "Keyboard" · "Refine Master"). İstisna yok. EN satırlarında yalnız T8 koşar.
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -187,12 +190,15 @@ def kunye_satirlari():
         yield f"kunye:{ad}@{satir}", m.group(2)[1:-1].replace("\\'", "'").replace('\\"', '"')
 
 
-def site_satirlari():
+def site_satirlari(dil: str = "tr", onek: str = "site"):
     metin = SITE.read_text(encoding="utf-8")
-    for blok in re.finditer(r"^  tr: \{\n(.*?)^  \},", metin, re.M | re.S):
+    for blok in re.finditer(rf"^  {dil}: \{{\n(.*?)^  \}},", metin, re.M | re.S):
         for m in re.finditer(DIZE, blok.group(1)):
             satir = metin.count("\n", 0, blok.start(1) + m.start()) + 1
-            yield f"site:{satir}", m.group(0)[1:-1].replace("\\'", "'").replace('\\"', '"')
+            yield f"{onek}:{satir}", m.group(0)[1:-1].replace("\\'", "'").replace('\\"', '"')
+
+
+ESYA_KODU = re.compile(r"\b[A-Z]+_[A-Z_]+\b")
 
 
 T56_KAPSAM = ("kunye:", "seed:", "site:")
@@ -201,6 +207,10 @@ T56_KAPSAM = ("kunye:", "seed:", "site:")
 def ihlaller(satirlar):
     out = []
     for yer, v in satirlar:
+        if yer.startswith(("site:", "site-en:")) and ESYA_KODU.search(v):
+            out.append(("T8 site eşya kodu → katalog adı (KARAR 105)", yer, v))
+        if yer.startswith("site-en:"):  # EN yalnız T8
+            continue
         if yer.startswith("site:"):  # site: T1 · T2 · T3 · T5 · T6 · T7 (T4 yok)
             if TRADE.search(v):
                 out.append(("T1 site trade/trading/trader", yer, v))
@@ -240,15 +250,16 @@ def main() -> int:
             return 2
     satirlar = [
         *i18n_satirlari(), *info_satirlari(), *seed_satirlari(), *kaynak_izi_satirlari(), *train_satirlari(),
-        *kunye_satirlari(), *site_satirlari(),
+        *kunye_satirlari(), *site_satirlari(), *site_satirlari("en", "site-en"),
     ]
     kunye_say = sum(1 for y, _ in satirlar if y.startswith("kunye:"))
     if kunye_say < 20:  # ölçüldü 2026-10-15: 28 TR dizesi; ayrıştırıcı kırılırsa sessiz geçmesin
         print(f"⚪ ÖLÇÜLEMEDİ: künye TR dizesi {kunye_say} (< 20) — ayrıştırıcı kırık")
         return 2
     site_say = sum(1 for y, _ in satirlar if y.startswith("site:"))
-    if site_say < 30:  # ölçüldü 2026-10-15: üç sayfanın TR dizeleri; ayrıştırıcı kırılırsa sessiz geçmesin
-        print(f"⚪ ÖLÇÜLEMEDİ: site TR dizesi {site_say} (< 30) — ayrıştırıcı kırık")
+    site_en_say = sum(1 for y, _ in satirlar if y.startswith("site-en:"))
+    if site_say < 30 or site_en_say < 30:  # ölçüldü 2026-10-15: üç sayfanın TR dizeleri; ayrıştırıcı kırılırsa sessiz geçmesin
+        print(f"⚪ ÖLÇÜLEMEDİ: site TR {site_say} / EN {site_en_say} dize (< 30) — ayrıştırıcı kırık")
         return 2
     yerler = {y for y, _ in satirlar}
     # İstisna adı tuttuğu yeri bulamıyorsa liste bayatlamıştır (yer silinmiş/yeniden adlanmış).
@@ -260,8 +271,8 @@ def main() -> int:
         print(f"🔴 istisna yeri yok · {y}")
     acik_251 = sorted(y for y, v in satirlar if BLOK_251.get(y) == v)
     print(
-        f"{'✅' if not hata and not bayat else '🔴'} TR işlem sözü (KARAR 103): {len(satirlar)} TR satır tarandı · "
-        f"ihlal {len(hata)} · künye TR {kunye_say} · site TR {site_say} · Blok 251 istisnası açık {len(acik_251)}"
+        f"{'✅' if not hata and not bayat else '🔴'} TR işlem sözü (KARAR 103): {len(satirlar)} satır tarandı (TR + site EN) · "
+        f"ihlal {len(hata)} · künye TR {kunye_say} · site TR {site_say} · site EN {site_en_say} · Blok 251 istisnası açık {len(acik_251)}"
     )
     return 0 if not hata and not bayat else 1
 
