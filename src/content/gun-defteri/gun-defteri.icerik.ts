@@ -146,7 +146,7 @@ export const RITIM_TANIMLARI: readonly RitimTanimi[] = [
     saatSembolu: 'toUtcMidnight',
     saatDosyasi: 'src/utils/time.ts',
     enSaat: 'Turns at 00:00 UTC.',
-    trSaat: '00:00 UTC’de döner.',
+    trSaat: "00:00 UTC'de döner.",
   },
   {
     ritim: 'HAFTA',
@@ -156,7 +156,7 @@ export const RITIM_TANIMLARI: readonly RitimTanimi[] = [
     saatSembolu: 'getUtcWeekStart',
     saatDosyasi: 'src/utils/time.ts',
     enSaat: 'Turns Monday 00:00 UTC.',
-    trSaat: 'Pazartesi 00:00 UTC’de döner.',
+    trSaat: "Pazartesi 00:00 UTC'de döner.",
   },
   {
     ritim: 'SEZON',
@@ -844,7 +844,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'next day, which opens at 00:00 UTC.',
     trMetin:
       'Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP ' +
-      'sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.',
+      "sonraki güne kalıyor; o gün 00:00 UTC'de açılıyor.",
     kanal: 'HIGHWAY_PASS',
     gorselDil: 'KAZANIM',
     token: 'brandGold',

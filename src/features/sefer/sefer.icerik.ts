@@ -354,7 +354,7 @@ export const SEFER_METINLERI = {
   bosDurumEn:
     'Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.',
   bosDurumTr:
-    'Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA’da düşen ya da günlük tablonun ödediği bir parça.',
+    "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.",
 
   /** Dönüş olayı. */
   donusBaslikEn: 'RETURNED',
