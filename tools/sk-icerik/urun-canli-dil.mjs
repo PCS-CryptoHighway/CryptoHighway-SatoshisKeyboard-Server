@@ -14,7 +14,13 @@
  * SONRA, kesme ve markadan ÖNCE (`once` prototipin kıvrık kesmesini taşır).
  * Tutmayan `once` UYGULANMAZ ve "bayat" sayılır (`cikar.mjs --denetle` fark).
  *
- * Nöbet: `tests/sk/urun-canli-dil-222.test.ts` (C1 · C2).
+ * ═══ MOD ADI (Blok 228 · plan §0.3 Canlı dil · KARAR v19) ═════════════════
+ * Prototipin mod adı Play/Craft her yerde Fun/Ranked'dir; aynı katman, aynı
+ * kural: üç `urun` satırı yalnız adı değiştirir, anlattığı karar aynı kalır.
+ * `terminal.markets` `once`u SOR-J'nin `sonra`sıdır (`urun-kaynak.mjs`).
+ *
+ * Nöbet: `tests/sk/urun-canli-dil-222.test.ts` (C1 · C2) ·
+ * `tests/sk/urun-mod-adi-228.test.ts` (M1 · M2 · M3).
  */
 
 export const CANLI_DIL_URUN = {
@@ -25,6 +31,19 @@ export const CANLI_DIL_URUN = {
   'launch.graduation': {
     once: 'Game server, off-chain: Studio’s migration to a pool, simulated with virtual dollars.',
     sonra: 'Game server, off-chain: Studio’s migration to a pool, run in-game with virtual dollars.',
+  },
+  // Blok 228: mod adı Play/Craft → Fun/Ranked.
+  'craft.mode': {
+    once: 'Game server; Craft batteries are an on-chain H2O transaction.',
+    sonra: 'Game server; Ranked batteries are an on-chain H2O transaction.',
+  },
+  'terminal.markets': {
+    once: 'Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. The weekly Craft set follows an on-chain KEYS vote lock.',
+    sonra: 'Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. The weekly Ranked set follows an on-chain KEYS vote lock.',
+  },
+  'terminal.battery': {
+    once: 'Play batteries are gold and stay off-chain. A Craft battery’s H2O returns to the treasury in one on-chain transaction; opening the position is then instant.',
+    sonra: 'Fun batteries are gold and stay off-chain. A Ranked battery’s H2O returns to the treasury in one on-chain transaction; opening the position is then instant.',
   },
 };
 

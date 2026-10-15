@@ -12,7 +12,7 @@
     "Design, not in the game yet: moving into Ranked darkens the screen, simplifies the interface and cuts the social noise."
    ],
    "prototip": "Today the FUN | RANKED pill switches the rail; batteries, rewards and Ranked's quieter screen aren't in the game yet. The virtual $ balance is shared by both.",
-   "urun": "Game server; Craft batteries are an on-chain H2O transaction.",
+   "urun": "Game server; Ranked batteries are an on-chain H2O transaction.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules"
   },
