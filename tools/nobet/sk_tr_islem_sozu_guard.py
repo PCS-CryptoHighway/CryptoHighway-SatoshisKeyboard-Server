@@ -109,7 +109,7 @@ DROP = re.compile(r"\bdrop", re.IGNORECASE)
 TAP_CHAIN = re.compile(r"tap[\s\-]?chain", re.IGNORECASE)
 GERCEKLESEN = re.compile(r"ger[çÇ]ekle[şŞ](?:en|m[iİ][şŞ]|mem[iİ][şŞ])", re.IGNORECASE)
 GATE_EN = re.compile(r"\bgate\b", re.IGNORECASE)
-GATE_YANLIS = re.compile(r"k[iİ]l[iİ]t|kontrol|ge[çÇ][iİı]t|ge[çÇ][iİı]d", re.IGNORECASE)
+GATE_YANLIS = re.compile(r"k[iİ]l[iİ][td]|kontrol|ge[çÇ][iİı][td]", re.IGNORECASE)  # kilit · kilidi · geçit · geçidi (ünsüz yumuşaması)
 KAPI = re.compile(r"kap[ıI]", re.IGNORECASE)
 
 MARKA = ("TradingView", "Trading MCP")

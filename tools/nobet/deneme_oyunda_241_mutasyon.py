@@ -18,6 +18,11 @@ künye TR (`tests/sk/realize-kunye-289.test.ts` + guard T4–T6) · C6 kontrol; 
 T5 · T6 · C7 kontrol. Eki 2: Z14–Z17 site T1 · T3 · T7 · C8 kontrol.
 Onay 32: Z3 · Z8 · C3 yeni hâl, Z22 onay 32 geri alınır; Z23 · Z24 seed T7 item (+ `tr-pano` istisna baytı).
 Eki 3: Z18–Z21 site eşya kodu (`tests/app/site-esya-kodu-289.test.ts` + guard T8) · C9 kontrol.
+Blok 321 (KARAR 110 L3): Y1–Y11 kapı · düşüş · sonuçlanmış · dokunuş zinciri (`tests/sk/rol-sozu-321.test.ts` +
+guard T9–T12, landing kapsamı) · C10 · C11 kontrol. Defter artık boş değil (321'in 4 ⓘ + 1 i18n satırı):
+L2 · L6 · L7 · Z22 · K12 listeye BAŞA ekler, C3 ilk satırın yazımı; Z3 yeni manip baytına; Z8 "onay 37 geri alınır"
+anlamını yitirdi (alan yeniden yazıldı) → "yazan onaylar: 321'in alanı listeden çıkar"; C6 "gerçekleşen serbest"
+artık yanlış (T11) → "gerçek sözü serbest".
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -46,6 +51,7 @@ JEST = {
     "kod": "tests/app/site-esya-kodu-289.test.ts",
     "sayfa": "tests/app/site-pages.test.ts",
     "pano": "tests/sk/tr-pano.test.ts",
+    "r321": "tests/sk/rol-sozu-321.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -57,6 +63,8 @@ SEED = "src/seed/content-translation.seed.ts"
 KIZ = "src/content/sk/kaynak-izi/kayit.json"
 MANIFEST = "src/content/sk/index.json"
 SITE = "src/features/app/site.route.ts"
+LANDING = "src/features/app/landing.route.ts"
+ONAYSIZ_BAS = '"onaysiz": {\n  "tr": [\n'
 
 # (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -101,7 +109,7 @@ MUTASYONLAR = [
      "H2O yok; 1x'te 1 gold.", "H2O yok; bugün 1 gold.",
      {"defter"}),
     ("L2", "KIRMIZI", "defter · katalogda olmayan onaysız girdi", DEFTER,
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["bar:bar.yok.prototip"]',
+     ONAYSIZ_BAS, ONAYSIZ_BAS + '   "bar:bar.yok.prototip",\n',
      {"defter"}),
     ("L3", "KIRMIZI", "defter · bir alanın mührü düşer", DEFTER,
      '"bar:bar.trial.prototip": ', '"bar:bar.trial.prototipX": ',
@@ -148,18 +156,18 @@ MUTASYONLAR = [
     ("K11", "KIRMIZI", "realize · Tümünü Gerçekleştir geri (KARAR 104 c)", f"{I18N}/pro.json",
      '"Tümünü Kapat"', '"Tümünü Gerçekleştir"', {"islem"}),
     ("K12", "KIRMIZI", "onay 25 geri alınır · onaylı i18n satırı onaysız listesine döner", MANIFEST,
-     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": ["cekmece:trade"]', {"islem", "o206"}),
+     '"onaysiz": {\n   "tr": [\n', '"onaysiz": {\n   "tr": [\n    "cekmece:trade",\n', {"islem", "o206"}),
     ("L6", "KIRMIZI", "onay 20 geri alınır · onaylı satır onaysız listesine döner", DEFTER,
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["bar:bar.trial.prototip"]', {"defter"}),
+     ONAYSIZ_BAS, ONAYSIZ_BAS + '   "bar:bar.trial.prototip",\n', {"defter"}),
     ("L7", "KIRMIZI", "onay 25 geri alınır · onaylı ⓘ alanı onaysız listesine döner", DEFTER,
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["mf:mf.speed.dengeler[0]"]', {"defter", "islem"}),
+     ONAYSIZ_BAS, ONAYSIZ_BAS + '   "mf:mf.speed.dengeler[0]",\n', {"defter", "islem"}),
     # ── Blok 289: realize = kapat (KARAR 104 c) · künye TR (KARAR 57 f · 91) ──
     ("Z1", "KIRMIZI", "realize · pop başlığı Realize onayı geri", f"{TR}/overlay.icerik.tr.json",
      '"baslik": "Kapanış onayı"', '"baslik": "Realize onayı"', {"realize", "islemGuard", "defter"}),
     ("Z2", "KIRMIZI", "realize · Pro düğme adı Realize All geri", f"{TR}/ch.icerik.tr.json",
      "açık kalır: Tüm Pozisyonları Kapat düğmesi onu", "açık kalır: Realize All onu", {"realize", "islemGuard", "defter"}),
     ("Z3", "KIRMIZI", "realize · manip gerçekleştirmediyse geri", f"{TR}/manip.icerik.tr.json",
-     "kimsenin gerçekleşen kaydı yoksa boştur.", "kimse bir şey gerçekleştirmediyse boştur.", {"realize", "islemGuard", "defter"}),
+     "kimse bir şey sonuçlandırmadıysa boştur.", "kimse bir şey gerçekleştirmediyse boştur.", {"realize", "islemGuard", "defter", "r321"}),
     ("Z4", "KIRMIZI", "realize · büyük harf Türkçe İ (GERÇEKLEŞTİR) yakalanır", f"{TR}/overlay.icerik.tr.json",
      "Bir pozisyon kapanınca ya da", "Bir pozisyon GERÇEKLEŞTİRİLİNCE ya da", {"realize", "islemGuard", "defter"}),
     ("Z5", "KIRMIZI", "künye · REFINE_MASTER dövebilir geri", "src/features/items/kunye/kunye.katalog.ts",
@@ -168,10 +176,10 @@ MUTASYONLAR = [
      "faz tabanı 10x'ten {n}x'e", "faz tabanı 10x\u2019ten {n}x'e", {"realize", "islemGuard"}),
     ("Z7", "KIRMIZI", "künye · büyük harf DÖVER (Ö katlanır)", "src/features/items/kunye/kunye.katalog.ts",
      "duranı reforge eder — bir de", "duranı DÖVER — bir de", {"realize", "islemGuard"}),
-    ("Z8", "KIRMIZI", "onay 37 geri alınır · manip DÜZELT baytı onaysız listesine döner", DEFTER,
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["manip:manip.board.prototip"]', {"realize", "defter"}),
+    ("Z8", "KIRMIZI", "yazan onaylar · 321'in yeniden yazdığı manip.board.prototip listeden çıkar", DEFTER,
+     '   "manip:manip.board.prototip",\n', '', {"realize", "defter", "r321"}),
     ("Z22", "KIRMIZI", "onay 32 geri alınır · onaylı realize alanı listeye döner", DEFTER,
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["overlay:overlay.realize.baslik"]', {"realize", "defter"}),
+     ONAYSIZ_BAS, ONAYSIZ_BAS + '   "overlay:overlay.realize.baslik",\n', {"realize", "defter"}),
     ("Z9", "KIRMIZI", "realize · i18n TR'ye Realize Et girer (T4 i18n kapsamı)", f"{I18N}/pro.json",
      '"Tümünü Kapat"', '"Tümünü Realize Et"', {"islem", "islemGuard"}),
     # ── Blok 289 eki: T5 · T6 seed + site kapsamı ──
@@ -210,13 +218,42 @@ MUTASYONLAR = [
      "ITM_009: 'Tahtadan eşya siler.',", "ITM_009: 'Tahtadan item siler.',", {"realize", "islem", "islemGuard", "pano"}),
     ("Z24", "KIRMIZI", "seed · GAME_TR'ye büyük harf Item girer (T7 GAME_TR de tarar)", SEED,
      "'Arenada dur. Darbe al, darbe ver.'", "'Arenada dur. Item al, darbe ver.'", {"realize", "islem", "islemGuard"}),
+    # ── Blok 321: KARAR 110 L3 (kapı · düşüş · sonuçlanmış · dokunuş zinciri) ──
+    ("Y1", "KIRMIZI", "kapı · seed REFINE_MASTER kilit geri", SEED,
+     "'Reforge seviye kapısını açar. O olmadan hedef seviye reforge edilemez. Kendi kapısından muaftır.'",
+     "'Reforge seviye kilidini açar. O olmadan hedef seviye reforge edilemez. Kendisi kilitten muaftır.'",
+     {"r321", "realize", "islemGuard"}),
+    ("Y2", "KIRMIZI", "kapı · seed'e kontrol girer (kapı sözü dursa da)", SEED,
+     "edilemez. Kendi kapısından muaftır.'", "edilemez. Kendi kontrolünden muaftır.'", {"r321", "realize", "islemGuard"}),
+    ("Y3", "KIRMIZI", "kapı · yumuşamış kilidini yakalanır (kilit sözcüğü yok)", SEED,
+     "'Reforge seviye kapısını açar.", "'Reforge seviye kilidini açar.", {"r321", "realize", "islemGuard"}),
+    ("Y4", "KIRMIZI", "düşüş · /how 04 Drop'lar geri", SITE,
+     "soyut kalmaz. Düşüşler teçhizata", "soyut kalmaz. Drop'lar teçhizata", {"r321", "realize", "islemGuard"}),
+    ("Y5", "KIRMIZI", "düşüş · ⓘ dropmult DROP KİLİTLİ geri", f"{TR}/overlay.icerik.tr.json",
+     '"nedir": "DÜŞÜŞ KİLİTLİ:', '"nedir": "DROP KİLİTLİ:', {"r321", "islemGuard", "defter"}),
+    ("Y6", "KIRMIZI", "düşüş · landing kesmesiz ek droplar", LANDING,
+     "Kombo, düşüş, sıralama.", "Kombo, droplar, sıralama.", {"r321", "islemGuard"}),
+    ("Y7", "KIRMIZI", "dokunuş zinciri · landing 129 tap-chain geri", LANDING,
+     "\"LFA Core, dokunuş zinciri dōjō'su:", "\"LFA Core, tap-chain dōjō'su:", {"r321", "islemGuard"}),
+    ("Y8", "KIRMIZI", "dokunuş zinciri · /how 01 boşluklu büyük harf Tap Chain", SITE,
+     "\"Bir dokunuş zinciri dōjō'su.", "\"Bir Tap Chain dōjō'su.", {"r321", "realize", "islemGuard"}),
+    ("Y9", "KIRMIZI", "sonuçlanmış · m3 büyük harf GERÇEKLEŞMİŞ (Türkçe İ)", f"{I18N}/m3.json",
+     "BUGÜN SONUÇLANMIŞ İŞLEM YOK", "BUGÜN GERÇEKLEŞMİŞ İŞLEM YOK", {"r321", "islemGuard"}),
+    ("Y10", "KIRMIZI", "sonuçlanmış · ⓘ manip gerçekleşmemiş", f"{TR}/manip.icerik.tr.json",
+     "Bugünün sonuçlanmış kâr", "Bugünün gerçekleşmemiş kâr", {"r321", "islemGuard", "defter"}),
+    ("Y11", "KIRMIZI", "landing · TR kıvrık kesme geri (T6 landing kapsamı)", LANDING,
+     "\"LFA — bir dokunuş zinciri dōjō'su.", "\"LFA — bir dokunuş zinciri dōjō\u2019su.", {"r321", "islemGuard"}),
+    ("C10", "YEŞİL", "kontrol: landing EN drop · tap-chain serbest (yalnız TR)", LANDING,
+     "'LFA — a tap-chain dōjō. Combos, drops, rank.", "'LFA — a tap-chain dōjō. Combos, drops and more drops, rank.", set()),
+    ("C11", "YEŞİL", "kontrol: kilit, EN'i gate taşımayan seed betiminde serbest (T12 dar)", SEED,
+     "ITM_004: 'Yolundaki her şeyi ezer.',", "ITM_004: 'Yolundaki her kilidi ezer.',", set()),
     ("C9", "YEŞİL", "kontrol: büyük harfli tek sözcük (FUN) kod sayılmaz", SITE,
      "'Fire Master, Keyboard and Refine Master — the gear the loop is built around.'",
      "'Fire Master, Keyboard and Refine Master — the gear the loop is built around. FUN.'", set()),
     ("C7", "YEŞİL", "kontrol: site EN forge sözü serbest (T5 · T6 yalnız TR blokları)", SITE,
      "'FEEL — it hurts more',", "'FEEL — it hurts more, forged',", set()),
-    ("C6", "YEŞİL", "kontrol: realized sıfatı «gerçekleşen» künye TR'de serbest (T4 dar)", "src/features/items/kunye/kunye.katalog.ts",
-     "vurduğun sayıyı asla.", "vurduğun gerçekleşen sayıyı asla.", set()),
+    ("C6", "YEŞİL", "kontrol: «gerçek» sözü künye TR'de serbest (T4 · T11 dar; «gerçekleşen» 321'den beri T11)", "src/features/items/kunye/kunye.katalog.ts",
+     "vurduğun sayıyı asla.", "vurduğun gerçek sayıyı asla.", set()),
     ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",
      "flowing back to Quantum Reforge.\"",
      "flowing back to Quantum Reforge. Trial keyboards end on the game server's clock.\"",
@@ -225,8 +262,8 @@ MUTASYONLAR = [
      "the unlock cinematic isn't in the game yet.",
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
      set()),
-    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (boş liste, JSON aynı)", DEFTER,
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": [ ]',
+    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (JSON aynı)", DEFTER,
+     ONAYSIZ_BAS + '   "manip:manip.board.nasil[1]",', '"onaysiz": {\n  "tr": [ "manip:manip.board.nasil[1]",',
      set()),
     ("C4", "YEŞİL", "kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch)", f"{EN}/ch.icerik.json",
      "Trades: every item on sale,", "Trades: every item on sale (barter stays separate),", set()),
