@@ -1,4 +1,4 @@
-# Blok 318 mutasyon karnesi · 2026-10-15T15:31Z · onay 42 çapası dahil · test-izole.sh + kalıcılıksız Redis 6540 (6379 değil)
+# Blok 318 + 329 mutasyon karnesi · 2026-10-15T15:56Z · taban ecfb4021 · test-izole.sh + kalıcılıksız Redis 6540 (6379 değil)
 🔴 yakalandı · M1 start.ts APS damage (S1 —) 
 🔴 yakalandı · M2 migrate-items Limit (S1 —) 
 🔴 yakalandı · M3 TR tohum hasar (S1 —) 
@@ -35,7 +35,15 @@
 🔴 yakalandı · M34 onaylı sefer baytı (O1 — #11) 
 🔴 yakalandı · M35 onaylı HAFTA trSaat (O1 — #9) 
 🔴 yakalandı · M36 onaylı ATACK TR (O1 — #4) 
+🔴 yakalandı · M37 LENS eski iddia (L2 —) 
+🔴 yakalandı · M38 TR OVERDRIVE kritik (L2 —) 
+🔴 yakalandı · M39 polish LENS başka cümle (L3 —) 
+🔴 yakalandı · M40 OVERDRIVE metadata (L4 —) 
+🔴 yakalandı · M41 motor LENS dalı (L1 —) 
+🔴 yakalandı · M42 src CRITICAL_HIT okur (L5 —) 
+🔴 yakalandı · M43 ITM lore rakam (L2 —) 
+✅ yeşil kaldı · K4 KONTROL ITM lore rakamsız
 ✅ yeşil kaldı · K1 KONTROL start.ts yorumu
 ✅ yeşil kaldı · K2 KONTROL ULTIMATE açıklaması
 ✅ yeşil kaldı · K3 KONTROL tasarım notu ’
-39/39 · geri alma sonrası ✅
+47/47 · geri alma sonrası ✅
