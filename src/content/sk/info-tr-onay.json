@@ -3,13 +3,7 @@
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
   "tr": [
-   "ch:ch.activity.streak.nasil[0]",
-   "ch:ch.pro.actions.nasil[2]",
-   "ch:ch.pro.actions.nasil[3]",
-   "manip:manip.board.prototip",
-   "overlay:overlay.realize.baslik",
-   "overlay:overlay.realize.nasil[0]",
-   "overlay:overlay.realize.nedir"
+   "manip:manip.board.prototip"
   ]
  },
  "muhur": {
@@ -925,7 +919,7 @@
    "manip:manip.board.nasil[2]": "2fedf9defb5b",
    "manip:manip.board.nasil[3]": "82265ae8c69f",
    "manip:manip.board.nedir": "4dfbe1445e34",
-   "manip:manip.board.prototip": "f7da2a996f51",
+   "manip:manip.board.prototip": "458ef8932225",
    "manip:manip.book.baslik": "272054ec71e2",
    "manip:manip.book.dengeler[0]": "e2e21f51e068",
    "manip:manip.book.nasil[0]": "956202f7c7d8",

@@ -6,7 +6,8 @@
  *   Z2 ⓘ TR 7 alan bayt bayt: düğme adı iOS onaylı «Tüm Pozisyonları Kapat» (`terminal.realizeAll`
  *      · `wallet.realizeAll`); pop başlığı "kapanış" (aynı katalogda "Her kapanışta aynı onay")
  *   Z3 EN ve kod adı değişmez (yalnız TR)
- *   Z4 7 alan ⓘ TR onay defterinde (yazan onaylamaz, KARAR 81) — `info-tr-onay.mjs --yaz`
+ *   Z4 onay 32 (`DENETIM-TR-ONAY-32-SERVER-2026-10-15.md`): 6 alan ONAY → defterden çıktı, mühür = Z2 baytı;
+ *      `manip.board.prototip` DÜZELT uygulandı («kimsenin gerçekleşen kaydı yoksa») → defterde (sonraki okuma)
  *   Z5 künye TR bayt bayt (REFINE_MASTER reforge · düz ') · künye EN değişmez
  *   Z6 eki (orkestra 571a6c0f): seed `ITEM_TR.REFINE_MASTER` «Reforge … reforge edilemez» (KARAR 57 f · 105 d; DB upsert
  *      Reader) · site `/how` TR adım 04 «teçhizat reforge edilir» (57 f) · site TR'de kıvrık ’ 0 (KARAR 91) · EN değişmez
@@ -14,6 +15,7 @@
  *      Master yazımı iOS «Master eşyalar», KARAR 105 e) · EN değişmez
  */
 import { spawnSync } from 'child_process';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
@@ -61,7 +63,7 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
       'Her kapanışta aynı onay: pozisyon listesinden, Tüm Pozisyonları Kapat düğmesinden, cüzdandan ya da canlı güncellemeden.',
     );
     expect(sayfa('info-tr', 'manip', 'manip.board').prototip).toBe(
-      'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimse bir şey kapatmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+      'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimsenin gerçekleşen kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
   });
 
@@ -78,9 +80,20 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(DAL_KAYDI.REFINE_MASTER!.uyuyanEN).toBe('It reforges only what stands at +0 — and itself, which is exempt.');
   });
 
-  test('Z4 yeni ⓘ TR alanları onay defterinde (başka göz okuyana dek)', () => {
-    const onaysiz: string[] = json('info-tr-onay.json').onaysiz.tr;
-    for (const y of YEDI) expect(onaysiz).toContain(y);
+  test('Z4 onay 32: 6 alan ONAY (listede yok, mühür = bayt) · manip DÜZELT listede', () => {
+    const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
+    const muhur = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
+    const deger = (y: string): string => {
+      const [g, yol] = y.split(':') as [string, string];
+      const m = /^(.+)\.(baslik|nedir|nasil|prototip|dengeler)(?:\[(\d+)\])?$/.exec(yol)!;
+      const v = sayfa('info-tr', g, m[1]!)[m[2]!]!;
+      return m[3] === undefined ? (v as string) : (v as string[])[Number(m[3])]!;
+    };
+    for (const y of YEDI) {
+      expect(d.muhur.tr[y]).toBe(muhur(deger(y)));
+      if (y === 'manip:manip.board.prototip') expect(d.onaysiz.tr).toContain(y);
+      else expect(d.onaysiz.tr).not.toContain(y);
+    }
   });
 
   test('Z5 künye TR bayt bayt: reforge sözü · düz kesme', () => {

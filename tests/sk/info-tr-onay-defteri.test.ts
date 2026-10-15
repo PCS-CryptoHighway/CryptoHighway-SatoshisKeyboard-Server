@@ -21,6 +21,8 @@
  *      listede yok, mühürleri yerinde (onay = okuyanın satırı listeden çıkarması; mühür değişmez)
  *   N7 onay 25 (`DENETIM-TR-ONAY-25-SERVER-2026-10-15.md` §A, 6874463d): 241 eki 3'ün 4 alanı 4/4 ONAY →
  *      listede yok, mühürleri yerinde ve değerleri §A ile bayt bayt (onaydan sonra değişen N3 ile 🔴)
+ *   N8 onay 32 (`DENETIM-TR-ONAY-32-SERVER-2026-10-15.md` §A, 62ece10c): Blok 289'un 7 realize alanından 6'sı ONAY →
+ *      listede yok, mühür = değer; #7 `manip.board.prototip` DÜZELT bayt bayt uygulandı ve listede KALIR (sonraki okuma)
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -65,6 +67,12 @@ const ONAY_25: ReadonlyArray<readonly [string, string]> = [
   ['ch:ch.item.offers.nasil[0]', 'İşlemler: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.'],
   ['mf:mf.speed.dengeler[0]', 'Çöküşte kutu en hızlı dolar, tam da oyuncuların en yoğun olduğu anda.'],
   ['terminal:terminal.costs.nasil[4]', 'Yeni oyuncuları batıran yön tahmini değil; hiç görmedikleri maliyetlerdir.'],
+];
+
+/** Onay 32 §A #1–#6 — Blok 289 realize alanları, ONAY. */
+const ONAY_32 = [
+  'ch:ch.pro.actions.nasil[2]', 'ch:ch.pro.actions.nasil[3]', 'ch:ch.activity.streak.nasil[0]',
+  'overlay:overlay.realize.baslik', 'overlay:overlay.realize.nedir', 'overlay:overlay.realize.nasil[0]',
 ];
 
 const defter = () => JSON.parse(fs.readFileSync(DEFTER, 'utf8')) as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
@@ -135,6 +143,21 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       expect(k.get(y)).toBe(v);
       expect(d.muhur.tr[y]).toBe(muhur(v));
     }
+  });
+
+  test('N8 onay 32: 6/6 ONAY listeden çıktı, mühür = değer; #7 DÜZELT bayt bayt ve listede', () => {
+    const d = defter();
+    const k = katalog();
+    for (const y of ONAY_32) {
+      expect(d.onaysiz.tr).not.toContain(y);
+      expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
+    }
+    const duzelt = 'manip:manip.board.prototip';
+    expect(k.get(duzelt)).toBe(
+      'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimsenin gerçekleşen kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+    );
+    expect(d.onaysiz.tr).toContain(duzelt);
+    expect(d.muhur.tr[duzelt]).toBe(muhur(k.get(duzelt)!));
   });
 
   test('N5 araç --denetle yeşil', () => {
