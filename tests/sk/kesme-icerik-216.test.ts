@@ -1,0 +1,63 @@
+/**
+ * KARAR 91 · içerik modülleri · Blok 216 (2026-10-15; 212 bulgusu)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Kesme işareti iki dilde tek karakter: düz ' (U+0027). 206 ⓘ + i18n JSON'unu
+ * süpürdü; iki TS içerik modülü (`gun-defteri.icerik.ts` · `sefer.icerik.ts`)
+ * dışarıda kaldı ve iOS aynası (DayLedger 5 + Sefer 1 satır) kıvrık ’ taşıdı.
+ *
+ *   K1 iki modülün dışa açık bütün dize değerlerinde kıvrık ’ 0 — tek istisna
+ *      algılayıcı listesi `YASAK_SAKINLESTIRME` (aşağıda K2).
+ *   K2 algılayıcı eksilmez: `YASAK_SAKINLESTIRME` hem düz hem kıvrık biçimi
+ *      yakalamaya devam eder (dış metin kıvrık gelebilir; yasak gevşemez).
+ *   K3 süpürme metni silmedi: iOS aynasının altı satırı düz ' ile yazılı.
+ */
+import * as gunDefteri from '../../src/content/gun-defteri/gun-defteri.icerik';
+import * as sefer from '../../src/features/sefer/sefer.icerik';
+
+const KIVRIK = '’';
+
+/** Bir modülün dışa açık değerlerindeki bütün dizeler (ad › yol). */
+function dizeler(modul: Record<string, unknown>, haric: readonly string[] = []): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  const yuru = (v: unknown, yer: string) => {
+    if (typeof v === 'string') out.push([yer, v]);
+    else if (Array.isArray(v)) v.forEach((x, i) => yuru(x, `${yer}[${i}]`));
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) yuru(x, `${yer}.${k}`);
+  };
+  for (const [ad, v] of Object.entries(modul)) if (!haric.includes(ad)) yuru(v, ad);
+  return out;
+}
+
+describe('Blok 216 · KARAR 91 — içerik modüllerinde kesme tek karakter', () => {
+  it.each([
+    ['gun-defteri', gunDefteri as Record<string, unknown>, ['YASAK_SAKINLESTIRME']],
+    ['sefer', sefer as Record<string, unknown>, []],
+  ] as const)('K1 %s dizelerinde kıvrık ’ 0', (_ad, modul, haric) => {
+    const hepsi = dizeler(modul, haric);
+    expect(hepsi.length).toBeGreaterThan(50); // vakum: modül gerçekten okundu
+    expect(hepsi.filter(([, s]) => s.includes(KIVRIK)).map(([yer]) => yer)).toEqual([]);
+  });
+
+  it('K2 YASAK_SAKINLESTIRME düz ve kıvrık biçimi birlikte tutar', () => {
+    for (const ifade of ["don't worry", "it's okay"]) {
+      expect(gunDefteri.YASAK_SAKINLESTIRME).toContain(ifade);
+      expect(gunDefteri.YASAK_SAKINLESTIRME).toContain(ifade.replace("'", KIVRIK));
+    }
+  });
+
+  it('K3 iOS aynasının altı satırı düz kesmeyle yazılı (metin silinmedi)', () => {
+    const gd = dizeler(gunDefteri as Record<string, unknown>).map(([, s]) => s);
+    const sf = dizeler(sefer as Record<string, unknown>).map(([, s]) => s);
+    for (const parca of [
+      "00:00 UTC'de döner.",
+      "Pazartesi 00:00 UTC'de döner.",
+      "Turns at the season's end date.",
+      "o gün 00:00 UTC'de açılıyor.",
+      "DAY CLOSED. Today's work",
+    ]) {
+      expect({ parca, var: gd.some((s) => s.includes(parca)) }).toEqual({ parca, var: true });
+    }
+    expect(sf.some((s) => s.includes("LFA'da düşen ya da günlük tablonun ödediği bir parça."))).toBe(true);
+  });
+});

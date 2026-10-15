@@ -146,7 +146,7 @@ export const RITIM_TANIMLARI: readonly RitimTanimi[] = [
     saatSembolu: 'toUtcMidnight',
     saatDosyasi: 'src/utils/time.ts',
     enSaat: 'Turns at 00:00 UTC.',
-    trSaat: '00:00 UTC’de döner.',
+    trSaat: "00:00 UTC'de döner.",
   },
   {
     ritim: 'HAFTA',
@@ -156,7 +156,7 @@ export const RITIM_TANIMLARI: readonly RitimTanimi[] = [
     saatSembolu: 'getUtcWeekStart',
     saatDosyasi: 'src/utils/time.ts',
     enSaat: 'Turns Monday 00:00 UTC.',
-    trSaat: 'Pazartesi 00:00 UTC’de döner.',
+    trSaat: "Pazartesi 00:00 UTC'de döner.",
   },
   {
     ritim: 'SEZON',
@@ -166,7 +166,7 @@ export const RITIM_TANIMLARI: readonly RitimTanimi[] = [
     saatSembolu: 'getSeasonHome',
     saatDosyasi: 'src/features/season/season.service.ts',
     // `endsAt` bir kez yazılır ve ASLA uzatılmaz (dürüst-pencere kanonu).
-    enSaat: 'Turns at the season’s end date. That date was written once and is never moved.',
+    enSaat: "Turns at the season's end date. That date was written once and is never moved.",
     trSaat: 'Sezonun bitiş tarihinde döner. O tarih bir kez yazıldı ve asla oynatılmaz.',
   },
   {
@@ -194,8 +194,8 @@ export interface KanalKaniti {
   cagriDosyasi: string;
   cagriKalibi: string;
   /**
-   * `app.ts`teki mount satırı — BİREBİR. Nöbet bu satırın **sütun 0**’da
-   * durduğunu ölçer: `if (…) {` bloğu içindeki mount’lar bu dosyada girintili
+   * `app.ts`teki mount satırı — BİREBİR. Nöbet bu satırın **sütun 0**'da
+   * durduğunu ölçer: `if (…) {` bloğu içindeki mount'lar bu dosyada girintili
    * yazılır (emsal: `  app.use('/v3/exchange', …)`), dolayısıyla girintisizlik
    * "hiçbir koşulun içinde değil"in ölçülebilir hâlidir.
    */
@@ -205,7 +205,7 @@ export interface KanalKaniti {
    *
    * ⚠ İDDİA NEREDE ÖLÇÜLÜR: bayraksızlık **TANIM dosyasında** ölçülür (orada
    * hiçbir `_ENABLED` / `evaluateFlagsForUser` geçmemelidir) + mount sütun
-   * 0’dadır. ÇAĞRI dosyasında ölçülmez, çünkü bir dosyada BAŞKA bir şeyi
+   * 0'dadır. ÇAĞRI dosyasında ölçülmez, çünkü bir dosyada BAŞKA bir şeyi
    * kapatan bayrak bulunabilir: `leaderboard.service.ts` içinde
    * `VIP_ENABLED` ve `ORDERS_ENABLED` var ama ikisi de rozet/kozmetik
    * kapısıdır, sıralamanın kendisini kapatmaz. Kaba bir "dosyada bayrak
@@ -700,7 +700,7 @@ export const HAREKET: readonly HareketKalemi[] = [
     yasamDongusu: 'Yok — üretilmedi.',
     repeatForever: false,
     parkSebebi:
-      '"38/50" sayısını 0’dan tırmandırmak her karede metin yeniden ölçümü demektir ve bu yüzeyde ' +
+      '"38/50" sayısını 0\'dan tırmandırmak her karede metin yeniden ölçümü demektir ve bu yüzeyde ' +
       'ana iş parçacığı taban ölçümü YOK. Ölçülmemiş maliyet eklenmez; üstelik tırmanış, okunması ' +
       'gereken bir sayıyı gecikmeli yapar.',
   },
@@ -725,7 +725,7 @@ export const HAREKET: readonly HareketKalemi[] = [
     yasamDongusu: 'Yok — üretilmedi.',
     repeatForever: false,
     parkSebebi:
-      'Kutlama grameri PnLCelebrationOverlay DNA’sına ve achievement host’a bağlanmayı gerektirir; ' +
+      "Kutlama grameri PnLCelebrationOverlay DNA'sına ve achievement host'a bağlanmayı gerektirir; " +
       'o tetikler bu turda BAŞKA bir hatta açık. İzole ses/overlay gürültüdür — bağlanamıyorsa üretilmez.',
   },
 ] as const;
@@ -740,14 +740,14 @@ export const UX = {
   /** Ana yoldan kaç dokunuş. */
   dokunusSayisi: 2,
   dokunusYolu: ['Profile tab', 'DAY LEDGER row'],
-  /** İkinci giriş: Highway Pass’in EARN HXP kartından tek dokunuş. */
+  /** İkinci giriş: Highway Pass'in EARN HXP kartından tek dokunuş. */
   ikinciGiris: 'Highway Pass › EARN HXP card › DAY LEDGER row',
   ikinciGirisDokunus: 1,
   /** Minimum hedef alanı (pt). */
   minHedefPt: 44,
   /**
    * Dokunulabilir tek şeyler: satır açıklaması ve takvimdeki gün hücresi.
-   * Her ikisi de VoiceOver’a DÜĞME der.
+   * Her ikisi de VoiceOver'a DÜĞME der.
    */
   dugmeSayanlar: ['SATIR_ACIKLAMASI', 'TAKVIMDE_GUN_SEC'] as readonly string[],
   /** Salt-okunur satırlar düğme TAKLİDİ yapmaz. */
@@ -844,7 +844,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'next day, which opens at 00:00 UTC.',
     trMetin:
       'Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP ' +
-      'sonraki güne kalıyor; o gün 00:00 UTC’de açılıyor.',
+      "sonraki güne kalıyor; o gün 00:00 UTC'de açılıyor.",
     kanal: 'HIGHWAY_PASS',
     gorselDil: 'KAZANIM',
     token: 'brandGold',
@@ -879,7 +879,7 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'gun-kapanisi',
     enMetin:
-      'DAY CLOSED. Today’s work was offered to four permanent counters: longest streak, longest ' +
+      "DAY CLOSED. Today's work was offered to four permanent counters: longest streak, longest " +
       'chain, peak effort, sealed ranks. Whatever passed its record kept it.',
     trMetin:
       'GÜN KAPANDI. Bugünün emeği dört kalıcı sayaca sunuldu: en uzun Streak, en uzun zincir, ' +
@@ -933,7 +933,7 @@ export const METINLER: readonly IcerikParcasi[] = [
 // ═══════════════════════════════════════════════════════════════════════════
 
 /**
- * SAHTE ACİLİYET. Referansta ödeme-arkası 23 ekranın 21’inde geri sayım
+ * SAHTE ACİLİYET. Referansta ödeme-arkası 23 ekranın 21'inde geri sayım
  * vardı; hiçbiri alınmadı. Mutlak saat ("00:00 UTC") ve kalan sayı SERBEST —
  * yasaklanan şey KARAR HIZLANDIRAN dildir.
  */
@@ -1029,7 +1029,7 @@ export const ALMADIGIMIZ: readonly Almadigimiz[] = [
   {
     kimlik: 'geri-sayim-satis-hizlandiricisi',
     olculenHal:
-      'Ödeme-arkası 23 ekranın 21’inde (%91) geri sayım var; ücretsiz ekranlarda oran %37, ' +
+      "Ödeme-arkası 23 ekranın 21'inde (%91) geri sayım var; ücretsiz ekranlarda oran %37, " +
       'kısmen-kilitlide %27. Sayaç ödeme yüzeyinde yoğunlaşıyor.',
     niye:
       'Geri sayım kararı hızlandırmak için kullanılmaz. Bu defterde saat bilgi taşır: mutlak an ' +
@@ -1066,6 +1066,6 @@ export const ALMADIGIMIZ: readonly Almadigimiz[] = [
     olculenHal: 'Kota mekaniğinin yaygın hâli: oynamayı kısan enerji/can barı, giriş bileti.',
     niye:
       'Kota OYNAMAYI kısmaz, yalnız ÖDÜL HIZINI. Vuruşlar sayılmaya devam eder; skor, P1X ve ' +
-      'düşüş etkilenmez. LFA’ya giriş bileti doğmaz.',
+      "düşüş etkilenmez. LFA'ya giriş bileti doğmaz.",
   },
 ] as const;

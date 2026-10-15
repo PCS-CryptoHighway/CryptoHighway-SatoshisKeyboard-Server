@@ -1,0 +1,9 @@
+# Blok 216 (c) KARAR 91 kesme nöbeti — tests/sk/kesme-icerik-216.test.ts
+# Her mutasyon çalışma ağacında sed ile, ardından yedekten geri (cmp ile doğrulandı).
+temiz (216)                          → Tests: 4 passed, 4 total
+taban 02904ccb içerik                → Tests: 3 failed, 1 passed (K1 gd · K1 sefer · K3; K2 tabanda da yeşil)
+M1 gd trSaat kıvrık geri             → Tests: 1 failed, 3 passed
+M2 sefer.empty kıvrık geri           → Tests: 2 failed, 2 passed
+M3 algılayıcıdan "it’s okay" silindi → Tests: 1 failed, 3 passed
+M4 "Today's" → "Todays" (metin kaybı) → Tests: 1 failed, 3 passed
+mutasyon 4/4

@@ -354,7 +354,7 @@ export const SEFER_METINLERI = {
   bosDurumEn:
     'Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.',
   bosDurumTr:
-    'Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA’da düşen ya da günlük tablonun ödediği bir parça.',
+    "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.",
 
   /** Dönüş olayı. */
   donusBaslikEn: 'RETURNED',
@@ -446,7 +446,7 @@ export const KOPYALANMAYANLAR: readonly Kopyalanmayan[] = [
     kod: 'KAYBEDIYORSUN_DILI',
     referanstakiHal: 'Dolan tavan geri sayan kırmızı bir uyarıyla "kaybediyorsun" der.',
     gerekce:
-      'tycoon.service.ts’in kendi kayıtlı kararı: "capped bir ACİLİYET KALDIRACI DEĞİLDİR". Tavan dürüstçe yazılır, baskı üretilmez.',
+      'tycoon.service.ts\'in kendi kayıtlı kararı: "capped bir ACİLİYET KALDIRACI DEĞİLDİR". Tavan dürüstçe yazılır, baskı üretilmez.',
   },
   {
     kod: 'IP_ADLARI',
