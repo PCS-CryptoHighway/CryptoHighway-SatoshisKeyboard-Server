@@ -8,8 +8,8 @@
    "nedir": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu battle royale. Bir Fun modülü.",
    "nasil": [
     "Maçtaki herkes aynı piyasayı aynı yatırılanla oynar: maç başında ortak bakiyenden yatırılan $1.000; kalan sonda geri döner.",
-    "Bugün her maç 1x oynanır. Tasarım, henüz oyunda değil: her Fun modülü gibi her oyuncunun kendi klavye kaldıracı, deneme klavyeleri dahil.",
-    "Bir maçı tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok; bugün 1 gold.",
+    "Her Fun modülü gibi maç, kuşandığın klavyenin kaldıracıyla oynanır; deneme klavyeleri de sürdükleri sürece. Oyun sunucusu klavyeleri senin için açmadıysa her maç 1x oynanır.",
+    "Bir maçı tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok; 1x'te 1 gold.",
     "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Bugünkü ödül: her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u."
    ],

@@ -586,7 +586,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.',
-        sonra: 'Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.',
+        sonra: 'Your keyboards are kept on the game server. Once the game server switches keyboards on for you, the keyboard you equip sets leverage and batteries here, trial keyboards included while they last, in Fun only; until then every position opens on Standard +0, the one default slot. Design, not in the game yet: the waterblock that raises a keyboard’s one-position cap.',
       },
     },
   },
@@ -749,7 +749,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.',
-          'Design, not in the game yet: trial keyboards counting here, in Fun.',
+          'Positions opened with a trial keyboard count here, in Fun.',
           'No minimum trade count: a single trade can place you.',
         ],
       },
@@ -2302,7 +2302,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'Timer runs on the game clock in this browser; the presenter panel can speed it up.',
-        sonra: 'Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.',
+        sonra: 'First Strike lends Paragon +30 for that strike alone. The 30-minute trial runs on the game server’s clock: it starts when a connected account finishes the awakening, or connects after it, and only once the game server has switched the trial on for you.',
       },
       nasil: {
         once: [
@@ -2400,7 +2400,7 @@ export const DUZELTMELER = {
           'Focus: a timed, intense trading session locked onto one coin.',
           'The better the combo, the higher the drop chance: gold and LFK items fall.',
           'LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
-          'Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting.',
+          'Its own board ranks the day’s best score. Fun only. Trial keyboards count here while they last. Design, not in the game yet: the board paying H2O, gold and cosmetics.',
         ],
       },
     },
@@ -2521,8 +2521,8 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what’s left goes back at the end.',
-          'Every match trades at 1x today. Design, not in the game yet: each player’s own keyboard leverage, trial keyboards included, like in every Fun module.',
-          'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.',
+          'Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last. Until the game server switches keyboards on for you, every match trades at 1x.',
+          'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold at 1x.',
           'You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
           'Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board’s H2O and gold.',
         ],
@@ -3347,7 +3347,7 @@ export const DUZELTMELER = {
           'Paragon: metal edge and a faint amber leak between the keys.',
           'Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.',
           'On loan for this strike only: not yours to keep, trade or reforge.',
-          'Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20.',
+          'After the awakening the 30-minute trial starts with separate trial keyboards: Paragon at once, Ancient at minute 10, Legendary at minute 20.',
         ],
       },
       dengeler: {
@@ -3362,7 +3362,7 @@ export const DUZELTMELER = {
         once: 'Timer runs on the game clock in this browser.',
         sonra:
           'The game server opens First Strike at Paragon +30’s fixed 5.0x. ' +
-          'The 30-minute trial clock and the Ancient and Legendary trials aren’t in the game yet.',
+          'The 30-minute trial starts when a connected account finishes the awakening, on the game server’s clock, and only once the game server has switched the trial on for you.',
       },
     },
   },

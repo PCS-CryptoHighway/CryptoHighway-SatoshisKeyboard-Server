@@ -8,8 +8,8 @@
    "nedir": "Head-to-head trading in two formats: a one-on-one duel and a 20-player battle royale. A Fun module.",
    "nasil": [
     "Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what's left goes back at the end.",
-    "Every match trades at 1x today. Design, not in the game yet: each player's own keyboard leverage, trial keyboards included, like in every Fun module.",
-    "One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.",
+    "Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last. Until the game server switches keyboards on for you, every match trades at 1x.",
+    "One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold at 1x.",
     "You set each position's margin from your match balance, one position at a time, with Fun's costs: fees, price impact, slippage and borrow.",
     "Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board's H2O and gold."
    ],

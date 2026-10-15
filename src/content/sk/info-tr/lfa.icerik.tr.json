@@ -11,7 +11,7 @@
     "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş şansı artar: gold ve LFK eşyaları düşer.",
     "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
-    "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi; deneme klavyelerinin sayılması."
+    "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Deneme klavyeleri de sürdükleri sürece burada sayılır. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi."
    ],
    "prototip": "Oyun sunucusunda: refleks koşuları ve odak seansları açık. Her koşu girdilerinden yeniden oynanır; gold ve eşyalar bitişte işlenir. CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
    "dengeler": [

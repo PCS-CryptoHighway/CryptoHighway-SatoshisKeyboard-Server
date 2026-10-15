@@ -11,7 +11,7 @@
     "Focus: a timed, intense trading session locked onto one coin.",
     "The better the combo, the higher the drop chance: gold and LFK items fall.",
     "LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge's dice. Design, not in the game yet: converting them to NFTs with H2O.",
-    "Its own board ranks the day's best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting."
+    "Its own board ranks the day's best score. Fun only. Trial keyboards count here while they last. Design, not in the game yet: the board paying H2O, gold and cosmetics."
    ],
    "prototip": "On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway's own Laser Focus Again is a separate game.",
    "urun": "Game server: it checks the inputs, decides the drops and ranks the board. Items stay in the game until you convert them.",
