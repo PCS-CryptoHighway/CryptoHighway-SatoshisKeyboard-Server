@@ -135,10 +135,10 @@
   },
   "ch.item.offers": {
    "baslik": "Offers · Caravan",
-   "nedir": "İlanlar, alış teklifleri, takas ve oyunun kendi dükkânı bir arada.",
+   "nedir": "İlanlar, teklifler, takas ve oyunun kendi dükkânı bir arada.",
    "nasil": [
     "İşlemler: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.",
-    "Alış teklifi defterde senin fiyatında bir alış emridir; kendi ilanına teklif veremezsin. Tasarım, henüz oyunda değil: bir ilan üzerinden sana gönderilen teklifler.",
+    "Teklif, defterde senin fiyatında bir alış emridir; kendi ilanına teklif veremezsin. Tasarım, henüz oyunda değil: bir ilan üzerinden sana gönderilen teklifler.",
     "Emirlerin: açık alış ve satışların; iptal edebilirsin.",
     "Takas: arkadaşlar arasında eşyaya eşya teklif; para yok, anlaşmak için 30 dakika.",
     "Oyunun kendi dükkânı CARAVAN · OFFICIAL, sabit gold fiyatlarıyla. Tasarım, henüz oyunda değil: Silkroad tüccarlarının dükkânları."

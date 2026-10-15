@@ -2,7 +2,10 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "ch:ch.item.offers.nasil[1]",
+   "ch:ch.item.offers.nedir"
+  ]
  },
  "muhur": {
   "tr": {
@@ -362,11 +365,11 @@
    "ch:ch.item.item.prototip": "7d88f4e91622",
    "ch:ch.item.offers.baslik": "9871bd1beef1",
    "ch:ch.item.offers.nasil[0]": "a42e1da7455a",
-   "ch:ch.item.offers.nasil[1]": "524e1fa6a64a",
+   "ch:ch.item.offers.nasil[1]": "dca6f948ebfb",
    "ch:ch.item.offers.nasil[2]": "f3e9bbde92ba",
    "ch:ch.item.offers.nasil[3]": "5d96169efe76",
    "ch:ch.item.offers.nasil[4]": "213457aaaa32",
-   "ch:ch.item.offers.nedir": "53ff92fb7ab5",
+   "ch:ch.item.offers.nedir": "10926ca97f1c",
    "ch:ch.item.offers.prototip": "7c47fa873f10",
    "ch:ch.item.price.baslik": "2f0c2f37ebaa",
    "ch:ch.item.price.nasil[0]": "ff47737dff18",

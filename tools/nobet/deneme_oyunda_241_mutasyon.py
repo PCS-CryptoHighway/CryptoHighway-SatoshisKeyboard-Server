@@ -26,6 +26,9 @@ artık yanlış (T11) → "gerçek sözü serbest".
 Onay 41 (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md`, 10/10 ONAY): 321'in 4 ⓘ + 1 i18n satırı onaylandı → iki defter
 yine boş. L2 · L6 · L7 · Z22 · K12 · C3 boş listeye döner; Z8 "onay 41 geri alınır" (manip.board.prototip listeye
 döner); Y13 i18n karşılığı (`m3:piyasa.board.bos` listeye döner).
+Blok 335 (KARAR 104 b; web 325 açığı): ⓘ `ch.item.offers` nedir · nasil[1] «teklif» (`tests/sk/teklif-335.test.ts` +
+guard T13) → ⓘ defteri yine dolu (bu 2 alan): L2 · L6 · L7 · Z22 · Z8 listeye BAŞA ekler, C3 ilk satırın yazımı;
+V1–V4 + C12 kontrol.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -55,6 +58,7 @@ JEST = {
     "sayfa": "tests/app/site-pages.test.ts",
     "pano": "tests/sk/tr-pano.test.ts",
     "r321": "tests/sk/rol-sozu-321.test.ts",
+    "t335": "tests/sk/teklif-335.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -67,13 +71,18 @@ KIZ = "src/content/sk/kaynak-izi/kayit.json"
 MANIFEST = "src/content/sk/index.json"
 SITE = "src/features/app/site.route.ts"
 LANDING = "src/features/app/landing.route.ts"
-ONAYSIZ_BOS = '"onaysiz": {\n  "tr": []'
+ONAYSIZ_BAS = '"onaysiz": {\n  "tr": [\n'
 I18N_ONAYSIZ_BOS = '"onaysiz": {\n   "tr": []'
 
 
-def onaysiz_ek(ad: str, bos: str = ONAYSIZ_BOS) -> str:
-    """Boş onaysız listesine tek ad koyan yeni bayt (onay geri alınır)."""
+def onaysiz_ek(ad: str, bos: str = I18N_ONAYSIZ_BOS) -> str:
+    """Boş i18n onaysız listesine tek ad koyan yeni bayt (onay geri alınır)."""
     return bos[:-1] + f'"{ad}"]'
+
+
+def onaysiz_basa(ad: str) -> str:
+    """Dolu ⓘ onaysız listesinin BAŞINA tek ad koyan yeni bayt (--yaz biçimi)."""
+    return ONAYSIZ_BAS + f'   "{ad}",\n'
 
 # (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -118,7 +127,7 @@ MUTASYONLAR = [
      "H2O yok; 1x'te 1 gold.", "H2O yok; bugün 1 gold.",
      {"defter"}),
     ("L2", "KIRMIZI", "defter · katalogda olmayan onaysız girdi", DEFTER,
-     ONAYSIZ_BOS, onaysiz_ek("bar:bar.yok.prototip"),
+     ONAYSIZ_BAS, onaysiz_basa("bar:bar.yok.prototip"),
      {"defter"}),
     ("L3", "KIRMIZI", "defter · bir alanın mührü düşer", DEFTER,
      '"bar:bar.trial.prototip": ', '"bar:bar.trial.prototipX": ',
@@ -167,9 +176,9 @@ MUTASYONLAR = [
     ("K12", "KIRMIZI", "onay 25 geri alınır · onaylı i18n satırı onaysız listesine döner", MANIFEST,
      I18N_ONAYSIZ_BOS, onaysiz_ek("cekmece:trade", I18N_ONAYSIZ_BOS), {"islem", "o206"}),
     ("L6", "KIRMIZI", "onay 20 geri alınır · onaylı satır onaysız listesine döner", DEFTER,
-     ONAYSIZ_BOS, onaysiz_ek("bar:bar.trial.prototip"), {"defter"}),
+     ONAYSIZ_BAS, onaysiz_basa("bar:bar.trial.prototip"), {"defter"}),
     ("L7", "KIRMIZI", "onay 25 geri alınır · onaylı ⓘ alanı onaysız listesine döner", DEFTER,
-     ONAYSIZ_BOS, onaysiz_ek("mf:mf.speed.dengeler[0]"), {"defter", "islem"}),
+     ONAYSIZ_BAS, onaysiz_basa("mf:mf.speed.dengeler[0]"), {"defter", "islem"}),
     # ── Blok 289: realize = kapat (KARAR 104 c) · künye TR (KARAR 57 f · 91) ──
     ("Z1", "KIRMIZI", "realize · pop başlığı Realize onayı geri", f"{TR}/overlay.icerik.tr.json",
      '"baslik": "Kapanış onayı"', '"baslik": "Realize onayı"', {"realize", "islemGuard", "defter"}),
@@ -186,9 +195,9 @@ MUTASYONLAR = [
     ("Z7", "KIRMIZI", "künye · büyük harf DÖVER (Ö katlanır)", "src/features/items/kunye/kunye.katalog.ts",
      "duranı reforge eder — bir de", "duranı DÖVER — bir de", {"realize", "islemGuard"}),
     ("Z8", "KIRMIZI", "onay 41 geri alınır · 321'in yazdığı, onaylanan manip.board.prototip listeye döner", DEFTER,
-     ONAYSIZ_BOS, onaysiz_ek("manip:manip.board.prototip"), {"realize", "defter", "r321"}),
+     ONAYSIZ_BAS, onaysiz_basa("manip:manip.board.prototip"), {"realize", "defter", "r321"}),
     ("Z22", "KIRMIZI", "onay 32 geri alınır · onaylı realize alanı listeye döner", DEFTER,
-     ONAYSIZ_BOS, onaysiz_ek("overlay:overlay.realize.baslik"), {"realize", "defter"}),
+     ONAYSIZ_BAS, onaysiz_basa("overlay:overlay.realize.baslik"), {"realize", "defter"}),
     ("Z9", "KIRMIZI", "realize · i18n TR'ye Realize Et girer (T4 i18n kapsamı)", f"{I18N}/pro.json",
      '"Tümünü Kapat"', '"Tümünü Realize Et"', {"islem", "islemGuard"}),
     # ── Blok 289 eki: T5 · T6 seed + site kapsamı ──
@@ -256,6 +265,18 @@ MUTASYONLAR = [
      "kimsenin sonuçlanmış kaydı yoksa boştur.", "kimse bir şey sonuçlandırmadıysa boştur.", {"r321", "realize", "defter"}),
     ("Y13", "KIRMIZI", "onay 41 geri alınır · i18n m3:piyasa.board.bos listeye döner", MANIFEST,
      I18N_ONAYSIZ_BOS, onaysiz_ek("m3:piyasa.board.bos", I18N_ONAYSIZ_BOS), {"r321", "o206"}),
+    # ── Blok 335: KARAR 104 b (teklif ≠ alış) ──
+    ("V1", "KIRMIZI", "teklif · ⓘ offers nedir alış teklifleri geri", f"{TR}/ch.icerik.tr.json",
+     '"İlanlar, teklifler, takas', '"İlanlar, alış teklifleri, takas', {"t335", "islemGuard", "defter"}),
+    ("V2", "KIRMIZI", "teklif · ⓘ offers nasil[1] Alış teklifi geri", f"{TR}/ch.icerik.tr.json",
+     '"Teklif, defterde senin fiyatında', '"Alış teklifi defterde senin fiyatında', {"t335", "islemGuard", "defter"}),
+    ("V3", "KIRMIZI", "teklif · büyük harf ALIŞ TEKLİFİ (Türkçe İ/Ş) yakalanır", f"{TR}/ch.icerik.tr.json",
+     '"Teklif, defterde senin fiyatında', '"ALIŞ TEKLİFİ, defterde senin fiyatında', {"t335", "islemGuard", "defter"}),
+    ("V4", "KIRMIZI", "yazan onaylar · 335'in yazdığı offers.nedir listeden çıkar", DEFTER,
+     '   "ch:ch.item.offers.nasil[1]",\n   "ch:ch.item.offers.nedir"\n', '   "ch:ch.item.offers.nasil[1]"\n',
+     {"t335", "defter", "r321"}),
+    ("C12", "YEŞİL", "kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz)", SEED,
+     "ITM_004: 'Yolundaki her şeyi ezer.',", "ITM_004: 'Yolundaki her teklifi ve alış emrini ezer.',", set()),
     ("C10", "YEŞİL", "kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı)", LANDING,
      "That is the whole lesson — and the First Rule above.'", "That is the whole lesson — tap-chain drops and the First Rule above.'", set()),
     ("C11", "YEŞİL", "kontrol: kilit, EN'i gate taşımayan seed betiminde serbest (T12 dar)", SEED,
@@ -275,8 +296,8 @@ MUTASYONLAR = [
      "the unlock cinematic isn't in the game yet.",
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
      set()),
-    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (boş liste, JSON aynı)", DEFTER,
-     ONAYSIZ_BOS, '"onaysiz": {\n  "tr": [ ]',
+    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (JSON aynı)", DEFTER,
+     ONAYSIZ_BAS + '   "ch:ch.item.offers.nasil[1]",', '"onaysiz": {\n  "tr": [ "ch:ch.item.offers.nasil[1]",',
      set()),
     ("C4", "YEŞİL", "kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch)", f"{EN}/ch.icerik.json",
      "Trades: every item on sale,", "Trades: every item on sale (barter stays separate),", set()),
