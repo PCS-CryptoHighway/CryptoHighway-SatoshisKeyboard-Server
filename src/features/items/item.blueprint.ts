@@ -4,6 +4,12 @@ export interface ItemStatBlueprint {
   standardScaling: number;
   paragonScaling: number;
   translationKey?: string;
+  /**
+   * Add-only (Blok 313, KARAR 106 S3): stat başına TABAN. `calculateItemStats`
+   * sonucu bundan aşağı inmez — motor bir büyüklüğü `Math.max(taban, level)`
+   * okuyorsa gösterim aynı sayıyı basar. Yalnız gereken blueprint taşır.
+   */
+  minStats?: Record<string, number>;
 }
 
 export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
@@ -39,12 +45,18 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     translationKey: 'item_stats.aps_bonus',
   },
   // OmegatsuMaster: Omegatsu'da level kadar çarpan (10x Omega × level = toplam)
+  // GÖSTERİM = MOTOR (Blok 313, orkestra kararı · KARAR 108 emsali · CLAUDE kural 7):
+  // motor `max(1, level)` okur (`lfa.service.ts` `mugetsuMultiplier = max(…, level)`
+  // → `lfa.redis.ts` `BigInt(Math.max(1, omegatsuItemMul))`). Eski taban 1.0
+  // gösterimi `level + 1` bastırıyordu (+5'te vitrin 6, motor 5). Taban 0 +
+  // `minStats` 1 ⇒ `calculateItemStats` = max(1, level). Motor DEĞİŞMEDİ.
   OMEGATSU_MASTER: {
     itemCode: 'OMEGATSU_MASTER',
-    baseStats: { omegatsuMultiplier: 1.0 },
+    baseStats: { omegatsuMultiplier: 0 },
     standardScaling: 1.0,
     paragonScaling: 1.0,
     translationKey: 'item_stats.omegatsu_multiplier',
+    minStats: { omegatsuMultiplier: 1 },
   },
   // FireMaster: Alev yükü stack sistemi (10 APS = 1 stack, 0.1s'de 1 otokombo, 100s ömür)
   FIRE_MASTER: {
@@ -92,7 +104,8 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
 
 /**
  * Bir eşyanın seviyesine göre güncel statlarını hesaplar.
- * Formül: Base + (StandardLevel * StandardScale) + (ParagonLevel * ParagonScale)
+ * Formül: Base + (StandardLevel * StandardScale) + (ParagonLevel * ParagonScale),
+ * `minStats` varsa o tabandan aşağı inmez (Blok 313).
  */
 export const calculateItemStats = (itemCode: string, level: number) => {
   const blueprint = ITEM_BLUEPRINTS[itemCode];
@@ -106,7 +119,9 @@ export const calculateItemStats = (itemCode: string, level: number) => {
   for (const [stat, baseValue] of Object.entries(blueprint.baseStats)) {
     const standardGain = standardLevels * blueprint.standardScaling;
     const paragonGain = paragonLevels * blueprint.paragonScaling;
-    finalStats[stat] = Number((baseValue + standardGain + paragonGain).toFixed(4));
+    const deger = Number((baseValue + standardGain + paragonGain).toFixed(4));
+    const taban = blueprint.minStats?.[stat];
+    finalStats[stat] = taban === undefined ? deger : Math.max(taban, deger);
   }
 
   return finalStats;

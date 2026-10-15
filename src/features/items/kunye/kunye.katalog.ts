@@ -147,9 +147,9 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
   },
 
   /**
-   * 🔴 AYRIK — blueprint `omegatsuMultiplier` base 1.0 taşır, yani
-   * `calculateItemStats` **level + 1** üretir; motor `Math.max(1, level)`
-   * okur (lfa.redis.ts `omegatsuItemMulBN`). Künye MOTORU basar.
+   * Motor `Math.max(1, level)` okur (lfa.redis.ts `omegatsuItemMulBN`). Künye
+   * MOTORU basar. Blok 313'e kadar blueprint base 1.0 taşıyıp **level + 1**
+   * gösteriyordu (AYRIK); artık taban 0 + `minStats` 1 ⇒ gösterim = motor.
    */
   OMEGATSU_MASTER: {
     statAnahtari: 'mugetsuMultiplier',
