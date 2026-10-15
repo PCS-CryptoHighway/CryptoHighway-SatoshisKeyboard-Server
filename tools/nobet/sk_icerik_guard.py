@@ -97,7 +97,12 @@ def main() -> int:
         ihlaller.append(
             f"İ1 TAZELİK: {ozet['bayatKaynak']} SOR-J ürün satırı bayat "
             "→ prototipin ürün satırı değişmiş; `tools/sk-icerik/urun-kaynak.mjs` yeniden karşılaştırılmalı")
-    bayat_toplam = ozet.get("bayatDuzeltme", 0) + ozet.get("bayatKapsam", 0) + ozet.get("bayatKaynak", 0)
+    if ozet.get("bayatCanliDil", 0) > 0:
+        ihlaller.append(
+            f"İ1 TAZELİK: {ozet['bayatCanliDil']} canlı dil ürün satırı bayat "
+            "→ prototipin ürün satırı değişmiş; `tools/sk-icerik/urun-canli-dil.mjs` yeniden karşılaştırılmalı")
+    bayat_toplam = (ozet.get("bayatDuzeltme", 0) + ozet.get("bayatKapsam", 0) + ozet.get("bayatKaynak", 0)
+                    + ozet.get("bayatCanliDil", 0))
     if ozet.get("fark", 0) - bayat_toplam > 0:
         ihlaller.append(
             f"İ1 TAZELİK: {ozet['fark'] - bayat_toplam} grup prototiple aynı değil "

@@ -96,7 +96,7 @@
     "After graduation trades run on the pool. Most launches never get there."
    ],
    "prototip": "Game server: after graduation the same constant-product math continues on the pool's reserves; no separate pool exists.",
-   "urun": "Game server, off-chain: Studio's migration to a pool, simulated with virtual dollars.",
+   "urun": "Game server, off-chain: Studio's migration to a pool, run in-game with virtual dollars.",
    "urunKarari": true,
    "kararRef": "Design doc · Manipulation mode"
   },
