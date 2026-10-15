@@ -17,6 +17,8 @@
  *   Z2 Ranked bataryası gerçek davranış (craft.mode · terminal.battery bayt bayt)
  *   Z3 TR oyuncu yüzeyinde (ⓘ TR · i18n TR · kaynak izi balonu TR) "takas" yalnız barter satırlarında
  *   Z4 `ajan:oyunMuGercekMi` TR "Gerçek swap…", EN değişmez
+ *   Z5 (ek, TR onay 11 §C) ⓘ `invite.page` TR `nedir` bildirme kipi; "ikiniz" cümlesi emir değil
+ *      geniş zaman 2. çoğul (`prototip` "alırsınız" ile aynı kip), ⓘ TR + i18n TR her yerde
  */
 import fs from 'fs';
 import path from 'path';
@@ -126,5 +128,23 @@ describe('Blok 251 · zincir / swap metinleri', () => {
       'Oyun mu gerçek mi? Oyunda gold bataryayı doldurur ve paket açar. Gerçek swap bu uygulamanın parçası değil.',
     );
     expect(en.oyunMuGercekMi).toMatch(/Real swaps are not part of this app\.$/);
+  });
+
+  it('Z5 ⓘ invite.page TR nedir bildirme kipi; "ikiniz" cümlesi geniş zaman', () => {
+    const inv = JSON.parse(fs.readFileSync(path.join(KOK, 'info-tr/invite.icerik.tr.json'), 'utf8'));
+    expect((inv.sayfalar ?? inv)['invite.page'].nedir).toBe('Bir arkadaşını getir; ikiniz de gold kazanırsınız.');
+    const ihlal: string[] = [];
+    const tara = (yer: string, o: unknown): void => {
+      const c: Array<[string, string]> = [];
+      yapraklar(o, '', c);
+      for (const [y, t] of c)
+        for (const cumle of t.split(/(?<=[.;!?])\s+/))
+          if (/ikiniz/i.test(cumle) && !/r(sınız|siniz|sunuz|sünüz)\b/.test(cumle)) ihlal.push(`${yer} › ${y}: ${cumle}`);
+    };
+    for (const f of fs.readdirSync(path.join(KOK, 'info-tr')).filter((x) => x.endsWith('.json')))
+      tara(`info-tr/${f}`, JSON.parse(fs.readFileSync(path.join(KOK, 'info-tr', f), 'utf8')));
+    for (const f of fs.readdirSync(path.join(KOK, 'i18n/tr')).filter((x) => x.endsWith('.json')))
+      tara(`i18n/tr/${f}`, JSON.parse(fs.readFileSync(path.join(KOK, 'i18n/tr', f), 'utf8')));
+    expect(ihlal).toEqual([]);
   });
 });
