@@ -398,7 +398,8 @@ export async function seedMasterItems() {
     {
       itemCode: 'APS_MASTER',
       name: 'APS Master',
-      description: "Each APS adds +100% to a strike's combo. The APS ceiling equals item level.",
+      // Tek tırnak + kaçış (Blok 318): RN `klasik_katalog.py` seedMasterItems'i yalnız '…' dizeyle ayrıştırır.
+      description: 'Each APS adds +100% to a strike\'s combo. The APS ceiling equals item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
       consumable: false,
     },

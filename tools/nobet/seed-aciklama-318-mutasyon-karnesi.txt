@@ -1,4 +1,4 @@
-# Blok 318 mutasyon karnesi · 2026-10-15T14:00Z · taban b1265411 (+ sınav eki) · test-izole.sh + kalıcılıksız Redis (6379 değil)
+# Blok 318 mutasyon karnesi · 2026-10-15T14:26Z · start.ts APS tek tırnak + kaçış sonrası · test-izole.sh + kalıcılıksız Redis (6379 değil)
 🔴 yakalandı · M1 start.ts APS damage (S1 —) 
 🔴 yakalandı · M2 migrate-items Limit (S1 —) 
 🔴 yakalandı · M3 TR tohum hasar (S1 —) 

@@ -65,7 +65,7 @@ APS = "Each APS adds +100% to a strike's combo. The APS ceiling equals item leve
 
 # (ad, dosya, eski, yeni, hedef test, kırılması beklenen test deseni | None = kontrol)
 MUTASYONLAR = [
-    ("M1 start.ts APS damage", START, "to a strike's combo. The APS", "to a strike's damage. The APS", SEED_T, r"S1 —"),
+    ("M1 start.ts APS damage", START, "s combo. The APS ceiling", "s damage. The APS ceiling", SEED_T, r"S1 —"),
     ("M2 migrate-items Limit", MIGRATE, f'desc: "{APS}"',
      "desc: \"Each APS adds +100% to a strike's combo. Limit equals item level.\"", SEED_T, r"S1 —"),
     ("M3 TR tohum hasar", TR_TOHUM, "+1 kombo taşır.'", "+1 hasar taşır.'", SEED_T, r"S1 —"),
@@ -88,7 +88,7 @@ MUTASYONLAR = [
      "effects.phaseMultiplierBonus += level * 2;", SEED_T, r"S3d"),
     ("M15 kod damage okur", SERVIS, "let appliedCombo = baseStats.combo;",
      "let appliedCombo = baseStats.combo + baseStats.damage;", SEED_T, r"S4 —"),
-    ("M16 start.ts APS kıvrık", START, f'description: "{APS}"', f'description: "{APS.replace(chr(39), chr(0x2019))}"', SEED_T, r"S5 —"),
+    ("M16 start.ts APS kıvrık", START, "a strike\\'s combo", "a strike\u2019s combo", SEED_T, r"S5 —"),
     ("M17 künye ATACK sözü kayar", KUNYE, "sablonEN: 'Every strike carries +{n} combo.',",
      "sablonEN: 'Each strike carries +{n} combo.',", SEED_T, r"S5 —"),
     ("M18 Gün Defteri trSaat ’", GUN, "trSaat: \"00:00 UTC'de döner.\",", "trSaat: '00:00 UTC’de döner.',",
