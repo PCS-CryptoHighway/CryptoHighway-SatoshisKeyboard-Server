@@ -31,9 +31,9 @@ const ITEM_TR: Record<string, string> = {
   ATACK_MASTER: 'Her vuruş eşya seviyesi başına +1 kombo taşır.',
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
   GOLD: 'Oyun içi para birimi.',
-  MOMENTUM_LENS: 'Her 10 manuel kombo +1 APS bonusu kazandırır.',
+  MOMENTUM_LENS: 'Dalgayı, adı konmadan görür.',
   PRISM_REFRACTOR: "Omegatsu faz tabanı 10x'ten eşya seviyesi başına +1x yükselir.",
-  CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
+  CRITICAL_OVERDRIVE: 'Kırmızı çizginin ötesinde daha sakin bir akıl yaşar.',
   // Blok 318 (orkestra eki 3): üç LFA master'ının TR satırı yoktu, TR oyuncu EN görüyordu.
   // EN kaynak `start.ts › seedMasterItems`; söz künye TR şablonuyla aynı rol (KARAR 107 · 109).
   APS_MASTER: 'Her APS vuruşun kombosuna +%100 ekler. APS tavanı eşya seviyesine eşittir.',

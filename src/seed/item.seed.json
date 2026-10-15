@@ -164,7 +164,7 @@
     "name": "Momentum Lens",
     "imageUrl": "https://placehold.co/200x200?text=Momentum",
     "itemCode": "MOMENTUM_LENS",
-    "description": "Every 10 manual combos grant a +1 APS bonus.",
+    "description": "Sees the wave before it names itself.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -207,7 +207,7 @@
     "name": "Critical Overdrive",
     "imageUrl": "https://placehold.co/200x200?text=Critical",
     "itemCode": "CRITICAL_OVERDRIVE",
-    "description": "5% chance of a 10x critical hit.",
+    "description": "Past the red line lives a quieter mind.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {

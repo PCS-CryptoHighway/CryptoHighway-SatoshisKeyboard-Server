@@ -17,9 +17,9 @@ const MASTER_ITEMS = [
   { itemCode: 'ATACK_MASTER', name: 'Attack Master', desc: 'Every strike carries +1 combo per item level.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'FIRE_MASTER', name: 'Fire Master', desc: 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'OMEGATSU_MASTER', name: 'Omegatsu Master', desc: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'MOMENTUM_LENS', name: 'Momentum Lens', desc: 'Increases combo velocity scaling.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'MOMENTUM_LENS', name: 'Momentum Lens', desc: 'Sees the wave before it names itself.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'PRISM_REFRACTOR', name: 'Prism Refractor', desc: 'Omegatsu phase base rises from 10x by +1x per item level.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'CRITICAL_OVERDRIVE', name: 'Critical Overdrive', desc: 'Boosts critical hit multiplier.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'CRITICAL_OVERDRIVE', name: 'Critical Overdrive', desc: 'Past the red line lives a quieter mind.', consumable: false, gameSlug: 'lfa-core' },
 
   // Crypto Items (game-4 / crypto)
   { itemCode: 'KEYBOARD', name: 'Keyboard', desc: 'Crypto leverage key. Level + 1 = leverage multiplier. Equip in Crypto slot to trade.', consumable: false, gameSlug: 'crypto' },
