@@ -79,7 +79,7 @@ describe('Blok 318 — Reader onarım betiği: dört eşya açıklaması + iki T
     for (const [itemCode, description] of [...Object.entries(ESKI), ['FIRE_MASTER', FIRE]]) {
       const r = await prisma.item.upsert({
         where: { itemCode },
-        update: { description },
+        update: { description, name: `ad ${itemCode}` }, // paylaşılan DB'de başka süit adı değiştirmiş olabilir
         create: { itemCode, name: `ad ${itemCode}`, description, imageUrl: 'https://example.invalid/x.png', status: 'ACTIVE' },
       });
       ids[itemCode] = r.id;
@@ -103,11 +103,13 @@ describe('Blok 318 — Reader onarım betiği: dört eşya açıklaması + iki T
   }, 120_000);
 
   it('O2 — yazar: dört açıklama + iki TR = seed; ad, FIRE_MASTER ve onun TR satırı aynen', async () => {
+    const adOnce: Record<string, string> = {};
+    for (const kod of Object.keys(ESKI)) adOnce[kod] = (await esya(kod)).name;
     expect(kos(false)).toContain('TOPLAM: 6');
     for (const kod of Object.keys(ESKI)) {
       const e = await esya(kod);
       expect(e.description).toBe(seed(kod));
-      expect(e.name).toBe(`ad ${kod}`);
+      expect(e.name).toBe(adOnce[kod]); // betik adı yazmaz
     }
     for (const kod of Object.keys(ESKI_TR)) expect(await trOku(kod)).toBe(seedTr(kod));
     expect((await esya('FIRE_MASTER')).description).toBe(FIRE);

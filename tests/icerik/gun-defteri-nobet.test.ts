@@ -445,10 +445,14 @@ describe('GÜN DEFTERİ NÖBETİ', () => {
       const eksik: string[] = [];
       for (const ad of SESSIZ_KAYIP.etkilenmeyenler) {
         if (!metin.enMetin.includes(ad)) eksik.push(`EN: ${ad}`);
+      }
+      // Blok 318 (KARAR 110 b): TR tesellisi TR adlarıyla sayar (drop = «düşüş»).
+      for (const ad of SESSIZ_KAYIP.etkilenmeyenlerTr) {
         if (!(metin.trMetin as string).includes(ad)) eksik.push(`TR: ${ad}`);
       }
       expect(eksik).toEqual([]);
       expect(SESSIZ_KAYIP.etkilenmeyenler.length).toBe(3);
+      expect(SESSIZ_KAYIP.etkilenmeyenlerTr.length).toBe(SESSIZ_KAYIP.etkilenmeyenler.length);
     });
 
     // 🔴 SABİT SAYI YASAĞI — bu yasa BİR KUSURDAN DOĞDU (2026-09-12).
