@@ -3362,7 +3362,7 @@ export const DUZELTMELER = {
         once: 'Timer runs on the game clock in this browser.',
         sonra:
           'The game server opens First Strike at Paragon +30’s fixed 5.0x. ' +
-          'The 30-minute trial starts when a connected account finishes the awakening, on the game server’s clock, and only once the game server has switched the trial on for you.',
+          'The 30-minute trial runs on the game server’s clock: it starts when a connected account finishes the awakening, or connects after it, and only once the game server has switched the trial on for you.',
       },
     },
   },
