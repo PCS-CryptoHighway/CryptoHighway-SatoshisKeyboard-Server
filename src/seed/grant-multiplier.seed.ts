@@ -61,7 +61,7 @@ async function main() {
     create: {
       name: 'Attack Master',
       itemCode: 'ATACK_MASTER',
-      description: 'The Controller. Amplifies all combo damage by its enhancement level.',
+      description: 'The Controller. Every strike carries +1 combo per item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
       status: 'ACTIVE',
       consumable: false,

@@ -91,7 +91,7 @@ async function main() {
     {
       itemCode: 'APS_MASTER',
       name: 'APS Master',
-      description: 'Multiplies combo damage by your live APS (taps in last second). Effective at 5+ APS — slow tapping shows minimal effect; rapid bursts compound. Item level caps the bonus.',
+      description: "Each APS adds +100% to a strike's combo. The APS ceiling equals item level.",
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
       status: 'ACTIVE',
       consumable: false,
@@ -99,7 +99,7 @@ async function main() {
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'Omegatsu Master',
-      description: 'Multiplies all Omegatsu phase damage by your item level. Stacks multiplicatively with the Prism Refractor base bonus and your daily streak multiplier — final phase damage = (10 + Prism level) × streak days × Omegatsu Master level.',
+      description: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       status: 'ACTIVE',
       consumable: false,
@@ -114,7 +114,7 @@ async function main() {
       // Kod yanlış yazılmış olarak KALIR, ad doğru okunur.
       itemCode: 'ATACK_MASTER',
       name: 'Attack Master',
-      description: 'Amplifies all combo damage by its enhancement level.',
+      description: 'Every strike carries +1 combo per item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/6941/6941697.png',
       status: 'ACTIVE',
       consumable: false,

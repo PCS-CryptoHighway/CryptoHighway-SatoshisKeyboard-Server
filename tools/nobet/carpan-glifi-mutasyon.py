@@ -53,9 +53,9 @@ MUTASYONLAR = [
     ("M13", "KIRMIZI", "b · glif ad olarak (the × multiplier)", "src/content/sk/info/overlay.icerik.json",
      "counts up the multiplier", "counts up the × multiplier"),
     ("M14", "KIRMIZI", "c · eski CH TR önde x", "src/seed/content-translation.seed.ts",
-     "Laser verimliliğini 1,5x", "Laser verimliliğini x1.5"),
+     "Omegatsu faz tabanı 10x'ten", "Omegatsu faz tabanı x10'dan"),  # Blok 318: PRISM cümlesi motora çekildi
     ("M15", "KIRMIZI", "c · eski CH EN önde x", "src/seed/item.seed.json",
-     "efficiency by 1.5x.", "efficiency by x1.5."),
+     "rises from 10x by +1x", "rises from x10 by x1"),  # Blok 318: PRISM cümlesi motora çekildi
     ("M16", "KIRMIZI", "c · ödül özeti adedi × (kurulan metin)", "src/features/leaderboard/reward/odul-ozeti.ts",
      "${carpanMetni(o.amount, dil)} `", "${sayiMetni(o.amount, dil)}× `"),
     ("M17", "KIRMIZI", "K6 · Train zili TR'de en-US tutar", "src/features/sk-train/zil.metni.ts",

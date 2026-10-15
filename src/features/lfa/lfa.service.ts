@@ -460,13 +460,13 @@ export class LFAService {
             appliedCombo += effects.comboDamageBonus;
         }
 
-        // APS_MASTER: Amplifies %100 bonus damage per APS, limited by item level
+        // APS_MASTER: each APS adds +100% of the strike's combo, ceiling = item level (Blok 318)
         if (effects.cpsMasterLimit > 0 && currentState) {
             const apsHistory: number[] = JSON.parse(currentState.aps_history ?? "[]");
             const recentAps = apsHistory.filter(ts => ts > now - 1000).length;
             const cpsMasterBonus = Math.min(recentAps, effects.cpsMasterLimit);
             if (cpsMasterBonus > 0 && appliedCombo > 0) {
-                // Her 1 APS için %100 bonus hasar eklenir (örneğin 25 APS = 2500% = 25 kat bonus hasar)
+                // Her 1 APS için kombonun %100'ü eklenir (örneğin 25 APS = +%2500 → kombo 26 katı)
                 appliedCombo += (appliedCombo * cpsMasterBonus);
             }
         }

@@ -36,7 +36,7 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     paragonScaling: 1.0,
     translationKey: 'item_stats.usd_multiplier',
   },
-  // APSMaster: Mevcut APS kadar bonus hasar, limit = item level
+  // APSMaster: her APS vuruşun kombosuna +%100 ekler, tavan = item level (motor kombo ekler, hasar yok — Blok 318)
   APS_MASTER: {
     itemCode: 'APS_MASTER',
     baseStats: { apsBonus: 0 },
@@ -90,9 +90,9 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     paragonScaling: 1.0,
     translationKey: 'item_stats.leverage_multiplier',
   },
-  // PrismRefractor: Omegatsu phase damage multiplier bonus.
+  // PrismRefractor: Omegatsu phase combo multiplier base bonus (Blok 318: motor kombo çarpar, hasar yok).
   // Literal scaling — her +1 level = +1 multiplier, NO cap (user direktifi).
-  // Phase damage = (10 + bonus) × streakMul. L11010 → 11020× phase.
+  // Phase combo multiplier = (10 + bonus) × streakMul. L11010 → 11020× phase.
   PRISM_REFRACTOR: {
     itemCode: 'PRISM_REFRACTOR',
     baseStats: { phaseMultiplierBonus: 0 },

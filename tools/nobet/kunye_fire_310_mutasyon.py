@@ -77,7 +77,7 @@ MUTASYONLAR = [
      "   * Söz: EN \"fire stack(s)\" · TR «fire yığını» (DERSLER KARAR 107 — ekranda görünen söz).",
      "   * Söz: EN \"fire stack(s)\" · TR «fire yığını» (DERSLER KARAR 107; ekranda görünen söz).", STATIK, None),
     ("K2 KONTROL başka eşyanın seed açıklaması", SEED,
-     "Level determines multiplier.'", "Level sets the multiplier.'", STATIK, None),
+     "by item level, minimum 1x.'", "by item level, at least 1x.'", STATIK, None),  # Blok 318: OMEGATSU cümlesi değişti
 ]
 
 

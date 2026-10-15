@@ -398,14 +398,14 @@ export async function seedMasterItems() {
     {
       itemCode: 'APS_MASTER',
       name: 'APS Master',
-      description: 'Amplifies damage based on your current APS. Limit equals item level.',
+      description: "Each APS adds +100% to a strike's combo. The APS ceiling equals item level.",
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
       consumable: false,
     },
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'Omegatsu Master',
-      description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
+      description: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       consumable: false,
     },

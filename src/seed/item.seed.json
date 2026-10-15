@@ -136,7 +136,7 @@
     "name": "Attack Master",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ATACK_MASTER",
-    "description": "Amplifies all combo damage by its enhancement level.",
+    "description": "Every strike carries +1 combo per item level.",
     "status": "ACTIVE"
   },
   {
@@ -184,7 +184,7 @@
     "name": "Prism Refractor",
     "imageUrl": "https://placehold.co/200x200?text=Prism",
     "itemCode": "PRISM_REFRACTOR",
-    "description": "Increases laser efficiency by 1.5x.",
+    "description": "Omegatsu phase base rises from 10x by +1x per item level.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {

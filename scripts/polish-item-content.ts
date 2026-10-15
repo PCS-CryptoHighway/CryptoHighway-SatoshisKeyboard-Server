@@ -58,7 +58,7 @@ const DESCRIPTIONS: Record<string, string> = {
   GOLD: 'The universal in-game currency of CryptoHighway.',
   CRITICAL_OVERDRIVE: '5% chance to land a x10 critical hit.',
   MOMENTUM_LENS: 'Grants +1 APS bonus for every 10 manual combos.',
-  PRISM_REFRACTOR: 'Boosts laser efficiency by x1.5.',
+  PRISM_REFRACTOR: 'Omegatsu phase base rises from 10x by +1x per item level.',
   REFINEMENT_BOOST_SCROLL:
     'Increases refinement success chance by +5%. Up to 5 can be used per attempt.',
   REFINEMENT_COPY_SCROLL:

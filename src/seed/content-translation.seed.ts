@@ -28,11 +28,11 @@ const ITEM_TR: Record<string, string> = {
   REFINE_MASTER:
     'Refinement seviye kilidini açar. O olmadan hedef seviye dövülemez. Kendisi kilitten muaftır.',
   ITM_013: 'Karşı sinyali karıştırır.',
-  ATACK_MASTER: 'Tüm kombo hasarını geliştirme seviyesi kadar yükseltir.',
+  ATACK_MASTER: 'Her vuruş eşya seviyesi başına +1 kombo taşır.',
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
   GOLD: 'Oyun içi para birimi.',
   MOMENTUM_LENS: 'Her 10 manuel kombo +1 APS bonusu kazandırır.',
-  PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
+  PRISM_REFRACTOR: "Omegatsu faz tabanı 10x'ten eşya seviyesi başına +1x yükselir.",
   CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
   KEYBOARD:
     "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.",
