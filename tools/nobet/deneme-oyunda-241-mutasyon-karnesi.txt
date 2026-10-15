@@ -13,8 +13,13 @@ L2 ✅ KIRMIZI · defter · katalogda olmayan onaysız girdi · beklenen ['defte
 L3 ✅ KIRMIZI · defter · bir alanın mührü düşer · beklenen ['defter'] · kırmızı ['defter']
 L4 ✅ KIRMIZI · onay 14 DÜZELT geri alınır (başlar, yalnız) · beklenen ['defter'] · kırmızı ['defter']
 L5 ✅ KIRMIZI · strike EN ikinci başlangıç yolu düşer · beklenen ['defter', 'icerik'] · kırmızı ['defter', 'icerik']
+R1 ✅ KIRMIZI · rol · button yeniden tuş · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
+R2 ✅ KIRMIZI · rol · TR ⓘ'de buton · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
+R3 ✅ KIRMIZI · rol · tap yeniden bas · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
+R4 ✅ KIRMIZI · rol · settled yeniden uzlaşan · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
+R5 ✅ KIRMIZI · rol · yeni satır defterden düşer · beklenen ['defter', 'rol'] · kırmızı ['defter', 'rol']
 C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1) · beklenen - · kırmızı -
 C2 ✅ YEŞİL · kontrol: EN sinematik cümlesi deneme sözsüz · beklenen - · kırmızı -
 C3 ✅ YEŞİL · kontrol: defter onaysız listesinin sırası · beklenen - · kırmızı -
 GERİ ALMA: yeşil
-SONUÇ: 17/17 · ✅ TUTUYOR
+SONUÇ: 22/22 · ✅ TUTUYOR

@@ -102,7 +102,7 @@ MUTASYONLAR = [
     ("R4", "KIRMIZI", "rol · settled yeniden uzlaşan", f"{TR}/boards.icerik.tr.json",
      "(sonuçlanmış turların kârı)", "(uzlaşan turların kârı)", {"rol", "defter"}),
     ("R5", "KIRMIZI", "rol · yeni satır defterden düşer", DEFTER,
-     '   "train:train.ders.p02.nasil[4]"', '   "train:train.ders.p02.nasilX[4]"', {"rol", "defter"}),
+     '   "train:train.ders.p02.nasil[4]"\n  ]', '   "train:train.ders.p02.nasilX[4]"\n  ]', {"rol", "defter"}),
     ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",
      "flowing back to Quantum Reforge.\"",
      "flowing back to Quantum Reforge. Trial keyboards end on the game server's clock.\"",
@@ -112,7 +112,7 @@ MUTASYONLAR = [
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
      set()),
     ("C3", "YEŞİL", "kontrol: defter onaysız listesinin sırası", DEFTER,
-     '"bar:bar.trial.prototip",\n   "lfa:lfa.focus.nasil[1]",', '"lfa:lfa.focus.nasil[1]",\n   "bar:bar.trial.prototip",',
+     '"agent:agent.realtx.nasil[3]",\n   "arcade:arcade.board.prototip",', '"arcade:arcade.board.prototip",\n   "agent:agent.realtx.nasil[3]",',
      set()),
 ]
 
