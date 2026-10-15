@@ -48,7 +48,7 @@ EK = F("tools/sk-icerik/ek/forge.trial.json")
 # (ad, dosya, eski, yeni, hedef [jest dosyası | ["guard", yol]], kırılması beklenen test adı deseni | None = kontrol)
 MUTASYONLAR = [
     ("M1 defter puan_one'ı geri alır", MANIFEST,
-     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": [\n    "boards:puan_one"\n   ]', TEST, r"O1"),
+     '"onaysiz": {\n   "tr": [\n    "ajan:oyunMuGercekMi"\n   ]', '"onaysiz": {\n   "tr": [\n    "boards:puan_one",\n    "ajan:oyunMuGercekMi"\n   ]', TEST, r"O1"),
     ("M2 TR _one _other'dan ayrılır", TR_ORS,
      '"adalet.atis_one": "{{p1}} atış",', '"adalet.atis_one": "{{p1}} atışlar",', TEST, r"O2"),
     ("M3 EN F1 çoğula döner", EN_ARCADE,

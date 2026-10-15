@@ -53,7 +53,7 @@ MUTASYONLAR = [
      "tr: `${t} klavye için önce ${t} Master gerekir.`", "tr: `${t} Keyboard için önce ${t} Master gerekir.`"),
     # Blok 146: 9 satır Blok 140'ta onaylandı, defterden çıktı → mutasyon tersine: deftere geri girer.
     ("T8", "KIRMIZI", "K81c · onaylı satır deftere döndü", f"{SK}/index.json",
-     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": [\n    "ors:secici.baslik"\n   ]'),  # Blok 206: defter boş
+     '"onaysiz": {\n   "tr": [\n    "ajan:oyunMuGercekMi"\n   ]', '"onaysiz": {\n   "tr": [\n    "ors:secici.baslik",\n    "ajan:oyunMuGercekMi"\n   ]'),  # Blok 206: defter boş
     ("T9", "KIRMIZI", "57d · i18n yeni eşya Keyboard", ORS,
      '"secici.trial": "Deneme · reforge edilemez"', '"secici.trial": "Deneme Keyboard · reforge edilemez"'),
     ("T10", "KIRMIZI", "57d · kod TR Keyboard'lar (ek)", "src/features/sk-efsane/efsane.service.ts",
