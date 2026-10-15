@@ -10,6 +10,10 @@ kalmalı. Eşleşmeyen değiştirme "UYGULANMADI" yazar ve karne kırmızıdır.
 git ile değil yedekle geri alınır (`*.MUTYEDEK`, `finally`); yarım kalan koşunun
 artık yedeği açılışta geri yüklenir.
 
+Blok 241 eki 3 (KARAR 103 + onay 20): K1–K12 TR işlem sözü (`tests/sk/islem-sozu-241.test.ts` +
+`tools/nobet/sk_tr_islem_sozu_guard.py`, Python re) · L6 onay 20 geri alınır · C4/C5 kontrol.
+Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
+
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
   python3 tools/nobet/deneme_oyunda_241_mutasyon.py
   MUT_SADECE=M1,C1 yalnız seçilenleri koşar. Karne: tools/nobet/deneme-oyunda-241-mutasyon-karnesi.txt
@@ -30,12 +34,18 @@ JEST = {
     "terminal": "tests/sk/terminal-bilgi-dogrulugu.test.ts",
     "defter": "tests/sk/info-tr-onay-defteri.test.ts",
     "rol": "tests/sk/rol-sozu-241.test.ts",
+    "islem": "tests/sk/islem-sozu-241.test.ts",
+    "o206": "tests/sk/tr-onay-206.test.ts",
 }
-GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py"}
+GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
 TR = "src/content/sk/info-tr"
 DOG = "tools/sk-icerik/dogruluk.mjs"
 DEFTER = "src/content/sk/info-tr-onay.json"
+I18N = "src/content/sk/i18n/tr"
+SEED = "src/seed/content-translation.seed.ts"
+KIZ = "src/content/sk/kaynak-izi/kayit.json"
+MANIFEST = "src/content/sk/index.json"
 
 # (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -80,7 +90,7 @@ MUTASYONLAR = [
      "H2O yok; 1x'te 1 gold.", "H2O yok; bugün 1 gold.",
      {"defter"}),
     ("L2", "KIRMIZI", "defter · katalogda olmayan onaysız girdi", DEFTER,
-     '"bar:bar.trial.prototip",', '"bar:bar.trial.prototip",\n   "bar:bar.yok.prototip",',
+     '"ch:ch.activity.market.baslik",', '"bar:bar.yok.prototip",\n   "ch:ch.activity.market.baslik",',
      {"defter"}),
     ("L3", "KIRMIZI", "defter · bir alanın mührü düşer", DEFTER,
      '"bar:bar.trial.prototip": ', '"bar:bar.trial.prototipX": ',
@@ -101,8 +111,35 @@ MUTASYONLAR = [
      "Aç'a dokun:", "Aç'a bas:", {"rol", "defter"}),
     ("R4", "KIRMIZI", "rol · settled yeniden uzlaşan", f"{TR}/boards.icerik.tr.json",
      "(sonuçlanmış turların kârı)", "(uzlaşan turların kârı)", {"rol", "defter"}),
-    ("R5", "KIRMIZI", "rol · yeni satır defterden düşer", DEFTER,
-     '   "train:train.ders.p02.nasil[4]"\n  ]', '   "train:train.ders.p02.nasilX[4]"\n  ]', {"rol", "defter"}),
+    ("R5", "KIRMIZI", "rol · onaylı satırın mührü defterden düşer", DEFTER,
+     '"train:train.ders.p02.nasil[4]": ', '"train:train.ders.p02.nasilX[4]": ', {"rol", "defter"}),
+    # ── Blok 241 eki 3: TR işlem sözü (KARAR 103) + orkestra eki (ajan · realizeAll) + onay 20 ──
+    ("K1", "KIRMIZI", "işlem · çekmece TRADE geri", f"{I18N}/cekmece.json",
+     '"trade": "İŞLEM",', '"trade": "TRADE",', {"islem", "islemGuard"}),
+    ("K2", "KIRMIZI", "işlem · bölüm yarı çeviri geri", f"{I18N}/bolum.json",
+     '"PİYASA · İŞLEM"', '"PİYASA · TRADE"', {"islem", "islemGuard"}),
+    ("K3", "KIRMIZI", "işlem · ⓘ Pro Trading geri", f"{TR}/ch.icerik.tr.json",
+     '"Pro İşlem · Blockchain"', '"Pro Trading · Blockchain"', {"islem", "islemGuard", "defter"}),
+    ("K4", "KIRMIZI", "işlem · trader'ların (KARAR 94 kalıbı) geri", f"{TR}/mf.icerik.tr.json",
+     "tam da oyuncuların en yoğun", "tam da trader'ların en yoğun", {"islem", "islemGuard", "defter"}),
+    ("K5", "KIRMIZI", "işlem · ek takısız traderlar da yakalanır", f"{TR}/terminal.icerik.tr.json",
+     "Yeni oyuncuları batıran", "Yeni traderları batıran", {"islem", "islemGuard", "defter"}),
+    ("K6", "KIRMIZI", "işlem · seed KEYBOARD betiğine İngilizce Trade döner", SEED,
+     "'İşlem yapmak için 3. yuvaya", "'Trade yapmak için 3. yuvaya", {"islem", "islemGuard"}),
+    ("K7", "KIRMIZI", "takas · FIGHTARENA mecazı geri", SEED,
+     "'Arenada dur. Darbe al, darbe ver.'", "'Arenada dur. Darbe takas et.'", {"islem", "islemGuard"}),
+    ("K8", "KIRMIZI", "alım-satım · ⓘ'ye üçüncü aile girer (Türkçe ı, büyük harf)", f"{TR}/ch.icerik.tr.json",
+     '"İşlemler: satıştaki her eşya,', '"ALIM-SATIM: satıştaki her eşya,', {"islem", "islemGuard", "defter"}),
+    ("K9", "KIRMIZI", "takas · kaynak izi balonuna yeni barter dışı takas", KIZ,
+     '"tr": "5 sn\'de işlem mesajı:', '"tr": "5 sn\'de takas mesajı:', {"islem", "islemGuard"}),
+    ("K10", "KIRMIZI", "takas · ajan 251 öncesi metne döner (istisna bu dalda kapalı)", f"{I18N}/ajan.json",
+     "Gerçek swap bu uygulamanın", "Gerçek takas bu uygulamanın", {"islem", "islemGuard"}),
+    ("K11", "KIRMIZI", "realize · Tümünü Gerçekleştir geri (KARAR 104 c)", f"{I18N}/pro.json",
+     '"Tümünü Kapat"', '"Tümünü Gerçekleştir"', {"islem"}),
+    ("K12", "KIRMIZI", "defter · i18n onaysız satır listeden düşer (yazan onaylamaz)", MANIFEST,
+     '    "cekmece:trade",\n', '', {"islem", "o206"}),
+    ("L6", "KIRMIZI", "onay 20 geri alınır · onaylı satır onaysız listesine döner", DEFTER,
+     '"ch:ch.activity.market.baslik",', '"bar:bar.trial.prototip",\n   "ch:ch.activity.market.baslik",', {"defter"}),
     ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",
      "flowing back to Quantum Reforge.\"",
      "flowing back to Quantum Reforge. Trial keyboards end on the game server's clock.\"",
@@ -112,16 +149,30 @@ MUTASYONLAR = [
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
      set()),
     ("C3", "YEŞİL", "kontrol: defter onaysız listesinin sırası", DEFTER,
-     '"agent:agent.realtx.nasil[3]",\n   "arcade:arcade.board.prototip",', '"arcade:arcade.board.prototip",\n   "agent:agent.realtx.nasil[3]",',
+     '"ch:ch.activity.market.baslik",\n   "ch:ch.item.offers.nasil[0]",', '"ch:ch.item.offers.nasil[0]",\n   "ch:ch.activity.market.baslik",',
      set()),
+    ("C4", "YEŞİL", "kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch)", f"{EN}/ch.icerik.json",
+     "Trades: every item on sale,", "Trades: every item on sale (barter stays separate),", set()),
+    ("C5", "YEŞİL", "kontrol: marka TradingView TR balonda serbest", KIZ,
+     "grafikler TradingView'in açık kaynaklı", "grafikler TradingView'in ücretsiz açık kaynaklı", set()),
 ]
 
 JEST_HEDEFLI = {"241", "m4", "terminal"}
+JSON_CIKTI = Path(os.environ.get("TMPDIR", "/tmp")) / f"mut241-{os.getpid()}.json"
 
 
-def kos_jest(yol: str) -> bool:
-    r = subprocess.run(["bash", "scripts/test-izole.sh", yol], cwd=KOK, capture_output=True, text=True)
-    return r.returncode == 0
+def kos_jestler() -> set[str]:
+    """Bütün jest nöbetleri tek izole koşuda; kırmızı (ya da koşmayan) süitlerin adı döner."""
+    if JSON_CIKTI.exists():
+        JSON_CIKTI.unlink()
+    subprocess.run(["bash", "scripts/test-izole.sh", *JEST.values(), "--json", f"--outputFile={JSON_CIKTI}"],
+                   cwd=KOK, capture_output=True, text=True)
+    if not JSON_CIKTI.exists():
+        return set(JEST)  # koşu kurulamadı → ölçülemedi = kırmızı (temiz sayılmaz)
+    import json
+    sonuc = {Path(r["name"]).resolve(): r["status"] for r in json.loads(JSON_CIKTI.read_text())["testResults"]}
+    JSON_CIKTI.unlink()
+    return {ad for ad, yol in JEST.items() if sonuc.get((KOK / yol).resolve()) != "passed"}
 
 
 def kos_guard(yol: str) -> bool:
@@ -130,7 +181,7 @@ def kos_guard(yol: str) -> bool:
 
 
 def kirmizilar(icerik_de: bool) -> set[str]:
-    out = {ad for ad, yol in JEST.items() if not kos_jest(yol)}
+    out = kos_jestler()
     if icerik_de:
         out |= {ad for ad, yol in GUARD.items() if not kos_guard(yol)}
     return out
