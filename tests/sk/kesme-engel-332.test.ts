@@ -20,6 +20,14 @@
  *      küçülür; sayı düşünce satır güncellenir.
  *   E3 vakum: ağaç gerçekten yürünür (> 500 dosya), engel cümlesi gerçekten okunur.
  *
+ * Blok 337 (orkestra KARARI, KARAR 91 öneri 2): rakam/sembol sonrası ’ — `kunye.katalog.ts`
+ * `$'ının` · `kavsak.katalog.ts` `season_2'nin` düz (E4). E2 deseni HER ’ (harf arası değil);
+ * tek ad istisnası `gun-defteri` algılayıcısı (`YASAK_SAKINLESTIRME` 'don’t worry' / 'it’s okay',
+ * iki biçimi bilerek arar). Defter küçüldü: gun-defteri 12 → 10 (algılayıcı istisnaya), künye 4 → 3,
+ * kavşak 4 → 3. Ölçülüp ATLANAN (Server Blok 216 aynı/bitişik satırı değiştirir → çakışma):
+ * `ilerleme.metin.tr.ts:36` `+1’i` · `:37` `%85’ten` · `kanit-raflari.katalog.ts:493` `25’i`;
+ * `kunye.katalog.ts:259` `+0’da` Server Blok 241'in (dokunulmadı).
+ *
  * Mutasyon karnesi: `tools/nobet/kesme_engel_332_mutasyon.py`.
  */
 import fs from 'fs';
@@ -32,17 +40,25 @@ const KIVRIK_VAR = /[\u2018\u2019]/;
 /** Hukuki metin istisnası: `dosya → işaret sayısı`. Bugün ölçüldü: boş. */
 const HUKUKI_ISTISNA: Record<string, number> = {};
 
-/** KARAR 91 borcu (Blok 332 tabanı ölçümü; yalnız küçülür). */
+/**
+ * Algılayıcı ad istisnası (Blok 337): bu satırlar oyuncu metni değil, yasak söz listesidir ve
+ * iki biçimi bilerek arar. Satır birebir eşleşir; satır yoksa istisna ölü sayılır (E2b).
+ */
+const ALGILAYICI: Record<string, string[]> = {
+  'src/content/gun-defteri/gun-defteri.icerik.ts': ["  'don\u2019t worry',", "  'it\u2019s okay',"],
+};
+
+/** KARAR 91 borcu (Blok 332 tabanı ölçümü, Blok 337 küçültmesi; yalnız küçülür). */
 const BORC: Record<string, number> = {
   'src/content/agirlik-kapisi/agirlik-kapisi.icerik.ts': 1,
   'src/content/av-defteri/av-defteri.icerik.ts': 7,
-  'src/content/gun-defteri/gun-defteri.icerik.ts': 12,
+  'src/content/gun-defteri/gun-defteri.icerik.ts': 10,
   'src/content/koken-muhru/koken-muhru.icerik.ts': 2,
   'src/features/app/landing.route.ts': 1,
   'src/features/app/site.route.ts': 5,
-  'src/features/items/kunye/kunye.katalog.ts': 4,
+  'src/features/items/kunye/kunye.katalog.ts': 3,
   'src/features/keep/keep.katalogu.ts': 10,
-  'src/features/season/kavsak.katalog.ts': 4,
+  'src/features/season/kavsak.katalog.ts': 3,
   'src/features/sefer/sefer.icerik.ts': 2,
   'src/features/sk-efsane/efsane.service.ts': 3,
   'src/features/sk-ilerleme/deneme.service.ts': 1,
@@ -79,6 +95,7 @@ function kivrikSayimi(): { dosya: number; sayim: Record<string, number> } {
         const rel = path.relative(KOK, p).split(path.sep).join('/');
         for (const satir of fs.readFileSync(p, 'utf8').split('\n')) {
           if (/^\s*(\*|\/\/|\/\*)/.test(satir)) continue;
+          if (ALGILAYICI[rel]?.includes(satir)) continue;
           const n = (satir.match(KIVRIK) ?? []).length;
           if (n) sayim[rel] = (sayim[rel] ?? 0) + n;
         }
@@ -131,5 +148,17 @@ describe('Blok 332 · KARAR 91 — forge engel cümlelerinde kesme tek karakter'
     expect(Object.keys(BORC)).not.toContain('src/features/sk-forge/engel.rules.ts');
     expect(Object.keys(BORC)).not.toContain('src/features/sk-paket/paket.service.ts');
     expect(HUKUKI_ISTISNA).toEqual({});
+    // algılayıcı istisnası canlı: her satır dosyasında birebir duruyor (ölü istisna kalmaz)
+    for (const [f, satirlar] of Object.entries(ALGILAYICI)) {
+      const s = fs.readFileSync(path.join(KOK, f), 'utf8').split('\n');
+      for (const x of satirlar) expect({ f, x, var: s.includes(x) }).toEqual({ f, x, var: true });
+    }
+  });
+
+  it('E4 Blok 337 — rakam/sembol sonrası kesme düz: künye Ultimate şablonu · kavşak gerekçesi', () => {
+    const kunye = fs.readFileSync(path.join(KOK, 'src/features/items/kunye/kunye.katalog.ts'), 'utf8');
+    const kavsak = fs.readFileSync(path.join(KOK, 'src/features/season/kavsak.katalog.ts'), 'utf8');
+    expect(kunye).toContain("sablonTR: \"Ultimate, Sanal $'ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.\",");
+    expect(kavsak).toContain("\"Aktif sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR: season_2'nin ödemeli \" +");
   });
 });
