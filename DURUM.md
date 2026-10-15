@@ -3,6 +3,17 @@
 ## 2026-10-15 · Künye/seed fire sözü + APS cümlesi + fire ömrü ölçümü (DERSLER KARAR 107 · onay 35 §D-1–D-4) — Blok 310 · dal `sk-server-kunye-310`, worktree `../Server-kunye-310`, taban **f5d297fe** (Blok 304 ucu) · Opus 5.5 · High · orkestra local_571a6c0f · **`sk`ye BİRLEŞME Reader'da** (BIRLESIM "## Blok 310", önkoşul 290 → 300 → 304)
 - **Ortam:** test koşuları yalnız `scripts/test-izole.sh` (`.env.test` ana `Server/`a symlink, okunmadı) · Redis kalıcılıksız **6530** (kendi PID) · `node_modules` `Server-rozet-304`ten APFS klon (kilit dosyası aynı).
 - 🔴 nöbet `tests/kunye/kunye-fire-yigini-310.test.ts` (DB'siz: F1 künye + iki seed kaynağında köz/ember(s)/fire charge 0 · F2 «fire yığını»/"fire stack" var · F3 seed cümlesi ↔ kod sabitleri · A1 APS_MASTER cümlesi ↔ `lfa.service.ts` çarpanı). Taban **4/4 kırmızı** (6 yasak söz: künye FIRE_MASTER 4 dize + `start.ts` + `migrate-items.ts`; APS cümlesinde yüzde yok). Ölçüm `tests/lfa/fire-omur-olcum-310.test.ts` (gerçek Redis, davranış değişmez) **9/9 yeşil**.
+- metin (bu commit): künye `kunye.katalog.ts` FIRE_MASTER 4 dize «köz/embers» → «fire yığını / fire stack(s)» (KARAR 107) · APS_MASTER cümlesi kodun çarpanına (§D-3) · seed `start.ts` + `scripts/migrate-items.ts` FIRE_MASTER açıklaması (§D-4, iki kaynak aynı cümle) · iki yorum/test adı «köz» → «fire yığını». Kod adları, sayılar, davranış değişmedi.
+
+  | Yer | Eski | Yeni |
+  |---|---|---|
+  | FIRE_MASTER sablonEN | Holds up to {n} embers. Ten APS feeds one. | Holds up to {n} fire stacks. Ten APS feeds one. |
+  | FIRE_MASTER sablonTR | En çok {n} köz taşır. On APS bir köz besler. | En çok {n} fire yığını taşır. On APS bir fire yığını besler. |
+  | FIRE_MASTER uyuyanEN | It holds no ember at this rung — the fire is lit one rung up. | It holds no fire stack at this rung — the fire is lit one rung up. |
+  | FIRE_MASTER uyuyanTR | Bu basamakta köz tutmuyor — ateş bir basamak yukarıda yanıyor. | Bu basamakta fire yığını tutmuyor — ateş bir basamak yukarıda yanıyor. |
+  | APS_MASTER sablonEN | Bonus damage equal to your APS, ceiling {n}. | Each APS adds +100% to a strike’s combo, ceiling {n} APS. |
+  | APS_MASTER sablonTR | APS'in kadar bonus hasar — tavan {n}. | Her APS vuruşun kombosuna +%100 ekler — tavan {n} APS. |
+  | seed FIRE_MASTER description (EN tek dil) | Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime. | Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime. |
 
 ## 2026-10-15 · Rozet pasif eşya adı (DERSLER KARAR 105) — Blok 304 · dal `sk-server-rozet-304`, worktree `../Server-rozet-304`, taban **c8ffbc14** (Blok 300 ucu) · Opus 5.5 · High · orkestra local_571a6c0f · **`sk`ye BİRLEŞME Reader'da** (BIRLESIM "## Blok 304", önkoşul 290 → 300)
 - **Ortam:** test koşuları yalnız `scripts/test-izole.sh` (her koşu kendi `chw-test-izole-<pid>_test`, sonunda düşürüldü; `.env.test` ana `Server/`a symlink, okunmadı) · Redis kalıcılıksız **6510** (kendi PID, iş sonunda kapandı) · `node_modules` `Server-lfa-300`den APFS klon (kilit dosyası aynı) · `CHW_IOS_KOK` mutlak `…/IOS`.

@@ -15,7 +15,7 @@ const MASTER_ITEMS = [
   // LFA Items (game-5 / lfa-core)
   { itemCode: 'APS_MASTER', name: 'APS Master', desc: 'Amplifies damage based on current APS. Limit equals item level.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'ATACK_MASTER', name: 'Attack Master', desc: 'Amplifies all combo damage by its enhancement level.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'FIRE_MASTER', name: 'Fire Master', desc: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'FIRE_MASTER', name: 'Fire Master', desc: 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'OMEGATSU_MASTER', name: 'Omegatsu Master', desc: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'MOMENTUM_LENS', name: 'Momentum Lens', desc: 'Increases combo velocity scaling.', consumable: false, gameSlug: 'lfa-core' },
   { itemCode: 'PRISM_REFRACTOR', name: 'Prism Refractor', desc: 'Splits combo hits into prismatic damage.', consumable: false, gameSlug: 'lfa-core' },

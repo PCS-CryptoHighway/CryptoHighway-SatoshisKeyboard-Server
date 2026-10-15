@@ -126,7 +126,13 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     uyuyanTR: 'Bu basamakta vuruşa hiçbir şey eklemiyor. Sonraki basamak ekliyor.',
   },
 
-  /** `effects.cpsMasterLimit = Math.max(effects.cpsMasterLimit, level)`. */
+  /**
+   * `effects.cpsMasterLimit = Math.max(effects.cpsMasterLimit, level)` ve tüketim
+   * `appliedCombo += appliedCombo × min(APS, cpsMasterLimit)` (APS = son 1 sn'deki
+   * eylem sayısı). Yani bir ÇARPAN: her APS vuruşun kombosuna +%100 ekler, tavan =
+   * seviye. Cümle bu çarpanı söyler (onay 35 §D-3; nöbet `kunye-fire-yigini-310` A1
+   * yüzdeyi koddaki katsayıdan okur).
+   */
   APS_MASTER: {
     statAnahtari: 'cpsMasterLimit',
     blueprintAnahtari: 'apsBonus',
@@ -134,8 +140,8 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     sembol: 'cpsMasterLimit',
     oku: level => level,
     etkiliMi: level => level > 0,
-    sablonEN: 'Bonus damage equal to your APS, ceiling {n}.',
-    sablonTR: "APS'in kadar bonus hasar — tavan {n}.",
+    sablonEN: 'Each APS adds +100% to a strike’s combo, ceiling {n} APS.',
+    sablonTR: 'Her APS vuruşun kombosuna +%100 ekler — tavan {n} APS.',
     uyuyanEN: 'Its ceiling is closed at this rung. Speed earns nothing extra yet.',
     uyuyanTR: 'Tavanı bu basamakta kapalı. Hız henüz fazladan bir şey kazandırmıyor.',
   },
@@ -162,6 +168,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
    * `fireStackLimit = Math.max(effects.fireStackLimit, level)` ve tüketim
    * `while (fireApsAccumulator >= 10 && fireStacks < fireStackLimit)`.
    * ⇒ level 0'da döngü HİÇ dönmez: 0. gün hediyesi UYUYANDIR.
+   * Söz: EN "fire stack(s)" · TR «fire yığını» (DERSLER KARAR 107 — ekranda görünen söz).
    */
   FIRE_MASTER: {
     statAnahtari: 'fireStackLimit',
@@ -170,10 +177,10 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     sembol: 'fireStackLimit',
     oku: level => level,
     etkiliMi: level => level > 0,
-    sablonEN: 'Holds up to {n} embers. Ten APS feeds one.',
-    sablonTR: 'En çok {n} köz taşır. On APS bir köz besler.',
-    uyuyanEN: 'It holds no ember at this rung — the fire is lit one rung up.',
-    uyuyanTR: 'Bu basamakta köz tutmuyor — ateş bir basamak yukarıda yanıyor.',
+    sablonEN: 'Holds up to {n} fire stacks. Ten APS feeds one.',
+    sablonTR: 'En çok {n} fire yığını taşır. On APS bir fire yığını besler.',
+    uyuyanEN: 'It holds no fire stack at this rung — the fire is lit one rung up.',
+    uyuyanTR: 'Bu basamakta fire yığını tutmuyor — ateş bir basamak yukarıda yanıyor.',
   },
 
   /** `const phaseBaseMul = 10n + BigInt(Math.max(0, phaseMultiplierBonus))`. */

@@ -412,7 +412,7 @@ export async function seedMasterItems() {
     {
       itemCode: 'FIRE_MASTER',
       name: 'Fire Master',
-      description: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.',
+      description: 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
       consumable: false,
     },

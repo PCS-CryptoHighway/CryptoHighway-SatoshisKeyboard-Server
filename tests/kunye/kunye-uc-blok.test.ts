@@ -258,7 +258,7 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       expect(k.blok3.set).toEqual({ kod: 'tetsu', kozmetikMi: true });
     });
 
-    it('UYUYAN hâl DÜRÜSTÇE yazılır — 0. gün hediyesi köz tutmaz', () => {
+    it('UYUYAN hâl DÜRÜSTÇE yazılır — 0. gün hediyesi fire yığını tutmaz', () => {
       const k = kunyeDerle(girdi({ itemCode: 'FIRE_MASTER', level: 0 }));
       expect(k.blok1.hal).toBe('UYUYAN');
       expect(k.blok1.deger).toBe(0);

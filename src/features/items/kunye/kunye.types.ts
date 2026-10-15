@@ -87,7 +87,7 @@ export interface KunyeGirdi {
  * ÜÇ HÂL — ve üçüncüsü bu adayın varlık sebebi.
  *
  *   DOLU    — dal var, bu seviyede GERÇEKTEN bir şey yapıyor.
- *   UYUYAN  — dal var ama bu basamakta çıktısı YOK (FIRE +0 → 0 köz,
+ *   UYUYAN  — dal var ama bu basamakta çıktısı YOK (FIRE +0 → 0 fire yığını,
  *             APS +0 → tavan 0, ATACK +0 → +0 combo, OMEGATSU +0 → ×1 no-op).
  *             🔴 Ölçüldü: 0. gün hediyesi `addUserItemByCode(..., level 0 ...)`
  *             ile gelir (early-user-reward.service.ts) ⇒ FIRE_MASTER hediyesi
