@@ -198,7 +198,7 @@ const FOUNDERS = {
     getHead: 'WHAT ARRIVES WITH YOU',
     get: [
       ['3,000 Gold', 'Straight into the account on your first login.'],
-      ['Three master items', 'FIRE_MASTER, KEYBOARD and REFINE_MASTER — the gear the loop is built around.'],
+      ['Three master items', 'Fire Master, Keyboard and Refine Master — the gear the loop is built around.'],
       ['Basic, for life', 'The entry subscription, granted permanently. Not a trial, not a first month.'],
     ],
     countHead: 'HOW THE COUNTING WORKS',
@@ -225,7 +225,7 @@ const FOUNDERS = {
     getHead: 'SENİNLE BİRLİKTE GELEN',
     get: [
       ['3.000 Gold', 'İlk girişinde doğrudan hesaba.'],
-      ['Üç Master eşya', 'FIRE_MASTER, KEYBOARD ve REFINE_MASTER — döngünün etrafında kurulduğu teçhizat.'],
+      ['Üç Master eşya', 'Fire Master, Keyboard ve Refine Master — döngünün etrafında kurulduğu teçhizat.'],
       ['Ömür boyu Basic', 'Giriş aboneliği, kalıcı olarak veriliyor. Deneme değil, ilk ay değil.'],
     ],
     countHead: 'SAYIM NASIL İŞLİYOR',

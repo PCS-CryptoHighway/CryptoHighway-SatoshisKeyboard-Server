@@ -19,6 +19,7 @@
  */
 import app from '../../src/app';
 import request from 'supertest';
+import { EARLY_USER_REWARD_ITEMS } from '../../src/features/reward/early-user-reward.service';
 
 const SAYFALAR = ['/how', '/honest', '/founders'] as const;
 
@@ -101,8 +102,15 @@ describe('site — derin sayfalar', () => {
     const res = await request(app).get('/founders');
     // early-user-reward.service: 3.000 Gold · üç master · 10.000 kontenjan
     expect(res.text).toContain('3,000 Gold');
-    expect(res.text).toContain('FIRE_MASTER');
-    expect(res.text).toContain('REFINE_MASTER');
+    // Blok 289 eki 3 (orkestra KARARI, KARAR 105 ruhu): sayfa eşya KODU değil katalog ADI basar
+    // ("Fire Master" · "Keyboard" · "Refine Master", boşluklu ad 105 e). Kanıt hâlâ koda bağlı:
+    // servisin listesindeki her kod, adı (kod → boşluklu ad) ile sayfada; kodun kendisi sayfada yok.
+    expect(EARLY_USER_REWARD_ITEMS).toHaveLength(3);
+    for (const kod of EARLY_USER_REWARD_ITEMS) {
+      const ad = kod.split('_').map((p) => p[0] + p.slice(1).toLowerCase()).join(' ');
+      expect(res.text).toContain(ad);
+      if (kod.includes('_')) expect(res.text).not.toContain(kod);
+    }
     // WIIFM ilk ekranda: değer lede'de geçmeli, yalnız listede değil.
     const lede = res.text.slice(res.text.indexOf('class="lede"'), res.text.indexOf('</p>', res.text.indexOf('class="lede"')));
     expect(lede).toMatch(/Gold/);

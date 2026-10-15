@@ -16,6 +16,7 @@ Onay 25 (10/10 ONAY): K12 boş i18n listesine, L7 onay 25 geri alınır. Blok 28
 künye TR (`tests/sk/realize-kunye-289.test.ts` + guard T4–T6) · C6 kontrol; L2 · L6 · L7 · C3 çapası 289'un
 7 alanlı listesine (`"tr": [` başına ekler; C3 ilk iki satırın sırası). Blok 289 eki: Z10–Z13 seed + site
 T5 · T6 · C7 kontrol. Eki 2: Z14–Z17 site T1 · T3 · T7 · C8 kontrol.
+Eki 3: Z18–Z20 site eşya kodu (`tests/app/site-esya-kodu-289.test.ts` + guard T8) · C9 kontrol.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -41,6 +42,8 @@ JEST = {
     "islem": "tests/sk/islem-sozu-241.test.ts",
     "o206": "tests/sk/tr-onay-206.test.ts",
     "realize": "tests/sk/realize-kunye-289.test.ts",
+    "kod": "tests/app/site-esya-kodu-289.test.ts",
+    "sayfa": "tests/app/site-pages.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -188,6 +191,19 @@ MUTASYONLAR = [
     ("C8", "YEŞİL", "kontrol: site EN item serbest (T7 yalnız TR)", SITE,
      "three master items and Basic for life. Counted on the server.'",
      "three master items and Basic for life. Counted on the server, item by item.'", set()),
+    # ── Blok 289 eki 3: site eşya kodu 0 (KARAR 105) ──
+    ("Z18", "KIRMIZI", "kod · TR founders kartına FIRE_MASTER döner", SITE,
+     "'Fire Master, Keyboard ve Refine Master", "'FIRE_MASTER, Keyboard ve Refine Master",
+     {"kod", "realize", "islem", "islemGuard"}),
+    ("Z19", "KIRMIZI", "kod · EN founders kartına REFINE_MASTER döner (T8 EN de tarar)", SITE,
+     "Keyboard and Refine Master —", "Keyboard and REFINE_MASTER —", {"kod", "sayfa", "realize", "islem", "islemGuard"}),
+    ("Z21", "KIRMIZI", "sayfa · EN founders adı düşer (kod-kanıtlı ad: Fire Master)", SITE,
+     "'Fire Master, Keyboard and Refine Master", "'Keyboard and Refine Master", {"kod", "sayfa"}),
+    ("Z20", "KIRMIZI", "kod · başka sayfaya yeni kod (ULTIMATE_MASTER, /how TR)", SITE,
+     "yani hiçbir eşya ve", "yani hiçbir ULTIMATE_MASTER ve", {"kod", "realize", "islem", "islemGuard"}),
+    ("C9", "YEŞİL", "kontrol: büyük harfli tek sözcük (FUN) kod sayılmaz", SITE,
+     "'Fire Master, Keyboard and Refine Master — the gear the loop is built around.'",
+     "'Fire Master, Keyboard and Refine Master — the gear the loop is built around. FUN.'", set()),
     ("C7", "YEŞİL", "kontrol: site EN forge sözü serbest (T5 · T6 yalnız TR blokları)", SITE,
      "'FEEL — it hurts more',", "'FEEL — it hurts more, forged',", set()),
     ("C6", "YEŞİL", "kontrol: realized sıfatı «gerçekleşen» künye TR'de serbest (T4 dar)", "src/features/items/kunye/kunye.katalog.ts",
