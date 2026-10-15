@@ -23,7 +23,7 @@ K2 ✅ KIRMIZI · işlem · bölüm yarı çeviri geri · beklenen ['islem', 'is
 K3 ✅ KIRMIZI · işlem · ⓘ Pro Trading geri · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 K4 ✅ KIRMIZI · işlem · trader'ların (KARAR 94 kalıbı) geri · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 K5 ✅ KIRMIZI · işlem · ek takısız traderlar da yakalanır · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
-K6 ✅ KIRMIZI · işlem · seed KEYBOARD betiğine İngilizce Trade döner · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
+K6 ✅ KIRMIZI · işlem · seed KEYBOARD betiğine İngilizce Trade döner · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'k346', 'kod', 'r321', 'realize', 't335']
 K7 ✅ KIRMIZI · takas · FIGHTARENA mecazı geri · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 K8 ✅ KIRMIZI · alım-satım · ⓘ'ye üçüncü aile girer (Türkçe ı, büyük harf) · beklenen ['defter', 'islem', 'islemGuard'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 K9 ✅ KIRMIZI · takas · kaynak izi balonuna yeni barter dışı takas · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
@@ -78,6 +78,13 @@ V5 ✅ KIRMIZI · geri alım · transparency nedir USDC teklif eder geri (T14) �
 V6 ✅ KIRMIZI · geri alım · transparency nasil[1] teklifi koyduğu geri (USDC'siz → yalnız bayt çapası) · beklenen ['defter', 't335'] · kırmızı ['defter', 't335']
 V7 ✅ KIRMIZI · geri alım · aynı rol wallet.keys nasil[3] teklif vermesi geri (T14) · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V8 ✅ KIRMIZI · geri alım · büyük harf USDC TEKLİFİ (Türkçe İ) yakalanır · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
+W1 ✅ KIRMIZI · keyboard · EN seed +999 = 1000x cümlesine döner · beklenen ['k346'] · kırmızı ['k346']
+W2 ✅ KIRMIZI · keyboard · TR tavan bir eksik (11.010x) · beklenen ['islem', 'k346'] · kırmızı ['islem', 'k346']
+W3 ✅ KIRMIZI · keyboard · EN Paragon durağı bir eksik (10x) · beklenen ['k346'] · kırmızı ['k346']
+W4 ✅ KIRMIZI · keyboard · motor tavanı kayar (11009), cümle aynı kalır · beklenen ['k346'] · kırmızı ['k346']
+W5 ✅ KIRMIZI · keyboard · Reader onarım betiği TR'si seed'den ayrışır · beklenen ['k346'] · kırmızı ['k346']
+W6 ✅ KIRMIZI · keyboard · EN'e eski +999 = 1000x eki geri girer · beklenen ['k346'] · kırmızı ['k346']
+C13 ✅ YEŞİL · kontrol: motor yorum satırı seed çapası değil (davranış aynı) · beklenen - · kırmızı -
 C12 ✅ YEŞİL · kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz) · beklenen - · kırmızı -
 C10 ✅ YEŞİL · kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı) · beklenen - · kırmızı -
 C11 ✅ YEŞİL · kontrol: kilit, EN'i gate taşımayan seed betiminde serbest (T12 dar) · beklenen - · kırmızı -
@@ -90,4 +97,4 @@ C3 ✅ YEŞİL · kontrol: defter onaysız listesinin yazımı (boş liste, JSON
 C4 ✅ YEŞİL · kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch) · beklenen - · kırmızı -
 C5 ✅ YEŞİL · kontrol: marka TradingView TR balonda serbest · beklenen - · kırmızı -
 GERİ ALMA: yeşil
-SONUÇ: 90/90 · ✅ TUTUYOR
+SONUÇ: 97/97 · ✅ TUTUYOR
