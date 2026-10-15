@@ -170,7 +170,7 @@ describe('KARAR 55 · paket + cüzdan + forge (gerçek DB)', () => {
     expect(o.status).toBe(200);
     expect(o.body.cost.keys).toBeGreaterThan(0);
     expect(o.body.blocker).toBe('NO_KEYS');
-    expect(o.body.blockerText.en).toMatch(/^This step needs \d+\.\d{4} KEYS\. You have 0\.0000 KEYS\. Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought\.$/);
+    expect(o.body.blockerText.en).toMatch(/^This step needs \d+\.\d{4} KEYS\. You have 0\.0000 KEYS\. Craft ranking doesn't pay KEYS yet; KEYS can't be bought\.$/);
     expect(o.body.blockerText.tr).toMatch(/ Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz\.$/);
 
     // Bol KEYS: ret bakiye eksiği değil, paranın kapalı olmasıdır.
@@ -180,7 +180,7 @@ describe('KARAR 55 · paket + cüzdan + forge (gerçek DB)', () => {
       const r = await ac(A, { openingId: `keyspaket-ky1-${packId}`, packId, currency: 'keys' });
       expect([r.status, r.body.code]).toEqual([409, 'PACK_CURRENCY_CLOSED']);
       // Gövde `message` (EN) + `code` + istemciye açık `details {currency, en, tr}` (DERSLER KARAR 85).
-      expect(r.body.message).toBe('KEYS can’t open packs yet. Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.');
+      expect(r.body.message).toBe("KEYS can't open packs yet. Craft ranking doesn't pay KEYS yet; KEYS can't be bought.");
       expect(r.body.details).toEqual({ currency: 'keys', en: r.body.message, tr: expect.stringMatching(/^KEYS ile henüz paket açılamaz\. /) });
     }
     expect(await iz(A)).toEqual(once);
@@ -206,7 +206,7 @@ describe('KARAR 55 · paket + cüzdan + forge (gerçek DB)', () => {
     const kb = await keysAdimi(B);
     const o = await forgeOnizle(B, kb);
     expect(o.body.blocker).toBe('NO_KEYS');
-    expect(o.body.blockerText.en).toMatch(/ KEYS are earned only from Craft ranking at the daily cutoff; they can’t be bought\.$/);
+    expect(o.body.blockerText.en).toMatch(/ KEYS are earned only from Craft ranking at the daily cutoff; they can't be bought\.$/);
     expect(o.body.blockerText.tr).toMatch(/ KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz\.$/);
   });
 

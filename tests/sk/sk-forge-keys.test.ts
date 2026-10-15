@@ -198,7 +198,7 @@ describe('Quantum Reforge KEYS (S2-k)', () => {
     const keysMetni = `${(donusum.key / 1e8).toFixed(4)} KEYS`;
     // KARAR 55 (f): hiçbir KEYS kulvarı takılı değil → kaynak satırı "henüz ödemiyor"; bedel yine gösterilir.
     expect(o.body.blockerText.en).toBe(
-      `This step needs ${keysMetni}. You have 0.0000 KEYS. Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.`,
+      `This step needs ${keysMetni}. You have 0.0000 KEYS. Craft ranking doesn't pay KEYS yet; KEYS can't be bought.`,
     );
     // KARAR 52 (i): TR cümlede KEYS TR ayracıyla (`0,6723 KEYS`).
     expect(o.body.blockerText.tr).toContain(`Bu adım ${keysMetni.replace('.', ',')} ister. Sende 0,0000 KEYS var.`);

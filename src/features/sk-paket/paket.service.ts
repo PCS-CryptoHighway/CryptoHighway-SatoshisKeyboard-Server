@@ -247,7 +247,7 @@ export interface AcGirdisi {
  */
 export function keysKapali(): HttpError {
   const kaynak = keysKaynakSatiri(false);
-  const metin = { en: `KEYS can’t open packs yet. ${kaynak.en}`, tr: `KEYS ile henüz paket açılamaz. ${kaynak.tr}` };
+  const metin = { en: `KEYS can't open packs yet. ${kaynak.en}`, tr: `KEYS ile henüz paket açılamaz. ${kaynak.tr}` };
   return oyuncuHatasi(409, 'PACK_CURRENCY_CLOSED', { currency: 'keys' }, metin);
 }
 
