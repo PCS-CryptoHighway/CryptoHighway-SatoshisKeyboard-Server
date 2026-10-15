@@ -35,7 +35,7 @@ const ITEM_TR: Record<string, string> = {
   PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
   CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
   KEYBOARD:
-    'İşlem yapmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.',
+    'İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).',
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,
   // rol sözleri KARAR 57/59: klavye · kademe · batarya; mod adı Ranked).
   SK_KEYBOARD: 'İşlem klavyen. Kademesi ve seviyesi kaldıracını belirler.',

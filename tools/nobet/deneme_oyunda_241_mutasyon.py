@@ -32,6 +32,8 @@ V1–V4 + C12 kontrol. Onay 45 D-5: şirketin KEYS geri alımı «alış emri» 
 `wallet.keys` nasil[3]; guard T14 USDC'li satırda «teklif» 0) → V5–V8.
 Onay 48 (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, 5/5 ONAY): ⓘ defteri yine boş → L2 · L6 · L7 · Z22 · Z8 · C3
 boş listeye döner; V4 "onay 48 geri alınır" (offers.nedir listeye döner).
+Blok 346 (onay 47 D-8 + KARAR 109/111): KEYBOARD seed EN+TR = motor (`tests/kunye/keyboard-seed-346.test.ts`;
+`resolveKeyboardMultiplier` min(level, 11010) + 1, kademe tabanları) → W1–W6 + C13.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -62,6 +64,7 @@ JEST = {
     "pano": "tests/sk/tr-pano.test.ts",
     "r321": "tests/sk/rol-sozu-321.test.ts",
     "t335": "tests/sk/teklif-335.test.ts",
+    "k346": "tests/kunye/keyboard-seed-346.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -286,6 +289,22 @@ MUTASYONLAR = [
      "1 USDC'den alış emri vermesi.", "1 USDC teklif vermesi.", {"t335", "islemGuard", "defter"}),
     ("V8", "KIRMIZI", "geri alım · büyük harf USDC TEKLİFİ (Türkçe İ) yakalanır", f"{TR}/transparency.icerik.tr.json",
      "KEYS piyasasındaki 1 USDC emridir.", "KEYS piyasasındaki 1 USDC TEKLİFİDİR.", {"t335", "islemGuard", "defter"}),
+    # ── Blok 346: KEYBOARD seed = motor (KARAR 109 · 111) ──
+    ("W1", "KIRMIZI", "keyboard · EN seed +999 = 1000x cümlesine döner", "src/seed/item.seed.json",
+     "Each enhancement level adds 1x leverage: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1,011x, Primal Ancient = 11,011x (the ceiling).",
+     "Enhancement level determines your leverage multiplier: +0 = 1x, +1 = 2x, ..., +999 = 1000x.", {"k346"}),
+    ("W2", "KIRMIZI", "keyboard · TR tavan bir eksik (11.010x)", SEED,
+     "Primal Ancient = 11.011x (tavan)", "Primal Ancient = 11.010x (tavan)", {"k346", "islem"}),
+    ("W3", "KIRMIZI", "keyboard · EN Paragon durağı bir eksik (10x)", "src/seed/item.seed.json",
+     "Paragon +0 = 11x,", "Paragon +0 = 10x,", {"k346"}),
+    ("W4", "KIRMIZI", "keyboard · motor tavanı kayar (11009), cümle aynı kalır", "src/features/leverage/deployment/deployment.service.ts",
+     "const MAX_KEYBOARD_LEVEL = 11010;", "const MAX_KEYBOARD_LEVEL = 11009;", {"k346"}),
+    ("W5", "KIRMIZI", "keyboard · Reader onarım betiği TR'si seed'den ayrışır", "scripts/keyboard-aciklama-346-onar.sh",
+     'export YENI_TR_KEYBOARD="İşlem yapmak için', 'export YENI_TR_KEYBOARD="Trade yapmak için', {"k346"}),
+    ("W6", "KIRMIZI", "keyboard · EN'e eski +999 = 1000x eki geri girer", "src/seed/item.seed.json",
+     "Primal Ancient = 11,011x (the ceiling).", "Primal Ancient = 11,011x (the ceiling). +999 = 1000x.", {"k346"}),
+    ("C13", "YEŞİL", "kontrol: motor yorum satırı seed çapası değil (davranış aynı)", "src/features/leverage/deployment/deployment.service.ts",
+     " * - Keyboard level 999 (+999) → 1000x", " * - Keyboard level 1009 (Paragon +999) → 1010x", set()),
     ("C12", "YEŞİL", "kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz)", SEED,
      "ITM_004: 'Yolundaki her şeyi ezer.',", "ITM_004: 'Yolundaki her teklifi ve alış emrini ezer.',", set()),
     ("C10", "YEŞİL", "kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı)", LANDING,

@@ -44,7 +44,7 @@ describe('Blok 241 eki 3 · TR işlem sözü (KARAR 103)', () => {
       'Yeni oyuncuları batıran yön tahmini değil; hiç görmedikleri maliyetlerdir.',
     );
     expect(seed()).toContain(
-      "'İşlem yapmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.'",
+      "'İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).'",
     );
     expect(seed()).toContain("FIGHTARENA: 'Arenada dur. Darbe al, darbe ver.'");
     const fk = json('kaynak-izi/kayit.json').kayitlar.find((k: { kod: string }) => k.kod === 'FKWJ4FXX');

@@ -227,7 +227,7 @@
     "name": "Keyboard",
     "imageUrl": "https://placehold.co/200x200?text=Keyboard",
     "itemCode": "KEYBOARD",
-    "description": "Equip in slot 3 to unlock trading. Enhancement level determines your leverage multiplier: +0 = 1x, +1 = 2x, ..., +999 = 1000x.",
+    "description": "Equip in slot 3 to unlock trading. Each enhancement level adds 1x leverage: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1,011x, Primal Ancient = 11,011x (the ceiling).",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
