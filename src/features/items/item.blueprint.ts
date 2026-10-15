@@ -70,7 +70,7 @@ export const ITEM_BLUEPRINTS: Record<string, ItemStatBlueprint> = {
     paragonScaling: 1.0,
     translationKey: 'item_stats.refine_cap',
   },
-  // KeyboardMaster: Crypto leverage key — level + 1 = multiplier (max 1000x)
+  // KeyboardMaster: Crypto leverage key — level + 1 = multiplier (ceiling 11011x at level 11010, resolveKeyboardMultiplier)
   KEYBOARD: {
     itemCode: 'KEYBOARD',
     baseStats: { leverageMultiplier: 1 },

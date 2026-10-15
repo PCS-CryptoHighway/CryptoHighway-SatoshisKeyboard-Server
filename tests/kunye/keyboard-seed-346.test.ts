@@ -12,7 +12,9 @@
  *   K1 EN seed (`item.seed.json`) bayt bayt · K2 TR seed (`content-translation.seed.ts`) bayt bayt, «Trade» 0
  *   K3 cümledeki her durak motorun değeri (kademe tabanı → `DAL_KAYDI.KEYBOARD.oku`; motor kaynağı formülü taşır)
  *   K4 "her seviye +1x" motorda doğru · eski "+999 = 1000x" EN+TR 0
- *   K5 Reader DB onarım betiği (`scripts/keyboard-aciklama-346-onar.sh`) cümleleri seed ile bayt bayt aynı
+ *   K5 Reader DB onarım betiği (`scripts/keyboard-aciklama-346-onar.sh`) cümleleri + maxLevel seed ile bayt bayt aynı
+ *   K6 (346 eki) yorum ve metadata da motoru söyler: `metadata.maxLevel` = `MAX_KEYBOARD_LEVEL` (11010; okuyan kod 0,
+ *      yine de yalan veri kalmaz — KARAR 109) · motor docstring'i ve blueprint KEYBOARD yorumunda 1000x / +999 tavanı 0
  */
 import { readFileSync } from 'fs';
 import { join } from 'path';
@@ -74,5 +76,23 @@ describe('Blok 346 · KEYBOARD seed açıklaması = motor (KARAR 109 · 111)', (
     const betik = oku('scripts/keyboard-aciklama-346-onar.sh');
     expect(betik).toContain(`export YENI_KEYBOARD="${EN}"`);
     expect(betik).toContain(`export YENI_TR_KEYBOARD="${TR}"`);
+    expect(betik).toContain('export YENI_KEYBOARD_MAXLEVEL="11010"');
+  });
+
+  test('K6 yorum + metadata = motor: maxLevel 11010 · 1000x / +999 tavanı 0', () => {
+    const src = oku('src/features/leverage/deployment/deployment.service.ts');
+    const tavan = Number(src.match(/const MAX_KEYBOARD_LEVEL = (\d+);/)![1]);
+    const meta = (JSON.parse(oku('src/seed/item.seed.json')) as Array<{ itemCode?: string; metadata?: { maxLevel?: number } }>).find(
+      (i) => i.itemCode === 'KEYBOARD',
+    )!.metadata!;
+    expect(meta.maxLevel).toBe(tavan);
+    expect(meta.maxLevel).toBe(11010);
+    const doc = src.slice(src.indexOf('Resolves powerMultiplier from the equipped Keyboard item.'), src.indexOf('const resolveKeyboardMultiplier'));
+    expect(doc.length).toBeGreaterThan(100); // docstring bulundu
+    expect(doc).not.toMatch(/1000x|1,000x|\+999\)? →/);
+    expect(doc).toMatch(/11011x/);
+    const bp = oku('src/features/items/item.blueprint.ts').split('\n').find((l) => l.includes('KeyboardMaster'))!;
+    expect(bp).not.toMatch(/1000x/);
+    expect(bp).toMatch(/11011x/);
   });
 });

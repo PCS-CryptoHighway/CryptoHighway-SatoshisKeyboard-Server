@@ -4,7 +4,8 @@
  * Var olan DB satırı yalnız tam seed koşusunda düzelir; Reader `scripts/keyboard-aciklama-346-onar.sh` koşar.
  * Bu test betiği KENDİ `_test` DB'sinde (`ESYA_DB_URL` = süreç ortamındaki izole adres; değer basılmaz) sınar:
  *   O1 KURU koşu yazmaz, bağlantı dizesi basılmaz · O2 yazar: KEYBOARD `description` + TR satırı = seed;
- *   ad ve başka eşyanın TR'si aynen · O3 ikinci koşu 0 (idempotent) · O4 TR satırı yoksa yaratılır.
+ *   ad ve başka eşyanın TR'si aynen; 346 eki: `metadata.maxLevel` 999 → 11010, öteki anahtarlar aynen ·
+ *   O3 ikinci koşu 0 (idempotent) · O4 TR satırı yoksa yaratılır.
  */
 import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
@@ -18,6 +19,7 @@ const oku = (yol: string) => readFileSync(join(KOK, yol), 'utf-8');
 const ESKI = 'Equip in slot 3 to unlock trading. Enhancement level determines your leverage multiplier: +0 = 1x, +1 = 2x, ..., +999 = 1000x.';
 const ESKI_TR = "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.";
 const KONTROL = 'REFINE_MASTER';
+const ESKI_META = { slot: 3, maxLevel: 999, color: '#00FF88', type: 'leverage_key' };
 const KONTROL_TR = 'denetim satırı — dokunulmamalı';
 
 const seedEn = () =>
@@ -57,10 +59,11 @@ describe('Blok 346 — Reader onarım betiği: KEYBOARD açıklaması + TR çevi
       ['KEYBOARD', ESKI],
       [KONTROL, 'kontrol'],
     ] as const) {
+      const metadata = itemCode === 'KEYBOARD' ? ESKI_META : { kontrol: 1 };
       const r = await prisma.item.upsert({
         where: { itemCode },
-        update: { description, name: `ad ${itemCode}` },
-        create: { itemCode, name: `ad ${itemCode}`, description, imageUrl: 'https://example.invalid/x.png', status: 'ACTIVE' },
+        update: { description, name: `ad ${itemCode}`, metadata },
+        create: { itemCode, name: `ad ${itemCode}`, description, metadata, imageUrl: 'https://example.invalid/x.png', status: 'ACTIVE' },
       });
       ids[itemCode] = r.id;
     }
@@ -76,14 +79,22 @@ describe('Blok 346 — Reader onarım betiği: KEYBOARD açıklaması + TR çevi
     const cikti = kos(true);
     expect(cikti).toContain(`KEYBOARD = "${ESKI}"`);
     expect(cikti).toContain(`TR KEYBOARD = "${ESKI_TR}"`);
+    expect(cikti).toContain('KEYBOARD maxLevel = 999');
     expect(cikti).toContain('KURU KOŞUM');
     expect(/:\/\/|postgres/i.test(cikti)).toBe(false);
     expect((await esya('KEYBOARD')).description).toBe(ESKI);
     expect(await trOku('KEYBOARD')).toBe(ESKI_TR);
   }, 120_000);
 
-  it('O2 — yazar: açıklama + TR = seed; ad ve kontrol TR aynen', async () => {
-    expect(kos(false)).toContain('TOPLAM: 2');
+  it('O2 — yazar: açıklama + maxLevel + TR = seed; ad, öteki metadata ve kontrol aynen', async () => {
+    expect(kos(false)).toContain('TOPLAM: 3');
+    const m = (await prisma.item.findUniqueOrThrow({ where: { itemCode: 'KEYBOARD' }, select: { metadata: true } })).metadata;
+    expect(m).toEqual({ ...ESKI_META, maxLevel: 11010 });
+    const seedMeta = (JSON.parse(oku('src/seed/item.seed.json')) as Array<{ itemCode?: string; metadata?: unknown }>).find(
+      (i) => i.itemCode === 'KEYBOARD',
+    )!.metadata;
+    expect(m).toEqual(seedMeta);
+    expect((await prisma.item.findUniqueOrThrow({ where: { itemCode: KONTROL }, select: { metadata: true } })).metadata).toEqual({ kontrol: 1 });
     const e = await esya('KEYBOARD');
     expect(e.description).toBe(seedEn());
     expect(e.name).toBe('ad KEYBOARD');

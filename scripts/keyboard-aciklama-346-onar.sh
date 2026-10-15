@@ -19,12 +19,14 @@
 #             «Trade'i açmak için 3. yuvaya kuşan. … +999 = 1000x.» (dev DB'de 241 öncesi bayt) ya da
 #             «İşlem yapmak için 3. yuvaya kuşan. … +999 = 1000x.» (241 eki 3 seed'i upsert edildiyse)
 #          →  «İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).»
+#   346 eki: KEYBOARD `metadata.maxLevel` 999 → 11010 (= `MAX_KEYBOARD_LEVEL`; okuyan kod 0, yalan veri kalmaz —
+#             KARAR 109). Öteki metadata anahtarları (slot · color · type) aynen kalır.
 # Var olan Item satırı yalnız tam seed koşusunda (`start.ts` item.seed.json senkronu) düzelir; bu
 # betik yalnız bu iki alanı yazar, tam seed koşturmaz.
 #
 # ═══ NİYE GÜVENLİ ══════════════════════════════════════════════════════════
 # · Hiçbir kod `Item.description` ya da çeviri değeriyle eşleştirme yapmaz; yalnız gösterimdir.
-# · YALNIZ KEYBOARD'un YALNIZ `description` alanı + TR çeviri satırının YALNIZ `value` alanı;
+# · YALNIZ KEYBOARD'un YALNIZ `description` + `metadata.maxLevel` alanı + TR çeviri satırının YALNIZ `value` alanı;
 #   `where` kod + `NOT = yeni` → ikinci koşu 0 satır yazar (idempotent). TR satırı yoksa yaratılır
 #   (seed `seedContentTranslations` de yaratırdı; KEYBOARD TR'si her ortamda beklenir); eşya yoksa atlanır.
 # · ÖNCE/SONRA ekrana basılır; bağlantı dizesi ASLA basılmaz.
@@ -84,14 +86,16 @@ fi
 echo "bağlantı dizesi alındı (uzunluk ${#URL}, değer BASILMAZ)"
 
 export YENI_KEYBOARD="Equip in slot 3 to unlock trading. Each enhancement level adds 1x leverage: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1,011x, Primal Ancient = 11,011x (the ceiling)."
+export YENI_KEYBOARD_MAXLEVEL="11010"
 export YENI_TR_KEYBOARD="İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan)."
 
 OKU='
 import prisma from "./src/core/config/db";
 (async () => {
-  const s = await prisma.item.findUnique({ where: { itemCode: "KEYBOARD" }, select: { id: true, description: true } });
+  const s = await prisma.item.findUnique({ where: { itemCode: "KEYBOARD" }, select: { id: true, description: true, metadata: true } });
   if (!s) { console.log("KEYBOARD = (eşya yok)"); await prisma.$disconnect(); return; }
   console.log(`KEYBOARD = "${s.description}"`);
+  console.log(`KEYBOARD maxLevel = ${(s.metadata as { maxLevel?: unknown } | null)?.maxLevel ?? "(yok)"}`);
   const t = await prisma.contentTranslation.findFirst({
     where: { entityType: "ITEM", entityId: s.id, locale: "tr", field: "description" },
     select: { value: true },
@@ -109,7 +113,7 @@ if [ "$KURU" = "1" ]; then
   exit 0
 fi
 
-echo "── YAZ (yalnız KEYBOARD \`description\` + TR çeviri \`value\`; TR satırı yoksa yaratılır) ──"
+echo "── YAZ (yalnız KEYBOARD \`description\` + \`metadata.maxLevel\` + TR çeviri \`value\`; TR satırı yoksa yaratılır) ──"
 DATABASE_URL="$URL" npx tsx -e '
 import prisma from "./src/core/config/db";
 (async () => {
@@ -121,6 +125,16 @@ import prisma from "./src/core/config/db";
   const r = await prisma.item.updateMany({ where: { itemCode: "KEYBOARD", NOT: { description: yeni } }, data: { description: yeni } });
   console.log(`KEYBOARD → yeni açıklama · güncellenen satır: ${r.count}`);
   toplam += r.count;
+  const tavan = Number(process.env.YENI_KEYBOARD_MAXLEVEL);
+  const m = await prisma.item.findUnique({ where: { itemCode: "KEYBOARD" }, select: { metadata: true } });
+  const meta = (m?.metadata && typeof m.metadata === "object" && !Array.isArray(m.metadata)) ? (m.metadata as Record<string, unknown>) : null;
+  if (meta && meta.maxLevel !== tavan) {
+    await prisma.item.update({ where: { itemCode: "KEYBOARD" }, data: { metadata: { ...meta, maxLevel: tavan } } });
+    console.log(`KEYBOARD maxLevel → ${tavan} · güncellenen satır: 1`);
+    toplam += 1;
+  } else {
+    console.log(meta ? "KEYBOARD maxLevel → aynı, yazılmadı: 0" : "KEYBOARD metadata yok/nesne değil → atlandı: 0");
+  }
   const anahtar = { entityType: "ITEM", entityId: item.id, locale: "tr", field: "description" };
   const var_ = await prisma.contentTranslation.findFirst({ where: anahtar, select: { value: true } });
   if (!var_) {

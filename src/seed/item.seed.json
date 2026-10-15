@@ -232,7 +232,7 @@
     "consumable": false,
     "metadata": {
       "slot": 3,
-      "maxLevel": 999,
+      "maxLevel": 11010,
       "color": "#00FF88",
       "type": "leverage_key"
     }

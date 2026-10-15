@@ -33,7 +33,8 @@ V1–V4 + C12 kontrol. Onay 45 D-5: şirketin KEYS geri alımı «alış emri» 
 Onay 48 (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, 5/5 ONAY): ⓘ defteri yine boş → L2 · L6 · L7 · Z22 · Z8 · C3
 boş listeye döner; V4 "onay 48 geri alınır" (offers.nedir listeye döner).
 Blok 346 (onay 47 D-8 + KARAR 109/111): KEYBOARD seed EN+TR = motor (`tests/kunye/keyboard-seed-346.test.ts`;
-`resolveKeyboardMultiplier` min(level, 11010) + 1, kademe tabanları) → W1–W6 + C13.
+`resolveKeyboardMultiplier` min(level, 11010) + 1, kademe tabanları) → W1–W6 + C13. 346 eki: yorum + metadata
+(K6: `metadata.maxLevel` = 11010, docstring/blueprint 1000x 0) → W7–W9; C13 artık yorumun serbest kısmını dener.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -303,8 +304,15 @@ MUTASYONLAR = [
      'export YENI_TR_KEYBOARD="İşlem yapmak için', 'export YENI_TR_KEYBOARD="Trade yapmak için', {"k346"}),
     ("W6", "KIRMIZI", "keyboard · EN'e eski +999 = 1000x eki geri girer", "src/seed/item.seed.json",
      "Primal Ancient = 11,011x (the ceiling).", "Primal Ancient = 11,011x (the ceiling). +999 = 1000x.", {"k346"}),
-    ("C13", "YEŞİL", "kontrol: motor yorum satırı seed çapası değil (davranış aynı)", "src/features/leverage/deployment/deployment.service.ts",
-     " * - Keyboard level 999 (+999) → 1000x", " * - Keyboard level 1009 (Paragon +999) → 1010x", set()),
+    ("W7", "KIRMIZI", "keyboard · metadata.maxLevel 999'a döner (okuyan yok, yine de yalan veri)", "src/seed/item.seed.json",
+     '"maxLevel": 11010,', '"maxLevel": 999,', {"k346"}),
+    ("W8", "KIRMIZI", "keyboard · blueprint yorumu (max 1000x) geri", "src/features/items/item.blueprint.ts",
+     "(ceiling 11011x at level 11010, resolveKeyboardMultiplier)", "(max 1000x)", {"k346"}),
+    ("W9", "KIRMIZI", "keyboard · motor docstring'i +999 → 1000x satırına döner", "src/features/leverage/deployment/deployment.service.ts",
+     " * - Keyboard level 11010 (Primal Ancient, MAX_KEYBOARD_LEVEL) → 11011x, the ceiling",
+     " * - Keyboard level 11010 (Primal Ancient, MAX_KEYBOARD_LEVEL) → 11011x, the ceiling\n * - Keyboard level 999 (+999) → 1000x", {"k346"}),
+    ("C13", "YEŞİL", "kontrol: motor docstring'inin tavan dışı satırı serbest (davranış aynı)", "src/features/leverage/deployment/deployment.service.ts",
+     " * - Keyboard level 0 (Standard +0) → 1x", " * - Keyboard level 0 (Standard +0, the floor) → 1x", set()),
     ("C12", "YEŞİL", "kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz)", SEED,
      "ITM_004: 'Yolundaki her şeyi ezer.',", "ITM_004: 'Yolundaki her teklifi ve alış emrini ezer.',", set()),
     ("C10", "YEŞİL", "kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı)", LANDING,

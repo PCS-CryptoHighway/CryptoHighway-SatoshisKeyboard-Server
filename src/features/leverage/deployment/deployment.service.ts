@@ -48,10 +48,9 @@ const CRYPTO_GAME_SLUG = 'crypto';
  * crypto activity slot. Its enhancement level sets the multiplier:
  *
  * - No keyboard equipped → 403 KEYBOARD_REQUIRED
- * - Keyboard level 0 (+0) → 1x
- * - Keyboard level 1 (+1) → 2x
- * - …
- * - Keyboard level 999 (+999) → 1000x
+ * - Keyboard level 0 (Standard +0) → 1x
+ * - each level adds 1x: leverage = level + 1 (Paragon +0 = level 10 → 11x, Ancient +0 = level 1010 → 1011x)
+ * - Keyboard level 11010 (Primal Ancient, MAX_KEYBOARD_LEVEL) → 11011x, the ceiling
  *
  * The user CANNOT manually select leverage; it is entirely
  * determined by the enhancement level of the equipped Keyboard.
