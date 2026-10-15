@@ -22,7 +22,7 @@ async function main() {
 
   // 0. Create scroll items if they don't exist
   for (const scroll of [
-    { itemCode: 'REFINEMENT_COPY_SCROLL', name: 'Copy Scroll', desc: 'Kurban yerine kullanılır. Sadece Standard +0→+9 arası.' },
+    { itemCode: 'REFINEMENT_COPY_SCROLL', name: 'Copy Scroll', desc: 'Feda yerine kullanılır. Sadece Standard +0→+9 arası.' },
     { itemCode: 'REFINEMENT_BOOST_SCROLL', name: 'Boost Scroll', desc: 'Refinement başarı şansını +%5 artırır. Max 5 adet.' },
   ]) {
     const existing = await prisma.item.findUnique({ where: { itemCode: scroll.itemCode } });

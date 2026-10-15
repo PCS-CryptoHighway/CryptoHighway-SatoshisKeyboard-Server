@@ -44,7 +44,7 @@ const MASTER_ITEMS = [
 
   // Consumables
   { itemCode: 'GOLD', name: 'Gold', desc: 'In-game currency', consumable: true, gameSlug: 'lfa-core' },
-  { itemCode: 'REFINEMENT_COPY_SCROLL', name: 'Copy Scroll', desc: 'Kurban yerine kullanılır. Sadece Standard +0→+9 arası.', consumable: true, gameSlug: 'lfa-core' },
+  { itemCode: 'REFINEMENT_COPY_SCROLL', name: 'Copy Scroll', desc: 'Feda yerine kullanılır. Sadece Standard +0→+9 arası.', consumable: true, gameSlug: 'lfa-core' },
   { itemCode: 'REFINEMENT_BOOST_SCROLL', name: 'Boost Scroll', desc: 'Refinement başarı şansını +%5 artırır. Max 5 adet.', consumable: true, gameSlug: 'lfa-core' },
 ];
 
