@@ -28,7 +28,7 @@
  *      «sonuçlanmış» yeniden yazıldı → `--yaz` dördünü listeye koydu (yazan onaylamaz; sonraki onay okuması);
  *      onay 41 (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md` §A, c3c6ef87) dördünü de ONAY'ladı → defter 0;
  *      Blok 335 (KARAR 104 b) `ch.item.offers` nedir · nasil[1] + onay 45 D-5 `transparency.buyback` nedir · nasil[1] ·
- *      `wallet.keys` nasil[3] yazdı → defterde tam bu 5 (`teklif-335` B4)
+ *      `wallet.keys` nasil[3] yazdı; onay 48 (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, başka göz) 5/5 ONAY → defter 0
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -162,7 +162,7 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(d.muhur.tr['manip:manip.board.prototip']).toBe(muhur(k.get('manip:manip.board.prototip')!));
   });
 
-  test('N9 Blok 321 + onay 41: KARAR 110 yeni 4 TR alanı ONAY → listede yok, defterde yalnız 335, mühür = değer', () => {
+  test('N9 Blok 321 + onay 41: KARAR 110 yeni 4 TR alanı ONAY → listede yok, defter boş (onay 48), mühür = değer', () => {
     const d = defter();
     const k = katalog();
     const yeni = [
@@ -171,18 +171,12 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       'manip:manip.board.prototip',
       'overlay:overlay.dropmult.nedir',
     ];
-    // onay 41 §A #1–#4: 4/4 ONAY → hiçbiri listede değil; liste yalnız Blok 335'in 5 alanı (tam liste çivili)
+    // onay 41 §A #1–#4: 4/4 ONAY → hiçbiri listede değil; Blok 335'in 5 alanı onay 48 ile ONAY → liste boş (boş liste çivili)
     for (const y of yeni) {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
-    expect(d.onaysiz.tr).toEqual([
-      'ch:ch.item.offers.nasil[1]',
-      'ch:ch.item.offers.nedir',
-      'transparency:transparency.buyback.nasil[1]',
-      'transparency:transparency.buyback.nedir',
-      'wallet:wallet.keys.nasil[3]',
-    ]);
+    expect(d.onaysiz.tr).toEqual([]);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );

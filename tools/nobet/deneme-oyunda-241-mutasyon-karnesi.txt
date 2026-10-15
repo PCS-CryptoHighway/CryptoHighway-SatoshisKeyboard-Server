@@ -73,7 +73,7 @@ Y13 ✅ KIRMIZI · onay 41 geri alınır · i18n m3:piyasa.board.bos listeye dö
 V1 ✅ KIRMIZI · teklif · ⓘ offers nedir alış teklifleri geri · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V2 ✅ KIRMIZI · teklif · ⓘ offers nasil[1] Alış teklifi geri · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V3 ✅ KIRMIZI · teklif · büyük harf ALIŞ TEKLİFİ (Türkçe İ/Ş) yakalanır · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
-V4 ✅ KIRMIZI · yazan onaylar · 335'in yazdığı offers.nedir listeden çıkar · beklenen ['defter', 'r321', 't335'] · kırmızı ['defter', 'r321', 't335']
+V4 ✅ KIRMIZI · onay 48 geri alınır · onaylanan offers.nedir listeye döner · beklenen ['defter', 'r321', 't335'] · kırmızı ['defter', 'r321', 't335']
 V5 ✅ KIRMIZI · geri alım · transparency nedir USDC teklif eder geri (T14) · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V6 ✅ KIRMIZI · geri alım · transparency nasil[1] teklifi koyduğu geri (USDC'siz → yalnız bayt çapası) · beklenen ['defter', 't335'] · kırmızı ['defter', 't335']
 V7 ✅ KIRMIZI · geri alım · aynı rol wallet.keys nasil[3] teklif vermesi geri (T14) · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
@@ -86,7 +86,7 @@ C7 ✅ YEŞİL · kontrol: site EN forge sözü serbest (T5 · T6 yalnız TR blo
 C6 ✅ YEŞİL · kontrol: «gerçek» sözü künye TR'de serbest (T4 · T11 dar; «gerçekleşen» 321'den beri T11) · beklenen - · kırmızı -
 C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1) · beklenen - · kırmızı -
 C2 ✅ YEŞİL · kontrol: EN sinematik cümlesi deneme sözsüz · beklenen - · kırmızı -
-C3 ✅ YEŞİL · kontrol: defter onaysız listesinin yazımı (JSON aynı) · beklenen - · kırmızı -
+C3 ✅ YEŞİL · kontrol: defter onaysız listesinin yazımı (boş liste, JSON aynı) · beklenen - · kırmızı -
 C4 ✅ YEŞİL · kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch) · beklenen - · kırmızı -
 C5 ✅ YEŞİL · kontrol: marka TradingView TR balonda serbest · beklenen - · kırmızı -
 GERİ ALMA: yeşil

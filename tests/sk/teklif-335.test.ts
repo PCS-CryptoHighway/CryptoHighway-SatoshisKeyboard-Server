@@ -7,7 +7,8 @@
  *   B1 nöbet `tools/nobet/sk_tr_islem_sozu_guard.py` T13: TR'de «alış teklif-» 0 (Python re, UTF-8)
  *   B2 ⓘ TR `ch.item.offers` nedir · nasil[1] bayt bayt (web 325 override ile aynı)
  *   B3 EN ve öteki TR satırları değişmez
- *   B4 yeni TR alanları onaysız defterde (tam bu 5), mühür = değer (KARAR 81: yazan onaylamaz)
+ *   B4 yeni TR alanları onaysız defterdeydi (KARAR 81: yazan onaylamaz); onay 48
+ *      (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, başka göz) 5/5 ONAY → listede yok, defter boş, mühür = değer
  *   B5 onay 45 D-5: şirketin günlük KEYS geri alımı defterdeki alış emri (EN `urun` "KEYS/USDC order book";
  *      web `transparency:today.queue` «şirketin alış emrini») → `transparency.buyback` nedir · nasil[1] +
  *      aynı rol `wallet.keys` nasil[3] «alış emri»; nöbet T14 (TR'de USDC'li satırda «teklif» 0)
@@ -73,12 +74,13 @@ describe('Blok 335 · teklif ≠ alış (KARAR 104 b)', () => {
     expect(t.nasil[3]).toContain('anlaşmak için 30 dakika');
   });
 
-  test('B4 yeni TR alanları onaysız defterde (tam bu 5), mühür = değer', () => {
+  test('B4 onay 48: 5 alan ONAY → listede yok, defter boş, mühür = değer', () => {
     const d = json('info-tr-onay.json') as {
       onaysiz: { tr: string[] };
       muhur: { tr: Record<string, string> };
     };
-    expect(d.onaysiz.tr).toEqual(LISTE_335);
+    for (const y of LISTE_335) expect(d.onaysiz.tr).not.toContain(y);
+    expect(d.onaysiz.tr).toEqual([]);
     expect(d.muhur.tr['ch:ch.item.offers.nedir']).toBe(muhur(NEDIR));
     expect(d.muhur.tr['ch:ch.item.offers.nasil[1]']).toBe(muhur(NASIL_1));
     const b = sayfa('info-tr', 'transparency', 'transparency.buyback');
