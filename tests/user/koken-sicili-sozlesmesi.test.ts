@@ -74,6 +74,8 @@ const SUNUCU_KOK = process.env.KOKEN_SOZLESME_KOK ?? process.cwd();
 const IOS_KOK = process.env.KOKEN_SOZLESME_IOS ?? (process.env.CHW_IOS_KOK ?? '/Users/ustareader/Documents/CryptoHighwayIOS');
 
 const HUCRE = 'CryptoHighway/Components/Inventory/KokenKapisi.swift';
+/** iOS Blok 139: sabit ayrıntı `AppLocale.t("koken.band.first10k")` — anahtar bu EN tablodan çözülür. */
+const EN_TABLO = 'CryptoHighway/Localization/en.lproj/Localizable.strings';
 const SELALE = 'src/features/lfa/lfa.waterfall.ts';
 /** Karşı-örnek fikstürü: rozet BASMAYAN, etiket YAZAN yazar. */
 const ODEME_YAZARI = 'src/features/subscription/grant/subscription-grant.service.ts';
@@ -203,8 +205,10 @@ interface IosSozlesme {
   onEkler: Record<string, string>;
   /** case adı → canlı sunucu yazarı (src/…) */
   yazarlar: Record<string, string>;
-  /** case adı → ön ek TEK BAŞINA geldiğinde basılan sabit ayrıntı */
+  /** case adı → ön ek TEK BAŞINA geldiğinde basılan sabit ayrıntı (EN tablodan çözülmüş) */
   sabitAyrinti: Record<string, string>;
+  /** `AppLocale.t("…")` anahtarı EN tabloda bulunamayan case'ler — boş OLMALI */
+  cozulemeyen: string[];
   ayirac: string;
   izinli: string;
   tavan: number;
@@ -212,6 +216,14 @@ interface IosSozlesme {
 
 const CASE_HAM = /case\s+(\w+)\s*=\s*"([^"]+)"/g;
 const CASE_DONUS = /case\s+\.(\w+)\s*:\s*return\s+"([^"]*)"/g;
+const CASE_ANAHTAR = /case\s+\.(\w+)\s*:\s*return\s+AppLocale\.t\(\s*"([^"]+)"/g;
+
+/** `.strings` tablosu: `"anahtar" = "değer";` satırları (yorumlar `yorumsuz`la sökülmüş gelir). */
+function stringsTablosu(kaynak: string): Map<string, string> {
+  const t = new Map<string, string>();
+  for (const m of kaynak.matchAll(/^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;/gm)) t.set(m[1], m[2]);
+  return t;
+}
 
 function harita(g: string | null, desen: RegExp): Record<string, string> {
   const out: Record<string, string> = {};
@@ -220,15 +232,25 @@ function harita(g: string | null, desen: RegExp): Record<string, string> {
   return out;
 }
 
-function iosOku(kaynak: string): IosSozlesme {
+function iosOku(kaynak: string, enTablo: Map<string, string>): IosSozlesme {
   const ayirac = /AYIRAC\s*=\s*"([^"]*)"/.exec(kaynak)?.[1] ?? '';
   const izinli = /IZINLI\s*=\s*CharacterSet\(\s*charactersIn:\s*"([^"]*)"/.exec(kaynak)?.[1] ?? '';
   const tavan = Number(/KUYRUK_TAVANI\s*=\s*(\d+)/.exec(kaynak)?.[1] ?? '0');
+  const ayrintiGovde = govde(kaynak, 'var sabitAyrinti: String?');
+  // Literal dönüş (Blok 139 öncesi) ve tablo anahtarı (Blok 139 sonrası) — ikisi de sayılır.
+  const sabitAyrinti = harita(ayrintiGovde, CASE_DONUS);
+  const cozulemeyen: string[] = [];
+  for (const [ad, anahtar] of Object.entries(harita(ayrintiGovde, CASE_ANAHTAR))) {
+    const deger = enTablo.get(anahtar);
+    if (deger === undefined) cozulemeyen.push(`${ad} → ${anahtar}`);
+    else sabitAyrinti[ad] = deger;
+  }
   return {
     kanallar: harita(govde(kaynak, 'enum KokenKanali'), CASE_HAM),
     onEkler: harita(govde(kaynak, 'var etiketOnEki: String'), CASE_DONUS),
     yazarlar: harita(govde(kaynak, 'var sunucuYazari: String'), CASE_DONUS),
-    sabitAyrinti: harita(govde(kaynak, 'var sabitAyrinti: String?'), CASE_DONUS),
+    sabitAyrinti,
+    cozulemeyen,
     ayirac,
     izinli,
     tavan,
@@ -319,7 +341,7 @@ if (!iosVar) {
 }
 
 (iosVar ? describe : describe.skip)('köken sicili — sunucu ↔ iOS etiket sözleşmesi', () => {
-  const ios = iosOku(oku(IOS_KOK, HUCRE));
+  const ios = iosOku(oku(IOS_KOK, HUCRE), stringsTablosu(oku(IOS_KOK, EN_TABLO)));
   const kanalAdi = (iz: string): string | undefined =>
     Object.entries(ios.kanallar).find(([, ham]) => ham === iz)?.[0];
 
@@ -359,6 +381,13 @@ if (!iosVar) {
     expect(ios.izinli.length).toBeGreaterThanOrEqual(10);
     expect(ios.tavan).toBeGreaterThanOrEqual(1);
     expect(Object.keys(ios.sabitAyrinti).length).toBeGreaterThanOrEqual(1);
+    // Tablo anahtarı çözülemezse sessizce düşmez — adıyla KIRMIZI.
+    expect(ios.cozulemeyen).toEqual([]);
+    // Ayrıştırıcı: anahtar dönüşü tablodan çözülür; tabloda olmayan anahtar `cozulemeyen`e düşer.
+    const ornekSwift = 'var sabitAyrinti: String? {\n switch self {\n case .a: return nil\n case .b: return AppLocale.t("x.y")\n case .c: return AppLocale.t("x.yok")\n }\n}';
+    const cozum = iosOku(ornekSwift, new Map([['x.y', 'FIRST 10,000']]));
+    expect(cozum.sabitAyrinti).toEqual({ b: 'FIRST 10,000' });
+    expect(cozum.cozulemeyen).toEqual(['c → x.yok']);
 
     // Sunucu çapaları: her beyan edilen yazar diskte VAR ve en az bir kazanım etiketi yazıyor.
     for (const rel of yazarYollari) {

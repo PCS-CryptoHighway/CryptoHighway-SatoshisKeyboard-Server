@@ -21,7 +21,7 @@
  *  P3 Her sunucu `markAsset` iOS asset kataloğunda GERÇEK bir imageset —
  *     seremoni yalnız diskte olan rozeti gösterebilir (§8.14 yeni sanat yok).
  *  P4 1 ile 7 arasında basamak YOK (§1.4) ve 316/640/1000 basamak DEĞİL (§1.5).
- *  P5 iOS `road.*` sözlüğü EN+TR lock-step (seremoni/kırılma satırları).
+ *  P5 iOS `road.*` sözlüğü EN+TR lock-step (seremoni/kırılma satırları; `.strings` + `.stringsdict`).
  *  VAKUM: çapa bulunamazsa GÜRÜLTÜLÜ hata — sessiz "0 sorun" yok.
  */
 import fs from 'fs';
@@ -64,6 +64,50 @@ function tablo(p: string): Map<string, string> {
   for (const satir of fs.readFileSync(p, 'utf8').split('\n')) {
     const m = /^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;/.exec(satir);
     if (m) t.set(m[1], m[2]);
+  }
+  return t;
+}
+
+const SOZLUK = (dil: string) =>
+  IOS_DIR ? path.join(IOS_DIR, `CryptoHighway/Localization/${dil}.lproj/Localizable.stringsdict`) : null;
+
+/**
+ * `.stringsdict` üst düzey anahtarları → biçim imzası (iOS Blok 156 iki `road.break.*`
+ * satırını çoğul sözlüğe taşıdı). İmza: format anahtarındaki `%#@var@` değişkenleri +
+ * her değişkenin `NSStringFormatValueTypeKey`'i, sıralı. Dosya yoksa boş harita;
+ * anahtar sayısı alt sınırı vakumu yakalar.
+ */
+function sozluk(p: string): Map<string, string> {
+  const t = new Map<string, string>();
+  if (!fs.existsSync(p)) return t;
+  const src = fs.readFileSync(p, 'utf8').replace(/<!--[\s\S]*?-->/g, '');
+  const kok = /<plist[^>]*>\s*<dict>([\s\S]*)<\/dict>\s*<\/plist>/.exec(src);
+  if (!kok) throw new Error(`[road-parite] ÇAPA YOK: ${p} kök <dict> bulunamadı`);
+  // Üst düzey `<key>…</key><dict>…</dict>` çiftleri: iç içe <dict> derinliği sayılarak kesilir.
+  const govde = kok[1];
+  const re = /<key>([^<]*)<\/key>\s*<dict>/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(govde))) {
+    let derin = 1;
+    const etiket = /<(\/?)dict>/g;
+    etiket.lastIndex = re.lastIndex;
+    let son: RegExpExecArray | null = null;
+    while (derin > 0 && (son = etiket.exec(govde))) derin += son[1] ? -1 : 1;
+    if (!son) throw new Error(`[road-parite] ${p} \`${m[1]}\` kapanmayan <dict>`);
+    const ic = govde.slice(re.lastIndex, son.index);
+    const bicim = /<key>NSStringLocalizedFormatKey<\/key>\s*<string>([^<]*)<\/string>/.exec(ic);
+    if (!bicim) throw new Error(`[road-parite] ${p} \`${m[1]}\` NSStringLocalizedFormatKey yok`);
+    const imza = [...bicim[1].matchAll(/%#@(\w+)@/g)]
+      .map(v => {
+        const tip = new RegExp(
+          `<key>${v[1]}</key>\\s*<dict>[\\s\\S]*?<key>NSStringFormatValueTypeKey</key>\\s*<string>([^<]*)</string>`,
+        ).exec(ic);
+        return `${v[1]}:${tip ? tip[1] : '?'}`;
+      })
+      .sort()
+      .join(',');
+    t.set(m[1], imza);
+    re.lastIndex = son.index + son[0].length;
   }
   return t;
 }
@@ -111,13 +155,25 @@ describe('THE ROAD — merdiven paritesi (sunucu seed ↔ iOS StreakTier)', () =
   it('P5 iOS road.* sözlüğü EN+TR lock-step (biçim jetonları dahil)', () => {
     const en = tablo(TABLO('en') as string);
     const tr = tablo(TABLO('tr') as string);
+    const enC = sozluk(SOZLUK('en') as string);
+    const trC = sozluk(SOZLUK('tr') as string);
     const roadEn = [...en.keys()].filter(k => k.startsWith('road.'));
-    expect(roadEn.length).toBeGreaterThanOrEqual(8);
+    const roadEnC = [...enC.keys()].filter(k => k.startsWith('road.'));
+    // Taban 8: Blok 156'dan beri 6 düz + 2 çoğul (`road.break.days` · `road.break.longest`).
+    expect(roadEn.length + roadEnC.length).toBeGreaterThanOrEqual(8);
+    expect(roadEnC.length).toBeGreaterThanOrEqual(2);
+    // Bir anahtar iki tabloda birden yaşamaz (iOS hangisini çözeceği belirsiz kalır).
+    for (const k of roadEnC) expect({ k, ikiKez: en.has(k) }).toEqual({ k, ikiKez: false });
     const jeton = (s: string) => (s.match(/%(?:\d+\$)?[@d]/g) ?? []).sort();
     for (const k of roadEn) {
       expect({ k, tr: tr.get(k) ?? null }).toEqual({ k, tr: expect.any(String) });
       expect({ k, jeton: jeton(tr.get(k) ?? '') }).toEqual({ k, jeton: jeton(en.get(k) ?? '') });
     }
+    for (const k of roadEnC) {
+      expect({ k, imza: enC.get(k) }).not.toEqual({ k, imza: '' });
+      expect({ k, imza: trC.get(k) ?? null }).toEqual({ k, imza: enC.get(k) });
+    }
     for (const k of tr.keys()) if (k.startsWith('road.')) expect(en.has(k)).toBe(true);
+    for (const k of trC.keys()) if (k.startsWith('road.')) expect(enC.has(k)).toBe(true);
   });
 });

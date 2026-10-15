@@ -1,0 +1,10 @@
+# Blok 216 mutasyon karnesi — iOS kökü 2fc7dabd, taban 02904ccb + 216 düzeltmesi
+('P5', 'TR stringsdict road.break.longest yok', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('P5', 'TR road.break.days deger tipi d->@', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('P5', 'EN iki road.break cogul satiri yok', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('P5', 'road.break.days hem strings hem stringsdict', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('P5', 'TR stringsdict fazla road anahtari', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('Y0', 'sabitAyrinti anahtari tabloda yok', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('Y0', 'EN tabloda first10k satiri yok', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+('Y0', 'sabitAyrinti olay case nil', 'KIRMIZI', 'Tests:       1 failed, 4 passed, 5 total')
+mutasyon 8/8
