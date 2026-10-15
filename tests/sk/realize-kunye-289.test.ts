@@ -15,7 +15,7 @@
  *      Master yazımı iOS «Master eşyalar», KARAR 105 e) · EN değişmez
  *   Z8 onay 32 eki (orkestra KARARI, KARAR 94): seed ITM_007 · ITM_009 "item" → "eşya" (DB upsert Reader) · EN değişmez
  *   Blok 321 (KARAR 110 L3) bu dosyanın üç baytını yeniledi: `manip.board.prototip` «sonuçlanmış» (110 c; alan
- *   onaysız deftere döndü, Z4) · seed REFINE_MASTER «kapı» (110 a) · site `/how` 04 «Düşüşler» (110 b) · 01
+ *   onaysız deftere döndü, Z4; onay 41 ONAY'ladı → listede yok) · seed REFINE_MASTER «kapı» (110 a) · site `/how` 04 «Düşüşler» (110 b) · 01
  *   «dokunuş zinciri» (110 f). Yeni baytların asıl nöbeti `tests/sk/rol-sozu-321.test.ts`.
  */
 import { spawnSync } from 'child_process';
@@ -85,7 +85,7 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(DAL_KAYDI.REFINE_MASTER!.uyuyanEN).toBe('It reforges only what stands at +0 — and itself, which is exempt.');
   });
 
-  test('Z4 onay 32 + 37: 7 alan ONAY (listede yok, mühür = bayt)', () => {
+  test('Z4 onay 32 + 37 + 41: 7 alan ONAY (listede yok, mühür = bayt)', () => {
     const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
     const muhur = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
     const deger = (y: string): string => {
@@ -96,9 +96,8 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     };
     for (const y of YEDI) {
       expect(d.muhur.tr[y]).toBe(muhur(deger(y)));
-      // Blok 321 (KARAR 110 c) manip.board.prototip'i yeniden yazdı → yazan onaylamaz, alan defterde (sonraki okuma)
-      if (y === 'manip:manip.board.prototip') expect(d.onaysiz.tr).toContain(y);
-      else expect(d.onaysiz.tr).not.toContain(y);
+      // Blok 321 (KARAR 110 c) manip.board.prototip'i yeniden yazdı; onay 41 §A #3 o baytı ONAY'ladı → listede yok
+      expect(d.onaysiz.tr).not.toContain(y);
     }
   });
 

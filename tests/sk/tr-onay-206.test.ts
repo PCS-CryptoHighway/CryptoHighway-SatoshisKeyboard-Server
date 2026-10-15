@@ -57,8 +57,8 @@ describe('Blok 206 · O — §E onaysız defter', () => {
     // Blok 241 eki 3: KARAR 103 çekmece satırları («İŞLEM» · «PİYASA · İŞLEM») + KARAR 104 (c) `pro:tus.realizeAll`
     // «Tümünü Kapat» yazıldı (yazan onaylamaz, KARAR 81); onay 25 §B #5–#7 (`DENETIM-TR-ONAY-25-SERVER-2026-10-15.md`)
     // üçünü de ONAY'ladı → liste boş. Ajan «Gerçek swap» 251 ile bayt bayt, onay 20 §B #11 ONAY → listede yok.
-    // Blok 321 (KARAR 110 c): `m3:piyasa.board.bos` «SONUÇLANMIŞ İŞLEM» yazıldı → sonraki onay okumasına.
-    expect(oku('index.json').i18n.onaysiz.tr).toEqual(['m3:piyasa.board.bos']);
+    // Blok 321 (KARAR 110 c): `m3:piyasa.board.bos` «SONUÇLANMIŞ İŞLEM» yazıldı; onay 41 §B #5 ONAY → liste yine boş.
+    expect(oku('index.json').i18n.onaysiz.tr).toEqual([]);
   });
 
   it('O2 okunan cümle bayt bayt: TR `_one` = `_other` = denetimin okuduğu', () => {

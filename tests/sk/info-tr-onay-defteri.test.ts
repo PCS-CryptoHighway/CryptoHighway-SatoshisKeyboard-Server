@@ -25,7 +25,8 @@
  *      listede yok, mühür = değer; #7 `manip.board.prototip` DÜZELT bayt bayt uygulandı; onay 37
  *      (`DENETIM-TR-ONAY-37-SERVER-2026-10-15.md`, 0ed4a289) o baytı ONAY'ladı → listede yok, defter 0
  *   N9 Blok 321 (KARAR 110 L3): `overlay.dropmult.nedir` «DÜŞÜŞ KİLİTLİ» + `manip.board` nedir · nasil[1] · prototip
- *      «sonuçlanmış» yeniden yazıldı → `--yaz` dördünü listeye koydu (yazan onaylamaz; sonraki onay okuması)
+ *      «sonuçlanmış» yeniden yazıldı → `--yaz` dördünü listeye koydu (yazan onaylamaz; sonraki onay okuması);
+ *      onay 41 (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md` §A, c3c6ef87) dördünü de ONAY'ladı → defter 0
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -159,7 +160,7 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(d.muhur.tr['manip:manip.board.prototip']).toBe(muhur(k.get('manip:manip.board.prototip')!));
   });
 
-  test('N9 Blok 321: KARAR 110 yeni 4 TR alanı defterde (onaysız), mühür = değer, başka satır yok', () => {
+  test('N9 Blok 321 + onay 41: KARAR 110 yeni 4 TR alanı ONAY → listede yok, defter boş, mühür = değer', () => {
     const d = defter();
     const k = katalog();
     const yeni = [
@@ -168,8 +169,12 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       'manip:manip.board.prototip',
       'overlay:overlay.dropmult.nedir',
     ];
-    expect(d.onaysiz.tr).toEqual(yeni);
-    for (const y of yeni) expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
+    // onay 41 §A #1–#4: 4/4 ONAY → hiçbiri listede değil ve liste boş (boş liste çivili; gevşetme yok)
+    for (const y of yeni) {
+      expect(d.onaysiz.tr).not.toContain(y);
+      expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
+    }
+    expect(d.onaysiz.tr).toEqual([]);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
