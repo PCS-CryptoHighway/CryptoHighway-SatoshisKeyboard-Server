@@ -1,0 +1,16 @@
+Blok 304 · rozet_pasif_adi_304_mutasyon.py · 2026-10-15 · dal sk-server-rozet-304 @ 6de36547
+Ortam: scripts/test-izole.sh (koşu başına chw-test-izole-<pid>_test, düşürüldü) · kalıcılıksız Redis
+🔴 yakalandı · M1 passiveName düşer (R1) 
+🔴 yakalandı · M2 koddan geri düşüş (R3) 
+🔴 yakalandı · M3 uyuyan pasif adsız (R2) 
+🔴 yakalandı · M4 passiveName = rozet adı (R1) 
+🔴 yakalandı · M5 eski alan setId düşer (R4) 
+🔴 yakalandı · M6 displayName geri düşüşü kaybolur (R3) 
+🔴 yakalandı · M7 kontrolcü passiveName ayıklar (R6) 
+🔴 yakalandı · M8 vitrin passiveName ayıklar (R7) 
+🔴 yakalandı · M9 tip beyanı düşer (T1) 
+🔴 yakalandı · M10 openapi zorunlu değil (T3) 
+🔴 yakalandı · M11 openapi nullable değil (T3) 
+✅ yeşil kaldı · K1 KONTROL servis yorumu
+✅ yeşil kaldı · K2 KONTROL openapi açıklaması
+13/13 · geri alma sonrası ✅
