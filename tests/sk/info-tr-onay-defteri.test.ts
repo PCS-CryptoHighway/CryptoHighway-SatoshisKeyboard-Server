@@ -1,0 +1,106 @@
+/**
+ * ⓘ TR ONAY DEFTERİ · Blok 241 eki (2026-10-15; orkestra KARARI — DERSLER KARAR 81'in ⓘ uzantısı)
+ *
+ * i18n'in `index.json › i18n.onaysiz.tr` defteri vardı; ⓘ'nin yoktu, onaysız TR
+ * listesi yalnız DURUM düzyazısındaydı (Blok 241). Artık kalıcı dosya:
+ * `src/content/sk/info-tr-onay.json`
+ *   · `onaysiz.tr` = [`katalog:anahtar.alan[indeks]`…] — yazılmış ama başka göz
+ *     okumamış TR ⓘ alanları. Onay bir satırı listeden ÇIKARMAKTIR (okuyan).
+ *   · `muhur.tr` = { alan yolu: sha256(TR değeri) ilk 12 hane } — her TR ⓘ alanı.
+ *     Değer değişince mühür tutmaz → 🔴. Yazan `node tools/sk-icerik/info-tr-onay.mjs
+ *     --yaz` koşar: değişen/yeni alanın mührü yenilenir ve alan `onaysiz.tr`ye girer.
+ *     Böylece deftere girmemiş TR ⓘ değişikliği inmez.
+ *
+ *   N1 defter biçimi: her onaysız girdi biçime uyar, katalogda VAR, yinelenmez
+ *   N2 mühür kapsamı = katalogdaki TR ⓘ alanları (eksik de fazla da yok)
+ *   N3 her alanın değeri mührüyle aynı (deftere girmeden değişen TR 🔴)
+ *   N4 Blok 241 eki durumu: onay 14'ün 15 ONAY'ı listede yok; 2 DÜZELT + strike
+ *      ikinci başlangıç yolu listede ve metinleri §A ile bayt bayt
+ *   N5 araç `--denetle` aynı hükmü verir (rc 0)
+ */
+import { execFileSync } from 'child_process';
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+
+const KOK = path.resolve(__dirname, '../..');
+const TR_DIR = path.join(KOK, 'src/content/sk/info-tr');
+const DEFTER = path.join(KOK, 'src/content/sk/info-tr-onay.json');
+const ALANLAR = ['baslik', 'nedir', 'nasil', 'prototip', 'dengeler'] as const;
+const BICIM = /^[a-z0-9]+:[A-Za-z0-9_.-]+\.(baslik|nedir|nasil|prototip|dengeler)(\[\d+\])?$/;
+
+const muhur = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
+
+function katalog(): Map<string, string> {
+  const m = new Map<string, string>();
+  for (const f of fs.readdirSync(TR_DIR).filter((x) => x.endsWith('.icerik.tr.json')).sort()) {
+    const g = f.replace('.icerik.tr.json', '');
+    const sayfalar = JSON.parse(fs.readFileSync(path.join(TR_DIR, f), 'utf8')).sayfalar as Record<string, Record<string, unknown>>;
+    for (const [k, s] of Object.entries(sayfalar)) {
+      for (const a of ALANLAR) {
+        const v = s[a];
+        if (typeof v === 'string') m.set(`${g}:${k}.${a}`, v);
+        else if (Array.isArray(v)) v.forEach((x, i) => m.set(`${g}:${k}.${a}[${i}]`, String(x)));
+      }
+    }
+  }
+  return m;
+}
+
+const defter = () => JSON.parse(fs.readFileSync(DEFTER, 'utf8')) as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
+
+describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
+  test('N0 defter dosyası var', () => {
+    expect(fs.existsSync(DEFTER)).toBe(true);
+  });
+
+  test('N1 onaysız girdiler biçimde, katalogda var, yinelenmez', () => {
+    const k = katalog();
+    const liste = defter().onaysiz.tr;
+    expect(new Set(liste).size).toBe(liste.length);
+    for (const y of liste) {
+      expect(y).toMatch(BICIM);
+      expect(k.has(y)).toBe(true);
+    }
+  });
+
+  test('N2 mühür kapsamı = katalogdaki TR ⓘ alanları', () => {
+    const k = [...katalog().keys()].sort();
+    const m = Object.keys(defter().muhur.tr).sort();
+    expect(m.filter((y) => !k.includes(y))).toEqual([]);
+    expect(k.filter((y) => !m.includes(y))).toEqual([]);
+  });
+
+  test('N3 her TR ⓘ değeri mührüyle aynı (deftere girmeden değişen 🔴)', () => {
+    const m = defter().muhur.tr;
+    const bozuk = [...katalog()].filter(([y, v]) => m[y] !== muhur(v)).map(([y]) => y);
+    expect(bozuk).toEqual([]);
+  });
+
+  test('N4 onay 14 uygulandı: 15 ONAY çıktı, 2 DÜZELT + strike ikinci yol defterde, metinler §A', () => {
+    const liste = defter().onaysiz.tr;
+    for (const y of [
+      'strike:strike.trial.nasil[3]', 'terminal:terminal.equip.prototip', 'terminal:terminal.leaderboard.nasil[1]',
+      'arena:arena.page.nasil[1]', 'arena:arena.page.nasil[2]', 'lfa:lfa.page.nasil[4]',
+      'overlay:overlay.trialunlock.nasil[1]', 'overlay:overlay.trialunlock.prototip', 'overlay:overlay.trialend.nasil[0]',
+      'overlay:overlay.trialend.prototip', 'arena:arena.page.dengeler[0]', 'arena:arena.duel.nasil[0]',
+      'lfa:lfa.focus.dengeler[0]', 'terminal:terminal.leverage.prototip',
+    ]) expect(liste).not.toContain(y);
+    for (const y of ['bar:bar.trial.prototip', 'lfa:lfa.focus.nasil[1]', 'strike:strike.trial.prototip']) expect(liste).toContain(y);
+    const k = katalog();
+    expect(k.get('bar:bar.trial.prototip')).toBe(
+      "First Strike, Paragon +30'u yalnız o strike için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
+    );
+    expect(k.get('lfa:lfa.focus.nasil[1]')).toBe(
+      "Tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok. Seans, kuşandığın klavyenin kaldıracıyla işlem yapar, kaldıraç seans başlarken sabitlenir; oyun sunucusu klavyeleri senin için açmadıysa seanslar 1x işlem yapar, yani 1 gold.",
+    );
+    // (3) ikinci başlangıç yolu — bar.trial kalıbı, EN + TR
+    expect(k.get('strike:strike.trial.prototip')).toMatch(/uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa\.$/);
+    const en = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/info/strike.icerik.json'), 'utf8')).sayfalar['strike.trial'].prototip;
+    expect(en).toMatch(/finishes the awakening, or connects after it, and only once the game server has switched the trial on for you\.$/);
+  });
+
+  test('N5 araç --denetle yeşil', () => {
+    expect(() => execFileSync('node', ['tools/sk-icerik/info-tr-onay.mjs', '--denetle'], { cwd: KOK, stdio: 'pipe' })).not.toThrow();
+  });
+});
