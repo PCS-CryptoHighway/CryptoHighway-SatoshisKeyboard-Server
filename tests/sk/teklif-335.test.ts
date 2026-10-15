@@ -80,7 +80,13 @@ describe('Blok 335 · teklif ≠ alış (KARAR 104 b)', () => {
       muhur: { tr: Record<string, string> };
     };
     for (const y of LISTE_335) expect(d.onaysiz.tr).not.toContain(y);
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 352 (KARAR 114) LASER adı 4 TR alanı yazdı → defterde tam bu 4 (`lfk-ad` L7)
+    expect(d.onaysiz.tr).toEqual([
+      'lfa:lfa.drops.nasil[0]',
+      'lfa:lfa.grade.nasil[0]',
+      'lfa:lfa.page.nasil[0]',
+      'lfa:lfa.reflex.baslik',
+    ]);
     expect(d.muhur.tr['ch:ch.item.offers.nedir']).toBe(muhur(NEDIR));
     expect(d.muhur.tr['ch:ch.item.offers.nasil[1]']).toBe(muhur(NASIL_1));
     const b = sayfa('info-tr', 'transparency', 'transparency.buyback');

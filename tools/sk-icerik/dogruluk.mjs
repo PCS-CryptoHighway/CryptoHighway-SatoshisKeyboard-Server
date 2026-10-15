@@ -2396,7 +2396,7 @@ export const DUZELTMELER = {
           'Its own board pays H2O, gold and cosmetics. Fun only; trial keyboards count.',
         ],
         sonra: [
-          'Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
+          'LASER: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
           'Focus: a timed, intense trading session locked onto one coin.',
           'The better the combo, the higher the drop chance: gold and LFK items fall.',
           'LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
@@ -2421,7 +2421,7 @@ export const DUZELTMELER = {
           'Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
         ],
         sonra: [
-          'Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
+          'LASER: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
           'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
           'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
           'Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
@@ -2430,6 +2430,35 @@ export const DUZELTMELER = {
       prototip: {
         once: 'Seeded rolls you can’t choose; the presenter can force a relic.',
         sonra: 'On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFK items; pouch gold is added to the run’s gold.',
+      },
+    },
+  },
+
+  // DERSLER KARAR 114 (Blok 352; DENETIM-ROL-SOZU-4-2026-10-16 §A + §L L1): SK LFK refleks koşusunun tek adı
+  // "LASER" (Keyboard › Workshop çipi `cip.json` laser, rota `/sk/lfk/laser/*`); "Reflex run" / "Reflex:" ikinci addı.
+  'lfa.reflex': {
+    kod: 'sk-lfk lfk.route.ts /sk/lfk/laser/start·finish · koşu türü laser · Server cip.json laser (tek kaynak, KARAR 114)',
+    alanlar: {
+      baslik: { once: 'Reflex run', sonra: 'LASER run' },
+    },
+  },
+
+  'lfa.grade': {
+    kod: 'KARAR 114: parça etiketi koşunun adı (LASER); gövde aynen',
+    alanlar: {
+      nasil: {
+        once: [
+          'Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.',
+          'Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).',
+          'S from 85%, A from 70%, B from 50%, C below.',
+          'Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing.',
+        ],
+        sonra: [
+          'LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.',
+          'Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).',
+          'S from 85%, A from 70%, B from 50%, C below.',
+          'Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing.',
+        ],
       },
     },
   },

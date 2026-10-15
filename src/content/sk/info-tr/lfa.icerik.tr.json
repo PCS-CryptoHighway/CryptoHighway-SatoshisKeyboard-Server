@@ -7,7 +7,7 @@
    "baslik": "LFK",
    "nedir": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin'de odak seansı.",
    "nasil": [
-    "Refleks: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
+    "LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
     "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş şansı artar: gold ve LFK eşyaları düşer.",
     "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
@@ -20,7 +20,7 @@
    ]
   },
   "lfa.reflex": {
-   "baslik": "Refleks koşusu",
+   "baslik": "LASER koşusu",
    "nedir": "Lazer sönmeden yanan tuşlara bas.",
    "nasil": [
     "Bir koşu 45 saniye sürer.",
@@ -49,7 +49,7 @@
    "baslik": "Düşüşler",
    "nedir": "Gold keseleri ve LFK eşyaları; kombo iyileştikçe iyileşir.",
    "nasil": [
-    "Refleks: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
+    "LASER: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
     "Şans: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
     "Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya ihtimallerini nadire, destansıya ve kalıntıya kaydırır.",
     "İlk LFK eşyanı alana dek sonraki refleks düşüş atışın kesin eşyadır (oyun içi kural). Odak seansları normal atar."
@@ -63,7 +63,7 @@
    "baslik": "Koşu notu",
    "nedir": "Kombo niteliğinin nota ve gold'a çevrilmiş hâli.",
    "nasil": [
-    "Refleks: en iyi kombonun yarısı (40'ta tam), onda üç isabet, beşte bir hız.",
+    "LASER: en iyi kombonun yarısı (40'ta tam), onda üç isabet, beşte bir hız.",
     "Odak: en iyi odak kombonun yarısı (6'da tam), onda üç kazanma oranı, beşte bir kâr (+%2'de tam).",
     "%85'ten S, %70'ten A, %50'den B, altında C.",
     "Sonda gold: S 20, A 10, B 5, C 2, artı koşu-gold güçleri. İsabetsiz ya da işlemsiz koşu hiçbir şey ödemez."

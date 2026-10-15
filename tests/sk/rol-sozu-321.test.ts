@@ -113,7 +113,13 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
   test('S7 onay 41: yeni TR satırlar ONAY → defterlerde yok; onay 48 sonrası iki defter boş (KARAR 81)', () => {
     const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] } };
     for (const y of YENI_INFO) expect(d.onaysiz.tr).not.toContain(y);
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 352 (KARAR 114) LASER adı 4 TR alanı yazdı → defterde tam bu 4 (`lfk-ad` L7)
+    expect(d.onaysiz.tr).toEqual([
+      'lfa:lfa.drops.nasil[0]',
+      'lfa:lfa.grade.nasil[0]',
+      'lfa:lfa.page.nasil[0]',
+      'lfa:lfa.reflex.baslik',
+    ]);
     expect(json('index.json').i18n.onaysiz.tr).not.toContain('m3:piyasa.board.bos');
     expect(json('index.json').i18n.onaysiz.tr).toEqual([]);
   });

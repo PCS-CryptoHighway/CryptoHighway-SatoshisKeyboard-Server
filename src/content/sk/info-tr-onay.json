@@ -2,7 +2,12 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "lfa:lfa.drops.nasil[0]",
+   "lfa:lfa.grade.nasil[0]",
+   "lfa:lfa.page.nasil[0]",
+   "lfa:lfa.reflex.baslik"
+  ]
  },
  "muhur": {
   "tr": {
@@ -839,7 +844,7 @@
    "lfa:lfa.combo.prototip": "a2c5513c2666",
    "lfa:lfa.drops.baslik": "87984fa44c82",
    "lfa:lfa.drops.dengeler[0]": "4050443f3999",
-   "lfa:lfa.drops.nasil[0]": "b6bd3669a0f0",
+   "lfa:lfa.drops.nasil[0]": "f68a2cb0e348",
    "lfa:lfa.drops.nasil[1]": "6c9a3411f8ef",
    "lfa:lfa.drops.nasil[2]": "8b534895681d",
    "lfa:lfa.drops.nasil[3]": "11f7c0131652",
@@ -855,7 +860,7 @@
    "lfa:lfa.focus.nedir": "2823ce4235a8",
    "lfa:lfa.focus.prototip": "8ec1b0fd7a2a",
    "lfa:lfa.grade.baslik": "b2473bffdfae",
-   "lfa:lfa.grade.nasil[0]": "bc0cc7b93ab7",
+   "lfa:lfa.grade.nasil[0]": "73bb5d6a886b",
    "lfa:lfa.grade.nasil[1]": "e093c8d158d7",
    "lfa:lfa.grade.nasil[2]": "c0c60801db9d",
    "lfa:lfa.grade.nasil[3]": "17cd8f511a49",
@@ -873,7 +878,7 @@
    "lfa:lfa.page.baslik": "cf6773283aa4",
    "lfa:lfa.page.dengeler[0]": "d0113a71fd3c",
    "lfa:lfa.page.dengeler[1]": "a6d47cf051c7",
-   "lfa:lfa.page.nasil[0]": "8ab404589812",
+   "lfa:lfa.page.nasil[0]": "a033bd73481e",
    "lfa:lfa.page.nasil[1]": "6de41375b94d",
    "lfa:lfa.page.nasil[2]": "255daf2888c6",
    "lfa:lfa.page.nasil[3]": "81f04ce95852",
@@ -895,7 +900,7 @@
    "lfa:lfa.powers.nasil[4]": "84d39c6a16bc",
    "lfa:lfa.powers.nedir": "169a8d12713a",
    "lfa:lfa.powers.prototip": "125f55cddc18",
-   "lfa:lfa.reflex.baslik": "03d55fb4d48e",
+   "lfa:lfa.reflex.baslik": "820e22e73039",
    "lfa:lfa.reflex.dengeler[0]": "393039eaa669",
    "lfa:lfa.reflex.nasil[0]": "4c0ebfd817f5",
    "lfa:lfa.reflex.nasil[1]": "3bb871e5a21e",

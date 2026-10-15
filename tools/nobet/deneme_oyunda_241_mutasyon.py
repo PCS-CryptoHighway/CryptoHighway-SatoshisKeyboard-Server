@@ -35,6 +35,8 @@ boş listeye döner; V4 "onay 48 geri alınır" (offers.nedir listeye döner).
 Blok 346 (onay 47 D-8 + KARAR 109/111): KEYBOARD seed EN+TR = motor (`tests/kunye/keyboard-seed-346.test.ts`;
 `resolveKeyboardMultiplier` min(level, 11010) + 1, kademe tabanları) → W1–W6 + C13. 346 eki: yorum + metadata
 (K6: `metadata.maxLevel` = 11010, docstring/blueprint 1000x 0) → W7–W9; C13 artık yorumun serbest kısmını dener.
+Blok 352 (KARAR 114): SK LFK koşusunun tek adı LASER (`tests/sk/lfk-ad.test.ts` L7; EN `dogruluk.mjs` → `cikar`,
+TR elle + defter) → X1–X6 + C14. Defter çapaları artık defterin o anki biçiminden türer (boş/dolu).
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -66,6 +68,7 @@ JEST = {
     "r321": "tests/sk/rol-sozu-321.test.ts",
     "t335": "tests/sk/teklif-335.test.ts",
     "k346": "tests/kunye/keyboard-seed-346.test.ts",
+    "lfkad": "tests/sk/lfk-ad.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -78,7 +81,11 @@ KIZ = "src/content/sk/kaynak-izi/kayit.json"
 MANIFEST = "src/content/sk/index.json"
 SITE = "src/features/app/site.route.ts"
 LANDING = "src/features/app/landing.route.ts"
-ONAYSIZ_BOS = '"onaysiz": {\n  "tr": []'
+# ⓘ defteri onay okumalarıyla boşalıp dolar (241 → 321 → 41 → 335 → 48 → 352); çapa defterin O ANKİ biçiminden
+# türer: boşsa `"tr": []`, doluysa `--yaz` biçimi `"tr": [\n   "…",` (BAŞA eklenir). Kural aynı kalır, yalnız bayt değişir.
+_DEFTER_METNI = (KOK / "src/content/sk/info-tr-onay.json").read_text(encoding="utf-8")
+ONAYSIZ_DOLU = '"onaysiz": {\n  "tr": [\n'
+ONAYSIZ_BOS = '"onaysiz": {\n  "tr": []' if '"onaysiz": {\n  "tr": []' in _DEFTER_METNI else ONAYSIZ_DOLU
 I18N_ONAYSIZ_BOS = '"onaysiz": {\n   "tr": []'
 
 
@@ -88,8 +95,18 @@ def onaysiz_ek(ad: str, bos: str = I18N_ONAYSIZ_BOS) -> str:
 
 
 def onaysiz_basa(ad: str) -> str:
-    """Boş ⓘ onaysız listesine tek ad koyan yeni bayt (onay geri alınır)."""
+    """ⓘ onaysız listesine tek ad koyan yeni bayt (onay geri alınır): boşsa tek elemanlı, doluysa BAŞA."""
+    if ONAYSIZ_BOS == ONAYSIZ_DOLU:
+        return ONAYSIZ_DOLU + f'   "{ad}",\n'
     return onaysiz_ek(ad, ONAYSIZ_BOS)
+
+
+# C3 kontrolü: listenin yazımı değişir, JSON aynı kalır (boş: `[ ]`; dolu: ilk satır aynı satıra çekilir).
+if ONAYSIZ_BOS == ONAYSIZ_DOLU:
+    _ilk = _DEFTER_METNI.split(ONAYSIZ_DOLU, 1)[1].split("\n", 1)[0]
+    C3_ESKI, C3_YENI = ONAYSIZ_DOLU + _ilk, '"onaysiz": {\n  "tr": [ ' + _ilk.strip()
+else:
+    C3_ESKI, C3_YENI = ONAYSIZ_BOS, '"onaysiz": {\n  "tr": [ ]'
 
 # (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -313,6 +330,22 @@ MUTASYONLAR = [
      " * - Keyboard level 11010 (Primal Ancient, MAX_KEYBOARD_LEVEL) → 11011x, the ceiling\n * - Keyboard level 999 (+999) → 1000x", {"k346"}),
     ("C13", "YEŞİL", "kontrol: motor docstring'inin tavan dışı satırı serbest (davranış aynı)", "src/features/leverage/deployment/deployment.service.ts",
      " * - Keyboard level 0 (Standard +0) → 1x", " * - Keyboard level 0 (Standard +0, the floor) → 1x", set()),
+    # ── Blok 352: KARAR 114 — SK LFK koşusunun tek adı LASER ──
+    ("X1", "KIRMIZI", "laser · EN ⓘ başlığı Reflex run geri (katalog elle)", f"{EN}/lfa.icerik.json",
+     '"baslik": "LASER run"', '"baslik": "Reflex run"', {"lfkad", "icerik"}),
+    ("X2", "KIRMIZI", "laser · TR ⓘ başlığı Refleks koşusu geri", f"{TR}/lfa.icerik.tr.json",
+     '"baslik": "LASER koşusu"', '"baslik": "Refleks koşusu"', {"lfkad", "defter"}),
+    ("X3", "KIRMIZI", "laser · TR büyük harf REFLEKS: etiketi (Türkçe büyük harf)", f"{TR}/lfa.icerik.tr.json",
+     '"LASER: en iyi kombonun yarısı', '"REFLEKS: en iyi kombonun yarısı', {"lfkad", "defter"}),
+    ("X4", "KIRMIZI", "laser · SK i18n'e ikinci ad girer (Reflex run)", "src/content/sk/i18n/en/ajan.json",
+     '"LFK: lit targets on my keycaps for your reflexes,', '"LFK: a Reflex run of lit targets on my keycaps for your reflexes,', {"lfkad"}),
+    ("X5", "KIRMIZI", "laser · üretici düzeltmesi Reflex: etiketine döner (katalog bayatlar)", DOG,
+     "'LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.',",
+     "'Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.',", {"icerik"}),
+    ("X6", "KIRMIZI", "yazan onaylar · 352'nin lfa.reflex.baslik alanı listeden çıkar", DEFTER,
+     ',\n   "lfa:lfa.reflex.baslik"\n', '\n', {"lfkad", "defter", "r321", "t335"}),  # JSON geçerli kalır
+    ("C14", "YEŞİL", "kontrol: küçük harf betimleme «refleks» SK i18n'de serbest (KARAR 114 c)", "src/content/sk/i18n/tr/ajan.json",
+     '"LFK: reflekslerin için tuşlarımda', '"LFK: refleks oyunu için tuşlarımda', set()),
     ("C12", "YEŞİL", "kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz)", SEED,
      "ITM_004: 'Yolundaki her şeyi ezer.',", "ITM_004: 'Yolundaki her teklifi ve alış emrini ezer.',", set()),
     ("C10", "YEŞİL", "kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı)", LANDING,
@@ -334,8 +367,8 @@ MUTASYONLAR = [
      "the unlock cinematic isn't in the game yet.",
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
      set()),
-    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (boş liste, JSON aynı)", DEFTER,
-     ONAYSIZ_BOS, '"onaysiz": {\n  "tr": [ ]',
+    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (JSON aynı; boş ya da dolu)", DEFTER,
+     C3_ESKI, C3_YENI,
      set()),
     ("C4", "YEŞİL", "kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch)", f"{EN}/ch.icerik.json",
      "Trades: every item on sale,", "Trades: every item on sale (barter stays separate),", set()),

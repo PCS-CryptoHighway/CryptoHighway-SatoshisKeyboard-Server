@@ -176,7 +176,13 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 352 (KARAR 114) LASER adı 4 TR alanı yazdı → defterde tam bu 4 (`lfk-ad` L7)
+    expect(d.onaysiz.tr).toEqual([
+      'lfa:lfa.drops.nasil[0]',
+      'lfa:lfa.grade.nasil[0]',
+      'lfa:lfa.page.nasil[0]',
+      'lfa:lfa.reflex.baslik',
+    ]);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );

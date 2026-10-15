@@ -7,7 +7,7 @@
    "zincir": "both",
    "nedir": "A Fun module in two parts: a reflex game on the keycaps and a focus session on one coin.",
    "nasil": [
-    "Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
+    "LASER: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
     "Focus: a timed, intense trading session locked onto one coin.",
     "The better the combo, the higher the drop chance: gold and LFK items fall.",
     "LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge's dice. Design, not in the game yet: converting them to NFTs with H2O.",
@@ -23,7 +23,7 @@
    ]
   },
   "lfa.reflex": {
-   "baslik": "Reflex run",
+   "baslik": "LASER run",
    "zincir": "off-chain",
    "nedir": "Press the lit keycaps before the laser fades.",
    "nasil": [
@@ -61,7 +61,7 @@
    "zincir": "off-chain",
    "nedir": "Gold pouches and LFK items, better with a better combo.",
    "nasil": [
-    "Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.",
+    "LASER: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.",
     "Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.",
     "Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.",
     "Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
@@ -79,7 +79,7 @@
    "zincir": "off-chain",
    "nedir": "Combo quality, turned into a grade and gold.",
    "nasil": [
-    "Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.",
+    "LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.",
     "Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).",
     "S from 85%, A from 70%, B from 50%, C below.",
     "Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing."
