@@ -1,5 +1,5 @@
 """SEED EŞYA AÇIKLAMASI ↔ MOTOR + TR KIVRIK KESME · MUTASYON SINAVI
-(Blok 318, 2026-10-15 · onay 37 §I b · onay 38 D-2 · DERSLER KARAR 109 + KARAR 91 orkestra eki)
+(Blok 318, 2026-10-15 · onay 37 §I b · onay 38 D-2 · DERSLER KARAR 109 + KARAR 91 ve KARAR 110 b orkestra ekleri)
 Yasak söz geri gelirse, bir kaynak tek cümleden ayrılırsa, cümledeki sayı motordan ayrılırsa, motor
 hasar okumaya başlarsa, künye sözü kayarsa ya da TR değerine kıvrık ’ dönerse nöbet bunu SÖYLEMELİ.
 Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
@@ -24,6 +24,10 @@ Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
   M19 Sefer bosDurumTr kıvrık ’ geri                      → K1 (sefer)
   M20 Gün Defteri trMetin zincirin 2. parçasında ’        → K1 (gün defteri)
   M21 hukuki istisna ölü girdi                            → K2
+  M22 Çıplak zincir TR «drop yok» geri                    → D1 (çıplak zincir)
+  M23 Gün Defteri TR «DROPLAR» (büyük harf + ek)          → D1 (gün defteri)
+  M24 etkilenmeyenlerTr 'drop'a döner                     → D3
+  M25 Çıplak zincir «ganimet» (kalıp dışı söz)            → D2
 KONTROL: K1 start.ts yorumu değişir · K2 başka eşyanın (ULTIMATE) açıklaması değişir ·
          K3 tasarım notu alanında (parkSebebi) ’ — yeşil KALMALI.
 Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/seed_aciklama_318_mutasyon.py
@@ -41,6 +45,8 @@ KOK = Path(__file__).resolve().parents[2]
 F = lambda yol: KOK / yol  # noqa: E731
 SEED_T = "tests/kunye/seed-aciklama-318.test.ts"
 KIVRIK_T = "tests/icerik/tr-kivrik-kesme-318.test.ts"
+DUSUS_T = "tests/icerik/tr-dusus-318.test.ts"
+CIPLAK = F("src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 START = F("src/seed/start.ts")
 MIGRATE = F("src/scripts/migrate-items.ts")
 MASTER = F("src/seed/master-items.seed.ts")
@@ -94,6 +100,13 @@ MUTASYONLAR = [
      "const HUKUKI_ISTISNA: Record<string, Array<[string, string]>> = {};",
      "const HUKUKI_ISTISNA: Record<string, Array<[string, string]>> = {\n  'src/features/sefer/sefer.icerik.ts': [['bosDurumTr', 'yok']],\n};",
      KIVRIK_T, r"K2 —"),
+    ("M22 çıplak zincir drop geri", CIPLAK, "düşüş yok, sıra yok", "drop yok, sıra yok", DUSUS_T,
+     r"D1 \+ D4 — src/content/ciplak-zincir"),
+    ("M23 gün defteri DROPLAR", GUN, "Sanal $ ve düşüş etkilenmiyor", "Sanal $ ve DROPLAR etkilenmiyor", DUSUS_T,
+     r"D1 \+ D4 — src/content/gun-defteri"),
+    ("M24 etkilenmeyenlerTr drop", GUN, "etkilenmeyenlerTr: ['score', '$', 'düşüş']",
+     "etkilenmeyenlerTr: ['score', '$', 'drop']", DUSUS_T, r"D3 —"),
+    ("M25 çıplak zincir ganimet", CIPLAK, "düşüş yok, sıra yok", "ganimet yok, sıra yok", DUSUS_T, r"D2 —"),
     ("K1 KONTROL start.ts yorumu", START, "  // T0-7 (2026-08-08): ULTIMATE_MASTER ve iki refinement scroll'u buraya",
      "  // T0-7 (2026-08-08) — ULTIMATE_MASTER ve iki refinement scroll'u buraya", SEED_T, None),
     ("K2 KONTROL ULTIMATE açıklaması", START, "Gold bonus on every Ultimate.'", "Gold bonus on each Ultimate.'", SEED_T, None),
@@ -122,7 +135,7 @@ def calis() -> int:
     if not url or url.rstrip("/").endswith(":6379"):
         print("⚪ REDIS_URL yok ya da 6379 — kendi kalıcılıksız Redis'inle koş (6379 ASLA)")
         return 2
-    for h in (SEED_T, KIVRIK_T):
+    for h in (SEED_T, KIVRIK_T, DUSUS_T):
         rc, c = kos(h)
         if rc != 0:
             print(f"🔴 taban kırmızı ({h}) — mutasyon anlamsız\n{c[-800:]}")
@@ -151,8 +164,9 @@ def calis() -> int:
         kotu += 0 if ok else 1
     rc1, _ = kos(SEED_T)
     rc2, _ = kos(KIVRIK_T)
-    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == 0 else '🔴'}")
-    return 1 if kotu or rc1 or rc2 else 0
+    rc3, _ = kos(DUSUS_T)
+    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == rc3 == 0 else '🔴'}")
+    return 1 if kotu or rc1 or rc2 or rc3 else 0
 
 
 if __name__ == "__main__":
