@@ -5,7 +5,7 @@ import { TAZE_MS } from '../sk-onboarding/strike.fiyat';
 
 const BINANCE_WS_URL = 'wss://stream.binance.com:9443/ws/btcusdt@trade/ethusdt@trade/solusdt@trade/jupusdt@trade/paxgusdt@trade';
 
-const TICK_RETENTION = {
+export const TICK_RETENTION = {
   '1s': 10 * 60,       // 10 dakika
   '1m': 2 * 60 * 60,   // 2 saat
   '1h': 7 * 24 * 3600, // 7 gün
