@@ -1,4 +1,4 @@
-# Blok 318 mutasyon karnesi · 2026-10-15T14:26Z · start.ts APS tek tırnak + kaçış sonrası · test-izole.sh + kalıcılıksız Redis (6379 değil)
+# Blok 318 mutasyon karnesi · 2026-10-15T14:54Z · taban a345e659 (ek 3 + skor dahil) · test-izole.sh + kalıcılıksız Redis (6379 değil)
 🔴 yakalandı · M1 start.ts APS damage (S1 —) 
 🔴 yakalandı · M2 migrate-items Limit (S1 —) 
 🔴 yakalandı · M3 TR tohum hasar (S1 —) 
@@ -24,7 +24,15 @@
 🔴 yakalandı · M23 gün defteri DROPLAR (D1 \+ D4 — src/content/gun-defteri) 
 🔴 yakalandı · M24 etkilenmeyenlerTr drop (D3 —) 
 🔴 yakalandı · M25 çıplak zincir ganimet (D2 —) 
+🔴 yakalandı · M26 EN enSaat ’ (K1 \+ K3 — src/content/gun-defteri) 
+🔴 yakalandı · M27 Sefer EN ’ (K1 \+ K3 — src/features/sefer) 
+🔴 yakalandı · M28 TR APS +%50 (S6 —) 
+🔴 yakalandı · M29 TR FIRE köz (S6 —) 
+🔴 yakalandı · M30 TR FIRE 0,2 sn (S6 —) 
+🔴 yakalandı · M31 TR OMEGATSU en az 2x (S6 —) 
+🔴 yakalandı · M32 TR FIRE noktalı ondalık (S6 —) 
+🔴 yakalandı · M33 capFull.hxp score geri (D2 —) 
 ✅ yeşil kaldı · K1 KONTROL start.ts yorumu
 ✅ yeşil kaldı · K2 KONTROL ULTIMATE açıklaması
 ✅ yeşil kaldı · K3 KONTROL tasarım notu ’
-28/28 · geri alma sonrası ✅
+36/36 · geri alma sonrası ✅
