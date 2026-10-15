@@ -4,7 +4,10 @@
  "onaysiz": {
   "tr": [
    "ch:ch.item.offers.nasil[1]",
-   "ch:ch.item.offers.nedir"
+   "ch:ch.item.offers.nedir",
+   "transparency:transparency.buyback.nasil[1]",
+   "transparency:transparency.buyback.nedir",
+   "wallet:wallet.keys.nasil[3]"
   ]
  },
  "muhur": {
@@ -1666,10 +1669,10 @@
    "transparency:transparency.buyback.baslik": "1014b97d50d0",
    "transparency:transparency.buyback.dengeler[0]": "d0a989b49b04",
    "transparency:transparency.buyback.nasil[0]": "74ebfa3893c0",
-   "transparency:transparency.buyback.nasil[1]": "49394fafa128",
+   "transparency:transparency.buyback.nasil[1]": "44d92bcfd383",
    "transparency:transparency.buyback.nasil[2]": "369fe41ffe30",
    "transparency:transparency.buyback.nasil[3]": "f74a22b0d01f",
-   "transparency:transparency.buyback.nedir": "0e232c0fa1ff",
+   "transparency:transparency.buyback.nedir": "a23270e82dda",
    "transparency:transparency.buyback.prototip": "cef0be8123ca",
    "transparency:transparency.emission.baslik": "f2ac5db1cb7e",
    "transparency:transparency.emission.dengeler[0]": "b42d8a7dfd52",
@@ -1812,7 +1815,7 @@
    "wallet:wallet.keys.nasil[0]": "7d4e58523ba5",
    "wallet:wallet.keys.nasil[1]": "a219c65e9fe0",
    "wallet:wallet.keys.nasil[2]": "9491c1780c94",
-   "wallet:wallet.keys.nasil[3]": "e796dfba8cea",
+   "wallet:wallet.keys.nasil[3]": "c80e4020dc59",
    "wallet:wallet.keys.nedir": "d6c0c1aa9482",
    "wallet:wallet.keys.prototip": "8540c757ce24",
    "wallet:wallet.nfts.baslik": "271f0d1f4c1d",

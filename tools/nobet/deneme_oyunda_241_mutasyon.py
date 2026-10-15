@@ -28,7 +28,8 @@ yine boş. L2 · L6 · L7 · Z22 · K12 · C3 boş listeye döner; Z8 "onay 41 g
 döner); Y13 i18n karşılığı (`m3:piyasa.board.bos` listeye döner).
 Blok 335 (KARAR 104 b; web 325 açığı): ⓘ `ch.item.offers` nedir · nasil[1] «teklif» (`tests/sk/teklif-335.test.ts` +
 guard T13) → ⓘ defteri yine dolu (bu 2 alan): L2 · L6 · L7 · Z22 · Z8 listeye BAŞA ekler, C3 ilk satırın yazımı;
-V1–V4 + C12 kontrol.
+V1–V4 + C12 kontrol. Onay 45 D-5: şirketin KEYS geri alımı «alış emri» (`transparency.buyback` nedir · nasil[1] +
+`wallet.keys` nasil[3]; guard T14 USDC'li satırda «teklif» 0) → V5–V8.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -273,8 +274,16 @@ MUTASYONLAR = [
     ("V3", "KIRMIZI", "teklif · büyük harf ALIŞ TEKLİFİ (Türkçe İ/Ş) yakalanır", f"{TR}/ch.icerik.tr.json",
      '"Teklif, defterde senin fiyatında', '"ALIŞ TEKLİFİ, defterde senin fiyatında', {"t335", "islemGuard", "defter"}),
     ("V4", "KIRMIZI", "yazan onaylar · 335'in yazdığı offers.nedir listeden çıkar", DEFTER,
-     '   "ch:ch.item.offers.nasil[1]",\n   "ch:ch.item.offers.nedir"\n', '   "ch:ch.item.offers.nasil[1]"\n',
+     '   "ch:ch.item.offers.nedir",\n', '',
      {"t335", "defter", "r321"}),
+    ("V5", "KIRMIZI", "geri alım · transparency nedir USDC teklif eder geri (T14)", f"{TR}/transparency.icerik.tr.json",
+     "kadarı için 1 USDC'den alış emri verir.", "kadarına 1 USDC teklif eder.", {"t335", "islemGuard", "defter"}),
+    ("V6", "KIRMIZI", "geri alım · transparency nasil[1] teklifi koyduğu geri (USDC'siz → yalnız bayt çapası)", f"{TR}/transparency.icerik.tr.json",
+     '"Satıcılar alış emrini, emirlerini verdikleri sırayla', '"Satıcılar teklifi koyduğu sırayla', {"t335", "defter"}),
+    ("V7", "KIRMIZI", "geri alım · aynı rol wallet.keys nasil[3] teklif vermesi geri (T14)", f"{TR}/wallet.icerik.tr.json",
+     "1 USDC'den alış emri vermesi.", "1 USDC teklif vermesi.", {"t335", "islemGuard", "defter"}),
+    ("V8", "KIRMIZI", "geri alım · büyük harf USDC TEKLİFİ (Türkçe İ) yakalanır", f"{TR}/transparency.icerik.tr.json",
+     "KEYS piyasasındaki 1 USDC emridir.", "KEYS piyasasındaki 1 USDC TEKLİFİDİR.", {"t335", "islemGuard", "defter"}),
     ("C12", "YEŞİL", "kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz)", SEED,
      "ITM_004: 'Yolundaki her şeyi ezer.',", "ITM_004: 'Yolundaki her teklifi ve alış emrini ezer.',", set()),
     ("C10", "YEŞİL", "kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı)", LANDING,

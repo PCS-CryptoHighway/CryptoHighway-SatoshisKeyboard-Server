@@ -27,7 +27,8 @@
  *   N9 Blok 321 (KARAR 110 L3): `overlay.dropmult.nedir` «DÜŞÜŞ KİLİTLİ» + `manip.board` nedir · nasil[1] · prototip
  *      «sonuçlanmış» yeniden yazıldı → `--yaz` dördünü listeye koydu (yazan onaylamaz; sonraki onay okuması);
  *      onay 41 (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md` §A, c3c6ef87) dördünü de ONAY'ladı → defter 0;
- *      Blok 335 (KARAR 104 b) `ch.item.offers` nedir · nasil[1] yazdı → defterde tam bu 2 (`teklif-335` B4)
+ *      Blok 335 (KARAR 104 b) `ch.item.offers` nedir · nasil[1] + onay 45 D-5 `transparency.buyback` nedir · nasil[1] ·
+ *      `wallet.keys` nasil[3] yazdı → defterde tam bu 5 (`teklif-335` B4)
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -170,12 +171,18 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       'manip:manip.board.prototip',
       'overlay:overlay.dropmult.nedir',
     ];
-    // onay 41 §A #1–#4: 4/4 ONAY → hiçbiri listede değil; liste yalnız Blok 335'in 2 alanı (tam liste çivili)
+    // onay 41 §A #1–#4: 4/4 ONAY → hiçbiri listede değil; liste yalnız Blok 335'in 5 alanı (tam liste çivili)
     for (const y of yeni) {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
-    expect(d.onaysiz.tr).toEqual(['ch:ch.item.offers.nasil[1]', 'ch:ch.item.offers.nedir']);
+    expect(d.onaysiz.tr).toEqual([
+      'ch:ch.item.offers.nasil[1]',
+      'ch:ch.item.offers.nedir',
+      'transparency:transparency.buyback.nasil[1]',
+      'transparency:transparency.buyback.nedir',
+      'wallet:wallet.keys.nasil[3]',
+    ]);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );

@@ -18,10 +18,10 @@
   },
   "transparency.buyback": {
    "baslik": "Günlük geri alım",
-   "nedir": "Tasarım, henüz oyunda değil: Şirket her gün, o günün açıklanan bütçesine kadar, dağıtılan KEYS sayısı kadarına 1 USDC teklif eder.",
+   "nedir": "Tasarım, henüz oyunda değil: Şirket her gün, o günün açıklanan bütçesine kadar, dağıtılan KEYS sayısı kadarı için 1 USDC'den alış emri verir.",
    "nasil": [
     "Alış tarafı şirketin KEYS piyasasındaki 1 USDC emridir.",
-    "Satıcılar teklifi koyduğu sırayla doldurur; aynı fiyatta kimse sıra atlamaz, şirket dahil.",
+    "Satıcılar alış emrini, emirlerini verdikleri sırayla doldurur; aynı fiyatta kimse sıra atlamaz, şirket dahil.",
     "Bütçe her gün açıklanır.",
     "Cümle “her gün açıklanan bütçeyle $1'den geri alıyoruz”dur, asla “$1 tabanı garantilidir” değil."
    ],

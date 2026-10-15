@@ -11,7 +11,8 @@
  *   S6 EN ve kod adı değişmez
  *   S7 yeni TR satırlar onaysız defterlerdeydi (KARAR 81: yazan onaylamaz); onay 41
  *      (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md` §A · §B, 10/10 ONAY) → i18n defteri boş, ⓘ defterinde
- *      yalnız Blok 335'in 2 alanı (`ch.item.offers`, sonraki onay okuması)
+ *      yalnız Blok 335'in 5 alanı (`ch.item.offers` 2 · `transparency.buyback` 2 · `wallet.keys` 1;
+ *      sonraki onay okuması)
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -113,7 +114,13 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
   test('S7 onay 41: yeni TR satırlar ONAY → defterlerde yok; ⓘ listesi yalnız 335 (KARAR 81)', () => {
     const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] } };
     for (const y of YENI_INFO) expect(d.onaysiz.tr).not.toContain(y);
-    expect(d.onaysiz.tr).toEqual(['ch:ch.item.offers.nasil[1]', 'ch:ch.item.offers.nedir']);
+    expect(d.onaysiz.tr).toEqual([
+      'ch:ch.item.offers.nasil[1]',
+      'ch:ch.item.offers.nedir',
+      'transparency:transparency.buyback.nasil[1]',
+      'transparency:transparency.buyback.nedir',
+      'wallet:wallet.keys.nasil[3]',
+    ]);
     expect(json('index.json').i18n.onaysiz.tr).not.toContain('m3:piyasa.board.bos');
     expect(json('index.json').i18n.onaysiz.tr).toEqual([]);
   });

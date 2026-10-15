@@ -43,6 +43,9 @@ Blok 335 (KARAR 104 b; web Blok 325 açığı): eşyaya verilen teklif «teklif�
   T13 TR metinde (bütün kapsamlar + landing) «alış teklif-» ailesi (alış teklifi · alış teklifleri ·
       ALIŞ TEKLİFİ) = 0. «teklif» tek başına ve «alış emri» serbest (ölçüldü 2026-10-15: kapsamda yalnız
       ⓘ `ch.item.offers` nedir · nasil[1] taşıyordu).
+  T14 (onay 45 D-5) şirketin günlük KEYS geri alımı defterdeki ALIŞ EMRİDİR (EN `urun` "KEYS/USDC order
+      book"; web `transparency:today.queue` «şirketin alış emrini»): TR'de "USDC" geçen satırda «teklif» = 0
+      (ölçüldü 2026-10-15: `transparency.buyback` nedir · nasil[1] + `wallet.keys` nasil[3]).
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -114,6 +117,8 @@ DROP = re.compile(r"\bdrop", re.IGNORECASE)
 TAP_CHAIN = re.compile(r"tap[\s\-]?chain", re.IGNORECASE)
 GERCEKLESEN = re.compile(r"ger[çÇ]ekle[şŞ](?:en|m[iİ][şŞ]|mem[iİ][şŞ])", re.IGNORECASE)
 ALIS_TEKLIF = re.compile(r"al[ıIiİ][şŞ]\s+tekl[iİıI][fv]", re.IGNORECASE)  # Türkçe ı/İ katlanmaz → açık sınıf
+USDC = re.compile(r"\bUSDC\b")
+TEKLIF = re.compile(r"tekl[iİıI][fv]", re.IGNORECASE)
 GATE_EN = re.compile(r"\bgate\b", re.IGNORECASE)
 GATE_YANLIS = re.compile(r"k[iİ]l[iİ][td]|kontrol|ge[çÇ][iİı][td]", re.IGNORECASE)  # kilit · kilidi · geçit · geçidi (ünsüz yumuşaması)
 KAPI = re.compile(r"kap[ıI]", re.IGNORECASE)
@@ -252,6 +257,8 @@ def rol_ihlalleri(yer, v):
         out.append(("T11 gerçekleşen/gerçekleşmiş → sonuçlanmış (KARAR 110 c)", yer, v))
     if ALIS_TEKLIF.search(v):
         out.append(("T13 alış teklifi → teklif · alış emri (KARAR 104 b)", yer, v))
+    if USDC.search(v) and TEKLIF.search(v):
+        out.append(("T14 geri alım USDC teklifi → alış emri (KARAR 104 b)", yer, v))
     return out
 
 
