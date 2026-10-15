@@ -68,7 +68,7 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     );
     expect(sayfa('info-tr', 'manip', 'manip.board').prototip).toBe(
       // Blok 321 (KARAR 110 c): «gerçekleşen» → «sonuçlanmış»
-      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimse bir şey sonuçlandırmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
   });
 

@@ -171,7 +171,7 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(d.onaysiz.tr).toEqual(yeni);
     for (const y of yeni) expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     expect(k.get('manip:manip.board.prototip')).toBe(
-      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimse bir şey sonuçlandırmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
   });
 

@@ -67,7 +67,7 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
     expect(b.nedir).toBe('Bugünün sonuçlanmış kâr ya da zararı sanal dolarla, yalnız gerçek işlemlerden.');
     expect((b.nasil as string[])[1]).toBe('UTC gece yarısı sıfırlanır; günün satırları sonuçlanmış sanal dolara göre sıralanır.');
     expect(b.prototip).toBe(
-      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimse bir şey sonuçlandırmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
   });
 
