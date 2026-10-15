@@ -58,7 +58,7 @@ MUTASYONLAR = [
     ("M5 TR ajan takas", TR_AJAN, "Gerçek swap bu uygulamanın", "Gerçek takas bu uygulamanın", TEST, r"Z4"),
     ("M6 kaynak izi takas", IZ, '"Swap kayma sınırı 50 bps', '"Takas kayma sınırı 50 bps', TEST, r"Z3"),
     ("M7 barter satırı kalkar", TR_CH, '"Takas: arkadaşlar arasında', '"Değiş tokuş: arkadaşlar arasında', TEST, r"Z3"),
-    ("M8 onaylı ajan satırı deftere geri girer (onay 20)", INDEX, '"tr": []', '"tr": [\n    "ajan:oyunMuGercekMi"\n   ]', ONAY, r"O1"),
+    ("M8 onaylı ajan satırı deftere geri girer (onay 20)", INDEX, '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": [\n    "ajan:oyunMuGercekMi"\n   ]', ONAY, r"O1"),
     ("M9 EN ajan değişir", EN_AJAN, "Real swaps are not part of this app.", "Real trades are not part of this app.", TEST, r"Z4"),
     ("M10 katman once bayat", KATMAN, "    once: 'On-chain record.',", "    once: 'On-chain records.',", ICERIK, r"İ1"),
     ("M11 bayat once yazmayı reddeder", KATMAN, "    once: 'On-chain record.',", "    once: 'On-chain records.',", YAZ, r"YAZILMADI"),
