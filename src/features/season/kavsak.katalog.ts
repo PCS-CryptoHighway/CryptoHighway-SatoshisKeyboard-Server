@@ -620,7 +620,7 @@ export const UYGULAMA_PENCERESI = {
   hedefSezonDurumu: 'SCHEDULED',
   canliSezonaDokunmaz: true,
   gerekce:
-    'Aktif sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR: season_2’nin ödemeli ' +
+    "Aktif sezonun ekonomisi CANLI BİR SÖZLEŞMEDİR: season_2'nin ödemeli " +
     'premium müşterisi var ve claim edilmiş ödüller var. Çatal, ZATEN CLAIM ' +
     'EDİLMİŞ bir kademenin item kodunu değiştiremez. Kural kodda da yaşıyor: ' +
     'sezonGuncellemeAlanlari başlamış sezonda yalnız zararsız alanları geçirir.',

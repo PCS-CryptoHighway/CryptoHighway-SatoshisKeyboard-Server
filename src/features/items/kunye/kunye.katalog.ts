@@ -209,7 +209,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     // KARAR 68: günlük tavan 1.000 Gold (`lfa.service.ts ULTIMATE_GOLD_GUNLUK_TAVAN`);
     // sayı metinde yazılıdır, nöbet sabitle karşılaştırır.
     sablonEN: 'Ultimate pays +{n}% Gold on top of your Virtual $ · up to 1,000 Gold a day.',
-    sablonTR: 'Ultimate, Sanal $’ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.',
+    sablonTR: "Ultimate, Sanal $'ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.",
     uyuyanEN: '',
     uyuyanTR: '',
   },

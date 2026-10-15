@@ -490,7 +490,7 @@ const GILD_COUNT: KanitRafi = {
     'İlk yaldız: GILD_THRESHOLD = 25 zincir; günlük meydan okuma hedefleri ' +
     '50–100 zincir/gün (daily-challenge.config.ts targetScore: 50,60,80,70,90,100,50) ' +
     've daily-challenge.service.ts "recordActivity(\'EXECUTE\') her Omegatsu\'da" ' +
-    'diyor ⇒ hedefini tutturan oyuncu 25’i EN HAFİF GÜNÜN YARISINDA geçer. ' +
+    "diyor ⇒ hedefini tutturan oyuncu 25'i EN HAFİF GÜNÜN YARISINDA geçer. " +
     "Ön koşul: takılı bir kimlik hattı relic'i.",
   bosDurumEN: 'NOT YET — EARNED IN USE.',
   bosDurumTR: 'HENÜZ DEĞİL — KULLANIMLA KAZANILIR.',
