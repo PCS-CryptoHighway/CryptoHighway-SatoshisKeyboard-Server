@@ -44,7 +44,7 @@ from pathlib import Path
 KOK = Path(__file__).resolve().parents[2]
 F = lambda yol: KOK / yol  # noqa: E731
 SEED_T = "tests/kunye/seed-aciklama-318.test.ts"
-KIVRIK_T = "tests/icerik/tr-kivrik-kesme-318.test.ts"
+KIVRIK_T = "tests/icerik/kivrik-kesme-318.test.ts"
 DUSUS_T = "tests/icerik/tr-dusus-318.test.ts"
 CIPLAK = F("src/content/ciplak-zincir/ciplak-zincir.yuzey.ts")
 START = F("src/seed/start.ts")
