@@ -43,7 +43,7 @@
    "prototip": "Oyun sunucusunda tutulur ve roll edilir. Her kayıt sunucunun kendi kaydettiği bir hareketten doğar; elle bildirmenin yolu yok."
   },
   "ch.activity.market": {
-   "baslik": "Pro Trading · Blockchain",
+   "baslik": "Pro İşlem · Blockchain",
    "nedir": "BTC, ETH, SOL ve PAXG'de canlı fiyat ve sanal $ ile kaldıraçlı işlem.",
    "nasil": [
     "Fiyatlar Binance'in canlı işlem akışından gelir. Canlı fiyat yoksa yer tutucu bir fiyatla pozisyon açılamaz, kapatılamaz.",
@@ -137,7 +137,7 @@
    "baslik": "Offers · Caravan",
    "nedir": "İlanlar, alış teklifleri, takas ve oyunun kendi dükkânı bir arada.",
    "nasil": [
-    "Trades: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.",
+    "İşlemler: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.",
     "Alış teklifi defterde senin fiyatında bir alış emridir; kendi ilanına teklif veremezsin. Tasarım, henüz oyunda değil: bir ilan üzerinden sana gönderilen teklifler.",
     "Emirlerin: açık alış ve satışların; iptal edebilirsin.",
     "Takas: arkadaşlar arasında eşyaya eşya teklif; para yok, anlaşmak için 30 dakika.",

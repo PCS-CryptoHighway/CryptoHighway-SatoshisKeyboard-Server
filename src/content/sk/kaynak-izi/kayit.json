@@ -6140,7 +6140,7 @@
      "sonuc": "5 sn'de BTCUSDT 6, ETHUSDT 48, SOLUSDT 1 trade mesajı",
      "sonuc_dil": {
       "en": "trade messages in 5 s: BTCUSDT 6, ETHUSDT 48, SOLUSDT 1",
-      "tr": "5 sn'de trade mesajı: BTCUSDT 6, ETHUSDT 48, SOLUSDT 1"
+      "tr": "5 sn'de işlem mesajı: BTCUSDT 6, ETHUSDT 48, SOLUSDT 1"
      }
     },
     "karar_satiri": null

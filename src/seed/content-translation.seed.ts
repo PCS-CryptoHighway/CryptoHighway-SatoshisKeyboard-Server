@@ -35,7 +35,7 @@ const ITEM_TR: Record<string, string> = {
   PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
   CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
   KEYBOARD:
-    "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.",
+    'İşlem yapmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.',
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,
   // rol sözleri KARAR 57/59: klavye · kademe · batarya; mod adı Ranked).
   SK_KEYBOARD: 'İşlem klavyen. Kademesi ve seviyesi kaldıracını belirler.',
@@ -46,7 +46,7 @@ const ITEM_TR: Record<string, string> = {
 
 const GAME_TR: Record<string, string> = {
   MINERIFT: 'Taşı kır. Ritmi koru.',
-  FIGHTARENA: 'Arenada dur. Darbe takas et.',
+  FIGHTARENA: 'Arenada dur. Darbe al, darbe ver.',
   MERGEFALL: 'Parçalar düşer. Sen onları tek parçaya döversin.',
   MARKET: 'Canlı Veri · Sanal Para · Gerçek Disiplin',
   LFA: 'Laser Focus Again — kombo için vur, laser geliştir, ödülünü topla!',

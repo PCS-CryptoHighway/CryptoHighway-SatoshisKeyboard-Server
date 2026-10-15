@@ -63,7 +63,12 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "ajan:oyunMuGercekMi",
+    "bolum:market.trade",
+    "cekmece:trade",
+    "pro:tus.realizeAll"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
