@@ -5,7 +5,7 @@
  "sayfalar": {
   "invite.page": {
    "baslik": "Davetler",
-   "nedir": "Bir arkadaşını getir; ikiniz de gold kazanın.",
+   "nedir": "Bir arkadaş getir; ikiniz de gold alırsınız.",
    "nasil": [
     "Ödül, davet edilen oyuncu gerçekten oynamaya başlayınca doğar; kaydolduğunda değil: hesabı Apple ya da Google ile bağlanır ve kodunu kabul ettikten sonra ilk gerçek oyununu oynar.",
     "Hiç oynamayan bir bot hiçbir şey kazanmaz; bir hesap da Apple ya da Google ile bağlanana kadar kendi kodunu almaz."

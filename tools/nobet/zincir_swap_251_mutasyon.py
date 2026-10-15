@@ -13,6 +13,8 @@ nöbet bunu SÖYLEMELİ. Her mutasyon KENDİ testini kırmalıdır (kırılan te
   M9  EN ajan cümlesi değişir                                 → Z4
   M10 katman `once` bayat                                     → sk_icerik_guard İ1
   M11 bayat `once` ile çıkarıcı katalog YAZMAZ                → cikar.mjs "YAZILMADI" + katalog bayt bayt aynı
+  M12 (ek) invite.page TR nedir emir kipine döner             → Z5
+  M13 (ek) invite prototip "ikiniz" cümlesi emir kipine döner  → Z5
 KONTROL: K1 katman yorumu · K2 `urun`a "off-chain" cümlesi (zincir iddiası değil) — yeşil KALMALI.
 Koşum:  DATABASE_URL=<…_test> python3 tools/nobet/zincir_swap_251_mutasyon.py  (DB'siz; test DB kilidi `_test` adı ister)
 Ortam:  `.env.test` OKUNMAZ; jest süreç ortamını kullanır.
@@ -40,6 +42,7 @@ EN_AJAN = F("src/content/sk/i18n/en/ajan.json")
 IZ = F("src/content/sk/kaynak-izi/kayit.json")
 TR_CH = F("src/content/sk/info-tr/ch.icerik.tr.json")
 INDEX = F("src/content/sk/index.json")
+TR_INVITE = F("src/content/sk/info-tr/invite.icerik.tr.json")
 KATMAN = F("tools/sk-icerik/urun-canli-dil.mjs")
 KATALOG = sorted((KOK / "src/content/sk/info").glob("*.json"))
 
@@ -59,6 +62,8 @@ MUTASYONLAR = [
     ("M9 EN ajan değişir", EN_AJAN, "Real swaps are not part of this app.", "Real trades are not part of this app.", TEST, r"Z4"),
     ("M10 katman once bayat", KATMAN, "    once: 'On-chain record.',", "    once: 'On-chain records.',", ICERIK, r"İ1"),
     ("M11 bayat once yazmayı reddeder", KATMAN, "    once: 'On-chain record.',", "    once: 'On-chain records.',", YAZ, r"YAZILMADI"),
+    ("M12 invite nedir emir kipi", TR_INVITE, "ikiniz de gold alırsınız.", "ikiniz de gold kazanın.", TEST, r"Z5"),
+    ("M13 invite prototip emir kipi", TR_INVITE, "ikiniz de bir kez 100 gold alırsınız.", "ikiniz de bir kez 100 gold alın.", TEST, r"Z5"),
     ("K1 KONTROL katman yorumu", KATMAN, "/** Katalogdaki `urun` satırlarına canlı dil",
      "/** (yorum) Katalogdaki `urun` satırlarına canlı dil", ICERIK, None),
     ("K2 KONTROL off-chain cümlesi", EN_HALL, '"urun": "' + D + 'an on-chain note and approval."',

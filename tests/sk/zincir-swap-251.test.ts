@@ -19,6 +19,8 @@
  *   Z4 `ajan:oyunMuGercekMi` TR "Gerçek swap…", EN değişmez
  *   Z5 (ek, TR onay 11 §C) ⓘ `invite.page` TR `nedir` bildirme kipi; "ikiniz" cümlesi emir değil
  *      geniş zaman 2. çoğul (`prototip` "alırsınız" ile aynı kip), ⓘ TR + i18n TR her yerde
+ *      (onaylı öneri «…kazanırsınız» TR/EN 1,43 → P3 sığma mandalı 1,30'u aşar; sığan aynı kip
+ *      «Bir arkadaş getir; ikiniz de gold alırsınız.» 1,26 — onay okumasına)
  */
 import fs from 'fs';
 import path from 'path';
@@ -132,7 +134,7 @@ describe('Blok 251 · zincir / swap metinleri', () => {
 
   it('Z5 ⓘ invite.page TR nedir bildirme kipi; "ikiniz" cümlesi geniş zaman', () => {
     const inv = JSON.parse(fs.readFileSync(path.join(KOK, 'info-tr/invite.icerik.tr.json'), 'utf8'));
-    expect((inv.sayfalar ?? inv)['invite.page'].nedir).toBe('Bir arkadaşını getir; ikiniz de gold kazanırsınız.');
+    expect((inv.sayfalar ?? inv)['invite.page'].nedir).toBe('Bir arkadaş getir; ikiniz de gold alırsınız.');
     const ihlal: string[] = [];
     const tara = (yer: string, o: unknown): void => {
       const c: Array<[string, string]> = [];
