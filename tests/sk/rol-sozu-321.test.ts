@@ -1,0 +1,116 @@
+/**
+ * ROL SÖZÜ 2 · Server Blok 321 (KARAR 110 L3; Denetim 316 `DENETIM-ROL-SOZU-2-2026-10-16.md` §A · §B · §C · §F)
+ *
+ *   S1 nöbet `tools/nobet/sk_tr_islem_sozu_guard.py` T9–T12 (Python re, UTF-8; landing kapsamı dahil):
+ *      TR'de "drop" 0 · "tap-chain" 0 · "gerçekleşen/gerçekleşmiş" 0 · gate'li seed betiminde «kapı»
+ *   S2 §A (b) seed `ITEM_TR.REFINE_MASTER` «kapı» (yalnız dosya; DB `Item.description` upsert'i Reader) —
+ *      künye aynı eşyada aynı söz
+ *   S3 §B (b) düşüş: site `/how` 04 «Düşüşler» · landing 122 «düşüş» · ⓘ `overlay.dropmult.nedir` «DÜŞÜŞ KİLİTLİ»
+ *   S4 §C (a) sonuçlanmış: i18n `m3:piyasa.board.bos` · ⓘ `manip.board` nedir · nasil[1] · prototip
+ *   S5 §F (b) dokunuş zinciri: site `/how` 01 · landing 122 · 129 (landing TR çizimi de)
+ *   S6 EN ve kod adı değişmez
+ *   S7 yeni TR satırlar onaysız defterlerde (KARAR 81: yazan onaylamaz)
+ */
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
+import { renderLanding } from '../../src/features/app/landing.route';
+
+const KOK = path.resolve(__dirname, '../..');
+const SK = path.join(KOK, 'src/content/sk');
+const json = (p: string) => JSON.parse(fs.readFileSync(path.join(SK, p), 'utf8'));
+const sayfa = (dizin: string, g: string, k: string) =>
+  json(`${dizin}/${g}.icerik${dizin === 'info-tr' ? '.tr' : ''}.json`).sayfalar[k] as Record<string, string | string[]>;
+const oku = (p: string) => fs.readFileSync(path.join(KOK, p), 'utf8');
+const seed = () => oku('src/seed/content-translation.seed.ts');
+const site = () => oku('src/features/app/site.route.ts');
+const landing = () => oku('src/features/app/landing.route.ts');
+
+const YENI_INFO = [
+  'overlay:overlay.dropmult.nedir',
+  'manip:manip.board.nedir',
+  'manip:manip.board.nasil[1]',
+  'manip:manip.board.prototip',
+];
+
+describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanmış · dokunuş zinciri', () => {
+  test('S1 nöbet temiz: drop 0 · tap-chain 0 · gerçekleşen 0 · gate = kapı', () => {
+    const r = spawnSync('python3', [path.join(KOK, 'tools/nobet/sk_tr_islem_sozu_guard.py')], { encoding: 'utf8' });
+    expect(r.stdout + r.stderr).toMatch(/ihlal 0/);
+    expect(r.stdout).toMatch(/gate 1/);
+    expect(r.status).toBe(0);
+  });
+
+  test('S2 §A seed REFINE_MASTER «kapı» (künye ile aynı söz)', () => {
+    expect(seed()).toContain(
+      "'Reforge seviye kapısını açar. O olmadan hedef seviye reforge edilemez. Kendi kapısından muaftır.'",
+    );
+    expect(DAL_KAYDI.REFINE_MASTER!.sablonTR).toContain('Kendi kapısından muaftır.');
+  });
+
+  test('S3 §B düşüş: /how 04 · landing 122 · ⓘ dropmult', () => {
+    expect(site()).toContain(
+      "\"Kazandığın şey soyut kalmaz. Düşüşler teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.\"",
+    );
+    expect(landing()).toContain(
+      "['ANTRENMAN', \"LFA — bir dokunuş zinciri dōjō'su. Kombo, düşüş, sıralama. Odak kazanılır, asla satın alınmaz.\"],",
+    );
+    expect(sayfa('info-tr', 'overlay', 'overlay.dropmult').nedir).toBe(
+      'DÜŞÜŞ KİLİTLİ: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.',
+    );
+  });
+
+  test('S4 §C sonuçlanmış: m3 board boş satırı + ⓘ manip.board 3 alan', () => {
+    expect(json('i18n/tr/m3.json')['piyasa.board.bos']).toBe('BOŞ · BUGÜN SONUÇLANMIŞ İŞLEM YOK');
+    const b = sayfa('info-tr', 'manip', 'manip.board');
+    expect(b.nedir).toBe('Bugünün sonuçlanmış kâr ya da zararı sanal dolarla, yalnız gerçek işlemlerden.');
+    expect((b.nasil as string[])[1]).toBe('UTC gece yarısı sıfırlanır; günün satırları sonuçlanmış sanal dolara göre sıralanır.');
+    expect(b.prototip).toBe(
+      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimse bir şey sonuçlandırmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+    );
+  });
+
+  test('S5 §F dokunuş zinciri: /how 01 · landing 122 · 129 · TR çizim', () => {
+    expect(site()).toContain(
+      "\"Bir dokunuş zinciri dōjō'su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir eşya ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.\"",
+    );
+    expect(landing()).toContain(
+      "['/site-assets/tr/lfa.jpg', \"LFA Core, dokunuş zinciri dōjō'su: kombo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları\"],",
+    );
+    const tr = renderLanding('tr');
+    expect(tr).toMatch(/dokunuş zinciri dōjō/);
+    expect(tr).not.toMatch(/tap-chain/i);
+    expect(tr).not.toMatch(/\bdrop/i);
+    expect(tr.includes('’')).toBe(false);
+  });
+
+  test('S6 EN ve kod adı değişmez', () => {
+    const s = site();
+    expect(s).toContain("'A tap-chain dōjō. Your combo climbs while you hold rhythm");
+    expect(s).toContain('Drops become gear, gear gets forged, forged gear goes back into the dōjō with you.');
+    const l = landing();
+    expect(l).toContain("['TRAIN', 'LFA — a tap-chain dōjō. Combos, drops, rank. Focus is earned, never bought.'],");
+    expect(l).toContain(
+      "['/site-assets/en/lfa.jpg', 'LFA Core, the tap-chain dōjō: the Begin-the-work ring, the score line and the ULTI / TAP / ONE keys'],",
+    );
+    expect(renderLanding('en')).toMatch(/tap-chain dōjō/);
+    expect(sayfa('info', 'overlay', 'overlay.dropmult').nedir).toBe(
+      "DROP LOCKED: an Ultimate locks the combo it burns in as this chain's drop multiplier.",
+    );
+    expect(json('i18n/en/m3.json')['piyasa.board.bos']).toBe('EMPTY · NO REALIZED TRADES TODAY');
+    const b = sayfa('info', 'manip', 'manip.board');
+    expect(b.nedir).toBe("Today's realized profit or loss in virtual dollars, from real trades only.");
+    expect(b.prototip).toMatch(/empty when nobody realized anything/);
+    const item = JSON.parse(oku('src/seed/item.seed.json')) as Array<{ itemCode: string; description: string }>;
+    expect(item.find((i) => i.itemCode === 'REFINE_MASTER')!.description).toBe(
+      'Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.',
+    );
+  });
+
+  test('S7 yeni TR satırlar onaysız defterlerde (KARAR 81)', () => {
+    const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] } };
+    for (const y of YENI_INFO) expect(d.onaysiz.tr).toContain(y);
+    expect(json('index.json').i18n.onaysiz.tr).toContain('m3:piyasa.board.bos');
+  });
+});

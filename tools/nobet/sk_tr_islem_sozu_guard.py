@@ -27,6 +27,17 @@ Blok 289 eki 3 (orkestra KARARI, KARAR 105 ruhu): T8 site metninde (EN + TR; `/f
   oyuncuya `foundersBody` ile çizilir) eşya KODU `\b[A-Z]+_[A-Z_]+\b` = 0 → katalog adı
   ("Fire Master" · "Keyboard" · "Refine Master"). İstisna yok. EN satırlarında yalnız T8 koşar.
 Onay 32 eki (orkestra KARARI, KARAR 94): T7 "item" = 0 seed (ITEM_TR/GAME_TR) kapsamına da genişler.
+Blok 321 (KARAR 110 L3; Denetim 316 `DENETIM-ROL-SOZU-2-2026-10-16.md` §A · §B · §C · §F):
+  T9  (b) loot "drop" TR'de «düşüş / düşer»: TR oyuncu metninde (bütün kapsamlar + landing) "drop"
+      ailesi (drop · Drop'lar · Droplar · DROP) = 0. Kod/anahtar adı değer değil, taranmaz.
+  T10 (f) "tap-chain" TR'de «dokunuş zinciri»: TR metinde (bütün kapsamlar + landing) = 0.
+  T11 (c) Realized PnL = Settled = «sonuçlanmış»: TR metinde "gerçekleşen / gerçekleşmiş /
+      gerçekleşmemiş" = 0 (T4'ün serbest bıraktığı sıfat artık bu rolde «sonuçlanmış»; ölçüldü
+      2026-10-16: kapsamda yalnız realized rolünde 4 satır vardı, başka anlamı 0).
+  T12 (a) gate TR'de «kapı»: seed `ITEM_TR` betiminin EN'i (`item.seed.json`) "gate" taşıyorsa TR'de
+      «kilit / kontrol / geçit» 0 ve «kapı» var (künye REFINE_MASTER zaten «kapı»; aynı eşya, aynı söz).
+  Landing (`src/features/app/landing.route.ts` `tr: {…}` bloğu) site kuralıyla taranır
+  (T1 · T2 · T3 · T5 · T6 · T7 · T9 · T10 · T11; EN satırında yalnız T8).
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -39,7 +50,8 @@ Onay 32 eki (orkestra KARARI, KARAR 94): T7 "item" = 0 seed (ITEM_TR/GAME_TR) ka
   kunye      src/features/items/kunye/kunye.katalog.ts — `<ad>TR:` / `TR:` dize değerleri
              (yalnız T5 · T6; T1–T4 de koşar)
   site       src/features/app/site.route.ts — `  tr: {` … `  },` bloklarındaki dize değerleri
-             (T1 · T2 · T3 · T5 · T6 · T7; T4 koşmaz)
+             (T1 · T2 · T3 · T5 · T6 · T7 · T9 · T10 · T11; T4 koşmaz)
+  landing    src/features/app/landing.route.ts — `  tr: {` bloğu, site kuralıyla (Blok 321)
 ⚠ Kapsam DIŞI (ölçülmedi, nöbet tutmaz): `src/content/*/*.icerik.ts` TR dizeleri
   (alan yapısı EN/TR/iç not karışık; Denetim 274 elle saydı: oyuncu satırı 0).
 
@@ -78,6 +90,8 @@ SITE = KOK / "src/features/app/site.route.ts"
 KAYNAK_IZI = KOK / "src/content/sk/kaynak-izi/kayit.json"
 TRAIN = KOK / "src/content/sk/train/dersler"
 KUNYE = KOK / "src/features/items/kunye/kunye.katalog.ts"
+LANDING = KOK / "src/features/app/landing.route.ts"
+ITEM_EN = KOK / "src/seed/item.seed.json"
 
 ALANLAR = ("baslik", "nedir", "nasil", "prototip", "dengeler")
 
@@ -90,6 +104,13 @@ REALIZE = re.compile(r"realiz|ger[çÇ]ekle[şŞ]t[iİ]r", re.IGNORECASE)
 DOV = re.compile(r"d[öÖ]v", re.IGNORECASE)
 KIVRIK = "\u2019"
 ITEM = re.compile(r"\b[iİ]tem", re.IGNORECASE)
+# Blok 321 (KARAR 110). Türkçe İ elle sınıfta (re.IGNORECASE İ ↔ i katlamaz; Ç/Ş katlar).
+DROP = re.compile(r"\bdrop", re.IGNORECASE)
+TAP_CHAIN = re.compile(r"tap[\s\-]?chain", re.IGNORECASE)
+GERCEKLESEN = re.compile(r"ger[çÇ]ekle[şŞ](?:en|m[iİ][şŞ]|mem[iİ][şŞ])", re.IGNORECASE)
+GATE_EN = re.compile(r"\bgate\b", re.IGNORECASE)
+GATE_YANLIS = re.compile(r"k[iİ]l[iİ]t|kontrol|ge[çÇ][iİı]t|ge[çÇ][iİı]d", re.IGNORECASE)
+KAPI = re.compile(r"kap[ıI]", re.IGNORECASE)
 
 MARKA = ("TradingView", "Trading MCP")
 API_SABITI = {
@@ -191,8 +212,8 @@ def kunye_satirlari():
         yield f"kunye:{ad}@{satir}", m.group(2)[1:-1].replace("\\'", "'").replace('\\"', '"')
 
 
-def site_satirlari(dil: str = "tr", onek: str = "site"):
-    metin = SITE.read_text(encoding="utf-8")
+def site_satirlari(dil: str = "tr", onek: str = "site", dosya: Path | None = None):
+    metin = (dosya or SITE).read_text(encoding="utf-8")
     for blok in re.finditer(rf"^  {dil}: \{{\n(.*?)^  \}},", metin, re.M | re.S):
         for m in re.finditer(DIZE, blok.group(1)):
             satir = metin.count("\n", 0, blok.start(1) + m.start()) + 1
@@ -203,16 +224,38 @@ ESYA_KODU = re.compile(r"\b[A-Z]+_[A-Z_]+\b")
 
 
 T56_KAPSAM = ("kunye:", "seed:", "site:")
+SITE_TR = ("site:", "landing:")
+SITE_EN = ("site-en:", "landing-en:")
+
+
+def gate_ciftleri():
+    """Seed ITEM_TR ↔ item.seed.json EN: EN'i "gate" taşıyan betimler (T12)."""
+    en = {i["itemCode"]: i["description"] for i in json.loads(ITEM_EN.read_text(encoding="utf-8"))}
+    tr = {y.split(".", 1)[1]: v for y, v in seed_satirlari() if y.startswith("seed:ITEM_TR.")}
+    return [(f"seed:ITEM_TR.{k}", tr[k]) for k, e in sorted(en.items()) if k in tr and GATE_EN.search(e)]
+
+
+def rol_ihlalleri(yer, v):
+    """Blok 321 (KARAR 110) — bütün TR kapsamlarında (site + landing dahil)."""
+    out = []
+    if DROP.search(v):
+        out.append(("T9 drop → düşüş (KARAR 110 b)", yer, v))
+    if TAP_CHAIN.search(v):
+        out.append(("T10 tap-chain → dokunuş zinciri (KARAR 110 f)", yer, v))
+    if GERCEKLESEN.search(v):
+        out.append(("T11 gerçekleşen/gerçekleşmiş → sonuçlanmış (KARAR 110 c)", yer, v))
+    return out
 
 
 def ihlaller(satirlar):
     out = []
     for yer, v in satirlar:
-        if yer.startswith(("site:", "site-en:")) and ESYA_KODU.search(v):
+        if yer.startswith(SITE_TR + SITE_EN) and ESYA_KODU.search(v):
             out.append(("T8 site eşya kodu → katalog adı (KARAR 105)", yer, v))
-        if yer.startswith("site-en:"):  # EN yalnız T8
+        if yer.startswith(SITE_EN):  # EN yalnız T8
             continue
-        if yer.startswith("site:"):  # site: T1 · T2 · T3 · T5 · T6 · T7 (T4 yok)
+        out.extend(rol_ihlalleri(yer, v))
+        if yer.startswith(SITE_TR):  # site + landing: T1 · T2 · T3 · T5 · T6 · T7 (T4 yok)
             if TRADE.search(v):
                 out.append(("T1 site trade/trading/trader", yer, v))
             if ALIM_SATIM.search(v):
@@ -247,13 +290,14 @@ def ihlaller(satirlar):
 
 
 def main() -> int:
-    for p in (I18N_TR, INFO_TR, SEED, KAYNAK_IZI, TRAIN, KUNYE, SITE):
+    for p in (I18N_TR, INFO_TR, SEED, KAYNAK_IZI, TRAIN, KUNYE, SITE, LANDING, ITEM_EN):
         if not p.exists():
             print(f"⚪ ÖLÇÜLEMEDİ: {p.relative_to(KOK)} yok")
             return 2
     satirlar = [
         *i18n_satirlari(), *info_satirlari(), *seed_satirlari(), *kaynak_izi_satirlari(), *train_satirlari(),
         *kunye_satirlari(), *site_satirlari(), *site_satirlari("en", "site-en"),
+        *site_satirlari("tr", "landing", LANDING), *site_satirlari("en", "landing-en", LANDING),
     ]
     kunye_say = sum(1 for y, _ in satirlar if y.startswith("kunye:"))
     if kunye_say < 20:  # ölçüldü 2026-10-15: 28 TR dizesi; ayrıştırıcı kırılırsa sessiz geçmesin
@@ -264,10 +308,22 @@ def main() -> int:
     if site_say < 30 or site_en_say < 30:  # ölçüldü 2026-10-15: üç sayfanın TR dizeleri; ayrıştırıcı kırılırsa sessiz geçmesin
         print(f"⚪ ÖLÇÜLEMEDİ: site TR {site_say} / EN {site_en_say} dize (< 30) — ayrıştırıcı kırık")
         return 2
+    landing_say = sum(1 for y, _ in satirlar if y.startswith("landing:"))
+    landing_en_say = sum(1 for y, _ in satirlar if y.startswith("landing-en:"))
+    if landing_say < 30 or landing_en_say < 30:  # ölçüldü 2026-10-16: TR 42 / EN 44 dize
+        print(f"⚪ ÖLÇÜLEMEDİ: landing TR {landing_say} / EN {landing_en_say} dize (< 30) — ayrıştırıcı kırık")
+        return 2
+    gate = gate_ciftleri()
+    if not gate:  # ölçüldü 2026-10-16: REFINE_MASTER (EN "level gate"); eşleşme 0 = ayrıştırıcı kırık
+        print("⚪ ÖLÇÜLEMEDİ: seed'de EN'i gate taşıyan betim 0 — item.seed.json ↔ ITEM_TR eşleşmedi")
+        return 2
     yerler = {y for y, _ in satirlar}
     # İstisna adı tuttuğu yeri bulamıyorsa liste bayatlamıştır (yer silinmiş/yeniden adlanmış).
     bayat = sorted((set(API_SABITI) | BARTER | set(DOV_MECAZ)) - yerler)
     hata = ihlaller(satirlar)
+    for yer, v in gate:
+        if GATE_YANLIS.search(v) or not KAPI.search(v):
+            hata.append(("T12 gate → kapı (KARAR 110 a)", yer, v))
     for kural, yer, v in hata:
         print(f"🔴 {kural} · {yer} · {v}")
     for y in bayat:
@@ -275,7 +331,8 @@ def main() -> int:
     acik_251 = sorted(y for y, v in satirlar if BLOK_251.get(y) == v)
     print(
         f"{'✅' if not hata and not bayat else '🔴'} TR işlem sözü (KARAR 103): {len(satirlar)} satır tarandı (TR + site EN) · "
-        f"ihlal {len(hata)} · künye TR {kunye_say} · site TR {site_say} · site EN {site_en_say} · Blok 251 istisnası açık {len(acik_251)}"
+        f"ihlal {len(hata)} · künye TR {kunye_say} · site TR {site_say} · site EN {site_en_say} · "
+        f"landing TR {landing_say} · landing EN {landing_en_say} · gate {len(gate)} · Blok 251 istisnası açık {len(acik_251)}"
     )
     return 0 if not hata and not bayat else 1
 
