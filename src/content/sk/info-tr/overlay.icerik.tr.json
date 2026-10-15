@@ -16,10 +16,10 @@
    "prototip": "Her ekranda oynar. PnL oyun sunucusunun kendi kapanışıdır."
   },
   "overlay.realize": {
-   "baslik": "Realize onayı",
-   "nedir": "Bir pozisyon realize edilince ya da ödül düşünce oynayan kısa onay.",
+   "baslik": "Kapanış onayı",
+   "nedir": "Bir pozisyon kapanınca ya da ödül düşünce oynayan kısa onay.",
    "nasil": [
-    "Her kapanışta aynı onay: pozisyon listesinden, Realize All'dan, cüzdandan ya da canlı güncellemeden.",
+    "Her kapanışta aynı onay: pozisyon listesinden, Tüm Pozisyonları Kapat düğmesinden, cüzdandan ya da canlı güncellemeden.",
     "Her onay tek ses çalar: sessiz, hafif bir titreşim, ödül sesi ya da PnL merdiveni."
    ],
    "prototip": "Her ekranda oynar; Classic'te de Satoshi's Keyboard'da da."

@@ -185,7 +185,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     oku: level => 10 + level,
     etkiliMi: level => level > 0,
     sablonEN: 'Omegatsu phase base rises from 10x to {n}x.',
-    sablonTR: 'Omegatsu faz tabanı 10x’ten {n}x’e çıkar.',
+    sablonTR: "Omegatsu faz tabanı 10x'ten {n}x'e çıkar.",
     uyuyanEN: 'Phase base stays at 10x here. Every rung adds exactly one.',
     uyuyanTR: 'Faz tabanı burada 10x kalıyor. Her basamak tam olarak bir ekliyor.',
   },
@@ -209,7 +209,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     // KARAR 68: günlük tavan 1.000 Gold (`lfa.service.ts ULTIMATE_GOLD_GUNLUK_TAVAN`);
     // sayı metinde yazılıdır, nöbet sabitle karşılaştırır.
     sablonEN: 'Ultimate pays +{n}% Gold on top of your Virtual $ · up to 1,000 Gold a day.',
-    sablonTR: 'Ultimate, Sanal $’ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.',
+    sablonTR: "Ultimate, Sanal $'ının üstüne +%{n} Gold öder · günde en çok 1.000 Gold.",
     uyuyanEN: '',
     uyuyanTR: '',
   },
@@ -247,9 +247,9 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     oku: level => level,
     etkiliMi: level => level > 0,
     sablonEN: 'Reforges anything standing at +{n} or below. It is exempt from its own gate.',
-    sablonTR: '+{n} ve altındaki her parçayı dövebilir. Kendi kapısından muaftır.',
+    sablonTR: '+{n} ve altındaki her parçayı reforge edebilir. Kendi kapısından muaftır.',
     uyuyanEN: 'It reforges only what stands at +0 — and itself, which is exempt.',
-    uyuyanTR: 'Yalnız +0’da duranı döver — bir de kendini, o kapıdan muaf.',
+    uyuyanTR: "Yalnız +0'da duranı reforge eder — bir de kendini, o kapıdan muaf.",
   },
 };
 

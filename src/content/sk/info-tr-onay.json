@@ -2,7 +2,15 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "ch:ch.activity.streak.nasil[0]",
+   "ch:ch.pro.actions.nasil[2]",
+   "ch:ch.pro.actions.nasil[3]",
+   "manip:manip.board.prototip",
+   "overlay:overlay.realize.baslik",
+   "overlay:overlay.realize.nasil[0]",
+   "overlay:overlay.realize.nedir"
+  ]
  },
  "muhur": {
   "tr": {
@@ -339,7 +347,7 @@
    "ch:ch.activity.setbonus.nedir": "4aa0e64e50e4",
    "ch:ch.activity.setbonus.prototip": "ab41cacab3c6",
    "ch:ch.activity.streak.baslik": "96d86a599e49",
-   "ch:ch.activity.streak.nasil[0]": "040fe2e2d68b",
+   "ch:ch.activity.streak.nasil[0]": "87759ee169e4",
    "ch:ch.activity.streak.nasil[1]": "226e895e9af1",
    "ch:ch.activity.streak.nasil[2]": "3e9e16261422",
    "ch:ch.activity.streak.nasil[3]": "bc913cd6cb9a",
@@ -378,8 +386,8 @@
    "ch:ch.pro.actions.baslik": "bafae3680c54",
    "ch:ch.pro.actions.nasil[0]": "89294cd5f580",
    "ch:ch.pro.actions.nasil[1]": "70680c7a2be1",
-   "ch:ch.pro.actions.nasil[2]": "4db256a576d9",
-   "ch:ch.pro.actions.nasil[3]": "a602fc6eed17",
+   "ch:ch.pro.actions.nasil[2]": "5e88ccd572bd",
+   "ch:ch.pro.actions.nasil[3]": "ded5c8375d65",
    "ch:ch.pro.actions.nedir": "cc6085b8edd1",
    "ch:ch.pro.actions.prototip": "e2bf378607ad",
    "ch:ch.pro.barbell.baslik": "ba79001dce49",
@@ -917,7 +925,7 @@
    "manip:manip.board.nasil[2]": "2fedf9defb5b",
    "manip:manip.board.nasil[3]": "82265ae8c69f",
    "manip:manip.board.nedir": "4dfbe1445e34",
-   "manip:manip.board.prototip": "2fa5154e0210",
+   "manip:manip.board.prototip": "f7da2a996f51",
    "manip:manip.book.baslik": "272054ec71e2",
    "manip:manip.book.dengeler[0]": "e2e21f51e068",
    "manip:manip.book.nasil[0]": "956202f7c7d8",
@@ -1186,10 +1194,10 @@
    "overlay:overlay.pushdeeplink.nasil[1]": "3aa805cb4acc",
    "overlay:overlay.pushdeeplink.nedir": "42caa1181bae",
    "overlay:overlay.pushdeeplink.prototip": "00b31913d6e5",
-   "overlay:overlay.realize.baslik": "53cad3e3a985",
-   "overlay:overlay.realize.nasil[0]": "f9456a81ad8b",
+   "overlay:overlay.realize.baslik": "881a5e274427",
+   "overlay:overlay.realize.nasil[0]": "a1543ce1f25d",
    "overlay:overlay.realize.nasil[1]": "1b8b4f7d8501",
-   "overlay:overlay.realize.nedir": "7a6d3ad17c3b",
+   "overlay:overlay.realize.nedir": "faaf87cb645c",
    "overlay:overlay.realize.prototip": "b222df0ea9df",
    "overlay:overlay.realtx.baslik": "4ecb7db9c522",
    "overlay:overlay.realtx.nasil[0]": "8ea28bf95cf2",
