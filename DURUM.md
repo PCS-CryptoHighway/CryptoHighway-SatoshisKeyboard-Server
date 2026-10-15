@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-10-15 · Blok 289 — realize ⓘ 7 alan (KARAR 104 c) + künye TR (KARAR 57 f · 91) · dal `sk-server-241` 6874463d'den · Opus 5.5 · High · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ** · SÜRÜYOR
+- **🔴** `24a53bc7` nöbet `sk_tr_islem_sozu_guard` T4 (TR oyuncu metninde realize/gerçekleştir 0) · T5 (künye TR "döv" 0) · T6 (künye TR kıvrık ’ 0) + `tests/sk/realize-kunye-289.test.ts` Z1–Z5 → 12 ihlal (ⓘ 7 · döv 2 · ’ 3); Z1 Z2 Z4 Z5 kırmızı, Z3 (EN) yeşil.
+
 ## 2026-10-15 · Blok 241 eki 3 — KARAR 103 L3 (TR "trade" sözü) + orkestra eki (ajan · realizeAll) + onay 20 · dal `sk-server-241` 517c5f9c'den · Opus 5.5 · High · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **🔴** `b4547f8a` nöbet `tools/nobet/sk_tr_islem_sozu_guard.py` (Python re, UTF-8; Server TR oyuncu metni: i18n · ⓘ · seed `ITEM_TR`/`GAME_TR` · kaynak izi oyuncu alanları · Train) + `tests/sk/islem-sozu-241.test.ts` K1–K4 → 9 ihlal (Denetim 274 S1–S8 + kaynak izi FKWJ4FXX). `409f70fc` 🔴 K5 (orkestra eki).
 - **(1) KARAR 103** `ab61d230` (EN değişmedi): i18n `cekmece.trade` «İŞLEM» · `bolum.market.trade` «PİYASA · İŞLEM» · ⓘ `ch.activity.market.baslik` «Pro İşlem · Blockchain» · `ch.item.offers.nasil[0]` «İşlemler: …» · `mf.speed.dengeler[0]` «…oyuncuların…» · `terminal.costs.nasil[4]` «Yeni oyuncuları…» · seed `ITEM_TR.KEYBOARD` «İşlem yapmak için 3. yuvaya kuşan. …» · `GAME_TR.FIGHTARENA` «Arenada dur. Darbe al, darbe ver.» (yalnız dosya; **DB upsert Reader**) · **defter dışı bulgu:** kaynak izi `FKWJ4FXX` `sonuc_dil.tr` «5 sn'de işlem mesajı: …» (oyuncuya `olcum.sonuc` olarak gider; araştırma kaydı `sonuc` dokunulmadı).
