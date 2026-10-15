@@ -116,7 +116,10 @@ describe('GET /market/chart — tekrarlanan query anahtarı (public sınır)', (
 
     expect(res.status).toBe(200);
     expect(res.body.data).toEqual(TICK_SERISI);
-    expect(redisZRange).toHaveBeenCalledWith('market:ticks:BTC:1m', 0, -1);
+    // Blok 256: küme skora göre, yalnız saklama penceresi (1m = 2 sa) okunur.
+    expect(redisZRange).toHaveBeenCalledWith('market:ticks:BTC:1m', expect.any(Number), expect.any(Number), { BY: 'SCORE' });
+    const [, enAz, enCok] = redisZRange.mock.calls[0];
+    expect(enCok - enAz).toBe(2 * 60 * 60 * 1000);
     expect(axiosGet).not.toHaveBeenCalled();
   });
 

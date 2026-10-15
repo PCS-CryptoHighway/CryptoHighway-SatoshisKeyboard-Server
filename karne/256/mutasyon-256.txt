@@ -1,0 +1,9 @@
+# Blok 256 — /market/chart tik penceresi · tests/market/chart-pencere-256.test.ts
+# Her mutasyon market.service.ts'te, ardından yedekten geri (cmp doğrulandı). Gerçek Redis (kendi örneği).
+taban ea19371e                      → Tests: 5 failed, 1 passed (W4 boş küme tabanda da yeşil)
+temiz (256)                         → Tests: 6 passed
+M1 eski hâl: tüm küme (0, -1)       → Tests: 5 failed, 1 passed
+M2 alt sınır yok (0..şimdi)         → Tests: 5 failed, 1 passed
+M3 her aralığa sabit 2 sa           → Tests: 2 failed, 4 passed (W3 1s + 1h)
+M4 saniye/ms karışıklığı            → Tests: 4 failed, 2 passed
+mutasyon 4/4

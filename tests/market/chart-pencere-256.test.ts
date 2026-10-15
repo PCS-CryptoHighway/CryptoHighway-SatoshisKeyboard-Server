@@ -39,7 +39,8 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  for (const iv of ARALIKLAR) await redisClient.del(anahtar(iv));
+  // Ortak teardown istemciyi bizden önce kapatabilir; açıksa kendi anahtarlarımızı temizle.
+  if (redisClient.isOpen) for (const iv of ARALIKLAR) await redisClient.del(anahtar(iv));
 });
 
 describe('Blok 256 · /market/chart yalnız saklama penceresindeki tiki verir', () => {
