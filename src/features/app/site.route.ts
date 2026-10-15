@@ -77,7 +77,7 @@ const HOW = {
   tr: {
     title: 'Nasıl çalışır — CryptoHighway',
     metaDesc:
-      'Odak LFA’da antrene edilir, canlı BTC/ETH/SOL/JUP/PAXG fiyatlarında test edilir ve gerçekten kuşandığın teçhizata dönüşür. Mekanizma, adım adım.',
+      "Odak LFA'da antrene edilir, canlı BTC/ETH/SOL/JUP/PAXG fiyatlarında test edilir ve gerçekten kuşandığın teçhizata dönüşür. Mekanizma, adım adım.",
     ogTitle: 'CryptoHighway — tek döngü, dört dönüş.',
     h1: 'Tek döngü. Dört dönüş.',
     lede:
@@ -86,7 +86,7 @@ const HOW = {
       [
         '01',
         'ANTRENMAN — LFA',
-        'Bir tap-chain dōjō’su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir item ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.',
+        "Bir tap-chain dōjō'su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir item ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.",
       ],
       [
         '02',
@@ -101,7 +101,7 @@ const HOW = {
       [
         '04',
         'TAŞI — teçhizat ve kimlik',
-        'Kazandığın şey soyut kalmaz. Drop’lar teçhizata dönüşür, teçhizat dövülür, dövülen teçhizat seninle dōjō’ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.',
+        "Kazandığın şey soyut kalmaz. Drop'lar teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.",
       ],
     ],
     factHead: 'Herkesin sorduğu kısım',
@@ -150,7 +150,7 @@ const HONEST = {
   tr: {
     title: 'Dürüst kısım — CryptoHighway',
     metaDesc:
-      'Yatırma yok, çekme yok, nakde çevirme yok. Canlı fiyatlar, sanal bakiyeler. CryptoHighway’de paranın aldığı ve alamadığı şeyler.',
+      "Yatırma yok, çekme yok, nakde çevirme yok. Canlı fiyatlar, sanal bakiyeler. CryptoHighway'de paranın aldığı ve alamadığı şeyler.",
     ogTitle: 'CryptoHighway — paranın burada alamadığı şeyler.',
     h1: 'Dürüst kısım.',
     lede:

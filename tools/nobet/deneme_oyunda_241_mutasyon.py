@@ -14,7 +14,8 @@ Blok 241 eki 3 (KARAR 103 + onay 20): K1–K12 TR işlem sözü (`tests/sk/islem
 `tools/nobet/sk_tr_islem_sozu_guard.py`, Python re) · L6 onay 20 geri alınır · C4/C5 kontrol.
 Onay 25 (10/10 ONAY): K12 boş i18n listesine, L7 onay 25 geri alınır. Blok 289: Z1–Z9 realize = kapat ·
 künye TR (`tests/sk/realize-kunye-289.test.ts` + guard T4–T6) · C6 kontrol; L2 · L6 · L7 · C3 çapası 289'un
-7 alanlı listesine (`"tr": [` başına ekler; C3 ilk iki satırın sırası).
+7 alanlı listesine (`"tr": [` başına ekler; C3 ilk iki satırın sırası). Blok 289 eki: Z10–Z13 seed + site
+T5 · T6 · C7 kontrol.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -50,6 +51,7 @@ I18N = "src/content/sk/i18n/tr"
 SEED = "src/seed/content-translation.seed.ts"
 KIZ = "src/content/sk/kaynak-izi/kayit.json"
 MANIFEST = "src/content/sk/index.json"
+SITE = "src/features/app/site.route.ts"
 
 # (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -165,6 +167,17 @@ MUTASYONLAR = [
      '   "overlay:overlay.realize.baslik",\n', '', {"realize"}),
     ("Z9", "KIRMIZI", "realize · i18n TR'ye Realize Et girer (T4 i18n kapsamı)", f"{I18N}/pro.json",
      '"Tümünü Kapat"', '"Tümünü Realize Et"', {"islem", "islemGuard"}),
+    # ── Blok 289 eki: T5 · T6 seed + site kapsamı ──
+    ("Z10", "KIRMIZI", "seed · REFINE_MASTER dövülemez geri", SEED,
+     "hedef seviye reforge edilemez.", "hedef seviye dövülemez.", {"realize", "islem", "islemGuard"}),
+    ("Z11", "KIRMIZI", "site · /how adım 04 teçhizat dövülür geri", SITE,
+     "teçhizat reforge edilir,", "teçhizat dövülür,", {"realize", "islem", "islemGuard"}),
+    ("Z12", "KIRMIZI", "site · /honest TR kıvrık kesme geri", SITE,
+     "CryptoHighway'de paranın", "CryptoHighway\u2019de paranın", {"realize", "islem", "islemGuard"}),
+    ("Z13", "KIRMIZI", "istisna dar · ITM_003 mecaz değeri değişince istisna düşer", SEED,
+     "'Sokakta dövülmüş. Sade. Etkili.'", "'Sokakta dövülmüş. Sade.'", {"realize", "islem", "islemGuard"}),
+    ("C7", "YEŞİL", "kontrol: site EN forge sözü serbest (T5 · T6 yalnız TR blokları)", SITE,
+     "'FEEL — it hurts more',", "'FEEL — it hurts more, forged',", set()),
     ("C6", "YEŞİL", "kontrol: realized sıfatı «gerçekleşen» künye TR'de serbest (T4 dar)", "src/features/items/kunye/kunye.katalog.ts",
      "vurduğun sayıyı asla.", "vurduğun gerçekleşen sayıyı asla.", set()),
     ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",

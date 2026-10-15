@@ -26,7 +26,7 @@ const ITEM_TR: Record<string, string> = {
   ITM_010: 'Kazığı çakar. İade yok.',
   ITM_011: 'İlk ışığı taşıyan mızrak.',
   REFINE_MASTER:
-    'Refinement seviye kilidini açar. O olmadan hedef seviye dövülemez. Kendisi kilitten muaftır.',
+    'Reforge seviye kilidini açar. O olmadan hedef seviye reforge edilemez. Kendisi kilitten muaftır.',
   ITM_013: 'Karşı sinyali karıştırır.',
   ATACK_MASTER: 'Tüm kombo hasarını geliştirme seviyesi kadar yükseltir.',
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
