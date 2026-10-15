@@ -119,7 +119,7 @@ const COPY = {
     formNoteLink: 'Gizlilik Politikası',
     howHead: 'TEK OYUN. ÜÇ ODA.',
     how: [
-      ['ANTRENMAN', 'LFA — bir tap-chain dōjō’su. Kombo, drop, sıralama. Odak kazanılır, asla satın alınmaz.'],
+      ['ANTRENMAN', "LFA — bir tap-chain dōjō'su. Kombo, drop, sıralama. Odak kazanılır, asla satın alınmaz."],
       ['TEST', 'Terminal — canlı BTC / ETH / SOL / JUP / PAXG fiyatlarında sanal dolarla pozisyonlar. Mekanik gerçek; para sanal.'],
       ['FARK', 'Sonra gerçek fiyatların yarattığı farkı hissedersin. Dersin tamamı bu — ve yukarıdaki 1. Kural.'],
     ],

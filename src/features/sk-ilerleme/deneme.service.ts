@@ -244,7 +244,7 @@ const REPLAY_HATASI = {
   'no-wallet': hesapGerekli,
   'not-started': () => new HttpError(409, 'The trial has not started', undefined, 'TRIAL_NOT_STARTED'),
   busy: () => new HttpError(409, 'A trial keyboard is still out', undefined, 'TRIAL_BUSY'),
-  used: () => new HttpError(409, 'Today’s replay is used', undefined, 'REPLAY_USED'),
+  used: () => new HttpError(409, "Today's replay is used", undefined, 'REPLAY_USED'),
 } as const;
 
 /** Rehberden replay: günde bir (toplam), 5 dk, kuşanılı. */

@@ -7,3 +7,11 @@ M2 sefer.empty kıvrık geri           → Tests: 2 failed, 2 passed
 M3 algılayıcıdan "it’s okay" silindi → Tests: 1 failed, 3 passed
 M4 "Today's" → "Todays" (metin kaybı) → Tests: 1 failed, 3 passed
 mutasyon 4/4
+
+# (d) K4 — src/ altındaki her .ts, yorum dışı satırda harf arası ’ 0 (RN 214 bulgusu)
+süpürme: 17 dosya · 60 satır (kesme-src-216.py; kuru koşu kopyasıyla bayt bayt aynı) · test sabiti 8 dosya 13 satır
+temiz                                → K4 1 passed
+taban 2687fae7 src                   → K4 1 failed
+M5 engel.rules KEYS cümlesi kıvrık   → K4 1 failed
+M6 paket.service gövdesi kıvrık      → K4 1 failed
+mutasyon 2/2 (+ taban kırmızı)

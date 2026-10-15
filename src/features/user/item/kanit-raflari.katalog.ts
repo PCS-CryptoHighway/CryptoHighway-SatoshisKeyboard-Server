@@ -263,7 +263,7 @@ const FORGE_MARK: KanitRafi = {
       mantraEN: 'TEN STEPS. NONE OF THEM A GAMBLE.',
       sart: {
         en: 'CARRY ONE EARNED PIECE TO PARAGON.',
-        tr: 'KAZANILMIŞ BİR PARÇAYI PARAGON’A TAŞI.',
+        tr: "KAZANILMIŞ BİR PARÇAYI PARAGON'A TAŞI.",
       },
       kanal: 'Quantum Reforge · Paragon +0 | LFA kademeli düşüş · Paragon | Tablo ödülü · sıra 4–10',
       capalar: [
@@ -282,7 +282,7 @@ const FORGE_MARK: KanitRafi = {
       mantraEN: 'A THOUSAND HEATS. THE SAME HAND.',
       sart: {
         en: 'CARRY ONE EARNED PIECE TO ANCIENT.',
-        tr: 'KAZANILMIŞ BİR PARÇAYI ANCIENT’A TAŞI.',
+        tr: "KAZANILMIŞ BİR PARÇAYI ANCIENT'A TAŞI.",
       },
       kanal: 'Quantum Reforge · Ancient +0 | LFA kademeli düşüş · Ancient | Tablo ödülü · sıra 2–3',
       capalar: [
@@ -301,7 +301,7 @@ const FORGE_MARK: KanitRafi = {
       mantraEN: 'THERE IS NO NEXT RUNG.',
       sart: {
         en: 'CARRY ONE EARNED PIECE TO PRIMAL.',
-        tr: 'KAZANILMIŞ BİR PARÇAYI PRIMAL’A TAŞI.',
+        tr: "KAZANILMIŞ BİR PARÇAYI PRIMAL'A TAŞI.",
       },
       kanal: 'Quantum Reforge · Primal +0 | LFA kademeli düşüş · Primal | Tablo ödülü · sıra 1',
       capalar: [
@@ -391,7 +391,7 @@ const PERIOD_SEAL: KanitRafi = {
   gunSayisi: 2,
   gunSayisiGerekce:
     'İlk DAILY mühür: ilk sıralanan koşudan sonraki 00:00 UTC dağıtımında düşer ' +
-    '(lfa-leaderboard-reward.worker.ts; scheduler.ts LFA’yı `continue` ile atlar) ' +
+    "(lfa-leaderboard-reward.worker.ts; scheduler.ts LFA'yı `continue` ile atlar) " +
     '⇒ 2. gün. WEEKLY `yest.getUTCDay() === 0` ⇒ en geç 8. gün; MONTHLY ' +
     '`today.getUTCDate() === 1` ⇒ en geç 32. gün.',
   bosDurumEN: 'NO PERIOD HAS CLOSED ON YOU YET.',
@@ -464,7 +464,7 @@ const GILD_COUNT: KanitRafi = {
     'nothing is being announced. That is the whole point. A shelf full of ' +
     'gild is a shelf full of ordinary days you did not skip.',
   loreTR:
-    'Yaldız bir relic’e eklenmez, ondan çıkarılır. Yirmi beş zincirin, o şey ' +
+    "Yaldız bir relic'e eklenmez, ondan çıkarılır. Yirmi beş zincirin, o şey " +
     'üzerindeyken bitmesi gerekir; yani sayaç yalnızca döngünün ortasında ' +
     'ilerler — kimsenin bakmadığı ve hiçbir şeyin duyurulmadığı yerde. ' +
     'Meselenin tamamı budur. Yaldızla dolu bir raf, atlamadığın sıradan ' +
@@ -489,9 +489,9 @@ const GILD_COUNT: KanitRafi = {
   gunSayisiGerekce:
     'İlk yaldız: GILD_THRESHOLD = 25 zincir; günlük meydan okuma hedefleri ' +
     '50–100 zincir/gün (daily-challenge.config.ts targetScore: 50,60,80,70,90,100,50) ' +
-    've daily-challenge.service.ts "recordActivity(\'EXECUTE\') her Omegatsu’da" ' +
+    've daily-challenge.service.ts "recordActivity(\'EXECUTE\') her Omegatsu\'da" ' +
     'diyor ⇒ hedefini tutturan oyuncu 25’i EN HAFİF GÜNÜN YARISINDA geçer. ' +
-    'Ön koşul: takılı bir kimlik hattı relic’i.',
+    "Ön koşul: takılı bir kimlik hattı relic'i.",
   bosDurumEN: 'NOT YET — EARNED IN USE.',
   bosDurumTR: 'HENÜZ DEĞİL — KULLANIMLA KAZANILIR.',
   karolar: [
@@ -502,7 +502,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'THE FLOOR REMEMBERS THE STANDING.',
       sart: {
         en: 'GILD ONE RELIC.',
-        tr: 'BİR RELIC’İ YALDIZLA.',
+        tr: "BİR RELIC'İ YALDIZLA.",
       },
       kanal: 'Omegatsu zinciri · ilk yaldız',
       capalar: [
@@ -516,7 +516,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'FIVE QUIET THINGS, ALL OF THEM USED.',
       sart: {
         en: 'GILD ALL FIVE BUSHIDO RELICS.',
-        tr: 'BEŞ BUSHIDO RELIC’İNİN HEPSİNİ YALDIZLA.',
+        tr: "BEŞ BUSHIDO RELIC'İNİN HEPSİNİ YALDIZLA.",
       },
       kanal: 'Omegatsu zinciri · BUSHIDO hattı',
       capalar: [
@@ -530,7 +530,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'NOISE IS CHEAP. REPETITION IS NOT.',
       sart: {
         en: 'GILD ALL FIVE TEMPEST RELICS.',
-        tr: 'BEŞ TEMPEST RELIC’İNİN HEPSİNİ YALDIZLA.',
+        tr: "BEŞ TEMPEST RELIC'İNİN HEPSİNİ YALDIZLA.",
       },
       kanal: 'Omegatsu zinciri · TEMPEST hattı',
       capalar: [
@@ -544,7 +544,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'IRON DOES NOT ARGUE. IT OUTLASTS.',
       sart: {
         en: 'GILD ALL FIVE TETSU RELICS.',
-        tr: 'BEŞ TETSU RELIC’İNİN HEPSİNİ YALDIZLA.',
+        tr: "BEŞ TETSU RELIC'İNİN HEPSİNİ YALDIZLA.",
       },
       kanal: 'Omegatsu zinciri · TETSU hattı',
       capalar: [

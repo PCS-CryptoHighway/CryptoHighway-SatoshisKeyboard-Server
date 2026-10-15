@@ -65,8 +65,8 @@ export const KOSUL = {
   noKeys: 'KEYS are not in the game yet, so the throne cannot change hands.',
   noKeyboards: 'Primal Ancient Legendary keyboards are not in the game yet, so every seat is empty.',
   noProposal: 'No proposal this week.',
-  advisory: 'The community votes; applying the result is the company’s call, and it says so publicly.',
-  shield: 'The shield is paid only from a Ranked reward at the cutoff; KEYS from a wallet can’t buy it.',
+  advisory: "The community votes; applying the result is the company's call, and it says so publicly.",
+  shield: "The shield is paid only from a Ranked reward at the cutoff; KEYS from a wallet can't buy it.",
   season1: 'Season 1 has not started.',
   noChampions: 'Season in progress · no champions yet.',
   noLaneSource: 'The ranked lanes were not running this season, so no champion was written.',
@@ -580,7 +580,7 @@ export async function oyVer(
       }
       const forge = await agirlikKaynagi(tx, uid, k);
       const agirlik = BigInt(voteWeightKey(Number(forge), Number(kilit)));
-      if (agirlik <= 0n) throw ret(409, 'NO_WEIGHT', 'Vote weight is KEYS: a keyboard’s forge KEYS or KEYS locked here. You have none yet.');
+      if (agirlik <= 0n) throw ret(409, 'NO_WEIGHT', "Vote weight is KEYS: a keyboard's forge KEYS or KEYS locked here. You have none yet.");
       const v = await tx.skVote.create({
         data: { proposalId: p.id, optionId, userId: uid, forgeKeyUnits: forge, lockedKeyUnits: kilit, weightKeyUnits: agirlik, lockedUntil: p.endsAt },
       });

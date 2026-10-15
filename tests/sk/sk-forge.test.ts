@@ -191,7 +191,7 @@ describe('/sk/forge (Quantum Reforge, SK motoru)', () => {
       masterOk: false,
     });
     expect(k.body.blockerText.en).toContain('Reforge the Master first');
-    expect(k.body.blockerText.tr).toContain('Önce Master’ı reforge et');
+    expect(k.body.blockerText.tr).toContain("Önce Master'ı reforge et");
 
     const m = await request(app).get(`/sk/forge/preview/${e.masters[0].id}`).set('Authorization', auth(A));
     expect(m.body).toMatchObject({ blocker: null, blockerText: null, masterOk: true, chanceBps: 9_000, cost: { gold: 10, usd: 10_000, keys: 0 } });

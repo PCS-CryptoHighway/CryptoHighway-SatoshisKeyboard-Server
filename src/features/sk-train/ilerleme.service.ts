@@ -182,7 +182,7 @@ export interface OyuncuIzi {
 const KOSUL_METNI: Record<Dil, { bitir: (ders: string, yol: string) => string; yayindaDegil: (yol: string) => string }> = {
   en: {
     bitir: (ders, yol) => `Finish “${ders}” in ${yol} to open — a loss counts too`,
-    yayindaDegil: (yol) => `Opens after ${yol} closes — its closing campaign isn’t live yet`,
+    yayindaDegil: (yol) => `Opens after ${yol} closes — its closing campaign isn't live yet`,
   },
   tr: {
     bitir: (ders, yol) => `${yol} yolunda “${ders}” seferini bitir — zararla bitmek de sayılır`,

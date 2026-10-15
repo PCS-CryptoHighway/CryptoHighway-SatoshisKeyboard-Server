@@ -87,12 +87,12 @@ export const TRIAL_PATH: readonly PathStep[] = [
   { id: 'ancient', fromMin: 10, toMin: 10, title: 'Trial Ancient unlocks', body: 'Worn dark metal, a steady light, up to 25x.', route: null, module: 'terminal', replay: 'ancient', done: (_c, m) => m >= 10 },
   { id: 'duel', fromMin: 10, toMin: 14, title: 'PvP duel', body: 'One on one, three minutes, ELO on the line.', route: '/arena/duel', module: 'duel', done: (c) => c.duelPlayed },
   { id: 'lfa', fromMin: 14, toMin: 17, title: 'LFK', body: 'Lit targets on the keycaps, then a focus session.', route: '/lfa', module: 'lfa', done: (c) => c.lfaPlayed },
-  { id: 'craft', fromMin: 17, toMin: 20, title: 'Taste Ranked', body: 'The screen goes quiet. Trial keyboards don’t count here.', route: '/terminal', module: 'craft', done: (c) => c.craftTasted },
+  { id: 'craft', fromMin: 17, toMin: 20, title: 'Taste Ranked', body: "The screen goes quiet. Trial keyboards don't count here.", route: '/terminal', module: 'craft', done: (c) => c.craftTasted },
   { id: 'legendary', fromMin: 20, toMin: 20, title: 'Trial Legendary unlocks', body: 'Engraved code lines glowing, up to 50x.', route: null, module: 'terminal', replay: 'legendary', done: (_c, m) => m >= 20 },
   { id: 'manipulation', fromMin: 20, toMin: 24, title: 'Manipulation mode', body: 'A virtual token launch, a whale pump, a rug.', route: '/launch', module: 'manipulation', done: (c) => c.manipTried },
   { id: 'royale', fromMin: 24, toMin: 27, title: 'Battle royale lobby', body: 'Twenty players, the lowest PnL out every minute.', route: '/arena/royale', module: 'royale', done: (c) => c.royaleJoined },
   { id: 'boards', fromMin: 24, toMin: 27, title: 'Countdown to the cutoff', body: 'Who is on top right now.', route: '/leaderboards', module: 'boards', done: (c) => c.boardsSeen },
-  { id: 'legend', fromMin: 27, toMin: 29.5, title: 'Satoshi’s Keyboard', body: 'Keeper No. 7 may be vulnerable today. Then the council and the hall.', route: '/legend', module: 'legend', done: (c) => c.legendSeen },
+  { id: 'legend', fromMin: 27, toMin: 29.5, title: "Satoshi's Keyboard", body: 'Keeper No. 7 may be vulnerable today. Then the council and the hall.', route: '/legend', module: 'legend', done: (c) => c.legendSeen },
   { id: 'end', fromMin: 29.5, toMin: 30, title: 'The trial ends', body: 'Trial keyboards turn to embers and flow back to Quantum Reforge.', route: null, module: 'terminal', done: (_c, m) => m >= 30 },
 ]
 

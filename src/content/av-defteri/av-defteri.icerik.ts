@@ -728,7 +728,7 @@ export const HAREKET: readonly HareketParcasi[] = [
     snap: false,
     kareButcesi:
       'YENİ SINIF YOK: `RDLMotion.arrive` (0.45 s, easeOut) — başlık oturması ' +
-      'kanonu. İZOLE SES YOK, yeni haptik YOK: achievement host’a bağlanır, ' +
+      "kanonu. İZOLE SES YOK, yeni haptik YOK: achievement host'a bağlanır, " +
       'kendi başına bir kutlama sahnesi açmaz.',
     reduceMotionHali:
       'travel=true ⇒ 0.12 s çapraz geçiş; haber metni yerinde belirir.',
@@ -745,7 +745,7 @@ export const HAREKET: readonly HareketParcasi[] = [
     onDisappear: true,
     snap: true,
     kareButcesi:
-      'ÖLÇÜLEMEDİ ⇒ EKLENMEZ. LFA ekranının üst şeridi için 120 Hz’de ana iş ' +
+      "ÖLÇÜLEMEDİ ⇒ EKLENMEZ. LFA ekranının üst şeridi için 120 Hz'de ana iş " +
       'parçacığı ms tabanı YOK; sürekli koşan bir nabız, oyunun en sıcak ' +
       'ekranında bütçeyi bilmeden tırtıklar.',
     reduceMotionHali:
@@ -768,7 +768,7 @@ export const HAREKET: readonly HareketParcasi[] = [
     onDisappear: false,
     snap: false,
     kareButcesi:
-      'ÖLÇÜLEMEDİ ⇒ EKLENMEZ. Üstelik RDL’nin YAZILI 2. yasası: bir ekran ' +
+      "ÖLÇÜLEMEDİ ⇒ EKLENMEZ. Üstelik RDL'nin YAZILI 2. yasası: bir ekran " +
       'girişinde `.ceremony` sınıfı animasyon EN FAZLA BİR tanedir — LFA girişi ' +
       'o birini zaten harcıyor. İkinci bir bloom yasayı kırardı.',
     reduceMotionHali:
@@ -939,7 +939,7 @@ export const METINLER: readonly IcerikParcasi[] = [
     kimlik: 'hak-tanimi',
     enMetin:
       'The first target you put in an empty slot is free. Changing a target ' +
-      'takes the day’s right, and that right is born from the first clean ' +
+      "takes the day's right, and that right is born from the first clean " +
       'chain you finish that day. It cannot be bought.',
     trMetin:
       'Boş bir yuvaya koyduğun ilk hedef bedelsizdir. Hedefi DEĞİŞTİRMEK günün ' +
@@ -977,7 +977,7 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'gorev-isareti-cumlesi',
     enMetin:
-      'Today’s three are the same three for everyone. The ledger does not ' +
+      "Today's three are the same three for everyone. The ledger does not " +
       'rewrite them for you; it marks the ones that move your target.',
     trMetin:
       'Bugünün üçü herkes için aynı üçtür. Defter onları senin için yeniden ' +
@@ -990,7 +990,7 @@ export const METINLER: readonly IcerikParcasi[] = [
   {
     kimlik: 'lore',
     enMetin:
-      'A hunter’s ledger is not a list of kills. It is a list of bearings. ' +
+      "A hunter's ledger is not a list of kills. It is a list of bearings. " +
       'You write down the thing you cannot reach, and from that day the ' +
       'distance has a number, and a number can be worked. Most of what is in ' +
       'this book will not be crossed out this week, or this season, and that is ' +
@@ -1096,7 +1096,7 @@ export const KOPYALANMAYANLAR: readonly Alinmayan[] = [
   {
     kimlik: 'av-hakki-satisi',
     neAlinmadi: 'Av hakkının / seçim hakkının Gold ya da gerçek parayla satılması.',
-    niye: 'Loot box’ın kılık değiştirmiş hâli. Hak yalnız günün ilk zincirini kapatmakla doğar ve günde bir kez yenilenir.',
+    niye: "Loot box'ın kılık değiştirmiş hâli. Hak yalnız günün ilk zincirini kapatmakla doğar ve günde bir kez yenilenir.",
   },
   {
     kimlik: 'hedef-bildiriminde-satis',

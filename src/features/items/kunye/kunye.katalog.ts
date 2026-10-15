@@ -185,7 +185,7 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     oku: level => 10 + level,
     etkiliMi: level => level > 0,
     sablonEN: 'Omegatsu phase base rises from 10x to {n}x.',
-    sablonTR: 'Omegatsu faz tabanı 10x’ten {n}x’e çıkar.',
+    sablonTR: "Omegatsu faz tabanı 10x'ten {n}x'e çıkar.",
     uyuyanEN: 'Phase base stays at 10x here. Every rung adds exactly one.',
     uyuyanTR: 'Faz tabanı burada 10x kalıyor. Her basamak tam olarak bir ekliyor.',
   },

@@ -492,7 +492,7 @@ export const KEEP_HAREKETLERI: KeepHareket[] = [
     travel: false,
     butceSinifi: 'DEVRALINAN',
     butceDayanagi:
-      'YENİ KATMAN YOK. `.reveal` (easeOut 0.22) repoda sevk edilmiş RDL token’ı; ' +
+      "YENİ KATMAN YOK. `.reveal` (easeOut 0.22) repoda sevk edilmiş RDL token'ı; " +
       'kademe tavanlı (stagger 0.035 × cap 6 = 210 ms) ve panelin kendi kaymasının İÇİNDE biter — ' +
       'iki animasyon değil TEK jest. Yeni süre İCAT EDİLMEDİ, mevcut token bağlandı.',
     reduceMotion:
@@ -512,14 +512,14 @@ export const KEEP_HAREKETLERI: KeepHareket[] = [
     travel: true,
     butceSinifi: 'DEVRALINAN',
     butceDayanagi:
-      'PnLCelebrationOverlay DNA’sının SEVK EDİLMİŞ hâli yeniden kullanılır; yeni overlay YOK, izole ses YOK. ' +
-      '⚠ `AchievementCTA` enum’una case EKLENMEZ (iki exhaustive switch’i birden kırar) — ' +
-      'cta nil bırakılır, CONTINUE aynen kalır. Farklı kategorilerin aynı infra’yı headerLabel ile ' +
+      "PnLCelebrationOverlay DNA'sının SEVK EDİLMİŞ hâli yeniden kullanılır; yeni overlay YOK, izole ses YOK. " +
+      "⚠ `AchievementCTA` enum'una case EKLENMEZ (iki exhaustive switch'i birden kırar) — " +
+      "cta nil bırakılır, CONTINUE aynen kalır. Farklı kategorilerin aynı infra'yı headerLabel ile " +
       'yeniden kullanması dosyanın kendi künyesinde yazılı desendir.',
     reduceMotion:
-      'RDLMotion.honest kapısı host’ta zaten var; travel kısalır. Dürüst hâl: karo, adı ve ' +
+      "RDLMotion.honest kapısı host'ta zaten var; travel kısalır. Dürüst hâl: karo, adı ve " +
       '"N / 36" satırı TAM görünür — tören kısalır, BİLGİ kısalmaz.',
-    yasamDongusu: 'Tek atış, basamak kazanıldığı an. CONTINUE ile kapanır; kuyruk host’ta sıralanır.',
+    yasamDongusu: "Tek atış, basamak kazanıldığı an. CONTINUE ile kapanır; kuyruk host'ta sıralanır.",
     repeatForever: false,
     onDisappear: false,
     disablesAnimations: false,
@@ -531,10 +531,10 @@ export const KEEP_HAREKETLERI: KeepHareket[] = [
     travel: true,
     butceSinifi: 'OLCULMEDI',
     butceDayanagi:
-      '🅿 PARK-OLCUM. Bu depoda gradyan süpürmenin iPhone Air’de ana iş parçacığında kaç ms ' +
+      "🅿 PARK-OLCUM. Bu depoda gradyan süpürmenin iPhone Air'de ana iş parçacığında kaç ms " +
       'istediğine dair TABAN ÖLÇÜM YOK. Ölçemediğim bir maliyeti "muhtemelen ucuz" diye eklemek ' +
       'bu deponun yasak listesindedir. Açılış koşulu: 8 karolu kasa duvarında kare süresi ölçülür; ' +
-      '8.33 ms bütçesinin içinde kalırsa durum URETILDI’ye çevrilir, kalmazsa efekt DÜŞER.',
+      "8.33 ms bütçesinin içinde kalırsa durum URETILDI'ye çevrilir, kalmazsa efekt DÜŞER.",
     reduceMotion:
       'Kapalıyken süpürme HİÇ çalışmaz; karo statik brandGold hairline ile durur — ' +
       'yaldız bilgisi kaybolmaz, yalnız hareket kaybolur.',
@@ -698,7 +698,7 @@ export const KEEP_ALINMAYANLAR: { ne: string; niye: string }[] = [
   {
     ne: 'Hattı GÜÇ merdiveniyle beslemek ("N dövüşçüyü bir üst rütbeye uyandır")',
     niye:
-      'O hat doğrudan savaş gücüne çıkıyor ve pay-to-win’e komşu. Bizim hattımız YALNIZ ' +
+      "O hat doğrudan savaş gücüne çıkıyor ve pay-to-win'e komşu. Bizim hattımız YALNIZ " +
       'sahiplik + kullanım (gild) + set tamamlığından beslenir; hiçbir çarpana, skora ya da ' +
       'drop oranına dokunmaz — sıralama çiğ APS kalır.',
   },

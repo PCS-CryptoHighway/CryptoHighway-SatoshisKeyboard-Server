@@ -142,11 +142,11 @@ export function keysMetni(keyUnits: number, dil: SayiDili): string {
 export function keysKaynakSatiri(keysEarnable: boolean): { en: string; tr: string } {
   return keysEarnable
     ? {
-        en: 'KEYS are earned only from Craft ranking at the daily cutoff; they can’t be bought.',
+        en: "KEYS are earned only from Craft ranking at the daily cutoff; they can't be bought.",
         tr: 'KEYS yalnız Craft sıralamasından, günlük kesimde kazanılır; satın alınamaz.',
       }
     : {
-        en: 'Craft ranking doesn’t pay KEYS yet; KEYS can’t be bought.',
+        en: "Craft ranking doesn't pay KEYS yet; KEYS can't be bought.",
         tr: 'Craft sıralaması henüz KEYS ödemiyor; KEYS satın alınamaz.',
       }
 }
@@ -216,7 +216,7 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
     case 'MASTER_LEVEL':
       return {
         en: `Your Master is at level ${e.seviye}. Reforge the Master first: no item goes above its level, so strike the Master, then the item.`,
-        tr: `Master’ın seviyesi ${e.seviye}. Önce Master’ı reforge et: hiçbir eşya onun seviyesini geçemez; önce Master’a vur, sonra eşyaya.`,
+        tr: `Master'ın seviyesi ${e.seviye}. Önce Master'ı reforge et: hiçbir eşya onun seviyesini geçemez; önce Master'a vur, sonra eşyaya.`,
       }
     case 'MASTER_TIER': {
       const t = tierName(e.kademe as Tier)
@@ -228,7 +228,7 @@ export function engelMetni(e: Engel): { en: string; tr: string } {
         tr: 'Her vuruş özdeş bir eşya ya da bir Copy Scroll ister.',
       }
     case 'MATERIAL_NOT_IDENTICAL':
-      return { en: 'That item isn’t an identical copy.', tr: 'O eşya özdeş bir kopya değil.' }
+      return { en: "That item isn't an identical copy.", tr: 'O eşya özdeş bir kopya değil.' }
     case 'MATERIAL_IN_USE':
       return { en: 'That copy carries an open position.', tr: 'O kopyada açık bir pozisyon var.' }
     // DERSLER KARAR 83: eksik + kaynak (KARAR 55 e kalıbı); tek kaynak bu fonksiyon —

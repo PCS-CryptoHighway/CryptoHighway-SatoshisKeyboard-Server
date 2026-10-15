@@ -485,7 +485,7 @@ describe('SK görevleri (/quests/home tek liste)', () => {
     await bayrak('SK_PACKS_ENABLED', true);
     const tr = await request(app).get('/quests/home').set('Authorization', anon(A)).set('Accept-Language', 'tr-TR');
     expect(kodlar(tr)).toEqual(['sk.close-10', 'sk.three-green-days', 'sk.first-forge', 'sk.first-pack', 'sk.streak-3']);
-    expect(skSatiri(tr, 'sk.first-forge')).toMatchObject({ title: 'İlk Quantum Reforge’un', route: '/forge', progress: 0, completed: false });
+    expect(skSatiri(tr, 'sk.first-forge')).toMatchObject({ title: "İlk Quantum Reforge'un", route: '/forge', progress: 0, completed: false });
     const en = await request(app).get('/quests/home').set('Authorization', anon(A));
     expect(skSatiri(en, 'sk.first-forge').title).toBe('Your first Quantum Reforge');
     const metinler = (en.body.data.quests as Array<{ title: string; line: string }>).map((q) => `${q.title} ${q.line}`).join(' | ');
@@ -581,7 +581,7 @@ describe('/sk/path (tek rehber)', () => {
     const tr = await yol(I, true);
     expect(tr.body.steps.map((x: { id: string; current: boolean }) => [x.id, x.current])).toEqual([['forge', true], ['pack', false], ['terminal', false]]);
     expect(tr.body.progress).toEqual({ done: 1, total: 7 });
-    expect(tr.body.steps.map((x: { title: string }) => x.title)).toEqual(['İlk Quantum Reforge’un', 'Bir paket aç', 'Deneme Paragon ile işlem yap']);
+    expect(tr.body.steps.map((x: { title: string }) => x.title)).toEqual(["İlk Quantum Reforge'un", 'Bir paket aç', 'Deneme Paragon ile işlem yap']);
     expect(tr.body.steps[2].replay).toBe('paragon');
   });
 
@@ -713,7 +713,7 @@ describe('/sk/path all + week', () => {
     expect(r.body.progress).toEqual({ done: 1, total: 7 });
     const tr = await yol(I, true);
     expect((tr.body.all as Adim[])[0]!.title).toBe('Arcade sonucu');
-    expect((tr.body.all as Adim[])[1]).toMatchObject({ title: 'İlk Quantum Reforge’un', current: true });
+    expect((tr.body.all as Adim[])[1]).toMatchObject({ title: "İlk Quantum Reforge'un", current: true });
   });
 
   it('G6 · week 4 satır; Ranked sayacı yok → null; kapanmış pozisyon gün 1; TR başlık', async () => {

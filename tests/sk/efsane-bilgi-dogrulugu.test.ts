@@ -91,7 +91,7 @@ describe('ⓘ efsane · konsey · oy · hall', () => {
     for (const [ad, metin] of Object.entries(KOSUL)) {
       expect({ ad, craft: /\bCraft\b/.test(metin), play: /\bPlay\b/.test(metin) }).toEqual({ ad, craft: false, play: false });
     }
-    expect(KOSUL.advisory).toMatch(/company’s call/);
+    expect(KOSUL.advisory).toMatch(/company's call/);
     expect(KOSUL.shield).toMatch(/Ranked reward/);
   });
 });

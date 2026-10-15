@@ -359,7 +359,7 @@ export const HAREKET_SOZLESMESI = {
     ne: 'Mühür ilk kez basıldığında kutlama (yığın birleşmesine rağmen iz ayakta kaldığı an).',
     niye:
       'iOS tarafında bu yüzeyin kare ölçümü YOK (ölçüm borcu). Kutlama grameri ' +
-      'PnLCelebrationOverlay DNA’sına ve achievement host’a bağlanmalı; taban ölçümü ' +
+      "PnLCelebrationOverlay DNA'sına ve achievement host'a bağlanmalı; taban ölçümü " +
       'olmadan maliyet EKLENMEZ.',
     durum: 'PARK-OLCUM',
   },

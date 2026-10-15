@@ -276,7 +276,7 @@ describe('K · kilit merdiveni (D3 · D4 · KARAR 15/31) + D10', () => {
     expect(r.yollar.map((y) => [y.id, y.kilitli, y.yayindaki])).toEqual([['yol-a', false, 2], ['yol-b', true, 1], ['yol-d', true, 1]]);
     expect(r.yollar[0]).toMatchObject({ ad: 'Path A', kosul: null, biten: 0, kapanis: 'PA2', rozet: null, dersler: [{ id: 'PA1', oyuncuDurumu: 'acik' }, { id: 'PA2', oyuncuDurumu: 'acik' }] });
     expect(r.yollar[1]!.kosul).toBe('Finish “PA2 lesson” in Path A to open — a loss counts too');
-    expect(r.yollar[2]!.kosul).toBe('Opens after Path C closes — its closing campaign isn’t live yet');
+    expect(r.yollar[2]!.kosul).toBe("Opens after Path C closes — its closing campaign isn't live yet");
     expect(r.ustalik).toEqual({ acik: false, kosul: 'Finish “PB1 lesson” in Path B to open — a loss counts too', yayindakiDers: 1 });
     const tr = await trainYollar(u, 'tr', IC);
     expect(tr.yollar[1]!.kosul).toBe('Yol A yolunda “PA2 dersi” seferini bitir — zararla bitmek de sayılır');

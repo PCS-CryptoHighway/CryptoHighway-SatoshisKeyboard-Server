@@ -11,7 +11,12 @@
  *   K2 algılayıcı eksilmez: `YASAK_SAKINLESTIRME` hem düz hem kıvrık biçimi
  *      yakalamaya devam eder (dış metin kıvrık gelebilir; yasak gevşemez).
  *   K3 süpürme metni silmedi: iOS aynasının altı satırı düz ' ile yazılı.
+ *   K4 (RN 214 bulgusu, aynı rol): `src/` altındaki her `.ts` dosyasının yorum dışı satırlarında harf arası
+ *      ’ 0 — oyuncuya giden hata/ileti gövdeleri (KEYS engeli, paket, deneme,
+ *      efsane, ilerleme adımları) dahil. Tek istisna K2'nin iki algılayıcı satırı.
  */
+import fs from 'fs';
+import path from 'path';
 import * as gunDefteri from '../../src/content/gun-defteri/gun-defteri.icerik';
 import * as sefer from '../../src/features/sefer/sefer.icerik';
 
@@ -59,5 +64,30 @@ describe('Blok 216 · KARAR 91 — içerik modüllerinde kesme tek karakter', ()
       expect({ parca, var: gd.some((s) => s.includes(parca)) }).toEqual({ parca, var: true });
     }
     expect(sf.some((s) => s.includes("LFA'da düşen ya da günlük tablonun ödediği bir parça."))).toBe(true);
+  });
+
+  it('K4 src/**/*.ts yorum dışı satırlarda harf arası kıvrık ’ 0 (algılayıcı istisnası 2)', () => {
+    const KOK = path.resolve(__dirname, '../../src');
+    const ISTISNA = new Set(["src/content/gun-defteri/gun-defteri.icerik.ts:  'don’t worry',", "src/content/gun-defteri/gun-defteri.icerik.ts:  'it’s okay',"]);
+    const HARF_ARASI = /\p{L}’\p{L}/u;
+    const bul: string[] = [];
+    let dosya = 0;
+    const yuru = (d: string) => {
+      for (const e of fs.readdirSync(d, { withFileTypes: true })) {
+        const p = path.join(d, e.name);
+        if (e.isDirectory()) yuru(p);
+        else if (e.name.endsWith('.ts')) {
+          dosya++;
+          const rel = path.relative(path.resolve(KOK, '..'), p);
+          fs.readFileSync(p, 'utf8').split('\n').forEach((satir, i) => {
+            if (/^\s*(\*|\/\/|\/\*)/.test(satir) || !HARF_ARASI.test(satir)) return;
+            if (!ISTISNA.has(`${rel}:${satir}`)) bul.push(`${rel}:${i + 1}`);
+          });
+        }
+      }
+    };
+    yuru(KOK);
+    expect(dosya).toBeGreaterThan(500); // vakum: ağaç gerçekten yüründü
+    expect(bul).toEqual([]);
   });
 });

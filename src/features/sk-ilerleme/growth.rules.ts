@@ -60,7 +60,7 @@ export const QUESTS: readonly QuestDef[] = [
   { id: 'first-forge', title: 'Your first Quantum Reforge', body: 'One strike at the anvil, success or not.', goal: 1, gold: 40, value: (s) => s.forges },
   { id: 'first-pack', title: 'Open a pack', body: 'Public odds, and 85% back the moment it opens.', goal: 1, gold: 30, value: (s) => s.packs },
   { id: 'craft-taste', title: 'Close a Ranked trade', body: 'One trade closed in Ranked mode.', goal: 1, gold: 50, value: (s) => s.craftTrades },
-  { id: 'streak-3', title: 'Keep a 3-day streak', body: 'Play once a day, any mode counts. Winning isn’t required.', goal: 3, gold: 45, value: (s) => s.streakDays },
+  { id: 'streak-3', title: 'Keep a 3-day streak', body: "Play once a day, any mode counts. Winning isn't required.", goal: 3, gold: 45, value: (s) => s.streakDays },
 ]
 
 export function profitableDayRun(trades: ReadonlyArray<{ closedAt: number; pnlNet: number; waived: boolean }>): number {

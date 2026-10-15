@@ -438,7 +438,7 @@ describe('S3-B efsane · konsey · oy · hall', () => {
     expect(d.bakiye.get(A)).toBe(2n * KEYS + 2n * KEYS);
 
     const s = await oySonuclari(A, kapanis, k);
-    expect(s.advisory).toMatch(/company’s call/);
+    expect(s.advisory).toMatch(/company's call/);
     const modul = s.results.find((x) => x.topic === 'module')!;
     expect(modul).toMatchObject({ voters: 3, totalWeightKeyUnits: 421_000_000, tie: false });
     expect(modul.winner).toMatchObject({ label: 'Laser Focus Again' });

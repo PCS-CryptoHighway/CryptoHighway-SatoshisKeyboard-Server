@@ -748,7 +748,7 @@ export interface CikarilanSatir {
 export const HARITADAN_CIKARILAN: Record<string, CikarilanSatir> = {
   KATA_MERDIVENI: {
     sebep:
-      'Fight Arena prod’da KARANLIK (FIGHTARENA_ENABLED kapalı) ve flag açılışı ' +
+      "Fight Arena prod'da KARANLIK (FIGHTARENA_ENABLED kapalı) ve flag açılışı " +
       'Reader kararıdır. Bugün haritaya çizilseydi, açıldığı gün tamamlanamaz ' +
       'bir vaat olarak dururdu. Aynı gerekçe canlı kodda da yazılı: ' +
       'GOREVSIZ_METRIK.FIGHTARENA_BOUT.',
@@ -792,7 +792,7 @@ export const HARITADAN_CIKARILAN: Record<string, CikarilanSatir> = {
     sebep:
       '🔴 ÖLÇÜLDÜ (2026-09-10): sezon ödül hattı P1X ÖDEYEMEZ. SeasonRewardTier ' +
       'satırında yalnız deltaGold + itemsJson + label var; p1x sütunu YOK ve ' +
-      'claimReward applyMutationTx’e deltaP1x GEÇMİYOR. Bir “P1X rotası” ' +
+      "claimReward applyMutationTx'e deltaP1x GEÇMİYOR. Bir “P1X rotası” " +
       'bugün, boru hattının tutamayacağı bir söz olurdu ⇒ KANALSIZ, üretilmez. ' +
       '(Ve P1X zaten SATILMAZ; buradaki eksik satış değil KANALDIR.)',
     capalar: [
@@ -914,7 +914,7 @@ export const KAVSAK_HAREKETI = {
   kutlamaTetigi: null as string | null,
   kutlamaGerekce:
     'Kutlama TETİKLERİ bu turda başka bir hattın elinde (çakışma listesi). ' +
-    'Kavşak yeni bir kutlama host’u açmaz ve izole ses koymaz — izole ses ' +
+    "Kavşak yeni bir kutlama host'u açmaz ve izole ses koymaz — izole ses " +
     'gürültüdür.',
 } as const;
 

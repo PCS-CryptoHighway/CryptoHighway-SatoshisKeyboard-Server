@@ -149,7 +149,7 @@ export const KAPI_YASALARI: readonly KapiYasasi[] = [
   {
     kod: 'OLCU_SUNUCUNUN',
     sira: 1,
-    adEN: 'THE MEASURE IS THE SERVER’S',
+    adEN: "THE MEASURE IS THE SERVER'S",
     adTR: 'ÖLÇÜ SUNUCUNUNDUR',
     cumleEN:
       'A vow is weighed only by a line the server wrote itself. Saying you did it is not doing it.',
