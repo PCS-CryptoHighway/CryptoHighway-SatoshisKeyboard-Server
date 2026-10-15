@@ -28,11 +28,13 @@ JEST = {
     "241": "tests/sk/deneme-oyunda-241.test.ts",
     "m4": "tests/sk/m4-bilgi-dogrulugu.test.ts",
     "terminal": "tests/sk/terminal-bilgi-dogrulugu.test.ts",
+    "defter": "tests/sk/info-tr-onay-defteri.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py"}
 EN = "src/content/sk/info"
 TR = "src/content/sk/info-tr"
 DOG = "tools/sk-icerik/dogruluk.mjs"
+DEFTER = "src/content/sk/info-tr-onay.json"
 
 # (ad, bekle, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -41,12 +43,12 @@ MUTASYONLAR = [
      "Today only First Strike lends a keyboard. The 30-minute trial and its clock aren't in the game yet.",
      {"241", "icerik"}),
     ("M2", "KIRMIZI", "TR strike.trial.prototip bayat", f"{TR}/strike.icerik.tr.json",
-     "30 dakikalık deneme bağlı bir hesap uyanışı bitirince, oyun sunucusunun saatiyle başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
-     "30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz oyunda değil.",
-     {"241"}),
+     "5,0x'iyle açar. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
+     "5,0x'iyle açar. 30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz oyunda değil.",
+     {"241", "defter"}),
     ("M3", "KIRMIZI", "dogruluk.mjs düzeltmesi bayat (katalog aynı kalır)", DOG,
-     "The 30-minute trial runs on the game server’s clock:",
-     "The 30-minute trial and its clock aren’t in the game yet:",
+     "First Strike lends Paragon +30 for that strike alone. The 30-minute trial runs on the game server’s clock:",
+     "First Strike lends Paragon +30 for that strike alone. The 30-minute trial and its clock aren’t in the game yet:",
      {"icerik"}),
     ("M4", "KIRMIZI", "EN overlay (el yazısı) trialend bayat", f"{EN}/overlay.icerik.json",
      "\"prototip\": \"At minute 30 the game server turns the keyboards to embers and equips your own keyboard again; the end cinematic isn't in the game yet.\"",
@@ -72,13 +74,33 @@ MUTASYONLAR = [
      "A session trades at your equipped keyboard's leverage, fixed when it starts; until the game server switches keyboards on for you, sessions trade at 1x, so it costs 1 gold.",
      "Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard's own leverage.",
      {"m4", "icerik"}),
-    ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde", f"{TR}/terminal.icerik.tr.json",
-     "Tasarım, henüz oyunda değil: klavyenin tek pozisyon tavanını yükselten su bloğu.",
-     "Tasarım, henüz oyunda değil: klavyenin tek pozisyon tavanını yükselten su bloğu. Deneme klavyeleri burada da kuşanılır.",
+    # ── Blok 241 eki: ⓘ TR onay defteri ──
+    ("L1", "KIRMIZI", "defter · onaylı TR alanı deftere girmeden değişir", f"{TR}/arena.icerik.tr.json",
+     "H2O yok; 1x'te 1 gold.", "H2O yok; bugün 1 gold.",
+     {"defter"}),
+    ("L2", "KIRMIZI", "defter · katalogda olmayan onaysız girdi", DEFTER,
+     '"bar:bar.trial.prototip",', '"bar:bar.trial.prototip",\n   "bar:bar.yok.prototip",',
+     {"defter"}),
+    ("L3", "KIRMIZI", "defter · bir alanın mührü düşer", DEFTER,
+     '"bar:bar.trial.prototip": ', '"bar:bar.trial.prototipX": ',
+     {"defter"}),
+    ("L4", "KIRMIZI", "onay 14 DÜZELT geri alınır (başlar, yalnız)", f"{TR}/bar.icerik.tr.json",
+     "bağlanınca başlar; yalnız oyun", "bağlanınca başlar, yalnız oyun",
+     {"defter"}),
+    ("L5", "KIRMIZI", "strike EN ikinci başlangıç yolu düşer", f"{EN}/strike.icerik.json",
+     "finishes the awakening, or connects after it, and only once",
+     "finishes the awakening, and only once",
+     {"defter", "icerik"}),
+    ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",
+     "flowing back to Quantum Reforge.\"",
+     "flowing back to Quantum Reforge. Trial keyboards end on the game server's clock.\"",
      set()),
     ("C2", "YEŞİL", "kontrol: EN sinematik cümlesi deneme sözsüz", f"{EN}/overlay.icerik.json",
      "the unlock cinematic isn't in the game yet.",
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
+     set()),
+    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin sırası", DEFTER,
+     '"bar:bar.trial.prototip",\n   "lfa:lfa.focus.nasil[1]",', '"lfa:lfa.focus.nasil[1]",\n   "bar:bar.trial.prototip",',
      set()),
 ]
 

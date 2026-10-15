@@ -1,14 +1,20 @@
 TABAN: yeşil
 M1 ✅ KIRMIZI · EN katalog bar.trial bayat söze döner · beklenen ['241', 'icerik'] · kırmızı ['241', 'icerik']
-M2 ✅ KIRMIZI · TR strike.trial.prototip bayat · beklenen ['241'] · kırmızı ['241']
+M2 ✅ KIRMIZI · TR strike.trial.prototip bayat · beklenen ['241', 'defter'] · kırmızı ['241', 'defter']
 M3 ✅ KIRMIZI · dogruluk.mjs düzeltmesi bayat (katalog aynı kalır) · beklenen ['icerik'] · kırmızı ['icerik']
 M4 ✅ KIRMIZI · EN overlay (el yazısı) trialend bayat · beklenen ['241'] · kırmızı ['241']
-M5 ✅ KIRMIZI · TR lfa: deneme sözü tasarım işaretine noktalı virgülle döner · beklenen ['241'] · kırmızı ['241']
+M5 ✅ KIRMIZI · TR lfa: deneme sözü tasarım işaretine noktalı virgülle döner · beklenen ['241'] · kırmızı ['241', 'defter']
 M6 ✅ KIRMIZI · EN arena.page 1x today + tasarım · beklenen ['241', 'icerik', 'm4'] · kırmızı ['241', 'icerik', 'm4']
-M7 ✅ KIRMIZI · TR terminal.leaderboard bayat · beklenen ['241', 'terminal'] · kırmızı ['241', 'terminal']
-M8 ✅ KIRMIZI · TR sıra sayısı ("10. dakikada") cümleyi bölmez · beklenen ['241'] · kırmızı ['241']
+M7 ✅ KIRMIZI · TR terminal.leaderboard bayat · beklenen ['241', 'terminal'] · kırmızı ['241', 'defter', 'terminal']
+M8 ✅ KIRMIZI · TR sıra sayısı ("10. dakikada") cümleyi bölmez · beklenen ['241'] · kırmızı ['241', 'defter']
 M9 ✅ KIRMIZI · EN lfa.focus kaldıraç tasarıma döner · beklenen ['icerik', 'm4'] · kırmızı ['icerik', 'm4']
-C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde · beklenen - · kırmızı -
+L1 ✅ KIRMIZI · defter · onaylı TR alanı deftere girmeden değişir · beklenen ['defter'] · kırmızı ['defter', 'm4']
+L2 ✅ KIRMIZI · defter · katalogda olmayan onaysız girdi · beklenen ['defter'] · kırmızı ['defter']
+L3 ✅ KIRMIZI · defter · bir alanın mührü düşer · beklenen ['defter'] · kırmızı ['defter']
+L4 ✅ KIRMIZI · onay 14 DÜZELT geri alınır (başlar, yalnız) · beklenen ['defter'] · kırmızı ['defter']
+L5 ✅ KIRMIZI · strike EN ikinci başlangıç yolu düşer · beklenen ['defter', 'icerik'] · kırmızı ['defter', 'icerik']
+C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1) · beklenen - · kırmızı -
 C2 ✅ YEŞİL · kontrol: EN sinematik cümlesi deneme sözsüz · beklenen - · kırmızı -
+C3 ✅ YEŞİL · kontrol: defter onaysız listesinin sırası · beklenen - · kırmızı -
 GERİ ALMA: yeşil
-SONUÇ: 11/11 · ✅ TUTUYOR
+SONUÇ: 17/17 · ✅ TUTUYOR
