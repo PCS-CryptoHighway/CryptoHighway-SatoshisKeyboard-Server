@@ -12,6 +12,7 @@ artık yedeği açılışta geri yüklenir.
 
 Blok 241 eki 3 (KARAR 103 + onay 20): K1–K12 TR işlem sözü (`tests/sk/islem-sozu-241.test.ts` +
 `tools/nobet/sk_tr_islem_sozu_guard.py`, Python re) · L6 onay 20 geri alınır · C4/C5 kontrol.
+Onay 25 (10/10 ONAY): K12 · L6 · L2 · C3 çapası boş listeye taşındı, L7 onay 25 geri alınır.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -90,7 +91,7 @@ MUTASYONLAR = [
      "H2O yok; 1x'te 1 gold.", "H2O yok; bugün 1 gold.",
      {"defter"}),
     ("L2", "KIRMIZI", "defter · katalogda olmayan onaysız girdi", DEFTER,
-     '"ch:ch.activity.market.baslik",', '"bar:bar.yok.prototip",\n   "ch:ch.activity.market.baslik",',
+     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["bar:bar.yok.prototip"]',
      {"defter"}),
     ("L3", "KIRMIZI", "defter · bir alanın mührü düşer", DEFTER,
      '"bar:bar.trial.prototip": ', '"bar:bar.trial.prototipX": ',
@@ -136,10 +137,12 @@ MUTASYONLAR = [
      "Gerçek swap bu uygulamanın", "Gerçek takas bu uygulamanın", {"islem", "islemGuard"}),
     ("K11", "KIRMIZI", "realize · Tümünü Gerçekleştir geri (KARAR 104 c)", f"{I18N}/pro.json",
      '"Tümünü Kapat"', '"Tümünü Gerçekleştir"', {"islem"}),
-    ("K12", "KIRMIZI", "defter · i18n onaysız satır listeden düşer (yazan onaylamaz)", MANIFEST,
-     '    "cekmece:trade",\n', '', {"islem", "o206"}),
+    ("K12", "KIRMIZI", "onay 25 geri alınır · onaylı i18n satırı onaysız listesine döner", MANIFEST,
+     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": ["cekmece:trade"]', {"islem", "o206"}),
     ("L6", "KIRMIZI", "onay 20 geri alınır · onaylı satır onaysız listesine döner", DEFTER,
-     '"ch:ch.activity.market.baslik",', '"bar:bar.trial.prototip",\n   "ch:ch.activity.market.baslik",', {"defter"}),
+     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["bar:bar.trial.prototip"]', {"defter"}),
+    ("L7", "KIRMIZI", "onay 25 geri alınır · onaylı ⓘ alanı onaysız listesine döner", DEFTER,
+     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["mf:mf.speed.dengeler[0]"]', {"defter", "islem"}),
     ("C1", "YEŞİL", "kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1)", f"{EN}/overlay.icerik.json",
      "flowing back to Quantum Reforge.\"",
      "flowing back to Quantum Reforge. Trial keyboards end on the game server's clock.\"",
@@ -148,8 +151,8 @@ MUTASYONLAR = [
      "the unlock cinematic isn't in the game yet.",
      "the unlock cinematic isn't in the game yet. Trial keyboards wake on the server's clock.",
      set()),
-    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin sırası", DEFTER,
-     '"ch:ch.activity.market.baslik",\n   "ch:ch.item.offers.nasil[0]",', '"ch:ch.item.offers.nasil[0]",\n   "ch:ch.activity.market.baslik",',
+    ("C3", "YEŞİL", "kontrol: defter onaysız listesinin yazımı (boş liste, JSON aynı)", DEFTER,
+     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": [ ]',
      set()),
     ("C4", "YEŞİL", "kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch)", f"{EN}/ch.icerik.json",
      "Trades: every item on sale,", "Trades: every item on sale (barter stays separate),", set()),

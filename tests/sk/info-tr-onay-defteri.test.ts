@@ -19,6 +19,8 @@
  *   N5 araç `--denetle` aynı hükmü verir (rc 0)
  *   N6 onay 20 (`DENETIM-TR-ONAY-20-SERVER-2026-10-15.md` §A, 517c5f9c): defterin 10 alanının 10'u ONAY →
  *      listede yok, mühürleri yerinde (onay = okuyanın satırı listeden çıkarması; mühür değişmez)
+ *   N7 onay 25 (`DENETIM-TR-ONAY-25-SERVER-2026-10-15.md` §A, 6874463d): 241 eki 3'ün 4 alanı 4/4 ONAY →
+ *      listede yok, mühürleri yerinde ve değerleri §A ile bayt bayt (onaydan sonra değişen N3 ile 🔴)
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -55,6 +57,14 @@ const ONAY_20 = [
   'arcade:arcade.history.prototip', 'arcade:arcade.streak.prototip', 'bar:bar.trial.prototip',
   'boards:boards.play.prototip', 'lfa:lfa.focus.nasil[1]', 'strike:strike.trial.prototip',
   'train:train.ders.p02.nasil[4]',
+];
+
+/** Onay 25 §A #1–#4 — 6874463d'deki `onaysiz.tr`nin tamamı (241 eki 3, KARAR 103), hepsi ONAY. */
+const ONAY_25: ReadonlyArray<readonly [string, string]> = [
+  ['ch:ch.activity.market.baslik', 'Pro İşlem · Blockchain'],
+  ['ch:ch.item.offers.nasil[0]', 'İşlemler: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.'],
+  ['mf:mf.speed.dengeler[0]', 'Çöküşte kutu en hızlı dolar, tam da oyuncuların en yoğun olduğu anda.'],
+  ['terminal:terminal.costs.nasil[4]', 'Yeni oyuncuları batıran yön tahmini değil; hiç görmedikleri maliyetlerdir.'],
 ];
 
 const defter = () => JSON.parse(fs.readFileSync(DEFTER, 'utf8')) as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
@@ -114,6 +124,16 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     for (const y of ONAY_20) {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toMatch(/^[0-9a-f]{12}$/);
+    }
+  });
+
+  test('N7 onay 25: 4/4 ONAY listeden çıktı, mühürleri yerinde, değerler §A bayt bayt', () => {
+    const d = defter();
+    const k = katalog();
+    for (const [y, v] of ONAY_25) {
+      expect(d.onaysiz.tr).not.toContain(y);
+      expect(k.get(y)).toBe(v);
+      expect(d.muhur.tr[y]).toBe(muhur(v));
     }
   });
 

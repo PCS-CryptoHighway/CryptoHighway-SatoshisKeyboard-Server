@@ -5,12 +5,14 @@
  *      trade/trading/trader 0 · alım-satım 0 · barter dışı takas 0 (istisnalar adıyla, nöbetin başında)
  *   K2 yeni TR bayt bayt: i18n S1 S2 · ⓘ S3–S6 · seed S7 S8 · kaynak izi FKWJ4FXX (defter dışı bulgu)
  *   K3 EN ve kod adı değişmez (KARAR 103: yalnız TR)
- *   K4 yeni TR satırları onay defterlerinde (yazan onaylamaz, KARAR 81): i18n `onaysiz.tr` 3 · ⓘ defter 4.
+ *   K4 yeni TR satırları onaylandı: onay 25 (`DENETIM-TR-ONAY-25-SERVER-2026-10-15.md`) 10/10 ONAY →
+ *      i18n `onaysiz.tr` 3 ve ⓘ defter 4 listeden çıktı; ⓘ mührü K2 baytlarıyla aynı (onaydan sonra değişen 🔴).
  *      ajan satırı 251'in bayt bayt aynı metni; onay 20 §B #11 o baytları ONAY'ladı → defterde yok
  *   K5 orkestra eki (iOS 266 aynası bekliyor): ajan «Gerçek swap» Blok 251 (1d9f6d22) ile bayt bayt ·
  *      KARAR 104 (c) realize = kapat: `pro:tus.realizeAll` «Tümünü Kapat»; i18n TR'de "Gerçekleştir"/"Realize Et" 0
  */
 import { spawnSync } from 'child_process';
+import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -61,14 +63,22 @@ describe('Blok 241 eki 3 · TR işlem sözü (KARAR 103)', () => {
     expect(seed()).toMatch(/^\s+KEYBOARD:\s*$/m);
   });
 
-  test('K4 yeni TR satırları onay defterlerinde', () => {
+  test('K4 onay 25: yeni TR satırları okundu (10/10 ONAY), defterlerden çıktı, ⓘ mührü onaylı bayt', () => {
     const i18n: string[] = json('index.json').i18n.onaysiz.tr;
-    for (const y of ['bolum:market.trade', 'cekmece:trade', 'pro:tus.realizeAll']) expect(i18n).toContain(y);
-    expect(i18n).not.toContain('ajan:oyunMuGercekMi');
-    const info: string[] = json('info-tr-onay.json').onaysiz.tr;
-    for (const y of [
-      'ch:ch.activity.market.baslik', 'ch:ch.item.offers.nasil[0]', 'mf:mf.speed.dengeler[0]', 'terminal:terminal.costs.nasil[4]',
-    ]) expect(info).toContain(y);
+    for (const y of ['bolum:market.trade', 'cekmece:trade', 'pro:tus.realizeAll', 'ajan:oyunMuGercekMi']) {
+      expect(i18n).not.toContain(y);
+    }
+    const defter = json('info-tr-onay.json') as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
+    const muhur = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
+    for (const [y, v] of [
+      ['ch:ch.activity.market.baslik', sayfa('info-tr', 'ch', 'ch.activity.market').baslik as string],
+      ['ch:ch.item.offers.nasil[0]', (sayfa('info-tr', 'ch', 'ch.item.offers').nasil as string[])[0]!],
+      ['mf:mf.speed.dengeler[0]', (sayfa('info-tr', 'mf', 'mf.speed').dengeler as string[])[0]!],
+      ['terminal:terminal.costs.nasil[4]', (sayfa('info-tr', 'terminal', 'terminal.costs').nasil as string[])[4]!],
+    ] as const) {
+      expect(defter.onaysiz.tr).not.toContain(y);
+      expect(defter.muhur.tr[y]).toBe(muhur(v));
+    }
   });
 
   test('K5 ajan swap (251 bayt bayt) · realize = kapat (KARAR 104 c)', () => {
