@@ -14,7 +14,12 @@ export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
   // KARAR 105 · Blok 290: rozet adı katalog adından ("Omegatsu Master Badge");
   // eskiden koddan kuruluyordu ("OMEGATSU_MASTER Badge"). Katalogda yoksa kod.
   const pasif = slot.setComplete ? slot.selectedPassive : null;
-  const pasifAdi = pasif ? (await esyaAdlari([pasif])).get(pasif) ?? pasif : null;
+  // Blok 304: katalog adı ayrıca `passiveName` olarak gider (add-only). Uyku
+  // (DORMANT) sahipliği sorar, katalogu değil: uyuyan pasif de adını alır.
+  // Katalogda yoksa `null` — sunucu ad uydurmaz (geri düşüş yalnız eski
+  // `displayName`de kalır).
+  const katalogAdi = pasif ? (await esyaAdlari([pasif])).get(pasif) ?? null : null;
+  const pasifAdi = pasif ? katalogAdi ?? pasif : null;
 
   return {
     setComplete: slot.setComplete,
@@ -37,6 +42,8 @@ export async function getBadgeStatus(userId: string): Promise<BadgeStatusView> {
       // alanları aynen okur).
       passiveLevel: slot.passiveLevel,
       passiveState: slot.passiveState ?? 'DORMANT',
+      // KARAR 105 · Blok 304: pasif eşyanın katalog adı (DB `Item.name`).
+      passiveName: katalogAdi,
     } : null,
   };
 }
