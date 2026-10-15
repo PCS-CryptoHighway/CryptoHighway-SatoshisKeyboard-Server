@@ -10,6 +10,8 @@
  *   Z5 künye TR bayt bayt (REFINE_MASTER reforge · düz ') · künye EN değişmez
  *   Z6 eki (orkestra 571a6c0f): seed `ITEM_TR.REFINE_MASTER` «Reforge … reforge edilemez» (KARAR 57 f · 105 d; DB upsert
  *      Reader) · site `/how` TR adım 04 «teçhizat reforge edilir» (57 f) · site TR'de kıvrık ’ 0 (KARAR 91) · EN değişmez
+ *   Z7 eki 2: site TR giriş «Çoğu işlem oyunu» (KARAR 103 a/d) · «hiçbir eşya» · /founders «üç Master eşya» (KARAR 94;
+ *      Master yazımı iOS «Master eşyalar», KARAR 105 e) · EN değişmez
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -106,5 +108,16 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(item.find((i) => i.itemCode === 'REFINE_MASTER')!.description).toBe(
       'Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.',
     );
+  });
+
+  test('Z7 eki 2: site TR trading 0 · item 0 → işlem oyunu · eşya; EN değişmez', () => {
+    const s = site();
+    expect(s).toContain("'Çoğu işlem oyunu sana zengin olma hissini satar.");
+    expect(s).toContain('yani hiçbir eşya ve hiçbir abonelik onu oynatamaz.');
+    expect(s).toContain("'İlk 10.000 hesap 3.000 Gold, üç Master eşya ve ömür boyu Basic ile geliyor. Sunucuda sayılıyor.'");
+    expect(s).toContain("'Üç bin Gold, üç Master eşya ve ömür boyu Basic — bir kurucu hesabı bununla başlıyor.");
+    expect(s).toContain("['Üç Master eşya', ");
+    expect(s).toContain("'Most trading games sell you the feeling of being rich.");
+    expect(s).toContain("['Three master items', ");
   });
 });

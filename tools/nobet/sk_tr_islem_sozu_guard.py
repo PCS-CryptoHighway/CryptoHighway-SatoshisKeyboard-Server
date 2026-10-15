@@ -21,6 +21,8 @@ Blok 289 eki (orkestra 571a6c0f 14:5x):
   T6 künye TR'de kıvrık kesme ’ (U+2019) = 0 → düz ' (KARAR 91)
 Blok 289 eki (orkestra 571a6c0f): T5 · T6 kapsamı seed (ITEM_TR/GAME_TR) + site
   (`src/features/app/site.route.ts` `tr: {…}` blokları: /how · /honest · /founders) dahil.
+Blok 289 eki 2 (orkestra 571a6c0f): site kapsamında T1 · T2 · T3 de koşar (T4 site'ta yok:
+  ölçüldü 0, kapsam dışı) + T7 site TR'de İngilizce "item" = 0 → eşya (KARAR 94).
 
 ═══ KAPSAM (oyuncunun TR gördüğü Server metni) ═══════════════════════════════
   i18n       src/content/sk/i18n/tr/*.json                  `i18n:grup:anahtar`
@@ -33,7 +35,7 @@ Blok 289 eki (orkestra 571a6c0f): T5 · T6 kapsamı seed (ITEM_TR/GAME_TR) + sit
   kunye      src/features/items/kunye/kunye.katalog.ts — `<ad>TR:` / `TR:` dize değerleri
              (yalnız T5 · T6; T1–T4 de koşar)
   site       src/features/app/site.route.ts — `  tr: {` … `  },` bloklarındaki dize değerleri
-             (yalnız T5 · T6; T1–T4 bu kapsamda KOŞMAZ — ölçülmedi, bkz. DURUM bulgusu)
+             (T1 · T2 · T3 · T5 · T6 · T7; T4 koşmaz)
 ⚠ Kapsam DIŞI (ölçülmedi, nöbet tutmaz): `src/content/*/*.icerik.ts` TR dizeleri
   (alan yapısı EN/TR/iç not karışık; Denetim 274 elle saydı: oyuncu satırı 0).
 
@@ -83,6 +85,7 @@ TAKAS_EDILEMEZ = re.compile(r"takas edilemez", re.IGNORECASE)
 REALIZE = re.compile(r"realiz|ger[çÇ]ekle[şŞ]t[iİ]r", re.IGNORECASE)
 DOV = re.compile(r"d[öÖ]v", re.IGNORECASE)
 KIVRIK = "\u2019"
+ITEM = re.compile(r"\b[iİ]tem", re.IGNORECASE)
 
 MARKA = ("TradingView", "Trading MCP")
 API_SABITI = {
@@ -198,11 +201,19 @@ T56_KAPSAM = ("kunye:", "seed:", "site:")
 def ihlaller(satirlar):
     out = []
     for yer, v in satirlar:
-        if yer.startswith("site:"):  # site yalnız T5 · T6
+        if yer.startswith("site:"):  # site: T1 · T2 · T3 · T5 · T6 · T7 (T4 yok)
+            if TRADE.search(v):
+                out.append(("T1 site trade/trading/trader", yer, v))
+            if ALIM_SATIM.search(v):
+                out.append(("T2 site alım-satım", yer, v))
+            if TAKAS.search(TAKAS_EDILEMEZ.sub("", v)):
+                out.append(("T3 site barter dışı takas", yer, v))
             if DOV.search(v):
                 out.append(("T5 site döv → reforge (KARAR 57 f)", yer, v))
             if KIVRIK in v:
                 out.append(("T6 site kıvrık kesme (KARAR 91)", yer, v))
+            if ITEM.search(v):
+                out.append(("T7 site item → eşya (KARAR 94)", yer, v))
             continue
         temiz = v
         for m in MARKA:
