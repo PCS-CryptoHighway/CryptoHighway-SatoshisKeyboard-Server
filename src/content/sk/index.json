@@ -63,7 +63,9 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "ajan:oyunMuGercekMi"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
