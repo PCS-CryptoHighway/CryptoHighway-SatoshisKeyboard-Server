@@ -28,6 +28,14 @@ Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
   M23 Gün Defteri TR «DROPLAR» (büyük harf + ek)          → D1 (gün defteri)
   M24 etkilenmeyenlerTr 'drop'a döner                     → D3
   M25 Çıplak zincir «ganimet» (kalıp dışı söz)            → D2
+  M26 Gün Defteri EN enSaat kıvrık ’ geri                 → K1 (gün defteri, EN)
+  M27 Sefer EN değerine kıvrık ’                          → K1 (sefer, EN)
+  M28 TR APS +%50                                         → S6
+  M29 TR FIRE «köz» (KARAR 107)                           → S6
+  M30 TR FIRE tick 0,2 sn                                 → S6
+  M31 TR OMEGATSU en az 2x                                → S6
+  M32 TR FIRE noktalı ondalık 0.1                         → S6
+  M33 capFull.hxp TR «score» geri (KARAR 57)              → D2
 KONTROL: K1 start.ts yorumu değişir · K2 başka eşyanın (ULTIMATE) açıklaması değişir ·
          K3 tasarım notu alanında (parkSebebi) ’ — yeşil KALMALI.
 Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/seed_aciklama_318_mutasyon.py
@@ -107,6 +115,16 @@ MUTASYONLAR = [
     ("M24 etkilenmeyenlerTr drop", GUN, "etkilenmeyenlerTr: ['skor', '$', 'düşüş']",
      "etkilenmeyenlerTr: ['skor', '$', 'drop']", DUSUS_T, r"D3 —"),
     ("M25 çıplak zincir ganimet", CIPLAK, "düşüş yok, sıra yok", "ganimet yok, sıra yok", DUSUS_T, r"D2 —"),
+    ("M26 EN enSaat ’", GUN, "enSaat: \"Turns at the season's end date.", "enSaat: \"Turns at the season\u2019s end date.",
+     KIVRIK_T, r"K1 \+ K3 — src/content/gun-defteri"),
+    ("M27 Sefer EN ’", SEFER, "'Bought gear does not go out. Only what you won.'", "'Bought gear doesn\u2019t go out. Only what you won.'",
+     KIVRIK_T, r"K1 \+ K3 — src/features/sefer"),
+    ("M28 TR APS +%50", TR_TOHUM, "kombosuna +%100 ekler. APS tavanı", "kombosuna +%50 ekler. APS tavanı", SEED_T, r"S6 —"),
+    ("M29 TR FIRE köz", TR_TOHUM, "Her 10 APS bir fire yığını ekler.", "Her 10 APS bir köz ekler.", SEED_T, r"S6 —"),
+    ("M30 TR FIRE 0,2 sn", TR_TOHUM, "0,1 sn'de bir +1 kombo", "0,2 sn'de bir +1 kombo", SEED_T, r"S6 —"),
+    ("M31 TR OMEGATSU en az 2x", TR_TOHUM, "kadar katlanır, en az 1x.", "kadar katlanır, en az 2x.", SEED_T, r"S6 —"),
+    ("M32 TR FIRE noktalı ondalık", TR_TOHUM, "0,1 sn'de bir +1 kombo", "0.1 sn'de bir +1 kombo", SEED_T, r"S6 —"),
+    ("M33 capFull.hxp score geri", GUN, "devam ediyor: skor, Sanal", "devam ediyor: score, Sanal", DUSUS_T, r"D2 —"),
     ("K1 KONTROL start.ts yorumu", START, "  // T0-7 (2026-08-08): ULTIMATE_MASTER ve iki refinement scroll'u buraya",
      "  // T0-7 (2026-08-08) — ULTIMATE_MASTER ve iki refinement scroll'u buraya", SEED_T, None),
     ("K2 KONTROL ULTIMATE açıklaması", START, "Gold bonus on every Ultimate.'", "Gold bonus on each Ultimate.'", SEED_T, None),

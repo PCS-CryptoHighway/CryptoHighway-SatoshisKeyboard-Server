@@ -26,12 +26,19 @@
 #                 →  «Her vuruş eşya seviyesi başına +1 kombo taşır.»
 #   PRISM_REFRACTOR  «Laser verimliliğini 1,5x artırır.»
 #                 →  «Omegatsu faz tabanı 10x'ten eşya seviyesi başına +1x yükselir.»
+#   TR (orkestra eki 3 — bu üçünün satırı HİÇ yoktu, TR oyuncu EN görüyordu; satır YOKSA YARATILIR):
+#   APS_MASTER       «Her APS vuruşun kombosuna +%100 ekler. APS tavanı eşya seviyesine eşittir.»
+#   OMEGATSU_MASTER  «Omegatsu içinde zincir eşya seviyesi kadar katlanır, en az 1x.»
+#   FIRE_MASTER      «Her 10 APS bir fire yığını ekler. Her fire yığını 0,1 sn'de bir +1 kombo ekler. Ömür 100 sn.»
 #
 # ═══ NİYE GÜVENLİ ══════════════════════════════════════════════════════════
 # · Hiçbir kod `Item.description` ya da çeviri değeriyle eşleştirme yapmaz; yalnız gösterimdir.
-# · YALNIZ bu dört eşyanın YALNIZ `description` alanı + iki TR çeviri satırının
+# · YALNIZ bu dört eşyanın YALNIZ `description` alanı + beş TR çeviri satırının
 #   YALNIZ `value` alanı; `where` kod + `NOT = yeni` → ikinci koşu 0 satır yazar (idempotent).
-#   TR satırı yoksa YARATILMAZ (seed `seedContentTranslations` yaratır).
+#   ATACK/PRISM TR satırı yoksa YARATILMAZ (seed `seedContentTranslations` yaratır; o
+#   eşyanın TR'si bilerek silinmiş olabilir). APS/OMEGATSU/FIRE TR satırı hiçbir ortamda
+#   yoktu (Blok 318'de doğdu) → YOKSA YARATILIR, varsa yalnız farklıysa güncellenir;
+#   eşya yoksa atlanır. Yaratma da idempotent: ikinci koşuda satır var + değer aynı → 0.
 # · ÖNCE/SONRA ekrana basılır; bağlantı dizesi ASLA basılmaz.
 # · prod: `.env` kopyalanmaz; tünel + dize bir DEĞİŞKENE (emsal fire-aciklama-310-onar.sh).
 # · Deneme: `ESYA_DB_URL` verilirse (ad `_test` ile bitmeli) o DB kullanılır —
@@ -94,17 +101,20 @@ export YENI_ATACK_MASTER="Every strike carries +1 combo per item level."
 export YENI_PRISM_REFRACTOR="Omegatsu phase base rises from 10x by +1x per item level."
 export YENI_TR_ATACK_MASTER="Her vuruş eşya seviyesi başına +1 kombo taşır."
 export YENI_TR_PRISM_REFRACTOR="Omegatsu faz tabanı 10x'ten eşya seviyesi başına +1x yükselir."
+export YENI_TR_APS_MASTER="Her APS vuruşun kombosuna +%100 ekler. APS tavanı eşya seviyesine eşittir."
+export YENI_TR_OMEGATSU_MASTER="Omegatsu içinde zincir eşya seviyesi kadar katlanır, en az 1x."
+export YENI_TR_FIRE_MASTER="Her 10 APS bir fire yığını ekler. Her fire yığını 0,1 sn'de bir +1 kombo ekler. Ömür 100 sn."
 
 OKU='
 import prisma from "./src/core/config/db";
 (async () => {
-  const kodlar = ["APS_MASTER", "OMEGATSU_MASTER", "ATACK_MASTER", "PRISM_REFRACTOR"];
+  const kodlar = ["APS_MASTER", "OMEGATSU_MASTER", "ATACK_MASTER", "PRISM_REFRACTOR", "FIRE_MASTER"];
   const r = await prisma.item.findMany({
     where: { itemCode: { in: kodlar } },
     select: { id: true, itemCode: true, description: true },
     orderBy: { itemCode: "asc" },
   });
-  for (const s of r) console.log(`${s.itemCode} = "${s.description}"`);
+  for (const s of r) if (s.itemCode !== "FIRE_MASTER") console.log(`${s.itemCode} = "${s.description}"`);
   const tr = await prisma.contentTranslation.findMany({
     where: { entityType: "ITEM", locale: "tr", field: "description", entityId: { in: r.map(s => s.id) } },
     select: { entityId: true, value: true },
@@ -122,7 +132,7 @@ if [ "$KURU" = "1" ]; then
   exit 0
 fi
 
-echo "── YAZ (yalnız dört eşyanın \`description\` alanı + iki TR çeviri satırının \`value\` alanı) ──"
+echo "── YAZ (yalnız dört eşyanın \`description\` alanı + beş TR çeviri satırının \`value\` alanı; üç TR satırı yoksa yaratılır) ──"
 DATABASE_URL="$URL" npx tsx -e '
 import prisma from "./src/core/config/db";
 (async () => {
@@ -143,6 +153,24 @@ import prisma from "./src/core/config/db";
     });
     console.log(`TR ${kod} → yeni çeviri · güncellenen satır: ${r.count}`);
     toplam += r.count;
+  }
+  for (const kod of ["APS_MASTER", "OMEGATSU_MASTER", "FIRE_MASTER"]) {
+    const yeni = process.env[`YENI_TR_${kod}`] as string;
+    const item = await prisma.item.findUnique({ where: { itemCode: kod }, select: { id: true } });
+    if (!item) { console.log(`TR ${kod} → eşya yok, atlandı`); continue; }
+    const anahtar = { entityType: "ITEM", entityId: item.id, locale: "tr", field: "description" };
+    const var_ = await prisma.contentTranslation.findFirst({ where: anahtar, select: { value: true } });
+    if (!var_) {
+      await prisma.contentTranslation.create({ data: { ...anahtar, value: yeni } });
+      console.log(`TR ${kod} → satır yoktu, yaratıldı: 1`);
+      toplam += 1;
+    } else if (var_.value !== yeni) {
+      const r = await prisma.contentTranslation.updateMany({ where: { ...anahtar, NOT: { value: yeni } }, data: { value: yeni } });
+      console.log(`TR ${kod} → yeni çeviri · güncellenen satır: ${r.count}`);
+      toplam += r.count;
+    } else {
+      console.log(`TR ${kod} → aynı, yazılmadı: 0`);
+    }
   }
   console.log("TOPLAM:", toplam, "(ikinci koşuda 0 beklenir)");
   await prisma.$disconnect();

@@ -5,9 +5,10 @@
  * `scripts/seed-aciklama-318-onar.sh` koşar. Bu test betiği KENDİ `_test` DB'sinde
  * (`ESYA_DB_URL` = süreç ortamındaki izole adres; değer basılmaz) sınar:
  *   O1 KURU koşu yazmaz · O2 yazar: yalnız dört eşyanın `description`ı + iki TR satırının
- *   `value`su (ad, başka eşya, başka eşyanın TR'si aynen) · O3 ikinci koşu 0 satır
- *   (idempotent) · O4 betikteki cümleler seed kaynaklarıyla bayt bayt aynı · O5 TR satırı
- *   yoksa yaratılmaz.
+ *   `value`su + üç yeni TR satırı (APS · OMEGATSU · FIRE; ad, FIRE açıklaması, başka eşyanın
+ *   TR'si aynen) · O3 ikinci koşu 0 satır (idempotent) · O4 betikteki cümleler seed
+ *   kaynaklarıyla bayt bayt aynı · O5 ATACK/PRISM TR satırı yoksa yaratılmaz · O6 üç yeni
+ *   TR satırı yoksa yaratılır, farklıysa güncellenir, aynıysa 0 (orkestra eki 3).
  */
 import { execFileSync } from 'child_process';
 import { readFileSync } from 'fs';
@@ -29,7 +30,9 @@ const ESKI_TR: Record<string, string> = {
   PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
 };
 const FIRE = 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.';
-const FIRE_TR = 'denetim satırı — dokunulmamalı';
+const KONTROL = 'ULTIMATE_MASTER';
+const KONTROL_TR = 'denetim satırı — dokunulmamalı';
+const YENI_TR = ['APS_MASTER', 'OMEGATSU_MASTER', 'FIRE_MASTER'];
 
 const DIZE = `'(?:[^'\\\\\\n]|\\\\.)*'|"(?:[^"\\\\\\n]|\\\\.)*"`;
 const coz = (lit: string) => lit.slice(1, -1).replace(/\\(['"\\])/g, '$1');
@@ -84,8 +87,15 @@ describe('Blok 318 — Reader onarım betiği: dört eşya açıklaması + iki T
       });
       ids[itemCode] = r.id;
     }
+    const u = await prisma.item.upsert({
+      where: { itemCode: KONTROL },
+      update: {},
+      create: { itemCode: KONTROL, name: 'ad kontrol', description: 'kontrol', imageUrl: 'https://example.invalid/x.png', status: 'ACTIVE' },
+    });
+    ids[KONTROL] = u.id;
     for (const [kod, v] of Object.entries(ESKI_TR)) await trYaz(kod, v);
-    await trYaz('FIRE_MASTER', FIRE_TR);
+    await trYaz(KONTROL, KONTROL_TR);
+    for (const kod of YENI_TR) await prisma.contentTranslation.deleteMany({ where: { entityType: 'ITEM', entityId: ids[kod] } });
   }, 60_000);
 
   afterAll(async () => {
@@ -102,10 +112,11 @@ describe('Blok 318 — Reader onarım betiği: dört eşya açıklaması + iki T
     expect(await trOku('ATACK_MASTER')).toBe(ESKI_TR.ATACK_MASTER);
   }, 120_000);
 
-  it('O2 — yazar: dört açıklama + iki TR = seed; ad, FIRE_MASTER ve onun TR satırı aynen', async () => {
+  it('O2 — yazar: dört açıklama + iki TR + üç yeni TR = seed; ad, FIRE açıklaması ve kontrol TR aynen', async () => {
     const adOnce: Record<string, string> = {};
     for (const kod of Object.keys(ESKI)) adOnce[kod] = (await esya(kod)).name;
-    expect(kos(false)).toContain('TOPLAM: 6');
+    for (const kod of YENI_TR) expect(await trOku(kod)).toBeUndefined();
+    expect(kos(false)).toContain('TOPLAM: 9');
     for (const kod of Object.keys(ESKI)) {
       const e = await esya(kod);
       expect(e.description).toBe(seed(kod));
@@ -113,17 +124,18 @@ describe('Blok 318 — Reader onarım betiği: dört eşya açıklaması + iki T
     }
     for (const kod of Object.keys(ESKI_TR)) expect(await trOku(kod)).toBe(seedTr(kod));
     expect((await esya('FIRE_MASTER')).description).toBe(FIRE);
-    expect(await trOku('FIRE_MASTER')).toBe(FIRE_TR);
+    for (const kod of YENI_TR) expect(await trOku(kod)).toBe(seedTr(kod));
+    expect(await trOku(KONTROL)).toBe(KONTROL_TR);
   }, 120_000);
 
   it('O3 — ikinci koşu 0 satır yazar (idempotent)', () => {
     expect(kos(false)).toContain('TOPLAM: 0');
   }, 120_000);
 
-  it('O4 — betikteki altı cümle seed kaynaklarıyla bayt bayt aynı', () => {
+  it('O4 — betikteki dokuz cümle seed kaynaklarıyla bayt bayt aynı', () => {
     const betik = oku(BETIK);
     for (const kod of Object.keys(ESKI)) expect(betik).toContain(`export YENI_${kod}="${seed(kod)}"`);
-    for (const kod of Object.keys(ESKI_TR)) expect(betik).toContain(`export YENI_TR_${kod}="${seedTr(kod)}"`);
+    for (const kod of [...Object.keys(ESKI_TR), ...YENI_TR]) expect(betik).toContain(`export YENI_TR_${kod}="${seedTr(kod)}"`);
   });
 
   it('O5 — TR satırı yoksa yaratılmaz', async () => {
@@ -131,4 +143,13 @@ describe('Blok 318 — Reader onarım betiği: dört eşya açıklaması + iki T
     expect(kos(false)).toContain('TOPLAM: 0');
     expect(await trOku('PRISM_REFRACTOR')).toBeUndefined();
   }, 120_000);
+
+  it('O6 — üç yeni TR satırı: yoksa yaratılır, farklıysa güncellenir, aynıysa 0', async () => {
+    await prisma.contentTranslation.deleteMany({ where: { entityType: 'ITEM', entityId: ids.APS_MASTER } });
+    await trYaz('FIRE_MASTER', 'eski değer');
+    expect(kos(false)).toContain('TOPLAM: 2');
+    expect(await trOku('APS_MASTER')).toBe(seedTr('APS_MASTER'));
+    expect(await trOku('FIRE_MASTER')).toBe(seedTr('FIRE_MASTER'));
+    expect(kos(false)).toContain('TOPLAM: 0');
+  }, 180_000);
 });
