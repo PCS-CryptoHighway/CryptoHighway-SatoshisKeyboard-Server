@@ -63,7 +63,7 @@
     "The promise can't be enforced by code, because KEYS can move, but transfers and votes are on chain for anyone to watch."
    ],
    "prototip": "The company has no weight on the game server: only players' keyboards and locks count.",
-   "urun": "On-chain transfers and votes.",
+   "urun": "Design, not in the game yet: on-chain transfers and votes.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"
   },

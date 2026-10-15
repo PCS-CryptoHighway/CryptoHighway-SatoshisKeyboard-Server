@@ -28,7 +28,7 @@
     "Ranked's market set changes every week by vote; every market that passes the criteria is a candidate."
    ],
    "prototip": "Four markets, BTC, ETH, SOL and JUP, all on Binance's live stream. Ranked isn't open yet, and there is no liquidity floor or weekly vote yet. No market runs on a stand-in price: without a live price it shows OFFLINE.",
-   "urun": "Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. The weekly Ranked set follows an on-chain KEYS vote lock.",
+   "urun": "Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. Design, not in the game yet: the weekly Ranked set follows an on-chain KEYS vote lock.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (market list)"
   },
@@ -113,7 +113,7 @@
     "When batteries run out, a small window refills them on the spot."
    ],
    "prototip": "Today a Fun battery is 1 gold, because leverage is 1.0x (leverage rounded down, never below 1). The gold is taken the moment the position opens and never comes back. Ranked isn't open yet, so no H2O is spent.",
-   "urun": "Fun batteries are gold and stay off-chain. A Ranked battery's H2O returns to the treasury in one on-chain transaction; opening the position is then instant.",
+   "urun": "Fun batteries are gold and stay off-chain. When Ranked opens, a Ranked battery's H2O comes off the H2O balance the game server keeps, in the same step as its gold; there is no on-chain step.",
    "urunKarari": true,
    "kararRef": "Design doc · Battery"
   },

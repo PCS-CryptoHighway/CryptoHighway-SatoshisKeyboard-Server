@@ -12,7 +12,7 @@
     "Design, not in the game yet: if nobody claims it, it returns to you when it expires. No fee apart from the network fee, taken in H2O."
    ],
    "prototip": "On the game server today you gift items, not H2O and not gold, and only to a friend. The item leaves your inventory at once; your friend claims it with the gift code. If it isn't claimed within 7 days it comes back to you.",
-   "urun": "Gift send, on-chain; the network-fee payer pays the SOL network fee and takes it in H2O. The invite gold that follows is off-chain.",
+   "urun": "Design, not in the game yet: gift send, on-chain; the network-fee payer pays the SOL network fee and takes it in H2O. The invite gold that follows is off-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment",
    "dengeler": [
@@ -29,7 +29,7 @@
     "Design, not in the game yet: until it's claimed you can take it back."
    ],
    "prototip": "In this game the gift code is not a key: only the friend you sent it to can claim it; anyone else is told it doesn't exist. You can't cancel a gift; unclaimed, it comes back after 7 days.",
-   "urun": "Gift send invite code; the H2O it unlocks sits on-chain.",
+   "urun": "Gift send invite code. Design, not in the game yet: the H2O it unlocks sits on-chain.",
    "urunKarari": true,
    "kararRef": "Design doc · Seasons, invites and the purchase moment",
    "dengeler": [

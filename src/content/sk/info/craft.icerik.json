@@ -12,7 +12,7 @@
     "Design, not in the game yet: moving into Ranked darkens the screen, simplifies the interface and cuts the social noise."
    ],
    "prototip": "Today the FUN | RANKED pill switches the rail; batteries, rewards and Ranked's quieter screen aren't in the game yet. The virtual $ balance is shared by both.",
-   "urun": "Game server; Ranked batteries are an on-chain H2O transaction.",
+   "urun": "Game server: when Ranked opens, its battery's H2O comes off the H2O balance the game server keeps; there is no on-chain step.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules"
   },
@@ -27,7 +27,7 @@
     "Design, not in the game yet: Fun batteries and Ranked batteries are kept apart."
    ],
    "prototip": "Ranked isn't open yet, so no Ranked battery is paid today. In the game there is no on-chain step, so no network fee is taken.",
-   "urun": "Treasury program receives the H2O on-chain.",
+   "urun": "Design, not in the game yet: the treasury program receives the H2O on-chain. Today the game server keeps the H2O balance; there is no on-chain step.",
    "urunKarari": true,
    "kararRef": "Design doc · Battery"
   },
@@ -41,7 +41,7 @@
     "Design, not in the game yet: the amount is the live price plus a small margin, and each confirmation screen shows it on its own line."
    ],
    "prototip": "In the game there is no on-chain step, so no network fee is taken. The game server sends the fee as 0 H2O.",
-   "urun": "Network-fee payer; KEYS and H2O prices are planned from a swap router and not read by the game server today. The fee and its deduction settle in the same on-chain transaction.",
+   "urun": "Network-fee payer; KEYS and H2O prices are planned from a swap router and not read by the game server today. Design, not in the game yet: the fee and its deduction settle in the same on-chain transaction; today no network fee is taken.",
    "urunKarari": true,
    "kararRef": "Design doc · Architecture (network fee)",
    "dengeler": [

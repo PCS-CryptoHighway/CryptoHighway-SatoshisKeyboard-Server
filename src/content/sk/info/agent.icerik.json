@@ -103,7 +103,7 @@
     "Hold the sign button for 1.2 seconds; then your wallet shows the transaction and you sign there."
    ],
    "prototip": "Real transactions aren't in the game yet: nothing is prepared, signed or sent. This page describes the design.",
-   "urun": "On-chain: a swap signed by your wallet and confirmed on Solana, prepared through a hosted swap service. No separate MCP server is run.",
+   "urun": "Design, not in the game yet: on-chain, a swap signed by your wallet and confirmed on Solana, prepared through a hosted swap service. No separate MCP server is run.",
    "urunKarari": true,
    "kararRef": "Design doc · AI agent and social (real transactions with official swap tools)",
    "dengeler": [
