@@ -1,0 +1,10 @@
+# kesme_216_ek_mutasyon.py · 2026-10-15 19:11 · taban 82324560
+🔴 yakalandı · M1 +1'i geri (K5 ) 
+🔴 yakalandı · M2 %85'ten geri (K5 ) 
+🔴 yakalandı · M3 25'i geri (K5 ) 
+🔴 yakalandı · M4 $'ının geri (K5 ) 
+🔴 yakalandı · M5 season_2'nin geri (K5 ) 
+🔴 yakalandı · M6 harf arası olmayan yeni kıvrık (K4 ) 
+🔴 yakalandı · M7 241 borç satırı değişir (K4 ) 
+✅ yeşil kaldı · K1 KONTROL yorum satırına kıvrık
+8/8 · geri alma sonrası ✅
