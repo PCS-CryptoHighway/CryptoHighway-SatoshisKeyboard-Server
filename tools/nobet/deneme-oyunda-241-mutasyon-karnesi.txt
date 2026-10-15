@@ -9,7 +9,7 @@ M7 ✅ KIRMIZI · TR terminal.leaderboard bayat · beklenen ['241', 'terminal'] 
 M8 ✅ KIRMIZI · TR sıra sayısı ("10. dakikada") cümleyi bölmez · beklenen ['241'] · kırmızı ['241', 'defter']
 M9 ✅ KIRMIZI · EN lfa.focus kaldıraç tasarıma döner · beklenen ['icerik', 'm4'] · kırmızı ['icerik', 'm4']
 L1 ✅ KIRMIZI · defter · onaylı TR alanı deftere girmeden değişir · beklenen ['defter'] · kırmızı ['defter', 'm4']
-L2 ✅ KIRMIZI · defter · katalogda olmayan onaysız girdi · beklenen ['defter'] · kırmızı ['defter', 'r321', 't335']
+L2 ✅ KIRMIZI · defter · katalogda olmayan onaysız girdi · beklenen ['defter'] · kırmızı ['defter', 'lfkad', 'r321', 't335']
 L3 ✅ KIRMIZI · defter · bir alanın mührü düşer · beklenen ['defter'] · kırmızı ['defter']
 L4 ✅ KIRMIZI · onay 14 DÜZELT geri alınır (başlar, yalnız) · beklenen ['defter'] · kırmızı ['defter']
 L5 ✅ KIRMIZI · strike EN ikinci başlangıç yolu düşer · beklenen ['defter', 'icerik'] · kırmızı ['defter', 'icerik']
@@ -30,8 +30,8 @@ K9 ✅ KIRMIZI · takas · kaynak izi balonuna yeni barter dışı takas · bekl
 K10 ✅ KIRMIZI · takas · ajan 251 öncesi metne döner (istisna bu dalda kapalı) · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 K11 ✅ KIRMIZI · realize · Tümünü Gerçekleştir geri (KARAR 104 c) · beklenen ['islem'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 K12 ✅ KIRMIZI · onay 25 geri alınır · onaylı i18n satırı onaysız listesine döner · beklenen ['islem', 'o206'] · kırmızı ['islem', 'o206', 'r321']
-L6 ✅ KIRMIZI · onay 20 geri alınır · onaylı satır onaysız listesine döner · beklenen ['defter'] · kırmızı ['defter', 'r321', 't335']
-L7 ✅ KIRMIZI · onay 25 geri alınır · onaylı ⓘ alanı onaysız listesine döner · beklenen ['defter', 'islem'] · kırmızı ['defter', 'islem', 'r321', 't335']
+L6 ✅ KIRMIZI · onay 20 geri alınır · onaylı satır onaysız listesine döner · beklenen ['defter'] · kırmızı ['defter', 'lfkad', 'r321', 't335']
+L7 ✅ KIRMIZI · onay 25 geri alınır · onaylı ⓘ alanı onaysız listesine döner · beklenen ['defter', 'islem'] · kırmızı ['defter', 'islem', 'lfkad', 'r321', 't335']
 Z1 ✅ KIRMIZI · realize · pop başlığı Realize onayı geri · beklenen ['defter', 'islemGuard', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 Z2 ✅ KIRMIZI · realize · Pro düğme adı Realize All geri · beklenen ['defter', 'islemGuard', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 Z3 ✅ KIRMIZI · realize · manip gerçekleştirmediyse geri · beklenen ['defter', 'islemGuard', 'r321', 'realize'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
@@ -39,8 +39,8 @@ Z4 ✅ KIRMIZI · realize · büyük harf Türkçe İ (GERÇEKLEŞTİR) yakalan�
 Z5 ✅ KIRMIZI · künye · REFINE_MASTER dövebilir geri · beklenen ['islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 Z6 ✅ KIRMIZI · künye · kıvrık kesme geri (10x’ten) · beklenen ['islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 Z7 ✅ KIRMIZI · künye · büyük harf DÖVER (Ö katlanır) · beklenen ['islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
-Z8 ✅ KIRMIZI · onay 41 geri alınır · 321'in yazdığı, onaylanan manip.board.prototip listeye döner · beklenen ['defter', 'r321', 'realize'] · kırmızı ['defter', 'r321', 'realize', 't335']
-Z22 ✅ KIRMIZI · onay 32 geri alınır · onaylı realize alanı listeye döner · beklenen ['defter', 'realize'] · kırmızı ['defter', 'r321', 'realize', 't335']
+Z8 ✅ KIRMIZI · onay 41 geri alınır · 321'in yazdığı, onaylanan manip.board.prototip listeye döner · beklenen ['defter', 'r321', 'realize'] · kırmızı ['defter', 'lfkad', 'r321', 'realize', 't335']
+Z22 ✅ KIRMIZI · onay 32 geri alınır · onaylı realize alanı listeye döner · beklenen ['defter', 'realize'] · kırmızı ['defter', 'lfkad', 'r321', 'realize', 't335']
 Z9 ✅ KIRMIZI · realize · i18n TR'ye Realize Et girer (T4 i18n kapsamı) · beklenen ['islem', 'islemGuard'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 Z10 ✅ KIRMIZI · seed · REFINE_MASTER dövülemez geri · beklenen ['islem', 'islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 Z11 ✅ KIRMIZI · site · /how adım 04 teçhizat dövülür geri · beklenen ['islem', 'islemGuard', 'realize'] · kırmızı ['islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
@@ -73,7 +73,7 @@ Y13 ✅ KIRMIZI · onay 41 geri alınır · i18n m3:piyasa.board.bos listeye dö
 V1 ✅ KIRMIZI · teklif · ⓘ offers nedir alış teklifleri geri · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V2 ✅ KIRMIZI · teklif · ⓘ offers nasil[1] Alış teklifi geri · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V3 ✅ KIRMIZI · teklif · büyük harf ALIŞ TEKLİFİ (Türkçe İ/Ş) yakalanır · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
-V4 ✅ KIRMIZI · onay 48 geri alınır · onaylanan offers.nedir listeye döner · beklenen ['defter', 'r321', 't335'] · kırmızı ['defter', 'r321', 't335']
+V4 ✅ KIRMIZI · onay 48 geri alınır · onaylanan offers.nedir listeye döner · beklenen ['defter', 'r321', 't335'] · kırmızı ['defter', 'lfkad', 'r321', 't335']
 V5 ✅ KIRMIZI · geri alım · transparency nedir USDC teklif eder geri (T14) · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
 V6 ✅ KIRMIZI · geri alım · transparency nasil[1] teklifi koyduğu geri (USDC'siz → yalnız bayt çapası) · beklenen ['defter', 't335'] · kırmızı ['defter', 't335']
 V7 ✅ KIRMIZI · geri alım · aynı rol wallet.keys nasil[3] teklif vermesi geri (T14) · beklenen ['defter', 'islemGuard', 't335'] · kırmızı ['defter', 'islem', 'islemGuard', 'kod', 'r321', 'realize', 't335']
@@ -88,6 +88,13 @@ W7 ✅ KIRMIZI · keyboard · metadata.maxLevel 999'a döner (okuyan yok, yine d
 W8 ✅ KIRMIZI · keyboard · blueprint yorumu (max 1000x) geri · beklenen ['k346'] · kırmızı ['k346']
 W9 ✅ KIRMIZI · keyboard · motor docstring'i +999 → 1000x satırına döner · beklenen ['k346'] · kırmızı ['k346']
 C13 ✅ YEŞİL · kontrol: motor docstring'inin tavan dışı satırı serbest (davranış aynı) · beklenen - · kırmızı -
+X1 ✅ KIRMIZI · laser · EN ⓘ başlığı Reflex run geri (katalog elle) · beklenen ['icerik', 'lfkad'] · kırmızı ['icerik', 'lfkad']
+X2 ✅ KIRMIZI · laser · TR ⓘ başlığı Refleks koşusu geri · beklenen ['defter', 'lfkad'] · kırmızı ['defter', 'lfkad']
+X3 ✅ KIRMIZI · laser · TR büyük harf REFLEKS: etiketi (Türkçe büyük harf) · beklenen ['defter', 'lfkad'] · kırmızı ['defter', 'lfkad']
+X4 ✅ KIRMIZI · laser · SK i18n'e ikinci ad girer (Reflex run) · beklenen ['lfkad'] · kırmızı ['lfkad']
+X5 ✅ KIRMIZI · laser · üretici düzeltmesi Reflex: etiketine döner (katalog bayatlar) · beklenen ['icerik'] · kırmızı ['icerik']
+X6 ✅ KIRMIZI · yazan onaylar · 352'nin lfa.reflex.baslik alanı listeden çıkar · beklenen ['defter', 'lfkad', 'r321', 't335'] · kırmızı ['defter', 'lfkad', 'r321', 't335']
+C14 ✅ YEŞİL · kontrol: küçük harf betimleme «refleks» SK i18n'de serbest (KARAR 114 c) · beklenen - · kırmızı -
 C12 ✅ YEŞİL · kontrol: «teklif» ve «alış emri» tek başına serbest (T13 yalnız kaynaşmış söz) · beklenen - · kırmızı -
 C10 ✅ YEŞİL · kontrol: landing EN drop · tap-chain serbest (yalnız TR; 72/82 baytı r321 S6'da kilitli → FEEL satırı) · beklenen - · kırmızı -
 C11 ✅ YEŞİL · kontrol: kilit, EN'i gate taşımayan seed betiminde serbest (T12 dar) · beklenen - · kırmızı -
@@ -96,8 +103,8 @@ C7 ✅ YEŞİL · kontrol: site EN forge sözü serbest (T5 · T6 yalnız TR blo
 C6 ✅ YEŞİL · kontrol: «gerçek» sözü künye TR'de serbest (T4 · T11 dar; «gerçekleşen» 321'den beri T11) · beklenen - · kırmızı -
 C1 ✅ YEŞİL · kontrol: tasarım işareti denemesiz kendi cümlesinde (EN el yazısı; TR değişikliği deftere düşerdi — L1) · beklenen - · kırmızı -
 C2 ✅ YEŞİL · kontrol: EN sinematik cümlesi deneme sözsüz · beklenen - · kırmızı -
-C3 ✅ YEŞİL · kontrol: defter onaysız listesinin yazımı (boş liste, JSON aynı) · beklenen - · kırmızı -
+C3 ✅ YEŞİL · kontrol: defter onaysız listesinin yazımı (JSON aynı; boş ya da dolu) · beklenen - · kırmızı -
 C4 ✅ YEŞİL · kontrol: barter takas (eşyaya eşya) ⓘ offers satırında kalır (EN el yazısı ch) · beklenen - · kırmızı -
 C5 ✅ YEŞİL · kontrol: marka TradingView TR balonda serbest · beklenen - · kırmızı -
 GERİ ALMA: yeşil
-SONUÇ: 100/100 · ✅ TUTUYOR
+SONUÇ: 107/107 · ✅ TUTUYOR
