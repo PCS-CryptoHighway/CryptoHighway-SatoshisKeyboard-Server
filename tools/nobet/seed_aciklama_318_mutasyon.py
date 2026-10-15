@@ -1,0 +1,159 @@
+"""SEED EŞYA AÇIKLAMASI ↔ MOTOR + TR KIVRIK KESME · MUTASYON SINAVI
+(Blok 318, 2026-10-15 · onay 37 §I b · onay 38 D-2 · DERSLER KARAR 109 + KARAR 91 orkestra eki)
+Yasak söz geri gelirse, bir kaynak tek cümleden ayrılırsa, cümledeki sayı motordan ayrılırsa, motor
+hasar okumaya başlarsa, künye sözü kayarsa ya da TR değerine kıvrık ’ dönerse nöbet bunu SÖYLEMELİ.
+Her mutasyon KENDİ testini kırmalıdır (kırılan testin adı denetlenir).
+  M1  start.ts APS "combo" → "damage"                    → S1
+  M2  migrate-items APS "Limit" geri                      → S1
+  M3  TR tohum ATACK «hasar»                              → S1
+  M4  master-items OMEGATSU tek kaynakta 2x               → S2
+  M5  grant-multiplier "The Controller." öneki düşer      → S2
+  M6  item.seed.json PRISM eski "1.5x" cümlesi            → S2
+  M7  kod APS çarpanı ×2                                  → S3a
+  M8  kod APS penceresi 2 sn                              → S3a
+  M9  kod Omegatsu tabanı max(2, L)                       → S3b
+  M10 kod Omegatsu çarpanı faz dışında da                 → S3b
+  M11 kod ATACK ölçeği 2                                  → S3c
+  M12 TR tohum ATACK +2 kombo                             → S3c
+  M13 kod PRISM faz tabanı 12                             → S3d
+  M14 kod PRISM seviye ×2                                 → S3d
+  M15 kod eylem `damage` alanını okur                     → S4
+  M16 start.ts APS kıvrık kesme                           → S5
+  M17 künye ATACK sözü kayar ("Each strike")              → S5
+  M18 Gün Defteri trSaat kıvrık ’ geri                    → K1 (gün defteri)
+  M19 Sefer bosDurumTr kıvrık ’ geri                      → K1 (sefer)
+  M20 Gün Defteri trMetin zincirin 2. parçasında ’        → K1 (gün defteri)
+  M21 hukuki istisna ölü girdi                            → K2
+KONTROL: K1 start.ts yorumu değişir · K2 başka eşyanın (ULTIMATE) açıklaması değişir ·
+         K3 tasarım notu alanında (parkSebebi) ’ — yeşil KALMALI.
+Koşum:  REDIS_URL=<kendi Redis> python3 tools/nobet/seed_aciklama_318_mutasyon.py
+Ortam:  her koşu `scripts/test-izole.sh` (kendi `chw-test-izole-<pid>_test` DB'si, koşu sonunda düşer);
+        `.env.test` OKUNMAZ, DB adresi betiğin süreç ortamında kalır. 6379 ASLA.
+"""
+import hashlib
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+KOK = Path(__file__).resolve().parents[2]
+F = lambda yol: KOK / yol  # noqa: E731
+SEED_T = "tests/kunye/seed-aciklama-318.test.ts"
+KIVRIK_T = "tests/icerik/tr-kivrik-kesme-318.test.ts"
+START = F("src/seed/start.ts")
+MIGRATE = F("src/scripts/migrate-items.ts")
+MASTER = F("src/seed/master-items.seed.ts")
+GRANT = F("src/seed/grant-multiplier.seed.ts")
+JSON_SEED = F("src/seed/item.seed.json")
+TR_TOHUM = F("src/seed/content-translation.seed.ts")
+SERVIS = F("src/features/lfa/lfa.service.ts")
+REDIS = F("src/features/lfa/lfa.redis.ts")
+BLUEPRINT = F("src/features/items/item.blueprint.ts")
+KUNYE = F("src/features/items/kunye/kunye.katalog.ts")
+GUN = F("src/content/gun-defteri/gun-defteri.icerik.ts")
+SEFER = F("src/features/sefer/sefer.icerik.ts")
+KIVRIK_TEST = F(KIVRIK_T)
+
+APS = "Each APS adds +100% to a strike's combo. The APS ceiling equals item level."
+
+# (ad, dosya, eski, yeni, hedef test, kırılması beklenen test deseni | None = kontrol)
+MUTASYONLAR = [
+    ("M1 start.ts APS damage", START, "to a strike's combo. The APS", "to a strike's damage. The APS", SEED_T, r"S1 —"),
+    ("M2 migrate-items Limit", MIGRATE, f'desc: "{APS}"',
+     "desc: \"Each APS adds +100% to a strike's combo. Limit equals item level.\"", SEED_T, r"S1 —"),
+    ("M3 TR tohum hasar", TR_TOHUM, "+1 kombo taşır.'", "+1 hasar taşır.'", SEED_T, r"S1 —"),
+    ("M4 master-items OMEGATSU 2x", MASTER, "by item level, minimum 1x.'", "by item level, minimum 2x.'", SEED_T, r"S2 —"),
+    ("M5 grant öneki düşer", GRANT, "description: 'The Controller. Every strike", "description: 'Every strike", SEED_T, r"S2 —"),
+    ("M6 item.seed.json PRISM 1.5x", JSON_SEED, '"description": "Omegatsu phase base rises from 10x by +1x per item level."',
+     '"description": "Increases laser efficiency by 1.5x."', SEED_T, r"S2 —"),
+    ("M7 kod APS çarpanı ×2", SERVIS, "appliedCombo += (appliedCombo * cpsMasterBonus);",
+     "appliedCombo += (appliedCombo * cpsMasterBonus * 2);", SEED_T, r"S3a"),
+    ("M8 kod APS penceresi 2 sn", SERVIS, "const recentAps = apsHistory.filter(ts => ts > now - 1000).length;",
+     "const recentAps = apsHistory.filter(ts => ts > now - 2000).length;", SEED_T, r"S3a"),
+    ("M9 kod Omegatsu tabanı 2", REDIS, "BigInt(Math.max(1, omegatsuItemMul))", "BigInt(Math.max(2, omegatsuItemMul))", SEED_T, r"S3b"),
+    ("M10 kod Omegatsu faz dışında", REDIS, "const comboMultiplier = isOmegatsuActive && ",
+     "const comboMultiplier = true && ", SEED_T, r"S3b"),
+    ("M11 kod ATACK ölçeği 2", BLUEPRINT, "baseStats: { comboDamageBonus: 0 },\n    standardScaling: 1.0,",
+     "baseStats: { comboDamageBonus: 0 },\n    standardScaling: 2.0,", SEED_T, r"S3c"),
+    ("M12 TR ATACK +2", TR_TOHUM, "başına +1 kombo taşır.", "başına +2 kombo taşır.", SEED_T, r"S3c"),
+    ("M13 kod PRISM tabanı 12", REDIS, "const phaseBaseMul = 10n +", "const phaseBaseMul = 12n +", SEED_T, r"S3d"),
+    ("M14 kod PRISM seviye ×2", SERVIS, "effects.phaseMultiplierBonus += level;",
+     "effects.phaseMultiplierBonus += level * 2;", SEED_T, r"S3d"),
+    ("M15 kod damage okur", SERVIS, "let appliedCombo = baseStats.combo;",
+     "let appliedCombo = baseStats.combo + baseStats.damage;", SEED_T, r"S4 —"),
+    ("M16 start.ts APS kıvrık", START, f'description: "{APS}"', f'description: "{APS.replace(chr(39), chr(0x2019))}"', SEED_T, r"S5 —"),
+    ("M17 künye ATACK sözü kayar", KUNYE, "sablonEN: 'Every strike carries +{n} combo.',",
+     "sablonEN: 'Each strike carries +{n} combo.',", SEED_T, r"S5 —"),
+    ("M18 Gün Defteri trSaat ’", GUN, "trSaat: \"00:00 UTC'de döner.\",", "trSaat: '00:00 UTC’de döner.',",
+     KIVRIK_T, r"K1 \+ K3 — src/content/gun-defteri"),
+    ("M19 Sefer bosDurumTr ’", SEFER, "alır: LFA'da düşen", "alır: LFA’da düşen", KIVRIK_T, r"K1 \+ K3 — src/features/sefer"),
+    ("M20 Gün Defteri zincir 2. parça ’", GUN, "o gün 00:00 UTC'de açılıyor.", "o gün 00:00 UTC’de açılıyor.",
+     KIVRIK_T, r"K1 \+ K3 — src/content/gun-defteri"),
+    ("M21 ölü hukuki istisna", KIVRIK_TEST,
+     "const HUKUKI_ISTISNA: Record<string, Array<[string, string]>> = {};",
+     "const HUKUKI_ISTISNA: Record<string, Array<[string, string]>> = {\n  'src/features/sefer/sefer.icerik.ts': [['bosDurumTr', 'yok']],\n};",
+     KIVRIK_T, r"K2 —"),
+    ("K1 KONTROL start.ts yorumu", START, "  // T0-7 (2026-08-08): ULTIMATE_MASTER ve iki refinement scroll'u buraya",
+     "  // T0-7 (2026-08-08) — ULTIMATE_MASTER ve iki refinement scroll'u buraya", SEED_T, None),
+    ("K2 KONTROL ULTIMATE açıklaması", START, "Gold bonus on every Ultimate.'", "Gold bonus on each Ultimate.'", SEED_T, None),
+    ("K3 KONTROL tasarım notu ’", GUN, "'\"38/50\" sayısını 0’dan", "'\"38/50\" sayısını 0’ından", KIVRIK_T, None),
+]
+
+
+def sha(p: Path) -> str:
+    return hashlib.sha256(p.read_bytes()).hexdigest()
+
+
+def kos(hedef: str) -> tuple[int, str]:
+    r = subprocess.run(
+        ["bash", "scripts/test-izole.sh", hedef, "--verbose"],
+        cwd=KOK, capture_output=True, text=True, env=os.environ.copy(), stdin=subprocess.DEVNULL,
+    )
+    return r.returncode, r.stdout + r.stderr
+
+
+def kirilan(cikti: str) -> list[str]:
+    return [s.strip() for s in cikti.splitlines() if s.strip().startswith(("✕", "●"))]
+
+
+def calis() -> int:
+    url = os.environ.get("REDIS_URL", "")
+    if not url or url.rstrip("/").endswith(":6379"):
+        print("⚪ REDIS_URL yok ya da 6379 — kendi kalıcılıksız Redis'inle koş (6379 ASLA)")
+        return 2
+    for h in (SEED_T, KIVRIK_T):
+        rc, c = kos(h)
+        if rc != 0:
+            print(f"🔴 taban kırmızı ({h}) — mutasyon anlamsız\n{c[-800:]}")
+            return 1
+    kotu = 0
+    for ad, yol, eski, yeni, hedef, desen in MUTASYONLAR:
+        ham = yol.read_text(encoding="utf-8")
+        once = sha(yol)
+        if ham.count(eski) != 1:
+            print(f"⚪ {ad}: çapa {ham.count(eski)} kez — mutasyon kurulamadı")
+            kotu += 1
+            continue
+        try:
+            yol.write_text(ham.replace(eski, yeni), encoding="utf-8")
+            rc, cikti = kos(hedef)
+        finally:
+            yol.write_text(ham, encoding="utf-8")
+        assert sha(yol) == once, f"geri konmadı: {yol}"
+        if desen is None:
+            ok = rc == 0
+            print(f"{'✅ yeşil kaldı' if ok else '🔴 YANLIŞ KIRMIZI'} · {ad}", flush=True)
+        else:
+            satirlar = kirilan(cikti)
+            ok = rc != 0 and any(re.search(desen, s) for s in satirlar)
+            print(f"{'🔴 yakalandı' if ok else '🟢 KAÇTI'} · {ad} ({desen}) {'' if ok else satirlar[:3]}", flush=True)
+        kotu += 0 if ok else 1
+    rc1, _ = kos(SEED_T)
+    rc2, _ = kos(KIVRIK_T)
+    print(f"{len(MUTASYONLAR) - kotu}/{len(MUTASYONLAR)} · geri alma sonrası {'✅' if rc1 == rc2 == 0 else '🔴'}")
+    return 1 if kotu or rc1 or rc2 else 0
+
+
+if __name__ == "__main__":
+    sys.exit(calis())

@@ -1,0 +1,26 @@
+# Blok 318 mutasyon karnesi · 2026-10-15T13:15Z · taban 920b54b4 · test-izole.sh + kalıcılıksız Redis (6379 değil)
+🔴 yakalandı · M1 start.ts APS damage (S1 —) 
+🔴 yakalandı · M2 migrate-items Limit (S1 —) 
+🔴 yakalandı · M3 TR tohum hasar (S1 —) 
+🔴 yakalandı · M4 master-items OMEGATSU 2x (S2 —) 
+🔴 yakalandı · M5 grant öneki düşer (S2 —) 
+🔴 yakalandı · M6 item.seed.json PRISM 1.5x (S2 —) 
+🔴 yakalandı · M7 kod APS çarpanı ×2 (S3a) 
+🔴 yakalandı · M8 kod APS penceresi 2 sn (S3a) 
+🔴 yakalandı · M9 kod Omegatsu tabanı 2 (S3b) 
+🔴 yakalandı · M10 kod Omegatsu faz dışında (S3b) 
+🔴 yakalandı · M11 kod ATACK ölçeği 2 (S3c) 
+🔴 yakalandı · M12 TR ATACK +2 (S3c) 
+🔴 yakalandı · M13 kod PRISM tabanı 12 (S3d) 
+🔴 yakalandı · M14 kod PRISM seviye ×2 (S3d) 
+🔴 yakalandı · M15 kod damage okur (S4 —) 
+🔴 yakalandı · M16 start.ts APS kıvrık (S5 —) 
+🔴 yakalandı · M17 künye ATACK sözü kayar (S5 —) 
+🔴 yakalandı · M18 Gün Defteri trSaat ’ (K1 \+ K3 — src/content/gun-defteri) 
+🔴 yakalandı · M19 Sefer bosDurumTr ’ (K1 \+ K3 — src/features/sefer) 
+🔴 yakalandı · M20 Gün Defteri zincir 2. parça ’ (K1 \+ K3 — src/content/gun-defteri) 
+🔴 yakalandı · M21 ölü hukuki istisna (K2 —) 
+✅ yeşil kaldı · K1 KONTROL start.ts yorumu
+✅ yeşil kaldı · K2 KONTROL ULTIMATE açıklaması
+✅ yeşil kaldı · K3 KONTROL tasarım notu ’
+24/24 · geri alma sonrası ✅
