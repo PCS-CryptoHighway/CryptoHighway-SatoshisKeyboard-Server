@@ -53,9 +53,9 @@ describe('Blok 206 · O — §E onaysız defter', () => {
     ['train', 'p02.olcum', '{{p1}} işlemde açılır · şu an {{p2}}/{{p3}}'],
   ];
 
-  it('O1 i18n.onaysiz.tr: 8 `_one` okundu (8/8 ONAY), defterde yalnız sonraki blokların yazdığı', () => {
-    // Blok 251: KARAR 95 ek satırı (`ajan:oyunMuGercekMi` "Gerçek swap…"); yazan onaylamaz (KARAR 81).
-    expect(oku('index.json').i18n.onaysiz.tr).toEqual(['ajan:oyunMuGercekMi']);
+  it('O1 i18n.onaysiz.tr boş (206: 8 `_one` 8/8 ONAY · onay 20: `ajan:oyunMuGercekMi` ONAY)', () => {
+    // Blok 251 KARAR 95 ek satırı onay 20'de (Denetim 281 §B #11) başka gözle ONAY aldı, defterden çıktı.
+    expect(oku('index.json').i18n.onaysiz.tr).toEqual([]);
   });
 
   it('O2 okunan cümle bayt bayt: TR `_one` = `_other` = denetimin okuduğu', () => {

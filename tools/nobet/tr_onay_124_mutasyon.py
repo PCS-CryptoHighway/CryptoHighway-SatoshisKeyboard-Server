@@ -37,10 +37,10 @@ MAN = f"{SK}/index.json"
 # Çapa sonu açık (satır sonusuz): sonraki dilim satır eklerse çapa yine eşleşir.
 DEFTER = '    "ors:secici.trial"'  # Blok 146 defteri (tarihçe)
 # Blok 206: defter boş (TR onay 4 §E 8 `_one`u okudu) → mutasyon boş listeye satır ekler.
-# Blok 251: defterde yalnız `ajan:oyunMuGercekMi` (KARAR 95 ek, yazan onaylamaz) → mutasyon satırı onun ÖNÜNE ekler.
-BOS = '"onaysiz": {\n   "tr": [\n    "ajan:oyunMuGercekMi"\n   ]'
+# Onay 20: `ajan:oyunMuGercekMi` ONAY, defter yine boş (206 biçimi).
+BOS = '"onaysiz": {\n   "tr": []'
 def ekle(*k: str) -> str:
-    return '"onaysiz": {\n   "tr": [\n' + ',\n'.join(f'    "{x}"' for x in (*k, 'ajan:oyunMuGercekMi')) + '\n   ]'
+    return '"onaysiz": {\n   "tr": [\n' + ',\n'.join(f'    "{x}"' for x in k) + '\n   ]'
 
 MUTASYONLAR = [
     ("T1", "KIRMIZI", "K81c · onaylı satır deftere geri girdi", MAN,

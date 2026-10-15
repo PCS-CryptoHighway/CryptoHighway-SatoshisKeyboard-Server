@@ -55,7 +55,7 @@ MUTASYONLAR = [
      "     \"%1$@\",\n     \"%3$@\",\n     \"%2$@\"\n", "     \"%@\",\n     \"%@\",\n     \"%@\"\n"),
     # Blok 146: events:soru Blok 140'ta onaylandı, defterden çıktı → mutasyon tersine: deftere geri girer.
     ("T10", "KIRMIZI", "K81c · onaylı events:soru deftere döndü", f"{SK}/index.json",
-     "    \"ajan:oyunMuGercekMi\"", "    \"events:soru\",\n    \"ajan:oyunMuGercekMi\""),  # çapa Blok 251 defterine taşındı
+     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": [\n    "events:soru"\n   ]'),  # onay 20: defter boş (251 satırı ONAY)
     ("T11", "KIRMIZI", "sıra · batarya TR yer değişti", f"{SK}/i18n/tr/ajan.json",
      "\"bataryaTek\": \"Bu gold {{p2}} kaldıraçla {{p1}} Fun", "\"bataryaTek\": \"Bu gold {{p1}} kaldıraçla {{p2}} Fun"),
     ("T12", "KIRMIZI", "ayna · TR Server'da değişti iOS'ta değil", f"{SK}/i18n/tr/events.json",
