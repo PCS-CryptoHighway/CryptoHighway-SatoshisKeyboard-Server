@@ -119,14 +119,14 @@ const COPY = {
     formNoteLink: 'Gizlilik Politikası',
     howHead: 'TEK OYUN. ÜÇ ODA.',
     how: [
-      ['ANTRENMAN', 'LFA — bir tap-chain dōjō’su. Kombo, drop, sıralama. Odak kazanılır, asla satın alınmaz.'],
+      ['ANTRENMAN', "LFA — bir dokunuş zinciri dōjō'su. Kombo, düşüş, sıralama. Odak kazanılır, asla satın alınmaz."],
       ['TEST', 'Terminal — canlı BTC / ETH / SOL / JUP / PAXG fiyatlarında sanal dolarla pozisyonlar. Mekanik gerçek; para sanal.'],
       ['FARK', 'Sonra gerçek fiyatların yarattığı farkı hissedersin. Dersin tamamı bu — ve yukarıdaki 1. Kural.'],
     ],
     howMore: 'Mekanizmayı adım adım oku →',
     // Kaynak: .../screenshots-6.9-tr/{01-lfa,02-terminal,03-p1x}.png (TR arayüz; bakıldı 2026-09-10).
     howShots: [
-      ['/site-assets/tr/lfa.jpg', 'LFA Core, tap-chain dōjō: kombo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları'],
+      ['/site-assets/tr/lfa.jpg', "LFA Core, dokunuş zinciri dōjō'su: kombo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları"],
       ['/site-assets/tr/terminal.jpg', 'Terminal: piyasa fiyatından, Gold ile ödenen bir eşya alım emri'],
       ['/site-assets/tr/p1x.jpg', 'Kural kartı İki para, tek kural: P1X asla satılmaz, Gold alınır ya da kazanılır'],
     ],

@@ -152,7 +152,7 @@
   },
   "overlay.dropmult": {
    "baslik": "Düşüş çarpanı kilitlendi",
-   "nedir": "DROP KİLİTLİ: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
+   "nedir": "DÜŞÜŞ KİLİTLİ: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
    "nasil": [
     "Afiş çarpanı kombo sesiyle sayarak gösterir.",
     "Birkaç saniyede solar ya da zincir tamamlanınca kapanır."

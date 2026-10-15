@@ -2,7 +2,12 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "manip:manip.board.nasil[1]",
+   "manip:manip.board.nedir",
+   "manip:manip.board.prototip",
+   "overlay:overlay.dropmult.nedir"
+  ]
  },
  "muhur": {
   "tr": {
@@ -913,11 +918,11 @@
    "manip:manip.board.baslik": "1091c0817cd6",
    "manip:manip.board.dengeler[0]": "b31ecbdbab2f",
    "manip:manip.board.nasil[0]": "312cfd98fe49",
-   "manip:manip.board.nasil[1]": "3d69df975d9d",
+   "manip:manip.board.nasil[1]": "913e011f5971",
    "manip:manip.board.nasil[2]": "2fedf9defb5b",
    "manip:manip.board.nasil[3]": "82265ae8c69f",
-   "manip:manip.board.nedir": "4dfbe1445e34",
-   "manip:manip.board.prototip": "458ef8932225",
+   "manip:manip.board.nedir": "28f01309b45f",
+   "manip:manip.board.prototip": "c01895534b6f",
    "manip:manip.book.baslik": "272054ec71e2",
    "manip:manip.book.dengeler[0]": "e2e21f51e068",
    "manip:manip.book.nasil[0]": "956202f7c7d8",
@@ -1105,7 +1110,7 @@
    "overlay:overlay.dropmult.baslik": "a28a9d7cf626",
    "overlay:overlay.dropmult.nasil[0]": "ed0ed5443324",
    "overlay:overlay.dropmult.nasil[1]": "505c6d007f20",
-   "overlay:overlay.dropmult.nedir": "5542911e774f",
+   "overlay:overlay.dropmult.nedir": "45a6a49f5f36",
    "overlay:overlay.dropmult.prototip": "072b05cf6741",
    "overlay:overlay.forge.baslik": "18370e1d95ec",
    "overlay:overlay.forge.nasil[0]": "2034fd951eda",

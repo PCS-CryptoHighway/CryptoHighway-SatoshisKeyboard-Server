@@ -63,7 +63,9 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "m3:piyasa.board.bos"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

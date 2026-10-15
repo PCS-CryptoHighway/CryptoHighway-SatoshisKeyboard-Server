@@ -86,7 +86,7 @@ const HOW = {
       [
         '01',
         'ANTRENMAN — LFA',
-        "Bir tap-chain dōjō'su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir eşya ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.",
+        "Bir dokunuş zinciri dōjō'su. Ritmi tuttuğun sürece kombon tırmanır, dikkatin dağıldığı an çöker. Burada hiçbir şey satın alınmaz: sıralama sunucudaki çiğ dokunuş sayındır, yani hiçbir eşya ve hiçbir abonelik onu oynatamaz. İnşa ettiğin şey bir alışkanlık: gözünü kaçırmamak.",
       ],
       [
         '02',
@@ -101,7 +101,7 @@ const HOW = {
       [
         '04',
         'TAŞI — teçhizat ve kimlik',
-        "Kazandığın şey soyut kalmaz. Drop'lar teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.",
+        "Kazandığın şey soyut kalmaz. Düşüşler teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.",
       ],
     ],
     factHead: 'Herkesin sorduğu kısım',

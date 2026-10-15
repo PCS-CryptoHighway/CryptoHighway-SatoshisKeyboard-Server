@@ -24,6 +24,8 @@
  *   N8 onay 32 (`DENETIM-TR-ONAY-32-SERVER-2026-10-15.md` §A, 62ece10c): Blok 289'un 7 realize alanından 6'sı ONAY →
  *      listede yok, mühür = değer; #7 `manip.board.prototip` DÜZELT bayt bayt uygulandı; onay 37
  *      (`DENETIM-TR-ONAY-37-SERVER-2026-10-15.md`, 0ed4a289) o baytı ONAY'ladı → listede yok, defter 0
+ *   N9 Blok 321 (KARAR 110 L3): `overlay.dropmult.nedir` «DÜŞÜŞ KİLİTLİ» + `manip.board` nedir · nasil[1] · prototip
+ *      «sonuçlanmış» yeniden yazıldı → `--yaz` dördünü listeye koydu (yazan onaylamaz; sonraki onay okuması)
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -153,13 +155,24 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
-    const duzelt = 'manip:manip.board.prototip';
-    expect(k.get(duzelt)).toBe(
-      'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimsenin gerçekleşen kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+    // #7 manip.board.prototip: onay 37'nin ONAY'ladığı bayt Blok 321 (KARAR 110 c) ile yeniden yazıldı → N9
+    expect(d.muhur.tr['manip:manip.board.prototip']).toBe(muhur(k.get('manip:manip.board.prototip')!));
+  });
+
+  test('N9 Blok 321: KARAR 110 yeni 4 TR alanı defterde (onaysız), mühür = değer, başka satır yok', () => {
+    const d = defter();
+    const k = katalog();
+    const yeni = [
+      'manip:manip.board.nasil[1]',
+      'manip:manip.board.nedir',
+      'manip:manip.board.prototip',
+      'overlay:overlay.dropmult.nedir',
+    ];
+    expect(d.onaysiz.tr).toEqual(yeni);
+    for (const y of yeni) expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
+    expect(k.get('manip:manip.board.prototip')).toBe(
+      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimse bir şey sonuçlandırmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
-    expect(d.onaysiz.tr).not.toContain(duzelt);
-    expect(d.onaysiz.tr).toEqual([]);
-    expect(d.muhur.tr[duzelt]).toBe(muhur(k.get(duzelt)!));
   });
 
   test('N5 araç --denetle yeşil', () => {

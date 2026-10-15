@@ -87,7 +87,8 @@ export const CIFTLER: Cift[] = [
   ios('identity.reveal.explore', 'EXPLORE THE LINE', 'HATTI KEŞFET'),
   ios('identity.reveal.notNow', 'NOT NOW', 'ŞİMDİ DEĞİL'),
   ios('identity.investiture', 'YOU NOW WALK THE', 'ARTIK … YOLUNDASIN'),
-  ios('lfa.drop.locked.banner', 'DROP LOCKED', 'DROP KİLİTLİ'),
+  // KARAR 110 b (Denetim 316 §B): iOS bannerı «DÜŞÜŞ KİLİTLİ» (iOS Blok 319 L1); ⓘ dropmult aynı sözle (Server Blok 321)
+  ios('lfa.drop.locked.banner', 'DROP LOCKED', 'DÜŞÜŞ KİLİTLİ'),
   ios('genesis.window.open', 'FIRST WIN — GENESIS WINDOW OPEN', 'İLK ZAFER — GENESIS PENCERESİ AÇIK'),
 ];
 

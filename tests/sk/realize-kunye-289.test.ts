@@ -14,6 +14,9 @@
  *   Z7 eki 2: site TR giriş «Çoğu işlem oyunu» (KARAR 103 a/d) · «hiçbir eşya» · /founders «üç Master eşya» (KARAR 94;
  *      Master yazımı iOS «Master eşyalar», KARAR 105 e) · EN değişmez
  *   Z8 onay 32 eki (orkestra KARARI, KARAR 94): seed ITM_007 · ITM_009 "item" → "eşya" (DB upsert Reader) · EN değişmez
+ *   Blok 321 (KARAR 110 L3) bu dosyanın üç baytını yeniledi: `manip.board.prototip` «sonuçlanmış» (110 c; alan
+ *   onaysız deftere döndü, Z4) · seed REFINE_MASTER «kapı» (110 a) · site `/how` 04 «Düşüşler» (110 b) · 01
+ *   «dokunuş zinciri» (110 f). Yeni baytların asıl nöbeti `tests/sk/rol-sozu-321.test.ts`.
  */
 import { spawnSync } from 'child_process';
 import crypto from 'crypto';
@@ -64,7 +67,8 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
       'Her kapanışta aynı onay: pozisyon listesinden, Tüm Pozisyonları Kapat düğmesinden, cüzdandan ya da canlı güncellemeden.',
     );
     expect(sayfa('info-tr', 'manip', 'manip.board').prototip).toBe(
-      'Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimsenin gerçekleşen kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
+      // Blok 321 (KARAR 110 c): «gerçekleşen» → «sonuçlanmış»
+      'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimse bir şey sonuçlandırmadıysa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
   });
 
@@ -92,7 +96,9 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     };
     for (const y of YEDI) {
       expect(d.muhur.tr[y]).toBe(muhur(deger(y)));
-      expect(d.onaysiz.tr).not.toContain(y);
+      // Blok 321 (KARAR 110 c) manip.board.prototip'i yeniden yazdı → yazan onaylamaz, alan defterde (sonraki okuma)
+      if (y === 'manip:manip.board.prototip') expect(d.onaysiz.tr).toContain(y);
+      else expect(d.onaysiz.tr).not.toContain(y);
     }
   });
 
@@ -105,14 +111,14 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
 
   test('Z6 eki: seed REFINE_MASTER + site TR reforge sözü · site TR kıvrık ’ 0 · EN değişmez', () => {
     expect(seed()).toContain(
-      "'Reforge seviye kilidini açar. O olmadan hedef seviye reforge edilemez. Kendisi kilitten muaftır.'",
+      "'Reforge seviye kapısını açar. O olmadan hedef seviye reforge edilemez. Kendi kapısından muaftır.'",
     );
     const s = site();
     expect(s).toContain(
-      "\"Kazandığın şey soyut kalmaz. Drop'lar teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.\"",
+      "\"Kazandığın şey soyut kalmaz. Düşüşler teçhizata dönüşür, teçhizat reforge edilir, reforge edilen teçhizat seninle dōjō'ya geri girer. Kaydın peşinden gelir: bir ad, bir sıralama, ait olduğun bir order. Sonra döngü yeniden başlar — daha sert.\"",
     );
     expect(s).toContain("\"Odak LFA'da antrene edilir,");
-    expect(s).toContain("\"Bir tap-chain dōjō'su.");
+    expect(s).toContain("\"Bir dokunuş zinciri dōjō'su.");
     expect(s).toContain("CryptoHighway'de paranın aldığı ve alamadığı şeyler.\"");
     expect(s.includes('\u2019')).toBe(false);
     // EN değişmez
