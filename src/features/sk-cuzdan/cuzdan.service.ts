@@ -59,7 +59,8 @@
  * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti, keyUnits}`
  * (100 P1X = 1 $ ⇒ P1X = cent; KEYS `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
  * `keyboard {equipped}` · `starterKit {grantedAt}` · `activity` (son 30
- * `SK_*` geçit kaydı) · `connectPrompt {canAsk, asksLeft}`.
+ * `SK_*` geçit kaydı + `ETKINLIK_EK_TURLERI`: Laser pasif hasadı `LFA_HARVEST`,
+ * Blok 359) · `connectPrompt {canAsk, asksLeft}`.
  *
  * ═══ ÜÇ YOL, TEK BAĞLAMA (S2-e' 2026-10-01 · KARAR 36 2026-10-02) ═══════
  * "Bağlı"nın tek tanımı `sk-ilerleme/hesap.ts`: Apple ya da Google'ı token
@@ -330,7 +331,8 @@ async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
     prisma.skKeyboard.findFirst({ where: { userId: uid, equipped: true } }),
     prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
     prisma.economyMutation.findMany({
-      where: { userId: uid, kind: { startsWith: 'SK_' } },
+      // `SK_*` + açık izin listesi (Blok 359: Laser pasif hasadı `LFA_HARVEST`)
+      where: { userId: uid, OR: [{ kind: { startsWith: 'SK_' } }, { kind: { in: [...ETKINLIK_EK_TURLERI] } }] },
       // aynı milisaniyede iki kayıt (paket + kit) olabilir: cuid zaman sıralıdır, eşitliği o çözer
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: ETKINLIK_SAYISI,

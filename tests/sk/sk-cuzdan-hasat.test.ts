@@ -13,8 +13,8 @@
  *   H2 öteki SK_ öneksiz türler (izin listesinde olmayan) değişmedi: görünmez
  *   H3 şeffaflık defteri kapsamı değişmedi (`sk-` öneki; hasat anahtarı `tycoon:`)
  *
- * Mutasyon: `tools/nobet/cuzdan_hasat_mutasyon.py` M1 (izin listesi boşaltılır)
- * · M2 (izin listesi her türe açılır).
+ * Mutasyon: `tools/nobet/cuzdan_hasat_mutasyon.py` M1 (izin listesi boş) · M2 (eski
+ * `SK_` önek filtresi) · M3 (her türe açık) · M4 (`SK_` düşer) · M5 (hasat tutarı 0) · C1 kontrol.
  */
 import request from 'supertest';
 
