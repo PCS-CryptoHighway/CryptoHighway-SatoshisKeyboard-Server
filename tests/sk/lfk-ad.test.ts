@@ -224,7 +224,9 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     // (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz, KARAR 81 c) 10/10 ONAY → defter boş (bayt çapaları yukarıda kalır);
     // onay 57 D-4 `bar.usd.baslik` «Sanal $» yazdı; onay 58 1/1 ONAY → defter yine boş (`sanal-baslik-57` D4)
     const d = oku('src/content/sk/info-tr-onay.json') as { onaysiz: { tr: string[] } };
-    // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı → defterde tam bu 2 (`cuzdan-gecmisi-361` G3; sonraki onay okuması)
-    expect(d.onaysiz.tr).toEqual(['wallet:wallet.activity.nasil[0]', 'wallet:wallet.activity.nedir']);
+    // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı; onay 61 2 DÜZELT, onay 62 (`DENETIM-TR-ONAY-62-SERVER-2026-10-16.md`,
+    // başka göz) 2/2 ONAY → defter yine boş (onaylı bayt `cuzdan-gecmisi-361` G3)
+    expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nedir');
+    expect(d.onaysiz.tr).toEqual([]);
   });
 });

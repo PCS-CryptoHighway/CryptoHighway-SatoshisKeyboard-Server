@@ -188,8 +188,10 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı; onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1,
     // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (mühürler `info-tr-onay-defteri` N10); onay 57 D-4 (KARAR 52 g + 58)
     // `bar.usd.baslik` «Sanal $» yazdı; onay 58 (başka göz) 1/1 ONAY → defter yine boş (boş liste çivili; bayt `sanal-baslik-57` D1 · D4)
-    // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı → defterde tam bu 2 (`cuzdan-gecmisi-361` G3; sonraki onay okuması)
-    expect(d.onaysiz.tr).toEqual(['wallet:wallet.activity.nasil[0]', 'wallet:wallet.activity.nedir']);
+    // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı; onay 61 2 DÜZELT, onay 62 (`DENETIM-TR-ONAY-62-SERVER-2026-10-16.md`,
+    // başka göz) 2/2 ONAY → defter yine boş (onaylı bayt `cuzdan-gecmisi-361` G3)
+    expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nedir');
+    expect(d.onaysiz.tr).toEqual([]);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
