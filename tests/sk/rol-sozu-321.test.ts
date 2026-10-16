@@ -11,7 +11,8 @@
  *   S6 EN ve kod adı değişmez
  *   S7 yeni TR satırlar onaysız defterlerdeydi (KARAR 81: yazan onaylamaz); onay 41
  *      (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md` §A · §B, 10/10 ONAY) → i18n defteri boş, ⓘ defterinde
- *      Blok 335'in 5 alanı da onay 48 (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`) ile ONAY → iki defter boş
+ *      Blok 335'in 5 alanı da onay 48 (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`) ile ONAY → iki defter boş;
+ *      Blok 352'nin 10 alanı onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1) 10/10 ONAY → iki defter yine boş
  */
 import { spawnSync } from 'child_process';
 import fs from 'fs';
@@ -113,19 +114,9 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
   test('S7 onay 41: yeni TR satırlar ONAY → defterlerde yok; onay 48 sonrası iki defter boş (KARAR 81)', () => {
     const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] } };
     for (const y of YENI_INFO) expect(d.onaysiz.tr).not.toContain(y);
-    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı → defterde tam bu 10 (`lfk-ad` L7 · L8)
-    expect(d.onaysiz.tr).toEqual([
-      'ch:ch.activity.modules.nasil[1]',
-      'lfa:lfa.board.nasil[0]',
-      'lfa:lfa.board.nasil[3]',
-      'lfa:lfa.drops.nasil[0]',
-      'lfa:lfa.drops.nasil[3]',
-      'lfa:lfa.grade.nasil[0]',
-      'lfa:lfa.page.nasil[0]',
-      'lfa:lfa.page.prototip',
-      'lfa:lfa.powers.nedir',
-      'lfa:lfa.reflex.baslik',
-    ]);
+    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı; onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1,
+    // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (boş liste çivili; mühürler `info-tr-onay-defteri` N10)
+    expect(d.onaysiz.tr).toEqual([]);
     expect(json('index.json').i18n.onaysiz.tr).not.toContain('m3:piyasa.board.bos');
     expect(json('index.json').i18n.onaysiz.tr).toEqual([]);
   });

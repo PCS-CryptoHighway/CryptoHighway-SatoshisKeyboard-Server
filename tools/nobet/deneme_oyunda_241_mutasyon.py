@@ -39,6 +39,8 @@ Blok 352 (KARAR 114): SK LFK koşusunun tek adı LASER (`tests/sk/lfk-ad.test.ts
 TR elle + defter) → X1–X6 + C14. Defter çapaları artık defterin o anki biçiminden türer (boş/dolu).
 352 eki (KARAR 114 a): küçük harf "reflex run(s)/drop/score" · «refleks koşu-/düşüş/puan-» koşunun adı olarak
 → LASER (lfk-ad L8; ch modules satırında LFA → LFK) → X7–X10 + C15.
+Onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, 10/10 ONAY): ⓘ defteri yine boş → X6 "yazan onaylar: alan listeden
+çıkar" anlamını yitirdi → "onay 57 geri alınır" (lfa.reflex.baslik listeye döner; çapa defterin o anki biçiminden).
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -344,8 +346,8 @@ MUTASYONLAR = [
     ("X5", "KIRMIZI", "laser · üretici düzeltmesi Reflex: etiketine döner (katalog bayatlar)", DOG,
      "'LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.',",
      "'Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.',", {"icerik"}),
-    ("X6", "KIRMIZI", "yazan onaylar · 352'nin lfa.reflex.baslik alanı listeden çıkar", DEFTER,
-     ',\n   "lfa:lfa.reflex.baslik"\n', '\n', {"lfkad", "defter", "r321", "t335"}),  # JSON geçerli kalır
+    ("X6", "KIRMIZI", "onay 57 geri alınır · onaylanan lfa.reflex.baslik listeye döner", DEFTER,
+     ONAYSIZ_BOS, onaysiz_basa("lfa:lfa.reflex.baslik"), {"lfkad", "defter", "r321", "t335"}),
     ("X7", "KIRMIZI", "laser küçük · EN katalog powers reflex runs geri (elle)", f"{EN}/lfa.icerik.json",
      "Cool Head work in LASER runs,", "Cool Head work in reflex runs,", {"lfkad", "icerik"}),
     ("X8", "KIRMIZI", "laser küçük · TR board en iyi refleks koşun geri", f"{TR}/lfa.icerik.tr.json",

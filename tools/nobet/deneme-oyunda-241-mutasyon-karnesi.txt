@@ -93,7 +93,7 @@ X2 ✅ KIRMIZI · laser · TR ⓘ başlığı Refleks koşusu geri · beklenen [
 X3 ✅ KIRMIZI · laser · TR büyük harf REFLEKS: etiketi (Türkçe büyük harf) · beklenen ['defter', 'lfkad'] · kırmızı ['defter', 'lfkad']
 X4 ✅ KIRMIZI · laser · SK i18n'e ikinci ad girer (Reflex run) · beklenen ['lfkad'] · kırmızı ['lfkad']
 X5 ✅ KIRMIZI · laser · üretici düzeltmesi Reflex: etiketine döner (katalog bayatlar) · beklenen ['icerik'] · kırmızı ['icerik']
-X6 ✅ KIRMIZI · yazan onaylar · 352'nin lfa.reflex.baslik alanı listeden çıkar · beklenen ['defter', 'lfkad', 'r321', 't335'] · kırmızı ['defter', 'lfkad', 'r321', 't335']
+X6 ✅ KIRMIZI · onay 57 geri alınır · onaylanan lfa.reflex.baslik listeye döner · beklenen ['defter', 'lfkad', 'r321', 't335'] · kırmızı ['defter', 'lfkad', 'r321', 't335']
 X7 ✅ KIRMIZI · laser küçük · EN katalog powers reflex runs geri (elle) · beklenen ['icerik', 'lfkad'] · kırmızı ['icerik', 'lfkad']
 X8 ✅ KIRMIZI · laser küçük · TR board en iyi refleks koşun geri · beklenen ['defter', 'lfkad'] · kırmızı ['defter', 'lfkad']
 X9 ✅ KIRMIZI · laser küçük · ch modules LFA reflex runs geri (el yazısı EN) · beklenen ['lfkad'] · kırmızı ['lfkad']

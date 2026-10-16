@@ -29,6 +29,8 @@
  *      onay 41 (`DENETIM-TR-ONAY-41-SERVER-WEB-2026-10-15.md` §A, c3c6ef87) dördünü de ONAY'ladı → defter 0;
  *      Blok 335 (KARAR 104 b) `ch.item.offers` nedir · nasil[1] + onay 45 D-5 `transparency.buyback` nedir · nasil[1] ·
  *      `wallet.keys` nasil[3] yazdı; onay 48 (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, başka göz) 5/5 ONAY → defter 0
+ *  N10 onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, 198b39e0, başka göz; KARAR 81 c): Blok 352 + eki'nin
+ *      10 TR alanı (KARAR 114 a LASER) 10/10 ONAY → listede yok, mühür = değer (onaydan sonra değişen N3 ile 🔴)
  */
 import { execFileSync } from 'child_process';
 import crypto from 'crypto';
@@ -79,6 +81,13 @@ const ONAY_25: ReadonlyArray<readonly [string, string]> = [
 const ONAY_32 = [
   'ch:ch.pro.actions.nasil[2]', 'ch:ch.pro.actions.nasil[3]', 'ch:ch.activity.streak.nasil[0]',
   'overlay:overlay.realize.baslik', 'overlay:overlay.realize.nedir', 'overlay:overlay.realize.nasil[0]',
+];
+
+/** Onay 57 §A.1 #1–#10 — 198b39e0'daki `onaysiz.tr`nin tamamı (Blok 352 + eki, KARAR 114 a), hepsi ONAY. */
+const ONAY_57 = [
+  'ch:ch.activity.modules.nasil[1]', 'lfa:lfa.board.nasil[0]', 'lfa:lfa.board.nasil[3]', 'lfa:lfa.drops.nasil[0]',
+  'lfa:lfa.drops.nasil[3]', 'lfa:lfa.grade.nasil[0]', 'lfa:lfa.page.nasil[0]', 'lfa:lfa.page.prototip',
+  'lfa:lfa.powers.nedir', 'lfa:lfa.reflex.baslik',
 ];
 
 const defter = () => JSON.parse(fs.readFileSync(DEFTER, 'utf8')) as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
@@ -162,7 +171,7 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     expect(d.muhur.tr['manip:manip.board.prototip']).toBe(muhur(k.get('manip:manip.board.prototip')!));
   });
 
-  test('N9 Blok 321 + onay 41: KARAR 110 yeni 4 TR alanı ONAY → listede yok, defter boş (onay 48), mühür = değer', () => {
+  test('N9 Blok 321 + onay 41: KARAR 110 yeni 4 TR alanı ONAY → listede yok, defter boş (onay 48 · onay 57), mühür = değer', () => {
     const d = defter();
     const k = katalog();
     const yeni = [
@@ -176,22 +185,24 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
-    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı → defterde tam bu 10 (`lfk-ad` L7 · L8)
-    expect(d.onaysiz.tr).toEqual([
-      'ch:ch.activity.modules.nasil[1]',
-      'lfa:lfa.board.nasil[0]',
-      'lfa:lfa.board.nasil[3]',
-      'lfa:lfa.drops.nasil[0]',
-      'lfa:lfa.drops.nasil[3]',
-      'lfa:lfa.grade.nasil[0]',
-      'lfa:lfa.page.nasil[0]',
-      'lfa:lfa.page.prototip',
-      'lfa:lfa.powers.nedir',
-      'lfa:lfa.reflex.baslik',
-    ]);
+    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı; onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1,
+    // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (boş liste çivili; mühürler `info-tr-onay-defteri` N10)
+    expect(d.onaysiz.tr).toEqual([]);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );
+  });
+
+  test('N10 onay 57: Blok 352 + eki 10/10 ONAY → listede yok, mühür = değer', () => {
+    const d = defter();
+    const k = katalog();
+    expect(ONAY_57).toHaveLength(10);
+    for (const y of ONAY_57) {
+      expect(d.onaysiz.tr).not.toContain(y);
+      expect(k.has(y)).toBe(true);
+      expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
+    }
+    expect(k.get('lfa:lfa.reflex.baslik')).toBe('LASER koşusu');
   });
 
   test('N5 araç --denetle yeşil', () => {

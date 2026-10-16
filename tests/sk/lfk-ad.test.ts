@@ -28,7 +28,8 @@
  *     «LASER koşusu», parça etiketi "Reflex:"/«Refleks:» → "LASER:" (`lfa.page` · `lfa.drops` · `lfa.grade`
  *     nasil[0]). Bu rolde "REFLEX · REFLEKS · Reflex run · Refleks koşu- · Reflex: · Refleks:" 0 (SK ⓘ +
  *     SK i18n). Küçük harf betimleme ("reflex game" / «refleks oyunu» / "reflex runs") ve cins ad
- *     "laser" / «lazer» KALIR. Yeni 4 TR alanı onaysız defterde (KARAR 81).
+ *     "laser" / «lazer» KALIR. Yeni 4 TR alanı onaysız defterdeydi (KARAR 81); 352 eki 6 ile birlikte onay 57
+ *     (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz) 10/10 ONAY → defter boş, bayt çapaları kalır.
  *  L8 LASER küçük harf rolü (352 eki, KARAR 114 a): gövdede koşunun ADI olarak duran "reflex run(s) / reflex
  *     drop / reflex score" ve «refleks koşu- / refleks düşüş / refleks puan-» → "LASER …" / «LASER …»
  *     (`lfa.page.prototip` · `lfa.drops.nasil[3]` · `lfa.powers.nedir` · `lfa.board.nasil[0]` · `nasil[3]` +
@@ -219,19 +220,9 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     expect(String(en['lfa.page'].nedir)).toContain('a reflex game on the keycaps');
     expect(String(tr['lfa.page'].nedir)).toContain('bir refleks oyunu');
     expect(ilk(tr, 'lfa.page')).toContain('lazer hedefleri');
-    // yazan onaylamaz (KARAR 81): yeni 4 TR alanı onaysız defterde
+    // yazan onaylamaz (KARAR 81): 352'nin 10 TR alanı onaysız defterdeydi; onay 57
+    // (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz, KARAR 81 c) 10/10 ONAY → defter boş (bayt çapaları yukarıda kalır)
     const d = oku('src/content/sk/info-tr-onay.json') as { onaysiz: { tr: string[] } };
-    expect(d.onaysiz.tr).toEqual([
-      'ch:ch.activity.modules.nasil[1]',
-      'lfa:lfa.board.nasil[0]',
-      'lfa:lfa.board.nasil[3]',
-      'lfa:lfa.drops.nasil[0]',
-      'lfa:lfa.drops.nasil[3]',
-      'lfa:lfa.grade.nasil[0]',
-      'lfa:lfa.page.nasil[0]',
-      'lfa:lfa.page.prototip',
-      'lfa:lfa.powers.nedir',
-      'lfa:lfa.reflex.baslik',
-    ]);
+    expect(d.onaysiz.tr).toEqual([]);
   });
 });

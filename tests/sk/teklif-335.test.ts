@@ -8,7 +8,8 @@
  *   B2 ⓘ TR `ch.item.offers` nedir · nasil[1] bayt bayt (web 325 override ile aynı)
  *   B3 EN ve öteki TR satırları değişmez
  *   B4 yeni TR alanları onaysız defterdeydi (KARAR 81: yazan onaylamaz); onay 48
- *      (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, başka göz) 5/5 ONAY → listede yok, defter boş, mühür = değer
+ *      (`DENETIM-TR-ONAY-48-SERVER-RN-2026-10-15.md`, başka göz) 5/5 ONAY → listede yok, defter boş, mühür = değer;
+ *      Blok 352'nin 10 alanı onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1) 10/10 ONAY → defter yine boş
  *   B5 onay 45 D-5: şirketin günlük KEYS geri alımı defterdeki alış emri (EN `urun` "KEYS/USDC order book";
  *      web `transparency:today.queue` «şirketin alış emrini») → `transparency.buyback` nedir · nasil[1] +
  *      aynı rol `wallet.keys` nasil[3] «alış emri»; nöbet T14 (TR'de USDC'li satırda «teklif» 0)
@@ -80,19 +81,9 @@ describe('Blok 335 · teklif ≠ alış (KARAR 104 b)', () => {
       muhur: { tr: Record<string, string> };
     };
     for (const y of LISTE_335) expect(d.onaysiz.tr).not.toContain(y);
-    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı → defterde tam bu 10 (`lfk-ad` L7 · L8)
-    expect(d.onaysiz.tr).toEqual([
-      'ch:ch.activity.modules.nasil[1]',
-      'lfa:lfa.board.nasil[0]',
-      'lfa:lfa.board.nasil[3]',
-      'lfa:lfa.drops.nasil[0]',
-      'lfa:lfa.drops.nasil[3]',
-      'lfa:lfa.grade.nasil[0]',
-      'lfa:lfa.page.nasil[0]',
-      'lfa:lfa.page.prototip',
-      'lfa:lfa.powers.nedir',
-      'lfa:lfa.reflex.baslik',
-    ]);
+    // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı; onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1,
+    // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (boş liste çivili; mühürler `info-tr-onay-defteri` N10)
+    expect(d.onaysiz.tr).toEqual([]);
     expect(d.muhur.tr['ch:ch.item.offers.nedir']).toBe(muhur(NEDIR));
     expect(d.muhur.tr['ch:ch.item.offers.nasil[1]']).toBe(muhur(NASIL_1));
     const b = sayfa('info-tr', 'transparency', 'transparency.buyback');
