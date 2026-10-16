@@ -36,7 +36,7 @@ MUTASYONLAR = [
      "ETKINLIK_EK_TURLERI: readonly EconomyMutationKind[] = [];", {"hasat"}),
     ("M2", "sorgu eski SK_ önek filtresine döner", SVC, SORGU, "kind: { startsWith: 'SK_' }", {"hasat"}),
     ("M3", "izin listesi her türe açılır (öneksiz CH türleri sızar)", SVC, SORGU,
-     "OR: [{ kind: { startsWith: 'SK_' } }, { kind: { not: '' } }]", {"hasat", "cuzdan"}),
+     "OR: [{ kind: { startsWith: 'SK_' } }, { kind: { not: '' } }]", {"hasat"}),  # sk-cuzdan'da öneksiz satır yok (misafirin 30 $'ı defter dışı)
     ("M4", "SK_ öneki düşer, yalnız izin listesi kalır", SVC, SORGU,
      "OR: [{ kind: { in: [...ETKINLIK_EK_TURLERI] } }]", {"hasat", "cuzdan"}),
     ("M5", "hasat satırı var ama tutarı 0 yazılır", SVC,
