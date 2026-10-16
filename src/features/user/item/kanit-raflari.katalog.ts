@@ -464,7 +464,7 @@ const GILD_COUNT: KanitRafi = {
     'nothing is being announced. That is the whole point. A shelf full of ' +
     'gild is a shelf full of ordinary days you did not skip.',
   loreTR:
-    'Yaldız bir relic’e eklenmez, ondan çıkarılır. Yirmi beş zincirin, o şey ' +
+    'Yaldız bir relic üstüne eklenmez, ondan çıkarılır. Yirmi beş zincirin, o şey ' +
     'üzerindeyken bitmesi gerekir; yani sayaç yalnızca döngünün ortasında ' +
     'ilerler — kimsenin bakmadığı ve hiçbir şeyin duyurulmadığı yerde. ' +
     'Meselenin tamamı budur. Yaldızla dolu bir raf, atlamadığın sıradan ' +
@@ -502,7 +502,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'THE FLOOR REMEMBERS THE STANDING.',
       sart: {
         en: 'GILD ONE RELIC.',
-        tr: 'BİR RELIC’İ YALDIZLA.',
+        tr: 'BİR RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · ilk yaldız',
       capalar: [
@@ -516,7 +516,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'FIVE QUIET THINGS, ALL OF THEM USED.',
       sart: {
         en: 'GILD ALL FIVE BUSHIDO RELICS.',
-        tr: 'BEŞ BUSHIDO RELIC’İNİN HEPSİNİ YALDIZLA.',
+        tr: 'BUSHIDO HATTINDAN BEŞ RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · BUSHIDO hattı',
       capalar: [
@@ -530,7 +530,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'NOISE IS CHEAP. REPETITION IS NOT.',
       sart: {
         en: 'GILD ALL FIVE TEMPEST RELICS.',
-        tr: 'BEŞ TEMPEST RELIC’İNİN HEPSİNİ YALDIZLA.',
+        tr: 'TEMPEST HATTINDAN BEŞ RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · TEMPEST hattı',
       capalar: [
@@ -544,7 +544,7 @@ const GILD_COUNT: KanitRafi = {
       mantraEN: 'IRON DOES NOT ARGUE. IT OUTLASTS.',
       sart: {
         en: 'GILD ALL FIVE TETSU RELICS.',
-        tr: 'BEŞ TETSU RELIC’İNİN HEPSİNİ YALDIZLA.',
+        tr: 'TETSU HATTINDAN BEŞ RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · TETSU hattı',
       capalar: [

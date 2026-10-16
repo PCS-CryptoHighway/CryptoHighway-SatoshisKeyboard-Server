@@ -195,7 +195,9 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     // `nasil[0]` §B-1 DÜZELT (virgül); onay 68 (`DENETIM-TR-ONAY-68-SERVER-2026-10-16.md`, başka göz) §B-1 baytı ONAY → defter yine boş
     // (onaylı bayt `rol-366` P1 + mühür P4; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 372 (KARAR 58 b + 57) ⓘ `wallet.activity` nasil[0] «reforge bedelleri» → «Quantum Reforge vuruşları» yazdı;
+    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 72 okur (bayt + mühür `soz-372` W1 · W3)
+    expect(d.onaysiz.tr).toEqual(['wallet:wallet.activity.nasil[0]']);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );

@@ -2,7 +2,9 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "wallet:wallet.activity.nasil[0]"
+  ]
  },
  "muhur": {
   "tr": {
@@ -1787,7 +1789,7 @@
    "vote:vote.weight.nedir": "8af60a1b4aa3",
    "vote:vote.weight.prototip": "0a4d2a243a15",
    "wallet:wallet.activity.baslik": "772096468376",
-   "wallet:wallet.activity.nasil[0]": "00d90a73627e",
+   "wallet:wallet.activity.nasil[0]": "80280d220a01",
    "wallet:wallet.activity.nasil[1]": "cc94b8217468",
    "wallet:wallet.activity.nasil[2]": "ab2f10c1b4f5",
    "wallet:wallet.activity.nedir": "ea0f004c59cd",

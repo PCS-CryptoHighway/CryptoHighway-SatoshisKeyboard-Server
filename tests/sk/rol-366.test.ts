@@ -179,7 +179,9 @@ describe('Blok 366 P · keeper = koruyucu (KARAR 59 g; overlay.throne + sozluk.k
     const defter = JSON.parse(fs.readFileSync(path.join(SK, 'info-tr-onay.json'), 'utf8'));
     expect(defter.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
     expect(defter.onaysiz.tr).not.toContain('overlay:overlay.throne.nedir');
-    expect(defter.onaysiz.tr).toEqual([]);
+    // Blok 372 (KARAR 58 b + 57) ⓘ `wallet.activity` nasil[0] «reforge bedelleri» → «Quantum Reforge vuruşları» yazdı;
+    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 72 okur (bayt + mühür `soz-372` W1 · W3)
+    expect(defter.onaysiz.tr).toEqual(['wallet:wallet.activity.nasil[0]']);
     expect(defter.muhur.tr['overlay:overlay.throne.nasil[0]']).toBe('b041d6dab5b2');
     expect(defter.muhur.tr['overlay:overlay.throne.nedir']).toBe('c9fd6a97fb5a');
     const manifest = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8'));

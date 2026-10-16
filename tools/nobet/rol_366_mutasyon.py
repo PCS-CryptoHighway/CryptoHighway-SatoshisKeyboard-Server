@@ -45,6 +45,14 @@ AJAN_EN = "src/content/sk/i18n/en/ajan.json"
 AJAN_TR = "src/content/sk/i18n/tr/ajan.json"
 DEFTER = "src/content/sk/info-tr-onay.json"
 MANIFEST = "src/content/sk/index.json"
+# ⓘ defteri boşsa `[]` → tek satır; doluysa (Blok 372: wallet.activity.nasil[0], onay 72'ye dek) satır başa eklenir.
+_DEFTER_METNI = (KOK / DEFTER).read_text(encoding="utf-8")
+if '"onaysiz": {\n  "tr": []\n }' in _DEFTER_METNI:
+    ONAYSIZ_ESKI = '"onaysiz": {\n  "tr": []\n }'
+    ONAYSIZ_YENI = '"onaysiz": {\n  "tr": [\n   "overlay:overlay.throne.nasil[0]"\n  ]\n }'
+else:
+    ONAYSIZ_ESKI = '"onaysiz": {\n  "tr": [\n'
+    ONAYSIZ_YENI = '"onaysiz": {\n  "tr": [\n   "overlay:overlay.throne.nasil[0]",\n'
 
 # (ad, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
@@ -70,8 +78,7 @@ MUTASYONLAR = [
     ("N10", "ajan:sozluk.keeper TR «sahibinin»e döner", AJAN_TR,
      "karşılığında, koruyucunun kalkanının indiği", "karşılığında, sahibinin kalkanının indiği", {"rol", "tohum"}),
     ("N11", "TERS KURAL: onay 68'in onayladığı satır ⓘ defterine geri yazılır", DEFTER,
-     '"onaysiz": {\n  "tr": []\n }',
-     '"onaysiz": {\n  "tr": [\n   "overlay:overlay.throne.nasil[0]"\n  ]\n }', {"rol", "defter"}),
+     ONAYSIZ_ESKI, ONAYSIZ_YENI, {"rol", "defter"}),
     ("N12", "onay 66 geri alınır (i18n defteri yeniden ajan:sozluk.keeper)", MANIFEST,
      '  "onaysiz": {\n   "tr": []\n  },', '  "onaysiz": {\n   "tr": [\n    "ajan:sozluk.keeper"\n   ]\n  },', {"rol", "i206"}),
     ("N13", "katalogda yeni bir TR «Keeper» doğar (rol taraması)", LEG_TR,
