@@ -323,12 +323,13 @@ export async function claimQuest(
       userId,
       kind: 'QUEST_REWARD',
       source: 'GAMEPLAY',
-      // KAZANIM İZİ — günün görevi OYNANARAK kapanır. Merdivenin en zayıf
+      // KAZANIM İZİ — Günlük Görevler'in her biri OYNANARAK kapanır. Merdivenin en zayıf
       // kazanılmış basamağı (günlük ve tekrarlanabilir) ama yine de
       // KAZANILMIŞ: her `EARNED_*` her satın alınmış izden güçlüdür.
       acquisition: 'EARNED_QUEST',
       // Oyuncunun okuduğu etiket — mühür defterinin `bugunkuEtiket`i.
-      acquisitionLabel: 'Günün görevi',
+      // KARAR 65 c: şeridin adı (Daily Op'un eski «Günlük Görev»i değil; Blok 366).
+      acquisitionLabel: 'Günlük Görevler',
       deltaGold: def.rewardGold,
       items,
       idempotencyKey: `quest:${userId}:${def.code}:${dayKeyStr}`,

@@ -65,7 +65,7 @@ MUTASYONLAR = [
      "      acquisition: 'EARNED_SEASON',",
      "KIRMIZI", "Y9 — premium hat rozet ALMAZ; koşul düzleşemez"),
     ("M8", "GOREV",
-     "      acquisitionLabel: 'Günün görevi',",
+     "      acquisitionLabel: 'Günlük Görevler',",
      "",
      "KIRMIZI", "Y10 — etiket YORUM değil DEĞER olarak taşınmalı"),
 ]

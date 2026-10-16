@@ -254,7 +254,7 @@ describe('kazanım izi — geçit tahmin etmez, BİLEN söyler', () => {
     // geçseydi, vaat kâğıtta kalır ve satır `sourceLabel: null` doğardı —
     // rozet basılır ama neden basıldığı yazmazdı.
     expect(oku('src/features/quest/quest.service.ts'))
-      .toMatch(/acquisitionLabel:[^,\n]*'Günün görevi'/);
+      .toMatch(/acquisitionLabel:[^,\n]*'Günlük Görevler'/);
     expect(oku('src/features/season/season.service.ts'))
       .toMatch(/acquisitionLabel:[^,\n]*'Sezon kademesi'/);
     // Ve geçit onu `addUserItemByCode`'un `sourceLabel`ine GERÇEKTEN taşıyor.

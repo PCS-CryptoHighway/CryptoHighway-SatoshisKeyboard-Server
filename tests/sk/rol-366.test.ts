@@ -14,6 +14,19 @@
  *      (`manip.copies`). Coin masasını anan yeni bir satır bu listeye girmez → kırmızı: ad «Canlı fiyat
  *      masası» / "Live price desk" (KARAR 22 d) olur ya da başka rolse listeye rolüyle yazılır.
  *   K3 `KASA_ADI`nın belge yorumu rolü doğru söyler: tel değeri, oyuncu adı değil; kanon sözü anar.
+ *
+ * Q · QUEST_REWARD'ın köken etiketi (D-3; DERSLER KARAR 65 c)
+ *   Ölçüm: `quest.service.ts` `claimQuest` = Activity'deki ÜÇ günlük görev şeridi (`GET /quests/home`, iOS
+ *   `activity.quest.dailyOps` "DAILY QUESTS" / «GÜNLÜK GÖREVLER»), Daily Operation (DailyChallenge, ayrı servis)
+ *   DEĞİL. Etiket `UserItem.sourceLabel`e yazılır, envanter kökeninde OLDUĞU GİBİ basılır (iOS SicilDetaySheet,
+ *   RN SicilDetayPerdesi). «Günün görevi» tekil "günün tek görevi" okunur = Daily Op'un eski TR adı (KARAR 65 b
+ *   «Günlük Görev» → Günlük Operasyon). Doğru ad şeridin adı: **Günlük Görevler** (KARAR 65 c).
+ *   Aynı rol: kanal haritası `QUEST_REWARD` kartı (ad + satır, EN/TR; iOS/web/RN cüzdan etiketi "Daily Quests
+ *   reward" / «Günlük Görevler ödülü» ile aynı aile) ve mühür defterinin `bugunkuEtiket` aynası.
+ *   Q1 `claimQuest` `acquisitionLabel: 'Günlük Görevler'`; «Günün görevi» 0
+ *   Q2 mühür defteri `EARNED_QUEST.bugunkuEtiket` = 'Günlük Görevler'
+ *   Q3 kanal kartı `QUEST_REWARD`: EN "Daily Quests Reward" · "Paid out when one of your Daily Quests closes." ·
+ *      TR «Günlük Görevler Ödülü» · «Günlük Görevlerinden biri kapandığında ödenir.»
  */
 import fs from 'fs';
 import path from 'path';
@@ -71,5 +84,29 @@ describe('Blok 366 K · Kasa adı: tel değeri Vault, oyuncu adı istemcide «Ca
     expect(yorum).toContain('Live price desk');
     expect(yorum).toContain('Canlı fiyat masası');
     expect(yorum).toMatch(/KARAR 22 \(?d\)?/);
+  });
+});
+
+describe('Blok 366 Q · QUEST_REWARD köken etiketi = şeridin adı «Günlük Görevler» (KARAR 65 c)', () => {
+  test('Q1 claimQuest etiketi Günlük Görevler; «Günün görevi» 0', () => {
+    const q = kaynak('src/features/quest/quest.service.ts');
+    const blok = q.slice(q.indexOf("kind: 'QUEST_REWARD'"));
+    expect(blok.slice(0, blok.indexOf('idempotencyKey'))).toContain("acquisitionLabel: 'Günlük Görevler',");
+    expect(q).not.toMatch(/'Günün görevi'/);
+  });
+
+  test('Q2 mühür defteri EARNED_QUEST bugunkuEtiket = Günlük Görevler', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { MUHUR_KANALLARI } = require('../../src/features/user/item/kazanim-muhru');
+    const k = (MUHUR_KANALLARI as Array<{ kanal: string; bugunkuEtiket: string }>).find((x) => x.kanal === 'EARNED_QUEST');
+    expect(k?.bugunkuEtiket).toBe('Günlük Görevler');
+  });
+
+  test('Q3 kanal kartı QUEST_REWARD EN/TR bayt bayt', () => {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
+    const { KANAL_DEFTERI } = require('../../src/features/user/item/kanal-haritasi');
+    const k = KANAL_DEFTERI.QUEST_REWARD as { en: { ad: string; satir: string }; tr: { ad: string; satir: string } };
+    expect(k.en).toEqual({ ad: 'Daily Quests Reward', satir: 'Paid out when one of your Daily Quests closes.' });
+    expect(k.tr).toEqual({ ad: 'Günlük Görevler Ödülü', satir: 'Günlük Görevlerinden biri kapandığında ödenir.' });
   });
 });
