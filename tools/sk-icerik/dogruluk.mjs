@@ -3454,7 +3454,10 @@ export const DUZELTMELER = {
 
   'bar.usd': {
     kod: 'wallet (p1xBalance, oyun sunucusu) · cuzdan.service.ts paketVer (h.34: bağlanınca bir kez BASLANGIC_PAKETI_DOLAR, para.rules.ts) · arcade.service.ts (stake aynı bakiyeden, MAIN havuz) · S5-ⓘ: manip.service.ts rezerv MAIN · lfk.service.ts SK_FOCUS_STAKE · mac.service.ts SK_ARENA_STAKE (1.000 $ MAIN’den, kalan geri) · Ranked açık değil (terminal.service.ts RANKED_NOT_OPEN)',
+    // onay 57 D-4 (orkestra KARARI; DERSLER KARAR 52 g + 58 emsali): ⓘ başlığı ekranda göründüğü sözle — çip «SANAL $» /
+    // "VIRTUAL $" → başlık rolünde "Virtual $" (landing "Live Data · Virtual $" ile aynı söz); nesir «virtual dollars» kalır.
     alanlar: {
+      baslik: { once: 'Virtual dollars', sonra: 'Virtual $' },
       nedir: {
         once: 'Your virtual balance, shared by Fun, Ranked, Arcade, LFA focus sessions and the manipulation mode. PvP Arena matches use their own equal $1,000.',
         sonra: 'Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what’s left. Design, not in the game yet: Ranked trading.',

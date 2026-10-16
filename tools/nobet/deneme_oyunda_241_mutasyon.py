@@ -41,6 +41,8 @@ TR elle + defter) → X1–X6 + C14. Defter çapaları artık defterin o anki bi
 → LASER (lfk-ad L8; ch modules satırında LFA → LFK) → X7–X10 + C15.
 Onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, 10/10 ONAY): ⓘ defteri yine boş → X6 "yazan onaylar: alan listeden
 çıkar" anlamını yitirdi → "onay 57 geri alınır" (lfa.reflex.baslik listeye döner; çapa defterin o anki biçiminden).
+Onay 57 D-4 (orkestra KARARI, KARAR 52 g + 58 emsali): ⓘ `bar.usd.baslik` «Sanal dolar» → «Sanal $», EN "Virtual dollars" →
+"Virtual $" (`dogruluk.mjs` → `cikar`; `tests/sk/sanal-baslik-57.test.ts` D1–D4; defter yine dolu: bu 1 alan) → X11–X14 + C16.
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -73,6 +75,7 @@ JEST = {
     "t335": "tests/sk/teklif-335.test.ts",
     "k346": "tests/kunye/keyboard-seed-346.test.ts",
     "lfkad": "tests/sk/lfk-ad.test.ts",
+    "d57": "tests/sk/sanal-baslik-57.test.ts",
 }
 GUARD = {"icerik": "tools/nobet/sk_icerik_guard.py", "islemGuard": "tools/nobet/sk_tr_islem_sozu_guard.py"}
 EN = "src/content/sk/info"
@@ -356,6 +359,16 @@ MUTASYONLAR = [
      "the manipulation mode and LFK LASER runs and focus sessions.", "the manipulation mode and LFA reflex runs and focus sessions.", {"lfkad"}),
     ("X10", "KIRMIZI", "laser küçük · TR büyük harfle Refleks puanını (rol aynı)", f"{TR}/lfa.icerik.tr.json",
      '"Klavyeler LASER puanını', '"Klavyeler Refleks puanını', {"lfkad", "defter"}),
+    ("X11", "KIRMIZI", "sanal başlık · TR bar.usd.baslik «Sanal dolar» geri", f"{TR}/bar.icerik.tr.json",
+     '"baslik": "Sanal $",', '"baslik": "Sanal dolar",', {"d57", "defter"}),
+    ("X12", "KIRMIZI", "sanal başlık · EN katalog Virtual dollars geri (elle)", f"{EN}/bar.icerik.json",
+     '"baslik": "Virtual $",', '"baslik": "Virtual dollars",', {"d57", "icerik"}),
+    ("X13", "KIRMIZI", "sanal başlık · üretici düzeltmesi Virtual dollars'a döner (katalog bayatlar)", DOG,
+     "baslik: { once: 'Virtual dollars', sonra: 'Virtual $' },", "baslik: { once: 'Virtual dollars', sonra: 'Virtual dollars' },", {"icerik"}),
+    ("X14", "KIRMIZI", "yazan onaylar · D-4'ün bar.usd.baslik alanı listeden çıkar", DEFTER,
+     '"tr": [\n   "bar:bar.usd.baslik"\n  ]', '"tr": []', {"d57", "defter", "lfkad", "r321", "t335"}),
+    ("C16", "YEŞİL", "kontrol: nesirde «virtual dollars» serbest (D2 yalnız başlık rolü; EN el yazısı ch)", f"{EN}/ch.icerik.json",
+     "Virtual $ is not sold here.", "Virtual dollars are not sold here.", set()),
     ("C15", "YEŞİL", "kontrol: «refleks oyunu» betimlemesi SK i18n'de serbest (L8 dar)", "src/content/sk/i18n/en/ajan.json",
      '"LFK: lit targets on my keycaps for your reflexes,', '"LFK: a reflex game of lit targets on my keycaps for your reflexes,', set()),
     ("C14", "YEŞİL", "kontrol: küçük harf betimleme «refleks» SK i18n'de serbest (KARAR 114 c)", "src/content/sk/i18n/tr/ajan.json",

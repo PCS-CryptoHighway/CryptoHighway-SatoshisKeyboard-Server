@@ -186,8 +186,9 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       expect(d.muhur.tr[y]).toBe(muhur(k.get(y)!));
     }
     // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı; onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1,
-    // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (boş liste çivili; mühürler `info-tr-onay-defteri` N10)
-    expect(d.onaysiz.tr).toEqual([]);
+    // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (mühürler `info-tr-onay-defteri` N10); onay 57 D-4 (KARAR 52 g + 58)
+    // `bar.usd.baslik` «Sanal $» yazdı → defterde tam bu 1 (`sanal-baslik-57` D4; sonraki onay okuması)
+    expect(d.onaysiz.tr).toEqual(['bar:bar.usd.baslik']);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );

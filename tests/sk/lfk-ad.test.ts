@@ -221,8 +221,9 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     expect(String(tr['lfa.page'].nedir)).toContain('bir refleks oyunu');
     expect(ilk(tr, 'lfa.page')).toContain('lazer hedefleri');
     // yazan onaylamaz (KARAR 81): 352'nin 10 TR alanı onaysız defterdeydi; onay 57
-    // (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz, KARAR 81 c) 10/10 ONAY → defter boş (bayt çapaları yukarıda kalır)
+    // (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz, KARAR 81 c) 10/10 ONAY → defter boş (bayt çapaları yukarıda kalır);
+    // onay 57 D-4 `bar.usd.baslik` «Sanal $» yazdı → defterde tam bu 1 (`sanal-baslik-57` D4)
     const d = oku('src/content/sk/info-tr-onay.json') as { onaysiz: { tr: string[] } };
-    expect(d.onaysiz.tr).toEqual([]);
+    expect(d.onaysiz.tr).toEqual(['bar:bar.usd.baslik']);
   });
 });

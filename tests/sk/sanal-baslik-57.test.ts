@@ -1,0 +1,79 @@
+/**
+ * SANAL $ BAŞLIĞI · Server onay 57 D-4 (orkestra KARARI; DERSLER KARAR 52 g + KARAR 58 emsali, 2026-10-16)
+ *
+ *   `DENETIM-TR-ONAY-57-2026-10-16.md` §D-4: web üst çubuk çipi `game.usd` «SANAL $» / "VIRTUAL $"; yanındaki
+ *   ⓘ `bar.usd` başlığı «Sanal dolar» / "Virtual dollars" — ⓘ etiketi ekranda göründüğü sözle anar (KARAR 58 b
+ *   emsali), para biriminin TR adı SANAL $ / sanal $ (KARAR 52 g + 10-08 notu). Rozet/başlık rolünde «Sanal $»;
+ *   EN aynı role "Virtual $" (landing `landing.prototype` "Live Data · Virtual $" ile aynı söz).
+ *
+ *   D1 ⓘ `bar.usd.baslik` EN "Virtual $" · TR «Sanal $» bayt bayt (EN `dogruluk.mjs` → `cikar`; TR elle)
+ *   D2 rol: para birimini anan her ⓘ başlığı (EN + TR, bütün kataloglar) "$" ile söyler; başlıkta
+ *      "dollar(s)" / «dolar» 0 (Python eşi değil, aynı JSON okuması)
+ *   D3 nesir dokunulmaz (karar yok, KARAR 52 g tutarlı cümleyi düzenler): `bar.usd` nedir · nasil · prototip ·
+ *      dengeler ve `wallet.*` «sanal dolar» / "virtual dollars" cümleleri aynen
+ *   D4 yazan onaylamaz (KARAR 81): yeni TR alan `bar:bar.usd.baslik` onaysız defterde, mühür = değer
+ */
+import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
+
+const KOK = path.resolve(__dirname, '../..');
+const SK = path.join(KOK, 'src/content/sk');
+type Sayfa = Record<string, unknown>;
+const json = (p: string) => JSON.parse(fs.readFileSync(path.join(SK, p), 'utf8'));
+const sayfalar = (dizin: 'info' | 'info-tr', g: string) =>
+  json(`${dizin}/${g}.icerik${dizin === 'info-tr' ? '.tr' : ''}.json`).sayfalar as Record<string, Sayfa>;
+const muhur = (s: string) => crypto.createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
+
+describe('onay 57 D-4 · ⓘ bar.usd başlığı = çip sözü «Sanal $» (KARAR 52 g + 58)', () => {
+  test('D1 bar.usd.baslik EN "Virtual $" · TR «Sanal $»', () => {
+    expect(sayfalar('info', 'bar')['bar.usd'].baslik).toBe('Virtual $');
+    expect(sayfalar('info-tr', 'bar')['bar.usd'].baslik).toBe('Sanal $');
+  });
+
+  test('D2 para birimini anan ⓘ başlığı "$" der; başlıkta dollar/dolar 0', () => {
+    const ihlal: string[] = [];
+    const dolarli: string[] = [];
+    for (const dizin of ['info', 'info-tr'] as const) {
+      const klasor = path.join(SK, dizin);
+      for (const f of fs.readdirSync(klasor).filter((x) => x.endsWith('.json') && x !== 'index.json').sort()) {
+        const s = JSON.parse(fs.readFileSync(path.join(klasor, f), 'utf8')).sayfalar as Record<string, Sayfa> | undefined;
+        for (const [k, v] of Object.entries(s ?? {})) {
+          const b = v.baslik;
+          if (typeof b !== 'string') continue;
+          if (/dollars?\b|dolar/i.test(b)) ihlal.push(`${dizin}/${f} ${k}: ${b}`);
+          if (/(virtual|sanal) \$/i.test(b)) dolarli.push(`${dizin}/${f} ${k}`);
+        }
+      }
+    }
+    expect(ihlal).toEqual([]);
+    // bar.usd + landing.prototype + wallet.rent, iki dilde
+    expect(dolarli.sort()).toEqual([
+      'info-tr/bar.icerik.tr.json bar.usd',
+      'info-tr/landing.icerik.tr.json landing.prototype',
+      'info-tr/wallet.icerik.tr.json wallet.rent',
+      'info/bar.icerik.json bar.usd',
+      'info/landing.icerik.json landing.prototype',
+      'info/wallet.icerik.json wallet.rent',
+    ]);
+  });
+
+  test('D3 nesir aynen: «sanal dolar» / "virtual dollars" cümleleri değişmez', () => {
+    const en = sayfalar('info', 'bar')['bar.usd'];
+    const tr = sayfalar('info-tr', 'bar')['bar.usd'];
+    expect((en.nasil as string[])[2]).toBe('Idle virtual dollars earn no interest.');
+    expect((tr.nasil as string[])[2]).toBe('Boş duran sanal dolar faiz getirmez.');
+    expect(String(tr.nedir)).toMatch(/^Sanal bakiyen; işlem yapan her modun ortak bakiyesi/);
+    const wTr = sayfalar('info-tr', 'wallet');
+    const wEn = sayfalar('info', 'wallet');
+    const tumu = (s: Record<string, Sayfa>) => JSON.stringify(s);
+    expect(tumu(wTr)).toContain('Sanal dolar asla satılmaz, mağazada bile.');
+    expect(tumu(wEn)).toContain('Virtual dollars are never sold, not even in the Store.');
+  });
+
+  test('D4 yazan onaylamaz: bar:bar.usd.baslik onaysız defterde, mühür = «Sanal $»', () => {
+    const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
+    expect(d.onaysiz.tr).toEqual(['bar:bar.usd.baslik']);
+    expect(d.muhur.tr['bar:bar.usd.baslik']).toBe(muhur('Sanal $'));
+  });
+});
