@@ -37,7 +37,8 @@
  *   P3 rol: EN'i "keeper" diyen her ⓘ/i18n satırının TR'si «koruyucu» der; TR'de «Keeper» ve «sahib-» 0
  *   P4 yazan onaylamaz (KARAR 81); onay 66 (`DENETIM-TR-ONAY-66-SERVER-2026-10-16.md`, başka göz): `nedir` + `ajan:sozluk.keeper`
  *      ONAY → defterden çıktı; `nasil[0]` §B-1 DÜZELT («Bugün oyun sunucusu, talebi…», özneden sonra virgül) → ⓘ defterde
- *      yalnız o, mühür `b041d6dab5b2` (onay 67 okur); i18n defteri boş
+ *      yalnız o, mühür `b041d6dab5b2`; onay 68 (`DENETIM-TR-ONAY-68-SERVER-2026-10-16.md`, başka göz) §B-1 baytı ONAY →
+ *      ⓘ defteri de boş (ters kural: onaylı satır deftere geri yazılırsa P4 + 6 çivi kırmızı); i18n defteri boş
  */
 import fs from 'fs';
 import path from 'path';
@@ -174,9 +175,11 @@ describe('Blok 366 P · keeper = koruyucu (KARAR 59 g; overlay.throne + sozluk.k
     expect(keeperli.length).toBeGreaterThanOrEqual(10);
   });
 
-  test('P4 onay 66: nedir + sozluk.keeper ONAY (defterden çıktı); nasil[0] §B-1 DÜZELT yeni baytla defterde', () => {
+  test('P4 onay 66 + 68: üç satır ONAY → iki defter boş (ters kural); mühürler onaylı bayt', () => {
     const defter = JSON.parse(fs.readFileSync(path.join(SK, 'info-tr-onay.json'), 'utf8'));
-    expect(defter.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]']);
+    expect(defter.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
+    expect(defter.onaysiz.tr).not.toContain('overlay:overlay.throne.nedir');
+    expect(defter.onaysiz.tr).toEqual([]);
     expect(defter.muhur.tr['overlay:overlay.throne.nasil[0]']).toBe('b041d6dab5b2');
     expect(defter.muhur.tr['overlay:overlay.throne.nedir']).toBe('c9fd6a97fb5a');
     const manifest = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8'));
