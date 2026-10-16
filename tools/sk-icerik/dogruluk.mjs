@@ -1739,11 +1739,13 @@ export const DUZELTMELER = {
   },
 
   'wallet.activity': {
-    kod: 'D8: zincir işlem imzası anlatımı çıktı → M2 notu §4.5 activity (son 30 SK_* EconomyMutation) · §3.4 EconomyMutation türleri · economy.service.ts idempotencyKey @unique',
+    kod: 'D8: zincir işlem imzası anlatımı çıktı → M2 notu §4.5 activity · §3.4 EconomyMutation türleri · economy.service.ts idempotencyKey @unique · DERSLER KARAR 115 (Blok 361): cuzdan.service.ts etkinlikKosulu = defterin para taşıyan her satırı (iz türleri ETKINLIK_DISI_TURLERI hariç) — örnekler: SK_STARTER_PACK · SK_FORGE_COST · SK_PACK_OPEN/BUYBACK · SK_H2O_TOPUP · SK_CUTOFF_REWARD · SK_STREAK_REWARD + STREAK_DAILY_REWARD · QUEST_REWARD · DAILY_CHALLENGE_REWARD · SEASON_REWARD · EVENT_REWARD · VIP_STIPEND · ORDER_REWARD · LFA_HARVEST · MARKET_FILL',
+    // KARAR 115 §4.2: kapsam adıyla — ara dönemde "the game ledger records" (CH 1.3'ün deftere yazmayan yolları
+    // S5–S9 ile fasada girince "Every change to your game balances" geri gelir). Örnek listesi gerçek kaynaklarla.
     alanlar: {
       nedir: {
         once: 'Every transaction for this address, newest first, with its signature.',
-        sonra: 'Every change to your game balances, newest first.',
+        sonra: 'Every change the game ledger records to your balances, newest first.',
       },
       nasil: {
         once: [
@@ -1752,7 +1754,7 @@ export const DUZELTMELER = {
           'Confirm time is how long the transaction took to land.',
         ],
         sonra: [
-          'The starter pack, reforge costs, pack openings and sell-backs, streak gold and H2O purchases each get a line.',
+          'The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, the daily quest, Daily Challenge, Highway Pass, Live Events, VIP, Convergence wins, Laser Yield and market fills each get a line.',
           'Each line shows what changed and when.',
           'Lines come from the game’s single ledger, so the same change is never counted twice.',
         ],

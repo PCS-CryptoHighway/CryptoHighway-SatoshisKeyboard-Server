@@ -59,8 +59,8 @@
  * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti, keyUnits}`
  * (100 P1X = 1 $ ⇒ P1X = cent; KEYS `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
  * `keyboard {equipped}` · `starterKit {grantedAt}` · `activity` (son 30
- * `SK_*` geçit kaydı + `ETKINLIK_EK_TURLERI`: Laser pasif hasadı `LFA_HARVEST`,
- * Blok 359) · `connectPrompt {canAsk, asksLeft}`.
+ * defter satırı, `etkinlikKosulu`: para taşıyan her tür + `SK_*`, iz türleri
+ * hariç — DERSLER KARAR 115, Blok 361) · `connectPrompt {canAsk, asksLeft}`.
  *
  * ═══ ÜÇ YOL, TEK BAĞLAMA (S2-e' 2026-10-01 · KARAR 36 2026-10-02) ═══════
  * "Bağlı"nın tek tanımı `sk-ilerleme/hesap.ts`: Apple ya da Google'ı token
@@ -334,6 +334,27 @@ export async function skBakiyeleri(uid: string): Promise<CuzdanGovdesi['balances
   };
 }
 
+/**
+ * Cüzdan geçmişinin kapsamı (DERSLER KARAR 115 S1, Blok 361): iz türleri adıyla dışarıda;
+ * kalan satır PARA taşıyorsa (`deltaP1x` · `deltaGold` · `deltaKeyUnits` ≠ 0 ya da eşya dolu)
+ * görünür. `SK_*` satırları 361'den önceki gibi her hâlde görünür: `SK_PACK_OPEN` (gold/H2O),
+ * `SK_LAUNCH_FEE`, `SK_GIFT_SEND`, `SK_TRIAL` ve likidasyon kapanışı defterde 0 taşır ama
+ * oyuncunun listesindeydi — düşürmek eksiltme olurdu (CLAUDE.md "Eksiltme yasak").
+ */
+export function etkinlikKosulu(uid: string): Prisma.EconomyMutationWhereInput {
+  return {
+    userId: uid,
+    kind: { notIn: [...ETKINLIK_DISI_TURLERI] },
+    OR: [
+      { kind: { startsWith: 'SK_' } },
+      { deltaP1x: { not: 0 } },
+      { deltaGold: { not: 0 } },
+      { deltaKeyUnits: { not: BigInt(0) } },
+      { AND: [{ NOT: { itemsJson: { equals: Prisma.AnyNull } } }, { NOT: { itemsJson: { equals: [] } } }] },
+    ],
+  };
+}
+
 /** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
 async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
   const [balances, klavye, cuzdan, etkinlik, keysEarnable] = await Promise.all([
@@ -341,8 +362,7 @@ async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
     prisma.skKeyboard.findFirst({ where: { userId: uid, equipped: true } }),
     prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
     prisma.economyMutation.findMany({
-      // `SK_*` + açık izin listesi (Blok 359: Laser pasif hasadı `LFA_HARVEST`)
-      where: { userId: uid, OR: [{ kind: { startsWith: 'SK_' } }, { kind: { in: ['LFA_HARVEST'] } }] },
+      where: etkinlikKosulu(uid),
       // aynı milisaniyede iki kayıt (paket + kit) olabilir: cuid zaman sıralıdır, eşitliği o çözer
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: ETKINLIK_SAYISI,
