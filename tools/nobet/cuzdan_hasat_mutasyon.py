@@ -1,17 +1,19 @@
-"""CÜZDAN HASAT · Blok 359 — mutasyon koşumu (2026-10-16; CLAUDE.md kural 7 + DERSLER KARAR 112).
+"""CÜZDAN GEÇMİŞİ · Blok 359 → 361 — mutasyon koşumu (2026-10-16; CLAUDE.md kural 7 + DERSLER KARAR 112 · 115).
 
-Nöbetler: `tests/sk/sk-cuzdan-hasat.test.ts` (H1 hasat satırı · H2 izin listesi dar · H3 şeffaflık
-kapsamı) + `tests/sk/sk-cuzdan.test.ts` (C2 misafir etkinliği boş · C13 SK_* satırları).
+Nöbetler: `tests/sk/sk-cuzdan-hasat.test.ts` (H1 hasat · H2 öneksiz ödül görünür · H3 şeffaflık
+kapsamı · H4 iz adıyla dışarıda · H5 parasız öneksiz görünmez · H6 0 taşıyan SK izi görünür ·
+H7 yalnız eşya / KEYS · H8 yalnız gold) + `tests/sk/cuzdan-gecmisi-361.test.ts` (G1 enum bölümlemesi ·
+G2 iz listesi · G3 ⓘ) + `tests/sk/sk-cuzdan.test.ts` (C2 · C13).
 
-Her mutasyon `/sk/wallet` etkinlik okumasını bozar; BEKLENEN nöbetlerin HEPSİ kırmızı olmalı.
-Kontrol (C1) davranış-nötr bir değişikliktir: hepsi YEŞİL kalmalı. Eşleşmeyen değiştirme
+Her mutasyon etkinlik kapsamını ya da ⓘ'yi bozar; BEKLENEN nöbetlerin HEPSİ (ve yalnız onlar) kırmızı
+olmalı. Kontrol (C2) davranış-nötr bir değişikliktir: hepsi YEŞİL kalmalı. Eşleşmeyen değiştirme
 "UYGULANMADI" yazar ve karne kırmızıdır. Ağaç yedekle geri alınır (`*.MUTYEDEK`, `finally`);
 yarım kalan koşunun artık yedeği açılışta geri yüklenir.
 
 Koşum (jest kendi test DB'sinde; `.env.test` OKUNMAZ, dotenv ile yalnız DB adı/Redis değişir):
   MUT_DB=<ad>_test MUT_REDIS=redis://127.0.0.1:<port> MUT_ENV=../Server/.env.test \
     python3 tools/nobet/cuzdan_hasat_mutasyon.py
-  MUT_SADECE=M1,C1 yalnız seçilenleri koşar. Karne: tools/nobet/cuzdan-hasat-359-mutasyon-karnesi.txt
+  MUT_SADECE=N1,C2 yalnız seçilenleri koşar. Karne: tools/nobet/cuzdan-gecmisi-361-mutasyon-karnesi.txt
 """
 from __future__ import annotations
 
@@ -24,26 +26,55 @@ import tempfile
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-KARNE = Path(__file__).resolve().parent / "cuzdan-hasat-359-mutasyon-karnesi.txt"
-JEST = {"hasat": "tests/sk/sk-cuzdan-hasat.test.ts", "cuzdan": "tests/sk/sk-cuzdan.test.ts"}
+KARNE = Path(__file__).resolve().parent / "cuzdan-gecmisi-361-mutasyon-karnesi.txt"
+JEST = {
+    "hasat": "tests/sk/sk-cuzdan-hasat.test.ts",
+    "gecmis": "tests/sk/cuzdan-gecmisi-361.test.ts",
+    "cuzdan": "tests/sk/sk-cuzdan.test.ts",
+}
 SVC = "src/features/sk-cuzdan/cuzdan.service.ts"
-SORGU = "OR: [{ kind: { startsWith: 'SK_' } }, { kind: { in: [...ETKINLIK_EK_TURLERI] } }]"
+EKO = "src/features/memoryCore/economy.service.ts"
+EN = "src/content/sk/info/wallet.icerik.json"
+TR = "src/content/sk/info-tr/wallet.icerik.tr.json"
+IZ = """export const ETKINLIK_DISI_TURLERI: readonly EconomyMutationKind[] = [
+  'TRIAL_GRANT',
+  'TALLY_MARK',
+  'STREAK_MILESTONE',
+  'IDENTITY_RENAME',
+  'SHOWCASE_SLOT_PURCHASE',
+  'NAME_COLOR_PURCHASE',
+  'CARAVAN_OFFICIAL_PURCHASE',
+];"""
+NOTIN = "    kind: { notIn: [...ETKINLIK_DISI_TURLERI] },\n"
+SK = "      { kind: { startsWith: 'SK_' } },\n"
+P1X = "      { deltaP1x: { not: 0 } },\n"
+GOLD = "      { deltaGold: { not: 0 } },\n"
+KEYS = "      { deltaKeyUnits: { not: BigInt(0) } },\n"
+ESYA = "      { AND: [{ NOT: { itemsJson: { equals: Prisma.AnyNull } } }, { NOT: { itemsJson: { equals: [] } } }] },\n"
+YUKLEM = NOTIN + "    OR: [\n" + SK + P1X + GOLD + KEYS + ESYA + "    ],\n"
 
-# (ad, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
+# Blok 361 (KARAR 115 S1). 359'un M1–M5'i (izin listesi `ETKINLIK_EK_TURLERI`) bu kodla geçersiz;
+# 359 karnesi git geçmişinde (c9686920). (ad, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
-    ("M1", "izin listesi boşaltılır (hasat yine görünmez)", SVC,
-     "ETKINLIK_EK_TURLERI: readonly EconomyMutationKind[] = ['LFA_HARVEST'];",
-     "ETKINLIK_EK_TURLERI: readonly EconomyMutationKind[] = [];", {"hasat"}),
-    ("M2", "sorgu eski SK_ önek filtresine döner", SVC, SORGU, "kind: { startsWith: 'SK_' }", {"hasat"}),
-    ("M3", "izin listesi her türe açılır (öneksiz CH türleri sızar)", SVC, SORGU,
-     "OR: [{ kind: { startsWith: 'SK_' } }, { kind: { not: '' } }]", {"hasat"}),  # sk-cuzdan'da öneksiz satır yok (misafirin 30 $'ı defter dışı)
-    ("M4", "SK_ öneki düşer, yalnız izin listesi kalır", SVC, SORGU,
-     "OR: [{ kind: { in: [...ETKINLIK_EK_TURLERI] } }]", {"hasat", "cuzdan"}),
-    ("M5", "hasat satırı var ama tutarı 0 yazılır", SVC,
-     "usdCents: Math.round(Number(m.deltaP1x)),",
-     "usdCents: m.kind === 'LFA_HARVEST' ? 0 : Math.round(Number(m.deltaP1x)),", {"hasat"}),
-    ("C1", "KONTROL: OR dallarının sırası değişir (davranış-nötr)", SVC, SORGU,
-     "OR: [{ kind: { in: [...ETKINLIK_EK_TURLERI] } }, { kind: { startsWith: 'SK_' } }]", set()),
+    ("N1", "iz listesi boşaltılır", SVC, IZ, "export const ETKINLIK_DISI_TURLERI: readonly EconomyMutationKind[] = [];", {"hasat", "gecmis"}),
+    ("N2", "iz türü ad filtresi düşer (para taşıyan iz sızar)", SVC, NOTIN, "", {"hasat"}),
+    ("N3", "SK_ korunumu düşer (0 taşıyan SK izi kaybolur = eksiltme)", SVC, SK, "", {"hasat"}),
+    ("N4", "P1X yüklemi düşer", SVC, P1X, "", {"hasat"}),
+    ("N5", "gold yüklemi düşer", SVC, GOLD, "", {"hasat"}),
+    ("N6", "KEYS yüklemi düşer", SVC, KEYS, "", {"hasat"}),
+    ("N7", "eşya yüklemi düşer", SVC, ESYA, "", {"hasat"}),
+    ("N8", "eşya yüklemi gevşer (boş dizi de sayılır)", SVC, ESYA,
+     "      { NOT: { itemsJson: { equals: Prisma.AnyNull } } },\n", {"hasat"}),
+    ("N9", "Blok 359 sorgusuna dönüş (SK_ + LFA_HARVEST)", SVC, YUKLEM,
+     "    OR: [{ kind: { startsWith: 'SK_' } }, { kind: { in: ['LFA_HARVEST'] } }],\n", {"hasat"}),
+    ("N10", "ⓘ EN nedir eski cümleye döner", EN, '"nedir": "Every change the game ledger records to your balances, newest first."',
+     '"nedir": "Every change to your game balances, newest first."', {"gecmis"}),
+    ("N11", "ⓘ TR nasil[0] eski cümleye döner", TR,
+     '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, günün görevi, Daily Challenge, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır."',
+     '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, Daily Streak gold\'u ve H2O alımları birer satır alır."', {"gecmis"}),
+    ("N12", "enum'a sınıflanmamış yeni tür eklenir (üçüncü hâl)", EKO, "  | 'SK_COIN_KASA_SELL';",
+     "  | 'SK_COIN_KASA_SELL'\n  | 'YENI_SINIFSIZ_TUR';", {"gecmis"}),
+    ("C2", "KONTROL: OR dallarının sırası değişir (davranış-nötr)", SVC, SK + P1X, P1X + SK, set()),
 ]
 
 

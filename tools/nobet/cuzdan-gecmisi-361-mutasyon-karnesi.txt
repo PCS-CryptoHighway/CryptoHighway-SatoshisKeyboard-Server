@@ -1,0 +1,14 @@
+✅ N1 iz listesi boşaltılır · beklenen kırmızı ['gecmis', 'hasat'] · ölçülen ['gecmis', 'hasat']
+✅ N2 iz türü ad filtresi düşer (para taşıyan iz sızar) · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N3 SK_ korunumu düşer (0 taşıyan SK izi kaybolur = eksiltme) · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N4 P1X yüklemi düşer · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N5 gold yüklemi düşer · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N6 KEYS yüklemi düşer · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N7 eşya yüklemi düşer · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N8 eşya yüklemi gevşer (boş dizi de sayılır) · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N9 Blok 359 sorgusuna dönüş (SK_ + LFA_HARVEST) · beklenen kırmızı ['hasat'] · ölçülen ['hasat']
+✅ N10 ⓘ EN nedir eski cümleye döner · beklenen kırmızı ['gecmis'] · ölçülen ['gecmis']
+✅ N11 ⓘ TR nasil[0] eski cümleye döner · beklenen kırmızı ['gecmis'] · ölçülen ['gecmis']
+✅ N12 enum'a sınıflanmamış yeni tür eklenir (üçüncü hâl) · beklenen kırmızı ['gecmis'] · ölçülen ['gecmis']
+✅ C2 KONTROL: OR dallarının sırası değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
+SONUÇ 13/13

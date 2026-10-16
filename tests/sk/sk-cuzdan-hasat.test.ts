@@ -23,9 +23,10 @@
  *   H5 parasız öneksiz satır görünmez (`EVENT_REWARD` gold 0, items [])
  *   H6 parasız `SK_*` iz satırı görünür kalır (`SK_LAUNCH_FEE` deltaGold 0 — eksiltme yok)
  *   H7 yalnız eşya (`DAILY_RETURN_REWARD` H2O) ve yalnız KEYS (`ADMIN_ADJUSTMENT`) taşıyan satır görünür
+ *   H8 yalnız gold taşıyan öneksiz satır görünür (`VIP_STIPEND`)
  * Enum bölümlemesi (DB'siz): `tests/sk/cuzdan-gecmisi-361.test.ts`.
  *
- * Mutasyon: `tools/nobet/cuzdan_hasat_mutasyon.py` (359: M1–M5 + C1; 361: N1–N8 + C2).
+ * Mutasyon: `tools/nobet/cuzdan_hasat_mutasyon.py` (361: N1–N12 + C2; 359'un M1–M5'i bu kodla geçersiz, karne 361'inkiyle değişti).
  */
 import request from 'supertest';
 
@@ -170,5 +171,13 @@ describe('Blok 361 · KARAR 115 S1: para yüklemi + adıyla iz listesi', () => {
     expect(await turler()).toEqual(['DAILY_RETURN_REWARD', ...once]);
     await yaz('ADMIN_ADJUSTMENT', { source: 'SYSTEM', deltaKeyUnits: 1n }, 'keys');
     expect(await turler()).toEqual(['ADMIN_ADJUSTMENT', 'DAILY_RETURN_REWARD', ...once]);
+  });
+
+  it('H8 · yalnız gold taşıyan öneksiz satır görünür (VIP_STIPEND +5 gold)', async () => {
+    const once = await turler();
+    await yaz('VIP_STIPEND', { source: 'SUBSCRIPTION', deltaGold: 5 }, 'vip');
+    const r = await cuzdan();
+    expect(r.body.activity.map((x: Satir) => x.kind)).toEqual(['VIP_STIPEND', ...once]);
+    expect(r.body.activity[0]).toMatchObject({ usdCents: 0, gold: 5 });
   });
 });
