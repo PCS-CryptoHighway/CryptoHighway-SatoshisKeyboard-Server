@@ -107,6 +107,8 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
   // (`SkWallet.keyUnits`) ve onu basan tek yol olan kesim M3'te KURULDU; yalnız bu iki ad açılır.
   const KESIM_SAYFASI: Record<string, string[]> = {
     'wallet.keys': ['KEYS / key', 'kulvar / kesim'],
+    // Blok 361 (KARAR 115 S1): cüzdan geçmişi kesim ödülünü (`SK_CUTOFF_REWARD`, kurulu) satır olarak gösterir.
+    'wallet.activity': ['kulvar / kesim'],
     'boards.periods': ['KEYS / key', 'kulvar / kesim'],
     'boards.play': ['KEYS / key', 'NFT / basım', 'kulvar / kesim'],
     'boards.records': ['kulvar / kesim'],
@@ -144,7 +146,7 @@ describe('M1 — yapılmamış anlatılmaz (D8), prototip iddiası yok', () => {
     for (const k of Object.keys(S2K_SAYFASI)) expect(metin(EN[k])).not.toMatch(/for-sale stock|on-chain|network fee|Kora/i);
   });
   it('kesim muafiyeti yalnız S3-A sayfaları ve yalnız adı geçen yasaklar', () => {
-    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && (k.startsWith('boards.') || k === 'wallet.keys'))).toBe(true);
+    expect(Object.keys(KESIM_SAYFASI).every((k) => SAYFALAR.includes(k) && (k.startsWith('boards.') || k === 'wallet.keys' || k === 'wallet.activity'))).toBe(true); // 361: geçmiş kesim satırını gösterir
     const adlar = new Set(EN_YASAK.map(([, ad]) => ad));
     expect(Object.values(KESIM_SAYFASI).flat().every((ad) => adlar.has(ad))).toBe(true);
     for (const k of Object.keys(KESIM_SAYFASI)) expect(metin(EN[k])).toMatch(/Design, not in the game yet:|cutoff/);

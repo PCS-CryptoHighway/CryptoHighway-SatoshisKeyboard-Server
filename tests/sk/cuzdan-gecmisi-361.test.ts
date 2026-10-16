@@ -56,12 +56,12 @@ const YENI = {
   en: {
     nedir: 'Every change the game ledger records to your balances, newest first.',
     nasil0:
-      'The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, the daily quest, Daily Challenge, Highway Pass, Live Events, VIP, Convergence wins, Laser Yield and market fills each get a line.',
+      'The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins, Laser Yield and market fills each get a line.',
   },
   tr: {
     nedir: 'Oyun defterinin bakiyelerine yazdığı her değişiklik, en yenisi üstte.',
     nasil0:
-      'Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, günün görevi, Daily Challenge, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır.',
+      'Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır.',
   },
 };
 

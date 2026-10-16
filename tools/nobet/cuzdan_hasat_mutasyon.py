@@ -70,7 +70,7 @@ MUTASYONLAR = [
     ("N10", "ⓘ EN nedir eski cümleye döner", EN, '"nedir": "Every change the game ledger records to your balances, newest first."',
      '"nedir": "Every change to your game balances, newest first."', {"gecmis"}),
     ("N11", "ⓘ TR nasil[0] eski cümleye döner", TR,
-     '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, günün görevi, Daily Challenge, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır."',
+     '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır."',
      '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, Daily Streak gold\'u ve H2O alımları birer satır alır."', {"gecmis"}),
     ("N12", "enum'a sınıflanmamış yeni tür eklenir (üçüncü hâl)", EKO, "  | 'SK_COIN_KASA_SELL';",
      "  | 'SK_COIN_KASA_SELL'\n  | 'YENI_SINIFSIZ_TUR';", {"gecmis"}),
