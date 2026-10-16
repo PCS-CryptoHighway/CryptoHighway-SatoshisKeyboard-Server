@@ -78,9 +78,9 @@ describe('onay 57 D-4 · ⓘ bar.usd başlığı = çip sözü «Sanal $» (KARA
     // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı; onay 61 2 DÜZELT, onay 62 (`DENETIM-TR-ONAY-62-SERVER-2026-10-16.md`,
     // başka göz) 2/2 ONAY → defter yine boş (onaylı bayt `cuzdan-gecmisi-361` G3)
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nedir');
-    // Blok 366 (KARAR 59 g) ⓘ `overlay.throne` nedir + nasil[0] TR «Keeper» → «koruyucu» yazdı → defterde tam bu 2
-    // (`rol-366` P1 · P4; yazan onaylamaz, sonraki onay okuması)
-    expect(d.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]', 'overlay:overlay.throne.nedir']);
+    // Blok 366 (KARAR 59 g) ⓘ `overlay.throne` nedir + nasil[0] TR «Keeper» → «koruyucu» yazdı; onay 66 (başka göz) `nedir` ONAY,
+    // `nasil[0]` §B-1 DÜZELT (virgül) → defterde yalnız o (`rol-366` P1 · P4; onay 67 okur)
+    expect(d.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]']);
     expect(d.muhur.tr['bar:bar.usd.baslik']).toBe(muhur('Sanal $'));
   });
 });

@@ -8,9 +8,10 @@
 ✅ N8 overlay.throne TR «Keeper numarası»na döner · beklenen kırmızı ['defter', 'rol'] · ölçülen ['defter', 'rol']
 ✅ N9 overlay.throne TR keeper'ı owner sözüyle der («sahibinin») · beklenen kırmızı ['defter', 'rol'] · ölçülen ['defter', 'rol']
 ✅ N10 ajan:sozluk.keeper TR «sahibinin»e döner · beklenen kırmızı ['rol', 'tohum'] · ölçülen ['rol', 'tohum']
-✅ N11 yazan kendi ⓘ TR'sini onaylar (ⓘ defteri boşalır) · beklenen kırmızı ['defter', 'rol'] · ölçülen ['defter', 'rol']
-✅ N12 yazan kendi i18n TR'sini onaylar (i18n defteri boşalır) · beklenen kırmızı ['i206', 'rol'] · ölçülen ['i206', 'rol']
+✅ N11 yazan kendi §B-1 düzeltmesini onaylar (ⓘ defteri boşalır) · beklenen kırmızı ['defter', 'rol'] · ölçülen ['defter', 'rol']
+✅ N12 onay 66 geri alınır (i18n defteri yeniden ajan:sozluk.keeper) · beklenen kırmızı ['i206', 'rol'] · ölçülen ['i206', 'rol']
 ✅ N13 katalogda yeni bir TR «Keeper» doğar (rol taraması) · beklenen kırmızı ['defter', 'rol'] · ölçülen ['defter', 'rol']
+✅ N14 onay 66 §B-1 virgülü düşer (öğe karışması geri) · beklenen kırmızı ['defter', 'rol'] · ölçülen ['defter', 'rol']
 ✅ C1 KONTROL: Kasa ücret yorumu genişler (davranış-nötr) · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 14/14 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 15/15 · taban yeşil · geri alma: ✅ hepsi yeşil

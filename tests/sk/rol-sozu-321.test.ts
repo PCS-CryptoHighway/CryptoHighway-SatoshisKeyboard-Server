@@ -120,12 +120,12 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
     // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı; onay 61 2 DÜZELT, onay 62 (`DENETIM-TR-ONAY-62-SERVER-2026-10-16.md`,
     // başka göz) 2/2 ONAY → defter yine boş (onaylı bayt `cuzdan-gecmisi-361` G3)
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nedir');
-    // Blok 366 (KARAR 59 g) ⓘ `overlay.throne` nedir + nasil[0] TR «Keeper» → «koruyucu» yazdı → defterde tam bu 2
-    // (`rol-366` P1 · P4; yazan onaylamaz, sonraki onay okuması)
-    expect(d.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]', 'overlay:overlay.throne.nedir']);
+    // Blok 366 (KARAR 59 g) ⓘ `overlay.throne` nedir + nasil[0] TR «Keeper» → «koruyucu» yazdı; onay 66 (başka göz) `nedir` ONAY,
+    // `nasil[0]` §B-1 DÜZELT (virgül) → defterde yalnız o (`rol-366` P1 · P4; onay 67 okur)
+    expect(d.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]']);
     expect(json('index.json').i18n.onaysiz.tr).not.toContain('m3:piyasa.board.bos');
-    // Blok 366 (KARAR 59 g) i18n `ajan:sozluk.keeper` TR «sahibinin» → «koruyucunun» yazdı → defterde tam bu 1
-    // (`rol-366` P2 · P4; yazan onaylamaz, sonraki onay okuması)
-    expect(json('index.json').i18n.onaysiz.tr).toEqual(['ajan:sozluk.keeper']);
+    // Blok 366 (KARAR 59 g) i18n `ajan:sozluk.keeper` TR «sahibinin» → «koruyucunun» yazdı; onay 66 (başka göz) ONAY → defter yine boş
+    // (`rol-366` P2 · P4)
+    expect(json('index.json').i18n.onaysiz.tr).toEqual([]);
   });
 });
