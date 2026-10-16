@@ -2,7 +2,10 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "overlay:overlay.throne.nasil[0]",
+   "overlay:overlay.throne.nedir"
+  ]
  },
  "muhur": {
   "tr": {
@@ -1201,8 +1204,8 @@
    "overlay:overlay.setcompletion.nedir": "0378ec20070a",
    "overlay:overlay.setcompletion.prototip": "cd54ebe9d8b5",
    "overlay:overlay.throne.baslik": "9cffee8111e5",
-   "overlay:overlay.throne.nasil[0]": "2db95a95e6e2",
-   "overlay:overlay.throne.nedir": "44e7e87784ba",
+   "overlay:overlay.throne.nasil[0]": "dbbc91890a61",
+   "overlay:overlay.throne.nedir": "c9fd6a97fb5a",
    "overlay:overlay.throne.prototip": "70dcd528ea0b",
    "overlay:overlay.tier.baslik": "614e327dfbbe",
    "overlay:overlay.tier.nasil[0]": "265167ebe5fd",

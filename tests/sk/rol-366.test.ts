@@ -27,6 +27,15 @@
  *   Q2 mühür defteri `EARNED_QUEST.bugunkuEtiket` = 'Günlük Görevler'
  *   Q3 kanal kartı `QUEST_REWARD`: EN "Daily Quests Reward" · "Paid out when one of your Daily Quests closes." ·
  *      TR «Günlük Görevler Ödülü» · «Günlük Görevlerinden biri kapandığında ödenir.»
+ *
+ * P · keeper = koruyucu (D-4; DERSLER KARAR 59 g: `sozluk.keeper` ve ⓘ `overlay.throne` dahil; "sahibi" yalnız owner)
+ *   Ölçüm (EN "keeper" taşıyan her ⓘ/i18n satırının TR eşi): 3 sapma — ⓘ `overlay.throne.nedir` «Keeper
+ *   numarası» · `overlay.throne.nasil[0]` «Keeper kalkanını» · i18n `ajan:sozluk.keeper` «sahibinin kalkanının».
+ *   Kanon söz ⓘ `legend.keeper` «Koruyucu numarası» · `legend.*` «Koruyucunun kalkanı». EN değişmez.
+ *   P1 `overlay.throne` TR nedir · nasil[0] bayt bayt; EN aynen
+ *   P2 `ajan:sozluk.keeper` TR bayt bayt; EN aynen
+ *   P3 rol: EN'i "keeper" diyen her ⓘ/i18n satırının TR'si «koruyucu» der; TR'de «Keeper» ve «sahib-» 0
+ *   P4 yazan onaylamaz (KARAR 81): ⓘ defteri `onaysiz.tr` = iki overlay alanı; i18n `onaysiz.tr` = `ajan:sozluk.keeper`
  */
 import fs from 'fs';
 import path from 'path';
@@ -108,5 +117,65 @@ describe('Blok 366 Q · QUEST_REWARD köken etiketi = şeridin adı «Günlük G
     const k = KANAL_DEFTERI.QUEST_REWARD as { en: { ad: string; satir: string }; tr: { ad: string; satir: string } };
     expect(k.en).toEqual({ ad: 'Daily Quests Reward', satir: 'Paid out when one of your Daily Quests closes.' });
     expect(k.tr).toEqual({ ad: 'Günlük Görevler Ödülü', satir: 'Günlük Görevlerinden biri kapandığında ödenir.' });
+  });
+});
+
+describe('Blok 366 P · keeper = koruyucu (KARAR 59 g; overlay.throne + sozluk.keeper)', () => {
+  const ovEn = JSON.parse(fs.readFileSync(path.join(SK, 'info/overlay.icerik.json'), 'utf8')).sayfalar['overlay.throne'];
+  const ovTr = JSON.parse(fs.readFileSync(path.join(SK, 'info-tr/overlay.icerik.tr.json'), 'utf8')).sayfalar['overlay.throne'];
+  const ajan = (d: 'en' | 'tr') => JSON.parse(fs.readFileSync(path.join(SK, `i18n/${d}/ajan.json`), 'utf8'));
+
+  test('P1 overlay.throne TR koruyucu; EN aynen', () => {
+    expect(ovTr.nedir).toBe(
+      "Tasarım, henüz oyunda değil: Satoshi's Keyboard el değiştirir: taht sinematiği, kalkan yayı ve yeni koruyucu numarası.",
+    );
+    expect(ovTr.nasil).toEqual(['Bugün oyun sunucusu talebi ve koruyucunun kalkanını kaydeder.']);
+    expect(ovEn.nedir).toBe(
+      "Design, not in the game yet: Satoshi's Keyboard changes hands: the throne cinematic, the shield arc and the new Keeper number.",
+    );
+    expect(ovEn.nasil).toEqual(["Today the game server records the claim and the Keeper's shield."]);
+  });
+
+  test('P2 ajan:sozluk.keeper TR koruyucunun; EN aynen', () => {
+    expect(ajan('tr')['sozluk.keeper']).toBe(
+      "Tek bir Satoshi's Keyboard vardır. Bir Primal Ancient Legendary ve 21.000.000 key karşılığında, koruyucunun kalkanının indiği bir gün el değiştirir.",
+    );
+    expect(ajan('en')['sozluk.keeper']).toBe(
+      "There is one Satoshi's Keyboard. It changes hands for a Primal Ancient Legendary and 21,000,000 key, on a day its keeper's shield is down.",
+    );
+  });
+
+  test('P3 EN keeper → TR koruyucu; TR katalogda «Keeper» ve «sahib-» keeper rolünde 0', () => {
+    const ihlal: string[] = [];
+    const cift: Array<[string, string, string]> = [];
+    for (const f of fs.readdirSync(path.join(SK, 'info')).filter((x) => x.endsWith('.icerik.json'))) {
+      const g = f.replace('.icerik.json', '');
+      const trYol = path.join(SK, 'info-tr', `${g}.icerik.tr.json`);
+      if (!fs.existsSync(trYol)) continue;
+      const en = new Map(yapraklar(JSON.parse(fs.readFileSync(path.join(SK, 'info', f), 'utf8')).sayfalar));
+      const tr = new Map(yapraklar(JSON.parse(fs.readFileSync(trYol, 'utf8')).sayfalar));
+      for (const [y, v] of en) if (tr.has(y)) cift.push([`info ${g} ${y}`, v, tr.get(y)!]);
+    }
+    for (const f of fs.readdirSync(path.join(SK, 'i18n/en')).filter((x) => x.endsWith('.json'))) {
+      const en = JSON.parse(fs.readFileSync(path.join(SK, 'i18n/en', f), 'utf8')) as Record<string, string>;
+      const trYol = path.join(SK, 'i18n/tr', f);
+      const tr = fs.existsSync(trYol) ? (JSON.parse(fs.readFileSync(trYol, 'utf8')) as Record<string, string>) : {};
+      for (const [k, v] of Object.entries(en)) if (k in tr) cift.push([`i18n ${f} ${k}`, v, tr[k]]);
+    }
+    const keeperli = cift.filter(([, en]) => /keeper/i.test(en));
+    for (const [ad, , tr] of keeperli) {
+      if (!/koruyucu/i.test(tr) || /Keeper/.test(tr) || /sahib/i.test(tr)) ihlal.push(`${ad}: ${tr}`);
+    }
+    for (const [ad, , tr] of cift) if (/\bKeeper\b/.test(tr)) ihlal.push(`${ad}: ${tr}`);
+    expect([...new Set(ihlal)]).toEqual([]);
+    // Vakum çapası: EN'i keeper diyen eşli satır sayısı (ⓘ + i18n).
+    expect(keeperli.length).toBeGreaterThanOrEqual(10);
+  });
+
+  test('P4 yazan onaylamaz: ⓘ defteri iki overlay alanı, i18n defteri ajan:sozluk.keeper', () => {
+    const defter = JSON.parse(fs.readFileSync(path.join(SK, 'info-tr-onay.json'), 'utf8'));
+    expect(defter.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]', 'overlay:overlay.throne.nedir']);
+    const manifest = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8'));
+    expect(manifest.i18n.onaysiz.tr).toEqual(['ajan:sozluk.keeper']);
   });
 });

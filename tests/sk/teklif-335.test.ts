@@ -87,7 +87,9 @@ describe('Blok 335 · teklif ≠ alış (KARAR 104 b)', () => {
     // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı; onay 61 2 DÜZELT, onay 62 (`DENETIM-TR-ONAY-62-SERVER-2026-10-16.md`,
     // başka göz) 2/2 ONAY → defter yine boş (onaylı bayt `cuzdan-gecmisi-361` G3)
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nedir');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 366 (KARAR 59 g) ⓘ `overlay.throne` nedir + nasil[0] TR «Keeper» → «koruyucu» yazdı → defterde tam bu 2
+    // (`rol-366` P1 · P4; yazan onaylamaz, sonraki onay okuması)
+    expect(d.onaysiz.tr).toEqual(['overlay:overlay.throne.nasil[0]', 'overlay:overlay.throne.nedir']);
     expect(d.muhur.tr['ch:ch.item.offers.nedir']).toBe(muhur(NEDIR));
     expect(d.muhur.tr['ch:ch.item.offers.nasil[1]']).toBe(muhur(NASIL_1));
     const b = sayfa('info-tr', 'transparency', 'transparency.buyback');
