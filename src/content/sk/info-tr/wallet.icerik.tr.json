@@ -124,9 +124,9 @@
   },
   "wallet.activity": {
    "baslik": "Hareketler",
-   "nedir": "Oyun defterinin bakiyelerine yazdığı her değişiklik, en yenisi üstte.",
+   "nedir": "Oyun defterine yazılan her bakiye değişikliği, en yenisi üstte.",
    "nasil": [
-    "Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır.",
+    "Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır.",
     "Her satır neyin ne zaman değiştiğini gösterir.",
     "Satırlar oyunun tek defterinden gelir; aynı değişiklik asla iki kez sayılmaz."
    ],
