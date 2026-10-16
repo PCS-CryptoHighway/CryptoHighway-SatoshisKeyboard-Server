@@ -10,11 +10,22 @@
  *
  *   H1 hasat sonrası `activity` en üstte `LFA_HARVEST` satırı: tutar = toplanan
  *      (P1X = cent), gold 0, items []; SK_* satırları aynen altta
- *   H2 öteki SK_ öneksiz türler (izin listesinde olmayan) değişmedi: görünmez
+ *   H2 (Blok 361, KARAR 115 ile BİLEREK TERS DÖNDÜ; 359'da "öneksiz tür görünmez"di):
+ *      para taşıyan öneksiz ödül (`DAILY_RETURN_REWARD`) artık en üstte görünür
  *   H3 şeffaflık defteri kapsamı değişmedi (`sk-` öneki; hasat anahtarı `tycoon:`)
  *
- * Mutasyon: `tools/nobet/cuzdan_hasat_mutasyon.py` M1 (izin listesi boş) · M2 (eski
- * `SK_` önek filtresi) · M3 (her türe açık) · M4 (`SK_` düşer) · M5 (hasat tutarı 0) · C1 kontrol.
+ * BLOK 361 — KARAR 115 S1 (`KARAR-NOTU-CUZDAN-GECMISI-2026-10-16.md` §4 + §7 S1): filtre tür
+ * listesinden PARA YÜKLEMİNE döner (`deltaP1x ≠ 0` ∨ `deltaGold ≠ 0` ∨ `deltaKeyUnits ≠ 0` ∨ eşya dolu);
+ * iz türleri (`ETKINLIK_DISI_TURLERI`) adıyla dışarıda; `SK_*` satırları bugünkü gibi görünür
+ * (eksiltme yok: `SK_PACK_OPEN` gold/H2O ile, `SK_LAUNCH_FEE`, `SK_GIFT_SEND`, `SK_TRIAL`,
+ * likidasyon kapanışı defterde 0 taşır ve 361'den önce de listedeydi).
+ *   H4 iz türü adıyla dışarıda — para taşısa bile (`TRIAL_GRANT` +1 gold) · gerçek iz (`TALLY_MARK` 0)
+ *   H5 parasız öneksiz satır görünmez (`EVENT_REWARD` gold 0, items [])
+ *   H6 parasız `SK_*` iz satırı görünür kalır (`SK_LAUNCH_FEE` deltaGold 0 — eksiltme yok)
+ *   H7 yalnız eşya (`DAILY_RETURN_REWARD` H2O) ve yalnız KEYS (`ADMIN_ADJUSTMENT`) taşıyan satır görünür
+ * Enum bölümlemesi (DB'siz): `tests/sk/cuzdan-gecmisi-361.test.ts`.
+ *
+ * Mutasyon: `tools/nobet/cuzdan_hasat_mutasyon.py` (359: M1–M5 + C1; 361: N1–N8 + C2).
  */
 import request from 'supertest';
 
@@ -22,7 +33,7 @@ import app from '../../src/app';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
-import { CUZDAN_MODUL_BAYRAGI, ETKINLIK_EK_TURLERI } from '../../src/features/sk-cuzdan/cuzdan.service';
+import { CUZDAN_MODUL_BAYRAGI, ETKINLIK_DISI_TURLERI } from '../../src/features/sk-cuzdan/cuzdan.service';
 import { applyMutation } from '../../src/features/memoryCore/economy.service';
 import { SEFFAFLIK_ONEKI } from '../../src/features/sk-seffaflik/seffaflik.rules';
 import { createMockAnonToken, createMockIdToken } from '../../src/test-support/firebase-auth.mock';
@@ -101,8 +112,7 @@ describe('Blok 359 · Laser pasif hasadı /sk/wallet etkinliğinde', () => {
     expect(Object.keys(h).sort()).toEqual(Object.keys(once.body.activity[0]).sort());
   });
 
-  it('H2 · izin listesi yalnız LFA_HARVEST; öteki SK_ öneksiz türler görünmez', async () => {
-    expect([...ETKINLIK_EK_TURLERI]).toEqual(['LFA_HARVEST']);
+  it('H2 · para taşıyan öneksiz ödül görünür (359 kuralı bilerek ters döndü, KARAR 115)', async () => {
     const once = (await cuzdan()).body.activity.map((x: Satir) => x.kind);
     await applyMutation({
       userId: G,
@@ -112,7 +122,8 @@ describe('Blok 359 · Laser pasif hasadı /sk/wallet etkinliğinde', () => {
       idempotencyKey: `b359-test-daily-return:${G}`,
     });
     const r = await cuzdan();
-    expect(r.body.activity.map((x: Satir) => x.kind)).toEqual(once);
+    expect(r.body.activity.map((x: Satir) => x.kind)).toEqual(['DAILY_RETURN_REWARD', ...once]);
+    expect(r.body.activity[0]).toMatchObject({ usdCents: 1, gold: 0, items: [] });
     expect(await prisma.economyMutation.count({ where: { userId: G, kind: 'DAILY_RETURN_REWARD' } })).toBe(1);
   });
 
@@ -121,5 +132,43 @@ describe('Blok 359 · Laser pasif hasadı /sk/wallet etkinliğinde', () => {
     const hasat = await prisma.economyMutation.findFirstOrThrow({ where: { userId: G, kind: 'LFA_HARVEST' } });
     expect(hasat.idempotencyKey.startsWith('tycoon:')).toBe(true);
     expect(hasat.idempotencyKey.startsWith(SEFFAFLIK_ONEKI)).toBe(false);
+  });
+});
+
+describe('Blok 361 · KARAR 115 S1: para yüklemi + adıyla iz listesi', () => {
+  const turler = async () => (await cuzdan()).body.activity.map((x: Satir) => x.kind);
+  const yaz = (kind: Parameters<typeof applyMutation>[0]['kind'], ek: Partial<Parameters<typeof applyMutation>[0]>, anahtar: string) =>
+    applyMutation({ userId: G, kind, source: 'GAMEPLAY', idempotencyKey: `b361-test-${anahtar}:${G}`, ...ek });
+
+  it('H4 · iz türü adıyla dışarıda: TALLY_MARK (0) ve para taşıyan TRIAL_GRANT (+1 gold) görünmez', async () => {
+    expect(ETKINLIK_DISI_TURLERI).toContain('TALLY_MARK');
+    expect(ETKINLIK_DISI_TURLERI).toContain('TRIAL_GRANT');
+    const once = await turler();
+    await yaz('TALLY_MARK', { deltaGold: 0 }, 'tally');
+    await yaz('TRIAL_GRANT', { deltaGold: 1 }, 'trial');
+    expect(await turler()).toEqual(once);
+    expect(await prisma.economyMutation.count({ where: { userId: G, kind: { in: ['TALLY_MARK', 'TRIAL_GRANT'] } } })).toBe(2);
+  });
+
+  it('H5 · parasız öneksiz satır görünmez (EVENT_REWARD gold 0, items [])', async () => {
+    const once = await turler();
+    await yaz('EVENT_REWARD', { deltaGold: 0, items: [] }, 'event-bos');
+    expect(await turler()).toEqual(once);
+  });
+
+  it('H6 · parasız SK_* iz satırı görünür kalır (SK_LAUNCH_FEE deltaGold 0 — eksiltme yok)', async () => {
+    const once = await turler();
+    await yaz('SK_LAUNCH_FEE', { deltaGold: 0, pool: 'MAIN' }, 'launch');
+    const r = await cuzdan();
+    expect(r.body.activity.map((x: Satir) => x.kind)).toEqual(['SK_LAUNCH_FEE', ...once]);
+    expect(r.body.activity[0]).toMatchObject({ usdCents: 0, gold: 0, items: [] });
+  });
+
+  it('H7 · yalnız eşya (H2O) ve yalnız KEYS taşıyan öneksiz satır görünür', async () => {
+    const once = await turler();
+    await yaz('DAILY_RETURN_REWARD', { deltaGold: 0, items: [{ itemCode: 'H2O', quantity: 100 }] }, 'daily-return-h2o');
+    expect(await turler()).toEqual(['DAILY_RETURN_REWARD', ...once]);
+    await yaz('ADMIN_ADJUSTMENT', { source: 'SYSTEM', deltaKeyUnits: 1n }, 'keys');
+    expect(await turler()).toEqual(['ADMIN_ADJUSTMENT', 'DAILY_RETURN_REWARD', ...once]);
   });
 });

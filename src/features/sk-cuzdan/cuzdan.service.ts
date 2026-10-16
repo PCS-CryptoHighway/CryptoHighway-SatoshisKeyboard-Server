@@ -140,13 +140,23 @@ export const BASLANGIC_KITI = {
 export const ETKINLIK_SAYISI = 30;
 
 /**
- * `SK_*` dışında etkinliğe giren türler — AÇIK İZİN LİSTESİ (Blok 359, 2026-10-16).
- * Laser pasif hasadı (`v3-tycoon` › `claimPassiveHarvest`) bakiyeye `LFA_HARVEST`
- * yazar; CLAUDE.md kural 7 + DERSLER KARAR 112 ("LFA Laser" tek ürün): bakiyeyi
- * değiştiren gerçek hareket oyuncunun geçmişinde görünür. Öneksiz öteki türler
- * (CH 1.3 ödülleri) ayrı karar ister; buraya tek tek, gerekçeyle eklenir.
+ * Cüzdan geçmişinin DIŞINDA kalan iz türleri — ADIYLA (DERSLER KARAR 115 S1, Blok 361).
+ * "Hareketler" = oyunun tek defterindeki para taşıyan her satır (`deltaP1x`/`deltaGold`/
+ * `deltaKeyUnits` ≠ 0 ya da eşya dolu); bu türler para taşımayan izdir (deneme başlangıcı,
+ * çetele, çağrılmayan basamak mührü) ya da Gold bedeli aynı tx'te `consumeUserItemByCode`
+ * ile düşen ve satırı 0 taşıyan izdir (KARAR 115 §6 A-2: fasad negatif Gold'u taşıyana dek).
+ * Enum'daki her tür ya görünür ya bu listededir: `tests/sk/cuzdan-gecmisi-361.test.ts` G1.
+ * (Blok 359'un `ETKINLIK_EK_TURLERI = ['LFA_HARVEST']` izin listesi bunun yerine geçti.)
  */
-export const ETKINLIK_EK_TURLERI: readonly EconomyMutationKind[] = ['LFA_HARVEST'];
+export const ETKINLIK_DISI_TURLERI: readonly EconomyMutationKind[] = [
+  'TRIAL_GRANT',
+  'TALLY_MARK',
+  'STREAK_MILESTONE',
+  'IDENTITY_RENAME',
+  'SHOWCASE_SLOT_PURCHASE',
+  'NAME_COLOR_PURCHASE',
+  'CARAVAN_OFFICIAL_PURCHASE',
+];
 
 /** Sheet seçeneği → Firebase sağlayıcı kimliği. */
 export const FIREBASE_SAGLAYICI: Record<SkWalletProvider, string> = {
@@ -332,7 +342,7 @@ async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
     prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
     prisma.economyMutation.findMany({
       // `SK_*` + açık izin listesi (Blok 359: Laser pasif hasadı `LFA_HARVEST`)
-      where: { userId: uid, OR: [{ kind: { startsWith: 'SK_' } }, { kind: { in: [...ETKINLIK_EK_TURLERI] } }] },
+      where: { userId: uid, OR: [{ kind: { startsWith: 'SK_' } }, { kind: { in: ['LFA_HARVEST'] } }] },
       // aynı milisaniyede iki kayıt (paket + kit) olabilir: cuid zaman sıralıdır, eşitliği o çözer
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: ETKINLIK_SAYISI,
