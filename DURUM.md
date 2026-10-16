@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-10-16 · Blok 359 — Laser pasif hasadı (`LFA_HARVEST`) oyuncunun `/sk/wallet` etkinliğinde (web 358 bulgusu; orkestra KARARI: CLAUDE.md kural 7 + DERSLER KARAR 112 "tek ürün") · dal `sk-server-hasat-359` 02a055e3'ten (`origin/sk-server-241` ucu) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- **🔴** `tests/sk/sk-cuzdan-hasat.test.ts` H1–H3: H1 kırmızı (gerçek `POST /v3/tycoon/overload` sonrası `activity` = `['SK_STARTER_KIT','SK_STARTER_PACK']`, `LFA_HARVEST` yok); H2 (öteki öneksiz tür görünmez) · H3 (şeffaflık kapsamı `sk-`) yeşil. `ETKINLIK_EK_TURLERI` sabiti yazıldı, sorguya bağlanmadı.
+
 ## 2026-10-16 · Onay 57 D-4 — ⓘ `bar.usd` başlığı = çip sözü «Sanal $» (orkestra KARARI; DERSLER KARAR 52 g + 58 emsali; `DENETIM-TR-ONAY-57-2026-10-16.md` §D-4) · dal `sk-server-241` bc8c1861'den · Opus 5.5 · **`sk`ye BİRLEŞMEDİ**
 - **Ölçüm:** ⓘ başlıklarında para birimini anan alan (EN + TR, bütün kataloglar, Python `json`): `bar.usd` "Virtual dollars" / «Sanal dolar» · `landing.prototype` "Live Data · Virtual $" / «Canlı veri · Sanal $» · `wallet.rent` "Live data, virtual $" / «Canlı veri, sanal $» → başlık rolünde tek sapma `bar.usd`; web çipi `game.usd` «SANAL $». EN de "Virtual $" değildi → aynı role çekildi.
 - **🔴** `tests/sk/sanal-baslik-57.test.ts` önce 3/4 kırmızı (D1 · D2 · D4; D3 nesir yeşil).

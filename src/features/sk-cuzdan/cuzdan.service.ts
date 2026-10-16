@@ -100,7 +100,7 @@ import { Prisma, SkWalletProvider } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
-import { applyMutation, applyMutationTx } from '../memoryCore/economy.service';
+import { applyMutation, applyMutationTx, type EconomyMutationKind } from '../memoryCore/economy.service';
 import { createMemoryCore } from '../memoryCore/memoryCore.service';
 import { BASLANGIC_PAKETI_DOLAR, dolardanP1x, h2odanCenti } from '../sk-cekirdek/para.rules';
 import { DEMO } from '../sk-cekirdek/sk.config';
@@ -137,6 +137,15 @@ export const BASLANGIC_KITI = {
 
 /** Cüzdanın etkinlik listesi kaç kayıt taşır (§4.5). */
 export const ETKINLIK_SAYISI = 30;
+
+/**
+ * `SK_*` dışında etkinliğe giren türler — AÇIK İZİN LİSTESİ (Blok 359, 2026-10-16).
+ * Laser pasif hasadı (`v3-tycoon` › `claimPassiveHarvest`) bakiyeye `LFA_HARVEST`
+ * yazar; CLAUDE.md kural 7 + DERSLER KARAR 112 ("LFA Laser" tek ürün): bakiyeyi
+ * değiştiren gerçek hareket oyuncunun geçmişinde görünür. Öneksiz öteki türler
+ * (CH 1.3 ödülleri) ayrı karar ister; buraya tek tek, gerekçeyle eklenir.
+ */
+export const ETKINLIK_EK_TURLERI: readonly EconomyMutationKind[] = ['LFA_HARVEST'];
 
 /** Sheet seçeneği → Firebase sağlayıcı kimliği. */
 export const FIREBASE_SAGLAYICI: Record<SkWalletProvider, string> = {
