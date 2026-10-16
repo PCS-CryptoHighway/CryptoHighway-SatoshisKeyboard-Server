@@ -101,7 +101,7 @@ X10 ✅ KIRMIZI · laser küçük · TR büyük harfle Refleks puanını (rol ay
 X11 ✅ KIRMIZI · sanal başlık · TR bar.usd.baslik «Sanal dolar» geri · beklenen ['d57', 'defter'] · kırmızı ['d57', 'defter']
 X12 ✅ KIRMIZI · sanal başlık · EN katalog Virtual dollars geri (elle) · beklenen ['d57', 'icerik'] · kırmızı ['d57', 'icerik']
 X13 ✅ KIRMIZI · sanal başlık · üretici düzeltmesi Virtual dollars'a döner (katalog bayatlar) · beklenen ['icerik'] · kırmızı ['icerik']
-X14 ✅ KIRMIZI · yazan onaylar · D-4'ün bar.usd.baslik alanı listeden çıkar · beklenen ['d57', 'defter', 'lfkad', 'r321', 't335'] · kırmızı ['d57', 'defter', 'lfkad', 'r321', 't335']
+X14 ✅ KIRMIZI · onay 58 geri alınır · onaylanan bar.usd.baslik listeye döner · beklenen ['d57', 'defter', 'lfkad', 'r321', 't335'] · kırmızı ['d57', 'defter', 'lfkad', 'r321', 't335']
 C16 ✅ YEŞİL · kontrol: nesirde «virtual dollars» serbest (D2 yalnız başlık rolü; EN el yazısı ch) · beklenen - · kırmızı -
 C15 ✅ YEŞİL · kontrol: «refleks oyunu» betimlemesi SK i18n'de serbest (L8 dar) · beklenen - · kırmızı -
 C14 ✅ YEŞİL · kontrol: küçük harf betimleme «refleks» SK i18n'de serbest (KARAR 114 c) · beklenen - · kırmızı -

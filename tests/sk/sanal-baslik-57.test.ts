@@ -11,7 +11,8 @@
  *      "dollar(s)" / «dolar» 0 (Python eşi değil, aynı JSON okuması)
  *   D3 nesir dokunulmaz (karar yok, KARAR 52 g tutarlı cümleyi düzenler): `bar.usd` nedir · nasil · prototip ·
  *      dengeler ve `wallet.*` «sanal dolar» / "virtual dollars" cümleleri aynen
- *   D4 yazan onaylamaz (KARAR 81): yeni TR alan `bar:bar.usd.baslik` onaysız defterde, mühür = değer
+ *   D4 yazan onaylamaz (KARAR 81): yeni TR alan `bar:bar.usd.baslik` onaysız deftere girdi; onay 58 (başka göz)
+ *      1/1 ONAY → ters kural: listede YOK, defter boş, mühür = onaylı bayt «Sanal $» (onaydan sonra değişen 🔴)
  */
 import crypto from 'crypto';
 import fs from 'fs';
@@ -71,9 +72,10 @@ describe('onay 57 D-4 · ⓘ bar.usd başlığı = çip sözü «Sanal $» (KARA
     expect(tumu(wEn)).toContain('Virtual dollars are never sold, not even in the Store.');
   });
 
-  test('D4 yazan onaylamaz: bar:bar.usd.baslik onaysız defterde, mühür = «Sanal $»', () => {
+  test('D4 onay 58: bar:bar.usd.baslik ONAY → listede yok, defter boş, mühür = onaylı «Sanal $»', () => {
     const d = json('info-tr-onay.json') as { onaysiz: { tr: string[] }; muhur: { tr: Record<string, string> } };
-    expect(d.onaysiz.tr).toEqual(['bar:bar.usd.baslik']);
+    expect(d.onaysiz.tr).not.toContain('bar:bar.usd.baslik');
+    expect(d.onaysiz.tr).toEqual([]);
     expect(d.muhur.tr['bar:bar.usd.baslik']).toBe(muhur('Sanal $'));
   });
 });

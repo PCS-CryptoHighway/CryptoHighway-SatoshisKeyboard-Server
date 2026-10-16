@@ -43,6 +43,7 @@ Onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, 10/10 ONAY): ⓘ defteri yine
 çıkar" anlamını yitirdi → "onay 57 geri alınır" (lfa.reflex.baslik listeye döner; çapa defterin o anki biçiminden).
 Onay 57 D-4 (orkestra KARARI, KARAR 52 g + 58 emsali): ⓘ `bar.usd.baslik` «Sanal dolar» → «Sanal $», EN "Virtual dollars" →
 "Virtual $" (`dogruluk.mjs` → `cikar`; `tests/sk/sanal-baslik-57.test.ts` D1–D4; defter yine dolu: bu 1 alan) → X11–X14 + C16.
+Onay 58 (1/1 ONAY): ⓘ defteri yine boş → X14 "yazan onaylar" → "onay 58 geri alınır" (bar.usd.baslik listeye döner).
 Jest nöbetleri mutasyon başına TEK `test-izole.sh` koşusunda (`--json`), kırmızı süit adla eşlenir.
 
 Koşum (DB'siz nöbetler; jest `scripts/test-izole.sh` ile kendi DB'sinde açılır):
@@ -365,8 +366,8 @@ MUTASYONLAR = [
      '"baslik": "Virtual $",', '"baslik": "Virtual dollars",', {"d57", "icerik"}),
     ("X13", "KIRMIZI", "sanal başlık · üretici düzeltmesi Virtual dollars'a döner (katalog bayatlar)", DOG,
      "baslik: { once: 'Virtual dollars', sonra: 'Virtual $' },", "baslik: { once: 'Virtual dollars', sonra: 'Virtual dollars' },", {"icerik"}),
-    ("X14", "KIRMIZI", "yazan onaylar · D-4'ün bar.usd.baslik alanı listeden çıkar", DEFTER,
-     '"tr": [\n   "bar:bar.usd.baslik"\n  ]', '"tr": []', {"d57", "defter", "lfkad", "r321", "t335"}),
+    ("X14", "KIRMIZI", "onay 58 geri alınır · onaylanan bar.usd.baslik listeye döner", DEFTER,
+     ONAYSIZ_BOS, onaysiz_basa("bar:bar.usd.baslik"), {"d57", "defter", "lfkad", "r321", "t335"}),
     ("C16", "YEŞİL", "kontrol: nesirde «virtual dollars» serbest (D2 yalnız başlık rolü; EN el yazısı ch)", f"{EN}/ch.icerik.json",
      "Virtual $ is not sold here.", "Virtual dollars are not sold here.", set()),
     ("C15", "YEŞİL", "kontrol: «refleks oyunu» betimlemesi SK i18n'de serbest (L8 dar)", "src/content/sk/i18n/en/ajan.json",

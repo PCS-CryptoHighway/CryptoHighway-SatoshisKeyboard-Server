@@ -222,8 +222,8 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     expect(ilk(tr, 'lfa.page')).toContain('lazer hedefleri');
     // yazan onaylamaz (KARAR 81): 352'nin 10 TR alanı onaysız defterdeydi; onay 57
     // (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz, KARAR 81 c) 10/10 ONAY → defter boş (bayt çapaları yukarıda kalır);
-    // onay 57 D-4 `bar.usd.baslik` «Sanal $» yazdı → defterde tam bu 1 (`sanal-baslik-57` D4)
+    // onay 57 D-4 `bar.usd.baslik` «Sanal $» yazdı; onay 58 1/1 ONAY → defter yine boş (`sanal-baslik-57` D4)
     const d = oku('src/content/sk/info-tr-onay.json') as { onaysiz: { tr: string[] } };
-    expect(d.onaysiz.tr).toEqual(['bar:bar.usd.baslik']);
+    expect(d.onaysiz.tr).toEqual([]);
   });
 });

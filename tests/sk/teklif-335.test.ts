@@ -83,8 +83,8 @@ describe('Blok 335 · teklif ≠ alış (KARAR 104 b)', () => {
     for (const y of LISTE_335) expect(d.onaysiz.tr).not.toContain(y);
     // Blok 352 (KARAR 114) LASER adı 4 + eki 6 TR alanı yazdı; onay 57 (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1,
     // başka göz, KARAR 81 c) 10/10 ONAY → defter boş (mühürler `info-tr-onay-defteri` N10); onay 57 D-4 (KARAR 52 g + 58)
-    // `bar.usd.baslik` «Sanal $» yazdı → defterde tam bu 1 (`sanal-baslik-57` D4; sonraki onay okuması)
-    expect(d.onaysiz.tr).toEqual(['bar:bar.usd.baslik']);
+    // `bar.usd.baslik` «Sanal $» yazdı; onay 58 (başka göz) 1/1 ONAY → defter yine boş (boş liste çivili; bayt `sanal-baslik-57` D1 · D4)
+    expect(d.onaysiz.tr).toEqual([]);
     expect(d.muhur.tr['ch:ch.item.offers.nedir']).toBe(muhur(NEDIR));
     expect(d.muhur.tr['ch:ch.item.offers.nasil[1]']).toBe(muhur(NASIL_1));
     const b = sayfa('info-tr', 'transparency', 'transparency.buyback');
