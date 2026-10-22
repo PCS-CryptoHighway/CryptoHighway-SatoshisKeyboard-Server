@@ -13,7 +13,6 @@ src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.elimination.nasil[2]	
 src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.prototip	royale
 src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nasil[2]	royale
 src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.standard.prototip	reforge
-src/content/sk/info-tr/ch.icerik.tr.json	sayfalar.ch.activity.dojo.nasil[1]	Dash
 src/content/sk/info-tr/ch.icerik.tr.json	sayfalar.ch.activity.truemind.nasil[3]	roll
 src/content/sk/info-tr/craft.icerik.tr.json	sayfalar.craft.fee.nasil[1]	swap
 src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.boost.prototip	reforge
@@ -44,7 +43,6 @@ src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.position.dengeler[0]	
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.position.nasil[3]	transaction
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	pump
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	rug
-src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.onegetsu.nasil[0]	Dash
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	Rug
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	rug
 src/content/sk/info-tr/packs.icerik.tr.json	sayfalar.packs.odds.prototip	reforge
