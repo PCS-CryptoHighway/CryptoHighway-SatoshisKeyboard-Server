@@ -9,7 +9,7 @@
  * ve yalnız seri KIRILINCA (≥2 gün boşluk) 1'e döner.
  *
  * Ölçüldü: hedefler 50–100 (`DAILY_CHALLENGE_MODIFIERS`) ve
- * `recordActivity(userId,'EXECUTE')` HER Omegatsu'da çağrılıyor
+ * `recordActivity(userId,'EXECUTE', …, { zincir: true })` HER Omegatsu'da çağrılıyor
  * (`lfa.socket.ts`). Yani eşiği ömründe bir kez geçen oyuncu, serisi
  * kırılmadığı sürece HER GÜNÜN meydan okumasını HİÇ OYNAMADAN geçmiş
  * sayılıyordu; claim kilidi UTC gece yarısı sıfırlandığı için her gün TAZE
@@ -123,11 +123,11 @@ describe('Daily Challenge — "bugün" bugüne sorulur', () => {
   it('🔴 `recordActivity` gün değişince 1\'e kurar, aynı gün ARTIRIR', async () => {
     // Dünden kalma bir sayaçla başla.
     await kur({ dailyChainCount: 77, dailyChainDate: gunOnce(1), lastActiveDate: gunOnce(1) });
-    await recordActivity(USER, 'EXECUTE', 0);
+    await recordActivity(USER, 'EXECUTE', 0, undefined, { zincir: true }); // LFA Omegatsu (KARAR 129)
     const p1 = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: USER } });
     expect(p1.dailyChainCount).toBe(1); // dünkü 77 taşınmadı
 
-    await recordActivity(USER, 'EXECUTE', 0);
+    await recordActivity(USER, 'EXECUTE', 0, undefined, { zincir: true }); // LFA Omegatsu (KARAR 129)
     const p2 = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: USER } });
     expect(p2.dailyChainCount).toBe(2); // aynı gün artıyor
     expect(p2.dailyChainDate?.getTime()).toBe(utcBugun().getTime());
@@ -136,7 +136,7 @@ describe('Daily Challenge — "bugün" bugüne sorulur', () => {
   it('ÇOK-GÜNLÜK SAYAÇ BOZULMADI — `currentChainCount` hâlâ birikiyor', async () => {
     // Bu alanın çok-günlüğü BİLİNÇLİ (şema yorumu); düzeltme onu değiştirmez.
     const once = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: USER } });
-    await recordActivity(USER, 'EXECUTE', 0);
+    await recordActivity(USER, 'EXECUTE', 0, undefined, { zincir: true }); // LFA Omegatsu (KARAR 129)
     const sonra = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: USER } });
     expect(sonra.currentChainCount).toBe(once.currentChainCount + 1);
   }, 30000);

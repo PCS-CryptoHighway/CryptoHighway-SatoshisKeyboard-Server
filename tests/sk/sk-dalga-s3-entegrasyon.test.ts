@@ -267,7 +267,8 @@ describe('E5 · S2-b′ × S1-h30: Classic SK_1 satırı klavye yuvasını doldu
 describe('E6 · (f) tek Daily Streak — maç pozisyonu seriyi ayrıca işlemez', () => {
   it('odak başlangıcı +1; seans içi pozisyon +0; maç dışı terminal açılışı +1', async () => {
     await tikYaz('BTC', 100_000);
-    const execs = async () => (await prisma.userMissionProgress.findUnique({ where: { userId: SERI } }))?.totalExecutions ?? 0;
+    // KARAR 129: SK eylemi zincir saymaz; seri çağrısının tanığı XP_EXECUTE (10) adımı.
+    const execs = async () => ((await prisma.userMissionProgress.findUnique({ where: { userId: SERI } }))?.signalXp ?? 0) / 10;
     const e0 = await execs();
     const s = await post('/sk/lfk/focus/start', SERI, { durationS: 60, market: 'BTC' });
     expect(s.status).toBe(201);
