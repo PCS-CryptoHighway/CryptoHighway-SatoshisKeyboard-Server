@@ -16,6 +16,12 @@
 ✅ K3 KARAR 117 c: kapılı tasarım oyuncu metnine sızar · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ K4 eksiltme: kapılı worn floor karosu silinir · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ K5 KARAR 117 a: canlı TEMPEST karosu TR motordan sapar («BEŞ RELIC») · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ L1 KARAR 116 f: ⓘ ch TR «Doktrin relikleri»ne döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ L2 KARAR 116 f: köken mührü loreTR «Relik»e döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ L3 KARAR 116 f: i18n TR'de büyük harf «RELİK» doğar (İ → i katlaması) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ L4 KARAR 116 f/g: eşya türü için «kalıntı» doğar (nadirlik dışı yüzey) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ L5 TERS KURAL: yazan kendi ch satırını onaylar (defterden çıkarır) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ C2 KONTROL: söz başı sınırı — «bir kerelik» relik sayılmaz · beklenen kırmızı — · ölçülen —
 ✅ C1 KONTROL: katalog üst yorumu genişler (davranış-nötr) · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 19/19 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 25/25 · taban yeşil · geri alma: ✅ hepsi yeşil

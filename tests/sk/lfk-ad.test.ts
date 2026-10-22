@@ -235,6 +235,8 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     // yazan onaylamaz (KARAR 81 c); onay 72 (`DENETIM-TR-ONAY-72-SERVER-2026-10-16.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt + mühür `soz-372` W1 · W3; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 372 (KARAR 116 f) ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri» → «Doktrin hattından relic» yazdı;
+    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 73 okur (bayt `soz-372` R5)
+    expect(d.onaysiz.tr).toEqual(['ch:ch.activity.lfa.nasil[4]']);
   });
 });

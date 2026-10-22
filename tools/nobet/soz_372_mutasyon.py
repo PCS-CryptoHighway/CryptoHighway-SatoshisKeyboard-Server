@@ -38,6 +38,8 @@ INV_TR = "src/content/sk/info-tr/inventory.icerik.tr.json"
 PAKET_TR = "src/content/sk/i18n/tr/paket.json"
 AV = "src/content/av-defteri/av-defteri.icerik.ts"
 DEFTER = "src/content/sk/info-tr-onay.json"
+CH_TR = "src/content/sk/info-tr/ch.icerik.tr.json"
+KOKEN = "src/content/koken-muhru/koken-muhru.icerik.ts"
 # K4: kapılı tasarımdaki worn floor karosunun tam bloğu (dosyadan okunur; yoksa mutasyon UYGULANMADI yazar)
 _KAT_METNI = (KOK / KAT).read_text(encoding="utf-8")
 _WB = _KAT_METNI.find("      {\n        kod: 'gild_count_worn_floor',")
@@ -67,7 +69,7 @@ MUTASYONLAR = [
      "Başlangıç paketi, Quantum Reforge vuruşları, paket", "Başlangıç paketi, reforge bedelleri, paket",
      {"soz", "cuzdan", "defter"}),
     ("M11", "TERS KURAL: onay 72'nin onayladığı satır ⓘ defterine geri yazılır", DEFTER,
-     '"onaysiz": {\n  "tr": []\n }', '"onaysiz": {\n  "tr": [\n   "wallet:wallet.activity.nasil[0]"\n  ]\n }',
+     '"onaysiz": {\n  "tr": [\n', '"onaysiz": {\n  "tr": [\n   "wallet:wallet.activity.nasil[0]",\n',
      {"soz", "defter"}),
     ("M12", "TR ⓘ etiket sözünden sapar («Quantum Reforge bedelleri»)", TR,
      "Başlangıç paketi, Quantum Reforge vuruşları, paket", "Başlangıç paketi, Quantum Reforge bedelleri, paket",
@@ -86,6 +88,18 @@ MUTASYONLAR = [
     ("K4", "eksiltme: kapılı worn floor karosu silinir", KAT, WORN, "", {"soz"}),
     ("K5", "KARAR 117 a: canlı TEMPEST karosu TR motordan sapar («BEŞ RELIC»)", KAT,
      "tr: 'BİR TEMPEST RELIC YALDIZLA.',", "tr: 'TEMPEST HATTINDAN BEŞ RELIC YALDIZLA.',", {"soz"}),
+    ("L1", "KARAR 116 f: ⓘ ch TR «Doktrin relikleri»ne döner", CH_TR,
+     '"Doktrin hattından relic düşmez; kazanılır."', '"Doktrin relikleri düşmez; kazanılır."', {"soz", "defter"}),
+    ("L2", "KARAR 116 f: köken mührü loreTR «Relik»e döner", KOKEN,
+     "loreTR: 'Relic yalnız rütbeye", "loreTR: 'Relik yalnız rütbeye", {"soz"}),
+    ("L3", "KARAR 116 f: i18n TR'de büyük harf «RELİK» doğar (İ → i katlaması)", PAKET_TR,
+     '"oran.cosmetic.relic": "Kalıntı kozmetik"', '"oran.cosmetic.relic": "RELİK kozmetik"', {"soz"}),
+    ("L4", "KARAR 116 f/g: eşya türü için «kalıntı» doğar (nadirlik dışı yüzey)", AV,
+     "adTR: 'Kilitli relic',", "adTR: 'Kilitli kalıntı',", {"soz"}),
+    ("L5", "TERS KURAL: yazan kendi ch satırını onaylar (defterden çıkarır)", DEFTER,
+     '"tr": [\n   "ch:ch.activity.lfa.nasil[4]"\n  ]', '"tr": []', {"soz", "defter"}),
+    ("C2", "KONTROL: söz başı sınırı — «bir kerelik» relik sayılmaz", AV,
+     "adTR: 'Kilitli relic',", "adTR: 'Kilitli relic (bir kerelik)',", set()),
     ("C1", "KONTROL: katalog üst yorumu genişler (davranış-nötr)", KAT,
      " * KANIT RAFLARI — kozmetik koleksiyonun TEK kanonik kaynağı.",
      " * KANIT RAFLARI — kozmetik koleksiyonun TEK kanonik kaynağı (söz: Blok 372).", set()),

@@ -18,6 +18,10 @@
  *     (`ISTISNA`, gerekçe alanı = oyuncu metni değil, onay 71 §D-1). İstisna ölürse kırmızı.
  *     EN iyelik "relic's" (`'s` + sözcük sonu) TR eki değildir, sayılmaz.
  *  R4 VAKUM — taranan TR değer sayısı tabanın altına düşmez; kataloğun beş alanı taramada.
+ *  R5 «relik» — DERSLER KARAR 116 (f): eşya türü relic TR'de RELIC; «relik / relikleri» (söz başı sınırıyla) 0.
+ *     Süpürülen: ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri düşmez; kazanılır.» → «Doktrin hattından relic düşmez;
+ *     kazanılır.» · `koken-muhru` loreTR «Relik yalnız…» → «Relic yalnız…» (onay 72 §D-2 önerisi).
+ *  R6 «kalıntı» — KARAR 116 (g): yalnız nadirlik derecesi yüzeylerinde (adıyla liste).
  *
  * (B) ⓘ `wallet.activity` reforge sözü = etiketin sözü — DERSLER KARAR 58 (b) "ⓘ bir etiketi o dilde ekranda
  *     göründüğü sözle anar" + KARAR 57 (bir rol, bir söz; QUANTUM REFORGE yer adı). Aynı satırın üç
@@ -52,6 +56,22 @@ const SK = join(SRC, 'content/sk');
 
 /** Görev metninin deseni (onay 71 A.3): relic + düz ya da kıvrık kesme + harf. */
 const RELIC_EK = /relic['’][a-zçğıöşüA-ZÇĞİÖŞÜ]/i;
+/**
+ * DERSLER KARAR 116 (f): eşya türü relic'in TR adı her yüzeyde RELIC; Türkçeleşmiş «relik / relikleri / RELİK» aynı
+ * rolün ikinci sözüdür. Söz başı sınırıyla («bir kere-lik» sayılmaz); TR küçük harfe çevrilip aranır (İ → i).
+ */
+const RELIK_TR = /(?<![a-zçğıöşü])relik/;
+/**
+ * KARAR 116 (g): nadirlik derecesi «Kalıntı» ayrı roldür (Sıradan · Nadir · Destansı · Kalıntı) ve kalır. Eşya türü
+ * için «KALINTI» yasak (116 f) → «kalıntı» yalnız bu nadirlik yüzeylerinde. Eklemek karardır; ölü satır kırmızı.
+ */
+const KALINTI_NADIRLIK = [
+  'i18n:paket.json.nadirlik.relic',
+  'i18n:paket.json.oran.cosmetic.relic',
+  'info:inventory.icerik.tr.json.sayfalar.inventory.cosmetics.nasil[1]',
+  'info:lfa.icerik.tr.json.sayfalar.lfa.drops.nasil[2]',
+  'info:lfa.icerik.tr.json.sayfalar.lfa.items.nasil[2]',
+];
 /** Ham taramada EN iyelik "relic's" TR eki değildir. */
 const RELIC_EK_HAM = /relic['’](?![sS]\b)[a-zçğıöşüA-ZÇĞİÖŞÜ]/i;
 
@@ -164,6 +184,26 @@ describe('Blok 372 (A) · relic’e TR ek yok — KARAR 57 d + 116 c (onay 71 §
   it('R2 TR oyuncu metninde relic + kesme + ek 0 (i18n · ⓘ · defter modülleri)', () => {
     const ihlal = degerler.filter((d) => RELIC_EK.test(d.tr)).map((d) => `${d.yuzey}: ${d.tr.slice(0, 120)}`);
     expect(ihlal).toEqual([]);
+  });
+
+  it('R5 «relik» biçimi 0 (KARAR 116 f) — i18n · ⓘ · TR alanlı defter modülleri', () => {
+    const ihlal = degerler
+      .filter((d) => RELIK_TR.test(d.tr.toLocaleLowerCase('tr')))
+      .map((d) => `${d.yuzey}: ${d.tr.slice(0, 120)}`);
+    expect(ihlal).toEqual([]);
+    const bul = (y: string) => degerler.find((d) => d.yuzey === y)?.tr;
+    expect(bul('info:ch.icerik.tr.json.sayfalar.ch.activity.lfa.nasil[4]')).toBe('Doktrin hattından relic düşmez; kazanılır.');
+    expect(bul('defter:content/koken-muhru/koken-muhru.icerik.ts.AILE_DEFTERI.0.loreTR')).toBe(
+      'Relic yalnız rütbeye cevap verir. Bunu hiçbir rastlantı taşımadı.',
+    );
+  });
+
+  it('R6 «kalıntı» yalnız nadirlik rolünde (KARAR 116 g); ölü istisna kırmızı', () => {
+    const isabet = degerler
+      .filter((d) => /kalıntı/.test(d.tr.toLocaleLowerCase('tr')))
+      .map((d) => d.yuzey);
+    expect(isabet.filter((y) => !KALINTI_NADIRLIK.includes(y))).toEqual([]);
+    expect(KALINTI_NADIRLIK.filter((y) => !isabet.includes(y))).toEqual([]);
   });
 
   it('R3 ham tarama: src .ts (yorumsuz) + src/content .json — yalnız adı yazılı istisna; ölü istisna kırmızı', () => {
@@ -306,7 +346,9 @@ describe('Blok 372 (B) · ⓘ wallet.activity reforge sözü = etiketin sözü �
   it('W3 onay 72 §A #1 ONAY: satır ⓘ defterinde değil (ters kural), mühür = onaylı değer', () => {
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 372 (KARAR 116 f) ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri» → «Doktrin hattından relic» yazdı;
+    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 73 okur (bayt `soz-372` R5)
+    expect(d.onaysiz.tr).toEqual(['ch:ch.activity.lfa.nasil[4]']);
     const muhur = crypto.createHash('sha256').update(YENI.tr, 'utf8').digest('hex').slice(0, 12);
     expect(d.muhur.tr['wallet:wallet.activity.nasil[0]']).toBe(muhur);
   });
