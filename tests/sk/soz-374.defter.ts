@@ -6,6 +6,8 @@
  */
 // Blok 374 devamı: KARAR 118 d kalanı (onay 77) + KARAR 59 e 12 ⓘ + 2 i18n (onay 79: 13 ONAY + 2 DÜZELT, bayt Python ==
 // belge → orkestra kuralı 10-22, satır defterden çıkar) → iki defter de boş.
+// Blok 387 (KARAR 120 b; not §2 A3) ⓘ `ch.activity.loadout` başlık «Kuşanım» → «Teçhizat» yazdı; onay 83
+// (`DENETIM-TR-ONAY-83-SERVER-2026-10-22.md`, başka göz) 3/3 ONAY → defter yine boş (ters kural `soz-387` S5).
 // Blok 391 (DERSLER KARAR 121 dalga 1): 45 ⓘ alanında token/coin eki kalktı; `info-tr-onay.mjs --yaz` hepsini listeye
 // koydu (yazan onaylamaz — KARAR 81 c). Onay 87 (başka göz) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
 export const SOZ_374_INFO_ONAYSIZ: string[] = [

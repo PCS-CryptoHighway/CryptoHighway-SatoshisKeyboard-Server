@@ -373,7 +373,7 @@ export const SEFER_METINLERI = {
   kirilimSiralamaEn: 'RANK',
   kirilimSiralamaTr: 'SIRALAMA',
   kirilimTabanEn: 'BASE RATE',
-  kirilimTabanTr: 'TEMEL ORAN',
+  kirilimTabanTr: 'TABAN ORAN',
 
   /** Mutlak dönüş saati (geri sayım DEĞİL). */
   donusSaatiEn: 'BACK AT',
