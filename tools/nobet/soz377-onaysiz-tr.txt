@@ -1,0 +1,12 @@
+# ONAYSIZ TR — Server Blok 377 (KARAR 118 a, b + ek m · KARAR 96 · 104 a · 105 e; nöbet tests/sk/soz-377.test.ts D1)
+# Hukuki metin + App Store abonelik TR metni (Reader 10-22 15:2x yetkisiyle orkestra). Yazan satırı ÇIKARMAZ
+# (KARAR 81 c) — onay 78 başka göz; onay satırı listeden çıkarır ve nöbetin DEFTER kümesini boşaltır.
+# feragat.abonelik : «— Gold, ekipman ve eşyalar;» → «— Gold, teçhizat ve eşyalar;»
+# feragat.reforge  : «(eşit seviye kurban + 5 Boost Scroll)» → «(aynı seviye feda + 5 Boost Scroll)»
+# kosullar.5       : «oyun-içi Gold, ekipman ve eşya gibi» → «oyun-içi Gold, teçhizat ve eşya gibi»
+# asc.premium      : «Aylık Gold ve tüm temel ekipman seti.» → «Aylık Gold ve tüm taban teçhizat seti.»
+# asc.pro          : «Aylık Gold, Paragon ekipman ve iki master.» → «Aylık Gold, Paragon teçhizat ve iki Master.»
+# asc.ultimate     : «Final: aylık Gold, her eşya, her master.» → «Final: aylık Gold, her eşya, her Master.»
+# Onay 78 (DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md §A/§L): 6/6 ONAY — defter boş; soz-377 D1 ONAYLI ters kural (satır dönerse 🔴).
+# Onay 78 §D-1 (orkestra KARARI, KARAR 57 f · 105 d · 113): asc.basic «Aylık Gold, döküm parşömeni ve başlangıç eşyası.» →
+#   «Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.» (51/55) — okuyanın baytı, yazılan bayt eşit → defter 0 (orkestra kuralı 10-22).

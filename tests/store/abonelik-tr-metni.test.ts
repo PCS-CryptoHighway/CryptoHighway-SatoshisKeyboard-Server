@@ -75,7 +75,7 @@ describe('ABONELİK TR METNİ NÖBETİ', () => {
     });
 
     it('geçerli metin HİÇBİR ihlal üretmez', () => {
-      expect(ihlaller('Pro', 'Aylık Gold, Paragon ekipman ve iki master.')).toEqual([]);
+      expect(ihlaller('Pro', 'Aylık Gold, Paragon teçhizat ve iki Master.')).toEqual([]);
     });
 
     it('Türkçe harfler TEK karakter sayılır (ş/ğ/ı iki bayt ama bir harf)', () => {
