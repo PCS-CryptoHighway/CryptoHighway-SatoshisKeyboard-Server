@@ -57,15 +57,15 @@ export const TR_METIN: Record<string, { ad: string; aciklama: string }> = {
   },
   'com.cryptohighway.sub.premium': {
     ad: 'Premium',
-    aciklama: 'Aylık Gold ve tüm temel ekipman seti.',
+    aciklama: 'Aylık Gold ve tüm taban teçhizat seti.',
   },
   'com.cryptohighway.sub.pro': {
     ad: 'Pro',
-    aciklama: 'Aylık Gold, Paragon ekipman ve iki master.',
+    aciklama: 'Aylık Gold, Paragon teçhizat ve iki Master.',
   },
   'com.cryptohighway.sub.ultimate': {
     ad: 'Ultimate',
-    aciklama: 'Final: aylık Gold, her eşya, her master.',
+    aciklama: 'Final: aylık Gold, her eşya, her Master.',
   },
 };
 

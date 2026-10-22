@@ -1,0 +1,15 @@
+# ONAYSIZ TR — Server Blok 377 (KARAR 118 a, b + ek m · KARAR 96 · 104 a · 105 e; nöbet tests/sk/soz-377.test.ts D1)
+# Hukuki metin + App Store abonelik TR metni (Reader 10-22 15:2x yetkisiyle orkestra). Yazan satırı ÇIKARMAZ
+# (KARAR 81 c) — onay 78 başka göz; onay satırı listeden çıkarır ve nöbetin DEFTER kümesini boşaltır.
+# feragat.abonelik : «— Gold, ekipman ve eşyalar;» → «— Gold, teçhizat ve eşyalar;»
+# feragat.reforge  : «(eşit seviye kurban + 5 Boost Scroll)» → «(aynı seviye feda + 5 Boost Scroll)»
+# kosullar.5       : «oyun-içi Gold, ekipman ve eşya gibi» → «oyun-içi Gold, teçhizat ve eşya gibi»
+# asc.premium      : «Aylık Gold ve tüm temel ekipman seti.» → «Aylık Gold ve tüm taban teçhizat seti.»
+# asc.pro          : «Aylık Gold, Paragon ekipman ve iki master.» → «Aylık Gold, Paragon teçhizat ve iki Master.»
+# asc.ultimate     : «Final: aylık Gold, her eşya, her master.» → «Final: aylık Gold, her eşya, her Master.»
+disclaimer.config.ts DEFAULT_DISCLAIMERS_TR.firstLaunch feragat.abonelik
+disclaimer.config.ts DEFAULT_DISCLAIMERS_TR.firstLaunch feragat.reforge
+legal.route.ts TERMS_TR 5. kosullar.5
+asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.premium
+asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.pro
+asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.ultimate

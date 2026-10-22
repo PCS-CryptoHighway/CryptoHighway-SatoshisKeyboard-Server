@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-10-07';
+const LAST_UPDATED = '2026-10-22';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -108,10 +108,16 @@ const LAST_UPDATED = '2026-10-07';
 // "earned only through gameplay" yerine sanal $'ın gerçek ücretsiz kaynakları
 // (hesap bağlama başlangıç tutarı · oynama ödülleri · ödüllü reklam). "Never sold"
 // ölçüldü ve doğru (hiçbir ürün sanal $ vermiyor). Sürüm 6'da kalır, hash güncel.
+// 2026-10-22 · v6 kalır — Şartlar TR §5 «Gold, ekipman ve eşya» → «Gold, teçhizat ve eşya»
+// (DERSLER KARAR 118 a + ek m: EN equipment rolü her yüzeyde «teçhizat»; Reader 10-22 15:2x hukuki
+// metni orkestraya verdi; Blok 377). Eş anlamlı tek söz: hiçbir hak, yükümlülük, veri kategorisi
+// eklenmedi ya da düşmedi; EN değişmedi. v6'nın 10-07 §3 düzeltmesi gibi yazım sınıfı → sürüm
+// artmaz, tarih ve hash günceldir. Aynı turda feragatte aynı söz + «eşit seviye kurban» →
+// «aynı seviye feda» (KARAR 96 + 104 a); feragat hash'e girmez.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '8c4b1627bc4c5522';
+export const POLICY_CONTENT_HASH = 'dcc18c1eb175aab0';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -580,7 +586,7 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
   {
     number: '5.',
     title: 'AUTO-RENEWABLE (OTOMATİK YENİLENEN) ABONELİKLER',
-    content: `Uygulama; oyun-içi Gold, ekipman ve eşya gibi sanal içerik ile birlikte abonelik geçerli olduğu sürece aktif kalan sürekli pasif oyun-içi bonuslar sağlayan otomatik yenilenen abonelikler (Basic, Premium, Pro, Ultimate) sunar. Bu içeriğin tamamı sanaldır ve gerçek dünya parasal değeri yoktur. Aşağıdaki açıklama geçerlidir:
+    content: `Uygulama; oyun-içi Gold, teçhizat ve eşya gibi sanal içerik ile birlikte abonelik geçerli olduğu sürece aktif kalan sürekli pasif oyun-içi bonuslar sağlayan otomatik yenilenen abonelikler (Basic, Premium, Pro, Ultimate) sunar. Bu içeriğin tamamı sanaldır ve gerçek dünya parasal değeri yoktur. Aşağıdaki açıklama geçerlidir:
 
 • Ödeme, satın alma onayında Apple Hesabınıza tahsil edilir.
 • Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.

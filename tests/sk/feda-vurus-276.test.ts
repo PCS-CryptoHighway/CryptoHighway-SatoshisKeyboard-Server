@@ -20,8 +20,8 @@
  *  V4 VAKUM + İSTİSNA CANLI — taranan dize sayısı tabanın altına düşmez; her
  *     istisna hâlâ canlı bir dizeyle eşleşir (ölü satır kırmızı: sil).
  *
- * İSTİSNA eklemek karardır (dosya + parça + neden). Hukuki metin (Reader)
- * dokunulmaz, ADIYLA sayılır. Karşılaştırma `toLocaleLowerCase('tr')`.
+ * İSTİSNA eklemek karardır (dosya + parça + neden). Hukuki metin istisnası 10-22'de kapandı (Blok 377
+ * feragati «aynı seviye feda»ya çekti; orkestra, Reader 10-22 yetkisi). Karşılaştırma `toLocaleLowerCase('tr')`.
  * Saf test: veritabanı ve Redis yok.
  */
 import { readdirSync, readFileSync, statSync } from 'fs';
@@ -46,11 +46,6 @@ const KIMLIK = /^[A-Za-z0-9_./:%$-]+$/;
 type Istisna = { dosya: string; parca: string; neden: string };
 
 const FEDA_ISTISNA: Istisna[] = [
-  {
-    dosya: 'src/features/app/disclaimer.config.ts',
-    parca: 'eşit seviye kurban + 5 Boost Scroll',
-    neden: 'HUKUKİ — Tam bildirim (Reader metni) dokunulmaz; iOS feda_266_guard ile aynı istisna',
-  },
   {
     dosya: 'src/features/user/item/kanit-raflari.katalog.ts',
     parca: 'on eşit-seviye kurban ve sunucuda',

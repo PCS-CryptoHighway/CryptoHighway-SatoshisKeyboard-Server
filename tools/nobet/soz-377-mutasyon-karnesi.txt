@@ -1,0 +1,16 @@
+# soz_377_mutasyon.py · 2026-10-22 · dal sk-server-soz-377 (taban 16c91987) · test DB cryptohighway_sk_soz377_test + kendi Redis 6577
+🔴 yakalandı · M1 feragat TR teçhizat → ekipman (H1 çapa) 
+🔴 yakalandı · M2 feragat TR feda → eşit seviye kurban (H2 çapa) 
+🔴 yakalandı · M3 koşullar TR teçhizat → ekipman (H3 çapa) 
+🔴 yakalandı · M4 feragat TR başka maddeye ekipman (H4 tarama) 
+🔴 yakalandı · M5 gizlilik TR'ye kurban (H4 tarama) 
+🔴 yakalandı · M6 feragat EN equipment → gear (H1 çapa) 
+🔴 yakalandı · M7 koşullar EN equipment → gear (H3 çapa) 
+🔴 yakalandı · M8 ASC premium taban → temel (A1 çapa) 
+🔴 yakalandı · M9 ASC pro Master → master (A1 çapa) 
+🔴 yakalandı · M10 ASC basic'e ekipman (A2 tarama) 
+🔴 yakalandı · M11 ASC basic 56 karakter (A2 tarama) 
+🔴 yakalandı · M12 yazan defterden satır çıkarır (KARAR 81 c) (D1 defter) 
+✅ yeşil kaldı · K1 KONTROL yorumda ekipman 
+✅ yeşil kaldı · K2 KONTROL TR dizede kurbağa 
+14/14 · geri alma sonrası ✅
