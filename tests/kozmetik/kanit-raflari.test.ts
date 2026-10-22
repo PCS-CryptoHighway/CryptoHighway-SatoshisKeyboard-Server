@@ -317,9 +317,12 @@ describe('KANIT RAFLARI NÖBETİ', () => {
       }
     });
 
-    it('üç rafın paydası AYNI DEĞİL — üç bağımsız raf, üç ayrı doluluk', () => {
-      const paydalar = KANIT_RAFLARI.map(r => r.hedef);
-      expect(new Set(paydalar).size).toBeGreaterThan(1);
+    // DERSLER KARAR 117 (Blok 372): GILD COUNT paydası 15 → 3 (canlı motor hat başına bir karo). Üç rafın
+    // paydası bugün aynı sayı (3) ama her biri KENDİ karo sayısıdır; bağımsızlık karo kümesinde sınanır.
+    it('her rafın paydası KENDİ karo sayısıdır — üç bağımsız raf, üç ayrı doluluk', () => {
+      for (const raf of KANIT_RAFLARI) expect(raf.hedef).toBe(raf.karolar.length);
+      const kodlar = KANIT_RAFLARI.flatMap(r => r.karolar.map(k => k.kod));
+      expect(new Set(kodlar).size).toBe(kodlar.length);
     });
   });
 

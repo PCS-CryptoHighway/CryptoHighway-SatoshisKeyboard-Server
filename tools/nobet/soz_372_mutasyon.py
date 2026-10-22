@@ -38,14 +38,18 @@ INV_TR = "src/content/sk/info-tr/inventory.icerik.tr.json"
 PAKET_TR = "src/content/sk/i18n/tr/paket.json"
 AV = "src/content/av-defteri/av-defteri.icerik.ts"
 DEFTER = "src/content/sk/info-tr-onay.json"
+# K4: kapılı tasarımdaki worn floor karosunun tam bloğu (dosyadan okunur; yoksa mutasyon UYGULANMADI yazar)
+_KAT_METNI = (KOK / KAT).read_text(encoding="utf-8")
+_WB = _KAT_METNI.find("      {\n        kod: 'gild_count_worn_floor',")
+WORN = _KAT_METNI[_WB:_KAT_METNI.index("\n      },\n", _WB) + len("\n      },\n")] if _WB >= 0 else "<worn floor bloğu yok>"
 
 # (ad, kural, dosya, eski, yeni, kırmızı olması beklenen nöbetler)
 MUTASYONLAR = [
     ("M1", "karo şartı «BİR RELIC’İ YALDIZLA.»ya döner (kıvrık ’ + ek)", KAT,
      "tr: 'BİR RELIC YALDIZLA.',", "tr: 'BİR RELIC’İ YALDIZLA.',", {"soz"}),
-    ("M2", "BUSHIDO şartı eski «RELIC’İNİN HEPSİNİ»ye döner", KAT,
-     "tr: 'BUSHIDO HATTINDAN BEŞ RELIC YALDIZLA.',", "tr: 'BEŞ BUSHIDO RELIC’İNİN HEPSİNİ YALDIZLA.',", {"soz"}),
-    ("M3", "TETSU şartı düz kesmeyle ek alır (kaynakta \\' kaçışlı: ham tarama görmez, değer taraması görür)", KAT,
+    ("M2", "canlı BUSHIDO karosu relic’e ek alır («RELIC’İ»)", KAT,
+     "tr: 'BİR BUSHIDO RELIC YALDIZLA.',", "tr: 'BİR BUSHIDO RELIC’İ YALDIZLA.',", {"soz"}),
+    ("M3", "kapılı TETSU şartı düz kesmeyle ek alır (kaynakta \\' kaçışlı: ham tarama görmez, değer taraması görür)", KAT,
      "tr: 'TETSU HATTINDAN BEŞ RELIC YALDIZLA.',", "tr: 'BEŞ TETSU RELIC\\'İNİN HEPSİNİ YALDIZLA.',", {"soz"}),
     ("M4", "loreTR «relic’e»ye döner", KAT,
      "'Yaldız bir relic üstüne eklenmez,", "'Yaldız bir relic’e eklenmez,", {"soz"}),
@@ -71,6 +75,17 @@ MUTASYONLAR = [
     ("M13", "EN ⓘ etiket sözünden sapar (\"Quantum Reforge costs\")", EN,
      "The starter pack, Quantum Reforge strikes, pack", "The starter pack, Quantum Reforge costs, pack",
      {"soz", "cuzdan"}),
+    ("K1", "KARAR 117: canlı hat karosu EN \"ALL FIVE\"a döner (motorun söylemediği koşul)", KAT,
+     "en: 'GILD ONE BUSHIDO RELIC.',", "en: 'GILD ALL FIVE BUSHIDO RELICS.',", {"soz"}),
+    ("K2", "KARAR 117: canlı sayaç paydası 15'e döner", KAT,
+     "  hedef: 3,\n  hedefGerekce:\n    'Hat başına bir karo", "  hedef: 15,\n  hedefGerekce:\n    'Hat başına bir karo",
+     {"soz", "kanit"}),
+    ("K3", "KARAR 117 c: kapılı tasarım oyuncu metnine sızar", KAT,
+     "    for (const karo of raf.karolar) {\n      parcalar.push(",
+     "    for (const karo of [...raf.karolar, ...(raf.kapiliTasarim?.karolar ?? [])]) {\n      parcalar.push(", {"soz"}),
+    ("K4", "eksiltme: kapılı worn floor karosu silinir", KAT, WORN, "", {"soz"}),
+    ("K5", "KARAR 117 a: canlı TEMPEST karosu TR motordan sapar («BEŞ RELIC»)", KAT,
+     "tr: 'BİR TEMPEST RELIC YALDIZLA.',", "tr: 'TEMPEST HATTINDAN BEŞ RELIC YALDIZLA.',", {"soz"}),
     ("C1", "KONTROL: katalog üst yorumu genişler (davranış-nötr)", KAT,
      " * KANIT RAFLARI — kozmetik koleksiyonun TEK kanonik kaynağı.",
      " * KANIT RAFLARI — kozmetik koleksiyonun TEK kanonik kaynağı (söz: Blok 372).", set()),

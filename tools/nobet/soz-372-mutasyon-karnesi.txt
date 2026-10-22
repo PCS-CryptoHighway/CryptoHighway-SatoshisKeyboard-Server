@@ -1,6 +1,6 @@
 ✅ M1 karo şartı «BİR RELIC’İ YALDIZLA.»ya döner (kıvrık ’ + ek) · beklenen kırmızı ['soz'] · ölçülen ['soz']
-✅ M2 BUSHIDO şartı eski «RELIC’İNİN HEPSİNİ»ye döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
-✅ M3 TETSU şartı düz kesmeyle ek alır (kaynakta \' kaçışlı: ham tarama görmez, değer taraması görür) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M2 canlı BUSHIDO karosu relic’e ek alır («RELIC’İ») · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M3 kapılı TETSU şartı düz kesmeyle ek alır (kaynakta \' kaçışlı: ham tarama görmez, değer taraması görür) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M4 loreTR «relic’e»ye döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M5 ⓘ TR başka bir sayfada relic + ek doğar · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ M6 i18n TR değerinde RELIC'LER doğar · beklenen kırmızı ['soz'] · ölçülen ['soz']
@@ -11,6 +11,11 @@
 ✅ M11 TERS KURAL: onay 72'nin onayladığı satır ⓘ defterine geri yazılır · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ M12 TR ⓘ etiket sözünden sapar («Quantum Reforge bedelleri») · beklenen kırmızı ['cuzdan', 'defter', 'soz'] · ölçülen ['cuzdan', 'defter', 'soz']
 ✅ M13 EN ⓘ etiket sözünden sapar ("Quantum Reforge costs") · beklenen kırmızı ['cuzdan', 'soz'] · ölçülen ['cuzdan', 'soz']
+✅ K1 KARAR 117: canlı hat karosu EN "ALL FIVE"a döner (motorun söylemediği koşul) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ K2 KARAR 117: canlı sayaç paydası 15'e döner · beklenen kırmızı ['kanit', 'soz'] · ölçülen ['kanit', 'soz']
+✅ K3 KARAR 117 c: kapılı tasarım oyuncu metnine sızar · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ K4 eksiltme: kapılı worn floor karosu silinir · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ K5 KARAR 117 a: canlı TEMPEST karosu TR motordan sapar («BEŞ RELIC») · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ C1 KONTROL: katalog üst yorumu genişler (davranış-nötr) · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 14/14 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 19/19 · taban yeşil · geri alma: ✅ hepsi yeşil

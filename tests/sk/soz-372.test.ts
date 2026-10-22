@@ -31,13 +31,20 @@
  *  W3 DEFTER — yazan onaylamaz (KARAR 81 c); onay 72 (`DENETIM-TR-ONAY-72-SERVER-2026-10-16.md` §A #1, başka göz)
  *     ONAY → satır defterden çıktı; ters kural: satır deftere geri yazılırsa kırmızı, mühür = onaylı değer.
  *
+ * (C) GILT GROUND hat koşulu = motor — DERSLER KARAR 117 (`GILT-GROUND-KOSUL-MIMARI-NOTU.md`). Karoyu hesaplayan
+ *     tek kod iOS `KanitKozmetikleri.swift` `yaldizRafi` + RN `kanitKozmetikleri.ts` `yaldizRafi`: hat başına bir karo,
+ *     hattın herhangi bir parçası yaldızlıysa açık (3 karo, `n / 3`). Katalogdaki "ALL FIVE" (4 karo, hedef 15) motoru
+ *     olmayan tasarımdır → silinmez, `kapiliTasarim` (`durum: 'MOTORU_YOK'`) altında durur.
+ *  G1 canlı karolar EN + TR bayt, hedef 3 · G2 motor iOS kaynağından ölçülür · G3 "ALL FIVE" yalnız kapılıda, oyuncu
+ *     metnine girmez · G4 kapılı tasarım eksiksiz.
+ *
  * Saf test: veritabanı ve Redis yok.
  */
 import crypto from 'crypto';
 import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative } from 'path';
 
-import { KANIT_RAFLARI } from '../../src/features/user/item/kanit-raflari.katalog';
+import { KANIT_RAFLARI, tumOyuncuMetinleri } from '../../src/features/user/item/kanit-raflari.katalog';
 
 const KOK = join(__dirname, '../..');
 const SRC = join(KOK, 'src');
@@ -131,9 +138,11 @@ const KATALOG_ESKI = [
 
 describe('Blok 372 (A) · relic’e TR ek yok — KARAR 57 d + 116 c (onay 71 §D-1)', () => {
   const gild = KANIT_RAFLARI.find((r) => r.kod === 'gild_count')!;
-  const sart = (kod: string) => gild.karolar.find((k) => k.kod === kod)!.sart.tr;
+  // KARAR 117: hat karoları motora çekildi; worn floor + "ALL FIVE" kapılı tasarımda (silinmedi)
+  const tumKarolar = () => [...gild.karolar, ...(gild.kapiliTasarim?.karolar ?? [])];
+  const sart = (kod: string) => tumKarolar().find((k) => k.kod === kod)!.sart.tr;
 
-  it('R1 beş satır onay 71 §D-1 baytıyla', () => {
+  it('R1 onaylı satırlar (onay 71 §D-1 + onay 72 §A #2–#3) baytıyla', () => {
     expect(gild.loreTR).toBe(
       'Yaldız bir relic üstüne eklenmez, ondan çıkarılır. Yirmi beş zincirin, o şey ' +
         'üzerindeyken bitmesi gerekir; yani sayaç yalnızca döngünün ortasında ' +
@@ -141,24 +150,7 @@ describe('Blok 372 (A) · relic’e TR ek yok — KARAR 57 d + 116 c (onay 71 §
         'Meselenin tamamı budur. Yaldızla dolu bir raf, atlamadığın sıradan ' +
         'günlerle dolu bir raftır.',
     );
-    expect([
-      sart('gild_count_worn_floor'),
-      sart('gild_count_bushido'),
-      sart('gild_count_tempest'),
-      sart('gild_count_tetsu'),
-    ]).toEqual([
-      'BİR RELIC YALDIZLA.',
-      'BUSHIDO HATTINDAN BEŞ RELIC YALDIZLA.',
-      'TEMPEST HATTINDAN BEŞ RELIC YALDIZLA.',
-      'TETSU HATTINDAN BEŞ RELIC YALDIZLA.',
-    ]);
-    // EN değişmez (KARAR 57 g)
-    expect(gild.karolar.map((k) => k.sart.en)).toEqual([
-      'GILD ONE RELIC.',
-      'GILD ALL FIVE BUSHIDO RELICS.',
-      'GILD ALL FIVE TEMPEST RELICS.',
-      'GILD ALL FIVE TETSU RELICS.',
-    ]);
+    expect(sart('gild_count_worn_floor')).toBe('BİR RELIC YALDIZLA.'); // onay 72 #3 ONAY (kapılı tasarımda)
     const kaynak = readFileSync(join(SRC, 'features/user/item/kanit-raflari.katalog.ts'), 'utf-8');
     for (const eski of KATALOG_ESKI) expect(kaynak).not.toContain(eski);
   });
@@ -195,9 +187,73 @@ describe('Blok 372 (A) · relic’e TR ek yok — KARAR 57 d + 116 c (onay 71 §
     const katalog = degerler.filter((d) => d.yuzey.startsWith('defter:features/user/item/kanit-raflari.katalog.ts'));
     const metin = katalog.map((d) => d.tr);
     expect(metin).toContain(gild.loreTR);
-    for (const k of ['gild_count_worn_floor', 'gild_count_bushido', 'gild_count_tempest', 'gild_count_tetsu']) {
-      expect(metin).toContain(sart(k));
+    for (const k of tumKarolar()) expect(metin).toContain(k.sart.tr);
+    expect(tumKarolar().length).toBe(7); // 3 canlı + 4 kapılı
+  });
+});
+
+/** KARAR 117 (a): canlı motorun hat karosu — kod, EN, TR. Hat sırası iOS `IdentitySet.allCases`. */
+const HAT_KAROLARI = [
+  { kod: 'gild_count_bushido', en: 'GILD ONE BUSHIDO RELIC.', tr: 'BİR BUSHIDO RELIC YALDIZLA.' },
+  { kod: 'gild_count_tempest', en: 'GILD ONE TEMPEST RELIC.', tr: 'BİR TEMPEST RELIC YALDIZLA.' },
+  { kod: 'gild_count_tetsu', en: 'GILD ONE TETSU RELIC.', tr: 'BİR TETSU RELIC YALDIZLA.' },
+];
+
+describe('Blok 372 (C) · GILT GROUND hat koşulu = motor; "ALL FIVE" kapılı — DERSLER KARAR 117 (a)+(c)', () => {
+  const gild = KANIT_RAFLARI.find((r) => r.kod === 'gild_count')!;
+
+  it('G1 canlı karolar motorun üç hat karosu: EN + TR bayt, hedef 3 = karo sayısı', () => {
+    expect(gild.karolar.map((k) => ({ kod: k.kod, en: k.sart.en, tr: k.sart.tr }))).toEqual(HAT_KAROLARI);
+    expect(gild.hedef).toBe(3);
+    expect(gild.hedef).toBe(gild.karolar.length);
+    expect(gild.hedefGerekce).toContain('HERHANGİ');
+    expect(gild.hedefGerekce).toContain('KARAR 117');
+  });
+
+  it('G2 motor ölçülür: iOS `yaldizRafi` hat başına bir karo, hattın herhangi bir parçası yaldızlıysa açık', () => {
+    // RN `kanitKozmetikleri.ts` `yaldizRafi` aynı kural (`hattinkiler.some(yaldizliMi)`; 10-22 okundu, nöbet kökü yok).
+    const iosKok = process.env.CHW_IOS_KOK ?? join(KOK, '../IOS');
+    const yol = join(iosKok, 'CryptoHighway/Components/Kanit/KanitKozmetikleri.swift');
+    let kaynak: string;
+    try {
+      kaynak = readFileSync(yol, 'utf-8');
+    } catch {
+      throw new Error(`ölçülemedi: ${yol} yok (CHW_IOS_KOK?) — temiz DEĞİL`);
     }
+    const i = kaynak.indexOf('static func yaldizRafi(');
+    expect(i).toBeGreaterThan(-1);
+    const govde = kaynak.slice(i, kaynak.indexOf('\n    }\n', i));
+    expect(govde).toContain('IdentitySet.allCases.map');
+    expect(govde).toContain('hattinkiler.contains(where: \\.isGilded)');
+    // Server'ın hat sayısı = karo sayısı (leaderboard.service.ts IDENTITY_SETS, 3 hat)
+    const lb = readFileSync(join(SRC, 'features/leaderboard/leaderboard.service.ts'), 'utf-8');
+    for (const h of ['BUSHIDO', 'TEMPEST', 'TETSU']) expect(lb).toContain(`${h}_`);
+  });
+
+  it('G3 "ALL FIVE" yalnız kapılı alanda; kapılı tasarım "motoru yok" adıyla durur ve oyuncu metnine girmez', () => {
+    const tumSart = KANIT_RAFLARI.flatMap((r) => r.karolar.map((k) => k.sart.en));
+    expect(tumSart.filter((s) => /ALL FIVE/i.test(s))).toEqual([]);
+    const k = gild.kapiliTasarim!;
+    expect(k.durum).toBe('MOTORU_YOK');
+    expect(k.kararRef).toContain('KARAR 117');
+    expect(k.hedef).toBe(15);
+    const oyuncu = tumOyuncuMetinleri();
+    for (const karo of k.karolar) {
+      expect(oyuncu).not.toContain(karo.sart.en);
+      expect(oyuncu).not.toContain(karo.sart.tr);
+    }
+    // Öteki raflarda kapılı alan yok (yalnız motoru olmayan tasarım işaretlenir)
+    expect(KANIT_RAFLARI.filter((r) => r.kapiliTasarim).map((r) => r.kod)).toEqual(['gild_count']);
+  });
+
+  it('G4 eksiltme yok: kapılı tasarım worn floor + üç "ALL FIVE" karosunu aynen taşır', () => {
+    const k = gild.kapiliTasarim!;
+    expect(k.karolar.map((x) => [x.kod, x.sart.en])).toEqual([
+      ['gild_count_worn_floor', 'GILD ONE RELIC.'],
+      ['gild_count_bushido_all_five', 'GILD ALL FIVE BUSHIDO RELICS.'],
+      ['gild_count_tempest_all_five', 'GILD ALL FIVE TEMPEST RELICS.'],
+      ['gild_count_tetsu_all_five', 'GILD ALL FIVE TETSU RELICS.'],
+    ]);
   });
 });
 

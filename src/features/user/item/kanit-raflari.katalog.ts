@@ -158,6 +158,22 @@ export interface KanitRafi {
   bosDurumEN: string;
   bosDurumTR: string;
   karolar: RafKarosu[];
+  /**
+   * Motoru OLMAYAN tasarım (DERSLER KARAR 117 c): ekrana inmez, `tumOyuncuMetinleri`ne girmez, sayaca girmez.
+   * Silinmez (eksiltme yasak); açılması yeni ürün KARARI + motor (iOS/RN `yaldizRafi`) + "ilerle" ister.
+   */
+  kapiliTasarim?: KapiliTasarim;
+}
+
+/** Kapılı tasarım — adıyla "motoru yok" (DERSLER KARAR 117 c). */
+export interface KapiliTasarim {
+  durum: 'MOTORU_YOK';
+  kararRef: string;
+  gerekce: string;
+  /** Tasarımın kendi paydası (canlı sayaç DEĞİL). */
+  hedef: number;
+  hedefGerekce: string;
+  karolar: RafKarosu[];
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
@@ -478,10 +494,11 @@ const GILD_COUNT: KanitRafi = {
   esik: 25,
   esikSembolu: 'GILD_THRESHOLD',
   esikDosyasi: 'src/features/user/item/identity-mastery.service.ts',
-  hedef: 15,
+  hedef: 3,
   hedefGerekce:
-    'Yaldızlanabilir relic sayısı — 3 kimlik hattı × 5 parça (leaderboard.service.ts ' +
-    'hat kod listeleri; iOS IdentitySet.codes ile birebir). Yaldız PARÇA başınadır.',
+    'Hat başına bir karo — 3 kimlik hattı (leaderboard.service.ts IDENTITY_SETS; iOS IdentitySet.allCases). ' +
+    'Karo, hattın HERHANGİ bir parçası yaldızlıyken açılır (iOS/RN yaldizRafi, sayaç n / 3; DERSLER KARAR 117 a). ' +
+    'Yaldız PARÇA (satır) başınadır, karo HAT başınadır.',
   gorselDil: 'brandGold',
   satinAlinabilir: false,
   lfaTemasi: 'okur',
@@ -494,29 +511,17 @@ const GILD_COUNT: KanitRafi = {
     'Ön koşul: takılı bir kimlik hattı relic’i.',
   bosDurumEN: 'NOT YET — EARNED IN USE.',
   bosDurumTR: 'HENÜZ DEĞİL — KULLANIMLA KAZANILIR.',
+  // KARAR 117 (a): gösterilen koşul = canlı motor (iOS `KanitKozmetikleri.yaldizRafi` · RN `kanitKozmetikleri.ts`
+  // `yaldizRafi`): hat başına bir karo, hattın HERHANGİ bir parçası yaldızlıysa açılır ("never closes").
   karolar: [
-    {
-      kod: 'gild_count_worn_floor',
-      adEN: 'THE WORN FLOOR',
-      adTR: 'AŞINMIŞ ZEMİN',
-      mantraEN: 'THE FLOOR REMEMBERS THE STANDING.',
-      sart: {
-        en: 'GILD ONE RELIC.',
-        tr: 'BİR RELIC YALDIZLA.',
-      },
-      kanal: 'Omegatsu zinciri · ilk yaldız',
-      capalar: [
-        { dosya: 'src/features/user/item/user.item.service.ts', sembol: 'gildedAt', rol: 'cagri' },
-      ],
-    },
     {
       kod: 'gild_count_bushido',
       adEN: 'BUSHIDO WEAR',
       adTR: 'BUSHIDO AŞINMASI',
       mantraEN: 'FIVE QUIET THINGS, ALL OF THEM USED.',
       sart: {
-        en: 'GILD ALL FIVE BUSHIDO RELICS.',
-        tr: 'BUSHIDO HATTINDAN BEŞ RELIC YALDIZLA.',
+        en: 'GILD ONE BUSHIDO RELIC.',
+        tr: 'BİR BUSHIDO RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · BUSHIDO hattı',
       capalar: [
@@ -529,8 +534,8 @@ const GILD_COUNT: KanitRafi = {
       adTR: 'TEMPEST AŞINMASI',
       mantraEN: 'NOISE IS CHEAP. REPETITION IS NOT.',
       sart: {
-        en: 'GILD ALL FIVE TEMPEST RELICS.',
-        tr: 'TEMPEST HATTINDAN BEŞ RELIC YALDIZLA.',
+        en: 'GILD ONE TEMPEST RELIC.',
+        tr: 'BİR TEMPEST RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · TEMPEST hattı',
       capalar: [
@@ -543,8 +548,8 @@ const GILD_COUNT: KanitRafi = {
       adTR: 'TETSU AŞINMASI',
       mantraEN: 'IRON DOES NOT ARGUE. IT OUTLASTS.',
       sart: {
-        en: 'GILD ALL FIVE TETSU RELICS.',
-        tr: 'TETSU HATTINDAN BEŞ RELIC YALDIZLA.',
+        en: 'GILD ONE TETSU RELIC.',
+        tr: 'BİR TETSU RELIC YALDIZLA.',
       },
       kanal: 'Omegatsu zinciri · TETSU hattı',
       capalar: [
@@ -552,6 +557,76 @@ const GILD_COUNT: KanitRafi = {
       ],
     },
   ],
+  kapiliTasarim: {
+    durum: 'MOTORU_YOK',
+    kararRef: 'DERSLER KARAR 117 (c) · GILT-GROUND-KOSUL-MIMARI-NOTU.md §5',
+    gerekce:
+      'Hattın BEŞİ DE yaldızlı koşulunu ve ilk-yaldız (worn floor) karosunu hesaplayan motor yok: Server yaldızı ' +
+      'satır başına yazar (identity-mastery.service.ts), karoyu yalnız iOS/RN "herhangi bir parça" kuralıyla ' +
+      'hesaplar. Açmak yeni ürün KARARI + motor + "ilerle" ister (KARAR 117 b); canlı "never closes" sözü bozulmaz.',
+    hedef: 15,
+    hedefGerekce:
+      'Yaldızlanabilir relic sayısı — 3 kimlik hattı × 5 parça (leaderboard.service.ts ' +
+      'hat kod listeleri; iOS IdentitySet.codes ile birebir). Yaldız PARÇA başınadır.',
+    karolar: [
+      {
+        kod: 'gild_count_worn_floor',
+        adEN: 'THE WORN FLOOR',
+        adTR: 'AŞINMIŞ ZEMİN',
+        mantraEN: 'THE FLOOR REMEMBERS THE STANDING.',
+        sart: {
+          en: 'GILD ONE RELIC.',
+          tr: 'BİR RELIC YALDIZLA.',
+        },
+        kanal: 'Omegatsu zinciri · ilk yaldız',
+        capalar: [
+          { dosya: 'src/features/user/item/user.item.service.ts', sembol: 'gildedAt', rol: 'cagri' },
+        ],
+      },
+      {
+        kod: 'gild_count_bushido_all_five',
+        adEN: 'BUSHIDO WEAR',
+        adTR: 'BUSHIDO AŞINMASI',
+        mantraEN: 'FIVE QUIET THINGS, ALL OF THEM USED.',
+        sart: {
+          en: 'GILD ALL FIVE BUSHIDO RELICS.',
+          tr: 'BUSHIDO HATTINDAN BEŞ RELIC YALDIZLA.',
+        },
+        kanal: 'Omegatsu zinciri · BUSHIDO hattı',
+        capalar: [
+          { dosya: 'src/features/user/item/identity-mastery.service.ts', sembol: 'IDENTITY_PREFIXES', rol: 'tanim' },
+        ],
+      },
+      {
+        kod: 'gild_count_tempest_all_five',
+        adEN: 'TEMPEST WEAR',
+        adTR: 'TEMPEST AŞINMASI',
+        mantraEN: 'NOISE IS CHEAP. REPETITION IS NOT.',
+        sart: {
+          en: 'GILD ALL FIVE TEMPEST RELICS.',
+          tr: 'TEMPEST HATTINDAN BEŞ RELIC YALDIZLA.',
+        },
+        kanal: 'Omegatsu zinciri · TEMPEST hattı',
+        capalar: [
+          { dosya: 'src/features/user/item/identity-mastery.service.ts', sembol: 'IDENTITY_PREFIXES', rol: 'tanim' },
+        ],
+      },
+      {
+        kod: 'gild_count_tetsu_all_five',
+        adEN: 'TETSU WEAR',
+        adTR: 'TETSU AŞINMASI',
+        mantraEN: 'IRON DOES NOT ARGUE. IT OUTLASTS.',
+        sart: {
+          en: 'GILD ALL FIVE TETSU RELICS.',
+          tr: 'TETSU HATTINDAN BEŞ RELIC YALDIZLA.',
+        },
+        kanal: 'Omegatsu zinciri · TETSU hattı',
+        capalar: [
+          { dosya: 'src/features/user/item/identity-mastery.service.ts', sembol: 'IDENTITY_PREFIXES', rol: 'tanim' },
+        ],
+      },
+    ],
+  },
 };
 
 /** Üç raf — sıra EKRAN sırasıdır (en hızlı besleyici en üstte). */
