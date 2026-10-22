@@ -53,8 +53,13 @@ describe('Blok 206 · O — §E onaysız defter', () => {
     ['train', 'p02.olcum', '{{p1}} işlemde açılır · şu an {{p2}}/{{p3}}'],
   ];
 
-  it('O1 i18n.onaysiz.tr boş (206: 8 `_one` 8/8 ONAY · onay 20: `ajan:oyunMuGercekMi` ONAY)', () => {
-    // Blok 251 KARAR 95 ek satırı onay 20'de (Denetim 281 §B #11) başka gözle ONAY aldı, defterden çıktı.
+  it('O1 i18n.onaysiz.tr: 8 `_one` okundu (8/8 ONAY), defterde yalnız sonraki blokların yazdığı', () => {
+    // Blok 241 eki 3: KARAR 103 çekmece satırları («İŞLEM» · «PİYASA · İŞLEM») + KARAR 104 (c) `pro:tus.realizeAll`
+    // «Tümünü Kapat» yazıldı (yazan onaylamaz, KARAR 81); onay 25 §B #5–#7 (`DENETIM-TR-ONAY-25-SERVER-2026-10-15.md`)
+    // üçünü de ONAY'ladı → liste boş. Ajan «Gerçek swap» 251 ile bayt bayt, onay 20 §B #11 ONAY → listede yok.
+    // Blok 321 (KARAR 110 c): `m3:piyasa.board.bos` «SONUÇLANMIŞ İŞLEM» yazıldı; onay 41 §B #5 ONAY → liste yine boş.
+    // Blok 366 (KARAR 59 g) i18n `ajan:sozluk.keeper` TR «sahibinin» → «koruyucunun» yazdı; onay 66 (başka göz) ONAY → defter yine boş
+    // (`rol-366` P2 · P4)
     expect(oku('index.json').i18n.onaysiz.tr).toEqual([]);
   });
 

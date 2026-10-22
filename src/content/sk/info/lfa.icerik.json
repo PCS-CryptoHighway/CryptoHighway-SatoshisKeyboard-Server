@@ -7,13 +7,13 @@
    "zincir": "both",
    "nedir": "A Fun module in two parts: a reflex game on the keycaps and a focus session on one coin.",
    "nasil": [
-    "Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
+    "LASER: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.",
     "Focus: a timed, intense trading session locked onto one coin.",
     "The better the combo, the higher the drop chance: gold and LFK items fall.",
     "LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge's dice. Design, not in the game yet: converting them to NFTs with H2O.",
-    "Its own board ranks the day's best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting."
+    "Its own board ranks the day's best score. Fun only. Trial keyboards count here while they last. Design, not in the game yet: the board paying H2O, gold and cosmetics."
    ],
-   "prototip": "On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway's own Laser Focus Again is a separate game.",
+   "prototip": "On the game server: LASER runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway's own Laser Focus Again is a separate game.",
    "urun": "Game server: it checks the inputs, decides the drops and ranks the board. Items stay in the game until you convert them.",
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",
@@ -23,7 +23,7 @@
    ]
   },
   "lfa.reflex": {
-   "baslik": "Reflex run",
+   "baslik": "LASER run",
    "zincir": "off-chain",
    "nedir": "Press the lit keycaps before the laser fades.",
    "nasil": [
@@ -61,10 +61,10 @@
    "zincir": "off-chain",
    "nedir": "Gold pouches and LFK items, better with a better combo.",
    "nasil": [
-    "Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.",
+    "LASER: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.",
     "Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.",
     "Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.",
-    "Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally."
+    "Until you get your first LFK item, your next LASER drop roll is a sure item (in-game rule). Focus sessions roll normally."
    ],
    "prototip": "On the game server: drops are rolled from the server's own seed while your run is replayed. Items go straight to your LFK items; pouch gold is added to the run's gold.",
    "urun": "Game server rolls the drops.",
@@ -79,7 +79,7 @@
    "zincir": "off-chain",
    "nedir": "Combo quality, turned into a grade and gold.",
    "nasil": [
-    "Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.",
+    "LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.",
     "Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).",
     "S from 85%, A from 70%, B from 50%, C below.",
     "Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing."
@@ -95,7 +95,7 @@
    "nedir": "A timed session locked onto one coin.",
    "nasil": [
     "Pick BTC, ETH, SOL or JUP and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.",
-    "One battery powers it: 1 gold per 1x of leverage, no H2O. Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard's own leverage.",
+    "One battery powers it: 1 gold per 1x of leverage, no H2O. A session trades at your equipped keyboard's leverage, fixed when it starts; until the game server switches keyboards on for you, sessions trade at 1x, so it costs 1 gold.",
     "You set each position's margin from the session balance, one position at a time, with Fun's costs: fees, price impact, slippage and borrow.",
     "Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.",
     "At the end, what's left of the session balance goes back to your shared balance, and profit adds 1,000 points per 1%. The session ends early if its balance falls below $1."
@@ -105,7 +105,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (LFA)",
    "dengeler": [
-    "Once leverage comes from keyboards (not in the game yet), high leverage can burn a session in seconds."
+    "Once the game server switches keyboards on, leverage comes from keyboards, and high leverage can burn a session in seconds."
    ]
   },
   "lfa.items": {
@@ -130,7 +130,7 @@
   "lfa.powers": {
    "baslik": "Active powers",
    "zincir": "off-chain",
-   "nedir": "Once per run or session, from the slot's key. Slow Glow, Overcharge and Cool Head work in reflex runs, Lock-on in focus sessions, Lucky Strike in both.",
+   "nedir": "Once per run or session, from the slot's key. Slow Glow, Overcharge and Cool Head work in LASER runs, Lock-on in focus sessions, Lucky Strike in both.",
    "nasil": [
     "Slow Glow (Focus Lens): for 6 seconds new targets burn twice as long.",
     "Overcharge (Laser Diode): the next 8 hits add 2 to the combo.",
@@ -177,10 +177,10 @@
    "zincir": "both",
    "nedir": "Today's best LFK score.",
    "nasil": [
-    "Your best reflex run or focus session of the day.",
+    "Your best LASER run or focus session of the day.",
     "Counts from 00:00 UTC and starts over at the next 00:00 UTC.",
     "Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.",
-    "Keyboards don't change a reflex score; items do. Design, not in the game yet: a focus score riding your keyboard's leverage."
+    "Keyboards don't change a LASER score; items do. Design, not in the game yet: a focus score riding your keyboard's leverage."
    ],
    "prototip": "On the game server: real players ranked by their best run or session today; the top 20 are shown. The daily cutoff doesn't pay this board yet.",
    "urun": "Game server; H2O from the H2O treasury program.",

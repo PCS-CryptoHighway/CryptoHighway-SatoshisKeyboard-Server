@@ -83,7 +83,7 @@
     "Birimi key: 1 KEYS = 100.000.000 key (8 ondalık). Tasarım, henüz oyunda değil: tam 21.000.000 KEYS'lik sabit arz.",
     "Hiçbir satın alma, reklam ya da dükkân KEYS ekleyemez ve bugün KEYS ödeyen kulvar yok. Tasarım, henüz oyunda değil: Ranked'in üç kripto piyasası kulvarının her birinin günde 625 KEYS, ayrıca haftalık, aylık ve sezon ödülleri ödemesi.",
     "Bugün Paragon dönüşümünden itibaren Quantum Reforge adımlarına (Standard'ın 10 seviyesi KEYS istemez) ve paketlere harcanır: Scroll paketi 1,5000 KEYS, kozmetik paketi 2,5000 KEYS, artı 0,0100 KEYS ücret; harcanan KEYS bakiyenden kalıcı çıkar. Paketler KEYS sütununu yalnız KEYS ödeyen bir sıralama açıkken gösterir. Tasarım, henüz oyunda değil: harcanan KEYS'in şirketin satış stoğuna katılması.",
-    "Tasarım, henüz oyunda değil: şirketin her gün, dağıtılan kadar KEYS için o günün açıklanan bütçesine kadar 1 USDC teklif vermesi."
+    "Tasarım, henüz oyunda değil: şirketin her gün, dağıtılan kadar KEYS için o günün açıklanan bütçesine kadar 1 USDC'den alış emri vermesi."
    ],
    "prototip": "KEYS'in oyun sunucusunda key ile sayılan bir bakiyedir. Yalnız günlük kesim basar ve henüz KEYS kulvarı bağlı değil; bu yüzden şimdiye dek kimse KEYS kazanmadı. KEYS ile açılan paketi geri satmak %85'ini KEYS olarak iade eder.",
    "dengeler": [
@@ -124,9 +124,9 @@
   },
   "wallet.activity": {
    "baslik": "Hareketler",
-   "nedir": "Oyun bakiyelerindeki her değişiklik, en yenisi üstte.",
+   "nedir": "Oyun defterine yazılan her bakiye değişikliği, en yenisi üstte.",
    "nasil": [
-    "Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, Daily Streak gold'u ve H2O alımları birer satır alır.",
+    "Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır.",
     "Her satır neyin ne zaman değiştiğini gösterir.",
     "Satırlar oyunun tek defterinden gelir; aynı değişiklik asla iki kez sayılmaz."
    ],

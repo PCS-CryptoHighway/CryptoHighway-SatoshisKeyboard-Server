@@ -111,10 +111,12 @@ describe('B2 — sayılar koddan (EN + TR)', () => {
 
   it('1x ve pil (FUN_KALDIRACI · funBataryasi)', () => {
     expect(FUN_KALDIRACI).toBe(1);
-    expect(EN['arena.page'].nasil![1]).toMatch(new RegExp(`^Every match trades at ${FUN_KALDIRACI}x today\\.`));
-    expect(EN['arena.page'].nasil![2]).toContain(`so ${MAC_BATARYASI_GOLD} gold today`);
-    expect(TR['arena.page'].nasil![2]).toContain(`bugün ${MAC_BATARYASI_GOLD} gold`);
-    expect(EN['lfa.focus'].nasil![1]).toContain(`trade at ${FUN_KALDIRACI}x today, so it costs ${MAC_BATARYASI_GOLD} gold`);
+    // Blok 241: klavye bağı kapalıyken 1x; pil 1x'te 1 gold (bağ açıkken kaldıraçla büyür).
+    expect(EN['arena.page'].nasil![1]).toMatch(new RegExp(`every match trades at ${FUN_KALDIRACI}x\\.$`));
+    expect(TR['arena.page'].nasil![1]).toMatch(new RegExp(`her maç ${FUN_KALDIRACI}x oynanır\\.$`));
+    expect(EN['arena.page'].nasil![2]).toContain(`so ${MAC_BATARYASI_GOLD} gold at ${FUN_KALDIRACI}x`);
+    expect(TR['arena.page'].nasil![2]).toContain(`${FUN_KALDIRACI}x'te ${MAC_BATARYASI_GOLD} gold`);
+    expect(EN['lfa.focus'].nasil![1]).toContain(`switches keyboards on for you, sessions trade at ${FUN_KALDIRACI}x, so it costs ${MAC_BATARYASI_GOLD} gold`);
   });
 
   it('düello: süreler, beraberlik bandı, kuyruk ve kopuş', () => {
@@ -230,10 +232,25 @@ describe('B4 — kurulmamış parça işaretli ve koda bağlı', () => {
     expect(EN['arena.duel'].nasil![0]).toMatch(/^Same market, same \$1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes\./);
     expect(TR['arena.duel'].nasil![0]).toMatch(/kuyruğa girerken BTC, ETH ya da SOL seç/);
   });
-  it('klavye kaldıracı tasarım (FUN_KALDIRACI sabit)', () => {
-    for (const [k, i] of [['arena.page', 1], ['arena.duel', 0], ['lfa.focus', 1]] as const) {
-      expect(EN[k].nasil![i]).toMatch(new RegExp(`${EN_TASARIM} .*keyboard`));
+  it('Blok 241: klavye kaldıracı tasarım değil — kuşanılı klavye bağı (SK_TERMINAL_KLAVYE_ENABLED) arkasında; kapalıyken 1x', () => {
+    expect(kaynak('src/features/sk-lfk/lfk.klavye.ts')).toMatch(/KLAVYE_BAG_BAYRAGI = SK_TERMINAL_KLAVYE_BAYRAGI/);
+    expect(kaynak('src/features/sk-arena/mac.klavye.ts')).toMatch(/SK_TERMINAL_KLAVYE_BAYRAGI/);
+    for (const [k, i] of [['arena.duel', 0], ['lfa.focus', 1]] as const) {
+      expect(EN[k].nasil![i]).not.toContain(EN_TASARIM);
+      expect(EN[k].nasil![i]).toMatch(new RegExp(`switches keyboards on for you, (both|sessions) trade at ${FUN_KALDIRACI}x`));
+      expect(TR[k].nasil![i]).toMatch(/klavyeleri senin için açmadıysa/);
     }
+    for (const k of ['arena.page', 'lfa.focus'] as const) {
+      expect(EN[k].dengeler![0]).toMatch(/^Once the game server switches keyboards on, leverage comes from keyboards/);
+      expect(TR[k].dengeler![0]).toMatch(/^Oyun sunucusu klavyeleri açınca kaldıraç klavyeden gelir;/);
+    }
+  });
+  it('Blok 241: arena.page maç kaldıracı kuşanılı klavyeden, deneme dahil; bağ kapalıyken 1x (mac.klavye)', () => {
+    const src = kaynak('src/features/sk-arena/mac.klavye.ts');
+    expect(src).toMatch(/SK_TERMINAL_KLAVYE_BAYRAGI/);
+    expect(src).toMatch(/trialIsle/);
+    expect(EN['arena.page'].nasil![1]).toMatch(/^Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last\./);
+    expect(TR['arena.page'].nasil![1]).toMatch(/deneme klavyeleri de sürdükleri sürece\./);
   });
   it('zincir yok: cüzdan adresi ve zincir kütüphanesi yok', () => {
     expect(kaynak('src/features/sk-cuzdan/cuzdan.service.ts')).toMatch(/SAHTE ADRES YOK/);

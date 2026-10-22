@@ -20,13 +20,13 @@ const ITEM_TR: Record<string, string> = {
   ITM_004: 'Yolundaki her şeyi ezer.',
   ITM_005: 'Sahadan doğrudan para kaldırır.',
   ITM_006: 'Sahayı haşereden temizler.',
-  ITM_007: 'Sahadan item taşıyıp getirir.',
+  ITM_007: 'Sahadan eşya taşıyıp getirir.',
   ITM_008: 'Kuvvet, kol ile teslim edilir.',
-  ITM_009: 'Tahtadan item siler.',
+  ITM_009: 'Tahtadan eşya siler.',
   ITM_010: 'Kazığı çakar. İade yok.',
   ITM_011: 'İlk ışığı taşıyan mızrak.',
   REFINE_MASTER:
-    'Refinement seviye kilidini açar. O olmadan hedef seviye dövülemez. Kendisi kilitten muaftır.',
+    'Reforge seviye kapısını açar. O olmadan hedef seviye reforge edilemez. Kendi kapısından muaftır.',
   ITM_013: 'Karşı sinyali karıştırır.',
   ATACK_MASTER: 'Tüm kombo hasarını geliştirme seviyesi kadar yükseltir.',
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
@@ -35,7 +35,7 @@ const ITEM_TR: Record<string, string> = {
   PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
   CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
   KEYBOARD:
-    "Trade'i açmak için 3. yuvaya kuşan. Geliştirme seviyesi kaldıraç çarpanını belirler: +0 = 1x, +1 = 2x, … +999 = 1000x.",
+    'İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).',
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,
   // rol sözleri KARAR 57/59: klavye · kademe · batarya; mod adı Ranked).
   SK_KEYBOARD: 'İşlem klavyen. Kademesi ve seviyesi kaldıracını belirler.',
@@ -46,7 +46,7 @@ const ITEM_TR: Record<string, string> = {
 
 const GAME_TR: Record<string, string> = {
   MINERIFT: 'Taşı kır. Ritmi koru.',
-  FIGHTARENA: 'Arenada dur. Darbe takas et.',
+  FIGHTARENA: 'Arenada dur. Darbe al, darbe ver.',
   MERGEFALL: 'Parçalar düşer. Sen onları tek parçaya döversin.',
   MARKET: 'Canlı Veri · Sanal Para · Gerçek Disiplin',
   LFA: 'Laser Focus Again — kombo için vur, laser geliştir, ödülünü topla!',

@@ -168,9 +168,9 @@
   "wallet.activity": {
    "baslik": "Activity",
    "zincir": "both",
-   "nedir": "Every change to your game balances, newest first.",
+   "nedir": "Every change the game ledger records to your balances, newest first.",
    "nasil": [
-    "The starter pack, reforge costs, pack openings and sell-backs, streak gold and H2O purchases each get a line.",
+    "The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins and Laser Yield each get a line.",
     "Each line shows what changed and when.",
     "Lines come from the game's single ledger, so the same change is never counted twice."
    ],

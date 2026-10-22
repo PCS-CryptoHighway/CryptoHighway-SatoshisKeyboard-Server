@@ -16,10 +16,10 @@
    "prototip": "Her ekranda oynar. PnL oyun sunucusunun kendi kapanışıdır."
   },
   "overlay.realize": {
-   "baslik": "Realize onayı",
-   "nedir": "Bir pozisyon realize edilince ya da ödül düşünce oynayan kısa onay.",
+   "baslik": "Kapanış onayı",
+   "nedir": "Bir pozisyon kapanınca ya da ödül düşünce oynayan kısa onay.",
    "nasil": [
-    "Her kapanışta aynı onay: pozisyon listesinden, Realize All'dan, cüzdandan ya da canlı güncellemeden.",
+    "Her kapanışta aynı onay: pozisyon listesinden, Tüm Pozisyonları Kapat düğmesinden, cüzdandan ya da canlı güncellemeden.",
     "Her onay tek ses çalar: sessiz, hafif bir titreşim, ödül sesi ya da PnL merdiveni."
    ],
    "prototip": "Her ekranda oynar; Classic'te de Satoshi's Keyboard'da da."
@@ -152,7 +152,7 @@
   },
   "overlay.dropmult": {
    "baslik": "Düşüş çarpanı kilitlendi",
-   "nedir": "DROP KİLİTLİ: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
+   "nedir": "DÜŞÜŞ KİLİTLİ: bir Ultimate yaktığı komboyu bu zincirin düşüş çarpanı olarak kilitler.",
    "nasil": [
     "Afiş çarpanı kombo sesiyle sayarak gösterir.",
     "Birkaç saniyede solar ya da zincir tamamlanınca kapanır."
@@ -276,24 +276,24 @@
    "nedir": "Bir deneme klavyesi uyanır: 0. dakikada Paragon, 10. dakikada Ancient, 20. dakikada Legendary.",
    "nasil": [
     "Tasarım, henüz oyunda değil: yeni malzemeyi ve yeni kaldıraç sınırını gösteren sinematik.",
-    "Bugün oyun sunucusu, bağlı bir hesap uyanışı bitirince üç deneme klavyesini bu saatle ödünç verir."
+    "Bugün oyun sunucusu, bağlı bir hesap uyanışı bitirince üç deneme klavyesini bu saatle ödünç verir; denemeyi senin için açtıysa."
    ],
-   "prototip": "Deneme açılış sinematiği henüz oyunda değil."
+   "prototip": "Oyun sunucusu her klavyeyi kendi dakikasında ödünç verir; açılış sinematiği henüz oyunda değil."
   },
   "overlay.trialend": {
    "baslik": "Deneme sonu",
    "nedir": "30. dakika: deneme klavyeleri biter, kendi klavyen yeniden kuşanılır.",
    "nasil": [
-    "Tasarım, henüz oyunda değil: deneme klavyelerinin ekranda kor olup Quantum Reforge'a akması.",
+    "Tasarım, henüz oyunda değil: biten klavyelerin ekranda kor olup Quantum Reforge'a akması.",
     "Oyun sunucusunda biten deneme klavyesi silinmez, kor olarak kalır."
    ],
-   "prototip": "Deneme sonu sinematiği henüz oyunda değil."
+   "prototip": "30. dakikada oyun sunucusu klavyeleri kora çevirir, kendi klavyen yeniden kuşanılır; bitiş sinematiği henüz oyunda değil."
   },
   "overlay.throne": {
    "baslik": "Taht",
-   "nedir": "Tasarım, henüz oyunda değil: Satoshi's Keyboard el değiştirir: taht sinematiği, kalkan yayı ve yeni Keeper numarası.",
+   "nedir": "Tasarım, henüz oyunda değil: Satoshi's Keyboard el değiştirir: taht sinematiği, kalkan yayı ve yeni koruyucu numarası.",
    "nasil": [
-    "Bugün oyun sunucusu talebi ve Keeper kalkanını kaydeder."
+    "Bugün oyun sunucusu, talebi ve koruyucunun kalkanını kaydeder."
    ],
    "prototip": "Taht sinematiği henüz oyunda değil."
   },

@@ -302,7 +302,7 @@ export interface ApplyMutationCommand {
    */
   acquisition?: ItemAcquisition;
   /**
-   * Oyuncuya gösterilen KÖKEN ETİKETİ ("Günün görevi" · "Sezon kademesi").
+   * Oyuncuya gösterilen KÖKEN ETİKETİ ("Günlük Görevler" · "Sezon kademesi").
    *
    * ⚠ İZİN YANINDA DURUR ÇÜNKÜ AYNI SORUNUN İKİ YARISIDIR: iz "hangi
    *   CİNSTEN kazanıldı", etiket "oyuncu bunu NASIL okuyacak". İkisini ayrı

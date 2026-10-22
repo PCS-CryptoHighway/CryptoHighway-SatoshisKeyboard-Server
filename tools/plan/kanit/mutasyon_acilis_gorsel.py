@@ -85,7 +85,7 @@ def main():
         LAND, "  if (sayac === null) return '';\n", "  if (sayac === null) return koltukSatiri(lang, 0);\n"))
     adim("MG3 · TR lfa alt'ı EN kopyası", lambda: degis(
         LAND,
-        "['/site-assets/tr/lfa.jpg', 'LFA Core, tap-chain dōjō: kombo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları']",
+        "['/site-assets/tr/lfa.jpg', \"LFA Core, dokunuş zinciri dōjō'su: kombo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları\"]",
         "['/site-assets/tr/lfa.jpg', 'LFA Core, the tap-chain dōjō: the Begin-the-work ring, the score line and the ULTI / TAP / ONE keys']"))
     adim("MG4 · önbellek TTL 5 dk → 0", lambda: degis(
         SAYAC, "export const SAYAC_TTL_MS = 5 * 60_000;", "export const SAYAC_TTL_MS = 0;"))

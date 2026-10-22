@@ -105,14 +105,14 @@
   },
   "manip.board": {
    "baslik": "Manipülasyon tablosu",
-   "nedir": "Bugünün gerçekleşen kâr ya da zararı sanal dolarla, yalnız gerçek işlemlerden.",
+   "nedir": "Bugünün sonuçlanmış kâr ya da zararı sanal dolarla, yalnız gerçek işlemlerden.",
    "nasil": [
     "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan tokenları ve alınan yaratıcı ücretlerini sayar.",
-    "UTC gece yarısı sıfırlanır; günün satırları gerçekleşen sanal dolara göre sıralanır.",
+    "UTC gece yarısı sıfırlanır; günün satırları sonuçlanmış sanal dolara göre sıralanır.",
     "Tasarım, henüz oyunda değil: 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik ve prestij NFT'si ödemek. KEYS yok.",
     "Ranked'in KEYS kulvarlarına asla sayılmaz."
    ],
-   "prototip": "Oyun sunucusu: tablo her hesabın günlük gerçekleşen kayıtlarının toplamıdır; kimse bir şey gerçekleştirmediyse boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).",
+   "prototip": "Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).",
    "dengeler": [
     "Eşgüdümlü hesaplar arasında taşınan kâr bu tabloya düşebilir."
    ]

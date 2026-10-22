@@ -49,7 +49,13 @@ import { coinFiyatKaynagi, type CoinFiyatKaynagi } from './coin-fiyati';
 export const KASA_UCRET_BPS = 10;
 /** Asgari işlem tutarı: emirle AYNI sayı (500 P1X = 5 $, KARAR 27 (b)(1); tek kaynak `coin-emri.ts`). */
 export const KASA_ASGARI_P1X = ASGARI_EMIR_P1X;
-/** Oyuncuya görünen ad — Kasa kendi adıyla görünür, oyuncu taklidi yapmaz. */
+/**
+ * Telin `counterparty` değeri — KOD ADI, oyuncuya görünen ad DEĞİL (route `/coins/vault` gibi; Blok 366
+ * ölçümü). Kasa oyuncu taklidi yapmaz, karşı taraf her satırda bu sabittir. iOS alanı ekrana basmaz,
+ * web `parseDeskTrade` 'Vault' dışını reddeder → değişmez. Oyuncunun gördüğü ad istemcilerde, DERSLER
+ * KARAR 22 (d) "ad yapılan işi söyler": EN "Live price desk" · TR «Canlı fiyat masası» (iOS `coin.kasa.ad`,
+ * web `coins:desk.name`). Nöbet `tests/sk/rol-366.test.ts` K1–K3.
+ */
 export const KASA_ADI = 'Vault';
 
 export type KasaYonu = 'BUY' | 'SELL';

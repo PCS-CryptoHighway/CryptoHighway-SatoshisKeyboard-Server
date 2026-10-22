@@ -22,9 +22,9 @@
     "Paragon: metal kenar ve tuşlar arasında soluk kehribar sızıntısı.",
     "Paragon +30 kaldıracı 5,0x'te sabitler. Kaldıraç klavyeden gelir, kaydırıcıdan değil.",
     "Yalnız bu strike için ödünç: senin değil; satılamaz, reforge edilemez.",
-    "Tasarım, henüz oyunda değil: 10. dakikada Ancient, 20. dakikada Legendary'li 30 dakikalık deneme."
+    "Uyanıştan sonra 30 dakikalık deneme ayrı deneme klavyeleriyle başlar: Paragon hemen, Ancient 10. dakikada, Legendary 20. dakikada."
    ],
-   "prototip": "Oyun sunucusu First Strike'ı Paragon +30'un sabit 5,0x'iyle açar. 30 dakikalık deneme saati ile Ancient ve Legendary denemeleri henüz oyunda değil.",
+   "prototip": "Oyun sunucusu First Strike'ı Paragon +30'un sabit 5,0x'iyle açar. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
    "dengeler": [
     "Tasarım, henüz oyunda değil: yeni oyuncu Ranked'e yine Standard klavyeyle, en çok 2x ile girer."
    ]

@@ -59,7 +59,8 @@
  * Üç ucun gövdesi aynı: + `balances {usdCents, gold, h2oCenti, keyUnits}`
  * (100 P1X = 1 $ ⇒ P1X = cent; KEYS `SkWallet.keyUnits`, 1 KEYS = 1e8) ·
  * `keyboard {equipped}` · `starterKit {grantedAt}` · `activity` (son 30
- * `SK_*` geçit kaydı) · `connectPrompt {canAsk, asksLeft}`.
+ * defter satırı, `etkinlikKosulu`: para taşıyan her tür + `SK_*`, iz türleri
+ * hariç — DERSLER KARAR 115, Blok 361) · `connectPrompt {canAsk, asksLeft}`.
  *
  * ═══ ÜÇ YOL, TEK BAĞLAMA (S2-e' 2026-10-01 · KARAR 36 2026-10-02) ═══════
  * "Bağlı"nın tek tanımı `sk-ilerleme/hesap.ts`: Apple ya da Google'ı token
@@ -100,7 +101,7 @@ import { Prisma, SkWalletProvider } from '@prisma/client';
 import prisma from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
-import { applyMutation, applyMutationTx } from '../memoryCore/economy.service';
+import { applyMutation, applyMutationTx, type EconomyMutationKind } from '../memoryCore/economy.service';
 import { createMemoryCore } from '../memoryCore/memoryCore.service';
 import { BASLANGIC_PAKETI_DOLAR, dolardanP1x, h2odanCenti } from '../sk-cekirdek/para.rules';
 import { DEMO } from '../sk-cekirdek/sk.config';
@@ -137,6 +138,25 @@ export const BASLANGIC_KITI = {
 
 /** Cüzdanın etkinlik listesi kaç kayıt taşır (§4.5). */
 export const ETKINLIK_SAYISI = 30;
+
+/**
+ * Cüzdan geçmişinin DIŞINDA kalan iz türleri — ADIYLA (DERSLER KARAR 115 S1, Blok 361).
+ * "Hareketler" = oyunun tek defterindeki para taşıyan her satır (`deltaP1x`/`deltaGold`/
+ * `deltaKeyUnits` ≠ 0 ya da eşya dolu); bu türler para taşımayan izdir (deneme başlangıcı,
+ * çetele, çağrılmayan basamak mührü) ya da Gold bedeli aynı tx'te `consumeUserItemByCode`
+ * ile düşen ve satırı 0 taşıyan izdir (KARAR 115 §6 A-2: fasad negatif Gold'u taşıyana dek).
+ * Enum'daki her tür ya görünür ya bu listededir: `tests/sk/cuzdan-gecmisi-361.test.ts` G1.
+ * (Blok 359'un `ETKINLIK_EK_TURLERI = ['LFA_HARVEST']` izin listesi bunun yerine geçti.)
+ */
+export const ETKINLIK_DISI_TURLERI: readonly EconomyMutationKind[] = [
+  'TRIAL_GRANT',
+  'TALLY_MARK',
+  'STREAK_MILESTONE',
+  'IDENTITY_RENAME',
+  'SHOWCASE_SLOT_PURCHASE',
+  'NAME_COLOR_PURCHASE',
+  'CARAVAN_OFFICIAL_PURCHASE',
+];
 
 /** Sheet seçeneği → Firebase sağlayıcı kimliği. */
 export const FIREBASE_SAGLAYICI: Record<SkWalletProvider, string> = {
@@ -314,6 +334,27 @@ export async function skBakiyeleri(uid: string): Promise<CuzdanGovdesi['balances
   };
 }
 
+/**
+ * Cüzdan geçmişinin kapsamı (DERSLER KARAR 115 S1, Blok 361): iz türleri adıyla dışarıda;
+ * kalan satır PARA taşıyorsa (`deltaP1x` · `deltaGold` · `deltaKeyUnits` ≠ 0 ya da eşya dolu)
+ * görünür. `SK_*` satırları 361'den önceki gibi her hâlde görünür: `SK_PACK_OPEN` (gold/H2O),
+ * `SK_LAUNCH_FEE`, `SK_GIFT_SEND`, `SK_TRIAL` ve likidasyon kapanışı defterde 0 taşır ama
+ * oyuncunun listesindeydi — düşürmek eksiltme olurdu (CLAUDE.md "Eksiltme yasak").
+ */
+export function etkinlikKosulu(uid: string): Prisma.EconomyMutationWhereInput {
+  return {
+    userId: uid,
+    kind: { notIn: [...ETKINLIK_DISI_TURLERI] },
+    OR: [
+      { kind: { startsWith: 'SK_' } },
+      { deltaP1x: { not: 0 } },
+      { deltaGold: { not: 0 } },
+      { deltaKeyUnits: { not: BigInt(0) } },
+      { AND: [{ NOT: { itemsJson: { equals: Prisma.AnyNull } } }, { NOT: { itemsJson: { equals: [] } } }] },
+    ],
+  };
+}
+
 /** §4.5: taban gövdeye bakiye · klavye · kit · etkinlik eklenir. */
 async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
   const [balances, klavye, cuzdan, etkinlik, keysEarnable] = await Promise.all([
@@ -321,7 +362,7 @@ async function govde(uid: string, taban: CuzdanDurumu): Promise<CuzdanGovdesi> {
     prisma.skKeyboard.findFirst({ where: { userId: uid, equipped: true } }),
     prisma.skWallet.findUnique({ where: { userId: uid }, select: { kitGrantedAt: true } }),
     prisma.economyMutation.findMany({
-      where: { userId: uid, kind: { startsWith: 'SK_' } },
+      where: etkinlikKosulu(uid),
       // aynı milisaniyede iki kayıt (paket + kit) olabilir: cuid zaman sıralıdır, eşitliği o çözer
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: ETKINLIK_SAYISI,

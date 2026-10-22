@@ -131,7 +131,7 @@ export const MUHUR_KANALLARI: readonly MuhurKanali[] = [
     loreTR: 'Gün üç şey istedi. Gün dönmeden üçünü de bitirdin.',
     dosya: 'src/features/quest/quest.service.ts',
     capa: "applyMutationTx(… acquisition: 'EARNED_QUEST' …) — görev ödülü tahsili",
-    bugunkuEtiket: 'Günün görevi',
+    bugunkuEtiket: 'Günlük Görevler',
     kapi:
       'Kapı YOK: günün üçü herkese açık ve bedelsiz. Tekrarlanabilir olması ' +
       'izi ZAYIFLATIR (merdivenin en alt kazanılmış basamağı) ama SAHTE ' +

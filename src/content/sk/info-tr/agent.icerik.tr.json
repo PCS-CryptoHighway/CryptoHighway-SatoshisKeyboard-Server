@@ -80,7 +80,7 @@
     "Cümlede “on-chain” geçsin: \"buy 10 H2O on-chain\", \"sell 5 KEYS on-chain\", \"swap 0.5 SOL to KEYS on-chain\". Geçmezse AI oyunu mu kastettiğini sorar.",
     "AI swap'ı barındırılan bir swap servisiyle imzasız hazırlar. Anahtar tutmaz, gönderemez.",
     "Her gerçek işlemin oyun emirlerinden ayrı, kendi kırmızı ekranı olur: ne ödediğin, ne aldığın, %0,5 kayma sonrası en az miktar, rota, fiyat etkisi ve ağ ücreti.",
-    "İmza tuşunu 1,2 saniye basılı tut; sonra cüzdanın işlemi gösterir, imzayı orada atarsın."
+    "İmza düğmesini 1,2 saniye basılı tut; sonra cüzdanın işlemi gösterir, imzayı orada atarsın."
    ],
    "prototip": "Gerçek işlemler henüz oyunda değil: hiçbir şey hazırlanmaz, imzalanmaz, gönderilmez. Bu sayfa tasarımı anlatır.",
    "dengeler": [

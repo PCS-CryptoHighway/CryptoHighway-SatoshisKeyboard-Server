@@ -247,9 +247,9 @@ export const DAL_KAYDI: Record<string, DalKaydi> = {
     oku: level => level,
     etkiliMi: level => level > 0,
     sablonEN: 'Reforges anything standing at +{n} or below. It is exempt from its own gate.',
-    sablonTR: '+{n} ve altındaki her parçayı dövebilir. Kendi kapısından muaftır.',
+    sablonTR: '+{n} ve altındaki her parçayı reforge edebilir. Kendi kapısından muaftır.',
     uyuyanEN: 'It reforges only what stands at +0 — and itself, which is exempt.',
-    uyuyanTR: 'Yalnız +0’da duranı döver — bir de kendini, o kapıdan muaf.',
+    uyuyanTR: "Yalnız +0'da duranı reforge eder — bir de kendini, o kapıdan muaf.",
   },
 };
 

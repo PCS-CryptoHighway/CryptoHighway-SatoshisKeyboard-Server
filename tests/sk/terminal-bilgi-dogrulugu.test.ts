@@ -161,12 +161,15 @@ describe('terminal ⓘ koda uyar', () => {
     const yerler: Array<[string, number]> = [
       ['terminal.close', 3],
       ['terminal.history', 1],
-      ['terminal.leaderboard', 1],
     ];
     for (const [k, i] of yerler) {
       expect(EN[k].nasil[i].startsWith('Design, not in the game yet:')).toBe(true);
       expect(TR[k].nasil[i].startsWith('Tasarım, henüz oyunda değil:')).toBe(true);
     }
+    // Blok 241: deneme klavyesiyle açılan Fun pozisyonu tahtada sayılır — play kulvarı klavyeye bakmaz.
+    expect(readFileSync(join(__dirname, '../../src/features/sk-kesim/kesim.kaynak.ts'), 'utf8')).not.toMatch(/trialEndsAt/);
+    expect(EN['terminal.leaderboard'].nasil[1]).toBe('Positions opened with a trial keyboard count here, in Fun.');
+    expect(TR['terminal.leaderboard'].nasil[1]).toBe("Deneme klavyesiyle açılan pozisyonlar da burada, Fun'da sayılır.");
     // Ödül H2O + gold kesimde ödenir; NFT'ler tasarım.
     expect(EN['terminal.leaderboard'].nasil[0]).toContain('Design, not in the game yet: cosmetic and prestige NFTs');
     expect(TR['terminal.leaderboard'].nasil[0]).toContain('Tasarım, henüz oyunda değil: kozmetik ve prestij NFT');

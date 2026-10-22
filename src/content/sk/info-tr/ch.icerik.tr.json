@@ -43,7 +43,7 @@
    "prototip": "Oyun sunucusunda tutulur ve roll edilir. Her kayıt sunucunun kendi kaydettiği bir hareketten doğar; elle bildirmenin yolu yok."
   },
   "ch.activity.market": {
-   "baslik": "Pro Trading · Blockchain",
+   "baslik": "Pro İşlem · Blockchain",
    "nedir": "BTC, ETH, SOL ve PAXG'de canlı fiyat ve sanal $ ile kaldıraçlı işlem.",
    "nasil": [
     "Fiyatlar Binance'in canlı işlem akışından gelir. Canlı fiyat yoksa yer tutucu bir fiyatla pozisyon açılamaz, kapatılamaz.",
@@ -85,8 +85,8 @@
    "nasil": [
     "Reinforce long açar: fiyat yükselince kazanır. Attack short açar: fiyat düşünce kazanır.",
     "Piyasa emri canlı fiyattan dolar; limit emri dolana ya da iptal edene dek senin fiyatında bekler. Teminatı sen, kaldıracı klavyen belirler.",
-    "Action · Realize All açık pozisyonların hepsini birden kapatır ve PnL'i yazar; kayıp pozisyonun teminatından fazlasını asla almaz.",
-    "Canlı fiyatı olmayan pozisyon açık kalır: Realize All onu yedek bir fiyatla kapatmak yerine atlar."
+    "Action · Tüm Pozisyonları Kapat düğmesi açık pozisyonların hepsini birden kapatır ve PnL'i yazar; kayıp pozisyonun teminatından fazlasını asla almaz.",
+    "Canlı fiyatı olmayan pozisyon açık kalır: Tüm Pozisyonları Kapat düğmesi onu yedek bir fiyatla kapatmak yerine atlar."
    ],
    "prototip": "Oyun sunucusu her pozisyonu sanal $ ile açar ve kapatır; gerçek para hareket etmez. Pro işlem ücreti almaz."
   },
@@ -135,10 +135,10 @@
   },
   "ch.item.offers": {
    "baslik": "Offers · Caravan",
-   "nedir": "İlanlar, alış teklifleri, takas ve oyunun kendi dükkânı bir arada.",
+   "nedir": "İlanlar, teklifler, takas ve oyunun kendi dükkânı bir arada.",
    "nasil": [
-    "Trades: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.",
-    "Alış teklifi defterde senin fiyatında bir alış emridir; kendi ilanına teklif veremezsin. Tasarım, henüz oyunda değil: bir ilan üzerinden sana gönderilen teklifler.",
+    "İşlemler: satıştaki her eşya, en ucuz satış fiyatı ve kaç tane listelendiğiyle.",
+    "Teklif, defterde senin fiyatında bir alış emridir; kendi ilanına teklif veremezsin. Tasarım, henüz oyunda değil: bir ilan üzerinden sana gönderilen teklifler.",
     "Emirlerin: açık alış ve satışların; iptal edebilirsin.",
     "Takas: arkadaşlar arasında eşyaya eşya teklif; para yok, anlaşmak için 30 dakika.",
     "Oyunun kendi dükkânı CARAVAN · OFFICIAL, sabit gold fiyatlarıyla. Tasarım, henüz oyunda değil: Silkroad tüccarlarının dükkânları."
@@ -182,7 +182,7 @@
    "nedir": "Her oyun tek rafta.",
    "nasil": [
     "Dōjō: CryptoHighway'in kalbi LFA, Pro ve Item Terminal'in yanında.",
-    "Satoshi's Keyboard'un bugün oyun sunucusundaki modülleri: Arcade, Merge Fall, PvP Arena, manipülasyon modu ve LFA refleks koşuları ile odak seansları.",
+    "Satoshi's Keyboard'un bugün oyun sunucusundaki modülleri: Arcade, Merge Fall, PvP Arena, manipülasyon modu ve LFK LASER koşuları ile odak seansları.",
     "Her modülün, neyin canlı neyin hâlâ tasarım olduğunu söyleyen kendi bilgi sayfası var."
    ],
    "prototip": "Her Satoshi's Keyboard modülü ancak oyun sunucusu onu senin için açınca açılır."
@@ -203,7 +203,7 @@
    "baslik": "Daily Streak",
    "nedir": "Bütün oyun için tek Daily Streak, UTC günleriyle sayılır.",
    "nasil": [
-    "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Operasyon ödülüyle sayılır. Realize All, kâr al, zarar durdur ve likidasyon sayılmaz.",
+    "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Operasyon ödülüyle sayılır. Tüm Pozisyonları Kapat düğmesiyle kapanış, kâr al, zarar durdur ve likidasyon sayılmaz.",
     "Satoshi's Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
     "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi's Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Operasyon ödülü günü sayar ama ödemez.",
     "Satoshi's Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."

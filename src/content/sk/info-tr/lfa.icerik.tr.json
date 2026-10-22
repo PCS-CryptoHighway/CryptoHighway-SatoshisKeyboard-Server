@@ -7,20 +7,20 @@
    "baslik": "LFK",
    "nedir": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin'de odak seansı.",
    "nasil": [
-    "Refleks: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
+    "LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
     "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş şansı artar: gold ve LFK eşyaları düşer.",
     "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
-    "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi; deneme klavyelerinin sayılması."
+    "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Deneme klavyeleri de sürdükleri sürece burada sayılır. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi."
    ],
-   "prototip": "Oyun sunucusunda: refleks koşuları ve odak seansları açık. Her koşu girdilerinden yeniden oynanır; gold ve eşyalar bitişte işlenir. CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
+   "prototip": "Oyun sunucusunda: LASER koşuları ve odak seansları açık. Her koşu girdilerinden yeniden oynanır; gold ve eşyalar bitişte işlenir. CryptoHighway'in kendi Laser Focus Again'i ayrı bir oyundur.",
    "dengeler": [
     "Bir betik tuşlara her elden hızlı basar: refleks ödülleri bot çağırır, bu yüzden düşüşler ve tablo bot denetimi ister.",
     "İyi eşya daha çok puan getirir, yalnız LFK içinde."
    ]
   },
   "lfa.reflex": {
-   "baslik": "Refleks koşusu",
+   "baslik": "LASER koşusu",
    "nedir": "Lazer sönmeden yanan tuşlara bas.",
    "nasil": [
     "Bir koşu 45 saniye sürer.",
@@ -49,10 +49,10 @@
    "baslik": "Düşüşler",
    "nedir": "Gold keseleri ve LFK eşyaları; kombo iyileştikçe iyileşir.",
    "nasil": [
-    "Refleks: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
+    "LASER: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
     "Şans: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
     "Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya ihtimallerini nadire, destansıya ve kalıntıya kaydırır.",
-    "İlk LFK eşyanı alana dek sonraki refleks düşüş atışın kesin eşyadır (oyun içi kural). Odak seansları normal atar."
+    "İlk LFK eşyanı alana dek sonraki LASER düşüş atışın kesin eşyadır (oyun içi kural). Odak seansları normal atar."
    ],
    "prototip": "Oyun sunucusunda: düşüşler koşun yeniden oynanırken sunucunun kendi tohumuyla atılır. Eşyalar doğrudan LFK eşyalarına girer; kese gold'u koşunun gold'una eklenir.",
    "dengeler": [
@@ -63,7 +63,7 @@
    "baslik": "Koşu notu",
    "nedir": "Kombo niteliğinin nota ve gold'a çevrilmiş hâli.",
    "nasil": [
-    "Refleks: en iyi kombonun yarısı (40'ta tam), onda üç isabet, beşte bir hız.",
+    "LASER: en iyi kombonun yarısı (40'ta tam), onda üç isabet, beşte bir hız.",
     "Odak: en iyi odak kombonun yarısı (6'da tam), onda üç kazanma oranı, beşte bir kâr (+%2'de tam).",
     "%85'ten S, %70'ten A, %50'den B, altında C.",
     "Sonda gold: S 20, A 10, B 5, C 2, artı koşu-gold güçleri. İsabetsiz ya da işlemsiz koşu hiçbir şey ödemez."
@@ -75,14 +75,14 @@
    "nedir": "Tek bir coin'e kilitli süreli seans.",
    "nasil": [
     "BTC, ETH, SOL ya da JUP ile 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 yatırır.",
-    "Tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok. Seanslar bugün 1x işlem yapar, yani 1 gold. Tasarım, henüz oyunda değil: klavyenin kendi kaldıracı.",
+    "Tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok. Seans, kuşandığın klavyenin kaldıracıyla işlem yapar, kaldıraç seans başlarken sabitlenir; oyun sunucusu klavyeleri senin için açmadıysa seanslar 1x işlem yapar, yani 1 gold.",
     "Her pozisyonun teminatını seans bakiyesinden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Her kârlı kapanış 250 × kombo çarpanı puan verir ve odak kombosunu kurar; kayıp onu kırar, yalnız küçük bir kaybı Steady Scope karşılarsa kırmaz.",
     "Sonda seans bakiyesinden kalan ortak bakiyene döner ve kâr her %1 için 1.000 puan ekler. Bakiye $1'ın altına düşerse seans erken biter."
    ],
    "prototip": "Oyun sunucusunda: emirler canlı fiyatla CryptoTerminal'den geçer. Bitişten sonra 60 saniye canlı fiyat gelmezse seans geçersiz olur; $1.000 ve batarya geri gelir.",
    "dengeler": [
-    "Kaldıraç klavyeden gelince (henüz oyunda değil) yüksek kaldıraç bir seansı saniyelerde yakar."
+    "Oyun sunucusu klavyeleri açınca kaldıraç klavyeden gelir; yüksek kaldıraç bir seansı saniyelerde yakar."
    ]
   },
   "lfa.items": {
@@ -102,7 +102,7 @@
   },
   "lfa.powers": {
    "baslik": "Aktif güçler",
-   "nedir": "Koşu ya da seans başına bir kez, yuvanın tuşundan. Slow Glow, Overcharge ve Cool Head refleks koşularında, Lock-on odak seanslarında, Lucky Strike ikisinde de çalışır.",
+   "nedir": "Koşu ya da seans başına bir kez, yuvanın tuşundan. Slow Glow, Overcharge ve Cool Head LASER koşularında, Lock-on odak seanslarında, Lucky Strike ikisinde de çalışır.",
    "nasil": [
     "Slow Glow (Focus Lens): 6 saniye boyunca yeni hedefler iki kat uzun yanar.",
     "Overcharge (Laser Diode): sonraki 8 isabet komboya 2 ekler.",
@@ -137,10 +137,10 @@
    "baslik": "LFK tablosu",
    "nedir": "Bugünün en iyi LFK puanı.",
    "nasil": [
-    "Günün en iyi refleks koşun ya da odak seansın.",
+    "Günün en iyi LASER koşun ya da odak seansın.",
     "00:00 UTC'den sayar, sonraki 00:00 UTC'de yeniden başlar.",
     "Tasarım, henüz oyunda değil: her Fun modülü gibi ilk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca kozmetik. KEYS yok.",
-    "Klavyeler refleks puanını değiştirmez, eşyalar değiştirir. Tasarım, henüz oyunda değil: klavyenin kaldıracına binen odak puanı."
+    "Klavyeler LASER puanını değiştirmez, eşyalar değiştirir. Tasarım, henüz oyunda değil: klavyenin kaldıracına binen odak puanı."
    ],
    "prototip": "Oyun sunucusunda: gerçek oyuncular bugünkü en iyi koşu ya da seanslarına göre sıralı; ilk 20 gösterilir. Günlük kesim bu tabloya henüz ödemez."
   }

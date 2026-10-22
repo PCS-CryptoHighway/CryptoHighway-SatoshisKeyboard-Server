@@ -8,8 +8,8 @@
    "nedir": "Head-to-head trading in two formats: a one-on-one duel and a 20-player battle royale. A Fun module.",
    "nasil": [
     "Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what's left goes back at the end.",
-    "Every match trades at 1x today. Design, not in the game yet: each player's own keyboard leverage, trial keyboards included, like in every Fun module.",
-    "One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.",
+    "Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last. Until the game server switches keyboards on for you, every match trades at 1x.",
+    "One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold at 1x.",
     "You set each position's margin from your match balance, one position at a time, with Fun's costs: fees, price impact, slippage and borrow.",
     "Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board's H2O and gold."
    ],
@@ -18,7 +18,7 @@
    "urunKarari": true,
    "kararRef": "Design doc · Modes and modules (PvP Arena)",
    "dengeler": [
-    "Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won't start equal even with the same balance."
+    "Once the game server switches keyboards on, leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don't start equal even with the same balance."
    ]
   },
   "arena.duel": {
@@ -26,7 +26,7 @@
    "zincir": "off-chain",
    "nedir": "One on one for 1, 3 or 5 minutes.",
    "nasil": [
-    "Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard's leverage.",
+    "Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Each player trades at their own equipped keyboard's leverage; until the game server switches keyboards on for you, both trade at 1x.",
     "The higher percent PnL at the end wins; within 0.01 percentage points it's a draw.",
     "The opponent's PnL bar runs live across from yours.",
     "Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.",

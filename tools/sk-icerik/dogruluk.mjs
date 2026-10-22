@@ -122,7 +122,7 @@ export const DUZELTMELER = {
           'Your match balance never touches your shared balance.',
         ],
         sonra: [
-          'Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Both trade at 1x today. Design, not in the game yet: each with their own keyboard’s leverage.',
+          'Same market, same $1,000 balance: pick BTC, ETH or SOL when you queue, or take the one turning every 10 minutes. Each player trades at their own equipped keyboard’s leverage; until the game server switches keyboards on for you, both trade at 1x.',
           'The higher percent PnL at the end wins; within 0.01 percentage points it’s a draw.',
           'The opponent’s PnL bar runs live across from yours.',
           'Gold: 10 for a win, 5 for a draw, none for a loss (in-game). Arena points for the daily board.',
@@ -154,7 +154,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Pick BTC, ETH, SOL or JUP and 1, 3 or 5 minutes. The session takes a $1,000 stake from your shared balance.',
-          'One battery powers it: 1 gold per 1x of leverage, no H2O. Sessions trade at 1x today, so it costs 1 gold. Design, not in the game yet: your keyboard’s own leverage.',
+          'One battery powers it: 1 gold per 1x of leverage, no H2O. A session trades at your equipped keyboard’s leverage, fixed when it starts; until the game server switches keyboards on for you, sessions trade at 1x, so it costs 1 gold.',
           'You set each position’s margin from the session balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
           'Each profitable close scores 250 × the combo multiplier and builds the focus combo; a loss breaks it unless a Steady Scope covers a small one.',
           'At the end, what’s left of the session balance goes back to your shared balance, and profit adds 1,000 points per 1%. The session ends early if its balance falls below $1.',
@@ -165,7 +165,7 @@ export const DUZELTMELER = {
           'High leverage can burn a session in seconds.',
         ],
         sonra: [
-          'Once leverage comes from keyboards (not in the game yet), high leverage can burn a session in seconds.',
+          'Once the game server switches keyboards on, leverage comes from keyboards, and high leverage can burn a session in seconds.',
         ],
       },
     },
@@ -561,7 +561,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'In-game keyboards in this browser.',
-        sonra: 'The terminal doesn’t read your keyboards yet: every position opens on one default slot, Standard +0, at 1.0x. Design, not in the game yet: leverage taken from your equipped keyboard.',
+        sonra: 'Once the game server switches keyboards on for you, every position takes the leverage of your equipped keyboard; until then it opens on one default slot, Standard +0, at 1.0x.',
       },
     },
   },
@@ -586,7 +586,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Keyboards are kept in this browser. The waterblock, which raises a keyboard’s one-position cap, isn’t built yet.',
-        sonra: 'Your keyboards are kept on the game server, but the terminal doesn’t read them yet: every position opens on one default slot, Standard +0, so there is nothing to switch here. Design, not in the game yet: the equipped keyboard setting leverage and batteries here, trial keyboards in the terminal and the waterblock that raises a keyboard’s one-position cap.',
+        sonra: 'Your keyboards are kept on the game server. Once the game server switches keyboards on for you, the keyboard you equip sets leverage and batteries here, trial keyboards included while they last, in Fun only; until then every position opens on Standard +0, the one default slot. Design, not in the game yet: the waterblock that raises a keyboard’s one-position cap.',
       },
     },
   },
@@ -749,7 +749,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Rewards: H2O and gold, paid at the 00:00 UTC cutoff. Design, not in the game yet: cosmetic and prestige NFTs. No KEYS: KEYS come only from Ranked’s cryptomarket.',
-          'Design, not in the game yet: trial keyboards counting here, in Fun.',
+          'Positions opened with a trial keyboard count here, in Fun.',
           'No minimum trade count: a single trade can place you.',
         ],
       },
@@ -1739,11 +1739,15 @@ export const DUZELTMELER = {
   },
 
   'wallet.activity': {
-    kod: 'D8: zincir işlem imzası anlatımı çıktı → M2 notu §4.5 activity (son 30 SK_* EconomyMutation) · §3.4 EconomyMutation türleri · economy.service.ts idempotencyKey @unique',
+    kod: 'D8: zincir işlem imzası anlatımı çıktı → M2 notu §4.5 activity · §3.4 EconomyMutation türleri · economy.service.ts idempotencyKey @unique · DERSLER KARAR 115 (Blok 361): cuzdan.service.ts etkinlikKosulu = defterin para taşıyan her satırı (iz türleri ETKINLIK_DISI_TURLERI hariç) — örnekler: SK_STARTER_PACK · SK_FORGE_COST · SK_PACK_OPEN/BUYBACK · SK_H2O_TOPUP · SK_CUTOFF_REWARD · SK_STREAK_REWARD + STREAK_DAILY_REWARD · DAILY_CHALLENGE_REWARD (ad Daily Op, KARAR 65) · SEASON_REWARD · EVENT_REWARD · VIP_STIPEND · ORDER_REWARD · LFA_HARVEST (MARKET_FILL örneklerden çıktı, onay 61 §B-2 iii: tek yazanı /v3/exchange, app.ts:427 LFA_ONLY_LAUNCH ile mount, prod\'da 404; uç açılırsa para yüklemiyle kendiliğinden görünür)',
+    // KARAR 115 §4.2: kapsam adıyla — ara dönemde "the game ledger records" (CH 1.3'ün deftere yazmayan yolları
+    // S5–S9 ile fasada girince "Every change to your game balances" geri gelir). Örnek listesi gerçek kaynaklarla.
+    // Görev ödülü (QUEST_REWARD · SK_QUEST_REWARD) da satır alır ama aynı cümlede anılmaz: canli-dil KARAR 65 nöbeti
+    // "Daily Op" diyen TR eşte «görev» sözünü yasaklar (TR «Görevler» ↔ «Günlük Operasyon» çakışması).
     alanlar: {
       nedir: {
         once: 'Every transaction for this address, newest first, with its signature.',
-        sonra: 'Every change to your game balances, newest first.',
+        sonra: 'Every change the game ledger records to your balances, newest first.',
       },
       nasil: {
         once: [
@@ -1752,7 +1756,7 @@ export const DUZELTMELER = {
           'Confirm time is how long the transaction took to land.',
         ],
         sonra: [
-          'The starter pack, reforge costs, pack openings and sell-backs, streak gold and H2O purchases each get a line.',
+          'The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins and Laser Yield each get a line.',
           'Each line shows what changed and when.',
           'Lines come from the game’s single ledger, so the same change is never counted twice.',
         ],
@@ -2302,7 +2306,7 @@ export const DUZELTMELER = {
     alanlar: {
       prototip: {
         once: 'Timer runs on the game clock in this browser; the presenter panel can speed it up.',
-        sonra: 'Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren’t in the game yet.',
+        sonra: 'First Strike lends Paragon +30 for that strike alone. The 30-minute trial runs on the game server’s clock: it starts when a connected account finishes the awakening, or connects after it, and only once the game server has switched the trial on for you.',
       },
       nasil: {
         once: [
@@ -2385,7 +2389,7 @@ export const DUZELTMELER = {
       },
       prototip: {
         once: 'Runs in your browser. Drops are seeded rolls; + and reforge use the forge’s verifiable dice.',
-        sonra: 'On the game server: reflex runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.',
+        sonra: 'On the game server: LASER runs and focus sessions are live. Every run is replayed from your inputs, and its gold and items are credited when it ends. CryptoHighway’s own Laser Focus Again is a separate game.',
       },
       nasil: {
         once: [
@@ -2396,11 +2400,11 @@ export const DUZELTMELER = {
           'Its own board pays H2O, gold and cosmetics. Fun only; trial keyboards count.',
         ],
         sonra: [
-          'Reflex: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
+          'LASER: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
           'Focus: a timed, intense trading session locked onto one coin.',
           'The better the combo, the higher the drop chance: gold and LFK items fall.',
           'LFK items have passive and active powers that work only inside LFK; + levels and reforging use Quantum Reforge’s dice. Design, not in the game yet: converting them to NFTs with H2O.',
-          'Its own board ranks the day’s best score. Fun only. Design, not in the game yet: the board paying H2O, gold and cosmetics, and trial keyboards counting.',
+          'Its own board ranks the day’s best score. Fun only. Trial keyboards count here while they last. Design, not in the game yet: the board paying H2O, gold and cosmetics.',
         ],
       },
     },
@@ -2421,15 +2425,54 @@ export const DUZELTMELER = {
           'Until you get your first LFA item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
         ],
         sonra: [
-          'Reflex: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
+          'LASER: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
           'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
           'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
-          'Until you get your first LFK item, your next reflex drop roll is a sure item (in-game rule). Focus sessions roll normally.',
+          'Until you get your first LFK item, your next LASER drop roll is a sure item (in-game rule). Focus sessions roll normally.',
         ],
       },
       prototip: {
         once: 'Seeded rolls you can’t choose; the presenter can force a relic.',
         sonra: 'On the game server: drops are rolled from the server’s own seed while your run is replayed. Items go straight to your LFK items; pouch gold is added to the run’s gold.',
+      },
+    },
+  },
+
+  // DERSLER KARAR 114 (Blok 352; DENETIM-ROL-SOZU-4-2026-10-16 §A + §L L1): SK LFK refleks koşusunun tek adı
+  // "LASER" (Keyboard › Workshop çipi `cip.json` laser, rota `/sk/lfk/laser/*`); "Reflex run" / "Reflex:" ikinci addı.
+  'lfa.reflex': {
+    kod: 'sk-lfk lfk.route.ts /sk/lfk/laser/start·finish · koşu türü laser · Server cip.json laser (tek kaynak, KARAR 114)',
+    alanlar: {
+      baslik: { once: 'Reflex run', sonra: 'LASER run' },
+    },
+  },
+
+  'lfa.grade': {
+    kod: 'KARAR 114: parça etiketi koşunun adı (LASER); gövde aynen',
+    alanlar: {
+      nasil: {
+        once: [
+          'Reflex: half your best combo (full at 40), three tenths accuracy, a fifth speed.',
+          'Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).',
+          'S from 85%, A from 70%, B from 50%, C below.',
+          'Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing.',
+        ],
+        sonra: [
+          'LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.',
+          'Focus: half your best focus combo (full at 6), three tenths win rate, a fifth profit (full at +2%).',
+          'S from 85%, A from 70%, B from 50%, C below.',
+          'Gold at the end: S 20, A 10, B 5, C 2, plus run-gold powers. A run without a hit or a trade pays nothing.',
+        ],
+      },
+    },
+  },
+
+  'lfa.powers': {
+    kod: 'KARAR 114 a: küçük harf "reflex runs" koşunun adı olarak → "LASER runs" (Blok 352 eki)',
+    alanlar: {
+      nedir: {
+        once: 'Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in reflex runs, Lock-on in focus sessions, Lucky Strike in both.',
+        sonra: 'Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in LASER runs, Lock-on in focus sessions, Lucky Strike in both.',
       },
     },
   },
@@ -2521,8 +2564,8 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Everyone in a match plays the same market with the same virtual balance: $1,000, taken from your shared balance when the match starts; what’s left goes back at the end.',
-          'Every match trades at 1x today. Design, not in the game yet: each player’s own keyboard leverage, trial keyboards included, like in every Fun module.',
-          'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold today.',
+          'Like every Fun module, a match takes the leverage of the keyboard you have equipped, trial keyboards included while they last. Until the game server switches keyboards on for you, every match trades at 1x.',
+          'One battery powers a match: 1 gold per 1x of leverage, no H2O, so 1 gold at 1x.',
           'You set each position’s margin from your match balance, one position at a time, with Fun’s costs: fees, price impact, slippage and borrow.',
           'Rewards today: gold for every match and cosmetics for the royale podium. Design, not in the game yet: the daily board’s H2O and gold.',
         ],
@@ -2532,7 +2575,7 @@ export const DUZELTMELER = {
           'Leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don’t start equal even with the same balance.',
         ],
         sonra: [
-          'Once leverage comes from keyboards (not in the game yet), a Primal Ancient Legendary owner and a new player won’t start equal even with the same balance.',
+          'Once the game server switches keyboards on, leverage comes from keyboards, so a Primal Ancient Legendary owner and a new player don’t start equal even with the same balance.',
         ],
       },
     },
@@ -2595,10 +2638,10 @@ export const DUZELTMELER = {
           'Keyboards don’t change a reflex score; items do. A focus score rides your keyboard’s leverage.',
         ],
         sonra: [
-          'Your best reflex run or focus session of the day.',
+          'Your best LASER run or focus session of the day.',
           'Counts from 00:00 UTC and starts over at the next 00:00 UTC.',
           'Design, not in the game yet: H2O and gold for the top 100 on the 1/rank curve, plus cosmetics, like every Fun module. No KEYS.',
-          'Keyboards don’t change a reflex score; items do. Design, not in the game yet: a focus score riding your keyboard’s leverage.',
+          'Keyboards don’t change a LASER score; items do. Design, not in the game yet: a focus score riding your keyboard’s leverage.',
         ],
       },
     },
@@ -3347,7 +3390,7 @@ export const DUZELTMELER = {
           'Paragon: metal edge and a faint amber leak between the keys.',
           'Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.',
           'On loan for this strike only: not yours to keep, trade or reforge.',
-          'Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20.',
+          'After the awakening the 30-minute trial starts with separate trial keyboards: Paragon at once, Ancient at minute 10, Legendary at minute 20.',
         ],
       },
       dengeler: {
@@ -3362,7 +3405,7 @@ export const DUZELTMELER = {
         once: 'Timer runs on the game clock in this browser.',
         sonra:
           'The game server opens First Strike at Paragon +30’s fixed 5.0x. ' +
-          'The 30-minute trial clock and the Ancient and Legendary trials aren’t in the game yet.',
+          'The 30-minute trial runs on the game server’s clock: it starts when a connected account finishes the awakening, or connects after it, and only once the game server has switched the trial on for you.',
       },
     },
   },
@@ -3415,7 +3458,10 @@ export const DUZELTMELER = {
 
   'bar.usd': {
     kod: 'wallet (p1xBalance, oyun sunucusu) · cuzdan.service.ts paketVer (h.34: bağlanınca bir kez BASLANGIC_PAKETI_DOLAR, para.rules.ts) · arcade.service.ts (stake aynı bakiyeden, MAIN havuz) · S5-ⓘ: manip.service.ts rezerv MAIN · lfk.service.ts SK_FOCUS_STAKE · mac.service.ts SK_ARENA_STAKE (1.000 $ MAIN’den, kalan geri) · Ranked açık değil (terminal.service.ts RANKED_NOT_OPEN)',
+    // onay 57 D-4 (orkestra KARARI; DERSLER KARAR 52 g + 58 emsali): ⓘ başlığı ekranda göründüğü sözle — çip «SANAL $» /
+    // "VIRTUAL $" → başlık rolünde "Virtual $" (landing "Live Data · Virtual $" ile aynı söz); nesir «virtual dollars» kalır.
     alanlar: {
+      baslik: { once: 'Virtual dollars', sonra: 'Virtual $' },
       nedir: {
         once: 'Your virtual balance, shared by Fun, Ranked, Arcade, LFA focus sessions and the manipulation mode. PvP Arena matches use their own equal $1,000.',
         sonra: 'Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what’s left. Design, not in the game yet: Ranked trading.',

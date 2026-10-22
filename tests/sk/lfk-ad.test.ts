@@ -23,6 +23,20 @@
  *  L5 KULVAR — kesim kulvar etiketi "Play · LFK"; "Play · LFA" 0.
  *  L6 CH KORUNUR — CH'nin Laser Focus Again'i adını korur (`ch.activity.lfa` ⓘ
  *     başlığı, paralel kulvar adı); ad süpürmesi CH'ye taşmaz.
+ *  L7 LASER (DERSLER KARAR 114 a/c · Blok 352; `DENETIM-ROL-SOZU-4-2026-10-16.md` §A + §L L1) — SK LFK
+ *     refleks koşusunun tek adı "LASER" (EN = TR, ek almaz): ⓘ `lfa.reflex` başlığı "LASER run" /
+ *     «LASER koşusu», parça etiketi "Reflex:"/«Refleks:» → "LASER:" (`lfa.page` · `lfa.drops` · `lfa.grade`
+ *     nasil[0]). Bu rolde "REFLEX · REFLEKS · Reflex run · Refleks koşu- · Reflex: · Refleks:" 0 (SK ⓘ +
+ *     SK i18n). Küçük harf betimleme ("reflex game" / «refleks oyunu» / "reflex runs") ve cins ad
+ *     "laser" / «lazer» KALIR. Yeni 4 TR alanı onaysız defterdeydi (KARAR 81); 352 eki 6 ile birlikte onay 57
+ *     (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz) 10/10 ONAY → defter boş, bayt çapaları kalır.
+ *  L8 LASER küçük harf rolü (352 eki, KARAR 114 a): gövdede koşunun ADI olarak duran "reflex run(s) / reflex
+ *     drop / reflex score" ve «refleks koşu- / refleks düşüş / refleks puan-» → "LASER …" / «LASER …»
+ *     (`lfa.page.prototip` · `lfa.drops.nasil[3]` · `lfa.powers.nedir` · `lfa.board.nasil[0]` · `nasil[3]` +
+ *     `ch.activity.modules.nasil[1]`; orada "LFA" de SK modülü olarak "LFK" olur, yoksa "LFA LASER" CH oyununun
+ *     adı okunurdu). SK LFK ⓘ + ch ⓘ + SK i18n'de bu rol 0. KALAN (adıyla, betimleme): "a reflex game" /
+ *     «refleks oyunu» (`lfa.page.nedir`, CH `ch.activity.lfa.nedir`) · "reflex rewards" / «refleks ödülleri»
+ *     (`lfa.page.dengeler[0]`: refleks hızını ödüllendiren ödül, bot kıyası) · «reflekslerin» (ajan sözlüğü).
  *
  * Kod adı (`lfa` anahtar/slug/rota, `lfaPlayed`, `lfaH2OPool`) DEĞER değil →
  * bakılmaz; göç yok, eksiltme yok. Hukuki metin (`legal.route.ts`) CH LFA'yı
@@ -30,7 +44,7 @@
  *
  * Saf test: veritabanı ve Redis yok.
  */
-import { readFileSync } from 'fs';
+import { readdirSync, readFileSync } from 'fs';
 import { join } from 'path';
 import { TRIAL_PATH } from '../../src/features/sk-ilerleme/trial.rules';
 import { YOL_TR } from '../../src/features/sk-ilerleme/ilerleme.metin.tr';
@@ -42,6 +56,10 @@ const EN_BILGI = 'src/content/sk/info/lfa.icerik.json';
 const TR_BILGI = 'src/content/sk/info-tr/lfa.icerik.tr.json';
 const CIZILEN = ['baslik', 'nedir', 'nasil', 'prototip', 'dengeler'];
 const ESKI = /\bLFA\b|Laser Focus Again/;
+/** KARAR 114 a (352 eki): küçük harfle koşunun adı olarak duran "reflex" — betimleme ("reflex game", "reflex rewards") serbest. */
+const KUCUK_AD = /\breflex (?:runs?|drop|score)\b|\brefleks (?:koşu|düşüş|puan)|\bLFA (?:reflex|refleks)\b/i; // "LFA LASER" CH oyununun adıdır (KARAR 114 a), serbest
+/** KARAR 114: SK koşusunun ikinci adı (büyük harfli ad / başlık / parça etiketi); küçük harf betimleme serbest. */
+const IKINCI_AD = /\bREFLEX\b|\bREFLEKS\b|Reflex run|Refleks koşu|(?:^|\. )Reflex:|(?:^|\. )Refleks:/;
 
 /** CH'yi ayrı oyun diye anan cümle — ad burada CH'nindir (KARAR 73 b′). */
 const ISTISNA = [
@@ -111,5 +129,108 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     const enMetin = JSON.stringify(oku(EN_BILGI));
     const trMetin = JSON.stringify(oku(TR_BILGI));
     expect([enMetin.includes(ISTISNA[0]), trMetin.includes(ISTISNA[1])]).toEqual([true, true]);
+  });
+
+  it('L8 küçük harf rol: koşunun adı LASER; betimleme adıyla kalır (KARAR 114 a, 352 eki)', () => {
+    const en = sayfalar(EN_BILGI);
+    const tr = sayfalar(TR_BILGI);
+    const n = (s: Record<string, Sayfa>, k: string, a: string, i?: number) =>
+      String(i === undefined ? s[k][a] : (s[k][a] as string[])[i]);
+    expect(n(en, 'lfa.page', 'prototip')).toMatch(/^On the game server: LASER runs and focus sessions are live\./);
+    expect(n(tr, 'lfa.page', 'prototip')).toMatch(/^Oyun sunucusunda: LASER koşuları ve odak seansları açık\./);
+    expect(n(en, 'lfa.drops', 'nasil', 3)).toContain('your next LASER drop roll is a sure item');
+    expect(n(tr, 'lfa.drops', 'nasil', 3)).toContain('sonraki LASER düşüş atışın kesin eşyadır');
+    expect(n(en, 'lfa.powers', 'nedir')).toContain('Cool Head work in LASER runs, Lock-on in focus sessions');
+    expect(n(tr, 'lfa.powers', 'nedir')).toContain('Cool Head LASER koşularında, Lock-on odak seanslarında');
+    expect(n(en, 'lfa.board', 'nasil', 0)).toBe('Your best LASER run or focus session of the day.');
+    expect(n(tr, 'lfa.board', 'nasil', 0)).toBe('Günün en iyi LASER koşun ya da odak seansın.');
+    expect(n(en, 'lfa.board', 'nasil', 3)).toMatch(/^Keyboards don't change a LASER score; items do\./);
+    expect(n(tr, 'lfa.board', 'nasil', 3)).toMatch(/^Klavyeler LASER puanını değiştirmez, eşyalar değiştirir\./);
+    const chEn = sayfalar('src/content/sk/info/ch.icerik.json')['ch.activity.modules'].nasil as string[];
+    const chTr = sayfalar('src/content/sk/info-tr/ch.icerik.tr.json')['ch.activity.modules'].nasil as string[];
+    expect(chEn[1]).toMatch(/the manipulation mode and LFK LASER runs and focus sessions\.$/);
+    expect(chTr[1]).toMatch(/manipülasyon modu ve LFK LASER koşuları ile odak seansları\.$/);
+    // rol 0: SK LFK ⓘ + ch ⓘ + SK i18n
+    const ihlal: string[] = [];
+    for (const y of [EN_BILGI, TR_BILGI, 'src/content/sk/info/ch.icerik.json', 'src/content/sk/info-tr/ch.icerik.tr.json']) {
+      for (const [k, s] of Object.entries(sayfalar(y))) {
+        for (const alan of CIZILEN) {
+          const v = s[alan];
+          const liste = Array.isArray(v) ? v : v === undefined ? [] : [v];
+          for (const m of liste) if (KUCUK_AD.test(String(m))) ihlal.push(`${y} ${k}.${alan}: ${String(m).slice(0, 80)}`);
+        }
+      }
+    }
+    for (const dil of ['en', 'tr']) {
+      const klasor = join(KOK, 'src/content/sk/i18n', dil);
+      for (const f of readdirSync(klasor).filter((x) => x.endsWith('.json'))) {
+        for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(klasor, f), 'utf-8')) as Record<string, unknown>)) {
+          if (typeof v === 'string' && KUCUK_AD.test(v)) ihlal.push(`i18n/${dil}/${f} ${k}: ${v.slice(0, 80)}`);
+        }
+      }
+    }
+    expect(ihlal).toEqual([]);
+    // betimleme adıyla kalır
+    expect(n(en, 'lfa.page', 'dengeler', 0)).toContain('reflex rewards invite bots');
+    expect(n(tr, 'lfa.page', 'dengeler', 0)).toContain('refleks ödülleri bot çağırır');
+    expect(String(sayfalar('src/content/sk/info/ch.icerik.json')['ch.activity.lfa'].nedir)).toMatch(/^A reflex game on the keycaps/);
+    expect(String(sayfalar('src/content/sk/info-tr/ch.icerik.tr.json')['ch.activity.lfa'].nedir)).toMatch(/^Tuşlar üstünde bir refleks oyunu/);
+  });
+
+  it('L7 SK koşusunun tek adı LASER (KARAR 114): başlık + parça etiketi, ikinci ad 0, betimleme kalır', () => {
+    const en = sayfalar(EN_BILGI);
+    const tr = sayfalar(TR_BILGI);
+    expect([en['lfa.reflex'].baslik, tr['lfa.reflex'].baslik]).toEqual(['LASER run', 'LASER koşusu']);
+    const ilk = (s: Record<string, Sayfa>, k: string) => (s[k].nasil as string[])[0];
+    expect(ilk(en, 'lfa.page')).toBe(
+      'LASER: laser targets light on the keycaps, and you press them before they fade. Hits in a row stretch the combo window.',
+    );
+    expect(ilk(tr, 'lfa.page')).toBe(
+      'LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.',
+    );
+    expect(ilk(en, 'lfa.drops')).toBe(
+      'LASER: a roll the first time your combo reaches 10, 20, 30 and 40 in a run: at most four, never twice at one level. Focus: a roll at every profitable close from a focus combo of 2.',
+    );
+    expect(ilk(tr, 'lfa.drops')).toBe(
+      "LASER: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
+    );
+    expect(ilk(en, 'lfa.grade')).toBe('LASER: half your best combo (full at 40), three tenths accuracy, a fifth speed.');
+    expect(ilk(tr, 'lfa.grade')).toBe('LASER: en iyi kombonun yarısı (40\'ta tam), onda üç isabet, beşte bir hız.');
+    // ikinci ad 0: SK LFK ⓘ çizilen alanları + SK i18n (EN + TR)
+    const ihlal: string[] = [];
+    for (const y of [EN_BILGI, TR_BILGI]) {
+      for (const [k, s] of Object.entries(sayfalar(y))) {
+        for (const alan of CIZILEN) {
+          const v = s[alan];
+          const liste = Array.isArray(v) ? v : v === undefined ? [] : [v];
+          for (const m of liste) if (IKINCI_AD.test(String(m))) ihlal.push(`${y} ${k}.${alan}: ${String(m).slice(0, 80)}`);
+        }
+      }
+    }
+    for (const dil of ['en', 'tr']) {
+      const klasor = join(KOK, 'src/content/sk/i18n', dil);
+      for (const f of readdirSync(klasor).filter((x) => x.endsWith('.json'))) {
+        for (const [k, v] of Object.entries(JSON.parse(readFileSync(join(klasor, f), 'utf-8')) as Record<string, unknown>)) {
+          if (typeof v === 'string' && IKINCI_AD.test(v)) ihlal.push(`i18n/${dil}/${f} ${k}: ${v.slice(0, 80)}`);
+        }
+      }
+    }
+    expect(ihlal).toEqual([]);
+    // betimleme ve cins ad kalır (KARAR 114 c)
+    expect(String(en['lfa.page'].nedir)).toContain('a reflex game on the keycaps');
+    expect(String(tr['lfa.page'].nedir)).toContain('bir refleks oyunu');
+    expect(ilk(tr, 'lfa.page')).toContain('lazer hedefleri');
+    // yazan onaylamaz (KARAR 81): 352'nin 10 TR alanı onaysız defterdeydi; onay 57
+    // (`DENETIM-TR-ONAY-57-2026-10-16.md` §A.1, başka göz, KARAR 81 c) 10/10 ONAY → defter boş (bayt çapaları yukarıda kalır);
+    // onay 57 D-4 `bar.usd.baslik` «Sanal $» yazdı; onay 58 1/1 ONAY → defter yine boş (`sanal-baslik-57` D4)
+    const d = oku('src/content/sk/info-tr-onay.json') as { onaysiz: { tr: string[] } };
+    // Blok 361 (KARAR 115 S1) ⓘ `wallet.activity` nedir + nasil[0] TR yazdı; onay 61 2 DÜZELT, onay 62 (`DENETIM-TR-ONAY-62-SERVER-2026-10-16.md`,
+    // başka göz) 2/2 ONAY → defter yine boş (onaylı bayt `cuzdan-gecmisi-361` G3)
+    expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nedir');
+    // Blok 366 (KARAR 59 g) ⓘ `overlay.throne` nedir + nasil[0] TR «Keeper» → «koruyucu» yazdı; onay 66 (başka göz) `nedir` ONAY,
+    // `nasil[0]` §B-1 DÜZELT (virgül); onay 68 (`DENETIM-TR-ONAY-68-SERVER-2026-10-16.md`, başka göz) §B-1 baytı ONAY → defter yine boş
+    // (onaylı bayt `rol-366` P1 + mühür P4; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(d.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
+    expect(d.onaysiz.tr).toEqual([]);
   });
 });

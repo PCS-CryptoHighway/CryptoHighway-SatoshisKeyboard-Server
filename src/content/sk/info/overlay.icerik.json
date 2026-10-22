@@ -332,9 +332,9 @@
    "nedir": "A trial keyboard wakes: Paragon at minute 0, Ancient at minute 10, Legendary at minute 20.",
    "nasil": [
     "Design, not in the game yet: the cinematic showing the new material and the new leverage cap.",
-    "Today the game server lends the three trial keyboards on this clock once a connected account finishes the awakening."
+    "Today the game server lends the three trial keyboards on this clock once a connected account finishes the awakening, when it has switched the trial on for you."
    ],
-   "prototip": "The trial unlock cinematic isn't in the game yet.",
+   "prototip": "The game server lends each keyboard at its minute; the unlock cinematic isn't in the game yet.",
    "kararRef": "sk-ilerleme/deneme.service.ts (Paragon +30 · Ancient +150 @ 10 dk · Legendary +250 @ 20 dk · 30 dk) · iOS SKDeneme.swift:57-61 yalnız takvim verisi, sinematik YOK"
   },
   "overlay.trialend": {
@@ -342,10 +342,10 @@
    "zincir": "off-chain",
    "nedir": "Minute 30: the trial keyboards end and your own keyboard is equipped again.",
    "nasil": [
-    "Design, not in the game yet: the trial keyboards turning to embers and flowing back to Quantum Reforge on screen.",
+    "Design, not in the game yet: on screen, the ended keyboards turning to embers and flowing back to Quantum Reforge.",
     "On the game server a finished trial keyboard is kept as an ember, not deleted."
    ],
-   "prototip": "The trial end cinematic isn't in the game yet.",
+   "prototip": "At minute 30 the game server turns the keyboards to embers and equips your own keyboard again; the end cinematic isn't in the game yet.",
    "kararRef": "sk-ilerleme/deneme.service.ts (bitince EMBER, silinmez; kendi klavyesi kuşanılır) · iOS SKOrsKlavyeSecici.swift:157,168 \"TRIAL · can't be reforged\"; sinematik YOK"
   },
   "overlay.throne": {

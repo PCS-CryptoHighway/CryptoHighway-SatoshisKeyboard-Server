@@ -3,7 +3,7 @@
  "dil": "en",
  "sayfalar": {
   "bar.usd": {
-   "baslik": "Virtual dollars",
+   "baslik": "Virtual $",
    "zincir": "off-chain",
    "nedir": "Your virtual balance, shared by every mode that trades: Fun, Arcade rounds, the manipulation mode, LFA focus sessions and PvP Arena matches today; a session or a match takes its $1,000 from it and returns what's left. Design, not in the game yet: Ranked trading.",
    "nasil": [
@@ -61,7 +61,7 @@
     "At minute 30 they turn to embers and flow back to Quantum Reforge: “Want them back? Reforge them.”",
     "Afterwards the guide lends each one back for five minutes, once a day; this chip counts that down too."
    ],
-   "prototip": "Today only First Strike lends a keyboard: Paragon +30, for that strike alone. The 30-minute trial and its clock aren't in the game yet.",
+   "prototip": "First Strike lends Paragon +30 for that strike alone. The 30-minute trial runs on the game server's clock: it starts when a connected account finishes the awakening, or connects after it, and only once the game server has switched the trial on for you.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",

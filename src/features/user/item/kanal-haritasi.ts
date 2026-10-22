@@ -310,8 +310,10 @@ export const KANAL_DEFTERI: Readonly<Record<KanalId, KanalTanimi>> = {
     uretici: 'quest.service.ts · rewardItems(def.rewardItemsJson)',
     yuzey: 'QUESTS',
     sira: 3,
-    en: { ad: 'Quest Reward', satir: "Paid out when the day's quest closes." },
-    tr: { ad: 'Görev Ödülü', satir: 'Günün görevi kapandığında ödenir.' },
+    // KARAR 65 c (Blok 366): şeridin adı Daily Quests / Günlük Görevler; cüzdan etiketi ailesi
+    // "Daily Quests reward" / «Günlük Görevler ödülü» (iOS 8041f2a3 · web 642364c).
+    en: { ad: 'Daily Quests Reward', satir: 'Paid out when one of your Daily Quests closes.' },
+    tr: { ad: 'Günlük Görevler Ödülü', satir: 'Günlük Görevlerinden biri kapandığında ödenir.' },
   },
   SEASON_TIER: {
     id: 'SEASON_TIER',

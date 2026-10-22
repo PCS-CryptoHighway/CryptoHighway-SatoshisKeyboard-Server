@@ -26,9 +26,9 @@
     "Paragon: metal edge and a faint amber leak between the keys.",
     "Paragon +30 fixes leverage at 5.0x. Leverage comes from the keyboard, not a slider.",
     "On loan for this strike only: not yours to keep, trade or reforge.",
-    "Design, not in the game yet: a 30-minute trial with Ancient at minute 10 and Legendary at minute 20."
+    "After the awakening the 30-minute trial starts with separate trial keyboards: Paragon at once, Ancient at minute 10, Legendary at minute 20."
    ],
-   "prototip": "The game server opens First Strike at Paragon +30's fixed 5.0x. The 30-minute trial clock and the Ancient and Legendary trials aren't in the game yet.",
+   "prototip": "The game server opens First Strike at Paragon +30's fixed 5.0x. The 30-minute trial runs on the game server's clock: it starts when a connected account finishes the awakening, or connects after it, and only once the game server has switched the trial on for you.",
    "urun": "Granted and expired by the game server.",
    "urunKarari": true,
    "kararRef": "Design doc · First release (trial keyboards)",

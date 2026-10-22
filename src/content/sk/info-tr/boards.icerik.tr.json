@@ -31,7 +31,7 @@
     "KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
     "Deneme klavyeleri burada sayılır."
    ],
-   "prototip": "Bugün oyun sunucusunda ödenenler: kripto piyasası tablosu (son kesimden beri kapanan Fun pozisyonları, net PnL %'sine göre) ve Arcade tablosu (uzlaşan turların kârı). Her biri kesimde ilk 100'üne aynı 1/sıra eğrisiyle öder — kripto piyasası 1.000 H2O ve 500 gold, Arcade 400 H2O ve 250 gold; eğrinin ödemediği kısım basılmaz. Manipülasyon modu, LFA, Merge Fall ve PvP Arena tabloları bugünün oyuncularını sıralar ama henüz ödenmez. Kesimde NFT ödenmez."
+   "prototip": "Bugün oyun sunucusunda ödenenler: kripto piyasası tablosu (son kesimden beri kapanan Fun pozisyonları, net PnL %'sine göre) ve Arcade tablosu (sonuçlanmış turların kârı). Her biri kesimde ilk 100'üne aynı 1/sıra eğrisiyle öder — kripto piyasası 1.000 H2O ve 500 gold, Arcade 400 H2O ve 250 gold; eğrinin ödemediği kısım basılmaz. Manipülasyon modu, LFA, Merge Fall ve PvP Arena tabloları bugünün oyuncularını sıralar ama henüz ödenmez. Kesimde NFT ödenmez."
   },
   "boards.records": {
    "baslik": "Kayıtlar kesimden sonra açılır",

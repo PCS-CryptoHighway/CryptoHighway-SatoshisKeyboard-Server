@@ -53,7 +53,7 @@
     "Primal Ancient Legendary 250x (zincir üstü kaldıraçlı borsanın tavanı)",
     "Her + 0,1x ekler: 1x'ten 250x'e 2.490 seviye."
    ],
-   "prototip": "Terminal klavyelerini henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile 1,0x açılır. Tasarım, henüz oyunda değil: kaldıracın kuşandığın klavyeden gelmesi."
+   "prototip": "Oyun sunucusu klavyeleri senin için açınca her pozisyon kuşandığın klavyenin kaldıracını alır; o zamana dek tek varsayılan yuvada, Standard +0 ile 1,0x açılır."
   },
   "terminal.equip": {
    "baslik": "Klavyelerin",
@@ -64,7 +64,7 @@
     "Değiştirdiğinde açık pozisyonlar onları açan klavyede kalır.",
     "Deneme klavyeleri deneme diye işaretlidir: yalnız Fun'da kullanılır ve deneme bitince Quantum Reforge'a döner."
    ],
-   "prototip": "Klavyelerin oyun sunucusunda tutulur, ama terminal onları henüz okumuyor: her pozisyon tek bir varsayılan yuvada, Standard +0 ile açılır; burada değiştirecek bir şey yok. Tasarım, henüz oyunda değil: kuşandığın klavyenin burada kaldıracı ve bataryaları belirlemesi, deneme klavyelerinin terminalde kullanılması ve klavyenin tek pozisyon tavanını yükselten su bloğu."
+   "prototip": "Klavyelerin oyun sunucusunda tutulur. Oyun sunucusu klavyeleri senin için açınca kuşandığın klavye burada kaldıracı ve bataryaları belirler; deneme klavyeleri de sürdükleri sürece, yalnız Fun'da. O zamana dek her pozisyon tek varsayılan yuvada, Standard +0 ile açılır. Tasarım, henüz oyunda değil: klavyenin tek pozisyon tavanını yükselten su bloğu."
   },
   "terminal.side": {
    "baslik": "Long ya da short",
@@ -107,7 +107,7 @@
     "Fiyat etkisi: BTC'de her $2,5 Mn büyüklük başına 1 baz puan ($1,5 Mn ETH'de, $1 Mn SOL'de, $150 B JUP'ta), bütün büyüklükten alınır.",
     "Açılış ve kapanışta aleyhine kayma: BTC ve ETH'de 1 baz puan, SOL'de 2, JUP'ta 6 (oyun içi).",
     "Borçlanma, zincir üstü kaldıraçlı borsanın fonlama sürümü, sürekli işler: BTC'de saatte büyüklüğün %0,0012'si, ETH'de %0,0014, SOL'de %0,0018, JUP'ta %0,003 (oyun içi).",
-    "Yeni trader'ları batıran yön tahmini değil; hiç görmedikleri maliyetlerdir."
+    "Yeni oyuncuları batıran yön tahmini değil; hiç görmedikleri maliyetlerdir."
    ],
    "prototip": "Açılış ve kapanış ücreti %0,1, oyunun kendi ücreti. Fiyat etkisi, kayma ve borçlanma zincir üstü kaldıraçlı borsa biçiminde oyun içi parametrelerdir."
   },
@@ -175,7 +175,7 @@
    "nedir": "Fun kripto piyasası, günün PnL %'sine göre canlı sıralı: son kesimden beri kapanan Fun işlemlerinin net PnL'i ÷ o işlemlere koyduğun teminat.",
    "nasil": [
     "Ödüller: H2O ve gold, 00:00 UTC kesiminde ödenir. Tasarım, henüz oyunda değil: kozmetik ve prestij NFT'leri. KEYS yok: KEYS yalnız Ranked'in kripto piyasasından gelir.",
-    "Tasarım, henüz oyunda değil: deneme klavyelerinin burada, Fun'da sayılması.",
+    "Deneme klavyesiyle açılan pozisyonlar da burada, Fun'da sayılır.",
     "En az işlem sayısı yok: tek işlem seni sıraya koyabilir."
    ],
    "prototip": "00:00 UTC'den beri Fun işlemi kapanan her oyuncu oyun sunucusunda canlı sıralanır; ilk 20 kullanıcı adıyla görünür. 00:00 UTC kesiminde ilk 100, 1.000 H2O ve 500 gold'luk havuzdan 1/sıra eğrisiyle bir kez ödenir; eğrinin ödemediği kısım basılmaz ve tablo baştan başlar.",
