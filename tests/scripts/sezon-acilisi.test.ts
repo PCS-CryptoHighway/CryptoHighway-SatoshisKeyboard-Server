@@ -129,6 +129,27 @@ describe('sezon açılışı — paket + sezon birlikte, yalnız yerel', () => {
     expect(d.sezon.active).toBe(false);
   }, 30000);
 
+  it('2b · yabancı geçmiş sezon (paralel süitin satırı) varken ön kontrol yine temiz — takvim zinciri testin kendi öncülünü okur', async () => {
+    // Blok 398: tam süitte başka süitler aynı test DB'sine geçmişte biten sezon yazar (ör. `bos-pack` 2026-10-01,
+    // `season` 2026-08-01). Takvim zinciri kontrolü (`open-season-2.core.ts` §4) en son biten sezonu öncül sayar;
+    // test öncülünü kendisi kurmazsa boşluk > 60 sn → EKSİK → ENGEL (2 ve 3 kırmızı, tek başına yeşil).
+    await kur();
+    await prisma.seasonDefinition.create({
+      data: {
+        code: 'gtest_yabanci_gecmis',
+        title: 'gtest_yabanci_gecmis',
+        status: 'ENDED',
+        active: false,
+        maxTier: 1,
+        startsAt: new Date(Date.now() - 40 * GUN),
+        endsAt: new Date(Date.now() - 10 * GUN),
+      },
+    });
+    const s = await sezonAcilisi({ seasonCode: KOD, write: false, hedef: testHedefi });
+    expect(s.kontroller.find(k => k.ad === 'takvim zinciri')!.durum).toBe('OK');
+    expect(s.kod).toBe('ON_KONTROL_TEMIZ');
+  }, 30000);
+
   it('3 · gerçek koşum: paket + sezon birlikte açılır, fiyat aynı, kalkanda bu sezonun ihlali 0', async () => {
     await kur();
     const s = await sezonAcilisi({ seasonCode: KOD, write: true, hedef: testHedefi });
