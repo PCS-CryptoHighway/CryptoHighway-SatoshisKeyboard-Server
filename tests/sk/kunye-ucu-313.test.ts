@@ -123,7 +123,7 @@ describe('Blok 313 · LFA künye ucu sözleşmesi', () => {
         'PRISM_REFRACTOR',
         1010,
         'Omegatsu phase base rises from 10x to 1,020x.',
-        'Omegatsu faz tabanı 10x’ten 1.020x’e çıkar.',
+        "Omegatsu faz tabanı 10x'ten 1.020x'e çıkar.",
         1020,
         'DOLU',
       ],
