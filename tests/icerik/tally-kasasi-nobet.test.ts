@@ -18,7 +18,9 @@
  *                                türev YASAK (userItem.delete izi silerdi)
  *  YASA-T5  EŞİK SUNUCUDA        çekim eşiği serviste doğrulanır; istemciden
  *                                gelen `knot` tip DARALTMASINDAN geçer
- *  YASA-T6  SATIN ALINAN YAZMAZ  relic/hat yalnız `EARNED_*` ile sayılır
+ *  YASA-T6  SATIN ALINAN YAZMAZ  relic/hat yalnız `EARNED_*` ile sayılır;
+ *                                consumable relic değil (`kazanim.ts →
+ *                                relicSayilirMi`, KARAR 126 c, Blok 413)
  *  YASA-T7  LFA DONUK            kasa combo/drop/tier/quantum OKUMAZ
  *  YASA-T8  KANAL BAYRAKSIZ      rota bir `*_ENABLED` arkasına saklanmaz
  *
@@ -131,8 +133,13 @@ describe('ÇETELE KASASI — sekiz yasa', () => {
     expect(dugumBul(99)).toBeUndefined();
   });
 
-  it('YASA-T6 · SATIN ALINAN YAZMAZ — yalnız EARNED_*', () => {
-    expect(SERVIS).toMatch(/startsWith\('EARNED_'\)/);
+  it('YASA-T6 · SATIN ALINAN YAZMAZ — yalnız EARNED_* ve consumable değil, kural tek kaynaktan', () => {
+    // KARAR 126 c (Blok 413): kural `kazanim.ts`te durur; servis kopya yazmaz,
+    // ithal eder ve relic kapısında ÇAĞIRIR (varlık ≠ rol).
+    expect(SERVIS).toMatch(/import\s*\{[^}]*\brelicSayilirMi\b[^}]*\}\s*from\s*'\.\.\/user\/item\/kazanim'/);
+    expect(SERVIS).toMatch(/relicSayilirMi\(e\.acquisition,\s*e\.item\.consumable\)/);
+    expect(SERVIS).not.toMatch(/startsWith\('EARNED_'\)/);
+    expect(SERVIS).not.toMatch(/function\s+kazanilmisMi\b/);
     // Bilinmeyen aile vuruş uydurmaz.
     expect(vurusDegeri('chain', '7')).toBe(0);
     expect(vurusDegeri('relic', 'ANY')).toBe(RELIC_VURUSU);

@@ -98,6 +98,17 @@ export function kazanilmisMi(a: string): boolean {
 }
 
 /**
+ * Relic sayılır mı — çetelenin relic ailesi ve Keep FIRST_RELIC YALNIZ buna
+ * bakar (DERSLER KARAR 126 c, Blok 413). Relic teçhizat ve kanıttır, para
+ * birimi değil: `Item.consumable = true` kod (GOLD, H2O, scroll) kazanılmış
+ * izle gelse de relic DEĞİLDİR. Ölçüm 411 T1: tek Basic GOLD düşüşü 10 vuruş
+ * yazıyordu. İz yine kalır (rozet, köken etiketi); yalnız relic kapısı daralır.
+ */
+export function relicSayilirMi(a: string, consumable: boolean): boolean {
+  return kazanilmisMi(a) && !consumable;
+}
+
+/**
  * Kanıt gücü. Sözlükte OLMAYAN değer −1 döner: bilinmeyen bir izin gücünü
  * BİLMİYORUZ, dolayısıyla onu "en zayıf" saymak da yanlış olurdu — çökme
  * kuralı bilinmeyeni EZMEZ (aşağıdaki `yukselirMi` FAIL-CLOSED).

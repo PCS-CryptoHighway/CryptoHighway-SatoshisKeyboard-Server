@@ -8,7 +8,8 @@
  * Dört aile de CANLI alanlardan türer; çetelenin kendi sayacı YOKTUR:
  *   chain  ← UserMissionProgress.longestChainCount (geçilen eşikler)
  *   gild   ← UserItem.gildedAt (yaldızlanmış kimlik parçaları)
- *   relic  ← UserItem.acquisition EARNED_* (kazanılmış relic'ler)
+ *   relic  ← UserItem.acquisition EARNED_* VE Item.consumable değil
+ *            (`kazanim.ts → relicSayilirMi`; GOLD/H2O relic değil, KARAR 126 c)
  *   line   ← beş parçası da KAZANILMIŞ kimlik hatları
  *
  * ═══ 🔴 AMA TÜREV TEK BAŞINA YETMEZ — İZ ŞART ════════════════════════════
@@ -37,6 +38,9 @@ import logger from '../../core/config/logger';
 import { HttpError } from '../../core/types/error';
 import { IDENTITY_SETS } from '../leaderboard/leaderboard.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
+// Kazanım kuralı TEK KAYNAK (`kazanim.ts`, KARAR 126 c): burada kopya yazılmaz.
+// Relic = kazanılmış VE consumable değil; satın alınmış kopya ve para birimi yazmaz.
+import { relicSayilirMi } from '../user/item/kazanim';
 import {
   DUGUMLER,
   KIMLIK_ONEKLERI,
@@ -70,11 +74,6 @@ export interface TallyOkuma {
   knots: number[];
 }
 
-/** `EARNED_*` — kazanım sözlüğü; satın alınmış kopya çeteleye yazmaz. */
-function kazanilmisMi(acquisition: string): boolean {
-  return acquisition.startsWith('EARNED_');
-}
-
 function kimlikParcasiMi(itemCode: string): boolean {
   return KIMLIK_ONEKLERI.some(o => itemCode.startsWith(o));
 }
@@ -91,7 +90,11 @@ async function bugunGorunenler(userId: string): Promise<Array<{ aile: TallyFamil
     }),
     prisma.userItem.findMany({
       where: { userId },
-      select: { acquisition: true, gildedAt: true, item: { select: { itemCode: true } } },
+      select: {
+        acquisition: true,
+        gildedAt: true,
+        item: { select: { itemCode: true, consumable: true } },
+      },
     }),
   ]);
 
@@ -109,7 +112,7 @@ async function bugunGorunenler(userId: string): Promise<Array<{ aile: TallyFamil
     const kod = e.item?.itemCode;
     if (!kod) continue;
     if (e.gildedAt && kimlikParcasiMi(kod)) cikti.push({ aile: 'gild', konu: kod });
-    if (kazanilmisMi(e.acquisition)) {
+    if (relicSayilirMi(e.acquisition, e.item.consumable)) {
       cikti.push({ aile: 'relic', konu: kod });
       kazanilanKodlar.add(kod);
     }

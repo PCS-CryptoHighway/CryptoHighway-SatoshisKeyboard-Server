@@ -152,6 +152,14 @@ export interface KeepKaynak {
   /** Kapının CANLI koddaki sembolü (`kazanilmisMi` · `unvanHesapla` …). */
   kapiKaniti: string;
   /**
+   * 🔴 CONSUMABLE SAYMAZ (DERSLER KARAR 126 c, Blok 413). `true` ise kapı
+   * `kazanilmisMi` yerine `relicSayilirMi` okur: `Item.consumable = true` kod
+   * (GOLD · H2O · scroll) kazanılmış izle gelse de puan YAZMAZ. Relic teçhizat
+   * ve kanıttır, para birimi değil. Çetelenin relic ailesiyle AYNI kural.
+   * Tip bilerek `boolean` — mutasyonla sınanabilsin diye (bkz. `lfayaYazar`).
+   */
+  tuketilirHaric: boolean;
+  /**
    * Ön şart — puanın yazılması için oyuncunun ÖNCE sahip olması gereken şey.
    * `null` = ön şart yok. Gizlenmez: "zorluk gizlenemez" (T10) bunu ister.
    */
@@ -274,6 +282,7 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
       'mission.progress.service.ts → longestChainCount (monotonik: kazanılan geri alınmaz)',
     kazanimKapisi: 'ZINCIR_KANITI',
     kapiKaniti: 'longestChainCount',
+    tuketilirHaric: false,
     onSart: null,
     ozneAciklamasi: 'sabit özne "1" — ömürde bir kez',
     lfayaYazar: false,
@@ -291,6 +300,7 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
       'iOS karşılığı zaten canlı: AchievementsViewModel id "combat-chains-10"',
     kazanimKapisi: 'ZINCIR_KANITI',
     kapiKaniti: 'longestChainCount',
+    tuketilirHaric: false,
     onSart: null,
     ozneAciklamasi: 'sabit özne "10" — ömürde bir kez',
     lfayaYazar: false,
@@ -308,6 +318,7 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
       'lfa.socket.ts → registerIdentityMasteryTick (drop yolu TAMAMLANDIKTAN sonra, fire-and-forget)',
     kazanimKapisi: 'KULLANIM_KANITI',
     kapiKaniti: 'registerIdentityMasteryTick',
+    tuketilirHaric: false,
     onSart:
       'Bir kimlik parçasına (BUSHIDO_/TEMPEST_/TETSU_) SAHİP olmak — drop · rütbe ödülü · Gold kostüm rayı. ' +
       'Puan parçaya değil YALDIZA yazılır: satın alma yaldızı kısaltmaz, 25 zincir 25 zincirdir.',
@@ -323,9 +334,11 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
     kanal: 'LFA drop',
     kanit:
       'lfa.drop.ts → resolveDrop / resolveTieredDrop / resolveBasicDrop ; ' +
-      'kazanim.ts → ItemAcquisition "EARNED_DROP" + kazanilmisMi (rozet YALNIZ buna bakar)',
+      'kazanim.ts → ItemAcquisition "EARNED_DROP" + relicSayilirMi (kazanılmış VE consumable değil; ' +
+      'GOLD/H2O/scroll düşüşü relic değil — KARAR 126 c, çetele relic ailesiyle aynı kural)',
     kazanimKapisi: 'EARNED_ONLY',
-    kapiKaniti: 'kazanilmisMi',
+    kapiKaniti: 'relicSayilirMi',
+    tuketilirHaric: true,
     onSart: null,
     ozneAciklamasi: 'itemCode — ilk kez KAZANILMIŞ olarak sahip olunan her kod bir kez',
     lfayaYazar: false,
@@ -345,6 +358,7 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
       'tier-grant.config.ts TIER_GRANTS[3|4].firstGrant.masters GRANT_SUB damgalıdır ve YAZMAZ',
     kazanimKapisi: 'EARNED_ONLY',
     kapiKaniti: 'kazanilmisMi',
+    tuketilirHaric: false,
     onSart: 'Üç çekirdek master (FIRE · APS · OMEGATSU) KAZANILMIŞ ve takılı — abonelik grant\'ı saymaz.',
     ozneAciklamasi: 'gameSlug — her modül seti bir kez',
     lfayaYazar: false,
@@ -362,6 +376,7 @@ export const KEEP_KAYNAKLARI: KeepKaynak[] = [
       'earned YALNIZ beşin beşi de kazanilmisMi ise true — kural TEK YERDE, burada kopyalanmaz',
     kazanimKapisi: 'EARNED_ONLY',
     kapiKaniti: 'unvanHesapla',
+    tuketilirHaric: false,
     onSart: 'Hattın 5 parçasının 5\'i de KAZANILMIŞ (drop · rütbe · etkinlik); Gold kostüm satırı hattı mühürlemez.',
     ozneAciklamasi: 'IDENTITY_SETS.title (STILL HAND · STORMBORN · UNBROKEN) — her hat bir kez',
     lfayaYazar: false,

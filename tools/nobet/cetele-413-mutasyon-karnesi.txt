@@ -1,0 +1,9 @@
+✅ M1 çetele consumable'ı sormaz (süzgeç kalkar) · beklenen kırmızı ['413', 'tally'] · ölçülen ['413', 'tally']
+✅ M2 TERS KURAL: yalnız consumable relic sayılır, teçhizat reddedilir (geri tepme) · beklenen kırmızı ['413', 'keep'] · ölçülen ['413', 'keep']
+✅ M3 kopya kural geri döner: çetele kendi EARNED_ önekine bakar · beklenen kırmızı ['413', 'tally'] · ölçülen ['413', 'tally']
+✅ M4 tek kaynak consumable'ı unutur (kural yalnız kazanılmış) · beklenen kırmızı ['413', 'keep'] · ölçülen ['413', 'keep']
+✅ M5 Keep kapısı süzgeci yok sayar (FIRST_RELIC consumable sayar) · beklenen kırmızı ['keep'] · ölçülen ['keep']
+✅ M6 katalogda FIRST_RELIC süzgeci kapanır · beklenen kırmızı ['keep'] · ölçülen ['keep']
+✅ C1 KONTROL: servis yorumu değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
+geri alma: ✅ hepsi yeşil
+SONUÇ 7/7 · taban yeşil · geri alma: ✅ hepsi yeşil
