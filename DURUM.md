@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-22 · Blok 374-iniş — `sk-server-soz-374` ed218ee5 → `origin/sk` a7617418 · dal `sk-inis-374`, worktree `../Server-inis-374` · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ** (ff orkestranın)
+- `583f70b3` merge(374) `--no-ff` (372 commit'leri ortak). Çakışma 2: `DURUM.md` iki taraf kaldı · `src/seed/content-translation.seed.ts` **`sk` tarafı**: `CRITICAL_OVERDRIVE` `sk`de Blok 329 (KARAR 111) ile iddiasız lore «Kırmızı çizginin ötesinde daha sakin bir akıl yaşar.» (EN "Past the red line lives a quieter mind."); 374'ün «%5 şansla»sı eskidi, «ihtimal» orada da 0.
+- `fix(birlesim)`: `soz-374` O5 `sk` lore baytını + EN kaynağını çiviler, «%5 ihtimalle» 0 · mutasyon M40 çapası lore satırına (geri dönüş «%5 ihtimalle» → `soz` kırmızı). Birleşik ağaçta mutasyon **43/43** (kök ana `IOS` 093985fa). tsc (tests) 0 · `info-tr-onay --denetle` rc 0 (onaysız 0) · `tests/sk` + `tests/i18n` + `tests/icerik` 188 süit: ✕ yalnız `i18n-tohum-ayna` A1/A4 = iOS kökü aynasız (fark tam 374'ün 3 anahtarı: `ajan:sozluk.leverage` · `ajan:sozluk.packs` · `ors:defter.bos`; iOS `ayna.py --i18n` bekler, 1022-S'deki iOS-kök sınıfı). YASA-14 ana `IOS` ile yeşil.
+- Ortam: kendi DB `cryptohighway_sk_inis374_test` (`createdb` + `migrate deploy`) · kendi Redis 6674 · `node_modules` `Server-soz-374`ten APFS klon (package/prisma aynı) · `.env.test` dotenv ile `../Server`dan, değer basılmadı.
+
 ## 2026-10-22 · iOS 267/269 deneme satırları Server i18n evinde — Blok 380 · dal `sk-server-tohum-380`, worktree `../Server-tohum-380`, taban **aa597097** (`origin/sk`, 1022-S2) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Neden:** iOS Blok 378 ölçümü — Server `i18n-tohum-ayna` A1 · A2 · A3 · A4 en · A4 tr 🔴; iOS 267/269'un 27 `sk.*` anahtarı (bar 3 · deneme 22 · terminal 2) Server tohumunda yok (iOS `ayna.py --i18n` «FAZLA»). Ev Server (KARAR 16).
 - **🔴** `90b8b88a` `tests/sk/tohum-380.test.ts` T1 27 anahtar EN+TR · T2 TR onaylı bayt · T3 onaysız/bekleyen defterinde yok → kırmızı 7 (`i18n-tohum-ayna` 5 + T1/T2; T3 baştan yeşil). Kök `CHW_IOS_KOK=$K/IOS` (sk 07948ab5).

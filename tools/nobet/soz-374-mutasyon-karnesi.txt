@@ -37,7 +37,7 @@
 ✅ M37 TERS KURAL: onay 79'un onayladığı DÜZELT'li i18n ors:defter.bos deftere geri yazılır · beklenen kırmızı ['rol366', 'soz'] · ölçülen ['rol366', 'soz']
 ✅ M38 onay 79 §B-1 DÜZELT geri: packs.odds.prototip «ta kendisidir»e döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ M39 onay 79 §B-2 DÜZELT geri: ors:defter.bos «Her vuruş oranı, … buraya düşer»e döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
-✅ M40 tohum CRITICAL_OVERDRIVE «%5 ihtimalle»ye döner (O5 + O6) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M40 tohum CRITICAL_OVERDRIVE «%5 ihtimalle»ye döner (O5 + O6; `sk`de satır KARAR 111 lore) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M41 O6 ölü istisna: av-defteri şartnamesi «düşüş oranı»na geçer, IHTIMAL_ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 ✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —

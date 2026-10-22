@@ -476,11 +476,14 @@ describe('Blok 374 (O+) · KARAR 59 (e) ⓘ/i18n dışı: tohum CRITICAL_OVERDRI
     "content/sk/kaynak-izi/kayit.json · Forge başarı ihtimalleri (Boost Scroll'suz)": 'iç ölçüm defteri kaydı, oyuncu yüzeyi değil (onay 79 §D-1)',
   };
 
-  it('O5 tohum CRITICAL_OVERDRIVE TR «%5 şansla 10x kritik vuruş!» (59 e chance = şans; EN "5% chance" aynı)', () => {
+  it('O5 tohum CRITICAL_OVERDRIVE «ihtimal» taşımaz: `sk`de KARAR 111 lore satırı (Blok 329) — 374\'ün «%5 şansla»sını geçti', () => {
+    // İniş (merge 374 → sk a7617418): 374 «%5 ihtimalle» → «%5 şansla» yazmıştı; `sk`de satır Blok 329 (KARAR 111) ile iddiasız
+    // lore'a dönmüş, «ihtimal» orada da 0. Çakışmada `sk` tarafı alındı; nöbet o baytı ve EN kaynağını çiviler.
     const k = readFileSync(join(SRC, 'seed/content-translation.seed.ts'), 'utf-8');
-    expect(k).toContain("CRITICAL_OVERDRIVE: '%5 şansla 10x kritik vuruş!',");
+    expect(k).toContain("CRITICAL_OVERDRIVE: 'Kırmızı çizginin ötesinde daha sakin bir akıl yaşar.',");
+    expect(trKucuk(k)).not.toMatch(/%5 ihtimalle/);
     const en = JSON.parse(readFileSync(join(SRC, 'seed/item.seed.json'), 'utf-8')) as { itemCode?: string; description?: string }[];
-    expect(en.find((x) => x.itemCode === 'CRITICAL_OVERDRIVE')?.description).toBe('5% chance of a 10x critical hit.');
+    expect(en.find((x) => x.itemCode === 'CRITICAL_OVERDRIVE')?.description).toBe('Past the red line lives a quieter mind.');
   });
 
   it('O6 src ham tarama: «ihtimal» yalnız adlı istisnalarda (yorum satırı sayılmaz; ölü istisna kırmızı)', () => {
