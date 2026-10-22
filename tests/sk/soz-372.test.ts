@@ -77,7 +77,7 @@ const RELIC_EK_HAM = /relic['’](?![sS]\b)[a-zçğıöşüA-ZÇĞİÖŞÜ]/i;
 
 /** (dosya · satırın baytı) → gerekçe. Eklemek karardır; ölü satır kırmızı. */
 const ISTISNA: Record<string, string> = {
-  "features/user/item/kanit-raflari.katalog.ts · 'Ön koşul: takılı bir kimlik hattı relic’i.',":
+  'features/user/item/kanit-raflari.katalog.ts · "Ön koşul: takılı bir kimlik hattı relic\'i.",':
     '`gunSayisiGerekce` gerekçe alanı, oyuncu metni değil (onay 71 §D-1); hiçbir yüzey okumaz',
 };
 
