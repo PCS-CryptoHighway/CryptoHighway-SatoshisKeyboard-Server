@@ -33,8 +33,12 @@ const KOK = path.resolve(__dirname, '../..');
 const SRC = path.join(KOK, 'src');
 const json = (p: string) => JSON.parse(fs.readFileSync(path.join(KOK, p), 'utf8'));
 
-/** Bu rolde yasak TR sözleri (söz başı sınırıyla; «kuşan-» fiili ayrı). */
-const YASAK = /(?<![\p{L}])(kuşanım|kuşam|donanım|temel oran)/iu;
+/**
+ * Bu rolde yasak TR sözleri (söz başı sınırıyla; «kuşan-» fiili ayrı). JS `/i` Türkçe I'yı «ı»ya katlamaz
+ * («DONANIM» kaçardı — mutasyon M4 ölçtü) → değer önce `tr-TR` küçük harfe çevrilir, desen küçük harfle yazılır.
+ */
+const YASAK_DESEN = /(?<![\p{L}])(kuşanım|kuşam|donanım|temel oran)/u;
+const yasak = (v: string) => YASAK_DESEN.test(v.toLocaleLowerCase('tr-TR'));
 
 function* dizeler(o: unknown, yol = ''): Generator<[string, string]> {
   if (typeof o === 'string') yield [yol, o];
@@ -78,14 +82,14 @@ describe('Blok 387 · KARAR 120 Server dilimi (taban oran · teçhizat)', () => 
     for (const kok of ['content/sk/info-tr', 'content/sk/i18n/tr']) {
       for (const f of dosyalar(path.join(SRC, kok), '.json')) {
         for (const [y, v] of dizeler(JSON.parse(fs.readFileSync(f, 'utf8')))) {
-          if (YASAK.test(v)) isabet.push(`${path.relative(SRC, f)} · ${y}: ${v}`);
+          if (yasak(v)) isabet.push(`${path.relative(SRC, f)} · ${y}: ${v}`);
         }
       }
     }
     for (const f of dosyalar(SRC, '.ts')) {
       const metin = fs.readFileSync(f, 'utf8');
       for (const m of metin.matchAll(TR_ALAN)) {
-        if (YASAK.test(m[3])) isabet.push(`${path.relative(SRC, f)} · ${m[1]}: ${m[3]}`);
+        if (yasak(m[3])) isabet.push(`${path.relative(SRC, f)} · ${m[1]}: ${m[3]}`);
       }
     }
     expect(isabet).toEqual([]);
