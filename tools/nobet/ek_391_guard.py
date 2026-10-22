@@ -248,7 +248,7 @@ def main() -> int:
             print("🔴", b)
         print(f"🔴 ek_391: {len(bulgu)} bulgu")
         return 1
-    print("✅ ek_391")
+    print(f"✅ ek_391: TR değer {len(degerler)} · dalga 1 ihlal 0 · kıvrık ’ 0 · yeni cins isim 0 · çapa {len(capa)}/{len(capa)} · defter {len(defter)}")
     return 0
 
 
