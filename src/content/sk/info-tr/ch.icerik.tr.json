@@ -60,7 +60,7 @@
     "Zinciri bitirmek (Omegatsu) komboyu harcar; düşüşü oyun sunucusu atar.",
     "Taban ihtimaller: Basic (Gold ya da bir scroll) %1, Normal %0,0999, Paragon %0,0099, Ancient %0,0009, Primal %0,00009; çoğu zincir hiçbir şey düşürmez.",
     "Her kombo puanı her ihtimali kendisinin %0,01'i kadar artırır: 10.000 kombo onları ikiye katlar.",
-    "Doktrin relikleri düşmez; kazanılır."
+    "Doktrin hattından relic düşmez; kazanılır."
    ],
    "prototip": "Oyun sunucusu dokunuşları denetler, düşüşü atar ve envanterine koyar. Düşüşler gerçek dünyada değeri olmayan oyun içi eşyalardır."
   },

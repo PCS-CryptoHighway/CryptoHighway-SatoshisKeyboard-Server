@@ -1756,7 +1756,7 @@ export const DUZELTMELER = {
           'Confirm time is how long the transaction took to land.',
         ],
         sonra: [
-          'The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins and Laser Yield each get a line.',
+          'The starter pack, Quantum Reforge strikes, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins and Laser Yield each get a line.',
           'Each line shows what changed and when.',
           'Lines come from the game’s single ledger, so the same change is never counted twice.',
         ],

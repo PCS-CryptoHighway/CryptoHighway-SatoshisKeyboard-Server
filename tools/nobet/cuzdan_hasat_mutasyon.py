@@ -36,6 +36,12 @@ JEST = {
 SVC = "src/features/sk-cuzdan/cuzdan.service.ts"
 EKO = "src/features/memoryCore/economy.service.ts"
 EN = "src/content/sk/info/wallet.icerik.json"
+# ⓘ TR onay defteri boşsa `[]`, doluysa ilk satırın önüne eklenir (Blok 372: defterde wallet.activity.nasil[0], onay 72'ye dek).
+_DEFTER_METNI = (KOK / "src/content/sk/info-tr-onay.json").read_text(encoding="utf-8")
+if '"onaysiz": {\n  "tr": []' in _DEFTER_METNI:
+    ONAYSIZ_ESKI, ONAYSIZ_EK = '"onaysiz": {\n  "tr": [', '"wallet:wallet.activity.nedir"'
+else:
+    ONAYSIZ_ESKI, ONAYSIZ_EK = '"onaysiz": {\n  "tr": [\n', '   "wallet:wallet.activity.nedir",\n'
 TR = "src/content/sk/info-tr/wallet.icerik.tr.json"
 IZ = """export const ETKINLIK_DISI_TURLERI: readonly EconomyMutationKind[] = [
   'TRIAL_GRANT',
@@ -71,10 +77,10 @@ MUTASYONLAR = [
     ("N10", "ⓘ EN nedir eski cümleye döner", EN, '"nedir": "Every change the game ledger records to your balances, newest first."',
      '"nedir": "Every change to your game balances, newest first."', {"gecmis"}),
     ("N11", "ⓘ TR nasil[0] eski cümleye döner", TR,
-     '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır."',
+     '"Başlangıç paketi, Quantum Reforge vuruşları, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır."',  # Blok 372: reforge sözü = etiket
      '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, Daily Streak gold\'u ve H2O alımları birer satır alır."', {"gecmis", "defter"}),  # TR mührü de tutmaz (defter N10)
     ("N13", "onay 61 §B-2 geri alınır (TR «Live Events» · «kazançları» · «piyasa dolumları»)", TR,
-     '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır."',
+     '"Başlangıç paketi, Quantum Reforge vuruşları, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır."',  # Blok 372: reforge sözü = etiket
      '"Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Live Events, VIP, Convergence kazançları, Laser Verimi ve piyasa dolumları birer satır alır."', {"gecmis", "defter"}),  # TR mührü de tutmaz (defter N10)
     ("N14", "onay 61 §B-1 geri alınır (TR nedir iki okunan cümle)", TR,
      '"nedir": "Oyun defterine yazılan her bakiye değişikliği, en yenisi üstte."',
@@ -83,7 +89,7 @@ MUTASYONLAR = [
      "Convergence wins and Laser Yield each get a line.",
      "Convergence wins, Laser Yield and market fills each get a line.", {"gecmis"}),
     ("N16", "onay 62 geri alınır (nedir onaysız deftere döner)", "src/content/sk/info-tr-onay.json",
-     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": ["wallet:wallet.activity.nedir"]', {"defter"}),
+     ONAYSIZ_ESKI, ONAYSIZ_ESKI + ONAYSIZ_EK, {"defter"}),
     ("N12", "enum'a sınıflanmamış yeni tür eklenir (üçüncü hâl)", EKO, "  | 'SK_COIN_KASA_SELL';",
      "  | 'SK_COIN_KASA_SELL'\n  | 'YENI_SINIFSIZ_TUR';", {"gecmis"}),
     ("C2", "KONTROL: OR dallarının sırası değişir (davranış-nötr)", SVC, SK + P1X, P1X + SK, set()),

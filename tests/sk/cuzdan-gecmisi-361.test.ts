@@ -52,16 +52,18 @@ const TR = JSON.parse(readFileSync(join(KOK, 'src/content/sk/info-tr/wallet.icer
 const sayfa = (k: { sayfalar?: Record<string, Record<string, unknown>> } & Record<string, unknown>) =>
   ((k.sayfalar ?? k) as Record<string, Record<string, unknown>>)['wallet.activity'];
 
+// Blok 372 (KARAR 58 b + 57; onay 63 §D-2): nasil[0] örnek listesinde reforge sözü = cüzdan etiketi «Quantum Reforge vuruşu»
+// ("reforge costs" / «reforge bedelleri» → "Quantum Reforge strikes" / «Quantum Reforge vuruşları»); TR onay 72 okur.
 const YENI = {
   en: {
     nedir: 'Every change the game ledger records to your balances, newest first.',
     nasil0:
-      'The starter pack, reforge costs, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins and Laser Yield each get a line.',
+      'The starter pack, Quantum Reforge strikes, pack openings and sell-backs, H2O purchases, cutoff rewards, Daily Streak, Daily Op, Highway Pass, Live Events, VIP, Convergence wins and Laser Yield each get a line.',
   },
   tr: {
     nedir: 'Oyun defterine yazılan her bakiye değişikliği, en yenisi üstte.',
     nasil0:
-      'Başlangıç paketi, reforge bedelleri, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır.',
+      'Başlangıç paketi, Quantum Reforge vuruşları, paket açılışları ve geri satışlar, H2O alımları, kesim ödülleri, Daily Streak, Günlük Operasyon, Highway Pass, Canlı Etkinlikler, VIP, Convergence galibiyetleri ve Laser Verimi birer satır alır.',
   },
 };
 

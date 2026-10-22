@@ -231,6 +231,14 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     // `nasil[0]` §B-1 DÜZELT (virgül); onay 68 (`DENETIM-TR-ONAY-68-SERVER-2026-10-16.md`, başka göz) §B-1 baytı ONAY → defter yine boş
     // (onaylı bayt `rol-366` P1 + mühür P4; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
+    // Blok 372 (KARAR 58 b + 57) ⓘ `wallet.activity` nasil[0] «reforge bedelleri» → «Quantum Reforge vuruşları» yazdı;
+    // yazan onaylamaz (KARAR 81 c); onay 72 (`DENETIM-TR-ONAY-72-SERVER-2026-10-16.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt + mühür `soz-372` W1 · W3; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
+    // Blok 372 (KARAR 116 f) ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri» → «Doktrin hattından relic» yazdı;
+    // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
     expect(d.onaysiz.tr).toEqual([]);
   });
 });

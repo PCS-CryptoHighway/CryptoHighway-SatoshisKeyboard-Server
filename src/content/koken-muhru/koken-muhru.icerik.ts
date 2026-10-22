@@ -125,7 +125,7 @@ export const AILE_DEFTERI: readonly AileTanimi[] = [
     muhurGosterilir: true,
     gizlemeSebebi: null,
     lore: 'A relic answers to rank alone. Nothing random ever carried this one.',
-    loreTR: 'Relik yalnız rütbeye cevap verir. Bunu hiçbir rastlantı taşımadı.',
+    loreTR: 'Relic yalnız rütbeye cevap verir. Bunu hiçbir rastlantı taşımadı.',
     capa: 'src/features/lfa/lfa.drop.ts#RELIK_DISLAMA · relik-onekleri.ts#DOKTRIN_RELIK_ONEKLERI',
   },
   {
