@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-22 · Birleşim 1022-S2 — Server 372 ikinci tur · dal `sk-birlesim-1022b`, worktree `../Server-birlesim-1022b`, taban **16c91987** (`origin/sk` = Blok 1022-S, Reader indirdi) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- **Alınan:** 372 `sk-server-soz-372` 84d58806 (origin = yerel) no-ff → db050372. Çakışma: `kanit-raflari.katalog.ts` 5 hunk → 372 metni (KARAR 117 + relic'e TR ek yok); 216'nın 372 satırları dışındaki düz kesmeleri kalır; yorum dışı kıvrık 0 · `DURUM.md` tepesi iki taraf.
+- **Hızlı kanıt:** tsc src/tests/scripts 0 · `cikar --denetle` fark 0 · `marka --denetle` 0 · `info-tr-onay --denetle` onaysız 0, değişen 0 · ⓘ `wallet.icerik.json` + `info-tr/wallet` + `info-tr/ch` 372 ucuyla bayt bayt.
+- **Tam süit:** bekliyor — `.env.test` kopyası bu worktree'ye izin kuralıyla reddedildi (ajan; Reader kopyalar).
+
 ## 2026-10-22 · Birleşim 1022-S — bekleyen Server blokları tek dala · dal `sk-birlesim-1022`, worktree `../Server-birlesim-1022`, taban **02904ccb** (`origin/sk`, Blok 206) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ** (iniş Reader: `BIRLESIM-BETIGI-2.md` › Blok 1022-S)
 - **Alınan (sıra):** 216 `sk-server-216` d38e75a5 ff · 276 `sk-server-feda-266` 198ff92a no-ff · 256 `sk-server-256` b00b8a7a (⊇ 222 0f7b8626 ⊇ 228 ea19371e) no-ff · 251 `sk-server-251` 6af7977d no-ff · 241/359/361/366 `sk-server-hasat-359` aa040f07 (⊇ 241 02a055e3) no-ff · 318 `sk-server-seed-318` f4c377d2 (⊇ 290 · 300 · 304 · 310 · 311 · 313) no-ff · 326 `sk-server-game-desc-326` 1f1d1454 (332 + 337 dahil) no-ff. Her blok ucu = origin ucu (fark yok).
 - **Alınmayan:** 127/128 (blok notu KOŞULMAZ: Blok 136 9a2ed6a2 ile `sk`de) · 372 (onay 73 bekliyor).
