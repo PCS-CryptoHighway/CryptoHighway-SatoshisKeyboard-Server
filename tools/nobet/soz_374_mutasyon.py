@@ -129,6 +129,8 @@ MUTASYONLAR = [
      "CRITICAL_OVERDRIVE: 'Kırmızı çizginin ötesinde daha sakin bir akıl yaşar.',", "CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',", {"soz"}),
     ("M41", "O6 ölü istisna: av-defteri şartnamesi «düşüş oranı»na geçer, IHTIMAL_ISTISNA satırı kalır", "src/content/av-defteri/av-defteri.icerik.ts",
      "Hiçbir şeyin düşme ihtimali artmaz.", "Hiçbir şeyin düşüş oranı artmaz.", {"soz"}),
+    ("M42", "E3: hukuki metne «ekipman» geri döner (Söz 377 sonrası istisna yok → kırmızı)", "src/features/app/legal.route.ts",
+     "oyun-içi Gold, teçhizat ve eşya gibi", "oyun-içi Gold, ekipman ve eşya gibi", {"soz"}),
     ("C1", "KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil", "src/features/refinement/refinement.service.ts",
      "// yalnız decrement yapar, satır yaşar, ekipman bozulmaz", "// yalnız decrement yapar, satır yaşar, EKİPMAN bozulmaz", set()),
     ("C2", "KONTROL: başka bir EN satırı \"line\" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil", I + "legend.icerik.json",

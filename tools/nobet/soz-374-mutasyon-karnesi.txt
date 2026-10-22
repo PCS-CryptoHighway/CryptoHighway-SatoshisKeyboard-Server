@@ -39,7 +39,8 @@
 ✅ M39 onay 79 §B-2 DÜZELT geri: ors:defter.bos «Her vuruş oranı, … buraya düşer»e döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M40 tohum CRITICAL_OVERDRIVE «%5 ihtimalle»ye döner (O5 + O6; `sk`de satır KARAR 111 lore) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M41 O6 ölü istisna: av-defteri şartnamesi «düşüş oranı»na geçer, IHTIMAL_ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M42 E3: hukuki metne «ekipman» geri döner (Söz 377 sonrası istisna yok → kırmızı) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 ✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 43/43 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 44/44 · taban yeşil · geri alma: ✅ hepsi yeşil

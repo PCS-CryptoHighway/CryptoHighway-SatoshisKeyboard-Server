@@ -322,10 +322,7 @@ const EKIPMAN = /ekipman/;
  * dosyada ikinci bir «ekipman» satırı kırmızı. Eklemek karardır; ölü satır kırmızı.
  */
 const ISTISNA: Record<string, string> = {
-  'features/app/disclaimer.config.ts · Gold, ekipman ve eşyalar; bir kısmı süregelen':
-    'hukuki metin (abonelik feragati) — Reader’da kalır (ORTAK yetki satırı); KARAR 118 (a) uygulaması orkestra kuyruğunda',
-  'features/app/legal.route.ts · oyun-içi Gold, ekipman ve eşya gibi sanal içerik':
-    'hukuki metin (kullanım koşulları) — Reader’da kalır',
+  // Söz 377 (KARAR 118 a, b + ek m; `sk` f6a89104) feragat + kullanım koşulları «teçhizat» dedi → iki hukuki istisna silindi.
   'content/ciplak-zincir/ciplak-zincir.yuzey.ts · ScrollView (skor · ekipman · rozet kartları)':
     'yüzey yerleşim tarifi (iOS görünüm adı), oyuncu metni değil',
 };
