@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-23 · Blok 391-S onay 89 — #85 DÜZELT yazıldı, ek391 defteri 0 (`DENETIM-TR-ONAY-89-SERVER-2026-10-23.md`) · dal `sk-server-ek-391` · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- `kaynak-izi/kayit.json` `kayitlar[49].balon.kisa.tr` = okuyanın baytı (129 kr · 141 B · sha256[:12] b7d5091c7fbc; Python ==; «piyasaya sürdüğü» 59 h · «kurgusal piyasa yapıcı» aynı kaydın `gercekte` rolü). Onay 87 B-3 baytı (145 kr) yazılmadı.
+- **Önce kırmızı:** çapa yeni bayta → `ek_391` Y4 🔴 (dosya eski bayt); K5 onay 87 baytında 145 > 140 🔴 (önceki tur). **Sonra:** `ek_391` ✅ defter 0 · mutasyon 17/17 · `kaynak-izi` + `ek-391` 19/19.
+- Defter: `ek391_onaysiz_tr.txt` 1 → **0** (orkestra kuralı 10-22: okuyan baytı = yazılan bayt) · `ek391_onayli.txt` 64.
+- **Tam süit** (izole DB, Redis 6551 kendi PID, kök `IOS`): 709 süit · 8983 test · ✕ 2 / 1 süit = yalnız `i18n-tohum-ayna` A1+A4 (iOS 391 bekler).
+
 ## 2026-10-23 · Blok 391-S onay 87 — 103 ONAY · 4 DÜZELT (`DENETIM-TR-ONAY-87-EK-2026-10-22.md`) · dal `sk-server-ek-391` · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Server payı:** 64 yer = 62 ONAY + 2 DÜZELT. §B-2 `btcfall.page.nasil[0]` okuyanın baytı yazıldı (Python ==, sha256[:12] 04c22a846dd6, 89 B) → orkestra kuralı 10-22, satır defterden çıktı. §B-3 `kayitlar[49].balon.kisa.tr` baytı **yazılmadı**: 145 karakter, kaynak izi balon sınırı 140 (`kaynak-izi` K5 kırmızı oldu) → satır eski baytla onaysız defterde kalır, yeni okumaya (onay 88) gider.
 - **Defterler:** `ek391_onaysiz_tr.txt` 64 → 1 (yalnız #85) · `ek391_onayli.txt` 63 · ⓘ `info-tr-onay.json › onaysiz.tr` 45 → **0** (btcfall mührü yeni bayt) · `SOZ_374_INFO_ONAYSIZ` → `[]` · `info-tr-onay --denetle` onaysız 0, değişen/yetim 0.

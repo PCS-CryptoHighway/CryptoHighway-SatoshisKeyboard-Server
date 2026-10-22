@@ -367,7 +367,7 @@
   "dosya": "src/content/sk/kaynak-izi/kayit.json",
   "anahtar": "kayitlar[49].balon.kisa.tr",
   "eski": "Manipülasyon modu yalnız gerçek oyuncuların çıkardığı tokenları, gerçek emirlerden kurulu emir defterinde işletir; kasa piyasa yapıcısı yok.",
-  "yeni": "Manipülasyon modu yalnız gerçek oyuncuların çıkardığı token ile, gerçek emirlerden kurulu emir defterinde işler; kasa piyasa yapıcısı yok.",
+  "yeni": "Manipülasyon modu yalnız gerçek oyuncuların piyasaya sürdüğü token ile, gerçek emir defterinde işler; kurgusal piyasa yapıcı yok.",
   "kaynak": "tc"
  },
  {

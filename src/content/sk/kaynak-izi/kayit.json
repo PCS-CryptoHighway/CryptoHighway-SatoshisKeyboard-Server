@@ -3175,7 +3175,7 @@
    "balon": {
     "kisa": {
      "en": "Manipulation mode trades only tokens real players launched, on a book of real orders; no house market maker and no practice KEYS.",
-     "tr": "Manipülasyon modu yalnız gerçek oyuncuların çıkardığı token ile, gerçek emirlerden kurulu emir defterinde işler; kasa piyasa yapıcısı yok."
+     "tr": "Manipülasyon modu yalnız gerçek oyuncuların piyasaya sürdüğü token ile, gerçek emir defterinde işler; kurgusal piyasa yapıcı yok."
     },
     "kaynak": {
      "en": "Game rule",
