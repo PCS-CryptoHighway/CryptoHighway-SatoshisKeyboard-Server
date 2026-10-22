@@ -4,6 +4,7 @@
 - `tools/nobet/soz377-onaysiz-tr.txt` 6 satır çıktı (`DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md` §L) → `soz-377` D1 boş + ONAYLI ters kural (7 satır; dönerse 🔴).
 - ASC `TR_METIN` basic «Aylık Gold, döküm parşömeni ve başlangıç eşyası.» → «Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.» (51/55; okuyanın baytıyla Python eşit → defter 0, orkestra kuralı 10-22). A1 basic çapası · A2 «parşömen» · «döküm» 0. Premium «tüm» ve EN değişmedi. Canlı yazım M8/M9.
 - Mutasyon **17/17** (15 kırmızı kendi testinde + 2 kontrol) · soz-377 + abonelik-tr-metni 27/27.
+- **`sk` alındı:** `origin/sk` a7617418 → `--no-ff` 52ab0301 (çakışma yalnız DURUM.md, iki taraf korundu; göç/lock değişmedi, tsc 0). **Tam süit** (aynı DB + Redis 6577) **706 süit · 8951 test · ✕ 17 / 3 süit = yalnız Apple×3** → beklenmeyen kırmızı 0.
 
 ## 2026-10-22 · Söz 377 — hukuki metin + ASC abonelik TR metni «teçhizat» (DERSLER KARAR 118 a, b + ek m · 96 · 104 a · 105 e) · dal `sk-server-soz-377`, worktree `../Server-soz-377`, taban **16c91987** (`origin/sk`) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ** (ff orkestrada)
 - **Yetki:** Reader 10-22 15:2x hukuki ve App Store metnini orkestraya verdi (kart `ORKESTRA-DURUM.md` satır 4); onay 76 §D-3 + §D-6.
