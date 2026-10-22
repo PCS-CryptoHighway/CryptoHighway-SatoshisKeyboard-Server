@@ -350,6 +350,10 @@ export const SEFER_METINLERI = {
   satinAlinmisRetEn: 'Bought gear does not go out. Only what you won.',
   satinAlinmisRetTr: 'Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.',
 
+  /** Tüketilen eşya (GOLD · scroll) yola çıkmaz — feragati yok, bedeli sıfır olurdu (KARAR 125; Blok 410). */
+  tuketilirRetEn: 'Consumables do not go out. The road takes only gear.',
+  tuketilirRetTr: 'Tüketilen eşya sefere girmez. Yol yalnız teçhizat alır.',
+
   /** Boş durum: yol kapalı değil, elin boş. Fark ekranda yazılır. Nesne teçhizat / gear (KARAR 124; Blok 408).
    *  Genel «tablo» — «günlük» yalnız slot 2'nin kendi sözünde (onay 98 §D-1; Blok 417). */
   bosDurumEn:

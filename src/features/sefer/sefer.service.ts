@@ -41,6 +41,7 @@ import {
   temelSaatlik,
   type SeferKirilimi,
 } from './sefer.hesap';
+import { SEFER_METINLERI } from './sefer.icerik';
 
 /** Ödeme anahtarı — seferin kimliği. Aynı sefer iki kez ödenemez. */
 export const seferOdemeAnahtari = (seferId: string): string => `sefer:${seferId}`;
@@ -101,7 +102,7 @@ export async function seferGonder(
 
   const parca = await prisma.userItem.findFirst({
     where: { id: userItemId, userId },
-    select: { id: true, level: true, acquisition: true },
+    select: { id: true, level: true, acquisition: true, item: { select: { consumable: true } } },
   });
   if (!parca) {
     throw new HttpError(404, 'Item not found', undefined, 'SEFER_ITEM_YOK');
@@ -111,6 +112,13 @@ export async function seferGonder(
   //    ekonomik getiri gerçek parayla alınabilir olurdu (pay-to-win).
   if (!seferEUygunMu(parca.acquisition)) {
     throw new HttpError(422, 'The road takes only what you won', undefined, 'SEFER_KAZANILMAMIS');
+  }
+
+  // 🔴 YOL YALNIZ TEÇHİZAT ALIR (KARAR 125). Tüketilen eşya (GOLD · scroll) kuşanılmaz → feragati yok,
+  //    seferdeyken harcanabilir. Üstelik GOLD bakiyesi tek satırdır ve tek kazanılmış birim izi bütün yığına
+  //    yayar: satın alınmış GOLD kazanılmışın arkasına saklanırdı. Oran · formül · bakiye değişmez.
+  if (parca.item.consumable) {
+    throw new HttpError(422, SEFER_METINLERI.tuketilirRetEn, undefined, 'SEFER_TUKETILIR');
   }
 
   const acikSayisi = await prisma.sefer.count({ where: { userId, claimedAt: null } });
