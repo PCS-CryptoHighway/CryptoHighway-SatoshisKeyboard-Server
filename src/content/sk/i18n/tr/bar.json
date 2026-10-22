@@ -2,6 +2,9 @@
  "menu": "Menü",
  "me": "Profil",
  "guide": "REHBER",
+ "trial": "DENEME",
+ "trial.ends": "DENEME BİTİYOR",
+ "trial.aria": "İlk 30 dakikan",
  "day": "Gün",
  "notifications": "Bildirimler",
  "chat": "Sohbet"
