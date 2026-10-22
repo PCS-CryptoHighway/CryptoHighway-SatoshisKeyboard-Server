@@ -1,0 +1,8 @@
+✅ M1 deneme TR satırı düşer (gorunum.pal) · beklenen kırmızı ['ayna', 'tohum'] · ölçülen ['ayna', 'tohum']
+✅ M2 TR onaylı bayt değişir (düz kesme → kıvrık) · beklenen kırmızı ['ayna', 'tohum'] · ölçülen ['ayna', 'tohum']
+✅ M3 onaylı satır onaysız defterine yazılır · beklenen kırmızı ['tohum'] · ölçülen ['tohum']
+✅ M4 terminal EN satırı düşer (sonGorulenOnce) · beklenen kırmızı ['ayna', 'tohum'] · ölçülen ['ayna', 'tohum']
+✅ M5 bar TR deneme çipi sözü değişir · beklenen kırmızı ['ayna', 'tohum'] · ölçülen ['ayna', 'tohum']
+✅ C1 KONTROL: nöbet üst yorumu genişler (davranış-nötr) · beklenen kırmızı — · ölçülen —
+geri alma: ✅ hepsi yeşil
+SONUÇ 6/6 · taban yeşil · geri alma: ✅ hepsi yeşil
