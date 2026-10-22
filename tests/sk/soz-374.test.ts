@@ -98,7 +98,8 @@ const DUSUS_ROL: Record<string, [string, string, string]> = {
   'lfa:lfa.drops.nasil[1]': [
     'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
     "Şans: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
-    "Düşüş oranı: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
+    // onay 77 §B DÜZELT: son yan cümle «2 odak kombosu %20'de atar» → «2 odak kombosunda oran %20'dir»
+    "Düşüş oranı: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosunda oran %20'dir.",
   ],
   'lfa:lfa.drops.nasil[2]': [
     'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
@@ -404,11 +405,16 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
     expect(m.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 
-  it('L3 KARAR 118 (d) kalanı: 6 ⓘ alanı defterde (yazan onaylamaz; onay 77 okur), mühür = yeni bayt', () => {
+  it('L3 KARAR 118 (d) kalanı: onay 77 §A 5 ONAY → defterde değil; §B DÜZELT satırı yeni baytıyla defterde (orkestra)', () => {
+    // Onay 77 (`DENETIM-TR-ONAY-77-SERVER-2026-10-22.md`, başka göz; KARAR 81 c): 5 ONAY + 1 DÜZELT + tohum ONAY. Orkestra:
+    // DÜZELT'li `lfa.drops.nasil[1]` yeni değeriyle defterde kalır (onay 79 okur). Ters kural: onaylı satır geri yazılırsa kırmızı.
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
-    const yeni = Object.keys(DUSUS_ROL).sort();
-    expect(SOZ_374_INFO_ONAYSIZ).toEqual(yeni);
-    expect(d.onaysiz.tr).toEqual(yeni);
-    for (const yol of yeni) expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(DUSUS_ROL[yol][2])]);
+    const onayli = Object.keys(DUSUS_ROL).filter((y) => y !== 'lfa:lfa.drops.nasil[1]');
+    expect(onayli).toHaveLength(5);
+    for (const yol of onayli) expect(d.onaysiz.tr).not.toContain(yol);
+    for (const yol of Object.keys(DUSUS_ROL)) expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(DUSUS_ROL[yol][2])]);
+    expect(d.muhur.tr['lfa:lfa.drops.nasil[1]']).toBe('74a2d91c65de');
+    expect(d.onaysiz.tr).toContain('lfa:lfa.drops.nasil[1]');
+    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
   });
 });

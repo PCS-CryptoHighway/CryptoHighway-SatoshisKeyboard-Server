@@ -189,8 +189,8 @@ describe('Blok 366 P · keeper = koruyucu (KARAR 59 g; overlay.throne + sozluk.k
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(defter.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
     // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defterde değil
-    // (ters kural `soz-374` L1 + mutasyon M16). Blok 374 devamı (KARAR 118 d kalanı) 6 ⓘ alanı yazdı → defterde tam
-    // ortak liste `soz-374.defter.ts` (`soz-374` L3; onay 77 okur)
+    // (ters kural `soz-374` L1 + mutasyon M16). Blok 374 devamı (KARAR 118 d kalanı) 6 ⓘ alanı yazdı; onay 77 5 ONAY +
+    // 1 DÜZELT → defterde ortak liste `soz-374.defter.ts` (`soz-374` L3; DÜZELT'li satır, onay 79 okur)
     expect(defter.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     expect(defter.muhur.tr['overlay:overlay.throne.nasil[0]']).toBe('b041d6dab5b2');
     expect(defter.muhur.tr['overlay:overlay.throne.nedir']).toBe('c9fd6a97fb5a');

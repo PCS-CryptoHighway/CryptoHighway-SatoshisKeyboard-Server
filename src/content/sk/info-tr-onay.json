@@ -3,12 +3,7 @@
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
   "tr": [
-   "ch:ch.activity.lfa.nasil[2]",
-   "ch:ch.activity.lfa.nasil[3]",
-   "lfa:lfa.drops.nasil[1]",
-   "lfa:lfa.drops.nasil[2]",
-   "lfa:lfa.powers.nasil[2]",
-   "mf:mf.pal.nasil[1]"
+   "lfa:lfa.drops.nasil[1]"
   ]
  },
  "muhur": {
@@ -847,7 +842,7 @@
    "lfa:lfa.drops.baslik": "87984fa44c82",
    "lfa:lfa.drops.dengeler[0]": "4050443f3999",
    "lfa:lfa.drops.nasil[0]": "f68a2cb0e348",
-   "lfa:lfa.drops.nasil[1]": "50428fb5fbd5",
+   "lfa:lfa.drops.nasil[1]": "74a2d91c65de",
    "lfa:lfa.drops.nasil[2]": "0ca1f9c8a549",
    "lfa:lfa.drops.nasil[3]": "aae71d041522",
    "lfa:lfa.drops.nedir": "eadb7725095d",

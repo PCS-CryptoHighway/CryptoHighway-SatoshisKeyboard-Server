@@ -24,8 +24,8 @@
 ✅ M24 ⓘ lfa.powers «şansı» döner (D4 rol taraması; tam söz «düşüş şansı» değil) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ M25 ölü D4 istisnası: lfa.plus EN artık "chance" demez, DUSUS_ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M26 D4 listeden bağımsız: başka bir LFA alanının EN'i "chance" der, TR «oran» demez · beklenen kırmızı ['soz'] · ölçülen ['soz']
-✅ M27 yazan kendi satırını onaylar: onay 77'yi bekleyen 6 satırdan biri defterden düşer · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
+✅ M27 TERS KURAL: onay 77'nin onayladığı satır (lfa.powers.nasil[2]) deftere geri yazılır · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
 ✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 ✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 29/29 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 29/29 · taban yeşil · geri alma: ✅ hepsi yeşil · onay 77 §L: M16/M27 dolu deftere (DÜZELT satırı) uyarlandı, seçili koşu M16 · M22 · M27 3/3
