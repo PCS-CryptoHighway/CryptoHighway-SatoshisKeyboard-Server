@@ -37,6 +37,7 @@ import {
   pencereAcikMi,
   seferEUygunMu,
   seferGetirisi,
+  seferNesneRedi,
   slotSayisi,
   temelSaatlik,
   type SeferKirilimi,
@@ -102,7 +103,7 @@ export async function seferGonder(
 
   const parca = await prisma.userItem.findFirst({
     where: { id: userItemId, userId },
-    select: { id: true, level: true, acquisition: true, item: { select: { consumable: true } } },
+    select: { id: true, level: true, acquisition: true, item: { select: { itemCode: true, consumable: true, gameId: true } } },
   });
   if (!parca) {
     throw new HttpError(404, 'Item not found', undefined, 'SEFER_ITEM_YOK');
@@ -117,8 +118,12 @@ export async function seferGonder(
   // 🔴 YOL YALNIZ TEÇHİZAT ALIR (KARAR 125). Tüketilen eşya (GOLD · scroll) kuşanılmaz → feragati yok,
   //    seferdeyken harcanabilir. Üstelik GOLD bakiyesi tek satırdır ve tek kazanılmış birim izi bütün yığına
   //    yayar: satın alınmış GOLD kazanılmışın arkasına saklanırdı. Oran · formül · bakiye değişmez.
-  if (parca.item.consumable) {
+  const nesneRedi = seferNesneRedi(parca.item);
+  if (nesneRedi === 'SEFER_TUKETILIR') {
     throw new HttpError(422, SEFER_METINLERI.tuketilirRetEn, undefined, 'SEFER_TUKETILIR');
+  }
+  if (nesneRedi === 'SEFER_TECHIZAT_DEGIL') {
+    throw new HttpError(422, SEFER_METINLERI.techizatDegilRetEn, undefined, 'SEFER_TECHIZAT_DEGIL');
   }
 
   const acikSayisi = await prisma.sefer.count({ where: { userId, claimedAt: null } });

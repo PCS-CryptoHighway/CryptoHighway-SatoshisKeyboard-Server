@@ -1,5 +1,5 @@
-✅ M1 kapı kalkar: tüketilen eşya yine yola çıkar · beklenen kırmızı ['410'] · ölçülen ['410']
-✅ M2 TERS KURAL: kapı tersine döner, teçhizatı reddeder (geri tepme) · beklenen kırmızı ['410', 'yol'] · ölçülen ['410', 'yol']
+✅ M1 tüketilir kolu kalkar: tüketilen eşya yine yola çıkar (ya da başka sebeple düşer) · beklenen kırmızı ['410'] · ölçülen ['410']
+✅ M2 TERS KURAL: yüklem tersine döner, teçhizatı tüketilir sayar (geri tepme) · beklenen kırmızı ['410', 'yol'] · ölçülen ['410', 'yol']
 ✅ M3 kapı yalnız satın alınmış izde bakar (kazanılmış consumable kaçar) · beklenen kırmızı ['410'] · ölçülen ['410']
 ✅ M4 ret mesajı tek kaynaktan kopar (eski metin) · beklenen kırmızı ['410'] · ölçülen ['410']
 ✅ M5 TR ret baytı değişir (onay 96 çapası) · beklenen kırmızı ['410'] · ölçülen ['410']

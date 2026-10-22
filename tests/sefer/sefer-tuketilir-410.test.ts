@@ -75,7 +75,8 @@ describe('Blok 410 · Sefer kapısı tüketilen eşyayı reddeder (KARAR 125)', 
   it('T1 satın alınmış GOLD + 1 kazanılmış birim → SEFER_TUKETILIR, sefer satırı yok', async () => {
     const u = await oyuncu('g');
     const gold = await basicKalem('GOLD');
-    expect(gold.consumable).toBe(true);
+    // Bayrak BEKLENMEZ (Blok 410c · ölçüm 416 D-2): tohumlar ve öteki süitler GOLD'u `consumable: false` da yazar;
+    // kapı para birimini bayraktan bağımsız reddeder (`seferNesneRedi` · `paraBirimiMi`).
     const satir = await prisma.userItem.create({
       data: { userId: u, itemId: gold.id, level: 0, quantity: 500, origin: 'PURCHASE', acquisition: 'PURCHASED_CASH' },
     });

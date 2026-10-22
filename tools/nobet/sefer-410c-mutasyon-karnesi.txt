@@ -1,0 +1,9 @@
+✅ M1 para birimi kolu kalkar: GOLD bayrağı false iken geçer · beklenen kırmızı ['410c'] · ölçülen ['410c']
+✅ M2 oyun kolu kalkar: kozmetik / oyunsuz eşya yine yola çıkar · beklenen kırmızı ['410c'] · ölçülen ['410c']
+✅ M3 İZİN LİSTESİ yasak listesine döner (yalnız SK_COSMETIC adıyla): tanınmayan oyunsuz eşya kaçar · beklenen kırmızı ['410c'] · ölçülen ['410c']
+✅ M4 TERS KURAL: kapı teçhizatı reddeder (oyunlu eşya) · beklenen kırmızı ['410', '410b', '410c', 'yol'] · ölçülen ['410', '410b', '410c', 'yol']
+✅ M5 TERS KURAL: GOLD tohumu consumable false'a döner (D-2) · beklenen kırmızı ['410c'] · ölçülen ['410c']
+✅ M6 servis teçhizat-değil sebebini atlar · beklenen kırmızı ['410c'] · ölçülen ['410c']
+✅ C1 KONTROL: yüklem yorumu değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
+geri alma: ✅ hepsi yeşil
+SONUÇ 7/7 · taban yeşil · geri alma: ✅ hepsi yeşil

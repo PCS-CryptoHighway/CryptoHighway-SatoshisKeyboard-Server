@@ -32,16 +32,19 @@ JEST = {
 }
 SERVIS = "src/features/sefer/sefer.service.ts"
 ICERIK = "src/features/sefer/sefer.icerik.ts"
-KAPI = "  if (parca.item.consumable) {"
+HESAP = "src/features/sefer/sefer.hesap.ts"
+TUKETIR = "  if (paraBirimiMi(item.itemCode) || item.consumable) return 'SEFER_TUKETILIR';"
+KAPI = "  if (nesneRedi === 'SEFER_TUKETILIR') {"
 
 # (ad, kural, dosya, eski, yeni, beklenen kırmızı)
+# 410c'den beri kural saf yüklemde (`sefer.hesap.ts` `seferNesneRedi`); servis yalnız sebebi koda çevirir.
 MUTASYONLAR = [
-    ("M1", "kapı kalkar: tüketilen eşya yine yola çıkar", SERVIS,
-     KAPI, "  if (parca.item.consumable && parca.id === '') {", {"410"}),  # derlenir (`false &&` tsc'de düşer, süit koşmaz)
-    ("M2", "TERS KURAL: kapı tersine döner, teçhizatı reddeder (geri tepme)", SERVIS,
-     KAPI, "  if (!parca.item.consumable) {", {"410", "yol"}),
+    ("M1", "tüketilir kolu kalkar: tüketilen eşya yine yola çıkar (ya da başka sebeple düşer)", HESAP,
+     TUKETIR, "  if (item.itemCode === '') return 'SEFER_TUKETILIR';", {"410"}),
+    ("M2", "TERS KURAL: yüklem tersine döner, teçhizatı tüketilir sayar (geri tepme)", HESAP,
+     TUKETIR, "  if (!item.consumable) return 'SEFER_TUKETILIR';", {"410", "yol"}),
     ("M3", "kapı yalnız satın alınmış izde bakar (kazanılmış consumable kaçar)", SERVIS,
-     KAPI, "  if (parca.item.consumable && !parca.acquisition.startsWith('EARNED_')) {", {"410"}),
+     KAPI, "  if (nesneRedi === 'SEFER_TUKETILIR' && !parca.acquisition.startsWith('EARNED_')) {", {"410"}),
     ("M4", "ret mesajı tek kaynaktan kopar (eski metin)", SERVIS,
      "throw new HttpError(422, SEFER_METINLERI.tuketilirRetEn, undefined, 'SEFER_TUKETILIR');",
      "throw new HttpError(422, 'The road takes only what you won', undefined, 'SEFER_TUKETILIR');", {"410"}),

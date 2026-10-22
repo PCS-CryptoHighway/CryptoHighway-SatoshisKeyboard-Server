@@ -354,6 +354,10 @@ export const SEFER_METINLERI = {
   tuketilirRetEn: 'Consumables do not go out. The road takes only gear.',
   tuketilirRetTr: 'Tüketilen eşya sefere girmez. Yol yalnız teçhizat alır.',
 
+  /** Teçhizat olmayan eşya (SK kozmetiği · oyunsuz kod) yola çıkmaz (KARAR 124 + 125; Blok 410c). */
+  techizatDegilRetEn: 'The road takes only gear.',
+  techizatDegilRetTr: 'Yol yalnız teçhizat alır.',
+
   /** Boş durum: yol kapalı değil, elin boş. Fark ekranda yazılır. Nesne teçhizat / gear (KARAR 124; Blok 408).
    *  Genel «tablo» — «günlük» yalnız slot 2'nin kendi sözünde (onay 98 §D-1; Blok 417). */
   bosDurumEn:
