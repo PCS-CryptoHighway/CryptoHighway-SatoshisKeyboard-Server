@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-23 · Blok 391-S onay 87 — 103 ONAY · 4 DÜZELT (`DENETIM-TR-ONAY-87-EK-2026-10-22.md`) · dal `sk-server-ek-391` · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- **Server payı:** 64 yer = 62 ONAY + 2 DÜZELT. §B-2 `btcfall.page.nasil[0]` okuyanın baytı yazıldı (Python ==, sha256[:12] 04c22a846dd6, 89 B) → orkestra kuralı 10-22, satır defterden çıktı. §B-3 `kayitlar[49].balon.kisa.tr` baytı **yazılmadı**: 145 karakter, kaynak izi balon sınırı 140 (`kaynak-izi` K5 kırmızı oldu) → satır eski baytla onaysız defterde kalır, yeni okumaya (onay 88) gider.
+- **Defterler:** `ek391_onaysiz_tr.txt` 64 → 1 (yalnız #85) · `ek391_onayli.txt` 63 · ⓘ `info-tr-onay.json › onaysiz.tr` 45 → **0** (btcfall mührü yeni bayt) · `SOZ_374_INFO_ONAYSIZ` → `[]` · `info-tr-onay --denetle` onaysız 0, değişen/yetim 0.
+- **Nöbet (D-2):** `COMBO` CINS → OZEL (kombo kademesinin adı); taban 79 → 78. Y3 ters kural: OZEL ∩ CINS boş + tabanda kökü OZEL satır 🔴. Mutasyon M10/M11 iki deftere bakar, **M12** (tabana COMBO) 🔴, **C5** «COMBO'dan» ✅ → 17/17. Guard + mutasyon dosyası iOS/RN ile ortak metin (local_3bdbd40c kopyalar).
+- **Tam süit** (izole DB, Redis 6551 kendi PID, kök `IOS`): 709 süit · ✕ 3 / 2 süit = `i18n-tohum-ayna` A1+A4 (iOS 391 bekler; önceki koşudaki gibi) + `sk-lfk-uclar` U5b (yük 88 altında zamanlama; tek başına 10/10).
+
 ## 2026-10-22 · Blok 391-S iniş hazırlığı — `origin/sk` b0455aec (Server 387) `--no-ff` alındı · merge 0281c0ee · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Çakışma** yalnız `tests/sk/soz-374.defter.ts`: iki taraf da kaldı — 387 notu (onay 83, «Teçhizat» onaylı, satır defterde yok) + 391'in 45 ⓘ alanı (onay 87'yi bekler).
 - `tsc --noEmit` 0 · `info-tr-onay --denetle` alan 1860 · onaysız 45 · değişen/silinen/yetim 0.

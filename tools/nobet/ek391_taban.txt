@@ -45,7 +45,6 @@ src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.position.nasil[3]	tra
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	pump
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.records.nasil[2]	rug
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.onegetsu.nasil[0]	Dash
-src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.tier.nasil[0]	COMBO
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	Rug
 src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.tokendetail.nasil[3]	rug
 src/content/sk/info-tr/packs.icerik.tr.json	sayfalar.packs.odds.prototip	reforge

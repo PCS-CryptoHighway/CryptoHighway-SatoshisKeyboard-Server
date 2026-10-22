@@ -89,15 +89,27 @@ def main() -> int:
         t = p.read_text(encoding="utf-8")
         p.write_text(t.replace('"' + ham(c0["dosya"], c0["yeni"]) + '"', '"' + ham(c0["dosya"], c0["eski"]) + '"', 1), encoding="utf-8")
 
+    hedef_sat = f"{c0['dosya']}\t{c0['anahtar']}"
+
     def defter_sil(k):
-        p = defter / "ek391_onaysiz_tr.txt"
-        sat = [l for l in p.read_text(encoding="utf-8").split("\n")]
-        hedef_sat = f"{c0['dosya']}\t{c0['anahtar']}"
-        p.write_text("\n".join(l for l in sat if l != hedef_sat), encoding="utf-8")
+        # onay 87'den beri satır onaylı defterde: iki defterden de silinirse Y5 🔴
+        for ad in ("ek391_onaysiz_tr.txt", "ek391_onayli.txt"):
+            p = defter / ad
+            sat = p.read_text(encoding="utf-8").split("\n")
+            p.write_text("\n".join(l for l in sat if l != hedef_sat), encoding="utf-8")
 
     def iki_defter(k):
-        with open(defter / "ek391_onayli.txt", "a", encoding="utf-8") as h:
-            h.write(f"{c0['dosya']}\t{c0['anahtar']}\n")
+        # satır hangi defterde değilse oraya da yazılır → iki defterde birden
+        for ad in ("ek391_onaysiz_tr.txt", "ek391_onayli.txt"):
+            p = defter / ad
+            if hedef_sat not in p.read_text(encoding="utf-8").split("\n"):
+                with open(p, "a", encoding="utf-8") as h:
+                    h.write(hedef_sat + "\n")
+
+    def taban_combo(k):
+        # ters kural (onay 87 D-2): COMBO özel ad, tabana geri yazılırsa Y3 🔴
+        with open(defter / "ek391_taban.txt", "a", encoding="utf-8") as h:
+            h.write("\n" + "\t".join((hedef[0], hedef[1], "COMBO")) + "\n")
 
     MUT = [
         ("M1 çapa eski bayta döner (Y1+Y4)", capa_geri, True, ("Y1", "Y4")),
@@ -111,10 +123,12 @@ def main() -> int:
         ("M9 tanınmayan söz «Zorblax'ı» (Y3)", lambda k: enjekte(k, hedef, " Zorblax'ı"), True, ("Y3",)),
         ("M10 defter satırı silinir (Y5)", defter_sil, True, ("Y5",)),
         ("M11 satır hem onaysız hem onaylı (Y5)", iki_defter, True, ("Y5",)),
+        ("M12 ters kural: tabana özel ad «COMBO» satırı (Y3)", taban_combo, True, ("Y3",)),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
         ("C4 eksiz «token fiyatı» ✅", lambda k: enjekte(k, hedef, " token fiyatı"), False, ()),
+        ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)
