@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-22 · Blok 387 onay 83 — 3/3 ONAY, ⓘ defter 0 · dal `sk-server-soz-387` (be235a13 üstüne tek commit) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- **Onay 83** (`DENETIM-TR-ONAY-83-SERVER-2026-10-22.md`, başka göz): ⓘ loadout «Teçhizat» · Sefer «TABAN ORAN» · yemin «teçhizat değişti» (orkestra baytı) → 3 ONAY · 0 DÜZELT. Metin değişmedi.
+- **Defter:** `info-tr-onay.json › onaysiz.tr` 1 → **0** (mühür kalır = onaylı bayt) · `tests/sk/soz-374.defter.ts` `SOZ_374_INFO_ONAYSIZ` → `[]` · `soz-387` S5 ters kural: satır defterde yok + mühür = sha256(«Teçhizat»)[:12].
+- **Önce kırmızı** (S5 + sabit güncel, defter eski): 13 süit, 10 test ✕ (S5 + 9 defter iddiası). Sonra ilgili 45 süit 806/806.
+- **Mutasyon** `soz_387` 7/7 — M6 ters kural: onaylı satır deftere geri yazılırsa `soz` + `defter` kırmızı.
+- **Tam süit** (kopyasız env, izole DB, Redis 6527 kendi PID kapatıldı, kök `IOS`): 1. koşu ✕ 19 / 4 süit = Apple×3 + `scripts/sezon-acilisi` 2 («ENGEL»; tek başına 8/8, bu commit'in dosyalarını okumuyor) · 2. koşu **708 süit · 8979 test · ✕ 17 / 3 süit = yalnız Apple×3** → `sezon-acilisi` kararsız (ayrı ölçüm adayı).
+
 ## 2026-10-22 · KARAR 120 Server dilimi — taban oran · teçhizat rolü — Blok 387 · dal `sk-server-soz-387`, worktree `../Server-soz-387`, taban **a79230ba** (`origin/sk`, Blok 374) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Kaynak:** DERSLER KARAR 120 · `KARAR-NOTU-120-COPY-TECHIZAT-2026-10-22.md` §8.1 (Server önce). Server'da (a) Copy/Boost Scroll ve (d) «upgrade» oyuncu satırı 0 (ölçüldü; not §1 · §4 ile aynı).
 - **🔴** `6e4aa1c5` `tests/sk/soz-387.test.ts` S1 Sefer TABAN ORAN · S2 ⓘ loadout «Teçhizat» · S3 yemin «teçhizat değişti» · S4 rol taraması (ⓘ TR · i18n TR · içerik `tr`/`trMetin`/`…Tr`/`…TR` alanları; «kuşanım/kuşam/donanım/TEMEL ORAN» 0; 59 b «kuşan-» sayılmaz) · S5 ⓘ defter → 5/5 kırmızı; S4 tam 3 isabet.

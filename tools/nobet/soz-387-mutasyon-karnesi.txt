@@ -3,7 +3,7 @@
 ✅ M3 yemin sebep metni kuşanım'a döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M4 S4 kolu: rol sözü «donanım» başka bir TR alanına sızar · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M5 S4 kolu: «kuşam» i18n TR'ye sızar · beklenen kırmızı ['soz'] · ölçülen ['soz']
-✅ M6 yazan onaylar: yeni satır ⓘ defterinden çıkar · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M6 ters kural (onay 83): onaylı satır ⓘ defterine geri yazılır · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ C1 KONTROL: 59 b fiili «kuşan-» sayılmaz (Kuşanman) · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
 SONUÇ 7/7 · taban yeşil · geri alma: ✅ hepsi yeşil

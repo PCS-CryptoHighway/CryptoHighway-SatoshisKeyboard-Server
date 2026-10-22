@@ -1,7 +1,7 @@
 """SÖZ DİLİMİ · Blok 387 — mutasyon koşumu (2026-10-22; orkestra; DERSLER KARAR 120 b · c · 81 c).
 
 Nöbet: `tests/sk/soz-387.test.ts` (S1 Sefer TABAN ORAN · S2 ⓘ loadout «Teçhizat» · S3 yemin «teçhizat değişti» ·
-S4 rol taraması · S5 ⓘ defter) ve çapa: `tests/sk/info-tr-onay-defteri.test.ts` (ⓘ TR mühür + defter).
+S4 rol taraması · S5 onay 83 ters kural) ve çapa: `tests/sk/info-tr-onay-defteri.test.ts` (ⓘ TR mühür + defter).
 
 Her mutasyon bir sözü geri alır ya da taramanın bir kolunu sınar; BEKLENEN nöbetlerin HEPSİ (ve yalnız onlar) kırmızı
 olmalı. Kontrol (C1) davranış-nötr: hepsi YEŞİL. Eşleşmeyen değiştirme "UYGULANMADI" yazar, karne kırmızı. Ağaç yedekle
@@ -46,8 +46,8 @@ MUTASYONLAR = [
      "kirilimKademeTr: 'KADEME',", "kirilimKademeTr: 'KADEME · DONANIM',", {"soz"}),
     ("M5", "S4 kolu: «kuşam» i18n TR'ye sızar", "src/content/sk/i18n/tr/bar.json",
      '"trial.aria": "İlk 30 dakikan"', '"trial.aria": "İlk 30 dakikan · kuşam"', {"soz"}),
-    ("M6", "yazan onaylar: yeni satır ⓘ defterinden çıkar", DEFTER,
-     '"ch:ch.activity.loadout.baslik"\n  ]', ']', {"soz", "defter"}),
+    ("M6", "ters kural (onay 83): onaylı satır ⓘ defterine geri yazılır", DEFTER,
+     '"onaysiz": {\n  "tr": []', '"onaysiz": {\n  "tr": [\n   "ch:ch.activity.loadout.baslik"\n  ]', {"soz", "defter"}),
     ("C1", "KONTROL: 59 b fiili «kuşan-» sayılmaz (Kuşanman)", YEMIN,
      "tr: 'Pencere açılırken kuşanılıydın.',", "tr: 'Pencere açılırken kuşanılıydın; kuşanman gerekirdi.',", set()),
 ]

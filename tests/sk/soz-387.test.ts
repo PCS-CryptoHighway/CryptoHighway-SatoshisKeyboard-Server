@@ -22,8 +22,10 @@
  *      geliştirici tarifleri, `ISLEVSIZ_DONANIM` kod adı, hukuki metin —
  *      tarama onları zaten okumaz. 59 b fiili «kuşan-» («kuşanılıydın»,
  *      «Kuşanman») sayılmaz.
- *   S5 yeni ⓘ TR satırı onaysız defterde (yazan onaylamaz, KARAR 81 c → onay 83)
+ *   S5 onay 83 (`DENETIM-TR-ONAY-83-SERVER-2026-10-22.md`, başka göz) 3/3 ONAY → ⓘ satırı defterde YOK, mühür =
+ *      onaylı bayt «Teçhizat». Ters kural: satır deftere geri yazılırsa kırmızı (mutasyon M6).
  */
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { SEFER_METINLERI } from '../../src/features/sefer/sefer.icerik';
@@ -95,7 +97,11 @@ describe('Blok 387 · KARAR 120 Server dilimi (taban oran · teçhizat)', () => 
     expect(isabet).toEqual([]);
   });
 
-  it('S5 yeni ⓘ TR satırı onaysız defterde (onay 83)', () => {
-    expect(json('src/content/sk/info-tr-onay.json').onaysiz.tr).toContain('ch:ch.activity.loadout.baslik');
+  it('S5 onay 83 ONAY: ⓘ satırı defterde yok, mühür = onaylı «Teçhizat» (ters kural)', () => {
+    const d = json('src/content/sk/info-tr-onay.json');
+    expect(d.onaysiz.tr).not.toContain('ch:ch.activity.loadout.baslik');
+    expect(d.muhur.tr['ch:ch.activity.loadout.baslik']).toBe(
+      createHash('sha256').update('Teçhizat', 'utf8').digest('hex').slice(0, 12),
+    );
   });
 });
