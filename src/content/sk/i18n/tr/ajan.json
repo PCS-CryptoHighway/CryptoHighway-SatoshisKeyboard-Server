@@ -109,7 +109,7 @@
  "sozluk.battery": "Bir batarya bir pozisyon açar, kazan ya da kaybet. Fun: 1x başına 1 gold. Ranked: 1x başına 1 gold ve 1 H2O.",
  "sozluk.liquidation": "Likidasyon marjın bittiği fiyattır. Emir formu açmadan önce gösterir; yolun dörtte üçü kapanınca bildirim gelir.",
  "sozluk.forge": "Quantum Reforge gücümü geri getirir: 2.490 seviye boyunca her + 0,1x ekler. Eşya yanmaz; başarısız vuruş eşyayı korur.",
- "sozluk.packs": "Paketler açmadan önce olasılıklarını gösterir; açıldığı an %85'e geri satabilirsin.",
+ "sozluk.packs": "Paketler açmadan önce oranlarını gösterir; açıldığı an %85'e geri satabilirsin.",
  "sozluk.cutoff": "Her gün 00:00 UTC'de tablolar donar ve ödüller saniyeler içinde kazananların cüzdanına iner.",
  "sozluk.ranked": "Ranked sessiz ve özeldir. KEYS yalnız onun kripto piyasası tablolarından gelir. Deneme klavyeleri orada sayılmaz: reforge bedeli savunmadır.",
  "sozluk.fun": "Fun açık ve gürültülüdür. Modülleri H2O, gold ve kozmetik öder, asla KEYS ödemez.",

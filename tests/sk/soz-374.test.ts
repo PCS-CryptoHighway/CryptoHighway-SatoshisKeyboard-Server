@@ -122,14 +122,89 @@ const DUSUS_SAYFA = /^(ch:ch\.activity\.lfa|lfa:|mf:)/;
 /** Rol dışı ya da açık (adıyla, gerekçeli). Eklemek karardır; ölü satır kırmızı. */
 const DUSUS_ISTISNA: Record<string, string> = {
   'lfa:lfa.plus.nasil[0]': 'LFK + seviye BAŞARI şansı (reforge başarı rolü, not 118 §3 S4 «şans» = başarı) — düşüş değil',
-  'mf:mf.next.nasil[0]':
-    'yeni tuşların kademe dağılımı «(oyun içi ihtimaller)» — onay 76 §D-1 "ölçülmedi", orkestra listesinde yok → kuyruk',
 };
 /** Bildirim tohumu `early_user_reward` (KARAR 118 a; onay 76 §D-2 baytı). EN "Founder gear" değişmez. */
 const FOUNDER = {
   dosya: 'seed/notification-templates.data.ts',
   en: 'You are Founder #{{playerNumber}} of {{cap}}. {{amountGold}} Gold + Founder gear delivered — earned by arriving early.',
   tr: '{{cap}} kişilik Founder listesinde #{{playerNumber}} numarasın. {{amountGold}} Gold + Founder teçhizatı teslim edildi — erken geldiğin için kazandın.',
+};
+/**
+ * KARAR 59 (e) (orkestra KARARI 10-22; onay 77 §D-1/§D-2): odds = **oran / ORANLAR**, EN chance = **şans**; bu iki rolde
+ * «ihtimal» (ve «olasılık») 0. Bayt: `mf.next` ve `packs.odds.baslik` onay 77 §D baytı; ötekiler "orkestra baytı" — yalnız
+ * söz değişir, cümle aynı. `forge.chance.nedir` EN "How likely this strike is to succeed" = başarı şansı rolü → «başarı şansı»
+ * (59 e chance = şans; aynı sayfanın başlığı «Başarı şansı», 58 b). (yol → [EN değişmez, TR eski, TR yeni]).
+ */
+const ORAN_59E: Record<string, [string, string, string]> = {
+  'forge:forge.chance.nedir': [
+    'How likely this strike is to succeed, shown before you strike.',
+    'Bu vuruşun başarma olasılığı; vurmadan önce gösterilir.',
+    'Bu vuruşun başarı şansı; vurmadan önce gösterilir.',
+  ],
+  'forge:forge.chance.prototip': [
+    'Keyboard and Master odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. Other items keep their own Quantum Reforge odds, unchanged.',
+    "Boost Scroll'suz klavye ve Master ihtimalleri: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge ihtimallerini aynen korur.",
+    "Boost Scroll'suz klavye ve Master oranları: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge oranlarını aynen korur.",
+  ],
+  'forge:forge.hot.nasil[1]': [
+    'Visual only: effects never change the odds.',
+    'Yalnız görsel: efektler ihtimalleri asla değiştirmez.',
+    'Yalnız görsel: efektler oranları asla değiştirmez.',
+  ],
+  'forge:forge.recipe.nasil[0]': [
+    'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
+    'Boost Scroll yoksa başarı şansı düşer. İhtimaller her vuruştan önce gösterilir.',
+    'Boost Scroll yoksa başarı şansı düşer. Oranlar her vuruştan önce gösterilir.',
+  ],
+  'forge:forge.recipe.prototip': [
+    'Odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. The game server takes the cost, rolls the dice and writes the result in one step.',
+    "Boost Scroll'suz ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar.",
+    "Boost Scroll'suz oranlar: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar.",
+  ],
+  'mf:mf.next.nasil[0]': [
+    'New keycaps fall as Standard 46%, Paragon 30%, Ancient 17% or Legendary 7% (in-game odds).',
+    'Yeni tuşlar Standard %46, Paragon %30, Ancient %17 ya da Legendary %7 düşer (oyun içi ihtimaller).',
+    'Yeni tuşlar Standard %46, Paragon %30, Ancient %17 ya da Legendary %7 düşer (oyun içi oranlar).',
+  ],
+  'packs:packs.currency.nasil[1]': [
+    "These aren't the Store's packs: Store bundles are bought with real money through the App Store and have fixed contents, with no odds.",
+    'Bunlar mağazanın paketleri değil: mağaza paketleri App Store\'dan gerçek parayla alınır, içerikleri sabittir, ihtimal yoktur.',
+    'Bunlar mağazanın paketleri değil: mağaza paketleri App Store\'dan gerçek parayla alınır, içerikleri sabittir, oran yoktur.',
+  ],
+  'packs:packs.currency.prototip': [
+    'Prices and odds come from the game server; if your balance is short, the opening is refused and nothing is taken.',
+    'Fiyatlar ve ihtimaller oyun sunucusundan gelir; bakiye yetmezse açılış reddedilir ve hiçbir şey alınmaz.',
+    'Fiyatlar ve oranlar oyun sunucusundan gelir; bakiye yetmezse açılış reddedilir ve hiçbir şey alınmaz.',
+  ],
+  'packs:packs.odds.baslik': ['Public odds', 'Açık ihtimaller', 'Açık oranlar'],
+  'packs:packs.odds.nedir': [
+    'Every pack lists exactly what it can hold and how likely each result is.',
+    'Her paket, tam olarak neyi taşıyabileceğini ve her sonucun ihtimalini yazar.',
+    'Her paket, tam olarak neyi taşıyabileceğini ve her sonucun oranını yazar.',
+  ],
+  'packs:packs.odds.nasil[0]': [
+    'Odds are shown before you buy and add up to 100%.',
+    'İhtimaller satın almadan önce gösterilir ve toplamı %100 eder.',
+    'Oranlar satın almadan önce gösterilir ve toplamı %100 eder.',
+  ],
+  'packs:packs.odds.prototip': [
+    'The same verifiable dice as the keyboard reforge, on the game server. A cosmetic pack takes a second roll to pick one cosmetic within its rarity. The odds you see are the ones the game server rolls against.',
+    "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Gördüğün ihtimaller oyun sunucusunun attığı ihtimallerin ta kendisidir.",
+    "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Gördüğün oranlar oyun sunucusunun attığı oranların ta kendisidir.",
+  ],
+};
+/** i18n (grup:anahtar → [EN, TR eski, TR yeni]) — orkestra baytı (yalnız söz). */
+const ORAN_59E_I18N: Record<string, [string, string, string]> = {
+  'ajan:sozluk.packs': [
+    'Packs show their odds before you open them, and you can sell back at 85% the moment one opens.',
+    "Paketler açmadan önce olasılıklarını gösterir; açıldığı an %85'e geri satabilirsin.",
+    "Paketler açmadan önce oranlarını gösterir; açıldığı an %85'e geri satabilirsin.",
+  ],
+  'ors:defter.bos': [
+    'Every strike lands here with its odds, roll and cost.',
+    'Her vuruş şansı, atışı ve bedeliyle buraya düşer.',
+    'Her vuruş oranı, atışı ve bedeliyle buraya düşer.',
+  ],
 };
 /** (yol → [TR eski, TR yeni]) — eski bayt kaydı, «satır» → «hat» dışında aynı olduğunu H1 sınar. */
 const HAT: Record<string, [string, string]> = {
@@ -343,6 +418,51 @@ describe('Blok 374 (D+) · KARAR 118 (d) rolünün kalanı + Founder tohumu (ork
   });
 });
 
+describe('Blok 374 (O) · KARAR 59 (e) odds = oran, chance = şans, «ihtimal» 0 (orkestra 10-22; onay 77 §D-1/§D-2)', () => {
+  const i18n = (dil: 'en' | 'tr', yol: string) => {
+    const [g, k] = yol.split(':');
+    return JSON.parse(readFileSync(join(SK, `i18n/${dil}/${g}.json`), 'utf-8'))[k];
+  };
+
+  it('O1 12 ⓘ + 2 i18n yeni bayt; EN değişmedi', () => {
+    for (const [yol, [en, eski, yeni]] of Object.entries(ORAN_59E)) {
+      expect([yol, alan('en', yol)]).toEqual([yol, en]);
+      expect([yol, alan('tr', yol)]).toEqual([yol, yeni]);
+      expect(yeni).not.toBe(eski);
+    }
+    for (const [yol, [en, eski, yeni]] of Object.entries(ORAN_59E_I18N)) {
+      expect([yol, i18n('en', yol)]).toEqual([yol, en]);
+      expect([yol, i18n('tr', yol)]).toEqual([yol, yeni]);
+      expect(yeni).not.toBe(eski);
+    }
+  });
+
+  it('O2 rol: EN "odds" diyen her ⓘ ve i18n alanı TR «oran» der; «ihtimal/olasılık» yok', () => {
+    const ic = ciftler().filter((c) => /\bodds\b/i.test(c.en));
+    expect(ic.length).toBeGreaterThanOrEqual(12);
+    expect(ic.filter((c) => !/oran/.test(trKucuk(c.tr))).map((c) => c.yol)).toEqual([]);
+    const i18nCift: { yol: string; en: string; tr: string }[] = [];
+    for (const f of readdirSync(join(SK, 'i18n/tr')).filter((x) => x.endsWith('.json'))) {
+      const tr = JSON.parse(readFileSync(join(SK, 'i18n/tr', f), 'utf-8'));
+      const en = JSON.parse(readFileSync(join(SK, 'i18n/en', f), 'utf-8'));
+      for (const [k, v] of Object.entries(tr))
+        if (typeof v === 'string' && typeof en[k] === 'string') i18nCift.push({ yol: `${f}:${k}`, en: en[k], tr: v });
+    }
+    const io = i18nCift.filter((c) => /\bodds\b/i.test(c.en));
+    expect(io.length).toBeGreaterThanOrEqual(5);
+    expect(io.filter((c) => !/oran/.test(trKucuk(c.tr))).map((c) => c.yol)).toEqual([]);
+  });
+
+  it('O3 TR ⓘ + i18n: «ihtimal» 0 · «olasılık» 0 (KARAR 59 e)', () => {
+    expect(trDegerler().filter((x) => /ihtimal|olasılık/.test(trKucuk(x.tr))).map((x) => x.yuzey)).toEqual([]);
+  });
+
+  it('O4 ⓘ başlığı ekrandaki sözle (KARAR 58 b): «Açık oranlar» = i18n paket:alt başı', () => {
+    expect(alan('tr', 'packs:packs.odds.baslik')).toBe('Açık oranlar');
+    expect(i18n('tr', 'paket:alt').startsWith('Açık oranlar')).toBe(true);
+  });
+});
+
 describe('Blok 374 (H) · doctrine line rolü TR hat — onay 73 §D-1 + KARAR 57 + 58 b', () => {
   it('H1 13 alan yeni bayt; eski bayttan farkı yalnız «satır» → «hat»', () => {
     const geri = (s: string) =>
@@ -402,7 +522,6 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
   it('L2 i18n defteri: ajan:sozluk.leverage defterde değil', () => {
     const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));
     expect(m.i18n.onaysiz.tr).not.toContain('ajan:sozluk.leverage');
-    expect(m.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 
   it('L3 KARAR 118 (d) kalanı: onay 77 §A 5 ONAY → defterde değil; §B DÜZELT satırı yeni baytıyla defterde (orkestra)', () => {
@@ -416,5 +535,17 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
     expect(d.muhur.tr['lfa:lfa.drops.nasil[1]']).toBe('74a2d91c65de');
     expect(d.onaysiz.tr).toContain('lfa:lfa.drops.nasil[1]');
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
+  });
+
+  it('L4 KARAR 59 (e): 12 ⓘ alanı defterde (onay 79 okur), mühür = yeni bayt; i18n 2 anahtar defterde', () => {
+    const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
+    for (const [yol, [, , yeni]] of Object.entries(ORAN_59E)) {
+      expect(d.onaysiz.tr).toContain(yol);
+      expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(yeni)]);
+    }
+    expect(d.onaysiz.tr).toEqual(['lfa:lfa.drops.nasil[1]', ...Object.keys(ORAN_59E)].sort());
+    const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));
+    expect(m.i18n.onaysiz.tr).toEqual(Object.keys(ORAN_59E_I18N).sort());
+    expect(SOZ_374_I18N_ONAYSIZ).toEqual(m.i18n.onaysiz.tr);
   });
 });

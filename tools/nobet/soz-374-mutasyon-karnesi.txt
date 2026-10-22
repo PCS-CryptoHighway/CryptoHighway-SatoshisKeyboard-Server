@@ -25,7 +25,17 @@
 ✅ M25 ölü D4 istisnası: lfa.plus EN artık "chance" demez, DUSUS_ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M26 D4 listeden bağımsız: başka bir LFA alanının EN'i "chance" der, TR «oran» demez · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M27 TERS KURAL: onay 77'nin onayladığı satır (lfa.powers.nasil[2]) deftere geri yazılır · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
+✅ M28 KARAR 59 e + 58 b: ⓘ başlık «Açık ihtimaller»e döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M29 i18n ors:defter.bos «Her vuruş şansı»na döner (EN odds) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M30 i18n ajan:sozluk.packs «olasılıklarını»na döner · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M31 ⓘ forge.recipe «İhtimaller»e döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M32 O3: odds dışı bir alanda «ihtimal» doğar (arcade «Şans» → «İhtimal») · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M33 O2 listeden bağımsız: i18n EN odds alanı TR «oran» demez (paket:oranEksik) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M34 ⓘ mf.next «(oyun içi ihtimaller)»e döner (D4 istisnası artık yok) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M35 O4: ekrandaki söz değişir, ⓘ başlığı ondan kopar (paket:alt «Herkese açık oranlar») · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M36 yazan kendi satırını onaylar: onay 79'u bekleyen packs.odds.baslik defterden düşer · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
+✅ M37 yazan kendi satırını onaylar: i18n ors:defter.bos defterden düşer · beklenen kırmızı ['rol366', 'soz'] · ölçülen ['rol366', 'soz']
 ✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 ✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 29/29 · taban yeşil · geri alma: ✅ hepsi yeşil · onay 77 §L: M16/M27 dolu deftere (DÜZELT satırı) uyarlandı, seçili koşu M16 · M22 · M27 3/3
+SONUÇ 39/39 · taban yeşil · geri alma: ✅ hepsi yeşil

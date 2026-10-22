@@ -93,7 +93,7 @@ describe('onay 57 D-4 · ⓘ bar.usd başlığı = çip sözü «Sanal $» (KARA
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
     // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defterde değil
     // (ters kural `soz-374` L1 + mutasyon M16). Blok 374 devamı (KARAR 118 d kalanı) 6 ⓘ alanı yazdı; onay 77 5 ONAY +
-    // 1 DÜZELT → defterde ortak liste `soz-374.defter.ts` (`soz-374` L3; DÜZELT'li satır, onay 79 okur)
+    // 1 DÜZELT; KARAR 59 e 12 ⓘ + 2 i18n yazdı → defterde ortak liste `soz-374.defter.ts` (`soz-374` L3 · L4; onay 79 okur)
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     expect(d.muhur.tr['bar:bar.usd.baslik']).toBe(muhur('Sanal $'));
   });

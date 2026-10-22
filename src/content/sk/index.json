@@ -63,7 +63,10 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "ajan:sozluk.packs",
+    "ors:defter.bos"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
