@@ -91,8 +91,8 @@ describe('onay 57 D-4 · ⓘ bar.usd başlığı = çip sözü «Sanal $» (KARA
     // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
-    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; yazan onaylamaz (KARAR 81 c) → defterde tam bu liste
-    // (`soz-374` L1; onay 76 okur)
+    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defter yine boş
+    // (ortak liste `soz-374.defter.ts`; ters kural `soz-374` L1 + mutasyon M16)
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     expect(d.muhur.tr['bar:bar.usd.baslik']).toBe(muhur('Sanal $'));
   });

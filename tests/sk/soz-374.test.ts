@@ -302,22 +302,24 @@ describe('Blok 374 (H) · doctrine line rolü TR hat — onay 73 §D-1 + KARAR 5
   });
 });
 
-/** Bu blokun yazdığı ⓘ alanları — defterde tam bu küme (sıralı). */
-const SOZ_374_ONAYSIZ = [...Object.keys(TECHIZAT), ...Object.keys(DUSUS), ...Object.keys(HAT)].sort();
+/** Bu blokun yazdığı ⓘ alanları (sıralı). */
+const SOZ_374_YAZILAN = [...Object.keys(TECHIZAT), ...Object.keys(DUSUS), ...Object.keys(HAT)].sort();
 
-describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c)', () => {
-  it('L1 ⓘ defteri: onaysiz.tr = bu blokun 20 alanı; her mühür = yeni bayt', () => {
+describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 21 ONAY', () => {
+  // Onay 76 (`DENETIM-TR-ONAY-76-SERVER-2026-10-22.md` §A, başka göz): 21 ONAY · 0 DÜZELT → satırlar defterde yok, mühür =
+  // onaylı değer. Ters kural: onaylı satır deftere geri yazılırsa kırmızı (mutasyon M16/M17).
+  it('L1 ⓘ defteri: 20 alan defterde değil; her mühür = onaylı bayt', () => {
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
-    expect(SOZ_374_ONAYSIZ).toHaveLength(20);
-    expect(d.onaysiz.tr).toEqual(SOZ_374_ONAYSIZ);
-    expect(SOZ_374_INFO_ONAYSIZ).toEqual(SOZ_374_ONAYSIZ);
-    for (const yol of SOZ_374_ONAYSIZ) expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(alan('tr', yol))]);
+    expect(SOZ_374_YAZILAN).toHaveLength(20);
+    for (const yol of SOZ_374_YAZILAN) expect(d.onaysiz.tr).not.toContain(yol);
+    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
+    for (const yol of SOZ_374_YAZILAN) expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(alan('tr', yol))]);
     expect(d.onaysiz.tr).not.toContain(MANTRA.yol);
   });
 
-  it('L2 i18n defteri: onaysiz.tr = [ajan:sozluk.leverage]', () => {
+  it('L2 i18n defteri: ajan:sozluk.leverage defterde değil', () => {
     const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));
-    expect(m.i18n.onaysiz.tr).toEqual(['ajan:sozluk.leverage']);
-    expect(SOZ_374_I18N_ONAYSIZ).toEqual(['ajan:sozluk.leverage']);
+    expect(m.i18n.onaysiz.tr).not.toContain('ajan:sozluk.leverage');
+    expect(m.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 });

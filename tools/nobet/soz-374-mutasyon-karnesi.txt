@@ -13,12 +13,12 @@
 ✅ M13 H2 listeden bağımsız: başka bir sayfanın EN'i "doctrine line" der, TR «satır» kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M14 H3: i18n TR'de «doktrin satırı» doğar · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M15 mantra ayrı rol: «satırı» → «hattı» (yanlış süpürme) kırmızı · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
-✅ M16 yazan kendi satırını onaylar: ⓘ defterinden bir satır düşer · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
-✅ M17 yazan kendi satırını onaylar: i18n defteri boşalır · beklenen kırmızı ['rol366', 'soz'] · ölçülen ['rol366', 'soz']
+✅ M16 TERS KURAL: onay 76'nın onayladığı ⓘ satırı deftere geri yazılır · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
+✅ M17 TERS KURAL: onaylı i18n satırı (ajan:sozluk.leverage) deftere geri yazılır · beklenen kırmızı ['rol366', 'soz'] · ölçülen ['rol366', 'soz']
 ✅ M18 ölü istisna: bildirim şablonu düzelir, ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M19 src'de yeni bir oyuncu dizesinde «ekipman» doğar (ham tarama) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M20 EN değişir ("Leverage is gear"): EN değişmez kuralı · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 ✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 22/22 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 22/22 · taban yeşil · geri alma: ✅ hepsi yeşil · onay 76 §L: M16/M17 ters kurala çevrildi, seçili koşu 2/2

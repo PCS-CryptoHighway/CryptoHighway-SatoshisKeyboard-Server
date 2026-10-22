@@ -188,13 +188,13 @@ describe('Blok 366 P · keeper = koruyucu (KARAR 59 g; overlay.throne + sozluk.k
     // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(defter.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
-    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; yazan onaylamaz (KARAR 81 c) → defterde tam bu liste
-    // (`soz-374` L1; onay 76 okur)
+    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defter yine boş
+    // (ortak liste `soz-374.defter.ts`; ters kural `soz-374` L1 + mutasyon M16)
     expect(defter.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     expect(defter.muhur.tr['overlay:overlay.throne.nasil[0]']).toBe('b041d6dab5b2');
     expect(defter.muhur.tr['overlay:overlay.throne.nedir']).toBe('c9fd6a97fb5a');
     const manifest = JSON.parse(fs.readFileSync(path.join(SK, 'index.json'), 'utf8'));
-    // Blok 374 (KARAR 118 a) i18n `ajan:sozluk.leverage` «ekipmandır» → «teçhizattır» yazdı → defterde tam bu 1 (`soz-374` L2; onay 76)
+    // Blok 374 (KARAR 118 a) i18n `ajan:sozluk.leverage` «ekipmandır» → «teçhizattır» yazdı; onay 76 ONAY → defter yine boş (`soz-374` L2)
     expect(manifest.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 });
