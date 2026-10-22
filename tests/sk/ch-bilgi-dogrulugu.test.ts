@@ -123,7 +123,8 @@ describe('C3 — sayılar koddan', () => {
     expect(en).toContain(`${ekipman.length} pieces of equipment from ${eMin} to ${eMax} Gold`);
     expect(en).toContain(`${doktrin.length} doctrine items from ${enSayi(dMin)} to ${enSayi(dMax)} Gold`);
     expect(en).toContain(`At most ${RESMI_AZAMI_ADET} at a time`);
-    expect(tr).toContain(`${eMin} ile ${eMax} Gold arası ${ekipman.length} ekipman`);
+    // KARAR 118 (a) equipment = teçhizat (Blok 374; not 118 §3 S1 baytı «24 teçhizat eşyası»)
+    expect(tr).toContain(`${eMin} ile ${eMax} Gold arası ${ekipman.length} teçhizat eşyası`);
     expect(tr).toContain(`${trSayi(dMin)} ile ${trSayi(dMax)} Gold arası ${doktrin.length} doktrin`);
     expect(tr).toContain(`en çok ${RESMI_AZAMI_ADET} adet`);
   });

@@ -4,14 +4,14 @@
  "durum": "onayli",
  "sayfalar": {
   "packs.odds": {
-   "baslik": "Açık ihtimaller",
-   "nedir": "Her paket, tam olarak neyi taşıyabileceğini ve her sonucun ihtimalini yazar.",
+   "baslik": "Açık oranlar",
+   "nedir": "Her paket, tam olarak neyi taşıyabileceğini ve her sonucun oranını yazar.",
    "nasil": [
-    "İhtimaller satın almadan önce gösterilir ve toplamı %100 eder.",
+    "Oranlar satın almadan önce gösterilir ve toplamı %100 eder.",
     "Scroll paketleri ve kozmetik paketleri doğrulanabilir rastgelelikle açılır: sonucu kimse seçemez.",
     "Her açılışın paketin para biriminde küçük bir ücreti de vardır: 1 gold, 0,2 H2O ya da 0,0100 KEYS."
    ],
-   "prototip": "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Gördüğün ihtimaller oyun sunucusunun attığı ihtimallerin ta kendisidir."
+   "prototip": "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar."
   },
   "packs.buyback": {
    "baslik": "%85 geri satış",
@@ -32,9 +32,9 @@
    "nedir": "Buradaki paketler oyun içi parayla açılır: gold, H2O ya da KEYS.",
    "nasil": [
     "Her para biriminin kendi fiyatı ve kendi geri satışı var: Scroll paketi 120 gold, 30 H2O ya da 1,5000 KEYS; kozmetik paketi 200 gold, 45 H2O ya da 2,5000 KEYS. Paketler KEYS sütununu yalnız KEYS ödeyen bir sıralama açıkken gösterir.",
-    "Bunlar mağazanın paketleri değil: mağaza paketleri App Store'dan gerçek parayla alınır, içerikleri sabittir, ihtimal yoktur."
+    "Bunlar mağazanın paketleri değil: mağaza paketleri App Store'dan gerçek parayla alınır, içerikleri sabittir, oran yoktur."
    ],
-   "prototip": "Fiyatlar ve ihtimaller oyun sunucusundan gelir; bakiye yetmezse açılış reddedilir ve hiçbir şey alınmaz.",
+   "prototip": "Fiyatlar ve oranlar oyun sunucusundan gelir; bakiye yetmezse açılış reddedilir ve hiçbir şey alınmaz.",
    "dengeler": [
     "gold tek bakiyedir, kazanılmış da olsa satın alınmış da; satın alınan gold da paket açar.",
     "İkinci pakete indirim yok, yeniden açmak için kısayol yok."

@@ -58,8 +58,8 @@
    "nasil": [
     "Her vuruş komboya oyun sunucusunda eklenir: dokunuş 1, Dash 3, Onegetsu 10.",
     "Zinciri bitirmek (Omegatsu) komboyu harcar; düşüşü oyun sunucusu atar.",
-    "Taban ihtimaller: Basic (Gold ya da bir scroll) %1, Normal %0,0999, Paragon %0,0099, Ancient %0,0009, Primal %0,00009; çoğu zincir hiçbir şey düşürmez.",
-    "Her kombo puanı her ihtimali kendisinin %0,01'i kadar artırır: 10.000 kombo onları ikiye katlar.",
+    "Taban düşüş oranları: Basic (Gold ya da bir scroll) %1, Normal %0,0999, Paragon %0,0099, Ancient %0,0009, Primal %0,00009; çoğu zincir hiçbir şey düşürmez.",
+    "Her kombo puanı her oranı kendisinin %0,01'i kadar artırır: 10.000 kombo onları ikiye katlar.",
     "Doktrin hattından relic düşmez; kazanılır."
    ],
    "prototip": "Oyun sunucusu dokunuşları denetler, düşüşü atar ve envanterine koyar. Düşüşler gerçek dünyada değeri olmayan oyun içi eşyalardır."
@@ -68,7 +68,7 @@
    "baslik": "CARAVAN · OFFICIAL",
    "nedir": "Oyunun kendi mağazası: sabit Gold fiyatı, emir defteri yok, karşıda satıcı yok.",
    "nasil": [
-    "6 ile 90 Gold arası 24 ekipman ve 25.000 ile 120.000 Gold arası 15 doktrin eşyası.",
+    "6 ile 90 Gold arası 24 teçhizat eşyası ve 25.000 ile 120.000 Gold arası 15 doktrin eşyası.",
     "Tek seferde en çok 10 adet. Gold alınır ve eşya aynı adımda teslim edilir ya da hiçbir şey olmaz; yinelenen alım iki kez ödetmez.",
     "Hiçbir şey tükenmez: mağazanın stok sınırı yok. Listelenip teslim edilemeyen eşya gizlenmez, kullanılamaz diye bildirilir.",
     "Aldığın eşyayı TEKLİFLER'de başka oyunculara satabilirsin. Gold ile alındığı işaretlenir, bu yüzden rozet kazandırmaz.",
@@ -102,7 +102,7 @@
    "prototip": "Oyun sunucusu pozisyonu açtığın an seviyeyi okur ve her Quantum Reforge denemesinin zarını atar."
   },
   "ch.pro.equipment": {
-   "baslik": "Crypto Ekipmanı · Klavye",
+   "baslik": "Crypto Teçhizatı · Klavye",
    "nedir": "Crypto yuvalarındaki klavye Pro kaldıracını belirler.",
    "nasil": [
     "Üç Crypto yuvasından birine bir klavye kuşan; klavye yoksa Pro pozisyon açmaz.",
@@ -170,9 +170,9 @@
    "baslik": "Kuşanım",
    "nedir": "Her oyunda üç yuva; sahip olduğun doktrin parçaları unvanını belirler.",
    "nasil": [
-    "Her oyunun üç ekipman yuvası var.",
-    "Beşer parçalık üç doktrin satırı: Bushidō, Tempest ve Tetsu.",
-    "Bir satırın beş parçasına da sahip ol, unvanını kazan: Still Hand (Bushidō), Stormborn (Tempest) ya da Unbroken (Tetsu). Kuşanman gerekmez.",
+    "Her oyunun üç teçhizat yuvası var.",
+    "Beşer parçalık üç doktrin hattı: Bushidō, Tempest ve Tetsu.",
+    "Bir hattın beş parçasına da sahip ol, unvanını kazan: Still Hand (Bushidō), Stormborn (Tempest) ya da Unbroken (Tetsu). Kuşanman gerekmez.",
     "Doktrin parçalarının istatistiği yok. LFA tablosunun ilk 25'inden ya da gold ile CARAVAN · OFFICIAL'dan gelir; LFA düşüşlerinden asla."
    ],
    "prototip": "Oyun sunucusu yuvalarını tutar ve unvan için sahip olduğun parçaları sayar."
@@ -195,7 +195,7 @@
     "Rozetin Paragon'u 1.000 artı üç eşyanın seviyeleri; çerçevesi 1.100, 2.000, 3.000 ve 4.000'de büyür.",
     "Sonra o oyunun eşya havuzundan, zaten kuşanmadığın bir pasif seç. Pasif bugün yalnız LFA'da çalışır.",
     "Kuşanılmış eşya üçün altına inerse rozet gider.",
-    "Bir doktrin satırının 2/5, 3/5 ve 5/5 işaretleri yalnız ilerlemeyi gösterir; güç vermez."
+    "Bir doktrin hattının 2/5, 3/5 ve 5/5 işaretleri yalnız ilerlemeyi gösterir; güç vermez."
    ],
    "prototip": "Oyun sunucusu üç yuvayı denetler ve rozeti tutar."
   },

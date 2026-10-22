@@ -41,7 +41,7 @@
    ]
   },
   "terminal.leverage": {
-   "baslik": "Kaldıraç ekipmandır",
+   "baslik": "Kaldıraç teçhizattır",
    "nedir": "Kaldıracını kuşandığın klavye sabitler. Kaydırıcı yok.",
    "nasil": [
     "Standard 1x–2x · 10 seviye",

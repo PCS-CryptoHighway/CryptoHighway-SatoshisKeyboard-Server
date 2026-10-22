@@ -138,7 +138,7 @@ export const NOTIFICATION_TEMPLATES: NotificationTemplateSeed[] = [
     // 10.000 kişilik kıtlık (dürüst FOMO) israf ediliyordu.
     key: 'early_user_reward',
     variants: [
-      { locale: 'tr-TR', title: 'FOUNDER ödülün hesabında', body: '{{cap}} kişilik Founder listesinde #{{playerNumber}} numarasın. {{amountGold}} Gold + Founder ekipmanı teslim edildi — erken geldiğin için kazandın.' },
+      { locale: 'tr-TR', title: 'FOUNDER ödülün hesabında', body: '{{cap}} kişilik Founder listesinde #{{playerNumber}} numarasın. {{amountGold}} Gold + Founder teçhizatı teslim edildi — erken geldiğin için kazandın.' },
       { locale: 'en-US', title: 'FOUNDER reward secured', body: 'You are Founder #{{playerNumber}} of {{cap}}. {{amountGold}} Gold + Founder gear delivered — earned by arriving early.' }
     ]
   },

@@ -9,7 +9,7 @@
    "nasil": [
     "LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
     "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
-    "Kombo iyileştikçe düşüş şansı artar: gold ve LFK eşyaları düşer.",
+    "Kombo iyileştikçe düşüş oranı artar: gold ve LFK eşyaları düşer.",
     "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
     "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Deneme klavyeleri de sürdükleri sürece burada sayılır. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi."
    ],
@@ -50,8 +50,8 @@
    "nedir": "Gold keseleri ve LFK eşyaları; kombo iyileştikçe iyileşir.",
    "nasil": [
     "LASER: bir koşuda kombon 10, 20, 30 ve 40'a ilk ulaştığında bir atış: en çok dört, aynı seviyede asla iki kez. Odak: 2 odak kombosundan başlayarak her kârlı kapanışta bir atış.",
-    "Şans: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
-    "Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya ihtimallerini nadire, destansıya ve kalıntıya kaydırır.",
+    "Düşüş oranı: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosunda oran %20'dir.",
+    "Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya düşüş oranlarını nadire, destansıya ve kalıntıya kaydırır.",
     "İlk LFK eşyanı alana dek sonraki LASER düşüş atışın kesin eşyadır (oyun içi kural). Odak seansları normal atar."
    ],
    "prototip": "Oyun sunucusunda: düşüşler koşun yeniden oynanırken sunucunun kendi tohumuyla atılır. Eşyalar doğrudan LFK eşyalarına girer; kese gold'u koşunun gold'una eklenir.",
@@ -106,7 +106,7 @@
    "nasil": [
     "Slow Glow (Focus Lens): 6 saniye boyunca yeni hedefler iki kat uzun yanar.",
     "Overcharge (Laser Diode): sonraki 8 isabet komboya 2 ekler.",
-    "Lucky Strike (Keycap Sigil): sonraki düşüş atışının şansı iki katıdır. Odak seanslarında da çalışır.",
+    "Lucky Strike (Keycap Sigil): sonraki düşüş atışında düşüş oranı iki katıdır. Odak seanslarında da çalışır.",
     "Cool Head (Heat Sink): kırılan sonraki kombo kurtarılır.",
     "Lock-on (Steady Scope): odak seansında kârlı kapanışlar 30 saniye boyunca komboya 2 ekler."
    ],

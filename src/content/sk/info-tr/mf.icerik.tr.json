@@ -33,7 +33,7 @@
    "baslik": "Sonraki tuş",
    "nedir": "Oyundakinden sonra düşecek tuş.",
    "nasil": [
-    "Yeni tuşlar Standard %46, Paragon %30, Ancient %17 ya da Legendary %7 düşer (oyun içi ihtimaller).",
+    "Yeni tuşlar Standard %46, Paragon %30, Ancient %17 ya da Legendary %7 düşer (oyun içi oranlar).",
     "Ancient Legendary ve üstü birleşmeden gelir.",
     "Her oyun kendi tohumlu sırasını dağıtır; sonraki tuşu seçemezsin."
    ],
@@ -78,7 +78,7 @@
    "nedir": "En üst tuş.",
    "nasil": [
     "Değen iki Primal tuş bir tane yapar.",
-    "Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşürme şansı taşır.",
+    "Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşüş oranı taşır.",
     "Daha ileri birleşemez ve kutuda kalır."
    ],
    "prototip": "Oyun sunucusu oyunu yeniden oynarken denetler."

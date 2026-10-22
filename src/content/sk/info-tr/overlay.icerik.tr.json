@@ -105,28 +105,28 @@
   },
   "overlay.identityreveal": {
    "baslik": "Kimlik açılışı",
-   "nedir": "YENİ BİR YOL AÇILDI: derin bir LFA zincirinden sonra oyun sana henüz sahip olmadığın bir doktrin satırını tanıtır.",
+   "nedir": "YENİ BİR YOL AÇILDI: derin bir LFA zincirinden sonra oyun sana henüz sahip olmadığın bir doktrin hattını tanıtır.",
    "nasil": [
     "Ancient ya da Primal bir zincir kapandıktan birkaç saniye sonra gelir; LFA ekranında asla.",
-    "Her satır için bir kez, o satırın imza sesiyle.",
-    "HATTI KEŞFET Item Terminal'i satırın amiral parçasında açar; ŞİMDİ DEĞİL kapatır. Süre yok."
+    "Her hat için bir kez, o hattın imza sesiyle.",
+    "HATTI KEŞFET Item Terminal'i hattın amiral parçasında açar; ŞİMDİ DEĞİL kapatır. Süre yok."
    ],
-   "prototip": "Cihazda oynar; satırlar Bushidō, Tempest ve Tetsu."
+   "prototip": "Cihazda oynar; hatlar Bushidō, Tempest ve Tetsu."
   },
   "overlay.doctrine": {
    "baslik": "Doktrin töreni",
-   "nedir": "THE PATH IS WORN: kuşandıkların doktrin satırını değiştirince oynar.",
+   "nedir": "THE PATH IS WORN: kuşandıkların doktrin hattını değiştirince oynar.",
    "nasil": [
-    "ARTIK … YOLUNDASIN satırı adlandırır; unvan beş parçanın hepsine sahip olunca görünür.",
-    "Her satırın kendi imza sesi var: Bushidō taiko, Tempest davul, Tetsu örs."
+    "ARTIK … YOLUNDASIN hattı adlandırır; unvan beş parçanın hepsine sahip olunca görünür.",
+    "Her hattın kendi imza sesi var: Bushidō taiko, Tempest davul, Tetsu örs."
    ],
-   "prototip": "Kuşanınca oynar; satır kuşandıklarından okunur."
+   "prototip": "Kuşanınca oynar; hat kuşandıklarından okunur."
   },
   "overlay.setcompletion": {
    "baslik": "Set tamamlama",
-   "nedir": "SET COMPLETE: bir doktrin satırının beş parçasına da sahipsin.",
+   "nedir": "SET COMPLETE: bir doktrin hattının beş parçasına da sahipsin.",
    "nasil": [
-    "Satırın imza sesi, ardından kazanç sesi.",
+    "Hattın imza sesi, ardından kazanç sesi.",
     "Unvan kazanıldı: profilinde duracak. Her set için bir kez."
    ],
    "prototip": "Sahip olduğun parçaları oyun sunucusunda sayar; kuşanman gerekmez."

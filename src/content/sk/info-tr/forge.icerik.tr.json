@@ -7,12 +7,12 @@
    "baslik": "Reforge tarifi",
    "nedir": "Klavyede ya da Master'ında: gold + sanal $ + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı.",
    "nasil": [
-    "Boost Scroll yoksa başarı şansı düşer. İhtimaller her vuruştan önce gösterilir.",
+    "Boost Scroll yoksa başarı şansı düşer. Oranlar her vuruştan önce gösterilir.",
     "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler ve maliyetler harcanır.",
     "Her + 0,1x ekler. Bandın sonunda klavye onun yerine bir üst kademeye dönüşür.",
     "Standard'ın 10 seviyesi KEYS istemez. Paragon dönüşümünden itibaren her adım KEYS de ister."
    ],
-   "prototip": "Boost Scroll'suz ihtimaller: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar."
+   "prototip": "Boost Scroll'suz oranlar: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. İlk adım 10 gold ve $100, sonra her adımda %0,25 daha. Oyun sunucusu bedeli alır, zarı atar ve sonucu tek adımda yazar."
   },
   "forge.boost": {
    "baslik": "Boost Scroll",
@@ -34,14 +34,14 @@
   },
   "forge.chance": {
    "baslik": "Başarı şansı",
-   "nedir": "Bu vuruşun başarma olasılığı; vurmadan önce gösterilir.",
+   "nedir": "Bu vuruşun başarı şansı; vurmadan önce gösterilir.",
    "nasil": [
     "Klavyede ya da Master'ında Boost Scroll onu %100 yapar; başka her eşyada her Boost Scroll 5 puan ekler, en çok 5.",
     "Boost Scroll yoksa şans kademeye bağlıdır; dönüşümlerin kendi şansı vardır.",
     "Klavyede ya da Master'ında doğrulanabilir zar 0 ile 9.999 arasında bir sayı atar: %90'da 9.000'in altındaki her atış başarılıdır.",
     "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler ve maliyetler harcanır."
    ],
-   "prototip": "Boost Scroll'suz klavye ve Master ihtimalleri: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge ihtimallerini aynen korur."
+   "prototip": "Boost Scroll'suz klavye ve Master oranları: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge oranlarını aynen korur."
   },
   "forge.keys": {
    "baslik": "Reforge'da KEYS",
@@ -105,7 +105,7 @@
    "nedir": "Art arda başarılı vuruşlar örsü ısıtır.",
    "nasil": [
     "Ateş her başarıyla büyür, bir başarısızlıkta söner.",
-    "Yalnız görsel: efektler ihtimalleri asla değiştirmez."
+    "Yalnız görsel: efektler oranları asla değiştirmez."
    ],
    "prototip": "Şu anki başarı serini sayar."
   },

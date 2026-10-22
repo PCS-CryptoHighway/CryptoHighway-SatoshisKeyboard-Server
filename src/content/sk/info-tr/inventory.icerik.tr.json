@@ -45,7 +45,7 @@
    ]
   },
   "inventory.slots": {
-   "baslik": "Ekipman yuvaları",
+   "baslik": "Teçhizat yuvaları",
    "nedir": "Sistem istediğin kadar yuvayı destekler; yalnız dolu olanlar gösterilir.",
    "nasil": [
     "Kilitli, boş bir yuva eksik bir şey gibi okunur; bu yüzden çizilmez.",
