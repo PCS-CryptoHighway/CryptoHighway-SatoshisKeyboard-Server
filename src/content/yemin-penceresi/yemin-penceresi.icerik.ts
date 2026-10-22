@@ -604,7 +604,7 @@ export const SEBEP_METNI: Record<OkunmamaSebebi, { en: string; tr: string }> = {
   },
   ORTA_UC_KIRILDI: {
     en: 'Gear changed inside the window. The two ends no longer describe one run.',
-    tr: 'Pencerenin içinde kuşanım değişti. İki uç artık tek bir koşuyu anlatmıyor.',
+    tr: 'Pencerenin içinde teçhizat değişti. İki uç artık tek bir koşuyu anlatmıyor.',
   },
 };
 
