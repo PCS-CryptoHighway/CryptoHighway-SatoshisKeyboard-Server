@@ -1,0 +1,30 @@
+REFORGE BİRLEŞMESİ 412 — mutasyon karnesi 2026-10-22T22:57:09Z
+nöbet: tests/refinement/reforge-birlesme-koken-412.test.ts  ·  koşum: scripts/test-izole.sh (geçici DB, bitince silinir)
+
+M0       Tests:       5 passed, 5 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban yeşil olmalı
+
+M1       Tests:       2 failed, 3 passed, 5 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: R1 / R1 İLAN — nakit kopya kazanılmış yığında saklanamaz
+        kırılan: 🔴 R1 NAKİT SAKLANAMAZ: PURCHASE +0 kazanılmış +1 yığınına katılınca yığın PURCHASE olur ve aktarılamaz | 🔴 R1 İLAN: birleşik yığın pazar ilanı geçidinde de (createStoreItem) reddedilir
+        alınan: "EARNED" | "HttpError: Unauthorized"
+
+M2       Tests:       1 failed, 4 passed, 5 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: R2 — kazanılmış kanıt satın alınmış yığında silinemez
+        kırılan: 🔴 R2 KANIT SİLİNMEZ: EARNED_RANK +0 PURCHASED_GOLD +1 yığınına katılınca iz EARNED_RANK olur
+        alınan: "PURCHASED_GOLD"
+
+M3       Tests:       1 failed, 4 passed, 5 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: K3 — köken yalnız kısıtlayıcıya gider, PURCHASE yığın GEVŞEMEZ
+        kırılan: 🔴 K3 TERS KURAL: EARNED kopya PURCHASE yığına katılınca yığın GEVŞEMEZ, güçlü iz AŞAĞI İNMEZ
+        alınan: "EARNED"
+
+M4       Tests:       2 failed, 3 passed, 5 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: K3 — iz yalnız yukarı; düz yazım güçlü izi AŞAĞI indirir
+        kırılan: 🔴 K3 TERS KURAL: EARNED kopya PURCHASE yığına katılınca yığın GEVŞEMEZ, güçlü iz AŞAĞI İNMEZ | 🔴 R1 NAKİT SAKLANAMAZ: PURCHASE +0 kazanılmış +1 yığınına katılınca yığın PURCHASE olur ve aktarılamaz
+        alınan: "GRANT_SUB" | "PURCHASED_GOLD"
+
+KONTROL  Tests:       5 passed, 5 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonlar geri alındı, ağaç temiz
+
+SONUÇ: 4/4 mutasyon kendi yasasını kırdı.
