@@ -411,7 +411,8 @@ describe('Blok 405 · paylaşılan test DB\'si', () => {
         status: 'ACTIVE',
         active: true,
         startsAt: new Date('2026-08-01T00:00:00Z'),
-        endsAt: new Date('2026-12-01T00:00:00Z'),
+        // SIMDI'de (2026-08-19) ACTIVE, bugüne göre geçmiş: `sk-saat-test` S6 ileri sabit tarihi yasaklar.
+        endsAt: new Date('2026-09-30T00:00:00Z'),
       } as any,
     });
     expect(await denetle()).toEqual([]);
