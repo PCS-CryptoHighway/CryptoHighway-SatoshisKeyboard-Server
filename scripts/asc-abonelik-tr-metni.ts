@@ -53,7 +53,7 @@ export const SINIR = { ad: 30, aciklama: 55 } as const;
 export const TR_METIN: Record<string, { ad: string; aciklama: string }> = {
   'com.cryptohighway.sub.basic': {
     ad: 'Basic',
-    aciklama: 'Aylık Gold, döküm parşömeni ve başlangıç eşyası.',
+    aciklama: 'Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.',
   },
   'com.cryptohighway.sub.premium': {
     ad: 'Premium',

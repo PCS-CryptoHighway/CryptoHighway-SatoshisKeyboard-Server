@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-22 · Söz 377 eki — onay 78 §L (8/8 ONAY → defter 0) + §D-1 ASC Basic (orkestra KARARI, KARAR 57 f · 105 d · 113) · dal `sk-server-soz-377` · orkestra local_571a6c0f
+- `tools/nobet/soz377-onaysiz-tr.txt` 6 satır çıktı (`DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md` §L) → `soz-377` D1 boş + ONAYLI ters kural (7 satır; dönerse 🔴).
+- ASC `TR_METIN` basic «Aylık Gold, döküm parşömeni ve başlangıç eşyası.» → «Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.» (51/55; okuyanın baytıyla Python eşit → defter 0, orkestra kuralı 10-22). A1 basic çapası · A2 «parşömen» · «döküm» 0. Premium «tüm» ve EN değişmedi. Canlı yazım M8/M9.
+- Mutasyon **17/17** (15 kırmızı kendi testinde + 2 kontrol) · soz-377 + abonelik-tr-metni 27/27.
+
 ## 2026-10-22 · Söz 377 — hukuki metin + ASC abonelik TR metni «teçhizat» (DERSLER KARAR 118 a, b + ek m · 96 · 104 a · 105 e) · dal `sk-server-soz-377`, worktree `../Server-soz-377`, taban **16c91987** (`origin/sk`) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ** (ff orkestrada)
 - **Yetki:** Reader 10-22 15:2x hukuki ve App Store metnini orkestraya verdi (kart `ORKESTRA-DURUM.md` satır 4); onay 76 §D-3 + §D-6.
 - **Söz (eski → yeni, EN değişmedi):** feragat TR `firstLaunch` «— Gold, ekipman ve eşyalar;» → «— Gold, teçhizat ve eşyalar;» · aynı feragat «(eşit seviye kurban + 5 Boost Scroll)» → «(aynı seviye feda + 5 Boost Scroll)» (KARAR 96 + 104 a; iOS `fallbackTR` aynası aynı turda) · koşullar TR §5 «oyun-içi Gold, ekipman ve eşya gibi» → «oyun-içi Gold, teçhizat ve eşya gibi» · ASC `TR_METIN` premium «Aylık Gold ve tüm temel ekipman seti.» → «Aylık Gold ve tüm taban teçhizat seti.» (38/55) · pro «Aylık Gold, Paragon ekipman ve iki master.» → «Aylık Gold, Paragon teçhizat ve iki Master.» (43/55) · ultimate «… her master.» → «… her Master.» (40/55; 105 e aynı rol). Basic «döküm parşömeni» (EN forge scrolls) kararsız, dokunulmadı.

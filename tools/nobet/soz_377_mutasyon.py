@@ -12,7 +12,10 @@ dönerse ya da EN eşi değişirse nöbet bunu SÖYLEMELİ. Her mutasyon KENDİ 
   M9  ASC pro «Master» → «master»                                 → A1
   M10 ASC basic'e «ekipman» (çapa dışı satır)                     → A2
   M11 ASC basic 56 karakter (Apple sınırı)                        → A2
-  M12 yazan defterden satır çıkarır (KARAR 81 c)                  → D1
+  M12 onaylı satır deftere döner (ters kural, onay 78)            → D1
+  M13 defterde fazla satır                                        → D1
+  M14 basic yine «döküm parşömeni» (onay 78 §D-1)                 → A1
+  M15 TR açıklamada «parşömen»                                    → A2
 KONTROL: yeşil KALMALI — K1 yorumda «ekipman» · K2 TR dizede «kurbağa» (ayrı sözcük).
 Koşum:  DATABASE_URL=<…_test> REDIS_URL=<kendi Redis'in> python3 tools/nobet/soz_377_mutasyon.py
 Ortam:  `.env.test` OKUNMAZ; jest süreç ortamını kullanır (test DB kilidi `_test` adı ister).
@@ -46,11 +49,19 @@ MUTASYONLAR = [
     ("M8 ASC premium taban → temel", ASC, "'Aylık Gold ve tüm taban teçhizat seti.'", "'Aylık Gold ve tüm temel teçhizat seti.'", r"A1 çapa"),
     ("M9 ASC pro Master → master", ASC, "'Aylık Gold, Paragon teçhizat ve iki Master.'", "'Aylık Gold, Paragon teçhizat ve iki master.'", r"A1 çapa"),
     ("M10 ASC basic'e ekipman", ASC,
-     "'Aylık Gold, döküm parşömeni ve başlangıç eşyası.'", "'Aylık Gold, döküm parşömeni ve başlangıç ekipmanı.'", r"A2 tarama"),
+     "'Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.'", "'Aylık Gold, Boost ve Copy Scroll, başlangıç ekipmanı.'", r"A2 tarama"),
     ("M11 ASC basic 56 karakter", ASC,
-     "'Aylık Gold, döküm parşömeni ve başlangıç eşyası.'", "'Aylık Gold, döküm parşömeni ve başlangıç eşyası. Her ay..'", r"A2 tarama"),
-    ("M12 yazan defterden satır çıkarır (KARAR 81 c)", F("tools/nobet/soz377-onaysiz-tr.txt"),
-     "legal.route.ts TERMS_TR 5. kosullar.5\n", "", r"D1 defter"),
+     "'Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.'", "'Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası. Heyy'", r"A2 tarama"),
+    ("M12 onaylı satır deftere döner (ters kural)", F("tools/nobet/soz377-onaysiz-tr.txt"),
+     "defter boş; soz-377 D1 ONAYLI ters kural (satır dönerse 🔴).\n",
+     "defter boş; soz-377 D1 ONAYLI ters kural (satır dönerse 🔴).\nlegal.route.ts TERMS_TR 5. kosullar.5\n", r"D1 defter"),
+    ("M13 defterde fazla satır", F("tools/nobet/soz377-onaysiz-tr.txt"),
+     "defter boş; soz-377 D1 ONAYLI ters kural (satır dönerse 🔴).\n",
+     "defter boş; soz-377 D1 ONAYLI ters kural (satır dönerse 🔴).\nmut.fazla\n", r"D1 defter"),
+    ("M14 basic yine «döküm parşömeni» (§D-1)", ASC,
+     "'Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.'", "'Aylık Gold, döküm parşömeni ve başlangıç eşyası.'", r"A1 çapa"),
+    ("M15 ultimate'a «parşömen» (A2 tarama)", ASC,
+     "'Final: aylık Gold, her eşya, her Master.'", "'Final: aylık Gold, her eşya, her parşömen.'", r"A2 tarama"),
     ("K1 KONTROL yorumda ekipman", FERAGAT,
      "export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {",
      "// eski söz: ekipman\nexport const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {", None),

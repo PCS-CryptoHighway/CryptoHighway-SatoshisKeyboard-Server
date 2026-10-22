@@ -1,4 +1,4 @@
-# soz_377_mutasyon.py · 2026-10-22 · dal sk-server-soz-377 (taban 16c91987) · test DB cryptohighway_sk_soz377_test + kendi Redis 6577
+# soz_377_mutasyon.py · 2026-10-22 · dal sk-server-soz-377 · onay 78 §L (defter 0, ters kural) + §D-1 basic · test DB cryptohighway_sk_soz377_test + kendi Redis 6577
 🔴 yakalandı · M1 feragat TR teçhizat → ekipman (H1 çapa) 
 🔴 yakalandı · M2 feragat TR feda → eşit seviye kurban (H2 çapa) 
 🔴 yakalandı · M3 koşullar TR teçhizat → ekipman (H3 çapa) 
@@ -10,7 +10,10 @@
 🔴 yakalandı · M9 ASC pro Master → master (A1 çapa) 
 🔴 yakalandı · M10 ASC basic'e ekipman (A2 tarama) 
 🔴 yakalandı · M11 ASC basic 56 karakter (A2 tarama) 
-🔴 yakalandı · M12 yazan defterden satır çıkarır (KARAR 81 c) (D1 defter) 
+🔴 yakalandı · M12 onaylı satır deftere döner (ters kural) (D1 defter) 
+🔴 yakalandı · M13 defterde fazla satır (D1 defter) 
+🔴 yakalandı · M14 basic yine «döküm parşömeni» (§D-1) (A1 çapa) 
+🔴 yakalandı · M15 ultimate'a «parşömen» (A2 tarama) (A2 tarama) 
 ✅ yeşil kaldı · K1 KONTROL yorumda ekipman 
 ✅ yeşil kaldı · K2 KONTROL TR dizede kurbağa 
-14/14 · geri alma sonrası ✅
+17/17 · geri alma sonrası ✅

@@ -7,9 +7,6 @@
 # asc.premium      : «Aylık Gold ve tüm temel ekipman seti.» → «Aylık Gold ve tüm taban teçhizat seti.»
 # asc.pro          : «Aylık Gold, Paragon ekipman ve iki master.» → «Aylık Gold, Paragon teçhizat ve iki Master.»
 # asc.ultimate     : «Final: aylık Gold, her eşya, her master.» → «Final: aylık Gold, her eşya, her Master.»
-disclaimer.config.ts DEFAULT_DISCLAIMERS_TR.firstLaunch feragat.abonelik
-disclaimer.config.ts DEFAULT_DISCLAIMERS_TR.firstLaunch feragat.reforge
-legal.route.ts TERMS_TR 5. kosullar.5
-asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.premium
-asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.pro
-asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.ultimate
+# Onay 78 (DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md §A/§L): 6/6 ONAY — defter boş; soz-377 D1 ONAYLI ters kural (satır dönerse 🔴).
+# Onay 78 §D-1 (orkestra KARARI, KARAR 57 f · 105 d · 113): asc.basic «Aylık Gold, döküm parşömeni ve başlangıç eşyası.» →
+#   «Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.» (51/55) — okuyanın baytı, yazılan bayt eşit → defter 0 (orkestra kuralı 10-22).

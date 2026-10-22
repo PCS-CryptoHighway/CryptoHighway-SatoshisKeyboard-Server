@@ -14,7 +14,9 @@
  *  A1 ÇAPA — ASC TR metni premium «Aylık Gold ve tüm taban teçhizat seti.» · pro «Aylık Gold, Paragon teçhizat ve iki Master.»
  *     · ultimate «Final: aylık Gold, her eşya, her Master.» (105 e: Master tek biçim, büyük).
  *  A2 TARAMA — dört TR açıklamada «ekipman» 0 · «temel» 0 (118 b) · küçük «master» 0 (105 e); her biri ≤ 55 karakter.
- *  D1 DEFTER — `tools/nobet/soz377-onaysiz-tr.txt` = onay bekleyen 6 satır (KARAR 81 c: yazan çıkarmaz, onay 78 başka göz).
+ *  D1 DEFTER — `tools/nobet/soz377-onaysiz-tr.txt` boş: onay 78 (`DENETIM-TR-ONAY-78-HUKUKI-2026-10-22.md`) 8/8 ONAY;
+ *     ters kural — onaylı 7 Server satırı deftere dönerse 🔴. Basic (§D-1 orkestra KARARI, KARAR 57 f · 105 d · 113)
+ *     okuyanın baytıyla yazıldı → defter 0. A2 «parşömen» · «döküm» 0 (eşya adı Boost/Copy Scroll EN kalır).
  *
  * Karşılaştırma `toLocaleLowerCase('tr')`; sözcük başı `\p{L}` ile (JS `\b` Türkçe harfi tanımaz).
  * Saf test: veritabanı, Redis ve ağ yok. ASC betiği yalnız modül olarak okunur, hiçbir şey yazmaz.
@@ -32,11 +34,13 @@ const FERAGAT_TR = DEFAULT_DISCLAIMERS_TR.firstLaunch.body;
 const FERAGAT_EN = DEFAULT_DISCLAIMERS.firstLaunch.body;
 const KOSUL_TR_5 = TERMS_TR.find((s) => s.number === '5.')?.content ?? '';
 const KOSUL_EN_5 = TERMS_EN.find((s) => s.number === '5.')?.content ?? '';
-/** Onay 78 bekleyen satırlar — onay okuması satırı defterden VE buradan çıkarır (yazan çıkarmaz). */
-const DEFTER_BEKLENEN = [
+/** Onay 78 (8/8 ONAY, §L) — defter boş. Ters kural: onaylı satır deftere DÖNMEZ (dönerse 🔴). */
+const DEFTER_BEKLENEN: string[] = [];
+const ONAYLI = [
   'disclaimer.config.ts DEFAULT_DISCLAIMERS_TR.firstLaunch feragat.abonelik',
   'disclaimer.config.ts DEFAULT_DISCLAIMERS_TR.firstLaunch feragat.reforge',
   'legal.route.ts TERMS_TR 5. kosullar.5',
+  'asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.basic',
   'asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.premium',
   'asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.pro',
   'asc-abonelik-tr-metni.ts TR_METIN com.cryptohighway.sub.ultimate',
@@ -78,15 +82,16 @@ describe('SÖZ 377 — hukuki metin + ASC TR metni', () => {
     expect(ihlal).toEqual([]);
   });
 
-  it('A1 çapa: ASC TR premium + pro + ultimate açıklaması bayt bayt', () => {
+  it('A1 çapa: ASC TR basic + premium + pro + ultimate açıklaması bayt bayt', () => {
+    expect(TR_METIN['com.cryptohighway.sub.basic'].aciklama).toBe('Aylık Gold, Boost ve Copy Scroll, başlangıç eşyası.');
     expect(TR_METIN['com.cryptohighway.sub.premium'].aciklama).toBe('Aylık Gold ve tüm taban teçhizat seti.');
     expect(TR_METIN['com.cryptohighway.sub.pro'].aciklama).toBe('Aylık Gold, Paragon teçhizat ve iki Master.');
     expect(TR_METIN['com.cryptohighway.sub.ultimate'].aciklama).toBe('Final: aylık Gold, her eşya, her Master.');
   });
 
-  it('A2 tarama: dört TR açıklamada «ekipman» · «temel» · küçük «master» 0; her biri ≤ 55', () => {
+  it('A2 tarama: dört TR açıklamada «ekipman» · «temel» · «parşömen» · «döküm» · küçük «master» 0; her biri ≤ 55', () => {
     const ihlal = Object.entries(TR_METIN).flatMap(([pid, m]) => [
-      ...(['ekipman', 'temel'].filter((s) => sozVar(m.aciklama, s)).map((s) => `${pid}: ${s}`)),
+      ...(['ekipman', 'temel', 'parşömen', 'döküm'].filter((s) => sozVar(m.aciklama, s)).map((s) => `${pid}: ${s}`)),
       ...(/(?<![\p{L}_])master/u.test(m.aciklama) ? [`${pid}: küçük master`] : []),
       ...([...m.aciklama].length > 55 ? [`${pid}: ${[...m.aciklama].length} > 55`] : []),
     ]);
@@ -94,9 +99,10 @@ describe('SÖZ 377 — hukuki metin + ASC TR metni', () => {
     expect(ihlal).toEqual([]);
   });
 
-  it('D1 defter: onay 78 bekleyen 6 satır defterde, fazlası yok', () => {
+  it('D1 defter: onay 78 sonrası boş; onaylı satır deftere dönmez (ters kural)', () => {
     const defter = readFileSync(join(__dirname, '../../tools/nobet/soz377-onaysiz-tr.txt'), 'utf8')
       .split('\n').map((s) => s.split('#')[0].trim()).filter(Boolean);
+    expect(defter.filter((s) => ONAYLI.includes(s))).toEqual([]);
     expect([...defter].sort()).toEqual([...DEFTER_BEKLENEN].sort());
   });
 });
