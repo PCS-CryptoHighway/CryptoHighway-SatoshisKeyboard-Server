@@ -3,6 +3,7 @@ import redisClient from '../../core/config/redis';
 import logger from '../../core/config/logger';
 import { ILAN_EDILEN_COINLER, type IlanEdilenCoin } from './coin-kapsami';
 import { coinFiyatKaynagi, type CoinFiyatKaynagi } from '../marketplace/coin-fiyati';
+import { TICK_RETENTION } from './binance.service';
 
 const COINGECKO_BASE = 'https://api.coingecko.com/api/v3';
 const CACHE_TTL = 30; // 30 saniye cache
@@ -101,11 +102,20 @@ export async function getChart(symbol: string, interval: string = '1D'): Promise
 }
 
 /**
- * Redis tick history'den fiyat çek
+ * Redis tick history'den fiyat çek — YALNIZ saklama penceresi `[şimdi − TICK_RETENTION, şimdi]`.
+ *
+ * Blok 256 (DERSLER KARAR 97, Denetim 254 §B): eski noktalar kümeden yalnız YENİ
+ * tik yazılırken silinir (`binance.service` `zRemRangeByScore`). Akış durursa
+ * küme donar; tamamını (`0, -1`) okumak saatler önceki eğriyi "son 2 saat" diye
+ * verirdi. Pencere sunucunun tek saklama tablosundan okunur; boşsa `[]` döner ve
+ * istemci OFFLINE yazar. Yanıt biçimi aynı.
  */
 async function getTickHistory(symbol: string, interval: TickInterval): Promise<number[][]> {
   const key = `market:ticks:${symbol}:${interval}`;
-  const ticks = await redisClient.zRangeWithScores(key, 0, -1);
+  const simdi = Date.now();
+  const ticks = await redisClient.zRangeWithScores(key, simdi - TICK_RETENTION[interval] * 1000, simdi, {
+    BY: 'SCORE',
+  });
 
   return ticks.map(({ value }) => {
     const [tsStr, priceStr] = value.split(':');

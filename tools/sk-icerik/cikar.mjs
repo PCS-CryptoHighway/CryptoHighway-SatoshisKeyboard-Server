@@ -72,6 +72,7 @@ import { fileURLToPath, pathToFileURL } from 'node:url';
 
 import { kapsamUygula } from './kapsam.mjs';
 import { kaynakUygula } from './urun-kaynak.mjs';
+import { canliDilUygula } from './urun-canli-dil.mjs';
 import { duzeltmeleriUygula } from './dogruluk.mjs';
 import { katalogMarkala, markala } from './marka.mjs';
 
@@ -348,6 +349,9 @@ async function main() {
   // SOR-J (Blok 180): okunmayan kaynak `urun`da yalnız plan + rol adıyla; kapsamdan SONRA.
   const kaynak = kaynakUygula(katalog);
   for (const b of kaynak.bayat) console.error(`  ✕ bayat kaynak satırı: ${b} (urun-kaynak.mjs \`once\` tutmuyor)`);
+  // Canlı dil (Blok 222, KARAR 52): `urun`da "simulated" yok; SOR-J'den SONRA.
+  const canli = canliDilUygula(katalog);
+  for (const b of canli.bayat) console.error(`  ✕ bayat canlı dil satırı: ${b} (urun-canli-dil.mjs \`once\` tutmuyor)`);
 
   // 2.0 EK SAYFALARI (M2 · S2-b, 2026-09-28): prototipte OLMAYAN, 2.0'ın kendi
   // kodu doğunca yazılan sayfalar. Her sayfa `tools/sk-icerik/ek/<id>.json`
@@ -393,6 +397,8 @@ async function main() {
     kapsamAlan: kapsam.uygulanan,
     // SOR-J kararının değiştirdiği ürün satırı (Blok 180; `urun-kaynak.mjs`).
     kaynakAlan: kaynak.uygulanan,
+    // Canlı dil kararının değiştirdiği ürün satırı (Blok 222; `urun-canli-dil.mjs`).
+    canliDilAlan: canli.uygulanan,
     duzeltilenAlan: uygulanan,
     // KARAR 91 (Blok 206): kıvrık kesmesi düzlenen sayfa.
     kesmeSayfa,
@@ -406,7 +412,7 @@ async function main() {
 
   if (denetle) {
     // Nöbet kipi: diskteki katalog bugünkü çıkarımla aynı mı?
-    let fark = bayat.length + el.hatalar.length + kapsam.bayat.length + kaynak.bayat.length;
+    let fark = bayat.length + el.hatalar.length + kapsam.bayat.length + kaynak.bayat.length + canli.bayat.length;
     for (const [grup, kayitlar] of Object.entries(katalog)) {
       const yol = join(CIKTI, 'info', `${grup}.icerik.json`);
       if (!existsSync(yol)) { console.error(`  ✕ eksik: info/${grup}.icerik.json`); fark++; continue; }
@@ -423,7 +429,7 @@ async function main() {
       console.error('  ✕ bayat: info/index.json');
       fark++;
     }
-    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, bayatKapsam: kapsam.bayat.length, bayatKaynak: kaynak.bayat.length, elYazisiHata: el.hatalar.length, fark }));
+    process.stdout.write(JSON.stringify({ ...ozet, bayatDuzeltme: bayat.length, bayatKapsam: kapsam.bayat.length, bayatKaynak: kaynak.bayat.length, bayatCanliDil: canli.bayat.length, elYazisiHata: el.hatalar.length, fark }));
     process.exit(fark === 0 ? 0 : 1);
   }
 
@@ -437,6 +443,10 @@ async function main() {
   }
   if (kaynak.bayat.length) {
     console.error(`🔴 ${kaynak.bayat.length} bayat kaynak satırı — katalog YAZILMADI (urun-kaynak.mjs'i yeniden karşılaştır)`);
+    process.exit(1);
+  }
+  if (canli.bayat.length) {
+    console.error(`🔴 ${canli.bayat.length} bayat canlı dil satırı — katalog YAZILMADI (urun-canli-dil.mjs'i yeniden karşılaştır)`);
     process.exit(1);
   }
   if (el.hatalar.length) {
