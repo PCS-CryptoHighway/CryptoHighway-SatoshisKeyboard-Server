@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "b6ae46b14f6ee20584a57b84d73123c311a183b6",
-   "dal": "b6ae46b1",
+   "commit": "07948ab5790f434ddd7ba615691d0db62ab70f2c",
+   "dal": "07948ab5",
    "kirli": false,
-   "tarih": "2026-10-08"
+   "tarih": "2026-10-22"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -29,9 +29,10 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1017,
+  "anahtar": 1044,
   "grup": {
-   "bar": 6,
+   "bar": 9,
+   "deneme": 22,
    "birim": 3,
    "cekmece": 99,
    "pending": 1,
@@ -47,7 +48,7 @@
    "arcade": 49,
    "events": 23,
    "rozet": 6,
-   "terminal": 129,
+   "terminal": 131,
    "klavye": 1,
    "zaman": 1,
    "ajan": 131,
@@ -76,6 +77,38 @@
    "train:p02.olcum": "p1"
   },
   "yerTutucu": {
+   "deneme:acilim.aria": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "deneme:acilim.dakika": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
+   "deneme:acilim.kalan": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "deneme:bitis.aiarti": {
+    "en": [
+     "%d"
+    ],
+    "tr": [
+     "%d"
+    ]
+   },
    "iz:sonOlcum": {
     "en": [
      "%@"
@@ -324,6 +357,26 @@
     "tr": [
      "%@",
      "%d"
+    ]
+   },
+   "terminal:grafik.sonGorulen": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
+    ]
+   },
+   "terminal:sonGorulenOnce": {
+    "en": [
+     "%@",
+     "%@"
+    ],
+    "tr": [
+     "%@",
+     "%@"
     ]
    },
    "terminal:sonGorulenKisa": {

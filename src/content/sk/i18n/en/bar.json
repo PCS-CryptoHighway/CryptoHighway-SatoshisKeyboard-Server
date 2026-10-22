@@ -2,6 +2,9 @@
  "menu": "Menu",
  "me": "Me",
  "guide": "GUIDE",
+ "trial": "TRIAL",
+ "trial.ends": "TRIAL ENDS",
+ "trial.aria": "Your first 30 minutes",
  "day": "Day",
  "notifications": "Notifications",
  "chat": "Chat"

@@ -179,6 +179,14 @@ describe('Blok 366 P · keeper = koruyucu (KARAR 59 g; overlay.throne + sozluk.k
     const defter = JSON.parse(fs.readFileSync(path.join(SK, 'info-tr-onay.json'), 'utf8'));
     expect(defter.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
     expect(defter.onaysiz.tr).not.toContain('overlay:overlay.throne.nedir');
+    // Blok 372 (KARAR 58 b + 57) ⓘ `wallet.activity` nasil[0] «reforge bedelleri» → «Quantum Reforge vuruşları» yazdı;
+    // yazan onaylamaz (KARAR 81 c); onay 72 (`DENETIM-TR-ONAY-72-SERVER-2026-10-16.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt + mühür `soz-372` W1 · W3; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(defter.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
+    // Blok 372 (KARAR 116 f) ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri» → «Doktrin hattından relic» yazdı;
+    // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(defter.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
     expect(defter.onaysiz.tr).toEqual([]);
     expect(defter.muhur.tr['overlay:overlay.throne.nasil[0]']).toBe('b041d6dab5b2');
     expect(defter.muhur.tr['overlay:overlay.throne.nedir']).toBe('c9fd6a97fb5a');

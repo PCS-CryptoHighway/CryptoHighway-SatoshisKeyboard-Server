@@ -2,6 +2,8 @@
  "grafik.baslik": "{{p1}} / USDT · 1 MIN",
  "sonGorulen": "last seen {{p1}} · {{p2}} s",
  "grafik.canliYok": "OFFLINE · no live price",
+ "grafik.sonGorulen": "OFFLINE · last seen {{p1}} · {{p2}} ago",
+ "sonGorulenOnce": "last seen {{p1}} · {{p2}} ago",
  "grafik.bekliyor": "Loading the chart…",
  "grafik.cizimYok": "CHART OFFLINE · live price above",
  "sonGorulenKisa": "last seen · {{p1}} s",

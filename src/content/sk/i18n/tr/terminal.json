@@ -2,6 +2,8 @@
  "grafik.baslik": "{{p1}} / USDT · 1 DK",
  "sonGorulen": "son görülen {{p1}} · {{p2}} sn",
  "grafik.canliYok": "ÇEVRİMDIŞI · canlı fiyat yok",
+ "grafik.sonGorulen": "ÇEVRİMDIŞI · son görülen {{p1}} · {{p2}} önce",
+ "sonGorulenOnce": "son görülen {{p1}} · {{p2}} önce",
  "grafik.bekliyor": "Grafik yükleniyor…",
  "grafik.cizimYok": "GRAFİK ÇEVRİMDIŞI · canlı fiyat üstte",
  "sonGorulenKisa": "son görülen · {{p1}} sn",
