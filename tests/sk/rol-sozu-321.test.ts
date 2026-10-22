@@ -125,8 +125,10 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
     // (onaylı bayt `rol-366` P1 + mühür P4; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('overlay:overlay.throne.nasil[0]');
     // Blok 372 (KARAR 58 b + 57) ⓘ `wallet.activity` nasil[0] «reforge bedelleri» → «Quantum Reforge vuruşları» yazdı;
-    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 72 okur (bayt + mühür `soz-372` W1 · W3)
-    expect(d.onaysiz.tr).toEqual(['wallet:wallet.activity.nasil[0]']);
+    // yazan onaylamaz (KARAR 81 c); onay 72 (`DENETIM-TR-ONAY-72-SERVER-2026-10-16.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt + mühür `soz-372` W1 · W3; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
+    expect(d.onaysiz.tr).toEqual([]);
     expect(json('index.json').i18n.onaysiz.tr).not.toContain('m3:piyasa.board.bos');
     // Blok 366 (KARAR 59 g) i18n `ajan:sozluk.keeper` TR «sahibinin» → «koruyucunun» yazdı; onay 66 (başka göz) ONAY → defter yine boş
     // (`rol-366` P2 · P4)

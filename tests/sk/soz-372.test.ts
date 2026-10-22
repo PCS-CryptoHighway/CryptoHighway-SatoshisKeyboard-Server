@@ -28,7 +28,8 @@
  *
  *  W1 BAYT — EN + TR nasil[0] yeni bayt; eski söz ⓘ'de 0.
  *  W2 ETİKET — ⓘ'nin andığı söz etiketin kökünü taşır (EN çoğul -s, TR çoğul -ları).
- *  W3 DEFTER — yazan onaylamaz (KARAR 81 c): satır ⓘ onaysız defterinde, mühür = değer; onay 72 okur.
+ *  W3 DEFTER — yazan onaylamaz (KARAR 81 c); onay 72 (`DENETIM-TR-ONAY-72-SERVER-2026-10-16.md` §A #1, başka göz)
+ *     ONAY → satır defterden çıktı; ters kural: satır deftere geri yazılırsa kırmızı, mühür = onaylı değer.
  *
  * Saf test: veritabanı ve Redis yok.
  */
@@ -246,9 +247,10 @@ describe('Blok 372 (B) · ⓘ wallet.activity reforge sözü = etiketin sözü �
     );
   });
 
-  it('W3 yazan onaylamaz: satır ⓘ onaysız defterinde, mühür = değer (onay 72 okur)', () => {
+  it('W3 onay 72 §A #1 ONAY: satır ⓘ defterinde değil (ters kural), mühür = onaylı değer', () => {
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
-    expect(d.onaysiz.tr).toEqual(['wallet:wallet.activity.nasil[0]']);
+    expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
+    expect(d.onaysiz.tr).toEqual([]);
     const muhur = crypto.createHash('sha256').update(YENI.tr, 'utf8').digest('hex').slice(0, 12);
     expect(d.muhur.tr['wallet:wallet.activity.nasil[0]']).toBe(muhur);
   });

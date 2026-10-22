@@ -8,7 +8,7 @@
 ✅ M8 ölü istisna: gerekçe satırı düzelir, ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M9 ⓘ EN nasil[0] "reforge costs"a döner · beklenen kırmızı ['cuzdan', 'soz'] · ölçülen ['cuzdan', 'soz']
 ✅ M10 ⓘ TR nasil[0] «reforge bedelleri»ne döner · beklenen kırmızı ['cuzdan', 'defter', 'soz'] · ölçülen ['cuzdan', 'defter', 'soz']
-✅ M11 TERS KURAL: yazan kendi satırını onaylar (ⓘ defteri boşalır) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M11 TERS KURAL: onay 72'nin onayladığı satır ⓘ defterine geri yazılır · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ M12 TR ⓘ etiket sözünden sapar («Quantum Reforge bedelleri») · beklenen kırmızı ['cuzdan', 'defter', 'soz'] · ölçülen ['cuzdan', 'defter', 'soz']
 ✅ M13 EN ⓘ etiket sözünden sapar ("Quantum Reforge costs") · beklenen kırmızı ['cuzdan', 'soz'] · ölçülen ['cuzdan', 'soz']
 ✅ C1 KONTROL: katalog üst yorumu genişler (davranış-nötr) · beklenen kırmızı — · ölçülen —
