@@ -327,7 +327,7 @@ const J_SATIRLARI: ReadonlyArray<readonly [string, string, string, number | null
     "Zincir üstü bir fiyat oracle'ından fiyat, swap yönlendiricisinin token listesinde doğrulanmış, organik skor çıtasının üstünde, yeterli hacim ve havuz derinliği."],
   ['vote', 'vote.markets', 'nasil', 1,
     "Organic score is the swap router's 0–100 score that filters out bot and copy trades, keeping bot-inflated tokens out.",
-    'Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş tokenları dışarıda tutar.'],
+    'Organik skor, swap yönlendiricisinin bot ve kopya işlemlerini süzen 0–100 skorudur; botla şişirilmiş token dışarıda kalır.'],
   ['token', 'token.card', 'nasil', 1,
     "Top holders' share, organic buyers, organic score (0–100, bot trades filtered) and swap-router verification.",
     'En büyük sahiplerin payı, organik alıcılar, organik skor (0–100, bot işlemleri süzülür) ve swap yönlendiricisi doğrulaması.'],
