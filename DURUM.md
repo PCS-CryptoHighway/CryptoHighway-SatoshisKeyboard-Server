@@ -1,5 +1,14 @@
 # DURUM — Server
 
+## 2026-10-22 · iOS 267/269 deneme satırları Server i18n evinde — Blok 380 · dal `sk-server-tohum-380`, worktree `../Server-tohum-380`, taban **aa597097** (`origin/sk`, 1022-S2) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- **Neden:** iOS Blok 378 ölçümü — Server `i18n-tohum-ayna` A1 · A2 · A3 · A4 en · A4 tr 🔴; iOS 267/269'un 27 `sk.*` anahtarı (bar 3 · deneme 22 · terminal 2) Server tohumunda yok (iOS `ayna.py --i18n` «FAZLA»). Ev Server (KARAR 16).
+- **🔴** `90b8b88a` `tests/sk/tohum-380.test.ts` T1 27 anahtar EN+TR · T2 TR onaylı bayt · T3 onaysız/bekleyen defterinde yok → kırmızı 7 (`i18n-tohum-ayna` 5 + T1/T2; T3 baştan yeşil). Kök `CHW_IOS_KOK=$K/IOS` (sk 07948ab5).
+- **Tohum** `8acb5309`: `i18n-tohum.mjs --ref 07948ab5` → yalnız ekleme: `en|tr/deneme.json` (22, yeni grup) · `bar.json` +3 · `terminal.json` +2 · manifest sayıları + `yerTutucu` 6 + kaynak commit 07948ab5. `--denetle` fark 0 · `sk_i18n_parite_guard` 1044/1044, 28 grup, bekleyen 0, onaysız 0.
+- **Onay çivisi (ölçüldü, iOS 07948ab5):** deneme 22 = `sk_deneme_toreni_guard` ONAYLI_TR (onay 27 §A + 28) bayt bayt 22/22 · terminal 2 = `grafik_cevrimdisi_guard` (onay 21 §B) 2/2 · bar 3 = web `origin/main` `tr/appbar.json` trial* (onay 21 §C; iOS `sk_deneme_gorunum_guard` D) 3/3. iOS defterleri `deneme267/269_onaysiz_tr.txt` · `grafik258_onaysiz_tr.txt` boş. Server'a yeni doğan satır 0 → `i18n.onaysiz.tr` boş kalır; onay 81 gerekmez.
+- **Mutasyon** `5631b768` `tohum_380` **6/6** (M1 TR satır düşer · M2 TR bayt · M3 onaysız deftere yazılır · M4 EN satır düşer · M5 bar TR · C1 kontrol).
+- **Kanıt:** i18n okuyan 44 süit 1051/1051 · **tam süit** (kopyasız `dotenv -e ../Server/.env.test`, izole DB düşürüldü, Redis 6525 kendi PID kapatıldı, kök `IOS` 07948ab5) **705 süit · 8944 test · ✕ 17 / 3 süit = yalnız Apple×3**; `i18n-tohum-ayna` 🟢.
+- **Oyuncuya görünen:** değişmedi (satırlar iOS'ta zaten aynı bayt; Server ev oldu). İstemci aynası: iOS `ayna.py --i18n` artık FAZLA yazmaz (fark 0) · web/RN tüketicisi yok (ölçülmedi: web `appbar` kendi kopyası).
+
 ## 2026-10-22 · Birleşim 1022-S2 — Server 372 ikinci tur · dal `sk-birlesim-1022b`, worktree `../Server-birlesim-1022b`, taban **16c91987** (`origin/sk` = Blok 1022-S, Reader indirdi) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Alınan:** 372 `sk-server-soz-372` 84d58806 (origin = yerel) no-ff → db050372. Çakışma: `kanit-raflari.katalog.ts` 5 hunk → 372 metni (KARAR 117 + relic'e TR ek yok); 216'nın 372 satırları dışındaki düz kesmeleri kalır; yorum dışı kıvrık 0 · `DURUM.md` tepesi iki taraf.
 - **Hızlı kanıt:** tsc src/tests/scripts 0 · `cikar --denetle` fark 0 · `marka --denetle` 0 · `info-tr-onay --denetle` onaysız 0, değişen 0 · ⓘ `wallet.icerik.json` + `info-tr/wallet` + `info-tr/ch` 372 ucuyla bayt bayt.
