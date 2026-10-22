@@ -31,8 +31,8 @@
   "dosya": "src/content/sk/i18n/tr/terminal.json",
   "anahtar": "pil.coins",
   "eski": "COIN'LER",
-  "yeni": "COINS",
-  "kaynak": "tc-ozelad"
+  "yeni": "COIN",
+  "kaynak": "tc"
  },
  {
   "dosya": "src/content/sk/info-tr/agent.icerik.tr.json",
