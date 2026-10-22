@@ -351,8 +351,9 @@ describe('Blok 372 (B) · ⓘ wallet.activity reforge sözü = etiketin sözü �
     // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
-    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defter yine boş
-    // (ortak liste `soz-374.defter.ts`; ters kural `soz-374` L1 + mutasyon M16)
+    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defterde değil
+    // (ters kural `soz-374` L1 + mutasyon M16). Blok 374 devamı (KARAR 118 d kalanı) 6 ⓘ alanı yazdı → defterde tam
+    // ortak liste `soz-374.defter.ts` (`soz-374` L3; onay 77 okur)
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     const muhur = crypto.createHash('sha256').update(YENI.tr, 'utf8').digest('hex').slice(0, 12);
     expect(d.muhur.tr['wallet:wallet.activity.nasil[0]']).toBe(muhur);

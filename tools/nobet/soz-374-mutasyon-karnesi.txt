@@ -15,10 +15,17 @@
 ✅ M15 mantra ayrı rol: «satırı» → «hattı» (yanlış süpürme) kırmızı · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
 ✅ M16 TERS KURAL: onay 76'nın onayladığı ⓘ satırı deftere geri yazılır · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
 ✅ M17 TERS KURAL: onaylı i18n satırı (ajan:sozluk.leverage) deftere geri yazılır · beklenen kırmızı ['rol366', 'soz'] · ölçülen ['rol366', 'soz']
-✅ M18 ölü istisna: bildirim şablonu düzelir, ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M18 Founder tohumu «Founder ekipmanı»na döner (E3 istisnası artık yok + F1) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M19 src'de yeni bir oyuncu dizesinde «ekipman» doğar (ham tarama) · beklenen kırmızı ['soz'] · ölçülen ['soz']
 ✅ M20 EN değişir ("Leverage is gear"): EN değişmez kuralı · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M21 ⓘ ch.activity.lfa «Taban ihtimaller»e döner (KARAR 118 d kalanı) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M22 ⓘ lfa.drops.nasil[1] «Şans:»a döner (onay 76 §D-1'in kaçmış yeri) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M23 ⓘ mf.pal «düşürme şansı»na döner (D5 deseni) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M24 ⓘ lfa.powers «şansı» döner (D4 rol taraması; tam söz «düşüş şansı» değil) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M25 ölü D4 istisnası: lfa.plus EN artık "chance" demez, DUSUS_ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M26 D4 listeden bağımsız: başka bir LFA alanının EN'i "chance" der, TR «oran» demez · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M27 yazan kendi satırını onaylar: onay 77'yi bekleyen 6 satırdan biri defterden düşer · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
 ✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 ✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 22/22 · taban yeşil · geri alma: ✅ hepsi yeşil · onay 76 §L: M16/M17 ters kurala çevrildi, seçili koşu 2/2
+SONUÇ 29/29 · taban yeşil · geri alma: ✅ hepsi yeşil

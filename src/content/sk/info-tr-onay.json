@@ -2,7 +2,14 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": []
+  "tr": [
+   "ch:ch.activity.lfa.nasil[2]",
+   "ch:ch.activity.lfa.nasil[3]",
+   "lfa:lfa.drops.nasil[1]",
+   "lfa:lfa.drops.nasil[2]",
+   "lfa:lfa.powers.nasil[2]",
+   "mf:mf.pal.nasil[1]"
+  ]
  },
  "muhur": {
   "tr": {
@@ -306,8 +313,8 @@
    "ch:ch.activity.lfa.baslik": "df0db4573918",
    "ch:ch.activity.lfa.nasil[0]": "d7e3871953d4",
    "ch:ch.activity.lfa.nasil[1]": "735e939e3213",
-   "ch:ch.activity.lfa.nasil[2]": "573c0211ae56",
-   "ch:ch.activity.lfa.nasil[3]": "e8b2423ff0d3",
+   "ch:ch.activity.lfa.nasil[2]": "d42c9f846418",
+   "ch:ch.activity.lfa.nasil[3]": "8da590533a89",
    "ch:ch.activity.lfa.nasil[4]": "056c7c8493af",
    "ch:ch.activity.lfa.nedir": "dad9a0df663c",
    "ch:ch.activity.lfa.prototip": "787aae6c8789",
@@ -840,8 +847,8 @@
    "lfa:lfa.drops.baslik": "87984fa44c82",
    "lfa:lfa.drops.dengeler[0]": "4050443f3999",
    "lfa:lfa.drops.nasil[0]": "f68a2cb0e348",
-   "lfa:lfa.drops.nasil[1]": "6c9a3411f8ef",
-   "lfa:lfa.drops.nasil[2]": "8b534895681d",
+   "lfa:lfa.drops.nasil[1]": "50428fb5fbd5",
+   "lfa:lfa.drops.nasil[2]": "0ca1f9c8a549",
    "lfa:lfa.drops.nasil[3]": "aae71d041522",
    "lfa:lfa.drops.nedir": "eadb7725095d",
    "lfa:lfa.drops.prototip": "f15ef48c3afb",
@@ -890,7 +897,7 @@
    "lfa:lfa.powers.baslik": "6fbbf9c811fa",
    "lfa:lfa.powers.nasil[0]": "c4bc3e1c5e05",
    "lfa:lfa.powers.nasil[1]": "5affcd81daf5",
-   "lfa:lfa.powers.nasil[2]": "a7ab3c199d2b",
+   "lfa:lfa.powers.nasil[2]": "6ad7a97bbce5",
    "lfa:lfa.powers.nasil[3]": "3315e82b7eb1",
    "lfa:lfa.powers.nasil[4]": "84d39c6a16bc",
    "lfa:lfa.powers.nedir": "93fa88d91175",
@@ -1016,7 +1023,7 @@
    "mf:mf.page.prototip": "a5d8c1f9c0b0",
    "mf:mf.pal.baslik": "6d0e6258a132",
    "mf:mf.pal.nasil[0]": "1218f1ffdb0e",
-   "mf:mf.pal.nasil[1]": "5d71fcf0638c",
+   "mf:mf.pal.nasil[1]": "ffe540b1ab94",
    "mf:mf.pal.nasil[2]": "6c4c06a82803",
    "mf:mf.pal.nedir": "7c8af4453937",
    "mf:mf.pal.prototip": "977326c3c353",

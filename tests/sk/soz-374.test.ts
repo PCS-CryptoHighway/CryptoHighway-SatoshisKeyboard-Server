@@ -80,6 +80,56 @@ const DUSUS: Record<string, [string, string]> = {
     'Kombo iyileştikçe düşüş oranı artar: gold ve LFK eşyaları düşer.',
   ],
 };
+/**
+ * KARAR 118 (d) rolünün kalanı (orkestra 10-22, onay 76 §D-1): LFA/MF düşüş olasılığı «şans / ihtimal» → «oran».
+ * Bayt onay 76 §D-1 önerisi (cümlenin kalanı aynen). (yol → [EN değişmez, TR eski, TR yeni]).
+ */
+const DUSUS_ROL: Record<string, [string, string, string]> = {
+  'ch:ch.activity.lfa.nasil[2]': [
+    'Base chances: Basic (Gold or a scroll) 1%, Normal 0.0999%, Paragon 0.0099%, Ancient 0.0009%, Primal 0.00009%; most chains drop nothing.',
+    'Taban ihtimaller: Basic (Gold ya da bir scroll) %1, Normal %0,0999, Paragon %0,0099, Ancient %0,0009, Primal %0,00009; çoğu zincir hiçbir şey düşürmez.',
+    'Taban düşüş oranları: Basic (Gold ya da bir scroll) %1, Normal %0,0999, Paragon %0,0099, Ancient %0,0009, Primal %0,00009; çoğu zincir hiçbir şey düşürmez.',
+  ],
+  'ch:ch.activity.lfa.nasil[3]': [
+    'Every combo point raises each chance by 0.01% of itself: a 10,000 combo doubles them.',
+    "Her kombo puanı her ihtimali kendisinin %0,01'i kadar artırır: 10.000 kombo onları ikiye katlar.",
+    "Her kombo puanı her oranı kendisinin %0,01'i kadar artırır: 10.000 kombo onları ikiye katlar.",
+  ],
+  'lfa:lfa.drops.nasil[1]': [
+    'Chance: 10% + 1% per combo, up to 60%; drop powers raise it by their percent, up to 75%. A focus combo counts five times: a focus combo of 2 rolls at 20%.',
+    "Şans: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
+    "Düşüş oranı: %10 + kombo başına %1, %60'a kadar; düşüş güçleri kendi yüzdesince artırır, %75'e kadar. Odak kombosu beş kat sayılır: 2 odak kombosu %20'de atar.",
+  ],
+  'lfa:lfa.drops.nasil[2]': [
+    'Just under half the drops are gold pouches of 3 to 15; better combos shift item odds toward rare, epic and relic.',
+    'Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya ihtimallerini nadire, destansıya ve kalıntıya kaydırır.',
+    'Düşüşlerin yarıya yakını 3–15 arası gold kesesidir; iyi kombo eşya düşüş oranlarını nadire, destansıya ve kalıntıya kaydırır.',
+  ],
+  'lfa:lfa.powers.nasil[2]': [
+    'Lucky Strike (Keycap Sigil): the next drop roll has double the chance. Works in focus sessions too.',
+    'Lucky Strike (Keycap Sigil): sonraki düşüş atışının şansı iki katıdır. Odak seanslarında da çalışır.',
+    'Lucky Strike (Keycap Sigil): sonraki düşüş atışında düşüş oranı iki katıdır. Odak seanslarında da çalışır.',
+  ],
+  'mf:mf.pal.nasil[1]': [
+    'It pays 4,860 points before the chain multiplier and has a 60% cosmetic drop chance.',
+    'Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşürme şansı taşır.',
+    'Zincir çarpanından önce 4.860 puan öder ve %60 kozmetik düşüş oranı taşır.',
+  ],
+};
+/** D4 rol taraması: bu sayfalarda EN "chance/odds" diyen her TR alanı «oran» der; «şans/ihtimal» 0. */
+const DUSUS_SAYFA = /^(ch:ch\.activity\.lfa|lfa:|mf:)/;
+/** Rol dışı ya da açık (adıyla, gerekçeli). Eklemek karardır; ölü satır kırmızı. */
+const DUSUS_ISTISNA: Record<string, string> = {
+  'lfa:lfa.plus.nasil[0]': 'LFK + seviye BAŞARI şansı (reforge başarı rolü, not 118 §3 S4 «şans» = başarı) — düşüş değil',
+  'mf:mf.next.nasil[0]':
+    'yeni tuşların kademe dağılımı «(oyun içi ihtimaller)» — onay 76 §D-1 "ölçülmedi", orkestra listesinde yok → kuyruk',
+};
+/** Bildirim tohumu `early_user_reward` (KARAR 118 a; onay 76 §D-2 baytı). EN "Founder gear" değişmez. */
+const FOUNDER = {
+  dosya: 'seed/notification-templates.data.ts',
+  en: 'You are Founder #{{playerNumber}} of {{cap}}. {{amountGold}} Gold + Founder gear delivered — earned by arriving early.',
+  tr: '{{cap}} kişilik Founder listesinde #{{playerNumber}} numarasın. {{amountGold}} Gold + Founder teçhizatı teslim edildi — erken geldiğin için kazandın.',
+};
 /** (yol → [TR eski, TR yeni]) — eski bayt kaydı, «satır» → «hat» dışında aynı olduğunu H1 sınar. */
 const HAT: Record<string, [string, string]> = {
   'ch:ch.activity.loadout.nasil[1]': [
@@ -198,8 +248,6 @@ const ISTISNA: Record<string, string> = {
     'hukuki metin (abonelik feragati) — Reader’da kalır (ORTAK yetki satırı); KARAR 118 (a) uygulaması orkestra kuyruğunda',
   'features/app/legal.route.ts · oyun-içi Gold, ekipman ve eşya gibi sanal içerik':
     'hukuki metin (kullanım koşulları) — Reader’da kalır',
-  "seed/notification-templates.data.ts · Gold + Founder ekipmanı teslim edildi":
-    'bildirim şablonu (tohum) — not 118 ölçümü (i18n + ⓘ) dışında, baytı notta yok → orkestra kuyruğu',
   'content/ciplak-zincir/ciplak-zincir.yuzey.ts · ScrollView (skor · ekipman · rozet kartları)':
     'yüzey yerleşim tarifi (iOS görünüm adı), oyuncu metni değil',
 };
@@ -258,6 +306,39 @@ describe('Blok 374 (D) · LFA düşüş olasılığı TR düşüş oranı — KA
 
   it('D2 TR ⓘ + i18n: «düşüş şansı» 0', () => {
     expect(trDegerler().filter((x) => /düşüş şans/.test(trKucuk(x.tr))).map((x) => x.yuzey)).toEqual([]);
+  });
+});
+
+describe('Blok 374 (D+) · KARAR 118 (d) rolünün kalanı + Founder tohumu (orkestra 10-22; onay 76 §D-1/D-2)', () => {
+  it('D3 altı ⓘ alanı onay 76 §D-1 baytıyla; eski bayttan farkı yalnız rol sözü; EN değişmedi', () => {
+    for (const [yol, [en, eski, yeni]] of Object.entries(DUSUS_ROL)) {
+      expect([yol, alan('en', yol)]).toEqual([yol, en]);
+      expect([yol, alan('tr', yol)]).toEqual([yol, yeni]);
+      expect([yol, alan('tr', yol)]).not.toEqual([yol, eski]);
+    }
+  });
+
+  it('D4 rol taraması: LFA/MF + ch.activity.lfa sayfasında EN "chance/odds" diyen her TR alanı «oran» der, «şans/ihtimal» 0', () => {
+    const rol = ciftler().filter((c) => DUSUS_SAYFA.test(c.yol) && /\b(chances?|odds)\b/i.test(c.en));
+    const kural = rol.filter((c) => !(c.yol in DUSUS_ISTISNA));
+    expect(kural.length).toBeGreaterThanOrEqual(7);
+    expect(kural.filter((c) => /şans|ihtimal/.test(trKucuk(c.tr))).map((c) => c.yol)).toEqual([]);
+    expect(kural.filter((c) => !/oran/.test(trKucuk(c.tr))).map((c) => c.yol)).toEqual([]);
+    for (const yol of [...Object.keys(DUSUS), ...Object.keys(DUSUS_ROL)]) expect(kural.map((c) => c.yol)).toContain(yol);
+    expect(Object.keys(DUSUS_ISTISNA).filter((y) => !rol.some((c) => c.yol === y))).toEqual([]);
+  });
+
+  it('D5 TR ⓘ + i18n: «düşme/düşürme/düşüş şansı», «düşüş ihtimal…» 0', () => {
+    expect(trDegerler().filter((x) => /düş(?:me|ürme|üş) şans|düşüş ihtimal/.test(trKucuk(x.tr))).map((x) => x.yuzey)).toEqual(
+      [],
+    );
+  });
+
+  it('F1 bildirim tohumu early_user_reward: TR «Founder teçhizatı» (onay 76 §D-2), EN "Founder gear" aynı', () => {
+    const k = readFileSync(join(SRC, FOUNDER.dosya), 'utf-8');
+    expect(k).toContain(`body: '${FOUNDER.tr}'`);
+    expect(k).toContain(`body: '${FOUNDER.en}'`);
+    expect(trKucuk(k)).not.toMatch(EKIPMAN);
   });
 });
 
@@ -321,5 +402,13 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
     const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));
     expect(m.i18n.onaysiz.tr).not.toContain('ajan:sozluk.leverage');
     expect(m.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
+  });
+
+  it('L3 KARAR 118 (d) kalanı: 6 ⓘ alanı defterde (yazan onaylamaz; onay 77 okur), mühür = yeni bayt', () => {
+    const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
+    const yeni = Object.keys(DUSUS_ROL).sort();
+    expect(SOZ_374_INFO_ONAYSIZ).toEqual(yeni);
+    expect(d.onaysiz.tr).toEqual(yeni);
+    for (const yol of yeni) expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(DUSUS_ROL[yol][2])]);
   });
 });
