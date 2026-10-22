@@ -26,9 +26,26 @@ const ARDIL_BITIS = new Date('2026-09-18T21:13:00Z');
 const APPLE_1 = 'test.pack.hpremium.s1';
 const APPLE_2 = 'test.pack.hpremium.s2';
 
+/**
+ * Bu dosyanın dünyası: yalnız `test_season*` sezonları (Blok 405). Test DB'si tam süitte paralel süitlerle
+ * paylaşılır; kurulum yalnız kendi satırlarını siler, denetim de (`seasonChainFindings` bütün tabloyu okur)
+ * yalnız onları görür. Eskiden `deleteMany({})` herkesin satırını siliyordu.
+ */
+const KENDI = { startsWith: 'test_season' };
+type SezonOkur = { findMany: (a?: { where?: object }) => Promise<unknown> };
+const sezonDelegesi = prisma.seasonDefinition as unknown as SezonOkur;
+const asilFindMany = sezonDelegesi.findMany;
+beforeAll(() => {
+  sezonDelegesi.findMany = (a = {}) =>
+    asilFindMany.call(prisma.seasonDefinition, { ...a, where: { AND: [a.where ?? {}, { code: KENDI }] } });
+});
+afterAll(() => {
+  sezonDelegesi.findMany = asilFindMany;
+});
+
 /** Sağlam bir zincir kurar; testler bunun tek bir halkasını koparır. */
 async function saglamZincirKur() {
-  await prisma.seasonDefinition.deleteMany({});
+  await prisma.seasonDefinition.deleteMany({ where: { code: KENDI } });
   await prisma.packDefinition.deleteMany({ where: { key: { contains: 'test_season' } } });
   await prisma.storeProduct.deleteMany({ where: { appleProductId: { startsWith: 'test.pack.hpremium' } } });
 
