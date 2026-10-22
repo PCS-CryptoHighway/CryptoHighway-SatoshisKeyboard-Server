@@ -137,4 +137,4 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())  # kuyruk bilerek farklı: mutasyon betiği nöbet keşfine girmez
