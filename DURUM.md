@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-22 · Birleşim 1022-S — bekleyen Server blokları tek dala · dal `sk-birlesim-1022`, worktree `../Server-birlesim-1022`, taban **02904ccb** (`origin/sk`, Blok 206) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ** (iniş Reader: `BIRLESIM-BETIGI-2.md` › Blok 1022-S)
+- **Alınan (sıra):** 216 `sk-server-216` d38e75a5 ff · 276 `sk-server-feda-266` 198ff92a no-ff · 256 `sk-server-256` b00b8a7a (⊇ 222 0f7b8626 ⊇ 228 ea19371e) no-ff · 251 `sk-server-251` 6af7977d no-ff · 241/359/361/366 `sk-server-hasat-359` aa040f07 (⊇ 241 02a055e3) no-ff · 318 `sk-server-seed-318` f4c377d2 (⊇ 290 · 300 · 304 · 310 · 311 · 313) no-ff · 326 `sk-server-game-desc-326` 1f1d1454 (332 + 337 dahil) no-ff. Her blok ucu = origin ucu (fark yok).
+- **Alınmayan:** 127/128 (blok notu KOŞULMAZ: Blok 136 9a2ed6a2 ile `sk`de) · 372 (onay 73 bekliyor).
+- **Çakışmalar (hepsi blok notuyla):** `DURUM.md` tepesi ×6 iki taraf · `site.route.ts` + `landing.route.ts` 241 metni (KARAR 110; kıvrık 0) · `tests/sk/tr-onay-206.test.ts` O1 241 tarafı · `src/content/sk/info/index.json` sayaçlar iki taraf (`canliDilAlan` 18 + `duzeltilenAlan` 441; `cikar --denetle` fark 0) · `gun-defteri.icerik.ts` 318 metni (skor · düşüş). Künye FIRE 313 «fire yığını» ve seed «kapı» 241 kendiliğinden birleşti.
+- **Hızlı kanıt:** her bloktan sonra tsc src/tests/scripts 0 · son uçta `cikar.mjs --denetle` fark 0 · `marka.mjs --denetle` 0.
+- **Tam süit:** koşuyor (taban `../Server-birlesim-1022-taban` origin/sk detached ile karşılaştırmalı; test DB `chw-test-izole-<pid>_test` env ile, Redis 6522/6523 kendi PID).
+
 ## 2026-10-15 · Blok 216 eki — KARAR 91 rakam/sembol sonrası kıvrık ’ + K4 "her ’" (orkestra local_571a6c0f, öneri 1) · dal `sk-server-216`, taban **6f7d7cb9** · oturum Server-game-desc-326 (Opus 5.5) · **`sk`ye BİRLEŞME Reader'da** (BIRLESIM "## Blok 216")
 - **Ortam:** `scripts/test-izole.sh` (`.env.test` ana `Server/`a symlink bu ekte kuruldu, okunmadı) · Redis kalıcılıksız **6542** (kendi PID 23845; lsof ile boş ölçüldü).
 - 🔴 `tests/sk/kesme-icerik-216.test.ts` K4 genişledi: harf arası değil HER U+2018/2019 (yorum dışı); ad istisnası algılayıcı 2 satır + adıyla BORÇ `kunye.katalog.ts` `uyuyanTR` (241'in: aynı satırda «döver» → «reforge eder»; yalnız işaret değişseydi 241 ile çakışırdı) · K5 beş düz cümle. Taban **2/6 kırmızı** (K4: künye:212 · kavşak:623 · ilerleme:36 · :37 · kanıt rafı:493 · K5).
