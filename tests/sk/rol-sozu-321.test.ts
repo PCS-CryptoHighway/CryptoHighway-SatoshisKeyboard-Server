@@ -19,6 +19,7 @@ import fs from 'fs';
 import path from 'path';
 import { DAL_KAYDI } from '../../src/features/items/kunye/kunye.katalog';
 import { renderLanding } from '../../src/features/app/landing.route';
+import { SOZ_374_I18N_ONAYSIZ, SOZ_374_INFO_ONAYSIZ } from './soz-374.defter';
 
 const KOK = path.resolve(__dirname, '../..');
 const SK = path.join(KOK, 'src/content/sk');
@@ -132,10 +133,13 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
     // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; yazan onaylamaz (KARAR 81 c) → defterde tam bu liste
+    // (`soz-374` L1; onay 76 okur)
+    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     expect(json('index.json').i18n.onaysiz.tr).not.toContain('m3:piyasa.board.bos');
     // Blok 366 (KARAR 59 g) i18n `ajan:sozluk.keeper` TR «sahibinin» → «koruyucunun» yazdı; onay 66 (başka göz) ONAY → defter yine boş
     // (`rol-366` P2 · P4)
-    expect(json('index.json').i18n.onaysiz.tr).toEqual([]);
+    // Blok 374 (KARAR 118 a) i18n `ajan:sozluk.leverage` «ekipmandır» → «teçhizattır» yazdı → defterde tam bu 1 (`soz-374` L2; onay 76)
+    expect(json('index.json').i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 });

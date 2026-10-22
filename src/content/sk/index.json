@@ -63,7 +63,9 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "ajan:sozluk.leverage"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

@@ -49,6 +49,7 @@ import { readdirSync, readFileSync, statSync } from 'fs';
 import { join, relative } from 'path';
 
 import { KANIT_RAFLARI, tumOyuncuMetinleri } from '../../src/features/user/item/kanit-raflari.katalog';
+import { SOZ_374_INFO_ONAYSIZ } from './soz-374.defter';
 
 const KOK = join(__dirname, '../..');
 const SRC = join(KOK, 'src');
@@ -350,7 +351,9 @@ describe('Blok 372 (B) · ⓘ wallet.activity reforge sözü = etiketin sözü �
     // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; yazan onaylamaz (KARAR 81 c) → defterde tam bu liste
+    // (`soz-374` L1; onay 76 okur)
+    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     const muhur = crypto.createHash('sha256').update(YENI.tr, 'utf8').digest('hex').slice(0, 12);
     expect(d.muhur.tr['wallet:wallet.activity.nasil[0]']).toBe(muhur);
   });

@@ -104,7 +104,7 @@
  "sozluk.h2o": "H2O beni soğutan sudur, veri merkezinin çiplerini soğuttuğu gibi. Ranked bataryası 1x başına 1 H2O alır; Fun modülleri H2O öder.",
  "sozluk.keys": "KEYS benim kendi tuşlarım. Yalnız Ranked'in kripto piyasası tablolarından gelir. 1 KEYS = 100.000.000 key.",
  "sozluk.gold": "gold yakıttır. Fun bataryası 1x kaldıraç başına 1 gold; Ranked bataryası 1x başına 1 H2O ekler.",
- "sozluk.leverage": "Kaldıraç kaydırıcı değil ekipmandır: klavyedeki her + 0,1x ekler; Standard'da 1x, Primal Ancient Legendary'de 250x.",
+ "sozluk.leverage": "Kaldıraç kaydırıcı değil teçhizattır: klavyedeki her + 0,1x ekler; Standard'da 1x, Primal Ancient Legendary'de 250x.",
  "sozluk.leverage.simdi": "Şu an {{p1}} ile açıyorum.",
  "sozluk.battery": "Bir batarya bir pozisyon açar, kazan ya da kaybet. Fun: 1x başına 1 gold. Ranked: 1x başına 1 gold ve 1 H2O.",
  "sozluk.liquidation": "Likidasyon marjın bittiği fiyattır. Emir formu açmadan önce gösterir; yolun dörtte üçü kapanınca bildirim gelir.",

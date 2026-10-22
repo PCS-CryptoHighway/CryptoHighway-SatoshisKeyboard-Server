@@ -36,6 +36,7 @@ import { execFileSync } from 'child_process';
 import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
+import { SOZ_374_INFO_ONAYSIZ } from './soz-374.defter';
 
 const KOK = path.resolve(__dirname, '../..');
 const TR_DIR = path.join(KOK, 'src/content/sk/info-tr');
@@ -203,7 +204,9 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
     // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
     // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
-    expect(d.onaysiz.tr).toEqual([]);
+    // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; yazan onaylamaz (KARAR 81 c) → defterde tam bu liste
+    // (`soz-374` L1; onay 76 okur)
+    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     expect(k.get('manip:manip.board.prototip')).toBe(
       'Oyun sunucusu: tablo her hesabın günlük sonuçlanmış kayıtlarının toplamıdır; kimsenin sonuçlanmış kaydı yoksa boştur. Ondan henüz ödül ödenmez (kesim kulvarı boards modülüyle gelir).',
     );

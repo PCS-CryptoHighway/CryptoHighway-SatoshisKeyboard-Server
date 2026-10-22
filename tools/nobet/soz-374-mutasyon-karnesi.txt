@@ -1,0 +1,24 @@
+✅ M1 ⓘ caravan «24 ekipman ve»ye döner · beklenen kırmızı ['chbilgi', 'defter', 'soz'] · ölçülen ['chbilgi', 'defter', 'soz']
+✅ M2 ⓘ başlık «Crypto Ekipmanı · Klavye»ye döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M3 ⓘ «Ekipman yuvaları»na döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M4 ⓘ «Kaldıraç ekipmandır»a döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M5 ajan sözlüğü «ekipmandır»a döner (i18n; ⓘ mührü yok) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M6 «KRİPTO» bu rolde doğar (ⓘ başlık «Kripto Teçhizatı») · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M7 ⓘ lfa.page «düşüş şansı»na döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M8 i18n TR'de başka bir anahtarda «Düşüş şansı» doğar · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M9 ⓘ identityreveal «satırın amiral parçası»na döner (düğme HATTI KEŞFET ile yan yana) · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M10 ⓘ doctrine.prototip «satır kuşandıklarından»a döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M11 ⓘ setcompletion «Satırın imza sesi»ne döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M12 ⓘ loadout «doktrin satırı»na döner · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M13 H2 listeden bağımsız: başka bir sayfanın EN'i "doctrine line" der, TR «satır» kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M14 H3: i18n TR'de «doktrin satırı» doğar · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M15 mantra ayrı rol: «satırı» → «hattı» (yanlış süpürme) kırmızı · beklenen kırmızı ['defter', 'soz'] · ölçülen ['defter', 'soz']
+✅ M16 yazan kendi satırını onaylar: ⓘ defterinden bir satır düşer · beklenen kırmızı ['defter', 'rol366', 'soz'] · ölçülen ['defter', 'rol366', 'soz']
+✅ M17 yazan kendi satırını onaylar: i18n defteri boşalır · beklenen kırmızı ['rol366', 'soz'] · ölçülen ['rol366', 'soz']
+✅ M18 ölü istisna: bildirim şablonu düzelir, ISTISNA satırı kalır · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M19 src'de yeni bir oyuncu dizesinde «ekipman» doğar (ham tarama) · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ M20 EN değişir ("Leverage is gear"): EN değişmez kuralı · beklenen kırmızı ['soz'] · ölçülen ['soz']
+✅ C1 KONTROL: yorum satırında «EKİPMAN» (oyuncu metni değil) → hepsi yeşil · beklenen kırmızı — · ölçülen —
+✅ C2 KONTROL: başka bir EN satırı "line" der ama doktrin değil (H2 yalnız rolü tarar) → hepsi yeşil · beklenen kırmızı — · ölçülen —
+geri alma: ✅ hepsi yeşil
+SONUÇ 22/22 · taban yeşil · geri alma: ✅ hepsi yeşil
