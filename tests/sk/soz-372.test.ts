@@ -343,12 +343,14 @@ describe('Blok 372 (B) · ⓘ wallet.activity reforge sözü = etiketin sözü �
     );
   });
 
-  it('W3 onay 72 §A #1 ONAY: satır ⓘ defterinde değil (ters kural), mühür = onaylı değer', () => {
+  it('W3 onay 72 §A #1 + onay 73 §A #1 ONAY: iki satır ⓘ defterinde değil (ters kural), mühür = onaylı değer', () => {
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
     // Blok 372 (KARAR 116 f) ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri» → «Doktrin hattından relic» yazdı;
-    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 73 okur (bayt `soz-372` R5)
-    expect(d.onaysiz.tr).toEqual(['ch:ch.activity.lfa.nasil[4]']);
+    // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
+    expect(d.onaysiz.tr).toEqual([]);
     const muhur = crypto.createHash('sha256').update(YENI.tr, 'utf8').digest('hex').slice(0, 12);
     expect(d.muhur.tr['wallet:wallet.activity.nasil[0]']).toBe(muhur);
   });

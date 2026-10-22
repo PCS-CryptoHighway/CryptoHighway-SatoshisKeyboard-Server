@@ -87,8 +87,10 @@ describe('onay 57 D-4 · ⓘ bar.usd başlığı = çip sözü «Sanal $» (KARA
     // (onaylı bayt + mühür `soz-372` W1 · W3; ters kural: satır deftere geri yazılırsa kırmızı)
     expect(d.onaysiz.tr).not.toContain('wallet:wallet.activity.nasil[0]');
     // Blok 372 (KARAR 116 f) ⓘ `ch.activity.lfa.nasil[4]` «Doktrin relikleri» → «Doktrin hattından relic» yazdı;
-    // yazan onaylamaz (KARAR 81 c) → ⓘ defterinde tek satır, onay 73 okur (bayt `soz-372` R5)
-    expect(d.onaysiz.tr).toEqual(['ch:ch.activity.lfa.nasil[4]']);
+    // yazan onaylamaz (KARAR 81 c); onay 73 (`DENETIM-TR-ONAY-73-SERVER-2026-10-22.md` §A #1, başka göz) ONAY → defter yine boş
+    // (onaylı bayt `soz-372` R5; ters kural: satır deftere geri yazılırsa kırmızı)
+    expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
+    expect(d.onaysiz.tr).toEqual([]);
     expect(d.muhur.tr['bar:bar.usd.baslik']).toBe(muhur('Sanal $'));
   });
 });
