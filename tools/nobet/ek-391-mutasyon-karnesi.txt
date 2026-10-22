@@ -1,5 +1,5 @@
 # EK 391 mutasyon karnesi (ek_391_guard.py, hedef src/content/sk/info-tr/agent.icerik.tr.json)
-K0 bozulmamış kopya: 🔴
+K0 bozulmamış kopya: ✅
 ✓ M1 çapa eski bayta döner (Y1+Y4) → 🔴
 ✓ M2 yapışık «coinin» (Y1) → 🔴
 ✓ M3 kesmeli «token'ları» (Y1) → 🔴
@@ -16,13 +16,13 @@ K0 bozulmamış kopya: 🔴
 ✓ M14 küme kararı: COMBO kümesiz kalır (Y6) → 🔴
 ✓ M15 küme kararı: Restore CINS'ten OZEL'e döner (Y6) → 🔴
 ✓ M16 küme kararı: Dash OZEL'den CINS'e döner (Y6) → 🔴
-✗ M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6) → 🔴
-✗ M18 ters kural: tabana özel ad «Dash» satırı (Y3) → 🔴
-✗ M19 cins «Restore'u» yeni satır (Y3) → 🔴
-✗ C1 özel ad «Standard'a» ✅ → 🔴
-✗ C2 özel ad «Daily Streak'in» ✅ → 🔴
-✗ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → 🔴
-✗ C4 eksiz «token fiyatı» ✅ → 🔴
-✗ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → 🔴
-✗ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → 🔴
-SONUÇ 16/25 · K0 🔴
+✓ M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6) → 🔴
+✓ M18 ters kural: tabana özel ad «Dash» satırı (Y3) → 🔴
+✓ M19 cins «Restore'u» yeni satır (Y3) → 🔴
+✓ C1 özel ad «Standard'a» ✅ → ✅
+✓ C2 özel ad «Daily Streak'in» ✅ → ✅
+✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
+✓ C4 eksiz «token fiyatı» ✅ → ✅
+✓ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → ✅
+✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
+SONUÇ 25/25 · K0 ✅
