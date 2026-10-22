@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-22 · Blok 391-S iniş hazırlığı — `origin/sk` b0455aec (Server 387) `--no-ff` alındı · merge 0281c0ee · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
+- **Çakışma** yalnız `tests/sk/soz-374.defter.ts`: iki taraf da kaldı — 387 notu (onay 83, «Teçhizat» onaylı, satır defterde yok) + 391'in 45 ⓘ alanı (onay 87'yi bekler).
+- `tsc --noEmit` 0 · `info-tr-onay --denetle` alan 1860 · onaysız 45 · değişen/silinen/yetim 0.
+- **Tam süit** (izole DB, Redis 6551 kendi PID, kök `IOS` 5272bb72): 709 süit · 8983 test · ✕ 2 / 1 süit = yalnız `i18n-tohum-ayna` (A1 + A4; 6 satır, hepsi 391'in i18n'i — iOS 391 `sk`ye inince kapanır). Aynı test `CHW_IOS_KOK=IOS-ek-391` (b33a3d85) ile 8/8. Apple 9 süit yeşil.
+
 ## 2026-10-22 · Blok 387 onay 83 — 3/3 ONAY, ⓘ defter 0 · dal `sk-server-soz-387` (be235a13 üstüne tek commit) · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Onay 83** (`DENETIM-TR-ONAY-83-SERVER-2026-10-22.md`, başka göz): ⓘ loadout «Teçhizat» · Sefer «TABAN ORAN» · yemin «teçhizat değişti» (orkestra baytı) → 3 ONAY · 0 DÜZELT. Metin değişmedi.
 - **Defter:** `info-tr-onay.json › onaysiz.tr` 1 → **0** (mühür kalır = onaylı bayt) · `tests/sk/soz-374.defter.ts` `SOZ_374_INFO_ONAYSIZ` → `[]` · `soz-387` S5 ters kural: satır defterde yok + mühür = sha256(«Teçhizat»)[:12].
