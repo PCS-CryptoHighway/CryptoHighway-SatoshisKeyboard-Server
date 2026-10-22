@@ -1,0 +1,1 @@
+# EK 391 onaylı satırlar (onay 87). Ters kural: hem burada hem onaysız defterde olan satır 🔴.

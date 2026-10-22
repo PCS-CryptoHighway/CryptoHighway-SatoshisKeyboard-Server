@@ -1,0 +1,54 @@
+/**
+ * EK 391 NÖBETİ — İngilizce söze TR ek (DERSLER KARAR 121 dalga 1 · 59 c · 60 b · 57 f · 91; Blok 391)
+ * ══════════════════════════════════════════════════════════════════════════
+ *
+ * Nöbetin kendisi `tools/nobet/ek_391_guard.py` (iOS · RN · web'de aynı dosya; depo kendini tanır). Bu test onu koşar
+ * ve Server'a özgü üç çapayı jest'te de çiviler:
+ *  Y1 token/coin + TR ek 0 (kesmeli ya da yapışık) · Y2 kıvrık ’ 0 · Y3 cins isim + kesme + ek yalnız donuk tabanda
+ *  (`tools/nobet/ek391_taban.txt`, 79 satır), özel ad listesi adıyla · Y4 64 çapa · Y5 onaysız defter 64 satır (onay 87).
+ *  K1 ⓘ manip «Bir tokenın fiyatı» → «Token fiyatı …» · K2 kaynak izi «Satoshi’s» → «Satoshi's» (91) ·
+ *  K3 Train P07 dersi ⓘ ile aynı söz («coin karşılığına çevrilir»).
+ * Saf test: veritabanı, Redis ve ağ yok.
+ */
+import { spawnSync } from 'child_process';
+import fs from 'fs';
+import path from 'path';
+
+const KOK = path.resolve(__dirname, '../..');
+const SK = path.join(KOK, 'src/content/sk');
+const json = (p: string) => JSON.parse(fs.readFileSync(path.join(SK, p), 'utf8'));
+
+describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
+  test('nöbet ek_391_guard yeşil', () => {
+    const r = spawnSync('python3', ['-I', path.join(KOK, 'tools/nobet/ek_391_guard.py')], { encoding: 'utf8' });
+    expect(r.stdout + r.stderr).toMatch(/✅ ek_391/);
+    expect(r.status).toBe(0);
+  });
+
+  test('K1 ⓘ manip token satırı eksiz', () => {
+    const s = json('info-tr/manip.icerik.tr.json').sayfalar['manip.copies'];
+    expect((s.nasil as string[])[2]).toBe(
+      "Token fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
+    );
+  });
+
+  test('K2 kaynak izi TR değerlerinde kıvrık ’ 0 (EN alanları bu dalganın dışında)', () => {
+    const tr: string[] = [];
+    const gez = (o: unknown, k = ''): void => {
+      if (typeof o === 'string') {
+        if (/(^|\.)tr$/.test(k)) tr.push(o);
+      } else if (Array.isArray(o)) o.forEach((v, i) => gez(v, `${k}[${i}]`));
+      else if (o && typeof o === 'object') Object.entries(o).forEach(([kk, v]) => gez(v, k ? `${k}.${kk}` : kk));
+    };
+    gez(json('kaynak-izi/kayit.json'));
+    expect(tr.length).toBeGreaterThan(300);
+    expect(tr.filter((s) => s.includes('’'))).toEqual([]);
+    expect(tr).toContain("Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu");
+  });
+
+  test('K3 Train P07 dersi ⓘ ile aynı söz', () => {
+    expect(fs.readFileSync(path.join(SK, 'train/dersler/p07.json'), 'utf8')).toContain(
+      'Tutarın orta fiyattan coin karşılığına çevrilir.',
+    );
+  });
+});

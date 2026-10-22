@@ -1,0 +1,18 @@
+# EK 391 mutasyon karnesi (ek_391_guard.py, hedef src/content/sk/info-tr/agent.icerik.tr.json)
+K0 bozulmamış kopya: ✅
+✓ M1 çapa eski bayta döner (Y1+Y4) → 🔴
+✓ M2 yapışık «coinin» (Y1) → 🔴
+✓ M3 kesmeli «token'ları» (Y1) → 🔴
+✓ M4 «Tier'ı» (Y1) → 🔴
+✓ M5 büyük «TOKENLER» (Y1) → 🔴
+✓ M6 küçük «streak'in» (Y1) → 🔴
+✓ M7 kıvrık ’ (Y2) → 🔴
+✓ M8 yeni cins isim «sniper'lar» (Y3) → 🔴
+✓ M9 tanınmayan söz «Zorblax'ı» (Y3) → 🔴
+✓ M10 defter satırı silinir (Y5) → 🔴
+✓ M11 satır hem onaysız hem onaylı (Y5) → 🔴
+✓ C1 özel ad «Standard'a» ✅ → ✅
+✓ C2 özel ad «Daily Streak'in» ✅ → ✅
+✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
+✓ C4 eksiz «token fiyatı» ✅ → ✅
+SONUÇ 15/15 · K0 ✅
