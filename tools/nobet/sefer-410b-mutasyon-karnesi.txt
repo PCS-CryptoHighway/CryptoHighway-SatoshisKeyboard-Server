@@ -1,0 +1,13 @@
+✅ M1 kapı hiç kapanmaz (açık sefer sayılmaz) · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M2 transfer geçidinden kapı sökülür · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M3 tüketim geçidinden kapı sökülür · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M4 eski vitrin rezervasyonundan kapı sökülür · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M5 SK hediyeden kapı sökülür · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M6 pazar ilanından kapı sökülür · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M7 yakma geçidinden kapı sökülür · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M8 seferTopla parça kontrolü kalkar (aktarılmışa yine öder) · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M9 TERS KURAL: kapı toplanmış seferi de sayar (dönen parça kilitli kalır) · beklenen kırmızı ['410b'] · ölçülen ['410b']
+✅ M10 TERS KURAL: seferTopla 2 adet ister (tek parçaya ödemez) · beklenen kırmızı ['410b', 'yol'] · ölçülen ['410b', 'yol']
+✅ C1 KONTROL: kapı yorumu değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
+geri alma: ✅ hepsi yeşil
+SONUÇ 11/11 · taban yeşil · geri alma: ✅ hepsi yeşil

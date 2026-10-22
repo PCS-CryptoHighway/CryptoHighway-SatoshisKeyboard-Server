@@ -55,6 +55,7 @@ import { marketOrderQueue } from './market.deployment.queue';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { validate } from '../../../utils/validate';
 import { skAktarimKapisi } from '../../user/item/user.item.service';
+import { seferAcikKapisi } from '../../sefer/sefer.service';
 
 type MarketDeploymentWithTechNetwork = Prisma.MarketDeploymentGetPayload<{
   include: { techNetwork: true };
@@ -225,6 +226,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         }
         // SK klavye/Master/kozmetik ilan edilemez — erken cevap (DERSLER KARAR 46).
         skAktarimKapisi(userItem.item.itemCode);
+        await seferAcikKapisi(tx, userItem.id); // KARAR 126 b: yoldaki parça satılığa çıkmaz
 
         // 🔴 SATIR KİLİDİ — ÖLÇÜLDÜ (2026-08-17). Aşağıdaki "oku-hesapla-yaz"
         // dizisi bir transaction İÇİNDE olmakla korunmuş DEĞİLDİ: PostgreSQL'in

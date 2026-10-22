@@ -1,5 +1,5 @@
 import { ListItemRequest } from '../../../core/types/schema';
-import { seferdeMi } from '../../sefer/sefer.service';
+import { seferAcikKapisi, seferdeMi } from '../../sefer/sefer.service';
 import logger from '../../../core/config/logger';
 import { buildWhere } from '../../../utils/filter-parser';
 import { buildOrderBy } from '../../../utils/deployment-by';
@@ -550,6 +550,7 @@ export const reserveUserItemReservation = async (tx: TxOnly, cmd: unknown) => {
     logger.debug('userItem.reserve.start', { ...data });
     // Serialize reservations per user item to prevent concurrent double-listing.
     await tx.$queryRaw`SELECT id FROM "UserItem" WHERE id = ${data.userItemId} FOR UPDATE`;
+    await seferAcikKapisi(tx, data.userItemId); // KARAR 126 b: yoldaki parça ilana ayrılmaz
     const userItem = await getUserItemById(tx, data.userItemId);
     if (userItem.availableQuantity < data.quantity) {
       throw new HttpError(409, 'INSUFFICIENT_AVAILABLE_QUANTITY', undefined, ErrorCode.CONFLICT);
@@ -674,6 +675,7 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   // `UserItem`ı taşırdı ve `SkKeyboard` göndericide kalırdı. Kural ve gerekçe:
   // `sk-klavye/aktarim.rules.ts`.
   skAktarimKapisi(seller.item.itemCode);
+  await seferAcikKapisi(tx, fromUserItemId); // KARAR 126 b: yoldaki parça başka oyuncuya geçmez
 
   // 🔴 NAKİT→GOLD AKLAMA RAYI — KAPI BURADA, İLAN NOKTASINDA DEĞİL (GEREK-1353).
   //
@@ -913,6 +915,7 @@ export async function consumeUserItemByCode(
       const errorCode = itemCode === 'GOLD' ? 'INSUFFICIENT_GOLD' : `INSUFFICIENT_${itemCode}`;
       throw new HttpError(400, errorCode, undefined, errorCode);
     }
+    await seferAcikKapisi(tx, userItem.id); // KARAR 126 b: yoldaki satır harcanmaz
 
     const sonuc = await tx.userItem.update({
       where: { id: userItem.id },
