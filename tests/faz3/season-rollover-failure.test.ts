@@ -239,6 +239,53 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
   });
 });
 
+/**
+ * Blok 405 — PAYLAŞILAN TEST DB'Sİ. Tam süitte öteki süitler (ör. `bos-pack`) aynı tabloya SCHEDULED/ACTIVE sezon
+ * bırakır. İş bütün tabloya bakar; test kendi dünyasını kurmazsa "ardıl YOK" senaryosu "ardıl var"a döner ve iş
+ * yabancı sezonları da kapatır/açar. İ1 bunu belirli kılar: iki yabancı satır varken sonuç ve yabancılar aynı kalır.
+ */
+describe('Blok 405 · yabancı sezonlar devri etkilemez, devirden etkilenmez', () => {
+  const YABANCI_ILERI = 'rbf_yabanci_ileri';
+  const YABANCI_AKTIF = 'rbf_yabanci_aktif';
+  afterEach(async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: { in: [YABANCI_ILERI, YABANCI_AKTIF] } } });
+  });
+
+  it('İ1 ardıl yokken alarm "süresiz" der; yabancı SCHEDULED ve ACTIVE satırlara dokunulmaz', async () => {
+    await prisma.seasonDefinition.delete({ where: { code: KOD_YENI } });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI_ILERI,
+        title: YABANCI_ILERI,
+        status: 'SCHEDULED',
+        active: true,
+        startsAt: new Date('2026-09-01T00:00:00Z'),
+        endsAt: new Date('2026-10-01T00:00:00Z'),
+      },
+    });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI_AKTIF,
+        title: YABANCI_AKTIF,
+        status: 'ACTIVE',
+        active: true,
+        startsAt: new Date('2026-07-01T00:00:00Z'),
+        endsAt: new Date('2026-08-01T00:00:00Z'),
+      },
+    });
+    const spy = jest.spyOn(logger, 'error').mockImplementation(() => undefined as never);
+    await processSeasonRollover(SIMDI);
+    const gap = spy.mock.calls
+      .map(c => c.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '))
+      .find(x => x.includes('season.rollover.gap'));
+    spy.mockRestore();
+    expect(gap).toContain('"scheduledAhead":0');
+    expect(gap).toContain('süresiz');
+    expect((await oku(YABANCI_ILERI))?.status).toBe('SCHEDULED');
+    expect((await oku(YABANCI_AKTIF))?.status).toBe('ACTIVE');
+  });
+});
+
 describe('devir TARİFESİ — saat başına geri kayamaz', () => {
   /**
    * 🔴 KAYNAK KAPISI (2026-08-19). Bu bir davranış testi değil, bir REGRESYON

@@ -359,3 +359,44 @@ describe('sezon zinciri nöbeti', () => {
     expect(basliklar(await denetle())).not.toMatch(/ITEMSİZ/);
   });
 });
+
+/**
+ * Blok 405 — PAYLAŞILAN TEST DB'Sİ. Tam süitte öteki süitler aynı `SeasonDefinition` tablosuna yazar.
+ *   İ1 kurulum yalnız bu dosyanın satırlarını siler (eskiden `deleteMany({})` herkesinkini silerdi).
+ *   İ2 denetim yalnız bu dosyanın dünyasını görür: yabancı bir ACTIVE sezon sağlam zincirde bulgu üretmez.
+ */
+describe('Blok 405 · paylaşılan test DB\'si', () => {
+  const YABANCI = 'yabanci_zincir_405';
+  afterEach(async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: YABANCI } });
+  });
+
+  it('İ1 yabancı sezon satırı kurulumdan sağ çıkar', async () => {
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI,
+        title: YABANCI,
+        status: 'ENDED',
+        active: false,
+        startsAt: new Date('2026-01-01T00:00:00Z'),
+        endsAt: new Date('2026-02-01T00:00:00Z'),
+      } as any,
+    });
+    await saglamZincirKur();
+    expect(await prisma.seasonDefinition.count({ where: { code: YABANCI } })).toBe(1);
+  });
+
+  it('İ2 yabancı ACTIVE sezon sağlam zincirde bulgu üretmez', async () => {
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI,
+        title: YABANCI,
+        status: 'ACTIVE',
+        active: true,
+        startsAt: new Date('2026-08-01T00:00:00Z'),
+        endsAt: new Date('2026-12-01T00:00:00Z'),
+      } as any,
+    });
+    expect(await denetle()).toEqual([]);
+  });
+});
