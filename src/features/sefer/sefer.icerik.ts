@@ -346,9 +346,9 @@ export const SEFER_METINLERI = {
   bedelBaslikEn: 'WHAT YOU GIVE UP',
   bedelBaslikTr: 'GÖZDEN ÇIKARDIĞIN',
 
-  /** Satın alınmış parça seçilemez — ve sebebi GİZLENMEZ, yazılır. */
+  /** Satın alınmış teçhizat seçilemez — ve sebebi GİZLENMEZ, yazılır (KARAR 120 b; Blok 400). */
   satinAlinmisRetEn: 'Bought gear does not go out. Only what you won.',
-  satinAlinmisRetTr: 'Satın alınmış parça sefere girmez. Yalnız kazandığın gider.',
+  satinAlinmisRetTr: 'Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.',
 
   /** Boş durum: yol kapalı değil, elin boş. Fark ekranda yazılır. */
   bosDurumEn:
