@@ -20,7 +20,7 @@
    "baslik": "Piyasalar",
    "nedir": "Fun ve Ranked'de işlem yapabileceğin piyasalar.",
    "nasil": [
-    "Fun'da likidite tabanı var: belli hacim ve havuz derinliğinin altındaki tokenlar işlem göremez.",
+    "Fun'da likidite tabanı var: belli hacim ve havuz derinliğinin altında kalan token işlem göremez.",
     "Ranked'in piyasa takımı her hafta oyla değişir; ölçütleri geçen her piyasa adaydır."
    ],
    "prototip": "Dört piyasa var: BTC, ETH, SOL ve JUP; hepsi Binance'in canlı akışından. Ranked henüz açık değil; likidite tabanı ve haftalık oylama da henüz yok. Hiçbir piyasa yedek fiyatla çalışmaz: canlı fiyat yoksa ÇEVRİMDIŞI görünür."

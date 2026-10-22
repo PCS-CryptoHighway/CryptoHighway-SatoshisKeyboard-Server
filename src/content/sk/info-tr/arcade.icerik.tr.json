@@ -80,9 +80,9 @@
   },
   "arcade.stocks": {
    "baslik": "Hisse turları",
-   "nedir": "Oyunda yok: Arcade'de hisse havuzu yok; yalnız oyunun canlı fiyat referansı olarak gösterdiği coin'ler listelenir.",
+   "nedir": "Oyunda yok: Arcade'de hisse havuzu yok; yalnız oyunun canlı fiyat referansı olarak gösterdiği coin listelenir.",
    "nasil": [
-    "Listedeki coin'ler BTC, ETH, SOL, JUP ve PAXG.",
+    "Listede beş coin var: BTC, ETH, SOL, JUP ve PAXG.",
     "Bu piyasalar günün her saati işlem görür; hiçbir tur bir borsanın açılmasını beklemez.",
     "Tasarım, oyunda yok: yalnız ABD borsa saatlerinde açılacak hisse turları."
    ],
@@ -98,7 +98,7 @@
     "Tek büyük alım fiyatı bir tura karar verecek kadar oynatabilir.",
     "Şirketin satıştaki KEYS stoğu da KEYS fiyatını oynatır."
    ],
-   "prototip": "Bu havuzlar henüz oyunda değil: KEYS ve H2O'nun canlı fiyatı yok ve Arcade yalnız oyunun canlı fiyat referansı olarak ilan ettiği coin'leri listeler.",
+   "prototip": "Bu havuzlar henüz oyunda değil: KEYS ve H2O'nun canlı fiyatı yok ve Arcade yalnız oyunun canlı fiyat referansı olarak ilan ettiği coin listesini gösterir.",
    "dengeler": [
     "Sığ bir piyasadaki tur satın alınabilir."
    ]

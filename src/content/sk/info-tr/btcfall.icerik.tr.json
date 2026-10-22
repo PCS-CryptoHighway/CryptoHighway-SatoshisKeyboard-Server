@@ -7,8 +7,8 @@
    "baslik": "BTC Fall",
    "nedir": "Kutuya coin bırak. Değen iki aynı kademe coin bir üst kademeden tek coin olur; dokuz kademeye kadar çıkar.",
    "nasil": [
-    "Sıradaki coinin düşeceği yere dokun. Yeni coin sonuncudan 0,65 sn sonra hazır.",
-    "Kutu içinde 12 coinle başlar.",
+    "Sıradaki coin için düşme yerine dokun. Yeni coin sonuncudan 0,65 sn sonra hazır.",
+    "Kutu içinde 12 coin ile başlar.",
     "Birleşmeler puan yazar; T9 en üst kademedir, birleşmez.",
     "Dört güç stoğundan yardım eder; kutu taşınca oyun biter."
    ],
@@ -26,7 +26,7 @@
     "Birleşme doğan kademenin puanını yazar: T2 2, T3 4, T4 8, T5 16, T6 32, T7 64, T8 128, T9 256.",
     "İki T9 coin yan yana kalır; üstlerinde kademe yok."
    ],
-   "prototip": "Düşen coinlerin sırası koşunun tohumundan gelir; telefonun ve sunucu aynı sırayı bulur.",
+   "prototip": "Düşen coin sırası koşunun tohumundan gelir; telefonun ve sunucu aynı sırayı bulur.",
    "dengeler": [
     "Kombo ödülü yok: art arda birleşmelerin her biri kendi puanını yazar."
    ]
@@ -35,10 +35,10 @@
    "baslik": "Güçler",
    "nedir": "Tek dokunuşluk dört yardımcı. Her kullanım stoğundan bir düşer.",
    "nasil": [
-    "Token Burn bir coini siler, üst kademenin puanını yazar.",
-    "Pump It bir coini bir kademe yükseltir, yeni kademenin puanını yazar.",
-    "P2P Swap iki coinin yerini değiştirir. Puan yazmaz.",
-    "Dust Sweep kutudaki en alt kademenin bütün coinlerini siler; her biri üst kademenin puanını yazar.",
+    "Token Burn ile bir coin silinir; üst kademenin puanı yazılır.",
+    "Pump It ile bir coin bir kademe yükselir; yeni kademenin puanı yazılır.",
+    "P2P Swap ile iki coin yer değiştirir. Puan yazmaz.",
+    "Dust Sweep ile kutudaki en alt kademede ne kadar coin varsa silinir; her biri üst kademenin puanını yazar.",
     "Kullanılan güç 5 sn bekler. T9 coin seçilemez."
    ],
    "prototip": "Stoğun oyun sunucusundaki eşyalarından okunur; her kullanım koşu bitince düşülür. Sahip olduğundan fazlasını kullanan koşu geçersizdir.",
@@ -62,11 +62,11 @@
    "nedir": "Puanını oyun sunucusu hamlelerinden sayar; telefonunun gönderdiği bir sayıdan asla.",
    "nasil": [
     "Telefonun her düşürmeyi, birleşmeyi ve gücü zamanıyla gönderir. Sunucu her kademedeki coin sayısını tutar.",
-    "Olamayacak bir hamle listesi geçersizdir: yetersiz coinle birleşme, yanlış kademe coin, fazla sık düşürme, erken ya da stok dışı güç, sunucudan hızlı saat.",
+    "Olamayacak bir hamle listesi geçersizdir: yetersiz coin ile birleşme, yanlış kademe coin, fazla sık düşürme, erken ya da stok dışı güç, sunucudan hızlı saat.",
     "Geçersiz koşu ödeme almaz, liderlik tablosuna girmez. Kaydı saklanır.",
     "Denetlenen koşu puanını sanal dolarla öder, 100 puan = $1: T9 birleşmesi (256 puan) $2,56 öder. BTC Fall liderlik tablosuna girer."
    ],
-   "prototip": "Coinin nereye düştüğü telefonundaki fiziktir ve denetlenmez: sunucu hamlelerin mümkün olduğunu denetler, tahtanda olduğunu değil.",
+   "prototip": "Coin düşüş yeri telefonundaki fiziktir ve denetlenmez: sunucu hamlelerin mümkün olduğunu denetler, tahtanda olduğunu değil.",
    "dengeler": [
     "Son hamleden 10 dk sonra varan bitiş, dürüst koşuda bile geçersizdir."
    ]

@@ -11,9 +11,9 @@
     "Alımlar fiyatı eğride yukarı iter; belli bir büyüklükte token havuza mezun olur.",
     "Yaratıcı, mezuniyetten önce ve sonra işlem ücretlerinin yarısını kazanır.",
     "Pump, sniper ve rug dinamikleri, gerçek token basmadan öğrenilir; yalnız gerçek oyunculara karşı.",
-    "Lansman ücreti: 20 gold (oyun içi değer). Gerçek tokenların ve oyunun tokenlarının ticker'ları alınmıştır."
+    "Lansman ücreti: 20 gold (oyun içi değer). Gerçek token ve oyun token ticker'ları alınmıştır."
    ],
-   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse piyasaya sürmez, kimse almaz. 6 saat işlem görmeyen tokenın süresi dolar: yeni alım yok, geri satış açık.",
+   "prototip": "Oyun sunucusu, yalnız gerçek oyuncular: senin yerine kimse piyasaya sürmez, kimse almaz. 6 saat işlem görmeyen token için süre dolar: yeni alım yok, geri satış açık.",
    "dengeler": [
     "Token piyasaya sürüp onu alan oyunculara karşı işlem yapmak kârı çok kolay taşır.",
     "Kapalı beta öncesi Jupiter'dan sanal token lansmanı için yazılı onay istenir (lisans maddeleri 3.2 ve 3.3)."
@@ -21,7 +21,7 @@
   },
   "launch.feed": {
    "baslik": "Canlı lansmanlar",
-   "nedir": "Son 90 dakikada piyasaya sürülen sanal tokenlar, en yenisi başta. Kendi lansmanların listede kalır.",
+   "nedir": "Son 90 dakikada piyasaya sürülen her sanal token, en yenisi başta. Kendi lansmanların listede kalır.",
    "nasil": [
     "Her kart piyasa değerini, sahipleri, 5 dakikalık değişimi ve eğrinin ne kadarının dolduğunu gösterir.",
     "ANTI-SNIPER ve VESTED etiketleri yaratıcının lansmanda seçtiğini gösterir.",
@@ -42,12 +42,12 @@
    "prototip": "Durum gerçek mumlardan gelir; sahipler çantasında token olan gerçek hesaplardır."
   },
   "launch.bags": {
-   "baslik": "Tokenların",
-   "nedir": "Piyasaya sürdüğün ya da aldığın sanal tokenlar ve şimdi satsan ne getirecekleri.",
+   "baslik": "Çantandaki token",
+   "nedir": "Piyasaya sürdüğün ya da aldığın her sanal token ve şimdi satsan ne getireceği.",
    "nasil": [
     "Şimdi satılsa değeri: bütün çantayı tek seferde satmak eğriyi (ya da havuzu) aşağı yürütür ve işlem ücretini öder.",
     "Yanında, ödediğine göre kâr ya da zarar.",
-    "Dev alımınla aldığın lansman çantan, sonradan aldığın tokenlardan ayrı tutulur.",
+    "Dev alımınla aldığın lansman çantan, sonradan aldığın token miktarından ayrı tutulur.",
     "Bugünün manipülasyon tablosunda yalnız satış sayılır."
    ],
    "prototip": "Oyun sunucusu: çantan token başına bir kayıttır; şimdi satılsa değeri, gerçek işlemleri eğriye yeniden oynatarak fiyatlanır."
@@ -64,7 +64,7 @@
    ],
    "prototip": "Oyun sunucusu: aynı matematik, her gerçek işlemden sırayla yeniden oynatılır.",
    "dengeler": [
-    "İlk alıcılar en ucuz tokenları alır; sniper'lar tam bunun içindir."
+    "İlk alıcılar en ucuz fiyattan token alır; sniper'lar tam bunun içindir."
    ]
   },
   "launch.graduation": {
@@ -79,7 +79,7 @@
   },
   "launch.fees": {
    "baslik": "Yaratıcı ücreti",
-   "nedir": "Her işlem ücretinin yarısı tokenın yaratıcısına gider.",
+   "nedir": "Her işlem ücretinin yarısı token yaratıcısına gider.",
    "nasil": [
     "İşlem ücreti: her işlemin %1'i (oyun içi değer), anti-sniper dakikasında daha çok.",
     "Yarısı yaratıcıya, mezuniyetten önce ve sonra.",
@@ -127,7 +127,7 @@
     "Sana kazandırır, alan herkese kaybettirir.",
     "Satış şeritte RUG olarak durur ve token kalıcı olarak RUG işaretlenir."
    ],
-   "prototip": "Oyun sunucusu: rug, gerçek bir yaratıcının gerçek bir olayıdır; hakkında hiçbir şey varsayılmaz. RUG etiketi işlemde ve tokendadır.",
+   "prototip": "Oyun sunucusu: rug, gerçek bir yaratıcının gerçek bir olayıdır; hakkında hiçbir şey varsayılmaz. RUG etiketi hem işlemde hem token üzerinde durur.",
    "dengeler": [
     "Rug burada da gerçek launchpad'lerdeki gibi kârlıdır; caydırıcı olan açık kayıtlardır."
    ]

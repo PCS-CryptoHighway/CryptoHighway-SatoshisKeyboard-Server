@@ -201,7 +201,7 @@
     "Her birinde sanal $10.000 sat. Emir defterlerini oku. Kaymayı tahmin et.",
     "Dolum, kilitten sonraki emir defteriyle hesaplanır.",
     "Canlı borsa emir defteri, 2,5 sn'de bir yenilenir.",
-    "Tutarın orta fiyattan coin'e çevrilir ve kademe kademe satılır.",
+    "Tutarın orta fiyattan coin karşılığına çevrilir ve kademe kademe satılır.",
     "Kayma = ort. dolum ile orta fiyat farkı.",
     "Çıkış maliyeti = kayma + ücret.",
     "Her dolum %0,1 ücret öder (sanal $); derinlik onu küçültmez.",

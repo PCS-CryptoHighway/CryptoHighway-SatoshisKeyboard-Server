@@ -5,10 +5,10 @@
  "sayfalar": {
   "lfa.page": {
    "baslik": "LFK",
-   "nedir": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin'de odak seansı.",
+   "nedir": "İki parçalı bir Fun modülü: tuşlarda bir refleks oyunu ve tek bir coin üzerinde odak seansı.",
    "nasil": [
     "LASER: tuşlarda lazer hedefleri yanar, sönmeden basarsın. Üst üste isabet kombo penceresini genişletir.",
-    "Odak: tek bir coin'e kilitli, süreli ve yoğun bir işlem seansı.",
+    "Odak: tek bir coin için kilitli, süreli ve yoğun bir işlem seansı.",
     "Kombo iyileştikçe düşüş oranı artar: gold ve LFK eşyaları düşer.",
     "LFK eşyalarının yalnız LFK içinde çalışan pasif ve aktif güçleri var; + seviye ve reforge Quantum Reforge'un zarını kullanır. Tasarım, henüz oyunda değil: H2O ile NFT'ye çevirme.",
     "Kendi tablosu günün en iyi puanını sıralar. Yalnız Fun. Deneme klavyeleri de sürdükleri sürece burada sayılır. Tasarım, henüz oyunda değil: tablonun H2O, gold ve kozmetik ödemesi."
@@ -72,7 +72,7 @@
   },
   "lfa.focus": {
    "baslik": "Odak seansı",
-   "nedir": "Tek bir coin'e kilitli süreli seans.",
+   "nedir": "Tek bir coin için kilitli süreli seans.",
    "nasil": [
     "BTC, ETH, SOL ya da JUP ile 1, 3 ya da 5 dakika seç. Seans ortak bakiyenden $1.000 yatırır.",
     "Tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok. Seans, kuşandığın klavyenin kaldıracıyla işlem yapar, kaldıraç seans başlarken sabitlenir; oyun sunucusu klavyeleri senin için açmadıysa seanslar 1x işlem yapar, yani 1 gold.",

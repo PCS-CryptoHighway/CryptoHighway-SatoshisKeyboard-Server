@@ -1429,7 +1429,7 @@
    "balon": {
     "kisa": {
      "en": "Launchpad tokens follow Jupiter Studio: fixed 1 billion supply, constant-product (xy=k) curve, market cap = price × 1 billion.",
-     "tr": "Launchpad token'ları Jupiter Studio'yu izler: sabit 1 milyar arz, sabit çarpım (xy=k) eğrisi, piyasa değeri = fiyat × 1 milyar."
+     "tr": "Launchpad token yapısı Jupiter Studio'yu izler: sabit 1 milyar arz, sabit çarpım (xy=k) eğrisi, piyasa değeri = fiyat × 1 milyar."
     },
     "kaynak": {
      "en": "Jupiter Studio docs",
@@ -3175,7 +3175,7 @@
    "balon": {
     "kisa": {
      "en": "Manipulation mode trades only tokens real players launched, on a book of real orders; no house market maker and no practice KEYS.",
-     "tr": "Manipülasyon modu yalnız gerçek oyuncuların çıkardığı tokenları, gerçek emirlerden kurulu emir defterinde işletir; kasa piyasa yapıcısı yok."
+     "tr": "Manipülasyon modu yalnız gerçek oyuncuların çıkardığı token ile, gerçek emirlerden kurulu emir defterinde işler; kasa piyasa yapıcısı yok."
     },
     "kaynak": {
      "en": "Game rule",
@@ -5731,7 +5731,7 @@
    "balon": {
     "kisa": {
      "en": "Coins covered: BTC, ETH and SOL; a game setting.",
-     "tr": "Kapsanan coin'ler: BTC, ETH ve SOL; oyun ayarı."
+     "tr": "Kapsanan coin: BTC, ETH ve SOL; oyun ayarı."
     },
     "kaynak": {
      "en": "Game setting · no decision record",
@@ -6112,7 +6112,7 @@
    "balon": {
     "kisa": {
      "en": "Binance lists PAXG (gold) and stock tokens AAPLB and NVDAB against USDT; SPCX trades on Jupiter Predict.",
-     "tr": "Binance, PAXG'yi (altın) ve AAPLB, NVDAB hisse token'larını USDT ile listeler; SPCX, Jupiter Predict'te işlem görür."
+     "tr": "Binance, PAXG'yi (altın) ve AAPLB, NVDAB hisse token kalemlerini USDT ile listeler; SPCX, Jupiter Predict'te işlem görür."
     },
     "kaynak": {
      "en": "Binance exchange info + Jupiter Predict docs",
@@ -9417,7 +9417,7 @@
    "balon": {
     "kisa": {
      "en": "Launchpad trades pay a 1% fee, half to the token's creator, before and after graduation, as on Jupiter Studio.",
-     "tr": "Launchpad işlemleri %1 ücret öder, yarısı token'ın yaratıcısına; mezuniyet öncesi ve sonrası, Jupiter Studio'daki gibi."
+     "tr": "Launchpad işlemleri %1 ücret öder, yarısı token yaratıcısına; mezuniyet öncesi ve sonrası, Jupiter Studio'daki gibi."
     },
     "kaynak": {
      "en": "Jupiter Studio docs · fees",
@@ -10775,7 +10775,7 @@
    "balon": {
     "kisa": {
      "en": "Kora pays network fees in SOL and takes its cost back in the transaction's own token; the 5% markup is in-game.",
-     "tr": "Kora ağ ücretini SOL ile öder, karşılığını işlemin kendi token'ıyla alır; %5 ek pay oyun içi."
+     "tr": "Kora ağ ücretini SOL ile öder, karşılığını işlemin kendi token birimiyle alır; %5 ek pay oyun içi."
     },
     "kaynak": {
      "en": "Solana docs · Kora",
@@ -10855,7 +10855,7 @@
    "balon": {
     "kisa": {
      "en": "Only the three smallest coins drop, weighted 5, 3, 2; the box opens with 12 coins of the four smallest.",
-     "tr": "Yalnız en küçük üç coin düşer, ağırlık 5, 3, 2; kutu en küçük dört coinden 12 topla açılır."
+     "tr": "Yalnız en küçük üç coin düşer, ağırlık 5, 3, 2; kutu en küçük dört coin türünden 12 topla açılır."
     },
     "kaynak": {
      "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
@@ -10975,7 +10975,7 @@
    "balon": {
     "kisa": {
      "en": "Each power rests 5 seconds after use; Burn and Pump do nothing on the top coin.",
-     "tr": "Her güç kullanımdan sonra 5 saniye dinlenir; Burn ve Pump tepe coinde işe yaramaz."
+     "tr": "Her güç kullanımdan sonra 5 saniye dinlenir; Burn ve Pump tepe kademedeki coin üzerinde işe yaramaz."
     },
     "kaynak": {
      "en": "The game’s own rule · CryptoHighway 1.3 BTC Fall, unchanged",
@@ -11019,7 +11019,7 @@
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard BTC Fall server check",
-     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard BTC Fall sunucu denetimi"
+     "tr": "Oyunun kendi kuralı · Satoshi's Keyboard BTC Fall sunucu denetimi"
     },
     "oyunda": null,
     "gercekte": null
@@ -11401,7 +11401,7 @@
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",
-     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
+     "tr": "Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu"
     },
     "oyunda": null,
     "gercekte": null
@@ -11441,7 +11441,7 @@
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",
-     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
+     "tr": "Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu"
     },
     "oyunda": null,
     "gercekte": null
@@ -11490,7 +11490,7 @@
     },
     "kaynak": {
      "en": "The game’s own rule · Satoshi’s Keyboard Train server",
-     "tr": "Oyunun kendi kuralı · Satoshi’s Keyboard Train sunucusu"
+     "tr": "Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu"
     },
     "oyunda": null,
     "gercekte": null

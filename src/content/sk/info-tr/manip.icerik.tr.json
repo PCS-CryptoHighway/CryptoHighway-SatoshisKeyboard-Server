@@ -5,9 +5,9 @@
  "sayfalar": {
   "manip.page": {
    "baslik": "Manipülasyon modu",
-   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal tokenları alıp sattığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
+   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal token ile alım satım yaptığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
    "nasil": [
-    "Enstrümanlar bu oyunda gerçek oyuncuların piyasaya sürdüğü sanal tokenlardır; burada başka hiçbir şey işlem görmez.",
+    "Bu oyunda enstrüman, gerçek oyuncuların piyasaya sürdüğü sanal token demektir; burada başka hiçbir şey işlem görmez.",
     "Gerçek token ya da NFT el değiştirmez, canlı veri modlarına dokunulmaz.",
     "Herkes aynı piyasada işlem yapar. Kurgusal piyasa yapıcı yok: kimse emir vermediyse defter boştur ve bunu söyler.",
     "Fun ve Ranked'deki sanal dolar bakiyesinin aynısı. Pozisyon 1x başına 1 gold tutar, H2O yok.",
@@ -23,23 +23,23 @@
   },
   "manip.copies": {
    "baslik": "Enstrümanlar",
-   "nedir": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların piyasaya sürdüğü sanal tokenlar. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
+   "nedir": "Manipülasyon modunda işlem gören şey: gerçek oyuncuların piyasaya sürdüğü sanal token. gold, H2O, KEYS ya da klavyelerin sanal kopyası yok.",
    "nasil": [
     "sKEYS, sH2O, sGOLD, sPAL ve öteki sanal kopyalar oyunda yok: karar yalnız gerçek oyuncu piyasaları, kasa fiyatlı enstrüman yok.",
-    "Lansman tokenı almak KEYS'ine, gold'una, H2O'na ya da klavyelerine dokunmaz.",
-    "Bir tokenın fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
-    "Süresi dolan tokenlar (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olanlar kalır."
+    "Lansman token alımı KEYS'ine, gold'una, H2O'na ya da klavyelerine dokunmaz.",
+    "Token fiyatı bonding curve'ünden ve gerçek oyuncuların limit emirlerinden gelir, başka hiçbir şeyden değil.",
+    "Süresi dolan token (6 saat işlemsiz) enstrüman listesinden çıkar; rug'lanan ve mezun olan kalır."
    ],
    "prototip": "Oyun sunucusu: enstrüman listesi tam olarak aktif, MEZUN ya da RUG lansmanlardır. Kimse token piyasaya sürmediyse boştur.",
    "dengeler": [
-    "Sığ bir tokenın fiyatı tek gerçek emirle çok oynayabilir."
+    "Sığ bir token fiyatı tek gerçek emirle çok oynayabilir."
    ]
   },
   "manip.market": {
    "baslik": "Asla sıfırlanmayan tek piyasa",
    "nedir": "Her oyuncu gün be gün aynı gerçek defterlerde ve eğrilerde işlem yapar.",
    "nasil": [
-    "Günlük yeniden açılış ve sıfırlama yok: bir tokenın eğrisi ve defteri son gerçek işlemden devam eder.",
+    "Günlük yeniden açılış ve sıfırlama yok: token eğrisi ve defteri son gerçek işlemden devam eder.",
     "Kesim hiçbir şeyi sıfırlamaz: açık emirler dolana ya da iptal edilene dek defterde kalır.",
     "Hiçbir piyasa yapıcı fiyatı geri çekmez. Onu yalnız başka bir gerçek işlem oynatır.",
     "Mumlar bir dakikalıktır ve gerçek işlemlerden kurulur; grafik son 240 işlem dakikasını kapsar."
@@ -53,9 +53,9 @@
    "baslik": "Oyun içi emir defteri",
    "nedir": "Gerçek oyuncuların fiyatın iki yanında bekleyen limit emirleri. Yeni emir onlara karşı, kendi fiyatlarından, en iyisinden başlayarak dolar.",
    "nasil": [
-    "AL emri fiyat × büyüklük sanal doları rezerve eder; SAT emri tokenları çantandan ayırır.",
+    "AL emri fiyat × büyüklük sanal doları rezerve eder; SAT emri token miktarını çantandan ayırır.",
     "Dolum bekleyen emrin fiyatından olur; önce fiyata, sonra zamana göre. Emrin asla kendi emrine karşı dolmaz.",
-    "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da tokenları geri verir.",
+    "Dolmayan kısım iptal edene dek defterde bekler; iptal rezervi ya da token miktarını geri verir.",
     "Derinlik uydurulmaz: kimse emir vermediyse iki taraf da boştur. Sekiz kademe gösterilir.",
     "Defterde işlem ücreti yok (oyun içi kural): maliyet makas ve kendi etkindir."
    ],
@@ -66,7 +66,7 @@
   },
   "manip.position": {
    "baslik": "Manipülasyon modunda pozisyon",
-   "nedir": "Bir lansman tokenında long pozisyon: teminatın eğriden token alır, kapatana dek çantandan ayrı tutulur.",
+   "nedir": "Lansman token üzerinde long pozisyon: teminatın eğriden token alır, kapatana dek çantandan ayrı tutulur.",
    "nasil": [
     "Maliyet: 1x kaldıraç başına 1 gold, yukarı yuvarlanır; H2O yok. Kaldıraç kuşandığın klavyeden gelir, terminaldeki kuralın aynısı; kuşanılı klavye yoksa 1,0x (Standard), yani 1 gold. Deneme klavyeleri de sayılır: biriyle açılan pozisyon deneme bitince kapanır, o an eğriye satar. Satoshi's Keyboard'da da kural aynı: sonraki koruyucu onu alınca, onunla açılan pozisyon kapanır, eğriye satar.",
     "Teminat ortak sanal dolar bakiyesinden gelir: $100, $500, $1.000 ya da $5.000; büyüklük = teminat × kaldıraç. Bakiyenden yalnız teminat düşer; büyüklüğün kalanı ödünç verilir ve kapanışta satıştan geri ödenir.",
@@ -74,14 +74,14 @@
     "Eğri fiyatı teminatın %90'ının kaybedildiği noktayı geçince likidasyon: zorunlu satış, fiyatı oraya iten işlemle aynı transaction'da eğriye vurur.",
     "Short, token ödünç veren birini gerektirir; oyunda henüz yok, bu yüzden short reddedilir (SHORT_NOT_AVAILABLE). Token başına tek açık pozisyon."
    ],
-   "prototip": "Oyun sunucusu: likidasyon o tokendaki her gerçek işlemde denetlenir, zamanlayıcıyla değil; kimse işlem yapmazken hiçbir şey oynamaz.",
+   "prototip": "Oyun sunucusu: likidasyon o token üzerindeki her gerçek işlemde denetlenir, zamanlayıcıyla değil; kimse işlem yapmazken hiçbir şey oynamaz.",
    "dengeler": [
     "Büyük bir lansman çantasını boşaltan yaratıcı eğriyi, üstündeki her long'u likide edecek kadar çökertebilir."
    ]
   },
   "manip.whale": {
    "baslik": "Balina alarmı, pump ve dump",
-   "nedir": "Bir tokendaki son 30 dakikanın en büyük gerçek işlemleri.",
+   "nedir": "Bir token üzerinde son 30 dakikanın en büyük gerçek işlemleri.",
    "nasil": [
     "Fiyatı oynatan her gerçek işlem, büyüklüğü ve öncesi/sonrası fiyatıyla kaydedilir.",
     "Alarm en büyük beşe kadarını listeler, eşitlikte en yenisi önce, adsız.",
@@ -107,7 +107,7 @@
    "baslik": "Manipülasyon tablosu",
    "nedir": "Bugünün sonuçlanmış kâr ya da zararı sanal dolarla, yalnız gerçek işlemlerden.",
    "nasil": [
-    "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan tokenları ve alınan yaratıcı ücretlerini sayar.",
+    "Kapanan pozisyonları, likidasyonları, eğride ya da defterde satılan token miktarını ve alınan yaratıcı ücretlerini sayar.",
     "UTC gece yarısı sıfırlanır; günün satırları sonuçlanmış sanal dolara göre sıralanır.",
     "Tasarım, henüz oyunda değil: 1/sıra eğrisiyle H2O ve gold, ayrıca her Fun modülü gibi kozmetik ve prestij NFT'si ödemek. KEYS yok.",
     "Ranked'in KEYS kulvarlarına asla sayılmaz."

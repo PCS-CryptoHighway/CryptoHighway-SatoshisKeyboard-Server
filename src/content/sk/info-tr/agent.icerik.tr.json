@@ -75,7 +75,7 @@
   },
   "agent.realtx": {
    "baslik": "Gerçek işlem",
-   "nedir": "Tasarım, henüz oyunda değil: kendi cüzdanından gerçek tokenlarla bir swap; AI hazırlar, yalnız sen imzalarsın.",
+   "nedir": "Tasarım, henüz oyunda değil: kendi cüzdanından gerçek token ile bir swap; AI hazırlar, yalnız sen imzalarsın.",
    "nasil": [
     "Cümlede “on-chain” geçsin: \"buy 10 H2O on-chain\", \"sell 5 KEYS on-chain\", \"swap 0.5 SOL to KEYS on-chain\". Geçmezse AI oyunu mu kastettiğini sorar.",
     "AI swap'ı barındırılan bir swap servisiyle imzasız hazırlar. Anahtar tutmaz, gönderemez.",
