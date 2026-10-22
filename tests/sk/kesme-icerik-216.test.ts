@@ -70,7 +70,7 @@ describe('Blok 216 · KARAR 91 — içerik modüllerinde kesme tek karakter', ()
     ]) {
       expect({ parca, var: gd.some((s) => s.includes(parca)) }).toEqual({ parca, var: true });
     }
-    expect(sf.some((s) => s.includes("LFA'da düşen ya da günlük tablonun ödediği bir parça."))).toBe(true);
+    expect(sf.some((s) => s.includes("LFA'da düşen ya da tablonun ödediği teçhizat."))).toBe(true);
   });
 
   it('K4 src/**/*.ts yorum dışı satırlarda HER kıvrık ’ 0 (algılayıcı istisnası 2 + 241 borcu 1)', () => {

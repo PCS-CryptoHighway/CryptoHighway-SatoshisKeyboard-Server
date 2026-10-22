@@ -99,8 +99,8 @@ MUTASYONLAR = [
         [
             (
                 ICERIK,
-                "ya da günlük tablonun ödediği bir parça.',",
-                "ya da günlük tablonun ödediği bir parça. Son şans!',",
+                'ya da tablonun ödediği teçhizat.",',
+                'ya da tablonun ödediği teçhizat. Son şans!",',
             )
         ],
         False,

@@ -183,10 +183,15 @@ UZAK YOL · 12 sa                    DÖNÜŞ  21:40
 
 ### 5.3 Boş durum
 
-> **EN** — *Nothing to send out yet. The road takes only what you won — a relic
-> dropped in LFA, or one the daily board paid you.*
-> **TR** — *Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA’da
-> düşen ya da günlük tablonun ödediği bir parça.*
+> **EN** — *Nothing to send out yet. The road takes only what you won — gear
+> dropped in LFA, or gear the board paid you.*
+> **TR** — *Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da
+> düşen ya da tablonun ödediği teçhizat.*
+>
+> Nesne teçhizat / gear (KARAR 124; Blok 408): sefer türe bakmaz, relic yalnız bir türdür
+> ve LFA drop havuzu relic'i dışlar.
+> Boş hâl genel «tablo» der; «günlük tablo» yalnız slot 2'nin açılış sözünde kalır
+> (onay 98 §D-1; Blok 417).
 
 Kart **gizlenmez** ve kilit ikonu ile susturulmaz: yolun ne istediği yazılır.
 Sahte ilerleme çubuğu yok, “yakında” yok.

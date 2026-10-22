@@ -350,11 +350,12 @@ export const SEFER_METINLERI = {
   satinAlinmisRetEn: 'Bought gear does not go out. Only what you won.',
   satinAlinmisRetTr: 'Satın alınmış teçhizat sefere girmez. Yalnız kazandığın gider.',
 
-  /** Boş durum: yol kapalı değil, elin boş. Fark ekranda yazılır. */
+  /** Boş durum: yol kapalı değil, elin boş. Fark ekranda yazılır. Nesne teçhizat / gear (KARAR 124; Blok 408).
+   *  Genel «tablo» — «günlük» yalnız slot 2'nin kendi sözünde (onay 98 §D-1; Blok 417). */
   bosDurumEn:
-    'Nothing to send out yet. The road takes only what you won — a relic dropped in LFA, or one the daily board paid you.',
+    'Nothing to send out yet. The road takes only what you won — gear dropped in LFA, or gear the board paid you.',
   bosDurumTr:
-    "Sefere yollayacak parça yok. Yol yalnız kazandığını alır: LFA'da düşen ya da günlük tablonun ödediği bir parça.",
+    "Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da düşen ya da tablonun ödediği teçhizat.",
 
   /** Dönüş olayı. */
   donusBaslikEn: 'RETURNED',
