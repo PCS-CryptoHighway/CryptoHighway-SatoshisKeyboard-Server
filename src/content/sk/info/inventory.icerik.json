@@ -38,7 +38,7 @@
     "Your Master is never equipped; it only sets how far your keyboards can go."
    ],
    "prototip": "Leverage is computed on the game server from the keyboard's tier and level; a first keyboard at Standard +0 is 1x.",
-   "urun": "Counted from on-chain forge spending.",
+   "urun": "Design, not in the game yet: counted from on-chain forge spending.",
    "urunKarari": true,
    "kararRef": "Design doc · Design council and voting"
   },

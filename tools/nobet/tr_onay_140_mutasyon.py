@@ -42,6 +42,7 @@ ENGEL = "src/features/sk-forge/engel.rules.ts"
 # defterin ilk satırı (çoğul `_one`, virgülle biter).
 DEFTER = '    "arcade:tahta.oyuncu_one",\n'  # Blok 166 defteri (tarihçe)
 # Blok 206: defter boş (TR onay 4 §E 8 `_one`u okudu) → mutasyon boş listeye satır ekler.
+# Onay 20: `ajan:oyunMuGercekMi` ONAY, defter yine boş (206 biçimi).
 BOS = '"onaysiz": {\n   "tr": []'
 def ekle(*k: str) -> str:
     return '"onaysiz": {\n   "tr": [\n' + ',\n'.join(f'    "{x}"' for x in k) + '\n   ]'

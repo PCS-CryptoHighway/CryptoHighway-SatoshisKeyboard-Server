@@ -53,7 +53,8 @@ describe('Blok 206 · O — §E onaysız defter', () => {
     ['train', 'p02.olcum', '{{p1}} işlemde açılır · şu an {{p2}}/{{p3}}'],
   ];
 
-  it('O1 i18n.onaysiz.tr boş (8 `_one` okundu, 8/8 ONAY)', () => {
+  it('O1 i18n.onaysiz.tr boş (206: 8 `_one` 8/8 ONAY · onay 20: `ajan:oyunMuGercekMi` ONAY)', () => {
+    // Blok 251 KARAR 95 ek satırı onay 20'de (Denetim 281 §B #11) başka gözle ONAY aldı, defterden çıktı.
     expect(oku('index.json').i18n.onaysiz.tr).toEqual([]);
   });
 

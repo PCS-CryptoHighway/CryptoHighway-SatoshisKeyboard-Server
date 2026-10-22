@@ -50,7 +50,7 @@ MUTASYONLAR = [
      '"oran.scroll.copy-3": "3 Copy Scroll"', '"oran.scroll.copy-3": "3 Copy Scrolls"'),
     # Blok 127: 124 onayladı, defterden çıktı → mutasyon tersine döndü (onaylı satır deftere geri girer).
     ("T6", "KIRMIZI", "82e/K81c · onaylı oran deftere geri girdi", f"{SK}/index.json",
-     '    "ors:secici.trial"', '    "paket:oran.cosmetic.relic",\n    "ors:secici.trial"'),  # çapa Blok 146 defterine taşındı
+     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": [\n    "paket:oran.cosmetic.relic"\n   ]'),  # onay 20: defter boş (251 satırı ONAY)
     ("T7", "KIRMIZI", "82a · TR paket adı EN kaldı", f"{SK}/i18n/tr/paket.json",
      '"ad.cosmetic": "Kozmetik Paketi"', '"ad.cosmetic": "Cosmetic Pack"'),
     ("T8", "KIRMIZI", "82c · ⓘ TR cümlede EN paket adı", f"{SK}/info-tr/packs.icerik.tr.json",

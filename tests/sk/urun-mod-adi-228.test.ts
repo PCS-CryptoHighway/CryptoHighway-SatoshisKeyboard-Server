@@ -8,7 +8,7 @@
  * (`once`/`sonra`, tutmayan bayat → `--denetle` fark, yazma reddi).
  *
  *   M1 hiçbir ⓘ `urun` satırında mod adı Play/Craft yok (EN)
- *   M2 üç satır bayt bayt (craft.mode · terminal.markets · terminal.battery)
+ *   M2 üç satır bayt bayt (craft.mode · terminal.markets · terminal.battery; Blok 251 KARAR 56 c metni)
  *   M3 TR ⓘ dosyalarında mod adı Play/Craft yok (TR `urun` taşımaz; aynı rol)
  */
 import fs from 'fs';
@@ -38,12 +38,14 @@ describe('Blok 228 · ⓘ urun mod adı Fun/Ranked', () => {
 
   it('M2 üç satır bayt bayt', () => {
     const m = Object.fromEntries(urunler());
-    expect(m['craft.mode']).toBe('Game server; Ranked batteries are an on-chain H2O transaction.');
+    expect(m['craft.mode']).toBe(
+      "Game server: when Ranked opens, its battery's H2O comes off the H2O balance the game server keeps; there is no on-chain step.",
+    );
     expect(m['terminal.markets']).toBe(
-      'Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. The weekly Ranked set follows an on-chain KEYS vote lock.',
+      'Binance stream for BTC, ETH, SOL, JUP and PAXG; the rest are planned from a swap router and not read by the game server today. Design, not in the game yet: the weekly Ranked set follows an on-chain KEYS vote lock.',
     );
     expect(m['terminal.battery']).toBe(
-      "Fun batteries are gold and stay off-chain. A Ranked battery's H2O returns to the treasury in one on-chain transaction; opening the position is then instant.",
+      "Fun batteries are gold and stay off-chain. When Ranked opens, a Ranked battery's H2O comes off the H2O balance the game server keeps, in the same step as its gold; there is no on-chain step.",
     );
   });
 

@@ -35,10 +35,10 @@ KATALOG = sorted((KOK / "src/content/sk/info").glob("*.json"))
 # (ad, dosya, eski, yeni, hedef, kırılması beklenen satır deseni | None = kontrol)
 MUTASYONLAR = [
     ("M1 craft.mode Craft döner", EN_CRAFT,
-     "Game server; Ranked batteries are an on-chain H2O transaction.",
-     "Game server; Craft batteries are an on-chain H2O transaction.", TEST, r"M1"),
+     "Game server: when Ranked opens, its battery's H2O",
+     "Game server: when Craft opens, its battery's H2O", TEST, r"M1"),
     ("M2 terminal.markets Craft döner", EN_TERM,
-     "The weekly Ranked set follows", "The weekly Craft set follows", TEST, r"M2"),
+     "the weekly Ranked set follows", "the weekly Craft set follows", TEST, r"M2"),
     ("M3 terminal.battery Play döner", EN_TERM,
      "Fun batteries are gold and stay off-chain.", "Play batteries are gold and stay off-chain.", TEST, r"M1"),
     ("M4 TR ⓘ Craft mod adı", TR_TERM,

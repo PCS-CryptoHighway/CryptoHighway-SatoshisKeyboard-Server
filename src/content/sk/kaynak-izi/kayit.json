@@ -6359,7 +6359,7 @@
    "balon": {
     "kisa": {
      "en": "Fee, price impact and borrow settings sit in Jupiter Perps' on-chain accounts; swap slippage uses Jupiter's live estimate.",
-     "tr": "Ücret, fiyat etkisi ve borrow ayarları Jupiter Perps'in zincir üstü hesaplarında; takas kayması Jupiter'in canlı tahmini."
+     "tr": "Ücret, fiyat etkisi ve borrow ayarları Jupiter Perps'in zincir üstü hesaplarında; swap kayması Jupiter'in canlı tahmini."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · fees and custody",
@@ -9144,7 +9144,7 @@
    "balon": {
     "kisa": {
      "en": "Swap price impact per dollar: SOL 0.0000004, USDC 0, H2O 0.00002, KEYS 0.00003, JUP 0.000002 (% per USD); in-game depth.",
-     "tr": "Takasta dolar başına fiyat etkisi: SOL 0,0000004, USDC 0, H2O 0,00002, KEYS 0,00003, JUP 0,000002 (%/USD); oyun içi derinlik."
+     "tr": "Swap'ta dolar başına fiyat etkisi: SOL 0,0000004, USDC 0, H2O 0,00002, KEYS 0,00003, JUP 0,000002 (%/USD); oyun içi derinlik."
     },
     "kaynak": {
      "en": "Not verified",
@@ -9645,7 +9645,7 @@
    "balon": {
     "kisa": {
      "en": "Positions are priced like Jupiter Perps: open and close fees, price impact, hourly borrow and swap-style slippage.",
-     "tr": "Pozisyonlar Jupiter Perps gibi fiyatlanır: açılış ve kapanış ücreti, fiyat etkisi, saatlik borrow ve takas tarzı kayma."
+     "tr": "Pozisyonlar Jupiter Perps gibi fiyatlanır: açılış ve kapanış ücreti, fiyat etkisi, saatlik borrow ve swap tarzı kayma."
     },
     "kaynak": {
      "en": "Jupiter Perps docs · fees",
@@ -9935,7 +9935,7 @@
    "balon": {
     "kisa": {
      "en": "Swap slippage limit 50 bps (0.5%), Jupiter's default; the minimum amount you receive is set by it.",
-     "tr": "Takas kayma sınırı 50 bps (%0,5), Jupiter varsayılanı; alacağın en az miktar buna göre belirlenir."
+     "tr": "Swap kayma sınırı 50 bps (%0,5), Jupiter varsayılanı; alacağın en az miktar buna göre belirlenir."
     },
     "kaynak": {
      "en": "Jupiter docs · slippage",

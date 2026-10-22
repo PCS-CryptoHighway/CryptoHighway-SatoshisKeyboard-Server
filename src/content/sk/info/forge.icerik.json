@@ -70,7 +70,7 @@
     "If gold, virtual dollars or KEYS are short, the strike is refused and nothing is taken."
    ],
    "prototip": "KEYS come only from ranking rewards at the cutoff; they can't be bought. The curve is set so 90 KEYS a day reach Primal Ancient Legendary in about 317 days. Spent KEYS leave your balance for good.",
-   "urun": "On-chain KEYS transfer; the network fee is taken in key through the network-fee payer.",
+   "urun": "Design, not in the game yet: an on-chain KEYS transfer; the network fee is taken in key through the network-fee payer.",
    "urunKarari": true,
    "kararRef": "Design doc · Forge; Open items (forge KEYS start and ratio)"
   },
