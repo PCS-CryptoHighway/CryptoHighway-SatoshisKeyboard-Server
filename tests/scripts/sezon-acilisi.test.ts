@@ -32,8 +32,14 @@ async function temizle() {
   await prisma.storeProduct.deleteMany({ where: { appleProductId: { startsWith: 'com.test.gtest' } } });
 }
 
-/** Yerel `season_launch_1`in ölçülen hâli: ACTIVE, pencere açık, active=false, paket pasif. */
+/**
+ * Yerel `season_launch_1`in ölçülen hâli: ACTIVE, pencere açık, active=false, paket pasif.
+ * Takvim zincirinin öncülü de testin kendisidir (`gtest_acilis_onceki`, tam bitişik): kontrol en son biten sezonu
+ * öncül sayar, test DB'si paralel süitlerle paylaşılır (Blok 398). Öncül başlangıca bitişik olduğu için daha önce
+ * biten yabancı sezon onu geçemez; sonuç DB'nin geri kalanından bağımsızdır.
+ */
 async function kur(o: { sku?: boolean; skuFiyat?: number; status?: string } = {}) {
+  const baslangic = new Date(Date.now() - 2 * GUN);
   if (o.sku !== false) {
     await prisma.storeProduct.create({
       data: {
@@ -50,6 +56,17 @@ async function kur(o: { sku?: boolean; skuFiyat?: number; status?: string } = {}
   await prisma.packDefinition.create({
     data: { key: PAKET, appleProductId: APPLE, googleProductId: `${APPLE}.g`, name: PAKET, priceUsd: 4.99, active: false },
   });
+  await prisma.seasonDefinition.create({
+    data: {
+      code: `${KOD}_onceki`,
+      title: `${KOD}_onceki`,
+      status: 'ENDED',
+      active: false,
+      maxTier: 1,
+      startsAt: new Date(baslangic.getTime() - 30 * GUN),
+      endsAt: baslangic,
+    },
+  });
   const sezon = await prisma.seasonDefinition.create({
     data: {
       code: KOD,
@@ -57,7 +74,7 @@ async function kur(o: { sku?: boolean; skuFiyat?: number; status?: string } = {}
       status: o.status ?? 'ACTIVE',
       active: false,
       maxTier: 2,
-      startsAt: new Date(Date.now() - 2 * GUN),
+      startsAt: baslangic,
       endsAt: new Date(Date.now() + 28 * GUN),
       premiumPackKey: PAKET,
     },
