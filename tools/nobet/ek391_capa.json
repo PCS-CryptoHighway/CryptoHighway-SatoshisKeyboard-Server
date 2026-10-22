@@ -220,7 +220,7 @@
   "dosya": "src/content/sk/info-tr/manip.icerik.tr.json",
   "anahtar": "sayfalar.manip.page.nedir",
   "eski": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal tokenları alıp sattığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
-  "yeni": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal token ile alım satım yaptığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
+  "yeni": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal token ile işlem yaptığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
   "kaynak": "tc"
  },
  {

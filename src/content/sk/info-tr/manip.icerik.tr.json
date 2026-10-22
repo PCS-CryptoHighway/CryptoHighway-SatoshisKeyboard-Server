@@ -5,7 +5,7 @@
  "sayfalar": {
   "manip.page": {
    "baslik": "Manipülasyon modu",
-   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal token ile alım satım yaptığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
+   "nedir": "Gerçek oyuncuların, başka gerçek oyuncuların piyasaya sürdüğü sanal token ile işlem yaptığı bir Fun modülü: gerçek bir limit emir defteri ve bir bonding curve; fiyatı yalnız gerçek emirler oynatır.",
    "nasil": [
     "Bu oyunda enstrüman, gerçek oyuncuların piyasaya sürdüğü sanal token demektir; burada başka hiçbir şey işlem görmez.",
     "Gerçek token ya da NFT el değiştirmez, canlı veri modlarına dokunulmaz.",
