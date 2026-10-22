@@ -121,6 +121,10 @@ const KAPI_KANITLARI: Record<string, { tanim: string; cagri: string }> = {
     tanim: 'src/features/user/item/kazanim.ts',
     cagri: 'src/features/leaderboard/leaderboard.service.ts',
   },
+  relicSayilirMi: {
+    tanim: 'src/features/user/item/kazanim.ts',
+    cagri: 'src/features/tally/tally.service.ts',
+  },
   unvanHesapla: {
     tanim: 'src/features/leaderboard/leaderboard.service.ts',
     cagri: 'src/features/showcase/seyirci/seyirci.cevap.ts',
@@ -439,21 +443,36 @@ describe('THE KEEP — toplama hattı nöbeti', () => {
     expect(sahiplik.length).toBeGreaterThan(0);
     for (const k of sahiplik) {
       for (const iz of ['GRANT_SUB', 'PURCHASED_CASH', 'PURCHASED_GOLD', 'UNKNOWN']) {
-        expect(kazanimKapisiGecerMi(k, iz)).toBe(false);
+        expect(kazanimKapisiGecerMi(k, iz, false)).toBe(false);
       }
       for (const iz of ['EARNED_DROP', 'EARNED_RANK', 'EARNED_EVENT']) {
-        expect(kazanimKapisiGecerMi(k, iz)).toBe(true);
+        expect(kazanimKapisiGecerMi(k, iz, false)).toBe(true);
       }
       // Sözlük dışı iz FAIL-CLOSED — tanınmayan bir köken "kazanılmış" sayılamaz.
-      expect(kazanimKapisiGecerMi(k, 'BONUS')).toBe(false);
+      expect(kazanimKapisiGecerMi(k, 'BONUS', false)).toBe(false);
       // Kapı kanıtı ölçülmüş bir sembol taşır ve kanıt cümlesi onu anar.
       expect(k.kapiKaniti.trim().length).toBeGreaterThan(0);
       expect(k.kanit).toContain(k.kapiKaniti);
     }
     // Sözlükle AYNI kafes: her EARNED_* geçer, hiçbir kazanılmamış geçmez.
     for (const iz of KAZANIM_SIRASI) {
-      expect(kazanimKapisiGecerMi(sahiplik[0], iz)).toBe(kazanilmisMi(iz));
+      expect(kazanimKapisiGecerMi(sahiplik[0], iz, false)).toBe(kazanilmisMi(iz));
     }
+  });
+
+  it('K13d · FIRST_RELIC consumable SAYMAZ — çetele relic ailesiyle aynı kural (KARAR 126 c, Blok 413)', () => {
+    const relic = KEEP_KAYNAKLARI.find(k => k.kod === 'FIRST_RELIC');
+    expect(relic?.tuketilirHaric).toBe(true);
+    expect(relic?.kapiKaniti).toBe('relicSayilirMi');
+    if (!relic) return;
+    // Kazanılmış GOLD/H2O (consumable) puan yazmaz; kazanılmış teçhizat yazar.
+    for (const iz of ['EARNED_DROP', 'EARNED_RANK', 'EARNED_EVENT']) {
+      expect(kazanimKapisiGecerMi(relic, iz, true)).toBe(false);
+      expect(kazanimKapisiGecerMi(relic, iz, false)).toBe(true);
+    }
+    expect(kazanimKapisiGecerMi(relic, 'PURCHASED_GOLD', false)).toBe(false);
+    // Süzgeç YALNIZ relic'te: öteki kaynaklar (set, hat, zincir, yaldız) eşya kodu saymaz.
+    expect(KEEP_KAYNAKLARI.filter(k => k.tuketilirHaric).map(k => k.kod)).toEqual(['FIRST_RELIC']);
   });
 
   it('K13b · kapı sembolleri CANLI kodda TANIM + ÇAĞRI rolüyle yaşar (varlık ≠ rol; yorum sayılmaz)', () => {

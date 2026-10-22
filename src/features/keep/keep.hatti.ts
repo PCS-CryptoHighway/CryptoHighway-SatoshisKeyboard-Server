@@ -26,7 +26,7 @@ import {
 // Kazanım kafesi TEK KAYNAK: `kazanim.ts` saf (prisma yok). İkinci bir
 // "EARNED_*" listesi burada YAZILMAZ — kural iki yerde durursa mutasyon yeşil
 // kalır ([[feedback_mutasyon_yesil_kalirsa]]).
-import { kazanilmisMi } from '../user/item/kazanim';
+import { kazanilmisMi, relicSayilirMi } from '../user/item/kazanim';
 
 /**
  * 🔴 SATIN ALINAMAZLIK KAPISI (ikinci ölçüm turu ①).
@@ -37,9 +37,17 @@ import { kazanilmisMi } from '../user/item/kazanim';
  *   ZINCIR_KANITI    → iz sorulmaz; longestChainCount monotonik ve oyunla artar
  * Sözlük dışı bir iz EARNED_ONLY kapıdan GEÇEMEZ (fail-closed — `kazanilmisMi`
  * öneke bakar, tanımadığı değere "kazanılmış" demez).
+ * `tuketilirHaric` kaynak (FIRST_RELIC) ayrıca consumable kodu reddeder:
+ * `relicSayilirMi` (KARAR 126 c). `consumable` zorunlu parametre — çağıran
+ * unutamaz, SEÇER.
  */
-export function kazanimKapisiGecerMi(kaynak: KeepKaynak, acquisition: string): boolean {
+export function kazanimKapisiGecerMi(
+  kaynak: KeepKaynak,
+  acquisition: string,
+  consumable: boolean,
+): boolean {
   if (kaynak.kazanimKapisi !== 'EARNED_ONLY') return true;
+  if (kaynak.tuketilirHaric) return relicSayilirMi(acquisition, consumable);
   return kazanilmisMi(acquisition);
 }
 
