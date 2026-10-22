@@ -248,7 +248,7 @@ export const KULVARLAR: readonly Kulvar[] = [
     slug: 'lfa',
     ad: 'Laser Focus Again',
     olcer: 'Raw taps landed in this period. No multiplier touches this number.',
-    olcerTR: 'Bu dönemde inen çiğ tık sayısı. Bu sayıya hiçbir çarpan dokunmaz.',
+    olcerTR: 'Bu dönemde inen çiğ vuruş sayısı. Bu sayıya hiçbir çarpan dokunmaz.',
     skorAlani: 'LfaLeaderboard.bestScore',
     katmanlar: ['SIRA', 'SKOR', 'USTUNDEKI', 'RAKIP', 'ODUL'],
     listeBotSuzer: false,
@@ -581,7 +581,7 @@ export const MESAFE_GRAMERI: readonly MesafeCumlesi[] = [
     // DEVRALINDI — `lfa.rank.above.line` (F25.6, canlı). ⚠ Sözcük "TAPS",
     // "TICKS" DEĞİL: çiğ tık sayısının oyuncu dilindeki adı ekranda TAPS.
     enMetin: 'ABOVE YOU · %1$@ · %2$d TAPS AHEAD',
-    trMetin: 'ÜSTÜNDEKİ · %1$@ · %2$d TIK ÖNDE',
+    trMetin: 'ÜSTÜNDEKİ · %1$@ · %2$d VURUŞ ÖNDE',
     token: 'brandCyan',
   },
   {
