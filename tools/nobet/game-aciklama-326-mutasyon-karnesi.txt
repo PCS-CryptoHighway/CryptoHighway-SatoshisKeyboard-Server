@@ -1,0 +1,11 @@
+# game_aciklama_326_mutasyon.py · 2026-10-15 17:23 · taban 11d06efe
+🔴 yakalandı · M1 detay hydrate kaldırılır (G2 —) 
+🔴 yakalandı · M2 liste hydrate kaldırılır (G1 —) 
+🔴 yakalandı · M3 detay handler locale geçirmez (G2 —) 
+🔴 yakalandı · M4 liste handler locale geçirmez (G1 —) 
+🔴 yakalandı · M5 varlık türü GAME → ITEM (G1 —) 
+🔴 yakalandı · M6 [K] çeviri name'e yazılır (G1 —) 
+🔴 yakalandı · M7 detay hep tr (G4 —) 
+🔴 yakalandı · M8 liste hep tr (G4 —) 
+✅ yeşil kaldı · K1 KONTROL servis yorumu
+9/9 · geri alma sonrası ✅

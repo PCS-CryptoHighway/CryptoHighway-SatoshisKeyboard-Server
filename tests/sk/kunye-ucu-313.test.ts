@@ -131,7 +131,7 @@ describe('Blok 313 · LFA künye ucu sözleşmesi', () => {
         'ULTIMATE_MASTER',
         10,
         'Ultimate pays +70% Gold on top of your Virtual $ · up to 1,000 Gold a day.',
-        'Ultimate, Sanal $’ının üstüne +%70 Gold öder · günde en çok 1.000 Gold.',
+        "Ultimate, Sanal $'ının üstüne +%70 Gold öder · günde en çok 1.000 Gold.",
         70,
         'DOLU',
       ],
