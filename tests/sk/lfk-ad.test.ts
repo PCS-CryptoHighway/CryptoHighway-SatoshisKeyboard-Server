@@ -242,7 +242,7 @@ describe('LFK ad — KARAR 57 K1/K3 + 73 b′', () => {
     expect(d.onaysiz.tr).not.toContain('ch:ch.activity.lfa.nasil[4]');
     // Blok 374 (KARAR 118 a · d + onay 73 §D-1) 20 ⓘ alanı yazdı; onay 76 (başka göz) 21/21 ONAY → defterde değil
     // (ters kural `soz-374` L1 + mutasyon M16). Blok 374 devamı (KARAR 118 d kalanı) 6 ⓘ alanı yazdı; onay 77 5 ONAY +
-    // 1 DÜZELT; KARAR 59 e 12 ⓘ + 2 i18n yazdı → defterde ortak liste `soz-374.defter.ts` (`soz-374` L3 · L4; onay 79 okur)
+    // 1 DÜZELT; KARAR 59 e 12 ⓘ + 2 i18n yazdı; onay 79 13 ONAY + 2 DÜZELT (bayt == belge) → ortak liste `soz-374.defter.ts` boş
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
   });
 });

@@ -61,7 +61,7 @@ describe('Blok 206 · O — §E onaysız defter', () => {
     // Blok 321 (KARAR 110 c): `m3:piyasa.board.bos` «SONUÇLANMIŞ İŞLEM» yazıldı; onay 41 §B #5 ONAY → liste yine boş.
     // Blok 366 (KARAR 59 g) i18n `ajan:sozluk.keeper` TR «sahibinin» → «koruyucunun» yazdı; onay 66 (başka göz) ONAY → defter yine boş
     // (`rol-366` P2 · P4)
-    // Blok 374 (KARAR 118 a) i18n `ajan:sozluk.leverage` «ekipmandır» → «teçhizattır» yazdı; onay 76 ONAY → defter yine boş (`soz-374` L2); KARAR 59 e 2 anahtar yazdı → ortak liste (`soz-374` L4; onay 79)
+    // Blok 374 (KARAR 118 a) i18n `ajan:sozluk.leverage` «ekipmandır» → «teçhizattır» yazdı; onay 76 ONAY → defter yine boş (`soz-374` L2); KARAR 59 e 2 anahtar yazdı, onay 79 → boş (`soz-374` L4)
     expect(oku('index.json').i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 

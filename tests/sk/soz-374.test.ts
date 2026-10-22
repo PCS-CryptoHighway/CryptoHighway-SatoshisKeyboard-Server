@@ -190,7 +190,8 @@ const ORAN_59E: Record<string, [string, string, string]> = {
   'packs:packs.odds.prototip': [
     'The same verifiable dice as the keyboard reforge, on the game server. A cosmetic pack takes a second roll to pick one cosmetic within its rarity. The odds you see are the ones the game server rolls against.',
     "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Gördüğün ihtimaller oyun sunucusunun attığı ihtimallerin ta kendisidir.",
-    "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Gördüğün oranlar oyun sunucusunun attığı oranların ta kendisidir.",
+    // onay 79 §B-1 DÜZELT: son cümle «Gördüğün oranlar … ta kendisidir.» → «Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.»
+    "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.",
   ],
 };
 /** i18n (grup:anahtar → [EN, TR eski, TR yeni]) — orkestra baytı (yalnız söz). */
@@ -203,7 +204,8 @@ const ORAN_59E_I18N: Record<string, [string, string, string]> = {
   'ors:defter.bos': [
     'Every strike lands here with its odds, roll and cost.',
     'Her vuruş şansı, atışı ve bedeliyle buraya düşer.',
-    'Her vuruş oranı, atışı ve bedeliyle buraya düşer.',
+    // onay 79 §B-2 DÜZELT: «buraya» öne alındı (tamlama okuması «her vuruş oranı» kalkar)
+    'Her vuruş buraya oranı, atışı ve bedeliyle düşer.',
   ],
 };
 /** (yol → [TR eski, TR yeni]) — eski bayt kaydı, «satır» → «hat» dışında aynı olduğunu H1 sınar. */
@@ -463,6 +465,40 @@ describe('Blok 374 (O) · KARAR 59 (e) odds = oran, chance = şans, «ihtimal» 
   });
 });
 
+describe('Blok 374 (O+) · KARAR 59 (e) ⓘ/i18n dışı: tohum CRITICAL_OVERDRIVE + src «ihtimal» taraması (onay 79 §D-1)', () => {
+  /** (dosya · satırdaki ayırt edici parça) → gerekçe. Eklemek karardır; ölü satır kırmızı. */
+  const IHTIMAL_ISTISNA: Record<string, string> = {
+    'content/av-defteri/av-defteri.icerik.ts · Hiçbir şeyin düşme ihtimali artmaz.':
+      'şartname, servis edilmiyor (onay 79 §D-1; ürüne bağlandığı gün «düşüş oranı»)',
+    "content/kayit-salonu/kayit-salonu.icerik.ts · 'şans', 'sans', 'rastgele', 'zar', 'ihtimal'": 'yasak söz listesi (nöbet sözlüğü), oyuncu metni değil',
+    "content/set-merdiveni/set-merdiveni.icerik.ts · 'şans', 'sans', 'rastgele', 'zar', 'ihtimal'": 'yasak söz listesi (nöbet sözlüğü), oyuncu metni değil',
+    "content/kul-rafi/kul-rafi.icerik.ts · 'şans', 'sans', 'rastgele', 'zar', 'ihtimal'": 'yasak söz listesi (nöbet sözlüğü), oyuncu metni değil',
+    "content/sk/kaynak-izi/kayit.json · Forge başarı ihtimalleri (Boost Scroll'suz)": 'iç ölçüm defteri kaydı, oyuncu yüzeyi değil (onay 79 §D-1)',
+  };
+
+  it('O5 tohum CRITICAL_OVERDRIVE TR «%5 şansla 10x kritik vuruş!» (59 e chance = şans; EN "5% chance" aynı)', () => {
+    const k = readFileSync(join(SRC, 'seed/content-translation.seed.ts'), 'utf-8');
+    expect(k).toContain("CRITICAL_OVERDRIVE: '%5 şansla 10x kritik vuruş!',");
+    const en = JSON.parse(readFileSync(join(SRC, 'seed/item.seed.json'), 'utf-8')) as { itemCode?: string; description?: string }[];
+    expect(en.find((x) => x.itemCode === 'CRITICAL_OVERDRIVE')?.description).toBe('5% chance of a 10x critical hit.');
+  });
+
+  it('O6 src ham tarama: «ihtimal» yalnız adlı istisnalarda (yorum satırı sayılmaz; ölü istisna kırmızı)', () => {
+    const bulunan: string[] = [];
+    for (const f of [...dosyalar(SRC, '.ts'), ...dosyalar(join(SRC, 'content'), '.json')]) {
+      for (const satir of readFileSync(f, 'utf-8').split('\n')) {
+        const s = satir.trim();
+        if (/^(\/\/|\/\*|\*)/.test(s) || !/ihtimal/.test(trKucuk(s))) continue;
+        const dosya = relative(SRC, f);
+        const ad = Object.keys(IHTIMAL_ISTISNA).find((k) => k.startsWith(`${dosya} · `) && s.includes(k.slice(dosya.length + 3)));
+        bulunan.push(ad ?? `${dosya} · ${s.slice(0, 120)}`);
+      }
+    }
+    expect(bulunan.filter((x) => !(x in IHTIMAL_ISTISNA))).toEqual([]);
+    expect(Object.keys(IHTIMAL_ISTISNA).filter((x) => !bulunan.includes(x))).toEqual([]);
+  });
+});
+
 describe('Blok 374 (H) · doctrine line rolü TR hat — onay 73 §D-1 + KARAR 57 + 58 b', () => {
   it('H1 13 alan yeni bayt; eski bayttan farkı yalnız «satır» → «hat»', () => {
     const geri = (s: string) =>
@@ -524,28 +560,27 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
     expect(m.i18n.onaysiz.tr).not.toContain('ajan:sozluk.leverage');
   });
 
-  it('L3 KARAR 118 (d) kalanı: onay 77 §A 5 ONAY → defterde değil; §B DÜZELT satırı yeni baytıyla defterde (orkestra)', () => {
-    // Onay 77 (`DENETIM-TR-ONAY-77-SERVER-2026-10-22.md`, başka göz; KARAR 81 c): 5 ONAY + 1 DÜZELT + tohum ONAY. Orkestra:
-    // DÜZELT'li `lfa.drops.nasil[1]` yeni değeriyle defterde kalır (onay 79 okur). Ters kural: onaylı satır geri yazılırsa kırmızı.
+  it('L3 KARAR 118 (d) kalanı: onay 77 5 ONAY + DÜZELT (onay 79: bayt = onay 77 §B) → hiçbiri defterde değil, mühür = onaylı bayt', () => {
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
-    const onayli = Object.keys(DUSUS_ROL).filter((y) => y !== 'lfa:lfa.drops.nasil[1]');
-    expect(onayli).toHaveLength(5);
-    for (const yol of onayli) expect(d.onaysiz.tr).not.toContain(yol);
-    for (const yol of Object.keys(DUSUS_ROL)) expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(DUSUS_ROL[yol][2])]);
+    for (const yol of Object.keys(DUSUS_ROL)) {
+      expect(d.onaysiz.tr).not.toContain(yol);
+      expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(DUSUS_ROL[yol][2])]);
+    }
     expect(d.muhur.tr['lfa:lfa.drops.nasil[1]']).toBe('74a2d91c65de');
-    expect(d.onaysiz.tr).toContain('lfa:lfa.drops.nasil[1]');
-    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
   });
 
-  it('L4 KARAR 59 (e): 12 ⓘ alanı defterde (onay 79 okur), mühür = yeni bayt; i18n 2 anahtar defterde', () => {
+  it('L4 KARAR 59 (e): onay 79 §A 13 ONAY + §B 2 DÜZELT (bayt Python == belge; orkestra kuralı 10-22) → iki defter de boş', () => {
+    // Onay 79 (`DENETIM-TR-ONAY-79-SERVER-2026-10-22.md`, başka göz; KARAR 81 c). Orkestra kuralı: okuyan DÜZELT baytı verdiyse ve
+    // yazan onu birebir yazdıysa satır defterden çıkar. Ters kural: onaylı satır deftere geri yazılırsa kırmızı.
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
     for (const [yol, [, , yeni]] of Object.entries(ORAN_59E)) {
-      expect(d.onaysiz.tr).toContain(yol);
+      expect(d.onaysiz.tr).not.toContain(yol);
       expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(yeni)]);
     }
-    expect(d.onaysiz.tr).toEqual(['lfa:lfa.drops.nasil[1]', ...Object.keys(ORAN_59E)].sort());
+    expect(d.muhur.tr['packs:packs.odds.prototip']).toBe('66456ae178c5');
+    expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));
-    expect(m.i18n.onaysiz.tr).toEqual(Object.keys(ORAN_59E_I18N).sort());
-    expect(SOZ_374_I18N_ONAYSIZ).toEqual(m.i18n.onaysiz.tr);
+    for (const yol of Object.keys(ORAN_59E_I18N)) expect(m.i18n.onaysiz.tr).not.toContain(yol);
+    expect(m.i18n.onaysiz.tr).toEqual(SOZ_374_I18N_ONAYSIZ);
   });
 });

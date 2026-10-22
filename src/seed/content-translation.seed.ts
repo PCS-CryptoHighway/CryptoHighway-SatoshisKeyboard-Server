@@ -33,7 +33,7 @@ const ITEM_TR: Record<string, string> = {
   GOLD: 'Oyun içi para birimi.',
   MOMENTUM_LENS: 'Her 10 manuel kombo +1 APS bonusu kazandırır.',
   PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
-  CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
+  CRITICAL_OVERDRIVE: '%5 şansla 10x kritik vuruş!',
   KEYBOARD:
     'İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).',
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,
