@@ -13,19 +13,19 @@ const USER_ID = 'UgNBrIcUmjP1TizoNiqbJE7alHz1';
 // Local DB'deki kesin item listesi. Server'da bunların hepsi olmalı.
 const MASTER_ITEMS = [
   // LFA Items (game-5 / lfa-core)
-  { itemCode: 'APS_MASTER', name: 'APS Master', desc: 'Amplifies damage based on current APS. Limit equals item level.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'ATACK_MASTER', name: 'AttackMaster', desc: 'Amplifies all combo damage by its enhancement level.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'FIRE_MASTER', name: 'FireMaster', desc: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'OMEGATSU_MASTER', name: 'Omegatsu Master', desc: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'MOMENTUM_LENS', name: 'Momentum Lens', desc: 'Increases combo velocity scaling.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'PRISM_REFRACTOR', name: 'Prism Refractor', desc: 'Splits combo hits into prismatic damage.', consumable: false, gameSlug: 'lfa-core' },
-  { itemCode: 'CRITICAL_OVERDRIVE', name: 'Critical Overdrive', desc: 'Boosts critical hit multiplier.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'APS_MASTER', name: 'APS Master', desc: "Each APS adds +100% to a strike's combo. The APS ceiling equals item level.", consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'ATACK_MASTER', name: 'Attack Master', desc: 'Every strike carries +1 combo per item level.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'FIRE_MASTER', name: 'Fire Master', desc: 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'OMEGATSU_MASTER', name: 'Omegatsu Master', desc: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'MOMENTUM_LENS', name: 'Momentum Lens', desc: 'Sees the wave before it names itself.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'PRISM_REFRACTOR', name: 'Prism Refractor', desc: 'Omegatsu phase base rises from 10x by +1x per item level.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'CRITICAL_OVERDRIVE', name: 'Critical Overdrive', desc: 'Past the red line lives a quieter mind.', consumable: false, gameSlug: 'lfa-core' },
 
   // Crypto Items (game-4 / crypto)
   { itemCode: 'KEYBOARD', name: 'Keyboard', desc: 'Crypto leverage key. Level + 1 = leverage multiplier. Equip in Crypto slot to trade.', consumable: false, gameSlug: 'crypto' },
 
   // Refinement (game-1)
-  { itemCode: 'REFINE_MASTER', name: 'RefineMaster', desc: 'Refinement level kilidini açar. Bu item olmadan hedef seviyeye basılamaz. Kendisi kilitten muaftır.', consumable: false, gameSlug: 'lfa-core' },
+  { itemCode: 'REFINE_MASTER', name: 'Refine Master', desc: 'Refinement level kilidini açar. Bu item olmadan hedef seviyeye basılamaz. Kendisi kilitten muaftır.', consumable: false, gameSlug: 'lfa-core' },
 
   // Legacy Items (game-1)
   { itemCode: 'ITM_001', name: 'Chaos Blade', desc: 'Kaotik güçlerle dolu bir kılıç', consumable: false, gameSlug: 'lfa-core' },

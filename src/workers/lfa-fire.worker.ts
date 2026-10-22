@@ -79,10 +79,16 @@ async function processFireTick(userId: string, nowMs: number) {
         return;
     }
 
-    // Stack yok veya süresi dolmuş → set'ten çıkar (combo'ya dokunmuyoruz)
-    if (snapshotStacks <= 0 || (snapshotLastTs > 0 && (nowMs - snapshotLastTs) >= FIRE_EXPIRY_MS)) {
+    // Stack yok veya süresi dolmuş → set'ten çıkar (combo'ya dokunmuyoruz).
+    // DERSLER KARAR 108 (Blok 311): süre dolduysa damga da SIFIRLANIR — sonraki
+    // ilk yığın yeni 100 sn pencere açar ve kombo ekler. Aynı kural: lfa.redis ·
+    // decay Lua · wssOnline. Yığın yok ama süre dolmamışsa damgaya dokunulmaz.
+    const suresiDoldu = snapshotLastTs > 0 && (nowMs - snapshotLastTs) >= FIRE_EXPIRY_MS;
+    if (snapshotStacks <= 0 || suresiDoldu) {
         try {
-            await redisClient.hSet(key, { fire_stacks: "0", fire_aps_accumulator: "0" });
+            await redisClient.hSet(key, suresiDoldu
+                ? { fire_stacks: "0", fire_aps_accumulator: "0", fire_last_stack_ts: "0" }
+                : { fire_stacks: "0", fire_aps_accumulator: "0" });
             await redisClient.sRem(FIRE_ACTIVE_SET, userId);
 
             // Stale combo/score okuma kabul — yalnız "söndü" sinyali için

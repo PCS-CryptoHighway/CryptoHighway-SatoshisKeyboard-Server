@@ -113,7 +113,7 @@
     "id": "item-12",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "RefineMaster",
+    "name": "Refine Master",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "REFINE_MASTER",
     "description": "Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.",
@@ -133,10 +133,10 @@
     "id": "item-14",
     "gameId": "game-1",
     "categoryId": "item-category-3",
-    "name": "AttackMaster",
+    "name": "Attack Master",
     "imageUrl": "https://placehold.co/200x200?text=Item+6",
     "itemCode": "ATACK_MASTER",
-    "description": "Amplifies all combo damage by its enhancement level.",
+    "description": "Every strike carries +1 combo per item level.",
     "status": "ACTIVE"
   },
   {
@@ -164,7 +164,7 @@
     "name": "Momentum Lens",
     "imageUrl": "https://placehold.co/200x200?text=Momentum",
     "itemCode": "MOMENTUM_LENS",
-    "description": "Every 10 manual combos grant a +1 APS bonus.",
+    "description": "Sees the wave before it names itself.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -184,7 +184,7 @@
     "name": "Prism Refractor",
     "imageUrl": "https://placehold.co/200x200?text=Prism",
     "itemCode": "PRISM_REFRACTOR",
-    "description": "Increases laser efficiency by 1.5x.",
+    "description": "Omegatsu phase base rises from 10x by +1x per item level.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {
@@ -207,7 +207,7 @@
     "name": "Critical Overdrive",
     "imageUrl": "https://placehold.co/200x200?text=Critical",
     "itemCode": "CRITICAL_OVERDRIVE",
-    "description": "5% chance of a 10x critical hit.",
+    "description": "Past the red line lives a quieter mind.",
     "status": "ACTIVE",
     "consumable": false,
     "metadata": {

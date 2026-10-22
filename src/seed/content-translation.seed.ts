@@ -28,12 +28,17 @@ const ITEM_TR: Record<string, string> = {
   REFINE_MASTER:
     'Reforge seviye kapısını açar. O olmadan hedef seviye reforge edilemez. Kendi kapısından muaftır.',
   ITM_013: 'Karşı sinyali karıştırır.',
-  ATACK_MASTER: 'Tüm kombo hasarını geliştirme seviyesi kadar yükseltir.',
+  ATACK_MASTER: 'Her vuruş eşya seviyesi başına +1 kombo taşır.',
   ITM_015: 'Devreleri iradesine boyun eğdirir.',
   GOLD: 'Oyun içi para birimi.',
-  MOMENTUM_LENS: 'Her 10 manuel kombo +1 APS bonusu kazandırır.',
-  PRISM_REFRACTOR: 'Laser verimliliğini 1,5x artırır.',
-  CRITICAL_OVERDRIVE: '%5 ihtimalle 10x kritik vuruş!',
+  MOMENTUM_LENS: 'Dalgayı, adı konmadan görür.',
+  PRISM_REFRACTOR: "Omegatsu faz tabanı 10x'ten eşya seviyesi başına +1x yükselir.",
+  CRITICAL_OVERDRIVE: 'Kırmızı çizginin ötesinde daha sakin bir akıl yaşar.',
+  // Blok 318 (orkestra eki 3): üç LFA master'ının TR satırı yoktu, TR oyuncu EN görüyordu.
+  // EN kaynak `start.ts › seedMasterItems`; söz künye TR şablonuyla aynı rol (KARAR 107 · 109).
+  APS_MASTER: 'Her APS vuruşun kombosuna +%100 ekler. APS tavanı eşya seviyesine eşittir.',
+  OMEGATSU_MASTER: 'Omegatsu içinde zincir eşya seviyesi kadar katlanır, en az 1x.',
+  FIRE_MASTER: "Her 10 APS bir fire yığını ekler. Her fire yığını 0,1 sn'de bir +1 kombo ekler. Ömür 100 sn.",
   KEYBOARD:
     'İşlem yapmak için 3. yuvaya kuşan. Her geliştirme seviyesi kaldıraca 1x ekler: Standard +0 = 1x, Paragon +0 = 11x, Ancient +0 = 1.011x, Primal Ancient = 11.011x (tavan).',
   // SK (2.0) eşyaları — EN kaynak `sk-items.seed.ts` (2026-10-06; ad çevrilmez,

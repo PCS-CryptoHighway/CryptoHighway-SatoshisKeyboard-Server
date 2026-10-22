@@ -559,6 +559,9 @@ export const SESSIZ_KAYIP = {
   //   P1X adı görünmez (h.34): para EN "Virtual $" · TR "Sanal $" — iki dilde
   //   ortak ad `$` (iOS `gun_defteri_icerik_guard` Y16 aynı listeyi iki dilde arar).
   etkilenmeyenler: ['score', '$', 'drop'] as readonly string[],
+  /** Add-only (Blok 318, KARAR 110 b + 57): aynı liste TR sözüyle, rol rol — score = «skor», drop = «düşüş».
+   *  TR tesellisi bunları adıyla sayar; EN listesi kod/EN adı olarak aynen kalır. */
+  etkilenmeyenlerTr: ['skor', '$', 'düşüş'] as readonly string[],
 } as const;
 
 /**
@@ -843,7 +846,7 @@ export const METINLER: readonly IcerikParcasi[] = [
       'Your runs still count: score, Virtual $ and drop are untouched. Only HXP waits for the ' +
       'next day, which opens at 00:00 UTC.',
     trMetin:
-      'Koşuların sayılmaya devam ediyor: score, Sanal $ ve drop etkilenmiyor. Yalnız HXP ' +
+      'Koşuların sayılmaya devam ediyor: skor, Sanal $ ve düşüş etkilenmiyor. Yalnız HXP ' +
       "sonraki güne kalıyor; o gün 00:00 UTC'de açılıyor.",
     kanal: 'HIGHWAY_PASS',
     gorselDil: 'KAZANIM',

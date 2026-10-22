@@ -53,7 +53,13 @@ const doldur = (sablon: string, alanlar: Record<string, string>): string =>
 // ① NE YAPAR — cümle ELLE YAZILMAZ, DALDAN TÜRETİLİR
 // ═══════════════════════════════════════════════════════════════════════════
 
-export function blok1Derle(girdi: KunyeGirdi): Blok1NeYapar {
+/**
+ * Yalnız üç alan okunur (Blok 313: LFA künye ucu da buradan derler — ikinci
+ * doldurucu yazılmaz). `KunyeGirdi` bu tipe uyar; eski çağrılar aynen.
+ */
+export type Blok1Girdi = Pick<KunyeGirdi, 'itemCode' | 'level' | 'setKodu'>;
+
+export function blok1Derle(girdi: Blok1Girdi): Blok1NeYapar {
   const dal = DAL_KAYDI[girdi.itemCode];
 
   // DAL YOK ⇒ STAT CÜMLESİ YOK. Uydurma yok, "yakında" yok, boş satır da yok:

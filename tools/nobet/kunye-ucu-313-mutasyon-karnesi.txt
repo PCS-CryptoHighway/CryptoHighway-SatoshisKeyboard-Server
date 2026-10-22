@@ -1,0 +1,23 @@
+# kunye_ucu_313_mutasyon.py — 2026-10-15 (Blok 313)
+🔴 yakalandı · M1 LFA kümesi süzgeci düşer (S1) 
+🔴 yakalandı · M2 ikinci doldurucu (S2) 
+🔴 yakalandı · M3 deger = ham seviye (S2) 
+🔴 yakalandı · M4 sahipsize deger uydurulur (S4) 
+🔴 yakalandı · M5 sahipsizin cümlesi boş (S4) 
+🔴 yakalandı · M6 hal hep DOLU (S2) 
+🔴 yakalandı · M7 seviye kuşanılı yerine en yüksek (D2) 
+🔴 yakalandı · M8 adet 0 sahip sayılır (D3) 
+🔴 yakalandı · M9 kuşanım gameSlug düşer (D7) 
+🔴 yakalandı · M10 ad koddan üretilir (D5) 
+🔴 yakalandı · M11 TR açıklama düşer (D6) 
+🔴 yakalandı · M12 kontrolcü meta ekler (D8) 
+🔴 yakalandı · M13 OMEGATSU taban 1.0 (S5) 
+🔴 yakalandı · M14 minStats yok sayılır (S5) 
+🔴 yakalandı · M15 başka blueprint'e minStats (S6) 
+🔴 yakalandı · M16 motor değişir (S5) 
+🔴 yakalandı · M17 rota yolu değişir (S7) 
+🔴 yakalandı · M18 openapi level nullable değil (S8) 
+🔴 yakalandı · M19 openapi cumle.tr zorunlu değil (S8) 
+✅ yeşil kaldı · K1 KONTROL servis yorumu
+✅ yeşil kaldı · K2 KONTROL openapi özeti
+21/21 · geri alma sonrası ✅

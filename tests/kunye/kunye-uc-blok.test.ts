@@ -27,7 +27,7 @@
  *   F · KÜNYE SATMAZ               — çıktıda satış/fiyat kapısı YOK.
  *   G · DAL OKUMASI MOTORLA UYUŞUR — künyenin bastığı sayı motorun okuduğu
  *                                     ifadenin AYNASI; ifade değişirse kırılır.
- *   H · AYRIKLIK DONDURULDU        — blueprint ≠ motor olan iki kalem BELGELİ;
+ *   H · AYRIKLIK DONDURULDU        — blueprint ≠ motor olan kalem BELGELİ (Blok 313'ten beri yalnız PRISM);
  *                                     yeni ayrıklık doğarsa kırılır.
  *   I · CANLI KOPYALAR AYRIŞMAZ    — `BASIC_CONSUMABLE_CODES` iki canlı
  *                                     dosyada ve burada AYNI.
@@ -258,7 +258,7 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       expect(k.blok3.set).toEqual({ kod: 'tetsu', kozmetikMi: true });
     });
 
-    it('UYUYAN hâl DÜRÜSTÇE yazılır — 0. gün hediyesi köz tutmaz', () => {
+    it('UYUYAN hâl DÜRÜSTÇE yazılır — 0. gün hediyesi fire yığını tutmaz', () => {
       const k = kunyeDerle(girdi({ itemCode: 'FIRE_MASTER', level: 0 }));
       expect(k.blok1.hal).toBe('UYUYAN');
       expect(k.blok1.deger).toBe(0);
@@ -470,20 +470,20 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
   // ─── H · AYRIKLIK DONDURULDU ──────────────────────────────────────────────
   describe('H · BLUEPRINT ↔ MOTOR AYRIKLIĞI DONDURULDU', () => {
     /**
-     * Vitrin ile motor ayrışan İKİ kalem. Liste bir AF değil bir DEFTERDİR:
+     * Vitrin ile motor ayrışan kalem. Liste bir AF değil bir DEFTERDİR:
      * yeni bir ayrıklık doğarsa test kırılır, buradaki biri kapanırsa da
      * kırılır (emsal: `olu-stat-nobeti` istisna listesi).
+     * Blok 313: OMEGATSU_MASTER KAPANDI — blueprint taban 0 + `minStats` 1 ⇒
+     * `calculateItemStats` = max(1, level) = motor (orkestra kararı; motor aynen).
      */
     const BILINEN_AYRIKLIK: Record<string, string> = {
-      OMEGATSU_MASTER:
-        'blueprint base 1.0 ⇒ calculateItemStats level+1; motor Math.max(1, level) okur',
       PRISM_REFRACTOR:
         'blueprint BONUSU taşır (level); künye motorun TABAN+bonus sonucunu basar (10+level)',
     };
 
     const ORNEK_SEVIYELER = [0, 5, 1010];
 
-    it('ayrık OLMAYAN altı kalemde blueprint = motor okuması', () => {
+    it('ayrık OLMAYAN yedi kalemde blueprint = motor okuması', () => {
       for (const [kod, dal] of Object.entries(DAL_KAYDI)) {
         if (kod in BILINEN_AYRIKLIK) continue;
         for (const lvl of ORNEK_SEVIYELER) {
@@ -495,7 +495,7 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
       }
     });
 
-    it('belgeli iki ayrıklık GERÇEKTEN ayrık (kapanırsa bu nöbet kırılır)', () => {
+    it('belgeli ayrıklık GERÇEKTEN ayrık (kapanırsa bu nöbet kırılır)', () => {
       for (const kod of Object.keys(BILINEN_AYRIKLIK)) {
         const dal = DAL_KAYDI[kod];
         const ayriklar = [5, 1010].filter(lvl => {
@@ -504,10 +504,7 @@ describe('KÜNYE — üç blok sözleşmesi', () => {
         });
         expect(`${kod}:${ayriklar.length}`).toBe(`${kod}:2`);
       }
-      expect(Object.keys(BILINEN_AYRIKLIK).sort()).toEqual([
-        'OMEGATSU_MASTER',
-        'PRISM_REFRACTOR',
-      ]);
+      expect(Object.keys(BILINEN_AYRIKLIK).sort()).toEqual(['PRISM_REFRACTOR']);
     });
 
     /**

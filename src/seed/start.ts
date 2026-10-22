@@ -398,21 +398,22 @@ export async function seedMasterItems() {
     {
       itemCode: 'APS_MASTER',
       name: 'APS Master',
-      description: 'Amplifies damage based on your current APS. Limit equals item level.',
+      // Tek tırnak + kaçış (Blok 318): RN `klasik_katalog.py` seedMasterItems'i yalnız '…' dizeyle ayrıştırır.
+      description: 'Each APS adds +100% to a strike\'s combo. The APS ceiling equals item level.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433055.png',
       consumable: false,
     },
     {
       itemCode: 'OMEGATSU_MASTER',
       name: 'Omegatsu Master',
-      description: 'Multiplies damage during Omegatsu boss phase. Level determines multiplier.',
+      description: 'Inside Omegatsu the chain multiplies by item level, minimum 1x.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/10433/10433060.png',
       consumable: false,
     },
     {
       itemCode: 'FIRE_MASTER',
-      name: 'FireMaster',
-      description: 'Every 10 APS drops a fire charge. Each charge deals auto-combo damage every 0.1s. 100s lifetime.',
+      name: 'Fire Master',
+      description: 'Every 10 APS adds a fire stack. Each fire stack adds +1 combo every 0.1s. 100s lifetime.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/785/785116.png',
       consumable: false,
     },
@@ -425,7 +426,7 @@ export async function seedMasterItems() {
     },
     {
       itemCode: 'REFINEMENT_BOOST_SCROLL',
-      name: 'Refinement Boost Scroll',
+      name: 'Boost Scroll',
       description:
         'Increases the success chance of your next refinement attempt. Use up to 5 per try.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306631.png',
@@ -433,7 +434,7 @@ export async function seedMasterItems() {
     },
     {
       itemCode: 'REFINEMENT_COPY_SCROLL',
-      name: 'Refinement Copy Scroll',
+      name: 'Copy Scroll',
       description:
         'A special scroll that acts as a duplicate of the item you are refining. Required for Paragon levels.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/3306/3306640.png',

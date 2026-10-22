@@ -1,0 +1,19 @@
+🔴 yakalandı · M1 künye embers geri (F1) 
+🔴 yakalandı · M2 künye «Köz» büyük harf (F1) 
+🔴 yakalandı · M3 start.ts fire charge (F1) 
+🔴 yakalandı · M4 migrate-items damage (F3) 
+🔴 yakalandı · M5 FIRE_TICK_MS 200 (F3) 
+🔴 yakalandı · M6 FIRE_EXPIRY_MS 120 sn (F3) 
+🔴 yakalandı · M7 birikim eşiği 20 (F3) 
+🔴 yakalandı · M8 APS EN +50% (A1) 
+🔴 yakalandı · M9 APS TR eski cümle (A1) 
+🔴 yakalandı · M10 kod APS çarpanı ×2 (A1) 
+🔴 yakalandı · M11 kod APS penceresi 2 sn (A1) 
+🔴 yakalandı · M12 kod APS tavanı ×2 (A1) 
+🔴 yakalandı · M13 APS TR combosuna (A1) 
+🔴 yakalandı · M14 APS EN birimsiz tavan (A1) 
+🔴 yakalandı · M15 süre dolunca damga sıfırlanmaz (eski kusur) (S4 —) 
+🔴 yakalandı · M16 her yığın damgayı yeniler (S2 —) 
+✅ yeşil kaldı · K1 KONTROL künye yorumu
+✅ yeşil kaldı · K2 KONTROL başka eşyanın seed açıklaması
+18/18 · geri alma sonrası ✅

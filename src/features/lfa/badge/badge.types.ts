@@ -48,4 +48,11 @@ export interface ActiveBadgeView {
    */
   passiveLevel: number | null;
   passiveState: 'ACTIVE' | 'DORMANT';
+  /**
+   * KARAR 105 · Blok 304 (add-only): pasif eşyanın KATALOG adı (DB
+   * `Item.name`, ör. "Omegatsu Master"). Uyuyan (DORMANT) pasifte de dolu;
+   * katalogda karşılığı yoksa `null` (istemci `passiveName ?? itemCode`,
+   * ad üretmez).
+   */
+  passiveName: string | null;
 }

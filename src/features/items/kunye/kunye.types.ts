@@ -32,6 +32,10 @@
  *   `Math.max(1, level)` okur (lfa.redis.ts `omegatsuItemMulBN`). +5'te vitrin
  *   6 der, motor 5 çarpar. **BİR BASAMAK FARK, her seviyede.**
  *
+ * ✅ KAPANDI (Blok 313, orkestra kararı · KARAR 108 emsali): gösterim MOTORA
+ *   hizalandı — blueprint taban 0 + `minStats` 1 ⇒ `calculateItemStats` =
+ *   max(1, level). Motor değişmedi. Aşağıdaki paragraf tarihçedir.
+ *
  * ⚠ BU BİR HATA RAPORU DEĞİL VE BURADA DÜZELTİLMEZ: LFA mekaniği DONUK
  *   (combo · drop · tier · sıralama · quantum · pasif). Künye o farkı
  *   düzeltmez — **motorun okuduğu sayıyı basar**. Vitrin motora uyar, motor
@@ -87,7 +91,7 @@ export interface KunyeGirdi {
  * ÜÇ HÂL — ve üçüncüsü bu adayın varlık sebebi.
  *
  *   DOLU    — dal var, bu seviyede GERÇEKTEN bir şey yapıyor.
- *   UYUYAN  — dal var ama bu basamakta çıktısı YOK (FIRE +0 → 0 köz,
+ *   UYUYAN  — dal var ama bu basamakta çıktısı YOK (FIRE +0 → 0 fire yığını,
  *             APS +0 → tavan 0, ATACK +0 → +0 combo, OMEGATSU +0 → ×1 no-op).
  *             🔴 Ölçüldü: 0. gün hediyesi `addUserItemByCode(..., level 0 ...)`
  *             ile gelir (early-user-reward.service.ts) ⇒ FIRE_MASTER hediyesi
