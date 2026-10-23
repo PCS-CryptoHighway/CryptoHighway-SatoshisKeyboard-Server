@@ -12,6 +12,12 @@
 // koydu (yazan onaylamaz — KARAR 81 c). Onay 87 (başka göz) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
 // Onay 87 (`DENETIM-TR-ONAY-87-EK-2026-10-22.md`, başka göz): 44 ONAY + §B-2 `btcfall.page.nasil[0]` DÜZELT baytı Python ==
 // okuyanın baytı (sha256[:12] 04c22a846dd6; orkestra kuralı 10-22) → defter yine boş.
+// Blok 426 (DERSLER KARAR 123 S2, dalga 2 A reforge + B strike / royale): 22 ⓘ alanı yeni bayt aldı (strike → vuruş ·
+// reforge işlemi · Royale maçı); `info-tr-onay.mjs --yaz` hepsini listeye koydu (yazan onaylamaz — KARAR 81 c).
+// Onay 94 (başka göz) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
+// Onay 94-S (`DENETIM-TR-ONAY-94S-SERVER-2026-10-23.md`, başka göz): 21 ONAY + 2 DÜZELT (§C transparency.locked.nasil[0] ·
+// vote.weight.nasil[0]); DÜZELT baytları Python == okuyanın baytı (sha256[:12] e3f82932ee03 · 081501b9aa14; orkestra kuralı
+// 10-22) → defter yine boş.
 // Blok 436-S (DERSLER KARAR 131 — bedel harcanır, malzeme tüketilir): 3 ⓘ TR alanı `info-tr-onay.mjs --yaz` ile listeye girdi
 // (yazan onaylamaz — KARAR 81 c); EN + `KAYIP_BEYANI` `soz-436.defter.ts`te. Onay 100 (başka göz) iki defterden de çıkarır.
 // Onay 100 (`DENETIM-TR-ONAY-100-SERVER-2026-10-23.md`, başka göz): 7/7 ONAY → üç TR ⓘ alanı onaylı deftere

@@ -10,7 +10,7 @@
     "Ödül, davet edilen oyuncu gerçekten oynamaya başlayınca doğar; kaydolduğunda değil: hesabı Apple ya da Google ile bağlanır ve kodunu kabul ettikten sonra ilk gerçek oyununu oynar.",
     "Hiç oynamayan bir bot hiçbir şey kazanmaz; bir hesap da Apple ya da Google ile bağlanana kadar kendi kodunu almaz."
    ],
-   "prototip": "Oyun sunucusunda: kodun, hesabın Apple ya da Google ile bağlanınca gelir. Arkadaşın onu bir kez girer. Apple ya da Google ile bağlanınca katılmış, ilk arcade turu, strike'ı ya da pozisyonundan sonra oynuyor sayılır; yalnız e-postalı hesap davetli kalır. Sonra ikiniz de bir kez 100 gold alırsınız. Hiçbir zaman satın alma şartı yoktur."
+   "prototip": "Oyun sunucusunda: kodun, hesabın Apple ya da Google ile bağlanınca gelir. Arkadaşın onu bir kez girer. Apple ya da Google ile bağlanınca katılmış, ilk arcade turu, vuruşu ya da pozisyonundan sonra oynuyor sayılır; yalnız e-postalı hesap davetli kalır. Sonra ikiniz de bir kez 100 gold alırsınız. Hiçbir zaman satın alma şartı yoktur."
   }
  }
 }

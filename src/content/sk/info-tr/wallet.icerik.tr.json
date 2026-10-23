@@ -45,7 +45,7 @@
     "Hesabın oluşurken, misafir olsun olmasın, oyun sunucusu verir.",
     "Tasarım, henüz oyunda değil: her adın yanında pozisyonları gösteren Fun tabloları ve Ranked'de açıkken kendininkini gizlemek."
    ],
-   "prototip": "CryptoHighway kullanıcı adın; liderlik tablosu onu strike'ının yanında gösterir."
+   "prototip": "CryptoHighway kullanıcı adın; liderlik tablosu onu vuruşunun yanında gösterir."
   },
   "wallet.starter": {
    "baslik": "Başlangıç paketi",

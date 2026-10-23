@@ -13,7 +13,7 @@
     "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
     "Bugünkü ödül: her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u."
    ],
-   "prototip": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
+   "prototip": "Oyun sunucusunda: düellolar ve Royale maçları yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
    "dengeler": [
     "Oyun sunucusu klavyeleri açınca kaldıraç klavyeden gelir; bir Primal Ancient Legendary sahibiyle yeni oyuncu aynı yatırılanla bile eşit başlamaz."
    ]
@@ -66,7 +66,7 @@
    "nasil": [
     "Her tikte ayakta kalan herkesin yüzde PnL'i alınır, açık pozisyonlar canlı fiyattan değerlenir.",
     "En düşük elenir. Tam eşitlikte koltuğa sonra oturan elenir.",
-    "İlk elenen sonuncu olur (dolu royale'de 20.); ayakta kalan son kişi 1."
+    "İlk elenen sonuncu olur (dolu Royale maçında 20.); ayakta kalan son kişi 1."
    ],
    "prototip": "Tikler oyun saatiyle koşar, sen başka ekrandayken bile."
   },
@@ -76,13 +76,13 @@
    "nasil": [
     "Düello gold'u: galibiyete 10, beraberliğe 5, mağlubiyete ve çekilmeye yok. Royale gold'u: 1.'ye 50, 2.'ye 30, 3.'ye 20, 4.–10.'ya 5, kalanlara 1 (oyun içi).",
     "Kazanan destansı, 2. ve 3. nadir bir kozmetik alır; royale bitince envantere eklenir.",
-    "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; royale'de kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30."
+    "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; Royale maçında kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30."
    ],
    "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri royale bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez."
   },
   "arena.board": {
    "baslik": "PvP Arena tablosu",
-   "nedir": "Düello ve royale'lerden bugünün arena puanı.",
+   "nedir": "Düello ve Royale maçlarından bugünün arena puanı.",
    "nasil": [
     "00:00 UTC'den sayar, sonraki 00:00 UTC'de yeniden başlar.",
     "Tasarım, henüz oyunda değil: her Fun modülü gibi ilk 100'e 1/sıra eğrisiyle H2O ve gold, ayrıca kozmetik. KEYS yok."

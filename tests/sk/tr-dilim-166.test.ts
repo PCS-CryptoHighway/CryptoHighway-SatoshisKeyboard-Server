@@ -257,7 +257,8 @@ describe('Blok 166 · D — KARAR 89', () => {
     const tr = sayfa('info-tr', 'strike.icerik.tr.json')['strike.offer'].nasil;
     const en = sayfa('info', 'strike.icerik.json')['strike.offer'].nasil;
     expect(tr[3]).toBe(
-      "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
+      // Blok 426 (KARAR 123 S2): strike → vuruş; «düz dahil» korunur.
+      'İlk vuruşun kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki vuruşlar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.',
     );
     expect(tr[4]).toBe("Gold'u her cihazda tutmak için hesabını Apple ya da Google ile bağla.");
     expect(en[3]).toBe(

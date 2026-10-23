@@ -11,7 +11,7 @@
     "Scroll paketleri ve kozmetik paketleri doğrulanabilir rastgelelikle açılır: sonucu kimse seçemez.",
     "Her açılışın paketin para biriminde küçük bir ücreti de vardır: 1 gold, 0,2 H2O ya da 0,0100 KEYS."
    ],
-   "prototip": "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar."
+   "prototip": "Klavye reforge işlemiyle aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar."
   },
   "packs.buyback": {
    "baslik": "%85 geri satış",

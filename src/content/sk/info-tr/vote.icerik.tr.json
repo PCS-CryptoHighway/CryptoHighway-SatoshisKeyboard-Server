@@ -21,7 +21,7 @@
    "baslik": "Oy ağırlığı",
    "nedir": "Tek birim: KEYS.",
    "nasil": [
-    "Bir klavye reforge'una harcanan KEYS kadar ağırlık taşır.",
+    "Bir klavye, reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
     "Oy için kilitlenen KEYS bire bir eklenir ve bitince döner, stake edilen JUP gibi.",
     "Tek birim, ayarlanacak oran yok demektir; KEYS'i klavyelere bölmek bir şey kazandırmaz."
    ],

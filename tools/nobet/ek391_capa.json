@@ -446,5 +446,166 @@
   "eski": "Tutarın orta fiyattan coin'e çevrilir.",
   "yeni": "Tutarın orta fiyattan coin karşılığına çevrilir.",
   "kaynak": "tc"
+ },
+ {
+  "dosya": "src/content/sk/i18n/tr/ors.json",
+  "anahtar": "durum.kapali",
+  "eski": "Klavye reforge'u bu hesapta açık değil.",
+  "yeni": "Klavye reforge işlemi bu hesapta açık değil.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.page.prototip",
+  "eski": "Oyun sunucusunda: düellolar ve battle royale'ler yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
+  "yeni": "Oyun sunucusunda: düellolar ve Royale maçları yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.elimination.nasil[2]",
+  "eski": "İlk elenen sonuncu olur (dolu royale'de 20.); ayakta kalan son kişi 1.",
+  "yeni": "İlk elenen sonuncu olur (dolu Royale maçında 20.); ayakta kalan son kişi 1.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.rewards.nasil[2]",
+  "eski": "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; royale'de kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30.",
+  "yeni": "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; Royale maçında kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.board.nedir",
+  "eski": "Düello ve royale'lerden bugünün arena puanı.",
+  "yeni": "Düello ve Royale maçlarından bugünün arena puanı.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.standard.prototip",
+  "eski": "Oyun sunucusunda senin: başlangıç paketinin Satoshi's Keyboard Standard +0'ı, kuşanılmış; klavye seviyeleri ve klavye reforge'u henüz oyun sunucusunda değil.",
+  "yeni": "Oyun sunucusunda senin: başlangıç paketinin Satoshi's Keyboard Standard +0'ı, kuşanılmış; klavye seviyeleri ve klavye reforge işlemi henüz oyun sunucusunda değil.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/forge.icerik.tr.json",
+  "anahtar": "sayfalar.forge.boost.prototip",
+  "eski": "Scroll paketleri daha çok Boost Scroll verir; klavye reforge'u ve eşya reforge'u aynı yığından çeker.",
+  "yeni": "Scroll paketleri daha çok Boost Scroll verir; klavye ve eşya reforge işlemleri aynı yığından çeker.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/forge.icerik.tr.json",
+  "anahtar": "sayfalar.forge.dice.prototip",
+  "eski": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların reforge'u kullanmaz.",
+  "yeni": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların reforge işlemi kullanmaz.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/inventory.icerik.tr.json",
+  "anahtar": "sayfalar.inventory.history.nedir",
+  "eski": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan reforge'lar.",
+  "yeni": "Klavye kendi kaydını tutar: onunla açılan pozisyonlar ve onda yapılan reforge işlemleri.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/inventory.icerik.tr.json",
+  "anahtar": "sayfalar.inventory.history.prototip",
+  "eski": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; reforge'lar ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz.",
+  "yeni": "Pozisyonlar bu klavyeyle açılan her pozisyonu sayar; reforge işlemleri ondaki her vuruşu. En iyi sıra ve kazanılan sezonlar tutulmaz.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/invite.icerik.tr.json",
+  "anahtar": "sayfalar.invite.page.prototip",
+  "eski": "Oyun sunucusunda: kodun, hesabın Apple ya da Google ile bağlanınca gelir. Arkadaşın onu bir kez girer. Apple ya da Google ile bağlanınca katılmış, ilk arcade turu, strike'ı ya da pozisyonundan sonra oynuyor sayılır; yalnız e-postalı hesap davetli kalır. Sonra ikiniz de bir kez 100 gold alırsınız. Hiçbir zaman satın alma şartı yoktur.",
+  "yeni": "Oyun sunucusunda: kodun, hesabın Apple ya da Google ile bağlanınca gelir. Arkadaşın onu bir kez girer. Apple ya da Google ile bağlanınca katılmış, ilk arcade turu, vuruşu ya da pozisyonundan sonra oynuyor sayılır; yalnız e-postalı hesap davetli kalır. Sonra ikiniz de bir kez 100 gold alırsınız. Hiçbir zaman satın alma şartı yoktur.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/landing.icerik.tr.json",
+  "anahtar": "sayfalar.landing.keyboard.prototip",
+  "eski": "Satoshi's Keyboard Standard +0'ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve klavye reforge'u henüz oyun sunucusunda değil.",
+  "yeni": "Satoshi's Keyboard Standard +0'ın oyun sunucusunda gerçek bir eşya, başlangıç paketinden; seviyeler, kademeler ve klavye reforge işlemi henüz oyun sunucusunda değil.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/packs.icerik.tr.json",
+  "anahtar": "sayfalar.packs.odds.prototip",
+  "eski": "Klavye reforge'uyla aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.",
+  "yeni": "Klavye reforge işlemiyle aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/quests.icerik.tr.json",
+  "anahtar": "sayfalar.quests.page.nasil[0]",
+  "eski": "Altı görev: ilk 10 pozisyonunu kapat, art arda üç kârlı gün, ilk reforge'un, bir paket aç, bir Ranked işlemi kapat ve Daily Streak'i 3 gün koru.",
+  "yeni": "Altı görev: ilk 10 pozisyonunu kapat, art arda üç kârlı gün, ilk reforge işlemin, bir paket aç, bir Ranked işlemi kapat ve Daily Streak'i 3 gün koru.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
+  "anahtar": "sayfalar.strike.offer.nasil[3]",
+  "eski": "İlk strike'ın kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki strike'lar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
+  "yeni": "İlk vuruşun kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki vuruşlar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
+  "anahtar": "sayfalar.strike.result.nasil[0]",
+  "eski": "Yüzdelik: son 24 saatte vuran öteki oyunculardan senden kötü yapanların payı; her biri en iyi strike'ıyla sayılır.",
+  "yeni": "Yüzdelik: son 24 saatte vuran öteki oyunculardan senden kötü yapanların payı; her biri en iyi vuruşuyla sayılır.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
+  "anahtar": "sayfalar.strike.result.prototip",
+  "eski": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan strike'larından hesaplanır. Kimse vurmadıysa bunu söyler; uydurma oyuncu yok.",
+  "yeni": "Oyun sunucusunda, öteki gerçek oyuncuların son 24 saatte sonuçlanan vuruşlarından hesaplanır. Kimse vurmadıysa bunu söyler; uydurma oyuncu yok.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
+  "anahtar": "sayfalar.strike.leaderboard.nasil[0]",
+  "eski": "Yalnız gerçek oyuncular, her biri en iyi strike'ıyla; senin strike'ın kapandığı ana kadar ölçülür. Senden başka vuran yoksa tablo bunu söyler.",
+  "yeni": "Yalnız gerçek oyuncular, her biri en iyi vuruşuyla; senin vuruşun kapandığı ana kadar ölçülür. Senden başka vuran yoksa tablo bunu söyler.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
+  "anahtar": "sayfalar.strike.leaderboard.prototip",
+  "eski": "Oyun sunucusunda gerçek oyuncuların sonuçlanan strike'larından hesaplanır. Canlı oyuncu sayısı şu an bağlı oyunculardır; okunamazsa gösterilmez.",
+  "yeni": "Oyun sunucusunda gerçek oyuncuların sonuçlanan vuruşlarından hesaplanır. Canlı oyuncu sayısı şu an bağlı oyunculardır; okunamazsa gösterilmez.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/transparency.icerik.tr.json",
+  "anahtar": "sayfalar.transparency.stock.nasil[0]",
+  "eski": "1 USDC'den geri alınan KEYS, reforge'a harcanan KEYS, Satoshi's Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar komisyonları ve key olarak alınan ücretlerle dolar.",
+  "yeni": "1 USDC'den geri alınan KEYS, reforge işlemine harcanan KEYS, Satoshi's Keyboard, günlük kalkanı ve KEYS paketleri, ayrıca pazar komisyonları ve key olarak alınan ücretlerle dolar.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/transparency.icerik.tr.json",
+  "anahtar": "sayfalar.transparency.locked.nasil[0]",
+  "eski": "Oy birimi KEYS'tir: bir klavye reforge'una harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+  "yeni": "Oy birimi KEYS'tir: bir klavye, reforge işlemlerine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/vote.icerik.tr.json",
+  "anahtar": "sayfalar.vote.weight.nasil[0]",
+  "eski": "Bir klavye reforge'una harcanan KEYS kadar ağırlık taşır.",
+  "yeni": "Bir klavye, reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
+  "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/wallet.icerik.tr.json",
+  "anahtar": "sayfalar.wallet.handle.prototip",
+  "eski": "CryptoHighway kullanıcı adın; liderlik tablosu onu strike'ının yanında gösterir.",
+  "yeni": "CryptoHighway kullanıcı adın; liderlik tablosu onu vuruşunun yanında gösterir.",
+  "kaynak": "d2"
  }
 ]

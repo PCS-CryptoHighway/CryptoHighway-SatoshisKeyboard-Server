@@ -46,6 +46,19 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
     expect(tr).toContain("Oyunun kendi kuralı · Satoshi's Keyboard Train sunucusu");
   });
 
+  // Blok 426 · KARAR 123 S2 (dalga 2, A reforge + B strike / royale): aile tabandan çıktı; strike → vuruş,
+  // reforge işlemi (eksiz tamlama), royale → Royale maçı (özel ad + TR baş). Onay 94-S: 21 ONAY + 2 DÜZELT, satırlar onaylı defterde.
+  test('K4 S2 ailesi (reforge · strike · royale) tabanda 0 satır; ⓘ strike sayfası vuruş der', () => {
+    const taban = fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_taban.txt'), 'utf8').split('\n');
+    expect(taban.filter((l) => /\t(reforge|strike|royale)$/.test(l))).toEqual([]);
+    const s = json('info-tr/strike.icerik.tr.json').sayfalar['strike.offer'];
+    expect((s.nasil as string[])[3]).toBe(
+      'İlk vuruşun kazanırsan +50 gold, kazanmazsan +25 gold öder, düz dahil; sonraki vuruşlar ödemez. Hiçbir şey yanmaz, gerçek para hareket etmez.',
+    );
+    const arena = json('info-tr/arena.icerik.tr.json').sayfalar['arena.board'];
+    expect(arena.nedir).toBe('Düello ve Royale maçlarından bugünün arena puanı.');
+  });
+
   test('K3 Train P07 dersi ⓘ ile aynı söz', () => {
     expect(fs.readFileSync(path.join(SK, 'train/dersler/p07.json'), 'utf8')).toContain(
       'Tutarın orta fiyattan coin karşılığına çevrilir.',
