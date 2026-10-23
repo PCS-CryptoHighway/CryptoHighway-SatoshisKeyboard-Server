@@ -105,6 +105,8 @@ export type EconomyMutationKind =
    */
   | 'SK_POSITION_OPEN'
   | 'SK_POSITION_CLOSE'
+  /** KARAR 128 (Blok 421) · Sefer kalibrasyon basamağına yatırılan P1X — sink, iade yok. */
+  | 'SEFER_KALIBRASYON'
   // M3-B · efsane · oy (S3-B, 2026-09-28). KEYS (keyUnits) taşırlar; KEYS
   // façade'ı (`deltaKeyUnits`) M3-A'nındır — o birleşene dek bu türleri
   // yazan yol yoktur (devir `NO_KEYS` ile kapalı doğar). Anahtarlar:

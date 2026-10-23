@@ -45,6 +45,8 @@ const GORUNUR = [
   'SK_ARENA_PAYOUT', 'SK_ARENA_REFUND', 'SK_BTC_FALL_PAYOUT', 'SK_M4_COSMETIC', 'SK_STARTER_KIT', 'SK_FORGE_COST',
   'SK_PACK_OPEN', 'SK_PACK_BUYBACK', 'SK_STREAK_REWARD', 'SK_QUEST_REWARD', 'SK_TRAIN_REWARD', 'SK_TRIAL',
   'SK_H2O_TOPUP', 'SK_AD_H2O', 'SK_CUTOFF_REWARD', 'SK_COIN_KASA_BUY', 'SK_COIN_KASA_SELL',
+  // KARAR 128 (Blok 421): Sefer kalibrasyonu P1X yatırımı — para taşır, görünür (istemci etiketi istemci bloğunda).
+  'SEFER_KALIBRASYON',
 ];
 
 const EN = JSON.parse(readFileSync(join(KOK, 'src/content/sk/info/wallet.icerik.json'), 'utf8'));

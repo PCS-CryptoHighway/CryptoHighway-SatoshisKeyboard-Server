@@ -75,6 +75,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   },
   // S2-b' (2026-10-01): terminal ↔ kuşanılmış klavye. `SK_TERMINAL_ENABLED`in ALTINDA,
   // kullanıcı-bazlı. Kapalıyken terminal varsayılan yuvada (Standard +0, 1,0×) açar.
+  // KARAR 127 (Blok 419): Sefer'in sıralama girdisi (Slot 2 + SIRALAMA çarpanı). Ödemeyi
+  // artırır → kapalı doğar, açılış ölçümle (`scripts/sefer-siralama-gosterge.ts`).
+  {
+    key: 'SK_SEFER_SIRALAMA_ENABLED',
+    description:
+      "Sefer sıralama girdisi (en iyi kapanmış günlük lfaSira → Slot 2 + SIRALAMA ×1,10–×3,00) — KAPALI DOĞAR. " +
+      'Kapalıyken enIyiSiralama null: tek yuva, SIRALAMA ×1,00 (bugünkü davranış).',
+  },
   {
     key: 'SK_TERMINAL_KLAVYE_ENABLED',
     description:
@@ -332,6 +340,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // THE ROAD (F04 §5.6, 2026-09-10) — streak merdiveni; İŞARET + KAYIT, HİÇBİR para
   // birimi vermez. Çifte karanlık: bu bayrak + `StreakMilestoneDef.active` (false doğar).
   { key: 'STREAK_MILESTONES_ENABLED', description: 'THE ROAD — streak merdiveni; işaret+kayıt, HİÇBİR para birimi vermez' },
+  // KARAR 128 (Blok 421): Sefer kalibrasyonu (P1X sink + LFA zincir sayacı → taban oran + Slot 3).
+  // Ödemeyi hem azaltır (sink) hem artırır (oran) → kapalı doğar, açılış göstergeyle.
+  {
+    key: 'SK_SEFER_KALIBRASYON_ENABLED',
+    description:
+      'Sefer kalibrasyonu (POST /sefer/kalibrasyon; sayaç ALL_TIME LFA playCount) — KAPALI DOĞAR. ' +
+      'Kapalıyken basamak 0, taban 250.000 P1X/sa, Slot 3 kapalı, uç 404 (bugünkü davranış).',
+  },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {

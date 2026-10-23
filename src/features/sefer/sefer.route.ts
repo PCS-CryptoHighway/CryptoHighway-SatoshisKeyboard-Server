@@ -6,13 +6,16 @@
  * Karanlığı ölçülemeyen bir bayrağa yaslanan içerik, doğduğu gün ölü olabilir.
  *
  * ⚠ SATIŞ UCU YOK ve olmayacak: bu router'da ödeme, paket, hızlandırma ya da
- * slot satın alma yolu YOKTUR. Üç uç var — gönder · durum · topla.
+ * slot satın alma yolu YOKTUR. Üç uç var — gönder · durum · topla — ve bayrak
+ * arkasında dördüncüsü: kalibrasyon (KARAR 128). O da satış değildir: bedel
+ * yalnız P1X'tir (emek parası, satılmaz) ve basamağı yalnız zincir açar.
  */
 import { Router } from 'express';
 
 import {
   getSeferDurumHandler,
   postSeferGonderHandler,
+  postSeferKalibrasyonHandler,
   postSeferToplaHandler,
 } from './sefer.controller';
 
@@ -59,5 +62,21 @@ router.post('/gonder', postSeferGonderHandler);
  *         description: SEFER_DONMEDI — dönüş anı geçmedi
  */
 router.post('/topla', postSeferToplaHandler);
+
+/**
+ * @openapi
+ * /sefer/kalibrasyon:
+ *   post:
+ *     summary: Kalibrasyonun sıradaki basamağına P1X yatır — pencere açılır (KARAR 128)
+ *     tags: [Sefer]
+ *     responses:
+ *       200:
+ *         description: Pencere açıldı; hedef basamak, bedel ve güncel merdiven döner
+ *       404:
+ *         description: SEFER_KALIBRASYON_KAPALI — bayrak kapalı
+ *       409:
+ *         description: SEFER_KALIBRASYON_PENCERE_ACIK · SEFER_KALIBRASYON_TAVAN
+ */
+router.post('/kalibrasyon', postSeferKalibrasyonHandler);
 
 export default router;

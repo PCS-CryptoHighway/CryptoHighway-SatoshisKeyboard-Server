@@ -105,6 +105,13 @@ Zincir hedefleri deponun kendi ölçüsüne yaslı (`daily-challenge.config.ts`:
 Bedel P1X’tir: emek parası, satılamaz — ve aynı zamanda bir **sink** (prod
 ölçümünde ekonomi katrilyon mertebesinde şişmiş durumda).
 
+**Motor (KARAR 128 · Blok 421, `sefer.kalibrasyon.ts`):** zincir = ALL_TIME
+`LfaLeaderboard.playCount` (yalnız temiz LFA koşusu yazar; Gold dokunamaz).
+`POST /sefer/kalibrasyon` sıradaki basamağın bedelini düşer ve pencereyi açar;
+taban = o anki `playCount`, ilerleme `playCount − taban`. Hedef dolunca basamak
+okuma anında mühürlenir (yalnız yukarı). Sırayla, iadesiz, tek açık pencere.
+Bayrak `SK_SEFER_KALIBRASYON_ENABLED` kapalı doğar; kapalıyken K0.
+
 ### 3.4 Üç slot — hiçbiri satılmaz
 
 1. seri 1. gün · 2. günlük tablo bir kez ödediğinde (sıra ≤ 25) · 3. K2’de.

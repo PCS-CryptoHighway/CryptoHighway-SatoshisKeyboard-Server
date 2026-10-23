@@ -1,0 +1,29 @@
+SEFER SIRALAMA MUTASYON KOŞUSU · 2026-10-23T04:07:27
+
+M0 (taban) : YEŞİL
+M1 · dağıtımı COMPLETED olmayan dönem de sayılsın
+    yasa: R5 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R5 dağıtımı COMPLETED olmayan kapanmış dönem sayılmaz
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R8 haftalık dönem sayılmaz
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R6 bot üstte → sıra bot hariç
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R7 SAPMA — misafir üstteyse lfaSira 2, ödül sırası 1
+M2 · açık dönem de sayılsın
+    yasa: R4 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R4 açık dönem sayılmaz (dağıtımı COMPLETED olsa bile)
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R5 dağıtımı COMPLETED olmayan kapanmış dönem sayılmaz
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R8 haftalık dönem sayılmaz
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R6 bot üstte → sıra bot hariç
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R7 SAPMA — misafir üstteyse lfaSira 2, ödül sırası 1
+M3 · en iyi değil en kötü sıra
+    yasa: R6 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R6 bot üstte → sıra bot hariç
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R2 sıra 11 → slot 2 · ×1,50
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R7 SAPMA — misafir üstteyse lfaSira 2, ödül sırası 1
+             ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R3 sıra 1 → slot 2 · gönderim kırılımı ×3,00
+M4 · bayrak yok sayılsın
+    yasa: R0 · sonuç: KIRMIZI · beklenen: KIRMIZI · ✓
+    kırılan: ● Blok 419 · KARAR 127 — Sefer sıralama girdisi › R0 bayrak KAPALI = bugün: sıra 1 olsa da slot 1 ve kırılım siralama:null ile birebir
+KONTROL · yorum değişikliği (yasa kırılmaz)
+    yasa: — · sonuç: YEŞİL · beklenen: YEŞİL · ✓
+
+SONUÇ: TÜM MUTASYONLAR KANITLI

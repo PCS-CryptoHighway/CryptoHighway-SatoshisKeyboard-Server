@@ -26,9 +26,26 @@ const ARDIL_BITIS = new Date('2026-09-18T21:13:00Z');
 const APPLE_1 = 'test.pack.hpremium.s1';
 const APPLE_2 = 'test.pack.hpremium.s2';
 
+/**
+ * Bu dosyanın dünyası: yalnız `test_season*` sezonları (Blok 405). Test DB'si tam süitte paralel süitlerle
+ * paylaşılır; kurulum yalnız kendi satırlarını siler, denetim de (`seasonChainFindings` bütün tabloyu okur)
+ * yalnız onları görür. Eskiden `deleteMany({})` herkesin satırını siliyordu.
+ */
+const KENDI = { startsWith: 'test_season' };
+type SezonOkur = { findMany: (a?: { where?: object }) => Promise<unknown> };
+const sezonDelegesi = prisma.seasonDefinition as unknown as SezonOkur;
+const asilFindMany = sezonDelegesi.findMany;
+beforeAll(() => {
+  sezonDelegesi.findMany = (a = {}) =>
+    asilFindMany.call(prisma.seasonDefinition, { ...a, where: { AND: [a.where ?? {}, { code: KENDI }] } });
+});
+afterAll(() => {
+  sezonDelegesi.findMany = asilFindMany;
+});
+
 /** Sağlam bir zincir kurar; testler bunun tek bir halkasını koparır. */
 async function saglamZincirKur() {
-  await prisma.seasonDefinition.deleteMany({});
+  await prisma.seasonDefinition.deleteMany({ where: { code: KENDI } });
   await prisma.packDefinition.deleteMany({ where: { key: { contains: 'test_season' } } });
   await prisma.storeProduct.deleteMany({ where: { appleProductId: { startsWith: 'test.pack.hpremium' } } });
 
@@ -357,5 +374,47 @@ describe('sezon zinciri nöbeti', () => {
       });
     }
     expect(basliklar(await denetle())).not.toMatch(/ITEMSİZ/);
+  });
+});
+
+/**
+ * Blok 405 — PAYLAŞILAN TEST DB'Sİ. Tam süitte öteki süitler aynı `SeasonDefinition` tablosuna yazar.
+ *   İ1 kurulum yalnız bu dosyanın satırlarını siler (eskiden `deleteMany({})` herkesinkini silerdi).
+ *   İ2 denetim yalnız bu dosyanın dünyasını görür: yabancı bir ACTIVE sezon sağlam zincirde bulgu üretmez.
+ */
+describe('Blok 405 · paylaşılan test DB\'si', () => {
+  const YABANCI = 'yabanci_zincir_405';
+  afterEach(async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: YABANCI } });
+  });
+
+  it('İ1 yabancı sezon satırı kurulumdan sağ çıkar', async () => {
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI,
+        title: YABANCI,
+        status: 'ENDED',
+        active: false,
+        startsAt: new Date('2026-01-01T00:00:00Z'),
+        endsAt: new Date('2026-02-01T00:00:00Z'),
+      } as any,
+    });
+    await saglamZincirKur();
+    expect(await prisma.seasonDefinition.count({ where: { code: YABANCI } })).toBe(1);
+  });
+
+  it('İ2 yabancı ACTIVE sezon sağlam zincirde bulgu üretmez', async () => {
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI,
+        title: YABANCI,
+        status: 'ACTIVE',
+        active: true,
+        startsAt: new Date('2026-08-01T00:00:00Z'),
+        // SIMDI'de (2026-08-19) ACTIVE, bugüne göre geçmiş: `sk-saat-test` S6 ileri sabit tarihi yasaklar.
+        endsAt: new Date('2026-09-30T00:00:00Z'),
+      } as any,
+    });
+    expect(await denetle()).toEqual([]);
   });
 });

@@ -124,7 +124,20 @@ export const recordActivity = async (
    * (gün iki kez sayılmaz, bugünkü seri bozulmaz). Gelecek gün hata.
    */
   gun?: Date,
+  /**
+   * KARAR 129 (Blok 423, `OLCUM-422-GOLD-SAYAC-2026-10-23.md`) — ZİNCİRİ YALNIZ
+   * LFA OMEGATSU SAYAR. Dört zincir sayacı (`dailyChainCount` ·
+   * `currentChainCount` · `longestChainCount` · `totalExecutions`) yalnız
+   * `zincir: true` ile ilerler; onu yalnız `lfa.socket.ts`in bayraksız dalı
+   * verir. Öteki EXECUTE çağıranları (SK eylemleri) seriyi, günün ilk eylem
+   * ödülünü ve XP'yi AYNEN alır, zincir saymaz. Varsayılan KAPALI: yeni bir
+   * çağıran kazara zincir basamaz (Ölçüm 422: Gold'la açılan paket Daily
+   * Challenge'ı, CHAINS merdivenini ve seri P1X'ini açıyordu). Yazılmış
+   * değer silinmez; sayaçlar yalnız ilerlemez.
+   */
+  secenek: { zincir?: boolean } = {},
 ): Promise<RecordActivityResult> => {
+  const zincirSayar = type === 'EXECUTE' && secenek.zincir === true;
   const bugun = getToday();
   const today = gun ? utcMidnight(gun) : bugun;
   if (today.getTime() > bugun.getTime()) {
@@ -199,7 +212,7 @@ export const recordActivity = async (
           }
 
           let newChainCount: number;
-          if (type === 'EXECUTE') {
+          if (zincirSayar) {
             if (streakBroken) {
               newChainCount = 1;
             } else {
@@ -231,7 +244,7 @@ export const recordActivity = async (
             : null;
           const ayniGun = oncekiGun !== null && oncekiGun.getTime() === today.getTime();
           const newDailyChain =
-            type === 'EXECUTE' ? (ayniGun ? progress.dailyChainCount + 1 : 1) : ayniGun ? progress.dailyChainCount : 0;
+            zincirSayar ? (ayniGun ? progress.dailyChainCount + 1 : 1) : ayniGun ? progress.dailyChainCount : 0;
 
           const newXp = progress.signalXp + xpGain;
           const newLongest = Math.max(progress.longestStreak, newStreak);
@@ -255,7 +268,7 @@ export const recordActivity = async (
               currentChainCount: newChainCount,
               longestChainCount: newLongestChain,
               bestPeakAps: newBestPeakAps,
-              ...(type === 'EXECUTE' ? { totalExecutions: { increment: 1 } } : {}),
+              ...(zincirSayar ? { totalExecutions: { increment: 1 } } : {}),
               // F04 §3.2 — KIRILMA GERÇEĞİ KALICI: kaçırılan ilk gün + kaybedilen seri.
               // `getProgress` aynı kırılmayı tembel yoldan ÖNCE yazmış olabilir
               // (uygulama açılışı, eylemden önce); aynı tarihse tek-atış kapısına

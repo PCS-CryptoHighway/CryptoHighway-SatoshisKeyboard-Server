@@ -8,7 +8,8 @@
  *       ACCOUNT_REQUIRED, hiçbir şey yazılmaz.
  *  K3 — Açılış (gold · Scroll): bakiye fiyat+ücret kadar düşer, ödül tek
  *       envantere EARNED/PURCHASED_GOLD girer, gerçek SkRoll (PACK) satırı,
- *       oran satırı zarın bps'inden, seri EXECUTE ile sayılır, gövde §4.3.
+ *       oran satırı zarın bps'inden, seri İŞLENMEZ (KARAR 129 b: paket satın
+ *       almadır), gövde §4.3.
  *  K4 — İdempotent: aynı openingId → 200 + AYNI açılış, ikinci ücret yok;
  *       eşzamanlı iki istek → tek açılış, tek ücret.
  *  K5 — Bakiye yetmez → 409 INSUFFICIENT_H2O / _GOLD; açılış, zar, geçit
@@ -153,7 +154,7 @@ describe('/sk/packs', () => {
     expect(await prisma.skRoll.count()).toBe(0);
   });
 
-  it('K3 · gold Scroll açılışı: bedel düşer, ödül envantere, gerçek zar, seri sayılır', async () => {
+  it('K3 · gold Scroll açılışı: bedel düşer, ödül envantere, gerçek zar, seri işlenmez', async () => {
     await ver(BAGLI, 'GOLD', 1_000);
     const copy0 = await miktar(BAGLI, 'REFINEMENT_COPY_SCROLL');
     const boost0 = await miktar(BAGLI, 'REFINEMENT_BOOST_SCROLL');
@@ -185,8 +186,10 @@ describe('/sk/packs', () => {
     expect(roll.bps).toBe(o.roll.bps);
     const kayit = await prisma.economyMutation.findUniqueOrThrow({ where: { idempotencyKey: `sk-pack:${BAGLI}:acilis-k3-0001` } });
     expect(kayit.kind).toBe('SK_PACK_OPEN');
+    // KARAR 129 (b): paket satın almadır — seri, zincir ve günün ilk eylem P1X'i işlenmez.
     const ilerleme = await prisma.userMissionProgress.findUnique({ where: { userId: BAGLI } });
-    expect(ilerleme?.currentStreak ?? 0).toBeGreaterThanOrEqual(1);
+    expect(ilerleme?.currentStreak ?? 0).toBe(0);
+    expect(ilerleme?.totalExecutions ?? 0).toBe(0);
   });
 
   it('K4 · idempotent: aynı openingId aynı cevap; eşzamanlı ikisi tek ücret', async () => {

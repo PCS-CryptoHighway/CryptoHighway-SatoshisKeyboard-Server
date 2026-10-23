@@ -1,0 +1,19 @@
+# KARAR 129 · Blok 423 · 2026-10-23 · taban 545850dc · 5/5 öldü (izole DB, kendi Redis)
+M1 bayrak yok sayılır: ÖLDÜ
+  ✕ Z5 · SK eylemi: seri ve seri ödülü aynen, zincir sayaçları 0 (12 ms)
+  ✕ Z6 · yazılmış değer silinmez: SK eylemi eski sayaçları düşürmez (9 ms)
+  Tests:       2 failed, 5 passed, 7 total
+M2 total EXECUTE ile artar: ÖLDÜ
+  ✕ Z5 · SK eylemi: seri ve seri ödülü aynen, zincir sayaçları 0 (13 ms)
+  ✕ Z6 · yazılmış değer silinmez: SK eylemi eski sayaçları düşürmez (7 ms)
+  Tests:       2 failed, 5 passed, 7 total
+M3 günlük EXECUTE ile artar: ÖLDÜ
+  ✕ Z5 · SK eylemi: seri ve seri ödülü aynen, zincir sayaçları 0 (13 ms)
+  Tests:       1 failed, 6 passed, 7 total
+M4 paket seriyi geri çağırır: ÖLDÜ
+  ✕ Z1 · IAP GOLD ile paket: zincir sayaçları 0, seri ilerlemez, seri ödülü yok (7 ms)
+  ✕ Z7 · kaynak: zincir yalnız lfa.socket.ts açar; paket servisi seri çağırmaz (188 ms)
+  Tests:       2 failed, 5 passed, 7 total
+M5 LFA bayrağı düşer: ÖLDÜ
+  ✕ Z7 · kaynak: zincir yalnız lfa.socket.ts açar; paket servisi seri çağırmaz (40 ms)
+  Tests:       1 failed, 6 passed, 7 total

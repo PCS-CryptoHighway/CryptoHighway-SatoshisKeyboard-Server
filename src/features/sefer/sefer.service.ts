@@ -28,6 +28,10 @@ import prisma from '../../core/config/db';
 import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
 import { applyMutationTx } from '../memoryCore/economy.service';
+import { lfaSira } from '../leaderboard/leaderboard.service';
+import { skModulAcikMi } from '../sk/sk.service';
+
+import { kalibrasyonAcikMi, kalibrasyonOku, type KalibrasyonDurumu } from './sefer.kalibrasyon';
 
 import {
   SEFER_TAVAN_SAAT,
@@ -45,6 +49,55 @@ export const seferOdemeAnahtari = (seferId: string): string => `sefer:${seferId}
 
 // ─── Oyuncunun canlı girdileri ───────────────────────────────────────────────
 
+/**
+ * KARAR 127 (Blok 419) — sıralama girdisinin bayrağı. KAPALI doğar; kapalıyken
+ * `enIyiSiralama` bugünkü gibi `null` kalır (Slot 2 kapalı, SIRALAMA ×1,00).
+ */
+export const SEFER_SIRALAMA_BAYRAGI = 'SK_SEFER_SIRALAMA_ENABLED';
+
+/** Günün UTC başlangıcı — `simdi`nin içinde olduğu AÇIK günlük dönem. */
+function gunBasiUtc(simdi: Date): Date {
+  return new Date(Date.UTC(simdi.getUTCFullYear(), simdi.getUTCMonth(), simdi.getUTCDate()));
+}
+
+/**
+ * Oyuncunun EN İYİ günlük sırası (KARAR 127; `OLCUM-418-SEFER-SLOT2-2026-10-23.md` §2).
+ *
+ * Yeni sayaç İCAT EDİLMEZ: kapanmış dönemin satırı `LfaLeaderboard`ta kalır, sırayı
+ * listeyle aynı anahtarla `lfaSira` verir (bot hariç). Sayılan dönem üç şartı birden taşır:
+ *   · GÜNLÜK — söz «günlük tablo» der; haftalık/aylık bu yuvayı açmaz.
+ *   · KAPANMIŞ — açık dönemin sırası bir söylentidir, kayıt değil.
+ *   · DAĞITIMI COMPLETED — «bir kez ödediğinde» yalnız dağıtım tamamlandıysa doğrudur
+ *     (`getLfaSealedRanks` ile aynı mühür kuralı).
+ * `lfaSira` `null` dönerse (bot kalkanı okunamadı) o dönem SAYILMAZ: uydurma sıra yok.
+ * ⚠ Ödül misafiri de dışlar, `lfaSira` dışlamaz → sıra en çok birkaç basamak KÖTÜ
+ *   sayılabilir, asla vaatten iyi değil (test R7).
+ */
+export async function enIyiGunlukSira(userId: string, simdi = new Date()): Promise<number | null> {
+  const satirlar = await prisma.lfaLeaderboard.findMany({
+    where: { userId, periodType: 'DAILY', periodStart: { lt: gunBasiUtc(simdi) } },
+    select: { periodStart: true },
+  });
+  if (satirlar.length === 0) return null;
+
+  const defter = await prisma.leaderboardRewardDistribution.findMany({
+    where: { leaderboardId: 'lfa', periodType: 'DAILY', periodStart: { in: satirlar.map(s => s.periodStart) } },
+    select: { periodStart: true, status: true },
+  });
+  const muhurlu = new Set(
+    defter.filter(d => d.status.startsWith('COMPLETED')).map(d => d.periodStart.getTime()),
+  );
+
+  let enIyi: number | null = null;
+  for (const s of satirlar) {
+    if (!muhurlu.has(s.periodStart.getTime())) continue;
+    const sira = await lfaSira(userId, 'DAILY', s.periodStart);
+    if (!sira) continue;
+    if (enIyi === null || sira.rank < enIyi) enIyi = sira.rank;
+  }
+  return enIyi;
+}
+
 interface OyuncuDurumu {
   readonly seriGun: number;
   readonly enIyiSiralama: number | null;
@@ -59,16 +112,20 @@ interface OyuncuDurumu {
  *   DÜRÜSTLÜKTÜR: basamağı ilerleten tek şey ZİNCİRDİR (`sayaciIlerletirMi`)
  *   ve o sayacın kalıcı yazıcısı henüz yok. Uydurulmuş bir basamak, taban
  *   oranı şişirir ve oyuncuya hak etmediği bir sayı öder.
+ * `enIyiSiralama` (KARAR 127) bayrak açıksa `enIyiGunlukSira`dan gelir; aynı değer
+ *   yuvayı (`slotSayisi`) ve çarpanı (`seferGetirisi`) besler. Bayrak kapalıysa `null`.
  */
-async function oyuncuDurumu(userId: string): Promise<OyuncuDurumu> {
+async function oyuncuDurumu(userId: string, simdi = new Date()): Promise<OyuncuDurumu> {
   const ilerleme = await prisma.userMissionProgress.findUnique({
     where: { userId },
     select: { currentStreak: true },
   });
+  const siralamaAcik = await skModulAcikMi(userId, SEFER_SIRALAMA_BAYRAGI);
   return {
     seriGun: ilerleme?.currentStreak ?? 0,
-    enIyiSiralama: null,
-    kalibrasyonBasamagi: 0,
+    enIyiSiralama: siralamaAcik ? await enIyiGunlukSira(userId, simdi) : null,
+    // KARAR 128 (Blok 421): bayrak açıksa merdivenin mühürlü basamağı; kapalıysa bugünkü 0.
+    kalibrasyonBasamagi: (await kalibrasyonAcikMi(userId)) ? (await kalibrasyonOku(userId)).basamak : 0,
   };
 }
 
@@ -175,10 +232,12 @@ export interface SeferDurumu {
   readonly seriGun: number;
   readonly kalibrasyonBasamagi: number;
   readonly temelSaatlikP1x: number;
+  /** KARAR 128 — yalnız bayrak açıkken gövdede; kapalıyken alan YOKTUR (bugünkü gövde). */
+  readonly kalibrasyon?: KalibrasyonDurumu;
 }
 
 export async function seferDurumu(userId: string, simdi = new Date()): Promise<SeferDurumu> {
-  const durum = await oyuncuDurumu(userId);
+  const durum = await oyuncuDurumu(userId, simdi);
   const satirlar = await prisma.sefer.findMany({
     where: { userId, claimedAt: null },
     orderBy: { donus: 'asc' },
@@ -197,6 +256,7 @@ export async function seferDurumu(userId: string, simdi = new Date()): Promise<S
     seriGun: durum.seriGun,
     kalibrasyonBasamagi: durum.kalibrasyonBasamagi,
     temelSaatlikP1x: temelSaatlik(durum.kalibrasyonBasamagi),
+    ...((await kalibrasyonAcikMi(userId)) ? { kalibrasyon: await kalibrasyonOku(userId) } : {}),
   };
 }
 
