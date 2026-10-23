@@ -39,10 +39,12 @@ import {
   pencereAcikMi,
   seferEUygunMu,
   seferGetirisi,
+  seferNesneRedi,
   slotSayisi,
   temelSaatlik,
   type SeferKirilimi,
 } from './sefer.hesap';
+import { SEFER_METINLERI } from './sefer.icerik';
 
 /** Ödeme anahtarı — seferin kimliği. Aynı sefer iki kez ödenemez. */
 export const seferOdemeAnahtari = (seferId: string): string => `sefer:${seferId}`;
@@ -155,7 +157,7 @@ export async function seferGonder(
 
   const parca = await prisma.userItem.findFirst({
     where: { id: userItemId, userId },
-    select: { id: true, level: true, acquisition: true },
+    select: { id: true, level: true, acquisition: true, item: { select: { itemCode: true, consumable: true, gameId: true } } },
   });
   if (!parca) {
     throw new HttpError(404, 'Item not found', undefined, 'SEFER_ITEM_YOK');
@@ -165,6 +167,17 @@ export async function seferGonder(
   //    ekonomik getiri gerçek parayla alınabilir olurdu (pay-to-win).
   if (!seferEUygunMu(parca.acquisition)) {
     throw new HttpError(422, 'The road takes only what you won', undefined, 'SEFER_KAZANILMAMIS');
+  }
+
+  // 🔴 YOL YALNIZ TEÇHİZAT ALIR (KARAR 125). Tüketilen eşya (GOLD · scroll) kuşanılmaz → feragati yok,
+  //    seferdeyken harcanabilir. Üstelik GOLD bakiyesi tek satırdır ve tek kazanılmış birim izi bütün yığına
+  //    yayar: satın alınmış GOLD kazanılmışın arkasına saklanırdı. Oran · formül · bakiye değişmez.
+  const nesneRedi = seferNesneRedi(parca.item);
+  if (nesneRedi === 'SEFER_TUKETILIR') {
+    throw new HttpError(422, SEFER_METINLERI.tuketilirRetEn, undefined, 'SEFER_TUKETILIR');
+  }
+  if (nesneRedi === 'SEFER_TECHIZAT_DEGIL') {
+    throw new HttpError(422, SEFER_METINLERI.techizatDegilRetEn, undefined, 'SEFER_TECHIZAT_DEGIL');
   }
 
   const acikSayisi = await prisma.sefer.count({ where: { userId, claimedAt: null } });
@@ -290,6 +303,18 @@ export async function seferTopla(
   const kirilim = sefer.kirilim as unknown as SeferKirilimi;
 
   const sonuc = await prisma.$transaction(async (tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]) => {
+    // 🔴 FERAGAT GERÇEK OLMALI (KARAR 126 b): parça oyuncuda değilse ya da adedi < 1 ise ÖDEME YOK. Sefer kapanır,
+    //    slot boşalır; oran ve kırılım değişmez. Geçitler seferdeki satırı zaten reddeder — bu, görmedikleri bir
+    //    yolun (sistem iadesi, 126 öncesi açılmış sefer) ikinci kemeridir.
+    const parcaYerinde = await tx.userItem.count({ where: { id: sefer.userItemId, userId, quantity: { gte: 1 } } });
+    if (parcaYerinde === 0) {
+      await tx.sefer.updateMany({
+        where: { id: seferId, claimedAt: null },
+        data: { claimedAt: simdi, acikAnahtar: null },
+      });
+      return { replayed: false, odenmedi: true };
+    }
+
     const { replayed } = await applyMutationTx(tx, {
       userId,
       kind: 'GENERIC_REWARD',
@@ -306,8 +331,13 @@ export async function seferTopla(
       data: { claimedAt: simdi, acikAnahtar: null },
     });
 
-    return { replayed };
+    return { replayed, odenmedi: false };
   });
+
+  if (sonuc.odenmedi) {
+    logger.warn('sefer.parca_yok', { userId, seferId, userItemId: sefer.userItemId });
+    return { seferId, toplandi: false, tekrar: false, odenenP1x: 0 };
+  }
 
   logger.info('sefer.toplandi', {
     userId,
@@ -330,6 +360,20 @@ export async function seferTopla(
  * kilidinin İKİNCİ yarısıdır: indeks iki seferi engeller, bu da seferdeki
  * parçanın sahaya geri dönmesini. İkisi olmadan "feragat" bir söz olur.
  */
+/**
+ * YOLDAKİ PARÇA OYUNDAN ÇIKAMAZ (KARAR 126 b; Blok 410b) — adedi azaltan her geçit çağırır: transfer (hediye ·
+ * takas · pazar teslimi), SK hediye, ilan rezervasyonu (pazar + eski vitrin), yakma/feda, tüketim. Equip kilidi
+ * tek başına feragat değildi: seferdeki teçhizat başka oyuncuya geçiyor ve dönüşte yine ödeniyordu (ölçüm 411 S1).
+ * `db` çağıranın işlemidir — kontrol ile düşüm aynı işlemde kalır.
+ */
+export async function seferAcikKapisi(
+  db: Pick<Prisma.TransactionClient, 'sefer'>,
+  userItemId: string,
+): Promise<void> {
+  const n = await db.sefer.count({ where: { userItemId, claimedAt: null } });
+  if (n > 0) throw new HttpError(422, 'Already out on the road', undefined, 'SEFER_ACIK');
+}
+
 export async function seferdeMi(userItemId: string): Promise<boolean> {
   const n = await prisma.sefer.count({ where: { userItemId, claimedAt: null } });
   return n > 0;

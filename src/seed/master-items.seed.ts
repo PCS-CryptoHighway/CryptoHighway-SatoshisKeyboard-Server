@@ -49,7 +49,7 @@ async function main() {
       description: 'The standard currency for refinement and trades.',
       imageUrl: 'https://cdn-icons-png.flaticon.com/512/248/248927.png',
       status: 'ACTIVE',
-      consumable: false,
+      consumable: true, // GOLD harcanır — `migrate-items.ts` ile aynı (ölçüm 416 D-2; Blok 410c)
     },
     {
       itemCode: 'REFINEMENT_BOOST_SCROLL',

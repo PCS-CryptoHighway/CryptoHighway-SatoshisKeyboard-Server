@@ -9,6 +9,7 @@ import { kazanimIziniYukselt } from '../user/item/kazanim.db';
 import type { ItemAcquisition } from '../user/item/kazanim';
 import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../trial/trial.service';
+import { seferAcikKapisi } from '../sefer/sefer.service';
 
 // ─── Tier Boundaries ─────────────────────────────────────────────────────────
 // GÖRÜNÜRLÜK AÇILDI (2026-08-22) — DEĞERLERE DOKUNULMADI. Tier sınırları
@@ -188,6 +189,8 @@ export function calcBaseChance(level: number): number {
  *   (rapor 08 §9b `:421`).
  */
 const burnItem = async (tx: any, itemId: string, qty = 1, sahipUserId?: string) => {
+  // KARAR 126 b: yoldaki parça feda edilmez / yakılmaz (son kopyada satır silinir ve Cascade seferi de silerdi).
+  await seferAcikKapisi(tx, itemId);
   // KARAR 67: yakılan kopya bir rozet pasifinin SON kopyası olabilir → LFA
   // etki önbelleği düşer ki pasif bir sonraki tap'te uyusun. Sahip ÇAĞIRANDAN
   // gelir (okuma yok: guard ile yazım aynı ifadede kalır, §9b-3).
@@ -204,6 +207,8 @@ const burnItem = async (tx: any, itemId: string, qty = 1, sahipUserId?: string) 
   // BİLEREK yaratıyor ve onları silmek askı makinesini kör ederdi.
   await tx.userItem.deleteMany({ where: { id: itemId, quantity: 0 } });
 };
+/** Nöbet kancası (Blok 410b): sefer kapısının yakma geçidini doğrudan sınar — `__test_mapOrderToView` emsali. */
+export const __test_burnItem = burnItem;
 
 // Tier display name for messages
 function tierLabel(tier: ItemTier): string {

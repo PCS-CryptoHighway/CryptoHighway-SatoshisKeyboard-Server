@@ -58,6 +58,7 @@ import { validate } from '../../../utils/validate';
 import { skAktarimKapisi } from '../../user/item/user.item.service';
 import { skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
 import { SEVIYELI_ILAN_KODU, SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR } from '../../store/item/seviye.rules';
+import { seferAcikKapisi } from '../../sefer/sefer.service';
 
 type MarketDeploymentView = MarketOrderView;
 
@@ -251,6 +252,7 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         }
         // SK klavye/Master/kozmetik ilan edilemez — erken cevap (DERSLER KARAR 46).
         skAktarimKapisi(userItem.item.itemCode);
+        await seferAcikKapisi(tx, userItem.id); // KARAR 126 b: yoldaki parça satılığa çıkmaz
 
         // 🔴 SATIR KİLİDİ — ÖLÇÜLDÜ (2026-08-17). Aşağıdaki "oku-hesapla-yaz"
         // dizisi bir transaction İÇİNDE olmakla korunmuş DEĞİLDİ: PostgreSQL'in
