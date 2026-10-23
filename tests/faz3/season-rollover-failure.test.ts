@@ -46,6 +46,28 @@ async function temizle() {
 }
 
 /**
+ * Bu dosyanın dünyası: yalnız `KOD_ESKI` + `KOD_YENI` (Blok 405). `processSeasonRollover` bütün tabloya bakar
+ * ve yazar; test DB'si tam süitte paralel süitlerle paylaşılır (ör. `bos-pack`ın SCHEDULED sezonu). İşin
+ * `seasonDefinition` okuma/yazmaları bu dosyanın kodlarıyla sınırlanır: iş mantığı aynen koşar, yabancı satır
+ * ne sonucu değiştirir ne de işten etkilenir (İ1). Ürün kodu değişmez.
+ */
+type SezonDelegesi = Record<'updateMany' | 'count' | 'findMany', (a?: { where?: object }) => Promise<unknown>>;
+const sezonDelegesi = prisma.seasonDefinition as unknown as SezonDelegesi;
+const asil = { updateMany: sezonDelegesi.updateMany, count: sezonDelegesi.count, findMany: sezonDelegesi.findMany };
+const kendiDunyasi = (a: { where?: object } = {}) => ({
+  ...a,
+  where: { AND: [a.where ?? {}, { code: { in: [KOD_ESKI, KOD_YENI] } }] },
+});
+beforeAll(() => {
+  for (const ad of ['updateMany', 'count', 'findMany'] as const) {
+    sezonDelegesi[ad] = a => asil[ad].call(prisma.seasonDefinition, kendiDunyasi(a));
+  }
+});
+afterAll(() => {
+  Object.assign(sezonDelegesi, asil);
+});
+
+/**
  * 🔴 ORTAM ÖN KOŞULU (2026-08-23) — "boşluk SÜRESİZ mi SÜRELİ mi" iddiası
  * global bir sorguya dayanır.
  *
@@ -62,14 +84,13 @@ async function temizle() {
  *
  * Çözüm sessizce atlamak DEĞİL — o, nöbeti vakuma çevirirdi. Ön koşul ölçülür
  * ve ihlal edilirse SEBEBİYLE söylenir.
+ *
+ * Blok 405 (2026-10-23): ölçülen ön koşul tam süitte yine kırıldı (`bos-pack`
+ * artığı `bp…-season`; eşli 4/5). Artık ön koşul ÖLÇÜLMEZ, KURULUR: işin
+ * gördüğü dünya bu dosyanın iki koduyla sınırlı (`kendiDunyasi`, yukarıda).
+ * Vakum değil: İ1 iki yabancı satırı bilerek kurar ve sonucun da yabancıların
+ * da değişmediğini ölçer.
  */
-async function yabanciZamanlanmisSezonlar(): Promise<string[]> {
-  const kayitlar = await prisma.seasonDefinition.findMany({
-    where: { status: 'SCHEDULED', code: { notIn: [KOD_ESKI, KOD_YENI] } },
-    select: { code: true },
-  });
-  return kayitlar.map(k => k.code);
-}
 
 async function kur() {
   await temizle();
@@ -161,21 +182,8 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
     // yakalamaz — DURUM denetlenmeli. Sezon 1'in sessiz sıfırı tam bu şekildi.
     await prisma.seasonDefinition.delete({ where: { code: KOD_YENI } });
 
-    // ÖN KOŞUL: "ardıl HİÇ YOK" senaryosu ancak tabloda başka SCHEDULED
-    // sezon yokken kurulabilir (gerekçe `yabanciZamanlanmisSezonlar` başlığında).
-    // Kırıldığında okuyan kişi "devir bozuk" sanmasın diye sebep DEĞERİN
-    // İÇİNE yazılıyor: Jest'in `expect(value, message)` ikinci argümanı yok
-    // (o Vitest sözdizimi), o yüzden mesaj beklenen/alınan farkında görünür.
-    const yabanci = await yabanciZamanlanmisSezonlar();
-    expect({
-      ortamKirli: yabanci.length > 0,
-      yabanciSchedule: yabanci,
-      not: 'boşsa test anlamlı; doluysa BAŞKA SÜİT ARTIK BIRAKMIŞ — devir mantığı değil ORTAM bozuk',
-    }).toEqual({
-      ortamKirli: false,
-      yabanciSchedule: [],
-      not: 'boşsa test anlamlı; doluysa BAŞKA SÜİT ARTIK BIRAKMIŞ — devir mantığı değil ORTAM bozuk',
-    });
+    // ÖN KOŞUL ("ardıl HİÇ YOK"): işin dünyası bu dosyanın iki kodu (`kendiDunyasi`, Blok 405); yabancı
+    // SCHEDULED satırların bu senaryoyu bozamadığını İ1 ölçer.
 
     const spy = jest.spyOn(logger, 'error').mockImplementation(() => undefined as never);
 
@@ -236,6 +244,53 @@ describe('Sezon devri — başarısızlık ve tekrar', () => {
     // (Kısmi durum kalıcı olsaydı, gelir hattı elle müdahale gerektirirdi.)
     await processSeasonRollover(SIMDI);
     expect((await oku(KOD_YENI))?.status).toBe('ACTIVE');
+  });
+});
+
+/**
+ * Blok 405 — PAYLAŞILAN TEST DB'Sİ. Tam süitte öteki süitler (ör. `bos-pack`) aynı tabloya SCHEDULED/ACTIVE sezon
+ * bırakır. İş bütün tabloya bakar; test kendi dünyasını kurmazsa "ardıl YOK" senaryosu "ardıl var"a döner ve iş
+ * yabancı sezonları da kapatır/açar. İ1 bunu belirli kılar: iki yabancı satır varken sonuç ve yabancılar aynı kalır.
+ */
+describe('Blok 405 · yabancı sezonlar devri etkilemez, devirden etkilenmez', () => {
+  const YABANCI_ILERI = 'rbf_yabanci_ileri';
+  const YABANCI_AKTIF = 'rbf_yabanci_aktif';
+  afterEach(async () => {
+    await prisma.seasonDefinition.deleteMany({ where: { code: { in: [YABANCI_ILERI, YABANCI_AKTIF] } } });
+  });
+
+  it('İ1 ardıl yokken alarm "süresiz" der; yabancı SCHEDULED ve ACTIVE satırlara dokunulmaz', async () => {
+    await prisma.seasonDefinition.delete({ where: { code: KOD_YENI } });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI_ILERI,
+        title: YABANCI_ILERI,
+        status: 'SCHEDULED',
+        active: true,
+        startsAt: new Date('2026-09-01T00:00:00Z'),
+        endsAt: new Date('2026-10-01T00:00:00Z'),
+      },
+    });
+    await prisma.seasonDefinition.create({
+      data: {
+        code: YABANCI_AKTIF,
+        title: YABANCI_AKTIF,
+        status: 'ACTIVE',
+        active: true,
+        startsAt: new Date('2026-07-01T00:00:00Z'),
+        endsAt: new Date('2026-08-01T00:00:00Z'),
+      },
+    });
+    const spy = jest.spyOn(logger, 'error').mockImplementation(() => undefined as never);
+    await processSeasonRollover(SIMDI);
+    const gap = spy.mock.calls
+      .map(c => c.map(x => (typeof x === 'string' ? x : JSON.stringify(x))).join(' '))
+      .find(x => x.includes('season.rollover.gap'));
+    spy.mockRestore();
+    expect(gap).toContain('"scheduledAhead":0');
+    expect(gap).toContain('süresiz');
+    expect((await oku(YABANCI_ILERI))?.status).toBe('SCHEDULED');
+    expect((await oku(YABANCI_AKTIF))?.status).toBe('ACTIVE');
   });
 });
 
