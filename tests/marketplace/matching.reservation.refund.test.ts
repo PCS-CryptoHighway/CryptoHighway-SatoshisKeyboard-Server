@@ -1171,11 +1171,19 @@ describe('INV-8 — getMarketQuote kayma sınırını YANSITIR (tahmin = gerçek
  * BASILIR**. Yani hata "iki ilan" değil, tek birimden İKİ TESLİMAT'tı.
  *
  * Test ihlali KASTEN kurar (rezervasyon var, stok yok) — çünkü doğru kodda bu
- * durum oluşamaz ve nöbetçi ancak böyle sınanabilir. Beklenen: dolum PATLAR,
- * transaction geri alınır, alıcıya HİÇBİR ŞEY geçmez, satıcı negatife inmez.
+ * durum oluşamaz ve nöbetçi ancak böyle sınanabilir. Beklenen: alıcıya HİÇBİR
+ * ŞEY geçmez, satıcı negatife inmez, dolum kaydı oluşmaz.
+ *
+ * ⚠ 2026-10-23 (Blok 425a · DERSLER KARAR 130 c): ihlal pazar dışında GERÇEKTEN
+ * oluşabiliyormuş (ölçüm 424: ilandaki satır Reforge'a ya da hediyeye gidiyor).
+ * Bayat emir MAKER iken eski beklenti («eşleşme patlar, ilan OPEN kalır, worker
+ * yeniden dener») bir pazar kilidiydi: her alım düşüyor, arkadaki geçerli
+ * ilanlar satılamıyordu. Artık bayat maker sistemle iptal edilir, taker düşmez.
+ * Değişmez (basma yok · negatif yok · dolum yok) AYNEN korunur. Patlama
+ * nöbeti TAKER tarafında yaşar (aşağıdaki ikinci test).
  */
 describe('INV-9 — dolum sahip olunmayan stoğu BASMAZ', () => {
-  it('rezervasyon var ama stok yoksa eşleşme patlar; item BASILMAZ, bakiye negatife inmez', async () => {
+  it('bayat MAKER: item BASILMAZ, negatif yok, dolum yok; bayat ilan iptal, alıcı emri açık bekler', async () => {
     const maker = await mkUser('i9m');
     const buyer = await mkUser('i9b');
     const { base, pair } = await mkP1xPair('i9');
@@ -1206,16 +1214,53 @@ describe('INV-9 — dolum sahip olunmayan stoğu BASMAZ', () => {
       quantity: 1,
     });
 
-    await expect(runMatch(buy.data.id, pair.id)).rejects.toThrow('STOCK_INVARIANT_VIOLATED');
+    await runMatch(buy.data.id, pair.id);
 
-    // Alıcıya HİÇBİR ŞEY geçmedi (transaction geri alındı).
+    // Alıcıya HİÇBİR ŞEY geçmedi.
     expect(await itemQty(buyer, base.id)).toBe(0);
     // Satıcı negatife inmedi.
     expect(await itemQty(maker, base.id)).toBe(0);
     // Dolum kaydı oluşmadı.
     expect(await fills(buy.data.id)).toEqual([]);
-    // Emir açık kaldı — worker yeniden deneyebilir.
-    expect((await orderRow(ask.data.id)).status).toBe('OPEN');
+    // KARAR 130 (c): bayat ilan sistemle iptal; alıcının emri defterde bekler.
+    expect((await orderRow(ask.data.id)).status).toBe('CANCELLED');
+    expect((await orderRow(buy.data.id)).status).toBe('OPEN');
+  });
+
+  it('bayat TAKER: kendi stoğu yoksa eşleşme patlar; item BASILMAZ, maker emri dokunulmaz', async () => {
+    const maker = await mkUser('i9tm');
+    const seller = await mkUser('i9ts');
+    const { base, pair } = await mkP1xPair('i9t');
+    await giveItem(seller, base.id, 1);
+
+    const bid = await createMarketDeployment({
+      userId: maker,
+      techNetworkId: pair.id,
+      side: 'BUY',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 1,
+    });
+    const ask = await createMarketDeployment({
+      userId: seller,
+      techNetworkId: pair.id,
+      side: 'SELL',
+      type: 'LIMIT',
+      price: '5',
+      quantity: 1,
+    });
+    await prisma.userItem.updateMany({
+      where: { userId: seller, itemId: base.id, level: 0 },
+      data: { quantity: 0 },
+    });
+
+    await expect(runMatch(ask.data.id, pair.id)).rejects.toThrow('STOCK_INVARIANT_VIOLATED');
+
+    expect(await itemQty(maker, base.id)).toBe(0);
+    expect(await itemQty(seller, base.id)).toBe(0);
+    expect(await fills(bid.data.id)).toEqual([]);
+    // Masum maker iptal edilmez: bayat olan taker'dır.
+    expect((await orderRow(bid.data.id)).status).toBe('OPEN');
   });
 });
 

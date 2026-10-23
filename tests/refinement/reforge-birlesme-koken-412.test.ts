@@ -143,7 +143,9 @@ describe('Reforge birleşmesi (destStack) — köken en kısıtlayıcı, iz yaln
       { origin: 'EARNED', acquisition: 'EARNED_DROP' },
     );
     const ilan = await sonuc(createStoreItem({ userItemId: sonra.id, sellerId: A, price: '100', quantity: 1 }));
-    expect(ilan).toBe('PURCHASED_ITEM_NOT_TRADABLE');
+    // Blok 425a (KARAR 130 a): birleşik yığın +1'dir; seviye kapısı köken
+    // kapısından ÖNCE ve dürüst sebeple durdurur. Köken (PURCHASE) R1'de çivili.
+    expect(ilan).toBe('LEVELED_ITEM_NOT_TRADABLE');
     expect(await prisma.marketDeployment.count({ where: { userId: A } })).toBe(0);
   });
 

@@ -153,6 +153,10 @@ export const createMarketOrderCommandSchema = z.object({
   // transform edip geçirir → burada zaten-Decimal kabul edilir (LIMIT createOrder'da undefined).
   maxPrice: z.instanceof(Prisma.Decimal).optional(),
   minPrice: z.instanceof(Prisma.Decimal).optional(),
+  // KARAR 130 (a): ilanı açan geçit (`createStoreItem`) oyuncunun SEÇTİĞİ satırı
+  // söyler; SELL rezervasyonu yalnız o satırı kilitler. Eskiden şema bu alanı
+  // sessizce atıyordu ve rezervasyon kendi +0 satırını arıyordu.
+  reservedItemId: z.string().min(1).optional(),
   expiresAt: marketOrderExpiryInputSchema
     .optional()
     .transform(val => (val && val !== 'never' ? new Date(val) : null)),

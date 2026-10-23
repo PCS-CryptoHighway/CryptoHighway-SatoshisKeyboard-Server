@@ -12,6 +12,8 @@ import { withDrawFunds, depositFunds, releaseFunds } from '../../memoryCore/memo
 import { getBotUserIds, isBotUser } from '../../bots/bot.identity';
 import { coinAgi } from '../coin-emri';
 import { matchCoinOrder } from './coin-matching.engine';
+import { cancelMarketDeploymentTx } from '../deployment/market.deployment.iptal';
+import { kazanimIziniYukselt } from '../../user/item/kazanim.db';
 
 type MatchResult = {
   matchedOrders: Array<{
@@ -23,6 +25,31 @@ type MatchResult = {
   totalFilledQuantity: number | bigint;
   filledOrderIds: string[];
 };
+
+/**
+ * KARAR 130 (c): karşı emrin rezerve satırı bu eşleşmeyi taşıyor mu?
+ * SELL → baz eşya adedi; ITEM karşılıklı çiftte BUY → karşı eşya adedi
+ * (`dusRezerveStok`un aynı sorusu, fırlatmadan). P1X rezervi bakiyededir,
+ * satırla azalmaz → burada sorulmaz.
+ */
+async function karsiEmirStokTutmuyor(
+  tx: TxOnly,
+  opposite: MarketDeployment,
+  tradePair: TechNetwork,
+  matchQty: number,
+  tradePrice: Prisma.Decimal,
+): Promise<boolean> {
+  if (!opposite.reservedItemId) return false;
+  let gereken: number;
+  if (opposite.side === 'SELL') gereken = matchQty;
+  else if (tradePair.quoteAsset === 'ITEM') gereken = Math.ceil(tradePrice.mul(matchQty).toNumber());
+  else return false;
+  const satir = await tx.userItem.findUnique({
+    where: { id: opposite.reservedItemId },
+    select: { quantity: true },
+  });
+  return !satir || satir.quantity < gereken;
+}
 
 /**
  * REZERVE STOĞUN DÜŞÜMÜ — KOŞULLU. (2026-08-17)
@@ -168,6 +195,25 @@ export async function matchOrder(
     const matchQty = Math.min(remainingQty, opposite.remainingQty);
     const tradePrice = opposite.price!; // Maker fiyatı kullanılır
     const totalDetails = tradePrice.mul(matchQty);
+
+    // 🔴 BAYAT KARŞI EMİR PAZARI KİLİTLEYEMEZ (Blok 425a · DERSLER KARAR 130 c).
+    // Rezerve satır pazar dışında azalabiliyor (ölçüm 424: ilandaki +0 Reforge'a
+    // ya da hediyeye gitti). Stok düşümü aşağıda `STOCK_INVARIANT_VIOLATED` ile
+    // fırlatıyor ve bütün transaction'ı geri alıyordu: alıcı düşüyor, fiyat
+    // sırasında arkadaki GEÇERLİ ilanlar da satılamıyordu. Stoğu tutmayan KARŞI
+    // emir sistemle iptal edilir (rezerv tek yoldan bırakılır), sıradakine geçilir.
+    // Taker'ın kendi stoğu bu kapsamda değil: onun emri düşer, başkasınınki değil.
+    if (await karsiEmirStokTutmuyor(tx, opposite, tradePair, matchQty, tradePrice)) {
+      if (await cancelMarketDeploymentTx(tx, { ...opposite, techNetwork: tradePair }, new Date())) {
+        logger.warn('marketplace.fill.stale_order_cancelled', {
+          orderId: opposite.id,
+          side: opposite.side,
+          reservedItemId: opposite.reservedItemId,
+          takerOrderId: order.id,
+        });
+      }
+      continue;
+    }
 
     // Update 'spent' accumulator if WE are the buyer (paying USD/Item)
     if (order.side === 'BUY') {
@@ -344,7 +390,7 @@ export async function matchOrder(
     }
 
     // Credit Buyer Inventory
-    await tx.userItem.upsert({
+    const teslimSatiri = await tx.userItem.upsert({
       where: {
         user_item_unique_user_item: { userId: buyerId, itemId: tradePair.baseItemId, level: 0 },
       },
@@ -361,6 +407,10 @@ export async function matchOrder(
         acquisition: 'PURCHASED_GOLD',
       },
     });
+    // KARAR 130 (d): iz YALNIZ YUKARI (126 a ile aynı çağrı). `create` yeni satıra
+    // PURCHASED_GOLD yazıyor; mevcut satırda iz hiç güncellenmiyordu (UNKNOWN ve
+    // GRANT_SUB kalıyordu). Kazanılmış iz aşağı inmez; satıcının izi geçmez.
+    await kazanimIziniYukselt(tx, teslimSatiri.id, 'PURCHASED_GOLD');
 
     // 3. Update Trade Pair Stats
     await tx.techNetwork.update({

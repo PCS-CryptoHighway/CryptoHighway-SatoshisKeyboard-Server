@@ -236,6 +236,8 @@ const ENVANTER: Record<string, string[]> = {
   'features/sk-forge/forge.service.ts': ['e.kod'],
   'features/sk-paket/paket.service.ts': ['PACK_CURRENCY_CLOSED'],
   'features/user/item/user.item.service.ts': ['SK_AKTARIM_HATA_KODU'],
+  // KARAR 130 (a) · Blok 425a — pazar yalnız +0: açılan yalnız seçilen satırın seviyesi (iç bilgi değil)
+  'features/store/item/store.item.service.ts': ['SEVIYELI_ILAN_KODU'],
 };
 const ESKI_LISTE: Record<string, string[]> = {
   arena: ['ARENA_BUSY', 'MARKET_OFFLINE', 'NO_BATTERY', 'NO_FUNDS', 'ROYALE_FULL', 'ROYALE_STARTED', 'ALREADY_SEATED', 'DUEL_OVER', 'DURATION_INVALID', 'MARKET_INVALID', 'DUEL_LIVE'],

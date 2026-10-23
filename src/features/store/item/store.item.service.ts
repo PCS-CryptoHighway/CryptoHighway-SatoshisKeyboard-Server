@@ -6,7 +6,9 @@ import prisma from '../../../core/config/db';
 import logger from '../../../core/config/logger';
 import { ensurePermission } from '../../../core/services/permission.service';
 import { rulesService } from '../../../core/services/rules.service';
-import { ErrorCode, HttpError } from '../../../core/types/error';
+import { ErrorCode, HttpError, oyuncuHatasi } from '../../../core/types/error';
+import { SEVIYELI_ILAN_KODU, SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR } from './seviye.rules';
+import { skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
 import { prismaProblems } from '../../../utils/problems';
 import { StoreItemBidCtx, StoreItemCancelCtx, StoreItemCreateCtx } from './store.item.rule';
 import { bidStoreItemCommandSchema, createStoreItemCommandSchema } from './store.item.schema';
@@ -40,6 +42,20 @@ export const createStoreItem = async (command: unknown) => {
     // `EARNED` doğar, aşağıdaki köken kapısı onu görmezdi (`para.rules`).
     if (paraBirimiMi(userItem.item?.itemCode)) {
       throw new HttpError(400, 'Currency cannot be listed on the market', undefined, 'CURRENCY_NOT_LISTABLE');
+    }
+
+    // 🔴 PAZAR YALNIZ +0 — SÖZ HER GEÇİTTE (Blok 425a · DERSLER KARAR 130 a).
+    // Rezervasyon ve teslim hep +0 satırıdır; seçilen satır +N iken ilan
+    // açılırsa +N diye +0 satılıyordu (ölçüm 424 P2: rütbe kanıtı giden +0,
+    // elde kalan +3). Yalnız +N varken de sebep yanlıştı (`INSUFFICIENT_ITEMS`).
+    // Ret köken kapısından ÖNCE: seviyeli satırda sebep seviyedir.
+    // ⚠ SK klavye/Master/kozmetikte `level` SERİ NUMARASIDIR, yükseltme değil;
+    // onlar hiç ilan edilemez ve sebebi aşağıdaki SK kilidi söyler (KARAR 46).
+    if (userItem.level > 0 && !skAktarilamazMi(userItem.item?.itemCode)) {
+      throw oyuncuHatasi(400, SEVIYELI_ILAN_KODU, { level: userItem.level }, {
+        en: SEVIYELI_ILAN_METNI,
+        tr: SEVIYELI_ILAN_METNI_TR,
+      });
     }
 
     // 🔴 GEREK-1353 — NAKİT RAYI ↔ GOLD RAYI AYRIMI (2026-08-25).

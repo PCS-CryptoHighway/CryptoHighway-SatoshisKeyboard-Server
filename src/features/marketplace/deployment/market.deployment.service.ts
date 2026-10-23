@@ -44,7 +44,7 @@ import {
   gorunumAdedi,
   tabandanCoinMetni,
 } from '../coin-emri';
-import { reserveFunds, releaseFunds } from '../../memoryCore/memoryCore.service';
+import { reserveFunds } from '../../memoryCore/memoryCore.service';
 import { ListItemRequest } from '../../../core/types/schema';
 import { buildOrderBy } from '../../../utils/deployment-by';
 import { buildWhere } from '../../../utils/filter-parser';
@@ -52,13 +52,10 @@ import { VENDOR_ID } from '../vendor/vendor-liquidity.config';
 import { listWithCursorKeyset } from '../../../utils/cursor-helper';
 import { MARKET_ORDER_CURSOR_DEFAULTS, MARKET_ORDER_SORT_CFG } from './market.deployment.config';
 import { marketOrderQueue } from './market.deployment.queue';
+import { cancelMarketDeploymentTx } from './market.deployment.iptal';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { validate } from '../../../utils/validate';
 import { skAktarimKapisi } from '../../user/item/user.item.service';
-
-type MarketDeploymentWithTechNetwork = Prisma.MarketDeploymentGetPayload<{
-  include: { techNetwork: true };
-}>;
 
 type MarketDeploymentView = MarketOrderView;
 
@@ -179,6 +176,9 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
             userId: data.userId,
             itemId: tradePair.baseItemId,
             level: 0, // Only level 0 items can be traded on marketplace
+            // KARAR 130 (a): seçilen satır verildiyse rezervasyon YALNIZ o satır;
+            // köken kapısı (`createStoreItem`) ile rezervasyon aynı satıra bakar.
+            ...(data.reservedItemId ? { id: data.reservedItemId } : {}),
             ...(coin ? { quantityE8: { gte: tabanE8! } } : { quantity: { gte: adet } }),
           },
           include: { item: { select: { itemCode: true } } },
@@ -662,81 +662,6 @@ export async function cancelMarketDeploymentBySystem(
     if (error instanceof HttpError) throw error;
     throw prismaProblems(error, 'MarketOrder');
   }
-}
-
-async function cancelMarketDeploymentTx(
-  tx: Prisma.TransactionClient,
-  order: MarketDeploymentWithTechNetwork,
-  cancelledAt: Date,
-): Promise<boolean> {
-  const claim = await tx.marketDeployment.updateMany({
-    where: {
-      id: order.id,
-      status: { in: [MarketDeploymentStatus.OPEN, MarketDeploymentStatus.PARTIAL] },
-    },
-    data: {
-      status: MarketDeploymentStatus.CANCELLED,
-      cancelledAt,
-    },
-  });
-
-  if (claim.count === 0) {
-    return false;
-  }
-
-  // BUY side reservation cleanup
-  if (order.side === 'BUY' && order.reservedAmount) {
-    if (order.techNetwork.quoteAsset === 'P1X') {
-      // reservedAmount field already represents currently locked (remaining) amount.
-      // On cancel, release all remaining reservation back to available balance.
-      if (order.reservedAmount.gt(0)) {
-        await releaseFunds(
-          tx,
-          {
-            userId: order.userId,
-            amount: order.reservedAmount,
-            pool: 'TERMINAL',
-          },
-          {
-            type: MemoryCoreTransactionType.RELEASE,
-            referenceType: 'MARKET_ORDER_CANCEL',
-            referenceId: order.id,
-            description: 'Market order cancelled — remaining reservation released',
-          },
-        );
-      }
-    } else {
-      // NOT (audit doğrulama): ITEM rezervasyonu SOFT-lock'tur — oluştururken userItem.quantity
-      // DÜŞÜRÜLMEZ, sadece marketItemReservation ile takip edilir (available = quantity − aktif
-      // rezervasyon). İptalde CANCELLED yapmak item'ı tekrar available kılar (geri-ekleme
-      // GEREKMEZ). P1X ise hard-lock (balance'ta reserve) → releaseFunds ile geri verilir. İki
-      // farklı mekanizma, ikisi de doğru ('iptalde sadece P1X doğru' audit'i false-positive).
-      await tx.marketItemReservation.updateMany({
-        where: {
-          marketOrderId: order.id,
-          status: MarketItemReservationStatus.ACTIVE,
-        },
-        data: {
-          status: MarketItemReservationStatus.CANCELLED,
-        },
-      });
-    }
-  }
-
-  // SELL side base-item reservation cleanup
-  if (order.side === 'SELL') {
-    await tx.marketItemReservation.updateMany({
-      where: {
-        marketOrderId: order.id,
-        status: MarketItemReservationStatus.ACTIVE,
-      },
-      data: {
-        status: MarketItemReservationStatus.CANCELLED,
-      },
-    });
-  }
-
-  return true;
 }
 
 /**

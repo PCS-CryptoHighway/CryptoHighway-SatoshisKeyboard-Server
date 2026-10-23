@@ -1,0 +1,46 @@
+PAZAR YALNIZ +0 425a — mutasyon karnesi 2026-10-23T02:16:37Z
+nöbet: tests/marketplace/pazar-seviye-425.test.ts + tests/marketplace/matching.reservation.refund.test.ts + tests/sk/sk-esya-kilidi.test.ts
+koşum: scripts/test-izole.sh (geçici DB, bitince silinir)
+
+M0       Tests:       41 passed, 41 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonsuz taban yeşil olmalı
+
+M1       Tests:       3 failed, 38 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: P1/P2/P3 — +N ilanı erken ve dürüst reddedilir
+        dosya: store.item.service.ts
+        kırılan: 🔴 P1 yalnız +3 varken: LEVELED_ITEM_NOT_TRADABLE (EN + TR), emir yok | 🔴 P2 +3 seçilir, +0 da var: ilan açılmaz, +0 ve rütbe kanıtı yerinde kalır | 🔴 P3 +3 EARNED seçilir, +0 PURCHASE var: sebep dürüst (seviye), «satın alınmış» değil
+
+M7       Tests:       1 failed, 40 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: K2 — SK seri no seviye sayılmaz; sebebi SK kilidi söyler
+        dosya: store.item.service.ts
+        kırılan: K2 · ilan noktaları erken 409: user store + v3-exchange kozmetik ve klavye; marketplace ka
+
+M2       Tests:       1 failed, 40 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: P2b — rezervasyon seçilen satırı kilitler
+        dosya: market.deployment.service.ts
+        kırılan: 🔴 P2b REZERVASYON SEÇİLEN SATIRI DOĞRULAR: başka satır kimliğiyle SELL açılmaz
+
+M3       Tests:       3 failed, 38 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: R1/R2/INV-9 — stok tutmayan karşı emir sezilir
+        dosya: matching.engine.ts
+        kırılan: bayat MAKER: item BASILMAZ, negatif yok, dolum yok; bayat ilan iptal, alıcı emri açık bekl | 🔴 R1 SAVUNMA: ilandaki +0 Reforge'la gider → emir sistemle iptal, alıcı düşmez, arkadaki g | 🔴 R2 tek zehirli ilan varken alıcı düşmez: emri açık bekler, zehirli ilan iptal
+
+M4       Tests:       3 failed, 38 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: R1/R2/INV-9 — bayat emir ATLANMAZ, sistemle İPTAL edilir
+        dosya: matching.engine.ts
+        kırılan: bayat MAKER: item BASILMAZ, negatif yok, dolum yok; bayat ilan iptal, alıcı emri açık bekl | 🔴 R1 SAVUNMA: ilandaki +0 Reforge'la gider → emir sistemle iptal, alıcı düşmez, arkadaki g | 🔴 R2 tek zehirli ilan varken alıcı düşmez: emri açık bekler, zehirli ilan iptal
+
+M5       Tests:       2 failed, 39 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Z1/Z2 — teslimde iz yukarı yazılır
+        dosya: matching.engine.ts
+        kırılan: 🔴 Z1 izsiz (UNKNOWN) satıra teslim: iz PURCHASED_GOLD olur | 🔴 Z2 nakit satıra teslim: köken PURCHASE kalır, iz GRANT_SUB → PURCHASED_GOLD
+
+M6       Tests:       1 failed, 40 passed, 41 total bekle=KIRMIZI  sonuc=KIRMIZI  TUTTU
+        kural: Z3 — iz yalnız yukarı; düz yazım kazanılmış izi AŞAĞI indirir
+        dosya: matching.engine.ts
+        kırılan: 🔴 Z3 TERS KURAL: kazanılmış satıra teslim: iz AŞAĞI İNMEZ (EARNED_QUEST kalır)
+
+KONTROL  Tests:       41 passed, 41 total bekle=YESIL    sonuc=YESIL    TUTTU
+        kural: mutasyonlar geri alındı, ağaç temiz
+
+SONUÇ: 7/7 mutasyon kendi yasasını kırdı.
