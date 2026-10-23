@@ -5,6 +5,8 @@ import { RefineItemDto } from './refinement.schema';
 import { ItemTier, RefinementPreview, RefinementResult, TierInfo } from './refinement.types';
 import { defteriOku } from './dusus-defteri.hesap';
 import { withDrawFunds } from '../memoryCore/memoryCore.service';
+import { kazanimIziniYukselt } from '../user/item/kazanim.db';
+import type { ItemAcquisition } from '../user/item/kazanim';
 import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../trial/trial.service';
 
@@ -590,7 +592,22 @@ export const refineItem = async (
       });
       let hedefStackId: string;
       if (destStack) {
-        await tx.userItem.update({ where: { id: destStack.id }, data: { quantity: { increment: 1 } } });
+        // 🔴 BİRLEŞME DALI DA KÖKENİ VE İZİ TAŞIR (Blok 412 · KARAR 126 a).
+        // Yeni satır dalı ikisini taşıyordu, bu dal yalnız `quantity +1`
+        // yazıyordu. Ölçüm 411: abonelikle gelen (PURCHASE) +0, kazanılmış +1
+        // yığınına refine edilince yığın EARNED kaldı ve başka oyuncuya
+        // AKTARILDI (R1); rütbe kanıtı satın alınmış yığında SİLİNDİ (R2).
+        // Kural yeniden yazılmaz: `addUserItemByCode`un AYNI iki çağrısı —
+        // köken en kısıtlayıcıda yapışır, iz `kazanimIziniYukselt` ile yalnız yukarı.
+        await tx.userItem.update({
+          where: { id: destStack.id },
+          data: {
+            quantity: { increment: 1 },
+            ...(targetItem.origin === 'PURCHASE' ? { origin: 'PURCHASE' } : {}),
+          },
+        });
+        // Kolon `String`; sözlük dışı bir değer SQL'de fail-closed (iz değişmez).
+        await kazanimIziniYukselt(tx, destStack.id, targetItem.acquisition as ItemAcquisition, targetItem.sourceLabel);
         hedefStackId = destStack.id;
       } else {
         // 🔴 AKLAMA KAPISI (2026-09-07 ölçümü): bu satır kökeni HİÇ

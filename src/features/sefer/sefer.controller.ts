@@ -15,6 +15,7 @@ import {
   SEFER_PENCERELERI,
   SEFER_SLOTLARI,
 } from './sefer.icerik';
+import { kalibrasyonYatir } from './sefer.kalibrasyon';
 import { seferDurumu, seferGonder, seferTopla } from './sefer.service';
 
 /**
@@ -103,6 +104,25 @@ export const postSeferToplaHandler = async (
     if (!userId) throw new HttpError(401, 'Unauthorized');
     const seferId = gövdedenMetin(req.body, 'seferId');
     const sonuc = await seferTopla(userId, seferId);
+    res.status(200).json({ data: sonuc });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * POST /sefer/kalibrasyon — sıradaki basamağın penceresini aç (KARAR 128).
+ * Gövde yok: hedef her zaman `basamak + 1`, bedel katalogdan. Bayrak kapalıysa 404.
+ */
+export const postSeferKalibrasyonHandler = async (
+  req: AuthRequest,
+  res: Response,
+  next: NextFunction,
+) => {
+  try {
+    const userId = req.user?.uid;
+    if (!userId) throw new HttpError(401, 'Unauthorized');
+    const sonuc = await kalibrasyonYatir(userId);
     res.status(200).json({ data: sonuc });
   } catch (error) {
     next(error);

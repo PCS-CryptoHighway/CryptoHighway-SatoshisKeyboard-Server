@@ -129,8 +129,9 @@ async function gold(uid: string): Promise<number> {
   return s.reduce((n, r) => n + r.quantity, 0);
 }
 async function seri(uid: string) {
-  const p = await prisma.userMissionProgress.findUnique({ where: { userId: uid }, select: { currentStreak: true, totalExecutions: true, lastActiveDate: true } });
-  return { streak: p?.currentStreak ?? 0, execs: p?.totalExecutions ?? 0, gun: p?.lastActiveDate?.toISOString().slice(0, 10) ?? null };
+  // KARAR 129: SK eylemi zincir saymaz (`totalExecutions` sabit); seri çağrısının tanığı XP_EXECUTE (10) adımı.
+  const p = await prisma.userMissionProgress.findUnique({ where: { userId: uid }, select: { currentStreak: true, signalXp: true, lastActiveDate: true } });
+  return { streak: p?.currentStreak ?? 0, execs: (p?.signalXp ?? 0) / 10, gun: p?.lastActiveDate?.toISOString().slice(0, 10) ?? null };
 }
 const bugun = () => new Date().toISOString().slice(0, 10);
 async function kozmetikler(uid: string) {

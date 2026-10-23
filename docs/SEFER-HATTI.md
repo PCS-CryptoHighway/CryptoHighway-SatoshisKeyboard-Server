@@ -105,6 +105,13 @@ Zincir hedefleri deponun kendi ölçüsüne yaslı (`daily-challenge.config.ts`:
 Bedel P1X’tir: emek parası, satılamaz — ve aynı zamanda bir **sink** (prod
 ölçümünde ekonomi katrilyon mertebesinde şişmiş durumda).
 
+**Motor (KARAR 128 · Blok 421, `sefer.kalibrasyon.ts`):** zincir = ALL_TIME
+`LfaLeaderboard.playCount` (yalnız temiz LFA koşusu yazar; Gold dokunamaz).
+`POST /sefer/kalibrasyon` sıradaki basamağın bedelini düşer ve pencereyi açar;
+taban = o anki `playCount`, ilerleme `playCount − taban`. Hedef dolunca basamak
+okuma anında mühürlenir (yalnız yukarı). Sırayla, iadesiz, tek açık pencere.
+Bayrak `SK_SEFER_KALIBRASYON_ENABLED` kapalı doğar; kapalıyken K0.
+
 ### 3.4 Üç slot — hiçbiri satılmaz
 
 1. seri 1. gün · 2. günlük tablo bir kez ödediğinde (sıra ≤ 25) · 3. K2’de.
@@ -184,12 +191,14 @@ UZAK YOL · 12 sa                    DÖNÜŞ  21:40
 ### 5.3 Boş durum
 
 > **EN** — *Nothing to send out yet. The road takes only what you won — gear
-> dropped in LFA, or gear the daily board paid you.*
+> dropped in LFA, or gear the board paid you.*
 > **TR** — *Sefere yollayacak teçhizat yok. Yol yalnız kazandığını alır: LFA'da
-> düşen ya da günlük tablonun ödediği teçhizat.*
+> düşen ya da tablonun ödediği teçhizat.*
 >
 > Nesne teçhizat / gear (KARAR 124; Blok 408): sefer türe bakmaz, relic yalnız bir türdür
 > ve LFA drop havuzu relic'i dışlar.
+> Boş hâl genel «tablo» der; «günlük tablo» yalnız slot 2'nin açılış sözünde kalır
+> (onay 98 §D-1; Blok 417).
 
 Kart **gizlenmez** ve kilit ikonu ile susturulmaz: yolun ne istediği yazılır.
 Sahte ilerleme çubuğu yok, “yakında” yok.

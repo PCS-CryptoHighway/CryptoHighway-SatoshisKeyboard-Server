@@ -31,8 +31,8 @@ def nobet_modulu(kok: pathlib.Path, defter: pathlib.Path):
     return m
 
 
-def kos(kok: pathlib.Path, defter: pathlib.Path) -> tuple[int, str]:
-    r = subprocess.run([sys.executable, "-I", str(NOBET)], capture_output=True, text=True,
+def kos(kok: pathlib.Path, defter: pathlib.Path, nobet: pathlib.Path = NOBET) -> tuple[int, str]:
+    r = subprocess.run([sys.executable, "-I", str(nobet)], capture_output=True, text=True,
                        env={**os.environ, "SK_EK391_KOK": str(kok), "SK_EK391_DEFTER": str(defter)})
     return r.returncode, r.stdout
 
@@ -111,6 +111,31 @@ def main() -> int:
         with open(defter / "ek391_taban.txt", "a", encoding="utf-8") as h:
             h.write("\n" + "\t".join((hedef[0], hedef[1], "COMBO")) + "\n")
 
+    kaynak = NOBET.read_text(encoding="utf-8")
+
+    def kume_oynat(cikar: dict[str, str], ekle: dict[str, str]):
+        # Y6 (KARAR 123 d): nöbetin kendi kümesi kopyada bozulur; söz kümeden çıkar ve/veya öbür kümeye eklenir
+        def fn(k):
+            t = kaynak
+            for kume_adi, soz in cikar.items():
+                bas = t.index(kume_adi + ' = kume("""')
+                son = t.index('""")', bas)
+                govde = t[bas:son].split("\n")
+                # söz kümede yoksa (kırmızı ağaç) mutasyon boşa düşer; K0 zaten 🔴 olur
+                govde = [" ".join(w for w in s.split(" ") if w != soz) if soz in s.split() else s for s in govde]
+                t = t[:bas] + "\n".join(govde) + t[son:]
+            for kume_adi, soz in ekle.items():
+                a = kume_adi + ' = kume("""\n'
+                assert t.count(a) == 1, kume_adi
+                t = t.replace(a, a + soz + "\n", 1)
+            return t
+        return fn
+
+    def taban_dash(k):
+        # ters kural: Dash özel ad (KARAR 123 d), tabana geri yazılırsa Y3 🔴
+        with open(defter / "ek391_taban.txt", "a", encoding="utf-8") as h:
+            h.write("\n" + "\t".join((hedef[0], hedef[1], "Dash")) + "\n")
+
     MUT = [
         ("M1 çapa eski bayta döner (Y1+Y4)", capa_geri, True, ("Y1", "Y4")),
         ("M2 yapışık «coinin» (Y1)", lambda k: enjekte(k, hedef, " coinin fiyatı"), True, ("Y1",)),
@@ -124,19 +149,31 @@ def main() -> int:
         ("M10 defter satırı silinir (Y5)", defter_sil, True, ("Y5",)),
         ("M11 satır hem onaysız hem onaylı (Y5)", iki_defter, True, ("Y5",)),
         ("M12 ters kural: tabana özel ad «COMBO» satırı (Y3)", taban_combo, True, ("Y3",)),
+        ("M13 küme kararı: COMBO OZEL'den CINS'e döner (Y6)", kume_oynat({"OZEL": "COMBO"}, {"CINS": "COMBO"}), True, ("Y6",)),
+        ("M14 küme kararı: COMBO kümesiz kalır (Y6)", kume_oynat({"OZEL": "COMBO"}, {}), True, ("Y6",)),
+        ("M15 küme kararı: Restore CINS'ten OZEL'e döner (Y6)", kume_oynat({"CINS": "Restore"}, {"OZEL": "Restore"}), True, ("Y6",)),
+        ("M16 küme kararı: Dash OZEL'den CINS'e döner (Y6)", kume_oynat({"OZEL": "Dash"}, {"CINS": "Dash"}), True, ("Y6",)),
+        ("M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6)", kume_oynat({}, {"OZEL": "master"}), True, ("Y3", "Y6")),
+        ("M18 ters kural: tabana özel ad «Dash» satırı (Y3)", taban_dash, True, ("Y3",)),
+        ("M19 cins «Restore'u» yeni satır (Y3)", lambda k: enjekte(k, hedef, " Restore'u yenile"), True, ("Y3",)),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
         ("C4 eksiz «token fiyatı» ✅", lambda k: enjekte(k, hedef, " token fiyatı"), False, ()),
         ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
+        ("C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d)", lambda k: enjekte(k, hedef, " Dash'tir"), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)
     karne.append(f"K0 bozulmamış kopya: {'✅' if rc0 == 0 else '🔴'}")
     for ad, fn, kirmizi, yasalar in MUT:
         geri()
-        fn(kok)
-        rc, out = kos(kok, defter)
+        oyna = fn(kok)
+        nobet = NOBET
+        if isinstance(oyna, str):
+            nobet = kok.parent / NOBET.name
+            nobet.write_text(oyna, encoding="utf-8")
+        rc, out = kos(kok, defter, nobet)
         ok = (rc != 0 and all(f"🔴 {y}" in out for y in yasalar)) if kirmizi else rc == 0
         gecti += ok
         karne.append(f"{'✓' if ok else '✗'} {ad} → {'🔴' if rc else '✅'}")

@@ -12,9 +12,17 @@ K0 bozulmamış kopya: ✅
 ✓ M10 defter satırı silinir (Y5) → 🔴
 ✓ M11 satır hem onaysız hem onaylı (Y5) → 🔴
 ✓ M12 ters kural: tabana özel ad «COMBO» satırı (Y3) → 🔴
+✓ M13 küme kararı: COMBO OZEL'den CINS'e döner (Y6) → 🔴
+✓ M14 küme kararı: COMBO kümesiz kalır (Y6) → 🔴
+✓ M15 küme kararı: Restore CINS'ten OZEL'e döner (Y6) → 🔴
+✓ M16 küme kararı: Dash OZEL'den CINS'e döner (Y6) → 🔴
+✓ M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6) → 🔴
+✓ M18 ters kural: tabana özel ad «Dash» satırı (Y3) → 🔴
+✓ M19 cins «Restore'u» yeni satır (Y3) → 🔴
 ✓ C1 özel ad «Standard'a» ✅ → ✅
 ✓ C2 özel ad «Daily Streak'in» ✅ → ✅
 ✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
 ✓ C4 eksiz «token fiyatı» ✅ → ✅
 ✓ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → ✅
-SONUÇ 17/17 · K0 ✅
+✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
+SONUÇ 25/25 · K0 ✅

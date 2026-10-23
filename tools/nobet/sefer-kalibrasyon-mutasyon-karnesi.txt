@@ -1,0 +1,38 @@
+# KARAR 128 · Blok 421 · 2026-10-23 · taban d28af556 · 8/8 öldü (izole DB, kendi Redis 6584)
+M1 sayaç yanlış dönem (DAILY): ÖLDÜ
+  ✕ K1 · yatır K1: bedel düşer, pencere açılır, taban = o anki playCount (15 ms)
+  ✕ K3 · 49 zincir kapatmaz; 50. zincir K1 mühürler (5 ms)
+  ✕ K4 · sırayla K2: yeni taban, 150 zincir → Slot 3 açık (4 ms)
+  ✕ K7 · sayaç yalnız ALL_TIME playCount okur
+  ✕ K8 · gönderim anı: kırılım basamağın oranını taşır (7 ms)
+  Tests:       5 failed, 5 passed, 10 total
+M2 bayrak yok sayılır: ÖLDÜ
+  ✕ K0 · bayrak kapalı = bugünkü davranış (18 ms)
+  Tests:       1 failed, 9 passed, 10 total
+M3 açık pencere kontrolü yok: ÖLDÜ
+  ✕ K9 · eşzamanlı iki yatırım: tek pencere, tek bedel (12 ms)
+  Tests:       1 failed, 9 passed, 10 total
+M4 sıra atlanır: ÖLDÜ
+  ✕ K1 · yatır K1: bedel düşer, pencere açılır, taban = o anki playCount (10 ms)
+  ✕ K3 · 49 zincir kapatmaz; 50. zincir K1 mühürler (6 ms)
+  ✕ K4 · sırayla K2: yeni taban, 150 zincir → Slot 3 açık (3 ms)
+  ✕ K8 · gönderim anı: kırılım basamağın oranını taşır (7 ms)
+  ✕ K9 · eşzamanlı iki yatırım: tek pencere, tek bedel (10 ms)
+  Tests:       5 failed, 5 passed, 10 total
+M5 erken mühür: ÖLDÜ
+  ✕ K3 · 49 zincir kapatmaz; 50. zincir K1 mühürler (5 ms)
+  ✕ K4 · sırayla K2: yeni taban, 150 zincir → Slot 3 açık (7 ms)
+  ✕ K8 · gönderim anı: kırılım basamağın oranını taşır (7 ms)
+  Tests:       3 failed, 7 passed, 10 total
+M6 taban yazılmaz: ÖLDÜ
+  ✕ K1 · yatır K1: bedel düşer, pencere açılır, taban = o anki playCount (13 ms)
+  ✕ K3 · 49 zincir kapatmaz; 50. zincir K1 mühürler (6 ms)
+  ✕ K4 · sırayla K2: yeni taban, 150 zincir → Slot 3 açık (7 ms)
+  ✕ K8 · gönderim anı: kırılım basamağın oranını taşır (7 ms)
+  Tests:       4 failed, 6 passed, 10 total
+M7 kapalıyken alan sızar: ÖLDÜ
+  ✕ K0 · bayrak kapalı = bugünkü davranış (20 ms)
+  Tests:       1 failed, 9 passed, 10 total
+M8 kapalıyken basamak okunur: ÖLDÜ
+  ✕ K0 · bayrak kapalı = bugünkü davranış (22 ms)
+  Tests:       1 failed, 9 passed, 10 total

@@ -208,6 +208,7 @@ model User {
   salutesGiven           OrderSalute[]           @relation("SaluteFrom")
   salutesReceived        OrderSalute[]           @relation("SaluteTo")
   seferler               Sefer[]
+  seferKalibrasyon       SeferKalibrasyon?
   // M3-B · efsane · konsey · oy · hall (S3-B)
   skKeepers              SkKeeper[]
   skCouncilSeats         SkCouncilSeat[]
@@ -557,6 +558,27 @@ model Sefer {
 
   @@index([userId, claimedAt])
   @@index([userItemId])
+}
+
+/// SEFER KALİBRASYONU (KARAR 128 · Blok 421) — oyuncu başına merdiven durumu.
+/// 🔴 SAYAÇTIR, ZAMANLAYICI DEĞİLDİR: basamağı yatırılan P1X (sink) ve O
+///    PENCEREDE atılan temiz LFA zinciri açar. Zincir = ALL_TIME
+///    `LfaLeaderboard.playCount`; pencere ilerlemesi `playCount − taban`.
+/// 🔴 `basamak` yalnız YUKARI gider; iade yoktur. Açık pencere en çok bir
+///    tanedir (`hedefBasamak` = `basamak + 1`), ikinci yatırım reddedilir.
+model SeferKalibrasyon {
+  userId       String    @id
+  /// Mühürlenmiş basamak (0-3).
+  basamak      Int       @default(0)
+  /// Açık pencerenin hedefi; `null` = pencere yok.
+  hedefBasamak Int?
+  /// Pencere tabanı: yatırım anındaki ALL_TIME `playCount`.
+  taban        Int?
+  yatirildiAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 /// AV DEFTERİ (THE HUNT) — oyuncunun BEYAN ETTİĞİ hedef.

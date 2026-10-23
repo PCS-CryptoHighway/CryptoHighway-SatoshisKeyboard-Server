@@ -297,12 +297,13 @@ describe('K6 · seri', () => {
     const { dto } = await pozisyonAc(U, govde('ETH', 'long', 10, 'k6-seri-000001'), kaynak);
     const p = await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: U } });
     expect(p.currentStreak).toBe(1);
-    expect(p.totalExecutions).toBe(1); // EXECUTE (REACTION saymaz)
+    expect(p.signalXp).toBe(10); // tek EXECUTE (XP_EXECUTE)
+    expect(p.totalExecutions).toBe(0); // KARAR 129: SK eylemi zincir saymaz
     const bugun = new Date();
     expect(p.lastActiveDate?.toISOString().slice(0, 10)).toBe(bugun.toISOString().slice(0, 10));
     const tekrar = await pozisyonAc(U, govde('ETH', 'long', 10, 'k6-seri-000001'), kaynak);
     expect(tekrar.yeni).toBe(false);
-    expect((await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: U } })).totalExecutions).toBe(1);
+    expect((await prisma.userMissionProgress.findUniqueOrThrow({ where: { userId: U } })).signalXp).toBe(10);
     await pozisyonuKapat(dto.id, 3_000, new Date(), 'manual');
   });
 });
