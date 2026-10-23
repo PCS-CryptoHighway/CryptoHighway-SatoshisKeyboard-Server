@@ -12,8 +12,9 @@
  *  ücreti, `consumeUserItemByCode`; yetmezse 409 `INSUFFICIENT_<GOLD|H2O>`)
  *  → zar → oran satırı → (kozmetikse ikinci zar kozmetiği seçer) → ödül
  *  envantere (`addUserItemByCode`) → `SkPackOpening`. Biri düşerse hepsi
- *  geri sarılır. Sonra (transaction DIŞINDA) seri: `recordActivity EXECUTE`
- *  (paket açmak oyuncunun o an verdiği gerçek karar — arcade emsali).
+ *  geri sarılır. Seri İŞLENMEZ (KARAR 129 b, Blok 423): paket açmak satın
+ *  almadır; eskiden `recordActivity EXECUTE` çağrılıyordu ve nakitle alınmış
+ *  Gold seriyi, günün ilk eylem P1X'ini ve zincir sayaçlarını açıyordu.
  *
  * ═══ ÖDÜLÜN KÖKENİ (GEREK-1353) ═════════════════════════════════════════
  *  · gold ile açılan paketin ödülü `EARNED` (not §3.4; gold tek yığın, §9 D4).
@@ -65,7 +66,6 @@ import prisma, { type TxOnly } from '../../core/config/db';
 import logger from '../../core/config/logger';
 import { HttpError, oyuncuHatasi } from '../../core/types/error';
 import { applyMutationTx } from '../memoryCore/economy.service';
-import { recordActivity } from '../mission/mission.progress.service';
 import { skBakiyeleri } from '../sk-cuzdan/cuzdan.service';
 import { skCuzdanDurt } from '../sk-cuzdan/cuzdan.socket';
 import { PACK_BY_ID, pickCosmetic, pickOdds, type PackDef } from '../sk-klavye/packs.rules';
@@ -402,11 +402,9 @@ export async function paketAc(
 
   if (created) {
     logger.info('sk.pack.opened', { userId: uid, openingId: g.openingId, packId: g.packId, currency: para, gift, oddsId: satir.oddsRowId });
-    try {
-      await recordActivity(uid, 'EXECUTE');
-    } catch (error) {
-      logger.warn('sk.pack.streak_failed', { openingId: g.openingId, error: String((error as Error)?.message ?? error) });
-    }
+    // KARAR 129 (b): paket açılışı SATIN ALMADIR, oyun eylemi değil — seriyi
+    // ilerletmez (`auth.ts` seri tanımı). Gold nakitle alınır; seri burada
+    // ilerleseydi günün ilk eylem P1X'i nakitle alınmış olurdu (Ölçüm 422 S4).
     skCuzdanDurt(uid, 'pack');
   }
   const [sonraki, balances] = await Promise.all([sonrakiAcilisMs(uid, satir), bakiyeler(uid)]);

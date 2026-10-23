@@ -261,7 +261,8 @@ export const handleLFAAction = async (
                         // peakAps geçilir → effort metric (bestPeakAps) güncellenir.
                         try {
                             const peakApsValue = parseFloat(finalState.peak_aps ?? "0") || 0;
-                            const activityResult = await recordActivity(userId, 'EXECUTE', peakApsValue);
+                            // KARAR 129: zinciri YALNIZ bu dal sayar (`zincir: true`).
+                            const activityResult = await recordActivity(userId, 'EXECUTE', peakApsValue, undefined, { zincir: true });
                             recordActivityOutcome = {
                                 currentStreak: activityResult.progress.currentStreak,
                                 currentChainCount: activityResult.progress.currentChainCount,
