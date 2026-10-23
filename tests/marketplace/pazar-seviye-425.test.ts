@@ -25,12 +25,13 @@ import prisma from '../../src/core/config/db';
 import logger from '../../src/core/config/logger';
 import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.service';
 import { createStoreItem } from '../../src/features/store/item/store.item.service';
-import { createMarketDeployment } from '../../src/features/marketplace/deployment/market.deployment.service';
+import { createMarketDeployment, marketSell } from '../../src/features/marketplace/deployment/market.deployment.service';
 import { matchOrder } from '../../src/features/marketplace/engine/matching.engine';
 import { refineItem } from '../../src/features/refinement/refinement.service';
 import { applyMutation } from '../../src/features/memoryCore/economy.service';
 import { setSecureContext } from '../../src/core/config/context';
 import { SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR } from '../../src/features/store/item/seviye.rules';
+import { PAZAR_425_ONAYLI, PAZAR_425_ONAYSIZ } from './pazar-seviye-425.defter';
 
 type Koken = 'EARNED' | 'PURCHASE';
 const t0 = Date.now();
@@ -124,9 +125,11 @@ describe('KARAR 130 (a) — pazar yalnız +0; seçilen satır satılır ya da hi
     expect(hata?.code).toBe('LEVELED_ITEM_NOT_TRADABLE');
     expect(hata?.details?.en).toBe(SEVIYELI_ILAN_METNI);
     expect(hata?.details?.tr).toBe(SEVIYELI_ILAN_METNI_TR);
-    // Yeni bayt → onay 99 okur (yazan onaylamaz). Bayt değişirse okuma da yenilenir.
+    // Onay 101 (2 DÜZELT → onaylı defter). Bayt değişirse sha kırmızı yanar, okuma yenilenir.
     const sha12 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
-    expect([sha12(SEVIYELI_ILAN_METNI), sha12(SEVIYELI_ILAN_METNI_TR)]).toEqual(['34b92b681ed0', '10b7a8f8ded9']);
+    expect([sha12(SEVIYELI_ILAN_METNI), sha12(SEVIYELI_ILAN_METNI_TR)]).toEqual(['236aa60059b0', 'fa2941175b5a']);
+    expect(PAZAR_425_ONAYLI.map((d) => `${d.onay} · ${d.sha}`)).toEqual(['onay 101 · 236aa60059b0', 'onay 101 · fa2941175b5a']);
+    expect(PAZAR_425_ONAYSIZ).toEqual([]);
     expect(await emirSayisi(A)).toBe(0);
   });
 
@@ -147,6 +150,13 @@ describe('KARAR 130 (a) — pazar yalnız +0; seçilen satır satılır ya da hi
     expect(await kod(ilan(A, s3.id))).toBe('LEVELED_ITEM_NOT_TRADABLE');
   });
 
+  it('🔴 P3b +3 PURCHASE seçilir: sebep seviye, köken kapısından ÖNCE (KARAR 130 a sırası)', async () => {
+    await sifirla();
+    const s3 = await satir(A, 3, 1, 'PURCHASE', 'GRANT_SUB');
+    expect(await kod(ilan(A, s3.id))).toBe('LEVELED_ITEM_NOT_TRADABLE');
+    expect(await emirSayisi(A)).toBe(0);
+  });
+
   it('🔴 P2b REZERVASYON SEÇİLEN SATIRI DOĞRULAR: başka satır kimliğiyle SELL açılmaz', async () => {
     await sifirla();
     const s3 = await satir(A, 3, 1, 'EARNED', 'EARNED_DROP');
@@ -160,6 +170,65 @@ describe('KARAR 130 (a) — pazar yalnız +0; seçilen satır satılır ya da hi
     }));
     expect(r).not.toBe('GEÇTİ');
     expect(await emirSayisi(A)).toBe(0);
+  });
+
+  /** Çifti +0 ilanıyla kurar, sonra ilanı ve satırları siler: geriye boş çift kalır. */
+  async function bosCift(): Promise<string> {
+    const s0 = await satir(A, 0, 1, 'EARNED', 'EARNED_RANK');
+    await ilan(A, s0.id);
+    const pair = (await prisma.marketDeployment.findFirstOrThrow({ where: { userId: A } })).techNetworkId;
+    await sifirla();
+    return pair;
+  }
+  const hataOf = (p: Promise<unknown>) =>
+    p.then(() => null, (e: { code?: string; details?: { en?: string; tr?: string; level?: number } }) => e);
+
+  // D-1 (onay 101 §D): doğrudan ilan yolu `POST /marketplace/deployments` (iOS Terminal LIMIT SELL,
+  // RN CreateOrder) ve `POST /marketplace/market/sell` (iOS + RN Terminal MARKET SELL) aynı
+  // `createMarketDeployment` rezervasyonundan geçer. Yalnız +N varken sebep seviyedir, aynı söz.
+  it('🔴 D1a LIMIT SELL, yalnız +3 var: LEVELED_ITEM_NOT_TRADABLE + aynı söz, emir yok', async () => {
+    await sifirla();
+    const pair = await bosCift();
+    await satir(A, 3, 1, 'EARNED', 'EARNED_DROP');
+    const h = await hataOf(createMarketDeployment({ userId: A, techNetworkId: pair, side: 'SELL', type: 'LIMIT', price: '10', quantity: 1 }));
+    expect(h?.code).toBe('LEVELED_ITEM_NOT_TRADABLE');
+    expect([h?.details?.en, h?.details?.tr, h?.details?.level]).toEqual([SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR, 3]);
+    expect(await emirSayisi(A)).toBe(0);
+    expect((await rm(A, 3))!.quantity).toBe(1);
+  });
+
+  it('🔴 D1b MARKET SELL (marketSell), yalnız +3 var: aynı kod ve söz', async () => {
+    await sifirla();
+    const pair = await bosCift();
+    await satir(A, 3, 1, 'EARNED', 'EARNED_DROP');
+    const h = await hataOf(ctx(A, () => marketSell({ userId: A, techNetworkId: pair, quantity: 1 })));
+    expect(h?.code).toBe('LEVELED_ITEM_NOT_TRADABLE');
+    expect([h?.details?.en, h?.details?.tr]).toEqual([SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR]);
+    expect(await emirSayisi(A)).toBe(0);
+  });
+
+  it('🔴 D1c seçilen satır +3 (reservedItemId): sebep seviye', async () => {
+    await sifirla();
+    const pair = await bosCift();
+    const s3 = await satir(A, 3, 1, 'EARNED', 'EARNED_DROP');
+    await satir(A, 0, 1, 'EARNED', 'EARNED_RANK');
+    const h = await hataOf(createMarketDeployment({
+      userId: A, techNetworkId: pair, side: 'SELL', type: 'LIMIT', price: '10', quantity: 1, reservedItemId: s3.id,
+    }));
+    expect(h?.code).toBe('LEVELED_ITEM_NOT_TRADABLE');
+    expect(await emirSayisi(A)).toBe(0);
+  });
+
+  it('🔴 D1d GERİ TEPME: hiç satır yokken sebep yine INSUFFICIENT_ITEMS; +0 yetiyorsa SELL açılır', async () => {
+    await sifirla();
+    const pair = await bosCift();
+    expect(await kod(createMarketDeployment({ userId: A, techNetworkId: pair, side: 'SELL', type: 'LIMIT', price: '10', quantity: 1 })))
+      .toBe('INSUFFICIENT_ITEMS');
+    await satir(A, 3, 1, 'EARNED', 'EARNED_DROP');
+    await satir(A, 0, 1, 'EARNED', 'EARNED_RANK');
+    expect(await kod(createMarketDeployment({ userId: A, techNetworkId: pair, side: 'SELL', type: 'LIMIT', price: '10', quantity: 1 })))
+      .toBe('GEÇTİ');
+    expect((await rm(A, 3))!.quantity).toBe(1);
   });
 
   it('🔴 P4 KÖKEN KAPISI (e) DEĞİŞMEDİ: +0 PURCHASE ilanı reddedilir', async () => {

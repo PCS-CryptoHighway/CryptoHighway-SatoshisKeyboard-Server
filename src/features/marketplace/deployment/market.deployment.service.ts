@@ -17,7 +17,7 @@ import { tickSeasonXp } from '../../season/season.service';
 import { tickEventScore } from '../../events/events.service';
 import { tickOrderContribution } from '../../orders/orders.service';
 import { openStandAttempt, tickTme } from '../../tme/tme.service';
-import { HttpError } from '../../../core/types/error';
+import { HttpError, oyuncuHatasi } from '../../../core/types/error';
 import { prismaProblems } from '../../../utils/problems';
 import {
   createMarketOrderCommandSchema,
@@ -56,6 +56,8 @@ import { cancelMarketDeploymentTx } from './market.deployment.iptal';
 import { sendNotificationEvent } from '../../notification/notification.queue';
 import { validate } from '../../../utils/validate';
 import { skAktarimKapisi } from '../../user/item/user.item.service';
+import { skAktarilamazMi } from '../../sk-klavye/aktarim.rules';
+import { SEVIYELI_ILAN_KODU, SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR } from '../../store/item/seviye.rules';
 
 type MarketDeploymentView = MarketOrderView;
 
@@ -185,6 +187,30 @@ export async function createMarketDeployment(cmd: unknown): Promise<{ data: Mark
         });
 
         if (!userItem) {
+          // 🔴 PAZAR YALNIZ +0 — SÖZ HER GEÇİTTE (KARAR 130 a · onay 101 D-1).
+          // Bu yol `POST /marketplace/deployments` (iOS Terminal LIMIT SELL, RN CreateOrder)
+          // ve `POST /marketplace/market/sell` (marketSell) içindir. +0 satır yetmiyor ama
+          // oyuncunun (seçtiği) satırı +N ise sebep miktar değil seviyedir: `createStoreItem`
+          // ile aynı kod ve aynı söz. SK klavye/Master/kozmetikte `level` seri numarasıdır →
+          // seviye sebebi sayılmaz, aşağıdaki SK kilidi söyler (KARAR 46).
+          if (!coin) {
+            const seviyeli = await tx.userItem.findFirst({
+              where: {
+                userId: data.userId,
+                itemId: tradePair.baseItemId,
+                level: { gt: 0 },
+                ...(data.reservedItemId ? { id: data.reservedItemId } : {}),
+              },
+              select: { level: true, item: { select: { itemCode: true } } },
+              orderBy: { level: 'asc' },
+            });
+            if (seviyeli && !skAktarilamazMi(seviyeli.item?.itemCode)) {
+              throw oyuncuHatasi(400, SEVIYELI_ILAN_KODU, { level: seviyeli.level }, {
+                en: SEVIYELI_ILAN_METNI,
+                tr: SEVIYELI_ILAN_METNI_TR,
+              });
+            }
+          }
           throw new HttpError(409, 'Insufficient item quantity', undefined, 'INSUFFICIENT_ITEMS');
         }
 

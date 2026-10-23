@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """PAZAR YALNIZ +0 (Blok 425a · KARAR 130 a · c · d) — mutasyon koşumu.
 
-Nöbetler: `tests/marketplace/pazar-seviye-425.test.ts` (G0 · P1–P4 · P2b · R1 · R2 · Z1–Z4)
+Nöbetler: `tests/marketplace/pazar-seviye-425.test.ts` (G0 · P1–P4 · P3b · P2b · D1a–D1d · R1 · R2 · Z1–Z4)
 `tests/marketplace/matching.reservation.refund.test.ts` (INV-9 maker + taker) ve
 `tests/sk/sk-esya-kilidi.test.ts` (K2: SK satırında `level` seri no'dur, sebep SK kilidi).
 
@@ -26,6 +26,7 @@ HEDEFLER = {
     "ILAN": KOK / "src/features/store/item/store.item.service.ts",
     "EMIR": KOK / "src/features/marketplace/deployment/market.deployment.service.ts",
     "MOTOR": KOK / "src/features/marketplace/engine/matching.engine.ts",
+    "METIN": KOK / "src/features/store/item/seviye.rules.ts",
 }
 NOBETLER = [
     "tests/marketplace/pazar-seviye-425.test.ts",
@@ -39,15 +40,24 @@ MUTASYONLAR = [
     ("M1", "ILAN",
      "    if (userItem.level > 0 && !skAktarilamazMi(userItem.item?.itemCode)) {\n",
      "    if (userItem.level > 99999 && !skAktarilamazMi(userItem.item?.itemCode)) {\n",
-     "KIRMIZI", "P1/P2/P3 — +N ilanı erken ve dürüst reddedilir"),
+     "KIRMIZI", "P3b — +N ilanı köken kapısından ÖNCE seviye sebebiyle reddedilir"),
     ("M7", "ILAN",
      "    if (userItem.level > 0 && !skAktarilamazMi(userItem.item?.itemCode)) {\n",
      "    if (userItem.level > 0) {\n",
      "KIRMIZI", "K2 — SK seri no seviye sayılmaz; sebebi SK kilidi söyler"),
     ("M2", "EMIR",
+     "            // köken kapısı (`createStoreItem`) ile rezervasyon aynı satıra bakar.\n"
      "            ...(data.reservedItemId ? { id: data.reservedItemId } : {}),\n",
-     "",
+     "            // köken kapısı (`createStoreItem`) ile rezervasyon aynı satıra bakar.\n",
      "KIRMIZI", "P2b — rezervasyon seçilen satırı kilitler"),
+    ("M8", "EMIR",
+     "            if (seviyeli && !skAktarilamazMi(seviyeli.item?.itemCode)) {\n",
+     "            if (seviyeli && (false as boolean) && !skAktarilamazMi(seviyeli.item?.itemCode)) {\n",
+     "KIRMIZI", "D1a–D1c — doğrudan ilan yolu (deployments · market/sell) da seviye sözünü söyler"),
+    ("M9", "METIN",
+     "eşya listelenir. Kademesi",
+     "eşya satılır. Kademesi",
+     "KIRMIZI", "P1 — onay 101 baytı sha çapasıyla kilitli; tek söz değişirse alarm çalar"),
     ("M3", "MOTOR",
      "  return !satir || satir.quantity < gereken;\n",
      "  return satir === undefined;\n",
