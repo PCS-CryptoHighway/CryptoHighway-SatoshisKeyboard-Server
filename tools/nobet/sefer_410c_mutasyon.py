@@ -1,6 +1,6 @@
 """SEFER TEÇHİZAT · Blok 410c — mutasyon koşumu (2026-10-23; orkestra; DERSLER KARAR 124 + 125; ölçüm 416 D-1/D-2).
 
-Nöbet: `tests/sefer/sefer-techizat-410c.test.ts` (C1 saf kural · C2 SK kozmetiği · C3 oyunsuz eşya · C4 GOLD tohumu ·
+Nöbet (+ onay 96 mührü `sefer-ret-onay-96.test.ts`, M7/M8): `tests/sefer/sefer-techizat-410c.test.ts` (C1 saf kural · C2 SK kozmetiği · C3 oyunsuz eşya · C4 GOLD tohumu ·
 C5 Paragon teçhizat KABUL · C6 ret metni) + `sefer-tuketilir-410` · `sefer-acik-410b` · `sefer-yolu` (geri tepme).
 
 M3 İZİN LİSTESİNİN kanıtıdır: kapı yasak listesine dönerse (yalnız `SK_COSMETIC` adıyla) tanınmayan oyunsuz eşya
@@ -30,6 +30,7 @@ JEST = {
     "410": "tests/sefer/sefer-tuketilir-410.test.ts",
     "410b": "tests/sefer/sefer-acik-410b.test.ts",
     "yol": "tests/sefer/sefer-yolu.test.ts",
+    "onay96": "tests/sefer/sefer-ret-onay-96.test.ts",
 }
 HESAP = "src/features/sefer/sefer.hesap.ts"
 SERVIS = "src/features/sefer/sefer.service.ts"
@@ -51,6 +52,11 @@ MUTASYONLAR = [
      "      consumable: true, // GOLD harcanır", "      consumable: false, // GOLD harcanır", {"410c"}),
     ("M6", "servis teçhizat-değil sebebini atlar", SERVIS,
      "  if (nesneRedi === 'SEFER_TECHIZAT_DEGIL') {", "  if (nesneRedi === null && parca.id === '') {", {"410c"}),
+    ("M7", "onay 96 DÜZELT baytı eskiye döner («Tüketilen»)", "src/features/sefer/sefer.icerik.ts",
+     "  tuketilirRetTr: 'Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.',",
+     "  tuketilirRetTr: 'Tüketilen eşya sefere girmez. Yol yalnız teçhizat alır.',", {"onay96", "410"}),
+    ("M8", "TERS KURAL: onaylı defterden satır silinir (onaysız ret baytı)", "tests/sefer/sefer-ret-onay.defter.ts",
+     "  techizatDegilRetTr: { muhur: '6a32465ed1a5', onay: 96 },\n", "", {"onay96"}),
     ("C1", "KONTROL: yüklem yorumu değişir (davranış-nötr)", HESAP,
      "FAIL-CLOSED İZİN LİSTESİ (Blok 410c;", "FAIL-CLOSED İZİN LİSTESİ (Blok 410c · kontrol;", set()),
 ]
