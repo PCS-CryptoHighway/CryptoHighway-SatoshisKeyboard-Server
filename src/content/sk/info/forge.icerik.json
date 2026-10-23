@@ -8,7 +8,7 @@
    "nedir": "On a keyboard or its Master: gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.",
    "nasil": [
     "Without a Boost Scroll the chance of success drops. The odds are shown before every strike.",
-    "On failure the item never burns. Only the materials and the costs are spent.",
+    "On failure the item never burns. Only the materials are used up and the costs spent.",
     "Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.",
     "Standard's 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS."
    ],
@@ -51,7 +51,7 @@
     "On a keyboard or its Master a Boost Scroll makes it 100%; on any other item each Boost Scroll adds 5 points, up to 5.",
     "Without one, the chance depends on the tier, and transformations have a chance of their own.",
     "On a keyboard or its Master the verifiable dice roll a number from 0 to 9,999: at 90%, any roll below 9,000 succeeds.",
-    "On failure the item never burns. Only the materials and the costs are spent."
+    "On failure the item never burns. Only the materials are used up and the costs spent."
    ],
    "prototip": "Keyboard and Master odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. Other items keep their own Quantum Reforge odds, unchanged.",
    "urun": "Game server; the odds are public and every roll can be recomputed. The design doesn't fix the numbers.",

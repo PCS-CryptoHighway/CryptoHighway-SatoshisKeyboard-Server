@@ -1029,7 +1029,7 @@ export const DUZELTMELER = {
   // "Your openings" sayfası `packs.gift` kimliğinden `packs.openings` ek sayfasına taşındı.
 
   'forge.recipe': {
-    kod: 'sk-klavye/forge.rules.ts stepCost · chanceBps (Boost → 10.000) · sk.config.ts DEMO.forge (goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps · transformChanceBps) · M2 notu §3.4 SkForgeLog (tek $transaction) · S2-k: KEYS adımları gerçek (sk-forge/forge.service.ts deltaKeyUnits) → prototipin nasil[3]\'ü doğru, düzeltme kalktı · T18 ad',
+    kod: 'sk-klavye/forge.rules.ts stepCost · chanceBps (Boost → 10.000) · sk.config.ts DEMO.forge (goldBase 10 · usdBase 100 · growth 1.0025 · chanceBps · transformChanceBps) · M2 notu §3.4 SkForgeLog (tek $transaction) · S2-k: KEYS adımları gerçek (sk-forge/forge.service.ts deltaKeyUnits) → prototipin nasil[3]\'ü doğru, düzeltme kalktı · T18 ad · KARAR 131 (Blok 436-S): nasil[1] malzeme tüketilir / used up, bedel harcanır / spent',
     alanlar: {
       baslik: {
         once: 'Forge recipe',
@@ -1038,6 +1038,20 @@ export const DUZELTMELER = {
       nedir: {
         once: 'gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.',
         sonra: 'On a keyboard or its Master: gold + virtual $ + the same item (or a Copy Scroll) + a Boost Scroll = 100% success.',
+      },
+      nasil: {
+        once: [
+          'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
+          'On failure the item never burns. Only the materials and the costs are spent.',
+          'Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.',
+          'Standard’s 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS.',
+        ],
+        sonra: [
+          'Without a Boost Scroll the chance of success drops. The odds are shown before every strike.',
+          'On failure the item never burns. Only the materials are used up and the costs spent.',
+          'Each + adds 0.1x. At the end of a band the keyboard transforms into the next tier instead.',
+          'Standard’s 10 levels cost no KEYS. From the Paragon transformation on, every step also costs KEYS.',
+        ],
       },
       prototip: {
         once: 'In-game odds without a Boost Scroll: Standard 90%, Paragon 75%, Ancient 60%, Legendary 50%, Ancient Legendary 40%, Primal 30%, transformations 50%. The first step costs 10 gold and $100, then 0.25% more each step. No network fee is charged here.',
@@ -1108,7 +1122,7 @@ export const DUZELTMELER = {
           'On a keyboard or its Master a Boost Scroll makes it 100%; on any other item each Boost Scroll adds 5 points, up to 5.',
           'Without one, the chance depends on the tier, and transformations have a chance of their own.',
           'On a keyboard or its Master the verifiable dice roll a number from 0 to 9,999: at 90%, any roll below 9,000 succeeds.',
-          'On failure the item never burns. Only the materials and the costs are spent.',
+          'On failure the item never burns. Only the materials are used up and the costs spent.',
         ],
       },
       prototip: {
