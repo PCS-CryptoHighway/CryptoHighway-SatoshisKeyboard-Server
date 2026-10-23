@@ -29,6 +29,8 @@ import { HttpError } from '../../core/types/error';
 import logger from '../../core/config/logger';
 import { applyMutationTx } from '../memoryCore/economy.service';
 
+import { kalibrasyonAcikMi, kalibrasyonOku, type KalibrasyonDurumu } from './sefer.kalibrasyon';
+
 import {
   SEFER_TAVAN_SAAT,
   donusZamani,
@@ -68,7 +70,8 @@ async function oyuncuDurumu(userId: string): Promise<OyuncuDurumu> {
   return {
     seriGun: ilerleme?.currentStreak ?? 0,
     enIyiSiralama: null,
-    kalibrasyonBasamagi: 0,
+    // KARAR 128 (Blok 421): bayrak açıksa merdivenin mühürlü basamağı; kapalıysa bugünkü 0.
+    kalibrasyonBasamagi: (await kalibrasyonAcikMi(userId)) ? (await kalibrasyonOku(userId)).basamak : 0,
   };
 }
 
@@ -175,6 +178,8 @@ export interface SeferDurumu {
   readonly seriGun: number;
   readonly kalibrasyonBasamagi: number;
   readonly temelSaatlikP1x: number;
+  /** KARAR 128 — yalnız bayrak açıkken gövdede; kapalıyken alan YOKTUR (bugünkü gövde). */
+  readonly kalibrasyon?: KalibrasyonDurumu;
 }
 
 export async function seferDurumu(userId: string, simdi = new Date()): Promise<SeferDurumu> {
@@ -197,6 +202,7 @@ export async function seferDurumu(userId: string, simdi = new Date()): Promise<S
     seriGun: durum.seriGun,
     kalibrasyonBasamagi: durum.kalibrasyonBasamagi,
     temelSaatlikP1x: temelSaatlik(durum.kalibrasyonBasamagi),
+    ...((await kalibrasyonAcikMi(userId)) ? { kalibrasyon: await kalibrasyonOku(userId) } : {}),
   };
 }
 

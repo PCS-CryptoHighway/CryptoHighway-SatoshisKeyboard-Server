@@ -5393,3 +5393,18 @@ CREATE UNIQUE INDEX "UserStreakDay_userId_day_key" ON "UserStreakDay"("userId", 
 CREATE INDEX "UserStreakDay_day_idx" ON "UserStreakDay"("day");
 
 ALTER TABLE "UserStreakDay" ADD CONSTRAINT "UserStreakDay_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;
+
+-- SEFER KALİBRASYONU (göç 20261023010000 aynası; KARAR 128 · Blok 421).
+CREATE TABLE "SeferKalibrasyon" (
+    "userId" TEXT NOT NULL,
+    "basamak" INTEGER NOT NULL DEFAULT 0,
+    "hedefBasamak" INTEGER,
+    "taban" INTEGER,
+    "yatirildiAt" TIMESTAMP(3),
+    "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    "updatedAt" TIMESTAMP(3) NOT NULL,
+
+    CONSTRAINT "SeferKalibrasyon_pkey" PRIMARY KEY ("userId")
+);
+
+ALTER TABLE "SeferKalibrasyon" ADD CONSTRAINT "SeferKalibrasyon_userId_fkey" FOREIGN KEY ("userId") REFERENCES "User"("id") ON DELETE CASCADE ON UPDATE CASCADE;

@@ -332,6 +332,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   // THE ROAD (F04 §5.6, 2026-09-10) — streak merdiveni; İŞARET + KAYIT, HİÇBİR para
   // birimi vermez. Çifte karanlık: bu bayrak + `StreakMilestoneDef.active` (false doğar).
   { key: 'STREAK_MILESTONES_ENABLED', description: 'THE ROAD — streak merdiveni; işaret+kayıt, HİÇBİR para birimi vermez' },
+  // KARAR 128 (Blok 421): Sefer kalibrasyonu (P1X sink + LFA zincir sayacı → taban oran + Slot 3).
+  // Ödemeyi hem azaltır (sink) hem artırır (oran) → kapalı doğar, açılış göstergeyle.
+  {
+    key: 'SK_SEFER_KALIBRASYON_ENABLED',
+    description:
+      'Sefer kalibrasyonu (POST /sefer/kalibrasyon; sayaç ALL_TIME LFA playCount) — KAPALI DOĞAR. ' +
+      'Kapalıyken basamak 0, taban 250.000 P1X/sa, Slot 3 kapalı, uç 404 (bugünkü davranış).',
+  },
 ];
 
 async function loadAllFlags(): Promise<FlagRow[]> {
