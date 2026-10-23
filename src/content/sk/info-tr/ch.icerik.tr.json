@@ -97,7 +97,7 @@
     "Kaldıraç = klavye seviyesi + 1: +1 bir klavye 2x işlem yapar, her seviye 1x ekler.",
     "Klavyeyi N seviyesine çıkarmak N gold ve N × $10.000.000 tutar: +2'ye çıkmak 2 gold ve $20.000.000.",
     "Standard seviyeler her zaman tutar. Paragon'dan itibaren şans %99'la başlar, her seviyede düşer, tabanı %25; her Boost Scroll %5 ekler, en çok beş.",
-    "Başarısız denemede klavye seviyesini korur; harcanan gold, sanal $ ve malzeme gider."
+    "Başarısız denemede klavye seviyesini korur; harcanan gold ve sanal $ ile tüketilen malzeme gider."
    ],
    "prototip": "Oyun sunucusu pozisyonu açtığın an seviyeyi okur ve her Quantum Reforge denemesinin zarını atar."
   },

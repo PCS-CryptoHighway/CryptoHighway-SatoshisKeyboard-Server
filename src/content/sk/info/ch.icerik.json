@@ -111,7 +111,7 @@
     "Leverage = the Keyboard's level + 1: a +1 Keyboard trades at 2x, and each level adds 1x.",
     "Raising the Keyboard to level N costs N gold and N × $10,000,000: going to +2 costs 2 gold and $20,000,000.",
     "Standard levels always succeed. From Paragon the chance starts at 99% and falls with every level to a floor of 25%; Boost Scrolls add 5% each, up to five.",
-    "A miss keeps the Keyboard's level; the gold, virtual $ and materials spent are gone."
+    "A miss keeps the Keyboard's level; the gold and virtual $ spent and the materials used up are gone."
    ],
    "prototip": "The game server reads the level when you open a position and rolls every Quantum Reforge attempt.",
    "kararRef": "deployment.service.ts:56-98 resolveKeyboardMultiplier (seviye + 1; MAX_KEYBOARD_LEVEL 11010) · refinement.service.ts:107-108 calcGoldCost N · calcP1xCost N × 1e9 · :148-154 calcBaseChance (Standard 100 · 99 → −0,0748/seviye · taban 25) · :49-51 Boost Scroll +5 × 5 · :650 başarısızlık: malzeme yanar, eşya kalır · M0 \"Keyboard +1 · 1.1×\" SK merdiveni (keyboard.rules.ts), CH değil"
