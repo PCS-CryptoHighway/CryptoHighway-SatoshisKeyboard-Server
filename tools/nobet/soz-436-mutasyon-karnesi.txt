@@ -9,11 +9,13 @@ M4 · EN material «spent» (used up yok)
     beklenen: ['T2'] · sonuç: ['T2'] · ✓
 M5 · KAYIP_BEYANI.tr eski bayta döner
     beklenen: ['T1', 'T2', 'T3'] · sonuç: ['T1', 'T2', 'T3'] · ✓
-M6 · onaysız EN defter satırı silinir
+M6 · onaylı defter satırının sha'sı bozulur
     beklenen: ['T3'] · sonuç: ['T3'] · ✓
-M7 · TR ⓘ onay defterinden satır düşer
+M7 · onaylı TR ⓘ satırı onaysız deftere geri düşer
+    beklenen: ['T3'] · sonuç: ['T3'] · ✓
+M8 · onaylı defterden satır düşer
     beklenen: ['T3'] · sonuç: ['T3'] · ✓
 KONTROL · bedel cümlesi «spent» kalır (yasa kırılmaz)
     beklenen: YEŞİL · sonuç: YEŞİL · ✓
 
-SONUÇ: TÜM MUTASYONLAR KANITLI (8)
+SONUÇ: TÜM MUTASYONLAR KANITLI (9)
