@@ -1,5 +1,9 @@
 # DURUM — Server
 
+## 2026-10-23 · Blok 410c · onay 102 — `tuketilirRetEn` «Spent items …» ONAY (`DENETIM-TR-ONAY-102-SEFER-EN-2026-10-23.md`) · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
+- `tuketilirRetEn` (`a9a3aebf7075`) `SEFER_RET_ONAYSIZ`'dan onaylı deftere «onay 102 · mühür» ile taşındı; onaysız defter boş. Dört ret baytının hepsi onaylı (96 × 3 · 102 × 1).
+- Mühür testi `sefer-ret-onay-96` yeşil · mutasyon 410c M9 ters kural (onaylı satır onaysıza geri yazılır → kırmızı). Yalnız defter değişti → tam süit koşulmadı (orkestra).
+
 ## 2026-10-23 · Blok 410c · KARAR 131 (c) — Sefer EN ret sözü «spent» (436-S ile uyum) · dal `sk-server-sefer-410c` · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
 - `origin/sk` ebdff89a (405 · 419 · 436-S) `--no-ff` alındı (7cabe7f7; çakışma yalnız DURUM, iki taraf kaldı; `sefer.service.ts` 419 ile kendiliğinden birleşti).
 - 436-S T2 («Consumables» oyuncu metninde 0) 410c'nin `tuketilirRetEn`'ini yakaladı (L-8 «BEKLER_410c»). DERSLER KARAR 131 (c) baytı yazıldı: «Spent items do not go out. The road takes only gear.» (52 B · `a9a3aebf7075`; DERSLER + `DENETIM-SOZ-HARCANAN` L-8 ile Python ==). Onay 96'nın EN ONAY'ı (`a1c8e64ab29f`) bu baytı kapsamaz → satır **onaysız** deftere (`SEFER_RET_ONAYSIZ`), yeni okumaya.
@@ -7,7 +11,7 @@
 
 ## 2026-10-23 · Blok 410c · onay 96 — 3 ONAY · 1 DÜZELT (`DENETIM-TR-ONAY-96-SEFER-2026-10-23.md`) · dal `sk-server-sefer-410c` · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
 - **DÜZELT:** `tuketilirRetTr` «Tüketilen …» (`145475150bfd`) → «Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.» (54 kr · 58 B · NFC · `0acbec56fbb5`; Python == okuyanın baytı). Gerekçe (okuyan): bu rolün oyuncuya giden onaylı TR sözü «harcanır»; «tüket-» Quantum Reforge malzeme klavyesinin sözü (KARAR 57). Kod adı `SEFER_TUKETILIR` ve anahtarlar değişmez.
-- **ONAY:** `tuketilirRetEn` `a1c8e64ab29f` · `techizatDegilRetEn` `ccd4baab015b` · `techizatDegilRetTr` `6a32465ed1a5`.
+- **ONAY:** `tuketilirRetEn` `a1c8e64ab29f` (bu bayt KARAR 131 (c) ile «Spent items …» `a9a3aebf7075` oldu → onay 102 ONAY) · `techizatDegilRetEn` `ccd4baab015b` · `techizatDegilRetTr` `6a32465ed1a5`.
 - **Onaylı defter:** `tests/sefer/sefer-ret-onay.defter.ts` dört satır «onay 96 · mühür» (DÜZELT baytı eşit → orkestra kuralı 10-22, satır defterde) · `sefer-ret-onay-96.test.ts` O1 bayt = mühür · O2 410/410c ret anahtarlarının hepsi defterde.
 - **Mutasyon** `sefer_410c_mutasyon` **9/9** (+ M7 DÜZELT eskiye döner → onay96 + 410 kırmızı · M8 TERS defter satırı silinir → onay96 kırmızı) · `sefer_410_mutasyon` M5 çapası yeni bayta → 6/6 · 410b 11/11 · `tests/sefer` 76/76 (421 dahil; temiz DB — tekrar kullanılan DB'de 421 sabit kimlikleri çakışıyordu).
 
@@ -32,7 +36,7 @@
 ## 2026-10-23 · Blok 410 · KARAR 125 — Sefer kapısı tüketilen eşyayı reddeder (`SEFER_TUKETILIR`) · dal `sk-server-sefer-410`, worktree `../Server-sefer-410` · Opus 5.5 · orkestra local_571a6c0f · **`sk`ye BİRLEŞMEDİ**
 - **Kaynak:** `OLCUM-409-SEFER-CONSUMABLE-2026-10-23.md` — satın alınmış 500 GOLD + 1 Basic drop = sefere çıkan «kazanılmış» yığın; seferdeyken GOLD harcandı, dönüşte 1.100.000 P1X ödendi.
 - **Kapı:** `sefer.service.ts` `seferGonder` aynı sorguda `item.consumable` okur; `seferEUygunMu`'dan sonra `consumable` → 422 `SEFER_TUKETILIR`, mesaj = `SEFER_METINLERI.tuketilirRetEn` (tek kaynak). Oran · formül · kademe · bakiye değişmez; göç yok.
-- **Yeni bayt (onay 96):** `tuketilirRetEn` «Consumables do not go out. The road takes only gear.» (52 B · `a1c8e64ab29f`) · `tuketilirRetTr` «Tüketilen eşya sefere girmez. Yol yalnız teçhizat alır.» (60 B · `145475150bfd`). Ret ailesinde mevcut söz yoktu (`satinAlinmisRet` · `kalibrasyonGoldRet` başka sebep).
+- **Yeni bayt (onay 96):** `tuketilirRetEn` «Consumables do not go out. The road takes only gear.» (52 B · `a1c8e64ab29f`; **sonra** KARAR 131 (c) «Spent items do not go out. The road takes only gear.» `a9a3aebf7075`, onay 102 ONAY) · `tuketilirRetTr` «Tüketilen eşya sefere girmez. Yol yalnız teçhizat alır.» (60 B · `145475150bfd`). Ret ailesinde mevcut söz yoktu (`satinAlinmisRet` · `kalibrasyonGoldRet` başka sebep).
 - **Önce kırmızı:** `tests/sefer/sefer-tuketilir-410.test.ts` T1 satın alınmış GOLD + 1 kazanılmış birim · T2 gerçek `resolveDrop('Basic')` · T3 Boost Scroll · T5 mesaj/bayt → 4 🔴 (söz yazılı, kapı yok: «resolved instead of rejected»), T4 kazanılmış teçhizat KABUL ✅. **Sonra** 5/5 · sefer + soz-387/400 + canlı-dil 74/74 · tsc 0.
 - **Mutasyon** `tools/nobet/sefer_410_mutasyon.py` **6/6**: M1 kapı kalkar · M2 TERS KURAL kapı teçhizatı reddeder (410 + sefer-yolu kırmızı) · M3 yalnız satın alınmış iz · M4 mesaj tek kaynaktan kopar · M5 TR bayt · C1 yorum (yeşil). İlk M1 `false &&` tsc'de düşüyordu (süit 0 test) → derlenen mutantla değişti.
 - **Tam süit** (kopyasız `../Server/.env.test`, izole DB, Redis 6554 kendi PID, kök `IOS`): 711 süit · 8991 test · ✕ 17 / 3 süit = yalnız Apple.
