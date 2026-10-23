@@ -22,6 +22,7 @@
  *   kapısıdır ve o kilit sessizce delinmez.
  */
 import { kazanilmisMi } from '../user/item/kazanim';
+import { paraBirimiMi } from '../sk-cekirdek/para.rules';
 import { KALIBRASYON_BASAMAKLARI, SEFER_PENCERELERI } from './sefer.icerik';
 
 // ─── Tavanlar ────────────────────────────────────────────────────────────────
@@ -138,6 +139,31 @@ export function seriYuzu(gun: number): number {
 export function seferEUygunMu(acquisition: string): boolean {
   if (typeof acquisition !== 'string' || acquisition.length === 0) return false;
   return kazanilmisMi(acquisition);
+}
+
+/** Yol yalnız teçhizat alır — reddin sebebi (KARAR 125; Blok 410). */
+export type SeferNesneRedi = 'SEFER_TUKETILIR' | 'SEFER_TECHIZAT_DEGIL';
+
+/**
+ * Sefere aday nesnenin türü — kazanım izinden AYRI sorulur. `null` = teçhizat, yola çıkabilir.
+ *
+ * FAIL-CLOSED İZİN LİSTESİ (Blok 410c; ölçüm 416 D-1/D-2): teçhizat = bir OYUNA bağlı eşya — kuşanma yolunun
+ * kendi koşulu (`equipUserItem` `item: { game: { slug } }`). Statik kod listesi değil: `ALL_BASE_EQUIPMENT_CODES`
+ * abonelik paketidir; relic'leri ve kademeli drop havuzunun tamamını (bütün aktif oyun eşyası) taşımaz.
+ *   · para birimi (`paraBirimiMi`: GOLD · H2O) BAYRAKTAN BAĞIMSIZ tüketilir — iki tohum GOLD'un `consumable`ını
+ *     çelişik yazar ve `migrate-items` GOLD'a oyun da verir
+ *   · `consumable` → tüketilir (KARAR 125)
+ *   · oyunu olmayan her şey (SK kozmetiği · SK klavye/Master · coin · yarın eklenecek bir tür) teçhizat değildir;
+ *     kozmetiğin `level`i seri sayacıdır, sefer kademesini şişirirdi
+ */
+export function seferNesneRedi(item: {
+  itemCode: string;
+  consumable: boolean;
+  gameId: string | null;
+}): SeferNesneRedi | null {
+  if (paraBirimiMi(item.itemCode) || item.consumable) return 'SEFER_TUKETILIR';
+  if (!item.gameId) return 'SEFER_TECHIZAT_DEGIL';
+  return null;
 }
 
 /**

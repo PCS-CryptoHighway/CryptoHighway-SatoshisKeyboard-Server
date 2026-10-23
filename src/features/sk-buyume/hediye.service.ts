@@ -36,6 +36,7 @@ import { arkadasMi } from '../gift/gift.service';
 import { applyMutationTx } from '../memoryCore/economy.service';
 import { sendNotificationEvent } from '../notification/notification.queue';
 import { skAktarimKapisi } from '../user/item/user.item.service';
+import { seferAcikKapisi } from '../sefer/sefer.service';
 import {
   HEDIYE_IADE_MS,
   hediyeKodu,
@@ -141,6 +142,7 @@ export async function hediyeGonder(
       select: { id: true, quantity: true, origin: true },
     });
     if (!satir || satir.quantity < qty) throw new HttpError(409, 'Not enough of this item', undefined, 'NO_ITEM');
+    await seferAcikKapisi(tx, satir.id); // KARAR 126 b: yoldaki parça hediye edilmez
     // GEREK-1353: nakitle gelen kopya başkasına geçemez (CH `transferUserItem`
     // ile aynı kural, aynı kod). Koşul düşüm cümlesinde de durur (yarış).
     if (satir.origin === 'PURCHASE') {
