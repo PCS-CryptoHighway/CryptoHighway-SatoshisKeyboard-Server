@@ -21,7 +21,7 @@
     "Klavyede ya da Master'ında bir Boost Scroll şansı %100 yapar. Başka her eşyada her Boost Scroll 5 puan ekler, en çok 5 scroll.",
     "İkisi için tek Boost Scroll var: envanterinde tek yığın, her reforge onu kullanır."
    ],
-   "prototip": "Scroll paketleri daha çok Boost Scroll verir; klavye reforge'u ve eşya reforge'u aynı yığından çeker."
+   "prototip": "Scroll paketleri daha çok Boost Scroll verir; klavye ve eşya reforge işlemleri aynı yığından çeker."
   },
   "forge.copy": {
    "baslik": "Aynı eşya ya da Copy Scroll",
@@ -74,7 +74,7 @@
     "20 atıştan sonra tohum açıklanır ve Verify onunla yapılan her atışı telefonunda yeniden hesaplar.",
     "Atışlar ek bir şey tutmaz. Kendi tohumunu değiştirmek o anki sunucu tohumunu açıklar ve yenisini başlatır."
    ],
-   "prototip": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların reforge'u kullanmaz."
+   "prototip": "Sunucu tohumun oyun sunucusunda tutulur ve her 20 atışta açıklanır. Klavye ve Master vuruşları ile paket açılışları bu zarı kullanır ve defterinde listelenir; öteki eşyaların reforge işlemi kullanmaz."
   },
   "forge.transform": {
    "baslik": "Dönüşüm",
