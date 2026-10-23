@@ -1,0 +1,21 @@
+M0 (taban) : YEŞİL
+M1 · TR «tükenir» geri gelir (terminal ⓘ)
+    beklenen: ['T2'] · sonuç: ['T2'] · ✓
+M2 · EN «consumed» geri gelir (forge.copy ⓘ)
+    beklenen: ['T2'] · sonuç: ['T2'] · ✓
+M3 · TR malzeme «harcanır» (tüketil yok)
+    beklenen: ['T2'] · sonuç: ['T2'] · ✓
+M4 · EN material «spent» (used up yok)
+    beklenen: ['T2'] · sonuç: ['T2'] · ✓
+M5 · KAYIP_BEYANI.tr eski bayta döner
+    beklenen: ['T1', 'T2', 'T3'] · sonuç: ['T1', 'T2', 'T3'] · ✓
+M6 · onaylı defter satırının sha'sı bozulur
+    beklenen: ['T3'] · sonuç: ['T3'] · ✓
+M7 · onaylı TR ⓘ satırı onaysız deftere geri düşer
+    beklenen: ['T3'] · sonuç: ['T3'] · ✓
+M8 · onaylı defterden satır düşer
+    beklenen: ['T3'] · sonuç: ['T3'] · ✓
+KONTROL · bedel cümlesi «spent» kalır (yasa kırılmaz)
+    beklenen: YEŞİL · sonuç: YEŞİL · ✓
+
+SONUÇ: TÜM MUTASYONLAR KANITLI (9)

@@ -267,7 +267,7 @@ describe('Quantum Reforge aynı eşya malzemesi (S2-k)', () => {
     ]);
     expect(o.body.copies.map((c: { id: string }) => c.id)).not.toContain(farkli.id);
     expect(o.body.copies.map((c: { id: string }) => c.id)).not.toContain(deneme.id);
-    expect(o.body.failNote).toEqual({ en: 'On failure the item never burns. Materials and costs are spent.', tr: KAYIP_BEYANI.tr });
+    expect(o.body.failNote).toEqual({ en: 'On failure the item never burns. Materials are used up, costs are spent.', tr: KAYIP_BEYANI.tr });
     expect((await onizle(M, hayatta.id)).body.material).toEqual({ type: 'copy' });
 
     const once = await durum(M);

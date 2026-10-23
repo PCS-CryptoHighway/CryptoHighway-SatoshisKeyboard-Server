@@ -12,5 +12,9 @@
 // koydu (yazan onaylamaz — KARAR 81 c). Onay 87 (başka göz) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
 // Onay 87 (`DENETIM-TR-ONAY-87-EK-2026-10-22.md`, başka göz): 44 ONAY + §B-2 `btcfall.page.nasil[0]` DÜZELT baytı Python ==
 // okuyanın baytı (sha256[:12] 04c22a846dd6; orkestra kuralı 10-22) → defter yine boş.
+// Blok 436-S (DERSLER KARAR 131 — bedel harcanır, malzeme tüketilir): 3 ⓘ TR alanı `info-tr-onay.mjs --yaz` ile listeye girdi
+// (yazan onaylamaz — KARAR 81 c); EN + `KAYIP_BEYANI` `soz-436.defter.ts`te. Onay 100 (başka göz) iki defterden de çıkarır.
+// Onay 100 (`DENETIM-TR-ONAY-100-SERVER-2026-10-23.md`, başka göz): 7/7 ONAY → üç TR ⓘ alanı onaylı deftere
+// (`soz-436.defter.ts` `SOZ_436_ONAYLI`, «onay 100 · sha») taşındı; defter yine boş.
 export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];

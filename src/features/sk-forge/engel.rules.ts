@@ -156,8 +156,8 @@ export function keysKaynakSatiri(keysEarnable: boolean): { en: string; tr: strin
  * her önizlemede aynı; TR'si ⓘ `forge.recipe`in terimleriyle.
  */
 export const KAYIP_BEYANI = {
-  en: 'On failure the item never burns. Materials and costs are spent.',
-  tr: 'Başarısızlıkta eşya asla yanmaz. Malzemeler ve maliyetler harcanır.',
+  en: 'On failure the item never burns. Materials are used up, costs are spent.',
+  tr: 'Başarısızlıkta eşya asla yanmaz. Malzemeler tüketilir, maliyetler harcanır.',
 } as const
 
 const tierIndex = (t: Tier) => TIERS.findIndex((x) => x.id === t)

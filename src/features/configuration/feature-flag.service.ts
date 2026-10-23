@@ -75,6 +75,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
   },
   // S2-b' (2026-10-01): terminal ↔ kuşanılmış klavye. `SK_TERMINAL_ENABLED`in ALTINDA,
   // kullanıcı-bazlı. Kapalıyken terminal varsayılan yuvada (Standard +0, 1,0×) açar.
+  // KARAR 127 (Blok 419): Sefer'in sıralama girdisi (Slot 2 + SIRALAMA çarpanı). Ödemeyi
+  // artırır → kapalı doğar, açılış ölçümle (`scripts/sefer-siralama-gosterge.ts`).
+  {
+    key: 'SK_SEFER_SIRALAMA_ENABLED',
+    description:
+      "Sefer sıralama girdisi (en iyi kapanmış günlük lfaSira → Slot 2 + SIRALAMA ×1,10–×3,00) — KAPALI DOĞAR. " +
+      'Kapalıyken enIyiSiralama null: tek yuva, SIRALAMA ×1,00 (bugünkü davranış).',
+  },
   {
     key: 'SK_TERMINAL_KLAVYE_ENABLED',
     description:
