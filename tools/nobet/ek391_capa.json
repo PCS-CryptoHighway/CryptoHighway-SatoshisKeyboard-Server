@@ -591,14 +591,14 @@
   "dosya": "src/content/sk/info-tr/transparency.icerik.tr.json",
   "anahtar": "sayfalar.transparency.locked.nasil[0]",
   "eski": "Oy birimi KEYS'tir: bir klavye reforge'una harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
-  "yeni": "Oy birimi KEYS'tir: bir klavye reforge işlemine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+  "yeni": "Oy birimi KEYS'tir: bir klavye, reforge işlemlerine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
   "kaynak": "d2"
  },
  {
   "dosya": "src/content/sk/info-tr/vote.icerik.tr.json",
   "anahtar": "sayfalar.vote.weight.nasil[0]",
   "eski": "Bir klavye reforge'una harcanan KEYS kadar ağırlık taşır.",
-  "yeni": "Bir klavye reforge işlemine harcanan KEYS kadar ağırlık taşır.",
+  "yeni": "Bir klavye, reforge işlemlerine harcanan KEYS kadar ağırlık taşır.",
   "kaynak": "d2"
  },
  {

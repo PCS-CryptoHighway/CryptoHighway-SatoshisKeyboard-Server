@@ -78,7 +78,7 @@ const KODLAR: EngelKodu[] = [
 ];
 
 /** Blok 426 (KARAR 123 S2) onaylı bir satırı yeniden yazdı: cins isim «reforge» ek almaz. Yeni bayt onay 94'ün
- *  defterinde (`tools/nobet/ek391_onaysiz_tr.txt`, Blok 391 emsali); 140'ın okuması tarihçe olarak kalır. */
+ *  defterindeydi; onay 94-S ONAYladı → `tools/nobet/ek391_onayli.txt` (Blok 391 emsali); 140'ın okuması tarihçe olarak kalır. */
 const SONRA_426: Record<string, string> = { 'ors:durum.kapali': 'Klavye reforge işlemi bu hesapta açık değil.' };
 
 describe('SK i18n · TR onay okuması 2 uygulaması (Blok 146, KARAR 81 c)', () => {

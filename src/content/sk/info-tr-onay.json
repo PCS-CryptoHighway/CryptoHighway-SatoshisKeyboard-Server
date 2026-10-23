@@ -2,30 +2,7 @@
  "aciklama": "ⓘ TR onay defteri (DERSLER KARAR 81 ⓘ uzantısı). onaysiz.tr: okunmamış TR alanları; onay = listeden çıkarmak. muhur.tr: her alanın sha256 ilk 12 hanesi. TR yazan `node tools/sk-icerik/info-tr-onay.mjs --yaz` koşar.",
  "bicim": "katalog:anahtar.alan[indeks]",
  "onaysiz": {
-  "tr": [
-   "arena:arena.board.nedir",
-   "arena:arena.elimination.nasil[2]",
-   "arena:arena.page.prototip",
-   "arena:arena.rewards.nasil[2]",
-   "bar:bar.standard.prototip",
-   "forge:forge.boost.prototip",
-   "forge:forge.dice.prototip",
-   "inventory:inventory.history.nedir",
-   "inventory:inventory.history.prototip",
-   "invite:invite.page.prototip",
-   "landing:landing.keyboard.prototip",
-   "packs:packs.odds.prototip",
-   "quests:quests.page.nasil[0]",
-   "strike:strike.leaderboard.nasil[0]",
-   "strike:strike.leaderboard.prototip",
-   "strike:strike.offer.nasil[3]",
-   "strike:strike.result.nasil[0]",
-   "strike:strike.result.prototip",
-   "transparency:transparency.locked.nasil[0]",
-   "transparency:transparency.stock.nasil[0]",
-   "vote:vote.weight.nasil[0]",
-   "wallet:wallet.handle.prototip"
-  ]
+  "tr": []
  },
  "muhur": {
   "tr": {
@@ -1708,7 +1685,7 @@
    "transparency:transparency.history.nedir": "965a40549e9c",
    "transparency:transparency.history.prototip": "3634b467fffd",
    "transparency:transparency.locked.baslik": "800f4a6d14c8",
-   "transparency:transparency.locked.nasil[0]": "4173871c9d3b",
+   "transparency:transparency.locked.nasil[0]": "e3f82932ee03",
    "transparency:transparency.locked.nasil[1]": "4809d5270dc4",
    "transparency:transparency.locked.nasil[2]": "cbfc99643dcd",
    "transparency:transparency.locked.nedir": "fef454821fde",
@@ -1804,7 +1781,7 @@
    "vote:vote.results.prototip": "e16a6108af74",
    "vote:vote.weight.baslik": "4716ea513bac",
    "vote:vote.weight.dengeler[0]": "d03750a82223",
-   "vote:vote.weight.nasil[0]": "a403c2d3c87d",
+   "vote:vote.weight.nasil[0]": "081501b9aa14",
    "vote:vote.weight.nasil[1]": "f5908493916c",
    "vote:vote.weight.nasil[2]": "65d2ff1e24b8",
    "vote:vote.weight.nedir": "8af60a1b4aa3",

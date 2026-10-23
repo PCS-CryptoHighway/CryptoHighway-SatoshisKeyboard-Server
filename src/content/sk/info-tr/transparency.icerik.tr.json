@@ -80,7 +80,7 @@
    "baslik": "Oy için kilitli KEYS",
    "nedir": "Tasarım, henüz oyunda değil: Oyuncuların oy için kilitlediği KEYS.",
    "nasil": [
-    "Oy birimi KEYS'tir: bir klavye reforge işlemine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
+    "Oy birimi KEYS'tir: bir klavye, reforge işlemlerine harcanan KEYS kadar, artı kilitli KEYS bire bir ağırlık taşır.",
     "Kilitli KEYS oy bitince döner; erken çıkış yok.",
     "Şirket oy vermez: kodun zorlayamadığı açık bir taahhüt, ama her transfer ve oy zincirdedir."
    ],

@@ -47,7 +47,7 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
   });
 
   // Blok 426 · KARAR 123 S2 (dalga 2, A reforge + B strike / royale): aile tabandan çıktı; strike → vuruş,
-  // reforge işlemi (eksiz tamlama), royale → Royale maçı (özel ad + TR baş). Satırlar onay 94'ün defterinde.
+  // reforge işlemi (eksiz tamlama), royale → Royale maçı (özel ad + TR baş). Onay 94-S: 21 ONAY + 2 DÜZELT, satırlar onaylı defterde.
   test('K4 S2 ailesi (reforge · strike · royale) tabanda 0 satır; ⓘ strike sayfası vuruş der', () => {
     const taban = fs.readFileSync(path.join(KOK, 'tools/nobet/ek391_taban.txt'), 'utf8').split('\n');
     expect(taban.filter((l) => /\t(reforge|strike|royale)$/.test(l))).toEqual([]);

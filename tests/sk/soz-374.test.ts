@@ -418,7 +418,7 @@ describe('Blok 374 (D+) · KARAR 118 (d) rolünün kalanı + Founder tohumu (ork
 });
 
 /** Blok 426 (KARAR 123 S2) bu satırı yeniden yazdı («reforge'uyla» → «reforge işlemiyle»); oran sözü (59 e) korunur.
- *  Satır onay 94'e kadar 426'nın defterinde (SOZ_374_INFO_ONAYSIZ); 374'ün okuması tarihçe olarak tabloda kalır. */
+ *  Onay 94-S bu baytı ONAYladı (satır defterden çıktı); 374'ün okuması tarihçe olarak tabloda kalır. */
 const SONRA_426: Record<string, string> = {
   'packs:packs.odds.prototip':
     'Klavye reforge işlemiyle aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.',
@@ -580,10 +580,10 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
     // yazan onu birebir yazdıysa satır defterden çıkar. Ters kural: onaylı satır deftere geri yazılırsa kırmızı.
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
     for (const [yol, [, , yeni]] of Object.entries(ORAN_59E)) {
-      if (!(yol in SONRA_426)) expect(d.onaysiz.tr).not.toContain(yol);
+      expect(d.onaysiz.tr).not.toContain(yol);
       expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(SONRA_426[yol] ?? yeni)]);
     }
-    // 374 mührü 66456ae178c5 idi; Blok 426 baytı e4351362edb8 (satır 426 defterinde, onay 94).
+    // 374 mührü 66456ae178c5 idi; Blok 426 baytı e4351362edb8 (onay 94-S ONAY, defterden çıktı).
     expect(d.muhur.tr['packs:packs.odds.prototip']).toBe('e4351362edb8');
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));

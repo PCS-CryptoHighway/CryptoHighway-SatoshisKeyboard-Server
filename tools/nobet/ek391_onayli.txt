@@ -68,3 +68,29 @@ src/content/sk/train/dersler/p07.json	metin.tr.nasilCalisir[5]
 # Onay 89 (`DENETIM-TR-ONAY-89-SERVER-2026-10-23.md`, başka göz): #85 DÜZELT, 129 kr bayt Python == okuyanın baytı
 # (sha256[:12] b7d5091c7fbc; K5 ≤ 140) → orkestra kuralı 10-22, satır çıkar.
 src/content/sk/kaynak-izi/kayit.json	kayitlar[49].balon.kisa.tr
+
+# Onay 94-S (`DENETIM-TR-ONAY-94S-SERVER-2026-10-23.md`, başka göz): Blok 426 (KARAR 123 S2) 21 ONAY + 2 DÜZELT (§C #21 · #22);
+# DÜZELT baytları Python == okuyanın baytı (sha256[:12] e3f82932ee03 · 081501b9aa14) → orkestra kuralı 10-22, satır çıkar.
+src/content/sk/i18n/tr/ors.json	durum.kapali
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.prototip
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.elimination.nasil[2]
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nasil[2]
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.board.nedir
+src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.standard.prototip
+src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.boost.prototip
+src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.dice.prototip
+src/content/sk/info-tr/inventory.icerik.tr.json	sayfalar.inventory.history.nedir
+src/content/sk/info-tr/inventory.icerik.tr.json	sayfalar.inventory.history.prototip
+src/content/sk/info-tr/invite.icerik.tr.json	sayfalar.invite.page.prototip
+src/content/sk/info-tr/landing.icerik.tr.json	sayfalar.landing.keyboard.prototip
+src/content/sk/info-tr/packs.icerik.tr.json	sayfalar.packs.odds.prototip
+src/content/sk/info-tr/quests.icerik.tr.json	sayfalar.quests.page.nasil[0]
+src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.offer.nasil[3]
+src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.result.nasil[0]
+src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.result.prototip
+src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.leaderboard.nasil[0]
+src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.leaderboard.prototip
+src/content/sk/info-tr/transparency.icerik.tr.json	sayfalar.transparency.stock.nasil[0]
+src/content/sk/info-tr/transparency.icerik.tr.json	sayfalar.transparency.locked.nasil[0]
+src/content/sk/info-tr/vote.icerik.tr.json	sayfalar.vote.weight.nasil[0]
+src/content/sk/info-tr/wallet.icerik.tr.json	sayfalar.wallet.handle.prototip

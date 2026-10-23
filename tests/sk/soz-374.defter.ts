@@ -15,28 +15,8 @@
 // Blok 426 (DERSLER KARAR 123 S2, dalga 2 A reforge + B strike / royale): 22 ⓘ alanı yeni bayt aldı (strike → vuruş ·
 // reforge işlemi · Royale maçı); `info-tr-onay.mjs --yaz` hepsini listeye koydu (yazan onaylamaz — KARAR 81 c).
 // Onay 94 (başka göz) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
-export const SOZ_374_INFO_ONAYSIZ: string[] = [
-  'arena:arena.board.nedir',
-  'arena:arena.elimination.nasil[2]',
-  'arena:arena.page.prototip',
-  'arena:arena.rewards.nasil[2]',
-  'bar:bar.standard.prototip',
-  'forge:forge.boost.prototip',
-  'forge:forge.dice.prototip',
-  'inventory:inventory.history.nedir',
-  'inventory:inventory.history.prototip',
-  'invite:invite.page.prototip',
-  'landing:landing.keyboard.prototip',
-  'packs:packs.odds.prototip',
-  'quests:quests.page.nasil[0]',
-  'strike:strike.leaderboard.nasil[0]',
-  'strike:strike.leaderboard.prototip',
-  'strike:strike.offer.nasil[3]',
-  'strike:strike.result.nasil[0]',
-  'strike:strike.result.prototip',
-  'transparency:transparency.locked.nasil[0]',
-  'transparency:transparency.stock.nasil[0]',
-  'vote:vote.weight.nasil[0]',
-  'wallet:wallet.handle.prototip',
-];
+// Onay 94-S (`DENETIM-TR-ONAY-94S-SERVER-2026-10-23.md`, başka göz): 21 ONAY + 2 DÜZELT (§C transparency.locked.nasil[0] ·
+// vote.weight.nasil[0]); DÜZELT baytları Python == okuyanın baytı (sha256[:12] e3f82932ee03 · 081501b9aa14; orkestra kuralı
+// 10-22) → defter yine boş.
+export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
