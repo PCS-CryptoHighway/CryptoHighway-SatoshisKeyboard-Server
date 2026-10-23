@@ -417,6 +417,12 @@ describe('Blok 374 (D+) · KARAR 118 (d) rolünün kalanı + Founder tohumu (ork
   });
 });
 
+/** Blok 426 (KARAR 123 S2) bu satırı yeniden yazdı («reforge'uyla» → «reforge işlemiyle»); oran sözü (59 e) korunur.
+ *  Satır onay 94'e kadar 426'nın defterinde (SOZ_374_INFO_ONAYSIZ); 374'ün okuması tarihçe olarak tabloda kalır. */
+const SONRA_426: Record<string, string> = {
+  'packs:packs.odds.prototip':
+    'Klavye reforge işlemiyle aynı doğrulanabilir zar, oyun sunucusunda. Kozmetik paketi, nadirliği içinden bir kozmetik seçmek için ikinci bir atış yapar. Oyun sunucusu zarı tam olarak gördüğün oranlara göre atar.',
+};
 describe('Blok 374 (O) · KARAR 59 (e) odds = oran, chance = şans, «ihtimal» 0 (orkestra 10-22; onay 77 §D-1/§D-2)', () => {
   const i18n = (dil: 'en' | 'tr', yol: string) => {
     const [g, k] = yol.split(':');
@@ -426,7 +432,7 @@ describe('Blok 374 (O) · KARAR 59 (e) odds = oran, chance = şans, «ihtimal» 
   it('O1 12 ⓘ + 2 i18n yeni bayt; EN değişmedi', () => {
     for (const [yol, [en, eski, yeni]] of Object.entries(ORAN_59E)) {
       expect([yol, alan('en', yol)]).toEqual([yol, en]);
-      expect([yol, alan('tr', yol)]).toEqual([yol, yeni]);
+      expect([yol, alan('tr', yol)]).toEqual([yol, SONRA_426[yol] ?? yeni]);
       expect(yeni).not.toBe(eski);
     }
     for (const [yol, [en, eski, yeni]] of Object.entries(ORAN_59E_I18N)) {
@@ -574,10 +580,11 @@ describe('Blok 374 (L) · defter — yazan onaylamaz (KARAR 81 c); onay 76 §A 2
     // yazan onu birebir yazdıysa satır defterden çıkar. Ters kural: onaylı satır deftere geri yazılırsa kırmızı.
     const d = JSON.parse(readFileSync(join(SK, 'info-tr-onay.json'), 'utf-8'));
     for (const [yol, [, , yeni]] of Object.entries(ORAN_59E)) {
-      expect(d.onaysiz.tr).not.toContain(yol);
-      expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(yeni)]);
+      if (!(yol in SONRA_426)) expect(d.onaysiz.tr).not.toContain(yol);
+      expect([yol, d.muhur.tr[yol]]).toEqual([yol, ozet(SONRA_426[yol] ?? yeni)]);
     }
-    expect(d.muhur.tr['packs:packs.odds.prototip']).toBe('66456ae178c5');
+    // 374 mührü 66456ae178c5 idi; Blok 426 baytı e4351362edb8 (satır 426 defterinde, onay 94).
+    expect(d.muhur.tr['packs:packs.odds.prototip']).toBe('e4351362edb8');
     expect(d.onaysiz.tr).toEqual(SOZ_374_INFO_ONAYSIZ);
     const m = JSON.parse(readFileSync(join(SK, 'index.json'), 'utf-8'));
     for (const yol of Object.keys(ORAN_59E_I18N)) expect(m.i18n.onaysiz.tr).not.toContain(yol);

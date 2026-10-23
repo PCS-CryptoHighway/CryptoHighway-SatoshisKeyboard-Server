@@ -77,6 +77,10 @@ const KODLAR: EngelKodu[] = [
   'MATERIAL_NOT_IDENTICAL', 'MATERIAL_IN_USE', 'NO_COPY_SCROLL', 'NO_BOOST_SCROLL', 'NO_GOLD', 'NO_FUNDS', 'NO_KEYS',
 ];
 
+/** Blok 426 (KARAR 123 S2) onaylı bir satırı yeniden yazdı: cins isim «reforge» ek almaz. Yeni bayt onay 94'ün
+ *  defterinde (`tools/nobet/ek391_onaysiz_tr.txt`, Blok 391 emsali); 140'ın okuması tarihçe olarak kalır. */
+const SONRA_426: Record<string, string> = { 'ors:durum.kapali': 'Klavye reforge işlemi bu hesapta açık değil.' };
+
 describe('SK i18n · TR onay okuması 2 uygulaması (Blok 146, KARAR 81 c)', () => {
   it('P1 · defterde 140 ONAY\'ı 0; Blok 166 (TR onay okuması 3 §C3) secici.trial\'ı okudu → defterden çıktı', () => {
     expect(ONAY_140.length).toBe(12);
@@ -87,8 +91,8 @@ describe('SK i18n · TR onay okuması 2 uygulaması (Blok 146, KARAR 81 c)', () 
 
   it('P2 · onay okunan cümleyi bağlar: 12 + 1 (166) onaylı satır deftere değil, okunan TR\'ye eşit', () => {
     const d = onaysiz();
-    const ayrisan = [...ONAY_140, ...ONAY_166].filter(([b, okunan]) => d.includes(b) || tr(b) !== okunan).map(
-      ([b, okunan]) => `${b}: «${tr(b)}» (okunan «${okunan}»)${d.includes(b) ? ' · defterde' : ''}`,
+    const ayrisan = [...ONAY_140, ...ONAY_166].filter(([b, okunan]) => d.includes(b) || tr(b) !== (SONRA_426[b] ?? okunan)).map(
+      ([b, okunan]) => `${b}: «${tr(b)}» (okunan «${SONRA_426[b] ?? okunan}»)${d.includes(b) ? ' · defterde' : ''}`,
     );
     expect(ayrisan).toEqual([]);
   });
