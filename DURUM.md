@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-23 · Blok 410c · KARAR 131 (c) — Sefer EN ret sözü «spent» (436-S ile uyum) · dal `sk-server-sefer-410c` · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
+- `origin/sk` ebdff89a (405 · 419 · 436-S) `--no-ff` alındı (7cabe7f7; çakışma yalnız DURUM, iki taraf kaldı; `sefer.service.ts` 419 ile kendiliğinden birleşti).
+- 436-S T2 («Consumables» oyuncu metninde 0) 410c'nin `tuketilirRetEn`'ini yakaladı (L-8 «BEKLER_410c»). DERSLER KARAR 131 (c) baytı yazıldı: «Spent items do not go out. The road takes only gear.» (52 B · `a9a3aebf7075`; DERSLER + `DENETIM-SOZ-HARCANAN` L-8 ile Python ==). Onay 96'nın EN ONAY'ı (`a1c8e64ab29f`) bu baytı kapsamaz → satır **onaysız** deftere (`SEFER_RET_ONAYSIZ`), yeni okumaya.
+- `sefer-ret-onay-96` O2: her ret anahtarı TAM BİR defterde · mutasyon 410c **10/10** (+ M9 TERS onaysız satır düşer) · 410 6/6 · 410b 11/11 · `tests/sefer` + `soz-436` 88/88 · tsc 0.
+
 ## 2026-10-23 · Blok 410c · onay 96 — 3 ONAY · 1 DÜZELT (`DENETIM-TR-ONAY-96-SEFER-2026-10-23.md`) · dal `sk-server-sefer-410c` · Opus 5.5 · orkestra local_3b2e4438 · **`sk`ye BİRLEŞMEDİ**
 - **DÜZELT:** `tuketilirRetTr` «Tüketilen …» (`145475150bfd`) → «Harcanan eşya sefere girmez. Yol yalnız teçhizat alır.» (54 kr · 58 B · NFC · `0acbec56fbb5`; Python == okuyanın baytı). Gerekçe (okuyan): bu rolün oyuncuya giden onaylı TR sözü «harcanır»; «tüket-» Quantum Reforge malzeme klavyesinin sözü (KARAR 57). Kod adı `SEFER_TUKETILIR` ve anahtarlar değişmez.
 - **ONAY:** `tuketilirRetEn` `a1c8e64ab29f` · `techizatDegilRetEn` `ccd4baab015b` · `techizatDegilRetTr` `6a32465ed1a5`.

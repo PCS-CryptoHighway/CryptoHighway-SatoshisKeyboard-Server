@@ -6,6 +6,7 @@
 ✅ M6 servis teçhizat-değil sebebini atlar · beklenen kırmızı ['410c'] · ölçülen ['410c']
 ✅ M7 onay 96 DÜZELT baytı eskiye döner («Tüketilen») · beklenen kırmızı ['410', 'onay96'] · ölçülen ['410', 'onay96']
 ✅ M8 TERS KURAL: onaylı defterden satır silinir (onaysız ret baytı) · beklenen kırmızı ['onay96'] · ölçülen ['onay96']
+✅ M9 TERS KURAL: onaysız satır listeden düşer (yazan kendi baytını onaylar) · beklenen kırmızı ['onay96'] · ölçülen ['onay96']
 ✅ C1 KONTROL: yüklem yorumu değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 9/9 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 10/10 · taban yeşil · geri alma: ✅ hepsi yeşil

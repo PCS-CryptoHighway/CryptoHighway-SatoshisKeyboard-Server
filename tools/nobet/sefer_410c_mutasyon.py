@@ -57,6 +57,9 @@ MUTASYONLAR = [
      "  tuketilirRetTr: 'Tüketilen eşya sefere girmez. Yol yalnız teçhizat alır.',", {"onay96", "410"}),
     ("M8", "TERS KURAL: onaylı defterden satır silinir (onaysız ret baytı)", "tests/sefer/sefer-ret-onay.defter.ts",
      "  techizatDegilRetTr: { muhur: '6a32465ed1a5', onay: 96 },\n", "", {"onay96"}),
+    ("M9", "TERS KURAL: onaysız satır listeden düşer (yazan kendi baytını onaylar)", "tests/sefer/sefer-ret-onay.defter.ts",
+     "export const SEFER_RET_ONAYSIZ: readonly string[] = ['tuketilirRetEn'];",
+     "export const SEFER_RET_ONAYSIZ: readonly string[] = [];", {"onay96"}),
     ("C1", "KONTROL: yüklem yorumu değişir (davranış-nötr)", HESAP,
      "FAIL-CLOSED İZİN LİSTESİ (Blok 410c;", "FAIL-CLOSED İZİN LİSTESİ (Blok 410c · kontrol;", set()),
 ]

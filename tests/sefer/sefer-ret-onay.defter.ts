@@ -7,8 +7,14 @@
  * defterde değilse de kırmızı — yeni bayt onaysız doğar ve okumaya gider.
  */
 export const SEFER_RET_ONAYLI: Readonly<Record<string, { muhur: string; onay: number }>> = {
-  tuketilirRetEn: { muhur: 'a1c8e64ab29f', onay: 96 },
   tuketilirRetTr: { muhur: '0acbec56fbb5', onay: 96 },
   techizatDegilRetEn: { muhur: 'ccd4baab015b', onay: 96 },
   techizatDegilRetTr: { muhur: '6a32465ed1a5', onay: 96 },
 };
+
+/**
+ * Onaysız (yazan onaylamaz, KARAR 81 c). `tuketilirRetEn` onay 96'da ONAY aldı («Consumables …» a1c8e64ab29f) ama
+ * DERSLER KARAR 131 (c) bedel rolünü EN «spent» yaptı → «Spent items do not go out. The road takes only gear.»
+ * yazıldı; yeni okuma satırı buradan onaylı deftere taşır.
+ */
+export const SEFER_RET_ONAYSIZ: readonly string[] = ['tuketilirRetEn'];
