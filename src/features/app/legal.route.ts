@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-10-22';
+const LAST_UPDATED = '2026-10-24';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -114,10 +114,20 @@ const LAST_UPDATED = '2026-10-22';
 // eklenmedi ya da düşmedi; EN değişmedi. v6'nın 10-07 §3 düzeltmesi gibi yazım sınıfı → sürüm
 // artmaz, tarih ve hash günceldir. Aynı turda feragatte aynı söz + «eşit seviye kurban» →
 // «aynı seviye feda» (KARAR 96 + 104 a); feragat hash'e girmez.
+// 2026-10-24 · v6 kalır — Blok 448 (Reader 10-22 hukuki metni orkestraya verdi; orkestra «ilerle»):
+// Gizlilik TR + Şartlar TR «combo/combolar» → «kombo/kombolar» (DERSLER KARAR 69 b + c; tr-kombo
+// nöbetinin üç hukuki istisnası kalktı). Şartlar §5 EN+TR'ye Android eşi eklendi: ödeme Google Play
+// hesabına, yönetim/iptal Google Play Store › Profil › Ödemeler ve abonelikler › Abonelikler. Tek
+// kaynak her platformda doğru söyler (KARAR 16 dersi: `/Users/Shared/Masters/ai-automation/
+// Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/
+// AI Agents/02-ALTYAZI.md` [990–1020 sn] «have one source of truth … from any platform»). Apple
+// maddeleri aynen; hiçbir hak, yükümlülük, veri kategorisi eklenmedi ya da düşmedi (Play'de iptal
+// zaten mümkündü, metin yalnız yolunu söylüyor) → yazım/açıklama sınıfı, sürüm artmaz; tarih ve
+// hash günceldir. Feragatte OFFLINE → ÇEVRİMDIŞI (KARAR 58 a); feragat hash'e girmez.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = 'dcc18c1eb175aab0';
+export const POLICY_CONTENT_HASH = 'f86f7c7f185e918b';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -297,7 +307,7 @@ A. Hesap Kimliği
 • Profiliniz için sağladığınız görünen ad gibi bilgiler.
 
 B. Oynanış Verileri
-• LFA (Laser Focus Again) skorları, combolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemeniz.
+• LFA (Laser Focus Again) skorları, kombolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemeniz.
 • Oyun içi ticaret aktiviteniz ve sanal oyun-içi para bakiyeniz. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
 • Uygulama-içi ayarlar ve tercihler.
 
@@ -314,7 +324,7 @@ E. Kullanım Analitiği (yalnızca birinci-parti)
 
 F. Anonim Tanı Kayıtları, İlk Oturum Ölçümü ve Uygulama Kararlılığı
 • Kayıt ya da giriş başarısız olduğunda uygulama kendi sunucumuza kısa bir teknik kayıt gönderir: hangi adımın başarısız olduğu, sabit bir hata kodu, HTTP durumu, uygulama ve iOS sürümü, dil.
-• Uygulama yalnız başarısızlığı değil, ilerlemeyi de kısa ve anonim kayıtlarla bildirir: uygulamanın açıldığı, giriş hunisinin hangi adımına girilip hangisinin geçildiği, tanıtım akışında kaçıncı sayfaya gelindiği, yasal uyarının gösterildiği ve kabul edildiği, rehberli turun kaçıncı adımına gelindiği, oyun ekranına ulaşıldığı ve bir odak (LFA) seansının özeti — kaç saniye sürdüğü, kaç dokunuş yapıldığı, en yüksek combo.
+• Uygulama yalnız başarısızlığı değil, ilerlemeyi de kısa ve anonim kayıtlarla bildirir: uygulamanın açıldığı, giriş hunisinin hangi adımına girilip hangisinin geçildiği, tanıtım akışında kaçıncı sayfaya gelindiği, yasal uyarının gösterildiği ve kabul edildiği, rehberli turun kaçıncı adımına gelindiği, oyun ekranına ulaşıldığı ve bir odak (LFA) seansının özeti — kaç saniye sürdüğü, kaç dokunuş yapıldığı, en yüksek kombo.
 • Bu kayıtlar ayrıca bir önceki oturumun temiz kapanıp kapanmadığını taşır. Temiz kapanmadıysa uygulama, ulaşılmış son adımı ve Objective-C istisnaları için yalnızca istisnanın sınıf adını gönderir — hata metnini ve yığın izini asla göndermez. iOS'un kendi MetricKit'i bir çöküş bildirdiğinde uygulama ayrıca, çöken satırı bulabilmemiz için kendi uygulama ikilimiz içindeki en fazla beş sayısal kod ofsetini gönderir (yalnızca sayılar — sembol yok, dosya adı yok, sistemden ya da başka uygulamalardan çerçeve yok); bu ofsetler kodu tanımlar, sizi değil. Uygulama kararlılığını üçüncü taraf bir çöküş raporlama SDK'sı olmadan bu şekilde ölçüyoruz.
 • Bu kayıtların hiçbiri hesap kimliği taşımaz ve hiçbiri size bağlanmaz. E-posta adresinizi, şifrenizi, adınızı, doğrulama kodunuzu, oyun-içi bakiyenizi, satın alma tutarınızı ya da sunucudan gelen metni asla içermez.
 • İçlerinde cihazınızda üretilen ve uygulamayı sildiğinizde kaybolan rastgele bir kurulum kimliği bulunur. Reklam kimliği değildir, donanım cihaz kimliği değildir.
@@ -473,6 +483,7 @@ An in-app purchase grants only a limited, revocable, non-transferable license to
 • The subscription automatically renews at the price and interval shown on the App Store unless auto-renew is turned off at least 24 hours before the end of the current period.
 • Your Apple Account is charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
 • You can manage or cancel your subscription, and turn off auto-renewal, at any time in your device's Settings → Apple Account → Subscriptions. Cancellation takes effect at the end of the current billing period.
+• On Android, payment is charged to your Google Play account. You can manage or cancel your subscription, and turn off auto-renewal, at any time in the Google Play Store app → Profile → Payments & subscriptions → Subscriptions. Cancellation takes effect at the end of the current billing period.
 • Subscription benefits are virtual in-game content only and have no real-world monetary value. Virtual $ is never included in any subscription.`,
   },
   {
@@ -563,7 +574,7 @@ export const TERMS_TR: Section[] = [
   {
     number: '3.',
     title: 'HİZMETİN TANIMI (CANLI VERİ · SANAL $)',
-    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); combolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
+    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); kombolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
 
 • Canlı veri, sanal para. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
 • Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
@@ -592,6 +603,7 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
 • Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.
 • Apple Hesabınız, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
 • Aboneliğinizi ve otomatik yenilemeyi istediğiniz zaman cihazınızın Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
+• Android'de ödeme Google Play hesabınıza tahsil edilir. Aboneliğinizi ve otomatik yenilemeyi istediğiniz zaman Google Play Store uygulamasında Profil → Ödemeler ve abonelikler → Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
 • Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. Sanal $ hiçbir aboneliğe dahil değildir.`,
   },
   {

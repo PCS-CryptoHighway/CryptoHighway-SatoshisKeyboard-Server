@@ -136,7 +136,7 @@ describe('GET /app-disclaimer — dil nöbeti', () => {
     // söylenir (Live Data · Virtual $ / Canlı veri · Sanal $).
     expect(`${en}\n${tr}`).not.toMatch(/P1X/);
     expect(en).toContain('If the connection drops, the app shows OFFLINE until the live price returns.');
-    expect(tr).toContain('Bağlantı koparsa uygulama canlı fiyat dönene dek OFFLINE gösterir.');
+    expect(tr).toContain('Bağlantı koparsa uygulama canlı fiyat dönene dek ÇEVRİMDIŞI gösterir.');
     for (const p of [DEFAULT_DISCLAIMERS, DEFAULT_DISCLAIMERS_TR]) {
       const metin = [p.firstLaunch.title, p.firstLaunch.body, p.tradingFooter.text, p.priceTag].join('\n');
       expect(metin).not.toMatch(/simulat|simül|simule|replayed|tekrar oynatılmış|\bdemo\b|\bstale\b|bayat/i);

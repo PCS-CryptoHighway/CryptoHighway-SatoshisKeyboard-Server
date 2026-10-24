@@ -47,21 +47,6 @@ const ISTISNA: { dosya: string; deger: string; karar: string }[] = [
     deger: "Kademeler 10'da COMBO'dan HIGH COMBO, MASSIVE",
     karar: '59 d′ + 58 b — ⓘ basamak adlarını ekrandaki EN unvanla anar (iOS ⓘ aynası aynı satırı taşır)',
   },
-  {
-    dosya: 'src/features/app/legal.route.ts',
-    deger: "skorları, combolar, drop'lar",
-    karar: "hukuki metin — değişikliği Reader'da (CLAUDE.md; rapor)",
-  },
-  {
-    dosya: 'src/features/app/legal.route.ts',
-    deger: "combolar, drop'lar, tier'lar ve lider tablosu",
-    karar: "hukuki metin — değişikliği Reader'da (CLAUDE.md; rapor)",
-  },
-  {
-    dosya: 'src/features/app/legal.route.ts',
-    deger: 'kaç dokunuş yapıldığı, en yüksek combo.',
-    karar: "hukuki metin — değişikliği Reader'da (CLAUDE.md; rapor)",
-  },
 ];
 
 function istisnasiz(dosya: string, metin: string): string {
@@ -163,7 +148,7 @@ describe('TR kombo — KARAR 59 d + 59 d′', () => {
     expect(satirTara(TOHUM, false).ihlal).toEqual([]);
   });
 
-  it('K5 TR site/tanıtım/yasal satırında "combo" yok (hukuki istisna adıyla)', () => {
+  it('K5 TR site/tanıtım/yasal satırında "combo" yok (hukuki istisna Blok 448 ile kalktı)', () => {
     const ihlal = SAYFALAR.flatMap((d) => satirTara(d, true).ihlal);
     expect(ihlal).toEqual([]);
   });
