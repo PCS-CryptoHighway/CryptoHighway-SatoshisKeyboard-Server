@@ -2458,6 +2458,24 @@ export const DUZELTMELER = {
     kod: 'sk-lfk lfk.route.ts /sk/lfk/laser/start·finish · koşu türü laser · Server cip.json laser (tek kaynak, KARAR 114)',
     alanlar: {
       baslik: { once: 'Reflex run', sonra: 'LASER run' },
+      // Blok 466 · KARAR 134 (j): telefonda 1/2/3 tuşu yok (dinleyici yalnız web); ortak ⓘ yuva düğmesini söyler,
+      // tuş cümlesi web override'ında kalır (W1).
+      nasil: {
+        once: [
+          "A run lasts 45 seconds.",
+          "A target burns 1.5 seconds at the start and 0.7 at the end; one at a time at first, then two, then three.",
+          "Press the lit key, or tap it. A wrong key breaks the combo.",
+          "A hit scores 100 × the combo multiplier × speed: up to 1.5 when pressed the moment it lights.",
+          "Keys 1, 2 and 3 fire the active power of the item in that slot, once per run.",
+        ],
+        sonra: [
+          "A run lasts 45 seconds.",
+          "A target burns 1.5 seconds at the start and 0.7 at the end; one at a time at first, then two, then three.",
+          "Press the lit key, or tap it. A wrong key breaks the combo.",
+          "A hit scores 100 × the combo multiplier × speed: up to 1.5 when pressed the moment it lights.",
+          "A slot’s button fires the active power of the item in it, once per run.",
+        ],
+      },
     },
   },
 
@@ -2488,6 +2506,8 @@ export const DUZELTMELER = {
         once: 'Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in reflex runs, Lock-on in focus sessions, Lucky Strike in both.',
         sonra: 'Once per run or session, from the slot’s key. Slow Glow, Overcharge and Cool Head work in LASER runs, Lock-on in focus sessions, Lucky Strike in both.',
       },
+      // Blok 466 · KARAR 134 (j): telefonda tuş yok → ortak ⓘ yalnız yuva düğmeleri (web override'ı tuşu korur, W1).
+      prototip: { once: "Keys 1, 2 and 3, or the slot buttons.", sonra: 'The slot buttons.' },
     },
   },
 
