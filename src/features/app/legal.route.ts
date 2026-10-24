@@ -131,7 +131,7 @@ const LAST_UPDATED = '2026-10-24';
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '85eb37a83740220a';
+export const POLICY_CONTENT_HASH = '09eef57a4ed470a1';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -413,7 +413,7 @@ Not: uygulama-içi abonelikler Apple Kimliğin üzerinden yönetilir. Hesabını
     number: '10.',
     title: 'GİZLİLİK HAKLARIN',
     content: `Yaşadığın yere bağlı olarak şu haklara sahip olabilirsin:
-• Hakkında tuttuğumuz kişisel verilere erişmek ve bir kopyasını istemek;
+• Senin hakkında tuttuğumuz kişisel verilere erişmek ve bir kopyasını istemek;
 • Yanlış veya eksik verileri düzeltmek;
 • Verilerini silmek (yukarıdaki Hesap Silme'ye bak);
 • Belirli işlemelere itiraz etmek veya kısıtlamak;
