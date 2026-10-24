@@ -109,8 +109,8 @@ describe('Politika sürümü — değişiklik sessizce geçemez', () => {
     const c = fs.readFileSync(CONTROLLER, 'utf-8');
     // `{ ...override, locale, ...politika }` — politika EN SONDA olmalı ki
     // Configuration satırındaki eski bir `policyVersion` üzerine yazmasın.
-    expect(c).toMatch(/\.\.\.override,\s*locale,\s*\.\.\.politika/);
-    expect(c).toMatch(/defaultDisclaimersFor\(locale\),\s*locale,\s*\.\.\.politika/);
+    expect(c).toMatch(/\.\.\.(?:platformaGore\()?override(?:, locale, platform\))?,\s*locale,\s*\.\.\.politika/);
+    expect(c).toMatch(/defaultDisclaimersFor\(locale\)(?:, locale, platform\))?,\s*locale,\s*\.\.\.politika/);
   });
 
   it('SÜRÜM POZİTİF TAMSAYI', () => {

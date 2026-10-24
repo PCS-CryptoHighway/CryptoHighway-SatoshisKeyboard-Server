@@ -7,6 +7,8 @@ import {
   DisclaimerOverride,
   DisclaimerPayload,
   defaultDisclaimersFor,
+  istemciPlatformu,
+  platformaGore,
 } from './disclaimer.config';
 import { POLICY_VERSION, POLICY_LAST_UPDATED } from './legal.route';
 
@@ -84,6 +86,8 @@ export const getDisclaimerHandler = async (
   try {
     // `resolveLocale` global mount (app.ts) — yoksa da EN'e düşer.
     const locale: 'en' | 'tr' = req.locale === 'tr' ? 'tr' : 'en';
+    // Blok 448: abonelik maddesi platforma göre (iOS'ta Google Play/Android geçmez).
+    const platform = istemciPlatformu(req.query, req.headers);
 
     const row = await prisma.configuration.findUnique({
       where: { key: DISCLAIMER_CONFIG_KEY },
@@ -109,13 +113,13 @@ export const getDisclaimerHandler = async (
     const override = overrideFor(row?.data, locale);
     if (override) {
       logger.debug('disclaimer.dynamic_hit', { key: DISCLAIMER_CONFIG_KEY, locale });
-      return res.status(200).json({ data: { ...override, locale, ...politika } });
+      return res.status(200).json({ data: { ...platformaGore(override, locale, platform), locale, ...politika } });
     }
 
     logger.debug('disclaimer.static_fallback', { locale });
     return res
       .status(200)
-      .json({ data: { ...defaultDisclaimersFor(locale), locale, ...politika } });
+      .json({ data: { ...platformaGore(defaultDisclaimersFor(locale), locale, platform), locale, ...politika } });
   } catch (error) {
     next(error);
   }

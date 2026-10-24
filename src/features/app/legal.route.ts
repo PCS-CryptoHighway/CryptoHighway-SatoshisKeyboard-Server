@@ -61,7 +61,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-10-22';
+const LAST_UPDATED = '2026-10-24';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -114,10 +114,24 @@ const LAST_UPDATED = '2026-10-22';
 // eklenmedi ya da düşmedi; EN değişmedi. v6'nın 10-07 §3 düzeltmesi gibi yazım sınıfı → sürüm
 // artmaz, tarih ve hash günceldir. Aynı turda feragatte aynı söz + «eşit seviye kurban» →
 // «aynı seviye feda» (KARAR 96 + 104 a); feragat hash'e girmez.
+// 2026-10-24 · v6 kalır — Blok 448 (Reader 10-22 hukuki metni orkestraya verdi; orkestra «ilerle»):
+// Gizlilik TR + Şartlar TR «combo/combolar» → «kombo/kombolar» (DERSLER KARAR 69 b + c; tr-kombo
+// nöbetinin üç hukuki istisnası kalktı). Şartlar §5 EN+TR'ye Android eşi eklendi: ödeme Google Play
+// hesabına, yönetim/iptal Google Play Store › Profil › Ödemeler ve abonelikler › Abonelikler. Tek
+// kaynak her platformda doğru söyler (KARAR 16 dersi: `/Users/Shared/Masters/ai-automation/
+// Live-Captions&Screens/AI Automation/5. Previous AI Awareness Cycles/AI Workshops/Weekly Workshop/
+// AI Agents/02-ALTYAZI.md` [990–1020 sn] «have one source of truth … from any platform»). Apple
+// maddeleri aynen; hiçbir hak, yükümlülük, veri kategorisi eklenmedi ya da düşmedi (Play'de iptal
+// zaten mümkündü, metin yalnız yolunu söylüyor) → yazım/açıklama sınıfı, sürüm artmaz; tarih ve
+// hash günceldir. Feragatte OFFLINE → ÇEVRİMDIŞI (KARAR 58 a); feragat hash'e girmez.
+// 2026-10-24 · v6 kalır — onay 103 SOR-1 (DERSLER KARAR 92 eki; orkestra local_a8e036a3): Gizlilik TR +
+// Şartlar TR hitabı «siz» → «sen» + 2. tekil emir (S6 Android maddesi dahil); başlık «GİZLİLİK HAKLARIN».
+// Hukuki anlam, madde sırası, satır sayısı ve EN aynen; üçüncü şahıs tanım cümleleri («Kullanıcı …») ve
+// gerçek çoğul yok/kalır. Hitap yazım sınıfı → sürüm artmaz; hash günceldir.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = 'dcc18c1eb175aab0';
+export const POLICY_CONTENT_HASH = '09eef57a4ed470a1';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -285,46 +299,46 @@ export const PRIVACY_TR: Section[] = [
     title: 'GİRİŞ',
     content: `CryptoHighway, kripto-ticaret TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler canlı piyasa verisiyle ve yalnızca sanal oyun-içi para birimiyle yapılır (Canlı veri · Sanal $). Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
 
-Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersiniz.`,
+Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersin.`,
   },
   {
     number: '2.',
     title: 'TOPLANAN VERİLER',
-    content: `Yalnızca oyunu çalıştırmak, ilerlemenizi kaydetmek ve uygulama-içi satın almaları işlemek için gereken verileri toplarız.
+    content: `Yalnızca oyunu çalıştırmak, ilerlemeni kaydetmek ve uygulama-içi satın almaları işlemek için gereken verileri toplarız.
 
 A. Hesap Kimliği
-• E-posta adresi ve hesabınızı oluşturup yönetmek ve giriş yapmanız için kullanılan benzersiz kullanıcı kimliği (UID).
-• Profiliniz için sağladığınız görünen ad gibi bilgiler.
+• E-posta adresi ve hesabını oluşturup yönetmek ve giriş yapman için kullanılan benzersiz kullanıcı kimliği (UID).
+• Profilin için sağladığın görünen ad gibi bilgiler.
 
 B. Oynanış Verileri
-• LFA (Laser Focus Again) skorları, combolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemeniz.
-• Oyun içi ticaret aktiviteniz ve sanal oyun-içi para bakiyeniz. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
+• LFA (Laser Focus Again) skorları, kombolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemen.
+• Oyun içi ticaret aktiviten ve sanal oyun-içi para bakiyen. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
 • Uygulama-içi ayarlar ve tercihler.
 
 C. Satın Alma Kayıtları
-• Hangi ürünün alındığı ve karşılığında verilen sanal fayda gibi uygulama-içi satın alma kayıtları. Satın almalar Apple tarafından StoreKit üzerinden işlenir; tam ödeme-kart bilgilerinizi asla almaz veya saklamayız.
+• Hangi ürünün alındığı ve karşılığında verilen sanal fayda gibi uygulama-içi satın alma kayıtları. Satın almalar Apple tarafından StoreKit üzerinden işlenir; tam ödeme-kart bilgilerini asla almaz veya saklamayız.
 
 D. Cihaz ve Push Token
 • Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan cihaz push bildirim token'ı ve ilgili cihaz tanımlayıcıları.
 
 E. Kullanım Analitiği (yalnızca birinci-parti)
-• Hangi ekranları görüntülediğiniz, hangi oyun özelliklerini kullandığınız, oturum tanımlayıcıları, uygulama sürümü ve platform gibi uygulama-içi kullanım olayları — kullanıcı kimliğinizle bağlantılı olarak.
+• Hangi ekranları görüntülediğin, hangi oyun özelliklerini kullandığın, oturum tanımlayıcıları, uygulama sürümü ve platform gibi uygulama-içi kullanım olayları — kullanıcı kimliğinle bağlantılı olarak.
 • Bu olaylar yalnızca kendi sunucularımıza gönderilir; oyunun nasıl oynandığını anlamak, oyun-içi ekonomiyi dengelemek, özellikleri geliştirmek ve sorunları düzeltmek için kullanılır.
-• Üçüncü taraf analitik, reklam veya izleme SDK'sı kullanmayız. Kullanım verileriniz asla satılmaz, veri simsarlarıyla paylaşılmaz ve sizi başka şirketlerin uygulamaları veya siteleri üzerinden izlemek için kullanılmaz.
+• Üçüncü taraf analitik, reklam veya izleme SDK'sı kullanmayız. Kullanım verilerin asla satılmaz, veri simsarlarıyla paylaşılmaz ve seni başka şirketlerin uygulamaları veya siteleri üzerinden izlemek için kullanılmaz.
 
 F. Anonim Tanı Kayıtları, İlk Oturum Ölçümü ve Uygulama Kararlılığı
 • Kayıt ya da giriş başarısız olduğunda uygulama kendi sunucumuza kısa bir teknik kayıt gönderir: hangi adımın başarısız olduğu, sabit bir hata kodu, HTTP durumu, uygulama ve iOS sürümü, dil.
-• Uygulama yalnız başarısızlığı değil, ilerlemeyi de kısa ve anonim kayıtlarla bildirir: uygulamanın açıldığı, giriş hunisinin hangi adımına girilip hangisinin geçildiği, tanıtım akışında kaçıncı sayfaya gelindiği, yasal uyarının gösterildiği ve kabul edildiği, rehberli turun kaçıncı adımına gelindiği, oyun ekranına ulaşıldığı ve bir odak (LFA) seansının özeti — kaç saniye sürdüğü, kaç dokunuş yapıldığı, en yüksek combo.
-• Bu kayıtlar ayrıca bir önceki oturumun temiz kapanıp kapanmadığını taşır. Temiz kapanmadıysa uygulama, ulaşılmış son adımı ve Objective-C istisnaları için yalnızca istisnanın sınıf adını gönderir — hata metnini ve yığın izini asla göndermez. iOS'un kendi MetricKit'i bir çöküş bildirdiğinde uygulama ayrıca, çöken satırı bulabilmemiz için kendi uygulama ikilimiz içindeki en fazla beş sayısal kod ofsetini gönderir (yalnızca sayılar — sembol yok, dosya adı yok, sistemden ya da başka uygulamalardan çerçeve yok); bu ofsetler kodu tanımlar, sizi değil. Uygulama kararlılığını üçüncü taraf bir çöküş raporlama SDK'sı olmadan bu şekilde ölçüyoruz.
-• Bu kayıtların hiçbiri hesap kimliği taşımaz ve hiçbiri size bağlanmaz. E-posta adresinizi, şifrenizi, adınızı, doğrulama kodunuzu, oyun-içi bakiyenizi, satın alma tutarınızı ya da sunucudan gelen metni asla içermez.
-• İçlerinde cihazınızda üretilen ve uygulamayı sildiğinizde kaybolan rastgele bir kurulum kimliği bulunur. Reklam kimliği değildir, donanım cihaz kimliği değildir.
-• Amacı: telefonunuzda başarısız olan bir kaydın bizim tarafımızdan görülebilmesi ve düzeltilebilmesi; ayrıca yeni bir oyuncunun ilk oturumda nerede takıldığını görebilmemiz. Bu kayıtlar yalnızca kendi sunucularımıza gönderilir.
+• Uygulama yalnız başarısızlığı değil, ilerlemeyi de kısa ve anonim kayıtlarla bildirir: uygulamanın açıldığı, giriş hunisinin hangi adımına girilip hangisinin geçildiği, tanıtım akışında kaçıncı sayfaya gelindiği, yasal uyarının gösterildiği ve kabul edildiği, rehberli turun kaçıncı adımına gelindiği, oyun ekranına ulaşıldığı ve bir odak (LFA) seansının özeti — kaç saniye sürdüğü, kaç dokunuş yapıldığı, en yüksek kombo.
+• Bu kayıtlar ayrıca bir önceki oturumun temiz kapanıp kapanmadığını taşır. Temiz kapanmadıysa uygulama, ulaşılmış son adımı ve Objective-C istisnaları için yalnızca istisnanın sınıf adını gönderir — hata metnini ve yığın izini asla göndermez. iOS'un kendi MetricKit'i bir çöküş bildirdiğinde uygulama ayrıca, çöken satırı bulabilmemiz için kendi uygulama ikilimiz içindeki en fazla beş sayısal kod ofsetini gönderir (yalnızca sayılar — sembol yok, dosya adı yok, sistemden ya da başka uygulamalardan çerçeve yok); bu ofsetler kodu tanımlar, seni değil. Uygulama kararlılığını üçüncü taraf bir çöküş raporlama SDK'sı olmadan bu şekilde ölçüyoruz.
+• Bu kayıtların hiçbiri hesap kimliği taşımaz ve hiçbiri sana bağlanmaz. E-posta adresini, şifreni, adını, doğrulama kodunu, oyun-içi bakiyeni, satın alma tutarını ya da sunucudan gelen metni asla içermez.
+• İçlerinde cihazında üretilen ve uygulamayı sildiğinde kaybolan rastgele bir kurulum kimliği bulunur. Reklam kimliği değildir, donanım cihaz kimliği değildir.
+• Amacı: telefonunda başarısız olan bir kaydın bizim tarafımızdan görülebilmesi ve düzeltilebilmesi; ayrıca yeni bir oyuncunun ilk oturumda nerede takıldığını görebilmemiz. Bu kayıtlar yalnızca kendi sunucularımıza gönderilir.
 
 G. Kurucu ön kayıt listesi (web sitesi formu)
-• Web sitemizdeki kurucu ön kayıt formuna e-posta adresinizi yazarsanız, kurucu koltuğunuzun sunucuda sayılabilmesi için o adresi, adresi doğruladığınız anı ve sayfanın hangi kanaldan açıldığını (örneğin "social" ya da "direct") saklarız.
+• Web sitemizdeki kurucu ön kayıt formuna e-posta adresini yazarsan, kurucu koltuğunun sunucuda sayılabilmesi için o adresi, adresi doğruladığın anı ve sayfanın hangi kanaldan açıldığını (örneğin "social" ya da "direct") saklarız.
 • Adres yalnızca şunun için kullanılır: bir doğrulama e-postası ve ardından kurucu koltuğu ile lansmanın kendisine ilişkin iletiler. Bülten, tanıtım ya da başka hiçbir amaçla kullanmayız; asla satmayız, paylaşmayız.
-• E-postayı doğrulamanız (gönderdiğimiz bağlantıya tıklamanız) rızanızdır. Rızanızı istediğiniz an aşağıdaki iletişim adresine yazarak geri çekebilirsiniz; kaydı sileriz. Hiç doğrulanmayan kayıtlar kendiliğinden sona erer.
-• Liste, kurucu hakkı lansmanda teslim edilene ya da siz kaydınızın silinmesini isteyene kadar tutulur — hangisi önce gelirse.
+• E-postayı doğrulaman (gönderdiğimiz bağlantıya tıklaman) rızandır. Rızanı istediğin an aşağıdaki iletişim adresine yazarak geri çekebilirsin; kaydı sileriz. Hiç doğrulanmayan kayıtlar kendiliğinden sona erer.
+• Liste, kurucu hakkı lansmanda teslim edilene ya da sen kaydının silinmesini isteyene kadar tutulur — hangisi önce gelirse.
 
 Kesin konum, rehber, fotoğraf veya sağlık verisi toplamayız ve üçüncü taraf reklam/izleme SDK'ları kullanmayız.`,
   },
@@ -332,14 +346,14 @@ Kesin konum, rehber, fotoğraf veya sağlık verisi toplamayız ve üçüncü ta
     number: '3.',
     title: 'VERİLERİN KULLANIM AMACI',
     content: `• Birinci-Parti Analitik: özelliklerin nasıl kullanıldığını anlamak, oyun-içi ekonomiyi dengelemek ve kararlılığı artırmak — yalnızca kendi sunucularımızda işlenir.
-• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, oyunu çalıştırmak ve ilerlemenizi oturumlar/cihazlar arasında kaydetmek.
-• Hesap Yönetimi: hesabınızı oluşturmak, kimliğinizi doğrulamak ve tercihlerinizi yönetmek.
+• Uygulama İşlevselliği: temel oyun özelliklerini sunmak, oyunu çalıştırmak ve ilerlemeni oturumlar/cihazlar arasında kaydetmek.
+• Hesap Yönetimi: hesabını oluşturmak, kimliğini doğrulamak ve tercihlerini yönetmek.
 • Satın Almalar: uygulama-içi satın almaları doğrulamak ve ilgili sanal fayda ile abonelik haklarını vermek.
-• Bildirimler: oynanış ve hesabınızla ilgili push bildirimleri göndermek.
+• Bildirimler: oynanış ve hesabınla ilgili push bildirimleri göndermek.
 • Güvenlik ve Bütünlük: oyunu korumak, hile ve istismarı önlemek, lider tablolarını adil tutmak.
-• Destek: taleplerinize ve önemli servis mesajlarına yanıt vermek.
+• Destek: taleplerine ve önemli servis mesajlarına yanıt vermek.
 
-Kişisel verilerinizi satmıyoruz.`,
+Kişisel verilerini satmıyoruz.`,
   },
   {
     number: '4.',
@@ -347,77 +361,77 @@ Kişisel verilerinizi satmıyoruz.`,
     content: `Verileri yalnızca Uygulamayı çalıştırmak için gerekli teknik hizmet sağlayıcılarla paylaşırız:
 • Google Firebase — hesap kimlik doğrulama ve push bildirim teslimi (https://policies.google.com/privacy).
 • Apple — tüm uygulama-içi satın almaları ve abonelikleri StoreKit ve App Store üzerinden işler (https://www.apple.com/legal/privacy/).
-• Barındırma / veritabanı altyapısı — backend'imiz (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerinizi saklar.
-• jsDelivr (içerik dağıtım ağı) — Uygulama, coin ikon görsellerini doğrudan bu açık CDN'den yükler. Hesap verisi gönderilmez; her web isteğinde olduğu gibi cihazınızın IP adresi sağlayıcıya görünür (https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
+• Barındırma / veritabanı altyapısı — backend'imiz (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerini saklar.
+• jsDelivr (içerik dağıtım ağı) — Uygulama, coin ikon görsellerini doğrudan bu açık CDN'den yükler. Hesap verisi gönderilmez; her web isteğinde olduğu gibi cihazının IP adresi sağlayıcıya görünür (https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 
 Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca yasa gerektirdiğinde veya haklarımızı, kullanıcıları ya da Uygulamanın bütünlüğünü korumak için veri açıklayabiliriz. Kişisel veriyi satmaz ve reklam ağlarıyla paylaşmayız.
 
-İade talepleri: bir uygulama-içi satın alma için iade talep ettiğinizde, Apple bize satın alınan içeriğin teslim edilip edilmediğini sorabilir. Bu durumda, iade kararına yardımcı olması için Apple ile sınırlı satın-alma bilgisi paylaşırız — satın alınan öğenin teslim durumu, hesabınızın yaklaşık yaş aralığı ve hesap durumu. Oynanış içeriğinizi, mesajlarınızı veya herhangi bir ödeme kartı bilgisini (bunlar hiçbir zaman elimizde olmaz) asla paylaşmayız ve bu bilgiyi çarpıtmayız. İade kararını her zaman Apple verir, biz değil.`,
+İade talepleri: bir uygulama-içi satın alma için iade talep ettiğinde, Apple bize satın alınan içeriğin teslim edilip edilmediğini sorabilir. Bu durumda, iade kararına yardımcı olması için Apple ile sınırlı satın-alma bilgisi paylaşırız — satın alınan öğenin teslim durumu, hesabının yaklaşık yaş aralığı ve hesap durumu. Oynanış içeriğini, mesajlarını veya herhangi bir ödeme kartı bilgisini (bunlar hiçbir zaman elimizde olmaz) asla paylaşmayız ve bu bilgiyi çarpıtmayız. İade kararını her zaman Apple verir, biz değil.`,
   },
   {
     number: '5.',
     title: 'VERİ SAKLAMA',
-    content: `Hesap ve oynanış verilerinizi, hesabınız aktif kaldığı sürece ve Uygulamayı sunmak için gerektiği kadar saklarız. Hesabınızı sildiğinizde, kişisel verileriniz sunucularımızdan kalıcı olarak silinir; yasal, vergisel veya muhasebe yükümlülüklerine uymak için tutmamız gereken sınırlı kayıtlar (örn. Apple tarafından işlenen satın alma özetleri) ile anlaşmazlıkların çözümü ve sözleşmelerin uygulanması için gerekenler hariç.
+    content: `Hesap ve oynanış verilerini, hesabın aktif kaldığı sürece ve Uygulamayı sunmak için gerektiği kadar saklarız. Hesabını sildiğinde, kişisel verilerin sunucularımızdan kalıcı olarak silinir; yasal, vergisel veya muhasebe yükümlülüklerine uymak için tutmamız gereken sınırlı kayıtlar (örn. Apple tarafından işlenen satın alma özetleri) ile anlaşmazlıkların çözümü ve sözleşmelerin uygulanması için gerekenler hariç.
 
 Ayrıntılı olarak:
 • Hesap silme ANINDA geçerli olur. Bekleme süresi yoktur ve geri alınamaz.
-• Satın alma kayıtları hesap kimliğiniz OLMADAN tutulur — yalnızca mağazanın kendi işlem referansı, tutar ve tarih kalır. Bu, Apple'dan gelen bir iadeyi eşleştirmeye yeter; satın almayı size geri götürmeye yetmez.
-• Bir satın almadan ücret alındığı hâlde ürün teslim edilmediyse, o kaydı çözülene kadar açık tutarız. Hesabınızı sildiğinizde kimliğiniz o kayıttan çıkarılır; mağaza işlem referansı, ücretin mutabakatı yapılabilsin diye kalır.
-• İlerleme grafiklerinizi çizmek için kullanılan net değer anlık görüntüleri 90 gün sonra silinir.
-• Oynanış günlükleri ve kendi analitiğimiz yalnızca hesabınız yaşadığı sürece durur — hesabınızı silmek onları da siler.
+• Satın alma kayıtları hesap kimliğin OLMADAN tutulur — yalnızca mağazanın kendi işlem referansı, tutar ve tarih kalır. Bu, Apple'dan gelen bir iadeyi eşleştirmeye yeter; satın almayı sana geri götürmeye yetmez.
+• Bir satın almadan ücret alındığı hâlde ürün teslim edilmediyse, o kaydı çözülene kadar açık tutarız. Hesabını sildiğinde kimliğin o kayıttan çıkarılır; mağaza işlem referansı, ücretin mutabakatı yapılabilsin diye kalır.
+• İlerleme grafiklerini çizmek için kullanılan net değer anlık görüntüleri 90 gün sonra silinir.
+• Oynanış günlükleri ve kendi analitiğimiz yalnızca hesabın yaşadığı sürece durur — hesabını silmek onları da siler.
 • Bir hesaptaki anti-cheat işareti süreli DEĞİLDİR. Kaldırılana ya da hesap silinene kadar durur.
 • İşaretin yanında onu hangi kuralın koyduğu da saklanır; uygulama bir koşunun neden sıralamaya girmediğini bu sayede söyleyebiliyor. Bu sebep 7 gün tutulur ve işaret kalktığı anda silinir.`,
   },
   {
     number: '6.',
     title: 'HESAP SİLME',
-    content: `Hesabınızı istediğiniz zaman doğrudan Uygulama içinden silebilirsiniz:
-• Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" yolunu açın, ardından "Hesabı Sil"i seçin, onaylayın ve yeniden kimlik doğrulayın.
-• Bunu onaylamak, hesabınızı ve ilişkili kişisel/oynanış verilerini sunucularımızdan kalıcı olarak siler.
-• 5. bölümde belirtilen tek istisna: satın almalarınızın özeti (Apple tarafından verilen işlem kimlikleri, tutar, tarih) muhasebe ve iade yükümlülükleri için saklanır. Bu kayıt sizinle olan bağından ARINDIRILIR — hesap kimliğiniz onunla birlikte saklanmaz ve ondan türetilemez.
+    content: `Hesabını istediğin zaman doğrudan Uygulama içinden silebilirsin:
+• Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" yolunu aç, ardından "Hesabı Sil"i seç, onayla ve yeniden kimlik doğrula.
+• Bunu onaylamak, hesabını ve ilişkili kişisel/oynanış verilerini sunucularımızdan kalıcı olarak siler.
+• 5. bölümde belirtilen tek istisna: satın almalarının özeti (Apple tarafından verilen işlem kimlikleri, tutar, tarih) muhasebe ve iade yükümlülükleri için saklanır. Bu kayıt seninle olan bağından ARINDIRILIR — hesap kimliğin onunla birlikte saklanmaz ve ondan türetilemez.
 
-Uygulamaya erişemiyorsanız, hesabınıza bağlı e-posta adresinden ${SUPPORT_EMAIL} adresine yazarak da silme talep edebilirsiniz.
+Uygulamaya erişemiyorsan, hesabına bağlı e-posta adresinden ${SUPPORT_EMAIL} adresine yazarak da silme talep edebilirsin.
 
-Not: uygulama-içi abonelikler Apple Kimliğiniz üzerinden yönetilir. Hesabınızı silmek aktif bir aboneliği otomatik iptal etmez — abonelikleri cihazınızın App Store ayarlarından yönetin veya iptal edin.`,
+Not: uygulama-içi abonelikler Apple Kimliğin üzerinden yönetilir. Hesabını silmek aktif bir aboneliği otomatik iptal etmez — abonelikleri cihazının App Store ayarlarından yönet veya iptal et.`,
   },
   {
     number: '7.',
     title: 'ÇOCUKLAR VE YAŞ SINIRI',
-    content: `CryptoHighway, sanal parayla ticaret / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsanız ${SUPPORT_EMAIL} adresinden bize ulaşın, sileceğiz.`,
+    content: `CryptoHighway, sanal parayla ticaret / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsan ${SUPPORT_EMAIL} adresinden bize ulaş, sileceğiz.`,
   },
   {
     number: '8.',
     title: 'ULUSLARARASI VERİ AKTARIMLARI',
-    content: `Türkiye merkezliyiz ve hizmet sağlayıcılarımız (Google Firebase ve Apple dahil) verileri başka ülkelerdeki sunucularda işleyip saklayabilir. Bunun sonucunda verileriniz, veri-koruma yasaları kendi ülkenizinkinden farklı olabilecek ülkelere aktarılabilir, oralarda saklanıp işlenebilir. Gerektiğinde bu tür aktarımlar için uygun güvenceler uygularız.`,
+    content: `Türkiye merkezliyiz ve hizmet sağlayıcılarımız (Google Firebase ve Apple dahil) verileri başka ülkelerdeki sunucularda işleyip saklayabilir. Bunun sonucunda verilerin, veri-koruma yasaları kendi ülkeninkinden farklı olabilecek ülkelere aktarılabilir, oralarda saklanıp işlenebilir. Gerektiğinde bu tür aktarımlar için uygun güvenceler uygularız.`,
   },
   {
     number: '9.',
     title: 'GÜVENLİK',
-    content: `Verilerinizi korumak için, aktarım sırasında şifreli iletim (HTTPS/TLS) ile birlikte sunucularımızda saklanan veriler için erişim kontrolleri ve kimlik doğrulama önlemleri dahil endüstri standardı güvenlik önlemleri kullanırız. Ancak hiçbir iletim veya saklama yöntemi tamamen güvenli değildir ve mutlak güvenliği garanti edemeyiz. Lütfen hesap bilgilerinizi gizli tutun.`,
+    content: `Verilerini korumak için, aktarım sırasında şifreli iletim (HTTPS/TLS) ile birlikte sunucularımızda saklanan veriler için erişim kontrolleri ve kimlik doğrulama önlemleri dahil endüstri standardı güvenlik önlemleri kullanırız. Ancak hiçbir iletim veya saklama yöntemi tamamen güvenli değildir ve mutlak güvenliği garanti edemeyiz. Lütfen hesap bilgilerini gizli tut.`,
   },
   {
     number: '10.',
-    title: 'GİZLİLİK HAKLARINIZ',
-    content: `Yaşadığınız yere bağlı olarak şu haklara sahip olabilirsiniz:
-• Hakkınızda tuttuğumuz kişisel verilere erişmek ve bir kopyasını istemek;
+    title: 'GİZLİLİK HAKLARIN',
+    content: `Yaşadığın yere bağlı olarak şu haklara sahip olabilirsin:
+• Senin hakkında tuttuğumuz kişisel verilere erişmek ve bir kopyasını istemek;
 • Yanlış veya eksik verileri düzeltmek;
-• Verilerinizi silmek (yukarıdaki Hesap Silme'ye bakın);
+• Verilerini silmek (yukarıdaki Hesap Silme'ye bak);
 • Belirli işlemelere itiraz etmek veya kısıtlamak;
-• Bize sağladığınız verilerin taşınabilirliğini istemek;
-• İşleme rızaya dayalıysa rızanızı geri çekmek; ve
-• Yerel veri-koruma otoritenize şikayette bulunmak (Türkiye'de Kişisel Verileri Koruma Kurumu, KVKK Kurumu).
+• Bize sağladığın verilerin taşınabilirliğini istemek;
+• İşleme rızaya dayalıysa rızanı geri çekmek; ve
+• Yerel veri-koruma otoritene şikayette bulunmak (Türkiye'de Kişisel Verileri Koruma Kurumu, KVKK Kurumu).
 
-Bu haklardan herhangi birini kullanmak için ${SUPPORT_EMAIL} adresinden bize ulaşın. İlgili mevzuatın gerektirdiği süre içinde yanıt veririz.`,
+Bu haklardan herhangi birini kullanmak için ${SUPPORT_EMAIL} adresinden bize ulaş. İlgili mevzuatın gerektirdiği süre içinde yanıt veririz.`,
   },
   {
     number: '11.',
     title: 'POLİTİKA DEĞİŞİKLİKLERİ',
-    content: `Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Önemli değişiklikler yaptığımızda, bu sayfanın üstündeki "Son Güncelleme" tarihini güncelleriz ve uygun olduğunda Uygulama içinde sizi bilgilendiririz. Güncelleme sonrası Uygulamayı kullanmaya devam etmeniz, revize edilmiş politikayı kabul ettiğiniz anlamına gelir.`,
+    content: `Bu Gizlilik Politikasını zaman zaman güncelleyebiliriz. Önemli değişiklikler yaptığımızda, bu sayfanın üstündeki "Son Güncelleme" tarihini güncelleriz ve uygun olduğunda Uygulama içinde seni bilgilendiririz. Güncelleme sonrası Uygulamayı kullanmaya devam etmen, revize edilmiş politikayı kabul ettiğin anlamına gelir.`,
   },
   {
     number: '12.',
     title: 'İLETİŞİM',
-    content: `Gizlilik ile ilgili sorularınız için:
+    content: `Gizlilik ile ilgili soruların için:
 
 Şirket Ünvanı: ${COMPANY_LEGAL_NAME}
 E-posta: ${SUPPORT_EMAIL}
@@ -473,6 +487,7 @@ An in-app purchase grants only a limited, revocable, non-transferable license to
 • The subscription automatically renews at the price and interval shown on the App Store unless auto-renew is turned off at least 24 hours before the end of the current period.
 • Your Apple Account is charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
 • You can manage or cancel your subscription, and turn off auto-renewal, at any time in your device's Settings → Apple Account → Subscriptions. Cancellation takes effect at the end of the current billing period.
+• On Android, payment is charged to your Google Play account. You can manage or cancel your subscription, and turn off auto-renewal, at any time in the Google Play Store app → Profile → Payments & subscriptions → Subscriptions. Cancellation takes effect at the end of the current billing period.
 • Subscription benefits are virtual in-game content only and have no real-world monetary value. Virtual $ is never included in any subscription.`,
   },
   {
@@ -551,24 +566,24 @@ export const TERMS_TR: Section[] = [
   {
     number: '1.',
     title: 'KABUL VE TARAFLAR',
-    content: `Bu Kullanım Şartları ("Şartlar"), sizinle ${COMPANY_LEGAL_NAME} ("Şirket") arasında, CryptoHighway mobil uygulamasının ("Uygulama" veya "Hizmet") geliştiricisi ve işletmecisi olarak bağlayıcı bir anlaşma oluşturur. Uygulamayı indirerek, kurarak, hesap oluşturarak veya başka şekilde kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunuzu, anladığınızı ve kabul ettiğinizi beyan edersiniz.
+    content: `Bu Kullanım Şartları ("Şartlar"), seninle ${COMPANY_LEGAL_NAME} ("Şirket") arasında, CryptoHighway mobil uygulamasının ("Uygulama" veya "Hizmet") geliştiricisi ve işletmecisi olarak bağlayıcı bir anlaşma oluşturur. Uygulamayı indirerek, kurarak, hesap oluşturarak veya başka şekilde kullanarak; bu Şartları ve Gizlilik Politikamızı okuduğunu, anladığını ve kabul ettiğini beyan edersin.
 
-İlk açılışta Uygulama ayrıca, oynamadan önce kabul etmeniz gereken zorunlu bir uygulama-içi bildirim (İngilizce ve Türkçe) sunar. Bu Şartlar o bildirimi kapsar ve onunla tutarlıdır. Kabul etmiyorsanız Uygulamayı kullanmayın.`,
+İlk açılışta Uygulama ayrıca, oynamadan önce kabul etmen gereken zorunlu bir uygulama-içi bildirim (İngilizce ve Türkçe) sunar. Bu Şartlar o bildirimi kapsar ve onunla tutarlıdır. Kabul etmiyorsan Uygulamayı kullanma.`,
   },
   {
     number: '2.',
     title: 'UYGUNLUK (17+)',
-    content: `Uygulama, sanal parayla ticaret ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısınız. Uygulamayı kullanarak 17 yaş veya üzeri olduğunuzu ve bu Şartlara girmeye yasal olarak yetkili olduğunuzu beyan edersiniz. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsanız, geçerli yerel yasalara uymaktan siz sorumlusunuz.`,
+    content: `Uygulama, sanal parayla ticaret ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısın. Uygulamayı kullanarak 17 yaş veya üzeri olduğunu ve bu Şartlara girmeye yasal olarak yetkili olduğunu beyan edersin. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsan, geçerli yerel yasalara uymaktan sen sorumlusun.`,
   },
   {
     number: '3.',
     title: 'HİZMETİN TANIMI (CANLI VERİ · SANAL $)',
-    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); combolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
+    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); kombolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
 
 • Canlı veri, sanal para. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
-• Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabınızı bağladığınızda bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
+• Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
-• Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi size gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket sizin adınıza gerçek kripto para tutmaz.
+• Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi sana gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket senin adına gerçek kripto para tutmaz.
 • Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir takasın hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
   },
   {
@@ -588,28 +603,29 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
     title: 'AUTO-RENEWABLE (OTOMATİK YENİLENEN) ABONELİKLER',
     content: `Uygulama; oyun-içi Gold, teçhizat ve eşya gibi sanal içerik ile birlikte abonelik geçerli olduğu sürece aktif kalan sürekli pasif oyun-içi bonuslar sağlayan otomatik yenilenen abonelikler (Basic, Premium, Pro, Ultimate) sunar. Bu içeriğin tamamı sanaldır ve gerçek dünya parasal değeri yoktur. Aşağıdaki açıklama geçerlidir:
 
-• Ödeme, satın alma onayında Apple Hesabınıza tahsil edilir.
+• Ödeme, satın alma onayında Apple Hesabına tahsil edilir.
 • Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.
-• Apple Hesabınız, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
-• Aboneliğinizi ve otomatik yenilemeyi istediğiniz zaman cihazınızın Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsiniz. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
+• Apple Hesabın, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
+• Aboneliğini ve otomatik yenilemeyi istediğin zaman cihazının Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsin. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
+• Android'de ödeme Google Play hesabına tahsil edilir. Aboneliğini ve otomatik yenilemeyi istediğin zaman Google Play Store uygulamasında Profil → Ödemeler ve abonelikler → Abonelikler bölümünden yönetebilir veya iptal edebilirsin. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
 • Abonelik faydaları yalnızca sanal oyun-içi içeriktir ve gerçek dünya parasal değeri yoktur. Sanal $ hiçbir aboneliğe dahil değildir.`,
   },
   {
     number: '6.',
     title: 'LİSANS VE APPLE STANDART EULA',
-    content: `Bu Şartlara tabi olarak Şirket; size, sahip olduğunuz veya kontrol ettiğiniz Apple markalı cihazlarda, yalnızca kişisel, ticari olmayan eğlence amacıyla Uygulamayı indirip kullanmanız için sınırlı, kişisel, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir. Yasanın izin verdiği haller dışında Uygulamayı kopyalayamaz, değiştiremez, tersine mühendislik yapamaz, dağıtamaz veya türev çalışmalar oluşturamazsınız.
+    content: `Bu Şartlara tabi olarak Şirket; sana, sahip olduğun veya kontrol ettiğin Apple markalı cihazlarda, yalnızca kişisel, ticari olmayan eğlence amacıyla Uygulamayı indirip kullanman için sınırlı, kişisel, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir. Yasanın izin verdiği haller dışında Uygulamayı kopyalayamaz, değiştiremez, tersine mühendislik yapamaz, dağıtamaz veya türev çalışmalar oluşturamazsın.
 
-Bu Uygulama size satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı kullanımınız Apple'ın Lisanslı Uygulama Son Kullanıcı Lisans Sözleşmesi'ne (Standart EULA) tabidir: ${APPLE_EULA_URL}. Bu Şartlar ile Apple Standart EULA'nın birlikte geçerli olduğu durumlarda bu Şartlar Apple Standart EULA'yı tamamlar; Apple Standart EULA'nın ele aldığı konularda çelişki olursa Apple Standart EULA geçerlidir. Apple'ın bu Şartların tarafı olmadığını, Uygulamadan veya içeriğinden sorumlu olmadığını ve Apple'ın bu Şartları uygulama hakkına sahip üçüncü taraf lehdarı olduğunu kabul edersiniz.`,
+Bu Uygulama sana satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı kullanımın Apple'ın Lisanslı Uygulama Son Kullanıcı Lisans Sözleşmesi'ne (Standart EULA) tabidir: ${APPLE_EULA_URL}. Bu Şartlar ile Apple Standart EULA'nın birlikte geçerli olduğu durumlarda bu Şartlar Apple Standart EULA'yı tamamlar; Apple Standart EULA'nın ele aldığı konularda çelişki olursa Apple Standart EULA geçerlidir. Apple'ın bu Şartların tarafı olmadığını, Uygulamadan veya içeriğinden sorumlu olmadığını ve Apple'ın bu Şartları uygulama hakkına sahip üçüncü taraf lehdarı olduğunu kabul edersin.`,
   },
   {
     number: '7.',
     title: 'İADELER',
-    content: `Tüm uygulama-içi satın almalar ve abonelikler Apple tarafından işlenir. İadeler yalnızca Apple tarafından, Apple'ın App Store iade politikasına göre yürütülür. Şirket ödemeleri doğrudan işlemez ve kendi inisiyatifiyle ayrı nakit iadesi yapmaz. İade talep etmek için Apple'ın "Report a Problem" sayfasını (https://reportaproblem.apple.com) kullanın veya Apple Destek'e başvurun.`,
+    content: `Tüm uygulama-içi satın almalar ve abonelikler Apple tarafından işlenir. İadeler yalnızca Apple tarafından, Apple'ın App Store iade politikasına göre yürütülür. Şirket ödemeleri doğrudan işlemez ve kendi inisiyatifiyle ayrı nakit iadesi yapmaz. İade talep etmek için Apple'ın "Report a Problem" sayfasını (https://reportaproblem.apple.com) kullan veya Apple Destek'e başvur.`,
   },
   {
     number: '8.',
     title: 'KABUL EDİLEBİLİR KULLANIM',
-    content: `Uygulamayı yalnızca amaçlanan eğlence ve odak-antrenman amaçlarıyla kullanmayı kabul edersiniz; hesap bilgilerinizin güvenliğinden ve hesabınız üzerinden yapılan işlemlerden siz sorumlusunuz. Şunları yapmayacağınızı kabul edersiniz:
+    content: `Uygulamayı yalnızca amaçlanan eğlence ve odak-antrenman amaçlarıyla kullanmayı kabul edersin; hesap bilgilerinin güvenliğinden ve hesabın üzerinden yapılan işlemlerden sen sorumlusun. Şunları yapmayacağını kabul edersin:
 • Haksız avantaj sağlamak veya normal oynanışı bozmak için açık, hile, bot, script veya otomasyon kullanmak;
 • Oyun verilerini, bakiyeleri veya oyun-içi ekonomiyi manipüle etmek, kurcalamak veya değiştirmeye çalışmak;
 • Oyun-içi sanal para veya eşyaları (Gold veya sanal $ gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
@@ -620,14 +636,14 @@ Bu Uygulama size satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı ku
   {
     number: '9.',
     title: 'HESABIN ASKIYA ALINMASI VE FESİH',
-    content: `Oyunun ve topluluğunun bütünlüğünü korumak için; bu Şartları ihlal ettiğinizi veya diğer oyunculara ya da Hizmete zarar veren bir davranışta bulunduğunuzu makul şekilde tespit edersek, Uygulamaya veya belirli özelliklere erişiminizi askıya alabilir, kısıtlayabilir veya sonlandırabiliriz. Bir ihlal tespit edildiğinde, hesabı askıya alabilir ve etkilenen oyun-içi eşyalara erişimi kaldırabilir veya iptal edebiliriz.
+    content: `Oyunun ve topluluğunun bütünlüğünü korumak için; bu Şartları ihlal ettiğini veya diğer oyunculara ya da Hizmete zarar veren bir davranışta bulunduğunu makul şekilde tespit edersek, Uygulamaya veya belirli özelliklere erişimini askıya alabilir, kısıtlayabilir veya sonlandırabiliriz. Bir ihlal tespit edildiğinde, hesabı askıya alabilir ve etkilenen oyun-içi eşyalara erişimi kaldırabilir veya iptal edebiliriz.
 
-Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya parasal değeri taşımadığından, bu tür bir askıya alma veya kaldırma size tazminat hakkı vermez. Ayrıca istediğiniz zaman Uygulamayı kullanmayı bırakıp hesabınızı silebilirsiniz (bkz. Bölüm 10). Nitelikleri gereği fesihten sonra geçerli kalması gereken hükümler — feragatler, sorumluluk sınırı ve uygulanacak hukuk dahil — geçerliliğini sürdürür.`,
+Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya parasal değeri taşımadığından, bu tür bir askıya alma veya kaldırma sana tazminat hakkı vermez. Ayrıca istediğin zaman Uygulamayı kullanmayı bırakıp hesabını silebilirsin (bkz. Bölüm 10). Nitelikleri gereği fesihten sonra geçerli kalması gereken hükümler — feragatler, sorumluluk sınırı ve uygulanacak hukuk dahil — geçerliliğini sürdürür.`,
   },
   {
     number: '10.',
     title: 'HESAP SİLME',
-    content: `Hesabınızı istediğiniz zaman Uygulama içinden, Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" → "Hesabı Sil" yoluyla kalıcı olarak silebilirsiniz. Hesap silme; yasal, muhasebe, güvenlik veya dolandırıcılık-önleme amaçlarıyla tutmamız gereken sınırlı kayıtlar ile rutin döngüde temizlenen yedekler hariç, ilişkili hesap ve oynanış verilerinizi aktif sistemlerimizden kaldıran tam bir veri cascade'i tetikler. Hesabınızı silmek, Uygulamaya ve onunla ilişkili sanal para veya eşyalara erişiminizi sonlandırır; bunlar (gerçek dünya değeri olmayan sanal içerik olarak) iade veya kurtarma kapsamında değildir.`,
+    content: `Hesabını istediğin zaman Uygulama içinden, Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" → "Hesabı Sil" yoluyla kalıcı olarak silebilirsin. Hesap silme; yasal, muhasebe, güvenlik veya dolandırıcılık-önleme amaçlarıyla tutmamız gereken sınırlı kayıtlar ile rutin döngüde temizlenen yedekler hariç, ilişkili hesap ve oynanış verilerini aktif sistemlerimizden kaldıran tam bir veri cascade'i tetikler. Hesabını silmek, Uygulamaya ve onunla ilişkili sanal para veya eşyalara erişimini sonlandırır; bunlar (gerçek dünya değeri olmayan sanal içerik olarak) iade veya kurtarma kapsamında değildir.`,
   },
   {
     number: '11.',
@@ -639,22 +655,22 @@ Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya pa
   {
     number: '12.',
     title: 'SORUMLULUĞUN SINIRLANDIRILMASI',
-    content: `Geçerli yasanın izin verdiği azami ölçüde Şirket ile yöneticileri, çalışanları ve bağlı kuruluşları; Uygulamayı kullanmanızdan (veya kullanamamanızdan) doğan ya da bununla ilgili dolaylı, arızi, özel, sonuçsal, cezai veya örnek nitelikte zararlardan ya da veri kaybı, sanal para veya sanal eşya kaybı, kâr kaybı veya itibar kaybından sorumlu olmayacaktır. Sanal para birimleri ve eşyalar gerçek dünya parasal değeri taşımadığından, sanal içeriğin kaybı, kaldırılması veya bozulmasının parasal değeri olmadığını kabul edersiniz. Bu Şartlardaki hiçbir hüküm, geçerli yasa uyarınca hariç tutulamayan veya sınırlandırılamayan sorumluluğu hariç tutmaz veya sınırlamaz.`,
+    content: `Geçerli yasanın izin verdiği azami ölçüde Şirket ile yöneticileri, çalışanları ve bağlı kuruluşları; Uygulamayı kullanmandan (veya kullanamamandan) doğan ya da bununla ilgili dolaylı, arızi, özel, sonuçsal, cezai veya örnek nitelikte zararlardan ya da veri kaybı, sanal para veya sanal eşya kaybı, kâr kaybı veya itibar kaybından sorumlu olmayacaktır. Sanal para birimleri ve eşyalar gerçek dünya parasal değeri taşımadığından, sanal içeriğin kaybı, kaldırılması veya bozulmasının parasal değeri olmadığını kabul edersin. Bu Şartlardaki hiçbir hüküm, geçerli yasa uyarınca hariç tutulamayan veya sınırlandırılamayan sorumluluğu hariç tutmaz veya sınırlamaz.`,
   },
   {
     number: '13.',
     title: 'UYGULANACAK HUKUK',
-    content: `Bu Şartlar, Türkiye Cumhuriyeti yasalarına tabidir ve bunlara göre yorumlanır. Bu Şartlardan veya Uygulamadan doğan ya da bunlarla ilgili anlaşmazlıkların çözümünde, ikamet ettiğiniz ülkenin yasaları uyarınca sahip olabileceğiniz zorunlu tüketici-koruma haklarına halel gelmeksizin, Türkiye'nin İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.`,
+    content: `Bu Şartlar, Türkiye Cumhuriyeti yasalarına tabidir ve bunlara göre yorumlanır. Bu Şartlardan veya Uygulamadan doğan ya da bunlarla ilgili anlaşmazlıkların çözümünde, ikamet ettiğin ülkenin yasaları uyarınca sahip olabileceğin zorunlu tüketici-koruma haklarına halel gelmeksizin, Türkiye'nin İstanbul Mahkemeleri ve İcra Daireleri yetkilidir.`,
   },
   {
     number: '14.',
     title: 'ŞARTLARDAKİ DEĞİŞİKLİKLER',
-    content: `Uygulamadaki değişiklikleri, uygulamalarımızı veya yasal gereklilikleri yansıtmak için bu Şartları zaman zaman güncelleyebiliriz. Önemli değişiklikler yaptığımızda yukarıdaki "Son Güncelleme" tarihini güncelleriz ve uygun olduğunda Uygulama içinde bildirim sağlarız. Değişiklikler yürürlüğe girdikten sonra Uygulamayı kullanmaya devam etmeniz, revize edilmiş Şartları kabul ettiğiniz anlamına gelir. Değişiklikleri kabul etmiyorsanız lütfen Uygulamayı kullanmayı bırakın ve hesabınızı silin.`,
+    content: `Uygulamadaki değişiklikleri, uygulamalarımızı veya yasal gereklilikleri yansıtmak için bu Şartları zaman zaman güncelleyebiliriz. Önemli değişiklikler yaptığımızda yukarıdaki "Son Güncelleme" tarihini güncelleriz ve uygun olduğunda Uygulama içinde bildirim sağlarız. Değişiklikler yürürlüğe girdikten sonra Uygulamayı kullanmaya devam etmen, revize edilmiş Şartları kabul ettiğin anlamına gelir. Değişiklikleri kabul etmiyorsan lütfen Uygulamayı kullanmayı bırak ve hesabını sil.`,
   },
   {
     number: '15.',
     title: 'İLETİŞİM',
-    content: `Uygulama veya bu Şartlarla ilgili destek, soru ve şikayetleriniz için:
+    content: `Uygulama veya bu Şartlarla ilgili destek, soru ve şikayetlerin için:
 
 Şirket Ünvanı: ${COMPANY_LEGAL_NAME}
 E-posta: ${SUPPORT_EMAIL}
