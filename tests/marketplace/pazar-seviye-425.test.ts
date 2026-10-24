@@ -27,8 +27,6 @@ import { createMemoryCore } from '../../src/features/memoryCore/memoryCore.servi
 import { createStoreItem } from '../../src/features/store/item/store.item.service';
 import { createMarketDeployment, marketSell } from '../../src/features/marketplace/deployment/market.deployment.service';
 import { matchOrder } from '../../src/features/marketplace/engine/matching.engine';
-import { refineItem } from '../../src/features/refinement/refinement.service';
-import { applyMutation } from '../../src/features/memoryCore/economy.service';
 import { setSecureContext } from '../../src/core/config/context';
 import { SEVIYELI_ILAN_METNI, SEVIYELI_ILAN_METNI_TR } from '../../src/features/store/item/seviye.rules';
 import { PAZAR_425_ONAYLI, PAZAR_425_ONAYSIZ } from './pazar-seviye-425.defter';
@@ -38,7 +36,6 @@ const t0 = Date.now();
 const U = (k: string) => `p425${k}${t0}`.slice(0, 20);
 const A = U('a'), B = U('b'), C = U('c'), D = U('d');
 const HERKES = [A, B, C, D];
-let fon = 0;
 
 async function kullanici(id: string) {
   await prisma.user.create({
@@ -244,18 +241,9 @@ describe('KARAR 130 (c) — stok tutmayan karşı emir pazarı kilitleyemez', ()
     const s0 = await satir(A, 0, 1, 'EARNED', 'EARNED_DROP');
     await ilan(A, s0.id, '10');
     const zehirli = await prisma.marketDeployment.findFirstOrThrow({ where: { userId: A } });
-    // (b) 425b'ye kadar Reforge rezervi görmüyor: satırı gerçek yoldan kaçır.
-    const scroll = await item('REFINEMENT_COPY_SCROLL', true);
-    await prisma.userItem.create({ data: { userId: A, itemId: scroll.id, level: 0, quantity: 1, origin: 'EARNED', acquisition: 'EARNED_DROP' } });
-    fon += 1;
-    await applyMutation({ userId: A, kind: 'GENERIC_REWARD', source: 'GAMEPLAY', deltaP1x: 5_000_000_000, idempotencyKey: `p425-${A}-${fon}`, description: 'blok 425' } as never);
-    const gold = await item('GOLD', true);
-    await prisma.userItem.upsert({
-      where: { user_item_unique_user_item: { userId: A, itemId: gold.id, level: 0 } },
-      create: { userId: A, itemId: gold.id, level: 0, quantity: 10, origin: 'EARNED', acquisition: 'UNKNOWN' },
-      update: { quantity: { increment: 10 } },
-    });
-    await refineItem(A, { userItemId: s0.id, useCopyScroll: true } as never);
+    // 425b (KARAR 130 b) Reforge'u ve aktarımı artık reddediyor (`pazar-rezerv-425b.test.ts` B1/K1).
+    // Savunma, kapının görmediği bir yolu sınar: satır silinir, rezervasyon Cascade ile gider (ölçüm 424 R1'in izi).
+    await prisma.userItem.delete({ where: { id: s0.id } });
     expect(await rm(A, 0)).toBeNull();
 
     const d0 = await satir(D, 0, 1, 'EARNED', 'EARNED_DROP');

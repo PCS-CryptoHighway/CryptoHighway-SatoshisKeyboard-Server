@@ -10,6 +10,7 @@ import type { ItemAcquisition } from '../user/item/kazanim';
 import { ITEM_BLUEPRINTS } from '../items/item.blueprint';
 import { getActiveReforgeTrial, consumeReforgeTrialUseTx } from '../trial/trial.service';
 import { seferAcikKapisi } from '../sefer/sefer.service';
+import { pazarRezervKapisi } from '../user/item/rezerv.kapisi';
 
 // ─── Tier Boundaries ─────────────────────────────────────────────────────────
 // GÖRÜNÜRLÜK AÇILDI (2026-08-22) — DEĞERLERE DOKUNULMADI. Tier sınırları
@@ -191,6 +192,7 @@ export function calcBaseChance(level: number): number {
 const burnItem = async (tx: any, itemId: string, qty = 1, sahipUserId?: string) => {
   // KARAR 126 b: yoldaki parça feda edilmez / yakılmaz (son kopyada satır silinir ve Cascade seferi de silerdi).
   await seferAcikKapisi(tx, itemId);
+  await pazarRezervKapisi(tx, itemId, qty); // KARAR 130 b: ilandaki kopya feda edilmez / yakılmaz
   // KARAR 67: yakılan kopya bir rozet pasifinin SON kopyası olabilir → LFA
   // etki önbelleği düşer ki pasif bir sonraki tap'te uyusun. Sahip ÇAĞIRANDAN
   // gelir (okuma yok: guard ile yazım aynı ifadede kalır, §9b-3).
@@ -242,6 +244,9 @@ export const refineItem = async (
         'NOT_REFINEABLE',
       );
     }
+
+    // KARAR 130 b: ilandaki hedef zarın ÖNÜNDE reddedilir — yalnız başarıda yakılır, sonuç zara bağlı kalmasın.
+    await pazarRezervKapisi(tx, targetItem.id, 1);
 
     const currentLevel = targetItem.level;
 

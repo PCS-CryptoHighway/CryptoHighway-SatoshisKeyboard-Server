@@ -18,6 +18,7 @@ import { ErrorCode, HttpError, oyuncuHatasi } from '../../../core/types/error';
 import prisma from '../../../core/config/db';
 import { ItemAcquisition } from './kazanim';
 import { kazanimIziniYukselt } from './kazanim.db';
+import { aktifRezerv, pazarRezervKapisi } from './rezerv.kapisi';
 import { reserveItemCommandSchema, transferItemCommandSchema } from './user.item.schema';
 import { TxOnly, Tx } from '../../../core/config/db';
 import { syncBadgeOnEquipChange } from '../../v3-badge/badge.service';
@@ -355,28 +356,9 @@ export const getUserItemById = async (
       );
     }
 
-    // aktif rezervleri topla (Eski Store sistemi)
-    const storeHoldAgg = await db.userItemReservation.aggregate({
-      where: { userItemId, status: UserItemReservationStatus.ACTIVE },
-      _sum: { quantity: true, consumedQuantity: true },
-    });
-
-    // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
-    const marketHoldAgg = await db.marketItemReservation.aggregate({
-      where: { userItemId, status: MarketItemReservationStatus.ACTIVE },
-      _sum: { quantity: true, consumedQuantity: true, quantityE8: true, consumedQuantityE8: true },
-    });
-
-    const storeHold = Math.max(
-      (storeHoldAgg._sum.quantity ?? 0) - (storeHoldAgg._sum.consumedQuantity ?? 0),
-      0,
-    );
-    const marketHold = Math.max(
-      (marketHoldAgg._sum.quantity ?? 0) - (marketHoldAgg._sum.consumedQuantity ?? 0),
-      0,
-    );
-    const activeHold = storeHold + marketHold;
-    const available = Math.max(userItem.quantity - activeHold, 0);
+    // aktif rezerv (eski vitrin + pazar V2) — hesabın tek kopyası `rezerv.kapisi.ts` (KARAR 130 b)
+    const hold = await aktifRezerv(db, userItemId);
+    const available = Math.max(userItem.quantity - hold.adet, 0);
 
     const view: UserItemDetailView = {
       id: userItemId,
@@ -410,7 +392,7 @@ export const getUserItemById = async (
     // İKİZ EKRAN — coin satırında liste ile aynı E8 alanları (genel satırda YOK).
     if (userItem.quantityE8 != null) {
       const kalan =
-        userItem.quantityE8 - ((marketHoldAgg._sum.quantityE8 ?? 0n) - (marketHoldAgg._sum.consumedQuantityE8 ?? 0n));
+        userItem.quantityE8 - hold.marketE8;
       view.coinSymbol = userItem.item.coinSymbol;
       view.quantityE8 = userItem.quantityE8.toString();
       view.availableQuantityE8 = (kalan < 0n ? 0n : kalan).toString();
@@ -490,28 +472,8 @@ export const getUserItemByItemId = async (
       );
     }
 
-    // aktif rezervleri topla (Eski Store sistemi)
-    const storeHoldAgg = await db.userItemReservation.aggregate({
-      where: { userItemId: userItem.id, status: UserItemReservationStatus.ACTIVE },
-      _sum: { quantity: true, consumedQuantity: true },
-    });
-
-    // aktif rezervleri topla (Yeni Marketplace V2 sistemi)
-    const marketHoldAgg = await db.marketItemReservation.aggregate({
-      where: { userItemId: userItem.id, status: MarketItemReservationStatus.ACTIVE },
-      _sum: { quantity: true, consumedQuantity: true },
-    });
-
-    const storeHold = Math.max(
-      (storeHoldAgg._sum.quantity ?? 0) - (storeHoldAgg._sum.consumedQuantity ?? 0),
-      0,
-    );
-    const marketHold = Math.max(
-      (marketHoldAgg._sum.quantity ?? 0) - (marketHoldAgg._sum.consumedQuantity ?? 0),
-      0,
-    );
-    const activeHold = storeHold + marketHold;
-    const available = Math.max(userItem.quantity - activeHold, 0);
+    // aktif rezerv — hesabın tek kopyası `rezerv.kapisi.ts` (KARAR 130 b)
+    const available = Math.max(userItem.quantity - (await aktifRezerv(db, userItem.id)).adet, 0);
 
     const view: UserItemDetailView = {
       id: userItem.id,
@@ -676,6 +638,7 @@ export async function transferUserItem(tx: TxOnly, cmd: unknown) {
   // `sk-klavye/aktarim.rules.ts`.
   skAktarimKapisi(seller.item.itemCode);
   await seferAcikKapisi(tx, fromUserItemId); // KARAR 126 b: yoldaki parça başka oyuncuya geçmez
+  await pazarRezervKapisi(tx, fromUserItemId, quantity); // KARAR 130 b: ilandaki kopya pazarda kalır
 
   // 🔴 NAKİT→GOLD AKLAMA RAYI — KAPI BURADA, İLAN NOKTASINDA DEĞİL (GEREK-1353).
   //
@@ -916,6 +879,7 @@ export async function consumeUserItemByCode(
       throw new HttpError(400, errorCode, undefined, errorCode);
     }
     await seferAcikKapisi(tx, userItem.id); // KARAR 126 b: yoldaki satır harcanmaz
+    await pazarRezervKapisi(tx, userItem.id, quantity); // KARAR 130 b: ilandaki kopya harcanmaz
 
     const sonuc = await tx.userItem.update({
       where: { id: userItem.id },
