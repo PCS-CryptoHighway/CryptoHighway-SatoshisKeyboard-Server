@@ -740,5 +740,75 @@
   "eski": "Battle royale lobisi",
   "yeni": "Battle Royale lobisi",
   "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/forge.icerik.tr.json",
+  "anahtar": "sayfalar.forge.chance.nasil[3]",
+  "eski": "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, maliyetler harcanır.",
+  "yeni": "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, bedeller harcanır.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/forge.icerik.tr.json",
+  "anahtar": "sayfalar.forge.recipe.nasil[1]",
+  "eski": "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, maliyetler harcanır.",
+  "yeni": "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, bedeller harcanır.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.trial.nasil[2]",
+  "eski": "Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması reforge maliyetidir.",
+  "yeni": "Ranked'in KEYS kulvarlarına sayılmazlar, çünkü sybil savunması reforge bedelidir.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/craft.icerik.tr.json",
+  "anahtar": "sayfalar.craft.trial.nasil[0]",
+  "eski": "Sybil savunması reforge maliyetidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+  "yeni": "Sybil savunması reforge bedelidir: yeni bir hesap Standard klavyeyle en çok 2x açar.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.plus.nasil[1]",
+  "eski": "Maliyet: 15 gold, ulaşılan her seviye için 1,5 kat: +0'da 15, +1'de 23, +9'da 577 (oyun içi).",
+  "yeni": "Bedel: 15 gold, ulaşılan her seviye için 1,5 kat: +0'da 15, +1'de 23, +9'da 577 (oyun içi).",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.focus.nedir",
+  "eski": "Tek bir coin için kilitli süreli seans.",
+  "yeni": "LSA: tek bir coin için kilitli süreli seans.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.powers.prototip",
+  "eski": "1, 2 ve 3 tuşları ya da yuva düğmeleri.",
+  "yeni": "Yuva düğmeleri.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/lfa.icerik.tr.json",
+  "anahtar": "sayfalar.lfa.reflex.nasil[4]",
+  "eski": "1, 2 ve 3 tuşları o yuvadaki eşyanın aktif gücünü koşuda bir kez ateşler.",
+  "yeni": "Yuva düğmesi, o yuvadaki eşyanın aktif gücünü koşuda bir kez ateşler.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/overlay.icerik.tr.json",
+  "anahtar": "sayfalar.overlay.purchase.nedir",
+  "eski": "Satın almadan sonra: girdiğin rütbenin yükseliş anı.",
+  "yeni": "Satın almadan sonra: girdiğin kademenin yükseliş anı.",
+  "kaynak": "soz-466"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/overlay.icerik.tr.json",
+  "anahtar": "sayfalar.overlay.purchase.nasil[0]",
+  "eski": "Dört rütbe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
+  "yeni": "Dört kademe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
+  "kaynak": "soz-466"
  }
 ]

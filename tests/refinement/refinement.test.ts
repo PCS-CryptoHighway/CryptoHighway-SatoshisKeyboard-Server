@@ -212,7 +212,9 @@ describe('POST /refinement/refine - Economy & Material Verification', () => {
     expect({ status: res.status, govde: res.body }).toMatchObject({ status: 200 });
     expect(res.body.data.success).toBe(false);
     expect(res.body.data.newLevel).toBe(11); // düşme YOK
-    expect(res.body.data.message).toContain('Materials burned');
+    // KARAR 133 (c), Blok 466 S0: ıskada sabit İngilizce cümle gitmez; alan kalır (iOS `message: String` zorunlu decode),
+    // boş gelir, istemci kendi dilini çizer (RN `refinement.failedDesc`). Kayıp cümlesi önizlemenin `failNote`unda.
+    expect(res.body.data.message).toBe('');
 
     const finalGold = await getGoldQuantity(USER_1_ID);
     expect(finalGold).toBe(initialGold - res.body.data.costPaid.goldAmount);

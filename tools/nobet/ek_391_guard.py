@@ -21,12 +21,17 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      kademesinin ADIDIR (LEGENDARY · PRIMAL · ABSOLUTE ailesi), cins isim değil; tabana geri yazılırsa 🔴.
   Y6 KÜME KARARI (KARAR 123 d, Blok 406) — `KUME_KARARI`'ndaki her söz kendi kümesinde, öbüründe değil: COMBO ·
      Dash → OZEL; Restore · küçük master → CINS. Söz yanlış kümeye dönerse ya da kümesiz kalırsa 🔴.
-  Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
+  Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`). Aynı alan sonraki bir blokta
+     yeniden yazıldıysa çapalar zincir olur (Blok 466): canlı bayta yalnız son halka eşit, her halkanın «yeni»si
+     sonrakinin «eski»sine eşit (zincir kopamaz, ara bayt kaybolmaz).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   Y7 S2 DEVAMI (KARAR 123 a · 121 c, Blok 438-S; yalnız Server, öbür depolar ayna dalgasında açar) — TR değerlerinde
      ek almamış küçük harf «strike» 0 (tek oyun → vuruş) ve küçük harf «royale» 0 (mod adı → «Royale» / «Royale maçı»);
      426'nın nöbeti yalnız «söz + ' + ek»i görüyordu (onay 94-S §D-2). Kod kimliği (`grup` alanı, grup ya da `katalog:alan` kimlik değeri) dışarıda; TR metin
      modülleri (`*.tr.ts`) de taranır.
+  Y8 BEDEL / MALİYET (KARAR 133 a, Blok 466; yalnız Server, öbür depolar ayna dalgasında açar) — oyuncunun bir işlem için
+     ödediği fiyat «bedel», ticaret maliyeti «maliyet»: TR cümlede «maliyet» ile reforge / malzeme / feda / scroll
+     birlikte 0. Vakum: «maliyet» geçen TR cümle ≥ 20 (T rolü taranıyor ama dokunulmuyor).
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
 """
 from __future__ import annotations
@@ -70,6 +75,8 @@ DISARI = re.compile(r"(^|/)(\.git|node_modules|build|DerivedData|Pods|Yedek|Arsi
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+Y8_MALIYET = re.compile(r"maliyet", re.I)
+Y8_C_ROLU = re.compile(r"reforge|malzeme|feda|scroll", re.I)
 S2_ESZIZ = re.compile(r"(?<![A-Za-z])(strike|royale)(?![A-Za-z'’])")
 S2_KIMLIK = re.compile(r"(^|\.)grup$")
 S2_TEK_KIMLIK = re.compile(r"[a-z][a-z0-9-]*(:[A-Za-z0-9_.\[\]-]+)?")  # kimlik değeri: grup (`info/index.json`) · alan yolu (`info-tr-onay.json`)
@@ -258,6 +265,17 @@ def main() -> int:
             for m in S2_ESZIZ.finditer(v):
                 hedef = "vuruş" if m.group(1) == "strike" else "Royale / Royale maçı"
                 bulgu.append(f"Y7 eksiz küçük harf «{m.group(1)}» (KARAR 123 a · 121 c → {hedef}): {f} {k} — {v[max(0, m.start() - 40):m.end() + 30]}")
+        y8_cumle = 0
+        for f, k, v in degerler + list(tr_ts_degerleri()):
+            if META.search(v):
+                continue
+            for c in re.split(r"(?<=[.;!?])\s+", v):
+                if Y8_MALIYET.search(c):
+                    y8_cumle += 1
+                    if Y8_C_ROLU.search(c):
+                        bulgu.append(f"Y8 bedel (KARAR 133 a → «bedel»): {f} {k} — {c[:110]}")
+        if y8_cumle < 20:
+            bulgu.append(f"V1 vakum: Y8 «maliyet» geçen TR cümle {y8_cumle} < 20")
     eski_taban = sorted(taban - gorulen_taban)
     for soz, (hedef, neden) in KUME_KARARI.items():
         ic = {"OZEL": soz in OZEL, "CINS": soz in CINS}
@@ -282,8 +300,16 @@ def main() -> int:
             swift_lit.setdefault(f, set()).add(v)
     defter = set(oku_satirlar("ek391_onaysiz_tr.txt"))
     onayli = set(oku_satirlar("ek391_onayli.txt"))
-    for c in capa:
+    son_halka: dict[tuple[str, str], int] = {}
+    for i, c in enumerate(capa):
+        onceki = son_halka.get((c["dosya"], c["anahtar"]))
+        if onceki is not None and capa[onceki]["yeni"] != c["eski"]:
+            bulgu.append(f"Y4 zincir koptu: {c['dosya']} {c['anahtar']} «{capa[onceki]['yeni'][:50]}» ≠ sonraki eski «{c['eski'][:50]}»")
+        son_halka[(c["dosya"], c["anahtar"])] = i
+    for i, c in enumerate(capa):
         f, k, yeni = c["dosya"], c["anahtar"], c["yeni"]
+        if son_halka[(f, k)] != i:
+            continue  # ara halka: canlı bayt sonraki halkanın işi
         if f.endswith(".swift"):
             if yeni not in swift_lit.get(f, set()):
                 bulgu.append(f"Y4 çapa yok: {f} literal «{yeni[:70]}»")

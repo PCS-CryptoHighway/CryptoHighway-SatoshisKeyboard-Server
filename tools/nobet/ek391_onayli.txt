@@ -31,7 +31,8 @@ src/content/sk/info-tr/launch.icerik.tr.json	sayfalar.launch.fees.nedir
 src/content/sk/info-tr/launch.icerik.tr.json	sayfalar.launch.rug.prototip
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.page.nedir
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.page.nasil[1]
-src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.focus.nedir
+# Blok 466 (KARAR 134 d): lfa.focus.nedir «LSA:» bağıyla yeniden yazıldı → onaysız defterde (onay 87 bu satırın önceki baytını okudu):
+# src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.focus.nedir
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.page.nedir
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.page.nasil[0]
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.copies.nedir

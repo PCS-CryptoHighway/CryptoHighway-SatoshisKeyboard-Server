@@ -1,3 +1,13 @@
 # ONAYSIZ TR — Server Blok 391 (DERSLER KARAR 121 dalga 1 + 59 c · 59 i · 60 b · 57 f · 91; nöbet ek_391_guard.py Y5)
 # Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 87 başka göz; onay satırı buradan ek391_onayli.txt'ye AYNI commit'te taşır.
 # Biçim: dosya<TAB>anahtar   (eski → yeni bayt ek391_capa.json'da)
+src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.chance.nasil[3]
+src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.recipe.nasil[1]
+src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.trial.nasil[2]
+src/content/sk/info-tr/craft.icerik.tr.json	sayfalar.craft.trial.nasil[0]
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.plus.nasil[1]
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.focus.nedir
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.powers.prototip
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.reflex.nasil[4]
+src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nedir
+src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nasil[0]
