@@ -242,7 +242,7 @@ describe('KARAR 130 (b) — ilandaki kopya adedi azaltan geçitten çıkamaz', (
     expect(await adet(s0.id)).toBe(1);
   });
 
-  it('🔴 B9 SÖZ: details EN + TR, sayılar; bayt onaysız defterde (yazan onaylamaz)', async () => {
+  it('🔴 B9 SÖZ: details EN + TR, sayılar; bayt onay 110 ile onaylı defterde, onaysız 0', async () => {
     await sifirla();
     const s0 = await satir(A, 0, 3);
     await ilan(A, s0.id, '10', 2);
@@ -251,9 +251,11 @@ describe('KARAR 130 (b) — ilandaki kopya adedi azaltan geçitten çıkamaz', (
     expect(h?.details).toMatchObject({
       en: PAZAR_REZERV_METNI, tr: PAZAR_REZERV_METNI_TR, userItemId: s0.id, quantity: 3, reserved: 2, requested: 2,
     });
+    // Onay 110 (2 ONAY). Bayt değişirse sha kırmızı yanar, okuma yenilenir.
     const sha12 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
-    const defter = [...PAZAR_425B_ONAYSIZ, ...PAZAR_425B_ONAYLI].map(d => d.sha).sort();
-    expect(defter).toEqual([sha12(PAZAR_REZERV_METNI), sha12(PAZAR_REZERV_METNI_TR)].sort());
+    expect([sha12(PAZAR_REZERV_METNI), sha12(PAZAR_REZERV_METNI_TR)]).toEqual(['e0f5b53fde59', '9af983b85774']);
+    expect(PAZAR_425B_ONAYLI.map(d => `${d.onay} · ${d.sha}`)).toEqual(['onay 110 · e0f5b53fde59', 'onay 110 · 9af983b85774']);
+    expect(PAZAR_425B_ONAYSIZ).toEqual([]);
   });
 });
 

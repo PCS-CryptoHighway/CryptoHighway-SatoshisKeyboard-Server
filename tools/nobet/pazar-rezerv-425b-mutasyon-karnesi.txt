@@ -8,6 +8,7 @@
 ✅ M8 TERS KURAL: eski vitrin rezervi sayılmaz · beklenen kırmızı ['425b'] · ölçülen ['425b']
 ✅ M9 söz baytı değişir (sha çapası) · beklenen kırmızı ['425b'] · ölçülen ['425b']
 ✅ M10 detay ucu hesabı ithal etmez (availableQuantity rezervi görmez) · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M11 onay 110: onaylı satır onaysız deftere geri yazılır · beklenen kırmızı ['425b'] · ölçülen ['425b']
 ✅ C1 KONTROL: kapı yorumu değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
 geri alma: ✅ hepsi yeşil
-SONUÇ 11/11 · taban yeşil · geri alma: ✅ hepsi yeşil
+SONUÇ 12/12 · taban yeşil · geri alma: ✅ hepsi yeşil

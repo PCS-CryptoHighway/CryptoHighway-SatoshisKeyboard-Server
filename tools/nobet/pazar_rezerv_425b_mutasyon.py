@@ -1,7 +1,7 @@
 """PAZARDAKİ KOPYA PAZARDA KALIR · Blok 425b — mutasyon koşumu (2026-10-24; DERSLER KARAR 130 b).
 
 Nöbet: `tests/marketplace/pazar-rezerv-425b.test.ts` (B1/B1b Reforge hedefi · B2 feda · B3/B4 transfer · B5 yakma ·
-B6 tüketim · B7 SK hediye · B8 eski vitrin rezervi · B9 söz · K1 kilit yok · K2/K3 geri tepme) ve
+B6 tüketim · B7 SK hediye · B8 eski vitrin rezervi · B9 söz (onay 110 defteri) · K1 kilit yok · K2/K3 geri tepme) ve
 `tests/marketplace/pazar-seviye-425.test.ts` (425a; R1 savunması kapının görmediği yoldan).
 
 Her geçidin kapısı AYRI mutantla sökülür. M7 ve M8 TERS KURALDIR: kapı yığının tamamını kilitlerse (kısmi yığın)
@@ -56,6 +56,9 @@ MUTASYONLAR = [
      "until the listing ends.", "until the listing closes.", {"425b"}),
     ("M10", "detay ucu hesabı ithal etmez (availableQuantity rezervi görmez)", ITEM,
      "    const available = Math.max(userItem.quantity - hold.adet, 0);", "    const available = Math.max(userItem.quantity - 0 * hold.adet, 0);", {"425b"}),
+    ("M11", "onay 110: onaylı satır onaysız deftere geri yazılır", "tests/marketplace/pazar-rezerv-425b.defter.ts",
+     "export const PAZAR_425B_ONAYSIZ: { yer: string; sha: string }[] = [];",
+     "export const PAZAR_425B_ONAYSIZ: { yer: string; sha: string }[] = [{ yer: 'geri', sha: 'e0f5b53fde59' }];", {"425b"}),
     ("C1", "KONTROL: kapı yorumu değişir (davranış-nötr)", KAPI,
      "PAZARDAKİ KOPYA PAZARDA KALIR — rezerv kapısı (DERSLER KARAR 130 b · Blok 425b).",
      "PAZARDAKİ KOPYA PAZARDA KALIR — rezerv kapısı (DERSLER KARAR 130 b · Blok 425b; kontrol).", set()),

@@ -10,7 +10,7 @@
  * `refineItem` hedefi, SK `hediyeGonder`. Eşleştirme teslimi bu kapıdan geçmez
  * (rezervi kendisi tüketir: `matching.engine.ts` `dusRezerveStok`).
  *
- * Metin onaysız: defter `tests/marketplace/pazar-rezerv-425b.defter.ts`. Yazan onaylamaz (KARAR 81 c).
+ * Metin onay 110 ile onaylı (DENETIM-TR-ONAY-110, 2 ONAY); defter `tests/marketplace/pazar-rezerv-425b.defter.ts`. Yazan onaylamaz.
  */
 import { MarketItemReservationStatus, Prisma, UserItemReservationStatus } from '@prisma/client';
 import { oyuncuHatasi } from '../../../core/types/error';
