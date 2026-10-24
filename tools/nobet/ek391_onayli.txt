@@ -94,3 +94,25 @@ src/content/sk/info-tr/transparency.icerik.tr.json	sayfalar.transparency.stock.n
 src/content/sk/info-tr/transparency.icerik.tr.json	sayfalar.transparency.locked.nasil[0]
 src/content/sk/info-tr/vote.icerik.tr.json	sayfalar.vote.weight.nasil[0]
 src/content/sk/info-tr/wallet.icerik.tr.json	sayfalar.wallet.handle.prototip
+
+# Onay 106 (`DENETIM-TR-ONAY-106-SERVER-438-2026-10-24.md`, başka göz): Blok 438-S (KARAR 123 S2 devamı) 19/19 ONAY, 0 DÜZELT;
+# «Battle Royale» başlığı da ONAY (mod adı). NFC 19/19 · çapa 19/19 · muhur.tr 14/14.
+src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.trial.prototip
+src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.trial.nasil[2]
+src/content/sk/info-tr/landing.icerik.tr.json	sayfalar.landing.price.prototip
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.nedir
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.nasil[4]
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.baslik
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.nasil[0]
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.nasil[2]
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.prototip
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nedir
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nasil[1]
+src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.prototip
+src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.streak.prototip
+src/content/sk/info-tr/ch.icerik.tr.json	sayfalar.ch.activity.streak.nasil[1]
+src/content/sk/i18n/tr/boards.json	katil.arena
+src/content/sk/i18n/tr/ajan.json	rota.arena.royale
+src/content/sk/kaynak-izi/kayit.json	kayitlar[15].balon.kisa.tr
+src/content/sk/kaynak-izi/kayit.json	kayitlar[160].balon.kisa.tr
+src/features/sk-ilerleme/ilerleme.metin.tr.ts	satır 46

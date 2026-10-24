@@ -1,22 +1,3 @@
 # ONAYSIZ TR — Server Blok 391 (DERSLER KARAR 121 dalga 1 + 59 c · 59 i · 60 b · 57 f · 91; nöbet ek_391_guard.py Y5)
 # Yazan satırı ÇIKARMAZ (KARAR 81 c) — onay 87 başka göz; onay satırı buradan ek391_onayli.txt'ye AYNI commit'te taşır.
 # Biçim: dosya<TAB>anahtar   (eski → yeni bayt ek391_capa.json'da)
-src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.trial.prototip
-src/content/sk/info-tr/strike.icerik.tr.json	sayfalar.strike.trial.nasil[2]
-src/content/sk/info-tr/landing.icerik.tr.json	sayfalar.landing.price.prototip
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.nedir
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.page.nasil[4]
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.baslik
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.nasil[0]
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.nasil[2]
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.royale.prototip
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nedir
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.nasil[1]
-src/content/sk/info-tr/arena.icerik.tr.json	sayfalar.arena.rewards.prototip
-src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.streak.prototip
-src/content/sk/info-tr/ch.icerik.tr.json	sayfalar.ch.activity.streak.nasil[1]
-src/content/sk/i18n/tr/boards.json	katil.arena
-src/content/sk/i18n/tr/ajan.json	rota.arena.royale
-src/content/sk/kaynak-izi/kayit.json	kayitlar[15].balon.kisa.tr
-src/content/sk/kaynak-izi/kayit.json	kayitlar[160].balon.kisa.tr
-src/features/sk-ilerleme/ilerleme.metin.tr.ts	satır 46

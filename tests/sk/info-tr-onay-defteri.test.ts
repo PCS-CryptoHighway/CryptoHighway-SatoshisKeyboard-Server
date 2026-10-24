@@ -147,8 +147,8 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
   test('N6 onay 20: 10/10 ONAY listeden çıktı, mühürleri yerinde', () => {
     const d = defter();
     for (const y of ONAY_20) {
-      // Blok 438-S: `bar.trial.prototip` yeni bayt aldı → yeniden onaysız (SOZ_374_INFO_ONAYSIZ, sonraki okuma çıkarır)
-      if (!SOZ_374_INFO_ONAYSIZ.includes(y)) expect(d.onaysiz.tr).not.toContain(y);
+      // Blok 438-S: `bar.trial.prototip` yeni bayt aldı; onay 106 o baytı ONAY'ladı → yine listede yok
+      expect(d.onaysiz.tr).not.toContain(y);
       expect(d.muhur.tr[y]).toMatch(/^[0-9a-f]{12}$/);
     }
   });

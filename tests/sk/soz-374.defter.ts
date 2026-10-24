@@ -25,20 +25,7 @@
 // Blok 438-S (KARAR 123 S2 devamı, onay 94-S §D-2): 14 ⓘ alanında eksiz küçük «strike» → vuruş, «royale» → Royale /
 // Royale maçı; `info-tr-onay.mjs --yaz` hepsini listeye koydu (yazan onaylamaz — KARAR 81 c). Onay okuması (orkestra
 // açar) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
-export const SOZ_374_INFO_ONAYSIZ: string[] = [
-  'arena:arena.page.nasil[4]',
-  'arena:arena.page.nedir',
-  'arena:arena.rewards.nasil[1]',
-  'arena:arena.rewards.nedir',
-  'arena:arena.rewards.prototip',
-  'arena:arena.royale.baslik',
-  'arena:arena.royale.nasil[0]',
-  'arena:arena.royale.nasil[2]',
-  'arena:arena.royale.prototip',
-  'bar:bar.streak.prototip',
-  'bar:bar.trial.prototip',
-  'ch:ch.activity.streak.nasil[1]',
-  'landing:landing.price.prototip',
-  'strike:strike.trial.nasil[2]',
-];
+// Onay 106 (`DENETIM-TR-ONAY-106-SERVER-438-2026-10-24.md`, başka göz): 19/19 ONAY, 0 DÜZELT («Battle Royale» başlığı dahil)
+// → 14 ⓘ alanı listeden çıktı; ek391 satırları `ek391_onayli.txt`ye taşındı; defter yine boş.
+export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
