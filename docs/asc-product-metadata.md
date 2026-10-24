@@ -52,7 +52,7 @@ Begin your Laser Focus Again (LFA) journey with the Basic tier.
 
 First month:
 • 1,500 Gold (virtual in-game currency)
-• 3 Boost Scrolls (+5% forge success chance each)
+• 3 Boost Scrolls (+5% each on equipment, 100% on keyboards)
 • 3 Copy Scrolls (sacrifice replacements)
 • Your first equipment item, ready to forge
 
@@ -77,9 +77,9 @@ Laser Focus Again (LFA) yolculuğuna Basic paketi ile başla.
 
 İlk ay:
 • 1.500 Gold (oyun içi sanal para birimi)
-• 3 Boost Scroll (her biri forge başarı şansını +%5 artırır)
-• 3 Copy Scroll (kurban yerine kullanılır)
-• Forge'a hazır ilk teçhizat eşyan
+• 3 Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)
+• 3 Copy Scroll (feda yerine geçer)
+• Reforge'a hazır ilk teçhizat eşyan
 
 Sonraki her ay:
 • 1.500 Gold
@@ -105,7 +105,7 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 
 **Display Name:** `LFA Premium`
 
-**Subtitle:** `Full equipment set + monthly Gold package`
+**Subtitle:** `Full base equipment set + monthly Gold pack`
 
 **Description:**
 ```
@@ -133,7 +133,7 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 
 **Display Name:** `LFA Premium`
 
-**Subtitle:** `Tüm teçhizat seti + aylık Gold paketi`
+**Subtitle:** `Tüm taban teçhizat seti + aylık Gold paketi`
 
 **Description:**
 ```
@@ -150,7 +150,7 @@ Sonraki her ay:
 • 5 Boost Scroll + 3 Copy Scroll
 • Her taban teçhizat eşyasından 1 adet (Standard seviye)
 
-P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
+P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
 
 Tüm içerikler sanaldır ve yalnızca oyun içinde var olur. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -219,7 +219,7 @@ Sonraki her ay:
 • Her taban teçhizat eşyası Standard seviyede
 • Standard seviyede 1 APS Master eşyası
 
-P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
+P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
 
 Tüm içerikler, para birimleri ve seviyeler sanaldır ve yalnızca Laser Focus Again içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -279,16 +279,16 @@ Satoshi's Sword — Ultimate paketi endgame deneyimidir.
 İlk ay:
 • 225.000 Gold (oyun içi sanal para birimi)
 • 20 Boost Scroll + 10 Copy Scroll
-• Her taban ve işlev teçhizat Paragon +0 seviyesinde
+• Her taban ve işlev teçhizat eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master + Omegatsu Master + Ultimate Master eşyaları
 
 Sonraki her ay:
 • 225.000 Gold
 • 15 Boost Scroll + 10 Copy Scroll
-• Her taban ve işlev teçhizat Paragon +0 seviyesinde
+• Her taban ve işlev teçhizat eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master eşyaları
 
-P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
+P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
 
 İlk günden itibaren tam cephaneliği isteyen oyuncular için tasarlandı. Bu pakette hiçbir şey dünya varlık değeri taşımaz. Tüm içerikler ve para birimleri sanaldır ve yalnızca Laser Focus Again içinde kalır — gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -308,14 +308,14 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 
 **Display Name:** `1,000 Gold`
 
-**Subtitle:** `Starter Gold pack for Quantum Forge`
+**Subtitle:** `Starter Gold pack for Quantum Reforge`
 
 **Description:**
 ```
 Add 1,000 Gold to your inventory.
 
 Gold is a virtual in-game currency used for:
-• Quantum Forge upgrade cost (combined with P1X)
+• Quantum Reforge upgrade cost (combined with P1X)
 • Peer-to-peer marketplace trading
 
 With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
@@ -329,17 +329,17 @@ This is a consumable pack — each purchase adds Gold to your balance.
 
 **Display Name:** `1.000 Gold`
 
-**Subtitle:** `Quantum Forge için başlangıç Gold paketi`
+**Subtitle:** `Quantum Reforge için başlangıç Gold paketi`
 
 **Description:**
 ```
 Envanterine 1.000 Gold ekle.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
-• Quantum Forge upgrade maliyeti (P1X ile birlikte)
+• Quantum Reforge yükseltme bedeli (P1X ile birlikte)
 • Peer-to-peer marketplace ticareti
 
-Eşit seviye sacrifice + 5 Boost Scroll ile her tier'da %100 garanti upgrade başarısına ulaşırsın. Uygulama, her upgrade denemesi öncesi tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
 
 Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -359,14 +359,14 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 
 **Display Name:** `7,500 Gold`
 
-**Subtitle:** `7,500 Gold for the Forge`
+**Subtitle:** `7,500 Gold for Quantum Reforge`
 
 **Description:**
 ```
 Add 7,500 Gold to your inventory.
 
 Gold is a virtual in-game currency used for:
-• Quantum Forge upgrade cost (combined with P1X)
+• Quantum Reforge upgrade cost (combined with P1X)
 • Peer-to-peer marketplace trading
 
 With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
@@ -380,17 +380,17 @@ This is a consumable pack — each purchase adds Gold to your balance.
 
 **Display Name:** `7.500 Gold`
 
-**Subtitle:** `Forge için 7.500 Gold`
+**Subtitle:** `Quantum Reforge için 7.500 Gold`
 
 **Description:**
 ```
 Envanterine 7.500 Gold ekle.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
-• Quantum Forge upgrade maliyeti (P1X ile birlikte)
+• Quantum Reforge yükseltme bedeli (P1X ile birlikte)
 • Peer-to-peer marketplace ticareti
 
-Eşit seviye sacrifice + 5 Boost Scroll ile her tier'da %100 garanti upgrade başarısına ulaşırsın. Uygulama, her upgrade denemesi öncesi tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
 
 Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -417,7 +417,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 Add 25,000 Gold to your inventory — our best-value pack.
 
 Gold is a virtual in-game currency used for:
-• Quantum Forge upgrade cost (combined with P1X)
+• Quantum Reforge upgrade cost (combined with P1X)
 • Peer-to-peer marketplace trading
 
 With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
@@ -438,10 +438,10 @@ This is a consumable pack — each purchase adds Gold to your balance.
 Envanterine 25.000 Gold ekle — en iyi değer paketimiz.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
-• Quantum Forge upgrade maliyeti (P1X ile birlikte)
+• Quantum Reforge yükseltme bedeli (P1X ile birlikte)
 • Peer-to-peer marketplace ticareti
 
-Eşit seviye sacrifice + 5 Boost Scroll ile her tier'da %100 garanti upgrade başarısına ulaşırsın. Uygulama, her upgrade denemesi öncesi tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
 
 Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -470,7 +470,7 @@ A one-time boost to kickstart your Laser Focus Again journey.
 
 Included:
 • One Chaos Blade equipment item, ready to forge
-• 3 Boost Scrolls (+5% forge success chance each)
+• 3 Boost Scrolls (+5% each on equipment, 100% on keyboards)
 • 3 Copy Scrolls (sacrifice replacements)
 
 This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
@@ -486,12 +486,12 @@ All content is virtual and remains inside the game. It has no real-world monetar
 
 **Description:**
 ```
-Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik boost.
+Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik erzak.
 
 İçerik:
-• Forge'a hazır bir Chaos Blade teçhizat eşyası
-• 3 Boost Scroll (her biri forge başarı şansını +%5 artırır)
-• 3 Copy Scroll (kurban yerine kullanılır)
+• Reforge'a hazır bir Chaos Blade teçhizat eşyası
+• 3 Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)
+• 3 Copy Scroll (feda yerine geçer)
 
 Bu tek seferlik bir satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
@@ -539,7 +539,7 @@ Otoyoldaki ilk adımın — tırmanışa başlamak için küçük bir destek.
 
 İçerik:
 • 500 Gold (oyun içi sanal para birimi)
-• 1 Rafine Güçlendirme Parşömeni
+• 1 Boost Scroll
 
 Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
@@ -559,7 +559,7 @@ Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değer
 
 ### English (en-US)
 
-**Display Name:** `Highway Pass — Premium (Season 1)`
+**Display Name:** `Premium Pass (Season 1)`
 
 **Subtitle:** `Unlock the premium reward track`
 
@@ -576,7 +576,7 @@ All rewards are virtual items and in-game currency. They have no real-world mone
 
 ### Türkçe (tr)
 
-**Display Name:** `Highway Pass — Premium (Sezon 1)`
+**Display Name:** `Premium Pass (Sezon 1)`
 
 **Subtitle:** `Premium ödül şeridinin kilidini aç`
 
@@ -584,11 +584,11 @@ All rewards are virtual items and in-game currency. They have no real-world mone
 ```
 Sezon 1 premium ödül şeridinin kilidini açar.
 
-Sezon ödülleri oynayarak kazanılır: Highway XP ilerleyişin aynı kalır — premium şerit, tırmandıkça claim edeceğin ikinci bir ödül sırası ekler.
+Sezon ödülleri oynayarak kazanılır: Highway XP ilerleyişin aynı kalır — premium şerit, tırmandıkça alacağın ikinci bir ödül sırası ekler.
 
 Sezon 1 için tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
-Tüm ödüller sanal item ve oyun içi para birimidir. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
+Tüm ödüller sanal eşya ve oyun içi para birimidir. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 ```
 
 ---
@@ -614,7 +614,7 @@ A one-time genesis bundle for the first travelers of the Highway. It is offered 
 Included:
 • 5,000 Gold (virtual in-game currency)
 • One Fire Master equipment item
-• 5 Boost Scrolls (+5% forge success chance each)
+• 5 Boost Scrolls (+5% each on equipment, 100% on keyboards)
 
 This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
 
@@ -634,7 +634,7 @@ Otoyolun ilk yolcuları için tek seferlik genesis paketi. Yalnızca hesabın ol
 İçerik:
 • 5.000 Gold (oyun içi sanal para birimi)
 • 1 Fire Master teçhizat eşyası
-• 5 Boost Scroll (her biri forge başarı şansını +%5 artırır)
+• 5 Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)
 
 Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
