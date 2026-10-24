@@ -43,7 +43,7 @@ export const YOL_TR: Record<string, Metin> = {
   craft: { title: "Ranked'den bir tat", body: 'Ekran sessizleşir. Deneme klavyeleri burada sayılmaz.' },
   legendary: { title: 'Deneme Legendary açılır', body: "Parlayan kazınmış kod satırları, 50x'e kadar." },
   manipulation: { title: 'Manipülasyon modu', body: 'Sanal bir token lansmanı, bir balina pompası, bir rug.' },
-  royale: { title: 'Battle royale lobisi', body: 'Yirmi oyuncu, her dakika en düşük PnL elenir.' },
+  royale: { title: 'Battle Royale lobisi', body: 'Yirmi oyuncu, her dakika en düşük PnL elenir.' },
   boards: { title: 'Kesime geri sayım', body: 'Şu an zirvede kim.' },
   legend: { title: "Satoshi's Keyboard", body: "7 No'lu koruyucu bugün savunmasız olabilir. Sonra konsey ve salon." },
   end: { title: 'Deneme biter', body: "Deneme klavyeleri köze dönüşür ve Quantum Reforge'a akar." },

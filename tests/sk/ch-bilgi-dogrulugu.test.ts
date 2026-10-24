@@ -220,7 +220,7 @@ describe('C4 — CH ekran ⓘ sayfaları (S5-ⓘ): sayılar koddan', () => {
     expect(en('ch.activity.streak')).toContain('a terminal position you open, an Arcade round');
     expect(en('ch.activity.streak')).toContain('a finished LASER run, a focus session\'s start, a finished duel or royale and a finished Merge Fall or BTC Fall game count. A position inside a match doesn\'t count again.');
     expect(en('ch.activity.streak')).not.toContain('Design, not in the game yet: LFA runs');
-    expect(tr('ch.activity.streak')).toContain('biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale');
+    expect(tr('ch.activity.streak')).toContain('biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da Royale maçı'); // Blok 438-S (KARAR 121 c)
     expect(tr('ch.activity.streak')).toContain('Maç içindeki pozisyon ayrıca sayılmaz.');
   });
 });

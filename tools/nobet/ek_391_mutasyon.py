@@ -31,17 +31,22 @@ def nobet_modulu(kok: pathlib.Path, defter: pathlib.Path):
     return m
 
 
+DEPO_ADI = ""  # gerçek deponun adı (kopyada işaretlerin hepsi var; Server'a özel Y7 bunu ister — Blok 438-S)
+
+
 def kos(kok: pathlib.Path, defter: pathlib.Path, nobet: pathlib.Path = NOBET) -> tuple[int, str]:
     r = subprocess.run([sys.executable, "-I", str(nobet)], capture_output=True, text=True,
-                       env={**os.environ, "SK_EK391_KOK": str(kok), "SK_EK391_DEFTER": str(defter)})
+                       env={**os.environ, "SK_EK391_KOK": str(kok), "SK_EK391_DEFTER": str(defter), "SK_EK391_DEPO": DEPO_ADI})
     return r.returncode, r.stdout
 
 
 def kopya() -> tuple[pathlib.Path, pathlib.Path, list]:
+    global DEPO_ADI
     g = nobet_modulu(KOK, BURASI)
+    DEPO_ADI = g.DEPO
     tmp = pathlib.Path(tempfile.mkdtemp(prefix="ek391-"))
     kok, defter = tmp / "kok", tmp / "defter"
-    dosyalar = sorted({f for f, _, _ in g.tr_degerleri()})
+    dosyalar = sorted({f for f, _, _ in g.tr_degerleri()} | {f for f, _, _ in g.tr_ts_degerleri()})
     for f in dosyalar:
         (kok / f).parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(KOK / f, kok / f)
@@ -136,6 +141,15 @@ def main() -> int:
         with open(defter / "ek391_taban.txt", "a", encoding="utf-8") as h:
             h.write("\n" + "\t".join((hedef[0], hedef[1], "Dash")) + "\n")
 
+    TS = "src/features/sk-ilerleme/ilerleme.metin.tr.ts"
+
+    def ts_geri(k):
+        # Blok 438-S: `*.tr.ts` literali eski bayta döner → Y7 (tarama .ts'i görür) + Y4 (.ts çapası)
+        p = kok / TS
+        t = p.read_text(encoding="utf-8")
+        assert "'Battle Royale lobisi'" in t
+        p.write_text(t.replace("'Battle Royale lobisi'", "'Battle royale lobisi'", 1), encoding="utf-8")
+
     MUT = [
         ("M1 çapa eski bayta döner (Y1+Y4)", capa_geri, True, ("Y1", "Y4")),
         ("M2 yapışık «coinin» (Y1)", lambda k: enjekte(k, hedef, " coinin fiyatı"), True, ("Y1",)),
@@ -156,12 +170,16 @@ def main() -> int:
         ("M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6)", kume_oynat({}, {"OZEL": "master"}), True, ("Y3", "Y6")),
         ("M18 ters kural: tabana özel ad «Dash» satırı (Y3)", taban_dash, True, ("Y3",)),
         ("M19 cins «Restore'u» yeni satır (Y3)", lambda k: enjekte(k, hedef, " Restore'u yenile"), True, ("Y3",)),
+        ("M20 eksiz küçük «strike» (Y7, KARAR 123 a)", lambda k: enjekte(k, hedef, " yalnız o strike için"), True, ("Y7",)),
+        ("M21 eksiz küçük «royale» (Y7, KARAR 121 c)", lambda k: enjekte(k, hedef, " biten bir düello ya da royale"), True, ("Y7",)),
+        ("M22 .tr.ts literali «Battle royale» geri (Y7 + Y4)", ts_geri, True, ("Y7", "Y4")),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
         ("C4 eksiz «token fiyatı» ✅", lambda k: enjekte(k, hedef, " token fiyatı"), False, ()),
         ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
         ("C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d)", lambda k: enjekte(k, hedef, " Dash'tir"), False, ()),
+        ("C7 «vuruş» · «Royale maçı» · «First Strike» ✅ (KARAR 123 a/c)", lambda k: enjekte(k, hedef, " ilk vuruş, Royale maçı, First Strike"), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)

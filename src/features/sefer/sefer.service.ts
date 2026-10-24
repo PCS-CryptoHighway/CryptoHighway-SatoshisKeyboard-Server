@@ -110,10 +110,11 @@ interface OyuncuDurumu {
  * Oyuncunun sefer girdilerini CANLI kolonlardan okur. Hiçbiri bu hat için
  * doğmuş yeni bir sayaç değildir — üçü de zaten yazılan alanlardır.
  *
- * ⚠ `kalibrasyonBasamagi` bugün SIFIRDA sabittir ve bu bir eksiklik değil bir
- *   DÜRÜSTLÜKTÜR: basamağı ilerleten tek şey ZİNCİRDİR (`sayaciIlerletirMi`)
- *   ve o sayacın kalıcı yazıcısı henüz yok. Uydurulmuş bir basamak, taban
- *   oranı şişirir ve oyuncuya hak etmediği bir sayı öder.
+ * `kalibrasyonBasamagi` (KARAR 128 · Blok 421) `SK_SEFER_KALIBRASYON_ENABLED`
+ *   açıksa merdivenin MÜHÜRLÜ basamağıdır (`kalibrasyonOku`); kapalıysa bugünkü
+ *   0. Basamağı ilerleten tek şey ZİNCİRDİR (`sayaciIlerletirMi`): pencere
+ *   ilerlemesi `playCount − taban`, yalnız temiz LFA koşusu yazar. Basamak
+ *   burada uydurulmaz — taban oranı şişirip hak edilmemiş bir sayı ödemesin.
  * `enIyiSiralama` (KARAR 127) bayrak açıksa `enIyiGunlukSira`dan gelir; aynı değer
  *   yuvayı (`slotSayisi`) ve çarpanı (`seferGetirisi`) besler. Bayrak kapalıysa `null`.
  */

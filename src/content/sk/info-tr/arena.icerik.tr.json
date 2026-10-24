@@ -5,13 +5,13 @@
  "sayfalar": {
   "arena.page": {
    "baslik": "PvP Arena",
-   "nedir": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu battle royale. Bir Fun modülü.",
+   "nedir": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu Royale maçı. Bir Fun modülü.",
    "nasil": [
     "Maçtaki herkes aynı piyasayı aynı yatırılanla oynar: maç başında ortak bakiyenden yatırılan $1.000; kalan sonda geri döner.",
     "Her Fun modülü gibi maç, kuşandığın klavyenin kaldıracıyla oynanır; deneme klavyeleri de sürdükleri sürece. Oyun sunucusu klavyeleri senin için açmadıysa her maç 1x oynanır.",
     "Bir maçı tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok; 1x'te 1 gold.",
     "Her pozisyonun teminatını maç bakiyenden sen seçersin, aynı anda tek pozisyon, Fun'ın maliyetleriyle: ücret, fiyat etkisi, kayma ve borçlanma.",
-    "Bugünkü ödül: her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u."
+    "Bugünkü ödül: her maça gold, Royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u."
    ],
    "prototip": "Oyun sunucusunda: düellolar ve Royale maçları yalnız gerçek oyuncular arasında, canlı fiyatla. Kuyruğu ve koltukları yalnız gerçek oyuncular doldurur.",
    "dengeler": [
@@ -46,16 +46,16 @@
    "prototip": "Başlangıç 1.200, K çarpanı 32, lig adları ve eşikler oyun içi değerlerdir. Puanını yalnız düellolar oynatır."
   },
   "arena.royale": {
-   "baslik": "Battle royale",
+   "baslik": "Battle Royale",
    "nedir": "En çok 20 oyuncu aynı piyasada başlar; ayakta kalan son kişi kazanır.",
    "nasil": [
-    "Saate hizalı olarak her 10 dakikada bir royale başlar; bir sonrakine başlamadan önce istediğin an oturabilirsin.",
+    "Saate hizalı olarak her 10 dakikada bir Royale maçı başlar; bir sonrakine başlamadan önce istediğin an oturabilirsin.",
     "Piyasa BTC, ETH ve SOL arasında döner.",
-    "Her dakika ayakta kalanlardan PnL'i en düşük olan elenir; tam bir royale 19 dakika sürer.",
+    "Her dakika ayakta kalanlardan PnL'i en düşük olan elenir; tam bir Royale maçı 19 dakika sürer.",
     "Elenince pozisyonun kapanır; $1.000'dan kalan ve gold'un hemen ödenir. Sona kadar izleyebilirsin.",
     "Başlamadan çıkmak $1.000'ı ve bataryayı iade eder."
    ],
-   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa royale iptal edilir ve girişler iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve bataryayı geri alır.",
+   "prototip": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa Royale maçı iptal edilir ve girişler iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve bataryayı geri alır.",
    "dengeler": [
     "Pozisyonsuz durmak kayıptan korur ama herkes yukarıdayken en düşük olmaktan korumaz."
    ]
@@ -72,13 +72,13 @@
   },
   "arena.rewards": {
    "baslik": "Arena ödülleri",
-   "nedir": "Her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablodan H2O ve gold.",
+   "nedir": "Her maça gold, Royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablodan H2O ve gold.",
    "nasil": [
     "Düello gold'u: galibiyete 10, beraberliğe 5, mağlubiyete ve çekilmeye yok. Royale gold'u: 1.'ye 50, 2.'ye 30, 3.'ye 20, 4.–10.'ya 5, kalanlara 1 (oyun içi).",
-    "Kazanan destansı, 2. ve 3. nadir bir kozmetik alır; royale bitince envantere eklenir.",
+    "Kazanan destansı, 2. ve 3. nadir bir kozmetik alır; Royale maçı bitince envantere eklenir.",
     "Arena puanı: düello galibiyeti 100 × onun puanı ÷ seninki (50 ile 200 arası), beraberlik 40, mağlubiyet 10, çekilme 0; Royale maçında kürsüye 600, 400 ve 300, 4.–10.'ya 120, kalanlara 30."
    ],
-   "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri royale bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez."
+   "prototip": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri Royale maçı bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez."
   },
   "arena.board": {
    "baslik": "PvP Arena tablosu",

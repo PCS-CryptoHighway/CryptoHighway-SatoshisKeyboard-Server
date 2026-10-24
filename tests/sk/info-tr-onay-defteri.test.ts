@@ -131,8 +131,9 @@ describe('ⓘ TR onay defteri (Blok 241 eki)', () => {
       'lfa:lfa.focus.dengeler[0]', 'terminal:terminal.leverage.prototip',
     ]) expect(liste).not.toContain(y);
     const k = katalog();
+    // Blok 438-S (KARAR 123 a): «o strike için» → «o vuruş için»; onay 14'ün okuduğu bayt tarihçe.
     expect(k.get('bar:bar.trial.prototip')).toBe(
-      "First Strike, Paragon +30'u yalnız o strike için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
+      "First Strike, Paragon +30'u yalnız o vuruş için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
     );
     expect(k.get('lfa:lfa.focus.nasil[1]')).toBe(
       "Tek batarya besler: kaldıracın 1x'i başına 1 gold, H2O yok. Seans, kuşandığın klavyenin kaldıracıyla işlem yapar, kaldıraç seans başlarken sabitlenir; oyun sunucusu klavyeleri senin için açmadıysa seanslar 1x işlem yapar, yani 1 gold.",

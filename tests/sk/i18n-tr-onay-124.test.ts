@@ -44,6 +44,10 @@ const tr = (b: string) => {
 const onaysiz = (): string[] => JSON.parse(fs.readFileSync(MANIFEST, 'utf8')).i18n.onaysiz?.tr ?? [];
 
 /** Blok 124 ONAY (68): anahtar → okunan TR cümle. */
+// Blok 438-S (KARAR 123 S2 devamı): `boards:katil.arena` «battle royale» → «Royale maçı»; 124'ün okuduğu cümle tarihçe,
+// bugünkü bayt bu tablodan (ek391 onaysız defteri; yeni onay okuması çıkarır).
+const SONRA_438: Record<string, string> = { 'boards:katil.arena': 'Burada görünmek için bir düello ya da Royale maçı bitir.' };
+
 export const ONAY_124: ReadonlyArray<readonly [string, string]> = [
   ["boards:grup.ranked", "RANKED · KEYS"],
   ["boards:grup.fun", "FUN"],
@@ -130,7 +134,7 @@ describe('SK i18n · TR onay uygulaması (Blok 127, KARAR 81 c)', () => {
 
   it('O2 · onay okunan cümleyi bağlar: 68 onaylı satır deftere değil, okunan TR\'ye eşit', () => {
     const d = onaysiz();
-    const ayrisan = ONAY_124.filter(([b, okunan]) => d.includes(b) || tr(b) !== okunan).map(([b, okunan]) => `${b}: «${tr(b)}» (okunan «${okunan}»)${d.includes(b) ? ' · defterde' : ''}`);
+    const ayrisan = ONAY_124.filter(([b, okunan]) => d.includes(b) || tr(b) !== (SONRA_438[b] ?? okunan)).map(([b, okunan]) => `${b}: «${tr(b)}» (okunan «${SONRA_438[b] ?? okunan}»)${d.includes(b) ? ' · defterde' : ''}`);
     expect(ayrisan).toEqual([]);
   });
 

@@ -25,7 +25,7 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
   Y7 S2 DEVAMI (KARAR 123 a · 121 c, Blok 438-S; yalnız Server, öbür depolar ayna dalgasında açar) — TR değerlerinde
      ek almamış küçük harf «strike» 0 (tek oyun → vuruş) ve küçük harf «royale» 0 (mod adı → «Royale» / «Royale maçı»);
-     426'nın nöbeti yalnız «söz + ' + ek»i görüyordu (onay 94-S §D-2). Kod kimliği (`grup` alanı, tek sözlük kimlik değeri) dışarıda; TR metin
+     426'nın nöbeti yalnız «söz + ' + ek»i görüyordu (onay 94-S §D-2). Kod kimliği (`grup` alanı, grup ya da `katalog:alan` kimlik değeri) dışarıda; TR metin
      modülleri (`*.tr.ts`) de taranır.
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
 """
@@ -49,6 +49,8 @@ DEFTER_DIZIN = pathlib.Path(os.environ.get("SK_EK391_DEFTER") or BURASI)
 
 
 def depo() -> str:
+    if os.environ.get("SK_EK391_DEPO"):  # mutasyon kopyası: işaret klasörlerinin hepsi var, depo adı dışarıdan gelir
+        return os.environ["SK_EK391_DEPO"]
     if (KOK / "CryptoHighway" / "Localization").exists():
         return "iOS"
     if (KOK / "src" / "sk" / "bilgi").exists() and (KOK / "src" / "localization").exists():
@@ -70,7 +72,7 @@ SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
 S2_ESZIZ = re.compile(r"(?<![A-Za-z])(strike|royale)(?![A-Za-z'’])")
 S2_KIMLIK = re.compile(r"(^|\.)grup$")
-S2_TEK_KIMLIK = re.compile(r"[a-z][a-z0-9-]*")  # tek sözlük kimlik değeri (katalog grup listesi `info/index.json`)
+S2_TEK_KIMLIK = re.compile(r"[a-z][a-z0-9-]*(:[A-Za-z0-9_.\[\]-]+)?")  # kimlik değeri: grup (`info/index.json`) · alan yolu (`info-tr-onay.json`)
 TR_TS = re.compile(r"\.tr\.ts$")
 TR_ALAN = re.compile(r"(^|\.)(tr|TR|trMetin|[A-Za-z]+_TR)(\.|\[|$)")
 

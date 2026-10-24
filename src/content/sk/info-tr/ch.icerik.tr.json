@@ -204,7 +204,7 @@
    "nedir": "Bütün oyun için tek Daily Streak, UTC günleriyle sayılır.",
    "nasil": [
     "CryptoHighway'de gün biten bir LFA zinciri, elle kapattığın bir pozisyon ya da Günlük Operasyon ödülüyle sayılır. Tüm Pozisyonları Kapat düğmesiyle kapanış, kâr al, zarar durdur ve likidasyon sayılmaz.",
-    "Satoshi's Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
+    "Satoshi's Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da Royale maçı ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
     "Günün ilk sayılan eylemi bir LFA zinciri ya da bir Satoshi's Keyboard eylemiyse Apple ya da Google ile bağlı hesaba Daily Streak günü × $10 öder; kapanış ya da Günlük Operasyon ödülü günü sayar ama ödemez.",
     "Satoshi's Keyboard oynadıktan sonra günlük gold talebi ekler: 1. gün 10 gold, her gün 2 fazla, en çok 60. 7., 30. ve 100. günler bir kozmetik ve bir rozet verir."
    ],
