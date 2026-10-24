@@ -49,7 +49,7 @@
     "30. dakikada kor olup Quantum Reforge'a geri akarlar: “Geri mi istiyorsun? Reforge et.”",
     "Sonrasında rehber her birini günde bir kez beş dakikalığına geri ödünç verir; bu çip onu da sayar."
    ],
-   "prototip": "First Strike, Paragon +30'u yalnız o strike için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
+   "prototip": "First Strike, Paragon +30'u yalnız o vuruş için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
    "dengeler": [
     "Yeni oyuncu Ranked'e yine Standard klavyeyle, en çok 2x ile girer."
    ]
@@ -63,7 +63,7 @@
     "Tasarım, henüz oyunda değil: aynı Daily Streak Primal Ancient Legendary sahipleri arasındaki 21 konsey koltuğunu belirler.",
     "Günler 00:00 UTC'de döner (oyun içi değer)."
    ],
-   "prototip": "Oyun sunucusunda CryptoHighway'in Daily Streak'i tutar. Bir Arcade girişi turu kilitlenince sürdürür; bir terminal pozisyonu, bir manipülasyon dolumu, bir LFA koşusu ya da odak seansı, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu da sürdürür."
+   "prototip": "Oyun sunucusunda CryptoHighway'in Daily Streak'i tutar. Bir Arcade girişi turu kilitlenince sürdürür; bir terminal pozisyonu, bir manipülasyon dolumu, bir LFA koşusu ya da odak seansı, biten bir düello ya da Royale maçı ve biten bir Merge Fall ya da BTC Fall oyunu da sürdürür."
   },
   "bar.wallet": {
    "baslik": "Cüzdanın",

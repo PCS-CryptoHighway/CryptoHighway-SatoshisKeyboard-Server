@@ -19,10 +19,14 @@ K0 bozulmamış kopya: ✅
 ✓ M17 küme kararı: küçük master OZEL'e de girer (Y3 + Y6) → 🔴
 ✓ M18 ters kural: tabana özel ad «Dash» satırı (Y3) → 🔴
 ✓ M19 cins «Restore'u» yeni satır (Y3) → 🔴
+✓ M20 eksiz küçük «strike» (Y7, KARAR 123 a) → 🔴
+✓ M21 eksiz küçük «royale» (Y7, KARAR 121 c) → 🔴
+✓ M22 .tr.ts literali «Battle royale» geri (Y7 + Y4) → 🔴
 ✓ C1 özel ad «Standard'a» ✅ → ✅
 ✓ C2 özel ad «Daily Streak'in» ✅ → ✅
 ✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
 ✓ C4 eksiz «token fiyatı» ✅ → ✅
 ✓ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → ✅
 ✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
-SONUÇ 25/25 · K0 ✅
+✓ C7 «vuruş» · «Royale maçı» · «First Strike» ✅ (KARAR 123 a/c) → ✅
+SONUÇ 29/29 · K0 ✅

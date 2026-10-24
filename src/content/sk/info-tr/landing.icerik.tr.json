@@ -35,7 +35,7 @@
     "Binance bağlantısını oyun sunucusu tutar ve her taze fiyatı kendi websocket'iyle uygulamaya gönderir; API anahtarı yok, cihazındaki hiçbir şey Binance ile konuşmaz.",
     "15 sn BTC fiyatı gelmezse ya da bağlantı koparsa ekran ÇEVRİMDIŞI olur; hiçbir şey uydurulmaz. First Strike tuşları taze fiyat dönene kadar bekler."
    ],
-   "prototip": "Binance toplu işlemleri; oyun sunucusu okur ve strike PnL'in için 500 ms'de bir örnekler.",
+   "prototip": "Binance toplu işlemleri; oyun sunucusu okur ve vuruşunun PnL'i için 500 ms'de bir örnekler.",
    "dengeler": [
     "Binance fiyatları zincirde doğrulanamaz.",
     "Binance'in API'si ABD IP adreslerine kapalı."

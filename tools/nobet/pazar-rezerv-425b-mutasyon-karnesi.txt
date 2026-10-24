@@ -1,0 +1,14 @@
+✅ M1 kapı hiç kapanmaz · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M2 transfer geçidinden kapı sökülür · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M3 tüketim geçidinden kapı sökülür · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M4 yakma / feda geçidinden kapı sökülür · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M5 Reforge hedefinin erken kapısı sökülür (sebep malzemeye kayar) · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M6 SK hediyeden kapı sökülür · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M7 TERS KURAL: rezervli yığının tamamı kilitlenir (serbest kopya da geçmez) · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M8 TERS KURAL: eski vitrin rezervi sayılmaz · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M9 söz baytı değişir (sha çapası) · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M10 detay ucu hesabı ithal etmez (availableQuantity rezervi görmez) · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ M11 onay 110: onaylı satır onaysız deftere geri yazılır · beklenen kırmızı ['425b'] · ölçülen ['425b']
+✅ C1 KONTROL: kapı yorumu değişir (davranış-nötr) · beklenen kırmızı — · ölçülen —
+geri alma: ✅ hepsi yeşil
+SONUÇ 12/12 · taban yeşil · geri alma: ✅ hepsi yeşil

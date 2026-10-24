@@ -23,6 +23,10 @@ EK 391 NÖBETİ — İngilizce söze TR ek · DERSLER KARAR 121 dalga 1 (+ 57 d 
      Dash → OZEL; Restore · küçük master → CINS. Söz yanlış kümeye dönerse ya da kümesiz kalırsa 🔴.
   Y4 ÇAPA — bu deponun dalga 1 satırları yeni bayta bayt bayt eşit (`ek391_capa.json`).
   Y5 DEFTER — `ek391_onaysiz_tr.txt` çapa satırlarının hepsini taşır (yazan çıkaramaz — KARAR 81 c; onay 87).
+  Y7 S2 DEVAMI (KARAR 123 a · 121 c, Blok 438-S; yalnız Server, öbür depolar ayna dalgasında açar) — TR değerlerinde
+     ek almamış küçük harf «strike» 0 (tek oyun → vuruş) ve küçük harf «royale» 0 (mod adı → «Royale» / «Royale maçı»);
+     426'nın nöbeti yalnız «söz + ' + ek»i görüyordu (onay 94-S §D-2). Kod kimliği (`grup` alanı, grup ya da `katalog:alan` kimlik değeri) dışarıda; TR metin
+     modülleri (`*.tr.ts`) de taranır.
   V1 VAKUM — TR değer sayısı ≥ depo tabanı · serbest sınıf eşleşmesi ≥ 150 (tarayıcı kalıbı görüyor).
 """
 from __future__ import annotations
@@ -45,6 +49,8 @@ DEFTER_DIZIN = pathlib.Path(os.environ.get("SK_EK391_DEFTER") or BURASI)
 
 
 def depo() -> str:
+    if os.environ.get("SK_EK391_DEPO"):  # mutasyon kopyası: işaret klasörlerinin hepsi var, depo adı dışarıdan gelir
+        return os.environ["SK_EK391_DEPO"]
     if (KOK / "CryptoHighway" / "Localization").exists():
         return "iOS"
     if (KOK / "src" / "sk" / "bilgi").exists() and (KOK / "src" / "localization").exists():
@@ -64,6 +70,10 @@ DISARI = re.compile(r"(^|/)(\.git|node_modules|build|DerivedData|Pods|Yedek|Arsi
 TR_HARF = re.compile(r"[çğıöşüÇĞİÖŞÜ]")
 SATIR = re.compile(r'^\s*"((?:[^"\\]|\\.)*)"\s*=\s*"((?:[^"\\]|\\.)*)"\s*;', re.M)
 LIT = re.compile(r'"((?:[^"\\\n]|\\.)*)"')
+S2_ESZIZ = re.compile(r"(?<![A-Za-z])(strike|royale)(?![A-Za-z'’])")
+S2_KIMLIK = re.compile(r"(^|\.)grup$")
+S2_TEK_KIMLIK = re.compile(r"[a-z][a-z0-9-]*(:[A-Za-z0-9_.\[\]-]+)?")  # kimlik değeri: grup (`info/index.json`) · alan yolu (`info-tr-onay.json`)
+TR_TS = re.compile(r"\.tr\.ts$")
 TR_ALAN = re.compile(r"(^|\.)(tr|TR|trMetin|[A-Za-z]+_TR)(\.|\[|$)")
 
 
@@ -118,6 +128,22 @@ def tr_degerleri():
                 for k, v in json_degerleri(o):
                     if tr_dosya or TR_ALAN.search(k):
                         yield rel, k, v
+
+
+def tr_ts_degerleri():
+    """(dosya, satır, literal) — Server TR metin modüllerinin (`*.tr.ts`) yorum dışı tek tırnaklı ve çift tırnaklı literalleri."""
+    if DEPO != "Server":
+        return
+    for yol in sorted((KOK / "src").rglob("*.tr.ts")) if (KOK / "src").exists() else []:
+        rel = yol.relative_to(KOK).as_posix()
+        if DISARI.search(rel):
+            continue
+        for i, l in enumerate(yol.read_text(encoding="utf-8").split("\n"), 1):
+            s = l.strip()
+            if s.startswith(("//", "*", "/*")):
+                continue
+            for m in re.finditer(r"'((?:[^'\\\n]|\\.)*)'|\"((?:[^\"\\\n]|\\.)*)\"", l):
+                yield rel, f"satır {i}", m.group(1) if m.group(1) is not None else m.group(2)
 
 
 # ── sınıflar (KARAR 121 a–d; not §1.2) ──
@@ -225,6 +251,13 @@ def main() -> int:
                 bulgu.append(f"Y3 sınıflandır: «{kok}» ({f} {k} «{m.group(0)}») — OZEL'e ya da CINS'e adıyla ekle")
             else:
                 serbest += 1
+    if DEPO == "Server":
+        for f, k, v in degerler + list(tr_ts_degerleri()):
+            if S2_KIMLIK.search(k) or S2_TEK_KIMLIK.fullmatch(v) or META.search(v):
+                continue
+            for m in S2_ESZIZ.finditer(v):
+                hedef = "vuruş" if m.group(1) == "strike" else "Royale / Royale maçı"
+                bulgu.append(f"Y7 eksiz küçük harf «{m.group(1)}» (KARAR 123 a · 121 c → {hedef}): {f} {k} — {v[max(0, m.start() - 40):m.end() + 30]}")
     eski_taban = sorted(taban - gorulen_taban)
     for soz, (hedef, neden) in KUME_KARARI.items():
         ic = {"OZEL": soz in OZEL, "CINS": soz in CINS}
@@ -253,6 +286,9 @@ def main() -> int:
         f, k, yeni = c["dosya"], c["anahtar"], c["yeni"]
         if f.endswith(".swift"):
             if yeni not in swift_lit.get(f, set()):
+                bulgu.append(f"Y4 çapa yok: {f} literal «{yeni[:70]}»")
+        elif f.endswith(".ts"):
+            if yeni not in {v for ff, _, v in tr_ts_degerleri() if ff == f}:
                 bulgu.append(f"Y4 çapa yok: {f} literal «{yeni[:70]}»")
         elif dizin.get((f, k)) != yeni:
             bulgu.append(f"Y4 çapa: {f} {k} = «{(dizin.get((f, k)) or '—')[:70]}» ≠ «{yeni[:70]}»")

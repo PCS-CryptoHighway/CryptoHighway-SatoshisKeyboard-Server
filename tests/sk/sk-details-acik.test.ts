@@ -240,6 +240,8 @@ const ENVANTER: Record<string, string[]> = {
   'features/store/item/store.item.service.ts': ['SEVIYELI_ILAN_KODU'],
   // KARAR 130 (a) · onay 101 D-1 — aynı söz doğrudan ilan yolunda (deployments · market/sell); açılan yine yalnız seviye
   'features/marketplace/deployment/market.deployment.service.ts': ['SEVIYELI_ILAN_KODU'],
+  // KARAR 130 (b) · Blok 425b — ilandaki kopya pazarda kalır: açılan yalnız oyuncunun kendi satırı (adet · rezerv · istenen)
+  'features/user/item/rezerv.kapisi.ts': ['PAZAR_REZERV_KODU'],
 };
 const ESKI_LISTE: Record<string, string[]> = {
   arena: ['ARENA_BUSY', 'MARKET_OFFLINE', 'NO_BATTERY', 'NO_FUNDS', 'ROYALE_FULL', 'ROYALE_STARTED', 'ALREADY_SEATED', 'DUEL_OVER', 'DURATION_INVALID', 'MARKET_INVALID', 'DUEL_LIVE'],

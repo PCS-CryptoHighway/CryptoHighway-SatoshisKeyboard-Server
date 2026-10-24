@@ -59,6 +59,16 @@ describe('Blok 391 · KARAR 121 dalga 1 (İngilizce söze TR ek)', () => {
     expect(arena.nedir).toBe('Düello ve Royale maçlarından bugünün arena puanı.');
   });
 
+  // Blok 438-S · KARAR 123 S2 devamı (onay 94-S §D-2): ek almamış küçük harf «strike» → vuruş (123 a), «royale» →
+  // Royale / Royale maçı (121 c). Nöbet Y7 bütün TR değerlerini ve `*.tr.ts`i tarar; burada iki uç çivilenir.
+  test('K5 eksiz strike / royale: ⓘ trial vuruş der, Royale başlığı büyük harf', () => {
+    const t = json('info-tr/strike.icerik.tr.json').sayfalar['strike.trial'];
+    expect((t.nasil as string[])[2]).toBe('Yalnız bu vuruş için ödünç: senin değil; satılamaz, reforge edilemez.');
+    const r = json('info-tr/arena.icerik.tr.json').sayfalar['arena.royale'];
+    expect(r.baslik).toBe('Battle Royale');
+    expect(json('i18n/tr/boards.json')['katil.arena']).toBe('Burada görünmek için bir düello ya da Royale maçı bitir.');
+  });
+
   test('K3 Train P07 dersi ⓘ ile aynı söz', () => {
     expect(fs.readFileSync(path.join(SK, 'train/dersler/p07.json'), 'utf8')).toContain(
       'Tutarın orta fiyattan coin karşılığına çevrilir.',
