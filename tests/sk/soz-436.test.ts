@@ -19,7 +19,7 @@ import { KAYIP_BEYANI } from '../../src/features/sk-forge/engel.rules';
 import { SEFER_METINLERI } from '../../src/features/sefer/sefer.icerik';
 import { SOZ_436_ONAYLI, SOZ_436_ONAYSIZ } from './soz-436.defter';
 import { SOZ_374_INFO_ONAYSIZ } from './soz-374.defter';
-import { SOZ_466_ONAYSIZ } from './soz-466.defter';
+import { SOZ_466_ONAYLI } from './soz-466.defter';
 
 const KOK = path.resolve(__dirname, '../..');
 const SK = path.join(KOK, 'src/content/sk');
@@ -83,11 +83,10 @@ describe('Blok 436-S · KARAR 131 — bedel harcanır, malzeme tüketilir', () =
   it('T3 onay 100: onaysız defterler boş, onaylı defter canlı bayta çivili', () => {
     const tr = ['forge:forge.recipe.nasil[1]', 'forge:forge.chance.nasil[3]', 'ch:ch.pro.edge.nasil[3]'];
     const d = oku('info-tr-onay.json');
-    // 466: iki forge alanı yeniden yazıldı → onaysız; ch alanı onaylı kalır.
+    // 466: iki forge alanı yeniden yazıldı (onaysız doğdu); onay 116 yeni baytı ONAY'ladı → üçü de listede yok.
     for (const y of tr) {
-      const yeniden = y.startsWith('forge:');
-      expect(d.onaysiz.tr.includes(y)).toBe(yeniden);
-      expect(SOZ_374_INFO_ONAYSIZ.includes(y)).toBe(yeniden);
+      expect(d.onaysiz.tr.includes(y)).toBe(false);
+      expect(SOZ_374_INFO_ONAYSIZ.includes(y)).toBe(false);
     }
     expect(SOZ_436_ONAYSIZ).toEqual([]);
     const ftr = oku('info-tr/forge.icerik.tr.json').sayfalar;
@@ -98,12 +97,12 @@ describe('Blok 436-S · KARAR 131 — bedel harcanır, malzeme tüketilir', () =
       sha12(fen['forge.recipe'].nasil[1]), sha12(oku('info/ch.icerik.json').sayfalar['ch.pro.edge'].nasil[3]),
       sha12(KAYIP_BEYANI.en), sha12(KAYIP_BEYANI.tr),
     ];
-    // Onaylı defter tarihçedir: 466'nın yeniden yazdığı üç satır onay 100 baytını taşır, canlı bayt 466 onaysız defterinde.
+    // Onaylı defter tarihçedir: 466'nın yeniden yazdığı üç satır onay 100 baytını taşır, canlı bayt `SOZ_466_ONAYLI`de (onay 116).
     const onayli = SOZ_436_ONAYLI.map((x, i) => (SONRA_466.has(x.yer) ? null : [x.sha, canli[i]]));
     for (const c of onayli) if (c) expect(c[0]).toBe(c[1]);
     expect(SOZ_436_ONAYLI.filter((x) => SONRA_466.has(x.yer)).map((x) => x.sha))
       .toEqual(['3175fd5e3062', '3175fd5e3062', '6b5fe845b145']);
-    expect(SOZ_466_ONAYSIZ.map((x) => x.sha)).toContain(sha12(KAYIP_BEYANI.tr));
+    expect(SOZ_466_ONAYLI.map((x) => x.sha)).toContain(sha12(KAYIP_BEYANI.tr));
     expect(SOZ_436_ONAYLI.every((x) => x.onay === 'onay 100')).toBe(true);
     expect(sha12(ftr['forge.recipe'].nasil[1])).toBe(d.muhur.tr['forge:forge.recipe.nasil[1]']);
     expect(SOZ_436_ONAYLI[2].sha).toBe(d.muhur.tr['ch:ch.pro.edge.nasil[3]']);

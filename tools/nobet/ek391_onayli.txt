@@ -31,8 +31,8 @@ src/content/sk/info-tr/launch.icerik.tr.json	sayfalar.launch.fees.nedir
 src/content/sk/info-tr/launch.icerik.tr.json	sayfalar.launch.rug.prototip
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.page.nedir
 src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.page.nasil[1]
-# Blok 466 (KARAR 134 d): lfa.focus.nedir «LSA:» bağıyla yeniden yazıldı → onaysız defterde (onay 87 bu satırın önceki baytını okudu):
-# src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.focus.nedir
+# Blok 466 (KARAR 134 d): lfa.focus.nedir «LSA:» bağıyla yeniden yazıldı (onay 87 önceki baytı okudu); onay 116 yeni baytı ONAY'ladı:
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.focus.nedir
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.page.nedir
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.page.nasil[0]
 src/content/sk/info-tr/manip.icerik.tr.json	sayfalar.manip.copies.nedir
@@ -117,3 +117,15 @@ src/content/sk/i18n/tr/ajan.json	rota.arena.royale
 src/content/sk/kaynak-izi/kayit.json	kayitlar[15].balon.kisa.tr
 src/content/sk/kaynak-izi/kayit.json	kayitlar[160].balon.kisa.tr
 src/features/sk-ilerleme/ilerleme.metin.tr.ts	satır 46
+
+# Onay 116 (`DENETIM-TR-ONAY-116-SERVER-466-SOZ-2026-10-24.md`, başka göz): Blok 466 (KARAR 133 S1 bedel · KARAR 134 S1 LSA / kademe /
+# yuva düğmeleri) 16/16 ONAY, 0 DÜZELT; TR 10 alan (lfa.focus.nedir yukarıda yerine döndü). NFC 16/16 · muhur.tr 10/10.
+src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.chance.nasil[3]
+src/content/sk/info-tr/forge.icerik.tr.json	sayfalar.forge.recipe.nasil[1]
+src/content/sk/info-tr/bar.icerik.tr.json	sayfalar.bar.trial.nasil[2]
+src/content/sk/info-tr/craft.icerik.tr.json	sayfalar.craft.trial.nasil[0]
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.plus.nasil[1]
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.powers.prototip
+src/content/sk/info-tr/lfa.icerik.tr.json	sayfalar.lfa.reflex.nasil[4]
+src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nedir
+src/content/sk/info-tr/overlay.icerik.tr.json	sayfalar.overlay.purchase.nasil[0]

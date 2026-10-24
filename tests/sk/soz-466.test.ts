@@ -12,8 +12,8 @@
  *   L1 KARAR 134 (d): ⓘ `lfa.focus.nedir` başında «LSA:» bağı (TR mevcut cümlenin önüne; KARAR 121: «coin için» kalır)
  *   L2 KARAR 134 (e): `overlay.purchase` satın alınan basamak kademe / tier; «rütbe» / "rank" 0
  *   L3 KARAR 134 (j): ortak ⓘ telefona doğru olanı söyler — 1/2/3 tuş cümlesi 0, yuva düğmeleri
- *   D1 defter: yeni TR ⓘ alanları onaysız (`info-tr-onay.json` + `SOZ_374_INFO_ONAYSIZ`); EN + `KAYIP_BEYANI.tr`
- *      `SOZ_466_ONAYSIZ`te canlı bayta eşit (KARAR 81 c: yazan onaylamaz)
+ *   D1 defter: yazan TR ⓘ alanlarını onaysız bıraktı (KARAR 81 c); onay 116 16/16 ONAY → onaysız defterler boş,
+ *      EN + `KAYIP_BEYANI.tr` `SOZ_466_ONAYLI`de «onay 116» ile canlı bayta eşit, TR alanların mührü canlı bayta eşit
  * Saf test: veritabanı, Redis ve ağ yok.
  */
 import { createHash } from 'crypto';
@@ -21,7 +21,7 @@ import fs from 'fs';
 import path from 'path';
 import { KAYIP_BEYANI } from '../../src/features/sk-forge/engel.rules';
 import { SOZ_374_INFO_ONAYSIZ } from './soz-374.defter';
-import { SOZ_466_ONAYSIZ } from './soz-466.defter';
+import { SOZ_466_ONAYLI, SOZ_466_ONAYSIZ } from './soz-466.defter';
 
 const KOK = path.resolve(__dirname, '../..');
 const SK = path.join(KOK, 'src/content/sk');
@@ -107,16 +107,19 @@ describe('Blok 466 · KARAR 133 S1 + KARAR 134 S1 (Server söz)', () => {
     expect(tum.filter((c) => /\bkeys 1, 2 and 3\b|\b1, 2 ve 3 tuş/i.test(c))).toEqual([]);
   });
 
-  it('D1 defter: TR ⓘ alanları onaysız, EN + KAYIP_BEYANI.tr canlı bayta eşit', () => {
+  it('D1 defter (onay 116): onaysız defterler boş, onaylı defter canlı bayta çivili', () => {
     const d = oku('info-tr-onay.json');
     for (const y of TR_466) {
-      expect(d.onaysiz.tr).toContain(y);
-      expect(SOZ_374_INFO_ONAYSIZ).toContain(y);
+      expect(d.onaysiz.tr).not.toContain(y);
+      expect(SOZ_374_INFO_ONAYSIZ).not.toContain(y);
+      expect(d.muhur.tr[y]).toMatch(/^[0-9a-f]{12}$/);
     }
+    expect(SOZ_466_ONAYSIZ).toEqual([]);
+    expect(SOZ_466_ONAYLI.every((x) => x.onay === 'onay 116')).toBe(true);
     const canli = [
       en('lfa')['lfa.focus'].nedir, en('overlay')['overlay.purchase'].nedir, en('overlay')['overlay.purchase'].nasil[0],
       en('lfa')['lfa.powers'].prototip, en('lfa')['lfa.reflex'].nasil[4], KAYIP_BEYANI.tr,
     ].map(sha12);
-    expect(SOZ_466_ONAYSIZ.map((x) => x.sha)).toEqual(canli);
+    expect(SOZ_466_ONAYLI.map((x) => x.sha)).toEqual(canli);
   });
 });

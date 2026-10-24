@@ -30,16 +30,7 @@
 // Blok 466 (KARAR 133 S1 bedel · KARAR 134 S1 LSA / kademe / yuva düğmeleri): 10 ⓘ TR alanı yeni bayt aldı;
 // `info-tr-onay.mjs --yaz` hepsini listeye koydu (yazan onaylamaz — KARAR 81 c); EN + `KAYIP_BEYANI.tr` `soz-466.defter.ts`te.
 // Onay okuması (orkestra açar) satırı buradan VE `info-tr-onay.json › onaysiz.tr`den aynı commit'te çıkarır.
-export const SOZ_374_INFO_ONAYSIZ: string[] = [
-  'bar:bar.trial.nasil[2]',
-  'craft:craft.trial.nasil[0]',
-  'forge:forge.chance.nasil[3]',
-  'forge:forge.recipe.nasil[1]',
-  'lfa:lfa.focus.nedir',
-  'lfa:lfa.plus.nasil[1]',
-  'lfa:lfa.powers.prototip',
-  'lfa:lfa.reflex.nasil[4]',
-  'overlay:overlay.purchase.nasil[0]',
-  'overlay:overlay.purchase.nedir',
-];
+// Onay 116 (`DENETIM-TR-ONAY-116-SERVER-466-SOZ-2026-10-24.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 10 ⓘ alanı listeden
+// çıktı; ek391 satırları `ek391_onayli.txt`ye taşındı; EN + `KAYIP_BEYANI.tr` `SOZ_466_ONAYLI`de; defter yine boş.
+export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
