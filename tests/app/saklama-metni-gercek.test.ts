@@ -148,7 +148,7 @@ describe('Saklama metni — kodun söylediğini söyler', () => {
     expect(m).not.toBeNull();
     expect(m![1]).not.toMatch(/^\s*userId\s/m); // kimlik YOK
     expect(EN).toMatch(/without your account identifier/i);
-    expect(TR).toMatch(/hesap kimliğiniz OLMADAN|kimliğiniz olmadan/i);
+    expect(TR).toMatch(/hesap kimliğin OLMADAN|kimliğin olmadan/i);
   });
 
   it('ÇÖZÜLMEMİŞ BORÇ İSTİSNASI yazılı — kimlik çıkar, işlem referansı kalır', () => {
