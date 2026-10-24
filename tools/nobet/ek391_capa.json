@@ -607,5 +607,138 @@
   "eski": "CryptoHighway kullanıcı adın; liderlik tablosu onu strike'ının yanında gösterir.",
   "yeni": "CryptoHighway kullanıcı adın; liderlik tablosu onu vuruşunun yanında gösterir.",
   "kaynak": "d2"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.trial.prototip",
+  "eski": "First Strike, Paragon +30'u yalnız o strike için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
+  "yeni": "First Strike, Paragon +30'u yalnız o vuruş için ödünç verir. 30 dakikalık deneme oyun sunucusunun saatiyle işler: bağlı bir hesap uyanışı bitirince ya da uyanıştan sonra bağlanınca başlar; yalnız oyun sunucusu denemeyi senin için açtıysa.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/strike.icerik.tr.json",
+  "anahtar": "sayfalar.strike.trial.nasil[2]",
+  "eski": "Yalnız bu strike için ödünç: senin değil; satılamaz, reforge edilemez.",
+  "yeni": "Yalnız bu vuruş için ödünç: senin değil; satılamaz, reforge edilemez.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/landing.icerik.tr.json",
+  "anahtar": "sayfalar.landing.price.prototip",
+  "eski": "Binance toplu işlemleri; oyun sunucusu okur ve strike PnL'in için 500 ms'de bir örnekler.",
+  "yeni": "Binance toplu işlemleri; oyun sunucusu okur ve vuruşunun PnL'i için 500 ms'de bir örnekler.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.page.nedir",
+  "eski": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu battle royale. Bir Fun modülü.",
+  "yeni": "İki biçimde karşılıklı işlem: birebir düello ve 20 oyunculu Royale maçı. Bir Fun modülü.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.page.nasil[4]",
+  "eski": "Bugünkü ödül: her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u.",
+  "yeni": "Bugünkü ödül: her maça gold, Royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablonun H2O ve gold'u.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.royale.baslik",
+  "eski": "Battle royale",
+  "yeni": "Battle Royale",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.royale.nasil[0]",
+  "eski": "Saate hizalı olarak her 10 dakikada bir royale başlar; bir sonrakine başlamadan önce istediğin an oturabilirsin.",
+  "yeni": "Saate hizalı olarak her 10 dakikada bir Royale maçı başlar; bir sonrakine başlamadan önce istediğin an oturabilirsin.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.royale.nasil[2]",
+  "eski": "Her dakika ayakta kalanlardan PnL'i en düşük olan elenir; tam bir royale 19 dakika sürer.",
+  "yeni": "Her dakika ayakta kalanlardan PnL'i en düşük olan elenir; tam bir Royale maçı 19 dakika sürer.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.royale.prototip",
+  "eski": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa royale iptal edilir ve girişler iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve bataryayı geri alır.",
+  "yeni": "Oyun sunucusunda yalnız gerçek oyuncular: her koltukta gerçek bir oyuncu var. Başlarken 2'den az oyuncu varsa Royale maçı iptal edilir ve girişler iade edilir; 60 saniye canlı fiyat yoksa iptal olur, ayakta kalanlar $1.000 ve bataryayı geri alır.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.rewards.nedir",
+  "eski": "Her maça gold, royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablodan H2O ve gold.",
+  "yeni": "Her maça gold, Royale kürsüsüne kozmetik. Tasarım, henüz oyunda değil: günlük tablodan H2O ve gold.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.rewards.nasil[1]",
+  "eski": "Kazanan destansı, 2. ve 3. nadir bir kozmetik alır; royale bitince envantere eklenir.",
+  "yeni": "Kazanan destansı, 2. ve 3. nadir bir kozmetik alır; Royale maçı bitince envantere eklenir.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/arena.icerik.tr.json",
+  "anahtar": "sayfalar.arena.rewards.prototip",
+  "eski": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri royale bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez.",
+  "yeni": "Oyun sunucusunda: maçın bitince ya da elenince gold anında, kürsü kozmetikleri Royale maçı bitince işlenir. Günlük tablonun H2O ve gold'u henüz ödenmez.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/bar.icerik.tr.json",
+  "anahtar": "sayfalar.bar.streak.prototip",
+  "eski": "Oyun sunucusunda CryptoHighway'in Daily Streak'i tutar. Bir Arcade girişi turu kilitlenince sürdürür; bir terminal pozisyonu, bir manipülasyon dolumu, bir LFA koşusu ya da odak seansı, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu da sürdürür.",
+  "yeni": "Oyun sunucusunda CryptoHighway'in Daily Streak'i tutar. Bir Arcade girişi turu kilitlenince sürdürür; bir terminal pozisyonu, bir manipülasyon dolumu, bir LFA koşusu ya da odak seansı, biten bir düello ya da Royale maçı ve biten bir Merge Fall ya da BTC Fall oyunu da sürdürür.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/info-tr/ch.icerik.tr.json",
+  "anahtar": "sayfalar.ch.activity.streak.nasil[1]",
+  "eski": "Satoshi's Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da royale ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
+  "yeni": "Satoshi's Keyboard'da açtığın bir terminal pozisyonu, bir Arcade turu, bir Quantum Reforge vuruşu, paket açmak, denemenin başlaması, bir launch işlemi, bir manipülasyon dolumu, bir etkinlik pozisyonu, biten bir LASER koşusu, bir odak seansının başlaması, biten bir düello ya da Royale maçı ve biten bir Merge Fall ya da BTC Fall oyunu sayılır. Maç içindeki pozisyon ayrıca sayılmaz.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/i18n/tr/boards.json",
+  "anahtar": "katil.arena",
+  "eski": "Burada görünmek için bir düello ya da battle royale bitir.",
+  "yeni": "Burada görünmek için bir düello ya da Royale maçı bitir.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/i18n/tr/ajan.json",
+  "anahtar": "rota.arena.royale",
+  "eski": "Battle royale lobisi",
+  "yeni": "Battle Royale lobisi",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/kaynak-izi/kayit.json",
+  "anahtar": "kayitlar[15].balon.kisa.tr",
+  "eski": "Arena: eşit yatırılan sanal $1.000, 60/180/300 sn düello, 1200 puan ve K = 32, her 10 dk'da 20 oyunculu royale.",
+  "yeni": "Arena: eşit yatırılan sanal $1.000, 60/180/300 sn düello, 1200 puan ve K = 32, her 10 dk'da 20 oyunculu Royale maçı.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/content/sk/kaynak-izi/kayit.json",
+  "anahtar": "kayitlar[160].balon.kisa.tr",
+  "eski": "İlk sonuçlanan strike kazanınca 50, kaybedince 25 gold verir; sonrakiler vermez. Oyun ayarı.",
+  "yeni": "İlk sonuçlanan vuruşun kazanınca 50, kaybedince 25 gold verir; sonrakiler vermez. Oyun ayarı.",
+  "kaynak": "s2-438"
+ },
+ {
+  "dosya": "src/features/sk-ilerleme/ilerleme.metin.tr.ts",
+  "anahtar": "satır 46",
+  "eski": "Battle royale lobisi",
+  "yeni": "Battle Royale lobisi",
+  "kaynak": "s2-438"
  }
 ]
