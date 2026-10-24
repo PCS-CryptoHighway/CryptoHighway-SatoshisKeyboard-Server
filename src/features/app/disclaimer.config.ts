@@ -50,7 +50,7 @@ export const DEFAULT_DISCLAIMERS: DisclaimerPayload = {
       '• BTC, ETH, SOL, JUP and PAXG appear only as live price references for gameplay. CryptoHighway is not affiliated with Jupiter or any other crypto project, and it does not sell, hold or transfer any crypto asset.',
       "• Trades, PnL, fees and liquidations follow the game's published rules, modeled on real exchange rules; each real-world number carries its source code (Source Trace). The discipline you practice is real; the money is not. There are no deposits, withdrawals or real orders.",
       '• The Quantum Reforge upgrade system shows the exact success probability before every attempt. Committing maximum resources (equal-level sacrifice + 5 Boost Scrolls) yields a deterministic 100% guaranteed upgrade — there is always a non-random path forward.',
-      '• Subscriptions unlock in-game content — Gold, equipment and items — some of which carry ongoing in-game effects. Virtual $ is never included. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple Account → Subscriptions. On Android, payment is charged to your Google Play account; you can cancel anytime in the Google Play Store app → Profile → Payments & subscriptions → Subscriptions.',
+      '• Subscriptions unlock in-game content — Gold, equipment and items — some of which carry ongoing in-game effects. Virtual $ is never included. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple Account → Subscriptions.',
       '• This app is for entertainment and discipline training only. Nothing here is financial advice, an investment recommendation or a guarantee of real-world trading results.',
       '• By continuing, you confirm that you understand this is a game with no real-world monetary value and accept these terms.',
     ].join('\n\n'),
@@ -104,7 +104,7 @@ export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {
       "• BTC, ETH, SOL, JUP ve PAXG yalnızca oynanış için canlı fiyat referansı olarak görünür. CryptoHighway'in Jupiter ya da başka bir kripto projesiyle bağı yoktur; hiçbir kripto varlığı satmaz, tutmaz ya da aktarmaz.",
       '• İşlemler, PnL, ücretler ve likidasyonlar oyunun yayımlanmış kurallarını izler; kurallar gerçek borsa kurallarından alınmıştır ve gerçek dünyadan gelen her sayı kaynak kodunu taşır (Kaynak İzi). Çalıştığın disiplin gerçektir; para değildir. Para yatırma, çekme ya da gerçek emir yoktur.',
       '• Quantum Reforge yükseltme sistemi her denemeden önce kesin başarı olasılığını gösterir. Maksimum kaynak (aynı seviye feda + 5 Boost Scroll) deterministik %100 garantili yükseltme verir — her zaman rastlantısal olmayan bir yol vardır.',
-      "• Abonelikler oyun içi içeriğin kilidini açar — Gold, teçhizat ve eşyalar; bir kısmı süregelen oyun içi etkiler taşır. Sanal $ asla dahil değildir. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Hesabı → Abonelikler'den iptal edebilirsin. Android'de ödeme Google Play hesabına tahsil edilir; istediğin zaman Google Play Store uygulamasında Profil → Ödemeler ve abonelikler → Abonelikler'den iptal edebilirsin.",
+      "• Abonelikler oyun içi içeriğin kilidini açar — Gold, teçhizat ve eşyalar; bir kısmı süregelen oyun içi etkiler taşır. Sanal $ asla dahil değildir. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Hesabı → Abonelikler'den iptal edebilirsin.",
       '• Bu uygulama yalnızca eğlence ve disiplin antrenmanı içindir. Burada gösterilen hiçbir şey finansal tavsiye, yatırım önerisi ya da gerçek dünya ticaret sonucu garantisi değildir.',
       '• Devam ederek, bunun gerçek dünya parasal değeri olmayan bir oyun olduğunu anladığını ve bu şartları kabul ettiğini onaylarsın.',
     ].join('\n\n'),
@@ -122,6 +122,44 @@ export const DEFAULT_DISCLAIMERS_TR: DisclaimerPayload = {
   currencySymbol: 'P1X',
   currencyName: 'P1X',
 };
+
+/**
+ * FERAGAT PLATFORMA GÖRE (Blok 448 · onay 103 D-2 + SOR-1 kararı, 2026-10-24).
+ * Statik varsayılan (iOS · RN · web aynalarının kaynağı) Apple-only abonelik
+ * maddesini taşır: Apple Guideline 2.3.10 emsali (iOS `TermsOfUseSheet.swift`
+ * 2026-08 kaldırma kaydı) — iOS'ta gösterilen metinde Google Play / Android
+ * geçmez. Android istemcisi `?platform=android` ya da `X-Client-Platform:
+ * android` gönderdiğinde madde onaylı D-2 baytıyla (Apple cümlesi + Android eşi)
+ * değişir. Platform bilgisi yoksa güvenli taraf Apple-only'dir (eski istemci).
+ */
+export const ANDROID_ABONELIK_MADDESI: Record<'en' | 'tr', { apple: string; android: string }> = {
+  en: {
+    apple: '• Subscriptions unlock in-game content — Gold, equipment and items — some of which carry ongoing in-game effects. Virtual $ is never included. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple Account → Subscriptions.',
+    android: '• Subscriptions unlock in-game content — Gold, equipment and items — some of which carry ongoing in-game effects. Virtual $ is never included. Subscriptions auto-renew at the price and interval shown in the App Store unless cancelled at least 24 hours before the end of the current period. You can cancel anytime in Settings → Apple Account → Subscriptions. On Android, payment is charged to your Google Play account; you can cancel anytime in the Google Play Store app → Profile → Payments & subscriptions → Subscriptions.',
+  },
+  tr: {
+    apple: "• Abonelikler oyun içi içeriğin kilidini açar — Gold, teçhizat ve eşyalar; bir kısmı süregelen oyun içi etkiler taşır. Sanal $ asla dahil değildir. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Hesabı → Abonelikler'den iptal edebilirsin.",
+    android: "• Abonelikler oyun içi içeriğin kilidini açar — Gold, teçhizat ve eşyalar; bir kısmı süregelen oyun içi etkiler taşır. Sanal $ asla dahil değildir. Mevcut dönem bitmeden en az 24 saat önce iptal edilmezse App Store'da gösterilen fiyat ve aralıkta otomatik yenilenir. İstediğin zaman Ayarlar → Apple Hesabı → Abonelikler'den iptal edebilirsin. Android'de ödeme Google Play hesabına tahsil edilir; istediğin zaman Google Play Store uygulamasında Profil → Ödemeler ve abonelikler → Abonelikler'den iptal edebilirsin.",
+  },
+};
+
+export type IstemciPlatform = 'ios' | 'android' | 'web';
+
+/** Sorgu ya da başlıktan platform; tek ve tanınan değer dışında `undefined`. */
+export function istemciPlatformu(query: unknown, headers: unknown): IstemciPlatform | undefined {
+  const q = (query as Record<string, unknown> | undefined)?.platform;
+  const h = (headers as Record<string, unknown> | undefined)?.['x-client-platform'];
+  const ham = typeof q === 'string' ? q : typeof h === 'string' ? h : undefined;
+  const v = ham?.trim().toLowerCase();
+  return v === 'ios' || v === 'android' || v === 'web' ? v : undefined;
+}
+
+/** Android'de abonelik maddesini D-2 baytıyla değiştirir; başka platformda dokunmaz. */
+export function platformaGore(p: DisclaimerPayload, locale: 'en' | 'tr', platform: IstemciPlatform | undefined): DisclaimerPayload {
+  if (platform !== 'android') return p;
+  const m = ANDROID_ABONELIK_MADDESI[locale];
+  return { ...p, firstLaunch: { ...p.firstLaunch, body: p.firstLaunch.body.split(m.apple).join(m.android) } };
+}
 
 /** İstenen dilin statik varsayılanı. Bilinmeyen dil UYDURULMAZ, EN'e düşer. */
 export function defaultDisclaimersFor(locale: string | undefined): DisclaimerPayload {
