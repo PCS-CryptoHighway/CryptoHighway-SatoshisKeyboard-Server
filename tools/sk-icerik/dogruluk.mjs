@@ -138,7 +138,7 @@ export const DUZELTMELER = {
     alanlar: {
       nedir: {
         once: 'A timed session locked onto one coin.',
-        sonra: 'A timed session locked onto one coin.',
+        sonra: 'LSA: a timed session locked onto one coin.', // Blok 466 · KARAR 134 (d): kısa ad bağı
       },
       prototip: {
         once: 'Binance prices where the stream answers. Focus trades don’t count on the cryptomarket board.',

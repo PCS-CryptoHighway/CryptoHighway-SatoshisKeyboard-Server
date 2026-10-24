@@ -150,6 +150,24 @@ def main() -> int:
         assert "'Battle Royale lobisi'" in t
         p.write_text(t.replace("'Battle Royale lobisi'", "'Battle royale lobisi'", 1), encoding="utf-8")
 
+    ODAK = "src/content/sk/info-tr/lfa.icerik.tr.json"
+
+    def zincir_kopar(k):
+        # Blok 466: lfa.focus.nedir çapası iki halka (tc → soz-466); ikinci halkanın «eski»si bozulur → Y4 zincir
+        p = defter / "ek391_capa.json"
+        t = p.read_text(encoding="utf-8")
+        a = '"eski": "Tek bir coin için kilitli süreli seans.",'
+        assert t.count(a) == 1
+        p.write_text(t.replace(a, '"eski": "Tek bir coin için kilitli seans.",', 1), encoding="utf-8")
+
+    def ara_halka_canli(k):
+        # Blok 466: canlı bayt ara halkaya (tc'nin «yeni»si) döner → son halka tutmaz, Y4
+        p = kok / ODAK
+        t = p.read_text(encoding="utf-8")
+        a = '"LSA: tek bir coin için kilitli süreli seans."'
+        assert t.count(a) == 1
+        p.write_text(t.replace(a, '"Tek bir coin için kilitli süreli seans."', 1), encoding="utf-8")
+
     MUT = [
         ("M1 çapa eski bayta döner (Y1+Y4)", capa_geri, True, ("Y1", "Y4")),
         ("M2 yapışık «coinin» (Y1)", lambda k: enjekte(k, hedef, " coinin fiyatı"), True, ("Y1",)),
@@ -173,6 +191,10 @@ def main() -> int:
         ("M20 eksiz küçük «strike» (Y7, KARAR 123 a)", lambda k: enjekte(k, hedef, " yalnız o strike için"), True, ("Y7",)),
         ("M21 eksiz küçük «royale» (Y7, KARAR 121 c)", lambda k: enjekte(k, hedef, " biten bir düello ya da royale"), True, ("Y7",)),
         ("M22 .tr.ts literali «Battle royale» geri (Y7 + Y4)", ts_geri, True, ("Y7", "Y4")),
+        ("M23 C rolünde «maliyet» (Y8, KARAR 133 a)", lambda k: enjekte(k, hedef, " Sybil savunması reforge maliyetidir."), True, ("Y8",)),
+        ("M24 malzeme cümlesinde «maliyetler» (Y8)", lambda k: enjekte(k, hedef, " Malzemeler tüketilir, maliyetler harcanır."), True, ("Y8",)),
+        ("M25 çapa zinciri koptu (Y4, Blok 466)", zincir_kopar, True, ("Y4",)),
+        ("M26 canlı bayt ara halkaya döner (Y4, Blok 466)", ara_halka_canli, True, ("Y4",)),
         ("C1 özel ad «Standard'a» ✅", lambda k: enjekte(k, hedef, " Standard'a"), False, ()),
         ("C2 özel ad «Daily Streak'in» ✅", lambda k: enjekte(k, hedef, " Daily Streak'in"), False, ()),
         ("C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅", lambda k: enjekte(k, hedef, " +9'a LFA'ya Binance'ten"), False, ()),
@@ -180,6 +202,7 @@ def main() -> int:
         ("C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2)", lambda k: enjekte(k, hedef, " COMBO'dan"), False, ()),
         ("C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d)", lambda k: enjekte(k, hedef, " Dash'tir"), False, ()),
         ("C7 «vuruş» · «Royale maçı» · «First Strike» ✅ (KARAR 123 a/c)", lambda k: enjekte(k, hedef, " ilk vuruş, Royale maçı, First Strike"), False, ()),
+        ("C8 ticaret «maliyet» · işlem «bedel» ✅ (KARAR 133 a)", lambda k: enjekte(k, hedef, " Maliyet ücret ve kaymadır. Reforge bedeli sabittir."), False, ()),
     ]
     karne, gecti = [], 0
     rc0, o0 = kos(kok, defter)

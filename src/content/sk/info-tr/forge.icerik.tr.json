@@ -8,7 +8,7 @@
    "nedir": "Klavyede ya da Master'ında: gold + sanal $ + aynı eşya (ya da bir Copy Scroll) + bir Boost Scroll = %100 başarı.",
    "nasil": [
     "Boost Scroll yoksa başarı şansı düşer. Oranlar her vuruştan önce gösterilir.",
-    "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, maliyetler harcanır.",
+    "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, bedeller harcanır.",
     "Her + 0,1x ekler. Bandın sonunda klavye onun yerine bir üst kademeye dönüşür.",
     "Standard'ın 10 seviyesi KEYS istemez. Paragon dönüşümünden itibaren her adım KEYS de ister."
    ],
@@ -39,7 +39,7 @@
     "Klavyede ya da Master'ında Boost Scroll onu %100 yapar; başka her eşyada her Boost Scroll 5 puan ekler, en çok 5.",
     "Boost Scroll yoksa şans kademeye bağlıdır; dönüşümlerin kendi şansı vardır.",
     "Klavyede ya da Master'ında doğrulanabilir zar 0 ile 9.999 arasında bir sayı atar: %90'da 9.000'in altındaki her atış başarılıdır.",
-    "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, maliyetler harcanır."
+    "Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, bedeller harcanır."
    ],
    "prototip": "Boost Scroll'suz klavye ve Master oranları: Standard %90, Paragon %75, Ancient %60, Legendary %50, Ancient Legendary %40, Primal %30, dönüşümler %50. Öteki eşyalar kendi Quantum Reforge oranlarını aynen korur."
   },

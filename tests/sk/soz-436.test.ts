@@ -19,13 +19,22 @@ import { KAYIP_BEYANI } from '../../src/features/sk-forge/engel.rules';
 import { SEFER_METINLERI } from '../../src/features/sefer/sefer.icerik';
 import { SOZ_436_ONAYLI, SOZ_436_ONAYSIZ } from './soz-436.defter';
 import { SOZ_374_INFO_ONAYSIZ } from './soz-374.defter';
+import { SOZ_466_ONAYSIZ } from './soz-466.defter';
 
 const KOK = path.resolve(__dirname, '../..');
 const SK = path.join(KOK, 'src/content/sk');
 const sha12 = (s: string) => createHash('sha256').update(s, 'utf8').digest('hex').slice(0, 12);
 const oku = (p: string) => JSON.parse(fs.readFileSync(path.join(SK, p), 'utf8'));
 
-const TR_F = 'Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, maliyetler harcanır.';
+// Blok 466 (KARAR 133 a — KARAR 131 d tersine): «maliyetler» → «bedeller». Onay 100'ün okuduğu TR baytı tarihçe; bugünkü
+// bayt `soz-466.test.ts` B1'de, satırlar 466 onaysız defterlerinde (yeni onay okuması çıkarır).
+const TR_F_100 = 'Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, maliyetler harcanır.';
+const TR_F = 'Başarısızlıkta eşya asla yanmaz. Yalnız malzemeler tüketilir, bedeller harcanır.';
+const SONRA_466 = new Set([
+  'info-tr/forge.icerik.tr.json › forge.recipe.nasil[1]',
+  'info-tr/forge.icerik.tr.json › forge.chance.nasil[3]',
+  'sk-forge/engel.rules.ts › KAYIP_BEYANI.tr',
+]);
 const EN_F = 'On failure the item never burns. Only the materials are used up and the costs spent.';
 const TR_CH = 'Başarısız denemede klavye seviyesini korur; harcanan gold ve sanal $ ile tüketilen malzeme gider.';
 const EN_CH = "A miss keeps the Keyboard's level; the gold and virtual $ spent and the materials used up are gone.";
@@ -49,10 +58,11 @@ describe('Blok 436-S · KARAR 131 — bedel harcanır, malzeme tüketilir', () =
     expect([fen['forge.recipe'].nasil[1], fen['forge.chance'].nasil[3]]).toEqual([EN_F, EN_F]);
     expect(ctr['ch.pro.edge'].nasil[3]).toBe(TR_CH);
     expect(cen['ch.pro.edge'].nasil[3]).toBe(EN_CH);
-    expect(sha12(KAYIP_BEYANI.tr)).toBe('6b5fe845b145');
+    expect(sha12(KAYIP_BEYANI.tr)).toBe('9e60021b6d83'); // 466; onay 100 baytı 6b5fe845b145
     expect(sha12(KAYIP_BEYANI.en)).toBe('0dba066155dd');
     expect([sha12(TR_F), sha12(EN_F), sha12(TR_CH), sha12(EN_CH)])
-      .toEqual(['3175fd5e3062', 'f764512977f6', 'f82e9df3bf02', '8ab15f1f1dae']);
+      .toEqual(['e22af2891266', 'f764512977f6', 'f82e9df3bf02', '8ab15f1f1dae']);
+    expect(sha12(TR_F_100)).toBe('3175fd5e3062');
   });
 
   it('T2 iki fiil kuralı + «consum» / «tükenir» 0', () => {
@@ -73,9 +83,11 @@ describe('Blok 436-S · KARAR 131 — bedel harcanır, malzeme tüketilir', () =
   it('T3 onay 100: onaysız defterler boş, onaylı defter canlı bayta çivili', () => {
     const tr = ['forge:forge.recipe.nasil[1]', 'forge:forge.chance.nasil[3]', 'ch:ch.pro.edge.nasil[3]'];
     const d = oku('info-tr-onay.json');
+    // 466: iki forge alanı yeniden yazıldı → onaysız; ch alanı onaylı kalır.
     for (const y of tr) {
-      expect(d.onaysiz.tr).not.toContain(y);
-      expect(SOZ_374_INFO_ONAYSIZ).not.toContain(y);
+      const yeniden = y.startsWith('forge:');
+      expect(d.onaysiz.tr.includes(y)).toBe(yeniden);
+      expect(SOZ_374_INFO_ONAYSIZ.includes(y)).toBe(yeniden);
     }
     expect(SOZ_436_ONAYSIZ).toEqual([]);
     const ftr = oku('info-tr/forge.icerik.tr.json').sayfalar;
@@ -86,8 +98,14 @@ describe('Blok 436-S · KARAR 131 — bedel harcanır, malzeme tüketilir', () =
       sha12(fen['forge.recipe'].nasil[1]), sha12(oku('info/ch.icerik.json').sayfalar['ch.pro.edge'].nasil[3]),
       sha12(KAYIP_BEYANI.en), sha12(KAYIP_BEYANI.tr),
     ];
-    expect(SOZ_436_ONAYLI.map((x) => x.sha)).toEqual(canli);
+    // Onaylı defter tarihçedir: 466'nın yeniden yazdığı üç satır onay 100 baytını taşır, canlı bayt 466 onaysız defterinde.
+    const onayli = SOZ_436_ONAYLI.map((x, i) => (SONRA_466.has(x.yer) ? null : [x.sha, canli[i]]));
+    for (const c of onayli) if (c) expect(c[0]).toBe(c[1]);
+    expect(SOZ_436_ONAYLI.filter((x) => SONRA_466.has(x.yer)).map((x) => x.sha))
+      .toEqual(['3175fd5e3062', '3175fd5e3062', '6b5fe845b145']);
+    expect(SOZ_466_ONAYSIZ.map((x) => x.sha)).toContain(sha12(KAYIP_BEYANI.tr));
     expect(SOZ_436_ONAYLI.every((x) => x.onay === 'onay 100')).toBe(true);
-    expect(SOZ_436_ONAYLI.slice(0, 3).map((x) => x.sha)).toEqual(tr.map((y) => d.muhur.tr[y]));
+    expect(sha12(ftr['forge.recipe'].nasil[1])).toBe(d.muhur.tr['forge:forge.recipe.nasil[1]']);
+    expect(SOZ_436_ONAYLI[2].sha).toBe(d.muhur.tr['ch:ch.pro.edge.nasil[3]']);
   });
 });

@@ -22,6 +22,10 @@ K0 bozulmamış kopya: ✅
 ✓ M20 eksiz küçük «strike» (Y7, KARAR 123 a) → 🔴
 ✓ M21 eksiz küçük «royale» (Y7, KARAR 121 c) → 🔴
 ✓ M22 .tr.ts literali «Battle royale» geri (Y7 + Y4) → 🔴
+✓ M23 C rolünde «maliyet» (Y8, KARAR 133 a) → 🔴
+✓ M24 malzeme cümlesinde «maliyetler» (Y8) → 🔴
+✓ M25 çapa zinciri koptu (Y4, Blok 466) → 🔴
+✓ M26 canlı bayt ara halkaya döner (Y4, Blok 466) → 🔴
 ✓ C1 özel ad «Standard'a» ✅ → ✅
 ✓ C2 özel ad «Daily Streak'in» ✅ → ✅
 ✓ C3 sayı «+9'a» · kısaltma «LFA'ya» · marka «Binance'ten» ✅ → ✅
@@ -29,4 +33,5 @@ K0 bozulmamış kopya: ✅
 ✓ C5 kademe adı «COMBO'dan» özel ad ✅ (onay 87 D-2) → ✅
 ✓ C6 hamle adı «Dash'tir» özel ad ✅ (KARAR 123 d) → ✅
 ✓ C7 «vuruş» · «Royale maçı» · «First Strike» ✅ (KARAR 123 a/c) → ✅
-SONUÇ 29/29 · K0 ✅
+✓ C8 ticaret «maliyet» · işlem «bedel» ✅ (KARAR 133 a) → ✅
+SONUÇ 34/34 · K0 ✅

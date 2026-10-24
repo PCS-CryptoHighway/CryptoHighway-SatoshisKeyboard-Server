@@ -142,9 +142,9 @@
   },
   "overlay.purchase": {
    "baslik": "Satın alma yükselişi",
-   "nedir": "Satın almadan sonra: girdiğin rütbenin yükseliş anı.",
+   "nedir": "Satın almadan sonra: girdiğin kademenin yükseliş anı.",
    "nasil": [
-    "Dört rütbe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
+    "Dört kademe: Basic, Premium, Ultimate ve Founder; Ultimate ve Founder güçlü sürümü alır.",
     "Müzik kısılır, ekran sarsılır, bir ışık sütunu ve taç yükselir; kuşandığın doktrinin imza sesi ya da kazanç sesi çalar.",
     "Öbür törenler onu bekler."
    ],

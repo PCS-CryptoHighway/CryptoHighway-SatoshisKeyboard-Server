@@ -7,7 +7,7 @@ M3 · TR malzeme «harcanır» (tüketil yok)
     beklenen: ['T2'] · sonuç: ['T2'] · ✓
 M4 · EN material «spent» (used up yok)
     beklenen: ['T2'] · sonuç: ['T2'] · ✓
-M5 · KAYIP_BEYANI.tr eski bayta döner
+M5 · KAYIP_BEYANI.tr malzemeyi harcatır (466 baytı)
     beklenen: ['T1', 'T2', 'T3'] · sonuç: ['T1', 'T2', 'T3'] · ✓
 M6 · onaylı defter satırının sha'sı bozulur
     beklenen: ['T3'] · sonuç: ['T3'] · ✓

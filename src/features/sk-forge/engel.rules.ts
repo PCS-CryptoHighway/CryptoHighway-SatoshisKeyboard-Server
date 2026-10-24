@@ -157,7 +157,7 @@ export function keysKaynakSatiri(keysEarnable: boolean): { en: string; tr: strin
  */
 export const KAYIP_BEYANI = {
   en: 'On failure the item never burns. Materials are used up, costs are spent.',
-  tr: 'Başarısızlıkta eşya asla yanmaz. Malzemeler tüketilir, maliyetler harcanır.',
+  tr: 'Başarısızlıkta eşya asla yanmaz. Malzemeler tüketilir, bedeller harcanır.',
 } as const
 
 const tierIndex = (t: Tier) => TIERS.findIndex((x) => x.id === t)

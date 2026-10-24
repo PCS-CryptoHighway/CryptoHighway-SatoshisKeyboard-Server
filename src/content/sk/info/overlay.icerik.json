@@ -170,9 +170,9 @@
   "overlay.purchase": {
    "baslik": "Purchase ascension",
    "zincir": "off-chain",
-   "nedir": "After a purchase: the ascension for the rank you bought into.",
+   "nedir": "After a purchase: the ascension for the tier you bought into.",
    "nasil": [
-    "Four ranks: Basic, Premium, Ultimate and Founder; Ultimate and Founder get the stronger version.",
+    "Four tiers: Basic, Premium, Ultimate and Founder; Ultimate and Founder get the stronger version.",
     "The music dims, the screen shakes, a light pillar and a crown rise; your worn doctrine's sting or the win cue plays.",
     "Other ceremonies wait for it."
    ],

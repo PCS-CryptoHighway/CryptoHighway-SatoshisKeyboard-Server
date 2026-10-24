@@ -1,0 +1,25 @@
+M0 (taban) : YEŞİL
+M1 · ⓘ forge TR «maliyetler» geri gelir (KARAR 131 d baytı)
+    beklenen: ['B1', 'B2'] · sonuç: ['B1', 'B2'] · ✓
+M2 · KAYIP_BEYANI.tr «maliyetler» geri gelir
+    beklenen: ['B1', 'B2', 'D1'] · sonuç: ['B1', 'B2', 'D1'] · ✓
+M3 · i18n'de yeni C rolü «reforge maliyeti» (kural, bayt çapası yok)
+    beklenen: ['B2'] · sonuç: ['B2'] · ✓
+M4 · LSA bağı düşer (EN)
+    beklenen: ['D1', 'L1'] · sonuç: ['D1', 'L1'] · ✓
+M5 · TR «rütbe» geri gelir
+    beklenen: ['L2'] · sonuç: ['L2'] · ✓
+M6 · EN "rank" geri gelir
+    beklenen: ['D1', 'L2'] · sonuç: ['D1', 'L2'] · ✓
+M7 · EN tuş cümlesi geri gelir (lfa.reflex)
+    beklenen: ['D1', 'L3'] · sonuç: ['D1', 'L3'] · ✓
+M8 · TR tuş cümlesi başka sayfada doğar (kural)
+    beklenen: ['L3'] · sonuç: ['L3'] · ✓
+M9 · TR ⓘ satırı onaysız defterden düşer (yazan kendini onaylar)
+    beklenen: ['D1'] · sonuç: ['D1'] · ✓
+M10 · EN defter sha'sı bozulur
+    beklenen: ['D1'] · sonuç: ['D1'] · ✓
+KONTROL · T rolünde «maliyet» kalır (yasa kırılmaz)
+    beklenen: YEŞİL · sonuç: YEŞİL · ✓
+
+SONUÇ: TÜM MUTASYONLAR KANITLI (11)
