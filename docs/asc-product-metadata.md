@@ -53,8 +53,8 @@ Begin your Laser Focus Again (LFA) journey with the Basic tier.
 First month:
 • 1,500 Gold (virtual in-game currency)
 • 3 Boost Scrolls (+5% each on equipment, 100% on keyboards)
-• 3 Copy Scrolls (sacrifice replacements)
-• Your first equipment item, ready to forge
+• 3 Copy Scrolls (replace the sacrifice: every step on keyboards, up to +9 on equipment)
+• Your first equipment item, ready to reforge
 
 Every month after:
 • 1,500 Gold
@@ -78,14 +78,14 @@ Laser Focus Again (LFA) yolculuğuna Basic paketi ile başla.
 İlk ay:
 • 1.500 Gold (oyun içi sanal para birimi)
 • 3 Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)
-• 3 Copy Scroll (feda yerine geçer)
+• 3 Copy Scroll (feda yerine geçer: klavyede her adım, teçhizatta +9'a kadar)
 • Reforge'a hazır ilk teçhizat eşyan
 
 Sonraki her ay:
 • 1.500 Gold
 • 2 Boost Scroll + 1 Copy Scroll
 
-Tüm içerikler sanaldır, oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Tüm içerikler sanaldır, oyun içinde kalır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
 ```
@@ -122,7 +122,7 @@ Every month after:
 • 5 Boost Scrolls + 3 Copy Scrolls
 • One copy of every base equipment item at Standard level
 
-P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
+Virtual $ (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
 All content is virtual and exists only inside the game. It has no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
 
@@ -150,9 +150,9 @@ Sonraki her ay:
 • 5 Boost Scroll + 3 Copy Scroll
 • Her taban teçhizat eşyasından 1 adet (Standard seviye)
 
-P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
+Sanal $ (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
 
-Tüm içerikler sanaldır ve yalnızca oyun içinde var olur. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Tüm içerikler sanaldır ve yalnızca oyun içinde var olur. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
 ```
@@ -190,7 +190,7 @@ Every month after:
 • Every base equipment item at Standard level
 • One APS Master item at Standard level
 
-P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
+Virtual $ (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
 All items, currencies, and levels are virtual and stay inside Laser Focus Again. They have no real-world monetary value and cannot be exchanged for real money, cryptocurrency, or any real asset.
 
@@ -219,9 +219,9 @@ Sonraki her ay:
 • Her taban teçhizat eşyası Standard seviyede
 • Standard seviyede 1 APS Master eşyası
 
-P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
+Sanal $ (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
 
-Tüm içerikler, para birimleri ve seviyeler sanaldır ve yalnızca Laser Focus Again içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Tüm içerikler, para birimleri ve seviyeler sanaldır ve yalnızca Laser Focus Again içinde kalır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
 ```
@@ -259,7 +259,7 @@ Every month after:
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master items at Paragon level
 
-P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
+Virtual $ (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
 
 Designed for players who want the complete arsenal on day one. Nothing in this bundle has real-world monetary value. All items and currencies are virtual and remain inside Laser Focus Again — they cannot be exchanged for real money, cryptocurrency, or any real asset.
 
@@ -288,9 +288,9 @@ Sonraki her ay:
 • Her taban ve işlev teçhizat eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master eşyaları
 
-P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
+Sanal $ (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again komboları) ile kazanılır.
 
-İlk günden itibaren tam cephaneliği isteyen oyuncular için tasarlandı. Bu pakette hiçbir şey dünya varlık değeri taşımaz. Tüm içerikler ve para birimleri sanaldır ve yalnızca Laser Focus Again içinde kalır — gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+İlk günden itibaren tam cephaneliği isteyen oyuncular için tasarlandı. Bu pakette hiçbir şeyin gerçek dünyada parasal değeri yoktur. Tüm içerikler ve para birimleri sanaldır ve yalnızca Laser Focus Again içinde kalır — gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat önce iptal etmezsen görünen ücretle yenileme yapılır. İstediğin zaman Ayarlar → Apple Kimliği → Abonelikler üzerinden yönet veya iptal et.
 ```
@@ -315,7 +315,7 @@ Aboneliğin her ay otomatik yenilenir, mevcut dönem bitiminden en az 24 saat ö
 Add 1,000 Gold to your inventory.
 
 Gold is a virtual in-game currency used for:
-• Quantum Reforge upgrade cost (combined with P1X)
+• Quantum Reforge upgrade cost (combined with virtual $)
 • Peer-to-peer marketplace trading
 
 With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
@@ -336,12 +336,12 @@ This is a consumable pack — each purchase adds Gold to your balance.
 Envanterine 1.000 Gold ekle.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
-• Quantum Reforge yükseltme bedeli (P1X ile birlikte)
-• Peer-to-peer marketplace ticareti
+• Quantum Reforge yükseltme bedeli (sanal $ ile birlikte)
+• Oyuncu pazarında ticaret
 
-Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce kesin başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
 
-Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Gold sanaldır ve oyun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold ekler.
 ```
@@ -366,7 +366,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 Add 7,500 Gold to your inventory.
 
 Gold is a virtual in-game currency used for:
-• Quantum Reforge upgrade cost (combined with P1X)
+• Quantum Reforge upgrade cost (combined with virtual $)
 • Peer-to-peer marketplace trading
 
 With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
@@ -387,12 +387,12 @@ This is a consumable pack — each purchase adds Gold to your balance.
 Envanterine 7.500 Gold ekle.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
-• Quantum Reforge yükseltme bedeli (P1X ile birlikte)
-• Peer-to-peer marketplace ticareti
+• Quantum Reforge yükseltme bedeli (sanal $ ile birlikte)
+• Oyuncu pazarında ticaret
 
-Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce kesin başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
 
-Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Gold sanaldır ve oyun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold ekler.
 ```
@@ -417,7 +417,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 Add 25,000 Gold to your inventory — our best-value pack.
 
 Gold is a virtual in-game currency used for:
-• Quantum Reforge upgrade cost (combined with P1X)
+• Quantum Reforge upgrade cost (combined with virtual $)
 • Peer-to-peer marketplace trading
 
 With equal-level sacrifice + 5 Boost Scrolls, you reach a guaranteed 100% upgrade success rate at every tier. The app shows the exact success probability before each upgrade attempt, so you always make an informed decision.
@@ -438,12 +438,12 @@ This is a consumable pack — each purchase adds Gold to your balance.
 Envanterine 25.000 Gold ekle — en iyi değer paketimiz.
 
 Gold, oyun içi sanal para birimidir; şunlar için kullanılır:
-• Quantum Reforge yükseltme bedeli (P1X ile birlikte)
-• Peer-to-peer marketplace ticareti
+• Quantum Reforge yükseltme bedeli (sanal $ ile birlikte)
+• Oyuncu pazarında ticaret
 
-Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce tam başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
+Aynı seviye feda + 5 Boost Scroll ile her kademede %100 garantili yükseltmeye ulaşırsın. Uygulama, her yükseltme denemesinden önce kesin başarı olasılığını gösterir — böylece her zaman bilinçli karar verirsin.
 
-Gold sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Gold sanaldır ve oyun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 
 Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold ekler.
 ```
@@ -469,7 +469,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 A one-time boost to kickstart your Laser Focus Again journey.
 
 Included:
-• One Chaos Blade equipment item, ready to forge
+• One Chaos Blade equipment item, ready to reforge
 • 3 Boost Scrolls (+5% each on equipment, 100% on keyboards)
 • 3 Copy Scrolls (sacrifice replacements)
 
@@ -486,7 +486,7 @@ All content is virtual and remains inside the game. It has no real-world monetar
 
 **Description:**
 ```
-Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik erzak.
+Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik destek.
 
 İçerik:
 • Reforge'a hazır bir Chaos Blade teçhizat eşyası
@@ -495,7 +495,7 @@ Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik er
 
 Bu tek seferlik bir satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
-Tüm içerikler sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
+Tüm içerikler sanaldır ve oyun içinde kalır. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 ```
 
 ---
@@ -541,7 +541,7 @@ Otoyoldaki ilk adımın — tırmanışa başlamak için küçük bir destek.
 • 500 Gold (oyun içi sanal para birimi)
 • 1 Boost Scroll
 
-Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
+Tek seferlik satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
 Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 ```
@@ -586,7 +586,7 @@ Sezon 1 premium ödül şeridinin kilidini açar.
 
 Sezon ödülleri oynayarak kazanılır: Highway XP ilerleyişin aynı kalır — premium şerit, tırmandıkça alacağın ikinci bir ödül sırası ekler.
 
-Sezon 1 için tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
+Sezon 1 için tek seferlik satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
 Tüm ödüller sanal eşya ve oyun içi para birimidir. Gerçek dünyada parasal değerleri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 ```
@@ -636,7 +636,7 @@ Otoyolun ilk yolcuları için tek seferlik genesis paketi. Yalnızca hesabın ol
 • 1 Fire Master teçhizat eşyası
 • 5 Boost Scroll (teçhizatta her biri +%5, klavyede %100 başarı)
 
-Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
+Tek seferlik satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
 Tüm içerik sanaldır ve oyunun içinde kalır. Gerçek dünyada parasal değeri yoktur; gerçek paraya, kripto paraya veya herhangi bir gerçek varlığa dönüştürülemez.
 ```
