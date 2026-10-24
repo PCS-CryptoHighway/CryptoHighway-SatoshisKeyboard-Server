@@ -15,9 +15,16 @@
  *  P2 `?platform=android` → onaylı D-2 maddesi bayt bayt (EN 25fe9116c48d ·
  *     TR a81a1915e312), başka satır değişmez.
  *  P3 Aynı seçim `X-Client-Platform: android` başlığıyla da yapılır.
+ *  P4 İdempotent (onay 117 Y-3): gövde Android maddesini zaten taşıyorsa
+ *     (ör. override D-2 baytıyla yazılmış) Google Play cümlesi ikinci kez eklenmez.
  */
 import { createHash } from 'crypto';
-import { DEFAULT_DISCLAIMERS, DEFAULT_DISCLAIMERS_TR } from '../../src/features/app/disclaimer.config';
+import {
+  ANDROID_ABONELIK_MADDESI,
+  DEFAULT_DISCLAIMERS,
+  DEFAULT_DISCLAIMERS_TR,
+  platformaGore,
+} from '../../src/features/app/disclaimer.config';
 import { getDisclaimerHandler } from '../../src/features/app/disclaimer.controller';
 import prisma from '../../src/core/config/db';
 
@@ -85,5 +92,15 @@ describe('Feragat abonelik maddesi platforma göre', () => {
   it('P3 X-Client-Platform: android başlığı da seçer', async () => {
     const tr = await cagir('tr', {}, { 'x-client-platform': 'android' });
     expect(sha12(abonelikSatiri(tr))).toBe('a81a1915e312');
+  });
+
+  it('P4 gövde Android maddesini zaten taşıyorsa ikinci kez eklenmez (onay 117 Y-3)', () => {
+    for (const [dil, p] of [['en', DEFAULT_DISCLAIMERS], ['tr', DEFAULT_DISCLAIMERS_TR]] as const) {
+      const m = ANDROID_ABONELIK_MADDESI[dil];
+      const androidGovde = { ...p, firstLaunch: { ...p.firstLaunch, body: p.firstLaunch.body.split(m.apple).join(m.android) } };
+      const sonuc = platformaGore(androidGovde, dil, 'android').firstLaunch.body;
+      expect(sonuc.split('Google Play').length - 1).toBe(1);
+      expect(sonuc).toBe(androidGovde.firstLaunch.body);
+    }
   });
 });
