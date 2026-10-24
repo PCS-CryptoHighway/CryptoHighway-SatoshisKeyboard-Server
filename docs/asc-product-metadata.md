@@ -52,13 +52,13 @@ Begin your Laser Focus Again (LFA) journey with the Basic tier.
 
 First month:
 • 1,500 Gold (virtual in-game currency)
-• 3 Refinement Boost Scrolls (+5% forge success chance each)
+• 3 Boost Scrolls (+5% forge success chance each)
 • 3 Copy Scrolls (sacrifice replacements)
 • Your first equipment item, ready to forge
 
 Every month after:
 • 1,500 Gold
-• 2 Refinement Boost Scrolls + 1 Copy Scroll
+• 2 Boost Scrolls + 1 Copy Scroll
 
 All items are virtual and stay inside the game. They have no real-world value and cannot be exchanged for money, cryptocurrency, or any real asset.
 
@@ -77,13 +77,13 @@ Laser Focus Again (LFA) yolculuğuna Basic paketi ile başla.
 
 İlk ay:
 • 1.500 Gold (oyun içi sanal para birimi)
-• 3 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
+• 3 Boost Scroll (her biri forge başarı şansını +%5 artırır)
 • 3 Copy Scroll (kurban yerine kullanılır)
-• Forge'a hazır ilk ekipman eşyan
+• Forge'a hazır ilk teçhizat eşyan
 
 Sonraki her ay:
 • 1.500 Gold
-• 2 Refinement Boost Scroll + 1 Copy Scroll
+• 2 Boost Scroll + 1 Copy Scroll
 
 Tüm içerikler sanaldır, oyun içinde kalır. Gerçek para, kripto para veya herhangi bir dünya varlığıyla değiştirilemez.
 
@@ -113,13 +113,13 @@ Commander's Legacy — the Premium tier delivers the full LFA base equipment set
 
 First month:
 • 4,000 Gold (virtual in-game currency)
-• 10 Refinement Boost Scrolls + 5 Copy Scrolls
+• 10 Boost Scrolls + 5 Copy Scrolls
 • One copy of every base equipment item at Standard level
 • One APS Master item at Standard level
 
 Every month after:
 • 4,000 Gold
-• 5 Refinement Boost Scrolls + 3 Copy Scrolls
+• 5 Boost Scrolls + 3 Copy Scrolls
 • One copy of every base equipment item at Standard level
 
 P1X (the primary in-game currency) is NOT included in any subscription and cannot be purchased — it is earned exclusively through gameplay (Laser Focus Again combos).
@@ -133,22 +133,22 @@ Your subscription auto-renews monthly at the price shown unless cancelled at lea
 
 **Display Name:** `LFA Premium`
 
-**Subtitle:** `Tüm ekipman seti + aylık Gold paketi`
+**Subtitle:** `Tüm teçhizat seti + aylık Gold paketi`
 
 **Description:**
 ```
-Commander's Legacy — Premium paketi LFA'nın eksiksiz temel ekipman setini her ay teslim eder.
+Commander's Legacy — Premium paketi LFA'nın eksiksiz taban teçhizat setini her ay teslim eder.
 
 İlk ay:
 • 4.000 Gold (oyun içi sanal para birimi)
-• 10 Refinement Boost Scroll + 5 Copy Scroll
-• Her temel ekipman eşyasından 1 adet (Standard seviye)
+• 10 Boost Scroll + 5 Copy Scroll
+• Her taban teçhizat eşyasından 1 adet (Standard seviye)
 • Standard seviyesinde 1 APS Master eşyası
 
 Sonraki her ay:
 • 4.000 Gold
-• 5 Refinement Boost Scroll + 3 Copy Scroll
-• Her temel ekipman eşyasından 1 adet (Standard seviye)
+• 5 Boost Scroll + 3 Copy Scroll
+• Her taban teçhizat eşyasından 1 adet (Standard seviye)
 
 P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
 
@@ -180,13 +180,13 @@ Market Founder — the Pro tier unlocks Paragon-level content for serious operat
 
 First month:
 • 22,500 Gold (virtual in-game currency)
-• 15 Refinement Boost Scrolls + 8 Copy Scrolls
+• 15 Boost Scrolls + 8 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Omegatsu Master items at Paragon level
 
 Every month after:
 • 22,500 Gold
-• 8 Refinement Boost Scrolls + 5 Copy Scrolls
+• 8 Boost Scrolls + 5 Copy Scrolls
 • Every base equipment item at Standard level
 • One APS Master item at Standard level
 
@@ -209,14 +209,14 @@ Market Founder — Pro paketi ciddi oyuncular için Paragon seviyesi içerikleri
 
 İlk ay:
 • 22.500 Gold (oyun içi sanal para birimi)
-• 15 Refinement Boost Scroll + 8 Copy Scroll
-• Her temel ve fonksiyonel ekipman eşyası Paragon +0 seviyesinde
+• 15 Boost Scroll + 8 Copy Scroll
+• Her taban ve işlev teçhizat eşyası Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Omegatsu Master eşyaları
 
 Sonraki her ay:
 • 22.500 Gold
-• 8 Refinement Boost Scroll + 5 Copy Scroll
-• Her temel ekipman eşyası Standard seviyede
+• 8 Boost Scroll + 5 Copy Scroll
+• Her taban teçhizat eşyası Standard seviyede
 • Standard seviyede 1 APS Master eşyası
 
 P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
@@ -249,13 +249,13 @@ Satoshi's Sword — the Ultimate tier is the endgame experience.
 
 First month:
 • 225,000 Gold (virtual in-game currency)
-• 20 Refinement Boost Scrolls + 10 Copy Scrolls
+• 20 Boost Scrolls + 10 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master + Omegatsu Master + Ultimate Master items at Paragon level
 
 Every month after:
 • 225,000 Gold
-• 15 Refinement Boost Scrolls + 10 Copy Scrolls
+• 15 Boost Scrolls + 10 Copy Scrolls
 • Every base and function equipment item at Paragon +0
 • APS Master + Fire Master items at Paragon level
 
@@ -278,14 +278,14 @@ Satoshi's Sword — Ultimate paketi endgame deneyimidir.
 
 İlk ay:
 • 225.000 Gold (oyun içi sanal para birimi)
-• 20 Refinement Boost Scroll + 10 Copy Scroll
-• Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
+• 20 Boost Scroll + 10 Copy Scroll
+• Her taban ve işlev teçhizat Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master + Omegatsu Master + Ultimate Master eşyaları
 
 Sonraki her ay:
 • 225.000 Gold
-• 15 Refinement Boost Scroll + 10 Copy Scroll
-• Her temel ve fonksiyonel ekipman Paragon +0 seviyesinde
+• 15 Boost Scroll + 10 Copy Scroll
+• Her taban ve işlev teçhizat Paragon +0 seviyesinde
 • Paragon seviyesinde APS Master + Fire Master eşyaları
 
 P1X (oyunun ana para birimi) hiçbir abonelikte yer almaz ve satın alınamaz — yalnızca oynanış (Laser Focus Again combo'ları) ile kazanılır.
@@ -456,7 +456,7 @@ Bu tek seferlik tüketilebilir bir pakettir — her satın alım bakiyene Gold e
 - **Product ID:** `com.cryptohighway.pack.starter`
 - **Type:** Non-Consumable (one-time, restore-able)
 - **Price Tier:** Tier 5 (~$4.99)
-- Backend gerçeği (PackDefinition `starter_499`, prod — kaynak `scripts/seed-starter-pack-499.ts`): **Gold 0** + Chaos Blade (`ITM_001`) ×1 + Refinement Boost Scroll ×3 + Copy Scroll ×3. Gold YOK — description Gold vaat edemez (eski `tier-grant.config.ts` STARTER_PACK grant'ı söküldü; ekranda yazan verilir, yazmayan verilmez).
+- Backend gerçeği (PackDefinition `starter_499`, prod — kaynak `scripts/seed-starter-pack-499.ts`): **Gold 0** + Chaos Blade (`ITM_001`) ×1 + Boost Scroll ×3 + Copy Scroll ×3. Gold YOK — description Gold vaat edemez (eski `tier-grant.config.ts` STARTER_PACK grant'ı söküldü; ekranda yazan verilir, yazmayan verilmez).
 
 ### English (en-US)
 
@@ -470,7 +470,7 @@ A one-time boost to kickstart your Laser Focus Again journey.
 
 Included:
 • One Chaos Blade equipment item, ready to forge
-• 3 Refinement Boost Scrolls (+5% forge success chance each)
+• 3 Boost Scrolls (+5% forge success chance each)
 • 3 Copy Scrolls (sacrifice replacements)
 
 This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
@@ -489,8 +489,8 @@ All content is virtual and remains inside the game. It has no real-world monetar
 Laser Focus Again yolculuğuna hızlı başlangıç yapman için tek seferlik boost.
 
 İçerik:
-• Forge'a hazır bir Chaos Blade ekipman eşyası
-• 3 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
+• Forge'a hazır bir Chaos Blade teçhizat eşyası
+• 3 Boost Scroll (her biri forge başarı şansını +%5 artırır)
 • 3 Copy Scroll (kurban yerine kullanılır)
 
 Bu tek seferlik bir satın almadır. Aynı Apple Kimliği ile giriş yaptığın her cihazda geri yükleyebilirsin.
@@ -506,7 +506,7 @@ Tüm içerikler sanaldır ve oyun içinde kalır. Gerçek para, kripto para veya
 - **Product ID:** `com.cryptohighway.pack.starter099`
 - **Type:** Non-Consumable (one-time, restore-able)
 - **Price Tier:** Tier 1 (~$0.99)
-- Backend gerçeği (PackDefinition `starter_099`, prod'da hazır/inactive): **500 Gold + 1 Refinement Boost Scroll**
+- Backend gerçeği (PackDefinition `starter_099`, prod'da hazır/inactive): **500 Gold + 1 Boost Scroll**
 
 ### English (en-US)
 
@@ -520,7 +520,7 @@ Your first step on the highway — a small boost to begin the climb.
 
 Included:
 • 500 Gold (virtual in-game currency)
-• 1 Refinement Boost Scroll
+• 1 Boost Scroll
 
 This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
 
@@ -599,7 +599,7 @@ Tüm ödüller sanal item ve oyun içi para birimidir. Gerçek dünyada parasal 
 - **Product ID:** `com.cryptohighway.pack.founder`
 - **Type:** Non-Consumable (one-time, restore-able)
 - **Price Tier:** Tier 5 (~$4.99)
-- Backend gerçeği (PackDefinition `genesis_founder`, prod'da hazır/inactive — kaynak `scripts/seed-founder-pack.ts`): **5.000 Gold + Fire Master ×1 + Refinement Boost Scroll ×5**; `founderWindowHours: 72` — teklif yalnız hesabın oluşturulmasından sonraki ilk 72 saat penceresinde sunulur (`store-offer.service.ts`: `user.createdAt + founderWindowHours`, server saati). Çift karanlık: `pack.active=false` + OFFERS_ENABLED bağımlılığı; ürün ASC'de "Approved/Ready" olmadan `active=true` YAPMA (iOS kartı ölü buton üretir).
+- Backend gerçeği (PackDefinition `genesis_founder`, prod'da hazır/inactive — kaynak `scripts/seed-founder-pack.ts`): **5.000 Gold + Fire Master ×1 + Boost Scroll ×5**; `founderWindowHours: 72` — teklif yalnız hesabın oluşturulmasından sonraki ilk 72 saat penceresinde sunulur (`store-offer.service.ts`: `user.createdAt + founderWindowHours`, server saati). Çift karanlık: `pack.active=false` + OFFERS_ENABLED bağımlılığı; ürün ASC'de "Approved/Ready" olmadan `active=true` YAPMA (iOS kartı ölü buton üretir).
 
 ### English (en-US)
 
@@ -614,7 +614,7 @@ A one-time genesis bundle for the first travelers of the Highway. It is offered 
 Included:
 • 5,000 Gold (virtual in-game currency)
 • One Fire Master equipment item
-• 5 Refinement Boost Scrolls (+5% forge success chance each)
+• 5 Boost Scrolls (+5% forge success chance each)
 
 This is a one-time purchase. You can restore it on any device where you are signed in with the same Apple ID.
 
@@ -633,8 +633,8 @@ Otoyolun ilk yolcuları için tek seferlik genesis paketi. Yalnızca hesabın ol
 
 İçerik:
 • 5.000 Gold (oyun içi sanal para birimi)
-• 1 Fire Master ekipman eşyası
-• 5 Refinement Boost Scroll (her biri forge başarı şansını +%5 artırır)
+• 1 Fire Master teçhizat eşyası
+• 5 Boost Scroll (her biri forge başarı şansını +%5 artırır)
 
 Tek seferlik satın almadır. Aynı Apple ID ile giriş yaptığın her cihazda geri yükleyebilirsin.
 
