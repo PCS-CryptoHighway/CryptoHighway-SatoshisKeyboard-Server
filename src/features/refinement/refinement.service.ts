@@ -679,7 +679,10 @@ export const refineItem = async (
         displayLevel: failInfo.displayLevel,
         consumedMaterials: sacrificeBurnId ? [sacrificeBurnId] : [],
         costPaid: { p1xAmount: p1xCost, goldAmount: goldCost },
-        message: 'Quantum Forge: Materials burned. Item preserved.',
+        // KARAR 133 (c), Blok 466 S0: sabit İngilizce cümle TR oyuncuya gidiyordu. Alan kalır (iOS `message: String`
+        // zorunlu decode eder, çizmez); boş gelir, istemci kendi dilini çizer (RN `refinement.failedDesc`). Kayıp
+        // cümlesi tek kaynakta: `/sk/forge/preview` `failNote` = `KAYIP_BEYANI`.
+        message: '',
         boostItemsUsed,
         effectiveChance,
         equalLevelBonus,

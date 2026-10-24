@@ -12,7 +12,7 @@
  * 🔴 BURADAKİ EN TEHLİKELİ SATIR — `paragonCanDrop: true`:
  * "başarısızlıkta seviye DÜŞER" diyor. KOD BUNU HİÇ OKUMUYOR ve seviye
  * DÜŞMÜYOR: `refineItem` başarısızlık dalı `newLevel: currentLevel` +
- * "Quantum Forge: Materials burned. Item preserved." döndürür. Aynı yanıltma
+ * boş `message` döndürür (Blok 466 S0; eskiden sabit EN cümle). Aynı yanıltma
  * `boostMaxPerAttempt` · `paragonBaseChance` · `copyItemMaxLevelUsage` ·
  * `paragonP1xAmount/GoldAmount` için de geçerli — hepsi ölü veridir.
  *
@@ -53,7 +53,7 @@ export async function seedRefinementConfig() {
       paragonP1xAmount: 10000, // Fixed 10k P1X for Paragon
       paragonGoldAmount: 1,    // Fixed 1 Gold for Paragon
       // 🔴 ÖLÜ ALAN — kod bunu OKUMUYOR. Gerçek davranış: ıskada seviye
-      // DÜŞMEZ, eşya durur ("Materials burned. Item preserved.").
+      // DÜŞMEZ, eşya durur (ıska yanıtı: `newLevel` aynı, `message` boş).
       paragonCanDrop: true,    // (eski niyet: "Fails can drop level")
       paragonMinLevel: 10,     // Cannot drop below +10
       boostItemCode: 'REFINEMENT_BOOST_SCROLL',
