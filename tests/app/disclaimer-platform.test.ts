@@ -99,7 +99,9 @@ describe('Feragat abonelik maddesi platforma göre', () => {
       const m = ANDROID_ABONELIK_MADDESI[dil];
       const androidGovde = { ...p, firstLaunch: { ...p.firstLaunch, body: p.firstLaunch.body.split(m.apple).join(m.android) } };
       const sonuc = platformaGore(androidGovde, dil, 'android').firstLaunch.body;
-      expect(sonuc.split('Google Play').length - 1).toBe(1);
+      // Android eki (Apple cümlesinden sonrası) tek kez; «Google Play» maddede zaten 2 kez geçer.
+      const ek = m.android.slice(m.apple.length);
+      expect(sonuc.split(ek).length - 1).toBe(1);
       expect(sonuc).toBe(androidGovde.firstLaunch.body);
     }
   });

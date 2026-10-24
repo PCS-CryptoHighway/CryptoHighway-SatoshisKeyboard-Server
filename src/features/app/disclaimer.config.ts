@@ -158,6 +158,9 @@ export function istemciPlatformu(query: unknown, headers: unknown): IstemciPlatf
 export function platformaGore(p: DisclaimerPayload, locale: 'en' | 'tr', platform: IstemciPlatform | undefined): DisclaimerPayload {
   if (platform !== 'android') return p;
   const m = ANDROID_ABONELIK_MADDESI[locale];
+  // İdempotent (onay 117 Y-3): `m.android` `m.apple` ile başlar; gövde Android
+  // maddesini zaten taşıyorsa (ör. override D-2 baytıyla yazılmış) dokunulmaz.
+  if (p.firstLaunch.body.includes(m.android)) return p;
   return { ...p, firstLaunch: { ...p.firstLaunch, body: p.firstLaunch.body.split(m.apple).join(m.android) } };
 }
 
