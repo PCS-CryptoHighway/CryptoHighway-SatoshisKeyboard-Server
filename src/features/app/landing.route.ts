@@ -78,10 +78,13 @@ const COPY = {
     // Kaynak: CryptoHighwayIOS/AppStoreSubmission/screenshots-6.9/{01-lfa,02-terminal,03-p1x}.png
     // Alt metin görüntünün GERÇEK içeriğidir (bakıldı 2026-09-10) — çeviri değil betim;
     // bu yüzden TR alt EN'in kopyası değildir (TR kare LFA'da combo sayacı gösterir).
+    // İstisna (Blok 474 · KARAR 70 · onay 117 Y-1): para adı oyuncuya «Virtual $ / Sanal $»;
+    // `p1x.jpg` karesinin kendisi hâlâ P1X gösteriyor (2026-10-26 bakıldı) → kare yenilenene dek
+    // alt metin karedeki adı değil oyuncunun adını okur.
     howShots: [
       ['/site-assets/en/lfa.jpg', 'LFA Core, the tap-chain dōjō: the Begin-the-work ring, the score line and the ULTI / TAP / ONE keys'],
       ['/site-assets/en/terminal.jpg', 'Terminal: a buy order for an item at market price, paid in Gold'],
-      ['/site-assets/en/p1x.jpg', 'The rule sheet Two currencies, one rule: P1X is never sold, Gold is bought or won'],
+      ['/site-assets/en/p1x.jpg', 'The rule sheet Two currencies, one rule: Virtual $ is never sold, Gold is bought or won'],
     ],
     // D5 — sayaç satırı: "<seatsLine> N <seatsOf> 10,000". Sayı DAİMA tam, kısaltma yok.
     seatsLine: 'Seats counted on the server so far:',
@@ -128,7 +131,7 @@ const COPY = {
     howShots: [
       ['/site-assets/tr/lfa.jpg', "LFA Core, dokunuş zinciri dōjō'su: kombo sayacı, PUAN satırı ve ULTI / TAP / ONE tuşları"],
       ['/site-assets/tr/terminal.jpg', 'Terminal: piyasa fiyatından, Gold ile ödenen bir eşya alım emri'],
-      ['/site-assets/tr/p1x.jpg', 'Kural kartı İki para, tek kural: P1X asla satılmaz, Gold alınır ya da kazanılır'],
+      ['/site-assets/tr/p1x.jpg', 'Kural kartı İki para, tek kural: Sanal $ asla satılmaz, Gold alınır ya da kazanılır'],
     ],
     seatsLine: 'Sunucuda şimdiye dek sayılan koltuk:',
     seatsOf: '/',

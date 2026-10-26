@@ -12,6 +12,7 @@
 //   GET /privacy?lang=tr → Turkish HTML
 //   GET /terms          → English HTML
 //   GET /terms?lang=tr  → Turkish HTML
+//   GET /terms?platform=android (ya da X-Client-Platform: android) → §5 Android maddesiyle
 //
 // Auth gerektirmez (Apple Review reviewer'lar token olmadan erişebilmeli).
 
@@ -19,6 +20,7 @@ import { Router, Request, Response } from 'express';
 // TEK KAYNAK: `?lang=` ayrıştırması iki yerde ayrı yazılmıştı ve İKİSİ DE
 // tekrarlı parametrede 500 üretiyordu. Artık tek yerden okunuyor.
 import { langParam } from './site.shell';
+import { istemciPlatformu, IstemciPlatform } from './disclaimer.config';
 
 const router = Router();
 
@@ -680,6 +682,37 @@ Adres: ${COMPANY_ADDRESS}`,
 ];
 
 // ─────────────────────────────────────────────────────────────
+// Şartlar platforma göre (Blok 474 · onay 117 Y-4, 2026-10-26)
+// ─────────────────────────────────────────────────────────────
+// App Store EULA URL'si bu sayfa. Feragatteki kural (Blok 448, Apple Guideline
+// 2.3.10 emsali; `disclaimer.config.ts` › `platformaGore`) burada da geçerli:
+// platform bilgisi yoksa Apple-only, `?platform=android` ya da
+// `X-Client-Platform: android` §5'in Android maddesini gösterir. Madde yeni
+// bayt değildir: onaylı `TERMS_EN/TR` satırının kendisi seçilir (kaynak, sürüm
+// ve hash aynen).
+function androidMaddesi(sections: Section[], onek: string): string {
+  const satir = sections.find((s) => s.number === '5.')?.content.split('\n').find((l) => l.startsWith(onek));
+  if (!satir) throw new Error(`Şartlar §5 Android maddesi bulunamadı (${onek})`);
+  return satir;
+}
+
+export const TERMS_ANDROID_MADDESI: Record<'en' | 'tr', string> = {
+  en: androidMaddesi(TERMS_EN, '• On Android,'),
+  tr: androidMaddesi(TERMS_TR, "• Android'de"),
+};
+
+/** Android dışında §5'ten Android maddesini çıkarır; Android'de kaynağa dokunmaz. */
+export function termsPlatformaGore(sections: Section[], lang: 'en' | 'tr', platform: IstemciPlatform | undefined): Section[] {
+  if (platform === 'android') return sections;
+  const madde = TERMS_ANDROID_MADDESI[lang];
+  return sections.map((s) =>
+    s.content.includes(madde)
+      ? { ...s, content: s.content.split('\n').filter((l) => l !== madde).join('\n') }
+      : s,
+  );
+}
+
+// ─────────────────────────────────────────────────────────────
 // HTML render
 // ─────────────────────────────────────────────────────────────
 function escapeHtml(s: string): string {
@@ -789,27 +822,31 @@ router.get('/privacy', (req: Request, res: Response) => {
 
 router.get('/terms', (req: Request, res: Response) => {
   const lang = pickLang(req);
+  // Blok 474: abonelik maddesi platforma göre (iOS'ta Google Play/Android geçmez).
+  const platform = istemciPlatformu(req.query, req.headers);
+  const androidEki = platform === 'android' ? 'platform=android' : '';
   const html = lang === 'tr'
     ? renderHtml({
         pageTitle: 'Kullanım Şartları',
         headerTitle: 'Kullanım Şartları ve Koşulları',
         lastUpdatedLabel: `Son Güncelleme: ${LAST_UPDATED}`,
-        sections: TERMS_TR,
+        sections: termsPlatformaGore(TERMS_TR, 'tr', platform),
         lang: 'tr',
-        altLangUrl: '/terms',
+        altLangUrl: androidEki ? `/terms?${androidEki}` : '/terms',
         altLangLabel: 'English',
       })
     : renderHtml({
         pageTitle: 'Terms of Use',
         headerTitle: 'Terms of Use',
         lastUpdatedLabel: `Last Updated: ${LAST_UPDATED}`,
-        sections: TERMS_EN,
+        sections: termsPlatformaGore(TERMS_EN, 'en', platform),
         lang: 'en',
-        altLangUrl: '/terms?lang=tr',
+        altLangUrl: androidEki ? `/terms?lang=tr&amp;${androidEki}` : '/terms?lang=tr',
         altLangLabel: 'Türkçe',
       });
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.vary('X-Client-Platform');
   res.send(html);
 });
 
