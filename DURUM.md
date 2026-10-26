@@ -1,6 +1,6 @@
 # DURUM — Server
 
-## 2026-10-26 · Blok 482 · onay 125 Y-1 + Y-2 — Şartlar §4/§6/§7 Android eşi + §3 «Pazar» · dal `sk-server-hukuk-482`, worktree `../Server-hukuk-482`, taban **3a8aca31** (`origin/sk`, 481 inişi) · Opus 5.5 · orkestra local_eeca318a · **`sk`ye BİRLEŞMEDİ · baytlar onaysız (126)**
+## 2026-10-26 · Blok 482 · onay 125 Y-1 + Y-2 — Şartlar §4/§6/§7 Android eşi + §3 «Pazar» · dal `sk-server-hukuk-482`, worktree `../Server-hukuk-482`, taban **3a8aca31** (`origin/sk`, 481 inişi) · Opus 5.5 · orkestra local_eeca318a · **onay 126 13/0 · sk'ye indi 055db3e3**
 - **Sorun (onay 125 §C):** `?platform=android` çıktısı yalnız §5'e Android eşi ekliyordu; §4 StoreKit · §6 «Apple markalı cihaz» + Apple EULA · §7 «yalnızca Apple … reportaproblem» Android oyuncuya da gidiyordu.
 - **Mekanizma (§5 kalıbı genişledi):** her Android eşi kaynakta eşi olan Apple satırının hemen altında (`TERMS_ANDROID_ESLERI`, önekle bulunur); Apple çıktısı eşi, Android çıktısı eşin Apple satırını çıkarır (tam satır). §6 `androidTitle` «LICENSE/LİSANS». §5 Apple maddeleri Android'de kalır (`apple: null`; 448/474 onaylı davranış — açık öneri `HUKUK-482-BAYTLAR.md` §4).
 - **Baytlar:** kök `HUKUK-482-BAYTLAR.md` (13 satır: 8 Android eşi + 2 başlık + §3 EN/TR + TR `<h1>`). Y-2: "• Marketplace." · «• Pazar.» · «bir oyun-içi pazar» (KARAR 78); TR `<h1>` «Kullanım Şartları» (Y-4 Server kısmı). `POLICY_CONTENT_HASH` a8a0428110e49fec · v6 kalır (448 emsali).
