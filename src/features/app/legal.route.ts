@@ -137,10 +137,12 @@ const LAST_UPDATED = '2026-10-26';
 // (KARAR 95/103), «drop'lar, tier'lar» → «düşüşler, kademeler» (KARAR 110 b · 59 c), İngilizce cins
 // isim + kesme + ek 0 («token'ı», «backend'imiz», «cascade'i»; KARAR 121 b). Veri kategorisi, hak ve
 // yükümlülük aynen; EN aynen → söz/yazım sınıfı, sürüm artmaz; hash günceldir.
+// Onay 121 (3 DÜZELT): §2D push token cümlesi EN yapısına döndü · TERMS §3 pazar yeri «takasın» →
+// «işlemin» (KARAR 95/103 e) · §8 «(Real World Trading)» → «(gerçek dünya işlemi)» (103 a). Aynı sınıf → v6.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '5f9ec3a6b422e005';
+export const POLICY_CONTENT_HASH = 'db6ca5ff7c3a426f';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -328,7 +330,7 @@ C. Satın Alma Kayıtları
 • Hangi ürünün alındığı ve karşılığında verilen sanal fayda gibi uygulama-içi satın alma kayıtları. Satın almalar Apple tarafından StoreKit üzerinden işlenir; tam ödeme-kart bilgilerini asla almaz veya saklamayız.
 
 D. Cihaz ve Push Token
-• Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan cihaz tanımlayıcıları (push bildirim token dahil).
+• Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan push token ve ilgili cihaz tanımlayıcıları.
 
 E. Kullanım Analitiği (yalnızca birinci-parti)
 • Hangi ekranları görüntülediğin, hangi oyun özelliklerini kullandığın, oturum tanımlayıcıları, uygulama sürümü ve platform gibi uygulama-içi kullanım olayları — kullanıcı kimliğinle bağlantılı olarak.
@@ -593,7 +595,7 @@ export const TERMS_TR: Section[] = [
 • Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
 • Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi sana gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket senin adına gerçek kripto para tutmaz.
-• Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir takasın hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
+• Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir işlemin hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
   },
   {
     number: '4.',
@@ -637,7 +639,7 @@ Bu Uygulama sana satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı ku
     content: `Uygulamayı yalnızca amaçlanan eğlence ve odak-antrenman amaçlarıyla kullanmayı kabul edersin; hesap bilgilerinin güvenliğinden ve hesabın üzerinden yapılan işlemlerden sen sorumlusun. Şunları yapmayacağını kabul edersin:
 • Haksız avantaj sağlamak veya normal oynanışı bozmak için açık, hile, bot, script veya otomasyon kullanmak;
 • Oyun verilerini, bakiyeleri veya oyun-içi ekonomiyi manipüle etmek, kurcalamak veya değiştirmeye çalışmak;
-• Oyun-içi sanal para veya eşyaları (Gold veya sanal $ gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (Real World Trading);
+• Oyun-içi sanal para veya eşyaları (Gold veya sanal $ gibi) üçüncü şahıslara gerçek para veya gerçek değer karşılığı almaya, satmaya veya takas etmeye çalışmak (gerçek dünya işlemi);
 • Yasanın izin verdiği haller dışında Uygulamayı tersine mühendislemek, kaynak kodunu çıkarmaya çalışmak;
 • Uygulamaya yetkisiz yollarla erişmek, sunucularımızı aksatmak veya başka hesap/sistemlere yetkisiz erişmeye çalışmak;
 • Uygulamayı herhangi bir yasa dışı amaçla veya bu Şartlara ya da geçerli yasaya aykırı kullanmak.`,

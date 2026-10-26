@@ -315,6 +315,8 @@ router.get('/', async (req: Request, res: Response, next: NextFunction) => {
     const sayac = await okuDogrulanmisKurucuSayisi();
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=300');
+    // Blok 476 (onay 121 Y-4): dil Accept-Language'dan seçilir → önbellek dile göre ayrışır.
+    res.vary('Accept-Language');
     res.send(render(lang, sayac));
   } catch (e) {
     next(e);

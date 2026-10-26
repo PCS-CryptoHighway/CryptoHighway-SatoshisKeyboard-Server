@@ -15,6 +15,8 @@
  *  S2 Yazılan baytlar sha12 ile çivili (onay okuması orkestrada).
  *  V1 `/privacy` ve `/terms` dili Accept-Language'dan seçer → önbellek dile
  *     göre ayrışmalı (`Vary: Accept-Language`); `/terms` platformu da korur.
+ *  V3 Onay 121 Y-4: aynı sınıf landing `/` ve site sayfaları (`/how`,
+ *     `/honest`, `/founders`).
  */
 import { createHash } from 'crypto';
 import request from 'supertest';
@@ -46,9 +48,10 @@ describe('Blok 476 · hukuki TR söz kuralı', () => {
     expect(feragatMetinleri().length).toBeGreaterThan(5);
   });
 
-  it('S1 «ticaret» 0 · İngilizce cins isim + kesme + TR ek 0', () => {
+  it('S1 «ticaret» / trade 0 · İngilizce cins isim + kesme + TR ek 0', () => {
     const bulgu = [...govdeSatirlari(), ...feragatMetinleri()].flatMap((s) => [
       ...(s.match(/ticaret/giu) ?? []),
+      ...(s.match(/\btrad(e|es|ing|er|ers)\b/giu) ?? []), // KARAR 103 a (onay 121 E2)
       ...(s.match(CINS_EK) ?? []),
     ]);
     expect(bulgu).toEqual([]);
@@ -65,11 +68,13 @@ describe('Blok 476 · hukuki TR söz kuralı', () => {
       ['PRIVACY_TR §2D token', SHA.p2d, govde],
       ['PRIVACY_TR §4 backend', SHA.p4, govde],
       ['PRIVACY_TR 17+', SHA.p17, govde],
-      ['TERMS_TR 17+', SHA.t17, govde],
-      ['TERMS_TR §2 drop/tier', SHA.t2a, govde],
-      ['TERMS_TR §2 işlem', SHA.t2b, govde],
+      ['TERMS_TR §2 17+', SHA.t17, govde],
+      ['TERMS_TR §3 drop/tier', SHA.t2a, govde],
+      ['TERMS_TR §3 işlem', SHA.t2b, govde],
       ['TERMS_TR §10 silme cascade', SHA.tsil, govde],
       ['TERMS_TR §11 tavsiye', SHA.t11, govde],
+      ['TERMS_TR §3 pazar yeri (onay 121 E1)', SHA.e1, govde],
+      ['TERMS_TR §8 RWT (onay 121 E2)', SHA.e2, govde],
       ['feragat TR yasa', SHA.f1, feragat],
       ['feragat TR tavsiye', SHA.f2, feragat],
     ];
@@ -89,6 +94,17 @@ describe('Blok 476 · Vary: Accept-Language', () => {
     }
   });
 
+  // Onay 121 Y-4: landing `/` ve site sayfaları da dili Accept-Language'dan seçer.
+  it.each(['/', '/how', '/honest', '/founders'])('V3 %s yanıtı dile göre ayrışır', async (yol) => {
+    const tr = await request(app).get(yol).set('Accept-Language', 'tr-TR');
+    const en = await request(app).get(yol).set('Accept-Language', 'en-US');
+    expect(tr.status).toBe(200);
+    expect(tr.text).not.toBe(en.text);
+    for (const res of [tr, en]) {
+      expect((res.headers.vary ?? '').split(/,\s*/).map((s: string) => s.toLowerCase())).toContain('accept-language');
+    }
+  });
+
   it('V2 /terms platformu da korur (Blok 474 T5)', async () => {
     const res = await request(app).get('/terms').set('Accept-Language', 'tr');
     const vary = (res.headers.vary ?? '').split(/,\s*/).map((s: string) => s.toLowerCase());
@@ -100,7 +116,7 @@ const SHA = {
   p1: '1f7923bc2e3b',
   p2b1: 'dc165ea7f542',
   p2b2: '3717eb1b1436',
-  p2d: '92877adde488',
+  p2d: '61b406b72c37', // onay 121 DÜZELT (eski 92877adde488)
   p4: '826130c8cf94',
   p17: 'bf317cc108cc',
   t17: '2bed4d4cca3c',
@@ -108,6 +124,8 @@ const SHA = {
   t2b: '89347e4def0f',
   tsil: '127f79f31511',
   t11: '5a4bd2d3a91d',
+  e1: 'f2c1755e87c9',
+  e2: '0404ae67dc74',
   f1: '34f97632a353',
   f2: '4d60048cc714',
 };

@@ -324,6 +324,8 @@ function sayfa(
     // §0 TABAN METRİK 4 — "kaç kişi görüyor". Fire-and-forget: render
     // bir DB yazımını BEKLEMEZ (ölçüm, ölçtüğü şeyi yavaşlatmamalı).
     recordSiteView({ path, lang, ref: req.query.ref, userAgent: req.get('user-agent'), ip: req.ip });
+    // Blok 476 (onay 121 Y-4): dil Accept-Language'dan seçilir → önbellek dile göre ayrışır.
+    res.vary('Accept-Language');
     res.type('html').send(
       renderPage({
         lang,
