@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-26 · Blok 485-A · onay 126 Y-1 + Y-2 — Şartlar §5 Android + feragat «Pazar» · dal `sk-server-hukuk-485`, worktree `../Server-hukuk-485`, taban **055db3e3** · Opus 5.5 · orkestra local_eeca318a · **`sk`ye BİRLEŞMEDİ · baytlar onaysız (127)**
+- **§5:** Android çıktısında 4 Apple ödeme maddesi düşer — b2 yenileme → Google Play eşi («… shown on Google Play unless you cancel it», süre iddiası yok), b4 yönetim/iptal → 448 Android maddesi, b1 «Apple Account'a tahsil» + b3 «24 saat yenileme tahsilatı» eşsiz düşer (`AndroidEsi.android: null`, `essizler`). `TERMS_ANDROID_MADDESI` öneki «• On Android, payment» / «• Android'de ödeme» (yeni yenileme satırıyla karışmasın).
+- **Feragat Gold maddesi:** «the player marketplace» → «the Marketplace» · «oyuncu pazarı» → «Pazar» (KARAR 78). Server oyuncu metninde eski ad 0 (kalanlar kod yorumu). Y-3 (§7 48 sa eki) değerlendirildi, eklenmedi (gerekçe `HUKUK-485-BAYTLAR.md` §3).
+- **Baytlar:** kök `HUKUK-485-BAYTLAR.md` (4 satır). `POLICY_CONTENT_HASH` 5d355aa8b411eaef · v6.
+- **Kanıt:** kırmızı e044789e `terms-android-485` K1–K3 · K2 iOS/varsayılan sayfa 055db3e3 baytı (EN `e22fbd7aa708` · TR `c88619f70f5a`) · 482 H3 yeni §5 anlamına · tsc 0 · hedefli 82 süit **1181/1181** · mutasyon `terms_android_482_mutasyon.py` **15/15** (+6: eşsiz düşüş · 24 saat · App Store · iOS §5 bayt · feragat EN/TR) · **tam süit** kilit 20:59–21:13, Redis 6485 kendi PID: 732 süit · `Tests: 19 failed, 1 skipped, 9114 passed, 9134 total` = Apple ×3 (17) + `i18n-tohum-ayna` A1/A4 (2).
+- **B (iOS/RN aynası) devredildi:** kök `DEVIR-485.md` (onay 127 + Server inişinden sonra).
+
 ## 2026-10-26 · Blok 482 · onay 125 Y-1 + Y-2 — Şartlar §4/§6/§7 Android eşi + §3 «Pazar» · dal `sk-server-hukuk-482`, worktree `../Server-hukuk-482`, taban **3a8aca31** (`origin/sk`, 481 inişi) · Opus 5.5 · orkestra local_eeca318a · **onay 126 13/0 · sk'ye indi 055db3e3**
 - **Sorun (onay 125 §C):** `?platform=android` çıktısı yalnız §5'e Android eşi ekliyordu; §4 StoreKit · §6 «Apple markalı cihaz» + Apple EULA · §7 «yalnızca Apple … reportaproblem» Android oyuncuya da gidiyordu.
 - **Mekanizma (§5 kalıbı genişledi):** her Android eşi kaynakta eşi olan Apple satırının hemen altında (`TERMS_ANDROID_ESLERI`, önekle bulunur); Apple çıktısı eşi, Android çıktısı eşin Apple satırını çıkarır (tam satır). §6 `androidTitle` «LICENSE/LİSANS». §5 Apple maddeleri Android'de kalır (`apple: null`; 448/474 onaylı davranış — açık öneri `HUKUK-482-BAYTLAR.md` §4).
