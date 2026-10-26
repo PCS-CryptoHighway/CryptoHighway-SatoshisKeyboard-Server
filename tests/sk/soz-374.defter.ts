@@ -35,4 +35,6 @@
 export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 481 (KARAR 57 eki, onay 120 Y-1): `paket` roll = «atış» — üç TR satırı yazıldı (yazan onaylamaz, KARAR 81 c);
 // onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).
-export const SOZ_374_I18N_ONAYSIZ: string[] = ['paket:alt', 'paket:defterBos', 'paket:defterBosKapi'];
+// Onay 124 (`DENETIM-TR-ONAY-124-SERVER-WEB-481-ZAR-2026-10-26.md`, başka göz): 9/9 ONAY, 0 DÜZELT → üç satır listeden
+// çıktı; mühür `paket-zar-481` D1'de (onaylı bayt sha); defter yine boş.
+export const SOZ_374_I18N_ONAYSIZ: string[] = [];

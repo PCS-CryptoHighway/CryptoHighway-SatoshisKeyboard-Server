@@ -64,11 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "paket:alt",
-    "paket:defterBos",
-    "paket:defterBosKapi"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
