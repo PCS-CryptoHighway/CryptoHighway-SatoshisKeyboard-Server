@@ -140,7 +140,7 @@ const LAST_UPDATED = '2026-10-26';
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '43a2e9046b4de127';
+export const POLICY_CONTENT_HASH = '5f9ec3a6b422e005';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -657,7 +657,7 @@ Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya pa
   {
     number: '11.',
     title: 'FERAGATLER',
-    content: `Finansal tavsiye değildir; gerçek borsa değildir. CryptoHighway yalnızca eğlence ve odak-antrenman amaçlı bir oyundur. Gerçek bir kripto para borsası, aracı, cüzdan veya finansal hizmet değildir. Uygulamadaki hiçbir şey finansal, yatırım, ticaret, vergi veya hukuki tavsiye, teklif, davet veya öneri teşkil etmez ve hiçbir şey gerçek dünya ticaret veya yatırım sonucu garanti etmez. Uygulamada gösterilen gerçek fiyat verisi, oyun içi canlı bağlam olarak "olduğu gibi" sağlanır; gecikmeli, hatalı veya kesintili olabilir.
+    content: `Finansal tavsiye değildir; gerçek borsa değildir. CryptoHighway yalnızca eğlence ve odak-antrenman amaçlı bir oyundur. Gerçek bir kripto para borsası, aracı, cüzdan veya finansal hizmet değildir. Uygulamadaki hiçbir şey finansal, yatırım, işlem, vergi veya hukuki tavsiye, teklif, davet veya öneri teşkil etmez ve hiçbir şey gerçek dünya işlem veya yatırım sonucu garanti etmez. Uygulamada gösterilen gerçek fiyat verisi, oyun içi canlı bağlam olarak "olduğu gibi" sağlanır; gecikmeli, hatalı veya kesintili olabilir.
 
 "Olduğu gibi." Yasanın izin verdiği azami ölçüde Uygulama, satılabilirlik, belirli bir amaca uygunluk ve ihlal-etmeme zımni garantileri dahil olmak üzere açık ya da zımni hiçbir garanti olmaksızın "olduğu gibi" ve "mevcut olduğu şekilde" sunulur. Uygulamanın kesintisiz, hatasız veya güvenli olacağını ya da sanal bakiye ve verilerin her zaman hatasız korunacağını garanti etmeyiz.`,
   },

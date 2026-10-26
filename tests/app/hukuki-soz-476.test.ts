@@ -7,7 +7,7 @@
  *    Aynı rol (İngilizce cins isim + kesme + TR ek) gövdede üç yerde daha:
  *    «token'ı», «backend'imiz», «cascade'i».
  *  - H6 «ticaret aktiviten» — KARAR 95 / 103 trade = «işlem»; KARAR 113 (a)
- *    «ticaret» trading kalıntısı. Aynı rol: PRIVACY/TERMS TR 6 satır +
+ *    «ticaret» trading kalıntısı. Aynı rol: PRIVACY/TERMS TR 7 satır +
  *    feragat TR 2 satır.
  *
  *  S1 TR hukuki gövde + feragat: «ticaret» 0 · küçük harfli İngilizce söz +
@@ -35,7 +35,7 @@ function feragatMetinleri(): string[] {
     else if (v && typeof v === 'object') Object.values(v).forEach(gez);
   };
   gez(DEFAULT_DISCLAIMERS_TR);
-  return out;
+  return out.flatMap((s) => s.split('\n'));
 }
 
 const CINS_EK = /(?<!\p{L})[a-z]+'\p{Ll}+/gu;
@@ -69,6 +69,7 @@ describe('Blok 476 · hukuki TR söz kuralı', () => {
       ['TERMS_TR §2 drop/tier', SHA.t2a, govde],
       ['TERMS_TR §2 işlem', SHA.t2b, govde],
       ['TERMS_TR §10 silme cascade', SHA.tsil, govde],
+      ['TERMS_TR §11 tavsiye', SHA.t11, govde],
       ['feragat TR yasa', SHA.f1, feragat],
       ['feragat TR tavsiye', SHA.f2, feragat],
     ];
@@ -101,11 +102,12 @@ const SHA = {
   p2b2: '3717eb1b1436',
   p2d: '92877adde488',
   p4: '826130c8cf94',
-  p17: 'd90d46428a71',
+  p17: 'bf317cc108cc',
   t17: '2bed4d4cca3c',
   t2a: '986481bdd807',
   t2b: '89347e4def0f',
   tsil: '127f79f31511',
+  t11: '5a4bd2d3a91d',
   f1: '34f97632a353',
   f2: '4d60048cc714',
 };

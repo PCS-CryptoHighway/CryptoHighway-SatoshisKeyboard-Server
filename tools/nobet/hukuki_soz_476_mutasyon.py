@@ -36,6 +36,8 @@ MUTASYONLAR = [
      "altyapısı — sunucularımız (", "altyapısı — backend'imiz ("),
     ("M6", "KIRMIZI", "S1 · «cascade'i» geri", LEG,
      "tam bir zincirleme veri silmesi tetikler", "tam bir veri cascade'i tetikler"),
+    ("M10", "KIRMIZI", "S1 · Şartlar §11 «ticaret» geri", LEG,
+     "finansal, yatırım, işlem, vergi", "finansal, yatırım, ticaret, vergi"),
     ("M7", "KIRMIZI", "S2 · kural dışı bayt kayması", LEG,
      "kombolar, düşüşler, kademeler ve lider", "kombolar, düşüşler ve lider"),
     ("M8", "KIRMIZI", "V1 · /privacy Vary düşer", LEG,
