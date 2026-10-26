@@ -12,7 +12,7 @@
 //   GET /privacy?lang=tr → Turkish HTML
 //   GET /terms          → English HTML
 //   GET /terms?lang=tr  → Turkish HTML
-//   GET /terms?platform=android (ya da X-Client-Platform: android) → §5 Android maddesiyle
+//   GET /terms?platform=android (ya da X-Client-Platform: android) → §4/§5/§6/§7 Android eşleriyle (Blok 482)
 //
 // Auth gerektirmez (Apple Review reviewer'lar token olmadan erişebilmeli).
 
@@ -139,16 +139,24 @@ const LAST_UPDATED = '2026-10-26';
 // yükümlülük aynen; EN aynen → söz/yazım sınıfı, sürüm artmaz; hash günceldir.
 // Onay 121 (3 DÜZELT): §2D push token cümlesi EN yapısına döndü · TERMS §3 pazar yeri «takasın» →
 // «işlemin» (KARAR 95/103 e) · §8 «(Real World Trading)» → «(gerçek dünya işlemi)» (103 a). Aynı sınıf → v6.
+// 2026-10-26 · v6 kalır — Blok 482 (onay 125 Y-1 + Y-2): Şartlar §4/§6/§7'ye §5 kalıbında Android eşi
+// (Google Play Billing · Android cihazlar + Google Play Hizmet Şartları · Google Play iade politikası);
+// yalnız `?platform=android` çıktısında Apple satırının yerini alır, iOS/varsayılan çıktı aynen. Blok 448
+// emsali: hak ve yükümlülük her platformda aynı, metin yalnız o platformun gerçek yolunu söyler → açıklama
+// sınıfı, sürüm artmaz. §3 ad sözü «Pazar» / "Marketplace" (KARAR 78); TR sayfa başlığı tek ad «Kullanım
+// Şartları» (§1 tanımı; hash'e girmez). Hash günceldir.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = 'db6ca5ff7c3a426f';
+export const POLICY_CONTENT_HASH = 'a8a0428110e49fec';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
 interface Section {
   number: string;
   title: string;
+  /** Android çıktısında `title` yerine (Blok 482: §6 Apple EULA başlığı Android'de geçmez). */
+  androidTitle?: string;
   content: string;
 }
 
@@ -475,12 +483,13 @@ On first launch, the App also presents a mandatory in-app disclaimer (in English
 • Virtual currencies and items. The App uses in-game units, virtual dollars (virtual $) and Gold, together with virtual items. Virtual $ is the primary in-game currency. It is never sold and is not included in any purchase or subscription; you receive it only free of charge: a one-time starter amount when you connect your account with Apple or Google, rewards for playing, and rewarded ads where offered. Gold is a secondary currency that can be earned through gameplay or acquired as virtual content via in-app purchase.
 • No real-world value. All virtual currencies, balances, and items are entirely fictional in-game values. They have no monetary equivalent in the real world, cannot be exchanged for real money, real cryptocurrency, or any real-world asset, and cannot be transferred outside the App.
 • Market data is for context only. Real cryptocurrency names and live price data (such as BTC, ETH, SOL) are sourced from public market data feeds (e.g. Binance) and shown only as live context for in-game play with virtual money. Displaying this data gives you no ownership of any real cryptocurrency, and the Company holds no real cryptocurrency on your behalf.
-• Player marketplace. The App includes an in-game marketplace where players may list, buy, and sell virtual items using in-game currency only. Listings, bids, and settlements happen entirely inside the App. No real money is involved on either side of a trade, nothing bought or sold there can leave the App, and no virtual item can be exchanged for real money, real cryptocurrency, or any real-world asset.`,
+• Marketplace. The App includes an in-game marketplace where players may list, buy, and sell virtual items using in-game currency only. Listings, bids, and settlements happen entirely inside the App. No real money is involved on either side of a trade, nothing bought or sold there can leave the App, and no virtual item can be exchanged for real money, real cryptocurrency, or any real-world asset.`,
   },
   {
     number: '4.',
     title: 'VIRTUAL GOODS AND IN-APP PURCHASES',
     content: `The App offers optional in-app purchases processed by Apple through the App Store using StoreKit. All purchases grant in-game virtual benefits only. They never grant real money, real cryptocurrency, securities, or any real-world asset. Virtual goods have no real-world monetary value, are non-transferable, cannot be cashed out, and cannot be sold or exchanged outside the App.
+On Android, the App offers optional in-app purchases processed by Google through Google Play Billing. All purchases grant in-game virtual benefits only. They never grant real money, real cryptocurrency, securities, or any real-world asset. Virtual goods have no real-world monetary value, are non-transferable, cannot be cashed out, and cannot be sold or exchanged outside the App.
 
 Types of purchases:
 • Consumable virtual Gold — one-time purchases of in-game Gold (offered in several tiers) spent on in-game mechanics and items.
@@ -504,14 +513,18 @@ An in-app purchase grants only a limited, revocable, non-transferable license to
   {
     number: '6.',
     title: 'LICENSE AND APPLE STANDARD EULA',
+    androidTitle: 'LICENSE',
     content: `Subject to these Terms, the Company grants you a limited, personal, non-exclusive, non-transferable, revocable license to download and use the App on Apple-branded devices you own or control, solely for your own personal, non-commercial entertainment. You may not copy, modify, reverse-engineer, distribute, or create derivative works of the App except as permitted by applicable law.
+On Android, subject to these Terms, the Company grants you a limited, personal, non-exclusive, non-transferable, revocable license to download and use the App on Android devices you own or control, solely for your own personal, non-commercial entertainment. You may not copy, modify, reverse-engineer, distribute, or create derivative works of the App except as permitted by applicable law.
 
-This App is licensed, not sold, to you. In addition to these Terms, your use of the App is governed by Apple's Licensed Application End User License Agreement (Standard EULA), available at ${APPLE_EULA_URL}. Where these Terms and the Apple Standard EULA both apply, these Terms supplement the Apple Standard EULA; in case of conflict regarding the items addressed by the Apple Standard EULA, the Apple Standard EULA governs. You acknowledge that Apple is not a party to these Terms and is not responsible for the App or its content, and that Apple is a third-party beneficiary of these Terms entitled to enforce them.`,
+This App is licensed, not sold, to you. In addition to these Terms, your use of the App is governed by Apple's Licensed Application End User License Agreement (Standard EULA), available at ${APPLE_EULA_URL}. Where these Terms and the Apple Standard EULA both apply, these Terms supplement the Apple Standard EULA; in case of conflict regarding the items addressed by the Apple Standard EULA, the Apple Standard EULA governs. You acknowledge that Apple is not a party to these Terms and is not responsible for the App or its content, and that Apple is a third-party beneficiary of these Terms entitled to enforce them.
+On Android, this App is licensed, not sold, to you. Your use of Google Play to download the App and make purchases is also subject to the Google Play Terms of Service.`,
   },
   {
     number: '7.',
     title: 'REFUNDS',
-    content: `All in-app purchases and subscriptions are processed by Apple. Refunds are handled solely by Apple in accordance with Apple's App Store refund policy. The Company does not directly process payments and does not issue separate cash refunds on its own initiative. To request a refund, use Apple's "Report a Problem" page at https://reportaproblem.apple.com or contact Apple Support.`,
+    content: `All in-app purchases and subscriptions are processed by Apple. Refunds are handled solely by Apple in accordance with Apple's App Store refund policy. The Company does not directly process payments and does not issue separate cash refunds on its own initiative. To request a refund, use Apple's "Report a Problem" page at https://reportaproblem.apple.com or contact Apple Support.
+On Android, all in-app purchases and subscriptions are processed by Google Play. Refunds are handled in accordance with Google Play's refund policy. The Company does not directly process payments and does not issue separate cash refunds on its own initiative. To request a refund, follow Google Play's refund process or contact Google Play Help.`,
   },
   {
     number: '8.',
@@ -595,12 +608,13 @@ export const TERMS_TR: Section[] = [
 • Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
 • Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi sana gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket senin adına gerçek kripto para tutmaz.
-• Oyuncu pazar yeri. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar yeri içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir işlemin hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
+• Pazar. Uygulama, oyuncuların sanal eşyaları YALNIZCA oyun-içi para birimiyle listeleyip alıp satabildiği bir oyun-içi pazar içerir. Listeleme, teklif ve sonuçlanma tamamen Uygulama içinde gerçekleşir. Bir işlemin hiçbir tarafında gerçek para yoktur, orada alınan veya satılan hiçbir şey Uygulamadan çıkamaz ve hiçbir sanal eşya gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez.`,
   },
   {
     number: '4.',
     title: 'SANAL ÜRÜNLER VE UYGULAMA-İÇİ SATIN ALMALAR',
     content: `Uygulama, Apple tarafından App Store üzerinden StoreKit ile işlenen isteğe bağlı uygulama-içi satın almalar sunar. Tüm satın almalar yalnızca oyun-içi sanal fayda sağlar. Asla gerçek para, gerçek kripto para, menkul kıymet veya herhangi bir gerçek varlık vermez. Sanal ürünlerin gerçek dünya parasal değeri yoktur, devredilemez, nakite çevrilemez ve Uygulama dışında satılamaz veya takas edilemez.
+Android'de Uygulama, Google tarafından Google Play Billing ile işlenen isteğe bağlı uygulama-içi satın almalar sunar. Tüm satın almalar yalnızca oyun-içi sanal fayda sağlar. Asla gerçek para, gerçek kripto para, menkul kıymet veya herhangi bir gerçek varlık vermez. Sanal ürünlerin gerçek dünya parasal değeri yoktur, devredilemez, nakite çevrilemez ve Uygulama dışında satılamaz veya takas edilemez.
 
 Satın alma türleri:
 • Tüketilebilir sanal Gold — oyun-içi mekanikler ve eşyalar için harcanan tek seferlik oyun-içi Gold satın almaları (çeşitli kademelerde).
@@ -624,14 +638,18 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
   {
     number: '6.',
     title: 'LİSANS VE APPLE STANDART EULA',
+    androidTitle: 'LİSANS',
     content: `Bu Şartlara tabi olarak Şirket; sana, sahip olduğun veya kontrol ettiğin Apple markalı cihazlarda, yalnızca kişisel, ticari olmayan eğlence amacıyla Uygulamayı indirip kullanman için sınırlı, kişisel, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir. Yasanın izin verdiği haller dışında Uygulamayı kopyalayamaz, değiştiremez, tersine mühendislik yapamaz, dağıtamaz veya türev çalışmalar oluşturamazsın.
+Android'de bu Şartlara tabi olarak Şirket; sana, sahip olduğun veya kontrol ettiğin Android cihazlarda, yalnızca kişisel, ticari olmayan eğlence amacıyla Uygulamayı indirip kullanman için sınırlı, kişisel, münhasır olmayan, devredilemez ve geri alınabilir bir lisans verir. Yasanın izin verdiği haller dışında Uygulamayı kopyalayamaz, değiştiremez, tersine mühendislik yapamaz, dağıtamaz veya türev çalışmalar oluşturamazsın.
 
-Bu Uygulama sana satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı kullanımın Apple'ın Lisanslı Uygulama Son Kullanıcı Lisans Sözleşmesi'ne (Standart EULA) tabidir: ${APPLE_EULA_URL}. Bu Şartlar ile Apple Standart EULA'nın birlikte geçerli olduğu durumlarda bu Şartlar Apple Standart EULA'yı tamamlar; Apple Standart EULA'nın ele aldığı konularda çelişki olursa Apple Standart EULA geçerlidir. Apple'ın bu Şartların tarafı olmadığını, Uygulamadan veya içeriğinden sorumlu olmadığını ve Apple'ın bu Şartları uygulama hakkına sahip üçüncü taraf lehdarı olduğunu kabul edersin.`,
+Bu Uygulama sana satılmaz, lisanslanır. Bu Şartlara ek olarak, Uygulamayı kullanımın Apple'ın Lisanslı Uygulama Son Kullanıcı Lisans Sözleşmesi'ne (Standart EULA) tabidir: ${APPLE_EULA_URL}. Bu Şartlar ile Apple Standart EULA'nın birlikte geçerli olduğu durumlarda bu Şartlar Apple Standart EULA'yı tamamlar; Apple Standart EULA'nın ele aldığı konularda çelişki olursa Apple Standart EULA geçerlidir. Apple'ın bu Şartların tarafı olmadığını, Uygulamadan veya içeriğinden sorumlu olmadığını ve Apple'ın bu Şartları uygulama hakkına sahip üçüncü taraf lehdarı olduğunu kabul edersin.
+Android'de bu Uygulama sana satılmaz, lisanslanır. Uygulamayı indirmek ve satın alma yapmak için Google Play'i kullanman ayrıca Google Play Hizmet Şartları'na tabidir.`,
   },
   {
     number: '7.',
     title: 'İADELER',
-    content: `Tüm uygulama-içi satın almalar ve abonelikler Apple tarafından işlenir. İadeler yalnızca Apple tarafından, Apple'ın App Store iade politikasına göre yürütülür. Şirket ödemeleri doğrudan işlemez ve kendi inisiyatifiyle ayrı nakit iadesi yapmaz. İade talep etmek için Apple'ın "Report a Problem" sayfasını (https://reportaproblem.apple.com) kullan veya Apple Destek'e başvur.`,
+    content: `Tüm uygulama-içi satın almalar ve abonelikler Apple tarafından işlenir. İadeler yalnızca Apple tarafından, Apple'ın App Store iade politikasına göre yürütülür. Şirket ödemeleri doğrudan işlemez ve kendi inisiyatifiyle ayrı nakit iadesi yapmaz. İade talep etmek için Apple'ın "Report a Problem" sayfasını (https://reportaproblem.apple.com) kullan veya Apple Destek'e başvur.
+Android'de tüm uygulama-içi satın almalar ve abonelikler Google Play tarafından işlenir. İadeler Google Play'in iade politikasına göre yürütülür. Şirket ödemeleri doğrudan işlemez ve kendi inisiyatifiyle ayrı nakit iadesi yapmaz. İade talep etmek için Google Play'in iade sürecini izle veya Google Play Yardım'a başvur.`,
   },
   {
     number: '8.',
@@ -710,15 +728,48 @@ export const TERMS_ANDROID_MADDESI: Record<'en' | 'tr', string> = {
   tr: androidMaddesi(TERMS_TR, "• Android'de"),
 };
 
-/** Android dışında §5'ten Android maddesini çıkarır; Android'de kaynağa dokunmaz. */
+// Blok 482 (onay 125 Y-1): §4/§6/§7'nin Apple-only satırları (StoreKit · Apple
+// markalı cihaz · Apple EULA · yalnız Apple iadesi) Android oyuncuya da gidiyordu.
+// §5 kalıbı genişledi: her Android eşi kaynakta eşi olan Apple satırının hemen
+// altında durur. Apple çıktısı Android eşini, Android çıktısı eşin Apple satırını
+// çıkarır (tam satır eşitliği). §5'in Apple maddeleri Android'de kalır (`apple:
+// null`; Blok 448/474 onaylı davranış). Tek kaynak her platformda doğru söyler
+// (KARAR 16 · AI Agents [990–1020 sn]).
+interface AndroidEsi {
+  bolum: string;
+  /** Android çıktısında düşen Apple satırı; `null` → yalnız ek (§5). */
+  apple: string | null;
+  android: string;
+}
+
+function esler(sections: Section[], androidOnek: string): AndroidEsi[] {
+  return sections.flatMap((s) => {
+    const satirlar = s.content.split('\n');
+    return satirlar.flatMap((l, i): AndroidEsi[] => {
+      if (!l.startsWith(androidOnek)) return [];
+      if (s.number === '5.') return [{ bolum: s.number, apple: null, android: l }];
+      if (i === 0) throw new Error(`Şartlar §${s.number} Android eşinin üstünde Apple satırı yok`);
+      return [{ bolum: s.number, apple: satirlar[i - 1], android: l }];
+    });
+  });
+}
+
+export const TERMS_ANDROID_ESLERI: Record<'en' | 'tr', AndroidEsi[]> = {
+  en: esler(TERMS_EN, 'On Android,').concat(esler(TERMS_EN, '• On Android,')).sort((a, b) => parseInt(a.bolum) - parseInt(b.bolum)),
+  tr: esler(TERMS_TR, "Android'de").concat(esler(TERMS_TR, "• Android'de")).sort((a, b) => parseInt(a.bolum) - parseInt(b.bolum)),
+};
+
+/** Android dışında Android eşlerini çıkarır; Android'de eşi olan Apple satırlarını çıkarır, §6 başlığını seçer. */
 export function termsPlatformaGore(sections: Section[], lang: 'en' | 'tr', platform: IstemciPlatform | undefined): Section[] {
-  if (platform === 'android') return sections;
-  const madde = TERMS_ANDROID_MADDESI[lang];
-  return sections.map((s) =>
-    s.content.includes(madde)
-      ? { ...s, content: s.content.split('\n').filter((l) => l !== madde).join('\n') }
-      : s,
+  const android = platform === 'android';
+  const dusen = new Set(
+    TERMS_ANDROID_ESLERI[lang].flatMap((e) => (android ? (e.apple === null ? [] : [e.apple]) : [e.android])),
   );
+  return sections.map(({ androidTitle, ...s }) => ({
+    ...s,
+    title: android && androidTitle ? androidTitle : s.title,
+    content: s.content.split('\n').filter((l) => !dusen.has(l)).join('\n'),
+  }));
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -839,7 +890,7 @@ router.get('/terms', (req: Request, res: Response) => {
   const html = lang === 'tr'
     ? renderHtml({
         pageTitle: 'Kullanım Şartları',
-        headerTitle: 'Kullanım Şartları ve Koşulları',
+        headerTitle: 'Kullanım Şartları',
         lastUpdatedLabel: `Son Güncelleme: ${LAST_UPDATED}`,
         sections: termsPlatformaGore(TERMS_TR, 'tr', platform),
         lang: 'tr',

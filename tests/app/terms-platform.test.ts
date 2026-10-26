@@ -14,7 +14,7 @@
  *  T1 Platform yok · `ios` · `web` · tanınmayan · dizi → EN+TR sayfada
  *     Google Play / Android 0; Apple maddesi duruyor.
  *  T2 `?platform=android` → onaylı Android maddesi bayt bayt
- *     (EN a890b6469f2e · TR c82c1d90a015); Apple sayfasından farkı YALNIZ o madde.
+ *     (EN a890b6469f2e · TR c82c1d90a015); farkın tamamı Blok 482 H3'te.
  *  T3 Aynı seçim `X-Client-Platform: android` başlığıyla.
  *  T4 Kaynak dizi (`TERMS_EN/TR`) değişmez: Android maddesi kaynakta tam bir
  *     kez durur (sürüm özeti `POLICY_CONTENT_HASH` aynı kalır).
@@ -60,10 +60,11 @@ describe('/terms — abonelik maddesi platforma göre', () => {
       const madde = TERMS_ANDROID_MADDESI[dil];
       expect(sha12(madde)).toBe(sha);
       expect(android.filter((s) => s === madde)).toHaveLength(1);
-      // Dil düğmesi bağlantısı (altLangUrl) ve madde dışında satır aynı.
+      // Blok 482: fark artık §4/§6/§7 Android eşlerini de taşır; tam fark
+      // `terms-android-482.test.ts` H3'te. §5 maddesi farkın içinde, Apple sayfasında yok.
       const fark = android.filter((s) => !apple.includes(s));
-      expect(fark).toEqual([madde]);
-      expect(apple.filter((s) => !android.includes(s))).toEqual([]);
+      expect(fark).toContain(madde);
+      expect(apple).not.toContain(madde);
     }
   });
 

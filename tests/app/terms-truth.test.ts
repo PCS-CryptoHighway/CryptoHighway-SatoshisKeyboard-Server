@@ -44,12 +44,12 @@ describe('/terms — pazar yeri maddesi gerçeği söyler', () => {
   it.each(DILLER)('%s (%s): pazar yerinin VARLIĞI ve sınırı yazılı', async (q, dil) => {
     const res = await request(app).get(`/terms${q}`);
     if (dil === 'EN') {
-      expect(res.text).toContain('Player marketplace');
+      expect(res.text).toContain('• Marketplace. The App includes an in-game marketplace');
       expect(res.text).toContain('in-game currency only');
       // Compliance iddiası özelliğin VARLIĞI üzerinden kurulur.
       expect(res.text).toContain('nothing bought or sold there can leave the App');
     } else {
-      expect(res.text).toContain('Oyuncu pazar yeri');
+      expect(res.text).toContain('• Pazar. Uygulama,'); // Blok 482 · KARAR 78
       expect(res.text).toContain('oyun-içi para birimiyle');
       expect(res.text).toContain('Uygulamadan çıkamaz');
     }
@@ -62,7 +62,7 @@ describe('/terms — pazar yeri maddesi gerçeği söyler', () => {
     const pazarCanli = (await request(app).get('/marketplace/pairs')).status !== 404;
     const terms = (await request(app).get('/terms')).text;
     if (pazarCanli) {
-      expect(terms).toContain('Player marketplace');
+      expect(terms).toContain('• Marketplace. The App includes an in-game marketplace');
       expect(terms).not.toContain('disabled at launch');
     }
   });

@@ -24,9 +24,9 @@ LANDING = "src/features/app/landing.route.ts"
 # (ad, beklenen, kural, dosya, eski, yeni)
 MUTASYONLAR = [
     ("M1", "KIRMIZI", "T1 · Android maddesi ios dışı herkese", LEGAL,
-     "if (platform === 'android') return sections;", "if (platform !== 'ios') return sections;"),
+     "const android = platform === 'android';", "const android = platform !== 'ios';"),
     ("M2", "KIRMIZI", "T1 · seçim maddeyi çıkarmaz", LEGAL,
-     ".filter((l) => l !== madde)", ".filter(() => true)"),
+     ".filter((l) => !dusen.has(l))", ".filter(() => true)"),
     ("M3", "KIRMIZI", "T1 · TR rotası platformu yok sayar", LEGAL,
      "termsPlatformaGore(TERMS_TR, 'tr', platform)", "termsPlatformaGore(TERMS_TR, 'tr', 'android')"),
     ("M4", "KIRMIZI", "T1 · EN rotası TR maddesini arar", LEGAL,

@@ -124,7 +124,7 @@ const SHA = {
   t2b: '89347e4def0f',
   tsil: '127f79f31511',
   t11: '5a4bd2d3a91d',
-  e1: 'f2c1755e87c9',
+  e1: 'f622b19b0f9e', // Blok 482 «Pazar» (KARAR 78; onay 125 Y-2) · eski onay 121 E1 f2c1755e87c9
   e2: '0404ae67dc74',
   f1: '34f97632a353',
   f2: '4d60048cc714',
