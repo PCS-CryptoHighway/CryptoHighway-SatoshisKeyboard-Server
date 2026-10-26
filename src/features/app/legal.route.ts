@@ -63,7 +63,7 @@ const APPLE_EULA_URL = 'https://www.apple.com/legal/internet-services/itunes/dev
  * kararıdır (yazım düzeltmesi ≠ hak değişikliği). Nöbetin işi kararı
  * vermek değil, karar verilmeden değişikliğin SESSİZCE geçmesini önlemek.
  */
-const LAST_UPDATED = '2026-10-24';
+const LAST_UPDATED = '2026-10-26';
 
 /**
  * İstemcinin karşılaştıracağı sürüm. ARTAN tamsayı.
@@ -130,6 +130,9 @@ const LAST_UPDATED = '2026-10-24';
 // Şartlar TR hitabı «siz» → «sen» + 2. tekil emir (S6 Android maddesi dahil); başlık «GİZLİLİK HAKLARIN».
 // Hukuki anlam, madde sırası, satır sayısı ve EN aynen; üçüncü şahıs tanım cümleleri («Kullanıcı …») ve
 // gerçek çoğul yok/kalır. Hitap yazım sınıfı → sürüm artmaz; hash günceldir.
+// 2026-10-26 · v6 kalır — Blok 474 (onay 117 Y-4): `/terms` §5 Android maddesini yalnız Android'e
+// gösterir (`termsPlatformaGore`); iOS/varsayılan okuyucu Apple maddeleriyle aynı sayfayı görür.
+// Kaynak dizi, hak ve yükümlülük aynen; hash aynı → sürüm artmaz, tarih dosya değiştiği için günceldir.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
