@@ -113,7 +113,7 @@ MUTASYONLAR = [
     ("M34", "ⓘ mf.next «(oyun içi ihtimaller)»e döner (D4 istisnası artık yok)", T + "mf.icerik.tr.json",
      "(oyun içi oranlar)", "(oyun içi ihtimaller)", {"soz", "defter"}),
     ("M35", "O4: ekrandaki söz değişir, ⓘ başlığı ondan kopar (paket:alt «Herkese açık oranlar»)", "src/content/sk/i18n/tr/paket.json",
-     '"Açık oranlar, doğrulanabilir zar', '"Herkese açık oranlar, doğrulanabilir zar', {"soz"}),
+     '"Açık oranlar, doğrulanabilir atışlar', '"Herkese açık oranlar, doğrulanabilir atışlar', {"soz"}),
     ("M36", "TERS KURAL: onay 79'un onayladığı packs.odds.baslik deftere geri yazılır", DEFTER,
      '"onaysiz": {\n  "tr": []\n }', '"onaysiz": {\n  "tr": [\n   "packs:packs.odds.baslik"\n  ]\n }',
      {"soz", "defter", "rol366"}),

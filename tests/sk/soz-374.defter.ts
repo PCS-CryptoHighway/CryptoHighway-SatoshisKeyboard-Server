@@ -33,4 +33,6 @@
 // Onay 116 (`DENETIM-TR-ONAY-116-SERVER-466-SOZ-2026-10-24.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 10 ⓘ alanı listeden
 // çıktı; ek391 satırları `ek391_onayli.txt`ye taşındı; EN + `KAYIP_BEYANI.tr` `SOZ_466_ONAYLI`de; defter yine boş.
 export const SOZ_374_INFO_ONAYSIZ: string[] = [];
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// Blok 481 (KARAR 57 eki, onay 120 Y-1): `paket` roll = «atış» — üç TR satırı yazıldı (yazan onaylamaz, KARAR 81 c);
+// onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).
+export const SOZ_374_I18N_ONAYSIZ: string[] = ['paket:alt', 'paket:defterBos', 'paket:defterBosKapi'];
