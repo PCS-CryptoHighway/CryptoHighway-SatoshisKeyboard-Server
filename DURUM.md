@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-26 · Blok 476 · onay 121 (15 ONAY · 3 DÜZELT) uygulandı + landing/site `Vary` · dal `sk-server-legal-476` · Opus 5.5 · orkestra local_0aa15dd8 · **`sk`ye BİRLEŞMEDİ**
+- **DÜZELT** (`DENETIM-TR-ONAY-121-SERVER-476-HUKUK-2026-10-26.md`, baytlar defterden, sha12 Python ==): B4 PRIVACY_TR §2D «… kullanılan push token ve ilgili cihaz tanımlayıcıları.» `61b406b72c37` (144 B) · E1 TERMS_TR §3 pazar yeri «Bir işlemin hiçbir tarafında» `f2c1755e87c9` (459 B) · E2 TERMS_TR §8 «(gerçek dünya işlemi)» `0404ae67dc74` (208 B). `POLICY_CONTENT_HASH` → db6ca5ff7c3a426f, v6 kalır. Tablo `HUKUK-476-BAYTLAR.md` B14–B16, B8/B9 → §3.
+- **Vary (onay 121 Y-4):** landing `/` ve `/how` · `/honest` · `/founders` de `Vary: Accept-Language`. Önce kırmızı V3 4/4 🔴 → ✅. S1'e İngilizce trade/trading kuralı (KARAR 103 a) eklendi.
+- Mutasyon **15/15** · hedefli 46 süit (yalnız apple-hazirlik ✕) · tsc 0.
+- **Tam süit** (kilit 16:00–16:12, `CHW_IOS_KOK` iOS origin/sk 618a4118): 729 süit · `Tests: 18 failed, 1 skipped, 9105 passed, 9124 total` = Apple ×3 (17) + `sk-arcade` A3 `ROUND_LOCKED` 1 (zamanlama dalgalanması, Blok 426'da da kayıtlı; tek başına 2/2 · 18/18 yeşil; metinle ilgisiz).
+- **Ayna eki:** iOS `TermsOfUseSheet.swift:340` TR «(Real World Trading)» (E2 karşılığı) · E1 pazar yeri karşılığı iOS TermsOfUseSheet'te yok (ölçüldü, «takas/pazar» 0) · RN `src/localization/locales/tr.json:1317` TR «(Real World Trading)» + `tools/nobet/esya_rn_mutasyon.py:72` M40 «hukuki trade istisnası» · web 0.
+
 ## 2026-10-26 · Blok 476 · onay 117 Y-5 — hukuki TR söz (H5/H6) + `Vary: Accept-Language` · dal `sk-server-legal-476`, worktree `../Server-legal-476`, taban **f367f2c3** (`origin/sk`, 474) · Opus 5.5 · orkestra local_0aa15dd8 · **`sk`ye BİRLEŞMEDİ**
 - **Söz:** TR hukuki gövde + feragat 13 bayt (tablo + sha12: kök `HUKUK-476-BAYTLAR.md`, **onaysız — okuma orkestrada**). «ticaret» → «işlem» (KARAR 95/103; PRIVACY §1 · §2B H6 · 17+ · TERMS 17+ · §2 ×2 · §11 ×2 · feragat ×2) · «drop'lar, tier'lar» → «düşüşler, kademeler» (H5; KARAR 110 b · 59 c) · cins isim + kesme + ek 0 (KARAR 121 b): «token'ı» (cümle yeniden kuruldu, eksiz) · «backend'imiz» → «sunucularımız» · «cascade'i» → «zincirleme veri silmesi». EN aynen.
 - **Politika:** `POLICY_CONTENT_HASH` → 5f9ec3a6b422e005 · `LAST_UPDATED` 2026-10-26 · `POLICY_VERSION` 6 kalır (söz/yazım; hak, veri kategorisi, EN aynen — onay 117 §D gerekçesi).
