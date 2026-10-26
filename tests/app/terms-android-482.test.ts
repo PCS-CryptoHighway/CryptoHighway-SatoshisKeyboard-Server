@@ -88,25 +88,26 @@ describe('/terms — §4/§6/§7 Android eşi (Blok 482)', () => {
   it('H3 kaynak: her eş kendi bölümünde bir kez, Apple satırının hemen altında; çıktı farkı yalnız eşler', async () => {
     for (const [dil, secs, q] of [['en', TERMS_EN, ''], ['tr', TERMS_TR, 'lang=tr&']] as const) {
       const esler = TERMS_ANDROID_ESLERI[dil];
-      expect(esler.map((e) => e.bolum)).toEqual(['4.', '5.', '6.', '6.', '7.']);
-      // §5 yalnız ek: Apple maddeleri Android'de de kalır (448/474 onaylı davranış).
-      expect(esler.map((e) => e.apple === null)).toEqual([false, true, false, false, false]);
+      expect(esler.map((e) => e.bolum)).toEqual(['4.', '5.', '5.', '5.', '5.', '6.', '6.', '7.']);
+      // Blok 485: §5'te iki eşli madde (yenileme · ödeme/iptal) + iki eşsiz Apple düşüşü.
+      expect(esler.map((e) => e.android === null)).toEqual([false, false, false, true, true, false, false, false]);
       for (const e of esler) {
         const satirlar = secs.find((s) => s.number === e.bolum)!.content.split('\n');
+        expect(satirlar.filter((l) => l === e.apple)).toHaveLength(1);
+        if (e.android === null) continue;
         expect(satirlar.filter((l) => l === e.android)).toHaveLength(1);
         expect(JSON.stringify(secs).split(JSON.stringify(e.android).slice(1, -1)).length - 1).toBe(1);
-        if (e.apple !== null) expect(satirlar[satirlar.indexOf(e.android) - 1]).toBe(e.apple);
+        expect(satirlar[satirlar.indexOf(e.android) - 1]).toBe(e.apple);
       }
       const android = bolumler(await sayfa(`${q}platform=android`));
       const apple = bolumler(await sayfa(`${q}platform=ios`));
-      expect(android.get('5.')!.satirlar).toEqual([...apple.get('5.')!.satirlar.slice(0, -1), TERMS_ANDROID_ESLERI[dil][1].android, apple.get('5.')!.satirlar.slice(-1)[0]]);
       const tum = (b: typeof android) => [...b.values()].flatMap((x) => [x.baslik, ...x.satirlar]);
       const altiA = secs.find((s) => s.number === '6.')!;
       expect(tum(android).filter((s) => !tum(apple).includes(s)).sort()).toEqual(
-        [...esler.map((e) => e.android), altiA.androidTitle!].sort(),
+        [...esler.flatMap((e) => (e.android === null ? [] : [e.android])), altiA.androidTitle!].sort(),
       );
       expect(tum(apple).filter((s) => !tum(android).includes(s)).sort()).toEqual(
-        [...esler.flatMap((e) => (e.apple === null ? [] : [e.apple])), altiA.title].sort(),
+        [...esler.map((e) => e.apple), altiA.title].sort(),
       );
     }
   });

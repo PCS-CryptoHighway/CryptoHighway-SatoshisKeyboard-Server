@@ -145,10 +145,13 @@ const LAST_UPDATED = '2026-10-26';
 // emsali: hak ve yükümlülük her platformda aynı, metin yalnız o platformun gerçek yolunu söyler → açıklama
 // sınıfı, sürüm artmaz. §3 ad sözü «Pazar» / "Marketplace" (KARAR 78); TR sayfa başlığı tek ad «Kullanım
 // Şartları» (§1 tanımı; hash'e girmez). Hash günceldir.
+// 2026-10-26 · v6 kalır — Blok 485 (onay 126 Y-1): §5 Apple ödeme maddeleri Android çıktısında düşer;
+// yenileme maddesine Google Play eşi («… shown on Google Play unless you cancel it»; süre iddiası yok).
+// iOS/varsayılan çıktı aynen; 482 ile aynı sınıf → sürüm artmaz. Hash günceldir.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = 'a8a0428110e49fec';
+export const POLICY_CONTENT_HASH = '5d355aa8b411eaef';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -505,6 +508,7 @@ An in-app purchase grants only a limited, revocable, non-transferable license to
 
 • Payment is charged to your Apple Account at confirmation of purchase.
 • The subscription automatically renews at the price and interval shown on the App Store unless auto-renew is turned off at least 24 hours before the end of the current period.
+• On Android, the subscription automatically renews at the price and interval shown on Google Play unless you cancel it.
 • Your Apple Account is charged for renewal within 24 hours prior to the end of the current period, at the then-current subscription price.
 • You can manage or cancel your subscription, and turn off auto-renewal, at any time in your device's Settings → Apple Account → Subscriptions. Cancellation takes effect at the end of the current billing period.
 • On Android, payment is charged to your Google Play account. You can manage or cancel your subscription, and turn off auto-renewal, at any time in the Google Play Store app → Profile → Payments & subscriptions → Subscriptions. Cancellation takes effect at the end of the current billing period.
@@ -630,6 +634,7 @@ Bir uygulama-içi satın alma, yalnızca ilgili sanal içeriğe Uygulama dahilin
 
 • Ödeme, satın alma onayında Apple Hesabına tahsil edilir.
 • Abonelik, mevcut dönemin bitiminden en az 24 saat önce otomatik yenileme kapatılmadıkça, App Store'da gösterilen fiyat ve dönemde otomatik yenilenir.
+• Android'de abonelik, iptal etmedikçe Google Play'de gösterilen fiyat ve dönemde otomatik yenilenir.
 • Apple Hesabın, mevcut dönemin bitiminden önceki 24 saat içinde, o anki abonelik fiyatından yenileme için tahsil edilir.
 • Aboneliğini ve otomatik yenilemeyi istediğin zaman cihazının Ayarlar → Apple Hesabı → Abonelikler bölümünden yönetebilir veya iptal edebilirsin. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
 • Android'de ödeme Google Play hesabına tahsil edilir. Aboneliğini ve otomatik yenilemeyi istediğin zaman Google Play Store uygulamasında Profil → Ödemeler ve abonelikler → Abonelikler bölümünden yönetebilir veya iptal edebilirsin. İptal, mevcut faturalandırma döneminin sonunda yürürlüğe girer.
@@ -724,22 +729,27 @@ function androidMaddesi(sections: Section[], onek: string): string {
 }
 
 export const TERMS_ANDROID_MADDESI: Record<'en' | 'tr', string> = {
-  en: androidMaddesi(TERMS_EN, '• On Android,'),
-  tr: androidMaddesi(TERMS_TR, "• Android'de"),
+  en: androidMaddesi(TERMS_EN, '• On Android, payment'),
+  tr: androidMaddesi(TERMS_TR, "• Android'de ödeme"),
 };
 
 // Blok 482 (onay 125 Y-1): §4/§6/§7'nin Apple-only satırları (StoreKit · Apple
 // markalı cihaz · Apple EULA · yalnız Apple iadesi) Android oyuncuya da gidiyordu.
 // §5 kalıbı genişledi: her Android eşi kaynakta eşi olan Apple satırının hemen
 // altında durur. Apple çıktısı Android eşini, Android çıktısı eşin Apple satırını
-// çıkarır (tam satır eşitliği). §5'in Apple maddeleri Android'de kalır (`apple:
-// null`; Blok 448/474 onaylı davranış). Tek kaynak her platformda doğru söyler
-// (KARAR 16 · AI Agents [990–1020 sn]).
+// çıkarır (tam satır eşitliği). Tek kaynak her platformda doğru söyler (KARAR 16 ·
+// AI Agents [990–1020 sn]).
+// Blok 485 (onay 126 Y-1): §5'in Apple ödeme maddeleri de Android'de düşer. Yenileme
+// maddesinin Google Play eşi var; ödeme/iptal maddesinin eşi 448'in Android maddesi;
+// «Apple Account'a tahsil» ve «24 saat içinde yenileme tahsilatı» maddelerinin eşi
+// yok (`android: null`): ödeme hesabını Android maddesi zaten söyler, Google'a süre
+// iddiası yazılmaz.
 interface AndroidEsi {
   bolum: string;
-  /** Android çıktısında düşen Apple satırı; `null` → yalnız ek (§5). */
-  apple: string | null;
-  android: string;
+  /** Android çıktısında düşen Apple satırı. */
+  apple: string;
+  /** Apple çıktısında düşen Android satırı; `null` → eşsiz düşüş. */
+  android: string | null;
 }
 
 function esler(sections: Section[], androidOnek: string): AndroidEsi[] {
@@ -747,23 +757,41 @@ function esler(sections: Section[], androidOnek: string): AndroidEsi[] {
     const satirlar = s.content.split('\n');
     return satirlar.flatMap((l, i): AndroidEsi[] => {
       if (!l.startsWith(androidOnek)) return [];
-      if (s.number === '5.') return [{ bolum: s.number, apple: null, android: l }];
       if (i === 0) throw new Error(`Şartlar §${s.number} Android eşinin üstünde Apple satırı yok`);
       return [{ bolum: s.number, apple: satirlar[i - 1], android: l }];
     });
   });
 }
 
+function essizler(sections: Section[], appleOnekleri: string[]): AndroidEsi[] {
+  const bes = sections.find((s) => s.number === '5.')!.content.split('\n');
+  return appleOnekleri.map((onek) => {
+    const satir = bes.find((l) => l.startsWith(onek));
+    if (!satir) throw new Error(`Şartlar §5 Apple maddesi bulunamadı (${onek})`);
+    return { bolum: '5.', apple: satir, android: null };
+  });
+}
+
+const sirala = (e: AndroidEsi[]) => e.sort((a, b) => parseInt(a.bolum) - parseInt(b.bolum));
+
 export const TERMS_ANDROID_ESLERI: Record<'en' | 'tr', AndroidEsi[]> = {
-  en: esler(TERMS_EN, 'On Android,').concat(esler(TERMS_EN, '• On Android,')).sort((a, b) => parseInt(a.bolum) - parseInt(b.bolum)),
-  tr: esler(TERMS_TR, "Android'de").concat(esler(TERMS_TR, "• Android'de")).sort((a, b) => parseInt(a.bolum) - parseInt(b.bolum)),
+  en: sirala([
+    ...esler(TERMS_EN, 'On Android,'),
+    ...esler(TERMS_EN, '• On Android,'),
+    ...essizler(TERMS_EN, ['• Payment is charged to your Apple Account', '• Your Apple Account is charged for renewal']),
+  ]),
+  tr: sirala([
+    ...esler(TERMS_TR, "Android'de"),
+    ...esler(TERMS_TR, "• Android'de"),
+    ...essizler(TERMS_TR, ['• Ödeme, satın alma onayında Apple Hesabına', '• Apple Hesabın, mevcut dönemin']),
+  ]),
 };
 
-/** Android dışında Android eşlerini çıkarır; Android'de eşi olan Apple satırlarını çıkarır, §6 başlığını seçer. */
+/** Android dışında Android eşlerini çıkarır; Android'de Apple satırlarını çıkarır, §6 başlığını seçer. */
 export function termsPlatformaGore(sections: Section[], lang: 'en' | 'tr', platform: IstemciPlatform | undefined): Section[] {
   const android = platform === 'android';
   const dusen = new Set(
-    TERMS_ANDROID_ESLERI[lang].flatMap((e) => (android ? (e.apple === null ? [] : [e.apple]) : [e.android])),
+    TERMS_ANDROID_ESLERI[lang].flatMap((e) => (android ? [e.apple] : e.android === null ? [] : [e.android])),
   );
   return sections.map(({ androidTitle, ...s }) => ({
     ...s,

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ŞARTLAR §4/§6/§7 ANDROID EŞİ + §3 «PAZAR» — mutasyon koşumu (Blok 482 · onay 125 Y-1 + Y-2 · 2026-10-26).
+"""ŞARTLAR §4/§5/§6/§7 ANDROID EŞİ + §3/feragat «PAZAR» — mutasyon koşumu (Blok 482 · onay 125 Y-1 + Y-2; Blok 485 · onay 126 Y-1 + Y-2 · 2026-10-26).
 
 Nöbetler: `tests/app/terms-android-482.test.ts` (H1 Android'de Apple-only 0 · H2 iOS taban baytı
 · H3 eş konumu ve çıktı farkı · H4 Pazar/Marketplace + TR belge adı) ve `tests/app/terms-platform.test.ts`
@@ -17,15 +17,16 @@ import sys
 from pathlib import Path
 
 KOK = Path(__file__).resolve().parents[2]
-NOBET = ["tests/app/terms-android-482.test.ts", "tests/app/terms-platform.test.ts"]
+NOBET = ["tests/app/terms-android-482.test.ts", "tests/app/terms-android-485.test.ts", "tests/app/terms-platform.test.ts"]
+FERAGAT = "src/features/app/disclaimer.config.ts"
 LEGAL = "src/features/app/legal.route.ts"
 
 # (ad, beklenen, kural, dosya, eski, yeni)
 MUTASYONLAR = [
     ("M1", "KIRMIZI", "H1 · Android'de Apple satırı kalır", LEGAL,
-     "(android ? (e.apple === null ? [] : [e.apple]) : [e.android])", "(android ? [] : [e.android])"),
+     "(android ? [e.apple] : e.android === null ? [] : [e.android])", "(android ? [] : e.android === null ? [] : [e.android])"),
     ("M2", "KIRMIZI", "H2 · iOS'a Android eşi sızar", LEGAL,
-     "(android ? (e.apple === null ? [] : [e.apple]) : [e.android])", "(android ? (e.apple === null ? [] : [e.apple]) : [])"),
+     "(android ? [e.apple] : e.android === null ? [] : [e.android])", "(android ? [e.apple] : [])"),
     ("M3", "KIRMIZI", "H1 · §6 Android başlığı seçilmez", LEGAL,
      "title: android && androidTitle ? androidTitle : s.title,", "title: s.title,"),
     ("M4", "KIRMIZI", "H1 · EN §7 Android eşi Apple'a yollar", LEGAL,
@@ -40,8 +41,18 @@ MUTASYONLAR = [
      "• Marketplace. The App includes", "• Player marketplace. The App includes"),
     ("M9", "KIRMIZI", "H4 · TR belge adı iki biçime döner", LEGAL,
      "headerTitle: 'Kullanım Şartları',", "headerTitle: 'Kullanım Şartları ve Koşulları',"),
-    ("M10", "KIRMIZI", "H3 TERS · §5 Apple maddesi Android'de düşer", LEGAL,
-     "      if (s.number === '5.') return [{ bolum: s.number, apple: null, android: l }];\n", ""),
+    ("M10", "KIRMIZI", "K1 · §5 eşsiz Apple düşüşü sökülür (485)", LEGAL,
+     "    ...essizler(TERMS_EN, ['• Payment is charged to your Apple Account', '• Your Apple Account is charged for renewal']),\n", ""),
+    ("M11", "KIRMIZI", "K1 · §5 Android yenileme eşi 24 saat der", LEGAL,
+     "shown on Google Play unless you cancel it.", "shown on Google Play unless cancelled at least 24 hours before the period ends."),
+    ("M12", "KIRMIZI", "K1 · TR §5 yenileme eşi App Store der", LEGAL,
+     "iptal etmedikçe Google Play'de gösterilen", "iptal etmedikçe App Store'da gösterilen"),
+    ("M13", "KIRMIZI", "K2 · iOS §5 bir bayt kayar", LEGAL,
+     "at confirmation of purchase.\n", "at confirmation of purchase!\n"),
+    ("M14", "KIRMIZI", "K3 · feragat EN «player marketplace»a döner", FERAGAT,
+     "(Quantum Reforge upgrades and the Marketplace)", "(Quantum Reforge upgrades and the player marketplace)"),
+    ("M15", "KIRMIZI", "K3 · feragat TR «oyuncu pazarı»na döner", FERAGAT,
+     "(Quantum Reforge yükseltmeleri ve Pazar)", "(Quantum Reforge yükseltmeleri ve oyuncu pazarı)"),
 ]
 
 
