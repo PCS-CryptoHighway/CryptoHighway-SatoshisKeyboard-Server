@@ -133,10 +133,14 @@ const LAST_UPDATED = '2026-10-26';
 // 2026-10-26 · v6 kalır — Blok 474 (onay 117 Y-4): `/terms` §5 Android maddesini yalnız Android'e
 // gösterir (`termsPlatformaGore`); iOS/varsayılan okuyucu Apple maddeleriyle aynı sayfayı görür.
 // Kaynak dizi, hak ve yükümlülük aynen; hash aynı → sürüm artmaz, tarih dosya değiştiği için günceldir.
+// 2026-10-26 · v6 kalır — Blok 476 (onay 117 Y-5): TR gövdede söz kuralı — «ticaret» → «işlem»
+// (KARAR 95/103), «drop'lar, tier'lar» → «düşüşler, kademeler» (KARAR 110 b · 59 c), İngilizce cins
+// isim + kesme + ek 0 («token'ı», «backend'imiz», «cascade'i»; KARAR 121 b). Veri kategorisi, hak ve
+// yükümlülük aynen; EN aynen → söz/yazım sınıfı, sürüm artmaz; hash günceldir.
 export const POLICY_VERSION = 6;
 
 /** Bkz. yukarıdaki blok. Nöbet bu değeri yeniden hesaplayıp karşılaştırır. */
-export const POLICY_CONTENT_HASH = '09eef57a4ed470a1';
+export const POLICY_CONTENT_HASH = '43a2e9046b4de127';
 
 export const POLICY_LAST_UPDATED = LAST_UPDATED;
 
@@ -302,7 +306,7 @@ export const PRIVACY_TR: Section[] = [
   {
     number: '1.',
     title: 'GİRİŞ',
-    content: `CryptoHighway, kripto-ticaret TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler canlı piyasa verisiyle ve yalnızca sanal oyun-içi para birimiyle yapılır (Canlı veri · Sanal $). Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
+    content: `CryptoHighway, kripto-işlem TEMALI bir mobil oyundur — gerçek bir borsa değildir ve gerçek para içermez. Uygulama içindeki tüm işlemler canlı piyasa verisiyle ve yalnızca sanal oyun-içi para birimiyle yapılır (Canlı veri · Sanal $). Gerçek para, gerçek kripto para, nakite çevirme ve kullanıcılar arası gerçek para ile işlem YOKTUR. Gerçek coin sembolleri (BTC, ETH, SOL gibi) ve canlı fiyatlar otantik bir his için gösterilebilir; ancak oyundaki her işlem sanaldır. Uygulamadaki hiçbir şey finansal tavsiye değildir.
 
 Bu Gizlilik Politikası, ${COMPANY_DISPLAY_NAME} ("Şirket") tarafından geliştirilen CryptoHighway mobil uygulamasında (paket kimliği com.pcs.cryptohighway, "Uygulama") verilerin nasıl toplandığını, kullanıldığını, paylaşıldığını ve korunduğunu açıklar. Uygulamayı kullanarak burada açıklanan uygulamaları kabul edersin.`,
   },
@@ -316,15 +320,15 @@ A. Hesap Kimliği
 • Profilin için sağladığın görünen ad gibi bilgiler.
 
 B. Oynanış Verileri
-• LFA (Laser Focus Again) skorları, kombolar, drop'lar, tier'lar, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemen.
-• Oyun içi ticaret aktiviten ve sanal oyun-içi para bakiyen. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
+• LFA (Laser Focus Again) skorları, kombolar, düşüşler, kademeler, seriler ve lider tablosu sıralaması dahil oyun-içi ilerlemen.
+• Oyun içi işlemlerin ve sanal oyun-içi para bakiyen. Bu değerler yalnızca sanal oyun durumunu temsil eder ve gerçek dünyada parasal değeri yoktur.
 • Uygulama-içi ayarlar ve tercihler.
 
 C. Satın Alma Kayıtları
 • Hangi ürünün alındığı ve karşılığında verilen sanal fayda gibi uygulama-içi satın alma kayıtları. Satın almalar Apple tarafından StoreKit üzerinden işlenir; tam ödeme-kart bilgilerini asla almaz veya saklamayız.
 
 D. Cihaz ve Push Token
-• Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan cihaz push bildirim token'ı ve ilgili cihaz tanımlayıcıları.
+• Bildirim göndermek ve uygulama işlevselliği ile güvenliği desteklemek için kullanılan cihaz tanımlayıcıları (push bildirim token dahil).
 
 E. Kullanım Analitiği (yalnızca birinci-parti)
 • Hangi ekranları görüntülediğin, hangi oyun özelliklerini kullandığın, oturum tanımlayıcıları, uygulama sürümü ve platform gibi uygulama-içi kullanım olayları — kullanıcı kimliğinle bağlantılı olarak.
@@ -366,7 +370,7 @@ Kişisel verilerini satmıyoruz.`,
     content: `Verileri yalnızca Uygulamayı çalıştırmak için gerekli teknik hizmet sağlayıcılarla paylaşırız:
 • Google Firebase — hesap kimlik doğrulama ve push bildirim teslimi (https://policies.google.com/privacy).
 • Apple — tüm uygulama-içi satın almaları ve abonelikleri StoreKit ve App Store üzerinden işler (https://www.apple.com/legal/privacy/).
-• Barındırma / veritabanı altyapısı — backend'imiz (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerini saklar.
+• Barındırma / veritabanı altyapısı — sunucularımız (PostgreSQL veritabanı dahil) oyunun çalışması için hesap ve oynanış verilerini saklar.
 • jsDelivr (içerik dağıtım ağı) — Uygulama, coin ikon görsellerini doğrudan bu açık CDN'den yükler. Hesap verisi gönderilmez; her web isteğinde olduğu gibi cihazının IP adresi sağlayıcıya görünür (https://www.jsdelivr.com/terms/privacy-policy-jsdelivr-net).
 
 Bu sağlayıcılar hizmeti sunmak için verileri bizim adımıza işler. Ayrıca yasa gerektirdiğinde veya haklarımızı, kullanıcıları ya da Uygulamanın bütünlüğünü korumak için veri açıklayabiliriz. Kişisel veriyi satmaz ve reklam ağlarıyla paylaşmayız.
@@ -402,7 +406,7 @@ Not: uygulama-içi abonelikler Apple Kimliğin üzerinden yönetilir. Hesabını
   {
     number: '7.',
     title: 'ÇOCUKLAR VE YAŞ SINIRI',
-    content: `CryptoHighway, sanal parayla ticaret / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsan ${SUPPORT_EMAIL} adresinden bize ulaş, sileceğiz.`,
+    content: `CryptoHighway, sanal parayla işlem / kumar-benzeri teması nedeniyle 17+ olarak derecelendirilmiştir. Uygulama 13 yaş altındaki çocuklara yönelik değildir ve 13 yaş altı çocuklardan bilerek kişisel veri toplamayız. 13 yaş altı bir çocuğun bize kişisel veri sağladığını düşünüyorsan ${SUPPORT_EMAIL} adresinden bize ulaş, sileceğiz.`,
   },
   {
     number: '8.',
@@ -578,14 +582,14 @@ export const TERMS_TR: Section[] = [
   {
     number: '2.',
     title: 'UYGUNLUK (17+)',
-    content: `Uygulama, sanal parayla ticaret ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısın. Uygulamayı kullanarak 17 yaş veya üzeri olduğunu ve bu Şartlara girmeye yasal olarak yetkili olduğunu beyan edersin. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsan, geçerli yerel yasalara uymaktan sen sorumlusun.`,
+    content: `Uygulama, sanal parayla işlem ve kumar-temalı içeriği nedeniyle 17+ olarak derecelendirilmiştir. Uygulamayı kullanmak için en az 17 yaşında olmalısın. Uygulamayı kullanarak 17 yaş veya üzeri olduğunu ve bu Şartlara girmeye yasal olarak yetkili olduğunu beyan edersin. Uygulamayı bu tür kullanımın kısıtlandığı bir yargı bölgesinde kullanıyorsan, geçerli yerel yasalara uymaktan sen sorumlusun.`,
   },
   {
     number: '3.',
     title: 'HİZMETİN TANIMI (CANLI VERİ · SANAL $)',
-    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); kombolar, drop'lar, tier'lar ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-ticaret teması bu oynanışın etrafındaki bir sarmaldır.
+    content: `CryptoHighway bir mobil strateji ve odak oyunudur. Kalbi "LFA"dır (Laser Focus Again); kombolar, düşüşler, kademeler ve lider tablosu olan bir odak, sabır ve beceri oyunu. Kripto-işlem teması bu oynanışın etrafındaki bir sarmaldır.
 
-• Canlı veri, sanal para. Uygulama içindeki tüm ticaret mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
+• Canlı veri, sanal para. Uygulama içindeki tüm işlem mekanikleri sanaldır. Gerçek para, gerçek kripto para, gerçek işlem, para yatırma veya çekme YOKTUR.
 • Sanal para birimleri ve eşyalar. Uygulama sanal dolar (sanal $) ve Gold oyun-içi birimleriyle birlikte sanal eşyalar kullanır. Sanal $ birincil oyun-içi para birimidir. Asla satılmaz ve hiçbir satın alma veya aboneliğe dahil değildir; yalnızca ücretsiz edinilir: Apple veya Google ile hesabını bağladığında bir kerelik başlangıç tutarı, oynama ödülleri ve sunulduğu yerde ödüllü reklamlar. Gold ise oyun-içi kazanılabilen veya uygulama-içi satın alma ile sanal içerik olarak edinilebilen ikincil para birimidir.
 • Gerçek dünya değeri yoktur. Tüm sanal para birimleri, bakiyeler ve eşyalar tamamen kurgusal oyun-içi değerlerdir. Gerçek dünyada parasal karşılığı yoktur, gerçek paraya, gerçek kripto paraya veya herhangi bir gerçek varlığa çevrilemez ve Uygulama dışına aktarılamaz.
 • Piyasa verisi yalnızca bağlam içindir. Gerçek kripto para isimleri ve canlı fiyat verileri (BTC, ETH, SOL gibi) kamuya açık piyasa veri kaynaklarından (örn. Binance) alınır ve yalnızca sanal parayla oynanan oyun için canlı bağlam olarak gösterilir. Bu verinin gösterilmesi sana gerçek bir kripto para mülkiyeti kazandırmaz ve Şirket senin adına gerçek kripto para tutmaz.
@@ -648,7 +652,7 @@ Tüm oyun-içi eşyalar sanal, lisanslı (mülkiyet değil) ve gerçek dünya pa
   {
     number: '10.',
     title: 'HESAP SİLME',
-    content: `Hesabını istediğin zaman Uygulama içinden, Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" → "Hesabı Sil" yoluyla kalıcı olarak silebilirsin. Hesap silme; yasal, muhasebe, güvenlik veya dolandırıcılık-önleme amaçlarıyla tutmamız gereken sınırlı kayıtlar ile rutin döngüde temizlenen yedekler hariç, ilişkili hesap ve oynanış verilerini aktif sistemlerimizden kaldıran tam bir veri cascade'i tetikler. Hesabını silmek, Uygulamaya ve onunla ilişkili sanal para veya eşyalara erişimini sonlandırır; bunlar (gerçek dünya değeri olmayan sanal içerik olarak) iade veya kurtarma kapsamında değildir.`,
+    content: `Hesabını istediğin zaman Uygulama içinden, Profil → Hesap Bilgisi → "Çıkış yap / Hesabı sil" → "Hesabı Sil" yoluyla kalıcı olarak silebilirsin. Hesap silme; yasal, muhasebe, güvenlik veya dolandırıcılık-önleme amaçlarıyla tutmamız gereken sınırlı kayıtlar ile rutin döngüde temizlenen yedekler hariç, ilişkili hesap ve oynanış verilerini aktif sistemlerimizden kaldıran tam bir zincirleme veri silmesi tetikler. Hesabını silmek, Uygulamaya ve onunla ilişkili sanal para veya eşyalara erişimini sonlandırır; bunlar (gerçek dünya değeri olmayan sanal içerik olarak) iade veya kurtarma kapsamında değildir.`,
   },
   {
     number: '11.',
@@ -820,6 +824,8 @@ router.get('/privacy', (req: Request, res: Response) => {
       });
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
+  // Blok 476: dil Accept-Language'dan seçilir → önbellek dile göre ayrışır.
+  res.vary('Accept-Language');
   res.send(html);
 });
 
@@ -849,6 +855,7 @@ router.get('/terms', (req: Request, res: Response) => {
       });
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.vary('Accept-Language');
   res.vary('X-Client-Platform');
   res.send(html);
 });

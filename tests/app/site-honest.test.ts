@@ -216,7 +216,7 @@ const HUKUMLER: Hukum[] = [
   {
     // 2.0: "simülasyon" dili bitti (plan §0.3 canlı dil) — canlı fiyat, sanal bakiye.
     ad: 'sanal bakiye çerçevesi',
-    yasa: { en: [/No real trading, transfer, custody or mining/i], tr: [/Gerçek ticaret, transfer, saklama ya da madencilik yapılmaz/] },
+    yasa: { en: [/No real trading, transfer, custody or mining/i], tr: [/Gerçek işlem, transfer, saklama ya da madencilik yapılmaz/] }, // Blok 476: «ticaret» → «işlem» (KARAR 95/103)
     sayfa: { en: [/virtual balances/i], tr: [/sanal bakiyeler/i] },
   },
 ];
