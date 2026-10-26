@@ -89,6 +89,8 @@ describe('/terms — §4/§6/§7 Android eşi (Blok 482)', () => {
     for (const [dil, secs, q] of [['en', TERMS_EN, ''], ['tr', TERMS_TR, 'lang=tr&']] as const) {
       const esler = TERMS_ANDROID_ESLERI[dil];
       expect(esler.map((e) => e.bolum)).toEqual(['4.', '5.', '6.', '6.', '7.']);
+      // §5 yalnız ek: Apple maddeleri Android'de de kalır (448/474 onaylı davranış).
+      expect(esler.map((e) => e.apple === null)).toEqual([false, true, false, false, false]);
       for (const e of esler) {
         const satirlar = secs.find((s) => s.number === e.bolum)!.content.split('\n');
         expect(satirlar.filter((l) => l === e.android)).toHaveLength(1);
@@ -97,6 +99,7 @@ describe('/terms — §4/§6/§7 Android eşi (Blok 482)', () => {
       }
       const android = bolumler(await sayfa(`${q}platform=android`));
       const apple = bolumler(await sayfa(`${q}platform=ios`));
+      expect(android.get('5.')!.satirlar).toEqual([...apple.get('5.')!.satirlar.slice(0, -1), TERMS_ANDROID_ESLERI[dil][1].android, apple.get('5.')!.satirlar.slice(-1)[0]]);
       const tum = (b: typeof android) => [...b.values()].flatMap((x) => [x.baslik, ...x.satirlar]);
       const altiA = secs.find((s) => s.number === '6.')!;
       expect(tum(android).filter((s) => !tum(apple).includes(s)).sort()).toEqual(
