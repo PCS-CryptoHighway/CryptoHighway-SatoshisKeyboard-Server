@@ -1,5 +1,13 @@
 # DURUM — Server
 
+## 2026-10-26 · Blok 482 · onay 125 Y-1 + Y-2 — Şartlar §4/§6/§7 Android eşi + §3 «Pazar» · dal `sk-server-hukuk-482`, worktree `../Server-hukuk-482`, taban **3a8aca31** (`origin/sk`, 481 inişi) · Opus 5.5 · orkestra local_eeca318a · **`sk`ye BİRLEŞMEDİ · baytlar onaysız (126)**
+- **Sorun (onay 125 §C):** `?platform=android` çıktısı yalnız §5'e Android eşi ekliyordu; §4 StoreKit · §6 «Apple markalı cihaz» + Apple EULA · §7 «yalnızca Apple … reportaproblem» Android oyuncuya da gidiyordu.
+- **Mekanizma (§5 kalıbı genişledi):** her Android eşi kaynakta eşi olan Apple satırının hemen altında (`TERMS_ANDROID_ESLERI`, önekle bulunur); Apple çıktısı eşi, Android çıktısı eşin Apple satırını çıkarır (tam satır). §6 `androidTitle` «LICENSE/LİSANS». §5 Apple maddeleri Android'de kalır (`apple: null`; 448/474 onaylı davranış — açık öneri `HUKUK-482-BAYTLAR.md` §4).
+- **Baytlar:** kök `HUKUK-482-BAYTLAR.md` (13 satır: 8 Android eşi + 2 başlık + §3 EN/TR + TR `<h1>`). Y-2: "• Marketplace." · «• Pazar.» · «bir oyun-içi pazar» (KARAR 78); TR `<h1>` «Kullanım Şartları» (Y-4 Server kısmı). `POLICY_CONTENT_HASH` a8a0428110e49fec · v6 kalır (448 emsali).
+- **Önce kırmızı** d7687ee9 `tests/app/terms-android-482.test.ts` H1–H4 (taban kodda derlenmez: `TERMS_ANDROID_ESLERI`/`androidTitle` yok). **Sonra** H2: platform yok/ios/web/tanınmayan sayfası Y-2 geri çevrilince taban sha EN `0a281a0e0b8e` · TR `e0242ed073cf` (yıl maskeli) = iOS çıktısı bayt bayt aynı.
+- Eski bayt çivileri taşındı: `hukuki-soz-476` e1 → f622b19b0f9e · `terms-truth` §3 sözü · `terms-platform` T2 fark (tamamı H3'te) + 474 mutasyon çapaları.
+- **Kanıt:** tsc 0 · hedefli (legal/terms/politika/söz okuyan 21 süit, `test-izole.sh`; `.env.test` + `node_modules` symlink, kopya yok) **21/21 · 455/455** (ilk koşu 451 + 4 eski çivi).
+
 ## 2026-10-26 · Blok 481 · KARAR 57 eki (onay 120 Y-1) — paket roll = «atış» · dal `sk-server-zar-481`, worktree `../Server-zar-481`, taban **6b5e1840** (`origin/sk`) · Opus 5.5 · orkestra local_8eeff0df · **`sk`ye BİRLEŞMEDİ; onay 124 ✅**
 - 🔴 `9a9f4005` `tests/sk/paket-zar-481.test.ts` 3/3 → 🟢 `fa9206fc`: TR `paket.alt` «Açık oranlar, doğrulanabilir atışlar, açılışta %85 geri.» · `paket.defterBos` «Açılışların atışı ve nonce'uyla burada görünür.» · `paket.defterBosKapi` «Atışlar nasıl doğrulanır ›». EN değişmedi; EN `paket.json` «dice» anmıyor → TR `paket.json` «zar» 0 (Z2).
 - **Defter:** üç satır `index.json › i18n.onaysiz.tr` + `SOZ_374_I18N_ONAYSIZ` (KARAR 81 c; onay okuması ikisinden aynı commit'te çıkarır). `soz_374_mutasyon.py` M35 çapası yeni bayta. Defter açıkken boş defteri çapa alan eski mutasyon satırları (M37 vb., 10 betik) eşleşmez — 374/241 emsali, onayla geri gelir.
