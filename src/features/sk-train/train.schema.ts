@@ -418,7 +418,7 @@ export const P01OnizlemeDtoSemasi = z
       .object({
         giris: fiyat,
         tp: fiyat,
-        sl: z.number().finite(),
+        sl: fiyat,
         adet: z.number().finite().positive(),
         hedefNetP1x: p1x,
         stopNetP1x: p1x,

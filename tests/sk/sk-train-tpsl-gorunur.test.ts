@@ -24,8 +24,9 @@ import { SK_KAPI_BAYRAGI } from '../../src/features/sk/sk.service';
 import { trainIcerigiOku, trainSemaJson, type TrainIcerigi } from '../../src/features/sk-train/icerik.yukleyici';
 import { TrainHatasi, type CanliFiyat, type DersSabitleri } from '../../src/features/sk-train/kalip.arayuz';
 import { trainKalipKaydi } from '../../src/features/sk-train/kalip.kayit';
-import { isaretliP1x, p01Onizleme, tpSlKalibi, type TpSlDurumu } from '../../src/features/sk-train/kalip/tp-sl-tur';
-import type { MumKaynagi } from '../../src/features/sk-train/mum.service';
+import { aggTradeOrnegi, canliOrnegi, isaretliP1x, p01Onizleme, tpSlKalibi, type TpSlDurumu } from '../../src/features/sk-train/kalip/tp-sl-tur';
+import { sonKapanmisMumlar, type MumKaynagi } from '../../src/features/sk-train/mum.service';
+import { ATR_GECMISI } from '../../src/features/sk-train/atr';
 import { SK_TRAIN_BAYRAGI } from '../../src/features/sk-train/train.route';
 import { P01OnizlemeDtoSemasi, TpSlGorunurDurumSemasi, TurDtoSemasi } from '../../src/features/sk-train/train.schema';
 import { TurServisi, motorOku, turServisiniKur, type TurOrtami } from '../../src/features/sk-train/tur.service';
@@ -120,6 +121,10 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     expect(TpSlGorunurDurumSemasi.safeParse(ok).success).toBe(true);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, fazla: 1 }).success).toBe(false);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, tp: -1 }).success).toBe(false);
+    // 528-d1: önizleme planındaki SL de aynı kural (pozitif fiyat)
+    const o = p01Onizleme(sabitler('P01'), {}, MUMLAR_15M, CANLI_P01, V1.giris.zamanMs + 1);
+    expect(P01OnizlemeDtoSemasi.safeParse({ ...o, plan: { ...o.plan!, sl: -1 } }).success).toBe(false);
+    expect(P01OnizlemeDtoSemasi.safeParse({ ...o, plan: { ...o.plan!, sl: 0 } }).success).toBe(false);
   });
 });
 
@@ -203,8 +208,11 @@ const ICERIK = yayindaIcerik();
 let simdi = 0;
 let canli: Record<string, CanliFiyat | null> = {};
 let seriler: Record<string, Mum[]> = {};
+let getirSayisi = 0;
 const mumKaynagi: MumKaynagi = {
   async getir(sembol, aralik, bas, limit) {
+    getirSayisi += 1;
+    await new Promise((r) => setImmediate(r)); // eşzamanlı istekler gerçekten üst üste binsin
     return (seriler[`${sembol}|${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit);
   },
 };
@@ -270,6 +278,8 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     simdi = V1.giris.zamanMs + 1;
     canli = { BTCUSDT: CANLI_P01 };
     seriler = { 'BTCUSDT|15m': MUMLAR_15M };
+    getirSayisi = 0;
+    turServisiniKur(new TurServisi(ortam())); // her test temiz memo
   });
 
   it('P01: 200 { data: P01OnizlemeDto } — sayılar pilot vektörü; sorgu seçimi; bozuk sorgu 400; başkasının seferi 404', async () => {
@@ -283,7 +293,7 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     const q = P01OnizlemeDtoSemasi.parse((await al(`/sk/train/sefer/${s.id}/onizleme?tpAtr=2&slAtr=0.5`)).body.data);
     expect([q.tpAtr, q.slAtr]).toEqual([2, 0.5]);
     expect(q.plan!.tp).toBeCloseTo(V1.giris.fiyat + 2 * V1.atr.wilder, 9);
-    for (const y of ['?tpAtr=abc', '?tpAtr=1.1', '?fazla=1']) {
+    for (const y of ['?tpAtr=abc', '?tpAtr=1.1', '?fazla=1', '?tpAtr=', '?tpAtr=1&tpAtr=2']) {
       const b = await al(`/sk/train/sefer/${s.id}/onizleme${y}`);
       expect([y, b.status, b.body.code]).toEqual([y, 400, 'INVALID_DECISION']);
     }
@@ -300,6 +310,7 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     expect(a.atr).not.toBeNull();
     canli = { BTCUSDT: CANLI_P01 };
     seriler = {};
+    turServisiniKur(new TurServisi(ortam())); // aynı sınırda memo dolu kalırdı (528-d1); mum yokluğu temiz süreçte ölçülür
     const b = P01OnizlemeDtoSemasi.parse((await al(`/sk/train/sefer/${s.id}/onizleme`)).body.data);
     expect([b.atr, b.plan]).toEqual([null, null]);
   });
@@ -333,5 +344,45 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     expect(g.tp!).toBeCloseTo(V1.beklenen.plan.tp, 9);
     const sefer = (await al(`/sk/train/sefer/${s.id}`)).body.data;
     expect(sefer.turlar[0].gorunurDurum).toEqual(g);
+    // 528-d1: worker yolu (svc.mumlariIsle) turu gerçek vektör kanıtıyla TP'de kapatır → kapanmış turda son değerler kalır
+    const kanit = (V1.kanit as Herhangi[]).map((x) => (x[0] === 'c' ? canliOrnegi(x[1], x[2]) : aggTradeOrnegi({ a: x[3], p: x[2], q: x[4], T: x[1] })));
+    simdi = kanit[kanit.length - 1]!.closeTime + 5_000;
+    const kapali = await new TurServisi(ortam()).mumlariIsle(tur.id, kanit, new Date(simdi));
+    expect(kapali.durum).toBe('KAPANDI');
+    expect((kapali.sonucJson as Herhangi).res).toBe('TP');
+    const sonra = (await al(`/sk/train/sefer/${s.id}`)).body.data.turlar[0];
+    expect(sonra.durum).toBe('KAPANDI');
+    expect(sonra.gorunurDurum).toEqual(g); // tp/sl/giris hâlâ dolu, aynı değerler
+    expect([sonra.gorunurDurum.tp, sonra.gorunurDurum.sl, sonra.gorunurDurum.giris].every((x: unknown) => typeof x === 'number')).toBe(true);
+  });
+
+  it('528-d1 memo: eksik veri memoda kalmaz; aynı mum sınırında tek Binance turu (eşzamanlı dahil); sonuç = tur ATR; sınır geçince yeniden', async () => {
+    const s = await seferAc('P01');
+    // eksik veri (null) memoda kalmaz: aynı sınırda veri gelince yeniden çekilir ve ATR döner
+    seriler = {};
+    getirSayisi = 0;
+    expect((await al(`/sk/train/sefer/${s.id}/onizleme`)).body.data.atr).toBeNull();
+    expect(getirSayisi).toBeGreaterThan(0);
+    seriler = { 'BTCUSDT|15m': MUMLAR_15M };
+    getirSayisi = 0;
+    await sonKapanmisMumlar('BTCUSDT', '15m', ATR_GECMISI, simdi, mumKaynagi); // tek çekimin istek sayısı (ölçü)
+    const birCekim = getirSayisi;
+    getirSayisi = 0;
+    const [a, b] = await Promise.all([al(`/sk/train/sefer/${s.id}/onizleme`), al(`/sk/train/sefer/${s.id}/onizleme?tpAtr=2`)]);
+    const tek = getirSayisi;
+    expect(tek).toBeGreaterThan(0);
+    expect(tek).toBe(birCekim); // iki eşzamanlı istek = bir çekim
+    expect(a.body.data.atr).not.toBeNull();
+    expect(b.body.data.atr).toEqual(a.body.data.atr);
+    await al(`/sk/train/sefer/${s.id}/onizleme?slAtr=3`);
+    expect(getirSayisi).toBe(tek); // aynı sınır: yeni istek yok
+    // memo sonucu = tur açılışının ATR'si (aynı kapanmış mumlar, birebir)
+    const tur = (await request(app).post(`/sk/train/sefer/${s.id}/tur`).set('Authorization', tok).send({ kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } })).body.data;
+    expect(tur.karar.atr).toBe(a.body.data.atr.deger);
+    // sonraki 15m sınırı: yeni anahtar → yeniden çekilir
+    getirSayisi = 0;
+    simdi += 15 * 60_000;
+    await al(`/sk/train/sefer/${s.id}/onizleme`);
+    expect(getirSayisi).toBeGreaterThan(0);
   });
 });

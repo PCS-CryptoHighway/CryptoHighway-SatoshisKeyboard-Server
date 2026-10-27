@@ -733,9 +733,31 @@ export class TurServisi implements HatServisi {
     const kaynak = this.o.mumlar ?? binanceMumKaynagi();
     return o.kalip.onizleme({
       dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi,
-      kapanmisMumlar: (sembol, aralik, n) => sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak),
+      kapanmisMumlar: (sembol, aralik, n) => this.onizlemeMumlari(sembol, aralik, n, simdi, kaynak),
       canli: (sembol) => this.canliVarsa(sembol, simdi),
     });
+  }
+
+  /**
+   * 528-d1 · önizleme mum memosu (süreç içi). Anahtar `sembol|aralik|n|sonHazirMumMs` → aynı mum sınırı
+   * içinde tek Binance isteği; değer Promise (eşzamanlı istekler teklenir). Sonuç `sonKapanmisMumlar`ın
+   * KENDİSİ (tur açılışıyla birebir aynı kapanmış mumlar); sınır geçince anahtar değişir, eski kayıtlar
+   * atılır. Eksik veri (null) ya da hata memoda KALMAZ — sonraki istek yeniden dener (bayat/sahte yok).
+   */
+  private readonly onizlemeMemo = new Map<string, { son: number; p: Promise<Mum[] | null> }>();
+  private onizlemeMumlari(sembol: string, aralik: string, n: number, simdi: number, kaynak: MumKaynagi): Promise<Mum[] | null> {
+    const son = sonHazirMumMs(aralik, simdi);
+    for (const [k, v] of this.onizlemeMemo) if (v.son !== son) this.onizlemeMemo.delete(k);
+    const anahtar = `${sembol}|${aralik}|${n}|${son}`;
+    const var_ = this.onizlemeMemo.get(anahtar);
+    if (var_) return var_.p;
+    const p = sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak);
+    this.onizlemeMemo.set(anahtar, { son, p });
+    const birak = () => {
+      if (this.onizlemeMemo.get(anahtar)?.p === p) this.onizlemeMemo.delete(anahtar);
+    };
+    p.then((m) => (m === null ? birak() : undefined), birak);
+    return p;
   }
 
   /** Oyuncu turu gördü: pencere içindeki BEKLIYOR turun `kararJson.gorulduMs`u bir kez (ham SQL, koşullu). */

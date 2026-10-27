@@ -21,7 +21,8 @@
 import { Router } from 'express';
 import type { NextFunction, Request, Response } from 'express';
 
-import { HttpError } from '../../core/types/error';
+import { authenticatedKeyGenerator, createRateLimiter } from '../../core/middlewares/rate-limit';
+import { ErrorCode, HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import { dilOf } from '../sk-ilerleme/ilerleme.metin.tr';
 import { trainHome, trainIlerleme, trainYollar } from './ilerleme.service';
@@ -98,7 +99,22 @@ router.get('/sefer/:id', seferHandler);
  *       404: { description: 'CAMPAIGN_NOT_FOUND · PREVIEW_NOT_FOUND (ders önizleme vermiyor)' }
  *       409: { description: CAMPAIGN_CLOSED }
  */
-router.get('/sefer/:id/onizleme', onizlemeHandler);
+/**
+ * 528-d1 · uca özel sınır: önizleme Binance klines'a gider (memo aynı mum sınırında tekler). Oyuncu başına
+ * dakikada `ONIZLEME_DAKIKA_SINIRI` (genel 300/dk sınırı Binance IP tavanını korumaz). Test ortamında
+ * diğer sınırlar gibi 10.000; davranış `tests/sk/sk-train-onizleme-siniri.test.ts`te küçük tavanla.
+ */
+export const ONIZLEME_DAKIKA_SINIRI = 20;
+export const onizlemeSiniriKur = (limit: number) =>
+  createRateLimiter({
+    windowMs: 60_000,
+    limit,
+    keyGenerator: authenticatedKeyGenerator,
+    code: ErrorCode.RATE_LIMITED_USER,
+    message: 'Too many preview requests. Please try again in a minute.',
+  });
+export const onizlemeSiniri = onizlemeSiniriKur(process.env.NODE_ENV === 'test' ? 10_000 : ONIZLEME_DAKIKA_SINIRI);
+router.get('/sefer/:id/onizleme', onizlemeSiniri, onizlemeHandler);
 
 /**
  * @openapi
