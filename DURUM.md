@@ -2,6 +2,7 @@
 
 ## 2026-10-27 · Blok 528 · `tp-sl-tur` görünür durum + P01 önizleme (iOS Blok 527 ön koşulu) · dal `sk-528-tpsl-gorunur`, worktree `../Server-512`, taban **1ce7c30e** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9
 - `tpSlEki.gorunurDurum` (`TpSlGorunurDurumSemasi`: ders · faz · sembol · yon · atr · giris · girisMs · tp · sl · bitisMs · pencereBitisMs · baslangic; iç durumdan) + yeni uç `GET /sk/train/sefer/:id/onizleme?tpAtr=&slAtr=` (`P01OnizlemeDtoSemasi`; canlı/ATR yoksa alan null, 409 değil; P05/öteki dersler 404 `PREVIEW_NOT_FOUND`) · hedefli `sk-train-tpsl-gorunur` 13/13 · `sk-train-k` 59/59 · `sk-train-kalip-p01p05` 54/54 · `sk-train-sozlesme` 67/67 · `sk-train-tur` 74/74 · `tsc` 0 · P11/P12 depoda yok (ölçüldü: 0 isabet) · tam süit koşulmadı.
+- Mutasyon (commit 58e8d137 sonrası, her mutant tsc'den geçti, `test-izole.sh` hedefli): **29/29 öldü** (görünür durum 8 · önizleme 13 · kayıt 3 · servis 3 · şema 2); geri alma sonrası ağaç temiz.
 
 ## 2026-10-27 · Blok 522 · forceOrder işçisi 2 sağlamlaştırma (517 Fable denetimi NOT 2.8 / 2.9) · dal `sk-522-isci`, worktree `../Server-512`, taban **16d6b26a** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9
 - **2.8** `basla`: açılışta KAPAT başarısızsa (Redis hazır değil) `bekleyenKapanis = 'yeniden-baslama'` → ilk başarılı YAZ'dan önce eski `[from, son]` kapanır; eski kapsam ezilmez. Test **Z14**: KAPAT, YAZ sırası; kapsam `f:f+20000:yeniden-baslama`; yeni açık aralık `t0`.
