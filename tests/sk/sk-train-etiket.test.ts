@@ -11,6 +11,7 @@
  *      `PushDeepLinkHost.route` switch'i ham yolu eşler — `cryptohighway://train`
  *      URL'si aynı yere iner, push alanı yol taşır, seed şablonları gibi).
  */
+import { createHash } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
@@ -47,7 +48,7 @@ const BEKLENEN: Record<string, number> = {
   'p02.kural.seviye': 0,
   'p02.kural.kapanis': 0,
   'p02.kural.atr': 1,
-  // Blok 530 · iOS P03 çağrı kartı (TI-3c): karar tuşları · aralık · puanlama n/5 · şart · sonuç · almadığın yollar.
+  // Blok 530 · iOS P03 çağrı kartı (TI-3c): karar tuşları · aralık · puanlama n/5 · şart · sonuç · seçmediklerin.
   'p03.gir': 0,
   'p03.bekle': 0,
   'p03.gec': 0,
@@ -72,6 +73,31 @@ const BEKLENEN: Record<string, number> = {
   'yol.rozet.a11y': 1,
 };
 
+/**
+ * Blok 530 · Onay 155 (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT (p03.puan «PUANLANIYOR»,
+ * p03.almadigin «SEÇMEDİKLERİN») → 17 satır `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12] ile
+ * mühürlü (ters kural: bayt değişirse ya da satır deftere geri girerse kırmızı).
+ */
+const ONAY_155: Record<string, string> = {
+  'p03.gir': '766ce74a244d',
+  'p03.bekle': 'd9e8eaab0727',
+  'p03.gec': '466367bfa714',
+  'p03.secim': '294a0ce1e2e8',
+  'p03.secimYok': '5ebb649a1736',
+  'p03.izliyor': 'ee51df5dec1b',
+  'p03.aralikTepe': 'aa057203c0de',
+  'p03.aralikDip': 'db5b38d244b1',
+  'p03.ortHacim': '7eab0aac9ab4',
+  'p03.puan': 'b216b6be88db',
+  'p03.sart': '91a1a431c934',
+  'p03.sart.evet': 'c2ef130c75f6',
+  'p03.sart.hayir': 'fe64f882626a',
+  'p03.tuttu': '49285ae8e282',
+  'p03.geriDondu': 'e006d8fb6751',
+  'p03.almadigin': '7e01793f027a',
+  'p03.girseydin': '34f81e546241',
+};
+
 describe('E · train i18n etiketleri (S-train-etiket)', () => {
   it.each(Object.entries(BEKLENEN))('%s: EN + TR dolu, yer tutucu sayısı %i, iki dilde aynı', (k, n) => {
     expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
@@ -86,6 +112,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     expect(TR['etiket.funding']).toBe('FONLAMA');
     expect(EN['etiket.funding']).toBe('FUNDING');
     expect(TR['yol.rozet']).toMatch(/^PATİKA /);
+  });
+
+  it('onay 155: 17 P03 TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_155).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_155);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_155).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('yasak sözcük yok: LOCKED/QUIZ/TRAIN STREAK (KARAR 60/61) · simulated/stale/bayat (canlı dil)', () => {

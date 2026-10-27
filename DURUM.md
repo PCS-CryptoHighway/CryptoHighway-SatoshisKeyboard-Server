@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 530 · P03 çağrı kartı metni (iOS TI-3c) · dal `sk-530-p03-metin`, worktree `../Server-530`, taban **962b56a7** (`origin/sk`) · Opus 5.5 · orkestra 77fe0be9 · **push edilmedi — iniş orkestranın (önce Server, sonra iOS `sk-530-cagri`)**
+- 64dd43fb: `train` grubu +17 anahtar EN/TR (`p03.*`), manifest 1044 → 1061; 17 TR `i18n.onaysiz.tr`de.
+- **Onay 155** (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT → `p03.puan` «PUANLANIYOR · {{p1}}/{{p2}} MUM», `p03.almadigin` «SEÇMEDİKLERİN» (okuyanın baytı). 17 satır `onaysiz.tr`den çıktı (defter boş); `sk-train-etiket` onaylı baytı sha256[:12] ile mühürler (ters kural: bayt değişir ya da satır deftere dönerse kırmızı); `soz-374.defter.ts` notu.
+- Kanıt: `test-izole.sh` soz-374 · rol-366 · canli-dil · sk-train-etiket **96/96** · i18n-tohum-ayna (`CHW_IOS_KOK=IOS-530`, ayna yazıldıktan sonra) **8/8** · `sk_i18n_parite_guard` 1061/1061 onaysız 0.
+
 ## 2026-10-27 · Blok 528 · `tp-sl-tur` görünür durum + P01 önizleme (iOS Blok 527 ön koşulu) · dal `sk-528-tpsl-gorunur`, worktree `../Server-512`, taban **1ce7c30e** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9
 - `tpSlEki.gorunurDurum` (`TpSlGorunurDurumSemasi`: ders · faz · sembol · yon · atr · giris · girisMs · tp · sl · bitisMs · pencereBitisMs · baslangic; iç durumdan) + yeni uç `GET /sk/train/sefer/:id/onizleme?tpAtr=&slAtr=` (`P01OnizlemeDtoSemasi`; canlı/ATR yoksa alan null, 409 değil; P05/öteki dersler 404 `PREVIEW_NOT_FOUND`) · hedefli `sk-train-tpsl-gorunur` 13/13 · `sk-train-k` 59/59 · `sk-train-kalip-p01p05` 54/54 · `sk-train-sozlesme` 67/67 · `sk-train-tur` 74/74 · `tsc` 0 · P11/P12 depoda yok (ölçüldü: 0 isabet) · tam süit koşulmadı.
 - Mutasyon (commit 58e8d137 sonrası, her mutant tsc'den geçti, `test-izole.sh` hedefli): **29/29 öldü** (görünür durum 8 · önizleme 13 · kayıt 3 · servis 3 · şema 2); geri alma sonrası ağaç temiz.

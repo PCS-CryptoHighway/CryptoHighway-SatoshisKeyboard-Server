@@ -64,25 +64,7 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": [
-    "train:p03.gir",
-    "train:p03.bekle",
-    "train:p03.gec",
-    "train:p03.secim",
-    "train:p03.secimYok",
-    "train:p03.izliyor",
-    "train:p03.aralikTepe",
-    "train:p03.aralikDip",
-    "train:p03.ortHacim",
-    "train:p03.puan",
-    "train:p03.sart",
-    "train:p03.sart.evet",
-    "train:p03.sart.hayir",
-    "train:p03.tuttu",
-    "train:p03.geriDondu",
-    "train:p03.almadigin",
-    "train:p03.girseydin"
-   ]
+   "tr": []
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",

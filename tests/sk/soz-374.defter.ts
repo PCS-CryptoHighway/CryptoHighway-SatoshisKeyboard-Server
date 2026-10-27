@@ -42,4 +42,8 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // (başka göz) satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`ors-soz-506` D1).
 // Onay 152 (`DENETIM-TR-ONAY-152-2026-10-27.md`, başka göz): 7/7 ONAY, 0 DÜZELT → yedi satır listeden çıktı; mühür
 // `ors-soz-506` D1'de (onaylı bayt sha); defter yine boş.
+// Blok 530 (iOS TI-3c P03 çağrı kartı): `train:p03.*` 17 TR satırı yazıldı (yazan onaylamaz, KARAR 81 c) ve
+// `index.json › i18n.onaysiz.tr`de bekledi. Onay 155 (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT
+// (p03.puan · p03.almadigin; baytlar okuyanın önerisi) → 17 satır listeden çıktı; mühür `sk-train-etiket` (onaylı bayt
+// sha); defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
