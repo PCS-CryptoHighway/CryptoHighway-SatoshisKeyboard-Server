@@ -1,8 +1,15 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 515 · KUYRUK 7 — `p1x.jpg` EN+TR yeniden çekim (KARAR 70 / h.34) · dal `sk-515-p1x`, worktree `../Server-515`, taban **de3ae23c** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9 · **`sk`ye BİRLEŞMEDİ**
+- **Ölçüm:** `p1x.jpg` = açılış sayfası `howShots[2]` (kural kartı, alt metin onay 119 baytı). Eski kare (1f97b0bb, 540×1173): Profil + `CurrencyPrimerSheet`, kart adı ve üst çip «P1X».
+- **Çekim:** iOS 29cec5fc (`../IOS-515`, Debug, `SK_API_BASE=http://127.0.0.1:3010` = Blok 510'un API'si, `SK_BONJOUR_KESFI=NO`), sim klonu `SK-p1x-515` (SK-m1c-misafir). Argümanlar: `-sk_yol profile -uiProbe primer -hasSeenFirstLaunchDisclaimer YES -policy.seenVersion 9999 -coach_profile_done YES` (argüman alanı; kalıcı yazım yok, dokunuş yok). 1206×2622 → 540×1174 → kırp 540×1173, JPEG q80 (EN 77 KB · TR 80 KB). Karede P1X 0: kartlar «VIRTUAL $ / SANAL $», CTA «Earn $ in LFA / LFA'da $ Kazan», cüzdan $30.00 (gerçek hesap verisi).
+- **İstisna kapandı:** `p1x-oyuncu-metni` ISTISNALAR'dan `landing.route.ts` satırı silindi (kapanış koşulu «görsel sanal $ diliyle yeniden üretilince» sağlandı; liste yalnız daralır). `landing.route.ts` yorumu güncellendi; alt metin baytı değişmedi.
+- **Hedefli:** `p1x-oyuncu-metni` + `acilis-p1x-474` + `acilis-sayfasi-gorsel-sayac` → 3 süit · **37/37**. Tam süit koşulmadı (kilit; yalnız 1 test dosyası + 1 yorum + 2 görsel değişti).
+
 ## 2026-10-27 · Blok 512 (2) · KARAR 136 dilim 4 — test başlığı «FORGE MARK» → «REFORGE MARK» · dal `sk-512-test-adi`, worktree `../Server-512`, taban **de3ae23c** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9 · **`sk`ye BİRLEŞMEDİ**
 - `tests/kozmetik/kanit-raflari.test.ts:195,:200,:358` üç `it(...)` başlığı. Oyuncuya görünmez, davranış değişmez. Çıplak `(?<!RE)FORGE MARK` tests+src: 3 → 0 (kalan 2 isabet `kanit-raflari.katalog.ts:34,:180` tarihçe yorumu «eski ad», bilerek). `quantum-reforge-adi.test.ts` eski-ad regex'ine dokunulmadı.
 - **Hedefli (izole DB):** `kanit-raflari` **38/38** (üç yeni başlık ✓) · `quantum-reforge-adi` **289/289**.
+
 
 ## 2026-10-27 · Blok 506 · KUYRUK 4 — ORS «revealed» = «açıklanan» (tek söz) · dal `sk-506-ors`, worktree `../Server-ors-506`, taban **64fd9cee** (`origin/sk`) · Opus 5.5 · orkestra local_d280ee8d · **`sk`ye BİRLEŞMEDİ · onay 152 ✅ 7/7**
 - **İniş denetimi:** `git log origin/sk -S"açıklan" -- src/content/sk/i18n` 0 isabet → inmemiş. Aynı rol (EN seed/roll + reveal) taraması: Server i18n 7 (hepsi `ors.json`) + ⓘ 3 (`info-tr/forge` nasil[2], nasil[3], prototip — zaten «açıkla-»); iOS `Localizable.strings:4582,4583,4585,4592,4593` + `.stringsdict` 4 satır; RN ORS katalog yok (0); web `src/i18n/tr/ors.json` Server aynası, AYNI eski 7 değer (kuyruk «web dokunulmaz» dedi → orkestraya ayrı ayna adımı olarak bildirildi).

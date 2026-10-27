@@ -67,11 +67,6 @@ const JSON_IC_ALANLAR = new Set(['kararRef', 'kaynak', 'urun']);
  */
 const ISTISNALAR: ReadonlyArray<{ dosya: string; neden: string; kapanis: string }> = [
   {
-    dosya: 'src/features/app/landing.route.ts',
-    neden: 'site görseli `p1x.jpg` alt metni; görselin kendisi P1X yazıyor, alt metin görseli anlatır',
-    kapanis: 'görsel sanal $ diliyle yeniden üretilince',
-  },
-  {
     dosya: 'src/content/sk/i18n/en/birim.json',
     // 2026-10-02 ölçüldü: anahtar ÇAĞRILIYOR — iOS `SeferView.swift` toplam satırı
     // `SKParaCipi(birim: .p1x)` ile P1X adedine "P1X" soneki basar (Sefer ekranı,
