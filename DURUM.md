@@ -1,5 +1,10 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 498 · KARAR 136 (29) — FORGE MARK / FORGE ROUTE → REFORGE MARK / REFORGE ROUTE · dal `reforge-mark-498`, worktree `../Server-reforge-mark-498`, taban **e24eed9e** · Opus 5.5 · orkestra local_379ed050 · iniş orkestra
+- Kanıt rafı `kanit-raflari.katalog.ts` adEN/adTR REFORGE MARK / REFORGE İZİ (iOS/RN aynası zaten böyle) · kavşak rotası REFORGE ROUTE / REFORGE ROTASI + lore «Reforge rotası ısıyla öder.» · `reviewer-setup.ts:130` «for Quantum Reforge testing». Kod adları (forge_mark, route_forge, kanit.shelf.forge), mantra, Merge Fall, ITM_003, guest-codename KALIR.
+- Nöbet `quantum-reforge-adi.test.ts` Q7 kapsamı + ISTISNA 5→2 + yeni Q8: tabanda 6 kırmızı → uçta yeşil · hedefli 542/542 · mutasyon 19/19 · iOS 3 guard OK.
+- Denetim `DENETIM-DAL-498-2026-10-27.md` ONAY · Onay 150 ✅ 7/7 (TR 2 + ayna 1 + EN 4). NOT: iOS/RN 8 yorum/test başlığı FORGE MARK (isteğe bağlı) · reviewer DB eski defter satırı dokunulmaz.
+
 ## 2026-10-27 · Blok 494-onar · KARAR 57 (f) — Reader onarım betiği: starter_499 + REFINE_MASTER DB açıklaması · dal `Server-onar-494`, worktree `../Server-onar-494`, taban **294aa6a2** (494 indi) · Opus 5.5 · orkestra local_379ed050 · **push yok · dev/prod'da KOŞULMADI (Reader)**
 - `scripts/reforge-aciklama-494-onar.sh dev|prod` (0γ/0ε kalıbı, `seed-aciklama-318-onar.sh` emsali): `KURU=1` yalnız ÖNCE basar · yalnız `PackDefinition starter_499` + `Item REFINE_MASTER` `description` alanı, yalnız değer ESKİ ise (elle düzeltilmiş değere dokunmaz) · ikinci koşu 0 · TR ve geçmiş defter satırı yazılmaz · bağlantı dizesi basılmaz.
 - Nöbet `tests/seed/reforge-aciklama-494-onar.test.ts` (`_test` DB): O1 KURU · O2 yazar = seed, kontrol paketi aynen · O3 idempotent · O4 ESKİ değilse dokunmaz · O5 `_test` dışı adres reddi → **5/5**. Elle mutasyon 3/3 kırmızı (ESKİ şartı sökülür · REFINE_MASTER yazılmaz · dize basılır).
