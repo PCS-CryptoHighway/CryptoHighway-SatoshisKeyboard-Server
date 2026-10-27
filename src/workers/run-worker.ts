@@ -29,6 +29,7 @@ import { startSkEtkinlikWorker } from './sk-etkinlik.worker'; // M3-S4-B
 import { startSkArenaWorker } from './sk-arena.worker'; // M4 · S5-c
 import { startSkAjanWorker } from './sk-ajan.worker'; // S6 · sk-ajan
 import { startSkTrainWorker } from './sk-train.worker'; // Train · TS-1
+import { startSkZorunluAkisWorker } from './sk-zorunlu-akis.worker'; // Blok 517 A2
 // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron'ları kaldırıldı.
 // startLFALeaderboardRewardWorker (line 79) ZATEN aynı 3 cron'u kurar
 // (daily 0 0 * * * / weekly 0 0 * * 1 / monthly 0 0 1 * * UTC). Eski
@@ -99,6 +100,7 @@ import { startSkTrainWorker } from './sk-train.worker'; // Train · TS-1
   startSkArenaWorker(); // M4 · S5-c: düello kuyruğu 2 sn, düello/royale tiki 1 sn
   startSkAjanWorker(); // S6 · sk-ajan: SK·AI izleme/koşul 1 sn · ilk 100 düşüşü 10 sn · kesim haberi 60 sn + sk:cutoff
   startSkTrainWorker(); // Train · TS-1: açık turlar — kapanmış mum, geri dolum, VOID; 1 sn
+  startSkZorunluAkisWorker(); // Blok 517 A2: forceOrder BTC/ETH/SOL → sk:liq; SK_LIQ_STREAM_ENABLED kapalı doğar
   // Plan §60 PASS 20 — `lfa-cycle.worker.ts` cron schedule'ları kaldırıldı.
   // startLFALeaderboardRewardWorker zaten aynı 3 cron'u (daily/weekly/monthly)
   // kuruyor; duplicate schedule reward distribution race riski yaratıyordu.

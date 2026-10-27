@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 517 · A2 — forceOrder işçisi + okuyucu · dal `sk-517-a2`, worktree `../Server-512`, taban **237aa983** · Opus 5.5 · orkestra local_77fe0be9
+- **Kod:** `sk-train/zorunlu-akis.kayit.ts` (saf: ayrıştırma, anahtarlar, YAZ/KAPAT Lua, kapsam + kaynak kuralı) · `workers/sk-zorunlu-akis.worker.ts` (`ZorunluAkisDinleyici`: kapsam = başarılı yazım, bekletilmiş `redis` kapanışı yeni açılıştan önce, sessizlik 10 sn nabız, mesajsız soket düşer, 1,5 sn×fails ≤ 15 sn, 10 → 5 dk soğuma, ≥ 60 sn canlı sıfırlar) · `sk-train/zorunlu-akis.okuyucu.ts` (`akisOku`) · `run-worker.ts` tek satır · bayrak `SK_LIQ_STREAM_ENABLED` «KAPALI DOĞAR».
+- **Hedefli (izole DB, Redis açıkça 6380):** `sk-train-zorunlu-akis` 20/20 + `sk-bayrak-kapisi` + `sk-bayrak-tohumu` → 3 süit **29/29** · `tsc` 0.
+- **Mutasyon** `tools/nobet/oyun_dilimi_517_mutasyon.py`: **23/23** öldürüldü (Z1–Z13, Z8b, O1–O4), geri alma sonrası yeşil; karne `tools/nobet/oyun-dilimi-517-mutasyon-karnesi.txt`.
+- **Sıradaki:** ≥ 10 dk canlı WS kanıtı (`scripts/sk-liq-canli-kanit.ts`, önek `sk:liq:kanit517`) → A3.
+
 ## 2026-10-27 · Blok 517 · A1 — oyun dilimi tasarım notu ONAY · dal `sk-517-oyun-dilimi`, worktree `../Server-517`, taban **f3655b9d** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9 · **`sk`ye BİRLEŞMEDİ · ürün kodu yok**
 - **Not:** proje kökü `KARAR-NOTU-517-OYUN-DILIMI-2026-10-27.md` — A2 forceOrder işçisi (sembol başına akış + `btcusdt@markPrice@1s` nabız, Redis ham 3 sa + dk mikro-$ + kapsam aralıkları, Lua tekrar-güvenli yazım, «canlı = başarılı yazım», sessizlik 10 sn, tavan 10 + 5 dk soğuma, geri doldurma 0, bayrak `SK_LIQ_STREAM_ENABLED` kapalı doğar) · A3 `tur.atama.ts` (yer en büyük verilenden, yaz-bir-kez, VOID yerinde) + P03 `cagri.ts` bağı (motor kilit altında yer verir, `seferTamamMi` kancası, iki motor) · A4 `p18.kayit.ts` (7 g / 2016 budama, NOT-D2 doğrulama).
 - **Ölçüm:** `/market/stream` nabız 22/22 sn, forceOrder 1 olay/22 sn (bütün piyasa); eski `/stream?` 0 mesaj; `fapi/v1/allForceOrders` kamu ucu yok. P15/P16/P18 Server kalıbı yok; Server P03 `cagriAcilabilirMi` (`cagri.ts:464`) VOID'i düşürerek sayıyor = KUYRUK 24'ün Server hâli.

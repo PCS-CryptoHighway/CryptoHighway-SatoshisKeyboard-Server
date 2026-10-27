@@ -277,6 +277,14 @@ export const PHASE_FLAG_SEED: ReadonlyArray<{ key: string; description: string }
       'SK Train (/sk/train: dersler · sefer · tur · yollar · ilerleme) — KAPALI DOĞAR. Kapalıyken 404. ' +
       'Ders canlı veride oynanır, sonuç kapanmış gerçek mumdan; ders bakiyesi cüzdana dokunmaz; satın alınamaz.',
   },
+  // Blok 517 A2 (2026-10-27, KARAR-NOTU-517 §1): Binance forceOrder dinleyicisi
+  // (`sk-zorunlu-akis.worker.ts`). Kapalıyken işçi Binance'e bağlanmaz.
+  {
+    key: 'SK_LIQ_STREAM_ENABLED',
+    description:
+      'SK Train tasfiye akışı (Binance forceOrder BTC/ETH/SOL → Redis sk:liq, kapsam aralıklarıyla) — KAPALI DOĞAR. ' +
+      'Kapalıyken soket açılmaz; toplamlar alt sınırdır, kopuş deliği kısmi sayılır.',
+  },
   { key: 'OFFERS_ENABLED', description: 'FAZ-1 Onboarding & Caravan 2.0 offers rail' },
   { key: 'DAILY_ENABLED', description: 'FAZ-2 Daily return (login track + quests)' },
   { key: 'ADS_ENABLED', description: 'FAZ-2 Rewarded ads placements' },
