@@ -27,6 +27,8 @@ import { join } from 'path';
 
 import { DEMO } from '../../src/features/sk-cekirdek/sk.config';
 import { BUYBACK_RATE } from '../../src/features/sk-klavye/packs.rules';
+import { ROTALAR } from '../../src/features/season/kavsak.katalog';
+import { KANIT_RAFLARI } from '../../src/features/user/item/kanit-raflari.katalog';
 
 const KOK = join(__dirname, '../..');
 const ICERIK = join(KOK, 'src/content/sk');
@@ -205,6 +207,7 @@ describe('Q6 — SK hata mesajları (Blok 493)', () => {
  * "cannot be forged". Kapsam: `refinement/` + site + sezon kavşağı + kanıt rafları kataloğu (boşluklu
  * literaller, yorum satırı hariç) ve `src/seed/*.json` tüm dize değerleri. Rota yolu ve noktalı anahtar
  * (`kanit.a11y.gate.{lfa,board,forge}`) iç kimliktir, süzülür. Kalanlar ADLI istisnadır; istisna ölürse kırmızı.
+ * Blok 498 (KARAR 136): kapsama `scripts/reviewer-setup.ts` girdi (defter açıklaması oyuncu cüzdanında görünür).
  */
 const LITERAL = /(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
 const icKimlikSuz = (s: string) => s.replace(/\/sk\/forge[\w/:-]*/g, '').replace(/\b[\w-]+(?:\.[\w{},-]+)+/g, '');
@@ -212,6 +215,7 @@ const CH_TS = [
   'src/features/app/site.route.ts',
   'src/features/season/kavsak.katalog.ts',
   'src/features/user/item/kanit-raflari.katalog.ts',
+  'src/scripts/reviewer-setup.ts',
   ...readdirSync(join(KOK, 'src/features/refinement'), { recursive: true, encoding: 'utf8' })
     .filter((f) => f.endsWith('.ts'))
     .map((f) => `src/features/refinement/${f}`),
@@ -238,9 +242,6 @@ function chDizeleri(): Array<{ yer: string; dize: string }> {
 const forgeDize = (dizeler: Array<{ yer: string; dize: string }>) => dizeler.filter((d) => FORGE.test(icKimlikSuz(d.dize)));
 // Adlı istisnalar: dize → gerekçe. Sessiz istisna yok; her biri bugün gerçekten eşleşmeli.
 const ISTISNA: Record<string, string> = {
-  'FORGE MARK': 'kanıt rafı adı (DÖVME İZİ); KARAR 57 f altında REFORGE MARK mı özel ad mı → KARAR 16 notu bekliyor',
-  'FORGE ROUTE': 'sezon kavşağı rota adı (OCAK ROTASI); KARAR 57 çatışma notu bekliyor',
-  'The forge route pays in heat. It is the impatient road, and it says so ': 'FORGE ROUTE lore cümlesi, rota adıyla birlikte karar bekler',
   'Pieces fall. You forge them into one.': 'Merge Fall açıklaması: "forge" = birleştirme fiili, Reforge rolü değil',
   'Street-forged. Simple. Effective.': 'Skewer Knife (ITM_003) eşya lore\'u: sokak demircisi yapımı, Reforge rolü değil',
 };
@@ -250,7 +251,7 @@ describe('Q7 — CH yüzeyleri ve seed (Blok 494)', () => {
   it('tarayıcı boş değil (vakum tabanı)', () => {
     expect(hepsi.length).toBeGreaterThan(300);
     // dize taşıyan her kaynak gerçekten okunuyor (refinement.types gibi dizesiz dosyalar hariç)
-    for (const f of [...CH_TS.slice(0, 3), 'src/features/refinement/refinement.service.ts', 'src/seed/item.seed.json', 'src/seed/packdefinition.seed.json', 'src/seed/game.seed.json']) {
+    for (const f of [...CH_TS.slice(0, 4), 'src/features/refinement/refinement.service.ts', 'src/seed/item.seed.json', 'src/seed/packdefinition.seed.json', 'src/seed/game.seed.json']) {
       expect(hepsi.some((d) => d.yer.startsWith(f))).toBe(true);
     }
   });
@@ -275,5 +276,54 @@ describe('Q7 — CH yüzeyleri ve seed (Blok 494)', () => {
     expect(forgeDize([{ yer: 'x', dize: 'Quantum Reforge: Paragon +3 achieved!' }])).toEqual([]);
     expect(forgeDize([{ yer: 'x', dize: 'kanit.a11y.gate.{lfa,board,forge} — kapı' }])).toEqual([]);
     expect(forgeDize([{ yer: 'x', dize: 'GET /sk/forge/items failed' }])).toEqual([]);
+  });
+});
+
+/**
+ * Q8 — Blok 498 (KARAR 136, not 496 §0 a–c): FORGE MARK ve FORGE ROUTE Reforge ailesine girdi.
+ * Kanıt rafı = REFORGE MARK / REFORGE İZİ (iOS `Kanit.strings` + RN `dil/*.json` aynası, Blok 155 onay S22);
+ * kavşak rotası = REFORGE ROUTE / REFORGE ROTASI (kardeşler VAULT ROUTE · ECHO ROUTE biçimi) + lore ilk cümlesi;
+ * reviewer defter satırı «for Quantum Reforge testing». Kod adları (`forge_mark`, `route_forge`) iç kimliktir, KALIR.
+ * KALANLAR (rolü ekran adı değil; adıyla çivili, silinirse kırmızı): Merge Fall fiili · ITM_003 EN+TR zanaat sıfatı ·
+ * misafir kod adı havuzu `'forge'`. (FounderPeak Tetsu yemini iOS'ta; bu repoda değil.)
+ */
+describe('Q8 — Reforge ailesi: kanıt rafı + kavşak rotası (Blok 498)', () => {
+  const raf = KANIT_RAFLARI.find((r) => r.kod === 'forge_mark');
+  const rota = ROTALAR.find((r) => r.kod === 'route_forge');
+  const oku = (f: string) => readFileSync(join(KOK, f), 'utf8');
+  it('kod adları iç kimlik olarak kalır', () => {
+    expect(raf).toBeDefined();
+    expect(rota).toBeDefined();
+  });
+  it('kanıt rafı adı = istemci aynası (REFORGE MARK / REFORGE İZİ)', () => {
+    expect([raf?.adEN, raf?.adTR]).toEqual(['REFORGE MARK', 'REFORGE İZİ']);
+  });
+  it('kavşak rotası adı Reforge ailesinde, kardeş biçimiyle', () => {
+    expect([rota?.adEN, rota?.adTR]).toEqual(['REFORGE ROUTE', 'REFORGE ROTASI']);
+    for (const r of ROTALAR) {
+      expect(r.adEN).toMatch(/^[A-Z]+ ROUTE$/);
+      expect(r.adTR).toMatch(/^[A-ZÇĞİÖŞÜ]+ ROTASI$/);
+    }
+  });
+  it('rota lore ilk cümlesi Reforge der; mantra ve ısı metaforu kalır', () => {
+    expect(rota?.loreEN.startsWith('The Reforge route pays in heat. ')).toBe(true);
+    expect(rota?.loreTR.startsWith('Reforge rotası ısıyla öder. ')).toBe(true);
+    expect(rota?.mantraEN).toBe('HEAT IS SPENT THE DAY IT ARRIVES.');
+  });
+  it('eski adlar iki katalogda da 0 (DÖVME İZİ · OCAK ROTASI · Ocak rotası)', () => {
+    const eski = /DÖVME İZİ|OCAK ROTASI|Ocak rotası|(?<!RE)FORGE MARK|(?<!RE)FORGE ROUTE|\bforge route/;
+    const ihlal = [...KANIT_RAFLARI.flatMap((r) => [r.adEN, r.adTR, r.aciklamaEN, r.aciklamaTR, r.mantraEN]),
+      ...ROTALAR.flatMap((r) => [r.adEN, r.adTR, r.loreEN, r.loreTR, r.mantraEN])]
+      .filter((s) => eski.test(s));
+    expect(ihlal).toEqual([]);
+  });
+  it('reviewer defter satırı yer adı Quantum Reforge', () => {
+    expect(oku('src/scripts/reviewer-setup.ts')).toContain("description: 'Reviewer demo setup — P1X grant for Quantum Reforge testing (script)',");
+  });
+  it('KALANLAR adıyla yerinde (silinirse kırmızı)', () => {
+    expect(oku('src/seed/game.seed.json')).toContain('Pieces fall. You forge them into one.');
+    expect(oku('src/seed/item.seed.json')).toContain('Street-forged. Simple. Effective.');
+    expect(oku('src/seed/content-translation.seed.ts')).toContain("ITM_003: 'Sokakta dövülmüş. Sade. Etkili.',");
+    expect(oku('src/features/user/guest-codename.ts')).toMatch(/'vector', 'forge',/);
   });
 });

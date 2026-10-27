@@ -6,6 +6,9 @@ adlı istisnalar, ölü istisna kırmızı) ve EN baytını çivileyen `realize-
 Her R mutasyonu bir kuralı bozar → nöbet KIRMIZI; K mutasyonları kontroldür → YESIL kalmalı.
 Eşleşmeyen değiştirme "UYGULANMADI" yazar ve karne kırmızıdır. Yedek önce diske (`*.MUTYEDEK`).
 
+Blok 498 (KARAR 136): R9 ters döndü (istisna artık yok; REFORGE MARK → FORGE MARK geri gelirse kırmızı);
+R10–R16 Q8 (kanıt rafı + kavşak rotası + reviewer + KALANLAR), K3 yorum kontrolü.
+
 Koşum (DB'siz saf testler; `.env.test` yalnız jest globalSetup için, içeriği okunmaz):
   SK_ENV_TEST=../Server/.env.test python3 tools/nobet/reforge_ch_494_mutasyon.py
 """
@@ -25,6 +28,8 @@ SITE = "src/features/app/site.route.ts"
 PAKET = "src/seed/packdefinition.seed.json"
 ESYA = "src/seed/item.seed.json"
 KANIT = "src/features/user/item/kanit-raflari.katalog.ts"
+KAVSAK = "src/features/season/kavsak.katalog.ts"
+REVIEWER = "src/scripts/reviewer-setup.ts"
 
 # (ad, beklenen, kural, dosya, eski, yeni)
 MUTASYONLAR = [
@@ -37,8 +42,16 @@ MUTASYONLAR = [
     ("R7", "KIRMIZI", "Q7 · başka paket açıklaması forge der", PAKET, "a small boost to begin the climb.", "a small boost to forge the climb."),
     ("R8", "KIRMIZI", "Q7 · şema mesajı forging der", "src/features/refinement/refinement.schema.ts",
      "'Either sacrificeUserItemId or useCopyScroll must be provided'", "'Either a sacrifice or a Copy Scroll is needed for forging'"),
-    ("R9", "KIRMIZI", "Q7 · istisna ölür (FORGE MARK adı değişir)", KANIT, "adEN: 'FORGE MARK',", "adEN: 'REFORGE MARK',"),
+    ("R9", "KIRMIZI", "Q7/Q8 · raf adı FORGE MARK'a döner", KANIT, "adEN: 'REFORGE MARK',", "adEN: 'FORGE MARK',"),
+    ("R10", "KIRMIZI", "Q8 · raf TR adı DÖVME İZİ'ne döner", KANIT, "adTR: 'REFORGE İZİ',", "adTR: 'DÖVME İZİ',"),
+    ("R11", "KIRMIZI", "Q7/Q8 · rota adı FORGE ROUTE'a döner", KAVSAK, "adEN: 'REFORGE ROUTE',", "adEN: 'FORGE ROUTE',"),
+    ("R12", "KIRMIZI", "Q8 · rota TR adı OCAK ROTASI'na döner", KAVSAK, "adTR: 'REFORGE ROTASI',", "adTR: 'OCAK ROTASI',"),
+    ("R13", "KIRMIZI", "Q7/Q8 · rota lore EN forge der", KAVSAK, "'The Reforge route pays in heat. ", "'The forge route pays in heat. "),
+    ("R14", "KIRMIZI", "Q8 · rota lore TR Ocak der", KAVSAK, "'Reforge rotası ısıyla öder. ", "'Ocak rotası ısıyla öder. "),
+    ("R15", "KIRMIZI", "Q7/Q8 · reviewer satırı forge der", REVIEWER, "for Quantum Reforge testing", "for forge testing"),
+    ("R16", "KIRMIZI", "Q8 · KALAN misafir kod adı silinir", "src/features/user/guest-codename.ts", "'vector', 'forge',", "'vector',"),
     ("K1", "YESIL", "kontrol · yorum satırı forge der", REF, "// ─── Tier Boundaries ─", "// ─── Tier Boundaries (forge) ─"),
+    ("K3", "YESIL", "kontrol · kavşak yorumu forge der", KAVSAK, "export const ROTALAR:", "// forge (yorum)\nexport const ROTALAR:"),
     ("K2", "YESIL", "kontrol · reforged sözü geçer", PAKET, "a small boost to begin the climb.", "a small boost, reforged for the climb."),
 ]
 

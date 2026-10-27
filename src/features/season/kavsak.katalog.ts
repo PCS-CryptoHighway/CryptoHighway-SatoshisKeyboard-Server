@@ -235,15 +235,15 @@ const VAULT_ROTASI: Rota = {
 
 const FORGE_ROTASI: Rota = {
   kod: 'route_forge',
-  adEN: 'FORGE ROUTE',
-  adTR: 'OCAK ROTASI',
+  adEN: 'REFORGE ROUTE',
+  adTR: 'REFORGE ROTASI',
   mantraEN: 'HEAT IS SPENT THE DAY IT ARRIVES.',
   loreEN:
-    'The forge route pays in heat. It is the impatient road, and it says so ' +
+    'The Reforge route pays in heat. It is the impatient road, and it says so ' +
     'out loud: what you take here is meant to be used, not held. Ten ' +
     'guaranteed steps are waiting for it and none of them are a gamble.',
   loreTR:
-    'Ocak rotası ısıyla öder. Sabırsız yoldur ve bunu açıkça söyler: buradan ' +
+    'Reforge rotası ısıyla öder. Sabırsız yoldur ve bunu açıkça söyler: buradan ' +
     'aldığın şey saklanmak için değil kullanılmak içindir. Onu bekleyen on ' +
     'garantili adım var ve hiçbiri kumar değil.',
   odemeKodu: 'REFINEMENT_BOOST_SCROLL',

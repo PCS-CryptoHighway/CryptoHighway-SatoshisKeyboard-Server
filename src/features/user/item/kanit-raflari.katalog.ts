@@ -7,7 +7,7 @@
  * `n/N` doluluk sayacı ve kendi BESLEYİCİSİ vardır; hiçbiri diğerinin
  * sayacını beslemez ve üçü de üç AYRI tabloya yaslanır:
  *
- *   ① FORGE MARK   ← refinement level          (UserItem.level)
+ *   ① REFORGE MARK ← refinement level          (UserItem.level)
  *   ② PERIOD SEAL  ← sıralama dönemi kapanışı  (LfaLeaderboard + dağıtım defteri)
  *   ③ GILD COUNT   ← Omegatsu zinciri          (UserItem.masteryCount / gildedAt)
  *
@@ -31,7 +31,7 @@
  * Hiçbir raf bir FİYAT taşımaz — bir EŞİK taşır. Bu dosyada `fiyat/price/
  * sku/cost/p1x` biçiminde bir alan bulunması nöbeti (YASA-K2) kırar.
  *
- * ═══ 🔴 DÜZELTME (2026-09-11) — ① FORGE MARK ÖLÜ YAZILMIŞTI ═══════════════
+ * ═══ 🔴 DÜZELTME (2026-09-11) — ① FORGE MARK (bugün REFORGE MARK) ÖLÜ YAZILMIŞTI
  * Bu rafın ilk üç karosu "CARRY ONE BUSHIDO/TEMPEST/TETSU RELIC TO PARAGON"
  * diyordu ve kanal olarak "Quantum Reforge · <hat>" gösteriyordu. ÖLÇÜLDÜ:
  *   · `item.blueprint.ts` ITEM_BLUEPRINTS anahtarları 8 tanedir (ULTIMATE_MASTER
@@ -177,7 +177,7 @@ export interface KapiliTasarim {
 }
 
 /* ═════════════════════════════════════════════════════════════════════════
- * ① FORGE MARK — dövme izi
+ * ① REFORGE MARK — REFORGE İZİ (Blok 498 · KARAR 136; eski ad FORGE MARK / DÖVME İZİ)
  * Besleyici: Quantum Reforge (garantili yol) + iki dürüst yan kanal.
  * Karo = BASAMAK çerçevesi, parça-bağımsız (iOS `forgeBasamaklari` aynası):
  *   Paragon +0 = STANDARD_MAX (10) · Ancient +0 = PARAGON_MAX (1010) ·
@@ -218,8 +218,8 @@ export const DOVME_HEDEF_KUMESI: readonly string[] = [
 
 const FORGE_MARK: KanitRafi = {
   kod: 'forge_mark',
-  adEN: 'FORGE MARK',
-  adTR: 'DÖVME İZİ',
+  adEN: 'REFORGE MARK',
+  adTR: 'REFORGE İZİ',
   aciklamaEN: 'The frame follows where the piece stands. The proof follows where it came from.',
   aciklamaTR: 'Çerçeve parçanın durduğu yeri izler; kanıt geldiği yeri.',
   mantraEN: 'THE RUNG IS OPEN TO ANY PIECE. THE PROOF IS NOT.',

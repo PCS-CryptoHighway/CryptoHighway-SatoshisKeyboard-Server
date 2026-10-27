@@ -127,7 +127,7 @@ async function main() {
       },
       {
         type: 'ADJUSTMENT',
-        description: 'Reviewer demo setup — P1X grant for forge testing (script)',
+        description: 'Reviewer demo setup — P1X grant for Quantum Reforge testing (script)',
         referenceType: 'REVIEWER_SETUP',
       },
     );
