@@ -361,6 +361,78 @@ export const KararGovdesiSemasi = z.object({ karar: z.record(z.unknown()) }).str
 /** GET /dersler?yol= */
 export const DerslerSorgusuSemasi = z.object({ yol: z.string().regex(YOL_ID_DESENI).optional() }).strict();
 
+// ─── tp-sl-tur (P01 · P05) görünür durum + P01 önizleme (Blok 528) ──────────
+// İstemci TP/SL çizgisini bu sayılarla çizer; hiçbirini kendisi hesaplamaz (§3.11).
+
+const fiyat = z.number().finite().positive();
+const ms = z.number().int().nonnegative();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `tp-sl-tur`. Sayılar turun kendi iç durumundan (sunucunun hesabı).
+ * Null kuralı: `isaret` (P05 karar penceresi) → giris/girisMs/tp/sl/bitisMs null, pencereBitisMs dolu ·
+ * `pozisyon` → giris/tp/sl dolu, bitisMs P05'te karar + ROUND_MS, P01'de null (süre yok) ·
+ * `birak` (P05 bıraktı; pozisyon yok) → giris = karar anının fiyatı, tp/sl null, bitisMs dolu ·
+ * `baslangic` = P05 hareketin başlangıcı (girince SL buraya konur), P01'de null.
+ */
+export const TpSlGorunurDurumSemasi = z
+  .object({
+    ders: z.enum(['P01', 'P05']),
+    faz: z.enum(['isaret', 'pozisyon', 'birak']),
+    sembol: z.string(),
+    yon: z.enum(['LONG', 'SHORT']),
+    atr: fiyat,
+    giris: fiyat.nullable(),
+    girisMs: ms.nullable(),
+    tp: fiyat.nullable(),
+    sl: fiyat.nullable(),
+    bitisMs: ms.nullable(),
+    pencereBitisMs: ms.nullable(),
+    baslangic: fiyat.nullable(),
+  })
+  .strict();
+export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
+
+/** `GET /sefer/:id/onizleme` sorgusu (P01): kaydırıcı seçimi; verilmezse ders sabiti `TP_SL_VARSAYILAN`. */
+export const OnizlemeSorgusuSemasi = z
+  .object({ tpAtr: z.coerce.number().finite().optional(), slAtr: z.coerce.number().finite().optional() })
+  .strict();
+
+const fiyatKati = z.object({ kat: z.number(), fiyat: z.number().finite() }).strict();
+
+/**
+ * `GET /sefer/:id/onizleme` cevabı (P01, tur açılmadan). Canlı fiyat taze değilse `canli` null; kapanmış 15m
+ * mumlar alınamaz ya da ATR ölçülemezse `atr` null; ikisinden biri null ise `plan` ve `secenekler` null
+ * (uydurma sayı yok). `plan` = POST /sefer/:id/tur'un aynı hesabı (pilot `plan()`), şu anki canlı fiyatla —
+ * tur açılınca giriş o anın canlı fiyatıdır.
+ */
+export const P01OnizlemeDtoSemasi = z
+  .object({
+    ders: z.literal('P01'),
+    sembol: z.string(),
+    tpAtr: z.number(),
+    slAtr: z.number(),
+    kaydirici: z.object({ min: z.number(), max: z.number(), adim: z.number(), varsayilan: z.number() }).strict(),
+    canli: z.object({ fiyat, zaman }).strict().nullable(),
+    atr: z.object({ deger: fiyat, aralik: z.string(), mumSayisi: z.number().int().positive(), sonMumMs: ms }).strict().nullable(),
+    plan: z
+      .object({
+        giris: fiyat,
+        tp: fiyat,
+        sl: z.number().finite(),
+        adet: z.number().finite().positive(),
+        hedefNetP1x: p1x,
+        stopNetP1x: p1x,
+        rrBrut: z.number().finite(),
+        rrNet: z.number().finite(),
+      })
+      .strict()
+      .nullable(),
+    /** Kaydırıcının her adımı için çizgi fiyatı (sürüklerken istek atmadan çizim). */
+    secenekler: z.object({ tp: z.array(fiyatKati), sl: z.array(fiyatKati) }).strict().nullable(),
+  })
+  .strict();
+export type P01OnizlemeDto = z.infer<typeof P01OnizlemeDtoSemasi>;
+
 /** `{ data }` zarfı. */
 export const zarf = <T extends z.ZodTypeAny>(s: T) => z.object({ data: s }).strict();
 

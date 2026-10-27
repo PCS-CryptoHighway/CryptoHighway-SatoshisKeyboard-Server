@@ -226,6 +226,21 @@ export interface KalipEki {
   gorulebilir?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>, simdiMs: number): boolean;
   /** TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null. */
   gorunurDurum?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>): Record<string, unknown> | null;
+  /**
+   * Blok 528 · GET /sefer/:id/onizleme: tur açılmadan kararın sunucu sayıları (P01 TP/SL fiyatı + ATR).
+   * Veri yoksa alan null (409 değil); geçersiz sorgu 400. Yoksa uç 404 `PREVIEW_NOT_FOUND`.
+   */
+  onizleme?(b: OnizlemeBaglami): Promise<Record<string, unknown>>;
+}
+
+/** Önizleme bağlamı (sunucu ölçer). `canli` yalnız TAZE fiyatı verir, yoksa null. */
+export interface OnizlemeBaglami {
+  dersId: string;
+  sabitler: DersSabitleri;
+  sorgu: Record<string, unknown>;
+  simdiMs: number;
+  kapanmisMumlar(sembol: string, aralik: string, n: number): Promise<Mum[] | null>;
+  canli(sembol: string): Promise<CanliFiyat | null>;
 }
 
 /** Karne girdisi (sefer sonu). */
@@ -705,6 +720,22 @@ export class TurServisi implements HatServisi {
     if (!s) throw new HttpError(404, 'Campaign not found', undefined, 'CAMPAIGN_NOT_FOUND');
     await this.gorulduIsaretle(s.id);
     return this.seferDtosu(s.id);
+  }
+
+  /** GET /sefer/:id/onizleme — yalnız sahibine (başkasınınki 404); açık seferde; kalıp önizleme vermiyorsa 404. */
+  async onizleme(userId: string, seferId: string, sorgu: Record<string, unknown>): Promise<Record<string, unknown>> {
+    const sefer = await this.o.db.skTrainSefer.findFirst({ where: { id: seferId, userId } });
+    if (!sefer) throw new HttpError(404, 'Campaign not found', undefined, 'CAMPAIGN_NOT_FOUND');
+    if (sefer.durum !== 'ACIK') throw new TrainHatasi('CAMPAIGN_CLOSED', 'Campaign is closed', { durum: sefer.durum });
+    const o = this.oynanabilir(sefer.dersId);
+    if (!o?.kalip.onizleme) throw new HttpError(404, 'Preview not available', undefined, 'PREVIEW_NOT_FOUND');
+    const simdi = this.o.saat();
+    const kaynak = this.o.mumlar ?? binanceMumKaynagi();
+    return o.kalip.onizleme({
+      dersId: o.ders.id, sabitler: o.ders.sabitler, sorgu, simdiMs: simdi,
+      kapanmisMumlar: (sembol, aralik, n) => sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak),
+      canli: (sembol) => this.canliVarsa(sembol, simdi),
+    });
   }
 
   /** Oyuncu turu gördü: pencere içindeki BEKLIYOR turun `kararJson.gorulduMs`u bir kez (ham SQL, koşullu). */

@@ -95,7 +95,7 @@ import {
   type TrainKalibi,
   type TurGorunumu,
 } from '../kalip.arayuz'
-import { KararGovdesiSemasi, TurAcGovdesiSemasi } from '../train.schema'
+import { KararGovdesiSemasi, P01OnizlemeDtoSemasi, TpSlGorunurDurumSemasi, TurAcGovdesiSemasi, type P01OnizlemeDto, type TpSlGorunurDurum } from '../train.schema'
 
 // ─── SABİTLER (pilottan aynen; ad = pilot kodundaki ad) ─────────────────────
 
@@ -486,6 +486,46 @@ export function p01KararKur(s: DersSabitleri, govde: unknown, mumlar15m: readonl
   return { ders: 'P01', tpAtr: g.data.tpAtr, slAtr: g.data.slAtr, atr: olcum.atr, atrMumMs: olcum.sonMumMs, atrMumSayisi: olcum.mumSayisi, atrAraligi: metinSabiti(s, 'IV') }
 }
 
+/** Kaydırıcının ızgarası (min…max, adım) — ders sabitlerinden. */
+function izgara(s: DersSabitleri): number[] {
+  const MIN = sayiSabiti(s, 'TP_SL_MIN')
+  const MAX = sayiSabiti(s, 'TP_SL_MAX')
+  const ADIM = sayiSabiti(s, 'TP_SL_ADIM')
+  const n = Math.round((MAX - MIN) / ADIM)
+  return Array.from({ length: n + 1 }, (_, i) => MIN + i * ADIM)
+}
+
+/**
+ * Blok 528 · P01 önizleme (tur açılmadan; §3.11 istemci hesaplamaz). Seçim kaydırıcının
+ * ızgarasında olmalı (değilse 400). Canlı fiyat (taze; çağıran süzer) ya da kapanmış 15m
+ * mumlardan Wilder ATR yoksa ilgili alan null — 409 değil, dürüst boşluk. Plan = `p01Plani`
+ * (POST /sefer/:id/tur'un aynı hesabı) şu anki canlı fiyatla.
+ */
+export function p01Onizleme(s: DersSabitleri, sorgu: { tpAtr?: number; slAtr?: number }, mumlar15m: readonly Mum[] | null, canli: CanliFiyat | null, simdiMs: number): P01OnizlemeDto {
+  const VARS = sayiSabiti(s, 'TP_SL_VARSAYILAN')
+  const tpAtr = sorgu.tpAtr ?? VARS
+  const slAtr = sorgu.slAtr ?? VARS
+  for (const [ad, v] of [['tpAtr', tpAtr], ['slAtr', slAtr]] as const) {
+    if (!izgaradaMi(s, v)) gecersiz(`P01 ${ad} outside the slider`, { [ad]: v })
+  }
+  const sembol = metinSabiti(s, 'SEMBOL')
+  const c = canli && canli.sembol === sembol ? canli : null
+  const olcum = mumlar15m ? kapanmisAtr(mumlar15m, simdiMs, sayiSabiti(s, 'ATRN')) : null
+  const pl = c && olcum ? p01Plani(s, c.fiyat, olcum.atr, tpAtr, slAtr) : null
+  return P01OnizlemeDtoSemasi.parse({
+    ders: 'P01', sembol, tpAtr, slAtr,
+    kaydirici: { min: sayiSabiti(s, 'TP_SL_MIN'), max: sayiSabiti(s, 'TP_SL_MAX'), adim: sayiSabiti(s, 'TP_SL_ADIM'), varsayilan: VARS },
+    canli: c ? { fiyat: c.fiyat, zaman: new Date(c.zamanMs).toISOString() } : null,
+    atr: olcum ? { deger: olcum.atr, aralik: metinSabiti(s, 'IV'), mumSayisi: olcum.mumSayisi, sonMumMs: olcum.sonMumMs } : null,
+    plan: pl
+      ? { giris: pl.entry, tp: pl.tp, sl: pl.sl, adet: pl.qty, hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: pl.rrG, rrNet: pl.rrN }
+      : null,
+    secenekler: c && olcum
+      ? { tp: izgara(s).map((k) => ({ kat: k, fiyat: c.fiyat + k * olcum.atr })), sl: izgara(s).map((k) => ({ kat: k, fiyat: c.fiyat - k * olcum.atr })) }
+      : null,
+  })
+}
+
 // ─── DURUM VERİSİ ───────────────────────────────────────────────────────────
 
 interface Ortak {
@@ -527,6 +567,25 @@ export interface IsaretDurumu extends Ortak {
 /** P05 kayıt izi (pilot `close()` girdileri). */
 export interface P05Izi { isaret: P05Isareti; decT: number; decP: number }
 export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
+
+/**
+ * Blok 528 · `TurDto.gorunurDurum` (B9): istemcinin çizeceği TP/SL/giriş + saatler, turun KENDİ iç
+ * durumundan (sunucunun hesabı; istemci a·ATR hesaplamaz §3.11). Null kuralı `TpSlGorunurDurumSemasi`.
+ */
+export function tpSlGorunurDurum(s: DersSabitleri, d: TpSlDurumu): TpSlGorunurDurum {
+  const ortak = { ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr }
+  const baslangic = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret.origin : d.p05!.isaret.origin) : null
+  if (d.faz === 'isaret') {
+    return TpSlGorunurDurumSemasi.parse({
+      ...ortak, giris: null, girisMs: null, tp: null, sl: null, bitisMs: null,
+      pencereBitisMs: d.isaret.flagT + sayiSabiti(s, 'FLAG_MS'), baslangic,
+    })
+  }
+  if (d.faz === 'birak') {
+    return TpSlGorunurDurumSemasi.parse({ ...ortak, giris: d.giris, girisMs: d.girisMs, tp: null, sl: null, bitisMs: d.bitisMs, pencereBitisMs: null, baslangic })
+  }
+  return TpSlGorunurDurumSemasi.parse({ ...ortak, giris: d.giris, girisMs: d.girisMs, tp: d.tp, sl: d.sl, bitisMs: d.bitisMs, pencereBitisMs: null, baslangic })
+}
 
 // ─── ÖRNEK YÜRÜTÜCÜSÜ ───────────────────────────────────────────────────────
 

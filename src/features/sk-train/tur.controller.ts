@@ -12,7 +12,8 @@ import { z } from 'zod';
 import { HttpError } from '../../core/types/error';
 import { AuthRequest } from '../../core/types/request';
 import type { TrainDil } from './bildirim';
-import { DerslerSorgusuSemasi } from './train.schema';
+import { TrainHatasi } from './kalip.arayuz';
+import { DerslerSorgusuSemasi, OnizlemeSorgusuSemasi } from './train.schema';
 import { turServisi } from './tur.service';
 
 function uidOf(req: AuthRequest): string {
@@ -83,4 +84,11 @@ export const turAcHandler = sar(async (req, res) => {
 /** POST /sk/train/tur/:id/karar */
 export const kararHandler = sar(async (req, res) => {
   res.json({ data: await turServisi().kararVer(uidOf(req), kimlik(req), req.body) });
+});
+
+/** GET /sk/train/sefer/:id/onizleme?tpAtr=&slAtr= (Blok 528 · P01) — sorgu katı; sayı olmayan/fazla alan 400. */
+export const onizlemeHandler = sar(async (req, res) => {
+  const q = OnizlemeSorgusuSemasi.safeParse(req.query);
+  if (!q.success) throw new TrainHatasi('INVALID_DECISION', 'query: tpAtr, slAtr (numbers) only', { alanlar: q.error.issues.map((i) => i.path.join('.')) });
+  res.json({ data: await turServisi().onizleme(uidOf(req), kimlik(req), q.data) });
 });

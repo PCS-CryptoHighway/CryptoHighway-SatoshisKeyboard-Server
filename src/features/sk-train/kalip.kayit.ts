@@ -21,6 +21,8 @@
  */
 import { randomUUID } from 'crypto';
 
+import { HttpError } from '../../core/types/error';
+
 import type { Mum } from '../market/klines.service';
 import { dolardanP1x } from '../sk-cekirdek/para.rules';
 import { ATR_GECMISI } from './atr';
@@ -51,7 +53,7 @@ import {
 } from './kalip/likidite';
 import { p02Ayari, p02Karnesi, sinyalSeferiKalibi, type P02KarneIslemi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
-import { p01KararKur, p01Karne, p05Karne, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { p01KararKur, p01Karne, p01Onizleme, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
 
@@ -109,6 +111,15 @@ const tpSlEki: KalipEki = {
     if (b.dersId !== 'P01') throw gecersiz('P05 rounds open from a live flag, not from a request');
     const mumlar = await mumlarYaDaKapali(b, metin(b.sabitler, 'SEMBOL'), metin(b.sabitler, 'IV'), ATR_GECMISI);
     return { eylem: 'ac', karar: p01KararKur(b.sabitler, b.karar, mumlar, b.simdiMs) };
+  },
+  /** Blok 528: çizilecek giriş/TP/SL + saatler (iç durumdan; §3.11 istemci hesaplamaz). */
+  gorunurDurum: (s, tur) => tpSlGorunurDurum(s, tur.durumVerisi as TpSlDurumu),
+  /** Blok 528: P01 tur açılmadan TP/SL fiyatı + ATR (canlı veriden; yoksa null). P05 turu sunucu açar → önizleme yok. */
+  async onizleme(b) {
+    if (b.dersId !== 'P01') throw new HttpError(404, 'Preview not available', undefined, 'PREVIEW_NOT_FOUND');
+    const sembol = metin(b.sabitler, 'SEMBOL');
+    const [mumlar, canli] = await Promise.all([b.kapanmisMumlar(sembol, metin(b.sabitler, 'IV'), ATR_GECMISI), b.canli(sembol)]);
+    return p01Onizleme(b.sabitler, b.sorgu as { tpAtr?: number; slAtr?: number }, mumlar, canli, b.simdiMs);
   },
   karne(s, g) {
     const k = g.dersId === 'P05' ? p05Karne(s, g.turlar) : p01Karne(g.turlar);

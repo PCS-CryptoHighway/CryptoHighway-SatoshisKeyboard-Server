@@ -26,7 +26,7 @@ import { AuthRequest } from '../../core/types/request';
 import { dilOf } from '../sk-ilerleme/ilerleme.metin.tr';
 import { trainHome, trainIlerleme, trainYollar } from './ilerleme.service';
 
-import { dersHandler, derslerHandler, kararHandler, seferAcHandler, seferHandler, turAcHandler } from './tur.controller';
+import { dersHandler, derslerHandler, kararHandler, onizlemeHandler, seferAcHandler, seferHandler, turAcHandler } from './tur.controller';
 import { sinyallerUcu } from './sinyal.service'; // TS-2b
 
 export const SK_TRAIN_BAYRAGI = 'SK_TRAIN_ENABLED';
@@ -84,6 +84,21 @@ router.post('/dersler/:id/sefer', seferAcHandler);
  *       404: { description: CAMPAIGN_NOT_FOUND (başkasının seferi de) }
  */
 router.get('/sefer/:id', seferHandler);
+
+/**
+ * @openapi
+ * /sk/train/sefer/{id}/onizleme:
+ *   get:
+ *     summary: Tur açılmadan kararın sunucu sayıları (Blok 528 · P01 TP/SL fiyatı + ATR, canlı veriden)
+ *     description: '`?tpAtr=&slAtr=` kaydırıcı ızgarasında (yoksa ders sabiti TP_SL_VARSAYILAN). Canlı fiyat bayat ya da ATR ölçülemezse alan null (409 değil).'
+ *     tags: [SK]
+ *     responses:
+ *       200: { description: '{ data: P01OnizlemeDto }' }
+ *       400: { description: INVALID_DECISION (ızgara dışı ya da bozuk sorgu) }
+ *       404: { description: 'CAMPAIGN_NOT_FOUND · PREVIEW_NOT_FOUND (ders önizleme vermiyor)' }
+ *       409: { description: CAMPAIGN_CLOSED }
+ */
+router.get('/sefer/:id/onizleme', onizlemeHandler);
 
 /**
  * @openapi
