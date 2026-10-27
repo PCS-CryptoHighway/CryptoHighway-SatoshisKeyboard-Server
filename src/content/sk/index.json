@@ -4,7 +4,7 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "5a6d6c376c58287c70ba3760d383899cd4137d02",
+   "commit": "670b49cc2fa72dae45cf9cc7ad7388ff54350f47",
    "dal": "origin/sk",
    "kirli": false,
    "tarih": "2026-10-27"
@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1061,
+  "anahtar": 1077,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,30 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 80
+   "train": 96
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p04.durum.eval",
+    "train:p04.durum.broken",
+    "train:p04.durum.flat",
+    "train:p04.durum.expired",
+    "train:p04.taraf.S",
+    "train:p04.taraf.R",
+    "train:p04.ret.MAXZ",
+    "train:p04.ret.FIYATI_KAPSIYOR",
+    "train:p04.ret.FIYATA_YAKIN",
+    "train:p04.ret.TUR_DOLU",
+    "train:p04.ciz",
+    "train:p04.dokun",
+    "train:p04.kalanSure",
+    "train:p04.donus",
+    "train:p04.izliyor",
+    "train:p04.bolge"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -1193,6 +1210,46 @@
     "tr": [
      "%1$@",
      "%2$@"
+    ]
+   },
+   "train:p04.ret.FIYATA_YAKIN": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p04.dokun": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p04.kalanSure": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p04.donus": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p04.bolge": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
     ]
    },
    "train:yol.rozet.a11y": {

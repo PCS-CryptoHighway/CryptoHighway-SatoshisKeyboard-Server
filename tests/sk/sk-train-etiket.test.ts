@@ -18,6 +18,7 @@ import path from 'path';
 import prisma from '../../src/core/config/db';
 import redisClient from '../../src/core/config/redis';
 import { TRAIN_VARISI } from '../../src/features/sk-train/bildirim';
+import { BOLGE_RET_NEDENLERI } from '../../src/features/sk-train/train.schema';
 import { trainSinyalBildirici } from '../../src/features/sk-train/sunucu.isleri';
 import { turZilBildirimi } from '../../src/features/sk-train/tur.service';
 import { resetDatabase } from '../utils/resetDatabase';
@@ -66,6 +67,24 @@ const BEKLENEN: Record<string, number> = {
   'p03.geriDondu': 0,
   'p03.almadigin': 0,
   'p03.girseydin': 0,
+  // Blok 531 · iOS P04 bölge kartı (TI-3d): durum rozeti (wait = durum.bekliyor, held = p03.tuttu,
+  // puanlama = p03.puan — mevcut anahtarlar yeniden yazılmadı) · taraf · çizim reddi details.neden · ipucu · satırlar.
+  'p04.durum.eval': 0,
+  'p04.durum.broken': 0,
+  'p04.durum.flat': 0,
+  'p04.durum.expired': 0,
+  'p04.taraf.S': 0,
+  'p04.taraf.R': 0,
+  'p04.ret.MAXZ': 0,
+  'p04.ret.FIYATI_KAPSIYOR': 0,
+  'p04.ret.FIYATA_YAKIN': 1,
+  'p04.ret.TUR_DOLU': 0,
+  'p04.ciz': 0,
+  'p04.dokun': 1,
+  'p04.kalanSure': 1,
+  'p04.donus': 1,
+  'p04.izliyor': 0,
+  'p04.bolge': 1,
   'yol.rozet': 0,
   'yol.rozet.kazanildi': 0,
   'yol.rozet.bekliyor': 0,
@@ -125,6 +144,11 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
   it('yasak sözcük yok: LOCKED/QUIZ/TRAIN STREAK (KARAR 60/61) · simulated/stale/bayat (canlı dil)', () => {
     const tum = Object.keys(BEKLENEN).flatMap((k) => [EN[k]!, TR[k]!]).join('\n');
     expect(tum).not.toMatch(/\bLOCKED\b|\bQUIZ\b|TRAIN STREAK|simulat|\bstale\b|bayat|kilitli/i);
+  });
+
+  it('P04 ret anahtarları = Server BOLGE_RET_NEDENLERI (her neden bir satır, fazla yok)', () => {
+    const ret = Object.keys(EN).filter((k) => k.startsWith('p04.ret.')).map((k) => k.slice('p04.ret.'.length)).sort();
+    expect(ret).toEqual([...BOLGE_RET_NEDENLERI].sort());
   });
 
   it('TR büyük harf İ: büyük harfli TR etiketinde noktasız I yalnız I/ı sözcüklerinde (WAKE İT kusuru yok)', () => {
