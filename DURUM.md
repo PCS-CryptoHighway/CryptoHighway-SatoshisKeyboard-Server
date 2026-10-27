@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 517 · A4 — P18 `hist` budama + kayıt doğrulama (KUYRUK 12b · NOT-D1/D2) · dal `sk-517-a2`, worktree `../Server-512` · Opus 5.5 · orkestra local_77fe0be9
+- **Kod:** `sk-train/p18.kayit.ts` (saf): `histBuda` (geçerli · `(sym,W)` tek, sonraki kazanır · `W ≥ simdi − 7 g` · W sırası · tavan 2016 = 3×96×7) · `histGirdisiGecerli` (sembol · hizalı · `W + WIN ≤ simdi` · `lost === true` ya da okuma + sonlu pX/dX) · `evKaydiGecerli` (id = `${W}-${sym}` · t ≤ simdi · choice · done · meas). Sabitler pilot P18:383/393/394 kaynak izli. Pilot HTML'e dokunulmadı.
+- **Hedefli:** `sk-train-p18-kayit` **25/25** · `tsc` 0. Tavan 2016'ya 7 gün kuralıyla erişilemez (3 sembolün bütün kapanmış pencereleri tam 2016) → tavan mutantı sabit eşitliğiyle öldürülür.
+- **Tam mutasyon karnesi** (A2+A3+A4, tek koşu): **43/43**, geri alma sonrası yeşil — `tools/nobet/oyun-dilimi-517-mutasyon-karnesi.txt`.
+- **Tam süit koşulmadı** (kilit: `ORKESTRA-SERVER-SUIT-KILIDI.md`; iniş öncesi orkestranın kararı). Push: yalnız `sk-517-a2`.
+
 ## 2026-10-27 · Blok 517 · A3 — tur ataması (KUYRUK 24) + P03 bağı · dal `sk-517-a2`, worktree `../Server-512` · Opus 5.5 · orkestra local_77fe0be9
 - **Kod:** `sk-train/tur.atama.ts` (saf: `siradakiTurYeri` en büyük verilenden · `turYeriniYaz` yaz-bir-kez · `yerleriCoz` eski kayda sanal yer · `turUyeleri` · `turTamamMi` · `siraninTuru` · motor kancası `turYeriAta`). `TrainKalibi`ye isteğe bağlı `turYeri` + `seferTamamMi` (U5: `KalipEki` değil). DB `kararVerIc`: yer `kilitle` ALTINDA, `adimEkle` sonrası `yaz` öncesi; `yaz`: kancalı kalıpta VOID de sefer bitişini değerlendirir. İkiz `BellekTurMotoru.kararVer/uygula` aynı noktalar. P03 `cagri.ts`: `CagriDurumu.turYeri`, `cagriSayildiMi`, kapı «yer verilmiş (VOID dâhil)», sefer = ROUND yer + hepsi terminal. P04 `bolge.ts` → `siraninTuru` (birebir).
 - **Nottan bilinçli fark:** yer alan seçim = pilot `counted` (P03:436 `choice!=null && choice!=='none'`) → **GEÇ de sayılır**; notun «GIR/BEKLE» ifadesi notun kendi genel kuralıyla (§2 «seçim var ve none değil») çelişiyordu, bugünkü kapı da GEÇ'i sayıyor (davranış korunur).

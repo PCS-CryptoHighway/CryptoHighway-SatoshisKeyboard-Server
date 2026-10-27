@@ -21,6 +21,16 @@ A2T = "tests/sk/sk-train-zorunlu-akis.test.ts"
 KAYIT = F("src/features/sk-train/zorunlu-akis.kayit.ts")
 ISCI = F("src/workers/sk-zorunlu-akis.worker.ts")
 BAYRAK = F("src/features/configuration/feature-flag.service.ts")
+P03T = "tests/sk/sk-train-kalip-p03.test.ts"
+ATAMAT = "tests/sk/sk-train-tur-atama.test.ts"
+TURT = "tests/sk/sk-train-tur.test.ts"  # DB'li → scripts/test-izole.sh ile koşar
+ATAMA = F("src/features/sk-train/tur.atama.ts")
+CAGRI = F("src/features/sk-train/kalip/cagri.ts")
+BOLGE = F("src/features/sk-train/kalip/bolge.ts")
+ARAYUZ = F("src/features/sk-train/kalip.arayuz.ts")
+SERVIS = F("src/features/sk-train/tur.service.ts")
+P18 = F("src/features/sk-train/p18.kayit.ts")
+P18T = "tests/sk/sk-train-p18-kayit.test.ts"
 
 # (ad, [(dosya, eski, yeni), …], test, kırılması beklenen satır deseni)
 MUTASYONLAR = [
@@ -53,6 +63,29 @@ MUTASYONLAR = [
     ("O2b bayatlık şartı kalkar", [(KAYIT, "simdi - acik.son <= SESSIZ_MS ? simdi : acik.son", "simdi")], A2T, r"O2"),
     ("O3 to+1 → to", [(KAYIT, "(to + 1) % DK_MS === 0", "to % DK_MS === 0")], A2T, r"O3"),
     ("O4 taze açık aralık bitişi son", [(KAYIT, "simdi - acik.son <= SESSIZ_MS ? simdi : acik.son", "simdi - acik.son <= SESSIZ_MS ? acik.son : acik.son")], A2T, r"O4"),
+    # ── A3 · tur ataması ──
+    ("T1 en büyük yerden değil", [(ATAMA, "sira(y, boyu) > sira(enBuyuk, boyu)", "sira(y, boyu) < sira(enBuyuk, boyu)")], ATAMAT, r"dolu tur|VOID olan kayıt"),
+    ("T2 yaz-bir-kez koruması kalkar", [(ATAMA, "if (onceki && (onceki.turNo !== yer.turNo || onceki.yer !== yer.yer)) {", "if (onceki && yer.yer < 0 && (onceki.turNo !== yer.turNo || onceki.yer !== yer.yer)) {")], ATAMAT, r"aynı yer ikinci kez"),
+    ("T3 VOID yer terminal sayılmaz", [(CAGRI, "terminal: TERMINAL_TUR_DURUMLARI.has(t.durum) })", "terminal: t.durum === 'KAPANDI' })")], P03T, r"T6|T5"),
+    ("T4 ceil → floor+1", [(ATAMA, "Math.ceil(n / boyu)", "Math.floor(n / boyu) + 1")], ATAMAT, r"T4|siraninTuru"),
+    ("T4b P04 kendi bölmesine döner (nöbet)", [(BOLGE, "round: siraninTuru(n, BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger),", "round: Math.ceil(n / BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger),")], ATAMAT, r"kalip/\*\.ts"),
+    ("T5 kapı VOID'i yeniden düşürür", [(CAGRI, "const karar = turlar.filter((t) => gecerliTurYeri(t.durumVerisi.turYeri) !== null || cagriSayildiMi(t.durumVerisi)).length",
+        "const karar = turlar.filter((t) => t.durum !== 'VOID' && (gecerliTurYeri(t.durumVerisi.turYeri) !== null || cagriSayildiMi(t.durumVerisi))).length")], P03T, r"kapı|T5|T7"),
+    ("T6a bellek motoru VOID'de kancayı sormaz", [(ARAYUZ, "if (adim.durum === 'VOID' && !tamamMi) return tur", "if (adim.durum === 'VOID') return tur")], P03T, r"T6"),
+    ("T6b DB motoru VOID'de kancayı sormaz", [(SERVIS, "if (b.terminal && (b.durum !== 'VOID' || tamamMi)) {", "if (b.terminal && b.durum !== 'VOID') {")], TURT, r"T6"),
+    ("T7a bellek motoru yer yazmaz", [(ARAYUZ, "    if (kalip.turYeri) {\n      // Blok 517 A3: DB motoru ile aynı nokta", "    if (kalip.turYeri && simdi < 0) {\n      // Blok 517 A3: DB motoru ile aynı nokta")], P03T, r"T7"),
+    ("T7b DB motoru yer yazmaz", [(SERVIS, "      if (kalip.turYeri) {\n        // Blok 517 A3: yer kilit ALTINDA", "      if (kalip.turYeri && simdi < 0) {\n        // Blok 517 A3: yer kilit ALTINDA")], TURT, r"T7"),
+    # ── A4 · P18 kayıt ──
+    ("H1a 7 gün → 8 gün", [(P18, "P18_HIST_GUN_MS = 7 * 86400000", "P18_HIST_GUN_MS = 8 * 86400000")], P18T, r"7 gün sınırı"),
+    ("H1b tavan 2016 → 2017", [(P18, "P18_HIST_TAVAN = 2016", "P18_HIST_TAVAN = 2017")], P18T, r"tavan 2016"),
+    ("H1c sonraki kazanmaz (ilk kalır)", [(P18, "    tek.delete(anahtar);\n    tek.set(", "    if (tek.has(anahtar)) continue;\n    tek.set(")], P18T, r"sonraki kazanır"),
+    ("H2a sembol koşulu kalkar", [(P18, "if (!nesne(x) || !symMi(x.sym) || !kapanmisPencere(x.W, simdi)) return false", "if (!nesne(x) || !kapanmisPencere(x.W, simdi)) return false")], P18T, r"ZZ sembol"),
+    ("H2b hiza koşulu kalkar", [(P18, " && (W as number) % P18_WIN_MS === 0 && ", " && ")], P18T, r"W hizasız"),
+    ("H2c kapanmış koşulu kalkar", [(P18, " && (W as number) + P18_WIN_MS <= simdi", "")], P18T, r"açık pencere|gelecek pencere"),
+    ("H2d okuma koşulu kalkar", [(P18, "return okumaMi(x.read) && sonlu(x.pX) && sonlu(x.dX)", "return sonlu(x.pX) && sonlu(x.dX)")], P18T, r"okuma yok"),
+    ("H2e pX sonlu koşulu kalkar", [(P18, "return okumaMi(x.read) && sonlu(x.pX) && sonlu(x.dX)", "return okumaMi(x.read) && sonlu(x.dX)")], P18T, r"pX NaN"),
+    ("H2f lost === true gevşer", [(P18, "if (x.lost === true) return true", "if (x.lost) return true")], P18T, r"lost=1"),
+    ("H3 id eşitliği kalkar", [(P18, "  if (e.id !== `${e.W}-${e.sym}`) return false;\n", "")], P18T, r"id W/sym"),
 ]
 
 
@@ -61,6 +94,9 @@ def sha(p: Path) -> str:
 
 
 def kos(test: str) -> tuple[int, str]:
+    if test == TURT:
+        r = subprocess.run(["bash", "scripts/test-izole.sh", test, "--verbose"], cwd=KOK, capture_output=True, text=True, stdin=subprocess.DEVNULL)
+        return r.returncode, r.stdout + r.stderr
     r = subprocess.run(
         ["node", "--max-old-space-size=4096", "./node_modules/jest/bin/jest.js", test, "--verbose"],
         cwd=KOK, capture_output=True, text=True, env=os.environ.copy(), stdin=subprocess.DEVNULL,
