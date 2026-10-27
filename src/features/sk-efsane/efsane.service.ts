@@ -580,7 +580,7 @@ export async function oyVer(
       }
       const forge = await agirlikKaynagi(tx, uid, k);
       const agirlik = BigInt(voteWeightKey(Number(forge), Number(kilit)));
-      if (agirlik <= 0n) throw ret(409, 'NO_WEIGHT', "Vote weight is KEYS: a keyboard's forge KEYS or KEYS locked here. You have none yet.");
+      if (agirlik <= 0n) throw ret(409, 'NO_WEIGHT', "Vote weight is KEYS: a keyboard's reforge KEYS or KEYS locked here. You have none yet.");
       const v = await tx.skVote.create({
         data: { proposalId: p.id, optionId, userId: uid, forgeKeyUnits: forge, lockedKeyUnits: kilit, weightKeyUnits: agirlik, lockedUntil: p.endsAt },
       });

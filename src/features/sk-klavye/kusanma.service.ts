@@ -146,7 +146,7 @@ export async function kusan(uid: string, keyboardId: string, now: Date = new Dat
         throw new HttpError(409, "This Satoshi's Keyboard was lost to the next keeper", undefined, 'LEGEND_LOST');
       }
       if (!kullanilabilir(k, now)) {
-        throw new HttpError(409, 'This trial keyboard has gone back to the forge', undefined, 'TRIAL_ENDED');
+        throw new HttpError(409, 'This trial keyboard has gone back to the Quantum Reforge', undefined, 'TRIAL_ENDED');
       }
       if (k.equipped) return;
       await tx.skKeyboard.updateMany({ where: { userId: uid, equipped: true }, data: { equipped: false } });

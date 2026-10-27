@@ -154,3 +154,45 @@ describe('Q5 — vakum', () => {
     expect(forgeDiyen(bozuk, ['bar.trial'])).toHaveLength(1);
   });
 });
+
+/**
+ * Q6 — Blok 493 (KARAR 57 f): SK uçlarının oyuncuya dönen hata mesajları da "forge" demez.
+ * 493 ölçümü (e4628115): `sk-klavye/kusanma.service.ts` TRIAL_ENDED "gone back to the forge" ve
+ * `sk-efsane/efsane.service.ts` NO_WEIGHT "a keyboard's forge KEYS" — web `terminalScreen:server.code.TRIAL_ENDED`
+ * ve `community:vote.refused.NO_WEIGHT` aynı sözü taşıyordu. Kapsam `src/features/sk-*`; rota yolu (`/sk/forge/…`)
+ * iç kimliktir, süzülür. CH 1.3 `refinement` ("Quantum Forge"), sezon `kavsak` FORGE ROUTE, `kanit` FORGE MARK ve
+ * site metni bu dilimin dışında (rapora yazıldı).
+ */
+const MESAJ = /new HttpError\(\s*\d+\s*,\s*(['"`])((?:(?!\1)[^\\]|\\.)*)\1|ret\(\s*\d+\s*,\s*'[A-Z_]+'\s*,\s*(['"`])((?:(?!\3)[^\\]|\\.)*)\3/g;
+function skMesajlari(): Array<{ yer: string; mesaj: string }> {
+  const out: Array<{ yer: string; mesaj: string }> = [];
+  const kok = join(KOK, 'src/features');
+  for (const d of readdirSync(kok).filter((d) => d.startsWith('sk-'))) {
+    for (const f of readdirSync(join(kok, d), { recursive: true, encoding: 'utf8' }).filter((f) => f.endsWith('.ts'))) {
+      const metin = readFileSync(join(kok, d, f), 'utf8');
+      for (const m of metin.matchAll(MESAJ)) out.push({ yer: `${d}/${f}`, mesaj: m[2] ?? m[4] ?? '' });
+    }
+  }
+  return out;
+}
+const forgeMesaj = (mesajlar: Array<{ yer: string; mesaj: string }>) =>
+  mesajlar.filter((m) => FORGE.test(m.mesaj.replace(/\/sk\/forge[\w/:-]*/g, ''))).map((m) => `${m.yer}: ${m.mesaj}`);
+
+describe('Q6 — SK hata mesajları (Blok 493)', () => {
+  const hepsi = skMesajlari();
+  it('mesaj tarayıcısı boş değil (vakum tabanı)', () => {
+    expect(hepsi.length).toBeGreaterThan(100);
+  });
+  it('"forge" diyen mesaj 0', () => {
+    expect(forgeMesaj(hepsi)).toEqual([]);
+  });
+  it('493 baytları', () => {
+    const mesaj = (yer: string, parca: string) => hepsi.find((m) => m.yer === yer && m.mesaj.includes(parca))?.mesaj;
+    expect(mesaj('sk-klavye/kusanma.service.ts', 'trial keyboard')).toBe('This trial keyboard has gone back to the Quantum Reforge');
+    expect(mesaj('sk-efsane/efsane.service.ts', 'Vote weight')).toBe("Vote weight is KEYS: a keyboard's reforge KEYS or KEYS locked here. You have none yet.");
+  });
+  it('dedektör sentetik mesajı yakalar, rota yolunu bırakır', () => {
+    expect(forgeMesaj([{ yer: 'x', mesaj: 'gone back to the forge' }])).toHaveLength(1);
+    expect(forgeMesaj([{ yer: 'x', mesaj: 'GET /sk/forge/items failed' }])).toEqual([]);
+  });
+});
