@@ -884,7 +884,7 @@ export const DUZELTMELER = {
         ],
         sonra: [
           'Design, not in the game yet: for a Ranked battery and for gift H2O, the fee comes out in H2O.',
-          'Design, not in the game yet: reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
+          'Design, not in the game yet: reforge after Paragon, Marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. Jupiter swaps: inside the swap.',
           'Design, not in the game yet: the amount is the live price plus a small margin, and each confirmation screen shows it on its own line.',
         ],
       },
@@ -3650,7 +3650,7 @@ export const DUZELTMELER = {
           'The company’s sell orders wait in the same queue as players’ orders.',
         ],
         sonra: [
-          'Filled by KEYS bought back at 1 USDC, KEYS spent on reforging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus marketplace commissions and fees taken in key.',
+          'Filled by KEYS bought back at 1 USDC, KEYS spent on reforging, Satoshi’s Keyboard, its daily shield and KEYS packs, plus Marketplace commissions and fees taken in key.',
           'The 85% sell-back on KEYS packs is paid from this stock, so no KEYS leave the treasury.',
           'The company sells at a price it sets; there is no fixed price.',
           'The company’s sell orders wait in the same queue as players’ orders.',
