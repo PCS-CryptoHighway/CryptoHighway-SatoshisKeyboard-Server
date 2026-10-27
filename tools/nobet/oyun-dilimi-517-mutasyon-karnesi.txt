@@ -15,6 +15,8 @@
 🔴 yakalandı · Z11 açılış anı sonMesaj sayılmaz (Z11) 
 🔴 yakalandı · Z12 idempotent koruma kalkar (Z12) 
 🔴 yakalandı · Z13 bayrak dalında kapatma yok (Z13) 
+🔴 yakalandı · Z14 açılışta başarısız kapanış bekletilmez (Z14) 
+🔴 yakalandı · Z15 bayrak kapanışında fails sıfırlanmaz (Z15) 
 🔴 yakalandı · O1a ham sınırı ≥ → > (O1) 
 🔴 yakalandı · O1b null dalı kalkar (O1) 
 🔴 yakalandı · O2a a.from ≤ from → < (O2) 
@@ -41,4 +43,4 @@
 🔴 yakalandı · H2e pX sonlu koşulu kalkar (pX NaN) 
 🔴 yakalandı · H2f lost === true gevşer (lost=1) 
 🔴 yakalandı · H3 id eşitliği kalkar (id W/sym) 
-43/43 · geri alma sonrası ✅
+45/45 · geri alma sonrası ✅

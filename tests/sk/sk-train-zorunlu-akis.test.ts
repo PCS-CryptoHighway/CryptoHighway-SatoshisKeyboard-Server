@@ -1,5 +1,5 @@
 /**
- * Blok 517 A2 · forceOrder işçisi + okuyucu — KARAR-NOTU-517 §1 · §4 (Z1–Z13, Z8b, O1–O4).
+ * Blok 517 A2 · forceOrder işçisi + okuyucu — KARAR-NOTU-517 §1 · §4 (Z1–Z13, Z8b, O1–O4); Blok 522: Z14 · Z15.
  *
  * Redis AÇIKÇA `redis://127.0.0.1:6380` (SK örneği); 6379'a dokunulmaz. Her
  * test kendi önekini kullanır ve sonunda öneğin anahtarlarını siler. Soket,
@@ -215,6 +215,27 @@ describe('Redis yazımı (6380)', () => {
     expect(await r.exists(x.k.kapsamAcik)).toBe(0);
   });
 
+  it('Z14 · açılışta Redis yok → yetim kapanış bekletilir; ilk YAZ eski aralığı ezmez', async () => {
+    const x = kur();
+    const t0 = x.saat.t;
+    const f = t0 - 50_000;
+    await r.hSet(x.k.kapsamAcik, { from: String(f), son: String(f + 20_000) });
+    x.red.bozuk = true;
+    await x.d.basla();
+    expect(x.d.durum.bekleyenKapanis).toBe('yeniden-baslama');
+    x.red.bozuk = false;
+    x.red.cagrilar = [];
+    await x.d.bayrakTik();
+    const s = x.soketler[0];
+    s.ac();
+    s.gonder(nabiz());
+    await x.d.bekle();
+    expect(x.red.cagrilar).toEqual(['KAPAT', 'YAZ']);
+    expect(await kapsamlar(x)).toEqual([`${f}:${f + 20_000}:yeniden-baslama`]);
+    expect(await r.hGetAll(x.k.kapsamAcik)).toEqual({ from: String(t0), son: String(t0) });
+    expect(x.d.durum.bekleyenKapanis).toBeNull();
+  });
+
   it('Z5 · nabız 10 sn yok → terminate + sessiz aralık; Z12 · çift kapanış yok', async () => {
     const x = kur();
     const t0 = x.saat.t;
@@ -413,6 +434,31 @@ describe('Z8 · yeniden bağlanma tavanı + çırpınma', () => {
     await cirpin(x, 1000);
     expect(x.d.durum).toMatchObject({ fails: 1 });
     expect(x.d.durum.st).not.toBe('soguma');
+  });
+
+  it('Z15 · soğumada bayrak kapanır → fails=0; yeniden açılışta ilk kopuş 1,5 sn bekler, soğuma değil', async () => {
+    const x = kur();
+    await x.d.basla();
+    await x.d.bayrakTik();
+    for (let i = 0; i < 9; i++) await cirpin(x, 1000);
+    const s = son(x.soketler);
+    s.ac();
+    s.terminate();
+    await x.d.bekle();
+    expect(x.d.durum).toMatchObject({ st: 'soguma', fails: 10 });
+    x.bayrak.acik = false;
+    await x.d.bayrakTik();
+    await x.d.bekle();
+    expect(x.d.durum).toMatchObject({ st: 'kapali', fails: 0 });
+    x.bayrak.acik = true;
+    await x.d.bayrakTik();
+    const y = son(x.soketler);
+    y.ac();
+    y.terminate();
+    await x.d.bekle();
+    expect(x.d.durum).toMatchObject({ st: 'kopuk', fails: 1 });
+    expect(son(x.zaman).ms).toBe(1500);
+    expect(x.loglar.filter((l) => l.ad === 'sk.liq.soguma')).toHaveLength(1);
   });
 });
 

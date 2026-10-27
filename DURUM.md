@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 522 · forceOrder işçisi 2 sağlamlaştırma (517 Fable denetimi NOT 2.8 / 2.9) · dal `sk-522-isci`, worktree `../Server-512`, taban **16d6b26a** (`origin/sk`) · Opus 5.5 · orkestra local_77fe0be9
+- **2.8** `basla`: açılışta KAPAT başarısızsa (Redis hazır değil) `bekleyenKapanis = 'yeniden-baslama'` → ilk başarılı YAZ'dan önce eski `[from, son]` kapanır; eski kapsam ezilmez. Test **Z14**: KAPAT, YAZ sırası; kapsam `f:f+20000:yeniden-baslama`; yeni açık aralık `t0`.
+- **2.9** `bayrakTik` kapanış dalı: `this.fails = 0`. Yeniden açılışta ilk kopuş 1,5 sn bekler, yeni soğuma başlamaz. Test **Z15**: soğuma (fails 10) → bayrak kapalı → `fails 0` → açık + ilk kopuş → `kopuk`, 1500 ms, soğuma logu 1.
+- **Hedefli** (`scripts/test-izole.sh`, Redis 6380): `sk-train-zorunlu-akis` **22/22** · `tsc` 0.
+- **Mutasyon** (tam karne, `dotenv -e .env.test` süreç ortamı; içerik okunmadı): **45/45**, geri alma sonrası ✅. Yeni mutantlar Z14 + Z15; Z7 çapası yeni `basla` gövdesine taşındı. Karne `tools/nobet/oyun-dilimi-517-mutasyon-karnesi.txt`.
+- **Tam süit koşulmadı** (kilit `ORKESTRA-SERVER-SUIT-KILIDI.md`; iniş orkestranın). Push: yalnız `sk-522-isci`.
+
 ## 2026-10-27 · Blok 517 · A4 — P18 `hist` budama + kayıt doğrulama (KUYRUK 12b · NOT-D1/D2) · dal `sk-517-a2`, worktree `../Server-512` · Opus 5.5 · orkestra local_77fe0be9
 - **Kod:** `sk-train/p18.kayit.ts` (saf): `histBuda` (geçerli · `(sym,W)` tek, sonraki kazanır · `W ≥ simdi − 7 g` · W sırası · tavan 2016 = 3×96×7) · `histGirdisiGecerli` (sembol · hizalı · `W + WIN ≤ simdi` · `lost === true` ya da okuma + sonlu pX/dX) · `evKaydiGecerli` (id = `${W}-${sym}` · t ≤ simdi · choice · done · meas). Sabitler pilot P18:383/393/394 kaynak izli. Pilot HTML'e dokunulmadı.
 - **Hedefli:** `sk-train-p18-kayit` **25/25** · `tsc` 0. Tavan 2016'ya 7 gün kuralıyla erişilemez (3 sembolün bütün kapanmış pencereleri tam 2016) → tavan mutantı sabit eşitliğiyle öldürülür.

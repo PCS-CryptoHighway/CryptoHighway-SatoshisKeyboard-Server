@@ -126,9 +126,15 @@ export class ZorunluAkisDinleyici {
     return this.zincir;
   }
 
-  /** Süreç açılışı: önceki süreçten kalan açık aralık `[from, son]` ile kapanır (kural 6). */
+  /**
+   * Süreç açılışı: önceki süreçten kalan açık aralık `[from, son]` ile kapanır (kural 6).
+   * Redis hazır değilse kapanış BEKLETİLİR (Blok 522 · 2.8): yoksa ilk başarılı
+   * YAZ eski `from/son`u ezer ve önceki sürecin kapsamı kaybolur.
+   */
   async basla(): Promise<void> {
-    await this.sira(() => this.kapatBetik('yeniden-baslama'));
+    await this.sira(async () => {
+      if (!(await this.kapatBetik('yeniden-baslama'))) this.bekleyenKapanis = 'yeniden-baslama';
+    });
     await this.sira(() => this.durumYaz('kapali'));
   }
 
@@ -141,6 +147,9 @@ export class ZorunluAkisDinleyici {
         this.yenidenZaman = null;
         this.sogumada = false;
       }
+      // Blok 522 · 2.9: bayrak kapanışı seriyi bitirir; yeniden açılışta ilk
+      // kopuş eski `fails ≥ 10` yüzünden anında yeni 5 dk soğuma başlatmasın.
+      this.fails = 0;
       const s = this.soket;
       if (s || this.st !== 'kapali') {
         this.soket = null;

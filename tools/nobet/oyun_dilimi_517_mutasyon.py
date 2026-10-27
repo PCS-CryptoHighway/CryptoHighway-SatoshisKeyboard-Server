@@ -41,7 +41,7 @@ MUTASYONLAR = [
     ("Z4 Math.round → Math.floor", [(KAYIT, "Math.round(q * p * MIKRO)", "Math.floor(q * p * MIKRO)")], A2T, r"0,57"),
     ("Z5 sessizlik 10 sn → 60 sn", [(KAYIT, "SESSIZ_MS = 10_000", "SESSIZ_MS = 60_000")], A2T, r"Z5"),
     ("Z6 kapanış bitişi son değil", [(KAYIT, "from .. ':' .. son .. ':' .. ARGV[1]", "from .. ':' .. from .. ':' .. ARGV[1]")], A2T, r"Z6"),
-    ("Z7 yetim aralık kapatılmaz", [(ISCI, "    await this.sira(() => this.kapatBetik('yeniden-baslama'));\n", "")], A2T, r"Z7"),
+    ("Z7 yetim aralık kapatılmaz", [(ISCI, "    await this.sira(async () => {\n      if (!(await this.kapatBetik('yeniden-baslama'))) this.bekleyenKapanis = 'yeniden-baslama';\n    });\n", "")], A2T, r"Z7"),
     ("Z8 ≥ 60 sn şartı kalkar", [(ISCI, "this.canliBas !== null && simdi - this.canliBas >= CANLI_SIFIR_MS && this.fails > 0", "this.canliBas !== null && this.fails > 0")], A2T, r"< 60 sn"),
     ("Z8b soğuma sonrası fails sıfırlanmaz", [(ISCI, "        this.sogumada = false;\n        this.fails = 0;\n", "        this.sogumada = false;\n")], A2T, r"Z8b"),
     ("Z9a bayrak kapısı açık sayar", [(ISCI, "const acik = await this.a.bayrak().catch(() => false);", "const acik = true;")], A2T, r"Z13"),
@@ -57,6 +57,9 @@ MUTASYONLAR = [
     ], A2T, r"Z11"),
     ("Z12 idempotent koruma kalkar", [(ISCI, "    if (this.acikFrom === null && !this.bekleyenKapanis) return;\n", "")], A2T, r"Z12"),
     ("Z13 bayrak dalında kapatma yok", [(ISCI, "        await this.sira(() => this.kapatAralik('bayrak'));\n", "")], A2T, r"Z13"),
+    # ── Blok 522 · 517 Fable denetimi NOT 2.8 / 2.9 ──
+    ("Z14 açılışta başarısız kapanış bekletilmez", [(ISCI, "      if (!(await this.kapatBetik('yeniden-baslama'))) this.bekleyenKapanis = 'yeniden-baslama';\n", "      await this.kapatBetik('yeniden-baslama');\n")], A2T, r"Z14"),
+    ("Z15 bayrak kapanışında fails sıfırlanmaz", [(ISCI, "      this.fails = 0;\n      const s = this.soket;\n", "      const s = this.soket;\n")], A2T, r"Z15"),
     ("O1a ham sınırı ≥ → >", [(KAYIT, "if (from >= simdi - LIQ_KEEP_MS + HAM_PAY_MS) return 'ham';", "if (from > simdi - LIQ_KEEP_MS + HAM_PAY_MS) return 'ham';")], A2T, r"O1"),
     ("O1b null dalı kalkar", [(KAYIT, "  if (from % DK_MS === 0 && (to + 1) % DK_MS === 0) return 'dk';\n  return null;", "  return 'dk';")], A2T, r"O1"),
     ("O2a a.from ≤ from → <", [(KAYIT, "a.from <= from && a.bitis >= to", "a.from < from && a.bitis >= to")], A2T, r"O2"),
