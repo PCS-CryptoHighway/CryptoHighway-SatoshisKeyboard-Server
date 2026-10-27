@@ -64,7 +64,7 @@ const HOW = {
       [
         '04',
         'CARRY — gear and identity',
-        'What you earn does not stay abstract. Drops become gear, gear gets forged, forged gear goes back into the dōjō with you. Your record follows you: a name, a rank, an order you belong to. Then the loop starts again, harder.',
+        'What you earn does not stay abstract. Drops become gear, gear gets reforged, reforged gear goes back into the dōjō with you. Your record follows you: a name, a rank, an order you belong to. Then the loop starts again, harder.',
       ],
     ],
     factHead: 'The part people ask about',

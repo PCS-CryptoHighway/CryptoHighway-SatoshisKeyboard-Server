@@ -1,0 +1,14 @@
+M0    taban                                    bekle=YESIL   sonuc=YESIL  Tests:       297 passed, 297 total
+R1    Q7 · defter açıklaması Quantum Forge     bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 295 passed, 297 total
+R2    Q7 · başarı mesajı Quantum Forge         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 295 passed, 297 total
+R3    Q7 · site «gets forged» döner            bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 293 passed, 297 total
+R4    Q7 · Starter Pack «First forge»          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 295 passed, 297 total
+R5    Q7 · Refine Master «cannot be forged»    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       4 failed, 293 passed, 297 total
+R6    Q7 · yeni hata mesajı forge der          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 296 passed, 297 total
+R7    Q7 · başka paket açıklaması forge der    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 296 passed, 297 total
+R8    Q7 · şema mesajı forging der             bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 296 passed, 297 total
+R9    Q7 · istisna ölür (FORGE MARK adı değişir) bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 296 passed, 297 total
+K1    kontrol · yorum satırı forge der         bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       297 passed, 297 total
+K2    kontrol · reforged sözü geçer            bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       297 passed, 297 total
+M0'   geri alındı, taban                        bekle=YESIL   sonuc=YESIL  Tests:       297 passed, 297 total
+TUTTU 11/11 · KACIRDI 0 · UYGULANMADI 0

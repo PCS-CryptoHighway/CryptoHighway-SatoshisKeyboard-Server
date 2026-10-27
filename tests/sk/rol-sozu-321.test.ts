@@ -92,7 +92,7 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
   test('S6 EN ve kod adı değişmez', () => {
     const s = site();
     expect(s).toContain("'A tap-chain dōjō. Your combo climbs while you hold rhythm");
-    expect(s).toContain('Drops become gear, gear gets forged, forged gear goes back into the dōjō with you.');
+    expect(s).toContain('Drops become gear, gear gets reforged, reforged gear goes back into the dōjō with you.');
     const l = landing();
     expect(l).toContain("['TRAIN', 'LFA — a tap-chain dōjō. Combos, drops, rank. Focus is earned, never bought.'],");
     expect(l).toContain(
@@ -108,7 +108,7 @@ describe('Blok 321 · rol sözü 2 (KARAR 110): kapı · düşüş · sonuçlanm
     expect(b.prototip).toMatch(/empty when nobody realized anything/);
     const item = JSON.parse(oku('src/seed/item.seed.json')) as Array<{ itemCode: string; description: string }>;
     expect(item.find((i) => i.itemCode === 'REFINE_MASTER')!.description).toBe(
-      'Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.',
+      'Unlocks the refinement level gate. Without it the target level cannot be reforged. Exempt from the gate itself.',
     );
   });
 

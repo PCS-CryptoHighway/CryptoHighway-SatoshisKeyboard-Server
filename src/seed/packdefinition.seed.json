@@ -22,7 +22,7 @@
     "appleProductId": "com.cryptohighway.pack.starter",
     "googleProductId": "com.cryptohighway.pack.starter.google",
     "name": "Starter Pack",
-    "description": "First forge provisions. One-time.",
+    "description": "First reforge provisions. One-time.",
     "gold": 0,
     "itemsJson": [
       {

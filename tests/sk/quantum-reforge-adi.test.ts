@@ -161,7 +161,7 @@ describe('Q5 — vakum', () => {
  * `sk-efsane/efsane.service.ts` NO_WEIGHT "a keyboard's forge KEYS" — web `terminalScreen:server.code.TRIAL_ENDED`
  * ve `community:vote.refused.NO_WEIGHT` aynı sözü taşıyordu. Kapsam `src/features/sk-*`; rota yolu (`/sk/forge/…`)
  * iç kimliktir, süzülür. CH 1.3 `refinement` ("Quantum Forge"), sezon `kavsak` FORGE ROUTE, `kanit` FORGE MARK ve
- * site metni bu dilimin dışında (rapora yazıldı).
+ * site metni bu dilimin dışında kaldı; Blok 494 Q7 onları kapsar.
  */
 const MESAJ = /new HttpError\(\s*\d+\s*,\s*(['"`])((?:(?!\1)[^\\]|\\.)*)\1|ret\(\s*\d+\s*,\s*'[A-Z_]+'\s*,\s*(['"`])((?:(?!\3)[^\\]|\\.)*)\3/g;
 function skMesajlari(): Array<{ yer: string; mesaj: string }> {
@@ -194,5 +194,86 @@ describe('Q6 — SK hata mesajları (Blok 493)', () => {
   it('dedektör sentetik mesajı yakalar, rota yolunu bırakır', () => {
     expect(forgeMesaj([{ yer: 'x', mesaj: 'gone back to the forge' }])).toHaveLength(1);
     expect(forgeMesaj([{ yer: 'x', mesaj: 'GET /sk/forge/items failed' }])).toEqual([]);
+  });
+});
+
+/**
+ * Q7 — Blok 494 (KARAR 57 f): 493'ün kapsam dışında bıraktığı CH yüzeyleri de "forge" demez.
+ * 494 ölçümü (20313148): `refinement.service.ts` defter açıklaması + başarı mesajı "Quantum Forge" ·
+ * `app/site.route.ts` "gear gets forged, forged gear" · `packdefinition.seed.json` "First forge provisions."
+ * (iOS/RN `purchase.starter.blurb` zaten "First reforge provisions.") · `item.seed.json` REFINE_MASTER
+ * "cannot be forged". Kapsam: `refinement/` + site + sezon kavşağı + kanıt rafları kataloğu (boşluklu
+ * literaller, yorum satırı hariç) ve `src/seed/*.json` tüm dize değerleri. Rota yolu ve noktalı anahtar
+ * (`kanit.a11y.gate.{lfa,board,forge}`) iç kimliktir, süzülür. Kalanlar ADLI istisnadır; istisna ölürse kırmızı.
+ */
+const LITERAL = /(['"`])((?:(?!\1)[^\\\n]|\\.)*)\1/g;
+const icKimlikSuz = (s: string) => s.replace(/\/sk\/forge[\w/:-]*/g, '').replace(/\b[\w-]+(?:\.[\w{},-]+)+/g, '');
+const CH_TS = [
+  'src/features/app/site.route.ts',
+  'src/features/season/kavsak.katalog.ts',
+  'src/features/user/item/kanit-raflari.katalog.ts',
+  ...readdirSync(join(KOK, 'src/features/refinement'), { recursive: true, encoding: 'utf8' })
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => `src/features/refinement/${f}`),
+];
+function chDizeleri(): Array<{ yer: string; dize: string }> {
+  const out: Array<{ yer: string; dize: string }> = [];
+  for (const f of CH_TS) {
+    readFileSync(join(KOK, f), 'utf8')
+      .split('\n')
+      .forEach((satir, i) => {
+        if (/^\s*(\/\/|\/?\*)/.test(satir)) return;
+        for (const m of satir.matchAll(LITERAL)) if (/\s/.test(m[2])) out.push({ yer: `${f}:${i + 1}`, dize: m[2] });
+      });
+  }
+  const yuru = (v: unknown, yol: string) => {
+    if (typeof v === 'string') out.push({ yer: yol, dize: v });
+    else if (v && typeof v === 'object') for (const [k, x] of Object.entries(v)) yuru(x, `${yol}.${k}`);
+  };
+  for (const f of readdirSync(join(KOK, 'src/seed')).filter((f) => f.endsWith('.json'))) {
+    yuru(JSON.parse(readFileSync(join(KOK, 'src/seed', f), 'utf8')), `src/seed/${f}`);
+  }
+  return out;
+}
+const forgeDize = (dizeler: Array<{ yer: string; dize: string }>) => dizeler.filter((d) => FORGE.test(icKimlikSuz(d.dize)));
+// Adlı istisnalar: dize → gerekçe. Sessiz istisna yok; her biri bugün gerçekten eşleşmeli.
+const ISTISNA: Record<string, string> = {
+  'FORGE MARK': 'kanıt rafı adı (DÖVME İZİ); KARAR 57 f altında REFORGE MARK mı özel ad mı → KARAR 16 notu bekliyor',
+  'FORGE ROUTE': 'sezon kavşağı rota adı (OCAK ROTASI); KARAR 57 çatışma notu bekliyor',
+  'The forge route pays in heat. It is the impatient road, and it says so ': 'FORGE ROUTE lore cümlesi, rota adıyla birlikte karar bekler',
+  'Pieces fall. You forge them into one.': 'Merge Fall açıklaması: "forge" = birleştirme fiili, Reforge rolü değil',
+  'Street-forged. Simple. Effective.': 'Skewer Knife (ITM_003) eşya lore\'u: sokak demircisi yapımı, Reforge rolü değil',
+};
+
+describe('Q7 — CH yüzeyleri ve seed (Blok 494)', () => {
+  const hepsi = chDizeleri();
+  it('tarayıcı boş değil (vakum tabanı)', () => {
+    expect(hepsi.length).toBeGreaterThan(300);
+    // dize taşıyan her kaynak gerçekten okunuyor (refinement.types gibi dizesiz dosyalar hariç)
+    for (const f of [...CH_TS.slice(0, 3), 'src/features/refinement/refinement.service.ts', 'src/seed/item.seed.json', 'src/seed/packdefinition.seed.json', 'src/seed/game.seed.json']) {
+      expect(hepsi.some((d) => d.yer.startsWith(f))).toBe(true);
+    }
+  });
+  it('"forge" diyen dize yalnız adlı istisnalar', () => {
+    expect(forgeDize(hepsi).filter((d) => !(d.dize in ISTISNA)).map((d) => `${d.yer}: ${d.dize}`)).toEqual([]);
+  });
+  it('her istisna canlı (ölü istisna kırmızı)', () => {
+    const kalan = new Set(forgeDize(hepsi).map((d) => d.dize));
+    expect(Object.keys(ISTISNA).filter((k) => !kalan.has(k))).toEqual([]);
+  });
+  it('494 baytları', () => {
+    const var_ = (yerOneki: string, dize: string) => hepsi.some((d) => d.yer.startsWith(yerOneki) && d.dize === dize);
+    expect(var_('src/features/refinement/refinement.service.ts:', 'Quantum Reforge (${tierLabel(curInfo.tier)} +${curInfo.displayLevel} → +${curInfo.displayLevel + 1}): ${targetItem.item.name}')).toBe(true);
+    expect(var_('src/features/refinement/refinement.service.ts:', 'Quantum Reforge: ${tierLabel(nextTierInfo.tier)} +${nextTierInfo.displayLevel} achieved!')).toBe(true);
+    expect(hepsi.some((d) => d.yer.startsWith('src/features/app/site.route.ts:') && d.dize.includes('Drops become gear, gear gets reforged, reforged gear goes back into the dōjō with you.'))).toBe(true);
+    expect(var_('src/seed/packdefinition.seed.json', 'First reforge provisions. One-time.')).toBe(true);
+    expect(var_('src/seed/item.seed.json', 'Unlocks the refinement level gate. Without it the target level cannot be reforged. Exempt from the gate itself.')).toBe(true);
+  });
+  it('dedektör sentetik dizeyi yakalar, iç kimliği bırakır', () => {
+    expect(forgeDize([{ yer: 'x', dize: 'Quantum Forge: Paragon +3 achieved!' }])).toHaveLength(1);
+    expect(forgeDize([{ yer: 'x', dize: 'First forge provisions. One-time.' }])).toHaveLength(1);
+    expect(forgeDize([{ yer: 'x', dize: 'Quantum Reforge: Paragon +3 achieved!' }])).toEqual([]);
+    expect(forgeDize([{ yer: 'x', dize: 'kanit.a11y.gate.{lfa,board,forge} — kapı' }])).toEqual([]);
+    expect(forgeDize([{ yer: 'x', dize: 'GET /sk/forge/items failed' }])).toEqual([]);
   });
 });

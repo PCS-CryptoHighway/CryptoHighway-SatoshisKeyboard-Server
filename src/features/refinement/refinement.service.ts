@@ -489,7 +489,7 @@ export const refineItem = async (
       { userId, amount: p1xCost, source: 'BALANCE', pool: 'ACTIVITY' },
       {
         type: 'REFINEMENT_COST',
-        description: `Quantum Forge (${tierLabel(curInfo.tier)} +${curInfo.displayLevel} → +${curInfo.displayLevel + 1}): ${targetItem.item.name}`,
+        description: `Quantum Reforge (${tierLabel(curInfo.tier)} +${curInfo.displayLevel} → +${curInfo.displayLevel + 1}): ${targetItem.item.name}`,
         referenceId: targetItem.id,
         referenceType: 'REFINEMENT',
         meta: { itemCode: targetItem.item.itemCode, level: currentLevel },
@@ -665,7 +665,7 @@ export const refineItem = async (
         displayLevel: nextTierInfo.displayLevel,
         consumedMaterials: sacrificeBurnId ? [sacrificeBurnId] : [],
         costPaid: { p1xAmount: p1xCost, goldAmount: goldCost },
-        message: `Quantum Forge: ${tierLabel(nextTierInfo.tier)} +${nextTierInfo.displayLevel} achieved!`,
+        message: `Quantum Reforge: ${tierLabel(nextTierInfo.tier)} +${nextTierInfo.displayLevel} achieved!`,
         boostItemsUsed,
         effectiveChance,
         equalLevelBonus,

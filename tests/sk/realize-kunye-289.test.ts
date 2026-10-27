@@ -121,10 +121,10 @@ describe('Blok 289 · realize = kapat (KARAR 104 c) + künye TR (KARAR 57 f · 9
     expect(s).toContain("CryptoHighway'de paranın aldığı ve alamadığı şeyler.\"");
     expect(s.includes('\u2019')).toBe(false);
     // EN değişmez
-    expect(s).toContain('Drops become gear, gear gets forged, forged gear goes back into the dōjō with you.');
+    expect(s).toContain('Drops become gear, gear gets reforged, reforged gear goes back into the dōjō with you.');
     const item = JSON.parse(fs.readFileSync(path.join(KOK, 'src/seed/item.seed.json'), 'utf8')) as Array<{ itemCode: string; description: string }>;
     expect(item.find((i) => i.itemCode === 'REFINE_MASTER')!.description).toBe(
-      'Unlocks the refinement level gate. Without it the target level cannot be forged. Exempt from the gate itself.',
+      'Unlocks the refinement level gate. Without it the target level cannot be reforged. Exempt from the gate itself.',
     );
   });
 
