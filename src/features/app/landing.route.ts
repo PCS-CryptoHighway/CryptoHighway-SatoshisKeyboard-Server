@@ -79,8 +79,8 @@ const COPY = {
     // Alt metin görüntünün GERÇEK içeriğidir (bakıldı 2026-09-10) — çeviri değil betim;
     // bu yüzden TR alt EN'in kopyası değildir (TR kare LFA'da combo sayacı gösterir).
     // İstisna (Blok 474 · plan §0.4 h.34 + §0.3 Canlı dil, KARAR 52 · onay 117 Y-1 · onay 119): para adı oyuncuya «Virtual $ / Sanal $»;
-    // `p1x.jpg` karesinin kendisi hâlâ P1X gösteriyor (2026-10-26 bakıldı) → kare yenilenene dek
-    // alt metin karedeki adı değil oyuncunun adını okur.
+    // `p1x.jpg` Blok 515'te (2026-10-27) iOS 29cec5fc'den yeniden çekildi: Profil + CurrencyPrimerSheet,
+    // kartlar «VIRTUAL $ / SANAL $» — karede P1X yok; alt metin artık karedeki adı okur.
     howShots: [
       ['/site-assets/en/lfa.jpg', 'LFA Core, the tap-chain dōjō: the Begin-the-work ring, the score line and the ULTI / TAP / ONE keys'],
       ['/site-assets/en/terminal.jpg', 'Terminal: a buy order for an item at market price, paid in Gold'],
