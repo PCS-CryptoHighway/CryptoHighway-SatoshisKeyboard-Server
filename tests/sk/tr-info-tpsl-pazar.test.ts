@@ -24,6 +24,10 @@
  *       item market karşılığında; işlem piyasası "piyasa"dır, dış NFT
  *       platformları "platform"dur.
  *  P3 — EN marketplace / player market / item market karşılığı her TR cümle "pazar" der.
+ *  P4 — EN ⓘ (`info`) ve EN i18n (`i18n/en`) oyuncu pazarını cümle içinde de
+ *       büyük harfle "Marketplace" der (Blok 491 · KARAR 78): küçük
+ *       "marketplace" 0. API yolu (`/marketplace…`) ve kod adı
+ *       (`marketplace.x`) sayılmaz.
  *  B1 — `i18n/en/paket.json` › `blurb.<id>` her pakette var ve kataloğun
  *       (`PACKS`) EN tanıtımıyla bayt bayt aynı.
  *  B2 — `i18n/tr/paket.json` › `blurb.<id>` dolu, bekleyen değil, EN'den farklı;
@@ -136,6 +140,17 @@ export function a2(c: Cift[]): string[] {
     .filter((x) => !TR_YATIR.test(kucuk(x.tr)))
     .map((x) => `${x.yer}: "${x.tr}" ↔ EN "${x.en}"`);
 }
+const EN_PAZAR_KUCUK = /(?<![/\w.])marketplace(?![\w/]|\.\w)/u;
+export function p4(m: { yer: string; en: string }[]): string[] {
+  return m.filter((x) => EN_PAZAR_KUCUK.test(x.en)).map((x) => `${x.yer}: "${x.en}"`);
+}
+function enMetinler(): { yer: string; en: string }[] {
+  const cik: { yer: string; en: string }[] = [];
+  for (const k of ['info', join('i18n', 'en')])
+    for (const f of readdirSync(join(SK, k)).filter((f) => f.endsWith('.json')))
+      for (const [a, v] of Object.entries(duz(oku(join(SK, k, f))))) cik.push({ yer: `${k} ${f} ${a}`, en: v });
+  return cik;
+}
 export function p1(m: { yer: string; tr: string }[]): string[] {
   return m.filter((x) => TR_PAZAR_YASAK.test(kucuk(x.tr))).map((x) => `${x.yer}: "${x.tr}"`);
 }
@@ -147,6 +162,7 @@ export function p3(c: Cift[]): string[] {
 }
 
 const CIFTLER = ciftler();
+const EN_METINLER = enMetinler();
 /** Bildirim şablonlarının TR gövdeleri dosyada düz metin; satır satır taranır. */
 const SABLON_SATIRLARI = readFileSync(SABLON, 'utf-8')
   .split('\n')
@@ -185,6 +201,9 @@ describe('KARAR 78 — oyuncu pazarı TR\'de Pazar', () => {
   it('P3: EN marketplace / player market karşılığı TR "pazar" der', () => {
     expect(p3(CIFTLER)).toEqual([]);
   });
+  it('P4: EN ⓘ ve i18n oyuncu pazarını "Marketplace" der (küçük harf 0, API yolu hariç)', () => {
+    expect(p4(EN_METINLER)).toEqual([]);
+  });
 });
 
 describe('Paket tanıtımı (pack.blurb) TR\'de de var', () => {
@@ -216,6 +235,8 @@ describe('Ö — vakum ve öz-sınav', () => {
     expect(SABLON_SATIRLARI.length).toBeGreaterThan(20);
     expect(CIFTLER.some((x) => x.yer.includes('terminal.orders.nasil.0'))).toBe(true);
     expect(CIFTLER.some((x) => x.yer.includes('arena.duel.nasil.0'))).toBe(true);
+    expect(EN_METINLER.length).toBeGreaterThan(CIFTLER.length);
+    expect(EN_METINLER.some((x) => x.yer.includes('transparency.icerik.json'))).toBe(true);
   });
   const c = (en: string, tr: string): Cift[] => [{ yer: 'x', en, tr }];
   const m = (tr: string) => [{ yer: 'x', tr }];
@@ -248,5 +269,13 @@ describe('Ö — vakum ve öz-sınav', () => {
     expect(p2(c('plus marketplace commissions', 'ayrıca pazar komisyonları'))).toHaveLength(0);
     expect(p3(c('plus marketplace commissions', 'ayrıca ilan komisyonları'))).toHaveLength(1);
     expect(p3(c('Item market: orders last 7 days.', 'Eşya piyasası: emirler 7 gün sürer.'))).toHaveLength(1);
+    const e = (en: string) => [{ yer: 'x', en }];
+    expect(p4(e('plus marketplace commissions'))).toHaveLength(1);
+    expect(p4(e('reforge after Paragon, marketplace, KEYS listing'))).toHaveLength(1);
+    expect(p4(e('No marketplace.'))).toHaveLength(1);
+    expect(p4(e('plus Marketplace commissions'))).toHaveLength(0);
+    expect(p4(e('route mounts (/lfa · /marketplace …)'))).toHaveLength(0);
+    expect(p4(e('GET /marketplace/pairs'))).toHaveLength(0);
+    expect(p4(e('marketplace.fill.stale_order_cancelled'))).toHaveLength(0);
   });
 });

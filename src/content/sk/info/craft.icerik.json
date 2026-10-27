@@ -37,7 +37,7 @@
    "nedir": "Design, not in the game yet: you never need SOL. The company pays the Solana fee through the network-fee payer and takes the same value from the transaction's own currency.",
    "nasil": [
     "Design, not in the game yet: for a Ranked battery and for gift H2O, the fee comes out in H2O.",
-    "Design, not in the game yet: reforge after Paragon, marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. On-chain swaps: inside the swap.",
+    "Design, not in the game yet: reforge after Paragon, Marketplace, KEYS listing and vote lock: in key. Gold-only reforge: in gold. A battery bought with USDC: in USDC. On-chain swaps: inside the swap.",
     "Design, not in the game yet: the amount is the live price plus a small margin, and each confirmation screen shows it on its own line."
    ],
    "prototip": "In the game there is no on-chain step, so no network fee is taken. The game server sends the fee as 0 H2O.",

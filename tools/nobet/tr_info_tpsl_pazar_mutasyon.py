@@ -84,6 +84,13 @@ MUTASYONLAR = [
      '"blurb.scroll": "Quantum Reforge materials: Copy Scrolls and Boost Scrolls."'),
     ("M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ tür listesinden sapar (Blok 113: kuyruk eşitliği)", "B2", f"{SK}/i18n/tr/paket.json",
      '"blurb.cosmetic": "Tuş kapakları, animasyonlar,', '"blurb.cosmetic": "Tuş kapakları, animasyon,'),
+    # Blok 491 · KARAR 78: EN ⓘ / i18n küçük "marketplace" (onay 144 öncesi baytlar geri)
+    ("M22 · craft EN ⓘ Marketplace → marketplace (491 öncesi)", "P4", f"{SK}/info/craft.icerik.json",
+     "reforge after Paragon, Marketplace, KEYS listing", "reforge after Paragon, marketplace, KEYS listing"),
+    ("M23 · transparency EN ⓘ Marketplace → marketplace (491 öncesi)", "P4", f"{SK}/info/transparency.icerik.json",
+     "plus Marketplace commissions", "plus marketplace commissions"),
+    ("M24 · EN i18n cümle içi küçük marketplace (ⓘ dışı EN de taranır)", "P4", f"{SK}/i18n/en/ajan.json",
+     '"herPiyasa": "every market"', '"herPiyasa": "every marketplace"'),
 ]
 
 KONTROL = ("KONTROL · ⓘ cümlesi anlamı aynı yeniden yazılır (yatır… korunur)", f"{I}/arena.icerik.tr.json",
@@ -132,7 +139,7 @@ def main() -> None:
     ozet = f"KARNE: {isirdi}/{len(MUTASYONLAR)} mutasyon kendi yasasını kırdı · kontrol {karne[-1][0]}"
     print("\n" + ozet)
     (KOK / "tools/nobet/tr-info-tpsl-pazar-mutasyon-karnesi.txt").write_text(
-        "TR ⓘ TP/SL · ARENA YATIRILAN · PAZAR · PAKET TANITIMI — MUTASYON KARNESİ (2026-10-08 · Blok 101)\n"
+        "TR ⓘ TP/SL · ARENA YATIRILAN · PAZAR · PAKET TANITIMI — MUTASYON KARNESİ (2026-10-08 · Blok 101 · P4 Blok 491)\n"
         f"Süit: {SUIT}\n\n" + "\n".join(karne) + "\n\n" + ozet + "\n",
         encoding="utf-8",
     )

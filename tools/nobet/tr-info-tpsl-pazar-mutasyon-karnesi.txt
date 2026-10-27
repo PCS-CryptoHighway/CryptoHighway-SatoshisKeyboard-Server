@@ -1,27 +1,30 @@
-TR ⓘ TP/SL · ARENA YATIRILAN · PAZAR · PAKET TANITIMI — MUTASYON KARNESİ (2026-10-08 · Blok 101)
+TR ⓘ TP/SL · ARENA YATIRILAN · PAZAR · PAKET TANITIMI — MUTASYON KARNESİ (2026-10-08 · Blok 101 · P4 Blok 491)
 Süit: tests/sk/tr-info-tpsl-pazar.test.ts
 
-✅ M1 · terminal ⓘ zarar durdur → Stop-loss [T1] → KIRMIZI ['T1', 'T2'] · Tests:       2 failed, 12 passed, 14 total
-✅ M2 · overlay ⓘ KÂR AL → KAR AL (şapkasız) [T1] → KIRMIZI ['T1', 'T2'] · Tests:       2 failed, 12 passed, 14 total
-✅ M3 · kaynak izi balonu izleyen stop → Trailing stop [T1] → KIRMIZI ['T1', 'T2'] · Tests:       2 failed, 12 passed, 14 total
-✅ M4 · kaynak izi balonu 'izleyen stop yok' → 'trailing yok' [T1] → KIRMIZI ['T1'] · Tests:       1 failed, 13 passed, 14 total
-✅ M5 · terminal ⓘ kâr al → TP (kısaltma cümlede) [T3] → KIRMIZI ['T2', 'T3'] · Tests:       2 failed, 12 passed, 14 total
-✅ M6 · terminal ⓘ kâr al → hedef (EN take-profit karşılığı adsız) [T2] → KIRMIZI ['T2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M7 · arena düello 'aynı $1.000 bakiye' geri [A1] → KIRMIZI ['A1', 'A2'] · Tests:       2 failed, 12 passed, 14 total
-✅ M8 · arena ⓘ 'aynı sanal bakiyeyle' geri [A1] → KIRMIZI ['A1', 'A2'] · Tests:       2 failed, 12 passed, 14 total
-✅ M9 · düello sonu 'Yatırılan' silinir [A2] → KIRMIZI ['A2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M10 · bar ⓘ '$1.000'ı buradan yatırır' → 'alır' [A2] → KIRMIZI ['A2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M11 · ajan sözlüğü düello 'piyasa ve bakiyede' geri [A2] → KIRMIZI ['A2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M12 · craft ⓘ pazar → pazar yeri [P1] → KIRMIZI ['P1'] · Tests:       1 failed, 13 passed, 14 total
-✅ M13 · ch ⓘ 'pazara (TEKLİFLER)' → 'oyuncu pazarına' [P1] → KIRMIZI ['P1'] · Tests:       1 failed, 13 passed, 14 total
-✅ M14 · perps ⓘ piyasa → pazar (işlem piyasası) [P2] → KIRMIZI ['P2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M15 · kaynak izi dış NFT platformu → pazar [P2] → KIRMIZI ['P2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M16 · ch ⓘ eşya fiyatı 'pazardaki' → 'oyuncu piyasasındaki' [P3] → KIRMIZI ['P3'] · Tests:       1 failed, 13 passed, 14 total
-✅ M17 · kaynak izi 'Pazar:' → 'Eşya piyasası:' [P3] → KIRMIZI ['P3'] · Tests:       1 failed, 13 passed, 14 total
-✅ M18 · EN i18n Scroll Pack tanıtımı katalogdan sapar [B1] → KIRMIZI ['B1'] · Tests:       1 failed, 13 passed, 14 total
-✅ M19 · katalog (PACKS) tanıtımı i18n'den sapar [B1] → KIRMIZI ['B1'] · Tests:       1 failed, 13 passed, 14 total
-✅ M20 · TR Scroll Pack tanıtımı EN'in kopyası [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 13 passed, 14 total
-✅ M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ tür listesinden sapar (Blok 113: kuyruk eşitliği) [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 13 passed, 14 total
-✅ KONTROL · ⓘ cümlesi anlamı aynı yeniden yazılır (yatır… korunur) → YEŞİL · Tests:       14 passed, 14 total
+✅ M1 · terminal ⓘ zarar durdur → Stop-loss [T1] → KIRMIZI ['T1', 'T2'] · Tests:       2 failed, 13 passed, 15 total
+✅ M2 · overlay ⓘ KÂR AL → KAR AL (şapkasız) [T1] → KIRMIZI ['T1', 'T2'] · Tests:       2 failed, 13 passed, 15 total
+✅ M3 · kaynak izi balonu izleyen stop → Trailing stop [T1] → KIRMIZI ['T1', 'T2'] · Tests:       2 failed, 13 passed, 15 total
+✅ M4 · kaynak izi balonu 'izleyen stop yok' → 'trailing yok' [T1] → KIRMIZI ['T1'] · Tests:       1 failed, 14 passed, 15 total
+✅ M5 · terminal ⓘ kâr al → TP (kısaltma cümlede) [T3] → KIRMIZI ['T2', 'T3'] · Tests:       2 failed, 13 passed, 15 total
+✅ M6 · terminal ⓘ kâr al → hedef (EN take-profit karşılığı adsız) [T2] → KIRMIZI ['T2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M7 · arena düello 'aynı $1.000 bakiye' geri [A1] → KIRMIZI ['A1', 'A2'] · Tests:       2 failed, 13 passed, 15 total
+✅ M8 · arena ⓘ 'aynı sanal bakiyeyle' geri [A1] → KIRMIZI ['A1', 'A2'] · Tests:       2 failed, 13 passed, 15 total
+✅ M9 · düello sonu 'Yatırılan' silinir [A2] → KIRMIZI ['A2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M10 · bar ⓘ '$1.000'ı buradan yatırır' → 'alır' [A2] → KIRMIZI ['A2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M11 · ajan sözlüğü düello 'piyasa ve bakiyede' geri [A2] → KIRMIZI ['A2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M12 · craft ⓘ pazar → pazar yeri [P1] → KIRMIZI ['P1'] · Tests:       1 failed, 14 passed, 15 total
+✅ M13 · ch ⓘ 'pazara (TEKLİFLER)' → 'oyuncu pazarına' [P1] → KIRMIZI ['P1'] · Tests:       1 failed, 14 passed, 15 total
+✅ M14 · perps ⓘ piyasa → pazar (işlem piyasası) [P2] → KIRMIZI ['P2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M15 · kaynak izi dış NFT platformu → pazar [P2] → KIRMIZI ['P2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M16 · ch ⓘ eşya fiyatı 'pazardaki' → 'oyuncu piyasasındaki' [P3] → KIRMIZI ['P3'] · Tests:       1 failed, 14 passed, 15 total
+✅ M17 · kaynak izi 'Pazar:' → 'Eşya piyasası:' [P3] → KIRMIZI ['P3'] · Tests:       1 failed, 14 passed, 15 total
+✅ M18 · EN i18n Scroll Pack tanıtımı katalogdan sapar [B1] → KIRMIZI ['B1'] · Tests:       1 failed, 14 passed, 15 total
+✅ M19 · katalog (PACKS) tanıtımı i18n'den sapar [B1] → KIRMIZI ['B1'] · Tests:       1 failed, 14 passed, 15 total
+✅ M20 · TR Scroll Pack tanıtımı EN'in kopyası [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M21 · TR Cosmetic Pack tanıtımı onaylı ⓘ tür listesinden sapar (Blok 113: kuyruk eşitliği) [B2] → KIRMIZI ['B2'] · Tests:       1 failed, 14 passed, 15 total
+✅ M22 · craft EN ⓘ Marketplace → marketplace (491 öncesi) [P4] → KIRMIZI ['P4'] · Tests:       1 failed, 14 passed, 15 total
+✅ M23 · transparency EN ⓘ Marketplace → marketplace (491 öncesi) [P4] → KIRMIZI ['P4'] · Tests:       1 failed, 14 passed, 15 total
+✅ M24 · EN i18n cümle içi küçük marketplace (ⓘ dışı EN de taranır) [P4] → KIRMIZI ['P3', 'P4'] · Tests:       2 failed, 13 passed, 15 total
+✅ KONTROL · ⓘ cümlesi anlamı aynı yeniden yazılır (yatır… korunur) → YEŞİL · Tests:       15 passed, 15 total
 
-KARNE: 21/21 mutasyon kendi yasasını kırdı · kontrol ✅
+KARNE: 24/24 mutasyon kendi yasasını kırdı · kontrol ✅
