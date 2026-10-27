@@ -73,6 +73,7 @@ import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
 import { trainKalipKaydi } from './kalip.kayit';
 import { zilMetni } from './zil.metni';
+import { turYeriAta } from './tur.atama';
 import {
   TERMINAL_TUR_DURUMLARI,
   TRAIN_KALIPLARI,
@@ -940,6 +941,12 @@ export class TurServisi implements HatServisi {
       const m = motorOku(t.sonucJson);
       const b = birikimBaslat(t, m);
       adimEkle(b, kalip.kararVer!(m.sabitler, this.gorunum(t, m), karar, canli, simdi));
+      if (kalip.turYeri) {
+        // Blok 517 A3: yer kilit ALTINDA, adım sonrası, yazım öncesi (iki çağrı aynı yeri alamaz).
+        const kardes = await tx.skTrainTur.findMany({ where: { seferId: t.seferId, kalip: t.kalip, NOT: { id: t.id } }, orderBy: { sira: 'asc' }, select: { sonucJson: true } });
+        const k = { boyu: kalip.turYeri.boyu(m.sabitler), sayildiMi: kalip.turYeri.sayildiMi };
+        b.motor.durumVerisi = turYeriAta(k, m.durumVerisi, b.motor.durumVerisi, kardes.map((x) => motorOku(x.sonucJson).durumVerisi));
+      }
       const r = await this.yaz(tx, t, b, 'OYUNCU', simdi);
       if (ayar.oyuncu && !t.oyuncuKarari) {
         await tx.skTrainTur.update({ where: { id: t.id }, data: { oyuncuKarari: true, kararAni: new Date(simdi) } });
@@ -1227,7 +1234,9 @@ export class TurServisi implements HatServisi {
 
     const sefer = await tx.skTrainSefer.findUniqueOrThrow({ where: { id: t.seferId } });
     let seferSonu: Yazim['seferSonu'] = null;
-    if (b.terminal && b.durum !== 'VOID') {
+    const tamamMi = this.kalip(t.kalip)?.seferTamamMi;
+    // Blok 517 A3: kancalı kalıpta VOID de sefer bitişini değerlendirir (ikiz `uygula` ile hizalı).
+    if (b.terminal && (b.durum !== 'VOID' || tamamMi)) {
       const kapandi = b.durum === 'KAPANDI';
       const bitenTur = sefer.bitenTur + (kapandi ? 1 : 0);
       const seferVeri: Prisma.SkTrainSeferUpdateInput = {};
@@ -1236,7 +1245,7 @@ export class TurServisi implements HatServisi {
         seferVeri.bitenTur = { increment: 1 };
       }
       if (sefer.durum === 'ACIK') {
-        const son = b.seferSonu ?? (sefer.hedefTur !== null && bitenTur >= sefer.hedefTur ? 'BITTI' : null);
+        const son = b.seferSonu ?? (tamamMi ? ((await this.seferTamamMi(tx, t, sefer.id, tamamMi)) ? 'BITTI' : null) : sefer.hedefTur !== null && bitenTur >= sefer.hedefTur ? 'BITTI' : null);
         if (son) {
           seferVeri.durum = son;
           seferVeri.bitti = new Date(simdi);
@@ -1251,6 +1260,13 @@ export class TurServisi implements HatServisi {
     }
     const tur = await tx.skTrainTur.findUniqueOrThrow({ where: { id: t.id } });
     return { tur, dersId: sefer.dersId, terminal: b.terminal, turKapandi: b.terminal && b.durum === 'KAPANDI', seferSonu };
+  }
+
+  /** Blok 517 A3: kalıbın sefer-tamam kancası; turlar bu işlemin geçişinden SONRAKİ hâl (aynı tx). */
+  private async seferTamamMi(tx: Tx, t: SkTrainTur, seferId: string, kanca: NonNullable<KayitliKalip['seferTamamMi']>): Promise<boolean> {
+    const turlar = await tx.skTrainTur.findMany({ where: { seferId, kalip: t.kalip }, orderBy: { sira: 'asc' }, select: { durum: true, sonucJson: true } });
+    const m = motorOku(t.sonucJson);
+    return kanca(turlar.map((x) => ({ durum: x.durum, durumVerisi: motorOku(x.sonucJson).durumVerisi })), m.sabitler);
   }
 
   /** Kalıbın sefer koşulu (TS-5 T4); kalıp söylemiyorsa ya da hata atarsa undefined (geçiş geri alınmaz). */

@@ -90,6 +90,8 @@ import {
   type TurOrtami,
 } from '../../src/features/sk-train/tur.service';
 import { tikle } from '../../src/workers/sk-train.worker';
+import { gecerliTurYeri, turTamamMi, yerleriCoz } from '../../src/features/sk-train/tur.atama';
+import { TERMINAL_TUR_DURUMLARI } from '../../src/features/sk-train/kalip.arayuz';
 import { createMockAnonToken } from '../../src/test-support/firebase-auth.mock';
 import { resetDatabase } from '../utils/resetDatabase';
 
@@ -1866,5 +1868,65 @@ describe('Z · TS-K · KARAR 39 sefer değerleri (DB + ikiz aynı kural)', () =>
     try { m2.turAc({ seferId: s2.id, kalip: 'tp-sl-tur', karar: { esik: 0.02 }, canli: canliFiyat, idemKey: 'z3', oyuncuKarari: true }); } catch (e) { h = e; }
     expect(h).toBeInstanceOf(TrainHatasi);
     expect((h as TrainHatasi).ayrinti?.neden).toBe('hedef-tur');
+  });
+});
+
+// ─── Blok 517 A3 · tur yeri — DB motoru (KARAR-NOTU-517 §2; bellek eşi sk-train-kalip-p03.test.ts) ──
+
+describe('Blok 517 A3 · tur yeri + sefer-tamam kancası (DB motoru)', () => {
+  const kararli = (d: unknown) => (d as { kararli?: boolean } | null)?.kararli === true;
+  const yerKalibi = (): KayitliKalip => ({
+    ...cagriKalibi(),
+    turYeri: { boyu: (s) => sayiSabiti(s, 'N'), sayildiMi: kararli },
+    seferTamamMi(turlar, s) {
+      const boyu = sayiSabiti(s, 'N');
+      const yer = yerleriCoz(turlar, (t) => gecerliTurYeri((t.durumVerisi as { turYeri?: unknown }).turYeri), (t) => kararli(t.durumVerisi), boyu);
+      return turTamamMi(turlar.map((t, i) => ({ turYeri: yer[i]!, terminal: TERMINAL_TUR_DURUMLARI.has(t.durum) })), 1, boyu);
+    },
+  });
+  const yeri = async (id: string) => (motorOku((await turSatiri(id)).sonucJson).durumVerisi as { turYeri?: unknown }).turYeri ?? null;
+  async function karar(seferId: string, idem: string) {
+    canliFiyat = { sembol: 'BTCUSDT', fiyat: C(20).open, zamanMs: simdi - 500 };
+    const { tur } = await svc.turAcSunucu({ seferId, karar: {}, idemKey: idem });
+    expect(await yeri(tur.id)).toBeNull(); // T7: açılışta yer yok
+    simdi += 30_000;
+    canliFiyat = { sembol: 'BTCUSDT', fiyat: C(20).open, zamanMs: simdi - 500 };
+    await svc.kararVer(UID, tur.id, { karar: { yon: 'UP' } });
+    return tur.id;
+  }
+  const kapat = async (id: string, i: number) => {
+    simdi = Math.max(simdi, C(i + 1).closeTime + 1 + MUM_GECIKME_MS);
+    await svc.mumlariIsle(id, MUMLAR.slice(i, i + 2), new Date(simdi));
+    expect((await turSatiri(id)).durum).toBe('KAPANDI');
+  };
+
+  it('T7 · karar anında yer yazılır (kilit altında), VOID\'de değişmez; T6 · VOID yer + KAPANDI → BITTI (bitenTur < hedefTur)', async () => {
+    kaliplar = [denemeKalibi(), yerKalibi()];
+    const s = (await svc.seferAc(UID, 'X02', 'en')).sefer;
+    const t1 = await karar(s.id, 'yer-1');
+    expect(await yeri(t1)).toEqual({ turNo: 1, yer: 1 });
+    await svc.voidEt(t1, VOID_NEDENI, {}, new Date(simdi));
+    expect([(await turSatiri(t1)).durum, await yeri(t1)]).toEqual(['VOID', { turNo: 1, yer: 1 }]);
+    expect((await seferSatiri(s.id)).durum).toBe('ACIK');
+    const t2 = await karar(s.id, 'yer-2');
+    expect(await yeri(t2)).toEqual({ turNo: 1, yer: 2 }); // boşalan yer yeniden verilmez
+    await kapat(t2, 20);
+    const sf = await seferSatiri(s.id);
+    expect([sf.durum, sf.bitenTur]).toEqual(['BITTI', 1]);
+  });
+
+  it.each([true, false])('T6 · son yer VOID olunca sefer o geçişte BITTI; kancasız kalıp eski kuralla ACIK kalır (kancalı=%s)', async (kancali) => {
+    kaliplar = [denemeKalibi(), kancali ? yerKalibi() : cagriKalibi()];
+    const s = (await svc.seferAc(UID, 'X02', 'en')).sefer;
+    const t1 = await karar(s.id, 'son-1');
+    await kapat(t1, 20);
+    canliFiyat = { sembol: 'BTCUSDT', fiyat: C(20).open, zamanMs: simdi - 500 };
+    const t2 = (await svc.turAcSunucu({ seferId: s.id, karar: {}, idemKey: 'son-2' })).tur.id;
+    simdi += 30_000;
+    canliFiyat = { sembol: 'BTCUSDT', fiyat: C(20).open, zamanMs: simdi - 500 };
+    await svc.kararVer(UID, t2, { karar: { yon: 'UP' } });
+    expect((await seferSatiri(s.id)).durum).toBe('ACIK');
+    await svc.voidEt(t2, VOID_NEDENI, {}, new Date(simdi));
+    expect((await seferSatiri(s.id)).durum).toBe(kancali ? 'BITTI' : 'ACIK');
   });
 });

@@ -29,6 +29,8 @@
  */
 import type { SkTrainKapatan, SkTrainSeferDurum, SkTrainTurDurum } from '@prisma/client'
 
+import { turYeriAta } from './tur.atama'
+
 import { HttpError } from '../../core/types/error'
 import type { Mum } from '../market/klines.service'
 import { dolardanP1x } from '../sk-cekirdek/para.rules'
@@ -233,6 +235,20 @@ export interface TrainKalibi<K, S> {
   ac(sabitler: DersSabitleri, karar: K, canli: CanliFiyat | null): KalipAcilisi<S>
   ilerlet(sabitler: DersSabitleri, tur: TurGorunumu<K, S>, kapanmisMumlar: readonly Mum[]): KalipAdimi<S>
   kararVer?(sabitler: DersSabitleri, tur: TurGorunumu<K, S>, karar: unknown, canli: CanliFiyat | null, simdiMs: number): KalipAdimi<S>
+  /**
+   * Blok 517 A3 (KARAR-NOTU-517 §2 · KUYRUK 24): tur yeri. Tanımlıysa motor,
+   * karar adımından sonra ve yazımdan önce (DB: sefer kilidi altında), tur
+   * henüz yer almamışsa ve yeni durum `sayildiMi` ise, seferin aynı kalıptaki
+   * turlarından sıradaki `{turNo, yer}`i `durumVerisi.turYeri`ne yazar
+   * (`tur.atama.ts` › `turYeriAta`). Kalıp saf kalır.
+   */
+  readonly turYeri?: { boyu(sabitler: DersSabitleri): number; sayildiMi(durumVerisi: S): boolean }
+  /**
+   * Blok 517 A3: sefer tamam mı — motor terminal geçişte (VOID DÂHİL) sorar;
+   * tanımlıysa `bitenTur ≥ hedefTur` kuralının yerini alır (`seferSonu` önce).
+   * Turlar: aynı seferin aynı kalıptaki turları, sıra sırasıyla, geçiş sonrası hâl.
+   */
+  seferTamamMi?(turlar: readonly { durum: TrainTurDurumu; durumVerisi: S }[], sabitler: DersSabitleri): boolean
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -394,7 +410,9 @@ export class BellekTurMotoru {
     tur.kapatan = kapatan
     tur.sonuc = adim.sonuc ?? null
     const sefer = this.seferler.get(tur.seferId)!
-    if (adim.durum === 'VOID') return tur
+    const tamamMi = this.kalip(tur.kalip).seferTamamMi
+    // Blok 517 A3: kancalı kalıpta VOID de sefer bitişini değerlendirir (DB `yaz` ile hizalı).
+    if (adim.durum === 'VOID' && !tamamMi) return tur
     if (adim.durum === 'KAPANDI') {
       tur.netP1x = adim.netP1x!
       sefer.bakiyeP1x += adim.netP1x!
@@ -403,7 +421,10 @@ export class BellekTurMotoru {
     // TS-K: DB ile hizalı (TS-1 farkı 1) — sefer durumu yalnız ACIK'tan değişir.
     if (sefer.durum !== 'ACIK') return tur
     if (adim.seferSonu) sefer.durum = adim.seferSonu
-    else if (sefer.hedefTur !== null && sefer.bitenTur >= sefer.hedefTur) sefer.durum = 'BITTI'
+    else if (tamamMi) {
+      const kardes = [...this.turlar.values()].filter((t) => t.seferId === sefer.id && t.kalip === tur.kalip)
+      if (tamamMi(kardes, sefer.sabitler)) sefer.durum = 'BITTI'
+    } else if (sefer.hedefTur !== null && sefer.bitenTur >= sefer.hedefTur) sefer.durum = 'BITTI'
     return tur
   }
 
@@ -442,7 +463,13 @@ export class BellekTurMotoru {
       throw new TrainHatasi('MARKET_OFFLINE', 'Live price is stale')
     }
     const sefer = this.seferler.get(tur.seferId)!
-    const adim = kalip.kararVer(sefer.sabitler, this.gorunum(tur), karar, canli, simdi)
+    let adim = kalip.kararVer(sefer.sabitler, this.gorunum(tur), karar, canli, simdi)
+    if (kalip.turYeri) {
+      // Blok 517 A3: DB motoru ile aynı nokta (adım sonrası, yazım öncesi); bellek motoru tek iş parçacıklı.
+      const kardes = [...this.turlar.values()].filter((t) => t.seferId === tur.seferId && t.kalip === tur.kalip && t.id !== tur.id)
+      const k = { boyu: kalip.turYeri.boyu(sefer.sabitler), sayildiMi: kalip.turYeri.sayildiMi }
+      adim = { ...adim, durumVerisi: turYeriAta(k, tur.durumVerisi, adim.durumVerisi, kardes.map((t) => t.durumVerisi)) }
+    }
     const sonra = this.uygula(tur, adim, 'OYUNCU')
     if (!sonra.oyuncuKarari) {
       sonra.oyuncuKarari = true

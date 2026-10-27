@@ -58,6 +58,7 @@ import {
   type TurGorunumu,
 } from '../kalip.arayuz'
 import { KararGovdesiSemasi } from '../train.schema'
+import { gecerliTurYeri, turTamamMi, yerleriCoz, type TurYeri } from '../tur.atama'
 
 // ─── Ders sabitleri (pilot :395 · :402-403 · :399; kaynak izi `kaynak-izi/kayit.json`) ──
 
@@ -242,6 +243,17 @@ export interface CagriDurumu {
   dogrulandi: boolean | null
   /** Kırılım mumundan sonra işlenen kapanmış mum sayısı (pilot `e.after`). */
   sonraki: number
+  /**
+   * Blok 517 A3: karar anında motorun verdiği yer (sefer = tek tur → `turNo` 1,
+   * `yer` 1…ROUND). Bir kez yazılır; sonradan VOID olsa da yerinde kalır.
+   * Yok = karar verilmemiş ya da A3 öncesi kayıt.
+   */
+  turYeri?: TurYeri | null
+}
+
+/** Pilot `counted` (:436): seçim var ve SEÇİLMEDİ değil (GEÇ de sayılır). */
+export function cagriSayildiMi(dv: CagriDurumu): boolean {
+  return dv.secim !== null && dv.secim !== 'YOK'
 }
 
 // ─── Pilot hesabı (fill :458 · beP :609) ────────────────────────────────────
@@ -352,6 +364,15 @@ export const cagriKalibi: TrainKalibi<CagriAcilisi, CagriDurumu> = {
     return { durum: 'ACIK', dolumlar, durumVerisi: { ...dv, secim, secimMs: simdiMs, giris, adet } }
   },
 
+  turYeri: { boyu: (s) => cagriSabitleri(s).tur, sayildiMi: cagriSayildiMi },
+
+  // Blok 517 A3: sefer = ROUND yer verilmiş ve hepsi terminal (VOID yer dâhil; KUYRUK 24).
+  seferTamamMi(turlar, sabitler) {
+    const boyu = cagriSabitleri(sabitler).tur
+    const yerler = yerleriCoz(turlar, (t) => gecerliTurYeri(t.durumVerisi.turYeri), (t) => cagriSayildiMi(t.durumVerisi), boyu)
+    return turTamamMi(turlar.map((t, i) => ({ turYeri: yerler[i]!, terminal: TERMINAL_TUR_DURUMLARI.has(t.durum) })), 1, boyu)
+  },
+
   ilerlet(sabitler, tur, kapanmisMumlar): KalipAdimi<CagriDurumu> {
     const c = cagriSabitleri(sabitler)
     const k = tur.karar
@@ -454,14 +475,15 @@ export interface CagriTurOzeti {
  * Bu sefere bu sembolde yeni çağrı açılabilir mi?
  *  · karar bekleyen çağrı yok (pilot `S.call`: aynı anda TEK çağrı, sembolden bağımsız)
  *  · sembolde puanlanmakta olan çağrı yok (pilot `busy`; SEÇİLMEDİ de puanlanırken meşgul)
- *  · seferde sayılan karar < ROUND (pilot turu = ROUND seçimli çağrı, `counted` :425 =
- *    VOID olmayan ve SEÇİLMEDİ olmayan; sonrakiler yeni sefer)
+ *  · seferde YER VERİLMİŞ çağrı < ROUND (Blok 517 A3 · KUYRUK 24): karar verilmiş çağrı
+ *    sonradan VOID olsa da yerini tutar, yeri yeniden verilmez; yeri yazılmamış eski
+ *    kayıt seçimiyle sayılır (göç yok). Sonrakiler yeni sefer.
  */
 export function cagriAcilabilirMi(sabitler: DersSabitleri, turlar: readonly CagriTurOzeti[], sembol: string, simdiMs: number): boolean {
   const c = cagriSabitleri(sabitler)
   const aktif = turlar.some((t) => t.durum === 'BEKLIYOR' && t.durumVerisi.secim === null && simdiMs < t.durumVerisi.sonKararMs)
   const mesgul = turlar.some((t) => t.sembol === sembol && !TERMINAL_TUR_DURUMLARI.has(t.durum))
-  const karar = turlar.filter((t) => t.durum !== 'VOID' && t.durumVerisi.secim !== null && t.durumVerisi.secim !== 'YOK').length
+  const karar = turlar.filter((t) => gecerliTurYeri(t.durumVerisi.turYeri) !== null || cagriSayildiMi(t.durumVerisi)).length
   return !aktif && !mesgul && karar < c.tur
 }
 

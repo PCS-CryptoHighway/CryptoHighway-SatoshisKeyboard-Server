@@ -1,5 +1,12 @@
 # DURUM — Server
 
+## 2026-10-27 · Blok 517 · A3 — tur ataması (KUYRUK 24) + P03 bağı · dal `sk-517-a2`, worktree `../Server-512` · Opus 5.5 · orkestra local_77fe0be9
+- **Kod:** `sk-train/tur.atama.ts` (saf: `siradakiTurYeri` en büyük verilenden · `turYeriniYaz` yaz-bir-kez · `yerleriCoz` eski kayda sanal yer · `turUyeleri` · `turTamamMi` · `siraninTuru` · motor kancası `turYeriAta`). `TrainKalibi`ye isteğe bağlı `turYeri` + `seferTamamMi` (U5: `KalipEki` değil). DB `kararVerIc`: yer `kilitle` ALTINDA, `adimEkle` sonrası `yaz` öncesi; `yaz`: kancalı kalıpta VOID de sefer bitişini değerlendirir. İkiz `BellekTurMotoru.kararVer/uygula` aynı noktalar. P03 `cagri.ts`: `CagriDurumu.turYeri`, `cagriSayildiMi`, kapı «yer verilmiş (VOID dâhil)», sefer = ROUND yer + hepsi terminal. P04 `bolge.ts` → `siraninTuru` (birebir).
+- **Nottan bilinçli fark:** yer alan seçim = pilot `counted` (P03:436 `choice!=null && choice!=='none'`) → **GEÇ de sayılır**; notun «GIR/BEKLE» ifadesi notun kendi genel kuralıyla (§2 «seçim var ve none değil») çelişiyordu, bugünkü kapı da GEÇ'i sayıyor (davranış korunur).
+- **Değişen çivi:** `sk-train-kalip-p03` kapı testi eski kusuru (VOID karar yerini boşaltır) bekliyordu → `false` (KUYRUK 24'ün kendisi).
+- **Hedefli (izole DB):** Train 20 süit **714/714** + `sk-details-acik` 41/41 · `tsc` 0. Yeni: `sk-train-tur-atama` (T1–T4 + nöbet), p03 A3 (T5–T7 bellek), `sk-train-tur` A3 (T6/T7 DB).
+- **Mutasyon** (aynı betik, `T` süzgeci): **10/10** (T1–T7, T4b nöbet, T6/T7 iki motor ayrı). İlk koşuda T2/T7 mutantları derlenmiyordu (✕ yok → KAÇTI sayıldı, sahte yakalama yok) → derlenir biçimde yeniden yazıldı.
+
 ## 2026-10-27 · Blok 517 · A2 — forceOrder işçisi + okuyucu · dal `sk-517-a2`, worktree `../Server-512`, taban **237aa983** · Opus 5.5 · orkestra local_77fe0be9
 - **Kod:** `sk-train/zorunlu-akis.kayit.ts` (saf: ayrıştırma, anahtarlar, YAZ/KAPAT Lua, kapsam + kaynak kuralı) · `workers/sk-zorunlu-akis.worker.ts` (`ZorunluAkisDinleyici`: kapsam = başarılı yazım, bekletilmiş `redis` kapanışı yeni açılıştan önce, sessizlik 10 sn nabız, mesajsız soket düşer, 1,5 sn×fails ≤ 15 sn, 10 → 5 dk soğuma, ≥ 60 sn canlı sıfırlar) · `sk-train/zorunlu-akis.okuyucu.ts` (`akisOku`) · `run-worker.ts` tek satır · bayrak `SK_LIQ_STREAM_ENABLED` «KAPALI DOĞAR».
 - **Hedefli (izole DB, Redis açıkça 6380):** `sk-train-zorunlu-akis` 20/20 + `sk-bayrak-kapisi` + `sk-bayrak-tohumu` → 3 süit **29/29** · `tsc` 0.

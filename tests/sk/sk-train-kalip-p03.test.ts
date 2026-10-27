@@ -466,7 +466,9 @@ describe('T · tur = ROUND seçimli çağrı; SEÇİLMEDİ sayılmaz; gap → VO
     const dort = [1, 2, 3, 4].map(() => bitti('GIR', 'KAPANDI'));
     expect(cagriAcilabilirMi(S, [...dort, bitti('YOK', 'KACIRILDI_GECERLI')], 'SOLUSDT', 1e9)).toBe(true);
     expect(cagriAcilabilirMi(S, [...dort, bitti('GEC', 'KAPANDI')], 'SOLUSDT', 1e9)).toBe(false);
-    expect(cagriAcilabilirMi(S, [...dort, bitti('BEKLE', 'VOID')], 'SOLUSDT', 1e9)).toBe(true); // VOID sayılmaz (pilot valid() :424)
+    // Blok 517 A3 (KUYRUK 24): karar verilmiş çağrı sonradan VOID olsa da yerini tutar → 6. çağrı açılmaz.
+    // Eski hâl (pilot valid() :424, VOID düşer → yer yeniden verilir) kusurdu.
+    expect(cagriAcilabilirMi(S, [...dort, bitti('BEKLE', 'VOID')], 'SOLUSDT', 1e9)).toBe(false);
   });
 
   it('gap: kırılım mumu veride yoksa (pilot evaluate :446) tur VOID; bakiye/seri yok', () => {
@@ -534,5 +536,74 @@ describe('U · uç işleyicileri', () => {
     });
     expect(ikinci!.id).toBe(r.tur!.id);
     expect(r.m.turlar.size).toBe(1);
+  });
+});
+
+// ─── Blok 517 A3 · tur yeri (KARAR-NOTU-517 §2 · KUYRUK 24) — bellek motoru ──
+
+describe('A3 · P03 tur yeri (bellek motoru; DB eşi sk-train-tur.test.ts)', () => {
+  const KARARLI = ['v01-gir-yukari-tuttu', 'v02-bekle-asagi-dogrulandi', 'v03-bekle-kapanis-iceride', 'v04-bekle-hacim-yetersiz', 'v05-gec-karsi-olgu', 'v07-son-60-sn-kapanis-siniri', 'v08-gir-geri-dondu-zarar'];
+  const yer = (t: BellekTur | null | undefined) => (t?.durumVerisi as CagriDurumu | undefined)?.turYeri ?? null;
+  /** Çağrıyı aç + oyuncu kararı; dönüş: karar verilmiş tur ve kalan mumlar. */
+  function kararli(id: string, m: BellekTurMotoru, seferId: string) {
+    const sc = sen(id);
+    const r = kos(sc, m, seferId);
+    expect(r.tur).not.toBeNull();
+    expect(yer(r.tur)).toBeNull(); // T7: açılışta yer yok
+    saatAyarla(sc.secim.zamanMs!);
+    const canli: CanliFiyat = { sembol: sc.sembol, fiyat: sc.saniyeler[sc.saniyeler.length - 1]![1], zamanMs: sc.secim.zamanMs! };
+    cagriKarariIsle(m, r.tur!.id, { karar: { secim: sc.secim.kalip } }, canli);
+    return { tur: m.turlar.get(r.tur!.id)!, sonra: r.sonra };
+  }
+  const bitir = (m: BellekTurMotoru, x: { tur: BellekTur; sonra: Mum[] }) => {
+    saatAyarla(x.sonra[x.sonra.length - 1]!.closeTime + 1);
+    return m.mumlariIsle(x.tur.id, x.sonra);
+  };
+  const ozet = (m: BellekTurMotoru, seferId: string) => [...m.turlar.values()].filter((t) => t.seferId === seferId) as unknown as CagriTurOzeti[];
+
+  it('T7 · karar anında turYeri yazılır, VOID\'de değişmez; T5 · VOID yer tutar → 6. çağrı açılmaz; T6 · 4 KAPANDI + 1 VOID yer → BITTI', () => {
+    const m = yeniMotor();
+    const s = m.seferAc({ userId: 'u1', dersId: 'P03', icerikSurumu: 1, baslangicP1x: C.size * 100, hedefTur: cagriSeferHedefi(S), sabitler: S });
+    const ilk = kararli(KARARLI[0]!, m, s.id);
+    expect(yer(ilk.tur)).toEqual({ turNo: 1, yer: 1 });
+    m.voidEt(ilk.tur.id, 'gap'); // karar verilmiş çağrı sonradan VOID (pilot evaluate :446)
+    expect([m.turlar.get(ilk.tur.id)!.durum, yer(m.turlar.get(ilk.tur.id))]).toEqual(['VOID', { turNo: 1, yer: 1 }]);
+    const yerler: unknown[] = [];
+    for (const id of KARARLI.slice(1, 5)) {
+      const x = kararli(id, m, s.id);
+      yerler.push(yer(x.tur));
+      expect(m.seferler.get(s.id)!.durum).toBe('ACIK');
+      bitir(m, x);
+    }
+    expect(yerler).toEqual([2, 3, 4, 5].map((y) => ({ turNo: 1, yer: y })));
+    const sf = m.seferler.get(s.id)!;
+    expect([sf.durum, sf.bitenTur]).toEqual(['BITTI', 4]); // bitenTur < hedefTur ama 5 yer verildi
+    expect(cagriAcilabilirMi(S, ozet(m, s.id), 'BTCUSDT', 1e15)).toBe(false);
+  });
+
+  it('T6 · son yer VOID olunca sefer o geçişte BITTI; kancasız kalıp eski kuralla (VOID sefer bitirmez)', () => {
+    for (const kancali of [true, false]) {
+      const kalip = kancali ? cagriKalibi : { ...cagriKalibi, seferTamamMi: undefined };
+      const m = new BellekTurMotoru({ saat: () => SAAT.t, tazeMs: TAZE_MS, kaliplar: [kalip] });
+      const s = m.seferAc({ userId: 'u1', dersId: 'P03', icerikSurumu: 1, baslangicP1x: C.size * 100, hedefTur: cagriSeferHedefi(S), sabitler: S });
+      for (const id of KARARLI.slice(0, 4)) bitir(m, kararli(id, m, s.id));
+      const son = kararli(KARARLI[4]!, m, s.id);
+      expect(m.seferler.get(s.id)!.durum).toBe('ACIK');
+      m.voidEt(son.tur.id, 'gap');
+      expect([kancali, m.seferler.get(s.id)!.durum]).toEqual([kancali, kancali ? 'BITTI' : 'ACIK']);
+    }
+  });
+
+  it('T5 · eski kayıt (yer yazılmamış, seçim var) yer verilmiş sayılır; SEÇİLMEDİ sayılmaz', () => {
+    const dv = (x: Partial<CagriDurumu>): CagriDurumu => ({
+      acildiMs: 0, sonKararMs: 60_000, kirilimFiyati: 1, secim: null, secimMs: null, giris: null, adet: null,
+      kirilimKapanisi: null, kirilimHacmi: null, dogrulandi: null, sonraki: 0, ...x,
+    });
+    const t = (secim: CagriDurumu['secim'], durum: CagriTurOzeti['durum'], turYeri?: { turNo: number; yer: number }): CagriTurOzeti => ({ sembol: 'SOLUSDT', durum, durumVerisi: dv({ secim, turYeri }) });
+    const eski = [t('GIR', 'KAPANDI'), t('BEKLE', 'VOID'), t('GEC', 'KAPANDI'), t('YOK', 'KACIRILDI_GECERLI')];
+    expect(cagriAcilabilirMi(S, [...eski, t('GIR', 'KAPANDI', { turNo: 1, yer: 4 })], 'BTCUSDT', 1e9)).toBe(true);
+    expect(cagriAcilabilirMi(S, [...eski, t('GIR', 'KAPANDI', { turNo: 1, yer: 4 }), t('BEKLE', 'VOID', { turNo: 1, yer: 5 })], 'BTCUSDT', 1e9)).toBe(false);
+    expect(cagriKalibi.seferTamamMi!([...eski, t('GIR', 'KAPANDI', { turNo: 1, yer: 4 }), t('BEKLE', 'VOID', { turNo: 1, yer: 5 })], S)).toBe(true);
+    expect(cagriKalibi.seferTamamMi!([...eski, t('GIR', 'ACIK', { turNo: 1, yer: 4 })], S)).toBe(false);
   });
 });

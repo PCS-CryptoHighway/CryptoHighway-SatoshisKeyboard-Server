@@ -49,6 +49,7 @@ import {
   type TurGorunumu,
 } from '../kalip.arayuz'
 import { TurAcGovdesiSemasi } from '../train.schema'
+import { siraninTuru } from '../tur.atama'
 
 // ─── Sabitler (pilot :242 aynen; kaynak izi `kaynak-izi/kayit.json`) ─────────
 
@@ -530,7 +531,7 @@ function bolgeKilitle(s: BolgeSabitDegerleri, k: BolgeKarari, canli: CanliFiyat 
   if (!j.ok) throw kararHatasi('Zone rejected', { neden: j.neden, gap: j.gap, wAtr: j.wAtr, dAtr: j.dAtr })
   const n = k.baglam.n
   return {
-    id: k.id, n, round: Math.ceil(n / BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger), y0: d.y0, y1: d.y1, side: j.side,
+    id: k.id, n, round: siraninTuru(n, BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger), y0: d.y0, y1: d.y1, side: j.side,
     atr: k.baglam.atr, lockT: kilitMs, lockP: canli.fiyat, wAtr: j.wAtr, dAtr: j.dAtr, turns: j.turns, st: 'wait',
   }
 }
