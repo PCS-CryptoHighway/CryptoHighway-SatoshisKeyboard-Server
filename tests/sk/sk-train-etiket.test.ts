@@ -117,6 +117,29 @@ const ONAY_155: Record<string, string> = {
   'p03.girseydin': '34f81e546241',
 };
 
+/**
+ * Blok 531 · Onay 156 (`DENETIM-TR-ONAY-156-2026-10-28.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 16 P04 satırı
+ * `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12] ile mühürlü (ters kural).
+ */
+const ONAY_156: Record<string, string> = {
+  'p04.durum.eval': 'cce9557b28ab',
+  'p04.durum.broken': '081d35b03654',
+  'p04.durum.flat': '67c63ad1cecd',
+  'p04.durum.expired': 'b75664cd8211',
+  'p04.taraf.S': '24b78212621c',
+  'p04.taraf.R': '9aaf0a535536',
+  'p04.ret.MAXZ': '786422d1f756',
+  'p04.ret.FIYATI_KAPSIYOR': 'b4af0efd7194',
+  'p04.ret.FIYATA_YAKIN': 'd99975eaa4b0',
+  'p04.ret.TUR_DOLU': '169d84dadcd3',
+  'p04.ciz': 'c43e33c54571',
+  'p04.dokun': 'ff7aca880f40',
+  'p04.kalanSure': 'af75657f416b',
+  'p04.donus': '08c4b5f7e4f0',
+  'p04.izliyor': 'e9666a17d636',
+  'p04.bolge': 'b32a084b7d9c',
+};
+
 describe('E · train i18n etiketleri (S-train-etiket)', () => {
   it.each(Object.entries(BEKLENEN))('%s: EN + TR dolu, yer tutucu sayısı %i, iki dilde aynı', (k, n) => {
     expect([k, typeof EN[k], typeof TR[k]]).toEqual([k, 'string', 'string']);
@@ -139,6 +162,14 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     const defter: string[] = manifest.i18n.onaysiz.tr;
     expect(Object.keys(ONAY_155).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 156: 16 P04 TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_156).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_156);
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_156).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('yasak sözcük yok: LOCKED/QUIZ/TRAIN STREAK (KARAR 60/61) · simulated/stale/bayat (canlı dil)', () => {

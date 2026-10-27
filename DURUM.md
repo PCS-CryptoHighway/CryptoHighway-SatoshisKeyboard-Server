@@ -1,5 +1,8 @@
 # DURUM — Server
 
+## 2026-10-28 · Onay 156 — 16 P04 bölge TR satırı onaylandı (Blok 531) · orkestra local_e5bc54a4
+- `DENETIM-TR-ONAY-156-2026-10-28.md` (başka göz, Fable): 16/16 ONAY, 0 DÜZELT → `index.json › i18n.onaysiz.tr` boş; `sk-train-etiket` ONAY_156 sha256[:12] mührü + ters kural; `soz-374.defter.ts` notu. Hedefli: etiket · soz-374 · rol-366 · tohum-ayna · boards-onaysiz 110/110.
+
 ## 2026-10-27 · Blok 532 · P03 `turYeri` · ders kartı `sunucuAcar` · P04 `bolge` görünür durum (iOS 530 sözleşme açığı + DEVIR-531) · dal `sk-532-turyeri`, worktree `../Server-532`, taban **1d1e4ba5** (`origin/sk`) · Opus 5.5 · orkestra local_e5bc54a4 · **iniş orkestranın**
 - **1 · P03:** `turYeri` kancası cagri'ye Blok 517 A3'te zaten bağlıydı (ölçüldü: `cagri.ts` `turYeri: {boyu, sayildiMi: cagriSayildiMi}`; GEÇ de sayılır, YOK sayılmaz). Eksik olan istemci yüzüydü → `cagriGorunurDurum`: `turYeri {turNo, yer}` (motorun yazdığı yer, `gecerliTurYeri`); seçimsiz/karar bekleyen çağrı ve A3 öncesi kayıt **null**. `CagriGorunurDurumSemasi` (strict).
 - **2 · sunucuAcar — ölçüm EVET:** P05 turunu sunucu açar (`sunucu.isleri.ts` P05 → `turAcSunucu`, oyuncu isteği 400 «P05 rounds open from a live flag»). Aynı ölçümle P02 (sinyal teklifi) ve P03 (kırılım çağrısı) da sunucu açar. `KalipEki.sunucuAcar(sabitler)` → ders kartı (`/dersler`, `/dersler/:id`, Home `bugununDersi`) `sunucuAcar: boolean`. P05 yüklemi `p05IsaretDersiMi` (`SERIES`+`SYMS` sabitleri) = sunucu işinin ders seçimiyle tek kaynak. Gerçek dersler: P02/P03/P05 true, P01/P04/P06/P07/P08 false.

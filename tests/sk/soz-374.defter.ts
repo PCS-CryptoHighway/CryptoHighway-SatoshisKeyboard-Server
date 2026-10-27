@@ -46,4 +46,6 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // `index.json › i18n.onaysiz.tr`de bekledi. Onay 155 (`DENETIM-TR-ONAY-155-2026-10-27.md`, başka göz): 15 ONAY + 2 DÜZELT
 // (p03.puan · p03.almadigin; baytlar okuyanın önerisi) → 17 satır listeden çıktı; mühür `sk-train-etiket` (onaylı bayt
 // sha); defter yine boş.
+// Blok 531 (iOS TI-3d P04 bölge kartı): `train:p04.*` 16 TR satırı yazıldı ve `onaysiz.tr`de bekledi. Onay 156
+// (`DENETIM-TR-ONAY-156-2026-10-28.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 16 satır listeden çıktı; mühür `sk-train-etiket`; defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
