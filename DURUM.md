@@ -1,6 +1,6 @@
 # DURUM — Server
 
-## 2026-10-27 · Blok 493 · KARAR 57 (f) — SK hata mesajları «forge» → Quantum Reforge / reforge KEYS · dal `Server-reforge-493`, worktree `../Server-reforge-493`, taban **e4628115** · Opus 5.5 · orkestra local_3220ed26 · **`sk`ye BİRLEŞMEDİ · Onay 146 bekliyor**
+## 2026-10-27 · Blok 493 · KARAR 57 (f) — SK hata mesajları «forge» → Quantum Reforge / reforge KEYS · dal `Server-reforge-493`, worktree `../Server-reforge-493`, taban **e4628115** · Opus 5.5 · orkestra local_3220ed26 · **onay 146 ✅ (44/44, DÜZELT 0) · `sk`ye ff indi 5ed44190**
 - `sk-klavye/kusanma.service.ts` TRIAL_ENDED «gone back to the Quantum Reforge» · `sk-efsane/efsane.service.ts` NO_WEIGHT «a keyboard's reforge KEYS». `quantum-reforge-adi` Q6: sk-* HttpError/ret mesajlarında çıplak forge 0 (rota yolu süzülür), 2 bayt sabit, vakum. Mutasyon elle 2/2 kırmızı + kontrol yeşil.
 - Kanıt: `quantum-reforge-adi` + `sk-efsane` + `sk-kusanma` + `sk-terminal-klavye` **314/314** · Python nöbetleri 10/10 yeşil. Kapsam dışı ölçülen (yazılmadı): `refinement.service.ts` «Quantum Forge» (CH 1.3) · `season/kavsak.katalog.ts` FORGE ROUTE · `kanit-raflari.katalog.ts` FORGE MARK · `app/site.route.ts` «gear gets forged» · seed `packdefinition` «First forge provisions» · `game.seed` «You forge them into one».
 
