@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ORS «revealed» = «açıklanan» — mutasyon koşumu (Blok 506 · KUYRUK 4 · DERSLER KARAR 16 · 2026-10-27).
 
-Nöbet: `tests/sk/ors-soz-506.test.ts` (S1 bayt · S2 rol i18n + ⓘ · D1 onay defteri) ve ORS baytını çivileyen
+Nöbet: `tests/sk/ors-soz-506.test.ts` (S1 bayt · S2 rol i18n + ⓘ · D1 onay 152 mührü) ve ORS baytını çivileyen
 `tr-onay-206` + `tr-dilim-166`. Her R mutasyonu bir kuralı bozar → nöbet KIRMIZI; K mutasyonları kontroldür →
 YESIL kalmalı. Eşleşmeyen değiştirme "UYGULANMADI" yazar ve karne kırmızıdır. Yedek önce diske (`*.MUTYEDEK`).
 
@@ -36,7 +36,8 @@ MUTASYONLAR = [
      '"adalet.tutmuyor_one": "{{p1}} / {{p2}} açıklanan', '"adalet.tutmuyor_one": "{{p1}} / {{p2}} görünen'),
     ("R6", "KIRMIZI", "S2 · ⓘ forge zarı «açığa çıkar» der", FORGE_TR, "20 atıştan sonra tohum açıklanır", "20 atıştan sonra tohum açığa çıkar"),
     ("R7", "KIRMIZI", "S1 · EN donus değişir", ORS_EN, '"Seed reveals in"', '"Seed opens in"'),
-    ("R8", "KIRMIZI", "D1 · defterden bir satır düşer", MANIFEST, '    "ors:adalet.donus",\n', ""),
+    ("R8", "KIRMIZI", "D1 · onaylı satır deftere geri girer", MANIFEST,
+     '"onaysiz": {\n   "tr": []', '"onaysiz": {\n   "tr": ["ors:adalet.tutuyor_one"]'),
     ("K1", "YESIL", "kontrol · tohumsuz «reveal» (manip) başka söz", MANIP_TR, "ertesi açar.", "ertesi gösterir."),
 ]
 

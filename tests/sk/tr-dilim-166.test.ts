@@ -212,10 +212,9 @@ describe('Blok 166 · C — çoğul', () => {
 
   it('C4 TR `_one` satırları Blok 204 okudu (§E 8/8 ONAY), Blok 206 defterden çıkardı; `_other` hiç defterde değil', () => {
     // 166'da yazanın satırıydı (KARAR 81) → defterdeydi; taze okuma `DENETIM-TR-ONAY-4-2026-10-12` §E.
-    // Blok 506 (KUYRUK 4): ORS tutuyor/tutmuyor TR'si yeni baytta («açıklanan atış»); `_one`/`_other` onay 152'ye dek
-    // defterde — adlı istisna, onay okuması satırları çıkarınca bu süzgeç boşa düşer (`ors-soz-506` D1).
-    const B506 = ['ors:adalet.tutuyor', 'ors:adalet.tutmuyor'].flatMap((gk) => [`${gk}_one`, `${gk}_other`]);
-    const d: string[] = man.onaysiz.tr.filter((s: string) => !B506.includes(s));
+    // Blok 506 (KUYRUK 4): ORS tutuyor/tutmuyor TR'si yeni baytta («açıklanan atış»); onay 152 (7/7) satırları defterden
+    // çıkardı → B506 adlı istisnası kaldırıldı (`ors-soz-506` D1 onaylı bayt mührü).
+    const d: string[] = man.onaysiz.tr;
     const bir = Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_one`);
     expect(bir.filter((b) => d.includes(b))).toEqual([]);
     expect(Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);
