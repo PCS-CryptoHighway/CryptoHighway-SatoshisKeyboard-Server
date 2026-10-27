@@ -192,12 +192,12 @@ describe('KANIT RAFLARI NÖBETİ', () => {
       expect(raf.esik).toBe(canliSabit(raf.esikDosyasi, raf.esikSembolu));
     });
 
-    it('FORGE MARK eşiği = canlı STANDARD_MAX (Paragon +0)', () => {
+    it('REFORGE MARK eşiği = canlı STANDARD_MAX (Paragon +0)', () => {
       const raf = KANIT_RAFLARI.find(r => r.kod === 'forge_mark')!;
       expect(raf.esik).toBe(canliSabit(raf.esikDosyasi, raf.esikSembolu));
     });
 
-    it('FORGE MARK eşiği DETERMİNİSTİK bölgede — calcBaseChance orada 100 döner', () => {
+    it('REFORGE MARK eşiği DETERMİNİSTİK bölgede — calcBaseChance orada 100 döner', () => {
       const kaynak = kaynakOku('src/features/refinement/refinement.service.ts');
       expect(kaynak).toMatch(/if\s*\(\s*level\s*<\s*STANDARD_MAX\s*\)\s*return\s+100/);
     });
@@ -355,7 +355,7 @@ describe('KANIT RAFLARI NÖBETİ', () => {
       }
     });
 
-    it('FORGE MARK ölçülmemiş olarak işaretlidir (P1X musluğu sunucuda yok)', () => {
+    it('REFORGE MARK ölçülmemiş olarak işaretlidir (P1X musluğu sunucuda yok)', () => {
       const forge = KANIT_RAFLARI.find(r => r.kod === 'forge_mark')!;
       expect(forge.gunSayisi).toBeNull();
     });
