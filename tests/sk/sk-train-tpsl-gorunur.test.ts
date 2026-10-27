@@ -209,9 +209,11 @@ let simdi = 0;
 let canli: Record<string, CanliFiyat | null> = {};
 let seriler: Record<string, Mum[]> = {};
 let getirSayisi = 0;
+let getirPatlar = false;
 const mumKaynagi: MumKaynagi = {
   async getir(sembol, aralik, bas, limit) {
     getirSayisi += 1;
+    if (getirPatlar) throw new Error('kaynak düştü (test)');
     await new Promise((r) => setImmediate(r)); // eşzamanlı istekler gerçekten üst üste binsin
     return (seriler[`${sembol}|${aralik}`] ?? []).filter((m) => m.openTime >= bas).slice(0, limit);
   },
@@ -279,6 +281,7 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     canli = { BTCUSDT: CANLI_P01 };
     seriler = { 'BTCUSDT|15m': MUMLAR_15M };
     getirSayisi = 0;
+    getirPatlar = false;
     turServisiniKur(new TurServisi(ortam())); // her test temiz memo
   });
 
@@ -379,6 +382,12 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     // memo sonucu = tur açılışının ATR'si (aynı kapanmış mumlar, birebir)
     const tur = (await request(app).post(`/sk/train/sefer/${s.id}/tur`).set('Authorization', tok).send({ kalip: 'tp-sl-tur', karar: { tpAtr: 1, slAtr: 1 } })).body.data;
     expect(tur.karar.atr).toBe(a.body.data.atr.deger);
+    // hata dönen Promise memoda kalmaz (aynı sınır, temiz süreç): ilk istek 500, kaynak dönünce 200 + ATR
+    turServisiniKur(new TurServisi(ortam()));
+    getirPatlar = true;
+    expect((await al(`/sk/train/sefer/${s.id}/onizleme`)).status).toBe(500);
+    getirPatlar = false;
+    expect((await al(`/sk/train/sefer/${s.id}/onizleme`)).body.data.atr).toEqual(a.body.data.atr);
     // sonraki 15m sınırı: yeni anahtar → yeniden çekilir
     getirSayisi = 0;
     simdi += 15 * 60_000;
