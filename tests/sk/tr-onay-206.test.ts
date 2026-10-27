@@ -48,8 +48,9 @@ describe('Blok 206 · O — §E onaysız defter', () => {
     ['arcade', 'tahta.tur', '{{p1}} tur'],
     ['boards', 'puan', '{{p1}} puan'],
     ['ors', 'adalet.atis', '{{p1}} atış'],
-    ['ors', 'adalet.tutuyor', '{{p1}} / {{p2}} açık atış tutuyor ✓'],
-    ['ors', 'adalet.tutmuyor', '{{p1}} / {{p2}} açık atış tutuyor ✗'],
+    // Blok 506: iki ORS satırı «açık atış» → «açıklanan atış» (tek söz); onay 4'ün okuduğu cümlenin yalnız sıfatı değişti, onay 152 okur.
+    ['ors', 'adalet.tutuyor', '{{p1}} / {{p2}} açıklanan atış tutuyor ✓'],
+    ['ors', 'adalet.tutmuyor', '{{p1}} / {{p2}} açıklanan atış tutuyor ✗'],
     ['ors', 'merdiven.seviye', '{{p1}} seviye'],
     ['train', 'p02.olcum', '{{p1}} işlemde açılır · şu an {{p2}}/{{p3}}'],
   ];

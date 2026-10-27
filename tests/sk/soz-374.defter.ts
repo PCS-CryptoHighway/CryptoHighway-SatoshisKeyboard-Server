@@ -37,4 +37,15 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // onay okuması satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`paket-zar-481` D1).
 // Onay 124 (`DENETIM-TR-ONAY-124-SERVER-WEB-481-ZAR-2026-10-26.md`, başka göz): 9/9 ONAY, 0 DÜZELT → üç satır listeden
 // çıktı; mühür `paket-zar-481` D1'de (onaylı bayt sha); defter yine boş.
-export const SOZ_374_I18N_ONAYSIZ: string[] = [];
+// Blok 506 (KUYRUK 4, KARAR 16 · tek söz): ORS adalet kartında «revealed» TR'si «açığa çıkan / açık atış / açılması» →
+// «açıklanan / açıklanması» (ⓘ forge + web ile tek söz); yedi satır yazıldı (yazan onaylamaz, KARAR 81 c). Onay 152
+// (başka göz) satırları buradan ve `index.json › i18n.onaysiz.tr`den aynı commit'te çıkarır (`ors-soz-506` D1).
+export const SOZ_374_I18N_ONAYSIZ: string[] = [
+  'ors:adalet.bekliyor',
+  'ors:adalet.donus',
+  'ors:adalet.hicyok',
+  'ors:adalet.tutmuyor_one',
+  'ors:adalet.tutmuyor_other',
+  'ors:adalet.tutuyor_one',
+  'ors:adalet.tutuyor_other',
+];

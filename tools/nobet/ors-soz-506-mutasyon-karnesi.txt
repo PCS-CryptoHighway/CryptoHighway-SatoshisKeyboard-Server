@@ -1,0 +1,12 @@
+M0    taban                                    bekle=YESIL   sonuc=YESIL  Tests:       36 passed, 36 total
+R1    S1/S2 · bekliyor «açığa çıkan»a döner    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 34 passed, 36 total
+R2    S1/S2 · donus «açılmasına» döner         bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 34 passed, 36 total
+R3    S1/S2 · hicyok «açığa çıkan»a döner      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 34 passed, 36 total
+R4    S1/S2 · tutuyor_other «açık atış»a döner bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 33 passed, 36 total
+R5    S1 · tutmuyor_one başka söz der          bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       3 failed, 33 passed, 36 total
+R6    S2 · ⓘ forge zarı «açığa çıkar» der      bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       1 failed, 35 passed, 36 total
+R7    S1 · EN donus değişir                    bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 34 passed, 36 total
+R8    D1 · defterden bir satır düşer           bekle=KIRMIZI sonuc=KIRMIZI  TUTTU  Tests:       2 failed, 34 passed, 36 total
+K1    kontrol · tohumsuz «reveal» (manip) başka söz bekle=YESIL   sonuc=YESIL    TUTTU  Tests:       36 passed, 36 total
+M0'   geri alındı, taban                        bekle=YESIL   sonuc=YESIL  Tests:       36 passed, 36 total
+TUTTU 9/9 · KACIRDI 0 · UYGULANMADI 0

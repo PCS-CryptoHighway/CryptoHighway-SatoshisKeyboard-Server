@@ -201,8 +201,8 @@ describe('Blok 166 · C — çoğul', () => {
       ['arcade:tahta.tur', { p1: 1, count: 1 }, '1 tur'],
       ['boards:puan', { p1: 1, count: 1 }, '1 puan'],
       ['ors:adalet.atis', { p1: 1, count: 1 }, '1 atış'],
-      ['ors:adalet.tutuyor', { p1: 1, p2: 1, count: 1 }, '1 / 1 açık atış tutuyor ✓'],
-      ['ors:adalet.tutmuyor', { p1: 2, p2: 3, count: 3 }, '2 / 3 açık atış tutuyor ✗'],
+      ['ors:adalet.tutuyor', { p1: 1, p2: 1, count: 1 }, '1 / 1 açıklanan atış tutuyor ✓'],
+      ['ors:adalet.tutmuyor', { p1: 2, p2: 3, count: 3 }, '2 / 3 açıklanan atış tutuyor ✗'],
       ['ors:merdiven.seviye', { p1: 1, count: 1 }, '1 seviye'],
       ['train:p02.olcum', { p1: 1, p2: 0, p3: 1, count: 1 }, '1 işlemde açılır · şu an 0/1'],
       ['train:p02.olcum', { p1: 5, p2: 2, p3: 5, count: 5 }, '5 işlemde açılır · şu an 2/5'],
@@ -212,7 +212,10 @@ describe('Blok 166 · C — çoğul', () => {
 
   it('C4 TR `_one` satırları Blok 204 okudu (§E 8/8 ONAY), Blok 206 defterden çıkardı; `_other` hiç defterde değil', () => {
     // 166'da yazanın satırıydı (KARAR 81) → defterdeydi; taze okuma `DENETIM-TR-ONAY-4-2026-10-12` §E.
-    const d: string[] = man.onaysiz.tr;
+    // Blok 506 (KUYRUK 4): ORS tutuyor/tutmuyor TR'si yeni baytta («açıklanan atış»); `_one`/`_other` onay 152'ye dek
+    // defterde — adlı istisna, onay okuması satırları çıkarınca bu süzgeç boşa düşer (`ors-soz-506` D1).
+    const B506 = ['ors:adalet.tutuyor', 'ors:adalet.tutmuyor'].flatMap((gk) => [`${gk}_one`, `${gk}_other`]);
+    const d: string[] = man.onaysiz.tr.filter((s: string) => !B506.includes(s));
     const bir = Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_one`);
     expect(bir.filter((b) => d.includes(b))).toEqual([]);
     expect(Object.keys(COGUL_BEKLENEN).map((gk) => `${gk}_other`).filter((b) => d.includes(b))).toEqual([]);

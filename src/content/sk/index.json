@@ -64,7 +64,15 @@
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "ors:adalet.bekliyor",
+    "ors:adalet.donus",
+    "ors:adalet.hicyok",
+    "ors:adalet.tutmuyor_one",
+    "ors:adalet.tutmuyor_other",
+    "ors:adalet.tutuyor_one",
+    "ors:adalet.tutuyor_other"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
