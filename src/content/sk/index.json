@@ -4,10 +4,10 @@
   "nobet": "tools/nobet/sk_i18n_parite_guard.py",
   "kaynak": "IOS/CryptoHighway/Localization/{en,tr}.lproj/Localizable.strings › sk.*",
   "kaynakIzi": {
-   "commit": "07948ab5790f434ddd7ba615691d0db62ab70f2c",
-   "dal": "07948ab5",
+   "commit": "5a6d6c376c58287c70ba3760d383899cd4137d02",
+   "dal": "origin/sk",
    "kirli": false,
-   "tarih": "2026-10-22"
+   "tarih": "2026-10-27"
   },
   "yon": "tohum iOS → Server (bir kez); sonra Server → iOS (I-A1 ayna.py --i18n) · sk-core · RN",
   "bicim": {
@@ -29,7 +29,7 @@
   "serverDogumlu": [
    "train"
   ],
-  "anahtar": 1044,
+  "anahtar": 1061,
   "grup": {
    "bar": 9,
    "deneme": 22,
@@ -58,13 +58,31 @@
    "caravan": 7,
    "ors": 88,
    "paket": 63,
-   "train": 63
+   "train": 80
   },
   "bekleyen": {
    "tr": []
   },
   "onaysiz": {
-   "tr": []
+   "tr": [
+    "train:p03.gir",
+    "train:p03.bekle",
+    "train:p03.gec",
+    "train:p03.secim",
+    "train:p03.secimYok",
+    "train:p03.izliyor",
+    "train:p03.aralikTepe",
+    "train:p03.aralikDip",
+    "train:p03.ortHacim",
+    "train:p03.puan",
+    "train:p03.sart",
+    "train:p03.sart.evet",
+    "train:p03.sart.hayir",
+    "train:p03.tuttu",
+    "train:p03.geriDondu",
+    "train:p03.almadigin",
+    "train:p03.girseydin"
+   ]
   },
   "cogul": {
    "arcade:tahta.oyuncu": "p1",
@@ -1175,6 +1193,24 @@
     ],
     "tr": [
      "%@"
+    ]
+   },
+   "train:p03.ortHacim": {
+    "en": [
+     "%@"
+    ],
+    "tr": [
+     "%@"
+    ]
+   },
+   "train:p03.puan": {
+    "en": [
+     "%1$@",
+     "%2$@"
+    ],
+    "tr": [
+     "%1$@",
+     "%2$@"
     ]
    },
    "train:yol.rozet.a11y": {
