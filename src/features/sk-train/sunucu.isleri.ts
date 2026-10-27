@@ -43,7 +43,7 @@ import {
   type CagriDurumu,
   type KirilimIzleyici,
 } from './kalip/cagri';
-import { p05BeklemeBitisi, p05IsaretAra, type P05Kurulum } from './kalip/tp-sl-tur';
+import { p05BeklemeBitisi, p05IsaretAra, p05IsaretDersiMi, type P05Kurulum } from './kalip/tp-sl-tur';
 import { sonHazirMumMs, sonKapanmisMumlar, type MumKaynagi } from './mum.service';
 import { p02KapanistaIsle, type TrainSinyalBildirici } from './sinyal.service';
 import { motorOku, type TurServisi } from './tur.service';
@@ -155,7 +155,7 @@ export class TrainSunucuIsleri {
   private async p05(an: Date, sonuc: SunucuIsiSonucu): Promise<void> {
     const t = an.getTime();
     for (const d of await this.dersler('tp-sl-tur')) {
-      if (!('SERIES' in d.sabitler) || !('SYMS' in d.sabitler)) continue; // P05 (işaret dersi); P01 oyuncu açar
+      if (!p05IsaretDersiMi(d.sabitler)) continue; // P05 (işaret dersi); P01 oyuncu açar
       const iv = metin(d.sabitler, 'IV');
       const hazir = sonHazirMumMs(iv, t);
       if (this.p05Son.get(d.id) === hazir) continue;

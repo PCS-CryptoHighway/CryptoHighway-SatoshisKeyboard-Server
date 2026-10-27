@@ -294,7 +294,7 @@ describe('K · tablo ↔ içerik (KARAR 35 a · EK-1 §2 T4/T5)', () => {
 describe('P · satın alınamaz (nöbet)', () => {
   // TRAIN-MIMARI-NOTU §3.4 — oyun uçlarının tam kümesi. Satın alma / claim / kilit açtırma ucu YOK (bilerek).
   const SOZLESME_UCLARI = [
-    'get /dersler', 'get /dersler/:id', 'get /home', 'get /ilerleme', 'get /sefer/:id', 'get /sinyaller', 'get /yollar',
+    'get /dersler', 'get /dersler/:id', 'get /home', 'get /ilerleme', 'get /sefer/:id', 'get /sefer/:id/onizleme', 'get /sinyaller', 'get /yollar', // onizleme: Blok 528 salt okur uç
     'post /dersler/:id/sefer', 'post /sefer/:id/tur', 'post /tur/:id/karar',
   ];
   const YASAK_ITHAL = /(?:^|\/)(?:iap|payment|purchase|subscription|store|storekit|topup|top-up|caravan|sk-h2o|h2o|reklam|ad-ssv|marketplace|sk-paket|paket|cuzdan\.service)(?:[./]|$)/i;

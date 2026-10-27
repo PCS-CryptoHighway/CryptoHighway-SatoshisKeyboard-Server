@@ -48,7 +48,7 @@ import type { Dil } from '../sk-ilerleme/ilerleme.metin.tr';
 import { etkinSeri } from '../sk-ilerleme/seri.service';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { bitenDeneyimMi } from './kalip.arayuz';
-import { trainKalipKaydi } from './kalip.kayit';
+import { sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { P02TeklifSemasi, girisGecikmesiMs, kisiselSureOzeti } from './kalip/sinyal-seferi';
 import { KOSUL_ANAHTARI, ODUL_ANAHTARI, USTALIK_ANAHTARI, YOL_ANAHTARI, odulYaz, rozetKazanildiMi } from './odul';
 import { TRAIN_ODUL_OLAYLARI, odulSatiri, odulTablosu, type OdulTablosu } from './odul.okuyucu';
@@ -274,6 +274,7 @@ export function dersKarti(
     kaynakIzleri: [...new Set(Object.values(d.sabitler).map((s) => s.kaynakIzi))].sort(),
     oyuncuDurumu,
     kosul,
+    sunucuAcar: sunucuAcarMi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
   });
 }
 

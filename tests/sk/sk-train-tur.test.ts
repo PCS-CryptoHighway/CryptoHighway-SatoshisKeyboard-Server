@@ -890,7 +890,7 @@ describe('U · /sk/train uçları', () => {
     expect(r.body.data.map((d: { id: string }) => d.id)).toEqual(['X01', 'X02', 'X04', 'X06']);
     expect(r.body.data[0]).toEqual({
       id: 'X01', baslik: 'Test lesson X01', vaat: 'Two rounds on BTC, 15m candles', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'deneme-yolu',
-      sure: { aralik: '15m', tur: 2 }, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null,
+      sure: { aralik: '15m', tur: 2 }, kaynakIzleri: ['BK69CW0G', 'EPPPYHXV', 'MAVJMJWV', 'UCT88WB1'], oyuncuDurumu: 'acik', kosul: null, sunucuAcar: false,
     });
     expect(r.body.data[2]).toMatchObject({ id: 'X04', oyuncuDurumu: 'kilitli', kosul: 'Finish “Test lesson X01” in Test path to open — a loss counts too' });
     const tr = await request(app).get('/sk/train/dersler?yol=deneme-yolu').set('Authorization', tok).set('Accept-Language', 'tr-TR');

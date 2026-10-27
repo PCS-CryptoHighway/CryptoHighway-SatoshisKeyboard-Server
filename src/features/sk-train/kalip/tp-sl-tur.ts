@@ -142,6 +142,15 @@ export const TP_SL_ATR_GECMISI = ATR_GECMISI
 const TP_SL_DERSLERI = ['P01', 'P05'] as const
 export type TpSlDersi = (typeof TP_SL_DERSLERI)[number]
 
+/**
+ * Blok 532: işaret dersi mi (turu sunucu açar: canlı 15m işareti → BEKLIYOR tur)? Ders SABİTLERİNDEN:
+ * işaret kuralının sabitleri `SERIES` + `SYMS` (P05); yoksa oyuncu açar (P01 `POST /sefer/:id/tur`).
+ * Sunucu işinin ders seçimi (`sunucu.isleri.ts` › P05) ve ders kartının `sunucuAcar`ı aynı yüklem.
+ */
+export function p05IsaretDersiMi(s: DersSabitleri): boolean {
+  return 'SERIES' in s && 'SYMS' in s
+}
+
 type Yon = 1 | -1
 
 // ─── KÜÇÜK YARDIMCILAR ──────────────────────────────────────────────────────

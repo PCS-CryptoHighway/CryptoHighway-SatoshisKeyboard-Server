@@ -199,6 +199,12 @@ export const DersKartiDtoSemasi = z
     oyuncuDurumu: z.enum(OYUNCU_DERS_DURUMLARI),
     /** Kilitliyse açılma koşulu (tek satır, KARAR 15). */
     kosul: z.string().nullable(),
+    /**
+     * Blok 532: bu dersin turunu oyuncu değil SUNUCU açar (canlı olay: P02 sinyal teklifi, P03 kırılım
+     * çağrısı, P05 işaret). Kalıp kaydından türer (`kalip.kayit.ts` › `sunucuAcarMi`); istemci hesaplamaz —
+     * true ise süren tur yokken de sefer ritmini sürdürür (yeni turu ancak sorarak görür).
+     */
+    sunucuAcar: z.boolean(),
   })
   .strict();
 
@@ -391,6 +397,67 @@ export const TpSlGorunurDurumSemasi = z
   })
   .strict();
 export type TpSlGorunurDurum = z.infer<typeof TpSlGorunurDurumSemasi>;
+
+/** Blok 532 · `tur.atama.ts` yeri: `turNo` ≥ 1, `yer` 1…tur boyu. Yalnız SAYILAN kayıt yer alır. */
+export const TurYeriSemasi = z.object({ turNo: z.number().int().min(1), yer: z.number().int().min(1) }).strict();
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `cagri` (P03). `turYeri` = karar verilmiş (GIR · BEKLE · GEC) çağrının
+ * seferdeki yeri (Blok 517 A3, karar anında bir kez yazılır, VOID olsa da kalır); seçimsiz/karar bekleyen
+ * çağrıda ve A3 öncesi kayıtta null → istemci `ROUND n/…` sayacını `tur.sira`dan DEĞİL buradan okur.
+ */
+export const CagriGorunurDurumSemasi = z
+  .object({
+    secim: z.enum(['GIR', 'BEKLE', 'GEC', 'YOK']).nullable(),
+    sonKararMs: ms,
+    puanlanan: z.number().int().min(0),
+    puanMumu: z.number().int().min(1),
+    dogrulandi: z.boolean().nullable(),
+    turYeri: TurYeriSemasi.nullable(),
+  })
+  .strict();
+export type CagriGorunurDurum = z.infer<typeof CagriGorunurDurumSemasi>;
+
+/** P04 bölge durumları (pilot kodları): wait BEKLİYOR · eval PUANLANIYOR · held TUTTU · broken KIRILDI · flat TEPKİSİZ · expired SINANMADI. */
+export const BOLGE_DURUMLARI = ['wait', 'eval', 'held', 'broken', 'flat', 'expired'] as const;
+
+/**
+ * `TurDto.gorunurDurum` — kalıp `bolge` (P04). Alan adları kalıbın iç kaydı `Bolge`nin adlarıdır
+ * (pilot adları). `bitisMs` = `lockT + EXPIRE` yalnız `wait`te (sınanmazsa SINANMADI olacağı an);
+ * öteki durumlarda null. `touchT` (ilk değiş) · `resT` (sonuç anı) · `closes` (puanlanan 5m kapanış)
+ * olmadıysa null. `turYeri` = turun en son çizilen bölgesinin yeri (`siraninTurYeri(n, 3)`).
+ */
+export const BolgeGorunurDurumSemasi = z
+  .object({
+    bolgeler: z.array(
+      z
+        .object({
+          id: z.string().min(1),
+          n: z.number().int().min(1),
+          round: z.number().int().min(1),
+          y0: fiyat,
+          y1: fiyat,
+          side: z.enum(['S', 'R']),
+          st: z.enum(BOLGE_DURUMLARI),
+          turns: z.number().int().min(0),
+          lockT: ms,
+          bitisMs: ms.nullable(),
+          touchT: ms.nullable(),
+          resT: ms.nullable(),
+          closes: z.number().int().min(0).nullable(),
+        })
+        .strict(),
+    ),
+    turYeri: TurYeriSemasi.nullable(),
+  })
+  .strict();
+export type BolgeGorunurDurum = z.infer<typeof BolgeGorunurDurumSemasi>;
+
+/**
+ * Blok 532 · P04 çizim reddi (`POST /sefer/:id/tur`, 400): mevcut hata zarfı
+ * `{status, message, code: 'INVALID_DECISION', details}`; `details.neden` makinece okunur kod.
+ */
+export const BOLGE_RET_NEDENLERI = ['MAXZ', 'FIYATI_KAPSIYOR', 'FIYATA_YAKIN', 'TUR_DOLU'] as const;
 
 /** `GET /sefer/:id/onizleme` sorgusu (P01): kaydırıcı seçimi; verilmezse ders sabiti `TP_SL_VARSAYILAN`. */
 export const OnizlemeSorgusuSemasi = z

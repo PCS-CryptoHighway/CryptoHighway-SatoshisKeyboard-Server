@@ -48,6 +48,12 @@ import { acikSinyaller, type TrainSinyalBildirimi } from '../../src/features/sk-
 import { TrainSunucuIsleri, sinyalPushMetni } from '../../src/features/sk-train/sunucu.isleri';
 import { kalipSuresi, seferSonu, trainHome, trainIlerleme } from '../../src/features/sk-train/ilerleme.service';
 import { resetDatabase } from '../utils/resetDatabase';
+import express from 'express';
+import request from 'supertest';
+import errorMiddleware from '../../src/core/middlewares/error';
+import { sunucuAcarMi } from '../../src/features/sk-train/kalip.kayit';
+import { p05IsaretDersiMi } from '../../src/features/sk-train/kalip/tp-sl-tur';
+import { BOLGE_RET_NEDENLERI, BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi } from '../../src/features/sk-train/train.schema';
 
 const KOK = path.join(__dirname, '../..');
 const DERS_DIZINI = path.join(KOK, 'src/content/sk/train/dersler');
@@ -112,7 +118,34 @@ describe('E · KalipEki bağları (TS-1b B2/B4/B8 · B9 · T4)', () => {
     expect(k.siradakiOlayMs!(sabitler('P06'), { startAt: 1_000, ivMs: 60_000, n: 4, endAt: 999_999, B: { fills: [1, 2] } })).toBe(121_000);
   });
   it('P03 görünür durum (B9): seçim · son karar · puanlanan / puan mumu (istemci hesaplamaz)', () => {
-    expect(ek('cagri').gorunurDurum!(sabitler('P03'), gor('ACIK', { secim: 'BEKLE', sonKararMs: 7, sonraki: 2, dogrulandi: null }))).toEqual({ secim: 'BEKLE', sonKararMs: 7, puanlanan: 2, puanMumu: 5, dogrulandi: null });
+    expect(ek('cagri').gorunurDurum!(sabitler('P03'), gor('ACIK', { secim: 'BEKLE', sonKararMs: 7, sonraki: 2, dogrulandi: null }))).toEqual({ secim: 'BEKLE', sonKararMs: 7, puanlanan: 2, puanMumu: 5, dogrulandi: null, turYeri: null });
+  });
+  it('Blok 532 · P03 turYeri: motorun yazdığı yer aynen döner (yalnız karar verilmiş çağrı); seçimsiz/karar bekleyen/bozuk yer null', () => {
+    const g = (dv: Record<string, unknown>) => CagriGorunurDurumSemasi.parse(ek('cagri').gorunurDurum!(sabitler('P03'), gor('ACIK', { sonKararMs: 7, sonraki: 0, dogrulandi: null, ...dv })));
+    expect(g({ secim: 'GIR', turYeri: { turNo: 1, yer: 4 } }).turYeri).toEqual({ turNo: 1, yer: 4 });
+    expect(g({ secim: 'GEC', turYeri: { turNo: 1, yer: 5 } }).turYeri).toEqual({ turNo: 1, yer: 5 });
+    expect(g({ secim: 'YOK' }).turYeri).toBeNull(); // seçimsiz dolan çağrı tura sayılmaz
+    expect(g({ secim: null }).turYeri).toBeNull(); // karar bekliyor
+    expect(g({ secim: 'BEKLE', turYeri: { turNo: 0, yer: 1 } }).turYeri).toBeNull(); // geçersiz yer uydurulmaz
+    expect(() => CagriGorunurDurumSemasi.parse({ ...g({ secim: 'GIR', turYeri: { turNo: 1, yer: 1 } }), fazla: 1 })).toThrow(); // strict
+  });
+  it('Blok 532 · P04 görünür durum: iç kaydın adları, n sırası; bitisMs yalnız wait (= lockT + EXPIRE); yoksa null; turYeri en son bölgenin yeri', () => {
+    const z = (n: number, st: string, ek_: Record<string, unknown> = {}) => ({
+      id: `b${n}`, n, round: Math.ceil(n / 3), y0: 100 + n, y1: 101 + n, side: n % 2 ? 'S' : 'R', atr: 2, lockT: 1_000 * n, lockP: 99, wAtr: 0.5, dAtr: 0.3, turns: n - 1, st, ...ek_,
+    });
+    const EXPIRE = sabitler('P04').EXPIRE!.deger as number;
+    const g = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [z(5, 'eval', { touchT: 5_500, touchP: 1, touchOpen: 5_000, closes: 2, best: 0.4 }), z(4, 'wait')] })));
+    expect(g).toEqual({
+      bolgeler: [
+        { id: 'b4', n: 4, round: 2, y0: 104, y1: 105, side: 'R', st: 'wait', turns: 3, lockT: 4_000, bitisMs: 4_000 + EXPIRE, touchT: null, resT: null, closes: null },
+        { id: 'b5', n: 5, round: 2, y0: 105, y1: 106, side: 'S', st: 'eval', turns: 4, lockT: 5_000, bitisMs: null, touchT: 5_500, resT: null, closes: 2 },
+      ],
+      turYeri: { turNo: 2, yer: 2 },
+    });
+    const bitti = BolgeGorunurDurumSemasi.parse(ek('bolge').gorunurDurum!(sabitler('P04'), gor('KAPANDI', { bolgeler: [z(6, 'expired', { resT: 6_000 + EXPIRE }), z(3, 'held', { touchT: 3_100, closes: 1, resT: 3_900 })] })));
+    expect(bitti.bolgeler.map((b) => [b.n, b.st, b.bitisMs, b.resT])).toEqual([[3, 'held', null, 3_900], [6, 'expired', null, 6_000 + EXPIRE]]);
+    expect(bitti.turYeri).toEqual({ turNo: 2, yer: 3 });
+    expect(ek('bolge').gorunurDurum!(sabitler('P04'), gor('ACIK', { bolgeler: [] }))).toEqual({ bolgeler: [], turYeri: null });
   });
   it('P02 koşul (T4 · EP3G0FAK) = karnenin `dusukDusus` alanı: BITTI ve en derin düşüş ≤ DD_OK', () => {
     const tur = (net: number, bakiye: number) => ({ durum: 'KAPANDI', oyuncuKarari: true, netP1x: net, sonuc: { riskYuzde: 2, bakiyeSonrasiP1x: bakiye, ucretP1x: 10, brutP1x: net + 10, neden: 'TP', gecikmeMs: 1000 } }) as Herhangi;
@@ -420,6 +453,26 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(await prisma.skTrainTur.count()).toBe(0);
   });
 
+  it('Blok 532 · ders kartı `sunucuAcar` = kalıp kaydından (P02 sinyal · P03 kırılım · P05 işaret); oyuncunun açamadığı derslerle aynı küme', async () => {
+    simdi = Date.parse('2026-10-01T12:00:10Z');
+    const kartlar = await svc.dersler(UID, 'en');
+    const harita = Object.fromEntries(kartlar.map((d) => [d.id, d.sunucuAcar]));
+    expect(harita).toEqual({ P01: false, P02: true, P03: true, P04: false, P05: true, P06: false, P07: false, P08: false });
+    for (const id of Object.keys(harita)) expect([id, (await svc.ders(UID, id, 'en')).sunucuAcar]).toEqual([id, harita[id]]);
+    // aynı yüklem: sunucu işinin P05 ders seçimi ve dersKarti (Home)
+    for (const id of Object.keys(harita)) expect([id, sunucuAcarMi(trainKalipKaydi().find((k) => k.id === DERSLER[id].kalip), sabitler(id))]).toEqual([id, harita[id]]);
+    expect([p05IsaretDersiMi(sabitler('P05')), p05IsaretDersiMi(sabitler('P01'))]).toEqual([true, false]);
+    const { SERIES, SYMS } = sabitler('P05');
+    expect([p05IsaretDersiMi({ SERIES: SERIES! }), p05IsaretDersiMi({ SYMS: SYMS! })]).toEqual([false, false]); // iki sabit birlikte
+    // sunucuAcar ⇔ oyuncunun tur açma isteği "sunucu açar" reddi (gövde geçerli olsa da)
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 84000, zamanMs: simdi - 500 } };
+    for (const id of ['P02', 'P03', 'P05']) {
+      const { sefer } = await svc.seferAc(UID, id, 'en');
+      const h = await hata(() => svc.turAc(UID, sefer.id, { kalip: DERSLER[id].kalip, karar: id === 'P05' ? { secim: 'gir' } : {} }));
+      expect([id, h.kod, /not (from a |on )request/.test(h.message)]).toEqual([id, 'INVALID_DECISION', true]);
+    }
+  });
+
   it('P01: ATR sunucuda ölçülür (500 kapanmış 15m, Wilder = vektör); istemci ATR gönderemez; defter 6 ondalık, iç durum tam', async () => {
     const V = VEKTOR('p01.json');
     const v = V.vakalar.find((x: Herhangi) => x.ad === 'p01-tp-1x1x');
@@ -467,6 +520,22 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect(z1.map((z: Herhangi) => z.id)).toEqual(['bolge-anahtar-1', 'bolge-anahtar-2']);
     // istemci bağlam gönderemez
     expect((await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim, baglam: { mumlar5m: [] } } }))).kod).toBe('INVALID_DECISION');
+    // Blok 532: turun görünür durumu = iki bölge, iç kayıttan; yer = en son bölge (1. tur, 2. yer)
+    const g = BolgeGorunurDurumSemasi.parse(b.tur.gorunurDurum);
+    expect(g.bolgeler.map((z) => [z.id, z.n, z.round, z.y0, z.y1, z.side, z.st, z.lockT, z.bitisMs])).toEqual(
+      z1.map((z: Herhangi) => [z.id, z.n, z.round, z.y0, z.y1, z.side, z.st, z.lockT, z.st === 'wait' ? z.lockT + BOLGE_SABITLERI.EXPIRE.deger : null]),
+    );
+    expect(g.turYeri).toEqual({ turNo: 1, yer: 2 });
+    expect(BolgeGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum)).toEqual(g);
+    // Blok 532: çizim reddi → 400 INVALID_DECISION + details.neden (mevcut hata zarfı)
+    const ret = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: { a: c2.kilitFiyat - 20, b: c2.kilitFiyat + 20, dokunus: false } } }, 'bolge-anahtar-ret'));
+    expect([ret.kod, ret.http, ret.ayrinti?.neden]).toEqual(['INVALID_DECISION', 400, 'FIYATI_KAPSIYOR']);
+    expect(BOLGE_RET_NEDENLERI).toContain(ret.ayrinti?.neden);
+    const a_ = express();
+    a_.get('/p', (_q, _r, next) => next(ret));
+    a_.use(errorMiddleware);
+    const r = await request(a_).get('/p');
+    expect([r.status, r.body.code, r.body.details?.neden]).toEqual([400, 'INVALID_DECISION', 'FIYATI_KAPSIYOR']);
   });
 
   it('P07: tur sunucuda kurulur (oyuncu kararı değil) → kilit → KILIT_SN sonra gerçek defterle dolum; istemci defter gönderemez; 3 turda BITTI + karne puanı', async () => {
@@ -762,5 +831,33 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     const olay = sc.pilot.olay;
     expect([tur.durum, tur.oyuncuKarari, k.yon, k.seviye, k.kirilimMumMs]).toEqual(['BEKLIYOR', false, olay.dir, olay.level, olay.candleT]);
     expect(motorOku(tur.sonucJson).acilisAniMs).toBe(olay.t); // pilotun olay anı = kırılımı gösteren ilk canlı saniye
+  });
+
+  it('Blok 532 · P03 turYeri uçtan uca: açılan çağrıda null; oyuncu seçince {1,1} (sefer DTO\'sunda da)', async () => {
+    const V = VEKTOR('p03.json');
+    const sc = V.senaryolar.find((x: Herhangi) => x.id === 'v01-gir-yukari-tuttu');
+    seriler = { [`${sc.sembol}|15m`]: sc.mumlar.map(mum) };
+    simdi = sc.kirilimMumMs + 10_000;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: sc.saniyeler[0][1], zamanMs: simdi - 500 } };
+    const { sefer } = await svc.seferAc(UID, 'P03', 'en');
+    const w = isler();
+    let son: [number, number] | null = null;
+    for (const [t, p] of sc.saniyeler as Array<[number, number]>) {
+      if (t < sc.kirilimMumMs + 6_000) continue;
+      simdi = t;
+      canli = { [sc.sembol]: { sembol: sc.sembol, fiyat: p, zamanMs: t } };
+      if ((await w.tikle(new Date(t))).p03) {
+        son = [t, p];
+        break;
+      }
+    }
+    expect(son).not.toBeNull();
+    const acik = (await svc.sefer(UID, sefer.id)).turlar[0]!;
+    expect(CagriGorunurDurumSemasi.parse(acik.gorunurDurum)).toMatchObject({ secim: null, turYeri: null });
+    simdi = son![0] + 1_000;
+    canli = { [sc.sembol]: { sembol: sc.sembol, fiyat: son![1], zamanMs: simdi - 200 } };
+    const t = await svc.kararVer(UID, acik.id, { karar: { secim: 'GIR' } });
+    expect(CagriGorunurDurumSemasi.parse(t.gorunurDurum)).toMatchObject({ secim: 'GIR', turYeri: { turNo: 1, yer: 1 } });
+    expect(CagriGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum).turYeri).toEqual({ turNo: 1, yer: 1 });
   });
 });

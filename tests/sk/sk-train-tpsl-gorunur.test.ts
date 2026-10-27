@@ -183,9 +183,9 @@ describe('Ö · p01Onizleme (tur açılmadan; canlı fiyat + kapanmış 15m Wild
 // ═══ K · öteki kalıplar ═══════════════════════════════════════════════════
 
 describe('K · öteki kalıplar davranış değiştirmez', () => {
-  it('gorunurDurum yalnız cagri · tasfiye · tp-sl-tur; onizleme yalnız tp-sl-tur', () => {
+  it('gorunurDurum yalnız bolge (Blok 532) · cagri · tasfiye · tp-sl-tur; onizleme yalnız tp-sl-tur', () => {
     const kayit = trainKalipKaydi();
-    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['cagri', 'tasfiye', 'tp-sl-tur']);
+    expect(kayit.filter((k) => k.gorunurDurum).map((k) => k.id).sort()).toEqual(['bolge', 'cagri', 'tasfiye', 'tp-sl-tur']);
     expect(kayit.filter((k) => k.onizleme).map((k) => k.id)).toEqual(['tp-sl-tur']);
   });
 });

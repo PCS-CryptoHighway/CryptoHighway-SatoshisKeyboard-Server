@@ -343,7 +343,7 @@ describe('H · GET /home', () => {
     expect(HomeDtoSemasi.parse(h)).toEqual(h);
     expect(h.bugununDersi).toEqual({
       id: 'PA2', baslik: 'PA2 lesson', vaat: 'v', kalip: 'tp-sl-tur', tur: 'KARAR', yol: 'yol-a',
-      sure: { aralik: '15m', tur: 10 }, kaynakIzleri: ['MAVJMJWV', IZ], oyuncuDurumu: 'devam', kosul: null,
+      sure: { aralik: '15m', tur: 10 }, kaynakIzleri: ['MAVJMJWV', IZ], oyuncuDurumu: 'devam', kosul: null, sunucuAcar: false,
     });
     expect(h.sayaclar).toEqual({ bitenDers: 1, karneOrtalamasi: null, dailyStreak: 1 });
     expect(h.nabiz).toEqual({ bekleyenKarne: 1, acikSinyal: 1 });

@@ -71,7 +71,7 @@ import { redisCanliFiyat, sembolTabani, type CanliFiyatKaynagi } from './canli.f
 import { binancePerpKaynagi, markAraligi, perpGirdisi, type PerpKaynagi } from './perp.kaynak';
 import { trainIcerigi, type TrainIcerigi } from './icerik.yukleyici';
 import { ustalikDurumu } from './ilerleme.service';
-import { trainKalipKaydi } from './kalip.kayit';
+import { sunucuAcarMi, trainKalipKaydi } from './kalip.kayit';
 import { zilMetni } from './zil.metni';
 import { turYeriAta } from './tur.atama';
 import {
@@ -224,6 +224,11 @@ export interface KalipEki {
    * kararsız biterse kaçırma türü HATA (görüldü) / GEÇERLİ (görülmedi). P02 aynı izi `GET /sinyaller`de yazar.
    */
   gorulebilir?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>, simdiMs: number): boolean;
+  /**
+   * Blok 532: bu dersin turunu SUNUCU açar (canlı olay; oyuncunun `POST /sefer/:id/tur`u 400).
+   * Ders kartında `sunucuAcar` olarak gider; istemci tur yokken de sefer ritmini sürdürür.
+   */
+  sunucuAcar?(sabitler: DersSabitleri): boolean;
   /** TS-K · B9: `durumVerisi`nin istemciye görünür kısmı (P03 "puanlanıyor n/5"); yoksa null. */
   gorunurDurum?(sabitler: DersSabitleri, tur: TurGorunumu<unknown, unknown>): Record<string, unknown> | null;
   /**
@@ -622,6 +627,7 @@ export class TurServisi implements HatServisi {
       kaynakIzleri: [...new Set(Object.values(ders.sabitler).map((x) => x.kaynakIzi))].sort(),
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,
+      sunucuAcar: sunucuAcarMi(o.kalip, ders.sabitler),
     } as const;
   }
 

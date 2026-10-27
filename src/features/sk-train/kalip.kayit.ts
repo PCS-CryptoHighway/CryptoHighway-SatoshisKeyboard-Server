@@ -39,6 +39,8 @@ import {
   type Bolge,
   type BolgeTurDurumu,
 } from './kalip/bolge';
+import { gecerliTurYeri, siraninTurYeri } from './tur.atama';
+import { BolgeGorunurDurumSemasi, CagriGorunurDurumSemasi, type BolgeGorunurDurum, type CagriGorunurDurum } from './train.schema';
 import { cagriKalibi, cagriSabitleri, cagriSeferHedefi, cagriTurAcIsle, kopusVoidEdilirMi, type CagriDurumu } from './kalip/cagri';
 import {
   OyuncuTurGovdesiSemasi,
@@ -53,7 +55,7 @@ import {
 } from './kalip/likidite';
 import { p02Ayari, p02Karnesi, sinyalSeferiKalibi, type P02KarneIslemi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
-import { p01KararKur, p01Karne, p01Onizleme, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
+import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import { zamanaYaymaKalibi, zamanaYaymaSiradakiOlayMs, type ZamanaYaymaDurumu } from './kalip/zamana-yayma';
 import type { IstemciTurBaglami, IstemciTurEylemi, KalipEki, KayitliKalip, SeferTurOzeti } from './tur.service';
 
@@ -98,6 +100,8 @@ const tpSlEki: KalipEki = {
     if (dersId === 'P01') return { baslangicP1x: 0, hedefTur: tamsayi(s, 'N'), aralik: metin(s, 'IV'), sembol: metin(s, 'SEMBOL') };
     throw new RangeError(`train: tp-sl-tur dersi değil: ${dersId}`);
   },
+  // Blok 532: P05 turunu sunucu açar (canlı işaret); P01'i oyuncu.
+  sunucuAcar: p05IsaretDersiMi,
   canliSembol: (s, k) => ((k as TpSlKarari).ders === 'P05' ? (k as Extract<TpSlKarari, { ders: 'P05' }>).isaret.sembol : metin(s, 'SEMBOL')),
   // "The first trade that touches TP or SL closes it" (TS-1b kararı): kanıt yalnız işlem kaydı.
   ornekKaynagi: 'islem',
@@ -147,6 +151,8 @@ const p02Eki: KalipEki = {
     const a = p02Ayari(s);
     return { baslangicP1x: a.startP1x, hedefTur: a.total, aralik: a.iv, sembol: a.sym };
   },
+  // Blok 532: P02 teklifini sunucu açar (15m kapanışında canlı sinyal).
+  sunucuAcar: () => true,
   async istemciTurAc() {
     throw gecersiz('P02 rounds open from a live signal, not from a request'); // giriş: POST /tur/:id/karar
   },
@@ -163,18 +169,48 @@ const cagriEki: KalipEki = {
     return { baslangicP1x: 0, hedefTur: cagriSeferHedefi(s), aralik: c.aralik };
   },
   canliSembol: (_s, k) => String((k as { sembol: unknown }).sembol),
+  // Blok 532: çağrıyı sunucu açar (canlı aralık kırılımı).
+  sunucuAcar: () => true,
   async istemciTurAc(b) {
     return cagriTurAcIsle(b.karar); // oyuncu çağrı açamaz → 400; çağrıyı canlı aralık kırılımı açar
   },
   // TS-1b B4: karar penceresinde canlı veri koptu → VOID offline (pilot :511).
   kopusVoidEdilirMi: (_s, tur, simdi, taze) => !taze && kopusVoidEdilirMi(tur as { durum: typeof tur.durum; durumVerisi: CagriDurumu }, simdi),
-  gorunurDurum(s, tur) {
-    const d = tur.durumVerisi as CagriDurumu;
-    return { secim: d.secim, sonKararMs: d.sonKararMs, puanlanan: d.sonraki, puanMumu: cagriSabitleri(s).m, dogrulandi: d.dogrulandi };
-  },
+  gorunurDurum: (s, tur) => cagriGorunurDurum(s, tur.durumVerisi as CagriDurumu),
 };
 
+/**
+ * B9 + Blok 532: P03 görünür durumu. `turYeri` motorun karar anında yazdığı yer (`turYeriAta`;
+ * yalnız GIR/BEKLE/GEC sayılır) — seçimsiz (YOK) ya da karar bekleyen çağrı null.
+ */
+export function cagriGorunurDurum(s: DersSabitleri, d: CagriDurumu): CagriGorunurDurum {
+  return CagriGorunurDurumSemasi.parse({
+    secim: d.secim, sonKararMs: d.sonKararMs, puanlanan: d.sonraki, puanMumu: cagriSabitleri(s).m, dogrulandi: d.dogrulandi,
+    turYeri: gecerliTurYeri(d.turYeri),
+  });
+}
+
 // ─── P04 (bolge) ────────────────────────────────────────────────────────────
+
+/**
+ * Blok 532: P04 açık/kapanmış turdaki bölgelerin oyuncuya görünen hâli (iç kayıt `Bolge`nin adları).
+ * `bitisMs` yalnız `wait`te (`lockT + EXPIRE`, pilot `onPrice` süre kuralı); `turYeri` en son bölgenin
+ * yeri (`siraninTurYeri(n, TUR_BOYU)`). Hesap sunucuda; istemci saymaz.
+ */
+export function bolgeGorunurDurum(s: DersSabitleri, d: BolgeTurDurumu): BolgeGorunurDurum {
+  const expire = bolgeSabitleri(s).EXPIRE;
+  const boyu = BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger;
+  const bolgeler = [...d.bolgeler].sort((a, b) => a.n - b.n);
+  const son = bolgeler[bolgeler.length - 1];
+  return BolgeGorunurDurumSemasi.parse({
+    bolgeler: bolgeler.map((z) => ({
+      id: z.id, n: z.n, round: z.round, y0: z.y0, y1: z.y1, side: z.side, st: z.st, turns: z.turns, lockT: z.lockT,
+      bitisMs: z.st === 'wait' ? z.lockT + expire : null,
+      touchT: z.touchT ?? null, resT: z.resT ?? null, closes: z.closes ?? null,
+    })),
+    turYeri: son ? siraninTurYeri(son.n, boyu) : null,
+  });
+}
 
 const bolgeleri = (dv: unknown): Bolge[] => (dv as BolgeTurDurumu | null)?.bolgeler ?? [];
 
@@ -187,6 +223,8 @@ const bolgeEki: KalipEki = {
    * sayının ROZET_SEFER'e EŞİT olduğu seferde tutar → T4 ömürde bir (KARAR 35 K5).
    */
   kosulTuttu: (s, _turlar, g) => g.bitenSefer === tamsayi(s, 'ROZET_SEFER'),
+  /** Blok 532: turdaki bölgeler + yer (iç durumdan; istemci hesaplamaz). */
+  gorunurDurum: (s, tur) => bolgeGorunurDurum(s, tur.durumVerisi as BolgeTurDurumu),
   /**
    * Oyuncu bir bölge çizer; sunucu turu seçer (açık tur 3 bölgeden azsa ona
    * eklenir, değilse yeni tur) — istemci tur hesabı yapmaz (§3.11). ATR ve
@@ -313,6 +351,14 @@ export const KALIP_BAGLARI: ReadonlyArray<readonly [HerhangiKalip, KalipEki]> = 
   [likiditeKalibi, likiditeEki],
   [tasfiyeKalibi, tasfiyeEki],
 ];
+
+/**
+ * Blok 532: ders kartının `sunucuAcar`ı — kalıp ekinin `sunucuAcar(sabitler)`ı; tanımlı değilse false
+ * (turu oyuncu açar). İstemci kalıp adından türetmez.
+ */
+export function sunucuAcarMi(kalip: Pick<KalipEki, 'sunucuAcar'> | null | undefined, sabitler: DersSabitleri): boolean {
+  return kalip?.sunucuAcar?.(sabitler) === true;
+}
 
 let kayit: readonly KayitliKalip[] | null = null;
 /** Ürün kaydı: her kalıp + bağları (TEK yer). Aynı kimlik iki kez → hata. */

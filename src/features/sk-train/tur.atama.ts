@@ -74,6 +74,16 @@ export function turTamamMi(kayitlar: readonly { turYeri: TurYeri | null; termina
 export const siraninTuru = (n: number, boyu: number): number => Math.ceil(n / boyu);
 
 /**
+ * Blok 532: n'inci kaydın yeri (P04: her kayıt yer alır) → `{ceil(n/boyu), ((n−1) mod boyu)+1}`.
+ * `siradakiTurYeri` ile aynı sıra: n'inci kayıt, n−1 kayıttan sonra verilen yerdir.
+ */
+export function siraninTurYeri(n: number, boyu: number): TurYeri {
+  if (!Number.isSafeInteger(n) || n < 1) throw new RangeError(`sıra geçersiz: ${n}`);
+  if (!Number.isSafeInteger(boyu) || boyu < 1) throw new RangeError(`tur boyu geçersiz: ${boyu}`);
+  return { turNo: siraninTuru(n, boyu), yer: ((n - 1) % boyu) + 1 };
+}
+
+/**
  * Motor kancası (iki motor aynı noktada çağırır: karar adımı eklendikten
  * sonra, yazımdan önce, sefer kilidi altında). Önceki durum yer taşımıyorsa
  * ve yeni durum SAYILIYORSA, kardeşlerin (aynı sefer + aynı kalıp, sıra

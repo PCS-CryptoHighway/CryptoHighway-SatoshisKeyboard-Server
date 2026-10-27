@@ -9,6 +9,7 @@ import {
   gecerliTurYeri,
   siradakiTurYeri,
   siraninTuru,
+  siraninTurYeri,
   turTamamMi,
   turUyeleri,
   turYeriAta,
@@ -81,6 +82,18 @@ describe('T4 · P04 eşdeğer', () => {
   it('siraninTuru(n, 3) = eski ceil(n/3), n = 1…30', () => {
     for (let n = 1; n <= 30; n++) expect([n, siraninTuru(n, 3)]).toEqual([n, Math.ceil(n / 3)]);
     expect([1, 3, 4, 6, 7].map((n) => siraninTuru(n, 3))).toEqual([1, 1, 2, 2, 3]);
+  });
+  it('Blok 532 · siraninTurYeri(n, 3) = n−1 kayıttan sonra siradakiTurYeri; geçersiz sıra/boy RangeError', () => {
+    const verilen: Array<{ turNo: number; yer: number }> = [];
+    for (let n = 1; n <= 30; n++) {
+      const y = siraninTurYeri(n, 3);
+      expect([n, y]).toEqual([n, siradakiTurYeri(verilen, 3)]);
+      verilen.push(y);
+    }
+    expect([1, 2, 3, 4, 7].map((n) => siraninTurYeri(n, 3))).toEqual([{ turNo: 1, yer: 1 }, { turNo: 1, yer: 2 }, { turNo: 1, yer: 3 }, { turNo: 2, yer: 1 }, { turNo: 3, yer: 1 }]);
+    expect(() => siraninTurYeri(0, 3)).toThrow(RangeError);
+    expect(() => siraninTurYeri(1.5, 3)).toThrow(RangeError);
+    expect(() => siraninTurYeri(1, 0)).toThrow(RangeError);
   });
 });
 
