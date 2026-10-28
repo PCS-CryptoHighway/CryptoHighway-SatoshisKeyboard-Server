@@ -240,6 +240,11 @@ export interface KalipEki {
   /** Blok 533: görünür durum açık turda canlı fiyat ister (GET /sefer/:id okur; mutasyon cevabı okumaz). */
   canliGorunur?: boolean;
   /**
+   * Blok 533 · KARAR 139: son biten sefere göre yeni seferin açılacağı an (ms); açılabiliyorsa null. Tanımlı değilse
+   * yeni sefer hemen açılır. `POST /dersler/:id/sefer` bu andan önce 409 LESSON_LOCKED `{neden: 'ERTESI_GUN', acilis}`.
+   */
+  yeniSeferAcilisMs?(sabitler: DersSabitleri, son: { durum: SkTrainSefer['durum']; bittiMs: number | null } | null, simdiMs: number): number | null;
+  /**
    * Blok 528 · GET /sefer/:id/onizleme: tur açılmadan kararın sunucu sayıları (P01 TP/SL fiyatı + ATR).
    * Veri yoksa alan null (409 değil); geçersiz sorgu 400. Yoksa uç 404 `PREVIEW_NOT_FOUND`.
    */
@@ -541,6 +546,8 @@ export interface OynanabilirDers {
 interface SeferOzeti {
   acik: boolean;
   biten: boolean;
+  /** Blok 533: en son biten (BITTI · IFLAS · VOID) sefer — KARAR 139 bekleme kuralı. */
+  son: { durum: SkTrainSefer['durum']; bittiMs: number | null } | null;
 }
 
 type Tx = Prisma.TransactionClient;
@@ -594,12 +601,14 @@ export class TurServisi implements HatServisi {
   }
 
   private async seferOzeti(userId: string): Promise<Map<string, SeferOzeti>> {
-    const satirlar = await this.o.db.skTrainSefer.groupBy({ by: ['dersId', 'durum'], where: { userId }, _count: { _all: true } });
+    const satirlar = await this.o.db.skTrainSefer.groupBy({ by: ['dersId', 'durum'], where: { userId }, _count: { _all: true }, _max: { bitti: true } });
     const m = new Map<string, SeferOzeti>();
     for (const s of satirlar) {
-      const o = m.get(s.dersId) ?? { acik: false, biten: false };
+      const o = m.get(s.dersId) ?? { acik: false, biten: false, son: null };
       if (s.durum === 'ACIK') o.acik = true;
       if (s.durum === 'BITTI' || s.durum === 'IFLAS') o.biten = true; // kâr şartı yok; VOID sayılmaz (KARAR 31)
+      const b = s._max.bitti?.getTime() ?? null;
+      if (s.durum !== 'ACIK' && b !== null && (o.son === null || (o.son.bittiMs ?? -1) < b)) o.son = { durum: s.durum, bittiMs: b };
       m.set(s.dersId, o);
     }
     return m;
@@ -640,7 +649,15 @@ export class TurServisi implements HatServisi {
       oyuncuDurumu: kilitli ? 'kilitli' : s?.acik ? 'devam' : s?.biten ? 'bitti' : 'acik',
       kosul: kilitli ? kilit.kosul?.[dil] ?? null : null,
       sunucuAcar: sunucuAcarMi(o.kalip, ders.sabitler),
+      yeniSeferAcilis: this.yeniSeferAcilis(o, s ?? null),
     } as const;
+  }
+
+  /** Blok 533 · KARAR 139: açık sefer yokken yeni seferin gerçek açılış anı (ISO); hemen açılabiliyorsa null. */
+  private yeniSeferAcilis(o: OynanabilirDers, s: SeferOzeti | null): string | null {
+    if (!s || s.acik || !o.kalip.yeniSeferAcilisMs) return null;
+    const ms = o.kalip.yeniSeferAcilisMs(o.ders.sabitler, s.son, this.o.saat());
+    return ms === null ? null : new Date(ms).toISOString();
   }
 
   /** Manifest sırası: yollar (sıra) → ustalık → kalanlar (kimlik). */
@@ -747,6 +764,13 @@ export class TurServisi implements HatServisi {
     }
     const mevcut = await this.o.db.skTrainSefer.findFirst({ where: { userId, dersId, durum: 'ACIK' }, select: { id: true } });
     if (mevcut) return { sefer: await this.seferDtosu(mevcut.id), yeni: false };
+    if (o.kalip.yeniSeferAcilisMs) {
+      const son = await this.o.db.skTrainSefer.findFirst({ where: { userId, dersId, durum: { not: 'ACIK' } }, orderBy: { bitti: { sort: 'desc', nulls: 'last' } }, select: { durum: true, bitti: true } });
+      const acilisMs = o.kalip.yeniSeferAcilisMs(o.ders.sabitler, son ? { durum: son.durum, bittiMs: son.bitti?.getTime() ?? null } : null, simdi);
+      if (acilisMs !== null) {
+        throw new TrainHatasi('LESSON_LOCKED', 'A new campaign opens on the next UTC day', { neden: 'ERTESI_GUN', acilis: new Date(acilisMs).toISOString(), kosul: null });
+      }
+    }
     if (o.kalip.canliFiyatGerekir && o.tanim.sembol) await this.canliTaze(o.tanim.sembol, simdi, o.kalip.piyasa);
     try {
       const s = await this.o.db.skTrainSefer.create({

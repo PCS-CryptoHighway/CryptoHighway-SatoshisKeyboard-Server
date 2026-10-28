@@ -931,6 +931,29 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
     expect(CagriGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum).turYeri).toEqual({ turNo: 1, yer: 1 });
   });
 
+  it('Blok 533 · KARAR 139: P02 biten seferden sonra yeni sefer ertesi UTC günü (409 LESSON_LOCKED ERTESI_GUN + kartta gerçek açılış); VOID beklemez; öteki ders açık', async () => {
+    const gun = 86_400_000;
+    const taze = () => void (canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: 80_000, zamanMs: simdi - 500 } });
+    simdi = 20 * gun + 13 * 3_600_000; // 13:00 UTC
+    taze();
+    const { sefer } = await svc.seferAc(UID, 'P02', 'en');
+    await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { durum: 'IFLAS', bitti: new Date(simdi) } });
+    simdi += 3_600_000; // aynı gün 14:00
+    taze();
+    const e = await hata(() => svc.seferAc(UID, 'P02', 'en'));
+    expect([e.kod, e.http, e.ayrinti]).toEqual(['LESSON_LOCKED', 409, { neden: 'ERTESI_GUN', acilis: new Date(21 * gun).toISOString(), kosul: null }]);
+    const kart = (await svc.dersler(UID, 'en')).find((d) => d.id === 'P02')!;
+    expect([kart.oyuncuDurumu, kart.yeniSeferAcilis]).toEqual(['bitti', new Date(21 * gun).toISOString()]);
+    expect((await svc.dersler(UID, 'en')).find((d) => d.id === 'P01')!.yeniSeferAcilis).toBeNull(); // kural yalnız P02
+    simdi = 21 * gun; // ertesi gün 00:00 UTC
+    taze();
+    expect((await svc.dersler(UID, 'en')).find((d) => d.id === 'P02')!.yeniSeferAcilis).toBeNull();
+    const yeni = await svc.seferAc(UID, 'P02', 'en');
+    expect(yeni.yeni).toBe(true);
+    await prisma.skTrainSefer.update({ where: { id: yeni.sefer.id }, data: { durum: 'VOID', bitti: new Date(simdi) } });
+    expect((await svc.seferAc(UID, 'P02', 'en')).yeni).toBe(true); // VOID sefer dersin sonu değil → beklemez
+  });
+
   it('Blok 533 · P03 araKarne: açık seferde kalıp karnesi (seçime göre; puanlanmayan çağrı sayılmaz), cümle sefer bitmeden null; ders detayı şablonları isteğin dilinde', async () => {
     const V = VEKTOR('p03.json');
     const sc = V.senaryolar.find((x: Herhangi) => x.id === 'v01-gir-yukari-tuttu');

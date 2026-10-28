@@ -275,6 +275,8 @@ export function dersKarti(
     oyuncuDurumu,
     kosul,
     sunucuAcar: sunucuAcarMi(trainKalipKaydi().find((k) => k.id === d.kalip), d.sabitler),
+    // Blok 533 · KARAR 139: bugünün dersi = açık sefer ya da hiç oynanmamış ders → yeni sefer beklemesi yok (null).
+    yeniSeferAcilis: null,
   });
 }
 

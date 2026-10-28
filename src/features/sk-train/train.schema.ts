@@ -206,6 +206,12 @@ export const DersKartiDtoSemasi = z
      * true ise süren tur yokken de sefer ritmini sürdürür (yeni turu ancak sorarak görür).
      */
     sunucuAcar: z.boolean(),
+    /**
+     * Blok 533 · KARAR 139: biten seferden sonra yeni seferin gerçek açılış anı (P02: bitişten sonraki ilk 00:00 UTC);
+     * şu an açılabiliyorsa ya da sefer sürüyorsa null. Bu andan önce `POST /dersler/:id/sefer` 409 LESSON_LOCKED
+     * `details {neden: 'ERTESI_GUN', acilis}`. İstemci «START A NEW CAMPAIGN» yerine bu saati yazar.
+     */
+    yeniSeferAcilis: zaman.nullable(),
   })
   .strict();
 

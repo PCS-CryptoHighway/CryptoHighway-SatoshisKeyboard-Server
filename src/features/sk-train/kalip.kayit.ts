@@ -55,7 +55,7 @@ import {
   likiditeSeferAyari,
   type LikiditeDurumu,
 } from './kalip/likidite';
-import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
+import { p02Ayari, p02GorunurDurum, p02Karnesi, sinyalSeferiKalibi, yeniSeferAcilisMs, type P02Durumu, type P02KarneIslemi, type P02Teklifi } from './kalip/sinyal-seferi';
 import { ogrenildiMi, p08AcisKarari, p08BaslangicP1x, p08Baglami, tasfiyeKalibi, type P08Durum } from './kalip/tasfiye';
 import { p01KararKur, p01Karne, p01Onizleme, p05IsaretDersiMi, p05Karne, tpSlGorunurDurum, tpSlIslemKaydiGerekir, tpSlKalibi, type TpSlDurumu, type TpSlKarari } from './kalip/tp-sl-tur';
 import { bolgeCumleSatirlari, type CumleSatiri, p01Cumleleri, p02BitisSatirlari, p02Cumleleri, p03Cumleleri, p05Cumleleri } from './sonuc.cumlesi';
@@ -164,6 +164,11 @@ const p02Eki: KalipEki = {
   },
   // Blok 532: P02 teklifini sunucu açar (15m kapanışında canlı sinyal).
   sunucuAcar: () => true,
+  /**
+   * Blok 533 · KARAR 139 (pilot :306 `canNew`, T027): biten seferden sonra yeni sefer ertesi UTC günü — «hemen geri
+   * al» dürtüsünü keser; öteki dersler açık kalır. VOID sefer beklemez.
+   */
+  yeniSeferAcilisMs: (_s, son, simdiMs) => yeniSeferAcilisMs(son, simdiMs),
   /** Blok 533: stop/hedef/süre sonu iç durumdan + canlı açık net (DENETIM-KAYIP P02 #3/#21). */
   gorunurDurum: (s, tur, canli) => P02GorunurDurumSemasi.parse(p02GorunurDurum(s, tur.durumVerisi as P02Durumu | null, tur.karar as P02Teklifi, canli)),
   canliGorunur: true,

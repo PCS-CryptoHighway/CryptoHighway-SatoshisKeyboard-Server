@@ -9,7 +9,7 @@ import p03 from '../../src/content/sk/train/dersler/p03.json';
 import p04 from '../../src/content/sk/train/dersler/p04.json';
 import p05 from '../../src/content/sk/train/dersler/p05.json';
 import { cagriKarnesi } from '../../src/features/sk-train/kalip/cagri';
-import { fill, p02GorunurDurum } from '../../src/features/sk-train/kalip/sinyal-seferi';
+import { fill, p02GorunurDurum, yeniSeferAcilisMs } from '../../src/features/sk-train/kalip/sinyal-seferi';
 import { basaBas, isaretliP1x, p01Kapanis, p01Plani, p05Hesap, tpSlCanliDurum, tpSlPlani } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
@@ -245,5 +245,19 @@ describe('Blok 533 · canlı görünür durum (son taze fiyatla; istemci hesapla
       canli: { fiyat: 79_900, zamanMs: 20, acik: { brutP1x: isaretliP1x(f.gross), ucretP1x: isaretliP1x(f.fee), netP1x: isaretliP1x(f.net) } },
     });
     expect(p02GorunurDurum(S02, { giris }, teklif, null).canli).toBeNull();
+  });
+});
+
+describe('Blok 533 · KARAR 139 yeniSeferAcilisMs (pilot :306 canNew)', () => {
+  const G = 86_400_000;
+  it.each([
+    ['sefer yok', null, 5 * G, null],
+    ['açık', { durum: 'ACIK', bittiMs: null }, 5 * G, null],
+    ['VOID beklemez', { durum: 'VOID', bittiMs: 5 * G + 10 }, 5 * G + 20, null],
+    ['BITTI aynı gün → ertesi 00:00 UTC', { durum: 'BITTI', bittiMs: 5 * G + 10 }, 5 * G + 20, 6 * G],
+    ['IFLAS 23:59 → 00:00', { durum: 'IFLAS', bittiMs: 6 * G - 60_000 }, 6 * G - 1, 6 * G],
+    ['ertesi gün açık', { durum: 'BITTI', bittiMs: 5 * G + 10 }, 6 * G, null],
+  ] as const)('%s', (_a, son, simdi, beklenen) => {
+    expect(yeniSeferAcilisMs(son as never, simdi)).toBe(beklenen);
   });
 });

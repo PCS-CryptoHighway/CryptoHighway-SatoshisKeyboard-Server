@@ -438,6 +438,15 @@ export function yeniSeferAcilabilirMi(son: { durum: TrainSeferDurumu; bittiMs: n
   return son.bittiMs === null || utcGun(son.bittiMs) !== utcGun(simdiMs);
 }
 
+/**
+ * Blok 533 · KARAR 139: yeni sefer kapalıysa AÇILACAĞI an = bitişten sonraki ilk 00:00 UTC (gerçek saat; istemci
+ * bunu yazar, geri sayımı bundan yapar). Açılabiliyorsa ya da açık sefer varsa null (açık sefer zaten döner).
+ */
+export function yeniSeferAcilisMs(son: { durum: TrainSeferDurumu; bittiMs: number | null } | null, simdiMs: number): number | null {
+  if (!son || son.durum === 'ACIK' || son.bittiMs === null || yeniSeferAcilabilirMi(son, simdiMs)) return null;
+  return (Math.floor(son.bittiMs / 86_400_000) + 1) * 86_400_000;
+}
+
 // ─── Giriş kararı (uç işleyicisi: `POST /tur/:id/karar` gövdesi) ────────────
 
 /** `{ karar: { riskYuzde, kesme? } }` — `kesme` bir SONRAKİ sinyalden geçerli (pilot "Entry cutoff"). */
