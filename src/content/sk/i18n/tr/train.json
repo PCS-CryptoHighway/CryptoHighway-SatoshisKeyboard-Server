@@ -21,6 +21,7 @@
  "durum.kacirildiHata": "KAÇIRILDI · ÇEVRİMİÇİ",
  "durum.kilitliYol": "{{p1}} kapanış seferi bitince açılır.",
  "durum.kilitliUstalik": "{{p1}} kapanış seferinden sonra açılır.",
+ "durum.yeniSeferAcilis": "Yeni sefer {{p1}} UTC'de açılır.",
  "durum.karSartiYok": "Kâr şartı yok: kurala uyarak bitir.",
  "durum.turSayaci": "TUR {{p1}} / {{p2}}",
  "etiket.tur": "TUR",

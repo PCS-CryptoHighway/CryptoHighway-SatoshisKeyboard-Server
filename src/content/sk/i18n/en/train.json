@@ -21,6 +21,7 @@
  "durum.kacirildiHata": "MISSED · ONLINE",
  "durum.kilitliYol": "Opens when the {{p1}} closing campaign ends.",
  "durum.kilitliUstalik": "Opens after the {{p1}} closing campaign.",
+ "durum.yeniSeferAcilis": "A new campaign opens {{p1}} UTC.",
  "durum.karSartiYok": "No profit needed: finish by the rules.",
  "durum.turSayaci": "ROUND {{p1}} / {{p2}}",
  "etiket.tur": "ROUND",
