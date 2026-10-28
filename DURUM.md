@@ -11,6 +11,31 @@
 - **Yapılmadı (gerekçeli):** P04 «değdi» ve «VOID» bölge tostu metni p04.json'da yok; ders JSON TR'si ders başına onaylı (`durumTr`), anahtar başına onay kapısı yok → yeni TR baytı burada doğarsa onaysız yayına girer. → **sonraki blok:** i18n `train:p04.olay.degdi|void` + `onaysiz.tr` defteri + Onay (R2 ile). P01 «FILLING THE GAP» geri dolum görünür durumu (#13, düşük önem) → sonraki blok (worker içi durum DB'de yok).
 - **5 · Kararlar (KARAR 16, DERSLER 138–140; dayanak yolları diskte doğrulandı):** **KARAR 138** P03/P05 bildirimi = 14 (c) (yukarıda, 3). **KARAR 139** P02 yeni sefer bitişten sonraki ilk 00:00 UTC — `KalipEki.yeniSeferAcilisMs` (P02: `sinyal-seferi.ts` › `yeniSeferAcilisMs`, yazılı `yeniSeferAcilabilirMi` artık çağrılıyor); `seferAc` 409 LESSON_LOCKED `details {neden: 'ERTESI_GUN', acilis, kosul: null}`; `DersKartiDto.yeniSeferAcilis` (ISO | null; `seferOzeti` `_max.bitti`); VOID beklemez; öteki dersler etkilenmez; `/home` bugünün dersi kartı null (açık ya da hiç oynanmamış ders). Yeni metin 0 (istemci saati yazar; ret satırı R2'de i18n — yeni TR baytı orada). **KARAR 140** P04 VOID bölge başına — **karar yazıldı, uygulama sonraki blok** (`DEVIR-533.md`).
 - **Test (5):** `sk-train-k` «KARAR 139» (aynı gün 409 + acilis, kart acilis, P01 null, ertesi gün 00:00 açılır, VOID beklemez) · `sk-train-cumle` `yeniSeferAcilisMs` 6 durum. İzole k · tur · ilerleme · odul · zorunlu-akis **194/194** (kart şeması karşılaştıran iki test `yeniSeferAcilis: null` aldı).
+- **6 · Ekler:** P05 karne += `brutP1x` · `basaBas {d,p,x}` ortalaması (pilot GROSS · BREAK-EVEN · AVG) · P02 karne += `egri [{islem, bakiyeP1x, zamanMs}]` (pilot `bals`, R3 eğrisi; `SeferTurOzeti` → `kapanisMs`) · tp-sl görünür durum += `iz {originT, origin, flagT, flagP, decT, decP}` (P05 START → FLAG → karar; NOW = `canli`; P01 null).
+- **Mutasyon (elle, 18):** **18/18 öldü** — ilk koşuda 16/18; sağ kalan 2 gerçek açıktı (bayat fiyat testi yok · entegrasyonda canlı = giriş fiyatı) → `sk-train-tpsl-gorunur` fiyat ayrılınca net ayrılır + bayat fiyat `canli: null` eklendi, ikisi öldü. Betik scratchpad `mut533.py` (ad · dosya · çapa · mutant · hedef test).
+- **Kanıt (son):** izole **bütün `sk-train-*` + zil-metni + Train'e dokunan 7 dosya: 1199/1199** (1 skipped, eski) · ek sonrası 7 dosya 292/292 · tsc src + tests temiz · migration 0 (şema değişmedi; yalnız DTO/JSON alanları). Tam süit orkestranın (kilit).
+- **Denetim satırları — Server hükmü** (`DENETIM-KAYIP-TRAIN-ICERIK-2026-10-28.md`, Server sütunu YOK/KISMİ):
+  | ders · # | hüküm |
+  |---|---|
+  | P01 #35 #36 cümle + yer tutucu | **yapıldı** (karne `cumle`, `araKarne` n/hedef; metin iOS R2) |
+  | P01 #25 açık K/Z · #29 bilet · #17 #23 önizleme ücret/başa baş | **yapıldı** (`canli.acik`, `plan`, önizleme `ucretTpP1x/ucretSlP1x/basaBas`) |
+  | P01 #13 FILLING THE GAP | **sonraki blok** (geri dolum worker içi, DB'de durum yok; düşük önem) |
+  | P01 #40 kartta n/10 | **sonraki blok** (`SeferDto.bitenTur/hedefTur` var; kart DTO alanı istemci ihtiyacına göre) |
+  | P02 #29 #30 #33 #34 karne · eğri · bitiş · cümle | **yapıldı** (`egri`, `bitis`, `cumle`) |
+  | P02 #3 #21 açık işlem stop/hedef/süre | **yapıldı** (`P02GorunurDurumSemasi`) |
+  | P02 #28 ertesi gün | **yapıldı · KARAR 139** |
+  | P02 #16 push izni akışı · #25 bugün n/5 | iOS işi (#16) · **sonraki blok** (#25: `oyuncuP02Durumu.bugunGirilen` uca) |
+  | P03 #19 #20 #28 karne · #30 cümle · #25 bildirim | **yapıldı** (`cagriKarnesi`, `cumle`, KARAR 138) |
+  | P03 #9 nöbet ekranı (aralık · canlı · uzaklık) | **sonraki blok** (aralık yalnız sunucu işi belleğinde; yeni uç ister) |
+  | P03 #34 hacim şeridi | veri var (kline hacmi + `ortHacim`) → iOS/R3 |
+  | P04 #21 #24 değme anı · uzaklık | **yapıldı** (bölge alanları + eşikler + `uzaklik`) |
+  | P04 #23 olay cümlesi | **kısmi**: tuttu · kırıldı · tepkisiz · sınanmadı yapıldı; **değdi · VOID sonraki blok** (yeni TR + anahtar başına onay kapısı yok) |
+  | P04 #17 VOID bölge başına | **KARAR 140** · uygulama **sonraki blok** (`DEVIR-533.md`) |
+  | P04 #3 kartta OPEN/TESTED/HELD · #8 kilit öncesi önizleme | **sonraki blok** (kart DTO alanı · P04 önizleme ucu) |
+  | P05 #17 ENTRY DELAY · #23 bildirim · #30 karne GROSS/BE + canlı zamanlama · #32 #33 cümle | **yapıldı** (`simdiGirersen`, KARAR 138, `brutP1x/basaBas`, `araKarne`, `cumle`) |
+  | P05 #11 sakin hâl ölçer (`olcumler`) | **sonraki blok** (sunucu işi belleğinde; uç ister) |
+  | P05 #24–#28 #45 #46 geri gösterim · sonuç alanları | veri Server'da (sonuc + `iz` + market klines ucu) → iOS/R3 |
+- **Görsel denetim Server satırları:** P02 eğri noktaları → `karne.egri` · P05 START→FLAG→NOW → `gorunurDurum.iz` + `canli` · P04 değme anı → bölge alanları · 0.8 öğretmen cümlesi → `cumle` + `sonucCumleleri` · 1.7 canlı açık K/Z → `canli.acik`.
 - **iOS R2 okumalı (sözleşme):** `DersKartiDto.yeniSeferAcilis` (yeni, zorunlu, null serbest; P02 «START A NEW CAMPAIGN» yerine gerçek açılış saati) + 409 LESSON_LOCKED `details.neden = 'ERTESI_GUN'` · `TpSlGorunurDurumSemasi` += `plan`, `canli` (zorunlu, null serbest) · yeni `P02GorunurDurumSemasi` (P02 `gorunurDurum` artık null değil) · `BolgeGorunurDurumSemasi` bölge += `lockP touchP atr wAtr dAtr best bestAtr tutmaEsigi kirilmaKapanisi puanMumu uzaklik olay`, üst += `canli` · `P01OnizlemeDto.plan` += `ucretTpP1x ucretSlP1x basaBas` · `DersDetayDto.sonucCumleleri` (yeni) · `SeferDto.araKarne` (yeni, zorunlu alan, null serbest) · karne `cumle[]` (`CumleSatiriSemasi`) · P02 karne `bitis[]` · P03 karne alanları (`secimler.{GIR,BEKLE,GEC,YOK}`, `kirilim`, `tuttu`, `geriDondu`, `brutP1x`, `ucretP1x`, `netP1x`, `bekleEngel`, `birakilan`, `void`) · P04 `karne.ders.cumle`.
 
 ## 2026-10-28 · Blok 531-d1 · P04 dolu turda 400 TUR_DOLU (Fable denetimi D3) · dal `sk-531-d1-turdolu` ← origin/sk 8e4307f8 · orkestra local_e5bc54a4 · **iniş orkestranın**

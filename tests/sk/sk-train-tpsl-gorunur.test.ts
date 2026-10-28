@@ -90,6 +90,7 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     expect(g).toEqual({
       ders: 'P05', faz: 'isaret', sembol: v.isaret.sembol, yon: v.isaret.dir > 0 ? 'LONG' : 'SHORT', atr: v.isaret.atr,
       giris: null, girisMs: null, tp: null, sl: null, bitisMs: null, pencereBitisMs: v.isaret.flagT + 15 * 60_000, baslangic: v.isaret.origin, plan: null, canli: null,
+      iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: null, decP: null },
     });
   });
 
@@ -113,11 +114,12 @@ describe('G · tp-sl-tur gorunurDurum (sunucunun sayıları; istemci hesaplamaz)
     expect(ek('tp-sl-tur').gorunurDurum!(s, gor(adim.durumVerisi))).toEqual({
       ders: 'P05', faz: 'birak', sembol: v.isaret.sembol, yon: 'SHORT', atr: v.isaret.atr, giris: v.karar.decP, girisMs: v.karar.decT,
       tp: null, sl: null, bitisMs: v.karar.decT + 120 * 60_000, pencereBitisMs: null, baslangic: v.isaret.origin, plan: null, canli: null,
+      iz: { originT: v.isaret.originT, origin: v.isaret.origin, flagT: v.isaret.flagT, flagP: v.isaret.flagP, decT: v.karar.decT, decP: v.karar.decP },
     });
   });
 
   it('şema katı: fazla alan ya da negatif fiyat kırmızı', () => {
-    const ok = { ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 1, giris: 2, girisMs: 3, tp: 4, sl: 1, bitisMs: null, pencereBitisMs: null, baslangic: null, plan: null, canli: null };
+    const ok = { ders: 'P01', faz: 'pozisyon', sembol: 'BTCUSDT', yon: 'LONG', atr: 1, giris: 2, girisMs: 3, tp: 4, sl: 1, bitisMs: null, pencereBitisMs: null, baslangic: null, plan: null, canli: null, iz: null };
     expect(TpSlGorunurDurumSemasi.safeParse(ok).success).toBe(true);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, fazla: 1 }).success).toBe(false);
     expect(TpSlGorunurDurumSemasi.safeParse({ ...ok, tp: -1 }).success).toBe(false);
@@ -355,6 +357,15 @@ describe('R · GET /sk/train/sefer/:id/onizleme + gorunurDurum (REST)', () => {
     const c = canli.BTCUSDT!;
     const k = p01Kapanis(sabitler('P01'), { qty: dv.adet, entry: dv.giris }, c.fiyat);
     expect(gg.canli).toEqual({ fiyat: c.fiyat, zamanMs: c.zamanMs, acik: { brutP1x: isaretliP1x(k.gross), ucretP1x: isaretliP1x(k.fee), netP1x: isaretliP1x(k.net), R: null }, simdiGirersen: null, birakSonrasiAtr: null });
+    // Fiyat girişten ayrılınca net de ayrılır (çıkış = canlı, giriş değil) · bayat fiyat → canli null (OFFLINE «—»).
+    const eski = canli.BTCUSDT!;
+    canli = { ...canli, BTCUSDT: { ...eski, fiyat: eski.fiyat + 150, zamanMs: simdi - 300 } };
+    const k2 = p01Kapanis(sabitler('P01'), { qty: dv.adet, entry: dv.giris }, eski.fiyat + 150);
+    expect(TpSlGorunurDurumSemasi.parse((await al(`/sk/train/sefer/${s.id}`)).body.data.turlar[0].gorunurDurum).canli!.acik!.netP1x).toBe(isaretliP1x(k2.net));
+    expect(isaretliP1x(k2.net)).not.toBe(isaretliP1x(k.net));
+    canli = { ...canli, BTCUSDT: { ...eski, zamanMs: simdi - TAZE_MS - 1_000 } };
+    expect(TpSlGorunurDurumSemasi.parse((await al(`/sk/train/sefer/${s.id}`)).body.data.turlar[0].gorunurDurum).canli).toBeNull();
+    canli = { ...canli, BTCUSDT: eski };
     const pl = p01Plani(sabitler('P01'), dv.giris, dv.atr, 1, 1);
     expect(g.plan).toEqual({ hedefNetP1x: isaretliP1x(pl.nTp), stopNetP1x: isaretliP1x(pl.nSl), rrBrut: 1, rrNet: pl.rrN, basaBas: basaBas(0.001, dv.giris, 1, dv.atr) });
     // 528-d1: worker yolu (svc.mumlariIsle) turu gerçek vektör kanıtıyla TP'de kapatır → kapanmış turda son değerler kalır

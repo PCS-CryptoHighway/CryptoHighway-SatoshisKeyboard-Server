@@ -586,8 +586,12 @@ export type TpSlDurumu = PozisyonDurumu | BirakDurumu | IsaretDurumu
  * durumundan (sunucunun hesabı; istemci a·ATR hesaplamaz §3.11). Null kuralı `TpSlGorunurDurumSemasi`.
  */
 export function tpSlGorunurDurum(s: DersSabitleri, d: TpSlDurumu, karar?: TpSlKarari | null, canli?: CanliFiyat | null): TpSlGorunurDurum {
+  // Blok 533 (DENETIM-KAYIP P05 #17 iz): START → FLAG (→ karar) noktaları; NOW = `canli`. P01'de null.
+  const i5 = d.ders === 'P05' ? (d.faz === 'isaret' ? d.isaret : d.p05!.isaret) : null
+  const kararIzi = d.ders === 'P05' && d.faz !== 'isaret' ? d.p05! : null
+  const iz = i5 ? { originT: i5.originT, origin: i5.origin, flagT: i5.flagT, flagP: i5.flagP, decT: kararIzi?.decT ?? null, decP: kararIzi?.decP ?? null } : null
   const ortak = {
-    ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr,
+    ders: d.ders, faz: d.faz, sembol: d.sembol, yon: d.yon > 0 ? 'LONG' : 'SHORT', atr: d.atr, iz,
     plan: d.faz === 'pozisyon' ? tpSlPlani(s, d, karar ?? null) : null,
     canli: canli === undefined ? null : tpSlCanliDurum(s, d, canli),
   }
@@ -1033,6 +1037,9 @@ export function p05Karne(s: DersSabitleri, turlar: readonly TpSlTurOzeti[]) {
   return {
     n: e.length, past: ort(e.map((x) => sayi(x.pastATR))), delay: ort(e.map((x) => sayi(x.delayS))), stop: ort(e.map((x) => sayi(x.stopATR))),
     ucretP1x: top(e.map((x) => sayi(x.ucretP1x))), netP1x: top(e.map((x) => x.pnl)),
+    // Blok 533 (DENETIM-KAYIP P05 #30, pilot kare 5 GROSS · BREAK-EVEN · AVG): brüt toplam + başa baş ortalaması.
+    brutP1x: top(e.map((x) => sayi(x.brutP1x))),
+    basaBas: e.length ? { d: ort(e.map((x) => sayi((x.basaBas as { d?: unknown } | undefined)?.d))), p: ort(e.map((x) => sayi((x.basaBas as { p?: unknown } | undefined)?.p))), x: ort(e.map((x) => sayi((x.basaBas as { x?: unknown } | undefined)?.x))) } : null,
     feeR: ort(e.map((x) => (sayi(x.riskP1x) > 0 ? sayi(x.ucretP1x) / sayi(x.riskP1x) : 0))),
     early: grp(e.filter((x) => sayi(x.pastATR) < CHASE)), late: grp(e.filter((x) => sayi(x.pastATR) >= CHASE)),
     kararlar: turlar.filter((t) => t.durum === 'KAPANDI' && t.oyuncuKarari).length,

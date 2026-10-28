@@ -700,6 +700,8 @@ export interface P02KarneIslemi {
   ucretP1x: number;
   brutP1x: number;
   neden: 'SL' | 'TP' | 'TIME';
+  /** Blok 533: işlemin kapandığı an (eğrinin gün ayracı; eski kayıtta yok → null). */
+  kapanisMs?: number | null;
 }
 
 /**
@@ -763,5 +765,10 @@ export function p02Karnesi(
     dusukDusus: g.durum === 'BITTI' && maxDD * 100 <= a.ddOk,
     kacirma: { gecerli: g.kacirmalar.filter((k) => k === 'KACIRILDI_GECERLI').length, hata: g.kacirmalar.filter((k) => k === 'KACIRILDI_HATA').length },
     gecikme: gecikmeIstatistigi(g.lags),
+    /**
+     * Blok 533 (DENETIM-KAYIP P02 #30, pilot bakiye eğrisi): başlangıç + her işlemden sonraki bakiye (pilot `bals`)
+     * ve kapanış anı (gün ayracı). Çizim istemcinin; sayılar buradan (istemci toplamaz).
+     */
+    egri: [{ islem: 0, bakiyeP1x: start, zamanMs: null }, ...trades.map((x, i) => ({ islem: i + 1, bakiyeP1x: x.bakiyeSonrasiP1x, zamanMs: x.kapanisMs ?? null }))],
   };
 }

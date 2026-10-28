@@ -9,8 +9,8 @@ import p03 from '../../src/content/sk/train/dersler/p03.json';
 import p04 from '../../src/content/sk/train/dersler/p04.json';
 import p05 from '../../src/content/sk/train/dersler/p05.json';
 import { cagriKarnesi } from '../../src/features/sk-train/kalip/cagri';
-import { fill, p02GorunurDurum, yeniSeferAcilisMs } from '../../src/features/sk-train/kalip/sinyal-seferi';
-import { basaBas, isaretliP1x, p01Kapanis, p01Plani, p05Hesap, tpSlCanliDurum, tpSlPlani } from '../../src/features/sk-train/kalip/tp-sl-tur';
+import { fill, p02GorunurDurum, p02Karnesi, yeniSeferAcilisMs } from '../../src/features/sk-train/kalip/sinyal-seferi';
+import { basaBas, isaretliP1x, p01Kapanis, p01Plani, p05Hesap, p05Karne, tpSlCanliDurum, tpSlPlani } from '../../src/features/sk-train/kalip/tp-sl-tur';
 import {
   bolgeCumleSatirlari,
   p01Cumleleri,
@@ -259,5 +259,22 @@ describe('Blok 533 · KARAR 139 yeniSeferAcilisMs (pilot :306 canNew)', () => {
     ['ertesi gün açık', { durum: 'BITTI', bittiMs: 5 * G + 10 }, 6 * G, null],
   ] as const)('%s', (_a, son, simdi, beklenen) => {
     expect(yeniSeferAcilisMs(son as never, simdi)).toBe(beklenen);
+  });
+});
+
+describe('Blok 533 · karne ekleri (P05 GROSS + BREAK-EVEN · AVG · P02 bakiye eğrisi)', () => {
+  it('P05: brüt toplam ve başa baş ortalaması yalnız girişlerden', () => {
+    const S05 = p05.sabitler as never;
+    const giris = (brut: number, be: number) => ({ durum: 'KAPANDI', oyuncuKarari: true, netP1x: brut - 10, sonuc: { mode: 'enter', brutP1x: brut, ucretP1x: 10, pastATR: 0.1, delayS: 1, stopATR: 1, R: 0, riskP1x: 100, basaBas: { d: be, p: be / 10, x: be / 100 } } });
+    const k = p05Karne(S05, [giris(300, 4), giris(-100, 6), { durum: 'KAPANDI', oyuncuKarari: true, netP1x: 0, sonuc: { mode: 'birak', brutP1x: 999 } }]);
+    expect(k.brutP1x).toBe(200);
+    expect(k.basaBas).toEqual({ d: 5, p: 0.5, x: 0.05 });
+    expect(p05Karne(S05, []).basaBas).toBeNull();
+  });
+  it('P02: eğri = başlangıç + her işlemden sonraki bakiye (pilot bals) + kapanış anı', () => {
+    const S02 = p02.sabitler as never;
+    const isl = (b: number, ms?: number) => ({ riskYuzde: 1, netP1x: 0, bakiyeSonrasiP1x: b, ucretP1x: 0, brutP1x: 0, neden: 'TP' as const, kapanisMs: ms });
+    const k = p02Karnesi(S02, { durum: 'ACIK', islemler: [isl(1_010_000, 5), isl(990_000)], kacirmalar: [], lags: [] });
+    expect(k.egri).toEqual([{ islem: 0, bakiyeP1x: 1_000_000, zamanMs: null }, { islem: 1, bakiyeP1x: 1_010_000, zamanMs: 5 }, { islem: 2, bakiyeP1x: 990_000, zamanMs: null }]);
   });
 });

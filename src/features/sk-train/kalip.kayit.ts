@@ -150,6 +150,7 @@ function p02Karnesi_(s: DersSabitleri, g: Parameters<NonNullable<KalipEki['karne
     return {
       riskYuzde: Number(r.riskYuzde), netP1x: t.netP1x!, bakiyeSonrasiP1x: Number(r.bakiyeSonrasiP1x),
       ucretP1x: Number(r.ucretP1x), brutP1x: Number(r.brutP1x), neden: r.neden as P02KarneIslemi['neden'],
+      kapanisMs: typeof r.kapanisMs === 'number' ? r.kapanisMs : null,
     };
   });
   const kacirmalar = g.turlar.flatMap((t) => (t.durum === 'KACIRILDI_GECERLI' || t.durum === 'KACIRILDI_HATA' ? [t.durum] : []));
