@@ -318,6 +318,8 @@ const bolgeEki: KalipEki = {
     }
     return { eylem: 'ac', karar, idemKey: `bolge:${b.seferId}:${id}` };
   },
+  // Blok 533: ana cümle oyuncunun BÜTÜN P04 bölgelerinden → karne ders geneli turları ister.
+  dersTurlariGerekir: true,
   karne(s, g) {
     const sabit = bolgeSabitleri(s);
     const zs = (t: SeferTurOzeti) => (Array.isArray(t.sonuc?.bolgeKayitlari) ? (t.sonuc!.bolgeKayitlari as Bolge[]) : []);

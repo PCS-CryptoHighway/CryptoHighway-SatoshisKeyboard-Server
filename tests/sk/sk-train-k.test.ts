@@ -548,7 +548,13 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     );
     expect(g.turYeri).toEqual({ turNo: 1, yer: 2 });
     // Blok 533: GET canlı fiyatı okur → bekleyen bölgede uzaklık + `canli`; geri kalan alanlar POST cevabıyla aynı.
-    const gg = BolgeGorunurDurumSemasi.parse((await svc.sefer(UID, sefer.id)).turlar[0]!.gorunurDurum);
+    const karneSorgusu = jest.spyOn(prisma.skTrainTur, 'findMany');
+    const sGet = await svc.sefer(UID, sefer.id);
+    // Denetim 533 DÜZELT-1: P04 karnesi ders geneli bölgeleri ister (KARAR 39) → tam 1 sorgu (sefer turları yeniden çekilmez).
+    expect(karneSorgusu.mock.calls.filter(([a]) => (a as Herhangi)?.select?.ucretP1x === true).map(([a]) => Object.keys((a as Herhangi).where).sort())).toEqual([['sefer', 'userId']]);
+    karneSorgusu.mockRestore();
+    expect(sGet.araKarne).toMatchObject({ ders: { sinanan: 0, hazir: false, cumle: null }, puan: null });
+    const gg = BolgeGorunurDurumSemasi.parse(sGet.turlar[0]!.gorunurDurum);
     expect({ ...gg, canli: null, bolgeler: gg.bolgeler.map((z) => ({ ...z, uzaklik: null })) }).toEqual(g);
     const p = canli.BTCUSDT!.fiyat;
     expect(gg.canli).toEqual({ fiyat: p, zamanMs: canli.BTCUSDT!.zamanMs });
@@ -970,7 +976,12 @@ describe('W · sunucu işleri: oyuncu yokken turu açan olaylar (P02 · P05 · P
       canli = { [sc.sembol]: { sembol: sc.sembol, fiyat: p, zamanMs: t } };
       if ((await w.tikle(new Date(t))).p03) break;
     }
+    // Denetim 533 DÜZELT-1: araKarne yüklü turları kullanır; P03 karnesi ders geneli turları istemez → karne sorgusu 0.
+    const karneSorgusu = jest.spyOn(prisma.skTrainTur, 'findMany');
     const s = await svc.sefer(UID, sefer.id);
+    const karneSorgulari = () => karneSorgusu.mock.calls.filter(([a]) => (a as Herhangi)?.select?.ucretP1x === true).length;
+    expect(karneSorgulari()).toBe(0);
+    karneSorgusu.mockRestore();
     expect(s.turlar).toHaveLength(1);
     expect(s.araKarne).toMatchObject({ kirilim: 0, cumle: null }); // çağrı açık, puanlanmadı
     const d = await svc.ders(UID, 'P03', 'tr');

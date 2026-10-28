@@ -48,4 +48,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // sha); defter yine boş.
 // Blok 531 (iOS TI-3d P04 bölge kartı): `train:p04.*` 16 TR satırı yazıldı ve `onaysiz.tr`de bekledi. Onay 156
 // (`DENETIM-TR-ONAY-156-2026-10-28.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 16 satır listeden çıktı; mühür `sk-train-etiket`; defter yine boş.
+// Blok 533 (R1 Server, KARAR 138): P03/P05 push başlığı 2 TR satırı kod içinde doğdu (`sunucu.isleri.ts` › `turOlayiPushMetni`,
+// P02 `sinyalPushMetni` emsali; i18n defterine hiç girmedi). Onay 157 (`DENETIM-TR-ONAY-157-2026-10-28.md`, başka göz): 2/2 ONAY,
+// 0 DÜZELT → mühür `sk-train-etiket` ONAY_157 (onaylı bayt sha); defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];

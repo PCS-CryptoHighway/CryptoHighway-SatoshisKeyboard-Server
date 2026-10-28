@@ -118,6 +118,15 @@ const ONAY_155: Record<string, string> = {
 };
 
 /**
+ * Blok 533 · Onay 157 (`DENETIM-TR-ONAY-157-2026-10-28.md`, başka göz): 2/2 ONAY, 0 DÜZELT → P03/P05 push başlığı
+ * (kod içi `turOlayiPushMetni`, KARAR 138) onaylı baytta mühürlü (sha256[:12], ters kural).
+ */
+const ONAY_157: Record<string, string> = {
+  'push.baslik.p03.cagri': 'cf83fefe5d71',
+  'push.baslik.p05.isaret': 'fb1c1f31a943',
+};
+
+/**
  * Blok 531 · Onay 156 (`DENETIM-TR-ONAY-156-2026-10-28.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 16 P04 satırı
  * `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12] ile mühürlü (ters kural).
  */
@@ -162,6 +171,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
     const defter: string[] = manifest.i18n.onaysiz.tr;
     expect(Object.keys(ONAY_155).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
+  });
+
+  it('onay 157: P03/P05 push başlığı TR onaylı baytta (sha256[:12]); EN aynı', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    const an = new Date('2026-10-08T10:15:42Z');
+    const p03 = turOlayiPushMetni('cagri', 'P03', 'LONG', 'BTCUSDT', an);
+    const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
+    expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
+    expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
   });
 
   it('onay 156: 16 P04 TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
