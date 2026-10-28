@@ -1,5 +1,11 @@
 # DURUM — Server
 
+## 2026-10-28 · Blok 531-d1 · P04 dolu turda 400 TUR_DOLU (Fable denetimi D3) · dal `sk-531-d1-turdolu` ← origin/sk 8e4307f8 · orkestra local_e5bc54a4 · **iniş orkestranın**
+- **Sorun:** P04 sefer hedefTur 1; tur 3 bölgeyle dolunca 4. çizim `istemciTurAc` → `ac` → `turAcIc` 409 `CAMPAIGN_CLOSED {neden:'hedef-tur'}` (sefer AÇIKKEN «campaign has already ended»). Bellek motoru `bolgeCiz` aynı yolda (`kalip.arayuz.ts` turAc 409).
+- **Düzeltme (yalnız `bolge`):** `bolge.ts` › `bolgeTurDoluMu` (açık son tur ≥ TUR_BOYU **ve** `bitenTur + açık tur >= hedefTur` = 409 koşuluyla birebir) + `bolgeTurDoluHatasi` (400 `INVALID_DECISION {neden:'TUR_DOLU'}`, `kararVer` de bunu kullanır). DB: `bolgeEki.istemciTurAc` aynı bölgenin tekrarından SONRA, mum okumadan ÖNCE; `IstemciTurBaglami` += `hedefTur`, `bitenTur` (sefer satırından). Bellek: `bolgeCiz` aynı kontrol. Öteki kalıplar değişmedi; sefer gerçekten kapandıysa 409 aynen (turAc `sefer.durum` kapısı önce). Yeni metin 0 (`p04.ret.TUR_DOLU` vardı) · migration 0.
+- **Test:** `sk-train-k` «Blok 531-d1 · P04» (3 çizim → 4. çizim 400 TUR_DOLU, tur 1, bölge 3; errorMiddleware zarfı 400 + `details.neden`; tekrar no-op; BITTI → 409) · `sk-train-kalip-p04` G (bellek, hedefTur 1). `test-izole.sh` iki dosya **140/140**. Elle mutasyon **6/6 öldü** (DB kontrolü yok · tekrar yutulur · hedef null · bellek kontrolü yok · hedef koşulu yok · boy ≥ 1). tsc (src + tests) temiz.
+- **KUYRUK adayları (yapılmadı, denetim notu):** iOS P04 çiziminde erişilebilirlik (VoiceOver çizimi yok) · P04 idempotency anahtarı geometriye bağlı değil (P01 emsali) · iOS `TradingChart.swift:339` yorumu yanlış.
+
 ## 2026-10-28 · Onay 156 — 16 P04 bölge TR satırı onaylandı (Blok 531) · orkestra local_e5bc54a4
 - `DENETIM-TR-ONAY-156-2026-10-28.md` (başka göz, Fable): 16/16 ONAY, 0 DÜZELT → `index.json › i18n.onaysiz.tr` boş; `sk-train-etiket` ONAY_156 sha256[:12] mührü + ters kural; `soz-374.defter.ts` notu. Hedefli: etiket · soz-374 · rol-366 · tohum-ayna · boards-onaysiz 110/110.
 

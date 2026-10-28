@@ -538,6 +538,38 @@ describe('U · DB uç bağları (TurServisi + kalıp kaydı)', () => {
     expect([r.status, r.body.code, r.body.details?.neden]).toEqual([400, 'INVALID_DECISION', 'FIYATI_KAPSIYOR']);
   });
 
+  it('Blok 531-d1 · P04: açık tur 3 bölgeyle dolu + hedef tur 1 → 4. çizim 400 INVALID_DECISION TUR_DOLU (409 «sefer bitti» değil); tekrar no-op; sefer kapanınca 409 aynen', async () => {
+    const V = VEKTOR('p04.json');
+    const c = V.cizimler.find((x: Herhangi) => x.id === 'sinir-sure-dolarken-ilk-nokta-degdi');
+    seriler = { 'BTCUSDT|5m': V.mumlar5m.map(mum) };
+    simdi = c.kilitMs;
+    canli = { BTCUSDT: { sembol: 'BTCUSDT', fiyat: c.kilitFiyat, zamanMs: c.kilitMs } };
+    const { sefer } = await svc.seferAc(UID, 'P04', 'en');
+    expect(sefer.hedefTur).toBe(1);
+    const ilk: Array<Awaited<ReturnType<typeof svc.turAc>>> = [];
+    for (const k of ['d1-1', 'd1-2', 'd1-3']) ilk.push(await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, k));
+    expect(ilk.map((r) => r.tur.id)).toEqual([ilk[0]!.tur.id, ilk[0]!.tur.id, ilk[0]!.tur.id]);
+    const zs = async () => (motorOku((await prisma.skTrainTur.findUniqueOrThrow({ where: { id: ilk[0]!.tur.id } })).sonucJson).durumVerisi as Herhangi).bolgeler;
+    expect((await zs()).map((z: Herhangi) => z.id)).toEqual(['d1-1', 'd1-2', 'd1-3']);
+    const ret = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'd1-4'));
+    expect([ret.kod, ret.http, ret.ayrinti?.neden]).toEqual(['INVALID_DECISION', 400, 'TUR_DOLU']);
+    expect(await prisma.skTrainTur.count()).toBe(1);
+    expect(await zs()).toHaveLength(3);
+    // HTTP zarfı: 400 + details.neden (istemci `p04.ret.TUR_DOLU`)
+    const a_ = express();
+    a_.get('/p', (_q, _r, next) => next(ret));
+    a_.use(errorMiddleware);
+    const r = await request(a_).get('/p');
+    expect([r.status, r.body.code, r.body.details?.neden]).toEqual([400, 'INVALID_DECISION', 'TUR_DOLU']);
+    // aynı bölgenin tekrarı ret değil, no-op
+    const tekrar = await svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'd1-3');
+    expect([tekrar.yeni, tekrar.tur.id]).toEqual([false, ilk[0]!.tur.id]);
+    // sefer gerçekten kapandıysa 409 CAMPAIGN_CLOSED aynen kalır
+    await prisma.skTrainSefer.update({ where: { id: sefer.id }, data: { durum: 'BITTI' } });
+    const kapali = await hata(() => svc.turAc(UID, sefer.id, { kalip: 'bolge', karar: { cizim: c.cizim } }, 'd1-5'));
+    expect([kapali.kod, kapali.http]).toEqual(['CAMPAIGN_CLOSED', 409]);
+  });
+
   it('P07: tur sunucuda kurulur (oyuncu kararı değil) → kilit → KILIT_SN sonra gerçek defterle dolum; istemci defter gönderemez; 3 turda BITTI + karne puanı', async () => {
     const V = VEKTOR('p07.json');
     const turlar = V.turlar.filter((t: Herhangi) => t.anlik === 'A1').slice(0, 3);

@@ -517,6 +517,22 @@ function kararHatasi(mesaj: string, ayrinti?: Record<string, unknown>): TrainHat
   return new TrainHatasi('INVALID_DECISION', mesaj, ayrinti)
 }
 
+/** Tur 3 bölgeyle dolu → 400 `INVALID_DECISION {neden: 'TUR_DOLU'}` (`p04.ret.TUR_DOLU`). */
+export function bolgeTurDoluHatasi(): TrainHatasi {
+  return kararHatasi('Round is full', { neden: 'TUR_DOLU' })
+}
+
+/**
+ * Blok 531-d1: açık tur dolu (3 bölge) ve seferin hedef turu da dolu mu — yani bu çizim
+ * için yeni tur AÇILAMAZ. Koşul tur açışın 409 `hedef-tur` koşuluyla birebir
+ * (`bitenTur + açık tur >= hedefTur`); sefer hâlâ açıkken oyuncuya «sefer bitti» değil
+ * «tur dolu» denir. Sefer gerçekten kapandıysa 409 CAMPAIGN_CLOSED önce gelir (çağıran).
+ */
+export function bolgeTurDoluMu(g: { sonTurBolgeSayisi: number | null; hedefTur: number | null; bitenTur: number; acikTur: number }): boolean {
+  return g.sonTurBolgeSayisi !== null && g.sonTurBolgeSayisi >= BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger
+    && g.hedefTur !== null && g.bitenTur + g.acikTur >= g.hedefTur
+}
+
 /** ATR mumu tazelik: son kapanmış 5m, canlı fiyatın bulunduğu 5m'den hemen önceki olmalı. */
 function atrTazeMi(s: BolgeSabitDegerleri, k: BolgeKarari, canli: CanliFiyat): boolean {
   return k.baglam.atrMumMs + s.IVMS === Math.floor(canli.zamanMs / s.IVMS) * s.IVMS
@@ -589,7 +605,7 @@ export const bolgeKalibi: TrainKalibi<BolgeKarari, BolgeTurDurumu> = {
     const k = bolgeKalibi.dogrula(sabitler, karar)
     const onceki = tur.durumVerisi
     if (onceki.bolgeler.some((z) => z.id === k.id)) return { durum: tur.durum, dolumlar: [], durumVerisi: onceki }
-    if (onceki.bolgeler.length >= BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) throw kararHatasi('Round is full', { neden: 'TUR_DOLU' })
+    if (onceki.bolgeler.length >= BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) throw bolgeTurDoluHatasi()
     if (k.baglam.aktif < onceki.bolgeler.filter(aktifMi).length) throw new RangeError('bolge: sefer açık bölge sayısı turunkinden az')
     // İşlenmiş ufuk: turun son işlenen 1m mumu kilit anını geçtiyse kilit oraya kayar
     // (o olaylar öteki bölgelere uygulandı; yeni bölge onları görmez — pilotta lockT = son görülen tik).
@@ -685,6 +701,11 @@ export function bolgeCiz(motor: BellekTurMotoru, g: BolgeCizimIstegi): BolgeCizi
     },
   }
   const son = turlar[turlar.length - 1]
+  const sonAcik = son && !TERMINAL_TUR_DURUMLARI.has(son.durum) ? son : null
+  const acikTur = [...motor.turlar.values()].filter((t) => t.seferId === sefer.id && (t.durum === 'BEKLIYOR' || t.durum === 'ACIK')).length
+  if (bolgeTurDoluMu({ sonTurBolgeSayisi: sonAcik ? turBolgeleri(sonAcik).length : null, hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, acikTur })) {
+    throw bolgeTurDoluHatasi()
+  }
   if (son && !TERMINAL_TUR_DURUMLARI.has(son.durum) && turBolgeleri(son).length < BOLGE_KURAL_LITERALLERI.TUR_BOYU.deger) {
     const tur = motor.kararVer(son.id, karar, g.canli)
     return { tur, bolge: turBolgeleri(tur).find((b) => b.id === g.idemKey)!, yeniTur: false, tekrar: false }

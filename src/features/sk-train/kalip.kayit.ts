@@ -35,6 +35,8 @@ import {
   bolgeKalibi,
   bolgeSabitleri,
   bolgeSeferKarnesi,
+  bolgeTurDoluHatasi,
+  bolgeTurDoluMu,
   bolgeTurKarnesi,
   type Bolge,
   type BolgeTurDurumu,
@@ -237,6 +239,14 @@ const bolgeEki: KalipEki = {
     const turlar = await b.turlar();
     const id = b.anahtar ?? randomUUID();
     const tekrar = turlar.find((t) => bolgeleri(t.durumVerisi).some((z) => z.id === id));
+    // Blok 531-d1: açık tur 3 bölgeyle dolu + hedef tur dolu → yeni tur açılamaz; sefer açıkken
+    // 409 «sefer bitti» değil 400 TUR_DOLU (mum okunmadan). Aynı bölgenin tekrarı no-op kalır.
+    const sonTur = turlar[turlar.length - 1];
+    if (!tekrar && bolgeTurDoluMu({
+      sonTurBolgeSayisi: sonTur && !TERMINAL_TUR_DURUMLARI.has(sonTur.durum) ? bolgeleri(sonTur.durumVerisi).length : null,
+      hedefTur: b.hedefTur, bitenTur: b.bitenTur,
+      acikTur: turlar.filter((t) => t.durum === 'BEKLIYOR' || t.durum === 'ACIK').length,
+    })) throw bolgeTurDoluHatasi();
     const mumlar5m = await mumlarYaDaKapali(b, s.SYM, metin(b.sabitler, 'IV'), s.NK);
     const tumu = turlar.flatMap((t) => bolgeleri(t.durumVerisi));
     const karar = { id, cizim: g.data.cizim, baglam: { mumlar5m, aktif: tumu.filter(bolgeAktifMi).length, n: tumu.length + 1 } };

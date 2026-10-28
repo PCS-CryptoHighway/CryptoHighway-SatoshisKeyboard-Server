@@ -267,6 +267,9 @@ export interface IstemciTurBaglami {
   simdiMs: number;
   /** Seferin karar anındaki bakiyesi (P1X). */
   bakiyeP1x: number;
+  /** Seferin hedef turu (null = kalıp bitirir) ve biten tur sayısı — sunucunun satırı (Blok 531-d1, P04 TUR_DOLU). */
+  hedefTur: number | null;
+  bitenTur: number;
   /** İstemcinin `Idempotency-Key`i; yoksa null. */
   anahtar: string | null;
   /** Son `n` KAPANMIŞ mum (önbelleksiz, sınır + 5 sn); eksiksiz gelmezse null. */
@@ -876,7 +879,7 @@ export class TurServisi implements HatServisi {
     // P08-perp: ATR bağlamı da MARK mumlarından (tetik ve uyarı aynı fiyatla ölçülür).
     const kaynak = o.kalip.piyasa === 'usdm-perp' ? this.perp().markMumlari : (this.o.mumlar ?? binanceMumKaynagi());
     return {
-      dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), anahtar,
+      dersId: o.ders.id, seferId: sefer.id, sabitler: o.ders.sabitler, karar, simdiMs: simdi, bakiyeP1x: Number(sefer.bakiyeP1x), hedefTur: sefer.hedefTur, bitenTur: sefer.bitenTur, anahtar,
       kapanmisMumlar: (sembol, aralik, n) => sonKapanmisMumlar(sembol, aralik, n, simdi, kaynak),
       olusanMum: async (sembol, aralik) => {
         const ms = aralikMs(aralik);

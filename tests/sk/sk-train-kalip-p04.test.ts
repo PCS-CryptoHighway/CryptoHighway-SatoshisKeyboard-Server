@@ -487,6 +487,23 @@ describe('G · gövde, tazelik, idempotency, mum bütünlüğü, ücret yok', ()
     expect(hata(() => ciz()).kod).toBe('CAMPAIGN_CLOSED');
   });
 
+  it('Blok 531-d1 · hedef tur 1 ve tur 3 bölgeyle dolu: 4. çizim 400 TUR_DOLU (409 değil), tur açılmaz; tekrar no-op; sefer kapanınca 409', () => {
+    const simdi = { t: c.kilitMs };
+    const motor = new BellekTurMotoru({ saat: () => simdi.t, tazeMs: TAZE_MS, kaliplar: [bolgeKalibi] });
+    const sefer = motor.seferAc({ userId: 'u-p04', dersId: 'P04', icerikSurumu: 1, baslangicP1x: 0, hedefTur: 1, sabitler: BOLGE_SABITLERI });
+    const ciz = (idemKey: string) =>
+      bolgeCiz(motor, { seferId: sefer.id, govde: govde(c.cizim), canli: canli(c.kilitFiyat, c.kilitMs), mumlar5m: M5, idemKey });
+    const ilk = ['d1-1', 'd1-2', 'd1-3'].map(ciz);
+    expect(ilk.map((r) => r.tur.id)).toEqual([ilk[0]!.tur.id, ilk[0]!.tur.id, ilk[0]!.tur.id]);
+    const e = hata(() => ciz('d1-4'));
+    expect([e.kod, e.ayrinti?.neden]).toEqual(['INVALID_DECISION', 'TUR_DOLU']);
+    expect(motor.turlar.size).toBe(1);
+    expect((ilk[0]!.tur.durumVerisi as BolgeTurDurumu).bolgeler).toHaveLength(3);
+    expect(ciz('d1-3').tekrar).toBe(true); // aynı bölge: no-op, ret yok
+    sefer.durum = 'BITTI';
+    expect(hata(() => ciz('d1-5')).kod).toBe('CAMPAIGN_CLOSED');
+  });
+
   it('ders sabiti eksikse kalıp uydurmaz', () => {
     const { NK: _nk, ...eksik } = BOLGE_SABITLERI;
     expect(() => bolgeSabitleri(eksik)).toThrow(RangeError);
