@@ -37,6 +37,8 @@ const BEKLENEN: Record<string, number> = {
   'etiket.ortalama': 0,
   'etiket.medyan': 0,
   'etiket.olcum': 1,
+  // Blok 534 · iOS ERTESI_GUN (KARAR 139): yeni seferin açılış anı.
+  'durum.yeniSeferAcilis': 1,
   'p02.risk': 0,
   'p02.kesme': 0,
   'p02.kesme.kapanis': 0,
@@ -127,6 +129,14 @@ const ONAY_157: Record<string, string> = {
 };
 
 /**
+ * Blok 534 · Onay 158 (`DENETIM-TR-ONAY-158-2026-10-29.md`, başka göz): 1/1 ONAY, 0 DÜZELT → ERTESI_GUN açılış satırı
+ * onaylı baytta mühürlü (sha256[:12], ters kural: bayt değişir ya da satır `onaysiz.tr`ye dönerse kırmızı).
+ */
+const ONAY_158: Record<string, string> = {
+  'durum.yeniSeferAcilis': '8b452c47c166',
+};
+
+/**
  * Blok 531 · Onay 156 (`DENETIM-TR-ONAY-156-2026-10-28.md`, başka göz): 16/16 ONAY, 0 DÜZELT → 16 P04 satırı
  * `index.json › i18n.onaysiz.tr`den çıktı; onaylı bayt sha256[:12] ile mühürlü (ters kural).
  */
@@ -180,6 +190,15 @@ describe('E · train i18n etiketleri (S-train-etiket)', () => {
     const p05 = turOlayiPushMetni('isaret', 'P05', 'LONG', 'BTCUSDT', an);
     expect({ 'push.baslik.p03.cagri': sha(p03.tr.baslik), 'push.baslik.p05.isaret': sha(p05.tr.baslik) }).toEqual(ONAY_157);
     expect([p03.en.baslik, p05.en.baslik]).toEqual(['Train · range break', 'Train · move flagged']);
+  });
+
+  it('onay 158: ERTESI_GUN açılış TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {
+    const sha = (t: string) => createHash('sha256').update(t, 'utf8').digest('hex').slice(0, 12);
+    expect(Object.fromEntries(Object.keys(ONAY_158).map((k) => [k, sha(TR[k] ?? '')]))).toEqual(ONAY_158);
+    expect(EN['durum.yeniSeferAcilis']).toBe('A new campaign opens {{p1}} UTC.');
+    const manifest = JSON.parse(fs.readFileSync(path.join(KOK, 'src/content/sk/index.json'), 'utf8'));
+    const defter: string[] = manifest.i18n.onaysiz.tr;
+    expect(Object.keys(ONAY_158).filter((k) => defter.includes(`train:${k}`))).toEqual([]);
   });
 
   it('onay 156: 16 P04 TR satırı onaylı baytta (sha256[:12]) ve onaysız defterde değil', () => {

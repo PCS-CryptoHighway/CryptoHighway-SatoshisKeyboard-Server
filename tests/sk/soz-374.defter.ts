@@ -51,4 +51,7 @@ export const SOZ_374_INFO_ONAYSIZ: string[] = [];
 // Blok 533 (R1 Server, KARAR 138): P03/P05 push başlığı 2 TR satırı kod içinde doğdu (`sunucu.isleri.ts` › `turOlayiPushMetni`,
 // P02 `sinyalPushMetni` emsali; i18n defterine hiç girmedi). Onay 157 (`DENETIM-TR-ONAY-157-2026-10-28.md`, başka göz): 2/2 ONAY,
 // 0 DÜZELT → mühür `sk-train-etiket` ONAY_157 (onaylı bayt sha); defter yine boş.
+// Blok 534 (iOS R2 ERTESI_GUN, KARAR 139): `train:durum.yeniSeferAcilis` 1 TR satırı yazıldı (sk-534-metin 4c8d2667; o commit
+// `onaysiz.tr`ye eklemeyi atlamıştı). Onay 158 (`DENETIM-TR-ONAY-158-2026-10-29.md`, başka göz): 1/1 ONAY, 0 DÜZELT → mühür
+// `sk-train-etiket` ONAY_158 (onaylı bayt sha); defter yine boş.
 export const SOZ_374_I18N_ONAYSIZ: string[] = [];
